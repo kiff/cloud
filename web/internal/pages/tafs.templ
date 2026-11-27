@@ -54,7 +54,7 @@ templ tafsPage(w tafsWords, o OfferLinks) {
 						@tafsCopy(w.Taf)
 						@tafsGiant(w.Taf)
 						@tafsBadge("c2", "var(--ink)", "var(--lemon)", w.Taf.Ring, "le taf", "--x:24%;--y:58%;--s:170px;--r0:-12deg", ".7", "30")
-						@tafsShot("coach", w.Shots.Coach, "760", "193", "--x:50%;--y:30%;--r0:-3deg;--w:min(30vw,380px)", ".75", "-6")
+						@tafsShot("coach", w.Shots.Coach, "760", "617", "--x:48%;--y:12%;--r0:-3deg;--w:min(24vw,330px)", ".75", "-6")
 						<p class="st tag" style="--x:70%;--y:14%;--r0:7deg;--c:var(--straw);--t:#fff" data-x="1" data-r="12">{ w.Taf.Stickers[0] }<br/>{ w.Taf.Stickers[1] }</p>
 						@tafsIdx(2, w.Taf)
 					</section>
@@ -127,6 +127,7 @@ templ tafsPage(w tafsWords, o OfferLinks) {
 						<p class="st tag" style="--x:62%;--y:14%;--r0:-6deg;--c:var(--white)" data-x=".7" data-r="-10">{ w.Price.Stickers[0] }<br/>{ w.topUp() }</p>
 						<p class="st tag" style="--x:78%;--y:24%;--r0:8deg;--c:var(--ink);--t:#fff" data-x="1.1" data-r="14">{ w.Price.Stickers[2] }<br/>{ w.Price.Stickers[3] }</p>
 						@tafsBadge("c6", "var(--straw)", "#fff", w.Price.Ring, "€", "--x:66%;--y:44%;--s:150px", ".9", "30")
+						@tafsShot("usage", w.Shots.Usage, "760", "122", "--x:40%;--y:48%;--r0:-3deg;--w:min(30vw,420px)", ".8", "-6")
 						@tafsIdx(8, w.Price)
 					</section>
 					<section class="p dl" id="download">

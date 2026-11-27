@@ -3,10 +3,11 @@ package pages
 // tafsFR is /fr/tafs.
 var tafsFR = tafsWords{
 	Shots: tafsShots{
-		Coach:   "Coach dans l'app tafs attend votre accord et rappelle la règle convenue : jusqu'à 30 affaires par jour, ensuite il vous demande.",
+		Coach:   "Dans l'app tafs, une personne décrit la tâche à Coach en une ligne, et Coach répond par sa première question.",
 		Card:    "La Card d'un taf dans l'app tafs : remboursements jusqu'à 50 € chacun, au-delà il vous demande d'abord, 5 000 € par jour au plus ; tout le reste est refusé.",
 		Approve: "Coach vous demande d'approuver la connexion de Pipedrive pour un taf, avec « Approuver avec votre empreinte digitale » et « Refuser ».",
 		Record:  "Le Registre dans l'app tafs : une réunion réservée par un taf, approuvée par vous, faite, avec son reçu KIFF.",
+		Usage:   "Forfait et utilisation dans l'app tafs : le forfait Solo et les crédits restants sur cette période.",
 		Video2:  "Un taf traite une demande de remboursement dans les limites de sa Card. Données de test.",
 		Video3:  "Un taf réserve une réunion dans Google Agenda. Données de test.",
 		Play:    "Lire la vidéo",

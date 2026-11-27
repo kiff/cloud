@@ -72,7 +72,7 @@ func TestTafsInEveryLanguage(t *testing.T) {
 			}
 			for _, s := range []string{
 				w.H1, w.H1Em, w.Lede, w.Jobs[0], w.Taf.Big, w.Problem.Big, w.Problem.Giant, w.DoesLines[2][1],
-				w.Different.Big, w.Shots.Card, w.Shots.Approve, w.Shots.Coach, w.Shots.Record, w.Shots.Video2, w.Shots.Video3, w.Names.Big, w.Glosses[1], w.Why.Big, w.Why.Giant,
+				w.Different.Big, w.Shots.Card, w.Shots.Approve, w.Shots.Coach, w.Shots.Record, w.Shots.Usage, w.Shots.Video2, w.Shots.Video3, w.Names.Big, w.Glosses[1], w.Why.Big, w.Why.Giant,
 				w.Price.Big, w.priceLine(), w.topUp(), w.Price.Stickers[3], w.Cost.money(TafsSoloCents),
 				w.Get.Big, w.Get.Small, w.Get.Stickers[1], w.Tagline,
 				// Its head: the title, description and share tags say what tafs is.
@@ -170,10 +170,13 @@ func TestTafsEnglishAsDesigned(t *testing.T) {
 		"The assistant that runs <em>your company's routine work.</em>",
 		"Across the apps you already use. You set its limits, the actions that matter wait for your yes, and the AI never sees your passwords or keys.",
 		"Acknowledge every support ticket", "Save a customer who cancels",
-		// The real app screens beside the words (crops of Android captures), each with what it shows.
+		// The real app screens beside the words (crops of Android and iPad captures), each with what it shows.
 		`/static/img/tafs/shots/card-light.png?v=`, `/static/img/tafs/shots/card-dark.webp?v=`,
 		"A taf's Card in the tafs app: refunds up to €50 each, more asks you first, at most €5,000 a day; anything outside it is refused.",
 		"Coach asks you to approve connecting Pipedrive for a taf, with Approve with your fingerprint and Decline.",
+		`/static/img/tafs/shots/coach-light.png?v=`, `/static/img/tafs/shots/usage-dark.webp?v=`,
+		"In the tafs app, a person tells Coach the job in one line, and Coach answers with its first question.",
+		"Plan & usage in the tafs app: the Solo plan and the credits left this period.",
 		// The two videos, in their phones: muted, inline, loaded only once played, WebM first.
 		`<video muted playsinline loop preload="none" controls poster="https://`,
 		`/tafs/video-2.webm" type="video/webm">`, `/tafs/video-2.mp4" type="video/mp4">`, `/tafs/video-3.webm"`,

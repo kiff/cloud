@@ -3,10 +3,11 @@ package pages
 // tafsNL is /nl/tafs.
 var tafsNL = tafsWords{
 	Shots: tafsShots{
-		Coach:   "Coach in de tafs-app wacht op je goedkeuring en herhaalt de afgesproken regel: tot 30 deals per dag, daarna vraagt hij het jou.",
+		Coach:   "In de tafs-app beschrijft iemand de taak in één regel aan Coach, en Coach antwoordt met zijn eerste vraag.",
 		Card:    "De Card van een taf in de tafs-app: terugbetalingen tot € 50 per stuk, meer vraagt het eerst aan jou, hoogstens € 5.000 per dag; al het andere wordt geweigerd.",
 		Approve: "Coach vraagt je de koppeling met Pipedrive voor een taf goed te keuren, met „Goedkeuren met je vingerafdruk” en „Afwijzen”.",
 		Record:  "Het Logboek in de tafs-app: een afspraak geboekt door een taf, door jou goedgekeurd, gedaan, met het KIFF-bewijs.",
+		Usage:   "Abonnement en gebruik in de tafs-app: het Solo-abonnement en de credits die deze periode nog over zijn.",
 		Video2:  "Een taf handelt een terugbetalingsverzoek af binnen zijn Card. Testgegevens.",
 		Video3:  "Een taf boekt een afspraak in Google Agenda. Testgegevens.",
 		Play:    "Video afspelen",

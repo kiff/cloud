@@ -102,9 +102,10 @@ type tafsWords struct {
 // today, captured with test data only; its alt text says what it shows, never
 // more than it shows.
 type tafsShots struct {
-	// The crops: Coach's message (2), a Card's limits and an approval (5),
-	// and a line of the Record (7).
-	Coach, Card, Approve, Record string
+	// The crops: a job told to Coach and its first answer (2), a Card's
+	// limits and an approval (5), a line of the Record (7), and Solo's
+	// credits left (8).
+	Coach, Card, Approve, Record, Usage string
 	// The videos' captions (4, 9), shown under each phone; and the play
 	// button's name, shown with reduced motion or when a browser won't play.
 	Video2, Video3, Play string
