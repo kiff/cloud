@@ -70,17 +70,27 @@ func (t Tool) resourcePath() string {
 	return t.ResourceArg
 }
 
-// fixedArgs decodes the connection's fixed arguments. Numbers stay
-// json.Number, as in the agent's arguments.
+// fixedArgs decodes the connection's fixed arguments, with the reviewed
+// table's for its tool on top (send_client_invoice's by_einvoice false). A
+// connection that fixes one of the table's to another value fails closed.
+// Numbers stay json.Number, as in the agent's arguments.
 func (t Tool) fixedArgs() (map[string]any, error) {
-	if len(t.FixedArgs) == 0 || string(t.FixedArgs) == "null" {
-		return nil, nil
-	}
-	dec := json.NewDecoder(strings.NewReader(string(t.FixedArgs)))
-	dec.UseNumber()
 	var m map[string]any
-	if err := dec.Decode(&m); err != nil {
-		return nil, errors.New("the tool's fixed arguments are not a JSON object")
+	if len(t.FixedArgs) != 0 && string(t.FixedArgs) != "null" {
+		dec := json.NewDecoder(strings.NewReader(string(t.FixedArgs)))
+		dec.UseNumber()
+		if err := dec.Decode(&m); err != nil {
+			return nil, errors.New("the tool's fixed arguments are not a JSON object")
+		}
+	}
+	for k, v := range tableFixed(t.App, t.classedName()) {
+		if m == nil {
+			m = map[string]any{}
+		}
+		if cur, ok := m[k]; ok && fmt.Sprint(cur) != fmt.Sprint(v) {
+			return nil, errors.New("the tool's fixed argument " + k + " differs from KIFF's reviewed table")
+		}
+		m[k] = v
 	}
 	return m, nil
 }

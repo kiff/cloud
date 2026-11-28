@@ -312,6 +312,10 @@ if [ "$KIFF_CLASS_LOG" != "on" ]; then KIFF_CLASS_LOG=""; fi
 # planque's list last.
 KIFF_SIGN_PINS="${KIFF_SIGN_PINS:-}"
 if [ "$KIFF_SIGN_PINS" = "-" ]; then KIFF_SIGN_PINS=""; fi
+# Optional, K4: the accounts whose Card drafts get their tools' openings (comma-separated; "-" or unset: none).
+# An account goes on only after it's read back from the running API, on the owner's yes.
+KIFF_DRAFT_OPENINGS="${KIFF_DRAFT_OPENINGS:-}"
+if [ "$KIFF_DRAFT_OPENINGS" = "-" ]; then KIFF_DRAFT_OPENINGS=""; fi
 # Optional, K4's universal classes: the accounts on them, each "tenant@<RFC 3339 switch time>" (comma-separated;
 # "-" or unset: none). An account goes on only after the tools that close on its live Cards are listed for its owner.
 KIFF_K4_UNIVERSAL="${KIFF_K4_UNIVERSAL:-}"
@@ -568,6 +572,7 @@ KIFF_K4_TENANTS="${KIFF_K4_TENANTS}"
 KIFF_CLASS_LOG="${KIFF_CLASS_LOG}"
 KIFF_SIGN_PINS="${KIFF_SIGN_PINS}"
 KIFF_K4_UNIVERSAL="${KIFF_K4_UNIVERSAL}"
+KIFF_DRAFT_OPENINGS="${KIFF_DRAFT_OPENINGS}"
 KIFF_PROOF_RUNNER_VERSIONS="${KIFF_PROOF_RUNNER_VERSIONS}"
 KIFF_PROOF_RELEASE_ANYWAY="${KIFF_PROOF_RELEASE_ANYWAY}"
 KIFF_PRUNE_TENANTS="${KIFF_PRUNE_TENANTS}"
@@ -841,6 +846,7 @@ KIFF_PROOF_TEST_KEYS=\${KIFF_PROOF_TEST_KEYS}
 KIFF_PROOF_SHORT_SESSION_TENANTS=\${KIFF_PROOF_SHORT_SESSION_TENANTS}
 KIFF_K4_TENANTS=\${KIFF_K4_TENANTS}
 KIFF_K4_UNIVERSAL=\${KIFF_K4_UNIVERSAL}
+KIFF_DRAFT_OPENINGS=\${KIFF_DRAFT_OPENINGS}
 KIFF_PROOF_RUNNER_VERSIONS=\${KIFF_PROOF_RUNNER_VERSIONS}
 KIFF_PROOF_RELEASE_ANYWAY=\${KIFF_PROOF_RELEASE_ANYWAY}
 KIFF_PROOF_STATE_TOKENS=\${proof_state_tokens}

@@ -47,13 +47,16 @@ type MandatesHandler struct {
 	appBaseURL string
 	// titles reads each gateway tool's title for people. Nil: none shown.
 	titles GatewayToolTitles
-	// fillOpens has a draft given its tools' openings (K4, fillOpenings).
+	// fillOpens has a draft given its tools' openings (K4, fillOpenings) on
+	// every account; fillOpensTenants on the accounts listed only
+	// (KIFF_DRAFT_OPENINGS), test accounts first.
 	// Off until every app draws a draft's openings: an app that drops them
 	// would have the owner sign one unseen.
-	fillOpens bool
-	tenants   tenant.Store
-	store     mandate.Store
-	domains   domain.Source
+	fillOpens        bool
+	fillOpensTenants map[string]bool
+	tenants          tenant.Store
+	store            mandate.Store
+	domains          domain.Source
 	// agents records a card's holder as an agent when it is issued.
 	// Nil skips it.
 	agents agents.Store
@@ -214,6 +217,28 @@ type GatewayToolTitles interface {
 // WithMandatesDraftOpenings turns on filling a draft's openings (K4).
 func WithMandatesDraftOpenings(on bool) MandatesOption {
 	return func(h *MandatesHandler) { h.fillOpens = on }
+}
+
+// WithMandatesDraftOpeningsTenants turns on filling a draft's openings for
+// the accounts named only (KIFF_DRAFT_OPENINGS, comma-separated; blank
+// entries name none), as KIFF_K4_TENANTS lists K4's.
+func WithMandatesDraftOpeningsTenants(ids ...string) MandatesOption {
+	return func(h *MandatesHandler) {
+		for _, id := range ids {
+			if id = strings.TrimSpace(id); id != "" {
+				if h.fillOpensTenants == nil {
+					h.fillOpensTenants = map[string]bool{}
+				}
+				h.fillOpensTenants[id] = true
+			}
+		}
+	}
+}
+
+// fillsOpenings says whether a draft for the account gets its tools'
+// openings filled.
+func (h *MandatesHandler) fillsOpenings(tenantID string) bool {
+	return h.fillOpens || h.fillOpensTenants[tenantID]
 }
 
 // WithMandatesToolTitles gives each grant of a Card or a draft its tool's

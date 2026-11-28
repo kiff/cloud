@@ -356,6 +356,10 @@ type ClassTable struct {
 		Class     Class           `json:"class"`
 		Condition *classCondition `json:"condition"`
 		Operation *classOperation `json:"operation"`
+		// Fixed are arguments KIFF always sends for this tool, whatever its
+		// connection says, and the agent can't set (send_client_invoice:
+		// by_einvoice false, the email channel only).
+		Fixed map[string]any `json:"fixed"`
 	} `json:"tools"`
 	Categories map[string]struct {
 		Opens []struct {
@@ -380,6 +384,10 @@ type classCondition struct {
 type classOperation struct {
 	Name  string   `json:"name"`
 	OneOf []string `json:"one_of"`
+	// Else is the operation of a call that sets none of the flags, when the
+	// vendor gives that a meaning of its own (send_client_invoice: no
+	// by_einvoice is the email channel). Empty: such a call is mixed.
+	Else string `json:"else,omitempty"`
 }
 
 // OperationMixed is the operation of a call that sets none of its tool's
@@ -401,6 +409,9 @@ func (o *classOperation) of(callArgs map[string]any) string {
 		}
 	}
 	if set == "" {
+		if o.Else != "" {
+			return o.Else
+		}
 		return OperationMixed
 	}
 	return set
@@ -416,6 +427,8 @@ type tableTool struct {
 	// value (send_invoices: change_client_invoice_status for operation =
 	// finalize), the narrowest a Card's draft is given.
 	narrow []NarrowOpening
+	// fixed are the table's fixed arguments for the tool (Tool.fixedArgs).
+	fixed map[string]any
 }
 
 // NarrowOpening is an opening for one argument's value, as a reviewed
@@ -456,8 +469,9 @@ func loadTables() {
 				tablesErr = fmt.Errorf("classes/%s: %s has class %q", e.Name(), tool.Name, tool.Class)
 				return
 			}
-			tt := tableTool{class: tool.Class, condition: tool.Condition, operation: tool.Operation}
-			if o := tool.Operation; o != nil && (o.Name == "" || len(o.OneOf) == 0 || slices.Contains(o.OneOf, o.Name) || slices.Contains(o.OneOf, OperationMixed)) {
+			tt := tableTool{class: tool.Class, condition: tool.Condition, operation: tool.Operation, fixed: tool.Fixed}
+			if o := tool.Operation; o != nil && (o.Name == "" || len(o.OneOf) == 0 || slices.Contains(o.OneOf, o.Name) || slices.Contains(o.OneOf, OperationMixed) ||
+				o.Else == OperationMixed || slices.Contains(o.OneOf, o.Else)) {
 				tablesErr = fmt.Errorf("classes/%s: %s has an operation that isn't one", e.Name(), tool.Name)
 				return
 			}
@@ -483,6 +497,15 @@ func loadTables() {
 		}
 		tables[app] = m
 	}
+}
+
+// tableFixed are the reviewed table's fixed arguments for a tool, or none.
+func tableFixed(app, name string) map[string]any {
+	t, ok := tableEntry(app, name)
+	if !ok {
+		return nil
+	}
+	return t.fixed
 }
 
 // ClassTablesErr is why the embedded tables couldn't be read, or nil; a

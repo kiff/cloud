@@ -10,7 +10,7 @@ func TestANarrowOpeningComesFromTheTablesCategory(t *testing.T) {
 	if r.Class != string(ClassIrreversible) || string(r.Opens) != `[{"argument":"operation","value":"finalize"}]` || r.Conditioned {
 		t.Fatalf("change_client_invoice_status: %+v", r)
 	}
-	if r := (Tool{Name: "send", App: "qonto", VendorTool: "send_client_invoice"}).ClassRecord(); r.Class != string(ClassIrreversible) || r.Opens != nil || r.Conditioned {
+	if r := (Tool{Name: "send", App: "qonto", VendorTool: "send_client_invoice"}).ClassRecord(); r.Class != string(ClassIrreversible) || string(r.Opens) != `[{"argument":"channel","value":"email"}]` || r.Conditioned {
 		t.Fatalf("send_client_invoice: %+v", r)
 	}
 	if r := (Tool{Name: "invoice", App: "qonto", VendorTool: "create_client_invoice"}).ClassRecord(); r.Class != string(ClassIrreversible) || r.Opens != nil || !r.Conditioned {
