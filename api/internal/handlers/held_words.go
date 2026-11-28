@@ -175,6 +175,16 @@ func heldAmount(params map[string]int64, units map[string]any, breaches []map[st
 // total. Its amounts are written as every other amount is, when the
 // breach's unit is the amount's; otherwise the breach's own words.
 func heldReason(e mandate.Exception, breaches []map[string]any, amount heldMoney, hasAmount bool, w *words.Words) string {
+	// An invoice's finalise or send: the ask says what leaves, from what the
+	// gateway read of the invoice, whichever Card asks.
+	for _, x := range breaches {
+		if v, _ := x["owner_ask_values"].(map[string]string); len(v) > 0 {
+			code, _ := x["owner_ask"].(string)
+			if text := w.OwnerAskText(code, v); text != "" {
+				return text
+			}
+		}
+	}
 	var b map[string]any
 	if !e.CanApproveOnce() {
 		for _, x := range breaches {

@@ -2035,8 +2035,11 @@ func (h *ProposalsHandler) evaluate(ctx context.Context, id auth.Identity, prop 
 	// one of its parameters.
 	observedUnit, prop := takeObservedUnit(spec, prop)
 	amountUnverified, prop := takeAmountUnverified(spec, prop)
+	invoiceRefused, prop := takeInvoiceRefused(spec, prop)
+	askValues, prop := takeOwnerAskValues(spec, prop)
 	ownerAsk, prop := takeOwnerAsk(spec, prop)
 	ctx = withOwnerAsk(ctx, ownerAsk)
+	ctx = withOwnerAskValues(ctx, ownerAsk, askValues)
 	class, prop := takeClass(spec, prop)
 	ctx = withClass(ctx, class)
 	// Record the proposal regardless of outcome so the audit
@@ -2131,7 +2134,12 @@ func (h *ProposalsHandler) evaluate(ctx context.Context, id auth.Identity, prop 
 	if refusal, refused := h.unitRefusal(ctx, id, prop, spec, observedUnit); refused {
 		return refusal
 	}
-	// So is one whose amount the gateway couldn't read.
+	// So is an invoice call the gateway refused before deciding it (an
+	// invoice it couldn't read, a recipient not on file).
+	if refusal, refused := h.invoiceRefusal(ctx, id, prop, invoiceRefused); refused {
+		return refusal
+	}
+	// And one whose amount the gateway couldn't read.
 	if refusal, refused := h.amountRefusal(ctx, id, prop, amountUnverified); refused {
 		return refusal
 	}

@@ -156,6 +156,100 @@ const reasonAmountUnverified = "amount_unverified"
 // ever adds an ask.
 const GatewayOwnerAskParam = "kiff_owner_ask"
 
+// GatewayOwnerAskValuesParam carries, beside an invoice's owner ask
+// (words.OwnerAskInvoiceFinalise, OwnerAskInvoiceSend), what the gateway
+// read of the invoice at the call (number, client, amount, currency) and the
+// call's own recipients, subject and message: the ask is written from them,
+// in KIFF's words (words.Words.OwnerAskText). Only string values under
+// words.InvoiceAskKeys are kept, only from the gateway's domain, and only
+// beside an invoice's code. Taken out first, like the code.
+const GatewayOwnerAskValuesParam = "kiff_owner_ask_values"
+
+// GatewayInvoiceRefusedParam carries why the gateway refused an invoice's
+// finalise or send before deciding it (it couldn't read the invoice, the
+// recipient isn't the client's address on file, the email is too long).
+// KIFF records the call as blocked with that reason, and never counts it;
+// the gateway didn't send it. Taken out first. Sending it only ever
+// refuses.
+const GatewayInvoiceRefusedParam = "kiff_invoice_refused"
+
+// invoiceRefusedReasons are the reasons GatewayInvoiceRefusedParam may
+// carry; any other value records as reasonInvoiceUnread.
+var invoiceRefusedReasons = map[string]string{
+	reasonInvoiceUnread:           "KIFF couldn't read the invoice to show what would be approved, so it didn't send it.",
+	reasonInvoiceRecipientOffFile: "The recipient isn't the client's address on file, so KIFF didn't send it.",
+	reasonInvoiceEmailTooLong:     "The email's subject or message is too long, so KIFF didn't send it.",
+}
+
+const (
+	reasonInvoiceUnread           = "invoice_unread"
+	reasonInvoiceRecipientOffFile = "invoice_recipient_not_on_file"
+	reasonInvoiceEmailTooLong     = "invoice_email_too_long"
+)
+
+// withoutParam is prop with name taken out of its parameters, leaving the
+// caller's map as it was, and the value it had.
+func withoutParam(prop kiffproposal.ActionProposal, name string) (any, bool, kiffproposal.ActionProposal) {
+	v, ok := prop.Parameters[name]
+	if !ok {
+		return nil, false, prop
+	}
+	params := make(map[string]any, len(prop.Parameters)-1)
+	for k, p := range prop.Parameters {
+		if k != name {
+			params[k] = p
+		}
+	}
+	prop.Parameters = params
+	return v, true, prop
+}
+
+// takeOwnerAskValues takes GatewayOwnerAskValuesParam out of a gateway
+// call's parameters and says the values an invoice's ask is written from
+// (nil when there are none, or the call isn't the gateway's).
+func takeOwnerAskValues(spec domain.Spec, prop kiffproposal.ActionProposal) (map[string]string, kiffproposal.ActionProposal) {
+	v, ok, prop := withoutParam(prop, GatewayOwnerAskValuesParam)
+	m, isMap := v.(map[string]any)
+	if !ok || !isMap || spec.Domain != gatewayDomain {
+		return nil, prop
+	}
+	out := map[string]string{}
+	for _, k := range words.InvoiceAskKeys {
+		if s, ok := m[k].(string); ok && strings.TrimSpace(s) != "" {
+			out[k] = s
+		}
+	}
+	if len(out) == 0 {
+		return nil, prop
+	}
+	return out, prop
+}
+
+// takeInvoiceRefused takes GatewayInvoiceRefusedParam out of a gateway
+// call's parameters and says the reason the gateway refused it ("" when it
+// didn't, or the call isn't the gateway's).
+func takeInvoiceRefused(spec domain.Spec, prop kiffproposal.ActionProposal) (string, kiffproposal.ActionProposal) {
+	v, ok, prop := withoutParam(prop, GatewayInvoiceRefusedParam)
+	if !ok || spec.Domain != gatewayDomain {
+		return "", prop
+	}
+	if s, _ := v.(string); invoiceRefusedReasons[s] != "" {
+		return s, prop
+	}
+	return reasonInvoiceUnread, prop
+}
+
+// invoiceRefusal is the blocked answer for an invoice call the gateway
+// refused before deciding it.
+func (h *ProposalsHandler) invoiceRefusal(ctx context.Context, id auth.Identity, prop kiffproposal.ActionProposal, reason string) (proposalResponse, bool) {
+	if reason == "" {
+		return proposalResponse{}, false
+	}
+	reasons := []string{reason}
+	h.recordOutcome(ctx, id, prop, outcomeBlocked, reasons)
+	return proposalResponse{ProposalID: prop.ID, Outcome: string(outcomeBlocked), Reasons: reasons, Message: invoiceRefusedReasons[reason]}, true
+}
+
 // OwnerAskSealedMoney is the code for a tool that moves money on a
 // connection where KIFF holds the key.
 const OwnerAskSealedMoney = words.OwnerAskSealedMoney
@@ -164,6 +258,10 @@ const OwnerAskSealedMoney = words.OwnerAskSealedMoney
 // parameters, leaving the caller's map as it was, and says the reason code
 // every call of it asks its owner with ("" when it doesn't).
 func takeOwnerAsk(spec domain.Spec, prop kiffproposal.ActionProposal) (string, kiffproposal.ActionProposal) {
+	// The values an ask is written from go with it: compared, recorded and
+	// decided without, as the code is.
+	_, prop = takeOwnerAskValues(spec, prop)
+	_, prop = takeInvoiceRefused(spec, prop)
 	v, ok := prop.Parameters[GatewayOwnerAskParam]
 	if !ok {
 		return "", prop
@@ -185,15 +283,33 @@ func takeOwnerAsk(spec domain.Spec, prop kiffproposal.ActionProposal) (string, k
 // ownerAskLine is KIFF's English line for an owner ask's code.
 func ownerAskLine(code string) string { return words.Of(words.EN).OwnerAsks[words.OwnerAskCode(code)] }
 
-// ownerAskWhyFrom is KIFF's English line for the code ctx asks with, or "".
+// ownerAskWhyFrom is KIFF's English line for the code ctx asks with, or "":
+// an invoice's with its values.
 func ownerAskWhyFrom(ctx context.Context) string {
 	if code := ownerAskFrom(ctx); code != "" {
-		return ownerAskLine(code)
+		return words.Of(words.EN).OwnerAskText(code, ownerAskValuesFrom(ctx))
 	}
 	return ""
 }
 
 type ownerAskKey struct{}
+
+type ownerAskValuesKey struct{}
+
+// withOwnerAskValues marks ctx as asking with an invoice's values, kept
+// only beside an invoice's code.
+func withOwnerAskValues(ctx context.Context, code string, v map[string]string) context.Context {
+	if len(v) == 0 || (code != words.OwnerAskInvoiceFinalise && code != words.OwnerAskInvoiceSend) {
+		return ctx
+	}
+	return context.WithValue(ctx, ownerAskValuesKey{}, v)
+}
+
+// ownerAskValuesFrom is the invoice's values ctx asks with (nil when none).
+func ownerAskValuesFrom(ctx context.Context) map[string]string {
+	v, _ := ctx.Value(ownerAskValuesKey{}).(map[string]string)
+	return v
+}
 
 // withOwnerAsk marks ctx as deciding a call every one of which asks its
 // owner, with code.

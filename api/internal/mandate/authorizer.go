@@ -746,6 +746,9 @@ func ownerAskWhy(req Request) string {
 // ask each call, the breach a count total of 0 makes, with the request's
 // reason (Request.OwnerAsk): approving it is approving this call only, and
 // a Card set to refuse refuses it. The breach keeps the request's code.
+// An ask with values (an invoice's: Request.OwnerAskValues) also words the
+// Card's own ask-each-call breach, so the owner reads what they approve
+// however the Card asks.
 func withOwnerAsk(bs []Breach, ms []Mandate, req Request, now time.Time) []Breach {
 	count := Quantity{Kind: KindCount}
 	for _, m := range ms {
@@ -753,15 +756,18 @@ func withOwnerAsk(bs []Breach, ms []Mandate, req Request, now time.Time) []Breac
 			continue
 		}
 		asks := false
-		for _, b := range bs {
+		for i, b := range bs {
 			if b.MandateID == m.ID && askEachCall(b) && b.Quantity.Key() == count.Key() {
 				asks = true
+				if len(req.OwnerAskValues) > 0 && b.OwnerAsk == "" {
+					bs[i].Reason, bs[i].OwnerAsk, bs[i].OwnerAskValues = ownerAskWhy(req), req.OwnerAsk, req.OwnerAskValues
+				}
 				break
 			}
 		}
 		if !asks {
 			bs = append(bs, Breach{MandateID: m.ID, Outcome: OutcomeLimitReached, Quantity: count,
-				Limit: 0, Draw: 1, Reason: ownerAskWhy(req), OwnerAsk: req.OwnerAsk})
+				Limit: 0, Draw: 1, Reason: ownerAskWhy(req), OwnerAsk: req.OwnerAsk, OwnerAskValues: req.OwnerAskValues})
 		}
 	}
 	return bs

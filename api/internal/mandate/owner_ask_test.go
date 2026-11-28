@@ -84,3 +84,32 @@ func TestATrialOfAnOwnerAskWouldBeHeld(t *testing.T) {
 		t.Fatalf("without the ask: %+v", d)
 	}
 }
+
+// An invoice's ask carries what the gateway read of the invoice, so the hold
+// says what leaves. On a Card that already asks each call (a count of 0),
+// that Card's own breach carries the ask and its values: the owner reads the
+// invoice whichever way the Card asks.
+func TestAnInvoiceAskWordsTheHoldEvenOnACardThatAsksEachCall(t *testing.T) {
+	asksEach := homeCard("card-0", 50000, 500000)
+	asksEach.Aggregates = append(asksEach.Aggregates, mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 0, Window: mandate.WindowCalendarDay})
+	values := map[string]string{"number": "F-1", "client": "Acme", "amount": "120.00", "currency": "EUR"}
+	for _, m := range []mandate.Mandate{homeCard("card-a", 50000, 500000), asksEach} {
+		r := newRig(t, m)
+		req := refund(1000)
+		req.OwnerAsk, req.OwnerAskWhy, req.OwnerAskValues = "invoice_finalise", "Finalise invoice F-1 to Acme? 120.00 EUR.", values
+		d, err := r.a.Authorize(context.Background(), tenantID, "p-"+m.ID, req)
+		if err != nil || d.Outcome != mandate.OutcomeOwnerRequired {
+			t.Fatalf("%s: %+v %v", m.ID, d, err)
+		}
+		e, _ := r.store.Exception(context.Background(), tenantID, d.ExceptionID)
+		asked := 0
+		for _, b := range e.Breaches {
+			if b.OwnerAsk == "invoice_finalise" && b.OwnerAskValues["number"] == "F-1" && b.Reason == req.OwnerAskWhy {
+				asked++
+			}
+		}
+		if asked != 1 {
+			t.Fatalf("%s: one breach carries the invoice's ask: %+v", m.ID, e.Breaches)
+		}
+	}
+}

@@ -55,7 +55,8 @@ func ownerAskReasonIn(b map[string]any, lang string) string {
 	if code == "" {
 		return ""
 	}
-	return wordsIn(lang).OwnerAsks[words.OwnerAskCode(code)]
+	v, _ := b["owner_ask_values"].(map[string]string)
+	return wordsIn(lang).OwnerAskText(code, v)
 }
 
 // callReasons are the reason codes KIFF has words for, why a call wasn't
@@ -78,6 +79,9 @@ var callReasons = []string{
 	reasonUnitMismatch,
 	reasonUnitUnverified,
 	reasonAmountUnverified,
+	reasonInvoiceUnread,
+	reasonInvoiceRecipientOffFile,
+	reasonInvoiceEmailTooLong,
 	reasonHalted,
 	reasonHaltUnavailable,
 }

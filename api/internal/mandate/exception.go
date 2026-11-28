@@ -125,6 +125,9 @@ type Breach struct {
 	// OwnerAsk is, for a hold the request asked for (Request.OwnerAsk), its
 	// reason code, so the hold is worded in the reader's language.
 	OwnerAsk string `json:",omitempty"`
+	// OwnerAskValues are the request's (Request.OwnerAskValues), so an
+	// invoice's ask is worded with them.
+	OwnerAskValues map[string]string `json:",omitempty"`
 }
 
 // What an exception is (kiff/tafs#464 item 11).

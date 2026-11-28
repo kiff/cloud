@@ -317,6 +317,19 @@
      "cancel",
      "unmark_as_paid"
     ]
+   },
+   "invoice_ask": {
+    "kind": "finalise",
+    "read": "get_client_invoice",
+    "argument": "id",
+    "paths": {
+     "number": "number",
+     "amount": "total_amount.value",
+     "currency": "total_amount.currency",
+     "client_id": "client.id",
+     "client_name": "client.name",
+     "client_email": "email"
+    }
    }
   },
   {
@@ -350,7 +363,26 @@
     "else": "email"
    },
    "fixed": {
-    "by_einvoice": false
+    "by_einvoice": false,
+    "copy_to_self": false
+   },
+   "invoice_ask": {
+    "kind": "send",
+    "read": "get_client_invoice",
+    "argument": "id",
+    "client_read": "get_client",
+    "client_argument": "id",
+    "paths": {
+     "number": "number",
+     "amount": "total_amount.value",
+     "currency": "total_amount.currency",
+     "client_id": "client.id",
+     "client_name": "client.name",
+     "client_email": "email"
+    },
+    "recipients": "send_to",
+    "subject": "email_title",
+    "message": "email_body"
    }
   },
   {

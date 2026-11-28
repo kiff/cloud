@@ -360,6 +360,9 @@ type ClassTable struct {
 		// connection says, and the agent can't set (send_client_invoice:
 		// by_einvoice false, the email channel only).
 		Fixed map[string]any `json:"fixed"`
+		// InvoiceAsk is the read that says what an invoice call's owner ask
+		// shows, and a send's recipients on file (invoice_ask.go).
+		InvoiceAsk *invoiceAsk `json:"invoice_ask"`
 	} `json:"tools"`
 	Categories map[string]struct {
 		Opens []struct {
@@ -429,6 +432,8 @@ type tableTool struct {
 	narrow []NarrowOpening
 	// fixed are the table's fixed arguments for the tool (Tool.fixedArgs).
 	fixed map[string]any
+	// invoiceAsk is the table's invoice read for the tool, or nil.
+	invoiceAsk *invoiceAsk
 }
 
 // NarrowOpening is an opening for one argument's value, as a reviewed
@@ -469,7 +474,7 @@ func loadTables() {
 				tablesErr = fmt.Errorf("classes/%s: %s has class %q", e.Name(), tool.Name, tool.Class)
 				return
 			}
-			tt := tableTool{class: tool.Class, condition: tool.Condition, operation: tool.Operation, fixed: tool.Fixed}
+			tt := tableTool{class: tool.Class, condition: tool.Condition, operation: tool.Operation, fixed: tool.Fixed, invoiceAsk: tool.InvoiceAsk}
 			if o := tool.Operation; o != nil && (o.Name == "" || len(o.OneOf) == 0 || slices.Contains(o.OneOf, o.Name) || slices.Contains(o.OneOf, OperationMixed) ||
 				o.Else == OperationMixed || slices.Contains(o.OneOf, o.Else)) {
 				tablesErr = fmt.Errorf("classes/%s: %s has an operation that isn't one", e.Name(), tool.Name)

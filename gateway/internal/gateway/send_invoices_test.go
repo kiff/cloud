@@ -11,10 +11,24 @@ import (
 // value the category opens.
 func TestSendInvoicesIsEmailOnly(t *testing.T) {
 	send := Tool{Name: "send_client_invoice_0nc8", UpstreamTool: "send_client_invoice", App: "qonto"}
-	for _, v := range []any{true, false, "true"} {
+	// A value that differs from the table's is refused; the same value, or null for false, is taken.
+	for _, v := range []any{true, "true", "yes"} {
 		if _, err := send.withFixed(map[string]any{"id": "inv_1", "by_einvoice": v}); err == nil || !strings.Contains(err.Error(), "by_einvoice is set by KIFF") {
 			t.Errorf("by_einvoice %v: %v", v, err)
 		}
+	}
+	for _, v := range []any{false, nil} {
+		if args, err := send.withFixed(map[string]any{"id": "inv_1", "by_einvoice": v}); err != nil || args["by_einvoice"] != false {
+			t.Errorf("by_einvoice %v: %v %v", v, args, err)
+		}
+	}
+	if _, err := send.withFixed(map[string]any{"id": "inv_1", "copy_to_self": true}); err == nil {
+		t.Error("copy_to_self true was taken")
+	}
+	// A connection's own fixed argument stays strict: its own value is refused too.
+	strict := Tool{Name: "r", UpstreamTool: "refund", FixedArgs: []byte(`{"mode": "x"}`)}
+	if _, err := strict.withFixed(map[string]any{"mode": "x"}); err == nil {
+		t.Error("a connection's fixed argument took the agent's value")
 	}
 	args, err := send.withFixed(map[string]any{"id": "inv_1", "send_to": []any{"client@example.com"}})
 	if err != nil || args["by_einvoice"] != false {

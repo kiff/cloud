@@ -103,10 +103,19 @@ func (t Tool) withFixed(args map[string]any) (map[string]any, error) {
 	if err != nil {
 		return nil, err
 	}
+	table := tableFixed(t.App, t.classedName())
 	for _, k := range sortedKeys(fixed) {
-		if _, set := args[k]; set {
-			return nil, invalid(k + " is set by KIFF for this tool; leave it out")
+		v, set := args[k]
+		if !set {
+			continue
 		}
+		// A reviewed table's fixed argument takes the agent's own value when it
+		// is that value (by_einvoice false), or null for a false one: the call
+		// can't change what's sent. A connection's stays as strict as before.
+		if tv, isTable := table[k]; isTable && (fmt.Sprint(v) == fmt.Sprint(tv) || (v == nil && tv == false)) {
+			continue
+		}
+		return nil, invalid(k + " is set by KIFF for this tool; leave it out")
 	}
 	for k, v := range fixed {
 		args[k] = v
