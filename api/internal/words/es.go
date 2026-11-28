@@ -71,7 +71,7 @@ var es = Words{
 		"mandate_expired":                  "Su Card ha caducado.",
 		"no_mandate_issued":                "Ninguna Card cubre esta herramienta.",
 		"amount_unit_mismatch":             "Era en otra moneda que la de la Card.",
-		"mandate_ask_changed":              "Lo que se te pidió aprobar cambió antes de enviarse.",
+		"mandate_ask_changed":              "Lo que se te pidió aprobar cambió antes de hacerse, así que no se hizo.",
 		"invoice_unread":                   "KIFF no pudo leer la factura para mostrarte lo que apruebas.",
 		"invoice_recipient_not_on_file":    "Intentó enviar la factura a una dirección que no es la registrada para el cliente.",
 		"invoice_email_too_long":           "El asunto o el mensaje del correo era demasiado largo.",

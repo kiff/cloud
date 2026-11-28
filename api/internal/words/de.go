@@ -74,7 +74,7 @@ var de = Words{
 		"mandate_expired":                  "Seine Card ist abgelaufen.",
 		"no_mandate_issued":                "Keine Card deckt dieses Tool ab.",
 		"amount_unit_mismatch":             "Es war in einer anderen Währung als der der Card.",
-		"mandate_ask_changed":              "Was du genehmigen solltest, hat sich geändert, bevor es gesendet wurde.",
+		"mandate_ask_changed":              "Was du genehmigen solltest, hat sich geändert, bevor es ausgeführt wurde, deshalb ist es nicht passiert.",
 		"invoice_unread":                   "KIFF konnte die Rechnung nicht lesen, um dir zu zeigen, was du genehmigst.",
 		"invoice_recipient_not_on_file":    "Es wollte die Rechnung an eine Adresse senden, die für den Kunden nicht hinterlegt ist.",
 		"invoice_email_too_long":           "Betreff oder Nachricht der E-Mail waren zu lang.",

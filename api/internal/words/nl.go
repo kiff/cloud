@@ -71,7 +71,7 @@ var nl = Words{
 		"mandate_expired":                  "De Card is verlopen.",
 		"no_mandate_issued":                "Geen enkele Card dekt deze tool.",
 		"amount_unit_mismatch":             "Het was in een andere valuta dan die van de Card.",
-		"mandate_ask_changed":              "Wat je moest goedkeuren, veranderde voordat het werd verstuurd.",
+		"mandate_ask_changed":              "Wat je moest goedkeuren, veranderde voordat het werd uitgevoerd, dus het is niet gedaan.",
 		"invoice_unread":                   "KIFF kon de factuur niet lezen om je te laten zien wat je goedkeurt.",
 		"invoice_recipient_not_on_file":    "Het probeerde de factuur te sturen naar een adres dat niet het geregistreerde adres van de klant is.",
 		"invoice_email_too_long":           "Het onderwerp of bericht van de e-mail was te lang.",

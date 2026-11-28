@@ -76,7 +76,7 @@ var pl = Words{
 		"mandate_expired":                  "Jego Card wygasła.",
 		"no_mandate_issued":                "Żadna Card nie obejmuje tego narzędzia.",
 		"amount_unit_mismatch":             "Było w innej walucie niż waluta Card.",
-		"mandate_ask_changed":              "To, o czego zatwierdzenie Cię proszono, zmieniło się przed wysłaniem.",
+		"mandate_ask_changed":              "To, o czego zatwierdzenie Cię proszono, zmieniło się, zanim zostało wykonane, więc nic nie zrobiono.",
 		"invoice_unread":                   "KIFF nie mógł odczytać faktury, żeby pokazać, co zatwierdzasz.",
 		"invoice_recipient_not_on_file":    "Próbował wysłać fakturę na adres, który nie jest zapisanym adresem klienta.",
 		"invoice_email_too_long":           "Temat lub treść e-maila były za długie.",

@@ -68,7 +68,7 @@ var en = Words{
 		"mandate_expired":                  "Its Card has expired.",
 		"no_mandate_issued":                "No Card covers this tool.",
 		"amount_unit_mismatch":             "It was in another currency than the Card's.",
-		"mandate_ask_changed":              "What you were asked to approve changed before it was sent.",
+		"mandate_ask_changed":              "What you were asked to approve changed before it went through, so it wasn't done.",
 		"invoice_unread":                   "KIFF couldn't read the invoice to show you what you'd approve.",
 		"invoice_recipient_not_on_file":    "It tried to send the invoice to an address that isn't the client's on file.",
 		"invoice_email_too_long":           "The email's subject or message was too long.",

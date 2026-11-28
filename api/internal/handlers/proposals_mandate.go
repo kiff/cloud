@@ -201,7 +201,7 @@ func (h *ProposalsHandler) mandateRefusal(
 			ProposalID: prop.ID,
 			Outcome:    string(outcomeBlocked),
 			Reasons:    reasons,
-			Message:    "what the owner was asked about (the invoice's number, client or amount) changed before this call was sent, so their answer doesn't apply and nothing was sent. Make a new call to ask them again",
+			Message:    "what the owner was asked about (the invoice's number, client or amount) changed before this call went through, so their answer doesn't apply and it wasn't done. Make a new call to ask them again",
 			Exception:  &exceptionHandle{ID: d.ExceptionID, Status: string(mandate.ExceptionInvalidated)},
 		}, true
 	}
