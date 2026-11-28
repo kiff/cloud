@@ -334,6 +334,10 @@ func TestSendingAnInvoiceIsHeldWithWhatLeavesAndRefusedOffFile(t *testing.T) {
 		if ok, text := callTool("send_r", beta); ok || !strings.Contains(text, "invoice_recipient_not_on_file") || sent(relay) != before {
 			t.Fatalf("an approved send whose address moved: %v %s", ok, text)
 		}
+		// Its hold is closed with the refusal: nothing is left in Needs you that can lead to nothing.
+		if code, e := call(t, http.MethodGet, api+"/v1/me/card-exceptions/"+id, owner, nil); code != http.StatusOK || e["status"] != "invalidated" {
+			t.Fatalf("the refused send's hold: %d %v", code, e)
+		}
 		setEmail("pay@beta.example")
 	}
 

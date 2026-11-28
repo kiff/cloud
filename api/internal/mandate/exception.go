@@ -56,6 +56,10 @@ const (
 	// facts: nothing is authorized, and the same proposal is never
 	// re-decided. A new call is held anew, with the new facts.
 	OutcomeAskChanged Outcome = "ask_changed"
+	// OutcomeRefusedBeforeSend: the call was refused before it could be
+	// sent (Request.RefusedBeforeSend). Nothing is authorized, drawn or
+	// held, and a hold still open for it is closed.
+	OutcomeRefusedBeforeSend Outcome = "refused_before_send"
 	// OutcomeUnitMismatch: the call is in another unit than its Card
 	// counts (KindCardUnit). Nothing is authorized.
 	OutcomeUnitMismatch Outcome = "amount_unit_mismatch"
@@ -82,6 +86,10 @@ const ReasonWithdrawn = "withdrawn by its agent: the run that made the call was 
 // ReasonAskChanged is the reason on a hold whose ask's facts changed
 // before it was sent (OutcomeAskChanged).
 const ReasonAskChanged = "what the owner was asked about changed before the call was sent"
+
+// ReasonRefusedBeforeSend is the reason on a hold closed because its call
+// was refused before it could be sent (OutcomeRefusedBeforeSend).
+const ReasonRefusedBeforeSend = "the call was refused before it could be sent, so this hold can no longer lead to anything"
 
 // AskChanged reports whether the hold ended because its ask's facts changed.
 func (e Exception) AskChanged() bool {

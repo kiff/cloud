@@ -243,12 +243,22 @@ func takeInvoiceRefused(spec domain.Spec, prop kiffproposal.ActionProposal) (str
 
 // invoiceRefusal is the blocked answer for an invoice call the gateway
 // refused before deciding it.
-func (h *ProposalsHandler) invoiceRefusal(ctx context.Context, id auth.Identity, prop kiffproposal.ActionProposal, reason string) (proposalResponse, bool) {
+func (h *ProposalsHandler) invoiceRefusal(ctx context.Context, id auth.Identity, prop kiffproposal.ActionProposal, spec domain.Spec, currentState, reason string) (proposalResponse, bool) {
 	if reason == "" {
 		return proposalResponse{}, false
 	}
 	reasons := []string{reason}
 	h.recordOutcome(ctx, id, prop, outcomeBlocked, reasons)
+	// A hold still open for this call (an approved retry the gateway refused
+	// on its second read) is closed: it can no longer lead to anything.
+	if h.mandates != nil && prop.ActorID != "" {
+		req := h.mandateRequest(ctx, id, prop, spec, currentState)
+		req.RefusedBeforeSend = reason
+		if _, err := h.mandates.Authorize(ctx, id.Tenant, prop.ID, req); err != nil {
+			h.logger.WarnContext(ctx, "proposals: a refused invoice call's hold wasn't closed",
+				slog.String("tenant", id.Tenant), slog.String("proposal_id", prop.ID), slog.String("err", err.Error()))
+		}
+	}
 	return proposalResponse{ProposalID: prop.ID, Outcome: string(outcomeBlocked), Reasons: reasons, Message: invoiceRefusedReasons[reason]}, true
 }
 
