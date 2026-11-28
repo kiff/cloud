@@ -69,6 +69,10 @@ type Request struct {
 	// permit binds the call. Never the caller's words: only codes KIFF words.
 	OwnerAsk    string `json:",omitempty"`
 	OwnerAskWhy string `json:",omitempty"`
+	// OwnerAskValues are, for an invoice's ask, what the gateway read of the
+	// invoice and the call's recipients, subject and message, so the hold is
+	// worded with them in the reader's language (words.Words.OwnerAskText).
+	OwnerAskValues map[string]string `json:",omitempty"`
 	// K4 says the account decides calls by their class (KIFF_K4_TENANTS);
 	// Class is the call's, as the gateway computed it, and ClassArgs the
 	// call's values for the arguments an opening can name.

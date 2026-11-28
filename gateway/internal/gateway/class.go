@@ -4,6 +4,7 @@ import (
 	"embed"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 	"sync"
@@ -356,6 +357,13 @@ type ClassTable struct {
 		Class     Class           `json:"class"`
 		Condition *classCondition `json:"condition"`
 		Operation *classOperation `json:"operation"`
+		// Fixed are arguments KIFF always sends for this tool, whatever its
+		// connection says, and the agent can't set (send_client_invoice:
+		// by_einvoice false, the email channel only).
+		Fixed map[string]any `json:"fixed"`
+		// InvoiceAsk is the read that says what an invoice call's owner ask
+		// shows, and a send's recipients on file (invoice_ask.go).
+		InvoiceAsk *invoiceAsk `json:"invoice_ask"`
 	} `json:"tools"`
 	Categories map[string]struct {
 		Opens []struct {
@@ -380,6 +388,10 @@ type classCondition struct {
 type classOperation struct {
 	Name  string   `json:"name"`
 	OneOf []string `json:"one_of"`
+	// Else is the operation of a call that sets none of the flags, when the
+	// vendor gives that a meaning of its own (send_client_invoice: no
+	// by_einvoice is the email channel). Empty: such a call is mixed.
+	Else string `json:"else,omitempty"`
 }
 
 // OperationMixed is the operation of a call that sets none of its tool's
@@ -401,6 +413,9 @@ func (o *classOperation) of(callArgs map[string]any) string {
 		}
 	}
 	if set == "" {
+		if o.Else != "" {
+			return o.Else
+		}
 		return OperationMixed
 	}
 	return set
@@ -416,6 +431,10 @@ type tableTool struct {
 	// value (send_invoices: change_client_invoice_status for operation =
 	// finalize), the narrowest a Card's draft is given.
 	narrow []NarrowOpening
+	// fixed are the table's fixed arguments for the tool (Tool.fixedArgs).
+	fixed map[string]any
+	// invoiceAsk is the table's invoice read for the tool, or nil.
+	invoiceAsk *invoiceAsk
 }
 
 // NarrowOpening is an opening for one argument's value, as a reviewed
@@ -423,6 +442,9 @@ type tableTool struct {
 type NarrowOpening struct {
 	Argument string `json:"argument"`
 	Value    string `json:"value"`
+	// Category is the reviewed category the opening belongs to
+	// ("send_invoices"), so KIFF words the owner's line as that category's.
+	Category string `json:"category,omitempty"`
 }
 
 var (
@@ -456,8 +478,9 @@ func loadTables() {
 				tablesErr = fmt.Errorf("classes/%s: %s has class %q", e.Name(), tool.Name, tool.Class)
 				return
 			}
-			tt := tableTool{class: tool.Class, condition: tool.Condition, operation: tool.Operation}
-			if o := tool.Operation; o != nil && (o.Name == "" || len(o.OneOf) == 0 || slices.Contains(o.OneOf, o.Name) || slices.Contains(o.OneOf, OperationMixed)) {
+			tt := tableTool{class: tool.Class, condition: tool.Condition, operation: tool.Operation, fixed: tool.Fixed, invoiceAsk: tool.InvoiceAsk}
+			if o := tool.Operation; o != nil && (o.Name == "" || len(o.OneOf) == 0 || slices.Contains(o.OneOf, o.Name) || slices.Contains(o.OneOf, OperationMixed) ||
+				o.Else == OperationMixed || slices.Contains(o.OneOf, o.Else)) {
 				tablesErr = fmt.Errorf("classes/%s: %s has an operation that isn't one", e.Name(), tool.Name)
 				return
 			}
@@ -470,19 +493,31 @@ func loadTables() {
 			}
 			m[tool.Name] = tt
 		}
-		for _, cat := range t.Categories {
+		// In the categories' name order, so a tool's recorded openings read
+		// the same at every start.
+		for _, name := range slices.Sorted(maps.Keys(t.Categories)) {
+			cat := t.Categories[name]
 			for _, o := range cat.Opens {
 				tt, ok := m[o.Name]
 				if !ok || o.Condition == nil || o.Condition.Argument == "" {
 					continue
 				}
 				tt.args = append(tt.args, o.Condition.Argument)
-				tt.narrow = append(tt.narrow, NarrowOpening{Argument: o.Condition.Argument, Value: o.Condition.Equals})
+				tt.narrow = append(tt.narrow, NarrowOpening{Argument: o.Condition.Argument, Value: o.Condition.Equals, Category: name})
 				m[o.Name] = tt
 			}
 		}
 		tables[app] = m
 	}
+}
+
+// tableFixed are the reviewed table's fixed arguments for a tool, or none.
+func tableFixed(app, name string) map[string]any {
+	t, ok := tableEntry(app, name)
+	if !ok {
+		return nil
+	}
+	return t.fixed
 }
 
 // ClassTablesErr is why the embedded tables couldn't be read, or nil; a

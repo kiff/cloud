@@ -653,6 +653,9 @@ func breachView(b mandate.Breach) map[string]any {
 	if b.OwnerAsk != "" {
 		bv["owner_ask"] = b.OwnerAsk
 	}
+	if len(b.OwnerAskValues) > 0 {
+		bv["owner_ask_values"] = b.OwnerAskValues
+	}
 	if b.Outcome == mandate.OutcomeResourceOutside {
 		bv["quantity"] = ""
 		delete(bv, "quantity_of")

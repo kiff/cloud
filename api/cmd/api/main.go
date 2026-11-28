@@ -2202,7 +2202,11 @@ func newRouter(deps routerDeps) http.Handler {
 			handlers.WithMandatesToolTitles(gatewayTitles(deps)),
 			// K4: a draft is given its tools' openings only once every app
 			// draws them (KIFF_DRAFT_OPENINGS=1).
+			// KIFF_DRAFT_OPENINGS: the accounts whose Card drafts get their
+			// tools' openings (K4), comma-separated, test accounts first;
+			// "1" alone, every account (as before). Unset, none.
 			handlers.WithMandatesDraftOpenings(os.Getenv("KIFF_DRAFT_OPENINGS") == "1"),
+			handlers.WithMandatesDraftOpeningsTenants(strings.Split(os.Getenv("KIFF_DRAFT_OPENINGS"), ",")...),
 			handlers.WithMandatesProofTestKeys(deps.proofTestKeys, deps.proofTestTenants),
 			handlers.WithMandatesPermitTargets(deps.permitTargets),
 			handlers.WithMandatesAlerts(deps.alertNotifier),

@@ -192,6 +192,19 @@ func (h *ProposalsHandler) mandateRefusal(
 			Exception:  &exceptionHandle{ID: d.ExceptionID, Status: string(mandate.ExceptionExpired), ExpiresAt: d.ExceptionExpiresAt},
 		}, true
 	}
+	// What the owner was asked about changed after the hold: refused, and
+	// for good. A new call is held anew, with what it says now.
+	if d.Outcome == mandate.OutcomeAskChanged {
+		reasons := []string{"mandate_" + string(mandate.OutcomeAskChanged)}
+		h.recordOutcome(ctx, id, prop, outcomeBlocked, reasons)
+		return proposalResponse{
+			ProposalID: prop.ID,
+			Outcome:    string(outcomeBlocked),
+			Reasons:    reasons,
+			Message:    "what the owner was asked about (the invoice's number, client or amount) changed before this call went through, so their answer doesn't apply and it wasn't done. Make a new call to ask them again",
+			Exception:  &exceptionHandle{ID: d.ExceptionID, Status: string(mandate.ExceptionInvalidated)},
+		}, true
+	}
 	// Its agent withdrew the held call: refused, and for good.
 	if d.Outcome == mandate.OutcomeWithdrawn {
 		reasons := []string{"mandate_withdrawn"}
@@ -258,23 +271,25 @@ func (h *ProposalsHandler) mandateRequest(ctx context.Context, id auth.Identity,
 	req := mandate.Request{
 		OwnerAsk:    ownerAskFrom(ctx),
 		OwnerAskWhy: ownerAskWhyFrom(ctx),
-		Subject:     subject,
-		TrialDraft:  trial,
-		AskedBy:     runGrantSubjectOf(ctx),
-		Domain:      cardDomain,
-		DomainID:    decidingDomainFrom(ctx),
-		Environment: h.cardEnvironmentFor(ctx, id.Tenant, prop.ActionName, cardDomain),
-		Action:      prop.ActionName,
-		EntityState: currentState,
-		EntityID:    prop.EntityID,
-		Parameters:  numeric,
-		Uncountable: uncountable,
-		Resources:   resources,
-		Unreadable:  unreadable,
-		Declares:    declaredStrings(spec, prop.ActionName),
-		Observe:     observing(ctx),
-		TafAbout:    words.about,
-		TafReason:   words.reason,
+		// An invoice's ask is worded from what the gateway read of it.
+		OwnerAskValues: ownerAskValuesFrom(ctx),
+		Subject:        subject,
+		TrialDraft:     trial,
+		AskedBy:        runGrantSubjectOf(ctx),
+		Domain:         cardDomain,
+		DomainID:       decidingDomainFrom(ctx),
+		Environment:    h.cardEnvironmentFor(ctx, id.Tenant, prop.ActionName, cardDomain),
+		Action:         prop.ActionName,
+		EntityState:    currentState,
+		EntityID:       prop.EntityID,
+		Parameters:     numeric,
+		Uncountable:    uncountable,
+		Resources:      resources,
+		Unreadable:     unreadable,
+		Declares:       declaredStrings(spec, prop.ActionName),
+		Observe:        observing(ctx),
+		TafAbout:       words.about,
+		TafReason:      words.reason,
 	}
 	h.classInto(ctx, id.Tenant, &req)
 	return req

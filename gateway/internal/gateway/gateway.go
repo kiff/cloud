@@ -1046,6 +1046,12 @@ func (a *agent) first(ctx context.Context, t Tool, in invocation.Invocation, par
 		}
 		return a.finish(ctx, in.Key, from, invocation.StateRefused, invocation.Update{Message: msg, Reasons: []string{reason}}, nil)
 	}
+	// An invoice's finalise or send asks its owner with what KIFF read of the
+	// invoice, and a send goes only to the client's address on file
+	// (invoice_ask.go).
+	if out, refused, err := a.withInvoiceAsk(ctx, t, in, params, from); refused || err != nil {
+		return out, err
+	}
 	// Another agent acting on the same object for the same kind of action:
 	// nothing is decided, drawn or sent (claim.go).
 	if out, held, err := a.claimObject(ctx, t, in, params, from); held || err != nil {
@@ -1390,6 +1396,13 @@ func (a *agent) retry(ctx context.Context, t Tool, in invocation.Invocation, par
 		if a.governsRefund(t) {
 			// Read again before sending: a changed charge voids the approval.
 			return a.refundRetry(ctx, t, in, params)
+		}
+		// An invoice's finalise or send: read the invoice (and its client's
+		// address) again before deciding again. A failed read or an address
+		// no longer on file ends it unsent; changed facts reach KIFF, which
+		// voids an answer given for the ones the owner was shown.
+		if out, refused, err := a.withInvoiceAsk(ctx, t, in, params, []invocation.State{invocation.StateHeld}); refused || err != nil {
+			return out, err
 		}
 		return a.decided(ctx, t, in, params, []invocation.State{invocation.StateHeld})
 	}

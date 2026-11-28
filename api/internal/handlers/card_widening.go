@@ -25,8 +25,59 @@ type cardWidening struct {
 }
 
 // widensInForce says how cards widen the Cards in force they revise, each
-// as issuing would read it over the Card in force (AsIssuedOver).
-func (h *MandatesHandler) widensInForce(ctx context.Context, tenantID string, cards []mandate.Mandate) ([]cardWidening, error) {
+// as issuing would read it over the Card in force (AsIssuedOver). An
+// opening in a reviewed category reads as that category's line, in the
+// reader's language (categoryWords).
+func (h *MandatesHandler) widensInForce(r *http.Request, tenantID string, cards []mandate.Mandate) ([]cardWidening, error) {
+	ws, err := h.widensInForceOf(r.Context(), tenantID, cards)
+	if err != nil {
+		return nil, err
+	}
+	return h.categoryWords(r, tenantID, ws), nil
+}
+
+// categoryWords words each opening that the tool's reviewed table puts in a
+// category (the gateway's recorded openings, tooloutcome.ToolOpening) as the
+// category's line in the reader's language, once per Card and category:
+// the owner reads "Send invoices: …" before the fingerprint, never a tool's
+// raw name. An opening in no category, or one whose tool's class can't be
+// read, keeps its own words.
+func (h *MandatesHandler) categoryWords(r *http.Request, tenantID string, ws []cardWidening) []cardWidening {
+	opens := false
+	for _, w := range ws {
+		opens = opens || w.Opening != nil
+	}
+	if !opens {
+		return ws
+	}
+	classes := h.toolClasses(r, tenantID)
+	lines := wordsIn(replyLanguage(r)).Categories
+	seen := map[[2]string]bool{}
+	out := make([]cardWidening, 0, len(ws))
+	for _, w := range ws {
+		if o := w.Opening; o != nil && o.Argument != "" {
+			for _, to := range classes[w.Action].Opens {
+				line := lines[to.Category]
+				if to.Argument != o.Argument || to.Value != o.Value || line == "" {
+					continue
+				}
+				if key := [2]string{w.Card, to.Category}; seen[key] {
+					w.Words = ""
+				} else {
+					seen[key], w.Words = true, line
+				}
+				break
+			}
+			if w.Words == "" {
+				continue // the category's line is already on this Card
+			}
+		}
+		out = append(out, w)
+	}
+	return out
+}
+
+func (h *MandatesHandler) widensInForceOf(ctx context.Context, tenantID string, cards []mandate.Mandate) ([]cardWidening, error) {
 	inForce, err := h.store.List(ctx, tenantID)
 	if err != nil {
 		return nil, err

@@ -159,8 +159,10 @@ func (h *ProposalsHandler) decideTrial(ctx context.Context, id auth.Identity, re
 	prop := kiffproposal.ActionProposal{ID: "trial", EntityID: "trial", EntityType: "ToolCall",
 		ActionName: req.ActionName, ActorID: id.AgentID, Parameters: params, CreatedAt: h.now().UTC()}
 	// A tool every call of which asks its owner is tried as it's decided.
+	askValues, prop := takeOwnerAskValues(spec, prop)
 	ownerAsk, prop := takeOwnerAsk(spec, prop)
 	ctx = withOwnerAsk(ctx, ownerAsk)
+	ctx = withOwnerAskValues(ctx, ownerAsk, askValues)
 	class, prop := takeClass(spec, prop)
 	ctx = withClass(ctx, class)
 	actor := kiffactor.Actor{ID: id.AgentID, Roles: append([]string(nil), id.Roles...)}
@@ -185,7 +187,7 @@ func (h *ProposalsHandler) decideTrial(ctx context.Context, id auth.Identity, re
 			return trialRefused(reasonNoMandateIssued, "no Card covers this tool for this agent"), http.StatusOK
 		}
 		if ownerAsk != "" {
-			return gatewayTrialResponse{Decision: "held", Reasons: []string{"owner_ask"}, Message: ownerAskLine(ownerAsk)}, http.StatusOK
+			return gatewayTrialResponse{Decision: "held", Reasons: []string{"owner_ask"}, Message: ownerAskWhyFrom(ctx)}, http.StatusOK
 		}
 		return gatewayTrialResponse{Decision: "allowed", Message: "KIFF would allow this call"}, http.StatusOK
 	}

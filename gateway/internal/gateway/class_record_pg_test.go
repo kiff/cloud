@@ -35,7 +35,7 @@ func TestRecordClassesWritesEachToolsClass(t *testing.T) {
 		}
 		got[n] = [3]string{cl, op, cond}
 	}
-	if got["status"] != [3]string{"irreversible", `[{"value": "finalize", "argument": "operation"}]`, "false"} || got["notes"] != [3]string{"write", "", "false"} ||
+	if got["status"] != [3]string{"irreversible", `[{"value": "finalize", "argument": "operation", "category": "send_invoices"}]`, "false"} || got["notes"] != [3]string{"write", "", "false"} ||
 		got["invoice"] != [3]string{"irreversible", "", "true"} {
 		t.Fatalf("recorded %v", got)
 	}
