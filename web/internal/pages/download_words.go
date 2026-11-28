@@ -44,13 +44,15 @@ type downloadWords struct {
 	AvailableVersion, AvailableSize, AvailableSHA, CheckHow string
 	// DownloadFor is the button for a computer's app: "Download for %s".
 	DownloadFor string
-	// WindowsSigning stands in Windows' row while its installer isn't signed
-	// (WindowsSigned off): it's coming, and there's no download until then.
+	// UnsignedWindows stands under Windows' download while its installer
+	// isn't signed (WindowsSigned off): a public beta, as every desktop beta
+	// may ship, and what Windows asks before it runs. It's the release notes'
+	// own line (kiff/tafs-windows release-notes), word for word.
 	// NotarizedMac stands under macOS 12's download: signed and notarized by
 	// Apple. Libfido2Linux stands under Linux's: what approving on it needs.
 	// UpgradeLinux follows it from v1.1.0 on: a computer added before v1.1.0
 	// gets its security key by being added again (tafs-linux's v1.1.0 notes).
-	WindowsSigning, NotarizedMac, Libfido2Linux, UpgradeLinux string
+	UnsignedWindows, NotarizedMac, Libfido2Linux, UpgradeLinux string
 	// SignedBy and TheKey are Linux's signature line, in the file's details:
 	// "SHA256SUMS is signed with the release key" (then the fingerprint and
 	// the two files) and the key's link.
@@ -91,7 +93,7 @@ var downloadEN = downloadWords{
 	AvailableSHA:     "SHA-256:",
 	CheckHow:         "Check that the file's SHA-256 matches before you open it.",
 	DownloadFor:      "Download for %s",
-	WindowsSigning:   "Coming soon, once its installer is signed.",
+	UnsignedWindows:  "This beta isn't signed yet. Windows may say it's from an unknown publisher: choose More info, then Run anyway. A signed version follows.",
 	NotarizedMac:     "Signed with Apple's Developer ID and notarized by Apple.",
 	Libfido2Linux:    "To approve with a security key, Linux needs libfido2. Without it, you view on this computer and approve on your phone.",
 	UpgradeLinux:     "Used tafs on this computer before? To approve with a security key, sign out in Account, then add this computer again from your phone with the key plugged in.",
@@ -148,6 +150,8 @@ func (w downloadWords) checkHow() string { return or(w.CheckHow, downloadEN.Chec
 // (before, there's no security key to add again).
 func (w downloadWords) note(os, version string) string {
 	switch {
+	case os == "windows" && !WindowsSigned:
+		return or(w.UnsignedWindows, downloadEN.UnsignedWindows)
 	case os == "macos":
 		return or(w.NotarizedMac, downloadEN.NotarizedMac)
 	case os == "linux" && version != "" && !strings.HasPrefix(version, "v1.0."):
@@ -156,11 +160,6 @@ func (w downloadWords) note(os, version string) string {
 		return or(w.Libfido2Linux, downloadEN.Libfido2Linux)
 	}
 	return ""
-}
-
-// windowsSigning is Windows' line while its installer isn't signed.
-func (w downloadWords) windowsSigning() string {
-	return or(w.WindowsSigning, downloadEN.WindowsSigning)
 }
 
 func (w downloadWords) signedBy() string { return or(w.SignedBy, downloadEN.SignedBy) }
