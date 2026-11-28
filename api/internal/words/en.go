@@ -72,7 +72,7 @@ var en = Words{
 		"invoice_unread":                   "KIFF couldn't read the invoice to show you what you'd approve.",
 		"invoice_recipient_not_on_file":    "It tried to send the invoice to an address that isn't the client's on file.",
 		"invoice_email_too_long":           "The email's subject or message was too long.",
-		"invoice_client_writable_by_agent": "Its taf's Card also lets it change clients, so the address on file might not be yours.",
+		"invoice_client_writable_by_agent": "Its taf's Card also lets it change clients, so it could have set the address on file itself.",
 		"amount_unit_unverified":           "KIFF couldn't check its currency.",
 		"amount_unverified":                "KIFF couldn't read its amount.",
 		"halted":                           "You had halted it.",

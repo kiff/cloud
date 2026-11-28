@@ -75,7 +75,7 @@ var es = Words{
 		"invoice_unread":                   "KIFF no pudo leer la factura para mostrarte lo que apruebas.",
 		"invoice_recipient_not_on_file":    "Intentó enviar la factura a una dirección que no es la registrada para el cliente.",
 		"invoice_email_too_long":           "El asunto o el mensaje del correo era demasiado largo.",
-		"invoice_client_writable_by_agent": "La Card de su taf también le permite cambiar clientes, así que la dirección registrada quizá no sea la tuya.",
+		"invoice_client_writable_by_agent": "La Card de su taf también le permite cambiar clientes, así que podría haber puesto él mismo la dirección registrada.",
 		"amount_unit_unverified":           "KIFF no pudo comprobar su moneda.",
 		"amount_unverified":                "KIFF no pudo leer su importe.",
 		"halted":                           "Lo habías bloqueado.",

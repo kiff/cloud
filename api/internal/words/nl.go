@@ -75,7 +75,7 @@ var nl = Words{
 		"invoice_unread":                   "KIFF kon de factuur niet lezen om je te laten zien wat je goedkeurt.",
 		"invoice_recipient_not_on_file":    "Het probeerde de factuur te sturen naar een adres dat niet het geregistreerde adres van de klant is.",
 		"invoice_email_too_long":           "Het onderwerp of bericht van de e-mail was te lang.",
-		"invoice_client_writable_by_agent": "De Card van zijn taf laat hem ook klanten wijzigen, dus het geregistreerde adres is misschien niet het jouwe.",
+		"invoice_client_writable_by_agent": "De Card van zijn taf laat hem ook klanten wijzigen, dus hij kan het geregistreerde adres zelf hebben ingesteld.",
 		"amount_unit_unverified":           "KIFF kon de valuta niet controleren.",
 		"amount_unverified":                "KIFF kon het bedrag niet lezen.",
 		"halted":                           "Je had het stilgezet.",
