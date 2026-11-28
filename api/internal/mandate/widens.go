@@ -23,6 +23,11 @@ type Widening struct {
 	Kind string `json:"kind"`
 	// Words say it for the owner, such as "Adds the action refund".
 	Words string `json:"words"`
+	// Action and Opening are, for an opening (Kind "opens"), the action it
+	// opens and how, so the API can word a reviewed category's line in the
+	// reader's language.
+	Action  string   `json:"-"`
+	Opening *Opening `json:"-"`
 }
 
 // Widens lists how next widens cur, both as issued (AsIssuedOver). A new
@@ -372,7 +377,8 @@ func OpensOnNew(m Mandate) []Widening {
 // widening is the line an opening is read as, on a Card revised or new
 // alike: one place for its words.
 func (o actionOpening) widening() Widening {
-	return Widening{Kind: "opens", Words: openingWords(o.action, o.opening)}
+	op := o.opening
+	return Widening{Kind: "opens", Words: openingWords(o.action, o.opening), Action: o.action, Opening: &op}
 }
 
 func openingWords(action string, o Opening) string {

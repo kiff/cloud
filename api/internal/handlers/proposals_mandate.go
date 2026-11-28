@@ -192,6 +192,19 @@ func (h *ProposalsHandler) mandateRefusal(
 			Exception:  &exceptionHandle{ID: d.ExceptionID, Status: string(mandate.ExceptionExpired), ExpiresAt: d.ExceptionExpiresAt},
 		}, true
 	}
+	// What the owner was asked about changed after the hold: refused, and
+	// for good. A new call is held anew, with what it says now.
+	if d.Outcome == mandate.OutcomeAskChanged {
+		reasons := []string{"mandate_" + string(mandate.OutcomeAskChanged)}
+		h.recordOutcome(ctx, id, prop, outcomeBlocked, reasons)
+		return proposalResponse{
+			ProposalID: prop.ID,
+			Outcome:    string(outcomeBlocked),
+			Reasons:    reasons,
+			Message:    "what the owner was asked about (the invoice's number, client or amount) changed before this call was sent, so their answer doesn't apply and nothing was sent. Make a new call to ask them again",
+			Exception:  &exceptionHandle{ID: d.ExceptionID, Status: string(mandate.ExceptionInvalidated)},
+		}, true
+	}
 	// Its agent withdrew the held call: refused, and for good.
 	if d.Outcome == mandate.OutcomeWithdrawn {
 		reasons := []string{"mandate_withdrawn"}

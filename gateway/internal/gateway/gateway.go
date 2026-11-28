@@ -1397,6 +1397,13 @@ func (a *agent) retry(ctx context.Context, t Tool, in invocation.Invocation, par
 			// Read again before sending: a changed charge voids the approval.
 			return a.refundRetry(ctx, t, in, params)
 		}
+		// An invoice's finalise or send: read the invoice (and its client's
+		// address) again before deciding again. A failed read or an address
+		// no longer on file ends it unsent; changed facts reach KIFF, which
+		// voids an answer given for the ones the owner was shown.
+		if out, refused, err := a.withInvoiceAsk(ctx, t, in, params, []invocation.State{invocation.StateHeld}); refused || err != nil {
+			return out, err
+		}
 		return a.decided(ctx, t, in, params, []invocation.State{invocation.StateHeld})
 	}
 	out, cur, err := a.replayed(ctx, in.Key)

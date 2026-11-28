@@ -47,19 +47,34 @@ func TestAnInvoiceAskSaysWhatLeavesInEveryLanguage(t *testing.T) {
 	}
 }
 
-func TestAnInvoiceAsksFirstLinesAndHowManyMore(t *testing.T) {
+func TestAnInvoiceAskShowsTheWholeMessage(t *testing.T) {
 	en := Of(EN)
 	v := map[string]string{"client": "Acme", "amount": "1.00", "currency": "EUR", "recipients": "a@b.example",
-		"message": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10"}
-	got := en.OwnerAskText(OwnerAskInvoiceSend, v)
-	if !strings.HasPrefix(got, "Send the invoice to Acme? 1.00 EUR, by email to a@b.example.\nMessage: 1\n") ||
-		!strings.HasSuffix(got, "\n8\nand 2 more lines") || strings.Contains(got, "\n9") {
-		t.Fatalf("a long message: %q", got)
+		"message": "1\n2\n3\n4\n5\n6\n7\n8"}
+	if got := en.OwnerAskText(OwnerAskInvoiceSend, v); got != "Send the invoice to Acme? 1.00 EUR, by email to a@b.example.\nMessage: 1\n2\n3\n4\n5\n6\n7\n8" {
+		t.Fatalf("the whole message: %q", got)
 	}
 	if got := en.OwnerAskText(OwnerAskInvoiceSend, map[string]string{"client": "Acme", "amount": "1", "recipients": "a@b.example"}); !strings.HasSuffix(got, "\nNo message.") {
 		t.Fatalf("no message: %q", got)
 	}
 	if got := en.OwnerAskText(OwnerAskInvoiceFinalise, map[string]string{"client": "Acme", "amount": "1"}); got != "Finalise the invoice to Acme? 1. After this, it can't be changed or deleted." {
 		t.Fatalf("no number: %q", got)
+	}
+}
+
+func TestAnInvoiceAsksCategoryAndReasonsAreInEveryLanguage(t *testing.T) {
+	for _, l := range All {
+		w := Of(l)
+		if line := w.Categories["send_invoices"]; line == "" || strings.Contains(line, "_") {
+			t.Errorf("%s: the send invoices line: %q", l, line)
+		}
+		for _, r := range []string{"mandate_ask_changed", "invoice_client_writable_by_agent"} {
+			if w.Reasons[r] == "" {
+				t.Errorf("%s: no words for %s", l, r)
+			}
+		}
+	}
+	if strings.Contains(Of(PL).OwnerAskText(OwnerAskInvoiceFinalise, map[string]string{"client": "A", "amount": "1"}), "Zatwierdzić") {
+		t.Error("pl: finalising reads as approving")
 	}
 }

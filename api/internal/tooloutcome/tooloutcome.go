@@ -390,6 +390,9 @@ type ToolClass struct {
 type ToolOpening struct {
 	Argument string `json:"argument"`
 	Value    string `json:"value"`
+	// Category is the reviewed category it belongs to ("send_invoices"):
+	// the owner reads the category's line for it.
+	Category string `json:"category,omitempty"`
 }
 
 // ToolClasses reads the class the gateway recorded for each of tenantID's

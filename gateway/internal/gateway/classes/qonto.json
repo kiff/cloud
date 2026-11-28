@@ -382,7 +382,11 @@
     },
     "recipients": "send_to",
     "subject": "email_title",
-    "message": "email_body"
+    "message": "email_body",
+    "client_writes": [
+     "update_client",
+     "create_client"
+    ]
    }
   },
   {

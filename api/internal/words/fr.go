@@ -59,25 +59,30 @@ var fr = Words{
 	CallByTaf:       func(taf string) string { return "par " + taf },
 
 	Reasons: map[string]string{
-		"mandate_owner_rejected":        "Vous l'avez refusé.",
-		"mandate_owner_expired":         "Personne n'a répondu à temps.",
-		"mandate_withdrawn":             "Il a été retiré avant que quelqu'un ne réponde.",
-		"mandate_per_action_exceeded":   "Il dépassait la limite de la Card pour un appel.",
-		"mandate_limit_reached":         "Il dépassait l'un des totaux de la Card.",
-		"mandate_resource_not_on_card":  "Il portait sur quelque chose que la Card ne couvre pas.",
-		"mandate_unreadable_resource":   "KIFF n'a pas pu lire sur quoi il portait.",
-		"mandate_not_covered":           "Aucune Card ne couvre cet outil.",
-		"mandate_category_closed":       "Il est fermé sur votre Card tant que vous ne l'ouvrez pas.",
-		"mandate_expired":               "Sa Card a expiré.",
-		"no_mandate_issued":             "Aucune Card ne couvre cet outil.",
-		"amount_unit_mismatch":          "Il était dans une autre devise que celle de la Card.",
-		"invoice_unread":                "KIFF n'a pas pu lire la facture pour vous montrer ce que vous approuvez.",
-		"invoice_recipient_not_on_file": "Il a voulu envoyer la facture à une adresse qui n'est pas celle du client enregistrée.",
-		"invoice_email_too_long":        "L'objet ou le message de l'e-mail était trop long.",
-		"amount_unit_unverified":        "KIFF n'a pas pu vérifier sa devise.",
-		"amount_unverified":             "KIFF n'a pas pu lire son montant.",
-		"halted":                        "Vous l'aviez bloqué.",
-		"halt_unavailable":              "KIFF n'a pas pu vérifier s'il était bloqué.",
+		"mandate_owner_rejected":           "Vous l'avez refusé.",
+		"mandate_owner_expired":            "Personne n'a répondu à temps.",
+		"mandate_withdrawn":                "Il a été retiré avant que quelqu'un ne réponde.",
+		"mandate_per_action_exceeded":      "Il dépassait la limite de la Card pour un appel.",
+		"mandate_limit_reached":            "Il dépassait l'un des totaux de la Card.",
+		"mandate_resource_not_on_card":     "Il portait sur quelque chose que la Card ne couvre pas.",
+		"mandate_unreadable_resource":      "KIFF n'a pas pu lire sur quoi il portait.",
+		"mandate_not_covered":              "Aucune Card ne couvre cet outil.",
+		"mandate_category_closed":          "Il est fermé sur votre Card tant que vous ne l'ouvrez pas.",
+		"mandate_expired":                  "Sa Card a expiré.",
+		"no_mandate_issued":                "Aucune Card ne couvre cet outil.",
+		"amount_unit_mismatch":             "Il était dans une autre devise que celle de la Card.",
+		"mandate_ask_changed":              "Ce qu'on vous a demandé d'approuver a changé avant l'envoi.",
+		"invoice_unread":                   "KIFF n'a pas pu lire la facture pour vous montrer ce que vous approuvez.",
+		"invoice_recipient_not_on_file":    "Il a voulu envoyer la facture à une adresse qui n'est pas celle enregistrée pour le client.",
+		"invoice_email_too_long":           "L'objet ou le message de l'e-mail était trop long.",
+		"invoice_client_writable_by_agent": "La Card de son taf lui permet aussi de modifier des clients : l'adresse enregistrée ne vient donc peut-être pas de vous.",
+		"amount_unit_unverified":           "KIFF n'a pas pu vérifier sa devise.",
+		"amount_unverified":                "KIFF n'a pas pu lire son montant.",
+		"halted":                           "Vous l'aviez bloqué.",
+		"halt_unavailable":                 "KIFF n'a pas pu vérifier s'il était bloqué.",
+	},
+	Categories: map[string]string{
+		"send_invoices": "Envoyer des factures : tafs prépare chaque facture. Vous approuvez chacune avant qu'elle soit finalisée et envoyée par e-mail à son client.",
 	},
 	OwnerAsks: map[string]string{
 		OwnerAskInvoiceFinalise: "cela finalise une facture client, donc cela attend votre approbation à chaque fois",
@@ -94,7 +99,7 @@ var fr = Words{
 		return invoiceFinalise(v, "Finaliser la facture %s pour %s ? %s. Ensuite, elle ne pourra plus être modifiée ni supprimée.", "Finaliser la facture pour %s ? %s. Ensuite, elle ne pourra plus être modifiée ni supprimée.")
 	},
 	InvoiceSendAsk: func(v map[string]string) string {
-		return invoiceSend(v, "Envoyer la facture %s à %s ? %s, par e-mail à %s.", "Envoyer la facture à %s ? %s, par e-mail à %s.", "Objet : %s", "Message : %s", "Pas de message.", "et %d lignes de plus")
+		return invoiceSend(v, "Envoyer la facture %s à %s ? %s, par e-mail à %s.", "Envoyer la facture à %s ? %s, par e-mail à %s.", "Objet : %s", "Message : %s", "Pas de message.")
 	},
 	ResourceMissing: func(param string) string {
 		return fmt.Sprintf("l'appel n'indique aucun %s, et cette Card ne s'applique qu'aux %s qu'elle liste", param, param)

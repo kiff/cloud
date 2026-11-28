@@ -113,3 +113,79 @@ func TestAnInvoiceAskWordsTheHoldEvenOnACardThatAsksEachCall(t *testing.T) {
 		}
 	}
 }
+
+// Invariant: an owner's answer to an invoice's ask applies only to the facts it showed.
+// Category: authority
+// Attack: hold a finalise at €100, edit the draft to €10,000, and retry once the owner approves "€100"
+// Refused: the retry with other values ends as ask_changed, unsent, for good; the same values are approved as asked
+func TestAnAnswerAppliesOnlyToTheInvoiceTheOwnerWasShown(t *testing.T) {
+	asked := map[string]string{"number": "F-1", "client": "Acme", "amount": "100.00", "currency": "EUR"}
+	edited := map[string]string{"number": "F-1", "client": "Acme", "amount": "10000.00", "currency": "EUR"}
+	call := func(r *rig, id string, v map[string]string) mandate.Decision {
+		req := refund(1000)
+		req.OwnerAsk, req.OwnerAskWhy, req.OwnerAskValues = "invoice_finalise", "Finalise?", v
+		d, err := r.a.Authorize(context.Background(), tenantID, id, req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return d
+	}
+	for _, c := range []struct {
+		name  string
+		retry map[string]string
+		want  mandate.Outcome
+	}{{"as asked", asked, mandate.OutcomeWithinLimit}, {"edited", edited, mandate.OutcomeAskChanged}} {
+		r := newRig(t, homeCard("card-a", 50000, 500000))
+		d := call(r, "p1", asked)
+		if d.Outcome != mandate.OutcomeOwnerRequired {
+			t.Fatalf("%s: held: %+v", c.name, d)
+		}
+		if _, err := r.store.ApproveOnce(context.Background(), tenantID, d.ExceptionID, "owner@x", r.clock); err != nil {
+			t.Fatal(err)
+		}
+		if got := call(r, "p1", c.retry); got.Outcome != c.want {
+			t.Fatalf("%s: the approved retry: %+v", c.name, got)
+		}
+		if c.want == mandate.OutcomeAskChanged {
+			// For good: neither the old facts nor the new ones send it now.
+			for _, v := range []map[string]string{asked, edited} {
+				if got := call(r, "p1", v); got.Outcome != mandate.OutcomeAskChanged {
+					t.Fatalf("a later retry: %+v", got)
+				}
+			}
+			if r.used("card-a") != 0 {
+				t.Fatalf("an ask that changed drew: %d", r.used("card-a"))
+			}
+		}
+	}
+	// A hold still waiting voids too: an answer is never given to facts it didn't show.
+	r := newRig(t, homeCard("card-a", 50000, 500000))
+	call(r, "p2", asked)
+	if got := call(r, "p2", edited); got.Outcome != mandate.OutcomeAskChanged {
+		t.Fatalf("a held call whose invoice changed: %+v", got)
+	}
+}
+
+// Each fact the ask shows voids an answer when it changes: the number, the
+// total, the currency, the client, and for a send its recipient.
+func TestEachFactOfAnInvoiceAskVoidsTheAnswerWhenItChanges(t *testing.T) {
+	asked := map[string]string{"number": "F-1", "client": "Acme", "amount": "100.00", "currency": "EUR", "recipients": "a@acme.example"}
+	for _, key := range []string{"number", "client", "amount", "currency", "recipients"} {
+		r := newRig(t, homeCard("card-a", 50000, 500000))
+		req := refund(1000)
+		req.OwnerAsk, req.OwnerAskWhy, req.OwnerAskValues = "invoice_send", "Send?", asked
+		d, _ := r.a.Authorize(context.Background(), tenantID, "p-"+key, req)
+		if _, err := r.store.ApproveOnce(context.Background(), tenantID, d.ExceptionID, "owner@x", r.clock); err != nil {
+			t.Fatal(err)
+		}
+		changed := map[string]string{}
+		for k, v := range asked {
+			changed[k] = v
+		}
+		changed[key] += "x"
+		req.OwnerAskValues = changed
+		if got, _ := r.a.Authorize(context.Background(), tenantID, "p-"+key, req); got.Outcome != mandate.OutcomeAskChanged {
+			t.Fatalf("%s changed after the approval: %+v", key, got)
+		}
+	}
+}

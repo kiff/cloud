@@ -2,11 +2,15 @@ package handlers
 
 import (
 	"context"
+	"net/http"
+	"net/http/httptest"
 	"testing"
 
 	kiffproposal "github.com/kiff/kiff/pkg/kiff/proposal"
 
 	"github.com/kiff/cloud/api/internal/domain"
+	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/api/internal/tooloutcome"
 	"github.com/kiff/cloud/api/internal/words"
 )
 
@@ -59,5 +63,39 @@ func TestInvoiceValuesWordTheAskOnlyBesideAnInvoiceCode(t *testing.T) {
 	ctx = withOwnerAsk(withOwnerAskValues(context.Background(), words.OwnerAskInvoiceFinalise, v), words.OwnerAskInvoiceFinalise)
 	if got := ownerAskWhyFrom(ctx); got != "Finalise the invoice to Acme? 1.00. After this, it can't be changed or deleted." {
 		t.Fatalf("the English line: %q", got)
+	}
+}
+
+// An opening in a reviewed category reads as the category's line, in the
+// reader's language and once per Card, never as the tool's raw name; an
+// opening in no category keeps its own words.
+func TestAnOpeningInACategoryReadsAsTheCategorysLine(t *testing.T) {
+	h := &MandatesHandler{titles: classedTools{
+		"fin":    {Class: "irreversible", Opens: []tooloutcome.ToolOpening{{Argument: "operation", Value: "finalize", Category: "send_invoices"}}},
+		"send":   {Class: "irreversible", Opens: []tooloutcome.ToolOpening{{Argument: "channel", Value: "email", Category: "send_invoices"}}},
+		"refund": {Class: "money"},
+	}}
+	opening := func(card, action, arg, value string) cardWidening {
+		o := mandate.Opening{Class: "irreversible", Argument: arg, Value: value}
+		return cardWidening{Card: card, Widening: mandate.Widening{Kind: "opens", Words: "Lets " + action + " do what can't be undone", Action: action, Opening: &o}}
+	}
+	money := mandate.Opening{Class: "money"}
+	ws := []cardWidening{opening("c1", "fin", "operation", "finalize"), opening("c1", "send", "channel", "email"),
+		{Card: "c1", Widening: mandate.Widening{Kind: "opens", Words: "Lets refund move money", Action: "refund", Opening: &money}},
+		opening("c2", "send", "channel", "email"),
+		// Another value than the category's: its own words.
+		opening("c3", "send", "channel", "by_einvoice")}
+	r := httptest.NewRequest(http.MethodGet, "/", nil)
+	r.Header.Set("Accept-Language", "fr")
+	got := h.categoryWords(r, "t1", ws)
+	fr := words.Of(words.FR).Categories["send_invoices"]
+	want := []string{fr, "Lets refund move money", fr, "Lets send do what can't be undone"}
+	if len(got) != len(want) {
+		t.Fatalf("lines: %+v", got)
+	}
+	for i, w := range want {
+		if got[i].Words != w || w == "" {
+			t.Errorf("line %d: %q, want %q", i, got[i].Words, w)
+		}
 	}
 }

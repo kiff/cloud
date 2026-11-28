@@ -56,25 +56,30 @@ var en = Words{
 	CallByTaf:       func(taf string) string { return "by " + taf },
 
 	Reasons: map[string]string{
-		"mandate_owner_rejected":        "You refused it.",
-		"mandate_owner_expired":         "Nobody answered it in time.",
-		"mandate_withdrawn":             "It was withdrawn before anyone answered.",
-		"mandate_per_action_exceeded":   "It was over the Card's limit for one call.",
-		"mandate_limit_reached":         "It was over one of the Card's totals.",
-		"mandate_resource_not_on_card":  "It acted on something the Card doesn't cover.",
-		"mandate_unreadable_resource":   "KIFF couldn't read what it acted on.",
-		"mandate_not_covered":           "No Card covers this tool.",
-		"mandate_category_closed":       "It's closed on your Card until you open it.",
-		"mandate_expired":               "Its Card has expired.",
-		"no_mandate_issued":             "No Card covers this tool.",
-		"amount_unit_mismatch":          "It was in another currency than the Card's.",
-		"invoice_unread":                "KIFF couldn't read the invoice to show you what you'd approve.",
-		"invoice_recipient_not_on_file": "It tried to send the invoice to an address that isn't the client's on file.",
-		"invoice_email_too_long":        "The email's subject or message was too long.",
-		"amount_unit_unverified":        "KIFF couldn't check its currency.",
-		"amount_unverified":             "KIFF couldn't read its amount.",
-		"halted":                        "You had halted it.",
-		"halt_unavailable":              "KIFF couldn't check whether it was halted.",
+		"mandate_owner_rejected":           "You refused it.",
+		"mandate_owner_expired":            "Nobody answered it in time.",
+		"mandate_withdrawn":                "It was withdrawn before anyone answered.",
+		"mandate_per_action_exceeded":      "It was over the Card's limit for one call.",
+		"mandate_limit_reached":            "It was over one of the Card's totals.",
+		"mandate_resource_not_on_card":     "It acted on something the Card doesn't cover.",
+		"mandate_unreadable_resource":      "KIFF couldn't read what it acted on.",
+		"mandate_not_covered":              "No Card covers this tool.",
+		"mandate_category_closed":          "It's closed on your Card until you open it.",
+		"mandate_expired":                  "Its Card has expired.",
+		"no_mandate_issued":                "No Card covers this tool.",
+		"amount_unit_mismatch":             "It was in another currency than the Card's.",
+		"mandate_ask_changed":              "What you were asked to approve changed before it was sent.",
+		"invoice_unread":                   "KIFF couldn't read the invoice to show you what you'd approve.",
+		"invoice_recipient_not_on_file":    "It tried to send the invoice to an address that isn't the client's on file.",
+		"invoice_email_too_long":           "The email's subject or message was too long.",
+		"invoice_client_writable_by_agent": "Its taf's Card also lets it change clients, so the address on file might not be yours.",
+		"amount_unit_unverified":           "KIFF couldn't check its currency.",
+		"amount_unverified":                "KIFF couldn't read its amount.",
+		"halted":                           "You had halted it.",
+		"halt_unavailable":                 "KIFF couldn't check whether it was halted.",
+	},
+	Categories: map[string]string{
+		"send_invoices": "Send invoices: tafs prepares each invoice. You approve each one before it's finalised and sent by email to its client.",
 	},
 	OwnerAsks: map[string]string{
 		OwnerAskInvoiceFinalise: "this finalises a client invoice, so it waits for your approval each time",
@@ -91,7 +96,7 @@ var en = Words{
 		return invoiceFinalise(v, "Finalise invoice %s to %s? %s. After this, it can't be changed or deleted.", "Finalise the invoice to %s? %s. After this, it can't be changed or deleted.")
 	},
 	InvoiceSendAsk: func(v map[string]string) string {
-		return invoiceSend(v, "Send invoice %s to %s? %s, by email to %s.", "Send the invoice to %s? %s, by email to %s.", "Subject: %s", "Message: %s", "No message.", "and %d more lines")
+		return invoiceSend(v, "Send invoice %s to %s? %s, by email to %s.", "Send the invoice to %s? %s, by email to %s.", "Subject: %s", "Message: %s", "No message.")
 	},
 	ResourceMissing: func(param string) string {
 		return fmt.Sprintf("the call names no %s, and this Card only applies to the %s it lists", param, param)

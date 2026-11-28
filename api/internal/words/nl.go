@@ -59,25 +59,30 @@ var nl = Words{
 	CallByTaf:       func(taf string) string { return "door " + taf },
 
 	Reasons: map[string]string{
-		"mandate_owner_rejected":        "Je hebt het geweigerd.",
-		"mandate_owner_expired":         "Niemand heeft op tijd geantwoord.",
-		"mandate_withdrawn":             "Het werd ingetrokken voordat iemand antwoordde.",
-		"mandate_per_action_exceeded":   "Het ging over de limiet van de Card voor één aanroep.",
-		"mandate_limit_reached":         "Het ging over een van de totalen van de Card.",
-		"mandate_resource_not_on_card":  "Het ging om iets wat de Card niet dekt.",
-		"mandate_unreadable_resource":   "KIFF kon niet lezen waar het om ging.",
-		"mandate_not_covered":           "Geen enkele Card dekt deze tool.",
-		"mandate_category_closed":       "Het staat dicht op je Card tot je het opent.",
-		"mandate_expired":               "De Card is verlopen.",
-		"no_mandate_issued":             "Geen enkele Card dekt deze tool.",
-		"amount_unit_mismatch":          "Het was in een andere valuta dan die van de Card.",
-		"invoice_unread":                "KIFF kon de factuur niet lezen om je te laten zien wat je goedkeurt.",
-		"invoice_recipient_not_on_file": "Hij probeerde de factuur te sturen naar een adres dat niet het geregistreerde adres van de klant is.",
-		"invoice_email_too_long":        "Het onderwerp of bericht van de e-mail was te lang.",
-		"amount_unit_unverified":        "KIFF kon de valuta niet controleren.",
-		"amount_unverified":             "KIFF kon het bedrag niet lezen.",
-		"halted":                        "Je had het stilgezet.",
-		"halt_unavailable":              "KIFF kon niet controleren of het was stilgezet.",
+		"mandate_owner_rejected":           "Je hebt het geweigerd.",
+		"mandate_owner_expired":            "Niemand heeft op tijd geantwoord.",
+		"mandate_withdrawn":                "Het werd ingetrokken voordat iemand antwoordde.",
+		"mandate_per_action_exceeded":      "Het ging over de limiet van de Card voor één aanroep.",
+		"mandate_limit_reached":            "Het ging over een van de totalen van de Card.",
+		"mandate_resource_not_on_card":     "Het ging om iets wat de Card niet dekt.",
+		"mandate_unreadable_resource":      "KIFF kon niet lezen waar het om ging.",
+		"mandate_not_covered":              "Geen enkele Card dekt deze tool.",
+		"mandate_category_closed":          "Het staat dicht op je Card tot je het opent.",
+		"mandate_expired":                  "De Card is verlopen.",
+		"no_mandate_issued":                "Geen enkele Card dekt deze tool.",
+		"amount_unit_mismatch":             "Het was in een andere valuta dan die van de Card.",
+		"mandate_ask_changed":              "Wat je moest goedkeuren, veranderde voordat het werd verstuurd.",
+		"invoice_unread":                   "KIFF kon de factuur niet lezen om je te laten zien wat je goedkeurt.",
+		"invoice_recipient_not_on_file":    "Het probeerde de factuur te sturen naar een adres dat niet het geregistreerde adres van de klant is.",
+		"invoice_email_too_long":           "Het onderwerp of bericht van de e-mail was te lang.",
+		"invoice_client_writable_by_agent": "De Card van zijn taf laat hem ook klanten wijzigen, dus het geregistreerde adres is misschien niet het jouwe.",
+		"amount_unit_unverified":           "KIFF kon de valuta niet controleren.",
+		"amount_unverified":                "KIFF kon het bedrag niet lezen.",
+		"halted":                           "Je had het stilgezet.",
+		"halt_unavailable":                 "KIFF kon niet controleren of het was stilgezet.",
+	},
+	Categories: map[string]string{
+		"send_invoices": "Facturen versturen: tafs maakt elke factuur klaar. Jij keurt elke factuur goed voordat hij definitief wordt gemaakt en per e-mail naar de klant gaat.",
 	},
 	OwnerAsks: map[string]string{
 		OwnerAskInvoiceFinalise: "dit maakt een klantfactuur definitief, dus het wacht elke keer op je goedkeuring",
@@ -94,7 +99,7 @@ var nl = Words{
 		return invoiceFinalise(v, "Factuur %s aan %s definitief maken? %s. Daarna kan hij niet meer worden gewijzigd of verwijderd.", "De factuur aan %s definitief maken? %s. Daarna kan hij niet meer worden gewijzigd of verwijderd.")
 	},
 	InvoiceSendAsk: func(v map[string]string) string {
-		return invoiceSend(v, "Factuur %s naar %s sturen? %s, per e-mail naar %s.", "De factuur naar %s sturen? %s, per e-mail naar %s.", "Onderwerp: %s", "Bericht: %s", "Geen bericht.", "en nog %d regels")
+		return invoiceSend(v, "Factuur %s naar %s sturen? %s, per e-mail naar %s.", "De factuur naar %s sturen? %s, per e-mail naar %s.", "Onderwerp: %s", "Bericht: %s", "Geen bericht.")
 	},
 	ResourceMissing: func(param string) string {
 		return fmt.Sprintf("de aanroep noemt geen %s, en deze Card geldt alleen voor de %s die erop staan", param, param)

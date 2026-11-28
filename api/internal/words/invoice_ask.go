@@ -5,10 +5,6 @@ import (
 	"strings"
 )
 
-// invoiceMessageLines is how many of a message's lines an ask shows before
-// "and N more lines".
-const invoiceMessageLines = 8
-
 // invoiceAmount is the amount with its currency, as the vendor wrote them.
 func invoiceAmount(v map[string]string) string {
 	return strings.TrimSpace(v["amount"] + " " + v["currency"])
@@ -21,7 +17,7 @@ func invoiceFinalise(v map[string]string, withNumber, withoutNumber string) stri
 	return fmt.Sprintf(withoutNumber, v["client"], invoiceAmount(v))
 }
 
-func invoiceSend(v map[string]string, withNumber, withoutNumber, subject, message, noMessage, more string) string {
+func invoiceSend(v map[string]string, withNumber, withoutNumber, subject, message, noMessage string) string {
 	var head string
 	if v["number"] != "" {
 		head = fmt.Sprintf(withNumber, v["number"], v["client"], invoiceAmount(v), v["recipients"])
@@ -32,13 +28,9 @@ func invoiceSend(v map[string]string, withNumber, withoutNumber, subject, messag
 	if v["subject"] != "" {
 		lines = append(lines, fmt.Sprintf(subject, v["subject"]))
 	}
+	// The whole message: the gateway refuses one longer than an ask shows.
 	if msg := strings.TrimSpace(v["message"]); msg != "" {
-		body := strings.Split(msg, "\n")
-		if len(body) > invoiceMessageLines {
-			rest := len(body) - invoiceMessageLines
-			body = append(body[:invoiceMessageLines], fmt.Sprintf(more, rest))
-		}
-		lines = append(lines, fmt.Sprintf(message, strings.Join(body, "\n")))
+		lines = append(lines, fmt.Sprintf(message, msg))
 	} else {
 		lines = append(lines, noMessage)
 	}

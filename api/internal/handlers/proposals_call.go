@@ -178,13 +178,15 @@ const GatewayInvoiceRefusedParam = "kiff_invoice_refused"
 var invoiceRefusedReasons = map[string]string{
 	reasonInvoiceUnread:           "KIFF couldn't read the invoice to show what would be approved, so it didn't send it.",
 	reasonInvoiceRecipientOffFile: "The recipient isn't the client's address on file, so KIFF didn't send it.",
-	reasonInvoiceEmailTooLong:     "The email's subject or message is too long, so KIFF didn't send it.",
+	reasonInvoiceEmailTooLong:     "The email's subject or message is longer than the owner's ask shows, so KIFF didn't send it.",
+	reasonInvoiceClientSetByAgent: "The agent's Card also lets it change or create clients, so the address on file may be its own choice; KIFF didn't send it.",
 }
 
 const (
 	reasonInvoiceUnread           = "invoice_unread"
 	reasonInvoiceRecipientOffFile = "invoice_recipient_not_on_file"
 	reasonInvoiceEmailTooLong     = "invoice_email_too_long"
+	reasonInvoiceClientSetByAgent = "invoice_client_writable_by_agent"
 )
 
 // withoutParam is prop with name taken out of its parameters, leaving the

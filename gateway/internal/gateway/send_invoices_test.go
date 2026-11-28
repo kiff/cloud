@@ -55,7 +55,7 @@ func TestSendInvoicesIsEmailOnly(t *testing.T) {
 			t.Errorf("%s: %v", flag, a)
 		}
 	}
-	if r := send.ClassRecord(); string(r.Opens) != `[{"argument":"channel","value":"email"}]` {
+	if r := send.ClassRecord(); string(r.Opens) != `[{"argument":"channel","value":"email","category":"send_invoices"}]` {
 		t.Errorf("send's opening: %s", r.Opens)
 	}
 }

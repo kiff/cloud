@@ -4,6 +4,7 @@ import (
 	"embed"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 	"sync"
@@ -441,6 +442,9 @@ type tableTool struct {
 type NarrowOpening struct {
 	Argument string `json:"argument"`
 	Value    string `json:"value"`
+	// Category is the reviewed category the opening belongs to
+	// ("send_invoices"), so KIFF words the owner's line as that category's.
+	Category string `json:"category,omitempty"`
 }
 
 var (
@@ -489,14 +493,17 @@ func loadTables() {
 			}
 			m[tool.Name] = tt
 		}
-		for _, cat := range t.Categories {
+		// In the categories' name order, so a tool's recorded openings read
+		// the same at every start.
+		for _, name := range slices.Sorted(maps.Keys(t.Categories)) {
+			cat := t.Categories[name]
 			for _, o := range cat.Opens {
 				tt, ok := m[o.Name]
 				if !ok || o.Condition == nil || o.Condition.Argument == "" {
 					continue
 				}
 				tt.args = append(tt.args, o.Condition.Argument)
-				tt.narrow = append(tt.narrow, NarrowOpening{Argument: o.Condition.Argument, Value: o.Condition.Equals})
+				tt.narrow = append(tt.narrow, NarrowOpening{Argument: o.Condition.Argument, Value: o.Condition.Equals, Category: name})
 				m[o.Name] = tt
 			}
 		}

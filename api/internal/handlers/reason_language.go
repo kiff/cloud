@@ -68,6 +68,7 @@ var callReasons = []string{
 	"mandate_" + string(mandate.OutcomeOwnerRejected),
 	"mandate_" + string(mandate.OutcomeOwnerExpired),
 	"mandate_" + string(mandate.OutcomeWithdrawn),
+	"mandate_" + string(mandate.OutcomeAskChanged),
 	"mandate_" + string(mandate.OutcomePerActionExceeded),
 	"mandate_" + string(mandate.OutcomeLimitReached),
 	"mandate_" + string(mandate.OutcomeResourceOutside),
@@ -82,6 +83,7 @@ var callReasons = []string{
 	reasonInvoiceUnread,
 	reasonInvoiceRecipientOffFile,
 	reasonInvoiceEmailTooLong,
+	reasonInvoiceClientSetByAgent,
 	reasonHalted,
 	reasonHaltUnavailable,
 }

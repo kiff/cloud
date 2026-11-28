@@ -62,25 +62,30 @@ var de = Words{
 	CallByTaf:       func(taf string) string { return "von " + taf },
 
 	Reasons: map[string]string{
-		"mandate_owner_rejected":        "Du hast es abgelehnt.",
-		"mandate_owner_expired":         "Niemand hat rechtzeitig geantwortet.",
-		"mandate_withdrawn":             "Es wurde zurückgezogen, bevor jemand geantwortet hat.",
-		"mandate_per_action_exceeded":   "Es lag über dem Limit der Card für einen Aufruf.",
-		"mandate_limit_reached":         "Es lag über einer der Summen der Card.",
-		"mandate_resource_not_on_card":  "Es betraf etwas, das die Card nicht abdeckt.",
-		"mandate_unreadable_resource":   "KIFF konnte nicht lesen, worauf es sich bezog.",
-		"mandate_not_covered":           "Keine Card deckt dieses Tool ab.",
-		"mandate_category_closed":       "Es ist auf deiner Card geschlossen, bis du es öffnest.",
-		"mandate_expired":               "Seine Card ist abgelaufen.",
-		"no_mandate_issued":             "Keine Card deckt dieses Tool ab.",
-		"amount_unit_mismatch":          "Es war in einer anderen Währung als der der Card.",
-		"invoice_unread":                "KIFF konnte die Rechnung nicht lesen, um dir zu zeigen, was du genehmigst.",
-		"invoice_recipient_not_on_file": "Es wollte die Rechnung an eine Adresse senden, die nicht die hinterlegte des Kunden ist.",
-		"invoice_email_too_long":        "Betreff oder Nachricht der E-Mail waren zu lang.",
-		"amount_unit_unverified":        "KIFF konnte die Währung nicht prüfen.",
-		"amount_unverified":             "KIFF konnte den Betrag nicht lesen.",
-		"halted":                        "Du hattest es angehalten.",
-		"halt_unavailable":              "KIFF konnte nicht prüfen, ob es angehalten war.",
+		"mandate_owner_rejected":           "Du hast es abgelehnt.",
+		"mandate_owner_expired":            "Niemand hat rechtzeitig geantwortet.",
+		"mandate_withdrawn":                "Es wurde zurückgezogen, bevor jemand geantwortet hat.",
+		"mandate_per_action_exceeded":      "Es lag über dem Limit der Card für einen Aufruf.",
+		"mandate_limit_reached":            "Es lag über einer der Summen der Card.",
+		"mandate_resource_not_on_card":     "Es betraf etwas, das die Card nicht abdeckt.",
+		"mandate_unreadable_resource":      "KIFF konnte nicht lesen, worauf es sich bezog.",
+		"mandate_not_covered":              "Keine Card deckt dieses Tool ab.",
+		"mandate_category_closed":          "Es ist auf deiner Card geschlossen, bis du es öffnest.",
+		"mandate_expired":                  "Seine Card ist abgelaufen.",
+		"no_mandate_issued":                "Keine Card deckt dieses Tool ab.",
+		"amount_unit_mismatch":             "Es war in einer anderen Währung als der der Card.",
+		"mandate_ask_changed":              "Was du genehmigen solltest, hat sich geändert, bevor es gesendet wurde.",
+		"invoice_unread":                   "KIFF konnte die Rechnung nicht lesen, um dir zu zeigen, was du genehmigst.",
+		"invoice_recipient_not_on_file":    "Es wollte die Rechnung an eine Adresse senden, die für den Kunden nicht hinterlegt ist.",
+		"invoice_email_too_long":           "Betreff oder Nachricht der E-Mail waren zu lang.",
+		"invoice_client_writable_by_agent": "Die Card seines tafs erlaubt ihm auch, Kunden zu ändern, daher stammt die hinterlegte Adresse vielleicht nicht von dir.",
+		"amount_unit_unverified":           "KIFF konnte die Währung nicht prüfen.",
+		"amount_unverified":                "KIFF konnte den Betrag nicht lesen.",
+		"halted":                           "Du hattest es angehalten.",
+		"halt_unavailable":                 "KIFF konnte nicht prüfen, ob es angehalten war.",
+	},
+	Categories: map[string]string{
+		"send_invoices": "Rechnungen senden: tafs bereitet jede Rechnung vor. Du genehmigst jede, bevor sie fertiggestellt und per E-Mail an ihren Kunden gesendet wird.",
 	},
 	OwnerAsks: map[string]string{
 		OwnerAskInvoiceFinalise: "das stellt eine Kundenrechnung fertig, daher wartet es jedes Mal auf deine Genehmigung",
@@ -97,7 +102,7 @@ var de = Words{
 		return invoiceFinalise(v, "Rechnung %s an %s fertigstellen? %s. Danach kann sie nicht mehr geändert oder gelöscht werden.", "Die Rechnung an %s fertigstellen? %s. Danach kann sie nicht mehr geändert oder gelöscht werden.")
 	},
 	InvoiceSendAsk: func(v map[string]string) string {
-		return invoiceSend(v, "Rechnung %s an %s senden? %s, per E-Mail an %s.", "Die Rechnung an %s senden? %s, per E-Mail an %s.", "Betreff: %s", "Nachricht: %s", "Keine Nachricht.", "und %d weitere Zeilen")
+		return invoiceSend(v, "Rechnung %s an %s senden? %s, per E-Mail an %s.", "Die Rechnung an %s senden? %s, per E-Mail an %s.", "Betreff: %s", "Nachricht: %s", "Keine Nachricht.")
 	},
 	ResourceMissing: func(param string) string {
 		return fmt.Sprintf("der Aufruf nennt kein %s, und diese Card gilt nur für die %s, die sie aufführt", param, param)

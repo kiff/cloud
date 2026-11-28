@@ -713,7 +713,7 @@ func (h *MandatesHandler) issue(w http.ResponseWriter, r *http.Request) {
 			windowScope(w, windowAgent(r))
 			return
 		}
-		ws, err := h.widensInForce(r.Context(), tenantID, []mandate.Mandate{m})
+		ws, err := h.widensInForce(r, tenantID, []mandate.Mandate{m})
 		if err != nil {
 			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the Cards in force couldn't be read; try again"})
 			return

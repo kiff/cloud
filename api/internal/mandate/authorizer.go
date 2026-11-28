@@ -273,6 +273,21 @@ func (a *Authorizer) decide(ctx context.Context, tx CardTx, ms []Mandate, tenant
 		if ex.Withdrawn() {
 			return withdrawnDecision(ex), nil
 		}
+		// Asked about one invoice, answered (or not yet) for it: if what the
+		// gateway reads now differs (a draft edited after the hold), the
+		// answer doesn't apply. The call ends unsent, for good; a new call
+		// is held anew with what it says now.
+		if ex.AskChanged() {
+			return askChangedDecision(ex), nil
+		}
+		if (ex.Status == ExceptionHeld || ex.Status == ExceptionApproved) && askValuesDiffer(ex, req) {
+			resolve(&ex, ExceptionInvalidated, "", now)
+			ex.Reason = ReasonAskChanged
+			if err := tx.SaveException(ctx, ex); err != nil {
+				return Decision{}, fmt.Errorf("%w: %v", ErrUsageUnavailable, err)
+			}
+			return askChangedDecision(ex), nil
+		}
 		if ex.Status == ExceptionApproved && ex.AccountingVersion == 0 {
 			requireFreshConsent(&ex)
 			if ex.Expired(now) {
@@ -617,6 +632,12 @@ func redeemedDecision(ex Exception) Decision {
 	}
 	return Decision{Outcome: OutcomeWithinLimit, ExceptionID: ex.ID, Breaches: ex.Breaches, Covering: ex.MandateIDs(),
 		Reason: "approved once by the card's owner, outside the card; the card's balance is unchanged"}
+}
+
+// askChangedDecision is a call whose ask's facts changed after its hold.
+func askChangedDecision(e Exception) Decision {
+	return Decision{Outcome: OutcomeAskChanged, ExceptionID: e.ID, Breaches: e.Breaches,
+		Reason: "what the owner was asked about changed before this call was sent, so their answer doesn't apply; nothing was authorized"}
 }
 
 // withdrawnDecision is a retry of a call its agent withdrew.

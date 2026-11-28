@@ -4,11 +4,14 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"maps"
+	"slices"
 	"strings"
 	"unicode/utf8"
 
 	"github.com/kiff/cloud/gateway/internal/invocation"
+	"github.com/kiff/cloud/gateway/internal/kiffapi"
 )
 
 // The flagship's send step (Qonto's send_invoices): finalising and sending a
@@ -34,6 +37,8 @@ const (
 	ReasonInvoiceUnread       = "invoice_unread"
 	ReasonRecipientNotOnFile  = "invoice_recipient_not_on_file"
 	ReasonInvoiceEmailTooLong = "invoice_email_too_long"
+	ReasonClientSetByAgent    = "invoice_client_writable_by_agent"
+	maxInvoiceMessageLines    = 8
 	maxInvoiceSubject         = 200
 	maxInvoiceMessage         = 2000
 	invoiceAskFinalise        = "finalise"
@@ -60,6 +65,37 @@ type invoiceAsk struct {
 	Recipients string `json:"recipients"`
 	Subject    string `json:"subject"`
 	Message    string `json:"message"`
+	// ClientWrites are the vendor's tools that write a client (its address
+	// on file). A send by an agent whose Card covers one is refused: the
+	// address on file could then be the taf's own choice, not the owner's
+	// record.
+	ClientWrites []string `json:"client_writes"`
+}
+
+// cardWritesClient reports whether a Card of this agent covers a tool of
+// t's app that writes a client, or whether that can't be told (true:
+// refused, as every unknown is).
+func (a *agent) cardWritesClient(ctx context.Context, t Tool, ia *invoiceAsk) bool {
+	if len(ia.ClientWrites) == 0 {
+		return false
+	}
+	tools, err := a.g.tools(ctx, a.me.TenantID)
+	if err != nil {
+		return true
+	}
+	card, err := a.g.API.AgentCard(ctx, a.key, a.trial)
+	if err != nil {
+		return true
+	}
+	for _, x := range tools {
+		if x.App != t.App || !slices.Contains(ia.ClientWrites, x.classedName()) {
+			continue
+		}
+		if slices.ContainsFunc(card.Cards, func(c kiffapi.Card) bool { return covers(c, x.Name) }) {
+			return true
+		}
+	}
+	return false
 }
 
 // readTool is the read on t's own connection the vendor calls vendorName,
@@ -144,8 +180,8 @@ func (a *agent) invoiceAskOf(ctx context.Context, t Tool, args map[string]any) (
 	}
 	values = map[string]string{"number": textAt(docs, ia.Paths.Number), "client": textAt(docs, ia.Paths.ClientName),
 		"amount": textAt(docs, ia.Paths.Amount), "currency": textAt(docs, ia.Paths.Currency)}
-	if values["client"] == "" || values["amount"] == "" {
-		return refuse(ReasonInvoiceUnread, "KIFF couldn't read the invoice's client or total, so it didn't send this call.")
+	if values["client"] == "" || values["amount"] == "" || values["currency"] == "" {
+		return refuse(ReasonInvoiceUnread, "KIFF couldn't read the invoice's client, total or currency, so it didn't send this call.")
 	}
 	if ia.Kind != invoiceAskSend {
 		return OwnerAskInvoiceFinalise, values, "", ""
@@ -171,11 +207,19 @@ func (a *agent) invoiceAskOf(ctx context.Context, t Tool, args map[string]any) (
 	if !isText || strings.ToLower(strings.TrimSpace(to)) != onFile {
 		return refuse(ReasonRecipientNotOnFile, "The invoice can go only to the client's address on file, so KIFF didn't send it to another address.")
 	}
+	// An address the taf could put on file itself isn't the owner's record.
+	if a.cardWritesClient(ctx, t, ia) {
+		return refuse(ReasonClientSetByAgent, "This agent's Card also lets it change or create clients, so the address on file may be its own choice, not the owner's record; KIFF didn't send it. A Card that sends invoices never changes clients.")
+	}
 	recipients := []string{strings.TrimSpace(to)}
 	subject, _ := args[ia.Subject].(string)
 	message, _ := args[ia.Message].(string)
-	if utf8.RuneCountInString(subject) > maxInvoiceSubject || utf8.RuneCountInString(message) > maxInvoiceMessage {
-		return refuse(ReasonInvoiceEmailTooLong, fmt.Sprintf("The email's subject is at most %d characters and its message at most %d, so KIFF didn't send it.", maxInvoiceSubject, maxInvoiceMessage))
+	// The owner's ask shows the whole message, so it's no longer than an ask
+	// shows: nothing reaches the client that the owner didn't read.
+	lines := len(strings.Split(strings.ReplaceAll(strings.TrimSpace(message), "\r\n", "\n"), "\n"))
+	if utf8.RuneCountInString(subject) > maxInvoiceSubject || utf8.RuneCountInString(message) > maxInvoiceMessage || lines > maxInvoiceMessageLines ||
+		strings.ContainsAny(subject, "\r\n") {
+		return refuse(ReasonInvoiceEmailTooLong, fmt.Sprintf("The email's subject is one line of at most %d characters, and its message at most %d lines and %d characters, so KIFF didn't send it.", maxInvoiceSubject, maxInvoiceMessageLines, maxInvoiceMessage))
 	}
 	values["recipients"] = strings.Join(recipients, ", ")
 	values["subject"], values["message"] = strings.TrimSpace(subject), strings.TrimSpace(message)
@@ -193,7 +237,10 @@ func (a *agent) withInvoiceAsk(ctx context.Context, t Tool, in invocation.Invoca
 	if reason != "" {
 		blocked := maps.Clone(params)
 		blocked[InvoiceRefusedParam] = reason
-		_, _ = a.g.API.Decide(ctx, a.key, a.proposal(ctx, t, in, blocked, forwardArgs(t, in)))
+		if _, err := a.g.API.Decide(ctx, a.key, a.proposal(ctx, t, in, blocked, forwardArgs(t, in))); err != nil && a.g.Logger != nil {
+			// Refused either way; only the record of it was lost.
+			a.g.Logger.WarnContext(ctx, "gateway: an invoice call's refusal wasn't recorded", slog.String("tool", t.Name), slog.String("reason", reason), slog.String("err", err.Error()))
+		}
 		out, err := a.finish(ctx, in.Key, from, invocation.StateRefused, invocation.Update{Message: msg, Reasons: []string{reason}}, nil)
 		return out, true, err
 	}

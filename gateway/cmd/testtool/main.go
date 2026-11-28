@@ -113,6 +113,8 @@ func (r *refunds) ListTools(context.Context) ([]mcp.Tool, error) {
 			InputSchema: json.RawMessage(`{"type":"object","properties":{"id":{"type":"string"},"idempotency_key":{"type":"string"}},"required":["id"]}`)},
 		{Name: "get_client", Description: "Read a client", Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
 			InputSchema: json.RawMessage(`{"type":"object","properties":{"id":{"type":"string"},"idempotency_key":{"type":"string"}},"required":["id"]}`)},
+		{Name: "update_client", Description: "Update a client",
+			InputSchema: json.RawMessage(`{"type":"object","properties":{"id":{"type":"string"},"email":{"type":"string"},"idempotency_key":{"type":"string"}},"required":["id"]}`)},
 		{Name: "send_client_invoice", Description: "Send a client invoice",
 			InputSchema: json.RawMessage(`{"type":"object","properties":{"id":{"type":"string"},"send_to":{"type":"array","items":{"type":"string"}},"email_title":{"type":"string"},"email_body":{"type":"string"},"copy_to_self":{"type":"boolean"},"by_einvoice":{"type":"boolean"},"idempotency_key":{"type":"string"}},"required":["id"]}`)},
 		{Name: "change_client_invoice_status", Description: "Finalize, cancel or unmark a client invoice as paid",
@@ -125,13 +127,20 @@ var (
 	invoices = map[string]any{
 		"inv-1":        map[string]any{"id": "inv-1", "number": "F-2026-001", "total_amount": map[string]any{"value": "120.00", "currency": "EUR"}, "client": map[string]any{"id": "cl-1", "name": "Acme SARL"}},
 		"inv-noclient": map[string]any{"id": "inv-noclient", "number": "F-2026-002", "total_amount": map[string]any{"value": "80.00", "currency": "EUR"}},
+		"inv-edit":     map[string]any{"id": "inv-edit", "number": "F-2026-004", "total_amount": map[string]any{"value": "100.00", "currency": "EUR"}, "client": map[string]any{"id": "cl-1", "name": "Acme SARL"}},
+		"inv-beta":     map[string]any{"id": "inv-beta", "number": "F-2026-005", "total_amount": map[string]any{"value": "50.00", "currency": "EUR"}, "client": map[string]any{"id": "cl-2", "name": "Beta SA"}},
 		"inv-noemail":  map[string]any{"id": "inv-noemail", "number": "F-2026-003", "total_amount": map[string]any{"value": "60.00", "currency": "EUR"}, "client": map[string]any{"id": "cl-noemail", "name": "Nomail SAS"}},
 	}
 	clients = map[string]any{
 		"cl-1":       map[string]any{"id": "cl-1", "name": "Acme SARL", "email": "billing@acme.example"},
+		"cl-2":       map[string]any{"id": "cl-2", "name": "Beta SA", "email": "pay@beta.example"},
 		"cl-noemail": map[string]any{"id": "cl-noemail", "name": "Nomail SAS", "email": ""},
 	}
 )
+
+// invoicesMu guards invoices: POST /invoices/{id}/total edits a draft's
+// total, as an agent's draft update would between a hold and its answer.
+var invoicesMu sync.Mutex
 
 // invoiceTool answers the four invoice tools; false for any other name.
 func (r *refunds) invoiceTool(name string, args json.RawMessage) (json.RawMessage, bool) {
@@ -149,9 +158,16 @@ func (r *refunds) invoiceTool(name string, args json.RawMessage) (json.RawMessag
 	}
 	switch name {
 	case "get_client_invoice":
+		invoicesMu.Lock()
+		defer invoicesMu.Unlock()
 		return read(invoices), true
 	case "get_client":
+		invoicesMu.Lock()
+		defer invoicesMu.Unlock()
 		return read(clients), true
+	case "update_client":
+		log.Printf("update_client %s", args)
+		return mcp.TextResult("Updated "+a.ID, false), true
 	case "send_client_invoice", "change_client_invoice_status":
 		n := r.sent.Add(1)
 		log.Printf("sent %d: %s %s", n, name, args)
@@ -278,6 +294,30 @@ func main() {
 	mux.HandleFunc("GET /calls", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(map[string]int64{"calls": h.n.Load(), "sent": h.sent.Load()})
+	})
+	// POST /clients/{id}/email?value=… changes a client's address on file.
+	mux.HandleFunc("POST /clients/{id}/email", func(w http.ResponseWriter, r *http.Request) {
+		invoicesMu.Lock()
+		defer invoicesMu.Unlock()
+		c, ok := clients[r.PathValue("id")].(map[string]any)
+		if !ok {
+			http.NotFound(w, r)
+			return
+		}
+		c["email"] = r.URL.Query().Get("value")
+		w.WriteHeader(http.StatusNoContent)
+	})
+	// POST /invoices/{id}/total?value=… changes an invoice's total.
+	mux.HandleFunc("POST /invoices/{id}/total", func(w http.ResponseWriter, r *http.Request) {
+		invoicesMu.Lock()
+		defer invoicesMu.Unlock()
+		inv, ok := invoices[r.PathValue("id")].(map[string]any)
+		if !ok {
+			http.NotFound(w, r)
+			return
+		}
+		inv["total_amount"] = map[string]any{"value": r.URL.Query().Get("value"), "currency": "EUR"}
+		w.WriteHeader(http.StatusNoContent)
 	})
 	mux.Handle("/", h.loseResponse(&mcp.Server{Name: "testtool", Version: "1",
 		Auth: func(r *http.Request) (mcp.Handler, error) {

@@ -6,6 +6,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -68,8 +69,8 @@ func TestSendingAnInvoiceIsHeldWithWhatLeavesAndRefusedOffFile(t *testing.T) {
 	agentKey := key(map[string]any{"label": "agent", "agent_id": "agt_inv", "roles": []string{"gateway_agent"}})
 
 	// The four invoice tools, as a relay's (suffix _r) and sealed (_s).
-	tools := map[string]bool{"get_client_invoice": true, "get_client": true, "send_client_invoice": false, "change_client_invoice_status": false}
-	short := map[string]string{"get_client_invoice": "inv", "get_client": "client", "send_client_invoice": "send", "change_client_invoice_status": "fin"}
+	tools := map[string]bool{"get_client_invoice": true, "get_client": true, "send_client_invoice": false, "change_client_invoice_status": false, "update_client": false}
+	short := map[string]string{"get_client_invoice": "inv", "get_client": "client", "send_client_invoice": "send", "change_client_invoice_status": "fin", "update_client": "upd"}
 	for vendor, read := range tools {
 		r := map[string]any{"name": short[vendor] + "_r", "url": relayURL, "tool": vendor, "mode": "verify", "audience": relayURL, "app": "qonto", "read_only": read,
 			"idempotency_argument": "idempotency_key"}
@@ -106,8 +107,12 @@ func TestSendingAnInvoiceIsHeldWithWhatLeavesAndRefusedOffFile(t *testing.T) {
 	op := 0
 	callTool := func(name string, args map[string]any) (bool, string) {
 		op++
-		// Each call is a new one, never a repeat of an identical earlier call.
-		args["kiff_operation_id"] = fmt.Sprintf("op-inv-%d", op)
+		// Each call is a new one, never a repeat of an identical earlier
+		// call, unless the test retries one by its operation id.
+		args = maps.Clone(args)
+		if _, retry := args["kiff_operation_id"]; !retry {
+			args["kiff_operation_id"] = fmt.Sprintf("op-inv-%d", op)
+		}
 		code, out := call(t, http.MethodPost, gw+"/mcp", agentKey, map[string]any{"jsonrpc": "2.0", "id": op, "method": "tools/call",
 			"params": map[string]any{"name": name, "arguments": args}})
 		res, _ := out["result"].(map[string]any)
@@ -213,6 +218,9 @@ func TestSendingAnInvoiceIsHeldWithWhatLeavesAndRefusedOffFile(t *testing.T) {
 			{map[string]any{"id": "inv-1"}, "invoice_recipient_not_on_file"},
 			{map[string]any{"id": "inv-noclient", "send_to": []any{"billing@acme.example"}}, "invoice_unread"},
 			{map[string]any{"id": "inv-noemail", "send_to": []any{"billing@acme.example"}}, "invoice_unread"},
+			// The ask shows the whole message, so one longer than an ask shows is refused.
+			{map[string]any{"id": "inv-1", "send_to": []any{"billing@acme.example"}, "email_body": "1\n2\n3\n4\n5\n6\n7\n8\n9"}, "invoice_email_too_long"},
+			{map[string]any{"id": "inv-1", "send_to": []any{"billing@acme.example"}, "email_title": "Invoice\nBcc: x@y.example"}, "invoice_email_too_long"},
 		} {
 			if ok, text := callTool("send"+sfx, c.args); ok || !strings.Contains(text, c.reason) {
 				t.Fatalf("send%s %v: want %s, got %v %s", sfx, c.args, c.reason, ok, text)
@@ -247,5 +255,99 @@ func TestSendingAnInvoiceIsHeldWithWhatLeavesAndRefusedOffFile(t *testing.T) {
 		if lines[want] == 0 {
 			t.Fatalf("no Record line %q in %s", want, fmt.Sprint(lines))
 		}
+	}
+
+	// An approved hold is sent only for what the owner was shown. A finalise
+	// approved as asked is sent; one whose draft total changed after the
+	// hold (an agent's draft update) ends unsent, its answer void.
+	holdOf := func(invoice string) string {
+		raw := held("en")
+		var es []map[string]any
+		_ = json.Unmarshal([]byte(raw), &es)
+		for _, e := range es {
+			if a, _ := e["arguments"].(map[string]any); a["id"] == invoice && e["action"] == "fin_r" {
+				return e["id"].(string)
+			}
+		}
+		t.Fatalf("no hold for %s in %s", invoice, raw)
+		return ""
+	}
+	approve := func(id string) {
+		if code, out := call(t, http.MethodPost, api+"/v1/me/card-exceptions/"+id+"/approve-once", owner, map[string]any{}); code != http.StatusOK {
+			t.Fatalf("approve %s: %d %v", id, code, out)
+		}
+	}
+	for _, c := range []struct {
+		invoice, total string
+		sends          bool
+	}{{"inv-noemail", "", true}, {"inv-edit", "10000.00", false}} {
+		opID := "op-approved-" + c.invoice
+		finalise := func() (bool, string) {
+			return callTool("fin_r", map[string]any{"id": c.invoice, "finalize": true, "kiff_operation_id": opID})
+		}
+		if ok, text := finalise(); ok || !strings.Contains(text, "mandate_owner_required") {
+			t.Fatalf("%s: the first call: %v %s", c.invoice, ok, text)
+		}
+		if c.total != "" {
+			resp, err := http.Post("http://"+relay+"/invoices/"+c.invoice+"/total?value="+c.total, "", nil)
+			if err != nil || resp.StatusCode != http.StatusNoContent {
+				t.Fatalf("edit %s: %v %v", c.invoice, resp, err)
+			}
+			resp.Body.Close()
+		}
+		approve(holdOf(c.invoice))
+		before := sent(relay)
+		ok, text := finalise()
+		switch {
+		case c.sends && (!ok || sent(relay) != before+1):
+			t.Fatalf("%s approved as asked wasn't sent: %v %s", c.invoice, ok, text)
+		case !c.sends && (ok || !strings.Contains(text, "mandate_ask_changed") || sent(relay) != before):
+			t.Fatalf("%s changed after its hold: %v %s (sent %d → %d)", c.invoice, ok, text, before, sent(relay))
+		}
+	}
+
+	// A send whose client's address changed after the hold is refused on the
+	// approved retry: it's read again, and the address isn't on file now.
+	{
+		beta := map[string]any{"id": "inv-beta", "send_to": []any{"pay@beta.example"}, "kiff_operation_id": "op-beta-moved"}
+		if ok, text := callTool("send_r", beta); ok || !strings.Contains(text, "mandate_owner_required") {
+			t.Fatalf("the send to Beta: %v %s", ok, text)
+		}
+		setEmail := func(v string) {
+			resp, err := http.Post("http://"+relay+"/clients/cl-2/email?value="+v, "", nil)
+			if err != nil || resp.StatusCode != http.StatusNoContent {
+				t.Fatalf("set cl-2's email: %v %v", resp, err)
+			}
+			resp.Body.Close()
+		}
+		setEmail("new@beta.example")
+		var id string
+		var es []map[string]any
+		_ = json.Unmarshal([]byte(held("en")), &es)
+		for _, e := range es {
+			if a, _ := e["arguments"].(map[string]any); a["id"] == "inv-beta" {
+				id, _ = e["id"].(string)
+			}
+		}
+		approve(id)
+		before := sent(relay)
+		if ok, text := callTool("send_r", beta); ok || !strings.Contains(text, "invoice_recipient_not_on_file") || sent(relay) != before {
+			t.Fatalf("an approved send whose address moved: %v %s", ok, text)
+		}
+		setEmail("pay@beta.example")
+	}
+
+	// A Card that can change clients can put an address on file itself: a
+	// send by an agent whose Card covers update_client is refused, whatever
+	// the address.
+	gs := grants(true)
+	gs = append(gs, map[string]any{"action": "upd_r"})
+	card := map[string]any{"id": "card-inv", "subject": "agt_inv", "domain": "gateway", "grants": gs,
+		"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
+	if code, out := call(t, http.MethodPost, api+"/v1/me/mandates", owner, card); code != http.StatusCreated && code != http.StatusOK {
+		t.Fatalf("issue the Card with update_client: %d %v", code, out)
+	}
+	if ok, text := callTool("send_r", map[string]any{"id": "inv-beta", "send_to": []any{"pay@beta.example"}}); ok || !strings.Contains(text, "invoice_client_writable_by_agent") {
+		t.Fatalf("a send by an agent whose Card can change clients: %v %s", ok, text)
 	}
 }

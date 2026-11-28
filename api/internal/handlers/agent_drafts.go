@@ -522,7 +522,7 @@ func (h *MandatesHandler) draftViewFor(r *http.Request, tenantID string, d agent
 				drafted = append(drafted, m)
 			}
 		}
-		ws, err := h.widensInForce(r.Context(), tenantID, drafted)
+		ws, err := h.widensInForce(r, tenantID, drafted)
 		switch {
 		case err != nil || len(drafted) != len(cards):
 			v["confirm_key"] = "critical" // unread: never offered as a tap
@@ -1094,7 +1094,7 @@ func (h *MandatesHandler) draftWidens(r *http.Request, tenantID, draftID, agent 
 	if out {
 		return nil, true, 0, ""
 	}
-	ws, err := h.widensInForce(r.Context(), tenantID, plan.cards)
+	ws, err := h.widensInForce(r, tenantID, plan.cards)
 	if err != nil {
 		return nil, false, http.StatusServiceUnavailable, "the Cards in force couldn't be read; try again"
 	}

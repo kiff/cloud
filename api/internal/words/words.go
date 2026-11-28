@@ -236,6 +236,10 @@ type Words struct {
 	// the signed call, never the agent's words about them.
 	InvoiceFinaliseAsk func(v map[string]string) string
 	InvoiceSendAsk     func(v map[string]string) string
+	// Categories are a reviewed category's line, by its name in the
+	// gateway's tables ("send_invoices"): what the owner reads, before the
+	// fingerprint, for an opening in it.
+	Categories map[string]string
 	// A held call's reason, composed from the breach's own fields.
 	ResourceMissing   func(param string) string
 	ResourceNotOnCard func(param, value string) string
