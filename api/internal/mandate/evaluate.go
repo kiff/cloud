@@ -73,6 +73,10 @@ type Request struct {
 	// invoice and the call's recipients, subject and message, so the hold is
 	// worded with them in the reader's language (words.Words.OwnerAskText).
 	OwnerAskValues map[string]string `json:",omitempty"`
+	// RefusedBeforeSend, when set, is why the call was refused before it
+	// could be sent (the gateway's invoice refusal): KIFF draws and holds
+	// nothing, and closes a hold still open for this proposal.
+	RefusedBeforeSend string `json:",omitempty"`
 	// K4 says the account decides calls by their class (KIFF_K4_TENANTS);
 	// Class is the call's, as the gateway computed it, and ClassArgs the
 	// call's values for the arguments an opening can name.

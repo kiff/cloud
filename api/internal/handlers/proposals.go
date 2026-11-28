@@ -2136,7 +2136,7 @@ func (h *ProposalsHandler) evaluate(ctx context.Context, id auth.Identity, prop 
 	}
 	// So is an invoice call the gateway refused before deciding it (an
 	// invoice it couldn't read, a recipient not on file).
-	if refusal, refused := h.invoiceRefusal(ctx, id, prop, invoiceRefused); refused {
+	if refusal, refused := h.invoiceRefusal(ctx, id, prop, spec, currentState, invoiceRefused); refused {
 		return refusal
 	}
 	// And one whose amount the gateway couldn't read.

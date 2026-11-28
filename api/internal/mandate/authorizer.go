@@ -262,6 +262,21 @@ func (a *Authorizer) decide(ctx context.Context, tx CardTx, ms []Mandate, tenant
 			return Decision{}, fmt.Errorf("%w: exception for proposal %s: %v", ErrUsageUnavailable, proposalID, err)
 		}
 	}
+	// Refused before it could be sent (the gateway read the invoice again on
+	// the approved retry and refused it): nothing is drawn or held, and a
+	// hold still open for this call is closed with that reason, so the owner
+	// isn't left with a hold that can lead to nothing.
+	if req.RefusedBeforeSend != "" {
+		if found && ex.Matches(req) && (ex.Status == ExceptionHeld || ex.Status == ExceptionApproved) && !ex.Expired(now) {
+			resolve(&ex, ExceptionInvalidated, "", now)
+			ex.Reason = ReasonRefusedBeforeSend
+			if err := tx.SaveException(ctx, ex); err != nil {
+				return Decision{}, fmt.Errorf("%w: %v", ErrUsageUnavailable, err)
+			}
+		}
+		return Decision{Outcome: OutcomeRefusedBeforeSend, ExceptionID: ex.ID,
+			Reason: "refused before it could be sent (" + req.RefusedBeforeSend + "); nothing was authorized"}, nil
+	}
 	if found {
 		if !ex.Matches(req) {
 			return proposalReusedForException(proposalID), nil

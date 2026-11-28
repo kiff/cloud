@@ -189,3 +189,44 @@ func TestEachFactOfAnInvoiceAskVoidsTheAnswerWhenItChanges(t *testing.T) {
 		}
 	}
 }
+
+// Invariant: a call refused before it could be sent leaves no hold that can lead to nothing.
+// Category: authority
+// Attack: none; an approved send whose second read is refused would otherwise stay in Needs you until it expired
+// Refused: the refusal closes the call's hold (held or approved) with its reason, draws nothing, and holds nothing for a call that had none
+func TestARefusalBeforeSendClosesTheCallsHold(t *testing.T) {
+	values := map[string]string{"client": "Acme", "amount": "1.00", "currency": "EUR"}
+	call := func(r *rig, id, refused string) mandate.Decision {
+		req := refund(1000)
+		req.OwnerAsk, req.OwnerAskWhy, req.OwnerAskValues, req.RefusedBeforeSend = "invoice_send", "Send?", values, refused
+		d, err := r.a.Authorize(context.Background(), tenantID, id, req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return d
+	}
+	for _, approve := range []bool{false, true} {
+		r := newRig(t, homeCard("card-a", 50000, 500000))
+		d := call(r, "p1", "")
+		if approve {
+			if _, err := r.store.ApproveOnce(context.Background(), tenantID, d.ExceptionID, "owner@x", r.clock); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if got := call(r, "p1", "invoice_recipient_not_on_file"); got.Outcome != mandate.OutcomeRefusedBeforeSend {
+			t.Fatalf("approved %v: the refused retry: %+v", approve, got)
+		}
+		e, _ := r.store.Exception(context.Background(), tenantID, d.ExceptionID)
+		if e.Status != mandate.ExceptionInvalidated || e.Reason != mandate.ReasonRefusedBeforeSend || r.used("card-a") != 0 {
+			t.Fatalf("approved %v: the hold after the refusal: %+v, drew %d", approve, e, r.used("card-a"))
+		}
+	}
+	// A call refused with no hold of its own: nothing is held.
+	r := newRig(t, homeCard("card-a", 50000, 500000))
+	if got := call(r, "p2", "invoice_unread"); got.Outcome != mandate.OutcomeRefusedBeforeSend {
+		t.Fatalf("a refusal with no hold: %+v", got)
+	}
+	if es, _ := r.store.Exceptions(context.Background(), tenantID, ""); len(es) != 0 {
+		t.Fatalf("a refusal held something: %+v", es)
+	}
+}
