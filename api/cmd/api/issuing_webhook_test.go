@@ -5,12 +5,20 @@ import (
 	"context"
 	"io"
 	"log/slog"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/kiff/kiff/pkg/kiff/actor"
 
+	"github.com/kiff/cloud/api/internal/auth"
+	"github.com/kiff/cloud/api/internal/domain"
+	"github.com/kiff/cloud/api/internal/executors"
 	"github.com/kiff/cloud/api/internal/purchase"
+	cloudruntime "github.com/kiff/cloud/api/internal/runtime"
+	"github.com/kiff/cloud/api/internal/tenant"
 	"github.com/kiff/cloud/api/internal/testdb"
 )
 
@@ -60,6 +68,10 @@ func TestThePurchaseStoreIsConfiguredForItsTestAccountsOnly(t *testing.T) {
 	if _, err := pool.Exec(ctx, `TRUNCATE purchase.accounts`); err != nil {
 		t.Fatal(err)
 	}
+	// An account recorded at an earlier start, since dropped from the configuration.
+	if _, err := pool.Exec(ctx, `INSERT INTO purchase.accounts (tenant_id, account) VALUES ('t_dropped', 'acct_1Dropped')`); err != nil {
+		t.Fatal(err)
+	}
 	var logged bytes.Buffer
 	logger := slog.New(slog.NewTextHandler(&logged, nil))
 	env := map[string]string{
@@ -85,16 +97,111 @@ func TestThePurchaseStoreIsConfiguredForItsTestAccountsOnly(t *testing.T) {
 		t.Fatalf("recorded accounts: %v", got)
 	}
 	out := logged.String()
-	for _, line := range []string{"purchase schema: applied", "phase=test", "connected_accounts=1", "were skipped"} {
+	for _, line := range []string{"purchase schema: applied", "phase=test", "connected_accounts=1", "were skipped", "no longer configured were removed"} {
 		if !strings.Contains(out, line) {
 			t.Errorf("the log has no %q:\n%s", line, out)
 		}
 	}
-	if strings.Contains(out, "acct_1") || strings.Contains(out, "t_test_one") || strings.Contains(out, "t_real") {
+	if strings.Contains(out, "acct_1") || strings.Contains(out, "t_test_one") || strings.Contains(out, "t_real") || strings.Contains(out, "t_dropped") {
 		t.Errorf("the log names an id:\n%s", out)
 	}
 	env[envPurchasesLive] = "on"
 	if live, _ := purchaseStore(ctx, pool, func(k string) string { return env[k] }, slog.New(slog.NewTextHandler(io.Discard, nil))); !live.Live {
 		t.Fatal("KIFF_PURCHASES_LIVE=on isn't the live phase")
+	}
+}
+
+// Purchases are on only with KIFF_PURCHASES=on, and in the test phase only for the accounts named: set on with none
+// named, they're off for every account, and the API says why, whatever started it (deploy.sh refuses that setup, but a
+// hand-edited env file or a blanked secret doesn't pass through it). Only the live phase reads an empty list as every
+// account.
+func TestATestPhaseThatNamesNoAccountHasNoPurchases(t *testing.T) {
+	env := func(vars map[string]string) func(string) string { return func(k string) string { return vars[k] } }
+	for name, c := range map[string]struct {
+		vars map[string]string
+		on   bool
+		off  string
+	}{
+		"off":                         {map[string]string{}, false, ""},
+		"test phase, none named":      {map[string]string{envPurchases: "on"}, false, purchase.NoTestAccount},
+		"test phase, a blank list":    {map[string]string{envPurchases: "on", envPurchaseTenants: " , "}, false, purchase.NoTestAccount},
+		"test phase, one named":       {map[string]string{envPurchases: "on", envPurchaseTenants: "t_test"}, true, ""},
+		"live phase, none named":      {map[string]string{envPurchases: "on", envPurchasesLive: "on"}, true, ""},
+		"a list without purchases on": {map[string]string{envPurchaseTenants: "t_test"}, false, ""},
+	} {
+		if on, off := purchasesOn(env(c.vars)); on != c.on || off != c.off {
+			t.Errorf("%s: on %v, off %q", name, on, off)
+		}
+	}
+}
+
+// Through the router, in the test phase: with no account named, neither the issuer's webhook nor any purchase route is
+// served for any account, and an ERROR says why; with one named, the webhook is served, and that account's purchase
+// routes answer while another account's don't.
+func TestARouterInATestPhaseThatNamesNoAccountServesNoPurchase(t *testing.T) {
+	url := testdb.URL(t)
+	if url == "" {
+		t.Skip("set " + testdb.EnvVar + " to run Postgres tests")
+	}
+	ctx := context.Background()
+	pool, err := pgxpool.New(ctx, url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(pool.Close)
+	resolver := auth.NewMapResolver()
+	resolver.Set("owner-test", actor.Actor{ID: "actor-owner-test", Type: actor.TypeHuman, DisplayName: "owner-test", Roles: []string{"admin"}}, "t_test")
+	resolver.Set("owner-real", actor.Actor{ID: "actor-owner-real", Type: actor.TypeHuman, DisplayName: "owner-real", Roles: []string{"admin"}}, "t_real")
+	t.Setenv(envPurchases, "on")
+	t.Setenv(envPurchasesLive, "")
+	t.Setenv(envIssuingWebhookSecret, "whsec_test_one")
+	t.Setenv(envIssuingEventsSecret, "whsec_test_two")
+	router := func(tenants string) (http.Handler, *bytes.Buffer) {
+		t.Setenv(envPurchaseTenants, tenants)
+		var logged bytes.Buffer
+		store := tenant.NewMemoryStore()
+		return newRouter(routerDeps{
+			provider:         auth.NewStubProvider(resolver),
+			apiKeyStore:      auth.NewMemoryAPIKeyStore(),
+			walletNonceStore: auth.NewMemoryWalletNonceStore(),
+			walletStore:      auth.NewMemoryWalletStore(),
+			resolver:         resolver,
+			tenantRuntime:    cloudruntime.New(cloudruntime.NewMemoryResolver(store, domain.NewMemorySource(), executors.DefaultRegistry())),
+			pool:             pool,
+			logger:           slog.New(slog.NewTextHandler(&logged, nil)),
+		}), &logged
+	}
+	do := func(h http.Handler, method, path, bearer string) int {
+		req := httptest.NewRequest(method, path, strings.NewReader(`{}`))
+		if bearer != "" {
+			req.Header.Set("Authorization", "Bearer "+bearer)
+		}
+		rr := httptest.NewRecorder()
+		h.ServeHTTP(rr, req)
+		return rr.Code
+	}
+
+	none, logged := router("")
+	if code := do(none, http.MethodPost, "/v1/issuing/authorizations", ""); code == http.StatusBadRequest {
+		t.Fatalf("no account named: the issuer's webhook is served (%d)", code)
+	}
+	for _, who := range []string{"owner-test", "owner-real"} {
+		if code := do(none, http.MethodGet, "/v1/me/purchase-merchants", who); code != http.StatusNotFound {
+			t.Fatalf("no account named: %s's merchant asks answer %d", who, code)
+		}
+	}
+	if !strings.Contains(logged.String(), "level=ERROR") || !strings.Contains(logged.String(), purchase.NoTestAccount) {
+		t.Fatalf("no ERROR says why purchases are off:\n%s", logged.String())
+	}
+
+	one, _ := router("t_test")
+	if code := do(one, http.MethodPost, "/v1/issuing/authorizations", ""); code != http.StatusBadRequest {
+		t.Fatalf("one account named: the unsigned webhook answers %d, not the webhook's own 400", code)
+	}
+	if code := do(one, http.MethodGet, "/v1/me/purchase-merchants", "owner-test"); code == http.StatusNotFound {
+		t.Fatal("one account named: its merchant asks aren't served")
+	}
+	if code := do(one, http.MethodGet, "/v1/me/purchase-merchants", "owner-real"); code != http.StatusNotFound {
+		t.Fatalf("one account named: another account's merchant asks answer %d", code)
 	}
 }

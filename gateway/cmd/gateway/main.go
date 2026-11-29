@@ -169,16 +169,19 @@ func run(args []string) error {
 	// (the universal classes contract), comma-separated, each "tenant" or
 	// "tenant@<switch time>" (apps/api reads the time). Unset, none.
 	gateway.SetUniversalTenants(universalSet(os.Getenv("KIFF_K4_UNIVERSAL")))
+	purchases, purchaseFor, purchasesOff := purchasesOn(os.Getenv)
+	if purchasesOff != "" {
+		logger.Error("purchases: off", slog.String("why", purchasesOff))
+	}
 	g := &gateway.Gateway{
 		// KIFF_SIGN_PINS: the comma-separated accounts whose permits carry
 		// their relay tools' vendor pins. Unset, none.
 		SignPins: tenantSet(os.Getenv("KIFF_SIGN_PINS")),
 		// KIFF_PURCHASES=on: a relay's pay is described first, so KIFF opens
-		// its purchase's case from planque's signed checkout (pay_describe.go).
-		Purchases: strings.TrimSpace(os.Getenv("KIFF_PURCHASES")) == "on",
-		// KIFF_PURCHASES_TENANTS narrows purchases to these accounts (a test
-		// phase on one test account); unset is every account.
-		PurchaseTenants: purchaseTenants(os.Getenv("KIFF_PURCHASES_TENANTS")),
+		// its purchase's case from planque's signed checkout (pay_describe.go),
+		// for the accounts purchasesOn says.
+		Purchases:       purchases,
+		PurchaseTenants: purchaseFor,
 		Relays:          relays,
 		API:             api,
 		Catalog:         catalog,
@@ -305,6 +308,26 @@ func tenantSet(s string) map[string]bool {
 		}
 	}
 	return out
+}
+
+// noTestAccount is why purchases are off for every account in a test phase
+// that names no account, as the API says it.
+const noTestAccount = "the test phase names no account in KIFF_PURCHASES_TENANTS, so purchases are off for every account"
+
+// purchasesOn is whether purchases are on, and for which accounts:
+// KIFF_PURCHASES=on, narrowed to KIFF_PURCHASES_TENANTS. Unset, the list is
+// every account only in the live phase (KIFF_PURCHASES_LIVE=on); in the test
+// phase, none named is purchases off for every account, and off says why, so
+// an env file that lost its list never reaches the owner's real account.
+func purchasesOn(getenv func(string) string) (on bool, tenants map[string]bool, off string) {
+	if strings.TrimSpace(getenv("KIFF_PURCHASES")) != "on" {
+		return false, nil, ""
+	}
+	tenants = purchaseTenants(getenv("KIFF_PURCHASES_TENANTS"))
+	if tenants == nil && strings.TrimSpace(getenv("KIFF_PURCHASES_LIVE")) != "on" {
+		return false, nil, noTestAccount
+	}
+	return true, tenants, ""
 }
 
 // purchaseTenants reads a comma-separated list of account ids, or nil.

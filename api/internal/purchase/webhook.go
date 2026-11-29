@@ -337,6 +337,20 @@ func (s *Store) SetAccount(ctx context.Context, tenant, account string) error {
 	return err
 }
 
+// KeepAccounts removes every tenant's connected account but those of keep:
+// the configuration is the only source of them, so an account dropped from
+// it is never answered for again. It says how many it removed.
+func (s *Store) KeepAccounts(ctx context.Context, keep []string) (int64, error) {
+	if keep == nil {
+		keep = []string{}
+	}
+	tag, err := s.Pool.Exec(ctx, `DELETE FROM purchase.accounts WHERE NOT (tenant_id = ANY($1))`, keep)
+	if err != nil {
+		return 0, err
+	}
+	return tag.RowsAffected(), nil
+}
+
 // stripeTransaction is an issuing_transaction.created event: a capture or a
 // refund on a card, with the authorization it settles (none for a force
 // capture). Its card is the card's id.

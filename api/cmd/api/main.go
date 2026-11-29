@@ -2098,11 +2098,16 @@ func newRouter(deps routerDeps) http.Handler {
 		if deps.meter != nil && deps.tenantStore != nil {
 			propOpts = append(propOpts, handlers.WithProposalsMeterLimits(meter.NewLimits(deps.tenantStore, deps.meter)))
 		}
-		// Thune: purchases, off unless KIFF_PURCHASES=on. On, issue_card's
+		// Thune: purchases, off unless KIFF_PURCHASES=on, and in the test
+		// phase only for the accounts named (purchasesOn). On, issue_card's
 		// permit is checked against its purchase case, the issuer's live
 		// authorization webhook is served (KIFF_ISSUING_WEBHOOK_SECRET), and
 		// cases past their time, or whose execution died, are swept.
-		if os.Getenv(envPurchases) == "on" && deps.pool != nil {
+		on, off := purchasesOn(os.Getenv)
+		if off != "" {
+			deps.logger.Error("purchases: off", slog.String("why", off))
+		}
+		if on && deps.pool != nil {
 			if err := purchase.ApplySchema(context.Background(), deps.pool); err != nil {
 				deps.logger.Error("purchases: schema", slog.String("err", err.Error()))
 			} else {
@@ -4213,33 +4218,56 @@ func sweepPurchases(store *purchase.Store, logger *slog.Logger) {
 // mandatesPurchaseHolds binds a purchase hold's answer to its case, with
 // purchases on; otherwise an option that changes nothing.
 func mandatesPurchaseHolds(deps routerDeps) handlers.MandatesOption {
-	if os.Getenv(envPurchases) != "on" || deps.pool == nil {
+	if on, _ := purchasesOn(os.Getenv); !on || deps.pool == nil {
 		return func(*handlers.MandatesHandler) {}
 	}
 	return handlers.WithMandatesPurchaseHolds(&purchase.Store{Pool: deps.pool})
 }
 
+// purchasesOn says purchases are on: KIFF_PURCHASES=on, and, in the test
+// phase (KIFF_PURCHASES_LIVE not on), some account named in
+// KIFF_PURCHASES_TENANTS. Set on with none named in the test phase, they're
+// off for every account, and off says why: an empty list there would be
+// every account, the owner's real one included, whatever started the API.
+func purchasesOn(getenv func(string) string) (on bool, off string) {
+	if strings.TrimSpace(getenv(envPurchases)) != "on" {
+		return false, ""
+	}
+	if _, off := purchase.Scope(strings.TrimSpace(getenv(envPurchasesLive)) == "on", getenv(envPurchaseTenants)); off != "" {
+		return false, off
+	}
+	return true, ""
+}
+
 // purchaseStore is the purchases' store in the mode configured (the test
 // phase unless KIFF_PURCHASES_LIVE=on), and the accounts purchases are on for.
 // It records each listed account's issuing connected account
-// (KIFF_PURCHASE_ACCOUNTS), skipping an account not listed, and logs what
+// (KIFF_PURCHASE_ACCOUNTS), skipping an account not listed, removes any
+// recorded account the configuration no longer has, and logs what
 // it runs with: the phase, how many accounts and connected accounts, and the
 // purchase schema's table count, never an id.
 func purchaseStore(ctx context.Context, pool *pgxpool.Pool, getenv func(string) string, logger *slog.Logger) (*purchase.Store, purchase.Tenants) {
 	store := &purchase.Store{Pool: pool, Live: strings.TrimSpace(getenv(envPurchasesLive)) == "on"}
-	tenants := purchase.ParseTenants(getenv(envPurchaseTenants))
+	tenants, _ := purchase.Scope(store.Live, getenv(envPurchaseTenants))
 	accounts, bad := purchase.ParseAccounts(getenv(envPurchaseAccounts))
 	kept := 0
+	var keep []string
 	for tenant, account := range accounts {
 		if len(tenants) > 0 && !tenants[tenant] {
 			logger.Error("purchases: a connected account for an account purchases aren't on for was skipped")
 			continue
 		}
+		keep = append(keep, tenant)
 		if err := store.SetAccount(ctx, tenant, account); err != nil {
 			logger.Error("purchases: a connected account wasn't recorded", slog.String("err", err.Error()))
 			continue
 		}
 		kept++
+	}
+	if removed, err := store.KeepAccounts(ctx, keep); err != nil {
+		logger.Error("purchases: connected accounts no longer configured weren't removed", slog.String("err", err.Error()))
+	} else if removed > 0 {
+		logger.Info("purchases: connected accounts no longer configured were removed", slog.Int64("count", removed))
 	}
 	if bad > 0 {
 		logger.Error("purchases: entries of "+envPurchaseAccounts+" that aren't tenant=acct_… were skipped", slog.Int("count", bad))

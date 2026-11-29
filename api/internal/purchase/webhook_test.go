@@ -730,3 +730,21 @@ func TestPurchaseTenantsAndAccountsAreReadFromConfiguration(t *testing.T) {
 		t.Fatalf("accounts %v, bad %d", accounts, bad)
 	}
 }
+
+// Invariant: in the test phase, an empty account list is no account, never every account
+// Category: money
+// Attack: an env file that lost KIFF_PURCHASES_TENANTS (a hand edit, an older deploy rerun, a blanked secret) while purchases are on in the test phase: every account can buy, the owner's real one included
+// Refused: Scope says purchases are off for every account; only the live phase reads an empty list as every account
+func TestATestPhaseThatNamesNoAccountIsNoAccount(t *testing.T) {
+	for _, list := range []string{"", " , "} {
+		if ts, off := Scope(false, list); off != NoTestAccount || ts != nil {
+			t.Fatalf("test phase, list %q: %v %q", list, ts, off)
+		}
+		if ts, off := Scope(true, list); off != "" || !ts.Allows("t_any") {
+			t.Fatalf("live phase, list %q: %v %q", list, ts, off)
+		}
+	}
+	if ts, off := Scope(false, "t_test"); off != "" || !ts.Allows("t_test") || ts.Allows("t_real") {
+		t.Fatalf("test phase, one account: %v %q", ts, off)
+	}
+}
