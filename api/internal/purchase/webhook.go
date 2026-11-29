@@ -351,7 +351,10 @@ type stripeAuthorization struct {
 	Account string `json:"account"`
 	Data    struct {
 		Object struct {
-			ID             string `json:"id"`
+			ID   string `json:"id"`
+			Card struct {
+				ID string `json:"id"`
+			} `json:"card"`
 			RequestHistory []struct {
 				Approved bool `json:"approved"`
 			} `json:"request_history"`
@@ -384,7 +387,7 @@ func (h *Webhook) authorizationFinal(w http.ResponseWriter, r *http.Request, bod
 		w.WriteHeader(http.StatusOK)
 		return
 	}
-	n, err := h.Store.IssuerDeclined(r.Context(), ev.Account, declined)
+	n, err := h.Store.IssuerDeclined(r.Context(), ev.Account, ev.Data.Object.Card.ID, declined)
 	if err != nil {
 		http.Error(w, "not kept", http.StatusInternalServerError)
 		return
@@ -400,8 +403,11 @@ func (h *Webhook) authorizationFinal(w http.ResponseWriter, r *http.Request, bod
 // any of them KIFF had approved as declined, taking their amount off the
 // case's authorized total: they count no money from then on. The case keeps
 // its one approval, so no second authorization is let through to finish
-// it. Reports how many of KIFF's approved requests it changed.
-func (s *Store) IssuerDeclined(ctx context.Context, account string, requests []string) (int64, error) {
+// it. It takes the case's lock first, as Authorize does, so a decline and a
+// late commit on the same card are one after the other: whichever is
+// second sees the first. Reports how many of KIFF's approved requests it
+// changed.
+func (s *Store) IssuerDeclined(ctx context.Context, account, card string, requests []string) (int64, error) {
 	if account == "" || len(requests) == 0 {
 		return 0, nil
 	}
@@ -414,6 +420,11 @@ func (s *Store) IssuerDeclined(ctx context.Context, account string, requests []s
 		}
 		if err != nil {
 			return err
+		}
+		if card != "" {
+			if _, err := tx.Exec(ctx, `SELECT 1 FROM purchase.cases WHERE issued_card = $1 FOR UPDATE`, card); err != nil {
+				return err
+			}
 		}
 		for _, id := range requests {
 			if _, err := tx.Exec(ctx, `INSERT INTO purchase.issuer_declines (request_id, tenant_id, at) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING`, id, tenant, s.now()); err != nil {

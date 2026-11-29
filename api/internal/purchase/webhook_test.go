@@ -427,6 +427,9 @@ func TestAnApprovalCommittedPastTheDeadlineFailsClosed(t *testing.T) {
 	}
 }
 
+// cardOf is each test authorization's card, as the issuer names it in its final event.
+var cardOf = map[string]string{"iauth_late_commit": "ic_late_commit", "iauth_first": "ic_decline_first", "iauth_inc": "ic_increment", "iauth_race": "ic_race"}
+
 // finalEvent posts the issuer's final issuing_authorization.created for authorization auth, one request per decision.
 func finalEvent(t *testing.T, h *Webhook, s *Store, eventID, account, auth string, decisions ...bool) int {
 	t.Helper()
@@ -434,8 +437,8 @@ func finalEvent(t *testing.T, h *Webhook, s *Store, eventID, account, auth strin
 	for _, d := range decisions {
 		reqs = append(reqs, fmt.Sprintf(`{"approved":%v}`, d))
 	}
-	body := fmt.Sprintf(`{"id":%q,"type":"issuing_authorization.created","account":%q,"data":{"object":{"id":%q,"approved":%v,"request_history":[%s]}}}`,
-		eventID, account, auth, decisions[len(decisions)-1], strings.Join(reqs, ","))
+	body := fmt.Sprintf(`{"id":%q,"type":"issuing_authorization.created","account":%q,"data":{"object":{"id":%q,"card":{"id":%q},"approved":%v,"request_history":[%s]}}}`,
+		eventID, account, auth, cardOf[auth], decisions[len(decisions)-1], strings.Join(reqs, ","))
 	req := httptest.NewRequest(http.MethodPost, "/v1/issuing/authorizations", strings.NewReader(body))
 	req.Header.Set("Stripe-Signature", sign("whsec_test", s.Now(), body))
 	rec := httptest.NewRecorder()
@@ -502,6 +505,53 @@ func TestOnlyTheRequestsTheIssuerDeclinedStopCounting(t *testing.T) {
 		t.Fatalf("money: %+v %v", money, err)
 	}
 	if row, _ := s.Get(ctx, c.Tenant, c.CaseID, 1); row.Authorized != 8000 {
+		t.Fatalf("the case's authorized total: %d", row.Authorized)
+	}
+}
+
+// Invariant: a decline and a late commit on the same card are one after the other, never unseen by each other
+// Category: money
+// Attack: the issuer's decline is kept between KIFF's check for it and KIFF's commit, so the commit doesn't see the decline and the decline doesn't see the commit's row: the approval counts as money
+// Refused: the decline takes the case's lock, as the authorization does: while a commit holds it, the decline waits, then finds the committed approval and marks it declined, taking its amount off the case
+func TestAnIssuerDeclineWaitsForALateCommitOnTheSameCard(t *testing.T) {
+	s, _ := testStore(t)
+	ctx := context.Background()
+	c := executing(t, s, "pc_race", "ic_race")
+	// The late commit, in flight on its own connection: it holds the case's lock and writes its approval.
+	tx, err := s.Pool.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tx.Rollback(ctx)
+	if _, err := tx.Exec(ctx, `SELECT 1 FROM purchase.cases WHERE issued_card = 'ic_race' FOR UPDATE`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tx.Exec(ctx, `INSERT INTO purchase.authorizations (authorization_id, tenant_id, case_id, version, approved, reason, amount, at)
+		VALUES ('iauth_race#0', $1, $2, 1, true, 'matches_case', 8570, now())`, c.Tenant, c.CaseID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tx.Exec(ctx, `UPDATE purchase.cases SET approved_once = true, authorized = 8570 WHERE tenant_id = $1 AND case_id = $2`, c.Tenant, c.CaseID); err != nil {
+		t.Fatal(err)
+	}
+	// The issuer's decline, on another connection, meanwhile: it waits for the lock.
+	h := &Webhook{Store: s, Secret: "whsec_test", Now: s.Now}
+	done := make(chan int, 1)
+	go func() { done <- finalEvent(t, h, s, "evt_race", "acct_acme", "iauth_race", false) }()
+	select {
+	case code := <-done:
+		t.Fatalf("the decline didn't wait for the commit: %d", code)
+	case <-time.After(300 * time.Millisecond):
+	}
+	if err := tx.Commit(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if code := <-done; code != http.StatusOK {
+		t.Fatalf("the decline: %d", code)
+	}
+	if money, _ := s.Settlement(ctx, c.Tenant, c.CaseID, 1); money.Money != MoneyNone {
+		t.Fatalf("money after the decline: %+v", money)
+	}
+	if row, _ := s.Get(ctx, c.Tenant, c.CaseID, 1); row.Authorized != 0 {
 		t.Fatalf("the case's authorized total: %d", row.Authorized)
 	}
 }
