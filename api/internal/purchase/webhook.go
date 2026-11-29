@@ -87,6 +87,20 @@ type stripeEvent struct {
 	} `json:"data"`
 }
 
+// signed says the request carries a valid signature under one of the
+// endpoint secrets: Secret may list several, comma-separated, because the
+// issuer signs each of its webhook endpoints with its own secret (the live
+// authorization endpoint, set in its Issuing settings, and the endpoint
+// its other events go to), and both may point here.
+func (h *Webhook) signed(header string, body []byte) bool {
+	for _, secret := range strings.Split(h.Secret, ",") {
+		if secret = strings.TrimSpace(secret); secret != "" && ValidSignature(secret, header, body, h.now()) {
+			return true
+		}
+	}
+	return false
+}
+
 func (h *Webhook) now() time.Time {
 	if h.Now != nil {
 		return h.Now()
@@ -129,7 +143,7 @@ func (h *Webhook) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "unreadable", http.StatusBadRequest)
 		return
 	}
-	if !ValidSignature(h.Secret, r.Header.Get("Stripe-Signature"), body, h.now()) {
+	if !h.signed(r.Header.Get("Stripe-Signature"), body) {
 		http.Error(w, "the signature doesn't hold", http.StatusBadRequest)
 		return
 	}

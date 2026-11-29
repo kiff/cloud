@@ -555,3 +555,21 @@ func TestAnIssuerDeclineWaitsForALateCommitOnTheSameCard(t *testing.T) {
 		t.Fatalf("the case's authorized total: %d", row.Authorized)
 	}
 }
+
+// Invariant: each of the issuer's endpoints is read with its own secret, and no other
+// Category: authority
+// Attack: the live authorization endpoint and the events endpoint are signed with different secrets; KIFF knows one, so one kind of event is refused (or someone widens the check to anything)
+// Refused: with two secrets configured, an event signed with either is read; one signed with a third secret, or none, is refused
+func TestTheWebhookReadsEachEndpointsOwnSecret(t *testing.T) {
+	now := time.Unix(1_800_000_000, 0)
+	h := &Webhook{Secret: "whsec_live_auth, whsec_events", Now: func() time.Time { return now }}
+	body := []byte(`{"id":"evt_s"}`)
+	for secret, want := range map[string]bool{"whsec_live_auth": true, "whsec_events": true, "whsec_other": false, "": false} {
+		if got := h.signed(sign(secret, now, string(body)), body); got != want {
+			t.Errorf("signed with %q: %v", secret, got)
+		}
+	}
+	if (&Webhook{Secret: " , ", Now: h.Now}).signed(sign("", now, string(body)), body) {
+		t.Error("an empty secret list read an event")
+	}
+}
