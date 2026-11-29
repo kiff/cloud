@@ -931,6 +931,14 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 	if err != nil {
 		return nil, "", invalid(err.Error())
 	}
+	// A pay's purchase is KIFF's alone: the gateway builds it from the case
+	// KIFF leased (purchase_exec.go). One in a taf's own arguments is refused,
+	// never dropped, and nothing is decided, held or sent.
+	if t.UpstreamTool == payTool {
+		if _, ok := args[PurchaseArg]; ok {
+			return nil, "", invalid(PurchaseArg + " is set by KIFF, never by the caller: send the pay without it")
+		}
+	}
 	// A call that doesn't fit its tool's schema is refused before anything is
 	// decided, held or stored (schema_check.go): for now, planque's browser tools.
 	if schemaChecked(t, a.g.Relays, a.me.TenantID) {
