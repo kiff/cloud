@@ -111,3 +111,10 @@ CREATE TABLE IF NOT EXISTS purchase.paused (
 -- The order the shop confirmed, as the execution read it on the page.
 ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS order_ref TEXT NOT NULL DEFAULT '';
 ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS order_confirmed_at TIMESTAMPTZ;
+
+-- A case's pay, once submitted to planque-pay: the browser grant whose relay
+-- KIFF pulls the outcome from, the assignment planque gave, and when.
+ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS pay_grant TEXT NOT NULL DEFAULT '';
+ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS pay_assignment TEXT NOT NULL DEFAULT '';
+ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS pay_submitted_at TIMESTAMPTZ;
+CREATE INDEX IF NOT EXISTS purchase_cases_submitted ON purchase.cases (pay_submitted_at) WHERE state = 'executing' AND pay_assignment <> '';
