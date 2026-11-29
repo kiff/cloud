@@ -49,14 +49,9 @@ func (l UnitLookup) ValidAmount(t Tool) string {
 	return ""
 }
 
-// checksAmount is whether read may give t its amount: a read-only tool that is no browser tool (each of those opens the
-// page at its address), or, the one exception, a browser's pay reading its own checkout page, by their exact names at
-// the vendor. The checkout opens a page, so it's a write, and it's still called through callTool: its Card decides it
-// as any call of it, at the pay call's own address, and held or refused, the pay has no amount and isn't sent.
+// checksAmount is whether read may give t its amount: a read-only tool that is no browser tool, since each of those
+// opens the page at its address. A browser pay is counted by its checkout's signed read instead (pay_describe.go).
 func checksAmount(t, read Tool) bool {
-	if t.classedName() == "browse_pay" && read.classedName() == "browse_checkout" {
-		return true
-	}
 	return read.ReadOnly && !slices.Contains(browseWrites, read.classedName())
 }
 

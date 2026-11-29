@@ -3,7 +3,9 @@ package gateway
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"log/slog"
+	"strconv"
 	"time"
 
 	"github.com/kiff/cloud/gateway/internal/invocation"
@@ -45,7 +47,7 @@ func (g *Gateway) describesPay(t Tool) bool {
 
 // describePay gets planque's signed checkout block for the pay in, or why it
 // can't be had: then the pay is refused, and nothing is decided or bought.
-func (a *agent) describePay(ctx context.Context, t Tool, in invocation.Invocation) (json.RawMessage, string) {
+func (a *agent) describePay(ctx context.Context, t Tool, in invocation.Invocation, n int) (json.RawMessage, string) {
 	var args struct {
 		URL string `json:"url"`
 		Ref string `json:"ref"`
@@ -53,7 +55,7 @@ func (a *agent) describePay(ctx context.Context, t Tool, in invocation.Invocatio
 	if json.Unmarshal(in.Arguments, &args) != nil || args.URL == "" || args.Ref == "" {
 		return nil, "a pay names its checkout's page and the control it clicks"
 	}
-	id := in.Key + ":describe"
+	id := DescribeID(in.Key, n)
 	// checkout_describe binds the describe in its permit: planque's describe
 	// requires it equal to the header, and a planque without one refuses it
 	// as an argument it doesn't know, so a describe is never run as a pay.
@@ -118,10 +120,93 @@ func (a *agent) describePay(ctx context.Context, t Tool, in invocation.Invocatio
 	return out.Structured.Block, ""
 }
 
+// DescribeID names a pay's nth describe, each its own decision under its own
+// permit: the first "<call>:describe", each describe again (a held pay whose
+// block expired) "<call>:describe:<n>", n counted on the call from 2 to
+// invocation.MaxDescribes. planque takes exactly these.
+func DescribeID(call string, n int) string {
+	if n <= 1 {
+		return call + ":describe"
+	}
+	return call + ":describe:" + strconv.Itoa(n)
+}
+
 // payNotDescribed refuses a pay whose checkout couldn't be read back.
 func (a *agent) payNotDescribed(ctx context.Context, in invocation.Invocation, from []invocation.State, why string) (json.RawMessage, error) {
 	return a.finish(ctx, in.Key, from, invocation.StateRefused, invocation.Update{
 		Message: "Not sent: KIFF buys only what planque read at the checkout, and " + why + ". Nothing was bought; read the checkout again (browse_checkout), then pay.",
 		Reasons: []string{ReasonPayNotDescribed},
 	}, nil)
+}
+
+// The pins a pay described by a v2 checkout block carries in its permit:
+// the block's total in minor units, as a decimal string, and its currency.
+// apps/api opens the purchase only when they are its case's, and the relay
+// pays only when the page shows them, so the amount paid is the amount
+// released, never the relay's own later read.
+const (
+	PinCheckoutTotal    = "checkout_total_minor"
+	PinCheckoutCurrency = "checkout_currency"
+)
+
+// checkoutPins reads the two pins from a signed v2 block as it travels
+// ({block, sig}); none from a v1 block, or one that isn't readable. apps/api
+// checks the signature and that they match: these are only carried here.
+func checkoutPins(signed json.RawMessage) []VendorPin {
+	var s struct {
+		Block struct {
+			V          string `json:"v"`
+			TotalMinor *int64 `json:"total_minor"`
+			Currency   string `json:"currency"`
+		} `json:"block"`
+	}
+	if json.Unmarshal(signed, &s) != nil || s.Block.V != "planque/checkout/v2" || s.Block.TotalMinor == nil || s.Block.Currency == "" {
+		return nil
+	}
+	return []VendorPin{{Path: PinCheckoutTotal, Value: strconv.FormatInt(*s.Block.TotalMinor, 10)}, {Path: PinCheckoutCurrency, Value: s.Block.Currency}}
+}
+
+// heldPayBlock is the checkout block a held pay is decided again with: the
+// one kept on the call while it holds, else a fresh describe, kept in its
+// place; or why there's none.
+func (a *agent) heldPayBlock(ctx context.Context, t Tool, in invocation.Invocation) (json.RawMessage, string) {
+	now := a.g.now()
+	if len(in.CheckoutBlock) > 0 && !blockExpired(in.CheckoutBlock, now) {
+		return in.CheckoutBlock, ""
+	}
+	n, err := a.g.Store.NextDescribe(ctx, in.Key)
+	if errors.Is(err, invocation.ErrDescribesSpent) {
+		return nil, "the checkout was read back for this pay as many times as it can be"
+	}
+	if err != nil {
+		return nil, "KIFF couldn't count the read of the checkout for this pay"
+	}
+	block, why := a.describePay(ctx, t, in, n)
+	if why != "" {
+		return nil, why
+	}
+	if err := a.g.Store.KeepCheckoutBlock(ctx, in.Key, block); err != nil {
+		return nil, "KIFF couldn't keep the checkout's read for this pay"
+	}
+	return block, ""
+}
+
+// blockExpired says a signed block ({block, sig}) no longer holds at now: past
+// its expires (v2), or 15 minutes after its read (v1). One that can't be read
+// has expired.
+func blockExpired(signed json.RawMessage, now time.Time) bool {
+	var s struct {
+		Block struct {
+			ReadAt  time.Time  `json:"read_at"`
+			Expires *time.Time `json:"expires"`
+		} `json:"block"`
+	}
+	if json.Unmarshal(signed, &s) != nil || s.Block.ReadAt.IsZero() {
+		return true
+	}
+	until := s.Block.ReadAt.Add(15 * time.Minute)
+	if s.Block.Expires != nil {
+		until = *s.Block.Expires
+	}
+	return !now.Before(until)
 }

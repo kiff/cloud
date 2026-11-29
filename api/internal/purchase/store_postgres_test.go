@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -28,7 +29,7 @@ func testStore(t *testing.T) (*Store, *time.Time) {
 	if err := ApplySchema(ctx, pool); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := pool.Exec(ctx, `TRUNCATE purchase.cases, purchase.room, purchase.authorizations, purchase.accounts, purchase.events, purchase.card_events, purchase.paused`); err != nil {
+	if _, err := pool.Exec(ctx, `TRUNCATE purchase.cases, purchase.room, purchase.authorizations, purchase.accounts, purchase.events, purchase.card_events, purchase.paused, purchase.checkout_nonces`); err != nil {
 		t.Fatal(err)
 	}
 	now := time.Date(2026, 11, 28, 9, 15, 0, 0, time.UTC)
@@ -536,5 +537,67 @@ func TestADaysRoomIsTheCardsCalendarDay(t *testing.T) {
 	*now = time.Date(2026, 11, 28, 11, 15, 0, 0, time.UTC)
 	if err := s.Decide(ctx, second.Tenant, second.CaseID, 1, open(t, s, second), utc); !errors.Is(err, ErrRoomTaken) {
 		t.Fatalf("the same day in UTC: %v", err)
+	}
+}
+
+// A v2 block's nonce is taken once, for one pay: that pay may take it again (a retry shows its block again), another
+// pay never; past a day it's dropped with the expired cases, long after its block stopped holding.
+func TestACheckoutNonceIsOnePays(t *testing.T) {
+	s, now := testStore(t)
+	ctx := context.Background()
+	tenant := "t_nonce_" + strings.ToLower(NewCaseID())
+	if err := s.TakeNonce(ctx, tenant, "AAECAwQFBgcICQoLDA0ODw", "op-a"); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.TakeNonce(ctx, tenant, "AAECAwQFBgcICQoLDA0ODw", "op-a"); err != nil {
+		t.Fatalf("the same pay again: %v", err)
+	}
+	if err := s.TakeNonce(ctx, tenant, "AAECAwQFBgcICQoLDA0ODw", "op-b"); !errors.Is(err, ErrNonceTaken) {
+		t.Fatalf("another pay: %v", err)
+	}
+	// Another account's same nonce is its own.
+	if err := s.TakeNonce(ctx, tenant+"x", "AAECAwQFBgcICQoLDA0ODw", "op-b"); err != nil {
+		t.Fatalf("another account: %v", err)
+	}
+	*now = now.Add(25 * time.Hour)
+	if _, err := s.Expire(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.TakeNonce(ctx, tenant, "AAECAwQFBgcICQoLDA0ODw", "op-b"); err != nil {
+		t.Fatalf("a day later, dropped: %v", err)
+	}
+}
+
+// Two calls racing for one nonce: the same op's both take it, and of two ops
+// exactly one does; the other is told it's taken, never left without an answer.
+func TestARaceForANonceAnswersBothCalls(t *testing.T) {
+	s, _ := testStore(t)
+	ctx := context.Background()
+	for i := 0; i < 50; i++ {
+		tenant := "t_race_" + strings.ToLower(NewCaseID())
+		for _, ops := range [][2]string{{"op-a", "op-a"}, {"op-a", "op-b"}} {
+			var wg sync.WaitGroup
+			errs := make([]error, 2)
+			for j, op := range ops {
+				wg.Add(1)
+				go func() {
+					defer wg.Done()
+					errs[j] = s.TakeNonce(ctx, tenant, fmt.Sprintf("nonce-%d-%s", i, ops[1]), op)
+				}()
+			}
+			wg.Wait()
+			taken := 0
+			for _, err := range errs {
+				switch {
+				case err == nil:
+					taken++
+				case !errors.Is(err, ErrNonceTaken):
+					t.Fatalf("round %d %v: %v", i, ops, err)
+				}
+			}
+			if want := map[bool]int{true: 2, false: 1}[ops[0] == ops[1]]; taken != want {
+				t.Fatalf("round %d %v: %d took it, want %d", i, ops, taken, want)
+			}
+		}
 	}
 }

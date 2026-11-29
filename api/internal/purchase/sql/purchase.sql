@@ -111,3 +111,16 @@ CREATE TABLE IF NOT EXISTS purchase.paused (
 -- The order the shop confirmed, as the execution read it on the page.
 ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS order_ref TEXT NOT NULL DEFAULT '';
 ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS order_confirmed_at TIMESTAMPTZ;
+
+-- A v2 checkout block's nonce, taken when its pay is released (never when
+-- it's held, so the owner's own approval isn't a replay): the same pay may
+-- show it again, another pay never. A block holds 15 minutes, so a day's
+-- nonces are enough to keep.
+CREATE TABLE IF NOT EXISTS purchase.checkout_nonces (
+    tenant_id TEXT        NOT NULL,
+    nonce     TEXT        NOT NULL,
+    op        TEXT        NOT NULL,
+    at        TIMESTAMPTZ NOT NULL,
+    PRIMARY KEY (tenant_id, nonce)
+);
+CREATE INDEX IF NOT EXISTS purchase_checkout_nonces_at ON purchase.checkout_nonces (at);

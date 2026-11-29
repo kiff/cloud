@@ -10,6 +10,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 
@@ -31,8 +32,13 @@ import (
 // the case (purchase: {case_id, version, digest}), so the card and the token
 // planque then asks for bind that exact case.
 
-// planqueCheckoutLabel is what planque signs a checkout block under.
-const planqueCheckoutLabel = purchase.CheckoutLabel
+// planqueCheckoutLabel is what planque signs a checkout block under, and
+// planqueCheckoutLabelV2 the block that carries its own amount in minor
+// units, its expiry and a nonce.
+const (
+	planqueCheckoutLabel   = purchase.CheckoutLabel
+	planqueCheckoutLabelV2 = purchase.CheckoutLabelV2
+)
 
 // PurchaseOpener is the purchase store as a pay's decision uses it.
 type PurchaseOpener interface {
@@ -40,6 +46,9 @@ type PurchaseOpener interface {
 	Decide(ctx context.Context, tenant, caseID string, version int, digest string, d purchase.Decision) error
 	Hold(ctx context.Context, tenant, caseID string, version int, exceptionID string) error
 	Latest(ctx context.Context, tenant, caseID string) (purchase.Row, error)
+	// TakeNonce takes a v2 block's nonce for the pay op at its release;
+	// another op's is purchase.ErrNonceTaken.
+	TakeNonce(ctx context.Context, tenant, nonce, op string) error
 }
 
 // PurchaseRules finds the Card a pay buys under: the Card in force that
@@ -56,7 +65,12 @@ type purchaseOpening struct {
 	// cardFill lets a case pay by card fill: only while the issuer is in
 	// test mode, since a card number then reaches a worker's browser.
 	cardFill bool
-	verify   func(json.RawMessage, string) bool
+	// verify reports whether sig is planque's signature over block under
+	// label.
+	verify func(label string, block json.RawMessage, sig string) bool
+	// v2Only refuses a v1 block: once planque signs v2, a pay is counted only
+	// by a block that carries its own amount, expiry and nonce.
+	v2Only bool
 }
 
 // WithProposalsPurchaseOpening turns on opening a purchase case from each
@@ -66,6 +80,17 @@ func WithProposalsPurchaseOpening(cases PurchaseOpener, rules PurchaseRules, car
 	return func(h *ProposalsHandler) {
 		if cases != nil && rules != nil {
 			h.purchaseOpening = &purchaseOpening{cases: cases, rules: rules, cardFill: cardFill, verify: verifyPlanqueCheckout}
+		}
+	}
+}
+
+// WithProposalsCheckoutV2Only refuses a checkout block planque signed as
+// v1 (KIFF_CHECKOUT_V2_ONLY): on once planque answers every describe with
+// v2. Before WithProposalsPurchaseOpening, it does nothing.
+func WithProposalsCheckoutV2Only(on bool) ProposalsOption {
+	return func(h *ProposalsHandler) {
+		if h.purchaseOpening != nil {
+			h.purchaseOpening.v2Only = on
 		}
 	}
 }
@@ -115,6 +140,29 @@ func relayGrant(audience string) (tenant, grant string) {
 	return parts[len(parts)-2], parts[len(parts)-1]
 }
 
+// The pins a v2 pay's permit carries: the case's total in minor units, as a
+// decimal string, and its currency.
+const (
+	pinCheckoutTotal    = "checkout_total_minor"
+	pinCheckoutCurrency = "checkout_currency"
+)
+
+// pinsAmount says pins carry exactly total and currency, each once.
+func pinsAmount(pins []permit.Pin, total int64, currency string) bool {
+	got := map[string]string{}
+	for _, p := range pins {
+		if p.Path != pinCheckoutTotal && p.Path != pinCheckoutCurrency {
+			continue
+		}
+		v, ok := p.Value.(string)
+		if _, twice := got[p.Path]; twice || !ok || p.Marker {
+			return false
+		}
+		got[p.Path] = v
+	}
+	return got[pinCheckoutTotal] == strconv.FormatInt(total, 10) && got[pinCheckoutCurrency] == currency
+}
+
 // samePage says the pay's own url and ref are the block's: the case binds
 // the exact pay, not only its op.
 func samePage(args json.RawMessage, b purchase.CheckoutBlock) bool {
@@ -134,7 +182,7 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 		h.recordRejection(ctx, id, prop, outcomeBlocked, []string{reason})
 		return nil, proposalResponse{ProposalID: prop.ID, Outcome: string(outcomeBlocked), Reasons: []string{reason}, Message: msg}, true
 	}
-	b, why := checkoutBlockOf(block, po.verify)
+	b, why := checkoutBlockOf(block, po.verify, po.v2Only)
 	if why == "" {
 		if err := b.Check(id.Tenant, prop.ID, time.Now()); err != nil {
 			why = err.Error()
@@ -175,10 +223,42 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 		h.logger.ErrorContext(ctx, "proposals: purchase case not opened", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
 		return refuse(reasonPurchaseCase, "KIFF couldn't open this purchase's case; nothing was bought")
 	}
+	// A v2 pay's permit carries the amount it pays, signed with it, so the
+	// relay checks the page against the amount KIFF releases, never against
+	// its own latest read: the gateway pins it from the block, and it must be
+	// the case's, as opened. A later read of a case already opened must show
+	// that same total: a price that moved since is no release.
+	if b.V == planqueCheckoutLabelV2 {
+		if c.Price.Total != row.Case.Price.Total || c.Currency != row.Case.Currency {
+			return refuse(reasonPurchaseCheckout, "the checkout's total isn't the one this purchase was opened with; nothing was bought")
+		}
+		if !pinsAmount(pay.Pins, row.Case.Price.Total, row.Case.Currency) {
+			return refuse(reasonPurchaseCheckout, "a pay's permit carries the checkout's total and currency, and this one doesn't, or not this checkout's; nothing was bought")
+		}
+	}
 	o := &openedCase{row: row}
+	// A v2 block's nonce is taken when its pay is released, never when it's
+	// held, so the owner's own approval is no replay: this pay may show it
+	// again, another pay never.
+	released := func() (*openedCase, proposalResponse, bool) {
+		if b.V != planqueCheckoutLabelV2 {
+			return nil, proposalResponse{}, false
+		}
+		switch err := po.cases.TakeNonce(ctx, id.Tenant, b.Nonce, prop.ID); {
+		case errors.Is(err, purchase.ErrNonceTaken):
+			return refuse(reasonPurchaseCheckout, "KIFF opens a purchase only from planque's signed read of its checkout, and another pay already used this one; nothing was bought")
+		case err != nil:
+			h.logger.ErrorContext(ctx, "proposals: checkout nonce not taken", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
+			return refuse(reasonPurchaseCase, "KIFF couldn't check this checkout's read was used once; nothing was bought")
+		}
+		return nil, proposalResponse{}, false
+	}
 	switch row.State {
 	case purchase.StateApproved, purchase.StateExecuting:
 		// Decided already: a retry of the same pay.
+		if out, refusal, stop := released(); stop {
+			return out, refusal, stop
+		}
 		o.decided = true
 		return o, proposalResponse{}, false
 	case purchase.StateHeld:
@@ -186,6 +266,9 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 		return refuse(reasonPurchaseCase, "this purchase's case has ended ("+row.State+"); a new checkout is a new purchase")
 	}
 	if rule.Mode == mandate.PurchaseWithinLimits {
+		if out, refusal, stop := released(); stop {
+			return out, refusal, stop
+		}
 		limits := purchase.LimitsFrom(rule.PerPurchase, rule.PerDay, rule.PerHour, rule.PerDayCount, rule.Categories).In(card.Location)
 		err := po.cases.Decide(ctx, id.Tenant, row.Case.CaseID, row.Case.Version, row.Digest,
 			purchase.Decision{By: purchase.ByCardLimits, Card: row.Case.Card, Limits: limits})
@@ -230,7 +313,7 @@ func (h *ProposalsHandler) afterPurchase(ctx context.Context, tenant string, o *
 
 // checkoutBlockOf reads a signed checkout block: {block, sig}, planque's
 // signature over it under its checkout label, and its fields, each once.
-func checkoutBlockOf(raw json.RawMessage, verify func(json.RawMessage, string) bool) (purchase.CheckoutBlock, string) {
+func checkoutBlockOf(raw json.RawMessage, verify func(string, json.RawMessage, string) bool, v2Only bool) (purchase.CheckoutBlock, string) {
 	if len(raw) == 0 || len(raw) > maxBrowserBlock {
 		return purchase.CheckoutBlock{}, "no block, or one over 8 KiB"
 	}
@@ -242,7 +325,19 @@ func checkoutBlockOf(raw json.RawMessage, verify func(json.RawMessage, string) b
 		return purchase.CheckoutBlock{}, "a block travels as {block, sig}"
 	}
 	// The signature first: no field is read from a block planque didn't sign.
-	if !verify(s.Block, s.Sig) {
+	// v2 or, until planque signs only v2, v1: the block then says the label
+	// it was signed under, so neither passes for the other.
+	label := ""
+	for _, l := range []string{planqueCheckoutLabelV2, planqueCheckoutLabel} {
+		if l == planqueCheckoutLabel && v2Only {
+			continue
+		}
+		if verify(l, s.Block, s.Sig) {
+			label = l
+			break
+		}
+	}
+	if label == "" {
 		return purchase.CheckoutBlock{}, "the block isn't signed by planque as a checkout"
 	}
 	if !plainKeys(s.Block) {
@@ -251,15 +346,15 @@ func checkoutBlockOf(raw json.RawMessage, verify func(json.RawMessage, string) b
 	var b purchase.CheckoutBlock
 	dec := json.NewDecoder(bytes.NewReader(s.Block))
 	dec.DisallowUnknownFields()
-	if dec.Decode(&b) != nil {
-		return purchase.CheckoutBlock{}, "the block isn't " + planqueCheckoutLabel
+	if dec.Decode(&b) != nil || b.V != label {
+		return purchase.CheckoutBlock{}, "the block isn't " + label
 	}
 	return b, ""
 }
 
 // verifyPlanqueCheckout reports whether sig is planque's step key's
 // signature over JCS(block) under its checkout label.
-func verifyPlanqueCheckout(block json.RawMessage, sig string) bool {
+func verifyPlanqueCheckout(label string, block json.RawMessage, sig string) bool {
 	der, err := base64.RawURLEncoding.DecodeString(planqueStepKey)
 	if err != nil {
 		return false
@@ -272,5 +367,5 @@ func verifyPlanqueCheckout(block json.RawMessage, sig string) bool {
 	if !ok || k.Curve.Params().Name != "P-256" {
 		return false
 	}
-	return verifyLabel(k, planqueCheckoutLabel, block, sig)
+	return verifyLabel(k, label, block, sig)
 }
