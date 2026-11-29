@@ -130,7 +130,7 @@ func (f *fakeOpener) Hold(_ context.Context, _, _ string, _ int, exceptionID str
 func (f *fakeOpener) Latest(_ context.Context, _, caseID string) (purchase.Row, error) {
 	return f.rows[caseID], nil
 }
-func (f *fakeOpener) KeepCheckout(_ context.Context, _, caseID string, _ int, checkout json.RawMessage) error {
+func (f *fakeOpener) KeepOpening(_ context.Context, _, caseID string, _ int, checkout json.RawMessage, _ purchase.PayPage) error {
 	if f.checkout == nil {
 		f.checkout = map[string]json.RawMessage{}
 	}

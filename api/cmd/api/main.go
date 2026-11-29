@@ -2091,7 +2091,12 @@ func newRouter(deps routerDeps) http.Handler {
 				// card, the pay's purchase argument, its assignment, and what
 				// the gateway pulled from planque, judged against Stripe's
 				// money; unsettled past purchasePayWait, the owner is asked.
-				(&handlers.PurchaseExec{Store: store, Settle: &purchase.Reconciler{Store: store, Wait: purchasePayWait}}).Register(authed)
+				exec := &handlers.PurchaseExec{Store: store, Settle: &purchase.Reconciler{Store: store, Wait: purchasePayWait}, Logger: deps.logger}
+				if deps.permitIssuer != nil {
+					// The case's card and pay permits, minted from the case.
+					exec.Permits = deps.permitIssuer
+				}
+				exec.Register(authed)
 				// A relay's pay opens its purchase's case from planque's
 				// signed checkout (purchase_open.go). Card fill only while
 				// the issuer is in test mode (KIFF_PURCHASE_CARD_FILL=test).

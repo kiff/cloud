@@ -123,3 +123,10 @@ CREATE INDEX IF NOT EXISTS purchase_cases_submitted ON purchase.cases (pay_submi
 -- currency, shipping, tax, merchant, delivery and Stripe profile), kept as
 -- planque wrote it: the pay's purchase argument carries it back verbatim.
 ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS checkout JSONB;
+
+-- Where a case's pay goes and acts, kept at opening: the relay audience its
+-- checkout block came through, and the checkout page and control. The pay's
+-- permit is minted from these, never from a call.
+ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS pay_audience TEXT NOT NULL DEFAULT '';
+ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS pay_url TEXT NOT NULL DEFAULT '';
+ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS pay_ref TEXT NOT NULL DEFAULT '';

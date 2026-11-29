@@ -102,11 +102,57 @@ func sameJSON(a, b json.RawMessage) bool {
 	return bytes.Equal(xa, ya)
 }
 
-// KeepCheckout keeps the checkout planque signed for a case version, once.
-func (s *Store) KeepCheckout(ctx context.Context, tenant, caseID string, version int, checkout json.RawMessage) error {
-	_, err := s.Pool.Exec(ctx, `UPDATE purchase.cases SET checkout = $4 WHERE tenant_id = $1 AND case_id = $2 AND version = $3 AND checkout IS NULL`,
-		tenant, caseID, version, []byte(checkout))
+// PayPage is where a case's pay goes: the relay audience its checkout block
+// came through, and the checkout page and control it acts on.
+type PayPage struct {
+	Audience string
+	URL      string
+	Ref      string
+}
+
+// KeepOpening keeps, once, what a case version's pay is minted from: the
+// checkout planque signed, and the pay's page.
+func (s *Store) KeepOpening(ctx context.Context, tenant, caseID string, version int, checkout json.RawMessage, page PayPage) error {
+	_, err := s.Pool.Exec(ctx, `UPDATE purchase.cases SET checkout = $4, pay_audience = $5, pay_url = $6, pay_ref = $7
+		WHERE tenant_id = $1 AND case_id = $2 AND version = $3 AND checkout IS NULL`,
+		tenant, caseID, version, []byte(checkout), page.Audience, page.URL, page.Ref)
 	return err
+}
+
+// PageOf is a case version's pay page, as kept at opening.
+func (s *Store) PageOf(ctx context.Context, tenant, caseID string, version int) (PayPage, error) {
+	var p PayPage
+	err := s.Pool.QueryRow(ctx, `SELECT pay_audience, pay_url, pay_ref FROM purchase.cases WHERE tenant_id = $1 AND case_id = $2 AND version = $3`,
+		tenant, caseID, version).Scan(&p.Audience, &p.URL, &p.Ref)
+	return p, err
+}
+
+// PayOp and CardOp are the operations a case's pay and card are permitted
+// under: the pay's call's own, each once.
+func PayOp(holder string) string  { return holder + ":pay" }
+func CardOp(holder string) string { return holder + ":card" }
+
+// PayCall is the executing pay's whole call, from the case alone: its
+// arguments ({url, ref, planque_op, purchase}) and its audience.
+func PayCall(r Row, checkout json.RawMessage, page PayPage, now time.Time) (json.RawMessage, error) {
+	p, err := PayArg(r, checkout, now)
+	if err != nil {
+		return nil, err
+	}
+	if page.Audience == "" || page.URL == "" || page.Ref == "" {
+		return nil, ErrNotPayable
+	}
+	return json.Marshal(map[string]any{"url": page.URL, "ref": page.Ref, "planque_op": PayOp(r.LeaseHolder), "purchase": p})
+}
+
+// CardsAudience is planque's card audience for a relay audience
+// ("<planque>/mcp/<tenant>/<grant>" → "<planque>/thune/cards").
+func CardsAudience(relay string) string {
+	i := strings.LastIndex(relay, "/mcp/")
+	if i <= 0 {
+		return ""
+	}
+	return relay[:i] + "/thune/cards"
 }
 
 // Pay is r's purchase argument from the store: the case version's kept

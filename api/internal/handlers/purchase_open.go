@@ -40,7 +40,7 @@ type PurchaseOpener interface {
 	Decide(ctx context.Context, tenant, caseID string, version int, digest string, d purchase.Decision) error
 	Hold(ctx context.Context, tenant, caseID string, version int, exceptionID string) error
 	Latest(ctx context.Context, tenant, caseID string) (purchase.Row, error)
-	KeepCheckout(ctx context.Context, tenant, caseID string, version int, checkout json.RawMessage) error
+	KeepOpening(ctx context.Context, tenant, caseID string, version int, checkout json.RawMessage, page purchase.PayPage) error
 }
 
 // PurchaseRules finds the Card a pay buys under: the Card in force that
@@ -182,11 +182,13 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 		h.logger.ErrorContext(ctx, "proposals: purchase case not opened", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
 		return refuse(reasonPurchaseCase, "KIFF couldn't open this purchase's case; nothing was bought")
 	}
-	// The checkout planque signed is kept with the case: the case's pay
-	// carries it back to planque verbatim (purchase.PayArg).
+	// The checkout planque signed, the relay it came through and the pay's
+	// page are kept with the case: the case's pay is minted from them alone
+	// (purchase.PayCall), never from a call.
 	checkout, err := purchase.CheckoutOf(b)
 	if err == nil {
-		err = po.cases.KeepCheckout(ctx, id.Tenant, row.Case.CaseID, row.Case.Version, checkout)
+		err = po.cases.KeepOpening(ctx, id.Tenant, row.Case.CaseID, row.Case.Version, checkout,
+			purchase.PayPage{Audience: pay.Audience, URL: b.URL, Ref: b.Ref})
 	}
 	if err != nil {
 		h.logger.ErrorContext(ctx, "proposals: purchase checkout not kept", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))

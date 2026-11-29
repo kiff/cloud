@@ -454,12 +454,13 @@ var RuntimeKeyRules = map[string]KeyScope{
 	// A decided purchase's execution, driven by the gateway with the
 	// agent's key: each route is bound to the pay's own call, whose id
 	// names its case (handlers.PurchaseExec).
-	"POST /v1/purchases/{case_id}/lease":     AgentKeyOnly,
-	"POST /v1/purchases/{case_id}/card":      AgentKeyOnly,
-	"POST /v1/purchases/{case_id}/pay":       AgentKeyOnly,
-	"POST /v1/purchases/{case_id}/submitted": AgentKeyOnly,
-	"POST /v1/purchases/{case_id}/pulled":    AgentKeyOnly,
-	"GET /v1/purchases/submitted":            AgentKeyOnly,
+	"POST /v1/purchases/{case_id}/lease":       AgentKeyOnly,
+	"POST /v1/purchases/{case_id}/card":        AgentKeyOnly,
+	"POST /v1/purchases/{case_id}/card-permit": AgentKeyOnly,
+	"POST /v1/purchases/{case_id}/pay":         AgentKeyOnly,
+	"POST /v1/purchases/{case_id}/submitted":   AgentKeyOnly,
+	"POST /v1/purchases/{case_id}/pulled":      AgentKeyOnly,
+	"GET /v1/purchases/submitted":              AgentKeyOnly,
 	// A draft grants nothing until an owner confirms it, so
 	// an agent or runtime may submit one; it cannot confirm it.
 	"POST /v1/me/agent-drafts": AnyRuntimeKey,
@@ -719,18 +720,19 @@ var DefaultRules = map[string]membership.Capability{
 	// Its handler answers only an agent's key (kiff/tafs#107).
 	"POST /v1/gateway/trial": membership.CapActionsPropose,
 	// A purchase's execution answers only an agent's key (above).
-	"POST /v1/purchases/{case_id}/lease":     membership.CapActionsPropose,
-	"POST /v1/purchases/{case_id}/card":      membership.CapActionsPropose,
-	"POST /v1/purchases/{case_id}/pay":       membership.CapActionsPropose,
-	"POST /v1/purchases/{case_id}/submitted": membership.CapActionsPropose,
-	"POST /v1/purchases/{case_id}/pulled":    membership.CapActionsPropose,
-	"GET /v1/purchases/submitted":            membership.CapActionsPropose,
-	"POST /v1/events/raw":                    membership.CapActionsPropose,
-	"POST /v1/entities/":                     membership.CapActionsPropose,
-	"PUT /v1/entities/":                      membership.CapActionsPropose,
-	"DELETE /v1/entities/":                   membership.CapActionsPropose,
-	"POST /v1/approvals/":                    membership.CapActionsPropose,
-	"POST /v1/me/attention/{id}/{action}":    membership.CapHoldsAnswer, // claim, release, resolve a work item
+	"POST /v1/purchases/{case_id}/lease":       membership.CapActionsPropose,
+	"POST /v1/purchases/{case_id}/card":        membership.CapActionsPropose,
+	"POST /v1/purchases/{case_id}/card-permit": membership.CapActionsPropose,
+	"POST /v1/purchases/{case_id}/pay":         membership.CapActionsPropose,
+	"POST /v1/purchases/{case_id}/submitted":   membership.CapActionsPropose,
+	"POST /v1/purchases/{case_id}/pulled":      membership.CapActionsPropose,
+	"GET /v1/purchases/submitted":              membership.CapActionsPropose,
+	"POST /v1/events/raw":                      membership.CapActionsPropose,
+	"POST /v1/entities/":                       membership.CapActionsPropose,
+	"PUT /v1/entities/":                        membership.CapActionsPropose,
+	"DELETE /v1/entities/":                     membership.CapActionsPropose,
+	"POST /v1/approvals/":                      membership.CapActionsPropose,
+	"POST /v1/me/attention/{id}/{action}":      membership.CapHoldsAnswer, // claim, release, resolve a work item
 
 	// Holds. change-card is a Card edit reached from a hold.
 	"POST /v1/approvals/{id}/grant":                 membership.CapHoldsAnswer,

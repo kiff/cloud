@@ -9,7 +9,10 @@ import (
 	"strings"
 	"time"
 
+	"log/slog"
+
 	"github.com/kiff/cloud/api/internal/auth"
+	"github.com/kiff/cloud/api/internal/permit"
 	"github.com/kiff/cloud/api/internal/purchase"
 )
 
@@ -29,6 +32,8 @@ type PurchaseExecStore interface {
 	Pay(ctx context.Context, tenant, caseID string, version int) (purchase.Row, json.RawMessage, error)
 	Submitted(ctx context.Context, tenant, caseID string, version int, holder, grant, assignment string) error
 	SubmissionsOf(ctx context.Context, tenant string, limit int) ([]purchase.Submission, error)
+	PageOf(ctx context.Context, tenant, caseID string, version int) (purchase.PayPage, error)
+	OwnerApproval(ctx context.Context, tenant, caseID string, version int) (string, error)
 	Submission(ctx context.Context, tenant, caseID string, version int, holder, assignment string) (purchase.Submission, error)
 }
 
@@ -37,17 +42,30 @@ type PurchaseSettler interface {
 	Settle(ctx context.Context, sub purchase.Submission, pulled purchase.Pulled) (purchase.Verdict, error)
 }
 
-// PurchaseExec serves the execution routes.
+// PurchasePermits mints a case's card and pay permits: permit.Issuer, whose
+// store binds each operation once and marks its one permit atomically.
+type PurchasePermits interface {
+	Bind(ctx context.Context, tenantID, op string, b permit.Binding) (permit.Binding, bool, error)
+	Mint(ctx context.Context, tenantID, sub, op, card, act, run, approval string, b permit.Binding) (string, bool, error)
+}
+
+// PurchaseExec serves the execution routes. The case's decision is the
+// authority for its card and its pay: KIFF mints their permits from the case
+// alone, once each, only for a case the owner approved, never on a second
+// decide.
 type PurchaseExec struct {
-	Store  PurchaseExecStore
-	Settle PurchaseSettler
-	Now    func() time.Time
+	Store   PurchaseExecStore
+	Settle  PurchaseSettler
+	Permits PurchasePermits
+	Logger  *slog.Logger
+	Now     func() time.Time
 }
 
 // Register attaches the routes.
 func (h *PurchaseExec) Register(authed *http.ServeMux) {
 	authed.HandleFunc("POST /v1/purchases/{case_id}/lease", h.lease)
 	authed.HandleFunc("POST /v1/purchases/{case_id}/card", h.card)
+	authed.HandleFunc("POST /v1/purchases/{case_id}/card-permit", h.cardPermit)
 	authed.HandleFunc("POST /v1/purchases/{case_id}/pay", h.pay)
 	authed.HandleFunc("POST /v1/purchases/{case_id}/submitted", h.submitted)
 	authed.HandleFunc("POST /v1/purchases/{case_id}/pulled", h.pulled)
@@ -146,24 +164,128 @@ func (h *PurchaseExec) card(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// pay answers the purchase argument for the case's pay: KIFF's own, built
-// from the case.
+// refuse logs why a mint was refused, and answers it.
+func (h *PurchaseExec) refuse(r *http.Request, caseID, why string, status int) {
+	if h.Logger != nil {
+		h.Logger.WarnContext(r.Context(), "purchases: permit refused", slog.String("case", caseID), slog.String("why", why))
+	}
+}
+
+// mintable is the case version, its owner's approval, and why not: a case
+// its holder's own agent executes, within its time, decided by the owner.
+func (h *PurchaseExec) mintable(r *http.Request, tenant, caseID string, b execBody) (purchase.Row, json.RawMessage, string, string) {
+	if h.Permits == nil {
+		return purchase.Row{}, nil, "", "this KIFF mints no purchase permits"
+	}
+	row, checkout, err := h.Store.Pay(r.Context(), tenant, caseID, b.Version)
+	switch {
+	case err != nil:
+		return purchase.Row{}, nil, "", "no such case version"
+	case row.State != purchase.StateExecuting || row.LeaseHolder != b.Holder:
+		return purchase.Row{}, nil, "", "the case isn't executing under this pay"
+	case !h.now().Before(row.ValidUntil):
+		return purchase.Row{}, nil, "", "the case's time is up"
+	}
+	if id, _ := auth.IdentityFrom(r.Context()); id.AgentID == "" || id.AgentID != row.Case.Agent {
+		return purchase.Row{}, nil, "", "only the case's own agent's key"
+	}
+	approval, err := h.Store.OwnerApproval(r.Context(), tenant, caseID, b.Version)
+	if err != nil || approval == "" {
+		return purchase.Row{}, nil, "", "the owner didn't approve this case: nothing is minted for a case Card limits decided"
+	}
+	return row, checkout, approval, ""
+}
+
+// mint binds op to b once and mints its one permit; "" with why otherwise.
+func (h *PurchaseExec) mint(r *http.Request, tenant string, row purchase.Row, op, approval string, b permit.Binding) (string, string) {
+	got, _, err := h.Permits.Bind(r.Context(), tenant, op, b)
+	if err != nil {
+		return "", "the permit couldn't be bound"
+	}
+	if !got.Same(b) {
+		return "", "this operation is bound to another call"
+	}
+	tok, minted, err := h.Permits.Mint(r.Context(), tenant, row.Case.Agent, op, row.Case.Card.ID, "", "", approval, b)
+	if err != nil {
+		return "", "the permit couldn't be minted"
+	}
+	if !minted {
+		return "", "this operation's one permit was already issued"
+	}
+	return tok, ""
+}
+
+// cardPermit mints KIFF's issue_card permit for exactly the case's card
+// arguments, to planque's card audience, once.
+func (h *PurchaseExec) cardPermit(w http.ResponseWriter, r *http.Request) {
+	tenant, caseID, b, ok := h.begin(w, r)
+	if !ok {
+		return
+	}
+	row, _, approval, why := h.mintable(r, tenant, caseID, b)
+	var args json.RawMessage
+	var audience string
+	if why == "" {
+		var err error
+		if args, err = purchase.CardArgs(row, h.now()); err != nil {
+			why = "no card for this case now"
+		} else if page, err := h.Store.PageOf(r.Context(), tenant, caseID, b.Version); err != nil || purchase.CardsAudience(page.Audience) == "" {
+			why = "the case's relay wasn't kept"
+		} else {
+			audience = purchase.CardsAudience(page.Audience)
+		}
+	}
+	var tok string
+	if why == "" {
+		sum, err := permit.ArgsSHA256(args)
+		if err != nil {
+			why = "the card's arguments can't be signed"
+		} else {
+			tok, why = h.mint(r, tenant, row, purchase.CardOp(b.Holder), approval, permit.Binding{Tool: purchase.ToolIssueCard, ArgsSHA256: sum, Audience: audience})
+		}
+	}
+	if why != "" {
+		h.refuse(r, caseID, why, http.StatusConflict)
+		writeJSON(w, http.StatusConflict, map[string]string{"error": why})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"arguments": args, "permit": tok})
+}
+
+// pay mints KIFF's permit for the case's executing pay, whole from the case:
+// {url, ref, planque_op, purchase} with the card KIFF recorded, to the relay
+// the case's checkout came through, once, and answers it with the arguments.
 func (h *PurchaseExec) pay(w http.ResponseWriter, r *http.Request) {
 	tenant, caseID, b, ok := h.begin(w, r)
 	if !ok {
 		return
 	}
-	row, checkout, err := h.Store.Pay(r.Context(), tenant, caseID, b.Version)
-	if err != nil || row.LeaseHolder != b.Holder {
-		writeJSON(w, http.StatusConflict, map[string]string{"error": "no pay for this case now"})
+	row, checkout, approval, why := h.mintable(r, tenant, caseID, b)
+	var args json.RawMessage
+	var page purchase.PayPage
+	if why == "" {
+		var err error
+		if page, err = h.Store.PageOf(r.Context(), tenant, caseID, b.Version); err != nil {
+			why = "the case's page wasn't kept"
+		} else if args, err = purchase.PayCall(row, checkout, page, h.now()); err != nil {
+			why = "no pay for this case now: its card comes first"
+		}
+	}
+	var tok string
+	if why == "" {
+		sum, err := permit.ArgsSHA256(args)
+		if err != nil {
+			why = "the pay's arguments can't be signed"
+		} else {
+			tok, why = h.mint(r, tenant, row, purchase.PayOp(b.Holder), approval, permit.Binding{Tool: purchase.ToolBrowsePay, ArgsSHA256: sum, Audience: page.Audience})
+		}
+	}
+	if why != "" {
+		h.refuse(r, caseID, why, http.StatusConflict)
+		writeJSON(w, http.StatusConflict, map[string]string{"error": why})
 		return
 	}
-	p, err := purchase.PayArg(row, checkout, h.now())
-	if err != nil {
-		writeJSON(w, http.StatusConflict, map[string]string{"error": "no pay for this case now"})
-		return
-	}
-	writeJSON(w, http.StatusOK, map[string]any{"purchase": p})
+	writeJSON(w, http.StatusOK, map[string]any{"arguments": args, "permit": tok})
 }
 
 // submitted records the assignment planque-pay answered for the case's pay.
