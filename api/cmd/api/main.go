@@ -226,7 +226,9 @@ const (
 	envPurchaseTenants = "KIFF_PURCHASES_TENANTS"
 	// envPurchaseAccounts are those accounts' issuing connected accounts
 	// ("tenant=acct_…", comma-separated), recorded at start: KIFF answers an
-	// authorization only from its tenant's own account.
+	// authorization only from its tenant's own account. "tenant=platform" is
+	// a test tenant whose cards are on the platform's own Issuing (events
+	// with no account), in the test phase only: refused in the live phase.
 	envPurchaseAccounts = "KIFF_PURCHASE_ACCOUNTS"
 	// envPurchasesLive=on runs purchases in the issuer's live mode; unset is
 	// the test phase, where every case is a test one and a live-mode issuer
@@ -4250,12 +4252,21 @@ func purchaseStore(ctx context.Context, pool *pgxpool.Pool, getenv func(string) 
 	store := &purchase.Store{Pool: pool, Live: strings.TrimSpace(getenv(envPurchasesLive)) == "on"}
 	tenants, _ := purchase.Scope(store.Live, getenv(envPurchaseTenants))
 	accounts, bad := purchase.ParseAccounts(getenv(envPurchaseAccounts))
-	kept := 0
+	kept, platform := 0, 0
 	var keep []string
 	for tenant, account := range accounts {
 		if len(tenants) > 0 && !tenants[tenant] {
 			logger.Error("purchases: a connected account for an account purchases aren't on for was skipped")
 			continue
+		}
+		if account == purchase.PlatformAccount {
+			// The platform's own Issuing is for a test tenant in the test
+			// phase only; in the live phase it's refused, never recorded.
+			if store.Live {
+				logger.Error("purchases: a tenant=" + purchase.PlatformAccount + " entry was refused: the platform's own account is for the test phase only")
+				continue
+			}
+			platform++
 		}
 		keep = append(keep, tenant)
 		if err := store.SetAccount(ctx, tenant, account); err != nil {
@@ -4270,7 +4281,7 @@ func purchaseStore(ctx context.Context, pool *pgxpool.Pool, getenv func(string) 
 		logger.Info("purchases: connected accounts no longer configured were removed", slog.Int64("count", removed))
 	}
 	if bad > 0 {
-		logger.Error("purchases: entries of "+envPurchaseAccounts+" that aren't tenant=acct_… were skipped", slog.Int("count", bad))
+		logger.Error("purchases: entries of "+envPurchaseAccounts+" that aren't tenant=acct_… or tenant=platform were skipped", slog.Int("count", bad))
 	}
 	var tables int
 	if err := pool.QueryRow(ctx, `SELECT count(*) FROM information_schema.tables WHERE table_schema = 'purchase'`).Scan(&tables); err == nil {
@@ -4284,7 +4295,8 @@ func purchaseStore(ctx context.Context, pool *pgxpool.Pool, getenv func(string) 
 	if len(tenants) > 0 {
 		scope = "listed accounts"
 	}
-	logger.Info("purchases: on", slog.String("phase", phase), slog.String("for", scope), slog.Int("accounts", len(tenants)), slog.Int("connected_accounts", kept))
+	logger.Info("purchases: on", slog.String("phase", phase), slog.String("for", scope), slog.Int("accounts", len(tenants)), slog.Int("connected_accounts", kept),
+		slog.Int("platform_accounts", platform))
 	return store, tenants
 }
 

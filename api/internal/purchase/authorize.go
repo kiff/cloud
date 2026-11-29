@@ -160,7 +160,7 @@ func (s *Store) Authorize(ctx context.Context, a Auth) Answer {
 		}
 		if out.Approved {
 			var account string
-			if err := tx.QueryRow(ctx, `SELECT account FROM purchase.accounts WHERE tenant_id = $1`, r.Case.Tenant).Scan(&account); err != nil || account == "" || account != a.Account {
+			if err := tx.QueryRow(ctx, `SELECT account FROM purchase.accounts WHERE tenant_id = $1`, r.Case.Tenant).Scan(&account); err != nil || !s.accountMatches(account, a.Account) {
 				out = Answer{Reason: DeclineAccount}
 			}
 		}

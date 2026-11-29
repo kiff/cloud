@@ -815,6 +815,11 @@ if [ -n "\$KIFF_PURCHASES" ] && [ -n "\$kiff_bundle" ]; then
 	issuing_events_secret=\$(secret_value issuing_events_secret "" optional)
 	purchase_accounts=\$(secret_value purchase_accounts "" optional)
 fi
+# The platform's own Issuing (tenant=platform) is for a test tenant in the test phase only.
+if [ -n "\$KIFF_PURCHASES_LIVE" ] && printf '%s' "\$purchase_accounts" | grep -Eq '(^|,)[[:space:]]*[^=,]+=[[:space:]]*platform[[:space:]]*(,|\$)'; then
+	echo "purchase_accounts names tenant=platform while KIFF_PURCHASES_LIVE is on; refusing to deploy" >&2
+	exit 6
+fi
 planque_event_secret=""
 if [ -n "\$PLANQUE_EVENT_SECRET_ARN" ] || [ -n "\$kiff_bundle" ]; then
 	planque_event_secret=\$(secret_value planque_event_secret "\$PLANQUE_EVENT_SECRET_ARN" optional)

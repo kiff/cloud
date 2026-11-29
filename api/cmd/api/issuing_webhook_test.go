@@ -205,3 +205,44 @@ func TestARouterInATestPhaseThatNamesNoAccountServesNoPurchase(t *testing.T) {
 		t.Fatalf("one account named: another account's merchant asks answer %d", code)
 	}
 }
+
+// The platform's own Issuing (KIFF_PURCHASE_ACCOUNTS "tenant=platform") is for a listed test tenant in the test phase
+// only: there it's recorded and counted in the start log (platform_accounts=1); in the live phase it's refused with an
+// ERROR, never recorded, and a stale one is removed.
+func TestThePlatformAccountIsForTheTestPhaseOnly(t *testing.T) {
+	url := testdb.URL(t)
+	if url == "" {
+		t.Skip("set " + testdb.EnvVar + " to run Postgres tests")
+	}
+	ctx := context.Background()
+	pool, err := pgxpool.New(ctx, url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(pool.Close)
+	if err := purchase.ApplySchema(ctx, pool); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pool.Exec(ctx, `TRUNCATE purchase.accounts`); err != nil {
+		t.Fatal(err)
+	}
+	recorded := func() string {
+		var account string
+		_ = pool.QueryRow(ctx, `SELECT account FROM purchase.accounts WHERE tenant_id = 't_test_one'`).Scan(&account)
+		return account
+	}
+	env := map[string]string{envPurchaseTenants: "t_test_one", envPurchaseAccounts: "t_test_one=platform"}
+
+	var logged bytes.Buffer
+	purchaseStore(ctx, pool, func(k string) string { return env[k] }, slog.New(slog.NewTextHandler(&logged, nil)))
+	if recorded() != purchase.PlatformAccount || !strings.Contains(logged.String(), "platform_accounts=1") || strings.Contains(logged.String(), "level=ERROR") {
+		t.Fatalf("the test phase: recorded %q\n%s", recorded(), logged.String())
+	}
+
+	env[envPurchasesLive] = "on"
+	logged.Reset()
+	purchaseStore(ctx, pool, func(k string) string { return env[k] }, slog.New(slog.NewTextHandler(&logged, nil)))
+	if recorded() != "" || !strings.Contains(logged.String(), "level=ERROR") || !strings.Contains(logged.String(), "platform_accounts=0") {
+		t.Fatalf("the live phase: recorded %q\n%s", recorded(), logged.String())
+	}
+}
