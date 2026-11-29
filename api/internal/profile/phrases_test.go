@@ -66,6 +66,7 @@ func TestEnglishIsWhatRenderWrites(t *testing.T) {
 		{fmt.Sprintf(en.Counts, "T", fmt.Sprintf(en.CountedIn, "EUR")+fmt.Sprintf(en.FromRead, "V")+fmt.Sprintf(en.Decimal, 2)+en.CountedEnd),
 			"T: counted in EUR, from what V says the amount is, read as a decimal with up to 2 places."},
 		{fmt.Sprintf(en.CountedInVendorCurrency, "V"), "counted in the currency V reports"},
+		{fmt.Sprintf(en.CountsFromCheckout, "T", "EUR"), "T: counted in EUR, from the connection server's signed read of its checkout."},
 		{fmt.Sprintf(en.ChecksAmount, "T", "V"), "T: after each call, KIFF reads it back from V to check the amount."},
 		{fmt.Sprintf(en.ChecksEffect, "T", "V"), "T: after each call, KIFF reads it back from V to check it took effect."},
 		{fmt.Sprintf(en.NotSaidBack, "T", "V"), "T: V doesn't say back what it used, so KIFF counts what the taf asked for."},
