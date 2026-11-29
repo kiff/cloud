@@ -67,11 +67,11 @@ func TestTheRulesNeverMakeAReadOnAGuess(t *testing.T) {
 		{ClassedTool{Name: "export_contacts", ReadOnly: true}, ClassIrreversible},
 		{ClassedTool{Name: "INTERCOM_CREATE_DATA_EXPORT"}, ClassIrreversible},
 		{ClassedTool{Name: "create_message_forward"}, ClassIrreversible},
-		// The browser tools, by their exact names at the vendor: opening a page or its checkout is a write, whatever
-		// planque marks; a re-read of the open page is a read only with read_only, never with the destructive hint.
+		// The browser tools, by their exact names at the vendor: opening a page, reading one (the hosted browser opens its
+		// URL to read it) or its checkout is a write, whatever planque marks, and irreversible with the destructive hint.
 		{ClassedTool{Name: "browse_open", ReadOnly: true}, ClassWrite},
 		{ClassedTool{Name: "browse_checkout", ReadOnly: true}, ClassWrite},
-		{ClassedTool{Name: "browse_read", ReadOnly: true}, ClassRead},
+		{ClassedTool{Name: "browse_read", ReadOnly: true}, ClassWrite},
 		{ClassedTool{Name: "browse_read"}, ClassWrite},
 		{ClassedTool{Name: "browse_read", ReadOnly: true, Destructive: true}, ClassIrreversible},
 		{ClassedTool{Name: "browse_pay"}, ClassMoney},
@@ -277,7 +277,7 @@ func TestABrowserToolIsClassedByItsVendorNameAsPlanqueRegistersIt(t *testing.T) 
 			want Class
 		}{
 			{Tool{Name: "browse_open_aaa1", VendorTool: "browse_open", Mode: "verify"}, ClassWrite},
-			{Tool{Name: "browse_read_aaa1", VendorTool: "browse_read", ReadOnly: true, Mode: "verify"}, ClassRead},
+			{Tool{Name: "browse_read_aaa1", VendorTool: "browse_read", ReadOnly: true, Mode: "verify"}, ClassWrite},
 			{Tool{Name: "browse_checkout_aaa1", VendorTool: "browse_checkout", Mode: "verify"}, ClassWrite},
 			{Tool{Name: "browse_pay_aaa1", VendorTool: "browse_pay", Mode: "verify"}, ClassMoney},
 		} {
