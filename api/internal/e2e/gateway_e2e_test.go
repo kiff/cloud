@@ -547,9 +547,9 @@ func TestTheUniversalClassesCarryOverOnlyUnknownToolsOnCardsSignedBefore(t *test
 	}
 }
 
-// The browser tools on the universal classes (the browse classes, named): opening a page, re-reading it and opening
-// a checkout are classed by their exact vendor names, through the gateway, permitGate and decide, sealed and relayed: browse_open and
-// browse_checkout are writes and browse_read a read with planque's read_only, so none is unknown and closed, and each
+// The browser tools on the universal classes (the browse classes, named): opening a page, reading one and opening
+// a checkout are classed by their exact vendor names, through the gateway, permitGate and decide, sealed and relayed: browse_open,
+// browse_read and browse_checkout are writes, whatever planque marks, so none is unknown and closed, and each
 // reaches its tool under a Card that grants it. browse_act, which no rule names, stays unknown and closed.
 func TestTheBrowserToolsAreClassedByNameSealedAndRelayed(t *testing.T) {
 	if os.Getenv("KIFF_E2E") != "1" {
@@ -679,18 +679,17 @@ func TestTheBrowserToolsAreClassedByNameSealedAndRelayed(t *testing.T) {
 		t.Fatal("a closed browse_act reached its tool")
 	}
 
-	// The owner's words for these same tools, sealed and relayed: opening a page is a write that opens pages, never
-	// "changes nothing"; reading one reads. Only a reviewed catalog entry may say opens_pages.
+	// The owner's words for these same tools, sealed and relayed: opening a page, or reading one (the hosted browser
+	// opens its URL to read it), is a write that opens pages, never "changes nothing". Only a reviewed catalog entry
+	// may say opens_pages.
 	browser := func(source string) map[string]any {
-		opens := func(tool string) map[string]any {
-			return map[string]any{"tool": tool, "title": "Open a page", "kind": "write", "effect": "opens_pages", "shape": "single",
+		opens := func(tool, title string) map[string]any {
+			return map[string]any{"tool": tool, "title": title, "kind": "write", "effect": "opens_pages", "shape": "single",
 				"resource": map[string]any{"arg": "url", "noun": "page"}, "required_arguments": []string{"url"}}
 		}
-		reads := func(tool string) map[string]any {
-			return map[string]any{"tool": tool, "title": "Read a page", "kind": "read"}
-		}
 		p := map[string]any{"v": "kiff.profile.v1", "vendor": "otto.de", "transport": "mcp", "pin": map[string]any{"kind": "none"}, "source": source,
-			"test_proven": false, "operations": []any{opens("open_direct"), reads("read_direct"), opens("open_relay"), reads("read_relay")}}
+			"test_proven": false, "operations": []any{opens("open_direct", "Open a page"), opens("read_direct", "Read a page"),
+				opens("open_relay", "Open a page"), opens("read_relay", "Read a page")}}
 		if source == "catalog" {
 			p["catalog_entry"] = "browser@1"
 		}
@@ -707,13 +706,8 @@ func TestTheBrowserToolsAreClassedByNameSealedAndRelayed(t *testing.T) {
 			op, _ := line["op"].(string)
 			said[op] = append(said[op], line["text"].(string))
 		}
-		for _, op := range []string{"open_direct", "open_relay"} {
-			if len(said[op]) == 0 || said[op][0] != "Open a page: opens pages on otto.de." || strings.Contains(strings.Join(said[op], " "), "changes nothing") {
-				t.Fatalf("words v%s for %s: %q", v, op, said[op])
-			}
-		}
-		for _, op := range []string{"read_direct", "read_relay"} {
-			if len(said[op]) != 1 || said[op][0] != "Read a page: reads from otto.de, changes nothing." {
+		for op, title := range map[string]string{"open_direct": "Open a page", "open_relay": "Open a page", "read_direct": "Read a page", "read_relay": "Read a page"} {
+			if len(said[op]) == 0 || said[op][0] != title+": opens pages on otto.de." || strings.Contains(strings.Join(said[op], " "), "changes nothing") {
 				t.Fatalf("words v%s for %s: %q", v, op, said[op])
 			}
 		}

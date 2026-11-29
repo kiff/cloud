@@ -8,7 +8,7 @@
   "test_proven": false,
   "operations": [
     {"tool": "browse_open", "title": "Open a page", "kind": "write", "effect": "opens_pages", "shape": "single", "resource": {"arg": "url", "noun": "page"}, "required_arguments": ["url"]},
-    {"tool": "browse_read", "title": "Read a page", "kind": "read"},
+    {"tool": "browse_read", "title": "Read a page", "kind": "write", "effect": "opens_pages", "shape": "single", "resource": {"arg": "url", "noun": "page"}, "required_arguments": ["url"]},
     {"tool": "browse_checkout", "title": "Read a checkout", "kind": "write", "effect": "opens_pages", "shape": "single", "resource": {"arg": "url", "noun": "page"}, "required_arguments": ["url"]}
   ]
 }

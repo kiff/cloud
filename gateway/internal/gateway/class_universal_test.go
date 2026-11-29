@@ -52,13 +52,13 @@ func TestTheUniversalClasses(t *testing.T) {
 		{"delete_client", false, ClassDelete, ""},
 		{"GMAIL_SEND_EMAIL", false, ClassIrreversible, ""},
 		{"GMAIL_LIST_THREADS", true, ClassRead, ""},
-		// The browser tools, by their exact names at the vendor (planque's vendor_tool): opening a page and the checkout
-		// page are writes, never unknown and closed; a re-read of the open page is a read only with read_only.
+		// The browser tools, by their exact names at the vendor (planque's vendor_tool): opening a page, reading one and the
+		// checkout page are writes, whatever planque marks, never unknown and closed.
 		// browse_act and browse_pay keep the rules' class.
 		{"browse_open", false, ClassWrite, ""},
 		{"browse_open", true, ClassWrite, ""},
 		{"browse_checkout", false, ClassWrite, ""},
-		{"browse_read", true, ClassRead, ""},
+		{"browse_read", true, ClassWrite, ""},
 		{"browse_read", false, ClassWrite, ""},
 		{"browse_act", true, ClassIrreversible, ClassByUnknown},
 		{"browse_pay", false, ClassMoney, ""},
