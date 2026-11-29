@@ -1,7 +1,7 @@
 {
   "note": "planque/checkout/v2 test vector: block is valid at now for pay; each of refused is signed validly and refused for its why. A line's price is the line's total (the row's last amount), so lines add up to total. Signed bytes are label, 0x00, JCS(block); sig is raw r||s, base64url; spki is the test key's public half. Test data only.",
   "label": "planque/checkout/v2",
-  "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEb-9qHhO-qiiP8FeO8eunP5in0jND2Vp6Sj4AGtloGy-tZ0qnB872YX9eHxMUzQdGKEGPIZsYkHeJMVqmfKr7Qg",
+  "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEoyokrI8SxixV8fbt7KForSjalnot-9FcayaEiLEwj38e9Zvt7Tqh2AWfCjtd3WKkKWfKq1QApjD4A8kTpqsbaQ",
   "now": "2026-11-29T10:05:00Z",
   "pay": {
     "tenant": "tnt_vector",
@@ -32,13 +32,26 @@
     "total_minor": 1200,
     "scale": 2,
     "currency": "EUR",
+    "merchant": {
+      "name": "Shop Example",
+      "country": "FR"
+    },
+    "delivery": {
+      "name": "Test Person",
+      "line1": "1 Test Street",
+      "line2": "",
+      "postal_code": "75001",
+      "city": "Paris",
+      "region": "",
+      "country": "FR"
+    },
     "site_domain": "shop.example",
     "read_at": "2026-11-29T10:00:00Z",
     "expires": "2026-11-29T10:15:00Z",
     "nonce": "q83vEjRWeJCrze8SNFZ4kA"
   },
-  "sig": "Frrb4X6AVlb_hK4FPnUFy_yQoWvBZTsbZMegOXscCih2MVPHFNnG4bhV8LN4AjESfmBQsIf9lsJqUeAb03zb0A",
-  "bytes_b64": "cGxhbnF1ZS9jaGVja291dC92MgB7ImN1cnJlbmN5IjoiRVVSIiwiZXhwaXJlcyI6IjIwMjYtMTEtMjlUMTA6MTU6MDBaIiwiZ3JhbnQiOiJncnRfdmVjdG9yIiwibGluZXMiOlt7Iml0ZW0iOiJCbHVlIHBlbiIsInByaWNlIjoiMTIuMDAiLCJxdWFudGl0eSI6Mn1dLCJub25jZSI6InE4M3ZFalJXZUpDcnplOFNORlo0a0EiLCJvcCI6Im9wX3ZlY3Rvcl9wYXkiLCJyZWFkX2F0IjoiMjAyNi0xMS0yOVQxMDowMDowMFoiLCJyZWYiOiJwbGFjZSIsInNjYWxlIjoyLCJzaXRlIjoic2hvcC5leGFtcGxlIiwic2l0ZV9kb21haW4iOiJzaG9wLmV4YW1wbGUiLCJ0ZW5hbnQiOiJ0bnRfdmVjdG9yIiwidG90YWwiOiIxMi4wMCIsInRvdGFsX21pbm9yIjoxMjAwLCJ1cmwiOiJodHRwczovL3Nob3AuZXhhbXBsZS9jaGVja291dCIsInYiOiJwbGFucXVlL2NoZWNrb3V0L3YyIn0=",
+  "sig": "HcXiRJ42eE0KSXneub7bMsS-i64rghzQ3MTWwaYVaXLUs50LEnwjrxSAuS_W4GUSbLk69AYvE4B67l7Z_IFAkw",
+  "bytes_b64": "cGxhbnF1ZS9jaGVja291dC92MgB7ImN1cnJlbmN5IjoiRVVSIiwiZGVsaXZlcnkiOnsiY2l0eSI6IlBhcmlzIiwiY291bnRyeSI6IkZSIiwibGluZTEiOiIxIFRlc3QgU3RyZWV0IiwibGluZTIiOiIiLCJuYW1lIjoiVGVzdCBQZXJzb24iLCJwb3N0YWxfY29kZSI6Ijc1MDAxIiwicmVnaW9uIjoiIn0sImV4cGlyZXMiOiIyMDI2LTExLTI5VDEwOjE1OjAwWiIsImdyYW50IjoiZ3J0X3ZlY3RvciIsImxpbmVzIjpbeyJpdGVtIjoiQmx1ZSBwZW4iLCJwcmljZSI6IjEyLjAwIiwicXVhbnRpdHkiOjJ9XSwibWVyY2hhbnQiOnsiY291bnRyeSI6IkZSIiwibmFtZSI6IlNob3AgRXhhbXBsZSJ9LCJub25jZSI6InE4M3ZFalJXZUpDcnplOFNORlo0a0EiLCJvcCI6Im9wX3ZlY3Rvcl9wYXkiLCJyZWFkX2F0IjoiMjAyNi0xMS0yOVQxMDowMDowMFoiLCJyZWYiOiJwbGFjZSIsInNjYWxlIjoyLCJzaXRlIjoic2hvcC5leGFtcGxlIiwic2l0ZV9kb21haW4iOiJzaG9wLmV4YW1wbGUiLCJ0ZW5hbnQiOiJ0bnRfdmVjdG9yIiwidG90YWwiOiIxMi4wMCIsInRvdGFsX21pbm9yIjoxMjAwLCJ1cmwiOiJodHRwczovL3Nob3AuZXhhbXBsZS9jaGVja291dCIsInYiOiJwbGFucXVlL2NoZWNrb3V0L3YyIn0=",
   "refused": [
     {
       "name": "scale_3",
@@ -46,6 +59,15 @@
       "label": "planque/checkout/v2",
       "block": {
         "currency": "EUR",
+        "delivery": {
+          "city": "Paris",
+          "country": "FR",
+          "line1": "1 Test Street",
+          "line2": "",
+          "name": "Test Person",
+          "postal_code": "75001",
+          "region": ""
+        },
         "expires": "2026-11-29T10:15:00Z",
         "grant": "grt_vector",
         "lines": [
@@ -55,6 +77,10 @@
             "quantity": 2
           }
         ],
+        "merchant": {
+          "country": "FR",
+          "name": "Shop Example"
+        },
         "nonce": "q83vEjRWeJCrze8SNFZ4kA",
         "op": "op_vector_pay",
         "read_at": "2026-11-29T10:00:00Z",
@@ -68,7 +94,7 @@
         "url": "https://shop.example/checkout",
         "v": "planque/checkout/v2"
       },
-      "sig": "jL8BKDJlnFwRf78dTXtjmcaCQDMSy9B_xaqZrUDTgDJrp7kKra9i1lMlGHqYkfiRAPRxBuYKyaxZNWkbyZymrQ"
+      "sig": "fW7Xeb0LFmm98HSI1f9BkT75OTcQgyhFsMyB0c3-sXUsvKceMvcLKC5T1XhybWWk92MGK97LMX1sX1g5tPoLNA"
     },
     {
       "name": "eur_scale_0",
@@ -76,6 +102,15 @@
       "label": "planque/checkout/v2",
       "block": {
         "currency": "EUR",
+        "delivery": {
+          "city": "Paris",
+          "country": "FR",
+          "line1": "1 Test Street",
+          "line2": "",
+          "name": "Test Person",
+          "postal_code": "75001",
+          "region": ""
+        },
         "expires": "2026-11-29T10:15:00Z",
         "grant": "grt_vector",
         "lines": [
@@ -85,6 +120,10 @@
             "quantity": 2
           }
         ],
+        "merchant": {
+          "country": "FR",
+          "name": "Shop Example"
+        },
         "nonce": "q83vEjRWeJCrze8SNFZ4kA",
         "op": "op_vector_pay",
         "read_at": "2026-11-29T10:00:00Z",
@@ -98,7 +137,7 @@
         "url": "https://shop.example/checkout",
         "v": "planque/checkout/v2"
       },
-      "sig": "PnQIx7DCQyhraWGtYuY2Yt25Ir0AZ80dKL4XjYzPpP0P9JTAB3OGJR7UZSCcJv2tMeDn8vM__9K_zYlaXzEFtw"
+      "sig": "yYMr8lAiZbgq04nJg51h-lU5SH2KtnjnBDHXzd8MjekJGZwrVwpbi0ia45rOkWngH3-Wo9p17OwCUXSe5Dd2DQ"
     },
     {
       "name": "total_minor_off_total",
@@ -106,6 +145,15 @@
       "label": "planque/checkout/v2",
       "block": {
         "currency": "EUR",
+        "delivery": {
+          "city": "Paris",
+          "country": "FR",
+          "line1": "1 Test Street",
+          "line2": "",
+          "name": "Test Person",
+          "postal_code": "75001",
+          "region": ""
+        },
         "expires": "2026-11-29T10:15:00Z",
         "grant": "grt_vector",
         "lines": [
@@ -115,6 +163,10 @@
             "quantity": 2
           }
         ],
+        "merchant": {
+          "country": "FR",
+          "name": "Shop Example"
+        },
         "nonce": "q83vEjRWeJCrze8SNFZ4kA",
         "op": "op_vector_pay",
         "read_at": "2026-11-29T10:00:00Z",
@@ -128,7 +180,7 @@
         "url": "https://shop.example/checkout",
         "v": "planque/checkout/v2"
       },
-      "sig": "kCWiZHo9LWntO3ctos8AJhcEf5w7i-Aw4qreqmmSJ0dLX5tJJKY8Dmohi6TyVpn65XSG6HeC5vJ1aHsdU9sPhg"
+      "sig": "IWk86eykbhfy_Q5n2MDDysEvSVXsoLUKAHzCNJWphKSKcjFMB2CsP50-rt8Uo0uwTKtr5BdY-CqMdsEvOF6KtQ"
     },
     {
       "name": "expired",
@@ -136,6 +188,15 @@
       "label": "planque/checkout/v2",
       "block": {
         "currency": "EUR",
+        "delivery": {
+          "city": "Paris",
+          "country": "FR",
+          "line1": "1 Test Street",
+          "line2": "",
+          "name": "Test Person",
+          "postal_code": "75001",
+          "region": ""
+        },
         "expires": "2026-11-29T09:55:00Z",
         "grant": "grt_vector",
         "lines": [
@@ -145,6 +206,10 @@
             "quantity": 2
           }
         ],
+        "merchant": {
+          "country": "FR",
+          "name": "Shop Example"
+        },
         "nonce": "q83vEjRWeJCrze8SNFZ4kA",
         "op": "op_vector_pay",
         "read_at": "2026-11-29T09:40:00Z",
@@ -158,7 +223,7 @@
         "url": "https://shop.example/checkout",
         "v": "planque/checkout/v2"
       },
-      "sig": "jqCPkV_WJHeVRF1fP6BbkfMyp1JznM1Y5at8QeAfuZJXM9xI8GptvT399O5Xcb6kKbiIFbmpV3F8x7yb1BGMBw"
+      "sig": "KdmQnp00d_CKFGMQaGVs3PRTxV5ZtsTCNbR-YCAS0K0xSobmlBxwsX0qnD2zdj2EftvofkOoVBkGOZaNMGpm8w"
     },
     {
       "name": "expires_past_15_minutes",
@@ -166,6 +231,15 @@
       "label": "planque/checkout/v2",
       "block": {
         "currency": "EUR",
+        "delivery": {
+          "city": "Paris",
+          "country": "FR",
+          "line1": "1 Test Street",
+          "line2": "",
+          "name": "Test Person",
+          "postal_code": "75001",
+          "region": ""
+        },
         "expires": "2026-11-29T10:16:00Z",
         "grant": "grt_vector",
         "lines": [
@@ -175,6 +249,10 @@
             "quantity": 2
           }
         ],
+        "merchant": {
+          "country": "FR",
+          "name": "Shop Example"
+        },
         "nonce": "q83vEjRWeJCrze8SNFZ4kA",
         "op": "op_vector_pay",
         "read_at": "2026-11-29T10:00:00Z",
@@ -188,7 +266,7 @@
         "url": "https://shop.example/checkout",
         "v": "planque/checkout/v2"
       },
-      "sig": "ngww6TabcVL75xheDamkRA7MFQOH6wHgrb6MZMwE4ezwbmxEpnXP2FSsjBV-fpjE1BQkGc8GLKlKtW0ILBLc0w"
+      "sig": "WEM2S62GzebwbaUn1-wYkyjKp_-eXg1t7gc9bd8gaWFNP9PL8t4DxyxTLYuQp9Bnmq7CN9i29oMbfxXAQXR6AQ"
     },
     {
       "name": "nonce_not_22",
@@ -196,6 +274,15 @@
       "label": "planque/checkout/v2",
       "block": {
         "currency": "EUR",
+        "delivery": {
+          "city": "Paris",
+          "country": "FR",
+          "line1": "1 Test Street",
+          "line2": "",
+          "name": "Test Person",
+          "postal_code": "75001",
+          "region": ""
+        },
         "expires": "2026-11-29T10:15:00Z",
         "grant": "grt_vector",
         "lines": [
@@ -205,6 +292,10 @@
             "quantity": 2
           }
         ],
+        "merchant": {
+          "country": "FR",
+          "name": "Shop Example"
+        },
         "nonce": "q83vEjRWeJCrze8S",
         "op": "op_vector_pay",
         "read_at": "2026-11-29T10:00:00Z",
@@ -218,7 +309,7 @@
         "url": "https://shop.example/checkout",
         "v": "planque/checkout/v2"
       },
-      "sig": "H6XmFDwXWLE3zBcyqLPdAgsdYrcHnru1zUrT0OTfScC80SP57TV5AVi-mQxbCzY8GXEYqEhm2Z2OL2myujv_qQ"
+      "sig": "FfYvTNgAaTTPoVTzY-dDCdXjQy4V66cQTreQdemN8b2R8rVW276VhaIlerkdyv0s4YtZTYvr0a4AZgf8VQy4ZQ"
     },
     {
       "name": "site_domain_not_the_hosts",
@@ -226,6 +317,15 @@
       "label": "planque/checkout/v2",
       "block": {
         "currency": "EUR",
+        "delivery": {
+          "city": "Paris",
+          "country": "FR",
+          "line1": "1 Test Street",
+          "line2": "",
+          "name": "Test Person",
+          "postal_code": "75001",
+          "region": ""
+        },
         "expires": "2026-11-29T10:15:00Z",
         "grant": "grt_vector",
         "lines": [
@@ -235,6 +335,10 @@
             "quantity": 2
           }
         ],
+        "merchant": {
+          "country": "FR",
+          "name": "Shop Example"
+        },
         "nonce": "q83vEjRWeJCrze8SNFZ4kA",
         "op": "op_vector_pay",
         "read_at": "2026-11-29T10:00:00Z",
@@ -248,7 +352,7 @@
         "url": "https://shop.example/checkout",
         "v": "planque/checkout/v2"
       },
-      "sig": "tbVw35HFdBUYQ3u3D4z-p_UN0EpbRh9lNSWVwtbQF_5VP6BClGCorQ3gEf3kNHc6VsaTtiRV02HWciFmH5fg4w"
+      "sig": "vvwjicOuHBw2FNtK-tXl1RitSipxReR6pF1NtDlteBaF6peDruYeYqHhzfZVj5bmta1JMXPrcTRkJInfjP5bBg"
     },
     {
       "name": "another_url",
@@ -256,6 +360,15 @@
       "label": "planque/checkout/v2",
       "block": {
         "currency": "EUR",
+        "delivery": {
+          "city": "Paris",
+          "country": "FR",
+          "line1": "1 Test Street",
+          "line2": "",
+          "name": "Test Person",
+          "postal_code": "75001",
+          "region": ""
+        },
         "expires": "2026-11-29T10:15:00Z",
         "grant": "grt_vector",
         "lines": [
@@ -265,6 +378,10 @@
             "quantity": 2
           }
         ],
+        "merchant": {
+          "country": "FR",
+          "name": "Shop Example"
+        },
         "nonce": "q83vEjRWeJCrze8SNFZ4kA",
         "op": "op_vector_pay",
         "read_at": "2026-11-29T10:00:00Z",
@@ -278,7 +395,7 @@
         "url": "https://shop.example/checkout?step=2",
         "v": "planque/checkout/v2"
       },
-      "sig": "iapw0EeqYTySuwNLdvNoO_OR6eZ8jblHFYL886LZmk6C_-j2GuMstLAfb2kjuN_rRLwthQJAfNDBJv8ovflOMw"
+      "sig": "gpXERi6Fk76ooTGJbKctXMrrYa4U7PBNyBZLOQVow5z0ZZZIQIQpS1WSfw-6106W-hfPOWe_95C_WM-jjcHMBw"
     },
     {
       "name": "v1_decimal_total",
@@ -286,6 +403,15 @@
       "label": "planque/checkout/v1",
       "block": {
         "currency": "EUR",
+        "delivery": {
+          "city": "Paris",
+          "country": "FR",
+          "line1": "1 Test Street",
+          "line2": "",
+          "name": "Test Person",
+          "postal_code": "75001",
+          "region": ""
+        },
         "grant": "grt_vector",
         "lines": [
           {
@@ -294,6 +420,10 @@
             "quantity": 2
           }
         ],
+        "merchant": {
+          "country": "FR",
+          "name": "Shop Example"
+        },
         "op": "op_vector_pay",
         "read_at": "2026-11-29T10:00:00Z",
         "ref": "place",
@@ -303,7 +433,7 @@
         "url": "https://shop.example/checkout",
         "v": "planque/checkout/v1"
       },
-      "sig": "C1t6KEuClw_I-vF9d_KAfEV2U_wpW1T14JScM9RhbPJj7y8T56-_3rL9YDVU3rqxXOk_haf2gW8y38jVPk6Q4Q"
+      "sig": "92OhXhrFQRRfkIppQNu30byTpOjIkSiKnJ4lSRfjW229Hj-7zWc9Y0tunfVD5VyAih6h_6KFEQYdFDpjhg7ayg"
     },
     {
       "name": "v2_block_under_v1_label",
@@ -311,6 +441,15 @@
       "label": "planque/checkout/v1",
       "block": {
         "currency": "EUR",
+        "delivery": {
+          "city": "Paris",
+          "country": "FR",
+          "line1": "1 Test Street",
+          "line2": "",
+          "name": "Test Person",
+          "postal_code": "75001",
+          "region": ""
+        },
         "expires": "2026-11-29T10:15:00Z",
         "grant": "grt_vector",
         "lines": [
@@ -320,6 +459,10 @@
             "quantity": 2
           }
         ],
+        "merchant": {
+          "country": "FR",
+          "name": "Shop Example"
+        },
         "nonce": "q83vEjRWeJCrze8SNFZ4kA",
         "op": "op_vector_pay",
         "read_at": "2026-11-29T10:00:00Z",
@@ -333,7 +476,7 @@
         "url": "https://shop.example/checkout",
         "v": "planque/checkout/v2"
       },
-      "sig": "BVseKsvGBOAoI329vlsYuj_i_zNDeugvrhC7x2JjGex2y5wmlu-GxGOrkIyYuZzHbdWbDN__WeMCQmTD38ltPQ"
+      "sig": "k8eWF5CmNo0iihs3ScMHyvCOwykNZIRX_GnMVcJGUkmh4i70T_uUwosXSG8f161W-l54OdO9NCEA77N6vkRqYQ"
     },
     {
       "name": "v1_block_under_v2_label",
@@ -341,6 +484,15 @@
       "label": "planque/checkout/v2",
       "block": {
         "currency": "EUR",
+        "delivery": {
+          "city": "Paris",
+          "country": "FR",
+          "line1": "1 Test Street",
+          "line2": "",
+          "name": "Test Person",
+          "postal_code": "75001",
+          "region": ""
+        },
         "grant": "grt_vector",
         "lines": [
           {
@@ -349,6 +501,10 @@
             "quantity": 2
           }
         ],
+        "merchant": {
+          "country": "FR",
+          "name": "Shop Example"
+        },
         "op": "op_vector_pay",
         "read_at": "2026-11-29T10:00:00Z",
         "ref": "place",
@@ -358,7 +514,7 @@
         "url": "https://shop.example/checkout",
         "v": "planque/checkout/v1"
       },
-      "sig": "avG1di9mlty9i80fFsx3xM7kot6fuhaIiB6i7ekD30dwqxTO3tyA4nJ9gS2xLfwOkT7GzCHjW8sCu8BVG0GcWw"
+      "sig": "VV1rClbB6GPmzSXhc49T-VhnlR9M0abR6lo0HfoTAb9IThQrn6xUxYoWglrE9ZHTy8RMezEW6dxyrXdsU0fUKQ"
     }
   ]
 }

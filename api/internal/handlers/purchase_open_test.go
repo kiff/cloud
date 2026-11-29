@@ -480,17 +480,10 @@ func TestPlanquesV2VectorIsReadAsPlanqueSignsIt(t *testing.T) {
 	if why != "" || b.Check(v.Pay.Tenant, v.Pay.Op, v.Now) != nil || !samePage(args, b) || b.Grant != v.Pay.Grant {
 		t.Fatalf("the vector's block: %q %v", why, b.Check(v.Pay.Tenant, v.Pay.Op, v.Now))
 	}
-	// Its lines add up to its total (a line's price is the line's total), so it opens a case, counted by total_minor.
-	// The vector names no merchant or delivery address, which a real describe carries and a case needs: given here.
-	read := b.Read()
-	if read.Delivery.Line1 == "" {
-		read.Delivery = purchase.Address{Name: "Vector", Line1: "1 rue Test", PostalCode: "75001", City: "Paris", Country: "FR"}
-	}
-	if read.Name == "" {
-		read.Name, read.Country = "Shop", "FR"
-	}
+	// Exactly as signed, merchant and delivery address included, it opens a case: its lines add up to its total (a
+	// line's price is the line's total), and it's counted by total_minor.
 	c, err := purchase.FromCheckout(purchase.Opening{Tenant: v.Pay.Tenant, Agent: "agt_vector", Checkout: b.URL, Request: b.Ref,
-		Payer: purchase.Payer{Kind: "account", ID: v.Pay.Tenant}}, read, purchase.CardRule{Card: purchase.CardRef{ID: "card", Version: 1},
+		Payer: purchase.Payer{Kind: "account", ID: v.Pay.Tenant}}, b.Read(), purchase.CardRule{Card: purchase.CardRef{ID: "card", Version: 1},
 		Mode: "ask_each_time", Categories: []string{"stationery_stores_office_and_school_supply_stores"}})
 	if err != nil || b.TotalMinor == nil || c.Price.Total != *b.TotalMinor {
 		t.Fatalf("the vector's block opens no case: %v %+v", err, c.Price)

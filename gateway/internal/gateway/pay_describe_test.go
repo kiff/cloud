@@ -164,14 +164,15 @@ func TestALateReleaseIsDescribedAgain(t *testing.T) {
 	if call["state"] != "forwarded" || string(r.api.blocks[key]) != string(fresh) {
 		t.Fatalf("a late release: %v %s", call, r.api.blocks[key])
 	}
-	again := 0
+	// The describe again is n = 2, as planque reads it: "<call>:describe:2", and no other.
+	var again []string
 	for id := range r.api.params {
 		if strings.HasPrefix(id, key+":describe:") {
-			again++
+			again = append(again, id)
 		}
 	}
-	if again != 1 {
-		t.Fatalf("described again %d times under its own decision", again)
+	if len(again) != 1 || again[0] != key+":describe:2" {
+		t.Fatalf("described again under %v", again)
 	}
 	if in, _ := r.store.Get(t.Context(), key); string(in.CheckoutBlock) != string(fresh) {
 		t.Fatalf("the fresh block isn't kept: %s", in.CheckoutBlock)

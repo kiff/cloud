@@ -3,6 +3,7 @@ package gateway
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"strconv"
 	"time"
@@ -55,7 +56,7 @@ func (a *agent) describePay(ctx context.Context, t Tool, in invocation.Invocatio
 		return nil, "a pay names its checkout's page and the control it clicks"
 	}
 	// A describe again (a held pay whose block expired) is its own decision,
-	// under its own permit: "<call>:describe:<again>".
+	// under its own permit: "<call>:describe:<n>", n counted on the call from 2.
 	id := in.Key + ":describe"
 	if again != "" {
 		id += ":" + again
@@ -167,7 +168,14 @@ func (a *agent) heldPayBlock(ctx context.Context, t Tool, in invocation.Invocati
 	if len(in.CheckoutBlock) > 0 && !blockExpired(in.CheckoutBlock, now) {
 		return in.CheckoutBlock, ""
 	}
-	block, why := a.describePay(ctx, t, in, strconv.FormatInt(now.UnixNano(), 36))
+	n, err := a.g.Store.NextDescribe(ctx, in.Key)
+	if errors.Is(err, invocation.ErrDescribesSpent) {
+		return nil, "the checkout was read back for this pay as many times as it can be"
+	}
+	if err != nil {
+		return nil, "KIFF couldn't count the read of the checkout for this pay"
+	}
+	block, why := a.describePay(ctx, t, in, strconv.Itoa(n))
 	if why != "" {
 		return nil, why
 	}

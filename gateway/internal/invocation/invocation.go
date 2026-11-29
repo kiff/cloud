@@ -586,6 +586,31 @@ func (s *Store) RecordVerify(ctx context.Context, key string, evidence json.RawM
 	return err
 }
 
+// MaxDescribes is the most times a pay's checkout is described: planque reads
+// a describe's n up to 9999.
+const MaxDescribes = 9999
+
+// ErrDescribesSpent: a pay's checkout was described MaxDescribes times.
+var ErrDescribesSpent = errors.New("invocation: the pay's checkout was described as many times as it can be")
+
+// NextDescribe counts a describe again of a pay's checkout and returns its n,
+// from 2 (the first describe is the pay's own, uncounted), each n once: two
+// retries at once never share one.
+func (s *Store) NextDescribe(ctx context.Context, key string) (int, error) {
+	var n int
+	err := s.pool.QueryRow(ctx, `UPDATE gateway.invocations SET checkout_describes = LEAST(checkout_describes + 1, $2)
+		WHERE key = $1 RETURNING checkout_describes`, key, MaxDescribes+1).Scan(&n)
+	switch {
+	case errors.Is(err, pgx.ErrNoRows):
+		return 0, ErrNotFound
+	case err != nil:
+		return 0, err
+	case n > MaxDescribes:
+		return 0, ErrDescribesSpent
+	}
+	return n, nil
+}
+
 // KeepCheckoutBlock keeps a pay's checkout block from its latest describe,
 // replacing an earlier one: a retry sends it again until it expires.
 func (s *Store) KeepCheckoutBlock(ctx context.Context, key string, block json.RawMessage) error {

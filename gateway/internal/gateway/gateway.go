@@ -303,6 +303,7 @@ type Store interface {
 	Transition(ctx context.Context, key string, from []invocation.State, to invocation.State, u invocation.Update) (bool, error)
 	BindExecution(ctx context.Context, key string, binding json.RawMessage) (bool, error)
 	KeepCheckoutBlock(ctx context.Context, key string, block json.RawMessage) error
+	NextDescribe(ctx context.Context, key string) (int, error)
 	RecordVerify(ctx context.Context, key string, evidence json.RawMessage) error
 	MarkProbation(ctx context.Context, key string) error
 	ClaimObject(ctx context.Context, tenant, kind, object, agent, key string, lease time.Duration) (invocation.ObjectClaim, error)

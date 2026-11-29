@@ -317,3 +317,8 @@ ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS kiff_class text NOT NUL
 -- the permit), until it expires and the pay is described again.
 -- Text, not jsonb: a retry sends planque's bytes as they came, never a rewrite.
 ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS checkout_block text;
+
+-- How many times a pay's checkout was described: the first describe is
+-- "<call>:describe", each one after it "<call>:describe:<n>", n from 2 to 9999,
+-- so each describe is its own decision and planque reads n as the pay's own.
+ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS checkout_describes integer NOT NULL DEFAULT 1;
