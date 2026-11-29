@@ -53,9 +53,16 @@ const ReasonPayNotRelayed = "pay_not_relayed"
 // before its pay was sent (no lease, card or pay permit): nothing was paid.
 const ReasonPurchaseNotExecuted = "purchase_not_executed"
 
-// describesPay says t's call is a relay's pay the gateway describes first.
-func (g *Gateway) describesPay(t Tool) bool {
-	return g.Purchases && t.UpstreamTool == payTool && t.needsPermit()
+// purchases says purchases are on for the calling account: Purchases, and
+// the account among PurchaseTenants when that's set.
+func (a *agent) purchases() bool {
+	return a.g.Purchases && (len(a.g.PurchaseTenants) == 0 || a.g.PurchaseTenants[a.me.TenantID])
+}
+
+// describesPay says t's call is a relay's pay the gateway describes first:
+// purchases are on for the calling account.
+func (a *agent) describesPay(t Tool) bool {
+	return a.purchases() && t.UpstreamTool == payTool && t.needsPermit()
 }
 
 // describePay gets planque's signed checkout block for the pay in, or why it

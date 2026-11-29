@@ -72,6 +72,20 @@ type purchaseOpening struct {
 	// v2Only refuses a v1 block: once planque signs v2, a pay is counted only
 	// by a block that carries its own amount, expiry and nonce.
 	v2Only bool
+	// tenants are the accounts purchases are on for (empty: every account);
+	// any other account's pay is decided as with purchases off.
+	tenants purchase.Tenants
+}
+
+// WithProposalsPurchaseTenants narrows purchases to tenants (a test phase on
+// one test account): every other account's pay is decided as with purchases
+// off. Empty changes nothing.
+func WithProposalsPurchaseTenants(tenants purchase.Tenants) ProposalsOption {
+	return func(h *ProposalsHandler) {
+		if h.purchaseOpening != nil {
+			h.purchaseOpening.tenants = tenants
+		}
+	}
 }
 
 // WithProposalsPurchaseOpening turns on opening a purchase case from each

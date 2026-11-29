@@ -324,6 +324,10 @@ type Gateway struct {
 	// Purchases: a relay's pay is described first, so KIFF opens its
 	// purchase's case from planque's signed checkout (KIFF_PURCHASES=on).
 	Purchases bool
+	// PurchaseTenants narrows Purchases to these accounts (a test phase on
+	// one test account): any other account's pay goes as with purchases
+	// off. Empty is every account.
+	PurchaseTenants map[string]bool
 	// PurchasePulls are when a submitted pay's answer is pulled from planque;
 	// nil, DefaultPurchasePulls.
 	PurchasePulls []time.Duration
@@ -947,7 +951,7 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 		// connection takes no permit (sealed) can't be described by planque,
 		// open a case or carry KIFF's permits, so it's refused before
 		// anything is decided, held or sent.
-		if a.g.Purchases && !t.needsPermit() {
+		if a.purchases() && !t.needsPermit() {
 			return kiffResult("Not sent: a pay goes through planque's relay, where KIFF opens its purchase from planque's signed checkout. This connection can't, so nothing was decided or paid.",
 				Call{State: string(invocation.StateRefused), OperationID: op, Sent: "no", Reasons: []string{ReasonPayNotRelayed}, Retry: "none"}), "", nil
 		}
@@ -1044,7 +1048,7 @@ func (a *agent) proposal(ctx context.Context, t Tool, in invocation.Invocation, 
 		// A pay described by a v2 checkout block carries its amount in its
 		// permit, signed with it (pay_describe.go): the relay pays only that.
 		// From the block kept on the call, so each retry asks with the same.
-		if a.g.describesPay(t) {
+		if a.describesPay(t) {
 			p.Permit.Pins = append(append([]VendorPin(nil), p.Permit.Pins...), checkoutPins(in.CheckoutBlock)...)
 		}
 	}
@@ -1098,7 +1102,7 @@ func (a *agent) first(ctx context.Context, t Tool, in invocation.Invocation, par
 	}
 	// A pay is described before it's decided: its case is built from
 	// planque's read of the checkout (pay_describe.go).
-	if a.g.describesPay(t) {
+	if a.describesPay(t) {
 		block, why := a.describePay(ctx, t, in, 1)
 		if why != "" {
 			return a.payNotDescribed(ctx, in, from, why)
@@ -1133,7 +1137,7 @@ func (a *agent) decided(ctx context.Context, t Tool, in invocation.Invocation, p
 	}
 	switch d.Outcome {
 	case "allowed":
-		if a.g.describesPay(t) && d.Purchase != nil {
+		if a.describesPay(t) && d.Purchase != nil {
 			// A pay that decided a purchase's case is executed from the case,
 			// never sent as the taf wrote it (purchase_exec.go).
 			return a.executePurchase(ctx, t, in, from, *d.Purchase)
@@ -1434,7 +1438,7 @@ func (a *agent) retry(ctx context.Context, t Tool, in invocation.Invocation, par
 		// while it holds, else a fresh describe of the pay (the taf read the
 		// checkout again), whose total apps/api compares with the case's.
 		// One that can't be described again ends the pay, nothing sent.
-		if a.g.describesPay(t) {
+		if a.describesPay(t) {
 			if block, why := a.heldPayBlock(ctx, t, in); why != "" {
 				return a.payNotDescribed(ctx, in, []invocation.State{invocation.StateHeld}, why)
 			} else {
