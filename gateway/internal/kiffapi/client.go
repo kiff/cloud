@@ -158,6 +158,16 @@ type Decision struct {
 	// allowed once, on the allowed decision that sends it: sent to the tool
 	// beside the call (gateway.SealedReleaseHeader), never logged or kept.
 	SealedRelease json.RawMessage `json:"sealed_release"`
+	// Purchase names the case a pay's decision opened or decided (Thune):
+	// on an allowed pay, the case the gateway then executes.
+	Purchase *PurchaseRef `json:"purchase,omitempty"`
+}
+
+// PurchaseRef is a purchase case's version and digest.
+type PurchaseRef struct {
+	CaseID  string `json:"case_id"`
+	Version int    `json:"version"`
+	Digest  string `json:"digest"`
 }
 
 // PermitRequest asks apps/api for the call's execution permit: the

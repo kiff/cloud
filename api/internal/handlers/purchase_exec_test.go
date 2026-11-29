@@ -85,7 +85,7 @@ func TestACasesExecutionIsBoundToItsPay(t *testing.T) {
 	if code, _ := call("POST", base+"/lease", `{"version":1,"holder":"another_call"}`); code != http.StatusForbidden {
 		t.Errorf("another call's lease: %d", code)
 	}
-	if code, body := call("POST", base+"/lease", `{"version":1,"holder":"`+holder+`"}`); code != http.StatusOK || store.leased != holder {
+	if code, body := call("POST", base+"/lease", `{"version":1,"holder":"`+holder+`"}`); code != http.StatusOK || store.leased != holder || !strings.Contains(body, `"card_args"`) {
 		t.Fatalf("the pay's lease: %d %s", code, body)
 	}
 	if code, _ := call("POST", base+"/lease", `{"version":1,"holder":"`+holder+`"}`); code != http.StatusOK {

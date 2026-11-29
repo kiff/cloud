@@ -115,7 +115,14 @@ func (h *PurchaseExec) lease(w http.ResponseWriter, r *http.Request) {
 	case err != nil:
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the case couldn't be leased"})
 	case taken || (row.State == purchase.StateExecuting && row.LeaseHolder == b.Holder):
-		writeJSON(w, http.StatusOK, map[string]any{"state": row.State, "valid_until": row.ValidUntil.UTC()})
+		// The card's arguments, exactly as KIFF signs issue_card for this
+		// case (purchase.AllowsCard), so the gateway asks for nothing else.
+		args, err := purchase.CardArgs(row, h.now())
+		if err != nil {
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "the case's time is up", "state": row.State})
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"state": row.State, "valid_until": row.ValidUntil.UTC(), "card_args": args})
 	default:
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "the case isn't approved for this pay now", "state": row.State})
 	}
