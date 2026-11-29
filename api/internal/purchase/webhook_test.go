@@ -64,7 +64,7 @@ func authorizationEvent(id, authID, card, account string, amount int64, history 
 func TestTheWebhookAnswersTheIssuerInItsBody(t *testing.T) {
 	s, now := testStore(t)
 	executing(t, s, "pc_hook", "ic_hook")
-	h := &Webhook{Store: s, Secret: "whsec_test", Now: func() time.Time { return *now }}
+	h := &Webhook{Store: s, Secret: "whsec_test", EventsSecret: "whsec_test", Now: func() time.Time { return *now }}
 	call := func(body string, signed bool) (int, bool) {
 		req := httptest.NewRequest(http.MethodPost, "/v1/issuing/authorizations", strings.NewReader(body))
 		if signed {
@@ -116,7 +116,7 @@ func TestMoneyEventsSettleTheCaseAndAForceCapturePausesTheCard(t *testing.T) {
 	s, now := testStore(t)
 	ctx := t.Context()
 	c := executing(t, s, "pc_money", "ic_money")
-	h := &Webhook{Store: s, Secret: "whsec_test", Now: func() time.Time { return *now }}
+	h := &Webhook{Store: s, Secret: "whsec_test", EventsSecret: "whsec_test", Now: func() time.Time { return *now }}
 	call := func(body string) int {
 		req := httptest.NewRequest(http.MethodPost, "/v1/issuing/authorizations", strings.NewReader(body))
 		req.Header.Set("Stripe-Signature", sign("whsec_test", *now, body))
@@ -281,7 +281,7 @@ func hookCall(t *testing.T, h *Webhook, at time.Time, body string) (int, bool, s
 func TestEveryAuthorizationAnswerCarriesStripeVersion(t *testing.T) {
 	s, now := testStore(t)
 	executing(t, s, "pc_ver", "ic_ver")
-	h := &Webhook{Store: s, Secret: "whsec_test", Now: func() time.Time { return *now }}
+	h := &Webhook{Store: s, Secret: "whsec_test", EventsSecret: "whsec_test", Now: func() time.Time { return *now }}
 	noPending := `{"id":"evt_np","type":"issuing_authorization.request","account":"acct_acme","data":{"object":{"id":"iauth_np","card":{"id":"ic_ver"}}}}`
 	for _, c := range []struct {
 		name, body string
@@ -334,7 +334,7 @@ func TestAnAuthorizationIsDeclinedInTimeWhenKIFFsDatabaseCantAnswer(t *testing.T
 		if err != nil {
 			t.Fatal(err)
 		}
-		h := &Webhook{Store: &Store{Pool: pool, Now: func() time.Time { return now }}, Secret: "whsec_test", Now: func() time.Time { return now }}
+		h := &Webhook{Store: &Store{Pool: pool, Now: func() time.Time { return now }}, Secret: "whsec_test", EventsSecret: "whsec_test", Now: func() time.Time { return now }}
 		code, ok, v, took := hookCall(t, h, now, authorizationEvent("evt_db", "iauth_db", "ic_any", "acct_acme", 100, 0))
 		if code != http.StatusOK || ok || v == "" || took > AnswerWithin+300*time.Millisecond {
 			t.Errorf("%s: %d approved %v, Stripe-Version %q, in %s", name, code, ok, v, took)
@@ -358,7 +358,7 @@ func TestAnAuthorizationOnACaseHeldElsewhereIsDeclinedInTime(t *testing.T) {
 	if _, err := tx.Exec(ctx, `SELECT 1 FROM purchase.cases WHERE tenant_id = $1 AND case_id = $2 FOR UPDATE`, c.Tenant, c.CaseID); err != nil {
 		t.Fatal(err)
 	}
-	h := &Webhook{Store: s, Secret: "whsec_test", Now: func() time.Time { return *now }}
+	h := &Webhook{Store: s, Secret: "whsec_test", EventsSecret: "whsec_test", Now: func() time.Time { return *now }}
 	code, ok, v, took := hookCall(t, h, *now, authorizationEvent("evt_lk1", "iauth_lk1", "ic_locked", "acct_acme", 8570, 0))
 	_ = tx.Rollback(ctx)
 	if code != http.StatusOK || ok || v == "" || took > AnswerWithin+300*time.Millisecond {
@@ -390,7 +390,7 @@ func TestAnApprovalCommittedPastTheDeadlineFailsClosed(t *testing.T) {
 		t.Fatalf("a second authorization: %+v", a)
 	}
 	// Until the issuer's final word, KIFF counts its own approval as money standing: the case waits, never ordered.
-	h := &Webhook{Store: s, Secret: "whsec_test", Now: s.Now}
+	h := &Webhook{Store: s, Secret: "whsec_test", EventsSecret: "whsec_test", Now: s.Now}
 	final := func(id string, approved bool, account string) int {
 		return finalEvent(t, h, s, id, account, "iauth_late_commit", approved)
 	}
@@ -454,7 +454,7 @@ func TestTheIssuersDeclineHoldsWhenItComesBeforeKIFFsCommit(t *testing.T) {
 	s, _ := testStore(t)
 	ctx := context.Background()
 	c := executing(t, s, "pc_decline_first", "ic_decline_first")
-	h := &Webhook{Store: s, Secret: "whsec_test", Now: s.Now}
+	h := &Webhook{Store: s, Secret: "whsec_test", EventsSecret: "whsec_test", Now: s.Now}
 	if code := finalEvent(t, h, s, "evt_first", "acct_acme", "iauth_first", false); code != http.StatusOK {
 		t.Fatalf("the issuer's decline: %d", code)
 	}
@@ -496,7 +496,7 @@ func TestOnlyTheRequestsTheIssuerDeclinedStopCounting(t *testing.T) {
 	if a := s.Authorize(ctx, inc); !a.Approved {
 		t.Fatalf("the increment: %+v", a)
 	}
-	h := &Webhook{Store: s, Secret: "whsec_test", Now: s.Now}
+	h := &Webhook{Store: s, Secret: "whsec_test", EventsSecret: "whsec_test", Now: s.Now}
 	if code := finalEvent(t, h, s, "evt_inc", "acct_acme", "iauth_inc", true, false); code != http.StatusOK {
 		t.Fatalf("the issuer's word: %d", code)
 	}
@@ -534,7 +534,7 @@ func TestAnIssuerDeclineWaitsForALateCommitOnTheSameCard(t *testing.T) {
 		t.Fatal(err)
 	}
 	// The issuer's decline, on another connection, meanwhile: it waits for the lock.
-	h := &Webhook{Store: s, Secret: "whsec_test", Now: s.Now}
+	h := &Webhook{Store: s, Secret: "whsec_test", EventsSecret: "whsec_test", Now: s.Now}
 	done := make(chan int, 1)
 	go func() { done <- finalEvent(t, h, s, "evt_race", "acct_acme", "iauth_race", false) }()
 	select {
@@ -556,20 +556,78 @@ func TestAnIssuerDeclineWaitsForALateCommitOnTheSameCard(t *testing.T) {
 	}
 }
 
-// Invariant: each of the issuer's endpoints is read with its own secret, and no other
+// Invariant: each of the issuer's endpoints is read with its own secret, and only for its own events
 // Category: authority
-// Attack: the live authorization endpoint and the events endpoint are signed with different secrets; KIFF knows one, so one kind of event is refused (or someone widens the check to anything)
-// Refused: with two secrets configured, an event signed with either is read; one signed with a third secret, or none, is refused
-func TestTheWebhookReadsEachEndpointsOwnSecret(t *testing.T) {
-	now := time.Unix(1_800_000_000, 0)
-	h := &Webhook{Secret: "whsec_test_realtime, whsec_events", Now: func() time.Time { return now }}
-	body := []byte(`{"id":"evt_s"}`)
-	for secret, want := range map[string]bool{"whsec_test_realtime": true, "whsec_events": true, "whsec_other": false, "": false} {
-		if got := h.signed(sign(secret, now, string(body)), body); got != want {
-			t.Errorf("signed with %q: %v", secret, got)
+// Attack: the live authorization endpoint and the events endpoint have different secrets; one secret read for every event lets a leak of the events endpoint's secret answer live authorizations, or post money events that settle a case
+// Refused: an authorization request signed with the events endpoint's secret is declined; an issuer decline or a transaction signed with the live endpoint's secret is refused; each endpoint's own events, under its own secret (one of a comma-separated rotation), are read; a third secret or none is refused
+func TestEachEndpointsSecretReadsOnlyItsOwnEvents(t *testing.T) {
+	s, now := testStore(t)
+	executing(t, s, "pc_secrets", "ic_secrets")
+	h := &Webhook{Store: s, Secret: "whsec_test_realtime_old, whsec_test_realtime", EventsSecret: "whsec_test_events", Now: func() time.Time { return *now }}
+	post := func(secret, body string) (int, string) {
+		req := httptest.NewRequest(http.MethodPost, "/v1/issuing/authorizations", strings.NewReader(body))
+		req.Header.Set("Stripe-Signature", sign(secret, *now, body))
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		return rec.Code, rec.Body.String()
+	}
+	approved := func(body string) bool {
+		var out struct {
+			Approved bool `json:"approved"`
+		}
+		return json.Unmarshal([]byte(body), &out) == nil && out.Approved
+	}
+	// The live request under the events secret: declined, and not recorded as seen, so its own secret still answers it.
+	if code, body := post("whsec_test_events", authorizationEvent("evt_sec_1", "iauth_sec#0", "ic_secrets", "acct_acme", 8570, 0)); code != http.StatusOK || approved(body) {
+		t.Fatalf("a live request under the events secret: %d %s", code, body)
+	}
+	if code, body := post("whsec_test_realtime", authorizationEvent("evt_sec_1", "iauth_sec#0", "ic_secrets", "acct_acme", 8570, 0)); code != http.StatusOK || !approved(body) {
+		t.Fatalf("the live request under its own secret: %d %s", code, body)
+	}
+	final := `{"id":"evt_sec_2","type":"issuing_authorization.created","account":"acct_acme","data":{"object":{"id":"iauth_sec","card":{"id":"ic_secrets"},"request_history":[{"approved":true}]}}}`
+	for name, c := range map[string]struct {
+		secret string
+		want   int
+	}{
+		"an issuer event under the live secret":     {"whsec_test_realtime", http.StatusBadRequest},
+		"an issuer event under the old live secret": {"whsec_test_realtime_old", http.StatusBadRequest},
+		"an issuer event under a third secret":      {"whsec_test_other", http.StatusBadRequest},
+		"an issuer event under the events secret":   {"whsec_test_events", http.StatusOK},
+	} {
+		if code, body := post(c.secret, final); code != c.want {
+			t.Errorf("%s: %d %s", name, code, body)
 		}
 	}
-	if (&Webhook{Secret: " , ", Now: h.Now}).signed(sign("", now, string(body)), body) {
-		t.Error("an empty secret list read an event")
+	tx := transactionEvent("evt_sec_3", "ipi_sec", "capture", "ic_secrets", "acct_acme", 8570, "iauth_sec")
+	if code, _ := post("whsec_test_realtime", tx); code != http.StatusBadRequest {
+		t.Errorf("a transaction under the live secret: %d", code)
+	}
+	if code, _ := post("whsec_test_events", tx); code != http.StatusOK {
+		t.Errorf("a transaction under the events secret: %d", code)
+	}
+}
+
+// Invariant: an issuer decline that names no card is refused, never applied without the case's lock
+// Category: money
+// Attack: an issuing_authorization event with no card id skips the case lock that orders it with a late commit, so the two can miss each other
+// Refused: it's refused (400) and changes nothing, and the store refuses a decline with no card too
+func TestAnIssuerDeclineWithNoCardIsRefused(t *testing.T) {
+	s, now := testStore(t)
+	h := &Webhook{Store: s, Secret: "whsec_test", EventsSecret: "whsec_test", Now: func() time.Time { return *now }}
+	body := `{"id":"evt_nocard","type":"issuing_authorization.created","account":"acct_acme","data":{"object":{"id":"iauth_nocard","request_history":[{"approved":false}]}}}`
+	req := httptest.NewRequest(http.MethodPost, "/v1/issuing/authorizations", strings.NewReader(body))
+	req.Header.Set("Stripe-Signature", sign("whsec_test", *now, body))
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("no card: %d", rec.Code)
+	}
+	if n, err := s.IssuerDeclined(context.Background(), "acct_acme", "", []string{"iauth_nocard#0"}); err == nil || n != 0 {
+		t.Fatalf("the store took a decline with no card: %d %v", n, err)
+	}
+	var kept int
+	_ = s.Pool.QueryRow(context.Background(), `SELECT count(*) FROM purchase.issuer_declines`).Scan(&kept)
+	if kept != 0 {
+		t.Fatalf("kept %d declines", kept)
 	}
 }

@@ -212,12 +212,14 @@ const (
 	envPurchaseReceiptKey       = "KIFF_PURCHASE_RECEIPT_KEY"
 	envPurchaseReceiptPublished = "KIFF_PURCHASE_RECEIPT_PUBLISHED_KEYS"
 	// envIssuingWebhookSecret is the issuer's signing secret for its live
-	// authorization webhook, or several, comma-separated: the issuer signs
-	// each of its endpoints with its own (the live authorization endpoint,
-	// set in its Issuing settings, and the endpoint its authorization and
-	// transaction events go to), and both point at the same route. Unset,
-	// the webhook isn't served.
+	// authorization endpoint (set in its Issuing settings): it reads
+	// issuing_authorization.request only. Unset, the webhook isn't served.
+	// envIssuingEventsSecret is the secret of the endpoint the issuer's
+	// other events go to (authorization created and updated, transactions):
+	// it reads those only. Both endpoints point at the same route, and each
+	// may list several secrets, comma-separated, for a rotation.
 	envIssuingWebhookSecret = "KIFF_ISSUING_WEBHOOK_SECRET"
+	envIssuingEventsSecret  = "KIFF_ISSUING_EVENTS_SECRET"
 	// envStripeAPIVersion is the Stripe-Version the live authorization's
 	// answers carry (Stripe requires one): purchase.DefaultStripeVersion
 	// when unset.
@@ -2094,7 +2096,7 @@ func newRouter(deps routerDeps) http.Handler {
 				store := &purchase.Store{Pool: deps.pool}
 				propOpts = append(propOpts, handlers.WithProposalsPurchases(store))
 				if secret := os.Getenv(envIssuingWebhookSecret); secret != "" {
-					mux.Handle("POST /v1/issuing/authorizations", &purchase.Webhook{Store: store, Secret: secret, Logger: deps.logger,
+					mux.Handle("POST /v1/issuing/authorizations", &purchase.Webhook{Store: store, Secret: secret, EventsSecret: os.Getenv(envIssuingEventsSecret), Logger: deps.logger,
 						StripeVersion: os.Getenv(envStripeAPIVersion)})
 				}
 				go sweepPurchases(store, deps.logger)
