@@ -271,11 +271,17 @@ type NoEffect struct {
 
 // Effects a write may have.
 const (
-	EffectDraft         = "none_until_approved"
-	EffectSends         = "sends"
-	EffectWrites        = "writes"
-	EffectRecordsMoney  = "records_money"
-	EffectMovesMoney    = "moves_money"
+	EffectDraft        = "none_until_approved"
+	EffectSends        = "sends"
+	EffectWrites       = "writes"
+	EffectRecordsMoney = "records_money"
+	EffectMovesMoney   = "moves_money"
+	// EffectOpensPages opens pages on websites: a browser's open, which reads
+	// a page but can act on a site through the address it opens (a link that
+	// unsubscribes, confirms or adds to a cart). It's a write, never "changes
+	// nothing", and only a reviewed catalog entry names it, so a drafted
+	// profile can't word a write it makes as opening pages.
+	EffectOpensPages    = "opens_pages"
 	maxScale            = 8
 	maxNoEffectStatuses = 20
 )
@@ -393,9 +399,12 @@ func (p Profile) validateOp(o Operation, byTool map[string]Operation) error {
 		}
 	case "write":
 		switch o.Effect {
-		case EffectDraft, EffectSends, EffectWrites, EffectRecordsMoney, EffectMovesMoney:
+		case EffectDraft, EffectSends, EffectWrites, EffectRecordsMoney, EffectMovesMoney, EffectOpensPages:
 		default:
-			return errors.New("effect is none_until_approved, sends, writes, records_money or moves_money")
+			return errors.New("effect is none_until_approved, sends, writes, records_money, moves_money or opens_pages")
+		}
+		if o.Effect == EffectOpensPages && p.Source != "catalog" {
+			return errors.New("opens_pages comes only from a catalog entry merged by review (a browser's open)")
 		}
 	default:
 		return errors.New(`kind is "read" or "write"`)

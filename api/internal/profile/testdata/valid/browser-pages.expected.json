@@ -1,0 +1,48 @@
+{
+  "profile_sha256": "796f48f712ba1e9019eaa77a55b910c916656568e5b06dc9afe93ce3262030fd",
+  "words": {
+    "v": "kiff.words.v1",
+    "lines": [
+      {
+        "op": "browse_open",
+        "kind": "does",
+        "text": "Open a page: opens pages on mediamarkt.de and otto.de."
+      },
+      {
+        "op": "browse_open",
+        "kind": "scope",
+        "text": "Open a page: a Card's \"Only for\" can name which page it acts on."
+      },
+      {
+        "op": "browse_open",
+        "kind": "missing",
+        "text": "Open a page: if an answer is lost, KIFF can't check whether it happened, so it stays counted."
+      },
+      {
+        "op": "browse_read",
+        "kind": "does",
+        "text": "Read a page: reads from mediamarkt.de and otto.de, changes nothing."
+      },
+      {
+        "op": "browse_checkout",
+        "kind": "does",
+        "text": "Read a checkout: opens pages on mediamarkt.de and otto.de."
+      },
+      {
+        "op": "browse_checkout",
+        "kind": "scope",
+        "text": "Read a checkout: a Card's \"Only for\" can name which page it acts on."
+      },
+      {
+        "op": "browse_checkout",
+        "kind": "missing",
+        "text": "Read a checkout: if an answer is lost, KIFF can't check whether it happened, so it stays counted."
+      },
+      {
+        "kind": "unpinned",
+        "text": "mediamarkt.de and otto.de's server isn't pinned to a version, so KIFF checks it daily."
+      }
+    ]
+  },
+  "words_sha256": "ba6860108d71ccf7de0d80894eadbba9c68fb2244b893dc2634781b0644de40a"
+}

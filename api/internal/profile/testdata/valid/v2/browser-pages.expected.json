@@ -1,0 +1,34 @@
+{
+  "profile_sha256": "796f48f712ba1e9019eaa77a55b910c916656568e5b06dc9afe93ce3262030fd",
+  "words": {
+    "v": "kiff.words.v2",
+    "lines": [
+      {
+        "op": "browse_open",
+        "kind": "does",
+        "text": "Open a page: opens pages on mediamarkt.de and otto.de."
+      },
+      {
+        "op": "browse_open",
+        "kind": "scope",
+        "text": "Open a page: a Card's \"Only for\" can name which page it acts on."
+      },
+      {
+        "op": "browse_read",
+        "kind": "does",
+        "text": "Read a page: reads from mediamarkt.de and otto.de, changes nothing."
+      },
+      {
+        "op": "browse_checkout",
+        "kind": "does",
+        "text": "Read a checkout: opens pages on mediamarkt.de and otto.de."
+      },
+      {
+        "op": "browse_checkout",
+        "kind": "scope",
+        "text": "Read a checkout: a Card's \"Only for\" can name which page it acts on."
+      }
+    ]
+  },
+  "words_sha256": "b11da2bdf7f6943fd19bc6ef3071adc2440b84c4c36b925bf474033183e1fdff"
+}

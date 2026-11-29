@@ -678,4 +678,48 @@ func TestTheBrowserToolsAreClassedByNameSealedAndRelayed(t *testing.T) {
 	if got := received(relay); got != 2 {
 		t.Fatal("a closed browse_act reached its tool")
 	}
+
+	// The owner's words for these same tools, sealed and relayed: opening a page is a write that opens pages, never
+	// "changes nothing"; reading one reads. Only a reviewed catalog entry may say opens_pages.
+	browser := func(source string) map[string]any {
+		opens := func(tool string) map[string]any {
+			return map[string]any{"tool": tool, "title": "Open a page", "kind": "write", "effect": "opens_pages", "shape": "single",
+				"resource": map[string]any{"arg": "url", "noun": "page"}, "required_arguments": []string{"url"}}
+		}
+		reads := func(tool string) map[string]any {
+			return map[string]any{"tool": tool, "title": "Read a page", "kind": "read"}
+		}
+		p := map[string]any{"v": "kiff.profile.v1", "vendor": "otto.de", "transport": "mcp", "pin": map[string]any{"kind": "none"}, "source": source,
+			"test_proven": false, "operations": []any{opens("open_direct"), reads("read_direct"), opens("open_relay"), reads("read_relay")}}
+		if source == "catalog" {
+			p["catalog_entry"] = "browser@1"
+		}
+		return p
+	}
+	for _, v := range []string{"1", "2"} {
+		code, out := call(t, http.MethodPost, api+"/v1/profiles/words?v="+v, owner, browser("catalog"))
+		if code != http.StatusOK {
+			t.Fatalf("words v%s: %d %v", v, code, out)
+		}
+		said := map[string][]string{}
+		for _, l := range out["words"].(map[string]any)["lines"].([]any) {
+			line := l.(map[string]any)
+			op, _ := line["op"].(string)
+			said[op] = append(said[op], line["text"].(string))
+		}
+		for _, op := range []string{"open_direct", "open_relay"} {
+			if len(said[op]) == 0 || said[op][0] != "Open a page: opens pages on otto.de." || strings.Contains(strings.Join(said[op], " "), "changes nothing") {
+				t.Fatalf("words v%s for %s: %q", v, op, said[op])
+			}
+		}
+		for _, op := range []string{"read_direct", "read_relay"} {
+			if len(said[op]) != 1 || said[op][0] != "Read a page: reads from otto.de, changes nothing." {
+				t.Fatalf("words v%s for %s: %q", v, op, said[op])
+			}
+		}
+	}
+	if code, out := call(t, http.MethodPost, api+"/v1/profiles/words", owner, browser("drafted")); code != http.StatusUnprocessableEntity ||
+		!strings.Contains(fmt.Sprint(out["detail"]), "opens_pages comes only from a catalog entry") {
+		t.Fatalf("a drafted profile's opens_pages: %d %v", code, out)
+	}
 }

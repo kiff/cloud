@@ -464,3 +464,52 @@ func TestOutsideIsKeptAsSaid(t *testing.T) {
 		t.Fatalf("three profiles, three digests: %v", digests)
 	}
 }
+
+// A browser's open reads a page but can act on a site through the address it
+// opens, so it's a write that "opens pages", never "changes nothing". Only a
+// reviewed catalog entry names it: a drafted profile could otherwise word a
+// write it makes as opening pages.
+func TestOpensPages(t *testing.T) {
+	raw, err := os.ReadFile("testdata/valid/browser-pages.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := Parse(raw)
+	if err != nil {
+		t.Fatalf("a catalog browser profile with opens_pages: %v", err)
+	}
+	for _, o := range p.Operations {
+		if o.Effect == EffectOpensPages && (o.Kind != "write" || o.Money()) {
+			t.Errorf("%s: opens_pages is a write that moves no money", o.Tool)
+		}
+	}
+	for _, version := range WordsVersions {
+		w, _ := RenderVersion(p, version)
+		for _, l := range w.Lines {
+			if l.Op == "browse_open" && strings.Contains(l.Text, "changes nothing") {
+				t.Errorf("%s: opening a page said %q", version, l.Text)
+			}
+		}
+		if w.Lines[0].Text != "Open a page: opens pages on mediamarkt.de and otto.de." {
+			t.Errorf("%s: first line %q", version, w.Lines[0].Text)
+		}
+	}
+	var drafted map[string]any
+	if err := json.Unmarshal(raw, &drafted); err != nil {
+		t.Fatal(err)
+	}
+	drafted["source"] = "drafted"
+	delete(drafted, "catalog_entry")
+	out, _ := json.Marshal(drafted)
+	if _, err := Parse(out); err == nil || !strings.Contains(err.Error(), "opens_pages comes only from a catalog entry") {
+		t.Errorf("a drafted profile's opens_pages: %v", err)
+	}
+	// On a read, an effect is refused as before.
+	var read map[string]any
+	_ = json.Unmarshal(raw, &read)
+	read["operations"].([]any)[0].(map[string]any)["kind"] = "read"
+	out, _ = json.Marshal(read)
+	if _, err := Parse(out); err == nil || !strings.Contains(err.Error(), "a read has no effect") {
+		t.Errorf("opens_pages on a read: %v", err)
+	}
+}

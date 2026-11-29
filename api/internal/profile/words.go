@@ -89,6 +89,8 @@ func render(p Profile, version string) Words {
 			add(o.Tool, KindDoes, t+": records money in "+v+". It doesn't pay out or charge.")
 		case o.Effect == EffectMovesMoney:
 			add(o.Tool, KindDoes, t+": moves money through "+v+". It pays out or charges.")
+		case o.Effect == EffectOpensPages:
+			add(o.Tool, KindDoes, t+": opens pages on "+v+".")
 		}
 		if o.Shape == "batch" {
 			add(o.Tool, KindDoes, t+": can act on several at once.")
