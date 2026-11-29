@@ -72,6 +72,8 @@ func TestTheUniversalClasses(t *testing.T) {
 		{"browse_checkout_everything", false, ClassIrreversible, ClassByUnknown},
 		{"browse_checkout_now_and_pay_later", false, ClassMoney, ""},
 		{"browse_read_and_forward", true, ClassIrreversible, ""},
+		// A money noun still wins over a name that only starts like a browser read.
+		{"browse_read_x_pay", true, ClassMoney, ""},
 	} {
 		if c, by := u(tc.name, tc.readOnly); c != tc.want || by != tc.by {
 			t.Errorf("%s (read-only %v): %s %q, want %s %q", tc.name, tc.readOnly, c, by, tc.want, tc.by)
