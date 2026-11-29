@@ -141,6 +141,19 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 		h.recordRejection(ctx, id, prop, outcomeBlocked, []string{reason})
 		return nil, proposalResponse{ProposalID: prop.ID, Outcome: string(outcomeBlocked), Reasons: []string{reason}, Message: msg}, true
 	}
+	// A retry of a pay whose case it already opened (the owner's approval
+	// arrives on a retry) carries no new block: its case, opened from
+	// planque's signed block by this same pay, is the one decided.
+	if len(block) == 0 {
+		if row, err := po.cases.Latest(ctx, id.Tenant, purchase.CaseIDFor(id.Tenant, prop.ID)); err == nil && row.Case.CaseID != "" {
+			switch row.State {
+			case purchase.StateApproved, purchase.StateExecuting:
+				return &openedCase{row: row, decided: true}, proposalResponse{}, false
+			case purchase.StateHeld:
+				return &openedCase{row: row}, proposalResponse{}, false
+			}
+		}
+	}
 	b, why := checkoutBlockOf(block, po.verify)
 	if why == "" {
 		if err := b.Check(id.Tenant, prop.ID, time.Now()); err != nil {

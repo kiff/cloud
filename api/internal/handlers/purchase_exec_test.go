@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -53,6 +54,9 @@ func (f *fakeExec) Lease(_ context.Context, _, _ string, _ int, holder string) (
 	return f.row, true, nil
 }
 func (f *fakeExec) AttachCard(_ context.Context, _, _ string, _ int, card string) error {
+	if f.row.IssuedCard != "" {
+		return errors.New("the case can't take a card now")
+	}
 	f.card, f.row.IssuedCard = card, card
 	return nil
 }
@@ -68,7 +72,7 @@ func (f *fakeExec) OwnerApproval(context.Context, string, string, int) (string, 
 	return f.approval, nil
 }
 func (f *fakeExec) Submitted(_ context.Context, tenant, caseID string, version int, holder, grant, assignment string) error {
-	f.sub = &purchase.Submission{Tenant: tenant, CaseID: caseID, Version: version, Holder: holder, Grant: grant, Assignment: assignment}
+	f.sub = &purchase.Submission{Tenant: tenant, Agent: f.row.Case.Agent, CaseID: caseID, Version: version, Holder: holder, Grant: grant, Assignment: assignment}
 	return nil
 }
 func (f *fakeExec) SubmissionsOf(context.Context, string, int) ([]purchase.Submission, error) {
@@ -224,7 +228,7 @@ func TestNothingIsMintedOutsideTheOwnersExecutingCase(t *testing.T) {
 	}
 	call(execAgent, "POST", "/lease", holderBody)
 	for _, path := range []string{"/card-permit", "/pay"} {
-		if code, _ := call("agt_other_taf", "POST", path, holderBody); code != http.StatusConflict {
+		if code, _ := call("agt_other_taf", "POST", path, holderBody); code != http.StatusForbidden {
 			t.Errorf("another taf of the account, %s: %d", path, code)
 		}
 		if code, _ := call(execAgent, "POST", path, `{"version":1,"holder":"another_call"}`); code != http.StatusForbidden {
@@ -291,4 +295,43 @@ func sameJSONBytes(a, b json.RawMessage) bool {
 	xa, _ := json.Marshal(x)
 	ya, _ := json.Marshal(y)
 	return string(xa) == string(ya)
+}
+
+// Every route is the case's own agent's: another agent of the account, with
+// the right holder, gets 403 on each, and its list doesn't show the case.
+// A second card for the case is refused.
+func TestEveryExecutionRouteIsTheCasesOwnAgents(t *testing.T) {
+	store, call := execRig(t, "exc_owner")
+	call(execAgent, "POST", "/lease", holderBody)
+	if code, _ := call(execAgent, "POST", "/card", `{"version":1,"holder":"`+execHolder+`","card_id":"ic_1"}`); code != http.StatusNoContent {
+		t.Fatalf("the card: %d", code)
+	}
+	if code, _ := call(execAgent, "POST", "/card", `{"version":1,"holder":"`+execHolder+`","card_id":"ic_2"}`); code != http.StatusConflict || store.row.IssuedCard != "ic_1" {
+		t.Errorf("a second card: %d, card %s", code, store.row.IssuedCard)
+	}
+	call(execAgent, "POST", "/submitted", `{"version":1,"holder":"`+execHolder+`","grant":"g1","assignment":"as1"}`)
+	for _, c := range []struct{ path, body string }{
+		{"/lease", holderBody},
+		{"/card", `{"version":1,"holder":"` + execHolder + `","card_id":"ic_9"}`},
+		{"/card-permit", holderBody},
+		{"/pay", holderBody},
+		{"/submitted", `{"version":1,"holder":"` + execHolder + `","grant":"g9","assignment":"as9"}`},
+		{"/pulled", `{"version":1,"holder":"` + execHolder + `","assignment":"as1","outcome":"not_started"}`},
+	} {
+		if code, _ := call("agt_other_taf", "POST", c.path, c.body); code != http.StatusForbidden {
+			t.Errorf("another agent, %s: %d", c.path, code)
+		}
+	}
+	mine := func(agent string) string {
+		r := httptest.NewRequest("GET", "/v1/purchases/submitted", nil)
+		r = r.WithContext(auth.WithIdentity(r.Context(), auth.Identity{Tenant: execTenant, APIKey: true, AgentID: agent}))
+		w := httptest.NewRecorder()
+		mux := http.NewServeMux()
+		(&PurchaseExec{Store: store}).Register(mux)
+		mux.ServeHTTP(w, r)
+		return w.Body.String()
+	}
+	if !strings.Contains(mine(execAgent), `"assignment":"as1"`) || strings.Contains(mine("agt_other_taf"), "as1") {
+		t.Errorf("the lists: own %s, other %s", mine(execAgent), mine("agt_other_taf"))
+	}
 }

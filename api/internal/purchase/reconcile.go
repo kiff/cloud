@@ -11,6 +11,7 @@ import (
 // pull its outcome (planque/purchase_result on the grant's relay).
 type Submission struct {
 	Tenant      string
+	Agent       string
 	CaseID      string
 	Version     int
 	Holder      string
@@ -49,7 +50,7 @@ func (s *Store) Submissions(ctx context.Context, limit int) ([]Submission, error
 
 // SubmissionsOf is Submissions for one account (tenant), or every one ("").
 func (s *Store) SubmissionsOf(ctx context.Context, tenant string, limit int) ([]Submission, error) {
-	rows, err := s.Pool.Query(ctx, `SELECT tenant_id, case_id, version, lease_holder, pay_grant, pay_assignment, pay_submitted_at
+	rows, err := s.Pool.Query(ctx, `SELECT tenant_id, body->>'agent', case_id, version, lease_holder, pay_grant, pay_assignment, pay_submitted_at
 		FROM purchase.cases WHERE state = 'executing' AND pay_assignment <> '' AND ($2 = '' OR tenant_id = $2) ORDER BY pay_submitted_at LIMIT $1`, limit, tenant)
 	if err != nil {
 		return nil, err
@@ -58,8 +59,12 @@ func (s *Store) SubmissionsOf(ctx context.Context, tenant string, limit int) ([]
 	var out []Submission
 	for rows.Next() {
 		var sub Submission
-		if err := rows.Scan(&sub.Tenant, &sub.CaseID, &sub.Version, &sub.Holder, &sub.Grant, &sub.Assignment, &sub.SubmittedAt); err != nil {
+		var agent *string
+		if err := rows.Scan(&sub.Tenant, &agent, &sub.CaseID, &sub.Version, &sub.Holder, &sub.Grant, &sub.Assignment, &sub.SubmittedAt); err != nil {
 			return nil, err
+		}
+		if agent != nil {
+			sub.Agent = *agent
 		}
 		out = append(out, sub)
 	}

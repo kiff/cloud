@@ -110,6 +110,13 @@ func (h *PurchaseExec) begin(w http.ResponseWriter, r *http.Request) (string, st
 		writeJSON(w, http.StatusForbidden, map[string]string{"error": "the holder is the pay that opened this case, and only it"})
 		return "", "", execBody{}, false
 	}
+	// Every route is the case's own agent's: no other agent of the account
+	// leases, records, submits or settles it.
+	row, _, err := h.Store.Pay(r.Context(), id.Tenant, caseID, b.Version)
+	if err != nil || id.AgentID == "" || row.Case.Agent != id.AgentID {
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "only the case's own agent's key"})
+		return "", "", execBody{}, false
+	}
 	return id.Tenant, caseID, b, true
 }
 
@@ -361,6 +368,10 @@ func (h *PurchaseExec) submissions(w http.ResponseWriter, r *http.Request) {
 	if n, err := strconv.Atoi(r.URL.Query().Get("limit")); err == nil && n > 0 && n <= 100 {
 		limit = n
 	}
+	if id.AgentID == "" {
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "only an agent's key lists its own submitted pays"})
+		return
+	}
 	subs, err := h.Store.SubmissionsOf(r.Context(), id.Tenant, limit)
 	if err != nil {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the submitted pays couldn't be read"})
@@ -368,6 +379,10 @@ func (h *PurchaseExec) submissions(w http.ResponseWriter, r *http.Request) {
 	}
 	out := make([]map[string]any, 0, len(subs))
 	for _, s := range subs {
+		// Only the caller's own agent's cases.
+		if s.Agent != id.AgentID {
+			continue
+		}
 		out = append(out, map[string]any{"case_id": s.CaseID, "version": s.Version, "holder": s.Holder, "grant": s.Grant,
 			"assignment": s.Assignment, "submitted_at": s.SubmittedAt.UTC()})
 	}
