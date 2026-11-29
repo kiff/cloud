@@ -1,6 +1,6 @@
 """This repository is public, the whole of it: its code, docs and tests say each rule as itself, never where it came from.
 
-So no planning thread, no PM, no dated rule, and no team's own name for its working lanes. Those names are matched by the
+So no planning thread, no PM, no dated rule, no team's own name for its working lanes, and no coding session's link. Those names are matched by the
 first 16 hex digits of their SHA-256, so this file doesn't spell them out either. To add one:
 printf %s NAME | sha256sum | cut -c1-16.
 
@@ -29,6 +29,8 @@ SAID = re.compile(
     rf"|\bowner(?:'s|,) [0-9]{{1,2}} {MONTH}\b"
     # A status line's own words: a hand-off (the all-caps word with an arrow) or a board's line.
     r"|\bREADY\s*(?:→|->)|\bBOARD:"
+    # A coding session's own link: private, and it names the session that wrote the change.
+    r"|claude\.ai/code/session_"
 )
 WORD = re.compile(r"(?<![\w-])[a-z0-9]+(?:-[a-z0-9]+)*(?![\w-])")
 SKIP = {"scripts/check.sh", "scripts/public_text.py", "web/internal/handlers/skills_test.go"}
@@ -45,7 +47,7 @@ if sys.argv[1:] == ["--text"]:
     # A pull request's title, body or review, on stdin (.github/workflows/public-text-pr.yml).
     found = [f"line {n}: {line.strip()[:160]}" for n, line in enumerate(sys.stdin.read().splitlines(), 1) if named("", line)]
     if found:
-        print("This pull request's text names a thread, a lane, the PM or a dated rule; say what changed and why:")
+        print("This pull request's text names a thread, a lane, the PM, a dated rule or a coding session's link; say what changed and why:")
         print("\n".join(found))
         sys.exit(1)
     print("clean")
