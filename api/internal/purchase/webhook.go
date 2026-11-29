@@ -39,10 +39,17 @@ const DefaultStripeVersion = "2025-03-31.basil"
 // event, and declines on anything it can't read or check. It logs the case
 // and the answer, never a card number.
 type Webhook struct {
-	Store  *Store
-	Secret string
-	Logger *slog.Logger
-	Now    func() time.Time
+	Store *Store
+	// Secret signs the live authorization endpoint (set in the issuer's
+	// Issuing settings): it reads issuing_authorization.request only.
+	// EventsSecret signs the endpoint the issuer's other events go to: it
+	// reads issuing_authorization.created and .updated and
+	// issuing_transaction.created only. Each may list several,
+	// comma-separated, for a rotation.
+	Secret       string
+	EventsSecret string
+	Logger       *slog.Logger
+	Now          func() time.Time
 	// StripeVersion is the Stripe-Version every answer carries:
 	// DefaultStripeVersion when empty.
 	StripeVersion string
@@ -87,19 +94,25 @@ type stripeEvent struct {
 	} `json:"data"`
 }
 
-// signed says the request carries a valid signature under one of the
-// endpoint secrets: Secret may list several, comma-separated, because the
-// issuer signs each of its webhook endpoints with its own secret (the live
-// authorization endpoint, set in its Issuing settings, and the endpoint
-// its other events go to), and both may point here.
-func (h *Webhook) signed(header string, body []byte) bool {
-	for _, secret := range strings.Split(h.Secret, ",") {
-		if secret = strings.TrimSpace(secret); secret != "" && ValidSignature(secret, header, body, h.now()) {
+// signedBy says which of the endpoints' secrets sign the request: the live
+// authorization endpoint's, the events endpoint's, both (one secret set for
+// both), or neither.
+func (h *Webhook) signedBy(header string, body []byte) (live, events bool) {
+	return anySigns(h.Secret, header, body, h.now()), anySigns(h.EventsSecret, header, body, h.now())
+}
+
+// anySigns says one of secrets (comma-separated) signs body under header.
+func anySigns(secrets, header string, body []byte, now time.Time) bool {
+	for _, secret := range strings.Split(secrets, ",") {
+		if secret = strings.TrimSpace(secret); secret != "" && ValidSignature(secret, header, body, now) {
 			return true
 		}
 	}
 	return false
 }
+
+// eventTypes are the issuer's events the events endpoint's secret reads.
+var eventTypes = map[string]bool{"issuing_authorization.created": true, "issuing_authorization.updated": true, "issuing_transaction.created": true}
 
 func (h *Webhook) now() time.Time {
 	if h.Now != nil {
@@ -143,7 +156,8 @@ func (h *Webhook) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "unreadable", http.StatusBadRequest)
 		return
 	}
-	if !h.signed(r.Header.Get("Stripe-Signature"), body) {
+	live, events := h.signedBy(r.Header.Get("Stripe-Signature"), body)
+	if !live && !events {
 		http.Error(w, "the signature doesn't hold", http.StatusBadRequest)
 		return
 	}
@@ -155,6 +169,17 @@ func (h *Webhook) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if err := json.Unmarshal(body, &kind); err != nil || kind.ID == "" {
 		http.Error(w, "not an event", http.StatusBadRequest)
+		return
+	}
+	// Each endpoint's secret reads its own events only: a live
+	// authorization request signed with the events endpoint's secret, or an
+	// event signed with the live endpoint's, is refused, never read.
+	switch {
+	case kind.Type == "issuing_authorization.request" && !live:
+		decline("an authorization request not signed by the live authorization endpoint's secret")
+		return
+	case eventTypes[kind.Type] && !events:
+		http.Error(w, "this event isn't signed by the events endpoint's secret", http.StatusBadRequest)
 		return
 	}
 	if kind.Type == "issuing_transaction.created" {
@@ -387,7 +412,9 @@ type stripeAuthorization struct {
 // once kept, 500 when it couldn't keep it, so the issuer sends it again.
 func (h *Webhook) authorizationFinal(w http.ResponseWriter, r *http.Request, body []byte) {
 	var ev stripeAuthorization
-	if err := json.Unmarshal(body, &ev); err != nil || ev.Data.Object.ID == "" {
+	// The case's lock is taken by the event's card: an event that names
+	// none is refused, never applied without the lock.
+	if err := json.Unmarshal(body, &ev); err != nil || ev.Data.Object.ID == "" || ev.Data.Object.Card.ID == "" {
 		http.Error(w, "not an authorization", http.StatusBadRequest)
 		return
 	}
@@ -435,10 +462,11 @@ func (s *Store) IssuerDeclined(ctx context.Context, account, card string, reques
 		if err != nil {
 			return err
 		}
-		if card != "" {
-			if _, err := tx.Exec(ctx, `SELECT 1 FROM purchase.cases WHERE issued_card = $1 FOR UPDATE`, card); err != nil {
-				return err
-			}
+		if card == "" {
+			return errors.New("purchase: an issuer decline names no card, so the case can't be locked")
+		}
+		if _, err := tx.Exec(ctx, `SELECT 1 FROM purchase.cases WHERE issued_card = $1 FOR UPDATE`, card); err != nil {
+			return err
 		}
 		for _, id := range requests {
 			if _, err := tx.Exec(ctx, `INSERT INTO purchase.issuer_declines (request_id, tenant_id, at) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING`, id, tenant, s.now()); err != nil {

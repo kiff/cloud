@@ -212,12 +212,14 @@ const (
 	envPurchaseReceiptKey       = "KIFF_PURCHASE_RECEIPT_KEY"
 	envPurchaseReceiptPublished = "KIFF_PURCHASE_RECEIPT_PUBLISHED_KEYS"
 	// envIssuingWebhookSecret is the issuer's signing secret for its live
-	// authorization webhook, or several, comma-separated: the issuer signs
-	// each of its endpoints with its own (the live authorization endpoint,
-	// set in its Issuing settings, and the endpoint its authorization and
-	// transaction events go to), and both point at the same route. Unset,
-	// the webhook isn't served.
+	// authorization endpoint (set in its Issuing settings): it reads
+	// issuing_authorization.request only. Unset, the webhook isn't served.
+	// envIssuingEventsSecret is the secret of the endpoint the issuer's
+	// other events go to (authorization created and updated, transactions):
+	// it reads those only. Both endpoints point at the same route, and each
+	// may list several secrets, comma-separated, for a rotation.
 	envIssuingWebhookSecret = "KIFF_ISSUING_WEBHOOK_SECRET"
+	envIssuingEventsSecret  = "KIFF_ISSUING_EVENTS_SECRET"
 	// envStripeAPIVersion is the Stripe-Version the live authorization's
 	// answers carry (Stripe requires one): purchase.DefaultStripeVersion
 	// when unset.
@@ -2093,9 +2095,10 @@ func newRouter(deps routerDeps) http.Handler {
 			} else {
 				store := &purchase.Store{Pool: deps.pool}
 				propOpts = append(propOpts, handlers.WithProposalsPurchases(store))
-				if secret := os.Getenv(envIssuingWebhookSecret); secret != "" {
-					mux.Handle("POST /v1/issuing/authorizations", &purchase.Webhook{Store: store, Secret: secret, Logger: deps.logger,
-						StripeVersion: os.Getenv(envStripeAPIVersion)})
+				if hook, why := issuingWebhook(store, deps.logger, os.Getenv); hook != nil {
+					mux.Handle("POST /v1/issuing/authorizations", hook)
+				} else if why != "" {
+					deps.logger.Error("purchases: the issuing webhook isn't served", slog.String("why", why))
 				}
 				go sweepPurchases(store, deps.logger)
 				receiptsFor(store, deps.logger).Register(authed, mux)
@@ -4200,6 +4203,26 @@ func mandatesPurchaseHolds(deps routerDeps) handlers.MandatesOption {
 		return func(*handlers.MandatesHandler) {}
 	}
 	return handlers.WithMandatesPurchaseHolds(&purchase.Store{Pool: deps.pool})
+}
+
+// issuingWebhook is the issuer's webhook, served only with both endpoints'
+// secrets: the live authorization endpoint's alone would answer
+// authorizations while every capture and decline from the events endpoint
+// was refused, so no case would ever settle. Half configured, it isn't
+// served, and why says which is missing (the issuer's timeout setting then
+// declines live authorizations, failing closed); with neither, it's off and
+// why is "".
+func issuingWebhook(store *purchase.Store, logger *slog.Logger, getenv func(string) string) (*purchase.Webhook, string) {
+	live, events := strings.TrimSpace(getenv(envIssuingWebhookSecret)), strings.TrimSpace(getenv(envIssuingEventsSecret))
+	switch {
+	case live == "" && events == "":
+		return nil, ""
+	case live == "":
+		return nil, envIssuingWebhookSecret + " is unset while " + envIssuingEventsSecret + " is set: live authorizations would go unanswered"
+	case events == "":
+		return nil, envIssuingEventsSecret + " is unset while " + envIssuingWebhookSecret + " is set: no capture or issuer decline would be read, so no case would settle"
+	}
+	return &purchase.Webhook{Store: store, Secret: live, EventsSecret: events, Logger: logger, StripeVersion: getenv(envStripeAPIVersion)}, ""
 }
 
 // receiptsFor is the purchase receipts' routes, signing with
