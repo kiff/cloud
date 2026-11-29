@@ -2095,9 +2095,10 @@ func newRouter(deps routerDeps) http.Handler {
 			} else {
 				store := &purchase.Store{Pool: deps.pool}
 				propOpts = append(propOpts, handlers.WithProposalsPurchases(store))
-				if secret := os.Getenv(envIssuingWebhookSecret); secret != "" {
-					mux.Handle("POST /v1/issuing/authorizations", &purchase.Webhook{Store: store, Secret: secret, EventsSecret: os.Getenv(envIssuingEventsSecret), Logger: deps.logger,
-						StripeVersion: os.Getenv(envStripeAPIVersion)})
+				if hook, why := issuingWebhook(store, deps.logger, os.Getenv); hook != nil {
+					mux.Handle("POST /v1/issuing/authorizations", hook)
+				} else if why != "" {
+					deps.logger.Error("purchases: the issuing webhook isn't served", slog.String("why", why))
 				}
 				go sweepPurchases(store, deps.logger)
 				receiptsFor(store, deps.logger).Register(authed, mux)
@@ -4208,6 +4209,26 @@ func mandatesPurchaseHolds(deps routerDeps) handlers.MandatesOption {
 // KIFF_PURCHASE_RECEIPT_KEY. Unset, or the permit key's own seed (one
 // leaked seed must never both authorize calls and vouch for receipts), or
 // unreadable: receipts stay off.
+// issuingWebhook is the issuer's webhook, served only with both endpoints'
+// secrets: the live authorization endpoint's alone would answer
+// authorizations while every capture and decline from the events endpoint
+// was refused, so no case would ever settle. Half configured, it isn't
+// served, and why says which is missing (the issuer's timeout setting then
+// declines live authorizations, failing closed); with neither, it's off and
+// why is "".
+func issuingWebhook(store *purchase.Store, logger *slog.Logger, getenv func(string) string) (*purchase.Webhook, string) {
+	live, events := strings.TrimSpace(getenv(envIssuingWebhookSecret)), strings.TrimSpace(getenv(envIssuingEventsSecret))
+	switch {
+	case live == "" && events == "":
+		return nil, ""
+	case live == "":
+		return nil, envIssuingWebhookSecret + " is unset while " + envIssuingEventsSecret + " is set: live authorizations would go unanswered"
+	case events == "":
+		return nil, envIssuingEventsSecret + " is unset while " + envIssuingWebhookSecret + " is set: no capture or issuer decline would be read, so no case would settle"
+	}
+	return &purchase.Webhook{Store: store, Secret: live, EventsSecret: events, Logger: logger, StripeVersion: getenv(envStripeAPIVersion)}, ""
+}
+
 func receiptsFor(store *purchase.Store, logger *slog.Logger) *handlers.PurchaseReceipts {
 	h := &handlers.PurchaseReceipts{Store: store}
 	raw := strings.TrimSpace(os.Getenv(envPurchaseReceiptKey))

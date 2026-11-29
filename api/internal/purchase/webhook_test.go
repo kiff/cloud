@@ -631,3 +631,25 @@ func TestAnIssuerDeclineWithNoCardIsRefused(t *testing.T) {
 		t.Fatalf("kept %d declines", kept)
 	}
 }
+
+// Invariant: a blank secret reads nothing, on either endpoint
+// Category: authority
+// Attack: an unset or blank secret (or a list of blanks) makes an event signed with the empty key read as genuine
+// Refused: with both secrets blank, or lists of blanks, no event is read, whatever it's signed with
+func TestABlankSecretReadsNothing(t *testing.T) {
+	now := time.Unix(1_800_000_000, 0)
+	body := []byte(`{"id":"evt_blank","type":"issuing_transaction.created"}`)
+	for _, h := range []*Webhook{
+		{Secret: "", EventsSecret: "", Now: func() time.Time { return now }},
+		{Secret: " , ", EventsSecret: ",,", Now: func() time.Time { return now }},
+	} {
+		for _, secret := range []string{"", " ", "whsec_test_any"} {
+			if live, events := h.signedBy(sign(secret, now, string(body)), body); live || events {
+				t.Errorf("secrets %q/%q read an event signed with %q", h.Secret, h.EventsSecret, secret)
+			}
+		}
+	}
+	if ValidSignature("", sign("", now, string(body)), body, now) {
+		t.Error("an empty secret validated its own signature")
+	}
+}
