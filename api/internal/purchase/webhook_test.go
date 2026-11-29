@@ -53,7 +53,7 @@ func authorizationEvent(id, authID, card, account string, amount int64, history 
 	for i := range hist {
 		hist[i] = "{}"
 	}
-	return fmt.Sprintf(`{"id":%q,"type":"issuing_authorization.request","account":%q,"data":{"object":{"id":%q,"card":{"id":%q},
+	return fmt.Sprintf(`{"id":%q,"type":"issuing_authorization.request","livemode":false,"account":%q,"data":{"object":{"id":%q,"card":{"id":%q},
 		"pending_request":{"amount":%d,"currency":"eur"},"merchant_data":{"name":"PAPETERIE LUMIERE LYON","network_id":"","country":"FR",
 		"category":"stationery_office_supplies_printing_and_writing_paper","category_code":"5943"},"request_history":[%s],"verification_data":{"three_d_secure":{"result":"exempted"}}}}}`,
 		id, account, authID, card, amount, strings.Join(hist, ","))
@@ -103,7 +103,7 @@ func transactionEvent(id, txn, kind, card, account string, amount int64, auth st
 	if auth != "" {
 		a = fmt.Sprintf("%q", auth)
 	}
-	return fmt.Sprintf(`{"id":%q,"type":"issuing_transaction.created","account":%q,"data":{"object":{"id":%q,"type":%q,"amount":%d,"card":%q,"authorization":%s}}}`,
+	return fmt.Sprintf(`{"id":%q,"type":"issuing_transaction.created","livemode":false,"account":%q,"data":{"object":{"id":%q,"type":%q,"amount":%d,"card":%q,"authorization":%s}}}`,
 		id, account, txn, kind, amount, card, a)
 }
 
@@ -282,7 +282,7 @@ func TestEveryAuthorizationAnswerCarriesStripeVersion(t *testing.T) {
 	s, now := testStore(t)
 	executing(t, s, "pc_ver", "ic_ver")
 	h := &Webhook{Store: s, Secret: "whsec_test", EventsSecret: "whsec_test", Now: func() time.Time { return *now }}
-	noPending := `{"id":"evt_np","type":"issuing_authorization.request","account":"acct_acme","data":{"object":{"id":"iauth_np","card":{"id":"ic_ver"}}}}`
+	noPending := `{"id":"evt_np","type":"issuing_authorization.request","livemode":false,"account":"acct_acme","data":{"object":{"id":"iauth_np","card":{"id":"ic_ver"}}}}`
 	for _, c := range []struct {
 		name, body string
 		approved   bool
@@ -437,7 +437,7 @@ func finalEvent(t *testing.T, h *Webhook, s *Store, eventID, account, auth strin
 	for _, d := range decisions {
 		reqs = append(reqs, fmt.Sprintf(`{"approved":%v}`, d))
 	}
-	body := fmt.Sprintf(`{"id":%q,"type":"issuing_authorization.created","account":%q,"data":{"object":{"id":%q,"card":{"id":%q},"approved":%v,"request_history":[%s]}}}`,
+	body := fmt.Sprintf(`{"id":%q,"type":"issuing_authorization.created","livemode":false,"account":%q,"data":{"object":{"id":%q,"card":{"id":%q},"approved":%v,"request_history":[%s]}}}`,
 		eventID, account, auth, cardOf[auth], decisions[len(decisions)-1], strings.Join(reqs, ","))
 	req := httptest.NewRequest(http.MethodPost, "/v1/issuing/authorizations", strings.NewReader(body))
 	req.Header.Set("Stripe-Signature", sign("whsec_test", s.Now(), body))
@@ -584,7 +584,7 @@ func TestEachEndpointsSecretReadsOnlyItsOwnEvents(t *testing.T) {
 	if code, body := post("whsec_test_realtime", authorizationEvent("evt_sec_1", "iauth_sec#0", "ic_secrets", "acct_acme", 8570, 0)); code != http.StatusOK || !approved(body) {
 		t.Fatalf("the live request under its own secret: %d %s", code, body)
 	}
-	final := `{"id":"evt_sec_2","type":"issuing_authorization.created","account":"acct_acme","data":{"object":{"id":"iauth_sec","card":{"id":"ic_secrets"},"request_history":[{"approved":true}]}}}`
+	final := `{"id":"evt_sec_2","type":"issuing_authorization.created","livemode":false,"account":"acct_acme","data":{"object":{"id":"iauth_sec","card":{"id":"ic_secrets"},"request_history":[{"approved":true}]}}}`
 	for name, c := range map[string]struct {
 		secret string
 		want   int
@@ -614,7 +614,7 @@ func TestEachEndpointsSecretReadsOnlyItsOwnEvents(t *testing.T) {
 func TestAnIssuerDeclineWithNoCardIsRefused(t *testing.T) {
 	s, now := testStore(t)
 	h := &Webhook{Store: s, Secret: "whsec_test", EventsSecret: "whsec_test", Now: func() time.Time { return *now }}
-	body := `{"id":"evt_nocard","type":"issuing_authorization.created","account":"acct_acme","data":{"object":{"id":"iauth_nocard","request_history":[{"approved":false}]}}}`
+	body := `{"id":"evt_nocard","type":"issuing_authorization.created","livemode":false,"account":"acct_acme","data":{"object":{"id":"iauth_nocard","request_history":[{"approved":false}]}}}`
 	req := httptest.NewRequest(http.MethodPost, "/v1/issuing/authorizations", strings.NewReader(body))
 	req.Header.Set("Stripe-Signature", sign("whsec_test", *now, body))
 	rec := httptest.NewRecorder()
@@ -651,5 +651,100 @@ func TestABlankSecretReadsNothing(t *testing.T) {
 	}
 	if ValidSignature("", sign("", now, string(body)), body, now) {
 		t.Error("an empty secret validated its own signature")
+	}
+}
+
+// Invariant: in the test phase, an issuer event in live mode is never read, and a case is never paid in another mode
+// Category: money
+// Attack: a live-mode endpoint is wired to production while purchases are in their test phase, or a test-mode event names a live case: money in one mode settles or approves a case in the other
+// Refused: a live-mode (or mode-less) authorization request is declined; a live-mode capture or issuer decline is refused and changes nothing; at the store, an authorization in another mode than its case's is declined (livemode_mismatch)
+func TestAnIssuerEventInAnotherModeIsNeverRead(t *testing.T) {
+	s, now := testStore(t)
+	ctx := context.Background()
+	c := executing(t, s, "pc_mode", "ic_mode")
+	h := &Webhook{Store: s, Secret: "whsec_test", EventsSecret: "whsec_test", Now: func() time.Time { return *now }}
+	post := func(body string) (int, string) {
+		req := httptest.NewRequest(http.MethodPost, "/v1/issuing/authorizations", strings.NewReader(body))
+		req.Header.Set("Stripe-Signature", sign("whsec_test", *now, body))
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		return rec.Code, rec.Body.String()
+	}
+	live := strings.Replace(authorizationEvent("evt_live_1", "iauth_live#0", "ic_mode", "acct_acme", 8570, 0), `"livemode":false`, `"livemode":true`, 1)
+	if code, body := post(live); code != http.StatusOK || strings.Contains(body, "true") {
+		t.Fatalf("a live-mode request in the test phase: %d %s", code, body)
+	}
+	unsaid := strings.Replace(authorizationEvent("evt_live_2", "iauth_live2#0", "ic_mode", "acct_acme", 8570, 0), `"livemode":false,`, ``, 1)
+	if code, body := post(unsaid); code != http.StatusOK || strings.Contains(body, "true") {
+		t.Fatalf("a request that doesn't say its mode: %d %s", code, body)
+	}
+	if row, _ := s.Get(ctx, c.Tenant, c.CaseID, 1); row.ApprovedOnce || row.Authorized != 0 {
+		t.Fatalf("the case moved: approved once %v, authorized %d", row.ApprovedOnce, row.Authorized)
+	}
+	liveCapture := strings.Replace(transactionEvent("evt_live_3", "ipi_live", "capture", "ic_mode", "acct_acme", 8570, "iauth_live"), `"livemode":false`, `"livemode":true`, 1)
+	if code, _ := post(liveCapture); code != http.StatusBadRequest {
+		t.Fatalf("a live-mode capture: %d", code)
+	}
+	if money, _ := s.Settlement(ctx, c.Tenant, c.CaseID, 1); money.Captured != 0 {
+		t.Fatalf("a live-mode capture counted: %+v", money)
+	}
+	liveFinal := `{"id":"evt_live_4","type":"issuing_authorization.created","livemode":true,"account":"acct_acme","data":{"object":{"id":"iauth_x","card":{"id":"ic_mode"},"request_history":[{"approved":false}]}}}`
+	if code, _ := post(liveFinal); code != http.StatusBadRequest {
+		t.Fatalf("a live-mode issuer decline: %d", code)
+	}
+	// At the store: a test-mode authorization on a case opened live is declined.
+	liveStore := &Store{Pool: s.Pool, Now: s.Now, Live: true}
+	roomFree(t, s)
+	lc := newCase(t, "pc_mode_live")
+	if err := liveStore.Decide(ctx, lc.Tenant, lc.CaseID, 1, open(t, liveStore, lc), owner); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok, err := liveStore.Lease(ctx, lc.Tenant, lc.CaseID, 1, "exe_pc_mode_live"); !ok || err != nil {
+		t.Fatalf("lease: %v %v", ok, err)
+	}
+	if err := liveStore.AttachCard(ctx, lc.Tenant, lc.CaseID, 1, "ic_mode_live"); err != nil {
+		t.Fatal(err)
+	}
+	if a := liveStore.Authorize(ctx, auth("iauth_mode_live", "ic_mode_live", 8570)); a.Approved || a.Reason != DeclineMode {
+		t.Fatalf("a test-mode authorization on a live case: %+v", a)
+	}
+	livAuth := auth("iauth_mode_live2", "ic_mode_live", 8570)
+	livAuth.Livemode = true
+	if a := liveStore.Authorize(ctx, livAuth); !a.Approved {
+		t.Fatalf("a live authorization on a live case: %+v", a)
+	}
+}
+
+// The tenants purchases are on for, and their issuing accounts, as configuration gives them: empty is every account;
+// an entry that isn't tenant=acct_… is skipped and counted.
+func TestPurchaseTenantsAndAccountsAreReadFromConfiguration(t *testing.T) {
+	if !ParseTenants("").Allows("t_any") || !ParseTenants(" , ").Allows("t_any") {
+		t.Fatal("empty: every account")
+	}
+	ts := ParseTenants("t_test, t_two")
+	if !ts.Allows("t_test") || !ts.Allows("t_two") || ts.Allows("t_real") {
+		t.Fatalf("the list: %v", ts)
+	}
+	accounts, bad := ParseAccounts("t_test=acct_1TestA, t_two = acct_2TestB, broken, t_three=cus_x, =acct_3")
+	if bad != 3 || len(accounts) != 2 || accounts["t_test"] != "acct_1TestA" || accounts["t_two"] != "acct_2TestB" {
+		t.Fatalf("accounts %v, bad %d", accounts, bad)
+	}
+}
+
+// Invariant: in the test phase, an empty account list is no account, never every account
+// Category: money
+// Attack: an env file that lost KIFF_PURCHASES_TENANTS (a hand edit, an older deploy rerun, a blanked secret) while purchases are on in the test phase: every account can buy, the owner's real one included
+// Refused: Scope says purchases are off for every account; only the live phase reads an empty list as every account
+func TestATestPhaseThatNamesNoAccountIsNoAccount(t *testing.T) {
+	for _, list := range []string{"", " , "} {
+		if ts, off := Scope(false, list); off != NoTestAccount || ts != nil {
+			t.Fatalf("test phase, list %q: %v %q", list, ts, off)
+		}
+		if ts, off := Scope(true, list); off != "" || !ts.Allows("t_any") {
+			t.Fatalf("live phase, list %q: %v %q", list, ts, off)
+		}
+	}
+	if ts, off := Scope(false, "t_test"); off != "" || !ts.Allows("t_test") || ts.Allows("t_real") {
+		t.Fatalf("test phase, one account: %v %q", ts, off)
 	}
 }

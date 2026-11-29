@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/kiff/cloud/api/internal/auth"
+	"github.com/kiff/cloud/api/internal/membership"
 	"github.com/kiff/cloud/api/internal/permit"
 	"github.com/kiff/cloud/api/internal/purchase"
 )
@@ -338,5 +339,30 @@ func TestEveryExecutionRouteIsTheCasesOwnAgents(t *testing.T) {
 	}
 	if !strings.Contains(mine(execAgent), `"assignment":"as1"`) || strings.Contains(mine("agt_other_taf"), "as1") {
 		t.Errorf("the lists: own %s, other %s", mine(execAgent), mine("agt_other_taf"))
+	}
+}
+
+// With purchases on for some accounts only (a test phase), any other account finds no case route and no merchant
+// asks: 404, nothing read or changed.
+func TestAnotherAccountFindsNoPurchaseRoutesInATestPhase(t *testing.T) {
+	store, _ := execRig(t, "exc_owner")
+	h := &PurchaseExec{Store: store, Settle: &fakeSettle{}, Permits: execIssuer(t), Tenants: purchase.ParseTenants("t_test_only")}
+	mux := http.NewServeMux()
+	h.Register(mux)
+	caseID := purchase.CaseIDFor(execTenant, execHolder)
+	for _, path := range []string{"/lease", "/card-permit", "/pay"} {
+		r := httptest.NewRequest(http.MethodPost, "/v1/purchases/"+caseID+path, strings.NewReader(holderBody))
+		r = r.WithContext(auth.WithIdentity(r.Context(), auth.Identity{Tenant: execTenant, APIKey: true, AgentID: execAgent}))
+		w := httptest.NewRecorder()
+		mux.ServeHTTP(w, r)
+		if w.Code != http.StatusNotFound {
+			t.Errorf("%s from another account: %d", path, w.Code)
+		}
+	}
+	m := http.NewServeMux()
+	(&PurchaseMerchants{Store: &fakeMerchants{allowed: map[string]string{}}, Tenants: purchase.ParseTenants("t_test_only")}).Register(m)
+	person := auth.Identity{Subject: "ada", Tenant: execTenant, Method: auth.MethodDeveloper, MemberRole: membership.RoleAdmin, Roles: membership.IdentityRoles(membership.RoleAdmin)}
+	if rr := do(t, m, person, http.MethodGet, "/v1/me/purchase-merchants", nil); rr.Code != http.StatusNotFound {
+		t.Errorf("merchant asks from another account: %d", rr.Code)
 	}
 }

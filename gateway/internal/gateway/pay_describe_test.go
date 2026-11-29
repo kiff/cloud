@@ -82,6 +82,26 @@ func TestAPayPlanqueWontDescribeIsRefused(t *testing.T) {
 	}
 }
 
+// Invariant: with purchases on for some accounts only (a test phase), every other account's pay goes as with purchases off
+// Category: authority
+// Attack: purchases turned on for one test account open purchase cases, describes and card permits for every account's pays
+// Refused: an account not in PurchaseTenants has its pay sent as with purchases off, never described; the listed account's pay is described first
+func TestPurchasesForOneAccountLeaveEveryOtherAsOff(t *testing.T) {
+	r := payRig(t, true)
+	r.gw.PurchaseTenants = map[string]bool{"t_test_only": true}
+	r.callNamed(t, "browse_pay", map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-other"})
+	if !slices.Equal(r.tool.tools, []string{"browse_pay"}) || r.tool.payDescribes[0] != "" {
+		t.Fatalf("another account's pay: sent %v, describes %v", r.tool.tools, r.tool.payDescribes)
+	}
+	listed := payRig(t, true)
+	listed.gw.PurchaseTenants = map[string]bool{"t1": true}
+	call := listed.callNamed(t, "browse_pay", map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-listed"})
+	key, _ := call["invocation"].(string)
+	if _, ok := listed.api.permits[key+":describe"]; !ok {
+		t.Fatalf("the listed account's pay wasn't described first: %v", listed.api.permits)
+	}
+}
+
 func TestWithPurchasesOffAPayIsNotDescribed(t *testing.T) {
 	r := payRig(t, false)
 	r.callNamed(t, "browse_pay", map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-pay"})

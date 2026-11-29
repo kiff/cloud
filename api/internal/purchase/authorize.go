@@ -37,6 +37,9 @@ type Auth struct {
 	// Verification is the issuer's result: authenticated, exempted,
 	// required, or "".
 	Verification string
+	// Livemode is the issuer's mode for the authorization: it must be the
+	// case's.
+	Livemode bool
 }
 
 // Answer is the live decision: approved or not, and why.
@@ -60,6 +63,7 @@ const (
 	DeclineVerify      = "verification_required"
 	DeclineInternal    = "internal_error"
 	DeclineIssuer      = "issuer_declined"
+	DeclineMode        = "livemode_mismatch"
 	ApprovedReason     = "matches_case"
 	authorizationLimit = AnswerWithin
 )
@@ -142,6 +146,18 @@ func (s *Store) Authorize(ctx context.Context, a Auth) Answer {
 			return err
 		}
 		out = Check(r, a, now)
+		if out.Approved {
+			// The issuer's mode must be the case's: a test-mode
+			// authorization never pays a live case, or the reverse.
+			var live bool
+			if err := tx.QueryRow(ctx, `SELECT livemode FROM purchase.cases WHERE tenant_id = $1 AND case_id = $2 AND version = $3`,
+				r.Case.Tenant, r.Case.CaseID, r.Case.Version).Scan(&live); err != nil {
+				return err
+			}
+			if live != a.Livemode {
+				out = Answer{Reason: DeclineMode}
+			}
+		}
 		if out.Approved {
 			var account string
 			if err := tx.QueryRow(ctx, `SELECT account FROM purchase.accounts WHERE tenant_id = $1`, r.Case.Tenant).Scan(&account); err != nil || account == "" || account != a.Account {

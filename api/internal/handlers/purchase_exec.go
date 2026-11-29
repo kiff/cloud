@@ -61,6 +61,9 @@ type PurchaseExec struct {
 	Permits PurchasePermits
 	Logger  *slog.Logger
 	Now     func() time.Time
+	// Tenants are the accounts purchases are on for (empty: every
+	// account); any other account's call finds no case route.
+	Tenants purchase.Tenants
 }
 
 // Register attaches the routes.
@@ -98,6 +101,10 @@ func (h *PurchaseExec) begin(w http.ResponseWriter, r *http.Request) (string, st
 	id, err := auth.IdentityFrom(r.Context())
 	if err != nil || strings.TrimSpace(id.Tenant) == "" {
 		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "a key is required"})
+		return "", "", execBody{}, false
+	}
+	if !h.Tenants.Allows(id.Tenant) {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "not found"})
 		return "", "", execBody{}, false
 	}
 	var b execBody

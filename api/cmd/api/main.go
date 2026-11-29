@@ -219,7 +219,20 @@ const (
 	// it reads those only. Both endpoints point at the same route, and each
 	// may list several secrets, comma-separated, for a rotation.
 	envIssuingWebhookSecret = "KIFF_ISSUING_WEBHOOK_SECRET"
-	envIssuingEventsSecret  = "KIFF_ISSUING_EVENTS_SECRET"
+	// envPurchaseTenants narrows purchases to these accounts
+	// (comma-separated): a test phase on one test account, never the
+	// owner's real one. Every other account behaves as with purchases off.
+	// Unset with KIFF_PURCHASES=on is every account.
+	envPurchaseTenants = "KIFF_PURCHASES_TENANTS"
+	// envPurchaseAccounts are those accounts' issuing connected accounts
+	// ("tenant=acct_…", comma-separated), recorded at start: KIFF answers an
+	// authorization only from its tenant's own account.
+	envPurchaseAccounts = "KIFF_PURCHASE_ACCOUNTS"
+	// envPurchasesLive=on runs purchases in the issuer's live mode; unset is
+	// the test phase, where every case is a test one and a live-mode issuer
+	// event is refused.
+	envPurchasesLive       = "KIFF_PURCHASES_LIVE"
+	envIssuingEventsSecret = "KIFF_ISSUING_EVENTS_SECRET"
 	// envStripeAPIVersion is the Stripe-Version the live authorization's
 	// answers carry (Stripe requires one): purchase.DefaultStripeVersion
 	// when unset.
@@ -2085,15 +2098,20 @@ func newRouter(deps routerDeps) http.Handler {
 		if deps.meter != nil && deps.tenantStore != nil {
 			propOpts = append(propOpts, handlers.WithProposalsMeterLimits(meter.NewLimits(deps.tenantStore, deps.meter)))
 		}
-		// Thune: purchases, off unless KIFF_PURCHASES=on. On, issue_card's
+		// Thune: purchases, off unless KIFF_PURCHASES=on, and in the test
+		// phase only for the accounts named (purchasesOn). On, issue_card's
 		// permit is checked against its purchase case, the issuer's live
 		// authorization webhook is served (KIFF_ISSUING_WEBHOOK_SECRET), and
 		// cases past their time, or whose execution died, are swept.
-		if os.Getenv(envPurchases) == "on" && deps.pool != nil {
+		on, off := purchasesOn(os.Getenv)
+		if off != "" {
+			deps.logger.Error("purchases: off", slog.String("why", off))
+		}
+		if on && deps.pool != nil {
 			if err := purchase.ApplySchema(context.Background(), deps.pool); err != nil {
 				deps.logger.Error("purchases: schema", slog.String("err", err.Error()))
 			} else {
-				store := &purchase.Store{Pool: deps.pool}
+				store, tenants := purchaseStore(context.Background(), deps.pool, os.Getenv, deps.logger)
 				propOpts = append(propOpts, handlers.WithProposalsPurchases(store))
 				if hook, why := issuingWebhook(store, deps.logger, os.Getenv); hook != nil {
 					mux.Handle("POST /v1/issuing/authorizations", hook)
@@ -2102,12 +2120,12 @@ func newRouter(deps routerDeps) http.Handler {
 				}
 				go sweepPurchases(store, deps.logger)
 				receiptsFor(store, deps.logger).Register(authed, mux)
-				(&handlers.PurchaseMerchants{Store: store}).Register(authed)
+				(&handlers.PurchaseMerchants{Store: store, Tenants: tenants}).Register(authed)
 				// A decided case's execution, driven by the gateway: lease,
 				// card, the pay's purchase argument, its assignment, and what
 				// the gateway pulled from planque, judged against Stripe's
 				// money; unsettled past purchasePayWait, the owner is asked.
-				exec := &handlers.PurchaseExec{Store: store, Settle: &purchase.Reconciler{Store: store, Wait: purchasePayWait}, Logger: deps.logger}
+				exec := &handlers.PurchaseExec{Store: store, Settle: &purchase.Reconciler{Store: store, Wait: purchasePayWait}, Logger: deps.logger, Tenants: tenants}
 				if deps.permitIssuer != nil {
 					// The case's card and pay permits, minted from the case.
 					exec.Permits = deps.permitIssuer
@@ -2118,7 +2136,8 @@ func newRouter(deps routerDeps) http.Handler {
 				// the issuer is in test mode (KIFF_PURCHASE_CARD_FILL=test).
 				if deps.mandateStore != nil {
 					propOpts = append(propOpts, handlers.WithProposalsPurchaseOpening(store, purchaseRules{deps.mandateStore},
-						os.Getenv(envPurchaseCardFill) == "test"), handlers.WithProposalsCheckoutV2Only(os.Getenv(envCheckoutV2Only) == "on"))
+						os.Getenv(envPurchaseCardFill) == "test"), handlers.WithProposalsCheckoutV2Only(os.Getenv(envCheckoutV2Only) == "on"),
+						handlers.WithProposalsPurchaseTenants(tenants))
 				}
 			}
 		}
@@ -4199,10 +4218,74 @@ func sweepPurchases(store *purchase.Store, logger *slog.Logger) {
 // mandatesPurchaseHolds binds a purchase hold's answer to its case, with
 // purchases on; otherwise an option that changes nothing.
 func mandatesPurchaseHolds(deps routerDeps) handlers.MandatesOption {
-	if os.Getenv(envPurchases) != "on" || deps.pool == nil {
+	if on, _ := purchasesOn(os.Getenv); !on || deps.pool == nil {
 		return func(*handlers.MandatesHandler) {}
 	}
 	return handlers.WithMandatesPurchaseHolds(&purchase.Store{Pool: deps.pool})
+}
+
+// purchasesOn says purchases are on: KIFF_PURCHASES=on, and, in the test
+// phase (KIFF_PURCHASES_LIVE not on), some account named in
+// KIFF_PURCHASES_TENANTS. Set on with none named in the test phase, they're
+// off for every account, and off says why: an empty list there would be
+// every account, the owner's real one included, whatever started the API.
+func purchasesOn(getenv func(string) string) (on bool, off string) {
+	if strings.TrimSpace(getenv(envPurchases)) != "on" {
+		return false, ""
+	}
+	if _, off := purchase.Scope(strings.TrimSpace(getenv(envPurchasesLive)) == "on", getenv(envPurchaseTenants)); off != "" {
+		return false, off
+	}
+	return true, ""
+}
+
+// purchaseStore is the purchases' store in the mode configured (the test
+// phase unless KIFF_PURCHASES_LIVE=on), and the accounts purchases are on for.
+// It records each listed account's issuing connected account
+// (KIFF_PURCHASE_ACCOUNTS), skipping an account not listed, removes any
+// recorded account the configuration no longer has, and logs what
+// it runs with: the phase, how many accounts and connected accounts, and the
+// purchase schema's table count, never an id.
+func purchaseStore(ctx context.Context, pool *pgxpool.Pool, getenv func(string) string, logger *slog.Logger) (*purchase.Store, purchase.Tenants) {
+	store := &purchase.Store{Pool: pool, Live: strings.TrimSpace(getenv(envPurchasesLive)) == "on"}
+	tenants, _ := purchase.Scope(store.Live, getenv(envPurchaseTenants))
+	accounts, bad := purchase.ParseAccounts(getenv(envPurchaseAccounts))
+	kept := 0
+	var keep []string
+	for tenant, account := range accounts {
+		if len(tenants) > 0 && !tenants[tenant] {
+			logger.Error("purchases: a connected account for an account purchases aren't on for was skipped")
+			continue
+		}
+		keep = append(keep, tenant)
+		if err := store.SetAccount(ctx, tenant, account); err != nil {
+			logger.Error("purchases: a connected account wasn't recorded", slog.String("err", err.Error()))
+			continue
+		}
+		kept++
+	}
+	if removed, err := store.KeepAccounts(ctx, keep); err != nil {
+		logger.Error("purchases: connected accounts no longer configured weren't removed", slog.String("err", err.Error()))
+	} else if removed > 0 {
+		logger.Info("purchases: connected accounts no longer configured were removed", slog.Int64("count", removed))
+	}
+	if bad > 0 {
+		logger.Error("purchases: entries of "+envPurchaseAccounts+" that aren't tenant=acct_… were skipped", slog.Int("count", bad))
+	}
+	var tables int
+	if err := pool.QueryRow(ctx, `SELECT count(*) FROM information_schema.tables WHERE table_schema = 'purchase'`).Scan(&tables); err == nil {
+		logger.Info("purchase schema: applied", slog.Int("tables", tables))
+	}
+	phase := "test"
+	if store.Live {
+		phase = "live"
+	}
+	scope := "every account"
+	if len(tenants) > 0 {
+		scope = "listed accounts"
+	}
+	logger.Info("purchases: on", slog.String("phase", phase), slog.String("for", scope), slog.Int("accounts", len(tenants)), slog.Int("connected_accounts", kept))
+	return store, tenants
 }
 
 // issuingWebhook is the issuer's webhook, served only with both endpoints'

@@ -224,3 +224,8 @@ CREATE TABLE IF NOT EXISTS purchase.issuer_declines (
     tenant_id  TEXT        NOT NULL,
     at         TIMESTAMPTZ NOT NULL
 );
+
+-- The issuer's mode a case was opened in (false: test mode): an
+-- authorization in another mode is declined, so a test-mode event never
+-- acts on a live case, or the reverse.
+ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS livemode BOOLEAN NOT NULL DEFAULT false;

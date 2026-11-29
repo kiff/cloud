@@ -26,6 +26,10 @@ func ApplySchema(ctx context.Context, pool *pgxpool.Pool) error {
 type Store struct {
 	Pool *pgxpool.Pool
 	Now  func() time.Time
+	// Live is the mode purchases run in: false is the test phase (the
+	// issuer's test mode, KIFF_PURCHASES_LIVE unset), where every case is
+	// opened as a test one and an issuer event in live mode is refused.
+	Live bool
 }
 
 func (s *Store) now() time.Time {
@@ -182,9 +186,9 @@ func (s *Store) Open(ctx context.Context, c Case) (string, error) {
 				return err
 			}
 		}
-		_, err = tx.Exec(ctx, `INSERT INTO purchase.cases (tenant_id, case_id, version, digest, body, state, card_id, currency, max_amount, created_at, updated_at)
-			VALUES ($1, $2, $3, $4, $5, 'held', $6, $7, $8, $9, $9)`,
-			c.Tenant, c.CaseID, c.Version, digest, body, c.Card.ID, c.Currency, c.Price.Max, now)
+		_, err = tx.Exec(ctx, `INSERT INTO purchase.cases (tenant_id, case_id, version, digest, body, state, card_id, currency, max_amount, created_at, updated_at, livemode)
+			VALUES ($1, $2, $3, $4, $5, 'held', $6, $7, $8, $9, $9, $10)`,
+			c.Tenant, c.CaseID, c.Version, digest, body, c.Card.ID, c.Currency, c.Price.Max, now, s.Live)
 		return err
 	})
 }
