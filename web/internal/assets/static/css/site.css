@@ -381,8 +381,11 @@ body.site textarea:focus-visible {
   align-items: center;
 }
 
-.site-nav-link,
-.site-primary-nav a {
+/* Scoped under body.site, like the buttons below, so the generic
+   `body.site a { color: inherit }` doesn't win and draw the links in the
+   page's dark ink on the dark bar (every page without its own nav colour). */
+body.site .site-nav-link,
+body.site .site-primary-nav a {
   font-size: 13px;
   color: #aaa8a2;
   text-decoration: none;
@@ -391,12 +394,12 @@ body.site textarea:focus-visible {
   transition: color 0.15s;
 }
 
-.site-nav-link:hover,
-.site-primary-nav a:hover {
+body.site .site-nav-link:hover,
+body.site .site-primary-nav a:hover {
   color: var(--accent);
 }
 
-.site-primary-nav .site-nav-active {
+body.site .site-primary-nav .site-nav-active {
   color: var(--accent);
   font-weight: 500;
 }
@@ -500,6 +503,26 @@ body.site .site-footer-col a:visited {
   text-decoration: none;
   transition: color 0.15s;
   font-weight: 300;
+}
+
+/* Sign in (or Your account): the one filled button in the bar, so it's
+   found at a glance. Dark ink on the amber: white on it is too faint. */
+body.site .site-primary-nav .site-nav-signin {
+  background: var(--accent);
+  color: #0d0e12;
+  padding: 6px 16px;
+  border-radius: var(--site-radius);
+  font-weight: 600;
+  font-size: 13px;
+  border: 1px solid var(--accent);
+  transition: background 0.15s, border-color 0.15s;
+}
+
+body.site .site-primary-nav .site-nav-signin:hover,
+body.site .site-primary-nav .site-nav-signin:focus-visible {
+  background: #f6f1e7;
+  border-color: #f6f1e7;
+  color: #0d0e12;
 }
 
 body.site .site-footer-col a:hover,
@@ -615,6 +638,16 @@ body.site .site-footer-col a:focus-visible { color: #f6f1e7; }
     text-align: center;
     border-bottom: none;
     font-size: 15px !important;
+  }
+
+  /* Sign in opens the menu, at the top, as a button. */
+  .site-nav-checkbox:checked ~ .site-primary-nav .site-nav-signin {
+    order: -1;
+    margin-bottom: 0.75rem;
+    padding: 0.85rem 1rem;
+    text-align: center;
+    border-bottom: 1px solid var(--accent);
+    font-size: 15px;
   }
 
   /* Morph the burger into an X while open. */

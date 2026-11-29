@@ -555,7 +555,7 @@ func run() error {
 
 	srv := &http.Server{
 		Addr:              *addr,
-		Handler:           regionGate.Wrap(serverHandler(mux, strings.TrimSpace(os.Getenv(envAppHost)))),
+		Handler:           regionGate.Wrap(handlers.MarkSignIn(navSessions(provider, sessions))(serverHandler(mux, strings.TrimSpace(os.Getenv(envAppHost))))),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
@@ -749,6 +749,16 @@ var signedInAppMounts = []string{
 // state changes are refused first, on every route, so a new form is
 // covered without doing anything. A page asked for with a trailing
 // slash is sent to its path without it, on every route too.
+// navSessions is the session manager the site nav reads to offer Sign in or
+// Your account: only when sign-in is mounted (an auth provider and sessions),
+// so a deployment without sign-in shows no button that leads nowhere.
+func navSessions(provider auth.Provider, sessions *session.Manager) *session.Manager {
+	if provider == nil {
+		return nil
+	}
+	return sessions
+}
+
 func serverHandler(mux *http.ServeMux, appHost string) http.Handler {
 	return handlers.SameOriginOnly(handlers.NormalizeTypography(handlers.CanonicalAppHost(appHost)(handlers.CanonicalPath(handlers.TrailingSlash(mux)))))
 }

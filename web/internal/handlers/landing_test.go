@@ -68,7 +68,7 @@ func TestLanding(t *testing.T) {
 		`href="/static/open-props.min.css"`,
 		`href="/static/app.css"`,
 		`href="/static/css/fonts.css"`,
-		`href="/static/css/site.css?v=20261110-1"`,
+		`href="/static/css/site.css?v=20261129-2"`,
 		`id="site-nav-open"`,
 		`for="site-nav-open"`,
 		`href="/static/css/landing.css?v=20261002-1"`,
