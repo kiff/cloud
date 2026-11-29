@@ -165,7 +165,7 @@ func ruleClassBy(t ClassedTool) (Class, bool) {
 	// Unknown is closed (universal classes, step 6): a write whose name has
 	// no verb any rule knows, and nothing else raised it, is irreversible.
 	unknown := false
-	if t.Universal && c == ClassWrite && classRank[op] <= classRank[ClassWrite] && !hasPrefix(decisive, allVerbs(true)) {
+	if t.Universal && c == ClassWrite && classRank[op] <= classRank[ClassWrite] && !hasPrefix(decisive, allVerbs(true)) && !slices.Contains(browseWrites, decisive) && decisive != browseRead {
 		c, unknown = ClassIrreversible, true
 	}
 	return worse(c, op), unknown
@@ -202,6 +202,11 @@ func nameClass(t ClassedTool, n string) Class {
 	}
 	if containsAny(n, moneyWords) || (t.Universal && containsAny(n, universalMoneyNouns)) || n == "approve_request" || n == "decline_request" {
 		c = worse(c, ClassMoney)
+	}
+	// A browser's re-read of the page already open: a read with planque's read_only, by its exact name, and only when
+	// nothing above raised it.
+	if c == ClassWrite && t.ReadOnly && !t.Destructive && n == browseRead {
+		return ClassRead
 	}
 	return c
 }
@@ -253,6 +258,17 @@ var (
 	writeVerbs          = []string{"create_", "update_", "add_", "set_", "move_", "upload_", "attach_", "edit_", "modify_", "patch_", "change_", "rename_",
 		"assign_", "unassign_", "copy_", "duplicate_", "restore_", "insert_", "append_", "replace_", "save_", "write_", "draft_", "upsert_",
 		"tag_", "untag_", "label_", "unlabel_", "link_", "unlink_", "archive_", "unarchive_", "import_", "convert_", "generate_"}
+)
+
+// The browser tools named here (planque's browser@1), by their exact names at the vendor, as planque sends them in
+// vendor_tool (a connection's own name may carry a suffix; the vendor's never does): opening a page is a write, never a
+// read, since a GET on a shop can act (a cart-add, unsubscribe or confirm link), and the checkout page the same;
+// re-reading the page already open is a read with planque's read_only. Named, none falls to irreversible as unknown
+// on the universal classes. browse_act and browse_pay keep the rules' class (a write, unknown on the universal
+// classes; money by _pay). Exact names only: another app's longer name that starts the same way is no browser tool.
+var (
+	browseWrites = []string{"browse_open", "browse_checkout"}
+	browseRead   = "browse_read"
 )
 
 func hasPrefix(s string, ps []string) bool {

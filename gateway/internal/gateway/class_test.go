@@ -67,6 +67,16 @@ func TestTheRulesNeverMakeAReadOnAGuess(t *testing.T) {
 		{ClassedTool{Name: "export_contacts", ReadOnly: true}, ClassIrreversible},
 		{ClassedTool{Name: "INTERCOM_CREATE_DATA_EXPORT"}, ClassIrreversible},
 		{ClassedTool{Name: "create_message_forward"}, ClassIrreversible},
+		// The browser tools, by their exact names at the vendor: opening a page or its checkout is a write, whatever
+		// planque marks; a re-read of the open page is a read only with read_only, never with the destructive hint.
+		{ClassedTool{Name: "browse_open", ReadOnly: true}, ClassWrite},
+		{ClassedTool{Name: "browse_checkout", ReadOnly: true}, ClassWrite},
+		{ClassedTool{Name: "browse_read", ReadOnly: true}, ClassRead},
+		{ClassedTool{Name: "browse_read"}, ClassWrite},
+		{ClassedTool{Name: "browse_read", ReadOnly: true, Destructive: true}, ClassIrreversible},
+		{ClassedTool{Name: "browse_pay"}, ClassMoney},
+		// A longer name that starts the same way is no browser tool: never a read on its read-only mark.
+		{ClassedTool{Name: "browse_read_and_forward", ReadOnly: true}, ClassIrreversible},
 	} {
 		if got := Classify(c.in); got != c.want {
 			t.Errorf("%+v: %s, want %s", c.in, got, c.want)
@@ -253,6 +263,28 @@ func TestACamelCaseOperationIsClassedByItsVerb(t *testing.T) {
 	} {
 		if got := Classify(tc.tool); got != tc.want {
 			t.Errorf("%+v: %s, want %s", tc.tool, got, tc.want)
+		}
+	}
+}
+
+// planque registers a browser tool under a name of its own (with its connection's suffix when the bare one is taken)
+// and sends the vendor's name as vendor_tool: the class is read from the vendor's name, so the registered shape is
+// classed as the browser tool it is, on both class sets.
+func TestABrowserToolIsClassedByItsVendorNameAsPlanqueRegistersIt(t *testing.T) {
+	for _, universal := range []bool{false, true} {
+		for _, tc := range []struct {
+			tool Tool
+			want Class
+		}{
+			{Tool{Name: "browse_open_aaa1", VendorTool: "browse_open", Mode: "verify"}, ClassWrite},
+			{Tool{Name: "browse_read_aaa1", VendorTool: "browse_read", ReadOnly: true, Mode: "verify"}, ClassRead},
+			{Tool{Name: "browse_checkout_aaa1", VendorTool: "browse_checkout", Mode: "verify"}, ClassWrite},
+			{Tool{Name: "browse_pay_aaa1", VendorTool: "browse_pay", Mode: "verify"}, ClassMoney},
+		} {
+			tc.tool.Universal = universal
+			if got := tc.tool.Class(); got != tc.want {
+				t.Errorf("%s as %s (universal %v): %s, want %s", tc.tool.Name, tc.tool.VendorTool, universal, got, tc.want)
+			}
 		}
 	}
 }
