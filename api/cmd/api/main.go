@@ -4205,10 +4205,6 @@ func mandatesPurchaseHolds(deps routerDeps) handlers.MandatesOption {
 	return handlers.WithMandatesPurchaseHolds(&purchase.Store{Pool: deps.pool})
 }
 
-// receiptsFor is the purchase receipts' routes, signing with
-// KIFF_PURCHASE_RECEIPT_KEY. Unset, or the permit key's own seed (one
-// leaked seed must never both authorize calls and vouch for receipts), or
-// unreadable: receipts stay off.
 // issuingWebhook is the issuer's webhook, served only with both endpoints'
 // secrets: the live authorization endpoint's alone would answer
 // authorizations while every capture and decline from the events endpoint
@@ -4229,6 +4225,10 @@ func issuingWebhook(store *purchase.Store, logger *slog.Logger, getenv func(stri
 	return &purchase.Webhook{Store: store, Secret: live, EventsSecret: events, Logger: logger, StripeVersion: getenv(envStripeAPIVersion)}, ""
 }
 
+// receiptsFor is the purchase receipts' routes, signing with
+// KIFF_PURCHASE_RECEIPT_KEY. Unset, or the permit key's own seed (one
+// leaked seed must never both authorize calls and vouch for receipts), or
+// unreadable: receipts stay off.
 func receiptsFor(store *purchase.Store, logger *slog.Logger) *handlers.PurchaseReceipts {
 	h := &handlers.PurchaseReceipts{Store: store}
 	raw := strings.TrimSpace(os.Getenv(envPurchaseReceiptKey))
