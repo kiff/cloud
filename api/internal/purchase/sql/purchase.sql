@@ -118,3 +118,8 @@ ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS pay_grant TEXT NOT NULL DEFA
 ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS pay_assignment TEXT NOT NULL DEFAULT '';
 ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS pay_submitted_at TIMESTAMPTZ;
 CREATE INDEX IF NOT EXISTS purchase_cases_submitted ON purchase.cases (pay_submitted_at) WHERE state = 'executing' AND pay_assignment <> '';
+
+-- The checkout planque signed for a case (its block's lines, total,
+-- currency, shipping, tax, merchant, delivery and Stripe profile), kept as
+-- planque wrote it: the pay's purchase argument carries it back verbatim.
+ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS checkout JSONB;
