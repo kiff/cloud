@@ -87,15 +87,20 @@ func TestNavOffersSignInSignedOutAndYourAccountSignedIn(t *testing.T) {
 	}
 }
 
-// A signed-in page is never left public for a shared cache, and a stricter
-// value the page set stays.
+// A signed-in page is never left for a shared cache: public and a bare
+// max-age become private (keeping max-age), and a value already private or
+// no-store stays.
 func TestSignedInPageIsNeverPublic(t *testing.T) {
 	t.Parallel()
 	m := navManager(t)
 	for cache, want := range map[string]string{
-		"public, max-age=3600": "private",
-		"no-store":             "no-store",
-		"private, max-age=60":  "private, max-age=60",
+		"":                                 "private",
+		"public, max-age=3600":             "private, max-age=3600",
+		"max-age=60":                       "private, max-age=60",
+		"public, max-age=60, s-maxage=600": "private, max-age=60",
+		"no-store":                         "no-store",
+		"private, max-age=60":              "private, max-age=60",
+		"no-cache, no-store":               "no-cache, no-store",
 	} {
 		r := httptest.NewRequest(http.MethodGet, "/pricing", nil)
 		signedIn(t, m, r)

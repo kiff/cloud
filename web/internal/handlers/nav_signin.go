@@ -37,9 +37,10 @@ func MarkSignIn(sessions *session.Manager) func(http.Handler) http.Handler {
 	}
 }
 
-// privateWriter makes a response private when its headers go out: a missing
-// or public Cache-Control becomes "private"; no-store and other private
-// values stay as the handler set them.
+// privateWriter makes a response private when its headers go out. A value
+// that already says private or no-store stays as the handler set it.
+// Anything else (missing, public, or a bare max-age, which a shared cache may
+// store) becomes private, keeping its other directives and dropping public.
 type privateWriter struct {
 	http.ResponseWriter
 	marked bool
@@ -51,9 +52,25 @@ func (p *privateWriter) mark() {
 	}
 	p.marked = true
 	h := p.Header()
-	if cc := h.Get("Cache-Control"); cc == "" || strings.Contains(strings.ToLower(cc), "public") {
-		h.Set("Cache-Control", "private")
+	h.Set("Cache-Control", privateCacheControl(h.Get("Cache-Control")))
+}
+
+// privateCacheControl is cc made private for one browser.
+func privateCacheControl(cc string) string {
+	keep := []string{"private"}
+	for _, d := range strings.Split(cc, ",") {
+		d = strings.TrimSpace(d)
+		switch name := strings.ToLower(strings.SplitN(d, "=", 2)[0]); name {
+		case "":
+		case "private", "no-store":
+			return cc
+		case "public", "s-maxage":
+			// shared-cache directives have no place on a private page
+		default:
+			keep = append(keep, d)
+		}
 	}
+	return strings.Join(keep, ", ")
 }
 
 func (p *privateWriter) WriteHeader(code int) {
