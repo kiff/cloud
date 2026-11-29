@@ -542,6 +542,9 @@ func TestABrowserPayIsCountedByItsCheckoutsSignedRead(t *testing.T) {
 	if err := profile("browser@1", "browse_pay", true, block("JPY", 0)); err != nil {
 		t.Errorf("a yen pay at scale 0: %v", err)
 	}
+	if err := profile("browser@1", "browse_pay", true, block("KWD", 3)); err != nil {
+		t.Errorf("a dinar pay at scale 3: %v", err)
+	}
 	for name, c := range map[string]struct {
 		entry, pay string
 		askEach    bool
@@ -551,6 +554,8 @@ func TestABrowserPayIsCountedByItsCheckoutsSignedRead(t *testing.T) {
 		"another tool as the pay":  {"browser@1", "browse_pay_all", true, block("EUR", 2)},
 		"a pay not held each time": {"browser@1", "browse_pay", false, block("EUR", 2)},
 		"EUR at scale 0":           {"browser@1", "browse_pay", true, block("EUR", 0)},
+		"KWD at scale 2":           {"browser@1", "browse_pay", true, block("KWD", 2)},
+		"a code ISO doesn't list":  {"browser@1", "browse_pay", true, block("XXX", 2)},
 		"a decimal format":         {"browser@1", "browse_pay", true, map[string]any{"from": "checkout_block", "format": "decimal_string", "scale": 2, "unit": "EUR"}},
 		"a read beside it":         {"browser@1", "browse_pay", true, map[string]any{"from": "checkout_block", "format": "integer_minor", "scale": 2, "unit": "EUR", "read": map[string]any{"tool": "browse_checkout_vqdf", "path": "total"}}},
 		"a unit read instead":      {"browser@1", "browse_pay", true, map[string]any{"from": "checkout_block", "format": "integer_minor", "scale": 2, "unit_read": map[string]any{"tool": "browse_checkout_vqdf", "path": "currency"}}},

@@ -15,6 +15,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/kiff/cloud/api/internal/currency"
 	"github.com/kiff/cloud/api/internal/permit"
 )
 
@@ -755,13 +756,12 @@ func (p Profile) browserPay(o Operation) bool {
 		o.Effect == EffectMovesMoney && o.AskEachCall
 }
 
-// exponent is a currency's minor unit, as KIFF counts money: none for the zero-decimal currencies, else 2.
-func exponent(currency string) int {
-	switch currency {
-	case "JPY", "KRW", "VND", "CLP", "ISK":
-		return 0
+// exponent is a currency's minor unit, as KIFF counts money (ISO 4217), or -1 for a code KIFF doesn't know.
+func exponent(code string) int {
+	if e, ok := currency.Exponent(code); ok {
+		return e
 	}
-	return 2
+	return -1
 }
 
 // argsOf checks a check's arguments: each a value, or a reference to the call's arguments or the read's result.

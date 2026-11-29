@@ -66,3 +66,28 @@ func TestACheckoutThatDoesntAddUpIsNoCase(t *testing.T) {
 		t.Fatal("yen with decimals")
 	}
 }
+
+// A page's amount is read at its currency's ISO 4217 exponent, one class at a time: never more decimals than the
+// currency has, and nothing at all in a currency KIFF doesn't know.
+// Category: authority
+// Attack: a total in Kuwaiti dinars read at two decimals, ten times too small; or a total in a made-up currency
+// counted at a guessed one
+func TestAnAmountIsReadAtItsCurrencysExponent(t *testing.T) {
+	for _, c := range []struct {
+		amount, cur string
+		want        int64
+	}{
+		{"1200", "JPY", 1200}, {"84.20", "EUR", 8420}, {"84,2", "EUR", 8420}, {"84", "EUR", 8400},
+		{"12.345", "KWD", 12345}, {"12.3", "KWD", 12300}, {"12", "BHD", 12000},
+		{"1.2345", "CLF", 12345}, {"1", "CLF", 10000},
+	} {
+		if v, err := MinorUnits(c.amount, c.cur); err != nil || v != c.want {
+			t.Errorf("%s %s: %d %v, want %d", c.amount, c.cur, v, err, c.want)
+		}
+	}
+	for _, c := range [][2]string{{"12.5", "JPY"}, {"84.201", "EUR"}, {"12.3456", "KWD"}, {"1.23456", "CLF"}, {"84.20", "XXX"}, {"84.20", "BGN"}, {"84.20", ""}} {
+		if v, err := MinorUnits(c[0], c[1]); err == nil {
+			t.Errorf("%s %s read, as %d", c[0], c[1], v)
+		}
+	}
+}

@@ -66,6 +66,22 @@ func TestAV2BlockCarriesItsOwnAmountExpiryAndNonce(t *testing.T) {
 	if err := yen.Check("t1", "op-pay", now); err != nil {
 		t.Fatalf("a yen block at scale 0: %v", err)
 	}
+	// A Kuwaiti dinar block has three: scale 3, never 2; and a currency KIFF doesn't know has no scale.
+	kwd := v2Block(now)
+	three, two, m := 3, 2, int64(12345)
+	kwd.Currency, kwd.Scale, kwd.TotalMinor, kwd.Total, kwd.Shipping, kwd.Tax, kwd.Lines = "KWD", &three, &m, "12.345", "", "", []CheckoutLine{{Item: "Notebook", Quantity: 1, Price: "12.345"}}
+	if err := kwd.Check("t1", "op-pay", now); err != nil {
+		t.Fatalf("a dinar block at scale 3: %v", err)
+	}
+	kwd.Scale = &two
+	if err := kwd.Check("t1", "op-pay", now); !errors.Is(err, ErrBlock) {
+		t.Fatalf("a dinar block at scale 2: %v", err)
+	}
+	unknown := v2Block(now)
+	unknown.Currency = "XXX"
+	if err := unknown.Check("t1", "op-pay", now); !errors.Is(err, ErrBlock) {
+		t.Fatalf("a block in a currency KIFF doesn't know: %v", err)
+	}
 	// A v1 block keeps its own checks.
 	v1 := CheckoutBlock{V: CheckoutLabel, Tenant: "t1", Op: "op-pay", Site: "shop.example", Ref: "c7", ReadAt: now.Add(-time.Minute)}
 	if err := v1.Check("t1", "op-pay", now); err != nil {

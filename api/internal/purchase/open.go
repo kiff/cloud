@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+
+	"github.com/kiff/cloud/api/internal/currency"
 )
 
 // CheckoutRead is a checkout as the relay read it on the page and signed
@@ -123,17 +125,15 @@ func optional(s, cur string) (int64, error) {
 	return MinorUnits(s, cur)
 }
 
-// zeroDecimal are the currencies with no minor unit.
-var zeroDecimal = map[string]bool{"JPY": true, "KRW": true, "VND": true, "CLP": true, "ISK": true}
-
 // MinorUnits reads a decimal string as the page shows it ("84.20", "84,20")
-// into the currency's minor units, exactly: never through a float. More
-// decimals than the currency has is refused.
-func MinorUnits(s, currency string) (int64, error) {
+// into the currency's minor units at its ISO 4217 exponent, exactly: never
+// through a float. More decimals than the currency has is refused, and so is
+// a currency KIFF doesn't know.
+func MinorUnits(s, cur string) (int64, error) {
 	s = strings.TrimSpace(strings.ReplaceAll(s, ",", "."))
-	digits := 2
-	if zeroDecimal[currency] {
-		digits = 0
+	digits, ok := currency.Exponent(cur)
+	if !ok {
+		return 0, errors.New("purchase: not a currency KIFF counts")
 	}
 	whole, frac, _ := strings.Cut(s, ".")
 	if whole == "" || strings.Trim(whole, "0123456789") != "" || strings.Trim(frac, "0123456789") != "" || len(frac) > digits {

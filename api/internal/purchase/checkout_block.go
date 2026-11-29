@@ -10,6 +10,8 @@ import (
 	"regexp"
 	"strings"
 	"time"
+
+	"github.com/kiff/cloud/api/internal/currency"
 )
 
 // CheckoutLabel is what planque signs a checkout block under, apart from
@@ -140,13 +142,13 @@ func sameMinor(total, currency string, n int64) bool {
 // nonce is 16 bytes in base64url with no padding.
 var nonce = regexp.MustCompile(`^[A-Za-z0-9_-]{21}[AQgw]$`)
 
-// Exponent is the currency's minor unit, as MinorUnits counts it: none for
-// the zero-decimal currencies, else 2.
-func Exponent(currency string) int {
-	if zeroDecimal[strings.ToUpper(strings.TrimSpace(currency))] {
-		return 0
+// Exponent is the currency's minor unit, as MinorUnits counts it (ISO
+// 4217), or -1 for a currency KIFF doesn't know, which no scale equals.
+func Exponent(cur string) int {
+	if e, ok := currency.Exponent(cur); ok {
+		return e
 	}
-	return 2
+	return -1
 }
 
 // Read is the block as a checkout read. The path is the case's to decide:
