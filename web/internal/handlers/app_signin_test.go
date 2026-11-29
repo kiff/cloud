@@ -648,10 +648,10 @@ func TestAppSignIn_AStoppedPageHasAButtonBackToTheApp(t *testing.T) {
 	}
 }
 
-// An approval in a computer's browser is a page that says the person is signed in, in the app's language, and opens
-// the app's own redirect itself, with a link to it if the app didn't open: a bare redirect hands the address to the app
-// and leaves that browser saying nothing. A phone's or tablet's sheet closes on the redirect, so it gets the redirect,
-// as a cancel does anywhere.
+// An approval in the person's own browser on Windows or Linux is a page that says they're signed in, in the app's
+// language, and opens the app's own redirect itself, with a link to it if the app didn't open: a bare redirect hands the
+// address to the app and leaves that browser saying nothing. A system sign-in sheet (a phone's, a tablet's, the Mac's)
+// closes on the redirect, so it gets the redirect, as a cancel does anywhere.
 func TestAppSignIn_AComputersBrowserIsToldItsSignedInAndOpensTheApp(t *testing.T) {
 	t.Parallel()
 	const to = "dev.kiff.tafs:/oauth?code=c9&state=s9"
@@ -665,7 +665,6 @@ func TestAppSignIn_AComputersBrowserIsToldItsSignedInAndOpensTheApp(t *testing.T
 	}
 	computers := map[string]string{
 		"windows": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-		"mac":     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15",
 		"linux":   "Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0",
 	}
 	for name, ua := range computers {
@@ -696,12 +695,16 @@ func TestAppSignIn_AComputersBrowserIsToldItsSignedInAndOpensTheApp(t *testing.T
 	if body := post(computers["windows"], "continue", "fr").Body.String(); !strings.Contains(body, "Vous êtes connecté. Vous pouvez revenir à tafs.") || !strings.Contains(body, ">Ouvrir tafs</a>") {
 		t.Errorf("fr: %s", body)
 	}
-	// A phone's or a tablet's sheet, or a browser that says nothing, gets the redirect.
+	// A system sign-in sheet (a phone's, a tablet's, ChromeOS's Android app's, the Mac's, an iPad's that says it's a
+	// Mac), or a browser that says nothing, gets the redirect.
 	for name, ua := range map[string]string{
-		"android": "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
-		"iphone":  "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
-		"tablet":  "Mozilla/5.0 (Linux; Android 14; SM-X710) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-		"none":    "",
+		"mac":        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15",
+		"ipad":       "Mozilla/5.0 (iPad; CPU OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
+		"chromebook": "Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+		"android":    "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+		"iphone":     "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
+		"tablet":     "Mozilla/5.0 (Linux; Android 14; SM-X710) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+		"none":       "",
 	} {
 		if rec := post(ua, "continue", "en"); rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != to {
 			t.Errorf("%s: %d → %q", name, rec.Code, rec.Header().Get("Location"))

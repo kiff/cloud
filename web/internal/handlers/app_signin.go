@@ -411,20 +411,22 @@ func (h *AppSignInHandler) render(w http.ResponseWriter, r *http.Request, status
 	}
 }
 
-// signedInPage says the sheet is a computer's browser, where the app opened
-// the person's own browser and a redirect to it leaves that browser saying
-// nothing. A phone's or tablet's sign-in sheet closes on the redirect, so
-// it's never shown the page: an Android or iOS browser, or any that says
-// it's mobile. iPadOS's Safari says it's a Mac, so an iPad's sheet gets the
-// page, which opens the app the same way.
+// signedInPage says the sheet is the person's own browser on Windows or
+// Linux, whose apps open it for sign-in: a redirect to the app leaves that
+// browser saying nothing. Every other app signs in through a system sheet
+// that closes itself on the redirect, so it's never shown the page:
+//   - Android, and ChromeOS, whose tafs is the Android app;
+//   - an iPhone, or any browser that says it's mobile;
+//   - the Mac and the iPad, whose apps sign in through the system's
+//     authentication sheet (iPadOS's Safari says it's a Mac too).
 func signedInPage(r *http.Request) bool {
 	ua := r.UserAgent()
-	for _, phone := range []string{"Android", "iPhone", "iPod", "Mobile", "CrOS"} {
-		if strings.Contains(ua, phone) {
+	for _, sheet := range []string{"Android", "CrOS", "iPhone", "iPad", "iPod", "Mobile", "Macintosh"} {
+		if strings.Contains(ua, sheet) {
 			return false
 		}
 	}
-	for _, computer := range []string{"Windows NT", "Macintosh", "X11", "Linux"} {
+	for _, computer := range []string{"Windows NT", "X11", "Linux"} {
 		if strings.Contains(ua, computer) {
 			return true
 		}
