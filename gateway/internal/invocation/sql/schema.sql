@@ -312,7 +312,8 @@ CREATE INDEX IF NOT EXISTS tool_patches_tool ON gateway.tool_patches (tenant_id,
 -- later. '' for a call from before it was kept.
 ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS kiff_class text NOT NULL DEFAULT '';
 
--- A pay's checkout pins (planque/checkout/v2): the total and currency KIFF
--- signs into its permit, kept from its first decision so each retry asks
--- with the same binding, never a later read's.
-ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS checkout_pins jsonb;
+-- A pay's checkout block as planque signed it, kept from its describe so a
+-- retry sends it again (and its pins, the total and currency KIFF signs into
+-- the permit), until it expires and the pay is described again.
+-- Text, not jsonb: a retry sends planque's bytes as they came, never a rewrite.
+ALTER TABLE gateway.invocations ADD COLUMN IF NOT EXISTS checkout_block text;

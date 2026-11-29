@@ -55,10 +55,10 @@ const nonceKept = 24 * time.Hour
 // Another op's is ErrNonceTaken.
 func (s *Store) TakeNonce(ctx context.Context, tenant, nonce, op string) error {
 	var holder string
-	err := s.Pool.QueryRow(ctx, `WITH taken AS (
-			INSERT INTO purchase.checkout_nonces (tenant_id, nonce, op, at) VALUES ($1, $2, $3, $4)
-			ON CONFLICT (tenant_id, nonce) DO NOTHING RETURNING op)
-		SELECT op FROM taken UNION ALL SELECT op FROM purchase.checkout_nonces WHERE tenant_id = $1 AND nonce = $2 LIMIT 1`,
+	// The no-op update returns the holder under the row's lock, so a call
+	// racing another one for the same nonce reads who took it, never no row.
+	err := s.Pool.QueryRow(ctx, `INSERT INTO purchase.checkout_nonces (tenant_id, nonce, op, at) VALUES ($1, $2, $3, $4)
+		ON CONFLICT (tenant_id, nonce) DO UPDATE SET op = purchase.checkout_nonces.op RETURNING op`,
 		tenant, nonce, op, s.now()).Scan(&holder)
 	if err != nil {
 		return err

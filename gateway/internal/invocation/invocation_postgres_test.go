@@ -441,29 +441,30 @@ func TestPurgeResults(t *testing.T) {
 	}
 }
 
-// A pay's checkout pins are kept from its first decision: the first wins, and the call read back (as a retry reads
-// it) carries them, so every retry asks with the same binding.
-func TestCheckoutPinsAreKeptFromTheFirstDecision(t *testing.T) {
+// A pay's checkout block is kept on the call from its describe, and a later describe replaces it: the call read back
+// (as a retry reads it) carries the latest.
+func TestACheckoutBlockIsKeptOnItsCall(t *testing.T) {
 	s, _ := newStore(t)
 	ctx := context.Background()
-	in, _, err := s.Begin(ctx, call("cred-pins", "op-pins", `{"url":"https://shop.example/checkout","ref":"c7"}`))
+	in, _, err := s.Begin(ctx, call("cred-block", "op-block", `{"url":"https://shop.example/checkout","ref":"c7"}`))
 	if err != nil {
 		t.Fatal(err)
 	}
-	first := json.RawMessage(`[{"path":"checkout_total_minor","value":"1200"},{"path":"checkout_currency","value":"EUR"}]`)
-	kept, err := s.KeepCheckoutPins(ctx, in.Key, first)
-	if err != nil || !jsonEqual(kept, first) {
-		t.Fatalf("kept: %v %s", err, kept)
+	first := json.RawMessage(`{"block":{"v":"planque/checkout/v2","total_minor":1200},"sig":"AAAA"}`)
+	if err := s.KeepCheckoutBlock(ctx, in.Key, first); err != nil {
+		t.Fatal(err)
 	}
-	kept, err = s.KeepCheckoutPins(ctx, in.Key, json.RawMessage(`[{"path":"checkout_total_minor","value":"1"}]`))
-	if err != nil || !jsonEqual(kept, first) {
-		t.Fatalf("a later read doesn't replace them: %v %s", err, kept)
+	if got, _ := s.Get(ctx, in.Key); !jsonEqual(got.CheckoutBlock, first) {
+		t.Fatalf("kept: %s", got.CheckoutBlock)
 	}
-	got, err := s.Get(ctx, in.Key)
-	if err != nil || !jsonEqual(got.CheckoutPins, first) {
-		t.Fatalf("read back: %v %s", err, got.CheckoutPins)
+	fresh := json.RawMessage(`{"block":{"v":"planque/checkout/v2","total_minor":1200,"read_at":"later"},"sig":"BBBB"}`)
+	if err := s.KeepCheckoutBlock(ctx, in.Key, fresh); err != nil {
+		t.Fatal(err)
 	}
-	if _, err := s.KeepCheckoutPins(ctx, "no-such-call", first); !errors.Is(err, invocation.ErrNotFound) {
+	if got, _ := s.Get(ctx, in.Key); !jsonEqual(got.CheckoutBlock, fresh) {
+		t.Fatalf("a later describe replaces it: %s", got.CheckoutBlock)
+	}
+	if err := s.KeepCheckoutBlock(ctx, "no-such-call", first); !errors.Is(err, invocation.ErrNotFound) {
 		t.Fatalf("no call: %v", err)
 	}
 }

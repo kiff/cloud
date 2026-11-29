@@ -302,7 +302,7 @@ type Store interface {
 	Get(ctx context.Context, key string) (invocation.Invocation, error)
 	Transition(ctx context.Context, key string, from []invocation.State, to invocation.State, u invocation.Update) (bool, error)
 	BindExecution(ctx context.Context, key string, binding json.RawMessage) (bool, error)
-	KeepCheckoutPins(ctx context.Context, key string, pins json.RawMessage) (json.RawMessage, error)
+	KeepCheckoutBlock(ctx context.Context, key string, block json.RawMessage) error
 	RecordVerify(ctx context.Context, key string, evidence json.RawMessage) error
 	MarkProbation(ctx context.Context, key string) error
 	ClaimObject(ctx context.Context, tenant, kind, object, agent, key string, lease time.Duration) (invocation.ObjectClaim, error)
@@ -1023,11 +1023,9 @@ func (a *agent) proposal(ctx context.Context, t Tool, in invocation.Invocation, 
 		}
 		// A pay described by a v2 checkout block carries its amount in its
 		// permit, signed with it (pay_describe.go): the relay pays only that.
-		// Kept from its first decision, so each retry asks with the same.
+		// From the block kept on the call, so each retry asks with the same.
 		if a.g.describesPay(t) {
-			var kept []VendorPin
-			_ = json.Unmarshal(in.CheckoutPins, &kept)
-			p.Permit.Pins = append(append([]VendorPin(nil), p.Permit.Pins...), kept...)
+			p.Permit.Pins = append(append([]VendorPin(nil), p.Permit.Pins...), checkoutPins(in.CheckoutBlock)...)
 		}
 	}
 	return p
@@ -1081,21 +1079,17 @@ func (a *agent) first(ctx context.Context, t Tool, in invocation.Invocation, par
 	// A pay is described before it's decided: its case is built from
 	// planque's read of the checkout (pay_describe.go).
 	if a.g.describesPay(t) {
-		block, why := a.describePay(ctx, t, in)
+		block, why := a.describePay(ctx, t, in, "")
 		if why != "" {
 			return a.payNotDescribed(ctx, in, from, why)
 		}
-		ctx = withBrowserBlock(ctx, block)
-		// A v2 block's amount goes into the pay's permit: kept now, so the
-		// owner's approval releases exactly the binding they were asked for.
-		if pins := checkoutPins(block); len(pins) > 0 {
-			raw, _ := json.Marshal(pins)
-			kept, err := a.g.Store.KeepCheckoutPins(ctx, in.Key, raw)
-			if err != nil {
-				return a.payNotDescribed(ctx, in, from, "KIFF couldn't keep the checkout's amount for this pay")
-			}
-			in.CheckoutPins = kept
+		// Kept on the call: a retry sends the same block, and its amount in
+		// the permit, until it expires (retry).
+		if err := a.g.Store.KeepCheckoutBlock(ctx, in.Key, block); err != nil {
+			return a.payNotDescribed(ctx, in, from, "KIFF couldn't keep the checkout's read for this pay")
 		}
+		in.CheckoutBlock = block
+		ctx = withBrowserBlock(ctx, block)
 	}
 	return a.decided(ctx, t, in, params, from)
 }
@@ -1410,6 +1404,18 @@ func (a *agent) retry(ctx context.Context, t Tool, in invocation.Invocation, par
 					"Call again with a new " + OperationArg + " to have it decided under the profile now in force.",
 				Reasons: []string{ReasonProfileChanged},
 			}, nil)
+		}
+		// A held pay is decided again with its checkout's block: the one kept
+		// while it holds, else a fresh describe of the pay (the taf read the
+		// checkout again), whose total apps/api compares with the case's.
+		// One that can't be described again ends the pay, nothing sent.
+		if a.g.describesPay(t) {
+			if block, why := a.heldPayBlock(ctx, t, in); why != "" {
+				return a.payNotDescribed(ctx, in, []invocation.State{invocation.StateHeld}, why)
+			} else {
+				in.CheckoutBlock = block
+				ctx = withBrowserBlock(ctx, block)
+			}
 		}
 		// Ask again: the answer is the owner's, once they have given it.
 		if a.governsRefund(t) {

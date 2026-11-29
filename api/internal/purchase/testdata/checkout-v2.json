@@ -1,7 +1,7 @@
 {
-  "note": "planque/checkout/v2 test vector: block is valid at now for pay; each of refused is signed validly and refused for its why. Signed bytes are label, 0x00, JCS(block); sig is raw r||s, base64url; spki is the test key's public half. Test data only.",
+  "note": "planque/checkout/v2 test vector: block is valid at now for pay; each of refused is signed validly and refused for its why. A line's price is the line's total (the row's last amount), so lines add up to total. Signed bytes are label, 0x00, JCS(block); sig is raw r||s, base64url; spki is the test key's public half. Test data only.",
   "label": "planque/checkout/v2",
-  "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEywwUnOeHhmhQdGdFPa5syz5eovOxUluwkOFyNU0LI-yOsBCshTjHZEvTRg7bm6TPPAPDKG0_1v4DKtLXVROqeQ",
+  "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEb-9qHhO-qiiP8FeO8eunP5in0jND2Vp6Sj4AGtloGy-tZ0qnB872YX9eHxMUzQdGKEGPIZsYkHeJMVqmfKr7Qg",
   "now": "2026-11-29T10:05:00Z",
   "pay": {
     "tenant": "tnt_vector",
@@ -25,7 +25,7 @@
       {
         "item": "Blue pen",
         "quantity": 2,
-        "price": "6.00"
+        "price": "12.00"
       }
     ],
     "total": "12.00",
@@ -37,8 +37,8 @@
     "expires": "2026-11-29T10:15:00Z",
     "nonce": "q83vEjRWeJCrze8SNFZ4kA"
   },
-  "sig": "nrwpB7MBGsQYWMgWoAeMrwATFVS7N-cLPvru6Fzac3k3tWPLVjcysOqG1IUfqKUG18g_Ok_M48pCeRL95uojzQ",
-  "bytes_b64": "cGxhbnF1ZS9jaGVja291dC92MgB7ImN1cnJlbmN5IjoiRVVSIiwiZXhwaXJlcyI6IjIwMjYtMTEtMjlUMTA6MTU6MDBaIiwiZ3JhbnQiOiJncnRfdmVjdG9yIiwibGluZXMiOlt7Iml0ZW0iOiJCbHVlIHBlbiIsInByaWNlIjoiNi4wMCIsInF1YW50aXR5IjoyfV0sIm5vbmNlIjoicTgzdkVqUldlSkNyemU4U05GWjRrQSIsIm9wIjoib3BfdmVjdG9yX3BheSIsInJlYWRfYXQiOiIyMDI2LTExLTI5VDEwOjAwOjAwWiIsInJlZiI6InBsYWNlIiwic2NhbGUiOjIsInNpdGUiOiJzaG9wLmV4YW1wbGUiLCJzaXRlX2RvbWFpbiI6InNob3AuZXhhbXBsZSIsInRlbmFudCI6InRudF92ZWN0b3IiLCJ0b3RhbCI6IjEyLjAwIiwidG90YWxfbWlub3IiOjEyMDAsInVybCI6Imh0dHBzOi8vc2hvcC5leGFtcGxlL2NoZWNrb3V0IiwidiI6InBsYW5xdWUvY2hlY2tvdXQvdjIifQ==",
+  "sig": "Frrb4X6AVlb_hK4FPnUFy_yQoWvBZTsbZMegOXscCih2MVPHFNnG4bhV8LN4AjESfmBQsIf9lsJqUeAb03zb0A",
+  "bytes_b64": "cGxhbnF1ZS9jaGVja291dC92MgB7ImN1cnJlbmN5IjoiRVVSIiwiZXhwaXJlcyI6IjIwMjYtMTEtMjlUMTA6MTU6MDBaIiwiZ3JhbnQiOiJncnRfdmVjdG9yIiwibGluZXMiOlt7Iml0ZW0iOiJCbHVlIHBlbiIsInByaWNlIjoiMTIuMDAiLCJxdWFudGl0eSI6Mn1dLCJub25jZSI6InE4M3ZFalJXZUpDcnplOFNORlo0a0EiLCJvcCI6Im9wX3ZlY3Rvcl9wYXkiLCJyZWFkX2F0IjoiMjAyNi0xMS0yOVQxMDowMDowMFoiLCJyZWYiOiJwbGFjZSIsInNjYWxlIjoyLCJzaXRlIjoic2hvcC5leGFtcGxlIiwic2l0ZV9kb21haW4iOiJzaG9wLmV4YW1wbGUiLCJ0ZW5hbnQiOiJ0bnRfdmVjdG9yIiwidG90YWwiOiIxMi4wMCIsInRvdGFsX21pbm9yIjoxMjAwLCJ1cmwiOiJodHRwczovL3Nob3AuZXhhbXBsZS9jaGVja291dCIsInYiOiJwbGFucXVlL2NoZWNrb3V0L3YyIn0=",
   "refused": [
     {
       "name": "scale_3",
@@ -51,7 +51,7 @@
         "lines": [
           {
             "item": "Blue pen",
-            "price": "6.00",
+            "price": "12.00",
             "quantity": 2
           }
         ],
@@ -68,7 +68,7 @@
         "url": "https://shop.example/checkout",
         "v": "planque/checkout/v2"
       },
-      "sig": "9n9pYT1llGq-iOIjPM5p3AiaPXrRgBrSpje3VsToxKb4PbOUpqlV-RkvhtNs0uvkagFKM4o7EcofBPaOghN8ZQ"
+      "sig": "jL8BKDJlnFwRf78dTXtjmcaCQDMSy9B_xaqZrUDTgDJrp7kKra9i1lMlGHqYkfiRAPRxBuYKyaxZNWkbyZymrQ"
     },
     {
       "name": "eur_scale_0",
@@ -81,7 +81,7 @@
         "lines": [
           {
             "item": "Blue pen",
-            "price": "6.00",
+            "price": "12.00",
             "quantity": 2
           }
         ],
@@ -98,7 +98,7 @@
         "url": "https://shop.example/checkout",
         "v": "planque/checkout/v2"
       },
-      "sig": "GONkpUI6DXxbyh8wx72DLuEpNbxlunos7TdtJgNSiMnUN5yJY-EGRYly2GGjsVYxyoU7IIG-x8AHJM3UWYCT6g"
+      "sig": "PnQIx7DCQyhraWGtYuY2Yt25Ir0AZ80dKL4XjYzPpP0P9JTAB3OGJR7UZSCcJv2tMeDn8vM__9K_zYlaXzEFtw"
     },
     {
       "name": "total_minor_off_total",
@@ -111,7 +111,7 @@
         "lines": [
           {
             "item": "Blue pen",
-            "price": "6.00",
+            "price": "12.00",
             "quantity": 2
           }
         ],
@@ -128,7 +128,7 @@
         "url": "https://shop.example/checkout",
         "v": "planque/checkout/v2"
       },
-      "sig": "hvhfSmCdYxQYjoXunX2bT6fPd9r8fTKaeoocjy5X7Dzj1viO6pb1F-cTs_hL6H_fiXNhZ6K9q1LwmLiteTASFw"
+      "sig": "kCWiZHo9LWntO3ctos8AJhcEf5w7i-Aw4qreqmmSJ0dLX5tJJKY8Dmohi6TyVpn65XSG6HeC5vJ1aHsdU9sPhg"
     },
     {
       "name": "expired",
@@ -141,7 +141,7 @@
         "lines": [
           {
             "item": "Blue pen",
-            "price": "6.00",
+            "price": "12.00",
             "quantity": 2
           }
         ],
@@ -158,7 +158,7 @@
         "url": "https://shop.example/checkout",
         "v": "planque/checkout/v2"
       },
-      "sig": "N2z7y0XwULk2BxN_JW_PRqnZ5q0Xx1SRSc7DBOh1YRqbxWnnvx3xo7Fke7X7teQzTYRPyvjHTCBWQum8Bbck9Q"
+      "sig": "jqCPkV_WJHeVRF1fP6BbkfMyp1JznM1Y5at8QeAfuZJXM9xI8GptvT399O5Xcb6kKbiIFbmpV3F8x7yb1BGMBw"
     },
     {
       "name": "expires_past_15_minutes",
@@ -171,7 +171,7 @@
         "lines": [
           {
             "item": "Blue pen",
-            "price": "6.00",
+            "price": "12.00",
             "quantity": 2
           }
         ],
@@ -188,7 +188,7 @@
         "url": "https://shop.example/checkout",
         "v": "planque/checkout/v2"
       },
-      "sig": "wXjTkYj7sikNGX1Vw1Qkbwr9xAyPn2MhTPPoh8xuUetY64FjziH9as4VydO4gcOblrrgnS4ZQLXqwWhiq7X60A"
+      "sig": "ngww6TabcVL75xheDamkRA7MFQOH6wHgrb6MZMwE4ezwbmxEpnXP2FSsjBV-fpjE1BQkGc8GLKlKtW0ILBLc0w"
     },
     {
       "name": "nonce_not_22",
@@ -201,7 +201,7 @@
         "lines": [
           {
             "item": "Blue pen",
-            "price": "6.00",
+            "price": "12.00",
             "quantity": 2
           }
         ],
@@ -218,7 +218,7 @@
         "url": "https://shop.example/checkout",
         "v": "planque/checkout/v2"
       },
-      "sig": "ped-bF2FRRgBsHweh0Owc_G_T5qil9SkHVw4wxV1M2zOd8qFo59_-zueWkAu0PgjNID5fZv1Tzl6FzZtW8ThmQ"
+      "sig": "H6XmFDwXWLE3zBcyqLPdAgsdYrcHnru1zUrT0OTfScC80SP57TV5AVi-mQxbCzY8GXEYqEhm2Z2OL2myujv_qQ"
     },
     {
       "name": "site_domain_not_the_hosts",
@@ -231,7 +231,7 @@
         "lines": [
           {
             "item": "Blue pen",
-            "price": "6.00",
+            "price": "12.00",
             "quantity": 2
           }
         ],
@@ -248,7 +248,7 @@
         "url": "https://shop.example/checkout",
         "v": "planque/checkout/v2"
       },
-      "sig": "zRRgAXq41om7u-4F_iFX-47rnbjH1G1oWjowHgcFdeDGo6hc6R9d2beWo16H0MKaUQqx7Z-gNvfXeOteGVOc3w"
+      "sig": "tbVw35HFdBUYQ3u3D4z-p_UN0EpbRh9lNSWVwtbQF_5VP6BClGCorQ3gEf3kNHc6VsaTtiRV02HWciFmH5fg4w"
     },
     {
       "name": "another_url",
@@ -261,7 +261,7 @@
         "lines": [
           {
             "item": "Blue pen",
-            "price": "6.00",
+            "price": "12.00",
             "quantity": 2
           }
         ],
@@ -278,7 +278,7 @@
         "url": "https://shop.example/checkout?step=2",
         "v": "planque/checkout/v2"
       },
-      "sig": "wihJAX6JIfO9u4oBAVU032po27TOIZNHGcp6VLURykn8PcwNFSh6F7QhJLukZ_FV0XE45wqegI0azlFIjfQJdQ"
+      "sig": "iapw0EeqYTySuwNLdvNoO_OR6eZ8jblHFYL886LZmk6C_-j2GuMstLAfb2kjuN_rRLwthQJAfNDBJv8ovflOMw"
     },
     {
       "name": "v1_decimal_total",
@@ -290,7 +290,7 @@
         "lines": [
           {
             "item": "Blue pen",
-            "price": "6.00",
+            "price": "12.00",
             "quantity": 2
           }
         ],
@@ -303,7 +303,7 @@
         "url": "https://shop.example/checkout",
         "v": "planque/checkout/v1"
       },
-      "sig": "k6bri7xAtIUiD2Ib_nkVkNOzvSLm-OBb2_H9TMlzG1UHgWwQp0exURT0kGIZz8x-aHrkxQtnoQHdSuCpGWR9iA"
+      "sig": "C1t6KEuClw_I-vF9d_KAfEV2U_wpW1T14JScM9RhbPJj7y8T56-_3rL9YDVU3rqxXOk_haf2gW8y38jVPk6Q4Q"
     },
     {
       "name": "v2_block_under_v1_label",
@@ -316,7 +316,7 @@
         "lines": [
           {
             "item": "Blue pen",
-            "price": "6.00",
+            "price": "12.00",
             "quantity": 2
           }
         ],
@@ -333,7 +333,7 @@
         "url": "https://shop.example/checkout",
         "v": "planque/checkout/v2"
       },
-      "sig": "yDDI-xw07PNV97lB1UUygRYSu0aOWwWafrWQP7uBUg4e41_9PydGGPvTmuWOVNOt_M-J3gG-BE6wERkpQ3a9OQ"
+      "sig": "BVseKsvGBOAoI329vlsYuj_i_zNDeugvrhC7x2JjGex2y5wmlu-GxGOrkIyYuZzHbdWbDN__WeMCQmTD38ltPQ"
     },
     {
       "name": "v1_block_under_v2_label",
@@ -345,7 +345,7 @@
         "lines": [
           {
             "item": "Blue pen",
-            "price": "6.00",
+            "price": "12.00",
             "quantity": 2
           }
         ],
@@ -358,7 +358,7 @@
         "url": "https://shop.example/checkout",
         "v": "planque/checkout/v1"
       },
-      "sig": "9Cwaqpz472aWocc9sm-veuyMoX-xjOFoVzuJeyby0-wQ120dHG0OM4kvIrg3D6vM9rqkKkzjagz7VvlGfn6iXg"
+      "sig": "avG1di9mlty9i80fFsx3xM7kot6fuhaIiB6i7ekD30dwqxTO3tyA4nJ9gS2xLfwOkT7GzCHjW8sCu8BVG0GcWw"
     }
   ]
 }

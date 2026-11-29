@@ -90,9 +90,9 @@ type Invocation struct {
 	// KiffClass is the call's class (K4) as KIFF was told it when the call
 	// was decided ("" for a call from before it was kept).
 	KiffClass string
-	// CheckoutPins are a pay's checkout pins as its first decision asked
-	// with them (planque/checkout/v2), or nil.
-	CheckoutPins json.RawMessage
+	// CheckoutBlock is a pay's checkout block as planque signed it at its
+	// latest describe ({block, sig}), or nil.
+	CheckoutBlock json.RawMessage
 }
 
 // Call identifies a tool call before it has a key.
@@ -202,11 +202,12 @@ func (s *Store) Pool() *pgxpool.Pool { return s.pool }
 func (s *Store) SetClock(now func() time.Time) { s.now = now }
 
 const cols = `key, tenant_id, credential_id, agent_id, tool, operation_id, args_hash, arguments,
-	state, exception_id, review_url, message, reasons, result, created_at, updated_at, hold_expires_at, tool_error, tool_outcome, no_effect_evidence, execution_binding, profile_revision, verify_evidence, connection_refusal, status_evidence, kiff_class, checkout_pins`
+	state, exception_id, review_url, message, reasons, result, created_at, updated_at, hold_expires_at, tool_error, tool_outcome, no_effect_evidence, execution_binding, profile_revision, verify_evidence, connection_refusal, status_evidence, kiff_class, checkout_block`
 
 func scan(row pgx.Row) (Invocation, error) {
 	var in Invocation
-	var args, result, pins []byte
+	var args, result []byte
+	var pins *string
 	err := row.Scan(&in.Key, &in.TenantID, &in.CredentialID, &in.AgentID, &in.Tool, &in.OperationID,
 		&in.ArgsHash, &args, &in.State, &in.ExceptionID, &in.ReviewURL, &in.Message, &in.Reasons, &result,
 		&in.CreatedAt, &in.UpdatedAt, &in.HoldExpiresAt, &in.ToolError, &in.ToolOutcome, &in.NoEffectEvidence, &in.ExecutionBinding, &in.ProfileRevision, &in.VerifyEvidence, &in.ConnectionRefusal, &in.StatusEvidence, &in.KiffClass, &pins)
@@ -215,7 +216,9 @@ func scan(row pgx.Row) (Invocation, error) {
 	}
 	in.Arguments = args
 	in.Result = result
-	in.CheckoutPins = pins
+	if pins != nil {
+		in.CheckoutBlock = json.RawMessage(*pins)
+	}
 	return in, err
 }
 
@@ -583,19 +586,20 @@ func (s *Store) RecordVerify(ctx context.Context, key string, evidence json.RawM
 	return err
 }
 
-// KeepCheckoutPins keeps a pay's checkout pins from its first decision and
-// answers the ones kept: the first wins, so every retry asks with them.
-func (s *Store) KeepCheckoutPins(ctx context.Context, key string, pins json.RawMessage) (json.RawMessage, error) {
-	if len(pins) == 0 {
-		return nil, errors.New("invocation: checkout pins are required")
+// KeepCheckoutBlock keeps a pay's checkout block from its latest describe,
+// replacing an earlier one: a retry sends it again until it expires.
+func (s *Store) KeepCheckoutBlock(ctx context.Context, key string, block json.RawMessage) error {
+	if len(block) == 0 {
+		return errors.New("invocation: a checkout block is required")
 	}
-	var kept []byte
-	err := s.pool.QueryRow(ctx, `UPDATE gateway.invocations SET checkout_pins = COALESCE(checkout_pins, $2::jsonb)
-		WHERE key = $1 RETURNING checkout_pins`, key, []byte(pins)).Scan(&kept)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return nil, ErrNotFound
+	tag, err := s.pool.Exec(ctx, `UPDATE gateway.invocations SET checkout_block = $2 WHERE key = $1`, key, string(block))
+	if err != nil {
+		return err
 	}
-	return kept, err
+	if tag.RowsAffected() == 0 {
+		return ErrNotFound
+	}
+	return nil
 }
 
 func (s *Store) BindExecution(ctx context.Context, key string, binding json.RawMessage) (bool, error) {

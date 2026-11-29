@@ -567,3 +567,37 @@ func TestACheckoutNonceIsOnePays(t *testing.T) {
 		t.Fatalf("a day later, dropped: %v", err)
 	}
 }
+
+// Two calls racing for one nonce: the same op's both take it, and of two ops
+// exactly one does; the other is told it's taken, never left without an answer.
+func TestARaceForANonceAnswersBothCalls(t *testing.T) {
+	s, _ := testStore(t)
+	ctx := context.Background()
+	for i := 0; i < 50; i++ {
+		tenant := "t_race_" + strings.ToLower(NewCaseID())
+		for _, ops := range [][2]string{{"op-a", "op-a"}, {"op-a", "op-b"}} {
+			var wg sync.WaitGroup
+			errs := make([]error, 2)
+			for j, op := range ops {
+				wg.Add(1)
+				go func() {
+					defer wg.Done()
+					errs[j] = s.TakeNonce(ctx, tenant, fmt.Sprintf("nonce-%d-%s", i, ops[1]), op)
+				}()
+			}
+			wg.Wait()
+			taken := 0
+			for _, err := range errs {
+				switch {
+				case err == nil:
+					taken++
+				case !errors.Is(err, ErrNonceTaken):
+					t.Fatalf("round %d %v: %v", i, ops, err)
+				}
+			}
+			if want := map[bool]int{true: 2, false: 1}[ops[0] == ops[1]]; taken != want {
+				t.Fatalf("round %d %v: %d took it, want %d", i, ops, taken, want)
+			}
+		}
+	}
+}

@@ -46,7 +46,7 @@ func (g *Gateway) describesPay(t Tool) bool {
 
 // describePay gets planque's signed checkout block for the pay in, or why it
 // can't be had: then the pay is refused, and nothing is decided or bought.
-func (a *agent) describePay(ctx context.Context, t Tool, in invocation.Invocation) (json.RawMessage, string) {
+func (a *agent) describePay(ctx context.Context, t Tool, in invocation.Invocation, again string) (json.RawMessage, string) {
 	var args struct {
 		URL string `json:"url"`
 		Ref string `json:"ref"`
@@ -54,7 +54,12 @@ func (a *agent) describePay(ctx context.Context, t Tool, in invocation.Invocatio
 	if json.Unmarshal(in.Arguments, &args) != nil || args.URL == "" || args.Ref == "" {
 		return nil, "a pay names its checkout's page and the control it clicks"
 	}
+	// A describe again (a held pay whose block expired) is its own decision,
+	// under its own permit: "<call>:describe:<again>".
 	id := in.Key + ":describe"
+	if again != "" {
+		id += ":" + again
+	}
 	// checkout_describe binds the describe in its permit: planque's describe
 	// requires it equal to the header, and a planque without one refuses it
 	// as an argument it doesn't know, so a describe is never run as a pay.
@@ -152,4 +157,42 @@ func checkoutPins(signed json.RawMessage) []VendorPin {
 		return nil
 	}
 	return []VendorPin{{Path: PinCheckoutTotal, Value: strconv.FormatInt(*s.Block.TotalMinor, 10)}, {Path: PinCheckoutCurrency, Value: s.Block.Currency}}
+}
+
+// heldPayBlock is the checkout block a held pay is decided again with: the
+// one kept on the call while it holds, else a fresh describe, kept in its
+// place; or why there's none.
+func (a *agent) heldPayBlock(ctx context.Context, t Tool, in invocation.Invocation) (json.RawMessage, string) {
+	now := a.g.now()
+	if len(in.CheckoutBlock) > 0 && !blockExpired(in.CheckoutBlock, now) {
+		return in.CheckoutBlock, ""
+	}
+	block, why := a.describePay(ctx, t, in, strconv.FormatInt(now.UnixNano(), 36))
+	if why != "" {
+		return nil, why
+	}
+	if err := a.g.Store.KeepCheckoutBlock(ctx, in.Key, block); err != nil {
+		return nil, "KIFF couldn't keep the checkout's read for this pay"
+	}
+	return block, ""
+}
+
+// blockExpired says a signed block ({block, sig}) no longer holds at now: past
+// its expires (v2), or 15 minutes after its read (v1). One that can't be read
+// has expired.
+func blockExpired(signed json.RawMessage, now time.Time) bool {
+	var s struct {
+		Block struct {
+			ReadAt  time.Time  `json:"read_at"`
+			Expires *time.Time `json:"expires"`
+		} `json:"block"`
+	}
+	if json.Unmarshal(signed, &s) != nil || s.Block.ReadAt.IsZero() {
+		return true
+	}
+	until := s.Block.ReadAt.Add(15 * time.Minute)
+	if s.Block.Expires != nil {
+		until = *s.Block.Expires
+	}
+	return !now.Before(until)
 }

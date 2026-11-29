@@ -365,6 +365,25 @@ func TestAV2NonceIsTakenWhenItsPayIsReleased(t *testing.T) {
 	if o, resp, stop := h.openPurchase(context.Background(), id, prop("op-c"), pay, v2("op-c")); stop || !o.decided || f.nonces["AAECAwQFBgcICQoLDA0ODw"] != "op-c" {
 		t.Fatalf("approved, then released: %+v %+v %v", o, resp, f.nonces)
 	}
+	// Released late: the gateway described the pay again on a fresh read, with a new nonce. The same total is
+	// released and takes it; a total the page changed since the owner approved is refused, nothing bought.
+	again := func(edit func(map[string]any)) json.RawMessage {
+		return signUnder(t, key, planqueCheckoutLabelV2, checkoutBody("t1", "op-c", func(b map[string]any) {
+			b["v"], b["total_minor"], b["scale"], b["site_domain"], b["expires"], b["nonce"] = planqueCheckoutLabelV2, 8420, 2, "papeterie-lumiere.example", exp, "BBECAwQFBgcICQoLDA0ODw"
+			if edit != nil {
+				edit(b)
+			}
+		}))
+	}
+	if o, resp, stop := h.openPurchase(context.Background(), id, prop("op-c"), pay, again(nil)); stop || !o.decided || f.nonces["BBECAwQFBgcICQoLDA0ODw"] != "op-c" {
+		t.Fatalf("released late, the page unchanged: %+v %+v %v", o, resp, f.nonces)
+	}
+	moved := again(func(b map[string]any) { b["shipping"], b["total"], b["total_minor"] = "10.50", "85.20", 8520 })
+	morePins := *pay
+	morePins.Pins = []permit.Pin{{Path: pinCheckoutTotal, Value: "8520"}, {Path: pinCheckoutCurrency, Value: "EUR"}}
+	if o, resp, stop := h.openPurchase(context.Background(), id, prop("op-c"), &morePins, moved); !stop || o != nil || resp.Reasons[0] != reasonPurchaseCheckout {
+		t.Fatalf("released late, the total changed: %v %+v", stop, resp)
+	}
 }
 
 // A v2 pay's permit carries the amount it pays, as the gateway pinned it from the block: the case's total and currency,
@@ -460,6 +479,21 @@ func TestPlanquesV2VectorIsReadAsPlanqueSignsIt(t *testing.T) {
 	b, why := checkoutBlockOf(travel(v.Block, v.Sig), verify, true)
 	if why != "" || b.Check(v.Pay.Tenant, v.Pay.Op, v.Now) != nil || !samePage(args, b) || b.Grant != v.Pay.Grant {
 		t.Fatalf("the vector's block: %q %v", why, b.Check(v.Pay.Tenant, v.Pay.Op, v.Now))
+	}
+	// Its lines add up to its total (a line's price is the line's total), so it opens a case, counted by total_minor.
+	// The vector names no merchant or delivery address, which a real describe carries and a case needs: given here.
+	read := b.Read()
+	if read.Delivery.Line1 == "" {
+		read.Delivery = purchase.Address{Name: "Vector", Line1: "1 rue Test", PostalCode: "75001", City: "Paris", Country: "FR"}
+	}
+	if read.Name == "" {
+		read.Name, read.Country = "Shop", "FR"
+	}
+	c, err := purchase.FromCheckout(purchase.Opening{Tenant: v.Pay.Tenant, Agent: "agt_vector", Checkout: b.URL, Request: b.Ref,
+		Payer: purchase.Payer{Kind: "account", ID: v.Pay.Tenant}}, read, purchase.CardRule{Card: purchase.CardRef{ID: "card", Version: 1},
+		Mode: "ask_each_time", Categories: []string{"stationery_stores_office_and_school_supply_stores"}})
+	if err != nil || b.TotalMinor == nil || c.Price.Total != *b.TotalMinor {
+		t.Fatalf("the vector's block opens no case: %v %+v", err, c.Price)
 	}
 	for _, r := range v.Refused {
 		// Refused with v1 still read too: the label binding holds on its own, not only through v2-only.
