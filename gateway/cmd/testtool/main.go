@@ -110,11 +110,11 @@ func (r *refunds) ListTools(context.Context) ([]mcp.Tool, error) {
 		{Name: "browse_pay", Description: "Pay a checkout read before",
 			InputSchema: json.RawMessage(`{"type":"object","properties":{"url":{"type":"string"},"ref":{"type":"string"},"planque_op":{"type":"string"}},"required":["url","ref"]}`)},
 		{Name: "browse_open", Description: "Open a page on a granted site",
-			InputSchema: json.RawMessage(`{"type":"object","properties":{"url":{"type":"string"},"order":{"type":"string"}},"required":["url"]}`)},
+			InputSchema: json.RawMessage(`{"type":"object","properties":{"url":{"type":"string"},"order":{"type":"string"},"planque_op":{"type":"string"}},"required":["url"]}`)},
 		{Name: "browse_read", Description: "Read the page already open", Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
 			InputSchema: json.RawMessage(`{"type":"object","properties":{"order":{"type":"string"}}}`)},
 		{Name: "browse_checkout", Description: "Open a site's checkout page",
-			InputSchema: json.RawMessage(`{"type":"object","properties":{"url":{"type":"string"},"order":{"type":"string"}},"required":["url"]}`)},
+			InputSchema: json.RawMessage(`{"type":"object","properties":{"url":{"type":"string"},"order":{"type":"string"},"planque_op":{"type":"string"}},"required":["url"]}`)},
 		{Name: "get_client_invoice", Description: "Read a client invoice", Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
 			InputSchema: json.RawMessage(`{"type":"object","properties":{"id":{"type":"string"},"idempotency_key":{"type":"string"}},"required":["id"]}`)},
 		{Name: "get_client", Description: "Read a client", Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
@@ -202,9 +202,31 @@ func (r *refunds) CallTool(_ context.Context, name string, args json.RawMessage)
 		label = "Refund #%d issued: %s"
 	case "quote":
 		label = "Quote #%d: %s"
-	case "browse_open", "browse_read", "browse_checkout":
+	case "browse_open", "browse_read":
 		// A browser's tools as a sealed connection names them, for the classes' end-to-end test.
 		label = "Page #%d: %s"
+	case "browse_checkout":
+		// A checkout page as planque reads it: its total, which a pay's amount lookup reads (in cents too, as KIFF counts
+		// a lookup's amount). 5.00 at a "cheap" address, 12.00 at any other on the listed site; an address off it is
+		// refused, as planque refuses a site it doesn't list.
+		n := r.n.Add(1)
+		var c struct {
+			URL string `json:"url"`
+		}
+		_ = json.Unmarshal(args, &c)
+		log.Printf("call %d: browse_checkout %s", n, args)
+		if !strings.HasPrefix(c.URL, "https://shop.example/") {
+			return mcp.TextResult("browser_site_unlisted: "+c.URL+" isn't on this connection's sites", true), nil
+		}
+		total, cents := "12.00", 1200
+		if strings.Contains(c.URL, "cheap") {
+			total, cents = "5.00", 500
+		}
+		out, _ := json.Marshal(map[string]any{"url": c.URL, "total": total, "total_cents": cents, "currency": "EUR"})
+		return mcp.TextResult(string(out), false), nil
+	case "browse_pay":
+		// A pay with no checkout key: a browser's pay whose amount KIFF looked up on its checkout.
+		label = "Paid #%d: %s"
 	default:
 		return nil, mcp.UnknownTool(name)
 	}

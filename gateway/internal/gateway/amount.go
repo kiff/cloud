@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"maps"
 	"math"
+	"slices"
 
 	"github.com/kiff/cloud/gateway/internal/invocation"
 )
@@ -48,6 +49,17 @@ func (l UnitLookup) ValidAmount(t Tool) string {
 	return ""
 }
 
+// checksAmount is whether read may give t its amount: a read-only tool that is no browser tool (each of those opens the
+// page at its address), or, the one exception, a browser's pay reading its own checkout page, by their exact names at
+// the vendor. The checkout opens a page, so it's a write, and it's still called through callTool: its Card decides it
+// as any call of it, at the pay call's own address, and held or refused, the pay has no amount and isn't sent.
+func checksAmount(t, read Tool) bool {
+	if t.classedName() == "browse_pay" && read.classedName() == "browse_checkout" {
+		return true
+	}
+	return read.ReadOnly && !slices.Contains(browseWrites, read.classedName())
+}
+
 // readAmount is the amount t's AmountLookup reads for the call's resource
 // (params, as Tool.params made them), or why it couldn't. The read gets the
 // call's own arguments both tools' schemas declare, as a unit lookup's does.
@@ -55,7 +67,7 @@ func (a *agent) readAmount(ctx context.Context, t Tool, params map[string]any, c
 	l := t.AmountLookup
 	resource, _ := params[t.ResourceArg].(string)
 	read, err := a.tool(ctx, l.Tool)
-	if err != nil || !read.ReadOnly || read.UpstreamURL != t.UpstreamURL || read.Mode != t.Mode || read.Audience != t.Audience {
+	if err != nil || !checksAmount(t, read) || read.UpstreamURL != t.UpstreamURL || read.Mode != t.Mode || read.Audience != t.Audience {
 		return 0, "the read set up to check it, " + l.Tool + ", isn't a read on the same connection"
 	}
 	// The read is called through callTool, which would run its own lookups:

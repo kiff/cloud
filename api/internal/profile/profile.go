@@ -435,7 +435,7 @@ func (p Profile) validateOp(o Operation, byTool map[string]Operation) error {
 		return errors.New("only records_money or moves_money has an amount")
 	}
 	if a := o.Amount; a != nil {
-		if err := validateAmount(*a, byTool); err != nil {
+		if err := validateAmount(*a, byTool, p.browserPay(o)); err != nil {
 			return err
 		}
 	}
@@ -565,7 +565,7 @@ func RecordURL(template, resource string) string {
 	return strings.ReplaceAll(template, RecordPlaceholder, url.PathEscape(resource))
 }
 
-func validateAmount(a Amount, byTool map[string]Operation) error {
+func validateAmount(a Amount, byTool map[string]Operation, browserPay bool) error {
 	switch a.From {
 	case "argument":
 		if a.Arg == "" || a.Path != "" || a.Read != nil {
@@ -579,7 +579,11 @@ func validateAmount(a Amount, byTool map[string]Operation) error {
 		if a.Read == nil || a.Arg != "" || a.Path != "" {
 			return errors.New("an amount from a read names only its read")
 		}
-		if err := readOf(a.Read.Tool, a.Read.Args, byTool); err != nil {
+		check := readOf
+		if browserPay {
+			check = checkoutOf
+		}
+		if err := check(a.Read.Tool, a.Read.Args, byTool); err != nil {
 			return fmt.Errorf("amount.read: %w", err)
 		}
 		if !pathExpr.MatchString(a.Read.Path) {
@@ -721,6 +725,38 @@ func readOf(tool string, args map[string]string, byTool map[string]Operation) er
 	if o.Kind != "read" {
 		return fmt.Errorf("%s is a write; only a read can check", tool)
 	}
+	return argsOf(args)
+}
+
+// browserEntry is the reviewed catalog entry of a browser's tools, and browserName one of its tools as the connection
+// server names it for a grant: the browser's own name, alone or with the grant's four-letter mark.
+var (
+	browserEntry = regexp.MustCompile(`^browser@[0-9]+$`)
+	browserMark  = `(_[a-z0-9]{4})?$`
+	browserPayOp = regexp.MustCompile(`^browse_pay` + browserMark)
+	checkoutOp   = regexp.MustCompile(`^browse_checkout` + browserMark)
+)
+
+// browserPay is whether o is the reviewed browser entry's pay: the one operation whose amount may be checked by a
+// write, its checkout page, which opens the page it reads.
+func (p Profile) browserPay(o Operation) bool {
+	return p.Source == "catalog" && browserEntry.MatchString(p.CatalogEntry) && browserPayOp.MatchString(o.Tool) && o.Effect == EffectMovesMoney
+}
+
+// checkoutOf is readOf for a browser pay's amount: a read, or its own checkout, which opens the page at the pay's
+// address to read it (opens_pages). No other write, and no other browser tool, checks an amount.
+func checkoutOf(tool string, args map[string]string, byTool map[string]Operation) error {
+	if o, ok := byTool[tool]; ok && o.Kind == "write" {
+		if o.Effect != EffectOpensPages || !checkoutOp.MatchString(tool) {
+			return fmt.Errorf("%s is a write; only a read, or the browser's own checkout, can check a pay's amount", tool)
+		}
+		return argsOf(args)
+	}
+	return readOf(tool, args, byTool)
+}
+
+// argsOf checks a check's arguments: each a value, or a reference to the call's arguments or the read's result.
+func argsOf(args map[string]string) error {
 	keys := make([]string, 0, len(args))
 	for k := range args {
 		keys = append(keys, k)

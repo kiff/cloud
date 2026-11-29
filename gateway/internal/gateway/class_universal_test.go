@@ -164,3 +164,28 @@ func TestUniversalTenants(t *testing.T) {
 		t.Error("the set")
 	}
 }
+
+// A browser pay's amount is read on its own checkout page, a write: the one lookup through a tool that isn't a
+// read, by exact vendor names. No other browser tool gives an amount, read-only mark or not.
+func TestOnlyAPaysCheckoutGivesItsAmountAmongWrites(t *testing.T) {
+	pay := Tool{Name: "browse_pay_aaa1", VendorTool: "browse_pay"}
+	for _, c := range []struct {
+		t, read Tool
+		want    bool
+	}{
+		{pay, Tool{Name: "browse_checkout_aaa1", VendorTool: "browse_checkout"}, true},
+		{Tool{Name: "pay_s", UpstreamTool: "browse_pay"}, Tool{Name: "checkout_s", UpstreamTool: "browse_checkout"}, true},
+		{pay, Tool{Name: "order_details", ReadOnly: true}, true},
+		{pay, Tool{Name: "browse_read_aaa1", VendorTool: "browse_read", ReadOnly: true}, false},
+		{pay, Tool{Name: "browse_open_aaa1", VendorTool: "browse_open"}, false},
+		{pay, Tool{Name: "x", VendorTool: "browse_checkout_and_buy"}, false},
+		{Tool{Name: "refund", VendorTool: "refund"}, Tool{Name: "browse_checkout_aaa1", VendorTool: "browse_checkout"}, false},
+		{Tool{Name: "refund", VendorTool: "refund"}, Tool{Name: "browse_checkout_aaa1", VendorTool: "browse_checkout", ReadOnly: true}, false},
+		{Tool{Name: "refund", VendorTool: "refund"}, Tool{Name: "order_details", ReadOnly: true}, true},
+		{Tool{Name: "refund", VendorTool: "refund"}, Tool{Name: "update_order"}, false},
+	} {
+		if got := checksAmount(c.t, c.read); got != c.want {
+			t.Errorf("%s ← %s: %v, want %v", c.t.classedName(), c.read.classedName(), got, c.want)
+		}
+	}
+}
