@@ -1,0 +1,229 @@
+package gateway_test
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/kiff/cloud/gateway/internal/gateway"
+	"github.com/kiff/cloud/gateway/internal/kiffapi"
+	"github.com/kiff/cloud/gateway/internal/mcp"
+)
+
+// purchaseAPI is KIFF for a case's execution: the pay's decision names its
+// case, and each execution route answers as KIFF would for that case.
+type purchaseAPI struct {
+	*fakeAPI
+	mu        sync.Mutex
+	steps     []string
+	noCard    bool
+	submitted []string
+	pulled    []kiffapi.PurchasePulled
+	verdict   string
+	// pulledOnce hears each pull KIFF is told of, so a test waits for the
+	// pull's goroutine instead of sleeping.
+	pulledOnce chan struct{}
+}
+
+func (p *purchaseAPI) Decide(ctx context.Context, key string, prop kiffapi.Proposal) (kiffapi.Decision, error) {
+	d, err := p.fakeAPI.Decide(ctx, key, prop)
+	if err == nil && d.Outcome == "allowed" && !strings.HasSuffix(prop.ID, ":describe") && prop.ActionName == "browse_pay" {
+		d.Purchase = &kiffapi.PurchaseRef{CaseID: "pc_" + prop.ID[:6], Version: 1, Digest: "sha256:x"}
+	}
+	return d, err
+}
+func (p *purchaseAPI) step(s string) { p.mu.Lock(); p.steps = append(p.steps, s); p.mu.Unlock() }
+func (p *purchaseAPI) PurchaseLease(_ context.Context, _, _ string, _ int, holder string) (kiffapi.PurchaseLease, error) {
+	p.step("lease:" + holder)
+	return kiffapi.PurchaseLease{State: "executing"}, nil
+}
+func (p *purchaseAPI) PurchaseCardPermit(_ context.Context, _, _ string, _ int, holder string) (kiffapi.PurchaseCall, error) {
+	p.step("card-permit")
+	if p.noCard {
+		return kiffapi.PurchaseCall{}, errors.New("the owner didn't approve this case")
+	}
+	return kiffapi.PurchaseCall{Arguments: json.RawMessage(`{"case":{"case_id":"pc"},"digest":"d"}`), Permit: "permit-card-" + holder}, nil
+}
+func (p *purchaseAPI) PurchaseCard(_ context.Context, _, _ string, _ int, _, card string) error {
+	p.step("card:" + card)
+	return nil
+}
+func (p *purchaseAPI) PurchasePay(_ context.Context, _, _ string, _ int, holder string) (kiffapi.PurchaseCall, error) {
+	p.step("pay-permit")
+	args, _ := json.Marshal(map[string]any{"url": "https://shop.example/checkout", "ref": "c7", "planque_op": holder + ":pay",
+		"purchase": map[string]any{"lease": map[string]any{"holder": holder}, "card_id": "ic_made"}})
+	return kiffapi.PurchaseCall{Arguments: args, Permit: "permit-pay-" + holder}, nil
+}
+func (p *purchaseAPI) PurchaseSubmitted(_ context.Context, _, _ string, _ int, holder, grant, assignment string) error {
+	p.mu.Lock()
+	p.submitted = append(p.submitted, holder+"|"+grant+"|"+assignment)
+	p.mu.Unlock()
+	return nil
+}
+func (p *purchaseAPI) PurchasePulled(_ context.Context, _ string, s kiffapi.PurchaseSubmission, pl kiffapi.PurchasePulled) (string, error) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.pulled = append(p.pulled, pl)
+	select {
+	case p.pulledOnce <- struct{}{}:
+	default:
+	}
+	return p.verdict, nil
+}
+
+// relayTool is planque: its tools, and its relay methods for KIFF.
+type relayTool struct {
+	*fakeTool
+	mu      sync.Mutex
+	methods []string
+	permits []string
+	holders []string
+}
+
+func (r *relayTool) CallMethod(ctx context.Context, _, _, method string, params any) (json.RawMessage, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.methods = append(r.methods, method)
+	r.permits = append(r.permits, mcp.CallHeader(ctx, gateway.PermitHeader))
+	switch method {
+	case "planque/issue_card":
+		return json.RawMessage(`{"card_id":"ic_made"}`), nil
+	case "planque/purchase_result":
+		b, _ := json.Marshal(params)
+		var p struct{ Holder string }
+		_ = json.Unmarshal(b, &p)
+		r.holders = append(r.holders, p.Holder)
+		return json.RawMessage(`{"outcome":"ordered","last4":"4242","order_ref":"A-1"}`), nil
+	}
+	return nil, &mcp.RPCError{Code: -32601, Message: "method not found"}
+}
+
+// relayed is what the relay was asked so far, copied under its lock: the pull's
+// goroutine may still be asking.
+func (r *relayTool) relayed() (methods, permits, holders []string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return append([]string(nil), r.methods...), append([]string(nil), r.permits...), append([]string(nil), r.holders...)
+}
+
+func purchaseRig(t *testing.T) (*rig, *purchaseAPI, *relayTool) {
+	t.Helper()
+	r := payRig(t, true)
+	api := &purchaseAPI{fakeAPI: r.api, verdict: "ordered", pulledOnce: make(chan struct{}, 8)}
+	rt := &relayTool{fakeTool: r.tool}
+	r.gw.API, r.gw.Forward = api, rt
+	r.gw.PurchasePulls = []time.Duration{0}
+	answer, _ := json.Marshal(map[string]any{"content": []map[string]any{{"type": "text", "text": "submitted"}},
+		"structuredContent": map[string]any{"submitted": true, "assignment": "as_1"}})
+	r.tool.answer = answer
+	return r, api, rt
+}
+
+// Invariant: an approved pay that opened a purchase's case is executed from the case, never sent as the taf wrote it
+// Category: authority
+// Attack: the approved pay goes to planque with the taf's arguments, or with a card or purchase the case didn't give
+// Refused: the gateway leases the case under the pay's own call, gets the card made with KIFF's case-minted permit, records it, and sends only the pay KIFF minted from the case under its permit; the taf's own pay is never sent
+func TestAnApprovedPayIsExecutedFromItsCase(t *testing.T) {
+	r, api, rt := purchaseRig(t)
+	call := r.callNamed(t, "browse_pay", map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-buy"})
+	key, _ := call["invocation"].(string)
+	if key == "" {
+		t.Fatalf("no invocation: %v", call)
+	}
+	// The pull runs on its own goroutine once the pay is submitted: wait for it, then read what everyone was asked.
+	select {
+	case <-api.pulledOnce:
+	case <-time.After(5 * time.Second):
+		t.Fatal("the pay was never pulled")
+	}
+	methods, permits, holders := rt.relayed()
+	api.mu.Lock()
+	defer api.mu.Unlock()
+	want := []string{"lease:" + key, "card-permit", "card:ic_made", "pay-permit"}
+	if strings.Join(api.steps, ",") != strings.Join(want, ",") {
+		t.Fatalf("steps: %v", api.steps)
+	}
+	if len(methods) < 1 || methods[0] != "planque/issue_card" || permits[0] != "permit-card-"+key {
+		t.Fatalf("the card: %v %v", methods, permits)
+	}
+	// Sent: the describe, then the case's pay only, under its own permit.
+	if len(r.tool.tools) != 2 || r.tool.tools[1] != "browse_pay" || r.tool.permits[1] != "permit-pay-"+key {
+		t.Fatalf("sent: %v %v", r.tool.tools, r.tool.permits)
+	}
+	sent := r.tool.calls[1]
+	if sent["planque_op"] != key+":pay" || sent["purchase"] == nil {
+		t.Fatalf("the pay sent: %v", sent)
+	}
+	if len(api.submitted) != 1 || api.submitted[0] != key+"|grt_1|as_1" {
+		t.Fatalf("submitted: %v", api.submitted)
+	}
+	// The pull, with the case's own holder, reported to KIFF.
+	if len(holders) != 1 || holders[0] != key || len(api.pulled) != 1 || api.pulled[0].Outcome != "ordered" {
+		t.Fatalf("pulled: holders %v, %v", holders, api.pulled)
+	}
+}
+
+// Invariant: a purchase KIFF mints no card for is never paid
+// Category: authority
+// Attack: a case Card limits decided (no owner approval) goes on to planque's pay
+// Refused: no card permit, so no card, no pay permit, and nothing sent but the describe
+func TestAPurchaseWithNoCardPermitIsNotPaid(t *testing.T) {
+	r, api, rt := purchaseRig(t)
+	api.noCard = true
+	call := r.callNamed(t, "browse_pay", map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-buy"})
+	if call["state"] != "failed" || call["sent"] != "no" {
+		t.Fatalf("the call: %v", call)
+	}
+	if len(rt.methods) != 0 || len(r.tool.tools) != 1 || strings.Contains(strings.Join(api.steps, ","), "pay-permit") {
+		t.Fatalf("went on: methods %v, sent %v, steps %v", rt.methods, r.tool.tools, api.steps)
+	}
+}
+
+// Invariant: the gateway never forwards a permit a taf supplied
+// Category: authority
+// Attack: a taf that minted a case's pay permit with its own key sends it as a header on its call, so the gateway carries it to planque
+// Refused: the permit header planque gets is only the one KIFF answered for this call; a taf's own header never travels
+func TestATafsOwnPermitHeaderIsNeverForwarded(t *testing.T) {
+	r, _, rt := purchaseRig(t)
+	r.headers = map[string]string{gateway.PermitHeader: "taf-minted-permit", "KIFF-Checkout-Describe": "taf-op"}
+	r.callNamed(t, "browse_pay", map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-hdr"})
+	for i, p := range r.tool.permits {
+		if p == "taf-minted-permit" {
+			t.Errorf("call %d carried the taf's permit", i)
+		}
+	}
+	for i, d := range r.tool.payDescribes {
+		if d == "taf-op" {
+			t.Errorf("call %d carried the taf's describe header", i)
+		}
+	}
+	rt.mu.Lock()
+	defer rt.mu.Unlock()
+	for i, p := range rt.permits {
+		if p == "taf-minted-permit" {
+			t.Errorf("relay method %d carried the taf's permit", i)
+		}
+	}
+}
+
+// Invariant: with purchases on, a pay that can't be a purchase case is never sent
+// Category: authority
+// Attack: browse_pay connected sealed (no permit) is decided as a plain money call and, once approved, sent straight to the shop with no case, no card of KIFF's and no planque check
+// Refused: the call is refused before anything is recorded, decided, held or sent; with purchases off it's decided as any call
+func TestASealedPayIsRefusedWithPurchasesOn(t *testing.T) {
+	r, api, rt := purchaseRig(t)
+	sealed := browsePayTool
+	sealed.Mode, sealed.Audience = gateway.ModeSealed, ""
+	r.gw.Catalog = catalog{sealed}
+	call := r.callNamed(t, "browse_pay", map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-sealed"})
+	if call["state"] != "refused" || call["sent"] != "no" {
+		t.Fatalf("the sealed pay: %v", call)
+	}
+	if len(r.tool.tools) != 0 || len(rt.methods) != 0 || len(api.steps) != 0 || len(api.permits) != 0 {
+		t.Fatalf("went on: sent %v, relay %v, steps %v, permits %v", r.tool.tools, rt.methods, api.steps, api.permits)
+	}
+}

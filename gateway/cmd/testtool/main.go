@@ -28,6 +28,7 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -44,6 +45,11 @@ type refunds struct {
 	// they're for. Nil: no browse_pay.
 	checkoutKey *ecdsa.PrivateKey
 	tenant      string
+	// cards, purchases and pulls count planque's card made on the relay,
+	// pays that carried a purchase, and pulls of a pay's outcome.
+	cards, purchases, pulls atomic.Int64
+	// run names this process in the card ids it makes.
+	run string
 	// v2 signs planque/checkout/v2 blocks (the total in minor units, the
 	// site's domain, an expiry, a nonce) instead of v1, except for the ref
 	// "v1". Refs named for a fault sign a block with that fault.
@@ -59,9 +65,10 @@ type call struct {
 func (c call) CallTool(ctx context.Context, name string, args json.RawMessage) (json.RawMessage, error) {
 	if name == "browse_pay" && c.checkoutKey != nil {
 		var a struct {
-			URL      string `json:"url"`
-			Ref      string `json:"ref"`
-			Describe string `json:"checkout_describe"`
+			URL      string          `json:"url"`
+			Ref      string          `json:"ref"`
+			Describe string          `json:"checkout_describe"`
+			Purchase json.RawMessage `json:"purchase"`
 		}
 		_ = json.Unmarshal(args, &a)
 		// As planque's describe: the argument and the header name the same
@@ -72,6 +79,13 @@ func (c call) CallTool(ctx context.Context, name string, args json.RawMessage) (
 		}
 		n := c.n.Add(1)
 		log.Printf("call %d: browse_pay %s (describe %q)", n, args, c.describe)
+		if c.describe == "" && len(a.Purchase) > 0 {
+			// As planque-pay: a case's pay is submitted, its outcome pulled later.
+			c.purchases.Add(1)
+			out, _ := json.Marshal(map[string]any{"content": []any{map[string]any{"type": "text", "text": "Submitted."}},
+				"structuredContent": map[string]any{"submitted": true, "assignment": fmt.Sprintf("as_e2e_%d", n)}})
+			return out, nil
+		}
 		if c.describe == "" {
 			return mcp.TextResult(fmt.Sprintf("Paid #%d: %s", n, a.Ref), false), nil
 		}
@@ -325,6 +339,46 @@ func (r *refunds) loseResponse(next http.Handler, token string) http.Handler {
 	})
 }
 
+// relayMethods answers planque's relay methods for KIFF's gateway, which
+// aren't tools: planque/issue_card (only with a permit header) and
+// planque/purchase_result. Everything else goes on to the MCP server.
+func (r *refunds) relayMethods(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		if req.Method != http.MethodPost {
+			next.ServeHTTP(w, req)
+			return
+		}
+		body, _ := io.ReadAll(io.LimitReader(req.Body, 1<<20))
+		req.Body = io.NopCloser(bytes.NewReader(body))
+		var m struct {
+			ID     json.RawMessage `json:"id"`
+			Method string          `json:"method"`
+		}
+		_ = json.Unmarshal(body, &m)
+		answer := func(result any) {
+			w.Header().Set("Content-Type", "application/json")
+			_ = json.NewEncoder(w).Encode(map[string]any{"jsonrpc": "2.0", "id": m.ID, "result": result})
+		}
+		switch m.Method {
+		case "planque/issue_card":
+			if req.Header.Get("KIFF-Permit") == "" {
+				w.Header().Set("Content-Type", "application/json")
+				_ = json.NewEncoder(w).Encode(map[string]any{"jsonrpc": "2.0", "id": m.ID, "error": map[string]any{"code": -32003, "message": "no permit"}})
+				return
+			}
+			n := r.cards.Add(1)
+			log.Printf("card %d made on the relay", n)
+			// Card ids are unique across runs on one database, as Stripe's are.
+			answer(map[string]string{"card_id": fmt.Sprintf("ic_e2e_%s_%d", r.run, n)})
+		case "planque/purchase_result":
+			r.pulls.Add(1)
+			answer(map[string]string{"outcome": "ordered", "last4": "4242", "order_ref": "E2E-1"})
+		default:
+			next.ServeHTTP(w, req)
+		}
+	})
+}
+
 func main() {
 	addr := flag.String("addr", "127.0.0.1:8383", "listen address")
 	token := flag.String("token", "", "bearer token callers must present; empty accepts any caller")
@@ -332,7 +386,7 @@ func main() {
 	tenant := flag.String("tenant", "", "the account browse_pay's blocks are for")
 	checkoutV2 := flag.Bool("checkout-v2", false, "sign planque/checkout/v2 blocks (the ref v1 still signs v1)")
 	flag.Parse()
-	h := &refunds{tenant: *tenant, v2: *checkoutV2}
+	h := &refunds{tenant: *tenant, v2: *checkoutV2, run: strconv.FormatInt(time.Now().UnixNano(), 36)}
 	if *checkoutKey != "" {
 		der, err := base64.RawURLEncoding.DecodeString(*checkoutKey)
 		if err != nil {
@@ -351,7 +405,8 @@ func main() {
 	// agent was told.
 	mux.HandleFunc("GET /calls", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(map[string]int64{"calls": h.n.Load(), "sent": h.sent.Load()})
+		_ = json.NewEncoder(w).Encode(map[string]int64{"calls": h.n.Load(), "sent": h.sent.Load(),
+			"cards": h.cards.Load(), "purchases": h.purchases.Load(), "pulls": h.pulls.Load()})
 	})
 	// POST /clients/{id}/email?value=… changes a client's address on file.
 	mux.HandleFunc("POST /clients/{id}/email", func(w http.ResponseWriter, r *http.Request) {
@@ -377,14 +432,14 @@ func main() {
 		inv["total_amount"] = map[string]any{"value": r.URL.Query().Get("value"), "currency": "EUR"}
 		w.WriteHeader(http.StatusNoContent)
 	})
-	mux.Handle("/", h.loseResponse(&mcp.Server{Name: "testtool", Version: "1",
+	mux.Handle("/", h.relayMethods(h.loseResponse(&mcp.Server{Name: "testtool", Version: "1",
 		Auth: func(r *http.Request) (mcp.Handler, error) {
 			if *token != "" && r.Header.Get("Authorization") != "Bearer "+*token {
 				log.Printf("refused a caller without the token")
 				return nil, errors.New("bad token")
 			}
 			return call{refunds: h, describe: r.Header.Get("KIFF-Checkout-Describe")}, nil
-		}}, *token))
+		}}, *token)))
 	log.Printf("testtool listening on %s", *addr)
 	log.Fatal(http.ListenAndServe(*addr, mux))
 }

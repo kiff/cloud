@@ -46,6 +46,7 @@ type PurchaseOpener interface {
 	Decide(ctx context.Context, tenant, caseID string, version int, digest string, d purchase.Decision) error
 	Hold(ctx context.Context, tenant, caseID string, version int, exceptionID string) error
 	Latest(ctx context.Context, tenant, caseID string) (purchase.Row, error)
+	KeepOpening(ctx context.Context, tenant, caseID string, version int, checkout json.RawMessage, page purchase.PayPage) error
 	// TakeNonce takes a v2 block's nonce for the pay op at its release;
 	// another op's is purchase.ErrNonceTaken.
 	TakeNonce(ctx context.Context, tenant, nonce, op string) error
@@ -121,7 +122,13 @@ const (
 // the gateway's "tc-<hex>", so a taf can't name a pay as a describe; no
 // argument is read, since each relay names its operation argument its way.
 func isPay(req *permit.Request, proposalID string) bool {
-	return req != nil && req.Tool == purchase.ToolBrowsePay && !strings.HasSuffix(proposalID, ":describe")
+	if req == nil || req.Tool != purchase.ToolBrowsePay || strings.HasSuffix(proposalID, ":describe") {
+		return false
+	}
+	// A pay that carries a purchase executes a case already decided: its
+	// permit is checked against that case (permitGate), never opened anew.
+	_, executes := purchaseArgOf(req.Arguments)
+	return !executes
 }
 
 // relayGrant is the planque account and grant a relay's audience names:
@@ -235,6 +242,18 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 		if !pinsAmount(pay.Pins, row.Case.Price.Total, row.Case.Currency) {
 			return refuse(reasonPurchaseCheckout, "a pay's permit carries the checkout's total and currency, and this one doesn't, or not this checkout's; nothing was bought")
 		}
+	}
+	// The checkout planque signed, the relay it came through and the pay's
+	// page are kept with the case: the case's pay is minted from them alone
+	// (purchase.PayCall), never from a call.
+	checkout, err := purchase.CheckoutOf(b)
+	if err == nil {
+		err = po.cases.KeepOpening(ctx, id.Tenant, row.Case.CaseID, row.Case.Version, checkout,
+			purchase.PayPage{Audience: pay.Audience, URL: b.URL, Ref: b.Ref})
+	}
+	if err != nil {
+		h.logger.ErrorContext(ctx, "proposals: purchase checkout not kept", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
+		return refuse(reasonPurchaseCase, "KIFF couldn't open this purchase's case; nothing was bought")
 	}
 	o := &openedCase{row: row}
 	// A v2 block's nonce is taken when its pay is released, never when it's

@@ -203,6 +203,10 @@ type ProposalsHandler struct {
 // purchaseCases is the purchase store as the permit gate reads it.
 type purchaseCases interface {
 	Latest(ctx context.Context, tenant, caseID string) (purchase.Row, error)
+	// Pay is a case version with the checkout planque signed for it.
+	Pay(ctx context.Context, tenant, caseID string, version int) (purchase.Row, json.RawMessage, error)
+	// OwnerApproval is the hold the owner approved for a case version, or "".
+	OwnerApproval(ctx context.Context, tenant, caseID string, version int) (string, error)
 }
 
 // WithProposalsPurchases lets issue_card's permit be checked against the
@@ -1160,6 +1164,13 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 			// executing: that case's decision is the owner's one decision.
 			ctx = withPurchaseDecided(ctx)
 		}
+		if raw, ok := purchaseArgOf(req.Permit.Arguments); ok && b.Tool == purchase.ToolBrowsePay {
+			// The same for the case's pay: permitGate checked its purchase is
+			// exactly the case's, under the lease KIFF took. Its permit names
+			// the owner's approval of the case, as planque requires of a pay.
+			ctx = withPurchaseDecided(ctx)
+			ctx = withPurchaseApproval(ctx, h.casePayApproval(ctx, id.Tenant, raw))
+		}
 	} else if resp, stop := h.permitRequired(ctx, id, prop, spec); stop {
 		h.incCounter(ctx, id.Tenant, usage.CloudCounterProposalsSubmitted)
 		h.applyMode(ctx, id.Tenant, mode, &resp)
@@ -1298,7 +1309,10 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 	if opened != nil {
 		h.afterPurchase(ctx, id.Tenant, opened, &resp)
 	}
-	if req.Permit != nil {
+	// A pay that opened a purchase's case is never sent as it is: its case
+	// is executed from KIFF's own card and pay permits, minted from the case
+	// (handlers.PurchaseExec), so the opening pay gets no permit of its own.
+	if req.Permit != nil && opened == nil {
 		h.mintPermit(ctx, id, prop, binding, &resp)
 	}
 	h.applyMode(ctx, id.Tenant, mode, &resp)

@@ -214,6 +214,10 @@ const (
 	// envIssuingWebhookSecret is the issuer's signing secret for its live
 	// authorization webhook. Unset, the webhook isn't served.
 	envIssuingWebhookSecret = "KIFF_ISSUING_WEBHOOK_SECRET"
+	// envStripeAPIVersion is the Stripe-Version the live authorization's
+	// answers carry (Stripe requires one): purchase.DefaultStripeVersion
+	// when unset.
+	envStripeAPIVersion = "KIFF_STRIPE_API_VERSION"
 
 	// Google Play Billing for the tafs Android app. Set up when the
 	// package name and the service account are both set; otherwise its
@@ -2086,10 +2090,21 @@ func newRouter(deps routerDeps) http.Handler {
 				store := &purchase.Store{Pool: deps.pool}
 				propOpts = append(propOpts, handlers.WithProposalsPurchases(store))
 				if secret := os.Getenv(envIssuingWebhookSecret); secret != "" {
-					mux.Handle("POST /v1/issuing/authorizations", &purchase.Webhook{Store: store, Secret: secret, Logger: deps.logger})
+					mux.Handle("POST /v1/issuing/authorizations", &purchase.Webhook{Store: store, Secret: secret, Logger: deps.logger,
+						StripeVersion: os.Getenv(envStripeAPIVersion)})
 				}
 				go sweepPurchases(store, deps.logger)
 				receiptsFor(store, deps.logger).Register(authed, mux)
+				// A decided case's execution, driven by the gateway: lease,
+				// card, the pay's purchase argument, its assignment, and what
+				// the gateway pulled from planque, judged against Stripe's
+				// money; unsettled past purchasePayWait, the owner is asked.
+				exec := &handlers.PurchaseExec{Store: store, Settle: &purchase.Reconciler{Store: store, Wait: purchasePayWait}, Logger: deps.logger}
+				if deps.permitIssuer != nil {
+					// The case's card and pay permits, minted from the case.
+					exec.Permits = deps.permitIssuer
+				}
+				exec.Register(authed)
 				// A relay's pay opens its purchase's case from planque's
 				// signed checkout (purchase_open.go). Card fill only while
 				// the issuer is in test mode (KIFF_PURCHASE_CARD_FILL=test).
@@ -4134,7 +4149,22 @@ func buildRegionGate(path string, logger *slog.Logger) (*region.Gate, error) {
 
 // sweepPurchases ends approved purchase cases past their time and moves
 // executions whose holder died to unknown, every 30 seconds.
+// purchasePayWait is how long a submitted pay may stay unsettled before the
+// owner is asked "Did this happen?": past the gateway's two pulls of
+// planque's answer (3 and 12 minutes after submission), so planque's
+// not_started or its task's report is read first whenever it can be.
+const purchasePayWait = 15 * time.Minute
+
+// noPull is KIFF's own reconciler's pull: KIFF holds no relay credential,
+// so it judges on Stripe's money alone, and only past purchasePayWait.
+type noPull struct{}
+
+func (noPull) Pull(context.Context, purchase.Submission) (purchase.Pulled, error) {
+	return purchase.Pulled{}, errors.New("KIFF doesn't pull planque itself")
+}
+
 func sweepPurchases(store *purchase.Store, logger *slog.Logger) {
+	unsettled := &purchase.Reconciler{Store: store, Pull: noPull{}, Wait: purchasePayWait}
 	for range time.Tick(30 * time.Second) {
 		ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 		if n, err := store.Expire(ctx); err != nil {
@@ -4146,6 +4176,13 @@ func sweepPurchases(store *purchase.Store, logger *slog.Logger) {
 			logger.Error("purchases: sweep leases", slog.String("err", err.Error()))
 		} else if n > 0 {
 			logger.Info("purchases: executions now unknown", slog.Int("cases", n))
+		}
+		// Submitted pays still unsettled past purchasePayWait go to unknown:
+		// the owner is asked, even when no agent of the account calls again.
+		if moved, err := unsettled.Run(ctx); err != nil {
+			logger.Error("purchases: unsettled pays", slog.String("err", err.Error()))
+		} else if n := moved[purchase.VerdictAsk] + moved[purchase.VerdictOrdered] + moved[purchase.VerdictNotOrdered]; n > 0 {
+			logger.Info("purchases: unsettled pays settled", slog.Int("cases", n))
 		}
 		cancel()
 	}

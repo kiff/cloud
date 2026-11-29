@@ -444,10 +444,14 @@ func (s *Store) Expire(ctx context.Context) (int, error) {
 
 // SweepLeases moves an execution whose holder never finished, past its
 // lease, to unknown: nothing executes it again until reconciliation says
-// whether an order exists. It answers how many it moved.
+// whether an order exists. A pay already submitted isn't its holder's to
+// finish but the reconciler's, which settles it on a pull or, past its
+// wait, asks the owner (restarts included: KIFF's own pass needs no pull),
+// so the sweep leaves it executing past its lease. It answers how many it
+// moved.
 func (s *Store) SweepLeases(ctx context.Context) (int, error) {
 	tag, err := s.Pool.Exec(ctx, `UPDATE purchase.cases SET state = 'unknown', outcome = 'unknown', updated_at = $1
-		WHERE state = 'executing' AND lease_until <= $1`, s.now())
+		WHERE state = 'executing' AND lease_until <= $1 AND pay_assignment = ''`, s.now())
 	if err != nil {
 		return 0, err
 	}

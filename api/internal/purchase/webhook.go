@@ -18,6 +18,19 @@ import (
 // SignatureTolerance is how old a signed webhook may be.
 const SignatureTolerance = 5 * time.Minute
 
+// AnswerWithin is how long KIFF takes, at most, to answer a live
+// authorization: well inside the issuer's 2 seconds, after which the issuer
+// decides by its own fallback instead. Anything KIFF can't finish within it
+// (a slow or unreachable database, a case row another transaction holds)
+// is answered as a decline.
+const AnswerWithin = 1500 * time.Millisecond
+
+// DefaultStripeVersion is the Stripe-Version KIFF's answers carry when the
+// deployment names none. Stripe requires the header on an authorization's
+// answer, and one without it is a webhook error, decided by the account's
+// fallback, not by KIFF.
+const DefaultStripeVersion = "2025-03-31.basil"
+
 // Webhook answers the issuer's live authorization requests (Stripe
 // Issuing's issuing_authorization.request, answered in the response body).
 // It verifies the issuer's signature and timestamp, refuses a replayed
@@ -28,6 +41,11 @@ type Webhook struct {
 	Secret string
 	Logger *slog.Logger
 	Now    func() time.Time
+	// StripeVersion is the Stripe-Version every answer carries:
+	// DefaultStripeVersion when empty.
+	StripeVersion string
+	// Within is the answer's deadline: AnswerWithin when zero.
+	Within time.Duration
 }
 
 type stripeEvent struct {
@@ -67,10 +85,32 @@ func (h *Webhook) now() time.Time {
 	return time.Now()
 }
 
+// answer writes the issuer's answer: approved or not, as JSON, with the
+// Stripe-Version the issuer requires, so a decline is read as KIFF's own and
+// never falls to the account's fallback.
+func (h *Webhook) answer(w http.ResponseWriter, approved bool) {
+	v := h.StripeVersion
+	if v == "" {
+		v = DefaultStripeVersion
+	}
+	w.Header().Set("Stripe-Version", v)
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	_ = json.NewEncoder(w).Encode(map[string]bool{"approved": approved})
+}
+
 func (h *Webhook) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	within := h.Within
+	if within <= 0 {
+		within = AnswerWithin
+	}
+	// Everything the answer needs, the event's record included, runs under
+	// one deadline: past it, every store call fails, and that is a decline.
+	ctx, cancel := context.WithTimeout(r.Context(), within)
+	defer cancel()
+	r = r.WithContext(ctx)
 	decline := func(why string) {
-		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(map[string]bool{"approved": false})
+		h.answer(w, false)
 		if h.Logger != nil {
 			h.Logger.InfoContext(r.Context(), "purchase: authorization declined", slog.String("why", why))
 		}
@@ -139,8 +179,7 @@ func (h *Webhook) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.Logger.InfoContext(r.Context(), "purchase: authorization answered", slog.String("authorization", o.ID),
 			slog.Bool("approved", ans.Approved), slog.String("reason", ans.Reason))
 	}
-	w.Header().Set("Content-Type", "application/json")
-	_ = json.NewEncoder(w).Encode(map[string]bool{"approved": ans.Approved})
+	h.answer(w, ans.Approved)
 }
 
 // issuerVerification maps the issuer's 3-D Secure result to the case's

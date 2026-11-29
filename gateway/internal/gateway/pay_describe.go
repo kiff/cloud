@@ -36,9 +36,22 @@ const CheckoutDescribeArg = "checkout_describe"
 // payTool is planque's call that pays a checkout.
 const payTool = "browse_pay"
 
+// PurchaseArg is a pay's purchase argument, {lease, checkout, delivery,
+// card_id}: built by the gateway from the case KIFF leased, never taken from
+// a taf.
+const PurchaseArg = "purchase"
+
 // ReasonPayNotDescribed: a pay whose checkout couldn't be read back from
 // planque, so it was refused, never decided.
 const ReasonPayNotDescribed = "pay_not_described"
+
+// ReasonPayNotRelayed: with purchases on, a pay on a connection that takes
+// no permit (sealed): it can't be a purchase case, so it's refused.
+const ReasonPayNotRelayed = "pay_not_relayed"
+
+// ReasonPurchaseNotExecuted: an approved purchase whose execution stopped
+// before its pay was sent (no lease, card or pay permit): nothing was paid.
+const ReasonPurchaseNotExecuted = "purchase_not_executed"
 
 // describesPay says t's call is a relay's pay the gateway describes first.
 func (g *Gateway) describesPay(t Tool) bool {

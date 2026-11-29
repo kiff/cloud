@@ -90,6 +90,49 @@ func TestWithPurchasesOffAPayIsNotDescribed(t *testing.T) {
 	}
 }
 
+// Invariant: a pay's purchase argument is KIFF's alone
+// Category: authority
+// Attack: a taf sends its own browse_pay {purchase}, naming another case's card, another amount or shop, or a live case's fields, so planque pays from the taf's words
+// Refused: the call is refused before anything is recorded, described, decided or sent, whatever the purchase holds, purchases on or off
+func TestATafsOwnPurchaseIsRefused(t *testing.T) {
+	for _, on := range []bool{true, false} {
+		r := payRig(t, on)
+		for _, p := range []any{
+			map[string]any{"lease": map[string]any{"case": "pc_other", "amount": 1}, "card_id": "ic_other"},
+			nil,
+			"anything",
+		} {
+			_, out := r.rpc(t, "agent-key", "tools/call", map[string]any{"name": "browse_pay", "arguments": map[string]any{
+				"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-own", gateway.PurchaseArg: p}})
+			e, _ := out["error"].(map[string]any)
+			if e == nil || e["code"] != float64(-32602) {
+				t.Errorf("purchases %v, purchase %v: %v", on, p, out)
+			}
+		}
+		if len(r.tool.tools) != 0 || len(r.api.permits) != 0 {
+			t.Errorf("purchases %v: sent %v, asked %v", on, r.tool.tools, r.api.permits)
+		}
+	}
+}
+
+// Invariant: planque's relay methods for KIFF are never a taf's
+// Category: authority
+// Attack: a taf asks the gateway for planque/purchase_result or planque/issue_card itself
+// Refused: the taf-facing server knows no such method (-32601)
+func TestPlanquesKIFFMethodsAreNotATafs(t *testing.T) {
+	r := payRig(t, true)
+	for _, m := range []string{"planque/purchase_result", "planque/issue_card"} {
+		_, out := r.rpc(t, "agent-key", m, map[string]any{"assignment": "a1", "holder": "h1"})
+		e, _ := out["error"].(map[string]any)
+		if e == nil || e["code"] != float64(-32601) {
+			t.Errorf("%s: %v", m, out)
+		}
+	}
+	if len(r.tool.tools) != 0 {
+		t.Errorf("sent %v", r.tool.tools)
+	}
+}
+
 // Invariant: a pay described by a v2 checkout block asks for its permit with the block's total and currency pinned, kept from its first decision; a v1 block pins nothing
 // Category: authority
 // Attack: the relay pays a page whose total moved since the owner approved, because the permit carries no amount to check it against

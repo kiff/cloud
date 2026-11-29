@@ -51,7 +51,7 @@ const (
 	DeclineVerify      = "verification_required"
 	DeclineInternal    = "internal_error"
 	ApprovedReason     = "matches_case"
-	authorizationLimit = 2 * time.Second
+	authorizationLimit = AnswerWithin
 )
 
 // Check is the live decision for a case as kept, without writing: a lookup,

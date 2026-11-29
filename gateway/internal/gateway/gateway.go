@@ -324,10 +324,13 @@ type Gateway struct {
 	// Purchases: a relay's pay is described first, so KIFF opens its
 	// purchase's case from planque's signed checkout (KIFF_PURCHASES=on).
 	Purchases bool
-	API       API
-	Catalog   Catalog
-	Store     Store
-	Forward   Forwarder
+	// PurchasePulls are when a submitted pay's answer is pulled from planque;
+	// nil, DefaultPurchasePulls.
+	PurchasePulls []time.Duration
+	API           API
+	Catalog       Catalog
+	Store         Store
+	Forward       Forwarder
 	// Credentials is nil when no tool has a stored credential.
 	Credentials Credentials
 	// AppURL absolutizes Needs you links (https://app.kiff.dev).
@@ -933,6 +936,22 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 	if err != nil {
 		return nil, "", invalid(err.Error())
 	}
+	// A pay's purchase is KIFF's alone: the gateway builds it from the case
+	// KIFF leased (purchase_exec.go). One in a taf's own arguments is refused,
+	// never dropped, and nothing is decided, held or sent.
+	if t.UpstreamTool == payTool {
+		if _, ok := args[PurchaseArg]; ok {
+			return nil, "", invalid(PurchaseArg + " is set by KIFF, never by the caller: send the pay without it")
+		}
+		// With purchases on, a pay is a purchase case or nothing: one whose
+		// connection takes no permit (sealed) can't be described by planque,
+		// open a case or carry KIFF's permits, so it's refused before
+		// anything is decided, held or sent.
+		if a.g.Purchases && !t.needsPermit() {
+			return kiffResult("Not sent: a pay goes through planque's relay, where KIFF opens its purchase from planque's signed checkout. This connection can't, so nothing was decided or paid.",
+				Call{State: string(invocation.StateRefused), OperationID: op, Sent: "no", Reasons: []string{ReasonPayNotRelayed}, Retry: "none"}), "", nil
+		}
+	}
 	// A call that doesn't fit its tool's schema is refused before anything is
 	// decided, held or stored (schema_check.go): for now, planque's browser tools.
 	if schemaChecked(t, a.g.Relays, a.me.TenantID) {
@@ -1114,6 +1133,11 @@ func (a *agent) decided(ctx context.Context, t Tool, in invocation.Invocation, p
 	}
 	switch d.Outcome {
 	case "allowed":
+		if a.g.describesPay(t) && d.Purchase != nil {
+			// A pay that decided a purchase's case is executed from the case,
+			// never sent as the taf wrote it (purchase_exec.go).
+			return a.executePurchase(ctx, t, in, from, *d.Purchase)
+		}
 		return a.forward(ctx, t, in, from, body, d)
 	case "approved_no_room":
 		// Keep the operation held, with its original arguments and binding.

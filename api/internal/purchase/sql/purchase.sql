@@ -112,6 +112,35 @@ CREATE TABLE IF NOT EXISTS purchase.paused (
 ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS order_ref TEXT NOT NULL DEFAULT '';
 ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS order_confirmed_at TIMESTAMPTZ;
 
+-- A case's pay, once submitted to planque-pay: the browser grant whose relay
+-- KIFF pulls the outcome from, the assignment planque gave, and when.
+ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS pay_grant TEXT NOT NULL DEFAULT '';
+ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS pay_assignment TEXT NOT NULL DEFAULT '';
+ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS pay_submitted_at TIMESTAMPTZ;
+CREATE INDEX IF NOT EXISTS purchase_cases_submitted ON purchase.cases (pay_submitted_at) WHERE state = 'executing' AND pay_assignment <> '';
+
+-- The checkout planque signed for a case (its block's lines, total,
+-- currency, shipping, tax, merchant, delivery and Stripe profile), kept as
+-- planque wrote it: the pay's purchase argument carries it back verbatim.
+ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS checkout JSONB;
+
+-- Where a case's pay goes and acts, kept at opening: the relay audience its
+-- checkout block came through, and the checkout page and control. The pay's
+-- permit is minted from these, never from a call.
+ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS pay_audience TEXT NOT NULL DEFAULT '';
+ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS pay_url TEXT NOT NULL DEFAULT '';
+ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS pay_ref TEXT NOT NULL DEFAULT '';
+
+-- The card and pay permits KIFF minted from a case, kept until they expire:
+-- the same holder asking again gets the same permit back, never a second.
+CREATE TABLE IF NOT EXISTS purchase.minted (
+    tenant_id  TEXT        NOT NULL,
+    op         TEXT        NOT NULL,
+    permit     TEXT        NOT NULL,
+    expires_at TIMESTAMPTZ NOT NULL,
+    PRIMARY KEY (tenant_id, op)
+);
+
 -- A v2 checkout block's nonce, taken when its pay is released (never when
 -- it's held, so the owner's own approval isn't a replay): the same pay may
 -- show it again, another pay never. A block holds 15 minutes, so a day's

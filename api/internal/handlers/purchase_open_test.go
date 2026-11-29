@@ -96,11 +96,12 @@ func TestACheckoutBlockIsReadOnlyUnderItsOwnLabel(t *testing.T) {
 }
 
 type fakeOpener struct {
-	rows    map[string]purchase.Row
-	decided *purchase.Decision
-	held    string
-	decide  error
-	nonces  map[string]string
+	rows     map[string]purchase.Row
+	checkout map[string]json.RawMessage
+	decided  *purchase.Decision
+	held     string
+	decide   error
+	nonces   map[string]string
 }
 
 func (f *fakeOpener) OpenOnce(_ context.Context, c purchase.Case) (purchase.Row, error) {
@@ -132,6 +133,16 @@ func (f *fakeOpener) Hold(_ context.Context, _, _ string, _ int, exceptionID str
 func (f *fakeOpener) Latest(_ context.Context, _, caseID string) (purchase.Row, error) {
 	return f.rows[caseID], nil
 }
+func (f *fakeOpener) KeepOpening(_ context.Context, _, caseID string, _ int, checkout json.RawMessage, _ purchase.PayPage) error {
+	if f.checkout == nil {
+		f.checkout = map[string]json.RawMessage{}
+	}
+	if _, ok := f.checkout[caseID]; !ok {
+		f.checkout[caseID] = checkout
+	}
+	return nil
+}
+
 func (f *fakeOpener) TakeNonce(_ context.Context, _, nonce, op string) error {
 	if f.nonces == nil {
 		f.nonces = map[string]string{}
