@@ -45,6 +45,9 @@ type PurchaseOpener interface {
 	Decide(ctx context.Context, tenant, caseID string, version int, digest string, d purchase.Decision) error
 	Hold(ctx context.Context, tenant, caseID string, version int, exceptionID string) error
 	Latest(ctx context.Context, tenant, caseID string) (purchase.Row, error)
+	// TakeNonce takes a v2 block's nonce for the pay op at its release;
+	// another op's is purchase.ErrNonceTaken.
+	TakeNonce(ctx context.Context, tenant, nonce, op string) error
 }
 
 // PurchaseRules finds the Card a pay buys under: the Card in force that
@@ -197,9 +200,28 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 		return refuse(reasonPurchaseCase, "KIFF couldn't open this purchase's case; nothing was bought")
 	}
 	o := &openedCase{row: row}
+	// A v2 block's nonce is taken when its pay is released, never when it's
+	// held, so the owner's own approval is no replay: this pay may show it
+	// again, another pay never.
+	released := func() (*openedCase, proposalResponse, bool) {
+		if b.V != planqueCheckoutLabelV2 {
+			return nil, proposalResponse{}, false
+		}
+		switch err := po.cases.TakeNonce(ctx, id.Tenant, b.Nonce, prop.ID); {
+		case errors.Is(err, purchase.ErrNonceTaken):
+			return refuse(reasonPurchaseCheckout, "KIFF opens a purchase only from planque's signed read of its checkout, and another pay already used this one; nothing was bought")
+		case err != nil:
+			h.logger.ErrorContext(ctx, "proposals: checkout nonce not taken", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
+			return refuse(reasonPurchaseCase, "KIFF couldn't check this checkout's read was used once; nothing was bought")
+		}
+		return nil, proposalResponse{}, false
+	}
 	switch row.State {
 	case purchase.StateApproved, purchase.StateExecuting:
 		// Decided already: a retry of the same pay.
+		if out, refusal, stop := released(); stop {
+			return out, refusal, stop
+		}
 		o.decided = true
 		return o, proposalResponse{}, false
 	case purchase.StateHeld:
@@ -207,6 +229,9 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 		return refuse(reasonPurchaseCase, "this purchase's case has ended ("+row.State+"); a new checkout is a new purchase")
 	}
 	if rule.Mode == mandate.PurchaseWithinLimits {
+		if out, refusal, stop := released(); stop {
+			return out, refusal, stop
+		}
 		limits := purchase.LimitsFrom(rule.PerPurchase, rule.PerDay, rule.PerHour, rule.PerDayCount, rule.Categories).In(card.Location)
 		err := po.cases.Decide(ctx, id.Tenant, row.Case.CaseID, row.Case.Version, row.Digest,
 			purchase.Decision{By: purchase.ByCardLimits, Card: row.Case.Card, Limits: limits})

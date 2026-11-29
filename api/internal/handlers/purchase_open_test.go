@@ -98,6 +98,7 @@ type fakeOpener struct {
 	decided *purchase.Decision
 	held    string
 	decide  error
+	nonces  map[string]string
 }
 
 func (f *fakeOpener) OpenOnce(_ context.Context, c purchase.Case) (purchase.Row, error) {
@@ -128,6 +129,16 @@ func (f *fakeOpener) Hold(_ context.Context, _, _ string, _ int, exceptionID str
 }
 func (f *fakeOpener) Latest(_ context.Context, _, caseID string) (purchase.Row, error) {
 	return f.rows[caseID], nil
+}
+func (f *fakeOpener) TakeNonce(_ context.Context, _, nonce, op string) error {
+	if f.nonces == nil {
+		f.nonces = map[string]string{}
+	}
+	if held, ok := f.nonces[nonce]; ok && held != op {
+		return purchase.ErrNonceTaken
+	}
+	f.nonces[nonce] = op
+	return nil
 }
 
 type fakeRules struct{ rule *mandate.PurchaseRule }
@@ -297,5 +308,58 @@ func TestACheckoutBlockIsReadUnderTheLabelItWasSignedWith(t *testing.T) {
 	}
 	if _, why := checkoutBlockOf(signUnder(t, key, planqueCheckoutLabelV2, v2), verify, true); why != "" {
 		t.Errorf("a v2 block once only v2 counts: %s", why)
+	}
+}
+
+// A v2 block's nonce is taken when its pay is released, within the Card's limits or once the owner approved it, and
+// never while it's held: the same pay may show it again, a block for another pay carrying the same nonce never.
+// Category: authority
+// Attack: a nonce planque issued for one pay comes back on another pay's block; or the owner's approval of a held pay
+// is refused as a replay of its own block
+func TestAV2NonceIsTakenWhenItsPayIsReleased(t *testing.T) {
+	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	id := auth.Identity{Tenant: "t1", Subject: "agt_buy"}
+	within := &mandate.PurchaseRule{Mode: mandate.PurchaseWithinLimits, Currency: "EUR", PerPurchase: 10000, PerDay: 50000, PerHour: 3, PerDayCount: 5,
+		Categories: []string{"stationery_office_supplies_printing_and_writing_paper"}}
+	ask := *within
+	ask.Mode = mandate.PurchaseAskEachTime
+	exp := time.Now().UTC().Add(10 * time.Minute).Format(time.RFC3339)
+	v2 := func(op string) json.RawMessage {
+		return signUnder(t, key, planqueCheckoutLabelV2, checkoutBody("t1", op, func(b map[string]any) {
+			b["v"], b["total_minor"], b["scale"], b["site_domain"], b["expires"], b["nonce"] = planqueCheckoutLabelV2, 8420, 2, "papeterie-lumiere.example", exp, "AAECAwQFBgcICQoLDA0ODw"
+		}))
+	}
+	pay := &permit.Request{Tool: purchase.ToolBrowsePay, Audience: "https://planque.example/mcp/t1/g_web",
+		Arguments: json.RawMessage(`{"url":"https://papeterie-lumiere.example/checkout","ref":"c7","planque_op":"op-pay"}`)}
+	f := &fakeOpener{rows: map[string]purchase.Row{}}
+	h := &ProposalsHandler{logger: slog.New(slog.NewTextHandler(io.Discard, nil)), tenants: noRuntime{},
+		purchaseOpening: &purchaseOpening{cases: f, rules: fakeRules{within}, verify: checkoutVerifier(&key.PublicKey)}}
+	prop := func(op string) kiffproposal.ActionProposal {
+		return kiffproposal.ActionProposal{ID: op, ActorID: "agt_buy", ActionName: "browse_pay_web"}
+	}
+	// Within the Card's limits: released, so the nonce is this pay's; the same pay again still is.
+	if o, resp, stop := h.openPurchase(context.Background(), id, prop("op-a"), pay, v2("op-a")); stop || o == nil || !o.decided || f.nonces["AAECAwQFBgcICQoLDA0ODw"] != "op-a" {
+		t.Fatalf("released within limits: %+v %+v %v", o, resp, f.nonces)
+	}
+	if _, resp, stop := h.openPurchase(context.Background(), id, prop("op-a"), pay, v2("op-a")); stop {
+		t.Fatalf("the same pay again: %+v", resp)
+	}
+	// Another pay's block with the same nonce: refused, nothing bought.
+	if o, resp, stop := h.openPurchase(context.Background(), id, prop("op-b"), pay, v2("op-b")); !stop || o != nil || resp.Reasons[0] != reasonPurchaseCheckout {
+		t.Fatalf("a nonce on another pay: %v %+v", stop, resp)
+	}
+
+	// Asked each time: held, the nonce isn't taken; once approved, the same pay takes it.
+	f = &fakeOpener{rows: map[string]purchase.Row{}}
+	h.purchaseOpening = &purchaseOpening{cases: f, rules: fakeRules{&ask}, verify: checkoutVerifier(&key.PublicKey)}
+	o, _, stop := h.openPurchase(context.Background(), id, prop("op-c"), pay, v2("op-c"))
+	if stop || o.decided || len(f.nonces) != 0 {
+		t.Fatalf("held: %+v %v", o, f.nonces)
+	}
+	r := f.rows[o.row.Case.CaseID]
+	r.State = purchase.StateApproved
+	f.rows[o.row.Case.CaseID] = r
+	if o, resp, stop := h.openPurchase(context.Background(), id, prop("op-c"), pay, v2("op-c")); stop || !o.decided || f.nonces["AAECAwQFBgcICQoLDA0ODw"] != "op-c" {
+		t.Fatalf("approved, then released: %+v %+v %v", o, resp, f.nonces)
 	}
 }

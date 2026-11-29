@@ -43,7 +43,31 @@ var (
 	ErrRoomTaken     = errors.New("purchase: another purchase used this room")
 	ErrOutsideLimits = errors.New("purchase: outside the Card's limits")
 	ErrNotUnknown    = errors.New("purchase: the case's outcome isn't unknown")
+	ErrNonceTaken    = errors.New("purchase: another pay already used this checkout's read")
 )
+
+// nonceKept is how long a taken nonce is kept: long past its block's 15
+// minutes, so it can't come back while the block could.
+const nonceKept = 24 * time.Hour
+
+// TakeNonce takes a v2 block's nonce for the pay op at its release: the
+// first time, or again for the same op (a retry shows its block again).
+// Another op's is ErrNonceTaken.
+func (s *Store) TakeNonce(ctx context.Context, tenant, nonce, op string) error {
+	var holder string
+	err := s.Pool.QueryRow(ctx, `WITH taken AS (
+			INSERT INTO purchase.checkout_nonces (tenant_id, nonce, op, at) VALUES ($1, $2, $3, $4)
+			ON CONFLICT (tenant_id, nonce) DO NOTHING RETURNING op)
+		SELECT op FROM taken UNION ALL SELECT op FROM purchase.checkout_nonces WHERE tenant_id = $1 AND nonce = $2 LIMIT 1`,
+		tenant, nonce, op, s.now()).Scan(&holder)
+	if err != nil {
+		return err
+	}
+	if holder != op {
+		return ErrNonceTaken
+	}
+	return nil
+}
 
 // Decision is how a case is decided: by the owner's signature, or by KIFF
 // within the Card's limits. Limits are the Card's at that moment.
@@ -412,7 +436,8 @@ func (s *Store) Expire(ctx context.Context) (int, error) {
 			}
 			n++
 		}
-		return nil
+		_, err = tx.Exec(ctx, `DELETE FROM purchase.checkout_nonces WHERE at < $1`, now.Add(-nonceKept))
+		return err
 	})
 	return n, err
 }
