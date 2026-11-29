@@ -22,7 +22,7 @@ var downloadPL = downloadWords{
 	AvailableSHA:     "SHA-256:",
 	CheckHow:         "Przed otwarciem sprawdź, czy SHA-256 pliku zgadza się z tym.",
 	DownloadFor:      "Pobierz na %s",
-	WindowsSigning:   "Wkrótce, gdy tylko jego instalator zostanie podpisany.",
+	UnsignedWindows:  "Ta wersja beta nie jest jeszcze podpisana. Windows może zgłosić nieznanego wydawcę: wybierz „Więcej informacji”, a potem „Uruchom mimo to”. Podpisana wersja pojawi się później.",
 	NotarizedMac:     "Podpisana identyfikatorem Developer ID Apple i poświadczona notarialnie przez Apple.",
 	Libfido2Linux:    "Aby zatwierdzać kluczem bezpieczeństwa, Linux potrzebuje libfido2. Bez niej przeglądasz na tym komputerze, a zatwierdzasz na telefonie.",
 	UpgradeLinux:     "Czy tafs był już używany na tym komputerze? Aby zatwierdzać kluczem bezpieczeństwa, wybierz „Wyloguj” w „Konto”, a potem dodaj ten komputer ponownie z telefonu z podłączonym kluczem.",
