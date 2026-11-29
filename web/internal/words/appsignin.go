@@ -19,6 +19,10 @@ type AppSignIn struct {
 	// BackToApp is the button under Expired, Failed and Off that returns the
 	// sheet to the app.
 	BackToApp string
+	// SignedIn heads the page shown after approval, which opens the app itself;
+	// OpenApp is its link if the app didn't open; CloseTab says the tab can go
+	// (a browser lets script close only a tab it opened, so it's only offered).
+	SignedIn, OpenApp, CloseTab string
 }
 
 // ContinueAs is the button that signs the app in as email.
@@ -37,6 +41,9 @@ var appSignIn = map[string]AppSignIn{
 		NotLoaded:    "The sign-in page didn’t load. Try again.",
 		TryAgain:     "Try again",
 		BackToApp:    "Back to the app",
+		SignedIn:     "You’re signed in. You can go back to tafs.",
+		OpenApp:      "Open tafs",
+		CloseTab:     "You can close this tab.",
 	},
 	"de": {
 		Title:        "Bei tafs anmelden",
@@ -50,6 +57,9 @@ var appSignIn = map[string]AppSignIn{
 		NotLoaded:    "Die Anmeldeseite wurde nicht geladen. Versuch es erneut.",
 		TryAgain:     "Erneut versuchen",
 		BackToApp:    "Zurück zur App",
+		SignedIn:     "Du bist angemeldet. Du kannst zu tafs zurückkehren.",
+		OpenApp:      "tafs öffnen",
+		CloseTab:     "Du kannst diesen Tab schließen.",
 	},
 	"fr": {
 		Title:        "Se connecter à tafs",
@@ -63,6 +73,9 @@ var appSignIn = map[string]AppSignIn{
 		NotLoaded:    "La page de connexion ne s’est pas chargée. Réessayez.",
 		TryAgain:     "Réessayer",
 		BackToApp:    "Retour à l’app",
+		SignedIn:     "Vous êtes connecté. Vous pouvez revenir à tafs.",
+		OpenApp:      "Ouvrir tafs",
+		CloseTab:     "Vous pouvez fermer cet onglet.",
 	},
 	"es": {
 		Title:        "Iniciar sesión en tafs",
@@ -76,6 +89,9 @@ var appSignIn = map[string]AppSignIn{
 		NotLoaded:    "La página de inicio de sesión no se cargó. Vuelve a intentarlo.",
 		TryAgain:     "Reintentar",
 		BackToApp:    "Volver a la app",
+		SignedIn:     "Has iniciado sesión. Puedes volver a tafs.",
+		OpenApp:      "Abrir tafs",
+		CloseTab:     "Puedes cerrar esta pestaña.",
 	},
 	"it": {
 		Title:        "Accedi a tafs",
@@ -89,6 +105,9 @@ var appSignIn = map[string]AppSignIn{
 		NotLoaded:    "La pagina di accesso non si è caricata. Riprova.",
 		TryAgain:     "Riprova",
 		BackToApp:    "Torna all’app",
+		SignedIn:     "Hai effettuato l’accesso. Puoi tornare a tafs.",
+		OpenApp:      "Apri tafs",
+		CloseTab:     "Puoi chiudere questa scheda.",
 	},
 	"pt": {
 		Title:        "Iniciar sessão no tafs",
@@ -102,6 +121,9 @@ var appSignIn = map[string]AppSignIn{
 		NotLoaded:    "A página de início de sessão não carregou. Tente novamente.",
 		TryAgain:     "Tentar novamente",
 		BackToApp:    "Voltar à app",
+		SignedIn:     "Sessão iniciada. Pode voltar ao tafs.",
+		OpenApp:      "Abrir o tafs",
+		CloseTab:     "Pode fechar este separador.",
 	},
 	"nl": {
 		Title:        "Inloggen bij tafs",
@@ -115,6 +137,9 @@ var appSignIn = map[string]AppSignIn{
 		NotLoaded:    "De aanmeldpagina is niet geladen. Probeer het opnieuw.",
 		TryAgain:     "Opnieuw proberen",
 		BackToApp:    "Terug naar de app",
+		SignedIn:     "Je bent aangemeld. Je kunt teruggaan naar tafs.",
+		OpenApp:      "tafs openen",
+		CloseTab:     "Je kunt dit tabblad sluiten.",
 	},
 	"pl": {
 		Title:        "Zaloguj się do tafs",
@@ -128,6 +153,9 @@ var appSignIn = map[string]AppSignIn{
 		NotLoaded:    "Strona logowania się nie wczytała. Spróbuj ponownie.",
 		TryAgain:     "Spróbuj ponownie",
 		BackToApp:    "Wróć do aplikacji",
+		SignedIn:     "Zalogowano. Możesz wrócić do tafs.",
+		OpenApp:      "Otwórz tafs",
+		CloseTab:     "Możesz zamknąć tę kartę.",
 	},
 }
 

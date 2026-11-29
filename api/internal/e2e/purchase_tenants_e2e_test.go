@@ -15,6 +15,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/kiff/cloud/api/internal/purchase"
 	"github.com/kiff/cloud/api/internal/testdb"
 )
 
@@ -109,6 +110,11 @@ func TestAPayFromAnAccountPurchasesArentOnForIsHeld(t *testing.T) {
 			resp.Body.Close()
 			if got.Calls != 0 {
 				t.Fatalf("the tool received %d calls, want none: no describe for an account purchases aren't on for", got.Calls)
+			}
+			// With purchases off the API never applies the purchase schema, so a fresh database may not have it yet: apply
+			// it here, so the count reads no case rather than no table, whatever ran before.
+			if err := purchase.ApplySchema(ctx, pool); err != nil {
+				t.Fatal(err)
 			}
 			var cases int
 			if err := pool.QueryRow(ctx, `SELECT count(*) FROM purchase.cases WHERE tenant_id = $1`, tenantID).Scan(&cases); err != nil {
