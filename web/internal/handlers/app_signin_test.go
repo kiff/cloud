@@ -647,3 +647,68 @@ func TestAppSignIn_AStoppedPageHasAButtonBackToTheApp(t *testing.T) {
 		t.Error("the form shows the stopped page's button")
 	}
 }
+
+// An approval in a computer's browser is a page that says the person is signed in, in the app's language, and opens
+// the app's own redirect itself, with a link to it if the app didn't open: a bare redirect hands the address to the app
+// and leaves that browser saying nothing. A phone's or tablet's sheet closes on the redirect, so it gets the redirect,
+// as a cancel does anywhere.
+func TestAppSignIn_AComputersBrowserIsToldItsSignedInAndOpensTheApp(t *testing.T) {
+	t.Parallel()
+	const to = "dev.kiff.tafs:/oauth?code=c9&state=s9"
+	post := func(ua, answer, lang string) *httptest.ResponseRecorder {
+		_, client := newAppAPI(t, http.StatusOK, `{"redirect_to":"`+to+`"}`)
+		mux, sessions := appSignIn(t, client, script{}, noon)
+		r := httptest.NewRequest(http.MethodPost, "/sign-in/app", strings.NewReader("request="+appReq+"&answer="+answer+"&ui_locales="+lang))
+		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		r.Header.Set("User-Agent", ua)
+		return serve(mux, signedInAs(t, sessions, r))
+	}
+	computers := map[string]string{
+		"windows": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+		"mac":     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15",
+		"linux":   "Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0",
+	}
+	for name, ua := range computers {
+		rec := post(ua, "continue", "en")
+		body := rec.Body.String()
+		if rec.Code != http.StatusOK || rec.Header().Get("Location") != "" {
+			t.Fatalf("%s: %d → %q", name, rec.Code, rec.Header().Get("Location"))
+		}
+		for _, want := range []string{
+			"You’re signed in. You can go back to tafs.",
+			`id="open-app" href="dev.kiff.tafs:/oauth?code=c9&amp;state=s9">Open tafs</a>`,
+			"You can close this tab.",
+			`window.location.replace(document.getElementById("open-app").href)`,
+		} {
+			if !strings.Contains(body, want) {
+				t.Errorf("%s: the page lacks %q:\n%s", name, want, body)
+			}
+		}
+		if rec.Header().Get("Cache-Control") != "no-store" || rec.Header().Get("Referrer-Policy") != "no-referrer" || rec.Header().Get("X-Frame-Options") != "DENY" {
+			t.Errorf("%s: headers %v", name, rec.Header())
+		}
+		// The page's script runs by its nonce, under the same policy as the rest of the page.
+		if csp := rec.Header().Get("Content-Security-Policy"); !strings.Contains(csp, "'nonce-") || !strings.Contains(body, `<script nonce="`) {
+			t.Errorf("%s: the script runs without its nonce: %q", name, csp)
+		}
+	}
+	// In the app's language.
+	if body := post(computers["windows"], "continue", "fr").Body.String(); !strings.Contains(body, "Vous êtes connecté. Vous pouvez revenir à tafs.") || !strings.Contains(body, ">Ouvrir tafs</a>") {
+		t.Errorf("fr: %s", body)
+	}
+	// A phone's or a tablet's sheet, or a browser that says nothing, gets the redirect.
+	for name, ua := range map[string]string{
+		"android": "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+		"iphone":  "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
+		"tablet":  "Mozilla/5.0 (Linux; Android 14; SM-X710) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+		"none":    "",
+	} {
+		if rec := post(ua, "continue", "en"); rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != to {
+			t.Errorf("%s: %d → %q", name, rec.Code, rec.Header().Get("Location"))
+		}
+	}
+	// A cancel is never "signed in", on a computer too.
+	if rec := post(computers["windows"], "cancel", "en"); rec.Code != http.StatusSeeOther || strings.Contains(rec.Body.String(), "signed in.") {
+		t.Errorf("cancel: %d %s", rec.Code, rec.Body.String())
+	}
+}
