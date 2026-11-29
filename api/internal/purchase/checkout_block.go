@@ -104,6 +104,8 @@ func (b CheckoutBlock) v2(now time.Time) string {
 		return "it gives no total in minor units"
 	case b.Scale == nil || *b.Scale != Exponent(cur):
 		return "its scale isn't " + cur + "'s"
+	case !sameMinor(b.Total, cur, *b.TotalMinor):
+		return "its total in minor units isn't the total it shows"
 	case b.Expires == nil || !b.Expires.After(b.ReadAt) || b.Expires.Sub(b.ReadAt) > ValidFor*time.Second:
 		return "its expiry isn't within a case's 15 minutes of its read"
 	case !now.Before(*b.Expires):
@@ -127,6 +129,12 @@ func (b CheckoutBlock) v2(now time.Time) string {
 		return "its site isn't under its site's domain"
 	}
 	return ""
+}
+
+// sameMinor says the total a block shows is n in the currency's minor units.
+func sameMinor(total, currency string, n int64) bool {
+	v, err := MinorUnits(total, currency)
+	return err == nil && v == n
 }
 
 // nonce is 16 bytes in base64url with no padding.

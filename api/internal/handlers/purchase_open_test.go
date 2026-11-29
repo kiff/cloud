@@ -6,10 +6,12 @@ import (
 	"crypto/elliptic"
 	"crypto/rand"
 	"crypto/sha256"
+	"crypto/x509"
 	"encoding/base64"
 	"encoding/json"
 	"io"
 	"log/slog"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -402,6 +404,81 @@ func TestAV2PayPermitPinsItsCheckoutsAmount(t *testing.T) {
 	} {
 		if stop, resp := open(p); !stop || len(resp.Reasons) != 1 || resp.Reasons[0] != reasonPurchaseCheckout {
 			t.Errorf("%s: %v %+v", name, stop, resp)
+		}
+	}
+}
+
+// planque's v2 vector (internal/purchase/testdata/checkout-v2.json, byte for byte planque's own): its block's signed
+// bytes are KIFF's canonical form, it verifies under planque's v2 label and holds for its pay; each refused block,
+// signed validly, is refused by KIFF for its own fault, and a v1 block isn't read once only v2 counts.
+// Category: authority
+// Attack: a block planque signed validly but with a fault of its own (a scale, an expiry, a nonce, a domain, a page, a
+// decimal total) counts a browser pay
+func TestPlanquesV2VectorIsReadAsPlanqueSignsIt(t *testing.T) {
+	raw, err := os.ReadFile("../purchase/testdata/checkout-v2.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var v struct {
+		Label    string    `json:"label"`
+		SPKI     string    `json:"spki"`
+		Now      time.Time `json:"now"`
+		Pay      struct{ Tenant, Op, Grant, URL, Ref string }
+		Block    json.RawMessage `json:"block"`
+		Sig      string          `json:"sig"`
+		BytesB64 string          `json:"bytes_b64"`
+		Refused  []struct {
+			Name  string          `json:"name"`
+			Label string          `json:"label"`
+			Block json.RawMessage `json:"block"`
+			Sig   string          `json:"sig"`
+		} `json:"refused"`
+	}
+	if err := json.Unmarshal(raw, &v); err != nil {
+		t.Fatal(err)
+	}
+	der, _ := base64.RawURLEncoding.DecodeString(v.SPKI)
+	pub, err := x509.ParsePKIXPublicKey(der)
+	if err != nil {
+		t.Fatal(err)
+	}
+	key := pub.(*ecdsa.PublicKey)
+	verify := func(label string, b json.RawMessage, s string) bool { return verifyLabel(key, label, b, s) }
+	canon, err := permit.Canonicalize(v.Block)
+	if err != nil {
+		t.Fatal(err)
+	}
+	signed, _ := base64.StdEncoding.DecodeString(v.BytesB64)
+	if string(signed) != v.Label+"\x00"+string(canon) {
+		t.Fatalf("KIFF's canonical bytes aren't planque's:\n%q\n%q", signed, v.Label+"\x00"+string(canon))
+	}
+	travel := func(block json.RawMessage, sig string) json.RawMessage {
+		out, _ := json.Marshal(map[string]any{"block": block, "sig": sig})
+		return out
+	}
+	args, _ := json.Marshal(map[string]string{"url": v.Pay.URL, "ref": v.Pay.Ref})
+	b, why := checkoutBlockOf(travel(v.Block, v.Sig), verify, true)
+	if why != "" || b.Check(v.Pay.Tenant, v.Pay.Op, v.Now) != nil || !samePage(args, b) || b.Grant != v.Pay.Grant {
+		t.Fatalf("the vector's block: %q %v", why, b.Check(v.Pay.Tenant, v.Pay.Op, v.Now))
+	}
+	for _, r := range v.Refused {
+		// Refused with v1 still read too: the label binding holds on its own, not only through v2-only.
+		for _, v2Only := range []bool{true, false} {
+			b, why := checkoutBlockOf(travel(r.Block, r.Sig), verify, v2Only)
+			if why != "" {
+				continue
+			}
+			if r.Name == "v1_decimal_total" && !v2Only {
+				// A v1 block on Thune's path while v1 is still read: v2-only is what refuses it.
+				continue
+			}
+			if err := b.Check(v.Pay.Tenant, v.Pay.Op, v.Now); err == nil && samePage(args, b) {
+				t.Errorf("%s (v2 only %v): read and held", r.Name, v2Only)
+			}
+		}
+		// Each is planque's valid signature under its own label: the refusal is KIFF's, never a bad signature.
+		if !verify(r.Label, r.Block, r.Sig) {
+			t.Errorf("%s: its signature doesn't hold under %s", r.Name, r.Label)
 		}
 	}
 }

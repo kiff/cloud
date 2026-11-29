@@ -44,6 +44,10 @@ type refunds struct {
 	// they're for. Nil: no browse_pay.
 	checkoutKey *ecdsa.PrivateKey
 	tenant      string
+	// v2 signs planque/checkout/v2 blocks (the total in minor units, the
+	// site's domain, an expiry, a nonce) instead of v1, except for the ref
+	// "v1". Refs named for a fault sign a block with that fault.
+	v2 bool
 }
 
 // call is one request's handler: describe is its KIFF-Checkout-Describe.
@@ -79,15 +83,37 @@ func (c call) CallTool(ctx context.Context, name string, args json.RawMessage) (
 // checkout is planque's describe answer for the pay op: a block signed as
 // planque/checkout/v1 (label, 0x00, JCS of the block, P-256, raw r‖s).
 func (r *refunds) checkout(op, url, ref string) json.RawMessage {
+	now := time.Now().UTC().Truncate(time.Second)
 	block := map[string]any{"v": "planque/checkout/v1", "tenant": r.tenant, "op": op, "grant": "grt_e2e", "site": "shop.example",
 		"url": url, "ref": ref, "lines": []any{map[string]any{"item": "Notebook", "quantity": 2, "price": "12.00"}},
 		"total": "12.00", "currency": "EUR", "merchant": map[string]any{"name": "Shop", "country": "FR"},
 		"delivery": map[string]any{"name": "E2E", "line1": "1 rue Test", "line2": "", "postal_code": "75001", "city": "Paris", "region": "", "country": "FR"},
-		"read_at":  time.Now().UTC().Format(time.RFC3339)}
+		"read_at":  now.Format(time.RFC3339)}
+	label := "planque/checkout/v1"
+	if r.v2 && ref != "v1" {
+		label = "planque/checkout/v2"
+		nonce := make([]byte, 16)
+		_, _ = rand.Read(nonce)
+		if strings.HasPrefix(ref, "replay") {
+			nonce = []byte("replay-nonce-16b")
+		}
+		block["v"], block["total_minor"], block["scale"], block["site_domain"] = label, 1200, 2, "shop.example"
+		block["expires"], block["nonce"] = now.Add(14*time.Minute).Format(time.RFC3339), base64.RawURLEncoding.EncodeToString(nonce)
+		switch ref {
+		case "expired":
+			block["read_at"], block["expires"] = now.Add(-3*time.Minute).Format(time.RFC3339), now.Add(-time.Minute).Format(time.RFC3339)
+		case "scale3":
+			block["scale"] = 3
+		case "offdomain":
+			block["site_domain"] = "other.example"
+		case "wrongurl":
+			block["url"] = url + "?other=1"
+		}
+	}
 	// Go writes a map's keys sorted, and these values need no escaping JCS
 	// writes differently: this is JCS.
 	canon, _ := json.Marshal(block)
-	sum := sha256.Sum256(append(append([]byte("planque/checkout/v1"), 0), canon...))
+	sum := sha256.Sum256(append(append([]byte(label), 0), canon...))
 	rr, ss, _ := ecdsa.Sign(rand.Reader, r.checkoutKey, sum[:])
 	sig := make([]byte, 64)
 	rr.FillBytes(sig[:32])
@@ -304,8 +330,9 @@ func main() {
 	token := flag.String("token", "", "bearer token callers must present; empty accepts any caller")
 	checkoutKey := flag.String("checkout-key", "", "P-256 key (PKCS#8, base64url) browse_pay signs checkout blocks with")
 	tenant := flag.String("tenant", "", "the account browse_pay's blocks are for")
+	checkoutV2 := flag.Bool("checkout-v2", false, "sign planque/checkout/v2 blocks (the ref v1 still signs v1)")
 	flag.Parse()
-	h := &refunds{tenant: *tenant}
+	h := &refunds{tenant: *tenant, v2: *checkoutV2}
 	if *checkoutKey != "" {
 		der, err := base64.RawURLEncoding.DecodeString(*checkoutKey)
 		if err != nil {
