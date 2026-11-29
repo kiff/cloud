@@ -106,7 +106,7 @@ templ siteShell(title, description, ogDescription, ogType string, css ...string)
 				if href == "css/landing.css" {
 					<link rel="stylesheet" href="/static/css/landing.css?v=20261002-1"/>
 				} else if href == "css/site.css" {
-					<link rel="stylesheet" href="/static/css/site.css?v=20261110-1"/>
+					<link rel="stylesheet" href="/static/css/site.css?v=20261129-1"/>
 				} else if href == "css/blog.css" {
 					<link rel="stylesheet" href="/static/css/blog.css?v=20261006-2"/>
 				} else {
@@ -148,6 +148,9 @@ templ siteNav(activeNav string) {
 				<a href="/blog" class={ siteNavClass(activeNav, "blog") }>Blog</a>
 			}
 			<a href="/delegate" class="site-nav-cta">see how a card works →</a>
+			if href, label, lang, ok := NavSignIn(ctx); ok {
+				<a href={ templ.SafeURL(href) } class="site-nav-signin" { navSignInAttrs(lang)... }>{ label }</a>
+			}
 		</nav>
 	</header>
 }
