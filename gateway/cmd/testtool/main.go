@@ -28,6 +28,7 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -47,6 +48,8 @@ type refunds struct {
 	// cards, purchases and pulls count planque's card made on the relay,
 	// pays that carried a purchase, and pulls of a pay's outcome.
 	cards, purchases, pulls atomic.Int64
+	// run names this process in the card ids it makes.
+	run string
 	// v2 signs planque/checkout/v2 blocks (the total in minor units, the
 	// site's domain, an expiry, a nonce) instead of v1, except for the ref
 	// "v1". Refs named for a fault sign a block with that fault.
@@ -365,7 +368,8 @@ func (r *refunds) relayMethods(next http.Handler) http.Handler {
 			}
 			n := r.cards.Add(1)
 			log.Printf("card %d made on the relay", n)
-			answer(map[string]string{"card_id": fmt.Sprintf("ic_e2e_%d", n)})
+			// Card ids are unique across runs on one database, as Stripe's are.
+			answer(map[string]string{"card_id": fmt.Sprintf("ic_e2e_%s_%d", r.run, n)})
 		case "planque/purchase_result":
 			r.pulls.Add(1)
 			answer(map[string]string{"outcome": "ordered", "last4": "4242", "order_ref": "E2E-1"})
@@ -382,7 +386,7 @@ func main() {
 	tenant := flag.String("tenant", "", "the account browse_pay's blocks are for")
 	checkoutV2 := flag.Bool("checkout-v2", false, "sign planque/checkout/v2 blocks (the ref v1 still signs v1)")
 	flag.Parse()
-	h := &refunds{tenant: *tenant, v2: *checkoutV2}
+	h := &refunds{tenant: *tenant, v2: *checkoutV2, run: strconv.FormatInt(time.Now().UnixNano(), 36)}
 	if *checkoutKey != "" {
 		der, err := base64.RawURLEncoding.DecodeString(*checkoutKey)
 		if err != nil {

@@ -307,7 +307,16 @@ func (h *PurchaseExec) pay(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			why = "the pay's arguments can't be signed"
 		} else {
-			tok, why = h.mint(r, tenant, row, purchase.PayOp(b.Holder), approval, permit.Binding{Tool: purchase.ToolBrowsePay, ArgsSHA256: sum, Audience: page.Audience})
+			// The pay's permit signs the amount the owner approved, as the
+			// case holds it, for planque to pay only that: the page's total
+			// is checked against these pins, never against planque's own
+			// latest read, and a permit without them pays nothing.
+			pins, perr := permit.CanonicalPins(casePins(row))
+			if perr != nil {
+				why = "the pay's amount can't be signed"
+			} else {
+				tok, why = h.mint(r, tenant, row, purchase.PayOp(b.Holder), approval, permit.Binding{Tool: purchase.ToolBrowsePay, ArgsSHA256: sum, Audience: page.Audience, Pins: pins})
+			}
 		}
 	}
 	if why != "" {
@@ -316,6 +325,16 @@ func (h *PurchaseExec) pay(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"arguments": args, "permit": tok})
+}
+
+// casePins are the amount pins of r's pay: its case's total in minor units,
+// as a decimal string, and its currency (planque's checkout_total_minor and
+// checkout_currency).
+func casePins(r purchase.Row) []permit.Pin {
+	return []permit.Pin{
+		{Path: pinCheckoutTotal, Value: strconv.FormatInt(r.Case.Price.Total, 10)},
+		{Path: pinCheckoutCurrency, Value: r.Case.Currency},
+	}
 }
 
 // submitted records the assignment planque-pay answered for the case's pay.

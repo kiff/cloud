@@ -28,7 +28,21 @@ import (
 // under KIFF's case-minted permit, recorded, and the case's pay sent under
 // its own permit, which planque's stand-in answers submitted. The taf's own
 // pay is never sent, and each case permit is minted once.
+//
+// It runs with planque's v1 checkout block and with v2 (KIFF_CHECKOUT_V2_ONLY
+// on): either way the case's pay permit signs the case's own total and
+// currency as the pins planque pays against.
 func TestAnOwnerApprovedPurchaseRunsItsChain(t *testing.T) {
+	for _, v2 := range []bool{false, true} {
+		name := "v1"
+		if v2 {
+			name = "v2"
+		}
+		t.Run(name, func(t *testing.T) { ownerApprovedChain(t, v2) })
+	}
+}
+
+func ownerApprovedChain(t *testing.T, v2 bool) {
 	if os.Getenv("KIFF_E2E") != "1" {
 		t.Skip("set KIFF_E2E=1 (and KIFF_TEST_POSTGRES_URL) to run the end-to-end test")
 	}
@@ -49,11 +63,16 @@ func TestAnOwnerApprovedPurchaseRunsItsChain(t *testing.T) {
 	priv, _ := x509.MarshalPKCS8PrivateKey(k)
 	pub, _ := x509.MarshalPKIXPublicKey(&k.PublicKey)
 	relay := freeAddr(t)
-	start(t, toolBin, nil, "http://"+relay+"/calls", "-addr", relay, "-checkout-key", base64.RawURLEncoding.EncodeToString(priv), "-tenant", tenantID)
+	toolArgs := []string{"-addr", relay, "-checkout-key", base64.RawURLEncoding.EncodeToString(priv), "-tenant", tenantID}
+	v2Only := "off"
+	if v2 {
+		toolArgs, v2Only = append(toolArgs, "-checkout-v2"), "on"
+	}
+	start(t, toolBin, nil, "http://"+relay+"/calls", toolArgs...)
 	relayURL := "http://" + relay + "/mcp/" + tenantID + "/grt_e2e"
 	apiAddr, gwAddr := freeAddr(t), freeAddr(t)
 	start(t, apiBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_AUTH_PROVIDER=stub", "KIFF_STUB_SUBJECTS=" + owner, "KIFF_DEMO_TENANT_ID=" + tenantID,
-		"KIFF_PERMIT_SIGNING_KEY=e2e-1:" + seed(), "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_LOG_FORMAT=text",
+		"KIFF_PERMIT_SIGNING_KEY=e2e-1:" + seed(), "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_LOG_FORMAT=text", "KIFF_CHECKOUT_V2_ONLY=" + v2Only,
 		"KIFF_PURCHASES=on", "KIFF_PURCHASE_CARD_FILL=test", "KIFF_K4_TENANTS=" + tenantID, "KIFF_E2E_PLANQUE_STEP_KEY=" + base64.RawURLEncoding.EncodeToString(pub)}, "http://"+apiAddr+"/healthz", "-addr", apiAddr)
 	gwKeys := "e2e:" + base64.StdEncoding.EncodeToString(func() []byte { b := make([]byte, 32); _, _ = rand.Read(b); return b }())
 	start(t, gwBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_GATEWAY_CREDENTIAL_KEYS=" + gwKeys, "KIFF_API_URL=http://" + apiAddr,
@@ -212,5 +231,13 @@ func TestAnOwnerApprovedPurchaseRunsItsChain(t *testing.T) {
 		WHERE tenant_id = $1 AND permit_jti IS NOT NULL`, tenantID).Scan(&cards, &pays, &others)
 	if cards != 1 || pays != 1 || others != 0 {
 		t.Fatalf("the permits: %d card, %d pay, %d others", cards, pays, others)
+	}
+	// The case's pay permit signs the case's own total and currency.
+	var total int64
+	var currency, pins string
+	_ = pool.QueryRow(ctx, `SELECT (body->'price'->>'total')::bigint, currency FROM purchase.cases WHERE tenant_id = $1 AND case_id = $2`, tenantID, caseID).Scan(&total, &currency)
+	_ = pool.QueryRow(ctx, `SELECT pins FROM cloud_meta.permit_bindings WHERE tenant_id = $1 AND op = $2`, tenantID, holder+":pay").Scan(&pins)
+	if want := fmt.Sprintf(`[{"path":"checkout_currency","value":%q},{"path":"checkout_total_minor","value":"%d"}]`, currency, total); total <= 0 || pins != want {
+		t.Fatalf("the pay's pins: %s, want %s", pins, want)
 	}
 }

@@ -202,6 +202,11 @@ func TestACasesPermitsAreMintedFromTheCaseOnce(t *testing.T) {
 	if sum, _ := permit.ArgsSHA256(raw); d["args_sha256"] != sum {
 		t.Errorf("the permit isn't for these arguments")
 	}
+	// The pay's permit signs the case's own amount as planque's pins: its
+	// total in minor units and its currency, nothing else.
+	if pins, _ := json.Marshal(d["pins"]); string(pins) != `{"checkout_currency":"EUR","checkout_total_minor":"250"}` {
+		t.Errorf("the pay's pins: %s", pins)
+	}
 	if code, again := call(execAgent, "POST", "/pay", holderBody); code != http.StatusOK || !strings.Contains(again, pay.Permit) {
 		t.Errorf("the pay permit asked again: %d", code)
 	}
