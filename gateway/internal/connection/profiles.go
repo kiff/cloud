@@ -117,6 +117,11 @@ func (o profileOp) fits(c Connection) (string, error) {
 	case a == nil && (c.AmountArg != "" || c.AmountLookup != nil):
 		return no("the connection counts an amount the profile doesn't name")
 	case a == nil:
+	case a.From == "checkout_block" && (c.AmountArg != "" || c.AmountPath != "" || c.AmountLookup != nil):
+		// A browser pay is counted by its checkout's signed read, never by
+		// an amount of its own call or a lookup.
+		return no("a pay counted by its checkout's signed read takes no amount from its call or a read")
+	case a.From == "checkout_block":
 	case a.From == "read" && !a.Read.sameAs(c.AmountLookup, c.ResourceArg),
 		a.From == "argument" && (c.AmountArg != a.Arg || c.AmountPath != "" || c.AmountLookup != nil),
 		a.From == "path" && (c.AmountPath != a.Path || c.AmountLookup != nil):

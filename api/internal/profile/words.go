@@ -89,6 +89,8 @@ func render(p Profile, version string) Words {
 			add(o.Tool, KindDoes, t+": records money in "+v+". It doesn't pay out or charge.")
 		case o.Effect == EffectMovesMoney:
 			add(o.Tool, KindDoes, t+": moves money through "+v+". It pays out or charges.")
+		case o.Effect == EffectOpensPages:
+			add(o.Tool, KindDoes, t+": opens pages on "+v+".")
 		}
 		if o.Shape == "batch" {
 			add(o.Tool, KindDoes, t+": can act on several at once.")
@@ -119,7 +121,7 @@ func render(p Profile, version string) Words {
 			} else {
 				add(o.Tool, KindChecks, t+": after each call, KIFF reads it back from "+v+" to check it took effect.")
 			}
-		} else if o.Money() {
+		} else if o.Money() && (o.Amount == nil || o.Amount.From != "checkout_block") {
 			add(o.Tool, KindMissing, t+": "+v+" doesn't say back what it used, so KIFF counts what the taf asked for.")
 		}
 		if s := o.StatusRead; v2 && (s == nil || s.None != "") {
@@ -152,6 +154,9 @@ func render(p Profile, version string) Words {
 }
 
 func counted(a Amount, vendor string) string {
+	if a.From == "checkout_block" {
+		return "counted in " + a.Unit + ", from the connection server's signed read of its checkout."
+	}
 	in := "in " + a.Unit
 	if a.UnitRead != nil {
 		in = "in the currency " + vendor + " reports"

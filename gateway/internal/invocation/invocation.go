@@ -90,6 +90,9 @@ type Invocation struct {
 	// KiffClass is the call's class (K4) as KIFF was told it when the call
 	// was decided ("" for a call from before it was kept).
 	KiffClass string
+	// CheckoutBlock is a pay's checkout block as planque signed it at its
+	// latest describe ({block, sig}), or nil.
+	CheckoutBlock json.RawMessage
 }
 
 // Call identifies a tool call before it has a key.
@@ -199,19 +202,23 @@ func (s *Store) Pool() *pgxpool.Pool { return s.pool }
 func (s *Store) SetClock(now func() time.Time) { s.now = now }
 
 const cols = `key, tenant_id, credential_id, agent_id, tool, operation_id, args_hash, arguments,
-	state, exception_id, review_url, message, reasons, result, created_at, updated_at, hold_expires_at, tool_error, tool_outcome, no_effect_evidence, execution_binding, profile_revision, verify_evidence, connection_refusal, status_evidence, kiff_class`
+	state, exception_id, review_url, message, reasons, result, created_at, updated_at, hold_expires_at, tool_error, tool_outcome, no_effect_evidence, execution_binding, profile_revision, verify_evidence, connection_refusal, status_evidence, kiff_class, checkout_block`
 
 func scan(row pgx.Row) (Invocation, error) {
 	var in Invocation
 	var args, result []byte
+	var pins *string
 	err := row.Scan(&in.Key, &in.TenantID, &in.CredentialID, &in.AgentID, &in.Tool, &in.OperationID,
 		&in.ArgsHash, &args, &in.State, &in.ExceptionID, &in.ReviewURL, &in.Message, &in.Reasons, &result,
-		&in.CreatedAt, &in.UpdatedAt, &in.HoldExpiresAt, &in.ToolError, &in.ToolOutcome, &in.NoEffectEvidence, &in.ExecutionBinding, &in.ProfileRevision, &in.VerifyEvidence, &in.ConnectionRefusal, &in.StatusEvidence, &in.KiffClass)
+		&in.CreatedAt, &in.UpdatedAt, &in.HoldExpiresAt, &in.ToolError, &in.ToolOutcome, &in.NoEffectEvidence, &in.ExecutionBinding, &in.ProfileRevision, &in.VerifyEvidence, &in.ConnectionRefusal, &in.StatusEvidence, &in.KiffClass, &pins)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return Invocation{}, ErrNotFound
 	}
 	in.Arguments = args
 	in.Result = result
+	if pins != nil {
+		in.CheckoutBlock = json.RawMessage(*pins)
+	}
 	return in, err
 }
 
@@ -577,6 +584,47 @@ func (s *Store) RecordVerify(ctx context.Context, key string, evidence json.RawM
 	_, err := s.pool.Exec(ctx, `UPDATE gateway.invocations SET verify_evidence = $2::jsonb
 		WHERE key = $1 AND state = 'forwarded' AND (verify_evidence IS NULL OR verify_evidence->>'result' = 'pending')`, key, []byte(evidence))
 	return err
+}
+
+// MaxDescribes is the most times a pay's checkout is described: planque reads
+// a describe's n up to 9999.
+const MaxDescribes = 9999
+
+// ErrDescribesSpent: a pay's checkout was described MaxDescribes times.
+var ErrDescribesSpent = errors.New("invocation: the pay's checkout was described as many times as it can be")
+
+// NextDescribe counts a describe again of a pay's checkout and returns its n,
+// from 2 (the first describe is the pay's own, uncounted), each n once: two
+// retries at once never share one.
+func (s *Store) NextDescribe(ctx context.Context, key string) (int, error) {
+	var n int
+	err := s.pool.QueryRow(ctx, `UPDATE gateway.invocations SET checkout_describes = LEAST(checkout_describes + 1, $2)
+		WHERE key = $1 RETURNING checkout_describes`, key, MaxDescribes+1).Scan(&n)
+	switch {
+	case errors.Is(err, pgx.ErrNoRows):
+		return 0, ErrNotFound
+	case err != nil:
+		return 0, err
+	case n > MaxDescribes:
+		return 0, ErrDescribesSpent
+	}
+	return n, nil
+}
+
+// KeepCheckoutBlock keeps a pay's checkout block from its latest describe,
+// replacing an earlier one: a retry sends it again until it expires.
+func (s *Store) KeepCheckoutBlock(ctx context.Context, key string, block json.RawMessage) error {
+	if len(block) == 0 {
+		return errors.New("invocation: a checkout block is required")
+	}
+	tag, err := s.pool.Exec(ctx, `UPDATE gateway.invocations SET checkout_block = $2 WHERE key = $1`, key, string(block))
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return ErrNotFound
+	}
+	return nil
 }
 
 func (s *Store) BindExecution(ctx context.Context, key string, binding json.RawMessage) (bool, error) {

@@ -2,10 +2,14 @@ package gateway_test
 
 import (
 	"encoding/json"
+	"os"
 	"slices"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/kiff/cloud/gateway/internal/gateway"
+	"github.com/kiff/cloud/gateway/internal/invocation"
 )
 
 var browsePayTool = gateway.Tool{Name: "browse_pay", Description: "Pay a checkout",
@@ -126,5 +130,170 @@ func TestPlanquesKIFFMethodsAreNotATafs(t *testing.T) {
 	}
 	if len(r.tool.tools) != 0 {
 		t.Errorf("sent %v", r.tool.tools)
+	}
+}
+
+// Invariant: a pay described by a v2 checkout block asks for its permit with the block's total and currency pinned, kept from its first decision; a v1 block pins nothing
+// Category: authority
+// Attack: the relay pays a page whose total moved since the owner approved, because the permit carries no amount to check it against
+// Refused: the pay's permit request carries checkout_total_minor and checkout_currency from the v2 block, exactly; the invocation keeps the block, so a retry asks with the same binding
+func TestAV2PaysPermitPinsTheCheckoutsAmount(t *testing.T) {
+	v2 := json.RawMessage(`{"block":{"v":"planque/checkout/v2","op":"x","total_minor":1200,"currency":"EUR"},"sig":"c2lnbmVkLWJ5LXBsYW5xdWU"}`)
+	r := payRig(t, true)
+	answer, _ := json.Marshal(map[string]any{"content": []map[string]any{{"type": "text", "text": "The checkout as read."}},
+		"structuredContent": map[string]any{"browser_block": v2}})
+	r.tool.payDescribed = answer
+	call := r.callNamed(t, "browse_pay", map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-v2"})
+	key, _ := call["invocation"].(string)
+	pr, ok := r.api.permits[key]
+	if !ok {
+		t.Fatalf("no permit request for the pay: %v", call)
+	}
+	pins := map[string]any{}
+	for _, p := range pr.Pins {
+		pins[p.Path] = p.Value
+	}
+	if len(pins) != 2 || pins[gateway.PinCheckoutTotal] != "1200" || pins[gateway.PinCheckoutCurrency] != "EUR" {
+		t.Fatalf("the pay's pins: %+v", pr.Pins)
+	}
+	in, err := r.store.Get(t.Context(), key)
+	if err != nil || string(in.CheckoutBlock) != string(v2) {
+		t.Fatalf("kept: %v %s", err, in.CheckoutBlock)
+	}
+
+	// A v1 block pins nothing.
+	r1 := payRig(t, true)
+	call = r1.callNamed(t, "browse_pay", map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-v1"})
+	key, _ = call["invocation"].(string)
+	if pr := r1.api.permits[key]; len(pr.Pins) != 0 {
+		t.Fatalf("a v1 pay's pins: %+v", pr.Pins)
+	}
+}
+
+// Invariant: a held pay is decided again with its checkout's block: the one kept while it holds, else a fresh describe; one that can't be described again ends the pay, nothing sent
+// Category: authority
+// Attack: a pay the owner approved after its checkout read expired is released on the old read, so KIFF never sees the page again and only the relay's click can catch a moved price
+// Refused: within the block's expiry a retry sends the kept block again, describing nothing; past it, the pay is described again under its own decision and the fresh block is sent; a describe planque refuses (no fresh read) ends the pay as pay_not_described and the pay never reaches the tool
+func TestALateReleaseIsDescribedAgain(t *testing.T) {
+	block := func(readAt time.Time) json.RawMessage {
+		b, _ := json.Marshal(map[string]any{"block": map[string]any{"v": "planque/checkout/v2", "op": "x", "total_minor": 1200, "currency": "EUR",
+			"read_at": readAt.UTC().Format(time.RFC3339), "expires": readAt.Add(15 * time.Minute).UTC().Format(time.RFC3339)}, "sig": "c2lnbmVkLWJ5LXBsYW5xdWU"})
+		return b
+	}
+	describing := func(r *rig, b json.RawMessage) {
+		out, _ := json.Marshal(map[string]any{"content": []map[string]any{{"type": "text", "text": "The checkout as read."}},
+			"structuredContent": map[string]any{"browser_block": b}})
+		r.tool.payDescribed = out
+	}
+	args := map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-late"}
+	r := payRig(t, true)
+	r.api.holdPays = true
+	first := block(*r.now)
+	describing(r, first)
+	call := r.callNamed(t, "browse_pay", args)
+	key, _ := call["invocation"].(string)
+	if call["state"] != "held" || len(r.tool.payDescribes) != 1 {
+		t.Fatalf("held: %v %v", call, r.tool.payDescribes)
+	}
+	// Within the block's expiry: the kept block again, no describe.
+	*r.now = r.now.Add(5 * time.Minute)
+	if call := r.callNamed(t, "browse_pay", args); call["state"] != "held" || len(r.tool.payDescribes) != 1 || string(r.api.blocks[key]) != string(first) {
+		t.Fatalf("a retry within the expiry: %v %v", call, r.tool.payDescribes)
+	}
+	// Past it, approved: described again under its own decision, and the fresh block is sent with the pay.
+	*r.now = r.now.Add(20 * time.Minute)
+	fresh := block(*r.now)
+	describing(r, fresh)
+	r.api.approved[key] = true
+	call = r.callNamed(t, "browse_pay", args)
+	if call["state"] != "forwarded" || string(r.api.blocks[key]) != string(fresh) {
+		t.Fatalf("a late release: %v %s", call, r.api.blocks[key])
+	}
+	// The describe again is n = 2, as planque reads it: "<call>:describe:2", and no other.
+	var again []string
+	for id := range r.api.params {
+		if strings.HasPrefix(id, key+":describe:") {
+			again = append(again, id)
+		}
+	}
+	if len(again) != 1 || again[0] != key+":describe:2" {
+		t.Fatalf("described again under %v", again)
+	}
+	if in, _ := r.store.Get(t.Context(), key); string(in.CheckoutBlock) != string(fresh) {
+		t.Fatalf("the fresh block isn't kept: %s", in.CheckoutBlock)
+	}
+
+	// Past the expiry with no fresh read: planque refuses the describe, and the pay ends unsent.
+	r2 := payRig(t, true)
+	r2.api.holdPays = true
+	describing(r2, block(*r2.now))
+	call = r2.callNamed(t, "browse_pay", args)
+	key2, _ := call["invocation"].(string)
+	*r2.now = r2.now.Add(20 * time.Minute)
+	r2.tool.payDescribed, _ = json.Marshal(map[string]any{"isError": true, "content": []map[string]any{{"type": "text", "text": "read too long ago"}},
+		"structuredContent": map[string]any{"code": "total_unread"}})
+	r2.api.approved[key2] = true
+	sent := len(r2.tool.tools)
+	call = r2.callNamed(t, "browse_pay", args)
+	if call["state"] != "refused" || !slices.Contains(toStrings(call["reasons"]), gateway.ReasonPayNotDescribed) || len(r2.tool.tools) != sent+1 {
+		t.Fatalf("no fresh read: %v (tool calls %d → %d)", call, sent, len(r2.tool.tools))
+	}
+}
+
+func toStrings(v any) []string {
+	var out []string
+	for _, x := range asSlice(v) {
+		if s, ok := x.(string); ok {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
+func asSlice(v any) []any {
+	s, _ := v.([]any)
+	return s
+}
+
+// The describes KIFF names are the ones planque takes: every id the counter can produce, the first describe and n
+// from 2 to invocation.MaxDescribes, against the describe_ops of planque's v2 vector (mirrored byte for byte in
+// apps/api): each of its valid ids is one KIFF makes, none of its refused ones is, and the next n after the cap is
+// refused.
+// Category: authority
+// Attack: a late release KIFF describes under a name planque refuses, so no held pay is ever sent late; or one planque
+// would take for another pay
+func TestKIFFsDescribesArePlanquesDescribeOps(t *testing.T) {
+	raw, err := os.ReadFile("../../../api/internal/purchase/testdata/checkout-v2.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var v struct {
+		Pay struct {
+			Op string `json:"op"`
+		} `json:"pay"`
+		DescribeOps struct {
+			Valid   []string `json:"valid"`
+			Refused []string `json:"refused"`
+		} `json:"describe_ops"`
+	}
+	if err := json.Unmarshal(raw, &v); err != nil || v.Pay.Op == "" || len(v.DescribeOps.Valid) == 0 || len(v.DescribeOps.Refused) == 0 {
+		t.Fatalf("the vector's describe_ops: %v", err)
+	}
+	made := map[string]bool{}
+	for n := 1; n <= invocation.MaxDescribes; n++ {
+		made[gateway.DescribeID(v.Pay.Op, n)] = true
+	}
+	for _, id := range v.DescribeOps.Valid {
+		if !made[id] {
+			t.Errorf("planque takes %q, which KIFF never names", id)
+		}
+	}
+	for _, id := range v.DescribeOps.Refused {
+		if made[id] {
+			t.Errorf("KIFF names %q, which planque refuses", id)
+		}
+	}
+	if past := gateway.DescribeID(v.Pay.Op, invocation.MaxDescribes+1); !slices.Contains(v.DescribeOps.Refused, past) {
+		t.Errorf("the n after KIFF's cap, %q, isn't one planque refuses", past)
 	}
 }

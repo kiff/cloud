@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"maps"
 	"math"
+	"slices"
 
 	"github.com/kiff/cloud/gateway/internal/invocation"
 )
@@ -48,6 +49,12 @@ func (l UnitLookup) ValidAmount(t Tool) string {
 	return ""
 }
 
+// checksAmount is whether read may give t its amount: a read-only tool that is no browser tool, since each of those
+// opens the page at its address. A browser pay is counted by its checkout's signed read instead (pay_describe.go).
+func checksAmount(t, read Tool) bool {
+	return read.ReadOnly && !slices.Contains(browseWrites, read.classedName())
+}
+
 // readAmount is the amount t's AmountLookup reads for the call's resource
 // (params, as Tool.params made them), or why it couldn't. The read gets the
 // call's own arguments both tools' schemas declare, as a unit lookup's does.
@@ -55,7 +62,7 @@ func (a *agent) readAmount(ctx context.Context, t Tool, params map[string]any, c
 	l := t.AmountLookup
 	resource, _ := params[t.ResourceArg].(string)
 	read, err := a.tool(ctx, l.Tool)
-	if err != nil || !read.ReadOnly || read.UpstreamURL != t.UpstreamURL || read.Mode != t.Mode || read.Audience != t.Audience {
+	if err != nil || !checksAmount(t, read) || read.UpstreamURL != t.UpstreamURL || read.Mode != t.Mode || read.Audience != t.Audience {
 		return 0, "the read set up to check it, " + l.Tool + ", isn't a read on the same connection"
 	}
 	// The read is called through callTool, which would run its own lookups:

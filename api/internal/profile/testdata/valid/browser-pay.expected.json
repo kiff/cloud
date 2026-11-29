@@ -1,0 +1,73 @@
+{
+  "profile_sha256": "895b1290442540309aabe037348d2bb549209f615ccaf331d0ff7d5302be6a73",
+  "words": {
+    "v": "kiff.words.v1",
+    "lines": [
+      {
+        "op": "browse_open",
+        "kind": "does",
+        "text": "Open a page: opens pages on shop.example."
+      },
+      {
+        "op": "browse_open",
+        "kind": "scope",
+        "text": "Open a page: a Card's \"Only for\" can name which page it acts on."
+      },
+      {
+        "op": "browse_open",
+        "kind": "missing",
+        "text": "Open a page: if an answer is lost, KIFF can't check whether it happened, so it stays counted."
+      },
+      {
+        "op": "browse_checkout",
+        "kind": "does",
+        "text": "Read a checkout: opens pages on shop.example."
+      },
+      {
+        "op": "browse_checkout",
+        "kind": "scope",
+        "text": "Read a checkout: a Card's \"Only for\" can name which page it acts on."
+      },
+      {
+        "op": "browse_checkout",
+        "kind": "missing",
+        "text": "Read a checkout: if an answer is lost, KIFF can't check whether it happened, so it stays counted."
+      },
+      {
+        "op": "browse_pay",
+        "kind": "does",
+        "text": "Pay a checkout: moves money through shop.example. It pays out or charges."
+      },
+      {
+        "op": "browse_pay",
+        "kind": "does",
+        "text": "Pay a checkout: every call waits for your approval, whatever a Card allows."
+      },
+      {
+        "op": "browse_pay",
+        "kind": "scope",
+        "text": "Pay a checkout: a Card's \"Only for\" can name which page it acts on."
+      },
+      {
+        "op": "browse_pay",
+        "kind": "counts",
+        "text": "Pay a checkout: counted in EUR, from the connection server's signed read of its checkout."
+      },
+      {
+        "op": "browse_pay",
+        "kind": "missing",
+        "text": "Pay a checkout: if an answer is lost, KIFF can't check whether it happened, so it stays counted until you say."
+      },
+      {
+        "op": "browse_pay",
+        "kind": "probation",
+        "text": "Pay a checkout: not tried with a test account, so you confirm its first 3 outcomes."
+      },
+      {
+        "kind": "unpinned",
+        "text": "shop.example's server isn't pinned to a version, so KIFF checks it daily."
+      }
+    ]
+  },
+  "words_sha256": "5bac146b63ca813f24738c38eeae8e5a51fcaa1a2917fc66c84b1143d1ae590d"
+}

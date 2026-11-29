@@ -6,13 +6,21 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"net/url"
+	"regexp"
 	"strings"
 	"time"
+
+	"github.com/kiff/cloud/api/internal/currency"
 )
 
 // CheckoutLabel is what planque signs a checkout block under, apart from
 // its sealed fill's describe, so neither passes for the other.
 const CheckoutLabel = "planque/checkout/v1"
+
+// CheckoutLabelV2 is the block that carries its own amount in minor units,
+// its expiry and a single-use nonce: the one a browser pay is counted by.
+const CheckoutLabelV2 = "planque/checkout/v2"
 
 // ToolBrowsePay is the relay's call that pays a checkout: deciding it opens
 // its purchase case.
@@ -39,6 +47,15 @@ type CheckoutBlock struct {
 	StripeProfile     string         `json:"stripe_profile,omitempty"`
 	StripeProfileFrom string         `json:"stripe_profile_from,omitempty"`
 	ReadAt            time.Time      `json:"read_at"`
+	// v2: the total in the currency's minor units, at the currency's own
+	// scale, computed by planque before signing, so KIFF never counts a
+	// decimal; the site's registrable domain; when the read stops holding;
+	// and a nonce KIFF takes once.
+	TotalMinor *int64     `json:"total_minor,omitempty"`
+	Scale      *int       `json:"scale,omitempty"`
+	SiteDomain string     `json:"site_domain,omitempty"`
+	Expires    *time.Time `json:"expires,omitempty"`
+	Nonce      string     `json:"nonce,omitempty"`
 }
 
 // BlockMerchant is the shop as its page names itself.
@@ -56,8 +73,16 @@ var ErrBlock = errors.New("purchase: the checkout block isn't this pay's")
 func (b CheckoutBlock) Check(tenant, op string, now time.Time) error {
 	bad := func(why string) error { return fmt.Errorf("%w: %s", ErrBlock, why) }
 	switch {
+	case b.V == CheckoutLabelV2:
+		if why := b.v2(now); why != "" {
+			return bad(why)
+		}
 	case b.V != CheckoutLabel:
-		return bad("it isn't " + CheckoutLabel)
+		return bad("it isn't " + CheckoutLabel + " or " + CheckoutLabelV2)
+	case b.TotalMinor != nil || b.Scale != nil || b.SiteDomain != "" || b.Expires != nil || b.Nonce != "":
+		return bad("a v1 block carries none of v2's fields")
+	}
+	switch {
 	case b.Tenant != tenant:
 		return bad("it's for another account")
 	case b.Op == "" || b.Op != op:
@@ -70,12 +95,68 @@ func (b CheckoutBlock) Check(tenant, op string, now time.Time) error {
 	return nil
 }
 
+// v2 says why a v2 block's own fields don't hold at now, or "": its amount
+// at the currency's own scale, its page under its site's registrable
+// domain, an expiry within a case's 15 minutes of its read and not passed,
+// and a nonce of 16 random bytes.
+func (b CheckoutBlock) v2(now time.Time) string {
+	cur := strings.ToUpper(strings.TrimSpace(b.Currency))
+	switch {
+	case b.TotalMinor == nil || *b.TotalMinor < 0:
+		return "it gives no total in minor units"
+	case b.Scale == nil || *b.Scale != Exponent(cur):
+		return "its scale isn't " + cur + "'s"
+	case !sameMinor(b.Total, cur, *b.TotalMinor):
+		return "its total in minor units isn't the total it shows"
+	case b.Expires == nil || !b.Expires.After(b.ReadAt) || b.Expires.Sub(b.ReadAt) > ValidFor*time.Second:
+		return "its expiry isn't within a case's 15 minutes of its read"
+	case !now.Before(*b.Expires):
+		return "it has expired"
+	case !nonce.MatchString(b.Nonce):
+		return "its nonce isn't 16 bytes in base64url"
+	}
+	u, err := url.Parse(b.URL)
+	if err != nil || u.Scheme != "https" || u.User != nil {
+		return "its page isn't an https address"
+	}
+	host := strings.ToLower(strings.TrimSuffix(u.Hostname(), "."))
+	// Signed in lower case, as a registrable domain is written: never folded here.
+	domain := b.SiteDomain
+	switch {
+	case domain == "" || strings.Trim(domain, "abcdefghijklmnopqrstuvwxyz0123456789-.") != "":
+		return "its site's domain isn't a lower-case host name"
+	case host != strings.ToLower(strings.TrimSpace(b.Site)):
+		return "its page isn't on its site"
+	case host != domain && !strings.HasSuffix(host, "."+domain):
+		return "its site isn't under its site's domain"
+	}
+	return ""
+}
+
+// sameMinor says the total a block shows is n in the currency's minor units.
+func sameMinor(total, currency string, n int64) bool {
+	v, err := MinorUnits(total, currency)
+	return err == nil && v == n
+}
+
+// nonce is 16 bytes in base64url with no padding.
+var nonce = regexp.MustCompile(`^[A-Za-z0-9_-]{21}[AQgw]$`)
+
+// Exponent is the currency's minor unit, as MinorUnits counts it (ISO
+// 4217), or -1 for a currency KIFF doesn't know, which no scale equals.
+func Exponent(cur string) int {
+	if e, ok := currency.Exponent(cur); ok {
+		return e
+	}
+	return -1
+}
+
 // Read is the block as a checkout read. The path is the case's to decide:
 // a token where the shop's own site names its Stripe profile, else a card
 // fill.
 func (b CheckoutBlock) Read() CheckoutRead {
 	r := CheckoutRead{Site: b.Site, Lines: b.Lines, Shipping: b.Shipping, Tax: b.Tax, Total: b.Total, Currency: b.Currency,
-		StripeProfile: b.StripeProfile, StripeProfileFrom: b.StripeProfileFrom, Path: "card_fill"}
+		StripeProfile: b.StripeProfile, StripeProfileFrom: b.StripeProfileFrom, Path: "card_fill", TotalMinor: b.TotalMinor}
 	if b.Merchant != nil {
 		r.Name, r.Country = b.Merchant.Name, b.Merchant.Country
 	}

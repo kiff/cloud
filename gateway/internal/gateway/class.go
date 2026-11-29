@@ -165,7 +165,7 @@ func ruleClassBy(t ClassedTool) (Class, bool) {
 	// Unknown is closed (universal classes, step 6): a write whose name has
 	// no verb any rule knows, and nothing else raised it, is irreversible.
 	unknown := false
-	if t.Universal && c == ClassWrite && classRank[op] <= classRank[ClassWrite] && !hasPrefix(decisive, allVerbs(true)) {
+	if t.Universal && c == ClassWrite && classRank[op] <= classRank[ClassWrite] && !hasPrefix(decisive, allVerbs(true)) && !slices.Contains(browseWrites, decisive) {
 		c, unknown = ClassIrreversible, true
 	}
 	return worse(c, op), unknown
@@ -254,6 +254,15 @@ var (
 		"assign_", "unassign_", "copy_", "duplicate_", "restore_", "insert_", "append_", "replace_", "save_", "write_", "draft_", "upsert_",
 		"tag_", "untag_", "label_", "unlabel_", "link_", "unlink_", "archive_", "unarchive_", "import_", "convert_", "generate_"}
 )
+
+// The browser tools named here (planque's browser@1), by their exact names at the vendor, as planque sends them in
+// vendor_tool (a connection's own name may carry a suffix; the vendor's never does): each opens the page at its URL
+// (the hosted browser loads it in a session of its own for every call, browse_read too), and a GET on a shop can act
+// (a cart-add, unsubscribe or confirm link), so each is a write, never a read, whatever the connector marks. Named,
+// none falls to irreversible as unknown on the universal classes. browse_act and browse_pay keep the rules' class (a
+// write, unknown on the universal classes; money by _pay). Exact names only: another app's longer name that starts
+// the same way is no browser tool.
+var browseWrites = []string{"browse_open", "browse_read", "browse_checkout"}
 
 func hasPrefix(s string, ps []string) bool {
 	for _, p := range ps {

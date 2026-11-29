@@ -52,6 +52,28 @@ func TestTheUniversalClasses(t *testing.T) {
 		{"delete_client", false, ClassDelete, ""},
 		{"GMAIL_SEND_EMAIL", false, ClassIrreversible, ""},
 		{"GMAIL_LIST_THREADS", true, ClassRead, ""},
+		// The browser tools, by their exact names at the vendor (planque's vendor_tool): opening a page, reading one and the
+		// checkout page are writes, whatever planque marks, never unknown and closed.
+		// browse_act and browse_pay keep the rules' class.
+		{"browse_open", false, ClassWrite, ""},
+		{"browse_open", true, ClassWrite, ""},
+		{"browse_checkout", false, ClassWrite, ""},
+		{"browse_read", true, ClassWrite, ""},
+		{"browse_read", false, ClassWrite, ""},
+		{"browse_act", true, ClassIrreversible, ClassByUnknown},
+		{"browse_pay", false, ClassMoney, ""},
+		// Exact names only: a connection's suffixed name, another app's longer name that starts the same way, or a last
+		// word that happens to be four letters, is no browser tool: unknown and closed, or raised by its own words.
+		{"browse_open_aaa1", false, ClassIrreversible, ClassByUnknown},
+		{"browse_open_wipe", false, ClassIrreversible, ClassByUnknown},
+		{"browse_open_and_delete_account", true, ClassIrreversible, ClassByUnknown},
+		{"browse_checkout_kill", false, ClassIrreversible, ClassByUnknown},
+		{"browse_read_send", true, ClassIrreversible, ""},
+		{"browse_read_card", true, ClassMoney, ""},
+		{"browse_read_pay1", true, ClassMoney, ""},
+		{"browse_read_and_forward", true, ClassIrreversible, ""},
+		{"browse_read_x_pay", true, ClassMoney, ""},
+		{"browse_scroll", true, ClassIrreversible, ClassByUnknown},
 	} {
 		if c, by := u(tc.name, tc.readOnly); c != tc.want || by != tc.by {
 			t.Errorf("%s (read-only %v): %s %q, want %s %q", tc.name, tc.readOnly, c, by, tc.want, tc.by)
@@ -140,5 +162,28 @@ func TestUniversalTenants(t *testing.T) {
 	defer SetUniversalTenants(nil)
 	if !UniversalFor("t_a") || UniversalFor("t_b") || UniversalFor("t_c") {
 		t.Error("the set")
+	}
+}
+
+// No browser tool gives an amount, read-only mark or not, since each opens the page at its address: a browser pay is
+// counted by its checkout's signed read instead. Only a read-only tool that is no browser tool checks an amount.
+func TestNoBrowserToolGivesAnAmount(t *testing.T) {
+	pay := Tool{Name: "browse_pay_aaa1", VendorTool: "browse_pay"}
+	for _, c := range []struct {
+		t, read Tool
+		want    bool
+	}{
+		{pay, Tool{Name: "browse_checkout_aaa1", VendorTool: "browse_checkout"}, false},
+		{pay, Tool{Name: "browse_checkout_aaa1", VendorTool: "browse_checkout", ReadOnly: true}, false},
+		{Tool{Name: "pay_s", UpstreamTool: "browse_pay"}, Tool{Name: "checkout_s", UpstreamTool: "browse_checkout"}, false},
+		{pay, Tool{Name: "browse_read_aaa1", VendorTool: "browse_read", ReadOnly: true}, false},
+		{pay, Tool{Name: "browse_open_aaa1", VendorTool: "browse_open"}, false},
+		{pay, Tool{Name: "order_details", ReadOnly: true}, true},
+		{Tool{Name: "refund", VendorTool: "refund"}, Tool{Name: "order_details", ReadOnly: true}, true},
+		{Tool{Name: "refund", VendorTool: "refund"}, Tool{Name: "update_order"}, false},
+	} {
+		if got := checksAmount(c.t, c.read); got != c.want {
+			t.Errorf("%s ← %s: %v, want %v", c.t.classedName(), c.read.classedName(), got, c.want)
+		}
 	}
 }

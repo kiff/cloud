@@ -464,3 +464,105 @@ func TestOutsideIsKeptAsSaid(t *testing.T) {
 		t.Fatalf("three profiles, three digests: %v", digests)
 	}
 }
+
+// A browser's open reads a page but can act on a site through the address it
+// opens, so it's a write that "opens pages", never "changes nothing". Only a
+// reviewed catalog entry names it: a drafted profile could otherwise word a
+// write it makes as opening pages.
+func TestOpensPages(t *testing.T) {
+	raw, err := os.ReadFile("testdata/valid/browser-pages.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := Parse(raw)
+	if err != nil {
+		t.Fatalf("a catalog browser profile with opens_pages: %v", err)
+	}
+	for _, o := range p.Operations {
+		if o.Effect == EffectOpensPages && (o.Kind != "write" || o.Money()) {
+			t.Errorf("%s: opens_pages is a write that moves no money", o.Tool)
+		}
+	}
+	for _, version := range WordsVersions {
+		w, _ := RenderVersion(p, version)
+		for _, l := range w.Lines {
+			if l.Op == "browse_open" && strings.Contains(l.Text, "changes nothing") {
+				t.Errorf("%s: opening a page said %q", version, l.Text)
+			}
+		}
+		if w.Lines[0].Text != "Open a page: opens pages on mediamarkt.de and otto.de." {
+			t.Errorf("%s: first line %q", version, w.Lines[0].Text)
+		}
+	}
+	var drafted map[string]any
+	if err := json.Unmarshal(raw, &drafted); err != nil {
+		t.Fatal(err)
+	}
+	drafted["source"] = "drafted"
+	delete(drafted, "catalog_entry")
+	out, _ := json.Marshal(drafted)
+	if _, err := Parse(out); err == nil || !strings.Contains(err.Error(), "opens_pages comes only from a catalog entry") {
+		t.Errorf("a drafted profile's opens_pages: %v", err)
+	}
+	// On a read, an effect is refused as before.
+	var read map[string]any
+	_ = json.Unmarshal(raw, &read)
+	read["operations"].([]any)[0].(map[string]any)["kind"] = "read"
+	out, _ = json.Marshal(read)
+	if _, err := Parse(out); err == nil || !strings.Contains(err.Error(), "a read has no effect") {
+		t.Errorf("opens_pages on a read: %v", err)
+	}
+}
+
+// A browser pay is counted by its checkout's signed read (from: checkout_block): the reviewed browser entry's pay,
+// held for its owner each time, in integer minor units at its currency's own scale, named by no arg, path or read.
+// Nothing else is counted so, and no write checks an amount, the browser's checkout included.
+func TestABrowserPayIsCountedByItsCheckoutsSignedRead(t *testing.T) {
+	opens := func(tool string) map[string]any {
+		return map[string]any{"tool": tool, "title": "Read a checkout", "kind": "write", "effect": "opens_pages", "shape": "single",
+			"resource": map[string]any{"arg": "url", "noun": "page"}, "required_arguments": []string{"url"}}
+	}
+	profile := func(entry, pay string, askEach bool, amount map[string]any) error {
+		raw, _ := json.Marshal(map[string]any{"v": Version, "vendor": "shop.example", "transport": "mcp", "pin": map[string]any{"kind": "none"},
+			"source": "catalog", "catalog_entry": entry, "test_proven": false, "operations": []any{opens("browse_checkout_vqdf"),
+				map[string]any{"tool": pay, "title": "Pay a checkout", "kind": "write", "effect": "moves_money", "shape": "single",
+					"resource": map[string]any{"arg": "url", "noun": "page"}, "required_arguments": []string{"url", "ref"}, "ask_each_call": askEach,
+					"amount": amount}}})
+		_, err := Parse(raw)
+		return err
+	}
+	block := func(unit string, scale int) map[string]any {
+		return map[string]any{"from": "checkout_block", "format": "integer_minor", "scale": scale, "unit": unit}
+	}
+	for _, pay := range []string{"browse_pay", "browse_pay_vqdf"} {
+		if err := profile("browser@1", pay, true, block("EUR", 2)); err != nil {
+			t.Errorf("%s: %v", pay, err)
+		}
+	}
+	if err := profile("browser@1", "browse_pay", true, block("JPY", 0)); err != nil {
+		t.Errorf("a yen pay at scale 0: %v", err)
+	}
+	if err := profile("browser@1", "browse_pay", true, block("KWD", 3)); err != nil {
+		t.Errorf("a dinar pay at scale 3: %v", err)
+	}
+	for name, c := range map[string]struct {
+		entry, pay string
+		askEach    bool
+		amount     map[string]any
+	}{
+		"another entry's pay":      {"shop@1", "browse_pay", true, block("EUR", 2)},
+		"another tool as the pay":  {"browser@1", "browse_pay_all", true, block("EUR", 2)},
+		"a pay not held each time": {"browser@1", "browse_pay", false, block("EUR", 2)},
+		"EUR at scale 0":           {"browser@1", "browse_pay", true, block("EUR", 0)},
+		"KWD at scale 2":           {"browser@1", "browse_pay", true, block("KWD", 2)},
+		"a code ISO doesn't list":  {"browser@1", "browse_pay", true, block("XXX", 2)},
+		"a decimal format":         {"browser@1", "browse_pay", true, map[string]any{"from": "checkout_block", "format": "decimal_string", "scale": 2, "unit": "EUR"}},
+		"a read beside it":         {"browser@1", "browse_pay", true, map[string]any{"from": "checkout_block", "format": "integer_minor", "scale": 2, "unit": "EUR", "read": map[string]any{"tool": "browse_checkout_vqdf", "path": "total"}}},
+		"a unit read instead":      {"browser@1", "browse_pay", true, map[string]any{"from": "checkout_block", "format": "integer_minor", "scale": 2, "unit_read": map[string]any{"tool": "browse_checkout_vqdf", "path": "currency"}}},
+		"the checkout as a read":   {"browser@1", "browse_pay", true, map[string]any{"from": "read", "read": map[string]any{"tool": "browse_checkout_vqdf", "args": map[string]string{"url": "$args.url"}, "path": "total"}, "format": "decimal_string", "scale": 2, "unit": "EUR"}},
+	} {
+		if err := profile(c.entry, c.pay, c.askEach, c.amount); err == nil {
+			t.Errorf("%s: accepted", name)
+		}
+	}
+}
