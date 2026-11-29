@@ -134,6 +134,18 @@ func TestAPayOpensItsCaseFromPlanquesSignedCheckout(t *testing.T) {
 		t.Fatalf("the permits: %d describes, %d others", describes, others)
 	}
 
+	// A taf's own pay carrying a purchase, whatever it holds, is refused at
+	// the gateway before anything is decided or sent.
+	code, out := call(t, http.MethodPost, gw+"/mcp", agentKey, map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+		"params": map[string]any{"name": "pay_relay", "arguments": map[string]any{"url": "https://shop.example/checkout", "ref": "c7", "kiff_operation_id": "op-own",
+			"purchase": map[string]any{"lease": map[string]any{"case": "pc_any", "version": 1}, "card_id": "ic_any"}}}})
+	if e, _ := out["error"].(map[string]any); code != http.StatusOK || e == nil || e["code"] != float64(-32602) {
+		t.Fatalf("a taf's own purchase: %d %v", code, out)
+	}
+	if n := calls(); n != 1 {
+		t.Fatalf("a taf's own purchase reached the tool: %d calls", n)
+	}
+
 	// A block changed after planque signed it: refused, no case, and only
 	// the describe reached the tool.
 	if ok, text := pay("tampered", "op-pay-2"); ok || !strings.Contains(text, "purchase_checkout") || !strings.Contains(text, "isn't signed by planque") {
