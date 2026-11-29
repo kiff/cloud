@@ -464,3 +464,99 @@ func TestOutsideIsKeptAsSaid(t *testing.T) {
 		t.Fatalf("three profiles, three digests: %v", digests)
 	}
 }
+
+// A browser's open reads a page but can act on a site through the address it
+// opens, so it's a write that "opens pages", never "changes nothing". Only a
+// reviewed catalog entry names it: a drafted profile could otherwise word a
+// write it makes as opening pages.
+func TestOpensPages(t *testing.T) {
+	raw, err := os.ReadFile("testdata/valid/browser-pages.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := Parse(raw)
+	if err != nil {
+		t.Fatalf("a catalog browser profile with opens_pages: %v", err)
+	}
+	for _, o := range p.Operations {
+		if o.Effect == EffectOpensPages && (o.Kind != "write" || o.Money()) {
+			t.Errorf("%s: opens_pages is a write that moves no money", o.Tool)
+		}
+	}
+	for _, version := range WordsVersions {
+		w, _ := RenderVersion(p, version)
+		for _, l := range w.Lines {
+			if l.Op == "browse_open" && strings.Contains(l.Text, "changes nothing") {
+				t.Errorf("%s: opening a page said %q", version, l.Text)
+			}
+		}
+		if w.Lines[0].Text != "Open a page: opens pages on mediamarkt.de and otto.de." {
+			t.Errorf("%s: first line %q", version, w.Lines[0].Text)
+		}
+	}
+	var drafted map[string]any
+	if err := json.Unmarshal(raw, &drafted); err != nil {
+		t.Fatal(err)
+	}
+	drafted["source"] = "drafted"
+	delete(drafted, "catalog_entry")
+	out, _ := json.Marshal(drafted)
+	if _, err := Parse(out); err == nil || !strings.Contains(err.Error(), "opens_pages comes only from a catalog entry") {
+		t.Errorf("a drafted profile's opens_pages: %v", err)
+	}
+	// On a read, an effect is refused as before.
+	var read map[string]any
+	_ = json.Unmarshal(raw, &read)
+	read["operations"].([]any)[0].(map[string]any)["kind"] = "read"
+	out, _ = json.Marshal(read)
+	if _, err := Parse(out); err == nil || !strings.Contains(err.Error(), "a read has no effect") {
+		t.Errorf("opens_pages on a read: %v", err)
+	}
+}
+
+// A browser pay's amount is checked on its own checkout page, which opens the page it reads: the reviewed browser
+// entry's pay, and its checkout, by their names as the connection server gives them, alone or with a grant's mark.
+// No other write checks an amount, no other browser tool checks a pay's, and no other entry's pay is the browser's.
+func TestABrowserPayIsCheckedOnItsCheckout(t *testing.T) {
+	opens := func(tool string) map[string]any {
+		return map[string]any{"tool": tool, "title": "Open a page", "kind": "write", "effect": "opens_pages", "shape": "single",
+			"resource": map[string]any{"arg": "url", "noun": "page"}, "required_arguments": []string{"url"}}
+	}
+	profile := func(entry, pay, from string, ops ...map[string]any) error {
+		all := []any{}
+		for _, o := range ops {
+			all = append(all, o)
+		}
+		all = append(all, map[string]any{"tool": pay, "title": "Pay a checkout", "kind": "write", "effect": "moves_money", "shape": "single",
+			"resource": map[string]any{"arg": "url", "noun": "page"}, "required_arguments": []string{"url", "ref"}, "ask_each_call": true,
+			"amount": map[string]any{"from": "read", "read": map[string]any{"tool": from, "args": map[string]string{"url": "$args.url"}, "path": "total"},
+				"format": "decimal_string", "scale": 2, "unit": "EUR"}})
+		raw, _ := json.Marshal(map[string]any{"v": Version, "vendor": "shop.example", "transport": "mcp", "pin": map[string]any{"kind": "none"},
+			"source": "catalog", "catalog_entry": entry, "test_proven": false, "operations": all})
+		_, err := Parse(raw)
+		return err
+	}
+	for _, names := range [][2]string{{"browse_pay", "browse_checkout"}, {"browse_pay_vqdf", "browse_checkout_vqdf"}} {
+		if err := profile("browser@1", names[0], names[1], opens("browse_open"), opens(names[1])); err != nil {
+			t.Errorf("%v: %v", names, err)
+		}
+	}
+	// A plain read still checks it, as before.
+	if err := profile("browser@1", "browse_pay", "browse_checkout", map[string]any{"tool": "browse_checkout", "title": "Read a checkout", "kind": "read"}); err != nil {
+		t.Errorf("a checkout read: %v", err)
+	}
+	for name, c := range map[string]struct {
+		entry, pay, from string
+		ops              []map[string]any
+	}{
+		"an open as the check":          {"browser@1", "browse_pay", "browse_open", []map[string]any{opens("browse_open")}},
+		"a read of a page as the check": {"browser@1", "browse_pay", "browse_read", []map[string]any{opens("browse_read")}},
+		"a longer checkout name":        {"browser@1", "browse_pay", "browse_checkout_and_buy", []map[string]any{opens("browse_checkout_and_buy")}},
+		"another entry's pay":           {"shop@1", "browse_pay", "browse_checkout", []map[string]any{opens("browse_checkout")}},
+		"another tool as the pay":       {"browser@1", "browse_pay_all", "browse_checkout", []map[string]any{opens("browse_checkout")}},
+	} {
+		if err := profile(c.entry, c.pay, c.from, c.ops...); err == nil || !strings.Contains(err.Error(), "can check") {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+}
