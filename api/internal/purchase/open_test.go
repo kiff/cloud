@@ -67,25 +67,29 @@ func TestACheckoutThatDoesntAddUpIsNoCase(t *testing.T) {
 	}
 }
 
-// A page's amount is read at its currency's ISO 4217 exponent, one class at a time: never more decimals than the
-// currency has, and nothing at all in a currency KIFF doesn't know.
+// A page's amount is read at its currency's ISO 4217 exponent: never more decimals than the currency has, nothing at
+// all in a currency KIFF doesn't know, and nothing yet in a currency with three decimals or more, whose "1,234" may
+// be a thousand grouped or one and change.
 // Category: authority
-// Attack: a total in Kuwaiti dinars read at two decimals, ten times too small; or a total in a made-up currency
-// counted at a guessed one
+// Attack: a total in Kuwaiti dinars read at two decimals, ten times too small, or a grouped "1,234" read as one dinar
+// and change, a thousand times too small; or a total in a made-up currency counted at a guessed one
 func TestAnAmountIsReadAtItsCurrencysExponent(t *testing.T) {
 	for _, c := range []struct {
 		amount, cur string
 		want        int64
 	}{
 		{"1200", "JPY", 1200}, {"84.20", "EUR", 8420}, {"84,2", "EUR", 8420}, {"84", "EUR", 8400},
-		{"12.345", "KWD", 12345}, {"12.3", "KWD", 12300}, {"12", "BHD", 12000},
-		{"1.2345", "CLF", 12345}, {"1", "CLF", 10000},
+		{"1,23", "EUR", 123}, {"1,2", "EUR", 120},
 	} {
 		if v, err := MinorUnits(c.amount, c.cur); err != nil || v != c.want {
 			t.Errorf("%s %s: %d %v, want %d", c.amount, c.cur, v, err, c.want)
 		}
 	}
-	for _, c := range [][2]string{{"12.5", "JPY"}, {"84.201", "EUR"}, {"12.3456", "KWD"}, {"1.23456", "CLF"}, {"84.20", "XXX"}, {"84.20", "BGN"}, {"84.20", ""}} {
+	for _, c := range [][2]string{{"12.5", "JPY"}, {"84.201", "EUR"}, {"12.3456", "KWD"}, {"1.23456", "CLF"}, {"84.20", "XXX"}, {"84.20", "BGN"}, {"84.20", ""},
+		{"1,234", "EUR"},
+		// Three decimals or more, with a comma, a point or neither: not read from text yet.
+		{"1,234", "KWD"}, {"1.234", "KWD"}, {"12", "KWD"}, {"12.345", "BHD"}, {"12.345", "JOD"}, {"12.345", "OMR"},
+		{"12,345", "TND"}, {"12.345", "TND"}, {"12.345", "IQD"}, {"12.345", "LYD"}, {"1.2345", "CLF"}, {"1", "UYW"}} {
 		if v, err := MinorUnits(c[0], c[1]); err == nil {
 			t.Errorf("%s %s read, as %d", c[0], c[1], v)
 		}

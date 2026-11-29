@@ -128,13 +128,19 @@ func optional(s, cur string) (int64, error) {
 // MinorUnits reads a decimal string as the page shows it ("84.20", "84,20")
 // into the currency's minor units at its ISO 4217 exponent, exactly: never
 // through a float. More decimals than the currency has is refused, and so is
-// a currency KIFF doesn't know.
+// a currency KIFF doesn't know. A currency with three decimals or more isn't
+// read from a page's text yet: its "1,234" may be a thousand grouped or one
+// and change (a Tunisian price writes its decimals after a comma), so it's
+// refused, never guessed, until KIFF counts it some other way.
 func MinorUnits(s, cur string) (int64, error) {
-	s = strings.TrimSpace(strings.ReplaceAll(s, ",", "."))
 	digits, ok := currency.Exponent(cur)
 	if !ok {
 		return 0, errors.New("purchase: not a currency KIFF counts")
 	}
+	if digits >= 3 {
+		return 0, errors.New("purchase: an amount in a currency with three decimals or more isn't read from text yet")
+	}
+	s = strings.TrimSpace(strings.ReplaceAll(s, ",", "."))
 	whole, frac, _ := strings.Cut(s, ".")
 	if whole == "" || strings.Trim(whole, "0123456789") != "" || strings.Trim(frac, "0123456789") != "" || len(frac) > digits {
 		return 0, errors.New("purchase: not an amount")

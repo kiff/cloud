@@ -66,16 +66,19 @@ func TestAV2BlockCarriesItsOwnAmountExpiryAndNonce(t *testing.T) {
 	if err := yen.Check("t1", "op-pay", now); err != nil {
 		t.Fatalf("a yen block at scale 0: %v", err)
 	}
-	// A Kuwaiti dinar block has three: scale 3, never 2; and a currency KIFF doesn't know has no scale.
+	// A Kuwaiti dinar block's scale is 3, never 2; and until KIFF reads a three-decimal total, a dinar block is refused
+	// even at its right scale. A currency KIFF doesn't know has no scale.
 	kwd := v2Block(now)
 	three, two, m := 3, 2, int64(12345)
 	kwd.Currency, kwd.Scale, kwd.TotalMinor, kwd.Total, kwd.Shipping, kwd.Tax, kwd.Lines = "KWD", &three, &m, "12.345", "", "", []CheckoutLine{{Item: "Notebook", Quantity: 1, Price: "12.345"}}
-	if err := kwd.Check("t1", "op-pay", now); err != nil {
-		t.Fatalf("a dinar block at scale 3: %v", err)
+	if Exponent("KWD") != 3 {
+		t.Fatalf("KWD's scale: %d", Exponent("KWD"))
 	}
-	kwd.Scale = &two
-	if err := kwd.Check("t1", "op-pay", now); !errors.Is(err, ErrBlock) {
-		t.Fatalf("a dinar block at scale 2: %v", err)
+	for _, scale := range []*int{&three, &two} {
+		kwd.Scale = scale
+		if err := kwd.Check("t1", "op-pay", now); !errors.Is(err, ErrBlock) {
+			t.Fatalf("a dinar block at scale %d: %v", *scale, err)
+		}
 	}
 	unknown := v2Block(now)
 	unknown.Currency = "XXX"
