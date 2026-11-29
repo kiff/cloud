@@ -214,6 +214,10 @@ const (
 	// envIssuingWebhookSecret is the issuer's signing secret for its live
 	// authorization webhook. Unset, the webhook isn't served.
 	envIssuingWebhookSecret = "KIFF_ISSUING_WEBHOOK_SECRET"
+	// envStripeAPIVersion is the Stripe-Version the live authorization's
+	// answers carry (Stripe requires one): purchase.DefaultStripeVersion
+	// when unset.
+	envStripeAPIVersion = "KIFF_STRIPE_API_VERSION"
 
 	// Google Play Billing for the tafs Android app. Set up when the
 	// package name and the service account are both set; otherwise its
@@ -2086,7 +2090,8 @@ func newRouter(deps routerDeps) http.Handler {
 				store := &purchase.Store{Pool: deps.pool}
 				propOpts = append(propOpts, handlers.WithProposalsPurchases(store))
 				if secret := os.Getenv(envIssuingWebhookSecret); secret != "" {
-					mux.Handle("POST /v1/issuing/authorizations", &purchase.Webhook{Store: store, Secret: secret, Logger: deps.logger})
+					mux.Handle("POST /v1/issuing/authorizations", &purchase.Webhook{Store: store, Secret: secret, Logger: deps.logger,
+						StripeVersion: os.Getenv(envStripeAPIVersion)})
 				}
 				go sweepPurchases(store, deps.logger)
 				receiptsFor(store, deps.logger).Register(authed, mux)

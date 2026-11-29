@@ -1,6 +1,7 @@
 package purchase
 
 import (
+	"context"
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/base64"
@@ -8,11 +9,14 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 func sign(secret string, at time.Time, body string) string {
@@ -245,5 +249,122 @@ func TestReceiptKeysListRevokedOnesWithWhen(t *testing.T) {
 		if _, err := ParseReceiptKeys(bad); err == nil {
 			t.Errorf("%q: read", bad)
 		}
+	}
+}
+
+// hookCall posts one signed event to h and reads the answer: its status, its
+// approval, the Stripe-Version it carries, and how long it took.
+func hookCall(t *testing.T, h *Webhook, at time.Time, body string) (int, bool, string, time.Duration) {
+	t.Helper()
+	req := httptest.NewRequest(http.MethodPost, "/v1/issuing/authorizations", strings.NewReader(body))
+	req.Header.Set("Stripe-Signature", sign("whsec_test", at, body))
+	rec := httptest.NewRecorder()
+	start := time.Now()
+	h.ServeHTTP(rec, req)
+	took := time.Since(start)
+	var out struct {
+		Approved *bool `json:"approved"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil || out.Approved == nil {
+		t.Fatalf("not an answer: %d %q", rec.Code, rec.Body.String())
+	}
+	if ct := rec.Header().Get("Content-Type"); ct != "application/json" {
+		t.Errorf("Content-Type %q", ct)
+	}
+	return rec.Code, *out.Approved, rec.Header().Get("Stripe-Version"), took
+}
+
+// Invariant: every answer to a live authorization is one the issuer reads as KIFF's
+// Category: money
+// Attack: KIFF answers without the Stripe-Version header Stripe requires, so Stripe counts the answer as a webhook error and decides by the account's fallback, which may approve what KIFF declined
+// Refused: an approval and each kind of decline (no case, a replayed event, no pending request) carry Stripe-Version and JSON, with status 200
+func TestEveryAuthorizationAnswerCarriesStripeVersion(t *testing.T) {
+	s, now := testStore(t)
+	executing(t, s, "pc_ver", "ic_ver")
+	h := &Webhook{Store: s, Secret: "whsec_test", Now: func() time.Time { return *now }}
+	noPending := `{"id":"evt_np","type":"issuing_authorization.request","account":"acct_acme","data":{"object":{"id":"iauth_np","card":{"id":"ic_ver"}}}}`
+	for _, c := range []struct {
+		name, body string
+		approved   bool
+	}{
+		{"the matching authorization", authorizationEvent("evt_v1", "iauth_v1", "ic_ver", "acct_acme", 8570, 0), true},
+		{"no case for the card", authorizationEvent("evt_v2", "iauth_v2", "ic_none", "acct_acme", 8570, 0), false},
+		{"a replayed event", authorizationEvent("evt_v1", "iauth_v1", "ic_ver", "acct_acme", 8570, 0), false},
+		{"no pending request", noPending, false},
+	} {
+		code, ok, v, _ := hookCall(t, h, *now, c.body)
+		if code != http.StatusOK || ok != c.approved || v != DefaultStripeVersion {
+			t.Errorf("%s: %d approved %v, Stripe-Version %q", c.name, code, ok, v)
+		}
+	}
+	h.StripeVersion = "2026-11-18.endive"
+	if _, _, v, _ := hookCall(t, h, *now, authorizationEvent("evt_v3", "iauth_v3", "ic_none", "acct_acme", 8570, 0)); v != "2026-11-18.endive" {
+		t.Errorf("the deployment's version: %q", v)
+	}
+}
+
+// Invariant: KIFF answers a live authorization itself, and declines, when it can't decide in time
+// Category: money
+// Attack: KIFF's database is unreachable or hangs, KIFF answers after the issuer's 2 seconds or not at all, and the issuer's fallback decides the payment instead of KIFF
+// Refused: with the database refusing connections, or accepting them and never answering, the answer is a decline with Stripe-Version, well before 2 seconds
+func TestAnAuthorizationIsDeclinedInTimeWhenKIFFsDatabaseCantAnswer(t *testing.T) {
+	refused, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	refusedAddr := refused.Addr().String()
+	refused.Close()
+	silent, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer silent.Close()
+	go func() {
+		for {
+			c, err := silent.Accept()
+			if err != nil {
+				return
+			}
+			defer c.Close() // held open, never answered
+		}
+	}()
+	now := time.Unix(1_800_000_000, 0)
+	for name, addr := range map[string]string{"refusing connections": refusedAddr, "never answering": silent.Addr().String()} {
+		pool, err := pgxpool.New(context.Background(), "postgres://kiff@"+addr+"/kiff?sslmode=disable&connect_timeout=30")
+		if err != nil {
+			t.Fatal(err)
+		}
+		h := &Webhook{Store: &Store{Pool: pool, Now: func() time.Time { return now }}, Secret: "whsec_test", Now: func() time.Time { return now }}
+		code, ok, v, took := hookCall(t, h, now, authorizationEvent("evt_db", "iauth_db", "ic_any", "acct_acme", 100, 0))
+		if code != http.StatusOK || ok || v == "" || took > AnswerWithin+300*time.Millisecond {
+			t.Errorf("%s: %d approved %v, Stripe-Version %q, in %s", name, code, ok, v, took)
+		}
+		pool.Close()
+	}
+}
+
+// Invariant: a case another transaction holds is declined in time, never waited on past the issuer's deadline
+// Category: money
+// Attack: the case's row is locked (a long settlement, a stuck sweep), the authorization waits on it past 2 seconds, and the issuer's fallback decides the payment
+// Refused: the authorization on that case's card is declined within KIFF's deadline, with Stripe-Version; once the row is free, the same card's next authorization is approved
+func TestAnAuthorizationOnACaseHeldElsewhereIsDeclinedInTime(t *testing.T) {
+	s, now := testStore(t)
+	ctx := context.Background()
+	c := executing(t, s, "pc_locked", "ic_locked")
+	tx, err := s.Pool.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tx.Exec(ctx, `SELECT 1 FROM purchase.cases WHERE tenant_id = $1 AND case_id = $2 FOR UPDATE`, c.Tenant, c.CaseID); err != nil {
+		t.Fatal(err)
+	}
+	h := &Webhook{Store: s, Secret: "whsec_test", Now: func() time.Time { return *now }}
+	code, ok, v, took := hookCall(t, h, *now, authorizationEvent("evt_lk1", "iauth_lk1", "ic_locked", "acct_acme", 8570, 0))
+	_ = tx.Rollback(ctx)
+	if code != http.StatusOK || ok || v == "" || took > AnswerWithin+300*time.Millisecond {
+		t.Fatalf("held elsewhere: %d approved %v, Stripe-Version %q, in %s", code, ok, v, took)
+	}
+	if _, ok, _, _ := hookCall(t, h, *now, authorizationEvent("evt_lk2", "iauth_lk2", "ic_locked", "acct_acme", 8570, 0)); !ok {
+		t.Fatal("the row free again: the authorization")
 	}
 }
