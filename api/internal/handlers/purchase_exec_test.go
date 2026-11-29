@@ -25,6 +25,24 @@ type fakeExec struct {
 	leased   string
 	card     string
 	sub      *purchase.Submission
+	minted   map[string]string
+}
+
+func (f *fakeExec) KeepMinted(_ context.Context, _, op, token string, _ time.Time) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.minted == nil {
+		f.minted = map[string]string{}
+	}
+	if _, ok := f.minted[op]; !ok {
+		f.minted[op] = token
+	}
+	return nil
+}
+func (f *fakeExec) Minted(_ context.Context, _, op string) (string, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.minted[op], nil
 }
 
 func (f *fakeExec) Lease(_ context.Context, _, _ string, _ int, holder string) (purchase.Row, bool, error) {
@@ -151,8 +169,9 @@ func TestACasesPermitsAreMintedFromTheCaseOnce(t *testing.T) {
 	if c["aud"] != "https://planque.test/thune/cards" || d["tool"] != "issue_card" || d["approval"] != "exc_owner" || d["op"] != execHolder+":card" || c["sub"] != execAgent {
 		t.Errorf("the card's permit: %v", c)
 	}
-	if code, _ := call(execAgent, "POST", "/card-permit", holderBody); code != http.StatusConflict {
-		t.Errorf("a second card permit: %d", code)
+	// Asked again by the same holder: the same permit, never a second.
+	if code, again := call(execAgent, "POST", "/card-permit", holderBody); code != http.StatusOK || !strings.Contains(again, card.Permit) {
+		t.Errorf("the card permit asked again: %d", code)
 	}
 	if code, _ := call(execAgent, "POST", "/card", `{"version":1,"holder":"`+execHolder+`","card_id":"ic_1"}`); code != http.StatusNoContent {
 		t.Fatalf("the card recorded: %d", code)
@@ -179,8 +198,8 @@ func TestACasesPermitsAreMintedFromTheCaseOnce(t *testing.T) {
 	if sum, _ := permit.ArgsSHA256(raw); d["args_sha256"] != sum {
 		t.Errorf("the permit isn't for these arguments")
 	}
-	if code, _ := call(execAgent, "POST", "/pay", holderBody); code != http.StatusConflict {
-		t.Errorf("a second pay permit: %d", code)
+	if code, again := call(execAgent, "POST", "/pay", holderBody); code != http.StatusOK || !strings.Contains(again, pay.Permit) {
+		t.Errorf("the pay permit asked again: %d", code)
 	}
 }
 
@@ -214,28 +233,36 @@ func TestNothingIsMintedOutsideTheOwnersExecutingCase(t *testing.T) {
 	}
 }
 
-// Two mints at once of the same operation give one permit.
+// Two mints at once of the same operation give one permit: every caller
+// gets that same one.
 func TestTwoMintsAtOnceGiveOnePermit(t *testing.T) {
 	_, call := execRig(t, "exc_owner")
 	call(execAgent, "POST", "/lease", holderBody)
 	var wg sync.WaitGroup
 	codes := make([]int, 8)
+	permits := make([]string, 8)
 	for i := range codes {
 		wg.Add(1)
 		go func(i int) {
 			defer wg.Done()
-			codes[i], _ = call(execAgent, "POST", "/card-permit", holderBody)
+			var body string
+			codes[i], body = call(execAgent, "POST", "/card-permit", holderBody)
+			var out struct{ Permit string }
+			_ = json.Unmarshal([]byte(body), &out)
+			permits[i] = out.Permit
 		}(i)
 	}
 	wg.Wait()
-	ok := 0
-	for _, c := range codes {
-		if c == http.StatusOK {
-			ok++
+	jtis := map[any]bool{}
+	for i, c := range codes {
+		if c != http.StatusOK || permits[i] == "" {
+			t.Errorf("mint %d: %d", i, c)
+			continue
 		}
+		jtis[claimsOf(t, permits[i])["jti"]] = true
 	}
-	if ok != 1 {
-		t.Errorf("permits minted: %d (%v)", ok, codes)
+	if len(jtis) != 1 {
+		t.Errorf("distinct permits: %d", len(jtis))
 	}
 }
 

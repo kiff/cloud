@@ -7,6 +7,8 @@ import (
 	"errors"
 	"strings"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 )
 
 // The pay that executes a case (Thune, planque-pay): browse_pay with a
@@ -186,4 +188,21 @@ func (s *Store) OwnerApproval(ctx context.Context, tenant, caseID string, versio
 		return "", nil
 	}
 	return exception, nil
+}
+
+// KeepMinted keeps the permit minted for (tenant, op) until it expires.
+func (s *Store) KeepMinted(ctx context.Context, tenant, op, token string, expires time.Time) error {
+	_, err := s.Pool.Exec(ctx, `INSERT INTO purchase.minted (tenant_id, op, permit, expires_at) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING`,
+		tenant, op, token, expires.UTC())
+	return err
+}
+
+// Minted is the permit kept for (tenant, op) while it's still good, or "".
+func (s *Store) Minted(ctx context.Context, tenant, op string) (string, error) {
+	var token string
+	err := s.Pool.QueryRow(ctx, `SELECT permit FROM purchase.minted WHERE tenant_id = $1 AND op = $2 AND expires_at > $3`, tenant, op, s.now()).Scan(&token)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", nil
+	}
+	return token, err
 }

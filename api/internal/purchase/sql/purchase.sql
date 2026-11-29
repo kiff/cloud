@@ -130,3 +130,13 @@ ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS checkout JSONB;
 ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS pay_audience TEXT NOT NULL DEFAULT '';
 ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS pay_url TEXT NOT NULL DEFAULT '';
 ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS pay_ref TEXT NOT NULL DEFAULT '';
+
+-- The card and pay permits KIFF minted from a case, kept until they expire:
+-- the same holder asking again gets the same permit back, never a second.
+CREATE TABLE IF NOT EXISTS purchase.minted (
+    tenant_id  TEXT        NOT NULL,
+    op         TEXT        NOT NULL,
+    permit     TEXT        NOT NULL,
+    expires_at TIMESTAMPTZ NOT NULL,
+    PRIMARY KEY (tenant_id, op)
+);

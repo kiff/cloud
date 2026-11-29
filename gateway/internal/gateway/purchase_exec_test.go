@@ -170,3 +170,30 @@ func TestAPurchaseWithNoCardPermitIsNotPaid(t *testing.T) {
 		t.Fatalf("went on: methods %v, sent %v, steps %v", rt.methods, r.tool.tools, api.steps)
 	}
 }
+
+// Invariant: the gateway never forwards a permit a taf supplied
+// Category: authority
+// Attack: a taf that minted a case's pay permit with its own key sends it as a header on its call, so the gateway carries it to planque
+// Refused: the permit header planque gets is only the one KIFF answered for this call; a taf's own header never travels
+func TestATafsOwnPermitHeaderIsNeverForwarded(t *testing.T) {
+	r, _, rt := purchaseRig(t)
+	r.headers = map[string]string{gateway.PermitHeader: "taf-minted-permit", "KIFF-Checkout-Describe": "taf-op"}
+	r.callNamed(t, "browse_pay", map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-hdr"})
+	for i, p := range r.tool.permits {
+		if p == "taf-minted-permit" {
+			t.Errorf("call %d carried the taf's permit", i)
+		}
+	}
+	for i, d := range r.tool.payDescribes {
+		if d == "taf-op" {
+			t.Errorf("call %d carried the taf's describe header", i)
+		}
+	}
+	rt.mu.Lock()
+	defer rt.mu.Unlock()
+	for i, p := range rt.permits {
+		if p == "taf-minted-permit" {
+			t.Errorf("relay method %d carried the taf's permit", i)
+		}
+	}
+}

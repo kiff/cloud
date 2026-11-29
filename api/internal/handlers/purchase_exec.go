@@ -34,6 +34,8 @@ type PurchaseExecStore interface {
 	SubmissionsOf(ctx context.Context, tenant string, limit int) ([]purchase.Submission, error)
 	PageOf(ctx context.Context, tenant, caseID string, version int) (purchase.PayPage, error)
 	OwnerApproval(ctx context.Context, tenant, caseID string, version int) (string, error)
+	KeepMinted(ctx context.Context, tenant, op, token string, expires time.Time) error
+	Minted(ctx context.Context, tenant, op string) (string, error)
 	Submission(ctx context.Context, tenant, caseID string, version int, holder, assignment string) (purchase.Submission, error)
 }
 
@@ -217,10 +219,23 @@ func (h *PurchaseExec) mint(r *http.Request, tenant string, row purchase.Row, op
 	if err != nil {
 		return "", "the permit couldn't be minted"
 	}
-	if !minted {
-		return "", "this operation's one permit was already issued"
+	if minted {
+		// Kept for its life, so the same holder asking again gets this one
+		// back: whoever asks first, the case's one permit still reaches it.
+		if err := h.Store.KeepMinted(r.Context(), tenant, op, tok, h.now().Add(permit.DefaultLifetime)); err != nil {
+			return "", "the permit couldn't be kept"
+		}
+		return tok, ""
 	}
-	return tok, ""
+	// Minted already: the same permit while it's good, never a second. The
+	// first mint may still be keeping it, so look a few times.
+	for i := 0; i < 10; i++ {
+		if kept, err := h.Store.Minted(r.Context(), tenant, op); err == nil && kept != "" {
+			return kept, ""
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	return "", "this operation's one permit was already issued and has expired"
 }
 
 // cardPermit mints KIFF's issue_card permit for exactly the case's card
