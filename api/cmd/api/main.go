@@ -212,7 +212,11 @@ const (
 	envPurchaseReceiptKey       = "KIFF_PURCHASE_RECEIPT_KEY"
 	envPurchaseReceiptPublished = "KIFF_PURCHASE_RECEIPT_PUBLISHED_KEYS"
 	// envIssuingWebhookSecret is the issuer's signing secret for its live
-	// authorization webhook. Unset, the webhook isn't served.
+	// authorization webhook, or several, comma-separated: the issuer signs
+	// each of its endpoints with its own (the live authorization endpoint,
+	// set in its Issuing settings, and the endpoint its authorization and
+	// transaction events go to), and both point at the same route. Unset,
+	// the webhook isn't served.
 	envIssuingWebhookSecret = "KIFF_ISSUING_WEBHOOK_SECRET"
 	// envStripeAPIVersion is the Stripe-Version the live authorization's
 	// answers carry (Stripe requires one): purchase.DefaultStripeVersion
@@ -2095,6 +2099,7 @@ func newRouter(deps routerDeps) http.Handler {
 				}
 				go sweepPurchases(store, deps.logger)
 				receiptsFor(store, deps.logger).Register(authed, mux)
+				(&handlers.PurchaseMerchants{Store: store}).Register(authed)
 				// A decided case's execution, driven by the gateway: lease,
 				// card, the pay's purchase argument, its assignment, and what
 				// the gateway pulled from planque, judged against Stripe's

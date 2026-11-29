@@ -301,6 +301,11 @@ var PhoneSessionRules = []string{
 	// A purchase's signed receipt (Thune), for the Record: read only, and
 	// the apps check it against the receipt key they pin.
 	"GET /v1/me/purchases/{case_id}/receipt",
+	// A shop's purchases charged through a merchant account KIFF hasn't
+	// seen for it, and the owner's yes to it, signed with the approval key
+	// behind the screen lock over the ask's line, which the handler checks.
+	"GET /v1/me/purchase-merchants",
+	"POST /v1/me/purchase-merchants/{ask}/allow",
 	// The account's two meters, counts only.
 	"GET /v1/me/usage",
 	"GET /v1/me/usage/tasks",
@@ -738,7 +743,10 @@ var DefaultRules = map[string]membership.Capability{
 	"POST /v1/approvals/{id}/grant":                 membership.CapHoldsAnswer,
 	"POST /v1/approvals/{id}/deny":                  membership.CapHoldsAnswer,
 	"POST /v1/me/card-exceptions/{id}/approve-once": membership.CapHoldsAnswer,
-	"POST /v1/me/card-exceptions/{id}/reject":       membership.CapHoldsAnswer,
+	// Allowing a shop's new merchant account widens where a Card's
+	// purchases may be charged: a Card change, signed with the approval key.
+	"POST /v1/me/purchase-merchants/{ask}/allow": membership.CapCardsManage,
+	"POST /v1/me/card-exceptions/{id}/reject":    membership.CapHoldsAnswer,
 	// "Your step": answering a step handed to the owner is answering for
 	// the taf, as a hold is.
 	"POST /v1/me/handoffs/{id}/answer":             membership.CapHoldsAnswer,

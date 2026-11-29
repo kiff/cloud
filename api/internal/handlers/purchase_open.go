@@ -111,8 +111,12 @@ type purchaseRef struct {
 
 const (
 	reasonPurchaseCheckout = "purchase_checkout"
-	reasonPurchaseNoRule   = "purchase_no_rule"
-	reasonPurchaseCase     = "purchase_case"
+	// reasonPurchaseTotalChanged: the checkout's total isn't the one its
+	// case was opened (and approved) with, so nothing is bought; a client
+	// shows the new total by this code, never by the words.
+	reasonPurchaseTotalChanged = "purchase_total_changed"
+	reasonPurchaseNoRule       = "purchase_no_rule"
+	reasonPurchaseCase         = "purchase_case"
 )
 
 // isPay says the permit request is a relay's pay (browse_pay), not its
@@ -237,7 +241,7 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 	// that same total: a price that moved since is no release.
 	if b.V == planqueCheckoutLabelV2 {
 		if c.Price.Total != row.Case.Price.Total || c.Currency != row.Case.Currency {
-			return refuse(reasonPurchaseCheckout, "the checkout's total isn't the one this purchase was opened with; nothing was bought")
+			return refuse(reasonPurchaseTotalChanged, "the checkout's total isn't the one this purchase was opened with; nothing was bought")
 		}
 		if !pinsAmount(pay.Pins, row.Case.Price.Total, row.Case.Currency) {
 			return refuse(reasonPurchaseCheckout, "a pay's permit carries the checkout's total and currency, and this one doesn't, or not this checkout's; nothing was bought")

@@ -55,7 +55,7 @@ func authorizationEvent(id, authID, card, account string, amount int64, history 
 	}
 	return fmt.Sprintf(`{"id":%q,"type":"issuing_authorization.request","account":%q,"data":{"object":{"id":%q,"card":{"id":%q},
 		"pending_request":{"amount":%d,"currency":"eur"},"merchant_data":{"name":"PAPETERIE LUMIERE LYON","network_id":"","country":"FR",
-		"category":"stationery_office_supplies_printing_and_writing_paper"},"request_history":[%s],"verification_data":{"three_d_secure":{"result":"exempted"}}}}}`,
+		"category":"stationery_office_supplies_printing_and_writing_paper","category_code":"5943"},"request_history":[%s],"verification_data":{"three_d_secure":{"result":"exempted"}}}}}`,
 		id, account, authID, card, amount, strings.Join(hist, ","))
 }
 
@@ -366,5 +366,210 @@ func TestAnAuthorizationOnACaseHeldElsewhereIsDeclinedInTime(t *testing.T) {
 	}
 	if _, ok, _, _ := hookCall(t, h, *now, authorizationEvent("evt_lk2", "iauth_lk2", "ic_locked", "acct_acme", 8570, 0)); !ok {
 		t.Fatal("the row free again: the authorization")
+	}
+}
+
+// Invariant: an approval written after KIFF's answer missed its deadline fails closed and is settled by the reconciler
+// Category: money
+// Attack: the authorization's transaction commits its approval just as the deadline cancels the answer, so Stripe got a decline while KIFF's case says approved once; the case is left half-approved, or a second authorization is let through to "finish" it
+// Refused: a later authorization on its card is declined (already approved once); the issuer's final event (issuing_authorization.created, approved false, on the case's own account) makes KIFF's approval count no money, and planque's not_ordered then settles the case as not ordered, never ordered
+func TestAnApprovalCommittedPastTheDeadlineFailsClosed(t *testing.T) {
+	s, _ := testStore(t)
+	ctx := context.Background()
+	c := executing(t, s, "pc_late_commit", "ic_late_commit")
+	// What a commit that landed after the cancelled answer leaves: the case approved once, the authorization approved,
+	// and nothing at Stripe (it declined, so no money event ever comes).
+	if _, err := s.Pool.Exec(ctx, `UPDATE purchase.cases SET approved_once = true, authorized = 8570 WHERE tenant_id = $1 AND case_id = $2`, c.Tenant, c.CaseID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Pool.Exec(ctx, `INSERT INTO purchase.authorizations (authorization_id, tenant_id, case_id, version, approved, reason, amount, at)
+		VALUES ('iauth_late_commit#0', $1, $2, 1, true, 'matches_case', 8570, now())`, c.Tenant, c.CaseID); err != nil {
+		t.Fatal(err)
+	}
+	if a := s.Authorize(ctx, auth("iauth_late_commit_2#0", "ic_late_commit", 8570)); a.Approved || a.Reason != DeclineTwice {
+		t.Fatalf("a second authorization: %+v", a)
+	}
+	// Until the issuer's final word, KIFF counts its own approval as money standing: the case waits, never ordered.
+	h := &Webhook{Store: s, Secret: "whsec_test", Now: s.Now}
+	final := func(id string, approved bool, account string) int {
+		return finalEvent(t, h, s, id, account, "iauth_late_commit", approved)
+	}
+	// Another account's word, or an approval, changes nothing.
+	if code := final("evt_final_other", false, "acct_other"); code != http.StatusOK {
+		t.Fatalf("another account's event: %d", code)
+	}
+	if code := final("evt_final_yes", true, "acct_acme"); code != http.StatusOK {
+		t.Fatalf("an approval: %d", code)
+	}
+	if money, _ := s.Settlement(ctx, c.Tenant, c.CaseID, 1); money.Money != MoneyAuthorized {
+		t.Fatalf("before the issuer's decline: %+v", money)
+	}
+	// The issuer's decline: KIFF's approval counts no money.
+	if code := final("evt_final_no", false, "acct_acme"); code != http.StatusOK {
+		t.Fatalf("the issuer's decline: %d", code)
+	}
+	if money, _ := s.Settlement(ctx, c.Tenant, c.CaseID, 1); money.Money != MoneyNone {
+		t.Fatalf("after the issuer's decline: %+v", money)
+	}
+	if err := s.Submitted(ctx, c.Tenant, c.CaseID, 1, "exe_pc_late_commit", "g1", "as_late"); err != nil {
+		t.Fatal(err)
+	}
+	sub, err := s.Submission(ctx, c.Tenant, c.CaseID, 1, "exe_pc_late_commit", "as_late")
+	if err != nil {
+		t.Fatal(err)
+	}
+	v, err := (&Reconciler{Store: s, Wait: 15 * time.Minute}).Settle(ctx, sub, Pulled{Outcome: "not_ordered"})
+	if err != nil || v != VerdictNotOrdered {
+		t.Fatalf("settled: %s %v", v, err)
+	}
+	if row, _ := s.Get(ctx, c.Tenant, c.CaseID, 1); row.Outcome != OutcomeNotOrdered {
+		t.Fatalf("the case: %s/%s", row.State, row.Outcome)
+	}
+}
+
+// cardOf is each test authorization's card, as the issuer names it in its final event.
+var cardOf = map[string]string{"iauth_late_commit": "ic_late_commit", "iauth_first": "ic_decline_first", "iauth_inc": "ic_increment", "iauth_race": "ic_race"}
+
+// finalEvent posts the issuer's final issuing_authorization.created for authorization auth, one request per decision.
+func finalEvent(t *testing.T, h *Webhook, s *Store, eventID, account, auth string, decisions ...bool) int {
+	t.Helper()
+	var reqs []string
+	for _, d := range decisions {
+		reqs = append(reqs, fmt.Sprintf(`{"approved":%v}`, d))
+	}
+	body := fmt.Sprintf(`{"id":%q,"type":"issuing_authorization.created","account":%q,"data":{"object":{"id":%q,"card":{"id":%q},"approved":%v,"request_history":[%s]}}}`,
+		eventID, account, auth, cardOf[auth], decisions[len(decisions)-1], strings.Join(reqs, ","))
+	req := httptest.NewRequest(http.MethodPost, "/v1/issuing/authorizations", strings.NewReader(body))
+	req.Header.Set("Stripe-Signature", sign("whsec_test", s.Now(), body))
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	return rec.Code
+}
+
+// Invariant: the issuer's decline holds whichever comes first, it or KIFF's late commit
+// Category: money
+// Attack: the issuer's issuing_authorization.created (declined) is handled before KIFF's late commit lands, finds no row to change, is answered 200 and never sent again; the commit then counts the money as authorized
+// Refused: the decline is kept on its own; the commit that comes after it records the request as declined (issuer_declined), counts nothing on the case, and planque's not_ordered settles it as not ordered
+func TestTheIssuersDeclineHoldsWhenItComesBeforeKIFFsCommit(t *testing.T) {
+	s, _ := testStore(t)
+	ctx := context.Background()
+	c := executing(t, s, "pc_decline_first", "ic_decline_first")
+	h := &Webhook{Store: s, Secret: "whsec_test", Now: s.Now}
+	if code := finalEvent(t, h, s, "evt_first", "acct_acme", "iauth_first", false); code != http.StatusOK {
+		t.Fatalf("the issuer's decline: %d", code)
+	}
+	// KIFF's late commit, after the decline.
+	if a := s.Authorize(ctx, auth("iauth_first#0", "ic_decline_first", 8570)); a.Approved || a.Reason != DeclineIssuer {
+		t.Fatalf("the late commit: %+v", a)
+	}
+	if money, _ := s.Settlement(ctx, c.Tenant, c.CaseID, 1); money.Money != MoneyNone {
+		t.Fatalf("money after the declined commit: %+v", money)
+	}
+	if err := s.Submitted(ctx, c.Tenant, c.CaseID, 1, "exe_pc_decline_first", "g1", "as_first"); err != nil {
+		t.Fatal(err)
+	}
+	sub, err := s.Submission(ctx, c.Tenant, c.CaseID, 1, "exe_pc_decline_first", "as_first")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v, err := (&Reconciler{Store: s, Wait: 15 * time.Minute}).Settle(ctx, sub, Pulled{Outcome: "not_ordered"}); err != nil || v != VerdictNotOrdered {
+		t.Fatalf("settled: %s %v", v, err)
+	}
+	if row, _ := s.Get(ctx, c.Tenant, c.CaseID, 1); row.Outcome != OutcomeNotOrdered {
+		t.Fatalf("the case: %s/%s", row.State, row.Outcome)
+	}
+}
+
+// Invariant: only the requests the issuer declined stop counting
+// Category: money
+// Attack: an authorization's first request is approved and an increment declined; the event's top-level approved is false, so the approved first request is marked declined too, and money that stands is counted as none
+// Refused: each request takes its own decision from request_history: the first still counts, the increment doesn't
+func TestOnlyTheRequestsTheIssuerDeclinedStopCounting(t *testing.T) {
+	s, _ := testStore(t)
+	ctx := context.Background()
+	c := executing(t, s, "pc_increment", "ic_increment")
+	if a := s.Authorize(ctx, auth("iauth_inc#0", "ic_increment", 8000)); !a.Approved {
+		t.Fatalf("the first request: %+v", a)
+	}
+	inc := auth("iauth_inc#1", "ic_increment", 500)
+	inc.Incremental = true
+	if a := s.Authorize(ctx, inc); !a.Approved {
+		t.Fatalf("the increment: %+v", a)
+	}
+	h := &Webhook{Store: s, Secret: "whsec_test", Now: s.Now}
+	if code := finalEvent(t, h, s, "evt_inc", "acct_acme", "iauth_inc", true, false); code != http.StatusOK {
+		t.Fatalf("the issuer's word: %d", code)
+	}
+	money, err := s.Settlement(ctx, c.Tenant, c.CaseID, 1)
+	if err != nil || money.Money != MoneyAuthorized || money.Authorized != 8000 {
+		t.Fatalf("money: %+v %v", money, err)
+	}
+	if row, _ := s.Get(ctx, c.Tenant, c.CaseID, 1); row.Authorized != 8000 {
+		t.Fatalf("the case's authorized total: %d", row.Authorized)
+	}
+}
+
+// Invariant: a decline and a late commit on the same card are one after the other, never unseen by each other
+// Category: money
+// Attack: the issuer's decline is kept between KIFF's check for it and KIFF's commit, so the commit doesn't see the decline and the decline doesn't see the commit's row: the approval counts as money
+// Refused: the decline takes the case's lock, as the authorization does: while a commit holds it, the decline waits, then finds the committed approval and marks it declined, taking its amount off the case
+func TestAnIssuerDeclineWaitsForALateCommitOnTheSameCard(t *testing.T) {
+	s, _ := testStore(t)
+	ctx := context.Background()
+	c := executing(t, s, "pc_race", "ic_race")
+	// The late commit, in flight on its own connection: it holds the case's lock and writes its approval.
+	tx, err := s.Pool.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tx.Rollback(ctx)
+	if _, err := tx.Exec(ctx, `SELECT 1 FROM purchase.cases WHERE issued_card = 'ic_race' FOR UPDATE`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tx.Exec(ctx, `INSERT INTO purchase.authorizations (authorization_id, tenant_id, case_id, version, approved, reason, amount, at)
+		VALUES ('iauth_race#0', $1, $2, 1, true, 'matches_case', 8570, now())`, c.Tenant, c.CaseID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tx.Exec(ctx, `UPDATE purchase.cases SET approved_once = true, authorized = 8570 WHERE tenant_id = $1 AND case_id = $2`, c.Tenant, c.CaseID); err != nil {
+		t.Fatal(err)
+	}
+	// The issuer's decline, on another connection, meanwhile: it waits for the lock.
+	h := &Webhook{Store: s, Secret: "whsec_test", Now: s.Now}
+	done := make(chan int, 1)
+	go func() { done <- finalEvent(t, h, s, "evt_race", "acct_acme", "iauth_race", false) }()
+	select {
+	case code := <-done:
+		t.Fatalf("the decline didn't wait for the commit: %d", code)
+	case <-time.After(300 * time.Millisecond):
+	}
+	if err := tx.Commit(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if code := <-done; code != http.StatusOK {
+		t.Fatalf("the decline: %d", code)
+	}
+	if money, _ := s.Settlement(ctx, c.Tenant, c.CaseID, 1); money.Money != MoneyNone {
+		t.Fatalf("money after the decline: %+v", money)
+	}
+	if row, _ := s.Get(ctx, c.Tenant, c.CaseID, 1); row.Authorized != 0 {
+		t.Fatalf("the case's authorized total: %d", row.Authorized)
+	}
+}
+
+// Invariant: each of the issuer's endpoints is read with its own secret, and no other
+// Category: authority
+// Attack: the live authorization endpoint and the events endpoint are signed with different secrets; KIFF knows one, so one kind of event is refused (or someone widens the check to anything)
+// Refused: with two secrets configured, an event signed with either is read; one signed with a third secret, or none, is refused
+func TestTheWebhookReadsEachEndpointsOwnSecret(t *testing.T) {
+	now := time.Unix(1_800_000_000, 0)
+	h := &Webhook{Secret: "whsec_test_realtime, whsec_events", Now: func() time.Time { return now }}
+	body := []byte(`{"id":"evt_s"}`)
+	for secret, want := range map[string]bool{"whsec_test_realtime": true, "whsec_events": true, "whsec_other": false, "": false} {
+		if got := h.signed(sign(secret, now, string(body)), body); got != want {
+			t.Errorf("signed with %q: %v", secret, got)
+		}
+	}
+	if (&Webhook{Secret: " , ", Now: h.Now}).signed(sign("", now, string(body)), body) {
+		t.Error("an empty secret list read an event")
 	}
 }

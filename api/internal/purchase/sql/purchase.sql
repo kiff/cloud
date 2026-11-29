@@ -79,6 +79,15 @@ CREATE INDEX IF NOT EXISTS purchase_cases_exception ON purchase.cases (tenant_id
 ALTER TABLE purchase.authorizations ADD COLUMN IF NOT EXISTS merchant_name TEXT NOT NULL DEFAULT '';
 ALTER TABLE purchase.authorizations ADD COLUMN IF NOT EXISTS merchant_category TEXT NOT NULL DEFAULT '';
 ALTER TABLE purchase.authorizations ADD COLUMN IF NOT EXISTS verification TEXT NOT NULL DEFAULT '';
+-- The rest of the issuer's merchant identity on each authorization: the
+-- network merchant id, the category's code, the merchant's city, postal
+-- code and address, and the acquiring institution. No card data.
+ALTER TABLE purchase.authorizations ADD COLUMN IF NOT EXISTS merchant_network_id TEXT NOT NULL DEFAULT '';
+ALTER TABLE purchase.authorizations ADD COLUMN IF NOT EXISTS merchant_category_code TEXT NOT NULL DEFAULT '';
+ALTER TABLE purchase.authorizations ADD COLUMN IF NOT EXISTS merchant_city TEXT NOT NULL DEFAULT '';
+ALTER TABLE purchase.authorizations ADD COLUMN IF NOT EXISTS merchant_postal TEXT NOT NULL DEFAULT '';
+ALTER TABLE purchase.authorizations ADD COLUMN IF NOT EXISTS merchant_url TEXT NOT NULL DEFAULT '';
+ALTER TABLE purchase.authorizations ADD COLUMN IF NOT EXISTS acquirer TEXT NOT NULL DEFAULT '';
 
 -- The issuer's money events on a case's card (a capture, a refund), once
 -- each by the issuer's event id: what the money's status is read from. An
@@ -153,3 +162,65 @@ CREATE TABLE IF NOT EXISTS purchase.checkout_nonces (
     PRIMARY KEY (tenant_id, nonce)
 );
 CREATE INDEX IF NOT EXISTS purchase_checkout_nonces_at ON purchase.checkout_nonces (at);
+
+-- The shops KIFF knows, per account: for each site and seller (a
+-- marketplace's sellers are each their own key), the set of issuer
+-- identities seen on its first settled, reconciled order, and those the
+-- owner allowed (known.go). An authorization at a key with entries must be
+-- one of them.
+CREATE TABLE IF NOT EXISTS purchase.known_merchants (
+    tenant_id  TEXT        NOT NULL,
+    site       TEXT        NOT NULL,
+    seller     TEXT        NOT NULL,
+    network_id TEXT        NOT NULL,
+    acquirer   TEXT        NOT NULL,
+    descriptor TEXT        NOT NULL DEFAULT '',
+    at         TIMESTAMPTZ NOT NULL,
+    PRIMARY KEY (tenant_id, site, seller, network_id, acquirer)
+);
+
+-- An authorization declined because its issuer identity isn't one KIFF
+-- knows for its key: the owner's question, once per key and identity,
+-- until they allow it with the approval key.
+CREATE TABLE IF NOT EXISTS purchase.merchant_asks (
+    ask_id      TEXT        PRIMARY KEY,
+    tenant_id   TEXT        NOT NULL,
+    site        TEXT        NOT NULL,
+    seller      TEXT        NOT NULL,
+    network_id  TEXT        NOT NULL,
+    acquirer    TEXT        NOT NULL,
+    descriptor  TEXT        NOT NULL DEFAULT '',
+    case_id     TEXT        NOT NULL,
+    version     INT         NOT NULL,
+    state       TEXT        NOT NULL,
+    at          TIMESTAMPTZ NOT NULL,
+    answered_at TIMESTAMPTZ,
+    answered_by TEXT        NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS purchase_merchant_asks_pending ON purchase.merchant_asks (tenant_id, at) WHERE state = 'pending';
+
+-- Every change to a key's set: what was added, how (learned or allowed),
+-- by whom, from which case, and when. Never updated or deleted.
+CREATE TABLE IF NOT EXISTS purchase.merchant_changes (
+    id         BIGSERIAL   PRIMARY KEY,
+    tenant_id  TEXT        NOT NULL,
+    site       TEXT        NOT NULL,
+    seller     TEXT        NOT NULL,
+    network_id TEXT        NOT NULL,
+    acquirer   TEXT        NOT NULL,
+    change     TEXT        NOT NULL,
+    by_whom    TEXT        NOT NULL,
+    case_id    TEXT        NOT NULL,
+    version    INT         NOT NULL,
+    at         TIMESTAMPTZ NOT NULL
+);
+
+-- The issuer's final decline of a request (KIFF's request id,
+-- "<authorization>#<i>"), kept whether or not KIFF's own answer is recorded
+-- yet: an approval KIFF commits after the issuer already declined it is
+-- recorded as declined (Authorize), and one recorded before is marked so.
+CREATE TABLE IF NOT EXISTS purchase.issuer_declines (
+    request_id TEXT        PRIMARY KEY,
+    tenant_id  TEXT        NOT NULL,
+    at         TIMESTAMPTZ NOT NULL
+);

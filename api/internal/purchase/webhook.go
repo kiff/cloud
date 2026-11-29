@@ -13,6 +13,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 )
 
 // SignatureTolerance is how old a signed webhook may be.
@@ -63,11 +65,18 @@ type stripeEvent struct {
 				Currency string `json:"currency"`
 			} `json:"pending_request"`
 			MerchantData struct {
-				Name      string `json:"name"`
-				NetworkID string `json:"network_id"`
-				Country   string `json:"country"`
-				Category  string `json:"category"`
+				Name         string `json:"name"`
+				NetworkID    string `json:"network_id"`
+				Country      string `json:"country"`
+				Category     string `json:"category"`
+				CategoryCode string `json:"category_code"`
+				City         string `json:"city"`
+				PostalCode   string `json:"postal_code"`
+				URL          string `json:"url"`
 			} `json:"merchant_data"`
+			NetworkData *struct {
+				AcquiringInstitutionID string `json:"acquiring_institution_id"`
+			} `json:"network_data"`
 			RequestHistory   []json.RawMessage `json:"request_history"`
 			VerificationData struct {
 				ThreeDSecure *struct {
@@ -76,6 +85,20 @@ type stripeEvent struct {
 			} `json:"verification_data"`
 		} `json:"object"`
 	} `json:"data"`
+}
+
+// signed says the request carries a valid signature under one of the
+// endpoint secrets: Secret may list several, comma-separated, because the
+// issuer signs each of its webhook endpoints with its own secret (the live
+// authorization endpoint, set in its Issuing settings, and the endpoint
+// its other events go to), and both may point here.
+func (h *Webhook) signed(header string, body []byte) bool {
+	for _, secret := range strings.Split(h.Secret, ",") {
+		if secret = strings.TrimSpace(secret); secret != "" && ValidSignature(secret, header, body, h.now()) {
+			return true
+		}
+	}
+	return false
 }
 
 func (h *Webhook) now() time.Time {
@@ -120,7 +143,7 @@ func (h *Webhook) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "unreadable", http.StatusBadRequest)
 		return
 	}
-	if !ValidSignature(h.Secret, r.Header.Get("Stripe-Signature"), body, h.now()) {
+	if !h.signed(r.Header.Get("Stripe-Signature"), body) {
 		http.Error(w, "the signature doesn't hold", http.StatusBadRequest)
 		return
 	}
@@ -136,6 +159,10 @@ func (h *Webhook) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if kind.Type == "issuing_transaction.created" {
 		h.transaction(w, r, body)
+		return
+	}
+	if kind.Type == "issuing_authorization.created" || kind.Type == "issuing_authorization.updated" {
+		h.authorizationFinal(w, r, body)
 		return
 	}
 	var ev stripeEvent
@@ -161,6 +188,10 @@ func (h *Webhook) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if o.VerificationData.ThreeDSecure != nil {
 		verification = o.VerificationData.ThreeDSecure.Result
 	}
+	acquirer := ""
+	if o.NetworkData != nil {
+		acquirer = o.NetworkData.AcquiringInstitutionID
+	}
 	a := Auth{
 		ID:                o.ID + "#" + strconv.Itoa(len(o.RequestHistory)),
 		Card:              o.Card.ID,
@@ -171,6 +202,11 @@ func (h *Webhook) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		MerchantNetworkID: o.MerchantData.NetworkID,
 		MerchantCountry:   o.MerchantData.Country,
 		Category:          o.MerchantData.Category,
+		CategoryCode:      o.MerchantData.CategoryCode,
+		MerchantCity:      o.MerchantData.City,
+		MerchantPostal:    o.MerchantData.PostalCode,
+		MerchantURL:       o.MerchantData.URL,
+		Acquirer:          acquirer,
 		Incremental:       len(o.RequestHistory) > 0,
 		Verification:      issuerVerification(verification),
 	}
@@ -320,4 +356,127 @@ func (h *Webhook) transaction(w http.ResponseWriter, r *http.Request, body []byt
 		h.Logger.WarnContext(r.Context(), "purchase: the Card's buying is paused", slog.String("transaction", o.ID), slog.String("money", settled.Money))
 	}
 	w.WriteHeader(http.StatusOK)
+}
+
+// stripeAuthorization is an issuing_authorization.created or .updated event:
+// the authorization as the issuer finally decided it, request by request
+// (request_history[i] is KIFF's request "<id>#<i>").
+type stripeAuthorization struct {
+	Account string `json:"account"`
+	Data    struct {
+		Object struct {
+			ID   string `json:"id"`
+			Card struct {
+				ID string `json:"id"`
+			} `json:"card"`
+			RequestHistory []struct {
+				Approved bool `json:"approved"`
+			} `json:"request_history"`
+		} `json:"object"`
+	} `json:"data"`
+}
+
+// authorizationFinal keeps the issuer's final word on each request of an
+// authorization: a request KIFF approved but the issuer declined (KIFF's
+// answer came too late, or couldn't be read, and the account's fallback
+// declined it) counts no money, so the reconciler settles its case as what
+// happened. The word is kept whether or not KIFF's own row exists yet, and
+// a late commit that comes after it finds it (Authorize). Only the requests
+// the issuer declined are marked; an approved first request of an
+// authorization with a declined increment still counts. It answers 200
+// once kept, 500 when it couldn't keep it, so the issuer sends it again.
+func (h *Webhook) authorizationFinal(w http.ResponseWriter, r *http.Request, body []byte) {
+	var ev stripeAuthorization
+	if err := json.Unmarshal(body, &ev); err != nil || ev.Data.Object.ID == "" {
+		http.Error(w, "not an authorization", http.StatusBadRequest)
+		return
+	}
+	var declined []string
+	for i, req := range ev.Data.Object.RequestHistory {
+		if !req.Approved {
+			declined = append(declined, ev.Data.Object.ID+"#"+strconv.Itoa(i))
+		}
+	}
+	if len(declined) == 0 {
+		w.WriteHeader(http.StatusOK)
+		return
+	}
+	n, err := h.Store.IssuerDeclined(r.Context(), ev.Account, ev.Data.Object.Card.ID, declined)
+	if err != nil {
+		http.Error(w, "not kept", http.StatusInternalServerError)
+		return
+	}
+	if n > 0 && h.Logger != nil {
+		h.Logger.WarnContext(r.Context(), "purchase: the issuer declined an authorization KIFF approved", slog.String("authorization", ev.Data.Object.ID))
+	}
+	w.WriteHeader(http.StatusOK)
+}
+
+// IssuerDeclined keeps the issuer's decline of each of requests (KIFF's
+// request ids, "<authorization>#<i>"), on the event's own account, and marks
+// any of them KIFF had approved as declined, taking their amount off the
+// case's authorized total: they count no money from then on. The case keeps
+// its one approval, so no second authorization is let through to finish
+// it. It takes the case's lock first, as Authorize does, so a decline and a
+// late commit on the same card are one after the other: whichever is
+// second sees the first. Reports how many of KIFF's approved requests it
+// changed.
+func (s *Store) IssuerDeclined(ctx context.Context, account, card string, requests []string) (int64, error) {
+	if account == "" || len(requests) == 0 {
+		return 0, nil
+	}
+	var n int64
+	err := pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
+		var tenant string
+		err := tx.QueryRow(ctx, `SELECT tenant_id FROM purchase.accounts WHERE account = $1`, account).Scan(&tenant)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		if card != "" {
+			if _, err := tx.Exec(ctx, `SELECT 1 FROM purchase.cases WHERE issued_card = $1 FOR UPDATE`, card); err != nil {
+				return err
+			}
+		}
+		for _, id := range requests {
+			if _, err := tx.Exec(ctx, `INSERT INTO purchase.issuer_declines (request_id, tenant_id, at) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING`, id, tenant, s.now()); err != nil {
+				return err
+			}
+		}
+		rows, err := tx.Query(ctx, `UPDATE purchase.authorizations SET approved = false, reason = 'issuer_declined'
+			WHERE authorization_id = ANY($2) AND approved AND tenant_id = $1
+			RETURNING case_id, version, amount`, tenant, requests)
+		if err != nil {
+			return err
+		}
+		type key struct {
+			caseID  string
+			version int
+		}
+		off := map[key]int64{}
+		for rows.Next() {
+			var k key
+			var amount int64
+			if err := rows.Scan(&k.caseID, &k.version, &amount); err != nil {
+				rows.Close()
+				return err
+			}
+			off[k] += amount
+			n++
+		}
+		rows.Close()
+		if err := rows.Err(); err != nil {
+			return err
+		}
+		for k, amount := range off {
+			if _, err := tx.Exec(ctx, `UPDATE purchase.cases SET authorized = GREATEST(authorized - $4, 0), updated_at = $5
+				WHERE tenant_id = $1 AND case_id = $2 AND version = $3`, tenant, k.caseID, k.version, amount, s.now()); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+	return n, err
 }

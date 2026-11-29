@@ -392,7 +392,7 @@ func TestAV2NonceIsTakenWhenItsPayIsReleased(t *testing.T) {
 	moved := again(func(b map[string]any) { b["shipping"], b["total"], b["total_minor"] = "10.50", "85.20", 8520 })
 	morePins := *pay
 	morePins.Pins = []permit.Pin{{Path: pinCheckoutTotal, Value: "8520"}, {Path: pinCheckoutCurrency, Value: "EUR"}}
-	if o, resp, stop := h.openPurchase(context.Background(), id, prop("op-c"), &morePins, moved); !stop || o != nil || resp.Reasons[0] != reasonPurchaseCheckout {
+	if o, resp, stop := h.openPurchase(context.Background(), id, prop("op-c"), &morePins, moved); !stop || o != nil || resp.Reasons[0] != reasonPurchaseTotalChanged {
 		t.Fatalf("released late, the total changed: %v %+v", stop, resp)
 	}
 }
