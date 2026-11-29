@@ -1,6 +1,7 @@
 package connection
 
 import (
+	"encoding/json"
 	"testing"
 
 	"github.com/kiff/cloud/gateway/internal/gateway"
@@ -29,5 +30,26 @@ func TestAProfilesReadMustBeTheConnectionsLookup(t *testing.T) {
 	}
 	if (&profileRead{Tool: "get_invoice", Args: map[string]string{"id": "$args.invoice"}, Path: "grand_total"}).sameAs(nil, "invoice") {
 		t.Error("a read without a lookup on the connection fit")
+	}
+}
+
+// A browser pay counted by its checkout's signed read (from: checkout_block) fits a connection that takes no amount
+// from its call and makes no lookup; one that does disagrees with the profile.
+func TestAPayCountedByItsCheckoutTakesNoAmountOfItsOwn(t *testing.T) {
+	var op profileOp
+	if err := json.Unmarshal([]byte(`{"tool":"browse_pay","kind":"write","amount":{"from":"checkout_block","format":"integer_minor","scale":2,"unit":"EUR"}}`), &op); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := op.fits(Connection{Name: "browse_pay"}); err != nil {
+		t.Fatalf("a pay with no amount of its own: %v", err)
+	}
+	for name, c := range map[string]Connection{
+		"an amount argument": {Name: "browse_pay", AmountArg: "amount", AmountScale: 2, AmountUnit: "EUR"},
+		"an amount path":     {Name: "browse_pay", AmountPath: "total", AmountScale: 2, AmountUnit: "EUR"},
+		"an amount lookup":   {Name: "browse_pay", AmountArg: "profile_amount", AmountLookup: &gateway.UnitLookup{Tool: "browse_checkout", Argument: "url", Path: "total"}},
+	} {
+		if _, err := op.fits(c); err == nil {
+			t.Errorf("%s fit", name)
+		}
 	}
 }

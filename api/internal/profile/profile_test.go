@@ -514,49 +514,50 @@ func TestOpensPages(t *testing.T) {
 	}
 }
 
-// A browser pay's amount is checked on its own checkout page, which opens the page it reads: the reviewed browser
-// entry's pay, and its checkout, by their names as the connection server gives them, alone or with a grant's mark.
-// No other write checks an amount, no other browser tool checks a pay's, and no other entry's pay is the browser's.
-func TestABrowserPayIsCheckedOnItsCheckout(t *testing.T) {
+// A browser pay is counted by its checkout's signed read (from: checkout_block): the reviewed browser entry's pay,
+// held for its owner each time, in integer minor units at its currency's own scale, named by no arg, path or read.
+// Nothing else is counted so, and no write checks an amount, the browser's checkout included.
+func TestABrowserPayIsCountedByItsCheckoutsSignedRead(t *testing.T) {
 	opens := func(tool string) map[string]any {
-		return map[string]any{"tool": tool, "title": "Open a page", "kind": "write", "effect": "opens_pages", "shape": "single",
+		return map[string]any{"tool": tool, "title": "Read a checkout", "kind": "write", "effect": "opens_pages", "shape": "single",
 			"resource": map[string]any{"arg": "url", "noun": "page"}, "required_arguments": []string{"url"}}
 	}
-	profile := func(entry, pay, from string, ops ...map[string]any) error {
-		all := []any{}
-		for _, o := range ops {
-			all = append(all, o)
-		}
-		all = append(all, map[string]any{"tool": pay, "title": "Pay a checkout", "kind": "write", "effect": "moves_money", "shape": "single",
-			"resource": map[string]any{"arg": "url", "noun": "page"}, "required_arguments": []string{"url", "ref"}, "ask_each_call": true,
-			"amount": map[string]any{"from": "read", "read": map[string]any{"tool": from, "args": map[string]string{"url": "$args.url"}, "path": "total"},
-				"format": "decimal_string", "scale": 2, "unit": "EUR"}})
+	profile := func(entry, pay string, askEach bool, amount map[string]any) error {
 		raw, _ := json.Marshal(map[string]any{"v": Version, "vendor": "shop.example", "transport": "mcp", "pin": map[string]any{"kind": "none"},
-			"source": "catalog", "catalog_entry": entry, "test_proven": false, "operations": all})
+			"source": "catalog", "catalog_entry": entry, "test_proven": false, "operations": []any{opens("browse_checkout_vqdf"),
+				map[string]any{"tool": pay, "title": "Pay a checkout", "kind": "write", "effect": "moves_money", "shape": "single",
+					"resource": map[string]any{"arg": "url", "noun": "page"}, "required_arguments": []string{"url", "ref"}, "ask_each_call": askEach,
+					"amount": amount}}})
 		_, err := Parse(raw)
 		return err
 	}
-	for _, names := range [][2]string{{"browse_pay", "browse_checkout"}, {"browse_pay_vqdf", "browse_checkout_vqdf"}} {
-		if err := profile("browser@1", names[0], names[1], opens("browse_open"), opens(names[1])); err != nil {
-			t.Errorf("%v: %v", names, err)
+	block := func(unit string, scale int) map[string]any {
+		return map[string]any{"from": "checkout_block", "format": "integer_minor", "scale": scale, "unit": unit}
+	}
+	for _, pay := range []string{"browse_pay", "browse_pay_vqdf"} {
+		if err := profile("browser@1", pay, true, block("EUR", 2)); err != nil {
+			t.Errorf("%s: %v", pay, err)
 		}
 	}
-	// A plain read still checks it, as before.
-	if err := profile("browser@1", "browse_pay", "browse_checkout", map[string]any{"tool": "browse_checkout", "title": "Read a checkout", "kind": "read"}); err != nil {
-		t.Errorf("a checkout read: %v", err)
+	if err := profile("browser@1", "browse_pay", true, block("JPY", 0)); err != nil {
+		t.Errorf("a yen pay at scale 0: %v", err)
 	}
 	for name, c := range map[string]struct {
-		entry, pay, from string
-		ops              []map[string]any
+		entry, pay string
+		askEach    bool
+		amount     map[string]any
 	}{
-		"an open as the check":          {"browser@1", "browse_pay", "browse_open", []map[string]any{opens("browse_open")}},
-		"a read of a page as the check": {"browser@1", "browse_pay", "browse_read", []map[string]any{opens("browse_read")}},
-		"a longer checkout name":        {"browser@1", "browse_pay", "browse_checkout_and_buy", []map[string]any{opens("browse_checkout_and_buy")}},
-		"another entry's pay":           {"shop@1", "browse_pay", "browse_checkout", []map[string]any{opens("browse_checkout")}},
-		"another tool as the pay":       {"browser@1", "browse_pay_all", "browse_checkout", []map[string]any{opens("browse_checkout")}},
+		"another entry's pay":      {"shop@1", "browse_pay", true, block("EUR", 2)},
+		"another tool as the pay":  {"browser@1", "browse_pay_all", true, block("EUR", 2)},
+		"a pay not held each time": {"browser@1", "browse_pay", false, block("EUR", 2)},
+		"EUR at scale 0":           {"browser@1", "browse_pay", true, block("EUR", 0)},
+		"a decimal format":         {"browser@1", "browse_pay", true, map[string]any{"from": "checkout_block", "format": "decimal_string", "scale": 2, "unit": "EUR"}},
+		"a read beside it":         {"browser@1", "browse_pay", true, map[string]any{"from": "checkout_block", "format": "integer_minor", "scale": 2, "unit": "EUR", "read": map[string]any{"tool": "browse_checkout_vqdf", "path": "total"}}},
+		"a unit read instead":      {"browser@1", "browse_pay", true, map[string]any{"from": "checkout_block", "format": "integer_minor", "scale": 2, "unit_read": map[string]any{"tool": "browse_checkout_vqdf", "path": "currency"}}},
+		"the checkout as a read":   {"browser@1", "browse_pay", true, map[string]any{"from": "read", "read": map[string]any{"tool": "browse_checkout_vqdf", "args": map[string]string{"url": "$args.url"}, "path": "total"}, "format": "decimal_string", "scale": 2, "unit": "EUR"}},
 	} {
-		if err := profile(c.entry, c.pay, c.from, c.ops...); err == nil || !strings.Contains(err.Error(), "can check") {
-			t.Errorf("%s: %v", name, err)
+		if err := profile(c.entry, c.pay, c.askEach, c.amount); err == nil {
+			t.Errorf("%s: accepted", name)
 		}
 	}
 }
