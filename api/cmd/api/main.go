@@ -2087,6 +2087,11 @@ func newRouter(deps routerDeps) http.Handler {
 				}
 				go sweepPurchases(store, deps.logger)
 				receiptsFor(store, deps.logger).Register(authed, mux)
+				// A decided case's execution, driven by the gateway: lease,
+				// card, the pay's purchase argument, its assignment, and what
+				// the gateway pulled from planque, judged against Stripe's
+				// money; unsettled past 10 minutes, the owner is asked.
+				(&handlers.PurchaseExec{Store: store, Settle: &purchase.Reconciler{Store: store, Wait: 10 * time.Minute}}).Register(authed)
 				// A relay's pay opens its purchase's case from planque's
 				// signed checkout (purchase_open.go). Card fill only while
 				// the issuer is in test mode (KIFF_PURCHASE_CARD_FILL=test).

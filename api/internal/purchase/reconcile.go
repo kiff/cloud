@@ -42,10 +42,15 @@ func (s *Store) Submitted(ctx context.Context, tenant, caseID string, version in
 }
 
 // Submissions are the executing cases whose pay was submitted, oldest
-// first, at most limit.
+// first, at most limit; tenant "" is every account's.
 func (s *Store) Submissions(ctx context.Context, limit int) ([]Submission, error) {
+	return s.SubmissionsOf(ctx, "", limit)
+}
+
+// SubmissionsOf is Submissions for one account (tenant), or every one ("").
+func (s *Store) SubmissionsOf(ctx context.Context, tenant string, limit int) ([]Submission, error) {
 	rows, err := s.Pool.Query(ctx, `SELECT tenant_id, case_id, version, lease_holder, pay_grant, pay_assignment, pay_submitted_at
-		FROM purchase.cases WHERE state = 'executing' AND pay_assignment <> '' ORDER BY pay_submitted_at LIMIT $1`, limit)
+		FROM purchase.cases WHERE state = 'executing' AND pay_assignment <> '' AND ($2 = '' OR tenant_id = $2) ORDER BY pay_submitted_at LIMIT $1`, limit, tenant)
 	if err != nil {
 		return nil, err
 	}
@@ -110,12 +115,32 @@ func (r *Reconciler) Run(ctx context.Context) (map[Verdict]int, error) {
 }
 
 func (r *Reconciler) one(ctx context.Context, sub Submission) (Verdict, error) {
-	now := r.Store.now()
 	pulled, err := r.Pull.Pull(ctx, sub)
 	if err != nil {
 		// No answer from planque is no answer: past Wait, the owner is asked.
 		pulled = Pulled{}
 	}
+	return r.Settle(ctx, sub, pulled)
+}
+
+// Submission is one account's submitted case version, by its lease holder
+// and assignment: ErrNotExecuting when it isn't one.
+func (s *Store) Submission(ctx context.Context, tenant, caseID string, version int, holder, assignment string) (Submission, error) {
+	sub := Submission{Tenant: tenant, CaseID: caseID, Version: version}
+	err := s.Pool.QueryRow(ctx, `SELECT lease_holder, pay_grant, pay_assignment, pay_submitted_at FROM purchase.cases
+		WHERE tenant_id = $1 AND case_id = $2 AND version = $3 AND state = 'executing' AND pay_assignment <> ''`,
+		tenant, caseID, version).Scan(&sub.Holder, &sub.Grant, &sub.Assignment, &sub.SubmittedAt)
+	if err != nil || sub.Holder != holder || sub.Assignment != assignment {
+		return Submission{}, ErrNotExecuting
+	}
+	return sub, nil
+}
+
+// Settle judges what planque answered for sub against Stripe's money and
+// moves the case as the verdict says (Run's step, for a pull made
+// elsewhere: the gateway's, on the grant's relay).
+func (r *Reconciler) Settle(ctx context.Context, sub Submission, pulled Pulled) (Verdict, error) {
+	now := r.Store.now()
 	money, err := r.Store.Settlement(ctx, sub.Tenant, sub.CaseID, sub.Version)
 	if err != nil {
 		return "", err
