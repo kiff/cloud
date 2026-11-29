@@ -10,6 +10,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 
@@ -139,6 +140,29 @@ func relayGrant(audience string) (tenant, grant string) {
 	return parts[len(parts)-2], parts[len(parts)-1]
 }
 
+// The pins a v2 pay's permit carries: the case's total in minor units, as a
+// decimal string, and its currency.
+const (
+	pinCheckoutTotal    = "checkout_total_minor"
+	pinCheckoutCurrency = "checkout_currency"
+)
+
+// pinsAmount says pins carry exactly total and currency, each once.
+func pinsAmount(pins []permit.Pin, total int64, currency string) bool {
+	got := map[string]string{}
+	for _, p := range pins {
+		if p.Path != pinCheckoutTotal && p.Path != pinCheckoutCurrency {
+			continue
+		}
+		v, ok := p.Value.(string)
+		if _, twice := got[p.Path]; twice || !ok || p.Marker {
+			return false
+		}
+		got[p.Path] = v
+	}
+	return got[pinCheckoutTotal] == strconv.FormatInt(total, 10) && got[pinCheckoutCurrency] == currency
+}
+
 // samePage says the pay's own url and ref are the block's: the case binds
 // the exact pay, not only its op.
 func samePage(args json.RawMessage, b purchase.CheckoutBlock) bool {
@@ -198,6 +222,19 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 		}
 		h.logger.ErrorContext(ctx, "proposals: purchase case not opened", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
 		return refuse(reasonPurchaseCase, "KIFF couldn't open this purchase's case; nothing was bought")
+	}
+	// A v2 pay's permit carries the amount it pays, signed with it, so the
+	// relay checks the page against the amount KIFF releases, never against
+	// its own latest read: the gateway pins it from the block, and it must be
+	// the case's, as opened. A later read of a case already opened must show
+	// that same total: a price that moved since is no release.
+	if b.V == planqueCheckoutLabelV2 {
+		if c.Price.Total != row.Case.Price.Total || c.Currency != row.Case.Currency {
+			return refuse(reasonPurchaseCheckout, "the checkout's total isn't the one this purchase was opened with; nothing was bought")
+		}
+		if !pinsAmount(pay.Pins, row.Case.Price.Total, row.Case.Currency) {
+			return refuse(reasonPurchaseCheckout, "a pay's permit carries the checkout's total and currency, and this one doesn't, or not this checkout's; nothing was bought")
+		}
 	}
 	o := &openedCase{row: row}
 	// A v2 block's nonce is taken when its pay is released, never when it's

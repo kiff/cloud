@@ -330,7 +330,8 @@ func TestAV2NonceIsTakenWhenItsPayIsReleased(t *testing.T) {
 		}))
 	}
 	pay := &permit.Request{Tool: purchase.ToolBrowsePay, Audience: "https://planque.example/mcp/t1/g_web",
-		Arguments: json.RawMessage(`{"url":"https://papeterie-lumiere.example/checkout","ref":"c7","planque_op":"op-pay"}`)}
+		Arguments: json.RawMessage(`{"url":"https://papeterie-lumiere.example/checkout","ref":"c7","planque_op":"op-pay"}`),
+		Pins:      []permit.Pin{{Path: pinCheckoutTotal, Value: "8420"}, {Path: pinCheckoutCurrency, Value: "EUR"}}}
 	f := &fakeOpener{rows: map[string]purchase.Row{}}
 	h := &ProposalsHandler{logger: slog.New(slog.NewTextHandler(io.Discard, nil)), tenants: noRuntime{},
 		purchaseOpening: &purchaseOpening{cases: f, rules: fakeRules{within}, verify: checkoutVerifier(&key.PublicKey)}}
@@ -361,5 +362,46 @@ func TestAV2NonceIsTakenWhenItsPayIsReleased(t *testing.T) {
 	f.rows[o.row.Case.CaseID] = r
 	if o, resp, stop := h.openPurchase(context.Background(), id, prop("op-c"), pay, v2("op-c")); stop || !o.decided || f.nonces["AAECAwQFBgcICQoLDA0ODw"] != "op-c" {
 		t.Fatalf("approved, then released: %+v %+v %v", o, resp, f.nonces)
+	}
+}
+
+// A v2 pay's permit carries the amount it pays, as the gateway pinned it from the block: the case's total and currency,
+// exactly, each once, or nothing is bought.
+// Category: authority
+// Attack: a pay's permit pins another amount than the checkout's, so the relay would check the page against it
+func TestAV2PayPermitPinsItsCheckoutsAmount(t *testing.T) {
+	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	id := auth.Identity{Tenant: "t1", Subject: "agt_buy"}
+	rule := &mandate.PurchaseRule{Mode: mandate.PurchaseAskEachTime, Currency: "EUR", Categories: []string{"stationery_office_supplies_printing_and_writing_paper"}}
+	exp := time.Now().UTC().Add(10 * time.Minute).Format(time.RFC3339)
+	block := signUnder(t, key, planqueCheckoutLabelV2, checkoutBody("t1", "op-pay", func(b map[string]any) {
+		b["v"], b["total_minor"], b["scale"], b["site_domain"], b["expires"], b["nonce"] = planqueCheckoutLabelV2, 8420, 2, "papeterie-lumiere.example", exp, "AAECAwQFBgcICQoLDA0ODw"
+	}))
+	prop := kiffproposal.ActionProposal{ID: "op-pay", ActorID: "agt_buy", ActionName: "browse_pay_web"}
+	pay := func(pins ...permit.Pin) *permit.Request {
+		return &permit.Request{Tool: purchase.ToolBrowsePay, Audience: "https://planque.example/mcp/t1/g_web",
+			Arguments: json.RawMessage(`{"url":"https://papeterie-lumiere.example/checkout","ref":"c7","planque_op":"op-pay"}`), Pins: pins}
+	}
+	open := func(p *permit.Request) (bool, proposalResponse) {
+		f := &fakeOpener{rows: map[string]purchase.Row{}}
+		h := &ProposalsHandler{logger: slog.New(slog.NewTextHandler(io.Discard, nil)), tenants: noRuntime{},
+			purchaseOpening: &purchaseOpening{cases: f, rules: fakeRules{rule}, verify: checkoutVerifier(&key.PublicKey)}}
+		_, resp, stop := h.openPurchase(context.Background(), id, prop, p, block)
+		return stop, resp
+	}
+	total, cur := permit.Pin{Path: pinCheckoutTotal, Value: "8420"}, permit.Pin{Path: pinCheckoutCurrency, Value: "EUR"}
+	if stop, resp := open(pay(total, cur)); stop {
+		t.Fatalf("the checkout's own amount pinned: %+v", resp)
+	}
+	for name, p := range map[string]*permit.Request{
+		"no pins":              pay(),
+		"another total":        pay(permit.Pin{Path: pinCheckoutTotal, Value: "842"}, cur),
+		"another currency":     pay(total, permit.Pin{Path: pinCheckoutCurrency, Value: "USD"}),
+		"a total not a string": pay(permit.Pin{Path: pinCheckoutTotal, Value: true}, cur),
+		"no currency":          pay(total),
+	} {
+		if stop, resp := open(p); !stop || len(resp.Reasons) != 1 || resp.Reasons[0] != reasonPurchaseCheckout {
+			t.Errorf("%s: %v %+v", name, stop, resp)
+		}
 	}
 }

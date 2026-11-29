@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"log/slog"
+	"strconv"
 	"time"
 
 	"github.com/kiff/cloud/gateway/internal/invocation"
@@ -124,4 +125,31 @@ func (a *agent) payNotDescribed(ctx context.Context, in invocation.Invocation, f
 		Message: "Not sent: KIFF buys only what planque read at the checkout, and " + why + ". Nothing was bought; read the checkout again (browse_checkout), then pay.",
 		Reasons: []string{ReasonPayNotDescribed},
 	}, nil)
+}
+
+// The pins a pay described by a v2 checkout block carries in its permit:
+// the block's total in minor units, as a decimal string, and its currency.
+// apps/api opens the purchase only when they are its case's, and the relay
+// pays only when the page shows them, so the amount paid is the amount
+// released, never the relay's own later read.
+const (
+	PinCheckoutTotal    = "checkout_total_minor"
+	PinCheckoutCurrency = "checkout_currency"
+)
+
+// checkoutPins reads the two pins from a signed v2 block as it travels
+// ({block, sig}); none from a v1 block, or one that isn't readable. apps/api
+// checks the signature and that they match: these are only carried here.
+func checkoutPins(signed json.RawMessage) []VendorPin {
+	var s struct {
+		Block struct {
+			V          string `json:"v"`
+			TotalMinor *int64 `json:"total_minor"`
+			Currency   string `json:"currency"`
+		} `json:"block"`
+	}
+	if json.Unmarshal(signed, &s) != nil || s.Block.V != "planque/checkout/v2" || s.Block.TotalMinor == nil || s.Block.Currency == "" {
+		return nil
+	}
+	return []VendorPin{{Path: PinCheckoutTotal, Value: strconv.FormatInt(*s.Block.TotalMinor, 10)}, {Path: PinCheckoutCurrency, Value: s.Block.Currency}}
 }

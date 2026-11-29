@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"reflect"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -438,4 +439,36 @@ func TestPurgeResults(t *testing.T) {
 	if len(got.Result) != 0 || got.State != invocation.StateForwarded {
 		t.Fatalf("%+v", got)
 	}
+}
+
+// A pay's checkout pins are kept from its first decision: the first wins, and the call read back (as a retry reads
+// it) carries them, so every retry asks with the same binding.
+func TestCheckoutPinsAreKeptFromTheFirstDecision(t *testing.T) {
+	s, _ := newStore(t)
+	ctx := context.Background()
+	in, _, err := s.Begin(ctx, call("cred-pins", "op-pins", `{"url":"https://shop.example/checkout","ref":"c7"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	first := json.RawMessage(`[{"path":"checkout_total_minor","value":"1200"},{"path":"checkout_currency","value":"EUR"}]`)
+	kept, err := s.KeepCheckoutPins(ctx, in.Key, first)
+	if err != nil || !jsonEqual(kept, first) {
+		t.Fatalf("kept: %v %s", err, kept)
+	}
+	kept, err = s.KeepCheckoutPins(ctx, in.Key, json.RawMessage(`[{"path":"checkout_total_minor","value":"1"}]`))
+	if err != nil || !jsonEqual(kept, first) {
+		t.Fatalf("a later read doesn't replace them: %v %s", err, kept)
+	}
+	got, err := s.Get(ctx, in.Key)
+	if err != nil || !jsonEqual(got.CheckoutPins, first) {
+		t.Fatalf("read back: %v %s", err, got.CheckoutPins)
+	}
+	if _, err := s.KeepCheckoutPins(ctx, "no-such-call", first); !errors.Is(err, invocation.ErrNotFound) {
+		t.Fatalf("no call: %v", err)
+	}
+}
+
+func jsonEqual(a, b json.RawMessage) bool {
+	var x, y any
+	return json.Unmarshal(a, &x) == nil && json.Unmarshal(b, &y) == nil && reflect.DeepEqual(x, y)
 }

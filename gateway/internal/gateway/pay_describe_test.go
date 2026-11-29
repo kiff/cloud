@@ -85,3 +85,40 @@ func TestWithPurchasesOffAPayIsNotDescribed(t *testing.T) {
 		t.Fatalf("sent: %v %v", r.tool.tools, r.tool.payDescribes)
 	}
 }
+
+// Invariant: a pay described by a v2 checkout block asks for its permit with the block's total and currency pinned, kept from its first decision; a v1 block pins nothing
+// Category: authority
+// Attack: the relay pays a page whose total moved since the owner approved, because the permit carries no amount to check it against
+// Refused: the pay's permit request carries checkout_total_minor and checkout_currency from the v2 block, exactly; the invocation keeps them, so a retry asks with the same binding
+func TestAV2PaysPermitPinsTheCheckoutsAmount(t *testing.T) {
+	v2 := json.RawMessage(`{"block":{"v":"planque/checkout/v2","op":"x","total_minor":1200,"currency":"EUR"},"sig":"c2lnbmVkLWJ5LXBsYW5xdWU"}`)
+	r := payRig(t, true)
+	answer, _ := json.Marshal(map[string]any{"content": []map[string]any{{"type": "text", "text": "The checkout as read."}},
+		"structuredContent": map[string]any{"browser_block": v2}})
+	r.tool.payDescribed = answer
+	call := r.callNamed(t, "browse_pay", map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-v2"})
+	key, _ := call["invocation"].(string)
+	pr, ok := r.api.permits[key]
+	if !ok {
+		t.Fatalf("no permit request for the pay: %v", call)
+	}
+	pins := map[string]any{}
+	for _, p := range pr.Pins {
+		pins[p.Path] = p.Value
+	}
+	if len(pins) != 2 || pins[gateway.PinCheckoutTotal] != "1200" || pins[gateway.PinCheckoutCurrency] != "EUR" {
+		t.Fatalf("the pay's pins: %+v", pr.Pins)
+	}
+	in, err := r.store.Get(t.Context(), key)
+	if err != nil || len(in.CheckoutPins) == 0 {
+		t.Fatalf("kept: %v %s", err, in.CheckoutPins)
+	}
+
+	// A v1 block pins nothing.
+	r1 := payRig(t, true)
+	call = r1.callNamed(t, "browse_pay", map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-v1"})
+	key, _ = call["invocation"].(string)
+	if pr := r1.api.permits[key]; len(pr.Pins) != 0 {
+		t.Fatalf("a v1 pay's pins: %+v", pr.Pins)
+	}
+}
