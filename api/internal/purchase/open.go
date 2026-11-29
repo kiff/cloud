@@ -30,6 +30,9 @@ type CheckoutRead struct {
 	// read it on, which must be on the checkout's own site.
 	StripeProfile     string `json:"stripe_profile,omitempty"`
 	StripeProfileFrom string `json:"stripe_profile_from,omitempty"`
+	// TotalMinor is the total planque signed in minor units (a v2 block):
+	// the amount the case is counted by, which the page's total must equal.
+	TotalMinor *int64 `json:"total_minor,omitempty"`
 }
 
 // CheckoutLine is one line as read.
@@ -98,6 +101,9 @@ func FromCheckout(o Opening, read CheckoutRead, rule CardRule) (Case, error) {
 	}
 	if sum+ship+tax != total {
 		return bad("the lines, shipping and tax don't add up to the total the page shows")
+	}
+	if read.TotalMinor != nil && *read.TotalMinor != total {
+		return bad("the total signed in minor units isn't the total the page shows")
 	}
 	c.Price = Price{Lines: sum, Shipping: ship, Tax: tax, Total: total, Rule: rule.PriceRule, Max: total}
 	if rule.PriceRule != nil {

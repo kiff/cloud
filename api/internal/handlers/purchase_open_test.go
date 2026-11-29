@@ -56,8 +56,8 @@ func signUnder(t *testing.T, key *ecdsa.PrivateKey, label string, body map[strin
 	return out
 }
 
-func checkoutVerifier(k *ecdsa.PublicKey) func(json.RawMessage, string) bool {
-	return func(b json.RawMessage, s string) bool { return verifyLabel(k, planqueCheckoutLabel, b, s) }
+func checkoutVerifier(k *ecdsa.PublicKey) func(string, json.RawMessage, string) bool {
+	return func(label string, b json.RawMessage, s string) bool { return verifyLabel(k, label, b, s) }
 }
 
 // A checkout block counts only under planque's checkout label, as signed:
@@ -68,10 +68,10 @@ func checkoutVerifier(k *ecdsa.PublicKey) func(json.RawMessage, string) bool {
 func TestACheckoutBlockIsReadOnlyUnderItsOwnLabel(t *testing.T) {
 	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	body := checkoutBody("t1", "op-pay", nil)
-	if _, why := checkoutBlockOf(signUnder(t, key, planqueCheckoutLabel, body), checkoutVerifier(&key.PublicKey)); why != "" {
+	if _, why := checkoutBlockOf(signUnder(t, key, planqueCheckoutLabel, body), checkoutVerifier(&key.PublicKey), false); why != "" {
 		t.Fatalf("a good block: %s", why)
 	}
-	if _, why := checkoutBlockOf(signUnder(t, key, planqueDescribeLabel, body), checkoutVerifier(&key.PublicKey)); why == "" {
+	if _, why := checkoutBlockOf(signUnder(t, key, planqueDescribeLabel, body), checkoutVerifier(&key.PublicKey), false); why == "" {
 		t.Fatal("a block signed as a describe read as a checkout")
 	}
 	describe := testBlock(t, key, "t1", "p-1", nil)
@@ -84,11 +84,11 @@ func TestACheckoutBlockIsReadOnlyUnderItsOwnLabel(t *testing.T) {
 	}
 	signed := signUnder(t, key, planqueCheckoutLabel, body)
 	tampered := strings.Replace(string(signed), `"84.20"`, `"8.42"`, 1)
-	if _, why := checkoutBlockOf(json.RawMessage(tampered), checkoutVerifier(&key.PublicKey)); why == "" {
+	if _, why := checkoutBlockOf(json.RawMessage(tampered), checkoutVerifier(&key.PublicKey), false); why == "" {
 		t.Fatal("a tampered block read")
 	}
 	extra := checkoutBody("t1", "op-pay", func(b map[string]any) { b["cap"] = 999999 })
-	if _, why := checkoutBlockOf(signUnder(t, key, planqueCheckoutLabel, extra), checkoutVerifier(&key.PublicKey)); why == "" {
+	if _, why := checkoutBlockOf(signUnder(t, key, planqueCheckoutLabel, extra), checkoutVerifier(&key.PublicKey), false); why == "" {
 		t.Fatal("a block with a field KIFF doesn't know read")
 	}
 }
@@ -262,5 +262,40 @@ func TestADescribeIsNoPay(t *testing.T) {
 	// A pay whose arguments name a describe is still a pay.
 	if !isPay(describe, "tc-1") {
 		t.Fatal("a pay passed as a describe")
+	}
+}
+
+// A block is read only under the label planque signed it with, and says that label: a v1 block never passes signed as
+// v2, nor a v2 block signed as v1. Once planque signs only v2, a v1 block isn't read at all.
+// Category: authority
+// Attack: a pay carries a v1 block re-labelled as v2 (or the reverse), or an old v1 block after v2 is required
+func TestACheckoutBlockIsReadUnderTheLabelItWasSignedWith(t *testing.T) {
+	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	verify := checkoutVerifier(&key.PublicKey)
+	v1 := checkoutBody("t1", "op-pay", nil)
+	exp := time.Now().UTC().Add(10 * time.Minute).Format(time.RFC3339)
+	v2 := checkoutBody("t1", "op-pay", func(b map[string]any) {
+		b["v"], b["total_minor"], b["scale"], b["site_domain"], b["expires"], b["nonce"] = planqueCheckoutLabelV2, 8420, 2, "papeterie-lumiere.example", exp, "AAECAwQFBgcICQoLDA0ODw"
+	})
+	if b, why := checkoutBlockOf(signUnder(t, key, planqueCheckoutLabelV2, v2), verify, false); why != "" || b.V != planqueCheckoutLabelV2 || b.TotalMinor == nil || *b.TotalMinor != 8420 {
+		t.Fatalf("a v2 block signed as v2: %q %+v", why, b)
+	}
+	if b, why := checkoutBlockOf(signUnder(t, key, planqueCheckoutLabel, v1), verify, false); why != "" || b.V != planqueCheckoutLabel {
+		t.Fatalf("a v1 block signed as v1: %q", why)
+	}
+	for name, raw := range map[string]json.RawMessage{
+		"a v2 block signed as v1": signUnder(t, key, planqueCheckoutLabel, v2),
+		"a v1 block signed as v2": signUnder(t, key, planqueCheckoutLabelV2, v1),
+	} {
+		if _, why := checkoutBlockOf(raw, verify, false); why == "" {
+			t.Errorf("%s read", name)
+		}
+	}
+	// v2 only: a v1 block isn't read, a v2 one is.
+	if _, why := checkoutBlockOf(signUnder(t, key, planqueCheckoutLabel, v1), verify, true); why == "" {
+		t.Error("a v1 block read once only v2 counts")
+	}
+	if _, why := checkoutBlockOf(signUnder(t, key, planqueCheckoutLabelV2, v2), verify, true); why != "" {
+		t.Errorf("a v2 block once only v2 counts: %s", why)
 	}
 }

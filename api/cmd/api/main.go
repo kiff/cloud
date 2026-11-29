@@ -204,6 +204,9 @@ const (
 	// Paying by card fill puts a card number in a worker's browser: only
 	// while the issuer is in test mode ("test"; unset, tokens only).
 	envPurchaseCardFill = "KIFF_PURCHASE_CARD_FILL"
+	// envCheckoutV2Only refuses planque's v1 checkout blocks ("on"), once
+	// planque signs every checkout as v2; unset, v1 and v2 are both read.
+	envCheckoutV2Only = "KIFF_CHECKOUT_V2_ONLY"
 	// The purchase receipt key, kid:base64url(seed), its own (never the
 	// permit key's), and the published ones, kid:base64url(pub)[:revoked_at].
 	envPurchaseReceiptKey       = "KIFF_PURCHASE_RECEIPT_KEY"
@@ -2092,7 +2095,7 @@ func newRouter(deps routerDeps) http.Handler {
 				// the issuer is in test mode (KIFF_PURCHASE_CARD_FILL=test).
 				if deps.mandateStore != nil {
 					propOpts = append(propOpts, handlers.WithProposalsPurchaseOpening(store, purchaseRules{deps.mandateStore},
-						os.Getenv(envPurchaseCardFill) == "test"))
+						os.Getenv(envPurchaseCardFill) == "test"), handlers.WithProposalsCheckoutV2Only(os.Getenv(envCheckoutV2Only) == "on"))
 				}
 			}
 		}
