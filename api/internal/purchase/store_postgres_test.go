@@ -29,7 +29,7 @@ func testStore(t *testing.T) (*Store, *time.Time) {
 	if err := ApplySchema(ctx, pool); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := pool.Exec(ctx, `TRUNCATE purchase.cases, purchase.room, purchase.authorizations, purchase.accounts, purchase.events, purchase.card_events, purchase.paused, purchase.checkout_nonces`); err != nil {
+	if _, err := pool.Exec(ctx, `TRUNCATE purchase.cases, purchase.room, purchase.authorizations, purchase.accounts, purchase.events, purchase.card_events, purchase.paused, purchase.checkout_nonces, purchase.known_merchants, purchase.merchant_asks, purchase.merchant_changes`); err != nil {
 		t.Fatal(err)
 	}
 	now := time.Date(2026, 11, 28, 9, 15, 0, 0, time.UTC)
@@ -289,7 +289,7 @@ func TestAnUnknownCaseWithAStandingAuthorizationEnds(t *testing.T) {
 
 func auth(id, card string, amount int64) Auth {
 	return Auth{ID: id, Card: card, Account: "acct_acme", Amount: amount, Currency: "EUR", MerchantName: "PAPETERIE LUMIERE LYON", MerchantCountry: "FR",
-		Category: "stationery_office_supplies_printing_and_writing_paper", Verification: "exempted"}
+		Category: "stationery_office_supplies_printing_and_writing_paper", CategoryCode: "5943", Verification: "exempted"}
 }
 
 func executing(t *testing.T, s *Store, id, card string) Case {

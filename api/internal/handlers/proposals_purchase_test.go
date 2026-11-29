@@ -196,6 +196,10 @@ type fakeHolds struct {
 	decideTo error
 }
 
+func (f *fakeHolds) Descriptor(context.Context, string, purchase.MerchantKey) (string, error) {
+	return "", nil
+}
+
 func (f *fakeHolds) ByException(context.Context, string, string) (purchase.Row, error) {
 	return f.row, nil
 }

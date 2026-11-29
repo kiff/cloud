@@ -2095,6 +2095,7 @@ func newRouter(deps routerDeps) http.Handler {
 				}
 				go sweepPurchases(store, deps.logger)
 				receiptsFor(store, deps.logger).Register(authed, mux)
+				(&handlers.PurchaseMerchants{Store: store}).Register(authed)
 				// A decided case's execution, driven by the gateway: lease,
 				// card, the pay's purchase argument, its assignment, and what
 				// the gateway pulled from planque, judged against Stripe's

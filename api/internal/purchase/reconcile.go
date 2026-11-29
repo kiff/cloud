@@ -153,7 +153,13 @@ func (r *Reconciler) Settle(ctx context.Context, sub Submission, pulled Pulled) 
 	v, ended := Judge(pulled, money, now.Sub(sub.SubmittedAt), r.Wait)
 	switch v {
 	case VerdictOrdered:
-		return v, r.Store.FinishOrdered(ctx, sub.Tenant, sub.CaseID, sub.Version, sub.Holder, pulled.OrderRef, now)
+		if err := r.Store.FinishOrdered(ctx, sub.Tenant, sub.CaseID, sub.Version, sub.Holder, pulled.OrderRef, now); err != nil {
+			return v, err
+		}
+		// A key's first settled, reconciled order teaches KIFF the shop
+		// (known.go). Not learning never fails the settlement.
+		_, _ = r.Store.LearnMerchant(ctx, sub.Tenant, sub.CaseID, sub.Version, money)
+		return v, nil
 	case VerdictNotOrdered:
 		return v, r.Store.Finish(ctx, sub.Tenant, sub.CaseID, sub.Version, sub.Holder, OutcomeNotOrdered, ended)
 	case VerdictAsk:

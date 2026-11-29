@@ -33,6 +33,21 @@ type ApprovalWords struct {
 	NothingUntil string      `json:"nothing_until"`
 	Reason       string      `json:"reason"`
 	Prompt       string      `json:"prompt"`
+	// BoughtFor, Card and Statement are needs-from-kiff item 15's lines:
+	// who sells it and who buys it, the Card it's bought under (its name,
+	// when it has one), and what the owner's statement will show, said as
+	// not known yet on a first purchase at the shop, never guessed.
+	BoughtFor string `json:"bought_for"`
+	Card      string `json:"card,omitempty"`
+	Statement string `json:"statement"`
+}
+
+// ApprovalExtra is what the held case's words need beyond the case: its
+// Card's name, and the statement name KIFF learned for its shop ("" before
+// a first settled order there).
+type ApprovalExtra struct {
+	CardName  string
+	Statement string
 }
 
 // WordsLine is one line of the open list.
@@ -42,8 +57,13 @@ type WordsLine struct {
 	Amount   string `json:"amount"`
 }
 
-// ApprovalOf is the held case version as the apps draw it.
-func ApprovalOf(r Row) Approval {
+// ApprovalOf is the held case version as the apps draw it, with nothing
+// known beyond the case.
+func ApprovalOf(r Row) Approval { return ApprovalWith(r, ApprovalExtra{}) }
+
+// ApprovalWith is the held case version as the apps draw it, with its Card's
+// name and its shop's statement name when KIFF has them.
+func ApprovalWith(r Row, x ApprovalExtra) Approval {
 	c := r.Case
 	money := func(v int64) string { return Money(v, c.Currency) }
 	w := ApprovalWords{
@@ -59,6 +79,14 @@ func ApprovalOf(r Row) Approval {
 		NothingUntil: "Nothing is bought until you approve.",
 		Reason:       reasonFor(c.Mode),
 		Prompt:       fmt.Sprintf("Buy from %s · %s", c.Merchant.Name, money(c.Price.Total)),
+		BoughtFor:    fmt.Sprintf("Sold by %s, bought for you by tafs.", c.Merchant.Name),
+		Statement:    "The name on your statement isn't known yet: this is the first purchase KIFF makes at this shop.",
+	}
+	if n := strings.TrimSpace(x.CardName); n != "" {
+		w.Card = fmt.Sprintf("Under your Card \"%s\".", n)
+	}
+	if d := strings.TrimSpace(x.Statement); d != "" {
+		w.Statement = fmt.Sprintf("Your statement will show \"%s\".", d)
 	}
 	for _, l := range c.Lines {
 		w.Lines = append(w.Lines, WordsLine{Name: l.Name, Quantity: fmt.Sprintf("× %d", l.Quantity), Amount: money(l.Amount)})

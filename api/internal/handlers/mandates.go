@@ -131,6 +131,8 @@ type purchaseHolds interface {
 	ByException(ctx context.Context, tenant, exceptionID string) (purchase.Row, error)
 	Decide(ctx context.Context, tenant, caseID string, version int, digest string, d purchase.Decision) error
 	Refuse(ctx context.Context, tenant, caseID string, version int, digest string) error
+	// Descriptor is the statement name KIFF learned for a shop, or "".
+	Descriptor(ctx context.Context, tenant string, k purchase.MerchantKey) (string, error)
 }
 
 // WithMandatesPurchaseHolds binds a purchase hold's answer to its case.

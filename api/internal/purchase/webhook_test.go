@@ -55,7 +55,7 @@ func authorizationEvent(id, authID, card, account string, amount int64, history 
 	}
 	return fmt.Sprintf(`{"id":%q,"type":"issuing_authorization.request","account":%q,"data":{"object":{"id":%q,"card":{"id":%q},
 		"pending_request":{"amount":%d,"currency":"eur"},"merchant_data":{"name":"PAPETERIE LUMIERE LYON","network_id":"","country":"FR",
-		"category":"stationery_office_supplies_printing_and_writing_paper"},"request_history":[%s],"verification_data":{"three_d_secure":{"result":"exempted"}}}}}`,
+		"category":"stationery_office_supplies_printing_and_writing_paper","category_code":"5943"},"request_history":[%s],"verification_data":{"three_d_secure":{"result":"exempted"}}}}}`,
 		id, account, authID, card, amount, strings.Join(hist, ","))
 }
 
@@ -366,5 +366,68 @@ func TestAnAuthorizationOnACaseHeldElsewhereIsDeclinedInTime(t *testing.T) {
 	}
 	if _, ok, _, _ := hookCall(t, h, *now, authorizationEvent("evt_lk2", "iauth_lk2", "ic_locked", "acct_acme", 8570, 0)); !ok {
 		t.Fatal("the row free again: the authorization")
+	}
+}
+
+// Invariant: an approval written after KIFF's answer missed its deadline fails closed and is settled by the reconciler
+// Category: money
+// Attack: the authorization's transaction commits its approval just as the deadline cancels the answer, so Stripe got a decline while KIFF's case says approved once; the case is left half-approved, or a second authorization is let through to "finish" it
+// Refused: a later authorization on its card is declined (already approved once); the issuer's final event (issuing_authorization.created, approved false, on the case's own account) makes KIFF's approval count no money, and planque's not_ordered then settles the case as not ordered, never ordered
+func TestAnApprovalCommittedPastTheDeadlineFailsClosed(t *testing.T) {
+	s, _ := testStore(t)
+	ctx := context.Background()
+	c := executing(t, s, "pc_late_commit", "ic_late_commit")
+	// What a commit that landed after the cancelled answer leaves: the case approved once, the authorization approved,
+	// and nothing at Stripe (it declined, so no money event ever comes).
+	if _, err := s.Pool.Exec(ctx, `UPDATE purchase.cases SET approved_once = true, authorized = 8570 WHERE tenant_id = $1 AND case_id = $2`, c.Tenant, c.CaseID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Pool.Exec(ctx, `INSERT INTO purchase.authorizations (authorization_id, tenant_id, case_id, version, approved, reason, amount, at)
+		VALUES ('iauth_late_commit#0', $1, $2, 1, true, 'matches_case', 8570, now())`, c.Tenant, c.CaseID); err != nil {
+		t.Fatal(err)
+	}
+	if a := s.Authorize(ctx, auth("iauth_late_commit_2#0", "ic_late_commit", 8570)); a.Approved || a.Reason != DeclineTwice {
+		t.Fatalf("a second authorization: %+v", a)
+	}
+	// Until the issuer's final word, KIFF counts its own approval as money standing: the case waits, never ordered.
+	h := &Webhook{Store: s, Secret: "whsec_test", Now: s.Now}
+	final := func(id string, approved bool, account string) int {
+		body := fmt.Sprintf(`{"id":%q,"type":"issuing_authorization.created","account":%q,"data":{"object":{"id":"iauth_late_commit","approved":%v}}}`, id, account, approved)
+		req := httptest.NewRequest(http.MethodPost, "/v1/issuing/authorizations", strings.NewReader(body))
+		req.Header.Set("Stripe-Signature", sign("whsec_test", s.Now(), body))
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		return rec.Code
+	}
+	// Another account's word, or an approval, changes nothing.
+	if code := final("evt_final_other", false, "acct_other"); code != http.StatusOK {
+		t.Fatalf("another account's event: %d", code)
+	}
+	if code := final("evt_final_yes", true, "acct_acme"); code != http.StatusOK {
+		t.Fatalf("an approval: %d", code)
+	}
+	if money, _ := s.Settlement(ctx, c.Tenant, c.CaseID, 1); money.Money != MoneyAuthorized {
+		t.Fatalf("before the issuer's decline: %+v", money)
+	}
+	// The issuer's decline: KIFF's approval counts no money.
+	if code := final("evt_final_no", false, "acct_acme"); code != http.StatusOK {
+		t.Fatalf("the issuer's decline: %d", code)
+	}
+	if money, _ := s.Settlement(ctx, c.Tenant, c.CaseID, 1); money.Money != MoneyNone {
+		t.Fatalf("after the issuer's decline: %+v", money)
+	}
+	if err := s.Submitted(ctx, c.Tenant, c.CaseID, 1, "exe_pc_late_commit", "g1", "as_late"); err != nil {
+		t.Fatal(err)
+	}
+	sub, err := s.Submission(ctx, c.Tenant, c.CaseID, 1, "exe_pc_late_commit", "as_late")
+	if err != nil {
+		t.Fatal(err)
+	}
+	v, err := (&Reconciler{Store: s, Wait: 15 * time.Minute}).Settle(ctx, sub, Pulled{Outcome: "not_ordered"})
+	if err != nil || v != VerdictNotOrdered {
+		t.Fatalf("settled: %s %v", v, err)
+	}
+	if row, _ := s.Get(ctx, c.Tenant, c.CaseID, 1); row.Outcome != OutcomeNotOrdered {
+		t.Fatalf("the case: %s/%s", row.State, row.Outcome)
 	}
 }
