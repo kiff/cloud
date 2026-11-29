@@ -83,3 +83,29 @@ func ruleFor(t *testing.T, css, sel string) string {
 	}
 	return found
 }
+
+// The nav's links once drew in the page's dark ink on the dark bar, on
+// every page without its own nav colour: `body.site a { color: inherit }`
+// outranks a plain `.site-primary-nav a`. So the nav's colours are scoped
+// under body.site, as the buttons' are, and the Sign in button's above
+// them.
+func TestNavLinkColoursOutrankTheGenericLinkRule(t *testing.T) {
+	t.Parallel()
+
+	b, err := os.ReadFile(filepath.Join("..", "assets", "static", "css", "site.css"))
+	if err != nil {
+		t.Fatalf("read site.css: %v", err)
+	}
+	css := string(b)
+	if !strings.Contains(ruleFor(t, css, "body.site a"), "color: inherit") {
+		t.Skip("the generic link rule no longer inherits; this guard has nothing to guard")
+	}
+	links := ruleFor(t, css, "body.site .site-nav-link,\nbody.site .site-primary-nav a")
+	if !strings.Contains(links, "color: #aaa8a2") {
+		t.Error("the nav links' colour isn't scoped under body.site, so the generic rule wins")
+	}
+	signIn := ruleFor(t, css, "body.site .site-primary-nav .site-nav-signin")
+	if !strings.Contains(signIn, "color: #0d0e12") || !strings.Contains(signIn, "background: var(--accent)") {
+		t.Error("the Sign in button's colours aren't scoped above the nav links'")
+	}
+}

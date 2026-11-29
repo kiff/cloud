@@ -480,7 +480,7 @@ func siteShell(title, description, ogDescription, ogType string, css ...string) 
 					return templ_7745c5c3_Err
 				}
 			} else if href == "css/site.css" {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "<link rel=\"stylesheet\" href=\"/static/css/site.css?v=20261129-1\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "<link rel=\"stylesheet\" href=\"/static/css/site.css?v=20261129-2\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
