@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"maps"
-	"regexp"
 	"slices"
 	"strings"
 	"sync"
@@ -166,7 +165,7 @@ func ruleClassBy(t ClassedTool) (Class, bool) {
 	// Unknown is closed (universal classes, step 6): a write whose name has
 	// no verb any rule knows, and nothing else raised it, is irreversible.
 	unknown := false
-	if t.Universal && c == ClassWrite && classRank[op] <= classRank[ClassWrite] && !hasPrefix(decisive, allVerbs(true)) && !namedAny(decisive, browseWrites) && !namedAs(decisive, browseRead) {
+	if t.Universal && c == ClassWrite && classRank[op] <= classRank[ClassWrite] && !hasPrefix(decisive, allVerbs(true)) && !slices.Contains(browseWrites, decisive) && decisive != browseRead {
 		c, unknown = ClassIrreversible, true
 	}
 	return worse(c, op), unknown
@@ -181,11 +180,6 @@ func nameClass(t ClassedTool, n string) Class {
 	// A tool its vendor marks destructive is never a read, whatever its
 	// other hint says.
 	if t.ReadOnly && !t.Destructive && (hasPrefix(n, readVerbs) || (t.Universal && hasPrefix(n, universalReadVerbs))) {
-		return ClassRead
-	}
-	// A browser's re-read of the page already open: a read with planque's read_only, by its own name, never by a
-	// browse_ prefix (which would let browse_act or browse_pay in if one were ever marked read-only by mistake).
-	if t.ReadOnly && !t.Destructive && namedAs(n, browseRead) {
 		return ClassRead
 	}
 	c := ClassWrite
@@ -208,6 +202,11 @@ func nameClass(t ClassedTool, n string) Class {
 	}
 	if containsAny(n, moneyWords) || (t.Universal && containsAny(n, universalMoneyNouns)) || n == "approve_request" || n == "decline_request" {
 		c = worse(c, ClassMoney)
+	}
+	// A browser's re-read of the page already open: a read with planque's read_only, by its exact name, and only when
+	// nothing above raised it.
+	if c == ClassWrite && t.ReadOnly && !t.Destructive && n == browseRead {
+		return ClassRead
 	}
 	return c
 }
@@ -261,33 +260,16 @@ var (
 		"tag_", "untag_", "label_", "unlabel_", "link_", "unlink_", "archive_", "unarchive_", "import_", "convert_", "generate_"}
 )
 
-// The browser tools named here (planque's browser@1): opening a page is a write, never a read, since a GET on a
-// shop can act (a cart-add, unsubscribe or confirm link), and the checkout page the same; re-reading the page already
-// open is a read with planque's read_only. Named, none falls to irreversible as unknown on the universal classes.
-// browse_act and browse_pay keep the rules' class (a write, unknown on the universal classes; money by _pay).
+// The browser tools named here (planque's browser@1), by their exact names at the vendor, as planque sends them in
+// vendor_tool (a connection's own name may carry a suffix; the vendor's never does): opening a page is a write, never a
+// read, since a GET on a shop can act (a cart-add, unsubscribe or confirm link), and the checkout page the same;
+// re-reading the page already open is a read with planque's read_only. Named, none falls to irreversible as unknown
+// on the universal classes. browse_act and browse_pay keep the rules' class (a write, unknown on the universal
+// classes; money by _pay). Exact names only: another app's longer name that starts the same way is no browser tool.
 var (
 	browseWrites = []string{"browse_open", "browse_checkout"}
 	browseRead   = "browse_read"
 )
-
-// connectionSuffix is the suffix planque gives a tool's name per connection: four lowercase letters or digits, and up
-// to two more digits when it reuses a removed connection's four (browse_open_aaa1, browse_open_aaa12).
-var connectionSuffix = regexp.MustCompile(`^[a-z0-9]{4}[0-9]{0,2}$`)
-
-// namedAs says whether a tool's name is name itself or name with one connection suffix and nothing after it: never a
-// longer name that starts the same way (another app's browse_open_and_delete_account stays unknown and closed).
-func namedAs(n, name string) bool {
-	return n == name || (strings.HasPrefix(n, name+"_") && connectionSuffix.MatchString(n[len(name)+1:]))
-}
-
-func namedAny(n string, names []string) bool {
-	for _, name := range names {
-		if namedAs(n, name) {
-			return true
-		}
-	}
-	return false
-}
 
 func hasPrefix(s string, ps []string) bool {
 	for _, p := range ps {

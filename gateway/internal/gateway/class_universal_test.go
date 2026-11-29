@@ -52,28 +52,28 @@ func TestTheUniversalClasses(t *testing.T) {
 		{"delete_client", false, ClassDelete, ""},
 		{"GMAIL_SEND_EMAIL", false, ClassIrreversible, ""},
 		{"GMAIL_LIST_THREADS", true, ClassRead, ""},
-		// The browser tools, named: opening a page and the checkout page are writes, never unknown and closed; a re-read
-		// of the open page is a read only with planque's read_only. browse_act and browse_pay keep the rules' class.
+		// The browser tools, by their exact names at the vendor (planque's vendor_tool): opening a page and the checkout
+		// page are writes, never unknown and closed; a re-read of the open page is a read only with read_only.
+		// browse_act and browse_pay keep the rules' class.
 		{"browse_open", false, ClassWrite, ""},
-		{"browse_open_aaa1", false, ClassWrite, ""},
-		{"browse_open_aaa1", true, ClassWrite, ""},
-		{"browse_checkout_aaa1", false, ClassWrite, ""},
-		{"browse_read_aaa1", true, ClassRead, ""},
-		{"browse_read_aaa1", false, ClassWrite, ""},
-		{"browse_act_aaa1", true, ClassIrreversible, ClassByUnknown},
-		{"browse_pay_aaa1", false, ClassMoney, ""},
-		// Never a browse_ prefix: another browser-ish name is unknown as before.
-		{"browse_scroll_aaa1", true, ClassIrreversible, ClassByUnknown},
-		// Only the browser's own names, with one connection suffix and nothing after it: another app's longer name
-		// that starts the same way stays unknown and closed, read-only mark or not.
-		{"browse_open_aaa12", false, ClassWrite, ""},
-		{"browse_open_and_delete_account", false, ClassIrreversible, ClassByUnknown},
+		{"browse_open", true, ClassWrite, ""},
+		{"browse_checkout", false, ClassWrite, ""},
+		{"browse_read", true, ClassRead, ""},
+		{"browse_read", false, ClassWrite, ""},
+		{"browse_act", true, ClassIrreversible, ClassByUnknown},
+		{"browse_pay", false, ClassMoney, ""},
+		// Exact names only: a connection's suffixed name, another app's longer name that starts the same way, or a last
+		// word that happens to be four letters, is no browser tool: unknown and closed, or raised by its own words.
+		{"browse_open_aaa1", false, ClassIrreversible, ClassByUnknown},
+		{"browse_open_wipe", false, ClassIrreversible, ClassByUnknown},
 		{"browse_open_and_delete_account", true, ClassIrreversible, ClassByUnknown},
-		{"browse_checkout_everything", false, ClassIrreversible, ClassByUnknown},
-		{"browse_checkout_now_and_pay_later", false, ClassMoney, ""},
+		{"browse_checkout_kill", false, ClassIrreversible, ClassByUnknown},
+		{"browse_read_send", true, ClassIrreversible, ""},
+		{"browse_read_card", true, ClassMoney, ""},
+		{"browse_read_pay1", true, ClassMoney, ""},
 		{"browse_read_and_forward", true, ClassIrreversible, ""},
-		// A money noun still wins over a name that only starts like a browser read.
 		{"browse_read_x_pay", true, ClassMoney, ""},
+		{"browse_scroll", true, ClassIrreversible, ClassByUnknown},
 	} {
 		if c, by := u(tc.name, tc.readOnly); c != tc.want || by != tc.by {
 			t.Errorf("%s (read-only %v): %s %q, want %s %q", tc.name, tc.readOnly, c, by, tc.want, tc.by)

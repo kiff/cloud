@@ -548,7 +548,7 @@ func TestTheUniversalClassesCarryOverOnlyUnknownToolsOnCardsSignedBefore(t *test
 }
 
 // The browser tools on the universal classes (the browse classes, named): opening a page, re-reading it and opening
-// a checkout are classed by name, through the gateway, permitGate and decide, sealed and relayed: browse_open and
+// a checkout are classed by their exact vendor names, through the gateway, permitGate and decide, sealed and relayed: browse_open and
 // browse_checkout are writes and browse_read a read with planque's read_only, so none is unknown and closed, and each
 // reaches its tool under a Card that grants it. browse_act, which no rule names, stays unknown and closed.
 func TestTheBrowserToolsAreClassedByNameSealedAndRelayed(t *testing.T) {
@@ -596,11 +596,12 @@ func TestTheBrowserToolsAreClassedByNameSealedAndRelayed(t *testing.T) {
 	connector := key(map[string]any{"label": "relay", "roles": []string{"connector"}})
 	agentKey := key(map[string]any{"label": "agent", "agent_id": "agt_b", "roles": []string{"gateway_agent"}})
 
-	// Sealed: the tool's own name is classed. Relayed: the vendor's name (planque's) is.
+	// Sealed: the tool's own name is classed. Relayed: the vendor's name planque sends as vendor_tool is, as it
+	// registers a browser tool (the connection's own name may carry a suffix; the vendor's never does).
 	for name, c := range map[string]struct {
 		tool     string
 		readOnly bool
-	}{"open_direct": {"browse_open_aaa1", false}, "read_direct": {"browse_read_aaa1", true}, "checkout_direct": {"browse_checkout_aaa1", false}} {
+	}{"open_direct": {"browse_open", false}, "read_direct": {"browse_read", true}, "checkout_direct": {"browse_checkout", false}} {
 		if code, out := call(t, http.MethodPost, gw+"/v1/connections", ownerKey, map[string]any{"name": name, "url": "http://" + direct + "/", "tool": c.tool, "read_only": c.readOnly}); code != http.StatusCreated {
 			t.Fatalf("connect %s: %d %v", name, code, out)
 		}
@@ -608,7 +609,7 @@ func TestTheBrowserToolsAreClassedByNameSealedAndRelayed(t *testing.T) {
 	for name, c := range map[string]struct {
 		vendor   string
 		readOnly bool
-	}{"open_relay": {"browse_open_aaa1", false}, "read_relay": {"browse_read_aaa1", true}, "act_relay": {"browse_act_aaa1", true}} {
+	}{"open_relay": {"browse_open", false}, "read_relay": {"browse_read", true}, "act_relay": {"browse_act", true}} {
 		if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, map[string]any{"name": name, "url": relayURL, "tool": "refund", "vendor_tool": c.vendor,
 			"read_only": c.readOnly, "mode": "verify", "audience": relayURL, "idempotency_argument": "idempotency_key", "app": "e2e"}); code != http.StatusCreated {
 			t.Fatalf("connect %s: %d %v", name, code, out)
