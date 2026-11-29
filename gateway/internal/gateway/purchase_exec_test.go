@@ -24,6 +24,9 @@ type purchaseAPI struct {
 	submitted []string
 	pulled    []kiffapi.PurchasePulled
 	verdict   string
+	// pulledOnce hears each pull KIFF is told of, so a test waits for the
+	// pull's goroutine instead of sleeping.
+	pulledOnce chan struct{}
 }
 
 func (p *purchaseAPI) Decide(ctx context.Context, key string, prop kiffapi.Proposal) (kiffapi.Decision, error) {
@@ -65,6 +68,10 @@ func (p *purchaseAPI) PurchasePulled(_ context.Context, _ string, s kiffapi.Purc
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	p.pulled = append(p.pulled, pl)
+	select {
+	case p.pulledOnce <- struct{}{}:
+	default:
+	}
 	return p.verdict, nil
 }
 
@@ -95,10 +102,18 @@ func (r *relayTool) CallMethod(ctx context.Context, _, _, method string, params 
 	return nil, &mcp.RPCError{Code: -32601, Message: "method not found"}
 }
 
+// relayed is what the relay was asked so far, copied under its lock: the pull's
+// goroutine may still be asking.
+func (r *relayTool) relayed() (methods, permits, holders []string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return append([]string(nil), r.methods...), append([]string(nil), r.permits...), append([]string(nil), r.holders...)
+}
+
 func purchaseRig(t *testing.T) (*rig, *purchaseAPI, *relayTool) {
 	t.Helper()
 	r := payRig(t, true)
-	api := &purchaseAPI{fakeAPI: r.api, verdict: "ordered"}
+	api := &purchaseAPI{fakeAPI: r.api, verdict: "ordered", pulledOnce: make(chan struct{}, 8)}
 	rt := &relayTool{fakeTool: r.tool}
 	r.gw.API, r.gw.Forward = api, rt
 	r.gw.PurchasePulls = []time.Duration{0}
@@ -119,12 +134,21 @@ func TestAnApprovedPayIsExecutedFromItsCase(t *testing.T) {
 	if key == "" {
 		t.Fatalf("no invocation: %v", call)
 	}
+	// The pull runs on its own goroutine once the pay is submitted: wait for it, then read what everyone was asked.
+	select {
+	case <-api.pulledOnce:
+	case <-time.After(5 * time.Second):
+		t.Fatal("the pay was never pulled")
+	}
+	methods, permits, holders := rt.relayed()
+	api.mu.Lock()
+	defer api.mu.Unlock()
 	want := []string{"lease:" + key, "card-permit", "card:ic_made", "pay-permit"}
 	if strings.Join(api.steps, ",") != strings.Join(want, ",") {
 		t.Fatalf("steps: %v", api.steps)
 	}
-	if len(rt.methods) < 1 || rt.methods[0] != "planque/issue_card" || rt.permits[0] != "permit-card-"+key {
-		t.Fatalf("the card: %v %v", rt.methods, rt.permits)
+	if len(methods) < 1 || methods[0] != "planque/issue_card" || permits[0] != "permit-card-"+key {
+		t.Fatalf("the card: %v %v", methods, permits)
 	}
 	// Sent: the describe, then the case's pay only, under its own permit.
 	if len(r.tool.tools) != 2 || r.tool.tools[1] != "browse_pay" || r.tool.permits[1] != "permit-pay-"+key {
@@ -138,20 +162,8 @@ func TestAnApprovedPayIsExecutedFromItsCase(t *testing.T) {
 		t.Fatalf("submitted: %v", api.submitted)
 	}
 	// The pull, with the case's own holder, reported to KIFF.
-	deadline := time.Now().Add(2 * time.Second)
-	for {
-		api.mu.Lock()
-		n := len(api.pulled)
-		api.mu.Unlock()
-		if n > 0 || time.Now().After(deadline) {
-			break
-		}
-		time.Sleep(10 * time.Millisecond)
-	}
-	rt.mu.Lock()
-	defer rt.mu.Unlock()
-	if len(rt.holders) != 1 || rt.holders[0] != key || len(api.pulled) != 1 || api.pulled[0].Outcome != "ordered" {
-		t.Fatalf("pulled: holders %v, %v", rt.holders, api.pulled)
+	if len(holders) != 1 || holders[0] != key || len(api.pulled) != 1 || api.pulled[0].Outcome != "ordered" {
+		t.Fatalf("pulled: holders %v, %v", holders, api.pulled)
 	}
 }
 
