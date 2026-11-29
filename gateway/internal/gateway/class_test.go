@@ -75,6 +75,8 @@ func TestTheRulesNeverMakeAReadOnAGuess(t *testing.T) {
 		{ClassedTool{Name: "browse_read_aaa1"}, ClassWrite},
 		{ClassedTool{Name: "browse_read_aaa1", ReadOnly: true, Destructive: true}, ClassIrreversible},
 		{ClassedTool{Name: "browse_pay_aaa1"}, ClassMoney},
+		// A longer name that starts the same way is no browser tool: never a read on its read-only mark.
+		{ClassedTool{Name: "browse_read_and_forward", ReadOnly: true}, ClassIrreversible},
 	} {
 		if got := Classify(c.in); got != c.want {
 			t.Errorf("%+v: %s, want %s", c.in, got, c.want)

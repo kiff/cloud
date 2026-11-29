@@ -64,6 +64,14 @@ func TestTheUniversalClasses(t *testing.T) {
 		{"browse_pay_aaa1", false, ClassMoney, ""},
 		// Never a browse_ prefix: another browser-ish name is unknown as before.
 		{"browse_scroll_aaa1", true, ClassIrreversible, ClassByUnknown},
+		// Only the browser's own names, with one connection suffix and nothing after it: another app's longer name
+		// that starts the same way stays unknown and closed, read-only mark or not.
+		{"browse_open_aaa12", false, ClassWrite, ""},
+		{"browse_open_and_delete_account", false, ClassIrreversible, ClassByUnknown},
+		{"browse_open_and_delete_account", true, ClassIrreversible, ClassByUnknown},
+		{"browse_checkout_everything", false, ClassIrreversible, ClassByUnknown},
+		{"browse_checkout_now_and_pay_later", false, ClassMoney, ""},
+		{"browse_read_and_forward", true, ClassIrreversible, ""},
 	} {
 		if c, by := u(tc.name, tc.readOnly); c != tc.want || by != tc.by {
 			t.Errorf("%s (read-only %v): %s %q, want %s %q", tc.name, tc.readOnly, c, by, tc.want, tc.by)

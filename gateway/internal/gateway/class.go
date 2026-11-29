@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"maps"
+	"regexp"
 	"slices"
 	"strings"
 	"sync"
@@ -269,9 +270,14 @@ var (
 	browseRead   = "browse_read"
 )
 
-// namedAs says whether a tool's name is name itself or name with its connection's suffix (browse_open_aaa1).
+// connectionSuffix is the suffix planque gives a tool's name per connection: four lowercase letters or digits, and up
+// to two more digits when it reuses a removed connection's four (browse_open_aaa1, browse_open_aaa12).
+var connectionSuffix = regexp.MustCompile(`^[a-z0-9]{4}[0-9]{0,2}$`)
+
+// namedAs says whether a tool's name is name itself or name with one connection suffix and nothing after it: never a
+// longer name that starts the same way (another app's browse_open_and_delete_account stays unknown and closed).
 func namedAs(n, name string) bool {
-	return n == name || strings.HasPrefix(n, name+"_")
+	return n == name || (strings.HasPrefix(n, name+"_") && connectionSuffix.MatchString(n[len(name)+1:]))
 }
 
 func namedAny(n string, names []string) bool {
