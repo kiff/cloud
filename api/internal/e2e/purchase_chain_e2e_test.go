@@ -73,10 +73,17 @@ func TestAnOwnerApprovedPurchaseRunsItsChain(t *testing.T) {
 		"mode": "verify", "audience": relayURL, "idempotency_argument": "planque_op", "app": "e2e"}); code != http.StatusCreated {
 		t.Fatalf("connect the relay's pay: %d %v", code, out)
 	}
-	// The owner decides each purchase on the phone.
+	// The same pay connected sealed, by the owner: no relay, no permit.
+	ownerKey := key(map[string]any{"label": "owner", "roles": []string{"admin"}})
+	if code, out := call(t, http.MethodPost, gw+"/v1/connections", ownerKey, map[string]any{"name": "pay_direct", "url": "http://" + relay + "/", "tool": "browse_pay"}); code != http.StatusCreated {
+		t.Fatalf("connect the sealed pay: %d %v", code, out)
+	}
+	// The owner decides each purchase on the phone, on either connection.
+	rule := map[string]any{"mode": "ask_each_time", "currency": "EUR",
+		"per_purchase": 5000, "per_day": 20000, "purchases_per_hour": 3, "purchases_per_day": 10, "categories": []string{"stationery_stores_office_and_school_supply_stores"}}
 	card := map[string]any{"id": "card-e2e-ask", "subject": "agt_e2e", "domain": "gateway",
-		"grants": []map[string]any{{"action": "pay_relay", "opens": []map[string]any{{"class": "money"}}, "purchase": map[string]any{"mode": "ask_each_time", "currency": "EUR",
-			"per_purchase": 5000, "per_day": 20000, "purchases_per_hour": 3, "purchases_per_day": 10, "categories": []string{"stationery_stores_office_and_school_supply_stores"}}}},
+		"grants": []map[string]any{{"action": "pay_relay", "opens": []map[string]any{{"class": "money"}}, "purchase": rule},
+			{"action": "pay_direct", "opens": []map[string]any{{"class": "money"}}, "purchase": rule}},
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
 	if code, out := call(t, http.MethodPost, api+"/v1/me/mandates", owner, card); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card: %d %v", code, out)
@@ -103,9 +110,9 @@ func TestAnOwnerApprovedPurchaseRunsItsChain(t *testing.T) {
 		t.Fatalf("device token: %d %v", code, tok)
 	}
 
-	pay := func(op string) (map[string]any, string) {
+	payOn := func(tool, op string) (map[string]any, string) {
 		code, out := call(t, http.MethodPost, gw+"/mcp", agentKey, map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/call",
-			"params": map[string]any{"name": "pay_relay", "arguments": map[string]any{"url": "https://shop.example/checkout", "ref": "c7", "kiff_operation_id": op}}})
+			"params": map[string]any{"name": tool, "arguments": map[string]any{"url": "https://shop.example/checkout", "ref": "c7", "kiff_operation_id": op}}})
 		res, _ := out["result"].(map[string]any)
 		if code != http.StatusOK || res == nil {
 			t.Fatalf("pay: %d %v", code, out)
@@ -116,6 +123,7 @@ func TestAnOwnerApprovedPurchaseRunsItsChain(t *testing.T) {
 		}
 		return res, strings.Join(texts, " | ")
 	}
+	pay := func(op string) (map[string]any, string) { return payOn("pay_relay", op) }
 	counts := func() map[string]float64 {
 		resp, err := http.Get("http://" + relay + "/calls")
 		if err != nil {
@@ -125,6 +133,20 @@ func TestAnOwnerApprovedPurchaseRunsItsChain(t *testing.T) {
 		var c map[string]float64
 		_ = json.NewDecoder(resp.Body).Decode(&c)
 		return c
+	}
+
+	// The sealed pay can't be a purchase case: refused before anything is
+	// decided, held or sent; no case, no card, nothing reaches the shop.
+	if res, text := payOn("pay_direct", "op-direct"); res["isError"] != true || !strings.Contains(text, "relay") {
+		t.Fatalf("the sealed pay: %v %s", res, text)
+	}
+	if c := counts(); c["calls"] != 0 || c["cards"] != 0 || c["purchases"] != 0 {
+		t.Fatalf("the sealed pay reached planque: %v", c)
+	}
+	var opened int
+	_ = pool.QueryRow(ctx, `SELECT count(*) FROM purchase.cases WHERE tenant_id = $1`, tenantID).Scan(&opened)
+	if opened != 0 {
+		t.Fatalf("the sealed pay opened %d cases", opened)
 	}
 
 	// Held for the owner.

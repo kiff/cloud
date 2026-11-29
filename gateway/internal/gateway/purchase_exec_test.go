@@ -197,3 +197,21 @@ func TestATafsOwnPermitHeaderIsNeverForwarded(t *testing.T) {
 		}
 	}
 }
+
+// Invariant: with purchases on, a pay that can't be a purchase case is never sent
+// Category: authority
+// Attack: browse_pay connected sealed (no permit) is decided as a plain money call and, once approved, sent straight to the shop with no case, no card of KIFF's and no planque check
+// Refused: the call is refused before anything is recorded, decided, held or sent; with purchases off it's decided as any call
+func TestASealedPayIsRefusedWithPurchasesOn(t *testing.T) {
+	r, api, rt := purchaseRig(t)
+	sealed := browsePayTool
+	sealed.Mode, sealed.Audience = gateway.ModeSealed, ""
+	r.gw.Catalog = catalog{sealed}
+	call := r.callNamed(t, "browse_pay", map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-sealed"})
+	if call["state"] != "refused" || call["sent"] != "no" {
+		t.Fatalf("the sealed pay: %v", call)
+	}
+	if len(r.tool.tools) != 0 || len(rt.methods) != 0 || len(api.steps) != 0 || len(api.permits) != 0 {
+		t.Fatalf("went on: sent %v, relay %v, steps %v, permits %v", r.tool.tools, rt.methods, api.steps, api.permits)
+	}
+}

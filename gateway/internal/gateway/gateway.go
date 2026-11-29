@@ -941,6 +941,14 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 		if _, ok := args[PurchaseArg]; ok {
 			return nil, "", invalid(PurchaseArg + " is set by KIFF, never by the caller: send the pay without it")
 		}
+		// With purchases on, a pay is a purchase case or nothing: one whose
+		// connection takes no permit (sealed) can't be described by planque,
+		// open a case or carry KIFF's permits, so it's refused before
+		// anything is decided, held or sent.
+		if a.g.Purchases && !t.needsPermit() {
+			return kiffResult("Not sent: a pay goes through planque's relay, where KIFF opens its purchase from planque's signed checkout. This connection can't, so nothing was decided or paid.",
+				Call{State: string(invocation.StateRefused), OperationID: op, Sent: "no", Reasons: []string{ReasonPayNotRelayed}, Retry: "none"}), "", nil
+		}
 	}
 	// A call that doesn't fit its tool's schema is refused before anything is
 	// decided, held or stored (schema_check.go): for now, planque's browser tools.

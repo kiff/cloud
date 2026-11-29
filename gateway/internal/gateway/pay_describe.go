@@ -43,6 +43,10 @@ const PurchaseArg = "purchase"
 // planque, so it was refused, never decided.
 const ReasonPayNotDescribed = "pay_not_described"
 
+// ReasonPayNotRelayed: with purchases on, a pay on a connection that takes
+// no permit (sealed): it can't be a purchase case, so it's refused.
+const ReasonPayNotRelayed = "pay_not_relayed"
+
 // ReasonPurchaseNotExecuted: an approved purchase whose execution stopped
 // before its pay was sent (no lease, card or pay permit): nothing was paid.
 const ReasonPurchaseNotExecuted = "purchase_not_executed"
