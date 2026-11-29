@@ -123,3 +123,21 @@ func (s *Store) Pay(ctx context.Context, tenant, caseID string, version int) (Ro
 	}
 	return r, checkout, nil
 }
+
+// OwnerApproval is the hold the owner approved for a case version: its
+// exception id, when the owner decided it; "" when Card limits did. A
+// case's pay carries it, since planque runs a pay only under the owner's
+// approval.
+func (s *Store) OwnerApproval(ctx context.Context, tenant, caseID string, version int) (string, error) {
+	var exception string
+	var by *string
+	err := s.Pool.QueryRow(ctx, `SELECT exception_id, decided->>'decided_by' FROM purchase.cases WHERE tenant_id = $1 AND case_id = $2 AND version = $3`,
+		tenant, caseID, version).Scan(&exception, &by)
+	if err != nil {
+		return "", err
+	}
+	if by == nil || *by != ByOwner {
+		return "", nil
+	}
+	return exception, nil
+}

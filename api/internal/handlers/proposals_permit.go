@@ -106,6 +106,11 @@ func withCoveringSlot(ctx context.Context) context.Context {
 }
 
 func recordCovering(ctx context.Context, ids []string, consumed bool, approval string) {
+	if approval == "" {
+		// A case's pay redeems no hold of its own: the owner's approval of
+		// its case is what authorizes it (withPurchaseApproval).
+		approval = purchaseApprovalOf(ctx)
+	}
 	if slot, ok := ctx.Value(coveringKey{}).(*covering); ok {
 		slot.ids, slot.consumed, slot.approval = ids, consumed, approval
 	}
@@ -324,6 +329,45 @@ func validAgentRun(run string) bool {
 }
 
 // purchaseCardRefusal says why issue_card's arguments get no permit, or "".
+type purchaseApprovalKey struct{}
+
+// withPurchaseApproval carries the owner's approval of the case a pay
+// executes, for its permit.
+func withPurchaseApproval(ctx context.Context, approval string) context.Context {
+	if approval == "" {
+		return ctx
+	}
+	return context.WithValue(ctx, purchaseApprovalKey{}, approval)
+}
+
+func purchaseApprovalOf(ctx context.Context) string {
+	v, _ := ctx.Value(purchaseApprovalKey{}).(string)
+	return v
+}
+
+// casePayApproval is the owner's approval of the case a pay's purchase
+// names, or "" (Card limits decided it, or it can't be read): then the
+// permit names none, and planque refuses the pay.
+func (h *ProposalsHandler) casePayApproval(ctx context.Context, tenant string, raw json.RawMessage) string {
+	if h.purchases == nil {
+		return ""
+	}
+	var a struct {
+		Lease struct {
+			Case    string `json:"case"`
+			Version int    `json:"version"`
+		} `json:"lease"`
+	}
+	if json.Unmarshal(raw, &a) != nil {
+		return ""
+	}
+	approval, err := h.purchases.OwnerApproval(ctx, tenant, a.Lease.Case, a.Lease.Version)
+	if err != nil {
+		return ""
+	}
+	return approval
+}
+
 // purchaseArgOf is a pay's purchase argument, if its arguments carry one
 // (any value, null included: carrying the key is asking to execute a case).
 func purchaseArgOf(args json.RawMessage) (json.RawMessage, bool) {

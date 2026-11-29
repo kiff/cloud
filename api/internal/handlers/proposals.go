@@ -205,6 +205,8 @@ type purchaseCases interface {
 	Latest(ctx context.Context, tenant, caseID string) (purchase.Row, error)
 	// Pay is a case version with the checkout planque signed for it.
 	Pay(ctx context.Context, tenant, caseID string, version int) (purchase.Row, json.RawMessage, error)
+	// OwnerApproval is the hold the owner approved for a case version, or "".
+	OwnerApproval(ctx context.Context, tenant, caseID string, version int) (string, error)
 }
 
 // WithProposalsPurchases lets issue_card's permit be checked against the
@@ -1162,10 +1164,12 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 			// executing: that case's decision is the owner's one decision.
 			ctx = withPurchaseDecided(ctx)
 		}
-		if _, ok := purchaseArgOf(req.Permit.Arguments); ok && b.Tool == purchase.ToolBrowsePay {
+		if raw, ok := purchaseArgOf(req.Permit.Arguments); ok && b.Tool == purchase.ToolBrowsePay {
 			// The same for the case's pay: permitGate checked its purchase is
-			// exactly the case's, under the lease KIFF took.
+			// exactly the case's, under the lease KIFF took. Its permit names
+			// the owner's approval of the case, as planque requires of a pay.
 			ctx = withPurchaseDecided(ctx)
+			ctx = withPurchaseApproval(ctx, h.casePayApproval(ctx, id.Tenant, raw))
 		}
 	} else if resp, stop := h.permitRequired(ctx, id, prop, spec); stop {
 		h.incCounter(ctx, id.Tenant, usage.CloudCounterProposalsSubmitted)

@@ -25,7 +25,12 @@ import (
 type oneCase struct {
 	row      purchase.Row
 	checkout json.RawMessage
+	approval string
 	err      error
+}
+
+func (o oneCase) OwnerApproval(context.Context, string, string, int) (string, error) {
+	return o.approval, o.err
 }
 
 func (o oneCase) Latest(context.Context, string, string) (purchase.Row, error) { return o.row, o.err }
@@ -134,6 +139,36 @@ func TestACasesPayIsSignedOnlyWithItsOwnPurchase(t *testing.T) {
 	// A pay carrying purchase is never opened as a new case's pay.
 	if _, ok := purchaseArgOf(json.RawMessage(`{"url":"https://shop.example/pay","ref":"e1","purchase":null}`)); !ok {
 		t.Error("a purchase key with null isn't seen")
+	}
+}
+
+// A case's pay names the owner's approval of its case in its permit: planque
+// runs a pay only under one. A case Card limits decided names none.
+func TestACasesPayCarriesItsCasesOwnerApproval(t *testing.T) {
+	ctx := context.Background()
+	raw := json.RawMessage(`{"lease":{"case":"pc_1","version":1}}`)
+	h := &ProposalsHandler{purchases: oneCase{approval: "exc_owner"}}
+	got := h.casePayApproval(ctx, "t_acme", raw)
+	if got != "exc_owner" {
+		t.Fatalf("the owner's approval: %q", got)
+	}
+	slot := withCoveringSlot(withPurchaseApproval(ctx, got))
+	recordCovering(slot, []string{"card-1"}, true, "")
+	if c := coveringOf(slot); c.approval != "exc_owner" {
+		t.Errorf("the permit's approval: %+v", c)
+	}
+	// A hold the call itself redeemed stays the one named.
+	recordCovering(slot, []string{"card-1"}, true, "exc_own")
+	if c := coveringOf(slot); c.approval != "exc_own" {
+		t.Errorf("its own approval: %+v", c)
+	}
+	if got := (&ProposalsHandler{purchases: oneCase{}}).casePayApproval(ctx, "t_acme", raw); got != "" {
+		t.Errorf("Card limits decided: %q", got)
+	}
+	plain := withCoveringSlot(ctx)
+	recordCovering(plain, nil, true, "")
+	if c := coveringOf(plain); c.approval != "" {
+		t.Errorf("any other call: %+v", c)
 	}
 }
 

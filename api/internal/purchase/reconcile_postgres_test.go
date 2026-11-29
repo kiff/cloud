@@ -95,3 +95,28 @@ func TestTheReconcilerJudgesThePullAgainstTheMoney(t *testing.T) {
 		})
 	}
 }
+
+// A case's owner approval is its hold's, when the owner decided it; none
+// when Card limits did.
+func TestACasesOwnerApproval(t *testing.T) {
+	s, _ := testStore(t)
+	ctx := context.Background()
+	c := newCase(t, "pc_appr")
+	d := open(t, s, c)
+	if err := s.Hold(ctx, c.Tenant, c.CaseID, 1, "exc_1"); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Decide(ctx, c.Tenant, c.CaseID, 1, d, owner); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := s.OwnerApproval(ctx, c.Tenant, c.CaseID, 1); err != nil || got != "exc_1" {
+		t.Errorf("the owner's: %q %v", got, err)
+	}
+	l := newCase(t, "pc_limits")
+	if err := s.Decide(ctx, l.Tenant, l.CaseID, 1, open(t, s, l), Decision{By: ByCardLimits, Card: l.Card}); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := s.OwnerApproval(ctx, l.Tenant, l.CaseID, 1); err != nil || got != "" {
+		t.Errorf("Card limits: %q %v", got, err)
+	}
+}
