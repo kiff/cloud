@@ -126,6 +126,14 @@ func (h *PurchaseExec) lease(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	// Only a case the owner approved is executed here (planque runs a pay
+	// only under the owner's approval): one Card limits decided is never
+	// leased, so it ends unused in its time, never as "Did this happen?".
+	if approval, err := h.Store.OwnerApproval(r.Context(), tenant, caseID, b.Version); err != nil || approval == "" {
+		h.refuse(r, caseID, "the owner didn't approve this case", http.StatusConflict)
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "the owner didn't approve this case: it isn't executed here"})
+		return
+	}
 	row, taken, err := h.Store.Lease(r.Context(), tenant, caseID, b.Version, b.Holder)
 	switch {
 	case errors.Is(err, purchase.ErrNoCase):

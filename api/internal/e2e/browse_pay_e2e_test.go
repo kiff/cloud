@@ -113,23 +113,25 @@ func TestAPayOpensItsCaseFromPlanquesSignedCheckout(t *testing.T) {
 
 	// planque's signed checkout opens the case, decided within the Card's
 	// limits (planque's read names no merchant category: the single-use
-	// card checks it at the authorization), and the pay reaches the tool
-	// after its describe.
-	if ok, text := pay("c7", "op-pay-1"); !ok || !strings.Contains(text, "Paid #") {
+	// card checks it at the authorization). Only an owner-approved case is
+	// executed (planque pays only under the owner's approval), so this one
+	// is never leased, gets no card, and nothing but its describe reaches
+	// the tool; the case stays approved and ends unused in its time.
+	if ok, text := pay("c7", "op-pay-1"); ok || !strings.Contains(text, "Not paid") {
 		t.Fatalf("the pay: %v %s", ok, text)
 	}
-	if n := calls(); n != 2 {
-		t.Fatalf("the tool received %d calls, want the describe and the pay", n)
+	if n := calls(); n != 1 {
+		t.Fatalf("the tool received %d calls, want the describe only", n)
 	}
 	if n, state := cases(); n != 1 || state != "approved" {
 		t.Fatalf("the case: %d, %q", n, state)
 	}
-	// The describe and the pay were each permitted under their own op.
-	var describes, pays int
+	// Only the describe was permitted; no pay or card permit was minted.
+	var describes, others int
 	_ = pool.QueryRow(ctx, `SELECT count(*) FILTER (WHERE op LIKE '%:describe'), count(*) FILTER (WHERE op NOT LIKE '%:describe') FROM cloud_meta.permit_bindings
-		WHERE tenant_id = $1 AND tool = 'browse_pay' AND permit_jti IS NOT NULL`, tenantID).Scan(&describes, &pays)
-	if describes != 1 || pays != 1 {
-		t.Fatalf("the permits: %d describes, %d pays", describes, pays)
+		WHERE tenant_id = $1 AND permit_jti IS NOT NULL`, tenantID).Scan(&describes, &others)
+	if describes != 1 || others != 0 {
+		t.Fatalf("the permits: %d describes, %d others", describes, others)
 	}
 
 	// A block changed after planque signed it: refused, no case, and only
@@ -137,7 +139,7 @@ func TestAPayOpensItsCaseFromPlanquesSignedCheckout(t *testing.T) {
 	if ok, text := pay("tampered", "op-pay-2"); ok || !strings.Contains(text, "purchase_checkout") || !strings.Contains(text, "isn't signed by planque") {
 		t.Fatalf("the tampered pay: %v %s", ok, text)
 	}
-	if n := calls(); n != 3 {
+	if n := calls(); n != 2 {
 		t.Fatalf("the tool received %d calls, want only the tampered pay's describe more", n)
 	}
 	if n, _ := cases(); n != 1 {

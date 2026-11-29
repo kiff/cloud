@@ -188,8 +188,10 @@ func TestACasesPermitsAreMintedFromTheCaseOnce(t *testing.T) {
 // holder, for another taf of the account, or for a case not executing.
 func TestNothingIsMintedOutsideTheOwnersExecutingCase(t *testing.T) {
 	limits, call := execRig(t, "")
-	call(execAgent, "POST", "/lease", holderBody)
-	limits.row.IssuedCard = "ic_1"
+	if code, _ := call(execAgent, "POST", "/lease", holderBody); code != http.StatusConflict || limits.leased != "" {
+		t.Errorf("Card limits decided, the lease: %d", code)
+	}
+	limits.row.State, limits.row.LeaseHolder, limits.row.IssuedCard = purchase.StateExecuting, execHolder, "ic_1"
 	for _, path := range []string{"/card-permit", "/pay"} {
 		if code, _ := call(execAgent, "POST", path, holderBody); code != http.StatusConflict {
 			t.Errorf("Card limits decided, %s: %d", path, code)

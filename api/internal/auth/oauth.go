@@ -148,6 +148,20 @@ func GatewayRouteAllowed(r *http.Request, id Identity) bool {
 		(r.Method == http.MethodPost && postOnOne(path, "/v1/me/handoffs/", "/check")) {
 		return true
 	}
+	// A decided purchase's execution, which the gateway drives with the
+	// agent's key: each route is bound to the pay's own call and its case's
+	// own agent (handlers.PurchaseExec). A permit minted here is of no use
+	// without the relay's transport credential, which only the gateway holds.
+	if r.Method == http.MethodPost && strings.HasPrefix(path, "/v1/purchases/") {
+		for _, step := range []string{"/lease", "/card", "/card-permit", "/pay", "/submitted", "/pulled"} {
+			if postOnOne(path, "/v1/purchases/", step) {
+				return true
+			}
+		}
+	}
+	if r.Method == http.MethodGet && path == "/v1/purchases/submitted" {
+		return true
+	}
 	return slices.Contains(runtimeRoutes, r.Method+" "+path)
 }
 

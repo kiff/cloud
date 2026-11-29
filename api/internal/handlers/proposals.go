@@ -1309,7 +1309,10 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 	if opened != nil {
 		h.afterPurchase(ctx, id.Tenant, opened, &resp)
 	}
-	if req.Permit != nil {
+	// A pay that opened a purchase's case is never sent as it is: its case
+	// is executed from KIFF's own card and pay permits, minted from the case
+	// (handlers.PurchaseExec), so the opening pay gets no permit of its own.
+	if req.Permit != nil && opened == nil {
 		h.mintPermit(ctx, id, prop, binding, &resp)
 	}
 	h.applyMode(ctx, id.Tenant, mode, &resp)
