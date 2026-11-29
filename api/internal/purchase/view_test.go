@@ -37,7 +37,7 @@ func TestTheApprovalSaysWhoSellsTheCardAndTheStatement(t *testing.T) {
 	c, digest := contractCase(t)
 	first := ApprovalOf(Row{Case: c, Digest: digest}).Words
 	if first.BoughtFor != "Sold by Papeterie Lumière, bought for you by tafs." || first.Card != "" ||
-		first.Statement != "The name on your statement isn't known yet: this is the first purchase KIFF makes at this shop." {
+		first.Statement != "The name on your statement isn't known yet." {
 		t.Fatalf("a first purchase: %+v", first)
 	}
 	known := ApprovalWith(Row{Case: c, Digest: digest}, ApprovalExtra{CardName: "Office supplies", Statement: "PAPETERIE LUMIERE LYON"}).Words

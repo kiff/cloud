@@ -392,12 +392,7 @@ func TestAnApprovalCommittedPastTheDeadlineFailsClosed(t *testing.T) {
 	// Until the issuer's final word, KIFF counts its own approval as money standing: the case waits, never ordered.
 	h := &Webhook{Store: s, Secret: "whsec_test", Now: s.Now}
 	final := func(id string, approved bool, account string) int {
-		body := fmt.Sprintf(`{"id":%q,"type":"issuing_authorization.created","account":%q,"data":{"object":{"id":"iauth_late_commit","approved":%v}}}`, id, account, approved)
-		req := httptest.NewRequest(http.MethodPost, "/v1/issuing/authorizations", strings.NewReader(body))
-		req.Header.Set("Stripe-Signature", sign("whsec_test", s.Now(), body))
-		rec := httptest.NewRecorder()
-		h.ServeHTTP(rec, req)
-		return rec.Code
+		return finalEvent(t, h, s, id, account, "iauth_late_commit", approved)
 	}
 	// Another account's word, or an approval, changes nothing.
 	if code := final("evt_final_other", false, "acct_other"); code != http.StatusOK {
@@ -429,5 +424,84 @@ func TestAnApprovalCommittedPastTheDeadlineFailsClosed(t *testing.T) {
 	}
 	if row, _ := s.Get(ctx, c.Tenant, c.CaseID, 1); row.Outcome != OutcomeNotOrdered {
 		t.Fatalf("the case: %s/%s", row.State, row.Outcome)
+	}
+}
+
+// finalEvent posts the issuer's final issuing_authorization.created for authorization auth, one request per decision.
+func finalEvent(t *testing.T, h *Webhook, s *Store, eventID, account, auth string, decisions ...bool) int {
+	t.Helper()
+	var reqs []string
+	for _, d := range decisions {
+		reqs = append(reqs, fmt.Sprintf(`{"approved":%v}`, d))
+	}
+	body := fmt.Sprintf(`{"id":%q,"type":"issuing_authorization.created","account":%q,"data":{"object":{"id":%q,"approved":%v,"request_history":[%s]}}}`,
+		eventID, account, auth, decisions[len(decisions)-1], strings.Join(reqs, ","))
+	req := httptest.NewRequest(http.MethodPost, "/v1/issuing/authorizations", strings.NewReader(body))
+	req.Header.Set("Stripe-Signature", sign("whsec_test", s.Now(), body))
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	return rec.Code
+}
+
+// Invariant: the issuer's decline holds whichever comes first, it or KIFF's late commit
+// Category: money
+// Attack: the issuer's issuing_authorization.created (declined) is handled before KIFF's late commit lands, finds no row to change, is answered 200 and never sent again; the commit then counts the money as authorized
+// Refused: the decline is kept on its own; the commit that comes after it records the request as declined (issuer_declined), counts nothing on the case, and planque's not_ordered settles it as not ordered
+func TestTheIssuersDeclineHoldsWhenItComesBeforeKIFFsCommit(t *testing.T) {
+	s, _ := testStore(t)
+	ctx := context.Background()
+	c := executing(t, s, "pc_decline_first", "ic_decline_first")
+	h := &Webhook{Store: s, Secret: "whsec_test", Now: s.Now}
+	if code := finalEvent(t, h, s, "evt_first", "acct_acme", "iauth_first", false); code != http.StatusOK {
+		t.Fatalf("the issuer's decline: %d", code)
+	}
+	// KIFF's late commit, after the decline.
+	if a := s.Authorize(ctx, auth("iauth_first#0", "ic_decline_first", 8570)); a.Approved || a.Reason != DeclineIssuer {
+		t.Fatalf("the late commit: %+v", a)
+	}
+	if money, _ := s.Settlement(ctx, c.Tenant, c.CaseID, 1); money.Money != MoneyNone {
+		t.Fatalf("money after the declined commit: %+v", money)
+	}
+	if err := s.Submitted(ctx, c.Tenant, c.CaseID, 1, "exe_pc_decline_first", "g1", "as_first"); err != nil {
+		t.Fatal(err)
+	}
+	sub, err := s.Submission(ctx, c.Tenant, c.CaseID, 1, "exe_pc_decline_first", "as_first")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v, err := (&Reconciler{Store: s, Wait: 15 * time.Minute}).Settle(ctx, sub, Pulled{Outcome: "not_ordered"}); err != nil || v != VerdictNotOrdered {
+		t.Fatalf("settled: %s %v", v, err)
+	}
+	if row, _ := s.Get(ctx, c.Tenant, c.CaseID, 1); row.Outcome != OutcomeNotOrdered {
+		t.Fatalf("the case: %s/%s", row.State, row.Outcome)
+	}
+}
+
+// Invariant: only the requests the issuer declined stop counting
+// Category: money
+// Attack: an authorization's first request is approved and an increment declined; the event's top-level approved is false, so the approved first request is marked declined too, and money that stands is counted as none
+// Refused: each request takes its own decision from request_history: the first still counts, the increment doesn't
+func TestOnlyTheRequestsTheIssuerDeclinedStopCounting(t *testing.T) {
+	s, _ := testStore(t)
+	ctx := context.Background()
+	c := executing(t, s, "pc_increment", "ic_increment")
+	if a := s.Authorize(ctx, auth("iauth_inc#0", "ic_increment", 8000)); !a.Approved {
+		t.Fatalf("the first request: %+v", a)
+	}
+	inc := auth("iauth_inc#1", "ic_increment", 500)
+	inc.Incremental = true
+	if a := s.Authorize(ctx, inc); !a.Approved {
+		t.Fatalf("the increment: %+v", a)
+	}
+	h := &Webhook{Store: s, Secret: "whsec_test", Now: s.Now}
+	if code := finalEvent(t, h, s, "evt_inc", "acct_acme", "iauth_inc", true, false); code != http.StatusOK {
+		t.Fatalf("the issuer's word: %d", code)
+	}
+	money, err := s.Settlement(ctx, c.Tenant, c.CaseID, 1)
+	if err != nil || money.Money != MoneyAuthorized || money.Authorized != 8000 {
+		t.Fatalf("money: %+v %v", money, err)
+	}
+	if row, _ := s.Get(ctx, c.Tenant, c.CaseID, 1); row.Authorized != 8000 {
+		t.Fatalf("the case's authorized total: %d", row.Authorized)
 	}
 }

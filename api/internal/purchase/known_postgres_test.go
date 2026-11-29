@@ -229,3 +229,45 @@ func TestTheShopsOwnCategoryHoldsAtAuthorization(t *testing.T) {
 		t.Fatalf("another category the Card allows: %+v", ans)
 	}
 }
+
+// Invariant: an empty merchant identity is never learned, asked about, allowed or matched
+// Category: money
+// Attack: an issuer that leaves the network merchant id out teaches a key ("", ""), which then matches any later merchant that also sends none; or a mismatch with no id becomes an ask the owner allows, adding the same empty entry
+// Refused: a first order with no network id teaches nothing; at a key with entries an authorization with no network id is declined (merchant) and asks nothing; an ask with no network id is never allowed
+func TestAnEmptyMerchantIdentityIsNeverLearnedAskedOrAllowed(t *testing.T) {
+	s, _ := testStore(t)
+	ctx := context.Background()
+	empty := executing(t, s, "pc_empty_1", "ic_empty_1")
+	if v := settleOrdered(t, s, empty, "ic_empty_1", "iauth_empty_1", "", "", 8570); v != VerdictOrdered {
+		t.Fatalf("the first order: %s", v)
+	}
+	if n := knownCount(t, s, "known_merchants"); n != 0 {
+		t.Fatalf("learned an empty identity: %d", n)
+	}
+	// A key KIFF knows: an authorization with no network id is a mismatch, and no ask is recorded.
+	roomFree(t, s)
+	known := executing(t, s, "pc_empty_2", "ic_empty_2")
+	if v := settleOrdered(t, s, known, "ic_empty_2", "iauth_empty_2", "NET-1", "ACQ-1", 8570); v != VerdictOrdered {
+		t.Fatalf("the learning order: %s", v)
+	}
+	roomFree(t, s)
+	executing(t, s, "pc_empty_3", "ic_empty_3")
+	if a := s.Authorize(ctx, auth("iauth_empty_3", "ic_empty_3", 8570)); a.Approved || a.Reason != DeclineMerchant {
+		t.Fatalf("no network id at a known key: %+v", a)
+	}
+	if n := knownCount(t, s, "merchant_asks"); n != 0 {
+		t.Fatalf("asked about an empty identity: %d", n)
+	}
+	// An ask with no network id (none is ever recorded; forced here) is never allowed.
+	k := KeyOf(known)
+	if _, err := s.Pool.Exec(ctx, `INSERT INTO purchase.merchant_asks (ask_id, tenant_id, site, seller, network_id, acquirer, case_id, version, state, at)
+		VALUES ('pma_empty', $1, $2, $3, '', '', 'pc_empty_3', 1, 'pending', now())`, known.Tenant, k.Site, k.Seller); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.AllowMerchant(ctx, known.Tenant, "pma_empty", "owner-1"); err != ErrNoAsk {
+		t.Fatalf("allowed an empty identity: %v", err)
+	}
+	if n := knownCount(t, s, "known_merchants"); n != 1 {
+		t.Fatalf("known: %d", n)
+	}
+}

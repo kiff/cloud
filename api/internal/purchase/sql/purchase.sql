@@ -214,3 +214,13 @@ CREATE TABLE IF NOT EXISTS purchase.merchant_changes (
     version    INT         NOT NULL,
     at         TIMESTAMPTZ NOT NULL
 );
+
+-- The issuer's final decline of a request (KIFF's request id,
+-- "<authorization>#<i>"), kept whether or not KIFF's own answer is recorded
+-- yet: an approval KIFF commits after the issuer already declined it is
+-- recorded as declined (Authorize), and one recorded before is marked so.
+CREATE TABLE IF NOT EXISTS purchase.issuer_declines (
+    request_id TEXT        PRIMARY KEY,
+    tenant_id  TEXT        NOT NULL,
+    at         TIMESTAMPTZ NOT NULL
+);

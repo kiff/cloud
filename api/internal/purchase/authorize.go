@@ -59,6 +59,7 @@ const (
 	DeclineAmount      = "over_max"
 	DeclineVerify      = "verification_required"
 	DeclineInternal    = "internal_error"
+	DeclineIssuer      = "issuer_declined"
 	ApprovedReason     = "matches_case"
 	authorizationLimit = AnswerWithin
 )
@@ -145,6 +146,18 @@ func (s *Store) Authorize(ctx context.Context, a Auth) Answer {
 			var account string
 			if err := tx.QueryRow(ctx, `SELECT account FROM purchase.accounts WHERE tenant_id = $1`, r.Case.Tenant).Scan(&account); err != nil || account == "" || account != a.Account {
 				out = Answer{Reason: DeclineAccount}
+			}
+		}
+		if out.Approved {
+			// The issuer already declined this request (its final word
+			// came before this commit): it's recorded as declined, and
+			// counts no money.
+			var declined bool
+			if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM purchase.issuer_declines WHERE request_id = $1 AND tenant_id = $2)`, a.ID, r.Case.Tenant).Scan(&declined); err != nil {
+				return err
+			}
+			if declined {
+				out = Answer{Reason: DeclineIssuer}
 			}
 		}
 		if out.Approved {

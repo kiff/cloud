@@ -80,7 +80,7 @@ func ApprovalWith(r Row, x ApprovalExtra) Approval {
 		Reason:       reasonFor(c.Mode),
 		Prompt:       fmt.Sprintf("Buy from %s · %s", c.Merchant.Name, money(c.Price.Total)),
 		BoughtFor:    fmt.Sprintf("Sold by %s, bought for you by tafs.", c.Merchant.Name),
-		Statement:    "The name on your statement isn't known yet: this is the first purchase KIFF makes at this shop.",
+		Statement:    "The name on your statement isn't known yet.",
 	}
 	if n := strings.TrimSpace(x.CardName); n != "" {
 		w.Card = fmt.Sprintf("Under your Card \"%s\".", n)

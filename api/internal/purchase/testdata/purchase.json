@@ -364,7 +364,7 @@
     ]
   },
   "approval": {
-    "about": "What the apps draw on a held purchase, every line in KIFF's words. Show more is closed each time and opens every line, and the toggle then says `show_less`; the signature covers the version, so approving with the lines closed approves exactly those lines. Never offers extra room. `lines` and `charges` together add up to `total`; `delivery` is drawn under the total. `bought_for` says who sells it and who buys it; `card` names the Card it's bought under, only when the Card has a name; `statement` says what the owner's statement will show, from the issuer's name for the shop as KIFF learned it on its first settled order there, and before that says plainly that it isn't known yet, never a guess (needs-from-kiff item 15). `seller` and `returns` come once planque's signed checkout read carries them.",
+    "about": "What the apps draw on a held purchase, every line in KIFF's words. Show more is closed each time and opens every line, and the toggle then says `show_less`; the signature covers the version, so approving with the lines closed approves exactly those lines. Never offers extra room. `lines` and `charges` together add up to `total`; `delivery` is drawn under the total. `bought_for` says who sells it and who buys it; `card` names the Card it's bought under, only when the Card has a name; `statement` says what the owner's statement will show, from the issuer's name for the shop as KIFF learned it on its first settled order there, and otherwise (a first purchase there, or a read that failed) says only that it isn't known yet, never a guess (needs-from-kiff item 15). `seller` and `returns` come once planque's signed checkout read carries them.",
     "value": {
       "case_id": "pc_01JD8Q7M2K4T9V6X3B5N8R1Y0Z",
       "version": 1,
@@ -402,7 +402,7 @@
         "reason": "Your Card asks you each time.",
         "prompt": "Buy from Papeterie Lumière · €84.20",
         "bought_for": "Sold by Papeterie Lumière, bought for you by tafs.",
-        "statement": "The name on your statement isn't known yet: this is the first purchase KIFF makes at this shop."
+        "statement": "The name on your statement isn't known yet."
       }
     }
   },

@@ -345,33 +345,46 @@ func (h *Webhook) transaction(w http.ResponseWriter, r *http.Request, body []byt
 }
 
 // stripeAuthorization is an issuing_authorization.created or .updated event:
-// the authorization as the issuer finally decided it.
+// the authorization as the issuer finally decided it, request by request
+// (request_history[i] is KIFF's request "<id>#<i>").
 type stripeAuthorization struct {
 	Account string `json:"account"`
 	Data    struct {
 		Object struct {
-			ID       string `json:"id"`
-			Approved bool   `json:"approved"`
+			ID             string `json:"id"`
+			RequestHistory []struct {
+				Approved bool `json:"approved"`
+			} `json:"request_history"`
 		} `json:"object"`
 	} `json:"data"`
 }
 
-// authorizationFinal keeps the issuer's final word on an authorization: one
-// KIFF approved but the issuer declined (KIFF's answer came too late, or
-// couldn't be read, and the account's fallback declined it) counts no money,
-// so the reconciler settles its case as what happened. It answers 200 once
-// kept, 500 when it couldn't keep it, so the issuer sends it again.
+// authorizationFinal keeps the issuer's final word on each request of an
+// authorization: a request KIFF approved but the issuer declined (KIFF's
+// answer came too late, or couldn't be read, and the account's fallback
+// declined it) counts no money, so the reconciler settles its case as what
+// happened. The word is kept whether or not KIFF's own row exists yet, and
+// a late commit that comes after it finds it (Authorize). Only the requests
+// the issuer declined are marked; an approved first request of an
+// authorization with a declined increment still counts. It answers 200
+// once kept, 500 when it couldn't keep it, so the issuer sends it again.
 func (h *Webhook) authorizationFinal(w http.ResponseWriter, r *http.Request, body []byte) {
 	var ev stripeAuthorization
 	if err := json.Unmarshal(body, &ev); err != nil || ev.Data.Object.ID == "" {
 		http.Error(w, "not an authorization", http.StatusBadRequest)
 		return
 	}
-	if ev.Data.Object.Approved {
+	var declined []string
+	for i, req := range ev.Data.Object.RequestHistory {
+		if !req.Approved {
+			declined = append(declined, ev.Data.Object.ID+"#"+strconv.Itoa(i))
+		}
+	}
+	if len(declined) == 0 {
 		w.WriteHeader(http.StatusOK)
 		return
 	}
-	n, err := h.Store.IssuerDeclined(r.Context(), ev.Account, ev.Data.Object.ID)
+	n, err := h.Store.IssuerDeclined(r.Context(), ev.Account, declined)
 	if err != nil {
 		http.Error(w, "not kept", http.StatusInternalServerError)
 		return
@@ -382,33 +395,46 @@ func (h *Webhook) authorizationFinal(w http.ResponseWriter, r *http.Request, bod
 	w.WriteHeader(http.StatusOK)
 }
 
-// IssuerDeclined marks the requests of an authorization KIFF approved as
-// declined by the issuer, on the event's own account, and takes their
-// amount off the case's authorized total: they count no money from then on.
-// The case keeps its one approval, so no second authorization is let
-// through to finish it. Reports how many requests it changed.
-func (s *Store) IssuerDeclined(ctx context.Context, account, authorization string) (int64, error) {
-	if account == "" || authorization == "" {
+// IssuerDeclined keeps the issuer's decline of each of requests (KIFF's
+// request ids, "<authorization>#<i>"), on the event's own account, and marks
+// any of them KIFF had approved as declined, taking their amount off the
+// case's authorized total: they count no money from then on. The case keeps
+// its one approval, so no second authorization is let through to finish
+// it. Reports how many of KIFF's approved requests it changed.
+func (s *Store) IssuerDeclined(ctx context.Context, account string, requests []string) (int64, error) {
+	if account == "" || len(requests) == 0 {
 		return 0, nil
 	}
 	var n int64
 	err := pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
+		var tenant string
+		err := tx.QueryRow(ctx, `SELECT tenant_id FROM purchase.accounts WHERE account = $1`, account).Scan(&tenant)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		for _, id := range requests {
+			if _, err := tx.Exec(ctx, `INSERT INTO purchase.issuer_declines (request_id, tenant_id, at) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING`, id, tenant, s.now()); err != nil {
+				return err
+			}
+		}
 		rows, err := tx.Query(ctx, `UPDATE purchase.authorizations SET approved = false, reason = 'issuer_declined'
-			WHERE (authorization_id = $2 OR authorization_id LIKE $2 || '#%') AND approved
-			AND tenant_id = (SELECT tenant_id FROM purchase.accounts WHERE account = $1)
-			RETURNING tenant_id, case_id, version, amount`, account, authorization)
+			WHERE authorization_id = ANY($2) AND approved AND tenant_id = $1
+			RETURNING case_id, version, amount`, tenant, requests)
 		if err != nil {
 			return err
 		}
 		type key struct {
-			tenant, caseID string
-			version        int
+			caseID  string
+			version int
 		}
 		off := map[key]int64{}
 		for rows.Next() {
 			var k key
 			var amount int64
-			if err := rows.Scan(&k.tenant, &k.caseID, &k.version, &amount); err != nil {
+			if err := rows.Scan(&k.caseID, &k.version, &amount); err != nil {
 				rows.Close()
 				return err
 			}
@@ -421,7 +447,7 @@ func (s *Store) IssuerDeclined(ctx context.Context, account, authorization strin
 		}
 		for k, amount := range off {
 			if _, err := tx.Exec(ctx, `UPDATE purchase.cases SET authorized = GREATEST(authorized - $4, 0), updated_at = $5
-				WHERE tenant_id = $1 AND case_id = $2 AND version = $3`, k.tenant, k.caseID, k.version, amount, s.now()); err != nil {
+				WHERE tenant_id = $1 AND case_id = $2 AND version = $3`, tenant, k.caseID, k.version, amount, s.now()); err != nil {
 				return err
 			}
 		}

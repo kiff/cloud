@@ -24,6 +24,16 @@ import (
 // only from a key's first settled, reconciled order, never from an
 // authorization alone and never added silently later; each change is kept
 // in purchase.merchant_changes (who, when, from which case).
+//
+// An identity is its network merchant id and its acquirer. One with no
+// network id is never learned, asked about or allowed, and at a key with
+// entries it's a mismatch. An empty acquirer alone is kept as it is: the
+// issuer may leave network data out, and then the same shop sends none
+// each time, so it matches only an entry learned or allowed without one.
+//
+// Learning runs from the reconciler's ordered verdict only (money and the
+// shop's answer agreeing). A case the owner settled as ordered by hand
+// ("Did this happen?") teaches nothing: its key stays a first purchase's.
 
 // MerchantID is one issuer identity of a shop.
 type MerchantID struct {
@@ -116,6 +126,11 @@ func knownCheck(ctx context.Context, tx pgx.Tx, r Row, a Auth, now time.Time) (b
 		return true, nil
 	}
 	got := MerchantID{NetworkID: oneLine(a.MerchantNetworkID, 64), Acquirer: oneLine(a.Acquirer, 64)}
+	// No network merchant id is no identity: at a key KIFF knows it's a
+	// mismatch, never a match, and there's nothing for the owner to allow.
+	if got.NetworkID == "" {
+		return false, nil
+	}
 	for _, m := range known {
 		if m == got {
 			return true, nil
@@ -158,6 +173,11 @@ func (s *Store) LearnMerchant(ctx context.Context, tenant, caseID string, versio
 		}
 		if err != nil {
 			return err
+		}
+		// No network merchant id is nothing to learn: the key stays a first
+		// purchase's (name, country and category).
+		if m.NetworkID == "" {
+			return nil
 		}
 		// One learner per key at a time; then only an empty key learns.
 		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext($1))`, tenant+"|"+k.Site+"|"+k.Seller); err != nil {
@@ -231,6 +251,10 @@ func (s *Store) AllowMerchant(ctx context.Context, tenant, id, by string) error 
 		}
 		if err != nil {
 			return err
+		}
+		if a.Merchant.NetworkID == "" {
+			// Never asked (knownCheck records none), and never allowed.
+			return ErrNoAsk
 		}
 		if _, err := tx.Exec(ctx, `INSERT INTO purchase.known_merchants (tenant_id, site, seller, network_id, acquirer, descriptor, at)
 			VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT DO NOTHING`, tenant, a.Key.Site, a.Key.Seller, a.Merchant.NetworkID, a.Merchant.Acquirer, a.Descriptor, now); err != nil {
