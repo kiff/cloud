@@ -183,6 +183,15 @@ jobs:
       # K4's universal classes (the universal classes contract): the accounts on them, each "tenant@<RFC 3339 switch
       # time>" (unset or "-": none). Optional: unset changes nothing.
       KIFF_K4_UNIVERSAL: ${{ secrets.KIFF_K4_UNIVERSAL }}
+      # Purchases (Thune): off unless KIFF_PURCHASES=on. KIFF_PURCHASES_TENANTS (a secret: it names accounts) narrows
+      # them to these accounts, and in the test phase (KIFF_PURCHASES_LIVE not on) deploy.sh refuses purchases on
+      # without it. The issuing endpoints' secrets and the accounts' issuing accounts are fields of KIFF's one secret.
+      KIFF_PURCHASES: ${{ vars.KIFF_PURCHASES }}
+      KIFF_PURCHASES_LIVE: ${{ vars.KIFF_PURCHASES_LIVE }}
+      KIFF_PURCHASES_TENANTS: ${{ secrets.KIFF_PURCHASES_TENANTS }}
+      KIFF_CHECKOUT_V2_ONLY: ${{ vars.KIFF_CHECKOUT_V2_ONLY }}
+      KIFF_PURCHASE_CARD_FILL: ${{ vars.KIFF_PURCHASE_CARD_FILL }}
+      KIFF_STRIPE_API_VERSION: ${{ vars.KIFF_STRIPE_API_VERSION }}
       KIFF_PROOF_RUNNER_VERSIONS: ${{ vars.KIFF_PROOF_RUNNER_VERSIONS }}
       KIFF_PROOF_RELEASE_ANYWAY: ${{ vars.KIFF_PROOF_RELEASE_ANYWAY }}
       # The box, its database, the secrets it reads and who runs it: deploy.sh has no default for any of

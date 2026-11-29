@@ -176,10 +176,13 @@ func run(args []string) error {
 		// KIFF_PURCHASES=on: a relay's pay is described first, so KIFF opens
 		// its purchase's case from planque's signed checkout (pay_describe.go).
 		Purchases: strings.TrimSpace(os.Getenv("KIFF_PURCHASES")) == "on",
-		Relays:    relays,
-		API:       api,
-		Catalog:   catalog,
-		Store:     store,
+		// KIFF_PURCHASES_TENANTS narrows purchases to these accounts (a test
+		// phase on one test account); unset is every account.
+		PurchaseTenants: purchaseTenants(os.Getenv("KIFF_PURCHASES_TENANTS")),
+		Relays:          relays,
+		API:             api,
+		Catalog:         catalog,
+		Store:           store,
 		// Refunds with a case block go through thune (refund.go); the
 		// watch reads only as an agent, when one touches the account.
 		Thune:          refunds,
@@ -302,4 +305,18 @@ func tenantSet(s string) map[string]bool {
 		}
 	}
 	return out
+}
+
+// purchaseTenants reads a comma-separated list of account ids, or nil.
+func purchaseTenants(list string) map[string]bool {
+	var t map[string]bool
+	for _, id := range strings.Split(list, ",") {
+		if id = strings.TrimSpace(id); id != "" {
+			if t == nil {
+				t = map[string]bool{}
+			}
+			t[id] = true
+		}
+	}
+	return t
 }

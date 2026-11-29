@@ -30,6 +30,9 @@ type PurchaseMerchantStore interface {
 // no is simply not allowing it.
 type PurchaseMerchants struct {
 	Store PurchaseMerchantStore
+	// Tenants are the accounts purchases are on for (empty: every
+	// account); any other account has no merchant asks.
+	Tenants purchase.Tenants
 }
 
 // Register attaches the routes.
@@ -72,6 +75,10 @@ func (h *PurchaseMerchants) person(w http.ResponseWriter, r *http.Request) (auth
 	}
 	if !id.IsPerson() || id.AgentID != "" || id.DomainID != "" {
 		writeJSON(w, http.StatusForbidden, map[string]string{"error": "human session required"})
+		return auth.Identity{}, false
+	}
+	if !h.Tenants.Allows(id.Tenant) {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "not found"})
 		return auth.Identity{}, false
 	}
 	return id, true

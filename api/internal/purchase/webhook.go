@@ -164,8 +164,9 @@ func (h *Webhook) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// The event's kind first: a transaction's card is an id, an
 	// authorization's an object.
 	var kind struct {
-		ID   string `json:"id"`
-		Type string `json:"type"`
+		ID       string `json:"id"`
+		Type     string `json:"type"`
+		Livemode *bool  `json:"livemode"`
 	}
 	if err := json.Unmarshal(body, &kind); err != nil || kind.ID == "" {
 		http.Error(w, "not an event", http.StatusBadRequest)
@@ -181,6 +182,24 @@ func (h *Webhook) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case eventTypes[kind.Type] && !events:
 		http.Error(w, "this event isn't signed by the events endpoint's secret", http.StatusBadRequest)
 		return
+	}
+	// The issuer's mode must be the one purchases run in: in the test
+	// phase, a live-mode event (a live endpoint wired by mistake) is never
+	// read; one that doesn't say its mode isn't either. Logged as an error,
+	// so the first such event shows.
+	if kind.Type == "issuing_authorization.request" || eventTypes[kind.Type] {
+		if kind.Livemode == nil || *kind.Livemode != h.Store.Live {
+			if h.Logger != nil {
+				h.Logger.ErrorContext(r.Context(), "purchase: an issuer event in another mode than purchases run in was refused",
+					slog.String("event", kind.Type), slog.Bool("purchases_live", h.Store.Live))
+			}
+			if kind.Type == "issuing_authorization.request" {
+				decline("the issuer's mode isn't the one purchases run in")
+			} else {
+				http.Error(w, "this event's mode isn't the one purchases run in", http.StatusBadRequest)
+			}
+			return
+		}
 	}
 	if kind.Type == "issuing_transaction.created" {
 		h.transaction(w, r, body)
@@ -234,6 +253,7 @@ func (h *Webhook) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		Acquirer:          acquirer,
 		Incremental:       len(o.RequestHistory) > 0,
 		Verification:      issuerVerification(verification),
+		Livemode:          kind.Livemode != nil && *kind.Livemode,
 	}
 	ans := h.Store.Authorize(r.Context(), a)
 	if h.Logger != nil {

@@ -320,6 +320,31 @@ if [ "$KIFF_DRAFT_OPENINGS" = "-" ]; then KIFF_DRAFT_OPENINGS=""; fi
 # "-" or unset: none). An account goes on only after the tools that close on its live Cards are listed for its owner.
 KIFF_K4_UNIVERSAL="${KIFF_K4_UNIVERSAL:-}"
 if [ "$KIFF_K4_UNIVERSAL" = "-" ]; then KIFF_K4_UNIVERSAL=""; fi
+# Optional, purchases (Thune): off unless KIFF_PURCHASES=on. KIFF_PURCHASES_TENANTS narrows them to these
+# accounts (comma-separated; "-" or unset: every account); KIFF_PURCHASES_LIVE=on is the issuer's live mode, and
+# anything else the test phase, where every case is a test one. In the test phase, purchases go on only for named
+# accounts, so a test phase never reaches the owner's real one. Card fill ("test") is only for the test phase.
+# KIFF_CHECKOUT_V2_ONLY=on refuses planque's v1 checkout blocks; KIFF_STRIPE_API_VERSION is the Stripe-Version of
+# the live authorization's answers ("-" or unset: the API's own). The issuing endpoints' secrets and the accounts'
+# issuing accounts are fields of KIFF's one secret: issuing_webhook_secret, issuing_events_secret, purchase_accounts.
+KIFF_PURCHASES="${KIFF_PURCHASES:-}"
+if [ "$KIFF_PURCHASES" != "on" ]; then KIFF_PURCHASES=""; fi
+KIFF_PURCHASES_LIVE="${KIFF_PURCHASES_LIVE:-}"
+if [ "$KIFF_PURCHASES_LIVE" != "on" ]; then KIFF_PURCHASES_LIVE=""; fi
+KIFF_PURCHASES_TENANTS="${KIFF_PURCHASES_TENANTS:-}"
+if [ "$KIFF_PURCHASES_TENANTS" = "-" ]; then KIFF_PURCHASES_TENANTS=""; fi
+KIFF_CHECKOUT_V2_ONLY="${KIFF_CHECKOUT_V2_ONLY:-}"
+if [ "$KIFF_CHECKOUT_V2_ONLY" != "on" ]; then KIFF_CHECKOUT_V2_ONLY=""; fi
+KIFF_PURCHASE_CARD_FILL="${KIFF_PURCHASE_CARD_FILL:-}"
+if [ "$KIFF_PURCHASE_CARD_FILL" != "test" ]; then KIFF_PURCHASE_CARD_FILL=""; fi
+KIFF_STRIPE_API_VERSION="${KIFF_STRIPE_API_VERSION:-}"
+if [ "$KIFF_STRIPE_API_VERSION" = "-" ]; then KIFF_STRIPE_API_VERSION=""; fi
+if [ -n "$KIFF_PURCHASES" ] && [ -z "$KIFF_PURCHASES_LIVE" ] && [ -z "$KIFF_PURCHASES_TENANTS" ]; then
+	fail "KIFF_PURCHASES=on in the test phase names no account in KIFF_PURCHASES_TENANTS; refusing to deploy" 2
+fi
+if [ -n "$KIFF_PURCHASE_CARD_FILL" ] && [ -n "$KIFF_PURCHASES_LIVE" ]; then
+	fail "KIFF_PURCHASE_CARD_FILL=test is only for the test phase, and KIFF_PURCHASES_LIVE is on; refusing to deploy" 2
+fi
 # In the production environment all ten are always set, "-" meaning none (deploy.yml checks it);
 # "-" is written as empty, so the API sees no value.
 for v in KIFF_PROOF_OIDC_AUDIENCE KIFF_PROOF_OIDC_REPOSITORY KIFF_PROOF_OIDC_REPOSITORY_ID \
@@ -572,6 +597,12 @@ KIFF_K4_TENANTS="${KIFF_K4_TENANTS}"
 KIFF_CLASS_LOG="${KIFF_CLASS_LOG}"
 KIFF_SIGN_PINS="${KIFF_SIGN_PINS}"
 KIFF_K4_UNIVERSAL="${KIFF_K4_UNIVERSAL}"
+KIFF_PURCHASES="${KIFF_PURCHASES}"
+KIFF_PURCHASES_LIVE="${KIFF_PURCHASES_LIVE}"
+KIFF_PURCHASES_TENANTS="${KIFF_PURCHASES_TENANTS}"
+KIFF_CHECKOUT_V2_ONLY="${KIFF_CHECKOUT_V2_ONLY}"
+KIFF_PURCHASE_CARD_FILL="${KIFF_PURCHASE_CARD_FILL}"
+KIFF_STRIPE_API_VERSION="${KIFF_STRIPE_API_VERSION}"
 KIFF_DRAFT_OPENINGS="${KIFF_DRAFT_OPENINGS}"
 KIFF_PROOF_RUNNER_VERSIONS="${KIFF_PROOF_RUNNER_VERSIONS}"
 KIFF_PROOF_RELEASE_ANYWAY="${KIFF_PROOF_RELEASE_ANYWAY}"
@@ -773,6 +804,17 @@ purchase_receipt_key=""
 if [ -n "\$kiff_bundle" ]; then purchase_receipt_key=\$(secret_value purchase_receipt_key "" optional); fi
 purchase_receipt_published=""
 if [ -n "\$kiff_bundle" ]; then purchase_receipt_published=\$(secret_value purchase_receipt_published "" optional); fi
+# The issuing endpoints' secrets and the purchase accounts' issuing accounts ("tenant=acct_…"):
+# only in the one secret. Read only with purchases on; without both endpoints' secrets the API
+# doesn't serve the issuing webhook, and says so in its log.
+issuing_webhook_secret=""
+issuing_events_secret=""
+purchase_accounts=""
+if [ -n "\$KIFF_PURCHASES" ] && [ -n "\$kiff_bundle" ]; then
+	issuing_webhook_secret=\$(secret_value issuing_webhook_secret "" optional)
+	issuing_events_secret=\$(secret_value issuing_events_secret "" optional)
+	purchase_accounts=\$(secret_value purchase_accounts "" optional)
+fi
 planque_event_secret=""
 if [ -n "\$PLANQUE_EVENT_SECRET_ARN" ] || [ -n "\$kiff_bundle" ]; then
 	planque_event_secret=\$(secret_value planque_event_secret "\$PLANQUE_EVENT_SECRET_ARN" optional)
@@ -831,6 +873,15 @@ KIFF_PERMIT_SIGNING_KEY=\${permit_key}
 KIFF_PERMIT_PUBLISHED_KEYS=\${permit_published}
 KIFF_PURCHASE_RECEIPT_KEY=\${purchase_receipt_key}
 KIFF_PURCHASE_RECEIPT_PUBLISHED_KEYS=\${purchase_receipt_published}
+KIFF_PURCHASES=\${KIFF_PURCHASES}
+KIFF_PURCHASES_LIVE=\${KIFF_PURCHASES_LIVE}
+KIFF_PURCHASES_TENANTS=\${KIFF_PURCHASES_TENANTS}
+KIFF_PURCHASE_ACCOUNTS=\${purchase_accounts}
+KIFF_ISSUING_WEBHOOK_SECRET=\${issuing_webhook_secret}
+KIFF_ISSUING_EVENTS_SECRET=\${issuing_events_secret}
+KIFF_CHECKOUT_V2_ONLY=\${KIFF_CHECKOUT_V2_ONLY}
+KIFF_PURCHASE_CARD_FILL=\${KIFF_PURCHASE_CARD_FILL}
+KIFF_STRIPE_API_VERSION=\${KIFF_STRIPE_API_VERSION}
 KIFF_PLANQUE_URLS=\${KIFF_PLANQUE_URLS}
 KIFF_ANDROID_APPS=\${KIFF_ANDROID_APPS}
 KIFF_PRUNE_TENANTS=\${KIFF_PRUNE_TENANTS}
@@ -916,6 +967,8 @@ KIFF_PLANQUE_EVENT_SECRET=\${planque_event_secret}
 KIFF_CLASS_LOG=\${KIFF_CLASS_LOG}
 KIFF_SIGN_PINS=\${KIFF_SIGN_PINS}
 KIFF_K4_UNIVERSAL=\${KIFF_K4_UNIVERSAL}
+KIFF_PURCHASES=\${KIFF_PURCHASES}
+KIFF_PURCHASES_TENANTS=\${KIFF_PURCHASES_TENANTS}
 GATEWAY_ENV
 chmod 0600 /etc/kiff/gateway.env
 chown root:root /etc/kiff/gateway.env
