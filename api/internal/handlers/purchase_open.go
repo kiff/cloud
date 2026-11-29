@@ -40,6 +40,7 @@ type PurchaseOpener interface {
 	Decide(ctx context.Context, tenant, caseID string, version int, digest string, d purchase.Decision) error
 	Hold(ctx context.Context, tenant, caseID string, version int, exceptionID string) error
 	Latest(ctx context.Context, tenant, caseID string) (purchase.Row, error)
+	KeepCheckout(ctx context.Context, tenant, caseID string, version int, checkout json.RawMessage) error
 }
 
 // PurchaseRules finds the Card a pay buys under: the Card in force that
@@ -96,7 +97,13 @@ const (
 // the gateway's "tc-<hex>", so a taf can't name a pay as a describe; no
 // argument is read, since each relay names its operation argument its way.
 func isPay(req *permit.Request, proposalID string) bool {
-	return req != nil && req.Tool == purchase.ToolBrowsePay && !strings.HasSuffix(proposalID, ":describe")
+	if req == nil || req.Tool != purchase.ToolBrowsePay || strings.HasSuffix(proposalID, ":describe") {
+		return false
+	}
+	// A pay that carries a purchase executes a case already decided: its
+	// permit is checked against that case (permitGate), never opened anew.
+	_, executes := purchaseArgOf(req.Arguments)
+	return !executes
 }
 
 // relayGrant is the planque account and grant a relay's audience names:
@@ -173,6 +180,16 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 			return refuse(reasonPurchaseCheckout, "the checkout can't be a purchase ("+err.Error()+"); nothing was bought")
 		}
 		h.logger.ErrorContext(ctx, "proposals: purchase case not opened", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
+		return refuse(reasonPurchaseCase, "KIFF couldn't open this purchase's case; nothing was bought")
+	}
+	// The checkout planque signed is kept with the case: the case's pay
+	// carries it back to planque verbatim (purchase.PayArg).
+	checkout, err := purchase.CheckoutOf(b)
+	if err == nil {
+		err = po.cases.KeepCheckout(ctx, id.Tenant, row.Case.CaseID, row.Case.Version, checkout)
+	}
+	if err != nil {
+		h.logger.ErrorContext(ctx, "proposals: purchase checkout not kept", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
 		return refuse(reasonPurchaseCase, "KIFF couldn't open this purchase's case; nothing was bought")
 	}
 	o := &openedCase{row: row}

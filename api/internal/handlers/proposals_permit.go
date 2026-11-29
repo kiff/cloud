@@ -31,6 +31,7 @@ const (
 	reasonPermitSubstituted   = "permit_target_mismatch"
 	reasonPermitParameters    = "permit_parameters_mismatch"
 	reasonPurchaseCard        = "purchase_card_refused"
+	reasonPurchasePay         = "purchase_pay_refused"
 	reasonPermitNotConsumed   = "permit_not_consumed"
 	reasonPermitRequired      = "permit_required"
 	reasonPermitBindingLate   = "permit_binding_late"
@@ -200,6 +201,17 @@ func (h *ProposalsHandler) permitGate(ctx context.Context, id auth.Identity, pro
 			return refuse(outcomeBlocked, reasonPurchaseCard, why)
 		}
 	}
+	// A case's pay: a browse_pay that carries a purchase is signed only
+	// when that purchase is exactly the case's (purchase.AllowsPay): its
+	// lease and holder, amount, currency, shop, digest, checkout, delivery
+	// and issued card. Any other is refused, never trimmed.
+	if target.Tool == purchase.ToolBrowsePay {
+		if raw, ok := purchaseArgOf(req.Arguments); ok {
+			if why := h.purchasePayRefusal(ctx, id.Tenant, raw); why != "" {
+				return refuse(outcomeBlocked, reasonPurchasePay, why)
+			}
+		}
+	}
 	// The binding is checked before anything is written, under the
 	// operation's lock (decide): an operation the Card already decided
 	// without a binding (held while its tool was sealed, say) is never
@@ -312,6 +324,42 @@ func validAgentRun(run string) bool {
 }
 
 // purchaseCardRefusal says why issue_card's arguments get no permit, or "".
+// purchaseArgOf is a pay's purchase argument, if its arguments carry one
+// (any value, null included: carrying the key is asking to execute a case).
+func purchaseArgOf(args json.RawMessage) (json.RawMessage, bool) {
+	var a map[string]json.RawMessage
+	if json.Unmarshal(args, &a) != nil {
+		return nil, false
+	}
+	raw, ok := a["purchase"]
+	return raw, ok
+}
+
+// purchasePayRefusal is why a pay's purchase argument isn't its case's, or "".
+func (h *ProposalsHandler) purchasePayRefusal(ctx context.Context, tenant string, raw json.RawMessage) string {
+	const refused = "a pay carries a purchase only as KIFF built it for the case it approved and is executing, under that execution's lease, within its time; nothing was sent"
+	if h.purchases == nil {
+		return "this KIFF deployment executes no purchases"
+	}
+	var a struct {
+		Lease struct {
+			Case    string `json:"case"`
+			Version int    `json:"version"`
+		} `json:"lease"`
+	}
+	if json.Unmarshal(raw, &a) != nil || a.Lease.Case == "" || a.Lease.Version <= 0 {
+		return refused
+	}
+	r, checkout, err := h.purchases.Pay(ctx, tenant, a.Lease.Case, a.Lease.Version)
+	if err != nil {
+		return refused
+	}
+	if err := purchase.AllowsPay(r, checkout, raw, time.Now()); err != nil {
+		return refused
+	}
+	return ""
+}
+
 func (h *ProposalsHandler) purchaseCardRefusal(ctx context.Context, tenant string, args json.RawMessage) string {
 	if h.purchases == nil {
 		return "this KIFF deployment makes no purchase cards"

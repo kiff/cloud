@@ -203,6 +203,8 @@ type ProposalsHandler struct {
 // purchaseCases is the purchase store as the permit gate reads it.
 type purchaseCases interface {
 	Latest(ctx context.Context, tenant, caseID string) (purchase.Row, error)
+	// Pay is a case version with the checkout planque signed for it.
+	Pay(ctx context.Context, tenant, caseID string, version int) (purchase.Row, json.RawMessage, error)
 }
 
 // WithProposalsPurchases lets issue_card's permit be checked against the
@@ -1158,6 +1160,11 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 		if b.Tool == purchase.ToolIssueCard {
 			// permitGate checked it's the exact case KIFF approved and is
 			// executing: that case's decision is the owner's one decision.
+			ctx = withPurchaseDecided(ctx)
+		}
+		if _, ok := purchaseArgOf(req.Permit.Arguments); ok && b.Tool == purchase.ToolBrowsePay {
+			// The same for the case's pay: permitGate checked its purchase is
+			// exactly the case's, under the lease KIFF took.
 			ctx = withPurchaseDecided(ctx)
 		}
 	} else if resp, stop := h.permitRequired(ctx, id, prop, spec); stop {

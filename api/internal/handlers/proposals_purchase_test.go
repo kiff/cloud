@@ -23,11 +23,15 @@ import (
 )
 
 type oneCase struct {
-	row purchase.Row
-	err error
+	row      purchase.Row
+	checkout json.RawMessage
+	err      error
 }
 
 func (o oneCase) Latest(context.Context, string, string) (purchase.Row, error) { return o.row, o.err }
+func (o oneCase) Pay(context.Context, string, string, int) (purchase.Row, json.RawMessage, error) {
+	return o.row, o.checkout, o.err
+}
 
 func contractRow(t *testing.T, state string, until time.Time) purchase.Row {
 	t.Helper()
@@ -78,6 +82,58 @@ func TestIssueCardsPermitIsOnlyForTheExecutingCase(t *testing.T) {
 	}
 	if why := h.purchaseCardRefusal(ctx, "t_acme", json.RawMessage(`{"case":{}}`)); why == "" {
 		t.Error("no case id: allowed")
+	}
+}
+
+// A case's pay that carries a purchase is signed only when that purchase is
+// exactly the one KIFF builds for the executing case: built by anyone with
+// another case, card, amount or shop, or matching a live case without its
+// lease, or before the lease (the first pay), it's refused, not trimmed.
+func TestACasesPayIsSignedOnlyWithItsOwnPurchase(t *testing.T) {
+	ctx := context.Background()
+	until := time.Now().Add(10 * time.Minute)
+	row := contractRow(t, purchase.StateExecuting, until)
+	row.IssuedCard = "ic_case"
+	checkout := json.RawMessage(`{"lines":[],"total":"84.20","currency":"EUR"}`)
+	p, err := purchase.PayArg(row, checkout, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	good, _ := json.Marshal(p)
+	h := &ProposalsHandler{purchases: oneCase{row: row, checkout: checkout}}
+	if why := h.purchasePayRefusal(ctx, "t_acme", good); why != "" {
+		t.Fatalf("the case's own: %s", why)
+	}
+	edited := func(edit func(*purchase.PayPurchase)) json.RawMessage {
+		q := p
+		edit(&q)
+		b, _ := json.Marshal(q)
+		return b
+	}
+	for name, arg := range map[string]json.RawMessage{
+		"another case's card": edited(func(q *purchase.PayPurchase) { q.CardID = "ic_other" }),
+		"another amount":      edited(func(q *purchase.PayPurchase) { q.Lease.Amount++ }),
+		"another shop":        edited(func(q *purchase.PayPurchase) { q.Lease.Host = "evil.example" }),
+		"not the lease's holder, fields otherwise the case's": edited(func(q *purchase.PayPurchase) { q.Lease.Holder = "taf_call" }),
+		"null":     json.RawMessage(`null`),
+		"no lease": json.RawMessage(`{"card_id":"ic_case"}`),
+	} {
+		if why := h.purchasePayRefusal(ctx, "t_acme", arg); why == "" {
+			t.Errorf("%s: signed", name)
+		}
+	}
+	// Before the lease (the first pay): approved, not executing.
+	approved := row
+	approved.State, approved.LeaseHolder = purchase.StateApproved, ""
+	if why := (&ProposalsHandler{purchases: oneCase{row: approved, checkout: checkout}}).purchasePayRefusal(ctx, "t_acme", good); why == "" {
+		t.Error("before the lease: signed")
+	}
+	if why := (&ProposalsHandler{}).purchasePayRefusal(ctx, "t_acme", good); why == "" {
+		t.Error("no purchase store: signed")
+	}
+	// A pay carrying purchase is never opened as a new case's pay.
+	if _, ok := purchaseArgOf(json.RawMessage(`{"url":"https://shop.example/pay","ref":"e1","purchase":null}`)); !ok {
+		t.Error("a purchase key with null isn't seen")
 	}
 }
 
