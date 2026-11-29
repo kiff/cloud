@@ -66,13 +66,26 @@ func (c *Client) PurchaseCard(ctx context.Context, key, caseID string, version i
 	return c.purchase(ctx, key, caseID, "card", map[string]any{"version": version, "holder": holder, "card_id": card}, http.StatusNoContent, nil)
 }
 
-// PurchasePay is the purchase argument KIFF built for the case's pay.
-func (c *Client) PurchasePay(ctx context.Context, key, caseID string, version int, holder string) (json.RawMessage, error) {
-	var out struct {
-		Purchase json.RawMessage `json:"purchase"`
-	}
+// PurchaseCall is a call KIFF minted from the case: its exact arguments and
+// its one permit.
+type PurchaseCall struct {
+	Arguments json.RawMessage `json:"arguments"`
+	Permit    string          `json:"permit"`
+}
+
+// PurchaseCardPermit is the case's issue_card call, minted by KIFF.
+func (c *Client) PurchaseCardPermit(ctx context.Context, key, caseID string, version int, holder string) (PurchaseCall, error) {
+	var out PurchaseCall
+	err := c.purchase(ctx, key, caseID, "card-permit", map[string]any{"version": version, "holder": holder}, http.StatusOK, &out)
+	return out, err
+}
+
+// PurchasePay is the case's executing pay, minted by KIFF: the whole
+// arguments, {url, ref, planque_op, purchase}, and its permit.
+func (c *Client) PurchasePay(ctx context.Context, key, caseID string, version int, holder string) (PurchaseCall, error) {
+	var out PurchaseCall
 	err := c.purchase(ctx, key, caseID, "pay", map[string]any{"version": version, "holder": holder}, http.StatusOK, &out)
-	return out.Purchase, err
+	return out, err
 }
 
 // PurchaseSubmitted records the assignment planque-pay answered.
