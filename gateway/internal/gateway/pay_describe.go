@@ -43,6 +43,10 @@ const PurchaseArg = "purchase"
 // planque, so it was refused, never decided.
 const ReasonPayNotDescribed = "pay_not_described"
 
+// ReasonPurchaseNotExecuted: an approved purchase whose execution stopped
+// before its pay was sent (no lease, card or pay permit): nothing was paid.
+const ReasonPurchaseNotExecuted = "purchase_not_executed"
+
 // describesPay says t's call is a relay's pay the gateway describes first.
 func (g *Gateway) describesPay(t Tool) bool {
 	return g.Purchases && t.UpstreamTool == payTool && t.needsPermit()

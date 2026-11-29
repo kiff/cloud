@@ -322,10 +322,13 @@ type Gateway struct {
 	// Purchases: a relay's pay is described first, so KIFF opens its
 	// purchase's case from planque's signed checkout (KIFF_PURCHASES=on).
 	Purchases bool
-	API       API
-	Catalog   Catalog
-	Store     Store
-	Forward   Forwarder
+	// PurchasePulls are when a submitted pay's answer is pulled from planque;
+	// nil, DefaultPurchasePulls.
+	PurchasePulls []time.Duration
+	API           API
+	Catalog       Catalog
+	Store         Store
+	Forward       Forwarder
 	// Credentials is nil when no tool has a stored credential.
 	Credentials Credentials
 	// AppURL absolutizes Needs you links (https://app.kiff.dev).
@@ -1108,6 +1111,11 @@ func (a *agent) decided(ctx context.Context, t Tool, in invocation.Invocation, p
 	}
 	switch d.Outcome {
 	case "allowed":
+		if a.g.describesPay(t) && d.Purchase != nil {
+			// A pay that decided a purchase's case is executed from the case,
+			// never sent as the taf wrote it (purchase_exec.go).
+			return a.executePurchase(ctx, t, in, from, *d.Purchase)
+		}
 		return a.forward(ctx, t, in, from, body, d)
 	case "approved_no_room":
 		// Keep the operation held, with its original arguments and binding.
