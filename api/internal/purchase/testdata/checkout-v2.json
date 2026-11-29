@@ -1,7 +1,7 @@
 {
   "note": "planque/checkout/v2 test vector: block is valid at now for pay; each of refused is signed validly and refused for its why. A line's price is the line's total (the row's last amount), so lines add up to total. Signed bytes are label, 0x00, JCS(block); sig is raw r||s, base64url; spki is the test key's public half. Test data only.",
   "label": "planque/checkout/v2",
-  "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEoyokrI8SxixV8fbt7KForSjalnot-9FcayaEiLEwj38e9Zvt7Tqh2AWfCjtd3WKkKWfKq1QApjD4A8kTpqsbaQ",
+  "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE4ZHVRVX9SIpdM6hFErAj-CEwkqTwtn86LZ7zq4qtFSY3ge7Vj5CmgUK2BOr19yPtTOTEYYUqxvWG31Kbobt3AA",
   "now": "2026-11-29T10:05:00Z",
   "pay": {
     "tenant": "tnt_vector",
@@ -50,7 +50,7 @@
     "expires": "2026-11-29T10:15:00Z",
     "nonce": "q83vEjRWeJCrze8SNFZ4kA"
   },
-  "sig": "HcXiRJ42eE0KSXneub7bMsS-i64rghzQ3MTWwaYVaXLUs50LEnwjrxSAuS_W4GUSbLk69AYvE4B67l7Z_IFAkw",
+  "sig": "v2S-yKyfVC_YIkekfJbQKc0YaAETBuZPJ99I03OP4FLW2bYo_rk8Lu9FlfWygQ8wdLPeZqATuYgRp-_9JlFH6Q",
   "bytes_b64": "cGxhbnF1ZS9jaGVja291dC92MgB7ImN1cnJlbmN5IjoiRVVSIiwiZGVsaXZlcnkiOnsiY2l0eSI6IlBhcmlzIiwiY291bnRyeSI6IkZSIiwibGluZTEiOiIxIFRlc3QgU3RyZWV0IiwibGluZTIiOiIiLCJuYW1lIjoiVGVzdCBQZXJzb24iLCJwb3N0YWxfY29kZSI6Ijc1MDAxIiwicmVnaW9uIjoiIn0sImV4cGlyZXMiOiIyMDI2LTExLTI5VDEwOjE1OjAwWiIsImdyYW50IjoiZ3J0X3ZlY3RvciIsImxpbmVzIjpbeyJpdGVtIjoiQmx1ZSBwZW4iLCJwcmljZSI6IjEyLjAwIiwicXVhbnRpdHkiOjJ9XSwibWVyY2hhbnQiOnsiY291bnRyeSI6IkZSIiwibmFtZSI6IlNob3AgRXhhbXBsZSJ9LCJub25jZSI6InE4M3ZFalJXZUpDcnplOFNORlo0a0EiLCJvcCI6Im9wX3ZlY3Rvcl9wYXkiLCJyZWFkX2F0IjoiMjAyNi0xMS0yOVQxMDowMDowMFoiLCJyZWYiOiJwbGFjZSIsInNjYWxlIjoyLCJzaXRlIjoic2hvcC5leGFtcGxlIiwic2l0ZV9kb21haW4iOiJzaG9wLmV4YW1wbGUiLCJ0ZW5hbnQiOiJ0bnRfdmVjdG9yIiwidG90YWwiOiIxMi4wMCIsInRvdGFsX21pbm9yIjoxMjAwLCJ1cmwiOiJodHRwczovL3Nob3AuZXhhbXBsZS9jaGVja291dCIsInYiOiJwbGFucXVlL2NoZWNrb3V0L3YyIn0=",
   "refused": [
     {
@@ -94,7 +94,7 @@
         "url": "https://shop.example/checkout",
         "v": "planque/checkout/v2"
       },
-      "sig": "fW7Xeb0LFmm98HSI1f9BkT75OTcQgyhFsMyB0c3-sXUsvKceMvcLKC5T1XhybWWk92MGK97LMX1sX1g5tPoLNA"
+      "sig": "58QFdFKs3svbwEMGR2MGNphbONddNzO_CctNFsTq1HjUWFIfbh3BVOXukRlKQ9-I-cE4w46yqmCjxRCFAFDnqA"
     },
     {
       "name": "eur_scale_0",
@@ -137,7 +137,7 @@
         "url": "https://shop.example/checkout",
         "v": "planque/checkout/v2"
       },
-      "sig": "yYMr8lAiZbgq04nJg51h-lU5SH2KtnjnBDHXzd8MjekJGZwrVwpbi0ia45rOkWngH3-Wo9p17OwCUXSe5Dd2DQ"
+      "sig": "sLI7ze4hpQ9iyXqn68z-_DlxI0MWApL8u1gqmNLajsGs-0A_HjWAW_RFhUSM9u-kX_WrZIQdcCIRPIZglPnWtg"
     },
     {
       "name": "total_minor_off_total",
@@ -180,7 +180,7 @@
         "url": "https://shop.example/checkout",
         "v": "planque/checkout/v2"
       },
-      "sig": "IWk86eykbhfy_Q5n2MDDysEvSVXsoLUKAHzCNJWphKSKcjFMB2CsP50-rt8Uo0uwTKtr5BdY-CqMdsEvOF6KtQ"
+      "sig": "gM0HNvTJAx9FXg_RazwsZWIlS-5rzMcp6TWCjKzRIOMlysddYBMHbTu0hZTvhvXTdYL2xh1SqHeaoPYPtVwKUg"
     },
     {
       "name": "expired",
@@ -223,7 +223,7 @@
         "url": "https://shop.example/checkout",
         "v": "planque/checkout/v2"
       },
-      "sig": "KdmQnp00d_CKFGMQaGVs3PRTxV5ZtsTCNbR-YCAS0K0xSobmlBxwsX0qnD2zdj2EftvofkOoVBkGOZaNMGpm8w"
+      "sig": "XIC_qGTrHN-U7NyKPKumjFqiBIBmzINQkSS47h9tDVFaWezaBHr6Tv0mTnGATbzafTTDlc5Vx_jlKLbIMBQlYw"
     },
     {
       "name": "expires_past_15_minutes",
@@ -266,7 +266,7 @@
         "url": "https://shop.example/checkout",
         "v": "planque/checkout/v2"
       },
-      "sig": "WEM2S62GzebwbaUn1-wYkyjKp_-eXg1t7gc9bd8gaWFNP9PL8t4DxyxTLYuQp9Bnmq7CN9i29oMbfxXAQXR6AQ"
+      "sig": "qFjw_ajB8vjWjmcNlD2tPHArDiWf30qKyWB2MoFYLb3zv7Kyp_0rtKEEuG-PZ9YLdykJVc2YfYif3bQ0iGgR5A"
     },
     {
       "name": "nonce_not_22",
@@ -309,7 +309,7 @@
         "url": "https://shop.example/checkout",
         "v": "planque/checkout/v2"
       },
-      "sig": "FfYvTNgAaTTPoVTzY-dDCdXjQy4V66cQTreQdemN8b2R8rVW276VhaIlerkdyv0s4YtZTYvr0a4AZgf8VQy4ZQ"
+      "sig": "tf6rZmiP-P15CwGVJsYxE1QZVmHDulZb0rwAaZULH268zD41ZN2mUMBqq7Dcbl94n3Aw8bcEWiKCoA7laf4rAA"
     },
     {
       "name": "site_domain_not_the_hosts",
@@ -352,7 +352,7 @@
         "url": "https://shop.example/checkout",
         "v": "planque/checkout/v2"
       },
-      "sig": "vvwjicOuHBw2FNtK-tXl1RitSipxReR6pF1NtDlteBaF6peDruYeYqHhzfZVj5bmta1JMXPrcTRkJInfjP5bBg"
+      "sig": "vSNO_tlyKIZcQKuOGV-5jmIaIqhqy93c-bxXkPuo6OAH3MVuLb-TpGpCMCMhYH1RsB959SElW4Wh6sE5vYCTlw"
     },
     {
       "name": "another_url",
@@ -395,7 +395,7 @@
         "url": "https://shop.example/checkout?step=2",
         "v": "planque/checkout/v2"
       },
-      "sig": "gpXERi6Fk76ooTGJbKctXMrrYa4U7PBNyBZLOQVow5z0ZZZIQIQpS1WSfw-6106W-hfPOWe_95C_WM-jjcHMBw"
+      "sig": "EyNl3nQasAhTJS1Y8QohfSE2TQmbq11LYc3A0LGXBs6SpDtUV2VP2B_Pxr8OMN3qvfu7j7m2c1oo3Z2DMNsRRw"
     },
     {
       "name": "v1_decimal_total",
@@ -433,7 +433,7 @@
         "url": "https://shop.example/checkout",
         "v": "planque/checkout/v1"
       },
-      "sig": "92OhXhrFQRRfkIppQNu30byTpOjIkSiKnJ4lSRfjW229Hj-7zWc9Y0tunfVD5VyAih6h_6KFEQYdFDpjhg7ayg"
+      "sig": "W6_OrKkdbxGS2_gPDAAPElxbd_rOkzjKsIAZaSzGq2cC062Ob-NS5-ad3AUGzC63E8NiY_C3kOoVR2zO84yZmw"
     },
     {
       "name": "v2_block_under_v1_label",
@@ -476,7 +476,7 @@
         "url": "https://shop.example/checkout",
         "v": "planque/checkout/v2"
       },
-      "sig": "k8eWF5CmNo0iihs3ScMHyvCOwykNZIRX_GnMVcJGUkmh4i70T_uUwosXSG8f161W-l54OdO9NCEA77N6vkRqYQ"
+      "sig": "x12T23r47Hz1wBhif8Sij5T1_MLM1rTVWkRWAZfPSpuz5QchW8-yUnVTydkmGwP9TAlsj_Ap9UD6ftRwSDPsEA"
     },
     {
       "name": "v1_block_under_v2_label",
@@ -514,7 +514,32 @@
         "url": "https://shop.example/checkout",
         "v": "planque/checkout/v1"
       },
-      "sig": "VV1rClbB6GPmzSXhc49T-VhnlR9M0abR6lo0HfoTAb9IThQrn6xUxYoWglrE9ZHTy8RMezEW6dxyrXdsU0fUKQ"
+      "sig": "cMPmYLShf5DLcPg80bBbaO8XO8yJWjVVBEOAxRLkltVoqebhHfJ_xEAn4eadzjmQaqh0nvb8aFkxUGfrXuaJLQ"
     }
-  ]
+  ],
+  "describe_ops": {
+    "valid": [
+      "op_vector_pay:describe",
+      "op_vector_pay:describe:2",
+      "op_vector_pay:describe:10",
+      "op_vector_pay:describe:9999"
+    ],
+    "refused": [
+      "op_vector_pay",
+      "op_vector_pay:describe:",
+      "op_vector_pay:describe:1",
+      "op_vector_pay:describe:0",
+      "op_vector_pay:describe:02",
+      "op_vector_pay:describe:10000",
+      "op_vector_pay:describe:x",
+      "op_vector_pay:describe:2:3",
+      "op_vector_pay:describe:-2",
+      "op_vector_pay:describe:dn7n542x4ow0",
+      "op_vector_pay:describe 2",
+      "op_vector_pay:open",
+      "op_vector_payx:describe",
+      "other_op:describe",
+      ":describe"
+    ]
+  }
 }

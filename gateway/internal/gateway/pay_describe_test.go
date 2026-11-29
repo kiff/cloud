@@ -2,12 +2,14 @@ package gateway_test
 
 import (
 	"encoding/json"
+	"os"
 	"slices"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/kiff/cloud/gateway/internal/gateway"
+	"github.com/kiff/cloud/gateway/internal/invocation"
 )
 
 var browsePayTool = gateway.Tool{Name: "browse_pay", Description: "Pay a checkout",
@@ -208,4 +210,47 @@ func toStrings(v any) []string {
 func asSlice(v any) []any {
 	s, _ := v.([]any)
 	return s
+}
+
+// The describes KIFF names are the ones planque takes: every id the counter can produce, the first describe and n
+// from 2 to invocation.MaxDescribes, against the describe_ops of planque's v2 vector (mirrored byte for byte in
+// apps/api): each of its valid ids is one KIFF makes, none of its refused ones is, and the next n after the cap is
+// refused.
+// Category: authority
+// Attack: a late release KIFF describes under a name planque refuses, so no held pay is ever sent late; or one planque
+// would take for another pay
+func TestKIFFsDescribesArePlanquesDescribeOps(t *testing.T) {
+	raw, err := os.ReadFile("../../../api/internal/purchase/testdata/checkout-v2.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var v struct {
+		Pay struct {
+			Op string `json:"op"`
+		} `json:"pay"`
+		DescribeOps struct {
+			Valid   []string `json:"valid"`
+			Refused []string `json:"refused"`
+		} `json:"describe_ops"`
+	}
+	if err := json.Unmarshal(raw, &v); err != nil || v.Pay.Op == "" || len(v.DescribeOps.Valid) == 0 || len(v.DescribeOps.Refused) == 0 {
+		t.Fatalf("the vector's describe_ops: %v", err)
+	}
+	made := map[string]bool{}
+	for n := 1; n <= invocation.MaxDescribes; n++ {
+		made[gateway.DescribeID(v.Pay.Op, n)] = true
+	}
+	for _, id := range v.DescribeOps.Valid {
+		if !made[id] {
+			t.Errorf("planque takes %q, which KIFF never names", id)
+		}
+	}
+	for _, id := range v.DescribeOps.Refused {
+		if made[id] {
+			t.Errorf("KIFF names %q, which planque refuses", id)
+		}
+	}
+	if past := gateway.DescribeID(v.Pay.Op, invocation.MaxDescribes+1); !slices.Contains(v.DescribeOps.Refused, past) {
+		t.Errorf("the n after KIFF's cap, %q, isn't one planque refuses", past)
+	}
 }

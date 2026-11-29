@@ -1080,7 +1080,7 @@ func (a *agent) first(ctx context.Context, t Tool, in invocation.Invocation, par
 	// A pay is described before it's decided: its case is built from
 	// planque's read of the checkout (pay_describe.go).
 	if a.g.describesPay(t) {
-		block, why := a.describePay(ctx, t, in, "")
+		block, why := a.describePay(ctx, t, in, 1)
 		if why != "" {
 			return a.payNotDescribed(ctx, in, from, why)
 		}

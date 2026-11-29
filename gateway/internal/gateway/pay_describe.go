@@ -47,7 +47,7 @@ func (g *Gateway) describesPay(t Tool) bool {
 
 // describePay gets planque's signed checkout block for the pay in, or why it
 // can't be had: then the pay is refused, and nothing is decided or bought.
-func (a *agent) describePay(ctx context.Context, t Tool, in invocation.Invocation, again string) (json.RawMessage, string) {
+func (a *agent) describePay(ctx context.Context, t Tool, in invocation.Invocation, n int) (json.RawMessage, string) {
 	var args struct {
 		URL string `json:"url"`
 		Ref string `json:"ref"`
@@ -55,12 +55,7 @@ func (a *agent) describePay(ctx context.Context, t Tool, in invocation.Invocatio
 	if json.Unmarshal(in.Arguments, &args) != nil || args.URL == "" || args.Ref == "" {
 		return nil, "a pay names its checkout's page and the control it clicks"
 	}
-	// A describe again (a held pay whose block expired) is its own decision,
-	// under its own permit: "<call>:describe:<n>", n counted on the call from 2.
-	id := in.Key + ":describe"
-	if again != "" {
-		id += ":" + again
-	}
+	id := DescribeID(in.Key, n)
 	// checkout_describe binds the describe in its permit: planque's describe
 	// requires it equal to the header, and a planque without one refuses it
 	// as an argument it doesn't know, so a describe is never run as a pay.
@@ -125,6 +120,17 @@ func (a *agent) describePay(ctx context.Context, t Tool, in invocation.Invocatio
 	return out.Structured.Block, ""
 }
 
+// DescribeID names a pay's nth describe, each its own decision under its own
+// permit: the first "<call>:describe", each describe again (a held pay whose
+// block expired) "<call>:describe:<n>", n counted on the call from 2 to
+// invocation.MaxDescribes. planque takes exactly these.
+func DescribeID(call string, n int) string {
+	if n <= 1 {
+		return call + ":describe"
+	}
+	return call + ":describe:" + strconv.Itoa(n)
+}
+
 // payNotDescribed refuses a pay whose checkout couldn't be read back.
 func (a *agent) payNotDescribed(ctx context.Context, in invocation.Invocation, from []invocation.State, why string) (json.RawMessage, error) {
 	return a.finish(ctx, in.Key, from, invocation.StateRefused, invocation.Update{
@@ -175,7 +181,7 @@ func (a *agent) heldPayBlock(ctx context.Context, t Tool, in invocation.Invocati
 	if err != nil {
 		return nil, "KIFF couldn't count the read of the checkout for this pay"
 	}
-	block, why := a.describePay(ctx, t, in, strconv.Itoa(n))
+	block, why := a.describePay(ctx, t, in, n)
 	if why != "" {
 		return nil, why
 	}
