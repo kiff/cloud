@@ -165,7 +165,7 @@ func ruleClassBy(t ClassedTool) (Class, bool) {
 	// Unknown is closed (universal classes, step 6): a write whose name has
 	// no verb any rule knows, and nothing else raised it, is irreversible.
 	unknown := false
-	if t.Universal && c == ClassWrite && classRank[op] <= classRank[ClassWrite] && !hasPrefix(decisive, allVerbs(true)) {
+	if t.Universal && c == ClassWrite && classRank[op] <= classRank[ClassWrite] && !hasPrefix(decisive, allVerbs(true)) && !namedAny(decisive, browseWrites) && !namedAs(decisive, browseRead) {
 		c, unknown = ClassIrreversible, true
 	}
 	return worse(c, op), unknown
@@ -180,6 +180,11 @@ func nameClass(t ClassedTool, n string) Class {
 	// A tool its vendor marks destructive is never a read, whatever its
 	// other hint says.
 	if t.ReadOnly && !t.Destructive && (hasPrefix(n, readVerbs) || (t.Universal && hasPrefix(n, universalReadVerbs))) {
+		return ClassRead
+	}
+	// A browser's re-read of the page already open: a read with planque's read_only, by its own name, never by a
+	// browse_ prefix (which would let browse_act or browse_pay in if one were ever marked read-only by mistake).
+	if t.ReadOnly && !t.Destructive && namedAs(n, browseRead) {
 		return ClassRead
 	}
 	c := ClassWrite
@@ -254,6 +259,29 @@ var (
 		"assign_", "unassign_", "copy_", "duplicate_", "restore_", "insert_", "append_", "replace_", "save_", "write_", "draft_", "upsert_",
 		"tag_", "untag_", "label_", "unlabel_", "link_", "unlink_", "archive_", "unarchive_", "import_", "convert_", "generate_"}
 )
+
+// The browser tools named here (planque's browser@1): opening a page is a write, never a read, since a GET on a
+// shop can act (a cart-add, unsubscribe or confirm link), and the checkout page the same; re-reading the page already
+// open is a read with planque's read_only. Named, none falls to irreversible as unknown on the universal classes.
+// browse_act and browse_pay keep the rules' class (a write, unknown on the universal classes; money by _pay).
+var (
+	browseWrites = []string{"browse_open", "browse_checkout"}
+	browseRead   = "browse_read"
+)
+
+// namedAs says whether a tool's name is name itself or name with its connection's suffix (browse_open_aaa1).
+func namedAs(n, name string) bool {
+	return n == name || strings.HasPrefix(n, name+"_")
+}
+
+func namedAny(n string, names []string) bool {
+	for _, name := range names {
+		if namedAs(n, name) {
+			return true
+		}
+	}
+	return false
+}
 
 func hasPrefix(s string, ps []string) bool {
 	for _, p := range ps {

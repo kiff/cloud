@@ -52,6 +52,18 @@ func TestTheUniversalClasses(t *testing.T) {
 		{"delete_client", false, ClassDelete, ""},
 		{"GMAIL_SEND_EMAIL", false, ClassIrreversible, ""},
 		{"GMAIL_LIST_THREADS", true, ClassRead, ""},
+		// The browser tools, named: opening a page and the checkout page are writes, never unknown and closed; a re-read
+		// of the open page is a read only with planque's read_only. browse_act and browse_pay keep the rules' class.
+		{"browse_open", false, ClassWrite, ""},
+		{"browse_open_aaa1", false, ClassWrite, ""},
+		{"browse_open_aaa1", true, ClassWrite, ""},
+		{"browse_checkout_aaa1", false, ClassWrite, ""},
+		{"browse_read_aaa1", true, ClassRead, ""},
+		{"browse_read_aaa1", false, ClassWrite, ""},
+		{"browse_act_aaa1", true, ClassIrreversible, ClassByUnknown},
+		{"browse_pay_aaa1", false, ClassMoney, ""},
+		// Never a browse_ prefix: another browser-ish name is unknown as before.
+		{"browse_scroll_aaa1", true, ClassIrreversible, ClassByUnknown},
 	} {
 		if c, by := u(tc.name, tc.readOnly); c != tc.want || by != tc.by {
 			t.Errorf("%s (read-only %v): %s %q, want %s %q", tc.name, tc.readOnly, c, by, tc.want, tc.by)

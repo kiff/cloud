@@ -67,6 +67,14 @@ func TestTheRulesNeverMakeAReadOnAGuess(t *testing.T) {
 		{ClassedTool{Name: "export_contacts", ReadOnly: true}, ClassIrreversible},
 		{ClassedTool{Name: "INTERCOM_CREATE_DATA_EXPORT"}, ClassIrreversible},
 		{ClassedTool{Name: "create_message_forward"}, ClassIrreversible},
+		// The browser tools: opening a page or its checkout is a write, whatever planque marks; a re-read of the open
+		// page is a read only with read_only.
+		{ClassedTool{Name: "browse_open_aaa1", ReadOnly: true}, ClassWrite},
+		{ClassedTool{Name: "browse_checkout_aaa1", ReadOnly: true}, ClassWrite},
+		{ClassedTool{Name: "browse_read_aaa1", ReadOnly: true}, ClassRead},
+		{ClassedTool{Name: "browse_read_aaa1"}, ClassWrite},
+		{ClassedTool{Name: "browse_read_aaa1", ReadOnly: true, Destructive: true}, ClassIrreversible},
+		{ClassedTool{Name: "browse_pay_aaa1"}, ClassMoney},
 	} {
 		if got := Classify(c.in); got != c.want {
 			t.Errorf("%+v: %s, want %s", c.in, got, c.want)

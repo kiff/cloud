@@ -546,3 +546,135 @@ func TestTheUniversalClassesCarryOverOnlyUnknownToolsOnCardsSignedBefore(t *test
 		t.Fatal("a closed call reached its tool")
 	}
 }
+
+// The browser tools on the universal classes (the browse classes, named): opening a page, re-reading it and opening
+// a checkout are classed by name, through the gateway, permitGate and decide, sealed and relayed: browse_open and
+// browse_checkout are writes and browse_read a read with planque's read_only, so none is unknown and closed, and each
+// reaches its tool under a Card that grants it. browse_act, which no rule names, stays unknown and closed.
+func TestTheBrowserToolsAreClassedByNameSealedAndRelayed(t *testing.T) {
+	if os.Getenv("KIFF_E2E") != "1" {
+		t.Skip("set KIFF_E2E=1 (and KIFF_TEST_POSTGRES_URL) to run the end-to-end test")
+	}
+	dbURL := testdb.URL(t)
+	if dbURL == "" {
+		t.Skip("set " + testdb.EnvVar)
+	}
+	ctx := context.Background()
+	root, _ := filepath.Abs("../../..")
+	bins := t.TempDir()
+	apiBin := build(t, bins, filepath.Join(root, "api"), "cmd/api")
+	gwBin := build(t, bins, filepath.Join(root, "gateway"), "cmd/gateway")
+	toolBin := build(t, bins, filepath.Join(root, "gateway"), "cmd/testtool")
+
+	_, tenantID := newTenant(t, ctx, dbURL)
+	owner := "e2e-owner-" + strings.ToLower(tenantID)
+	direct, relay := freeAddr(t), freeAddr(t)
+	start(t, toolBin, nil, "http://"+direct+"/calls", "-addr", direct)
+	start(t, toolBin, nil, "http://"+relay+"/calls", "-addr", relay)
+	relayURL := "http://" + relay + "/v1/relay"
+
+	// On the universal classes since before the Card: nothing is carried over.
+	switchAt := time.Now().Add(-time.Hour).UTC()
+	apiAddr, gwAddr := freeAddr(t), freeAddr(t)
+	start(t, apiBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_AUTH_PROVIDER=stub", "KIFF_STUB_SUBJECTS=" + owner, "KIFF_DEMO_TENANT_ID=" + tenantID,
+		"KIFF_PERMIT_SIGNING_KEY=e2e-1:" + seed(), "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_K4_TENANTS=" + tenantID,
+		"KIFF_K4_UNIVERSAL=" + tenantID + "@" + switchAt.Format(time.RFC3339), "KIFF_LOG_FORMAT=text"}, "http://"+apiAddr+"/healthz", "-addr", apiAddr)
+	gwKeys := "e2e:" + base64.StdEncoding.EncodeToString(func() []byte { b := make([]byte, 32); _, _ = rand.Read(b); return b }())
+	start(t, gwBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_GATEWAY_CREDENTIAL_KEYS=" + gwKeys, "KIFF_API_URL=http://" + apiAddr,
+		"KIFF_GATEWAY_ALLOW_PRIVATE_TOOLS=true", "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_K4_UNIVERSAL=" + tenantID + "@" + switchAt.Format(time.RFC3339),
+		"KIFF_LOG_FORMAT=text"}, "http://"+gwAddr+"/healthz", "-addr", gwAddr)
+	api, gw := "http://"+apiAddr, "http://"+gwAddr
+
+	key := func(body map[string]any) string {
+		code, out := call(t, http.MethodPost, api+"/v1/keys", owner, body)
+		if code != http.StatusCreated && code != http.StatusOK {
+			t.Fatalf("mint key %v: %d %v", body, code, out)
+		}
+		return out["plaintext"].(string)
+	}
+	ownerKey := key(map[string]any{"label": "owner", "roles": []string{"admin"}})
+	connector := key(map[string]any{"label": "relay", "roles": []string{"connector"}})
+	agentKey := key(map[string]any{"label": "agent", "agent_id": "agt_b", "roles": []string{"gateway_agent"}})
+
+	// Sealed: the tool's own name is classed. Relayed: the vendor's name (planque's) is.
+	for name, c := range map[string]struct {
+		tool     string
+		readOnly bool
+	}{"open_direct": {"browse_open_aaa1", false}, "read_direct": {"browse_read_aaa1", true}, "checkout_direct": {"browse_checkout_aaa1", false}} {
+		if code, out := call(t, http.MethodPost, gw+"/v1/connections", ownerKey, map[string]any{"name": name, "url": "http://" + direct + "/", "tool": c.tool, "read_only": c.readOnly}); code != http.StatusCreated {
+			t.Fatalf("connect %s: %d %v", name, code, out)
+		}
+	}
+	for name, c := range map[string]struct {
+		vendor   string
+		readOnly bool
+	}{"open_relay": {"browse_open_aaa1", false}, "read_relay": {"browse_read_aaa1", true}, "act_relay": {"browse_act_aaa1", true}} {
+		if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, map[string]any{"name": name, "url": relayURL, "tool": "refund", "vendor_tool": c.vendor,
+			"read_only": c.readOnly, "mode": "verify", "audience": relayURL, "idempotency_argument": "idempotency_key", "app": "e2e"}); code != http.StatusCreated {
+			t.Fatalf("connect %s: %d %v", name, code, out)
+		}
+	}
+	names := []string{"open_direct", "read_direct", "checkout_direct", "open_relay", "read_relay", "act_relay"}
+	grants := []map[string]any{}
+	for _, n := range names {
+		grants = append(grants, map[string]any{"action": n})
+	}
+	card := map[string]any{"id": "card-b", "subject": "agt_b", "domain": "gateway", "grants": grants,
+		"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
+	if code, out := call(t, http.MethodPost, api+"/v1/me/mandates", owner, card); code != http.StatusCreated && code != http.StatusOK {
+		t.Fatalf("issue the Card: %d %v", code, out)
+	}
+
+	op := 0
+	callTool := func(name string) (bool, string) {
+		op++
+		args := map[string]any{"order": fmt.Sprintf("o-%d", op), "url": "https://shop.example/", "amount_eur": 1}
+		if strings.HasSuffix(name, "_relay") {
+			args["idempotency_key"] = fmt.Sprintf("op-b-%d", op)
+		}
+		code, out := call(t, http.MethodPost, gw+"/mcp", agentKey, map[string]any{"jsonrpc": "2.0", "id": op, "method": "tools/call",
+			"params": map[string]any{"name": name, "arguments": args}})
+		res, _ := out["result"].(map[string]any)
+		if code != http.StatusOK || res == nil {
+			t.Fatalf("%s: %d %v", name, code, out)
+		}
+		raw, _ := json.Marshal(res)
+		isErr, _ := res["isError"].(bool)
+		return !isErr, string(raw)
+	}
+	received := func(addr string) int {
+		resp, err := http.Get("http://" + addr + "/calls")
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		var calls struct{ Calls int }
+		_ = json.NewDecoder(resp.Body).Decode(&calls)
+		return calls.Calls
+	}
+
+	// Named, each runs on the Card that grants it, sealed and relayed: never unknown and closed.
+	for _, name := range []string{"open_direct", "read_direct", "checkout_direct"} {
+		if ok, text := callTool(name); !ok || strings.Contains(text, "mandate_category_closed") {
+			t.Fatalf("%s: %v %s", name, ok, text)
+		}
+	}
+	if got := received(direct); got != 3 {
+		t.Fatalf("the sealed browser tools reached their tool %d times, want 3", got)
+	}
+	for _, name := range []string{"open_relay", "read_relay"} {
+		if ok, text := callTool(name); !ok || strings.Contains(text, "mandate_category_closed") {
+			t.Fatalf("%s: %v %s", name, ok, text)
+		}
+	}
+	if got := received(relay); got != 2 {
+		t.Fatalf("the relayed browser tools reached their tool %d times, want 2", got)
+	}
+	// browse_act, which no rule names, is unknown and closed on the universal classes, read-only mark or not.
+	if ok, text := callTool("act_relay"); ok || !strings.Contains(text, "mandate_category_closed") {
+		t.Fatalf("browse_act wasn't closed: %v %s", ok, text)
+	}
+	if got := received(relay); got != 2 {
+		t.Fatal("a closed browse_act reached its tool")
+	}
+}
