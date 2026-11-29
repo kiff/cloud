@@ -34,6 +34,9 @@ func TestJudge(t *testing.T) {
 		{"submitted, early", Pulled{Outcome: "submitted"}, none, time.Minute, VerdictWait, ""},
 		{"submitted, late, money standing", Pulled{Outcome: "submitted"}, captured, time.Hour, VerdictAsk, ""},
 		{"unknown, late", Pulled{Outcome: "unknown"}, none, time.Hour, VerdictAsk, ""},
+		{"unknown, early: asked now", Pulled{Outcome: "unknown"}, none, time.Minute, VerdictAsk, ""},
+		{"never started, no money", Pulled{Outcome: "not_started"}, none, time.Minute, VerdictNotOrdered, ""},
+		{"never started, yet money stands, late", Pulled{Outcome: "not_started"}, authorized, time.Hour, VerdictAsk, ""},
 	}
 	for _, c := range cases {
 		got, ended := Judge(c.p, c.s, c.age, wait)

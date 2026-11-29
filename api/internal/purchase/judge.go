@@ -6,7 +6,10 @@ import "time"
 // (planque/purchase_result): the task's claim of what happened. It's never
 // the fact: Stripe's card events are.
 type Pulled struct {
-	Outcome  string // submitted, ordered, not_ordered, issuer_check, unknown
+	// submitted (running), not_started (no task claimed it in time, and none
+	// can now), ordered, not_ordered, issuer_check, or unknown (reported so,
+	// or the task ran out its life with no report)
+	Outcome  string
 	Last4    string
 	OrderRef string
 }
@@ -37,12 +40,15 @@ func Judge(p Pulled, s Settlement, age, wait time.Duration) (Verdict, string) {
 	switch {
 	case p.Outcome == "ordered" && money:
 		return VerdictOrdered, ""
-	case (p.Outcome == "not_ordered" || p.Outcome == "issuer_check") && !money:
+	case (p.Outcome == "not_ordered" || p.Outcome == "issuer_check" || p.Outcome == "not_started") && !money:
 		ended := ""
 		if p.Outcome == "issuer_check" {
 			ended = EndedIssuerCheck
 		}
 		return VerdictNotOrdered, ended
+	case p.Outcome == "unknown":
+		// planque has no answer and won't have one: the owner is asked now.
+		return VerdictAsk, ""
 	}
 	if age < wait {
 		return VerdictWait, ""
