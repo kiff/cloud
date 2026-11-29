@@ -337,6 +337,21 @@ func (s *Store) SetAccount(ctx context.Context, tenant, account string) error {
 	return err
 }
 
+// accountMatches says an issuer event from account (its top-level
+// "account", "" for the platform's own) is the tenant's, whose account is
+// recorded as stored: the same connected account, or, in the test phase
+// only, no account for a tenant recorded on the platform (PlatformAccount).
+// Nothing matches a tenant with none recorded.
+func (s *Store) accountMatches(stored, account string) bool {
+	switch stored {
+	case "":
+		return false
+	case PlatformAccount:
+		return !s.Live && account == ""
+	}
+	return stored == account
+}
+
 // KeepAccounts removes every tenant's connected account but those of keep:
 // the configuration is the only source of them, so an account dropped from
 // it is never answered for again. It says how many it removed.
@@ -483,13 +498,24 @@ func (h *Webhook) authorizationFinal(w http.ResponseWriter, r *http.Request, bod
 // second sees the first. Reports how many of KIFF's approved requests it
 // changed.
 func (s *Store) IssuerDeclined(ctx context.Context, account, card string, requests []string) (int64, error) {
-	if account == "" || len(requests) == 0 {
+	if len(requests) == 0 {
+		return 0, nil
+	}
+	// The platform's own event (no account) is read only in the test phase,
+	// for the card's tenant recorded on the platform (PlatformAccount).
+	if account == "" && (s.Live || card == "") {
 		return 0, nil
 	}
 	var n int64
 	err := pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
 		var tenant string
-		err := tx.QueryRow(ctx, `SELECT tenant_id FROM purchase.accounts WHERE account = $1`, account).Scan(&tenant)
+		var err error
+		if account == "" {
+			err = tx.QueryRow(ctx, `SELECT c.tenant_id FROM purchase.cases c JOIN purchase.accounts a ON a.tenant_id = c.tenant_id AND a.account = $2
+				WHERE c.issued_card = $1 LIMIT 1`, card, PlatformAccount).Scan(&tenant)
+		} else {
+			err = tx.QueryRow(ctx, `SELECT tenant_id FROM purchase.accounts WHERE account = $1`, account).Scan(&tenant)
+		}
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil
 		}

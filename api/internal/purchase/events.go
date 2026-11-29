@@ -70,7 +70,7 @@ func (s *Store) RecordMoney(ctx context.Context, e MoneyEvent) (Settlement, erro
 		}
 		c := r.Case
 		var account string
-		if err := tx.QueryRow(ctx, `SELECT account FROM purchase.accounts WHERE tenant_id = $1`, c.Tenant).Scan(&account); err != nil || account == "" || account != e.Account {
+		if err := tx.QueryRow(ctx, `SELECT account FROM purchase.accounts WHERE tenant_id = $1`, c.Tenant).Scan(&account); err != nil || !s.accountMatches(account, e.Account) {
 			return ErrOtherAccount
 		}
 		if _, err := tx.Exec(ctx, `INSERT INTO purchase.card_events (event_id, tenant_id, case_id, version, card, kind, authorization_id, amount, at)

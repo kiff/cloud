@@ -41,9 +41,19 @@ func (t Tenants) Allows(tenant string) bool {
 	return len(t) == 0 || t[tenant]
 }
 
+// PlatformAccount, as a tenant's entry in KIFF_PURCHASE_ACCOUNTS
+// ("tenant=platform"), is the issuer platform's own account: that tenant's
+// cards are issued on the platform, not on a connected account, so its
+// events carry no account. Only in the test phase, for a test tenant, while
+// the issuer can't yet issue on its connected accounts: in the live phase
+// it's never read (purchaseStore refuses it, and accountMatches matches
+// nothing for it), and it comes out once connected accounts can issue.
+const PlatformAccount = "platform"
+
 // ParseAccounts reads the tenants' issuing connected accounts
-// (KIFF_PURCHASE_ACCOUNTS: "tenant=acct_…", comma-separated). An entry that
-// isn't "tenant=account" is skipped and counted in bad.
+// (KIFF_PURCHASE_ACCOUNTS: "tenant=acct_…", or "tenant=platform",
+// comma-separated). An entry that isn't one of those is skipped and counted
+// in bad.
 func ParseAccounts(list string) (accounts map[string]string, bad int) {
 	accounts = map[string]string{}
 	for _, entry := range strings.Split(list, ",") {
@@ -53,7 +63,7 @@ func ParseAccounts(list string) (accounts map[string]string, bad int) {
 		}
 		tenant, account, ok := strings.Cut(entry, "=")
 		tenant, account = strings.TrimSpace(tenant), strings.TrimSpace(account)
-		if !ok || tenant == "" || !strings.HasPrefix(account, "acct_") {
+		if !ok || tenant == "" || (!strings.HasPrefix(account, "acct_") && account != PlatformAccount) {
 			bad++
 			continue
 		}
