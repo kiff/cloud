@@ -66,6 +66,7 @@ var pt = Words{
 		"mandate_withdrawn":                "Foi retirada antes de alguém responder.",
 		"mandate_per_action_exceeded":      "Ultrapassava o limite da Card para uma chamada.",
 		"mandate_limit_reached":            "Ultrapassava um dos totais da Card.",
+		"purchases_paused":                 "As compras estão suspensas por agora, por isso nada foi comprado.",
 		"mandate_resource_not_on_card":     "Incidia sobre algo que a Card não cobre.",
 		"mandate_unreadable_resource":      "O KIFF não conseguiu ler sobre o que incidia.",
 		"mandate_not_covered":              "Nenhuma Card cobre esta ferramenta.",
@@ -107,7 +108,7 @@ var pt = Words{
 		return fmt.Sprintf("a chamada não indica nenhum %s, e esta Card só se aplica aos %s que lista", param, param)
 	},
 	ResourceNotOnCard: func(param, value string) string {
-		return fmt.Sprintf("%s %q não é um dos que esta Card cobre", param, value)
+		return fmt.Sprintf("%s %+q não é um dos que esta Card cobre", param, value)
 	},
 	OverPerCall: func(draw, limit string) string {
 		return fmt.Sprintf("%s ultrapassa o limite de %s por chamada", draw, limit)

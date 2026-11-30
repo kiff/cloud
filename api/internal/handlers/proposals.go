@@ -39,6 +39,7 @@ import (
 	"github.com/kiff/cloud/api/internal/purchase"
 	"github.com/kiff/cloud/api/internal/runcontext"
 	"github.com/kiff/cloud/api/internal/stream"
+	"github.com/kiff/cloud/api/internal/switches"
 	"github.com/kiff/cloud/api/internal/tenant"
 	"github.com/kiff/cloud/api/internal/usage"
 )
@@ -133,6 +134,9 @@ type MeterLimits interface {
 }
 
 type ProposalsHandler struct {
+	// switches are the kill switches: with purchases off (or unread), no
+	// purchase starts, no case's card is made and no pay is sent.
+	switches    *switches.Reader
 	tenants     TenantRuntimeAccessor
 	tenantStore tenant.Store        // optional; guards erasing tenants on decide
 	drafts      agentdrafts.Store   // optional; a trial decided against a draft's Cards (kiff/tafs#107)

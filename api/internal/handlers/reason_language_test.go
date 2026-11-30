@@ -57,6 +57,10 @@ func TestEveryCallReasonHasWordsInEveryLanguage(t *testing.T) {
 	if got := callReasonIn("blocked", []string{"mandate_category_closed"}, "en"); got != "It's closed on your Card until you open it." {
 		t.Errorf("a closed category: %q", got)
 	}
+	// A purchase refused while purchases are switched off says why on its Activity row, in the reader's language.
+	if got := callReasonIn("blocked", []string{reasonPurchasesPaused}, "fr"); got != "Les achats sont suspendus pour le moment, donc rien n'a été acheté." {
+		t.Errorf("purchases paused, in French: %q", got)
+	}
 }
 
 func TestAHoldsReasonInSpanish(t *testing.T) {

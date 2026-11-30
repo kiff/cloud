@@ -18,6 +18,7 @@ import (
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/permit"
 	"github.com/kiff/cloud/api/internal/purchase"
+	"github.com/kiff/cloud/api/internal/switches"
 	"github.com/kiff/cloud/api/internal/words"
 	kiffproposal "github.com/kiff/kiff/pkg/kiff/proposal"
 )
@@ -77,6 +78,9 @@ type purchaseOpening struct {
 	// v2Only refuses a v1 block: once planque signs v2, a pay is counted only
 	// by a block that carries its own amount, expiry and nonce.
 	v2Only bool
+	// switches is the kill switches: with purchases switched off, no purchase
+	// starts. Nil: no switches (tests, no database).
+	switches *switches.Reader
 	// available says whether the account may have Cards that buy (its
 	// business's country, as the issuer verified it). Nil: not checked.
 	available PurchaseAvailability
@@ -105,6 +109,23 @@ func WithProposalsPurchaseOpening(cases PurchaseOpener, rules PurchaseRules, car
 			h.purchaseOpening = &purchaseOpening{cases: cases, rules: rules, cardFill: cardFill, verify: verifyPlanqueCheckout}
 		}
 	}
+}
+
+// WithProposalsSwitches gives purchase opening the kill switches: with
+// purchases switched off (or unread), no purchase starts.
+func WithProposalsSwitches(r *switches.Reader) ProposalsOption {
+	return func(h *ProposalsHandler) {
+		h.switches = r
+		if h.purchaseOpening != nil {
+			h.purchaseOpening.switches = r
+		}
+	}
+}
+
+// purchasesPaused says purchases are switched off, or the switches unread:
+// no case's card is made and no pay is sent while they are.
+func (h *ProposalsHandler) purchasesPaused(ctx context.Context) bool {
+	return h.switches != nil && !h.switches.On(ctx, switches.Purchases)
 }
 
 // PurchaseAvailability says whether an account may have Cards that buy:
@@ -165,7 +186,10 @@ const (
 	// reasonPurchaseDeliveryUnset: the Card that buys has no delivery
 	// address, so it buys nothing that ships.
 	reasonPurchaseDeliveryUnset = "purchase_delivery_unset"
-	reasonPurchaseCase          = "purchase_case"
+	// reasonPurchasesPaused: an operator switched purchases off (a kill
+	// switch, no deploy); nothing was bought.
+	reasonPurchasesPaused = "purchases_paused"
+	reasonPurchaseCase    = "purchase_case"
 	// reasonPurchaseOverCard: over a limit of the Card itself, so nothing is
 	// bought and nothing is held: the owner widens the Card to allow it.
 	reasonPurchaseOverCard = "purchase_over_card"
@@ -244,6 +268,11 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 	refuse := func(reason, msg string) (*openedCase, proposalResponse, bool) {
 		h.recordRejection(ctx, id, prop, outcomeBlocked, []string{reason})
 		return nil, proposalResponse{ProposalID: prop.ID, Outcome: string(outcomeBlocked), Reasons: []string{reason}, Message: msg}, true
+	}
+	// Purchases switched off, or the switches unread: none starts. Off is the
+	// safe side.
+	if po.switches != nil && !po.switches.On(ctx, switches.Purchases) {
+		return refuse(reasonPurchasesPaused, "purchases are paused right now; nothing was bought")
 	}
 	b, why := checkoutBlockOf(block, po.verify, po.v2Only)
 	if why == "" {

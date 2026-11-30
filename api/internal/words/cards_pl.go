@@ -12,7 +12,7 @@ func init() {
 		MoreAsksFirst: "; powyżej tego najpierw Cię zapyta",
 		ThenAsks:      ", potem Cię zapyta",
 		EachCallAsks:  "Każde wywołanie wymaga najpierw Twojej zgody",
-		CallCount:     func(n int64) string { return strconv.FormatInt(n, 10) + " " + plCalls(n) },
+		CallCount:     func(n int64) string { return pl.Count(n) + " " + plCalls(n) },
 		WindowAmount: map[string]string{"calendar_day": "łącznie dziennie", "rolling_24h": "w dowolnych 24 godzinach",
 			"rolling_1h": "w dowolnej godzinie", "rolling_7d": "w dowolnych 7 dniach", "lifetime": "łącznie"},
 		WindowCount: map[string]string{"calendar_day": "dziennie", "rolling_24h": "w dowolnych 24 godzinach",
@@ -29,7 +29,7 @@ func init() {
 			if limit == 1 {
 				of = "wywołania"
 			}
-			return "Ponad limit " + strconv.FormatInt(limit, 10) + " " + of + ": to byłoby " + ordinal + " wywołanie"
+			return "Ponad limit " + pl.Count(limit) + " " + of + ": to byłoby " + ordinal + " wywołanie"
 		},
 		OverForOneCall: func(amount, limit string) string {
 			return amount + " przekracza limit " + limit + " na jedno wywołanie"
@@ -44,7 +44,7 @@ func init() {
 			if calls == 1 {
 				return "1 z nich to wywołanie, które narzędzie odrzuciło. Liczy się, dopóki KIFF nie potwierdzi, że nic się nie stało."
 			}
-			return strconv.Itoa(calls) + " z nich to " + plCalls(int64(calls)) + ", które narzędzie odrzuciło. Liczą się, dopóki KIFF nie potwierdzi, że nic się nie stało."
+			return pl.Count(int64(calls)) + " z nich to " + plCalls(int64(calls)) + ", które narzędzie odrzuciło. Liczą się, dopóki KIFF nie potwierdzi, że nic się nie stało."
 		},
 		PendingNoUnit: func(calls int) string {
 			return "Część pochodzi z " + plRefused(calls) + ". Liczy się, dopóki KIFF nie potwierdzi, że nic się nie zmieniło."
@@ -59,6 +59,8 @@ func init() {
 		OpensDelete:       "Może usuwać",
 		OpensIrreversible: "Może robić to, czego nie da się cofnąć",
 		OnlyWhen:          func(arg, value string) string { return "tylko gdy " + arg + " to " + value + "" },
+		OnlyTo:            func(list string) string { return "tylko do: " + list },
+		OnlyOneOf:         func(arg, list string) string { return "tylko gdy " + arg + " to jedno z: " + list },
 		BuysAsks:          "Zakupy: pyta Cię za każdym razem",
 		BuysWithin:        "Kupuje w tych limitach bez pytania Cię",
 		PerPurchase:       func(amount string) string { return "do " + amount + " za zakup" },
@@ -68,18 +70,18 @@ func init() {
 			case n == 1:
 				return "1 zakup dziennie"
 			case n%10 >= 2 && n%10 <= 4 && (n%100 < 12 || n%100 > 14):
-				return "" + strconv.FormatInt(n, 10) + " zakupy dziennie"
+				return "" + pl.Count(n) + " zakupy dziennie"
 			}
-			return "" + strconv.FormatInt(n, 10) + " zakupów dziennie"
+			return "" + pl.Count(n) + " zakupów dziennie"
 		},
 		PurchasesAnHour: func(n int64) string {
 			switch {
 			case n == 1:
 				return "1 zakup w dowolnej godzinie"
 			case n%10 >= 2 && n%10 <= 4 && (n%100 < 12 || n%100 > 14):
-				return "" + strconv.FormatInt(n, 10) + " zakupy w dowolnej godzinie"
+				return "" + pl.Count(n) + " zakupy w dowolnej godzinie"
 			}
-			return "" + strconv.FormatInt(n, 10) + " zakupów w dowolnej godzinie"
+			return "" + pl.Count(n) + " zakupów w dowolnej godzinie"
 		},
 		AtShops:        func(list string) string { return "tylko te rodzaje sklepów: " + list + "" },
 		DeliversOnlyTo: func(address string) string { return "dostarcza tylko na adres: " + address },
@@ -109,5 +111,5 @@ func plRefused(n int) string {
 	if n == 1 {
 		return "1 wywołania, które narzędzie odrzuciło"
 	}
-	return strconv.Itoa(n) + " wywołań, które narzędzie odrzuciło"
+	return pl.Count(int64(n)) + " wywołań, które narzędzie odrzuciło"
 }

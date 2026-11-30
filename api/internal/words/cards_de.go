@@ -15,7 +15,7 @@ func init() {
 			if n == 1 {
 				return "1 Aufruf"
 			}
-			return strconv.FormatInt(n, 10) + " Aufrufe"
+			return de.Count(n) + " Aufrufe"
 		},
 		WindowAmount: map[string]string{"calendar_day": "insgesamt pro Tag", "rolling_24h": "in jedem Zeitraum von 24 Stunden",
 			"rolling_1h": "in jedem Zeitraum von einer Stunde", "rolling_7d": "in jedem Zeitraum von 7 Tagen", "lifetime": "insgesamt"},
@@ -29,7 +29,7 @@ func init() {
 			return limit + ": das wäre der " + ordinal + " für " + value
 		},
 		OverCalls: func(limit int64, ordinal string) string {
-			return "Über dem Limit von " + strconv.FormatInt(limit, 10) + " Aufrufen: das wäre der " + ordinal
+			return "Über dem Limit von " + de.Count(limit) + " Aufrufen: das wäre der " + ordinal
 		},
 		OverForOneCall: func(amount, limit string) string {
 			return amount + " liegt über dem Limit von " + limit + " pro Aufruf"
@@ -46,7 +46,7 @@ func init() {
 			if calls == 1 {
 				return "1 davon ist ein Aufruf, den das Tool abgelehnt hat. Er zählt, bis KIFF bestätigen kann, dass nichts passiert ist."
 			}
-			return strconv.Itoa(calls) + " davon sind Aufrufe, die das Tool abgelehnt hat. Sie zählen, bis KIFF bestätigen kann, dass nichts passiert ist."
+			return de.Count(int64(calls)) + " davon sind Aufrufe, die das Tool abgelehnt hat. Sie zählen, bis KIFF bestätigen kann, dass nichts passiert ist."
 		},
 		PendingNoUnit: func(calls int) string {
 			return "Ein Teil davon stammt aus " + deRefused(calls) + ". Er zählt, bis KIFF bestätigen kann, dass nichts bewegt wurde."
@@ -61,6 +61,8 @@ func init() {
 		OpensDelete:       "Darf löschen",
 		OpensIrreversible: "Darf tun, was sich nicht rückgängig machen lässt",
 		OnlyWhen:          func(arg, value string) string { return "nur wenn " + arg + " " + value + " ist" },
+		OnlyTo:            func(list string) string { return "nur an: " + list },
+		OnlyOneOf:         func(arg, list string) string { return "nur wenn " + arg + " eines davon ist: " + list },
 		BuysAsks:          "Kauft: fragt dich jedes Mal",
 		BuysWithin:        "Kauft innerhalb dieser Grenzen, ohne dich zu fragen",
 		PerPurchase:       func(amount string) string { return "bis " + amount + " pro Kauf" },
@@ -69,13 +71,13 @@ func init() {
 			if n == 1 {
 				return "1 Kauf pro Tag"
 			}
-			return "" + strconv.FormatInt(n, 10) + " Käufe pro Tag"
+			return "" + de.Count(n) + " Käufe pro Tag"
 		},
 		PurchasesAnHour: func(n int64) string {
 			if n == 1 {
 				return "1 Kauf in jedem Zeitraum von einer Stunde"
 			}
-			return "" + strconv.FormatInt(n, 10) + " Käufe in jedem Zeitraum von einer Stunde"
+			return "" + de.Count(n) + " Käufe in jedem Zeitraum von einer Stunde"
 		},
 		AtShops:        func(list string) string { return "nur diese Geschäftsarten: " + list + "" },
 		DeliversOnlyTo: func(address string) string { return "liefert nur an: " + address },
@@ -92,5 +94,5 @@ func deRefused(n int) string {
 	if n == 1 {
 		return "1 Aufruf, den das Tool abgelehnt hat"
 	}
-	return strconv.Itoa(n) + " Aufrufen, die das Tool abgelehnt hat"
+	return de.Count(int64(n)) + " Aufrufen, die das Tool abgelehnt hat"
 }

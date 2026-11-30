@@ -382,6 +382,9 @@ func purchaseArgOf(args json.RawMessage) (json.RawMessage, bool) {
 // purchasePayRefusal is why a pay's purchase argument isn't its case's, or "".
 func (h *ProposalsHandler) purchasePayRefusal(ctx context.Context, tenant string, raw json.RawMessage) string {
 	const refused = "a pay carries a purchase only as KIFF built it for the case it approved and is executing, under that execution's lease, within its time; nothing was sent"
+	if h.purchasesPaused(ctx) {
+		return "purchases are paused right now; nothing was sent"
+	}
 	if h.purchases == nil {
 		return "this KIFF deployment executes no purchases"
 	}
@@ -405,6 +408,9 @@ func (h *ProposalsHandler) purchasePayRefusal(ctx context.Context, tenant string
 }
 
 func (h *ProposalsHandler) purchaseCardRefusal(ctx context.Context, tenant string, args json.RawMessage) string {
+	if h.purchasesPaused(ctx) {
+		return "purchases are paused right now; no card was made"
+	}
 	if h.purchases == nil {
 		return "this KIFF deployment makes no purchase cards"
 	}

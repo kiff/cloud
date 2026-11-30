@@ -701,3 +701,28 @@ func TestARaceForANonceAnswersBothCalls(t *testing.T) {
 		}
 	}
 }
+
+// Purchases switched off (a kill switch, or the switches unread): an
+// approved, executing case's card is declined at the live authorization, as
+// any decline is written; switched back on, a new authorization is approved.
+// Category: authority
+// Attack: an incident's switch flipped while a card is already out, hoping the money still moves
+func TestThePausedSwitchDeclinesAnApprovedCasesCard(t *testing.T) {
+	s, _ := testStore(t)
+	ctx := context.Background()
+	executing(t, s, "pc_paused", "ic_paused")
+	paused := true
+	s.Paused = func(context.Context) bool { return paused }
+	if a := s.Authorize(ctx, auth("iauth_p1", "ic_paused", 8570)); a.Approved || a.Reason != DeclinePaused {
+		t.Fatalf("paused: %+v", a)
+	}
+	var approved bool
+	var reason string
+	if err := s.Pool.QueryRow(ctx, `SELECT approved, reason FROM purchase.authorizations WHERE authorization_id = 'iauth_p1'`).Scan(&approved, &reason); err != nil || approved || reason != DeclinePaused {
+		t.Fatalf("the decline's row: %v %q %v", approved, reason, err)
+	}
+	paused = false
+	if a := s.Authorize(ctx, auth("iauth_p2", "ic_paused", 8570)); !a.Approved {
+		t.Fatalf("switched back on: %+v", a)
+	}
+}

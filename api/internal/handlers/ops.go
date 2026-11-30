@@ -17,6 +17,7 @@ import (
 	"github.com/kiff/cloud/api/internal/proposals"
 	"github.com/kiff/cloud/api/internal/receipt"
 	"github.com/kiff/cloud/api/internal/support"
+	"github.com/kiff/cloud/api/internal/switches"
 	"github.com/kiff/cloud/api/internal/tenant"
 	"github.com/kiff/cloud/api/internal/usage"
 )
@@ -72,6 +73,8 @@ type OpsHandler struct {
 	// batch 1); each nil leaves its part out.
 	keys auth.APIKeyStore
 	runs OpsRunDays
+	// switches are the kill switches (WithOpsSwitches); nil leaves them unmounted.
+	switches switches.Store
 	// proofs is the integration proofs' monitoring page, replay and
 	// overrides (ops_proofs.go); nil leaves them unmounted.
 	proofs *opsProofs
@@ -231,6 +234,10 @@ func (h *OpsHandler) Register(mux *http.ServeMux) {
 	// resetter are wired. Mutations and the audit-log read.
 	if h.audit != nil {
 		mux.HandleFunc("GET /v1/ops/audit", h.gate(h.auditLog))
+		if h.switches != nil {
+			mux.HandleFunc("GET /v1/ops/switches", h.gate(h.listSwitches))
+			mux.HandleFunc("POST /v1/ops/switches/{name}", h.gate(h.setSwitch))
+		}
 		mux.HandleFunc("POST /v1/ops/tenants/{id}/suspend", h.gate(h.suspend))
 		mux.HandleFunc("POST /v1/ops/tenants/{id}/unsuspend", h.gate(h.unsuspend))
 		mux.HandleFunc("POST /v1/ops/tenants/{id}/restore", h.gate(h.restore))
