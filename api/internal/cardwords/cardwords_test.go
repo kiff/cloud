@@ -423,6 +423,13 @@ func TestAScopesValuesReadAsTheStringKIFFMatches(t *testing.T) {
 	if err != nil || one[0] != `Read rows · only when sheet\u0430 is one of: a\u002C b, c` {
 		t.Errorf("a value with a comma, and its parameter: %q %v", one, err)
 	}
+	// A parameter's name is the vendor's: a right-to-left override in it is written out, so the values after it stay in
+	// order as drawn. A "to" that isn't a mail address (a currency, a date) reads as any other scope, never as recipients.
+	rtl, err := Lines(Card{Grants: []Grant{{Action: "convert_x1", Title: "Convert", Resources: &Resources{Parameter: "id\u202e", Values: []string{"1", "2"}}},
+		{Action: "convert_x2", Title: "Change currency", Resources: &Resources{Parameter: "to", Values: []string{"EUR"}}}}}, nil, en)
+	if err != nil || rtl[0] != `Convert · only when id\u202E is one of: 1, 2` || rtl[1] != "Change currency · only when to is EUR" {
+		t.Errorf("a parameter's override, and a to that isn't an address: %q %v", rtl, err)
+	}
 	var many []string
 	for i := 0; i < 20; i++ {
 		many = append(many, fmt.Sprintf("operator-%02d@desk.example", i))

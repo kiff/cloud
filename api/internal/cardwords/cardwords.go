@@ -204,12 +204,25 @@ func resourcesLine(r Resources, w *words.Words) (string, error) {
 	}
 	list, arg := strings.Join(shown, ", "), Escaped(r.Parameter)
 	switch {
-	case strings.EqualFold(r.Parameter, "to"):
+	case strings.EqualFold(r.Parameter, "to") && allAddresses(r.Values):
 		return w.OnlyTo(list), nil
 	case len(r.Values) == 1:
 		return w.OnlyWhen(arg, shown[0]), nil
 	}
 	return w.OnlyOneOf(arg, list), nil
+}
+
+// allAddresses reports whether every value is a mail address (one "@", with
+// something on each side): only those read as "only to:". A converter's
+// "to": "EUR" or a calendar's "to" date reads as any other scope.
+func allAddresses(values []string) bool {
+	for _, v := range values {
+		local, domain, ok := strings.Cut(v, "@")
+		if !ok || local == "" || domain == "" || strings.Contains(domain, "@") {
+			return false
+		}
+	}
+	return true
 }
 
 // Escaped is a value as the owner must read it to know what KIFF will match:
