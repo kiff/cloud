@@ -83,8 +83,26 @@ func (a *agent) cardResult(ctx context.Context, raw json.RawMessage) (json.RawMe
 			b.WriteString("\n- " + t.Name + ": " + cardLine(card, t, true))
 		}
 	}
+	writeSigned(&b, card)
 	b.WriteString("\nThese numbers are as of now; every call is still checked when it is made.")
 	return withCard(mcp.TextResult(b.String(), false), card), nil
+}
+
+// writeSigned adds each Card as its owner signed it, in KIFF's words: its
+// purchase rule (asks each time, per purchase, a day, how many, which shops)
+// is there, which the tools' limits alone don't say. A change to a Card
+// starts from these, never from the limits alone.
+func writeSigned(b *strings.Builder, card kiffapi.AgentCard) {
+	for _, c := range card.Cards {
+		if len(c.Lines) == 0 {
+			continue
+		}
+		name := c.Title
+		if name == "" {
+			name = c.ID
+		}
+		b.WriteString("\nCard " + name + ", as its owner signed it: " + strings.Join(c.Lines, "; ") + ".")
+	}
 }
 
 // otherCardResult is Setup's read of another agent's Cards: the tools they
@@ -128,6 +146,7 @@ func (a *agent) otherCardResult(ctx context.Context, other string) (json.RawMess
 	if len(gone) > 0 {
 		b.WriteString("\nIts Cards also name " + strings.Join(gone, ", ") + ", which isn't connected now: there is nothing to call.")
 	}
+	writeSigned(&b, card)
 	b.WriteString("\nThese numbers are as of now; every call is still checked when it is made.")
 	return withCard(mcp.TextResult(b.String(), false), card), nil
 }
