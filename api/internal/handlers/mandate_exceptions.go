@@ -9,6 +9,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
@@ -1054,23 +1055,61 @@ func (h *MandatesHandler) decidePurchase(w http.ResponseWriter, r *http.Request,
 	return true
 }
 
-// cardPurchaseLimits reads the purchase rule of the Card in force the case
-// was made under, never the request's: its day's room bounds the owner's
-// decision too.
+// cardPurchaseLimits reads the purchase limits of the Card in force the case
+// was made under, never the request's: they bound the owner's decision too. A
+// case doesn't carry the grant that opened it, so on a Card with more than one
+// buying grant in the case's currency each limit is the narrowest any of them
+// sets (a limit one grant has and another lacks is kept): the owner's approval
+// is never checked against a wider rule than the one the purchase was made under.
 func (h *MandatesHandler) cardPurchaseLimits(ctx context.Context, tenantID string, c purchase.Case) (purchase.Limits, bool) {
 	cards, err := h.store.List(ctx, tenantID)
 	if err != nil {
 		return purchase.Limits{}, false
 	}
+	narrowest := func(a, b int64) int64 {
+		switch {
+		case a == 0:
+			return b
+		case b == 0 || a < b:
+			return a
+		}
+		return b
+	}
 	for _, m := range cards {
 		if m.ID != c.Card.ID || m.RevokedAt != nil {
 			continue
 		}
+		var l purchase.Limits
+		found := false
 		for _, g := range m.Grants {
-			if p := g.Purchase; p != nil && p.Currency == c.Currency {
-				return purchase.LimitsFrom(p.PerPurchase, p.PerDay, p.PerHour, p.PerDayCount, p.Categories).In(m.Location), true
+			p := g.Purchase
+			if p == nil || p.Currency != c.Currency {
+				continue
 			}
+			if !found {
+				l, found = purchase.LimitsFrom(p.PerPurchase, p.PerDay, p.PerHour, p.PerDayCount, p.Categories), true
+				continue
+			}
+			l.PerPurchase = narrowest(l.PerPurchase, p.PerPurchase)
+			l.PerDay = narrowest(l.PerDay, p.PerDay)
+			l.PerHourCount = int(narrowest(int64(l.PerHourCount), int64(p.PerHour)))
+			l.PerDayCount = int(narrowest(int64(l.PerDayCount), int64(p.PerDayCount)))
+			l.Categories = sharedCategories(l.Categories, p.Categories)
+		}
+		if found {
+			return l.In(m.Location), true
 		}
 	}
 	return purchase.Limits{}, false
+}
+
+// sharedCategories is the categories both lists name, in a's order.
+func sharedCategories(a, b []string) []string {
+	out := []string{}
+	for _, x := range a {
+		if slices.Contains(b, x) {
+			out = append(out, x)
+		}
+	}
+	return out
 }

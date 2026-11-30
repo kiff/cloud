@@ -292,7 +292,9 @@ type Querier interface {
 
 // underCard checks a case against the Card's own limits, for any decision:
 // the per-purchase limit, the purchases an hour and a day, counting every
-// purchase decided on the Card whoever decided it, and the day's amount. Over
+// purchase decided on the Card whoever decided it, and the day's amount. The
+// counts are of approvals: an approved purchase that lapsed unused still
+// counts in its hour and day (the closed side), and a refused one doesn't. Over
 // one is ErrOverCard, naming it. The day's amount is checked again by the
 // room's conditional update, which a purchase decided at the same moment can
 // still take first (ErrRoomTaken).
