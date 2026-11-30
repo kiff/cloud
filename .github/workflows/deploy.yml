@@ -71,6 +71,9 @@ jobs:
           bash scripts/deploy.sh --dry-run --git-sha=$sha > "$RUNNER_TEMP/command.txt"
           grep -q 'placeholder-DB_HOST' "$RUNNER_TEMP/command.txt"
           echo "the dry run reached its command: $(wc -l < "$RUNNER_TEMP/command.txt") lines"
+          # The rollback's command comes out and parses, and a --to that isn't a commit stops it.
+          INSTANCE_ID=placeholder bash scripts/rollback.sh --dry-run | bash -n
+          if INSTANCE_ID=placeholder bash scripts/rollback.sh --dry-run '--to=x;y' > /dev/null 2>&1; then echo "rollback took a --to that isn't a commit"; exit 1; fi
           # A missing value stops the deploy (exit 2) before anything is built.
           set +e
           ( unset DB_HOST; bash scripts/deploy.sh --dry-run --git-sha=$sha > /dev/null 2>&1 )

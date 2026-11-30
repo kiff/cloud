@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # Checks a tree as it's published (CI runs it on every pull request):
-# gofmt, vet, build and tests in each module, a gitleaks scan of every file,
-# and a grep for what must not be published (account and resource ids,
-# internal hostnames, keys, email addresses).
+# gofmt, vet and build in each module (vet type-checks the tests too), a
+# gitleaks scan of every file, and a grep for what must not be published
+# (account and resource ids, internal hostnames, keys, email addresses).
+# The tests themselves run once, in test.yml, each module with -race and
+# Postgres.
 #
 #   scripts/check.sh <out-dir>
 #
-# Postgres-backed tests run when KIFF_TEST_POSTGRES_URL is set and skip
-# otherwise. gitleaks is pinned and fetched by `go run`; it needs network
+# gitleaks is pinned and fetched by `go run`; it needs network
 # access the first time.
 set -uo pipefail
 
@@ -35,7 +36,6 @@ for mod in contract gateway api web; do
 	step "$mod: gofmt" "$out/$mod" unformatted
 	step "$mod: go vet" "$out/$mod" go vet ./...
 	step "$mod: go build" "$out/$mod" go build ./...
-	step "$mod: go test" "$out/$mod" go test -race -count=1 -timeout 600s ./...
 done
 
 step "gitleaks" "$out" go run "$GITLEAKS" dir --no-banner --redact -v .
