@@ -1147,6 +1147,110 @@
      "error": "vendor_pins: \"Account.ID\" isn't a dotted path of names, at most 4 deep"
     }
    }
+  },
+  {
+   "id": "door_send",
+   "kind": "verify",
+   "caller": "person",
+   "tools": [
+    {
+     "name": "door_send_d1",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "to": {
+        "type": "string"
+       },
+       "subject": {
+        "type": "string"
+       },
+       "text": {
+        "type": "string"
+       },
+       "in_reply_to": {
+        "type": "string"
+       },
+       "op": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "to",
+       "subject",
+       "text"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "name": "door_send_d1",
+    "url": "{server}",
+    "tool": "door_send_d1",
+    "idempotency_argument": "op",
+    "read_only": false,
+    "mode": "verify",
+    "audience": "{server}",
+    "resource_argument": "to"
+   },
+   "want": {
+    "status": 201,
+    "classes": {
+     "door_send_d1": {
+      "class": "irreversible"
+     }
+    }
+   }
+  },
+  {
+   "id": "door_answer",
+   "kind": "verify",
+   "caller": "person",
+   "tools": [
+    {
+     "name": "door_answer_d1",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "answer_id": {
+        "type": "string"
+       },
+       "to": {
+        "type": "string"
+       },
+       "in_reply_to": {
+        "type": "string"
+       },
+       "op": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "answer_id",
+       "to"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "name": "door_answer_d1",
+    "url": "{server}",
+    "tool": "door_answer_d1",
+    "idempotency_argument": "op",
+    "read_only": false,
+    "mode": "verify",
+    "audience": "{server}",
+    "resource_argument": "to"
+   },
+   "want": {
+    "status": 201,
+    "classes": {
+     "door_answer_d1": {
+      "class": "irreversible",
+      "by": "unknown",
+      "unknown_on_purpose": "a mail sent from a door is irreversible like any send: a fixed answer stays closed on the universal classes until the owner opens irreversible"
+     }
+    }
+   }
   }
  ]
 }

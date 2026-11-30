@@ -6,6 +6,7 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -119,6 +120,69 @@ func TestTheCardContract(t *testing.T) {
 			}
 		})
 	}
+
+	// A door's mail goes only to the Card's recipients, matched as the exact string: issued and called through the
+	// gateway, a fixed answer to the listed address is sent, and every other recipient is refused before the tool,
+	// whatever it reads like (another address, a case or a space apart, two in one string, a list, none). A written
+	// mail is held for the owner, never sent on its own, even to the listed address.
+	t.Run("door_recipients_bind", func(t *testing.T) {
+		issue := func(id string) {
+			var c map[string]any
+			for _, v := range cards {
+				if v.ID == id {
+					_ = json.Unmarshal(v.Card, &c)
+				}
+			}
+			if c == nil {
+				t.Fatalf("no %s case", id)
+			}
+			c["id"] = c["id"].(string) + "-issued"
+			if code, out := call(t, http.MethodPost, api+"/v1/me/mandates", owner, c); code != http.StatusCreated && code != http.StatusOK {
+				t.Fatalf("issue %s: %d %v", id, code, out)
+			}
+		}
+		issue("door_answer_scoped")
+		issue("door_send_held")
+		agentKey := key(map[string]any{"label": "desk", "agent_id": "agt_desk", "roles": []string{"gateway_agent"}})
+		n := 0
+		send := func(tool string, args map[string]any) (string, string) {
+			n++
+			args["op"] = fmt.Sprintf("op-door-%d", n)
+			code, out := call(t, http.MethodPost, gw+"/mcp", agentKey, map[string]any{"jsonrpc": "2.0", "id": n, "method": "tools/call",
+				"params": map[string]any{"name": tool, "arguments": args}})
+			raw, _ := json.Marshal(out)
+			res, _ := out["result"].(map[string]any)
+			if code != http.StatusOK {
+				t.Fatalf("the call: %d %s", code, raw)
+			}
+			meta, _ := res["_meta"].(map[string]any)
+			kiff, _ := meta["dev.kiff/call"].(map[string]any)
+			sent, _ := kiff["sent"].(string)
+			return sent, string(raw)
+		}
+		if sent, text := send("door_answer_d1", map[string]any{"answer_id": "ack", "to": "operator@desk.example"}); sent != "yes" {
+			t.Fatalf("a fixed answer to the listed address wasn't sent: %s", text)
+		}
+		for name, to := range map[string]any{
+			"another address":   "someone@else.example",
+			"upper case":        "Operator@desk.example",
+			"a trailing space":  "operator@desk.example ",
+			"two in one string": "operator@desk.example, someone@else.example",
+			"a display name":    "Operator <operator@desk.example>",
+			"a list":            []any{"operator@desk.example"},
+			"a look-alike":      "op\u0435rator@desk.example",
+		} {
+			if sent, text := send("door_answer_d1", map[string]any{"answer_id": "ack", "to": to}); sent == "yes" {
+				t.Errorf("%s (%v) was sent: %s", name, to, text)
+			}
+		}
+		if sent, text := send("door_answer_d1", map[string]any{"answer_id": "ack"}); sent == "yes" {
+			t.Errorf("no recipient was sent: %s", text)
+		}
+		if sent, text := send("door_send_d1", map[string]any{"to": "operator@desk.example", "subject": "Hello", "text": "Written words"}); sent == "yes" {
+			t.Errorf("a written mail went without the owner: %s", text)
+		}
+	})
 
 	// A generic path's amount sits inside the call (amount_path, no amount_argument): KIFF settles the argument from the
 	// path at registration, so the Card's sum(amount) limits read the call's real amount, never 0. Issued and called
