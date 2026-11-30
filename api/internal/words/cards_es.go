@@ -73,7 +73,8 @@ func init() {
 			}
 			return "" + strconv.FormatInt(n, 10) + " compras en cualquier periodo de una hora"
 		},
-		AtShops: func(list string) string { return "solo estos tipos de comercio: " + list + "" },
+		AtShops:        func(list string) string { return "solo estos tipos de comercio: " + list + "" },
+		DeliversOnlyTo: func(address string) string { return "solo entrega en: " + address },
 		PriceUpTo: func(amount, reasons string) string {
 			return "puede costar hasta " + amount + " más de lo mostrado, por " + reasons + ""
 		},

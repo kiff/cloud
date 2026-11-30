@@ -79,7 +79,8 @@ func init() {
 			}
 			return "" + strconv.FormatInt(n, 10) + " achats sur une heure glissante"
 		},
-		AtShops: func(list string) string { return "uniquement ces types de commerce : " + list + "" },
+		AtShops:        func(list string) string { return "uniquement ces types de commerce : " + list + "" },
+		DeliversOnlyTo: func(address string) string { return "livre uniquement à : " + address },
 		PriceUpTo: func(amount, reasons string) string {
 			return "peut coûter jusqu'à " + amount + " de plus qu'affiché, pour " + reasons + ""
 		},

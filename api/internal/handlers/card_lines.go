@@ -49,6 +49,10 @@ func shownPurchase(v any) *cardwords.Purchase {
 	if r, ok := p["price_rule"].(map[string]any); ok {
 		out.PriceUpTo, out.PriceFor = jsonInt(r["up_to"]), jsonStrings(r["for"])
 	}
+	if a, ok := p["deliver_to"].(map[string]any); ok {
+		out.DeliverTo = cardwords.AddressLine(jsonStr(a["name"]), jsonStr(a["line1"]), jsonStr(a["line2"]), jsonStr(a["postal_code"]),
+			jsonStr(a["city"]), jsonStr(a["region"]), jsonStr(a["country"]))
+	}
 	return out
 }
 

@@ -194,6 +194,9 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 				if r := p.PriceRule; r != nil {
 					shown.PriceUpTo, shown.PriceFor = r.UpTo, r.For
 				}
+				if a := p.DeliverTo; a != nil {
+					shown.DeliverTo = cardwords.AddressLine(a.Name, a.Line1, a.Line2, a.PostalCode, a.City, a.Region, a.Country)
+				}
 				if _, err := cardwords.PurchaseLine(shown, words.Of(words.EN)); err != nil {
 					return draftPlan{}, http.StatusBadRequest, "card " + strconv.Itoa(i) + ": " + g.Action + "'s purchase rule names " + err.Error()
 				}

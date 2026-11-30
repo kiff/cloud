@@ -27,6 +27,8 @@ type CheckoutRead struct {
 	Total       string  `json:"total"`
 	Currency    string  `json:"currency"`
 	Delivery    Address `json:"delivery"`
+	// DeliveryConflict: the form's address fields disagree (planque's read).
+	DeliveryConflict bool `json:"delivery_conflict,omitempty"`
 	// Path is how the shop takes payment: a token where it takes one,
 	// else a card fill.
 	Path string `json:"path"`
