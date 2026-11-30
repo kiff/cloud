@@ -639,6 +639,24 @@ func (h *MandatesHandler) issue(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, status, map[string]string{"error": msg})
 		return
 	}
+	// One Card that buys per agent, issued directly too: a second one beside
+	// the one in force is refused; the one in force is reissued under its id.
+	if buys(m) {
+		existing, err := h.store.List(r.Context(), tenantID)
+		if err != nil {
+			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the Cards in force couldn't be read; try again"})
+			return
+		}
+		now := h.now()
+		for _, cur := range existing {
+			if cur.ID == m.ID || !cur.Active(now) || !buys(cur) || !slices.ContainsFunc(m.HolderList(), func(a string) bool { return slices.Contains(cur.HolderList(), a) }) {
+				continue
+			}
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "this agent already has a Card that buys (" + cur.ID +
+				"): one Card buys for an agent, so change that one under its own id, or revoke it first, never add a second"})
+			return
+		}
+	}
 	// Inside an approval window (kiff/tafs#494), a tap issues or reissues
 	// Cards only for the taf whose step opened the window (window_scope),
 	// and a reissue only if it widens nothing (the widening rule).

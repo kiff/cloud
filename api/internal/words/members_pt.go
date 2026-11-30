@@ -51,17 +51,17 @@ func init() {
 		JoinedSelf: func(who, role, account string) string {
 			return who + " aceitou o convite e entrou em " + account + " como " + role + "."
 		},
-		CardChangeSubject: "Uma Card foi alterada para deixar passar uma ação retida",
+		CardChangeSubject: "Um Card foi alterado para deixar passar uma ação retida",
 		CardChangeBody: func(who, agent, action, entity string) string {
-			card := "uma Card"
+			card := "um Card"
 			if agent != "" {
-				card = "uma Card de " + agent
+				card = "um Card de " + agent
 			}
 			out := who + " alterou " + card + " para que a ação retida " + action
 			if entity != "" {
 				out += " em " + entity
 			}
-			return out + " pudesse avançar. A separação de funções está ativa, por isso é uma alteração da Card, não uma aprovação de um aprovador; fica registada na Card."
+			return out + " pudesse avançar. A separação de funções está ativa, por isso é uma alteração do Card, não uma aprovação de um aprovador; fica registada no Card."
 		},
 		CardChangeCards: func(cards string) string { return "Card: " + cards + "." },
 		SoDOffSubject:   "A separação de funções foi desativada",
