@@ -830,6 +830,323 @@
     "status": 400,
     "error": "idempotency_argument planque_op must be a string argument of the tool"
    }
+  },
+  {
+   "id": "browse_find",
+   "kind": "browser_names",
+   "caller": "connector",
+   "tools": [
+    {
+     "name": "browse_find_h1",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "url": {
+        "type": "string"
+       },
+       "planque_op": {
+        "type": "string"
+       },
+       "query": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "url"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "name": "browse_find_h1",
+    "url": "{server}",
+    "tool": "browse_find_h1",
+    "idempotency_argument": "planque_op",
+    "read_only": false,
+    "mode": "relay",
+    "audience": "{server}",
+    "credential": "transport-example-0001",
+    "vendor_tool": "browse_find",
+    "resource_argument": "url"
+   },
+   "want": {
+    "status": 201,
+    "classes": {
+     "browse_find_h1": {
+      "class": "write"
+     }
+    }
+   }
+  },
+  {
+   "id": "browse_view",
+   "kind": "browser_names",
+   "caller": "connector",
+   "tools": [
+    {
+     "name": "browse_view_h1",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "url": {
+        "type": "string"
+       },
+       "planque_op": {
+        "type": "string"
+       },
+       "ref": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "url"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "name": "browse_view_h1",
+    "url": "{server}",
+    "tool": "browse_view_h1",
+    "idempotency_argument": "planque_op",
+    "read_only": false,
+    "mode": "relay",
+    "audience": "{server}",
+    "credential": "transport-example-0001",
+    "vendor_tool": "browse_view",
+    "resource_argument": "url"
+   },
+   "want": {
+    "status": 201,
+    "classes": {
+     "browse_view_h1": {
+      "class": "write"
+     }
+    }
+   }
+  },
+  {
+   "id": "chrome_relay",
+   "kind": "chrome_relay",
+   "caller": "connector",
+   "tools": [
+    {
+     "name": "browse_open_c1",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "url": {
+        "type": "string"
+       },
+       "planque_op": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "url"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "name": "browse_open_c1",
+    "url": "{server}",
+    "tool": "browse_open_c1",
+    "idempotency_argument": "planque_op",
+    "read_only": false,
+    "mode": "relay",
+    "audience": "{server}",
+    "credential": "transport-example-0001",
+    "vendor_tool": "browse_open",
+    "resource_argument": "url"
+   },
+   "want": {
+    "status": 201,
+    "classes": {
+     "browse_open_c1": {
+      "class": "write"
+     }
+    }
+   }
+  },
+  {
+   "id": "relay_update",
+   "kind": "relay_update",
+   "caller": "connector",
+   "tools": [
+    {
+     "name": "create_payout_u1",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "amount_cents": {
+        "type": "integer"
+       },
+       "recipient": {
+        "type": "string"
+       },
+       "planque_op": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "amount_cents"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "name": "create_payout_u1",
+    "url": "{server}",
+    "tool": "create_payout_u1",
+    "idempotency_argument": "planque_op",
+    "read_only": false,
+    "mode": "relay",
+    "audience": "{server}",
+    "credential": "transport-example-0001",
+    "vendor_tool": "create_payout",
+    "amount_argument": "amount_cents",
+    "amount_unit": "EUR",
+    "amount_scale": 2,
+    "app": "examplepay"
+   },
+   "want": {
+    "status": 201
+   },
+   "update": {
+    "name": "create_payout_u1",
+    "body": {
+     "app": "examplepay",
+     "destructive_hint": true,
+     "vendor_pins": [
+      {
+       "path": "account",
+       "value": "account_x1"
+      }
+     ]
+    },
+    "want": {
+     "status": 204
+    }
+   }
+  },
+  {
+   "id": "relay_update_partial",
+   "kind": "relay_update",
+   "caller": "connector",
+   "tools": [
+    {
+     "name": "create_payout_u1",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "amount_cents": {
+        "type": "integer"
+       },
+       "recipient": {
+        "type": "string"
+       },
+       "planque_op": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "amount_cents"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "name": "create_payout_u1",
+    "url": "{server}",
+    "tool": "create_payout_u1",
+    "idempotency_argument": "planque_op",
+    "read_only": false,
+    "mode": "relay",
+    "audience": "{server}",
+    "credential": "transport-example-0001",
+    "vendor_tool": "create_payout",
+    "amount_argument": "amount_cents",
+    "amount_unit": "EUR",
+    "amount_scale": 2,
+    "app": "examplepay"
+   },
+   "want": {
+    "status": 201
+   },
+   "update": {
+    "name": "create_payout_u1",
+    "body": {
+     "app": "examplepay",
+     "destructive_hint": false
+    },
+    "want": {
+     "status": 400,
+     "error": "a relay's change says app, destructive_hint and vendor_pins, all three"
+    }
+   }
+  },
+  {
+   "id": "relay_update_bad_pin",
+   "kind": "relay_update",
+   "caller": "connector",
+   "tools": [
+    {
+     "name": "create_payout_u1",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "amount_cents": {
+        "type": "integer"
+       },
+       "recipient": {
+        "type": "string"
+       },
+       "planque_op": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "amount_cents"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "name": "create_payout_u1",
+    "url": "{server}",
+    "tool": "create_payout_u1",
+    "idempotency_argument": "planque_op",
+    "read_only": false,
+    "mode": "relay",
+    "audience": "{server}",
+    "credential": "transport-example-0001",
+    "vendor_tool": "create_payout",
+    "amount_argument": "amount_cents",
+    "amount_unit": "EUR",
+    "amount_scale": 2,
+    "app": "examplepay"
+   },
+   "want": {
+    "status": 201
+   },
+   "update": {
+    "name": "create_payout_u1",
+    "body": {
+     "app": "examplepay",
+     "destructive_hint": false,
+     "vendor_pins": [
+      {
+       "path": "Account.ID",
+       "value": "x"
+      }
+     ]
+    },
+    "want": {
+     "status": 422,
+     "error": "vendor_pins: \"Account.ID\" isn't a dotted path of names, at most 4 deep"
+    }
+   }
   }
  ]
 }

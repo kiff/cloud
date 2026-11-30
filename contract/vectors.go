@@ -22,6 +22,16 @@ type Vector struct {
 	// the test's server.
 	Request json.RawMessage `json:"request"`
 	Want    Want            `json:"want"`
+	// Update, when set, is a relay's PATCH of the tool once it's registered, and what KIFF answers to it.
+	Update *Update `json:"update,omitempty"`
+}
+
+// Update is a relay's PATCH /v1/connections/{name} of a case's tool: the exact body it sends, and KIFF's answer
+// (204 for accepted, else the status and the exact error).
+type Update struct {
+	Name string          `json:"name"`
+	Body json.RawMessage `json:"body"`
+	Want Want            `json:"want"`
 }
 
 // Want is KIFF's answer: 201 for accepted, else the status and the exact

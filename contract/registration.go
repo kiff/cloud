@@ -73,6 +73,16 @@ type Registration struct {
 	Control bool `json:"control"`
 }
 
+// RelayUpdate is the body of PATCH /v1/connections/{name}: the fields a vendor
+// relay owns on a tool it registered, its app, the vendor's destructive_hint
+// and what the relay pins in the vendor's body. A relay's PATCH says all
+// three, every time, so nothing is "unchanged by omission".
+type RelayUpdate struct {
+	App             *string `json:"app"`
+	DestructiveHint *bool   `json:"destructive_hint"`
+	VendorPins      *[]Pin  `json:"vendor_pins"`
+}
+
 // Custody modes.
 const (
 	ModeSealed = "sealed"

@@ -70,6 +70,22 @@ func TestTheConnectionContract(t *testing.T) {
 				}
 				return
 			}
+			if u := c.Update; u != nil {
+				var body map[string]any
+				if err := json.Unmarshal(u.Body, &body); err != nil {
+					t.Fatal(err)
+				}
+				status, out := r.do(t, key, http.MethodPatch, "/v1/connections/"+u.Name, body)
+				if status != u.Want.Status {
+					t.Fatalf("the update answered %d %s, want %d %s", status, out, u.Want.Status, u.Want.Error)
+				}
+				if u.Want.Status >= 300 {
+					var got struct{ Error string }
+					if err := json.Unmarshal([]byte(out), &got); err != nil || got.Error != u.Want.Error {
+						t.Fatalf("the update's error %q, want %q", got.Error, u.Want.Error)
+					}
+				}
+			}
 			tools, err := (&gateway.PostgresCatalog{Pool: r.store.Pool}).Tools(context.Background(), "tenant-a")
 			if err != nil {
 				t.Fatal(err)

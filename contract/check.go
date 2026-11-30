@@ -140,6 +140,19 @@ func CheckSettled(r *Registration, mode string) (int, string) {
 	return scale, ""
 }
 
+// CheckRelayUpdate checks a relay's update before it touches the tool: all
+// three fields, and pins KIFF keeps. Whether it may change the tool (the
+// registering key, a relay's host, never a lower class) is the handler's.
+func CheckRelayUpdate(u RelayUpdate) (int, string) {
+	if u.App == nil || u.DestructiveHint == nil || u.VendorPins == nil {
+		return http.StatusBadRequest, "a relay's change says app, destructive_hint and vendor_pins, all three"
+	}
+	if msg := VendorPinsRefusal(*u.VendorPins); msg != "" {
+		return http.StatusUnprocessableEntity, msg
+	}
+	return 0, ""
+}
+
 // Tool is a remote tool as the probe lists it.
 type Tool struct {
 	Name         string          `json:"name"`

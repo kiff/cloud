@@ -59,5 +59,20 @@ func TestVectorsThroughCheck(t *testing.T) {
 		case c.Want.Status != http.StatusCreated && (status != c.Want.Status || msg != c.Want.Error):
 			t.Errorf("%s: want %d %q, Check says %d %q", c.ID, c.Want.Status, c.Want.Error, status, msg)
 		}
+		if u := c.Update; u != nil {
+			var body RelayUpdate
+			dec := json.NewDecoder(bytes.NewReader(u.Body))
+			dec.DisallowUnknownFields()
+			if err := dec.Decode(&body); err != nil {
+				t.Fatalf("%s: the update isn't a RelayUpdate: %v", c.ID, err)
+			}
+			status, msg := CheckRelayUpdate(body)
+			switch {
+			case u.Want.Status < 300 && status != 0:
+				t.Errorf("%s's update: want accepted, CheckRelayUpdate says %d %q", c.ID, status, msg)
+			case u.Want.Status >= 300 && (status != u.Want.Status || msg != u.Want.Error):
+				t.Errorf("%s's update: want %d %q, CheckRelayUpdate says %d %q", c.ID, u.Want.Status, u.Want.Error, status, msg)
+			}
+		}
 	}
 }
