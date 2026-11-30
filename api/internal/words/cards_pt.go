@@ -34,10 +34,10 @@ func init() {
 		},
 		OverForOneCall:  func(amount, limit string) string { return amount + " ultrapassa o limite de " + limit + " por chamada" },
 		OverTheTotal:    func(amount, limit string) string { return amount + " ultrapassaria o total de " + limit },
-		OutsideCard:     "Fora da Card",
-		OverActionLimit: "Acima do limite da Card para uma ação",
-		OverCardTotal:   "Acima do total da Card",
-		NotCardResource: "Não é um dos recursos da Card",
+		OutsideCard:     "Fora do Card",
+		OverActionLimit: "Acima do limite do Card para uma ação",
+		OverCardTotal:   "Acima do total do Card",
+		NotCardResource: "Não é um dos recursos do Card",
 
 		PendingCalls: func(calls int) string {
 			if calls == 1 {
@@ -53,7 +53,7 @@ func init() {
 		},
 
 		CardOf:            func(label string) string { return "Card de " + label },
-		TafCard:           "A Card do taf",
+		TafCard:           "O Card do taf",
 		OpensMoney:        "Pode movimentar dinheiro",
 		OpensDelete:       "Pode eliminar",
 		OpensIrreversible: "Pode fazer o que não pode ser desfeito",

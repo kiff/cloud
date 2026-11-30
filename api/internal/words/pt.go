@@ -18,12 +18,12 @@ var pt = Words{
 	Months:    [12]string{"jan.", "fev.", "mar.", "abr.", "mai.", "jun.", "jul.", "ago.", "set.", "out.", "nov.", "dez."},
 
 	HappenedYes:           "Sim, foi feito",
-	HappenedYesDetail:     "Continua a contar na Card.",
+	HappenedYesDetail:     "Continua a contar no Card.",
 	HappenedNo:            "Não, não foi feito",
-	HappenedNoDetail:      "A Card recupera a sua margem. Nada é revertido no fornecedor.",
+	HappenedNoDetail:      "O Card recupera a sua margem. Nada é revertido no fornecedor.",
 	HappenedNotSure:       "Não tenho a certeza, ajude-me a verificar",
 	HappenedNotSureDetail: "O Coach consulta consigo o histórico do fornecedor. A pergunta fica consigo durante um dia.",
-	HappenedNoAfter:       "A Card recuperou a sua margem. Nada foi revertido no fornecedor: verifique lá se o pagamento chegou a ser feito e, se foi, diga ao Coach.",
+	HappenedNoAfter:       "O Card recuperou a sua margem. Nada foi revertido no fornecedor: verifique lá se o pagamento chegou a ser feito e, se foi, diga ao Coach.",
 	WhyLost: func(vendor string, read bool) string {
 		of := "do fornecedor"
 		if vendor != "" {
@@ -64,16 +64,16 @@ var pt = Words{
 		"mandate_owner_rejected":           "Recusou-a.",
 		"mandate_owner_expired":            "Ninguém respondeu a tempo.",
 		"mandate_withdrawn":                "Foi retirada antes de alguém responder.",
-		"mandate_per_action_exceeded":      "Ultrapassava o limite da Card para uma chamada.",
-		"mandate_limit_reached":            "Ultrapassava um dos totais da Card.",
+		"mandate_per_action_exceeded":      "Ultrapassava o limite do Card para uma chamada.",
+		"mandate_limit_reached":            "Ultrapassava um dos totais do Card.",
 		"purchases_paused":                 "As compras estão suspensas por agora, por isso nada foi comprado.",
-		"mandate_resource_not_on_card":     "Incidia sobre algo que a Card não cobre.",
+		"mandate_resource_not_on_card":     "Incidia sobre algo que o Card não cobre.",
 		"mandate_unreadable_resource":      "O KIFF não conseguiu ler sobre o que incidia.",
 		"mandate_not_covered":              "Nenhuma Card cobre esta ferramenta.",
 		"mandate_category_closed":          "Está fechado no seu Card até o abrir.",
-		"mandate_expired":                  "A sua Card expirou.",
+		"mandate_expired":                  "O seu Card expirou.",
 		"no_mandate_issued":                "Nenhuma Card cobre esta ferramenta.",
-		"amount_unit_mismatch":             "Era noutra moeda que não a da Card.",
+		"amount_unit_mismatch":             "Era noutra moeda que não a do Card.",
 		"mandate_ask_changed":              "O que lhe foi pedido para aprovar mudou antes de ser feito, por isso não foi feito.",
 		"invoice_unread":                   "O KIFF não conseguiu ler a fatura para lhe mostrar o que aprova.",
 		"invoice_recipient_not_on_file":    "Tentou enviar a fatura para um endereço que não é o registado para o cliente.",
@@ -105,10 +105,10 @@ var pt = Words{
 		return invoiceSend(v, "Enviar a fatura %s a %s? %s, por e-mail para %s.", "Enviar a fatura a %s? %s, por e-mail para %s.", "Assunto: %s", "Mensagem: %s", "Sem mensagem.")
 	},
 	ResourceMissing: func(param string) string {
-		return fmt.Sprintf("a chamada não indica nenhum %s, e esta Card só se aplica aos %s que lista", param, param)
+		return fmt.Sprintf("a chamada não indica nenhum %s, e este Card só se aplica aos %s que lista", param, param)
 	},
 	ResourceNotOnCard: func(param, value string) string {
-		return fmt.Sprintf("%s %+q não é um dos que esta Card cobre", param, value)
+		return fmt.Sprintf("%s %+q não é um dos que este Card cobre", param, value)
 	},
 	OverPerCall: func(draw, limit string) string {
 		return fmt.Sprintf("%s ultrapassa o limite de %s por chamada", draw, limit)
@@ -121,12 +121,12 @@ var pt = Words{
 	HeldSubject:     "O seu agente aguarda a sua resposta",
 	HeldNothingDone: "Nada foi feito.",
 	HeldOpen:        "Abra-o no KIFF para responder (ser-lhe-á pedido que inicie sessão):",
-	HeldOptions:     "Pode aprová-lo uma vez, alterar a Card para o permitir ou recusá-lo.",
+	HeldOptions:     "Pode aprová-lo uma vez, alterar o Card para o permitir ou recusá-lo.",
 	HeldIntro: func(agent, action, amount string) string {
-		return agent + " quer executar " + action + amount + ", o que está fora da sua Card."
+		return agent + " quer executar " + action + amount + ", o que está fora do seu Card."
 	},
 	HeldSteps: func(steps string) string {
-		return "A Card também lhe permite recusá-lo com um próximo passo para o agente: " + steps + "."
+		return "O Card também lhe permite recusá-lo com um próximo passo para o agente: " + steps + "."
 	},
 	HeldExpires: func(when string) string {
 		return "Se ninguém responder até " + when + ", é recusado e o agente tem de pedir novamente."
@@ -134,22 +134,22 @@ var pt = Words{
 	HeldNoApprove:   "Nada pode ser aprovado a partir deste e-mail.",
 	HeldButtonsNote: "Cada botão abre esta ação no KIFF, onde inicia sessão e confirma a sua resposta.",
 	HeldApproveOnce: "Aprovar uma vez",
-	HeldChangeCard:  "Alterar a Card para o permitir",
+	HeldChangeCard:  "Alterar o Card para o permitir",
 	HeldReject:      "Recusar",
 	HeldWants: func(agent string) string {
 		return fmt.Sprintf("%s quer fazer algo que está fora do seu Card:", agent)
 	},
 	HeldRowAction: "Ação", HeldRowAmount: "Valor", HeldRowWhy: "Por que está retida",
-	WarnSpent:  "Este total da Card está esgotado.",
-	WarnBurst:  "Uma Card nova usou mais do que o seu limiar de pico no início deste período.",
-	WarnRunway: "Ao ritmo recente, este total da Card está a esgotar-se.",
+	WarnSpent:  "Este total do Card está esgotado.",
+	WarnBurst:  "Um Card novo usou mais do que o seu limiar de pico no início deste período.",
+	WarnRunway: "Ao ritmo recente, este total do Card está a esgotar-se.",
 	WarnUnusual: func(ratio string) string {
 		return "A utilização recente é " + ratio + " vezes a sua média equivalente de sete dias."
 	},
 	WarnUsed:         func(pct, period string) string { return pct + "% deste total está usado " + period + "." },
 	Periods:          map[string]string{"calendar_day": "hoje", "rolling_1h": "na última hora", "rolling_24h": "nas últimas 24 horas", "rolling_7d": "nos últimos 7 dias", "lifetime": "até agora"},
-	WarnNeverResets:  "Este total nunca é reposto. Adicione margem, altere a Card ou pause o seu agente.",
-	WarnReviewWindow: "Reveja a margem deste período, altere a Card ou pause o seu agente.",
-	WarnSubject:      "KIFF: aviso de orçamento de uma Card",
-	WarnReview:       "Ver a Card",
+	WarnNeverResets:  "Este total nunca é reposto. Adicione margem, altere o Card ou pause o seu agente.",
+	WarnReviewWindow: "Reveja a margem deste período, altere o Card ou pause o seu agente.",
+	WarnSubject:      "KIFF: aviso de orçamento de um Card",
+	WarnReview:       "Ver o Card",
 }
