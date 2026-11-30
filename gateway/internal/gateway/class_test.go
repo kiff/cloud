@@ -77,6 +77,8 @@ func TestTheRulesNeverMakeAReadOnAGuess(t *testing.T) {
 		{ClassedTool{Name: "browse_find", ReadOnly: true}, ClassWrite},
 		{ClassedTool{Name: "browse_view", ReadOnly: true}, ClassWrite},
 		{ClassedTool{Name: "browse_view"}, ClassWrite},
+		{ClassedTool{Name: "browse_hand"}, ClassWrite},
+		{ClassedTool{Name: "browse_hand_result", ReadOnly: true}, ClassWrite},
 		{ClassedTool{Name: "browse_pay"}, ClassMoney},
 		// A longer name that starts the same way is no browser tool: never a read on its read-only mark.
 		{ClassedTool{Name: "browse_read_and_forward", ReadOnly: true}, ClassIrreversible},
