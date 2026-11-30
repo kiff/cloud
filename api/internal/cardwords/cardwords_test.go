@@ -407,9 +407,9 @@ func TestAScopesValuesReadAsTheStringKIFFMatches(t *testing.T) {
 		"sandbox-operator@desk.example":       "sandbox-operator@desk.example",
 		"s\u0430ndbox-operator@desk.example":  `s\u0430ndbox-operator@desk.example`,
 		"sandbox\u200b-operator@desk.example": `sandbox\u200B-operator@desk.example`,
-		`a\u0430@x.example`:                    `a\\u0430@x.example`,
-		"x\U0001F600@y.example":                `x\U0001F600@y.example`,
-		"a@x.example, b@y.example":             `a@x.example\u002C b@y.example`,
+		`a\u0430@x.example`:                   `a\\u0430@x.example`,
+		"x\U0001F600@y.example":               `x\U0001F600@y.example`,
+		"a@x.example, b@y.example":            `a@x.example\u002C b@y.example`,
 	} {
 		if got := Escaped(in); got != want {
 			t.Errorf("Escaped(%q) = %q, want %q", in, got, want)
