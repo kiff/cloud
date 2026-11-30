@@ -541,8 +541,10 @@ var appSignInPage = template.Must(template.New("appSignIn").Parse(`<!doctype htm
         if (typeof window.Clerk === "undefined" || typeof window.__internal_ClerkUICtor === "undefined") return notLoaded();
         await window.Clerk.load({ publishableKey: {{.PublishableKey}}, ui: { ClerkUI: window.__internal_ClerkUICtor } });
         // A provider session left in this browser is never used: the person
-        // signs in here.
-        if (window.Clerk.session) await window.Clerk.signOut();
+        // signs in here. It's signed out where the page stands: with no
+        // callback the provider sends the browser to its after-sign-out
+        // page, the site's home, and the app's request is lost.
+        if (window.Clerk.session) await window.Clerk.signOut(function () {});
         var done = {{.Done}};
         var hint = {{.Hint}};
         window.Clerk.mountSignIn(box, {
