@@ -81,7 +81,7 @@ func TestAPurchaseIsDeliveredOnlyToTheCardsAddress(t *testing.T) {
 		"no address read (text only)":     {rule, func(b map[string]any) { delete(b, "delivery") }, reasonPurchaseDeliveryUnread},
 		"a country that's no exact name":  {rule, addr(map[string]any{"line1": "12 rue des Lilas", "postal_code": "69003", "city": "Lyon", "country": "Fra"}), reasonPurchaseDeliveryUnread},
 		"a Card with no address":          {func() mandate.PurchaseRule { r := rule; r.DeliverTo = nil; return r }(), nil, reasonPurchaseDeliveryUnset},
-		// Marks or invisible characters that a fold would drop, hiding what follows the street (qa-kiff, 30 Nov): no
+		// Marks or invisible characters that a fold would drop, hiding what follows the street: no
 		// address read, cut or not.
 		"a street padded with combining marks": {rule, addr(map[string]any{"line1": "12 rue des Lilas" + strings.Repeat("\u0301", 104) + ", c/o Someone Else, 1 avenue Foch",
 			"postal_code": "69003", "city": "Lyon", "country": "FR"}), reasonPurchaseDeliveryUnread},
