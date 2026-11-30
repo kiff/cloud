@@ -119,4 +119,47 @@ func TestTheCardContract(t *testing.T) {
 			}
 		})
 	}
+
+	// A generic path's amount sits inside the call (amount_path, no amount_argument): KIFF settles the argument from the
+	// path at registration, so the Card's sum(amount) limits read the call's real amount, never 0. Issued and called
+	// through the gateway: a charge under the Card's €50 a call reaches the tool, one over it doesn't.
+	t.Run("generic_path_amount_binds", func(t *testing.T) {
+		var gp map[string]any
+		for _, c := range cards {
+			if c.ID == "generic_path_tool" {
+				_ = json.Unmarshal(c.Card, &gp)
+			}
+		}
+		if gp == nil {
+			t.Fatal("no generic_path_tool case")
+		}
+		gp["id"] = "card-generic-path-issued"
+		if code, out := call(t, http.MethodPost, api+"/v1/me/mandates", owner, gp); code != http.StatusCreated && code != http.StatusOK {
+			t.Fatalf("issue the Card: %d %v", code, out)
+		}
+		agentKey := key(map[string]any{"label": "agent", "agent_id": gp["subject"], "roles": []string{"gateway_agent"}})
+		// KIFF's own word on each call (the result's dev.kiff/call): sent, or not. The stand-in relay has no create_charge
+		// of its own, so what it answers after a sent call is its error, never KIFF's decision.
+		charge := func(cents int, op string) (string, string) {
+			code, out := call(t, http.MethodPost, gw+"/mcp", agentKey, map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+				"params": map[string]any{"name": "example_create_charge", "arguments": map[string]any{
+					"parameters": map[string]any{"amount": cents, "customer": "cus_e2e"}, "idem": op}}})
+			res, _ := out["result"].(map[string]any)
+			if code != http.StatusOK || res == nil {
+				t.Fatalf("the call: %d %v", code, out)
+			}
+			raw, _ := json.Marshal(res)
+			meta, _ := res["_meta"].(map[string]any)
+			kiff, _ := meta["dev.kiff/call"].(map[string]any)
+			sent, _ := kiff["sent"].(string)
+			return sent, string(raw)
+		}
+		if sent, text := charge(1000, "op-under"); sent != "yes" {
+			t.Fatalf("€10 under the Card's €50 a call wasn't sent: %s", text)
+		}
+		// Held for the owner on the call's own amount, read from inside the call: the per-call limit is what stopped it.
+		if sent, text := charge(9999, "op-over"); sent == "yes" || !strings.Contains(text, "99.99 EUR is above the 50.00 EUR limit for one call") {
+			t.Fatalf("€99.99 over the Card's €50 a call: sent %q: %s", sent, text)
+		}
+	})
 }
