@@ -1,7 +1,11 @@
 package purchase
 
 import (
+	"bytes"
 	"encoding/base64"
+	"encoding/json"
+	"os"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -85,5 +89,49 @@ func TestAReceiptSaysWhoAllowedTheExtra(t *testing.T) {
 	w := receiptWords(c, r, rc, Decision{By: ByCardLimits})
 	if !strings.HasSuffix(w["line"], "inside what your Card allowed)") || strings.Contains(w["line"]+w["allowed"], "you approved") {
 		t.Fatalf("the Card's: %q / %q", w["line"], w["allowed"])
+	}
+}
+
+// The contract's receipt is KIFF's receipt field for field, and what it says
+// was shown is the contract's case as its approval drew it: the seller and
+// its site, each item, the checkout's figures with the Card's margin, the
+// maximum, the currency, and when the owner decided.
+func TestTheContractsReceiptShowsWhatItsCaseShowed(t *testing.T) {
+	raw, err := os.ReadFile("testdata/purchase.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var d struct {
+		Receipt struct {
+			Value json.RawMessage `json:"value"`
+		} `json:"receipt"`
+		Decision struct {
+			ByOwner struct {
+				At string `json:"at"`
+			} `json:"by_owner"`
+		} `json:"decision"`
+	}
+	if err := json.Unmarshal(raw, &d); err != nil {
+		t.Fatal(err)
+	}
+	var rc Receipt
+	dec := json.NewDecoder(bytes.NewReader(d.Receipt.Value))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&rc); err != nil {
+		t.Fatalf("the contract's receipt isn't KIFF's: %v", err)
+	}
+	c, _ := contractCase(t)
+	at, err := time.Parse(time.RFC3339, d.Decision.ByOwner.At)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := shownOf(c, &at); !reflect.DeepEqual(rc.Shown, want) {
+		t.Fatalf("the contract's receipt shows %+v, its case %+v", rc.Shown, want)
+	}
+	if rc.Shown.Price.Margin == nil || rc.Shown.DecidedAt == "" || len(rc.Shown.Lines) == 0 || rc.Shown.Merchant.Site == "" {
+		t.Fatalf("shown %+v", rc.Shown)
+	}
+	if none := shownOf(Case{}, nil); none.Price.Margin != nil || none.DecidedAt != "" {
+		t.Fatalf("a case with no margin, never decided: %+v", none)
 	}
 }

@@ -464,7 +464,7 @@
     "signed_bytes": "merchant:t_acme:pma_6f1c2a9e0b7d4c3e8a5f1b2d:papeterie-lumiere.example:papeterie lumiere:NET-999:ACQ-9\n2026-11-28T09:20:00Z"
   },
   "receipt": {
-    "about": "KIFF's signed receipt, kept in the Record: what was decided and what happened, `unknown` said as unknown. Signed by KIFF (Ed25519, `kid`) over the canonical JSON of `value`. The issuer's merchant name and category sit beside the case's, so a mismatch is visible; on `path: token`, the case's side carries the `stripe_profile` the token named, so a profile that paid someone else shows. A placeholder `sig` here; the reader checks the shape and that `digest` is the case's. `path` says which way it paid, and `words.card` is that path's line. `words.order` is the order's state as the shop confirmed it (`words.shipping` is kept for the delivery's, once there is one). `approver.self` is whether the reader is the approver, and `method` how they approved: device_biometric or security_key.",
+    "about": "KIFF's signed receipt, kept in the Record: what was decided and what happened, `unknown` said as unknown. Signed by KIFF (Ed25519, `kid`) over the canonical JSON of `value`. The issuer's merchant name and category sit beside the case's, so a mismatch is visible; on `path: token`, the case's side carries the `stripe_profile` the token named, so a profile that paid someone else shows. A placeholder `sig` here; the reader checks the shape and that `digest` is the case's. `path` says which way it paid, and `words.card` is that path's line. `words.order` is the order's state as the shop confirmed it (`words.shipping` is kept for the delivery's, once there is one). `approver.self` is whether the reader is the approver, and `method` how they approved: device_biometric or security_key. `shown` is what was approved, as the approval drew it: the seller and its site, each item, the checkout's figures with the margin the Card allowed over the total and for what (absent when none), the maximum, the currency, and when it was decided.",
     "value": {
       "schema": "kiff.purchase-receipt.v1",
       "receipt_id": "rc_8a44",
@@ -503,6 +503,40 @@
       "order": {
         "reference": "PL-2026-118204",
         "confirmed_at": "2026-11-28T09:16:40Z"
+      },
+      "shown": {
+        "merchant": {
+          "name": "Papeterie Lumière",
+          "site": "papeterie-lumiere.example",
+          "country": "FR"
+        },
+        "lines": [
+          {
+            "name": "A4 paper, 80 g, 5 reams",
+            "quantity": 2,
+            "amount": 5980
+          },
+          {
+            "name": "Ballpoint pens, blue, box of 50",
+            "quantity": 1,
+            "amount": 1490
+          }
+        ],
+        "price": {
+          "lines": 7470,
+          "shipping": 950,
+          "tax": 0,
+          "total": 8420,
+          "margin": {
+            "up_to": 200,
+            "for": [
+              "shipping"
+            ]
+          },
+          "max": 8620
+        },
+        "currency": "EUR",
+        "decided_at": "2026-11-28T09:15:10Z"
       },
       "verification": "exempted",
       "issued_at": "2026-11-28T09:16:52Z",
