@@ -371,14 +371,14 @@ func TestAPurchaseRuleIsWorded(t *testing.T) {
 // error, never a line (door send, 30 Nov: no app showed a Card's recipients).
 func TestAGrantsScopeIsOnItsLine(t *testing.T) {
 	long := strings.Repeat("a", 60) + "@desk.example"
-	mail := Grant{Action: "door_send_x1", Title: "Send an email", Resources: &Resources{Parameter: "to", Values: []string{"sandbox-operator@desk.kiff.dev", "b@y.example", long}}}
+	mail := Grant{Action: "door_send_x1", Title: "Send an email", Resources: &Resources{Parameter: "to", Values: []string{"sandbox-operator@desk.example", "b@y.example", long}}}
 	sheet := Grant{Action: "append_row_x1", Title: "Add a row", Resources: &Resources{Parameter: "spreadsheet_id", Values: []string{"1AbC"}}}
 	sheets := Grant{Action: "read_rows_x1", Title: "Read rows", Resources: &Resources{Parameter: "spreadsheet_id", Values: []string{"1AbC", "2DeF"}}}
 	c := Card{Grants: []Grant{mail, sheet, sheets}, Aggregates: []Aggregate{{Quantity: "count", Limit: 5, Window: "calendar_day"}}}
 	for l, want := range map[words.Lang][]string{
-		words.EN: {"Send an email · only to: sandbox-operator@desk.kiff.dev, b@y.example, " + long, "Add a row · only when spreadsheet_id is 1AbC", "Read rows · only when spreadsheet_id is one of: 1AbC, 2DeF", "5 calls a day"},
-		words.FR: {"Send an email · uniquement à : sandbox-operator@desk.kiff.dev, b@y.example, " + long, "Add a row · uniquement si spreadsheet_id vaut 1AbC", "Read rows · uniquement si spreadsheet_id vaut l'une de ces valeurs : 1AbC, 2DeF"},
-		words.DE: {"Send an email · nur an: sandbox-operator@desk.kiff.dev, b@y.example, " + long, "Add a row · nur wenn spreadsheet_id 1AbC ist", "Read rows · nur wenn spreadsheet_id eines davon ist: 1AbC, 2DeF"},
+		words.EN: {"Send an email · only to: sandbox-operator@desk.example, b@y.example, " + long, "Add a row · only when spreadsheet_id is 1AbC", "Read rows · only when spreadsheet_id is one of: 1AbC, 2DeF", "5 calls a day"},
+		words.FR: {"Send an email · uniquement à : sandbox-operator@desk.example, b@y.example, " + long, "Add a row · uniquement si spreadsheet_id vaut 1AbC", "Read rows · uniquement si spreadsheet_id vaut l'une de ces valeurs : 1AbC, 2DeF"},
+		words.DE: {"Send an email · nur an: sandbox-operator@desk.example, b@y.example, " + long, "Add a row · nur wenn spreadsheet_id 1AbC ist", "Read rows · nur wenn spreadsheet_id eines davon ist: 1AbC, 2DeF"},
 	} {
 		got, err := Lines(c, Alike(c.Grants), words.Of(l))
 		if err != nil || !slices.Equal(got[:len(want)], want) {
@@ -404,9 +404,9 @@ func TestAGrantsScopeIsOnItsLine(t *testing.T) {
 // none cut.
 func TestAScopesValuesReadAsTheStringKIFFMatches(t *testing.T) {
 	for in, want := range map[string]string{
-		"sandbox-operator@desk.kiff.dev":       "sandbox-operator@desk.kiff.dev",
-		"s\u0430ndbox-operator@desk.kiff.dev":  `s\u0430ndbox-operator@desk.kiff.dev`,
-		"sandbox\u200b-operator@desk.kiff.dev": `sandbox\u200B-operator@desk.kiff.dev`,
+		"sandbox-operator@desk.example":       "sandbox-operator@desk.example",
+		"s\u0430ndbox-operator@desk.example":  `s\u0430ndbox-operator@desk.example`,
+		"sandbox\u200b-operator@desk.example": `sandbox\u200B-operator@desk.example`,
 		`a\u0430@x.example`:                    `a\\u0430@x.example`,
 		"x\U0001F600@y.example":                `x\U0001F600@y.example`,
 		"a@x.example, b@y.example":             `a@x.example\u002C b@y.example`,
@@ -415,8 +415,8 @@ func TestAScopesValuesReadAsTheStringKIFFMatches(t *testing.T) {
 			t.Errorf("Escaped(%q) = %q, want %q", in, got, want)
 		}
 	}
-	look, err := Lines(Card{Grants: []Grant{{Action: "door_send_x1", Title: "Send an email", Resources: &Resources{Parameter: "to", Values: []string{"s\u0430ndbox-operator@desk.kiff.dev"}}}}}, nil, en)
-	if err != nil || look[0] != `Send an email · only to: s\u0430ndbox-operator@desk.kiff.dev` {
+	look, err := Lines(Card{Grants: []Grant{{Action: "door_send_x1", Title: "Send an email", Resources: &Resources{Parameter: "to", Values: []string{"s\u0430ndbox-operator@desk.example"}}}}}, nil, en)
+	if err != nil || look[0] != `Send an email · only to: s\u0430ndbox-operator@desk.example` {
 		t.Errorf("a look-alike recipient on its line: %q %v", look, err)
 	}
 	one, err := Lines(Card{Grants: []Grant{{Action: "read_rows_x1", Title: "Read rows", Resources: &Resources{Parameter: "sheet\u0430", Values: []string{"a, b", "c"}}}}}, nil, en)

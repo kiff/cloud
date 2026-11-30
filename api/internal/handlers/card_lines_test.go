@@ -73,11 +73,11 @@ func TestCardLinesTellAlikeToolsApart(t *testing.T) {
 // app shows who a mail may go to before the owner signs.
 func TestCardLinesShowAGrantsScope(t *testing.T) {
 	body := map[string]any{"grants": []any{map[string]any{"action": "door_send_x1", "title": "Send an email",
-		"resources": map[string]any{"parameter": "to", "values": []any{"sandbox-operator@desk.kiff.dev"}}}},
+		"resources": map[string]any{"parameter": "to", "values": []any{"sandbox-operator@desk.example"}}}},
 		"current": map[string]any{"grants": []any{map[string]any{"action": "door_send_x1", "title": "Send an email",
 			"resources": map[string]any{"parameter": "to", "values": []string{"a@x.example", "b@y.example"}}}}}}
 	withLines([]map[string]any{body}, wordsIn(langEN))
-	if got := body["lines"].([]string); !slices.Equal(got, []string{"Send an email · only to: sandbox-operator@desk.kiff.dev"}) {
+	if got := body["lines"].([]string); !slices.Equal(got, []string{"Send an email · only to: sandbox-operator@desk.example"}) {
 		t.Errorf("draft: %q", got)
 	}
 	if got := body["current"].(map[string]any)["lines"].([]string); !slices.Equal(got, []string{"Send an email · only to: a@x.example, b@y.example"}) {
