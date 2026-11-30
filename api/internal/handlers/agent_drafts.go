@@ -533,7 +533,7 @@ func (h *MandatesHandler) draftViewFor(r *http.Request, tenantID string, d agent
 			if json.Unmarshal(raw, &body) != nil {
 				continue
 			}
-			if m, err := body.draftMandate(tenantID); err == nil {
+			if m, err := draftMandate(body, tenantID); err == nil {
 				drafted = append(drafted, m)
 			}
 		}
@@ -610,7 +610,7 @@ func (h *MandatesHandler) draftViewFor(r *http.Request, tenantID string, d agent
 			}
 			// Re-issued exactly as it is (kiff/tafs#138): the app can say so instead of
 			// a now and after. Only when every term is the same.
-			if m, err := body.draftMandate(tenantID); err == nil && sameTerms(mandate.AsIssuedOver(m, &cur), cur) {
+			if m, err := draftMandate(body, tenantID); err == nil && sameTerms(mandate.AsIssuedOver(m, &cur), cur) {
 				shown["unchanged"] = true
 			}
 		}
@@ -682,7 +682,7 @@ func hold0(d time.Duration) time.Duration {
 // shapeCard puts each amount's unit and each tool's title on a Card as
 // shown, read from the domain the Card body names.
 func (h *MandatesHandler) shapeCard(r *http.Request, tenantID string, body mandateBody, shown map[string]any, actionsByDomain map[string][]domain.ActionSpec, titles map[string]string) {
-	m, err := body.toMandate(tenantID)
+	m, err := toMandate(body, tenantID)
 	sel := ""
 	if err == nil {
 		sel = cardDomain(m)

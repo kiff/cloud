@@ -69,7 +69,7 @@ func TestAllowFromHoldDraftsTheNarrowestChangeAndReplays(t *testing.T) {
 		t.Fatalf("the draft's Cards: %s", d.Cards)
 	}
 	inForce := r.cardTerms("rae-refund")
-	drafted, err := bodies[0].draftMandate("t1")
+	drafted, err := draftMandate(bodies[0], "t1")
 	if err != nil {
 		t.Fatal(err)
 	}
