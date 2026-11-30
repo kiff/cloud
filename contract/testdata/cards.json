@@ -302,6 +302,254 @@
     "status": 400,
     "error": "card 0: limit the amount of create_payout_k7q2(amount_cents) with per_action_max or an aggregate on sum(<amount>); a call count alone lets each call move any amount"
    }
+  },
+  {
+   "id": "decimal_money_tool",
+   "on": [
+    "key_tool_decimal"
+   ],
+   "card": {
+    "id": "card-decimal-money",
+    "subject": "agt_decimalmoney",
+    "domain": "gateway",
+    "grants": [
+     {
+      "action": "create_transfer_m3x8",
+      "per_action_max": [
+       {
+        "quantity": "sum(amount)",
+        "max": 5000
+       }
+      ]
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "sum(amount)",
+      "limit": 20000,
+      "window": "calendar_day"
+     }
+    ]
+   },
+   "want": {
+    "status": 201
+   }
+  },
+  {
+   "id": "managed_delete",
+   "on": [
+    "managed_app"
+   ],
+   "card": {
+    "id": "card-managed-delete",
+    "subject": "agt_manageddelete",
+    "domain": "gateway",
+    "grants": [
+     {
+      "action": "delete_contact_p4n1",
+      "opens": [
+       {
+        "class": "delete"
+       }
+      ]
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "count",
+      "limit": 5,
+      "window": "calendar_day"
+     }
+    ]
+   },
+   "want": {
+    "status": 201
+   }
+  },
+  {
+   "id": "amount_from_lookup",
+   "on": [
+    "amount_lookup"
+   ],
+   "card": {
+    "id": "card-amount-lookup",
+    "subject": "agt_amountlookup",
+    "domain": "gateway",
+    "grants": [
+     {
+      "action": "close_dispute_d2v5",
+      "per_action_max": [
+       {
+        "quantity": "sum(profile_amount)",
+        "max": 5000
+       }
+      ]
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "sum(profile_amount)",
+      "limit": 20000,
+      "window": "calendar_day"
+     }
+    ]
+   },
+   "want": {
+    "status": 201
+   }
+  },
+  {
+   "id": "unit_from_lookup",
+   "on": [
+    "unit_lookup"
+   ],
+   "card": {
+    "id": "card-unit-lookup",
+    "subject": "agt_unitlookup",
+    "domain": "gateway",
+    "grants": [
+     {
+      "action": "create_refund_r8c3",
+      "per_action_max": [
+       {
+        "quantity": "sum(amount)",
+        "max": 5000
+       }
+      ]
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "sum(amount)",
+      "limit": 20000,
+      "window": "calendar_day"
+     }
+    ]
+   },
+   "want": {
+    "status": 201
+   }
+  },
+  {
+   "id": "generic_path_tool",
+   "on": [
+    "generic_path"
+   ],
+   "card": {
+    "id": "card-generic-path",
+    "subject": "agt_genericpath",
+    "domain": "gateway",
+    "grants": [
+     {
+      "action": "example_create_charge",
+      "per_action_max": [
+       {
+        "quantity": "sum(amount)",
+        "max": 5000
+       }
+      ]
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "sum(amount)",
+      "limit": 20000,
+      "window": "calendar_day"
+     }
+    ]
+   },
+   "want": {
+    "status": 201
+   }
+  },
+  {
+   "id": "hosted_act",
+   "on": [
+    "browse_act"
+   ],
+   "card": {
+    "id": "card-hosted-act",
+    "subject": "agt_hostedact",
+    "domain": "gateway",
+    "grants": [
+     {
+      "action": "browse_act_h1",
+      "opens": [
+       {
+        "class": "irreversible"
+       }
+      ]
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "count",
+      "limit": 20,
+      "window": "calendar_day"
+     }
+    ]
+   },
+   "want": {
+    "status": 201
+   }
+  },
+  {
+   "id": "chrome_relay_tool",
+   "on": [
+    "chrome_relay"
+   ],
+   "card": {
+    "id": "card-chrome-relay",
+    "subject": "agt_chromerelay",
+    "domain": "gateway",
+    "grants": [
+     {
+      "action": "browse_open_c1"
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "count",
+      "limit": 50,
+      "window": "calendar_day"
+     }
+    ]
+   },
+   "want": {
+    "status": 201
+   }
+  },
+  {
+   "id": "updated_relay_tool",
+   "on": [
+    "relay_update"
+   ],
+   "card": {
+    "id": "card-updated-relay",
+    "subject": "agt_updatedrelay",
+    "domain": "gateway",
+    "grants": [
+     {
+      "action": "create_payout_u1",
+      "per_action_max": [
+       {
+        "quantity": "sum(amount_cents)",
+        "max": 5000
+       }
+      ]
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "sum(amount_cents)",
+      "limit": 20000,
+      "window": "calendar_day"
+     }
+    ]
+   },
+   "want": {
+    "status": 201
+   }
   }
  ]
 }
