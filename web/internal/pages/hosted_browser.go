@@ -20,12 +20,17 @@ var HostedBrowserForCustomers = mustHostedBrowser(hostedBrowserJSON)
 // downloads its kept downloads (PLANQUE_BROWSER_DOWNLOADS), and health its
 // sign-in check (a site on planque's reviewed health pages). While all three
 // are false, the paragraph is today's, "no screenshot … is kept" included.
+// Pay is planque's payment service at a checkout (card fill for a purchase
+// the owner approved): while it's false, the paragraph says the taf "can't
+// pay or place an order". Its words are empty in every language, so it
+// can't be true until they're written, together with KIFF's terms §3A and
+// tafs's terms, which say the same of payments.
 var hostedBrowserSwitches = mustHostedBrowserSwitches(hostedBrowserJSON)
 
 //go:embed hosted_browser.json
 var hostedBrowserJSON []byte
 
-type browserSwitches struct{ Customers, Pictures, Downloads, Health bool }
+type browserSwitches struct{ Customers, Pictures, Downloads, Health, Pay bool }
 
 func mustHostedBrowser(b []byte) bool { return mustHostedBrowserSwitches(b).Customers }
 
@@ -35,11 +40,12 @@ func mustHostedBrowserSwitches(b []byte) browserSwitches {
 		Pictures  *bool `json:"pictures"`
 		Downloads *bool `json:"downloads"`
 		Health    *bool `json:"health"`
+		Pay       *bool `json:"pay"`
 	}
-	if err := json.Unmarshal(b, &v); err != nil || v.Customers == nil || v.Pictures == nil || v.Downloads == nil || v.Health == nil {
-		panic("pages: hosted_browser.json: want {\"customers\", \"pictures\", \"downloads\", \"health\"}, each true|false")
+	if err := json.Unmarshal(b, &v); err != nil || v.Customers == nil || v.Pictures == nil || v.Downloads == nil || v.Health == nil || v.Pay == nil {
+		panic("pages: hosted_browser.json: want {\"customers\", \"pictures\", \"downloads\", \"health\", \"pay\"}, each true|false")
 	}
-	return browserSwitches{*v.Customers, *v.Pictures, *v.Downloads, *v.Health}
+	return browserSwitches{*v.Customers, *v.Pictures, *v.Downloads, *v.Health, *v.Pay}
 }
 
 // hostedBrowserWords is the hosted browser's item in /tafs/privacy's list of
@@ -72,7 +78,7 @@ func hostedBrowserWords(lang string) hostedBrowserItem {
 // manage the account's tafs can open the pictures and files: true once
 // planque's evidence and file reads refuse API and agent-bound keys, so
 // pictures and downloads turn true only after that refusal is live.
-type hostedBrowserOnItem struct{ Pictures, Downloads, Kept, Health string }
+type hostedBrowserOnItem struct{ Pictures, Downloads, Kept, Health, Pay string }
 
 var hostedBrowserOn = map[string]hostedBrowserOnItem{
 	"en": {
@@ -374,10 +380,13 @@ var hostedBrowserOn = map[string]hostedBrowserOnItem{
 // withBrowserSwitches is text with its no-screenshot sentence swapped for
 // what the switched-on features say. With every switch off, it's text as is.
 func withBrowserSwitches(text, lang string, sw browserSwitches) string {
+	on := hostedBrowserOn[lang]
+	if sw.Pay {
+		text = strings.Replace(text, hostedBrowserCantPay[lang], on.Pay, 1)
+	}
 	if !sw.Pictures && !sw.Downloads && !sw.Health {
 		return text
 	}
-	on := hostedBrowserOn[lang]
 	var parts []string
 	if sw.Pictures {
 		parts = append(parts, on.Pictures)
@@ -500,4 +509,59 @@ var hostedBrowserNoScreenshot = map[string]string{
 	"vi":    "Không ảnh chụp màn hình nào của các trang này được lưu.",
 	"id":    "Tidak ada tangkapan layar halaman-halaman ini yang disimpan.",
 	"tr":    "Bu sayfaların hiçbir ekran görüntüsü saklanmaz.",
+}
+
+// hostedBrowserCantPay is each language's sentence in hostedBrowserText that
+// says the taf can't type into those fields, pay or place an order, exactly
+// as written there, for withBrowserSwitches to swap when pay is on.
+var hostedBrowserCantPay = map[string]string{
+	"en":    "It can't type into those fields, and it can't pay or place an order.",
+	"de":    "Er kann in diese Felder nichts eingeben, und er kann weder bezahlen noch eine Bestellung aufgeben.",
+	"es":    "No puede escribir en esos campos, ni pagar ni hacer un pedido.",
+	"fr":    "Il ne peut rien saisir dans ces champs, ni payer, ni passer une commande.",
+	"it":    "Non può scrivere in quei campi, né pagare né fare un ordine.",
+	"nl":    "Hij kan niet in die velden typen, en niet betalen of een bestelling plaatsen.",
+	"pl":    "Nie może wpisywać niczego w te pola ani płacić, ani składać zamówień.",
+	"pt":    "Não pode escrever nesses campos, nem pagar, nem fazer uma encomenda.",
+	"pt-br": "Ele não pode digitar nesses campos, nem pagar, nem fazer um pedido.",
+	"ko":    "이 필드에 입력할 수 없으며, 결제하거나 주문할 수 없습니다.",
+	"ja":    "これらの項目に入力することはできず、支払いも注文もできません。",
+	"et":    "Ta ei saa nendesse väljadesse kirjutada ega maksta ega tellimust esitada.",
+	"lv":    "Tas nevar rakstīt šajos laukos, nevar maksāt un nevar veikt pasūtījumu.",
+	"el":    "Δεν μπορεί να πληκτρολογήσει σε αυτά τα πεδία, ούτε να πληρώσει ή να κάνει παραγγελία.",
+	"lt":    "Jis negali rašyti į tuos laukus, negali mokėti ir negali pateikti užsakymo.",
+	"cs":    "Do těchto polí nemůže psát, nemůže platit ani zadat objednávku.",
+	"sk":    "Do týchto polí nemôže písať, nemôže platiť ani zadať objednávku.",
+	"sl":    "V ta polja ne more pisati, ne more plačati in ne more oddati naročila.",
+	"hu":    "Ezekbe a mezőkbe nem írhat, nem fizethet, és nem adhat le rendelést.",
+	"ro":    "Nu poate scrie în acele câmpuri, nu poate plăti și nu poate plasa o comandă.",
+	"bg":    "Той не може да въвежда в тези полета, нито да плаща, нито да прави поръчка.",
+	"hr":    "Ne može upisivati u ta polja, ne može plaćati ni naručivati.",
+	"dz":    "ས་སྒོ་དེ་ཚུ་ནང་ ཡིག་དཔར་རྐྱབ་མི་ཚུགས་ དངུལ་སྤྲོད་ནི་དང་ བཀའ་རྒྱ་བཙུགས་ནི་ཡང་ མི་ཚུགས།",
+	"dv":    "އެ ފީލްޑްތަކުގައި އޭނާއަށް ލިޔެވޭކަށް ނެތް، ފައިސާ ދައްކައެއް، އޯޑަރެއް ކުރެވޭކަށްވެސް ނެތް.",
+	"tg":    "Он ба ин майдонҳо навишта наметавонад, пардохт карда наметавонад ва фармоиш дода наметавонад.",
+	"tk":    "Ol bu meýdançalara ýazyp, töläp ýa-da sargyt edip bilmeýär.",
+	"ur":    "وہ ان خانوں میں نہیں لکھ سکتا، نہ ادائیگی کر سکتا ہے اور نہ آرڈر دے سکتا ہے۔",
+	"hi":    "वह उन फ़ील्ड में नहीं लिख सकता, न भुगतान कर सकता है, न ऑर्डर दे सकता है।",
+	"ta":    "அந்தப் புலங்களில் அது தட்டச்சு செய்ய முடியாது, பணம் செலுத்தவோ ஆர்டர் செய்யவோ முடியாது.",
+	"si":    "එයට එම ක්ෂේත්‍රවල ටයිප් කිරීමට, ගෙවීමට හෝ ඇණවුමක් කිරීමට නොහැක.",
+	"lo":    "ມັນບໍ່ສາມາດພິມໃສ່ຊ່ອງເຫຼົ່ານັ້ນ, ບໍ່ສາມາດຈ່າຍເງິນ ຫຼື ສັ່ງຊື້ໄດ້.",
+	"km":    "វាមិនអាចវាយក្នុងវាលទាំងនោះ មិនអាចបង់ប្រាក់ ឬដាក់ការបញ្ជាទិញបានទេ។",
+	"ne":    "ऊ ती फिल्डमा टाइप गर्न, भुक्तानी गर्न वा अर्डर दिन सक्दैन।",
+	"mn":    "Тэр эдгээр талбарт бичих, төлбөр хийх, захиалга өгөх боломжгүй.",
+	"mk":    "Не може да пишува во тие полиња, ниту да плаќа, ниту да прави нарачка.",
+	"ca":    "No pot escriure en aquests camps, ni pagar ni fer una comanda.",
+	"he":    "הוא לא יכול להקליד בשדות האלה, וגם לא לשלם או לבצע הזמנה.",
+	"bn":    "সে ওই ঘরগুলোতে টাইপ করতে, অর্থ পরিশোধ করতে বা অর্ডার দিতে পারে না।",
+	"az":    "O, bu sahələrə yaza, ödəniş edə və ya sifariş verə bilməz.",
+	"hy":    "Այն չի կարող գրել այդ դաշտերում, չի կարող վճարել կամ պատվեր տալ։",
+	"ka":    "მას არ შეუძლია ამ ველებში აკრეფა, გადახდა ან შეკვეთის გაკეთება.",
+	"sq":    "Nuk mund të shkruajë në ato fusha, as të paguajë, as të bëjë një porosi.",
+	"sr":    "Ne može da kuca u ta polja, niti da plaća, niti da naruči.",
+	"ar":    "لا يمكنه الكتابة في تلك الحقول، ولا الدفع ولا تقديم طلب شراء.",
+	"zh":    "它無法在這些欄位中輸入，也無法付款或下單。",
+	"th":    "taf พิมพ์ลงในช่องเหล่านั้นไม่ได้ และชำระเงินหรือสั่งซื้อไม่ได้",
+	"vi":    "Nó không thể gõ vào các trường đó, không thể thanh toán hay đặt hàng.",
+	"id":    "Taf tidak bisa mengetik di kolom tersebut, tidak bisa membayar, dan tidak bisa membuat pesanan.",
+	"tr":    "Bu alanlara yazamaz, ödeme yapamaz ve sipariş veremez.",
 }

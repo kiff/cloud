@@ -20,7 +20,7 @@ func TestHostedBrowserIsOffForCustomersAsShipped(t *testing.T) {
 }
 
 func TestHostedBrowserFlagRefusesAnythingElse(t *testing.T) {
-	for _, bad := range []string{`{}`, `{"customers": "yes"}`, `{"customers": false}`, `{"customers": false, "pictures": false, "downloads": false}`, `true`, ``} {
+	for _, bad := range []string{`{}`, `{"customers": "yes"}`, `{"customers": false}`, `{"customers": false, "pictures": false, "downloads": false}`, `{"customers": false, "pictures": false, "downloads": false, "health": false}`, `true`, ``} {
 		func() {
 			defer func() {
 				if recover() == nil {
@@ -122,7 +122,7 @@ func TestEveryNoScreenshotSentenceIsInItsParagraph(t *testing.T) {
 // As shipped every feature switch is off, and the paragraph is today's, word
 // for word.
 func TestBrowserSwitchesAreOffAsShippedAndChangeNothing(t *testing.T) {
-	if hostedBrowserSwitches.Pictures || hostedBrowserSwitches.Downloads || hostedBrowserSwitches.Health {
+	if hostedBrowserSwitches.Pictures || hostedBrowserSwitches.Downloads || hostedBrowserSwitches.Health || hostedBrowserSwitches.Pay {
 		t.Errorf("hosted_browser.json switches a feature on: %+v; each waits for its words in every language and the owner's yes", hostedBrowserSwitches)
 	}
 	for lang, w := range hostedBrowserText {
@@ -146,6 +146,9 @@ func TestEveryBrowserSwitchOnHasItsWords(t *testing.T) {
 		}
 		if hostedBrowserSwitches.Health {
 			need["health"] = on.Health
+		}
+		if hostedBrowserSwitches.Pay {
+			need["pay"] = on.Pay
 		}
 		for what, words := range need {
 			if words == "" {
@@ -175,5 +178,41 @@ func TestBrowserSwitchesSwapOnlyTheirSentence(t *testing.T) {
 		if got := withBrowserSwitches(base, "en", c.sw); got != strings.Replace(base, ns, c.want, 1) {
 			t.Errorf("%+v: got %q", c.sw, got)
 		}
+	}
+}
+
+// Every language's can't-pay sentence is its paragraph's own, once, so the
+// pay switch swaps exactly it.
+func TestEveryCantPaySentenceIsInItsParagraph(t *testing.T) {
+	for lang, w := range hostedBrowserText {
+		cp := hostedBrowserCantPay[lang]
+		if cp == "" {
+			t.Errorf("%s: no can't-pay sentence", lang)
+			continue
+		}
+		if n := strings.Count(w.Text, cp); n != 1 {
+			t.Errorf("%s: the can't-pay sentence is in its paragraph %d times, want once", lang, n)
+		}
+	}
+	for lang := range hostedBrowserCantPay {
+		if _, ok := hostedBrowserText[lang]; !ok {
+			t.Errorf("%s: a can't-pay sentence for a language with no paragraph", lang)
+		}
+	}
+}
+
+// Pay swaps only its sentence, and leaves the no-screenshot one to the others.
+func TestPaySwitchSwapsOnlyItsSentence(t *testing.T) {
+	saved := hostedBrowserOn["en"]
+	defer func() { hostedBrowserOn["en"] = saved }()
+	hostedBrowserOn["en"] = hostedBrowserOnItem{Pictures: "P.", Kept: "K.", Pay: "Y."}
+	base := hostedBrowserText["en"].Text
+	cp, ns := hostedBrowserCantPay["en"], hostedBrowserNoScreenshot["en"]
+	if got, want := withBrowserSwitches(base, "en", browserSwitches{Pay: true}), strings.Replace(base, cp, "Y.", 1); got != want {
+		t.Errorf("pay alone: got %q", got)
+	}
+	want := strings.Replace(strings.Replace(base, cp, "Y.", 1), ns, "P. K.", 1)
+	if got := withBrowserSwitches(base, "en", browserSwitches{Pay: true, Pictures: true}); got != want {
+		t.Errorf("pay and pictures: got %q", got)
 	}
 }
