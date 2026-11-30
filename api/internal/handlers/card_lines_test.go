@@ -197,9 +197,15 @@ func TestADraftKIFFCantWordIsRefused(t *testing.T) {
 	if why := unworded(json.RawMessage(good)); why != "" {
 		t.Fatalf("a door Card KIFF words: %q", why)
 	}
+	c := shownCard(map[string]any{"grants": []any{map[string]any{"action": "door_send_x1", "resources": map[string]any{"parameter": "to", "values": []any{"operator@desk.example"}}}}})
+	if lines, err := wordCard(c, cardwords.Alike(c.Grants), words.Of(words.EN)); err != nil || !strings.Contains(strings.Join(lines, "\n"), "operator@desk.example") {
+		t.Fatalf("the scope is on the Card the lock words: %q %v", lines, err)
+	}
 	for card, want := range map[string]string{
 		`{"grants":[{"action":"a_x1","opens":[{"class":"teleport"}]}]}`:                                     `an opening of class "teleport", which KIFF has no words for`,
 		`{"grants":[{"action":"a_x1"}],"aggregates":[{"quantity":"count","limit":1,"window":"fortnight"}]}`: `window "fortnight"`,
+		// The scope line (resources) is worded too: a scope with nothing on it has no line, so it's refused.
+		`{"grants":[{"action":"door_send_x1","resources":{"parameter":"to","values":[]}}]}`: `a scope on "to" with no values`,
 	} {
 		why := unworded(json.RawMessage(card))
 		if !strings.Contains(why, "KIFF can't word this Card in en") || !strings.Contains(why, want) {
