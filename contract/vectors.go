@@ -1,0 +1,59 @@
+package contract
+
+import (
+	"embed"
+	"encoding/json"
+)
+
+//go:embed testdata/registrations.json
+var vectorFiles embed.FS
+
+// Vector is one case of the registration contract: what the probe lists, the
+// exact request a connector sends, and what KIFF answers. Its tools and
+// request use made-up vendors and tools only.
+type Vector struct {
+	ID   string `json:"id"`
+	Kind string `json:"kind"`
+	// Caller is "connector" (a connector key: relay or verify) or "person".
+	Caller string `json:"caller"`
+	// Tools is what the remote server lists, as the probe sees it.
+	Tools []Tool `json:"tools"`
+	// Request is the exact JSON the connector sends; "{server}" in its url is
+	// the test's server.
+	Request json.RawMessage `json:"request"`
+	Want    Want            `json:"want"`
+}
+
+// Want is KIFF's answer: 201 for accepted, else the status and the exact
+// error. For an accepted case, Classes is the class KIFF gives each tool it
+// stored, on the universal classes, and By is why ("unknown" when only "unknown
+// is closed" made it irreversible).
+type Want struct {
+	Status  int              `json:"status"`
+	Error   string           `json:"error,omitempty"`
+	Classes map[string]Class `json:"classes,omitempty"`
+}
+
+// Class is a tool's class as KIFF gives it, and why.
+type Class struct {
+	Class string `json:"class"`
+	By    string `json:"by,omitempty"`
+	// UnknownOnPurpose says a class by "unknown" is reviewed, not drift: the
+	// tool stays closed on the universal classes until a rule names it.
+	UnknownOnPurpose string `json:"unknown_on_purpose,omitempty"`
+}
+
+// Vectors is the registration cases.
+func Vectors() ([]Vector, error) {
+	b, err := vectorFiles.ReadFile("testdata/registrations.json")
+	if err != nil {
+		return nil, err
+	}
+	var v struct {
+		Cases []Vector `json:"cases"`
+	}
+	if err := json.Unmarshal(b, &v); err != nil {
+		return nil, err
+	}
+	return v.Cases, nil
+}
