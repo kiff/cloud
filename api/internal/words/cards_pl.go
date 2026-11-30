@@ -59,6 +59,8 @@ func init() {
 		OpensDelete:       "Może usuwać",
 		OpensIrreversible: "Może robić to, czego nie da się cofnąć",
 		OnlyWhen:          func(arg, value string) string { return "tylko gdy " + arg + " to " + value + "" },
+		OnlyTo:            func(list string) string { return "tylko do: " + list },
+		OnlyOneOf:         func(arg, list string) string { return "tylko gdy " + arg + " to jedno z: " + list },
 		BuysAsks:          "Zakupy: pyta Cię za każdym razem",
 		BuysWithin:        "Kupuje w tych limitach bez pytania Cię",
 		PerPurchase:       func(amount string) string { return "do " + amount + " za zakup" },

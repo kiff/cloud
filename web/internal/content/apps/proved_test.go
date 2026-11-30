@@ -61,7 +61,8 @@ const today = `{"proved": {
 }}`
 
 // With planque's proofs the list is the same as apps.json today: the proofs
-// and the hand-kept statuses agree, so switching it on changes no page.
+// and the hand-kept statuses agree, so switching it on changes no page. Qonto
+// is proved but held, so it stays coming either way.
 func TestTodaysProofsGiveTodaysList(t *testing.T) {
 	restore(t)
 	srv, _ := planque(t, 200, body(today))
@@ -225,5 +226,20 @@ func TestFoldMatchesPlanquesKeys(t *testing.T) {
 	}
 	if strings.ContainsAny(fold("A_b.c d-e"), "_. -") {
 		t.Error("fold keeps separators")
+	}
+}
+
+// A held app stays coming with a proof, and isn't reported as unlisted.
+func TestAHeldAppStaysComingWithAProof(t *testing.T) {
+	restore(t)
+	srv, _ := planque(t, 200, body(`{"proved": {"qonto": {"at": "2026-11-13", "how": "key"}, "stripe": {"at": "2026-11-13", "how": "key"}}}`))
+	if err := (&ProvedSource{Base: srv.URL}).Read(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if q, ok := ByID("qonto"); !ok || q.Works() || q.Status != StatusComing {
+		t.Errorf("qonto: want coming while held, got %+v", q)
+	}
+	if len(Unlisted()) != 0 {
+		t.Errorf("unlisted %v, want none", Unlisted())
 	}
 }

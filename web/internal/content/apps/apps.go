@@ -43,6 +43,10 @@ type App struct {
 	Name     string `json:"name"`
 	Connects string `json:"connects,omitempty"`
 	Status   string `json:"status"`
+	// Held: connecting it works, but it isn't offered to customers yet, so it
+	// stays coming even with planque's proof (Qonto at launch). Only a coming
+	// app can be held.
+	Held bool `json:"held,omitempty"`
 }
 
 // Works reports whether the app connects with its API key today.
@@ -92,6 +96,9 @@ func validate(as []App) error {
 			return fmt.Errorf("%s is listed twice", a.ID)
 		}
 		seen[a.ID] = true
+		if a.Held && a.Status != StatusComing {
+			return fmt.Errorf("%s is held, so it's coming, not %q", a.ID, a.Status)
+		}
 		switch a.Status {
 		case StatusWorks, StatusComing:
 			if a.Connects != ConnectsKey && a.Connects != ConnectsSignIn {
