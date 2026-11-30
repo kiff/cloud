@@ -61,6 +61,8 @@ func TestEachContractCheckoutOpensOrIsRefusedAsItSays(t *testing.T) {
 			f := &fakeOpener{rows: map[string]purchase.Row{}}
 			r := rule
 			r.Currency = file.CurrencyOf(c)
+			a := file.CardDeliverTo
+			r.DeliverTo = &mandate.DeliveryAddress{Name: a.Name, Line1: a.Line1, Line2: a.Line2, PostalCode: a.PostalCode, City: a.City, Region: a.Region, Country: a.Country}
 			h := &ProposalsHandler{logger: slog.New(slog.NewTextHandler(io.Discard, nil)), tenants: noRuntime{},
 				purchaseOpening: &purchaseOpening{cases: f, rules: currencyRules{r}, verify: checkoutVerifier(&key.PublicKey)}}
 			// The pay is the vector's, never built from the block: the block must bind to it.

@@ -30,17 +30,20 @@ type CheckoutBlock struct {
 	Tax      string         `json:"tax,omitempty"`
 	// TaxIncluded is the page's own word: true ("incl.", "TTC"), false (on
 	// top), or left out when the page doesn't say. KIFF holds it to the figures.
-	TaxIncluded       *bool          `json:"tax_included,omitempty"`
-	Merchant          *BlockMerchant `json:"merchant,omitempty"`
-	Delivery          *Address       `json:"delivery,omitempty"`
-	StripeProfile     string         `json:"stripe_profile,omitempty"`
-	StripeProfileFrom string         `json:"stripe_profile_from,omitempty"`
-	ReadAt            time.Time      `json:"read_at"`
-	TotalMinor        *int64         `json:"total_minor,omitempty"`
-	Scale             *int           `json:"scale,omitempty"`
-	SiteDomain        string         `json:"site_domain,omitempty"`
-	Expires           *time.Time     `json:"expires,omitempty"`
-	Nonce             string         `json:"nonce,omitempty"`
+	TaxIncluded *bool          `json:"tax_included,omitempty"`
+	Merchant    *BlockMerchant `json:"merchant,omitempty"`
+	Delivery    *Address       `json:"delivery,omitempty"`
+	// DeliveryConflict is planque's word that the form's address fields
+	// disagree: then it carries no delivery, and KIFF refuses.
+	DeliveryConflict  bool       `json:"delivery_conflict,omitempty"`
+	StripeProfile     string     `json:"stripe_profile,omitempty"`
+	StripeProfileFrom string     `json:"stripe_profile_from,omitempty"`
+	ReadAt            time.Time  `json:"read_at"`
+	TotalMinor        *int64     `json:"total_minor,omitempty"`
+	Scale             *int       `json:"scale,omitempty"`
+	SiteDomain        string     `json:"site_domain,omitempty"`
+	Expires           *time.Time `json:"expires,omitempty"`
+	Nonce             string     `json:"nonce,omitempty"`
 }
 
 // CheckoutLine is one row of the checkout: its price is the row's total.
@@ -112,10 +115,13 @@ type CheckoutWant struct {
 // on a build (pending), which both sides skip and coverage counts as uncovered.
 type CheckoutFile struct {
 	// Pay and CardCurrency are each case's unless it says otherwise.
-	Pay          CheckoutPay      `json:"pay"`
-	CardCurrency string           `json:"card_currency"`
-	Cases        []CheckoutVector `json:"cases"`
-	Pending      []string         `json:"pending"`
+	Pay          CheckoutPay `json:"pay"`
+	CardCurrency string      `json:"card_currency"`
+	// CardDeliverTo is the delivery address saved on the Card every case runs
+	// under: a checkout's shipping fields must be it.
+	CardDeliverTo Address          `json:"card_deliver_to"`
+	Cases         []CheckoutVector `json:"cases"`
+	Pending       []string         `json:"pending"`
 }
 
 // PayOf is the case's pay, the file's default for each field it leaves out.
