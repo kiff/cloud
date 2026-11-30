@@ -5,8 +5,8 @@ package pages
 // tafs collects: its label and its text. Qonto is the one bank in planque's
 // catalog (deploy/guides/qonto.md), and at launch it isn't offered to customer
 // accounts: planque refuses a Qonto grant or call for any account but the one
-// it lists (qonto_paused), so nothing is read from a customer's bank. The item
-// says so. Before connecting a bank opens to customers, this text changes in
+// it lists (qonto_unavailable), by sign-in and by API key alike, so nothing is
+// read from a customer's bank. The item says so. Before connecting a bank opens to customers, this text changes in
 // the same change to say what a taf reads there. Its wording before launch, for
 // that change (with qontoScopes: organization.read for the business, its
 // accounts, balances, IBANs, transactions and team; the client, invoice,
