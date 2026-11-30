@@ -39,7 +39,6 @@ for repo in "$@"; do
 	if [ -n "${!var:-}" ]; then
 		live=$(curl -fsS --retry 3 "${!var}" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("contract",""))' || true)
 		if [[ "$live" =~ ([0-9a-f]{12})$ ]]; then
-			git fetch -q --depth=200 origin main 2>/dev/null || true
 			# The older of the two: a live pin main has moved past still runs in production.
 			if git merge-base --is-ancestor "${BASH_REMATCH[1]}" "$pin" 2>/dev/null; then pin=${BASH_REMATCH[1]}; fi
 		else
@@ -47,7 +46,11 @@ for repo in "$@"; do
 			status=1; continue
 		fi
 	fi
-	git fetch -q --depth=1 origin "$pin" 2>/dev/null || git fetch -q origin 2>/dev/null || true
+	# The checkout has the whole history (deploy.yml, fetch-depth 0), so a pin's 12-digit commit resolves here.
+	if ! git rev-parse -q --verify "$pin^{commit}" >/dev/null; then
+		summary "contract: $repo is pinned to $pin, which isn't a commit of this repository: the deploy stops"
+		status=1; continue
+	fi
 	file="${RUNNER_TEMP:-/tmp}/contract-$name.json"
 	if ! git show "$pin:contract/testdata/registrations.json" > "$file" 2>/dev/null; then
 		summary "contract: $repo is pinned to $pin, which has no contract cases: the deploy stops"

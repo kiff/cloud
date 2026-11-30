@@ -68,3 +68,22 @@ jobs:
         env:
           KIFF_E2E: "1"
           KIFF_TEST_POSTGRES_URL: postgres://postgres:test@localhost:5432/postgres?sslmode=disable
+
+  # The connection contract: a case KIFF accepted on main that this change refuses or removes fails, unless the pull
+  # request names it ("Contract narrows: <id>, …"); such a change ships as two shapes for one release.
+  contract-narrowing:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: scripts/contract-narrowing.py
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: python3 scripts/contract-narrowing.py "$BASE"
