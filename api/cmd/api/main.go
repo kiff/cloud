@@ -86,6 +86,7 @@ import (
 	"github.com/kiff/cloud/api/internal/proofs"
 	"github.com/kiff/cloud/api/internal/proposals"
 	"github.com/kiff/cloud/api/internal/purchase"
+	"github.com/kiff/cloud/api/internal/purchaserelease"
 	"github.com/kiff/cloud/api/internal/receipt"
 	"github.com/kiff/cloud/api/internal/region"
 	"github.com/kiff/cloud/api/internal/requestlog"
@@ -2120,7 +2121,7 @@ func newRouter(deps routerDeps) http.Handler {
 				} else if why != "" {
 					deps.logger.Error("purchases: the issuing webhook isn't served", slog.String("why", why))
 				}
-				go sweepPurchases(store, deps.logger)
+				go sweepPurchases(store, purchaseReleases(deps), deps.logger)
 				receiptsFor(store, deps.logger).Register(authed, mux)
 				(&handlers.PurchaseMerchants{Store: store, Tenants: tenants}).Register(authed)
 				// A decided case's execution, driven by the gateway: lease,
@@ -4192,7 +4193,18 @@ func (noPull) Pull(context.Context, purchase.Submission) (purchase.Pulled, error
 	return purchase.Pulled{}, errors.New("KIFF doesn't pull planque itself")
 }
 
-func sweepPurchases(store *purchase.Store, logger *slog.Logger) {
+// purchaseReleases is the sweep that gives a Card back what a purchase drew
+// when its case ended with nothing able to move (no card ever issued), or nil
+// without Postgres Cards.
+func purchaseReleases(deps routerDeps) *purchaserelease.Sweep {
+	cards, ok := deps.mandateStore.(*mandate.PostgresStore)
+	if !ok || deps.pool == nil {
+		return nil
+	}
+	return &purchaserelease.Sweep{Pool: deps.pool, Purchases: &purchase.Store{Pool: deps.pool}, Cards: cards}
+}
+
+func sweepPurchases(store *purchase.Store, releases *purchaserelease.Sweep, logger *slog.Logger) {
 	unsettled := &purchase.Reconciler{Store: store, Pull: noPull{}, Wait: purchasePayWait}
 	for range time.Tick(30 * time.Second) {
 		ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
@@ -4212,6 +4224,15 @@ func sweepPurchases(store *purchase.Store, logger *slog.Logger) {
 			logger.Error("purchases: unsettled pays", slog.String("err", err.Error()))
 		} else if n := moved[purchase.VerdictAsk] + moved[purchase.VerdictOrdered] + moved[purchase.VerdictNotOrdered]; n > 0 {
 			logger.Info("purchases: unsettled pays settled", slog.Int("cases", n))
+		}
+		// A purchase whose case ended with no card ever issued gives its
+		// Card's room back (design/purchase-draw-release.md).
+		if releases != nil {
+			if n, err := releases.Run(ctx); err != nil {
+				logger.Error("purchases: releasing draws", slog.String("err", err.Error()))
+			} else if n > 0 {
+				logger.Info("purchases: draws released, nothing was bought", slog.Int("proposals", n))
+			}
 		}
 		cancel()
 	}

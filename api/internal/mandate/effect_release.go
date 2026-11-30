@@ -25,12 +25,24 @@ type NoEffectEvidence struct {
 	TenantID, ProposalID, Subject, Action string
 	Source, EvidenceID, Reason            string
 	At                                    time.Time
+	// Attempts gives back the attempt itself too (a count measured in
+	// attempts, "3 a day"), not only its effects. Only KIFF's own purchase
+	// records may say so (SourcePurchaseNothingMoved): a purchase whose case
+	// ended with no card ever issued, so no money could move.
+	Attempts bool
 }
+
+// SourcePurchaseNothingMoved is a purchase whose case ended with no card ever
+// issued and nothing on its settlement: KIFF's own records, never a caller's.
+const SourcePurchaseNothingMoved = "purchase_nothing_moved"
 
 func (e NoEffectEvidence) validate() error {
 	if e.TenantID == "" || e.ProposalID == "" || e.Subject == "" || e.Action == "" ||
 		e.Source == "" || e.EvidenceID == "" || e.Reason == "" || e.At.IsZero() {
 		return errors.New("mandate: incomplete terminal no-effect evidence")
+	}
+	if e.Attempts && e.Source != SourcePurchaseNothingMoved {
+		return errors.New("mandate: only a purchase with nothing moved gives back its attempts")
 	}
 	return nil
 }
@@ -104,7 +116,7 @@ func eligibleRelease(d Draw, e NoEffectEvidence) (EffectRelease, bool, error) {
 	}
 	terms := []ChargedLimit{}
 	for _, t := range d.ChargedLimits {
-		if t.Measure == MeasureEffects {
+		if t.Measure == MeasureEffects || (e.Attempts && t.Measure == MeasureAttempts) {
 			terms = append(terms, t)
 		}
 	}
