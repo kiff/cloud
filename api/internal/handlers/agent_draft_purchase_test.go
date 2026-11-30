@@ -119,6 +119,28 @@ func TestACardThatBuysIsRefusedWhereCardsThatBuyArentOffered(t *testing.T) {
 	if code, msg := submit(reads); code != http.StatusCreated {
 		t.Fatalf("a Card that doesn't buy: %d %s", code, msg)
 	}
+	// A Card issued directly, not through a draft, is held to the same: the check is in prepareCard, which every path takes.
+	where = purchase.Availability{Country: "US", Why: purchase.WhyCountryNotServed}
+	var card map[string]any
+	if err := json.Unmarshal([]byte(buys), &card); err != nil {
+		t.Fatal(err)
+	}
+	if rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", card); rr.Code != http.StatusBadRequest || !strings.Contains(rr.Body.String(), "browse_pay_vqdf's purchase rule: Cards that buy aren't available yet for your business's country (United States).") {
+		t.Fatalf("a Card issued directly for a business in the US: %d %s", rr.Code, rr.Body.String())
+	}
+	// Purchases off for the account, or no connected account: refused where a purchase starts, so the Card is inert and
+	// issued; the Card gate is the business's country.
+	for _, why := range []string{purchase.WhyOff, purchase.WhyNoAccount} {
+		where = purchase.Availability{Why: why}
+		inert := map[string]any{}
+		for k, v := range card {
+			inert[k] = v
+		}
+		inert["id"] = "shop-buys-" + strings.ReplaceAll(why, "_", "-")
+		if rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", inert); rr.Code != http.StatusCreated {
+			t.Fatalf("%s: %d %s", why, rr.Code, rr.Body.String())
+		}
+	}
 	where = purchase.Availability{Available: true, Country: "FR"}
 	if code, msg := submit(buys); code != http.StatusCreated {
 		t.Fatalf("a business in France: %d %s", code, msg)

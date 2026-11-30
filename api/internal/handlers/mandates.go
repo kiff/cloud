@@ -704,6 +704,27 @@ func (h *MandatesHandler) prepareCard(r *http.Request, tenantID string, body man
 	if err != nil {
 		return mandate.Mandate{}, http.StatusBadRequest, err.Error()
 	}
+	// Only for a business in a country Cards that buy are offered in: never a
+	// Card that could buy for one outside them, however it's made (a draft,
+	// its submit, or a Card issued directly).
+	if h.purchaseAvailable != nil {
+		for _, g := range m.Grants {
+			if g.Purchase == nil {
+				continue
+			}
+			a, err := h.purchaseAvailable(r.Context(), tenantID)
+			if err != nil {
+				return mandate.Mandate{}, http.StatusServiceUnavailable, "KIFF couldn't read where this business is; try again"
+			}
+			// The business's country, not served or not known yet: purchases off
+			// for the account, or no connected account, are refused where a
+			// purchase starts, so such a Card is inert, never refused here.
+			if a.Why == purchase.WhyCountryNotServed || a.Why == purchase.WhyCountryUnknown {
+				return mandate.Mandate{}, http.StatusBadRequest, g.Action + "'s purchase rule: " + purchase.AvailabilityWords(a, "en")
+			}
+			break
+		}
+	}
 	if m.Location == "" && h.tenants != nil {
 		account, err := h.tenants.Get(r.Context(), tenantID)
 		if err != nil {
