@@ -2138,7 +2138,7 @@ func newRouter(deps routerDeps) http.Handler {
 				// the issuer is in test mode (KIFF_PURCHASE_CARD_FILL=test).
 				if deps.mandateStore != nil {
 					propOpts = append(propOpts, handlers.WithProposalsPurchaseOpening(store, purchaseRules{deps.mandateStore},
-						os.Getenv(envPurchaseCardFill) == "test"), handlers.WithProposalsCheckoutV2Only(os.Getenv(envCheckoutV2Only) == "on"),
+						cardFill(store.Live, os.Getenv, deps.logger)), handlers.WithProposalsCheckoutV2Only(os.Getenv(envCheckoutV2Only) == "on"),
 						handlers.WithProposalsPurchaseTenants(tenants))
 				}
 			}
@@ -4239,6 +4239,29 @@ func purchasesOn(getenv func(string) string) (on bool, off string) {
 		return false, off
 	}
 	return true, ""
+}
+
+// cardFill reports whether a purchase may pay by card fill: only with
+// KIFF_PURCHASE_CARD_FILL=test while purchases run in the test phase. Card
+// fill puts a card number in a worker's browser, which only a test card may
+// ever reach. In the live phase the variable is refused, whatever started
+// the API (deploy.sh refuses that setup, but a hand-edited env file doesn't
+// pass through it), and an ERROR says so, never the card's details.
+//
+// Card fill for a customer would make public texts false: KIFF's terms
+// (§3A, web/internal/pages/terms.templ) and tafs's terms
+// (tafs_terms.templ) say a taf never types a card number, and the hosted
+// browser's privacy item says it can't pay. Those change first, in every
+// language, before this ever allows the live phase.
+func cardFill(live bool, getenv func(string) string, logger *slog.Logger) bool {
+	if strings.TrimSpace(getenv(envPurchaseCardFill)) != "test" {
+		return false
+	}
+	if live {
+		logger.Error("purchases: card fill was refused: it's for the test phase only, and purchases run live")
+		return false
+	}
+	return true
 }
 
 // purchaseStore is the purchases' store in the mode configured (the test

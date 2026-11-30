@@ -135,6 +135,33 @@ func TestATestPhaseThatNamesNoAccountHasNoPurchases(t *testing.T) {
 	}
 }
 
+// Card fill is on only with KIFF_PURCHASE_CARD_FILL=test while purchases run in the test phase. In the live phase it's
+// refused, whatever the variable says, and an ERROR says why: a card number reaches a worker's browser only for a test
+// card.
+func TestCardFillIsForTheTestPhaseOnly(t *testing.T) {
+	for name, c := range map[string]struct {
+		live  bool
+		vars  map[string]string
+		on    bool
+		error bool
+	}{
+		"test phase, unset":         {false, map[string]string{}, false, false},
+		"test phase, test":          {false, map[string]string{envPurchaseCardFill: "test"}, true, false},
+		"test phase, another value": {false, map[string]string{envPurchaseCardFill: "on"}, false, false},
+		"live phase, unset":         {true, map[string]string{}, false, false},
+		"live phase, test":          {true, map[string]string{envPurchaseCardFill: "test"}, false, true},
+	} {
+		var log bytes.Buffer
+		logger := slog.New(slog.NewTextHandler(&log, nil))
+		if on := cardFill(c.live, func(k string) string { return c.vars[k] }, logger); on != c.on {
+			t.Errorf("%s: card fill %v", name, on)
+		}
+		if got := strings.Contains(log.String(), "level=ERROR") && strings.Contains(log.String(), "card fill was refused"); got != c.error {
+			t.Errorf("%s: an ERROR %v:\n%s", name, got, log.String())
+		}
+	}
+}
+
 // Through the router, in the test phase: with no account named, neither the issuer's webhook nor any purchase route is
 // served for any account, and an ERROR says why; with one named, the webhook is served, and that account's purchase
 // routes answer while another account's don't.
