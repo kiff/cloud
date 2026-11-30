@@ -21,8 +21,10 @@
 # After the swap the script reads back:
 #   - the loopback /healthz of each new slot;
 #   - the API's purchase sweep (every 30 s: expired holds, leases past their
-#     time, unsettled pays) from the new slot's log, so open cases are seen to
-#     be picked up again by the release now serving;
+#     time, unsettled pays), from what the new slot logs after the swap only,
+#     so open cases are seen to be picked up again by the release now serving;
+#   - a line after each part's swap naming its release, so a rollback that
+#     stops partway reads plainly;
 #   - mcp.kiff.dev's kiff-commit header, which must name the release.
 # A second rollback goes forward again: the release rolled back from becomes
 # the previous one.
@@ -37,7 +39,8 @@
 #   0 rolled back and read back
 #   1 usage error
 #   2 prerequisite missing
-#   5 the box refused or failed the rollback (its [remote] lines say why)
+#   5 the box refused or failed the rollback (its [remote] lines say why;
+#     a kept release that doesn't match its SHA256SUMS is refused)
 #   7 ssm command timed out
 #   9 the public read-back doesn't name the release
 set -euo pipefail
@@ -93,6 +96,8 @@ release=/opt/kiff/releases/\$TARGET
 for b in kiff-api kiff-web kiff-gateway; do
   [[ -x "\$release/\$b" ]] || { log "release \$TARGET has no \$b"; exit 23; }
 done
+# The binaries are the ones the deploy kept: their checksums were written beside them then.
+(cd "\$release" && sha256sum -c --quiet SHA256SUMS) || { log "release \$TARGET doesn't match the checksums kept with it"; exit 24; }
 log "rolling back \$current -> \$TARGET"
 
 db_refresh_paused=0
@@ -110,16 +115,28 @@ if systemctl cat kiff-db-credential-refresh.timer >/dev/null 2>&1; then
   db_refresh_paused=1
   systemctl stop kiff-db-credential-refresh.timer kiff-db-credential-refresh.service
 fi
+# The sweep read-back reads only what the API writes after its swap: a slot's log keeps what
+# that slot wrote the last time it ran, so its size is noted first.
+for port in 8080 8090; do
+  if [[ -f "/var/log/kiff/kiff-api-\$port.log" ]]; then
+    wc -c < "/var/log/kiff/kiff-api-\$port.log" > "/run/kiff-rollback-\$port.off"
+  else
+    echo 0 > "/run/kiff-rollback-\$port.off"
+  fi
+done
 install -m 0755 -o root -g root "\$release/kiff-api" /opt/kiff/bin/kiff-api
 /opt/kiff/bin/swap-slot.sh api 8080 8090 kiff-api.service
+log "api now \$TARGET"
 if [[ \$db_refresh_paused -eq 1 ]]; then
   systemctl restart kiff-db-credential-refresh.timer
   db_refresh_paused=0
 fi
 install -m 0755 -o root -g root "\$release/kiff-web" /opt/kiff/bin/kiff-web
 /opt/kiff/bin/swap-slot.sh web 8081 8091 kiff-web.service
+log "web now \$TARGET"
 install -m 0755 -o root -g root "\$release/kiff-gateway" /opt/kiff/bin/kiff-gateway
 /opt/kiff/bin/swap-slot.sh gateway 8282 8292 kiff-gateway.service
+log "gateway now \$TARGET"
 
 api_port=\$(cat /etc/kiff/slot-api)
 web_port=\$(cat /etc/kiff/slot-web)
@@ -140,11 +157,16 @@ log "serving \$TARGET (api slot \$api_port, web \$web_port, gateway \$gateway_po
 # The API's purchase sweep runs every 30 s from its start: wait for one pass and
 # show what it moved (nothing printed means no open case needed it).
 sleep 35
-sweep=\$(grep -h 'purchases: ' "/var/log/kiff/kiff-api-\$api_port.log" 2>/dev/null | tail -n 20 || true)
+off=\$(cat "/run/kiff-rollback-\$api_port.off" 2>/dev/null || echo 0)
+since=\$(tail -c +\$((off + 1)) "/var/log/kiff/kiff-api-\$api_port.log" 2>/dev/null || true)
+rm -f /run/kiff-rollback-8080.off /run/kiff-rollback-8090.off
+sweep=\$(printf '%s\n' "\$since" | grep 'purchases: ' | tail -n 20 || true)
 if [[ -n "\$sweep" ]]; then
   printf '%s\n' "\$sweep" | sed 's/^/[remote] sweep: /'
+elif [[ -n "\$since" ]]; then
+  log "sweep: no purchase line since the swap (a pass that moves nothing writes none)"
 else
-  log "sweep: one pass, no purchase case moved"
+  log "sweep: nothing written since the swap yet"
 fi
 EOF
 )

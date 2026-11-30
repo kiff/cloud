@@ -668,6 +668,7 @@ serving=\$(cat /etc/kiff/deployed-git-sha 2>/dev/null || true)
 if [[ -n "\$serving" && "\$serving" != "\$GIT_SHA" && ! -d "/opt/kiff/releases/\$serving" && -x /opt/kiff/bin/kiff-api && -x /opt/kiff/bin/kiff-web && -x /opt/kiff/bin/kiff-gateway ]]; then
   install -d -m 0755 "/opt/kiff/releases/\$serving"
   for b in kiff-api kiff-web kiff-gateway; do install -m 0755 -o root -g root "/opt/kiff/bin/\$b" "/opt/kiff/releases/\$serving/\$b"; done
+  (cd "/opt/kiff/releases/\$serving" && sha256sum kiff-api kiff-web kiff-gateway > SHA256SUMS)
   log "kept the serving release \$serving for rollback"
 fi
 
@@ -1087,6 +1088,7 @@ log "db refresh timer: \$(systemctl is-active kiff-db-credential-refresh.timer)"
 # deployed sha. The last three releases are kept, and always the previous one.
 install -d -m 0755 "/opt/kiff/releases/\$GIT_SHA"
 for b in kiff-api kiff-web kiff-gateway; do install -m 0755 -o root -g root "/opt/kiff/bin/\$b" "/opt/kiff/releases/\$GIT_SHA/\$b"; done
+(cd "/opt/kiff/releases/\$GIT_SHA" && sha256sum kiff-api kiff-web kiff-gateway > SHA256SUMS)
 replaced=\$(cat /etc/kiff/deployed-git-sha 2>/dev/null || true)
 if [[ -n "\$replaced" && "\$replaced" != "\$GIT_SHA" ]]; then
   echo "\$replaced" > /etc/kiff/previous-git-sha
