@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/kiff/cloud/gateway/internal/secret"
 	"log/slog"
 	"strconv"
 	"time"
@@ -75,6 +76,16 @@ func (a *agent) describePay(ctx context.Context, t Tool, in invocation.Invocatio
 	if json.Unmarshal(in.Arguments, &args) != nil || args.URL == "" || args.Ref == "" {
 		return nil, "a pay names its checkout's page and the control it clicks"
 	}
+	// The describe is a call to planque like the pay's own forward: it carries the relay's transport credential, read
+	// the same way (none in verify mode), or planque refuses it at its door and no pay can ever be described.
+	credential := ""
+	if a.g.Credentials != nil && t.Mode != ModeVerify {
+		c, err := a.g.Credentials.Credential(ctx, a.me.TenantID, t.Name)
+		if err != nil {
+			return nil, whyCredentialUnreadable
+		}
+		credential = c
+	}
 	id := DescribeID(in.Key, n)
 	// checkout_describe binds the describe in its permit: planque's describe
 	// requires it equal to the header, and a planque without one refuses it
@@ -116,10 +127,11 @@ func (a *agent) describePay(ctx context.Context, t Tool, in invocation.Invocatio
 	defer cancel()
 	fctx = mcp.WithCallHeader(fctx, PermitHeader, d.Permit)
 	fctx = mcp.WithCallHeader(fctx, CheckoutDescribeHeader, in.Key)
-	res, err := a.g.Forward.CallTool(fctx, t.UpstreamURL, "", t.UpstreamTool, body)
+	res, err := a.g.Forward.CallTool(fctx, t.UpstreamURL, credential, t.UpstreamTool, body)
 	if err != nil {
 		if a.g.Logger != nil {
-			a.g.Logger.WarnContext(ctx, "gateway: a pay's checkout wasn't read back", slog.String("invocation", in.Key), slog.String("err", firstLine(err.Error())))
+			// The error may echo what was sent: logged, like the forward's, with the credential redacted.
+			a.g.Logger.WarnContext(ctx, "gateway: a pay's checkout wasn't read back", slog.String("invocation", in.Key), slog.String("err", firstLine(secret.Redact(err.Error(), credential))))
 		}
 		return nil, "planque couldn't give the checkout it read"
 	}
@@ -153,11 +165,22 @@ func DescribeID(call string, n int) string {
 
 // payNotDescribed refuses a pay whose checkout couldn't be read back.
 func (a *agent) payNotDescribed(ctx context.Context, in invocation.Invocation, from []invocation.State, why string) (json.RawMessage, error) {
+	if why == whyCredentialUnreadable {
+		// As the forward says it: the owner tests the connection, and the taf can't fix it by reading again.
+		return a.finish(ctx, in.Key, from, invocation.StateFailed, invocation.Update{
+			Message: "The tool's stored credential could not be read, so the call was not sent. The account owner should test the connection.",
+			Reasons: []string{ReasonCredentialUnreadable},
+		}, nil)
+	}
 	return a.finish(ctx, in.Key, from, invocation.StateRefused, invocation.Update{
 		Message: "Not sent: KIFF buys only what planque read at the checkout, and " + why + ". Nothing was bought; read the checkout again (browse_checkout), then pay.",
 		Reasons: []string{ReasonPayNotDescribed},
 	}, nil)
 }
+
+// whyCredentialUnreadable is describePay's answer when the relay's credential can't be read: the pay ends as a
+// forward does then, never as a checkout to read again.
+const whyCredentialUnreadable = "the tool's stored credential could not be read"
 
 // The pins a pay described by a v2 checkout block carries in its permit:
 // the block's total in minor units, as a decimal string, and its currency.

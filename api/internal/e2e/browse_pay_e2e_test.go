@@ -23,6 +23,9 @@ import (
 // planque signed opens its case, is decided within the Card's limits and
 // reaches the tool. One whose block was changed after planque signed it
 // is refused, opens no case, and the pay never reaches the tool.
+// relayToken is the stand-in planque's transport credential for its relay tools.
+const relayToken = "relay-e2e-transport"
+
 func TestAPayOpensItsCaseFromPlanquesSignedCheckout(t *testing.T) {
 	if os.Getenv("KIFF_E2E") != "1" {
 		t.Skip("set KIFF_E2E=1 (and KIFF_TEST_POSTGRES_URL) to run the end-to-end test")
@@ -47,7 +50,9 @@ func TestAPayOpensItsCaseFromPlanquesSignedCheckout(t *testing.T) {
 	pub, _ := x509.MarshalPKIXPublicKey(&k.PublicKey)
 
 	relay := freeAddr(t)
-	start(t, toolBin, nil, "http://"+relay+"/calls", "-addr", relay, "-checkout-key", base64.RawURLEncoding.EncodeToString(priv), "-tenant", tenantID)
+	// The stand-in planque takes only the relay's transport credential, as planque does: KIFF's describe and its pay
+	// each carry it (30 Nov: the describe went with no bearer, planque answered 401, and no relay's pay could be described).
+	start(t, toolBin, nil, "http://"+relay+"/calls", "-addr", relay, "-checkout-key", base64.RawURLEncoding.EncodeToString(priv), "-tenant", tenantID, "-token", relayToken)
 	// A relay grant's audience: <planque base>/mcp/<account>/<grant>, the
 	// grant the stand-in signs its blocks for.
 	relayURL := "http://" + relay + "/mcp/" + tenantID + "/grt_e2e"
@@ -70,8 +75,9 @@ func TestAPayOpensItsCaseFromPlanquesSignedCheckout(t *testing.T) {
 	}
 	connector := key(map[string]any{"label": "relay", "roles": []string{"connector"}})
 	agentKey := key(map[string]any{"label": "agent", "agent_id": "agt_e2e", "roles": []string{"gateway_agent"}})
+	// Registered as planque registers a browser's pay: a relay tool with its transport credential.
 	if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, map[string]any{"name": "pay_relay", "url": relayURL, "tool": "browse_pay",
-		"mode": "verify", "audience": relayURL, "idempotency_argument": "planque_op", "app": "e2e"}); code != http.StatusCreated {
+		"mode": "relay", "credential": relayToken, "audience": relayURL, "idempotency_argument": "planque_op", "app": "e2e"}); code != http.StatusCreated {
 		t.Fatalf("connect the relay's pay: %d %v", code, out)
 	}
 	card := map[string]any{"id": "card-e2e-pay", "subject": "agt_e2e", "domain": "gateway",

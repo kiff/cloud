@@ -1,7 +1,9 @@
 package gateway_test
 
 import (
+	"bytes"
 	"encoding/json"
+	"log/slog"
 	"os"
 	"slices"
 	"strings"
@@ -66,6 +68,51 @@ func TestAPayIsDescribedBeforeItsDecided(t *testing.T) {
 	}
 	if !slices.Equal(r.tool.payDescribes, []string{key, ""}) {
 		t.Fatalf("the describe header: %v", r.tool.payDescribes)
+	}
+}
+
+// Invariant: a relay's pay is described with the relay's transport credential, as its forward is
+// Category: authority
+// Attack: none: the describe went to planque with no bearer, so planque refused it at its door and no pay on a relay could ever be described (30 Nov, a test purchase: "initialize: status 401", pay_not_described)
+// Refused: the describe carries the credential the gateway holds for the tool, read as the forward reads it; a credential that can't be read ends the pay as the forward does, nothing described or sent
+func TestARelaysPayIsDescribedWithItsCredential(t *testing.T) {
+	relayPay := browsePayTool
+	relayPay.Mode = gateway.ModeRelay
+	r := payRig(t, true)
+	r.gw.Catalog = catalog{relayPay}
+	r.gw.Credentials = creds{"t1/browse_pay": "relay-transport"}
+	r.tool.wantBearer = "relay-transport"
+	call := r.callNamed(t, "browse_pay", map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-pay"})
+	key, _ := call["invocation"].(string)
+	if call["state"] == "refused" || string(r.api.blocks[key]) != string(checkoutBlock) {
+		t.Fatalf("the relay's pay wasn't described: %v", call)
+	}
+	if len(r.tool.bearers) < 1 || r.tool.bearers[0] != "relay-transport" || r.tool.payDescribes[0] != key {
+		t.Fatalf("the describe's bearer: %v, headers %v", r.tool.bearers, r.tool.payDescribes)
+	}
+	// A describe that fails logs why, never the credential, even when the error echoes it (as the forward's log).
+	echo := payRig(t, true)
+	echo.gw.Catalog = catalog{relayPay}
+	echo.gw.Credentials = creds{"t1/browse_pay": "relay-transport"}
+	echo.tool.failWith = "initialize: status 401 for Bearer {bearer}"
+	var logged bytes.Buffer
+	echo.gw.Logger = slog.New(slog.NewTextHandler(&logged, nil))
+	call = echo.callNamed(t, "browse_pay", map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-echo"})
+	if call["state"] != "refused" || !strings.Contains(logged.String(), "status 401") || strings.Contains(logged.String(), "relay-transport") {
+		t.Fatalf("the describe's log: %v\n%s", call, logged.String())
+	}
+	// The relay's credential can't be read: nothing is described, decided or sent, and the owner is told to test the connection.
+	gone := payRig(t, true)
+	gone.gw.Catalog = catalog{relayPay}
+	gone.gw.Credentials = creds{}
+	gone.tool.wantBearer = "relay-transport"
+	call = gone.callNamed(t, "browse_pay", map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-gone"})
+	reasons, _ := json.Marshal(call["reasons"])
+	if call["state"] != "failed" || !strings.Contains(string(reasons), gateway.ReasonCredentialUnreadable) || len(gone.tool.tools) != 0 {
+		t.Fatalf("an unreadable credential: %v, sent %v", call, gone.tool.tools)
+	}
+	if _, decided := gone.api.permits[call["invocation"].(string)+":describe"]; decided {
+		t.Fatal("the describe was decided with no credential to send it with")
 	}
 }
 
