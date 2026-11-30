@@ -54,7 +54,7 @@ func TestBothPoliciesSayBankData(t *testing.T) {
 	if err := privacyCategories().Render(context.Background(), &b); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(b.String(), "open to customers yet") || !strings.Contains(b.String(), "nothing is read from a bank until then") || strings.Contains(b.String(), "lifts its banking secrecy") {
+	if !strings.Contains(b.String(), "open to customers yet") || !strings.Contains(b.String(), "read from a customer") || strings.Contains(b.String(), "lifts its banking secrecy") {
 		t.Errorf("/privacy lacks the bank data item")
 	}
 	b.Reset()
