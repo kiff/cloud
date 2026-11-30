@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"os"
+	"reflect"
 	"testing"
 )
 
@@ -113,4 +114,45 @@ func TestEveryAcceptedKindHasACard(t *testing.T) {
 			t.Errorf("registration kind %q is accepted, and no accepted Card case is on any of its cases", kind)
 		}
 	}
+}
+
+// Every Card case is a Card as the type says it: decoded with no field the type lacks, and written back the same, so
+// what the draft tool builds with Card is byte for byte what the cases pin.
+func TestCardCasesAreCards(t *testing.T) {
+	cases, err := CardVectors()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(cases) == 0 {
+		t.Fatal("no Card cases")
+	}
+	for _, c := range cases {
+		dec := json.NewDecoder(bytes.NewReader(c.Card))
+		dec.DisallowUnknownFields()
+		var card Card
+		if err := dec.Decode(&card); err != nil {
+			t.Errorf("%s: %v", c.ID, err)
+			continue
+		}
+		again, err := json.Marshal(card)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !jsonEqual(t, c.Card, again) {
+			t.Errorf("%s: written back as %s, pinned as %s", c.ID, again, c.Card)
+		}
+	}
+}
+
+// jsonEqual compares two JSON documents by value.
+func jsonEqual(t *testing.T, a, b []byte) bool {
+	t.Helper()
+	var x, y any
+	if err := json.Unmarshal(a, &x); err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(b, &y); err != nil {
+		t.Fatal(err)
+	}
+	return reflect.DeepEqual(x, y)
 }

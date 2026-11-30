@@ -261,6 +261,10 @@ var PhoneSessionRules = []string{
 	"GET /v1/groups",
 	"GET /v1/agents/{id}/grants",
 	"GET /v1/me/access",
+	// The account's agents, each with when it was archived: the apps list
+	// a removed taf's leftover connections to clear from it. Read only:
+	// adding an agent (POST) stays a signed setup call.
+	"GET /v1/me/agents",
 	// Reading another person's work, from the app: recorded by KIFF before
 	// it grants the read, unsigned as it grants nothing to act. The person
 	// whose work it is reads who read it; an admin, the account's reads.

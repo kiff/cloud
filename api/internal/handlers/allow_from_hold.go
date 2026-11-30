@@ -210,7 +210,7 @@ func (h *MandatesHandler) draftOverInForce(r *http.Request, tenantID string, d a
 		return nil, err
 	}
 	for _, b := range bodies {
-		c, err := b.draftMandate(tenantID)
+		c, err := draftMandate(b, tenantID)
 		if err != nil {
 			return nil, err
 		}
