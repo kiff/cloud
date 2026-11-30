@@ -25,6 +25,9 @@ func shownCard(shown map[string]any) cardwords.Card {
 			gr.Opens = append(gr.Opens, cardwords.Opening{Class: jsonStr(o["class"]), Argument: jsonStr(o["argument"]), Value: jsonStr(o["value"])})
 		}
 		gr.Purchase = shownPurchase(g["purchase"])
+		if r, ok := g["resources"].(map[string]any); ok {
+			gr.Resources = &cardwords.Resources{Parameter: jsonStr(r["parameter"]), Values: jsonStrings(r["values"])}
+		}
 		c.Grants = append(c.Grants, gr)
 	}
 	for _, a := range jsonObjects(shown["aggregates"]) {

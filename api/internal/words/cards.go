@@ -60,6 +60,11 @@ type Cards struct {
 	OpensDelete       string
 	OpensIrreversible string
 	OnlyWhen          func(arg, value string) string
+	// A grant's scope, after its own line: OnlyTo for a mail's recipients
+	// (to), OnlyOneOf for any other parameter with more than one value (one
+	// value reads as OnlyWhen). The list is every value, joined by ", ".
+	OnlyTo    func(list string) string
+	OnlyOneOf func(arg, list string) string
 	// A grant's purchase rule, one line after its openings: the mode
 	// (BuysAsks or BuysWithin), then each limit the rule has,
 	// joined by " · ". Amounts are in the rule's currency (Money). The
