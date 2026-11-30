@@ -115,10 +115,17 @@ func WithProposalsPurchaseOpening(cases PurchaseOpener, rules PurchaseRules, car
 // purchases switched off (or unread), no purchase starts.
 func WithProposalsSwitches(r *switches.Reader) ProposalsOption {
 	return func(h *ProposalsHandler) {
+		h.switches = r
 		if h.purchaseOpening != nil {
 			h.purchaseOpening.switches = r
 		}
 	}
+}
+
+// purchasesPaused says purchases are switched off, or the switches unread:
+// no case's card is made and no pay is sent while they are.
+func (h *ProposalsHandler) purchasesPaused(ctx context.Context) bool {
+	return h.switches != nil && !h.switches.On(ctx, switches.Purchases)
 }
 
 // PurchaseAvailability says whether an account may have Cards that buy:

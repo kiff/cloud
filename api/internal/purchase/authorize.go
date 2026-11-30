@@ -50,20 +50,23 @@ type Answer struct {
 
 // Why an authorization is declined.
 const (
-	DeclineNoCase      = "no_case"
-	DeclineAccount     = "another_account"
-	DeclineState       = "case_not_executing"
-	DeclineExpired     = "past_valid_until"
-	DeclineTwice       = "already_approved_once"
-	DeclineNotFirst    = "incremental_without_approval"
-	DeclineCurrency    = "currency"
-	DeclineCategory    = "category"
-	DeclineMerchant    = "merchant"
-	DeclineAmount      = "over_max"
-	DeclineVerify      = "verification_required"
-	DeclineInternal    = "internal_error"
-	DeclineIssuer      = "issuer_declined"
-	DeclineMode        = "livemode_mismatch"
+	DeclineNoCase   = "no_case"
+	DeclineAccount  = "another_account"
+	DeclineState    = "case_not_executing"
+	DeclineExpired  = "past_valid_until"
+	DeclineTwice    = "already_approved_once"
+	DeclineNotFirst = "incremental_without_approval"
+	DeclineCurrency = "currency"
+	DeclineCategory = "category"
+	DeclineMerchant = "merchant"
+	DeclineAmount   = "over_max"
+	DeclineVerify   = "verification_required"
+	DeclineInternal = "internal_error"
+	DeclineIssuer   = "issuer_declined"
+	DeclineMode     = "livemode_mismatch"
+	// DeclinePaused: an operator switched purchases off (a kill switch);
+	// an approved case's card is declined while they are.
+	DeclinePaused      = "purchases_paused"
 	ApprovedReason     = "matches_case"
 	authorizationLimit = AnswerWithin
 )
@@ -146,6 +149,11 @@ func (s *Store) Authorize(ctx context.Context, a Auth) Answer {
 			return err
 		}
 		out = Check(r, a, now)
+		// Purchases switched off (or the switches unread): the money stops
+		// now, an approved case's card too, declined as any other decline.
+		if out.Approved && s.Paused != nil && s.Paused(ctx) {
+			out = Answer{Reason: DeclinePaused}
+		}
 		if out.Approved {
 			// The issuer's mode must be the case's: a test-mode
 			// authorization never pays a live case, or the reverse.

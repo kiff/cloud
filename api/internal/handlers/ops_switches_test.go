@@ -129,3 +129,25 @@ func TestNoPurchaseStartsWhilePurchasesAreSwitchedOff(t *testing.T) {
 		}
 	}
 }
+
+// With purchases switched off (or unread), an approved case gets no card and
+// sends no pay: the money stops now, not only new purchases.
+// Category: authority
+// Attack: a switch flipped mid-incident while a case is already approved and executing
+func TestAPausedSwitchStopsAnApprovedCasesCardAndPay(t *testing.T) {
+	off := &switches.MemoryStore{}
+	_ = off.Set(context.Background(), switches.Switch{Name: switches.Purchases, On: false, Reason: "test"})
+	for name, sw := range map[string]*switches.MemoryStore{"switched off": off, "unread": {Fail: errors.New("down")}} {
+		h := &ProposalsHandler{switches: &switches.Reader{Store: sw}}
+		if got := h.purchaseCardRefusal(context.Background(), "t1", json.RawMessage(`{"case":{"case_id":"pc_1"}}`)); got != "purchases are paused right now; no card was made" {
+			t.Fatalf("%s, the card: %q", name, got)
+		}
+		if got := h.purchasePayRefusal(context.Background(), "t1", json.RawMessage(`{"lease":{"case":"pc_1","version":1}}`)); got != "purchases are paused right now; nothing was sent" {
+			t.Fatalf("%s, the pay: %q", name, got)
+		}
+	}
+	on := &ProposalsHandler{switches: &switches.Reader{Store: &switches.MemoryStore{}}}
+	if got := on.purchaseCardRefusal(context.Background(), "t1", json.RawMessage(`{}`)); got == "purchases are paused right now; no card was made" {
+		t.Fatal("switched on, the card was refused as paused")
+	}
+}

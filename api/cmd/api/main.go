@@ -2147,9 +2147,13 @@ func newRouter(deps routerDeps) http.Handler {
 						handlers.WithProposalsPurchaseTenants(tenants), handlers.WithProposalsPurchaseCountry(func(ctx context.Context, tenant string) (purchase.Availability, error) {
 							return store.Availability(ctx, tenant, tenants)
 						}))
-					// The kill switches: purchases switched off, or unread, start none.
+					// The kill switches: purchases switched off, or unread, start
+					// none, make no card, send no pay, and decline every card's
+					// live authorization.
 					if sw := switchStore(deps); sw != nil {
-						propOpts = append(propOpts, handlers.WithProposalsSwitches(&switches.Reader{Store: sw}))
+						reader := &switches.Reader{Store: sw}
+						propOpts = append(propOpts, handlers.WithProposalsSwitches(reader))
+						store.Paused = func(ctx context.Context) bool { return !reader.On(ctx, switches.Purchases) }
 					}
 				}
 			}
