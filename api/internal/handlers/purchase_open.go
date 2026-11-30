@@ -46,6 +46,11 @@ type PurchaseOpener interface {
 	Decide(ctx context.Context, tenant, caseID string, version int, digest string, d purchase.Decision) error
 	Hold(ctx context.Context, tenant, caseID string, version int, exceptionID string) error
 	Latest(ctx context.Context, tenant, caseID string) (purchase.Row, error)
+	// OverCard says whether a case is over its Card's own limits
+	// (purchase.ErrOverCard), and Refuse ends it then: no decision would let
+	// it through, so it is never held for one.
+	OverCard(ctx context.Context, c purchase.Case, l purchase.Limits) error
+	Refuse(ctx context.Context, tenant, caseID string, version int, digest string) error
 	KeepOpening(ctx context.Context, tenant, caseID string, version int, checkout json.RawMessage, page purchase.PayPage) error
 	// TakeNonce takes a v2 block's nonce for the pay op at its release;
 	// another op's is purchase.ErrNonceTaken.
@@ -131,6 +136,9 @@ const (
 	reasonPurchaseTotalChanged = "purchase_total_changed"
 	reasonPurchaseNoRule       = "purchase_no_rule"
 	reasonPurchaseCase         = "purchase_case"
+	// reasonPurchaseOverCard: over a limit of the Card itself, so nothing is
+	// bought and nothing is held: the owner widens the Card to allow it.
+	reasonPurchaseOverCard = "purchase_over_card"
 )
 
 // isPay says the permit request is a relay's pay (browse_pay), not its
@@ -302,11 +310,28 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 	default:
 		return refuse(reasonPurchaseCase, "this purchase's case has ended ("+row.State+"); a new checkout is a new purchase")
 	}
+	// The Card is the ceiling in every mode: a purchase over one of its own
+	// limits is refused now and its case ended, never held for an approval
+	// that couldn't let it through.
+	limits := purchase.LimitsFrom(rule.PerPurchase, rule.PerDay, rule.PerHour, rule.PerDayCount, rule.Categories).In(card.Location)
+	overCard := func(err error) (*openedCase, proposalResponse, bool) {
+		if rerr := po.cases.Refuse(ctx, id.Tenant, row.Case.CaseID, row.Case.Version, row.Digest); rerr != nil && !errors.Is(rerr, purchase.ErrNotHeld) {
+			h.logger.ErrorContext(ctx, "proposals: purchase over its Card not ended", slog.String("tenant", id.Tenant), slog.String("err", rerr.Error()))
+		}
+		return refuse(reasonPurchaseOverCard, strings.TrimPrefix(err.Error(), purchase.ErrOverCard.Error()+": ")+
+			"; nothing was bought. Tell the owner: only widening the Card allows it, and an approval can't.")
+	}
+	switch err := po.cases.OverCard(ctx, row.Case, limits); {
+	case errors.Is(err, purchase.ErrOverCard):
+		return overCard(err)
+	case err != nil:
+		h.logger.ErrorContext(ctx, "proposals: purchase not checked against its Card", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
+		return refuse(reasonPurchaseCase, "KIFF couldn't check this purchase against its Card; nothing was bought")
+	}
 	if rule.Mode == mandate.PurchaseWithinLimits {
 		if out, refusal, stop := released(); stop {
 			return out, refusal, stop
 		}
-		limits := purchase.LimitsFrom(rule.PerPurchase, rule.PerDay, rule.PerHour, rule.PerDayCount, rule.Categories).In(card.Location)
 		err := po.cases.Decide(ctx, id.Tenant, row.Case.CaseID, row.Case.Version, row.Digest,
 			purchase.Decision{By: purchase.ByCardLimits, Card: row.Case.Card, Limits: limits})
 		switch {
@@ -315,8 +340,12 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 			if r, lerr := po.cases.Latest(ctx, id.Tenant, row.Case.CaseID); lerr == nil {
 				o.row = r
 			}
+		case errors.Is(err, purchase.ErrOverCard):
+			// Another purchase took the Card's room or count since the check.
+			return overCard(err)
 		case errors.Is(err, purchase.ErrOutsideLimits), errors.Is(err, purchase.ErrRoomTaken):
-			// Outside the limits, or their room just taken: the owner's.
+			// A paused Card or a category it doesn't open, or the room just
+			// taken: the owner's.
 		default:
 			h.logger.ErrorContext(ctx, "proposals: purchase not decided within limits", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
 			return refuse(reasonPurchaseCase, "KIFF couldn't decide this purchase; nothing was bought")

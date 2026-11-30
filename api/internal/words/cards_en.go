@@ -76,7 +76,33 @@ func init() {
 			}
 			return label + "'s Card"
 		},
-		TafCard: "The taf's Card",
+		TafCard:           "The taf's Card",
+		OpensMoney:        "May move money",
+		OpensDelete:       "May delete",
+		OpensIrreversible: "May do what can't be undone",
+		OnlyWhen:          func(arg, value string) string { return "only when " + arg + " is " + value + "" },
+		BuysAsks:          "Buys: asks you each time",
+		BuysWithin:        "Buys within these limits without asking you",
+		PerPurchase:       func(amount string) string { return "up to " + amount + " a purchase" },
+		PerDayBuys:        func(amount string) string { return "up to " + amount + " a day" },
+		PurchasesADay: func(n int64) string {
+			if n == 1 {
+				return "1 purchase a day"
+			}
+			return "" + strconv.FormatInt(n, 10) + " purchases a day"
+		},
+		PurchasesAnHour: func(n int64) string {
+			if n == 1 {
+				return "1 purchase in any hour"
+			}
+			return "" + strconv.FormatInt(n, 10) + " purchases in any hour"
+		},
+		AtShops: func(list string) string { return "only these kinds of shop: " + list + "" },
+		PriceUpTo: func(amount, reasons string) string {
+			return "may cost up to " + amount + " more than shown, for " + reasons + ""
+		},
+		ShopKinds:    map[string]string{"stationery_stores_office_and_school_supply_stores": "stationery shops", "stationery_office_supplies_printing_and_writing_paper": "office supply and paper shops", "book_stores": "bookshops", "electronics_stores": "electronics shops", "grocery_stores_supermarkets": "grocery shops and supermarkets"},
+		PriceReasons: map[string]string{"shipping": "shipping", "tax": "tax"},
 	}
 }
 

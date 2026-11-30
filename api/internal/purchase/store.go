@@ -46,8 +46,13 @@ var (
 	ErrNotHeld       = errors.New("purchase: the case isn't waiting for a decision")
 	ErrRoomTaken     = errors.New("purchase: another purchase used this room")
 	ErrOutsideLimits = errors.New("purchase: outside the Card's limits")
-	ErrNotUnknown    = errors.New("purchase: the case's outcome isn't unknown")
-	ErrNonceTaken    = errors.New("purchase: another pay already used this checkout's read")
+	// ErrOverCard is a purchase over a limit of the Card itself: the
+	// per-purchase limit, the purchases an hour or a day, or the day's
+	// amount. No decision lets it through, the owner's included: the owner
+	// widens the Card to allow it. Its message says which limit.
+	ErrOverCard   = errors.New("purchase: over the Card's limit")
+	ErrNotUnknown = errors.New("purchase: the case's outcome isn't unknown")
+	ErrNonceTaken = errors.New("purchase: another pay already used this checkout's read")
 )
 
 // nonceKept is how long a taken nonce is kept: long past its block's 15
@@ -194,11 +199,15 @@ func (s *Store) Open(ctx context.Context, c Case) (string, error) {
 }
 
 // Decide decides the case's version: the answer must name its current
-// version and digest (else ErrStale). Its room is reserved in the same
+// version and digest (else ErrStale). The Card is the ceiling for every
+// decision, the owner's included (underCard: ErrOverCard, nothing is
+// approved): a fingerprint is a check under the Card's limits, never a way
+// past them, and d.Limits are the Card's own. Within limits, KIFF also
+// holds for the owner a paused Card's purchase or one in a category the Card
+// doesn't open (ErrOutsideLimits). Its room is reserved in the same
 // transaction, by a conditional update that fails if another purchase took
-// the room first (ErrRoomTaken; the case stays held). Within limits, each
-// limit is checked first (ErrOutsideLimits: the case stays held for the
-// owner). Approved, it holds for 15 minutes.
+// the room first (ErrRoomTaken; the case stays held). Approved, it holds for
+// 15 minutes.
 func (s *Store) Decide(ctx context.Context, tenant, caseID string, version int, digest string, d Decision) error {
 	if d.By != ByOwner && d.By != ByCardLimits {
 		return fmt.Errorf("purchase: decided by %q", d.By)
@@ -228,9 +237,12 @@ func (s *Store) Decide(ctx context.Context, tenant, caseID string, version int, 
 			return err
 		}
 		if d.By == ByCardLimits {
-			if err := s.withinLimits(ctx, tx, c, d.Limits, now); err != nil {
+			if err := s.withinLimits(ctx, tx, c, d.Limits); err != nil {
 				return err
 			}
+		}
+		if err := underCard(ctx, tx, c, d.Limits, now, day); err != nil {
+			return err
 		}
 		limit := d.Limits.PerDay
 		tag, err := tx.Exec(ctx, `UPDATE purchase.room SET used = used + $5
@@ -250,9 +262,10 @@ func (s *Store) Decide(ctx context.Context, tenant, caseID string, version int, 
 	})
 }
 
-// withinLimits checks a case against a Card's limits, its counts read in the
-// decision's transaction.
-func (s *Store) withinLimits(ctx context.Context, tx pgx.Tx, c Case, l Limits, now time.Time) error {
+// withinLimits is what KIFF holds for the owner when it decides within
+// limits: a paused Card's buying, and a category the Card doesn't open. The
+// Card's own limits are underCard's, for every decision.
+func (s *Store) withinLimits(ctx context.Context, tx pgx.Tx, c Case, l Limits) error {
 	// A force capture or an over-capture on one of its purchases pauses the
 	// Card's buying until the owner resumes it.
 	var paused bool
@@ -262,20 +275,37 @@ func (s *Store) withinLimits(ctx context.Context, tx pgx.Tx, c Case, l Limits, n
 	if paused {
 		return fmt.Errorf("%w: the Card's buying is paused", ErrOutsideLimits)
 	}
-	if l.PerPurchase > 0 && c.Price.Max > l.PerPurchase {
-		return fmt.Errorf("%w: over the per-purchase limit", ErrOutsideLimits)
-	}
 	// A case read from a page names no category: the issuer gives it at the
 	// authorization, where the single-use card's categories are the Card's
 	// and anything else is declined. Only then is the category left to the
-	// card; the amounts and counts are checked here either way.
+	// card; the amounts and counts are checked either way.
 	if len(l.Categories) > 0 && c.Merchant.Category != "" && !oneOf(c.Merchant.Category, l.Categories) {
 		return fmt.Errorf("%w: a category the Card doesn't open", ErrOutsideLimits)
 	}
+	return nil
+}
+
+// Querier is what underCard reads with: a transaction, or the pool.
+type Querier interface {
+	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
+}
+
+// underCard checks a case against the Card's own limits, for any decision:
+// the per-purchase limit, the purchases an hour and a day, counting every
+// purchase decided on the Card whoever decided it, and the day's amount. The
+// counts are of approvals: an approved purchase that lapsed unused still
+// counts in its hour and day (the closed side), and a refused one doesn't. Over
+// one is ErrOverCard, naming it. The day's amount is checked again by the
+// room's conditional update, which a purchase decided at the same moment can
+// still take first (ErrRoomTaken).
+func underCard(ctx context.Context, q Querier, c Case, l Limits, now, day time.Time) error {
+	if l.PerPurchase > 0 && c.Price.Max > l.PerPurchase {
+		return fmt.Errorf("%w: over the Card's per-purchase limit", ErrOverCard)
+	}
 	count := func(since time.Time) (int, error) {
 		var n int
-		err := tx.QueryRow(ctx, `SELECT count(*) FROM purchase.cases WHERE tenant_id = $1 AND card_id = $2 AND decided_at >= $3
-			AND decided->>'decided_by' = 'card_limits' AND state <> 'superseded'`, c.Tenant, c.Card.ID, since).Scan(&n)
+		err := q.QueryRow(ctx, `SELECT count(*) FROM purchase.cases WHERE tenant_id = $1 AND card_id = $2 AND decided_at >= $3
+			AND decided IS NOT NULL AND state <> 'superseded' AND case_id <> $4`, c.Tenant, c.Card.ID, since, c.CaseID).Scan(&n)
 		return n, err
 	}
 	if l.PerHourCount > 0 {
@@ -284,7 +314,7 @@ func (s *Store) withinLimits(ctx context.Context, tx pgx.Tx, c Case, l Limits, n
 			return err
 		}
 		if n >= l.PerHourCount {
-			return fmt.Errorf("%w: the purchases an hour", ErrOutsideLimits)
+			return fmt.Errorf("%w: over the Card's purchases an hour", ErrOverCard)
 		}
 	}
 	if l.PerDayCount > 0 {
@@ -294,10 +324,30 @@ func (s *Store) withinLimits(ctx context.Context, tx pgx.Tx, c Case, l Limits, n
 			return err
 		}
 		if n >= l.PerDayCount {
-			return fmt.Errorf("%w: the purchases a day", ErrOutsideLimits)
+			return fmt.Errorf("%w: over the Card's purchases a day", ErrOverCard)
+		}
+	}
+	if l.PerDay > 0 {
+		var used int64
+		err := q.QueryRow(ctx, `SELECT coalesce((SELECT used FROM purchase.room WHERE tenant_id = $1 AND card_id = $2 AND day = $3 AND currency = $4), 0)`,
+			c.Tenant, c.Card.ID, day, c.Currency).Scan(&used)
+		if err != nil {
+			return err
+		}
+		if used+c.Price.Max > l.PerDay {
+			return fmt.Errorf("%w: over the Card's limit for the day", ErrOverCard)
 		}
 	}
 	return nil
+}
+
+// OverCard says whether a held case is already over the Card's own limits as
+// they stand (underCard), so a pay over them is refused at once rather than
+// held for an approval that can't let it through. It reserves nothing: the
+// decision checks again in its own transaction.
+func (s *Store) OverCard(ctx context.Context, c Case, l Limits) error {
+	day, _ := l.day(s.now())
+	return underCard(ctx, s.Pool, c, l, s.now(), day)
 }
 
 // Refuse ends a held case the owner refused. No room was reserved.
