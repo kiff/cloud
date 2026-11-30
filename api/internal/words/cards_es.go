@@ -15,7 +15,7 @@ func init() {
 			if n == 1 {
 				return "1 llamada"
 			}
-			return strconv.FormatInt(n, 10) + " llamadas"
+			return es.Count(n) + " llamadas"
 		},
 		WindowAmount: map[string]string{"calendar_day": "en total al día", "rolling_24h": "en cualquier periodo de 24 horas",
 			"rolling_1h": "en cualquier periodo de una hora", "rolling_7d": "en cualquier periodo de 7 días", "lifetime": "en total"},
@@ -29,7 +29,7 @@ func init() {
 			return limit + ": esta sería la " + ordinal + " para " + value
 		},
 		OverCalls: func(limit int64, ordinal string) string {
-			return "Por encima de su límite de " + strconv.FormatInt(limit, 10) + " llamadas: esta sería la " + ordinal
+			return "Por encima de su límite de " + es.Count(limit) + " llamadas: esta sería la " + ordinal
 		},
 		OverForOneCall:  func(amount, limit string) string { return amount + " supera el límite de " + limit + " por llamada" },
 		OverTheTotal:    func(amount, limit string) string { return amount + " superaría el total de " + limit },
@@ -42,7 +42,7 @@ func init() {
 			if calls == 1 {
 				return "1 de ellas es una llamada que la herramienta rechazó. Cuenta hasta que KIFF pueda confirmar que no pasó nada."
 			}
-			return strconv.Itoa(calls) + " de ellas son llamadas que la herramienta rechazó. Cuentan hasta que KIFF pueda confirmar que no pasó nada."
+			return es.Count(int64(calls)) + " de ellas son llamadas que la herramienta rechazó. Cuentan hasta que KIFF pueda confirmar que no pasó nada."
 		},
 		PendingNoUnit: func(calls int) string {
 			return "Una parte viene de " + esRefused(calls) + ". Cuenta hasta que KIFF pueda confirmar que no se movió nada."
@@ -67,13 +67,13 @@ func init() {
 			if n == 1 {
 				return "1 compra al día"
 			}
-			return "" + strconv.FormatInt(n, 10) + " compras al día"
+			return "" + es.Count(n) + " compras al día"
 		},
 		PurchasesAnHour: func(n int64) string {
 			if n == 1 {
 				return "1 compra en cualquier periodo de una hora"
 			}
-			return "" + strconv.FormatInt(n, 10) + " compras en cualquier periodo de una hora"
+			return "" + es.Count(n) + " compras en cualquier periodo de una hora"
 		},
 		AtShops: func(list string) string { return "solo estos tipos de comercio: " + list + "" },
 		PriceUpTo: func(amount, reasons string) string {
@@ -88,5 +88,5 @@ func esRefused(n int) string {
 	if n == 1 {
 		return "1 llamada que la herramienta rechazó"
 	}
-	return strconv.Itoa(n) + " llamadas que la herramienta rechazó"
+	return es.Count(int64(n)) + " llamadas que la herramienta rechazó"
 }

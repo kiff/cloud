@@ -1,5 +1,10 @@
 package words
 
+import (
+	"strconv"
+	"strings"
+)
+
 // Cards are the words of a Card's terms as the owner reads them before
 // confirming it ("Refund a payment: up to €40 each", "€300 in total a
 // day"), and of the amounts, held reasons and pending use around them.
@@ -91,4 +96,29 @@ type MoneyStyle struct {
 	Thousands     string
 	CurrencyAfter bool
 	CurrencyGap   string
+}
+
+// Count is a whole number as the language writes a count, grouped like its
+// amounts: "10,000 calls", "10.000 Aufrufe", "10 000 appels". A count over
+// 999 is never written "10000".
+func (c *Cards) Count(n int64) string {
+	return groupThousands(strconv.FormatInt(n, 10), c.Money.Thousands)
+}
+
+// groupThousands puts sep between each group of three digits, from the
+// right; a leading "-" stays in front.
+func groupThousands(digits, sep string) string {
+	neg := strings.HasPrefix(digits, "-")
+	digits = strings.TrimPrefix(digits, "-")
+	var b strings.Builder
+	for i, r := range digits {
+		if i > 0 && (len(digits)-i)%3 == 0 {
+			b.WriteString(sep)
+		}
+		b.WriteRune(r)
+	}
+	if neg {
+		return "-" + b.String()
+	}
+	return b.String()
 }
