@@ -159,7 +159,7 @@ func TestGetItOffersTheComputersWhoseFileIsOut(t *testing.T) {
 	macs(t, true, true)
 	body := render(tafsEN)
 	for _, want := range []string{
-		"On Android and your computer now.", "macOS, Windows and Linux: everywhere.",
+		"On Android and your computer now.", "macOS and Linux: everywhere. Windows: a beta, not yet signed.",
 		`class="pf pf-macos13 hero"`, "<small>Download for</small>",
 		"On an older Mac with macOS\u00a012?\u00a0→", "google-play-badge.png", "Soon on Google Play", "Comes with the iPhone app",
 		"Tux by Larry Ewing, made with The GIMP.",
