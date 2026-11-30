@@ -136,7 +136,7 @@ func TestAppSignIn_NoSessionShowsTheFormInTheAppsLanguageAndMarksIt(t *testing.T
 		t.Fatalf("status = %d", rec.Code)
 	}
 	body := rec.Body.String()
-	for _, want := range []string{`<html lang="de">`, "mountSignIn", "withSignUp: true", `"ana@example.com"`, "clerk.example.test", "if (window.Clerk.session) await window.Clerk.signOut()"} {
+	for _, want := range []string{`<html lang="de">`, "mountSignIn", "withSignUp: true", `"ana@example.com"`, "clerk.example.test", "if (window.Clerk.session) await window.Clerk.signOut(function () {})"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("the form misses %q", want)
 		}
@@ -713,5 +713,32 @@ func TestAppSignIn_AComputersBrowserIsToldItsSignedInAndOpensTheApp(t *testing.T
 	// A cancel is never "signed in", on a computer too.
 	if rec := post(computers["windows"], "cancel", "en"); rec.Code != http.StatusSeeOther || strings.Contains(rec.Body.String(), "signed in.") {
 		t.Errorf("cancel: %d %s", rec.Code, rec.Body.String())
+	}
+}
+
+// Invariant: a provider session left in the browser is signed out where the page stands, so the app's request stays
+// on screen. With no callback, the provider's signOut sends the browser to its after-sign-out page, the site's home:
+// a first sign-in from a computer's browser (30 Nov) landed there, signed in from it, and ended on the dashboard with the
+// app's request lost. The same line is on the code page, which finishes the app's sign-in too.
+func TestAppSignIn_ALeftoverProviderSessionIsSignedOutWhereThePageStands(t *testing.T) {
+	t.Parallel()
+	_, client := newAppAPI(t, http.StatusOK, "{}")
+	mux, _ := appSignIn(t, client, script{}, noon)
+	form := serve(mux, httptest.NewRequest(http.MethodGet, "/sign-in/app?request="+appReq, nil)).Body.String()
+
+	api, codeMux, _ := codeRig(t, true, script{})
+	next := "/sign-in/app?request=" + appReq
+	asked := serve(codeMux, codePost(codeSignInPath, url.Values{"email": {"on@example.com"}, "next": {next}}))
+	finish := serve(codeMux, codePost(codeSignInPath+"/verify", url.Values{"code": {"123456"}, "next": {next}}, flowCookie(asked))).Body.String()
+	if len(api.verifys) != 1 {
+		t.Fatalf("the code page didn't finish: %d checks", len(api.verifys))
+	}
+	for name, body := range map[string]string{"the app's form": form, "the code page": finish} {
+		if !strings.Contains(body, "if (window.Clerk.session) await window.Clerk.signOut(function () {});") {
+			t.Errorf("%s doesn't sign a leftover session out where it stands", name)
+		}
+		if strings.Contains(body, "signOut()") || strings.Contains(body, "redirectUrl") {
+			t.Errorf("%s has a sign-out that leaves the page", name)
+		}
 	}
 }
