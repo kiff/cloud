@@ -78,7 +78,22 @@ type CheckoutVector struct {
 	// nonce): the harness sets read_at ReadAgo seconds before now (60 when 0).
 	Block   json.RawMessage `json:"block"`
 	ReadAgo int             `json:"read_ago,omitempty"`
-	Want    CheckoutWant    `json:"want"`
+	// Pay is the relay's pay the block comes with, never taken from the block:
+	// its connection's grant and its page (url, ref). Unset fields are the
+	// file's default pay.
+	Pay CheckoutPay `json:"pay,omitempty"`
+	// CardCurrency is the currency the Card the pay runs under buys in; ""
+	// is the file's default.
+	CardCurrency string       `json:"card_currency,omitempty"`
+	Want         CheckoutWant `json:"want"`
+}
+
+// CheckoutPay is the relay's pay a block comes with: the connection it's
+// sent through (its grant) and the page and control it pays (url, ref).
+type CheckoutPay struct {
+	Grant string `json:"grant,omitempty"`
+	URL   string `json:"url,omitempty"`
+	Ref   string `json:"ref,omitempty"`
 }
 
 // CheckoutWant is KIFF's answer: "opened", with the case's total in minor
@@ -96,8 +111,34 @@ type CheckoutWant struct {
 // CheckoutFile is checkouts.json: its cases, and the ids of cases that wait
 // on a build (pending), which both sides skip and coverage counts as uncovered.
 type CheckoutFile struct {
-	Cases   []CheckoutVector `json:"cases"`
-	Pending []string         `json:"pending"`
+	// Pay and CardCurrency are each case's unless it says otherwise.
+	Pay          CheckoutPay      `json:"pay"`
+	CardCurrency string           `json:"card_currency"`
+	Cases        []CheckoutVector `json:"cases"`
+	Pending      []string         `json:"pending"`
+}
+
+// PayOf is the case's pay, the file's default for each field it leaves out.
+func (f CheckoutFile) PayOf(c CheckoutVector) CheckoutPay {
+	p := f.Pay
+	if c.Pay.Grant != "" {
+		p.Grant = c.Pay.Grant
+	}
+	if c.Pay.URL != "" {
+		p.URL = c.Pay.URL
+	}
+	if c.Pay.Ref != "" {
+		p.Ref = c.Pay.Ref
+	}
+	return p
+}
+
+// CurrencyOf is the currency the case's Card buys in.
+func (f CheckoutFile) CurrencyOf(c CheckoutVector) string {
+	if c.CardCurrency != "" {
+		return c.CardCurrency
+	}
+	return f.CardCurrency
 }
 
 // CheckoutVectors is the checkout cases.

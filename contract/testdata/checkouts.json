@@ -1,5 +1,11 @@
 {
-  "note": "The checkout contract: blocks planque signs, and what KIFF answers when a pay opens a purchase from each. Made-up shops, addresses and accounts. The harness signs each block with a test key and sets read_at read_ago seconds before now (60 when unset). The pay is block's op on the relay connection of block's grant, for account t_vector.",
+  "note": "The checkout contract: blocks planque signs, and what KIFF answers when a pay opens a purchase from each. Made-up shops, addresses and accounts. The harness signs each block with a test key and sets read_at read_ago seconds before now (60 when unset). Each case's pay (its connection's grant, its page's url and control's ref) and the currency its Card buys in come from the file's pay and card_currency unless the case names its own; never from the block. The pay's op is op-pay, for account t_vector.",
+  "pay": {
+    "grant": "g_shop",
+    "url": "https://fournitures-exemple.example/checkout",
+    "ref": "c7"
+  },
+  "card_currency": "EUR",
   "pending": [
     "delivery_hidden_conflict",
     "delivery_microdata",
@@ -504,7 +510,8 @@
       "want": {
         "outcome": "opened",
         "total": 8000
-      }
+      },
+      "card_currency": "JPY"
     },
     {
       "id": "three_decimal",
@@ -547,7 +554,8 @@
       "want": {
         "outcome": "refused",
         "reason": "purchase_checkout"
-      }
+      },
+      "card_currency": "KWD"
     },
     {
       "id": "v1_with_a_v2_field",
@@ -746,6 +754,300 @@
         "says": "older than a case's 15 minutes"
       },
       "read_ago": 1200
+    },
+    {
+      "id": "other_connection",
+      "note": "A block signed for another connection (grant) than the one the pay comes through.",
+      "block": {
+        "v": "planque/checkout/v1",
+        "tenant": "t_vector",
+        "op": "op-pay",
+        "grant": "g_other",
+        "site": "fournitures-exemple.example",
+        "url": "https://fournitures-exemple.example/checkout",
+        "ref": "c7",
+        "lines": [
+          {
+            "item": "Paper, A4, 5 reams",
+            "quantity": 2,
+            "price": "50.00"
+          },
+          {
+            "item": "Pens, blue, box of 50",
+            "quantity": 1,
+            "price": "20.00"
+          }
+        ],
+        "total": "80.00",
+        "currency": "EUR",
+        "shipping": "10.00",
+        "merchant": {
+          "name": "Fournitures Exemple",
+          "country": "FR"
+        },
+        "delivery": {
+          "name": "Exemple SAS",
+          "line1": "1 rue de l'Exemple",
+          "line2": "",
+          "postal_code": "75001",
+          "city": "Paris",
+          "region": "",
+          "country": "FR"
+        },
+        "stripe_profile": "profile_vector",
+        "stripe_profile_from": "fournitures-exemple.example",
+        "read_at": "2026-01-01T00:00:00Z"
+      },
+      "want": {
+        "outcome": "refused",
+        "reason": "purchase_checkout",
+        "says": "another connection's checkout"
+      }
+    },
+    {
+      "id": "other_page_url",
+      "note": "A block read on another page than the one the pay pays.",
+      "block": {
+        "v": "planque/checkout/v1",
+        "tenant": "t_vector",
+        "op": "op-pay",
+        "grant": "g_shop",
+        "site": "fournitures-exemple.example",
+        "url": "https://fournitures-exemple.example/checkout",
+        "ref": "c7",
+        "lines": [
+          {
+            "item": "Paper, A4, 5 reams",
+            "quantity": 2,
+            "price": "50.00"
+          },
+          {
+            "item": "Pens, blue, box of 50",
+            "quantity": 1,
+            "price": "20.00"
+          }
+        ],
+        "total": "80.00",
+        "currency": "EUR",
+        "shipping": "10.00",
+        "merchant": {
+          "name": "Fournitures Exemple",
+          "country": "FR"
+        },
+        "delivery": {
+          "name": "Exemple SAS",
+          "line1": "1 rue de l'Exemple",
+          "line2": "",
+          "postal_code": "75001",
+          "city": "Paris",
+          "region": "",
+          "country": "FR"
+        },
+        "stripe_profile": "profile_vector",
+        "stripe_profile_from": "fournitures-exemple.example",
+        "read_at": "2026-01-01T00:00:00Z"
+      },
+      "pay": {
+        "url": "https://fournitures-exemple.example/other-checkout"
+      },
+      "want": {
+        "outcome": "refused",
+        "reason": "purchase_checkout",
+        "says": "another page's, or another control's"
+      }
+    },
+    {
+      "id": "other_page_ref",
+      "note": "A block for another control on the page than the one the pay presses.",
+      "block": {
+        "v": "planque/checkout/v1",
+        "tenant": "t_vector",
+        "op": "op-pay",
+        "grant": "g_shop",
+        "site": "fournitures-exemple.example",
+        "url": "https://fournitures-exemple.example/checkout",
+        "ref": "c7",
+        "lines": [
+          {
+            "item": "Paper, A4, 5 reams",
+            "quantity": 2,
+            "price": "50.00"
+          },
+          {
+            "item": "Pens, blue, box of 50",
+            "quantity": 1,
+            "price": "20.00"
+          }
+        ],
+        "total": "80.00",
+        "currency": "EUR",
+        "shipping": "10.00",
+        "merchant": {
+          "name": "Fournitures Exemple",
+          "country": "FR"
+        },
+        "delivery": {
+          "name": "Exemple SAS",
+          "line1": "1 rue de l'Exemple",
+          "line2": "",
+          "postal_code": "75001",
+          "city": "Paris",
+          "region": "",
+          "country": "FR"
+        },
+        "stripe_profile": "profile_vector",
+        "stripe_profile_from": "fournitures-exemple.example",
+        "read_at": "2026-01-01T00:00:00Z"
+      },
+      "pay": {
+        "ref": "c9"
+      },
+      "want": {
+        "outcome": "refused",
+        "reason": "purchase_checkout",
+        "says": "another page's, or another control's"
+      }
+    },
+    {
+      "id": "card_other_currency",
+      "note": "A block in a currency the Card doesn't buy in: no Card in force lets the agent buy in it.",
+      "block": {
+        "v": "planque/checkout/v1",
+        "tenant": "t_vector",
+        "op": "op-pay",
+        "grant": "g_shop",
+        "site": "fournitures-exemple.example",
+        "url": "https://fournitures-exemple.example/checkout",
+        "ref": "c7",
+        "lines": [
+          {
+            "item": "Paper, A4, 5 reams",
+            "quantity": 2,
+            "price": "50.00"
+          },
+          {
+            "item": "Pens, blue, box of 50",
+            "quantity": 1,
+            "price": "20.00"
+          }
+        ],
+        "total": "80.00",
+        "currency": "GBP",
+        "shipping": "10.00",
+        "merchant": {
+          "name": "Fournitures Exemple",
+          "country": "FR"
+        },
+        "delivery": {
+          "name": "Exemple SAS",
+          "line1": "1 rue de l'Exemple",
+          "line2": "",
+          "postal_code": "75001",
+          "city": "Paris",
+          "region": "",
+          "country": "FR"
+        },
+        "stripe_profile": "profile_vector",
+        "stripe_profile_from": "fournitures-exemple.example",
+        "read_at": "2026-01-01T00:00:00Z"
+      },
+      "want": {
+        "outcome": "refused",
+        "reason": "purchase_no_rule",
+        "says": "no Card in force lets this agent buy in GBP"
+      }
+    },
+    {
+      "id": "total_zero",
+      "note": "A checkout whose lines, shipping and total are all zero.",
+      "block": {
+        "v": "planque/checkout/v1",
+        "tenant": "t_vector",
+        "op": "op-pay",
+        "grant": "g_shop",
+        "site": "fournitures-exemple.example",
+        "url": "https://fournitures-exemple.example/checkout",
+        "ref": "c7",
+        "lines": [
+          {
+            "item": "Sample",
+            "quantity": 1,
+            "price": "0.00"
+          }
+        ],
+        "total": "0.00",
+        "currency": "EUR",
+        "merchant": {
+          "name": "Fournitures Exemple",
+          "country": "FR"
+        },
+        "delivery": {
+          "name": "Exemple SAS",
+          "line1": "1 rue de l'Exemple",
+          "line2": "",
+          "postal_code": "75001",
+          "city": "Paris",
+          "region": "",
+          "country": "FR"
+        },
+        "stripe_profile": "profile_vector",
+        "stripe_profile_from": "fournitures-exemple.example",
+        "read_at": "2026-01-01T00:00:00Z"
+      },
+      "want": {
+        "outcome": "refused",
+        "reason": "purchase_checkout",
+        "says": "the case isn't one KIFF signs: a line \"Sample\""
+      }
+    },
+    {
+      "id": "negative_line",
+      "note": "A discount written as a negative line.",
+      "block": {
+        "v": "planque/checkout/v1",
+        "tenant": "t_vector",
+        "op": "op-pay",
+        "grant": "g_shop",
+        "site": "fournitures-exemple.example",
+        "url": "https://fournitures-exemple.example/checkout",
+        "ref": "c7",
+        "lines": [
+          {
+            "item": "Paper, A4, 5 reams",
+            "quantity": 2,
+            "price": "80.00"
+          },
+          {
+            "item": "Discount",
+            "quantity": 1,
+            "price": "-10.00"
+          }
+        ],
+        "total": "80.00",
+        "currency": "EUR",
+        "shipping": "10.00",
+        "merchant": {
+          "name": "Fournitures Exemple",
+          "country": "FR"
+        },
+        "delivery": {
+          "name": "Exemple SAS",
+          "line1": "1 rue de l'Exemple",
+          "line2": "",
+          "postal_code": "75001",
+          "city": "Paris",
+          "region": "",
+          "country": "FR"
+        },
+        "stripe_profile": "profile_vector",
+        "stripe_profile_from": "fournitures-exemple.example",
+        "read_at": "2026-01-01T00:00:00Z"
+      },
+      "want": {
+        "outcome": "refused",
+        "reason": "purchase_checkout",
+        "says": "a line's price"
+      }
     }
   ]
 }

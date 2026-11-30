@@ -6,7 +6,6 @@ import (
 	"crypto/elliptic"
 	"crypto/rand"
 	"encoding/json"
-	"fmt"
 	"io"
 	"log/slog"
 	"reflect"
@@ -41,7 +40,7 @@ func TestEachContractCheckoutOpensOrIsRefusedAsItSays(t *testing.T) {
 		pending[id] = true
 	}
 	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
-	rule := &mandate.PurchaseRule{Mode: mandate.PurchaseWithinLimits, Currency: "EUR", PerPurchase: 1_000_000, PerDay: 5_000_000, PerHour: 100, PerDayCount: 100,
+	rule := mandate.PurchaseRule{Mode: mandate.PurchaseWithinLimits, Currency: "EUR", PerPurchase: 1_000_000, PerDay: 5_000_000, PerHour: 100, PerDayCount: 100,
 		Categories: []string{"stationery_office_supplies_printing_and_writing_paper"}}
 	for _, c := range file.Cases {
 		t.Run(c.ID, func(t *testing.T) {
@@ -60,10 +59,14 @@ func TestEachContractCheckoutOpensOrIsRefusedAsItSays(t *testing.T) {
 			label, _ := body["v"].(string)
 			block := signUnder(t, key, label, body)
 			f := &fakeOpener{rows: map[string]purchase.Row{}}
+			r := rule
+			r.Currency = file.CurrencyOf(c)
 			h := &ProposalsHandler{logger: slog.New(slog.NewTextHandler(io.Discard, nil)), tenants: noRuntime{},
-				purchaseOpening: &purchaseOpening{cases: f, rules: fakeRules{rule}, verify: checkoutVerifier(&key.PublicKey)}}
-			args, _ := json.Marshal(map[string]string{"url": fmt.Sprint(body["url"]), "ref": fmt.Sprint(body["ref"]), "planque_op": "op-pay"})
-			pay := &permit.Request{Tool: purchase.ToolBrowsePay, Audience: "https://planque.example/mcp/t_vector/" + fmt.Sprint(body["grant"]), Arguments: args}
+				purchaseOpening: &purchaseOpening{cases: f, rules: currencyRules{r}, verify: checkoutVerifier(&key.PublicKey)}}
+			// The pay is the vector's, never built from the block: the block must bind to it.
+			p := file.PayOf(c)
+			args, _ := json.Marshal(map[string]string{"url": p.URL, "ref": p.Ref, "planque_op": "op-pay"})
+			pay := &permit.Request{Tool: purchase.ToolBrowsePay, Audience: "https://planque.example/mcp/t_vector/" + p.Grant, Arguments: args}
 			prop := kiffproposal.ActionProposal{ID: "op-pay", ActorID: "agt_buy", ActionName: "browse_pay_web"}
 			o, resp, stop := h.openPurchase(context.Background(), auth.Identity{Tenant: "t_vector", Subject: "agt_buy"}, prop, pay, block)
 			switch c.Want.Outcome {
@@ -122,17 +125,36 @@ func TestKIFFsCheckoutBlockIsTheContracts(t *testing.T) {
 	}
 }
 
+// currencyRules is a Card that buys in its rule's currency only, as KIFF
+// looks one up by the checkout's currency: another currency finds none.
+type currencyRules struct{ rule mandate.PurchaseRule }
+
+func (c currencyRules) PurchaseRule(_ context.Context, _, _, _, cur string) (mandate.Mandate, int, mandate.PurchaseRule, bool, error) {
+	if cur != c.rule.Currency {
+		return mandate.Mandate{}, 0, mandate.PurchaseRule{}, false, nil
+	}
+	return fakeRules{&c.rule}.PurchaseRule(context.Background(), "", "", "", cur)
+}
+
+// jsonShape is a struct's JSON fields in order, each with its kind and a
+// marker for each pointer (*) or slice ([]) around it: *bool isn't bool.
 func jsonShape(t reflect.Type) string {
 	var parts []string
 	for i := 0; i < t.NumField(); i++ {
 		f := t.Field(i)
 		k := f.Type
+		wrap := ""
 		for k.Kind() == reflect.Pointer || k.Kind() == reflect.Slice {
+			if k.Kind() == reflect.Pointer {
+				wrap += "*"
+			} else {
+				wrap += "[]"
+			}
 			k = k.Elem()
 		}
-		kind := k.Kind().String()
+		kind := wrap + k.Kind().String()
 		if k.Kind() == reflect.Struct {
-			kind = k.Name()
+			kind = wrap + k.Name()
 		}
 		parts = append(parts, f.Tag.Get("json")+":"+kind)
 	}
