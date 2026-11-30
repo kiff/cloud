@@ -177,9 +177,14 @@ func TestASecondCardThatBuysIsRefusedUnlessItRevisesTheFirst(t *testing.T) {
 		msg, _ := out["error"].(string)
 		return code, msg
 	}
-	if code, msg := submit(buying("shop-buys-2", 6)); code != http.StatusConflict ||
-		msg != "card 0: this agent already has a Card that buys (shop-buys): change that Card as its new revision, under its id shop-buys, never a second Card that buys" {
+	const two = "this agent would hold 2 Cards that buy (shop-buys-2, shop-buys): one Card buys for an agent, so change the one in force under its own id, never add a second"
+	if code, msg := submit(buying("shop-buys-2", 6)); code != http.StatusConflict || msg != two {
 		t.Fatalf("a second Card that buys: %d %s", code, msg)
+	}
+	// The one in force revised and a second added, in one draft: still two.
+	if code, msg := submit(buying("shop-buys", 6), buying("shop-buys-2", 6)); code != http.StatusConflict ||
+		msg != "this agent would hold 2 Cards that buy (shop-buys, shop-buys-2): one Card buys for an agent, so change the one in force under its own id, never add a second" {
+		t.Fatalf("a revision and a second Card in one draft: %d %s", code, msg)
 	}
 	var reads map[string]any
 	if err := json.Unmarshal([]byte(`{"id":"shop-reads","subject":"agt_shop","domain":"gateway","grants":[{"action":"browse_checkout_vqdf"}],`+
@@ -191,5 +196,16 @@ func TestASecondCardThatBuysIsRefusedUnlessItRevisesTheFirst(t *testing.T) {
 	}
 	if code, msg := submit(buying("shop-buys", 6)); code != http.StatusCreated {
 		t.Fatalf("the Card that buys, revised under its own id: %d %s", code, msg)
+	}
+	// An agent with no Card in force: two new Cards that buy in one draft are two too.
+	other := func(id string) map[string]any {
+		c := buying(id, 3)
+		c["subject"] = "agt_new"
+		return c
+	}
+	code, out := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "agt_new", "label": "New", "cards": []any{other("new-a"), other("new-b")}})
+	if msg, _ := out["error"].(string); code != http.StatusConflict ||
+		msg != "this agent would hold 2 Cards that buy (new-a, new-b): one Card buys for an agent, so change the one in force under its own id, never add a second" {
+		t.Fatalf("two new Cards that buy in one draft: %d %s", code, msg)
 	}
 }

@@ -242,22 +242,27 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 		}
 		plan.cards = append(plan.cards, m)
 	}
-	// One Card that buys per agent: a new Card with a purchase rule, beside one
-	// in force that already has one, would split the owner's room and rules in
-	// two. A draft changes the Card that buys (its own id, a revision), or
-	// retires it (retireRest), never adds a second.
-	for i, m := range plan.cards {
-		if held[m.ID].ID != "" || !buys(m) {
+	// One Card that buys per agent, counted as the agent would hold them after
+	// this draft: the draft's Cards that buy, plus its Cards in force that buy
+	// and that the draft neither revises (names) nor retires (retireRest).
+	// Two would split the owner's room and rules in two: a draft changes the
+	// Card that buys under its own id, never adds a second.
+	var buying []string
+	for _, m := range plan.cards {
+		if buys(m) {
+			buying = append(buying, m.ID)
+		}
+	}
+	for _, id := range slices.Sorted(maps.Keys(held)) {
+		cur := held[id]
+		if seen[id] || !cur.Active(now) || !buys(cur) || (retireRest && len(cur.HolderList()) == 1) {
 			continue
 		}
-		for _, id := range slices.Sorted(maps.Keys(held)) {
-			cur := held[id]
-			if !cur.Active(now) || !buys(cur) || seen[id] || (retireRest && len(cur.HolderList()) == 1) {
-				continue
-			}
-			return draftPlan{}, http.StatusConflict, "card " + strconv.Itoa(i) + ": this agent already has a Card that buys (" + id +
-				"): change that Card as its new revision, under its id " + id + ", never a second Card that buys"
-		}
+		buying = append(buying, id)
+	}
+	if len(buying) > 1 {
+		return draftPlan{}, http.StatusConflict, "this agent would hold " + strconv.Itoa(len(buying)) + " Cards that buy (" + strings.Join(buying, ", ") +
+			"): one Card buys for an agent, so change the one in force under its own id, never add a second"
 	}
 	if retireRest {
 		for _, id := range slices.Sorted(maps.Keys(held)) {
