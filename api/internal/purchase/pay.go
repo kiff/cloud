@@ -44,7 +44,11 @@ type PayPurchase struct {
 var ErrNotPayable = errors.New("purchase: no pay for this case now, or not this case's")
 
 // CheckoutOf is the checkout part of planque's block, as planque's pay
-// compares it (browser.Checkout's fields).
+// compares it (browser.Checkout's fields), every one of them: planque's
+// Checkout.Same holds the case's checkout to its kept read field by field, so
+// one left out here fails every pay whose read has it (30 Nov, a test
+// purchase: tax_included was left out, and a page that stated its VAT was
+// refused checkout_changed after the owner approved it).
 func CheckoutOf(b CheckoutBlock) (json.RawMessage, error) {
 	return json.Marshal(struct {
 		Lines             []CheckoutLine `json:"lines"`
@@ -52,11 +56,12 @@ func CheckoutOf(b CheckoutBlock) (json.RawMessage, error) {
 		Currency          string         `json:"currency"`
 		Shipping          string         `json:"shipping,omitempty"`
 		Tax               string         `json:"tax,omitempty"`
+		TaxIncluded       *bool          `json:"tax_included,omitempty"`
 		Merchant          *BlockMerchant `json:"merchant,omitempty"`
 		Delivery          *Address       `json:"delivery,omitempty"`
 		StripeProfile     string         `json:"stripe_profile,omitempty"`
 		StripeProfileFrom string         `json:"stripe_profile_from,omitempty"`
-	}{b.Lines, b.Total, b.Currency, b.Shipping, b.Tax, b.Merchant, b.Delivery, b.StripeProfile, b.StripeProfileFrom})
+	}{b.Lines, b.Total, b.Currency, b.Shipping, b.Tax, b.TaxIncluded, b.Merchant, b.Delivery, b.StripeProfile, b.StripeProfileFrom})
 }
 
 // PayArg is the purchase argument for r's pay: r executing within its time,
