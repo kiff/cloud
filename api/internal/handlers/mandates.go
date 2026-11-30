@@ -1045,6 +1045,11 @@ func (h *MandatesHandler) list(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		withTitles(v["grants"].([]map[string]any), titles)
+		// The Card in force in KIFF's own words, as a draft's Card is shown
+		// for approval: its tools, what it opens, its purchase rule and its
+		// totals. The apps and Coach read the Card the owner signed from these,
+		// never from the raw terms alone.
+		withInForceLines(v, wordsIn(replyLanguage(r)))
 		v["counted"] = h.counted(r, tenantID, profiles, v["grants"].([]map[string]any))
 		if withUse {
 			lines, _ := h.limitLines(r.Context(), tenantID, m, now, wordsIn(replyLanguage(r)))
@@ -1430,6 +1435,13 @@ func (h *MandatesHandler) agentCard(w http.ResponseWriter, r *http.Request) {
 		}
 		if !m.ValidUntil.IsZero() {
 			card["valid_until"] = m.ValidUntil
+		}
+		// The Card as the owner signed it, in KIFF's words: its purchase rule
+		// included, which its limits alone don't say.
+		shown := mandateView(m, now)
+		withInForceLines(shown, wordsIn(replyLanguage(r)))
+		if l, ok := shown["lines"]; ok {
+			card["lines"] = l
 		}
 		cards = append(cards, card)
 	}

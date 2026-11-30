@@ -217,3 +217,46 @@ func TestASecondCardThatBuysIsRefusedUnlessItRevisesTheFirst(t *testing.T) {
 		t.Fatalf("two new Cards that buy in one draft: %d %s", code, msg)
 	}
 }
+
+// The Card in force reads in KIFF's own words, as its draft did: the list of
+// Cards carries each one's lines, its purchase rule included, so the owner
+// and Coach see the rule they signed, never "10,000 calls a day" alone.
+// Category: correctness
+func TestACardInForceCarriesItsLinesWithItsPurchaseRule(t *testing.T) {
+	r := newDraftRigOn(t, stubDomainSource{yaml: browserPayYAML}, WithMandatesPurchaseCountry(func(context.Context, string) (purchase.Availability, error) {
+		return purchase.Availability{Available: true, Country: "FR"}, nil
+	}))
+	var card map[string]any
+	if err := json.Unmarshal([]byte(`{"id":"shop-buys","subject":"agt_shop","domain":"gateway",`+
+		`"grants":[{"action":"browse_pay_vqdf","opens":[{"class":"money"}],`+
+		`"purchase":{"mode":"ask_each_time","currency":"EUR","per_purchase":500,"per_day":1500,"purchases_per_day":3,"categories":["stationery_stores_office_and_school_supply_stores"]}}],`+
+		`"aggregates":[{"quantity":"count","limit":10000,"window":"calendar_day"}]}`), &card); err != nil {
+		t.Fatal(err)
+	}
+	if rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", card); rr.Code != http.StatusCreated {
+		t.Fatalf("issue: %d %s", rr.Code, rr.Body.String())
+	}
+	rr := do(t, r.mux, admin(), http.MethodGet, "/v1/me/mandates", nil)
+	var out struct {
+		Mandates []struct {
+			ID    string   `json:"id"`
+			Lines []string `json:"lines"`
+		} `json:"mandates"`
+	}
+	if err := json.Unmarshal(rr.Body.Bytes(), &out); err != nil {
+		t.Fatal(err)
+	}
+	for _, m := range out.Mandates {
+		if m.ID != "shop-buys" {
+			continue
+		}
+		joined := strings.Join(m.Lines, "\n")
+		for _, want := range []string{"May move money", "Buys: asks you each time · up to €5 a purchase · up to €15 a day", "3 purchases a day", "only these kinds of shop: stationery shops"} {
+			if !strings.Contains(joined, want) {
+				t.Fatalf("the Card in force doesn't say %q: %q", want, m.Lines)
+			}
+		}
+		return
+	}
+	t.Fatalf("no shop-buys in %s", rr.Body.String())
+}

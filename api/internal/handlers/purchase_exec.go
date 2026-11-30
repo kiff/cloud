@@ -63,6 +63,10 @@ type PurchaseExec struct {
 	Now     func() time.Time
 	// Tenants are the accounts purchases are on for (purchase.Scope); any other account's call finds no case route.
 	Tenants purchase.Tenants
+	// Paused says purchases are switched off (a kill switch, or the
+	// switches unread): no case's card or pay permit is minted while it
+	// says so. Nil: never paused.
+	Paused func(context.Context) bool
 }
 
 // Register attaches the routes.
@@ -199,6 +203,9 @@ func (h *PurchaseExec) refuse(r *http.Request, caseID, why string, status int) {
 func (h *PurchaseExec) mintable(r *http.Request, tenant, caseID string, b execBody) (purchase.Row, json.RawMessage, string, string) {
 	if h.Permits == nil {
 		return purchase.Row{}, nil, "", "this KIFF mints no purchase permits"
+	}
+	if h.Paused != nil && h.Paused(r.Context()) {
+		return purchase.Row{}, nil, "", "purchases are paused right now; nothing is minted"
 	}
 	row, checkout, err := h.Store.Pay(r.Context(), tenant, caseID, b.Version)
 	switch {

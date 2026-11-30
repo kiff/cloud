@@ -9,7 +9,7 @@ import (
 
 // English's plural lines write what English's own functions write, for every number a Card can have.
 func TestEnglishPluralLinesAreWhatEnglishWrites(t *testing.T) {
-	calls := pluralFunc("en", pluralEnglish["CallCount"], false)
+	calls := pluralFuncWith("en", pluralEnglish["CallCount"], false, en.Count) // as setEmailLines writes a count
 	ord := pluralFunc("en", pluralEnglish["Ordinal"], true)
 	for n := int64(0); n <= 1000; n++ {
 		if got, want := calls(n), en.CallCount(n); got != want {

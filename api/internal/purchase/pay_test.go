@@ -6,6 +6,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/kiff/cloud/contract"
 )
 
 func payRow(now time.Time) Row {
@@ -75,5 +77,43 @@ func TestAPayCarriesExactlyItsCasesPurchase(t *testing.T) {
 	}
 	if _, err := PayArg(r, nil, now); !errors.Is(err, ErrNotPayable) {
 		t.Errorf("no checkout kept: %v", err)
+	}
+}
+
+// CheckoutOf carries exactly the contract's pay checkout fields
+// (contract.PayCheckoutFields), the ones planque's pay holds its kept read to
+// field by field (30 Nov, a test purchase: tax_included was left out, and a
+// page that stated its VAT was refused after the owner approved it). VAT
+// included, on top, and unsaid (left out, as planque's read leaves it out).
+func TestCheckoutOfCarriesExactlyTheContractsPayFields(t *testing.T) {
+	yes, no := true, false
+	for _, included := range []*bool{&yes, &no, nil} {
+		b := CheckoutBlock{Lines: []CheckoutLine{}, Total: "2.50", Currency: "EUR", Shipping: "0.50", Tax: "0.42", TaxIncluded: included,
+			Merchant: &BlockMerchant{}, Delivery: &Address{}, StripeProfile: "p", StripeProfileFrom: "shop.example"}
+		raw, err := CheckoutOf(b)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got map[string]json.RawMessage
+		if err := json.Unmarshal(raw, &got); err != nil {
+			t.Fatal(err)
+		}
+		want := map[string]bool{}
+		for _, f := range contract.PayCheckoutFields {
+			want[f] = !(f == "tax_included" && included == nil)
+		}
+		for f, sent := range want {
+			if _, ok := got[f]; ok != sent {
+				t.Errorf("tax_included %v: %q sent %v, want %v, in %s", included, f, ok, sent, raw)
+			}
+		}
+		for f := range got {
+			if _, ok := want[f]; !ok {
+				t.Errorf("CheckoutOf sends %q, which isn't one of the contract's pay fields", f)
+			}
+		}
+		if included != nil && string(got["tax_included"]) != map[bool]string{true: "true", false: "false"}[*included] {
+			t.Errorf("tax_included %v sent as %s", *included, got["tax_included"])
+		}
 	}
 }

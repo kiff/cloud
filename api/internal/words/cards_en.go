@@ -19,7 +19,7 @@ func init() {
 			if n == 1 {
 				return "1 call"
 			}
-			return strconv.FormatInt(n, 10) + " calls"
+			return en.Count(n) + " calls"
 		},
 		// A rolling window says it rolls; it never reads as a day that
 		// resets at midnight.
@@ -48,7 +48,7 @@ func init() {
 			return limit + ": this would be the " + ordinal + " for " + value
 		},
 		OverCalls: func(limit int64, ordinal string) string {
-			return "Over its limit of " + strconv.FormatInt(limit, 10) + " calls: this would be the " + ordinal
+			return "Over its limit of " + en.Count(limit) + " calls: this would be the " + ordinal
 		},
 		OverForOneCall:  func(amount, limit string) string { return amount + " is over the " + limit + " limit for one call" },
 		OverTheTotal:    func(amount, limit string) string { return amount + " would go over the " + limit + " total" },
@@ -61,7 +61,7 @@ func init() {
 			if calls == 1 {
 				return "1 of them is a call the tool refused. It counts until KIFF can confirm nothing happened."
 			}
-			return strconv.Itoa(calls) + " of them are calls the tool refused. They count until KIFF can confirm nothing happened."
+			return en.Count(int64(calls)) + " of them are calls the tool refused. They count until KIFF can confirm nothing happened."
 		},
 		PendingNoUnit: func(calls int) string {
 			return "Part of it is from " + enCalls(calls) + " the tool refused. It counts until KIFF can confirm nothing moved."
@@ -81,6 +81,8 @@ func init() {
 		OpensDelete:       "May delete",
 		OpensIrreversible: "May do what can't be undone",
 		OnlyWhen:          func(arg, value string) string { return "only when " + arg + " is " + value + "" },
+		OnlyTo:            func(list string) string { return "only to: " + list },
+		OnlyOneOf:         func(arg, list string) string { return "only when " + arg + " is one of: " + list },
 		BuysAsks:          "Buys: asks you each time",
 		BuysWithin:        "Buys within these limits without asking you",
 		PerPurchase:       func(amount string) string { return "up to " + amount + " a purchase" },
@@ -89,13 +91,13 @@ func init() {
 			if n == 1 {
 				return "1 purchase a day"
 			}
-			return "" + strconv.FormatInt(n, 10) + " purchases a day"
+			return "" + en.Count(n) + " purchases a day"
 		},
 		PurchasesAnHour: func(n int64) string {
 			if n == 1 {
 				return "1 purchase in any hour"
 			}
-			return "" + strconv.FormatInt(n, 10) + " purchases in any hour"
+			return "" + en.Count(n) + " purchases in any hour"
 		},
 		AtShops: func(list string) string { return "only these kinds of shop: " + list + "" },
 		PriceUpTo: func(amount, reasons string) string {
@@ -110,5 +112,5 @@ func enCalls(n int) string {
 	if n == 1 {
 		return "1 call"
 	}
-	return strconv.Itoa(n) + " calls"
+	return en.Count(int64(n)) + " calls"
 }

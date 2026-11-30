@@ -67,6 +67,7 @@ var de = Words{
 		"mandate_withdrawn":                "Es wurde zurückgezogen, bevor jemand geantwortet hat.",
 		"mandate_per_action_exceeded":      "Es lag über dem Limit der Card für einen Aufruf.",
 		"mandate_limit_reached":            "Es lag über einer der Summen der Card.",
+		"purchases_paused":                 "Käufe sind gerade pausiert, daher wurde nichts gekauft.",
 		"mandate_resource_not_on_card":     "Es betraf etwas, das die Card nicht abdeckt.",
 		"mandate_unreadable_resource":      "KIFF konnte nicht lesen, worauf es sich bezog.",
 		"mandate_not_covered":              "Keine Card deckt dieses Tool ab.",
@@ -108,7 +109,7 @@ var de = Words{
 		return fmt.Sprintf("der Aufruf nennt kein %s, und diese Card gilt nur für die %s, die sie aufführt", param, param)
 	},
 	ResourceNotOnCard: func(param, value string) string {
-		return fmt.Sprintf("%s %q gehört nicht zu denen, die diese Card abdeckt", param, value)
+		return fmt.Sprintf("%s %+q gehört nicht zu denen, die diese Card abdeckt", param, value)
 	},
 	OverPerCall: func(draw, limit string) string {
 		return fmt.Sprintf("%s liegt über dem Limit von %s pro Aufruf", draw, limit)

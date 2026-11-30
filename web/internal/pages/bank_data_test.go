@@ -9,8 +9,9 @@ import (
 	"testing"
 )
 
-// Every language says it in its own words, naming Qonto (as each language inflects it) and IBAN, with a label
-// and text of its own: no language falls back to English.
+// Every language says it in its own words, naming Qonto (as each language inflects it) and the taf, with a label
+// and text of its own: no language falls back to English. Connecting a bank isn't open to customers, so no language
+// lists what a taf would read there (no IBAN), nor planque's or KIFF's part in it, until it opens.
 func TestBankDataIsSaidInEveryLanguage(t *testing.T) {
 	en := bankDataText["en"]
 	files, err := filepath.Glob("*privacy.templ")
@@ -34,7 +35,7 @@ func TestBankDataIsSaidInEveryLanguage(t *testing.T) {
 			t.Errorf("%s: no bank data words for %s", f, lang)
 			continue
 		}
-		if w.Label == "" || !strings.Contains(w.Text, "Qont") || !strings.Contains(w.Text, "IBAN") || !strings.Contains(w.Text, "planque") || !strings.Contains(w.Text, "KIFF") {
+		if w.Label == "" || !strings.Contains(w.Text, "Qont") || !strings.Contains(w.Text, "taf") || strings.Contains(w.Text, "IBAN") || strings.Contains(w.Text, "planque") {
 			t.Errorf("%s: %q %q", lang, w.Label, w.Text)
 		}
 		if lang != "en" && (w.Label == en.Label || w.Text == en.Text) {
@@ -53,14 +54,14 @@ func TestBothPoliciesSayBankData(t *testing.T) {
 	if err := privacyCategories().Render(context.Background(), &b); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(b.String(), "lifts its banking secrecy") || !strings.Contains(b.String(), "add and change clients") || !strings.Contains(b.String(), "credit notes") {
+	if !strings.Contains(b.String(), "open to customers yet") || !strings.Contains(b.String(), "read from a customer") || strings.Contains(b.String(), "lifts its banking secrecy") {
 		t.Errorf("/privacy lacks the bank data item")
 	}
 	b.Reset()
 	if err := TafsPrivacyFR().Render(context.Background(), &b); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(b.String(), "levée de son secret bancaire") {
+	if !strings.Contains(b.String(), "pas encore ouverte aux clients") || strings.Contains(b.String(), "levée de son secret bancaire") {
 		t.Errorf("/tafs/privacy (fr) lacks the bank data item")
 	}
 }

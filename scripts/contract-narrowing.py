@@ -4,7 +4,8 @@
 A case KIFF accepted on the base that this change refuses, or removes, is a narrowing: a connector on an older pin still
 sends it, and would be refused in production. It fails the check unless the pull request's body names each such case on a
 line "Contract narrows: <id>, <id>…". Such a change then ships only past the deploy's pinned-vector check (two shapes for
-one release). Both vector files count: registrations.json and cards.json, and a relay update after a case ("<id>:update").
+one release). Every vector file counts: registrations.json, cards.json and checkouts.json (a checkout that opened and is
+now refused), and a relay update after a case ("<id>:update").
 
     scripts/contract-narrowing.py <base-ref>      # PR_BODY in the environment
 """
@@ -14,14 +15,16 @@ import re
 import subprocess
 import sys
 
-FILES = ["contract/testdata/registrations.json", "contract/testdata/cards.json"]
+FILES = ["contract/testdata/registrations.json", "contract/testdata/cards.json", "contract/testdata/checkouts.json"]
 
 
 def accepted(doc):
     """Each case's id and whether KIFF accepts it; a relay update after a case is its own entry, "<id>:update"."""
     out = {}
     for c in doc.get("cases", []):
-        out[c["id"]] = c.get("want", {}).get("status") in (200, 201, 204)
+        want = c.get("want", {})
+        # A registration or a Card is accepted by its status; a checkout by opening its purchase.
+        out[c["id"]] = want.get("status") in (200, 201, 204) or want.get("outcome") == "opened"
         if c.get("update"):
             out[c["id"] + ":update"] = c["update"].get("want", {}).get("status") in (200, 201, 204)
     return out

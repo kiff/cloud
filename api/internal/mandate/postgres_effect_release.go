@@ -5,11 +5,31 @@ import (
 	"encoding/json"
 	"fmt"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 )
 
 func (s *PostgresStore) ReleaseEffects(ctx context.Context, e NoEffectEvidence) ([]EffectRelease, error) {
+	return s.ReleaseEffectsChecked(ctx, e, nil)
+}
+
+// ReleaseEffectsChecked is ReleaseEffects with a check run inside the
+// release's own transaction, after the Cards are locked and before anything
+// is written: when it answers false, nothing is released. The purchase sweep
+// re-reads its case there under the case's row lock, so what it found ended
+// with nothing moved is still so when the release is written.
+func (s *PostgresStore) ReleaseEffectsChecked(ctx context.Context, e NoEffectEvidence, check func(context.Context, pgx.Tx) (bool, error)) ([]EffectRelease, error) {
 	if err := e.validate(); err != nil {
 		return nil, err
+	}
+	// A purchase's draws are the purchase sweep's alone: it releases only when
+	// no card was ever issued. Any other evidence (a gateway outcome, a
+	// reconcile, an answer) for a pay that opened a purchase releases nothing,
+	// since its card may still be charged.
+	if !e.IsPurchase() {
+		if purchase, err := isPurchase(ctx, s, e.TenantID, e.ProposalID); err != nil || purchase {
+			return nil, err
+		}
 	}
 	// Draws are immutable and published atomically with the operation claim.
 	draws, err := s.ProposalDraws(ctx, e.TenantID, e.ProposalID)
@@ -36,6 +56,12 @@ func (s *PostgresStore) ReleaseEffects(ctx context.Context, e NoEffectEvidence) 
 	defer func() { _ = tx.Rollback(ctx) }()
 	if err := lockCards(ctx, tx, e.TenantID, ids); err != nil {
 		return nil, err
+	}
+	if check != nil {
+		ok, err := check(ctx, tx)
+		if err != nil || !ok {
+			return nil, err
+		}
 	}
 	for i, r := range releases {
 		terms, err := json.Marshal(r.ChargedLimits)
@@ -243,4 +269,19 @@ func (s *PostgresStore) ReinstateEffects(ctx context.Context, e ReinstateEvidenc
 		out[i] = sc
 	}
 	return out, tx.Commit(ctx)
+}
+
+// isPurchase says the proposal opened a purchase's case: its case id is
+// CaseIDFor(tenant, proposal) (purchase/checkout_block.go). Without the
+// purchase schema (purchases never on here), nothing is a purchase.
+func isPurchase(ctx context.Context, s *PostgresStore, tenant, proposal string) (bool, error) {
+	var found bool
+	err := s.pool.QueryRow(ctx, `SELECT to_regclass('purchase.cases') IS NOT NULL`).Scan(&found)
+	if err != nil || !found {
+		return false, err
+	}
+	err = s.pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM purchase.cases WHERE tenant_id = $1
+		AND case_id = 'pc_' || encode(substr(sha256(convert_to('kiff-purchase|' || $1 || '|' || $2, 'UTF8')), 1, 12), 'hex'))`,
+		tenant, proposal).Scan(&found)
+	return found, err
 }

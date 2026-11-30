@@ -44,6 +44,9 @@ const (
 	ActionProofHold    = "proof.hold"
 	ActionProofRelease = "proof.release"
 	ActionProofClear   = "proof.clear"
+	// ActionSwitch turns a kill switch off or back on (switches): a feature
+	// stopped at runtime, with no deploy.
+	ActionSwitch = "switch.set"
 )
 
 // Entry is one operator action. Immutable once written.
