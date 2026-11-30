@@ -24,6 +24,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # The connection contract: its own module, standard library only,
+          # and its cases through Check; the gateway and the API run the same
+          # cases through their real handlers.
+          - app: contract
+            test: go test -race -timeout 120s ./...
           - app: api
             test: go test -timeout 120s ./...
           - app: gateway
