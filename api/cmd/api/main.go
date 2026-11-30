@@ -1561,6 +1561,8 @@ func newRouter(deps routerDeps) http.Handler {
 	if deps.passkeyRP.ID == "" {
 		deps.passkeyRP = auth.KiffRelyingParty
 	}
+	// The kill switches' store, built once for every use below.
+	sw := switchStore(deps)
 	mwOpts := []auth.MiddlewareOption{
 		auth.WithLogger(deps.logger),
 		auth.WithWallets(deps.walletStore),
@@ -2120,6 +2122,16 @@ func newRouter(deps routerDeps) http.Handler {
 			} else {
 				store, tenants := purchaseStore(context.Background(), deps.pool, os.Getenv, deps.logger)
 				propOpts = append(propOpts, handlers.WithProposalsPurchases(store))
+				// The kill switches, wherever purchases are served: switched off,
+				// or unread, no purchase starts, no card or pay is minted or
+				// sent, and every card's live authorization is declined.
+				var purchasesPaused func(context.Context) bool
+				var switchReader *switches.Reader
+				if sw != nil {
+					switchReader = &switches.Reader{Store: sw}
+					purchasesPaused = func(ctx context.Context) bool { return !switchReader.On(ctx, switches.Purchases) }
+					store.Paused = purchasesPaused
+				}
 				if hook, why := issuingWebhook(store, deps.logger, os.Getenv); hook != nil {
 					mux.Handle("POST /v1/issuing/authorizations", hook)
 				} else if why != "" {
@@ -2132,7 +2144,8 @@ func newRouter(deps routerDeps) http.Handler {
 				// card, the pay's purchase argument, its assignment, and what
 				// the gateway pulled from planque, judged against Stripe's
 				// money; unsettled past purchasePayWait, the owner is asked.
-				exec := &handlers.PurchaseExec{Store: store, Settle: &purchase.Reconciler{Store: store, Wait: purchasePayWait}, Logger: deps.logger, Tenants: tenants}
+				exec := &handlers.PurchaseExec{Store: store, Settle: &purchase.Reconciler{Store: store, Wait: purchasePayWait}, Logger: deps.logger, Tenants: tenants,
+					Paused: purchasesPaused}
 				if deps.permitIssuer != nil {
 					// The case's card and pay permits, minted from the case.
 					exec.Permits = deps.permitIssuer
@@ -2147,14 +2160,10 @@ func newRouter(deps routerDeps) http.Handler {
 						handlers.WithProposalsPurchaseTenants(tenants), handlers.WithProposalsPurchaseCountry(func(ctx context.Context, tenant string) (purchase.Availability, error) {
 							return store.Availability(ctx, tenant, tenants)
 						}))
-					// The kill switches: purchases switched off, or unread, start
-					// none, make no card, send no pay, and decline every card's
-					// live authorization.
-					if sw := switchStore(deps); sw != nil {
-						reader := &switches.Reader{Store: sw}
-						propOpts = append(propOpts, handlers.WithProposalsSwitches(reader))
-						store.Paused = func(ctx context.Context) bool { return !reader.On(ctx, switches.Purchases) }
-					}
+				}
+				// After the opening, so it reads the same switches too.
+				if switchReader != nil {
+					propOpts = append(propOpts, handlers.WithProposalsSwitches(switchReader))
 				}
 			}
 		}
@@ -2390,7 +2399,7 @@ func newRouter(deps routerDeps) http.Handler {
 	opsOpts = append(opsOpts, handlers.WithOpsAccounts(deps.apiKeyStore, opsRuns))
 	// The kill switches: operators list and flip them (audited), and every
 	// signed-in caller reads them (GET /v1/switches).
-	if sw := switchStore(deps); sw != nil && deps.operatorAudit != nil {
+	if sw != nil && deps.operatorAudit != nil {
 		opsOpts = append(opsOpts, handlers.WithOpsSwitches(sw))
 		handlers.Switches{Store: sw}.Register(authed)
 	}
@@ -4257,15 +4266,16 @@ func purchaseAvailability(deps routerDeps) handlers.PurchaseAvailability {
 	}
 }
 
-// switchStore is the kill switches' store, its table applied (idempotent),
-// or nil without Postgres or when the table can't be applied (logged).
+// switchStore is the kill switches' store, or nil without Postgres. When its
+// table can't be set up, it's a store that fails every read (logged at error
+// level), so every switch reads off: purchases paused, never unguarded.
 func switchStore(deps routerDeps) switches.Store {
 	if deps.pool == nil {
 		return nil
 	}
 	if err := switches.ApplySchema(context.Background(), deps.pool); err != nil {
-		deps.logger.Error("switches: schema", slog.String("err", err.Error()))
-		return nil
+		deps.logger.Error("switches: schema failed, so every switch reads off until it's applied", slog.String("err", err.Error()))
+		return switches.Failing{Err: err}
 	}
 	return switches.PostgresStore{Pool: deps.pool}
 }

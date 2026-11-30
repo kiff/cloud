@@ -164,6 +164,18 @@ func (m *MemoryStore) Set(_ context.Context, s Switch) error {
 // effect within it.
 const ReadEvery = 10 * time.Second
 
+// ReadWait bounds one read: a slow store answers "off" quickly, and never
+// keeps the callers behind it (a live authorization has 1.5 s in all).
+const ReadWait = 300 * time.Millisecond
+
+// Failing is a store that can't be read or written, with why: the switches'
+// table couldn't be set up. Every switch reads off through it, so a setup
+// error pauses what the switches guard rather than leaving it unguarded.
+type Failing struct{ Err error }
+
+func (f Failing) All(context.Context) ([]Switch, error) { return nil, f.Err }
+func (f Failing) Set(context.Context, Switch) error     { return f.Err }
+
 // Reader answers whether a switch is on, from a read at most ReadEvery old.
 type Reader struct {
 	Store Store
@@ -185,7 +197,10 @@ func (r *Reader) On(ctx context.Context, name string) bool {
 	if !r.tried || now.Sub(r.triedAt) >= ReadEvery {
 		r.tried, r.triedAt = true, now
 		r.state = nil
-		if all, err := r.Store.All(ctx); err == nil {
+		read, cancel := context.WithTimeout(ctx, ReadWait)
+		all, err := r.Store.All(read)
+		cancel()
+		if err == nil {
 			r.state = map[string]bool{}
 			for _, s := range all {
 				r.state[s.Name] = s.On
