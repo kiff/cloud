@@ -94,8 +94,12 @@ func ApprovalWith(r Row, x ApprovalExtra) Approval {
 	if c.Price.Shipping > 0 {
 		w.Charges = append(w.Charges, WordsLine{Name: "Shipping", Amount: money(c.Price.Shipping)})
 	}
-	if c.Price.Tax > 0 {
-		w.Charges = append(w.Charges, WordsLine{Name: "Tax", Amount: money(c.Price.Tax)})
+	// Which one KIFF read from the figures, never the page's word alone: VAT in
+	// the total is shown, not added; VAT on top is added.
+	if c.Price.Tax > 0 && c.Price.TaxIncluded {
+		w.Charges = append(w.Charges, WordsLine{Name: "VAT included", Amount: money(c.Price.Tax)})
+	} else if c.Price.Tax > 0 {
+		w.Charges = append(w.Charges, WordsLine{Name: "+ VAT", Amount: money(c.Price.Tax)})
 	}
 	if p := c.Price.Rule; p != nil {
 		w.PriceRule = fmt.Sprintf("It can go up to %s more for %s.", money(p.UpTo), strings.Join(p.For, " and "))
