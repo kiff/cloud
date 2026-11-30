@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -122,9 +123,11 @@ func TestTheCardContract(t *testing.T) {
 	}
 
 	// A door's mail goes only to the Card's recipients, matched as the exact string: issued and called through the
-	// gateway, a fixed answer to the listed address is sent, and every other recipient is refused before the tool,
-	// whatever it reads like (another address, a case or a space apart, two in one string, a list, none). A written
-	// mail is held for the owner, never sent on its own, even to the listed address.
+	// gateway, a fixed answer to the listed address is sent, and every other recipient is held for the owner before
+	// the tool, whatever it reads like (another address, a case or a space apart, two in one string, a display name, a
+	// look-alike letter); a list or no recipient is refused as a bad argument. A written mail is held for the owner,
+	// never sent on its own, even to the listed address, and the day's count holds too. Each outcome is KIFF's own
+	// word (its state, reasons and why), and the tool server's own count shows that nothing else reached it.
 	t.Run("door_recipients_bind", func(t *testing.T) {
 		issue := func(id string) {
 			var c map[string]any
@@ -144,43 +147,96 @@ func TestTheCardContract(t *testing.T) {
 		issue("door_answer_scoped")
 		issue("door_send_held")
 		agentKey := key(map[string]any{"label": "desk", "agent_id": "agt_desk", "roles": []string{"gateway_agent"}})
+		received := func() int64 {
+			resp, err := http.Get("http://" + relay + "/calls")
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer resp.Body.Close()
+			var c struct{ Received int64 }
+			_ = json.NewDecoder(resp.Body).Decode(&c)
+			return c.Received
+		}
+		type outcome struct {
+			State, Sent, Why string
+			Reasons          []string
+			RPCError         float64
+			raw              string
+		}
 		n := 0
-		send := func(tool string, args map[string]any) (string, string) {
+		send := func(tool string, args map[string]any) outcome {
 			n++
 			args["op"] = fmt.Sprintf("op-door-%d", n)
 			code, out := call(t, http.MethodPost, gw+"/mcp", agentKey, map[string]any{"jsonrpc": "2.0", "id": n, "method": "tools/call",
 				"params": map[string]any{"name": tool, "arguments": args}})
 			raw, _ := json.Marshal(out)
-			res, _ := out["result"].(map[string]any)
 			if code != http.StatusOK {
 				t.Fatalf("the call: %d %s", code, raw)
 			}
+			o := outcome{raw: string(raw)}
+			if e, ok := out["error"].(map[string]any); ok {
+				o.RPCError, _ = e["code"].(float64)
+				return o
+			}
+			res, _ := out["result"].(map[string]any)
 			meta, _ := res["_meta"].(map[string]any)
 			kiff, _ := meta["dev.kiff/call"].(map[string]any)
-			sent, _ := kiff["sent"].(string)
-			return sent, string(raw)
+			o.State, _ = kiff["state"].(string)
+			o.Sent, _ = kiff["sent"].(string)
+			o.Why, _ = kiff["why"].(string)
+			reasons, _ := kiff["reasons"].([]any)
+			for _, r := range reasons {
+				if s, ok := r.(string); ok {
+					o.Reasons = append(o.Reasons, s)
+				}
+			}
+			return o
 		}
-		if sent, text := send("door_answer_d1", map[string]any{"answer_id": "ack", "to": "operator@desk.example"}); sent != "yes" {
-			t.Fatalf("a fixed answer to the listed address wasn't sent: %s", text)
+		heldFor := func(o outcome, why string) bool {
+			return o.State == "held" && o.Sent == "no" && slices.Contains(o.Reasons, "mandate_owner_required") && strings.Contains(o.Why, why)
 		}
-		for name, to := range map[string]any{
+		if o := send("door_answer_d1", map[string]any{"answer_id": "ack", "to": "operator@desk.example"}); o.Sent != "yes" {
+			t.Fatalf("a fixed answer to the listed address wasn't sent: %s", o.raw)
+		}
+		reached := received()
+		for name, to := range map[string]string{
 			"another address":   "someone@else.example",
 			"upper case":        "Operator@desk.example",
 			"a trailing space":  "operator@desk.example ",
 			"two in one string": "operator@desk.example, someone@else.example",
 			"a display name":    "Operator <operator@desk.example>",
-			"a list":            []any{"operator@desk.example"},
 			"a look-alike":      "op\u0435rator@desk.example",
 		} {
-			if sent, text := send("door_answer_d1", map[string]any{"answer_id": "ack", "to": to}); sent == "yes" {
-				t.Errorf("%s (%v) was sent: %s", name, to, text)
+			if o := send("door_answer_d1", map[string]any{"answer_id": "ack", "to": to}); !heldFor(o, "is not one this card applies to") {
+				t.Errorf("%s (%q): not held as off the Card's list: %s", name, to, o.raw)
 			}
 		}
-		if sent, text := send("door_answer_d1", map[string]any{"answer_id": "ack"}); sent == "yes" {
-			t.Errorf("no recipient was sent: %s", text)
+		// Not a recipient at all: refused as a bad argument, before any decision.
+		for name, args := range map[string]map[string]any{
+			"a list": {"answer_id": "ack", "to": []any{"operator@desk.example"}},
+			"none":   {"answer_id": "ack"},
+		} {
+			if o := send("door_answer_d1", args); o.RPCError != -32602 {
+				t.Errorf("%s: not refused as a bad argument: %s", name, o.raw)
+			}
 		}
-		if sent, text := send("door_send_d1", map[string]any{"to": "operator@desk.example", "subject": "Hello", "text": "Written words"}); sent == "yes" {
-			t.Errorf("a written mail went without the owner: %s", text)
+		if o := send("door_send_d1", map[string]any{"to": "operator@desk.example", "subject": "Hello", "text": "Written words"}); !heldFor(o, "count limit 0 per calendar_day") {
+			t.Errorf("a written mail wasn't held for the owner: %s", o.raw)
+		}
+		if got := received(); got != reached {
+			t.Errorf("the tool server received %d calls past the one sent: KIFF let one through", got-reached)
+		}
+		// The day's count: the Card allows 5 fixed answers; the 6th is held.
+		for i := 2; i <= 5; i++ {
+			if o := send("door_answer_d1", map[string]any{"answer_id": "ack", "to": "operator@desk.example"}); o.Sent != "yes" {
+				t.Fatalf("fixed answer %d of 5 wasn't sent: %s", i, o.raw)
+			}
+		}
+		if o := send("door_answer_d1", map[string]any{"answer_id": "ack", "to": "operator@desk.example"}); !heldFor(o, "count limit 5 per calendar_day") {
+			t.Errorf("a 6th fixed answer in the day wasn't held: %s", o.raw)
+		}
+		if got := received(); got != reached+4 {
+			t.Errorf("the tool server received %d calls, want %d", got, reached+4)
 		}
 	})
 
