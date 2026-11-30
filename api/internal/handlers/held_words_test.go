@@ -308,3 +308,18 @@ func TestAStoredCountHoldSaysWhichCall(t *testing.T) {
 		t.Errorf("json.Number breach: %q", got)
 	}
 }
+
+// A held call off the Card's list of recipients shows the recipient as the
+// string KIFF matched: a look-alike letter is escaped in the details, so the
+// owner never reads it as the address on the Card (the reason quotes it in
+// ASCII: mandate's resourceReason). Any other argument keeps its letters.
+func TestAHeldRecipientReadsAsTheStringKIFFMatched(t *testing.T) {
+	look := "op\u0435rator@desk.example"
+	args, _ := json.Marshal(map[string]any{"to": look, "name": "José"})
+	v := withHeldWords(map[string]any{"arguments": json.RawMessage(args), "breaches": []map[string]any{{"resource": "to", "value": look}}},
+		mandate.Exception{ID: "exc-1", Action: "door_send_d1"}, "https://app.kiff.dev", wordsIn(langEN))
+	details, _ := v["details"].([]string)
+	if !slices.Contains(details, `to: op\u0435rator@desk.example`) || !slices.Contains(details, "name: José") {
+		t.Errorf("details: %q", details)
+	}
+}

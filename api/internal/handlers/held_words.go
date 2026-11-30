@@ -62,7 +62,15 @@ func withHeldWords(v map[string]any, e mandate.Exception, appBaseURL string, w *
 		v["amount_text"] = cardwords.Money(amount.minor, amount.unit, amount.scale, w)
 	}
 	v["reason_text"] = heldReason(e, breaches, amount, ok, w)
-	v["details"] = heldDetails(args, e.Request.Parameters, units)
+	// A value of the Card's scoped parameter (a recipient) is shown as the
+	// string KIFF matches: escaped, so a look-alike reads as one.
+	scoped := map[string]bool{}
+	for _, b := range breaches {
+		if r, _ := b["resource"].(string); r != "" {
+			scoped[strings.ToLower(r)] = true
+		}
+	}
+	v["details"] = heldDetails(args, e.Request.Parameters, units, scoped)
 	if e.Request.TafAbout != "" {
 		v["taf_about"] = e.Request.TafAbout
 	}
@@ -262,7 +270,7 @@ func heldReason(e mandate.Exception, breaches []map[string]any, amount heldMoney
 // heldDetails is what a held gateway call is on, one line an argument, in
 // the order of their names: the amount isn't repeated, nor KIFF's own
 // operation id.
-func heldDetails(args json.RawMessage, params map[string]int64, units map[string]any) []string {
+func heldDetails(args json.RawMessage, params map[string]int64, units map[string]any, scoped ...map[string]bool) []string {
 	out := []string{}
 	var m map[string]json.RawMessage
 	if len(args) == 0 || json.Unmarshal(args, &m) != nil {
@@ -284,6 +292,10 @@ func heldDetails(args json.RawMessage, params map[string]int64, units map[string
 		// An empty string at the top says nothing.
 		var s string
 		if strings.TrimSpace(string(m[k])) != "null" && json.Unmarshal(m[k], &s) == nil && s == "" {
+			continue
+		}
+		if len(scoped) > 0 && scoped[0][strings.ToLower(k)] && json.Unmarshal(m[k], &s) == nil {
+			out = append(out, visible(k)+": "+cardwords.Escaped(s))
 			continue
 		}
 		out = append(out, argumentLines(visible(k), m[k], 0)...)
