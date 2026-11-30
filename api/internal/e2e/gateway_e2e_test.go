@@ -550,7 +550,8 @@ func TestTheUniversalClassesCarryOverOnlyUnknownToolsOnCardsSignedBefore(t *test
 // The browser tools on the universal classes (the browse classes, named): opening a page, reading one, opening
 // a checkout, finding on a page, a view act and a step handed to the person (and its answer) are classed by their exact
 // vendor names, through the gateway, permitGate and decide, sealed and relayed: browse_open, browse_read,
-// browse_checkout, browse_find, browse_view, browse_hand and browse_hand_result are writes,
+// browse_checkout, browse_find, browse_view and browse_hand are writes, and browse_hand_result (the stored answer,
+// read-only) a read,
 // whatever planque marks, so none is unknown and closed, and each reaches its tool under a Card that grants it.
 // browse_act, which no rule names, stays unknown and closed.
 func TestTheBrowserToolsAreClassedByNameSealedAndRelayed(t *testing.T) {
