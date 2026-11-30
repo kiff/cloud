@@ -27,11 +27,12 @@ func init() {
 		HoldPriceRule: func(amount, reasons string) string {
 			return fmt.Sprintf("Może wzrosnąć o maks. %s za %s.", amount, reasons)
 		},
-		HoldAnd:           " i ",
-		HoldDeliversTo:    func(address string) string { return fmt.Sprintf("Dostawa do: %s", address) },
-		HoldShopFormSays:  func(address string) string { return fmt.Sprintf("Formularz sklepu podaje: %s", address) },
-		DeliveryElsewhere: "Sklep chce dostarczyć gdzie indziej niż na Twój zapisany adres; nic nie zostało kupione.",
-		DeliveryUnread:    "tafs nie może potwierdzić adresu dostawy na tej stronie; nic nie zostało kupione.",
-		DeliveryNoAddress: "Ta Card nie ma adresu dostawy: dodaj go do Card.",
+		HoldAnd:            " i ",
+		HoldDeliversTo:     func(address string) string { return fmt.Sprintf("Dostawa do: %s", address) },
+		CardDeliversOnlyTo: func(address string) string { return fmt.Sprintf("Dostawa tylko do: %s", address) },
+		HoldShopFormSays:   func(address string) string { return fmt.Sprintf("Formularz sklepu podaje: %s", address) },
+		DeliveryElsewhere:  "Sklep chce dostarczyć gdzie indziej niż na Twój zapisany adres; nic nie zostało kupione.",
+		DeliveryUnread:     "tafs nie może potwierdzić adresu dostawy na tej stronie; nic nie zostało kupione.",
+		DeliveryNoAddress:  "Ta Card nie ma adresu dostawy: dodaj go do Card.",
 	}
 }
