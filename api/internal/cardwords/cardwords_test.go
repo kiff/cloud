@@ -301,7 +301,7 @@ func TestAnAmountReadsBackInEveryLanguage(t *testing.T) {
 
 // A grant's openings and purchase rule are worded on the Card the owner signs,
 // in every language: run 1's Card (each purchase asked, at most €5 and 3 a
-// day, in stationery shops) reads word for word as legal-i18n wrote it. A
+// day, in stationery shops) reads word for word as its translators wrote it. A
 // mode, currency, category or price reason with no words is an error, never a
 // guessed line.
 func TestAPurchaseRuleIsWorded(t *testing.T) {

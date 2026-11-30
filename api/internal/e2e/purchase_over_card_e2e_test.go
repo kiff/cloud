@@ -106,12 +106,16 @@ func TestAPayOverItsCardIsRefusedInEveryMode(t *testing.T) {
 			}
 			var n int
 			var state string
-			_ = pool.QueryRow(ctx, `SELECT count(DISTINCT case_id), coalesce(max(state), '') FROM purchase.cases WHERE tenant_id = $1`, tenantID).Scan(&n, &state)
+			if err := pool.QueryRow(ctx, `SELECT count(DISTINCT case_id), coalesce(max(state), '') FROM purchase.cases WHERE tenant_id = $1`, tenantID).Scan(&n, &state); err != nil {
+				t.Fatal(err)
+			}
 			if n != 1 || state != "refused" {
 				t.Fatalf("the case: %d, %q", n, state)
 			}
 			var held int
-			_ = pool.QueryRow(ctx, `SELECT count(*) FROM cloud_meta.mandate_exceptions WHERE tenant_id = $1`, tenantID).Scan(&held)
+			if err := pool.QueryRow(ctx, `SELECT count(*) FROM cloud_meta.mandate_exceptions WHERE tenant_id = $1`, tenantID).Scan(&held); err != nil {
+				t.Fatal(err)
+			}
 			if held != 0 {
 				t.Fatalf("%d holds for a purchase no approval could let through", held)
 			}
