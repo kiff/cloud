@@ -1,6 +1,7 @@
 package cardwords
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -360,5 +361,69 @@ func TestAPurchaseRuleIsWorded(t *testing.T) {
 	}
 	if _, err := Lines(Card{Grants: []Grant{{Action: "pay", Opens: []Opening{{Class: "everything"}}}}}, nil, words.Of(words.EN)); err == nil {
 		t.Error("an opening with no words has lines")
+	}
+}
+
+// A grant's scope is on its line, so the owner sees who a mail may go to before
+// they sign: every value, in the Card's order, in full. A mail's recipients
+// read "only to:"; another parameter reads as its opening's scope does, "only
+// when" for one value and "one of" for more. A scope with no values is an
+// error, never a line (door send, 30 Nov: no app showed a Card's recipients).
+func TestAGrantsScopeIsOnItsLine(t *testing.T) {
+	long := strings.Repeat("a", 60) + "@desk.example"
+	mail := Grant{Action: "door_send_x1", Title: "Send an email", Resources: &Resources{Parameter: "to", Values: []string{"sandbox-operator@desk.kiff.dev", "b@y.example", long}}}
+	sheet := Grant{Action: "append_row_x1", Title: "Add a row", Resources: &Resources{Parameter: "spreadsheet_id", Values: []string{"1AbC"}}}
+	sheets := Grant{Action: "read_rows_x1", Title: "Read rows", Resources: &Resources{Parameter: "spreadsheet_id", Values: []string{"1AbC", "2DeF"}}}
+	c := Card{Grants: []Grant{mail, sheet, sheets}, Aggregates: []Aggregate{{Quantity: "count", Limit: 5, Window: "calendar_day"}}}
+	for l, want := range map[words.Lang][]string{
+		words.EN: {"Send an email · only to: sandbox-operator@desk.kiff.dev, b@y.example, " + long, "Add a row · only when spreadsheet_id is 1AbC", "Read rows · only when spreadsheet_id is one of: 1AbC, 2DeF", "5 calls a day"},
+		words.FR: {"Send an email · uniquement à : sandbox-operator@desk.kiff.dev, b@y.example, " + long, "Add a row · uniquement si spreadsheet_id vaut 1AbC", "Read rows · uniquement si spreadsheet_id vaut l'une de ces valeurs : 1AbC, 2DeF"},
+		words.DE: {"Send an email · nur an: sandbox-operator@desk.kiff.dev, b@y.example, " + long, "Add a row · nur wenn spreadsheet_id 1AbC ist", "Read rows · nur wenn spreadsheet_id eines davon ist: 1AbC, 2DeF"},
+	} {
+		got, err := Lines(c, Alike(c.Grants), words.Of(l))
+		if err != nil || !slices.Equal(got[:len(want)], want) {
+			t.Errorf("%s:\n got %q\nwant %q (%v)", l, got, want, err)
+		}
+	}
+	// Every language has both, with the whole list in it.
+	for _, l := range []words.Lang{words.EN, words.DE, words.FR, words.ES, words.IT, words.PT, words.NL, words.PL} {
+		w := words.Of(l)
+		if w.OnlyTo == nil || w.OnlyOneOf == nil || !strings.HasSuffix(w.OnlyTo("a@x, b@y"), "a@x, b@y") || !strings.HasSuffix(w.OnlyOneOf("p", "1, 2"), "1, 2") {
+			t.Errorf("%s: a scope's words don't end with its whole list", l)
+		}
+	}
+	if _, err := Lines(Card{Grants: []Grant{{Action: "door_send_x1", Resources: &Resources{Parameter: "to"}}}}, nil, en); err == nil {
+		t.Error("a scope with no values got a line")
+	}
+}
+
+// A value that reads like another is shown as the string KIFF matches: a
+// Cyrillic "а" in a recipient, or a character with no width, is escaped,
+// never drawn as a letter, so the owner can't sign for an address they can't
+// tell apart from the one they meant. Twenty recipients are all on the line,
+// none cut.
+func TestAScopesValuesReadAsTheStringKIFFMatches(t *testing.T) {
+	for in, want := range map[string]string{
+		"sandbox-operator@desk.kiff.dev":       "sandbox-operator@desk.kiff.dev",
+		"s\u0430ndbox-operator@desk.kiff.dev":  `s\u0430ndbox-operator@desk.kiff.dev`,
+		"sandbox\u200b-operator@desk.kiff.dev": `sandbox\u200B-operator@desk.kiff.dev`,
+		`a\u0430@x.example`:                    `a\\u0430@x.example`,
+		"x\U0001F600@y.example":                `x\U0001F600@y.example`,
+	} {
+		if got := Escaped(in); got != want {
+			t.Errorf("Escaped(%q) = %q, want %q", in, got, want)
+		}
+	}
+	look, err := Lines(Card{Grants: []Grant{{Action: "door_send_x1", Title: "Send an email", Resources: &Resources{Parameter: "to", Values: []string{"s\u0430ndbox-operator@desk.kiff.dev"}}}}}, nil, en)
+	if err != nil || look[0] != `Send an email · only to: s\u0430ndbox-operator@desk.kiff.dev` {
+		t.Errorf("a look-alike recipient on its line: %q %v", look, err)
+	}
+	var many []string
+	for i := 0; i < 20; i++ {
+		many = append(many, fmt.Sprintf("operator-%02d@desk.example", i))
+	}
+	got, err := Lines(Card{Grants: []Grant{{Action: "door_send_x1", Title: "Send an email", Resources: &Resources{Parameter: "to", Values: many}}}}, nil, en)
+	if err != nil || got[0] != "Send an email · only to: "+strings.Join(many, ", ") {
+		t.Errorf("twenty recipients: %q %v", got, err)
 	}
 }

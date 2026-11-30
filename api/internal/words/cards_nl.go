@@ -59,6 +59,8 @@ func init() {
 		OpensDelete:       "Mag verwijderen",
 		OpensIrreversible: "Mag doen wat niet ongedaan kan worden",
 		OnlyWhen:          func(arg, value string) string { return "alleen als " + arg + " " + value + " is" },
+		OnlyTo:            func(list string) string { return "alleen aan: " + list },
+		OnlyOneOf:         func(arg, list string) string { return "alleen als " + arg + " een van deze is: " + list },
 		BuysAsks:          "Aankopen: vraagt het je elke keer",
 		BuysWithin:        "Koopt binnen deze grenzen zonder het je te vragen",
 		PerPurchase:       func(amount string) string { return "tot " + amount + " per aankoop" },
