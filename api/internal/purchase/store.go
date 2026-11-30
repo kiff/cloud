@@ -30,6 +30,10 @@ type Store struct {
 	// issuer's test mode, KIFF_PURCHASES_LIVE unset), where every case is
 	// opened as a test one and an issuer event in live mode is refused.
 	Live bool
+	// Paused says purchases are switched off (a kill switch, or the
+	// switches unread): the live authorization declines every card while
+	// it says so. Nil: never paused.
+	Paused func(context.Context) bool
 }
 
 func (s *Store) now() time.Time {

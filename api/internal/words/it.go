@@ -64,6 +64,7 @@ var it = Words{
 		"mandate_withdrawn":                "È stata ritirata prima che qualcuno rispondesse.",
 		"mandate_per_action_exceeded":      "Superava il limite della Card per una chiamata.",
 		"mandate_limit_reached":            "Superava uno dei totali della Card.",
+		"purchases_paused":                 "Gli acquisti sono sospesi per ora, quindi non è stato acquistato nulla.",
 		"mandate_resource_not_on_card":     "Riguardava qualcosa che la Card non copre.",
 		"mandate_unreadable_resource":      "KIFF non ha potuto leggere su cosa agiva.",
 		"mandate_not_covered":              "Nessuna Card copre questo strumento.",

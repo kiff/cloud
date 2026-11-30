@@ -16,7 +16,7 @@ func init() {
 			if n == 1 {
 				return "1 appel"
 			}
-			return strconv.FormatInt(n, 10) + " appels"
+			return fr.Count(n) + " appels"
 		},
 		WindowAmount: map[string]string{"calendar_day": "au total par jour", "rolling_24h": "sur 24 heures glissantes",
 			"rolling_1h": "sur une heure glissante", "rolling_7d": "sur 7 jours glissants", "lifetime": "au total"},
@@ -35,7 +35,7 @@ func init() {
 			return limit + " : ce serait le " + ordinal + " pour " + value
 		},
 		OverCalls: func(limit int64, ordinal string) string {
-			return "Au-delà de sa limite de " + strconv.FormatInt(limit, 10) + " appels : ce serait le " + ordinal
+			return "Au-delà de sa limite de " + fr.Count(limit) + " appels : ce serait le " + ordinal
 		},
 		OverForOneCall:  func(amount, limit string) string { return amount + " dépasse la limite de " + limit + " par appel" },
 		OverTheTotal:    func(amount, limit string) string { return amount + " dépasserait le total de " + limit },
@@ -48,7 +48,7 @@ func init() {
 			if calls == 1 {
 				return "1 d'entre eux est un appel que l'outil a refusé. Il compte jusqu'à ce que KIFF puisse confirmer que rien ne s'est passé."
 			}
-			return strconv.Itoa(calls) + " d'entre eux sont des appels que l'outil a refusés. Ils comptent jusqu'à ce que KIFF puisse confirmer que rien ne s'est passé."
+			return fr.Count(int64(calls)) + " d'entre eux sont des appels que l'outil a refusés. Ils comptent jusqu'à ce que KIFF puisse confirmer que rien ne s'est passé."
 		},
 		PendingNoUnit: func(calls int) string {
 			return "Une partie vient de " + frRefused(calls) + ". Elle compte jusqu'à ce que KIFF puisse confirmer que rien n'a bougé."
@@ -73,13 +73,13 @@ func init() {
 			if n == 1 {
 				return "1 achat par jour"
 			}
-			return "" + strconv.FormatInt(n, 10) + " achats par jour"
+			return "" + fr.Count(n) + " achats par jour"
 		},
 		PurchasesAnHour: func(n int64) string {
 			if n == 1 {
 				return "1 achat sur une heure glissante"
 			}
-			return "" + strconv.FormatInt(n, 10) + " achats sur une heure glissante"
+			return "" + fr.Count(n) + " achats sur une heure glissante"
 		},
 		AtShops: func(list string) string { return "uniquement ces types de commerce : " + list + "" },
 		PriceUpTo: func(amount, reasons string) string {
@@ -94,5 +94,5 @@ func frRefused(n int) string {
 	if n == 1 {
 		return "1 appel que l'outil a refusé"
 	}
-	return strconv.Itoa(n) + " appels que l'outil a refusés"
+	return fr.Count(int64(n)) + " appels que l'outil a refusés"
 }

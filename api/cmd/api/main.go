@@ -86,6 +86,7 @@ import (
 	"github.com/kiff/cloud/api/internal/proofs"
 	"github.com/kiff/cloud/api/internal/proposals"
 	"github.com/kiff/cloud/api/internal/purchase"
+	"github.com/kiff/cloud/api/internal/purchaserelease"
 	"github.com/kiff/cloud/api/internal/receipt"
 	"github.com/kiff/cloud/api/internal/region"
 	"github.com/kiff/cloud/api/internal/requestlog"
@@ -93,6 +94,7 @@ import (
 	"github.com/kiff/cloud/api/internal/settle"
 	"github.com/kiff/cloud/api/internal/stream"
 	"github.com/kiff/cloud/api/internal/support"
+	"github.com/kiff/cloud/api/internal/switches"
 	"github.com/kiff/cloud/api/internal/tenant"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 	"github.com/kiff/cloud/api/internal/usage"
@@ -1560,6 +1562,8 @@ func newRouter(deps routerDeps) http.Handler {
 	if deps.passkeyRP.ID == "" {
 		deps.passkeyRP = auth.KiffRelyingParty
 	}
+	// The kill switches' store, built once for every use below.
+	sw := switchStore(deps)
 	mwOpts := []auth.MiddlewareOption{
 		auth.WithLogger(deps.logger),
 		auth.WithWallets(deps.walletStore),
@@ -2119,19 +2123,30 @@ func newRouter(deps routerDeps) http.Handler {
 			} else {
 				store, tenants := purchaseStore(context.Background(), deps.pool, os.Getenv, deps.logger)
 				propOpts = append(propOpts, handlers.WithProposalsPurchases(store))
+				// The kill switches, wherever purchases are served: switched off,
+				// or unread, no purchase starts, no card or pay is minted or
+				// sent, and every card's live authorization is declined.
+				var purchasesPaused func(context.Context) bool
+				var switchReader *switches.Reader
+				if sw != nil {
+					switchReader = &switches.Reader{Store: sw}
+					purchasesPaused = func(ctx context.Context) bool { return !switchReader.On(ctx, switches.Purchases) }
+					store.Paused = purchasesPaused
+				}
 				if hook, why := issuingWebhook(store, deps.logger, os.Getenv); hook != nil {
 					mux.Handle("POST /v1/issuing/authorizations", hook)
 				} else if why != "" {
 					deps.logger.Error("purchases: the issuing webhook isn't served", slog.String("why", why))
 				}
-				go sweepPurchases(store, deps.logger)
+				go sweepPurchases(store, purchaseReleases(deps), deps.logger)
 				receiptsFor(store, deps.logger).Register(authed, mux)
 				(&handlers.PurchaseMerchants{Store: store, Tenants: tenants}).Register(authed)
 				// A decided case's execution, driven by the gateway: lease,
 				// card, the pay's purchase argument, its assignment, and what
 				// the gateway pulled from planque, judged against Stripe's
 				// money; unsettled past purchasePayWait, the owner is asked.
-				exec := &handlers.PurchaseExec{Store: store, Settle: &purchase.Reconciler{Store: store, Wait: purchasePayWait}, Logger: deps.logger, Tenants: tenants}
+				exec := &handlers.PurchaseExec{Store: store, Settle: &purchase.Reconciler{Store: store, Wait: purchasePayWait}, Logger: deps.logger, Tenants: tenants,
+					Paused: purchasesPaused}
 				if deps.permitIssuer != nil {
 					// The case's card and pay permits, minted from the case.
 					exec.Permits = deps.permitIssuer
@@ -2146,6 +2161,10 @@ func newRouter(deps routerDeps) http.Handler {
 						handlers.WithProposalsPurchaseTenants(tenants), handlers.WithProposalsPurchaseCountry(func(ctx context.Context, tenant string) (purchase.Availability, error) {
 							return store.Availability(ctx, tenant, tenants)
 						}))
+				}
+				// After the opening, so it reads the same switches too.
+				if switchReader != nil {
+					propOpts = append(propOpts, handlers.WithProposalsSwitches(switchReader))
 				}
 			}
 		}
@@ -2379,6 +2398,12 @@ func newRouter(deps routerDeps) http.Handler {
 		opsRuns = deps.meter
 	}
 	opsOpts = append(opsOpts, handlers.WithOpsAccounts(deps.apiKeyStore, opsRuns))
+	// The kill switches: operators list and flip them (audited), and every
+	// signed-in caller reads them (GET /v1/switches).
+	if sw != nil && deps.operatorAudit != nil {
+		opsOpts = append(opsOpts, handlers.WithOpsSwitches(sw))
+		handlers.Switches{Store: sw}.Register(authed)
+	}
 	// The integration proofs' monitoring page and replay. The events'
 	// reader (the private reports bucket) isn't wired yet, so the replay
 	// shows each run's summary and checks.
@@ -4199,7 +4224,18 @@ func (noPull) Pull(context.Context, purchase.Submission) (purchase.Pulled, error
 	return purchase.Pulled{}, errors.New("KIFF doesn't pull planque itself")
 }
 
-func sweepPurchases(store *purchase.Store, logger *slog.Logger) {
+// purchaseReleases is the sweep that gives a Card back what a purchase drew
+// when its case ended with nothing able to move (no card ever issued), or nil
+// without Postgres Cards.
+func purchaseReleases(deps routerDeps) *purchaserelease.Sweep {
+	cards, ok := deps.mandateStore.(*mandate.PostgresStore)
+	if !ok || deps.pool == nil {
+		return nil
+	}
+	return &purchaserelease.Sweep{Pool: deps.pool, Purchases: &purchase.Store{Pool: deps.pool}, Cards: cards}
+}
+
+func sweepPurchases(store *purchase.Store, releases *purchaserelease.Sweep, logger *slog.Logger) {
 	unsettled := &purchase.Reconciler{Store: store, Pull: noPull{}, Wait: purchasePayWait}
 	for range time.Tick(30 * time.Second) {
 		ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
@@ -4219,6 +4255,15 @@ func sweepPurchases(store *purchase.Store, logger *slog.Logger) {
 			logger.Error("purchases: unsettled pays", slog.String("err", err.Error()))
 		} else if n := moved[purchase.VerdictAsk] + moved[purchase.VerdictOrdered] + moved[purchase.VerdictNotOrdered]; n > 0 {
 			logger.Info("purchases: unsettled pays settled", slog.Int("cases", n))
+		}
+		// A purchase whose case ended with no card ever issued gives its
+		// Card's room back (design/purchase-draw-release.md).
+		if releases != nil {
+			if n, err := releases.Run(ctx); err != nil {
+				logger.Error("purchases: releasing draws", slog.String("err", err.Error()))
+			} else if n > 0 {
+				logger.Info("purchases: draws released, nothing was bought", slog.Int("proposals", n))
+			}
 		}
 		cancel()
 	}
@@ -4240,6 +4285,20 @@ func purchaseAvailability(deps routerDeps) handlers.PurchaseAvailability {
 	return func(ctx context.Context, tenant string) (purchase.Availability, error) {
 		return store.Availability(ctx, tenant, tenants)
 	}
+}
+
+// switchStore is the kill switches' store, or nil without Postgres. When its
+// table can't be set up, it's a store that fails every read (logged at error
+// level), so every switch reads off: purchases paused, never unguarded.
+func switchStore(deps routerDeps) switches.Store {
+	if deps.pool == nil {
+		return nil
+	}
+	if err := switches.ApplySchema(context.Background(), deps.pool); err != nil {
+		deps.logger.Error("switches: schema failed, so every switch reads off until it's applied", slog.String("err", err.Error()))
+		return switches.Failing{Err: err}
+	}
+	return switches.PostgresStore{Pool: deps.pool}
 }
 
 // mandatesPurchaseHolds binds a purchase hold's answer to its case, with

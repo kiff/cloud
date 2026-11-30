@@ -25,12 +25,37 @@ type NoEffectEvidence struct {
 	TenantID, ProposalID, Subject, Action string
 	Source, EvidenceID, Reason            string
 	At                                    time.Time
+	// purchase is set only by PurchaseNothingMoved: a purchase whose case
+	// ended with no card ever issued, so no money could move. It gives back
+	// the attempt itself too (a count measured in attempts, "3 a day"), and
+	// it's the only evidence that releases a purchase's draws at all.
+	purchase bool
 }
+
+// PurchaseNothingMoved is the purchase sweep's evidence, the one kind that
+// gives back a purchase's draws, its attempts included. Only
+// internal/purchaserelease builds it, from KIFF's purchase records
+// (TestOnlyThePurchaseSweepBuildsPurchaseEvidence); a free Source string never
+// stands for it.
+func PurchaseNothingMoved(tenant, proposal, subject, action, evidenceID, reason string, at time.Time) NoEffectEvidence {
+	return NoEffectEvidence{TenantID: tenant, ProposalID: proposal, Subject: subject, Action: action,
+		Source: SourcePurchaseNothingMoved, EvidenceID: evidenceID, Reason: reason, At: at, purchase: true}
+}
+
+// IsPurchase says the evidence is the purchase sweep's.
+func (e NoEffectEvidence) IsPurchase() bool { return e.purchase }
+
+// SourcePurchaseNothingMoved is a purchase whose case ended with no card ever
+// issued and nothing on its settlement: KIFF's own records, never a caller's.
+const SourcePurchaseNothingMoved = "purchase_nothing_moved"
 
 func (e NoEffectEvidence) validate() error {
 	if e.TenantID == "" || e.ProposalID == "" || e.Subject == "" || e.Action == "" ||
 		e.Source == "" || e.EvidenceID == "" || e.Reason == "" || e.At.IsZero() {
 		return errors.New("mandate: incomplete terminal no-effect evidence")
+	}
+	if e.purchase != (e.Source == SourcePurchaseNothingMoved) {
+		return errors.New("mandate: a purchase's draws are released only by the purchase sweep's own evidence")
 	}
 	return nil
 }
@@ -104,7 +129,7 @@ func eligibleRelease(d Draw, e NoEffectEvidence) (EffectRelease, bool, error) {
 	}
 	terms := []ChargedLimit{}
 	for _, t := range d.ChargedLimits {
-		if t.Measure == MeasureEffects {
+		if t.Measure == MeasureEffects || (e.purchase && t.Measure == MeasureAttempts) {
 			terms = append(terms, t)
 		}
 	}

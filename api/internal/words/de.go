@@ -67,6 +67,7 @@ var de = Words{
 		"mandate_withdrawn":                "Es wurde zurückgezogen, bevor jemand geantwortet hat.",
 		"mandate_per_action_exceeded":      "Es lag über dem Limit der Card für einen Aufruf.",
 		"mandate_limit_reached":            "Es lag über einer der Summen der Card.",
+		"purchases_paused":                 "Käufe sind gerade pausiert, daher wurde nichts gekauft.",
 		"mandate_resource_not_on_card":     "Es betraf etwas, das die Card nicht abdeckt.",
 		"mandate_unreadable_resource":      "KIFF konnte nicht lesen, worauf es sich bezog.",
 		"mandate_not_covered":              "Keine Card deckt dieses Tool ab.",
