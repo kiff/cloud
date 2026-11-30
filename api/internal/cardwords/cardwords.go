@@ -202,14 +202,14 @@ func resourcesLine(r Resources, w *words.Words) (string, error) {
 	for i, v := range r.Values {
 		shown[i] = Escaped(v)
 	}
-	list := strings.Join(shown, ", ")
+	list, arg := strings.Join(shown, ", "), Escaped(r.Parameter)
 	switch {
 	case strings.EqualFold(r.Parameter, "to"):
 		return w.OnlyTo(list), nil
 	case len(r.Values) == 1:
-		return w.OnlyWhen(r.Parameter, shown[0]), nil
+		return w.OnlyWhen(arg, shown[0]), nil
 	}
-	return w.OnlyOneOf(r.Parameter, list), nil
+	return w.OnlyOneOf(arg, list), nil
 }
 
 // Escaped is a value as the owner must read it to know what KIFF will match:
@@ -217,13 +217,17 @@ func resourcesLine(r Resources, w *words.Words) (string, error) {
 // that looks like a Latin one ("а", U+0430) or a character with no width,
 // escaped as \uXXXX (\UXXXXXXXX past the first plane), never drawn as a
 // letter. A backslash is doubled, so a typed "\u0430" never reads as an
-// escaped one.
+// escaped one, and a comma is escaped, so one value never reads as two on a
+// ", "-joined line.
 func Escaped(v string) string {
 	var b strings.Builder
 	for _, r := range v {
 		switch {
 		case r == '\\':
 			b.WriteString(`\\`)
+		case r == ',':
+			// A comma would split one value into two on a ", "-joined line.
+			b.WriteString(`\u002C`)
 		case r >= 0x20 && r < 0x7f:
 			b.WriteRune(r)
 		case r <= 0xffff:

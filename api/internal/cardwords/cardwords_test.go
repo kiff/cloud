@@ -409,6 +409,7 @@ func TestAScopesValuesReadAsTheStringKIFFMatches(t *testing.T) {
 		"sandbox\u200b-operator@desk.kiff.dev": `sandbox\u200B-operator@desk.kiff.dev`,
 		`a\u0430@x.example`:                    `a\\u0430@x.example`,
 		"x\U0001F600@y.example":                `x\U0001F600@y.example`,
+		"a@x.example, b@y.example":             `a@x.example\u002C b@y.example`,
 	} {
 		if got := Escaped(in); got != want {
 			t.Errorf("Escaped(%q) = %q, want %q", in, got, want)
@@ -417,6 +418,10 @@ func TestAScopesValuesReadAsTheStringKIFFMatches(t *testing.T) {
 	look, err := Lines(Card{Grants: []Grant{{Action: "door_send_x1", Title: "Send an email", Resources: &Resources{Parameter: "to", Values: []string{"s\u0430ndbox-operator@desk.kiff.dev"}}}}}, nil, en)
 	if err != nil || look[0] != `Send an email · only to: s\u0430ndbox-operator@desk.kiff.dev` {
 		t.Errorf("a look-alike recipient on its line: %q %v", look, err)
+	}
+	one, err := Lines(Card{Grants: []Grant{{Action: "read_rows_x1", Title: "Read rows", Resources: &Resources{Parameter: "sheet\u0430", Values: []string{"a, b", "c"}}}}}, nil, en)
+	if err != nil || one[0] != `Read rows · only when sheet\u0430 is one of: a\u002C b, c` {
+		t.Errorf("a value with a comma, and its parameter: %q %v", one, err)
 	}
 	var many []string
 	for i := 0; i < 20; i++ {
