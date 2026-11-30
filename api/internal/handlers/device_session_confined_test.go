@@ -124,8 +124,10 @@ func TestStolenPhoneTokenCannotMintAReplacementCredential(t *testing.T) {
 	if rec := as(stolen, http.MethodPost, "/v1/me/card-exceptions/ce_1/change-card", map[string]string{}); rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), "signature_required") {
 		t.Errorf("unsigned change-card from a phone session: %d %s", rec.Code, rec.Body.String())
 	}
-	// A receipt and the waiting drafts are reads the phone may make.
-	for _, path := range []string{"/v1/receipts/tr_1", "/v1/me/agent-drafts"} {
+	// A receipt, the waiting drafts and the account's agents (a removed
+	// taf's archived time, for its leftover connections) are reads the
+	// phone may make.
+	for _, path := range []string{"/v1/receipts/tr_1", "/v1/me/agent-drafts", "/v1/me/agents"} {
 		if rec := as(stolen, http.MethodGet, path, nil); strings.Contains(rec.Body.String(), "phone_session_forbidden") {
 			t.Errorf("GET %s refused to a phone session: %d %s", path, rec.Code, rec.Body.String())
 		}
