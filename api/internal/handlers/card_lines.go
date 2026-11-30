@@ -128,3 +128,26 @@ func jsonInt(v any) int64 {
 	}
 	return 0
 }
+
+// wordCard words a Card: cardwords.Lines, a variable only so a test can make
+// a Card KIFF's validation lets through unwordable, and see the draft refused.
+var wordCard = cardwords.Lines
+
+// unworded is why a Card as submitted can't be worded in one of KIFF's
+// languages ("KIFF has no words in de for …"), or "" when every language
+// words it. Each language is tried, not only the draft's: the owner may read
+// the Card in another.
+func unworded(card json.RawMessage) string {
+	var shown map[string]any
+	// A lock fails closed: a Card it can't read is one no owner could read either.
+	if err := json.Unmarshal(card, &shown); err != nil || shown == nil {
+		return "KIFF can't read this Card to word it, so no owner could read it before signing"
+	}
+	c := shownCard(shown)
+	for _, l := range words.All {
+		if _, err := wordCard(c, cardwords.Alike(c.Grants), words.Of(l)); err != nil {
+			return "KIFF can't word this Card in " + string(l) + ", so no owner could read it before signing: " + err.Error()
+		}
+	}
+	return ""
+}
