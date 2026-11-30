@@ -20,10 +20,10 @@ func init() {
 		ExtraRoomBy:    func(by string) string { return "Margem extra dada " + by },
 		RefusedBy:      func(by string) string { return "Recusada " + by },
 
-		AllowedByCard:    "Permitida pela sua Card",
+		AllowedByCard:    "Permitida pelo seu Card",
 		ApprovedBy:       func(by string) string { return "Aprovada " + by },
 		ApprovedThenDone: func(by string) string { return "Aprovada " + by + " e depois concluída" },
-		DoneWithinCard:   "Concluído, dentro da sua Card",
+		DoneWithinCard:   "Concluído, dentro do seu Card",
 		ConnectionRefused: func(w string) string {
 			return "Não enviado: a ligação recusou-a antes do envio" + why(w) + ". Continua a contar para os limites de hoje até o KIFF poder confirmar que nada foi feito."
 		},
