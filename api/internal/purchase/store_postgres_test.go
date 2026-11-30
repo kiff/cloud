@@ -425,6 +425,44 @@ func TestTwoWithinLimitsDecisionsAtOnceCountEachOther(t *testing.T) {
 	}
 }
 
+// Two decisions at once on one Card, in two currencies: each has its own room
+// row, but the Card's counts span both, so the second still counts the first.
+func TestTwoDecisionsInTwoCurrenciesAtOnceCountEachOther(t *testing.T) {
+	s, _ := testStore(t)
+	ctx := context.Background()
+	once := owner
+	once.Limits = Limits{PerDay: 1000000, PerHourCount: 1}
+	for round := 0; round < 20; round++ {
+		if _, err := s.Pool.Exec(ctx, `TRUNCATE purchase.cases, purchase.room`); err != nil {
+			t.Fatal(err)
+		}
+		var wg sync.WaitGroup
+		errs := make([]error, 2)
+		for i, currency := range []string{"EUR", "USD"} {
+			c := newCase(t, fmt.Sprintf("pc_currency_%d_%d", round, i))
+			c.Currency = currency
+			d := open(t, s, c)
+			wg.Add(1)
+			go func(i int) {
+				defer wg.Done()
+				errs[i] = s.Decide(ctx, c.Tenant, c.CaseID, 1, d, once)
+			}(i)
+		}
+		wg.Wait()
+		passed := 0
+		for _, err := range errs {
+			if err == nil {
+				passed++
+			} else if !errors.Is(err, ErrOverCard) {
+				t.Fatal(err)
+			}
+		}
+		if passed != 1 {
+			t.Fatalf("round %d: %d passed a count of 1: %v", round, passed, errs)
+		}
+	}
+}
+
 // An execution whose holder never finished becomes unknown past its lease.
 func TestADeadLeaseHolderLeavesTheCaseUnknown(t *testing.T) {
 	s, now := testStore(t)

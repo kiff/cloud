@@ -225,8 +225,16 @@ func (s *Store) Decide(ctx context.Context, tenant, caseID string, version int, 
 			return ErrNotHeld
 		}
 		c := r.Case
-		// The Card's room row is locked before anything is counted, so two
-		// decisions on one Card serialize here: the second counts the first.
+		// The Card is locked before anything is counted, so two decisions on
+		// one Card serialize here and the second counts the first. The lock is
+		// the whole Card's, not its room row's: the counts span the Card, while
+		// a room row is one day in one currency, so two decisions in different
+		// currencies, or on either side of midnight, would each take their own
+		// row and count without the other.
+		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended('kiff.purchase.card/' || $1 || '/' || $2, 0))`,
+			tenant, c.Card.ID); err != nil {
+			return err
+		}
 		day, _ := d.Limits.day(now)
 		if _, err := tx.Exec(ctx, `INSERT INTO purchase.room (tenant_id, card_id, day, currency) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING`,
 			tenant, c.Card.ID, day, c.Currency); err != nil {
