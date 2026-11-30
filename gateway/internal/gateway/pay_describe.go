@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/kiff/cloud/gateway/internal/secret"
 	"log/slog"
 	"strconv"
 	"time"
@@ -129,7 +130,8 @@ func (a *agent) describePay(ctx context.Context, t Tool, in invocation.Invocatio
 	res, err := a.g.Forward.CallTool(fctx, t.UpstreamURL, credential, t.UpstreamTool, body)
 	if err != nil {
 		if a.g.Logger != nil {
-			a.g.Logger.WarnContext(ctx, "gateway: a pay's checkout wasn't read back", slog.String("invocation", in.Key), slog.String("err", firstLine(err.Error())))
+			// The error may echo what was sent: logged, like the forward's, with the credential redacted.
+			a.g.Logger.WarnContext(ctx, "gateway: a pay's checkout wasn't read back", slog.String("invocation", in.Key), slog.String("err", firstLine(secret.Redact(err.Error(), credential))))
 		}
 		return nil, "planque couldn't give the checkout it read"
 	}

@@ -1,7 +1,9 @@
 package gateway_test
 
 import (
+	"bytes"
 	"encoding/json"
+	"log/slog"
 	"os"
 	"slices"
 	"strings"
@@ -87,6 +89,17 @@ func TestARelaysPayIsDescribedWithItsCredential(t *testing.T) {
 	}
 	if len(r.tool.bearers) < 1 || r.tool.bearers[0] != "relay-transport" || r.tool.payDescribes[0] != key {
 		t.Fatalf("the describe's bearer: %v, headers %v", r.tool.bearers, r.tool.payDescribes)
+	}
+	// A describe that fails logs why, never the credential, even when the error echoes it (as the forward's log).
+	echo := payRig(t, true)
+	echo.gw.Catalog = catalog{relayPay}
+	echo.gw.Credentials = creds{"t1/browse_pay": "relay-transport"}
+	echo.tool.failWith = "initialize: status 401 for Bearer {bearer}"
+	var logged bytes.Buffer
+	echo.gw.Logger = slog.New(slog.NewTextHandler(&logged, nil))
+	call = echo.callNamed(t, "browse_pay", map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-echo"})
+	if call["state"] != "refused" || !strings.Contains(logged.String(), "status 401") || strings.Contains(logged.String(), "relay-transport") {
+		t.Fatalf("the describe's log: %v\n%s", call, logged.String())
 	}
 	// The relay's credential can't be read: nothing is described, decided or sent, and the owner is told to test the connection.
 	gone := payRig(t, true)
