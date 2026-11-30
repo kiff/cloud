@@ -219,6 +219,14 @@ if printf '%s\n' "Fix the gate" "$(printf 'READ%s → go' Y)" | public_text --te
 	echo "the public-text check read a pull request's text wrongly"
 	failed+=("public text")
 fi
+# --text FILE reads the file, never the tree: a planted name in it is caught, and a third argument is refused.
+probe="$(mktemp)"
+printf '%s\n' "Fix the gate" "$(printf 'as tafs%scloud said' -)" > "$probe"
+if public_text --text "$probe" >/dev/null || public_text --text "$probe" "$probe" >/dev/null 2>&1; then
+	echo "the public-text check didn't read a text file it was given"
+	failed+=("public text")
+fi
+rm -f "$probe"
 public_text || failed+=("public text")
 
 if [[ ${#failed[@]} -gt 0 ]]; then
