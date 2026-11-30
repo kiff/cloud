@@ -1,0 +1,216 @@
+//go:build unix
+
+package handlers
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"os"
+	"os/exec"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"syscall"
+	"testing"
+	"time"
+
+	"github.com/kiff/cloud/web/internal/apiclient"
+	"github.com/kiff/cloud/web/internal/auth"
+)
+
+// The tafs app's sign-in in a real browser, from a computer whose browser is still signed in to the provider but has
+// no KIFF session: the app starts /oauth/authorize, the browser lands on /sign-in/app, the page signs the leftover
+// provider session out, the person signs in on its form, the callback mints KIFF's session for the request, and the
+// page answers the request, so the app gets its code. Never the site's home on the way: there the request is lost
+// (a first sign-in from a computer, 30 Nov).
+//
+// The provider is a stand-in served by the same test server, as the real one behaves where it matters: a browser
+// starts signed in; signOut with no callback leaves for the after-sign-out page, the site's home, and with a callback
+// stays; the form signs the person in and goes to its forceRedirectUrl; the callback page reads the session's token.
+// The pages, the callback and the request's checks are the web's own. It runs where a Chrome is found
+// (findChrome: KIFF_TEST_CHROME, else a Chrome installed); on CI a missing Chrome fails it, and elsewhere it's skipped.
+func TestAppSignInInABrowserWithALeftoverProviderSessionComesBackToTheApp(t *testing.T) {
+	chrome := findChrome()
+	if chrome == "" {
+		// On CI (its runners have a Chrome) it must run, never pass by skipping.
+		if os.Getenv("CI") != "" {
+			t.Fatal("no Chrome on CI: the app sign-in's browser test must run there")
+		}
+		t.Skip("no Chrome: set KIFF_TEST_CHROME to run the app sign-in in a browser")
+	}
+
+	var (
+		mu    sync.Mutex
+		paths []string
+	)
+	seen := func(p string) {
+		mu.Lock()
+		paths = append(paths, p)
+		mu.Unlock()
+	}
+	var approves atomic.Int32
+	var approvedFor, approvedBearer atomic.Value
+
+	mux := http.NewServeMux()
+	srv := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		seen(r.Method + " " + r.URL.Path)
+		mux.ServeHTTP(w, r)
+	}))
+	srv.StartTLS()
+	t.Cleanup(srv.Close)
+	host := strings.TrimPrefix(srv.URL, "https://")
+
+	// The API: its authorize keeps the request and sends the browser to the page; its approve answers the app's
+	// redirect for the signed-in person.
+	api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/oauth/authorize":
+			http.Redirect(w, r, srv.URL+"/sign-in/app?request="+appReq+"&ui_locales=en", http.StatusFound)
+		case "/v1/auth/app/approve":
+			var in struct{ Request string }
+			_ = json.NewDecoder(r.Body).Decode(&in)
+			approvedFor.Store(in.Request)
+			approvedBearer.Store(strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer "))
+			approves.Add(1)
+			_ = json.NewEncoder(w).Encode(map[string]string{"redirect_to": "dev.kiff.tafs:/oauth?code=c1&state=s1"})
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	t.Cleanup(api.Close)
+	client, err := apiclient.NewSessionAware(api.URL, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	provider := browserProvider{host: host}
+	sessions := testSessions(t)
+	NewAppSignInHandler(true, client, sessions, nil, provider, nil).Register(mux)
+	NewAuthHandler(provider, sessions, nil).Register(mux)
+	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte("<!doctype html><title>home</title><p>The site's home.</p>"))
+	})
+	// The provider's scripts, at the pinned paths the pages load them from.
+	mux.HandleFunc("GET /npm/", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/javascript")
+		w.Header().Set("Access-Control-Allow-Origin", "*")
+		switch {
+		case strings.HasPrefix(r.URL.Path, "/npm/@clerk/clerk-js@") && strings.HasSuffix(r.URL.Path, "/dist/clerk.browser.js"):
+			_, _ = w.Write([]byte(standInProviderScript))
+		case strings.HasPrefix(r.URL.Path, "/npm/@clerk/ui@") && strings.HasSuffix(r.URL.Path, "/dist/ui.browser.js"):
+			_, _ = w.Write([]byte(`window.__internal_ClerkUICtor = function () {};`))
+		default:
+			http.NotFound(w, r)
+		}
+	})
+
+	// The app's start: its authorize, in a fresh browser profile.
+	start := api.URL + "/oauth/authorize?" + url.Values{"client_id": {"tafs-app"}, "redirect_uri": {"dev.kiff.tafs:/oauth"},
+		"response_type": {"code"}, "state": {"s1"}}.Encode()
+	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
+	defer cancel()
+	// Chrome's helpers can still write to the profile as it stops: it's removed best effort, never a failure.
+	profile, err := os.MkdirTemp("", "app-signin-browser-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.RemoveAll(profile) })
+	cmd := exec.CommandContext(ctx, chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--no-first-run",
+		"--ignore-certificate-errors", "--user-data-dir="+profile,
+		"--user-agent=Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36", start)
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL); _ = cmd.Wait() })
+
+	for approves.Load() == 0 && ctx.Err() == nil {
+		mu.Lock()
+		home := false
+		for _, p := range paths {
+			home = home || p == "GET /"
+		}
+		mu.Unlock()
+		if home {
+			break
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+	time.Sleep(500 * time.Millisecond)
+	mu.Lock()
+	got := append([]string(nil), paths...)
+	mu.Unlock()
+	t.Logf("the browser's requests: %q", got)
+
+	for _, p := range got {
+		if p == "GET /" {
+			t.Fatalf("the browser left for the site's home, where the app's request is lost: %q", got)
+		}
+	}
+	if approves.Load() != 1 || approvedFor.Load() != appReq || approvedBearer.Load() != "tok_ana" {
+		t.Fatalf("the request wasn't answered for the person who signed in: %d approves, request %v, bearer %v; requests %q",
+			approves.Load(), approvedFor.Load(), approvedBearer.Load(), got)
+	}
+	// The way back: the page, the form's sign-in through the callback, then the page again, which answered.
+	want := []string{"GET /sign-in/app", "GET /sign-in/callback", "POST /sign-in/callback", "GET /sign-in/app"}
+	i := 0
+	for _, p := range got {
+		if i < len(want) && p == want[i] {
+			i++
+		}
+	}
+	if i != len(want) {
+		t.Fatalf("the requests don't go %q: %q", want, got)
+	}
+}
+
+// standInProviderScript is the provider's browser script as the page and the callback use it. A fresh browser here
+// starts signed in to the provider: the leftover session.
+const standInProviderScript = `(function () {
+  var key = "stand-in-provider";
+  function state() { return localStorage.getItem(key) || "leftover"; }
+  function set(s) { localStorage.setItem(key, s); }
+  function current() {
+    var s = state();
+    if (s !== "leftover" && s !== "signed") return null;
+    return { getToken: async function () { return s === "signed" ? "provider-token-ana" : "provider-token-leftover"; } };
+  }
+  window.Clerk = {
+    session: null,
+    load: async function () { window.Clerk.session = current(); },
+    // As the provider's: with no callback it leaves for its after-sign-out page, the site's home.
+    signOut: async function (callback) {
+      set("none");
+      window.Clerk.session = null;
+      if (typeof callback === "function") { await callback(); return; }
+      window.location.href = "/";
+      await new Promise(function () {});
+    },
+    // The person signs in on the form, then the form goes where it was told.
+    mountSignIn: function (box, opts) {
+      var b = document.createElement("button");
+      b.textContent = "Continue";
+      box.appendChild(b);
+      setTimeout(function () { set("signed"); window.location.href = opts.forceRedirectUrl; }, 100);
+    }
+  };
+})();`
+
+// browserProvider is the provider the stand-in script signs in with: its token is Ana's.
+type browserProvider struct{ host string }
+
+func (p browserProvider) Name() string                                      { return "stand-in" }
+func (p browserProvider) SignInForm(w http.ResponseWriter, _ *http.Request) { http.NotFound(w, nil) }
+func (p browserProvider) FrontendAPI() string                               { return p.host }
+func (p browserProvider) PublishableKey() string                            { return "pk_test_x" }
+func (p browserProvider) VerifySignIn(_ context.Context, r *http.Request) (auth.Identity, error) {
+	var in struct{ Token string }
+	if err := json.NewDecoder(r.Body).Decode(&in); err != nil || in.Token != "provider-token-ana" {
+		return auth.Identity{}, errors.New("not the person's sign-in")
+	}
+	return auth.Identity{Subject: "u_ana", Email: "ana@example.com", Bearer: "tok_ana"}, nil
+}

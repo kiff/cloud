@@ -184,6 +184,21 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 				return draftPlan{}, http.StatusBadRequest, "card " + strconv.Itoa(i) + ": a total's window must be calendar_day, rolling_1h, rolling_24h, rolling_7d or lifetime, not " + strconv.Quote(string(a.Window))
 			}
 		}
+		// The owner signs a purchase rule's words too: a mode, currency,
+		// category or price reason KIFF has no words for is refused here,
+		// never shown raw or with a guess.
+		for _, g := range body.Grants {
+			if p := g.Purchase; p != nil {
+				shown := cardwords.Purchase{Mode: p.Mode, Currency: p.Currency, PerPurchase: p.PerPurchase, PerDay: p.PerDay,
+					PerHour: int64(p.PerHour), PerDayCount: int64(p.PerDayCount), Categories: p.Categories}
+				if r := p.PriceRule; r != nil {
+					shown.PriceUpTo, shown.PriceFor = r.UpTo, r.For
+				}
+				if _, err := cardwords.PurchaseLine(shown, words.Of(words.EN)); err != nil {
+					return draftPlan{}, http.StatusBadRequest, "card " + strconv.Itoa(i) + ": " + g.Action + "'s purchase rule names " + err.Error()
+				}
+			}
+		}
 		if m.Subject != agentID || len(m.HolderList()) != 1 {
 			return draftPlan{}, http.StatusBadRequest, "card " + strconv.Itoa(i) + ": a draft's Cards are held by its agent alone"
 		}
@@ -518,11 +533,11 @@ func (h *MandatesHandler) draftViewFor(r *http.Request, tenantID string, d agent
 			if json.Unmarshal(raw, &body) != nil {
 				continue
 			}
-			if m, err := body.draftMandate(tenantID); err == nil {
+			if m, err := draftMandate(body, tenantID); err == nil {
 				drafted = append(drafted, m)
 			}
 		}
-		ws, err := h.widensInForce(r.Context(), tenantID, drafted)
+		ws, err := h.widensInForce(r, tenantID, drafted)
 		switch {
 		case err != nil || len(drafted) != len(cards):
 			v["confirm_key"] = "critical" // unread: never offered as a tap
@@ -595,7 +610,7 @@ func (h *MandatesHandler) draftViewFor(r *http.Request, tenantID string, d agent
 			}
 			// Re-issued exactly as it is (kiff/tafs#138): the app can say so instead of
 			// a now and after. Only when every term is the same.
-			if m, err := body.draftMandate(tenantID); err == nil && sameTerms(mandate.AsIssuedOver(m, &cur), cur) {
+			if m, err := draftMandate(body, tenantID); err == nil && sameTerms(mandate.AsIssuedOver(m, &cur), cur) {
 				shown["unchanged"] = true
 			}
 		}
@@ -667,7 +682,7 @@ func hold0(d time.Duration) time.Duration {
 // shapeCard puts each amount's unit and each tool's title on a Card as
 // shown, read from the domain the Card body names.
 func (h *MandatesHandler) shapeCard(r *http.Request, tenantID string, body mandateBody, shown map[string]any, actionsByDomain map[string][]domain.ActionSpec, titles map[string]string) {
-	m, err := body.toMandate(tenantID)
+	m, err := toMandate(body, tenantID)
 	sel := ""
 	if err == nil {
 		sel = cardDomain(m)
@@ -1094,7 +1109,7 @@ func (h *MandatesHandler) draftWidens(r *http.Request, tenantID, draftID, agent 
 	if out {
 		return nil, true, 0, ""
 	}
-	ws, err := h.widensInForce(r.Context(), tenantID, plan.cards)
+	ws, err := h.widensInForce(r, tenantID, plan.cards)
 	if err != nil {
 		return nil, false, http.StatusServiceUnavailable, "the Cards in force couldn't be read; try again"
 	}

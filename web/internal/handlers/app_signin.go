@@ -137,6 +137,10 @@ type appSignInView struct {
 	// CodeLink is signing in with a code sent by email, for this request,
 	// and CodeWords its link's words; empty when it's off.
 	CodeLink, CodeWords string
+	// Open is the app's own redirect, once the person approved in a
+	// computer's browser: the page says they're signed in and opens it
+	// itself, with a link to it if the app didn't open (signedInPage).
+	Open template.URL
 }
 
 func (h *AppSignInHandler) show(w http.ResponseWriter, r *http.Request) {
@@ -254,17 +258,21 @@ func (h *AppSignInHandler) takeFormMark(w http.ResponseWriter, r *http.Request, 
 }
 
 func (h *AppSignInHandler) approve(w http.ResponseWriter, r *http.Request, s session.Session, v appSignInView) {
-	h.answerWith(w, r, s, v, h.api.ApproveAppSignIn)
+	h.answerWith(w, r, s, v, h.api.ApproveAppSignIn, true)
 }
 
 func (h *AppSignInHandler) deny(w http.ResponseWriter, r *http.Request, s session.Session, v appSignInView) {
-	h.answerWith(w, r, s, v, h.api.DenyAppSignIn)
+	h.answerWith(w, r, s, v, h.api.DenyAppSignIn, false)
 }
 
 // answerWith answers the request through the API and sends the sheet where
-// it says, which can only be the app's own redirect.
+// it says, which can only be the app's own redirect. An approval in a
+// computer's browser (signedInPage) is a page that says the person is signed
+// in and opens the app itself: a bare redirect hands the address to the app
+// and leaves the browser on the last page, saying nothing. A phone's sheet
+// closes on the redirect, so there it stays a redirect, as does a cancel.
 func (h *AppSignInHandler) answerWith(w http.ResponseWriter, r *http.Request, s session.Session, v appSignInView,
-	call func(ctx context.Context, bearer, request string) (string, error)) {
+	call func(ctx context.Context, bearer, request string) (string, error), approved bool) {
 	if h.api == nil {
 		v.Stopped = v.W.Failed
 		h.render(w, r, http.StatusServiceUnavailable, v)
@@ -278,6 +286,10 @@ func (h *AppSignInHandler) answerWith(w http.ResponseWriter, r *http.Request, s 
 	}
 	to, err := call(r.Context(), bearer, v.Request)
 	switch {
+	case err == nil && strings.HasPrefix(to, appRedirectPrefix) && approved && signedInPage(r):
+		// The address is the app's own redirect, checked just above.
+		v.Open = template.URL(to)
+		h.render(w, r, http.StatusOK, v)
 	case err == nil && strings.HasPrefix(to, appRedirectPrefix):
 		http.Redirect(w, r, to, http.StatusSeeOther)
 	case err == nil:
@@ -399,6 +411,29 @@ func (h *AppSignInHandler) render(w http.ResponseWriter, r *http.Request, status
 	}
 }
 
+// signedInPage says the sheet is the person's own browser on Windows or
+// Linux, whose apps open it for sign-in: a redirect to the app leaves that
+// browser saying nothing. Every other app signs in through a system sheet
+// that closes itself on the redirect, so it's never shown the page:
+//   - Android, and ChromeOS, whose tafs is the Android app;
+//   - an iPhone, or any browser that says it's mobile;
+//   - the Mac and the iPad, whose apps sign in through the system's
+//     authentication sheet (iPadOS's Safari says it's a Mac too).
+func signedInPage(r *http.Request) bool {
+	ua := r.UserAgent()
+	for _, sheet := range []string{"Android", "CrOS", "iPhone", "iPad", "iPod", "Mobile", "Macintosh"} {
+		if strings.Contains(ua, sheet) {
+			return false
+		}
+	}
+	for _, computer := range []string{"Windows NT", "X11", "Linux"} {
+		if strings.Contains(ua, computer) {
+			return true
+		}
+	}
+	return false
+}
+
 // appSignInCSP is the page's policy: its own script by nonce, the provider's
 // script, requests and pictures from its frontend host and the hosts its
 // bot and fraud checks use (the provider's documented list), no framing, and
@@ -450,6 +485,7 @@ var appSignInPage = template.Must(template.New("appSignIn").Parse(`<!doctype htm
     .go { background: var(--amber); color: #fff; border: 0; }
     .no { background: none; color: var(--soft); border: 0; }
     .other { color: var(--ink); border: 1px solid var(--line); margin-bottom: 12px; }
+    main > .close { margin: 16px 0 0; text-align: center; }
     #sign-in { min-height: 320px; }
   </style>
 </head>
@@ -460,6 +496,15 @@ var appSignInPage = template.Must(template.New("appSignIn").Parse(`<!doctype htm
   {{if .Stopped}}
   <p role="alert">{{.Stopped}}</p>
   <a class="other" href="{{.Back}}">{{.W.BackToApp}}</a>
+  {{else if .Open}}
+  <p role="status">{{.W.SignedIn}}</p>
+  <a class="go" id="open-app" href="{{.Open}}">{{.W.OpenApp}}</a>
+  <p class="close">{{.W.CloseTab}}</p>
+  <script nonce="{{.Nonce}}">
+    // The app's own redirect, opened by the page itself; the link above is
+    // there if the browser asks first or the app didn't open.
+    window.location.replace(document.getElementById("open-app").href);
+  </script>
   {{else if .Form}}
   <p>{{.W.Lead}}</p>
   <div id="sign-in"></div>
@@ -496,8 +541,10 @@ var appSignInPage = template.Must(template.New("appSignIn").Parse(`<!doctype htm
         if (typeof window.Clerk === "undefined" || typeof window.__internal_ClerkUICtor === "undefined") return notLoaded();
         await window.Clerk.load({ publishableKey: {{.PublishableKey}}, ui: { ClerkUI: window.__internal_ClerkUICtor } });
         // A provider session left in this browser is never used: the person
-        // signs in here.
-        if (window.Clerk.session) await window.Clerk.signOut();
+        // signs in here. It's signed out where the page stands: with no
+        // callback the provider sends the browser to its after-sign-out
+        // page, the site's home, and the app's request is lost.
+        if (window.Clerk.session) await window.Clerk.signOut(function () {});
         var done = {{.Done}};
         var hint = {{.Hint}};
         window.Clerk.mountSignIn(box, {

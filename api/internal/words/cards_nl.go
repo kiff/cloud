@@ -53,8 +53,34 @@ func init() {
 			return amount + " daarvan komt van " + nlRefused(calls) + ". Dat telt mee tot KIFF kan bevestigen dat er niets is verplaatst."
 		},
 
-		CardOf:  func(label string) string { return "Card van " + label },
-		TafCard: "De Card van de taf",
+		CardOf:            func(label string) string { return "Card van " + label },
+		TafCard:           "De Card van de taf",
+		OpensMoney:        "Mag geld verplaatsen",
+		OpensDelete:       "Mag verwijderen",
+		OpensIrreversible: "Mag doen wat niet ongedaan kan worden",
+		OnlyWhen:          func(arg, value string) string { return "alleen als " + arg + " " + value + " is" },
+		BuysAsks:          "Aankopen: vraagt het je elke keer",
+		BuysWithin:        "Koopt binnen deze grenzen zonder het je te vragen",
+		PerPurchase:       func(amount string) string { return "tot " + amount + " per aankoop" },
+		PerDayBuys:        func(amount string) string { return "tot " + amount + " per dag" },
+		PurchasesADay: func(n int64) string {
+			if n == 1 {
+				return "1 aankoop per dag"
+			}
+			return "" + strconv.FormatInt(n, 10) + " aankopen per dag"
+		},
+		PurchasesAnHour: func(n int64) string {
+			if n == 1 {
+				return "1 aankoop in elke periode van een uur"
+			}
+			return "" + strconv.FormatInt(n, 10) + " aankopen in elke periode van een uur"
+		},
+		AtShops: func(list string) string { return "alleen deze soorten winkels: " + list + "" },
+		PriceUpTo: func(amount, reasons string) string {
+			return "mag tot " + amount + " meer kosten dan getoond, voor " + reasons + ""
+		},
+		ShopKinds:    map[string]string{"stationery_stores_office_and_school_supply_stores": "kantoorboekhandels", "stationery_office_supplies_printing_and_writing_paper": "winkels voor kantoorartikelen en papier", "book_stores": "boekhandels", "electronics_stores": "elektronicawinkels", "grocery_stores_supermarkets": "levensmiddelenwinkels en supermarkten"},
+		PriceReasons: map[string]string{"shipping": "verzending", "tax": "belasting"},
 	}
 }
 

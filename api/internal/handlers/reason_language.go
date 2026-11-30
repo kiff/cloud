@@ -55,7 +55,8 @@ func ownerAskReasonIn(b map[string]any, lang string) string {
 	if code == "" {
 		return ""
 	}
-	return wordsIn(lang).OwnerAsks[words.OwnerAskCode(code)]
+	v, _ := b["owner_ask_values"].(map[string]string)
+	return wordsIn(lang).OwnerAskText(code, v)
 }
 
 // callReasons are the reason codes KIFF has words for, why a call wasn't
@@ -67,6 +68,7 @@ var callReasons = []string{
 	"mandate_" + string(mandate.OutcomeOwnerRejected),
 	"mandate_" + string(mandate.OutcomeOwnerExpired),
 	"mandate_" + string(mandate.OutcomeWithdrawn),
+	"mandate_" + string(mandate.OutcomeAskChanged),
 	"mandate_" + string(mandate.OutcomePerActionExceeded),
 	"mandate_" + string(mandate.OutcomeLimitReached),
 	"mandate_" + string(mandate.OutcomeResourceOutside),
@@ -78,6 +80,10 @@ var callReasons = []string{
 	reasonUnitMismatch,
 	reasonUnitUnverified,
 	reasonAmountUnverified,
+	reasonInvoiceUnread,
+	reasonInvoiceRecipientOffFile,
+	reasonInvoiceEmailTooLong,
+	reasonInvoiceClientSetByAgent,
 	reasonHalted,
 	reasonHaltUnavailable,
 }

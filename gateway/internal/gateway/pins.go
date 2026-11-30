@@ -3,62 +3,27 @@ package gateway
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 	"strings"
 
-	"github.com/kiff/cloud/gateway/internal/kiffapi"
+	"github.com/kiff/cloud/contract"
 )
 
 // VendorPin is a value a relay sets in the vendor's own body after the
 // permit (Qonto's status: draft, Stripe's account, a refund's marker), as
 // it says at registration. KIFF signs them into the permit, for a tenant
 // on KIFF_SIGN_PINS, so the relay can check what it sends against them.
-type VendorPin = kiffapi.Pin
+type VendorPin = contract.Pin
 
 // The bounds on a tool's pins.
 const (
-	MaxVendorPins   = 8
-	MaxPinDepth     = 4
-	MaxPinPath      = 128
-	MaxPinValueSize = 64
+	MaxVendorPins   = contract.MaxVendorPins
+	MaxPinDepth     = contract.MaxPinDepth
+	MaxPinPath      = contract.MaxPinPath
+	MaxPinValueSize = contract.MaxPinValueSize
 )
 
-// VendorPinsRefusal says why pins can't be kept, or "": each a dotted
-// vendor path of object keys ([a-z0-9_]{1,64}, no array index), no deeper than MaxPinDepth and given once,
-// with a string or boolean value, or a marker with no value.
-func VendorPinsRefusal(pins []VendorPin) string {
-	if len(pins) > MaxVendorPins {
-		return fmt.Sprintf("vendor_pins: at most %d", MaxVendorPins)
-	}
-	seen := map[string]bool{}
-	for _, p := range pins {
-		if !pinPath(p.Path) {
-			return fmt.Sprintf("vendor_pins: %q isn't a dotted path of names, at most %d deep", p.Path, MaxPinDepth)
-		}
-		if seen[p.Path] {
-			return fmt.Sprintf("vendor_pins: %s is given twice", p.Path)
-		}
-		seen[p.Path] = true
-		if p.Marker {
-			if p.Value != nil {
-				return fmt.Sprintf("vendor_pins: %s is a marker, which takes no value", p.Path)
-			}
-			continue
-		}
-		switch v := p.Value.(type) {
-		case string:
-			if len(v) > MaxPinValueSize {
-				return fmt.Sprintf("vendor_pins: %s's value is longer than %d", p.Path, MaxPinValueSize)
-			}
-		case bool:
-		default:
-			// A number is never pinned: a permit signs only what it can
-			// compare exactly, and no pin today is one.
-			return fmt.Sprintf("vendor_pins: %s's value must be a string or a boolean", p.Path)
-		}
-	}
-	return ""
-}
+// VendorPinsRefusal says why pins can't be kept, or "" (contract.VendorPinsRefusal).
+func VendorPinsRefusal(pins []VendorPin) string { return contract.VendorPinsRefusal(pins) }
 
 // DecodeVendorPins reads pins as stored, numbers kept exact; none for
 // NULL or an empty list.
@@ -76,28 +41,6 @@ func DecodeVendorPins(b []byte) ([]VendorPin, error) {
 		return nil, nil
 	}
 	return pins, nil
-}
-
-func pinPath(path string) bool {
-	if path == "" || len(path) > MaxPinPath {
-		return false
-	}
-	parts := strings.Split(path, ".")
-	if len(parts) > MaxPinDepth {
-		return false
-	}
-	for _, part := range parts {
-		// Object keys only, never an array index: [a-z0-9_]{1,64}.
-		if part == "" || len(part) > 64 || strings.Trim(part, "0123456789") == "" {
-			return false
-		}
-		for _, r := range part {
-			if !(r >= 'a' && r <= 'z' || r >= '0' && r <= '9' || r == '_') {
-				return false
-			}
-		}
-	}
-	return true
 }
 
 // tools is the tenant's tools from the catalog, each marked PinsSigned

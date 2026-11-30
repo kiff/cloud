@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"maps"
 	"math"
+	"slices"
 
 	"github.com/kiff/cloud/gateway/internal/invocation"
 )
@@ -26,26 +27,10 @@ import (
 // read from its resource.
 const ReasonAmountUnverified = "amount_unverified"
 
-// ValidAmount reports what is wrong with l as t's amount lookup, "" when
-// nothing: t needs the amount's name a Card uses and a resource to read, and
-// the read is another tool.
-func (l UnitLookup) ValidAmount(t Tool) string {
-	switch {
-	case t.ReadOnly:
-		return "amount_lookup is for a write: a read has no amount for a Card to limit"
-	case t.AmountArg == "" || t.ResourceArg == "":
-		return "amount_lookup needs the tool's amount argument (the name its Card uses) and its resource argument"
-	case t.AmountPath != "":
-		return "amount_lookup reads the amount from the resource, so the tool can't also take it from the call (amount_path)"
-	case !ValidToolName(l.Tool) || l.Tool == t.Name:
-		return "amount_lookup.tool must name another of the account's tools: a read on the same connection"
-	case !ValidToolName(l.Argument):
-		return "amount_lookup.argument must name the read's argument that takes the resource"
-	}
-	if _, ok := PathSegments(l.Path); !ok {
-		return "amount_lookup.path must be a dotted path in the read's result, such as amount"
-	}
-	return ""
+// checksAmount is whether read may give t its amount: a read-only tool that is no browser tool, since each of those
+// opens the page at its address. A browser pay is counted by its checkout's signed read instead (pay_describe.go).
+func checksAmount(t, read Tool) bool {
+	return read.ReadOnly && !slices.Contains(browseWrites, read.classedName())
 }
 
 // readAmount is the amount t's AmountLookup reads for the call's resource
@@ -55,7 +40,7 @@ func (a *agent) readAmount(ctx context.Context, t Tool, params map[string]any, c
 	l := t.AmountLookup
 	resource, _ := params[t.ResourceArg].(string)
 	read, err := a.tool(ctx, l.Tool)
-	if err != nil || !read.ReadOnly || read.UpstreamURL != t.UpstreamURL || read.Mode != t.Mode || read.Audience != t.Audience {
+	if err != nil || !checksAmount(t, read) || read.UpstreamURL != t.UpstreamURL || read.Mode != t.Mode || read.Audience != t.Audience {
 		return 0, "the read set up to check it, " + l.Tool + ", isn't a read on the same connection"
 	}
 	// The read is called through callTool, which would run its own lookups:

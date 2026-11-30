@@ -52,6 +52,30 @@ type Cards struct {
 	// Card"); TafCard when it has none.
 	CardOf  func(label string) string
 	TafCard string
+
+	// A grant's openings (K4), one line each after the grant's own: what it
+	// may do that is closed until opened, scoped by OnlyWhen when the
+	// opening names an argument's value.
+	OpensMoney        string
+	OpensDelete       string
+	OpensIrreversible string
+	OnlyWhen          func(arg, value string) string
+	// A grant's purchase rule, one line after its openings: the mode
+	// (BuysAsks or BuysWithin), then each limit the rule has,
+	// joined by " · ". Amounts are in the rule's currency (Money). The
+	// shops are ShopKinds' words for the rule's categories, and a price
+	// rule's reasons PriceReasons', each list joined by ", "; a category or
+	// reason without words is refused when the draft is made.
+	BuysAsks        string
+	BuysWithin      string
+	PerPurchase     func(amount string) string
+	PerDayBuys      func(amount string) string
+	PurchasesAnHour func(n int64) string
+	PurchasesADay   func(n int64) string
+	AtShops         func(list string) string
+	PriceUpTo       func(amount, list string) string
+	ShopKinds       map[string]string
+	PriceReasons    map[string]string
 }
 
 // MoneyStyle is how a language writes an amount: the thousands separator,

@@ -23,6 +23,11 @@ type Widening struct {
 	Kind string `json:"kind"`
 	// Words say it for the owner, such as "Adds the action refund".
 	Words string `json:"words"`
+	// Action and Opening are, for an opening (Kind "opens"), the action it
+	// opens and how, so the API can word a reviewed category's line in the
+	// reader's language.
+	Action  string   `json:"-"`
+	Opening *Opening `json:"-"`
 }
 
 // Widens lists how next widens cur, both as issued (AsIssuedOver). A new
@@ -120,7 +125,7 @@ func otherTerms(m Mandate) *Mandate {
 	o := m
 	o.ID, o.TenantID, o.Subject, o.Holders, o.Domain, o.DomainID, o.Environment, o.DraftID = "", "", "", nil, "", "", "", ""
 	o.ValidFrom, o.ValidUntil, o.RevokedAt, o.ArchivedAt = time.Time{}, time.Time{}, nil, nil
-	o.Location, o.DefaultLocation, o.OnExceed, o.HoldExpiry, o.Title = "", "", "", 0, ""
+	o.Location, o.DefaultLocation, o.OnExceed, o.HoldExpiry, o.Title, o.RevisedAt = "", "", "", 0, "", time.Time{}
 	var steps []string
 	for _, g := range m.Grants {
 		for _, st := range g.NextSteps {
@@ -372,7 +377,8 @@ func OpensOnNew(m Mandate) []Widening {
 // widening is the line an opening is read as, on a Card revised or new
 // alike: one place for its words.
 func (o actionOpening) widening() Widening {
-	return Widening{Kind: "opens", Words: openingWords(o.action, o.opening)}
+	op := o.opening
+	return Widening{Kind: "opens", Words: openingWords(o.action, o.opening), Action: o.action, Opening: &op}
 }
 
 func openingWords(action string, o Opening) string {

@@ -318,6 +318,18 @@ func (h *MandatesHandler) withPurchase(ctx context.Context, tenantID string, v m
 	if err != nil {
 		return v
 	}
-	v["purchase"] = purchase.ApprovalOf(r)
+	x := purchase.ApprovalExtra{}
+	if ms, err := h.store.List(ctx, tenantID); err == nil {
+		for _, m := range ms {
+			if m.ID == r.Case.Card.ID {
+				x.CardName = m.Title
+				break
+			}
+		}
+	}
+	// The statement name is said only when KIFF learned it; a read that
+	// fails says it isn't known, never a guess.
+	x.Statement, _ = h.purchaseHolds.Descriptor(ctx, tenantID, purchase.KeyOf(r.Case))
+	v["purchase"] = purchase.ApprovalWith(r, x)
 	return v
 }

@@ -136,7 +136,7 @@ func TestAppSignIn_NoSessionShowsTheFormInTheAppsLanguageAndMarksIt(t *testing.T
 		t.Fatalf("status = %d", rec.Code)
 	}
 	body := rec.Body.String()
-	for _, want := range []string{`<html lang="de">`, "mountSignIn", "withSignUp: true", `"ana@example.com"`, "clerk.example.test", "if (window.Clerk.session) await window.Clerk.signOut()"} {
+	for _, want := range []string{`<html lang="de">`, "mountSignIn", "withSignUp: true", `"ana@example.com"`, "clerk.example.test", "if (window.Clerk.session) await window.Clerk.signOut(function () {})"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("the form misses %q", want)
 		}
@@ -645,5 +645,100 @@ func TestAppSignIn_AStoppedPageHasAButtonBackToTheApp(t *testing.T) {
 	mux, _ := appSignIn(t, client, script{}, noon)
 	if form := serve(mux, httptest.NewRequest(http.MethodGet, "/sign-in/app?request="+appReq, nil)).Body.String(); strings.Contains(form, string(appBackToApp)) {
 		t.Error("the form shows the stopped page's button")
+	}
+}
+
+// An approval in the person's own browser on Windows or Linux is a page that says they're signed in, in the app's
+// language, and opens the app's own redirect itself, with a link to it if the app didn't open: a bare redirect hands the
+// address to the app and leaves that browser saying nothing. A system sign-in sheet (a phone's, a tablet's, the Mac's)
+// closes on the redirect, so it gets the redirect, as a cancel does anywhere.
+func TestAppSignIn_AComputersBrowserIsToldItsSignedInAndOpensTheApp(t *testing.T) {
+	t.Parallel()
+	const to = "dev.kiff.tafs:/oauth?code=c9&state=s9"
+	post := func(ua, answer, lang string) *httptest.ResponseRecorder {
+		_, client := newAppAPI(t, http.StatusOK, `{"redirect_to":"`+to+`"}`)
+		mux, sessions := appSignIn(t, client, script{}, noon)
+		r := httptest.NewRequest(http.MethodPost, "/sign-in/app", strings.NewReader("request="+appReq+"&answer="+answer+"&ui_locales="+lang))
+		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		r.Header.Set("User-Agent", ua)
+		return serve(mux, signedInAs(t, sessions, r))
+	}
+	computers := map[string]string{
+		"windows": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+		"linux":   "Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0",
+	}
+	for name, ua := range computers {
+		rec := post(ua, "continue", "en")
+		body := rec.Body.String()
+		if rec.Code != http.StatusOK || rec.Header().Get("Location") != "" {
+			t.Fatalf("%s: %d → %q", name, rec.Code, rec.Header().Get("Location"))
+		}
+		for _, want := range []string{
+			"You’re signed in. You can go back to tafs.",
+			`id="open-app" href="dev.kiff.tafs:/oauth?code=c9&amp;state=s9">Open tafs</a>`,
+			"You can close this tab.",
+			`window.location.replace(document.getElementById("open-app").href)`,
+		} {
+			if !strings.Contains(body, want) {
+				t.Errorf("%s: the page lacks %q:\n%s", name, want, body)
+			}
+		}
+		if rec.Header().Get("Cache-Control") != "no-store" || rec.Header().Get("Referrer-Policy") != "no-referrer" || rec.Header().Get("X-Frame-Options") != "DENY" {
+			t.Errorf("%s: headers %v", name, rec.Header())
+		}
+		// The page's script runs by its nonce, under the same policy as the rest of the page.
+		if csp := rec.Header().Get("Content-Security-Policy"); !strings.Contains(csp, "'nonce-") || !strings.Contains(body, `<script nonce="`) {
+			t.Errorf("%s: the script runs without its nonce: %q", name, csp)
+		}
+	}
+	// In the app's language.
+	if body := post(computers["windows"], "continue", "fr").Body.String(); !strings.Contains(body, "Vous êtes connecté. Vous pouvez revenir à tafs.") || !strings.Contains(body, ">Ouvrir tafs</a>") {
+		t.Errorf("fr: %s", body)
+	}
+	// A system sign-in sheet (a phone's, a tablet's, ChromeOS's Android app's, the Mac's, an iPad's that says it's a
+	// Mac), or a browser that says nothing, gets the redirect.
+	for name, ua := range map[string]string{
+		"mac":        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15",
+		"ipad":       "Mozilla/5.0 (iPad; CPU OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
+		"chromebook": "Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+		"android":    "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+		"iphone":     "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
+		"tablet":     "Mozilla/5.0 (Linux; Android 14; SM-X710) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+		"none":       "",
+	} {
+		if rec := post(ua, "continue", "en"); rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != to {
+			t.Errorf("%s: %d → %q", name, rec.Code, rec.Header().Get("Location"))
+		}
+	}
+	// A cancel is never "signed in", on a computer too.
+	if rec := post(computers["windows"], "cancel", "en"); rec.Code != http.StatusSeeOther || strings.Contains(rec.Body.String(), "signed in.") {
+		t.Errorf("cancel: %d %s", rec.Code, rec.Body.String())
+	}
+}
+
+// Invariant: a provider session left in the browser is signed out where the page stands, so the app's request stays
+// on screen. With no callback, the provider's signOut sends the browser to its after-sign-out page, the site's home:
+// a first sign-in from a computer's browser (30 Nov) landed there, signed in from it, and ended on the dashboard with the
+// app's request lost. The same line is on the code page, which finishes the app's sign-in too.
+func TestAppSignIn_ALeftoverProviderSessionIsSignedOutWhereThePageStands(t *testing.T) {
+	t.Parallel()
+	_, client := newAppAPI(t, http.StatusOK, "{}")
+	mux, _ := appSignIn(t, client, script{}, noon)
+	form := serve(mux, httptest.NewRequest(http.MethodGet, "/sign-in/app?request="+appReq, nil)).Body.String()
+
+	api, codeMux, _ := codeRig(t, true, script{})
+	next := "/sign-in/app?request=" + appReq
+	asked := serve(codeMux, codePost(codeSignInPath, url.Values{"email": {"on@example.com"}, "next": {next}}))
+	finish := serve(codeMux, codePost(codeSignInPath+"/verify", url.Values{"code": {"123456"}, "next": {next}}, flowCookie(asked))).Body.String()
+	if len(api.verifys) != 1 {
+		t.Fatalf("the code page didn't finish: %d checks", len(api.verifys))
+	}
+	for name, body := range map[string]string{"the app's form": form, "the code page": finish} {
+		if !strings.Contains(body, "if (window.Clerk.session) await window.Clerk.signOut(function () {});") {
+			t.Errorf("%s doesn't sign a leftover session out where it stands", name)
+		}
+		if strings.Contains(body, "signOut()") || strings.Contains(body, "redirectUrl") {
+			t.Errorf("%s has a sign-out that leaves the page", name)
+		}
 	}
 }

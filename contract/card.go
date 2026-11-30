@@ -1,0 +1,108 @@
+package contract
+
+import "time"
+
+// The Card as a draft or an issue sends it to KIFF (POST /v1/mandates, POST /v1/me/agent-drafts' cards): what the
+// draft tool builds and KIFF's API decodes, one type for both. Amounts are in the unit the action's amount names
+// (minor units for money), counts are whole numbers, and a window is one of KIFF's ("calendar_day", "rolling_1h"…).
+type Card struct {
+	ID      string `json:"id"`
+	Subject string `json:"subject"`
+	// Subjects shares the Card (the mandates design amendment): every holder, the
+	// first being subject. Omitted, a reissue keeps the Card's holders
+	// when subject is its first one.
+	Subjects    []string        `json:"subjects,omitempty"`
+	Domain      string          `json:"domain,omitempty"`
+	Environment string          `json:"environment,omitempty"`
+	Grants      []CardGrant     `json:"grants"`
+	Aggregates  []CardAggregate `json:"aggregates"`
+	ValidFrom   *time.Time      `json:"valid_from,omitempty"`
+	ValidUntil  *time.Time      `json:"valid_until,omitempty"`
+	Location    string          `json:"location,omitempty"`
+	RevokedAt   *time.Time      `json:"revoked_at,omitempty"`
+	// OnExceed is what happens to work outside the Card: "owner" holds
+	// it for the owner, "refuse" refuses it (the mandates design amendment). Omitted
+	// on a new Card means owner; omitted on a reissue keeps the Card's
+	// current policy, so an older client cannot change it by accident.
+	OnExceed string `json:"on_exceed,omitempty"`
+	// HoldExpiry is how long work held for the owner waits for an answer
+	// before it is refused, as a duration such as "10m" or
+	// "24h". Omitted on a new Card means 10 minutes; omitted on a reissue
+	// keeps the Card's current value.
+	HoldExpiry string `json:"hold_expiry,omitempty"`
+	// Title is the Card's name for people, such as "Refunds on Stripe".
+	// Plain text, at most 60 characters. Omitted on a reissue
+	// keeps the Card's current title.
+	Title string `json:"title,omitempty"`
+}
+
+// CardGrant is one action a Card allows, with what limits that action alone.
+type CardGrant struct {
+	Action       string   `json:"action"`
+	EntityStates []string `json:"entity_states,omitempty"`
+	// PerActionMax caps one action under this grant, e.g.
+	// [{"quantity":"sum(amount_cents)","max":50000}] for "up to €500
+	// each" (the mandates design amendment, per-action limits).
+	PerActionMax []CardPerAction `json:"per_action_max,omitempty"`
+	// Resources limits the grant to named resources, e.g.
+	// {"parameter":"order_id","values":["ord_123"]}.
+	Resources *CardResources `json:"resources,omitempty"`
+	// NextSteps names the answers besides approve and reject that the
+	// owner may give when a call under this grant is held, e.g.
+	// ["return_first", "proof_first"]. The agent reads the chosen one.
+	NextSteps []string `json:"next_steps,omitempty"`
+	// Opens are the categories the owner opens on this action (K4):
+	// [{"class":"irreversible","argument":"status","value":"finalize"}].
+	Opens []CardOpening `json:"opens,omitempty"`
+	// Purchase is how a purchase under this grant is decided (Thune):
+	// {"mode":"within_limits","currency":"EUR","per_purchase":5000,...}.
+	Purchase *CardPurchase `json:"purchase,omitempty"`
+}
+
+// CardPerAction caps one call: sum(<parameter>) at most Max.
+type CardPerAction struct {
+	Quantity string `json:"quantity"`
+	Max      int64  `json:"max"`
+}
+
+// CardAggregate is a total over a window: count or sum(<parameter>), at most Limit.
+type CardAggregate struct {
+	Quantity string `json:"quantity"`
+	Limit    int64  `json:"limit"`
+	Window   string `json:"window"`
+	Measure  string `json:"measure,omitempty"`
+	// Per names a string parameter: the limit is for each of its values
+	// apart ("1 a week per invoice"). Empty is one limit for every call.
+	Per string `json:"per,omitempty"`
+}
+
+// CardOpening is a category the owner opens on an action (money, delete, irreversible), maybe for one argument value.
+type CardOpening struct {
+	Class    string `json:"class"`
+	Argument string `json:"argument,omitempty"`
+	Value    string `json:"value,omitempty"`
+}
+
+// CardPurchase is a grant's purchase rule as a Card body carries it,
+// amounts in the currency's minor units.
+type CardPurchase struct {
+	Mode        string         `json:"mode"`
+	Currency    string         `json:"currency"`
+	PerPurchase int64          `json:"per_purchase,omitempty"`
+	PerDay      int64          `json:"per_day,omitempty"`
+	PerHour     int            `json:"purchases_per_hour,omitempty"`
+	PerDayCount int            `json:"purchases_per_day,omitempty"`
+	Categories  []string       `json:"categories,omitempty"`
+	PriceRule   *CardPriceRule `json:"price_rule,omitempty"`
+}
+
+type CardPriceRule struct {
+	UpTo int64    `json:"up_to"`
+	For  []string `json:"for"`
+}
+
+// CardResources limits a grant to the named values of one string parameter.
+type CardResources struct {
+	Parameter string   `json:"parameter"`
+	Values    []string `json:"values"`
+}

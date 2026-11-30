@@ -22,7 +22,7 @@ var downloadIT = downloadWords{
 	AvailableSHA:     "SHA-256:",
 	CheckHow:         "Prima di aprirlo, verifica che lo SHA-256 del file corrisponda a questo.",
 	DownloadFor:      "Scarica per %s",
-	WindowsSigning:   "In arrivo, appena il suo programma di installazione sarà firmato.",
+	UnsignedWindows:  "Questa beta non è ancora firmata. Windows potrebbe indicare un autore sconosciuto: scegli «Ulteriori informazioni», poi «Esegui comunque». Seguirà una versione firmata.",
 	NotarizedMac:     "Firmata con il Developer ID di Apple e autenticata da Apple.",
 	Libfido2Linux:    "Per approvare con una chiave di sicurezza, Linux richiede libfido2. Senza di essa, consulti su questo computer e approvi sul telefono.",
 	UpgradeLinux:     "Usavi già tafs su questo computer? Per approvare con una chiave di sicurezza, scegli «Esci» in «Account», poi aggiungi di nuovo questo computer dal telefono con la chiave inserita.",

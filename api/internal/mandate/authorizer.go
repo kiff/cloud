@@ -262,6 +262,21 @@ func (a *Authorizer) decide(ctx context.Context, tx CardTx, ms []Mandate, tenant
 			return Decision{}, fmt.Errorf("%w: exception for proposal %s: %v", ErrUsageUnavailable, proposalID, err)
 		}
 	}
+	// Refused before it could be sent (the gateway read the invoice again on
+	// the approved retry and refused it): nothing is drawn or held, and a
+	// hold still open for this call is closed with that reason, so the owner
+	// isn't left with a hold that can lead to nothing.
+	if req.RefusedBeforeSend != "" {
+		if found && ex.Matches(req) && (ex.Status == ExceptionHeld || ex.Status == ExceptionApproved) && !ex.Expired(now) {
+			resolve(&ex, ExceptionInvalidated, "", now)
+			ex.Reason = ReasonRefusedBeforeSend
+			if err := tx.SaveException(ctx, ex); err != nil {
+				return Decision{}, fmt.Errorf("%w: %v", ErrUsageUnavailable, err)
+			}
+		}
+		return Decision{Outcome: OutcomeRefusedBeforeSend, ExceptionID: ex.ID,
+			Reason: "refused before it could be sent (" + req.RefusedBeforeSend + "); nothing was authorized"}, nil
+	}
 	if found {
 		if !ex.Matches(req) {
 			return proposalReusedForException(proposalID), nil
@@ -272,6 +287,21 @@ func (a *Authorizer) decide(ctx context.Context, tx CardTx, ms []Mandate, tenant
 		// withdrawn.
 		if ex.Withdrawn() {
 			return withdrawnDecision(ex), nil
+		}
+		// Asked about one invoice, answered (or not yet) for it: if what the
+		// gateway reads now differs (a draft edited after the hold), the
+		// answer doesn't apply. The call ends unsent, for good; a new call
+		// is held anew with what it says now.
+		if ex.AskChanged() {
+			return askChangedDecision(ex), nil
+		}
+		if (ex.Status == ExceptionHeld || ex.Status == ExceptionApproved) && askValuesDiffer(ex, req) {
+			resolve(&ex, ExceptionInvalidated, "", now)
+			ex.Reason = ReasonAskChanged
+			if err := tx.SaveException(ctx, ex); err != nil {
+				return Decision{}, fmt.Errorf("%w: %v", ErrUsageUnavailable, err)
+			}
+			return askChangedDecision(ex), nil
 		}
 		if ex.Status == ExceptionApproved && ex.AccountingVersion == 0 {
 			requireFreshConsent(&ex)
@@ -619,6 +649,12 @@ func redeemedDecision(ex Exception) Decision {
 		Reason: "approved once by the card's owner, outside the card; the card's balance is unchanged"}
 }
 
+// askChangedDecision is a call whose ask's facts changed after its hold.
+func askChangedDecision(e Exception) Decision {
+	return Decision{Outcome: OutcomeAskChanged, ExceptionID: e.ID, Breaches: e.Breaches,
+		Reason: "what the owner was asked about changed before this call was sent, so their answer doesn't apply; nothing was authorized"}
+}
+
 // withdrawnDecision is a retry of a call its agent withdrew.
 func withdrawnDecision(e Exception) Decision {
 	return Decision{Outcome: OutcomeWithdrawn, ExceptionID: e.ID, Breaches: e.Breaches,
@@ -746,6 +782,9 @@ func ownerAskWhy(req Request) string {
 // ask each call, the breach a count total of 0 makes, with the request's
 // reason (Request.OwnerAsk): approving it is approving this call only, and
 // a Card set to refuse refuses it. The breach keeps the request's code.
+// An ask with values (an invoice's: Request.OwnerAskValues) also words the
+// Card's own ask-each-call breach, so the owner reads what they approve
+// however the Card asks.
 func withOwnerAsk(bs []Breach, ms []Mandate, req Request, now time.Time) []Breach {
 	count := Quantity{Kind: KindCount}
 	for _, m := range ms {
@@ -753,15 +792,18 @@ func withOwnerAsk(bs []Breach, ms []Mandate, req Request, now time.Time) []Breac
 			continue
 		}
 		asks := false
-		for _, b := range bs {
+		for i, b := range bs {
 			if b.MandateID == m.ID && askEachCall(b) && b.Quantity.Key() == count.Key() {
 				asks = true
+				if len(req.OwnerAskValues) > 0 && b.OwnerAsk == "" {
+					bs[i].Reason, bs[i].OwnerAsk, bs[i].OwnerAskValues = ownerAskWhy(req), req.OwnerAsk, req.OwnerAskValues
+				}
 				break
 			}
 		}
 		if !asks {
 			bs = append(bs, Breach{MandateID: m.ID, Outcome: OutcomeLimitReached, Quantity: count,
-				Limit: 0, Draw: 1, Reason: ownerAskWhy(req), OwnerAsk: req.OwnerAsk})
+				Limit: 0, Draw: 1, Reason: ownerAskWhy(req), OwnerAsk: req.OwnerAsk, OwnerAskValues: req.OwnerAskValues})
 		}
 	}
 	return bs

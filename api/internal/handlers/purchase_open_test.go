@@ -6,10 +6,13 @@ import (
 	"crypto/elliptic"
 	"crypto/rand"
 	"crypto/sha256"
+	"crypto/x509"
 	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	"io"
 	"log/slog"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -56,8 +59,8 @@ func signUnder(t *testing.T, key *ecdsa.PrivateKey, label string, body map[strin
 	return out
 }
 
-func checkoutVerifier(k *ecdsa.PublicKey) func(json.RawMessage, string) bool {
-	return func(b json.RawMessage, s string) bool { return verifyLabel(k, planqueCheckoutLabel, b, s) }
+func checkoutVerifier(k *ecdsa.PublicKey) func(string, json.RawMessage, string) bool {
+	return func(label string, b json.RawMessage, s string) bool { return verifyLabel(k, label, b, s) }
 }
 
 // A checkout block counts only under planque's checkout label, as signed:
@@ -68,10 +71,10 @@ func checkoutVerifier(k *ecdsa.PublicKey) func(json.RawMessage, string) bool {
 func TestACheckoutBlockIsReadOnlyUnderItsOwnLabel(t *testing.T) {
 	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	body := checkoutBody("t1", "op-pay", nil)
-	if _, why := checkoutBlockOf(signUnder(t, key, planqueCheckoutLabel, body), checkoutVerifier(&key.PublicKey)); why != "" {
+	if _, why := checkoutBlockOf(signUnder(t, key, planqueCheckoutLabel, body), checkoutVerifier(&key.PublicKey), false); why != "" {
 		t.Fatalf("a good block: %s", why)
 	}
-	if _, why := checkoutBlockOf(signUnder(t, key, planqueDescribeLabel, body), checkoutVerifier(&key.PublicKey)); why == "" {
+	if _, why := checkoutBlockOf(signUnder(t, key, planqueDescribeLabel, body), checkoutVerifier(&key.PublicKey), false); why == "" {
 		t.Fatal("a block signed as a describe read as a checkout")
 	}
 	describe := testBlock(t, key, "t1", "p-1", nil)
@@ -84,20 +87,36 @@ func TestACheckoutBlockIsReadOnlyUnderItsOwnLabel(t *testing.T) {
 	}
 	signed := signUnder(t, key, planqueCheckoutLabel, body)
 	tampered := strings.Replace(string(signed), `"84.20"`, `"8.42"`, 1)
-	if _, why := checkoutBlockOf(json.RawMessage(tampered), checkoutVerifier(&key.PublicKey)); why == "" {
+	if _, why := checkoutBlockOf(json.RawMessage(tampered), checkoutVerifier(&key.PublicKey), false); why == "" {
 		t.Fatal("a tampered block read")
 	}
 	extra := checkoutBody("t1", "op-pay", func(b map[string]any) { b["cap"] = 999999 })
-	if _, why := checkoutBlockOf(signUnder(t, key, planqueCheckoutLabel, extra), checkoutVerifier(&key.PublicKey)); why == "" {
+	if _, why := checkoutBlockOf(signUnder(t, key, planqueCheckoutLabel, extra), checkoutVerifier(&key.PublicKey), false); why == "" {
 		t.Fatal("a block with a field KIFF doesn't know read")
 	}
 }
 
 type fakeOpener struct {
-	rows    map[string]purchase.Row
-	decided *purchase.Decision
-	held    string
-	decide  error
+	rows     map[string]purchase.Row
+	checkout map[string]json.RawMessage
+	decided  *purchase.Decision
+	held     string
+	decide   error
+	nonces   map[string]string
+	refused  string
+}
+
+// OverCard holds the per-purchase limit as the store does; the counts and the
+// day's room are the store's own tests.
+func (f *fakeOpener) OverCard(_ context.Context, c purchase.Case, l purchase.Limits) error {
+	if l.PerPurchase > 0 && c.Price.Max > l.PerPurchase {
+		return fmt.Errorf("%w: over the Card's per-purchase limit", purchase.ErrOverCard)
+	}
+	return nil
+}
+func (f *fakeOpener) Refuse(_ context.Context, _, caseID string, _ int, _ string) error {
+	f.refused = caseID
+	return nil
 }
 
 func (f *fakeOpener) OpenOnce(_ context.Context, c purchase.Case) (purchase.Row, error) {
@@ -128,6 +147,26 @@ func (f *fakeOpener) Hold(_ context.Context, _, _ string, _ int, exceptionID str
 }
 func (f *fakeOpener) Latest(_ context.Context, _, caseID string) (purchase.Row, error) {
 	return f.rows[caseID], nil
+}
+func (f *fakeOpener) KeepOpening(_ context.Context, _, caseID string, _ int, checkout json.RawMessage, _ purchase.PayPage) error {
+	if f.checkout == nil {
+		f.checkout = map[string]json.RawMessage{}
+	}
+	if _, ok := f.checkout[caseID]; !ok {
+		f.checkout[caseID] = checkout
+	}
+	return nil
+}
+
+func (f *fakeOpener) TakeNonce(_ context.Context, _, nonce, op string) error {
+	if f.nonces == nil {
+		f.nonces = map[string]string{}
+	}
+	if held, ok := f.nonces[nonce]; ok && held != op {
+		return purchase.ErrNonceTaken
+	}
+	f.nonces[nonce] = op
+	return nil
 }
 
 type fakeRules struct{ rule *mandate.PurchaseRule }
@@ -197,6 +236,27 @@ func TestAPayOpensItsCaseFromTheCheckout(t *testing.T) {
 		t.Fatalf("outside the limits is the owner's: %+v", o)
 	}
 
+	// The Card is the ceiling in every mode: a pay over its per-purchase limit
+	// is refused at once and its case ended, asked each time or within limits,
+	// never held for an approval that couldn't let it through.
+	for _, mode := range []string{mandate.PurchaseAskEachTime, mandate.PurchaseWithinLimits} {
+		small := *within
+		small.Mode, small.PerPurchase = mode, 5000
+		h, f = rig(&small, false)
+		o, resp, stop := h.openPurchase(context.Background(), id, prop, pay(aud), block)
+		if !stop || o != nil || (len(resp.Reasons) != 1 || resp.Reasons[0] != reasonPurchaseOverCard) || !strings.Contains(resp.Message, "over the Card's per-purchase limit") ||
+			f.refused != purchase.CaseIDFor("t1", "op-pay") || f.decided != nil {
+			t.Fatalf("%s, over the Card: %+v %+v refused %q", mode, o, resp, f.refused)
+		}
+	}
+	// Within limits, another purchase can take the Card's room between the
+	// check and the decision: refused the same way.
+	h, f = rig(within, false)
+	f.decide = fmt.Errorf("%w: over the Card's purchases a day", purchase.ErrOverCard)
+	if o, resp, stop := h.openPurchase(context.Background(), id, prop, pay(aud), block); !stop || o != nil || (len(resp.Reasons) != 1 || resp.Reasons[0] != reasonPurchaseOverCard) || f.refused == "" {
+		t.Fatalf("over the Card at the decision: %+v %+v", o, resp)
+	}
+
 	for name, c := range map[string]struct {
 		rule     *mandate.PurchaseRule
 		cardFill bool
@@ -262,5 +322,237 @@ func TestADescribeIsNoPay(t *testing.T) {
 	// A pay whose arguments name a describe is still a pay.
 	if !isPay(describe, "tc-1") {
 		t.Fatal("a pay passed as a describe")
+	}
+}
+
+// A block is read only under the label planque signed it with, and says that label: a v1 block never passes signed as
+// v2, nor a v2 block signed as v1. Once planque signs only v2, a v1 block isn't read at all.
+// Category: authority
+// Attack: a pay carries a v1 block re-labelled as v2 (or the reverse), or an old v1 block after v2 is required
+func TestACheckoutBlockIsReadUnderTheLabelItWasSignedWith(t *testing.T) {
+	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	verify := checkoutVerifier(&key.PublicKey)
+	v1 := checkoutBody("t1", "op-pay", nil)
+	exp := time.Now().UTC().Add(10 * time.Minute).Format(time.RFC3339)
+	v2 := checkoutBody("t1", "op-pay", func(b map[string]any) {
+		b["v"], b["total_minor"], b["scale"], b["site_domain"], b["expires"], b["nonce"] = planqueCheckoutLabelV2, 8420, 2, "papeterie-lumiere.example", exp, "AAECAwQFBgcICQoLDA0ODw"
+	})
+	if b, why := checkoutBlockOf(signUnder(t, key, planqueCheckoutLabelV2, v2), verify, false); why != "" || b.V != planqueCheckoutLabelV2 || b.TotalMinor == nil || *b.TotalMinor != 8420 {
+		t.Fatalf("a v2 block signed as v2: %q %+v", why, b)
+	}
+	if b, why := checkoutBlockOf(signUnder(t, key, planqueCheckoutLabel, v1), verify, false); why != "" || b.V != planqueCheckoutLabel {
+		t.Fatalf("a v1 block signed as v1: %q", why)
+	}
+	for name, raw := range map[string]json.RawMessage{
+		"a v2 block signed as v1": signUnder(t, key, planqueCheckoutLabel, v2),
+		"a v1 block signed as v2": signUnder(t, key, planqueCheckoutLabelV2, v1),
+	} {
+		if _, why := checkoutBlockOf(raw, verify, false); why == "" {
+			t.Errorf("%s read", name)
+		}
+	}
+	// v2 only: a v1 block isn't read, a v2 one is.
+	if _, why := checkoutBlockOf(signUnder(t, key, planqueCheckoutLabel, v1), verify, true); why == "" {
+		t.Error("a v1 block read once only v2 counts")
+	}
+	if _, why := checkoutBlockOf(signUnder(t, key, planqueCheckoutLabelV2, v2), verify, true); why != "" {
+		t.Errorf("a v2 block once only v2 counts: %s", why)
+	}
+}
+
+// A v2 block's nonce is taken when its pay is released, within the Card's limits or once the owner approved it, and
+// never while it's held: the same pay may show it again, a block for another pay carrying the same nonce never.
+// Category: authority
+// Attack: a nonce planque issued for one pay comes back on another pay's block; or the owner's approval of a held pay
+// is refused as a replay of its own block
+func TestAV2NonceIsTakenWhenItsPayIsReleased(t *testing.T) {
+	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	id := auth.Identity{Tenant: "t1", Subject: "agt_buy"}
+	within := &mandate.PurchaseRule{Mode: mandate.PurchaseWithinLimits, Currency: "EUR", PerPurchase: 10000, PerDay: 50000, PerHour: 3, PerDayCount: 5,
+		Categories: []string{"stationery_office_supplies_printing_and_writing_paper"}}
+	ask := *within
+	ask.Mode = mandate.PurchaseAskEachTime
+	exp := time.Now().UTC().Add(10 * time.Minute).Format(time.RFC3339)
+	v2 := func(op string) json.RawMessage {
+		return signUnder(t, key, planqueCheckoutLabelV2, checkoutBody("t1", op, func(b map[string]any) {
+			b["v"], b["total_minor"], b["scale"], b["site_domain"], b["expires"], b["nonce"] = planqueCheckoutLabelV2, 8420, 2, "papeterie-lumiere.example", exp, "AAECAwQFBgcICQoLDA0ODw"
+		}))
+	}
+	pay := &permit.Request{Tool: purchase.ToolBrowsePay, Audience: "https://planque.example/mcp/t1/g_web",
+		Arguments: json.RawMessage(`{"url":"https://papeterie-lumiere.example/checkout","ref":"c7","planque_op":"op-pay"}`),
+		Pins:      []permit.Pin{{Path: pinCheckoutTotal, Value: "8420"}, {Path: pinCheckoutCurrency, Value: "EUR"}}}
+	f := &fakeOpener{rows: map[string]purchase.Row{}}
+	h := &ProposalsHandler{logger: slog.New(slog.NewTextHandler(io.Discard, nil)), tenants: noRuntime{},
+		purchaseOpening: &purchaseOpening{cases: f, rules: fakeRules{within}, verify: checkoutVerifier(&key.PublicKey)}}
+	prop := func(op string) kiffproposal.ActionProposal {
+		return kiffproposal.ActionProposal{ID: op, ActorID: "agt_buy", ActionName: "browse_pay_web"}
+	}
+	// Within the Card's limits: released, so the nonce is this pay's; the same pay again still is.
+	if o, resp, stop := h.openPurchase(context.Background(), id, prop("op-a"), pay, v2("op-a")); stop || o == nil || !o.decided || f.nonces["AAECAwQFBgcICQoLDA0ODw"] != "op-a" {
+		t.Fatalf("released within limits: %+v %+v %v", o, resp, f.nonces)
+	}
+	if _, resp, stop := h.openPurchase(context.Background(), id, prop("op-a"), pay, v2("op-a")); stop {
+		t.Fatalf("the same pay again: %+v", resp)
+	}
+	// Another pay's block with the same nonce: refused, nothing bought.
+	if o, resp, stop := h.openPurchase(context.Background(), id, prop("op-b"), pay, v2("op-b")); !stop || o != nil || resp.Reasons[0] != reasonPurchaseCheckout {
+		t.Fatalf("a nonce on another pay: %v %+v", stop, resp)
+	}
+
+	// Asked each time: held, the nonce isn't taken; once approved, the same pay takes it.
+	f = &fakeOpener{rows: map[string]purchase.Row{}}
+	h.purchaseOpening = &purchaseOpening{cases: f, rules: fakeRules{&ask}, verify: checkoutVerifier(&key.PublicKey)}
+	o, _, stop := h.openPurchase(context.Background(), id, prop("op-c"), pay, v2("op-c"))
+	if stop || o.decided || len(f.nonces) != 0 {
+		t.Fatalf("held: %+v %v", o, f.nonces)
+	}
+	r := f.rows[o.row.Case.CaseID]
+	r.State = purchase.StateApproved
+	f.rows[o.row.Case.CaseID] = r
+	if o, resp, stop := h.openPurchase(context.Background(), id, prop("op-c"), pay, v2("op-c")); stop || !o.decided || f.nonces["AAECAwQFBgcICQoLDA0ODw"] != "op-c" {
+		t.Fatalf("approved, then released: %+v %+v %v", o, resp, f.nonces)
+	}
+	// Released late: the gateway described the pay again on a fresh read, with a new nonce. The same total is
+	// released and takes it; a total the page changed since the owner approved is refused, nothing bought.
+	again := func(edit func(map[string]any)) json.RawMessage {
+		return signUnder(t, key, planqueCheckoutLabelV2, checkoutBody("t1", "op-c", func(b map[string]any) {
+			b["v"], b["total_minor"], b["scale"], b["site_domain"], b["expires"], b["nonce"] = planqueCheckoutLabelV2, 8420, 2, "papeterie-lumiere.example", exp, "BBECAwQFBgcICQoLDA0ODw"
+			if edit != nil {
+				edit(b)
+			}
+		}))
+	}
+	if o, resp, stop := h.openPurchase(context.Background(), id, prop("op-c"), pay, again(nil)); stop || !o.decided || f.nonces["BBECAwQFBgcICQoLDA0ODw"] != "op-c" {
+		t.Fatalf("released late, the page unchanged: %+v %+v %v", o, resp, f.nonces)
+	}
+	moved := again(func(b map[string]any) { b["shipping"], b["total"], b["total_minor"] = "10.50", "85.20", 8520 })
+	morePins := *pay
+	morePins.Pins = []permit.Pin{{Path: pinCheckoutTotal, Value: "8520"}, {Path: pinCheckoutCurrency, Value: "EUR"}}
+	if o, resp, stop := h.openPurchase(context.Background(), id, prop("op-c"), &morePins, moved); !stop || o != nil || resp.Reasons[0] != reasonPurchaseTotalChanged {
+		t.Fatalf("released late, the total changed: %v %+v", stop, resp)
+	}
+}
+
+// A v2 pay's permit carries the amount it pays, as the gateway pinned it from the block: the case's total and currency,
+// exactly, each once, or nothing is bought.
+// Category: authority
+// Attack: a pay's permit pins another amount than the checkout's, so the relay would check the page against it
+func TestAV2PayPermitPinsItsCheckoutsAmount(t *testing.T) {
+	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	id := auth.Identity{Tenant: "t1", Subject: "agt_buy"}
+	rule := &mandate.PurchaseRule{Mode: mandate.PurchaseAskEachTime, Currency: "EUR", Categories: []string{"stationery_office_supplies_printing_and_writing_paper"}}
+	exp := time.Now().UTC().Add(10 * time.Minute).Format(time.RFC3339)
+	block := signUnder(t, key, planqueCheckoutLabelV2, checkoutBody("t1", "op-pay", func(b map[string]any) {
+		b["v"], b["total_minor"], b["scale"], b["site_domain"], b["expires"], b["nonce"] = planqueCheckoutLabelV2, 8420, 2, "papeterie-lumiere.example", exp, "AAECAwQFBgcICQoLDA0ODw"
+	}))
+	prop := kiffproposal.ActionProposal{ID: "op-pay", ActorID: "agt_buy", ActionName: "browse_pay_web"}
+	pay := func(pins ...permit.Pin) *permit.Request {
+		return &permit.Request{Tool: purchase.ToolBrowsePay, Audience: "https://planque.example/mcp/t1/g_web",
+			Arguments: json.RawMessage(`{"url":"https://papeterie-lumiere.example/checkout","ref":"c7","planque_op":"op-pay"}`), Pins: pins}
+	}
+	open := func(p *permit.Request) (bool, proposalResponse) {
+		f := &fakeOpener{rows: map[string]purchase.Row{}}
+		h := &ProposalsHandler{logger: slog.New(slog.NewTextHandler(io.Discard, nil)), tenants: noRuntime{},
+			purchaseOpening: &purchaseOpening{cases: f, rules: fakeRules{rule}, verify: checkoutVerifier(&key.PublicKey)}}
+		_, resp, stop := h.openPurchase(context.Background(), id, prop, p, block)
+		return stop, resp
+	}
+	total, cur := permit.Pin{Path: pinCheckoutTotal, Value: "8420"}, permit.Pin{Path: pinCheckoutCurrency, Value: "EUR"}
+	if stop, resp := open(pay(total, cur)); stop {
+		t.Fatalf("the checkout's own amount pinned: %+v", resp)
+	}
+	for name, p := range map[string]*permit.Request{
+		"no pins":              pay(),
+		"another total":        pay(permit.Pin{Path: pinCheckoutTotal, Value: "842"}, cur),
+		"another currency":     pay(total, permit.Pin{Path: pinCheckoutCurrency, Value: "USD"}),
+		"a total not a string": pay(permit.Pin{Path: pinCheckoutTotal, Value: true}, cur),
+		"no currency":          pay(total),
+	} {
+		if stop, resp := open(p); !stop || len(resp.Reasons) != 1 || resp.Reasons[0] != reasonPurchaseCheckout {
+			t.Errorf("%s: %v %+v", name, stop, resp)
+		}
+	}
+}
+
+// planque's v2 vector (internal/purchase/testdata/checkout-v2.json, byte for byte planque's own): its block's signed
+// bytes are KIFF's canonical form, it verifies under planque's v2 label and holds for its pay; each refused block,
+// signed validly, is refused by KIFF for its own fault, and a v1 block isn't read once only v2 counts.
+// Category: authority
+// Attack: a block planque signed validly but with a fault of its own (a scale, an expiry, a nonce, a domain, a page, a
+// decimal total) counts a browser pay
+func TestPlanquesV2VectorIsReadAsPlanqueSignsIt(t *testing.T) {
+	raw, err := os.ReadFile("../purchase/testdata/checkout-v2.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var v struct {
+		Label    string    `json:"label"`
+		SPKI     string    `json:"spki"`
+		Now      time.Time `json:"now"`
+		Pay      struct{ Tenant, Op, Grant, URL, Ref string }
+		Block    json.RawMessage `json:"block"`
+		Sig      string          `json:"sig"`
+		BytesB64 string          `json:"bytes_b64"`
+		Refused  []struct {
+			Name  string          `json:"name"`
+			Label string          `json:"label"`
+			Block json.RawMessage `json:"block"`
+			Sig   string          `json:"sig"`
+		} `json:"refused"`
+	}
+	if err := json.Unmarshal(raw, &v); err != nil {
+		t.Fatal(err)
+	}
+	der, _ := base64.RawURLEncoding.DecodeString(v.SPKI)
+	pub, err := x509.ParsePKIXPublicKey(der)
+	if err != nil {
+		t.Fatal(err)
+	}
+	key := pub.(*ecdsa.PublicKey)
+	verify := func(label string, b json.RawMessage, s string) bool { return verifyLabel(key, label, b, s) }
+	canon, err := permit.Canonicalize(v.Block)
+	if err != nil {
+		t.Fatal(err)
+	}
+	signed, _ := base64.StdEncoding.DecodeString(v.BytesB64)
+	if string(signed) != v.Label+"\x00"+string(canon) {
+		t.Fatalf("KIFF's canonical bytes aren't planque's:\n%q\n%q", signed, v.Label+"\x00"+string(canon))
+	}
+	travel := func(block json.RawMessage, sig string) json.RawMessage {
+		out, _ := json.Marshal(map[string]any{"block": block, "sig": sig})
+		return out
+	}
+	args, _ := json.Marshal(map[string]string{"url": v.Pay.URL, "ref": v.Pay.Ref})
+	b, why := checkoutBlockOf(travel(v.Block, v.Sig), verify, true)
+	if why != "" || b.Check(v.Pay.Tenant, v.Pay.Op, v.Now) != nil || !samePage(args, b) || b.Grant != v.Pay.Grant {
+		t.Fatalf("the vector's block: %q %v", why, b.Check(v.Pay.Tenant, v.Pay.Op, v.Now))
+	}
+	// Exactly as signed, merchant and delivery address included, it opens a case: its lines add up to its total (a
+	// line's price is the line's total), and it's counted by total_minor.
+	c, err := purchase.FromCheckout(purchase.Opening{Tenant: v.Pay.Tenant, Agent: "agt_vector", Checkout: b.URL, Request: b.Ref,
+		Payer: purchase.Payer{Kind: "account", ID: v.Pay.Tenant}}, b.Read(), purchase.CardRule{Card: purchase.CardRef{ID: "card", Version: 1},
+		Mode: "ask_each_time", Categories: []string{"stationery_stores_office_and_school_supply_stores"}})
+	if err != nil || b.TotalMinor == nil || c.Price.Total != *b.TotalMinor {
+		t.Fatalf("the vector's block opens no case: %v %+v", err, c.Price)
+	}
+	for _, r := range v.Refused {
+		// Refused with v1 still read too: the label binding holds on its own, not only through v2-only.
+		for _, v2Only := range []bool{true, false} {
+			b, why := checkoutBlockOf(travel(r.Block, r.Sig), verify, v2Only)
+			if why != "" {
+				continue
+			}
+			if r.Name == "v1_decimal_total" && !v2Only {
+				// A v1 block on Thune's path while v1 is still read: v2-only is what refuses it.
+				continue
+			}
+			if err := b.Check(v.Pay.Tenant, v.Pay.Op, v.Now); err == nil && samePage(args, b) {
+				t.Errorf("%s (v2 only %v): read and held", r.Name, v2Only)
+			}
+		}
+		// Each is planque's valid signature under its own label: the refusal is KIFF's, never a bad signature.
+		if !verify(r.Label, r.Block, r.Sig) {
+			t.Errorf("%s: its signature doesn't hold under %s", r.Name, r.Label)
+		}
 	}
 }

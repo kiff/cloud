@@ -1,0 +1,165 @@
+package e2e
+
+import (
+	"bytes"
+	"context"
+	"crypto/rand"
+	"encoding/base64"
+	"encoding/json"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/kiff/cloud/api/internal/testdb"
+	"github.com/kiff/cloud/contract"
+)
+
+// Every case of the Card contract on the binaries KIFF ships: its registration
+// cases are connected through the gateway first (as a connector sends them),
+// then the case's Card goes to the API as a runtime's draft, and KIFF answers
+// as the case says. So a registration KIFF accepts but whose tools no Card can
+// name fails here, and so does a Card shape a drafter sends that KIFF refuses.
+func TestTheCardContract(t *testing.T) {
+	if os.Getenv("KIFF_E2E") != "1" {
+		t.Skip("set KIFF_E2E=1 (and KIFF_TEST_POSTGRES_URL) to run the end-to-end test")
+	}
+	dbURL := testdb.URL(t)
+	if dbURL == "" {
+		t.Skip("set " + testdb.EnvVar)
+	}
+	regs, err := contract.Vectors()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cards, err := contract.CardVectors()
+	if err != nil {
+		t.Fatal(err)
+	}
+	byID := map[string]contract.Vector{}
+	for _, r := range regs {
+		byID[r.ID] = r
+	}
+	// The stand-in relay lists every tool the cards' registrations need.
+	var tools []contract.Tool
+	needed := map[string]bool{}
+	for _, c := range cards {
+		for _, id := range c.On {
+			r, ok := byID[id]
+			if !ok || r.Want.Status != http.StatusCreated {
+				t.Fatalf("card %s sits on %q, which isn't an accepted registration case", c.ID, id)
+			}
+			if !needed[id] {
+				needed[id] = true
+				tools = append(tools, r.Tools...)
+			}
+		}
+	}
+	toolsFile := filepath.Join(t.TempDir(), "tools.json")
+	b, _ := json.Marshal(tools)
+	if err := os.WriteFile(toolsFile, b, 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	ctx := context.Background()
+	root, _ := filepath.Abs("../../..")
+	bins := t.TempDir()
+	apiBin := build(t, bins, filepath.Join(root, "api"), "cmd/api")
+	gwBin := build(t, bins, filepath.Join(root, "gateway"), "cmd/gateway")
+	toolBin := build(t, bins, filepath.Join(root, "gateway"), "cmd/testtool")
+	_, tenantID := newTenant(t, ctx, dbURL)
+	owner := "e2e-owner-" + strings.ToLower(tenantID)
+	relay := freeAddr(t)
+	start(t, toolBin, nil, "http://"+relay+"/calls", "-addr", relay, "-tools", toolsFile)
+	relayURL := "http://" + relay + "/mcp/" + tenantID + "/grt_contract"
+	apiAddr, gwAddr := freeAddr(t), freeAddr(t)
+	start(t, apiBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_AUTH_PROVIDER=stub", "KIFF_STUB_SUBJECTS=" + owner, "KIFF_DEMO_TENANT_ID=" + tenantID,
+		"KIFF_PERMIT_SIGNING_KEY=e2e-1:" + seed(), "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_LOG_FORMAT=text"}, "http://"+apiAddr+"/healthz", "-addr", apiAddr)
+	start(t, gwBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_GATEWAY_CREDENTIAL_KEYS=e2e:" + base64.StdEncoding.EncodeToString(func() []byte { b := make([]byte, 32); _, _ = rand.Read(b); return b }()), "KIFF_API_URL=http://" + apiAddr,
+		"KIFF_GATEWAY_ALLOW_PRIVATE_TOOLS=true", "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_LOG_FORMAT=text"}, "http://"+gwAddr+"/healthz", "-addr", gwAddr)
+	api, gw := "http://"+apiAddr, "http://"+gwAddr
+	key := func(body map[string]any) string {
+		code, out := call(t, http.MethodPost, api+"/v1/keys", owner, body)
+		if code != http.StatusCreated && code != http.StatusOK {
+			t.Fatalf("mint key %v: %d %v", body, code, out)
+		}
+		return out["plaintext"].(string)
+	}
+	connector := key(map[string]any{"label": "relay", "roles": []string{"connector"}})
+	setup := key(map[string]any{"label": "setup", "agent_id": "agt_setup", "roles": []string{"setup_reader"}})
+
+	for id := range needed {
+		r := byID[id]
+		bearer := connector
+		if r.Caller != "connector" {
+			bearer = owner
+		}
+		var req map[string]any
+		if err := json.Unmarshal(bytes.ReplaceAll(r.Request, []byte("{server}"), []byte(relayURL)), &req); err != nil {
+			t.Fatal(err)
+		}
+		if code, out := call(t, http.MethodPost, gw+"/v1/connections", bearer, req); code != http.StatusCreated {
+			t.Fatalf("connect %s: %d %v", id, code, out)
+		}
+	}
+	for _, c := range cards {
+		t.Run(c.ID, func(t *testing.T) {
+			var card map[string]any
+			if err := json.Unmarshal(c.Card, &card); err != nil {
+				t.Fatal(err)
+			}
+			code, out := call(t, http.MethodPost, api+"/v1/me/agent-drafts", setup, map[string]any{"agent_id": card["subject"], "label": c.ID, "cards": []any{card}})
+			msg, _ := out["error"].(string)
+			switch {
+			case code != c.Want.Status:
+				t.Fatalf("answered %d %v, want %d %q", code, out, c.Want.Status, c.Want.Error)
+			case c.Want.Status != http.StatusCreated && msg != c.Want.Error:
+				t.Fatalf("error %q, want %q", msg, c.Want.Error)
+			}
+		})
+	}
+
+	// A generic path's amount sits inside the call (amount_path, no amount_argument): KIFF settles the argument from the
+	// path at registration, so the Card's sum(amount) limits read the call's real amount, never 0. Issued and called
+	// through the gateway: a charge under the Card's €50 a call reaches the tool, one over it doesn't.
+	t.Run("generic_path_amount_binds", func(t *testing.T) {
+		var gp map[string]any
+		for _, c := range cards {
+			if c.ID == "generic_path_tool" {
+				_ = json.Unmarshal(c.Card, &gp)
+			}
+		}
+		if gp == nil {
+			t.Fatal("no generic_path_tool case")
+		}
+		gp["id"] = "card-generic-path-issued"
+		if code, out := call(t, http.MethodPost, api+"/v1/me/mandates", owner, gp); code != http.StatusCreated && code != http.StatusOK {
+			t.Fatalf("issue the Card: %d %v", code, out)
+		}
+		agentKey := key(map[string]any{"label": "agent", "agent_id": gp["subject"], "roles": []string{"gateway_agent"}})
+		// KIFF's own word on each call (the result's dev.kiff/call): sent, or not. The stand-in relay has no create_charge
+		// of its own, so what it answers after a sent call is its error, never KIFF's decision.
+		charge := func(cents int, op string) (string, string) {
+			code, out := call(t, http.MethodPost, gw+"/mcp", agentKey, map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+				"params": map[string]any{"name": "example_create_charge", "arguments": map[string]any{
+					"parameters": map[string]any{"amount": cents, "customer": "cus_e2e"}, "idem": op}}})
+			res, _ := out["result"].(map[string]any)
+			if code != http.StatusOK || res == nil {
+				t.Fatalf("the call: %d %v", code, out)
+			}
+			raw, _ := json.Marshal(res)
+			meta, _ := res["_meta"].(map[string]any)
+			kiff, _ := meta["dev.kiff/call"].(map[string]any)
+			sent, _ := kiff["sent"].(string)
+			return sent, string(raw)
+		}
+		if sent, text := charge(1000, "op-under"); sent != "yes" {
+			t.Fatalf("€10 under the Card's €50 a call wasn't sent: %s", text)
+		}
+		// Held for the owner on the call's own amount, read from inside the call: the per-call limit is what stopped it.
+		if sent, text := charge(9999, "op-over"); sent == "yes" || !strings.Contains(text, "99.99 EUR is above the 50.00 EUR limit for one call") {
+			t.Fatalf("€99.99 over the Card's €50 a call: sent %q: %s", sent, text)
+		}
+	})
+}

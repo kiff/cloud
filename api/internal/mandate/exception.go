@@ -50,6 +50,16 @@ const (
 	// never re-decided.
 	OutcomeWithdrawn      Outcome = "withdrawn"
 	OutcomeApprovedNoRoom Outcome = "approved_no_room"
+	// OutcomeAskChanged: what the owner was asked about (an invoice's
+	// number, client or amount, as the gateway read it) changed before the
+	// call was sent. Their answer, given or not, doesn't apply to the new
+	// facts: nothing is authorized, and the same proposal is never
+	// re-decided. A new call is held anew, with the new facts.
+	OutcomeAskChanged Outcome = "ask_changed"
+	// OutcomeRefusedBeforeSend: the call was refused before it could be
+	// sent (Request.RefusedBeforeSend). Nothing is authorized, drawn or
+	// held, and a hold still open for it is closed.
+	OutcomeRefusedBeforeSend Outcome = "refused_before_send"
 	// OutcomeUnitMismatch: the call is in another unit than its Card
 	// counts (KindCardUnit). Nothing is authorized.
 	OutcomeUnitMismatch Outcome = "amount_unit_mismatch"
@@ -72,6 +82,38 @@ const (
 // hold is ExceptionInvalidated, like one whose Card was revoked: it stops
 // waiting and authorizes nothing.
 const ReasonWithdrawn = "withdrawn by its agent: the run that made the call was cancelled"
+
+// ReasonAskChanged is the reason on a hold whose ask's facts changed
+// before it was sent (OutcomeAskChanged).
+const ReasonAskChanged = "what the owner was asked about changed before the call was sent"
+
+// ReasonRefusedBeforeSend is the reason on a hold closed because its call
+// was refused before it could be sent (OutcomeRefusedBeforeSend).
+const ReasonRefusedBeforeSend = "the call was refused before it could be sent, so this hold can no longer lead to anything"
+
+// AskChanged reports whether the hold ended because its ask's facts changed.
+func (e Exception) AskChanged() bool {
+	return e.Status == ExceptionInvalidated && e.Reason == ReasonAskChanged
+}
+
+// askValuesDiffer reports whether req's ask values (Request.OwnerAskValues)
+// differ from the ones the hold was worded from. A hold worded from none
+// never differs: only an ask with values can change under its answer.
+func askValuesDiffer(e Exception, req Request) bool {
+	held := e.Request.OwnerAskValues
+	if len(held) == 0 {
+		return false
+	}
+	if len(req.OwnerAskValues) != len(held) {
+		return true
+	}
+	for k, v := range held {
+		if req.OwnerAskValues[k] != v {
+			return true
+		}
+	}
+	return false
+}
 
 // Withdrawn reports whether the hold's agent withdrew it.
 func (e Exception) Withdrawn() bool {
@@ -125,6 +167,9 @@ type Breach struct {
 	// OwnerAsk is, for a hold the request asked for (Request.OwnerAsk), its
 	// reason code, so the hold is worded in the reader's language.
 	OwnerAsk string `json:",omitempty"`
+	// OwnerAskValues are the request's (Request.OwnerAskValues), so an
+	// invoice's ask is worded with them.
+	OwnerAskValues map[string]string `json:",omitempty"`
 }
 
 // What an exception is (kiff/tafs#464 item 11).

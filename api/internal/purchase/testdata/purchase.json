@@ -364,7 +364,7 @@
     ]
   },
   "approval": {
-    "about": "What the apps draw on a held purchase, every line in KIFF's words. Show more is closed each time and opens every line, and the toggle then says `show_less`; the signature covers the version, so approving with the lines closed approves exactly those lines. Never offers extra room. `lines` and `charges` together add up to `total`; `delivery` is drawn under the total.",
+    "about": "What the apps draw on a held purchase, every line in KIFF's words. Show more is closed each time and opens every line, and the toggle then says `show_less`; the signature covers the version, so approving with the lines closed approves exactly those lines. Never offers extra room. `lines` and `charges` together add up to `total`; `delivery` is drawn under the total. `bought_for` says who sells it and who buys it; `card` names the Card it's bought under, only when the Card has a name; `statement` says what the owner's statement will show, from the issuer's name for the shop as KIFF learned it on its first settled order there, and otherwise (a first purchase there, or a read that failed) says only that it isn't known yet, never a guess (needs-from-kiff item 15). `seller` and `returns` come once planque's signed checkout read carries them.",
     "value": {
       "case_id": "pc_01JD8Q7M2K4T9V6X3B5N8R1Y0Z",
       "version": 1,
@@ -400,7 +400,9 @@
         "buys_now": "It buys now. If the shop doesn't take it within 15 minutes, nothing is bought.",
         "nothing_until": "Nothing is bought until you approve.",
         "reason": "Your Card asks you each time.",
-        "prompt": "Buy from Papeterie Lumière · €84.20"
+        "prompt": "Buy from Papeterie Lumière · €84.20",
+        "bought_for": "Sold by Papeterie Lumière, bought for you by tafs.",
+        "statement": "The name on your statement isn't known yet."
       }
     }
   },
@@ -431,6 +433,35 @@
       "message": "kiff.answer.v1\nt_acme\nexc_7f3a\napprove-once\n\n\n1\n2026-11-28T09:15:09Z\npurchase:pc_01JD8Q7M2K4T9V6X3B5N8R1Y0Z:1:af3b704800fe0adb304c81960f63a9040306b03597984a511d781c1c775981fc",
       "message_sha256": "2350e932f410d9bc81c2c39c718ec513b8af08dcf2df11116d49f7bf8f8a20c4"
     }
+  },
+  "merchant_ask": {
+    "about": "A known shop's purchase charged through a merchant account KIFF hasn't seen for it (another network merchant id or acquirer than the ones it learned from the shop's first settled, reconciled order, or the owner allowed) is declined at the authorization, nothing paid, and asked of the owner once: GET /v1/me/purchase-merchants lists the pending asks with KIFF's words and the line to sign. The shop is its site and seller (a marketplace's sellers are each their own). The owner's yes is POST /v1/me/purchase-merchants/{id}/allow, by a person with cards.manage, signed with the device's approval key, behind its screen lock, over the ask's `line`, a newline, and `signed_at` (RFC 3339, within 10 minutes): {signature: {signed_at, value}}. It adds that merchant account to the shop's known set for future purchases, once, with an audit row (who, when, from which case). Not now is not allowing it; nothing is added silently.",
+    "value": {
+      "id": "pma_6f1c2a9e0b7d4c3e8a5f1b2d",
+      "key": {
+        "site": "papeterie-lumiere.example",
+        "seller": "papeterie lumiere"
+      },
+      "merchant": {
+        "network_id": "NET-999",
+        "acquirer": "ACQ-9"
+      },
+      "descriptor": "PAPETERIE LUMIERE MARKETPLACE",
+      "case_id": "pc_01JD8Q7M2K4T9V6X3B5N8R1Y0Z",
+      "version": 1,
+      "state": "pending",
+      "at": "2026-11-28T09:16:00Z",
+      "line": "merchant:t_acme:pma_6f1c2a9e0b7d4c3e8a5f1b2d:papeterie-lumiere.example:papeterie lumiere:NET-999:ACQ-9",
+      "words": {
+        "title": "papeterie-lumiere.example now charges through another merchant account",
+        "body": "A purchase at papeterie-lumiere.example was charged as \"PAPETERIE LUMIERE MARKETPLACE\", through a merchant account KIFF hasn't seen for this shop, so it was declined and nothing was paid. Allow it for future purchases at papeterie-lumiere.example?",
+        "statement": "Your statement would show \"PAPETERIE LUMIERE MARKETPLACE\".",
+        "allow": "Allow for future purchases",
+        "not_now": "Not now",
+        "prompt": "Allow PAPETERIE LUMIERE MARKETPLACE for papeterie-lumiere.example"
+      }
+    },
+    "signed_bytes": "merchant:t_acme:pma_6f1c2a9e0b7d4c3e8a5f1b2d:papeterie-lumiere.example:papeterie lumiere:NET-999:ACQ-9\n2026-11-28T09:20:00Z"
   },
   "receipt": {
     "about": "KIFF's signed receipt, kept in the Record: what was decided and what happened, `unknown` said as unknown. Signed by KIFF (Ed25519, `kid`) over the canonical JSON of `value`. The issuer's merchant name and category sit beside the case's, so a mismatch is visible; on `path: token`, the case's side carries the `stripe_profile` the token named, so a profile that paid someone else shows. A placeholder `sig` here; the reader checks the shape and that `digest` is the case's. `path` says which way it paid, and `words.card` is that path's line. `words.order` is the order's state as the shop confirmed it (`words.shipping` is kept for the delivery's, once there is one). `approver.self` is whether the reader is the approver, and `method` how they approved: device_biometric or security_key.",

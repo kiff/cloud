@@ -188,6 +188,10 @@ type ProposalsHandler struct {
 	toolProfiles GatewayToolProfiles
 	// k4 are the accounts whose calls are decided by their class (K4).
 	k4 map[string]bool
+	// k4Universal are the accounts on the universal classes, each with its
+	// switch time (KIFF_K4_UNIVERSAL): what a Card signed before it carries
+	// over (mandate.CarriedOver).
+	k4Universal map[string]time.Time
 	// purchases reads purchase cases, so issue_card's permit is signed
 	// only for the exact case KIFF approved and is executing. Nil: no
 	// purchase card is ever allowed.
@@ -199,6 +203,10 @@ type ProposalsHandler struct {
 // purchaseCases is the purchase store as the permit gate reads it.
 type purchaseCases interface {
 	Latest(ctx context.Context, tenant, caseID string) (purchase.Row, error)
+	// Pay is a case version with the checkout planque signed for it.
+	Pay(ctx context.Context, tenant, caseID string, version int) (purchase.Row, json.RawMessage, error)
+	// OwnerApproval is the hold the owner approved for a case version, or "".
+	OwnerApproval(ctx context.Context, tenant, caseID string, version int) (string, error)
 }
 
 // WithProposalsPurchases lets issue_card's permit be checked against the
@@ -321,6 +329,30 @@ func WithProposalsK4Tenants(ids ...string) ProposalsOption {
 				}
 				h.k4[id] = true
 			}
+		}
+	}
+}
+
+// WithProposalsK4Universal names the accounts on K4's universal classes
+// (KIFF_K4_UNIVERSAL), each "tenant@<RFC 3339 switch time>". An entry with
+// no time, or one that doesn't read, carries nothing over: the account's
+// classes still come from the gateway, and every Card opens its classes by
+// name.
+func WithProposalsK4Universal(entries ...string) ProposalsOption {
+	return func(h *ProposalsHandler) {
+		for _, e := range entries {
+			id, at, ok := strings.Cut(strings.TrimSpace(e), "@")
+			if !ok || strings.TrimSpace(id) == "" {
+				continue
+			}
+			t, err := time.Parse(time.RFC3339, strings.TrimSpace(at))
+			if err != nil {
+				continue
+			}
+			if h.k4Universal == nil {
+				h.k4Universal = map[string]time.Time{}
+			}
+			h.k4Universal[strings.TrimSpace(id)] = t.UTC()
 		}
 	}
 }
@@ -1132,6 +1164,13 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 			// executing: that case's decision is the owner's one decision.
 			ctx = withPurchaseDecided(ctx)
 		}
+		if raw, ok := purchaseArgOf(req.Permit.Arguments); ok && b.Tool == purchase.ToolBrowsePay {
+			// The same for the case's pay: permitGate checked its purchase is
+			// exactly the case's, under the lease KIFF took. Its permit names
+			// the owner's approval of the case, as planque requires of a pay.
+			ctx = withPurchaseDecided(ctx)
+			ctx = withPurchaseApproval(ctx, h.casePayApproval(ctx, id.Tenant, raw))
+		}
 	} else if resp, stop := h.permitRequired(ctx, id, prop, spec); stop {
 		h.incCounter(ctx, id.Tenant, usage.CloudCounterProposalsSubmitted)
 		h.applyMode(ctx, id.Tenant, mode, &resp)
@@ -1240,7 +1279,7 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 	// purchases on, a pay without planque's signed checkout is refused, never
 	// decided as a plain call.
 	var opened *openedCase
-	if h.purchaseOpening != nil && isPay(req.Permit, prop.ID) {
+	if h.purchaseOpening != nil && h.purchaseOpening.tenants.Allows(id.Tenant) && isPay(req.Permit, prop.ID) {
 		o, refusal, stop := h.openPurchase(ctx, id, prop, req.Permit, req.BrowserBlock)
 		if stop {
 			if releaseLock != nil {
@@ -1270,7 +1309,10 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 	if opened != nil {
 		h.afterPurchase(ctx, id.Tenant, opened, &resp)
 	}
-	if req.Permit != nil {
+	// A pay that opened a purchase's case is never sent as it is: its case
+	// is executed from KIFF's own card and pay permits, minted from the case
+	// (handlers.PurchaseExec), so the opening pay gets no permit of its own.
+	if req.Permit != nil && opened == nil {
 		h.mintPermit(ctx, id, prop, binding, &resp)
 	}
 	h.applyMode(ctx, id.Tenant, mode, &resp)
@@ -2007,8 +2049,11 @@ func (h *ProposalsHandler) evaluate(ctx context.Context, id auth.Identity, prop 
 	// one of its parameters.
 	observedUnit, prop := takeObservedUnit(spec, prop)
 	amountUnverified, prop := takeAmountUnverified(spec, prop)
+	invoiceRefused, prop := takeInvoiceRefused(spec, prop)
+	askValues, prop := takeOwnerAskValues(spec, prop)
 	ownerAsk, prop := takeOwnerAsk(spec, prop)
 	ctx = withOwnerAsk(ctx, ownerAsk)
+	ctx = withOwnerAskValues(ctx, ownerAsk, askValues)
 	class, prop := takeClass(spec, prop)
 	ctx = withClass(ctx, class)
 	// Record the proposal regardless of outcome so the audit
@@ -2103,7 +2148,12 @@ func (h *ProposalsHandler) evaluate(ctx context.Context, id auth.Identity, prop 
 	if refusal, refused := h.unitRefusal(ctx, id, prop, spec, observedUnit); refused {
 		return refusal
 	}
-	// So is one whose amount the gateway couldn't read.
+	// So is an invoice call the gateway refused before deciding it (an
+	// invoice it couldn't read, a recipient not on file).
+	if refusal, refused := h.invoiceRefusal(ctx, id, prop, spec, currentState, invoiceRefused); refused {
+		return refusal
+	}
+	// And one whose amount the gateway couldn't read.
 	if refusal, refused := h.amountRefusal(ctx, id, prop, amountUnverified); refused {
 		return refusal
 	}

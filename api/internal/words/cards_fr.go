@@ -57,8 +57,34 @@ func init() {
 			return amount + " en viennent de " + frRefused(calls) + ". Ce montant compte jusqu'à ce que KIFF puisse confirmer que rien n'a bougé."
 		},
 
-		CardOf:  func(label string) string { return "Card de " + label },
-		TafCard: "La Card du taf",
+		CardOf:            func(label string) string { return "Card de " + label },
+		TafCard:           "La Card du taf",
+		OpensMoney:        "Peut déplacer de l'argent",
+		OpensDelete:       "Peut supprimer",
+		OpensIrreversible: "Peut faire ce qui ne peut pas être annulé",
+		OnlyWhen:          func(arg, value string) string { return "uniquement si " + arg + " vaut " + value + "" },
+		BuysAsks:          "Achats : votre accord est demandé à chaque fois",
+		BuysWithin:        "Achète dans ces limites sans vous demander",
+		PerPurchase:       func(amount string) string { return "jusqu'à " + amount + " par achat" },
+		PerDayBuys:        func(amount string) string { return "jusqu'à " + amount + " par jour" },
+		PurchasesADay: func(n int64) string {
+			if n == 1 {
+				return "1 achat par jour"
+			}
+			return "" + strconv.FormatInt(n, 10) + " achats par jour"
+		},
+		PurchasesAnHour: func(n int64) string {
+			if n == 1 {
+				return "1 achat sur une heure glissante"
+			}
+			return "" + strconv.FormatInt(n, 10) + " achats sur une heure glissante"
+		},
+		AtShops: func(list string) string { return "uniquement ces types de commerce : " + list + "" },
+		PriceUpTo: func(amount, reasons string) string {
+			return "peut coûter jusqu'à " + amount + " de plus qu'affiché, pour " + reasons + ""
+		},
+		ShopKinds:    map[string]string{"stationery_stores_office_and_school_supply_stores": "papeteries", "stationery_office_supplies_printing_and_writing_paper": "magasins de fournitures de bureau et de papier", "book_stores": "librairies", "electronics_stores": "magasins d'électronique", "grocery_stores_supermarkets": "épiceries et supermarchés"},
+		PriceReasons: map[string]string{"shipping": "la livraison", "tax": "les taxes"},
 	}
 }
 

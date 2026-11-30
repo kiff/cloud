@@ -48,7 +48,9 @@ type fakeAPI struct {
 	// openOutcome, when set, is how a describe's "<call>:open" is decided.
 	blocks      map[string]json.RawMessage
 	openOutcome string
-	drawn       map[string]int64
+	// holdPays holds every pay (not its describe) until approved names it.
+	holdPays bool
+	drawn    map[string]int64
 	// refuse answers a call for this amount with this decision.
 	refuse map[int64]kiffapi.Decision
 	// why is, by amount, the limits a hold of that amount went over.
@@ -255,6 +257,10 @@ func (f *fakeAPI) decide(p kiffapi.Proposal) (kiffapi.Decision, error) {
 	}
 	// KIFF's "ask each call" (askEachCall): a count of 0 on a Card that asks
 	// the owner holds every call until the owner approves it.
+	if f.holdPays && p.Permit != nil && p.Permit.Tool == "browse_pay" && !strings.Contains(p.ID, ":describe") && !f.approved[p.ID] {
+		return kiffapi.Decision{Outcome: "owner_required", Exception: &kiffapi.Exception{ID: "exc-" + p.ID[:8], ReviewURL: f.reviewBase + "/needs-you/exc-" + p.ID[:8],
+			ExpiresAt: f.holdExpiry}}, nil
+	}
 	if f.asksEachCall() && !f.approved[p.ID] {
 		return kiffapi.Decision{Outcome: "owner_required", Exception: &kiffapi.Exception{ID: "exc-" + p.ID[:8], ReviewURL: f.reviewBase + "/needs-you/exc-" + p.ID[:8],
 			ExpiresAt: f.holdExpiry}}, nil
@@ -377,6 +383,11 @@ type fakeTool struct {
 	payDescribed json.RawMessage
 	// payDescribes is each call's checkout-describe header.
 	payDescribes []string
+	// wantBearer, when set, is the only bearer this tool takes, as planque takes only the relay's transport
+	// credential: any other call is refused at its door, as planque's MCP initialize answers 401.
+	wantBearer string
+	// failWith, when set, is every call's error, its {bearer} the bearer sent: an upstream that echoes it.
+	failWith string
 }
 
 func (f *fakeTool) CallTool(ctx context.Context, url, bearer, tool string, args json.RawMessage) (json.RawMessage, error) {
@@ -391,6 +402,14 @@ func (f *fakeTool) CallTool(ctx context.Context, url, bearer, tool string, args 
 	f.describes = append(f.describes, mcp.CallHeader(ctx, gateway.SealedDescribeHeader))
 	f.payDescribes = append(f.payDescribes, mcp.CallHeader(ctx, gateway.CheckoutDescribeHeader))
 	f.tools = append(f.tools, tool)
+	if f.failWith != "" {
+		f.mu.Unlock()
+		return nil, errors.New(strings.ReplaceAll(f.failWith, "{bearer}", bearer))
+	}
+	if f.wantBearer != "" && bearer != f.wantBearer {
+		f.mu.Unlock()
+		return nil, errors.New("initialize: status 401")
+	}
 	// planque answers a pay's checkout block only to its describe.
 	if tool == "browse_pay" && f.payDescribed != nil && mcp.CallHeader(ctx, gateway.CheckoutDescribeHeader) != "" {
 		d := f.payDescribed

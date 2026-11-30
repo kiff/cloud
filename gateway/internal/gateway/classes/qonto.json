@@ -24,7 +24,7 @@
  ],
  "categories": {
   "send_invoices": {
-   "what": "The flagship's category: an approved invoice is finalised and sent. Each call is approved by fingerprint.",
+   "what": "The flagship's category: an approved invoice is finalised and sent by email to its client. Each call is approved by fingerprint. The e-invoicing network isn't opened by it.",
    "opens": [
     {
      "name": "change_client_invoice_status",
@@ -34,10 +34,15 @@
      }
     },
     {
-     "name": "send_client_invoice"
+     "name": "send_client_invoice",
+     "condition": {
+      "argument": "channel",
+      "equals": "email"
+     }
     }
    ],
    "doesnt_open": [
+    "send_client_invoice with by_einvoice set (the e-invoicing network): a separate opening, on the owner's yes",
     "change_client_invoice_status with cancel or unmark_as_paid, or with more than one flag set",
     "mark_client_invoice_as_paid",
     "send_quote",
@@ -312,6 +317,19 @@
      "cancel",
      "unmark_as_paid"
     ]
+   },
+   "invoice_ask": {
+    "kind": "finalise",
+    "read": "get_client_invoice",
+    "argument": "id",
+    "paths": {
+     "number": "number",
+     "amount": "total_amount.value",
+     "currency": "total_amount.currency",
+     "client_id": "client.id",
+     "client_name": "client.name",
+     "client_email": "email"
+    }
    }
   },
   {
@@ -336,7 +354,40 @@
    "name": "send_client_invoice",
    "class": "irreversible",
    "kind": "send",
-   "why": "Sends to a third party. by_einvoice submits to the e-invoicing network and can't be recalled; by email it reaches the client. destructiveHint true."
+   "why": "Sends to a third party. by_einvoice submits to the e-invoicing network and can't be recalled; by email it reaches the client. destructiveHint true.",
+   "operation": {
+    "name": "channel",
+    "one_of": [
+     "by_einvoice"
+    ],
+    "else": "email"
+   },
+   "fixed": {
+    "by_einvoice": false,
+    "copy_to_self": false
+   },
+   "invoice_ask": {
+    "kind": "send",
+    "read": "get_client_invoice",
+    "argument": "id",
+    "client_read": "get_client",
+    "client_argument": "id",
+    "paths": {
+     "number": "number",
+     "amount": "total_amount.value",
+     "currency": "total_amount.currency",
+     "client_id": "client.id",
+     "client_name": "client.name",
+     "client_email": "email"
+    },
+    "recipients": "send_to",
+    "subject": "email_title",
+    "message": "email_body",
+    "client_writes": [
+     "update_client",
+     "create_client"
+    ]
+   }
   },
   {
    "name": "send_quote",

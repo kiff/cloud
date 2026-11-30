@@ -21,12 +21,50 @@ func shownCard(shown map[string]any) cardwords.Card {
 		for _, p := range jsonObjects(g["per_action_max"]) {
 			gr.PerAction = append(gr.PerAction, cardwords.PerAction{Quantity: jsonStr(p["quantity"]), Max: jsonInt(p["max"]), Unit: jsonStr(p["unit"]), Scale: int(jsonInt(p["scale"]))})
 		}
+		for _, o := range jsonObjects(g["opens"]) {
+			gr.Opens = append(gr.Opens, cardwords.Opening{Class: jsonStr(o["class"]), Argument: jsonStr(o["argument"]), Value: jsonStr(o["value"])})
+		}
+		gr.Purchase = shownPurchase(g["purchase"])
 		c.Grants = append(c.Grants, gr)
 	}
 	for _, a := range jsonObjects(shown["aggregates"]) {
 		c.Aggregates = append(c.Aggregates, cardwords.Aggregate{Quantity: jsonStr(a["quantity"]), Limit: jsonInt(a["limit"]), Window: jsonStr(a["window"]), Unit: jsonStr(a["unit"]), Scale: int(jsonInt(a["scale"])), Per: jsonStr(a["per"])})
 	}
 	return c
+}
+
+// shownPurchase is a grant's purchase rule as shown (a Card body's or
+// mandateView's, the same keys), for its line; nil when it has none.
+func shownPurchase(v any) *cardwords.Purchase {
+	p, ok := v.(map[string]any)
+	if !ok {
+		b, err := json.Marshal(v)
+		if err != nil || json.Unmarshal(b, &p) != nil || p == nil {
+			return nil
+		}
+	}
+	out := &cardwords.Purchase{Mode: jsonStr(p["mode"]), Currency: jsonStr(p["currency"]), PerPurchase: jsonInt(p["per_purchase"]),
+		PerDay: jsonInt(p["per_day"]), PerHour: jsonInt(p["purchases_per_hour"]), PerDayCount: jsonInt(p["purchases_per_day"])}
+	out.Categories = jsonStrings(p["categories"])
+	if r, ok := p["price_rule"].(map[string]any); ok {
+		out.PriceUpTo, out.PriceFor = jsonInt(r["up_to"]), jsonStrings(r["for"])
+	}
+	return out
+}
+
+func jsonStrings(v any) []string {
+	var out []string
+	switch xs := v.(type) {
+	case []any:
+		for _, x := range xs {
+			if s, ok := x.(string); ok {
+				out = append(out, s)
+			}
+		}
+	case []string:
+		out = append(out, xs...)
+	}
+	return out
 }
 
 // withLines puts "lines" on each shown Card, and on the terms it revises

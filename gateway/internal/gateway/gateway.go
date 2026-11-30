@@ -20,6 +20,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/kiff/cloud/contract"
+
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/kiff/cloud/gateway/internal/invocation"
@@ -34,7 +36,7 @@ import (
 const Domain = "gateway"
 
 // OperationArg is the argument the gateway adds to every tool.
-const OperationArg = "kiff_operation_id"
+const OperationArg = contract.OperationArg
 
 // AboutArg and ReasonArg are the taf's own words about a call, added to
 // every tool that changes something: what the call is about, as the owner
@@ -96,6 +98,10 @@ type Tool struct {
 	// PinsSigned: the tenant is on SignPins, so the permit signs
 	// VendorPins (Gateway.tools sets it).
 	PinsSigned bool
+	// Universal: the tenant is on the universal classes
+	// (KIFF_K4_UNIVERSAL), so its class follows that rule (the catalog
+	// sets it).
+	Universal bool
 	// Control: the account's own control server's tool (kiff/tafs#206),
 	// granted to SetupReaderRole too, read-only or not.
 	Control bool
@@ -157,9 +163,9 @@ type Tool struct {
 
 // Custody modes.
 const (
-	ModeSealed = "sealed"
-	ModeVerify = "verify"
-	ModeRelay  = "relay"
+	ModeSealed = contract.ModeSealed
+	ModeVerify = contract.ModeVerify
+	ModeRelay  = contract.ModeRelay
 )
 
 // PermitHeader carries the execution permit on a forwarded tools/call.
@@ -298,6 +304,8 @@ type Store interface {
 	Get(ctx context.Context, key string) (invocation.Invocation, error)
 	Transition(ctx context.Context, key string, from []invocation.State, to invocation.State, u invocation.Update) (bool, error)
 	BindExecution(ctx context.Context, key string, binding json.RawMessage) (bool, error)
+	KeepCheckoutBlock(ctx context.Context, key string, block json.RawMessage) error
+	NextDescribe(ctx context.Context, key string) (int, error)
 	RecordVerify(ctx context.Context, key string, evidence json.RawMessage) error
 	MarkProbation(ctx context.Context, key string) error
 	ClaimObject(ctx context.Context, tenant, kind, object, agent, key string, lease time.Duration) (invocation.ObjectClaim, error)
@@ -318,10 +326,17 @@ type Gateway struct {
 	// Purchases: a relay's pay is described first, so KIFF opens its
 	// purchase's case from planque's signed checkout (KIFF_PURCHASES=on).
 	Purchases bool
-	API       API
-	Catalog   Catalog
-	Store     Store
-	Forward   Forwarder
+	// PurchaseTenants narrows Purchases to these accounts (a test phase on
+	// one test account): any other account's pay goes as with purchases
+	// off. Empty is every account.
+	PurchaseTenants map[string]bool
+	// PurchasePulls are when a submitted pay's answer is pulled from planque;
+	// nil, DefaultPurchasePulls.
+	PurchasePulls []time.Duration
+	API           API
+	Catalog       Catalog
+	Store         Store
+	Forward       Forwarder
 	// Credentials is nil when no tool has a stored credential.
 	Credentials Credentials
 	// AppURL absolutizes Needs you links (https://app.kiff.dev).
@@ -853,6 +868,18 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 			params[t.AmountArg] = i
 		}
 	}
+	// The resource goes in before KIFF's own parameters, so no argument name
+	// a connection chose can stand in for one of them (ReservedArg).
+	params, err := t.resourceParam(args, params)
+	if err != nil {
+		return nil, err
+	}
+	if ReservedArg(t.AmountArg) || ReservedArg(t.ResourceArg) {
+		// A tool stored before names were refused: KIFF's own parameters
+		// always win, and its argument's value never reaches the decision.
+		delete(params, t.AmountArg)
+		delete(params, t.ResourceArg)
+	}
 	// A sealed fill asks whatever the tool's own code would say: it is
 	// allowed only once, with the phone's release.
 	if namesSealed(args) {
@@ -862,13 +889,21 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 	}
 	// The call's class (K4): KIFF's own, from the tool, never the agent's.
 	// apps/api decides on it only for an account K4 is on for.
-	class, classArgs := t.CallClass(args)
+	class, classArgs, by := t.CallClassBy(args)
 	params[ClassParam] = string(class)
 	if len(classArgs) > 0 {
 		params[ClassArgsParam] = classArgs
 	}
-	return t.resourceParam(args, params)
+	if by != "" {
+		params[ClassByParam] = by
+	}
+	return params, nil
 }
+
+// ReservedArg says whether an argument name is KIFF's own (kiff_class,
+// kiff_owner_ask…): a connection may never name its amount, resource or
+// idempotency argument so, or the agent's value would stand in for KIFF's.
+func ReservedArg(name string) bool { return contract.ReservedArg(name) }
 
 // resourceParam adds the resource the call is on to params.
 func (t Tool) resourceParam(args map[string]any, params map[string]any) (map[string]any, error) {
@@ -904,6 +939,22 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 	}
 	if err != nil {
 		return nil, "", invalid(err.Error())
+	}
+	// A pay's purchase is KIFF's alone: the gateway builds it from the case
+	// KIFF leased (purchase_exec.go). One in a taf's own arguments is refused,
+	// never dropped, and nothing is decided, held or sent.
+	if t.UpstreamTool == payTool {
+		if _, ok := args[PurchaseArg]; ok {
+			return nil, "", invalid(PurchaseArg + " is set by KIFF, never by the caller: send the pay without it")
+		}
+		// With purchases on, a pay is a purchase case or nothing: one whose
+		// connection takes no permit (sealed) can't be described by planque,
+		// open a case or carry KIFF's permits, so it's refused before
+		// anything is decided, held or sent.
+		if a.purchases() && !t.needsPermit() {
+			return kiffResult("Not sent: a pay goes through planque's relay, where KIFF opens its purchase from planque's signed checkout. This connection can't, so nothing was decided or paid.",
+				Call{State: string(invocation.StateRefused), OperationID: op, Sent: "no", Reasons: []string{ReasonPayNotRelayed}, Retry: "none"}), "", nil
+		}
 	}
 	// A call that doesn't fit its tool's schema is refused before anything is
 	// decided, held or stored (schema_check.go): for now, planque's browser tools.
@@ -994,6 +1045,12 @@ func (a *agent) proposal(ctx context.Context, t Tool, in invocation.Invocation, 
 		if t.PinsSigned {
 			p.Permit.Pins = t.VendorPins
 		}
+		// A pay described by a v2 checkout block carries its amount in its
+		// permit, signed with it (pay_describe.go): the relay pays only that.
+		// From the block kept on the call, so each retry asks with the same.
+		if a.describesPay(t) {
+			p.Permit.Pins = append(append([]VendorPin(nil), p.Permit.Pins...), checkoutPins(in.CheckoutBlock)...)
+		}
 	}
 	return p
 }
@@ -1020,6 +1077,12 @@ func (a *agent) first(ctx context.Context, t Tool, in invocation.Invocation, par
 		}
 		return a.finish(ctx, in.Key, from, invocation.StateRefused, invocation.Update{Message: msg, Reasons: []string{reason}}, nil)
 	}
+	// An invoice's finalise or send asks its owner with what KIFF read of the
+	// invoice, and a send goes only to the client's address on file
+	// (invoice_ask.go).
+	if out, refused, err := a.withInvoiceAsk(ctx, t, in, params, from); refused || err != nil {
+		return out, err
+	}
 	// Another agent acting on the same object for the same kind of action:
 	// nothing is decided, drawn or sent (claim.go).
 	if out, held, err := a.claimObject(ctx, t, in, params, from); held || err != nil {
@@ -1039,11 +1102,17 @@ func (a *agent) first(ctx context.Context, t Tool, in invocation.Invocation, par
 	}
 	// A pay is described before it's decided: its case is built from
 	// planque's read of the checkout (pay_describe.go).
-	if a.g.describesPay(t) {
-		block, why := a.describePay(ctx, t, in)
+	if a.describesPay(t) {
+		block, why := a.describePay(ctx, t, in, 1)
 		if why != "" {
 			return a.payNotDescribed(ctx, in, from, why)
 		}
+		// Kept on the call: a retry sends the same block, and its amount in
+		// the permit, until it expires (retry).
+		if err := a.g.Store.KeepCheckoutBlock(ctx, in.Key, block); err != nil {
+			return a.payNotDescribed(ctx, in, from, "KIFF couldn't keep the checkout's read for this pay")
+		}
+		in.CheckoutBlock = block
 		ctx = withBrowserBlock(ctx, block)
 	}
 	return a.decided(ctx, t, in, params, from)
@@ -1068,6 +1137,11 @@ func (a *agent) decided(ctx context.Context, t Tool, in invocation.Invocation, p
 	}
 	switch d.Outcome {
 	case "allowed":
+		if a.describesPay(t) && d.Purchase != nil {
+			// A pay that decided a purchase's case is executed from the case,
+			// never sent as the taf wrote it (purchase_exec.go).
+			return a.executePurchase(ctx, t, in, from, *d.Purchase)
+		}
 		return a.forward(ctx, t, in, from, body, d)
 	case "approved_no_room":
 		// Keep the operation held, with its original arguments and binding.
@@ -1360,10 +1434,29 @@ func (a *agent) retry(ctx context.Context, t Tool, in invocation.Invocation, par
 				Reasons: []string{ReasonProfileChanged},
 			}, nil)
 		}
+		// A held pay is decided again with its checkout's block: the one kept
+		// while it holds, else a fresh describe of the pay (the taf read the
+		// checkout again), whose total apps/api compares with the case's.
+		// One that can't be described again ends the pay, nothing sent.
+		if a.describesPay(t) {
+			if block, why := a.heldPayBlock(ctx, t, in); why != "" {
+				return a.payNotDescribed(ctx, in, []invocation.State{invocation.StateHeld}, why)
+			} else {
+				in.CheckoutBlock = block
+				ctx = withBrowserBlock(ctx, block)
+			}
+		}
 		// Ask again: the answer is the owner's, once they have given it.
 		if a.governsRefund(t) {
 			// Read again before sending: a changed charge voids the approval.
 			return a.refundRetry(ctx, t, in, params)
+		}
+		// An invoice's finalise or send: read the invoice (and its client's
+		// address) again before deciding again. A failed read or an address
+		// no longer on file ends it unsent; changed facts reach KIFF, which
+		// voids an answer given for the ones the owner was shown.
+		if out, refused, err := a.withInvoiceAsk(ctx, t, in, params, []invocation.State{invocation.StateHeld}); refused || err != nil {
+			return out, err
 		}
 		return a.decided(ctx, t, in, params, []invocation.State{invocation.StateHeld})
 	}
@@ -1556,6 +1649,7 @@ func (c PostgresCatalog) Tools(ctx context.Context, tenantID string) ([]Tool, er
 		}
 		t.InputSchema = schema
 		t.FixedArgs = fixed
+		t.Universal = UniversalFor(tenantID)
 		out = append(out, t)
 	}
 	return out, rows.Err()

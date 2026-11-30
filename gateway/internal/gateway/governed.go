@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+
+	"github.com/kiff/cloud/contract"
 )
 
 // A generic vendor tool takes the operation as an argument and the amount
@@ -15,25 +17,14 @@ import (
 // at a path, so one operation of such a tool is its own governed tool.
 
 // MaxPathSegments bounds how deep a governed argument can sit.
-const MaxPathSegments = 4
+const MaxPathSegments = contract.MaxPathSegments
 
 // MaxFixedArgs bounds how many arguments a connection can fix.
-const MaxFixedArgs = 16
+const MaxFixedArgs = contract.MaxFixedArgs
 
 // PathSegments splits a dotted argument path ("parameters.amount") and
 // reports whether every segment is a valid argument name.
-func PathSegments(path string) ([]string, bool) {
-	segs := strings.Split(path, ".")
-	if len(segs) == 0 || len(segs) > MaxPathSegments {
-		return nil, false
-	}
-	for _, s := range segs {
-		if !ValidToolName(s) {
-			return nil, false
-		}
-	}
-	return segs, true
-}
+func PathSegments(path string) ([]string, bool) { return contract.PathSegments(path) }
 
 // lookupPath reads the value at a dotted path in the call's arguments.
 func lookupPath(args map[string]any, path string) (any, bool) {
@@ -70,17 +61,27 @@ func (t Tool) resourcePath() string {
 	return t.ResourceArg
 }
 
-// fixedArgs decodes the connection's fixed arguments. Numbers stay
-// json.Number, as in the agent's arguments.
+// fixedArgs decodes the connection's fixed arguments, with the reviewed
+// table's for its tool on top (send_client_invoice's by_einvoice false). A
+// connection that fixes one of the table's to another value fails closed.
+// Numbers stay json.Number, as in the agent's arguments.
 func (t Tool) fixedArgs() (map[string]any, error) {
-	if len(t.FixedArgs) == 0 || string(t.FixedArgs) == "null" {
-		return nil, nil
-	}
-	dec := json.NewDecoder(strings.NewReader(string(t.FixedArgs)))
-	dec.UseNumber()
 	var m map[string]any
-	if err := dec.Decode(&m); err != nil {
-		return nil, errors.New("the tool's fixed arguments are not a JSON object")
+	if len(t.FixedArgs) != 0 && string(t.FixedArgs) != "null" {
+		dec := json.NewDecoder(strings.NewReader(string(t.FixedArgs)))
+		dec.UseNumber()
+		if err := dec.Decode(&m); err != nil {
+			return nil, errors.New("the tool's fixed arguments are not a JSON object")
+		}
+	}
+	for k, v := range tableFixed(t.App, t.classedName()) {
+		if m == nil {
+			m = map[string]any{}
+		}
+		if cur, ok := m[k]; ok && fmt.Sprint(cur) != fmt.Sprint(v) {
+			return nil, errors.New("the tool's fixed argument " + k + " differs from KIFF's reviewed table")
+		}
+		m[k] = v
 	}
 	return m, nil
 }
@@ -93,10 +94,19 @@ func (t Tool) withFixed(args map[string]any) (map[string]any, error) {
 	if err != nil {
 		return nil, err
 	}
+	table := tableFixed(t.App, t.classedName())
 	for _, k := range sortedKeys(fixed) {
-		if _, set := args[k]; set {
-			return nil, invalid(k + " is set by KIFF for this tool; leave it out")
+		v, set := args[k]
+		if !set {
+			continue
 		}
+		// A reviewed table's fixed argument takes the agent's own value when it
+		// is that value (by_einvoice false), or null for a false one: the call
+		// can't change what's sent. A connection's stays as strict as before.
+		if tv, isTable := table[k]; isTable && (fmt.Sprint(v) == fmt.Sprint(tv) || (v == nil && tv == false)) {
+			continue
+		}
+		return nil, invalid(k + " is set by KIFF for this tool; leave it out")
 	}
 	for k, v := range fixed {
 		args[k] = v

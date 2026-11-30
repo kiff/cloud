@@ -54,6 +54,11 @@ const (
 	// owner's Chrome. It waits for the owner every time and is allowed once,
 	// with the phone's release (handlers/sealed_fill.go).
 	OwnerAskSealedFill = "sealed_fill"
+	// OwnerAskInvoiceFinalise and OwnerAskInvoiceSend: finalising or sending
+	// a client invoice (Qonto's send_invoices), with what KIFF read of the
+	// invoice (Words.InvoiceFinaliseAsk, InvoiceSendAsk).
+	OwnerAskInvoiceFinalise = "invoice_finalise"
+	OwnerAskInvoiceSend     = "invoice_send"
 	// OwnerAskOther: any code KIFF doesn't know, or a value that isn't one.
 	OwnerAskOther = "other"
 )
@@ -225,6 +230,16 @@ type Words struct {
 	// code KIFF doesn't know reads as OwnerAskOther's line, never as what
 	// the caller sent.
 	OwnerAsks map[string]string
+	// An invoice's finalise or send ask, from the values the gateway read of
+	// the invoice (number, client, amount, currency) and, for a send, the
+	// call's recipients, subject and message: every value KIFF's own read or
+	// the signed call, never the agent's words about them.
+	InvoiceFinaliseAsk func(v map[string]string) string
+	InvoiceSendAsk     func(v map[string]string) string
+	// Categories are a reviewed category's line, by its name in the
+	// gateway's tables ("send_invoices"): what the owner reads, before the
+	// fingerprint, for an opening in it.
+	Categories map[string]string
 	// A held call's reason, composed from the breach's own fields.
 	ResourceMissing   func(param string) string
 	ResourceNotOnCard func(param, value string) string

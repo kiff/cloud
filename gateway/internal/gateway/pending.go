@@ -9,6 +9,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/kiff/cloud/contract"
+
 	"github.com/kiff/cloud/gateway/internal/invocation"
 	"github.com/kiff/cloud/gateway/internal/kiffapi"
 	"github.com/kiff/cloud/gateway/internal/mcp"
@@ -21,7 +23,7 @@ import (
 // sessions; this state lives in the gateway, and the agent reads it at the
 // start. Answered by the gateway: never forwarded, recorded or decided,
 // and it sends nothing. Collecting a call is still the agent's own retry.
-const PendingTool = "kiff_pending"
+const PendingTool = contract.PendingTool
 
 const (
 	// pendingLimit is how many calls one read lists, newest first. More

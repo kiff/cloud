@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -28,7 +29,7 @@ func testStore(t *testing.T) (*Store, *time.Time) {
 	if err := ApplySchema(ctx, pool); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := pool.Exec(ctx, `TRUNCATE purchase.cases, purchase.room, purchase.authorizations, purchase.accounts, purchase.events, purchase.card_events, purchase.paused`); err != nil {
+	if _, err := pool.Exec(ctx, `TRUNCATE purchase.cases, purchase.room, purchase.authorizations, purchase.accounts, purchase.events, purchase.card_events, purchase.paused, purchase.checkout_nonces, purchase.known_merchants, purchase.merchant_asks, purchase.merchant_changes, purchase.issuer_declines`); err != nil {
 		t.Fatal(err)
 	}
 	now := time.Date(2026, 11, 28, 9, 15, 0, 0, time.UTC)
@@ -107,7 +108,10 @@ func TestTwoPurchasesForTheLastRoomReserveItOnce(t *testing.T) {
 		switch {
 		case err == nil:
 			won++
-		case errors.Is(err, ErrRoomTaken):
+		case errors.Is(err, ErrRoomTaken), errors.Is(err, ErrOverCard):
+			// The second to lock the room counts the first's reservation
+			// (ErrOverCard); one past the lock at the same instant meets the
+			// room's conditional update (ErrRoomTaken). Either way, one buys.
 			taken++
 		default:
 			t.Fatal(err)
@@ -132,14 +136,14 @@ func TestWithinLimitsChecksEachLimitAndTheCount(t *testing.T) {
 		if i < 2 && err != nil {
 			t.Fatalf("purchase %d: %v", i, err)
 		}
-		if i == 2 && !errors.Is(err, ErrOutsideLimits) {
+		if i == 2 && !errors.Is(err, ErrOverCard) {
 			t.Fatalf("the third in an hour: %v", err)
 		}
 	}
 	over := within
 	over.Limits.PerPurchase = 5000
 	c := newCase(t, "pc_over")
-	if err := s.Decide(ctx, c.Tenant, c.CaseID, 1, open(t, s, c), over); !errors.Is(err, ErrOutsideLimits) {
+	if err := s.Decide(ctx, c.Tenant, c.CaseID, 1, open(t, s, c), over); !errors.Is(err, ErrOverCard) {
 		t.Fatalf("over the per-purchase limit: %v", err)
 	}
 	other := within
@@ -164,7 +168,7 @@ func TestACaseWithNoCategoryLeavesItToTheCard(t *testing.T) {
 	over.Limits.PerPurchase = 5000
 	c := newCase(t, "pc_nocat_over")
 	c.Merchant.Category = ""
-	if err := s.Decide(ctx, c.Tenant, c.CaseID, 1, open(t, s, c), over); !errors.Is(err, ErrOutsideLimits) {
+	if err := s.Decide(ctx, c.Tenant, c.CaseID, 1, open(t, s, c), over); !errors.Is(err, ErrOverCard) {
 		t.Fatalf("no category is no way past the amount: %v", err)
 	}
 	c = newCase(t, "pc_nocat")
@@ -288,7 +292,7 @@ func TestAnUnknownCaseWithAStandingAuthorizationEnds(t *testing.T) {
 
 func auth(id, card string, amount int64) Auth {
 	return Auth{ID: id, Card: card, Account: "acct_acme", Amount: amount, Currency: "EUR", MerchantName: "PAPETERIE LUMIERE LYON", MerchantCountry: "FR",
-		Category: "stationery_office_supplies_printing_and_writing_paper", Verification: "exempted"}
+		Category: "stationery_office_supplies_printing_and_writing_paper", CategoryCode: "5943", Verification: "exempted"}
 }
 
 func executing(t *testing.T, s *Store, id, card string) Case {
@@ -411,7 +415,45 @@ func TestTwoWithinLimitsDecisionsAtOnceCountEachOther(t *testing.T) {
 		for _, err := range errs {
 			if err == nil {
 				passed++
-			} else if !errors.Is(err, ErrOutsideLimits) {
+			} else if !errors.Is(err, ErrOverCard) {
+				t.Fatal(err)
+			}
+		}
+		if passed != 1 {
+			t.Fatalf("round %d: %d passed a count of 1: %v", round, passed, errs)
+		}
+	}
+}
+
+// Two decisions at once on one Card, in two currencies: each has its own room
+// row, but the Card's counts span both, so the second still counts the first.
+func TestTwoDecisionsInTwoCurrenciesAtOnceCountEachOther(t *testing.T) {
+	s, _ := testStore(t)
+	ctx := context.Background()
+	once := owner
+	once.Limits = Limits{PerDay: 1000000, PerHourCount: 1}
+	for round := 0; round < 20; round++ {
+		if _, err := s.Pool.Exec(ctx, `TRUNCATE purchase.cases, purchase.room`); err != nil {
+			t.Fatal(err)
+		}
+		var wg sync.WaitGroup
+		errs := make([]error, 2)
+		for i, currency := range []string{"EUR", "USD"} {
+			c := newCase(t, fmt.Sprintf("pc_currency_%d_%d", round, i))
+			c.Currency = currency
+			d := open(t, s, c)
+			wg.Add(1)
+			go func(i int) {
+				defer wg.Done()
+				errs[i] = s.Decide(ctx, c.Tenant, c.CaseID, 1, d, once)
+			}(i)
+		}
+		wg.Wait()
+		passed := 0
+		for _, err := range errs {
+			if err == nil {
+				passed++
+			} else if !errors.Is(err, ErrOverCard) {
 				t.Fatal(err)
 			}
 		}
@@ -484,19 +526,78 @@ func TestAHoldNamesItsCase(t *testing.T) {
 	}
 }
 
-// The owner's approval reserves room and counts, past the within-limits
-// day: a within-limits purchase afterwards sees that room used.
-func TestTheOwnersApprovalCountsWithoutTheWithinLimitsCeiling(t *testing.T) {
+// The Card is the ceiling for every decision, the owner's included: an
+// owner's approval over any of the Card's own limits is refused, naming it,
+// and nothing is approved (the owner widens the Card to allow it). Each
+// limit, for each decider: the per-purchase limit, the purchases an hour and
+// a day, and the day's amount. The counts and the day's room count every
+// purchase decided on the Card, whoever decided it.
+func TestTheCardIsTheCeilingForEveryDecision(t *testing.T) {
+	ctx := context.Background()
+	card := CardRef{ID: "card_9f2c", Version: 4}
+	// The contract's case is €86.20 (8620 at most).
+	for _, by := range []Decision{{By: ByOwner, Signature: "exc_1", Approver: "owner_1", Method: "device_biometric", Card: card}, {By: ByCardLimits, Card: card}} {
+		for _, c := range []struct {
+			name   string
+			limits Limits
+			before int // purchases decided on the Card first, each within every limit
+			says   string
+		}{
+			{"the per-purchase limit", Limits{PerPurchase: 5000}, 0, "over the Card's per-purchase limit"},
+			{"the purchases an hour", Limits{PerHourCount: 1}, 1, "over the Card's purchases an hour"},
+			{"the purchases a day", Limits{PerDayCount: 2}, 2, "over the Card's purchases a day"},
+			{"the day's amount", Limits{PerDay: 10000}, 1, "over the Card's limit for the day"},
+		} {
+			t.Run(by.By+": "+c.name, func(t *testing.T) {
+				s, _ := testStore(t)
+				d := by
+				d.Limits = c.limits
+				d.Limits.Categories = []string{"5943"}
+				for i := 0; i < c.before; i++ {
+					// The earlier purchases are decided by the other decider, so the
+					// counts are seen to count both.
+					first := Decision{By: ByOwner, Signature: "exc_0", Card: card, Limits: Limits{}}
+					if by.By == ByOwner {
+						first = Decision{By: ByCardLimits, Card: card, Limits: Limits{Categories: []string{"5943"}}}
+					}
+					pc := newCase(t, fmt.Sprintf("pc_before_%d", i))
+					if err := s.Decide(ctx, pc.Tenant, pc.CaseID, 1, open(t, s, pc), first); err != nil {
+						t.Fatalf("purchase %d before: %v", i, err)
+					}
+				}
+				pc := newCase(t, "pc_over_card")
+				err := s.Decide(ctx, pc.Tenant, pc.CaseID, 1, open(t, s, pc), d)
+				if !errors.Is(err, ErrOverCard) || !strings.Contains(err.Error(), c.says) {
+					t.Fatalf("decided over %s: %v", c.name, err)
+				}
+				var state string
+				if err := s.Pool.QueryRow(ctx, `SELECT state FROM purchase.cases WHERE case_id = 'pc_over_card'`).Scan(&state); err != nil || state != StateHeld {
+					t.Fatalf("the case after a refused decision: %q %v", state, err)
+				}
+				// Over the Card is no reason to hold it within limits: OverCard
+				// says so before any decision.
+				if err := s.OverCard(ctx, pc, d.Limits); !errors.Is(err, ErrOverCard) {
+					t.Fatalf("OverCard: %v", err)
+				}
+			})
+		}
+	}
+}
+
+// The owner's approval within the Card's limits reserves its room and counts:
+// a within-limits purchase afterwards sees that room used.
+func TestTheOwnersApprovalCountsTowardTheCardsLimits(t *testing.T) {
 	s, _ := testStore(t)
 	ctx := context.Background()
-	big := newCase(t, "pc_owner_big")
-	byOwner := Decision{By: ByOwner, Signature: "exc_1", Card: CardRef{ID: "card_9f2c", Version: 4}}
-	if err := s.Decide(ctx, big.Tenant, big.CaseID, 1, open(t, s, big), byOwner); err != nil {
-		t.Fatalf("the owner's approval past the day: %v", err)
+	limits := Limits{PerPurchase: 10000, PerDay: 10000, PerHourCount: 5, Categories: []string{"5943"}}
+	first := newCase(t, "pc_owner_first")
+	byOwner := Decision{By: ByOwner, Signature: "exc_1", Card: CardRef{ID: "card_9f2c", Version: 4}, Limits: limits}
+	if err := s.Decide(ctx, first.Tenant, first.CaseID, 1, open(t, s, first), byOwner); err != nil {
+		t.Fatalf("the owner's approval within the Card: %v", err)
 	}
-	within := Decision{By: ByCardLimits, Card: CardRef{ID: "card_9f2c", Version: 4}, Limits: Limits{PerPurchase: 10000, PerDay: 10000, PerHourCount: 5, Categories: []string{"5943"}}}
-	small := newCase(t, "pc_within_after")
-	if err := s.Decide(ctx, small.Tenant, small.CaseID, 1, open(t, s, small), within); !errors.Is(err, ErrRoomTaken) {
+	within := Decision{By: ByCardLimits, Card: CardRef{ID: "card_9f2c", Version: 4}, Limits: limits}
+	after := newCase(t, "pc_within_after")
+	if err := s.Decide(ctx, after.Tenant, after.CaseID, 1, open(t, s, after), within); !errors.Is(err, ErrOverCard) {
 		t.Fatalf("within limits after the owner used the day: %v", err)
 	}
 }
@@ -534,7 +635,69 @@ func TestADaysRoomIsTheCardsCalendarDay(t *testing.T) {
 		t.Fatal(err)
 	}
 	*now = time.Date(2026, 11, 28, 11, 15, 0, 0, time.UTC)
-	if err := s.Decide(ctx, second.Tenant, second.CaseID, 1, open(t, s, second), utc); !errors.Is(err, ErrRoomTaken) {
+	if err := s.Decide(ctx, second.Tenant, second.CaseID, 1, open(t, s, second), utc); !errors.Is(err, ErrOverCard) {
 		t.Fatalf("the same day in UTC: %v", err)
+	}
+}
+
+// A v2 block's nonce is taken once, for one pay: that pay may take it again (a retry shows its block again), another
+// pay never; past a day it's dropped with the expired cases, long after its block stopped holding.
+func TestACheckoutNonceIsOnePays(t *testing.T) {
+	s, now := testStore(t)
+	ctx := context.Background()
+	tenant := "t_nonce_" + strings.ToLower(NewCaseID())
+	if err := s.TakeNonce(ctx, tenant, "AAECAwQFBgcICQoLDA0ODw", "op-a"); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.TakeNonce(ctx, tenant, "AAECAwQFBgcICQoLDA0ODw", "op-a"); err != nil {
+		t.Fatalf("the same pay again: %v", err)
+	}
+	if err := s.TakeNonce(ctx, tenant, "AAECAwQFBgcICQoLDA0ODw", "op-b"); !errors.Is(err, ErrNonceTaken) {
+		t.Fatalf("another pay: %v", err)
+	}
+	// Another account's same nonce is its own.
+	if err := s.TakeNonce(ctx, tenant+"x", "AAECAwQFBgcICQoLDA0ODw", "op-b"); err != nil {
+		t.Fatalf("another account: %v", err)
+	}
+	*now = now.Add(25 * time.Hour)
+	if _, err := s.Expire(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.TakeNonce(ctx, tenant, "AAECAwQFBgcICQoLDA0ODw", "op-b"); err != nil {
+		t.Fatalf("a day later, dropped: %v", err)
+	}
+}
+
+// Two calls racing for one nonce: the same op's both take it, and of two ops
+// exactly one does; the other is told it's taken, never left without an answer.
+func TestARaceForANonceAnswersBothCalls(t *testing.T) {
+	s, _ := testStore(t)
+	ctx := context.Background()
+	for i := 0; i < 50; i++ {
+		tenant := "t_race_" + strings.ToLower(NewCaseID())
+		for _, ops := range [][2]string{{"op-a", "op-a"}, {"op-a", "op-b"}} {
+			var wg sync.WaitGroup
+			errs := make([]error, 2)
+			for j, op := range ops {
+				wg.Add(1)
+				go func() {
+					defer wg.Done()
+					errs[j] = s.TakeNonce(ctx, tenant, fmt.Sprintf("nonce-%d-%s", i, ops[1]), op)
+				}()
+			}
+			wg.Wait()
+			taken := 0
+			for _, err := range errs {
+				switch {
+				case err == nil:
+					taken++
+				case !errors.Is(err, ErrNonceTaken):
+					t.Fatalf("round %d %v: %v", i, ops, err)
+				}
+			}
+			if want := map[bool]int{true: 2, false: 1}[ops[0] == ops[1]]; taken != want {
+				t.Fatalf("round %d %v: %d took it, want %d", i, ops, taken, want)
+			}
+		}
 	}
 }

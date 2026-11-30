@@ -1,0 +1,555 @@
+{
+ "about": "The Card contract: a draft's Card as a runtime sends it, on the tools its registration cases connect (on: the registration case ids), and what KIFF answers. Made-up vendors and tools only.",
+ "cases": [
+  {
+   "id": "purchases",
+   "on": [
+    "browse_checkout",
+    "browse_pay"
+   ],
+   "card": {
+    "id": "card-purchases",
+    "subject": "agt_purchases",
+    "domain": "gateway",
+    "grants": [
+     {
+      "action": "browse_checkout_h1"
+     },
+     {
+      "action": "browse_pay_h1",
+      "opens": [
+       {
+        "class": "money"
+       }
+      ],
+      "purchase": {
+       "mode": "ask_each_time",
+       "currency": "EUR",
+       "per_purchase": 500,
+       "purchases_per_day": 3,
+       "categories": [
+        "stationery_stores_office_and_school_supply_stores"
+       ]
+      }
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "count",
+      "limit": 20,
+      "window": "calendar_day"
+     }
+    ]
+   },
+   "want": {
+    "status": 201
+   }
+  },
+  {
+   "id": "money_tool",
+   "on": [
+    "key_tool"
+   ],
+   "card": {
+    "id": "card-money-tool",
+    "subject": "agt_moneytool",
+    "domain": "gateway",
+    "grants": [
+     {
+      "action": "create_payout_k7q2",
+      "per_action_max": [
+       {
+        "quantity": "sum(amount_cents)",
+        "max": 5000
+       }
+      ]
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "sum(amount_cents)",
+      "limit": 20000,
+      "window": "calendar_day"
+     }
+    ]
+   },
+   "want": {
+    "status": 201
+   }
+  },
+  {
+   "id": "read_only",
+   "on": [
+    "browse_hand_result"
+   ],
+   "card": {
+    "id": "card-read-only",
+    "subject": "agt_readonly",
+    "domain": "gateway",
+    "grants": [
+     {
+      "action": "browse_hand_result_h1"
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "count",
+      "limit": 10000,
+      "window": "calendar_day"
+     }
+    ]
+   },
+   "want": {
+    "status": 201
+   }
+  },
+  {
+   "id": "empty_action",
+   "on": [
+    "browse_pay"
+   ],
+   "card": {
+    "id": "card-empty-action",
+    "subject": "agt_emptyaction",
+    "domain": "gateway",
+    "grants": [
+     {
+      "action": "browse_checkout_h1"
+     },
+     {
+      "action": "",
+      "opens": [
+       {
+        "class": "money"
+       }
+      ],
+      "purchase": {
+       "mode": "ask_each_time",
+       "currency": "EUR",
+       "per_purchase": 500,
+       "purchases_per_day": 3,
+       "categories": [
+        "stationery_stores_office_and_school_supply_stores"
+       ]
+      }
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "count",
+      "limit": 20,
+      "window": "calendar_day"
+     }
+    ]
+   },
+   "want": {
+    "status": 400,
+    "error": "card 0: mandate: invalid: action \"\" is not declared in this domain"
+   }
+  },
+  {
+   "id": "undeclared_action",
+   "on": [
+    "browse_pay"
+   ],
+   "card": {
+    "id": "card-undeclared-action",
+    "subject": "agt_undeclaredaction",
+    "domain": "gateway",
+    "grants": [
+     {
+      "action": "browse_checkout_zz"
+     },
+     {
+      "action": "browse_pay_h1",
+      "opens": [
+       {
+        "class": "money"
+       }
+      ],
+      "purchase": {
+       "mode": "ask_each_time",
+       "currency": "EUR",
+       "per_purchase": 500,
+       "purchases_per_day": 3,
+       "categories": [
+        "stationery_stores_office_and_school_supply_stores"
+       ]
+      }
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "count",
+      "limit": 20,
+      "window": "calendar_day"
+     }
+    ]
+   },
+   "want": {
+    "status": 400,
+    "error": "card 0: mandate: invalid: action \"browse_checkout_zz\" is not declared in this domain"
+   }
+  },
+  {
+   "id": "pay_sum",
+   "on": [
+    "browse_checkout",
+    "browse_pay"
+   ],
+   "card": {
+    "id": "card-pay-sum",
+    "subject": "agt_paysum",
+    "domain": "gateway",
+    "grants": [
+     {
+      "action": "browse_checkout_h1"
+     },
+     {
+      "action": "browse_pay_h1",
+      "opens": [
+       {
+        "class": "money"
+       }
+      ],
+      "purchase": {
+       "mode": "ask_each_time",
+       "currency": "EUR",
+       "per_purchase": 500,
+       "purchases_per_day": 3,
+       "categories": [
+        "stationery_stores_office_and_school_supply_stores"
+       ]
+      }
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "sum(amount)",
+      "limit": 20,
+      "window": "calendar_day"
+     }
+    ]
+   },
+   "want": {
+    "status": 400,
+    "error": "card 0: mandate: invalid: sum(amount) sums \"amount\", which action browse_checkout_h1 does not declare"
+   }
+  },
+  {
+   "id": "pay_without_money",
+   "on": [
+    "browse_checkout",
+    "browse_pay"
+   ],
+   "card": {
+    "id": "card-pay-without-money",
+    "subject": "agt_paywithoutmoney",
+    "domain": "gateway",
+    "grants": [
+     {
+      "action": "browse_checkout_h1"
+     },
+     {
+      "action": "browse_pay_h1",
+      "purchase": {
+       "mode": "ask_each_time",
+       "currency": "EUR",
+       "per_purchase": 500,
+       "purchases_per_day": 3,
+       "categories": [
+        "stationery_stores_office_and_school_supply_stores"
+       ]
+      }
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "count",
+      "limit": 20,
+      "window": "calendar_day"
+     }
+    ]
+   },
+   "want": {
+    "status": 400,
+    "error": "card 0: mandate: invalid: browse_pay_h1's purchase rule: buying moves money, so the grant must open money"
+   }
+  },
+  {
+   "id": "money_counted_only",
+   "on": [
+    "key_tool"
+   ],
+   "card": {
+    "id": "card-money-counted-only",
+    "subject": "agt_moneycountedonly",
+    "domain": "gateway",
+    "grants": [
+     {
+      "action": "create_payout_k7q2"
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "count",
+      "limit": 20,
+      "window": "calendar_day"
+     }
+    ]
+   },
+   "want": {
+    "status": 400,
+    "error": "card 0: limit the amount of create_payout_k7q2(amount_cents) with per_action_max or an aggregate on sum(<amount>); a call count alone lets each call move any amount"
+   }
+  },
+  {
+   "id": "decimal_money_tool",
+   "on": [
+    "key_tool_decimal"
+   ],
+   "card": {
+    "id": "card-decimal-money",
+    "subject": "agt_decimalmoney",
+    "domain": "gateway",
+    "grants": [
+     {
+      "action": "create_transfer_m3x8",
+      "per_action_max": [
+       {
+        "quantity": "sum(amount)",
+        "max": 5000
+       }
+      ]
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "sum(amount)",
+      "limit": 20000,
+      "window": "calendar_day"
+     }
+    ]
+   },
+   "want": {
+    "status": 201
+   }
+  },
+  {
+   "id": "managed_delete",
+   "on": [
+    "managed_app"
+   ],
+   "card": {
+    "id": "card-managed-delete",
+    "subject": "agt_manageddelete",
+    "domain": "gateway",
+    "grants": [
+     {
+      "action": "delete_contact_p4n1",
+      "opens": [
+       {
+        "class": "delete"
+       }
+      ]
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "count",
+      "limit": 5,
+      "window": "calendar_day"
+     }
+    ]
+   },
+   "want": {
+    "status": 201
+   }
+  },
+  {
+   "id": "amount_from_lookup",
+   "on": [
+    "amount_lookup"
+   ],
+   "card": {
+    "id": "card-amount-lookup",
+    "subject": "agt_amountlookup",
+    "domain": "gateway",
+    "grants": [
+     {
+      "action": "close_dispute_d2v5",
+      "per_action_max": [
+       {
+        "quantity": "sum(profile_amount)",
+        "max": 5000
+       }
+      ]
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "sum(profile_amount)",
+      "limit": 20000,
+      "window": "calendar_day"
+     }
+    ]
+   },
+   "want": {
+    "status": 201
+   }
+  },
+  {
+   "id": "unit_from_lookup",
+   "on": [
+    "unit_lookup"
+   ],
+   "card": {
+    "id": "card-unit-lookup",
+    "subject": "agt_unitlookup",
+    "domain": "gateway",
+    "grants": [
+     {
+      "action": "create_refund_r8c3",
+      "per_action_max": [
+       {
+        "quantity": "sum(amount)",
+        "max": 5000
+       }
+      ]
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "sum(amount)",
+      "limit": 20000,
+      "window": "calendar_day"
+     }
+    ]
+   },
+   "want": {
+    "status": 201
+   }
+  },
+  {
+   "id": "generic_path_tool",
+   "on": [
+    "generic_path"
+   ],
+   "card": {
+    "id": "card-generic-path",
+    "subject": "agt_genericpath",
+    "domain": "gateway",
+    "grants": [
+     {
+      "action": "example_create_charge",
+      "per_action_max": [
+       {
+        "quantity": "sum(amount)",
+        "max": 5000
+       }
+      ]
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "sum(amount)",
+      "limit": 20000,
+      "window": "calendar_day"
+     }
+    ]
+   },
+   "want": {
+    "status": 201
+   }
+  },
+  {
+   "id": "hosted_act",
+   "on": [
+    "browse_act"
+   ],
+   "card": {
+    "id": "card-hosted-act",
+    "subject": "agt_hostedact",
+    "domain": "gateway",
+    "grants": [
+     {
+      "action": "browse_act_h1",
+      "opens": [
+       {
+        "class": "irreversible"
+       }
+      ]
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "count",
+      "limit": 20,
+      "window": "calendar_day"
+     }
+    ]
+   },
+   "want": {
+    "status": 201
+   }
+  },
+  {
+   "id": "chrome_relay_tool",
+   "on": [
+    "chrome_relay"
+   ],
+   "card": {
+    "id": "card-chrome-relay",
+    "subject": "agt_chromerelay",
+    "domain": "gateway",
+    "grants": [
+     {
+      "action": "browse_open_c1"
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "count",
+      "limit": 50,
+      "window": "calendar_day"
+     }
+    ]
+   },
+   "want": {
+    "status": 201
+   }
+  },
+  {
+   "id": "updated_relay_tool",
+   "on": [
+    "relay_update"
+   ],
+   "card": {
+    "id": "card-updated-relay",
+    "subject": "agt_updatedrelay",
+    "domain": "gateway",
+    "grants": [
+     {
+      "action": "create_payout_u1",
+      "per_action_max": [
+       {
+        "quantity": "sum(amount_cents)",
+        "max": 5000
+       }
+      ]
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "sum(amount_cents)",
+      "limit": 20000,
+      "window": "calendar_day"
+     }
+    ]
+   },
+   "want": {
+    "status": 201
+   }
+  }
+ ]
+}

@@ -2,8 +2,9 @@ package gateway
 
 import (
 	"fmt"
-	"regexp"
 	"strings"
+
+	"github.com/kiff/cloud/contract"
 )
 
 // Role is the role the contract grants every tool's permission to. A
@@ -21,20 +22,14 @@ const Role = "gateway_agent"
 // agent, as any call is.
 const SetupReaderRole = "setup_reader"
 
-var toolName = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_]{0,63}$`)
-
-var amountUnit = regexp.MustCompile(`^[A-Za-z]{1,16}$`)
-
 // ValidAmountUnit reports whether unit and scale can describe an amount
 // argument: letters only (a currency code such as EUR, or a word), and
 // 0 to 6 decimal places. The same rule apps/api applies to the domain.
-func ValidAmountUnit(unit string, scale int) bool {
-	return amountUnit.MatchString(unit) && scale >= 0 && scale <= 6
-}
+func ValidAmountUnit(unit string, scale int) bool { return contract.ValidAmountUnit(unit, scale) }
 
 // ValidToolName reports whether name can be a tool or argument name in
 // the generated contract.
-func ValidToolName(name string) bool { return toolName.MatchString(name) }
+func ValidToolName(name string) bool { return contract.ValidToolName(name) }
 
 // Contract is the account's gateway domain: one ToolCall
 // entity with one state, and one action per connected tool. Each action:
@@ -64,13 +59,16 @@ actions:
 	perms := make([]string, 0, len(tools))
 	var setup []string
 	for _, t := range tools {
-		if !toolName.MatchString(t.Name) {
+		if !ValidToolName(t.Name) {
 			return "", fmt.Errorf("gateway: tool name %q must be a letter followed by letters, digits or underscores", t.Name)
 		}
-		if t.AmountArg != "" && !toolName.MatchString(t.AmountArg) {
+		if ReservedArg(t.AmountArg) || ReservedArg(t.ResourceArg) || ReservedArg(t.IdempotencyArg) {
+			return "", fmt.Errorf("gateway: an argument of %s starts with kiff_, which names KIFF's own parameters", t.Name)
+		}
+		if t.AmountArg != "" && !ValidToolName(t.AmountArg) {
 			return "", fmt.Errorf("gateway: amount argument %q of %s is not a valid parameter name", t.AmountArg, t.Name)
 		}
-		if t.ResourceArg != "" && (!toolName.MatchString(t.ResourceArg) || t.ResourceArg == t.AmountArg || t.ResourceArg == OperationArg) {
+		if t.ResourceArg != "" && (!ValidToolName(t.ResourceArg) || t.ResourceArg == t.AmountArg || t.ResourceArg == OperationArg) {
 			return "", fmt.Errorf("gateway: resource argument %q of %s is not a valid parameter name", t.ResourceArg, t.Name)
 		}
 		perm := "tools." + t.Name

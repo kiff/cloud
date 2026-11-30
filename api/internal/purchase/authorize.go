@@ -22,12 +22,24 @@ type Auth struct {
 	MerchantNetworkID string
 	MerchantCountry   string
 	Category          string
+	// The rest of the issuer's merchant identity, kept with the answer for
+	// the case's record and for learning the shop (known.go): the
+	// category's code, the merchant's city, postal code and address, and
+	// the acquiring institution.
+	CategoryCode   string
+	MerchantCity   string
+	MerchantPostal string
+	MerchantURL    string
+	Acquirer       string
 	// Incremental: an incremental authorization or a re-authorization on
 	// the same card, after the first approval.
 	Incremental bool
 	// Verification is the issuer's result: authenticated, exempted,
 	// required, or "".
 	Verification string
+	// Livemode is the issuer's mode for the authorization: it must be the
+	// case's.
+	Livemode bool
 }
 
 // Answer is the live decision: approved or not, and why.
@@ -50,8 +62,10 @@ const (
 	DeclineAmount      = "over_max"
 	DeclineVerify      = "verification_required"
 	DeclineInternal    = "internal_error"
+	DeclineIssuer      = "issuer_declined"
+	DeclineMode        = "livemode_mismatch"
 	ApprovedReason     = "matches_case"
-	authorizationLimit = 2 * time.Second
+	authorizationLimit = AnswerWithin
 )
 
 // Check is the live decision for a case as kept, without writing: a lookup,
@@ -73,6 +87,11 @@ func Check(r Row, a Auth, now time.Time) Answer {
 	case a.Currency != c.Currency:
 		return no(DeclineCurrency)
 	case !oneOf(a.Category, c.Grant.Categories):
+		return no(DeclineCategory)
+	case c.Merchant.Category != "" && a.CategoryCode != c.Merchant.Category && a.Category != c.Merchant.Category:
+		// The shop's own category, when its read names one (a merchant
+		// category code, or the issuer's name for it): not only a category
+		// the Card allows, but this shop's.
 		return no(DeclineCategory)
 	case !sameShop(c.Merchant, a):
 		return no(DeclineMerchant)
@@ -128,9 +147,44 @@ func (s *Store) Authorize(ctx context.Context, a Auth) Answer {
 		}
 		out = Check(r, a, now)
 		if out.Approved {
+			// The issuer's mode must be the case's: a test-mode
+			// authorization never pays a live case, or the reverse.
+			var live bool
+			if err := tx.QueryRow(ctx, `SELECT livemode FROM purchase.cases WHERE tenant_id = $1 AND case_id = $2 AND version = $3`,
+				r.Case.Tenant, r.Case.CaseID, r.Case.Version).Scan(&live); err != nil {
+				return err
+			}
+			if live != a.Livemode {
+				out = Answer{Reason: DeclineMode}
+			}
+		}
+		if out.Approved {
 			var account string
-			if err := tx.QueryRow(ctx, `SELECT account FROM purchase.accounts WHERE tenant_id = $1`, r.Case.Tenant).Scan(&account); err != nil || account == "" || account != a.Account {
+			if err := tx.QueryRow(ctx, `SELECT account FROM purchase.accounts WHERE tenant_id = $1`, r.Case.Tenant).Scan(&account); err != nil || !s.accountMatches(account, a.Account) {
 				out = Answer{Reason: DeclineAccount}
+			}
+		}
+		if out.Approved {
+			// The issuer already declined this request (its final word
+			// came before this commit): it's recorded as declined, and
+			// counts no money.
+			var declined bool
+			if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM purchase.issuer_declines WHERE request_id = $1 AND tenant_id = $2)`, a.ID, r.Case.Tenant).Scan(&declined); err != nil {
+				return err
+			}
+			if declined {
+				out = Answer{Reason: DeclineIssuer}
+			}
+		}
+		if out.Approved {
+			// The shop KIFF knows for this site and seller: an identity
+			// it hasn't seen there is declined and asked of the owner.
+			ok, err := knownCheck(ctx, tx, r, a, now)
+			if err != nil {
+				return err
+			}
+			if !ok {
+				out = Answer{Reason: DeclineMerchant}
 			}
 		}
 		if out.Approved {
@@ -144,9 +198,11 @@ func (s *Store) Authorize(ctx context.Context, a Auth) Answer {
 				out = Answer{Reason: DeclineTwice}
 			}
 		}
-		_, err = tx.Exec(ctx, `INSERT INTO purchase.authorizations (authorization_id, tenant_id, case_id, version, approved, reason, amount, at, merchant_name, merchant_category, verification)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`, a.ID, r.Case.Tenant, r.Case.CaseID, r.Case.Version, out.Approved, out.Reason, a.Amount, now,
-			oneLine(a.MerchantName, 100), oneLine(a.Category, 100), a.Verification)
+		_, err = tx.Exec(ctx, `INSERT INTO purchase.authorizations (authorization_id, tenant_id, case_id, version, approved, reason, amount, at, merchant_name, merchant_category, verification,
+			merchant_network_id, merchant_category_code, merchant_city, merchant_postal, merchant_url, acquirer)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)`, a.ID, r.Case.Tenant, r.Case.CaseID, r.Case.Version, out.Approved, out.Reason, a.Amount, now,
+			oneLine(a.MerchantName, 100), oneLine(a.Category, 100), a.Verification,
+			oneLine(a.MerchantNetworkID, 64), oneLine(a.CategoryCode, 8), oneLine(a.MerchantCity, 100), oneLine(a.MerchantPostal, 32), oneLine(a.MerchantURL, 200), oneLine(a.Acquirer, 64))
 		return err
 	})
 	if err != nil {

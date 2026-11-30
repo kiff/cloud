@@ -261,6 +261,10 @@ var PhoneSessionRules = []string{
 	"GET /v1/groups",
 	"GET /v1/agents/{id}/grants",
 	"GET /v1/me/access",
+	// The account's agents, each with when it was archived: the apps list
+	// a removed taf's leftover connections to clear from it. Read only:
+	// adding an agent (POST) stays a signed setup call.
+	"GET /v1/me/agents",
 	// Reading another person's work, from the app: recorded by KIFF before
 	// it grants the read, unsigned as it grants nothing to act. The person
 	// whose work it is reads who read it; an admin, the account's reads.
@@ -301,6 +305,11 @@ var PhoneSessionRules = []string{
 	// A purchase's signed receipt (Thune), for the Record: read only, and
 	// the apps check it against the receipt key they pin.
 	"GET /v1/me/purchases/{case_id}/receipt",
+	// A shop's purchases charged through a merchant account KIFF hasn't
+	// seen for it, and the owner's yes to it, signed with the approval key
+	// behind the screen lock over the ask's line, which the handler checks.
+	"GET /v1/me/purchase-merchants",
+	"POST /v1/me/purchase-merchants/{ask}/allow",
 	// The account's two meters, counts only.
 	"GET /v1/me/usage",
 	"GET /v1/me/usage/tasks",
@@ -451,6 +460,16 @@ var RuntimeKeyRules = map[string]KeyScope{
 	// A trial's call through the gateway (kiff/tafs#107): decided for the
 	// key's own agent, and nothing recorded.
 	"POST /v1/gateway/trial": AgentKeyOnly,
+	// A decided purchase's execution, driven by the gateway with the
+	// agent's key: each route is bound to the pay's own call, whose id
+	// names its case (handlers.PurchaseExec).
+	"POST /v1/purchases/{case_id}/lease":       AgentKeyOnly,
+	"POST /v1/purchases/{case_id}/card":        AgentKeyOnly,
+	"POST /v1/purchases/{case_id}/card-permit": AgentKeyOnly,
+	"POST /v1/purchases/{case_id}/pay":         AgentKeyOnly,
+	"POST /v1/purchases/{case_id}/submitted":   AgentKeyOnly,
+	"POST /v1/purchases/{case_id}/pulled":      AgentKeyOnly,
+	"GET /v1/purchases/submitted":              AgentKeyOnly,
 	// A draft grants nothing until an owner confirms it, so
 	// an agent or runtime may submit one; it cannot confirm it.
 	"POST /v1/me/agent-drafts": AnyRuntimeKey,
@@ -708,19 +727,30 @@ var DefaultRules = map[string]membership.Capability{
 	// Acting from a person's own session.
 	"POST /v1/proposals/decide": membership.CapActionsPropose,
 	// Its handler answers only an agent's key (kiff/tafs#107).
-	"POST /v1/gateway/trial":              membership.CapActionsPropose,
-	"POST /v1/events/raw":                 membership.CapActionsPropose,
-	"POST /v1/entities/":                  membership.CapActionsPropose,
-	"PUT /v1/entities/":                   membership.CapActionsPropose,
-	"DELETE /v1/entities/":                membership.CapActionsPropose,
-	"POST /v1/approvals/":                 membership.CapActionsPropose,
-	"POST /v1/me/attention/{id}/{action}": membership.CapHoldsAnswer, // claim, release, resolve a work item
+	"POST /v1/gateway/trial": membership.CapActionsPropose,
+	// A purchase's execution answers only an agent's key (above).
+	"POST /v1/purchases/{case_id}/lease":       membership.CapActionsPropose,
+	"POST /v1/purchases/{case_id}/card":        membership.CapActionsPropose,
+	"POST /v1/purchases/{case_id}/card-permit": membership.CapActionsPropose,
+	"POST /v1/purchases/{case_id}/pay":         membership.CapActionsPropose,
+	"POST /v1/purchases/{case_id}/submitted":   membership.CapActionsPropose,
+	"POST /v1/purchases/{case_id}/pulled":      membership.CapActionsPropose,
+	"GET /v1/purchases/submitted":              membership.CapActionsPropose,
+	"POST /v1/events/raw":                      membership.CapActionsPropose,
+	"POST /v1/entities/":                       membership.CapActionsPropose,
+	"PUT /v1/entities/":                        membership.CapActionsPropose,
+	"DELETE /v1/entities/":                     membership.CapActionsPropose,
+	"POST /v1/approvals/":                      membership.CapActionsPropose,
+	"POST /v1/me/attention/{id}/{action}":      membership.CapHoldsAnswer, // claim, release, resolve a work item
 
 	// Holds. change-card is a Card edit reached from a hold.
 	"POST /v1/approvals/{id}/grant":                 membership.CapHoldsAnswer,
 	"POST /v1/approvals/{id}/deny":                  membership.CapHoldsAnswer,
 	"POST /v1/me/card-exceptions/{id}/approve-once": membership.CapHoldsAnswer,
-	"POST /v1/me/card-exceptions/{id}/reject":       membership.CapHoldsAnswer,
+	// Allowing a shop's new merchant account widens where a Card's
+	// purchases may be charged: a Card change, signed with the approval key.
+	"POST /v1/me/purchase-merchants/{ask}/allow": membership.CapCardsManage,
+	"POST /v1/me/card-exceptions/{id}/reject":    membership.CapHoldsAnswer,
 	// "Your step": answering a step handed to the owner is answering for
 	// the taf, as a hold is.
 	"POST /v1/me/handoffs/{id}/answer":             membership.CapHoldsAnswer,

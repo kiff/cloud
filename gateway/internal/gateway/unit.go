@@ -8,6 +8,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/kiff/cloud/contract"
+
 	"github.com/kiff/cloud/gateway/internal/invocation"
 )
 
@@ -23,11 +25,7 @@ import (
 // UnitLookup is where a tool's calls say their unit: the read tool Tool,
 // called with the call's resource as Argument, and the unit at Path in its
 // result (dotted, "currency").
-type UnitLookup struct {
-	Tool     string `json:"tool"`
-	Argument string `json:"argument"`
-	Path     string `json:"path"`
-}
+type UnitLookup = contract.UnitLookup
 
 // UnitParam is the parameter KIFF is told a refused call's unit in: as the
 // read said it, or UnitUnverified (apps/api's GatewayUnitParam).
@@ -42,23 +40,9 @@ const (
 	ReasonUnitUnverified = "amount_unit_unverified"
 )
 
-// Valid reports what is wrong with l for tool t, "" when nothing: t needs an
-// amount in a unit and a resource for the read to look up.
-func (l UnitLookup) Valid(t Tool) string {
-	switch {
-	case t.ReadOnly:
-		return "unit_lookup is for a write: a read has no amount for a Card to count"
-	case t.AmountArg == "" || t.AmountUnit == "" || t.ResourceArg == "":
-		return "unit_lookup needs the tool's amount argument, its amount unit and its resource argument"
-	case !ValidToolName(l.Tool) || l.Tool == t.Name:
-		return "unit_lookup.tool must name another of the account's tools: a read on the same connection"
-	case !ValidToolName(l.Argument):
-		return "unit_lookup.argument must name the read's argument that takes the resource"
-	}
-	if _, ok := PathSegments(l.Path); !ok {
-		return "unit_lookup.path must be a dotted path in the read's result, such as currency"
-	}
-	return ""
+// Lookup is t as its lookups are checked against (UnitLookup.Valid, ValidAmount).
+func (t Tool) Lookup() contract.LookupTool {
+	return contract.LookupTool{Name: t.Name, AmountArg: t.AmountArg, AmountUnit: t.AmountUnit, ResourceArg: t.ResourceArg, AmountPath: t.AmountPath, ReadOnly: t.ReadOnly}
 }
 
 // checkUnit is the refusal for a call to t in another unit than its
@@ -189,7 +173,7 @@ func unitIn(raw json.RawMessage, path string) (unit, why string) {
 			continue
 		}
 		if v, ok := lookupPath(d, path); ok {
-			if s, ok := v.(string); ok && amountUnit.MatchString(s) {
+			if s, ok := v.(string); ok && ValidAmountUnit(s, 0) {
 				return s, ""
 			}
 		}

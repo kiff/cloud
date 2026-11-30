@@ -23,6 +23,9 @@ import (
 // planque signed opens its case, is decided within the Card's limits and
 // reaches the tool. One whose block was changed after planque signed it
 // is refused, opens no case, and the pay never reaches the tool.
+// relayToken is the stand-in planque's transport credential for its relay tools.
+const relayToken = "relay-e2e-transport"
+
 func TestAPayOpensItsCaseFromPlanquesSignedCheckout(t *testing.T) {
 	if os.Getenv("KIFF_E2E") != "1" {
 		t.Skip("set KIFF_E2E=1 (and KIFF_TEST_POSTGRES_URL) to run the end-to-end test")
@@ -47,7 +50,9 @@ func TestAPayOpensItsCaseFromPlanquesSignedCheckout(t *testing.T) {
 	pub, _ := x509.MarshalPKIXPublicKey(&k.PublicKey)
 
 	relay := freeAddr(t)
-	start(t, toolBin, nil, "http://"+relay+"/calls", "-addr", relay, "-checkout-key", base64.RawURLEncoding.EncodeToString(priv), "-tenant", tenantID)
+	// The stand-in planque takes only the relay's transport credential, as planque does: KIFF's describe and its pay
+	// each carry it (30 Nov: the describe went with no bearer, planque answered 401, and no relay's pay could be described).
+	start(t, toolBin, nil, "http://"+relay+"/calls", "-addr", relay, "-checkout-key", base64.RawURLEncoding.EncodeToString(priv), "-tenant", tenantID, "-token", relayToken)
 	// A relay grant's audience: <planque base>/mcp/<account>/<grant>, the
 	// grant the stand-in signs its blocks for.
 	relayURL := "http://" + relay + "/mcp/" + tenantID + "/grt_e2e"
@@ -55,10 +60,10 @@ func TestAPayOpensItsCaseFromPlanquesSignedCheckout(t *testing.T) {
 	apiAddr, gwAddr := freeAddr(t), freeAddr(t)
 	start(t, apiBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_AUTH_PROVIDER=stub", "KIFF_STUB_SUBJECTS=" + owner, "KIFF_DEMO_TENANT_ID=" + tenantID,
 		"KIFF_PERMIT_SIGNING_KEY=e2e-1:" + seed(), "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_LOG_FORMAT=text",
-		"KIFF_PURCHASES=on", "KIFF_PURCHASE_CARD_FILL=test", "KIFF_K4_TENANTS=" + tenantID, "KIFF_E2E_PLANQUE_STEP_KEY=" + base64.RawURLEncoding.EncodeToString(pub)}, "http://"+apiAddr+"/healthz", "-addr", apiAddr)
+		"KIFF_PURCHASES=on", "KIFF_PURCHASES_TENANTS=" + tenantID, "KIFF_PURCHASE_CARD_FILL=test", "KIFF_K4_TENANTS=" + tenantID, "KIFF_E2E_PLANQUE_STEP_KEY=" + base64.RawURLEncoding.EncodeToString(pub)}, "http://"+apiAddr+"/healthz", "-addr", apiAddr)
 	gwKeys := "e2e:" + base64.StdEncoding.EncodeToString(func() []byte { b := make([]byte, 32); _, _ = rand.Read(b); return b }())
 	start(t, gwBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_GATEWAY_CREDENTIAL_KEYS=" + gwKeys, "KIFF_API_URL=http://" + apiAddr,
-		"KIFF_GATEWAY_ALLOW_PRIVATE_TOOLS=true", "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_LOG_FORMAT=text", "KIFF_PURCHASES=on"}, "http://"+gwAddr+"/healthz", "-addr", gwAddr)
+		"KIFF_GATEWAY_ALLOW_PRIVATE_TOOLS=true", "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_LOG_FORMAT=text", "KIFF_PURCHASES=on", "KIFF_PURCHASES_TENANTS=" + tenantID}, "http://"+gwAddr+"/healthz", "-addr", gwAddr)
 	api, gw := "http://"+apiAddr, "http://"+gwAddr
 
 	key := func(body map[string]any) string {
@@ -70,8 +75,9 @@ func TestAPayOpensItsCaseFromPlanquesSignedCheckout(t *testing.T) {
 	}
 	connector := key(map[string]any{"label": "relay", "roles": []string{"connector"}})
 	agentKey := key(map[string]any{"label": "agent", "agent_id": "agt_e2e", "roles": []string{"gateway_agent"}})
+	// Registered as planque registers a browser's pay: a relay tool with its transport credential.
 	if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, map[string]any{"name": "pay_relay", "url": relayURL, "tool": "browse_pay",
-		"mode": "verify", "audience": relayURL, "idempotency_argument": "planque_op", "app": "e2e"}); code != http.StatusCreated {
+		"mode": "relay", "credential": relayToken, "audience": relayURL, "idempotency_argument": "planque_op", "app": "e2e"}); code != http.StatusCreated {
 		t.Fatalf("connect the relay's pay: %d %v", code, out)
 	}
 	card := map[string]any{"id": "card-e2e-pay", "subject": "agt_e2e", "domain": "gateway",
@@ -113,23 +119,37 @@ func TestAPayOpensItsCaseFromPlanquesSignedCheckout(t *testing.T) {
 
 	// planque's signed checkout opens the case, decided within the Card's
 	// limits (planque's read names no merchant category: the single-use
-	// card checks it at the authorization), and the pay reaches the tool
-	// after its describe.
-	if ok, text := pay("c7", "op-pay-1"); !ok || !strings.Contains(text, "Paid #") {
+	// card checks it at the authorization). Only an owner-approved case is
+	// executed (planque pays only under the owner's approval), so this one
+	// is never leased, gets no card, and nothing but its describe reaches
+	// the tool; the case stays approved and ends unused in its time.
+	if ok, text := pay("c7", "op-pay-1"); ok || !strings.Contains(text, "Not paid") {
 		t.Fatalf("the pay: %v %s", ok, text)
 	}
-	if n := calls(); n != 2 {
-		t.Fatalf("the tool received %d calls, want the describe and the pay", n)
+	if n := calls(); n != 1 {
+		t.Fatalf("the tool received %d calls, want the describe only", n)
 	}
 	if n, state := cases(); n != 1 || state != "approved" {
 		t.Fatalf("the case: %d, %q", n, state)
 	}
-	// The describe and the pay were each permitted under their own op.
-	var describes, pays int
+	// Only the describe was permitted; no pay or card permit was minted.
+	var describes, others int
 	_ = pool.QueryRow(ctx, `SELECT count(*) FILTER (WHERE op LIKE '%:describe'), count(*) FILTER (WHERE op NOT LIKE '%:describe') FROM cloud_meta.permit_bindings
-		WHERE tenant_id = $1 AND tool = 'browse_pay' AND permit_jti IS NOT NULL`, tenantID).Scan(&describes, &pays)
-	if describes != 1 || pays != 1 {
-		t.Fatalf("the permits: %d describes, %d pays", describes, pays)
+		WHERE tenant_id = $1 AND permit_jti IS NOT NULL`, tenantID).Scan(&describes, &others)
+	if describes != 1 || others != 0 {
+		t.Fatalf("the permits: %d describes, %d others", describes, others)
+	}
+
+	// A taf's own pay carrying a purchase, whatever it holds, is refused at
+	// the gateway before anything is decided or sent.
+	code, out := call(t, http.MethodPost, gw+"/mcp", agentKey, map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+		"params": map[string]any{"name": "pay_relay", "arguments": map[string]any{"url": "https://shop.example/checkout", "ref": "c7", "kiff_operation_id": "op-own",
+			"purchase": map[string]any{"lease": map[string]any{"case": "pc_any", "version": 1}, "card_id": "ic_any"}}}})
+	if e, _ := out["error"].(map[string]any); code != http.StatusOK || e == nil || e["code"] != float64(-32602) {
+		t.Fatalf("a taf's own purchase: %d %v", code, out)
+	}
+	if n := calls(); n != 1 {
+		t.Fatalf("a taf's own purchase reached the tool: %d calls", n)
 	}
 
 	// A block changed after planque signed it: refused, no case, and only
@@ -137,10 +157,133 @@ func TestAPayOpensItsCaseFromPlanquesSignedCheckout(t *testing.T) {
 	if ok, text := pay("tampered", "op-pay-2"); ok || !strings.Contains(text, "purchase_checkout") || !strings.Contains(text, "isn't signed by planque") {
 		t.Fatalf("the tampered pay: %v %s", ok, text)
 	}
-	if n := calls(); n != 3 {
+	if n := calls(); n != 2 {
 		t.Fatalf("the tool received %d calls, want only the tampered pay's describe more", n)
 	}
 	if n, _ := cases(); n != 1 {
 		t.Fatalf("a tampered checkout opened a case: %d", n)
+	}
+}
+
+// A relay's pay counted by planque/checkout/v2 (KIFF_CHECKOUT_V2_ONLY=on): planque's signed total in minor units opens
+// its case, its binding carries that total and currency for planque to pay only that, and its nonce is taken for that
+// pay. (An owner-approved v2 case's own pay, pins included, is TestAnOwnerApprovedPurchaseRunsItsChain/v2.) An expired block, one at another scale, off its site's domain, for another page, a v1 block, or one whose nonce
+// another pay already used opens nothing, and the pay never reaches the tool.
+func TestAV2PayIsCountedByItsSignedTotalAndCarriesIt(t *testing.T) {
+	if os.Getenv("KIFF_E2E") != "1" {
+		t.Skip("set KIFF_E2E=1 (and KIFF_TEST_POSTGRES_URL) to run the end-to-end test")
+	}
+	dbURL := testdb.URL(t)
+	if dbURL == "" {
+		t.Skip("set " + testdb.EnvVar)
+	}
+	ctx := context.Background()
+	root, _ := filepath.Abs("../../..")
+	bins := t.TempDir()
+	apiBin := build(t, bins, filepath.Join(root, "api"), "cmd/api", "-tags", "e2e")
+	gwBin := build(t, bins, filepath.Join(root, "gateway"), "cmd/gateway")
+	toolBin := build(t, bins, filepath.Join(root, "gateway"), "cmd/testtool")
+	pool, tenantID := newTenant(t, ctx, dbURL)
+	owner := "e2e-owner-" + strings.ToLower(tenantID)
+
+	k, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	priv, _ := x509.MarshalPKCS8PrivateKey(k)
+	pub, _ := x509.MarshalPKIXPublicKey(&k.PublicKey)
+	relay := freeAddr(t)
+	start(t, toolBin, nil, "http://"+relay+"/calls", "-addr", relay, "-checkout-key", base64.RawURLEncoding.EncodeToString(priv), "-tenant", tenantID, "-checkout-v2")
+	relayURL := "http://" + relay + "/mcp/" + tenantID + "/grt_e2e"
+
+	apiAddr, gwAddr := freeAddr(t), freeAddr(t)
+	start(t, apiBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_AUTH_PROVIDER=stub", "KIFF_STUB_SUBJECTS=" + owner, "KIFF_DEMO_TENANT_ID=" + tenantID,
+		"KIFF_PERMIT_SIGNING_KEY=e2e-1:" + seed(), "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_LOG_FORMAT=text", "KIFF_CHECKOUT_V2_ONLY=on",
+		"KIFF_PURCHASES=on", "KIFF_PURCHASES_TENANTS=" + tenantID, "KIFF_PURCHASE_CARD_FILL=test", "KIFF_K4_TENANTS=" + tenantID, "KIFF_E2E_PLANQUE_STEP_KEY=" + base64.RawURLEncoding.EncodeToString(pub)}, "http://"+apiAddr+"/healthz", "-addr", apiAddr)
+	gwKeys := "e2e:" + base64.StdEncoding.EncodeToString(func() []byte { b := make([]byte, 32); _, _ = rand.Read(b); return b }())
+	start(t, gwBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_GATEWAY_CREDENTIAL_KEYS=" + gwKeys, "KIFF_API_URL=http://" + apiAddr,
+		"KIFF_GATEWAY_ALLOW_PRIVATE_TOOLS=true", "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_LOG_FORMAT=text", "KIFF_PURCHASES=on", "KIFF_PURCHASES_TENANTS=" + tenantID}, "http://"+gwAddr+"/healthz", "-addr", gwAddr)
+	api, gw := "http://"+apiAddr, "http://"+gwAddr
+
+	key := func(body map[string]any) string {
+		code, out := call(t, http.MethodPost, api+"/v1/keys", owner, body)
+		if code != http.StatusCreated && code != http.StatusOK {
+			t.Fatalf("mint key %v: %d %v", body, code, out)
+		}
+		return out["plaintext"].(string)
+	}
+	connector := key(map[string]any{"label": "relay", "roles": []string{"connector"}})
+	agentKey := key(map[string]any{"label": "agent", "agent_id": "agt_v2", "roles": []string{"gateway_agent"}})
+	if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, map[string]any{"name": "pay_relay", "url": relayURL, "tool": "browse_pay",
+		"mode": "verify", "audience": relayURL, "idempotency_argument": "planque_op", "app": "e2e"}); code != http.StatusCreated {
+		t.Fatalf("connect the relay's pay: %d %v", code, out)
+	}
+	card := map[string]any{"id": "card-e2e-v2", "subject": "agt_v2", "domain": "gateway",
+		"grants": []map[string]any{{"action": "pay_relay", "opens": []map[string]any{{"class": "money"}}, "purchase": map[string]any{"mode": "within_limits", "currency": "EUR",
+			"per_purchase": 5000, "per_day": 20000, "purchases_per_hour": 10, "purchases_per_day": 10, "categories": []string{"stationery_stores_office_and_school_supply_stores"}}}},
+		"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
+	if code, out := call(t, http.MethodPost, api+"/v1/me/mandates", owner, card); code != http.StatusCreated && code != http.StatusOK {
+		t.Fatalf("issue the Card: %d %v", code, out)
+	}
+
+	pay := func(ref, op string) (bool, string) {
+		code, out := call(t, http.MethodPost, gw+"/mcp", agentKey, map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+			"params": map[string]any{"name": "pay_relay", "arguments": map[string]any{"url": "https://shop.example/checkout", "ref": ref, "kiff_operation_id": op}}})
+		res, _ := out["result"].(map[string]any)
+		if code != http.StatusOK || res == nil {
+			t.Fatalf("pay %s: %d %v", ref, code, out)
+		}
+		var texts []string
+		for _, c := range res["content"].([]any) {
+			texts = append(texts, fmt.Sprint(c.(map[string]any)["text"]))
+		}
+		isErr, _ := res["isError"].(bool)
+		return !isErr, strings.Join(texts, " | ")
+	}
+	cases := func() (n int) {
+		_ = pool.QueryRow(ctx, `SELECT count(DISTINCT case_id) FROM purchase.cases WHERE tenant_id = $1`, tenantID).Scan(&n)
+		return
+	}
+
+	// planque's v2 block opens the case, counted by its signed total, and the pay is decided with that total and
+	// currency pinned on its binding; its nonce is now that pay's. Only an owner-approved case is executed, so this
+	// one, decided by the Card's limits, is never leased: the taf's pay isn't sent and no permit is minted for it.
+	if ok, text := pay("c7", "op-v2-1"); ok || !strings.Contains(text, "Not paid") || strings.Contains(text, "purchase_checkout") {
+		t.Fatalf("a v2 pay: %v %s", ok, text)
+	}
+	var pins string
+	var minted int
+	_ = pool.QueryRow(ctx, `SELECT pins FROM cloud_meta.permit_bindings WHERE tenant_id = $1 AND tool = 'browse_pay' AND op NOT LIKE '%:describe'
+		ORDER BY created_at LIMIT 1`, tenantID).Scan(&pins)
+	if !strings.Contains(pins, `"checkout_total_minor"`) || !strings.Contains(pins, `"1200"`) || !strings.Contains(pins, `"checkout_currency"`) || !strings.Contains(pins, `"EUR"`) {
+		t.Fatalf("the pay's pins: %s", pins)
+	}
+	_ = pool.QueryRow(ctx, `SELECT count(*) FROM cloud_meta.permit_bindings WHERE tenant_id = $1 AND op NOT LIKE '%:describe' AND permit_jti IS NOT NULL`, tenantID).Scan(&minted)
+	if minted != 0 {
+		t.Fatalf("%d permits minted for a pay the Card's limits decided", minted)
+	}
+	var total int64
+	_ = pool.QueryRow(ctx, `SELECT (body->'price'->>'total')::bigint FROM purchase.cases WHERE tenant_id = $1`, tenantID).Scan(&total)
+	if total != 1200 {
+		t.Fatalf("the case's total: %d", total)
+	}
+	var nonces int
+	_ = pool.QueryRow(ctx, `SELECT count(*) FROM purchase.checkout_nonces WHERE tenant_id = $1`, tenantID).Scan(&nonces)
+	if nonces != 1 || cases() != 1 {
+		t.Fatalf("nonces %d, cases %d", nonces, cases())
+	}
+
+	// A replayed nonce: the first pay is released (and, decided by the Card's limits, not leased), a second pay
+	// showing the same nonce opens nothing.
+	if ok, text := pay("replay-a", "op-v2-2"); ok || !strings.Contains(text, "Not paid") || strings.Contains(text, "purchase_checkout") {
+		t.Fatalf("the first pay with that nonce: %v %s", ok, text)
+	}
+	before := cases()
+	for _, ref := range []string{"replay-b", "expired", "scale3", "offdomain", "wrongurl", "v1"} {
+		ok, text := pay(ref, "op-v2-"+ref)
+		if ok || strings.Contains(text, "Paid #") || !strings.Contains(text, "purchase_checkout") {
+			t.Fatalf("%s: %v %s", ref, ok, text)
+		}
+	}
+	// replay-b opened its case before its nonce was refused at release, and was never sent; the others opened none.
+	if n := cases(); n > before+1 {
+		t.Fatalf("faulty checkouts opened %d cases", n-before)
 	}
 }

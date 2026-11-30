@@ -32,6 +32,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"runtime/debug"
 	"strings"
 	"syscall"
 	"time"
@@ -51,6 +52,25 @@ import (
 )
 
 const version = "0.1.0"
+
+// commit is the git commit the deploy built this gateway from (-X main.commit=…); empty in a plain build, which then
+// reads Go's own build info.
+var commit string
+
+// buildCommit is the commit this gateway was built from: the deploy's, else the one Go recorded, else "".
+func buildCommit() string {
+	if commit != "" {
+		return commit
+	}
+	if info, ok := debug.ReadBuildInfo(); ok {
+		for _, s := range info.Settings {
+			if s.Key == "vcs.revision" {
+				return s.Value
+			}
+		}
+	}
+	return ""
+}
 
 func main() {
 	if err := run(os.Args[1:]); err != nil {
@@ -165,17 +185,27 @@ func run(args []string) error {
 	}
 	store := invocation.NewStore(pool)
 	refunds := thune.NewStore(pool)
+	// KIFF_K4_UNIVERSAL: the accounts on the universal classes
+	// (the universal classes contract), comma-separated, each "tenant" or
+	// "tenant@<switch time>" (apps/api reads the time). Unset, none.
+	gateway.SetUniversalTenants(universalSet(os.Getenv("KIFF_K4_UNIVERSAL")))
+	purchases, purchaseFor, purchasesOff := purchasesOn(os.Getenv)
+	if purchasesOff != "" {
+		logger.Error("purchases: off", slog.String("why", purchasesOff))
+	}
 	g := &gateway.Gateway{
 		// KIFF_SIGN_PINS: the comma-separated accounts whose permits carry
 		// their relay tools' vendor pins. Unset, none.
 		SignPins: tenantSet(os.Getenv("KIFF_SIGN_PINS")),
 		// KIFF_PURCHASES=on: a relay's pay is described first, so KIFF opens
-		// its purchase's case from planque's signed checkout (pay_describe.go).
-		Purchases: strings.TrimSpace(os.Getenv("KIFF_PURCHASES")) == "on",
-		Relays:    relays,
-		API:       api,
-		Catalog:   catalog,
-		Store:     store,
+		// its purchase's case from planque's signed checkout (pay_describe.go),
+		// for the accounts purchasesOn says.
+		Purchases:       purchases,
+		PurchaseTenants: purchaseFor,
+		Relays:          relays,
+		API:             api,
+		Catalog:         catalog,
+		Store:           store,
 		// Refunds with a case block go through thune (refund.go); the
 		// watch reads only as an agent, when one touches the account.
 		Thune:          refunds,
@@ -223,7 +253,15 @@ func run(args []string) error {
 		logger.Error("gateway: a class table can't be read", slog.String("err", err.Error()))
 		os.Exit(1)
 	}
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { fmt.Fprintln(w, "ok") })
+	// The commit this gateway was built from, in a header, so a connector's deploy can check the KIFF it calls is at or
+	// after its connection contract pin; the body stays "ok" for the probes that read it.
+	built := buildCommit()
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
+		if built != "" {
+			w.Header().Set("KIFF-Commit", built)
+		}
+		fmt.Fprintln(w, "ok")
+	})
 	mux.HandleFunc("GET /robots.txt", robots)
 
 	srv := &http.Server{Addr: *addr, Handler: requestlog.Wrap(logger, mux), ReadHeaderTimeout: 10 * time.Second,
@@ -275,6 +313,21 @@ func robots(w http.ResponseWriter, _ *http.Request) {
 }
 
 // tenantSet is a comma-separated list of tenant ids as a set; empty for "".
+// universalSet is KIFF_K4_UNIVERSAL's accounts, each without its switch
+// time.
+func universalSet(s string) map[string]bool {
+	out := map[string]bool{}
+	for _, t := range strings.Split(s, ",") {
+		if i := strings.IndexByte(t, '@'); i >= 0 {
+			t = t[:i]
+		}
+		if t = strings.TrimSpace(t); t != "" {
+			out[t] = true
+		}
+	}
+	return out
+}
+
 func tenantSet(s string) map[string]bool {
 	out := map[string]bool{}
 	for _, t := range strings.Split(s, ",") {
@@ -283,4 +336,38 @@ func tenantSet(s string) map[string]bool {
 		}
 	}
 	return out
+}
+
+// noTestAccount is why purchases are off for every account in a test phase
+// that names no account, as the API says it.
+const noTestAccount = "the test phase names no account in KIFF_PURCHASES_TENANTS, so purchases are off for every account"
+
+// purchasesOn is whether purchases are on, and for which accounts:
+// KIFF_PURCHASES=on, narrowed to KIFF_PURCHASES_TENANTS. Unset, the list is
+// every account only in the live phase (KIFF_PURCHASES_LIVE=on); in the test
+// phase, none named is purchases off for every account, and off says why, so
+// an env file that lost its list never reaches the owner's real account.
+func purchasesOn(getenv func(string) string) (on bool, tenants map[string]bool, off string) {
+	if strings.TrimSpace(getenv("KIFF_PURCHASES")) != "on" {
+		return false, nil, ""
+	}
+	tenants = purchaseTenants(getenv("KIFF_PURCHASES_TENANTS"))
+	if tenants == nil && strings.TrimSpace(getenv("KIFF_PURCHASES_LIVE")) != "on" {
+		return false, nil, noTestAccount
+	}
+	return true, tenants, ""
+}
+
+// purchaseTenants reads a comma-separated list of account ids, or nil.
+func purchaseTenants(list string) map[string]bool {
+	var t map[string]bool
+	for _, id := range strings.Split(list, ",") {
+		if id = strings.TrimSpace(id); id != "" {
+			if t == nil {
+				t = map[string]bool{}
+			}
+			t[id] = true
+		}
+	}
+	return t
 }

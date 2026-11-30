@@ -31,7 +31,7 @@ step() { # label, dir, command...
 }
 unformatted() { local f; f="$(gofmt -l .)"; [[ -z "$f" ]] || { echo "$f"; return 1; }; }
 
-for mod in gateway api web; do
+for mod in contract gateway api web; do
 	step "$mod: gofmt" "$out/$mod" unformatted
 	step "$mod: go vet" "$out/$mod" go vet ./...
 	step "$mod: go build" "$out/$mod" go build ./...
@@ -211,8 +211,10 @@ if [[ "$(public_text "$probe" | grep -c "^$probe:")" -ne 4 ]]; then
 	failed+=("public text")
 fi
 rm -f "$probe"
-# A pull request's text (--text, read from stdin): a status line is caught, the standard footer passes.
+# A pull request's text (--text, read from stdin): a status line and a coding session's link are caught, the
+# standard footer passes.
 if printf '%s\n' "Fix the gate" "$(printf 'READ%s → go' Y)" | public_text --text >/dev/null \
+	|| printf '%s\n' "Fix the gate" "$(printf 'https://claude.ai/code/%s_0123abc' session)" | public_text --text >/dev/null \
 	|| ! printf '%s\n' "Fix the gate" "🤖 Generated with [Claude Code](https://claude.com/claude-code)" | public_text --text >/dev/null; then
 	echo "the public-text check read a pull request's text wrongly"
 	failed+=("public text")

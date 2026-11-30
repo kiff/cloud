@@ -1,8 +1,8 @@
 name: Public text (pull request)
 
-# This repo is public, and so is what's said on its pull requests. A pull request's title, its body and each review say
-# what changed, why and how it was checked, never who decided it or where (scripts/public_text.py, --text). The text
-# reaches the check only as the API returns it, piped in, never inside a run line, so nothing in it can run as a command. The check is the
+# This repo is public, and so is what's said on its pull requests. A pull request's title, its body, its commits'
+# messages and each review say what changed, why and how it was checked, never who decided it or where
+# (scripts/public_text.py, --text). The text reaches the check only as the API returns it, piped in, never inside a run line, so nothing in it can run as a command. The check is the
 # base branch's own copy of the script, so a pull request can't change the rule it's checked by.
 
 on:
@@ -36,6 +36,16 @@ jobs:
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
         run: gh api "repos/$REPO/pulls/$PR" --jq '.title + "\n" + (.body // "")' | python3 scripts/public_text.py --text
+      # Each commit's message too: a squash merge keeps only the title and body, but the commits stay readable on the
+      # pull request, and a rebase or fast-forward merge would put them on main, a coding session's trailer and all.
+      - name: The pull request's commit messages
+        if: github.event_name == 'pull_request'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: gh api --paginate "repos/$REPO/pulls/$PR/commits" --jq '.[].commit.message' | python3 scripts/public_text.py --text
       - name: The review's body, as it reads now
         if: github.event_name == 'pull_request_review'
         shell: bash

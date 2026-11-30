@@ -3,7 +3,10 @@ package gateway
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	"github.com/kiff/cloud/gateway/internal/secret"
 	"log/slog"
+	"strconv"
 	"time"
 
 	"github.com/kiff/cloud/gateway/internal/invocation"
@@ -34,18 +37,38 @@ const CheckoutDescribeArg = "checkout_describe"
 // payTool is planque's call that pays a checkout.
 const payTool = "browse_pay"
 
+// PurchaseArg is a pay's purchase argument, {lease, checkout, delivery,
+// card_id}: built by the gateway from the case KIFF leased, never taken from
+// a taf.
+const PurchaseArg = "purchase"
+
 // ReasonPayNotDescribed: a pay whose checkout couldn't be read back from
 // planque, so it was refused, never decided.
 const ReasonPayNotDescribed = "pay_not_described"
 
-// describesPay says t's call is a relay's pay the gateway describes first.
-func (g *Gateway) describesPay(t Tool) bool {
-	return g.Purchases && t.UpstreamTool == payTool && t.needsPermit()
+// ReasonPayNotRelayed: with purchases on, a pay on a connection that takes
+// no permit (sealed): it can't be a purchase case, so it's refused.
+const ReasonPayNotRelayed = "pay_not_relayed"
+
+// ReasonPurchaseNotExecuted: an approved purchase whose execution stopped
+// before its pay was sent (no lease, card or pay permit): nothing was paid.
+const ReasonPurchaseNotExecuted = "purchase_not_executed"
+
+// purchases says purchases are on for the calling account: Purchases, and
+// the account among PurchaseTenants when that's set.
+func (a *agent) purchases() bool {
+	return a.g.Purchases && (len(a.g.PurchaseTenants) == 0 || a.g.PurchaseTenants[a.me.TenantID])
+}
+
+// describesPay says t's call is a relay's pay the gateway describes first:
+// purchases are on for the calling account.
+func (a *agent) describesPay(t Tool) bool {
+	return a.purchases() && t.UpstreamTool == payTool && t.needsPermit()
 }
 
 // describePay gets planque's signed checkout block for the pay in, or why it
 // can't be had: then the pay is refused, and nothing is decided or bought.
-func (a *agent) describePay(ctx context.Context, t Tool, in invocation.Invocation) (json.RawMessage, string) {
+func (a *agent) describePay(ctx context.Context, t Tool, in invocation.Invocation, n int) (json.RawMessage, string) {
 	var args struct {
 		URL string `json:"url"`
 		Ref string `json:"ref"`
@@ -53,7 +76,17 @@ func (a *agent) describePay(ctx context.Context, t Tool, in invocation.Invocatio
 	if json.Unmarshal(in.Arguments, &args) != nil || args.URL == "" || args.Ref == "" {
 		return nil, "a pay names its checkout's page and the control it clicks"
 	}
-	id := in.Key + ":describe"
+	// The describe is a call to planque like the pay's own forward: it carries the relay's transport credential, read
+	// the same way (none in verify mode), or planque refuses it at its door and no pay can ever be described.
+	credential := ""
+	if a.g.Credentials != nil && t.Mode != ModeVerify {
+		c, err := a.g.Credentials.Credential(ctx, a.me.TenantID, t.Name)
+		if err != nil {
+			return nil, whyCredentialUnreadable
+		}
+		credential = c
+	}
+	id := DescribeID(in.Key, n)
 	// checkout_describe binds the describe in its permit: planque's describe
 	// requires it equal to the header, and a planque without one refuses it
 	// as an argument it doesn't know, so a describe is never run as a pay.
@@ -94,10 +127,11 @@ func (a *agent) describePay(ctx context.Context, t Tool, in invocation.Invocatio
 	defer cancel()
 	fctx = mcp.WithCallHeader(fctx, PermitHeader, d.Permit)
 	fctx = mcp.WithCallHeader(fctx, CheckoutDescribeHeader, in.Key)
-	res, err := a.g.Forward.CallTool(fctx, t.UpstreamURL, "", t.UpstreamTool, body)
+	res, err := a.g.Forward.CallTool(fctx, t.UpstreamURL, credential, t.UpstreamTool, body)
 	if err != nil {
 		if a.g.Logger != nil {
-			a.g.Logger.WarnContext(ctx, "gateway: a pay's checkout wasn't read back", slog.String("invocation", in.Key), slog.String("err", firstLine(err.Error())))
+			// The error may echo what was sent: logged, like the forward's, with the credential redacted.
+			a.g.Logger.WarnContext(ctx, "gateway: a pay's checkout wasn't read back", slog.String("invocation", in.Key), slog.String("err", firstLine(secret.Redact(err.Error(), credential))))
 		}
 		return nil, "planque couldn't give the checkout it read"
 	}
@@ -118,10 +152,104 @@ func (a *agent) describePay(ctx context.Context, t Tool, in invocation.Invocatio
 	return out.Structured.Block, ""
 }
 
+// DescribeID names a pay's nth describe, each its own decision under its own
+// permit: the first "<call>:describe", each describe again (a held pay whose
+// block expired) "<call>:describe:<n>", n counted on the call from 2 to
+// invocation.MaxDescribes. planque takes exactly these.
+func DescribeID(call string, n int) string {
+	if n <= 1 {
+		return call + ":describe"
+	}
+	return call + ":describe:" + strconv.Itoa(n)
+}
+
 // payNotDescribed refuses a pay whose checkout couldn't be read back.
 func (a *agent) payNotDescribed(ctx context.Context, in invocation.Invocation, from []invocation.State, why string) (json.RawMessage, error) {
+	if why == whyCredentialUnreadable {
+		// As the forward says it: the owner tests the connection, and the taf can't fix it by reading again.
+		return a.finish(ctx, in.Key, from, invocation.StateFailed, invocation.Update{
+			Message: "The tool's stored credential could not be read, so the call was not sent. The account owner should test the connection.",
+			Reasons: []string{ReasonCredentialUnreadable},
+		}, nil)
+	}
 	return a.finish(ctx, in.Key, from, invocation.StateRefused, invocation.Update{
 		Message: "Not sent: KIFF buys only what planque read at the checkout, and " + why + ". Nothing was bought; read the checkout again (browse_checkout), then pay.",
 		Reasons: []string{ReasonPayNotDescribed},
 	}, nil)
+}
+
+// whyCredentialUnreadable is describePay's answer when the relay's credential can't be read: the pay ends as a
+// forward does then, never as a checkout to read again.
+const whyCredentialUnreadable = "the tool's stored credential could not be read"
+
+// The pins a pay described by a v2 checkout block carries in its permit:
+// the block's total in minor units, as a decimal string, and its currency.
+// apps/api opens the purchase only when they are its case's, and the relay
+// pays only when the page shows them, so the amount paid is the amount
+// released, never the relay's own later read.
+const (
+	PinCheckoutTotal    = "checkout_total_minor"
+	PinCheckoutCurrency = "checkout_currency"
+)
+
+// checkoutPins reads the two pins from a signed v2 block as it travels
+// ({block, sig}); none from a v1 block, or one that isn't readable. apps/api
+// checks the signature and that they match: these are only carried here.
+func checkoutPins(signed json.RawMessage) []VendorPin {
+	var s struct {
+		Block struct {
+			V          string `json:"v"`
+			TotalMinor *int64 `json:"total_minor"`
+			Currency   string `json:"currency"`
+		} `json:"block"`
+	}
+	if json.Unmarshal(signed, &s) != nil || s.Block.V != "planque/checkout/v2" || s.Block.TotalMinor == nil || s.Block.Currency == "" {
+		return nil
+	}
+	return []VendorPin{{Path: PinCheckoutTotal, Value: strconv.FormatInt(*s.Block.TotalMinor, 10)}, {Path: PinCheckoutCurrency, Value: s.Block.Currency}}
+}
+
+// heldPayBlock is the checkout block a held pay is decided again with: the
+// one kept on the call while it holds, else a fresh describe, kept in its
+// place; or why there's none.
+func (a *agent) heldPayBlock(ctx context.Context, t Tool, in invocation.Invocation) (json.RawMessage, string) {
+	now := a.g.now()
+	if len(in.CheckoutBlock) > 0 && !blockExpired(in.CheckoutBlock, now) {
+		return in.CheckoutBlock, ""
+	}
+	n, err := a.g.Store.NextDescribe(ctx, in.Key)
+	if errors.Is(err, invocation.ErrDescribesSpent) {
+		return nil, "the checkout was read back for this pay as many times as it can be"
+	}
+	if err != nil {
+		return nil, "KIFF couldn't count the read of the checkout for this pay"
+	}
+	block, why := a.describePay(ctx, t, in, n)
+	if why != "" {
+		return nil, why
+	}
+	if err := a.g.Store.KeepCheckoutBlock(ctx, in.Key, block); err != nil {
+		return nil, "KIFF couldn't keep the checkout's read for this pay"
+	}
+	return block, ""
+}
+
+// blockExpired says a signed block ({block, sig}) no longer holds at now: past
+// its expires (v2), or 15 minutes after its read (v1). One that can't be read
+// has expired.
+func blockExpired(signed json.RawMessage, now time.Time) bool {
+	var s struct {
+		Block struct {
+			ReadAt  time.Time  `json:"read_at"`
+			Expires *time.Time `json:"expires"`
+		} `json:"block"`
+	}
+	if json.Unmarshal(signed, &s) != nil || s.Block.ReadAt.IsZero() {
+		return true
+	}
+	until := s.Block.ReadAt.Add(15 * time.Minute)
+	if s.Block.Expires != nil {
+		until = *s.Block.Expires
+	}
+	return !now.Before(until)
 }
