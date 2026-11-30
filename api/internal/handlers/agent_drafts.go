@@ -199,6 +199,13 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 				}
 			}
 		}
+		// The owner signs the Card's lines, and every app draws them: a Card
+		// KIFF can't word in each of its languages (an opening of a class with
+		// no words, a scope with no values) is refused here, naming what, never
+		// stored to be shown with no lines and signed unread.
+		if why := unworded(c); why != "" {
+			return draftPlan{}, http.StatusBadRequest, "card " + strconv.Itoa(i) + ": " + why
+		}
 		if m.Subject != agentID || len(m.HolderList()) != 1 {
 			return draftPlan{}, http.StatusBadRequest, "card " + strconv.Itoa(i) + ": a draft's Cards are held by its agent alone"
 		}

@@ -165,3 +165,23 @@ func TestAgentDraftRevisionKeepsTheCardsPolicy(t *testing.T) {
 		t.Errorf("current: on_exceed = %v", cur["on_exceed"])
 	}
 }
+
+// A Card KIFF can't word in one of its languages is refused at submit, naming
+// what can't be worded and in which language, so no draft is stored to be shown
+// with no lines and signed unread. A Card that words in all 8 passes.
+func TestADraftKIFFCantWordIsRefused(t *testing.T) {
+	good := `{"grants":[{"action":"door_send_x1","opens":[{"class":"irreversible"}],"resources":{"parameter":"to","values":["operator@desk.example"]}}],` +
+		`"aggregates":[{"quantity":"count","limit":0,"window":"calendar_day"}],"on_exceed":"owner"}`
+	if why := unworded(json.RawMessage(good)); why != "" {
+		t.Fatalf("a door Card KIFF words: %q", why)
+	}
+	for card, want := range map[string]string{
+		`{"grants":[{"action":"a_x1","opens":[{"class":"teleport"}]}]}`:                                     `an opening of class "teleport", which KIFF has no words for`,
+		`{"grants":[{"action":"a_x1"}],"aggregates":[{"quantity":"count","limit":1,"window":"fortnight"}]}`: `window "fortnight"`,
+	} {
+		why := unworded(json.RawMessage(card))
+		if !strings.Contains(why, "KIFF can't word this Card in en") || !strings.Contains(why, want) {
+			t.Errorf("%s: %q, want it to name %q", card, why, want)
+		}
+	}
+}
