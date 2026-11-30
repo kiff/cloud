@@ -20,6 +20,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/kiff/cloud/contract"
+
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/kiff/cloud/gateway/internal/invocation"
@@ -34,7 +36,7 @@ import (
 const Domain = "gateway"
 
 // OperationArg is the argument the gateway adds to every tool.
-const OperationArg = "kiff_operation_id"
+const OperationArg = contract.OperationArg
 
 // AboutArg and ReasonArg are the taf's own words about a call, added to
 // every tool that changes something: what the call is about, as the owner
@@ -161,9 +163,9 @@ type Tool struct {
 
 // Custody modes.
 const (
-	ModeSealed = "sealed"
-	ModeVerify = "verify"
-	ModeRelay  = "relay"
+	ModeSealed = contract.ModeSealed
+	ModeVerify = contract.ModeVerify
+	ModeRelay  = contract.ModeRelay
 )
 
 // PermitHeader carries the execution permit on a forwarded tools/call.
@@ -901,9 +903,7 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 // ReservedArg says whether an argument name is KIFF's own (kiff_class,
 // kiff_owner_ask…): a connection may never name its amount, resource or
 // idempotency argument so, or the agent's value would stand in for KIFF's.
-func ReservedArg(name string) bool {
-	return strings.HasPrefix(strings.ToLower(strings.TrimSpace(name)), "kiff_")
-}
+func ReservedArg(name string) bool { return contract.ReservedArg(name) }
 
 // resourceParam adds the resource the call is on to params.
 func (t Tool) resourceParam(args map[string]any, params map[string]any) (map[string]any, error) {

@@ -15,6 +15,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/kiff/cloud/contract"
+
 	"github.com/kiff/cloud/gateway/internal/requestlog"
 )
 
@@ -185,11 +187,7 @@ type PermitRequest struct {
 
 // Pin is one value a relay sets in the vendor's body: Value at Path, or,
 // for a Marker, the permit's op.
-type Pin struct {
-	Path   string `json:"path"`
-	Value  any    `json:"value,omitempty"`
-	Marker bool   `json:"marker,omitempty"`
-}
+type Pin = contract.Pin
 
 // Proposal is a decide request for one tool call.
 type Proposal struct {

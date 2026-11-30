@@ -12,10 +12,11 @@ import (
 	"net/http"
 	"net/url"
 	"slices"
-	"strconv"
 	"strings"
 	"time"
 	"unicode"
+
+	"github.com/kiff/cloud/contract"
 
 	"github.com/kiff/cloud/gateway/internal/egress"
 	"github.com/kiff/cloud/gateway/internal/gateway"
@@ -164,73 +165,18 @@ func (h *Handler) list(w http.ResponseWriter, r *http.Request, c caller) {
 	writeJSON(w, http.StatusOK, map[string]any{"connections": conns})
 }
 
-type createRequest struct {
-	Name      string `json:"name"`
-	URL       string `json:"url"`
-	Tool      string `json:"tool"`
-	AmountArg string `json:"amount_argument"`
-	// AmountUnit and AmountScale say what the amount means, for display:
-	// "EUR" with 2 when the tool takes cents. Optional.
-	AmountUnit  string `json:"amount_unit"`
-	AmountScale *int   `json:"amount_scale"`
-	// AmountFormat is "decimal_string" for a tool that takes its amount as
-	// text ("80.00"), counted in minor units at amount_scale; empty for a
-	// whole number (connection profiles).
-	AmountFormat   string `json:"amount_format"`
-	IdempotencyArg string `json:"idempotency_argument"`
-	// ResourceArg names the string argument saying what a call is on (an
-	// order, a customer), so a Card can be limited to named ones.
-	ResourceArg string `json:"resource_argument"`
-	// AmountPath and ResourcePath say where a generic tool carries the
-	// amount and the resource ("parameters.amount"); FixedArgs are sent on
-	// every call and the agent can't set them.
-	AmountPath        string          `json:"amount_path"`
-	ResourcePath      string          `json:"resource_path"`
-	FixedArgs         json.RawMessage `json:"fixed_arguments"`
-	OutcomeContract   string          `json:"outcome_contract"`
-	OutcomeLookupTool string          `json:"outcome_lookup_tool"`
-	// UnitLookup names the read that says which unit a call is in (a
-	// payment's currency), so a call in another unit is refused.
-	UnitLookup *gateway.UnitLookup `json:"unit_lookup"`
-	// AmountLookup names the read that says a call's amount (a dispute's),
-	// for a tool whose calls don't carry one: KIFF reads it, never the agent.
-	AmountLookup *gateway.UnitLookup `json:"amount_lookup"`
-	Credential   string              `json:"credential"`
-	Description  string              `json:"description"`
-	// Title is the name people see. Empty: the vendor's own MCP title, or
-	// its tool's name in words.
-	Title string `json:"title"`
-	// VendorTool is the tool's own name at its vendor, from the connector
-	// that relays it (planque). Optional; one line, like a title.
-	VendorTool string `json:"vendor_tool"`
-	// App is the app the tool belongs to ("qonto"), from the connector
-	// (K4): a lowercase slug, or empty. Its calls are classed by that app's
-	// reviewed table; an app with no table is classed by the rules.
-	App string `json:"app"`
-	// DestructiveHint is the vendor's own destructiveHint for the tool, as
-	// its connector listed it (K4). It only ever raises the tool's class:
-	// at least irreversible, or delete for a delete. Default false changes
-	// nothing. Kept only for a relay's tool, as App is.
-	DestructiveHint bool `json:"destructive_hint"`
-	// VendorPins are what the relay sets in the vendor's body after the
-	// permit: a value at a vendor path, or a marker that takes the
-	// permit's op. Kept only for a relay's tool, as App is; KIFF signs
-	// them into the permit for a tenant on KIFF_SIGN_PINS.
-	VendorPins []gateway.VendorPin `json:"vendor_pins"`
-	// ReadOnly declares the tool only reads; default false keeps the
-	// safe behaviour (identical calls within the window are one).
-	ReadOnly bool `json:"read_only"`
-	// Mode and Audience choose who holds the downstream credential (RFC
-	// 046): sealed (the default), verify or relay.
-	Mode     string `json:"mode"`
-	Audience string `json:"audience"`
-	// Control marks the account's own control server (kiff/tafs#206): its
-	// tools are granted to setup_reader too, so Setup can act there on its
-	// own Cards. Only in verify mode (the server checks KIFF's permit
-	// itself and KIFF holds no credential for it), and only from a person:
-	// a connector key connects vendors, never a control server.
-	Control bool `json:"control"`
-}
+// createRequest is the body of POST /v1/connections, as a connector sends it
+// (contract.Registration: the one type both sides use).
+type createRequest = contract.Registration
+
+// The contract's names this package uses where a local name would hide the package.
+const (
+	maxCredential   = contract.MaxCredential
+	pathsSealedOnly = contract.PathsSealedOnly
+	lookupNotVerify = contract.LookupNotVerify
+)
+
+var checkResourceArg = contract.CheckResourceArg
 
 // createdBy is the key a connection is filed under: a connector key's own,
 // "" for a person, a phone's session included.
@@ -254,8 +200,6 @@ const probeLimit = 15 * time.Second
 
 // controlRefused is why a connection can't be the account's control server.
 const controlRefused = "control is only for the account's own server: verify mode, connected by a person, not a connector key"
-
-const maxCredential = 8 << 10
 
 func decode(w http.ResponseWriter, r *http.Request, v any) bool {
 	dec := json.NewDecoder(io.LimitReader(r.Body, 64<<10))
@@ -352,32 +296,8 @@ func (h *Handler) create(w http.ResponseWriter, r *http.Request, c caller) {
 // why. create and createBatch share it, so a batch checks each connection
 // exactly as one alone (batch connections).
 func (h *Handler) prepare(ctx, probeCtx context.Context, c caller, req *createRequest) (Connection, int, string) {
-	for _, a := range []string{req.AmountArg, req.ResourceArg, req.IdempotencyArg} {
-		if gateway.ReservedArg(a) {
-			return Connection{}, http.StatusBadRequest, "amount_argument, resource_argument and idempotency_argument can't start with kiff_: those names are KIFF's own parameters"
-		}
-	}
-	req.OutcomeContract = strings.TrimSpace(req.OutcomeContract)
-	req.OutcomeLookupTool = strings.TrimSpace(req.OutcomeLookupTool)
-	if req.OutcomeContract != "" && (req.OutcomeContract != gateway.TerminalNoEffectV1 || req.IdempotencyArg == "") {
-		return Connection{}, http.StatusBadRequest, "outcome_contract must be terminal_no_effect_v1 with an idempotency argument; enable it only for a trusted executor that guarantees terminal non-actions"
-	}
-	req.Tool = strings.TrimSpace(req.Tool)
-	req.Name = strings.TrimSpace(req.Name)
-	if req.Name == "" {
-		req.Name = req.Tool
-	}
-	if req.Tool == "" {
-		return Connection{}, http.StatusBadRequest, "tool is required: the name of the tool on the remote server"
-	}
-	if !gateway.ValidToolName(req.Name) {
-		return Connection{}, http.StatusBadRequest, "name must start with a letter and use only letters, digits and underscores (up to 64)"
-	}
-	if gateway.ReservedToolName(req.Name) {
-		return Connection{}, http.StatusBadRequest, req.Name + " is the name of KIFF's own tool; choose another name"
-	}
-	if len(req.Credential) > maxCredential {
-		return Connection{}, http.StatusBadRequest, "the credential is too long"
+	if msg := contract.CheckBasics(req); msg != "" {
+		return Connection{}, http.StatusBadRequest, msg
 	}
 	u, err := h.Policy.ValidateURL(ctx, strings.TrimSpace(req.URL))
 	if err != nil {
@@ -387,22 +307,22 @@ func (h *Handler) prepare(ctx, probeCtx context.Context, c caller, req *createRe
 	if remote == nil {
 		return Connection{}, http.StatusBadGateway, msg
 	}
-	if msg := checkGoverned(remote.InputSchema, req); msg != "" {
+	if msg := contract.CheckGoverned(remote.InputSchema, req); msg != "" {
+		return Connection{}, http.StatusBadRequest, msg
+	}
+	if msg := contract.CheckOutcomeLookup(req); msg != "" {
 		return Connection{}, http.StatusBadRequest, msg
 	}
 	if req.OutcomeLookupTool != "" {
-		if req.OutcomeContract != gateway.TerminalNoEffectV1 || req.OutcomeLookupTool == req.Tool || req.IdempotencyArg == "" {
-			return Connection{}, http.StatusBadRequest, "outcome_lookup_tool must be a separate read-only status tool under terminal_no_effect_v1"
-		}
 		lookup, msg := h.probe(probeCtx, u.String(), req.Credential, req.OutcomeLookupTool)
 		if lookup == nil {
 			return Connection{}, http.StatusBadGateway, msg
 		}
-		if lookup.Annotations == nil || !lookup.Annotations.ReadOnlyHint || checkArgs(lookup.InputSchema, "", req.IdempotencyArg) != "" {
-			return Connection{}, http.StatusBadRequest, "the status tool must declare readOnlyHint and accept the operation's idempotency argument"
+		if msg := contract.CheckOutcomeLookupTool(req, lookup.InputSchema, lookup.Annotations != nil && lookup.Annotations.ReadOnlyHint); msg != "" {
+			return Connection{}, http.StatusBadRequest, msg
 		}
 	}
-	mode, audience, msg := checkMode(req.Mode, req.Audience, req.IdempotencyArg)
+	mode, audience, msg := contract.CheckMode(req.Mode, req.Audience, req.IdempotencyArg)
 	if msg != "" {
 		return Connection{}, http.StatusBadRequest, msg
 	}
@@ -433,33 +353,9 @@ func (h *Handler) prepare(ctx, probeCtx context.Context, c caller, req *createRe
 		// the tool checks KIFF's permit itself (verify).
 		return Connection{}, http.StatusForbidden, "a connector key connects tools in relay or verify mode; KIFF holds no credential for them"
 	}
-	if mode == gateway.ModeVerify && (req.AmountPath != "" || req.ResourcePath != "") {
-		return Connection{}, http.StatusBadRequest, pathsSealedOnly
-	}
-	if mode == gateway.ModeVerify && req.AmountLookup != nil {
-		return Connection{}, http.StatusBadRequest, lookupNotVerify
-	}
-	if mode == gateway.ModeVerify && req.Credential != "" {
-		return Connection{}, http.StatusBadRequest, "in verify mode KIFF holds no credential for the tool; leave credential empty"
-	}
-	if msg := gateway.VendorPinsRefusal(req.VendorPins); msg != "" {
-		return Connection{}, http.StatusBadRequest, msg
-	}
-	scale, msg := checkUnit(req.AmountArg, strings.TrimSpace(req.AmountUnit), req.AmountScale)
+	scale, msg := contract.CheckSettled(req, mode)
 	if msg != "" {
 		return Connection{}, http.StatusBadRequest, msg
-	}
-	if l := req.UnitLookup; l != nil {
-		l.Tool, l.Argument, l.Path = strings.TrimSpace(l.Tool), strings.TrimSpace(l.Argument), strings.TrimSpace(l.Path)
-		if msg := l.Valid(gateway.Tool{Name: req.Name, AmountArg: req.AmountArg, AmountUnit: strings.TrimSpace(req.AmountUnit), ResourceArg: req.ResourceArg, ReadOnly: req.ReadOnly}); msg != "" {
-			return Connection{}, http.StatusBadRequest, msg
-		}
-	}
-	if l := req.AmountLookup; l != nil {
-		l.Tool, l.Argument, l.Path = strings.TrimSpace(l.Tool), strings.TrimSpace(l.Argument), strings.TrimSpace(l.Path)
-		if msg := l.ValidAmount(gateway.Tool{Name: req.Name, AmountArg: req.AmountArg, ResourceArg: req.ResourceArg, AmountPath: req.AmountPath, ReadOnly: req.ReadOnly}); msg != "" {
-			return Connection{}, http.StatusBadRequest, msg
-		}
 	}
 	desc := strings.TrimSpace(req.Description)
 	if desc == "" {
@@ -622,7 +518,7 @@ func (h *Handler) setMode(w http.ResponseWriter, r *http.Request, c caller) {
 	if !ok {
 		return
 	}
-	mode, audience, msg := checkMode(req.Mode, req.Audience, conn.IdempotencyArg)
+	mode, audience, msg := contract.CheckMode(req.Mode, req.Audience, conn.IdempotencyArg)
 	if msg != "" {
 		writeErr(w, http.StatusBadRequest, msg)
 		return
@@ -680,30 +576,6 @@ func (h *Handler) setMode(w http.ResponseWriter, r *http.Request, c caller) {
 	h.log(r, "tool custody mode changed", c, conn.Name, slog.String("mode", mode))
 	saved, _ := h.Store.Get(r.Context(), c.me.TenantID, conn.Name)
 	writeJSON(w, http.StatusOK, saved)
-}
-
-// checkMode validates a custody mode. verify and relay need
-// an audience and an idempotency argument: the operation id is part of
-// what the permit binds, and the tool's store de-duplicates on it.
-func checkMode(mode, audience, idem string) (string, string, string) {
-	mode, audience = strings.TrimSpace(mode), strings.TrimSpace(audience)
-	switch mode {
-	case "", gateway.ModeSealed:
-		if audience != "" {
-			return "", "", "audience is only for verify and relay connections"
-		}
-		return gateway.ModeSealed, "", ""
-	case gateway.ModeVerify, gateway.ModeRelay:
-	default:
-		return "", "", "mode must be sealed, verify or relay"
-	}
-	if audience == "" || len(audience) > 512 || strings.ContainsAny(audience, " \t\r\n") {
-		return "", "", "a " + mode + " connection needs an audience: the identifier its tool or relay is configured to expect, such as its URL"
-	}
-	if idem == "" {
-		return "", "", "a " + mode + " connection needs an idempotency_argument: the execution permit binds the operation id the tool de-duplicates on"
-	}
-	return mode, audience, ""
 }
 
 // setSettings changes what KIFF checks on a connected tool without
@@ -920,272 +792,17 @@ func (h *Handler) probe(ctx context.Context, url, credential, tool string) (*mcp
 	return nil, "the server has no tool named " + tool + "; it lists: " + strings.Join(names, ", ")
 }
 
-// schemaProps reads the top-level properties of a tool's input schema
-// and the types each declares.
-func schemaProps(schema json.RawMessage) map[string][]string {
-	var s struct {
-		Properties map[string]struct {
-			Type any `json:"type"`
-		} `json:"properties"`
-	}
-	_ = json.Unmarshal(schema, &s)
-	out := make(map[string][]string, len(s.Properties))
-	for name, p := range s.Properties {
-		switch t := p.Type.(type) {
-		case string:
-			out[name] = []string{t}
-		case []any:
-			for _, v := range t {
-				if v, ok := v.(string); ok {
-					out[name] = append(out[name], v)
-				}
-			}
-		}
-	}
-	return out
-}
-
 // argsOfType lists, sorted, the arguments of the schema that accept typ
 // and have a name KIFF can refer to.
 func argsOfType(schema json.RawMessage, typ string) []string {
 	out := []string{}
-	for name, types := range schemaProps(schema) {
+	for name, types := range contract.SchemaProps(schema) {
 		if slices.Contains(types, typ) && gateway.ValidToolName(name) {
 			out = append(out, name)
 		}
 	}
 	slices.Sort(out)
 	return out
-}
-
-// checkUnit validates the amount's display unit: only with an amount
-// argument, letters only, and 0 to 6 decimal places (scale needs a unit).
-func checkUnit(amount, unit string, scale *int) (int, string) {
-	s := 0
-	if scale != nil {
-		s = *scale
-	}
-	if unit == "" && scale == nil {
-		return 0, ""
-	}
-	if amount == "" {
-		return 0, "amount_unit and amount_scale need an amount_argument"
-	}
-	if unit == "" {
-		return 0, "amount_scale needs an amount_unit"
-	}
-	if !gateway.ValidAmountUnit(unit, s) {
-		return 0, "amount_unit must be letters only (a currency code such as EUR, or a word such as points), and amount_scale 0 to 6 decimal places (2 for cents)"
-	}
-	return s, ""
-}
-
-// checkArgs requires the amount argument to be an integer property and
-// the idempotency argument a string property of the tool's schema.
-func checkArgs(schema json.RawMessage, amount, idem string) string {
-	props := schemaProps(schema)
-	has := func(arg, typ string) bool { return slices.Contains(props[arg], typ) }
-	if amount != "" {
-		if !gateway.ValidToolName(amount) {
-			return "amount_argument is not a valid argument name"
-		}
-		if !has(amount, "integer") {
-			return "amount_argument " + amount + " must be an integer argument of the tool; a Card sums whole numbers (use cents if the tool takes decimals)"
-		}
-	}
-	if idem != "" && !has(idem, "string") {
-		return "idempotency_argument " + idem + " must be a string argument of the tool"
-	}
-	if amount != "" && amount == idem {
-		return "amount_argument and idempotency_argument must differ"
-	}
-	return ""
-}
-
-// pathsSealedOnly: apps/api binds a verify or relay permit to top-level
-// governed arguments, so nested paths are for sealed connections.
-const pathsSealedOnly = "amount_path and resource_path work for sealed and relay connections: a verify tool takes its governed arguments at the top level"
-
-// lookupNotVerify: a verify tool checks the permit itself, so an agent could
-// take one for an amount it made up straight to it. A looked-up amount is for
-// sealed and relay tools, which only the gateway can send to (amount lookups).
-const lookupNotVerify = "amount_lookup works only for sealed and relay connections: a verify tool checks its permit itself, so it couldn't tell the amount KIFF read from one an agent made up"
-
-// maxFixedArgsBytes bounds a connection's fixed arguments.
-const maxFixedArgsBytes = 4 << 10
-
-// checkGoverned checks the amount, the resource and the fixed arguments
-// and settles their names. A one-part path is the argument itself.
-// A nested path starts at an object argument of the tool; the amount and
-// the resource are then named after the path's last part unless the
-// request names them. Fixed arguments must be arguments of the tool, and
-// can't be the operation id, the idempotency argument, or where the
-// amount or the resource is read.
-func checkGoverned(schema json.RawMessage, req *createRequest) string {
-	names := schemaPropNames(schema)
-	props := schemaProps(schema)
-	settle := func(kind string, path, name *string) string {
-		*path = strings.TrimSpace(*path)
-		*name = strings.TrimSpace(*name)
-		if *path == "" {
-			return ""
-		}
-		segs, ok := gateway.PathSegments(*path)
-		if !ok {
-			return kind + "_path must be argument names separated by dots, at most " + strconv.Itoa(gateway.MaxPathSegments)
-		}
-		last := segs[len(segs)-1]
-		if len(segs) == 1 {
-			if *name != "" && *name != last {
-				return kind + "_argument and a one-part " + kind + "_path must be the same"
-			}
-			*name, *path = last, ""
-			return ""
-		}
-		if !names[segs[0]] || (len(props[segs[0]]) > 0 && !slices.Contains(props[segs[0]], "object")) {
-			return kind + "_path must start at an object argument of the tool; " + segs[0] + " is not one"
-		}
-		if segs[0] == gateway.OperationArg || segs[0] == req.IdempotencyArg {
-			return kind + "_path cannot start at " + segs[0]
-		}
-		if *name == "" {
-			*name = last
-		}
-		if !gateway.ValidToolName(*name) {
-			return kind + "_argument is not a valid argument name"
-		}
-		return ""
-	}
-	if msg := settle("amount", &req.AmountPath, &req.AmountArg); msg != "" {
-		return msg
-	}
-	if msg := settle("resource", &req.ResourcePath, &req.ResourceArg); msg != "" {
-		return msg
-	}
-	// Top-level arguments keep their type checks; a nested one is checked
-	// on each call (the tool's schema rarely types nested fields).
-	topAmount, topResource := req.AmountArg, req.ResourceArg
-	// An amount KIFF reads from the resource isn't one of the tool's arguments.
-	if req.AmountPath != "" || req.AmountLookup != nil {
-		topAmount = ""
-	}
-	if req.ResourcePath != "" {
-		topResource = ""
-	}
-	switch req.AmountFormat {
-	case "", gateway.FormatMinor:
-		req.AmountFormat = ""
-		if msg := checkArgs(schema, topAmount, req.IdempotencyArg); msg != "" {
-			return msg
-		}
-	case gateway.FormatDecimal:
-		// Counted exactly in minor units at the scale the unit takes.
-		if req.AmountArg == "" || req.AmountLookup != nil || req.AmountUnit == "" || req.AmountScale == nil {
-			return "amount_format decimal_string needs the amount argument, its amount_unit and amount_scale; KIFF reads it, it isn't looked up"
-		}
-		if topAmount != "" && !slices.Contains(schemaProps(schema)[topAmount], "string") {
-			return "amount_argument " + topAmount + " must be a string argument of the tool for amount_format decimal_string"
-		}
-		if msg := checkArgs(schema, "", req.IdempotencyArg); msg != "" {
-			return msg
-		}
-	default:
-		return "amount_format is integer_minor (the default) or decimal_string"
-	}
-	if req.AmountArg != "" && req.AmountArg == req.IdempotencyArg {
-		return "amount_argument and idempotency_argument must differ"
-	}
-	if topResource != "" {
-		if msg := checkResourceArg(schema, topResource, req.AmountArg, req.IdempotencyArg); msg != "" {
-			return msg
-		}
-	} else if req.ResourceArg != "" && (req.ResourceArg == req.AmountArg || req.ResourceArg == req.IdempotencyArg || req.ResourceArg == gateway.OperationArg) {
-		return "resource_argument must differ from amount_argument, idempotency_argument and " + gateway.OperationArg
-	}
-	return checkFixed(req, names, topAmount, topResource)
-}
-
-func checkFixed(req *createRequest, names map[string]bool, topAmount, topResource string) string {
-	raw := strings.TrimSpace(string(req.FixedArgs))
-	if raw == "" || raw == "null" {
-		req.FixedArgs = nil
-		return ""
-	}
-	if len(raw) > maxFixedArgsBytes {
-		return "fixed_arguments is too long"
-	}
-	var fixed map[string]json.RawMessage
-	if json.Unmarshal([]byte(raw), &fixed) != nil {
-		return "fixed_arguments must be a JSON object of argument names and values"
-	}
-	if len(fixed) == 0 {
-		req.FixedArgs = nil
-		return ""
-	}
-	if len(fixed) > gateway.MaxFixedArgs {
-		return "fixed_arguments can fix at most " + strconv.Itoa(gateway.MaxFixedArgs) + " arguments"
-	}
-	reserved := map[string]bool{gateway.OperationArg: true}
-	for _, n := range []string{req.IdempotencyArg, topAmount, topResource, firstSegment(req.AmountPath), firstSegment(req.ResourcePath)} {
-		if n != "" {
-			reserved[n] = true
-		}
-	}
-	for k := range fixed {
-		if !names[k] {
-			return "fixed_arguments: " + k + " is not an argument of the tool"
-		}
-		if reserved[k] {
-			return "fixed_arguments: " + k + " is where KIFF reads or sets a governed value; it cannot be fixed"
-		}
-	}
-	req.FixedArgs = json.RawMessage(raw)
-	return ""
-}
-
-func firstSegment(path string) string {
-	first, _, _ := strings.Cut(path, ".")
-	return first
-}
-
-// schemaPropNames lists every property of the tool's schema, typed or not.
-func schemaPropNames(schema json.RawMessage) map[string]bool {
-	var s struct {
-		Properties map[string]json.RawMessage `json:"properties"`
-	}
-	_ = json.Unmarshal(schema, &s)
-	out := make(map[string]bool, len(s.Properties))
-	for name := range s.Properties {
-		out[name] = true
-	}
-	return out
-}
-
-// checkResourceArg requires the resource argument to be a string property
-// of the tool's schema, distinct from the amount, from the idempotency
-// argument (which the gateway overwrites with the operation id), and from
-// the gateway's own operation argument (which it removes before reading
-// the call's parameters).
-func checkResourceArg(schema json.RawMessage, resource, amount, idem string) string {
-	if resource == "" {
-		return ""
-	}
-	if !gateway.ValidToolName(resource) {
-		return "resource_argument is not a valid argument name"
-	}
-	if gateway.ReservedArg(resource) {
-		return "resource_argument can't start with kiff_: those names are KIFF's own parameters"
-	}
-	if !slices.Contains(schemaProps(schema)[resource], "string") {
-		return "resource_argument " + resource + " must be a string argument of the tool, such as an order or customer id"
-	}
-	if resource == amount || resource == idem {
-		return "resource_argument must differ from amount_argument and idempotency_argument"
-	}
-	if resource == gateway.OperationArg {
-		return "resource_argument cannot be " + gateway.OperationArg + ", which KIFF uses for its own operation id"
-	}
-	return ""
 }
 
 func (h *Handler) log(r *http.Request, msg string, c caller, name string, attrs ...any) {

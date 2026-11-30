@@ -34,6 +34,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The whole history: a connector's contract pin names a commit (scripts/contract-pin.sh).
+          fetch-depth: 0
       - name: deploy.sh --dry-run, with placeholders
         run: |
           set -euo pipefail
@@ -97,6 +99,18 @@ jobs:
             if printf '%s' "$bad" | jq -s -e "$check" > /dev/null 2>&1; then echo "the check let through: $bad"; exit 1; fi
           done
           echo "the one-object check refuses a stream, an array, a string and broken JSON"
+      # The connection contract: each connector's pinned registration cases run through this commit's rules, so a
+      # KIFF that would refuse what a connector sends in production stops here. A connector not on the contract yet is
+      # skipped and the summary says so; a pin that can't be read stops it.
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: contract/go.mod
+          cache: false
+      - name: The connectors' pinned contract cases hold
+        env:
+          CONTRACT_LIVE_PLANQUE: ${{ vars.CONTRACT_LIVE_PLANQUE }}
+          CONTRACT_LIVE_AGENTS: ${{ vars.CONTRACT_LIVE_AGENTS }}
+        run: scripts/contract-pin.sh kiff/planque kiff/agents
 
   deploy:
     needs: dry-run

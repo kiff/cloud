@@ -406,7 +406,13 @@ func TestTools_ConnectSendsTheAmountUnit(t *testing.T) {
 			t.Fatalf("%v: not sent", c2.form)
 		}
 		got := g.created[n]
-		if got["amount_unit"] != c2.unit || got["amount_scale"] != c2.scale {
+		// The registration is the connection contract's type: a field left out is sent empty, which the gateway reads
+		// as absent.
+		unit := got["amount_unit"]
+		if unit == "" {
+			unit = nil
+		}
+		if unit != c2.unit || got["amount_scale"] != c2.scale {
 			t.Errorf("%v: gateway got unit %v scale %v, want %v %v", c2.form, got["amount_unit"], got["amount_scale"], c2.unit, c2.scale)
 		}
 	}
@@ -430,7 +436,7 @@ func TestTools_ConnectAGenericToolOperation(t *testing.T) {
 	got := g.created[0]
 	fixed, _ := got["fixed_arguments"].(map[string]any)
 	if fixed["stripe_api_operation_id"] != "PostRefunds" || got["amount_path"] != "parameters.amount" || got["resource_path"] != "parameters.charge" ||
-		got["amount_unit"] != "EUR" || got["amount_scale"] != float64(2) || got["amount_argument"] != nil {
+		got["amount_unit"] != "EUR" || got["amount_scale"] != float64(2) || (got["amount_argument"] != nil && got["amount_argument"] != "") {
 		t.Fatalf("gateway got %v", got)
 	}
 

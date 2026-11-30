@@ -10,6 +10,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/kiff/cloud/contract"
+
 	"github.com/kiff/cloud/gateway/internal/kiffapi"
 	"github.com/kiff/cloud/gateway/internal/mcp"
 )
@@ -17,13 +19,11 @@ import (
 // CardTool is the gateway's own tool: the agent reads its Card, with what
 // each limit has used and has left. It is answered by the gateway,
 // never forwarded, recorded or decided, so it draws nothing.
-const CardTool = "kiff_card"
+const CardTool = contract.CardTool
 
 // ReservedToolName reports whether a connected tool may not use name
 // because the gateway lists a tool of its own under it.
-func ReservedToolName(name string) bool {
-	return strings.EqualFold(name, CardTool) || strings.EqualFold(name, PendingTool)
-}
+func ReservedToolName(name string) bool { return contract.ReservedToolName(name) }
 
 const cardToolDescription = "Shows the KIFF Card this agent acts under: which tools it covers, the most one call may carry, " +
 	"and how much of each total is used and left right now. Reading it changes nothing. " +
