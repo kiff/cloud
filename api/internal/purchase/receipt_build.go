@@ -55,8 +55,9 @@ func (s *Store) ReceiptOf(ctx context.Context, tenant, caseID, reader string) (R
 	var decided []byte
 	var updated time.Time
 	var order confirmedOrder
-	if err := s.Pool.QueryRow(ctx, `SELECT decided, updated_at, order_ref, order_confirmed_at FROM purchase.cases WHERE tenant_id = $1 AND case_id = $2 AND version = $3`,
-		tenant, caseID, c.Version).Scan(&decided, &updated, &order.ref, &order.at); err != nil {
+	var decidedAt *time.Time
+	if err := s.Pool.QueryRow(ctx, `SELECT decided, updated_at, order_ref, order_confirmed_at, decided_at FROM purchase.cases WHERE tenant_id = $1 AND case_id = $2 AND version = $3`,
+		tenant, caseID, c.Version).Scan(&decided, &updated, &order.ref, &order.at, &decidedAt); err != nil {
 		return Receipt{}, err
 	}
 	var d Decision
@@ -92,8 +93,30 @@ func (s *Store) ReceiptOf(ctx context.Context, tenant, caseID, reader string) (R
 	if order.ref != "" && order.at != nil {
 		rc.Order = &Order{Reference: order.ref, ConfirmedAt: order.at.UTC().Format(time.RFC3339)}
 	}
+	rc.Shown = shownOf(c, decidedAt)
 	rc.Words = receiptWords(c, r, rc, d)
 	return rc, nil
+}
+
+// shownOf is the case as its approval drew it (Shown), and when it was decided:
+// absent when nothing decided it.
+func shownOf(c Case, decidedAt *time.Time) Shown {
+	lines := make([]Line, len(c.Lines))
+	copy(lines, c.Lines)
+	sh := Shown{
+		Merchant: ShownMerchant{Name: c.Merchant.Name, Site: c.Merchant.Site, Country: c.Merchant.Country},
+		Lines:    lines,
+		Price:    ShownPrice{Lines: c.Price.Lines, Shipping: c.Price.Shipping, Tax: c.Price.Tax, TaxIncluded: c.Price.TaxIncluded, Total: c.Price.Total, Max: c.Price.Max},
+		Currency: c.Currency,
+	}
+	if c.Price.Rule != nil {
+		rule := PriceRule{UpTo: c.Price.Rule.UpTo, For: append([]string{}, c.Price.Rule.For...)}
+		sh.Price.Margin = &rule
+	}
+	if decidedAt != nil {
+		sh.DecidedAt = decidedAt.UTC().Format(time.RFC3339)
+	}
+	return sh
 }
 
 func orderState(r Row, o confirmedOrder) string {
