@@ -308,6 +308,31 @@ func TestAPayOpensItsCaseFromTheCheckout(t *testing.T) {
 	if o, resp, stop := h.openPurchase(context.Background(), id, prop, pay(aud), noToken); stop || o.row.Case.Path != "card_fill" {
 		t.Fatalf("a card fill in test mode: %+v", resp)
 	}
+	// A block planque signed with the page's word on its tax is read whole (the reader is strict), and the case says
+	// which KIFF read from the figures: an EU checkout with VAT included opens; a taxed one that doesn't say is refused.
+	vat := func(tax string, included any) json.RawMessage {
+		return signUnder(t, key, planqueCheckoutLabel, checkoutBody("t1", "op-pay", func(b map[string]any) {
+			b["tax"] = tax
+			if included != nil {
+				b["tax_included"] = included
+			}
+		}))
+	}
+	h, _ = rig(within, false)
+	if o, resp, stop := h.openPurchase(context.Background(), id, prop, pay(aud), vat("14.03", true)); stop || o == nil || !o.row.Case.Price.TaxIncluded || o.row.Case.Price.Total != 8420 {
+		t.Fatalf("VAT included: %+v", resp)
+	}
+	for name, block := range map[string]json.RawMessage{
+		"taxed, nothing said":            vat("14.03", nil),
+		"said on top, adds up included":  vat("14.03", false),
+		"the word as a string, not true": vat("14.03", "true"),
+	} {
+		h, f := rig(within, false)
+		o, resp, stop := h.openPurchase(context.Background(), id, prop, pay(aud), block)
+		if !stop || o != nil || len(resp.Reasons) != 1 || resp.Reasons[0] != reasonPurchaseCheckout || len(f.rows) != 0 {
+			t.Errorf("%s: %v %+v", name, stop, resp)
+		}
+	}
 }
 
 // A describe is no pay: it opens no case. It's told by the gateway's id,
