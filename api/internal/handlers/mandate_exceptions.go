@@ -1013,10 +1013,12 @@ func (h *MandatesHandler) decidePurchase(w http.ResponseWriter, r *http.Request,
 	if answer == "reject" {
 		err = h.purchaseHolds.Refuse(r.Context(), tenantID, c.CaseID, c.Version, pr.Digest)
 	} else {
-		// The Card must still let it buy; the owner's own approval reserves
-		// the room and counts, and isn't refused by the within-limits day
-		// ceiling: outside those limits is exactly what waits for them.
-		if _, ok := h.cardPurchaseLimits(r.Context(), tenantID, c); !ok {
+		// The Card must still let it buy, and its limits bound the owner's
+		// own approval too: the Card is the ceiling in every mode, and a
+		// fingerprint is a check under it, never a way past it. The approval
+		// reserves the room and counts toward the Card's limits.
+		limits, ok := h.cardPurchaseLimits(r.Context(), tenantID, c)
+		if !ok {
 			writeJSON(w, http.StatusConflict, map[string]string{"error": "purchase_card_changed",
 				"detail": "the Card this purchase was made under no longer lets it buy; nothing was approved"})
 			return true
@@ -1032,11 +1034,14 @@ func (h *MandatesHandler) decidePurchase(w http.ResponseWriter, r *http.Request,
 			approver = ident.Subject
 		}
 		err = h.purchaseHolds.Decide(r.Context(), tenantID, c.CaseID, c.Version, pr.Digest,
-			purchase.Decision{By: purchase.ByOwner, Signature: id, ApproverRole: "owner", Card: c.Card, Approver: approver, Method: method})
+			purchase.Decision{By: purchase.ByOwner, Signature: id, ApproverRole: "owner", Card: c.Card, Approver: approver, Method: method, Limits: limits})
 	}
 	switch {
 	case err == nil:
 		return false
+	case errors.Is(err, purchase.ErrOverCard):
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "purchase_over_card",
+			"detail": strings.TrimPrefix(err.Error(), purchase.ErrOverCard.Error()+": ") + ". Nothing was approved: widen the Card to allow it."})
 	case errors.Is(err, purchase.ErrRoomTaken):
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "purchase_room_taken",
 			"detail": "Another purchase used this room. Nothing was approved; ask again."})

@@ -10,6 +10,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"github.com/kiff/cloud/api/internal/auth"
 	"net/http"
 	"net/http/httptest"
@@ -213,9 +214,9 @@ func (f *fakeHolds) Refuse(context.Context, string, string, int, string) error {
 }
 
 // The owner's answer to a purchase hold decides its case: approve-once
-// reserves room with no within-limits ceiling (outside them is what waits
-// for the owner), reject refuses it, and a room another
-// purchase took approves nothing.
+// decides it under the Card's own limits (the Card is the ceiling in every
+// mode, the owner's fingerprint a check under it), reject refuses it, and a
+// purchase over the Card, or a room another purchase took, approves nothing.
 func TestTheOwnersAnswerDecidesThePurchase(t *testing.T) {
 	ctx := context.Background()
 	row := contractRow(t, purchase.StateHeld, time.Time{})
@@ -234,12 +235,22 @@ func TestTheOwnersAnswerDecidesThePurchase(t *testing.T) {
 		return 0
 	}
 	f := &fakeHolds{row: row}
-	if code := answer(f, "approve-once"); code != 0 || f.decided == nil || f.decided.By != purchase.ByOwner || f.decided.Limits.PerDay != 0 {
+	if code := answer(f, "approve-once"); code != 0 || f.decided == nil || f.decided.By != purchase.ByOwner || f.decided.Limits.PerDay != 20000 ||
+		len(f.decided.Limits.Categories) != 1 {
 		t.Fatalf("approve: %d %+v", code, f.decided)
 	}
 	f = &fakeHolds{row: row}
 	if code := answer(f, "reject"); code != 0 || !f.refused || f.decided != nil {
 		t.Fatalf("reject: %d", code)
+	}
+	f = &fakeHolds{row: row, decideTo: fmt.Errorf("%w: over the Card's per-purchase limit", purchase.ErrOverCard)}
+	{
+		h := &MandatesHandler{store: store, purchaseHolds: f}
+		rec := httptest.NewRecorder()
+		if !h.decidePurchase(rec, httptest.NewRequest(http.MethodPost, "/", nil), card.TenantID, "exc_1", "approve-once") || rec.Code != http.StatusConflict ||
+			!strings.Contains(rec.Body.String(), `"purchase_over_card"`) || !strings.Contains(rec.Body.String(), "over the Card's per-purchase limit. Nothing was approved: widen the Card to allow it.") {
+			t.Fatalf("over the Card: %d %s", rec.Code, rec.Body.String())
+		}
 	}
 	f = &fakeHolds{row: row, decideTo: purchase.ErrRoomTaken}
 	if code := answer(f, "approve-once"); code != http.StatusConflict {

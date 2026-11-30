@@ -184,6 +184,21 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 				return draftPlan{}, http.StatusBadRequest, "card " + strconv.Itoa(i) + ": a total's window must be calendar_day, rolling_1h, rolling_24h, rolling_7d or lifetime, not " + strconv.Quote(string(a.Window))
 			}
 		}
+		// The owner signs a purchase rule's words too: a mode, currency,
+		// category or price reason KIFF has no words for is refused here,
+		// never shown raw or with a guess.
+		for _, g := range body.Grants {
+			if p := g.Purchase; p != nil {
+				shown := cardwords.Purchase{Mode: p.Mode, Currency: p.Currency, PerPurchase: p.PerPurchase, PerDay: p.PerDay,
+					PerHour: int64(p.PerHour), PerDayCount: int64(p.PerDayCount), Categories: p.Categories}
+				if r := p.PriceRule; r != nil {
+					shown.PriceUpTo, shown.PriceFor = r.UpTo, r.For
+				}
+				if _, err := cardwords.PurchaseLine(shown, words.Of(words.EN)); err != nil {
+					return draftPlan{}, http.StatusBadRequest, "card " + strconv.Itoa(i) + ": " + g.Action + "'s purchase rule names " + err.Error()
+				}
+			}
+		}
 		if m.Subject != agentID || len(m.HolderList()) != 1 {
 			return draftPlan{}, http.StatusBadRequest, "card " + strconv.Itoa(i) + ": a draft's Cards are held by its agent alone"
 		}

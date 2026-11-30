@@ -53,8 +53,40 @@ func init() {
 			return amount + " z tego pochodzi z " + plRefused(calls) + ". Liczy się, dopóki KIFF nie potwierdzi, że nic się nie zmieniło."
 		},
 
-		CardOf:  func(label string) string { return "Card – " + label },
-		TafCard: "Card tafa",
+		CardOf:            func(label string) string { return "Card – " + label },
+		TafCard:           "Card tafa",
+		OpensMoney:        "Może przesyłać pieniądze",
+		OpensDelete:       "Może usuwać",
+		OpensIrreversible: "Może robić to, czego nie da się cofnąć",
+		OnlyWhen:          func(arg, value string) string { return "tylko gdy " + arg + " to " + value + "" },
+		BuysAsks:          "Zakupy: pyta Cię za każdym razem",
+		BuysWithin:        "Kupuje w tych limitach bez pytania Cię",
+		PerPurchase:       func(amount string) string { return "do " + amount + " za zakup" },
+		PerDayBuys:        func(amount string) string { return "do " + amount + " dziennie" },
+		PurchasesADay: func(n int64) string {
+			switch {
+			case n == 1:
+				return "1 zakup dziennie"
+			case n%10 >= 2 && n%10 <= 4 && (n%100 < 12 || n%100 > 14):
+				return "" + strconv.FormatInt(n, 10) + " zakupy dziennie"
+			}
+			return "" + strconv.FormatInt(n, 10) + " zakupów dziennie"
+		},
+		PurchasesAnHour: func(n int64) string {
+			switch {
+			case n == 1:
+				return "1 zakup w dowolnej godzinie"
+			case n%10 >= 2 && n%10 <= 4 && (n%100 < 12 || n%100 > 14):
+				return "" + strconv.FormatInt(n, 10) + " zakupy w dowolnej godzinie"
+			}
+			return "" + strconv.FormatInt(n, 10) + " zakupów w dowolnej godzinie"
+		},
+		AtShops: func(list string) string { return "tylko te rodzaje sklepów: " + list + "" },
+		PriceUpTo: func(amount, reasons string) string {
+			return "może kosztować do " + amount + " więcej niż pokazano, za " + reasons + ""
+		},
+		ShopKinds:    map[string]string{"stationery_stores_office_and_school_supply_stores": "sklepy papiernicze", "stationery_office_supplies_printing_and_writing_paper": "sklepy z artykułami biurowymi i papierem", "book_stores": "księgarnie", "electronics_stores": "sklepy z elektroniką", "grocery_stores_supermarkets": "sklepy spożywcze i supermarkety"},
+		PriceReasons: map[string]string{"shipping": "wysyłkę", "tax": "podatki"},
 	}
 }
 
