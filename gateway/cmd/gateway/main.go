@@ -32,6 +32,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"runtime/debug"
 	"strings"
 	"syscall"
 	"time"
@@ -51,6 +52,25 @@ import (
 )
 
 const version = "0.1.0"
+
+// commit is the git commit the deploy built this gateway from (-X main.commit=…); empty in a plain build, which then
+// reads Go's own build info.
+var commit string
+
+// buildCommit is the commit this gateway was built from: the deploy's, else the one Go recorded, else "".
+func buildCommit() string {
+	if commit != "" {
+		return commit
+	}
+	if info, ok := debug.ReadBuildInfo(); ok {
+		for _, s := range info.Settings {
+			if s.Key == "vcs.revision" {
+				return s.Value
+			}
+		}
+	}
+	return ""
+}
 
 func main() {
 	if err := run(os.Args[1:]); err != nil {
@@ -233,7 +253,15 @@ func run(args []string) error {
 		logger.Error("gateway: a class table can't be read", slog.String("err", err.Error()))
 		os.Exit(1)
 	}
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { fmt.Fprintln(w, "ok") })
+	// The commit this gateway was built from, in a header, so a connector's deploy can check the KIFF it calls is at or
+	// after its connection contract pin; the body stays "ok" for the probes that read it.
+	built := buildCommit()
+	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
+		if built != "" {
+			w.Header().Set("KIFF-Commit", built)
+		}
+		fmt.Fprintln(w, "ok")
+	})
 	mux.HandleFunc("GET /robots.txt", robots)
 
 	srv := &http.Server{Addr: *addr, Handler: requestlog.Wrap(logger, mux), ReadHeaderTimeout: 10 * time.Second,
