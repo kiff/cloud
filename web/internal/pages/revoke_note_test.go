@@ -11,7 +11,7 @@ import (
 )
 
 // /tafs/privacy's line on a connection's token ends with the revoke note in its own language: the
-// same language as the page's bank data item, naming Qonto and tafs, never the English fallback.
+// same language as the page's bank data item, naming tafs and no vendor, never the English fallback.
 func TestRevokeNoteIsSaidInEveryLanguage(t *testing.T) {
 	files, err := filepath.Glob("*tafs_privacy.templ")
 	if err != nil || len(files) != 49 {
@@ -38,7 +38,7 @@ func TestRevokeNoteIsSaidInEveryLanguage(t *testing.T) {
 			t.Errorf("%s: no revoke note for %s", f, lang)
 			continue
 		}
-		if !strings.Contains(w, "Qonto") || !strings.Contains(w, "tafs") {
+		if strings.Contains(w, "Qonto") || !strings.Contains(w, "tafs") {
 			t.Errorf("%s: %q", lang, w)
 		}
 		if lang != "en" && w == revokeNoteText["en"] {
@@ -80,7 +80,7 @@ func TestRevokeNoteAddressesTheReaderAsItsPageDoes(t *testing.T) {
 		"de": {[]string{"bis du ", "den du uns"}, []string{"Sie "}},
 		"nl": {[]string{"tot je ", "die je ons"}, []string{" u "}},
 		"es": {[]string{"retires", "hayas", "elimines"}, []string{"retire ", "haya dado", "elimine "}},
-		"ca": {[]string{"retireu", "hàgiu", "elimineu", "connecteu", "vostre banc"}, []string{"retiris", "hagis", "eliminis", "connectes", "teu banc"}},
+		"ca": {[]string{"retireu", "hàgiu", "elimineu", "vostre banc"}, []string{"retiris", "hagis", "eliminis", "connectes", "teu banc"}},
 		"dv": {[]string{"ތިބާ"}, []string{"ތިޔަބޭފުޅާ"}},
 	} {
 		note := revokeNoteText[lang]

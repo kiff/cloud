@@ -223,7 +223,8 @@ const (
 	// envPurchaseTenants narrows purchases to these accounts
 	// (comma-separated): a test phase on one test account, never the
 	// owner's real one. Every other account behaves as with purchases off.
-	// Unset with KIFF_PURCHASES=on is every account.
+	// "all" is every account, in the live phase only; unset or empty is
+	// none, in either phase.
 	envPurchaseTenants = "KIFF_PURCHASES_TENANTS"
 	// envPurchaseAccounts are those accounts' issuing connected accounts
 	// ("tenant=acct_…", comma-separated), recorded at start: KIFF answers an
@@ -1817,6 +1818,9 @@ func newRouter(deps routerDeps) http.Handler {
 		if deps.deviceStore != nil {
 			meOpts = append(meOpts, handlers.WithMeDevices(deps.deviceStore))
 		}
+		if available := purchaseAvailability(deps); available != nil {
+			meOpts = append(meOpts, handlers.WithMePurchases(available))
+		}
 		handlers.NewMeHandler(deps.tenantStore, meOpts...).Register(authed)
 		handlers.NewBillingPortalHandler(deps.tenantStore, deps.stripePortalClient, deps.appBaseURL, deps.logger).Register(authed)
 		if deps.stripe != nil {
@@ -2140,7 +2144,9 @@ func newRouter(deps routerDeps) http.Handler {
 				if deps.mandateStore != nil {
 					propOpts = append(propOpts, handlers.WithProposalsPurchaseOpening(store, purchaseRules{deps.mandateStore},
 						cardFill(store.Live, os.Getenv, deps.logger)), handlers.WithProposalsCheckoutV2Only(os.Getenv(envCheckoutV2Only) == "on"),
-						handlers.WithProposalsPurchaseTenants(tenants))
+						handlers.WithProposalsPurchaseTenants(tenants), handlers.WithProposalsPurchaseCountry(func(ctx context.Context, tenant string) (purchase.Availability, error) {
+							return store.Availability(ctx, tenant, tenants)
+						}))
 				}
 			}
 		}
@@ -2261,6 +2267,7 @@ func newRouter(deps routerDeps) http.Handler {
 			handlers.WithMandatesAgentDrafts(deps.agentDrafts, deps.apiKeyStore),
 			handlers.WithMandatesCalls(callsReader(deps.decisionsReader)),
 			mandatesPurchaseHolds(deps),
+			handlers.WithMandatesPurchaseCountry(purchaseAvailability(deps)),
 			handlers.WithMandatesSetupReads(setupReadDeps(deps, memberSvc)),
 			handlers.WithMandatesApprovalWindows(deps.devSessionStore, deps.windows),
 			handlers.WithMandatesApprovalPasskeys(deps.passkeys),
@@ -4238,6 +4245,24 @@ func sweepPurchases(store *purchase.Store, releases *purchaserelease.Sweep, logg
 	}
 }
 
+// purchaseAvailability says whether an account may have Cards that buy, with
+// purchases on: the accounts they're on for and the business's country as
+// the issuer verified it (purchase.Store.Availability). Nil with purchases
+// off or without a database: nothing buys then, so a Card isn't checked and
+// /v1/me says nothing; once purchases are on, a purchase is checked at its
+// start whatever Card it's under.
+func purchaseAvailability(deps routerDeps) handlers.PurchaseAvailability {
+	if on, _ := purchasesOn(os.Getenv); !on || deps.pool == nil {
+		return nil
+	}
+	live := strings.TrimSpace(os.Getenv(envPurchasesLive)) == "on"
+	tenants, _ := purchase.Scope(live, os.Getenv(envPurchaseTenants))
+	store := &purchase.Store{Pool: deps.pool, Live: live}
+	return func(ctx context.Context, tenant string) (purchase.Availability, error) {
+		return store.Availability(ctx, tenant, tenants)
+	}
+}
+
 // mandatesPurchaseHolds binds a purchase hold's answer to its case, with
 // purchases on; otherwise an option that changes nothing.
 func mandatesPurchaseHolds(deps routerDeps) handlers.MandatesOption {
@@ -4298,8 +4323,9 @@ func purchaseStore(ctx context.Context, pool *pgxpool.Pool, getenv func(string) 
 	accounts, bad := purchase.ParseAccounts(getenv(envPurchaseAccounts))
 	kept, platform := 0, 0
 	var keep []string
+	record := map[string]string{}
 	for tenant, account := range accounts {
-		if len(tenants) > 0 && !tenants[tenant] {
+		if !tenants.Allows(tenant) {
 			logger.Error("purchases: a connected account for an account purchases aren't on for was skipped")
 			continue
 		}
@@ -4313,16 +4339,22 @@ func purchaseStore(ctx context.Context, pool *pgxpool.Pool, getenv func(string) 
 			platform++
 		}
 		keep = append(keep, tenant)
+		record[tenant] = account
+	}
+	// The accounts no longer configured go first: a connected account is one
+	// tenant's (unique), so one moved to another tenant is recorded only once
+	// the old tenant's row is gone.
+	if removed, err := store.KeepAccounts(ctx, keep); err != nil {
+		logger.Error("purchases: connected accounts no longer configured weren't removed", slog.String("err", err.Error()))
+	} else if removed > 0 {
+		logger.Info("purchases: connected accounts no longer configured were removed", slog.Int64("count", removed))
+	}
+	for tenant, account := range record {
 		if err := store.SetAccount(ctx, tenant, account); err != nil {
 			logger.Error("purchases: a connected account wasn't recorded", slog.String("err", err.Error()))
 			continue
 		}
 		kept++
-	}
-	if removed, err := store.KeepAccounts(ctx, keep); err != nil {
-		logger.Error("purchases: connected accounts no longer configured weren't removed", slog.String("err", err.Error()))
-	} else if removed > 0 {
-		logger.Info("purchases: connected accounts no longer configured were removed", slog.Int64("count", removed))
 	}
 	if bad > 0 {
 		logger.Error("purchases: entries of "+envPurchaseAccounts+" that aren't tenant=acct_… or tenant=platform were skipped", slog.Int("count", bad))
@@ -4335,9 +4367,9 @@ func purchaseStore(ctx context.Context, pool *pgxpool.Pool, getenv func(string) 
 	if store.Live {
 		phase = "live"
 	}
-	scope := "every account"
-	if len(tenants) > 0 {
-		scope = "listed accounts"
+	scope := "listed accounts"
+	if tenants.All() {
+		scope = "every account"
 	}
 	logger.Info("purchases: on", slog.String("phase", phase), slog.String("for", scope), slog.Int("accounts", len(tenants)), slog.Int("connected_accounts", kept),
 		slog.Int("platform_accounts", platform))

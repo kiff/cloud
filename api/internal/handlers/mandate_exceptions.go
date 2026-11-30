@@ -419,8 +419,8 @@ func (h *MandatesHandler) listExceptions(w http.ResponseWriter, r *http.Request)
 			v["vendor_tool"] = vt
 		}
 		v = h.withBrowserBlock(r.Context(), tenantID, v, e)
-		v = h.withPurchase(r.Context(), tenantID, v, e)
-		v = h.withPurchase(r.Context(), tenantID, v, e)
+		v = h.withPurchase(r.Context(), tenantID, replyLanguage(r), v, e)
+		v = h.withPurchase(r.Context(), tenantID, replyLanguage(r), v, e)
 		out = append(out, withHeldWords(v, e, h.appBaseURL, wordsIn(replyLanguage(r))))
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"exceptions": out})
@@ -471,7 +471,7 @@ func (h *MandatesHandler) getException(w http.ResponseWriter, r *http.Request) {
 		v["vendor_tool"] = vt
 	}
 	v = h.withBrowserBlock(r.Context(), tenantID, v, e)
-	v = h.withPurchase(r.Context(), tenantID, v, e)
+	v = h.withPurchase(r.Context(), tenantID, replyLanguage(r), v, e)
 	writeJSON(w, http.StatusOK, withHeldWords(v, e, h.appBaseURL, wordsIn(replyLanguage(r))))
 }
 

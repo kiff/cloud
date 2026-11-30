@@ -1,10 +1,13 @@
 package handlers
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"strings"
 	"testing"
+
+	"github.com/kiff/cloud/api/internal/purchase"
 )
 
 // browserPayYAML is the gateway domain of a browser grant's checkout read and
@@ -74,4 +77,115 @@ func TestAgentDraftBuysUnderItsPurchaseRule(t *testing.T) {
 			t.Errorf("%s: %d %s", c.name, code, msg)
 		}
 	}
+}
+
+// Invariant: a Card that buys is only for a business Cards that buy are offered to
+// Category: money
+// Attack: a taf of a business outside the EEA, the UK and Gibraltar (or whose country the issuer hasn't verified yet,
+// live) drafts or submits a Card with a purchase rule, and its owner signs it
+// Refused: draftCards refuses the purchase rule with KIFF's words, before anything is stored; a Card without one is as before
+func TestACardThatBuysIsRefusedWhereCardsThatBuyArentOffered(t *testing.T) {
+	where := purchase.Availability{Country: "US", Why: purchase.WhyCountryNotServed}
+	var asked []string
+	r := newDraftRigOn(t, stubDomainSource{yaml: browserPayYAML}, WithMandatesPurchaseCountry(func(_ context.Context, tenant string) (purchase.Availability, error) {
+		asked = append(asked, tenant)
+		return where, nil
+	}))
+	const buys = `{"id":"shop-buys","subject":"agt_shop","domain":"gateway",` +
+		`"grants":[{"action":"browse_checkout_vqdf"},{"action":"browse_pay_vqdf","opens":[{"class":"money"}],` +
+		`"purchase":{"mode":"ask_each_time","currency":"EUR","per_purchase":500,"purchases_per_day":3,"categories":["stationery_stores_office_and_school_supply_stores"]}}],` +
+		`"aggregates":[{"quantity":"count","limit":20,"window":"calendar_day"}]}`
+	const reads = `{"id":"shop-reads","subject":"agt_shop","domain":"gateway","grants":[{"action":"browse_checkout_vqdf"}],` +
+		`"aggregates":[{"quantity":"count","limit":20,"window":"calendar_day"}]}`
+	submit := func(card string) (int, string) {
+		var c any
+		if err := json.Unmarshal([]byte(card), &c); err != nil {
+			t.Fatal(err)
+		}
+		code, out := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "agt_shop", "label": "Shop", "cards": []any{c}})
+		msg, _ := out["error"].(string)
+		return code, msg
+	}
+	if code, msg := submit(buys); code != http.StatusBadRequest || msg != "card 0: browse_pay_vqdf's purchase rule: Cards that buy aren't available yet for your business's country (United States)." {
+		t.Fatalf("a business in the US: %d %s", code, msg)
+	}
+	if len(asked) != 1 || asked[0] == "" {
+		t.Fatalf("asked for %v", asked)
+	}
+	where = purchase.Availability{Why: purchase.WhyCountryUnknown}
+	if code, msg := submit(buys); code != http.StatusBadRequest || !strings.Contains(msg, "Cards that buy aren't available for this account yet.") {
+		t.Fatalf("a country not known yet: %d %s", code, msg)
+	}
+	if code, msg := submit(reads); code != http.StatusCreated {
+		t.Fatalf("a Card that doesn't buy: %d %s", code, msg)
+	}
+	// A Card issued directly, not through a draft, is held to the same: the check is in prepareCard, which every path takes.
+	where = purchase.Availability{Country: "US", Why: purchase.WhyCountryNotServed}
+	var card map[string]any
+	if err := json.Unmarshal([]byte(buys), &card); err != nil {
+		t.Fatal(err)
+	}
+	if rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", card); rr.Code != http.StatusBadRequest || !strings.Contains(rr.Body.String(), "browse_pay_vqdf's purchase rule: Cards that buy aren't available yet for your business's country (United States).") {
+		t.Fatalf("a Card issued directly for a business in the US: %d %s", rr.Code, rr.Body.String())
+	}
+	// Purchases off for the account, or no connected account: refused where a purchase starts, so the Card is inert and
+	// issued; the Card gate is the business's country.
+	for _, why := range []string{purchase.WhyOff, purchase.WhyNoAccount} {
+		where = purchase.Availability{Why: why}
+		inert := map[string]any{}
+		for k, v := range card {
+			inert[k] = v
+		}
+		inert["id"] = "shop-buys-" + strings.ReplaceAll(why, "_", "-")
+		if rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", inert); rr.Code != http.StatusCreated {
+			t.Fatalf("%s: %d %s", why, rr.Code, rr.Body.String())
+		}
+	}
+	where = purchase.Availability{Available: true, Country: "FR"}
+	if code, msg := submit(buys); code != http.StatusCreated {
+		t.Fatalf("a business in France: %d %s", code, msg)
+	}
+}
+
+// The Card in force reads in KIFF's own words, as its draft did: the list of
+// Cards carries each one's lines, its purchase rule included, so the owner
+// and Coach see the rule they signed, never "10,000 calls a day" alone.
+// Category: correctness
+func TestACardInForceCarriesItsLinesWithItsPurchaseRule(t *testing.T) {
+	r := newDraftRigOn(t, stubDomainSource{yaml: browserPayYAML}, WithMandatesPurchaseCountry(func(context.Context, string) (purchase.Availability, error) {
+		return purchase.Availability{Available: true, Country: "FR"}, nil
+	}))
+	var card map[string]any
+	if err := json.Unmarshal([]byte(`{"id":"shop-buys","subject":"agt_shop","domain":"gateway",`+
+		`"grants":[{"action":"browse_pay_vqdf","opens":[{"class":"money"}],`+
+		`"purchase":{"mode":"ask_each_time","currency":"EUR","per_purchase":500,"per_day":1500,"purchases_per_day":3,"categories":["stationery_stores_office_and_school_supply_stores"]}}],`+
+		`"aggregates":[{"quantity":"count","limit":10000,"window":"calendar_day"}]}`), &card); err != nil {
+		t.Fatal(err)
+	}
+	if rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", card); rr.Code != http.StatusCreated {
+		t.Fatalf("issue: %d %s", rr.Code, rr.Body.String())
+	}
+	rr := do(t, r.mux, admin(), http.MethodGet, "/v1/me/mandates", nil)
+	var out struct {
+		Mandates []struct {
+			ID    string   `json:"id"`
+			Lines []string `json:"lines"`
+		} `json:"mandates"`
+	}
+	if err := json.Unmarshal(rr.Body.Bytes(), &out); err != nil {
+		t.Fatal(err)
+	}
+	for _, m := range out.Mandates {
+		if m.ID != "shop-buys" {
+			continue
+		}
+		joined := strings.Join(m.Lines, "\n")
+		for _, want := range []string{"May move money", "Buys: asks you each time · up to €5 a purchase · up to €15 a day", "3 purchases a day", "only these kinds of shop: stationery shops"} {
+			if !strings.Contains(joined, want) {
+				t.Fatalf("the Card in force doesn't say %q: %q", want, m.Lines)
+			}
+		}
+		return
+	}
+	t.Fatalf("no shop-buys in %s", rr.Body.String())
 }

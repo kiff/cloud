@@ -65,7 +65,7 @@ func TestAShopsNewMerchantAccountIsAllowedOnlyByTheOwnersSignedYes(t *testing.T)
 	other.ID, other.Merchant.NetworkID = "pma_2", "NET-777"
 	store := &fakeMerchants{asks: []purchase.MerchantAsk{ask, other}, allowed: map[string]string{}}
 	mux := http.NewServeMux()
-	(&PurchaseMerchants{Store: store}).Register(mux)
+	(&PurchaseMerchants{Store: store, Tenants: purchase.ParseTenants(purchase.AllTenants)}).Register(mux)
 
 	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	der, _ := x509.MarshalPKIXPublicKey(&key.PublicKey)

@@ -134,6 +134,7 @@ func TestSetupReadsAnotherAgentsCardWithKiffCard(t *testing.T) {
 	// isn't connected; and an agent with no Card at all.
 	live, test := refundCard.Cards[0], refundCard.Cards[0]
 	live.ID, live.Environment = "mdt-live", "production"
+	live.Lines = []string{"May move money", "Buys: asks you each time · up to €5 a purchase · 3 purchases a day"}
 	test.ID, test.Environment = "mdt-test", "test"
 	test.Grants = append(append([]kiffapi.CardGrant{}, test.Grants...), kiffapi.CardGrant{Action: "old_export"})
 	r.api.others = map[string]kiffapi.AgentCard{
@@ -167,7 +168,10 @@ func TestSetupReadsAnotherAgentsCardWithKiffCard(t *testing.T) {
 	if res["isError"] == true || !strings.HasPrefix(text, "Agent coding-agent's Cards.") ||
 		!strings.Contains(text, "Card mdt-live (production) covers this tool: up to 1000 amount_eur per call") ||
 		!strings.Contains(text, "Card mdt-test (test) covers this tool") ||
-		!strings.Contains(text, "Its Cards also name old_export, which isn't connected now") {
+		!strings.Contains(text, "Its Cards also name old_export, which isn't connected now") ||
+		// The Card as its owner signed it, its purchase rule included, which the tool's limits alone don't say.
+		!strings.Contains(text, "\nCard mdt-live, as its owner signed it: May move money; Buys: asks you each time · up to €5 a purchase · 3 purchases a day.") ||
+		strings.Contains(text, "Card mdt-test, as its owner signed it") {
 		t.Fatalf("result: %v", res)
 	}
 	if cards, _ := res["structuredContent"].(map[string]any)["cards"].([]any); len(cards) != 2 || cards[0].(map[string]any)["environment"] != "production" {

@@ -320,8 +320,9 @@ if [ "$KIFF_DRAFT_OPENINGS" = "-" ]; then KIFF_DRAFT_OPENINGS=""; fi
 # "-" or unset: none). An account goes on only after the tools that close on its live Cards are listed for its owner.
 KIFF_K4_UNIVERSAL="${KIFF_K4_UNIVERSAL:-}"
 if [ "$KIFF_K4_UNIVERSAL" = "-" ]; then KIFF_K4_UNIVERSAL=""; fi
-# Optional, purchases (Thune): off unless KIFF_PURCHASES=on. KIFF_PURCHASES_TENANTS narrows them to these
-# accounts (comma-separated; "-" or unset: every account); KIFF_PURCHASES_LIVE=on is the issuer's live mode, and
+# Optional, purchases (Thune): off unless KIFF_PURCHASES=on. KIFF_PURCHASES_TENANTS names the accounts they're on
+# for (comma-separated), or "all" for every account, in the live phase only; "-" or unset is no account, in either
+# phase: an unset variable never opens purchases to everyone. KIFF_PURCHASES_LIVE=on is the issuer's live mode, and
 # anything else the test phase, where every case is a test one. In the test phase, purchases go on only for named
 # accounts, so a test phase never reaches the owner's real one. Card fill ("test") is only for the test phase.
 # KIFF_CHECKOUT_V2_ONLY=on refuses planque's v1 checkout blocks; KIFF_STRIPE_API_VERSION is the Stripe-Version of
@@ -339,9 +340,12 @@ KIFF_PURCHASE_CARD_FILL="${KIFF_PURCHASE_CARD_FILL:-}"
 if [ "$KIFF_PURCHASE_CARD_FILL" != "test" ]; then KIFF_PURCHASE_CARD_FILL=""; fi
 KIFF_STRIPE_API_VERSION="${KIFF_STRIPE_API_VERSION:-}"
 if [ "$KIFF_STRIPE_API_VERSION" = "-" ]; then KIFF_STRIPE_API_VERSION=""; fi
-if [ -n "$KIFF_PURCHASES" ] && [ -z "$KIFF_PURCHASES_LIVE" ] && [ -z "$KIFF_PURCHASES_TENANTS" ]; then
-	fail "KIFF_PURCHASES=on in the test phase names no account in KIFF_PURCHASES_TENANTS; refusing to deploy" 2
+if [ -n "$KIFF_PURCHASES" ] && [ -z "$KIFF_PURCHASES_TENANTS" ]; then
+	fail "KIFF_PURCHASES=on names no account in KIFF_PURCHASES_TENANTS (\"all\" for every account, live only); refusing to deploy" 2
 fi
+case ",$(printf '%s' "$KIFF_PURCHASES_TENANTS" | tr -d ' ')," in
+*,all,*) if [ -z "$KIFF_PURCHASES_LIVE" ]; then fail "KIFF_PURCHASES_TENANTS=all is for the live phase only; name the test phase's accounts; refusing to deploy" 2; fi ;;
+esac
 if [ -n "$KIFF_PURCHASE_CARD_FILL" ] && [ -n "$KIFF_PURCHASES_LIVE" ]; then
 	fail "KIFF_PURCHASE_CARD_FILL=test is only for the test phase, and KIFF_PURCHASES_LIVE is on; refusing to deploy" 2
 fi

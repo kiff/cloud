@@ -2,30 +2,46 @@ package purchase
 
 import "strings"
 
-// Tenants are the accounts purchases are on for, while they're on for some
-// accounts only (KIFF_PURCHASES_TENANTS: a test phase on one test account,
-// never the owner's real one). Empty is every account, which only the live
-// phase allows (Scope). Any other account behaves as with purchases off.
+// Tenants are the accounts purchases are on for (KIFF_PURCHASES_TENANTS): the
+// accounts it names, or every account with "all", which only the live phase
+// allows (Scope). An empty list is no account: an unset variable never opens
+// purchases to everyone. Any other account behaves as with purchases off.
 type Tenants map[string]bool
 
+// AllTenants, as KIFF_PURCHASES_TENANTS, opens purchases to every account, in
+// the live phase only.
+const AllTenants = "all"
+
 // NoTestAccount is why purchases are off for every account in a test phase
-// that names no account: there, an empty list would be every account, the
-// owner's real one included.
+// that names no account.
 const NoTestAccount = "the test phase names no account in KIFF_PURCHASES_TENANTS, so purchases are off for every account"
 
+// NoLiveAccount is why purchases are off for every account in a live phase
+// that names none: every account is "all", said, never an empty list.
+const NoLiveAccount = "the live phase names no account in KIFF_PURCHASES_TENANTS (\"all\" for every account), so purchases are off for every account"
+
+// NoAllInTest is why "all" is refused in the test phase: there it would be
+// every account, the owner's real one included.
+const NoAllInTest = "the test phase can't open purchases to every account (\"all\" in KIFF_PURCHASES_TENANTS): name its test accounts, so purchases are off for every account"
+
 // Scope is the accounts purchases are on for, from KIFF_PURCHASES_TENANTS's
-// list, in the live phase or not (KIFF_PURCHASES_LIVE). In the test phase,
-// an empty list is no account: purchases are off, and off says why. Only in
-// the live phase is an empty list every account.
+// list, in the live phase or not (KIFF_PURCHASES_LIVE). A list naming no
+// account is none, in either phase, and off says why; "all" is every account
+// in the live phase, and refused in the test phase.
 func Scope(live bool, list string) (t Tenants, off string) {
 	t = ParseTenants(list)
-	if !live && len(t) == 0 {
+	switch {
+	case len(t) == 0 && live:
+		return nil, NoLiveAccount
+	case len(t) == 0:
 		return nil, NoTestAccount
+	case t[AllTenants] && !live:
+		return nil, NoAllInTest
 	}
 	return t, ""
 }
 
-// ParseTenants reads a comma-separated list of account ids.
+// ParseTenants reads a comma-separated list of account ids, or "all".
 func ParseTenants(list string) Tenants {
 	t := Tenants{}
 	for _, id := range strings.Split(list, ",") {
@@ -36,9 +52,14 @@ func ParseTenants(list string) Tenants {
 	return t
 }
 
-// Allows says purchases are on for tenant.
+// Allows says purchases are on for tenant: named, or every account ("all").
 func (t Tenants) Allows(tenant string) bool {
-	return len(t) == 0 || t[tenant]
+	return t[AllTenants] || (tenant != "" && t[tenant])
+}
+
+// All says purchases are on for every account.
+func (t Tenants) All() bool {
+	return t[AllTenants]
 }
 
 // PlatformAccount, as a tenant's entry in KIFF_PURCHASE_ACCOUNTS

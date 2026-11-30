@@ -17,6 +17,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"unicode"
 
 	"github.com/kiff/cloud/api/internal/currency"
 	"github.com/kiff/cloud/api/internal/mandate"
@@ -40,6 +41,17 @@ type Grant struct {
 	// purchase under it is decided: each has its own line after the grant's.
 	Opens    []Opening
 	Purchase *Purchase
+	// Resources is the grant's scope, when it has one: only these values
+	// of one parameter. Its line is on the grant's own, after " · ".
+	Resources *Resources
+}
+
+// Resources is a grant's scope: the one parameter it names, and every value
+// it allows, in the Card's order. The owner signs for exactly these, so each
+// is shown in full, never cut, summarised or prettified.
+type Resources struct {
+	Parameter string
+	Values    []string
 }
 
 // Opening is a category a grant opens: its class (mandate.ClassMoney,
@@ -129,6 +141,13 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 				action += w.MoreAsksFirst
 			}
 		}
+		if g.Resources != nil {
+			line, err := resourcesLine(*g.Resources, w)
+			if err != nil {
+				return nil, err
+			}
+			action += " · " + line
+		}
 		out = append(out, action)
 		for _, o := range g.Opens {
 			line, err := openingLine(o, w)
@@ -168,6 +187,70 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 		out = append(out, w.CallCount(a.Limit)+" "+w.WindowCount[a.Window]+each+then)
 	}
 	return out, nil
+}
+
+// resourcesLine is a grant's scope in words: "only to: a@x.example,
+// b@y.example" for a mail's recipients (to); for any other parameter,
+// OnlyWhen with one value and OnlyOneOf with more. The values are the
+// Card's, in full and in its order, joined by ", " with no "and", so a
+// list never reads as a sentence that hides one. A scope with no values,
+// which KIFF never keeps, is an error, never a line that allows nothing.
+func resourcesLine(r Resources, w *words.Words) (string, error) {
+	if len(r.Values) == 0 {
+		return "", fmt.Errorf("a scope on %q with no values", r.Parameter)
+	}
+	shown := make([]string, len(r.Values))
+	for i, v := range r.Values {
+		shown[i] = Escaped(v)
+	}
+	list, arg := strings.Join(shown, ", "), Escaped(r.Parameter)
+	switch {
+	case strings.EqualFold(r.Parameter, "to") && allAddresses(r.Values):
+		return w.OnlyTo(list), nil
+	case len(r.Values) == 1:
+		return w.OnlyWhen(arg, shown[0]), nil
+	}
+	return w.OnlyOneOf(arg, list), nil
+}
+
+// allAddresses reports whether every value is a mail address (one "@", with
+// something on each side): only those read as "only to:". A converter's
+// "to": "EUR" or a calendar's "to" date reads as any other scope.
+func allAddresses(values []string) bool {
+	for _, v := range values {
+		local, domain, ok := strings.Cut(v, "@")
+		if !ok || local == "" || domain == "" || strings.Contains(domain, "@") {
+			return false
+		}
+	}
+	return true
+}
+
+// Escaped is a value as the owner must read it to know what KIFF will match:
+// printable ASCII as it is, and anything else, a letter from another script
+// that looks like a Latin one ("а", U+0430) or a character with no width,
+// escaped as \uXXXX (\UXXXXXXXX past the first plane), never drawn as a
+// letter. A backslash is doubled, so a typed "\u0430" never reads as an
+// escaped one, and a comma is escaped, so one value never reads as two on a
+// ", "-joined line.
+func Escaped(v string) string {
+	var b strings.Builder
+	for _, r := range v {
+		switch {
+		case r == '\\':
+			b.WriteString(`\\`)
+		case r == ',':
+			// A comma would split one value into two on a ", "-joined line.
+			b.WriteString(`\u002C`)
+		case r >= 0x20 && r < 0x7f:
+			b.WriteRune(r)
+		case r <= 0xffff:
+			fmt.Fprintf(&b, `\u%04X`, r)
+		default:
+			fmt.Fprintf(&b, `\U%08X`, r)
+		}
+	}
+	return b.String()
 }
 
 // openingLine is what a grant may do once opened ("May move money"), and
@@ -279,10 +362,28 @@ func KnownWindow(window string) bool {
 // Name is what the owner reads for an action: its tool's title, else the
 // action in words.
 func Name(action, title string) string {
-	if t := strings.TrimSpace(title); t != "" {
+	if t := strings.TrimSpace(visible(title)); t != "" {
 		return t
 	}
 	return ToolWords(action)
+}
+
+// visible is a vendor's tool title as a line shows it, as a held call's lines
+// do: no direction mark (U+202A-U+202E, U+2066-U+2069, U+200E, U+200F,
+// U+061C), so a title can't reorder the scope after it on the line, and any
+// other control character a space.
+func visible(s string) string {
+	var b strings.Builder
+	for _, r := range s {
+		switch {
+		case (r >= 0x202A && r <= 0x202E) || (r >= 0x2066 && r <= 0x2069) || r == 0x200E || r == 0x200F || r == 0x061C:
+		case unicode.IsControl(r):
+			b.WriteByte(' ')
+		default:
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
 }
 
 var grantPrefix = regexp.MustCompile(`^[a-z0-9]*[0-9][a-z0-9]*_`)

@@ -105,7 +105,7 @@ var nl = Words{
 		return fmt.Sprintf("de aanroep noemt geen %s, en deze Card geldt alleen voor de %s die erop staan", param, param)
 	},
 	ResourceNotOnCard: func(param, value string) string {
-		return fmt.Sprintf("%s %q hoort niet bij wat deze Card dekt", param, value)
+		return fmt.Sprintf("%s %+q hoort niet bij wat deze Card dekt", param, value)
 	},
 	OverPerCall: func(draw, limit string) string {
 		return fmt.Sprintf("%s ligt boven de limiet van %s per aanroep", draw, limit)

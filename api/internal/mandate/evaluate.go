@@ -535,7 +535,9 @@ func resourceReason(param, value string, present bool) string {
 	if !present {
 		return fmt.Sprintf("the call names no %s, and this card applies only to the %s values it lists", param, param)
 	}
-	return fmt.Sprintf("%s %q is not one this card applies to", param, value)
+	// Quoted in ASCII: a look-alike letter or an invisible character in the
+	// value reads as its escape, never as the address the owner meant.
+	return fmt.Sprintf("%s %+q is not one this card applies to", param, value)
 }
 
 // Opened reports whether m opens req's class for its action: a grant for the
