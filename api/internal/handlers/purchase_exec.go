@@ -61,8 +61,7 @@ type PurchaseExec struct {
 	Permits PurchasePermits
 	Logger  *slog.Logger
 	Now     func() time.Time
-	// Tenants are the accounts purchases are on for (empty: every
-	// account); any other account's call finds no case route.
+	// Tenants are the accounts purchases are on for (purchase.Scope); any other account's call finds no case route.
 	Tenants purchase.Tenants
 }
 

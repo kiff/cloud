@@ -43,6 +43,9 @@ type MandatesHandler struct {
 	// purchaseHolds reads the purchase case a hold was opened for, so the
 	// owner's answer signs that case's purchase line. Nil: no purchases.
 	purchaseHolds purchaseHolds
+	// purchaseAvailable refuses a Card with a purchase rule for an account
+	// Cards that buy aren't available to. Nil: not checked.
+	purchaseAvailable PurchaseAvailability
 	// appBaseURL is KIFF's app (https://app.kiff.dev), for the page a held
 	// call is answered on; "" gives the path alone.
 	appBaseURL string
@@ -139,6 +142,12 @@ type purchaseHolds interface {
 // WithMandatesPurchaseHolds binds a purchase hold's answer to its case.
 func WithMandatesPurchaseHolds(p purchaseHolds) MandatesOption {
 	return func(h *MandatesHandler) { h.purchaseHolds = p }
+}
+
+// WithMandatesPurchaseCountry refuses a Card with a purchase rule, at draft
+// and at submit, for an account Cards that buy aren't available to.
+func WithMandatesPurchaseCountry(available PurchaseAvailability) MandatesOption {
+	return func(h *MandatesHandler) { h.purchaseAvailable = available }
 }
 
 func WithMandatesAlerts(n alert.Notifier) MandatesOption {
@@ -694,6 +703,27 @@ func (h *MandatesHandler) prepareCard(r *http.Request, tenantID string, body man
 	m, err := toMandate(body, tenantID)
 	if err != nil {
 		return mandate.Mandate{}, http.StatusBadRequest, err.Error()
+	}
+	// Only for a business in a country Cards that buy are offered in: never a
+	// Card that could buy for one outside them, however it's made (a draft,
+	// its submit, or a Card issued directly).
+	if h.purchaseAvailable != nil {
+		for _, g := range m.Grants {
+			if g.Purchase == nil {
+				continue
+			}
+			a, err := h.purchaseAvailable(r.Context(), tenantID)
+			if err != nil {
+				return mandate.Mandate{}, http.StatusServiceUnavailable, "KIFF couldn't read where this business is; try again"
+			}
+			// The business's country, not served or not known yet: purchases off
+			// for the account, or no connected account, are refused where a
+			// purchase starts, so such a Card is inert, never refused here.
+			if a.Why == purchase.WhyCountryNotServed || a.Why == purchase.WhyCountryUnknown {
+				return mandate.Mandate{}, http.StatusBadRequest, g.Action + "'s purchase rule: " + purchase.AvailabilityWords(a, "en")
+			}
+			break
+		}
 	}
 	if m.Location == "" && h.tenants != nil {
 		account, err := h.tenants.Get(r.Context(), tenantID)

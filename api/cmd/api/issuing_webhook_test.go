@@ -126,7 +126,9 @@ func TestATestPhaseThatNamesNoAccountHasNoPurchases(t *testing.T) {
 		"test phase, none named":      {map[string]string{envPurchases: "on"}, false, purchase.NoTestAccount},
 		"test phase, a blank list":    {map[string]string{envPurchases: "on", envPurchaseTenants: " , "}, false, purchase.NoTestAccount},
 		"test phase, one named":       {map[string]string{envPurchases: "on", envPurchaseTenants: "t_test"}, true, ""},
-		"live phase, none named":      {map[string]string{envPurchases: "on", envPurchasesLive: "on"}, true, ""},
+		"live phase, none named":      {map[string]string{envPurchases: "on", envPurchasesLive: "on"}, false, purchase.NoLiveAccount},
+		"live phase, all":             {map[string]string{envPurchases: "on", envPurchasesLive: "on", envPurchaseTenants: "all"}, true, ""},
+		"test phase, all":             {map[string]string{envPurchases: "on", envPurchaseTenants: "all"}, false, purchase.NoAllInTest},
 		"a list without purchases on": {map[string]string{envPurchaseTenants: "t_test"}, false, ""},
 	} {
 		if on, off := purchasesOn(env(c.vars)); on != c.on || off != c.off {

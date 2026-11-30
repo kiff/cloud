@@ -728,11 +728,14 @@ func TestAnIssuerEventInAnotherModeIsNeverRead(t *testing.T) {
 	}
 }
 
-// The tenants purchases are on for, and their issuing accounts, as configuration gives them: empty is every account;
-// an entry that isn't tenant=acct_… is skipped and counted.
+// The tenants purchases are on for, and their issuing accounts, as configuration gives them: empty is no account,
+// "all" every account; an entry that isn't tenant=acct_… is skipped and counted.
 func TestPurchaseTenantsAndAccountsAreReadFromConfiguration(t *testing.T) {
-	if !ParseTenants("").Allows("t_any") || !ParseTenants(" , ").Allows("t_any") {
-		t.Fatal("empty: every account")
+	if ParseTenants("").Allows("t_any") || ParseTenants(" , ").Allows("t_any") || ParseTenants("t_test").Allows("") {
+		t.Fatal("empty: no account")
+	}
+	if all := ParseTenants(AllTenants); !all.Allows("t_any") || !all.All() || ParseTenants("t_test").All() {
+		t.Fatal("all: every account")
 	}
 	ts := ParseTenants("t_test, t_two")
 	if !ts.Allows("t_test") || !ts.Allows("t_two") || ts.Allows("t_real") {
@@ -744,18 +747,26 @@ func TestPurchaseTenantsAndAccountsAreReadFromConfiguration(t *testing.T) {
 	}
 }
 
-// Invariant: in the test phase, an empty account list is no account, never every account
+// Invariant: an empty account list is no account, in either phase, never every account; every account is "all",
+// said, and only in the live phase
 // Category: money
-// Attack: an env file that lost KIFF_PURCHASES_TENANTS (a hand edit, an older deploy rerun, a blanked secret) while purchases are on in the test phase: every account can buy, the owner's real one included
-// Refused: Scope says purchases are off for every account; only the live phase reads an empty list as every account
+// Attack: an env file that lost KIFF_PURCHASES_TENANTS (a hand edit, an older deploy rerun, a blanked secret) while
+// purchases are on: every account can buy, the owner's real one included, or, live, every business wherever it is
+// Refused: Scope says purchases are off for every account, and why; "all" opens them only in the live phase
 func TestATestPhaseThatNamesNoAccountIsNoAccount(t *testing.T) {
 	for _, list := range []string{"", " , "} {
 		if ts, off := Scope(false, list); off != NoTestAccount || ts != nil {
 			t.Fatalf("test phase, list %q: %v %q", list, ts, off)
 		}
-		if ts, off := Scope(true, list); off != "" || !ts.Allows("t_any") {
+		if ts, off := Scope(true, list); off != NoLiveAccount || ts != nil || ts.Allows("t_any") {
 			t.Fatalf("live phase, list %q: %v %q", list, ts, off)
 		}
+	}
+	if ts, off := Scope(true, AllTenants); off != "" || !ts.Allows("t_any") {
+		t.Fatalf("live phase, all: %v %q", ts, off)
+	}
+	if ts, off := Scope(false, "t_test, "+AllTenants); off != NoAllInTest || ts != nil {
+		t.Fatalf("test phase, all: %v %q", ts, off)
 	}
 	if ts, off := Scope(false, "t_test"); off != "" || !ts.Allows("t_test") || ts.Allows("t_real") {
 		t.Fatalf("test phase, one account: %v %q", ts, off)
