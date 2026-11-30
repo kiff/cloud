@@ -120,6 +120,16 @@ func TestOnlyAPurchaseWithNothingAbleToMoveGivesItsDrawBack(t *testing.T) {
 		VALUES ('iauth_1', $1, $2, 1, false, 'declined', 250, $3)`, tn, purchase.CaseIDFor(tn, "op-authorized"), base); err != nil {
 		t.Fatal(err)
 	}
+	// Generic no-effect evidence (a gateway outcome, the agent's reconcile)
+	// for a pay that opened a purchase releases nothing, even its amount: a
+	// card issued can still be charged.
+	for _, p := range []string{"op-carded", "op-expired"} {
+		if rs, err := s.ReleaseEffects(context.Background(), mandate.NoEffectEvidence{TenantID: tn, ProposalID: p, Subject: "agent://buyer",
+			Action: "BROWSE_PAY", Source: "gateway:terminal-no-effect-v1", EvidenceID: "outcome-" + p, Reason: "provider refused before any effect",
+			At: base.Add(30 * time.Second)}); err != nil || len(rs) != 0 {
+			t.Fatalf("%s: a generic outcome released a purchase's draw: %v %v", p, rs, err)
+		}
+	}
 	sw := purchaserelease.Sweep{Pool: pool, Purchases: &purchase.Store{Pool: pool}, Cards: s, Now: func() time.Time { return base.Add(time.Minute) }}
 	n, err := sw.Run(context.Background())
 	if err != nil {

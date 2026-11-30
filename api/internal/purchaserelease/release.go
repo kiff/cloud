@@ -94,9 +94,8 @@ func (s Sweep) release(ctx context.Context, d drawn, now time.Time) (bool, error
 	if err != nil || !within {
 		return false, err
 	}
-	rs, err := s.Cards.ReleaseEffects(ctx, mandate.NoEffectEvidence{TenantID: d.tenant, ProposalID: d.proposal, Subject: d.subject, Action: d.action,
-		Source: mandate.SourcePurchaseNothingMoved, EvidenceID: fmt.Sprintf("%s@v%d", d.caseID, version),
-		Reason: "nothing was bought: " + ended, At: now, Attempts: true})
+	rs, err := s.Cards.ReleaseEffects(ctx, mandate.PurchaseNothingMoved(d.tenant, d.proposal, d.subject, d.action,
+		fmt.Sprintf("%s@v%d", d.caseID, version), "nothing was bought: "+ended, now))
 	if err != nil {
 		return false, err
 	}
