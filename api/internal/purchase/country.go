@@ -8,6 +8,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"golang.org/x/text/language"
 	"golang.org/x/text/language/display"
+
+	"github.com/kiff/cloud/api/internal/words"
 )
 
 // servedCountries are where a business may have Cards that buy: the issuer's
@@ -100,15 +102,18 @@ func (s *Store) SetAccountCountry(ctx context.Context, account, country string, 
 }
 
 // AvailabilityWords is what an account is told when Cards that buy aren't
-// available to it, in its language when it names a country.
+// available to it, in lang (an Accept-Language header or a code; one of the
+// card languages, else English), the country named in that same language.
 func AvailabilityWords(a Availability, lang string) string {
 	if a.Available {
 		return ""
 	}
+	l := words.FromHeader(lang)
+	h := words.Of(l)
 	if a.Why == WhyCountryNotServed {
-		return "Cards that buy aren't available yet for your business's country (" + CountryName(a.Country, lang) + ")."
+		return h.PurchasesNotInCountry(CountryName(a.Country, string(l)))
 	}
-	return "Cards that buy aren't available for this account yet."
+	return h.PurchasesNotForAccount
 }
 
 // CountryName names a country code in lang (English when lang has no names),
