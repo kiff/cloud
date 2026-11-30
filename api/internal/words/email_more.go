@@ -356,6 +356,9 @@ func EmailLinesEnglish() EmailLines {
 			}
 			line := f.Call(args)[0].String()
 			for i, m := range marks {
+				// A count is written grouped ("7,000,001"); either way it's the part.
+				n, _ := strconv.ParseInt(m, 10, 64)
+				line = strings.ReplaceAll(line, en.Count(n), fmt.Sprintf("{%d}", i))
 				line = strings.ReplaceAll(line, m, fmt.Sprintf("{%d}", i))
 			}
 			out[n] = line
@@ -499,13 +502,19 @@ func moneyLines(m MoneyStyle) EmailLines {
 
 // pluralFunc is a line of forms as a function of a number, by lang's plural rules.
 func pluralFunc(lang, line string, ordinal bool) func(int64) string {
+	return pluralFuncWith(lang, line, ordinal, func(n int64) string { return strconv.FormatInt(n, 10) })
+}
+
+// pluralFuncWith is pluralFunc with the number written by num, as a count
+// is: grouped like the language's amounts ("10,000 calls").
+func pluralFuncWith(lang, line string, ordinal bool, num func(int64) string) func(int64) string {
 	forms, _ := parsePlural(line)
 	return func(n int64) string {
 		form, ok := forms[pluralCategory(lang, n, ordinal)]
 		if !ok {
 			form = forms["other"]
 		}
-		return strings.ReplaceAll(form, "{0}", strconv.FormatInt(n, 10))
+		return strings.ReplaceAll(form, "{0}", num(n))
 	}
 }
 
@@ -555,7 +564,7 @@ func setEmailLines(w *Words, lang string, lines EmailLines) {
 			}
 			if ordinal, isPlural := pluralLines[n]; isPlural {
 				if n == "CallCount" {
-					w.CallCount = pluralFunc(lang, v, ordinal)
+					w.CallCount = pluralFuncWith(lang, v, ordinal, w.Count)
 				} else {
 					w.Ordinal = pluralFunc(lang, v, ordinal)
 				}
@@ -565,7 +574,7 @@ func setEmailLines(w *Words, lang string, lines EmailLines) {
 				args := make([]string, len(in))
 				for i, a := range in {
 					if k := a.Kind(); k >= reflect.Int && k <= reflect.Int64 {
-						args[i] = strconv.FormatInt(a.Int(), 10)
+						args[i] = w.Count(a.Int()) // a count: "10,000 calls"
 					} else {
 						args[i] = a.String()
 					}
