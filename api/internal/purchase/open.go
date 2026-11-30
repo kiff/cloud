@@ -21,9 +21,12 @@ type CheckoutRead struct {
 	Lines    []CheckoutLine `json:"lines"`
 	Shipping string         `json:"shipping"`
 	Tax      string         `json:"tax"`
-	Total    string         `json:"total"`
-	Currency string         `json:"currency"`
-	Delivery Address        `json:"delivery"`
+	// TaxIncluded is the page's word on its tax: in the total (true), on top
+	// of it (false), or not said (nil).
+	TaxIncluded *bool   `json:"tax_included,omitempty"`
+	Total       string  `json:"total"`
+	Currency    string  `json:"currency"`
+	Delivery    Address `json:"delivery"`
 	// Path is how the shop takes payment: a token where it takes one,
 	// else a card fill.
 	Path string `json:"path"`
@@ -101,13 +104,14 @@ func FromCheckout(o Opening, read CheckoutRead, rule CardRule) (Case, error) {
 	if err1 != nil || err2 != nil || err3 != nil {
 		return bad("an amount")
 	}
-	if sum+ship+tax != total {
-		return bad("the lines, shipping and tax don't add up to the total the page shows")
+	included, why := taxIncluded(sum, ship, tax, total, read.TaxIncluded)
+	if why != "" {
+		return bad(why)
 	}
 	if read.TotalMinor != nil && *read.TotalMinor != total {
 		return bad("the total signed in minor units isn't the total the page shows")
 	}
-	c.Price = Price{Lines: sum, Shipping: ship, Tax: tax, Total: total, Rule: rule.PriceRule, Max: total}
+	c.Price = Price{Lines: sum, Shipping: ship, Tax: tax, TaxIncluded: included, Total: total, Rule: rule.PriceRule, Max: total}
 	if rule.PriceRule != nil {
 		c.Price.Max += rule.PriceRule.UpTo
 	}
@@ -116,6 +120,31 @@ func FromCheckout(o Opening, read CheckoutRead, rule CardRule) (Case, error) {
 		return Case{}, err
 	}
 	return c, nil
+}
+
+// taxIncluded is whether a checkout's tax is in its total, from its figures
+// alone and exactly, with no tolerance: in it when the lines and shipping
+// make the total, on top when the lines, shipping and tax do. The page's own
+// word (said) is untrusted, so it must agree with the figures, and where it
+// says nothing only a checkout with no tax is read: the figures alone can't
+// tell which a taxed page meant. Anything else is refused, with why.
+func taxIncluded(lines, ship, tax, total int64, said *bool) (bool, string) {
+	in, top := lines+ship == total, lines+ship+tax == total
+	switch {
+	case tax == 0 && in:
+		return false, ""
+	case tax == 0:
+		return false, "the lines and shipping don't add up to the total the page shows"
+	case said == nil:
+		return false, "the page doesn't say whether its tax is included in its total, so KIFF can't read its total"
+	case *said && in:
+		return true, ""
+	case !*said && top:
+		return false, ""
+	case *said:
+		return false, "the page says its tax is included, but its lines and shipping don't add up to its total"
+	}
+	return false, "the page says its tax is on top, but its lines, shipping and tax don't add up to its total"
 }
 
 func optional(s, cur string) (int64, error) {

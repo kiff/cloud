@@ -12,6 +12,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -219,6 +220,18 @@ func TestTheReceiptSaysWhatWasDecidedAndWhatHappened(t *testing.T) {
 	if rc.Words["state"] != "Bought" || rc.Words["line"] != "Bought from Papeterie Lumière · €85.70 (€1.50 more for shipping, inside what you approved)" || rc.Words["order"] != "Order PL-2026-118204 confirmed by the shop." ||
 		rc.Words["allowed"] != "You approved up to €86.20 at this shop, once." || rc.Words["refunds"] != "No refunds." {
 		t.Fatalf("words %v", rc.Words)
+	}
+	// What was approved, as its approval drew it: the seller and its site, each item, the checkout's figures, the
+	// margin the Card allowed over the total and for what, the maximum, the currency, and when it was decided.
+	sh := rc.Shown
+	if sh.Merchant != (ShownMerchant{Name: c.Merchant.Name, Site: c.Merchant.Site, Country: c.Merchant.Country}) || sh.Currency != c.Currency ||
+		!reflect.DeepEqual(sh.Lines, c.Lines) || len(sh.Lines) == 0 ||
+		sh.Price.Lines != c.Price.Lines || sh.Price.Shipping != c.Price.Shipping || sh.Price.Tax != c.Price.Tax || sh.Price.Total != c.Price.Total || sh.Price.Max != c.Price.Max ||
+		c.Price.Rule == nil || sh.Price.Margin == nil || !reflect.DeepEqual(*sh.Price.Margin, *c.Price.Rule) {
+		t.Fatalf("shown %+v, case %+v", sh, c)
+	}
+	if at, err := time.Parse(time.RFC3339, sh.DecidedAt); err != nil || !at.Equal(now.UTC().Truncate(time.Second)) {
+		t.Fatalf("decided at %q, want %s", sh.DecidedAt, now.UTC())
 	}
 	// Another reader on the account isn't the approver; the receipt is the same receipt.
 	other, _ := s.ReceiptOf(ctx, c.Tenant, c.CaseID, "u_vic")

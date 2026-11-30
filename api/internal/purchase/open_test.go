@@ -95,3 +95,93 @@ func TestAnAmountIsReadAtItsCurrencysExponent(t *testing.T) {
 		}
 	}
 }
+
+// Invariant: a checkout's tax is in its total or on top of it as its figures say, exactly, and the page's own word on
+// it must agree; a taxed page that doesn't say is never read
+// Category: money
+// Attack: an EU checkout with VAT included (lines 2.50, VAT 0.42, total 2.50) refused as if the VAT were added; or a
+// page that claims "VAT included" while its figures only add up with the VAT on top, so the owner reads an inclusion the
+// figures don't support; or a taxed page that says nothing, guessed one way or the other
+// Refused: taxIncluded reads it from the figures alone, exactly; the page's word must agree; unknown is read only with
+// no tax; the case records which, its own check holds it, and the hold says "VAT included" or "+ VAT"
+func TestATaxedCheckoutIsReadAsItsFiguresSay(t *testing.T) {
+	yes, no := true, false
+	pens := func(lines, ship, tax, total string, said *bool) CheckoutRead {
+		r := read()
+		r.Lines = []CheckoutLine{{Item: "Ballpoint pens, blue", Quantity: 2, Price: lines}}
+		r.Shipping, r.Tax, r.Total, r.TaxIncluded = ship, tax, total, said
+		return r
+	}
+	open := func(r CheckoutRead) (Case, error) {
+		return FromCheckout(Opening{Tenant: "t_acme", Agent: "agt_supplies", Checkout: "chk_7c1e", Request: "run_42.in", Payer: Payer{Kind: "company", ID: "t_acme"}}, r, rule)
+	}
+	for name, c := range map[string]struct {
+		read     CheckoutRead
+		included bool
+		charge   string
+	}{
+		"VAT included, said so (the test shop's /pay)": {pens("2.50", "0.00", "0.42", "2.50", &yes), true, "VAT included"},
+		"VAT on top, said so":                          {pens("2.50", "0.00", "0.50", "3.00", &no), false, "+ VAT"},
+		"no tax, nothing said":                         {pens("2.50", "0.00", "", "2.50", nil), false, ""},
+		"no tax, said included":                        {pens("2.50", "0.50", "0.00", "3.00", &yes), false, ""},
+	} {
+		got, err := open(c.read)
+		if err != nil {
+			t.Errorf("%s: %v", name, err)
+			continue
+		}
+		if got.Price.TaxIncluded != c.included || got.Price.Total != MustMinor(t, c.read.Total) {
+			t.Errorf("%s: price %+v", name, got.Price)
+		}
+		var charge string
+		for _, l := range ApprovalOf(Row{Case: got}).Words.Charges {
+			if l.Name == "VAT included" || l.Name == "+ VAT" {
+				charge = l.Name
+			}
+		}
+		if charge != c.charge {
+			t.Errorf("%s: the hold says %q, want %q", name, charge, c.charge)
+		}
+	}
+	for name, r := range map[string]CheckoutRead{
+		"taxed, nothing said":                        pens("2.50", "0.00", "0.42", "2.50", nil),
+		"said included, adds up only on top":         pens("2.50", "0.00", "0.50", "3.00", &yes),
+		"said on top, adds up only included":         pens("2.50", "0.00", "0.42", "2.50", &no),
+		"adds up neither way, said included":         pens("2.50", "0.00", "0.42", "2.70", &yes),
+		"adds up neither way, said on top":           pens("2.50", "0.00", "0.42", "2.70", &no),
+		"no tax, a total off its lines and shipping": pens("2.50", "0.00", "", "2.51", nil),
+	} {
+		if _, err := open(r); !errors.Is(err, ErrCheckout) {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+	// The case's own check holds the same: a case saying tax included is its lines and shipping; never with no tax.
+	c, err := open(pens("2.50", "0.00", "0.42", "2.50", &yes))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := c.Check(); err != nil {
+		t.Fatalf("an included case: %v", err)
+	}
+	for name, mutate := range map[string]func(*Case){
+		"included, but the total adds the tax": func(c *Case) { c.Price.Total, c.Price.Max, c.Grant.Cap = 292, 292, 292 },
+		"included with no tax":                 func(c *Case) { c.Price.Tax = 0 },
+		"on top, but the total omits the tax":  func(c *Case) { c.Price.TaxIncluded = false },
+	} {
+		bent := c
+		bent.Price = c.Price
+		mutate(&bent)
+		if err := bent.Check(); !errors.Is(err, ErrCase) {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+}
+
+func MustMinor(t *testing.T, s string) int64 {
+	t.Helper()
+	v, err := MinorUnits(s, "EUR")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return v
+}

@@ -30,18 +30,22 @@ const ToolBrowsePay = "browse_pay"
 // what it read at browse_checkout and kept, for this account, this pay and
 // this grant. A case is built from it alone, never from the taf's words.
 type CheckoutBlock struct {
-	V                 string         `json:"v"`
-	Tenant            string         `json:"tenant"`
-	Op                string         `json:"op"`
-	Grant             string         `json:"grant"`
-	Site              string         `json:"site"`
-	URL               string         `json:"url"`
-	Ref               string         `json:"ref"`
-	Lines             []CheckoutLine `json:"lines"`
-	Total             string         `json:"total"`
-	Currency          string         `json:"currency"`
-	Shipping          string         `json:"shipping,omitempty"`
-	Tax               string         `json:"tax,omitempty"`
+	V        string         `json:"v"`
+	Tenant   string         `json:"tenant"`
+	Op       string         `json:"op"`
+	Grant    string         `json:"grant"`
+	Site     string         `json:"site"`
+	URL      string         `json:"url"`
+	Ref      string         `json:"ref"`
+	Lines    []CheckoutLine `json:"lines"`
+	Total    string         `json:"total"`
+	Currency string         `json:"currency"`
+	Shipping string         `json:"shipping,omitempty"`
+	Tax      string         `json:"tax,omitempty"`
+	// TaxIncluded is whether the page says its tax is in its total ("incl.",
+	// "TTC", "inkl."): true, false (on top), or omitted when it doesn't say.
+	// The page's word, so KIFF holds it to the figures (FromCheckout).
+	TaxIncluded       *bool          `json:"tax_included,omitempty"`
 	Merchant          *BlockMerchant `json:"merchant,omitempty"`
 	Delivery          *Address       `json:"delivery,omitempty"`
 	StripeProfile     string         `json:"stripe_profile,omitempty"`
@@ -155,7 +159,7 @@ func Exponent(cur string) int {
 // a token where the shop's own site names its Stripe profile, else a card
 // fill.
 func (b CheckoutBlock) Read() CheckoutRead {
-	r := CheckoutRead{Site: b.Site, Lines: b.Lines, Shipping: b.Shipping, Tax: b.Tax, Total: b.Total, Currency: b.Currency,
+	r := CheckoutRead{Site: b.Site, Lines: b.Lines, Shipping: b.Shipping, Tax: b.Tax, TaxIncluded: b.TaxIncluded, Total: b.Total, Currency: b.Currency,
 		StripeProfile: b.StripeProfile, StripeProfileFrom: b.StripeProfileFrom, Path: "card_fill", TotalMinor: b.TotalMinor}
 	if b.Merchant != nil {
 		r.Name, r.Country = b.Merchant.Name, b.Merchant.Country
