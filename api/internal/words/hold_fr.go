@@ -27,12 +27,15 @@ func init() {
 		HoldPriceRule: func(amount, reasons string) string {
 			return fmt.Sprintf("Le prix peut augmenter de %s au plus pour %s.", amount, reasons)
 		},
-		HoldAnd:            " et ",
-		HoldDeliversTo:     func(address string) string { return fmt.Sprintf("Livraison à : %s", address) },
-		CardDeliversOnlyTo: func(address string) string { return fmt.Sprintf("Livraison uniquement à : %s", address) },
-		HoldShopFormSays:   func(address string) string { return fmt.Sprintf("Le formulaire de la boutique indique : %s", address) },
-		DeliveryElsewhere:  "La boutique veut livrer ailleurs qu'à votre adresse enregistrée ; rien n'a été acheté.",
-		DeliveryUnread:     "tafs ne peut pas confirmer l'adresse de livraison sur cette page ; rien n'a été acheté.",
-		DeliveryNoAddress:  "Cette Card n'a pas d'adresse de livraison : ajoutez-en une à la Card.",
+		HoldAnd:           " et ",
+		HoldDeliversTo:    func(address string) string { return fmt.Sprintf("Livraison à : %s", address) },
+		HoldShopFormSays:  func(address string) string { return fmt.Sprintf("Le formulaire de la boutique indique : %s", address) },
+		DeliveryElsewhere: "La boutique veut livrer ailleurs qu'à votre adresse enregistrée ; rien n'a été acheté.",
+		DeliveryUnread:    "tafs ne peut pas confirmer l'adresse de livraison sur cette page ; rien n'a été acheté.",
+		DeliveryNoAddress: "Cette Card n'a pas d'adresse de livraison : ajoutez-en une à la Card.",
+		PurchasesNotInCountry: func(country string) string {
+			return fmt.Sprintf("Les Cards qui achètent ne sont pas encore disponibles pour le pays de votre entreprise (%s).", country)
+		},
+		PurchasesNotForAccount: "Les Cards qui achètent ne sont pas encore disponibles pour ce compte.",
 	}
 }

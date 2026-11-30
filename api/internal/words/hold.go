@@ -38,12 +38,14 @@ type PurchaseHold struct {
 	// The delivery address: the Card's (the destination) and the shop's
 	// form (what the page submits); the refusals when they differ, when no
 	// address could be read from the form, and a Card with no address.
-	HoldDeliversTo func(address string) string
-	// CardDeliversOnlyTo is the Card's line for its saved address: a limit,
-	// where the hold's HoldDeliversTo states a fact.
-	CardDeliversOnlyTo func(address string) string
-	HoldShopFormSays   func(address string) string
-	DeliveryElsewhere  string
-	DeliveryUnread     string
-	DeliveryNoAddress  string
+	HoldDeliversTo    func(address string) string
+	HoldShopFormSays  func(address string) string
+	DeliveryElsewhere string
+	DeliveryUnread    string
+	DeliveryNoAddress string
+	// Why an account can't have Cards that buy (purchase.AvailabilityWords):
+	// its business's country isn't served yet, named in the reader's
+	// language, or no country is known for it yet.
+	PurchasesNotInCountry  func(country string) string
+	PurchasesNotForAccount string
 }
