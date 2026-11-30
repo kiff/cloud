@@ -30,16 +30,20 @@ func TestValidateRefusesBadEntries(t *testing.T) {
 	}
 }
 
-// The seven apps that connect by key in the live matrix.
+// The apps that connect by key in the live matrix, less Qonto: it connects, but it isn't offered to customers at
+// launch, so the site lists it as coming (held).
 func TestTheLiveMatrixWorks(t *testing.T) {
-	for _, id := range []string{"stripe", "qonto", "shippo", "intercom", "zendesk", "pipedrive", "github"} {
+	if q, ok := ByID("qonto"); !ok || q.Works() || q.Status != StatusComing || !q.Held {
+		t.Errorf("qonto: want held and coming, got %+v (found %v)", q, ok)
+	}
+	for _, id := range []string{"stripe", "shippo", "intercom", "zendesk", "pipedrive", "github"} {
 		a, ok := ByID(id)
 		if !ok || !a.Works() || a.Connects != ConnectsKey {
 			t.Errorf("%s: want a working key app, got %+v (found %v)", id, a, ok)
 		}
 	}
-	if n := len(Working()); n != 11 {
-		t.Errorf("%d apps work, want the matrix's 7, Gmail, Typeform and Google's Calendar and Drive", n)
+	if n := len(Working()); n != 10 {
+		t.Errorf("%d apps work, want the matrix's 7 less Qonto, Gmail, Typeform and Google's Calendar and Drive", n)
 	}
 }
 

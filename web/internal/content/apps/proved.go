@@ -22,7 +22,8 @@ import (
 // apps.json still holds every app's id, name and order, and what's coming or
 // not yet. With the proofs on:
 //   - an app planque proved works, connected the way it was proved (how
-//     "key" is ConnectsKey, "oauth" is a sign-in);
+//     "key" is ConnectsKey, "oauth" is a sign-in), unless apps.json holds it:
+//     a held app stays coming, proof or not, until it's offered to customers;
 //   - an app apps.json lists as working with no proof is coming, never
 //     working on this list's word alone;
 //   - an app planque proved that apps.json doesn't list isn't added: it needs
@@ -121,6 +122,8 @@ func withProofs(base []App, proofs map[string]Proof) ([]App, []string) {
 			key = fold(a.Name)
 		}
 		switch {
+		case ok && a.Held:
+			used[key] = true
 		case ok:
 			used[key] = true
 			a.Status, a.Connects = StatusWorks, ConnectsKey
