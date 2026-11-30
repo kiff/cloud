@@ -206,7 +206,7 @@ func TestAnAmountLookupNeedsItsNamesAndAnotherRead(t *testing.T) {
 		"no argument": {disputeAnswer, gateway.UnitLookup{Tool: "order_details", Path: "amount"}, "argument must name"},
 		"no path":     {disputeAnswer, gateway.UnitLookup{Tool: "order_details", Argument: "order"}, "path must be"},
 	} {
-		if got := c.l.ValidAmount(c.tool); (c.want == "" && got != "") || !strings.Contains(got, c.want) {
+		if got := c.l.ValidAmount(c.tool.Lookup()); (c.want == "" && got != "") || !strings.Contains(got, c.want) {
 			t.Errorf("%s: %q, want %q", name, got, c.want)
 		}
 	}

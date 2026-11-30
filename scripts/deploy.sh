@@ -468,7 +468,7 @@ if [[ $skip_build -eq 0 ]]; then
 	log "building gateway → ${build_dir}/kiff-gateway"
 	(cd "$REPO_ROOT/gateway" && \
 		GOOS=linux GOARCH=arm64 CGO_ENABLED=0 \
-		go build -trimpath -ldflags='-s -w' -o "$build_dir/kiff-gateway" ./cmd/gateway) \
+		go build -trimpath -ldflags="-s -w -X main.commit=$git_sha" -o "$build_dir/kiff-gateway" ./cmd/gateway) \
 		|| fail "go build gateway failed" 3
 fi
 

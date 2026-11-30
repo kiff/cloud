@@ -201,17 +201,17 @@ func TestACallWithoutItsResourceIsNotLookedUp(t *testing.T) {
 
 func TestUnitLookupNeedsAnAmountUnitAndResource(t *testing.T) {
 	l := gateway.UnitLookup{Tool: "order_details", Argument: "order", Path: "currency"}
-	if msg := l.Valid(lookupRefund); msg != "" {
+	if msg := l.Valid(lookupRefund.Lookup()); msg != "" {
 		t.Fatalf("valid lookup: %s", msg)
 	}
 	for _, bad := range []gateway.Tool{refundTool, func() gateway.Tool { t := lookupRefund; t.ResourceArg = ""; return t }()} {
-		if l.Valid(bad) == "" {
+		if l.Valid(bad.Lookup()) == "" {
 			t.Errorf("accepted on %+v", bad)
 		}
 	}
 	for _, bad := range []gateway.UnitLookup{{Tool: "issue_refund", Argument: "order", Path: "currency"},
 		{Tool: "order_details", Argument: "", Path: "currency"}, {Tool: "order_details", Argument: "order", Path: "a..b"}} {
-		if bad.Valid(lookupRefund) == "" {
+		if bad.Valid(lookupRefund.Lookup()) == "" {
 			t.Errorf("accepted %+v", bad)
 		}
 	}

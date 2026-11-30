@@ -6,10 +6,12 @@ import (
 	"log/slog"
 	"strings"
 
+	"github.com/kiff/cloud/contract"
+
 	"github.com/kiff/cloud/gateway/internal/invocation"
 )
 
-const TerminalNoEffectV1 = "terminal_no_effect_v1"
+const TerminalNoEffectV1 = contract.TerminalNoEffectV1
 
 // This contract is an explicit owner choice for a trusted business executor.
 // Its structured response guarantees that the exact operation had no effect

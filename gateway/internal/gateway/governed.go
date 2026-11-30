@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+
+	"github.com/kiff/cloud/contract"
 )
 
 // A generic vendor tool takes the operation as an argument and the amount
@@ -15,25 +17,14 @@ import (
 // at a path, so one operation of such a tool is its own governed tool.
 
 // MaxPathSegments bounds how deep a governed argument can sit.
-const MaxPathSegments = 4
+const MaxPathSegments = contract.MaxPathSegments
 
 // MaxFixedArgs bounds how many arguments a connection can fix.
-const MaxFixedArgs = 16
+const MaxFixedArgs = contract.MaxFixedArgs
 
 // PathSegments splits a dotted argument path ("parameters.amount") and
 // reports whether every segment is a valid argument name.
-func PathSegments(path string) ([]string, bool) {
-	segs := strings.Split(path, ".")
-	if len(segs) == 0 || len(segs) > MaxPathSegments {
-		return nil, false
-	}
-	for _, s := range segs {
-		if !ValidToolName(s) {
-			return nil, false
-		}
-	}
-	return segs, true
-}
+func PathSegments(path string) ([]string, bool) { return contract.PathSegments(path) }
 
 // lookupPath reads the value at a dotted path in the call's arguments.
 func lookupPath(args map[string]any, path string) (any, bool) {
