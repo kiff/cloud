@@ -426,7 +426,11 @@ func TestAScopesValuesReadAsTheStringKIFFMatches(t *testing.T) {
 	// A parameter's name is the vendor's: a right-to-left override in it is written out, so the values after it stay in
 	// order as drawn. A "to" that isn't a mail address (a currency, a date) reads as any other scope, never as recipients.
 	rtl, err := Lines(Card{Grants: []Grant{{Action: "convert_x1", Title: "Convert", Resources: &Resources{Parameter: "id\u202e", Values: []string{"1", "2"}}},
-		{Action: "convert_x2", Title: "Change currency", Resources: &Resources{Parameter: "to", Values: []string{"EUR"}}}}}, nil, en)
+		{Action: "convert_x2", Title: "Change currency", Resources: &Resources{Parameter: "to", Values: []string{"EUR"}}},
+		{Action: "send_x3", Title: "Send", Resources: &Resources{Parameter: "to", Values: []string{"a@x.example", "EUR"}}}}}, nil, en)
+	if err == nil && rtl[2] != "Send · only when to is one of: a@x.example, EUR" {
+		t.Errorf("a mixed list read as recipients: %q", rtl[2])
+	}
 	if err != nil || rtl[0] != `Convert · only when id\u202E is one of: 1, 2` || rtl[1] != "Change currency · only when to is EUR" {
 		t.Errorf("a parameter's override, and a to that isn't an address: %q %v", rtl, err)
 	}
