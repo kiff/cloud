@@ -4247,6 +4247,12 @@ func purchasesOn(getenv func(string) string) (on bool, off string) {
 // ever reach. In the live phase the variable is refused, whatever started
 // the API (deploy.sh refuses that setup, but a hand-edited env file doesn't
 // pass through it), and an ERROR says so, never the card's details.
+//
+// Card fill for a customer would make public texts false: KIFF's terms
+// (§3A, web/internal/pages/terms.templ) and tafs's terms
+// (tafs_terms.templ) say a taf never types a card number, and the hosted
+// browser's privacy item says it can't pay. Those change first, in every
+// language, before this ever allows the live phase.
 func cardFill(live bool, getenv func(string) string, logger *slog.Logger) bool {
 	if strings.TrimSpace(getenv(envPurchaseCardFill)) != "test" {
 		return false
