@@ -153,6 +153,10 @@ func (r *refunds) ListTools(context.Context) ([]mcp.Tool, error) {
 			InputSchema: json.RawMessage(`{"type":"object","properties":{"url":{"type":"string"},"order":{"type":"string"},"planque_op":{"type":"string"}},"required":["url"]}`)},
 		{Name: "browse_read", Description: "Read the page already open", Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
 			InputSchema: json.RawMessage(`{"type":"object","properties":{"order":{"type":"string"}}}`)},
+		{Name: "browse_find", Description: "Find elements on a page", Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
+			InputSchema: json.RawMessage(`{"type":"object","properties":{"url":{"type":"string"},"query":{"type":"string"},"order":{"type":"string"},"planque_op":{"type":"string"}},"required":["url"]}`)},
+		{Name: "browse_view", Description: "Sort, filter or page a list on a page",
+			InputSchema: json.RawMessage(`{"type":"object","properties":{"url":{"type":"string"},"read":{"type":"string"},"ref":{"type":"string"},"kind":{"type":"string"},"order":{"type":"string"},"planque_op":{"type":"string"}},"required":["url"]}`)},
 		{Name: "browse_checkout", Description: "Open a site's checkout page",
 			InputSchema: json.RawMessage(`{"type":"object","properties":{"url":{"type":"string"},"order":{"type":"string"},"planque_op":{"type":"string"}},"required":["url"]}`)},
 		{Name: "get_client_invoice", Description: "Read a client invoice", Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
@@ -242,7 +246,7 @@ func (r *refunds) CallTool(_ context.Context, name string, args json.RawMessage)
 		label = "Refund #%d issued: %s"
 	case "quote":
 		label = "Quote #%d: %s"
-	case "browse_open", "browse_read":
+	case "browse_open", "browse_read", "browse_find", "browse_view":
 		// A browser's tools as a sealed connection names them, for the classes' end-to-end test.
 		label = "Page #%d: %s"
 	case "browse_checkout":

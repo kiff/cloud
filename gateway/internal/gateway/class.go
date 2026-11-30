@@ -258,11 +258,13 @@ var (
 // The browser tools named here (planque's browser@1), by their exact names at the vendor, as planque sends them in
 // vendor_tool (a connection's own name may carry a suffix; the vendor's never does): each opens the page at its URL
 // (the hosted browser loads it in a session of its own for every call, browse_read too), and a GET on a shop can act
-// (a cart-add, unsubscribe or confirm link), so each is a write, never a read, whatever the connector marks. Named,
+// (a cart-add, unsubscribe or confirm link), so each is a write, never a read, whatever the connector marks.
+// browse_find finds elements on the page it opens; browse_view sorts, filters or pages a list, or follows a link on the
+// sites, and sends nothing typed (the structured read): both open the page first, so both are writes too. Named,
 // none falls to irreversible as unknown on the universal classes. browse_act and browse_pay keep the rules' class (a
 // write, unknown on the universal classes; money by _pay). Exact names only: another app's longer name that starts
 // the same way is no browser tool.
-var browseWrites = []string{"browse_open", "browse_read", "browse_checkout"}
+var browseWrites = []string{"browse_open", "browse_read", "browse_checkout", "browse_find", "browse_view"}
 
 func hasPrefix(s string, ps []string) bool {
 	for _, p := range ps {

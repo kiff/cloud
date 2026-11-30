@@ -60,6 +60,10 @@ func TestTheUniversalClasses(t *testing.T) {
 		{"browse_checkout", false, ClassWrite, ""},
 		{"browse_read", true, ClassWrite, ""},
 		{"browse_read", false, ClassWrite, ""},
+		{"browse_find", true, ClassWrite, ""},
+		{"browse_find", false, ClassWrite, ""},
+		{"browse_view", true, ClassWrite, ""},
+		{"browse_view", false, ClassWrite, ""},
 		{"browse_act", true, ClassIrreversible, ClassByUnknown},
 		{"browse_pay", false, ClassMoney, ""},
 		// Exact names only: a connection's suffixed name, another app's longer name that starts the same way, or a last
@@ -68,6 +72,7 @@ func TestTheUniversalClasses(t *testing.T) {
 		{"browse_open_wipe", false, ClassIrreversible, ClassByUnknown},
 		{"browse_open_and_delete_account", true, ClassIrreversible, ClassByUnknown},
 		{"browse_checkout_kill", false, ClassIrreversible, ClassByUnknown},
+		{"browse_view_all_orders", true, ClassIrreversible, ClassByUnknown},
 		{"browse_read_send", true, ClassIrreversible, ""},
 		{"browse_read_card", true, ClassMoney, ""},
 		{"browse_read_pay1", true, ClassMoney, ""},
