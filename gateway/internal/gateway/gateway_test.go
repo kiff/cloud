@@ -383,6 +383,9 @@ type fakeTool struct {
 	payDescribed json.RawMessage
 	// payDescribes is each call's checkout-describe header.
 	payDescribes []string
+	// wantBearer, when set, is the only bearer this tool takes, as planque takes only the relay's transport
+	// credential: any other call is refused at its door, as planque's MCP initialize answers 401.
+	wantBearer string
 }
 
 func (f *fakeTool) CallTool(ctx context.Context, url, bearer, tool string, args json.RawMessage) (json.RawMessage, error) {
@@ -397,6 +400,10 @@ func (f *fakeTool) CallTool(ctx context.Context, url, bearer, tool string, args 
 	f.describes = append(f.describes, mcp.CallHeader(ctx, gateway.SealedDescribeHeader))
 	f.payDescribes = append(f.payDescribes, mcp.CallHeader(ctx, gateway.CheckoutDescribeHeader))
 	f.tools = append(f.tools, tool)
+	if f.wantBearer != "" && bearer != f.wantBearer {
+		f.mu.Unlock()
+		return nil, errors.New("initialize: status 401")
+	}
 	// planque answers a pay's checkout block only to its describe.
 	if tool == "browse_pay" && f.payDescribed != nil && mcp.CallHeader(ctx, gateway.CheckoutDescribeHeader) != "" {
 		d := f.payDescribed
