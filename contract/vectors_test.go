@@ -4,13 +4,24 @@ import (
 	"bytes"
 	"encoding/json"
 	"net/http"
+	"os"
 	"testing"
 )
 
 // Each case's request gives the case's answer through Check alone, the shape
 // rules with no handler: a connector runs the same rules on what it builds.
+//
+// With KIFF_CONTRACT_VECTORS naming a file, its cases run instead: a deploy runs the cases of the commit a connector is
+// pinned to through this commit's rules (scripts/contract-pin.sh), and a case accepted there and refused here stops it.
 func TestVectorsThroughCheck(t *testing.T) {
 	cases, err := Vectors()
+	if path := os.Getenv("KIFF_CONTRACT_VECTORS"); path != "" {
+		b, rerr := os.ReadFile(path)
+		if rerr != nil {
+			t.Fatal(rerr)
+		}
+		cases, err = VectorsFrom(b)
+	}
 	if err != nil {
 		t.Fatal(err)
 	}

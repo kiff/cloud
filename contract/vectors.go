@@ -49,6 +49,14 @@ func Vectors() ([]Vector, error) {
 	if err != nil {
 		return nil, err
 	}
+	return vectorsOf(b)
+}
+
+// VectorsFrom is the registration cases of another commit's file: a deploy runs a connector's pinned cases through
+// this commit's rules.
+func VectorsFrom(b []byte) ([]Vector, error) { return vectorsOf(b) }
+
+func vectorsOf(b []byte) ([]Vector, error) {
 	var v struct {
 		Cases []Vector `json:"cases"`
 	}
