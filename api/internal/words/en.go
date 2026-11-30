@@ -101,7 +101,9 @@ var en = Words{
 	ResourceMissing: func(param string) string {
 		return fmt.Sprintf("the call names no %s, and this Card only applies to the %s it lists", param, param)
 	},
-	ResourceNotOnCard: func(param, value string) string { return fmt.Sprintf("%s %q isn't one this Card covers", param, value) },
+	ResourceNotOnCard: func(param, value string) string {
+		return fmt.Sprintf("%s %+q isn't one this Card covers", param, value)
+	},
 	OverPerCall: func(draw, limit string) string {
 		return fmt.Sprintf("%s is above the %s limit for one call", draw, limit)
 	},

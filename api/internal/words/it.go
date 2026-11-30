@@ -105,7 +105,7 @@ var it = Words{
 		return fmt.Sprintf("la chiamata non indica alcun %s, e questa Card si applica solo ai %s che elenca", param, param)
 	},
 	ResourceNotOnCard: func(param, value string) string {
-		return fmt.Sprintf("%s %q non è tra quelli coperti da questa Card", param, value)
+		return fmt.Sprintf("%s %+q non è tra quelli coperti da questa Card", param, value)
 	},
 	OverPerCall: func(draw, limit string) string {
 		return fmt.Sprintf("%s supera il limite di %s per chiamata", draw, limit)

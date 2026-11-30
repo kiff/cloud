@@ -143,3 +143,26 @@ func TestTheServedCountriesAreTheEEATheUKAndGibraltar(t *testing.T) {
 		t.Fatal("available: words")
 	}
 }
+
+// The words are in the reader's language, the country named in that same
+// language; a language KIFF doesn't have reads English, the country too.
+func TestAvailabilityIsInTheReadersLanguage(t *testing.T) {
+	us := Availability{Country: "US", Why: WhyCountryNotServed}
+	for header, want := range map[string]string{
+		"de-DE,de;q=0.9": "Cards, die einkaufen, gibt es für das Land deines Unternehmens (Vereinigte Staaten) noch nicht.",
+		"fr":             "Les Cards qui achètent ne sont pas encore disponibles pour le pays de votre entreprise (États-Unis).",
+		"ja":             "Cards that buy aren't available yet for your business's country (United States).",
+		"ja,pl;q=0.8":    "Cards, które kupują, nie są jeszcze dostępne dla kraju Twojej firmy (Stany Zjednoczone).",
+		"":               "Cards that buy aren't available yet for your business's country (United States).",
+	} {
+		if got := AvailabilityWords(us, header); got != want {
+			t.Errorf("%q: %q, want %q", header, got, want)
+		}
+	}
+	if got := AvailabilityWords(Availability{Why: WhyCountryUnknown}, "it"); got != "Le Card che acquistano non sono ancora disponibili per questo account." {
+		t.Errorf("it, no country: %q", got)
+	}
+	if got := AvailabilityWords(Availability{Why: WhyOff}, "nl"); got != "Cards die kopen zijn nog niet beschikbaar voor dit account." {
+		t.Errorf("nl, off: %q", got)
+	}
+}

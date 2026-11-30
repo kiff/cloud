@@ -2,7 +2,7 @@
   "_note": "The apps tafs connects, and the only place the site names them. status: works (connects today: by its API key, per the connect matrix, or by a sign-in a tester completed on a phone), coming (a managed sign-in, not proven yet) or not-yet (no way to connect confirmed; no connects). connects: key or sign-in. The nightly matrix (kiff-cloud#1612) will update the statuses once it's wired.",
   "apps": [
     {"id": "stripe", "name": "Stripe", "connects": "key", "status": "works"},
-    {"id": "qonto", "name": "Qonto", "connects": "key", "status": "works"},
+    {"id": "qonto", "name": "Qonto", "connects": "key", "status": "coming", "held": true},
     {"id": "shippo", "name": "Shippo", "connects": "key", "status": "works"},
     {"id": "intercom", "name": "Intercom", "connects": "key", "status": "works"},
     {"id": "zendesk", "name": "Zendesk", "connects": "key", "status": "works"},

@@ -25,6 +25,9 @@ func shownCard(shown map[string]any) cardwords.Card {
 			gr.Opens = append(gr.Opens, cardwords.Opening{Class: jsonStr(o["class"]), Argument: jsonStr(o["argument"]), Value: jsonStr(o["value"])})
 		}
 		gr.Purchase = shownPurchase(g["purchase"])
+		if r, ok := g["resources"].(map[string]any); ok {
+			gr.Resources = &cardwords.Resources{Parameter: jsonStr(r["parameter"]), Values: jsonStrings(r["values"])}
+		}
 		c.Grants = append(c.Grants, gr)
 	}
 	for _, a := range jsonObjects(shown["aggregates"]) {
@@ -87,6 +90,24 @@ func withLines(cards []map[string]any, w *words.Words) {
 		if cur, ok := c["current"].(map[string]any); ok {
 			withOwnLines(cur, w)
 		}
+	}
+}
+
+// withInForceLines puts "lines" on a Card in force (mandateView), read as
+// its JSON reads, the way a draft's Card is: the view holds typed values, and
+// the words read the shape the owner's apps receive.
+func withInForceLines(v map[string]any, w *words.Words) {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return
+	}
+	var shown map[string]any
+	if json.Unmarshal(b, &shown) != nil {
+		return
+	}
+	withOwnLines(shown, w)
+	if lines, ok := shown["lines"]; ok {
+		v["lines"] = lines
 	}
 }
 
