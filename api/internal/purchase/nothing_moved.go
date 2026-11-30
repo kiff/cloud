@@ -16,8 +16,25 @@ import (
 // version's state and why, for the release's evidence.
 func (s *Store) NothingMoved(ctx context.Context, tenant, caseID string) (ended string, version int, ok bool, err error) {
 	err = pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
+		ended, version, ok, err = nothingMovedIn(ctx, tx, tenant, caseID, "FOR SHARE")
+		return err
+	})
+	return ended, version, ok, err
+}
+
+// StillNothingMoved is NothingMoved again inside the caller's transaction,
+// with every version of the case locked FOR UPDATE: the same latest version,
+// still ended, still with no card and nothing on its settlement. The release
+// is written in that same transaction, so nothing can change in between.
+func StillNothingMoved(ctx context.Context, tx pgx.Tx, tenant, caseID string, version int) (bool, error) {
+	_, v, ok, err := nothingMovedIn(ctx, tx, tenant, caseID, "FOR UPDATE")
+	return ok && v == version, err
+}
+
+func nothingMovedIn(ctx context.Context, tx pgx.Tx, tenant, caseID, lock string) (ended string, version int, ok bool, err error) {
+	err = func() error {
 		rows, err := tx.Query(ctx, `SELECT version, state, ended, issued_card FROM purchase.cases
-			WHERE tenant_id = $1 AND case_id = $2 ORDER BY version FOR SHARE`, tenant, caseID)
+			WHERE tenant_id = $1 AND case_id = $2 ORDER BY version `+lock, tenant, caseID)
 		if err != nil {
 			return err
 		}
@@ -58,6 +75,6 @@ func (s *Store) NothingMoved(ctx context.Context, tenant, caseID string) (ended 
 		}
 		ended, ok = fmt.Sprintf("%s (%s)", latest, latestEnded), true
 		return nil
-	})
+	}()
 	return ended, version, ok, err
 }

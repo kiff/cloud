@@ -5,9 +5,20 @@ import (
 	"encoding/json"
 	"fmt"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 )
 
 func (s *PostgresStore) ReleaseEffects(ctx context.Context, e NoEffectEvidence) ([]EffectRelease, error) {
+	return s.ReleaseEffectsChecked(ctx, e, nil)
+}
+
+// ReleaseEffectsChecked is ReleaseEffects with a check run inside the
+// release's own transaction, after the Cards are locked and before anything
+// is written: when it answers false, nothing is released. The purchase sweep
+// re-reads its case there under the case's row lock, so what it found ended
+// with nothing moved is still so when the release is written.
+func (s *PostgresStore) ReleaseEffectsChecked(ctx context.Context, e NoEffectEvidence, check func(context.Context, pgx.Tx) (bool, error)) ([]EffectRelease, error) {
 	if err := e.validate(); err != nil {
 		return nil, err
 	}
@@ -45,6 +56,12 @@ func (s *PostgresStore) ReleaseEffects(ctx context.Context, e NoEffectEvidence) 
 	defer func() { _ = tx.Rollback(ctx) }()
 	if err := lockCards(ctx, tx, e.TenantID, ids); err != nil {
 		return nil, err
+	}
+	if check != nil {
+		ok, err := check(ctx, tx)
+		if err != nil || !ok {
+			return nil, err
+		}
 	}
 	for i, r := range releases {
 		terms, err := json.Marshal(r.ChargedLimits)

@@ -187,3 +187,32 @@ func TestPurchaseReleasesAreCappedPerCard(t *testing.T) {
 		t.Fatalf("released %d, want the cap %d", total, purchaserelease.PerCount)
 	}
 }
+
+// What the sweep found ended with nothing moved is read again inside the
+// release's own transaction, every version locked: a card issued, or the case
+// moved on, between the first read and the write releases nothing.
+// Category: authority
+// Attack: a card issued for the case between the sweep's read and its release, so its room comes back while it can be charged
+func TestTheReleaseReadsTheCaseAgainInItsOwnTransaction(t *testing.T) {
+	const tn = "release-recheck"
+	pool, s, _ := rig(t, tn, 20)
+	pay(t, s, tn, "op-raced")
+	caseOf(t, pool, tn, "op-raced", 1, purchase.StateExpired, "not_used_in_time", "")
+	sw := purchaserelease.Sweep{Pool: pool, Purchases: &purchase.Store{Pool: pool}, Cards: s, Now: func() time.Time { return base.Add(time.Minute) }}
+	raced := purchaserelease.WithBeforeRecheck(sw, func() {
+		if _, err := pool.Exec(context.Background(), `UPDATE purchase.cases SET issued_card = 'ic_late' WHERE tenant_id = $1 AND case_id = $2`,
+			tn, purchase.CaseIDFor(tn, "op-raced")); err != nil {
+			t.Error(err)
+		}
+	})
+	if n, err := raced.Run(context.Background()); err != nil || n != 0 || released(t, s, tn, "op-raced")["op-raced"] {
+		t.Fatalf("released %d (%v) over a card issued before the write", n, err)
+	}
+	// With nothing changed, the same case is released once.
+	if _, err := pool.Exec(context.Background(), `UPDATE purchase.cases SET issued_card = '' WHERE tenant_id = $1`, tn); err != nil {
+		t.Fatal(err)
+	}
+	if n, err := sw.Run(context.Background()); err != nil || n != 1 {
+		t.Fatalf("released %d (%v)", n, err)
+	}
+}

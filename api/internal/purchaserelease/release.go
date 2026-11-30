@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/kiff/cloud/api/internal/mandate"
@@ -28,7 +29,7 @@ const PerCount = 3
 // Cards is the Card side: a Card's terms (for the cap) and the release ledger.
 type Cards interface {
 	List(ctx context.Context, tenantID string) ([]mandate.Mandate, error)
-	ReleaseEffects(ctx context.Context, e mandate.NoEffectEvidence) ([]mandate.EffectRelease, error)
+	ReleaseEffectsChecked(ctx context.Context, e mandate.NoEffectEvidence, check func(context.Context, pgx.Tx) (bool, error)) ([]mandate.EffectRelease, error)
 }
 
 // Sweep finds the draws of purchases whose case ended with nothing moved and
@@ -38,6 +39,9 @@ type Sweep struct {
 	Purchases *purchase.Store
 	Cards     Cards
 	Now       func() time.Time
+	// beforeRecheck runs inside the release's transaction, before the case
+	// is read again: tests change the case there.
+	beforeRecheck func()
 }
 
 type drawn struct{ tenant, proposal, subject, action, caseID string }
@@ -94,8 +98,16 @@ func (s Sweep) release(ctx context.Context, d drawn, now time.Time) (bool, error
 	if err != nil || !within {
 		return false, err
 	}
-	rs, err := s.Cards.ReleaseEffects(ctx, mandate.PurchaseNothingMoved(d.tenant, d.proposal, d.subject, d.action,
-		fmt.Sprintf("%s@v%d", d.caseID, version), "nothing was bought: "+ended, now))
+	// The release's own transaction reads the case again, locked: the same
+	// latest version, still ended with nothing moved, or nothing is written.
+	rs, err := s.Cards.ReleaseEffectsChecked(ctx, mandate.PurchaseNothingMoved(d.tenant, d.proposal, d.subject, d.action,
+		fmt.Sprintf("%s@v%d", d.caseID, version), "nothing was bought: "+ended, now),
+		func(ctx context.Context, tx pgx.Tx) (bool, error) {
+			if s.beforeRecheck != nil {
+				s.beforeRecheck()
+			}
+			return purchase.StillNothingMoved(ctx, tx, d.tenant, d.caseID, version)
+		})
 	if err != nil {
 		return false, err
 	}
