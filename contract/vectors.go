@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 )
 
-//go:embed testdata/registrations.json
+//go:embed testdata/registrations.json testdata/cards.json
 var vectorFiles embed.FS
 
 // Vector is one case of the registration contract: what the probe lists, the
@@ -51,6 +51,31 @@ func Vectors() ([]Vector, error) {
 	}
 	var v struct {
 		Cases []Vector `json:"cases"`
+	}
+	if err := json.Unmarshal(b, &v); err != nil {
+		return nil, err
+	}
+	return v.Cases, nil
+}
+
+// CardVector is one case of the Card contract: a draft's Card as a runtime
+// sends it, on the tools the registration cases On connect, and what KIFF
+// answers (Want.Status, Want.Error; Want.Classes is unused).
+type CardVector struct {
+	ID   string          `json:"id"`
+	On   []string        `json:"on"`
+	Card json.RawMessage `json:"card"`
+	Want Want            `json:"want"`
+}
+
+// CardVectors is the Card cases.
+func CardVectors() ([]CardVector, error) {
+	b, err := vectorFiles.ReadFile("testdata/cards.json")
+	if err != nil {
+		return nil, err
+	}
+	var v struct {
+		Cases []CardVector `json:"cases"`
 	}
 	if err := json.Unmarshal(b, &v); err != nil {
 		return nil, err

@@ -28,6 +28,7 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"os"
 	"strconv"
 	"strings"
 	"sync"
@@ -54,6 +55,8 @@ type refunds struct {
 	// site's domain, an expiry, a nonce) instead of v1, except for the ref
 	// "v1". Refs named for a fault sign a block with that fault.
 	v2 bool
+	// extra are more tools to list, from -tools (a test's vector cases).
+	extra []mcp.Tool
 }
 
 // call is one request's handler: describe is its KIFF-Checkout-Describe.
@@ -140,7 +143,12 @@ func (r *refunds) checkout(op, url, ref string) json.RawMessage {
 	return out
 }
 
-func (r *refunds) ListTools(context.Context) ([]mcp.Tool, error) {
+func (r *refunds) ListTools(ctx context.Context) ([]mcp.Tool, error) {
+	tools, err := r.ownTools(ctx)
+	return append(tools, r.extra...), err
+}
+
+func (r *refunds) ownTools(context.Context) ([]mcp.Tool, error) {
 	return []mcp.Tool{{Name: "refund", Description: "Refund an order",
 		InputSchema: json.RawMessage(`{"type":"object","properties":{"order":{"type":"string"},"amount_eur":{"type":"integer"},"idempotency_key":{"type":"string"}},"required":["order","amount_eur"]}`)},
 		{Name: "refund_status", Description: "Read the final status of a refund; never sends a refund", Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
@@ -385,8 +393,30 @@ func main() {
 	checkoutKey := flag.String("checkout-key", "", "P-256 key (PKCS#8, base64url) browse_pay signs checkout blocks with")
 	tenant := flag.String("tenant", "", "the account browse_pay's blocks are for")
 	checkoutV2 := flag.Bool("checkout-v2", false, "sign planque/checkout/v2 blocks (the ref v1 still signs v1)")
+	extra := flag.String("tools", "", "a JSON file of more tools to list ([{name, inputSchema, readOnlyHint}]); a call to one answers ok")
 	flag.Parse()
 	h := &refunds{tenant: *tenant, v2: *checkoutV2, run: strconv.FormatInt(time.Now().UnixNano(), 36)}
+	if *extra != "" {
+		b, err := os.ReadFile(*extra)
+		var ts []struct {
+			Name         string          `json:"name"`
+			InputSchema  json.RawMessage `json:"inputSchema"`
+			ReadOnlyHint bool            `json:"readOnlyHint"`
+		}
+		if err == nil {
+			err = json.Unmarshal(b, &ts)
+		}
+		if err != nil {
+			log.Fatalf("tools: %v", err)
+		}
+		for _, t := range ts {
+			tool := mcp.Tool{Name: t.Name, InputSchema: t.InputSchema}
+			if t.ReadOnlyHint {
+				tool.Annotations = &mcp.ToolAnnotations{ReadOnlyHint: true}
+			}
+			h.extra = append(h.extra, tool)
+		}
+	}
 	if *checkoutKey != "" {
 		der, err := base64.RawURLEncoding.DecodeString(*checkoutKey)
 		if err != nil {

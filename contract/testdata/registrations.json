@@ -582,7 +582,7 @@
     "status": 201,
     "classes": {
      "browse_hand_h1": {
-      "class": "read"
+      "class": "write"
      }
     }
    }
