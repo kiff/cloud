@@ -112,6 +112,9 @@ type callbackPageData struct {
 	// Lang is the page's language and W its lines (callbackLanguage).
 	Lang string
 	W    words.SignIn
+	// ScriptVersion is the provider's browser script the page loads: the
+	// form's pinned one (providerScriptVersion), never @latest.
+	ScriptVersion string
 }
 
 // callbackLanguage is the language the sign-in callback speaks: the one
@@ -157,7 +160,7 @@ var callbackPageTemplate = template.Must(template.New("clerkCallback").Parse(`<!
   <p id="err" class="err" hidden></p>
   <p id="retry" hidden><a href="/sign-in">{{.W.TryAgain}}</a></p>
   <script
-    src="https://{{.FrontendAPI}}/npm/@clerk/clerk-js@latest/dist/clerk.browser.js"
+    src="https://{{.FrontendAPI}}/npm/@clerk/clerk-js@{{.ScriptVersion}}/dist/clerk.browser.js"
     data-clerk-publishable-key="{{.PublishableKey}}"
     crossorigin="anonymous"
     async></script>
@@ -229,6 +232,7 @@ func renderCallbackPage(w http.ResponseWriter, data callbackPageData) error {
 		data.Lang = "en"
 	}
 	data.W = words.SignInIn(data.Lang)
+	data.ScriptVersion = providerScriptVersion
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
 	return callbackPageTemplate.Execute(w, data)

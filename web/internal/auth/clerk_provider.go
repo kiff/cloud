@@ -37,7 +37,8 @@ import (
 //
 //  2. After sign-in, Clerk redirects to <callback>. The callback
 //     page is a tiny templ shell that loads
-//     https://<frontend-api>/npm/@clerk/clerk-js@latest/dist/clerk.browser.js
+//     https://<frontend-api>/npm/@clerk/clerk-js@<version>/dist/clerk.browser.js
+//     (the version the sign-in form pins, never @latest)
 //     plus a <15-line inline script that:
 //     a. waits for Clerk to load and the session to hydrate
 //     b. calls clerk.session.getToken() to mint a session JWT
