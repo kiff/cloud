@@ -138,7 +138,7 @@ func TestACardThatBuysIsRefusedWhereCardsThatBuyArentOffered(t *testing.T) {
 			inert[k] = v
 		}
 		inert["id"] = "shop-buys-" + strings.ReplaceAll(why, "_", "-")
-		inert["subject"] = "agt_inert" // another agent's: one Card that buys per agent
+		inert["subject"] = "agt_inert_" + why // another agent's each: one Card that buys per agent
 		if rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", inert); rr.Code != http.StatusCreated {
 			t.Fatalf("%s: %d %s", why, rr.Code, rr.Body.String())
 		}
@@ -196,6 +196,14 @@ func TestASecondCardThatBuysIsRefusedUnlessItRevisesTheFirst(t *testing.T) {
 	}
 	if code, msg := submit(buying("shop-buys", 6)); code != http.StatusCreated {
 		t.Fatalf("the Card that buys, revised under its own id: %d %s", code, msg)
+	}
+	// Issued directly, the same: a second Card that buys beside the one in force is refused; reissuing it under its id isn't.
+	if rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", buying("shop-buys-direct", 6)); rr.Code != http.StatusConflict ||
+		!strings.Contains(rr.Body.String(), "this agent already has a Card that buys (shop-buys): one Card buys for an agent, so change that one under its own id, or revoke it first, never add a second") {
+		t.Fatalf("a second Card that buys, issued directly: %d %s", rr.Code, rr.Body.String())
+	}
+	if rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", buying("shop-buys", 6)); rr.Code != http.StatusCreated && rr.Code != http.StatusOK {
+		t.Fatalf("the Card that buys, reissued under its id: %d %s", rr.Code, rr.Body.String())
 	}
 	// An agent with no Card in force: two new Cards that buy in one draft are two too.
 	other := func(id string) map[string]any {
