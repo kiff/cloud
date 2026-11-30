@@ -242,6 +242,23 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 		}
 		plan.cards = append(plan.cards, m)
 	}
+	// One Card that buys per agent: a new Card with a purchase rule, beside one
+	// in force that already has one, would split the owner's room and rules in
+	// two. A draft changes the Card that buys (its own id, a revision), or
+	// retires it (retireRest), never adds a second.
+	for i, m := range plan.cards {
+		if held[m.ID].ID != "" || !buys(m) {
+			continue
+		}
+		for _, id := range slices.Sorted(maps.Keys(held)) {
+			cur := held[id]
+			if !cur.Active(now) || !buys(cur) || seen[id] || (retireRest && len(cur.HolderList()) == 1) {
+				continue
+			}
+			return draftPlan{}, http.StatusConflict, "card " + strconv.Itoa(i) + ": this agent already has a Card that buys (" + id +
+				"): change that Card as its new revision, under its id " + id + ", never a second Card that buys"
+		}
+	}
 	if retireRest {
 		for _, id := range slices.Sorted(maps.Keys(held)) {
 			if m := held[id]; seen[id] || len(m.HolderList()) != 1 || !m.Active(now) {
@@ -255,6 +272,11 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 		}
 	}
 	return plan, 0, ""
+}
+
+// buys says a Card has a purchase rule on one of its grants.
+func buys(m mandate.Mandate) bool {
+	return slices.ContainsFunc(m.Grants, func(g mandate.Grant) bool { return g.Purchase != nil })
 }
 
 // lifetimeCapOnWrite says why a draft's Card can't count a write over its

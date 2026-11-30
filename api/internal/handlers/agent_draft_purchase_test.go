@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -137,6 +138,7 @@ func TestACardThatBuysIsRefusedWhereCardsThatBuyArentOffered(t *testing.T) {
 			inert[k] = v
 		}
 		inert["id"] = "shop-buys-" + strings.ReplaceAll(why, "_", "-")
+		inert["subject"] = "agt_inert" // another agent's: one Card that buys per agent
 		if rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", inert); rr.Code != http.StatusCreated {
 			t.Fatalf("%s: %d %s", why, rr.Code, rr.Body.String())
 		}
@@ -144,5 +146,50 @@ func TestACardThatBuysIsRefusedWhereCardsThatBuyArentOffered(t *testing.T) {
 	where = purchase.Availability{Available: true, Country: "FR"}
 	if code, msg := submit(buys); code != http.StatusCreated {
 		t.Fatalf("a business in France: %d %s", code, msg)
+	}
+}
+
+// One Card that buys per agent: a draft adding a second Card with a purchase
+// rule beside the one in force is refused, naming the Card to change; a draft
+// that changes that Card under its own id (a revision) passes, and so does a
+// new Card that doesn't buy.
+// Category: authority
+// Attack: a second buying Card drafted beside the one in force, its rule rebuilt from nothing, splitting the owner's room in two
+func TestASecondCardThatBuysIsRefusedUnlessItRevisesTheFirst(t *testing.T) {
+	r := newDraftRigOn(t, stubDomainSource{yaml: browserPayYAML}, WithMandatesPurchaseCountry(func(context.Context, string) (purchase.Availability, error) {
+		return purchase.Availability{Available: true, Country: "FR"}, nil
+	}))
+	buying := func(id string, perDay int) map[string]any {
+		var c map[string]any
+		if err := json.Unmarshal([]byte(`{"id":"`+id+`","subject":"agt_shop","domain":"gateway",`+
+			`"grants":[{"action":"browse_pay_vqdf","opens":[{"class":"money"}],`+
+			`"purchase":{"mode":"ask_each_time","currency":"EUR","per_purchase":500,"per_day":1500,"purchases_per_day":`+strconv.Itoa(perDay)+`,"categories":["stationery_stores_office_and_school_supply_stores"]}}],`+
+			`"aggregates":[{"quantity":"count","limit":10000,"window":"calendar_day"}]}`), &c); err != nil {
+			t.Fatal(err)
+		}
+		return c
+	}
+	if rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", buying("shop-buys", 3)); rr.Code != http.StatusCreated {
+		t.Fatalf("issue: %d %s", rr.Code, rr.Body.String())
+	}
+	submit := func(cards ...any) (int, string) {
+		code, out := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "agt_shop", "label": "Shop", "cards": cards})
+		msg, _ := out["error"].(string)
+		return code, msg
+	}
+	if code, msg := submit(buying("shop-buys-2", 6)); code != http.StatusConflict ||
+		msg != "card 0: this agent already has a Card that buys (shop-buys): change that Card as its new revision, under its id shop-buys, never a second Card that buys" {
+		t.Fatalf("a second Card that buys: %d %s", code, msg)
+	}
+	var reads map[string]any
+	if err := json.Unmarshal([]byte(`{"id":"shop-reads","subject":"agt_shop","domain":"gateway","grants":[{"action":"browse_checkout_vqdf"}],`+
+		`"aggregates":[{"quantity":"count","limit":20,"window":"calendar_day"}]}`), &reads); err != nil {
+		t.Fatal(err)
+	}
+	if code, msg := submit(reads); code != http.StatusCreated {
+		t.Fatalf("a new Card that doesn't buy: %d %s", code, msg)
+	}
+	if code, msg := submit(buying("shop-buys", 6)); code != http.StatusCreated {
+		t.Fatalf("the Card that buys, revised under its own id: %d %s", code, msg)
 	}
 }
