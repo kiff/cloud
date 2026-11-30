@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"unicode"
 )
 
 // PurchaseRule is how a purchase under a grant is decided (Thune): every
@@ -99,8 +100,13 @@ func validatePurchase(action string, g Grant) error {
 			return bad("its delivery address's country is a two-letter country code")
 		}
 		for _, f := range []string{a.Name, a.Line1, a.Line2, a.PostalCode, a.City, a.Region} {
-			if len(f) > MaxAddressField {
+			if len([]rune(f)) > MaxAddressField {
 				return bad(fmt.Sprintf("a delivery address field over %d characters", MaxAddressField))
+			}
+			if strings.IndexFunc(f, func(r rune) bool {
+				return unicode.In(r, unicode.Cc, unicode.Cf, unicode.Zl, unicode.Zp)
+			}) >= 0 {
+				return bad("a delivery address field with a control or invisible character")
 			}
 		}
 	}

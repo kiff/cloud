@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"io"
 	"log/slog"
+	"strings"
 	"testing"
 
 	"github.com/kiff/cloud/api/internal/auth"
@@ -80,6 +81,17 @@ func TestAPurchaseIsDeliveredOnlyToTheCardsAddress(t *testing.T) {
 		"no address read (text only)":     {rule, func(b map[string]any) { delete(b, "delivery") }, reasonPurchaseDeliveryUnread},
 		"a country that's no exact name":  {rule, addr(map[string]any{"line1": "12 rue des Lilas", "postal_code": "69003", "city": "Lyon", "country": "Fra"}), reasonPurchaseDeliveryUnread},
 		"a Card with no address":          {func() mandate.PurchaseRule { r := rule; r.DeliverTo = nil; return r }(), nil, reasonPurchaseDeliveryUnset},
+		// Marks or invisible characters that a fold would drop, hiding what follows the street (qa-kiff, 30 Nov): no
+		// address read, cut or not.
+		"a street padded with combining marks": {rule, addr(map[string]any{"line1": "12 rue des Lilas" + strings.Repeat("\u0301", 104) + ", c/o Someone Else, 1 avenue Foch",
+			"postal_code": "69003", "city": "Lyon", "country": "FR"}), reasonPurchaseDeliveryUnread},
+		"the same, cut at 120 characters": {rule, addr(map[string]any{"line1": string([]rune("12 rue des Lilas" + strings.Repeat("\u0301", 104) + ", c/o Someone Else")[:120]),
+			"postal_code": "69003", "city": "Lyon", "country": "FR"}), reasonPurchaseDeliveryUnread},
+		"a street padded with next-line characters": {rule, addr(map[string]any{"line1": "12 rue des Lilas" + strings.Repeat("\u0085", 104) + ", c/o Someone Else, 1 avenue Foch",
+			"postal_code": "69003", "city": "Lyon", "country": "FR"}), reasonPurchaseDeliveryUnread},
+		"a zero-width character":      {rule, addr(map[string]any{"line1": "12 rue des\u200bLilas", "postal_code": "69003", "city": "Lyon", "country": "FR"}), reasonPurchaseDeliveryUnread},
+		"two marks on one letter":     {rule, addr(map[string]any{"line1": "12 rue des Li\u0301\u0301las", "postal_code": "69003", "city": "Lyon", "country": "FR"}), reasonPurchaseDelivery},
+		"a field over 200 characters": {rule, addr(map[string]any{"line1": "12 rue des Lilas " + strings.Repeat("x", 200), "postal_code": "69003", "city": "Lyon", "country": "FR"}), reasonPurchaseDeliveryUnread},
 	} {
 		o, resp, stop := run(c.rule, c.edit)
 		if !stop || o != nil || len(resp.Reasons) != 1 || resp.Reasons[0] != c.want {

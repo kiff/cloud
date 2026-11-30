@@ -46,6 +46,11 @@ func TestAPurchaseRuleIsOnlyOneKIFFCanKeep(t *testing.T) {
 			r.DeliverTo = &mandate.DeliveryAddress{PostalCode: "69003", City: "Lyon", Country: "FR"}
 			return r
 		}()),
+		"an address with an invisible character": buying(func() mandate.PurchaseRule {
+			r := within
+			r.DeliverTo = &mandate.DeliveryAddress{Line1: "12 rue des\u200bLilas", PostalCode: "69003", City: "Lyon", Country: "FR"}
+			return r
+		}()),
 		"an address's country by name": buying(func() mandate.PurchaseRule {
 			r := within
 			r.DeliverTo = &mandate.DeliveryAddress{Line1: "12 rue des Lilas", PostalCode: "69003", City: "Lyon", Country: "France"}

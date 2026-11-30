@@ -5,8 +5,6 @@ import (
 	"unicode"
 
 	"golang.org/x/text/language"
-	"golang.org/x/text/runes"
-	"golang.org/x/text/transform"
 	"golang.org/x/text/unicode/norm"
 )
 
@@ -14,16 +12,56 @@ import (
 // exact match: KIFF's eight.
 var deliveryLangs = []string{"en", "fr", "de", "es", "it", "nl", "pl", "pt"}
 
-// fold is an address field as compared: case, accents and runs of spaces
-// folded, nothing else. "12, rue" and "12 rue" differ: a comparison that
-// refuses more is the safe side.
+// maxAddressField is the longest address field read: a longer one is no
+// address (a page that pads a field to hide what follows it).
+const maxAddressField = 200
+
+// fold is an address field as compared: case, one accent on a letter, and
+// runs of plain spaces folded, nothing else. "12, rue" and "12 rue" differ: a
+// comparison that refuses more is the safe side. Only the first combining
+// mark after a letter goes; any more stay, so a pile of marks never folds
+// away (plainField refuses them before this).
 func fold(s string) string {
-	t := transform.Chain(norm.NFD, runes.Remove(runes.In(unicode.Mn)), norm.NFC)
-	out, _, err := transform.String(t, s)
-	if err != nil {
-		out = s
+	var b strings.Builder
+	marks := 0
+	for _, r := range norm.NFD.String(s) {
+		if unicode.Is(unicode.Mn, r) {
+			marks++
+			if marks == 1 {
+				continue
+			}
+		} else {
+			marks = 0
+		}
+		b.WriteRune(r)
 	}
-	return strings.Join(strings.Fields(strings.ToLower(out)), " ")
+	out := norm.NFC.String(b.String())
+	return strings.Join(strings.FieldsFunc(strings.ToLower(out), func(r rune) bool { return r == ' ' || r == '\t' }), " ")
+}
+
+// plainField says a field is one an owner reads as it's compared: no
+// control or format characters (U+0085, zero-width ones), no line or
+// paragraph separators, no run of more than two combining marks, and at
+// most maxAddressField characters. Anything else could hide part of the
+// address from the comparison, so it's no address read.
+func plainField(s string) bool {
+	if len([]rune(s)) > maxAddressField {
+		return false
+	}
+	marks := 0
+	for _, r := range norm.NFD.String(s) {
+		switch {
+		case unicode.Is(unicode.Cc, r) && r != '\t', unicode.Is(unicode.Cf, r), unicode.Is(unicode.Zl, r), unicode.Is(unicode.Zp, r):
+			return false
+		case unicode.Is(unicode.Mn, r):
+			if marks++; marks > 2 {
+				return false
+			}
+		default:
+			marks = 0
+		}
+	}
+	return true
 }
 
 // CountryCode is a page's country as an ISO code: a two-letter code, or a
@@ -54,6 +92,11 @@ func CountryCode(s string) string {
 // DeliveryRead says the page's shipping fields name a whole address: a
 // street, a postal code, a city and a country KIFF reads.
 func DeliveryRead(page Address) bool {
+	for _, f := range []string{page.Name, page.Line1, page.Line2, page.PostalCode, page.City, page.Region, page.Country} {
+		if !plainField(f) {
+			return false
+		}
+	}
 	return strings.TrimSpace(page.Line1) != "" && strings.TrimSpace(page.PostalCode) != "" && strings.TrimSpace(page.City) != "" &&
 		CountryCode(page.Country) != ""
 }
