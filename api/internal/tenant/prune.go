@@ -180,6 +180,7 @@ var cloudMetaPruned = []pruneStep{
 // cloudMetaKeptOnPrune stay, with the reason.
 var cloudMetaKeptOnPrune = map[string]string{
 	"schemas_applied":                "not an account's: the hash of each store's schema last applied (pgschema)",
+	"switches":                       "not an account's: the kill switches, platform-wide (switches)",
 	"tenants":                        "the account itself",
 	"app_terms_consents":             "evidence: the terms each person agreed to at sign-in, kept while the account is",
 	"signin_settings":                "a person's own setting (code sign-in), kept while they have a sign-in",
