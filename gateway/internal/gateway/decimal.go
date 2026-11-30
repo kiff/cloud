@@ -5,14 +5,16 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+
+	"github.com/kiff/cloud/contract"
 )
 
 // Amount formats a profile can give (connection profiles: amounts). FormatMinor, or none,
 // is a whole number in the unit's minor units; FormatDecimal is a
 // decimal string, converted exactly at the tool's scale.
 const (
-	FormatMinor   = "integer_minor"
-	FormatDecimal = "decimal_string"
+	FormatMinor   = contract.FormatMinor
+	FormatDecimal = contract.FormatDecimal
 )
 
 var decimalString = regexp.MustCompile(`^(0|[1-9][0-9]{0,17})(\.[0-9]{1,18})?$`)
