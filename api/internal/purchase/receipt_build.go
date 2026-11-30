@@ -106,7 +106,7 @@ func shownOf(c Case, decidedAt *time.Time) Shown {
 	sh := Shown{
 		Merchant: ShownMerchant{Name: c.Merchant.Name, Site: c.Merchant.Site, Country: c.Merchant.Country},
 		Lines:    lines,
-		Price:    ShownPrice{Lines: c.Price.Lines, Shipping: c.Price.Shipping, Tax: c.Price.Tax, Total: c.Price.Total, Max: c.Price.Max},
+		Price:    ShownPrice{Lines: c.Price.Lines, Shipping: c.Price.Shipping, Tax: c.Price.Tax, TaxIncluded: c.Price.TaxIncluded, Total: c.Price.Total, Max: c.Price.Max},
 		Currency: c.Currency,
 	}
 	if c.Price.Rule != nil {

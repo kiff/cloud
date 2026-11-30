@@ -40,7 +40,8 @@ type Receipt struct {
 // Shown is what the owner, or the Card's limits, decided on: the case as its
 // approval drew it, kept on the receipt so it shows exactly what was approved
 // beside what happened. The seller and its site, each item with its quantity
-// and amount, the price as the checkout gave it, the margin the Card allowed
+// and amount, the price as the checkout gave it (and whether its tax was in
+// its total or on top), the margin the Card allowed
 // over it and for what, the maximum, the currency, and when it was decided.
 type Shown struct {
 	Merchant  ShownMerchant `json:"merchant"`
@@ -61,12 +62,15 @@ type ShownMerchant struct {
 // how much more the total could be, and for what, without a new decision;
 // absent when none was allowed.
 type ShownPrice struct {
-	Lines    int64      `json:"lines"`
-	Shipping int64      `json:"shipping"`
-	Tax      int64      `json:"tax"`
-	Total    int64      `json:"total"`
-	Margin   *PriceRule `json:"margin,omitempty"`
-	Max      int64      `json:"max"`
+	Lines    int64 `json:"lines"`
+	Shipping int64 `json:"shipping"`
+	Tax      int64 `json:"tax"`
+	// TaxIncluded: the tax is in Total (VAT included), as KIFF read it from
+	// the figures; false is on top, or no tax.
+	TaxIncluded bool       `json:"tax_included,omitempty"`
+	Total       int64      `json:"total"`
+	Margin      *PriceRule `json:"margin,omitempty"`
+	Max         int64      `json:"max"`
 }
 
 // Approver is who decided, as the reader sees it.

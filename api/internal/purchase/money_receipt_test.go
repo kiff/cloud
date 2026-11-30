@@ -134,4 +134,13 @@ func TestTheContractsReceiptShowsWhatItsCaseShowed(t *testing.T) {
 	if none := shownOf(Case{}, nil); none.Price.Margin != nil || none.DecidedAt != "" {
 		t.Fatalf("a case with no margin, never decided: %+v", none)
 	}
+	// A case whose VAT was in its total says so; one on top, or with no tax, says nothing.
+	vat := c
+	vat.Price.Tax, vat.Price.TaxIncluded = 1403, true
+	if got := shownOf(vat, &at); !got.Price.TaxIncluded || got.Price.Tax != 1403 {
+		t.Fatalf("VAT included: %+v", got.Price)
+	}
+	if b, _ := json.Marshal(shownOf(c, &at).Price); strings.Contains(string(b), "tax_included") {
+		t.Fatalf("no tax said included: %s", b)
+	}
 }
