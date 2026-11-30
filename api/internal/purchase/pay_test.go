@@ -89,7 +89,7 @@ func TestCheckoutOfCarriesExactlyTheContractsPayFields(t *testing.T) {
 	yes, no := true, false
 	for _, included := range []*bool{&yes, &no, nil} {
 		b := CheckoutBlock{Lines: []CheckoutLine{}, Total: "2.50", Currency: "EUR", Shipping: "0.50", Tax: "0.42", TaxIncluded: included,
-			Merchant: &BlockMerchant{}, Delivery: &Address{}, StripeProfile: "p", StripeProfileFrom: "shop.example"}
+			Merchant: &BlockMerchant{}, Delivery: &Address{}, DeliveryConflict: true, StripeProfile: "p", StripeProfileFrom: "shop.example"}
 		raw, err := CheckoutOf(b)
 		if err != nil {
 			t.Fatal(err)

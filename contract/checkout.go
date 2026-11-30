@@ -19,7 +19,7 @@ const (
 // doesn't compare, or compares and isn't sent, fails every pay whose read has
 // it (30 Nov, a test purchase: tax_included wasn't sent, and a page that
 // stated its VAT was refused after the owner approved it).
-var PayCheckoutFields = []string{"lines", "total", "currency", "shipping", "tax", "tax_included", "merchant", "delivery", "stripe_profile", "stripe_profile_from"}
+var PayCheckoutFields = []string{"lines", "total", "currency", "shipping", "tax", "tax_included", "merchant", "delivery", "delivery_conflict", "stripe_profile", "stripe_profile_from"}
 
 // BlockOwnFields are the block's own fields: who signed it, for which op and
 // page, when, and planque's reading of its total. Never part of the checkout
