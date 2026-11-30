@@ -1,10 +1,13 @@
 package handlers
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"strings"
 	"testing"
+
+	"github.com/kiff/cloud/api/internal/purchase"
 )
 
 // browserPayYAML is the gateway domain of a browser grant's checkout read and
@@ -73,5 +76,51 @@ func TestAgentDraftBuysUnderItsPurchaseRule(t *testing.T) {
 		if code, msg := submit(c.card); code != http.StatusBadRequest || !strings.Contains(msg, c.says) {
 			t.Errorf("%s: %d %s", c.name, code, msg)
 		}
+	}
+}
+
+// Invariant: a Card that buys is only for a business Cards that buy are offered to
+// Category: money
+// Attack: a taf of a business outside the EEA, the UK and Gibraltar (or whose country the issuer hasn't verified yet,
+// live) drafts or submits a Card with a purchase rule, and its owner signs it
+// Refused: draftCards refuses the purchase rule with KIFF's words, before anything is stored; a Card without one is as before
+func TestACardThatBuysIsRefusedWhereCardsThatBuyArentOffered(t *testing.T) {
+	where := purchase.Availability{Country: "US", Why: purchase.WhyCountryNotServed}
+	var asked []string
+	r := newDraftRigOn(t, stubDomainSource{yaml: browserPayYAML}, WithMandatesPurchaseCountry(func(_ context.Context, tenant string) (purchase.Availability, error) {
+		asked = append(asked, tenant)
+		return where, nil
+	}))
+	const buys = `{"id":"shop-buys","subject":"agt_shop","domain":"gateway",` +
+		`"grants":[{"action":"browse_checkout_vqdf"},{"action":"browse_pay_vqdf","opens":[{"class":"money"}],` +
+		`"purchase":{"mode":"ask_each_time","currency":"EUR","per_purchase":500,"purchases_per_day":3,"categories":["stationery_stores_office_and_school_supply_stores"]}}],` +
+		`"aggregates":[{"quantity":"count","limit":20,"window":"calendar_day"}]}`
+	const reads = `{"id":"shop-reads","subject":"agt_shop","domain":"gateway","grants":[{"action":"browse_checkout_vqdf"}],` +
+		`"aggregates":[{"quantity":"count","limit":20,"window":"calendar_day"}]}`
+	submit := func(card string) (int, string) {
+		var c any
+		if err := json.Unmarshal([]byte(card), &c); err != nil {
+			t.Fatal(err)
+		}
+		code, out := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "agt_shop", "label": "Shop", "cards": []any{c}})
+		msg, _ := out["error"].(string)
+		return code, msg
+	}
+	if code, msg := submit(buys); code != http.StatusBadRequest || msg != "card 0: browse_pay_vqdf's purchase rule: Cards that buy aren't available for businesses in United States yet." {
+		t.Fatalf("a business in the US: %d %s", code, msg)
+	}
+	if len(asked) != 1 || asked[0] == "" {
+		t.Fatalf("asked for %v", asked)
+	}
+	where = purchase.Availability{Why: purchase.WhyCountryUnknown}
+	if code, msg := submit(buys); code != http.StatusBadRequest || !strings.Contains(msg, "Cards that buy aren't available for this account yet.") {
+		t.Fatalf("a country not known yet: %d %s", code, msg)
+	}
+	if code, msg := submit(reads); code != http.StatusCreated {
+		t.Fatalf("a Card that doesn't buy: %d %s", code, msg)
+	}
+	where = purchase.Availability{Available: true, Country: "FR"}
+	if code, msg := submit(buys); code != http.StatusCreated {
+		t.Fatalf("a business in France: %d %s", code, msg)
 	}
 }

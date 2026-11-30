@@ -43,6 +43,9 @@ type MandatesHandler struct {
 	// purchaseHolds reads the purchase case a hold was opened for, so the
 	// owner's answer signs that case's purchase line. Nil: no purchases.
 	purchaseHolds purchaseHolds
+	// purchaseAvailable refuses a Card with a purchase rule for an account
+	// Cards that buy aren't available to. Nil: not checked.
+	purchaseAvailable PurchaseAvailability
 	// appBaseURL is KIFF's app (https://app.kiff.dev), for the page a held
 	// call is answered on; "" gives the path alone.
 	appBaseURL string
@@ -139,6 +142,12 @@ type purchaseHolds interface {
 // WithMandatesPurchaseHolds binds a purchase hold's answer to its case.
 func WithMandatesPurchaseHolds(p purchaseHolds) MandatesOption {
 	return func(h *MandatesHandler) { h.purchaseHolds = p }
+}
+
+// WithMandatesPurchaseCountry refuses a Card with a purchase rule, at draft
+// and at submit, for an account Cards that buy aren't available to.
+func WithMandatesPurchaseCountry(available PurchaseAvailability) MandatesOption {
+	return func(h *MandatesHandler) { h.purchaseAvailable = available }
 }
 
 func WithMandatesAlerts(n alert.Notifier) MandatesOption {

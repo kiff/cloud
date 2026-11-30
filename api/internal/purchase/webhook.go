@@ -112,7 +112,7 @@ func anySigns(secrets, header string, body []byte, now time.Time) bool {
 }
 
 // eventTypes are the issuer's events the events endpoint's secret reads.
-var eventTypes = map[string]bool{"issuing_authorization.created": true, "issuing_authorization.updated": true, "issuing_transaction.created": true}
+var eventTypes = map[string]bool{"issuing_authorization.created": true, "issuing_authorization.updated": true, "issuing_transaction.created": true, "account.updated": true}
 
 func (h *Webhook) now() time.Time {
 	if h.Now != nil {
@@ -200,6 +200,10 @@ func (h *Webhook) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			}
 			return
 		}
+	}
+	if kind.Type == "account.updated" {
+		h.accountUpdated(w, r, body)
+		return
 	}
 	if kind.Type == "issuing_transaction.created" {
 		h.transaction(w, r, body)
@@ -332,8 +336,10 @@ func (s *Store) SetAccount(ctx context.Context, tenant, account string) error {
 	if tenant == "" || account == "" {
 		return errors.New("purchase: a tenant and its account")
 	}
+	// Another connected account for the tenant is another business, whose country isn't known yet.
 	_, err := s.Pool.Exec(ctx, `INSERT INTO purchase.accounts (tenant_id, account) VALUES ($1, $2)
-		ON CONFLICT (tenant_id) DO UPDATE SET account = EXCLUDED.account`, tenant, account)
+		ON CONFLICT (tenant_id) DO UPDATE SET account = EXCLUDED.account,
+		country = CASE WHEN purchase.accounts.account = EXCLUDED.account THEN purchase.accounts.country ELSE '' END`, tenant, account)
 	return err
 }
 
@@ -364,6 +370,43 @@ func (s *Store) KeepAccounts(ctx context.Context, keep []string) (int64, error) 
 		return 0, err
 	}
 	return tag.RowsAffected(), nil
+}
+
+// accountUpdated records a connected account's country, as the issuer
+// verified it, from its account.updated (the Connect webhook): only the
+// account's own event (its top-level account is the object's id), once. An
+// account no tenant has is acknowledged and ignored.
+func (h *Webhook) accountUpdated(w http.ResponseWriter, r *http.Request, body []byte) {
+	var ev struct {
+		ID      string `json:"id"`
+		Account string `json:"account"`
+		Data    struct {
+			Object struct {
+				ID      string `json:"id"`
+				Country string `json:"country"`
+			} `json:"object"`
+		} `json:"data"`
+	}
+	if err := json.Unmarshal(body, &ev); err != nil || ev.ID == "" || ev.Account == "" || ev.Data.Object.ID != ev.Account {
+		http.Error(w, "not a connected account's own update", http.StatusBadRequest)
+		return
+	}
+	if fresh, err := h.Store.FirstSeen(r.Context(), ev.ID); err != nil {
+		http.Error(w, "the event wasn't recorded", http.StatusInternalServerError)
+		return
+	} else if !fresh {
+		w.WriteHeader(http.StatusOK)
+		return
+	}
+	recorded, err := h.Store.SetAccountCountry(r.Context(), ev.Account, ev.Data.Object.Country)
+	if err != nil {
+		http.Error(w, "the country wasn't recorded", http.StatusInternalServerError)
+		return
+	}
+	if h.Logger != nil {
+		h.Logger.InfoContext(r.Context(), "purchase: a connected account's country was read", slog.Bool("recorded", recorded))
+	}
+	w.WriteHeader(http.StatusOK)
 }
 
 // stripeTransaction is an issuing_transaction.created event: a capture or a

@@ -77,7 +77,10 @@ type purchaseOpening struct {
 	// v2Only refuses a v1 block: once planque signs v2, a pay is counted only
 	// by a block that carries its own amount, expiry and nonce.
 	v2Only bool
-	// tenants are the accounts purchases are on for (empty: every account);
+	// available says whether the account may have Cards that buy (its
+	// business's country, as the issuer verified it). Nil: not checked.
+	available PurchaseAvailability
+	// tenants are the accounts purchases are on for (purchase.Scope);
 	// any other account's pay is decided as with purchases off.
 	tenants purchase.Tenants
 }
@@ -100,6 +103,21 @@ func WithProposalsPurchaseOpening(cases PurchaseOpener, rules PurchaseRules, car
 	return func(h *ProposalsHandler) {
 		if cases != nil && rules != nil {
 			h.purchaseOpening = &purchaseOpening{cases: cases, rules: rules, cardFill: cardFill, verify: verifyPlanqueCheckout}
+		}
+	}
+}
+
+// PurchaseAvailability says whether an account may have Cards that buy:
+// purchases on for it, and its business's country one they're offered in
+// (purchase.Store.Availability).
+type PurchaseAvailability func(ctx context.Context, tenant string) (purchase.Availability, error)
+
+// WithProposalsPurchaseCountry refuses a pay's purchase, before its case is
+// opened, for an account Cards that buy aren't available to.
+func WithProposalsPurchaseCountry(available PurchaseAvailability) ProposalsOption {
+	return func(h *ProposalsHandler) {
+		if h.purchaseOpening != nil {
+			h.purchaseOpening.available = available
 		}
 	}
 }
@@ -135,7 +153,10 @@ const (
 	// shows the new total by this code, never by the words.
 	reasonPurchaseTotalChanged = "purchase_total_changed"
 	reasonPurchaseNoRule       = "purchase_no_rule"
-	reasonPurchaseCase         = "purchase_case"
+	// reasonPurchaseCountry: Cards that buy aren't available to the
+	// business (purchase.Availability): its country, or none known yet.
+	reasonPurchaseCountry = "purchase_country"
+	reasonPurchaseCase    = "purchase_case"
 	// reasonPurchaseOverCard: over a limit of the Card itself, so nothing is
 	// bought and nothing is held: the owner widens the Card to allow it.
 	reasonPurchaseOverCard = "purchase_over_card"
@@ -231,6 +252,17 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 	read := b.Read()
 	if read.Path == "card_fill" && !po.cardFill {
 		return refuse(reasonPurchaseCheckout, "this shop takes no token, and paying by card fill is for test mode only; nothing was bought")
+	}
+	// Only for a business Cards that buy are offered to (its country, as the
+	// issuer verified it): before any case or card, whatever the Card says.
+	if po.available != nil {
+		a, err := po.available(ctx, id.Tenant)
+		if err != nil {
+			return refuse(reasonPurchaseCase, "KIFF couldn't read where this business is; nothing was bought")
+		}
+		if !a.Available {
+			return refuse(reasonPurchaseCountry, strings.TrimSuffix(purchase.AvailabilityWords(a, "en"), ".")+"; nothing was bought")
+		}
 	}
 	card, revision, rule, ok, err := po.rules.PurchaseRule(ctx, id.Tenant, prop.ActorID, prop.ActionName, read.Currency)
 	if err != nil {

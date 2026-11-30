@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/kiff/cloud/api/internal/purchase"
 	"io"
 	"log/slog"
 	"maps"
@@ -189,6 +190,17 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 		// never shown raw or with a guess.
 		for _, g := range body.Grants {
 			if p := g.Purchase; p != nil {
+				// Only for a business Cards that buy are offered to: never a
+				// Card that could buy for one they aren't.
+				if h.purchaseAvailable != nil {
+					a, err := h.purchaseAvailable(r.Context(), tenantID)
+					if err != nil {
+						return draftPlan{}, http.StatusServiceUnavailable, "KIFF couldn't read where this business is; try again"
+					}
+					if !a.Available {
+						return draftPlan{}, http.StatusBadRequest, "card " + strconv.Itoa(i) + ": " + g.Action + "'s purchase rule: " + purchase.AvailabilityWords(a, "en")
+					}
+				}
 				shown := cardwords.Purchase{Mode: p.Mode, Currency: p.Currency, PerPurchase: p.PerPurchase, PerDay: p.PerDay,
 					PerHour: int64(p.PerHour), PerDayCount: int64(p.PerDayCount), Categories: p.Categories}
 				if r := p.PriceRule; r != nil {

@@ -116,7 +116,7 @@ func execRig(t *testing.T, approval string) (*fakeExec, func(agent, method, path
 		Digest: "sha256:x", State: purchase.StateApproved, ValidUntil: now.Add(10 * time.Minute)}
 	store := &fakeExec{row: row, checkout: json.RawMessage(`{"lines":[],"total":"2.50","currency":"EUR"}`), approval: approval,
 		page: purchase.PayPage{Audience: "https://planque.test/mcp/" + execTenant + "/grt_1", URL: "https://shop.example/pay", Ref: "e7"}}
-	h := &PurchaseExec{Store: store, Settle: &fakeSettle{}, Permits: execIssuer(t)}
+	h := &PurchaseExec{Store: store, Settle: &fakeSettle{}, Permits: execIssuer(t), Tenants: purchase.ParseTenants(purchase.AllTenants)}
 	mux := http.NewServeMux()
 	h.Register(mux)
 	return store, func(agent, method, path, body string) (int, string) {
@@ -333,7 +333,7 @@ func TestEveryExecutionRouteIsTheCasesOwnAgents(t *testing.T) {
 		r = r.WithContext(auth.WithIdentity(r.Context(), auth.Identity{Tenant: execTenant, APIKey: true, AgentID: agent}))
 		w := httptest.NewRecorder()
 		mux := http.NewServeMux()
-		(&PurchaseExec{Store: store}).Register(mux)
+		(&PurchaseExec{Store: store, Tenants: purchase.ParseTenants(purchase.AllTenants)}).Register(mux)
 		mux.ServeHTTP(w, r)
 		return w.Body.String()
 	}
