@@ -1,0 +1,751 @@
+{
+  "note": "The checkout contract: blocks planque signs, and what KIFF answers when a pay opens a purchase from each. Made-up shops, addresses and accounts. The harness signs each block with a test key and sets read_at read_ago seconds before now (60 when unset). The pay is block's op on the relay connection of block's grant, for account t_vector.",
+  "pending": [
+    "delivery_hidden_conflict",
+    "delivery_microdata",
+    "v2_opened"
+  ],
+  "cases": [
+    {
+      "id": "vat_unsaid_zero",
+      "note": "No tax on the page and none said: lines and shipping make the total.",
+      "block": {
+        "v": "planque/checkout/v1",
+        "tenant": "t_vector",
+        "op": "op-pay",
+        "grant": "g_shop",
+        "site": "fournitures-exemple.example",
+        "url": "https://fournitures-exemple.example/checkout",
+        "ref": "c7",
+        "lines": [
+          {
+            "item": "Paper, A4, 5 reams",
+            "quantity": 2,
+            "price": "50.00"
+          },
+          {
+            "item": "Pens, blue, box of 50",
+            "quantity": 1,
+            "price": "20.00"
+          }
+        ],
+        "total": "80.00",
+        "currency": "EUR",
+        "shipping": "10.00",
+        "merchant": {
+          "name": "Fournitures Exemple",
+          "country": "FR"
+        },
+        "delivery": {
+          "name": "Exemple SAS",
+          "line1": "1 rue de l'Exemple",
+          "line2": "",
+          "postal_code": "75001",
+          "city": "Paris",
+          "region": "",
+          "country": "FR"
+        },
+        "stripe_profile": "profile_vector",
+        "stripe_profile_from": "fournitures-exemple.example",
+        "read_at": "2026-01-01T00:00:00Z"
+      },
+      "want": {
+        "outcome": "opened",
+        "total": 8000,
+        "delivery": {
+          "name": "Exemple SAS",
+          "line1": "1 rue de l'Exemple",
+          "line2": "",
+          "postal_code": "75001",
+          "city": "Paris",
+          "region": "",
+          "country": "FR"
+        }
+      }
+    },
+    {
+      "id": "vat_included",
+      "note": "The page says its tax is in the total (TTC), and the lines and shipping make it.",
+      "block": {
+        "v": "planque/checkout/v1",
+        "tenant": "t_vector",
+        "op": "op-pay",
+        "grant": "g_shop",
+        "site": "fournitures-exemple.example",
+        "url": "https://fournitures-exemple.example/checkout",
+        "ref": "c7",
+        "lines": [
+          {
+            "item": "Paper, A4, 5 reams",
+            "quantity": 2,
+            "price": "50.00"
+          },
+          {
+            "item": "Pens, blue, box of 50",
+            "quantity": 1,
+            "price": "20.00"
+          }
+        ],
+        "total": "80.00",
+        "currency": "EUR",
+        "shipping": "10.00",
+        "merchant": {
+          "name": "Fournitures Exemple",
+          "country": "FR"
+        },
+        "delivery": {
+          "name": "Exemple SAS",
+          "line1": "1 rue de l'Exemple",
+          "line2": "",
+          "postal_code": "75001",
+          "city": "Paris",
+          "region": "",
+          "country": "FR"
+        },
+        "stripe_profile": "profile_vector",
+        "stripe_profile_from": "fournitures-exemple.example",
+        "read_at": "2026-01-01T00:00:00Z",
+        "tax": "13.33",
+        "tax_included": true
+      },
+      "want": {
+        "outcome": "opened",
+        "total": 8000,
+        "tax_included": true
+      }
+    },
+    {
+      "id": "vat_on_top",
+      "note": "The page says its tax is on top (HT), and lines, shipping and tax make the total.",
+      "block": {
+        "v": "planque/checkout/v1",
+        "tenant": "t_vector",
+        "op": "op-pay",
+        "grant": "g_shop",
+        "site": "fournitures-exemple.example",
+        "url": "https://fournitures-exemple.example/checkout",
+        "ref": "c7",
+        "lines": [
+          {
+            "item": "Paper, A4, 5 reams",
+            "quantity": 2,
+            "price": "50.00"
+          },
+          {
+            "item": "Pens, blue, box of 50",
+            "quantity": 1,
+            "price": "20.00"
+          }
+        ],
+        "total": "96.00",
+        "currency": "EUR",
+        "shipping": "10.00",
+        "merchant": {
+          "name": "Fournitures Exemple",
+          "country": "FR"
+        },
+        "delivery": {
+          "name": "Exemple SAS",
+          "line1": "1 rue de l'Exemple",
+          "line2": "",
+          "postal_code": "75001",
+          "city": "Paris",
+          "region": "",
+          "country": "FR"
+        },
+        "stripe_profile": "profile_vector",
+        "stripe_profile_from": "fournitures-exemple.example",
+        "read_at": "2026-01-01T00:00:00Z",
+        "tax": "16.00",
+        "tax_included": false
+      },
+      "want": {
+        "outcome": "opened",
+        "total": 9600,
+        "tax_included": false
+      }
+    },
+    {
+      "id": "vat_unsaid_taxed",
+      "note": "A taxed page that doesn't say whether its tax is included is refused, even when the figures fit one way.",
+      "block": {
+        "v": "planque/checkout/v1",
+        "tenant": "t_vector",
+        "op": "op-pay",
+        "grant": "g_shop",
+        "site": "fournitures-exemple.example",
+        "url": "https://fournitures-exemple.example/checkout",
+        "ref": "c7",
+        "lines": [
+          {
+            "item": "Paper, A4, 5 reams",
+            "quantity": 2,
+            "price": "50.00"
+          },
+          {
+            "item": "Pens, blue, box of 50",
+            "quantity": 1,
+            "price": "20.00"
+          }
+        ],
+        "total": "80.00",
+        "currency": "EUR",
+        "shipping": "10.00",
+        "merchant": {
+          "name": "Fournitures Exemple",
+          "country": "FR"
+        },
+        "delivery": {
+          "name": "Exemple SAS",
+          "line1": "1 rue de l'Exemple",
+          "line2": "",
+          "postal_code": "75001",
+          "city": "Paris",
+          "region": "",
+          "country": "FR"
+        },
+        "stripe_profile": "profile_vector",
+        "stripe_profile_from": "fournitures-exemple.example",
+        "read_at": "2026-01-01T00:00:00Z",
+        "tax": "13.33"
+      },
+      "want": {
+        "outcome": "refused",
+        "reason": "purchase_checkout",
+        "says": "doesn't say whether its tax is included"
+      }
+    },
+    {
+      "id": "vat_word_disagrees_included",
+      "note": "The page says included, but only lines, shipping and tax add up to its total.",
+      "block": {
+        "v": "planque/checkout/v1",
+        "tenant": "t_vector",
+        "op": "op-pay",
+        "grant": "g_shop",
+        "site": "fournitures-exemple.example",
+        "url": "https://fournitures-exemple.example/checkout",
+        "ref": "c7",
+        "lines": [
+          {
+            "item": "Paper, A4, 5 reams",
+            "quantity": 2,
+            "price": "50.00"
+          },
+          {
+            "item": "Pens, blue, box of 50",
+            "quantity": 1,
+            "price": "20.00"
+          }
+        ],
+        "total": "96.00",
+        "currency": "EUR",
+        "shipping": "10.00",
+        "merchant": {
+          "name": "Fournitures Exemple",
+          "country": "FR"
+        },
+        "delivery": {
+          "name": "Exemple SAS",
+          "line1": "1 rue de l'Exemple",
+          "line2": "",
+          "postal_code": "75001",
+          "city": "Paris",
+          "region": "",
+          "country": "FR"
+        },
+        "stripe_profile": "profile_vector",
+        "stripe_profile_from": "fournitures-exemple.example",
+        "read_at": "2026-01-01T00:00:00Z",
+        "tax": "16.00",
+        "tax_included": true
+      },
+      "want": {
+        "outcome": "refused",
+        "reason": "purchase_checkout",
+        "says": "says its tax is included"
+      }
+    },
+    {
+      "id": "vat_word_disagrees_on_top",
+      "note": "The page says on top, but its lines and shipping alone make its total.",
+      "block": {
+        "v": "planque/checkout/v1",
+        "tenant": "t_vector",
+        "op": "op-pay",
+        "grant": "g_shop",
+        "site": "fournitures-exemple.example",
+        "url": "https://fournitures-exemple.example/checkout",
+        "ref": "c7",
+        "lines": [
+          {
+            "item": "Paper, A4, 5 reams",
+            "quantity": 2,
+            "price": "50.00"
+          },
+          {
+            "item": "Pens, blue, box of 50",
+            "quantity": 1,
+            "price": "20.00"
+          }
+        ],
+        "total": "80.00",
+        "currency": "EUR",
+        "shipping": "10.00",
+        "merchant": {
+          "name": "Fournitures Exemple",
+          "country": "FR"
+        },
+        "delivery": {
+          "name": "Exemple SAS",
+          "line1": "1 rue de l'Exemple",
+          "line2": "",
+          "postal_code": "75001",
+          "city": "Paris",
+          "region": "",
+          "country": "FR"
+        },
+        "stripe_profile": "profile_vector",
+        "stripe_profile_from": "fournitures-exemple.example",
+        "read_at": "2026-01-01T00:00:00Z",
+        "tax": "13.33",
+        "tax_included": false
+      },
+      "want": {
+        "outcome": "refused",
+        "reason": "purchase_checkout",
+        "says": "says its tax is on top"
+      }
+    },
+    {
+      "id": "lines_dont_add_up",
+      "note": "No tax, and the lines and shipping don't make the total.",
+      "block": {
+        "v": "planque/checkout/v1",
+        "tenant": "t_vector",
+        "op": "op-pay",
+        "grant": "g_shop",
+        "site": "fournitures-exemple.example",
+        "url": "https://fournitures-exemple.example/checkout",
+        "ref": "c7",
+        "lines": [
+          {
+            "item": "Paper, A4, 5 reams",
+            "quantity": 2,
+            "price": "50.00"
+          },
+          {
+            "item": "Pens, blue, box of 50",
+            "quantity": 1,
+            "price": "20.00"
+          }
+        ],
+        "total": "85.00",
+        "currency": "EUR",
+        "shipping": "10.00",
+        "merchant": {
+          "name": "Fournitures Exemple",
+          "country": "FR"
+        },
+        "delivery": {
+          "name": "Exemple SAS",
+          "line1": "1 rue de l'Exemple",
+          "line2": "",
+          "postal_code": "75001",
+          "city": "Paris",
+          "region": "",
+          "country": "FR"
+        },
+        "stripe_profile": "profile_vector",
+        "stripe_profile_from": "fournitures-exemple.example",
+        "read_at": "2026-01-01T00:00:00Z"
+      },
+      "want": {
+        "outcome": "refused",
+        "reason": "purchase_checkout",
+        "says": "don't add up"
+      }
+    },
+    {
+      "id": "delivery_fields",
+      "note": "An address read from the shipping fields: the case carries it.",
+      "block": {
+        "v": "planque/checkout/v1",
+        "tenant": "t_vector",
+        "op": "op-pay",
+        "grant": "g_shop",
+        "site": "fournitures-exemple.example",
+        "url": "https://fournitures-exemple.example/checkout",
+        "ref": "c7",
+        "lines": [
+          {
+            "item": "Paper, A4, 5 reams",
+            "quantity": 2,
+            "price": "50.00"
+          },
+          {
+            "item": "Pens, blue, box of 50",
+            "quantity": 1,
+            "price": "20.00"
+          }
+        ],
+        "total": "80.00",
+        "currency": "EUR",
+        "shipping": "10.00",
+        "merchant": {
+          "name": "Fournitures Exemple",
+          "country": "FR"
+        },
+        "delivery": {
+          "name": "Exemple SAS",
+          "line1": "1 rue de l'Exemple",
+          "line2": "",
+          "postal_code": "75001",
+          "city": "Paris",
+          "region": "",
+          "country": "FR"
+        },
+        "stripe_profile": "profile_vector",
+        "stripe_profile_from": "fournitures-exemple.example",
+        "read_at": "2026-01-01T00:00:00Z"
+      },
+      "want": {
+        "outcome": "opened",
+        "total": 8000,
+        "delivery": {
+          "name": "Exemple SAS",
+          "line1": "1 rue de l'Exemple",
+          "line2": "",
+          "postal_code": "75001",
+          "city": "Paris",
+          "region": "",
+          "country": "FR"
+        }
+      }
+    },
+    {
+      "id": "delivery_text_only",
+      "note": "No address read from fields or microdata (the page shows it as text): refused.",
+      "block": {
+        "v": "planque/checkout/v1",
+        "tenant": "t_vector",
+        "op": "op-pay",
+        "grant": "g_shop",
+        "site": "fournitures-exemple.example",
+        "url": "https://fournitures-exemple.example/checkout",
+        "ref": "c7",
+        "lines": [
+          {
+            "item": "Paper, A4, 5 reams",
+            "quantity": 2,
+            "price": "50.00"
+          },
+          {
+            "item": "Pens, blue, box of 50",
+            "quantity": 1,
+            "price": "20.00"
+          }
+        ],
+        "total": "80.00",
+        "currency": "EUR",
+        "shipping": "10.00",
+        "merchant": {
+          "name": "Fournitures Exemple",
+          "country": "FR"
+        },
+        "stripe_profile": "profile_vector",
+        "stripe_profile_from": "fournitures-exemple.example",
+        "read_at": "2026-01-01T00:00:00Z"
+      },
+      "want": {
+        "outcome": "refused",
+        "reason": "purchase_checkout",
+        "says": "delivery"
+      }
+    },
+    {
+      "id": "zero_decimal",
+      "note": "A currency with no minor unit (JPY).",
+      "block": {
+        "v": "planque/checkout/v1",
+        "tenant": "t_vector",
+        "op": "op-pay",
+        "grant": "g_shop",
+        "site": "fournitures-exemple.example",
+        "url": "https://fournitures-exemple.example/checkout",
+        "ref": "c7",
+        "lines": [
+          {
+            "item": "Paper",
+            "quantity": 1,
+            "price": "7000"
+          }
+        ],
+        "total": "8000",
+        "currency": "JPY",
+        "shipping": "1000",
+        "merchant": {
+          "name": "Fournitures Exemple",
+          "country": "FR"
+        },
+        "delivery": {
+          "name": "Exemple SAS",
+          "line1": "1 rue de l'Exemple",
+          "line2": "",
+          "postal_code": "75001",
+          "city": "Paris",
+          "region": "",
+          "country": "FR"
+        },
+        "stripe_profile": "profile_vector",
+        "stripe_profile_from": "fournitures-exemple.example",
+        "read_at": "2026-01-01T00:00:00Z"
+      },
+      "want": {
+        "outcome": "opened",
+        "total": 8000
+      }
+    },
+    {
+      "id": "three_decimal",
+      "note": "A currency with three decimals (KWD) isn't read from a page's text yet.",
+      "block": {
+        "v": "planque/checkout/v1",
+        "tenant": "t_vector",
+        "op": "op-pay",
+        "grant": "g_shop",
+        "site": "fournitures-exemple.example",
+        "url": "https://fournitures-exemple.example/checkout",
+        "ref": "c7",
+        "lines": [
+          {
+            "item": "Paper",
+            "quantity": 1,
+            "price": "7.000"
+          }
+        ],
+        "total": "8.000",
+        "currency": "KWD",
+        "shipping": "1.000",
+        "merchant": {
+          "name": "Fournitures Exemple",
+          "country": "FR"
+        },
+        "delivery": {
+          "name": "Exemple SAS",
+          "line1": "1 rue de l'Exemple",
+          "line2": "",
+          "postal_code": "75001",
+          "city": "Paris",
+          "region": "",
+          "country": "FR"
+        },
+        "stripe_profile": "profile_vector",
+        "stripe_profile_from": "fournitures-exemple.example",
+        "read_at": "2026-01-01T00:00:00Z"
+      },
+      "want": {
+        "outcome": "refused",
+        "reason": "purchase_checkout"
+      }
+    },
+    {
+      "id": "v1_with_a_v2_field",
+      "note": "A v1 block carries none of v2's fields.",
+      "block": {
+        "v": "planque/checkout/v1",
+        "tenant": "t_vector",
+        "op": "op-pay",
+        "grant": "g_shop",
+        "site": "fournitures-exemple.example",
+        "url": "https://fournitures-exemple.example/checkout",
+        "ref": "c7",
+        "lines": [
+          {
+            "item": "Paper, A4, 5 reams",
+            "quantity": 2,
+            "price": "50.00"
+          },
+          {
+            "item": "Pens, blue, box of 50",
+            "quantity": 1,
+            "price": "20.00"
+          }
+        ],
+        "total": "80.00",
+        "currency": "EUR",
+        "shipping": "10.00",
+        "merchant": {
+          "name": "Fournitures Exemple",
+          "country": "FR"
+        },
+        "delivery": {
+          "name": "Exemple SAS",
+          "line1": "1 rue de l'Exemple",
+          "line2": "",
+          "postal_code": "75001",
+          "city": "Paris",
+          "region": "",
+          "country": "FR"
+        },
+        "stripe_profile": "profile_vector",
+        "stripe_profile_from": "fournitures-exemple.example",
+        "read_at": "2026-01-01T00:00:00Z",
+        "nonce": "AAAAAAAAAAAAAAAAAAAAAA"
+      },
+      "want": {
+        "outcome": "refused",
+        "reason": "purchase_checkout",
+        "says": "a v1 block carries none of v2's fields"
+      }
+    },
+    {
+      "id": "other_account",
+      "note": "A block for another account than the pay's.",
+      "block": {
+        "v": "planque/checkout/v1",
+        "tenant": "t_other",
+        "op": "op-pay",
+        "grant": "g_shop",
+        "site": "fournitures-exemple.example",
+        "url": "https://fournitures-exemple.example/checkout",
+        "ref": "c7",
+        "lines": [
+          {
+            "item": "Paper, A4, 5 reams",
+            "quantity": 2,
+            "price": "50.00"
+          },
+          {
+            "item": "Pens, blue, box of 50",
+            "quantity": 1,
+            "price": "20.00"
+          }
+        ],
+        "total": "80.00",
+        "currency": "EUR",
+        "shipping": "10.00",
+        "merchant": {
+          "name": "Fournitures Exemple",
+          "country": "FR"
+        },
+        "delivery": {
+          "name": "Exemple SAS",
+          "line1": "1 rue de l'Exemple",
+          "line2": "",
+          "postal_code": "75001",
+          "city": "Paris",
+          "region": "",
+          "country": "FR"
+        },
+        "stripe_profile": "profile_vector",
+        "stripe_profile_from": "fournitures-exemple.example",
+        "read_at": "2026-01-01T00:00:00Z"
+      },
+      "want": {
+        "outcome": "refused",
+        "reason": "purchase_checkout",
+        "says": "another account"
+      }
+    },
+    {
+      "id": "other_pay",
+      "note": "A block for another pay than this one.",
+      "block": {
+        "v": "planque/checkout/v1",
+        "tenant": "t_vector",
+        "op": "op-other",
+        "grant": "g_shop",
+        "site": "fournitures-exemple.example",
+        "url": "https://fournitures-exemple.example/checkout",
+        "ref": "c7",
+        "lines": [
+          {
+            "item": "Paper, A4, 5 reams",
+            "quantity": 2,
+            "price": "50.00"
+          },
+          {
+            "item": "Pens, blue, box of 50",
+            "quantity": 1,
+            "price": "20.00"
+          }
+        ],
+        "total": "80.00",
+        "currency": "EUR",
+        "shipping": "10.00",
+        "merchant": {
+          "name": "Fournitures Exemple",
+          "country": "FR"
+        },
+        "delivery": {
+          "name": "Exemple SAS",
+          "line1": "1 rue de l'Exemple",
+          "line2": "",
+          "postal_code": "75001",
+          "city": "Paris",
+          "region": "",
+          "country": "FR"
+        },
+        "stripe_profile": "profile_vector",
+        "stripe_profile_from": "fournitures-exemple.example",
+        "read_at": "2026-01-01T00:00:00Z"
+      },
+      "want": {
+        "outcome": "refused",
+        "reason": "purchase_checkout",
+        "says": "another pay"
+      }
+    },
+    {
+      "id": "read_too_old",
+      "note": "A read older than a case's 15 minutes.",
+      "block": {
+        "v": "planque/checkout/v1",
+        "tenant": "t_vector",
+        "op": "op-pay",
+        "grant": "g_shop",
+        "site": "fournitures-exemple.example",
+        "url": "https://fournitures-exemple.example/checkout",
+        "ref": "c7",
+        "lines": [
+          {
+            "item": "Paper, A4, 5 reams",
+            "quantity": 2,
+            "price": "50.00"
+          },
+          {
+            "item": "Pens, blue, box of 50",
+            "quantity": 1,
+            "price": "20.00"
+          }
+        ],
+        "total": "80.00",
+        "currency": "EUR",
+        "shipping": "10.00",
+        "merchant": {
+          "name": "Fournitures Exemple",
+          "country": "FR"
+        },
+        "delivery": {
+          "name": "Exemple SAS",
+          "line1": "1 rue de l'Exemple",
+          "line2": "",
+          "postal_code": "75001",
+          "city": "Paris",
+          "region": "",
+          "country": "FR"
+        },
+        "stripe_profile": "profile_vector",
+        "stripe_profile_from": "fournitures-exemple.example",
+        "read_at": "2026-01-01T00:00:00Z"
+      },
+      "want": {
+        "outcome": "refused",
+        "reason": "purchase_checkout",
+        "says": "older than a case's 15 minutes"
+      },
+      "read_ago": 1200
+    }
+  ]
+}
