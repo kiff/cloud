@@ -76,3 +76,41 @@ func TestVectorsThroughCheck(t *testing.T) {
 		}
 	}
 }
+
+// Every kind of registration KIFF accepts has a Card KIFF accepts over it, so a runtime's draft tool has a case for
+// every kind it can be handed (the coverage rule): a kind with no Card case fails here, in kiff/cloud, before a
+// runtime pins it.
+func TestEveryAcceptedKindHasACard(t *testing.T) {
+	regs, err := Vectors()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cards, err := CardVectors()
+	if err != nil {
+		t.Fatal(err)
+	}
+	accepted := func(status int) bool { return status >= 200 && status < 300 }
+	on := map[string]bool{}
+	for _, c := range cards {
+		if accepted(c.Want.Status) {
+			for _, id := range c.On {
+				on[id] = true
+			}
+		}
+	}
+	kinds := map[string]bool{}
+	for _, r := range regs {
+		if !accepted(r.Want.Status) {
+			continue
+		}
+		if _, seen := kinds[r.Kind]; !seen {
+			kinds[r.Kind] = false
+		}
+		kinds[r.Kind] = kinds[r.Kind] || on[r.ID]
+	}
+	for kind, carded := range kinds {
+		if !carded {
+			t.Errorf("registration kind %q is accepted, and no accepted Card case is on any of its cases", kind)
+		}
+	}
+}
