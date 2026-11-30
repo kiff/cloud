@@ -588,7 +588,10 @@ func (c *Client) do(ctx context.Context, bearer, method, path string, body io.Re
 	case resp.StatusCode == http.StatusUnauthorized:
 		return nil, ErrUnauthorized
 	case resp.StatusCode == http.StatusNotFound:
-		return nil, ErrReceiptNotFound // reuse for 404 across read resources
+		// Reused for a 404 on every read resource. It names the route and
+		// who answered, so a log line tells an API's "no such …" from a
+		// route nobody serves: never the query, which can carry ids.
+		return nil, notFound(method, path, resp, respBody)
 	case resp.StatusCode == http.StatusConflict:
 		return nil, fmt.Errorf("%w: %s %s: %s", ErrConflict,
 			method, path, strings.TrimSpace(string(respBody)))
@@ -742,4 +745,19 @@ func (c *Client) GetMe(ctx context.Context) (*Me, error) {
 		return nil, errors.New("apiclient: no API key configured (use GetMeBearer for session-aware calls)")
 	}
 	return c.GetMeBearer(ctx, c.apiKey)
+}
+
+// notFound is ErrReceiptNotFound, with the route (the query left out) and
+// the answer's first bytes and Server header.
+func notFound(method, path string, resp *http.Response, body []byte) error {
+	route, _, _ := strings.Cut(path, "?")
+	said := strings.TrimSpace(string(body))
+	if len(said) > 80 {
+		said = said[:80]
+	}
+	server := resp.Header.Get("Server")
+	if server == "" {
+		server = "none"
+	}
+	return fmt.Errorf("%w: %s %s: server=%s body=%q", ErrReceiptNotFound, method, route, server, said)
 }
