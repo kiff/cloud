@@ -9,6 +9,7 @@ import (
 	"crypto/x509"
 	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	"io"
 	"log/slog"
 	"os"
@@ -102,6 +103,20 @@ type fakeOpener struct {
 	held     string
 	decide   error
 	nonces   map[string]string
+	refused  string
+}
+
+// OverCard holds the per-purchase limit as the store does; the counts and the
+// day's room are the store's own tests.
+func (f *fakeOpener) OverCard(_ context.Context, c purchase.Case, l purchase.Limits) error {
+	if l.PerPurchase > 0 && c.Price.Max > l.PerPurchase {
+		return fmt.Errorf("%w: over the Card's per-purchase limit", purchase.ErrOverCard)
+	}
+	return nil
+}
+func (f *fakeOpener) Refuse(_ context.Context, _, caseID string, _ int, _ string) error {
+	f.refused = caseID
+	return nil
 }
 
 func (f *fakeOpener) OpenOnce(_ context.Context, c purchase.Case) (purchase.Row, error) {
@@ -219,6 +234,27 @@ func TestAPayOpensItsCaseFromTheCheckout(t *testing.T) {
 	f.decide = purchase.ErrOutsideLimits
 	if o, _, _ := h.openPurchase(context.Background(), id, prop, pay(aud), block); o == nil || o.decided {
 		t.Fatalf("outside the limits is the owner's: %+v", o)
+	}
+
+	// The Card is the ceiling in every mode: a pay over its per-purchase limit
+	// is refused at once and its case ended, asked each time or within limits,
+	// never held for an approval that couldn't let it through.
+	for _, mode := range []string{mandate.PurchaseAskEachTime, mandate.PurchaseWithinLimits} {
+		small := *within
+		small.Mode, small.PerPurchase = mode, 5000
+		h, f = rig(&small, false)
+		o, resp, stop := h.openPurchase(context.Background(), id, prop, pay(aud), block)
+		if !stop || o != nil || (len(resp.Reasons) != 1 || resp.Reasons[0] != reasonPurchaseOverCard) || !strings.Contains(resp.Message, "over the Card's per-purchase limit") ||
+			f.refused != purchase.CaseIDFor("t1", "op-pay") || f.decided != nil {
+			t.Fatalf("%s, over the Card: %+v %+v refused %q", mode, o, resp, f.refused)
+		}
+	}
+	// Within limits, another purchase can take the Card's room between the
+	// check and the decision: refused the same way.
+	h, f = rig(within, false)
+	f.decide = fmt.Errorf("%w: over the Card's purchases a day", purchase.ErrOverCard)
+	if o, resp, stop := h.openPurchase(context.Background(), id, prop, pay(aud), block); !stop || o != nil || (len(resp.Reasons) != 1 || resp.Reasons[0] != reasonPurchaseOverCard) || f.refused == "" {
+		t.Fatalf("over the Card at the decision: %+v %+v", o, resp)
 	}
 
 	for name, c := range map[string]struct {

@@ -18,6 +18,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/kiff/cloud/api/internal/currency"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/words"
 )
@@ -35,6 +36,29 @@ type Grant struct {
 	Action    string
 	Title     string
 	PerAction []PerAction
+	// Opens are the categories the grant opens (K4), and Purchase how a
+	// purchase under it is decided: each has its own line after the grant's.
+	Opens    []Opening
+	Purchase *Purchase
+}
+
+// Opening is a category a grant opens: its class (mandate.ClassMoney,
+// ClassDelete, ClassIrreversible), and only when Argument is Value when it
+// names one.
+type Opening struct {
+	Class, Argument, Value string
+}
+
+// Purchase is a grant's purchase rule as the owner reads it, amounts in
+// Currency's minor units.
+type Purchase struct {
+	Mode                 string
+	Currency             string
+	PerPurchase, PerDay  int64
+	PerHour, PerDayCount int64
+	Categories           []string
+	PriceUpTo            int64
+	PriceFor             []string
 }
 
 // Aggregate is one of a Card's totals.
@@ -106,6 +130,20 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 			}
 		}
 		out = append(out, action)
+		for _, o := range g.Opens {
+			line, err := openingLine(o, w)
+			if err != nil {
+				return nil, err
+			}
+			out = append(out, line)
+		}
+		if g.Purchase != nil {
+			line, err := PurchaseLine(*g.Purchase, w)
+			if err != nil {
+				return nil, err
+			}
+			out = append(out, line)
+		}
 	}
 	for _, a := range c.Aggregates {
 		if !KnownWindow(a.Window) {
@@ -130,6 +168,90 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 		out = append(out, w.CallCount(a.Limit)+" "+w.WindowCount[a.Window]+each+then)
 	}
 	return out, nil
+}
+
+// openingLine is what a grant may do once opened ("May move money"), and
+// only when its argument has its value when the opening names one. A class
+// with no words is an error, never a guessed line.
+func openingLine(o Opening, w *words.Words) (string, error) {
+	var line string
+	switch o.Class {
+	case mandate.ClassMoney:
+		line = w.OpensMoney
+	case mandate.ClassDelete:
+		line = w.OpensDelete
+	case mandate.ClassIrreversible:
+		line = w.OpensIrreversible
+	default:
+		return "", fmt.Errorf("an opening of class %q, which KIFF has no words for", o.Class)
+	}
+	if o.Argument != "" {
+		line += " · " + w.OnlyWhen(o.Argument, o.Value)
+	}
+	return line, nil
+}
+
+// PurchaseLine is a grant's purchase rule in words: its mode, then each limit
+// it has, joined by " · " ("Buys: asks you each time · up to €5.00 a
+// purchase · 3 purchases a day · only in these shops: stationery shops").
+// Amounts are in the rule's currency at its ISO 4217 exponent. A mode, a
+// currency, a category or a price rule's reason with no words is an error,
+// never a guessed line: the owner signs these words.
+func PurchaseLine(p Purchase, w *words.Words) (string, error) {
+	var parts []string
+	switch p.Mode {
+	case mandate.PurchaseAskEachTime:
+		parts = append(parts, w.BuysAsks)
+	case mandate.PurchaseWithinLimits:
+		parts = append(parts, w.BuysWithin)
+	default:
+		return "", fmt.Errorf("a purchase mode %q, which KIFF has no words for", p.Mode)
+	}
+	scale, ok := currency.Exponent(p.Currency)
+	if !ok {
+		return "", fmt.Errorf("a purchase in %q, which isn't a currency KIFF knows", p.Currency)
+	}
+	if p.PerPurchase > 0 {
+		parts = append(parts, w.PerPurchase(Money(p.PerPurchase, p.Currency, scale, w)))
+	}
+	if p.PerDay > 0 {
+		parts = append(parts, w.PerDayBuys(Money(p.PerDay, p.Currency, scale, w)))
+	}
+	if p.PerDayCount > 0 {
+		parts = append(parts, w.PurchasesADay(p.PerDayCount))
+	}
+	if p.PerHour > 0 {
+		parts = append(parts, w.PurchasesAnHour(p.PerHour))
+	}
+	if p.PriceUpTo > 0 {
+		reasons, err := wordsFor(p.PriceFor, w.PriceReasons, "a price rule's reason")
+		if err != nil {
+			return "", err
+		}
+		parts = append(parts, w.PriceUpTo(Money(p.PriceUpTo, p.Currency, scale, w), reasons))
+	}
+	shops, err := wordsFor(p.Categories, w.ShopKinds, "a purchase category")
+	if err != nil {
+		return "", err
+	}
+	if shops != "" {
+		parts = append(parts, w.AtShops(shops))
+	}
+	return strings.Join(parts, " · "), nil
+}
+
+// wordsFor is each of keys in its words from m, joined by ", "; a key with no
+// words is an error.
+func wordsFor(keys []string, m map[string]string, what string) (string, error) {
+	out := make([]string, 0, len(keys))
+	for _, k := range keys {
+		v, ok := m[k]
+		if !ok {
+			return "", fmt.Errorf("%s %q, which KIFF has no words for", what, k)
+		}
+		out = append(out, v)
+	}
+	return strings.Join(out, ", "), nil
 }
 
 // EachItem is how a per-item total names what it counts apart: "for each

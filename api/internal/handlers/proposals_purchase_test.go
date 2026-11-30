@@ -10,6 +10,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"github.com/kiff/cloud/api/internal/auth"
 	"net/http"
 	"net/http/httptest"
@@ -213,9 +214,9 @@ func (f *fakeHolds) Refuse(context.Context, string, string, int, string) error {
 }
 
 // The owner's answer to a purchase hold decides its case: approve-once
-// reserves room with no within-limits ceiling (outside them is what waits
-// for the owner), reject refuses it, and a room another
-// purchase took approves nothing.
+// decides it under the Card's own limits (the Card is the ceiling in every
+// mode, the owner's fingerprint a check under it), reject refuses it, and a
+// purchase over the Card, or a room another purchase took, approves nothing.
 func TestTheOwnersAnswerDecidesThePurchase(t *testing.T) {
 	ctx := context.Background()
 	row := contractRow(t, purchase.StateHeld, time.Time{})
@@ -234,12 +235,22 @@ func TestTheOwnersAnswerDecidesThePurchase(t *testing.T) {
 		return 0
 	}
 	f := &fakeHolds{row: row}
-	if code := answer(f, "approve-once"); code != 0 || f.decided == nil || f.decided.By != purchase.ByOwner || f.decided.Limits.PerDay != 0 {
+	if code := answer(f, "approve-once"); code != 0 || f.decided == nil || f.decided.By != purchase.ByOwner || f.decided.Limits.PerDay != 20000 ||
+		len(f.decided.Limits.Categories) != 1 {
 		t.Fatalf("approve: %d %+v", code, f.decided)
 	}
 	f = &fakeHolds{row: row}
 	if code := answer(f, "reject"); code != 0 || !f.refused || f.decided != nil {
 		t.Fatalf("reject: %d", code)
+	}
+	f = &fakeHolds{row: row, decideTo: fmt.Errorf("%w: over the Card's per-purchase limit", purchase.ErrOverCard)}
+	{
+		h := &MandatesHandler{store: store, purchaseHolds: f}
+		rec := httptest.NewRecorder()
+		if !h.decidePurchase(rec, httptest.NewRequest(http.MethodPost, "/", nil), card.TenantID, "exc_1", "approve-once") || rec.Code != http.StatusConflict ||
+			!strings.Contains(rec.Body.String(), `"purchase_over_card"`) || !strings.Contains(rec.Body.String(), "over the Card's per-purchase limit. Nothing was approved: widen the Card to allow it.") {
+			t.Fatalf("over the Card: %d %s", rec.Code, rec.Body.String())
+		}
 	}
 	f = &fakeHolds{row: row, decideTo: purchase.ErrRoomTaken}
 	if code := answer(f, "approve-once"); code != http.StatusConflict {
@@ -249,6 +260,38 @@ func TestTheOwnersAnswerDecidesThePurchase(t *testing.T) {
 	other.Case.Card.ID = "card_gone"
 	if code := answer(&fakeHolds{row: other}, "approve-once"); code != http.StatusConflict {
 		t.Fatalf("no Card in force: %d", code)
+	}
+}
+
+// A case doesn't carry the grant that opened it, so on a Card with two buying
+// grants in its currency the owner's approval is checked against the narrowest
+// of each limit, never the wider grant's: a taf that buys at two shops, €5 a
+// purchase at one and €50 at the other, never gets the €50 rule on the €5
+// shop's purchase. A limit one grant sets and the other lacks is kept.
+func TestTheOwnersAnswerOnTwoBuyingGrantsTakesTheNarrowestLimits(t *testing.T) {
+	ctx := context.Background()
+	row := contractRow(t, purchase.StateHeld, time.Time{})
+	store := mandate.NewMemoryStore()
+	card := spendMandateForPurchase(row.Case.Card.ID)
+	card.Grants[0].Purchase = &mandate.PurchaseRule{Mode: mandate.PurchaseAskEachTime, Currency: "EUR", PerPurchase: 5000, PerDay: 20000, PerDayCount: 5,
+		Categories: []string{"stationery_office_supplies_printing_and_writing_paper", "book_stores"}}
+	card.Grants = append(card.Grants, mandate.Grant{Action: "issue_card_2", Opens: []mandate.Opening{{Class: "money"}},
+		Purchase: &mandate.PurchaseRule{Mode: mandate.PurchaseAskEachTime, Currency: "EUR", PerPurchase: 500, PerHour: 2, PerDayCount: 3,
+			Categories: []string{"stationery_office_supplies_printing_and_writing_paper"}}},
+		mandate.Grant{Action: "issue_card_usd", Opens: []mandate.Opening{{Class: "money"}},
+			Purchase: &mandate.PurchaseRule{Mode: mandate.PurchaseAskEachTime, Currency: "USD", PerPurchase: 1, Categories: []string{"book_stores"}}})
+	if err := store.Issue(ctx, card, "owner"); err != nil {
+		t.Fatal(err)
+	}
+	f := &fakeHolds{row: row}
+	h := &MandatesHandler{store: store, purchaseHolds: f}
+	if h.decidePurchase(httptest.NewRecorder(), httptest.NewRequest(http.MethodPost, "/", nil), card.TenantID, "exc_1", "approve-once") || f.decided == nil {
+		t.Fatal("not decided")
+	}
+	l := f.decided.Limits
+	if l.PerPurchase != 500 || l.PerDay != 20000 || l.PerHourCount != 2 || l.PerDayCount != 3 ||
+		len(l.Categories) != 1 || l.Categories[0] != "stationery_office_supplies_printing_and_writing_paper" {
+		t.Fatalf("the owner's approval checked against %+v", l)
 	}
 }
 

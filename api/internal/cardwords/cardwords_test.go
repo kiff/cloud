@@ -298,3 +298,67 @@ func TestAnAmountReadsBackInEveryLanguage(t *testing.T) {
 		}
 	}
 }
+
+// A grant's openings and purchase rule are worded on the Card the owner signs,
+// in every language: run 1's Card (each purchase asked, at most €5 and 3 a
+// day, in stationery shops) reads word for word as its translators wrote it. A
+// mode, currency, category or price reason with no words is an error, never a
+// guessed line.
+func TestAPurchaseRuleIsWorded(t *testing.T) {
+	c := Card{Grants: []Grant{{Action: "browse_pay_vqdf", Title: "Pay a checkout",
+		Opens:    []Opening{{Class: "money"}},
+		Purchase: &Purchase{Mode: "ask_each_time", Currency: "EUR", PerPurchase: 500, PerDayCount: 3, Categories: []string{"stationery_stores_office_and_school_supply_stores"}}}},
+		Aggregates: []Aggregate{{Quantity: "count", Limit: 10000, Window: "calendar_day"}}}
+	want := map[words.Lang][2]string{
+		words.EN: {"May move money", "Buys: asks you each time · up to €5 a purchase · 3 purchases a day · only these kinds of shop: stationery shops"},
+		words.DE: {"Darf Geld bewegen", "Kauft: fragt dich jedes Mal · bis 5\u00a0€ pro Kauf · 3 Käufe pro Tag · nur diese Geschäftsarten: Schreibwarenläden"},
+		words.FR: {"Peut déplacer de l'argent", "Achats : votre accord est demandé à chaque fois · jusqu'à 5\u00a0€ par achat · 3 achats par jour · uniquement ces types de commerce : papeteries"},
+		words.ES: {"Puede mover dinero", "Compras: te pregunta cada vez · hasta 5\u00a0€ por compra · 3 compras al día · solo estos tipos de comercio: papelerías"},
+		words.IT: {"Può spostare denaro", "Acquisti: ti chiede ogni volta · fino a 5\u00a0€ per acquisto · 3 acquisti al giorno · solo questi tipi di negozio: cartolerie"},
+		words.PT: {"Pode movimentar dinheiro", "Compras: pergunta-lhe sempre · até 5\u00a0€ por compra · 3 compras por dia · só estes tipos de loja: papelarias"},
+		words.NL: {"Mag geld verplaatsen", "Aankopen: vraagt het je elke keer · tot €\u00a05 per aankoop · 3 aankopen per dag · alleen deze soorten winkels: kantoorboekhandels"},
+		words.PL: {"Może przesyłać pieniądze", "Zakupy: pyta Cię za każdym razem · do 5\u00a0€ za zakup · 3 zakupy dziennie · tylko te rodzaje sklepów: sklepy papiernicze"},
+	}
+	for lang, w := range want {
+		lines, err := Lines(c, Alike(c.Grants), words.Of(lang))
+		if err != nil {
+			t.Fatalf("%s: %v", lang, err)
+		}
+		if len(lines) != 4 || lines[1] != w[0] || lines[2] != w[1] {
+			t.Errorf("%s: %q", lang, lines)
+		}
+	}
+	// Within limits, every limit, a price rule, and an opening scoped to a value.
+	full := Purchase{Mode: "within_limits", Currency: "EUR", PerPurchase: 5000, PerDay: 20000, PerHour: 2, PerDayCount: 5,
+		Categories: []string{"book_stores", "electronics_stores"}, PriceUpTo: 200, PriceFor: []string{"shipping", "tax"}}
+	if got, err := PurchaseLine(full, words.Of(words.EN)); err != nil || got != "Buys within these limits without asking you · up to €50 a purchase · up to €200 a day · 5 purchases a day · "+
+		"2 purchases in any hour · may cost up to €2 more than shown, for shipping, tax · only these kinds of shop: bookshops, electronics shops" {
+		t.Errorf("within limits: %q %v", got, err)
+	}
+	if got, err := PurchaseLine(Purchase{Mode: "ask_each_time", Currency: "EUR", PerDayCount: 22, Categories: []string{"book_stores"}}, words.Of(words.PL)); err != nil || !strings.Contains(got, "22 zakupy dziennie") {
+		t.Errorf("pl, 22: %q %v", got, err)
+	}
+	if got, err := PurchaseLine(Purchase{Mode: "ask_each_time", Currency: "EUR", PerDayCount: 12, Categories: []string{"book_stores"}}, words.Of(words.PL)); err != nil || !strings.Contains(got, "12 zakupów dziennie") {
+		t.Errorf("pl, 12: %q %v", got, err)
+	}
+	scoped := Card{Grants: []Grant{{Action: "change_client_invoice_status", Opens: []Opening{{Class: "irreversible", Argument: "status", Value: "finalize"}}}}}
+	if lines, err := Lines(scoped, nil, words.Of(words.EN)); err != nil || lines[1] != "May do what can't be undone · only when status is finalize" {
+		t.Errorf("a scoped opening: %q %v", lines, err)
+	}
+	for _, bad := range []Purchase{
+		{Mode: "sometimes", Currency: "EUR", Categories: []string{"book_stores"}},
+		{Mode: "ask_each_time", Currency: "XXQ", Categories: []string{"book_stores"}},
+		{Mode: "ask_each_time", Currency: "EUR", Categories: []string{"casinos"}},
+		{Mode: "ask_each_time", Currency: "EUR", Categories: []string{"book_stores"}, PriceUpTo: 100, PriceFor: []string{"tips"}},
+	} {
+		if got, err := PurchaseLine(bad, words.Of(words.EN)); err == nil {
+			t.Errorf("worded %+v as %q", bad, got)
+		}
+		if _, err := Lines(Card{Grants: []Grant{{Action: "pay", Purchase: &bad}}}, nil, words.Of(words.EN)); err == nil {
+			t.Errorf("a Card with %+v has lines", bad)
+		}
+	}
+	if _, err := Lines(Card{Grants: []Grant{{Action: "pay", Opens: []Opening{{Class: "everything"}}}}}, nil, words.Of(words.EN)); err == nil {
+		t.Error("an opening with no words has lines")
+	}
+}
