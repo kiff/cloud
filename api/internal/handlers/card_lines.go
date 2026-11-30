@@ -90,6 +90,24 @@ func withLines(cards []map[string]any, w *words.Words) {
 	}
 }
 
+// withInForceLines puts "lines" on a Card in force (mandateView), read as
+// its JSON reads, the way a draft's Card is: the view holds typed values, and
+// the words read the shape the owner's apps receive.
+func withInForceLines(v map[string]any, w *words.Words) {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return
+	}
+	var shown map[string]any
+	if json.Unmarshal(b, &shown) != nil {
+		return
+	}
+	withOwnLines(shown, w)
+	if lines, ok := shown["lines"]; ok {
+		v["lines"] = lines
+	}
+}
+
 // withOwnLines puts "lines" on one Card's terms, read on their own.
 func withOwnLines(shown map[string]any, w *words.Words) {
 	c := shownCard(shown)
