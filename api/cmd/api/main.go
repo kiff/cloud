@@ -93,6 +93,7 @@ import (
 	"github.com/kiff/cloud/api/internal/settle"
 	"github.com/kiff/cloud/api/internal/stream"
 	"github.com/kiff/cloud/api/internal/support"
+	"github.com/kiff/cloud/api/internal/switches"
 	"github.com/kiff/cloud/api/internal/tenant"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 	"github.com/kiff/cloud/api/internal/usage"
@@ -2146,6 +2147,10 @@ func newRouter(deps routerDeps) http.Handler {
 						handlers.WithProposalsPurchaseTenants(tenants), handlers.WithProposalsPurchaseCountry(func(ctx context.Context, tenant string) (purchase.Availability, error) {
 							return store.Availability(ctx, tenant, tenants)
 						}))
+					// The kill switches: purchases switched off, or unread, start none.
+					if sw := switchStore(deps); sw != nil {
+						propOpts = append(propOpts, handlers.WithProposalsSwitches(&switches.Reader{Store: sw}))
+					}
 				}
 			}
 		}
@@ -2379,6 +2384,12 @@ func newRouter(deps routerDeps) http.Handler {
 		opsRuns = deps.meter
 	}
 	opsOpts = append(opsOpts, handlers.WithOpsAccounts(deps.apiKeyStore, opsRuns))
+	// The kill switches: operators list and flip them (audited), and every
+	// signed-in caller reads them (GET /v1/switches).
+	if sw := switchStore(deps); sw != nil && deps.operatorAudit != nil {
+		opsOpts = append(opsOpts, handlers.WithOpsSwitches(sw))
+		handlers.Switches{Store: sw}.Register(authed)
+	}
 	// The integration proofs' monitoring page and replay. The events'
 	// reader (the private reports bucket) isn't wired yet, so the replay
 	// shows each run's summary and checks.
@@ -4240,6 +4251,19 @@ func purchaseAvailability(deps routerDeps) handlers.PurchaseAvailability {
 	return func(ctx context.Context, tenant string) (purchase.Availability, error) {
 		return store.Availability(ctx, tenant, tenants)
 	}
+}
+
+// switchStore is the kill switches' store, its table applied (idempotent),
+// or nil without Postgres or when the table can't be applied (logged).
+func switchStore(deps routerDeps) switches.Store {
+	if deps.pool == nil {
+		return nil
+	}
+	if err := switches.ApplySchema(context.Background(), deps.pool); err != nil {
+		deps.logger.Error("switches: schema", slog.String("err", err.Error()))
+		return nil
+	}
+	return switches.PostgresStore{Pool: deps.pool}
 }
 
 // mandatesPurchaseHolds binds a purchase hold's answer to its case, with
