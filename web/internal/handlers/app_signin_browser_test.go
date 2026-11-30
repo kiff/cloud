@@ -32,10 +32,14 @@ import (
 // starts signed in; signOut with no callback leaves for the after-sign-out page, the site's home, and with a callback
 // stays; the form signs the person in and goes to its forceRedirectUrl; the callback page reads the session's token.
 // The pages, the callback and the request's checks are the web's own. It runs where a Chrome is found
-// (findChrome: KIFF_TEST_CHROME, else a Chrome installed) and is skipped elsewhere.
+// (findChrome: KIFF_TEST_CHROME, else a Chrome installed); on CI a missing Chrome fails it, and elsewhere it's skipped.
 func TestAppSignInInABrowserWithALeftoverProviderSessionComesBackToTheApp(t *testing.T) {
 	chrome := findChrome()
 	if chrome == "" {
+		// On CI (its runners have a Chrome) it must run, never pass by skipping.
+		if os.Getenv("CI") != "" {
+			t.Fatal("no Chrome on CI: the app sign-in's browser test must run there")
+		}
 		t.Skip("no Chrome: set KIFF_TEST_CHROME to run the app sign-in in a browser")
 	}
 
