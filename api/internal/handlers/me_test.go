@@ -417,7 +417,7 @@ func TestMe_SaysWhetherCardsThatBuyAreAvailable(t *testing.T) {
 		want map[string]any
 	}{
 		"a business in France":      {a: purchase.Availability{Available: true, Country: "FR"}, want: map[string]any{"available": true}},
-		"a business in Switzerland": {a: purchase.Availability{Country: "CH", Why: purchase.WhyCountryNotServed}, want: map[string]any{"available": false, "words": "Cards that buy aren't available for businesses in Switzerland yet."}},
+		"a business in Switzerland": {a: purchase.Availability{Country: "CH", Why: purchase.WhyCountryNotServed}, want: map[string]any{"available": false, "words": "Cards that buy aren't available yet for your business's country (Switzerland)."}},
 		"a country not known yet":   {a: purchase.Availability{Why: purchase.WhyCountryUnknown}, want: map[string]any{"available": false, "words": "Cards that buy aren't available for this account yet."}},
 		"KIFF couldn't read it":     {err: errors.New("down"), want: map[string]any{"available": false, "words": "Cards that buy aren't available for this account yet."}},
 	} {

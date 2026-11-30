@@ -82,15 +82,17 @@ func (s *Store) Availability(ctx context.Context, tenant string, on Tenants) (Av
 }
 
 // SetAccountCountry records the business's country, as the issuer verified
-// it, for the tenant whose connected account is account. An account no tenant
-// has is ignored, and so is anything but a two-letter code. It says whether a
+// it, for the tenant whose connected account is account, from the issuer's
+// event created at (unix seconds): never over a country an event created
+// later gave, since events can arrive out of order. An account no tenant has
+// is ignored, and so is anything but a two-letter code. It says whether a
 // tenant's was recorded.
-func (s *Store) SetAccountCountry(ctx context.Context, account, country string) (bool, error) {
+func (s *Store) SetAccountCountry(ctx context.Context, account, country string, at int64) (bool, error) {
 	country = strings.ToUpper(strings.TrimSpace(country))
-	if account == "" || account == PlatformAccount || len(country) != 2 || strings.Trim(country, "ABCDEFGHIJKLMNOPQRSTUVWXYZ") != "" {
+	if account == "" || account == PlatformAccount || at <= 0 || len(country) != 2 || strings.Trim(country, "ABCDEFGHIJKLMNOPQRSTUVWXYZ") != "" {
 		return false, nil
 	}
-	tag, err := s.Pool.Exec(ctx, `UPDATE purchase.accounts SET country = $2 WHERE account = $1`, account, country)
+	tag, err := s.Pool.Exec(ctx, `UPDATE purchase.accounts SET country = $2, country_at = $3 WHERE account = $1 AND country_at <= $3`, account, country, at)
 	if err != nil {
 		return false, err
 	}
@@ -104,7 +106,7 @@ func AvailabilityWords(a Availability, lang string) string {
 		return ""
 	}
 	if a.Why == WhyCountryNotServed {
-		return "Cards that buy aren't available for businesses in " + CountryName(a.Country, lang) + " yet."
+		return "Cards that buy aren't available yet for your business's country (" + CountryName(a.Country, lang) + ")."
 	}
 	return "Cards that buy aren't available for this account yet."
 }

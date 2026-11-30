@@ -339,7 +339,8 @@ func (s *Store) SetAccount(ctx context.Context, tenant, account string) error {
 	// Another connected account for the tenant is another business, whose country isn't known yet.
 	_, err := s.Pool.Exec(ctx, `INSERT INTO purchase.accounts (tenant_id, account) VALUES ($1, $2)
 		ON CONFLICT (tenant_id) DO UPDATE SET account = EXCLUDED.account,
-		country = CASE WHEN purchase.accounts.account = EXCLUDED.account THEN purchase.accounts.country ELSE '' END`, tenant, account)
+		country = CASE WHEN purchase.accounts.account = EXCLUDED.account THEN purchase.accounts.country ELSE '' END,
+		country_at = CASE WHEN purchase.accounts.account = EXCLUDED.account THEN purchase.accounts.country_at ELSE 0 END`, tenant, account)
 	return err
 }
 
@@ -374,12 +375,14 @@ func (s *Store) KeepAccounts(ctx context.Context, keep []string) (int64, error) 
 
 // accountUpdated records a connected account's country, as the issuer
 // verified it, from its account.updated (the Connect webhook): only the
-// account's own event (its top-level account is the object's id), once. An
-// account no tenant has is acknowledged and ignored.
+// account's own event (its top-level account is the object's id), once, and
+// never one created before the country kept (events can arrive out of order).
+// An account no tenant has is acknowledged and ignored.
 func (h *Webhook) accountUpdated(w http.ResponseWriter, r *http.Request, body []byte) {
 	var ev struct {
 		ID      string `json:"id"`
 		Account string `json:"account"`
+		Created int64  `json:"created"`
 		Data    struct {
 			Object struct {
 				ID      string `json:"id"`
@@ -387,7 +390,7 @@ func (h *Webhook) accountUpdated(w http.ResponseWriter, r *http.Request, body []
 			} `json:"object"`
 		} `json:"data"`
 	}
-	if err := json.Unmarshal(body, &ev); err != nil || ev.ID == "" || ev.Account == "" || ev.Data.Object.ID != ev.Account {
+	if err := json.Unmarshal(body, &ev); err != nil || ev.ID == "" || ev.Account == "" || ev.Data.Object.ID != ev.Account || ev.Created <= 0 {
 		http.Error(w, "not a connected account's own update", http.StatusBadRequest)
 		return
 	}
@@ -398,7 +401,7 @@ func (h *Webhook) accountUpdated(w http.ResponseWriter, r *http.Request, body []
 		w.WriteHeader(http.StatusOK)
 		return
 	}
-	recorded, err := h.Store.SetAccountCountry(r.Context(), ev.Account, ev.Data.Object.Country)
+	recorded, err := h.Store.SetAccountCountry(r.Context(), ev.Account, ev.Data.Object.Country, ev.Created)
 	if err != nil {
 		http.Error(w, "the country wasn't recorded", http.StatusInternalServerError)
 		return

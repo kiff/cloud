@@ -106,7 +106,7 @@ func TestACardThatBuysIsRefusedWhereCardsThatBuyArentOffered(t *testing.T) {
 		msg, _ := out["error"].(string)
 		return code, msg
 	}
-	if code, msg := submit(buys); code != http.StatusBadRequest || msg != "card 0: browse_pay_vqdf's purchase rule: Cards that buy aren't available for businesses in United States yet." {
+	if code, msg := submit(buys); code != http.StatusBadRequest || msg != "card 0: browse_pay_vqdf's purchase rule: Cards that buy aren't available yet for your business's country (United States)." {
 		t.Fatalf("a business in the US: %d %s", code, msg)
 	}
 	if len(asked) != 1 || asked[0] == "" {

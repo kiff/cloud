@@ -233,3 +233,5 @@ ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS livemode BOOLEAN NOT NULL DE
 -- The business's country, as the issuer verified it (its account.updated), for the Cards-that-buy gate (country.go).
 -- Empty until the issuer says; reset when a tenant's connected account changes.
 ALTER TABLE purchase.accounts ADD COLUMN IF NOT EXISTS country TEXT NOT NULL DEFAULT '';
+-- When the issuer's event that gave the country was created (unix seconds): an older account.updated never replaces it.
+ALTER TABLE purchase.accounts ADD COLUMN IF NOT EXISTS country_at BIGINT NOT NULL DEFAULT 0;

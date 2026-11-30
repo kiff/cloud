@@ -266,7 +266,7 @@ func TestAPayOpensItsCaseFromTheCheckout(t *testing.T) {
 		reason string
 		says   string
 	}{
-		"a business in the US":    {a: purchase.Availability{Country: "US", Why: purchase.WhyCountryNotServed}, reason: reasonPurchaseCountry, says: "Cards that buy aren't available for businesses in United States yet; nothing was bought"},
+		"a business in the US":    {a: purchase.Availability{Country: "US", Why: purchase.WhyCountryNotServed}, reason: reasonPurchaseCountry, says: "Cards that buy aren't available yet for your business's country (United States); nothing was bought"},
 		"a country not known yet": {a: purchase.Availability{Why: purchase.WhyCountryUnknown}, reason: reasonPurchaseCountry, says: "Cards that buy aren't available for this account yet; nothing was bought"},
 		"KIFF couldn't read it":   {err: errors.New("down"), reason: reasonPurchaseCase, says: "KIFF couldn't read where this business is; nothing was bought"},
 	} {

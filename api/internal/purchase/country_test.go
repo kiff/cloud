@@ -10,8 +10,12 @@ import (
 )
 
 func accountEvent(id, account, object, country string, live bool) string {
-	return fmt.Sprintf(`{"id":%q,"type":"account.updated","livemode":%t,"account":%q,"data":{"object":{"id":%q,"object":"account","country":%q}}}`,
-		id, live, account, object, country)
+	return accountEventAt(id, account, object, country, live, 1_800_000_000)
+}
+
+func accountEventAt(id, account, object, country string, live bool, created int64) string {
+	return fmt.Sprintf(`{"id":%q,"type":"account.updated","livemode":%t,"created":%d,"account":%q,"data":{"object":{"id":%q,"object":"account","country":%q}}}`,
+		id, live, created, account, object, country)
 }
 
 // Invariant: Cards that buy only for a business the issuer verified is in the EEA, the UK or Gibraltar
@@ -52,8 +56,11 @@ func TestCardsThatBuyFollowTheBusinessCountryTheIssuerVerified(t *testing.T) {
 	if code := call(accountEvent("evt_stranger", "acct_stranger", "acct_stranger", "US", false)); code != http.StatusOK {
 		t.Fatalf("an account no tenant has: %d", code)
 	}
-	if ok, _ := s.SetAccountCountry(ctx, "acct_new", "U5"); ok {
+	if ok, _ := s.SetAccountCountry(ctx, "acct_new", "U5", 1_800_000_000); ok {
 		t.Fatal("not a country code: recorded")
+	}
+	if code := call(accountEventAt("evt_nocreated", "acct_new", "acct_new", "US", false, 0)); code != http.StatusBadRequest {
+		t.Fatalf("an event that doesn't say when it was created: %d", code)
 	}
 
 	want := map[string]Availability{
@@ -75,6 +82,19 @@ func TestCardsThatBuyFollowTheBusinessCountryTheIssuerVerified(t *testing.T) {
 		if a, err := live.Availability(ctx, tenant, on); err != nil || a != w {
 			t.Errorf("live phase, %s: %+v %v, want %+v", tenant, a, err, w)
 		}
+	}
+	// Events arrive out of order: one created before the country kept never replaces it; a later one does.
+	if code := call(accountEventAt("evt_us_old", "acct_us", "acct_us", "FR", false, 1_700_000_000)); code != http.StatusOK {
+		t.Fatalf("an older account.updated: %d", code)
+	}
+	if a, _ := s.Availability(ctx, "t_us", on); a.Country != "US" {
+		t.Fatalf("an older event replaced the country: %+v", a)
+	}
+	if code := call(accountEventAt("evt_us_new", "acct_us", "acct_us", "IE", false, 1_800_000_100)); code != http.StatusOK {
+		t.Fatalf("a later account.updated: %d", code)
+	}
+	if a, _ := s.Availability(ctx, "t_us", on); a != (Availability{Available: true, Country: "IE"}) {
+		t.Fatalf("a later event wasn't read: %+v", a)
 	}
 	// A replayed event changes nothing; another connected account for the tenant is another business, country unknown.
 	if _, err := s.Pool.Exec(ctx, `UPDATE purchase.accounts SET country = 'DE' WHERE tenant_id = 't_fr'`); err != nil {
@@ -113,7 +133,7 @@ func TestTheServedCountriesAreTheEEATheUKAndGibraltar(t *testing.T) {
 			t.Errorf("%q is served", c)
 		}
 	}
-	if w := AvailabilityWords(Availability{Country: "US", Why: WhyCountryNotServed}, "en"); w != "Cards that buy aren't available for businesses in United States yet." {
+	if w := AvailabilityWords(Availability{Country: "US", Why: WhyCountryNotServed}, "en"); w != "Cards that buy aren't available yet for your business's country (United States)." {
 		t.Fatalf("%q", w)
 	}
 	if w := AvailabilityWords(Availability{Why: WhyCountryUnknown}, "en"); w != "Cards that buy aren't available for this account yet." {

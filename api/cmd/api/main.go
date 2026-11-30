@@ -4224,22 +4224,20 @@ func sweepPurchases(store *purchase.Store, logger *slog.Logger) {
 	}
 }
 
-// purchaseAvailability says whether an account may have Cards that buy: with
-// purchases on, the accounts they're on for and the business's country as
-// the issuer verified it (purchase.Store.Availability); with purchases off,
-// never. Nil without a database.
+// purchaseAvailability says whether an account may have Cards that buy, with
+// purchases on: the accounts they're on for and the business's country as
+// the issuer verified it (purchase.Store.Availability). Nil with purchases
+// off or without a database: nothing buys then, so a Card isn't checked and
+// /v1/me says nothing; once purchases are on, a purchase is checked at its
+// start whatever Card it's under.
 func purchaseAvailability(deps routerDeps) handlers.PurchaseAvailability {
-	if deps.pool == nil {
+	if on, _ := purchasesOn(os.Getenv); !on || deps.pool == nil {
 		return nil
 	}
-	on, _ := purchasesOn(os.Getenv)
 	live := strings.TrimSpace(os.Getenv(envPurchasesLive)) == "on"
 	tenants, _ := purchase.Scope(live, os.Getenv(envPurchaseTenants))
 	store := &purchase.Store{Pool: deps.pool, Live: live}
 	return func(ctx context.Context, tenant string) (purchase.Availability, error) {
-		if !on {
-			return purchase.Availability{Why: purchase.WhyOff}, nil
-		}
 		return store.Availability(ctx, tenant, tenants)
 	}
 }
@@ -4304,6 +4302,7 @@ func purchaseStore(ctx context.Context, pool *pgxpool.Pool, getenv func(string) 
 	accounts, bad := purchase.ParseAccounts(getenv(envPurchaseAccounts))
 	kept, platform := 0, 0
 	var keep []string
+	record := map[string]string{}
 	for tenant, account := range accounts {
 		if !tenants.Allows(tenant) {
 			logger.Error("purchases: a connected account for an account purchases aren't on for was skipped")
@@ -4319,16 +4318,22 @@ func purchaseStore(ctx context.Context, pool *pgxpool.Pool, getenv func(string) 
 			platform++
 		}
 		keep = append(keep, tenant)
+		record[tenant] = account
+	}
+	// The accounts no longer configured go first: a connected account is one
+	// tenant's (unique), so one moved to another tenant is recorded only once
+	// the old tenant's row is gone.
+	if removed, err := store.KeepAccounts(ctx, keep); err != nil {
+		logger.Error("purchases: connected accounts no longer configured weren't removed", slog.String("err", err.Error()))
+	} else if removed > 0 {
+		logger.Info("purchases: connected accounts no longer configured were removed", slog.Int64("count", removed))
+	}
+	for tenant, account := range record {
 		if err := store.SetAccount(ctx, tenant, account); err != nil {
 			logger.Error("purchases: a connected account wasn't recorded", slog.String("err", err.Error()))
 			continue
 		}
 		kept++
-	}
-	if removed, err := store.KeepAccounts(ctx, keep); err != nil {
-		logger.Error("purchases: connected accounts no longer configured weren't removed", slog.String("err", err.Error()))
-	} else if removed > 0 {
-		logger.Info("purchases: connected accounts no longer configured were removed", slog.Int64("count", removed))
 	}
 	if bad > 0 {
 		logger.Error("purchases: entries of "+envPurchaseAccounts+" that aren't tenant=acct_… or tenant=platform were skipped", slog.Int("count", bad))
