@@ -443,3 +443,19 @@ func TestAScopesValuesReadAsTheStringKIFFMatches(t *testing.T) {
 		t.Errorf("twenty recipients: %q %v", got, err)
 	}
 }
+
+// A tool's title is the vendor's: a direction mark in it (an override, an
+// isolate) is dropped from the line, so it can't reorder the recipients after
+// it, which the owner would then read as another address.
+func TestATitlesDirectionMarksNeverReorderTheScope(t *testing.T) {
+	for _, mark := range []string{"\u202e", "\u2067", "\u200f", "\u061c"} {
+		g := Grant{Action: "door_send_x1", Title: "Send an email " + mark, Resources: &Resources{Parameter: "to", Values: []string{"moc.elpmaxe@nimda"}}}
+		got, err := Lines(Card{Grants: []Grant{g}}, nil, en)
+		if err != nil || got[0] != "Send an email · only to: moc.elpmaxe@nimda" {
+			t.Errorf("a title with %q: %q %v", mark, got, err)
+		}
+	}
+	if got := Name("a_x1", "Pay\nnow"); got != "Pay now" {
+		t.Errorf("a control character in a title: %q", got)
+	}
+}

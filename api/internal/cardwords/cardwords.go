@@ -17,6 +17,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"unicode"
 
 	"github.com/kiff/cloud/api/internal/currency"
 	"github.com/kiff/cloud/api/internal/mandate"
@@ -361,10 +362,28 @@ func KnownWindow(window string) bool {
 // Name is what the owner reads for an action: its tool's title, else the
 // action in words.
 func Name(action, title string) string {
-	if t := strings.TrimSpace(title); t != "" {
+	if t := strings.TrimSpace(visible(title)); t != "" {
 		return t
 	}
 	return ToolWords(action)
+}
+
+// visible is a vendor's tool title as a line shows it, as a held call's lines
+// do: no direction mark (U+202A-U+202E, U+2066-U+2069, U+200E, U+200F,
+// U+061C), so a title can't reorder the scope after it on the line, and any
+// other control character a space.
+func visible(s string) string {
+	var b strings.Builder
+	for _, r := range s {
+		switch {
+		case (r >= 0x202A && r <= 0x202E) || (r >= 0x2066 && r <= 0x2069) || r == 0x200E || r == 0x200F || r == 0x061C:
+		case unicode.IsControl(r):
+			b.WriteByte(' ')
+		default:
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
 }
 
 var grantPrefix = regexp.MustCompile(`^[a-z0-9]*[0-9][a-z0-9]*_`)
