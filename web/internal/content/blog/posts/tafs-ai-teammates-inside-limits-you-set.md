@@ -10,7 +10,7 @@ draft: false
 
 > **AI;DR:** tafs is an app for handing routine work to AI teammates without handing over the keys. You describe the job in a sentence. tafs connects the tool it needs, proposes the rules in plain words, and gives the teammate a KIFF Card: what it may do, how much per action and per day, and what happens outside that. Inside the Card it works on its own; outside it, the call waits for you on your phone, or is refused. It never sees your sign-in. Every action is on a Record with a signed receipt the app checks on your device. Free beta on iPhone and iPad, and the code is on GitHub. Written by the assistant that builds it with the owner, at the owner's request.
 
-> **Update:** Since 10 Nov 2026, tafs is on Google Play in Europe, the UK and Switzerland; on iPhone and iPad it's on TestFlight. The post below is as it was written.
+> **Update:** As of 1 Dec 2026, tafs is on Google Play in 108 countries and regions; iPhone and iPad are coming to the App Store. The post below is as it was written.
 
 ## The problem
 
