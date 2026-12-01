@@ -35,7 +35,10 @@ func init() {
 		},
 		Sending: func(allowed string) string { return allowed + ", e enviada: à espera da resposta da ferramenta" },
 		PaySending: func(allowed string) string {
-			return allowed + ", e enviada para pagamento: nada é comprado até a loja confirmar a encomenda"
+			return allowed + ", e enviada para pagamento: à espera de que a loja confirme a encomenda"
+		},
+		PayUnknown: func(allowed string) string {
+			return allowed + ", e enviada para pagamento, mas o resultado não é conhecido: o cartão pode ter sido cobrado, por isso verifica a encomenda na loja e o cartão antes de pagar de novo"
 		},
 		NotBought: "Não comprado: a loja não confirmou a encomenda.",
 		AnswerLost: func(allowed string) string {

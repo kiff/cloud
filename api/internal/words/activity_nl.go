@@ -37,7 +37,10 @@ func init() {
 		},
 		Sending: func(allowed string) string { return allowed + ", en verzonden: wacht op het antwoord van de tool" },
 		PaySending: func(allowed string) string {
-			return allowed + ", en verzonden voor betaling: er is niets gekocht tot de winkel de bestelling bevestigt"
+			return allowed + ", en verzonden voor betaling: wacht tot de winkel de bestelling bevestigt"
+		},
+		PayUnknown: func(allowed string) string {
+			return allowed + ", en verzonden voor betaling, maar de uitkomst is onbekend: de kaart is misschien belast, dus controleer de bestelling bij de winkel en de kaart voordat je opnieuw betaalt"
 		},
 		NotBought: "Niet gekocht: de winkel heeft de bestelling niet bevestigd.",
 		AnswerLost: func(allowed string) string {

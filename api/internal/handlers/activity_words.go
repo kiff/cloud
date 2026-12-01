@@ -134,6 +134,9 @@ func callExecuted(row *proposals.CallRow, w *words.Words) (kind, detail string) 
 		}
 		return "sending", w.Sending(allowed)
 	case tooloutcome.Unknown:
+		if row.ToolOutcome.Code == purchase.CodePurchase {
+			return "unknown", w.PayUnknown(allowed)
+		}
 		return "unknown", w.AnswerLost(allowed)
 	}
 	return "unknown", w.NotRecorded(allowed)

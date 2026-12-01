@@ -37,7 +37,10 @@ func init() {
 		},
 		Sending: func(allowed string) string { return allowed + ", et envoyé : en attente de la réponse de l'outil" },
 		PaySending: func(allowed string) string {
-			return allowed + ", et envoyé pour paiement : rien n'est acheté tant que la boutique n'a pas confirmé la commande"
+			return allowed + ", et envoyé pour paiement : en attente de la confirmation de la commande par la boutique"
+		},
+		PayUnknown: func(allowed string) string {
+			return allowed + ", et envoyé pour paiement, mais son issue est inconnue : la carte a peut-être été débitée, vérifie la commande auprès de la boutique et la carte avant de payer à nouveau"
 		},
 		NotBought: "Pas acheté : la boutique n'a pas confirmé la commande.",
 		AnswerLost: func(allowed string) string {

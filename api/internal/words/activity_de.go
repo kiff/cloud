@@ -37,7 +37,10 @@ func init() {
 		},
 		Sending: func(allowed string) string { return allowed + ", und gesendet: wartet auf die Antwort des Tools" },
 		PaySending: func(allowed string) string {
-			return allowed + ", und zur Zahlung gesendet: gekauft ist erst, wenn der Shop die Bestellung bestätigt"
+			return allowed + ", und zur Zahlung gesendet: wartet darauf, dass der Shop die Bestellung bestätigt"
+		},
+		PayUnknown: func(allowed string) string {
+			return allowed + ", und zur Zahlung gesendet, aber das Ergebnis ist unbekannt: Die Karte wurde vielleicht belastet, also prüfe die Bestellung beim Shop und die Karte, bevor du noch einmal zahlst"
 		},
 		NotBought: "Nicht gekauft: Der Shop hat die Bestellung nicht bestätigt.",
 		AnswerLost: func(allowed string) string {

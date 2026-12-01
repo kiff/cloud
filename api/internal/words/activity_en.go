@@ -36,7 +36,10 @@ func init() {
 		},
 		Sending: func(allowed string) string { return allowed + ", and sent: waiting for the tool's answer" },
 		PaySending: func(allowed string) string {
-			return allowed + ", and sent for payment: nothing is bought until the shop confirms the order"
+			return allowed + ", and sent for payment: waiting for the shop to confirm the order"
+		},
+		PayUnknown: func(allowed string) string {
+			return allowed + ", and sent for payment, but its outcome isn't known: the card may have been charged, so check the shop's order and the card before paying again"
 		},
 		NotBought: "Not bought: the shop didn't confirm the order.",
 		AnswerLost: func(allowed string) string {

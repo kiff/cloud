@@ -34,8 +34,10 @@ type Activity struct {
 	NotSentToTool     func(allowed, why string) string
 	Sending           func(allowed string) string
 	// PaySending: a pay handed over to buy, whose purchase hasn't ended;
-	// NotBought: one whose purchase ended with nothing bought.
+	// PayUnknown: one whose purchase can't tell whether the card was
+	// charged; NotBought: one whose purchase ended with nothing bought.
 	PaySending func(allowed string) string
+	PayUnknown func(allowed string) string
 	NotBought  string
 	AnswerLost func(allowed string) string
 	// FoundAtVendor: its outcome wasn't known, and the profile's status
