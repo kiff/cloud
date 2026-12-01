@@ -1,0 +1,215 @@
+package purchase
+
+import (
+	"context"
+	"encoding/json"
+	"sort"
+
+	"github.com/kiff/cloud/api/internal/tooloutcome"
+)
+
+// A pay that executes a purchase case is handed over: planque's pay task acts
+// on it after the call returns, so the gateway records the call done once the
+// hand-over is taken, before anything is bought. Read as the gateway records
+// it, the owner's line said "approved by you, done" for a pay whose order was
+// never placed (1 Dec, a test purchase). PayOutcomes reads such a call as its
+// case says instead: sending while it's approved or executing, unknown while
+// the case can't tell whether the card was charged (never "nothing bought"),
+// done once it's bought, and not bought, by the purchase, when it ended with
+// nothing bought.
+
+// RefusedByPurchase is the RefusedBy of a pay whose case ended with nothing
+// bought; its Code is the case's outcome (OutcomeNotOrdered). CodePurchase is
+// the Code of a pay that's sending while its case hasn't ended.
+const (
+	RefusedByPurchase = "purchase"
+	CodePurchase      = "purchase"
+)
+
+// CaseStates reads each case's latest state, and which calls are a case's
+// pay as KIFF signed it.
+type CaseStates interface {
+	States(ctx context.Context, tenant string, caseIDs []string) (map[string]string, error)
+	// PayCalls is which of proposalIDs KIFF bound as a case's pay
+	// (browse_pay carrying a purchase, checked against its case before
+	// signing): only those calls' leases name their case.
+	PayCalls(ctx context.Context, tenant string, proposalIDs []string) (map[string]bool, error)
+}
+
+// PayOutcomes is a tooloutcome.Reader whose done calls that executed a
+// purchase case read as that case says. A call has one case at most: the one
+// its lease names when KIFF bound it as that case's pay (never a lease another
+// tool's arguments carry, which the caller wrote), else the one it opened
+// (CaseIDFor its id, which only a pay opens). Every other outcome is the
+// gateway's, as recorded.
+type PayOutcomes struct {
+	Tools tooloutcome.Reader
+	// Args, optional, reads a call's arguments, for the lease a handed-over
+	// pay carries.
+	Args  tooloutcome.ArgumentsReader
+	Cases CaseStates
+}
+
+// Outcomes reads proposalIDs' outcomes. If the cases can't be read, it
+// answers the error, never the gateway's "done" for a pay that may not have
+// bought anything.
+func (p PayOutcomes) Outcomes(ctx context.Context, tenantID string, proposalIDs []string) (map[string]tooloutcome.Outcome, error) {
+	found, err := p.Tools.Outcomes(ctx, tenantID, proposalIDs)
+	if err != nil || p.Cases == nil {
+		return found, err
+	}
+	var done []string
+	for id, o := range found {
+		if o.Status == tooloutcome.Done && !o.Found {
+			done = append(done, id)
+		}
+	}
+	if len(done) == 0 {
+		return found, nil
+	}
+	sort.Strings(done)
+	caseOf := map[string]string{}
+	for _, id := range done {
+		caseOf[id] = CaseIDFor(tenantID, id)
+	}
+	if p.Args != nil {
+		pays, err := p.Cases.PayCalls(ctx, tenantID, done)
+		if err != nil {
+			return nil, err
+		}
+		var bound []string
+		for _, id := range done {
+			if pays[id] {
+				bound = append(bound, id)
+			}
+		}
+		if len(bound) > 0 {
+			args, err := p.Args.Arguments(ctx, tenantID, bound)
+			if err != nil {
+				return nil, err
+			}
+			for _, id := range bound {
+				if c := leaseCaseOf(args[id]); c != "" {
+					caseOf[id] = c
+				}
+			}
+		}
+	}
+	ids := make([]string, 0, len(caseOf))
+	seen := map[string]bool{}
+	for _, id := range done {
+		if c := caseOf[id]; !seen[c] {
+			seen[c] = true
+			ids = append(ids, c)
+		}
+	}
+	states, err := p.Cases.States(ctx, tenantID, ids)
+	if err != nil {
+		return nil, err
+	}
+	for _, id := range done {
+		if state, ok := states[caseOf[id]]; ok {
+			found[id] = caseOutcome(found[id], state)
+		}
+	}
+	return found, nil
+}
+
+// PostgresPayOutcomes is the gateway's Postgres reader with its Outcomes read
+// through the cases (PayOutcomes). It embeds the gateway's reader, so every
+// other read the handlers ask it for (a held call's arguments, its evidence,
+// what happened) is the gateway's own, as before: the handlers find those by
+// asserting their interfaces on the reader they were given.
+type PostgresPayOutcomes struct {
+	*tooloutcome.Postgres
+	Cases CaseStates
+}
+
+// Outcomes reads proposalIDs' outcomes, a case's pay as its case says.
+func (p PostgresPayOutcomes) Outcomes(ctx context.Context, tenantID string, proposalIDs []string) (map[string]tooloutcome.Outcome, error) {
+	return PayOutcomes{Tools: p.Postgres, Args: p.Postgres, Cases: p.Cases}.Outcomes(ctx, tenantID, proposalIDs)
+}
+
+// caseOutcome is a done pay's outcome as its case's state says.
+func caseOutcome(o tooloutcome.Outcome, state string) tooloutcome.Outcome {
+	switch state {
+	case StateDone:
+		return o
+	case StateNotBought:
+		return tooloutcome.Outcome{Status: tooloutcome.RefusedByTool, RefusedBy: RefusedByPurchase, Code: OutcomeNotOrdered, At: o.At}
+	case StateUnknown:
+		// The pay task couldn't tell: the card may have been charged.
+		return tooloutcome.Outcome{Status: tooloutcome.Unknown, Code: CodePurchase, At: o.At}
+	}
+	return tooloutcome.Outcome{Status: tooloutcome.Sending, Code: CodePurchase, At: o.At}
+}
+
+// leaseCaseOf is the case a pay's purchase argument names, or "".
+func leaseCaseOf(args json.RawMessage) string {
+	var a struct {
+		Purchase struct {
+			Lease struct {
+				Case string `json:"case"`
+			} `json:"lease"`
+		} `json:"purchase"`
+	}
+	if len(args) == 0 || json.Unmarshal(args, &a) != nil {
+		return ""
+	}
+	return a.Purchase.Lease.Case
+}
+
+// States reads each of caseIDs' latest state in tenant; a case it doesn't
+// hold is absent, and where the purchase schema doesn't exist there are none.
+func (s *Store) States(ctx context.Context, tenant string, caseIDs []string) (map[string]string, error) {
+	out := map[string]string{}
+	if s == nil || s.Pool == nil || len(caseIDs) == 0 {
+		return out, nil
+	}
+	var exists bool
+	if err := s.Pool.QueryRow(ctx, `SELECT to_regclass('purchase.cases') IS NOT NULL`).Scan(&exists); err != nil || !exists {
+		return out, err
+	}
+	rows, err := s.Pool.Query(ctx, `SELECT DISTINCT ON (case_id) case_id, state FROM purchase.cases
+		WHERE tenant_id = $1 AND case_id = ANY($2) ORDER BY case_id, version DESC`, tenant, caseIDs)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var id, state string
+		if err := rows.Scan(&id, &state); err != nil {
+			return nil, err
+		}
+		out[id] = state
+	}
+	return out, rows.Err()
+}
+
+// PayCalls reads which of proposalIDs KIFF bound as a case's pay: a permit
+// binding for browse_pay, which KIFF signs with a purchase only when it's
+// exactly the case's. Where the permit schema doesn't exist there are none.
+func (s *Store) PayCalls(ctx context.Context, tenant string, proposalIDs []string) (map[string]bool, error) {
+	out := map[string]bool{}
+	if s == nil || s.Pool == nil || len(proposalIDs) == 0 {
+		return out, nil
+	}
+	var exists bool
+	if err := s.Pool.QueryRow(ctx, `SELECT to_regclass('cloud_meta.permit_bindings') IS NOT NULL`).Scan(&exists); err != nil || !exists {
+		return out, err
+	}
+	rows, err := s.Pool.Query(ctx, `SELECT op FROM cloud_meta.permit_bindings WHERE tenant_id = $1 AND op = ANY($2) AND tool = $3`,
+		tenant, proposalIDs, ToolBrowsePay)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var op string
+		if err := rows.Scan(&op); err != nil {
+			return nil, err
+		}
+		out[op] = true
+	}
+	return out, rows.Err()
+}
