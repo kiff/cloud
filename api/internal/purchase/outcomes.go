@@ -115,6 +115,21 @@ func (p PayOutcomes) Outcomes(ctx context.Context, tenantID string, proposalIDs 
 	return found, nil
 }
 
+// PostgresPayOutcomes is the gateway's Postgres reader with its Outcomes read
+// through the cases (PayOutcomes). It embeds the gateway's reader, so every
+// other read the handlers ask it for (a held call's arguments, its evidence,
+// what happened) is the gateway's own, as before: the handlers find those by
+// asserting their interfaces on the reader they were given.
+type PostgresPayOutcomes struct {
+	*tooloutcome.Postgres
+	Cases CaseStates
+}
+
+// Outcomes reads proposalIDs' outcomes, a case's pay as its case says.
+func (p PostgresPayOutcomes) Outcomes(ctx context.Context, tenantID string, proposalIDs []string) (map[string]tooloutcome.Outcome, error) {
+	return PayOutcomes{Tools: p.Postgres, Args: p.Postgres, Cases: p.Cases}.Outcomes(ctx, tenantID, proposalIDs)
+}
+
 // caseOutcome is a done pay's outcome as its case's state says.
 func caseOutcome(o tooloutcome.Outcome, state string) tooloutcome.Outcome {
 	switch state {

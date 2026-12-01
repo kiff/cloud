@@ -4136,8 +4136,7 @@ func toolOutcomes(deps routerDeps) tooloutcome.Reader {
 	if deps.pool == nil {
 		return nil
 	}
-	tools := tooloutcome.NewPostgres(deps.pool)
-	return purchase.PayOutcomes{Tools: tools, Args: tools, Cases: &purchase.Store{Pool: deps.pool}}
+	return purchase.PostgresPayOutcomes{Postgres: tooloutcome.NewPostgres(deps.pool), Cases: &purchase.Store{Pool: deps.pool}}
 }
 
 // releasedProposals reads which calls a Card gave its room back for, from the

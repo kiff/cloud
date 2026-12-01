@@ -1,8 +1,10 @@
 package handlers
 
 import (
+	"context"
 	"testing"
 
+	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/proposals"
 	"github.com/kiff/cloud/api/internal/purchase"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
@@ -40,5 +42,37 @@ func TestAPayHandedOverSaysSentForPaymentThenBoughtOrNot(t *testing.T) {
 			w.PayUnknown("x") == en.PayUnknown("x") || w.PayUnknown("x")[:1] != "x" {
 			t.Errorf("%s: %q %q", l, w.NotBought, w.PaySending("x"))
 		}
+	}
+}
+
+// The reader the API is wired with keeps every read the handlers find by asserting it on their outcomes reader: a
+// held call's arguments, its evidence, what the gateway verified and "Did this happen?". Wrapping it hid them, and
+// every hold read as arguments unavailable.
+var (
+	_ tooloutcome.Reader          = purchase.PostgresPayOutcomes{}
+	_ tooloutcome.ArgumentsReader = purchase.PostgresPayOutcomes{}
+	_ tooloutcome.EvidenceReader  = purchase.PostgresPayOutcomes{}
+	_ tooloutcome.VerifiedReader  = purchase.PostgresPayOutcomes{}
+	_ happenedStore               = purchase.PostgresPayOutcomes{}
+)
+
+type outcomesOnly struct{}
+
+func (outcomesOnly) Outcomes(context.Context, string, []string) (map[string]tooloutcome.Outcome, error) {
+	return map[string]tooloutcome.Outcome{}, nil
+}
+
+// Invariant: a gateway hold is never taken as no sealed fill because its arguments can't be read
+// Category: security
+// Attack: an outcomes reader without Arguments (a wrapper that hid it) made every gateway hold "not sealed", so a
+// sealed fill escaped the approve-once-with-the-phone's-release rule
+// Refused: sealedFillHold answers an error for a gateway hold it can't read, and nothing where there's no reader at all
+func TestASealedFillCheckFailsClosedWithoutTheArguments(t *testing.T) {
+	e := mandate.Exception{ProposalID: "tc-1", Request: mandate.Request{Domain: gatewayDomain}}
+	if _, err := (&MandatesHandler{outcomes: outcomesOnly{}}).sealedFillHold(context.Background(), "t_acme", e); err == nil {
+		t.Fatal("a gateway hold whose arguments can't be read was taken as no sealed fill")
+	}
+	if sealed, err := (&MandatesHandler{}).sealedFillHold(context.Background(), "t_acme", e); err != nil || sealed {
+		t.Fatalf("no reader at all: %v %v", sealed, err)
 	}
 }
