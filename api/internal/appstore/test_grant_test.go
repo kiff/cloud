@@ -248,3 +248,68 @@ func TestPostgresTestGrantsHoldTheirBounds(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// Invariant: real money on an account that had a test grant applies as on any account, and the grant is gone
+// Category: money
+// Attack: a TestFlight tester's account had a test grant; they then buy Solo from the App Store build with the same
+// account. The sandbox subscription read as a second subscription (refused, after Apple charged), or the ended marker
+// kept a paid Solo reading as the trial
+// Refused: nothing refused: a Production purchase ends the test grant first, then applies as usual
+func TestRealMoneyAfterATestGrantAppliesAndEndsIt(t *testing.T) {
+	ctx := context.Background()
+	prodSolo := func(r *rig, id, orig, token string) appstore.Transaction {
+		m := txn(id, r.catalog.Solo.AppleProduct, token, now, now.AddDate(0, 1, 0))
+		m["originalTransactionId"] = orig
+		return decoded(t, m)
+	}
+	granted := func(r *rig) (string, string) {
+		id, token := r.account(t, map[string]any{tenant.MetadataKeyPlan: string(tenant.PlanTrial)})
+		if _, err := r.p.Purchased(ctx, sandboxSolo(t, r, "s-"+id, "orig-sb-"+id, token, now.Add(time.Hour)), appstore.Caller{TenantID: id}); err != nil {
+			t.Fatal(err)
+		}
+		return id, token
+	}
+	check := func(name string, r *rig, id, orig string) {
+		got, _ := r.tenants.Get(ctx, id)
+		if tenant.PlanFor(got).Canonical != tenant.PlanSolo || tenant.BillingSourceOf(got) != tenant.BillingApple ||
+			r.meta(t, id, tenant.MetadataKeyStoreTestUntil) != "" || r.meta(t, id, appstore.MetaOriginalTransaction) != orig {
+			t.Errorf("%s: plan %s, billing %s, marker %v, subscription %v", name, tenant.PlanFor(got).Canonical, tenant.BillingSourceOf(got),
+				r.meta(t, id, tenant.MetadataKeyStoreTestUntil), r.meta(t, id, appstore.MetaOriginalTransaction))
+		}
+	}
+	// (a) Inside the grant.
+	r, _, _ := testRig(t)
+	id, token := granted(r)
+	if err := r.tenants.SetMetadata(ctx, id, tenant.MetadataKeyStoreTestUntil, time.Now().Add(time.Hour).Format(time.RFC3339)); err != nil {
+		t.Fatal(err)
+	}
+	if res, err := r.p.Purchased(ctx, prodSolo(r, "p-1", "orig-prod-1", token), appstore.Caller{TenantID: id}); err != nil || res.Action != "solo" {
+		t.Fatalf("a real Solo inside the grant: %+v %v", res, err)
+	}
+	check("inside the grant", r, id, "orig-prod-1")
+	// (b) After it ended.
+	r, _, _ = testRig(t)
+	id, token = granted(r)
+	if err := r.tenants.SetMetadata(ctx, id, tenant.MetadataKeyStoreTestUntil, time.Now().Add(-time.Hour).Format(time.RFC3339)); err != nil {
+		t.Fatal(err)
+	}
+	if res, err := r.p.Purchased(ctx, prodSolo(r, "p-2", "orig-prod-2", token), appstore.Caller{TenantID: id}); err != nil || res.Action != "solo" {
+		t.Fatalf("a real Solo after the grant: %+v %v", res, err)
+	}
+	check("after the grant", r, id, "orig-prod-2")
+	// (c) A real pack: credited as bought, and the grant is gone.
+	r, _, _ = testRig(t)
+	id, token = granted(r)
+	if res, err := r.p.Purchased(ctx, decoded(t, txn("p-3", "bot.tafs.credits.500", token, now, time.Time{})), appstore.Caller{TenantID: id}); err != nil || res.Action != "pack" {
+		t.Fatalf("a real pack after the grant: %+v %v", res, err)
+	}
+	if bought, _ := r.ledger.BoughtPacks(ctx, id); len(bought) != 1 || r.meta(t, id, tenant.MetadataKeyStoreTestUntil) != "" ||
+		r.meta(t, id, appstore.MetaOriginalTransaction) != "" || r.meta(t, id, tenant.MetadataKeyPlan) != string(tenant.PlanTrial) {
+		t.Fatalf("the pack: bought %v, marker %v, sandbox subscription %v, plan %v", bought, r.meta(t, id, tenant.MetadataKeyStoreTestUntil),
+			r.meta(t, id, appstore.MetaOriginalTransaction), r.meta(t, id, tenant.MetadataKeyPlan))
+	}
+	// A later sandbox Solo on it gets nothing: it has money on it now, and it had its grant.
+	if _, err := r.p.Purchased(ctx, sandboxSolo(t, r, "s-again", "orig-sb-again", token, now.Add(time.Hour)), appstore.Caller{TenantID: id}); !errors.Is(err, appstore.ErrSandbox) {
+		t.Fatalf("a sandbox Solo after real money: %v", err)
+	}
+}

@@ -116,7 +116,8 @@ func (p *Processor) testSolo(ctx context.Context, res billing.Result, t tenant.T
 	p.logger.InfoContext(ctx, "appstore: store test grant", slog.String("tenant", t.ID), slog.String("product", txn.ProductID),
 		slog.Time("until", until), slog.Int("today", today))
 	p.alertTestGrants(ctx, today)
-	// Solo, for one period from now to until: its included credits once, never a paid plan's renewals.
+	// Solo, for one period from now to until: its included credits and tasks once (Solo's full allowance for a period
+	// of 24 h to 7 days), never a paid plan's renewals.
 	return p.write(ctx, res, t.ID, "solo_test", map[string]any{
 		tenant.MetadataKeyStoreTestUntil: until.Format(time.RFC3339),
 		tenant.MetadataKeyBillingSource:  string(p.store.Billing),
@@ -127,6 +128,31 @@ func (p *Processor) testSolo(ctx context.Context, res billing.Result, t tenant.T
 		tenant.MetadataKeyPeriodEnd:      until.Format(time.RFC3339),
 		billing.MetaBillingStatus:        billing.StatusActive,
 	})
+}
+
+// endTestGrant takes an App Store test grant off t, whole, when real money arrives on it: the marker, the sandbox
+// subscription and its expiry, the billing source and the plan it set. A grant still running ends now; the purchase
+// then applies as on an account that never had one (never as a second subscription, never stuck behind the ended
+// marker). t as it now is; unchanged when it had no grant.
+func (p *Processor) endTestGrant(ctx context.Context, t tenant.Tenant) (tenant.Tenant, error) {
+	if _, ok := tenant.StoreTestUntil(t); !ok {
+		return t, nil
+	}
+	set := map[string]any{
+		tenant.MetadataKeyStoreTestUntil: "",
+		tenant.MetadataKeyBillingSource:  "",
+		MetaOriginalTransaction:          "",
+		MetaExpiresAt:                    "",
+		tenant.MetadataKeyPlan:           string(tenant.PlanTrial),
+		billing.MetaBillingStatus:        "",
+	}
+	for k, v := range set {
+		if err := p.tenants.SetMetadata(ctx, t.ID, k, v); err != nil {
+			return t, fmt.Errorf("appstore: end the test grant: %w", err)
+		}
+	}
+	p.logger.InfoContext(ctx, "appstore: store test grant ended by a real purchase", slog.String("tenant", t.ID))
+	return p.tenants.Get(ctx, t.ID)
 }
 
 // neverPaid says t has no money on it, ever: no plan billed by anyone, no
@@ -233,7 +259,7 @@ type MemoryTestGrants struct {
 	grants []TestGrant
 }
 
-// Grant records g, as the Postgres store does.
+// Grant records g, as the Postgres store does. (It stops counting the day at a conflicting row: for tests only.)
 func (m *MemoryTestGrants) Grant(_ context.Context, g TestGrant, limit int) (bool, int, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()

@@ -331,10 +331,17 @@ func StoreTestUntil(t Tenant) (time.Time, bool) {
 	return metaTime(t.Metadata, MetadataKeyStoreTestUntil)
 }
 
-// StoreTestEnded says t's plan was a store test grant whose time is over.
+// StoreTestEnded says t's plan is a store test grant whose time is over: the marker is past, and the account still
+// holds exactly what the grant wrote (Solo, billed by Apple). A plan any other write set since (Stripe, a contract,
+// an operator) is never governed by an old marker.
 func StoreTestEnded(t Tenant, now time.Time) bool {
 	until, ok := StoreTestUntil(t)
-	return ok && !now.Before(until)
+	if !ok || now.Before(until) {
+		return false
+	}
+	plan, _ := t.Metadata[MetadataKeyPlan].(string)
+	source, _ := t.Metadata[MetadataKeyBillingSource].(string)
+	return Plan(strings.ToLower(strings.TrimSpace(plan))) == PlanSolo && BillingSource(strings.ToLower(strings.TrimSpace(source))) == BillingApple
 }
 
 // metaInt reads a whole number from metadata, which JSON decodes as

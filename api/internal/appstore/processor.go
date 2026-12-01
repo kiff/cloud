@@ -440,6 +440,13 @@ func (p *Processor) apply(ctx context.Context, res billing.Result, kind string, 
 			slog.String("tenant", t.ID), slog.String("transaction", txn.TransactionID), slog.String("type", kind))
 		return res, ErrSandbox
 	}
+	// Real money on an account that had an App Store test grant (a TestFlight tester buying the App Store build, say):
+	// the grant goes first, whole, so the purchase applies as on an account that never had one.
+	if txn.Environment != EnvSandbox {
+		if t, err = p.endTestGrant(ctx, t); err != nil {
+			return res, err
+		}
+	}
 	takeBack := kind == Refund || kind == Revoke || txn.Revoked()
 	if p.store.PackProduct != nil {
 		if pack, ok := p.store.PackProduct(txn.ProductID); ok && txn.ProductID != "" {
