@@ -73,6 +73,7 @@ jobs:
           echo "the dry run reached its command: $(wc -l < "$RUNNER_TEMP/command.txt") lines"
           # The rollback's command comes out and parses, and a --to that isn't a commit stops it.
           INSTANCE_ID=placeholder bash scripts/rollback.sh --dry-run | bash -n
+          INSTANCE_ID=placeholder bash scripts/rollback.sh --plan --dry-run | bash -n
           if INSTANCE_ID=placeholder bash scripts/rollback.sh --dry-run '--to=x;y' > /dev/null 2>&1; then echo "rollback took a --to that isn't a commit"; exit 1; fi
           # A missing value stops the deploy (exit 2) before anything is built.
           set +e
@@ -115,8 +116,38 @@ jobs:
           CONTRACT_LIVE_AGENTS: ${{ vars.CONTRACT_LIVE_AGENTS }}
         run: scripts/contract-pin.sh kiff/planque kiff/agents
 
+  # The deploy waits for this very commit's tests (test.yml, started by the same push) and goes only when they passed:
+  # a commit whose tests fail, are cancelled or never report is never deployed. It reads the run, nothing more.
+  tested:
+    if: github.event_name == 'push' && vars.KIFF_DEPLOY == 'on' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: test.yml passed on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          # 40 minutes at most: test.yml's jobs time out at 20, and a run can wait for a runner.
+          for _ in $(seq 1 80); do
+            state=$(gh api "repos/$REPO/actions/workflows/test.yml/runs?head_sha=$SHA&event=push&per_page=1" \
+              --jq '.workflow_runs[0] | "\(.status // "none") \(.conclusion // "none") \(.html_url // "")"' 2>/dev/null || echo "none none ")
+            read -r status conclusion url <<<"$state"
+            if [ "$status" = completed ]; then
+              if [ "$conclusion" = success ]; then echo "test.yml passed on $SHA: $url"; exit 0; fi
+              echo "::error::test.yml ended '$conclusion' on $SHA: nothing is deployed ($url)"; exit 1
+            fi
+            sleep 30
+          done
+          echo "::error::test.yml didn't finish on $SHA within 40 minutes: nothing is deployed"; exit 1
+
   deploy:
-    needs: dry-run
+    needs: [dry-run, tested]
     if: github.event_name == 'push' && vars.KIFF_DEPLOY == 'on' && github.ref == 'refs/heads/main'
     # One deploy at a time, in merge order: two overlapping would race the slot
     # swap on the box.

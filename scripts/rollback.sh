@@ -31,6 +31,11 @@
 #
 # Flags:
 #   --to=<sha>    go back to this kept release instead of the previous one
+#   --plan        change nothing: ask the box which release it would go back to,
+#                 and list the commits that rollback would undo (from this
+#                 checkout's history), marking any that looks like a security
+#                 fix. A rollback over a security fix takes the security
+#                 reviewer's yes before it runs, so run --plan first.
 #   --dry-run     print the SSM command body without sending it
 #
 # Needs: the AWS CLI, authed for KIFF's account; INSTANCE_ID (as deploy.sh).
@@ -43,6 +48,7 @@
 #     a kept release that doesn't match its SHA256SUMS is refused)
 #   7 ssm command timed out
 #   9 the public read-back doesn't name the release
+#   10 --plan: this checkout doesn't have the commits to list (fetch main)
 set -euo pipefail
 
 AWS_REGION="${AWS_REGION:-eu-west-1}"
@@ -51,10 +57,12 @@ SSM_TIMEOUT_SEC="${SSM_TIMEOUT_SEC:-180}"
 
 to=""
 dry_run=0
+plan=0
 for arg in "$@"; do
 	case "$arg" in
 		--to=*) to="${arg#*=}" ;;
 		--dry-run) dry_run=1 ;;
+		--plan) plan=1 ;;
 		-h|--help)
 			sed -n '2,/^set/p' "$0" | sed 's/^# \?//' | head -n 45
 			exit 0
@@ -72,12 +80,14 @@ fi
 [[ -n "$INSTANCE_ID" ]] || fail "INSTANCE_ID must be set (KIFF's box)" 2
 if [[ $dry_run -eq 0 ]]; then
 	for c in aws curl jq; do command -v "$c" >/dev/null || fail "$c not found" 2; done
+	[[ $plan -eq 0 ]] || command -v git >/dev/null || fail "git not found" 2
 fi
 
 remote=$(cat <<EOF
 #!/usr/bin/env bash
 set -euo pipefail
 TARGET="${to}"
+PLAN=${plan}
 log() { printf '[remote] %s\n' "\$*"; }
 
 current=\$(cat /etc/kiff/deployed-git-sha 2>/dev/null || true)
@@ -98,6 +108,8 @@ for b in kiff-api kiff-web kiff-gateway; do
 done
 # The binaries are the ones the deploy kept: their checksums were written beside them then.
 (cd "\$release" && sha256sum -c --quiet SHA256SUMS) || { log "release \$TARGET doesn't match the checksums kept with it"; exit 24; }
+# --plan stops here, having changed nothing: the box only says what a rollback would do.
+if [[ \$PLAN -eq 1 ]]; then log "plan \$current -> \$TARGET"; exit 0; fi
 log "rolling back \$current -> \$TARGET"
 
 db_refresh_paused=0
@@ -204,6 +216,34 @@ aws --region "$AWS_REGION" ssm get-command-invocation \
 	--command-id "$cmd_id" --instance-id "$INSTANCE_ID" \
 	--query 'StandardOutputContent' --output text | grep -E '^\[remote\]' || true
 [[ "$status" == Success ]] || fail "the box answered ${status}" 5
+
+if [[ $plan -eq 1 ]]; then
+	read -r from target < <(aws --region "$AWS_REGION" ssm get-command-invocation \
+		--command-id "$cmd_id" --instance-id "$INSTANCE_ID" \
+		--query 'StandardOutputContent' --output text | sed -n 's/^\[remote\] plan \([0-9a-f]*\) -> \([0-9a-f]*\)$/\1 \2/p')
+	[[ -n "${from:-}" && -n "${target:-}" ]] || fail "the box named no plan" 5
+	log "a rollback would put ${target} back in place of ${from}, undoing:"
+	git cat-file -e "${from}^{commit}" 2>/dev/null && git cat-file -e "${target}^{commit}" 2>/dev/null \
+		|| fail "this checkout doesn't have ${target}..${from}: git fetch origin main, then --plan again" 10
+	undone=$(git log --format='%h %s' "${target}..${from}")
+	if [[ -z "$undone" ]]; then
+		log "  (no commit: ${from} is not ahead of ${target})"
+	else
+		# A security fix is named in its title (the labels are on its pull request): any title that reads like one is
+		# marked, so the security reviewer is asked before the rollback runs. Marking too many is the safe side.
+		printf '%s\n' "$undone" | while IFS= read -r line; do
+			if grep -qiE 'secur|vulnerab|cve-|auth|sign(ed|ature)|secret|token|permission|refus|fails? closed|inject|escal' <<<"$line"; then
+				log "  ! ${line}"
+			else
+				log "    ${line}"
+			fi
+		done
+		if printf '%s\n' "$undone" | grep -qiE 'secur|vulnerab|cve-|auth|sign(ed|ature)|secret|token|permission|refus|fails? closed|inject|escal'; then
+			log "a commit marked ! may be a security fix: its pull request's labels say; if it is one, the security reviewer says yes before the rollback runs"
+		fi
+	fi
+	exit 0
+fi
 
 target=$(aws --region "$AWS_REGION" ssm get-command-invocation \
 	--command-id "$cmd_id" --instance-id "$INSTANCE_ID" \
