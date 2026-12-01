@@ -4128,11 +4128,16 @@ func holdAnswers(deps routerDeps) handlers.HoldAnswers {
 // toolOutcomes reads how authorized gateway calls ended at the tool from
 // the gateway's own records in the shared database. Nil without
 // a database: the in-memory API has no gateway.
+//
+// A pay that executed a purchase case reads as its case says (sending until
+// it ends, then bought or not), never as the hand-over's "done": a pay task
+// acts after the call returns.
 func toolOutcomes(deps routerDeps) tooloutcome.Reader {
 	if deps.pool == nil {
 		return nil
 	}
-	return tooloutcome.NewPostgres(deps.pool)
+	tools := tooloutcome.NewPostgres(deps.pool)
+	return purchase.PayOutcomes{Tools: tools, Args: tools, Cases: &purchase.Store{Pool: deps.pool}}
 }
 
 // releasedProposals reads which calls a Card gave its room back for, from the

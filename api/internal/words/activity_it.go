@@ -34,6 +34,10 @@ func init() {
 			return allowed + ", ma non è stato possibile inviarla: nulla è arrivato allo strumento" + why(w)
 		},
 		Sending: func(allowed string) string { return allowed + ", e inviata: in attesa della risposta dello strumento" },
+		PaySending: func(allowed string) string {
+			return allowed + ", e inviata per il pagamento: non si acquista nulla finché il negozio non conferma l'ordine"
+		},
+		NotBought: "Non acquistato: il negozio non ha confermato l'ordine.",
 		AnswerLost: func(allowed string) string {
 			return allowed + ", e inviata, ma la risposta dello strumento è andata persa: controlla i registri dello strumento stesso"
 		},

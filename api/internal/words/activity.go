@@ -33,7 +33,11 @@ type Activity struct {
 	AppRefusedOther   string
 	NotSentToTool     func(allowed, why string) string
 	Sending           func(allowed string) string
-	AnswerLost        func(allowed string) string
+	// PaySending: a pay handed over to buy, whose purchase hasn't ended;
+	// NotBought: one whose purchase ended with nothing bought.
+	PaySending func(allowed string) string
+	NotBought  string
+	AnswerLost func(allowed string) string
 	// FoundAtVendor: its outcome wasn't known, and the profile's status
 	// read found it at the vendor by its operation id (kiff/tafs#498).
 	FoundAtVendor func(allowed string) string

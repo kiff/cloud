@@ -36,6 +36,10 @@ func init() {
 			return allowed + ", aber es konnte nicht gesendet werden: Nichts hat das Tool erreicht" + why(w)
 		},
 		Sending: func(allowed string) string { return allowed + ", und gesendet: wartet auf die Antwort des Tools" },
+		PaySending: func(allowed string) string {
+			return allowed + ", und zur Zahlung gesendet: gekauft ist erst, wenn der Shop die Bestellung bestätigt"
+		},
+		NotBought: "Nicht gekauft: Der Shop hat die Bestellung nicht bestätigt.",
 		AnswerLost: func(allowed string) string {
 			return allowed + ", und gesendet, aber die Antwort des Tools ging verloren: Prüfe die eigenen Aufzeichnungen des Tools"
 		},
