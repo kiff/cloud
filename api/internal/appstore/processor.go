@@ -428,9 +428,9 @@ func (p *Processor) apply(ctx context.Context, res billing.Result, kind string, 
 		return res, fmt.Errorf("appstore: read account: %w", err)
 	}
 	if txn.Environment == EnvSandbox && !p.takesSandbox(t) {
-		// App Review's own fresh account: a bounded test Solo, when test grants are on (test_grant.go). A pack, an end
-		// or a refund in the sandbox never comes here.
-		if p.testGrants != nil && p.store.Billing == tenant.BillingApple && txn.ProductID != "" && txn.ProductID == p.store.SoloProduct &&
+		// App Review's own fresh account, or a Play licence tester's: a bounded test Solo, when this store's test
+		// grants are on (test_grant.go). A pack, an end or a refund in the sandbox never comes here.
+		if p.testGrants != nil && txn.ProductID != "" && txn.ProductID == p.store.SoloProduct &&
 			kind != Refund && kind != Revoke && !txn.Revoked() && (kind == "" || kind == purchasedInTheApp || kind == Subscribed || kind == DidRenew) {
 			return p.testSolo(ctx, res, t, kind, txn)
 		}
@@ -440,8 +440,9 @@ func (p *Processor) apply(ctx context.Context, res billing.Result, kind string, 
 			slog.String("tenant", t.ID), slog.String("transaction", txn.TransactionID), slog.String("type", kind))
 		return res, ErrSandbox
 	}
-	// Real money on an account that had an App Store test grant (a TestFlight tester buying the App Store build, say):
-	// the grant goes first, whole, so the purchase applies as on an account that never had one.
+	// Real money on an account that had a store test grant (a TestFlight tester buying the App Store build, a licence
+	// tester taken off Play's list, say): the grant goes first, whole, so the purchase applies as on an account that
+	// never had one.
 	if txn.Environment != EnvSandbox {
 		if t, err = p.endTestGrant(ctx, t); err != nil {
 			return res, err
