@@ -376,6 +376,10 @@ KIFF_NOTIFY_REPLY_TO="${KIFF_NOTIFY_REPLY_TO:-support@kiff.dev}"
 # Override via .env.deploy / env.
 KIFF_PHONE_ALERT_URLS="${KIFF_PHONE_ALERT_URLS:-https://cloud.tafs.kiff.dev/v1/kiff/alerts}"
 KIFF_APPLE_SANDBOX_TENANTS="${KIFF_APPLE_SANDBOX_TENANTS:-}"
+# App Review's purchases on its own fresh accounts: "on" turns the bounded Sandbox
+# test grant on (api/internal/appstore/test_grant.go); anything else is off, so
+# a Sandbox purchase on an unlisted account is refused, as before. One setting.
+KIFF_APPLE_SANDBOX_ANY="${KIFF_APPLE_SANDBOX_ANY:-on}"
 # Google Play Billing for the Android app.
 # The service account's JSON key lives in Secrets Manager; a missing secret
 # leaves Google Play billing off, and so does "-" for its name, which comes
@@ -616,6 +620,7 @@ KIFF_NOTIFY_FROM="${KIFF_NOTIFY_FROM}"
 KIFF_NOTIFY_REPLY_TO="${KIFF_NOTIFY_REPLY_TO}"
 KIFF_PHONE_ALERT_URLS="${KIFF_PHONE_ALERT_URLS}"
 KIFF_APPLE_SANDBOX_TENANTS="${KIFF_APPLE_SANDBOX_TENANTS}"
+KIFF_APPLE_SANDBOX_ANY="${KIFF_APPLE_SANDBOX_ANY}"
 GOOGLE_PLAY_SERVICE_ACCOUNT_SECRET="${GOOGLE_PLAY_SERVICE_ACCOUNT_SECRET}"
 KIFF_GOOGLE_PACKAGE_NAME="${KIFF_GOOGLE_PACKAGE_NAME}"
 KIFF_GOOGLE_PUSH_AUDIENCE="${KIFF_GOOGLE_PUSH_AUDIENCE}"
@@ -870,6 +875,7 @@ KIFF_NOTIFY_FROM=\${KIFF_NOTIFY_FROM}
 KIFF_NOTIFY_REPLY_TO=\${KIFF_NOTIFY_REPLY_TO}
 KIFF_PHONE_ALERT_URLS=\${KIFF_PHONE_ALERT_URLS}
 KIFF_APPLE_SANDBOX_TENANTS=\${KIFF_APPLE_SANDBOX_TENANTS}
+KIFF_APPLE_SANDBOX_ANY=\${KIFF_APPLE_SANDBOX_ANY}
 KIFF_GOOGLE_PACKAGE_NAME=\${KIFF_GOOGLE_PACKAGE_NAME}
 KIFF_GOOGLE_SERVICE_ACCOUNT=\${google_play_sa_b64}
 KIFF_GOOGLE_PUSH_AUDIENCE=\${KIFF_GOOGLE_PUSH_AUDIENCE}
