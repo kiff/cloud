@@ -90,8 +90,9 @@ func (h *DeviceSignatureHandler) Register(mux *http.ServeMux) {
 
 var (
 	sha256Hex = regexp.MustCompile(`^[0-9a-f]{64}$`)
-	// The requests another service takes signed: a write to one of its /v1/ routes.
-	signedMethod = map[string]bool{http.MethodPost: true, http.MethodPut: true, http.MethodDelete: true}
+	// The requests another service takes signed: a write to one of its /v1/ routes. PATCH included: tafs cloud's
+	// door settings (proven senders, replies on their own) and an `api` door's reopening are signed PATCHes.
+	signedMethod = map[string]bool{http.MethodPost: true, http.MethodPut: true, http.MethodPatch: true, http.MethodDelete: true}
 )
 
 func (h *DeviceSignatureHandler) check(w http.ResponseWriter, r *http.Request) {
@@ -126,7 +127,7 @@ func (h *DeviceSignatureHandler) check(w http.ResponseWriter, r *http.Request) {
 	if err := dec.Decode(&req); err != nil || !signedMethod[req.Method] || !strings.HasPrefix(req.URI, "/v1/") ||
 		!sha256Hex.MatchString(req.BodySHA256) || (req.Signature == "") == (req.Passkey == "") {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid_request",
-			"detail": "method (POST, PUT or DELETE), uri (/v1/…), body_sha256 (lowercase hex), and signature or passkey (one of them) are required"})
+			"detail": "method (POST, PUT, PATCH or DELETE), uri (/v1/…), body_sha256 (lowercase hex), and signature or passkey (one of them) are required"})
 		return
 	}
 	now := time.Now()
