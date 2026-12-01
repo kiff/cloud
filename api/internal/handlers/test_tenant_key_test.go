@@ -133,7 +133,7 @@ func TestAPasskeyThatIsntATestKeyNeverJoinsATestTenantWithItsComputer(t *testing
 	if code, out := r.approve(q); code != http.StatusCreated {
 		t.Fatalf("the phone's approval: %d %v", code, out)
 	}
-	code, out := r.claim(q["nonce"].(string), r.pcDER, r.pcKey)
+	code, out := r.claimWith(q["nonce"].(string), r.pcDER, r.pcKey, proofOf(hello, auth.PairingCredentialMessage(q["nonce"].(string), b64url(r.pcDER)), nil, made))
 	wantTestTenantKey(t, "the passkey computer's claim", code, out, hello.der)
 	if _, err := passkeys.Find(context.Background(), "tenant-1", hello.credential); err == nil {
 		t.Fatal("the passkey was kept anyway")
