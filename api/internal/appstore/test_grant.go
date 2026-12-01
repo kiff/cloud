@@ -33,6 +33,14 @@ import (
 // Production transaction never comes here. Who can make a Sandbox JWS for this
 // app at all: App Review, the app's TestFlight testers, and builds its team
 // signs; Apple signs each one, and nobody else can.
+//
+// Google Play's test purchases get the same grant, with the same bounds, under
+// their own switch: a licence tester's first Solo on a fresh account (customer
+// zero's journey runs as one). Who can make a Play test purchase for this app:
+// only the accounts on its Play Console licence-testing list. KIFF reads each
+// purchase back from the Play API with its own service account, and the test
+// mark is Google's answer, never the app's. The grants of both stores share one
+// table and one day's cap.
 
 const (
 	// TestGrantDays is the most a test grant runs, whatever Apple's sandbox
@@ -71,7 +79,8 @@ type TestGrants interface {
 // WithTestGrants turns test grants on: a Sandbox Solo on an account that never
 // paid becomes a test Solo, kept in grants, with the operators alerted on the
 // day's count. Without it, every Sandbox purchase on an unlisted account is
-// refused (ErrSandbox), as before. App Store only.
+// refused (ErrSandbox), as before. Per store: each store's processor is
+// turned on by its own switch.
 func (p *Processor) WithTestGrants(grants TestGrants, alerts operatoralerts.Store) *Processor {
 	p.testGrants, p.testAlerts = grants, alerts
 	return p
@@ -130,7 +139,7 @@ func (p *Processor) testSolo(ctx context.Context, res billing.Result, t tenant.T
 	})
 }
 
-// endTestGrant takes an App Store test grant off t, whole, when real money arrives on it: the marker, the sandbox
+// endTestGrant takes a store test grant off t, whole, when real money arrives on it: the marker, the sandbox
 // subscription and its expiry, the billing source and the plan it set. A grant still running ends now; the purchase
 // then applies as on an account that never had one (never as a second subscription, never stuck behind the ended
 // marker). t as it now is; unchanged when it had no grant.
@@ -141,10 +150,17 @@ func (p *Processor) endTestGrant(ctx context.Context, t tenant.Tenant) (tenant.T
 	set := map[string]any{
 		tenant.MetadataKeyStoreTestUntil: "",
 		tenant.MetadataKeyBillingSource:  "",
-		MetaOriginalTransaction:          "",
-		MetaExpiresAt:                    "",
 		tenant.MetadataKeyPlan:           string(tenant.PlanTrial),
 		billing.MetaBillingStatus:        "",
+	}
+	// The grant's subscription and expiry, under this store's keys (and the App Store's, the first store with
+	// grants). A grant the other store made, ended by real money here, leaves that store's two keys: nothing reads
+	// them while the account's billing source isn't that store, and the grant's later renewals there change nothing
+	// (testSolo: the grant had them).
+	for _, k := range []string{MetaOriginalTransaction, MetaExpiresAt, p.store.MetaSubscription, p.store.MetaExpiresAt} {
+		if k != "" {
+			set[k] = ""
+		}
 	}
 	for k, v := range set {
 		if err := p.tenants.SetMetadata(ctx, t.ID, k, v); err != nil {
@@ -197,7 +213,8 @@ func (p *Processor) alertTestGrants(ctx context.Context, today int) {
 		return
 	}
 	_, err := p.testAlerts.Upsert(ctx, operatoralerts.Upsert{Kind: AlertKindTestGrants, Severity: "warning",
-		Detail: strconv.Itoa(today) + " App Store test grants today (the cap is " + strconv.Itoa(TestGrantsPerDay) + "): turn KIFF_APPLE_SANDBOX_ANY off if they aren't App Review's or our testers'"}, p.now())
+		Detail: strconv.Itoa(today) + " store test grants today, the last one " + p.store.Name + "'s (the cap is " + strconv.Itoa(TestGrantsPerDay) +
+			"): turn KIFF_APPLE_SANDBOX_ANY or KIFF_GOOGLE_SANDBOX_ANY off if they aren't App Review's or our testers'"}, p.now())
 	if err != nil {
 		p.logger.ErrorContext(ctx, "appstore: test grants alert not raised", slog.Int("today", today), slog.String("err", err.Error()))
 	}
