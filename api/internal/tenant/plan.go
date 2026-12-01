@@ -169,6 +169,9 @@ const (
 // BillingSourceOf is who bills t's plan. Company is on its contract
 // whether or not one is stamped; internal is never billed.
 func BillingSourceOf(t Tenant) BillingSource {
+	if StoreTestEnded(t, time.Now()) {
+		return BillingNone
+	}
 	switch PlanFor(t).Canonical {
 	case PlanCompany:
 		return BillingContract
@@ -311,7 +314,34 @@ func defaultLimits(p Plan, seats int) PlanLimits {
 // Tenant.Metadata[MetadataKeyPlan] and, for Team, MetadataKeySeats
 // (both server-controlled). A missing or unrecognized plan is the trial's.
 func PlanFor(t Tenant) PlanLimits {
+	if StoreTestEnded(t, time.Now()) {
+		return defaultLimits(PlanTrial, 0)
+	}
 	return defaultLimits(planFromMetadata(t.Metadata), metaInt(t.Metadata, MetadataKeySeats))
+}
+
+// MetadataKeyStoreTestUntil marks a plan a store's sandbox test granted
+// (appstore's test grants: App Review's purchase on an account that never
+// paid), and when it ends (RFC 3339). Past it, the account reads as having no
+// plan and no billing source, as before the grant, whatever the plan says.
+const MetadataKeyStoreTestUntil = "store_test_until"
+
+// StoreTestUntil is when t's store test grant ends; false when t has none.
+func StoreTestUntil(t Tenant) (time.Time, bool) {
+	return metaTime(t.Metadata, MetadataKeyStoreTestUntil)
+}
+
+// StoreTestEnded says t's plan is a store test grant whose time is over: the marker is past, and the account still
+// holds exactly what the grant wrote (Solo, billed by Apple). A plan any other write set since (Stripe, a contract,
+// an operator) is never governed by an old marker.
+func StoreTestEnded(t Tenant, now time.Time) bool {
+	until, ok := StoreTestUntil(t)
+	if !ok || now.Before(until) {
+		return false
+	}
+	plan, _ := t.Metadata[MetadataKeyPlan].(string)
+	source, _ := t.Metadata[MetadataKeyBillingSource].(string)
+	return Plan(strings.ToLower(strings.TrimSpace(plan))) == PlanSolo && BillingSource(strings.ToLower(strings.TrimSpace(source))) == BillingApple
 }
 
 // metaInt reads a whole number from metadata, which JSON decodes as

@@ -192,6 +192,10 @@ const (
 	// on the internal plan, whose Sandbox purchases count: App Review's.
 	// Every other account's test purchases are refused.
 	envAppleSandboxTenants = "KIFF_APPLE_SANDBOX_TENANTS"
+	// envAppleSandboxAny "on" makes a Sandbox Solo on an unlisted account that
+	// never paid a bounded test Solo (appstore.WithTestGrants): App Review's
+	// own fresh accounts. Anything else is off: refused, as before.
+	envAppleSandboxAny = "KIFF_APPLE_SANDBOX_ANY"
 	// envK4Tenants is the comma-separated accounts whose vendor calls KIFF
 	// decides by their class (K4): irreversible,
 	// delete and money refused until a Card opens them, and every money call
@@ -858,11 +862,19 @@ func run() error {
 		if err != nil {
 			return err
 		}
-		appleHandler = handlers.NewAppleHandler(verifier,
-			appstore.NewProcessor(tenantStore, appleAccounts, packLedger, packCatalog, billingStore, logger).
-				WithCredits(creditLedger).
-				WithRequestAlerts(packRequests, alertDispatcher).
-				WithSandboxAccounts(strings.Split(os.Getenv(envAppleSandboxTenants), ",")...), logger)
+		appleProcessor := appstore.NewProcessor(tenantStore, appleAccounts, packLedger, packCatalog, billingStore, logger).
+			WithCredits(creditLedger).
+			WithRequestAlerts(packRequests, alertDispatcher).
+			WithSandboxAccounts(strings.Split(os.Getenv(envAppleSandboxTenants), ",")...)
+		if strings.TrimSpace(os.Getenv(envAppleSandboxAny)) == "on" {
+			if pool != nil {
+				appleProcessor.WithTestGrants(appstore.NewPostgresTestGrants(pool), operatoralerts.NewPostgresStore(pool))
+			} else {
+				appleProcessor.WithTestGrants(&appstore.MemoryTestGrants{}, nil)
+			}
+			logger.Info("appstore: test grants on", slog.Int("per_day", appstore.TestGrantsPerDay), slog.Int("days", appstore.TestGrantDays))
+		}
+		appleHandler = handlers.NewAppleHandler(verifier, appleProcessor, logger)
 
 		// Google Play: each purchase token read back from the Play API with
 		// KIFF's service account, applied with the same rules as Apple's.

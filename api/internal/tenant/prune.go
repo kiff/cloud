@@ -213,6 +213,7 @@ var cloudMetaKeptOnPrune = map[string]string{
 	"billing_customers":              "billing",
 	"task_packs":                     "billing: the packs bought",
 	"apple_accounts":                 "billing: the account's App Store token",
+	"apple_test_grants":              "billing: the account's App Store sandbox test grant, once per account",
 	"google_purchases":               "billing: the account's Google Play purchases",
 	"task_pack_draws":                "billing: what each pack paid for; goes with its pack",
 	"credit_packs":                   "billing: the packs of credits bought, which never expire",
