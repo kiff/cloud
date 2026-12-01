@@ -138,7 +138,7 @@ func TestAPasskeyComputerAddsToAGroupWithItsAssertion(t *testing.T) {
 	if code, out := r.approve(q); code != http.StatusCreated {
 		t.Fatalf("approve: %d %v", code, out)
 	}
-	code, out := r.claim(q["nonce"].(string), r.pcDER, r.pcKey)
+	code, out := r.claimWith(q["nonce"].(string), r.pcDER, r.pcKey, proofOf(hello, auth.PairingCredentialMessage(q["nonce"].(string), b64url(r.pcDER)), nil, made))
 	if code != http.StatusOK {
 		t.Fatalf("claim: %d %v", code, out)
 	}

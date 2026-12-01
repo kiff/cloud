@@ -27,15 +27,12 @@ func securityKeyQR(r *pairRig, key windowsHello) map[string]any {
 
 // §5.1, §2.6: a computer whose device key is in software pairs its security
 // key. The check code covers it, the claim must prove it was made for this
-// pairing whatever the date, and the session approves with it alone.
+// pairing, and the session approves with it alone.
 func TestASoftwareKeyedComputerPairsItsSecurityKey(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
 	passkeys := auth.NewMemoryPasskeyStore()
 	r := newPairRig(t, handlers.WithDevicePasskeys(passkeys))
-	if !r.now.Before(handlers.PairingProofRequiredFrom) {
-		t.Fatal("the rig's clock must be before PairingProofRequiredFrom, where a hardware passkey computer's proof is still optional")
-	}
 	key := newWindowsHello(t)
 	q := securityKeyQR(r, key)
 

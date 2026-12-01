@@ -356,8 +356,8 @@ func pairedKind(p auth.Pairing) string {
 // writes the refusal when it fails. Only a pairing with its own credential (a
 // passkey computer's, §5.1) takes one; it must be both fields, and verify
 // (auth.VerifyPairingCredential) to exactly the credential id and key the phone
-// approved. With none, it's taken until PairingProofRequiredFrom. A refused
-// proof is logged by its reason alone, never its bodies.
+// approved. A claim with none is refused (the one release that took it ended
+// 1 Dec). A refused proof is logged by its reason alone, never its bodies.
 func (h *DeviceAuthHandler) credentialProven(w http.ResponseWriter, r *http.Request, p auth.Pairing, nonce, pub string, proof *struct {
 	ClientDataJSON    string `json:"client_data_json"`
 	AttestationObject string `json:"attestation_object"`
@@ -373,10 +373,8 @@ func (h *DeviceAuthHandler) credentialProven(w http.ResponseWriter, r *http.Requ
 		return true
 	case proof != nil && !hasCredential:
 		return refuse("no_credential", "this pairing has no credential of its own, so a credential_proof isn't taken")
-	case proof == nil && (p.KeyStore == auth.KeyStoreSoftware || !now.Before(PairingProofRequiredFrom)):
-		return refuse("required", "a passkey computer's claim carries credential_proof: {client_data_json, attestation_object}")
 	case proof == nil:
-		return true
+		return refuse("required", "a passkey computer's claim carries credential_proof: {client_data_json, attestation_object}")
 	case proof.ClientDataJSON == "" || proof.AttestationObject == "":
 		return refuse("malformed", "credential_proof is both client_data_json and attestation_object, base64url")
 	}
@@ -446,12 +444,6 @@ func (h *DeviceAuthHandler) refusalProven(ref auth.PairingRefusal, nonce, pubB64
 	sum := sha256.Sum256(pub)
 	return subtle.ConstantTimeCompare(sum[:], ref.PubHash) == 1 && auth.VerifyPairClaim(pub, nonce, proof) == nil
 }
-
-// PairingProofRequiredFrom is when a passkey computer's claim must carry its
-// credential's creation proof (credential_proof). Before it, a claim with no
-// proof at all is still taken, one release for the desktop apps to send it; a
-// proof that's sent is always checked, and a bad one is never taken as none.
-var PairingProofRequiredFrom = time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
 
 func (h *DeviceAuthHandler) claimPairing(w http.ResponseWriter, r *http.Request) {
 	var req struct {
