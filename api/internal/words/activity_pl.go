@@ -36,6 +36,13 @@ func init() {
 			return allowed + ", ale nie udało się go wysłać: nic nie dotarło do narzędzia" + why(w)
 		},
 		Sending: func(allowed string) string { return allowed + ", i wysłane: czeka na odpowiedź narzędzia" },
+		PaySending: func(allowed string) string {
+			return allowed + ", i wysłane do płatności: czeka, aż sklep potwierdzi zamówienie"
+		},
+		PayUnknown: func(allowed string) string {
+			return allowed + ", i wysłane do płatności, ale wynik nie jest znany: karta mogła zostać obciążona, więc sprawdź zamówienie w sklepie i kartę, zanim zapłacisz ponownie"
+		},
+		NotBought: "Nie kupiono: sklep nie potwierdził zamówienia.",
 		AnswerLost: func(allowed string) string {
 			return allowed + ", i wysłane, ale odpowiedź narzędzia zaginęła: sprawdź zapisy samego narzędzia"
 		},

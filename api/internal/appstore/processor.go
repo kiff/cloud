@@ -11,6 +11,7 @@ import (
 
 	"github.com/kiff/cloud/api/internal/alert"
 	"github.com/kiff/cloud/api/internal/billing"
+	"github.com/kiff/cloud/api/internal/operatoralerts"
 	"github.com/kiff/cloud/api/internal/packs"
 	"github.com/kiff/cloud/api/internal/tenant"
 )
@@ -101,6 +102,11 @@ type Processor struct {
 	// sandbox are the accounts, besides those on the internal plan, whose
 	// test purchases count: App Review's.
 	sandbox map[string]bool
+	// testGrants, when set, makes a Sandbox Solo on an unlisted account that
+	// never paid a bounded test Solo (WithTestGrants); testAlerts hears the
+	// day's count.
+	testGrants TestGrants
+	testAlerts operatoralerts.Store
 	// store is the store whose purchases this processor applies: Apple's
 	// App Store unless WithStore names another.
 	store  Store
@@ -422,11 +428,25 @@ func (p *Processor) apply(ctx context.Context, res billing.Result, kind string, 
 		return res, fmt.Errorf("appstore: read account: %w", err)
 	}
 	if txn.Environment == EnvSandbox && !p.takesSandbox(t) {
+		// App Review's own fresh account, or a Play licence tester's: a bounded test Solo, when this store's test
+		// grants are on (test_grant.go). A pack, an end or a refund in the sandbox never comes here.
+		if p.testGrants != nil && txn.ProductID != "" && txn.ProductID == p.store.SoloProduct &&
+			kind != Refund && kind != Revoke && !txn.Revoked() && (kind == "" || kind == purchasedInTheApp || kind == Subscribed || kind == DidRenew) {
+			return p.testSolo(ctx, res, t, kind, txn)
+		}
 		// A test purchase is free: on a real account it would be tasks or
 		// a plan nobody paid for. Refused before anything is written.
 		p.logger.WarnContext(ctx, "appstore: test purchase refused on an account that takes only real ones",
 			slog.String("tenant", t.ID), slog.String("transaction", txn.TransactionID), slog.String("type", kind))
 		return res, ErrSandbox
+	}
+	// Real money on an account that had a store test grant (a TestFlight tester buying the App Store build, a licence
+	// tester taken off Play's list, say): the grant goes first, whole, so the purchase applies as on an account that
+	// never had one.
+	if txn.Environment != EnvSandbox {
+		if t, err = p.endTestGrant(ctx, t); err != nil {
+			return res, err
+		}
 	}
 	takeBack := kind == Refund || kind == Revoke || txn.Revoked()
 	if p.store.PackProduct != nil {

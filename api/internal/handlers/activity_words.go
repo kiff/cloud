@@ -5,6 +5,7 @@ import (
 
 	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/proposals"
+	"github.com/kiff/cloud/api/internal/purchase"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 	"github.com/kiff/cloud/api/internal/words"
 )
@@ -111,6 +112,9 @@ func callExecuted(row *proposals.CallRow, w *words.Words) (kind, detail string) 
 		}
 		return "done", w.DoneWithinCard
 	case tooloutcome.RefusedByTool:
+		if row.ToolOutcome.RefusedBy == purchase.RefusedByPurchase {
+			return "not_done", w.NotBought
+		}
 		if o := row.ToolOutcome; o.RefusedBy == "connection" {
 			return "not_done", w.ConnectionRefused(w.ConnectionWhy[o.Code])
 		}
@@ -125,8 +129,14 @@ func callExecuted(row *proposals.CallRow, w *words.Words) (kind, detail string) 
 	case tooloutcome.NotSent:
 		return "not_done", w.NotSentToTool(allowed, why)
 	case "sending":
+		if row.ToolOutcome.Code == purchase.CodePurchase {
+			return "sending", w.PaySending(allowed)
+		}
 		return "sending", w.Sending(allowed)
 	case tooloutcome.Unknown:
+		if row.ToolOutcome.Code == purchase.CodePurchase {
+			return "unknown", w.PayUnknown(allowed)
+		}
 		return "unknown", w.AnswerLost(allowed)
 	}
 	return "unknown", w.NotRecorded(allowed)

@@ -9,7 +9,9 @@ import "strings"
 type getWords struct {
 	// Big and Small are "Get it"'s heading and the line under it, once a
 	// computer can download tafs. Small's count follows Play Console's
-	// country list: change it when that list changes.
+	// country list: change it when that list changes. Its Windows part says
+	// the beta isn't signed yet while WindowsSigned is false: change it in
+	// every language when the signed installer ships.
 	Big, Small string
 	// Fold is the control that opens a computer's version, size and SHA-256.
 	Fold string
@@ -31,7 +33,7 @@ const WatchesSub = "Galaxy Watch, Pixel Watch"
 
 var getEN = getWords{
 	Big:        "On Android and your computer now.",
-	Small:      "Android: on Google Play in 33 countries and regions. macOS, Windows and Linux: everywhere.",
+	Small:      "Android: on Google Play in 108 countries and regions. macOS and Linux: everywhere. Windows: a beta, not yet signed.",
 	Fold:       "Version, size and SHA-256",
 	OlderMac:   "On an older Mac with macOS 12? →",
 	WearOS:     "Soon on Google Play",
@@ -48,7 +50,7 @@ var getByLang = map[string]getWords{
 	"en": getEN,
 	"de": {
 		Big:        "Jetzt auf Android und deinem Computer.",
-		Small:      "Android: bei Google Play in 33 Ländern und Regionen. macOS, Windows und Linux: überall.",
+		Small:      "Android: bei Google Play in 108 Ländern und Regionen. macOS und Linux: überall. Windows: eine Beta, noch nicht signiert.",
 		Fold:       "Version, Größe und SHA-256",
 		OlderMac:   "Älterer Mac mit macOS 12? →",
 		WearOS:     "Bald bei Google Play",
@@ -62,7 +64,7 @@ var getByLang = map[string]getWords{
 	},
 	"es": {
 		Big:        "Ya en Android y en tu ordenador.",
-		Small:      "Android: en Google Play en 33 países y regiones. macOS, Windows y Linux: en todas partes.",
+		Small:      "Android: en Google Play en 108 países y regiones. macOS y Linux: en todas partes. Windows: una beta, aún no firmada.",
 		Fold:       "Versión, tamaño y SHA-256",
 		OlderMac:   "¿Tienes un Mac antiguo con macOS 12? →",
 		WearOS:     "Pronto en Google Play",
@@ -76,7 +78,7 @@ var getByLang = map[string]getWords{
 	},
 	"fr": {
 		Big:        "Disponible sur Android et sur votre ordinateur.",
-		Small:      "Android : sur Google Play dans 33 pays et régions. macOS, Windows et Linux : partout.",
+		Small:      "Android : sur Google Play dans 108 pays et régions. macOS et Linux : partout. Windows : une bêta, pas encore signée.",
 		Fold:       "Version, taille et SHA-256",
 		OlderMac:   "Un Mac plus ancien sous macOS 12 ? →",
 		WearOS:     "Bientôt sur Google Play",
@@ -90,7 +92,7 @@ var getByLang = map[string]getWords{
 	},
 	"it": {
 		Big:        "Già su Android e sul tuo computer.",
-		Small:      "Android: su Google Play in 33 paesi e regioni. macOS, Windows e Linux: ovunque.",
+		Small:      "Android: su Google Play in 108 paesi e regioni. macOS e Linux: ovunque. Windows: una beta, non ancora firmata.",
 		Fold:       "Versione, dimensione e SHA-256",
 		OlderMac:   "Hai un Mac meno recente con macOS 12? →",
 		WearOS:     "Presto su Google Play",
@@ -104,7 +106,7 @@ var getByLang = map[string]getWords{
 	},
 	"nl": {
 		Big:        "Nu op Android en op je computer.",
-		Small:      "Android: op Google Play in 33 landen en regio's. macOS, Windows en Linux: overal.",
+		Small:      "Android: op Google Play in 108 landen en regio's. macOS en Linux: overal. Windows: een bèta, nog niet ondertekend.",
 		Fold:       "Versie, grootte en SHA-256",
 		OlderMac:   "Oudere Mac met macOS 12? →",
 		WearOS:     "Binnenkort op Google Play",
@@ -118,7 +120,7 @@ var getByLang = map[string]getWords{
 	},
 	"pl": {
 		Big:        "Już na Androidzie i na Twoim komputerze.",
-		Small:      "Android: w Google Play w 33 krajach i regionach. macOS, Windows i Linux: wszędzie.",
+		Small:      "Android: w Google Play w 108 krajach i regionach. macOS i Linux: wszędzie. Windows: wersja beta, jeszcze niepodpisana.",
 		Fold:       "Wersja, rozmiar i SHA-256",
 		OlderMac:   "Starszy Mac z macOS 12? →",
 		WearOS:     "Wkrótce w Google Play",
@@ -132,7 +134,7 @@ var getByLang = map[string]getWords{
 	},
 	"pt": {
 		Big:        "Já no Android e no seu computador.",
-		Small:      "Android: no Google Play em 33 países e regiões. macOS, Windows e Linux: em todo o lado.",
+		Small:      "Android: no Google Play em 108 países e regiões. macOS e Linux: em todo o lado. Windows: uma beta, ainda não assinada.",
 		Fold:       "Versão, tamanho e SHA-256",
 		OlderMac:   "Tem um Mac mais antigo com macOS 12? →",
 		WearOS:     "Em breve no Google Play",

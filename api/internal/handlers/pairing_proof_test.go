@@ -114,8 +114,8 @@ func TestAPasskeyComputersClaimProvesItsCredential(t *testing.T) {
 	}
 }
 
-// 6, 1 and 8: a proof only comes with a credential of the pairing's own; with none at all, a claim is taken until
-// PairingProofRequiredFrom, and refused from then on.
+// 6, 1 and 8: a proof only comes with a credential of the pairing's own, and a claim with a credential of its own and
+// no proof is refused.
 func TestAPairingsCredentialProofOnlyWhereItHasACredential(t *testing.T) {
 	t.Parallel()
 	hello := newWindowsHello(t)
@@ -144,28 +144,13 @@ func TestAPairingsCredentialProofOnlyWhereItHasACredential(t *testing.T) {
 			t.Errorf("%s with no proof: %d %v", name, code, out)
 		}
 	}
-	// A passkey computer with its credential and no proof: taken before the date, refused from it.
-	for _, c := range []struct {
-		at   time.Time
-		code int
-	}{{handlers.PairingProofRequiredFrom.Add(-time.Hour), http.StatusOK}, {handlers.PairingProofRequiredFrom, http.StatusBadRequest}} {
-		r := newPairRig(t, handlers.WithDevicePasskeys(auth.NewMemoryPasskeyStore()))
-		r.now = c.at
-		q := passkeyQR(r, hello)
-		if code, out := r.approve(q); code != http.StatusCreated {
-			t.Fatalf("approval at %v: %d %v", c.at, code, out)
-		}
-		code, out := r.claimWith(q["nonce"].(string), r.pcDER, r.pcKey, nil)
-		if code != c.code || (code == http.StatusBadRequest && out["reason"] != "required") {
-			t.Errorf("no proof at %v: %d %v, want %d", c.at, code, out, c.code)
-		}
+	// A passkey computer with its credential and no proof: refused (the one release that took it ended 1 Dec).
+	r := newPairRig(t, handlers.WithDevicePasskeys(auth.NewMemoryPasskeyStore()))
+	q := passkeyQR(r, hello)
+	if code, out := r.approve(q); code != http.StatusCreated {
+		t.Fatalf("approval: %d %v", code, out)
 	}
-}
-
-// 8: the one release without the proof ends on a date. When it has passed, this fails until the proof is required
-// for good (the switch removed, and the claim with no proof refused always).
-func TestThePairingProofSwitchIsStillAhead(t *testing.T) {
-	if !time.Now().Before(handlers.PairingProofRequiredFrom) {
-		t.Fatalf("PairingProofRequiredFrom (%s) has passed: require credential_proof for good and remove the switch", handlers.PairingProofRequiredFrom.Format(time.DateOnly))
+	if code, out := r.claimWith(q["nonce"].(string), r.pcDER, r.pcKey, nil); code != http.StatusBadRequest || out["reason"] != "required" {
+		t.Errorf("no proof: %d %v", code, out)
 	}
 }

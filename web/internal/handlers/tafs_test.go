@@ -92,7 +92,7 @@ func TestTafsPlayLink(t *testing.T) {
 			}
 		}
 		// The store line says where tafs is, link or not.
-		if !strings.Contains(body, "Android: on Google Play in 33 countries and regions.") {
+		if !strings.Contains(body, "Android: on Google Play in 108 countries and regions.") {
 			t.Errorf("with Play's link %v: no store line", withPlay)
 		}
 	}

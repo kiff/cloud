@@ -107,7 +107,7 @@ func TestAWindowsComputerPairsWithItsOwnPasskey(t *testing.T) {
 	if code != http.StatusCreated || pairing["code"] != auth.PairingCode(r.pcDER, hello.der) {
 		t.Fatalf("the phone approves a passkey computer: %d %v, want code %s", code, out, auth.PairingCode(r.pcDER, hello.der))
 	}
-	code, out = r.claim(q["nonce"].(string), r.pcDER, r.pcKey)
+	code, out = r.claimWith(q["nonce"].(string), r.pcDER, r.pcKey, proofOf(hello, auth.PairingCredentialMessage(q["nonce"].(string), b64url(r.pcDER)), nil, made))
 	if code != http.StatusOK || out["approval_mode"] != auth.ApprovalModePasskey {
 		t.Fatalf("the claim: %d %v", code, out)
 	}

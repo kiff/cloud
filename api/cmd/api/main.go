@@ -192,6 +192,15 @@ const (
 	// on the internal plan, whose Sandbox purchases count: App Review's.
 	// Every other account's test purchases are refused.
 	envAppleSandboxTenants = "KIFF_APPLE_SANDBOX_TENANTS"
+	// envAppleSandboxAny "on" makes a Sandbox Solo on an unlisted account that
+	// never paid a bounded test Solo (appstore.WithTestGrants): App Review's
+	// own fresh accounts. Anything else is off: refused, as before.
+	envAppleSandboxAny = "KIFF_APPLE_SANDBOX_ANY"
+	// envGoogleSandboxAny "on" does the same for Google Play's test purchases:
+	// a licence tester's Solo on a fresh account that never paid. Anything
+	// else, unset included, is off: refused unless KIFF_GOOGLE_TEST_TENANTS
+	// lists the account.
+	envGoogleSandboxAny = "KIFF_GOOGLE_SANDBOX_ANY"
 	// envK4Tenants is the comma-separated accounts whose vendor calls KIFF
 	// decides by their class (K4): irreversible,
 	// delete and money refused until a Card opens them, and every money call
@@ -858,16 +867,18 @@ func run() error {
 		if err != nil {
 			return err
 		}
-		appleHandler = handlers.NewAppleHandler(verifier,
-			appstore.NewProcessor(tenantStore, appleAccounts, packLedger, packCatalog, billingStore, logger).
-				WithCredits(creditLedger).
-				WithRequestAlerts(packRequests, alertDispatcher).
-				WithSandboxAccounts(strings.Split(os.Getenv(envAppleSandboxTenants), ",")...), logger)
+		// The store test grants: one table and one day's cap for both stores, each store on by its own switch.
+		deps := storeDeps{tenants: tenantStore, accounts: appleAccounts, ledger: packLedger, credits: creditLedger, catalog: packCatalog,
+			seen: billingStore, requests: packRequests, alerts: alertDispatcher, testGrants: &appstore.MemoryTestGrants{}, logger: logger}
+		if pool != nil {
+			deps.testGrants, deps.testAlerts = appstore.NewPostgresTestGrants(pool), operatoralerts.NewPostgresStore(pool)
+		}
+		appleProcessor := storeProcessor(appstore.AppStore(packCatalog), envAppleSandboxTenants, envAppleSandboxAny, deps)
+		appleHandler = handlers.NewAppleHandler(verifier, appleProcessor, logger)
 
 		// Google Play: each purchase token read back from the Play API with
 		// KIFF's service account, applied with the same rules as Apple's.
-		googleBilling, googlePush, err = buildGooglePlay(tenantStore, appleAccounts, googlePurchases, packLedger, creditLedger, packCatalog,
-			billingStore, packRequests, alertDispatcher, logger)
+		googleBilling, googlePush, err = buildGooglePlay(googlePurchases, deps)
 		if err != nil {
 			return err
 		}
@@ -4128,11 +4139,15 @@ func holdAnswers(deps routerDeps) handlers.HoldAnswers {
 // toolOutcomes reads how authorized gateway calls ended at the tool from
 // the gateway's own records in the shared database. Nil without
 // a database: the in-memory API has no gateway.
+//
+// A pay that executed a purchase case reads as its case says (sending until
+// it ends, then bought or not), never as the hand-over's "done": a pay task
+// acts after the call returns.
 func toolOutcomes(deps routerDeps) tooloutcome.Reader {
 	if deps.pool == nil {
 		return nil
 	}
-	return tooloutcome.NewPostgres(deps.pool)
+	return purchase.PostgresPayOutcomes{Postgres: tooloutcome.NewPostgres(deps.pool), Cases: &purchase.Store{Pool: deps.pool}}
 }
 
 // releasedProposals reads which calls a Card gave its room back for, from the
@@ -4154,8 +4169,8 @@ func callsReader(r proposals.Reader) proposals.CallsReader {
 // nil when the package name or the service account is unset. The push
 // verifier is nil without its audience and service account, leaving the
 // webhook answering that it isn't set up.
-func buildGooglePlay(tenants tenant.Store, accounts appstore.Accounts, purchases playstore.Purchases, ledger packs.Ledger,
-	credits packs.CreditLedger, catalog packs.Catalog, seen billing.Store, requests packs.Requests, alerts alert.Notifier, logger *slog.Logger) (*playstore.Billing, *playstore.PushVerifier, error) {
+func buildGooglePlay(purchases playstore.Purchases, deps storeDeps) (*playstore.Billing, *playstore.PushVerifier, error) {
+	tenants, accounts, catalog, logger := deps.tenants, deps.accounts, deps.catalog, deps.logger
 	pkg := strings.TrimSpace(os.Getenv(envGooglePackageName))
 	rawSA := strings.TrimSpace(os.Getenv(envGoogleServiceAccount))
 	if pkg == "" || rawSA == "" {
@@ -4169,10 +4184,7 @@ func buildGooglePlay(tenants tenant.Store, accounts appstore.Accounts, purchases
 	if err != nil {
 		return nil, nil, fmt.Errorf("%s: %w", envGoogleServiceAccount, err)
 	}
-	processor := appstore.NewProcessor(tenants, accounts, ledger, catalog, seen, logger).
-		WithCredits(credits).
-		WithRequestAlerts(requests, alerts).
-		WithSandboxAccounts(strings.Split(os.Getenv(envGoogleTestTenants), ",")...)
+	processor := storeProcessor(playstore.GooglePlay(catalog), envGoogleTestTenants, envGoogleSandboxAny, deps)
 	b := playstore.NewBilling(playstore.NewClient(sa, pkg), processor, accounts, tenants, purchases, catalog, logger)
 	var push *playstore.PushVerifier
 	aud, email := strings.TrimSpace(os.Getenv(envGooglePushAudience)), strings.TrimSpace(os.Getenv(envGooglePushServiceAccount))
@@ -4182,6 +4194,43 @@ func buildGooglePlay(tenants tenant.Store, accounts appstore.Accounts, purchases
 	logger.Info("google play billing wired", slog.String("package_name", pkg), slog.String("service_account", sa.ClientEmail),
 		slog.Bool("notifications", push != nil))
 	return b, push, nil
+}
+
+// storeDeps is what a store's purchase processor is built from.
+type storeDeps struct {
+	tenants    tenant.Store
+	accounts   appstore.Accounts
+	ledger     packs.Ledger
+	credits    packs.CreditLedger
+	catalog    packs.Catalog
+	seen       billing.Store
+	requests   packs.Requests
+	alerts     alert.Notifier
+	testGrants appstore.TestGrants
+	testAlerts operatoralerts.Store
+	logger     *slog.Logger
+}
+
+// storeProcessor is store's purchase processor as the environment sets it: the accounts the sandboxTenants variable
+// lists take test purchases, and the sandboxAny variable turns the store's test grants on when it is exactly "on"
+// (surrounding spaces aside). Unset, empty or anything else is off: a test purchase on an unlisted account is refused.
+func storeProcessor(store appstore.Store, sandboxTenants, sandboxAny string, deps storeDeps) *appstore.Processor {
+	p := appstore.NewProcessor(deps.tenants, deps.accounts, deps.ledger, deps.catalog, deps.seen, deps.logger).
+		WithStore(store).
+		WithCredits(deps.credits).
+		WithRequestAlerts(deps.requests, deps.alerts).
+		WithSandboxAccounts(strings.Split(os.Getenv(sandboxTenants), ",")...)
+	if strings.TrimSpace(os.Getenv(sandboxAny)) == "on" && deps.testGrants != nil {
+		p.WithTestGrants(deps.testGrants, deps.testAlerts)
+		// The read-back lines: "appstore: test grants on" (Apple), "playstore: test grants on" (Google Play).
+		pkg := "appstore"
+		if store.Billing == tenant.BillingGoogle {
+			pkg = "playstore"
+		}
+		deps.logger.Info(pkg+": test grants on", slog.String("switch", sandboxAny),
+			slog.Int("per_day", appstore.TestGrantsPerDay), slog.Int("days", appstore.TestGrantDays))
+	}
+	return p
 }
 
 // newDeviceSessionsURL is where a person sees the devices signed in to
