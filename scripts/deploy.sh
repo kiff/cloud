@@ -671,6 +671,16 @@ web_actual=\$(sha256sum "\$tmp/kiff-web" | awk '{print \$1}')
 gateway_actual=\$(sha256sum "\$tmp/kiff-gateway" | awk '{print \$1}')
 [[ "\$gateway_actual" == "\$EXPECTED_GATEWAY_SHA" ]] || { log "kiff-gateway sha mismatch (got \$gateway_actual want \$EXPECTED_GATEWAY_SHA)"; exit 14; }
 
+# Keep the release that's serving, if no earlier deploy kept it (the first deploy that
+# keeps releases): scripts/rollback.sh goes back to it. Later deploys keep their own at the end.
+serving=\$(cat /etc/kiff/deployed-git-sha 2>/dev/null || true)
+if [[ -n "\$serving" && "\$serving" != "\$GIT_SHA" && ! -d "/opt/kiff/releases/\$serving" && -x /opt/kiff/bin/kiff-api && -x /opt/kiff/bin/kiff-web && -x /opt/kiff/bin/kiff-gateway ]]; then
+  install -d -m 0755 "/opt/kiff/releases/\$serving"
+  for b in kiff-api kiff-web kiff-gateway; do install -m 0755 -o root -g root "/opt/kiff/bin/\$b" "/opt/kiff/releases/\$serving/\$b"; done
+  (cd "/opt/kiff/releases/\$serving" && sha256sum kiff-api kiff-web kiff-gateway > SHA256SUMS)
+  log "kept the serving release \$serving for rollback"
+fi
+
 # 3. Install binaries + caddyfile + units.
 # The API executable is installed only after the gateway readiness gate.
 install -m 0755 -o root -g root "\$tmp/kiff-web" /opt/kiff/bin/kiff-web
@@ -1085,8 +1095,21 @@ log "kiff-gateway: slot \$gateway_port, \$(systemctl is-active "kiff-gateway@\$g
 log "caddy:    \$(systemctl is-active caddy)"
 log "db refresh timer: \$(systemctl is-active kiff-db-credential-refresh.timer)"
 
-# Persist the deployed sha for the runbook.
+# Keep this release for scripts/rollback.sh, record the one it replaced, and persist the
+# deployed sha. The last three releases are kept, and always the previous one.
+install -d -m 0755 "/opt/kiff/releases/\$GIT_SHA"
+for b in kiff-api kiff-web kiff-gateway; do install -m 0755 -o root -g root "/opt/kiff/bin/\$b" "/opt/kiff/releases/\$GIT_SHA/\$b"; done
+(cd "/opt/kiff/releases/\$GIT_SHA" && sha256sum kiff-api kiff-web kiff-gateway > SHA256SUMS)
+replaced=\$(cat /etc/kiff/deployed-git-sha 2>/dev/null || true)
+if [[ -n "\$replaced" && "\$replaced" != "\$GIT_SHA" ]]; then
+  echo "\$replaced" > /etc/kiff/previous-git-sha
+fi
 echo "\$GIT_SHA" > /etc/kiff/deployed-git-sha
+previous=\$(cat /etc/kiff/previous-git-sha 2>/dev/null || true)
+ls -1t /opt/kiff/releases | tail -n +4 | while read -r old; do
+  [[ "\$old" == "\$GIT_SHA" || "\$old" == "\$previous" ]] || rm -rf "/opt/kiff/releases/\$old"
+done
+log "kept release \$GIT_SHA; rollback goes to \${previous:-none}"
 EOF
 )
 
