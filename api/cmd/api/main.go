@@ -2263,13 +2263,24 @@ func newRouter(deps routerDeps) http.Handler {
 	// Solo Plus and Solo Max are listed and offered only while the solo_tiers switch is on (it starts off); no
 	// switches store reads off.
 	var tiersOn func(ctx context.Context) bool
+	// Whether an app on a store can change a Solo tier: off until each store's app can (tier_changes_apple, _google).
+	var tierChanges func(ctx context.Context, store string) bool
 	if sw != nil {
 		tiers := &switches.Reader{Store: sw}
 		tiersOn = func(ctx context.Context) bool { return tiers.On(ctx, switches.SoloTiers) }
+		tierChanges = func(ctx context.Context, store string) bool {
+			switch store {
+			case "apple":
+				return tiers.On(ctx, switches.TierChangesApple)
+			case "google":
+				return tiers.On(ctx, switches.TierChangesGoogle)
+			}
+			return false
+		}
 	}
 	if deps.meter != nil && deps.tenantStore != nil {
 		meterUsage := handlers.NewMeterUsageHandler(deps.tenantStore, deps.meter, deps.logger).WithToolTitles(gatewayTitles(deps)).WithOwnUse(ownUse).
-			WithTiers(tiersOn)
+			WithTiers(tiersOn).WithTierChanges(tierChanges)
 		if deps.agentStore != nil {
 			meterUsage.WithAgentNames(deps.agentStore)
 		}

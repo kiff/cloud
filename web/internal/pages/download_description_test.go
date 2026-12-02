@@ -99,9 +99,9 @@ func TestTheDownloadDescriptionsListsReadNaturally(t *testing.T) {
 // English reads as agreed with the translators.
 func TestTheDownloadDescriptionForTodayAndForNothingOut(t *testing.T) {
 	before := map[string]string{
-		"en": "Get tafs on Google Play for Android. iPhone and iPad are coming to the App Store. The apps for macOS, Windows and Linux are coming soon.",
-		"de": "Hol dir tafs bei Google Play für Android. iPhone und iPad kommen bald in den App Store. Die Apps für macOS, Windows und Linux sind bald verfügbar.",
-		"pl": "Pobierz tafs z Google Play na Androida. Wersje na iPhone i iPad pojawią się w App Store. Aplikacje na macOS, Windows i Linux będą wkrótce dostępne.",
+		"en": "Get tafs on Google Play for Android, and on the App Store for iPhone and iPad. The apps for macOS, Windows and Linux are coming soon.",
+		"de": "Hol dir tafs bei Google Play für Android und im App Store für iPhone und iPad. Die Apps für macOS, Windows und Linux sind bald verfügbar.",
+		"pl": "Pobierz tafs z Google Play na Androida i z App Store na iPhone'a i iPada. Aplikacje na macOS, Windows i Linux będą wkrótce dostępne.",
 	}
 	for _, w := range allDownloadWords {
 		if b, ok := before[w.Lang]; ok {
@@ -111,7 +111,7 @@ func TestTheDownloadDescriptionForTodayAndForNothingOut(t *testing.T) {
 		}
 	}
 	today := DownloadView{Desktop: computers(4)}.description()
-	if want := "Get tafs on Google Play for Android. iPhone and iPad are coming to the App Store. Download tafs for Linux. The apps for macOS and Windows are coming soon."; today != want {
+	if want := "Get tafs on Google Play for Android, and on the App Store for iPhone and iPad. Download tafs for Linux. The apps for macOS and Windows are coming soon."; today != want {
 		t.Errorf("today:\n got %q\nwant %q", today, want)
 	}
 }

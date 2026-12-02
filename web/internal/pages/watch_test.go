@@ -230,10 +230,10 @@ func TestTheWatchPageQuotesTheWatch(t *testing.T) {
 	}
 }
 
-// What the watch can't do yet is said, and nothing on the page approves.
+// Where each watch app comes from is said, and nothing on the page approves.
 func TestTheWatchPageSaysWhatIsComing(t *testing.T) {
 	text := html.UnescapeString(anyTagRE.ReplaceAllString(mainOf(renderPage(t, "en", "/tafs/watch")), ""))
-	for _, want := range []string{"Wear OS: Coming to Google Play.", "Apple Watch: Coming.", "Approving is never done on the watch."} {
+	for _, want := range []string{"Wear OS: Coming to Google Play.", "Apple Watch: With tafs for iPhone.", "Approving is never done on the watch."} {
 		if !strings.Contains(text, want) {
 			t.Errorf("/tafs/watch doesn't say %q", want)
 		}
