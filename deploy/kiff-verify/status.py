@@ -1,0 +1,51 @@
+"""kiff-verify's status poster: one GitHub commit status per finished build.
+
+EventBridge calls it when a kiff-verify build ends. It trusts only what the
+build was started with, read back from CodeBuild (BatchGetBuilds), never
+anything the build wrote: the build runs a pull request's own code. It posts
+`kiff-verify` = success only for SUCCEEDED, with a link to the build's log.
+"""
+import json
+import os
+import re
+import urllib.request
+
+import boto3
+from botocore.exceptions import ClientError
+
+REPOS = {"cloud", "agents", "planque", "tafs", "chutchut"}
+PROJECTS = {"kiff-verify", "kiff-verify-pg"}
+SHA = re.compile(r"^[0-9a-f]{40}$")
+
+
+def handler(event, _context):
+    detail = event.get("detail") or {}
+    if detail.get("project-name") not in PROJECTS:
+        return {"skipped": "not a kiff-verify project"}
+    build_id = detail.get("build-id", "").split(":build/", 1)[-1]  # the event names the build by its ARN
+    region = os.environ["AWS_REGION"]
+    build = boto3.client("codebuild").batch_get_builds(ids=[build_id])["builds"][0]
+    if build["projectName"] not in PROJECTS:
+        return {"skipped": "not a kiff-verify project"}
+    started = {v["name"]: v["value"] for v in build["environment"].get("environmentVariables", [])}
+    repo, sha = started.get("REPO", ""), started.get("SHA", "")
+    if repo not in REPOS or not SHA.match(sha):
+        return {"skipped": "not a repository and commit kiff-verify checks"}
+    state = "success" if build["buildStatus"] == "SUCCEEDED" else "failure"
+    try:
+        token = boto3.client("secretsmanager").get_secret_value(SecretId=os.environ["TOKEN_SECRET"]).get("SecretString", "")
+    except ClientError as err:  # made empty: no value until a person puts the token in
+        if err.response["Error"]["Code"] != "ResourceNotFoundException":
+            raise
+        token = ""
+    if not token.strip():
+        return {"skipped": "the token secret is empty"}
+    url = (f"https://{region}.console.aws.amazon.com/codesuite/codebuild/projects/{build['projectName']}"
+           f"/build/{build_id.replace(':', '%3A')}/log?region={region}")
+    body = json.dumps({"state": state, "context": "kiff-verify", "target_url": url,
+                       "description": f"ci/verify.sh at this commit: {build['buildStatus'].lower()}"}).encode()
+    req = urllib.request.Request(f"https://api.github.com/repos/kiff/{repo}/statuses/{sha}", data=body, method="POST",
+                                 headers={"Authorization": "Bearer " + token.strip(),
+                                          "Accept": "application/vnd.github+json", "User-Agent": "kiff-verify"})
+    with urllib.request.urlopen(req, timeout=15) as resp:
+        return {"posted": state, "repo": repo, "sha": sha[:12], "status": resp.status}

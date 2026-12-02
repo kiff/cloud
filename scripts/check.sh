@@ -133,6 +133,7 @@ allow_in=(
 	# principal, Scheduler's EC2 targets) and reads the account id from the
 	# caller: an account id here would still fail its own rule.
 	"AWS ARN or host|\./deploy/cloud-mac/aws\.sh"
+	"AWS ARN or host|\./deploy/kiff-verify/aws\.sh"
 )
 
 # Backups an in-place edit can leave (BSD sed -i -e, .bak, .orig).
