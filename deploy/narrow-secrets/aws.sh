@@ -189,15 +189,16 @@ watch() {
   key_arn="arn:aws:kms:$REGION:$acct:key/$id"
   topic=$(aws sns list-topics --query "Topics[?ends_with(TopicArn, ':$ALERTS_TOPIC')].TopicArn | [0]" --output text)
   [ "$topic" != None ] || die "no topic $ALERTS_TOPIC"
-  python3 - "$key_arn" "$READER_ROLE" "$topic" > "$TMP/watch.json" <<'PYX'
+  python3 - "$key_arn" "$READER_ROLE" "$topic" "arn:aws:kms:$REGION:$acct:$KEY_ALIAS" > "$TMP/watch.json" <<'PYX'
 import json, sys
-key, reader, topic = sys.argv[1:]
+key, reader, topic, alias = sys.argv[1:]
 pattern = {"source": ["aws.kms"], "detail-type": ["AWS API Call via CloudTrail"],
   "detail": {"eventSource": ["kms.amazonaws.com"],
              # Every write names the key by its alias, so moving or removing the alias is watched as well.
              "eventName": ["Decrypt", "ReEncrypt", "CreateGrant", "PutKeyPolicy", "DisableKey", "ScheduleKeyDeletion",
                            "CreateAlias", "UpdateAlias", "DeleteAlias"],
-             "resources": {"ARN": [key]},
+             # The alias's own ARN too: an UpdateAlias that points it at another key may not list this one.
+             "resources": {"ARN": [key, alias]},
              "$or": [{"userIdentity": {"type": ["IAMUser", "Root"]}},
                      {"userIdentity": {"sessionContext": {"sessionIssuer": {"userName": [{"anything-but": reader}]}}}}]}}
 target = [{"Id": "alerts", "Arn": topic, "InputTransformer": {
