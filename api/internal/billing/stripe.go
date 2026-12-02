@@ -3,6 +3,7 @@ package billing
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -22,9 +23,15 @@ import (
 const (
 	// PriceSoloMonthly is retired on the web: Solo is sold only in the app
 	// stores. Kept to read an existing subscription's plan.
-	PriceSoloMonthly   = "kiff_solo_monthly"
-	PriceTeamMonthly   = "kiff_team_monthly" // per seat: what kiff.dev sells as Company
-	PriceActionOverage = "kiff_action_overage"
+	PriceSoloMonthly = "kiff_solo_monthly"
+	// PriceSoloPlusMonthly and PriceSoloMaxMonthly are Solo's heavier tiers
+	// on the web: the same plan, Solo, with more credits each period
+	// (meter.SoloIncluded). Sold only while the solo_tiers switch is on, to
+	// an account no app store bills (packs.Catalog's tiers are the stores').
+	PriceSoloPlusMonthly = "kiff_solo_plus_monthly"
+	PriceSoloMaxMonthly  = "kiff_solo_max_monthly"
+	PriceTeamMonthly     = "kiff_team_monthly" // per seat: what kiff.dev sells as Company
+	PriceActionOverage   = "kiff_action_overage"
 	// PriceCreditOverage bills Company's credits past the period's
 	// included ones (seats × meter.CompanyCreditsPerSeat), €0.01 each.
 	PriceCreditOverage = "kiff_credit_overage"
@@ -82,8 +89,26 @@ func NewStripe(secretKey string, opts ...PortalOption) *Stripe {
 	return &Stripe{secretKey: secretKey, httpClient: p.httpClient, apiBase: p.apiBase, prices: map[string]string{}}
 }
 
+// StripeError is Stripe's refusal: its HTTP status, its error code
+// ("resource_missing", "charge_already_refunded", …) and its message.
+type StripeError struct {
+	Path    string
+	Status  int
+	Code    string
+	Message string
+}
+
+func (e *StripeError) Error() string {
+	return fmt.Sprintf("stripe %s: %s (status %d)", e.Path, e.Message, e.Status)
+}
+
 // call sends a form request and decodes the JSON answer into out.
 func (s *Stripe) call(ctx context.Context, method, path string, form url.Values, out any) error {
+	return s.callKeyed(ctx, method, path, form, out, "")
+}
+
+// callKeyed is call with an Idempotency-Key, so a retried write is done once.
+func (s *Stripe) callKeyed(ctx context.Context, method, path string, form url.Values, out any, idempotencyKey string) error {
 	var body *strings.Reader
 	target := s.apiBase + path
 	if method == http.MethodGet {
@@ -100,6 +125,9 @@ func (s *Stripe) call(ctx context.Context, method, path string, form url.Values,
 	}
 	req.Header.Set("Authorization", "Bearer "+s.secretKey)
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	if idempotencyKey != "" {
+		req.Header.Set("Idempotency-Key", idempotencyKey)
+	}
 	resp, err := s.httpClient.Do(req)
 	if err != nil {
 		return fmt.Errorf("stripe %s: %w", path, err)
@@ -108,15 +136,19 @@ func (s *Stripe) call(ctx context.Context, method, path string, form url.Values,
 	if resp.StatusCode != http.StatusOK {
 		var e struct {
 			Error *struct {
+				Code    string `json:"code"`
 				Message string `json:"message"`
 			} `json:"error"`
 		}
 		_ = json.NewDecoder(resp.Body).Decode(&e)
-		msg := "stripe error"
-		if e.Error != nil && e.Error.Message != "" {
-			msg = e.Error.Message
+		se := &StripeError{Path: path, Status: resp.StatusCode, Message: "stripe error"}
+		if e.Error != nil {
+			se.Code = e.Error.Code
+			if e.Error.Message != "" {
+				se.Message = e.Error.Message
+			}
 		}
-		return fmt.Errorf("stripe %s: %s (status %d)", path, msg, resp.StatusCode)
+		return se
 	}
 	if out == nil {
 		return nil
@@ -156,7 +188,8 @@ type Checkout struct {
 	// CustomerID is the account's Stripe customer, once it has one; else
 	// Stripe makes one, from Email.
 	CustomerID, Email string
-	// Plan is "team" (Company): Solo is sold only in the app stores.
+	// Plan is "team" (Company), or a Solo tier sold on the web: "solo_plus"
+	// or "solo_max" (TierPrice). Solo itself is sold only in the app stores.
 	Plan string
 	// Seats is Team's people who run things; at least one.
 	Seats int
@@ -177,14 +210,25 @@ type Checkout struct {
 // company's VAT id is collected, and a card is taken. A price Stripe doesn't
 // have fails the checkout: Company is never sold without its overage.
 func (s *Stripe) CreateCheckout(ctx context.Context, c Checkout) (string, error) {
-	if c.Plan != "team" {
+	type lineItem struct {
+		key      string
+		quantity int
+	}
+	var items []lineItem
+	if key, ok := TierPrice(c.Plan); ok {
+		// A Solo tier: its one monthly price, quantity one, and no overage
+		// (Solo's credits past the included ones come from packs). No trial.
+		if !c.TrialEnd.IsZero() || c.AppleCredit {
+			return "", fmt.Errorf("stripe: a solo tier is billed from its first day")
+		}
+		items = []lineItem{{key, 1}}
+	} else if c.Plan == "team" {
+		items = []lineItem{{PriceTeamMonthly, max(c.Seats, tenant.TeamMinSeats)}, {PriceActionOverage, 0}, {PriceCreditOverage, 0}}
+	} else {
 		return "", fmt.Errorf("stripe: no plan %q to check out: Solo is sold in the app stores", c.Plan)
 	}
 	form := url.Values{}
-	for i, item := range []struct {
-		key      string
-		quantity int
-	}{{PriceTeamMonthly, max(c.Seats, tenant.TeamMinSeats)}, {PriceActionOverage, 0}, {PriceCreditOverage, 0}} {
+	for i, item := range items {
 		id, err := s.Price(ctx, item.key)
 		if err != nil {
 			return "", err
@@ -228,6 +272,19 @@ func (s *Stripe) CreateCheckout(ctx context.Context, c Checkout) (string, error)
 		return "", fmt.Errorf("stripe: checkout session without a url")
 	}
 	return out.URL, nil
+}
+
+// TierPrice is the lookup key of the Solo tier sold on the web as plan
+// ("solo_plus" or "solo_max"): KIFF's own config, the only place a tier's
+// price comes from. False for anything else, which is never sold.
+func TierPrice(plan string) (string, bool) {
+	switch plan {
+	case "solo_plus":
+		return PriceSoloPlusMonthly, true
+	case "solo_max":
+		return PriceSoloMaxMonthly, true
+	}
+	return "", false
 }
 
 // PackCheckout is a checkout for one pack.
@@ -373,12 +430,16 @@ func (s *Stripe) setSeats(ctx context.Context, sub Subscription, seats int) erro
 
 // Subscription is what KIFF reads of a Stripe subscription.
 type Subscription struct {
-	ID         string            `json:"id"`
-	Customer   string            `json:"customer"`
-	Status     string            `json:"status"`
-	Metadata   map[string]string `json:"metadata"`
-	TrialStart int64             `json:"trial_start"`
-	TrialEnd   int64             `json:"trial_end"`
+	ID       string `json:"id"`
+	Customer string `json:"customer"`
+	Status   string `json:"status"`
+	// LatestInvoice is the subscription's last invoice, its first one just
+	// after a checkout: what's refunded when a second subscription is
+	// cancelled.
+	LatestInvoice string            `json:"latest_invoice"`
+	Metadata      map[string]string `json:"metadata"`
+	TrialStart    int64             `json:"trial_start"`
+	TrialEnd      int64             `json:"trial_end"`
 	// The period is on the subscription in older API versions and on
 	// each item in newer ones; Period reads either.
 	CurrentPeriodStart int64 `json:"current_period_start"`
@@ -395,22 +456,133 @@ type SubscriptionItem struct {
 	CurrentPeriodStart int64  `json:"current_period_start"`
 	CurrentPeriodEnd   int64  `json:"current_period_end"`
 	Price              struct {
+		ID        string `json:"id"`
 		LookupKey string `json:"lookup_key"`
 	} `json:"price"`
 }
 
 // Plan is the subscription's plan ("solo" or "team") and its seats, from
-// its base price; "" when it has neither.
+// its base price; "" when it has neither. Solo Plus and Solo Max are Solo
+// (Tier says which).
 func (s Subscription) Plan() (plan string, seats int, item SubscriptionItem) {
 	for _, it := range s.Items.Data {
 		switch it.Price.LookupKey {
-		case PriceSoloMonthly:
+		case PriceSoloMonthly, PriceSoloPlusMonthly, PriceSoloMaxMonthly:
 			return "solo", 1, it
 		case PriceTeamMonthly:
 			return "team", it.Quantity, it
 		}
 	}
 	return "", 0, SubscriptionItem{}
+}
+
+// TierItem is the subscription's item on a Solo tier's lookup key, and
+// which tier that key names; false when it has none. The key alone grants
+// nothing: a lookup key can be moved to another price, so the processor
+// grants the tier only when the item's price ID is one KIFF pinned for it
+// (TierPrices).
+func (s Subscription) TierItem() (SubscriptionItem, tenant.SoloTier, bool) {
+	for _, it := range s.Items.Data {
+		switch it.Price.LookupKey {
+		case PriceSoloPlusMonthly:
+			return it, tenant.TierPlus, true
+		case PriceSoloMaxMonthly:
+			return it, tenant.TierMax, true
+		}
+	}
+	return SubscriptionItem{}, tenant.TierSolo, false
+}
+
+// TierPrices are the price IDs of Solo Plus and Solo Max as Stripe has them
+// for KIFF's lookup keys, resolved once at boot and kept: a tier is granted
+// only for these. A deliberate price change is a restart, which resolves
+// them again.
+type TierPrices map[string]tenant.SoloTier
+
+// ResolveTierPrices reads the two tier prices' IDs. A tier with no active
+// price is left out, so it's never granted.
+func (s *Stripe) ResolveTierPrices(ctx context.Context) (TierPrices, error) {
+	out := TierPrices{}
+	var errs []error
+	for key, tier := range map[string]tenant.SoloTier{PriceSoloPlusMonthly: tenant.TierPlus, PriceSoloMaxMonthly: tenant.TierMax} {
+		id, err := s.Price(ctx, key)
+		if err != nil {
+			errs = append(errs, err)
+			continue
+		}
+		out[id] = tier
+	}
+	return out, errors.Join(errs...)
+}
+
+// CancelSubscription ends subscription id now, with nothing prorated. It's
+// idempotent: a subscription already ended, or one Stripe no longer has, is
+// done, so a retried event writes its record instead of erroring forever.
+func (s *Stripe) CancelSubscription(ctx context.Context, id string) error {
+	if id == "" {
+		return nil
+	}
+	sub, err := s.Subscription(ctx, id)
+	if gone(err) {
+		return nil
+	} else if err != nil {
+		return err
+	}
+	switch strings.ToLower(sub.Status) {
+	case "canceled", "incomplete_expired":
+		return nil
+	}
+	err = s.callKeyed(ctx, http.MethodDelete, "/v1/subscriptions/"+url.PathEscape(id), url.Values{"prorate": {"false"}}, nil, "kiff-cancel-"+id)
+	if gone(err) {
+		return nil
+	}
+	return err
+}
+
+// gone says Stripe has no such object any more.
+func gone(err error) bool {
+	var se *StripeError
+	return errors.As(err, &se) && (se.Code == "resource_missing" || se.Status == http.StatusNotFound)
+}
+
+// RefundInvoice refunds all of invoice id's payment, once. Only a paid
+// invoice is refunded: an unpaid one (an incomplete subscription's) charged
+// nothing. It's idempotent: the refund carries an Idempotency-Key, and one
+// already made is done.
+func (s *Stripe) RefundInvoice(ctx context.Context, id string) error {
+	if id == "" {
+		return nil
+	}
+	var inv struct {
+		Status        string `json:"status"`
+		AmountPaid    int64  `json:"amount_paid"`
+		PaymentIntent string `json:"payment_intent"`
+		Charge        string `json:"charge"`
+	}
+	err := s.call(ctx, http.MethodGet, "/v1/invoices/"+url.PathEscape(id), nil, &inv)
+	if gone(err) {
+		return nil
+	} else if err != nil {
+		return err
+	}
+	if inv.Status != "paid" || inv.AmountPaid <= 0 {
+		return nil
+	}
+	form := url.Values{}
+	switch {
+	case inv.PaymentIntent != "":
+		form.Set("payment_intent", inv.PaymentIntent)
+	case inv.Charge != "":
+		form.Set("charge", inv.Charge)
+	default:
+		return nil
+	}
+	err = s.callKeyed(ctx, http.MethodPost, "/v1/refunds", form, nil, "kiff-refund-"+id)
+	var se *StripeError
+	if errors.As(err, &se) && se.Code == "charge_already_refunded" {
+		return nil
+	}
+	return err
 }
 
 // Period is the subscription's current billing period.
@@ -431,4 +603,19 @@ func (s *Stripe) Subscription(ctx context.Context, id string) (Subscription, err
 	var sub Subscription
 	err := s.call(ctx, http.MethodGet, "/v1/subscriptions/"+url.PathEscape(id), nil, &sub)
 	return sub, err
+}
+
+// Charge is the part of a charge KIFF reads: whose it is, and the invoice it
+// paid (a plan's), if any.
+type Charge struct {
+	ID       string `json:"id"`
+	Customer string `json:"customer"`
+	Invoice  string `json:"invoice"`
+}
+
+// Charge reads charge id as Stripe has it now.
+func (s *Stripe) Charge(ctx context.Context, id string) (Charge, error) {
+	var c Charge
+	err := s.call(ctx, http.MethodGet, "/v1/charges/"+url.PathEscape(id), nil, &c)
+	return c, err
 }
