@@ -138,7 +138,7 @@ func TestSpentID_ReusedByAnAgentWithNoCards(t *testing.T) {
 		window     time.Duration
 		cacheFails bool
 	}{
-		{"after the idempotency window", time.Nanosecond, false},
+		{"after the idempotency window", time.Millisecond, false},
 		{"during a cache failure", 0, true},
 	} {
 		t.Run(c.name, func(t *testing.T) {
@@ -147,6 +147,9 @@ func TestSpentID_ReusedByAnAgentWithNoCards(t *testing.T) {
 				t.Fatalf("holder's request: %s", body)
 			}
 			rig.failing.Store(c.cacheFails)
+			// Past the window on any clock: a real wait of a few nanoseconds isn't, on
+			// a clock that can read the same instant twice.
+			rig.advance(time.Second)
 			body := rig.send("other-agent", "ISSUE_CREDIT", "o2", 5000)
 			if strings.Contains(body, `"outcome":"allowed"`) || !strings.Contains(body, "mandate_proposal_reused") {
 				t.Errorf("no-card agent reusing the spent id: %s", body)
@@ -161,7 +164,13 @@ type spentRig struct {
 	store   *mandate.MemoryStore
 	tenant  string
 	t       *testing.T
+	// ahead is how far the handler's clock is past the real one, when the rig
+	// has an idempotency window (advance moves it).
+	ahead *atomic.Int64
 }
+
+// advance moves the handler's clock forward by d.
+func (r spentRig) advance(d time.Duration) { r.ahead.Add(int64(d)) }
 
 func (r spentRig) draws(t *testing.T) []mandate.Draw {
 	t.Helper()
@@ -182,7 +191,8 @@ func (r spentRig) send(agent, action, entity string, amount int) string {
 
 // newSpentRig is the card-refund tenant of TestSpentID_CacheMissFailsClosed
 // with a flaky audit query and, when window > 0, a short idempotency
-// window. refund-agent holds a REFUND_ORDER card; nobody else holds any.
+// window and a handler clock the test moves with advance. refund-agent holds
+// a REFUND_ORDER card; nobody else holds any.
 func newSpentRig(t *testing.T, window time.Duration) spentRig {
 	t.Helper()
 	ctx := context.Background()
@@ -229,8 +239,10 @@ func newSpentRig(t *testing.T, window time.Duration) spentRig {
 		t.Fatal(err)
 	}
 	opts := []handlers.ProposalsOption{handlers.WithProposalsMandates(mandate.NewAuthorizer(store, nil, nil))}
+	ahead := &atomic.Int64{}
 	if window > 0 {
-		opts = append(opts, handlers.WithProposalsIdempotencyWindow(window))
+		opts = append(opts, handlers.WithProposalsIdempotencyWindow(window),
+			handlers.WithProposalsClock(func() time.Time { return time.Now().UTC().Add(time.Duration(ahead.Load())) }))
 	}
 	h := handlers.NewProposalsHandler(rt, opts...)
 	inner := http.NewServeMux()
@@ -245,6 +257,7 @@ func newSpentRig(t *testing.T, window time.Duration) spentRig {
 		store:   store,
 		tenant:  tnt.ID,
 		t:       t,
+		ahead:   ahead,
 	}
 }
 

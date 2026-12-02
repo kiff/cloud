@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"context"
+	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -2281,14 +2282,18 @@ func (h *ProposalsHandler) normalizeProposal(req proposalRequest, headerKey stri
 		CreatedAt:        req.CreatedAt,
 	}
 	if prop.ID == "" {
-		// No caller-supplied idempotency key. Generate a
-		// timestamp id so the call still produces a valid,
-		// unique decision id. Callers that want retries to
-		// dedupe must pass their own `id` (a tool-call id, an
-		// orchestration trace id, etc.) or the Idempotency-Key
-		// header so duplicate decisions collapse in the
-		// decision/audit stores within the idempotency window.
-		prop.ID = "prop_" + h.now().UTC().Format("20060102T150405.000000000")
+		// No caller-supplied idempotency key. Generate an id so
+		// the call still produces a valid, unique decision id:
+		// the time, for reading, and a random part, so two
+		// requests that read the same clock value (a coarse
+		// clock, or two callers in one instant) never share an
+		// id and the second is never refused as a reused one.
+		// Callers that want retries to dedupe must pass their
+		// own `id` (a tool-call id, an orchestration trace id,
+		// etc.) or the Idempotency-Key header so duplicate
+		// decisions collapse in the decision/audit stores within
+		// the idempotency window.
+		prop.ID = "prop_" + h.now().UTC().Format("20060102T150405.000000000") + "_" + rand.Text()[:10]
 	}
 	if prop.CreatedAt.IsZero() {
 		prop.CreatedAt = h.now().UTC()
