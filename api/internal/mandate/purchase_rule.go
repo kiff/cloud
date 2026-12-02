@@ -172,7 +172,7 @@ func purchaseWidenings(cur, next []Grant) []phrase {
 		}
 		// Goods sent somewhere new is a change the owner signs, as a limit is.
 		if n.DeliverTo != nil && (w.DeliverTo == nil || *n.DeliverTo != *w.DeliverTo) {
-			out = append(out, fmt.Sprintf("Delivers %s's purchases to a new address", g.Action))
+			out = append(out, phrase{"Delivers %s's purchases to a new address", []any{g.Action}})
 		}
 	}
 	return out

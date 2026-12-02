@@ -30,8 +30,6 @@ func TestEveryWideningLineIsWordedInEveryCardLanguage(t *testing.T) {
 		formats["Raises %s's limit "+n] = true
 	}
 	delete(formats, "Raises %s's limit ")
-	// cloud#270's line for goods sent to a new address, worded before it lands.
-	formats["Delivers %s's purchases to a new address"] = true
 	if len(formats) < 25 {
 		t.Fatalf("found %d widening lines in mandate, want them all (the pattern may have missed some): %v", len(formats), formats)
 	}
