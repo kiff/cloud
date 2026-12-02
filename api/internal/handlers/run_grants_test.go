@@ -278,7 +278,7 @@ func TestTheTafsWordsAreKeptWithTheHold(t *testing.T) {
 		_ = json.Unmarshal(rec.Body.Bytes(), &d)
 		return d
 	}
-	worded := decide("call-worded", 6000, "Order 1042\n", "arrived broken ‮ok‬, write to ana@example.com")
+	worded := decide("call-worded", 6000, "Order 1042\n", "arrived broken \u202eok\u202c, write to ana@example.com")
 	bare := decide("call-bare", 6000, "", "")
 	if worded.Outcome != "owner_required" || bare.Outcome != worded.Outcome {
 		t.Fatalf("with words %+v, without %+v", worded, bare)

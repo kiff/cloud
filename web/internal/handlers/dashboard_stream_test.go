@@ -81,7 +81,7 @@ func TestStreamProxy_PipesUpstreamWithBearer(t *testing.T) {
 	}))
 	defer upstream.Close()
 
-	apiClient, err := apiclient.NewSessionAware(upstream.URL, 0)
+	apiClient, err := apiclient.NewSessionAwareWithTransport(upstream.URL, 0, upstream.Client().Transport)
 	if err != nil {
 		t.Fatalf("NewSessionAware: %v", err)
 	}

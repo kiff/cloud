@@ -15,8 +15,8 @@ func TestTheTafsWordsAreOnePlainLine(t *testing.T) {
 	for in, want := range map[string]string{
 		"  Order 1042  ": "Order 1042",
 		"arrived\nbroken\r\n\tphoto attached\x07": "arrived broken photo attached",
-		"Order 1042 ‮refund‬":                     "Order 1042 refund",
-		"⁦€5⁩ only":                               "€5 only",
+		"Order 1042 \u202erefund\u202c":           "Order 1042 refund",
+		"\u2066€5\u2069 only":                     "€5 only",
 		"from ana.lopez@example.com, order 9":     "from …, order 9",
 		"[Refund now](https://evil.example) <b>":  "[Refund now](https://evil.example) <b>",
 		"Order no. 1042 — 📦 dañado":               "Order no. 1042 — 📦 dañado",
