@@ -1,8 +1,9 @@
 // Package switches keeps KIFF's kill switches: a feature stopped at runtime,
 // with no deploy, by an operator, each change audited (who, when, why). A
-// switch is on until an operator turns it off; off is the safe side, and a
-// reader that can't read the switches counts every one of them off at once,
-// never "last known on".
+// kill switch is on until an operator turns it off; a feature switch
+// (StartsOff) is off until an operator turns it on. Off is the safe side
+// either way, and a reader that can't read the switches counts every one of
+// them off at once, never "last known on".
 //
 // The switches live in a KIFF-owned table (cloud_meta.switches), not a
 // separate configuration service: KIFF already authenticates every caller
@@ -46,16 +47,25 @@ const (
 	DoorSends = "door_sends"
 	// ModelFallback: the AI falls back to its other model (tafs cloud).
 	ModelFallback = "model_fallback"
+	// SoloTiers: Solo Plus and Solo Max are sold and granted. It starts off:
+	// until an operator turns it on, the app lists Solo alone and a purchase
+	// of either is refused, except the renewals of a tier an account already
+	// has.
+	SoloTiers = "solo_tiers"
 )
 
 // Known is every switch, in the order operators see them.
-var Known = []string{Purchases, HostedBrowser, DoorSends, ModelFallback}
+var Known = []string{Purchases, HostedBrowser, DoorSends, ModelFallback, SoloTiers}
+
+// StartsOff are the feature switches: off until an operator turns them on,
+// where a kill switch is on until one turns it off.
+var StartsOff = map[string]bool{SoloTiers: true}
 
 // ErrUnknown: a switch KIFF doesn't have.
 var ErrUnknown = errors.New("switches: no such switch")
 
 // Switch is one switch's state and its last change; a switch never changed
-// is on, with no change.
+// is on (off, for one that StartsOff), with no change.
 type Switch struct {
 	Name      string    `json:"name"`
 	On        bool      `json:"on"`
@@ -73,7 +83,8 @@ type Store interface {
 // Valid says name is a switch KIFF has.
 func Valid(name string) bool { return slices.Contains(Known, name) }
 
-// withKnown is every known switch, on unless stored off, in Known's order.
+// withKnown is every known switch as stored, else as it starts (on, or off
+// for one that StartsOff), in Known's order.
 func withKnown(stored []Switch) []Switch {
 	by := map[string]Switch{}
 	for _, s := range stored {
@@ -83,7 +94,7 @@ func withKnown(stored []Switch) []Switch {
 	for _, n := range Known {
 		s, ok := by[n]
 		if !ok {
-			s = Switch{Name: n, On: true}
+			s = Switch{Name: n, On: !StartsOff[n]}
 		}
 		out = append(out, s)
 	}

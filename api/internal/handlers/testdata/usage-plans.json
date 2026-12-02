@@ -1,0 +1,46 @@
+{
+  "about": "GET /v1/me/usage, store.plans and store.plans_words: a Solo account billed by Google Play, the solo_tiers switch on. Solo's products (solo_product, google_solo_product) stay beside them for apps from before.",
+  "answer": {
+    "google_solo_product": "bot.tafs.solo.monthly",
+    "plans": [
+      {
+        "apple_product": "bot.tafs.solo.monthly",
+        "credits": 500,
+        "current": true,
+        "google_product": "bot.tafs.solo.monthly",
+        "id": "solo",
+        "line": "500 credits a month",
+        "name": "Solo"
+      },
+      {
+        "apple_product": "bot.tafs.soloplus.monthly",
+        "change": "upgrade",
+        "change_note": "Your new monthly credits start now.",
+        "credits": 3000,
+        "current": false,
+        "google_product": "bot.tafs.soloplus.monthly",
+        "google_replacement": "charge_full_price",
+        "id": "plus",
+        "line": "3,000 credits a month",
+        "name": "Solo Plus"
+      },
+      {
+        "apple_product": "bot.tafs.solomax.monthly",
+        "change": "upgrade",
+        "change_note": "Your new monthly credits start now.",
+        "credits": 12000,
+        "current": false,
+        "google_product": "bot.tafs.solomax.monthly",
+        "google_replacement": "charge_full_price",
+        "id": "max",
+        "line": "12,000 credits a month",
+        "name": "Solo Max"
+      }
+    ],
+    "plans_words": {
+      "billed_elsewhere": "Your plan is billed by Google Play. Change it in the tafs app on Android.",
+      "no_rollover": "Unused monthly credits end with the month. Packs never expire."
+    },
+    "solo_product": "bot.tafs.solo.monthly"
+  }
+}

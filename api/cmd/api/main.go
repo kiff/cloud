@@ -872,6 +872,10 @@ func run() error {
 			seen: billingStore, requests: packRequests, alerts: alertDispatcher, testGrants: &appstore.MemoryTestGrants{}, logger: logger}
 		if pool != nil {
 			deps.testGrants, deps.testAlerts = appstore.NewPostgresTestGrants(pool), operatoralerts.NewPostgresStore(pool)
+			// Solo Plus and Solo Max are sold only while the solo_tiers switch is on; it starts off, and a switches
+			// table that can't be read reads off.
+			tiers := &switches.Reader{Store: switches.PostgresStore{Pool: pool}}
+			deps.tiersOn = func(ctx context.Context) bool { return tiers.On(ctx, switches.SoloTiers) }
 		}
 		appleProcessor := storeProcessor(appstore.AppStore(packCatalog), envAppleSandboxTenants, envAppleSandboxAny, deps)
 		appleHandler = handlers.NewAppleHandler(verifier, appleProcessor, logger)
@@ -2228,8 +2232,16 @@ func newRouter(deps routerDeps) http.Handler {
 			uh.Register(authed)
 		}
 	}
+	// Solo Plus and Solo Max are listed and offered only while the solo_tiers switch is on (it starts off); no
+	// switches store reads off.
+	var tiersOn func(ctx context.Context) bool
+	if sw != nil {
+		tiers := &switches.Reader{Store: sw}
+		tiersOn = func(ctx context.Context) bool { return tiers.On(ctx, switches.SoloTiers) }
+	}
 	if deps.meter != nil && deps.tenantStore != nil {
-		meterUsage := handlers.NewMeterUsageHandler(deps.tenantStore, deps.meter, deps.logger).WithToolTitles(gatewayTitles(deps)).WithOwnUse(ownUse)
+		meterUsage := handlers.NewMeterUsageHandler(deps.tenantStore, deps.meter, deps.logger).WithToolTitles(gatewayTitles(deps)).WithOwnUse(ownUse).
+			WithTiers(tiersOn)
 		if deps.agentStore != nil {
 			meterUsage.WithAgentNames(deps.agentStore)
 		}
@@ -2252,7 +2264,7 @@ func newRouter(deps routerDeps) http.Handler {
 		// The credits each run of a taf or of Coach used: kept from its
 		// runtime's report, read as the tasks are.
 		credits := handlers.NewCreditsHandler(deps.tenantStore, deps.meter, deps.logger).WithOwnUse(ownUse).
-			WithCatalog(deps.packCatalog).WithRequests(deps.packRequests, deps.alertNotifier).
+			WithCatalog(deps.packCatalog).WithRequests(deps.packRequests, deps.alertNotifier).WithTiers(tiersOn).
 			// App Review's and the store test accounts: Coach starts for them
 			// on no plan past the no-plan allowance.
 			WithReviewAccounts(append(strings.Split(os.Getenv(envAppleSandboxTenants), ","),
@@ -4208,7 +4220,9 @@ type storeDeps struct {
 	alerts     alert.Notifier
 	testGrants appstore.TestGrants
 	testAlerts operatoralerts.Store
-	logger     *slog.Logger
+	// tiersOn says the solo_tiers switch is on; nil: off.
+	tiersOn func(ctx context.Context) bool
+	logger  *slog.Logger
 }
 
 // storeProcessor is store's purchase processor as the environment sets it: the accounts the sandboxTenants variable
@@ -4219,7 +4233,8 @@ func storeProcessor(store appstore.Store, sandboxTenants, sandboxAny string, dep
 		WithStore(store).
 		WithCredits(deps.credits).
 		WithRequestAlerts(deps.requests, deps.alerts).
-		WithSandboxAccounts(strings.Split(os.Getenv(sandboxTenants), ",")...)
+		WithSandboxAccounts(strings.Split(os.Getenv(sandboxTenants), ",")...).
+		WithTiers(deps.tiersOn)
 	if strings.TrimSpace(os.Getenv(sandboxAny)) == "on" && deps.testGrants != nil {
 		p.WithTestGrants(deps.testGrants, deps.testAlerts)
 		// The read-back lines: "appstore: test grants on" (Apple), "playstore: test grants on" (Google Play).

@@ -54,6 +54,8 @@ type CreditsHandler struct {
 	// (WithReviewAccounts): Coach starts for them on no plan past its
 	// no-plan allowance.
 	reviewAccounts map[string]bool
+	// tiersOn says the solo_tiers switch is on (WithTiers); nil: off.
+	tiersOn func(ctx context.Context) bool
 }
 
 // NewCreditsHandler reads and keeps runs through ledger.
@@ -319,7 +321,7 @@ func (h *CreditsHandler) credits(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "credits unavailable"})
 		return
 	}
-	v := h.view(id, t, b, bFrom, bTo, once)
+	v := h.view(id, t, b, bFrom, bTo, once, h.tiersOn != nil && h.tiersOn(r.Context()))
 	resp.Balance = &v
 	writeJSON(w, http.StatusOK, resp)
 }

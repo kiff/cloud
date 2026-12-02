@@ -80,6 +80,8 @@ type MeterUsageHandler struct {
 	// google: Google Play billing is set up, so the store lists its
 	// product ids. False: they're absent, and Android offers nothing.
 	google bool
+	// tiersOn says the solo_tiers switch is on (WithTiers); nil: off.
+	tiersOn func(ctx context.Context) bool
 	// groups, the account's groups for usage by group; nil: by person only.
 	groups UsageGroups
 	// members, the account's people, each listed; nil: only those with usage.
@@ -396,6 +398,11 @@ type storeView struct {
 	// Play billing isn't set up.
 	GoogleSoloProduct string          `json:"google_solo_product,omitempty"`
 	Packs             []storeViewPack `json:"packs"`
+	// Plans are Solo's tiers, in display order: Solo alone while the
+	// solo_tiers switch is off (usage_plans.go). SoloProduct and
+	// GoogleSoloProduct stay, for apps from before.
+	Plans      []storeViewPlan     `json:"plans"`
+	PlansWords *storeViewPlanWords `json:"plans_words,omitempty"`
 }
 
 type storeViewPack struct {
@@ -550,6 +557,7 @@ func (h *MeterUsageHandler) usage(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "usage unavailable"})
 		return
 	}
+	h.addPlans(r.Context(), r.Header.Get("Accept-Language"), t, h.now(), &resp)
 	inertTasks(&resp)
 	writeJSON(w, http.StatusOK, resp)
 }
