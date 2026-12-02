@@ -246,26 +246,6 @@ func (c *Client) GetDomainEvidenceBearer(ctx context.Context, bearer, slug strin
 	}
 }
 
-// ListDomains calls ListDomainsBearer with the embedded API key. Used
-// by the Playground's demo-tenant client so it consumes the
-// /v1/me/domains apex like the rest of the dashboard, not the singular
-// /v1/me/domain.
-func (c *Client) ListDomains(ctx context.Context) ([]DomainListItem, error) {
-	if c.apiKey == "" {
-		return nil, errors.New("apiclient: no API key configured (use ListDomainsBearer for session-aware calls)")
-	}
-	return c.ListDomainsBearer(ctx, c.apiKey)
-}
-
-// GetDomainDetail calls GetDomainDetailBearer with the embedded API
-// key (Playground demo-tenant client).
-func (c *Client) GetDomainDetail(ctx context.Context, slug string) (*DomainDetail, error) {
-	if c.apiKey == "" {
-		return nil, errors.New("apiclient: no API key configured (use GetDomainDetailBearer for session-aware calls)")
-	}
-	return c.GetDomainDetailBearer(ctx, c.apiKey, slug)
-}
-
 // AsDomain projects the apex DomainDetail onto the legacy Domain shape
 // the shared dashboard view renders (Overview, Playground), so callers
 // can source from the /v1/me/domains apex without churning the shared

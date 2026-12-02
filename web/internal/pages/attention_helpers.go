@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"net/url"
 	"strings"
-	"time"
 
 	"github.com/kiff/cloud/web/internal/apiclient"
 )
@@ -91,25 +90,4 @@ func attentionCardsHref(item apiclient.AttentionItem) string {
 		}
 	}
 	return ""
-}
-
-// attentionKindLabel is the row's pill.
-func attentionKindLabel(item apiclient.AttentionItem) string {
-	if item.Kind == "card_warning" {
-		return "Budget warning"
-	}
-	if item.Kind == "approval" {
-		return "Waiting for approval"
-	}
-	return "Blocked"
-}
-
-// attentionWhen is when the work was opened: "5 Oct 18:05", with the year
-// when it is not this one.
-func attentionWhen(t, now time.Time) string {
-	t = t.UTC()
-	if t.Year() != now.UTC().Year() {
-		return t.Format("2 Jan 2006 15:04")
-	}
-	return t.Format("2 Jan 15:04")
 }

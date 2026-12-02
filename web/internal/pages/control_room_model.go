@@ -172,12 +172,6 @@ func controlRoomDecisionCount(e *ControlEvidence, outcome string) int {
 	return e.Decisions.Counts[outcome]
 }
 
-func controlRoomGovernanceTotal(e *ControlEvidence) int {
-	return controlRoomDecisionCount(e, "allowed") +
-		controlRoomDecisionCount(e, "blocked") +
-		controlRoomDecisionCount(e, "approval_required")
-}
-
 func controlRoomWindowLabel(e *ControlEvidence) string {
 	if e == nil || e.Window.From.IsZero() || e.Window.To.IsZero() {
 		return "last 30 days"
@@ -275,13 +269,6 @@ func controlRoomStateContextLabel(row apiclient.ProposalDecision) string {
 	return "✗ not in allowed states"
 }
 
-func controlRoomControlLabel(ctrl apiclient.Control) string {
-	if len(ctrl.Actions) == 0 {
-		return ctrl.Domain
-	}
-	return ctrl.Domain + " / " + ctrl.Actions[0]
-}
-
 // controlRoomActionsCountLabel is the honest header for the set of
 // actions a control governs: "1 governed action" / "8 governed actions".
 // A control mints from a whole domain (NewControlFromParse copies every
@@ -321,16 +308,6 @@ func controlEvidenceActivatedLabel(e *ControlEvidence) string {
 		label += " by " + e.Control.ActivatedBy
 	}
 	return label
-}
-
-func controlRoomHeading(v DashboardControlsView) string {
-	if v.Evidence != nil {
-		return v.Evidence.Control.Action + " evidence."
-	}
-	if len(v.Controls) == 0 {
-		return "No controls yet."
-	}
-	return "Protected Control evidence."
 }
 
 func controlRoomProofPackHref(e *ControlEvidence) string {
