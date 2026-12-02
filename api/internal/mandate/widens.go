@@ -430,4 +430,3 @@ func openingPhrase(action string, o Opening) phrase {
 	}
 	return p
 }
-
