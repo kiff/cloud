@@ -74,14 +74,14 @@ func TafsTermsID() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " kredit per bulan, dijual di aplikasi melalui App Store atau Google Play. Paket kredit, yang dibeli di aplikasi, mulai dari ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " kredit per bulan, dijual di aplikasi melalui App Store atau Google Play. Langganan yang dibeli sebelum 2 Desember 2026 tetap dengan harga saat dibeli. Paket kredit, yang dibeli di aplikasi, mulai dari ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostID.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `id_tafs_terms.templ`, Line: 44, Col: 325}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `id_tafs_terms.templ`, Line: 44, Col: 403}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {

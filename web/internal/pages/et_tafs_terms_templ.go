@@ -75,14 +75,14 @@ func TafsTermsET() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " krediidiga kuus, ja seda müüakse rakenduses App Store'i või Google Play kaudu. Rakenduses ostetavad krediidipaketid algavad hinnast ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " krediidiga kuus, ja seda müüakse rakenduses App Store'i või Google Play kaudu. Enne 2. detsembrit 2026 ostetud tellimus säilitab hinna, millega see osteti. Rakenduses ostetavad krediidipaketid algavad hinnast ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostET.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `et_tafs_terms.templ`, Line: 45, Col: 326}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `et_tafs_terms.templ`, Line: 45, Col: 404}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {

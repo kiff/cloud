@@ -74,14 +74,14 @@ func TafsTermsSI() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " ක් සමඟ, යෙදුම තුළ App Store හෝ Google Play හරහා විකුණනු ලැබේ. යෙදුම තුළ මිලදී ගන්නා ක්\u200dරෙඩිට් පැකේජ ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " ක් සමඟ, යෙදුම තුළ App Store හෝ Google Play හරහා විකුණනු ලැබේ. 2026 දෙසැම්බර් 2 ට පෙර මිලදී ගත් දායකත්වයක් මිලදී ගත් මිලම රඳවා ගනී. යෙදුම තුළ මිලදී ගන්නා ක්\u200dරෙඩිට් පැකේජ ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostSI.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `si_tafs_terms.templ`, Line: 44, Col: 527}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `si_tafs_terms.templ`, Line: 44, Col: 696}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {

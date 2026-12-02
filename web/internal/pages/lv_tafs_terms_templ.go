@@ -75,14 +75,14 @@ func TafsTermsLV() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " kredītiem mēnesī, un to pārdod lietotnē caur App Store vai Google Play. Lietotnē pērkamās kredītu paketes sākas no ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " kredītiem mēnesī, un to pārdod lietotnē caur App Store vai Google Play. Abonements, kas iegādāts pirms 2026. gada 2. decembra, saglabā cenu, par kādu tas iegādāts. Lietotnē pērkamās kredītu paketes sākas no ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostLV.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `lv_tafs_terms.templ`, Line: 45, Col: 325}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `lv_tafs_terms.templ`, Line: 45, Col: 423}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {

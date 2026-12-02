@@ -74,14 +74,14 @@ func TafsTermsSQ() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " kredite në muaj, e shitur në aplikacion përmes App Store ose Google Play. Paketat e krediteve, të blera në aplikacion, fillojnë nga ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " kredite në muaj, e shitur në aplikacion përmes App Store ose Google Play. Një abonim i blerë para 2 dhjetorit 2026 e ruan çmimin me të cilin u ble. Paketat e krediteve, të blera në aplikacion, fillojnë nga ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostSQ.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `sq_tafs_terms.templ`, Line: 44, Col: 351}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `sq_tafs_terms.templ`, Line: 44, Col: 429}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {

@@ -74,14 +74,14 @@ func TafsTermsZH() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " 點額度，於應用程式內透過 App Store 或 Google Play 販售。於應用程式內購買的額度包，起價 ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " 點額度，於應用程式內透過 App Store 或 Google Play 販售。2026 年十二月 2 日前購買的訂閱，維持購買時的價格。於應用程式內購買的額度包，起價 ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostZH.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `zh_tafs_terms.templ`, Line: 44, Col: 305}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `zh_tafs_terms.templ`, Line: 44, Col: 376}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {

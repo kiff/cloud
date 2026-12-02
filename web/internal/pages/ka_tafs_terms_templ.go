@@ -74,14 +74,14 @@ func TafsTermsKA() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " კრედიტით, იყიდება აპში App Store-ის ან Google Play-ის გავლით. კრედიტების პაკეტები, შეძენილი აპში, იწყება ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " კრედიტით, იყიდება აპში App Store-ის ან Google Play-ის გავლით. 2026 წლის 2 დეკემბრამდე ნაყიდი გამოწერა ინარჩუნებს იმ ფასს, რომლითაც იყიდეს. კრედიტების პაკეტები, შეძენილი აპში, იწყება ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostKA.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_terms.templ`, Line: 44, Col: 514}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_terms.templ`, Line: 44, Col: 709}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {

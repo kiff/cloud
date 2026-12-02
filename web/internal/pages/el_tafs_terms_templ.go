@@ -75,14 +75,14 @@ func TafsTermsEL() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " μονάδες τον μήνα, και πωλείται στην εφαρμογή μέσω του App Store ή του Google Play. Τα πακέτα μονάδων, που αγοράζονται στην εφαρμογή, ξεκινούν από ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " μονάδες τον μήνα, και πωλείται στην εφαρμογή μέσω του App Store ή του Google Play. Μια συνδρομή που αγοράστηκε πριν από τις 2 Δεκεμβρίου 2026 διατηρεί την τιμή στην οποία αγοράστηκε. Τα πακέτα μονάδων, που αγοράζονται στην εφαρμογή, ξεκινούν από ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostEL.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `el_tafs_terms.templ`, Line: 45, Col: 507}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `el_tafs_terms.templ`, Line: 45, Col: 685}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {

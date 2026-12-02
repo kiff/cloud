@@ -74,14 +74,14 @@ func TafsTermsTK() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " kredit bilen, programmada App Store ýa-da Google Play arkaly satylýar. Programmada satyn alynýan kredit paketleri ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " kredit bilen, programmada App Store ýa-da Google Play arkaly satylýar. 2026-njy ýylyň 2-nji dekabryndan öň satyn alnan abuna satyn alnan bahasyny saklaýar. Programmada satyn alynýan kredit paketleri ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTK.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_terms.templ`, Line: 44, Col: 309}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_terms.templ`, Line: 44, Col: 399}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {
