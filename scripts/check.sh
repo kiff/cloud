@@ -32,6 +32,14 @@ step() { # label, dir, command...
 }
 unformatted() { local f; f="$(gofmt -l .)"; [[ -z "$f" ]] || { echo "$f"; return 1; }; }
 
+# A bidi control (U+202A-202E, U+2066-2069) is written as an escape in code, never raw: raw, it can make code read
+# other than it runs. The words, which show them to people, may hold them.
+nobidi() {
+	! LC_ALL=C.UTF-8 grep -rnP --include='*.go' --include='*.ts' --include='*.js' --include='*.sh' --include='*.py' \
+		--exclude-dir=words --exclude-dir=node_modules '[\x{202A}-\x{202E}\x{2066}-\x{2069}]' .
+}
+step "no raw bidi control in code" "$out" nobidi
+
 for mod in contract gateway api web; do
 	step "$mod: gofmt" "$out/$mod" unformatted
 	step "$mod: go vet" "$out/$mod" go vet ./...
