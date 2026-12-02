@@ -5,6 +5,15 @@
 #   NARROW_APPLY=1 deploy/narrow-secrets/aws.sh up    make the changes
 #   deploy/narrow-secrets/aws.sh check         read back who can read what
 #
+# 3. A watch on the key and the mail bucket (`up` sets it, `check` reads it):
+#    - the EventBridge rule kiff-key-watch sends KIFF's alerts topic (kiff-alerts,
+#      the one with a subscriber) every Decrypt, CreateGrant, PutKeyPolicy, key
+#      disable or deletion call on the key by anyone but chutchut's reader, from
+#      the trail's management events (read-only ones included, for Decrypt);
+#    - the trail records write-only S3 data events under the mail bucket's in/
+#      prefix, so who wrote a message there is a record, not an inference. Its
+#      management events stay as they are: all, read and write.
+#
 # 1. chutchut's webhook signing secret (an SSM SecureString). Under the
 #    account's default key alias/aws/ssm, any identity allowed
 #    ssm:GetParameter can read it, and AWS's AmazonSSMManagedInstanceCore
@@ -40,8 +49,11 @@ BREAK_GLASS=kms-break-glass
 IDLE_ROLES=(apprunner-instance-role AppRunnerInstanceRole kiff-ai-app-runner-role KiffMLServiceEC2Role)
 IDLE_PROFILE=KiffMLServiceEC2Profile
 WIDE_POLICY=arn:aws:iam::aws:policy/SecretsManagerReadWrite
-INSTANCE_ROLES=(kiff-cloud-mac kiff-ec2-app-role kiff-kg-instance)
 TAFS_SECRET=tafs
+WATCH_RULE=kiff-key-watch
+ALERTS_TOPIC=kiff-alerts
+TRAIL=kiff-mgmt
+MAIL_BUCKET=kiff-chutchut-inbound-euw1
 export AWS_PAGER=""
 AWS_BIN=$(command -v aws) || { echo "the AWS CLI isn't installed" >&2; exit 1; }
 aws() { "$AWS_BIN" --region "$REGION" "$@"; }
@@ -169,43 +181,118 @@ narrow_roles() {
   done
 }
 
+# 3. The watch.
+watch() {
+  local acct id key_arn topic
+  acct=$(account); id=$(key_id)
+  [ -n "$id" ] || { log "no key $KEY_ALIAS yet: the watch comes after it"; return; }
+  key_arn="arn:aws:kms:$REGION:$acct:key/$id"
+  topic=$(aws sns list-topics --query "Topics[?ends_with(TopicArn, ':$ALERTS_TOPIC')].TopicArn | [0]" --output text)
+  [ "$topic" != None ] || die "no topic $ALERTS_TOPIC"
+  python3 - "$key_arn" "$READER_ROLE" "$topic" > "$TMP/watch.json" <<'PYX'
+import json, sys
+key, reader, topic = sys.argv[1:]
+pattern = {"source": ["aws.kms"], "detail-type": ["AWS API Call via CloudTrail"],
+  "detail": {"eventSource": ["kms.amazonaws.com"],
+             "eventName": ["Decrypt", "ReEncrypt", "CreateGrant", "PutKeyPolicy", "DisableKey", "ScheduleKeyDeletion"],
+             "resources": {"ARN": [key]},
+             "$or": [{"userIdentity": {"type": ["IAMUser", "Root"]}},
+                     {"userIdentity": {"sessionContext": {"sessionIssuer": {"userName": [{"anything-but": reader}]}}}}]}}
+target = [{"Id": "alerts", "Arn": topic, "InputTransformer": {
+  "InputPathsMap": {"call": "$.detail.eventName", "who": "$.detail.userIdentity.arn", "at": "$.time"},
+  "InputTemplate": "\"chutchut's webhook key: <call> by <who> at <at>. Only chutchut's reader is expected to use it.\""}}]
+json.dump({"pattern": json.dumps(pattern), "targets": target}, sys.stdout)
+PYX
+  if [ -z "$APPLY" ]; then log "would: rule $WATCH_RULE (KMS calls on the key by anyone but $READER_ROLE) to $ALERTS_TOPIC"
+  else
+    # Decrypt is a read-only management event: EventBridge delivers those only to a rule in this state.
+    aws events put-rule --name "$WATCH_RULE" --state ENABLED_WITH_ALL_CLOUDTRAIL_MANAGEMENT_EVENTS \
+      --event-pattern "$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["pattern"])' "$TMP/watch.json")" \
+      --description "KMS calls on chutchut's webhook key by anyone but its reader" --query RuleArn --output text >/dev/null
+    python3 -c 'import json,sys; json.dump(json.load(open(sys.argv[1]))["targets"], open(sys.argv[2], "w"))' "$TMP/watch.json" "$TMP/targets.json"
+    aws events put-targets --rule "$WATCH_RULE" --targets "file://$TMP/targets.json" --query FailedEntryCount --output text >/dev/null
+    log "rule $WATCH_RULE to $ALERTS_TOPIC"
+  fi
+  # The topic lets this rule publish: one statement added beside its own, the rest kept.
+  aws sns get-topic-attributes --topic-arn "$topic" --query Attributes.Policy --output text > "$TMP/topic.json"
+  python3 - "$TMP/topic.json" "arn:aws:events:$REGION:$acct:rule/$WATCH_RULE" "$topic" <<'PYX'
+import json, sys
+f, rule, topic = sys.argv[1:]
+p = json.load(open(f))
+p["Statement"] = [s for s in p["Statement"] if s.get("Sid") != "KeyWatchPublishes"] + [
+    {"Sid": "KeyWatchPublishes", "Effect": "Allow", "Principal": {"Service": "events.amazonaws.com"},
+     "Action": "sns:Publish", "Resource": topic, "Condition": {"ArnEquals": {"aws:SourceArn": rule}}}]
+json.dump(p, open(f, "w"))
+PYX
+  if [ -z "$APPLY" ]; then log "would: let $WATCH_RULE publish to $ALERTS_TOPIC (one statement added, the others kept)"
+  else aws sns set-topic-attributes --topic-arn "$topic" --attribute-name Policy --attribute-value "file://$TMP/topic.json"; log "$ALERTS_TOPIC: $WATCH_RULE may publish"
+  fi
+  # The trail: its management events as they are (all, read and write, none excluded), plus write-only data events
+  # under the mail bucket's in/. A trail whose selectors are anything else is left alone.
+  aws cloudtrail get-event-selectors --trail-name "$TRAIL" --output json > "$TMP/trail-now.json"
+  python3 - "$TMP/trail-now.json" "$MAIL_BUCKET" > "$TMP/selectors.json" <<'PYX'
+import json, sys
+cur = json.load(open(sys.argv[1])); bucket = sys.argv[2]
+mgmt = {"Name": "Management events", "FieldSelectors": [{"Field": "eventCategory", "Equals": ["Management"]}]}
+data = {"Name": "Mail bucket in/ writes", "FieldSelectors": [
+    {"Field": "eventCategory", "Equals": ["Data"]}, {"Field": "resources.type", "Equals": ["AWS::S3::Object"]},
+    {"Field": "readOnly", "Equals": ["false"]}, {"Field": "resources.ARN", "StartsWith": [f"arn:aws:s3:::{bucket}/in/"]}]}
+basic, adv = cur.get("EventSelectors") or [], cur.get("AdvancedEventSelectors") or []
+if adv:
+    if sorted(a["Name"] for a in adv) == sorted([mgmt["Name"], data["Name"]]): print(json.dumps(adv)); sys.exit(0)
+    sys.exit("the trail has other advanced selectors: left alone")
+b = basic[0] if len(basic) == 1 else {}
+if not (b.get("ReadWriteType") == "All" and b.get("IncludeManagementEvents") and not b.get("DataResources")
+        and not b.get("ExcludeManagementEventSources")):
+    sys.exit("the trail's selectors aren't all management events alone: left alone")
+print(json.dumps([mgmt, data]))
+PYX
+  if [ -z "$APPLY" ]; then log "would: trail $TRAIL keeps all management events and adds write-only data events under $MAIL_BUCKET/in/"
+  else aws cloudtrail put-event-selectors --trail-name "$TRAIL" --advanced-event-selectors "file://$TMP/selectors.json" --query 'AdvancedEventSelectors[].Name' --output text >/dev/null; log "trail $TRAIL: management events kept, mail bucket in/ writes added"
+  fi
+}
+
 # Read-backs: who reaches the key, the parameter by version, and the tafs secret.
 check() {
   local acct key_arn secret_arn r decision
   acct=$(account); id=$(key_id)
   [ -n "$id" ] || die "no key $KEY_ALIAS yet"
   key_arn="arn:aws:kms:$REGION:$acct:key/$id"
-  aws kms get-key-policy --key-id "$id" --policy-name default --output text > "$TMP/policy.json"
+  aws kms get-key-policy --key-id "$id" --policy-name default --query Policy --output text > "$TMP/policy.json"
   echo "parameter: $(aws ssm describe-parameters --parameter-filters "Key=Name,Values=$PARAM" --query 'Parameters[0].[KeyId,Version]' --output text)"
+  echo "parameter history, version:key: $(aws ssm get-parameter-history --name "$PARAM" --query 'Parameters[].[Version,KeyId]' --output text | awk '{printf "%s:%s ", $1, $2}')"
   echo "key rotation: $(aws kms get-key-rotation-status --key-id "$id" --query KeyRotationEnabled --output text)"
-  echo "$BREAK_GLASS: MFA required $(aws iam get-role --role-name "$BREAK_GLASS" --query 'Role.AssumeRolePolicyDocument.Statement[0].Condition.Bool."aws:MultiFactorAuthPresent"' --output text), policies attached $(aws iam list-attached-role-policies --role-name "$BREAK_GLASS" --query 'length(AttachedPolicies)' --output text), inline $(aws iam list-role-policies --role-name "$BREAK_GLASS" --query 'length(PolicyNames)' --output text)"
-  echo "key policy principals: $(python3 -c 'import json,sys; print(sorted({s["Principal"]["AWS"].split(":")[-1] for s in json.load(open(sys.argv[1]))["Statement"]}))' "$TMP/policy.json")"
-  for r in "${INSTANCE_ROLES[@]}" "$BREAK_GLASS" "$READER_ROLE"; do
-    decision=$(aws iam simulate-principal-policy --policy-source-arn "arn:aws:iam::$acct:role/$r" --action-names kms:Decrypt \
-      --resource-arns "$key_arn" --resource-policy "file://$TMP/policy.json" --resource-owner "arn:aws:iam::$acct:root" \
-      --context-entries "ContextKeyName=kms:ViaService,ContextKeyValues=ssm.$REGION.amazonaws.com,ContextKeyType=string" \
-      "ContextKeyName=kms:EncryptionContext:PARAMETER_ARN,ContextKeyValues=arn:aws:ssm:$REGION:$acct:parameter$PARAM,ContextKeyType=string" \
-      --query 'EvaluationResults[0].EvalDecision' --output text)
-    echo "kms:Decrypt on the key, role $r: $decision"
-  done
-  # An administrator's IAM allows kms:* on *, but KMS honours IAM only where the key policy names the account
-  # (its root) or everyone. The simulator doesn't model that, so this reads the policy itself.
-  echo "key policy delegates to IAM (names the account root or *): $(python3 -c '
+  echo "key grants: $(aws kms list-grants --key-id "$id" --query 'length(Grants)' --output text) (expected 0: a grant is the other way into a key)"
+  echo "$BREAK_GLASS: MFA required $(aws iam get-role --role-name "$BREAK_GLASS" --query 'Role.AssumeRolePolicyDocument.Statement[0].Condition.Bool."aws:MultiFactorAuthPresent"' --output text), within $(aws iam get-role --role-name "$BREAK_GLASS" --query 'Role.AssumeRolePolicyDocument.Statement[0].Condition.NumericLessThan."aws:MultiFactorAuthAge"' --output text) s, policies attached $(aws iam list-attached-role-policies --role-name "$BREAK_GLASS" --query 'length(AttachedPolicies)' --output text), inline $(aws iam list-role-policies --role-name "$BREAK_GLASS" --query 'length(PolicyNames)' --output text)"
+  # KMS grants exactly what the key policy names; IAM's simulator can't test it (it refuses a key policy whose
+  # Resource is "*"). So this reads the policy: each principal, whether it may decrypt, and whether it names the
+  # account root or everyone, which would let IAM policies in.
+  python3 - "$TMP/policy.json" <<'PYX'
 import json, sys
-ps = [s["Principal"]["AWS"] if isinstance(s["Principal"], dict) else s["Principal"] for s in json.load(open(sys.argv[1]))["Statement"]]
-ps = [p for x in ps for p in (x if isinstance(x, list) else [x])]
-print("yes: " + ", ".join(p for p in ps if p == "*" or p.endswith(":root")) if any(p == "*" or p.endswith(":root") for p in ps) else "no, so no IAM policy, an administrator'"'"'s included, reaches it")' "$TMP/policy.json")"
+names = []
+for s in json.load(open(sys.argv[1]))["Statement"]:
+    p = s["Principal"]["AWS"] if isinstance(s["Principal"], dict) else s["Principal"]
+    a = s["Action"] if isinstance(s["Action"], list) else [s["Action"]]
+    dec = any(x in ("kms:*", "kms:Decrypt", "*") for x in a)
+    for one in (p if isinstance(p, list) else [p]):
+        names.append(one)
+        print(f"key policy {s.get('Sid')}: {one.split(':')[-1]} {'may decrypt' if dec else 'may not decrypt'}{', conditioned' if s.get('Condition') else ''}")
+wide = [n for n in names if n == "*" or n.endswith(":root")]
+print("key policy delegates to IAM (names the account root or *): " + ("yes: " + ", ".join(wide) if wide else "no, so no IAM policy reaches the key"))
+PYX
   secret_arn=$(aws secretsmanager describe-secret --secret-id "$TAFS_SECRET" --query ARN --output text)
   for r in "${IDLE_ROLES[@]}"; do
     decision=$(aws iam simulate-principal-policy --policy-source-arn "arn:aws:iam::$acct:role/$r" --action-names secretsmanager:GetSecretValue \
       --resource-arns "$secret_arn" --query 'EvaluationResults[0].EvalDecision' --output text)
     echo "GetSecretValue on $TAFS_SECRET, role $r: $decision"
   done
+  echo "watch rule $WATCH_RULE: $(aws events describe-rule --name "$WATCH_RULE" --query State --output text 2>/dev/null || echo none), target $(aws events list-targets-by-rule --rule "$WATCH_RULE" --query 'Targets[0].Arn' --output text 2>/dev/null | sed 's/.*://')"
+  echo "trail $TRAIL selectors: $(aws cloudtrail get-event-selectors --trail-name "$TRAIL" --query 'AdvancedEventSelectors[].Name' --output text | tr '\t' ',')"
 }
 
 case "${1:-plan}" in
-  plan) APPLY=; log "plan: nothing changes (NARROW_APPLY=1 $0 up applies)"; narrow_param; narrow_roles ;;
-  up) [ -n "$APPLY" ] || log "dry run: NARROW_APPLY=1 applies"; narrow_param; narrow_roles; [ -z "$APPLY" ] || check ;;
+  plan) APPLY=; log "plan: nothing changes (NARROW_APPLY=1 $0 up applies)"; narrow_param; narrow_roles; watch ;;
+  up) [ -n "$APPLY" ] || log "dry run: NARROW_APPLY=1 applies"; narrow_param; narrow_roles; watch; [ -z "$APPLY" ] || check ;;
   check) check ;;
   *) sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
