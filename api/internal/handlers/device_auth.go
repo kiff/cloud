@@ -199,24 +199,6 @@ func WithDeviceVerificationURI(uri string) DeviceAuthOption {
 	}
 }
 
-// WithDeviceTTL overrides the start-code lifetime.
-func WithDeviceTTL(d time.Duration) DeviceAuthOption {
-	return func(h *DeviceAuthHandler) {
-		if d > 0 {
-			h.deviceTTL = d
-		}
-	}
-}
-
-// WithDeviceSessionTTL overrides the minted developer-session lifetime.
-func WithDeviceSessionTTL(d time.Duration) DeviceAuthOption {
-	return func(h *DeviceAuthHandler) {
-		if d > 0 {
-			h.sessionTTL = d
-		}
-	}
-}
-
 // WithDeviceStore keeps each signed-in device with a key as an approval
 // device.
 func WithDeviceStore(devices auth.DeviceStore) DeviceAuthOption {

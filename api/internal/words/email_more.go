@@ -367,14 +367,6 @@ func EmailLinesEnglish() EmailLines {
 	return out
 }
 
-// emailFuncArity is how many parts a func line takes, 0 for a line that isn't one.
-func emailFuncArity(name string) int {
-	if f := reflect.ValueOf(en).FieldByName(name); f.Kind() == reflect.Func {
-		return f.Type().NumIn()
-	}
-	return 0
-}
-
 // Placeholders are the {n} parts a line has, sorted and without repeats.
 func placeholders(s string) []string {
 	var out []string

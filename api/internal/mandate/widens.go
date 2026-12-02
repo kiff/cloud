@@ -431,7 +431,3 @@ func openingPhrase(action string, o Opening) phrase {
 	return p
 }
 
-func openingWords(action string, o Opening) string {
-	p := openingPhrase(action, o)
-	return English(p.format, p.args)
-}

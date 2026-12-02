@@ -177,7 +177,6 @@ type happenedRig struct {
 	fake   *happenedFake
 	now    time.Time
 	tnt    string
-	own    *OwnUse
 	agent  string
 	agents agents.Store
 }

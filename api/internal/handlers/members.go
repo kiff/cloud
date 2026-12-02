@@ -98,11 +98,6 @@ func WithMembersLogger(l *slog.Logger) MembersOption {
 	}
 }
 
-// WithMembersClock substitutes the clock (tests).
-func WithMembersClock(now func() time.Time) MembersOption {
-	return func(h *MembersHandler) { h.now = now }
-}
-
 // WithMembersDispatch runs email sends inline (tests).
 func WithMembersDispatch(d func(func())) MembersOption {
 	return func(h *MembersHandler) { h.dispatch = d }
