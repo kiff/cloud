@@ -15,6 +15,7 @@ templ SupportFR() {
 			@supportWriteFR()
 			@supportStatusFR()
 			@supportTafsFR()
+			@supportRefundsFR()
 			@supportDataFR()
 			@supportSecurityFR()
 			if computerAppReleased() {
@@ -29,7 +30,7 @@ templ supportHeadFR() {
 		<p class="legal-badge">Assistance</p>
 		<h1>Assistance</h1>
 		<p class="legal-meta">
-			<strong>Dernière mise à jour :</strong> 13 novembre 2026.
+			<strong>Dernière mise à jour :</strong> 2 décembre 2026.
 		</p>
 		<p class="legal-disclaimer">
 			Pour KIFF et pour tafs, l'app de KIFF pour iPhone, iPad et
@@ -81,9 +82,34 @@ templ supportTafsFR() {
 	</section>
 }
 
+templ supportRefundsFR() {
+	<section id="refunds">
+		<h2>4. Remboursements</h2>
+		<p>Qui rembourse un achat dépend de l'endroit où vous l'avez fait :</p>
+		<ul>
+			<li>
+				<strong>Dans l'app, via l'App Store</strong> (iPhone, iPad, Mac) :
+				Apple le rembourse. Faites la demande sur <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>.
+				Nous ne pouvons pas rembourser nous-mêmes un achat sur l'App Store.
+			</li>
+			<li>
+				<strong>Dans l'app, via Google Play</strong> (Android) :
+				Google le rembourse. Faites la demande sur la <a href="https://support.google.com/googleplay/answer/2479637">page des remboursements de Google Play</a>.
+				Nous ne pouvons pas rembourser nous-mêmes un achat sur Google Play.
+			</li>
+			<li>
+				<strong>Sur kiff.dev :</strong> un forfait est remboursé comme le prévoient les <a href="/fr/terms#fees">Conditions</a>.
+				Un pack de crédits est remboursé dans les 14 jours suivant l'achat, pour les crédits que vous
+				n'avez pas utilisés ; les crédits déjà utilisés ne sont pas remboursés. <a href="#write">Écrivez-nous</a> depuis
+				l'adresse e-mail de votre compte.
+			</li>
+		</ul>
+	</section>
+}
+
 templ supportDataFR() {
 	<section id="data">
-		<h2>4. Vos données</h2>
+		<h2>5. Vos données</h2>
 		<p>
 			Pour consulter, exporter ou supprimer vos données, ou un
 			compte créé sur le web, écrivez à
@@ -94,7 +120,7 @@ templ supportDataFR() {
 
 templ supportSecurityFR() {
 	<section id="security">
-		<h2>5. Sécurité et questions juridiques</h2>
+		<h2>6. Sécurité et questions juridiques</h2>
 		<p>
 			Problèmes de sécurité : <a href="mailto:security@kiff.dev">security@kiff.dev</a>.
 			Notifications juridiques : <a href="mailto:legal@kiff.dev">legal@kiff.dev</a>.
@@ -104,7 +130,7 @@ templ supportSecurityFR() {
 
 templ supportComputerFR() {
 	<section id="computer">
-		<h2>6. Ajouter un ordinateur avec votre téléphone</h2>
+		<h2>7. Ajouter un ordinateur avec votre téléphone</h2>
 		<ol>
 			<li>Sur l’ordinateur, ouvrez tafs et choisissez <em>Ajouter cet ordinateur avec votre téléphone</em>. Il affiche un code à scanner.</li>
 			<li>Sur le téléphone que vous utilisez déjà avec tafs, ouvrez <em>Compte</em> → <em>Appareils</em> → <em>Ajouter un appareil</em>, puis scannez ce code.</li>

@@ -69,6 +69,10 @@ func SupportES() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
+			templ_7745c5c3_Err = supportRefundsES().Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
 			templ_7745c5c3_Err = supportDataES().Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
@@ -118,7 +122,7 @@ func supportHeadES() templ.Component {
 			templ_7745c5c3_Var3 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">Soporte</p><h1>Soporte</h1><p class=\"legal-meta\"><strong>Última actualización:</strong> 13 de noviembre de 2026.</p><p class=\"legal-disclaimer\">Para KIFF y para tafs, la app de KIFF para iPhone, iPad y Android. Ambos los gestiona Kiff Agents OÜ, Tallin, Estonia.</p></header>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">Soporte</p><h1>Soporte</h1><p class=\"legal-meta\"><strong>Última actualización:</strong> 2 de diciembre de 2026.</p><p class=\"legal-disclaimer\">Para KIFF y para tafs, la app de KIFF para iPhone, iPad y Android. Ambos los gestiona Kiff Agents OÜ, Tallin, Estonia.</p></header>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -154,7 +158,7 @@ func supportWriteES() templ.Component {
 		var templ_7745c5c3_Var5 string
 		templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(" " + components.InEnglish("es"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/es_support.templ`, Line: 48, Col: 98}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/es_support.templ`, Line: 49, Col: 98}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 		if templ_7745c5c3_Err != nil {
@@ -225,7 +229,7 @@ func supportTafsES() templ.Component {
 		var templ_7745c5c3_Var8 string
 		templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(" " + components.InEnglish("es"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/es_support.templ`, Line: 71, Col: 84}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/es_support.templ`, Line: 72, Col: 84}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 		if templ_7745c5c3_Err != nil {
@@ -249,7 +253,7 @@ func supportTafsES() templ.Component {
 	})
 }
 
-func supportDataES() templ.Component {
+func supportRefundsES() templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
@@ -270,7 +274,36 @@ func supportDataES() templ.Component {
 			templ_7745c5c3_Var9 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<section id=\"data\"><h2>4. Tus datos</h2><p>Para ver, exportar o eliminar tus datos, o una cuenta creada en la web, escribe a <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<section id=\"refunds\"><h2>4. Reembolsos</h2><p>Quién reembolsa una compra depende de dónde la hiciste:</p><ul><li><strong>En la app, a través del App Store</strong> (iPhone, iPad, Mac): la reembolsa Apple. Pídelo en <a href=\"https://reportaproblem.apple.com\">reportaproblem.apple.com</a>. Nosotros no podemos reembolsar una compra del App Store.</li><li><strong>En la app, a través de Google Play</strong> (Android): la reembolsa Google. Pídelo en la <a href=\"https://support.google.com/googleplay/answer/2479637\">página de reembolsos de Google Play</a>. Nosotros no podemos reembolsar una compra de Google Play.</li><li><strong>En kiff.dev:</strong> un plan se reembolsa como dicen las <a href=\"/es/terms#fees\">Condiciones</a>. Un paquete de créditos se reembolsa dentro de los 14 días posteriores a la compra, por los créditos que aún no hayas usado; los créditos ya usados no se reembolsan. <a href=\"#write\">Escríbenos</a> desde el correo de tu cuenta.</li></ul></section>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		return nil
+	})
+}
+
+func supportDataES() templ.Component {
+	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
+		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
+		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
+			return templ_7745c5c3_CtxErr
+		}
+		templ_7745c5c3_Buffer, templ_7745c5c3_IsBuffer := templruntime.GetBuffer(templ_7745c5c3_W)
+		if !templ_7745c5c3_IsBuffer {
+			defer func() {
+				templ_7745c5c3_BufErr := templruntime.ReleaseBuffer(templ_7745c5c3_Buffer)
+				if templ_7745c5c3_Err == nil {
+					templ_7745c5c3_Err = templ_7745c5c3_BufErr
+				}
+			}()
+		}
+		ctx = templ.InitializeContext(ctx)
+		templ_7745c5c3_Var10 := templ.GetChildren(ctx)
+		if templ_7745c5c3_Var10 == nil {
+			templ_7745c5c3_Var10 = templ.NopComponent
+		}
+		ctx = templ.ClearChildren(ctx)
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<section id=\"data\"><h2>5. Tus datos</h2><p>Para ver, exportar o eliminar tus datos, o una cuenta creada en la web, escribe a <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -294,12 +327,12 @@ func supportSecurityES() templ.Component {
 			}()
 		}
 		ctx = templ.InitializeContext(ctx)
-		templ_7745c5c3_Var10 := templ.GetChildren(ctx)
-		if templ_7745c5c3_Var10 == nil {
-			templ_7745c5c3_Var10 = templ.NopComponent
+		templ_7745c5c3_Var11 := templ.GetChildren(ctx)
+		if templ_7745c5c3_Var11 == nil {
+			templ_7745c5c3_Var11 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<section id=\"security\"><h2>5. Seguridad y asuntos legales</h2><p>Problemas de seguridad: <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>. Avisos legales: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "<section id=\"security\"><h2>6. Seguridad y asuntos legales</h2><p>Problemas de seguridad: <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>. Avisos legales: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -323,25 +356,25 @@ func supportComputerES() templ.Component {
 			}()
 		}
 		ctx = templ.InitializeContext(ctx)
-		templ_7745c5c3_Var11 := templ.GetChildren(ctx)
-		if templ_7745c5c3_Var11 == nil {
-			templ_7745c5c3_Var11 = templ.NopComponent
+		templ_7745c5c3_Var12 := templ.GetChildren(ctx)
+		if templ_7745c5c3_Var12 == nil {
+			templ_7745c5c3_Var12 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "<section id=\"computer\"><h2>6. Añade un ordenador con tu teléfono</h2><ol><li>En el ordenador, abre tafs y elige <em>Añade este ordenador con tu teléfono</em>. Muestra un código para escanear.</li><li>En el teléfono que ya usas con tafs, abre <em>Cuenta</em> → <em>Dispositivos</em> → <em>Añadir un dispositivo</em> y escanea ese código.</li><li>Tu teléfono te pregunta si tu ordenador muestra un código. Comprueba que es el mismo y aprueba solo ese ordenador, con él delante de ti.</li></ol><p>Si el código caducó o ya se usó, elige <em>Mostrar un código nuevo</em> en el ordenador y vuelve a escanearlo. En Linux, y en un Mac sin Secure Enclave, tafs muestra lo que te espera pero no aprueba; apruebas en tu teléfono")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "<section id=\"computer\"><h2>7. Añade un ordenador con tu teléfono</h2><ol><li>En el ordenador, abre tafs y elige <em>Añade este ordenador con tu teléfono</em>. Muestra un código para escanear.</li><li>En el teléfono que ya usas con tafs, abre <em>Cuenta</em> → <em>Dispositivos</em> → <em>Añadir un dispositivo</em> y escanea ese código.</li><li>Tu teléfono te pregunta si tu ordenador muestra un código. Comprueba que es el mismo y aprueba solo ese ordenador, con él delante de ti.</li></ol><p>Si el código caducó o ya se usó, elige <em>Mostrar un código nuevo</em> en el ordenador y vuelve a escanearlo. En Linux, y en un Mac sin Secure Enclave, tafs muestra lo que te espera pero no aprueba; apruebas en tu teléfono")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		var templ_7745c5c3_Var12 string
-		templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(macSecurityKey("es"))
+		var templ_7745c5c3_Var13 string
+		templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(macSecurityKey("es"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/es_support.templ`, Line: 107, Col: 255}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/es_support.templ`, Line: 133, Col: 255}
 		}
-		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, ".</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, ".</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

@@ -69,6 +69,10 @@ func SupportNL() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
+			templ_7745c5c3_Err = supportRefundsNL().Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
 			templ_7745c5c3_Err = supportDataNL().Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
@@ -118,7 +122,7 @@ func supportHeadNL() templ.Component {
 			templ_7745c5c3_Var3 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">Support</p><h1>Support</h1><p class=\"legal-meta\"><strong>Laatst bijgewerkt:</strong> 13 november 2026.</p><p class=\"legal-disclaimer\">Voor KIFF en voor tafs, de app van KIFF voor iPhone, iPad en Android. Beide worden beheerd door Kiff Agents OÜ, Tallinn, Estland.</p></header>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">Support</p><h1>Support</h1><p class=\"legal-meta\"><strong>Laatst bijgewerkt:</strong> 2 december 2026.</p><p class=\"legal-disclaimer\">Voor KIFF en voor tafs, de app van KIFF voor iPhone, iPad en Android. Beide worden beheerd door Kiff Agents OÜ, Tallinn, Estland.</p></header>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -154,7 +158,7 @@ func supportWriteNL() templ.Component {
 		var templ_7745c5c3_Var5 string
 		templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(components.InEnglish("nl"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_support.templ`, Line: 49, Col: 88}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_support.templ`, Line: 50, Col: 88}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 		if templ_7745c5c3_Err != nil {
@@ -225,7 +229,7 @@ func supportTafsNL() templ.Component {
 		var templ_7745c5c3_Var8 string
 		templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(components.InEnglish("nl"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_support.templ`, Line: 72, Col: 78}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_support.templ`, Line: 73, Col: 78}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 		if templ_7745c5c3_Err != nil {
@@ -249,7 +253,7 @@ func supportTafsNL() templ.Component {
 	})
 }
 
-func supportDataNL() templ.Component {
+func supportRefundsNL() templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
@@ -270,7 +274,36 @@ func supportDataNL() templ.Component {
 			templ_7745c5c3_Var9 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<section id=\"data\"><h2>4. Je gegevens</h2><p>Wil je je gegevens inzien, exporteren of verwijderen, of een account dat op het web is gemaakt, mail dan naar <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<section id=\"refunds\"><h2>4. Terugbetalingen</h2><p>Wie een aankoop terugbetaalt, hangt af van waar je die deed:</p><ul><li><strong>In de app, via de App Store</strong> (iPhone, iPad, Mac): Apple betaalt die terug. Vraag het via <a href=\"https://reportaproblem.apple.com\">reportaproblem.apple.com</a>. Een aankoop in de App Store kunnen wij zelf niet terugbetalen.</li><li><strong>In de app, via Google Play</strong> (Android): Google betaalt die terug. Vraag het op de <a href=\"https://support.google.com/googleplay/answer/2479637\">terugbetalingspagina van Google Play</a>. Een aankoop in Google Play kunnen wij zelf niet terugbetalen.</li><li><strong>Op kiff.dev:</strong> een abonnement wordt terugbetaald zoals de <a href=\"/nl/terms#fees\">Voorwaarden</a> zeggen. Een creditpakket wordt binnen 14 dagen na de aankoop terugbetaald, voor de credits die je nog niet hebt gebruikt; gebruikte credits worden niet terugbetaald. <a href=\"#write\">Schrijf ons</a> vanaf het e-mailadres van je account.</li></ul></section>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		return nil
+	})
+}
+
+func supportDataNL() templ.Component {
+	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
+		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
+		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
+			return templ_7745c5c3_CtxErr
+		}
+		templ_7745c5c3_Buffer, templ_7745c5c3_IsBuffer := templruntime.GetBuffer(templ_7745c5c3_W)
+		if !templ_7745c5c3_IsBuffer {
+			defer func() {
+				templ_7745c5c3_BufErr := templruntime.ReleaseBuffer(templ_7745c5c3_Buffer)
+				if templ_7745c5c3_Err == nil {
+					templ_7745c5c3_Err = templ_7745c5c3_BufErr
+				}
+			}()
+		}
+		ctx = templ.InitializeContext(ctx)
+		templ_7745c5c3_Var10 := templ.GetChildren(ctx)
+		if templ_7745c5c3_Var10 == nil {
+			templ_7745c5c3_Var10 = templ.NopComponent
+		}
+		ctx = templ.ClearChildren(ctx)
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<section id=\"data\"><h2>5. Je gegevens</h2><p>Wil je je gegevens inzien, exporteren of verwijderen, of een account dat op het web is gemaakt, mail dan naar <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -294,12 +327,12 @@ func supportSecurityNL() templ.Component {
 			}()
 		}
 		ctx = templ.InitializeContext(ctx)
-		templ_7745c5c3_Var10 := templ.GetChildren(ctx)
-		if templ_7745c5c3_Var10 == nil {
-			templ_7745c5c3_Var10 = templ.NopComponent
+		templ_7745c5c3_Var11 := templ.GetChildren(ctx)
+		if templ_7745c5c3_Var11 == nil {
+			templ_7745c5c3_Var11 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<section id=\"security\"><h2>5. Beveiliging en juridisch</h2><p>Beveiligingsproblemen: <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>. Juridische kennisgevingen: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "<section id=\"security\"><h2>6. Beveiliging en juridisch</h2><p>Beveiligingsproblemen: <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>. Juridische kennisgevingen: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -323,25 +356,25 @@ func supportComputerNL() templ.Component {
 			}()
 		}
 		ctx = templ.InitializeContext(ctx)
-		templ_7745c5c3_Var11 := templ.GetChildren(ctx)
-		if templ_7745c5c3_Var11 == nil {
-			templ_7745c5c3_Var11 = templ.NopComponent
+		templ_7745c5c3_Var12 := templ.GetChildren(ctx)
+		if templ_7745c5c3_Var12 == nil {
+			templ_7745c5c3_Var12 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "<section id=\"computer\"><h2>6. Een computer toevoegen met je telefoon</h2><ol><li>Open tafs op de computer en kies <em>Voeg deze computer toe met je telefoon</em>. Die toont een code om te scannen.</li><li>Open op de telefoon die je al met tafs gebruikt <em>Account</em> → <em>Apparaten</em> → <em>Apparaat toevoegen</em> en scan die code.</li><li>Je telefoon vraagt of je computer een code toont. Controleer dat het dezelfde is, en keur alleen die ene computer goed, terwijl die voor je staat.</li></ol><p>Is de code verlopen of al gebruikt, kies dan op de computer <em>Toon een nieuwe code</em> en scan opnieuw. Op Linux, en op een Mac zonder Secure Enclave, toont tafs wat op je wacht maar keurt het niets goed; je keurt goed op je telefoon")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "<section id=\"computer\"><h2>7. Een computer toevoegen met je telefoon</h2><ol><li>Open tafs op de computer en kies <em>Voeg deze computer toe met je telefoon</em>. Die toont een code om te scannen.</li><li>Open op de telefoon die je al met tafs gebruikt <em>Account</em> → <em>Apparaten</em> → <em>Apparaat toevoegen</em> en scan die code.</li><li>Je telefoon vraagt of je computer een code toont. Controleer dat het dezelfde is, en keur alleen die ene computer goed, terwijl die voor je staat.</li></ol><p>Is de code verlopen of al gebruikt, kies dan op de computer <em>Toon een nieuwe code</em> en scan opnieuw. Op Linux, en op een Mac zonder Secure Enclave, toont tafs wat op je wacht maar keurt het niets goed; je keurt goed op je telefoon")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		var templ_7745c5c3_Var12 string
-		templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(macSecurityKey("nl"))
+		var templ_7745c5c3_Var13 string
+		templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(macSecurityKey("nl"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_support.templ`, Line: 109, Col: 263}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_support.templ`, Line: 135, Col: 263}
 		}
-		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, ".</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, ".</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

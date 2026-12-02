@@ -15,6 +15,7 @@ templ SupportES() {
 			@supportWriteES()
 			@supportStatusES()
 			@supportTafsES()
+			@supportRefundsES()
 			@supportDataES()
 			@supportSecurityES()
 			if computerAppReleased() {
@@ -29,7 +30,7 @@ templ supportHeadES() {
 		<p class="legal-badge">Soporte</p>
 		<h1>Soporte</h1>
 		<p class="legal-meta">
-			<strong>Última actualización:</strong> 13 de noviembre de 2026.
+			<strong>Última actualización:</strong> 2 de diciembre de 2026.
 		</p>
 		<p class="legal-disclaimer">
 			Para KIFF y para tafs, la app de KIFF para iPhone, iPad y Android.
@@ -76,9 +77,34 @@ templ supportTafsES() {
 	</section>
 }
 
+templ supportRefundsES() {
+	<section id="refunds">
+		<h2>4. Reembolsos</h2>
+		<p>Quién reembolsa una compra depende de dónde la hiciste:</p>
+		<ul>
+			<li>
+				<strong>En la app, a través del App Store</strong> (iPhone, iPad, Mac):
+				la reembolsa Apple. Pídelo en <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>.
+				Nosotros no podemos reembolsar una compra del App Store.
+			</li>
+			<li>
+				<strong>En la app, a través de Google Play</strong> (Android):
+				la reembolsa Google. Pídelo en la <a href="https://support.google.com/googleplay/answer/2479637">página de reembolsos de Google Play</a>.
+				Nosotros no podemos reembolsar una compra de Google Play.
+			</li>
+			<li>
+				<strong>En kiff.dev:</strong> un plan se reembolsa como dicen las <a href="/es/terms#fees">Condiciones</a>.
+				Un paquete de créditos se reembolsa dentro de los 14 días posteriores a la compra, por los créditos que
+				aún no hayas usado; los créditos ya usados no se reembolsan. <a href="#write">Escríbenos</a> desde
+				el correo de tu cuenta.
+			</li>
+		</ul>
+	</section>
+}
+
 templ supportDataES() {
 	<section id="data">
-		<h2>4. Tus datos</h2>
+		<h2>5. Tus datos</h2>
 		<p>
 			Para ver, exportar o eliminar tus datos, o una cuenta creada en la
 			web, escribe a <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>.
@@ -88,7 +114,7 @@ templ supportDataES() {
 
 templ supportSecurityES() {
 	<section id="security">
-		<h2>5. Seguridad y asuntos legales</h2>
+		<h2>6. Seguridad y asuntos legales</h2>
 		<p>
 			Problemas de seguridad: <a href="mailto:security@kiff.dev">security@kiff.dev</a>.
 			Avisos legales: <a href="mailto:legal@kiff.dev">legal@kiff.dev</a>.
@@ -98,7 +124,7 @@ templ supportSecurityES() {
 
 templ supportComputerES() {
 	<section id="computer">
-		<h2>6. Añade un ordenador con tu teléfono</h2>
+		<h2>7. Añade un ordenador con tu teléfono</h2>
 		<ol>
 			<li>En el ordenador, abre tafs y elige <em>Añade este ordenador con tu teléfono</em>. Muestra un código para escanear.</li>
 			<li>En el teléfono que ya usas con tafs, abre <em>Cuenta</em> → <em>Dispositivos</em> → <em>Añadir un dispositivo</em> y escanea ese código.</li>

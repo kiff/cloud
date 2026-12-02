@@ -74,6 +74,10 @@ func Support() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
+			templ_7745c5c3_Err = supportRefunds().Render(ctx, templ_7745c5c3_Buffer)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
 			templ_7745c5c3_Err = supportData().Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
@@ -123,7 +127,7 @@ func supportHead() templ.Component {
 			templ_7745c5c3_Var3 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">Support</p><h1>Support</h1><p class=\"legal-meta\"><strong>Last updated:</strong> 13 November 2026.</p><p class=\"legal-disclaimer\">For KIFF and for tafs, KIFF's app for iPhone, iPad and Android. Both are run by Kiff Agents OÜ, Tallinn, Estonia.</p></header>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">Support</p><h1>Support</h1><p class=\"legal-meta\"><strong>Last updated:</strong> 2 December 2026.</p><p class=\"legal-disclaimer\">For KIFF and for tafs, KIFF's app for iPhone, iPad and Android. Both are run by Kiff Agents OÜ, Tallinn, Estonia.</p></header>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -228,7 +232,10 @@ func supportTafs() templ.Component {
 	})
 }
 
-func supportData() templ.Component {
+// supportRefunds says who refunds what, by where it was bought: a store's
+// purchase only that store can refund; kiff.dev's as the Terms say, and a pack
+// of credits bought there within 14 days, for the credits not yet used.
+func supportRefunds() templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
@@ -249,7 +256,36 @@ func supportData() templ.Component {
 			templ_7745c5c3_Var7 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<section id=\"data\"><h2>4. Your data</h2><p>To see, export or delete your data, or an account made on the web, write to <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<section id=\"refunds\"><h2>4. Refunds</h2><p>Who refunds a purchase depends on where you made it:</p><ul><li><strong>In the app, through the App Store</strong> (iPhone, iPad, Mac): Apple refunds it. Ask at <a href=\"https://reportaproblem.apple.com\">reportaproblem.apple.com</a>. We can't refund an App Store purchase ourselves.</li><li><strong>In the app, through Google Play</strong> (Android): Google refunds it. Ask on <a href=\"https://support.google.com/googleplay/answer/2479637\">Google Play's refund page</a>. We can't refund a Google Play purchase ourselves.</li><li><strong>On kiff.dev:</strong> a plan is refunded as the <a href=\"/terms#fees\">Terms</a> say. A pack of credits is refunded within 14 days of the purchase, for the credits you haven't used; credits already used aren't refunded. <a href=\"#write\">Write to us</a> from your account's email.</li></ul></section>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		return nil
+	})
+}
+
+func supportData() templ.Component {
+	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
+		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
+		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
+			return templ_7745c5c3_CtxErr
+		}
+		templ_7745c5c3_Buffer, templ_7745c5c3_IsBuffer := templruntime.GetBuffer(templ_7745c5c3_W)
+		if !templ_7745c5c3_IsBuffer {
+			defer func() {
+				templ_7745c5c3_BufErr := templruntime.ReleaseBuffer(templ_7745c5c3_Buffer)
+				if templ_7745c5c3_Err == nil {
+					templ_7745c5c3_Err = templ_7745c5c3_BufErr
+				}
+			}()
+		}
+		ctx = templ.InitializeContext(ctx)
+		templ_7745c5c3_Var8 := templ.GetChildren(ctx)
+		if templ_7745c5c3_Var8 == nil {
+			templ_7745c5c3_Var8 = templ.NopComponent
+		}
+		ctx = templ.ClearChildren(ctx)
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "<section id=\"data\"><h2>5. Your data</h2><p>To see, export or delete your data, or an account made on the web, write to <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -273,12 +309,12 @@ func supportSecurity() templ.Component {
 			}()
 		}
 		ctx = templ.InitializeContext(ctx)
-		templ_7745c5c3_Var8 := templ.GetChildren(ctx)
-		if templ_7745c5c3_Var8 == nil {
-			templ_7745c5c3_Var8 = templ.NopComponent
+		templ_7745c5c3_Var9 := templ.GetChildren(ctx)
+		if templ_7745c5c3_Var9 == nil {
+			templ_7745c5c3_Var9 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "<section id=\"security\"><h2>5. Security and legal</h2><p>Security issues: <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>. Legal notices: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<section id=\"security\"><h2>6. Security and legal</h2><p>Security issues: <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>. Legal notices: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -306,25 +342,25 @@ func supportComputer() templ.Component {
 			}()
 		}
 		ctx = templ.InitializeContext(ctx)
-		templ_7745c5c3_Var9 := templ.GetChildren(ctx)
-		if templ_7745c5c3_Var9 == nil {
-			templ_7745c5c3_Var9 = templ.NopComponent
+		templ_7745c5c3_Var10 := templ.GetChildren(ctx)
+		if templ_7745c5c3_Var10 == nil {
+			templ_7745c5c3_Var10 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<section id=\"computer\"><h2>6. Add a computer with your phone</h2><ol><li>On the computer, open tafs and choose <em>Add this computer with your phone</em>. It shows a code to scan.</li><li>On the phone you already use with tafs, open <em>Account</em> → <em>Devices</em> → <em>Add a device</em>, and scan that code.</li><li>Your phone asks whether your computer shows a code. Check that it's the same, and approve only that one computer, with it in front of you.</li></ol><p>If the code expired or was already used, choose <em>Show a new code</em> on the computer and scan again. On Linux, and on a Mac without a Secure Enclave, tafs shows what waits for you but doesn't approve; you approve on your phone")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<section id=\"computer\"><h2>7. Add a computer with your phone</h2><ol><li>On the computer, open tafs and choose <em>Add this computer with your phone</em>. It shows a code to scan.</li><li>On the phone you already use with tafs, open <em>Account</em> → <em>Devices</em> → <em>Add a device</em>, and scan that code.</li><li>Your phone asks whether your computer shows a code. Check that it's the same, and approve only that one computer, with it in front of you.</li></ol><p>If the code expired or was already used, choose <em>Show a new code</em> on the computer and scan again. On Linux, and on a Mac without a Secure Enclave, tafs shows what waits for you but doesn't approve; you approve on your phone")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		var templ_7745c5c3_Var10 string
-		templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(macSecurityKey("en"))
+		var templ_7745c5c3_Var11 string
+		templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(macSecurityKey("en"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/support.templ`, Line: 119, Col: 38}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/support.templ`, Line: 148, Col: 38}
 		}
-		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, ".</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, ".</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

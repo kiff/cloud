@@ -15,6 +15,7 @@ templ SupportNL() {
 			@supportWriteNL()
 			@supportStatusNL()
 			@supportTafsNL()
+			@supportRefundsNL()
 			@supportDataNL()
 			@supportSecurityNL()
 			if computerAppReleased() {
@@ -29,7 +30,7 @@ templ supportHeadNL() {
 		<p class="legal-badge">Support</p>
 		<h1>Support</h1>
 		<p class="legal-meta">
-			<strong>Laatst bijgewerkt:</strong> 13 november 2026.
+			<strong>Laatst bijgewerkt:</strong> 2 december 2026.
 		</p>
 		<p class="legal-disclaimer">
 			Voor KIFF en voor tafs, de app van KIFF voor iPhone, iPad en
@@ -77,9 +78,34 @@ templ supportTafsNL() {
 	</section>
 }
 
+templ supportRefundsNL() {
+	<section id="refunds">
+		<h2>4. Terugbetalingen</h2>
+		<p>Wie een aankoop terugbetaalt, hangt af van waar je die deed:</p>
+		<ul>
+			<li>
+				<strong>In de app, via de App Store</strong> (iPhone, iPad, Mac):
+				Apple betaalt die terug. Vraag het via <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>.
+				Een aankoop in de App Store kunnen wij zelf niet terugbetalen.
+			</li>
+			<li>
+				<strong>In de app, via Google Play</strong> (Android):
+				Google betaalt die terug. Vraag het op de <a href="https://support.google.com/googleplay/answer/2479637">terugbetalingspagina van Google Play</a>.
+				Een aankoop in Google Play kunnen wij zelf niet terugbetalen.
+			</li>
+			<li>
+				<strong>Op kiff.dev:</strong> een abonnement wordt terugbetaald zoals de <a href="/nl/terms#fees">Voorwaarden</a> zeggen.
+				Een creditpakket wordt binnen 14 dagen na de aankoop terugbetaald, voor de credits die je
+				nog niet hebt gebruikt; gebruikte credits worden niet terugbetaald. <a href="#write">Schrijf ons</a> vanaf
+				het e-mailadres van je account.
+			</li>
+		</ul>
+	</section>
+}
+
 templ supportDataNL() {
 	<section id="data">
-		<h2>4. Je gegevens</h2>
+		<h2>5. Je gegevens</h2>
 		<p>
 			Wil je je gegevens inzien, exporteren of verwijderen, of een
 			account dat op het web is gemaakt, mail dan naar
@@ -90,7 +116,7 @@ templ supportDataNL() {
 
 templ supportSecurityNL() {
 	<section id="security">
-		<h2>5. Beveiliging en juridisch</h2>
+		<h2>6. Beveiliging en juridisch</h2>
 		<p>
 			Beveiligingsproblemen: <a href="mailto:security@kiff.dev">security@kiff.dev</a>.
 			Juridische kennisgevingen: <a href="mailto:legal@kiff.dev">legal@kiff.dev</a>.
@@ -100,7 +126,7 @@ templ supportSecurityNL() {
 
 templ supportComputerNL() {
 	<section id="computer">
-		<h2>6. Een computer toevoegen met je telefoon</h2>
+		<h2>7. Een computer toevoegen met je telefoon</h2>
 		<ol>
 			<li>Open tafs op de computer en kies <em>Voeg deze computer toe met je telefoon</em>. Die toont een code om te scannen.</li>
 			<li>Open op de telefoon die je al met tafs gebruikt <em>Account</em> → <em>Apparaten</em> → <em>Apparaat toevoegen</em> en scan die code.</li>
