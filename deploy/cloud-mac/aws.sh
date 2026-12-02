@@ -25,6 +25,8 @@
 #   allocation + 24 h 05 min   release the host
 #   allocation + 24 h 35 min   release the host again (if the first was early),
 #                              release the NAT's Elastic IP
+#   allocation + 26 h 00 min   release the host a last time (if it was still
+#                              being scrubbed after the instance ended)
 # They run as the role kiff-cloud-mac-release, which may only terminate,
 # delete or release resources tagged Purpose=kiff-cloud-mac. What is left
 # after that (the VPC, its subnets, route tables, gateway and security group,
@@ -51,6 +53,8 @@ export AWS_PAGER=""
 aws() { command aws --region "$REGION" "$@"; }
 log() { echo "$(date -u +%H:%M:%SZ) $*" >&2; } # stderr, so a function can return a value on stdout
 die() { echo "$*" >&2; exit 1; }
+# One scratch directory for the run, gone however the run ends.
+TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 tagspec() { echo "ResourceType=$1,Tags=[{Key=Name,Value=$2},{$TAG}]"; }
 # The account id is only ever read from the caller's identity.
 ACCOUNT() { aws sts get-caller-identity --query Account --output text; }
@@ -105,7 +109,7 @@ release_role() {
 }
 
 schedule() { # name, at, api, input json, role arn
-  local f; f=$(mktemp); trap 'rm -f "$f"' RETURN
+  local f="$TMP/target-$1.json"
   python3 -c 'import json,sys;print(json.dumps({"Arn":"arn:aws:scheduler:::aws-sdk:ec2:"+sys.argv[1],"RoleArn":sys.argv[2],"Input":sys.argv[3],"RetryPolicy":{"MaximumRetryAttempts":10,"MaximumEventAgeInSeconds":3600}}))' "$3" "$5" "$4" > "$f"
   aws scheduler delete-schedule --name "$1" >/dev/null 2>&1 || true
   aws scheduler create-schedule --name "$1" --schedule-expression "at($2)" --schedule-expression-timezone UTC \
@@ -123,8 +127,16 @@ arm() {
   [ -n "$n" ] && schedule "$NAME-nat" "$(at_time "$t" 1440)" deleteNatGateway "{\"NatGatewayId\":\"$n\"}" "$role"
   schedule "$NAME-release" "$(at_time "$t" 1445)" releaseHosts "{\"HostIds\":[\"$h\"]}" "$role"
   schedule "$NAME-release-again" "$(at_time "$t" 1475)" releaseHosts "{\"HostIds\":[\"$h\"]}" "$role"
+  schedule "$NAME-release-late" "$(at_time "$t" 1560)" releaseHosts "{\"HostIds\":[\"$h\"]}" "$role"
   [ -n "$e" ] && schedule "$NAME-eip" "$(at_time "$t" 1475)" releaseAddress "{\"AllocationId\":\"$e\"}" "$role"
-  return 0
+  # A release the role may not make would fail without a trace, so ask IAM now.
+  local denied
+  denied=$(aws iam simulate-principal-policy --policy-source-arn "$role" \
+    --action-names ec2:TerminateInstances ec2:DeleteNatGateway ec2:ReleaseAddress ec2:ReleaseHosts \
+    --context-entries "ContextKeyName=aws:ResourceTag/Purpose,ContextKeyValues=$NAME,ContextKeyType=string" \
+    --query 'EvaluationResults[?EvalDecision!=`allowed`].EvalActionName' --output text)
+  [ -z "$denied" ] || die "the release role may not: $denied"
+  log "the release role may make every step; check with status before the host's 24 hours end"
 }
 
 up() {
@@ -187,7 +199,7 @@ xcode() {
   sum=${KIFF_MAC_XCODE_SHA256:?set KIFF_MAC_XCODE_SHA256}
   [[ $sum =~ ^[0-9a-f]{64}$ ]] || die "KIFF_MAC_XCODE_SHA256 is not a sha256"
   url=$(aws s3 presign "s3://$b/$k" --expires-in 3600)
-  f=$(mktemp); trap 'rm -f "$f"' RETURN
+  f="$TMP/xcode.sh"
   cat > "$f" <<EOS
 set -u
 D=/private/var/root/kiff-xip; W=/private/var/root/kiff-unxip; rm -rf \$D \$W; mkdir -p \$D \$W; X=\$D/xcode.xip
@@ -245,7 +257,7 @@ down() {
     fi
   fi
   for s in $(aws scheduler list-schedules --name-prefix $NAME --query 'Schedules[].Name' --output text); do
-    case "$s" in $NAME-release|$NAME-release-again) [ -n "$keep" ] && continue ;; esac
+    case "$s" in $NAME-release|$NAME-release-again|$NAME-release-late) [ -n "$keep" ] && continue ;; esac
     aws scheduler delete-schedule --name "$s"
   done
   if [ -n "$n" ]; then aws ec2 delete-nat-gateway --nat-gateway-id "$n" >/dev/null; aws ec2 wait nat-gateway-deleted --nat-gateway-ids "$n"; log "NAT deleted"; fi
