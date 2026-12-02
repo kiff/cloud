@@ -52,9 +52,11 @@ func TestPricing(t *testing.T) {
 		// The comparison: € per 1,000 included credits.
 		"€24.98", "€16.33", "€12.42", "€21.00 plus VAT",
 		// The refund the owner decided, and VAT.
-		"A pack bought on kiff.dev is refunded within 14 days, for the credits you haven't used; credits already used aren't refunded.",
-		"Solo's prices include VAT, set by your billing address.",
-		"Your tafs stop at what you have.", "The framework and kiff-guard are MIT.",
+		"A pack bought on kiff.dev is refunded on request within 14 days of its purchase, for the credits you haven't used; credits already used aren't refunded.",
+		"Solo's prices include VAT, at the rate for your billing address.",
+		// A plan on kiff.dev changes once the cancelled one ends: the checkout refuses a second plan meanwhile.
+		"then choose the other one once it ends",
+		"When your credits run out, your tafs stop: nothing is charged past them.", "The framework and kiff-guard are MIT.",
 		// The detail lives in the docs.
 		`href="/docs/tafs-credits#pricing-details"`,
 	}
@@ -110,8 +112,10 @@ func TestPricing(t *testing.T) {
 		// The pack prices before the owner's volume discount of 10 November 2026.
 		"€34.50", "€115.00",
 	}
+	// Terms §8's own sentence on a store's plan change is quoted as it is; "at once" stays banned everywhere else.
+	claims := strings.Replace(html.UnescapeString(body), "moving up takes effect at once", "", 1)
 	for _, banned := range mustNotContain {
-		if strings.Contains(body, banned) {
+		if strings.Contains(claims, banned) {
 			t.Errorf("body contains banned token %q", banned)
 		}
 	}
