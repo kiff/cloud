@@ -266,9 +266,27 @@ var planLangsMore = map[string]planLang{
 
 func init() {
 	for l, p := range planLangsIn {
-		PlanWordsIn[l] = p.words()
+		w := p.words()
+		w.ManagedBy = managedBy(planManaged[string(l)])
+		PlanWordsIn[l] = w
 	}
 	for tag, p := range planLangsMore {
-		PlanWordsMore[tag] = p.words()
+		w := p.words()
+		w.ManagedBy = managedBy(planManaged[tag])
+		PlanWordsMore[tag] = w
+	}
+}
+
+// managedBy is a language's ManagedBy from its two lines (Google's, then Apple's); none when the language has none, so
+// complete() leaves the language reading English's.
+func managedBy(lines [2]string) func(string) string {
+	if lines[0] == "" || lines[1] == "" {
+		return nil
+	}
+	return func(store string) string {
+		if store == "google" {
+			return lines[0]
+		}
+		return lines[1]
 	}
 }

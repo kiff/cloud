@@ -74,14 +74,14 @@ func TafsTermsMK() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " кредити месечно, и се продава во апликацијата преку App Store или Google Play. Пакетите кредити, купени во апликацијата, започнуваат од ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " кредити месечно, и се продава во апликацијата преку App Store или Google Play. Претплата купена пред 2 декември 2026 ја задржува цената по која е купена. Пакетите кредити, купени во апликацијата, започнуваат од ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostMK.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `mk_tafs_terms.templ`, Line: 44, Col: 477}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `mk_tafs_terms.templ`, Line: 44, Col: 608}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {

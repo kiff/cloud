@@ -74,14 +74,14 @@ func TafsTermsPTBR() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " créditos por mês, vendido no app pela App Store ou pelo Google Play. Os pacotes de créditos, comprados no app, começam em ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " créditos por mês, vendido no app pela App Store ou pelo Google Play. Uma assinatura comprada antes de 2 de dezembro de 2026 mantém o preço pelo qual foi comprada. Os pacotes de créditos, comprados no app, começam em ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsPT.Cost.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ptbr_tafs_terms.templ`, Line: 44, Col: 336}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ptbr_tafs_terms.templ`, Line: 44, Col: 432}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {

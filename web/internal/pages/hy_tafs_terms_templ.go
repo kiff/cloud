@@ -74,14 +74,14 @@ func TafsTermsHY() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " կրեդիտով, վաճառվում է հավելվածում App Store-ի կամ Google Play-ի միջոցով։ Կրեդիտների փաթեթները, գնված հավելվածում, սկսվում են ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " կրեդիտով, վաճառվում է հավելվածում App Store-ի կամ Google Play-ի միջոցով։ 2026 թվականի դեկտեմբերի 2-ից առաջ գնված բաժանորդագրությունը պահպանում է այն գինը, որով գնվել է։ Կրեդիտների փաթեթները, գնված հավելվածում, սկսվում են ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHY.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `hy_tafs_terms.templ`, Line: 44, Col: 450}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `hy_tafs_terms.templ`, Line: 44, Col: 621}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {

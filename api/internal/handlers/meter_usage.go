@@ -82,6 +82,9 @@ type MeterUsageHandler struct {
 	google bool
 	// tiersOn says the solo_tiers switch is on (WithTiers); nil: off.
 	tiersOn func(ctx context.Context) bool
+	// tierChanges says an app on a store ("apple", "google") can change a
+	// tier, its switch on (WithTierChanges); nil: no store's can.
+	tierChanges func(ctx context.Context, store string) bool
 	// groups, the account's groups for usage by group; nil: by person only.
 	groups UsageGroups
 	// members, the account's people, each listed; nil: only those with usage.

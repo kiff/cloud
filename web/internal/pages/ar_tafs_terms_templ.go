@@ -74,14 +74,14 @@ func TafsTermsAR() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " رصيدًا في الشهر، ويُباع داخل التطبيق عبر App Store أو Google Play. وتبدأ حزم الرصيد، التي تُشترى داخل التطبيق، من ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " رصيدًا في الشهر، ويُباع داخل التطبيق عبر App Store أو Google Play. يحتفظ الاشتراك الذي اشتُري قبل 2 ديسمبر 2026 بالسعر الذي اشتُري به. وتبدأ حزم الرصيد، التي تُشترى داخل التطبيق، من ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostAR.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ar_tafs_terms.templ`, Line: 44, Col: 439}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ar_tafs_terms.templ`, Line: 44, Col: 557}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {

@@ -75,14 +75,14 @@ func TafsTermsKO() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " 크레딧이 제공되고, 앱 안에서 App Store 또는 Google Play를 통해 판매됩니다. 앱에서 구매하는 크레딧 팩은 ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " 크레딧이 제공되고, 앱 안에서 App Store 또는 Google Play를 통해 판매됩니다. 2026년 12월 2일 이전에 구매한 구독은 구매 당시의 가격이 유지됩니다. 앱에서 구매하는 크레딧 팩은 ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostKO.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ko_tafs_terms.templ`, Line: 45, Col: 346}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ko_tafs_terms.templ`, Line: 45, Col: 439}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {

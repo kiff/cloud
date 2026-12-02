@@ -74,14 +74,14 @@ func TafsTermsDV() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " އާއެކު، އެޕްގައި App Store ނުވަތަ Google Play މެދުވެރިކޮށް ވިއްކާ ތަކެއް. އެޕްގައި ގަނެވޭ ކްރެޑިޓް ޕެކެޖުތައް ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " އާއެކު، އެޕްގައި App Store ނުވަތަ Google Play މެދުވެރިކޮށް ވިއްކާ ތަކެއް. 2 ޑިސެމްބަރ 2026 ގެ ކުރިން ގަތް ސަބްސްކްރިޕްޝަނެއް، ގަތް އަގުގައި ދެމިހުރެއެވެ. އެޕްގައި ގަނެވޭ ކްރެޑިޓް ޕެކެޖުތައް ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostDV.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `dv_tafs_terms.templ`, Line: 44, Col: 465}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `dv_tafs_terms.templ`, Line: 44, Col: 609}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {

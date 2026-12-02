@@ -75,14 +75,14 @@ func TafsTermsHU() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " kredittel, és az alkalmazásban, az App Store-on vagy a Google Playen keresztül vásárolható meg. Az alkalmazásban vásárolható kreditcsomagok ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " kredittel, és az alkalmazásban, az App Store-on vagy a Google Playen keresztül vásárolható meg. A 2026. december 2. előtt vásárolt előfizetés megtartja azt az árat, amelyen megvásárolták. Az alkalmazásban vásárolható kreditcsomagok ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHU.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `hu_tafs_terms.templ`, Line: 45, Col: 352}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `hu_tafs_terms.templ`, Line: 45, Col: 453}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {

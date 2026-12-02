@@ -75,14 +75,14 @@ func TafsTermsUR() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " کریڈٹس کے ساتھ، جو ایپ میں App Store یا Google Play کے ذریعے بکتا ہے۔ ایپ میں خریدے گئے کریڈٹ پیک ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " کریڈٹس کے ساتھ، جو ایپ میں App Store یا Google Play کے ذریعے بکتا ہے۔ 2 دسمبر 2026 سے پہلے خریدی گئی سبسکرپشن اسی قیمت پر رہتی ہے جس پر خریدی گئی تھی۔ ایپ میں خریدے گئے کریڈٹ پیک ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostUR.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ur_tafs_terms.templ`, Line: 45, Col: 376}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ur_tafs_terms.templ`, Line: 45, Col: 515}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {

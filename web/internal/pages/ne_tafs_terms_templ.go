@@ -74,14 +74,14 @@ func TafsTermsNE() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " क्रेडिटसहित, एपमा App Store वा Google Play मार्फत बेचिन्छ। एपमा किनिएका क्रेडिटका प्याकहरू ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " क्रेडिटसहित, एपमा App Store वा Google Play मार्फत बेचिन्छ। 2 डिसेम्बर 2026 अघि किनिएको सदस्यताले किनिएकै मूल्य कायम राख्छ। एपमा किनिएका क्रेडिटका प्याकहरू ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostNE.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ne_tafs_terms.templ`, Line: 44, Col: 474}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ne_tafs_terms.templ`, Line: 44, Col: 636}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {

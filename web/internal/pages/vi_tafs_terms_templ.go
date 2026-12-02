@@ -74,14 +74,14 @@ func TafsTermsVI() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " tín dụng mỗi tháng, bán trong ứng dụng qua App Store hoặc Google Play. Các gói tín dụng, mua trong ứng dụng, bắt đầu từ ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " tín dụng mỗi tháng, bán trong ứng dụng qua App Store hoặc Google Play. Gói đăng ký mua trước ngày 2 tháng Mười Hai năm 2026 giữ nguyên giá đã mua. Các gói tín dụng, mua trong ứng dụng, bắt đầu từ ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostVI.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `vi_tafs_terms.templ`, Line: 44, Col: 370}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `vi_tafs_terms.templ`, Line: 44, Col: 465}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {
