@@ -96,7 +96,7 @@ break_glass() { # account
 
 # 1. The parameter's own key.
 narrow_param() {
-  local acct mgr id now
+  local acct mgr id now desc
   acct=$(account); mgr=$(manager)
   break_glass "$acct"
   aws ssm get-parameter --name "$PARAM" --query Parameter.Name --output text >/dev/null || die "no parameter $PARAM"
@@ -118,10 +118,14 @@ narrow_param() {
   if [ -z "$APPLY" ]; then log "would: put $PARAM again under $KEY_ALIAS (delete and put: its versions under $now go), then give $READER_FN a fresh container"; return; fi
   aws ssm get-parameter --name "$PARAM" --with-decryption --query Parameter.Value --output text | tr -d '\n' > "$TMP/value"
   [ -s "$TMP/value" ] || die "read an empty value: nothing changed"
+  # The delete drops the description too: it is put back with the value.
+  desc=$(aws ssm describe-parameters --parameter-filters "Key=Name,Values=$PARAM" --query 'Parameters[0].Description' --output text)
+  [ "$desc" != None ] || desc=""
   # A copy under the new key first, so a failed put after the delete leaves the value in AWS, not only here.
   aws ssm put-parameter --name "$PARAM_COPY" --type SecureString --key-id "$KEY_ALIAS" --value "file://$TMP/value" --overwrite --query Version --output text >/dev/null
   aws ssm delete-parameter --name "$PARAM"
-  if ! aws ssm put-parameter --name "$PARAM" --type SecureString --key-id "$KEY_ALIAS" --value "file://$TMP/value" --query Version --output text >/dev/null; then
+  if ! aws ssm put-parameter --name "$PARAM" --type SecureString --key-id "$KEY_ALIAS" --value "file://$TMP/value" \
+    ${desc:+--description "$desc"} --query Version --output text >/dev/null; then
     die "$PARAM was deleted and not put again: its value is in $PARAM_COPY (under $KEY_ALIAS); put it back from there"
   fi
   aws ssm delete-parameter --name "$PARAM_COPY"
