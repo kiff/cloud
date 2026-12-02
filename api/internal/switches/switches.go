@@ -52,14 +52,21 @@ const (
 	// of either is refused, except the renewals of a tier an account already
 	// has.
 	SoloTiers = "solo_tiers"
+	// TierChangesApple and TierChangesGoogle: an app on that store, as
+	// released, can change a Solo tier (buy one, or switch between them). Each
+	// starts off: until an operator turns it on, a plan that store bills is
+	// told to be managed in the store's own subscriptions, never "change it in
+	// the tafs app", and its rows carry no change note.
+	TierChangesApple  = "tier_changes_apple"
+	TierChangesGoogle = "tier_changes_google"
 )
 
 // Known is every switch, in the order operators see them.
-var Known = []string{Purchases, HostedBrowser, DoorSends, ModelFallback, SoloTiers}
+var Known = []string{Purchases, HostedBrowser, DoorSends, ModelFallback, SoloTiers, TierChangesApple, TierChangesGoogle}
 
 // StartsOff are the feature switches: off until an operator turns them on,
 // where a kill switch is on until one turns it off.
-var StartsOff = map[string]bool{SoloTiers: true}
+var StartsOff = map[string]bool{SoloTiers: true, TierChangesApple: true, TierChangesGoogle: true}
 
 // ErrUnknown: a switch KIFF doesn't have.
 var ErrUnknown = errors.New("switches: no such switch")

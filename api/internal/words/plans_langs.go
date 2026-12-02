@@ -19,7 +19,11 @@ type planLang struct {
 	down     string
 	google   string
 	apple    string
-	date     func(t time.Time) string
+	// googleManaged and appleManaged are ManagedBy's lines; a language
+	// without one reads English's for that line alone.
+	googleManaged string
+	appleManaged  string
+	date          func(t time.Time) string
 }
 
 func (p planLang) number(n int64) string {
@@ -57,6 +61,16 @@ func (p planLang) words() PlanWords {
 				return p.google
 			}
 			return p.apple
+		},
+		ManagedBy: func(store string) string {
+			line := p.appleManaged
+			if store == "google" {
+				line = p.googleManaged
+			}
+			if line == "" {
+				return planWordsEN.ManagedBy(store)
+			}
+			return line
 		},
 	}
 }

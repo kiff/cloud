@@ -21,8 +21,15 @@ import (
 var updatePlansContract = flag.Bool("update-plans-contract", false, "rewrite testdata/usage-plans.json")
 
 // plansRig is the usage read with the store, Google Play, and the solo_tiers
-// switch read from *on.
+// switch read from *on; an app on either store can change a tier.
 func plansRig(t *testing.T, meta map[string]any) (*usageRig, *bool) {
+	t.Helper()
+	return plansRigChanging(t, meta, map[string]bool{"apple": true, "google": true})
+}
+
+// plansRigChanging is plansRig with the stores whose app can change a tier
+// (the tier_changes_apple and tier_changes_google switches) as given.
+func plansRigChanging(t *testing.T, meta map[string]any, changes map[string]bool) (*usageRig, *bool) {
 	t.Helper()
 	r := newUsageRig(t, meta)
 	catalog, err := packs.LoadCatalog()
@@ -34,6 +41,7 @@ func plansRig(t *testing.T, meta map[string]any) (*usageRig, *bool) {
 	r.mux = http.NewServeMux()
 	NewMeterUsageHandler(r.tenants, r.meter, slog.Default()).WithPacks(packs.NewMemory(), catalog).
 		WithApple(appstore.NewMemoryAccounts()).WithGoogle().WithTiers(func(context.Context) bool { return *on }).
+		WithTierChanges(func(_ context.Context, store string) bool { return changes[store] }).
 		WithClock(func() time.Time { return r.now }).Register(r.mux)
 	return r, on
 }
@@ -204,5 +212,53 @@ func TestTheDowngradeDateIsInTheAccountsZone(t *testing.T) {
 	rows, _ := plansOf(t, r)
 	if note, _ := rows[0]["change_note"].(string); !bytes.Contains([]byte(note), []byte("11 November 2026")) {
 		t.Fatalf("the downgrade's date in Tokyo: %q", note)
+	}
+}
+
+// Invariant: until an app on the store that bills the plan can change a tier, KIFF never tells the owner to change it in the
+// tafs app there, nor says what a change would do: the plan is managed or cancelled in the store's own subscriptions. Each
+// store's switch starts off, and a store whose app can tells the owner to change it there, with each row's note.
+// Category: money
+// Attack: a Play subscriber told "change it in the tafs app on Android" by a build that can't, and "Your new monthly credits
+// start now" beside Play's own page, which can only cancel; or the App Store's line on a Mac, before the iPhone app can
+func TestABilledPlanIsChangedInTheAppOnlyOnceAnAppThereCan(t *testing.T) {
+	google := map[string]any{tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyBillingSource: "google", tenant.MetadataKeySoloTier: "plus",
+		tenant.MetadataKeyPeriodStart: "2026-10-10T00:00:00Z", tenant.MetadataKeyPeriodEnd: "2026-11-10T00:00:00Z"}
+	apple := map[string]any{tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyBillingSource: "apple", tenant.MetadataKeySoloTier: "plus",
+		tenant.MetadataKeyPeriodStart: "2026-10-10T00:00:00Z", tenant.MetadataKeyPeriodEnd: "2026-11-10T00:00:00Z"}
+	for _, c := range []struct {
+		name    string
+		meta    map[string]any
+		changes map[string]bool
+		want    string
+		notes   bool
+	}{
+		{"play, no app can", google, nil, "Your plan is billed by Google Play. Manage or cancel it in your Google Play subscriptions.", false},
+		{"play, only the iPhone can", google, map[string]bool{"apple": true}, "Your plan is billed by Google Play. Manage or cancel it in your Google Play subscriptions.", false},
+		{"play, Android can", google, map[string]bool{"google": true}, "Your plan is billed by Google Play. Change it in the tafs app on Android.", true},
+		{"app store, no app can", apple, nil, "Your plan is billed by the App Store. Manage or cancel it in your Apple subscriptions.", false},
+		{"app store, the iPhone can", apple, map[string]bool{"apple": true}, "Your plan is billed by the App Store. Change it in the tafs app on your iPhone or iPad.", true},
+	} {
+		r, on := plansRigChanging(t, c.meta, c.changes)
+		*on = true
+		rows, words := plansOf(t, r)
+		if words["billed_elsewhere"] != c.want {
+			t.Fatalf("%s: billed_elsewhere %q", c.name, words["billed_elsewhere"])
+		}
+		for i, row := range rows {
+			// The change itself stays data for an app's own buy flow; only the words of what it does follow the switch.
+			if row["current"] == false && (row["change"] == nil || row["google_replacement"] == nil) {
+				t.Fatalf("%s: row %d lost its change: %v", c.name, i, row)
+			}
+			if hasNote := row["change_note"] != nil; hasNote != (c.notes && row["current"] == false) {
+				t.Fatalf("%s: row %d's note: %v", c.name, i, row)
+			}
+		}
+	}
+	// With no plan, nothing is billed: no line, and nothing to change.
+	fresh, on := plansRigChanging(t, nil, nil)
+	*on = true
+	if _, words := plansOf(t, fresh); words["billed_elsewhere"] != nil {
+		t.Fatalf("no plan: %v", words)
 	}
 }

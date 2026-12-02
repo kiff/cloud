@@ -34,6 +34,15 @@ func TestPlanWordsInEveryAppLanguage(t *testing.T) {
 		if !strings.Contains(w.Downgrade("Solo", at), "Solo") || !strings.Contains(w.BilledBy("google"), "Google Play") || !strings.Contains(w.BilledBy("apple"), "App Store") {
 			t.Errorf("%s: a name is missing", tag)
 		}
+		// Until an app on the store can change a tier: managed in the store's own subscriptions, in the language's own words.
+		for _, store := range []string{"google", "apple"} {
+			if m := w.ManagedBy(store); m == "" || strings.ContainsAny(m, "{}") || m == en.ManagedBy(store) || m == w.BilledBy(store) {
+				t.Errorf("%s: ManagedBy(%s) is %q", tag, store, m)
+			}
+		}
+		if !strings.Contains(w.ManagedBy("google"), "Google Play") || !strings.Contains(w.ManagedBy("apple"), "App") {
+			t.Errorf("%s: ManagedBy names no store", tag)
+		}
 		if strings.Contains(w.Downgrade("Solo", at), " Jan ") && tag != "id" { // Indonesian writes "Jan" too
 			t.Errorf("%s: the date is in English: %q", tag, w.Downgrade("Solo", at))
 		}
