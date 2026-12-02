@@ -2,6 +2,7 @@ package handlers_test
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"strings"
 	"testing"
@@ -43,8 +44,8 @@ func newDomainRig(t *testing.T) domainRig {
 }
 
 // newDomainRigWith issues the card scoped to cardEnv and wires controls,
-// when given, as the handler's control store.
-func newDomainRigWith(t *testing.T, cardEnv string, controls domain.ControlStore) domainRig {
+// when given, as the handler's control store, and extra as more handler options.
+func newDomainRigWith(t *testing.T, cardEnv string, controls domain.ControlStore, extra ...handlers.ProposalsOption) domainRig {
 	t.Helper()
 	ctx := context.Background()
 	tmpl, err := templates.Get("card-refund")
@@ -101,6 +102,7 @@ func newDomainRigWith(t *testing.T, cardEnv string, controls domain.ControlStore
 	if controls != nil {
 		opts = append(opts, handlers.WithProposalsControlStore(controls))
 	}
+	opts = append(opts, extra...)
 	h := handlers.NewProposalsHandler(rt, opts...)
 	inner := http.NewServeMux()
 	h.Register(inner)
@@ -455,5 +457,36 @@ func TestCardWithDomainID_SurvivesARenameOfItsDomain(t *testing.T) {
 		if err != nil || len(d) != want {
 			t.Errorf("%s draws = %d (err %v), want %d", id, len(d), err, want)
 		}
+	}
+}
+
+// Two proposals sent without an id, on a clock that reads the same value for
+// both (as a coarse clock can): each gets its own generated id, so the second
+// is decided as itself, not refused as a reuse of the first.
+func TestGeneratedProposalIDs_DifferOnOneClockReading(t *testing.T) {
+	t.Parallel()
+	frozen := time.Now().UTC()
+	rig := newDomainRigWith(t, "", nil, handlers.WithProposalsClock(func() time.Time { return frozen }))
+	key := rig.serve(runtimeKey("refund-agent"))
+
+	ids := map[string]bool{}
+	for i := 0; i < 2; i++ {
+		body := refundIn(t, key, "card-refund")
+		if !strings.Contains(body, `"outcome":"allowed"`) {
+			t.Fatalf("proposal %d must be allowed: %s", i+1, body)
+		}
+		var got struct {
+			ProposalID string `json:"proposal_id"`
+		}
+		if err := json.Unmarshal([]byte(body), &got); err != nil || got.ProposalID == "" {
+			t.Fatalf("proposal %d: no proposal_id in %s (%v)", i+1, body, err)
+		}
+		ids[got.ProposalID] = true
+	}
+	if len(ids) != 2 {
+		t.Fatalf("both proposals got the id %v", ids)
+	}
+	if n := rig.drawn(t); n != 2 {
+		t.Fatalf("draws = %d, want 2", n)
 	}
 }
