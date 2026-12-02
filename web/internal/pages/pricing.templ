@@ -51,7 +51,7 @@ type PricingView struct {
 // in the docs (tafs-credits#pricing-details). Nothing links to a checkout that
 // isn't live.
 templ Pricing(v PricingView) {
-	@components.LayoutSiteWithMeta("KIFF — pricing", "One KIFF account for the tafs app and your own agents. Solo €12.49 a month in the app, VAT included, with 500 credits; Company €10.50 a seat a month, plus VAT, with 500 credits a seat, pooled. No free plan, no trial.", "website", "pricing", "css/home.css") {
+	@components.LayoutSiteWithMeta("KIFF — pricing", "One KIFF account for the tafs app and your own agents. Solo €12.49 a month in the app; Solo Plus €49 or Solo Max €149 a month in the app or on kiff.dev; VAT included, with 500, 3,000 or 12,000 credits; Company €10.50 a seat a month, plus VAT, with 500 credits a seat, pooled. No free plan, no trial.", "website", "pricing", "css/home.css") {
 		<div class="k-home">
 			@pricingPlans(v)
 		</div>
@@ -70,6 +70,14 @@ templ pricingPlans(v PricingView) {
 				<dd><b>€12.49</b> a month, VAT included. 500 credits a month, then packs. In the tafs app.</dd>
 			</div>
 			<div>
+				<dt>Solo Plus</dt>
+				<dd><b>€49</b> a month, VAT included. 3,000 credits a month, then packs. In the tafs app or on kiff.dev.</dd>
+			</div>
+			<div>
+				<dt>Solo Max</dt>
+				<dd><b>€149</b> a month, VAT included. 12,000 credits a month, then packs. In the tafs app or on kiff.dev.</dd>
+			</div>
+			<div>
 				<dt>Company</dt>
 				<dd><b>€10.50</b> a seat a month, plus VAT. 500 credits a seat, pooled, then €0.01 a credit up to a limit you set. On kiff.dev.</dd>
 			</div>
@@ -81,7 +89,7 @@ templ pricingPlans(v PricingView) {
 				</dd>
 			</div>
 		</dl>
-		<p class="k-small">Coach for about 4 new jobs a month, runs that fail on our side and tries that send nothing are free. Your tafs stop at what you have. The framework and kiff-guard are MIT. <a href="/docs/tafs-credits#pricing-details">Pricing details</a>.</p>
+		<p class="k-small">Coach for about 4 new jobs a month, runs that fail on our side and tries that send nothing are free. Unused monthly credits end with the month; packs never expire. Your tafs stop at what you have. The framework and kiff-guard are MIT. <a href="/docs/tafs-credits#pricing-details">Pricing details</a>.</p>
 		@offerActions(v.Offer)
 	</section>
 }

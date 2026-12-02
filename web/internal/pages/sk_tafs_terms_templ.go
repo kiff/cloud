@@ -88,7 +88,59 @@ func TafsTermsSK() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "; ich platnosť nevyprší. Každý beh tafu spotrebuje kredity za AI, ktorú použil. Coach a nastavovanie tafov sú zahrnuté v rámci primeraného používania Coacha. Toto sú ceny v eurozóne. Inde App Store alebo Google Play zobrazuje cenu vo vašej mene, s miestnou daňou alebo bez nej, ako vyžadujú predpisy danej krajiny, a to je cena, ktorú zaplatíte. Aktuálne ceny sú na <a href=\"/pricing\">stránke s cenami</a> (v angličtine); tafs je tiež súčasťou plánu Company od KIFF.</p><p>Skúšobné obdobie neexistuje. Solo zakúpené v aplikácii sa spravuje a ruší vo vašich predplatných Apple alebo Google Play, podľa podmienok daného obchodu týkajúcich sa platby, obnovenia a vrátenia peňazí. Plán trvá do konca obdobia, za ktoré ste zaplatili. Ak ste spotrebiteľ v EÚ, môžete od zmluvy odstúpiť do 14 dní od nákupu. Podrobnosti uvádza <a href=\"/sk/terms#fees\">§ 8 Podmienok KIFF</a>.</p></section><section id=\"liability\"><h2>7. Zodpovednosť</h2><p>tafs sa poskytuje „tak, ako je“ a „tak, ako je dostupný“, s výnimkou záruk v Podmienkach KIFF (§ 10). V rozsahu, v akom to zákon dovoľuje, žiadna zo strán nezodpovedá za nepriame ani následné škody a celková zodpovednosť každej strany je obmedzená tak, ako uvádza <a href=\"/sk/terms#liability\">§ 12 Podmienok KIFF</a>. Nič neobmedzuje zodpovednosť, ktorej obmedzenie zákon nedovoľuje.</p></section><section id=\"termination\"><h2>8. Ukončenie</h2><p>Používanie môžete kedykoľvek ukončiť: odstráňte svoj účet v aplikácii, v časti Účet → <em>Odstrániť účet</em>. Predtým si exportujte svoje chaty, v časti Účet → Exportovať moje chaty. Vaše používanie môžeme ukončiť pri podstatnom porušení, ktoré nebolo napravené do tridsiatich dní od oznámenia, alebo okamžite pri porušení zásad prijateľného používania. Vaše práva odísť a vziať si svoje údaje so sebou uvádza <a href=\"/sk/terms#term\">§ 9 Podmienok KIFF</a>.</p></section><section id=\"governing-law\"><h2>9. Zmeny a rozhodné právo</h2><p>Tieto podmienky meníme tak, ako Podmienky KIFF stanovujú pre vlastné zmeny (§ 16). Riadia sa právom Estónskej republiky a spory rieši Okresný súd Harju v Tallinne. Ak ste spotrebiteľ v inom členskom štáte EÚ, naďalej sa uplatňujú kogentné predpisy na ochranu spotrebiteľa vašej domovskej krajiny.</p></section><section id=\"contact\"><h2>10. Kontakt</h2><p>Zmluvné otázky: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Pomoc s aplikáciou: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Ochrana súkromia: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; ako tafs spracúva osobné údaje, uvádzajú <a href=\"/sk/tafs/privacy\">Zásady ochrany súkromia tafs</a>.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "; ich platnosť nevyprší. Každý beh tafu spotrebuje kredity za AI, ktorú použil. Coach a nastavovanie tafov sú zahrnuté v rámci primeraného používania Coacha. Toto sú ceny v eurozóne. Inde App Store alebo Google Play zobrazuje cenu vo vašej mene, s miestnou daňou alebo bez nej, ako vyžadujú predpisy danej krajiny, a to je cena, ktorú zaplatíte. Aktuálne ceny sú na <a href=\"/pricing\">stránke s cenami</a> (v angličtine); tafs je tiež súčasťou plánu Company od KIFF.</p><p>Solo Plus za ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var6 string
+			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostSK.money(TafsSoloPlusCents))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `sk_tafs_terms.templ`, Line: 46, Col: 57}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " mesačne s ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var7 string
+			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostSK.number(TafsSoloPlusCredits))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `sk_tafs_terms.templ`, Line: 46, Col: 111}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " kreditmi mesačne a Solo Max za ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var8 string
+			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostSK.money(TafsSoloMaxCents))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `sk_tafs_terms.templ`, Line: 46, Col: 182}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, " mesačne s ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var9 string
+			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostSK.number(TafsSoloMaxCredits))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `sk_tafs_terms.templ`, Line: 46, Col: 235}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " kreditmi sú Solo s viac kreditmi, predávajú sa rovnako. Predávajú sa aj na kiff.dev, kde ich KIFF účtuje vrátane DPH, a zmena medzi nimi sa robí zrušením jedného a výberom druhého. Kredity zahrnuté v mesiaci koncom mesiaca prepadnú; balíky neprepadnú nikdy.</p><p>Skúšobné obdobie neexistuje. Solo zakúpené v aplikácii sa spravuje a ruší vo vašich predplatných Apple alebo Google Play, podľa podmienok daného obchodu týkajúcich sa platby, obnovenia a vrátenia peňazí. Plán trvá do konca obdobia, za ktoré ste zaplatili. Ak ste spotrebiteľ v EÚ, môžete od zmluvy odstúpiť do 14 dní od nákupu. Podrobnosti uvádza <a href=\"/sk/terms#fees\">§ 8 Podmienok KIFF</a>.</p></section><section id=\"liability\"><h2>7. Zodpovednosť</h2><p>tafs sa poskytuje „tak, ako je“ a „tak, ako je dostupný“, s výnimkou záruk v Podmienkach KIFF (§ 10). V rozsahu, v akom to zákon dovoľuje, žiadna zo strán nezodpovedá za nepriame ani následné škody a celková zodpovednosť každej strany je obmedzená tak, ako uvádza <a href=\"/sk/terms#liability\">§ 12 Podmienok KIFF</a>. Nič neobmedzuje zodpovednosť, ktorej obmedzenie zákon nedovoľuje.</p></section><section id=\"termination\"><h2>8. Ukončenie</h2><p>Používanie môžete kedykoľvek ukončiť: odstráňte svoj účet v aplikácii, v časti Účet → <em>Odstrániť účet</em>. Predtým si exportujte svoje chaty, v časti Účet → Exportovať moje chaty. Vaše používanie môžeme ukončiť pri podstatnom porušení, ktoré nebolo napravené do tridsiatich dní od oznámenia, alebo okamžite pri porušení zásad prijateľného používania. Vaše práva odísť a vziať si svoje údaje so sebou uvádza <a href=\"/sk/terms#term\">§ 9 Podmienok KIFF</a>.</p></section><section id=\"governing-law\"><h2>9. Zmeny a rozhodné právo</h2><p>Tieto podmienky meníme tak, ako Podmienky KIFF stanovujú pre vlastné zmeny (§ 16). Riadia sa právom Estónskej republiky a spory rieši Okresný súd Harju v Tallinne. Ak ste spotrebiteľ v inom členskom štáte EÚ, naďalej sa uplatňujú kogentné predpisy na ochranu spotrebiteľa vašej domovskej krajiny.</p></section><section id=\"contact\"><h2>10. Kontakt</h2><p>Zmluvné otázky: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Pomoc s aplikáciou: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Ochrana súkromia: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; ako tafs spracúva osobné údaje, uvádzajú <a href=\"/sk/tafs/privacy\">Zásady ochrany súkromia tafs</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
