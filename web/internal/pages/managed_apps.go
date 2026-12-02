@@ -58,9 +58,6 @@ func mustManagedList(b []byte) managedList {
 	return m
 }
 
-// mustManagedApps is the named apps in managed_apps.json, in either form.
-func mustManagedApps(b []byte) []string { return mustManagedList(b).Named }
-
 // managedUseWords are the line on Composio's row, per language: None when
 // ManagedApps is empty, Only with %s for the names while the list is short,
 // and Many, with %d for the count and %s for the link to the list below the

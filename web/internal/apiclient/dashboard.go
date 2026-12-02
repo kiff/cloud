@@ -456,34 +456,6 @@ func (c *Client) IngestEventForDomainBearer(ctx context.Context, bearer, domain 
 	return c.do(ctx, bearer, http.MethodPost, "/v1/events/raw?domain="+url.QueryEscape(domain), bytes.NewReader(payload))
 }
 
-// ExecuteActionBearer runs an action against an entity. Body is
-// the framework's actionRequest shape:
-//
-//	{ "actor": {"id": "..."}, "parameters": {...}, "entity_type": "..." }
-//
-// Returns the raw response body so the caller can stash the
-// trace_id reported by the framework.
-func (c *Client) ExecuteActionBearer(ctx context.Context, bearer, entityID, actionName string, body []byte) ([]byte, error) {
-	path := "/v1/entities/" + url.PathEscape(entityID) + "/actions/" + url.PathEscape(actionName) + "/execute"
-	resp, err := c.doRaw(ctx, bearer, http.MethodPost, path, bytes.NewReader(body))
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	respBody, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
-	switch {
-	case resp.StatusCode >= 200 && resp.StatusCode < 300:
-		return respBody, nil
-	case resp.StatusCode == http.StatusUnauthorized:
-		return nil, ErrUnauthorized
-	case resp.StatusCode == http.StatusNotFound:
-		return nil, fmt.Errorf("apiclient: execute action target not found: %s", strings.TrimSpace(string(respBody)))
-	default:
-		return nil, fmt.Errorf("apiclient: %s %s unexpected status %d: %s",
-			http.MethodPost, path, resp.StatusCode, strings.TrimSpace(string(respBody)))
-	}
-}
-
 // GetReceiptBearer fetches a receipt by trace id using the caller's
 // session bearer (not the operator key). This is the session-aware
 // counterpart to GetReceipt: it lets a signed-in user open their
@@ -630,62 +602,6 @@ func (c *Client) doRaw(ctx context.Context, bearer, method, path string, body io
 // New that have an operator API key. Used by the Playground
 // demo tenant client.
 
-// ListTemplates calls ListTemplatesBearer with the embedded API key.
-func (c *Client) ListTemplates(ctx context.Context) ([]Template, error) {
-	if c.apiKey == "" {
-		return nil, errors.New("apiclient: no API key configured (use ListTemplatesBearer for session-aware calls)")
-	}
-	return c.ListTemplatesBearer(ctx, c.apiKey)
-}
-
-// ApplyTemplate calls ApplyTemplateBearer with the embedded API key.
-func (c *Client) ApplyTemplate(ctx context.Context, slug string) (*ApplyTemplateResponse, error) {
-	if c.apiKey == "" {
-		return nil, errors.New("apiclient: no API key configured (use ApplyTemplateBearer for session-aware calls)")
-	}
-	return c.ApplyTemplateBearer(ctx, c.apiKey, slug)
-}
-
-// ListReceipts calls ListReceiptsBearer with the embedded API key.
-func (c *Client) ListReceipts(ctx context.Context, limit int) ([]Receipt, error) {
-	if c.apiKey == "" {
-		return nil, errors.New("apiclient: no API key configured (use ListReceiptsBearer for session-aware calls)")
-	}
-	return c.ListReceiptsBearer(ctx, c.apiKey, limit)
-}
-
-// IngestEvent calls IngestEventBearer with the embedded API key.
-func (c *Client) IngestEvent(ctx context.Context, payload []byte) ([]byte, error) {
-	if c.apiKey == "" {
-		return nil, errors.New("apiclient: no API key configured (use IngestEventBearer for session-aware calls)")
-	}
-	return c.IngestEventBearer(ctx, c.apiKey, payload)
-}
-
-// GetDomain calls GetDomainBearer with the embedded API key.
-func (c *Client) GetDomain(ctx context.Context) (*Domain, error) {
-	if c.apiKey == "" {
-		return nil, errors.New("apiclient: no API key configured (use GetDomainBearer for session-aware calls)")
-	}
-	return c.GetDomainBearer(ctx, c.apiKey)
-}
-
-// ListApprovals calls ListApprovalsBearer with the embedded API key.
-func (c *Client) ListApprovals(ctx context.Context, opts ApprovalsListOptions) (*ApprovalsList, error) {
-	if c.apiKey == "" {
-		return nil, errors.New("apiclient: no API key configured (use ListApprovalsBearer for session-aware calls)")
-	}
-	return c.ListApprovalsBearer(ctx, c.apiKey, opts)
-}
-
-// ExecuteAction calls ExecuteActionBearer with the embedded API key.
-func (c *Client) ExecuteAction(ctx context.Context, entityID, actionName string, body []byte) ([]byte, error) {
-	if c.apiKey == "" {
-		return nil, errors.New("apiclient: no API key configured (use ExecuteActionBearer for session-aware calls)")
-	}
-	return c.ExecuteActionBearer(ctx, c.apiKey, entityID, actionName, body)
-}
-
 // DecisionOutcome is the decision returned by POST /v1/proposals/decide
 // — the cloud's client-facing gate. Outcome is one of allowed | blocked |
 // approval_required | invalid | limit_exceeded; allowed/blocked/
@@ -725,21 +641,4 @@ func (c *Client) DecideBearer(ctx context.Context, bearer string, body []byte) (
 		return nil, fmt.Errorf("apiclient: decode decision: %w", err)
 	}
 	return &out, nil
-}
-
-// Decide calls DecideBearer with the embedded API key (demo-tenant /
-// playground path).
-func (c *Client) Decide(ctx context.Context, body []byte) (*DecisionOutcome, error) {
-	if c.apiKey == "" {
-		return nil, errors.New("apiclient: no API key configured (use DecideBearer for session-aware calls)")
-	}
-	return c.DecideBearer(ctx, c.apiKey, body)
-}
-
-// GetMe calls GetMeBearer with the embedded API key.
-func (c *Client) GetMe(ctx context.Context) (*Me, error) {
-	if c.apiKey == "" {
-		return nil, errors.New("apiclient: no API key configured (use GetMeBearer for session-aware calls)")
-	}
-	return c.GetMeBearer(ctx, c.apiKey)
 }
