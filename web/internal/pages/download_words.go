@@ -74,7 +74,7 @@ type downloadWords struct {
 var downloadEN = downloadWords{
 	Lang:           "en",
 	Title:          "Get tafs — KIFF",
-	Description:    "Get tafs on Google Play for Android. iPhone and iPad are coming to the App Store.",
+	Description:    "Get tafs on Google Play for Android, and on the App Store for iPhone and iPad.",
 	DescAvailable:  "Download tafs for %s.",
 	DescComingOne:  "The app for %s is coming soon.",
 	DescComingMany: "The apps for %s are coming soon.",
