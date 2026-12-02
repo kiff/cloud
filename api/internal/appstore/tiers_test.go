@@ -190,3 +190,48 @@ func TestATestPurchaseOfATierIsSolosTestGrant(t *testing.T) {
 		t.Fatal("a sandbox max granted while the tiers are off")
 	}
 }
+
+// Invariant: while the switch is off, the renewal a tier keeps is of that very tier: the same App Store subscription (one
+// original transaction across Solo's group) moving to another tier is refused, and the account keeps the tier it had.
+// Category: money
+// Attack: a Plus subscriber upgrading to Max in the App Store while the tiers aren't sold, riding on "the subscription already
+// bills this account"
+func TestWhileOffATierChangeOnTheSameSubscriptionIsRefused(t *testing.T) {
+	ctx := context.Background()
+	r, on := switchedRig(t)
+	plus, maxP := tierProduct(t, r, "plus"), tierProduct(t, r, "max")
+	id, token := r.account(t, nil)
+	*on = true
+	if _, err := r.p.Purchased(ctx, decoded(t, txn("x-1", plus, token, now, now.AddDate(0, 1, 0))), appstore.Caller{TenantID: id}); err != nil {
+		t.Fatal(err)
+	}
+	*on = false
+	up := now.AddDate(0, 0, 5)
+	if _, err := r.p.Purchased(ctx, decoded(t, txn("x-2", maxP, token, up, up.AddDate(0, 1, 0))), appstore.Caller{TenantID: id}); !errors.Is(err, appstore.ErrUnknownProduct) {
+		t.Fatalf("plus to max on the same subscription while off: %v", err)
+	}
+	got, _ := r.tenants.Get(ctx, id)
+	if tenant.SoloTierOf(got) != tenant.TierPlus || got.Metadata[tenant.MetadataKeySoloTierBefore] != nil {
+		t.Fatalf("tier %q, before %v", tenant.SoloTierOf(got), got.Metadata[tenant.MetadataKeySoloTierBefore])
+	}
+}
+
+// Invariant: a test grant is Solo's credits whatever tier the account carried before: it writes the tier as Solo.
+// Category: money
+// Attack: an account left with an old "plus" (a reset, an ended subscription) getting a test grant and keeping 3,000 credits
+func TestATestGrantOnAnAccountWithAnOldTierIsSolo(t *testing.T) {
+	ctx := context.Background()
+	r, _, _ := testRig(t)
+	id, token := r.account(t, map[string]any{tenant.MetadataKeySoloTier: "plus"})
+	res, err := r.p.Purchased(ctx, sandboxSolo(t, r, "o-1", "orig-old-plus", token, now.Add(5*time.Minute)), appstore.Caller{TenantID: id})
+	if err != nil || res.Action != "solo_test" {
+		t.Fatalf("test grant: %+v %v", res, err)
+	}
+	got, _ := r.tenants.Get(ctx, id)
+	if tenant.SoloTierOf(got) != tenant.TierSolo {
+		t.Fatalf("tier %q on a test grant", tenant.SoloTierOf(got))
+	}
+	if _, to := tenant.Period(got, now.Add(time.Minute)); meter.SoloIncludedIn(got, to) != meter.SoloIncludedCredits {
+		t.Fatalf("a test grant includes %d", meter.SoloIncludedIn(got, to))
+	}
+}
