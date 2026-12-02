@@ -18,7 +18,7 @@ When the credits run out, no new run starts and a run already going finishes. A 
 an app's event is kept 48 hours and runs once your tafs go on, oldest first. Nothing is sent in
 your business's name meanwhile.
 
-On Company, someone who manages billing raises the spend limit in the app, with Face ID. Anyone
+On Company, someone who manages billing raises the spend limit in the app, with your fingerprint or Face ID. Anyone
 else can **Ask an admin**.
 
 ## Pricing details

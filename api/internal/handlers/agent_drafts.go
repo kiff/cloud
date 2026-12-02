@@ -1098,22 +1098,12 @@ func (h *MandatesHandler) claimDraft(w http.ResponseWriter, r *http.Request) {
 		"card_ids": d.CardIDs, "roles": rec.Roles})
 }
 
-// setupDraft reports whether d's key is setup_reader: a draft with no
-// Cards (no_tools, kiff/agents#91), or any draft for the account's Setup
-// (Coach), the agent id every app gives it (auth.SetupAgentID). A draft of
-// Setup's own Cards is still Setup's: a first start drafts them at once
-// (kiff/tafs#852), and a gateway key would keep Setup to the gateway's
-// routes, refused its own drafts. What its key reaches is bounded by the
-// role, never by the Cards: the gateway's contract grants setup_reader the
-// read-only tools and the control server's, never a vendor's tool that
-// writes. Any other agent's Cards draft mints a gateway key, even one whose
-// first draft had no Cards.
+// setupDraft says d is Setup's (Coach's): its agent is SetupAgentID, the id every app gives Setup in its drafts. A
+// draft with no Cards is not enough: a taf with no app is drafted with none too, and its key must stay a taf's
+// (gateway_agent), billed and refused on no plan like any taf's, never Coach's setup_reader, which reads other
+// agents' Cards and acts on the account's own control server.
 func setupDraft(d agentdrafts.D) bool {
-	if d.AgentID == auth.SetupAgentID {
-		return true
-	}
-	var drafted []json.RawMessage
-	return json.Unmarshal(d.Cards, &drafted) == nil && len(drafted) == 0
+	return d.AgentID == auth.SetupAgentID
 }
 
 // cardRevisedMsg is a confirmation refused because a Card the draft revises

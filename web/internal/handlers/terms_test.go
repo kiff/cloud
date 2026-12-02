@@ -91,7 +91,7 @@ func TestTerms(t *testing.T) {
 
 		// Paid plans in credits (pricing phase 2): the plans, what's
 		// counted, no trial, VAT, cancellation, and the halt as built.
-		"€12.50 a month, VAT included", "€10.50 a month for each seat",
+		"€12.49 a month, VAT included", "€10.50 a month for each seat",
 		"500 credits a month for each seat, pooled", "500 actions a month for each seat, pooled",
 		"a credit costs €0.01 and an action €0.02", "monthly spend limit the account sets (€50 when it starts)",
 		"Packs of credits.", "isn't a subscription", "until the next period begins or a pack is added", "other than Coach's setting up",
@@ -106,7 +106,7 @@ func TestTerms(t *testing.T) {
 		// bought in the app is refunded by its store.
 		"Bonus credits that KIFF adds to an account", "don't expire either, like packs.",
 		"Solo purchases are refunded through the App Store or Google Play, under their terms.",
-		"Last updated:</strong> 22 November 2026.",
+		"Last updated:</strong> 2 December 2026.",
 		// Leaving and switching (EU Data Act, Chapter VI): export any
 		// time, at most two months' notice, a thirty-day transition,
 		// thirty more days to export, and no charge.

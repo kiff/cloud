@@ -30,13 +30,13 @@ is checked against the taf's Card, whatever the app's own consent screen allowed
 
 A taf can wake on something in a connected app, such as a new deal over €5,000. Coach sets it up in
 [Setup › Starts when](/docs/tafs#the-app-s-screens). Nothing wakes the taf until you approve those
-exact filters with Face ID.
+exact filters with your fingerprint or Face ID.
 
 For Slack as a way to give a taf work, see [Doors](/docs/tafs-doors#slack).
 
 ## Disconnect
 
-On the taf's **Card** tab, **Disconnect** with Face ID takes the app's actions away at once; an
+On the taf's **Card** tab, **Disconnect** with your fingerprint or Face ID takes the app's actions away at once; an
 action already sent may still finish. If the app signs you out, the taf waits for **Sign in again**.
 
 How KIFF checks an app's calls: [Connection profiles](/docs/tafs-connection-profiles).

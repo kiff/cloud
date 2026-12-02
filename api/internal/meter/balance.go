@@ -1,12 +1,20 @@
 package meter
 
-import "github.com/kiff/cloud/api/internal/tenant"
+import (
+	"time"
+
+	"github.com/kiff/cloud/api/internal/tenant"
+)
 
 // The plans' figures in credits and euro cents: KIFF's config, kept here and
 // never in the packages KIFF exports.
 const (
-	// SoloIncludedCredits are Solo's credits each period.
-	SoloIncludedCredits = 500
+	// SoloIncludedCredits are Solo's credits each period; Solo Plus's and
+	// Solo Max's are SoloPlusIncludedCredits and SoloMaxIncludedCredits
+	// (SoloIncluded).
+	SoloIncludedCredits     = 500
+	SoloPlusIncludedCredits = 3000
+	SoloMaxIncludedCredits  = 12000
 	// CompanyCreditsPerSeat are each Company seat's credits each period,
 	// pooled across the account.
 	CompanyCreditsPerSeat = 500
@@ -72,12 +80,35 @@ type BalanceIn struct {
 	// LimitCents is Company's spend limit beyond its included credits; 0
 	// reads as the default.
 	LimitCents int64
+	// Tier is Solo's tier in the period, whose included credits it has
+	// (SoloIncluded); empty reads as Solo.
+	Tier tenant.SoloTier
+}
+
+// SoloIncluded are a Solo tier's included credits each period.
+func SoloIncluded(t tenant.SoloTier) int64 {
+	switch tenant.CanonicalTier(t) {
+	case tenant.TierPlus:
+		return SoloPlusIncludedCredits
+	case tenant.TierMax:
+		return SoloMaxIncludedCredits
+	}
+	return SoloIncludedCredits
+}
+
+// SoloIncludedIn are t's included Solo credits in the period that ends at
+// to: its tier then (tenant.SoloTierIn).
+func SoloIncludedIn(t tenant.Tenant, to time.Time) int64 {
+	return SoloIncluded(tenant.SoloTierIn(t, to))
 }
 
 // Balance is an account's credits in the current period.
 type Balance struct {
-	Kind  BalanceKind `json:"kind"`
-	State string      `json:"state"`
+	Kind BalanceKind `json:"kind"`
+	// Tier is Solo's tier ("solo", "plus" or "max"); absent on any other
+	// kind.
+	Tier  tenant.SoloTier `json:"tier,omitempty"`
+	State string          `json:"state"`
 	// Why is set while waiting: WhyUsedUp, WhyLimit or WhyNoPlan.
 	Why string `json:"why,omitempty"`
 	// MeterPct is how much is used, 0 to 100: on Solo of the included and
@@ -113,7 +144,8 @@ func ComputeBalance(in BalanceIn) Balance {
 	switch in.Kind {
 	case BalanceUnbounded:
 	case BalanceSolo:
-		b.Included = SoloIncludedCredits
+		b.Tier = tenant.CanonicalTier(in.Tier)
+		b.Included = SoloIncluded(b.Tier)
 		b.PacksLeft, b.Over, b.PacksDrawn = max(in.PacksLeft, 0), max(in.Over, 0), max(in.PacksDrawn, 0)
 		// What the period has had or has, and what of it the runs took:
 		// a run's credits past the balance are the free overshoot, which

@@ -550,6 +550,119 @@
    "want": {
     "status": 201
    }
+  },
+  {
+   "id": "door_send_held",
+   "on": [
+    "door_send"
+   ],
+   "card": {
+    "id": "card-door-send",
+    "subject": "agt_desk",
+    "domain": "gateway",
+    "on_exceed": "owner",
+    "grants": [
+     {
+      "action": "door_send_d1",
+      "resources": {
+       "parameter": "to",
+       "values": [
+        "operator@desk.example"
+       ]
+      },
+      "opens": [
+       {
+        "class": "irreversible"
+       }
+      ]
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "count",
+      "limit": 0,
+      "window": "calendar_day"
+     }
+    ]
+   },
+   "want": {
+    "status": 201
+   }
+  },
+  {
+   "id": "door_answer_scoped",
+   "on": [
+    "door_answer"
+   ],
+   "card": {
+    "id": "card-door-answer",
+    "subject": "agt_desk",
+    "domain": "gateway",
+    "grants": [
+     {
+      "action": "door_answer_d1",
+      "resources": {
+       "parameter": "to",
+       "values": [
+        "operator@desk.example"
+       ]
+      },
+      "opens": [
+       {
+        "class": "irreversible"
+       }
+      ]
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "count",
+      "limit": 5,
+      "window": "calendar_day"
+     }
+    ]
+   },
+   "want": {
+    "status": 201
+   }
+  },
+  {
+   "id": "door_scope_undeclared",
+   "on": [
+    "door_answer"
+   ],
+   "card": {
+    "id": "card-door-cc",
+    "subject": "agt_desk",
+    "domain": "gateway",
+    "grants": [
+     {
+      "action": "door_answer_d1",
+      "resources": {
+       "parameter": "cc",
+       "values": [
+        "operator@desk.example"
+       ]
+      },
+      "opens": [
+       {
+        "class": "irreversible"
+       }
+      ]
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "count",
+      "limit": 5,
+      "window": "calendar_day"
+     }
+    ]
+   },
+   "want": {
+    "status": 400,
+    "error": "card 0: mandate: invalid: the resources for door_answer_d1 name \"cc\", which the action does not declare"
+   }
   }
  ]
 }

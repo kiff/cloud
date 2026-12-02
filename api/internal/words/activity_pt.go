@@ -34,6 +34,13 @@ func init() {
 			return allowed + ", mas não foi possível enviá-la: nada chegou à ferramenta" + why(w)
 		},
 		Sending: func(allowed string) string { return allowed + ", e enviada: à espera da resposta da ferramenta" },
+		PaySending: func(allowed string) string {
+			return allowed + ", e enviada para pagamento: à espera de que a loja confirme a encomenda"
+		},
+		PayUnknown: func(allowed string) string {
+			return allowed + ", e enviada para pagamento, mas o resultado não é conhecido: o cartão pode ter sido cobrado, por isso verifique a encomenda na loja e o cartão antes de pagar de novo"
+		},
+		NotBought: "Não comprado: a loja não confirmou a encomenda.",
 		AnswerLost: func(allowed string) string {
 			return allowed + ", e enviada, mas a resposta da ferramenta perdeu-se: verifique os registos da própria ferramenta"
 		},

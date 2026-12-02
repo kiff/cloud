@@ -99,7 +99,7 @@ func (h *AccessHandler) setupAgents(ctx context.Context, tenantID string) (map[s
 			continue
 		}
 		for _, role := range k.Roles {
-			if role == auth.RoleSetupReader {
+			if role == auth.RoleSetupReader && k.AgentID == auth.SetupAgentID {
 				out[k.AgentID] = true
 			}
 		}
@@ -914,7 +914,7 @@ func (h *AccessHandler) ownAgentAnswer(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	v := answerView{Answer: a, CheckedAt: h.now().UTC()}
-	if id.HasRole(auth.RoleSetupReader) {
+	if auth.IsSetup(id) {
 		m, err := h.liveMember(r.Context(), tenantID, strings.TrimSpace(req.Subject))
 		if err != nil {
 			h.fail(w, r, "access", err)

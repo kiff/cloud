@@ -150,6 +150,7 @@ var cloudMetaRetained = map[string]string{
 	"task_packs":           "billing: the packs bought, by store transaction, for refunds and disputes",
 	"credit_packs":         "billing: the packs of credits bought, by store transaction, for refunds and disputes",
 	"apple_accounts":       "billing: the token Apple's transactions name the account by, for refunds and disputes",
+	"apple_test_grants":    "billing: App Review's sandbox test grant, once per account and subscription, so none is granted twice",
 	"google_purchases":     "billing: the Google Play purchases applied, by purchase token, for refunds and disputes",
 	"billing_usage_events": "billing: operation ids and outcomes reported to Stripe",
 	"tenant_usage":         "billing: hourly counts",

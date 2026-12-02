@@ -226,3 +226,85 @@ func TestBillingCheckoutRefusesCreditPacks(t *testing.T) {
 		t.Fatalf("a pack of tasks: %d %+v", rec.Code, f.pack)
 	}
 }
+
+// Solo Plus and Solo Max on the web: the plan names one of KIFF's own prices,
+// only while the solo_tiers switch is on, only for whoever manages billing,
+// never on an account an app store bills or a plan Stripe already bills, and
+// nothing from the request but the plan reaches Stripe.
+func TestBillingCheckoutSoloTiers(t *testing.T) {
+	ctx := context.Background()
+	run := func(meta map[string]any, role membership.Role, body string, on bool) (int, string, *fakeCheckout) {
+		t.Helper()
+		tenants := tenant.NewMemoryStore()
+		id := tenant.NewID()
+		if err := tenants.Create(ctx, tenant.Tenant{ID: id, Slug: "acme", Status: tenant.StatusActive, Metadata: meta}); err != nil {
+			t.Fatal(err)
+		}
+		f := &fakeCheckout{}
+		mux := http.NewServeMux()
+		NewBillingCheckoutHandler(tenants, f, nil, "https://app.kiff.dev", nil).
+			WithTiers(func(context.Context) bool { return on }).Register(mux)
+		who := auth.Identity{Subject: "alice", Tenant: id, MemberRole: role, Roles: membership.IdentityRoles(role)}
+		rec := serve(mux, who, http.MethodPost, "/v1/me/billing/checkout", body, nil)
+		return rec.Code, rec.Body.String(), f
+	}
+	// On, for an account with no plan: the tier's checkout, its plan as sent, nothing else from the request.
+	for _, plan := range []string{"solo_plus", "solo_max"} {
+		code, _, f := run(nil, membership.RoleAdmin, `{"plan": "`+plan+`", "price": "price_evil", "amount": 1, "seats": 9}`, true)
+		if code != http.StatusOK || f.got.Plan != plan || f.got.Seats != 0 || !f.got.TrialEnd.IsZero() || f.got.AppleCredit ||
+			f.got.SuccessURL != "https://app.kiff.dev/dashboard/settings?billing=done" {
+			t.Fatalf("%s: %d %+v", plan, code, f.got)
+		}
+	}
+	// Off: not sold, nothing opened.
+	if code, body, f := run(nil, membership.RoleAdmin, `{"plan": "solo_plus"}`, false); code != http.StatusConflict || !strings.Contains(body, "tiers_not_sold") || f.got.Plan != "" {
+		t.Fatalf("switch off: %d %s %+v", code, body, f.got)
+	}
+	// A plan outside the closed set is refused.
+	if code, _, f := run(nil, membership.RoleAdmin, `{"plan": "solo_ultra"}`, true); code != http.StatusBadRequest || f.got.Plan != "" {
+		t.Fatalf("unknown plan: %d %+v", code, f.got)
+	}
+	// Only whoever manages billing.
+	if code, _, f := run(nil, membership.RoleEditor, `{"plan": "solo_plus"}`, true); code != http.StatusForbidden || f.got.Plan != "" {
+		t.Fatalf("an editor: %d %+v", code, f.got)
+	}
+	// One plan at a time: an app store's Solo is changed in that store, a Stripe plan in the portal.
+	for name, c := range map[string]struct {
+		meta map[string]any
+		want string
+	}{
+		"apple":    {map[string]any{tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyBillingSource: string(tenant.BillingApple)}, "billed_by_apple"},
+		"google":   {map[string]any{tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyBillingSource: string(tenant.BillingGoogle)}, "billed_by_google"},
+		"stripe":   {map[string]any{tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyBillingSource: string(tenant.BillingStripe), billing.MetaBillingStatus: billing.StatusActive}, "already_subscribed"},
+		"team":     {map[string]any{tenant.MetadataKeyPlan: "team", billing.MetaBillingStatus: billing.StatusPastDue}, "already_subscribed"},
+		"internal": {map[string]any{tenant.MetadataKeyPlan: "internal"}, "arranged with KIFF"},
+	} {
+		if code, body, f := run(c.meta, membership.RoleAdmin, `{"plan": "solo_max"}`, true); code != http.StatusConflict || !strings.Contains(body, c.want) || f.got.Plan != "" {
+			t.Fatalf("%s: %d %s %+v", name, code, body, f.got)
+		}
+	}
+	// The portal doesn't switch tiers: the message says to cancel there, then choose here.
+	if _, body, _ := run(map[string]any{tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyBillingSource: string(tenant.BillingStripe), billing.MetaBillingStatus: billing.StatusActive},
+		membership.RoleAdmin, `{"plan": "solo_max"}`, true); !strings.Contains(body, "Cancel your current plan in the billing portal") || strings.Contains(body, "Change the plan") {
+		t.Fatalf("already subscribed says: %s", body)
+	}
+	// KIFF's words in the reader's language: a German reader is told in German.
+	{
+		tenants := tenant.NewMemoryStore()
+		id := tenant.NewID()
+		if err := tenants.Create(ctx, tenant.Tenant{ID: id, Slug: "acme", Status: tenant.StatusActive}); err != nil {
+			t.Fatal(err)
+		}
+		mux := http.NewServeMux()
+		NewBillingCheckoutHandler(tenants, &fakeCheckout{}, nil, "https://app.kiff.dev", nil).WithTiers(func(context.Context) bool { return false }).Register(mux)
+		who := auth.Identity{Subject: "alice", Tenant: id, MemberRole: membership.RoleAdmin, Roles: membership.IdentityRoles(membership.RoleAdmin)}
+		rec := serve(mux, who, http.MethodPost, "/v1/me/billing/checkout", `{"plan": "solo_plus"}`, map[string]string{"Accept-Language": "de-DE,de;q=0.9"})
+		if !strings.Contains(rec.Body.String(), "noch nicht im Verkauf") {
+			t.Fatalf("not in German: %s", rec.Body.String())
+		}
+	}
+	// Monthly only.
+	if code, _, f := run(nil, membership.RoleAdmin, `{"plan": "solo_plus", "yearly": true}`, true); code != http.StatusBadRequest || f.got.Plan != "" {
+		t.Fatalf("yearly: %d %+v", code, f.got)
+	}
+}

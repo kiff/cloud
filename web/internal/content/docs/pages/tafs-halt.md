@@ -7,5 +7,5 @@ No run starts and no call reaches your tools; a call already on its way may stil
 The app shows **Halting…** until KIFF and planque, which keeps your connections, both confirm,
 then **Halted**. If one doesn't confirm, **Halt again**.
 
-**Resume** needs Face ID, and only new work runs. Halt is not **Pause** (stops the schedule) or
+**Resume** needs your fingerprint or Face ID, and only new work runs. Halt is not **Pause** (stops the schedule) or
 **Revoke** (ends the Card).

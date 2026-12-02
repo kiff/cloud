@@ -283,6 +283,10 @@ KIFF_DESKTOP_NOT_AVAILABLE="${KIFF_DESKTOP_NOT_AVAILABLE:-}"
 # Windows' published installer is signed (KIFF_WINDOWS_SIGNED=on): the download page offers it. Empty: off,
 # Windows is coming soon there whatever release is published.
 KIFF_WINDOWS_SIGNED="${KIFF_WINDOWS_SIGNED:-}"
+# The iPhone app is on the App Store (KIFF_APP_STORE_LIVE=on): the download page links its App Store badge. Empty:
+# off, the iOS side says it's coming. KIFF_OFFER_APP_URL is the offer's app link; empty keeps the built-in one.
+KIFF_APP_STORE_LIVE="${KIFF_APP_STORE_LIVE:-}"
+KIFF_OFFER_APP_URL="${KIFF_OFFER_APP_URL:-}"
 # The integration proofs' runner: the OIDC claims KIFF accepts
 # from it, the managed test tenants, the test phone's keys, a runner-version allow-list and the
 # release-anyway switch. None is a secret; all ten are environment variables of `production`
@@ -376,6 +380,10 @@ KIFF_NOTIFY_REPLY_TO="${KIFF_NOTIFY_REPLY_TO:-support@kiff.dev}"
 # Override via .env.deploy / env.
 KIFF_PHONE_ALERT_URLS="${KIFF_PHONE_ALERT_URLS:-https://cloud.tafs.kiff.dev/v1/kiff/alerts}"
 KIFF_APPLE_SANDBOX_TENANTS="${KIFF_APPLE_SANDBOX_TENANTS:-}"
+# App Review's purchases on its own fresh accounts: "on" turns the bounded Sandbox
+# test grant on (api/internal/appstore/test_grant.go); anything else is off, so
+# a Sandbox purchase on an unlisted account is refused, as before. One setting.
+KIFF_APPLE_SANDBOX_ANY="${KIFF_APPLE_SANDBOX_ANY:-on}"
 # Google Play Billing for the Android app.
 # The service account's JSON key lives in Secrets Manager; a missing secret
 # leaves Google Play billing off, and so does "-" for its name, which comes
@@ -385,6 +393,9 @@ KIFF_GOOGLE_PACKAGE_NAME="${KIFF_GOOGLE_PACKAGE_NAME:-}"
 KIFF_GOOGLE_PUSH_AUDIENCE="${KIFF_GOOGLE_PUSH_AUDIENCE:-}"
 KIFF_GOOGLE_PUSH_SERVICE_ACCOUNT="${KIFF_GOOGLE_PUSH_SERVICE_ACCOUNT:-}"
 KIFF_GOOGLE_TEST_TENANTS="${KIFF_GOOGLE_TEST_TENANTS:-}"
+# Play licence testers' Solo on their own fresh accounts: "on" turns the same
+# bounded test grant on for Google Play; anything else, unset included, is off.
+KIFF_GOOGLE_SANDBOX_ANY="${KIFF_GOOGLE_SANDBOX_ANY:-}"
 # Signing in inside the tafs apps (API and web): "on", or "test" for KIFF_APP_SIGNIN_TENANTS only
 # (comma-separated tenants; empty refuses everyone). Empty or anything else is off.
 KIFF_APP_SIGNIN="${KIFF_APP_SIGNIN:-}"
@@ -588,6 +599,8 @@ KIFF_APPS_PROVED="${KIFF_APPS_PROVED}"
 KIFF_DESKTOP_RELEASES="${KIFF_DESKTOP_RELEASES}"
 KIFF_DESKTOP_NOT_AVAILABLE="${KIFF_DESKTOP_NOT_AVAILABLE}"
 KIFF_WINDOWS_SIGNED="${KIFF_WINDOWS_SIGNED}"
+KIFF_APP_STORE_LIVE="${KIFF_APP_STORE_LIVE}"
+KIFF_OFFER_APP_URL="${KIFF_OFFER_APP_URL}"
 KIFF_PROOF_OIDC_AUDIENCE="${KIFF_PROOF_OIDC_AUDIENCE}"
 KIFF_PROOF_OIDC_REPOSITORY="${KIFF_PROOF_OIDC_REPOSITORY}"
 KIFF_PROOF_OIDC_REPOSITORY_ID="${KIFF_PROOF_OIDC_REPOSITORY_ID}"
@@ -616,11 +629,13 @@ KIFF_NOTIFY_FROM="${KIFF_NOTIFY_FROM}"
 KIFF_NOTIFY_REPLY_TO="${KIFF_NOTIFY_REPLY_TO}"
 KIFF_PHONE_ALERT_URLS="${KIFF_PHONE_ALERT_URLS}"
 KIFF_APPLE_SANDBOX_TENANTS="${KIFF_APPLE_SANDBOX_TENANTS}"
+KIFF_APPLE_SANDBOX_ANY="${KIFF_APPLE_SANDBOX_ANY}"
 GOOGLE_PLAY_SERVICE_ACCOUNT_SECRET="${GOOGLE_PLAY_SERVICE_ACCOUNT_SECRET}"
 KIFF_GOOGLE_PACKAGE_NAME="${KIFF_GOOGLE_PACKAGE_NAME}"
 KIFF_GOOGLE_PUSH_AUDIENCE="${KIFF_GOOGLE_PUSH_AUDIENCE}"
 KIFF_GOOGLE_PUSH_SERVICE_ACCOUNT="${KIFF_GOOGLE_PUSH_SERVICE_ACCOUNT}"
 KIFF_GOOGLE_TEST_TENANTS="${KIFF_GOOGLE_TEST_TENANTS}"
+KIFF_GOOGLE_SANDBOX_ANY="${KIFF_GOOGLE_SANDBOX_ANY}"
 KIFF_APP_SIGNIN="${KIFF_APP_SIGNIN}"
 KIFF_SIGNIN_CODE="${KIFF_SIGNIN_CODE}"
 KIFF_APP_SIGNIN_TENANTS="${KIFF_APP_SIGNIN_TENANTS}"
@@ -661,6 +676,16 @@ web_actual=\$(sha256sum "\$tmp/kiff-web" | awk '{print \$1}')
 [[ "\$web_actual" == "\$EXPECTED_WEB_SHA" ]] || { log "kiff-web sha mismatch (got \$web_actual want \$EXPECTED_WEB_SHA)"; exit 12; }
 gateway_actual=\$(sha256sum "\$tmp/kiff-gateway" | awk '{print \$1}')
 [[ "\$gateway_actual" == "\$EXPECTED_GATEWAY_SHA" ]] || { log "kiff-gateway sha mismatch (got \$gateway_actual want \$EXPECTED_GATEWAY_SHA)"; exit 14; }
+
+# Keep the release that's serving, if no earlier deploy kept it (the first deploy that
+# keeps releases): scripts/rollback.sh goes back to it. Later deploys keep their own at the end.
+serving=\$(cat /etc/kiff/deployed-git-sha 2>/dev/null || true)
+if [[ -n "\$serving" && "\$serving" != "\$GIT_SHA" && ! -d "/opt/kiff/releases/\$serving" && -x /opt/kiff/bin/kiff-api && -x /opt/kiff/bin/kiff-web && -x /opt/kiff/bin/kiff-gateway ]]; then
+  install -d -m 0755 "/opt/kiff/releases/\$serving"
+  for b in kiff-api kiff-web kiff-gateway; do install -m 0755 -o root -g root "/opt/kiff/bin/\$b" "/opt/kiff/releases/\$serving/\$b"; done
+  (cd "/opt/kiff/releases/\$serving" && sha256sum kiff-api kiff-web kiff-gateway > SHA256SUMS)
+  log "kept the serving release \$serving for rollback"
+fi
 
 # 3. Install binaries + caddyfile + units.
 # The API executable is installed only after the gateway readiness gate.
@@ -870,11 +895,13 @@ KIFF_NOTIFY_FROM=\${KIFF_NOTIFY_FROM}
 KIFF_NOTIFY_REPLY_TO=\${KIFF_NOTIFY_REPLY_TO}
 KIFF_PHONE_ALERT_URLS=\${KIFF_PHONE_ALERT_URLS}
 KIFF_APPLE_SANDBOX_TENANTS=\${KIFF_APPLE_SANDBOX_TENANTS}
+KIFF_APPLE_SANDBOX_ANY=\${KIFF_APPLE_SANDBOX_ANY}
 KIFF_GOOGLE_PACKAGE_NAME=\${KIFF_GOOGLE_PACKAGE_NAME}
 KIFF_GOOGLE_SERVICE_ACCOUNT=\${google_play_sa_b64}
 KIFF_GOOGLE_PUSH_AUDIENCE=\${KIFF_GOOGLE_PUSH_AUDIENCE}
 KIFF_GOOGLE_PUSH_SERVICE_ACCOUNT=\${KIFF_GOOGLE_PUSH_SERVICE_ACCOUNT}
 KIFF_GOOGLE_TEST_TENANTS=\${KIFF_GOOGLE_TEST_TENANTS}
+KIFF_GOOGLE_SANDBOX_ANY=\${KIFF_GOOGLE_SANDBOX_ANY}
 KIFF_APP_SIGNIN=\${KIFF_APP_SIGNIN}
 KIFF_APP_SIGNIN_TENANTS=\${KIFF_APP_SIGNIN_TENANTS}
 KIFF_APP_BASE_URL=https://\${KIFF_APP_HOST}
@@ -946,6 +973,8 @@ KIFF_APPS_PROVED=\${KIFF_APPS_PROVED}
 KIFF_DESKTOP_RELEASES=\${KIFF_DESKTOP_RELEASES}
 KIFF_DESKTOP_NOT_AVAILABLE=\${KIFF_DESKTOP_NOT_AVAILABLE}
 KIFF_WINDOWS_SIGNED=\${KIFF_WINDOWS_SIGNED}
+KIFF_APP_STORE_LIVE=\${KIFF_APP_STORE_LIVE}
+KIFF_OFFER_APP_URL=\${KIFF_OFFER_APP_URL}
 KIFF_APP_SIGNIN=\${KIFF_APP_SIGNIN}
 KIFF_SIGNIN_CODE=\${KIFF_SIGNIN_CODE}
 KIFF_REGION_TABLE=/opt/kiff/geo/country.csv.gz
@@ -1074,8 +1103,21 @@ log "kiff-gateway: slot \$gateway_port, \$(systemctl is-active "kiff-gateway@\$g
 log "caddy:    \$(systemctl is-active caddy)"
 log "db refresh timer: \$(systemctl is-active kiff-db-credential-refresh.timer)"
 
-# Persist the deployed sha for the runbook.
+# Keep this release for scripts/rollback.sh, record the one it replaced, and persist the
+# deployed sha. The last three releases are kept, and always the previous one.
+install -d -m 0755 "/opt/kiff/releases/\$GIT_SHA"
+for b in kiff-api kiff-web kiff-gateway; do install -m 0755 -o root -g root "/opt/kiff/bin/\$b" "/opt/kiff/releases/\$GIT_SHA/\$b"; done
+(cd "/opt/kiff/releases/\$GIT_SHA" && sha256sum kiff-api kiff-web kiff-gateway > SHA256SUMS)
+replaced=\$(cat /etc/kiff/deployed-git-sha 2>/dev/null || true)
+if [[ -n "\$replaced" && "\$replaced" != "\$GIT_SHA" ]]; then
+  echo "\$replaced" > /etc/kiff/previous-git-sha
+fi
 echo "\$GIT_SHA" > /etc/kiff/deployed-git-sha
+previous=\$(cat /etc/kiff/previous-git-sha 2>/dev/null || true)
+ls -1t /opt/kiff/releases | tail -n +4 | while read -r old; do
+  [[ "\$old" == "\$GIT_SHA" || "\$old" == "\$previous" ]] || rm -rf "/opt/kiff/releases/\$old"
+done
+log "kept release \$GIT_SHA; rollback goes to \${previous:-none}"
 EOF
 )
 

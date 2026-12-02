@@ -55,9 +55,15 @@ func (h *MandatesHandler) sealedFillHold(ctx context.Context, tenantID string, e
 	if e.ProposalID == "" || e.Request.Domain != gatewayDomain {
 		return false, nil
 	}
+	if h.outcomes == nil {
+		return false, nil // no gateway record here, so no gateway calls either
+	}
+	// A reader that can't give a gateway hold's arguments can't say it isn't a
+	// sealed fill: refused, never taken as none (a wrapped reader once hid them,
+	// and every sealed fill read as an ordinary hold).
 	ar, ok := h.outcomes.(tooloutcome.ArgumentsReader)
 	if !ok {
-		return false, nil // no gateway record here, so no gateway calls either
+		return false, errors.New("the held call's arguments can't be read here")
 	}
 	args, err := ar.Arguments(ctx, tenantID, []string{e.ProposalID})
 	if err != nil {

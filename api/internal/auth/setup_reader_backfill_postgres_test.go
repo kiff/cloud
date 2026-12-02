@@ -32,6 +32,8 @@ func TestBackfillSetupReaderOnlyOnNoToolsDraftKeys(t *testing.T) {
 		{ID: "k-plain", Label: "eval", AgentID: "chargebacks-eval"},
 		{ID: "k-lookalike", Label: "draft Setup", AgentID: "setup-2"}, // labelled like one, no draft names it
 		{ID: "k-revoked", Label: "draft Old setup", AgentID: "setup-old"},
+		// A taf with no app: its draft has no Cards either, and its key is never given Setup's role.
+		{ID: "k-noapp", Label: "draft Notes", AgentID: "notes"},
 	} {
 		k.Tenant, k.Subject, k.KeyHash, k.CreatedAt = tnt, "alice", sha256.Sum256([]byte(k.ID)), now
 		if err := store.Insert(ctx, k); err != nil {
@@ -45,6 +47,7 @@ func TestBackfillSetupReaderOnlyOnNoToolsDraftKeys(t *testing.T) {
 	// Cards, Rae's with one.
 	for _, d := range []struct{ id, agent, key, cards string }{
 		{"drf_setup", "setup", "k-setup", "[]"}, {"drf_old", "setup-old", "k-revoked", "[]"}, {"drf_rae", "rae", "k-taf", `[{"id":"c1"}]`},
+		{"drf_noapp", "notes", "k-noapp", "[]"},
 	} {
 		if _, err := pool.Exec(ctx, `INSERT INTO cloud_meta.agent_drafts (id, tenant_id, agent_id, cards, version, status, expires_at, claim_hash, key_id)
 			VALUES ($1, $2, $3, $4::jsonb, 'v1', 'claimed', now(), 'h', $5)`, d.id+"-"+tnt, tnt, d.agent, d.cards, d.key); err != nil {
@@ -56,7 +59,7 @@ func TestBackfillSetupReaderOnlyOnNoToolsDraftKeys(t *testing.T) {
 		t.Fatalf("backfill: %d %v", n, err)
 	}
 	for id, want := range map[string]string{
-		"k-setup": `["setup_reader"]`, "k-taf": `["gateway_agent"]`, "k-plain": "null", "k-lookalike": "null", "k-revoked": "null",
+		"k-setup": `["setup_reader"]`, "k-taf": `["gateway_agent"]`, "k-plain": "null", "k-lookalike": "null", "k-revoked": "null", "k-noapp": "null",
 	} {
 		var roles string
 		if err := pool.QueryRow(ctx, `SELECT roles::text FROM cloud_meta.api_keys WHERE id = $1`, id).Scan(&roles); err != nil {

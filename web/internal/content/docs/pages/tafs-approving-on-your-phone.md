@@ -7,10 +7,11 @@ A stolen sign-in can't approve anything: it has no key.
 ## Two keys
 
 The app holds two keys in the device's secure hardware. The **approval key** signs only what
-grants authority, and the key itself requires Face ID or Touch ID (or your passcode). The
+grants authority, and the key itself requires a fingerprint on Android (the screen lock never
+approves there), or Face ID or Touch ID (or your passcode) on iPhone and iPad. The
 **device key** signs everything else.
 
-## What asks for Face ID or Touch ID
+## What asks for your fingerprint, Face ID or Touch ID
 
 - **Approve once** and **Extra room**;
 - confirming a draft, which issues a Card or starts a [test version](/docs/tafs-try-a-version);

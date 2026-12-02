@@ -22,6 +22,21 @@ const Role = "gateway_agent"
 // agent, as any call is.
 const SetupReaderRole = "setup_reader"
 
+// SetupAgentID is the agent id every app gives the account's Setup (Coach), the one agent SetupReaderRole acts for.
+const SetupAgentID = "setup"
+
+// rolesFor is roles as agent acts with them: SetupReaderRole only for Setup's agent, never for any other.
+func rolesFor(agent string, roles []string) []string {
+	out := make([]string, 0, len(roles))
+	for _, r := range roles {
+		if r == SetupReaderRole && agent != SetupAgentID {
+			continue
+		}
+		out = append(out, r)
+	}
+	return out
+}
+
 // ValidAmountUnit reports whether unit and scale can describe an amount
 // argument: letters only (a currency code such as EUR, or a word), and
 // 0 to 6 decimal places. The same rule apps/api applies to the domain.

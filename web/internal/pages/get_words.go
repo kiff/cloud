@@ -32,8 +32,8 @@ type getWords struct {
 const WatchesSub = "Galaxy Watch, Pixel Watch"
 
 var getEN = getWords{
-	Big:        "On Android and your computer now.",
-	Small:      "Android: on Google Play in 108 countries and regions. macOS and Linux: everywhere. Windows: a beta, not yet signed.",
+	Big:        "On Android, iPhone and your computer now.",
+	Small:      "Android: on Google Play in 108 countries and regions. iPhone and iPad: on the App Store. macOS and Linux: everywhere. Windows: a beta, not yet signed.",
 	Fold:       "Version, size and SHA-256",
 	OlderMac:   "On an older Mac with macOS 12? →",
 	WearOS:     "Soon on Google Play",
@@ -49,8 +49,8 @@ var getEN = getWords{
 var getByLang = map[string]getWords{
 	"en": getEN,
 	"de": {
-		Big:        "Jetzt auf Android und deinem Computer.",
-		Small:      "Android: bei Google Play in 108 Ländern und Regionen. macOS und Linux: überall. Windows: eine Beta, noch nicht signiert.",
+		Big:        "Jetzt auf Android, iPhone und deinem Computer.",
+		Small:      "Android: bei Google Play in 108 Ländern und Regionen. iPhone und iPad: im App Store. macOS und Linux: überall. Windows: eine Beta, noch nicht signiert.",
 		Fold:       "Version, Größe und SHA-256",
 		OlderMac:   "Älterer Mac mit macOS 12? →",
 		WearOS:     "Bald bei Google Play",
@@ -63,8 +63,8 @@ var getByLang = map[string]getWords{
 		PlayBadge: "img/download/google-play-badge-de.png",
 	},
 	"es": {
-		Big:        "Ya en Android y en tu ordenador.",
-		Small:      "Android: en Google Play en 108 países y regiones. macOS y Linux: en todas partes. Windows: una beta, aún no firmada.",
+		Big:        "Ya en Android, iPhone y en tu ordenador.",
+		Small:      "Android: en Google Play en 108 países y regiones. iPhone y iPad: en el App Store. macOS y Linux: en todas partes. Windows: una beta, aún no firmada.",
 		Fold:       "Versión, tamaño y SHA-256",
 		OlderMac:   "¿Tienes un Mac antiguo con macOS 12? →",
 		WearOS:     "Pronto en Google Play",
@@ -77,8 +77,8 @@ var getByLang = map[string]getWords{
 		PlayBadge: "img/download/google-play-badge-es.png",
 	},
 	"fr": {
-		Big:        "Disponible sur Android et sur votre ordinateur.",
-		Small:      "Android : sur Google Play dans 108 pays et régions. macOS et Linux : partout. Windows : une bêta, pas encore signée.",
+		Big:        "Disponible sur Android, iPhone et sur votre ordinateur.",
+		Small:      "Android : sur Google Play dans 108 pays et régions. iPhone et iPad : sur l'App Store. macOS et Linux : partout. Windows : une bêta, pas encore signée.",
 		Fold:       "Version, taille et SHA-256",
 		OlderMac:   "Un Mac plus ancien sous macOS 12 ? →",
 		WearOS:     "Bientôt sur Google Play",
@@ -91,8 +91,8 @@ var getByLang = map[string]getWords{
 		PlayBadge: "img/download/google-play-badge-fr.png",
 	},
 	"it": {
-		Big:        "Già su Android e sul tuo computer.",
-		Small:      "Android: su Google Play in 108 paesi e regioni. macOS e Linux: ovunque. Windows: una beta, non ancora firmata.",
+		Big:        "Già su Android, iPhone e sul tuo computer.",
+		Small:      "Android: su Google Play in 108 paesi e regioni. iPhone e iPad: sull'App Store. macOS e Linux: ovunque. Windows: una beta, non ancora firmata.",
 		Fold:       "Versione, dimensione e SHA-256",
 		OlderMac:   "Hai un Mac meno recente con macOS 12? →",
 		WearOS:     "Presto su Google Play",
@@ -105,8 +105,8 @@ var getByLang = map[string]getWords{
 		PlayBadge: "img/download/google-play-badge-it.png",
 	},
 	"nl": {
-		Big:        "Nu op Android en op je computer.",
-		Small:      "Android: op Google Play in 108 landen en regio's. macOS en Linux: overal. Windows: een bèta, nog niet ondertekend.",
+		Big:        "Nu op Android, iPhone en op je computer.",
+		Small:      "Android: op Google Play in 108 landen en regio's. iPhone en iPad: in de App Store. macOS en Linux: overal. Windows: een bèta, nog niet ondertekend.",
 		Fold:       "Versie, grootte en SHA-256",
 		OlderMac:   "Oudere Mac met macOS 12? →",
 		WearOS:     "Binnenkort op Google Play",
@@ -119,12 +119,12 @@ var getByLang = map[string]getWords{
 		PlayBadge: "img/download/google-play-badge-nl.png",
 	},
 	"pl": {
-		Big:        "Już na Androidzie i na Twoim komputerze.",
-		Small:      "Android: w Google Play w 108 krajach i regionach. macOS i Linux: wszędzie. Windows: wersja beta, jeszcze niepodpisana.",
+		Big:        "Już na Androidzie, iPhonie i na Twoim komputerze.",
+		Small:      "Android: w Google Play w 108 krajach i regionach. iPhone i iPad: w App Store. macOS i Linux: wszędzie. Windows: wersja beta, jeszcze niepodpisana.",
 		Fold:       "Wersja, rozmiar i SHA-256",
 		OlderMac:   "Starszy Mac z macOS 12? →",
 		WearOS:     "Wkrótce w Google Play",
-		AppleWatch: "Pojawi się z aplikacją na iPhone'a",
+		AppleWatch: "Jest w aplikacji na iPhone'a",
 		Notice: "Google Play, logo Google Play, Chrome, Wear OS i Pixel Watch są znakami towarowymi Google LLC. " +
 			"Apple, Apple Watch, iPhone, iPad, iPadOS, Mac i macOS są znakami towarowymi Apple Inc., zarejestrowanymi w USA oraz w innych krajach i regionach. App Store jest znakiem usługowym Apple Inc. " +
 			"Galaxy Watch jest znakiem towarowym Samsung Electronics Co., Ltd. " +
@@ -133,8 +133,8 @@ var getByLang = map[string]getWords{
 		PlayBadge: "img/download/google-play-badge-pl.png",
 	},
 	"pt": {
-		Big:        "Já no Android e no seu computador.",
-		Small:      "Android: no Google Play em 108 países e regiões. macOS e Linux: em todo o lado. Windows: uma beta, ainda não assinada.",
+		Big:        "Já no Android, iPhone e no seu computador.",
+		Small:      "Android: no Google Play em 108 países e regiões. iPhone e iPad: na App Store. macOS e Linux: em todo o lado. Windows: uma beta, ainda não assinada.",
 		Fold:       "Versão, tamanho e SHA-256",
 		OlderMac:   "Tem um Mac mais antigo com macOS 12? →",
 		WearOS:     "Em breve no Google Play",

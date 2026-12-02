@@ -15,6 +15,7 @@ import (
 	"github.com/kiff/cloud/api/internal/membership"
 	"github.com/kiff/cloud/api/internal/packs"
 	"github.com/kiff/cloud/api/internal/tenant"
+	"github.com/kiff/cloud/api/internal/words"
 )
 
 // CheckoutOpener opens a Stripe Checkout session; *billing.Stripe is one.
@@ -31,6 +32,7 @@ type MembersLister interface {
 // BillingCheckoutHandler opens the v1 checkout on the web:
 //
 //	POST /v1/me/billing/checkout {"plan": "team", "seats": n}                  → {"url": …}
+//	POST /v1/me/billing/checkout {"plan": "solo_plus" | "solo_max"}           → {"url": …}
 //	POST /v1/me/billing/checkout {"pack": "rayo", "request_id": "pr_…"}       → {"url": …}
 //
 // No plan has a free trial: a plan is billed from its first day, with a
@@ -43,6 +45,12 @@ type MembersLister interface {
 // one-time payment, whoever bills the plan; with a member's request, it
 // answers it. Stripe's checkout is on the web: no phone reaches this
 // route.
+//
+// Solo Plus and Solo Max are sold here while the solo_tiers switch is on, to
+// an account no app store bills: the plan names one of KIFF's own prices
+// (billing.TierPrice), never a price, amount or product the request sends,
+// and the tier comes from the subscription's price on Stripe's signed event
+// (billing.Processor). A Solo an app store bills is changed in that store.
 type BillingCheckoutHandler struct {
 	tenants    tenant.Store
 	stripe     CheckoutOpener
@@ -52,6 +60,18 @@ type BillingCheckoutHandler struct {
 	appBaseURL string
 	logger     *slog.Logger
 	now        func() time.Time
+	// tiersOn says the solo_tiers switch is on. Nil: Solo Plus and Solo Max
+	// aren't sold here (WithTiers).
+	tiersOn func(ctx context.Context) bool
+}
+
+// WithTiers sells Solo Plus and Solo Max while on says the solo_tiers switch
+// is on.
+func (h *BillingCheckoutHandler) WithTiers(on func(ctx context.Context) bool) *BillingCheckoutHandler {
+	if h != nil {
+		h.tiersOn = on
+	}
+	return h
 }
 
 // WithPacks sells the packs in catalog, answering requests.
@@ -109,10 +129,13 @@ func (h *BillingCheckoutHandler) checkout(w http.ResponseWriter, r *http.Request
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&body); err == nil && body.Pack != "" && body.Plan == "" {
 		h.packCheckout(w, r, id, body.Pack, strings.TrimSpace(body.RequestID))
 		return
+	} else if _, tier := billing.TierPrice(body.Plan); err == nil && tier {
+		h.tierCheckout(w, r, id, body.Plan, body.Yearly)
+		return
 	} else if err == nil && body.Plan == "solo" {
 		// Solo is sold only in the app stores (pricing phase 3).
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "solo_in_the_app",
-			"message": "Solo is sold in the tafs app, through the App Store or Google Play."})
+			"message": words.PlanWordsFor(r.Header.Get("Accept-Language")).SoloInApp})
 		return
 	} else if err != nil || body.Plan != "team" {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": `send {"plan": "team", "seats": 1} or {"pack": "<pack>"}`})
@@ -176,6 +199,61 @@ func (h *BillingCheckoutHandler) checkout(w http.ResponseWriter, r *http.Request
 	url, err := h.stripe.CreateCheckout(r.Context(), c)
 	if err != nil {
 		h.logger.ErrorContext(r.Context(), "billing: checkout failed", slog.String("tenant", t.ID), slog.String("err", err.Error()))
+		writeJSON(w, http.StatusBadGateway, map[string]string{"error": "could not open checkout"})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"url": url})
+}
+
+// tierCheckout opens a Solo tier's checkout: one plan at a time, only while
+// the tiers are sold, and never on an account an app store bills or a plan
+// Stripe already bills (that's changed in the billing portal).
+func (h *BillingCheckoutHandler) tierCheckout(w http.ResponseWriter, r *http.Request, id auth.Identity, plan string, yearly bool) {
+	// KIFF's words for a refusal, in the reader's language (words.PlanWords).
+	say := words.PlanWordsFor(r.Header.Get("Accept-Language"))
+	if h.tiersOn == nil || !h.tiersOn(r.Context()) {
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "tiers_not_sold", "message": say.NotOnSale})
+		return
+	}
+	if yearly {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "plans are monthly"})
+		return
+	}
+	t, err := h.tenants.Get(r.Context(), id.Tenant)
+	if err != nil {
+		h.logger.ErrorContext(r.Context(), "billing: tier checkout: read account failed", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "checkout unavailable"})
+		return
+	}
+	l := tenant.PlanFor(t)
+	switch {
+	case l.Canonical == tenant.PlanInternal || l.Canonical == tenant.PlanCompany:
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "this account's plan is arranged with KIFF"})
+		return
+	case tenant.BillingSourceOf(t) == tenant.BillingGoogle:
+		// One billing source per account: a Solo Google Play bills is
+		// changed in the tafs app on Android.
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "billed_by_google", "message": say.StoreFirst("google")})
+		return
+	case tenant.BillingSourceOf(t) == tenant.BillingApple:
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "billed_by_apple", "message": say.StoreFirst("apple")})
+		return
+	}
+	switch status, _ := t.Metadata[billing.MetaBillingStatus].(string); status {
+	case billing.StatusActive, billing.StatusPastDue, "trialing":
+		// A plan Stripe bills already (Company, or a tier): never a second
+		// subscription. The billing portal doesn't switch Solo tiers, so the
+		// way to another is to cancel this one there and choose the new one
+		// once it ends.
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "already_subscribed", "message": say.CancelFirst})
+		return
+	}
+	c := billing.Checkout{TenantID: t.ID, Plan: plan,
+		SuccessURL: h.appBaseURL + "/dashboard/settings?billing=done", CancelURL: h.appBaseURL + "/dashboard/settings"}
+	c.CustomerID, _ = t.Metadata[billing.MetaStripeCustomerID].(string)
+	url, err := h.stripe.CreateCheckout(r.Context(), c)
+	if err != nil {
+		h.logger.ErrorContext(r.Context(), "billing: tier checkout failed", slog.String("tenant", t.ID), slog.String("err", err.Error()))
 		writeJSON(w, http.StatusBadGateway, map[string]string{"error": "could not open checkout"})
 		return
 	}

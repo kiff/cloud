@@ -45,7 +45,7 @@ func TestPostgresSwitchesKeepTheLastChange(t *testing.T) {
 		t.Fatalf("%v %v", all, err)
 	}
 	for _, sw := range all {
-		if want := sw.Name != HostedBrowser; sw.On != want {
+		if want := sw.Name != HostedBrowser && !StartsOff[sw.Name]; sw.On != want {
 			t.Fatalf("%s on=%v", sw.Name, sw.On)
 		}
 	}

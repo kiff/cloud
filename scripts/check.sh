@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # Checks a tree as it's published (CI runs it on every pull request):
-# gofmt, vet, build and tests in each module, a gitleaks scan of every file,
-# and a grep for what must not be published (account and resource ids,
-# internal hostnames, keys, email addresses).
+# gofmt, vet and build in each module (vet type-checks the tests too), a
+# gitleaks scan of every file, and a grep for what must not be published
+# (account and resource ids, internal hostnames, keys, email addresses).
+# The tests themselves run once, in test.yml, each module with -race and
+# Postgres.
 #
 #   scripts/check.sh <out-dir>
 #
-# Postgres-backed tests run when KIFF_TEST_POSTGRES_URL is set and skip
-# otherwise. gitleaks is pinned and fetched by `go run`; it needs network
+# gitleaks is pinned and fetched by `go run`; it needs network
 # access the first time.
 set -uo pipefail
 
@@ -35,7 +36,6 @@ for mod in contract gateway api web; do
 	step "$mod: gofmt" "$out/$mod" unformatted
 	step "$mod: go vet" "$out/$mod" go vet ./...
 	step "$mod: go build" "$out/$mod" go build ./...
-	step "$mod: go test" "$out/$mod" go test -race -count=1 -timeout 600s ./...
 done
 
 step "gitleaks" "$out" go run "$GITLEAKS" dir --no-banner --redact -v .
@@ -129,6 +129,10 @@ allow_in=(
 	# secrets by the shape of their ARN (arn:aws:secretsmanager:*), not one ARN:
 	# a real ARN carries the account id, which its own rule still catches.
 	"AWS ARN or host|\./scripts/check-deploy-secrets\.sh"
+	# The Mac day's script writes ARNs by their shape (the release role's
+	# principal, Scheduler's EC2 targets) and reads the account id from the
+	# caller: an account id here would still fail its own rule.
+	"AWS ARN or host|\./deploy/cloud-mac/aws\.sh"
 )
 
 # Backups an in-place edit can leave (BSD sed -i -e, .bak, .orig).

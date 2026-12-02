@@ -68,6 +68,18 @@ type buyView struct {
 	// on offer to this account, beside Solo before a plan and while Solo
 	// runs. It is bought once Solo runs, like any pack.
 	Once bool `json:"once"`
+	// Tiers: Solo Plus and Solo Max may be bought or changed to: the
+	// solo_tiers switch is on, and the account is on Solo or has no plan,
+	// with no billing source but a store (a tier is changed in the store
+	// that bills it: store.plans_words.billed_elsewhere says which).
+	Tiers bool `json:"tiers"`
+}
+
+// WithTiers offers Solo's heavier tiers while on says the solo_tiers switch
+// is on (can_buy.tiers). Nil, or off: never.
+func (h *CreditsHandler) WithTiers(on func(ctx context.Context) bool) *CreditsHandler {
+	h.tiersOn = on
+	return h
 }
 
 // balanceView is the account's balance now, for the reader: its figures,
@@ -103,7 +115,7 @@ func (h *CreditsHandler) balanceOf(ctx context.Context, t tenant.Tenant, cur *me
 	now := h.now().UTC()
 	kind, seats := meter.KindOf(t)
 	from, to := tenant.Period(t, now)
-	in := meter.BalanceIn{Kind: kind, Seats: seats, LimitCents: limitOf(t)}
+	in := meter.BalanceIn{Kind: kind, Seats: seats, LimitCents: limitOf(t), Tier: tenant.SoloTierIn(t, to)}
 	if kind != meter.BalanceNone {
 		if cur == nil {
 			tot, err := h.ledger.RunTotals(ctx, t.ID, from, to)
@@ -124,7 +136,7 @@ func (h *CreditsHandler) balanceOf(ctx context.Context, t tenant.Tenant, cur *me
 }
 
 // view is b as id reads it.
-func (h *CreditsHandler) view(id auth.Identity, t tenant.Tenant, b meter.Balance, from, to time.Time, once bool) balanceView {
+func (h *CreditsHandler) view(id auth.Identity, t tenant.Tenant, b meter.Balance, from, to time.Time, once, tiers bool) balanceView {
 	v := balanceView{Balance: b, Period: usagePeriod{Start: from.UTC(), End: to.UTC()}, BilledBy: string(tenant.BillingSourceOf(t))}
 	billing := mayAddTasks(id)
 	if billing && b.Kind == meter.BalanceCompany {
@@ -137,6 +149,10 @@ func (h *CreditsHandler) view(id auth.Identity, t tenant.Tenant, b meter.Balance
 		v.CanBuy.Solo = b.Kind == meter.BalanceNone && (h.catalog.Solo.AppleProduct != "" || h.catalog.Solo.GoogleProduct != "")
 		v.CanBuy.Packs = b.Kind == meter.BalanceSolo && len(h.catalog.CreditPacks()) > 0
 		v.CanBuy.Once = once && (v.CanBuy.Solo || b.Kind == meter.BalanceSolo)
+		switch tenant.BillingSourceOf(t) {
+		case tenant.BillingNone, tenant.BillingApple, tenant.BillingGoogle:
+			v.CanBuy.Tiers = tiers && len(h.catalog.Tiers) > 0 && (b.Kind == meter.BalanceNone || b.Kind == meter.BalanceSolo)
+		}
 	}
 	return v
 }
@@ -157,7 +173,7 @@ func (h *CreditsHandler) allowance(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	setup := id.HasRole(auth.RoleSetupReader)
+	setup := auth.IsSetup(id)
 	if !setup {
 		tafs, err := h.ledger.Tafs(r.Context(), t.ID)
 		if err != nil {
@@ -194,6 +210,14 @@ func (h *CreditsHandler) allowance(w http.ResponseWriter, r *http.Request) {
 		// it. Only Coach, only on no plan: a taf still needs a plan.
 		allowed, why = true, ""
 	}
+	// The decision, said every time: which key asked (a taf's or Setup's), how the balance read, and whether a store
+	// test grant had ended, so a run that shouldn't have started is read from the log, not guessed (a taf ran on an
+	// account whose test Solo had ended, and the log held only the route and its 200). No amounts.
+	h.logger.InfoContext(r.Context(), "credits: allowance",
+		slog.String("tenant", t.ID), slog.String("agent", id.AgentID), slog.Bool("setup", setup),
+		slog.String("kind", string(b.Kind)), slog.String("state", b.State), slog.Bool("allowed", allowed), slog.String("why", why),
+		slog.String("billed_by", string(tenant.BillingSourceOf(t))), slog.Bool("store_test_ended", tenant.StoreTestEnded(t, h.now())),
+		slog.Bool("review_account", h.reviewAccounts[t.ID]))
 	// The plan, for the agents runtime's share of the AI provider's day
 	// (meter.AIOf): a bound against a runaway, never the gate.
 	out := map[string]any{"allowed": allowed, "ai": meter.AIOf(b)}

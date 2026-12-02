@@ -18,8 +18,8 @@ func TestAReaderFailsOffAndReadsAgainOnItsCadence(t *testing.T) {
 	r := &Reader{Store: m, Now: func() time.Time { return now }}
 	ctx := context.Background()
 	for _, n := range Known {
-		if !r.On(ctx, n) {
-			t.Fatalf("%s isn't on before any change", n)
+		if r.On(ctx, n) == StartsOff[n] {
+			t.Fatalf("%s reads on=%v before any change", n, r.On(ctx, n))
 		}
 	}
 	if r.On(ctx, "no_such") {
@@ -49,5 +49,41 @@ func TestAReaderFailsOffAndReadsAgainOnItsCadence(t *testing.T) {
 	}
 	if err := m.Set(ctx, Switch{Name: "no_such", On: false}); !errors.Is(err, ErrUnknown) {
 		t.Fatalf("an unknown switch set: %v", err)
+	}
+}
+
+// A feature switch starts off: Solo Plus and Solo Max aren't sold or granted
+// until an operator turns them on, and they read off again whenever the
+// switches can't be read.
+// Category: authority
+// Attack: a deploy that ships the tiers live before the owner's yes, or a switches outage that leaves them on
+func TestAFeatureSwitchStartsOffUntilTurnedOn(t *testing.T) {
+	now := time.Date(2026, 12, 2, 1, 0, 0, 0, time.UTC)
+	m := &MemoryStore{}
+	r := &Reader{Store: m, Now: func() time.Time { return now }}
+	ctx := context.Background()
+	if !StartsOff[SoloTiers] || r.On(ctx, SoloTiers) {
+		t.Fatal("solo_tiers reads on before any change")
+	}
+	all, err := m.All(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range all {
+		if s.Name == SoloTiers && s.On {
+			t.Fatal("solo_tiers listed on before any change")
+		}
+	}
+	if err := m.Set(ctx, Switch{Name: SoloTiers, On: true, Reason: "owner's yes", ChangedBy: "ops-1", ChangedAt: now}); err != nil {
+		t.Fatal(err)
+	}
+	now = now.Add(ReadEvery)
+	if !r.On(ctx, SoloTiers) {
+		t.Fatal("turned on, read again")
+	}
+	m.Fail = errors.New("down")
+	now = now.Add(ReadEvery)
+	if r.On(ctx, SoloTiers) {
+		t.Fatal("solo_tiers reads on with the switches unread")
 	}
 }
