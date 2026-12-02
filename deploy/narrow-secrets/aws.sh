@@ -8,7 +8,7 @@
 # 3. A watch on the key and the mail bucket (`up` sets it, `check` reads it):
 #    - the EventBridge rule kiff-key-watch sends KIFF's alerts topic (kiff-alerts,
 #      the one with a subscriber) every Decrypt, CreateGrant, PutKeyPolicy, key
-#      disable or deletion call on the key by anyone but chutchut's reader, from
+#      disable or deletion, or alias change on the key by anyone but chutchut's reader, from
 #      the trail's management events (read-only ones included, for Decrypt);
 #    - the trail records write-only S3 data events under the mail bucket's in/
 #      prefix, so who wrote a message there is a record, not an inference. Its
@@ -183,7 +183,7 @@ narrow_roles() {
 
 # 3. The watch.
 watch() {
-  local acct id key_arn topic
+  local acct id key_arn topic failed
   acct=$(account); id=$(key_id)
   [ -n "$id" ] || { log "no key $KEY_ALIAS yet: the watch comes after it"; return; }
   key_arn="arn:aws:kms:$REGION:$acct:key/$id"
@@ -194,7 +194,9 @@ import json, sys
 key, reader, topic = sys.argv[1:]
 pattern = {"source": ["aws.kms"], "detail-type": ["AWS API Call via CloudTrail"],
   "detail": {"eventSource": ["kms.amazonaws.com"],
-             "eventName": ["Decrypt", "ReEncrypt", "CreateGrant", "PutKeyPolicy", "DisableKey", "ScheduleKeyDeletion"],
+             # Every write names the key by its alias, so moving or removing the alias is watched as well.
+             "eventName": ["Decrypt", "ReEncrypt", "CreateGrant", "PutKeyPolicy", "DisableKey", "ScheduleKeyDeletion",
+                           "CreateAlias", "UpdateAlias", "DeleteAlias"],
              "resources": {"ARN": [key]},
              "$or": [{"userIdentity": {"type": ["IAMUser", "Root"]}},
                      {"userIdentity": {"sessionContext": {"sessionIssuer": {"userName": [{"anything-but": reader}]}}}}]}}
@@ -210,7 +212,8 @@ PYX
       --event-pattern "$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["pattern"])' "$TMP/watch.json")" \
       --description "KMS calls on chutchut's webhook key by anyone but its reader" --query RuleArn --output text >/dev/null
     python3 -c 'import json,sys; json.dump(json.load(open(sys.argv[1]))["targets"], open(sys.argv[2], "w"))' "$TMP/watch.json" "$TMP/targets.json"
-    aws events put-targets --rule "$WATCH_RULE" --targets "file://$TMP/targets.json" --query FailedEntryCount --output text >/dev/null
+    failed=$(aws events put-targets --rule "$WATCH_RULE" --targets "file://$TMP/targets.json" --query FailedEntryCount --output text)
+    [ "$failed" = 0 ] || die "$WATCH_RULE: $failed target(s) not set"
     log "rule $WATCH_RULE to $ALERTS_TOPIC"
   fi
   # The topic lets this rule publish: one statement added beside its own, the rest kept.
