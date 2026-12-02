@@ -55,7 +55,7 @@ func TafsTermsKA() templ.Component {
 			var templ_7745c5c3_Var3 string
 			templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostKA.money(TafsSoloCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_terms.templ`, Line: 44, Col: 110}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ka_tafs_terms.templ`, Line: 44, Col: 110}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 			if templ_7745c5c3_Err != nil {
@@ -68,7 +68,7 @@ func TafsTermsKA() templ.Component {
 			var templ_7745c5c3_Var4 string
 			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostKA.number(TafsSoloCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_terms.templ`, Line: 44, Col: 222}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ka_tafs_terms.templ`, Line: 44, Col: 222}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 			if templ_7745c5c3_Err != nil {
@@ -81,7 +81,7 @@ func TafsTermsKA() templ.Component {
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostKA.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_terms.templ`, Line: 44, Col: 709}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ka_tafs_terms.templ`, Line: 44, Col: 709}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {
@@ -94,7 +94,7 @@ func TafsTermsKA() templ.Component {
 			var templ_7745c5c3_Var6 string
 			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostKA.money(TafsSoloPlusCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_terms.templ`, Line: 45, Col: 55}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ka_tafs_terms.templ`, Line: 45, Col: 55}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 			if templ_7745c5c3_Err != nil {
@@ -107,7 +107,7 @@ func TafsTermsKA() templ.Component {
 			var templ_7745c5c3_Var7 string
 			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostKA.number(TafsSoloPlusCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_terms.templ`, Line: 45, Col: 137}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ka_tafs_terms.templ`, Line: 45, Col: 137}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 			if templ_7745c5c3_Err != nil {
@@ -120,7 +120,7 @@ func TafsTermsKA() templ.Component {
 			var templ_7745c5c3_Var8 string
 			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostKA.money(TafsSoloMaxCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_terms.templ`, Line: 45, Col: 219}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ka_tafs_terms.templ`, Line: 45, Col: 219}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 			if templ_7745c5c3_Err != nil {
@@ -133,13 +133,13 @@ func TafsTermsKA() templ.Component {
 			var templ_7745c5c3_Var9 string
 			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostKA.number(TafsSoloMaxCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_terms.templ`, Line: 45, Col: 284}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ka_tafs_terms.templ`, Line: 45, Col: 284}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " კრედიტით, არის Solo მეტი კრედიტით, იყიდება იგივე გზით. ისინი ასევე იყიდება kiff.dev-ზე, სადაც KIFF მათ დღგ-ის ჩათვლით აფორმებს, ხოლო მათ შორის ცვლილება ხდება ერთის გაუქმებით და მეორის არჩევით. თვეში ჩართული კრედიტები თვის ბოლოს იწურება; პაკეტები არასდროს იწურება.</p><p>საცდელი პერიოდი არ არსებობს. აპში შეძენილი Solo იმართება და უქმდება თქვენს Apple-ის ან Google Play-ის გამოწერებში, იმ მაღაზიის პირობებით გადახდის, განახლებისა და დაბრუნებისთვის. გეგმა გრძელდება გადახდილი პერიოდის ბოლომდე. თუ ევროკავშირში მომხმარებელი ხართ, შეგიძლიათ შეძენიდან 14 დღეში უარი თქვათ. <a href=\"/ka/terms#fees\">KIFF-ის პირობები, §8</a> დეტალებს შეიცავს.</p></section><section id=\"liability\"><h2>7. პასუხისმგებლობა</h2><p>tafs მიეწოდება „როგორც არის“ და „როგორც ხელმისაწვდომია“, KIFF-ის პირობების (§10) გარანტიების გარდა. კანონით დასაშვები ზომით, არც ერთი მხარე არ აგებს პასუხს ირიბ ან თანმდევ ზიანზე, და თითოეული მხარის ჯამური პასუხისმგებლობა შეზღუდულია, როგორც <a href=\"/ka/terms#liability\">KIFF-ის პირობები, §12</a> ამბობს. არაფერი ზღუდავს პასუხისმგებლობას, რომლის შეზღუდვასაც კანონი არ უშვებს.</p></section><section id=\"termination\"><h2>8. დასრულება</h2><p>შეგიძლიათ ნებისმიერ დროს შეწყვიტოთ: წაშალეთ თქვენი ანგარიში აპში, ანგარიში → <em>ანგარიშის წაშლა</em>. ჯერ ექსპორტი გააკეთეთ თქვენი საუბრების, ანგარიში → ჩემი საუბრების ექსპორტი. შეგვიძლია თქვენი გამოყენება დავასრულოთ არსებითი დარღვევისთვის, რომელიც შეტყობინებიდან ოცდაათ დღეში არ გამოსწორდა, ან დაუყოვნებლივ დასაშვები გამოყენების დარღვევისთვის. თქვენი უფლებები, წახვიდეთ და თქვენი მონაცემები წაიღოთ, არის <a href=\"/ka/terms#term\">KIFF-ის პირობები, §9</a>-ში.</p></section><section id=\"governing-law\"><h2>9. ცვლილებები და მოქმედი სამართალი</h2><p>ამ პირობებს ვცვლით ისე, როგორც KIFF-ის პირობები ამბობს საკუთარისთვის (§16). ისინი რეგულირდება ესტონეთის რესპუბლიკის კანონებით, და დავები განიხილება ჰარიუს საოლქო სასამართლოში ტალინში. თუ ევროკავშირის სხვა წევრ სახელმწიფოში მომხმარებელი ხართ, თქვენი ქვეყნის სავალდებულო სამომხმარებლო დაცვის ნორმები კვლავ მოქმედებს.</p></section><section id=\"contact\"><h2>10. კონტაქტი</h2><p>სახელშეკრულებო კითხვები: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. დახმარება აპთან დაკავშირებით: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. კონფიდენციალურობა: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, და როგორ ამუშავებს tafs პერსონალურ მონაცემებს, <a href=\"/ka/tafs/privacy\">tafs კონფიდენციალურობის პოლიტიკაშია</a>.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " კრედიტით, არის Solo მეტი კრედიტით, იყიდება იგივე გზით. ისინი ასევე იყიდება kiff.dev-ზე, სადაც KIFF მათ დღგ-ის ჩათვლით აფორმებს, ხოლო მათ შორის ცვლილება ხდება ერთის გაუქმებით და მეორის არჩევით. თვეში ჩართული კრედიტები თვის ბოლოს იწურება; პაკეტები არასდროს იწურება. Solo და კრედიტების პაკეტები kiff.dev-ზეც იყიდება, სადაც მათ KIFF აფორმებს, დღგ-ის ჩათვლით.</p><p>საცდელი პერიოდი არ არსებობს. აპში შეძენილი Solo იმართება და უქმდება თქვენს Apple-ის ან Google Play-ის გამოწერებში, იმ მაღაზიის პირობებით გადახდის, განახლებისა და დაბრუნებისთვის. გეგმა გრძელდება გადახდილი პერიოდის ბოლომდე. თუ ევროკავშირში მომხმარებელი ხართ, შეგიძლიათ შეძენიდან 14 დღეში უარი თქვათ. <a href=\"/ka/terms#fees\">KIFF-ის პირობები, §8</a> დეტალებს შეიცავს.</p></section><section id=\"liability\"><h2>7. პასუხისმგებლობა</h2><p>tafs მიეწოდება „როგორც არის“ და „როგორც ხელმისაწვდომია“, KIFF-ის პირობების (§10) გარანტიების გარდა. კანონით დასაშვები ზომით, არც ერთი მხარე არ აგებს პასუხს ირიბ ან თანმდევ ზიანზე, და თითოეული მხარის ჯამური პასუხისმგებლობა შეზღუდულია, როგორც <a href=\"/ka/terms#liability\">KIFF-ის პირობები, §12</a> ამბობს. არაფერი ზღუდავს პასუხისმგებლობას, რომლის შეზღუდვასაც კანონი არ უშვებს.</p></section><section id=\"termination\"><h2>8. დასრულება</h2><p>შეგიძლიათ ნებისმიერ დროს შეწყვიტოთ: წაშალეთ თქვენი ანგარიში აპში, ანგარიში → <em>ანგარიშის წაშლა</em>. ჯერ ექსპორტი გააკეთეთ თქვენი საუბრების, ანგარიში → ჩემი საუბრების ექსპორტი. შეგვიძლია თქვენი გამოყენება დავასრულოთ არსებითი დარღვევისთვის, რომელიც შეტყობინებიდან ოცდაათ დღეში არ გამოსწორდა, ან დაუყოვნებლივ დასაშვები გამოყენების დარღვევისთვის. თქვენი უფლებები, წახვიდეთ და თქვენი მონაცემები წაიღოთ, არის <a href=\"/ka/terms#term\">KIFF-ის პირობები, §9</a>-ში.</p></section><section id=\"governing-law\"><h2>9. ცვლილებები და მოქმედი სამართალი</h2><p>ამ პირობებს ვცვლით ისე, როგორც KIFF-ის პირობები ამბობს საკუთარისთვის (§16). ისინი რეგულირდება ესტონეთის რესპუბლიკის კანონებით, და დავები განიხილება ჰარიუს საოლქო სასამართლოში ტალინში. თუ ევროკავშირის სხვა წევრ სახელმწიფოში მომხმარებელი ხართ, თქვენი ქვეყნის სავალდებულო სამომხმარებლო დაცვის ნორმები კვლავ მოქმედებს.</p></section><section id=\"contact\"><h2>10. კონტაქტი</h2><p>სახელშეკრულებო კითხვები: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. დახმარება აპთან დაკავშირებით: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. კონფიდენციალურობა: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, და როგორ ამუშავებს tafs პერსონალურ მონაცემებს, <a href=\"/ka/tafs/privacy\">tafs კონფიდენციალურობის პოლიტიკაშია</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

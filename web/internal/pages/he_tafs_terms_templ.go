@@ -55,7 +55,7 @@ func TafsTermsHE() templ.Component {
 			var templ_7745c5c3_Var3 string
 			templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHE.money(TafsSoloCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `he_tafs_terms.templ`, Line: 44, Col: 78}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_terms.templ`, Line: 44, Col: 78}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 			if templ_7745c5c3_Err != nil {
@@ -68,7 +68,7 @@ func TafsTermsHE() templ.Component {
 			var templ_7745c5c3_Var4 string
 			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHE.number(TafsSoloCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `he_tafs_terms.templ`, Line: 44, Col: 160}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_terms.templ`, Line: 44, Col: 160}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 			if templ_7745c5c3_Err != nil {
@@ -81,7 +81,7 @@ func TafsTermsHE() templ.Component {
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHE.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `he_tafs_terms.templ`, Line: 44, Col: 482}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_terms.templ`, Line: 44, Col: 482}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {
@@ -94,7 +94,7 @@ func TafsTermsHE() templ.Component {
 			var templ_7745c5c3_Var6 string
 			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHE.money(TafsSoloPlusCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `he_tafs_terms.templ`, Line: 45, Col: 57}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_terms.templ`, Line: 45, Col: 57}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 			if templ_7745c5c3_Err != nil {
@@ -107,7 +107,7 @@ func TafsTermsHE() templ.Component {
 			var templ_7745c5c3_Var7 string
 			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHE.number(TafsSoloPlusCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `he_tafs_terms.templ`, Line: 45, Col: 116}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_terms.templ`, Line: 45, Col: 116}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 			if templ_7745c5c3_Err != nil {
@@ -120,7 +120,7 @@ func TafsTermsHE() templ.Component {
 			var templ_7745c5c3_Var8 string
 			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHE.money(TafsSoloMaxCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `he_tafs_terms.templ`, Line: 45, Col: 197}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_terms.templ`, Line: 45, Col: 197}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 			if templ_7745c5c3_Err != nil {
@@ -133,13 +133,13 @@ func TafsTermsHE() templ.Component {
 			var templ_7745c5c3_Var9 string
 			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHE.number(TafsSoloMaxCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `he_tafs_terms.templ`, Line: 45, Col: 255}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_tafs_terms.templ`, Line: 45, Col: 255}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, ", הן Solo עם יותר קרדיטים, שנמכרות באותה דרך. הם נמכרים גם ב-kiff.dev, שם KIFF מחייבת עליהם כולל מע\"מ, והמעבר ביניהם נעשה בביטול אחד ובחירת השני. הקרדיטים הכלולים בחודש פגים בסוף החודש; חבילות אף פעם לא פגות.</p><p>אין תקופת ניסיון. Solo שנרכשה באפליקציה מנוהלת ומבוטלת במנויי Apple או Google Play שלכם, לפי תנאי אותה חנות לתשלום, חידוש והחזרים. תוכנית נמשכת עד סוף התקופה ששילמתם עליה. אם אתם צרכנים באיחוד האירופי, אתם רשאים לבטל בתוך 14 ימים מהרכישה. הפרטים נמצאים ב<a href=\"/he/terms#fees\">תנאי KIFF, §8</a>.</p></section><section id=\"liability\"><h2>7. אחריות</h2><p>tafs ניתנת “כמות שהיא” ו“כפי שהיא זמינה”, מלבד ההתחייבויות בתנאי KIFF (§10). במידה שהדין מתיר, אף צד אינו אחראי לנזקים עקיפים או תוצאתיים, והאחריות הכוללת של כל צד מוגבלת כפי ש<a href=\"/he/terms#liability\">תנאי KIFF, §12</a> קובעים. שום דבר אינו מגביל אחריות שהדין אינו מתיר להגביל.</p></section><section id=\"termination\"><h2>8. סיום</h2><p>אפשר להפסיק בכל עת: מחקו את החשבון באפליקציה, ב-Account ← <em>Delete account</em>. ייצאו קודם את השיחות שלכם, מ-Account ← Export my chats. אנו רשאים לסיים את השימוש שלכם בשל הפרה מהותית שלא תוקנה בתוך שלושים יום מהודעה, או מיד בשל הפרה של השימוש המקובל. הזכויות שלכם לעזוב וליטול את המידע שלכם איתכם נמצאות ב<a href=\"/he/terms#term\">תנאי KIFF, §9</a>.</p></section><section id=\"governing-law\"><h2>9. שינויים ודין חל</h2><p>אנו משנים תנאים אלה באופן שבו תנאי KIFF קובעים עבור עצמם (§16). הם כפופים לדיני הרפובליקה של אסטוניה, וסכסוכים מובאים לבית המשפט המחוזי של Harju בטאלין. אם אתם צרכנים במדינה אחרת באיחוד האירופי, כללי הגנת הצרכן המחייבים של מדינתכם עדיין חלים.</p></section><section id=\"contact\"><h2>10. צרו קשר</h2><p>שאלות חוזיות: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. עזרה באפליקציה: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. פרטיות: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, ואופן הטיפול של tafs במידע אישי מפורט ב<a href=\"/he/tafs/privacy\">מדיניות הפרטיות של tafs</a>.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, ", הן Solo עם יותר קרדיטים, שנמכרות באותה דרך. הם נמכרים גם ב-kiff.dev, שם KIFF מחייבת עליהם כולל מע\"מ, והמעבר ביניהם נעשה בביטול אחד ובחירת השני. הקרדיטים הכלולים בחודש פגים בסוף החודש; חבילות אף פעם לא פגות. Solo וחבילות הקרדיטים נמכרים גם ב-kiff.dev, שבו KIFF מחייבת עליהם, כולל מע\"מ.</p><p>אין תקופת ניסיון. Solo שנרכשה באפליקציה מנוהלת ומבוטלת במנויי Apple או Google Play שלכם, לפי תנאי אותה חנות לתשלום, חידוש והחזרים. תוכנית נמשכת עד סוף התקופה ששילמתם עליה. אם אתם צרכנים באיחוד האירופי, אתם רשאים לבטל בתוך 14 ימים מהרכישה. הפרטים נמצאים ב<a href=\"/he/terms#fees\">תנאי KIFF, §8</a>.</p></section><section id=\"liability\"><h2>7. אחריות</h2><p>tafs ניתנת “כמות שהיא” ו“כפי שהיא זמינה”, מלבד ההתחייבויות בתנאי KIFF (§10). במידה שהדין מתיר, אף צד אינו אחראי לנזקים עקיפים או תוצאתיים, והאחריות הכוללת של כל צד מוגבלת כפי ש<a href=\"/he/terms#liability\">תנאי KIFF, §12</a> קובעים. שום דבר אינו מגביל אחריות שהדין אינו מתיר להגביל.</p></section><section id=\"termination\"><h2>8. סיום</h2><p>אפשר להפסיק בכל עת: מחקו את החשבון באפליקציה, ב-Account ← <em>Delete account</em>. ייצאו קודם את השיחות שלכם, מ-Account ← Export my chats. אנו רשאים לסיים את השימוש שלכם בשל הפרה מהותית שלא תוקנה בתוך שלושים יום מהודעה, או מיד בשל הפרה של השימוש המקובל. הזכויות שלכם לעזוב וליטול את המידע שלכם איתכם נמצאות ב<a href=\"/he/terms#term\">תנאי KIFF, §9</a>.</p></section><section id=\"governing-law\"><h2>9. שינויים ודין חל</h2><p>אנו משנים תנאים אלה באופן שבו תנאי KIFF קובעים עבור עצמם (§16). הם כפופים לדיני הרפובליקה של אסטוניה, וסכסוכים מובאים לבית המשפט המחוזי של Harju בטאלין. אם אתם צרכנים במדינה אחרת באיחוד האירופי, כללי הגנת הצרכן המחייבים של מדינתכם עדיין חלים.</p></section><section id=\"contact\"><h2>10. צרו קשר</h2><p>שאלות חוזיות: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. עזרה באפליקציה: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. פרטיות: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, ואופן הטיפול של tafs במידע אישי מפורט ב<a href=\"/he/tafs/privacy\">מדיניות הפרטיות של tafs</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

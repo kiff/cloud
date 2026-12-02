@@ -54,7 +54,7 @@ func TafsTermsPL() templ.Component {
 			var templ_7745c5c3_Var3 string
 			templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(tafsPL.Cost.money(TafsSoloCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pl_tafs_terms.templ`, Line: 43, Col: 81}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pl_tafs_terms.templ`, Line: 43, Col: 81}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 			if templ_7745c5c3_Err != nil {
@@ -67,7 +67,7 @@ func TafsTermsPL() templ.Component {
 			var templ_7745c5c3_Var4 string
 			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(tafsPL.Cost.number(TafsSoloCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pl_tafs_terms.templ`, Line: 43, Col: 144}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pl_tafs_terms.templ`, Line: 43, Col: 144}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 			if templ_7745c5c3_Err != nil {
@@ -80,7 +80,7 @@ func TafsTermsPL() templ.Component {
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsPL.Cost.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pl_tafs_terms.templ`, Line: 43, Col: 427}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pl_tafs_terms.templ`, Line: 43, Col: 427}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {
@@ -93,7 +93,7 @@ func TafsTermsPL() templ.Component {
 			var templ_7745c5c3_Var6 string
 			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsPL.Cost.money(TafsSoloPlusCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pl_tafs_terms.templ`, Line: 44, Col: 58}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pl_tafs_terms.templ`, Line: 44, Col: 58}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 			if templ_7745c5c3_Err != nil {
@@ -106,7 +106,7 @@ func TafsTermsPL() templ.Component {
 			var templ_7745c5c3_Var7 string
 			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsPL.Cost.number(TafsSoloPlusCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pl_tafs_terms.templ`, Line: 44, Col: 117}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pl_tafs_terms.templ`, Line: 44, Col: 117}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 			if templ_7745c5c3_Err != nil {
@@ -119,7 +119,7 @@ func TafsTermsPL() templ.Component {
 			var templ_7745c5c3_Var8 string
 			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsPL.Cost.money(TafsSoloMaxCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pl_tafs_terms.templ`, Line: 44, Col: 194}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pl_tafs_terms.templ`, Line: 44, Col: 194}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 			if templ_7745c5c3_Err != nil {
@@ -132,13 +132,13 @@ func TafsTermsPL() templ.Component {
 			var templ_7745c5c3_Var9 string
 			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsPL.Cost.number(TafsSoloMaxCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `pl_tafs_terms.templ`, Line: 44, Col: 252}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pl_tafs_terms.templ`, Line: 44, Col: 252}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " kredytów to Solo z większą liczbą kredytów, sprzedawane w ten sam sposób. Są też sprzedawane w kiff.dev, gdzie KIFF wystawia za nie rachunek z VAT, a zmiana między nimi polega na anulowaniu jednego i wybraniu drugiego. Kredyty wliczone w dany miesiąc wygasają z końcem miesiąca; pakiety nie wygasają nigdy.</p><p>Nie ma okresu próbnego. Solo kupionym w aplikacji zarządza się i anuluje go w swoich subskrypcjach Apple lub Google Play, na warunkach danego sklepu dotyczących płatności, odnawiania i zwrotów. Plan działa do końca opłaconego okresu. Jeśli jesteś konsumentem w UE, możesz odstąpić od umowy w ciągu 14 dni od zakupu. Szczegóły zawierają <a href=\"/pl/terms#fees\">Warunki KIFF, §8</a>.</p></section><section id=\"liability\"><h2>7. Odpowiedzialność</h2><p>tafs jest udostępniany „w stanie, w jakim jest” i „w miarę dostępności”, z wyjątkiem gwarancji zawartych w Warunkach KIFF (§10). W zakresie dozwolonym przez prawo żadna ze stron nie odpowiada za szkody pośrednie ani następcze, a łączna odpowiedzialność każdej ze stron jest ograniczona tak, jak mówią <a href=\"/pl/terms#liability\">Warunki KIFF, §12</a>. Nic nie ogranicza odpowiedzialności, której prawo nie pozwala ograniczyć.</p></section><section id=\"termination\"><h2>8. Zakończenie korzystania</h2><p>Możesz przestać korzystać w dowolnym momencie: usuń swoje konto w aplikacji, w Konto → <em>Usuń konto</em>. Najpierw wyeksportuj swoje czaty przez Konto → Eksportuj moje czaty. Możemy zakończyć Twoje korzystanie z powodu istotnego naruszenia, które nie zostało usunięte w ciągu trzydziestu dni od zawiadomienia, albo natychmiast w przypadku naruszenia Zasad dopuszczalnego użytkowania. Twoje prawa do odejścia i zabrania swoich danych opisują <a href=\"/pl/terms#term\">Warunki KIFF, §9</a>.</p></section><section id=\"governing-law\"><h2>9. Zmiany i prawo właściwe</h2><p>Zmieniamy ten regulamin tak, jak Warunki KIFF przewidują to dla siebie samych (§16). Regulamin podlega prawu Republiki Estońskiej, a spory rozstrzyga Sąd Rejonowy Harju w Tallinie. Jeśli jesteś konsumentem w innym państwie członkowskim UE, nadal mają zastosowanie bezwzględnie obowiązujące przepisy o ochronie konsumentów Twojego kraju.</p></section><section id=\"contact\"><h2>10. Kontakt</h2><p>Pytania dotyczące umowy: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Pomoc z aplikacją: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Prywatność: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, a to, jak tafs przetwarza dane osobowe, opisuje <a href=\"/pl/tafs/privacy\">Polityka prywatności tafs</a>.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " kredytów to Solo z większą liczbą kredytów, sprzedawane w ten sam sposób. Są też sprzedawane w kiff.dev, gdzie KIFF wystawia za nie rachunek z VAT, a zmiana między nimi polega na anulowaniu jednego i wybraniu drugiego. Kredyty wliczone w dany miesiąc wygasają z końcem miesiąca; pakiety nie wygasają nigdy. Solo i pakiety kredytów są też sprzedawane na kiff.dev, gdzie rozlicza je KIFF, z VAT w cenie.</p><p>Nie ma okresu próbnego. Solo kupionym w aplikacji zarządza się i anuluje go w swoich subskrypcjach Apple lub Google Play, na warunkach danego sklepu dotyczących płatności, odnawiania i zwrotów. Plan działa do końca opłaconego okresu. Jeśli jesteś konsumentem w UE, możesz odstąpić od umowy w ciągu 14 dni od zakupu. Szczegóły zawierają <a href=\"/pl/terms#fees\">Warunki KIFF, §8</a>.</p></section><section id=\"liability\"><h2>7. Odpowiedzialność</h2><p>tafs jest udostępniany „w stanie, w jakim jest” i „w miarę dostępności”, z wyjątkiem gwarancji zawartych w Warunkach KIFF (§10). W zakresie dozwolonym przez prawo żadna ze stron nie odpowiada za szkody pośrednie ani następcze, a łączna odpowiedzialność każdej ze stron jest ograniczona tak, jak mówią <a href=\"/pl/terms#liability\">Warunki KIFF, §12</a>. Nic nie ogranicza odpowiedzialności, której prawo nie pozwala ograniczyć.</p></section><section id=\"termination\"><h2>8. Zakończenie korzystania</h2><p>Możesz przestać korzystać w dowolnym momencie: usuń swoje konto w aplikacji, w Konto → <em>Usuń konto</em>. Najpierw wyeksportuj swoje czaty przez Konto → Eksportuj moje czaty. Możemy zakończyć Twoje korzystanie z powodu istotnego naruszenia, które nie zostało usunięte w ciągu trzydziestu dni od zawiadomienia, albo natychmiast w przypadku naruszenia Zasad dopuszczalnego użytkowania. Twoje prawa do odejścia i zabrania swoich danych opisują <a href=\"/pl/terms#term\">Warunki KIFF, §9</a>.</p></section><section id=\"governing-law\"><h2>9. Zmiany i prawo właściwe</h2><p>Zmieniamy ten regulamin tak, jak Warunki KIFF przewidują to dla siebie samych (§16). Regulamin podlega prawu Republiki Estońskiej, a spory rozstrzyga Sąd Rejonowy Harju w Tallinie. Jeśli jesteś konsumentem w innym państwie członkowskim UE, nadal mają zastosowanie bezwzględnie obowiązujące przepisy o ochronie konsumentów Twojego kraju.</p></section><section id=\"contact\"><h2>10. Kontakt</h2><p>Pytania dotyczące umowy: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Pomoc z aplikacją: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Prywatność: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, a to, jak tafs przetwarza dane osobowe, opisuje <a href=\"/pl/tafs/privacy\">Polityka prywatności tafs</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

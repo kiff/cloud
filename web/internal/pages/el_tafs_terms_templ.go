@@ -56,7 +56,7 @@ func TafsTermsEL() templ.Component {
 			var templ_7745c5c3_Var3 string
 			templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostEL.money(TafsSoloCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `el_tafs_terms.templ`, Line: 45, Col: 134}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/el_tafs_terms.templ`, Line: 45, Col: 134}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 			if templ_7745c5c3_Err != nil {
@@ -69,7 +69,7 @@ func TafsTermsEL() templ.Component {
 			var templ_7745c5c3_Var4 string
 			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostEL.number(TafsSoloCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `el_tafs_terms.templ`, Line: 45, Col: 208}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/el_tafs_terms.templ`, Line: 45, Col: 208}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 			if templ_7745c5c3_Err != nil {
@@ -82,7 +82,7 @@ func TafsTermsEL() templ.Component {
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostEL.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `el_tafs_terms.templ`, Line: 45, Col: 685}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/el_tafs_terms.templ`, Line: 45, Col: 685}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {
@@ -95,7 +95,7 @@ func TafsTermsEL() templ.Component {
 			var templ_7745c5c3_Var6 string
 			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostEL.money(TafsSoloPlusCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `el_tafs_terms.templ`, Line: 46, Col: 65}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/el_tafs_terms.templ`, Line: 46, Col: 65}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 			if templ_7745c5c3_Err != nil {
@@ -108,7 +108,7 @@ func TafsTermsEL() templ.Component {
 			var templ_7745c5c3_Var7 string
 			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostEL.number(TafsSoloPlusCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `el_tafs_terms.templ`, Line: 46, Col: 131}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/el_tafs_terms.templ`, Line: 46, Col: 131}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 			if templ_7745c5c3_Err != nil {
@@ -121,7 +121,7 @@ func TafsTermsEL() templ.Component {
 			var templ_7745c5c3_Var8 string
 			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostEL.money(TafsSoloMaxCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `el_tafs_terms.templ`, Line: 46, Col: 229}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/el_tafs_terms.templ`, Line: 46, Col: 229}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 			if templ_7745c5c3_Err != nil {
@@ -134,13 +134,13 @@ func TafsTermsEL() templ.Component {
 			var templ_7745c5c3_Var9 string
 			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostEL.number(TafsSoloMaxCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `el_tafs_terms.templ`, Line: 46, Col: 294}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/el_tafs_terms.templ`, Line: 46, Col: 294}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, ", είναι Solo με περισσότερες μονάδες και πωλούνται με τον ίδιο τρόπο. Πωλούνται επίσης στο kiff.dev, όπου η KIFF τα χρεώνει με ΦΠΑ, και η αλλαγή μεταξύ τους γίνεται με ακύρωση του ενός και επιλογή του άλλου. Οι μονάδες που περιλαμβάνονται σε έναν μήνα λήγουν στο τέλος του· τα πακέτα δεν λήγουν ποτέ.</p><p>Δεν υπάρχει δοκιμαστική περίοδος. Τη διαχείριση και την ακύρωση του Solo που αγοράζεται στην εφαρμογή τις κάνετε στις συνδρομές σας στην Apple ή στο Google Play, σύμφωνα με τους όρους του καταστήματος αυτού για την πληρωμή, την ανανέωση και τις επιστροφές χρημάτων. Ένα πρόγραμμα ισχύει έως το τέλος της περιόδου που πληρώσατε. Αν είστε καταναλωτής στην ΕΕ, μπορείτε να υπαναχωρήσετε εντός 14 ημερών από την αγορά. Λεπτομέρειες στο <a href=\"/el/terms#fees\">§8 των Όρων της KIFF</a>.</p></section><section id=\"liability\"><h2>7. Ευθύνη</h2><p>Το tafs παρέχεται «ως έχει» και «όπως είναι διαθέσιμο», με εξαίρεση τις εγγυήσεις των Όρων της KIFF (§10). Στον βαθμό που επιτρέπει ο νόμος, κανένα μέρος δεν ευθύνεται για έμμεσες ή αποθετικές ζημίες, και η συνολική ευθύνη κάθε μέρους περιορίζεται όπως ορίζει το <a href=\"/el/terms#liability\">§12 των Όρων της KIFF</a>. Τίποτα δεν περιορίζει ευθύνη που ο νόμος δεν επιτρέπει να περιοριστεί.</p></section><section id=\"termination\"><h2>8. Λήξη</h2><p>Μπορείτε να σταματήσετε οποιαδήποτε στιγμή: διαγράψτε τον λογαριασμό σας στην εφαρμογή, από Λογαριασμός → <em>Διαγραφή λογαριασμού</em>. Εξαγάγετε πρώτα τις συνομιλίες σας, από Λογαριασμός → Εξαγωγή των συνομιλιών μου. Μπορούμε να τερματίσουμε τη χρήση σας για ουσιώδη παράβαση που δεν διορθώθηκε εντός τριάντα ημερών από την ειδοποίηση, ή αμέσως για παραβίαση της Πολιτικής Αποδεκτής Χρήσης. Τα δικαιώματά σας να αποχωρήσετε και να πάρετε μαζί σας τα δεδομένα σας βρίσκονται στο <a href=\"/el/terms#term\">§9 των Όρων της KIFF</a>.</p></section><section id=\"governing-law\"><h2>9. Αλλαγές και εφαρμοστέο δίκαιο</h2><p>Αλλάζουμε τους όρους αυτούς όπως ορίζουν οι Όροι της KIFF για τους δικούς τους (§16). Διέπονται από το δίκαιο της Δημοκρατίας της Εσθονίας, και οι διαφορές υπάγονται στο Περιφερειακό Δικαστήριο Harju (Harju Maakohus) στο Ταλίν. Αν είστε καταναλωτής σε άλλο κράτος μέλος της ΕΕ, εξακολουθούν να ισχύουν οι υποχρεωτικοί κανόνες προστασίας του καταναλωτή της χώρας σας.</p></section><section id=\"contact\"><h2>10. Επικοινωνία</h2><p>Συμβατικά ερωτήματα: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Βοήθεια με την εφαρμογή: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Απόρρητο: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>· ο τρόπος με τον οποίο το tafs χειρίζεται τα προσωπικά δεδομένα περιγράφεται στην <a href=\"/el/tafs/privacy\">Πολιτική Απορρήτου του tafs</a>.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, ", είναι Solo με περισσότερες μονάδες και πωλούνται με τον ίδιο τρόπο. Πωλούνται επίσης στο kiff.dev, όπου η KIFF τα χρεώνει με ΦΠΑ, και η αλλαγή μεταξύ τους γίνεται με ακύρωση του ενός και επιλογή του άλλου. Οι μονάδες που περιλαμβάνονται σε έναν μήνα λήγουν στο τέλος του· τα πακέτα δεν λήγουν ποτέ. Το Solo και τα πακέτα μονάδων πωλούνται και στο kiff.dev, όπου τα χρεώνει η KIFF, με ΦΠΑ.</p><p>Δεν υπάρχει δοκιμαστική περίοδος. Τη διαχείριση και την ακύρωση του Solo που αγοράζεται στην εφαρμογή τις κάνετε στις συνδρομές σας στην Apple ή στο Google Play, σύμφωνα με τους όρους του καταστήματος αυτού για την πληρωμή, την ανανέωση και τις επιστροφές χρημάτων. Ένα πρόγραμμα ισχύει έως το τέλος της περιόδου που πληρώσατε. Αν είστε καταναλωτής στην ΕΕ, μπορείτε να υπαναχωρήσετε εντός 14 ημερών από την αγορά. Λεπτομέρειες στο <a href=\"/el/terms#fees\">§8 των Όρων της KIFF</a>.</p></section><section id=\"liability\"><h2>7. Ευθύνη</h2><p>Το tafs παρέχεται «ως έχει» και «όπως είναι διαθέσιμο», με εξαίρεση τις εγγυήσεις των Όρων της KIFF (§10). Στον βαθμό που επιτρέπει ο νόμος, κανένα μέρος δεν ευθύνεται για έμμεσες ή αποθετικές ζημίες, και η συνολική ευθύνη κάθε μέρους περιορίζεται όπως ορίζει το <a href=\"/el/terms#liability\">§12 των Όρων της KIFF</a>. Τίποτα δεν περιορίζει ευθύνη που ο νόμος δεν επιτρέπει να περιοριστεί.</p></section><section id=\"termination\"><h2>8. Λήξη</h2><p>Μπορείτε να σταματήσετε οποιαδήποτε στιγμή: διαγράψτε τον λογαριασμό σας στην εφαρμογή, από Λογαριασμός → <em>Διαγραφή λογαριασμού</em>. Εξαγάγετε πρώτα τις συνομιλίες σας, από Λογαριασμός → Εξαγωγή των συνομιλιών μου. Μπορούμε να τερματίσουμε τη χρήση σας για ουσιώδη παράβαση που δεν διορθώθηκε εντός τριάντα ημερών από την ειδοποίηση, ή αμέσως για παραβίαση της Πολιτικής Αποδεκτής Χρήσης. Τα δικαιώματά σας να αποχωρήσετε και να πάρετε μαζί σας τα δεδομένα σας βρίσκονται στο <a href=\"/el/terms#term\">§9 των Όρων της KIFF</a>.</p></section><section id=\"governing-law\"><h2>9. Αλλαγές και εφαρμοστέο δίκαιο</h2><p>Αλλάζουμε τους όρους αυτούς όπως ορίζουν οι Όροι της KIFF για τους δικούς τους (§16). Διέπονται από το δίκαιο της Δημοκρατίας της Εσθονίας, και οι διαφορές υπάγονται στο Περιφερειακό Δικαστήριο Harju (Harju Maakohus) στο Ταλίν. Αν είστε καταναλωτής σε άλλο κράτος μέλος της ΕΕ, εξακολουθούν να ισχύουν οι υποχρεωτικοί κανόνες προστασίας του καταναλωτή της χώρας σας.</p></section><section id=\"contact\"><h2>10. Επικοινωνία</h2><p>Συμβατικά ερωτήματα: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Βοήθεια με την εφαρμογή: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Απόρρητο: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>· ο τρόπος με τον οποίο το tafs χειρίζεται τα προσωπικά δεδομένα περιγράφεται στην <a href=\"/el/tafs/privacy\">Πολιτική Απορρήτου του tafs</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

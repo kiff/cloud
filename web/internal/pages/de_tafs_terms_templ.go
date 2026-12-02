@@ -54,7 +54,7 @@ func TafsTermsDE() templ.Component {
 			var templ_7745c5c3_Var3 string
 			templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(tafsDE.Cost.money(TafsSoloCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `de_tafs_terms.templ`, Line: 43, Col: 89}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/de_tafs_terms.templ`, Line: 43, Col: 89}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 			if templ_7745c5c3_Err != nil {
@@ -67,7 +67,7 @@ func TafsTermsDE() templ.Component {
 			var templ_7745c5c3_Var4 string
 			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(tafsDE.Cost.number(TafsSoloCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `de_tafs_terms.templ`, Line: 43, Col: 169}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/de_tafs_terms.templ`, Line: 43, Col: 169}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 			if templ_7745c5c3_Err != nil {
@@ -80,7 +80,7 @@ func TafsTermsDE() templ.Component {
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsDE.Cost.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `de_tafs_terms.templ`, Line: 43, Col: 446}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/de_tafs_terms.templ`, Line: 43, Col: 446}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {
@@ -93,7 +93,7 @@ func TafsTermsDE() templ.Component {
 			var templ_7745c5c3_Var6 string
 			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsDE.Cost.money(TafsSoloPlusCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `de_tafs_terms.templ`, Line: 44, Col: 60}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/de_tafs_terms.templ`, Line: 44, Col: 60}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 			if templ_7745c5c3_Err != nil {
@@ -106,7 +106,7 @@ func TafsTermsDE() templ.Component {
 			var templ_7745c5c3_Var7 string
 			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsDE.Cost.number(TafsSoloPlusCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `de_tafs_terms.templ`, Line: 44, Col: 118}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/de_tafs_terms.templ`, Line: 44, Col: 118}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 			if templ_7745c5c3_Err != nil {
@@ -119,7 +119,7 @@ func TafsTermsDE() templ.Component {
 			var templ_7745c5c3_Var8 string
 			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsDE.Cost.money(TafsSoloMaxCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `de_tafs_terms.templ`, Line: 44, Col: 194}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/de_tafs_terms.templ`, Line: 44, Col: 194}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 			if templ_7745c5c3_Err != nil {
@@ -132,13 +132,13 @@ func TafsTermsDE() templ.Component {
 			var templ_7745c5c3_Var9 string
 			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsDE.Cost.number(TafsSoloMaxCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `de_tafs_terms.templ`, Line: 44, Col: 251}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/de_tafs_terms.templ`, Line: 44, Col: 251}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " sind Solo mit mehr Credits, auf dieselbe Weise verkauft. Sie werden auch auf kiff.dev verkauft, wo KIFF sie inklusive Mehrwertsteuer abrechnet; ein Wechsel zwischen ihnen erfolgt dort, indem man den einen kündigt und den anderen wählt. Die in einem Monat enthaltenen Credits verfallen am Monatsende; Pakete verfallen nie.</p><p>Es gibt keine Testphase. In der App gekauftes Solo wird in deinen Apple-Abonnements oder Google-Play-Abonnements verwaltet und gekündigt, nach den Bedingungen des jeweiligen Stores für Zahlung, Verlängerung und Erstattungen. Ein Tarif läuft bis zum Ende des Zeitraums, den du bezahlt hast. Bist du Verbraucher in der EU, kannst du innerhalb von 14 Tagen nach dem Kauf widerrufen. <a href=\"/de/terms#fees\">KIFFs Nutzungsbedingungen, § 8</a> enthalten die Details.</p></section><section id=\"liability\"><h2>7. Haftung</h2><p>Abgesehen von den Gewährleistungen in KIFFs Nutzungsbedingungen (§ 10) wird tafs „wie besehen“ und „wie verfügbar“ bereitgestellt. Soweit das Gesetz es zulässt, haftet keine Partei für mittelbare Schäden oder Folgeschäden, und die Gesamthaftung jeder Partei ist so beschränkt, wie es <a href=\"/de/terms#liability\">KIFFs Nutzungsbedingungen, § 12</a> sagen. Nichts beschränkt eine Haftung, deren Beschränkung das Gesetz nicht zulässt.</p></section><section id=\"termination\"><h2>8. Beendigung</h2><p>Du kannst jederzeit aufhören: Lösche dein Konto in der App, unter Konto → <em>Konto löschen</em>. Exportiere vorher deine Chats, unter Konto → Meine Chats exportieren. Wir können deine Nutzung beenden wegen einer wesentlichen Vertragsverletzung, die nicht innerhalb von dreißig Tagen nach einer Mitteilung behoben wird, oder sofort bei einem Verstoß gegen die Richtlinie zur zulässigen Nutzung. Deine Rechte, zu gehen und deine Daten mitzunehmen, stehen in <a href=\"/de/terms#term\">KIFFs Nutzungsbedingungen, § 9</a>.</p></section><section id=\"governing-law\"><h2>9. Änderungen und anwendbares Recht</h2><p>Wir ändern diese Bedingungen so, wie KIFFs Nutzungsbedingungen es für ihre eigenen vorsehen (§ 16). Für sie gilt das Recht der Republik Estland, und Streitigkeiten gehen an das Gericht des Landkreises Harju in Tallinn. Bist du Verbraucher in einem anderen Mitgliedstaat der EU, gelten die zwingenden Verbraucherschutzvorschriften deines Heimatlandes weiter.</p></section><section id=\"contact\"><h2>10. Kontakt</h2><p>Fragen zum Vertrag: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Hilfe mit der App: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Datenschutz: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; wie tafs mit personenbezogenen Daten umgeht, steht in der <a href=\"/de/tafs/privacy\">tafs-Datenschutzerklärung</a>.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " sind Solo mit mehr Credits, auf dieselbe Weise verkauft. Sie werden auch auf kiff.dev verkauft, wo KIFF sie inklusive Mehrwertsteuer abrechnet; ein Wechsel zwischen ihnen erfolgt dort, indem man den einen kündigt und den anderen wählt. Die in einem Monat enthaltenen Credits verfallen am Monatsende; Pakete verfallen nie. Solo und Credit-Pakete werden auch auf kiff.dev verkauft, wo KIFF sie abrechnet, inklusive Mehrwertsteuer.</p><p>Es gibt keine Testphase. In der App gekauftes Solo wird in deinen Apple-Abonnements oder Google-Play-Abonnements verwaltet und gekündigt, nach den Bedingungen des jeweiligen Stores für Zahlung, Verlängerung und Erstattungen. Ein Tarif läuft bis zum Ende des Zeitraums, den du bezahlt hast. Bist du Verbraucher in der EU, kannst du innerhalb von 14 Tagen nach dem Kauf widerrufen. <a href=\"/de/terms#fees\">KIFFs Nutzungsbedingungen, § 8</a> enthalten die Details.</p></section><section id=\"liability\"><h2>7. Haftung</h2><p>Abgesehen von den Gewährleistungen in KIFFs Nutzungsbedingungen (§ 10) wird tafs „wie besehen“ und „wie verfügbar“ bereitgestellt. Soweit das Gesetz es zulässt, haftet keine Partei für mittelbare Schäden oder Folgeschäden, und die Gesamthaftung jeder Partei ist so beschränkt, wie es <a href=\"/de/terms#liability\">KIFFs Nutzungsbedingungen, § 12</a> sagen. Nichts beschränkt eine Haftung, deren Beschränkung das Gesetz nicht zulässt.</p></section><section id=\"termination\"><h2>8. Beendigung</h2><p>Du kannst jederzeit aufhören: Lösche dein Konto in der App, unter Konto → <em>Konto löschen</em>. Exportiere vorher deine Chats, unter Konto → Meine Chats exportieren. Wir können deine Nutzung beenden wegen einer wesentlichen Vertragsverletzung, die nicht innerhalb von dreißig Tagen nach einer Mitteilung behoben wird, oder sofort bei einem Verstoß gegen die Richtlinie zur zulässigen Nutzung. Deine Rechte, zu gehen und deine Daten mitzunehmen, stehen in <a href=\"/de/terms#term\">KIFFs Nutzungsbedingungen, § 9</a>.</p></section><section id=\"governing-law\"><h2>9. Änderungen und anwendbares Recht</h2><p>Wir ändern diese Bedingungen so, wie KIFFs Nutzungsbedingungen es für ihre eigenen vorsehen (§ 16). Für sie gilt das Recht der Republik Estland, und Streitigkeiten gehen an das Gericht des Landkreises Harju in Tallinn. Bist du Verbraucher in einem anderen Mitgliedstaat der EU, gelten die zwingenden Verbraucherschutzvorschriften deines Heimatlandes weiter.</p></section><section id=\"contact\"><h2>10. Kontakt</h2><p>Fragen zum Vertrag: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Hilfe mit der App: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Datenschutz: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; wie tafs mit personenbezogenen Daten umgeht, steht in der <a href=\"/de/tafs/privacy\">tafs-Datenschutzerklärung</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

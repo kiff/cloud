@@ -55,7 +55,7 @@ func TafsTermsZH() templ.Component {
 			var templ_7745c5c3_Var3 string
 			templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostZH.money(TafsSoloCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `zh_tafs_terms.templ`, Line: 44, Col: 73}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_terms.templ`, Line: 44, Col: 73}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 			if templ_7745c5c3_Err != nil {
@@ -68,7 +68,7 @@ func TafsTermsZH() templ.Component {
 			var templ_7745c5c3_Var4 string
 			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostZH.number(TafsSoloCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `zh_tafs_terms.templ`, Line: 44, Col: 134}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_terms.templ`, Line: 44, Col: 134}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 			if templ_7745c5c3_Err != nil {
@@ -81,7 +81,7 @@ func TafsTermsZH() templ.Component {
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostZH.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `zh_tafs_terms.templ`, Line: 44, Col: 376}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_terms.templ`, Line: 44, Col: 376}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {
@@ -94,7 +94,7 @@ func TafsTermsZH() templ.Component {
 			var templ_7745c5c3_Var6 string
 			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostZH.money(TafsSoloPlusCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `zh_tafs_terms.templ`, Line: 45, Col: 61}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_terms.templ`, Line: 45, Col: 61}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 			if templ_7745c5c3_Err != nil {
@@ -107,7 +107,7 @@ func TafsTermsZH() templ.Component {
 			var templ_7745c5c3_Var7 string
 			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostZH.number(TafsSoloPlusCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `zh_tafs_terms.templ`, Line: 45, Col: 116}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_terms.templ`, Line: 45, Col: 116}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 			if templ_7745c5c3_Err != nil {
@@ -120,7 +120,7 @@ func TafsTermsZH() templ.Component {
 			var templ_7745c5c3_Var8 string
 			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostZH.money(TafsSoloMaxCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `zh_tafs_terms.templ`, Line: 45, Col: 177}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_terms.templ`, Line: 45, Col: 177}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 			if templ_7745c5c3_Err != nil {
@@ -133,13 +133,13 @@ func TafsTermsZH() templ.Component {
 			var templ_7745c5c3_Var9 string
 			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostZH.number(TafsSoloMaxCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `zh_tafs_terms.templ`, Line: 45, Col: 225}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_terms.templ`, Line: 45, Col: 225}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " 點。兩者也在 kiff.dev 販售，由 KIFF 以含 VAT 的價格計費；若要在兩者之間變更，請取消其中一個再選擇另一個。兩者皆為點數更多的 Solo，以相同方式販售。當月包含的點數於月底到期；點數包永不到期。</p><p>沒有試用。於應用程式內購買的 Solo，在您的 Apple 或 Google Play 訂閱中管理與取消，依該商店有關付款、續訂與退款的條款。方案持續至您已付費期間結束。若您是歐盟消費者，您可於購買後 14 天內撤回。詳情見 <a href=\"/zh/terms#fees\">KIFF 條款，§8</a>。</p></section><section id=\"liability\"><h2>7. 責任</h2><p>除 KIFF 條款（§10）中的保證外，tafs 以「現狀」與「可得性」提供。在法律允許的範圍內，任一方均不對間接或衍生性損害負責，且各方的總責任依 <a href=\"/zh/terms#liability\">KIFF 條款，§12</a> 所述加以限制。任何內容均不限制法律不允許限制的責任。</p></section><section id=\"termination\"><h2>8. 終止</h2><p>您可隨時停止：在應用程式中刪除您的帳戶，於「帳戶」→ <em>刪除帳戶</em>。請先匯出您的對話，路徑為「帳戶」→「匯出我的對話」。若有重大違約且於通知後三十天內未改正，我們可終止您的使用；若違反可接受使用，則可立即終止。您離開並帶走資料的權利載於 <a href=\"/zh/terms#term\">KIFF 條款，§9</a>。</p></section><section id=\"governing-law\"><h2>9. 變更與準據法</h2><p>我們依 KIFF 條款對其自身所述的方式變更本條款（§16）。本條款受愛沙尼亞共和國法律管轄，爭議由塔林的哈留縣法院審理。若您是另一歐盟成員國的消費者，您所在國強制性的消費者保護規定仍然適用。</p></section><section id=\"contact\"><h2>10. 聯絡</h2><p>合約問題：<a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>。應用程式協助：<a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>。隱私：<a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>；tafs 如何處理個人資料，見 <a href=\"/zh/tafs/privacy\">tafs 隱私權政策</a>。</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " 點。兩者也在 kiff.dev 販售，由 KIFF 以含 VAT 的價格計費；若要在兩者之間變更，請取消其中一個再選擇另一個。兩者皆為點數更多的 Solo，以相同方式販售。當月包含的點數於月底到期；點數包永不到期。Solo 與額度包亦於 kiff.dev 販售，由 KIFF 含 VAT 計費。</p><p>沒有試用。於應用程式內購買的 Solo，在您的 Apple 或 Google Play 訂閱中管理與取消，依該商店有關付款、續訂與退款的條款。方案持續至您已付費期間結束。若您是歐盟消費者，您可於購買後 14 天內撤回。詳情見 <a href=\"/zh/terms#fees\">KIFF 條款，§8</a>。</p></section><section id=\"liability\"><h2>7. 責任</h2><p>除 KIFF 條款（§10）中的保證外，tafs 以「現狀」與「可得性」提供。在法律允許的範圍內，任一方均不對間接或衍生性損害負責，且各方的總責任依 <a href=\"/zh/terms#liability\">KIFF 條款，§12</a> 所述加以限制。任何內容均不限制法律不允許限制的責任。</p></section><section id=\"termination\"><h2>8. 終止</h2><p>您可隨時停止：在應用程式中刪除您的帳戶，於「帳戶」→ <em>刪除帳戶</em>。請先匯出您的對話，路徑為「帳戶」→「匯出我的對話」。若有重大違約且於通知後三十天內未改正，我們可終止您的使用；若違反可接受使用，則可立即終止。您離開並帶走資料的權利載於 <a href=\"/zh/terms#term\">KIFF 條款，§9</a>。</p></section><section id=\"governing-law\"><h2>9. 變更與準據法</h2><p>我們依 KIFF 條款對其自身所述的方式變更本條款（§16）。本條款受愛沙尼亞共和國法律管轄，爭議由塔林的哈留縣法院審理。若您是另一歐盟成員國的消費者，您所在國強制性的消費者保護規定仍然適用。</p></section><section id=\"contact\"><h2>10. 聯絡</h2><p>合約問題：<a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>。應用程式協助：<a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>。隱私：<a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>；tafs 如何處理個人資料，見 <a href=\"/zh/tafs/privacy\">tafs 隱私權政策</a>。</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
