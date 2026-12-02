@@ -109,6 +109,11 @@ func execIssuer(t *testing.T) *permit.Issuer {
 
 func execRig(t *testing.T, approval string) (*fakeExec, func(agent, method, path, body string) (int, string)) {
 	t.Helper()
+	return execRigPaused(t, approval, nil)
+}
+
+func execRigPaused(t *testing.T, approval string, paused func(context.Context) bool) (*fakeExec, func(agent, method, path, body string) (int, string)) {
+	t.Helper()
 	caseID := purchase.CaseIDFor(execTenant, execHolder)
 	now := time.Now()
 	row := purchase.Row{Case: purchase.Case{Tenant: execTenant, Agent: execAgent, CaseID: caseID, Version: 1, Currency: "EUR", Price: purchase.Price{Total: 250},
@@ -116,7 +121,7 @@ func execRig(t *testing.T, approval string) (*fakeExec, func(agent, method, path
 		Digest: "sha256:x", State: purchase.StateApproved, ValidUntil: now.Add(10 * time.Minute)}
 	store := &fakeExec{row: row, checkout: json.RawMessage(`{"lines":[],"total":"2.50","currency":"EUR"}`), approval: approval,
 		page: purchase.PayPage{Audience: "https://planque.test/mcp/" + execTenant + "/grt_1", URL: "https://shop.example/pay", Ref: "e7"}}
-	h := &PurchaseExec{Store: store, Settle: &fakeSettle{}, Permits: execIssuer(t)}
+	h := &PurchaseExec{Store: store, Settle: &fakeSettle{}, Permits: execIssuer(t), Tenants: purchase.ParseTenants(purchase.AllTenants), Paused: paused}
 	mux := http.NewServeMux()
 	h.Register(mux)
 	return store, func(agent, method, path, body string) (int, string) {
@@ -333,7 +338,7 @@ func TestEveryExecutionRouteIsTheCasesOwnAgents(t *testing.T) {
 		r = r.WithContext(auth.WithIdentity(r.Context(), auth.Identity{Tenant: execTenant, APIKey: true, AgentID: agent}))
 		w := httptest.NewRecorder()
 		mux := http.NewServeMux()
-		(&PurchaseExec{Store: store}).Register(mux)
+		(&PurchaseExec{Store: store, Tenants: purchase.ParseTenants(purchase.AllTenants)}).Register(mux)
 		mux.ServeHTTP(w, r)
 		return w.Body.String()
 	}
@@ -364,5 +369,25 @@ func TestAnotherAccountFindsNoPurchaseRoutesInATestPhase(t *testing.T) {
 	person := auth.Identity{Subject: "ada", Tenant: execTenant, Method: auth.MethodDeveloper, MemberRole: membership.RoleAdmin, Roles: membership.IdentityRoles(membership.RoleAdmin)}
 	if rr := do(t, m, person, http.MethodGet, "/v1/me/purchase-merchants", nil); rr.Code != http.StatusNotFound {
 		t.Errorf("merchant asks from another account: %d", rr.Code)
+	}
+}
+
+// With purchases switched off (or the switches unread), an approved case's
+// card and pay permits aren't minted: the money stops now, wherever
+// purchases are served.
+// Category: authority
+// Attack: a case approved before the switch went off, minting its card and pay while purchases are paused
+func TestNoPermitIsMintedWhilePurchasesArePaused(t *testing.T) {
+	paused := true
+	_, call := execRigPaused(t, "exc_owner", func(context.Context) bool { return paused })
+	if code, body := call(execAgent, "POST", "/lease", holderBody); code != http.StatusOK {
+		t.Fatalf("lease: %d %s", code, body)
+	}
+	if code, body := call(execAgent, "POST", "/card-permit", holderBody); code == http.StatusOK || !strings.Contains(body, "paused") {
+		t.Fatalf("a card permit while paused: %d %s", code, body)
+	}
+	paused = false
+	if code, body := call(execAgent, "POST", "/card-permit", holderBody); code != http.StatusOK {
+		t.Fatalf("a card permit, switched back on: %d %s", code, body)
 	}
 }

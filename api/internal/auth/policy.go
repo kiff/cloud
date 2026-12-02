@@ -411,8 +411,11 @@ var ReadOnlyKeyRules = []string{
 
 var RuntimeKeyRules = map[string]KeyScope{
 	// Who am I, and my own Card.
-	"GET /v1/me":       AnyRuntimeKey,
-	"GET /v1/me/card":  AgentKeyOnly,
+	"GET /v1/me":      AnyRuntimeKey,
+	"GET /v1/me/card": AgentKeyOnly,
+	// The kill switches, read by every caller (planque and tafs cloud with
+	// their keys); the read has no write.
+	"GET /v1/switches": AnyRuntimeKey,
 	"GET /v1/me/holds": AgentKeyOnly, // only the agent's own held calls
 	// An agent withdraws one of its own held calls when its run is
 	// cancelled; the handler checks the call is the agent's.
@@ -705,6 +708,10 @@ var DefaultRules = map[string]membership.Capability{
 	"POST /v1/keys":        membership.CapKeysManage,
 	"PATCH /v1/keys/{id}":  membership.CapKeysManage,
 	"DELETE /v1/keys/{id}": membership.CapKeysManage,
+
+	// The kill switches: every member reads them; only operators change one
+	// (the operator API).
+	"GET /v1/switches": membership.CapPersonal,
 
 	// A person's own things.
 	"POST /v1/auth/device/approve":           membership.CapPersonal,

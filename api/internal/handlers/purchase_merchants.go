@@ -30,8 +30,7 @@ type PurchaseMerchantStore interface {
 // no is simply not allowing it.
 type PurchaseMerchants struct {
 	Store PurchaseMerchantStore
-	// Tenants are the accounts purchases are on for (empty: every
-	// account); any other account has no merchant asks.
+	// Tenants are the accounts purchases are on for (purchase.Scope); any other account has no merchant asks.
 	Tenants purchase.Tenants
 }
 

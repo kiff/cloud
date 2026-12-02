@@ -71,6 +71,10 @@ jobs:
           bash scripts/deploy.sh --dry-run --git-sha=$sha > "$RUNNER_TEMP/command.txt"
           grep -q 'placeholder-DB_HOST' "$RUNNER_TEMP/command.txt"
           echo "the dry run reached its command: $(wc -l < "$RUNNER_TEMP/command.txt") lines"
+          # The rollback's command comes out and parses, and a --to that isn't a commit stops it.
+          INSTANCE_ID=placeholder bash scripts/rollback.sh --dry-run | bash -n
+          INSTANCE_ID=placeholder bash scripts/rollback.sh --plan --dry-run | bash -n
+          if INSTANCE_ID=placeholder bash scripts/rollback.sh --dry-run '--to=x;y' > /dev/null 2>&1; then echo "rollback took a --to that isn't a commit"; exit 1; fi
           # A missing value stops the deploy (exit 2) before anything is built.
           set +e
           ( unset DB_HOST; bash scripts/deploy.sh --dry-run --git-sha=$sha > /dev/null 2>&1 )
@@ -112,8 +116,38 @@ jobs:
           CONTRACT_LIVE_AGENTS: ${{ vars.CONTRACT_LIVE_AGENTS }}
         run: scripts/contract-pin.sh kiff/planque kiff/agents
 
+  # The deploy waits for this very commit's tests (test.yml, started by the same push) and goes only when they passed:
+  # a commit whose tests fail, are cancelled or never report is never deployed. It reads the run, nothing more.
+  tested:
+    if: github.event_name == 'push' && vars.KIFF_DEPLOY == 'on' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: test.yml passed on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          # 40 minutes at most: test.yml's jobs time out at 20, and a run can wait for a runner.
+          for _ in $(seq 1 80); do
+            state=$(gh api "repos/$REPO/actions/workflows/test.yml/runs?head_sha=$SHA&event=push&per_page=1" \
+              --jq '.workflow_runs[0] | "\(.status // "none") \(.conclusion // "none") \(.html_url // "")"' 2>/dev/null || echo "none none ")
+            read -r status conclusion url <<<"$state"
+            if [ "$status" = completed ]; then
+              if [ "$conclusion" = success ]; then echo "test.yml passed on $SHA: $url"; exit 0; fi
+              echo "::error::test.yml ended '$conclusion' on $SHA: nothing is deployed ($url)"; exit 1
+            fi
+            sleep 30
+          done
+          echo "::error::test.yml didn't finish on $SHA within 40 minutes: nothing is deployed"; exit 1
+
   deploy:
-    needs: dry-run
+    needs: [dry-run, tested]
     if: github.event_name == 'push' && vars.KIFF_DEPLOY == 'on' && github.ref == 'refs/heads/main'
     # One deploy at a time, in merge order: two overlapping would race the slot
     # swap on the box.
@@ -146,10 +180,12 @@ jobs:
       KIFF_DEMO_TENANT_ID: ${{ secrets.KIFF_DEMO_TENANT_ID }}
       KIFF_STUB_SUBJECTS: ${{ secrets.KIFF_STUB_SUBJECTS }}
       KIFF_APPLE_SANDBOX_TENANTS: ${{ secrets.KIFF_APPLE_SANDBOX_TENANTS }}
+      KIFF_APPLE_SANDBOX_ANY: ${{ vars.KIFF_APPLE_SANDBOX_ANY }}
       KIFF_GOOGLE_PACKAGE_NAME: ${{ vars.KIFF_GOOGLE_PACKAGE_NAME }}
       KIFF_GOOGLE_PUSH_AUDIENCE: ${{ vars.KIFF_GOOGLE_PUSH_AUDIENCE }}
       KIFF_GOOGLE_PUSH_SERVICE_ACCOUNT: ${{ secrets.KIFF_GOOGLE_PUSH_SERVICE_ACCOUNT }}
       KIFF_GOOGLE_TEST_TENANTS: ${{ secrets.KIFF_GOOGLE_TEST_TENANTS }}
+      KIFF_GOOGLE_SANDBOX_ANY: ${{ vars.KIFF_GOOGLE_SANDBOX_ANY }}
       # Signing in inside the tafs apps: the repository variable KIFF_APP_SIGNIN is "on", or "test" for the tenants in
       # the secret KIFF_APP_SIGNIN_TENANTS only; empty or anything else is off.
       KIFF_APP_SIGNIN: ${{ vars.KIFF_APP_SIGNIN }}
@@ -197,9 +233,9 @@ jobs:
       # K4's universal classes (the universal classes contract): the accounts on them, each "tenant@<RFC 3339 switch
       # time>" (unset or "-": none). Optional: unset changes nothing.
       KIFF_K4_UNIVERSAL: ${{ secrets.KIFF_K4_UNIVERSAL }}
-      # Purchases (Thune): off unless KIFF_PURCHASES=on. KIFF_PURCHASES_TENANTS (a secret: it names accounts) narrows
-      # them to these accounts, and in the test phase (KIFF_PURCHASES_LIVE not on) deploy.sh refuses purchases on
-      # without it. The issuing endpoints' secrets and the accounts' issuing accounts are fields of KIFF's one secret.
+      # Purchases (Thune): off unless KIFF_PURCHASES=on. KIFF_PURCHASES_TENANTS (a secret: it names accounts) names
+      # the accounts they're on for, or "all" (live phase only); deploy.sh refuses purchases on without it, in either
+      # phase. The issuing endpoints' secrets and the accounts' issuing accounts are fields of KIFF's one secret.
       KIFF_PURCHASES: ${{ vars.KIFF_PURCHASES }}
       KIFF_PURCHASES_LIVE: ${{ vars.KIFF_PURCHASES_LIVE }}
       KIFF_PURCHASES_TENANTS: ${{ secrets.KIFF_PURCHASES_TENANTS }}

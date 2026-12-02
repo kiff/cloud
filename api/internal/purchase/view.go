@@ -3,11 +3,14 @@ package purchase
 import (
 	"fmt"
 	"strings"
+
+	"github.com/kiff/cloud/api/internal/words"
 )
 
 // Approval is a held purchase as the apps draw it (contracts/purchase.json
 // approval.value): the case version, its digest, and every line in KIFF's
-// words. English until the words batch gives every language.
+// words, in the reader's language (words.PurchaseHold). The shop's and the
+// items' names, the amounts and the address are never translated.
 type Approval struct {
 	CaseID  string        `json:"case_id"`
 	Version int           `json:"version"`
@@ -43,11 +46,12 @@ type ApprovalWords struct {
 }
 
 // ApprovalExtra is what the held case's words need beyond the case: its
-// Card's name, and the statement name KIFF learned for its shop ("" before
-// a first settled order there).
+// Card's name, the statement name KIFF learned for its shop ("" before a
+// first settled order there), and the reader's language ("" is English).
 type ApprovalExtra struct {
 	CardName  string
 	Statement string
+	Lang      words.Lang
 }
 
 // WordsLine is one line of the open list.
@@ -65,49 +69,69 @@ func ApprovalOf(r Row) Approval { return ApprovalWith(r, ApprovalExtra{}) }
 // name and its shop's statement name when KIFF has them.
 func ApprovalWith(r Row, x ApprovalExtra) Approval {
 	c := r.Case
+	h := words.Of(x.Lang)
 	money := func(v int64) string { return Money(v, c.Currency) }
 	w := ApprovalWords{
-		Title:        "Buy from " + c.Merchant.Name,
+		Title:        h.HoldBuyFrom(c.Merchant.Name),
 		Subtitle:     c.Merchant.Site,
 		Total:        money(c.Price.Total),
-		TotalNote:    "With shipping and VAT, as the checkout shows it",
+		TotalNote:    h.HoldTotalNote,
 		Delivery:     addressLine(c.Delivery),
-		ShowMore:     "Show more",
-		ShowLess:     "Show less",
-		Grant:        fmt.Sprintf("A card for this purchase: up to %s, at this shop, used once.", money(c.Price.Max)),
-		BuysNow:      "It buys now. If the shop doesn't take it within 15 minutes, nothing is bought.",
-		NothingUntil: "Nothing is bought until you approve.",
-		Reason:       reasonFor(c.Mode),
-		Prompt:       fmt.Sprintf("Buy from %s · %s", c.Merchant.Name, money(c.Price.Total)),
-		BoughtFor:    fmt.Sprintf("Sold by %s, bought for you by tafs.", c.Merchant.Name),
-		Statement:    "The name on your statement isn't known yet.",
+		ShowMore:     h.HoldShowMore,
+		ShowLess:     h.HoldShowLess,
+		Grant:        h.HoldGrant(money(c.Price.Max)),
+		BuysNow:      h.HoldBuysNow,
+		NothingUntil: h.HoldNothingUntil,
+		Reason:       reasonFor(c.Mode, h),
+		Prompt:       h.HoldPrompt(c.Merchant.Name, money(c.Price.Total)),
+		BoughtFor:    h.HoldBoughtFor(c.Merchant.Name),
+		Statement:    h.HoldStatementUnknown,
 	}
 	if n := strings.TrimSpace(x.CardName); n != "" {
-		w.Card = fmt.Sprintf("Under your Card \"%s\".", n)
+		w.Card = h.HoldUnderCard(n)
 	}
 	if d := strings.TrimSpace(x.Statement); d != "" {
-		w.Statement = fmt.Sprintf("Your statement will show \"%s\".", d)
+		w.Statement = h.HoldStatement(d)
 	}
 	for _, l := range c.Lines {
 		w.Lines = append(w.Lines, WordsLine{Name: l.Name, Quantity: fmt.Sprintf("× %d", l.Quantity), Amount: money(l.Amount)})
 	}
 	if c.Price.Shipping > 0 {
-		w.Charges = append(w.Charges, WordsLine{Name: "Shipping", Amount: money(c.Price.Shipping)})
+		w.Charges = append(w.Charges, WordsLine{Name: h.HoldShipping, Amount: money(c.Price.Shipping)})
 	}
-	if c.Price.Tax > 0 {
-		w.Charges = append(w.Charges, WordsLine{Name: "Tax", Amount: money(c.Price.Tax)})
+	// Which one KIFF read from the figures, never the page's word alone: VAT in
+	// the total is shown, not added; VAT on top is added.
+	if c.Price.Tax > 0 && c.Price.TaxIncluded {
+		w.Charges = append(w.Charges, WordsLine{Name: h.HoldVATIncluded, Amount: money(c.Price.Tax)})
+	} else if c.Price.Tax > 0 {
+		w.Charges = append(w.Charges, WordsLine{Name: h.HoldVATOnTop, Amount: money(c.Price.Tax)})
 	}
 	if p := c.Price.Rule; p != nil {
-		w.PriceRule = fmt.Sprintf("It can go up to %s more for %s.", money(p.UpTo), strings.Join(p.For, " and "))
+		w.PriceRule = h.HoldPriceRule(money(p.UpTo), priceReasons(p.For, h))
 	}
 	return Approval{CaseID: c.CaseID, Version: c.Version, Digest: r.Digest, Words: w}
 }
 
-func reasonFor(mode string) string {
-	if mode == "within_limits" {
-		return "It's outside your Card's limits."
+// priceReasons are a price rule's reasons in the reader's words (the Card's
+// PriceReasons), joined by the language's "and"; a reason KIFF has no word
+// for is kept as the rule says it.
+func priceReasons(reasons []string, h *words.Words) string {
+	out := make([]string, 0, len(reasons))
+	for _, r := range reasons {
+		if w, ok := h.PriceReasons[r]; ok && w != "" {
+			out = append(out, w)
+			continue
+		}
+		out = append(out, r)
 	}
-	return "Your Card asks you each time."
+	return strings.Join(out, h.HoldAnd)
+}
+
+func reasonFor(mode string, h *words.Words) string {
+	if mode == "within_limits" {
+		return h.HoldReasonOutsideLimits
+	}
+	return h.HoldReasonAsksEachTime
 }
 
 // Money writes minor units in a currency, as the apps show amounts: the

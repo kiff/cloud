@@ -126,11 +126,40 @@ func TestATestPhaseThatNamesNoAccountHasNoPurchases(t *testing.T) {
 		"test phase, none named":      {map[string]string{envPurchases: "on"}, false, purchase.NoTestAccount},
 		"test phase, a blank list":    {map[string]string{envPurchases: "on", envPurchaseTenants: " , "}, false, purchase.NoTestAccount},
 		"test phase, one named":       {map[string]string{envPurchases: "on", envPurchaseTenants: "t_test"}, true, ""},
-		"live phase, none named":      {map[string]string{envPurchases: "on", envPurchasesLive: "on"}, true, ""},
+		"live phase, none named":      {map[string]string{envPurchases: "on", envPurchasesLive: "on"}, false, purchase.NoLiveAccount},
+		"live phase, all":             {map[string]string{envPurchases: "on", envPurchasesLive: "on", envPurchaseTenants: "all"}, true, ""},
+		"test phase, all":             {map[string]string{envPurchases: "on", envPurchaseTenants: "all"}, false, purchase.NoAllInTest},
 		"a list without purchases on": {map[string]string{envPurchaseTenants: "t_test"}, false, ""},
 	} {
 		if on, off := purchasesOn(env(c.vars)); on != c.on || off != c.off {
 			t.Errorf("%s: on %v, off %q", name, on, off)
+		}
+	}
+}
+
+// Card fill is on only with KIFF_PURCHASE_CARD_FILL=test while purchases run in the test phase. In the live phase it's
+// refused, whatever the variable says, and an ERROR says why: a card number reaches a worker's browser only for a test
+// card.
+func TestCardFillIsForTheTestPhaseOnly(t *testing.T) {
+	for name, c := range map[string]struct {
+		live  bool
+		vars  map[string]string
+		on    bool
+		error bool
+	}{
+		"test phase, unset":         {false, map[string]string{}, false, false},
+		"test phase, test":          {false, map[string]string{envPurchaseCardFill: "test"}, true, false},
+		"test phase, another value": {false, map[string]string{envPurchaseCardFill: "on"}, false, false},
+		"live phase, unset":         {true, map[string]string{}, false, false},
+		"live phase, test":          {true, map[string]string{envPurchaseCardFill: "test"}, false, true},
+	} {
+		var log bytes.Buffer
+		logger := slog.New(slog.NewTextHandler(&log, nil))
+		if on := cardFill(c.live, func(k string) string { return c.vars[k] }, logger); on != c.on {
+			t.Errorf("%s: card fill %v", name, on)
+		}
+		if got := strings.Contains(log.String(), "level=ERROR") && strings.Contains(log.String(), "card fill was refused"); got != c.error {
+			t.Errorf("%s: an ERROR %v:\n%s", name, got, log.String())
 		}
 	}
 }

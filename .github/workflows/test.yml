@@ -57,7 +57,9 @@ jobs:
           cache-dependency-path: ${{ matrix.app }}/go.sum
       - run: go vet ./...
       - run: ${{ matrix.test }}
-      - run: go test -count=1 -timeout 600s ./...
+      # Every module under -race with Postgres: the one place the tests run in CI
+      # (scripts/check.sh vets and builds the published tree, and leaves the tests here).
+      - run: go test -race -count=1 -timeout 600s ./...
         env:
           KIFF_TEST_POSTGRES_URL: postgres://postgres:test@localhost:5432/postgres?sslmode=disable
       # The end-to-end test: the API and the gateway as the binaries they

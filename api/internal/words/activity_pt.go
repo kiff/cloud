@@ -20,10 +20,10 @@ func init() {
 		ExtraRoomBy:    func(by string) string { return "Margem extra dada " + by },
 		RefusedBy:      func(by string) string { return "Recusada " + by },
 
-		AllowedByCard:    "Permitida pela sua Card",
+		AllowedByCard:    "Permitida pelo seu Card",
 		ApprovedBy:       func(by string) string { return "Aprovada " + by },
 		ApprovedThenDone: func(by string) string { return "Aprovada " + by + " e depois concluída" },
-		DoneWithinCard:   "Concluído, dentro da sua Card",
+		DoneWithinCard:   "Concluído, dentro do seu Card",
 		ConnectionRefused: func(w string) string {
 			return "Não enviado: a ligação recusou-a antes do envio" + why(w) + ". Continua a contar para os limites de hoje até o KIFF poder confirmar que nada foi feito."
 		},
@@ -34,6 +34,13 @@ func init() {
 			return allowed + ", mas não foi possível enviá-la: nada chegou à ferramenta" + why(w)
 		},
 		Sending: func(allowed string) string { return allowed + ", e enviada: à espera da resposta da ferramenta" },
+		PaySending: func(allowed string) string {
+			return allowed + ", e enviada para pagamento: à espera de que a loja confirme a encomenda"
+		},
+		PayUnknown: func(allowed string) string {
+			return allowed + ", e enviada para pagamento, mas o resultado não é conhecido: o cartão pode ter sido cobrado, por isso verifique a encomenda na loja e o cartão antes de pagar de novo"
+		},
+		NotBought: "Não comprado: a loja não confirmou a encomenda.",
 		AnswerLost: func(allowed string) string {
 			return allowed + ", e enviada, mas a resposta da ferramenta perdeu-se: verifique os registos da própria ferramenta"
 		},

@@ -422,6 +422,10 @@ type Card struct {
 	Environment string `json:"environment,omitempty"`
 	// Title is the Card's name for people, when it has one.
 	Title string `json:"title,omitempty"`
+	// Lines are the Card as its owner signed it, in KIFF's own words: what
+	// it opens, its purchase rule, its totals. Its limits alone don't say
+	// all of it (a purchase rule isn't a limit).
+	Lines []string `json:"lines,omitempty"`
 }
 
 // CardGrant is an action a Card allows, with its per-call limits.

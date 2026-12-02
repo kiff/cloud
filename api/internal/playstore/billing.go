@@ -30,7 +30,7 @@ var ErrPending = errors.New("playstore: the purchase is pending payment")
 func GooglePlay(catalog packs.Catalog) appstore.Store {
 	return appstore.Store{Name: "google", Billing: tenant.BillingGoogle, PackSource: packs.SourceGoogle,
 		MetaSubscription: MetaPurchaseToken, MetaExpiresAt: MetaExpiresAt,
-		SoloProduct: catalog.Solo.GoogleProduct, PackProduct: catalog.ByGoogleProduct}
+		SoloProduct: catalog.Solo.GoogleProduct, PackProduct: catalog.ByGoogleProduct, TierProduct: catalog.TierByGoogleProduct}
 }
 
 // API is the Play Developer API calls KIFF makes; *Client in production.
@@ -91,8 +91,10 @@ func (b *Billing) Purchased(ctx context.Context, product, token string, c appsto
 	if product == "" || token == "" {
 		return Outcome{}, ErrNoPurchase
 	}
+	_, tier := b.catalog.TierByGoogleProduct(product)
 	switch {
-	case product == b.catalog.Solo.GoogleProduct:
+	case product == b.catalog.Solo.GoogleProduct || tier:
+		// Solo's subscription, at any tier: the processor says whether a tier is sold.
 		sub, err := b.api.Subscription(ctx, token)
 		if err != nil {
 			return Outcome{}, err

@@ -180,6 +180,7 @@ var cloudMetaPruned = []pruneStep{
 // cloudMetaKeptOnPrune stay, with the reason.
 var cloudMetaKeptOnPrune = map[string]string{
 	"schemas_applied":                "not an account's: the hash of each store's schema last applied (pgschema)",
+	"switches":                       "not an account's: the kill switches, platform-wide (switches)",
 	"tenants":                        "the account itself",
 	"app_terms_consents":             "evidence: the terms each person agreed to at sign-in, kept while the account is",
 	"signin_settings":                "a person's own setting (code sign-in), kept while they have a sign-in",
@@ -212,6 +213,7 @@ var cloudMetaKeptOnPrune = map[string]string{
 	"billing_customers":              "billing",
 	"task_packs":                     "billing: the packs bought",
 	"apple_accounts":                 "billing: the account's App Store token",
+	"apple_test_grants":              "billing: the account's App Store sandbox test grant, once per account",
 	"google_purchases":               "billing: the account's Google Play purchases",
 	"task_pack_draws":                "billing: what each pack paid for; goes with its pack",
 	"credit_packs":                   "billing: the packs of credits bought, which never expire",

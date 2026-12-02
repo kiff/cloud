@@ -6,6 +6,8 @@ import (
 	"reflect"
 	"sort"
 	"testing"
+
+	"github.com/kiff/cloud/api/internal/words"
 )
 
 // The apps' lines add up to the total, and every line is KIFF's.
@@ -76,5 +78,46 @@ func TestTheApprovalSaysWhoSellsTheCardAndTheStatement(t *testing.T) {
 		if string(got[k]) != string(doc.Approval.Value.Words[k]) {
 			t.Errorf("%s: %s, the contract's %s", k, got[k], doc.Approval.Value.Words[k])
 		}
+	}
+}
+
+// The sheet is in the reader's language, every line of it, while the shop's
+// and the items' names, the amounts and the address stay as they are.
+func TestTheApprovalIsInTheReadersLanguage(t *testing.T) {
+	c, digest := contractCase(t)
+	en := ApprovalOf(Row{Case: c, Digest: digest}).Words
+	fr := ApprovalWith(Row{Case: c, Digest: digest}, ApprovalExtra{Lang: "fr", CardName: "Fournitures", Statement: "PAPETERIE LUMIERE LYON"}).Words
+	if fr.Title != "Acheter chez Papeterie Lumière" || fr.Prompt != "Acheter chez Papeterie Lumière · €84.20" ||
+		fr.Grant != "Une carte pour cet achat : jusqu'à €86.20, dans cette boutique, utilisée une seule fois." ||
+		fr.PriceRule != "Le prix peut augmenter de €2.00 au plus pour la livraison." ||
+		fr.Card != "Avec votre Card « Fournitures »." || fr.Statement != "Votre relevé affichera « PAPETERIE LUMIERE LYON »." ||
+		fr.Charges[0].Name != "Livraison" || fr.NothingUntil != "Rien n'est acheté tant que vous n'approuvez pas." {
+		t.Fatalf("French: %+v", fr)
+	}
+	if fr.Total != en.Total || fr.Delivery != en.Delivery || fr.Subtitle != en.Subtitle || !reflect.DeepEqual(fr.Lines, en.Lines) {
+		t.Fatalf("names, amounts or the address changed with the language: %+v vs %+v", fr, en)
+	}
+	// Every worded line differs from English in each of the other seven, so none is left untranslated.
+	for _, lang := range []string{"de", "fr", "es", "it", "pt", "nl", "pl"} {
+		w := ApprovalWith(Row{Case: c, Digest: digest}, ApprovalExtra{Lang: words.Lang(lang), CardName: "X", Statement: "Y"}).Words
+		for name, pair := range map[string][2]string{
+			"title": {w.Title, en.Title}, "total note": {w.TotalNote, en.TotalNote}, "grant": {w.Grant, en.Grant},
+			"buys now": {w.BuysNow, en.BuysNow}, "nothing until": {w.NothingUntil, en.NothingUntil}, "reason": {w.Reason, en.Reason},
+			"bought for": {w.BoughtFor, en.BoughtFor}, "show more": {w.ShowMore, en.ShowMore}, "shipping": {w.Charges[0].Name, en.Charges[0].Name},
+		} {
+			if pair[0] == pair[1] {
+				t.Errorf("%s: %s is still in English: %q", lang, name, pair[0])
+			}
+		}
+	}
+	// A VAT line is in the reader's language too, included or on top.
+	vat := c
+	vat.Price.Tax, vat.Price.TaxIncluded = 42, true
+	if got := ApprovalWith(Row{Case: vat, Digest: digest}, ApprovalExtra{Lang: "de"}).Words.Charges; got[len(got)-1].Name != "inkl. MwSt." {
+		t.Fatalf("German VAT included: %+v", got)
+	}
+	vat.Price.TaxIncluded = false
+	if got := ApprovalWith(Row{Case: vat, Digest: digest}, ApprovalExtra{Lang: "pl"}).Words.Charges; got[len(got)-1].Name != "+ podatek VAT" {
+		t.Fatalf("Polish VAT on top: %+v", got)
 	}
 }

@@ -89,12 +89,14 @@ type Line struct {
 // Price is the checkout's total and the rule the Card allows on it. Max is
 // what is reserved and what the card's cap is.
 type Price struct {
-	Lines    int64      `json:"lines"`
-	Shipping int64      `json:"shipping"`
-	Tax      int64      `json:"tax"`
-	Total    int64      `json:"total"`
-	Rule     *PriceRule `json:"rule"`
-	Max      int64      `json:"max"`
+	Lines    int64 `json:"lines"`
+	Shipping int64 `json:"shipping"`
+	Tax      int64 `json:"tax"`
+	// TaxIncluded: the tax is in Total (VAT included), not added to it.
+	TaxIncluded bool       `json:"tax_included,omitempty"`
+	Total       int64      `json:"total"`
+	Rule        *PriceRule `json:"rule"`
+	Max         int64      `json:"max"`
 }
 
 // PriceRule is how much more the total may be, and for what, without a new
@@ -185,7 +187,11 @@ func (c Case) Check() error {
 		sum += l.Amount
 	}
 	p := c.Price
-	if p.Lines != sum || p.Shipping < 0 || p.Tax < 0 || p.Total != p.Lines+p.Shipping+p.Tax || p.Total <= 0 {
+	made := p.Lines + p.Shipping + p.Tax
+	if p.TaxIncluded {
+		made = p.Lines + p.Shipping
+	}
+	if p.Lines != sum || p.Shipping < 0 || p.Tax < 0 || (p.TaxIncluded && p.Tax == 0) || p.Total != made || p.Total <= 0 {
 		return bad("the total isn't its lines, shipping and tax")
 	}
 	upTo := int64(0)

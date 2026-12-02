@@ -25,6 +25,9 @@ func shownCard(shown map[string]any) cardwords.Card {
 			gr.Opens = append(gr.Opens, cardwords.Opening{Class: jsonStr(o["class"]), Argument: jsonStr(o["argument"]), Value: jsonStr(o["value"])})
 		}
 		gr.Purchase = shownPurchase(g["purchase"])
+		if r, ok := g["resources"].(map[string]any); ok {
+			gr.Resources = &cardwords.Resources{Parameter: jsonStr(r["parameter"]), Values: jsonStrings(r["values"])}
+		}
 		c.Grants = append(c.Grants, gr)
 	}
 	for _, a := range jsonObjects(shown["aggregates"]) {
@@ -90,6 +93,24 @@ func withLines(cards []map[string]any, w *words.Words) {
 	}
 }
 
+// withInForceLines puts "lines" on a Card in force (mandateView), read as
+// its JSON reads, the way a draft's Card is: the view holds typed values, and
+// the words read the shape the owner's apps receive.
+func withInForceLines(v map[string]any, w *words.Words) {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return
+	}
+	var shown map[string]any
+	if json.Unmarshal(b, &shown) != nil {
+		return
+	}
+	withOwnLines(shown, w)
+	if lines, ok := shown["lines"]; ok {
+		v["lines"] = lines
+	}
+}
+
 // withOwnLines puts "lines" on one Card's terms, read on their own.
 func withOwnLines(shown map[string]any, w *words.Words) {
 	c := shownCard(shown)
@@ -127,4 +148,27 @@ func jsonInt(v any) int64 {
 		}
 	}
 	return 0
+}
+
+// wordCard words a Card: cardwords.Lines, a variable only so a test can make
+// a Card KIFF's validation lets through unwordable, and see the draft refused.
+var wordCard = cardwords.Lines
+
+// unworded is why a Card as submitted can't be worded in one of KIFF's
+// languages ("KIFF has no words in de for …"), or "" when every language
+// words it. Each language is tried, not only the draft's: the owner may read
+// the Card in another.
+func unworded(card json.RawMessage) string {
+	var shown map[string]any
+	// A lock fails closed: a Card it can't read is one no owner could read either.
+	if err := json.Unmarshal(card, &shown); err != nil || shown == nil {
+		return "KIFF can't read this Card to word it, so no owner could read it before signing"
+	}
+	c := shownCard(shown)
+	for _, l := range words.All {
+		if _, err := wordCard(c, cardwords.Alike(c.Grants), words.Of(l)); err != nil {
+			return "KIFF can't word this Card in " + string(l) + ", so no owner could read it before signing: " + err.Error()
+		}
+	}
+	return ""
 }

@@ -199,6 +199,13 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 				}
 			}
 		}
+		// The owner signs the Card's lines, and every app draws them: a Card
+		// KIFF can't word in each of its languages (an opening of a class with
+		// no words, a scope with no values) is refused here, naming what, never
+		// stored to be shown with no lines and signed unread.
+		if why := unworded(c); why != "" {
+			return draftPlan{}, http.StatusBadRequest, "card " + strconv.Itoa(i) + ": " + why
+		}
 		if m.Subject != agentID || len(m.HolderList()) != 1 {
 			return draftPlan{}, http.StatusBadRequest, "card " + strconv.Itoa(i) + ": a draft's Cards are held by its agent alone"
 		}
@@ -235,6 +242,28 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 		}
 		plan.cards = append(plan.cards, m)
 	}
+	// One Card that buys per agent, counted as the agent would hold them after
+	// this draft: the draft's Cards that buy, plus its Cards in force that buy
+	// and that the draft neither revises (names) nor retires (retireRest).
+	// Two would split the owner's room and rules in two: a draft changes the
+	// Card that buys under its own id, never adds a second.
+	var buying []string
+	for _, m := range plan.cards {
+		if buys(m) {
+			buying = append(buying, m.ID)
+		}
+	}
+	for _, id := range slices.Sorted(maps.Keys(held)) {
+		cur := held[id]
+		if seen[id] || !cur.Active(now) || !buys(cur) || (retireRest && len(cur.HolderList()) == 1) {
+			continue
+		}
+		buying = append(buying, id)
+	}
+	if len(buying) > 1 {
+		return draftPlan{}, http.StatusConflict, "this agent would hold " + strconv.Itoa(len(buying)) + " Cards that buy (" + strings.Join(buying, ", ") +
+			"): one Card buys for an agent, so change the one in force under its own id, never add a second"
+	}
 	if retireRest {
 		for _, id := range slices.Sorted(maps.Keys(held)) {
 			if m := held[id]; seen[id] || len(m.HolderList()) != 1 || !m.Active(now) {
@@ -248,6 +277,11 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 		}
 	}
 	return plan, 0, ""
+}
+
+// buys says a Card has a purchase rule on one of its grants.
+func buys(m mandate.Mandate) bool {
+	return slices.ContainsFunc(m.Grants, func(g mandate.Grant) bool { return g.Purchase != nil })
 }
 
 // lifetimeCapOnWrite says why a draft's Card can't count a write over its

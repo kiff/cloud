@@ -16,7 +16,7 @@ func init() {
 			if n == 1 {
 				return "1 chamada"
 			}
-			return strconv.FormatInt(n, 10) + " chamadas"
+			return pt.Count(n) + " chamadas"
 		},
 		WindowAmount: map[string]string{"calendar_day": "no total por dia", "rolling_24h": "em qualquer período de 24 horas",
 			"rolling_1h": "em qualquer período de uma hora", "rolling_7d": "em qualquer período de 7 dias", "lifetime": "no total"},
@@ -30,20 +30,20 @@ func init() {
 			return limit + ": esta seria a " + ordinal + " para " + value
 		},
 		OverCalls: func(limit int64, ordinal string) string {
-			return "Acima do seu limite de " + strconv.FormatInt(limit, 10) + " chamadas: esta seria a " + ordinal
+			return "Acima do seu limite de " + pt.Count(limit) + " chamadas: esta seria a " + ordinal
 		},
 		OverForOneCall:  func(amount, limit string) string { return amount + " ultrapassa o limite de " + limit + " por chamada" },
 		OverTheTotal:    func(amount, limit string) string { return amount + " ultrapassaria o total de " + limit },
-		OutsideCard:     "Fora da Card",
-		OverActionLimit: "Acima do limite da Card para uma ação",
-		OverCardTotal:   "Acima do total da Card",
-		NotCardResource: "Não é um dos recursos da Card",
+		OutsideCard:     "Fora do Card",
+		OverActionLimit: "Acima do limite do Card para uma ação",
+		OverCardTotal:   "Acima do total do Card",
+		NotCardResource: "Não é um dos recursos do Card",
 
 		PendingCalls: func(calls int) string {
 			if calls == 1 {
 				return "1 delas é uma chamada que a ferramenta recusou. Conta até o KIFF poder confirmar que nada aconteceu."
 			}
-			return strconv.Itoa(calls) + " delas são chamadas que a ferramenta recusou. Contam até o KIFF poder confirmar que nada aconteceu."
+			return pt.Count(int64(calls)) + " delas são chamadas que a ferramenta recusou. Contam até o KIFF poder confirmar que nada aconteceu."
 		},
 		PendingNoUnit: func(calls int) string {
 			return "Uma parte vem de " + ptRefused(calls) + ". Conta até o KIFF poder confirmar que nada se moveu."
@@ -53,11 +53,13 @@ func init() {
 		},
 
 		CardOf:            func(label string) string { return "Card de " + label },
-		TafCard:           "A Card do taf",
+		TafCard:           "O Card do taf",
 		OpensMoney:        "Pode movimentar dinheiro",
 		OpensDelete:       "Pode eliminar",
 		OpensIrreversible: "Pode fazer o que não pode ser desfeito",
 		OnlyWhen:          func(arg, value string) string { return "só se " + arg + " for " + value + "" },
+		OnlyTo:            func(list string) string { return "só para: " + list },
+		OnlyOneOf:         func(arg, list string) string { return "só se " + arg + " for um destes: " + list },
 		BuysAsks:          "Compras: pergunta-lhe sempre",
 		BuysWithin:        "Compra dentro destes limites sem lhe perguntar",
 		PerPurchase:       func(amount string) string { return "até " + amount + " por compra" },
@@ -66,13 +68,13 @@ func init() {
 			if n == 1 {
 				return "1 compra por dia"
 			}
-			return "" + strconv.FormatInt(n, 10) + " compras por dia"
+			return "" + pt.Count(n) + " compras por dia"
 		},
 		PurchasesAnHour: func(n int64) string {
 			if n == 1 {
 				return "1 compra em qualquer período de uma hora"
 			}
-			return "" + strconv.FormatInt(n, 10) + " compras em qualquer período de uma hora"
+			return "" + pt.Count(n) + " compras em qualquer período de uma hora"
 		},
 		AtShops: func(list string) string { return "só estes tipos de loja: " + list + "" },
 		PriceUpTo: func(amount, reasons string) string {
@@ -87,5 +89,5 @@ func ptRefused(n int) string {
 	if n == 1 {
 		return "1 chamada que a ferramenta recusou"
 	}
-	return strconv.Itoa(n) + " chamadas que a ferramenta recusou"
+	return pt.Count(int64(n)) + " chamadas que a ferramenta recusou"
 }

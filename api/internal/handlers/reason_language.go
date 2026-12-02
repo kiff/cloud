@@ -86,6 +86,7 @@ var callReasons = []string{
 	reasonInvoiceClientSetByAgent,
 	reasonHalted,
 	reasonHaltUnavailable,
+	reasonPurchasesPaused,
 }
 
 // callReasonIn is why a call wasn't sent, in lang: the first of its

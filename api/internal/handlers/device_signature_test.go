@@ -243,3 +243,46 @@ func TestEachDeviceSignatureAnswerIsLoggedWithoutTheSignatureOrGrant(t *testing.
 		t.Fatalf("the grant or the signature was logged: %s", logs.String())
 	}
 }
+
+// Invariant: a signed write by any method another service takes (POST, PUT, PATCH, DELETE) is answered; a read is never
+// Category: authority
+// Attack: tafs cloud's door settings are a signed PATCH; KIFF answered every PATCH 400 invalid_request, so turning a door's
+// proven senders on failed on every phone, after the fingerprint. A GET asked as signed would make a read look approved
+// Refused: GET and HEAD are 400 invalid_request; the four writes, signed by this phone over this request, are signed
+func TestEveryWriteMethodIsAskedAndNoRead(t *testing.T) {
+	t.Parallel()
+	mux := http.NewServeMux()
+	handlers.NewDeviceSignatureHandler(nil).Register(mux)
+	policed := auth.DefaultRoutePolicy().Wrap(mux)
+	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	der, _ := x509.MarshalPKIXPublicKey(&key.PublicKey)
+	id := auth.Identity{Subject: "user-abc", Tenant: "tenant-1", Method: auth.MethodDeveloper, MemberRole: membership.RoleAdmin,
+		DeviceKey: der, DeviceSessionID: "sess-phone"}
+	body := []byte(`{"proven_senders":true}`)
+	sum := sha256.Sum256(body)
+	ask := func(method string, at time.Time) (int, string) {
+		path := "/v1/tafs/taf-1/doors/door-1"
+		ts := at.UTC().Format(time.RFC3339)
+		digest := sha256.Sum256(auth.RequestMessage("tenant-1", method, path, body, ts))
+		sig, err := ecdsa.SignASN1(rand.Reader, key, digest[:])
+		if err != nil {
+			t.Fatal(err)
+		}
+		b, _ := json.Marshal(map[string]string{"method": method, "uri": path, "body_sha256": hex.EncodeToString(sum[:]),
+			"signature": "t=" + ts + ",v1=" + base64.StdEncoding.EncodeToString(sig)})
+		rec := httptest.NewRecorder()
+		withFakeIdentity(policed, id).ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/v1/me/device-signature", bytes.NewReader(b)))
+		return rec.Code, rec.Body.String()
+	}
+	now := time.Now()
+	for i, m := range []string{http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete} {
+		if code, raw := ask(m, now.Add(time.Duration(i)*time.Second)); code != http.StatusOK || !strings.Contains(raw, `"signed":true`) {
+			t.Errorf("a signed %s: %d %s", m, code, raw)
+		}
+	}
+	for i, m := range []string{http.MethodGet, http.MethodHead, "patch"} {
+		if code, raw := ask(m, now.Add(time.Duration(10+i)*time.Second)); code != http.StatusBadRequest || !strings.Contains(raw, "invalid_request") {
+			t.Errorf("a signed %s: %d %s", m, code, raw)
+		}
+	}
+}

@@ -43,6 +43,9 @@ type MandatesHandler struct {
 	// purchaseHolds reads the purchase case a hold was opened for, so the
 	// owner's answer signs that case's purchase line. Nil: no purchases.
 	purchaseHolds purchaseHolds
+	// purchaseAvailable refuses a Card with a purchase rule for an account
+	// Cards that buy aren't available to. Nil: not checked.
+	purchaseAvailable PurchaseAvailability
 	// appBaseURL is KIFF's app (https://app.kiff.dev), for the page a held
 	// call is answered on; "" gives the path alone.
 	appBaseURL string
@@ -139,6 +142,12 @@ type purchaseHolds interface {
 // WithMandatesPurchaseHolds binds a purchase hold's answer to its case.
 func WithMandatesPurchaseHolds(p purchaseHolds) MandatesOption {
 	return func(h *MandatesHandler) { h.purchaseHolds = p }
+}
+
+// WithMandatesPurchaseCountry refuses a Card with a purchase rule, at draft
+// and at submit, for an account Cards that buy aren't available to.
+func WithMandatesPurchaseCountry(available PurchaseAvailability) MandatesOption {
+	return func(h *MandatesHandler) { h.purchaseAvailable = available }
 }
 
 func WithMandatesAlerts(n alert.Notifier) MandatesOption {
@@ -622,6 +631,24 @@ func (h *MandatesHandler) issue(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, status, map[string]string{"error": msg})
 		return
 	}
+	// One Card that buys per agent, issued directly too: a second one beside
+	// the one in force is refused; the one in force is reissued under its id.
+	if buys(m) {
+		existing, err := h.store.List(r.Context(), tenantID)
+		if err != nil {
+			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the Cards in force couldn't be read; try again"})
+			return
+		}
+		now := h.now()
+		for _, cur := range existing {
+			if cur.ID == m.ID || !cur.Active(now) || !buys(cur) || !slices.ContainsFunc(m.HolderList(), func(a string) bool { return slices.Contains(cur.HolderList(), a) }) {
+				continue
+			}
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "this agent already has a Card that buys (" + cur.ID +
+				"): one Card buys for an agent, so change that one under its own id, or revoke it first, never add a second"})
+			return
+		}
+	}
 	// Inside an approval window (kiff/tafs#494), a tap issues or reissues
 	// Cards only for the taf whose step opened the window (window_scope),
 	// and a reissue only if it widens nothing (the widening rule).
@@ -694,6 +721,27 @@ func (h *MandatesHandler) prepareCard(r *http.Request, tenantID string, body man
 	m, err := toMandate(body, tenantID)
 	if err != nil {
 		return mandate.Mandate{}, http.StatusBadRequest, err.Error()
+	}
+	// Only for a business in a country Cards that buy are offered in: never a
+	// Card that could buy for one outside them, however it's made (a draft,
+	// its submit, or a Card issued directly).
+	if h.purchaseAvailable != nil {
+		for _, g := range m.Grants {
+			if g.Purchase == nil {
+				continue
+			}
+			a, err := h.purchaseAvailable(r.Context(), tenantID)
+			if err != nil {
+				return mandate.Mandate{}, http.StatusServiceUnavailable, "KIFF couldn't read where this business is; try again"
+			}
+			// The business's country, not served or not known yet: purchases off
+			// for the account, or no connected account, are refused where a
+			// purchase starts, so such a Card is inert, never refused here.
+			if a.Why == purchase.WhyCountryNotServed || a.Why == purchase.WhyCountryUnknown {
+				return mandate.Mandate{}, http.StatusBadRequest, g.Action + "'s purchase rule: " + purchase.AvailabilityWords(a, "en")
+			}
+			break
+		}
 	}
 	if m.Location == "" && h.tenants != nil {
 		account, err := h.tenants.Get(r.Context(), tenantID)
@@ -997,6 +1045,11 @@ func (h *MandatesHandler) list(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		withTitles(v["grants"].([]map[string]any), titles)
+		// The Card in force in KIFF's own words, as a draft's Card is shown
+		// for approval: its tools, what it opens, its purchase rule and its
+		// totals. The apps and Coach read the Card the owner signed from these,
+		// never from the raw terms alone.
+		withInForceLines(v, wordsIn(replyLanguage(r)))
 		v["counted"] = h.counted(r, tenantID, profiles, v["grants"].([]map[string]any))
 		if withUse {
 			lines, _ := h.limitLines(r.Context(), tenantID, m, now, wordsIn(replyLanguage(r)))
@@ -1382,6 +1435,13 @@ func (h *MandatesHandler) agentCard(w http.ResponseWriter, r *http.Request) {
 		}
 		if !m.ValidUntil.IsZero() {
 			card["valid_until"] = m.ValidUntil
+		}
+		// The Card as the owner signed it, in KIFF's words: its purchase rule
+		// included, which its limits alone don't say.
+		shown := mandateView(m, now)
+		withInForceLines(shown, wordsIn(replyLanguage(r)))
+		if l, ok := shown["lines"]; ok {
+			card["lines"] = l
 		}
 		cards = append(cards, card)
 	}
