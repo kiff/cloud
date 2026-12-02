@@ -268,11 +268,13 @@ func init() {
 	for l, p := range planLangsIn {
 		w := p.words()
 		w.ManagedBy = managedBy(planManaged[string(l)])
+		w = withCheckout(w, planCheckout[string(l)])
 		PlanWordsIn[l] = w
 	}
 	for tag, p := range planLangsMore {
 		w := p.words()
 		w.ManagedBy = managedBy(planManaged[tag])
+		w = withCheckout(w, planCheckout[tag])
 		PlanWordsMore[tag] = w
 	}
 }

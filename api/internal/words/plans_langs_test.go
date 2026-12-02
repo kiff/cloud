@@ -31,6 +31,14 @@ func TestPlanWordsInEveryAppLanguage(t *testing.T) {
 		if w.ManagedBy("google") == en.ManagedBy("google") || w.ManagedBy("apple") == en.ManagedBy("apple") || w.NoRollover == en.NoRollover || w.Line(3000) == en.Line(3000) {
 			t.Errorf("%s: reads English", tag)
 		}
+		for i, s := range []string{w.SoloInApp, w.NotOnSale, w.CancelFirst, w.StoreFirst("google"), w.StoreFirst("apple")} {
+			if en := []string{en.SoloInApp, en.NotOnSale, en.CancelFirst, en.StoreFirst("google"), en.StoreFirst("apple")}[i]; s == "" || s == en {
+				t.Errorf("%s: checkout refusal %d reads %q", tag, i, s)
+			}
+		}
+		if !strings.Contains(w.StoreFirst("google"), "Google Play") || !strings.Contains(w.StoreFirst("apple"), "Apple") || !strings.Contains(w.NotOnSale, "Solo Plus") {
+			t.Errorf("%s: a checkout refusal lost a name", tag)
+		}
 		if !strings.Contains(w.Downgrade("Solo", at), "Solo") || !strings.Contains(w.BilledBy("google"), "Google Play") || !strings.Contains(w.BilledBy("apple"), "App Store") {
 			t.Errorf("%s: a name is missing", tag)
 		}
