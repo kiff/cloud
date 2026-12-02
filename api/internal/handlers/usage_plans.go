@@ -25,8 +25,9 @@ type storeViewPlan struct {
 	// Current is the tier that bills the account now; none is with no plan.
 	Current bool `json:"current"`
 	// Change is "upgrade" or "downgrade" from the current tier; absent on
-	// the current row and with no plan (a first purchase). ChangeNote says
-	// what happens, in KIFF's words.
+	// the current row, with no plan (a first purchase), and while the store
+	// that bills the plan has no app that can change it (tier_changes_*).
+	// ChangeNote says what happens, in KIFF's words.
 	Change     string `json:"change,omitempty"`
 	ChangeNote string `json:"change_note,omitempty"`
 	// GoogleReplacement is the Play replacement mode the Android app passes
@@ -34,7 +35,7 @@ type storeViewPlan struct {
 	// now, the old plan's value as extra time, as an App Store upgrade;
 	// never a proration, which charges only part of the period whose full
 	// credits the new tier gives), deferred for a downgrade (at the next
-	// renewal). Absent for a first purchase.
+	// renewal). Absent wherever Change is.
 	GoogleReplacement string `json:"google_replacement,omitempty"`
 }
 
@@ -96,8 +97,8 @@ func (h *MeterUsageHandler) addPlans(ctx context.Context, lang string, t tenant.
 	rows := []storeViewPlan{{ID: string(tenant.TierSolo), Name: "Solo", Credits: meter.SoloIncluded(tenant.TierSolo),
 		AppleProduct: h.catalog.Solo.AppleProduct, GoogleProduct: h.catalog.Solo.GoogleProduct}}
 	on := h.tiersOn != nil && h.tiersOn(ctx)
-	// The store that bills the plan, and whether an app on it can change a tier: until one can, no row says what a
-	// change would do (no app could make it), and the plan is managed in the store's own subscriptions.
+	// The store that bills the plan, and whether an app on it can change a tier: until one can, no row offers a change
+	// or says what one would do (no app could make it), and the plan is managed in the store's own subscriptions.
 	billing := ""
 	switch tenant.BillingSourceOf(t) {
 	case tenant.BillingApple:
@@ -132,7 +133,8 @@ func (h *MeterUsageHandler) addPlans(ctx context.Context, lang string, t tenant.
 			r.Change, r.ChangeNote, r.GoogleReplacement = "downgrade", w.Downgrade(r.Name, renews), "deferred"
 		}
 		if !notes {
-			r.ChangeNote = ""
+			// The switch alone decides whether an app offers a change: off, a row carries none to offer.
+			r.Change, r.ChangeNote, r.GoogleReplacement = "", "", ""
 		}
 	}
 	resp.Store.Plans = rows

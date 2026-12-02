@@ -217,7 +217,8 @@ func TestTheDowngradeDateIsInTheAccountsZone(t *testing.T) {
 
 // Invariant: until an app on the store that bills the plan can change a tier, KIFF never tells the owner to change it in the
 // tafs app there, nor says what a change would do: the plan is managed or cancelled in the store's own subscriptions. Each
-// store's switch starts off, and a store whose app can tells the owner to change it there, with each row's note.
+// store's switch starts off, and a store whose app can tells the owner to change it there, with each row's change and note.
+// While it is off, no row carries a change, a note or a Play replacement mode, so no app offers one.
 // Category: money
 // Attack: a Play subscriber told "change it in the tafs app on Android" by a build that can't, and "Your new monthly credits
 // start now" beside Play's own page, which can only cancel; or the App Store's line on a Mac, before the iPhone app can
@@ -245,13 +246,16 @@ func TestABilledPlanIsChangedInTheAppOnlyOnceAnAppThereCan(t *testing.T) {
 		if words["billed_elsewhere"] != c.want {
 			t.Fatalf("%s: billed_elsewhere %q", c.name, words["billed_elsewhere"])
 		}
+		if len(rows) < 2 {
+			t.Fatalf("%s: rows %v", c.name, rows)
+		}
 		for i, row := range rows {
-			// The change itself stays data for an app's own buy flow; only the words of what it does follow the switch.
-			if row["current"] == false && (row["change"] == nil || row["google_replacement"] == nil) {
-				t.Fatalf("%s: row %d lost its change: %v", c.name, i, row)
-			}
-			if hasNote := row["change_note"] != nil; hasNote != (c.notes && row["current"] == false) {
-				t.Fatalf("%s: row %d's note: %v", c.name, i, row)
+			// A change is offered, said and given its Play mode only where the switch is on: all three, or none.
+			want := c.notes && row["current"] == false
+			for _, k := range []string{"change", "change_note", "google_replacement"} {
+				if has := row[k] != nil; has != want {
+					t.Fatalf("%s: row %d's %s: %v", c.name, i, k, row)
+				}
 			}
 		}
 	}
