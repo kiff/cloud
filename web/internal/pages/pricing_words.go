@@ -173,7 +173,7 @@ var pricingEN = pricingWords{
 			{"Where do I buy?", "On kiff.dev, or in the tafs app through the App Store or Google Play. A plan is billed in one place: a plan a store bills is changed in that store."},
 			{"Can I get a refund?", "A pack bought on kiff.dev is refunded on request within " + refundDays + " days of its purchase, for the credits you haven't used; credits already used aren't refunded. A plan bought on kiff.dev is refunded as the Terms say. A purchase in the app is refunded by Apple or Google, under their terms. See Support."},
 			{"How is VAT worked out?", "Solo's prices include VAT, at the rate for your billing address. Company's prices exclude VAT."},
-			{"Can I change plan?", "On kiff.dev, cancel the plan you have in the billing portal, then choose the other one. In the app, change it in the store that bills it: moving up takes effect at once, and moving down at the next renewal."},
+			{"Can I change plan?", "On kiff.dev, cancel the plan you have in the billing portal, then choose the other one once it ends. In the app, change it in the store that bills it: moving up takes effect at once, and moving down at the next renewal."},
 		}
 	},
 	Small:   "When your credits run out, your tafs stop: nothing is charged past them. The framework and kiff-guard are MIT.",
