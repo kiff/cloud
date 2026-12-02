@@ -179,3 +179,61 @@ var pricingEN = pricingWords{
 	Small:   "When your credits run out, your tafs stop: nothing is charged past them. The framework and kiff-guard are MIT.",
 	Details: "Pricing details",
 }
+
+// pricingDE is the page in German.
+var pricingDE = pricingWords{
+	Cost: tafsCostWords{Lang: "de"},
+	Meta: func(solo, plus, max, company string, c1, c2, c3 string) string {
+		return "Ein KIFF-Konto für die tafs-App und deine eigenen Agenten. Solo " + solo + ", Solo Plus " + plus + " oder Solo Max " + max +
+			" im Monat, in der App oder auf kiff.dev; inklusive MwSt., mit " + c1 + ", " + c2 + " oder " + c3 + " Credits; Company " + company +
+			" pro Platz und Monat, zzgl. MwSt. Kein Gratis-Plan, keine Testphase."
+	},
+	Title:         "Preise",
+	Sub:           "Ein Konto deckt die tafs-App und deine eigenen Agenten ab. Ein Credit bezahlt die KI, die ein Lauf nutzt. Kein Gratis-Plan, keine Testphase.",
+	TabIndividual: "Einzelperson",
+	TabCompany:    "Unternehmen",
+	AMonthVAT:     "im Monat, inkl. MwSt.",
+	CreditsAMonth: func(credits string) string { return credits + " Credits im Monat" },
+	BuyWeb:        "Auf kiff.dev kaufen",
+	OrApp:         "oder in der tafs-App",
+	IncludedTitle: "Enthalten",
+	TierFor: map[string]string{
+		"solo":      "Für eine Person zum Einstieg: ein paar tafs, die ab und zu laufen.",
+		"solo_plus": "Für eine Person, deren tafs jeden Tag laufen.",
+		"solo_max":  "Für eine Person mit vielen tafs, die den ganzen Tag laufen.",
+	},
+	Included: func(credits, coachJobs string) []string {
+		return []string{
+			credits + " Credits im Monat für die Läufe deiner tafs",
+			"Coach, um etwa " + coachJobs + " neue Aufgaben im Monat einzurichten",
+			"Ein Lauf, der auf unserer Seite fehlschlägt, und der Test einer neuen Version verbrauchen keine Credits",
+			"Credit-Pakete obendrauf, wenn ein Monat aufgebraucht ist",
+		}
+	},
+	PacksTitle:  "Credit-Pakete",
+	PacksSub:    "Für den Fall, dass ein Monat aufgebraucht ist, mit jedem Solo-Plan. Pakete verfallen nie; nicht genutzte Monats-Credits enden mit dem Monat.",
+	PackLine:    func(credits string) string { return credits + " Credits" },
+	PerThousand: func(price string) string { return price + " je 1.000 Credits" },
+	CompanyName: "Company",
+	CompanySeat: "pro Platz und Monat, zzgl. MwSt.",
+	CompanyPool: func(credits, creditPrice string) string {
+		return credits + " Credits pro Platz, gemeinsam genutzt, danach " + creditPrice + " pro Credit bis zu einem Limit, das du festlegst. Auf kiff.dev."
+	},
+	LargerName:                   "Größer",
+	Larger:                       "Festes Volumen per Bestellformular. Wir können deine erste Agenten-Aktion auch gemeinsam mit dir live bringen: Wir beobachten sie in deinem echten Traffic, dann stellst du ihre Card aus.",
+	CompareTitle:                 "Vergleich",
+	CompareHead:                  [3]string{"Plan", "Im Monat", "Je 1.000 enthaltene Credits"},
+	ComparePerThousandCompanyVAT: "zzgl. MwSt.",
+	FAQTitle:                     "Fragen",
+	FAQ: func(refundDays string) [][2]string {
+		return [][2]string{
+			{"Was ist ein Credit?", "Ein Credit bezahlt die KI, die der Lauf eines taf nutzt. Eine ruhige Prüfung verbraucht keine."},
+			{"Wo kaufe ich?", "Auf kiff.dev oder in der tafs-App über den App Store oder Google Play. Ein Plan wird an einem Ort abgerechnet: Einen Plan, den ein Store abrechnet, änderst du in diesem Store."},
+			{"Bekomme ich eine Erstattung?", "Ein auf kiff.dev gekauftes Paket wird auf Anfrage innerhalb von " + refundDays + " Tagen nach dem Kauf erstattet, für die Credits, die du noch nicht genutzt hast; bereits genutzte Credits werden nicht erstattet. Ein auf kiff.dev gekaufter Plan wird erstattet, wie es die Nutzungsbedingungen sagen. Ein Kauf in der App wird von Apple oder Google nach deren Bedingungen erstattet. Siehe Support."},
+			{"Wie wird die MwSt. berechnet?", "Die Preise von Solo enthalten die MwSt., zum Satz für deine Rechnungsadresse. Die Preise von Company verstehen sich zzgl. MwSt."},
+			{"Kann ich den Plan wechseln?", "Auf kiff.dev kündigst du deinen Plan im Abrechnungsportal und wählst den anderen, sobald er endet. In der App änderst du ihn in dem Store, der ihn abrechnet: Ein Upgrade gilt sofort, ein Downgrade ab der nächsten Verlängerung."},
+		}
+	},
+	Small:   "Wenn deine Credits aufgebraucht sind, halten deine tafs an: Darüber hinaus wird nichts berechnet. Das Framework und kiff-guard stehen unter MIT-Lizenz.",
+	Details: "Preisdetails",
+}

@@ -11,7 +11,7 @@ import (
 // the constants, so a price changes in one place for every language.
 func TestPricingWordsHoldNoFigures(t *testing.T) {
 	digit := regexp.MustCompile(`[0-9]`)
-	for lang, w := range map[string]pricingWords{"en": pricingEN} {
+	for lang, w := range map[string]pricingWords{"en": pricingEN, "de": pricingDE} {
 		var all []string
 		all = append(all, w.Title, w.Sub, w.TabIndividual, w.TabCompany, w.AMonthVAT, w.BuyWeb, w.OrApp, w.IncludedTitle,
 			w.PacksTitle, w.PacksSub, w.CompanyName, w.CompanySeat, w.LargerName, w.Larger, w.CompareTitle,
@@ -26,8 +26,9 @@ func TestPricingWordsHoldNoFigures(t *testing.T) {
 			all = append(all, line)
 		}
 		for _, s := range all {
-			// "1,000" names the unit the page prices per, not a price.
-			if digit.MatchString(strings.ReplaceAll(s, "1,000", "")) {
+			// "1,000" ("1.000" in German) names the unit the page prices
+			// per, not a price.
+			if digit.MatchString(strings.ReplaceAll(s, w.Cost.number(1000), "")) {
 				t.Errorf("%s: a figure in the words: %q", lang, s)
 			}
 		}
