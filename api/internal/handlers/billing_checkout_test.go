@@ -288,6 +288,21 @@ func TestBillingCheckoutSoloTiers(t *testing.T) {
 		membership.RoleAdmin, `{"plan": "solo_max"}`, true); !strings.Contains(body, "Cancel your current plan in the billing portal") || strings.Contains(body, "Change the plan") {
 		t.Fatalf("already subscribed says: %s", body)
 	}
+	// KIFF's words in the reader's language: a German reader is told in German.
+	{
+		tenants := tenant.NewMemoryStore()
+		id := tenant.NewID()
+		if err := tenants.Create(ctx, tenant.Tenant{ID: id, Slug: "acme", Status: tenant.StatusActive}); err != nil {
+			t.Fatal(err)
+		}
+		mux := http.NewServeMux()
+		NewBillingCheckoutHandler(tenants, &fakeCheckout{}, nil, "https://app.kiff.dev", nil).WithTiers(func(context.Context) bool { return false }).Register(mux)
+		who := auth.Identity{Subject: "alice", Tenant: id, MemberRole: membership.RoleAdmin, Roles: membership.IdentityRoles(membership.RoleAdmin)}
+		rec := serve(mux, who, http.MethodPost, "/v1/me/billing/checkout", `{"plan": "solo_plus"}`, map[string]string{"Accept-Language": "de-DE,de;q=0.9"})
+		if !strings.Contains(rec.Body.String(), "noch nicht im Verkauf") {
+			t.Fatalf("not in German: %s", rec.Body.String())
+		}
+	}
 	// Monthly only.
 	if code, _, f := run(nil, membership.RoleAdmin, `{"plan": "solo_plus", "yearly": true}`, true); code != http.StatusBadRequest || f.got.Plan != "" {
 		t.Fatalf("yearly: %d %+v", code, f.got)

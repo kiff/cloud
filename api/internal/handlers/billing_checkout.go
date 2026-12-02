@@ -15,6 +15,7 @@ import (
 	"github.com/kiff/cloud/api/internal/membership"
 	"github.com/kiff/cloud/api/internal/packs"
 	"github.com/kiff/cloud/api/internal/tenant"
+	"github.com/kiff/cloud/api/internal/words"
 )
 
 // CheckoutOpener opens a Stripe Checkout session; *billing.Stripe is one.
@@ -134,7 +135,7 @@ func (h *BillingCheckoutHandler) checkout(w http.ResponseWriter, r *http.Request
 	} else if err == nil && body.Plan == "solo" {
 		// Solo is sold only in the app stores (pricing phase 3).
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "solo_in_the_app",
-			"message": "Solo is sold in the tafs app, through the App Store or Google Play."})
+			"message": words.PlanWordsFor(r.Header.Get("Accept-Language")).SoloInApp})
 		return
 	} else if err != nil || body.Plan != "team" {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": `send {"plan": "team", "seats": 1} or {"pack": "<pack>"}`})
@@ -208,9 +209,10 @@ func (h *BillingCheckoutHandler) checkout(w http.ResponseWriter, r *http.Request
 // the tiers are sold, and never on an account an app store bills or a plan
 // Stripe already bills (that's changed in the billing portal).
 func (h *BillingCheckoutHandler) tierCheckout(w http.ResponseWriter, r *http.Request, id auth.Identity, plan string, yearly bool) {
+	// KIFF's words for a refusal, in the reader's language (words.PlanWords).
+	say := words.PlanWordsFor(r.Header.Get("Accept-Language"))
 	if h.tiersOn == nil || !h.tiersOn(r.Context()) {
-		writeJSON(w, http.StatusConflict, map[string]string{"error": "tiers_not_sold",
-			"message": "Solo Plus and Solo Max aren't on sale yet."})
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "tiers_not_sold", "message": say.NotOnSale})
 		return
 	}
 	if yearly {
@@ -231,12 +233,10 @@ func (h *BillingCheckoutHandler) tierCheckout(w http.ResponseWriter, r *http.Req
 	case tenant.BillingSourceOf(t) == tenant.BillingGoogle:
 		// One billing source per account: a Solo Google Play bills is
 		// changed in the tafs app on Android.
-		writeJSON(w, http.StatusConflict, map[string]string{"error": "billed_by_google",
-			"message": "Google Play bills this account's plan. Change it there, or cancel it in Google Play first to choose a plan here."})
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "billed_by_google", "message": say.StoreFirst("google")})
 		return
 	case tenant.BillingSourceOf(t) == tenant.BillingApple:
-		writeJSON(w, http.StatusConflict, map[string]string{"error": "billed_by_apple",
-			"message": "Apple bills this account's plan. Change it there, or cancel it with Apple first to choose a plan here."})
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "billed_by_apple", "message": say.StoreFirst("apple")})
 		return
 	}
 	switch status, _ := t.Metadata[billing.MetaBillingStatus].(string); status {
@@ -245,8 +245,7 @@ func (h *BillingCheckoutHandler) tierCheckout(w http.ResponseWriter, r *http.Req
 		// subscription. The billing portal doesn't switch Solo tiers, so the
 		// way to another is to cancel this one there and choose the new one
 		// once it ends.
-		writeJSON(w, http.StatusConflict, map[string]string{"error": "already_subscribed",
-			"message": "Cancel your current plan in the billing portal. Once it ends, choose the new plan here."})
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "already_subscribed", "message": say.CancelFirst})
 		return
 	}
 	c := billing.Checkout{TenantID: t.ID, Plan: plan,
