@@ -173,14 +173,6 @@ func (d StudioDraft) FieldError(blockID, field string) string {
 	return ""
 }
 
-// IsBlockOpen reports whether a block should render expanded.
-func (d StudioDraft) IsBlockOpen(blockID string) bool {
-	if d.OpenBlocks == nil {
-		return false
-	}
-	return d.OpenBlocks[blockID]
-}
-
 // YAMLPreview returns the rendered YAML for the studio's middle
 // pane. Calls studio.BuildYAML when the Blueprint validates;
 // falls back to a best-effort hand-rolled rendering when it

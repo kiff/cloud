@@ -2,8 +2,6 @@ package handlers
 
 import (
 	"context"
-	"crypto/rand"
-	"encoding/hex"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -1079,17 +1077,6 @@ func (h *DashboardHandler) revokeKey(w http.ResponseWriter, r *http.Request) {
 		Message: "API key revoked: " + keyID,
 	})
 	http.Redirect(w, r, target, http.StatusSeeOther)
-}
-
-// randomSuffix returns 8 hex characters. Enough entropy to avoid
-// collisions in a single dashboard session.
-func randomSuffix() string {
-	var buf [4]byte
-	if _, err := rand.Read(buf[:]); err != nil {
-		// Fallback to nanoseconds if rand fails (it shouldn't).
-		return fmt.Sprintf("%08x", time.Now().UnixNano()&0xffffffff)
-	}
-	return hex.EncodeToString(buf[:])
 }
 
 // grantApproval routes a POST /dashboard/approvals/{id}/grant

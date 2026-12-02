@@ -2862,35 +2862,6 @@ func counterForOutcome(oc outcome) string {
 	return ""
 }
 
-// statusFor maps an outcome to the HTTP status the handler
-// returns. The mapping is conservative: the actual outcome
-// always travels in the JSON body, the status is a hint.
-//
-//   - allowed            → 200
-//   - approval_required  → 200 (the call succeeded; the answer
-//     is "ask a human")
-//   - blocked            → 200 (the call succeeded; the answer
-//     is "do not execute")
-//   - invalid            → 400 in most cases; 502 when the
-//     reason is an infra blip we don't want
-//     to encode as a governance denial
-//     (state store unreachable, runtime
-//     unavailable). statusForResponse below
-//     uses the response reasons to pick.
-//
-// Returning 200 for blocked/approval_required keeps idempotent
-// retries safe; a 4xx would imply the customer should change
-// the request, but a state-not-allowed proposal is a valid
-// question with a "no" answer.
-func statusFor(out string) int {
-	switch outcome(out) {
-	case outcomeInvalid:
-		return http.StatusBadRequest
-	default:
-		return http.StatusOK
-	}
-}
-
 // statusForResponse picks the HTTP status from the full response
 // (not just the outcome string) so we can map infrastructure
 // failures to 502 even when the outcome is "invalid". Keeps the

@@ -7,7 +7,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kiff/cloud/web/internal/apiclient"
 	"github.com/kiff/cloud/web/internal/session"
 )
 
@@ -44,17 +43,6 @@ func newOnboardingTestSessionManager(t *testing.T) *session.Manager {
 		t.Fatalf("NewManager: %v", err)
 	}
 	return m
-}
-
-// newOnboardingTestClient builds a session-aware apiclient
-// pointing at the given test server URL.
-func newOnboardingTestClient(t *testing.T, baseURL string) *apiclient.Client {
-	t.Helper()
-	c, err := apiclient.NewSessionAware(baseURL, 5*time.Second)
-	if err != nil {
-		t.Fatalf("NewSessionAware: %v", err)
-	}
-	return c
 }
 
 // issueOnboardingSession issues a signed session for "alice"
