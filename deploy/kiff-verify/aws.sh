@@ -48,6 +48,7 @@ FN_ROLE=kiff-verify-status
 LOGS=/aws/codebuild/kiff-verify
 TAG="Key=Purpose,Value=$NAME"
 IMAGE=aws/codebuild/amazonlinux-x86_64-standard:5.0
+COMPUTE=BUILD_GENERAL1_MEDIUM
 export AWS_PAGER=""
 HERE=$(cd "$(dirname "$0")" && pwd)
 AWS_BIN=$(command -v aws) || { echo "the AWS CLI isn't installed" >&2; exit 1; }
@@ -124,10 +125,10 @@ roles() {
 
 project() { # name, privileged true|false, acct
   local name=$1 priv=$2 acct=$3 spec
-  spec=$(buildspec "$([ "$priv" = true ] && echo 1)")
+  buildspec "$([ "$priv" = true ] && echo 1)" > "$TMP/spec-$name"
   local src env logs
-  src=$(python3 -c 'import json,sys;print(json.dumps({"type":"NO_SOURCE","buildspec":sys.stdin.read()}))' <<<"$spec")
-  env="{\"type\":\"LINUX_CONTAINER\",\"image\":\"$IMAGE\",\"computeType\":\"BUILD_GENERAL1_MEDIUM\",\"privilegedMode\":$priv}"
+  src=$(python3 -c 'import json,sys;print(json.dumps({"type":"NO_SOURCE","buildspec":open(sys.argv[1]).read()}))' "$TMP/spec-$name")
+  env="{\"type\":\"LINUX_CONTAINER\",\"image\":\"$IMAGE\",\"computeType\":\"$COMPUTE\",\"privilegedMode\":$priv}"
   logs="{\"cloudWatchLogs\":{\"status\":\"ENABLED\",\"groupName\":\"$LOGS\",\"streamName\":\"$name\"}}"
   local role="arn:aws:iam::$acct:role/$BUILD_ROLE"
   if aws codebuild batch-get-projects --names "$name" --query 'projects[0].name' --output text 2>/dev/null | grep -qx "$name"; then
@@ -142,7 +143,18 @@ project() { # name, privileged true|false, acct
 
 function_() { # acct
   local acct=$1 zip=$TMP/status.zip
-  (cd "$HERE" && python3 -c 'import zipfile,sys;z=zipfile.ZipFile(sys.argv[1],"w",zipfile.ZIP_DEFLATED);z.write("status.py");z.close()' "$zip")
+  # What a build must have run as for a success to be posted: the projects as this script defines them.
+  buildspec "" > "$TMP/spec"; buildspec 1 > "$TMP/spec-pg"
+  python3 - "$TMP" "$NAME" "$PG" "$IMAGE" "$COMPUTE" "arn:aws:iam::$acct:role/$BUILD_ROLE" <<'PYX'
+import hashlib, json, sys
+d, name, pg, image, compute, role = sys.argv[1:]
+spec = lambda f: hashlib.sha256(open(f"{d}/{f}", "rb").read()).hexdigest()
+json.dump({"image": image, "compute": compute, "service_role": role,
+           "projects": {name: {"buildspec_sha256": spec("spec"), "privileged": False},
+                        pg: {"buildspec_sha256": spec("spec-pg"), "privileged": True}}},
+          open(f"{d}/expect.json", "w"), indent=1)
+PYX
+  (cd "$HERE" && python3 -c 'import zipfile,sys;z=zipfile.ZipFile(sys.argv[1],"w",zipfile.ZIP_DEFLATED);z.write("status.py");z.write(sys.argv[2],"expect.json");z.close()' "$zip" "$TMP/expect.json")
   local env="Variables={TOKEN_SECRET=$SECRET}"
   if aws lambda get-function --function-name $FN >/dev/null 2>&1; then
     do_ aws lambda update-function-code --function-name $FN --zip-file "fileb://$zip" >/dev/null
@@ -187,6 +199,14 @@ up() {
     do_ aws secretsmanager create-secret --name $SECRET --description "kiff-verify: a fine-grained GitHub token, commit statuses only" --tags "$TAG" >/dev/null
     log "secret $SECRET (empty)"
   fi
+  # Only the status function reads the token: a deny for every other principal, admins and wide roles included.
+  do_ aws secretsmanager put-resource-policy --secret-id $SECRET --block-public-policy --resource-policy "{
+    \"Version\": \"2012-10-17\",
+    \"Statement\": [{\"Sid\": \"OnlyTheStatusFunction\", \"Effect\": \"Deny\", \"Principal\": \"*\",
+      \"Action\": \"secretsmanager:GetSecretValue\", \"Resource\": \"*\",
+      \"Condition\": {\"StringNotEquals\": {\"aws:PrincipalArn\": \"arn:aws:iam::$acct:role/$FN_ROLE\"}}}]
+  }" >/dev/null
+  log "secret $SECRET: only $FN_ROLE may read it"
   roles "$acct"
   [ -z "$APPLY" ] || sleep 10 # new roles become assumable
   project $NAME false "$acct"

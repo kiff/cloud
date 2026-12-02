@@ -3,8 +3,12 @@
 EventBridge calls it when a kiff-verify build ends. It trusts only what the
 build was started with, read back from CodeBuild (BatchGetBuilds), never
 anything the build wrote: the build runs a pull request's own code. It posts
-`kiff-verify` = success only for SUCCEEDED, with a link to the build's log.
+`kiff-verify` = success only for SUCCEEDED, with a link to the build's log,
+and only when the build ran as the project defines it (expect.json, written
+by aws.sh): a start may override the buildspec, image, compute, privileged
+mode, role or environment, and such a build proves nothing.
 """
+import hashlib
 import json
 import os
 import re
@@ -16,6 +20,26 @@ from botocore.exceptions import ClientError
 REPOS = {"cloud", "agents", "planque", "tafs", "chutchut"}
 PROJECTS = {"kiff-verify", "kiff-verify-pg"}
 SHA = re.compile(r"^[0-9a-f]{40}$")
+EXPECT = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "expect.json")))
+
+
+def as_defined(build):
+    """Why the build didn't run as its project defines it, or "" if it did."""
+    want = EXPECT["projects"].get(build["projectName"])
+    env, src = build.get("environment") or {}, build.get("source") or {}
+    spec = hashlib.sha256((src.get("buildspec") or "").encode()).hexdigest()
+    checks = [
+        (want is not None, "an unknown project"),
+        (src.get("type") == "NO_SOURCE" and not build.get("secondarySources"), "another source"),
+        (want and spec == want["buildspec_sha256"], "another buildspec"),
+        (env.get("type") == "LINUX_CONTAINER" and env.get("image") == EXPECT["image"], "another image"),
+        (env.get("computeType") == EXPECT["compute"], "another compute type"),
+        (want and bool(env.get("privilegedMode")) == want["privileged"], "another privileged mode"),
+        (build.get("serviceRole") == EXPECT["service_role"], "another role"),
+        (sorted((v["name"], v.get("type", "PLAINTEXT")) for v in env.get("environmentVariables") or [])
+         == [("REPO", "PLAINTEXT"), ("SHA", "PLAINTEXT")], "other environment variables"),
+    ]
+    return next((why for ok, why in checks if not ok), "")
 
 
 def handler(event, _context):
@@ -31,7 +55,12 @@ def handler(event, _context):
     repo, sha = started.get("REPO", ""), started.get("SHA", "")
     if repo not in REPOS or not SHA.match(sha):
         return {"skipped": "not a repository and commit kiff-verify checks"}
-    state = "success" if build["buildStatus"] == "SUCCEEDED" else "failure"
+    off = as_defined(build)
+    if off:
+        state, note = "error", f"not run as defined ({off}): proves nothing"
+    else:
+        state = "success" if build["buildStatus"] == "SUCCEEDED" else "failure"
+        note = f"ci/verify.sh at this commit: {build['buildStatus'].lower()}"
     try:
         token = boto3.client("secretsmanager").get_secret_value(SecretId=os.environ["TOKEN_SECRET"]).get("SecretString", "")
     except ClientError as err:  # made empty: no value until a person puts the token in
@@ -43,7 +72,7 @@ def handler(event, _context):
     url = (f"https://{region}.console.aws.amazon.com/codesuite/codebuild/projects/{build['projectName']}"
            f"/build/{build_id.replace(':', '%3A')}/log?region={region}")
     body = json.dumps({"state": state, "context": "kiff-verify", "target_url": url,
-                       "description": f"ci/verify.sh at this commit: {build['buildStatus'].lower()}"}).encode()
+                       "description": note}).encode()
     req = urllib.request.Request(f"https://api.github.com/repos/kiff/{repo}/statuses/{sha}", data=body, method="POST",
                                  headers={"Authorization": "Bearer " + token.strip(),
                                           "Accept": "application/vnd.github+json", "User-Agent": "kiff-verify"})
