@@ -34,7 +34,7 @@ func TestCheckoutStartsThePlanOnTheWeb(t *testing.T) {
 		writeJSONForTest(w, 200, map[string]string{"url": "https://checkout.stripe.com/c/pay/cs_test_fixture"})
 	}))
 	defer api.Close()
-	client, _ := apiclient.NewSessionAware(api.URL, 0)
+	client, _ := apiclient.NewSessionAwareWithTransport(api.URL, 0, api.Client().Transport)
 	mgr := newTestSessionManager(t)
 	dash := handlers.NewDashboardHandler(client, mgr, handlers.StaticBearerSource(), nil)
 	mux := http.NewServeMux()
@@ -99,7 +99,7 @@ func TestCheckoutPacksAndDeclines(t *testing.T) {
 		}
 	}))
 	defer api.Close()
-	client, _ := apiclient.NewSessionAware(api.URL, 0)
+	client, _ := apiclient.NewSessionAwareWithTransport(api.URL, 0, api.Client().Transport)
 	mgr := newTestSessionManager(t)
 	mux := http.NewServeMux()
 	handlers.NewDashboardHandler(client, mgr, handlers.StaticBearerSource(), nil).Register(mux)

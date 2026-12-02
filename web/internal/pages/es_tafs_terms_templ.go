@@ -86,7 +86,59 @@ func TafsTermsES() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "; no caducan. Cada ejecución de un taf usa créditos por la IA que utilizó. Coach y la configuración de tafs están incluidos dentro del uso razonable de Coach. Son los precios de la zona del euro. En otros lugares, el App Store o Google Play muestran el precio en tu moneda, con o sin impuestos locales según las normas de tu país, y ese es el precio que pagas. Los precios vigentes están en la <a href=\"/pricing\">página de precios</a> (en inglés); tafs también forma parte del plan Company de KIFF.</p><p>No hay periodo de prueba. Solo comprado en la app se gestiona y se cancela en tus suscripciones de Apple o de Google Play, conforme a las condiciones de esa tienda sobre pago, renovación y reembolsos. Un plan sigue hasta el final del periodo que pagaste. Si eres un consumidor en la UE, puedes desistir en un plazo de 14 días desde la compra. Las <a href=\"/es/terms#fees\">Condiciones de KIFF, §8</a>, contienen los detalles.</p></section><section id=\"liability\"><h2>7. Responsabilidad</h2><p>tafs se presta «tal cual» y «según disponibilidad», salvo las garantías de las Condiciones de KIFF (§10). En la medida en que la ley lo permita, ninguna de las partes responde de los daños indirectos o consecuentes, y la responsabilidad total de cada parte está limitada según dicen las <a href=\"/es/terms#liability\">Condiciones de KIFF, §12</a>. Nada limita la responsabilidad que la ley no permite limitar.</p></section><section id=\"termination\"><h2>8. Terminación</h2><p>Puedes dejarlo en cualquier momento: elimina tu cuenta en la app, en Cuenta → <em>Eliminar cuenta</em>. Antes, exporta tus chats desde Cuenta → Exportar mis chats. Podemos poner fin a tu uso por un incumplimiento sustancial que no se subsane en un plazo de treinta días desde el aviso, o de inmediato por una infracción del uso aceptable. Tus derechos a irte y llevarte tus datos están en las <a href=\"/es/terms#term\">Condiciones de KIFF, §9</a>.</p></section><section id=\"governing-law\"><h2>9. Cambios y ley aplicable</h2><p>Modificamos estos términos del modo en que las Condiciones de KIFF dicen para las suyas (§16). Se rigen por las leyes de la República de Estonia, y las disputas corresponden al Tribunal del Condado de Harju, en Tallin. Si eres un consumidor en otro Estado miembro de la UE, las normas imperativas de protección de los consumidores de tu país de residencia siguen aplicándose.</p></section><section id=\"contact\"><h2>10. Contacto</h2><p>Preguntas contractuales: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Ayuda con la app: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Privacidad: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, y cómo trata tafs los datos personales está en la <a href=\"/es/tafs/privacy\">Política de privacidad de tafs</a>.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "; no caducan. Cada ejecución de un taf usa créditos por la IA que utilizó. Coach y la configuración de tafs están incluidos dentro del uso razonable de Coach. Son los precios de la zona del euro. En otros lugares, el App Store o Google Play muestran el precio en tu moneda, con o sin impuestos locales según las normas de tu país, y ese es el precio que pagas. Los precios vigentes están en la <a href=\"/pricing\">página de precios</a> (en inglés); tafs también forma parte del plan Company de KIFF.</p><p>Solo Plus, a ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var6 string
+			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsES.Cost.money(TafsSoloPlusCents))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `es_tafs_terms.templ`, Line: 44, Col: 58}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " al mes con ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var7 string
+			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsES.Cost.number(TafsSoloPlusCredits))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `es_tafs_terms.templ`, Line: 44, Col: 113}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " créditos al mes, y Solo Max, a ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var8 string
+			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsES.Cost.money(TafsSoloMaxCents))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `es_tafs_terms.templ`, Line: 44, Col: 185}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, " al mes con ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var9 string
+			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsES.Cost.number(TafsSoloMaxCredits))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `es_tafs_terms.templ`, Line: 44, Col: 239}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, ", son Solo con más créditos, vendidos del mismo modo. También se venden en kiff.dev, donde KIFF los factura con IVA incluido, y para cambiar entre ellos se cancela uno y se elige el otro. Los créditos incluidos de un mes vencen a final de mes; los paquetes no vencen nunca.</p><p>No hay periodo de prueba. Solo comprado en la app se gestiona y se cancela en tus suscripciones de Apple o de Google Play, conforme a las condiciones de esa tienda sobre pago, renovación y reembolsos. Un plan sigue hasta el final del periodo que pagaste. Si eres un consumidor en la UE, puedes desistir en un plazo de 14 días desde la compra. Las <a href=\"/es/terms#fees\">Condiciones de KIFF, §8</a>, contienen los detalles.</p></section><section id=\"liability\"><h2>7. Responsabilidad</h2><p>tafs se presta «tal cual» y «según disponibilidad», salvo las garantías de las Condiciones de KIFF (§10). En la medida en que la ley lo permita, ninguna de las partes responde de los daños indirectos o consecuentes, y la responsabilidad total de cada parte está limitada según dicen las <a href=\"/es/terms#liability\">Condiciones de KIFF, §12</a>. Nada limita la responsabilidad que la ley no permite limitar.</p></section><section id=\"termination\"><h2>8. Terminación</h2><p>Puedes dejarlo en cualquier momento: elimina tu cuenta en la app, en Cuenta → <em>Eliminar cuenta</em>. Antes, exporta tus chats desde Cuenta → Exportar mis chats. Podemos poner fin a tu uso por un incumplimiento sustancial que no se subsane en un plazo de treinta días desde el aviso, o de inmediato por una infracción del uso aceptable. Tus derechos a irte y llevarte tus datos están en las <a href=\"/es/terms#term\">Condiciones de KIFF, §9</a>.</p></section><section id=\"governing-law\"><h2>9. Cambios y ley aplicable</h2><p>Modificamos estos términos del modo en que las Condiciones de KIFF dicen para las suyas (§16). Se rigen por las leyes de la República de Estonia, y las disputas corresponden al Tribunal del Condado de Harju, en Tallin. Si eres un consumidor en otro Estado miembro de la UE, las normas imperativas de protección de los consumidores de tu país de residencia siguen aplicándose.</p></section><section id=\"contact\"><h2>10. Contacto</h2><p>Preguntas contractuales: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Ayuda con la app: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Privacidad: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, y cómo trata tafs los datos personales está en la <a href=\"/es/tafs/privacy\">Política de privacidad de tafs</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

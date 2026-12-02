@@ -49,7 +49,7 @@ func newCodeAPI(t *testing.T) (*codeAPI, *apiclient.Client) {
 		}
 	}))
 	t.Cleanup(srv.Close)
-	c, err := apiclient.NewSessionAware(srv.URL, 0)
+	c, err := apiclient.NewSessionAwareWithTransport(srv.URL, 0, srv.Client().Transport)
 	if err != nil {
 		t.Fatal(err)
 	}

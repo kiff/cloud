@@ -42,7 +42,7 @@ func TestExtraRoomPreviewConfirmationKeepsWindowAndManagementAuthority(t *testin
 		}
 	}))
 	defer api.Close()
-	client, err := apiclient.NewSessionAware(api.URL, 0)
+	client, err := apiclient.NewSessionAwareWithTransport(api.URL, 0, api.Client().Transport)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -122,7 +122,7 @@ func TestExtraRoomUntilADateInTheAccountZone(t *testing.T) {
 		}
 	}))
 	defer api.Close()
-	client, err := apiclient.NewSessionAware(api.URL, 0)
+	client, err := apiclient.NewSessionAwareWithTransport(api.URL, 0, api.Client().Transport)
 	if err != nil {
 		t.Fatal(err)
 	}

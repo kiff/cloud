@@ -87,7 +87,59 @@ func TafsTermsTH() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, " และไม่หมดอายุ การทำงานแต่ละรอบของ taf ใช้เครดิตสำหรับ AI ที่ใช้ Coach และการตั้งค่า taf รวมอยู่ภายใต้การใช้งานอย่างเป็นธรรมของ Coach นี่คือราคาในเขตยูโร ในที่อื่น App Store หรือ Google Play แสดงราคาในสกุลเงินของคุณ รวมหรือไม่รวมภาษีท้องถิ่นตามที่กฎของประเทศนั้นกำหนด และนั่นคือราคาที่คุณจ่าย ราคาปัจจุบันอยู่ที่ <a href=\"/pricing\">หน้าราคา</a> (ภาษาอังกฤษ) tafs ยังเป็นส่วนหนึ่งของแผน Company ของ KIFF การสมัครสมาชิกที่ซื้อก่อนวันที่ 2 ธันวาคม ค.ศ. 2026 จะคงราคาตามที่ซื้อไว้</p><p>ไม่มีช่วงทดลองใช้ Solo ที่ซื้อในแอปถูกจัดการและยกเลิกในการสมัครสมาชิก Apple หรือ Google Play ของคุณ ตามข้อกำหนดของร้านค้านั้นเกี่ยวกับการชำระเงิน การต่ออายุ และการคืนเงิน แผนมีผลจนถึงสิ้นรอบที่คุณชำระ หากคุณเป็นผู้บริโภคในสหภาพยุโรป คุณอาจถอนตัวได้ภายใน 14 วันนับจากการซื้อ <a href=\"/th/terms#fees\">ข้อกำหนดของ KIFF, §8</a> มีรายละเอียด</p></section><section id=\"liability\"><h2>7. ความรับผิด</h2><p>tafs ให้บริการ “ตามสภาพ” และ “ตามที่มีอยู่” ยกเว้นการรับประกันในข้อกำหนดของ KIFF (§10) ในขอบเขตที่กฎหมายอนุญาต ไม่มีฝ่ายใดต้องรับผิดต่อความเสียหายทางอ้อมหรือความเสียหายที่ตามมา และความรับผิดรวมของแต่ละฝ่ายถูกจำกัดตามที่ <a href=\"/th/terms#liability\">ข้อกำหนดของ KIFF, §12</a> ระบุ ไม่มีสิ่งใดจำกัดความรับผิดที่กฎหมายไม่อนุญาตให้จำกัด</p></section><section id=\"termination\"><h2>8. การสิ้นสุด</h2><p>คุณหยุดได้ทุกเมื่อ: ลบบัญชีของคุณในแอป ที่ บัญชี → <em>ลบบัญชี</em> ส่งออกแชตของคุณก่อน จาก บัญชี → ส่งออกแชตของฉัน เราอาจยุติการใช้งานของคุณเพราะการผิดข้อกำหนดอย่างมีนัยสำคัญที่ไม่ได้รับการแก้ไขภายในสามสิบวันนับจากการแจ้ง หรือทันทีเพราะการละเมิดการใช้งานที่ยอมรับได้ สิทธิของคุณในการออกไปและนำข้อมูลของคุณไปด้วยอยู่ใน <a href=\"/th/terms#term\">ข้อกำหนดของ KIFF, §9</a></p></section><section id=\"governing-law\"><h2>9. การเปลี่ยนแปลงและกฎหมายที่ใช้บังคับ</h2><p>เราเปลี่ยนข้อกำหนดเหล่านี้ตามที่ข้อกำหนดของ KIFF ระบุไว้สำหรับตัวมันเอง (§16) ข้อกำหนดอยู่ภายใต้กฎหมายของสาธารณรัฐเอสโตเนีย และข้อพิพาทไปที่ศาลเขตฮาร์ยูในทัลลินน์ หากคุณเป็นผู้บริโภคในรัฐสมาชิกสหภาพยุโรปอื่น กฎคุ้มครองผู้บริโภคภาคบังคับของประเทศที่คุณพำนักยังคงใช้บังคับ</p></section><section id=\"contact\"><h2>10. ติดต่อ</h2><p>คำถามเกี่ยวกับสัญญา: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a> ความช่วยเหลือเกี่ยวกับแอป: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a> ความเป็นส่วนตัว: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a> และวิธีที่ tafs จัดการข้อมูลส่วนบุคคลอยู่ใน <a href=\"/th/tafs/privacy\">นโยบายความเป็นส่วนตัวของ tafs</a></p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, " และไม่หมดอายุ การทำงานแต่ละรอบของ taf ใช้เครดิตสำหรับ AI ที่ใช้ Coach และการตั้งค่า taf รวมอยู่ภายใต้การใช้งานอย่างเป็นธรรมของ Coach นี่คือราคาในเขตยูโร ในที่อื่น App Store หรือ Google Play แสดงราคาในสกุลเงินของคุณ รวมหรือไม่รวมภาษีท้องถิ่นตามที่กฎของประเทศนั้นกำหนด และนั่นคือราคาที่คุณจ่าย ราคาปัจจุบันอยู่ที่ <a href=\"/pricing\">หน้าราคา</a> (ภาษาอังกฤษ) tafs ยังเป็นส่วนหนึ่งของแผน Company ของ KIFF การสมัครสมาชิกที่ซื้อก่อนวันที่ 2 ธันวาคม ค.ศ. 2026 จะคงราคาตามที่ซื้อไว้</p><p>Solo Plus ราคา ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var6 string
+			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTH.money(TafsSoloPlusCents))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `th_tafs_terms.templ`, Line: 45, Col: 67}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " ต่อเดือน พร้อมเครดิต ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var7 string
+			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTH.number(TafsSoloPlusCredits))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `th_tafs_terms.templ`, Line: 45, Col: 169}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " เครดิตต่อเดือน และ Solo Max ราคา ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var8 string
+			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTH.money(TafsSoloMaxCents))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `th_tafs_terms.templ`, Line: 45, Col: 283}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, " ต่อเดือน พร้อมเครดิต ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var9 string
+			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTH.number(TafsSoloMaxCredits))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `th_tafs_terms.templ`, Line: 45, Col: 384}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " เครดิต คือ Solo ที่มีเครดิตมากขึ้น จำหน่ายด้วยวิธีเดียวกัน เครดิตที่รวมอยู่ในแต่ละเดือนจะหมดอายุเมื่อสิ้นเดือน ส่วนแพ็กไม่มีวันหมดอายุ ยังขายบน kiff.dev ด้วย ซึ่ง KIFF เรียกเก็บเงินรวม VAT และการเปลี่ยนระหว่างกันทำได้โดยยกเลิกแผนหนึ่งแล้วเลือกอีกแผนหนึ่ง</p><p>ไม่มีช่วงทดลองใช้ Solo ที่ซื้อในแอปถูกจัดการและยกเลิกในการสมัครสมาชิก Apple หรือ Google Play ของคุณ ตามข้อกำหนดของร้านค้านั้นเกี่ยวกับการชำระเงิน การต่ออายุ และการคืนเงิน แผนมีผลจนถึงสิ้นรอบที่คุณชำระ หากคุณเป็นผู้บริโภคในสหภาพยุโรป คุณอาจถอนตัวได้ภายใน 14 วันนับจากการซื้อ <a href=\"/th/terms#fees\">ข้อกำหนดของ KIFF, §8</a> มีรายละเอียด</p></section><section id=\"liability\"><h2>7. ความรับผิด</h2><p>tafs ให้บริการ “ตามสภาพ” และ “ตามที่มีอยู่” ยกเว้นการรับประกันในข้อกำหนดของ KIFF (§10) ในขอบเขตที่กฎหมายอนุญาต ไม่มีฝ่ายใดต้องรับผิดต่อความเสียหายทางอ้อมหรือความเสียหายที่ตามมา และความรับผิดรวมของแต่ละฝ่ายถูกจำกัดตามที่ <a href=\"/th/terms#liability\">ข้อกำหนดของ KIFF, §12</a> ระบุ ไม่มีสิ่งใดจำกัดความรับผิดที่กฎหมายไม่อนุญาตให้จำกัด</p></section><section id=\"termination\"><h2>8. การสิ้นสุด</h2><p>คุณหยุดได้ทุกเมื่อ: ลบบัญชีของคุณในแอป ที่ บัญชี → <em>ลบบัญชี</em> ส่งออกแชตของคุณก่อน จาก บัญชี → ส่งออกแชตของฉัน เราอาจยุติการใช้งานของคุณเพราะการผิดข้อกำหนดอย่างมีนัยสำคัญที่ไม่ได้รับการแก้ไขภายในสามสิบวันนับจากการแจ้ง หรือทันทีเพราะการละเมิดการใช้งานที่ยอมรับได้ สิทธิของคุณในการออกไปและนำข้อมูลของคุณไปด้วยอยู่ใน <a href=\"/th/terms#term\">ข้อกำหนดของ KIFF, §9</a></p></section><section id=\"governing-law\"><h2>9. การเปลี่ยนแปลงและกฎหมายที่ใช้บังคับ</h2><p>เราเปลี่ยนข้อกำหนดเหล่านี้ตามที่ข้อกำหนดของ KIFF ระบุไว้สำหรับตัวมันเอง (§16) ข้อกำหนดอยู่ภายใต้กฎหมายของสาธารณรัฐเอสโตเนีย และข้อพิพาทไปที่ศาลเขตฮาร์ยูในทัลลินน์ หากคุณเป็นผู้บริโภคในรัฐสมาชิกสหภาพยุโรปอื่น กฎคุ้มครองผู้บริโภคภาคบังคับของประเทศที่คุณพำนักยังคงใช้บังคับ</p></section><section id=\"contact\"><h2>10. ติดต่อ</h2><p>คำถามเกี่ยวกับสัญญา: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a> ความช่วยเหลือเกี่ยวกับแอป: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a> ความเป็นส่วนตัว: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a> และวิธีที่ tafs จัดการข้อมูลส่วนบุคคลอยู่ใน <a href=\"/th/tafs/privacy\">นโยบายความเป็นส่วนตัวของ tafs</a></p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

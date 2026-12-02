@@ -110,7 +110,7 @@ func (f *opsSupportFakeAPI) start(t *testing.T) *httptest.Server {
 // covered by the smoke run.
 func newOpsSupportMux(t *testing.T, srv *httptest.Server, mgr *session.Manager) http.Handler {
 	t.Helper()
-	cli, err := apiclient.NewSessionAware(srv.URL, 5*time.Second)
+	cli, err := apiclient.NewSessionAwareWithTransport(srv.URL, 5*time.Second, srv.Client().Transport)
 	if err != nil {
 		t.Fatalf("apiclient.NewSessionAware: %v", err)
 	}
@@ -258,7 +258,7 @@ func TestOpsSupport_NonOperatorGets404(t *testing.T) {
 	mgr := newOnboardingTestSessionManager(t)
 	// Operator allow-list that does NOT include "alice" (the session
 	// subject) → RequireOperator returns 404.
-	cli, _ := apiclient.NewSessionAware(srv.URL, 5*time.Second)
+	cli, _ := apiclient.NewSessionAwareWithTransport(srv.URL, 5*time.Second, srv.Client().Transport)
 	h := handlers.NewOpsHandler(cli, mgr, handlers.StaticBearerSource(),
 		slog.New(slog.NewTextHandler(io.Discard, nil)))
 	inner := http.NewServeMux()

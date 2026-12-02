@@ -517,7 +517,7 @@ func (f *controlsFakeAPI) start(t *testing.T) *httptest.Server {
 
 func newDashboardControlsMux(t *testing.T, srv *httptest.Server, mgr *session.Manager) http.Handler {
 	t.Helper()
-	cli, err := apiclient.NewSessionAware(srv.URL, 5*time.Second)
+	cli, err := apiclient.NewSessionAwareWithTransport(srv.URL, 5*time.Second, srv.Client().Transport)
 	if err != nil {
 		t.Fatalf("apiclient.NewSessionAware: %v", err)
 	}

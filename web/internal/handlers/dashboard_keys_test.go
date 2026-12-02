@@ -75,7 +75,7 @@ func TestDashboard_RevokeKeyPostsToAPI(t *testing.T) {
 	apiSrv := httptest.NewServer(apiMux)
 	t.Cleanup(apiSrv.Close)
 
-	apiClient, err := apiclient.NewSessionAware(apiSrv.URL, 0)
+	apiClient, err := apiclient.NewSessionAwareWithTransport(apiSrv.URL, 0, apiSrv.Client().Transport)
 	if err != nil {
 		t.Fatalf("NewSessionAware: %v", err)
 	}
@@ -121,7 +121,7 @@ func keysCreateRig(t *testing.T, answer http.HandlerFunc) (http.Handler, *http.C
 	apiMux.HandleFunc("POST /v1/keys", answer)
 	apiSrv := httptest.NewServer(apiMux)
 	t.Cleanup(apiSrv.Close)
-	apiClient, err := apiclient.NewSessionAware(apiSrv.URL, 0)
+	apiClient, err := apiclient.NewSessionAwareWithTransport(apiSrv.URL, 0, apiSrv.Client().Transport)
 	if err != nil {
 		t.Fatalf("NewSessionAware: %v", err)
 	}

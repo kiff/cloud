@@ -87,7 +87,59 @@ func TafsTerms() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "; they don't expire. Each run of a taf uses credits for the AI it used. Coach, and setting tafs up, are included within Coach's fair use. These are the prices in the euro area. Elsewhere, the App Store or Google Play shows the price in your currency, with or without local tax as that country's rules require, and that is the price you pay. Current prices are on the <a href=\"/pricing\">pricing page</a>; tafs is also part of KIFF's Company plan.</p><p>There is no trial. Solo bought in the app is managed and cancelled in your Apple or Google Play subscriptions, under that store's terms for payment, renewal and refunds. A plan runs to the end of the period you paid for. If you are a consumer in the EU, you may withdraw within 14 days of purchase. <a href=\"/terms#fees\">KIFF's Terms, §8</a> have the details.</p></section><section id=\"liability\"><h2>7. Liability</h2><p>tafs is provided \"as is\" and \"as available\", except for the warranties in KIFF's Terms (§10). To the extent the law allows, neither party is liable for indirect or consequential damages, and each party's total liability is limited as <a href=\"/terms#liability\">KIFF's Terms, §12</a> say. Nothing limits liability that the law doesn't allow to be limited.</p></section><section id=\"termination\"><h2>8. Ending</h2><p>You can stop at any time: delete your account in the app, in Account → <em>Delete account</em>. Export your chats first, from Account → Export my chats. We may end your use for a material breach not cured within thirty days of notice, or at once for an Acceptable Use violation. Your rights to leave and take your data with you are in <a href=\"/terms#term\">KIFF's Terms, §9</a>.</p></section><section id=\"governing-law\"><h2>9. Changes and governing law</h2><p>We change these terms the way KIFF's Terms say for their own (§16). They are governed by the laws of the Republic of Estonia, and disputes go to Harju County Court in Tallinn. If you are a consumer in another EU member state, the mandatory consumer-protection rules of your home country still apply.</p></section><section id=\"contact\"><h2>10. Contact</h2><p>Contractual questions: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Help with the app: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Privacy: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, and how tafs handles personal data is in the <a href=\"/tafs/privacy\">tafs Privacy Policy</a>.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "; they don't expire. Each run of a taf uses credits for the AI it used. Coach, and setting tafs up, are included within Coach's fair use. These are the prices in the euro area. Elsewhere, the App Store or Google Play shows the price in your currency, with or without local tax as that country's rules require, and that is the price you pay. Current prices are on the <a href=\"/pricing\">pricing page</a>; tafs is also part of KIFF's Company plan.</p><p>Solo Plus, at ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var6 string
+			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsEN.Cost.money(TafsSoloPlusCents))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tafs_terms.templ`, Line: 45, Col: 59}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " a month with ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var7 string
+			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsEN.Cost.number(TafsSoloPlusCredits))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tafs_terms.templ`, Line: 45, Col: 116}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " credits a month, and Solo Max, at ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var8 string
+			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsEN.Cost.money(TafsSoloMaxCents))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tafs_terms.templ`, Line: 45, Col: 190}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, " a month with ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var9 string
+			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsEN.Cost.number(TafsSoloMaxCredits))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tafs_terms.templ`, Line: 45, Col: 246}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, ", are Solo with more credits, sold the same way. They're also sold on kiff.dev, where KIFF bills them, VAT included, and a change between them is made by cancelling one and choosing the other. A month's included credits end with the month; packs never expire.</p><p>There is no trial. Solo bought in the app is managed and cancelled in your Apple or Google Play subscriptions, under that store's terms for payment, renewal and refunds. A plan runs to the end of the period you paid for. If you are a consumer in the EU, you may withdraw within 14 days of purchase. <a href=\"/terms#fees\">KIFF's Terms, §8</a> have the details.</p></section><section id=\"liability\"><h2>7. Liability</h2><p>tafs is provided \"as is\" and \"as available\", except for the warranties in KIFF's Terms (§10). To the extent the law allows, neither party is liable for indirect or consequential damages, and each party's total liability is limited as <a href=\"/terms#liability\">KIFF's Terms, §12</a> say. Nothing limits liability that the law doesn't allow to be limited.</p></section><section id=\"termination\"><h2>8. Ending</h2><p>You can stop at any time: delete your account in the app, in Account → <em>Delete account</em>. Export your chats first, from Account → Export my chats. We may end your use for a material breach not cured within thirty days of notice, or at once for an Acceptable Use violation. Your rights to leave and take your data with you are in <a href=\"/terms#term\">KIFF's Terms, §9</a>.</p></section><section id=\"governing-law\"><h2>9. Changes and governing law</h2><p>We change these terms the way KIFF's Terms say for their own (§16). They are governed by the laws of the Republic of Estonia, and disputes go to Harju County Court in Tallinn. If you are a consumer in another EU member state, the mandatory consumer-protection rules of your home country still apply.</p></section><section id=\"contact\"><h2>10. Contact</h2><p>Contractual questions: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Help with the app: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Privacy: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, and how tafs handles personal data is in the <a href=\"/tafs/privacy\">tafs Privacy Policy</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
