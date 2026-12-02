@@ -105,7 +105,7 @@ func Pricing(v PricingView) templ.Component {
 			}
 			return nil
 		})
-		templ_7745c5c3_Err = components.LayoutSiteWithMeta("KIFF — pricing", "One KIFF account for the tafs app and your own agents. Solo €12.50 a month in the app, VAT included, with 500 credits; Company €10.50 a seat a month, plus VAT, with 500 credits a seat, pooled. No free plan, no trial.", "website", "pricing", "css/home.css").Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = components.LayoutSiteWithMeta("KIFF — pricing", "One KIFF account for the tafs app and your own agents. Solo €12.49 a month in the app, VAT included, with 500 credits; Company €10.50 a seat a month, plus VAT, with 500 credits a seat, pooled. No free plan, no trial.", "website", "pricing", "css/home.css").Render(templ.WithChildren(ctx, templ_7745c5c3_Var2), templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -136,7 +136,7 @@ func pricingPlans(v PricingView) templ.Component {
 			templ_7745c5c3_Var3 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<section id=\"plans\" class=\"k-hero k-price-page\"><h1 class=\"k-display\">Pricing</h1><p class=\"k-sub\">One account covers the tafs app and your own agents. A credit pays for the AI a run uses. No free plan, no trial.</p><dl class=\"k-plans\"><div><dt>Solo</dt><dd><b>€12.50</b> a month (€12.49 on the App Store), VAT included. 500 credits a month, then packs. In the tafs app.</dd></div><div><dt>Company</dt><dd><b>€10.50</b> a seat a month, plus VAT. 500 credits a seat, pooled, then €0.01 a credit up to a limit you set. On kiff.dev.</dd></div><div><dt>Larger</dt><dd>Committed volume on an order form. We can also get your first agent action live with you: we observe it on your real traffic, then you issue its Card.")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<section id=\"plans\" class=\"k-hero k-price-page\"><h1 class=\"k-display\">Pricing</h1><p class=\"k-sub\">One account covers the tafs app and your own agents. A credit pays for the AI a run uses. No free plan, no trial.</p><dl class=\"k-plans\"><div><dt>Solo</dt><dd><b>€12.49</b> a month, VAT included. 500 credits a month, then packs. In the tafs app.</dd></div><div><dt>Company</dt><dd><b>€10.50</b> a seat a month, plus VAT. 500 credits a seat, pooled, then €0.01 a credit up to a limit you set. On kiff.dev.</dd></div><div><dt>Larger</dt><dd>Committed volume on an order form. We can also get your first agent action live with you: we observe it on your real traffic, then you issue its Card.")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

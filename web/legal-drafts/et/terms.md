@@ -88,7 +88,7 @@ Konfidentsiaalne teave ei hõlma teavet, mis (a) on või muutub avalikult kätte
 
 Paketid. Igal kontol on üks pakett. Kehtivad hinnad on [hinnalehel](/pricing); selle uuenduse ajal:
 
-- Solo: üks inimene, tafsi jaoks, müüakse rakenduses tafs App Store'i või Google Play kaudu hinnaga 12,50 € kuus, käibemaks sisaldub, sealhulgas 500 krediiti kuus.
+- Solo: üks inimene, tafsi jaoks, müüakse rakenduses tafs App Store'i või Google Play kaudu hinnaga 12,49 € kuus, käibemaks sisaldub, sealhulgas 500 krediiti kuus.
 - Company: 10,50 € kuus iga istekoha eest, 500 krediiti kuus iga istekoha kohta, ühiselt kasutatavana, ning teie enda agentide päringute jaoks KIFF Cloudi kaudu 500 toimingut kuus iga istekoha kohta, ühiselt kasutatavana.
 - Leping: tasud ja tingimused selle tellimusvormis.
 

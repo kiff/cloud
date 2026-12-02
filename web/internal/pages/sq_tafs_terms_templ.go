@@ -61,46 +61,33 @@ func TafsTermsSQ() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, " (")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, " në muaj, TVSH e përfshirë, me ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var4 string
-			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostSQ.money(TafsSoloAppStoreCents))
+			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostSQ.number(TafsSoloCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `sq_tafs_terms.templ`, Line: 44, Col: 133}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `sq_tafs_terms.templ`, Line: 44, Col: 160}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " në App Store) në muaj, TVSH e përfshirë, me ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " kredite në muaj, e shitur në aplikacion përmes App Store ose Google Play. Një abonim i blerë para 2 dhjetorit 2026 e ruan çmimin me të cilin u ble. Paketat e krediteve, të blera në aplikacion, fillojnë nga ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var5 string
-			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostSQ.number(TafsSoloCredits))
+			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostSQ.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `sq_tafs_terms.templ`, Line: 44, Col: 220}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `sq_tafs_terms.templ`, Line: 44, Col: 429}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, " kredite në muaj, e shitur në aplikacion përmes App Store ose Google Play. Paketat e krediteve, të blera në aplikacion, fillojnë nga ")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			var templ_7745c5c3_Var6 string
-			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostSQ.money(TafsPackCents[TafsSoloCredits]))
-			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `sq_tafs_terms.templ`, Line: 44, Col: 411}
-			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "; nuk skadojnë. Çdo ekzekutim i një taf-i përdor kredite për AI-n që përdori. Coach, dhe ngritja e taf-eve, përfshihen brenda përdorimit të drejtë të Coach. Këto janë çmimet në zonën e euros. Gjetkë, App Store ose Google Play tregon çmimin në monedhën tuaj, me ose pa taksën lokale siç kërkojnë rregullat e atij vendi, dhe ai është çmimi që paguani. Çmimet aktuale janë në <a href=\"/pricing\">faqen e çmimeve</a> (në anglisht); tafs është edhe pjesë e planit Company të KIFF.</p><p>Nuk ka provë. Solo i blerë në aplikacion menaxhohet dhe anulohet në abonimet tuaja Apple ose Google Play, sipas kushteve të atij dyqani për pagesën, rinovimin dhe rimbursimet. Një plan vazhdon deri në fund të periudhës që keni paguar. Nëse jeni konsumator në BE, mund të tërhiqeni brenda 14 ditëve nga blerja. <a href=\"/sq/terms#fees\">Kushtet e KIFF, §8</a> ka detajet.</p></section><section id=\"liability\"><h2>7. Përgjegjësia</h2><p>tafs ofrohet „siç është“ dhe „siç disponohet“, me përjashtim të garancive në Kushtet e KIFF (§10). Në masën që e lejon ligji, asnjëra palë nuk është përgjegjëse për dëme indirekte ose pasojë, dhe përgjegjësia totale e secilës palë kufizohet siç thonë <a href=\"/sq/terms#liability\">Kushtet e KIFF, §12</a>. Asgjë nuk kufizon përgjegjësinë që ligji nuk lejon ta kufizojë.</p></section><section id=\"termination\"><h2>8. Përfundimi</h2><p>Mund të ndaleni në çdo kohë: fshini llogarinë tuaj në aplikacion, te Llogari → <em>Fshi llogarinë</em>. Eksportoni bisedat tuaja së pari, nga Llogari → Eksporto bisedat e mia. Mund ta përfundojmë përdorimin tuaj për një shkelje thelbësore të pakorrigjuar brenda tridhjetë ditësh nga njoftimi, ose menjëherë për një shkelje të Përdorimit të Pranueshëm. Të drejtat tuaja për të ikur dhe për të marrë të dhënat tuaja me vete janë te <a href=\"/sq/terms#term\">Kushtet e KIFF, §9</a>.</p></section><section id=\"governing-law\"><h2>9. Ndryshimet dhe ligji i zbatueshëm</h2><p>Këto kushte i ndryshojmë ashtu siç thonë Kushtet e KIFF për të vetat (§16). Rregullohen nga ligjet e Republikës së Estonisë, dhe mosmarrëveshjet shkojnë në Gjykatën e Qarkut Harju në Talin. Nëse jeni konsumator në një shtet tjetër anëtar të BE-së, rregullat e detyrueshme të mbrojtjes së konsumatorit të vendit tuaj vazhdojnë të zbatohen.</p></section><section id=\"contact\"><h2>10. Kontakti</h2><p>Pyetje kontraktore: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Ndihmë me aplikacionin: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Privatësia: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, dhe si i trajton tafs të dhënat personale është te <a href=\"/sq/tafs/privacy\">Politika e privatësisë së tafs</a>.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "; nuk skadojnë. Çdo ekzekutim i një taf-i përdor kredite për AI-n që përdori. Coach, dhe ngritja e taf-eve, përfshihen brenda përdorimit të drejtë të Coach. Këto janë çmimet në zonën e euros. Gjetkë, App Store ose Google Play tregon çmimin në monedhën tuaj, me ose pa taksën lokale siç kërkojnë rregullat e atij vendi, dhe ai është çmimi që paguani. Çmimet aktuale janë në <a href=\"/pricing\">faqen e çmimeve</a> (në anglisht); tafs është edhe pjesë e planit Company të KIFF.</p><p>Nuk ka provë. Solo i blerë në aplikacion menaxhohet dhe anulohet në abonimet tuaja Apple ose Google Play, sipas kushteve të atij dyqani për pagesën, rinovimin dhe rimbursimet. Një plan vazhdon deri në fund të periudhës që keni paguar. Nëse jeni konsumator në BE, mund të tërhiqeni brenda 14 ditëve nga blerja. <a href=\"/sq/terms#fees\">Kushtet e KIFF, §8</a> ka detajet.</p></section><section id=\"liability\"><h2>7. Përgjegjësia</h2><p>tafs ofrohet „siç është“ dhe „siç disponohet“, me përjashtim të garancive në Kushtet e KIFF (§10). Në masën që e lejon ligji, asnjëra palë nuk është përgjegjëse për dëme indirekte ose pasojë, dhe përgjegjësia totale e secilës palë kufizohet siç thonë <a href=\"/sq/terms#liability\">Kushtet e KIFF, §12</a>. Asgjë nuk kufizon përgjegjësinë që ligji nuk lejon ta kufizojë.</p></section><section id=\"termination\"><h2>8. Përfundimi</h2><p>Mund të ndaleni në çdo kohë: fshini llogarinë tuaj në aplikacion, te Llogari → <em>Fshi llogarinë</em>. Eksportoni bisedat tuaja së pari, nga Llogari → Eksporto bisedat e mia. Mund ta përfundojmë përdorimin tuaj për një shkelje thelbësore të pakorrigjuar brenda tridhjetë ditësh nga njoftimi, ose menjëherë për një shkelje të Përdorimit të Pranueshëm. Të drejtat tuaja për të ikur dhe për të marrë të dhënat tuaja me vete janë te <a href=\"/sq/terms#term\">Kushtet e KIFF, §9</a>.</p></section><section id=\"governing-law\"><h2>9. Ndryshimet dhe ligji i zbatueshëm</h2><p>Këto kushte i ndryshojmë ashtu siç thonë Kushtet e KIFF për të vetat (§16). Rregullohen nga ligjet e Republikës së Estonisë, dhe mosmarrëveshjet shkojnë në Gjykatën e Qarkut Harju në Talin. Nëse jeni konsumator në një shtet tjetër anëtar të BE-së, rregullat e detyrueshme të mbrojtjes së konsumatorit të vendit tuaj vazhdojnë të zbatohen.</p></section><section id=\"contact\"><h2>10. Kontakti</h2><p>Pyetje kontraktore: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Ndihmë me aplikacionin: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Privatësia: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, dhe si i trajton tafs të dhënat personale është te <a href=\"/sq/tafs/privacy\">Politika e privatësisë së tafs</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

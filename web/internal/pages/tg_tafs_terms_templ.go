@@ -61,46 +61,33 @@ func TafsTermsTG() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, " (")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, " аст, бо ҳисоби ААИ, бо ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var4 string
-			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTG.money(TafsSoloAppStoreCents))
+			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTG.number(TafsSoloCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tg_tafs_terms.templ`, Line: 44, Col: 148}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tg_tafs_terms.templ`, Line: 44, Col: 181}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " дар App Store) аст, бо ҳисоби ААИ, бо ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " кредит дар як моҳ, ки дар барнома тавассути App Store ё Google Play фурӯхта мешавад. Обунае, ки пеш аз 2 декабри 2026 харида шудааст, нархи харидашударо нигоҳ медорад. Бастаҳои кредит, ки дар барнома харида мешаванд, аз ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var5 string
-			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTG.number(TafsSoloCredits))
+			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTG.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tg_tafs_terms.templ`, Line: 44, Col: 244}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tg_tafs_terms.templ`, Line: 44, Col: 608}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, " кредит дар як моҳ, ки дар барнома тавассути App Store ё Google Play фурӯхта мешавад. Бастаҳои кредит, ки дар барнома харида мешаванд, аз ")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			var templ_7745c5c3_Var6 string
-			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTG.money(TafsPackCents[TafsSoloCredits]))
-			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tg_tafs_terms.templ`, Line: 44, Col: 526}
-			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " оғоз мешаванд; онҳо мӯҳлат надоранд. Ҳар як иҷрои taf барои AI-е, ки истифода бурдааст, кредит сарф мекунад. Coach ва танзими tafs дар доираи истифодаи одилонаи Coach дохил мешаванд. Инҳо нархҳо дар минтақаи евро ҳастанд. Дар ҷои дигар App Store ё Google Play нархро бо асъори шумо бо андози маҳаллӣ ё бе он, чунон ки қоидаҳои он кишвар талаб мекунанд, нишон медиҳад ва ин нархест, ки шумо месупоред. Нархҳои ҷорӣ дар <a href=\"/pricing\">саҳифаи нархҳо</a> (бо забони англисӣ) мебошанд; tafs инчунин қисми нақшаи Company-и KIFF аст.</p><p>Давраи озмоишӣ вуҷуд надорад. Solo, ки дар барнома харида шудааст, дар обунаҳои Apple ё Google Play-и шумо, мувофиқи шартҳои он мағоза оид ба пардохт, нав кардан ва бозгардонидани маблағ, идора ва бекор карда мешавад. Нақша то охири давраи пардохтшуда амал мекунад. Агар шумо дар ИА истеъмолкунанда бошед, метавонед дар давоми 14 рӯзи харид даст кашед. Тафсилот дар <a href=\"/tg/terms#fees\">Шартҳои KIFF, §8</a> оварда шудааст.</p></section><section id=\"liability\"><h2>7. Масъулият</h2><p>tafs \"чунон ки ҳаст\" ва \"чунон ки дастрас аст\" пешниҳод мешавад, ба истиснои кафолатҳо дар Шартҳои KIFF (§10). То ҳадде, ки қонун иҷозат медиҳад, ҳеҷ як тараф барои зарари ғайримустақим ё натиҷавӣ масъул нест ва масъулияти умумии ҳар тараф чунон ки <a href=\"/tg/terms#liability\">Шартҳои KIFF, §12</a> мегӯянд, маҳдуд аст. Ҳеҷ чиз масъулиятеро, ки қонун маҳдуд кардани онро иҷозат намедиҳад, маҳдуд намекунад.</p></section><section id=\"termination\"><h2>8. Қатъ</h2><p>Шумо метавонед ҳар вақт қатъ кунед: ҳисоби худро дар барнома дар Ҳисоб → <em>Ҳисобро нест кунед</em> нест кунед. Аввал сӯҳбатҳои худро аз Ҳисоб → Содироти сӯҳбатҳои ман содир кунед. Мо метавонем истифодаи шуморо барои вайронкунии ҷиддие, ки дар давоми сӣ рӯз пас аз огоҳӣ бартараф нашудааст, ё фавран барои вайронкунии Истифодаи иҷозатдодашуда қатъ кунем. Ҳуқуқи шумо ба рафтан ва бо худ бурдани маълумоти худ дар <a href=\"/tg/terms#term\">Шартҳои KIFF, §9</a> оварда шудааст.</p></section><section id=\"governing-law\"><h2>9. Тағйирот ва қонуни ҳаматбиқшаванда</h2><p>Мо ин шартҳоро ҳамон тавр тағйир медиҳем, ки Шартҳои KIFF барои худашон мегӯянд (§16). Онҳо тибқи қонунҳои Ҷумҳурии Эстония танзим мешаванд ва баҳсҳо ба Суди ноҳияи Харю дар Таллин мераванд. Агар шумо дар давлати дигари узви ИА истеъмолкунанда бошед, қоидаҳои ҳатмии ҳимояи истеъмолкунандагони кишвари худи шумо ҳанӯз татбиқ мешаванд.</p></section><section id=\"contact\"><h2>10. Тамос бо мо</h2><p>Саволҳои шартномавӣ: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Кӯмак бо барнома: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Махфият: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, ва ин ки tafs маълумоти шахсиро чӣ гуна коркард мекунад, дар <a href=\"/tg/tafs/privacy\">Сиёсати махфияти tafs</a> оварда шудааст.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, " оғоз мешаванд; онҳо мӯҳлат надоранд. Ҳар як иҷрои taf барои AI-е, ки истифода бурдааст, кредит сарф мекунад. Coach ва танзими tafs дар доираи истифодаи одилонаи Coach дохил мешаванд. Инҳо нархҳо дар минтақаи евро ҳастанд. Дар ҷои дигар App Store ё Google Play нархро бо асъори шумо бо андози маҳаллӣ ё бе он, чунон ки қоидаҳои он кишвар талаб мекунанд, нишон медиҳад ва ин нархест, ки шумо месупоред. Нархҳои ҷорӣ дар <a href=\"/pricing\">саҳифаи нархҳо</a> (бо забони англисӣ) мебошанд; tafs инчунин қисми нақшаи Company-и KIFF аст.</p><p>Давраи озмоишӣ вуҷуд надорад. Solo, ки дар барнома харида шудааст, дар обунаҳои Apple ё Google Play-и шумо, мувофиқи шартҳои он мағоза оид ба пардохт, нав кардан ва бозгардонидани маблағ, идора ва бекор карда мешавад. Нақша то охири давраи пардохтшуда амал мекунад. Агар шумо дар ИА истеъмолкунанда бошед, метавонед дар давоми 14 рӯзи харид даст кашед. Тафсилот дар <a href=\"/tg/terms#fees\">Шартҳои KIFF, §8</a> оварда шудааст.</p></section><section id=\"liability\"><h2>7. Масъулият</h2><p>tafs \"чунон ки ҳаст\" ва \"чунон ки дастрас аст\" пешниҳод мешавад, ба истиснои кафолатҳо дар Шартҳои KIFF (§10). То ҳадде, ки қонун иҷозат медиҳад, ҳеҷ як тараф барои зарари ғайримустақим ё натиҷавӣ масъул нест ва масъулияти умумии ҳар тараф чунон ки <a href=\"/tg/terms#liability\">Шартҳои KIFF, §12</a> мегӯянд, маҳдуд аст. Ҳеҷ чиз масъулиятеро, ки қонун маҳдуд кардани онро иҷозат намедиҳад, маҳдуд намекунад.</p></section><section id=\"termination\"><h2>8. Қатъ</h2><p>Шумо метавонед ҳар вақт қатъ кунед: ҳисоби худро дар барнома дар Ҳисоб → <em>Ҳисобро нест кунед</em> нест кунед. Аввал сӯҳбатҳои худро аз Ҳисоб → Содироти сӯҳбатҳои ман содир кунед. Мо метавонем истифодаи шуморо барои вайронкунии ҷиддие, ки дар давоми сӣ рӯз пас аз огоҳӣ бартараф нашудааст, ё фавран барои вайронкунии Истифодаи иҷозатдодашуда қатъ кунем. Ҳуқуқи шумо ба рафтан ва бо худ бурдани маълумоти худ дар <a href=\"/tg/terms#term\">Шартҳои KIFF, §9</a> оварда шудааст.</p></section><section id=\"governing-law\"><h2>9. Тағйирот ва қонуни ҳаматбиқшаванда</h2><p>Мо ин шартҳоро ҳамон тавр тағйир медиҳем, ки Шартҳои KIFF барои худашон мегӯянд (§16). Онҳо тибқи қонунҳои Ҷумҳурии Эстония танзим мешаванд ва баҳсҳо ба Суди ноҳияи Харю дар Таллин мераванд. Агар шумо дар давлати дигари узви ИА истеъмолкунанда бошед, қоидаҳои ҳатмии ҳимояи истеъмолкунандагони кишвари худи шумо ҳанӯз татбиқ мешаванд.</p></section><section id=\"contact\"><h2>10. Тамос бо мо</h2><p>Саволҳои шартномавӣ: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Кӯмак бо барнома: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Махфият: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, ва ин ки tafs маълумоти шахсиро чӣ гуна коркард мекунад, дар <a href=\"/tg/tafs/privacy\">Сиёсати махфияти tafs</a> оварда шудааст.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
