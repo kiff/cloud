@@ -23,7 +23,7 @@ func attentionRig(t *testing.T, apiMux *http.ServeMux) (http.Handler, *http.Cook
 	t.Helper()
 	apiSrv := httptest.NewServer(apiMux)
 	t.Cleanup(apiSrv.Close)
-	apiClient, err := apiclient.NewSessionAware(apiSrv.URL, 0)
+	apiClient, err := apiclient.NewSessionAwareWithTransport(apiSrv.URL, 0, apiSrv.Client().Transport)
 	if err != nil {
 		t.Fatal(err)
 	}

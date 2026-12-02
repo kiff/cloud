@@ -146,7 +146,7 @@ func trialRig(t *testing.T, api *trialAPI) (http.Handler, *http.Cookie) {
 	t.Helper()
 	srv := httptest.NewServer(http.HandlerFunc(api.serve))
 	t.Cleanup(srv.Close)
-	client, err := apiclient.NewSessionAware(srv.URL, 0)
+	client, err := apiclient.NewSessionAwareWithTransport(srv.URL, 0, srv.Client().Transport)
 	if err != nil {
 		t.Fatal(err)
 	}

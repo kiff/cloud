@@ -18,7 +18,7 @@ func prefilled(t *testing.T, card apiclient.Mandate) pages.CardNewView {
 		_ = json.NewEncoder(w).Encode(map[string]any{"mandates": []apiclient.Mandate{card}})
 	}))
 	t.Cleanup(srv.Close)
-	api, err := apiclient.NewSessionAware(srv.URL, 0)
+	api, err := apiclient.NewSessionAwareWithTransport(srv.URL, 0, srv.Client().Transport)
 	if err != nil {
 		t.Fatal(err)
 	}

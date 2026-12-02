@@ -336,7 +336,7 @@ func (f *domainsFakeAPI) receiptsBlock() map[string]any {
 
 func newDomainsMux(t *testing.T, srv *httptest.Server, mgr *session.Manager) http.Handler {
 	t.Helper()
-	cli, err := apiclient.NewSessionAware(srv.URL, 5*time.Second)
+	cli, err := apiclient.NewSessionAwareWithTransport(srv.URL, 5*time.Second, srv.Client().Transport)
 	if err != nil {
 		t.Fatalf("apiclient.NewSessionAware: %v", err)
 	}

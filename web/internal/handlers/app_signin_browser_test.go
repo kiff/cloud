@@ -82,7 +82,7 @@ func TestAppSignInInABrowserWithALeftoverProviderSessionComesBackToTheApp(t *tes
 		}
 	}))
 	t.Cleanup(api.Close)
-	client, err := apiclient.NewSessionAware(api.URL, 0)
+	client, err := apiclient.NewSessionAwareWithTransport(api.URL, 0, api.Client().Transport)
 	if err != nil {
 		t.Fatal(err)
 	}
