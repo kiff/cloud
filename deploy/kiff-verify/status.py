@@ -31,6 +31,11 @@ def as_defined(build):
     checks = [
         (want is not None, "an unknown project"),
         (src.get("type") == "NO_SOURCE" and not build.get("secondarySources"), "another source"),
+        # A debug session is a shell inside the running build: ci/verify.sh could be swapped after the checks.
+        (not (build.get("debugSession") or {}).get("sessionEnabled"), "a debug session"),
+        (not build.get("fileSystemLocations"), "a mounted file system"),
+        ((build.get("cache") or {}).get("type", "NO_CACHE") == "NO_CACHE", "a cache"),
+        (not env.get("certificate"), "a custom certificate"),
         (want and spec == want["buildspec_sha256"], "another buildspec"),
         (env.get("type") == "LINUX_CONTAINER" and env.get("image") == EXPECT["image"], "another image"),
         (env.get("computeType") == EXPECT["compute"], "another compute type"),
