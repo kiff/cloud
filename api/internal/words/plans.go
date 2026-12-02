@@ -19,12 +19,11 @@ type PlanWords struct {
 	// and the renewal it starts at.
 	Downgrade func(name string, at time.Time) string
 	// BilledBy says which store bills the plan, for an app on the other one:
-	// store is "apple" or "google". It tells the owner to change the plan in
-	// the tafs app on that store, so it's said only once an app there can.
+	// store is "apple" or "google".
 	BilledBy func(store string) string
-	// ManagedBy says which store bills the plan while no app on that store
-	// can change a tier yet: managed or cancelled in the store's own
-	// subscriptions, never a change the store's page can't make.
+	// ManagedBy says which store bills the plan and that it's managed and
+	// cancelled there, for when that store's app can't change it yet: it
+	// promises no change of tier. store is "apple" or "google".
 	ManagedBy func(store string) string
 }
 
