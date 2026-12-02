@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
+	"html"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -452,5 +453,28 @@ func TestDeviceApprove_ARelinkSaysWhichPhoneAndStaysOnItsAccount(t *testing.T) {
 	}
 	if n, tenant := f.approvals.Load(), f.tenant.Load(); n != 1 || tenant != "t2" {
 		t.Errorf("approvals = %d in %v, want 1 in t2", n, tenant)
+	}
+}
+
+// KIFF's refusals of a test key are said as why, never as a failure to try again: a test key approved from another
+// account, and a key that isn't a test key on a test account. Nothing is approved either way.
+func TestDeviceApprove_SaysWhyATestKeyIsRefused(t *testing.T) {
+	t.Parallel()
+	for _, c := range []struct {
+		status int
+		body   string
+		want   string
+	}{
+		{http.StatusForbidden, `{"error":"proof_test_key","message":"x"}`, "is a test key: it's approved only while you're signed in to its test account"},
+		{http.StatusConflict, `{"error":"test_tenant_key","message":"x","fingerprint":"ab"}`, "this is a test account, and this device's key isn't one of its test keys"},
+		{http.StatusInternalServerError, `{"error":"could not persist the device"}`, "could not approve the device; try again."},
+	} {
+		h := NewDeviceApproveHandler(deviceApproveAPI(t, c.status, c.body), nil, nil, nil)
+		mux := http.NewServeMux()
+		h.Register(mux)
+		rec := devicePost(t, mux, "user_code=BCDF-GHJK&key_fingerprint=&reviewed=1")
+		if rec.Code != http.StatusOK || !strings.Contains(html.UnescapeString(rec.Body.String()), c.want) {
+			t.Errorf("%d %s: status %d, page doesn't say %q", c.status, c.body, rec.Code, c.want)
+		}
 	}
 }
