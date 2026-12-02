@@ -61,46 +61,33 @@ func TafsTermsID() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, " (")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, " per bulan, termasuk PPN, dengan ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var4 string
-			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostID.money(TafsSoloAppStoreCents))
+			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostID.number(TafsSoloCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `id_tafs_terms.templ`, Line: 44, Col: 123}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `id_tafs_terms.templ`, Line: 44, Col: 149}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " di App Store) per bulan, termasuk PPN, dengan ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " kredit per bulan, dijual di aplikasi melalui App Store atau Google Play. Langganan yang dibeli sebelum 2 Desember 2026 tetap dengan harga saat dibeli. Paket kredit, yang dibeli di aplikasi, mulai dari ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var5 string
-			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostID.number(TafsSoloCredits))
+			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostID.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `id_tafs_terms.templ`, Line: 44, Col: 208}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `id_tafs_terms.templ`, Line: 44, Col: 403}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, " kredit per bulan, dijual di aplikasi melalui App Store atau Google Play. Paket kredit, yang dibeli di aplikasi, mulai dari ")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			var templ_7745c5c3_Var6 string
-			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostID.money(TafsPackCents[TafsSoloCredits]))
-			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `id_tafs_terms.templ`, Line: 44, Col: 384}
-			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "; tidak kedaluwarsa. Setiap proses sebuah taf memakai kredit untuk AI yang digunakannya. Coach, dan penyiapan taf, termasuk dalam pemakaian wajar Coach. Ini adalah harga di zona euro. Di tempat lain, App Store atau Google Play menampilkan harga dalam mata uang Anda, dengan atau tanpa pajak setempat sebagaimana diharuskan aturan negara itu, dan itulah harga yang Anda bayar. Harga terkini ada di <a href=\"/pricing\">halaman harga</a> (dalam bahasa Inggris); tafs juga merupakan bagian dari paket Company KIFF.</p><p>Tidak ada uji coba. Solo yang dibeli di aplikasi dikelola dan dibatalkan di langganan Apple atau Google Play Anda, berdasarkan ketentuan toko itu tentang pembayaran, perpanjangan, dan pengembalian dana. Sebuah paket berlaku sampai akhir periode yang Anda bayar. Jika Anda konsumen di UE, Anda dapat menarik diri dalam 14 hari sejak pembelian. <a href=\"/id/terms#fees\">Ketentuan KIFF, §8</a> memuat rinciannya.</p></section><section id=\"liability\"><h2>7. Tanggung jawab</h2><p>tafs disediakan “sebagaimana adanya” dan “sebagaimana tersedia”, kecuali jaminan dalam Ketentuan KIFF (§10). Sejauh diizinkan hukum, tidak ada pihak yang bertanggung jawab atas kerugian tidak langsung atau konsekuensial, dan total tanggung jawab masing-masing pihak dibatasi sebagaimana dinyatakan <a href=\"/id/terms#liability\">Ketentuan KIFF, §12</a>. Tidak ada yang membatasi tanggung jawab yang menurut hukum tidak boleh dibatasi.</p></section><section id=\"termination\"><h2>8. Pengakhiran</h2><p>Anda dapat berhenti kapan saja: hapus akun Anda di aplikasi, di Akun → <em>Hapus akun</em>. Ekspor dulu percakapan Anda, dari Akun → Ekspor percakapan saya. Kami dapat mengakhiri penggunaan Anda karena pelanggaran material yang tidak diperbaiki dalam tiga puluh hari sejak pemberitahuan, atau seketika karena pelanggaran Penggunaan yang Dapat Diterima. Hak Anda untuk pergi dan membawa data Anda ada di <a href=\"/id/terms#term\">Ketentuan KIFF, §9</a>.</p></section><section id=\"governing-law\"><h2>9. Perubahan dan hukum yang berlaku</h2><p>Kami mengubah ketentuan ini dengan cara yang dinyatakan Ketentuan KIFF untuk ketentuannya sendiri (§16). Ketentuan ini tunduk pada hukum Republik Estonia, dan sengketa dibawa ke Pengadilan Distrik Harju di Tallinn. Jika Anda konsumen di negara anggota UE lain, aturan perlindungan konsumen yang bersifat wajib di negara asal Anda tetap berlaku.</p></section><section id=\"contact\"><h2>10. Kontak</h2><p>Pertanyaan kontraktual: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Bantuan aplikasi: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Privasi: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; cara tafs menangani data pribadi ada di <a href=\"/id/tafs/privacy\">Kebijakan Privasi tafs</a>.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "; tidak kedaluwarsa. Setiap proses sebuah taf memakai kredit untuk AI yang digunakannya. Coach, dan penyiapan taf, termasuk dalam pemakaian wajar Coach. Ini adalah harga di zona euro. Di tempat lain, App Store atau Google Play menampilkan harga dalam mata uang Anda, dengan atau tanpa pajak setempat sebagaimana diharuskan aturan negara itu, dan itulah harga yang Anda bayar. Harga terkini ada di <a href=\"/pricing\">halaman harga</a> (dalam bahasa Inggris); tafs juga merupakan bagian dari paket Company KIFF.</p><p>Tidak ada uji coba. Solo yang dibeli di aplikasi dikelola dan dibatalkan di langganan Apple atau Google Play Anda, berdasarkan ketentuan toko itu tentang pembayaran, perpanjangan, dan pengembalian dana. Sebuah paket berlaku sampai akhir periode yang Anda bayar. Jika Anda konsumen di UE, Anda dapat menarik diri dalam 14 hari sejak pembelian. <a href=\"/id/terms#fees\">Ketentuan KIFF, §8</a> memuat rinciannya.</p></section><section id=\"liability\"><h2>7. Tanggung jawab</h2><p>tafs disediakan “sebagaimana adanya” dan “sebagaimana tersedia”, kecuali jaminan dalam Ketentuan KIFF (§10). Sejauh diizinkan hukum, tidak ada pihak yang bertanggung jawab atas kerugian tidak langsung atau konsekuensial, dan total tanggung jawab masing-masing pihak dibatasi sebagaimana dinyatakan <a href=\"/id/terms#liability\">Ketentuan KIFF, §12</a>. Tidak ada yang membatasi tanggung jawab yang menurut hukum tidak boleh dibatasi.</p></section><section id=\"termination\"><h2>8. Pengakhiran</h2><p>Anda dapat berhenti kapan saja: hapus akun Anda di aplikasi, di Akun → <em>Hapus akun</em>. Ekspor dulu percakapan Anda, dari Akun → Ekspor percakapan saya. Kami dapat mengakhiri penggunaan Anda karena pelanggaran material yang tidak diperbaiki dalam tiga puluh hari sejak pemberitahuan, atau seketika karena pelanggaran Penggunaan yang Dapat Diterima. Hak Anda untuk pergi dan membawa data Anda ada di <a href=\"/id/terms#term\">Ketentuan KIFF, §9</a>.</p></section><section id=\"governing-law\"><h2>9. Perubahan dan hukum yang berlaku</h2><p>Kami mengubah ketentuan ini dengan cara yang dinyatakan Ketentuan KIFF untuk ketentuannya sendiri (§16). Ketentuan ini tunduk pada hukum Republik Estonia, dan sengketa dibawa ke Pengadilan Distrik Harju di Tallinn. Jika Anda konsumen di negara anggota UE lain, aturan perlindungan konsumen yang bersifat wajib di negara asal Anda tetap berlaku.</p></section><section id=\"contact\"><h2>10. Kontak</h2><p>Pertanyaan kontraktual: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Bantuan aplikasi: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Privasi: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; cara tafs menangani data pribadi ada di <a href=\"/id/tafs/privacy\">Kebijakan Privasi tafs</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

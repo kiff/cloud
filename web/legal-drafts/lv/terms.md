@@ -86,7 +86,7 @@ Konfidenciāla informācija neietver informāciju, kas (a) ir vai kļūst publis
 ## 8. Maksas un maksājumi
 
 Plāni. Katram kontam ir viens plāns. Pašreizējās cenas ir [cenu lapā](/pricing); šī atjauninājuma brīdī:
-- Solo: viena persona, tafs lietošanai, pārdod lietotnē tafs caur App Store vai Google Play par 12,50 € mēnesī, ieskaitot PVN, ar 500 iekļautiem kredītiem mēnesī.
+- Solo: viena persona, tafs lietošanai, pārdod lietotnē tafs caur App Store vai Google Play par 12,49 € mēnesī, ieskaitot PVN, ar 500 iekļautiem kredītiem mēnesī.
 - Company: 10,50 € mēnesī par katru vietu, ar 500 kredītiem mēnesī par katru vietu, kopīgi, un jūsu pašu aģentu izsaukumiem caur KIFF Cloud 500 darbībām mēnesī par katru vietu, kopīgi.
 - Līgums: maksas un noteikumi tā pasūtījuma veidlapā.
 

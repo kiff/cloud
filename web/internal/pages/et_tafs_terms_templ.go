@@ -62,46 +62,33 @@ func TafsTermsET() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, " (App Store'is ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, " kuus, käibemaks sisaldub, ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var4 string
-			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostET.money(TafsSoloAppStoreCents))
+			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostET.number(TafsSoloCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `et_tafs_terms.templ`, Line: 45, Col: 130}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `et_tafs_terms.templ`, Line: 45, Col: 138}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, ") kuus, käibemaks sisaldub, ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " krediidiga kuus, ja seda müüakse rakenduses App Store'i või Google Play kaudu. Enne 2. detsembrit 2026 ostetud tellimus säilitab hinna, millega see osteti. Rakenduses ostetavad krediidipaketid algavad hinnast ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var5 string
-			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostET.number(TafsSoloCredits))
+			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostET.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `et_tafs_terms.templ`, Line: 45, Col: 197}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `et_tafs_terms.templ`, Line: 45, Col: 404}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, " krediidiga kuus, ja seda müüakse rakenduses App Store'i või Google Play kaudu. Rakenduses ostetavad krediidipaketid algavad hinnast ")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			var templ_7745c5c3_Var6 string
-			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostET.money(TafsPackCents[TafsSoloCredits]))
-			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `et_tafs_terms.templ`, Line: 45, Col: 385}
-			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "; need ei aegu. Iga tafi käivitus kasutab krediite selle AI eest, mida see kasutas. Coach ja tafide seadistamine sisalduvad Coachi mõistliku kasutuse piires. Need on hinnad euroalal. Mujal näitab App Store või Google Play hinda teie valuutas, kohaliku maksuga või ilma, nagu selle riigi reeglid nõuavad, ja see on hind, mille te maksate. Kehtivad hinnad on <a href=\"/pricing\">hinnalehel</a> (inglise keeles); tafs on ka osa KIFFi Company paketist.</p><p>Prooviperioodi ei ole. Rakenduses ostetud Solot hallatakse ja tühistatakse teie Apple'i või Google Play tellimustes, selle poe makse-, uuendamis- ja tagasimaksetingimuste alusel. Pakett kehtib makstud perioodi lõpuni. Kui olete ELi tarbija, võite ostust taganeda 14 päeva jooksul. Üksikasjad on <a href=\"/et/terms#fees\">KIFFi tingimuste punktis 8</a>.</p></section><section id=\"liability\"><h2>7. Vastutus</h2><p>tafsi pakutakse „nagu on“ ja „nagu saadaval“, välja arvatud KIFFi tingimustes (punkt 10) toodud garantiid. Seadusega lubatud ulatuses ei vastuta kumbki pool kaudse ega järgneva kahju eest ning kummagi poole kogu vastutus on piiratud nii, nagu ütleb <a href=\"/et/terms#liability\">KIFFi tingimuste punkt 12</a>. Miski ei piira vastutust, mida seadus ei luba piirata.</p></section><section id=\"termination\"><h2>8. Lõpetamine</h2><p>Võite igal ajal lõpetada: kustutage oma konto rakenduses, vaates Konto → <em>Kustuta konto</em>. Eksportige enne oma vestlused, vaates Konto → Ekspordi minu vestlused. Võime teie kasutuse lõpetada olulise rikkumise korral, mida ei ole kõrvaldatud kolmekümne päeva jooksul pärast teatamist, või kohe lubatud kasutuse rikkumise korral. Teie õigused lahkuda ja oma andmed kaasa võtta on <a href=\"/et/terms#term\">KIFFi tingimuste punktis 9</a>.</p></section><section id=\"governing-law\"><h2>9. Muudatused ja kohaldatav õigus</h2><p>Muudame neid tingimusi nii, nagu KIFFi tingimused ütlevad nende enda kohta (punkt 16). Neile kohaldatakse Eesti Vabariigi õigust ja vaidlused lahendab Harju Maakohus Tallinnas. Kui olete tarbija mõnes teises ELi liikmesriigis, kehtivad endiselt teie koduriigi kohustuslikud tarbijakaitse-eeskirjad.</p></section><section id=\"contact\"><h2>10. Kontakt</h2><p>Lepingulised küsimused: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Abi rakendusega: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Privaatsus: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; kuidas tafs isikuandmeid töötleb, on kirjas <a href=\"/et/tafs/privacy\">tafsi privaatsuspoliitikas</a>.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "; need ei aegu. Iga tafi käivitus kasutab krediite selle AI eest, mida see kasutas. Coach ja tafide seadistamine sisalduvad Coachi mõistliku kasutuse piires. Need on hinnad euroalal. Mujal näitab App Store või Google Play hinda teie valuutas, kohaliku maksuga või ilma, nagu selle riigi reeglid nõuavad, ja see on hind, mille te maksate. Kehtivad hinnad on <a href=\"/pricing\">hinnalehel</a> (inglise keeles); tafs on ka osa KIFFi Company paketist.</p><p>Prooviperioodi ei ole. Rakenduses ostetud Solot hallatakse ja tühistatakse teie Apple'i või Google Play tellimustes, selle poe makse-, uuendamis- ja tagasimaksetingimuste alusel. Pakett kehtib makstud perioodi lõpuni. Kui olete ELi tarbija, võite ostust taganeda 14 päeva jooksul. Üksikasjad on <a href=\"/et/terms#fees\">KIFFi tingimuste punktis 8</a>.</p></section><section id=\"liability\"><h2>7. Vastutus</h2><p>tafsi pakutakse „nagu on“ ja „nagu saadaval“, välja arvatud KIFFi tingimustes (punkt 10) toodud garantiid. Seadusega lubatud ulatuses ei vastuta kumbki pool kaudse ega järgneva kahju eest ning kummagi poole kogu vastutus on piiratud nii, nagu ütleb <a href=\"/et/terms#liability\">KIFFi tingimuste punkt 12</a>. Miski ei piira vastutust, mida seadus ei luba piirata.</p></section><section id=\"termination\"><h2>8. Lõpetamine</h2><p>Võite igal ajal lõpetada: kustutage oma konto rakenduses, vaates Konto → <em>Kustuta konto</em>. Eksportige enne oma vestlused, vaates Konto → Ekspordi minu vestlused. Võime teie kasutuse lõpetada olulise rikkumise korral, mida ei ole kõrvaldatud kolmekümne päeva jooksul pärast teatamist, või kohe lubatud kasutuse rikkumise korral. Teie õigused lahkuda ja oma andmed kaasa võtta on <a href=\"/et/terms#term\">KIFFi tingimuste punktis 9</a>.</p></section><section id=\"governing-law\"><h2>9. Muudatused ja kohaldatav õigus</h2><p>Muudame neid tingimusi nii, nagu KIFFi tingimused ütlevad nende enda kohta (punkt 16). Neile kohaldatakse Eesti Vabariigi õigust ja vaidlused lahendab Harju Maakohus Tallinnas. Kui olete tarbija mõnes teises ELi liikmesriigis, kehtivad endiselt teie koduriigi kohustuslikud tarbijakaitse-eeskirjad.</p></section><section id=\"contact\"><h2>10. Kontakt</h2><p>Lepingulised küsimused: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Abi rakendusega: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Privaatsus: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; kuidas tafs isikuandmeid töötleb, on kirjas <a href=\"/et/tafs/privacy\">tafsi privaatsuspoliitikas</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
