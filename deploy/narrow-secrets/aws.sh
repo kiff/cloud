@@ -12,8 +12,11 @@
 #    the parameter moves to its own KMS key, whose key policy names exactly:
 #    the person running this (manages the key, and may put and read the
 #    value), and chutchut's reader role (decrypt only, only through SSM, only
-#    for this parameter). The policy has no account-wide statement, so no
-#    IAM policy, however broad, reaches the key.
+#    for this parameter), and the role kms-break-glass (manages the key, never
+#    encrypts or decrypts), so the key outlives whoever ran this. That role
+#    has no permissions of its own and can be assumed only with MFA in the
+#    last hour. The policy has no account-wide statement, so no IAM policy,
+#    however broad, reaches the key.
 #    The parameter is deleted and put again under the new key, because a
 #    parameter's old versions stay readable by version under the key they
 #    were written with. Then the reader gets a fresh container.
@@ -32,6 +35,8 @@ PARAM=/chutchut/webhook-secret
 READER_ROLE=chutchut-reader
 READER_FN=chutchut-reader
 KEY_ALIAS=alias/chutchut-webhook-secret
+PARAM_COPY=$PARAM-move
+BREAK_GLASS=kms-break-glass
 IDLE_ROLES=(apprunner-instance-role AppRunnerInstanceRole kiff-ai-app-runner-role KiffMLServiceEC2Role)
 IDLE_PROFILE=KiffMLServiceEC2Profile
 WIDE_POLICY=arn:aws:iam::aws:policy/SecretsManagerReadWrite
@@ -62,6 +67,10 @@ key_policy() { # account, manager arn
   cat <<EOF
 {"Version":"2012-10-17","Statement":[
  {"Sid":"Manage","Effect":"Allow","Principal":{"AWS":"$mgr"},"Action":"kms:*","Resource":"*"},
+ {"Sid":"BreakGlassManagesOnly","Effect":"Allow","Principal":{"AWS":"arn:aws:iam::$acct:role/$BREAK_GLASS"},
+  "Action":["kms:Create*","kms:Describe*","kms:Enable*","kms:List*","kms:Put*","kms:Update*","kms:Revoke*","kms:Disable*",
+   "kms:Get*","kms:Delete*","kms:TagResource","kms:UntagResource","kms:ScheduleKeyDeletion","kms:CancelKeyDeletion","kms:RotateKeyOnDemand"],
+  "Resource":"*"},
  {"Sid":"ChutchutReaderDecrypts","Effect":"Allow","Principal":{"AWS":"arn:aws:iam::$acct:role/$READER_ROLE"},
   "Action":"kms:Decrypt","Resource":"*",
   "Condition":{"StringEquals":{"kms:ViaService":"ssm.$REGION.amazonaws.com","kms:EncryptionContext:PARAMETER_ARN":"$param_arn"}}}
@@ -71,22 +80,37 @@ EOF
 
 key_id() { aws kms describe-key --key-id "$KEY_ALIAS" --query KeyMetadata.KeyId --output text 2>/dev/null || true; }
 
+# The key's second manager: a role with no permissions, assumable by the account's people only with MFA.
+break_glass() { # account
+  local trust="{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::$1:root\"},\"Action\":\"sts:AssumeRole\",\"Condition\":{\"Bool\":{\"aws:MultiFactorAuthPresent\":\"true\"},\"NumericLessThan\":{\"aws:MultiFactorAuthAge\":\"3600\"}}}]}"
+  if aws iam get-role --role-name "$BREAK_GLASS" >/dev/null 2>&1; then
+    if [ -z "$APPLY" ]; then log "would: set $BREAK_GLASS's trust (MFA in the last hour)"
+    else aws iam update-assume-role-policy --role-name "$BREAK_GLASS" --policy-document "$trust"; fi
+  elif [ -z "$APPLY" ]; then log "would: create role $BREAK_GLASS (no permissions; assumable only with MFA in the last hour)"
+  else
+    aws iam create-role --role-name "$BREAK_GLASS" --description "Manages the chutchut webhook secret's KMS key if its manager is gone; never decrypts" \
+      --assume-role-policy-document "$trust" --tags Key=Purpose,Value=chutchut-webhook-secret >/dev/null
+    log "role $BREAK_GLASS made"; sleep 10 # a new role takes a few seconds before a key policy may name it
+  fi
+}
+
 # 1. The parameter's own key.
 narrow_param() {
   local acct mgr id now
   acct=$(account); mgr=$(manager)
+  break_glass "$acct"
   aws ssm get-parameter --name "$PARAM" --query Parameter.Name --output text >/dev/null || die "no parameter $PARAM"
   key_policy "$acct" "$mgr" > "$TMP/policy.json"
   id=$(key_id)
   if [ -z "$id" ]; then
-    if [ -z "$APPLY" ]; then log "would: create KMS key $KEY_ALIAS (rotation on) with a policy naming only its manager and $READER_ROLE"; else
+    if [ -z "$APPLY" ]; then log "would: create KMS key $KEY_ALIAS (rotation on) with a policy naming only its manager, $BREAK_GLASS (manage only) and $READER_ROLE (decrypt)"; else
       id=$(aws kms create-key --description "chutchut's webhook signing secret: its manager and chutchut's reader only" \
         --policy "file://$TMP/policy.json" --tags TagKey=Purpose,TagValue=chutchut-webhook-secret --query KeyMetadata.KeyId --output text)
       aws kms create-alias --alias-name "$KEY_ALIAS" --target-key-id "$id"
       aws kms enable-key-rotation --key-id "$id"
       log "key $KEY_ALIAS made"
     fi
-  elif [ -z "$APPLY" ]; then log "would: set $KEY_ALIAS's policy to its manager and $READER_ROLE only"
+  elif [ -z "$APPLY" ]; then log "would: set $KEY_ALIAS's policy to its manager, $BREAK_GLASS and $READER_ROLE only"
   else aws kms put-key-policy --key-id "$id" --policy-name default --policy "file://$TMP/policy.json"; log "key $KEY_ALIAS: policy set"
   fi
   now=$(aws ssm describe-parameters --parameter-filters "Key=Name,Values=$PARAM" --query 'Parameters[0].KeyId' --output text)
@@ -94,8 +118,13 @@ narrow_param() {
   if [ -z "$APPLY" ]; then log "would: put $PARAM again under $KEY_ALIAS (delete and put: its versions under $now go), then give $READER_FN a fresh container"; return; fi
   aws ssm get-parameter --name "$PARAM" --with-decryption --query Parameter.Value --output text | tr -d '\n' > "$TMP/value"
   [ -s "$TMP/value" ] || die "read an empty value: nothing changed"
+  # A copy under the new key first, so a failed put after the delete leaves the value in AWS, not only here.
+  aws ssm put-parameter --name "$PARAM_COPY" --type SecureString --key-id "$KEY_ALIAS" --value "file://$TMP/value" --overwrite --query Version --output text >/dev/null
   aws ssm delete-parameter --name "$PARAM"
-  aws ssm put-parameter --name "$PARAM" --type SecureString --key-id "$KEY_ALIAS" --value "file://$TMP/value" --query Version --output text >/dev/null
+  if ! aws ssm put-parameter --name "$PARAM" --type SecureString --key-id "$KEY_ALIAS" --value "file://$TMP/value" --query Version --output text >/dev/null; then
+    die "$PARAM was deleted and not put again: its value is in $PARAM_COPY (under $KEY_ALIAS); put it back from there"
+  fi
+  aws ssm delete-parameter --name "$PARAM_COPY"
   gone "$TMP/value"
   log "parameter $PARAM put under $KEY_ALIAS (its earlier versions are gone)"
   aws lambda update-function-configuration --function-name "$READER_FN" --description "webhook key under $KEY_ALIAS since $(date -u +%Y-%m-%d)" --query LastUpdateStatus --output text >/dev/null
@@ -105,11 +134,19 @@ narrow_param() {
 
 # 2. The idle roles' read and write on every secret.
 in_use() { # prints anything that still runs as one of the idle roles
-  local r
+  local r out
   for r in $(aws ec2 describe-regions --query 'Regions[].RegionName' --output text); do
-    "$AWS_BIN" --region "$r" ec2 describe-instances --filters "Name=iam-instance-profile.arn,Values=*/$IDLE_PROFILE" \
-      --query 'Reservations[].Instances[].InstanceId' --output text 2>/dev/null | grep -q . && echo "an instance in $r uses $IDLE_PROFILE"
-    "$AWS_BIN" --region "$r" apprunner list-services --query 'ServiceSummaryList[].ServiceName' --output text 2>/dev/null | grep -q . && echo "App Runner services run in $r"
+    if out=$("$AWS_BIN" --region "$r" ec2 describe-instances --filters "Name=iam-instance-profile.arn,Values=*/$IDLE_PROFILE" \
+      --query 'Reservations[].Instances[].InstanceId' --output text 2>&1); then
+      [ -z "$out" ] || echo "an instance in $r uses $IDLE_PROFILE"
+    else echo "couldn't read $r's instances"
+    fi
+    # App Runner isn't offered in every region: there, the endpoint doesn't resolve, and nothing can run.
+    if out=$("$AWS_BIN" --region "$r" apprunner list-services --query 'ServiceSummaryList[].ServiceName' --output text 2>&1); then
+      [ -z "$out" ] || echo "App Runner services run in $r"
+    elif ! grep -q "Could not connect to the endpoint URL" <<<"$out"; then
+      echo "couldn't read $r's App Runner services"
+    fi
   done
   return 0
 }
@@ -137,8 +174,9 @@ check() {
   aws kms get-key-policy --key-id "$id" --policy-name default --output text > "$TMP/policy.json"
   echo "parameter: $(aws ssm describe-parameters --parameter-filters "Key=Name,Values=$PARAM" --query 'Parameters[0].[KeyId,Version]' --output text)"
   echo "key rotation: $(aws kms get-key-rotation-status --key-id "$id" --query KeyRotationEnabled --output text)"
+  echo "$BREAK_GLASS: MFA required $(aws iam get-role --role-name "$BREAK_GLASS" --query 'Role.AssumeRolePolicyDocument.Statement[0].Condition.Bool."aws:MultiFactorAuthPresent"' --output text), policies attached $(aws iam list-attached-role-policies --role-name "$BREAK_GLASS" --query 'length(AttachedPolicies)' --output text), inline $(aws iam list-role-policies --role-name "$BREAK_GLASS" --query 'length(PolicyNames)' --output text)"
   echo "key policy principals: $(python3 -c 'import json,sys; print(sorted({s["Principal"]["AWS"].split(":")[-1] for s in json.load(open(sys.argv[1]))["Statement"]}))' "$TMP/policy.json")"
-  for r in "${INSTANCE_ROLES[@]}" "$READER_ROLE"; do
+  for r in "${INSTANCE_ROLES[@]}" "$BREAK_GLASS" "$READER_ROLE"; do
     decision=$(aws iam simulate-principal-policy --policy-source-arn "arn:aws:iam::$acct:role/$r" --action-names kms:Decrypt \
       --resource-arns "$key_arn" --resource-policy "file://$TMP/policy.json" --resource-owner "arn:aws:iam::$acct:root" \
       --context-entries "ContextKeyName=kms:ViaService,ContextKeyValues=ssm.$REGION.amazonaws.com,ContextKeyType=string" \
@@ -146,6 +184,13 @@ check() {
       --query 'EvaluationResults[0].EvalDecision' --output text)
     echo "kms:Decrypt on the key, role $r: $decision"
   done
+  # An administrator's IAM allows kms:* on *, but KMS honours IAM only where the key policy names the account
+  # (its root) or everyone. The simulator doesn't model that, so this reads the policy itself.
+  echo "key policy delegates to IAM (names the account root or *): $(python3 -c '
+import json, sys
+ps = [s["Principal"]["AWS"] if isinstance(s["Principal"], dict) else s["Principal"] for s in json.load(open(sys.argv[1]))["Statement"]]
+ps = [p for x in ps for p in (x if isinstance(x, list) else [x])]
+print("yes: " + ", ".join(p for p in ps if p == "*" or p.endswith(":root")) if any(p == "*" or p.endswith(":root") for p in ps) else "no, so no IAM policy, an administrator'"'"'s included, reaches it")' "$TMP/policy.json")"
   secret_arn=$(aws secretsmanager describe-secret --secret-id "$TAFS_SECRET" --query ARN --output text)
   for r in "${IDLE_ROLES[@]}"; do
     decision=$(aws iam simulate-principal-policy --policy-source-arn "arn:aws:iam::$acct:role/$r" --action-names secretsmanager:GetSecretValue \
