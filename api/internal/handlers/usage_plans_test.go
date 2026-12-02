@@ -194,3 +194,15 @@ func TestCanBuyTiers(t *testing.T) {
 
 // meterBalance is a balance of kind ("none", "solo", "company").
 func meterBalance(kind string) meter.Balance { return meter.Balance{Kind: meter.BalanceKind(kind)} }
+
+// The downgrade's date is the renewal as the account's zone reads it: a period that ends at 23:30 UTC renews the next day in
+// Tokyo, and the note says that day.
+func TestTheDowngradeDateIsInTheAccountsZone(t *testing.T) {
+	r, on := plansRig(t, map[string]any{tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyBillingSource: "google", tenant.MetadataKeySoloTier: "max",
+		tenant.MetadataKeyTimeZone: "Asia/Tokyo", tenant.MetadataKeyPeriodStart: "2026-10-10T23:30:00Z", tenant.MetadataKeyPeriodEnd: "2026-11-10T23:30:00Z"})
+	*on = true
+	rows, _ := plansOf(t, r)
+	if note, _ := rows[0]["change_note"].(string); !bytes.Contains([]byte(note), []byte("11 November 2026")) {
+		t.Fatalf("the downgrade's date in Tokyo: %q", note)
+	}
+}
