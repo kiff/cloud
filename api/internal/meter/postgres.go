@@ -62,7 +62,7 @@ func (p *Postgres) Sync(ctx context.Context) (int, error) {
 		       i.exception_id, i.reasons,
 		       COALESCE(t.read_only, false), COALESCE(t.title, ''),
 		       COALESCE(a.kind, '') = 'taf',
-		       EXISTS (SELECT 1 FROM cloud_meta.api_keys k WHERE k.id = i.credential_id AND k.roles ? 'setup_reader'),
+		       EXISTS (SELECT 1 FROM cloud_meta.api_keys k WHERE k.id = i.credential_id AND k.roles ? 'setup_reader' AND k.agent_id = 'setup'),
 		       COALESCE(q.asked_by, '')
 		  FROM gateway.invocations i
 		  LEFT JOIN cloud_meta.call_requesters q ON q.tenant_id = i.tenant_id AND q.key = i.key

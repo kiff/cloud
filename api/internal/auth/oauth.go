@@ -235,6 +235,12 @@ const RoleSetupReader = "setup_reader"
 // RoleSetupReader, never RoleGatewayAgent, whatever Cards the draft holds.
 const SetupAgentID = "setup"
 
+// IsSetup says id acts as the account's Setup (Coach): Setup's role, on Setup's own agent. The role on any other
+// agent (a taf with no app's key, minted with it before 2 Dec) is never Setup's, here or anywhere that asks this.
+func IsSetup(id Identity) bool {
+	return id.AgentID == SetupAgentID && id.HasRole(RoleSetupReader)
+}
+
 func oauthForbidden(w http.ResponseWriter) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusForbidden)

@@ -331,7 +331,7 @@ func TestAgents_OwnKeyArchivesOnlyItsOwnAgent(t *testing.T) {
 	}
 	// 3. A key bound to no agent, Setup's key, and a person, are refused here.
 	unbound := auth.Identity{Subject: "svc", Tenant: "t1", Method: auth.MethodAPIKey, APIKey: true, Roles: []string{"admin"}}
-	setup := agentKey("t1", "taf-b", keyB)
+	setup := agentKey("t1", auth.SetupAgentID, keyB)
 	setup.Roles = []string{auth.RoleSetupReader}
 	for name, who := range map[string]auth.Identity{"a key bound to no agent": unbound, "Setup's key": setup, "a person": owner()} {
 		if rr := do(t, mux, who, http.MethodPost, self, nil); rr.Code != http.StatusForbidden {

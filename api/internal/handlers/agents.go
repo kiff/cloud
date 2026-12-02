@@ -306,7 +306,7 @@ func (h *AgentsHandler) archiveSelf(w http.ResponseWriter, r *http.Request) {
 	// Not Setup's: it acts as Coach, the agent most exposed to
 	// prompt-driven calls, and losing it takes setup away from the
 	// account. The owner removes Setup, through the signed route.
-	if id.HasRole(auth.RoleSetupReader) {
+	if auth.IsSetup(id) {
 		writeJSON(w, http.StatusForbidden, map[string]string{"error": "Setup's key doesn't archive Setup; its owner does"})
 		return
 	}

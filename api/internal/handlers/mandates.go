@@ -1324,7 +1324,7 @@ func (h *MandatesHandler) agentCard(w http.ResponseWriter, r *http.Request) {
 	if other == id.AgentID {
 		other = ""
 	}
-	if other != "" && !slices.Contains(id.Roles, auth.RoleSetupReader) {
+	if other != "" && !auth.IsSetup(id) {
 		writeJSON(w, http.StatusForbidden, map[string]string{"error": "only Setup's key can read another agent's Card"})
 		return
 	}

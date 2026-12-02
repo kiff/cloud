@@ -76,7 +76,7 @@ func TestCoachCreditsReadsOneAgentsRecentRuns(t *testing.T) {
 		t.Fatal(err)
 	}
 	agentStore := agents.NewMemoryStore()
-	for _, a := range []agents.Agent{{TenantID: "t1", ID: "coach"}, {TenantID: "t1", ID: "refunds"}, {TenantID: "t1", ID: "busy"},
+	for _, a := range []agents.Agent{{TenantID: "t1", ID: "setup"}, {TenantID: "t1", ID: "refunds"}, {TenantID: "t1", ID: "busy"},
 		{TenantID: "t1", ID: "bills"}, {TenantID: "t2", ID: "ledger"}} {
 		a.Kind, a.CreatedAt = agents.KindTaf, now
 		if err := agentStore.Create(ctx, a); err != nil {
@@ -85,7 +85,7 @@ func TestCoachCreditsReadsOneAgentsRecentRuns(t *testing.T) {
 	}
 	keys := auth.NewMemoryAPIKeyStore()
 	if err := keys.Insert(ctx, auth.APIKeyRecord{ID: "k-coach", Tenant: "t1", Subject: "ana", Roles: []string{auth.RoleSetupReader},
-		AgentID: "coach", KeyHash: [32]byte{1}, CreatedAt: now}); err != nil {
+		AgentID: "setup", KeyHash: [32]byte{1}, CreatedAt: now}); err != nil {
 		t.Fatal(err)
 	}
 	grants := access.NewMemoryStore()
@@ -167,7 +167,7 @@ func TestCoachCreditsReadsOneAgentsRecentRuns(t *testing.T) {
 		_ = json.Unmarshal(rec.Body.Bytes(), &out)
 		return rec.Code, out.Runs, rec.Body.String()
 	}
-	anas := signed("coach", aud, "t1", &permit.Actor{Sub: "ana"}, key)
+	anas := signed("setup", aud, "t1", &permit.Actor{Sub: "ana"}, key)
 
 	t.Run("a person who uses the agent reads its runs in credits", func(t *testing.T) {
 		code, runs, body := ask(anas, "refunds")
@@ -224,14 +224,14 @@ func TestCoachCreditsReadsOneAgentsRecentRuns(t *testing.T) {
 	})
 
 	t.Run("an admin, who oversees the agent, reads it too", func(t *testing.T) {
-		if code, runs, body := ask(signed("coach", aud, "t1", &permit.Actor{Sub: "dee"}, key), "refunds"); code != http.StatusOK || len(runs) != 3 {
+		if code, runs, body := ask(signed("setup", aud, "t1", &permit.Actor{Sub: "dee"}, key), "refunds"); code != http.StatusOK || len(runs) != 3 {
 			t.Errorf("Dee's read of Refunds: %d %s", code, body)
 		}
 	})
 
 	for name, tc := range map[string]struct{ permit, agent string }{
-		"neither uses nor oversees it": {signed("coach", aud, "t1", &permit.Actor{Sub: "bo"}, key), "refunds"},
-		"not on the account":           {signed("coach", aud, "t1", &permit.Actor{Sub: "zed"}, key), "refunds"},
+		"neither uses nor oversees it": {signed("setup", aud, "t1", &permit.Actor{Sub: "bo"}, key), "refunds"},
+		"not on the account":           {signed("setup", aud, "t1", &permit.Actor{Sub: "zed"}, key), "refunds"},
 		"another account's agent":      {anas, "ledger"},
 		"an agent the account hasn't":  {anas, "nobody"},
 	} {
@@ -245,15 +245,15 @@ func TestCoachCreditsReadsOneAgentsRecentRuns(t *testing.T) {
 
 	_, otherPriv, _ := ed25519.GenerateKey(rand.Reader)
 	for name, p := range map[string]string{
-		"names no one":     signed("coach", aud, "t1", nil, key),
+		"names no one":     signed("setup", aud, "t1", nil, key),
 		"not for Coach":    signed("refunds", aud, "t1", &permit.Actor{Sub: "ana"}, key),
-		"another audience": signed("coach", "https://evil.example/v1/mcp", "t1", &permit.Actor{Sub: "ana"}, key),
-		"another account":  signed("coach", aud, "t2", &permit.Actor{Sub: "ana"}, key),
-		"not KIFF's":       signed("coach", aud, "t1", &permit.Actor{Sub: "ana"}, permit.Key{ID: "k1", Priv: otherPriv}),
-		"expired":          signedAt("coach", aud, "t1", &permit.Actor{Sub: "ana"}, key, now.Add(-time.Minute)),
+		"another audience": signed("setup", "https://evil.example/v1/mcp", "t1", &permit.Actor{Sub: "ana"}, key),
+		"another account":  signed("setup", aud, "t2", &permit.Actor{Sub: "ana"}, key),
+		"not KIFF's":       signed("setup", aud, "t1", &permit.Actor{Sub: "ana"}, permit.Key{ID: "k1", Priv: otherPriv}),
+		"expired":          signedAt("setup", aud, "t1", &permit.Actor{Sub: "ana"}, key, now.Add(-time.Minute)),
 		// A valid Coach permit, for a target the account registered, but
 		// issued for another of Coach's tools.
-		"for another tool": signedFor("taf_task", "coach", aud, "t1", &permit.Actor{Sub: "ana"}, key, now.Add(time.Minute)),
+		"for another tool": signedFor("taf_task", "setup", aud, "t1", &permit.Actor{Sub: "ana"}, key, now.Add(time.Minute)),
 	} {
 		t.Run("a permit act refuses, "+name, func(t *testing.T) {
 			if code, runs, body := ask(p, "refunds"); code != http.StatusUnauthorized || len(runs) != 0 {
