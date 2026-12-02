@@ -48,7 +48,7 @@ var planWordsEN = PlanWords{
 		if store == "google" {
 			return "Your plan is billed by Google Play. Change it in the tafs app on Android."
 		}
-		return "Your plan is billed by the App Store. Change it in the tafs app on your iPhone, iPad or Mac."
+		return "Your plan is billed by the App Store. Change it in the tafs app on your iPhone or iPad."
 	},
 }
 

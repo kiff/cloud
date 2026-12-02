@@ -74,6 +74,11 @@ func (h *MeterUsageHandler) addPlans(ctx context.Context, lang string, t tenant.
 	solo := tenant.PlanFor(t).Canonical == tenant.PlanSolo
 	cur := tenant.SoloTierOf(t)
 	_, renews := tenant.Period(t, now)
+	// The renewal date in the account's own zone: near midnight UTC, the date its owner reads would otherwise be the day before
+	// or after.
+	if loc, err := time.LoadLocation(tenant.TimeZoneFor(t)); err == nil {
+		renews = renews.In(loc)
+	}
 	rows := []storeViewPlan{{ID: string(tenant.TierSolo), Name: "Solo", Credits: meter.SoloIncluded(tenant.TierSolo),
 		AppleProduct: h.catalog.Solo.AppleProduct, GoogleProduct: h.catalog.Solo.GoogleProduct}}
 	on := h.tiersOn != nil && h.tiersOn(ctx)
