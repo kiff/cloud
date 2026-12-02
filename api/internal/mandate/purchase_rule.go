@@ -117,14 +117,14 @@ func validatePurchase(action string, g Grant) error {
 // action: a rule where there was none, asking turned into buying within
 // limits, a limit raised or removed, a category or a price rule added or
 // raised, or another currency.
-func purchaseWidenings(cur, next []Grant) []string {
+func purchaseWidenings(cur, next []Grant) []phrase {
 	was := map[string]*PurchaseRule{}
 	for _, g := range cur {
 		if g.Purchase != nil {
 			was[g.Action] = g.Purchase
 		}
 	}
-	var out []string
+	var out []phrase
 	for _, g := range next {
 		n := g.Purchase
 		if n == nil {
@@ -132,14 +132,14 @@ func purchaseWidenings(cur, next []Grant) []string {
 		}
 		w := was[g.Action]
 		if w == nil {
-			out = append(out, fmt.Sprintf("Lets %s buy", g.Action))
+			out = append(out, phrase{"Lets %s buy", []any{g.Action}})
 			continue
 		}
 		if w.Mode == PurchaseAskEachTime && n.Mode == PurchaseWithinLimits {
-			out = append(out, fmt.Sprintf("Lets %s buy within its limits without asking you", g.Action))
+			out = append(out, phrase{"Lets %s buy within its limits without asking you", []any{g.Action}})
 		}
 		if n.Currency != w.Currency {
-			out = append(out, fmt.Sprintf("Lets %s buy in %s", g.Action, n.Currency))
+			out = append(out, phrase{"Lets %s buy in %s", []any{g.Action, n.Currency}})
 		}
 		for _, l := range []struct {
 			name     string
@@ -151,28 +151,28 @@ func purchaseWidenings(cur, next []Grant) []string {
 			{"purchases a day", int64(w.PerDayCount), int64(n.PerDayCount)},
 		} {
 			if l.was > 0 && (l.now == 0 || l.now > l.was) {
-				out = append(out, fmt.Sprintf("Raises %s's limit %s", g.Action, l.name))
+				out = append(out, phrase{"Raises %s's limit " + l.name, []any{g.Action}})
 			}
 		}
 		for _, c := range n.Categories {
 			if !slices.Contains(w.Categories, c) {
-				out = append(out, fmt.Sprintf("Lets %s buy in %s", g.Action, c))
+				out = append(out, phrase{"Lets %s buy in %s", []any{g.Action, c}})
 			}
 		}
 		switch {
 		case n.PriceRule == nil:
 		case w.PriceRule == nil || n.PriceRule.UpTo > w.PriceRule.UpTo:
-			out = append(out, fmt.Sprintf("Lets %s's purchases go up to %d more than shown", g.Action, n.PriceRule.UpTo))
+			out = append(out, phrase{"Lets %s's purchases go up to %d more than shown", []any{g.Action, n.PriceRule.UpTo}})
 		default:
 			for _, f := range n.PriceRule.For {
 				if !slices.Contains(w.PriceRule.For, f) {
-					out = append(out, fmt.Sprintf("Lets %s's purchases go up for %s", g.Action, f))
+					out = append(out, phrase{"Lets %s's purchases go up for %s", []any{g.Action, f}})
 				}
 			}
 		}
 		// Goods sent somewhere new is a change the owner signs, as a limit is.
 		if n.DeliverTo != nil && (w.DeliverTo == nil || *n.DeliverTo != *w.DeliverTo) {
-			out = append(out, fmt.Sprintf("Delivers %s's purchases to a new address", g.Action))
+			out = append(out, phrase{"Delivers %s's purchases to a new address", []any{g.Action}})
 		}
 	}
 	return out

@@ -6,6 +6,7 @@ import (
 
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/api/internal/words"
 )
 
 // The widening rule of the approval window (kiff/tafs#494): a Card change
@@ -33,7 +34,30 @@ func (h *MandatesHandler) widensInForce(r *http.Request, tenantID string, cards 
 	if err != nil {
 		return nil, err
 	}
-	return h.categoryWords(r, tenantID, ws), nil
+	return widenWords(replyLanguage(r), h.categoryWords(r, tenantID, ws)), nil
+}
+
+// widenWords says each widening in the reader's language (words.WideningIn),
+// one not yet worded by its category: its English words stay where that
+// language has no wording for it.
+func widenWords(lang string, ws []cardWidening) []cardWidening {
+	for i, w := range ws {
+		if w.Format == "" || w.Words != mandate.English(w.Format, w.Args) {
+			continue // worded already (a category's line)
+		}
+		args := make([]any, len(w.Args))
+		for j, a := range w.Args {
+			if win, ok := a.(mandate.Window); ok {
+				args[j] = words.WindowCode(win)
+			} else {
+				args[j] = a
+			}
+		}
+		if s, ok := words.WideningIn(words.Lang(lang), w.Format, args); ok {
+			ws[i].Words = s
+		}
+	}
+	return ws
 }
 
 // categoryWords words each opening that the tool's reviewed table puts in a
