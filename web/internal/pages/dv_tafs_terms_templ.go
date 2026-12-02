@@ -61,46 +61,33 @@ func TafsTermsDV() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, " (App Store ގައި ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, " ގެ އަގަށް، VAT ހިމެނިގެން، މަހަކު ކްރެޑިޓް ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var4 string
-			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostDV.money(TafsSoloAppStoreCents))
+			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostDV.number(TafsSoloCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `dv_tafs_terms.templ`, Line: 44, Col: 173}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `dv_tafs_terms.templ`, Line: 44, Col: 225}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, ") ގެ އަގަށް، VAT ހިމެނިގެން، މަހަކު ކްރެޑިޓް ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " އާއެކު، އެޕްގައި App Store ނުވަތަ Google Play މެދުވެރިކޮށް ވިއްކާ ތަކެއް. އެޕްގައި ގަނެވޭ ކްރެޑިޓް ޕެކެޖުތައް ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var5 string
-			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostDV.number(TafsSoloCredits))
+			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostDV.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `dv_tafs_terms.templ`, Line: 44, Col: 290}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `dv_tafs_terms.templ`, Line: 44, Col: 465}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, " އާއެކު، އެޕްގައި App Store ނުވަތަ Google Play މެދުވެރިކޮށް ވިއްކާ ތަކެއް. އެޕްގައި ގަނެވޭ ކްރެޑިޓް ޕެކެޖުތައް ")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			var templ_7745c5c3_Var6 string
-			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostDV.money(TafsPackCents[TafsSoloCredits]))
-			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `dv_tafs_terms.templ`, Line: 44, Col: 530}
-			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " އިން ފެށެއެވެ؛ އެ ވަގުތު ހަމަނުވެއެވެ. taf އެއްގެ ކޮންމެ ރަނާއެއް އެ ބޭނުންކުރި AI އަށް ކްރެޑިޓް ބޭނުންކުރެއެވެ. Coach އާއި tafs ސެޓްކުރުމަކީ Coach ގެ އިންސާފުވެރި ބޭނުންކުރުމުގެ ތެރޭގައި ހިމެނެއެވެ. މިއީ ޔޫރޯ ސަރަހައްދުގެ އަގުތަކެވެ. އެހެން ތަންތަނުގައި، App Store ނުވަތަ Google Play އިން އެ ޤައުމުގެ ޤަވާޢިދުން ބޭނުންވާ ގޮތަށް ލޯކަލް ޓެކްސް ހިމެނިގެން ނުވަތަ ނުހިމެނި ތިބާގެ ފައިސާގައި އަގު ދައްކައެވެ، އެއީ ތިބާ ދައްކާ އަގެވެ. މިހާރުގެ އަގުތައް <a href=\"/pricing\">އަގުގެ ސަފްހާގައި</a> (އިނގިރޭސިން) ހުއްޓެވެ؛ tafs އަކީ KIFF ގެ Company ޕްލޭނުގެ ބައެއްވެސް ކަމަށް ވެއެވެ.</p><p>ޓްރަޔަލް ނެތެވެ. އެޕްގައި ގަނެވުނު Solo މެނޭޖް ކުރެވި އެ ބާތިލް ކުރެވެނީ ފައިސާ ދެއްކުން، އަލުން އައު ކުރުން އަދި ރިފަންޑް ކުރުމާ ބެހޭ އެ ސްޓޯރުގެ ޝަރުތުތަކުގެ ދަށުން ތިބާގެ Apple ނުވަތަ Google Play ސަބްސްކްރިޕްޝަންތަކުގައެވެ. ޕްލޭނެއް ތިބާ ދެއްކި މުއްދަތު ހަމަވުމާ ހަމައަށް ހިނގާނެއެވެ. ތިބާ EU ގައި ކަސްޓަމަރެއް ނަމަ، ގަތް ދުވަހުން 14 ދުވަހުގެ ތެރޭގައި ތިބާއަށް ދުރުވެވޭނެއެވެ. ތަފްސީލް <a href=\"/dv/terms#fees\">KIFF ގެ ޝަރުތުތަކުގެ، §8</a> ގައި ހުއްޓެވެ.</p></section><section id=\"liability\"><h2>7. ޒިންމާ</h2><p>tafs ފޯރުކޮށްދެނީ \"ހުރިހާ ގޮތަކަށް\" އަދި \"ލިބިފައިވާ ގޮތަކަށް\" ކަމުގައި ވާއިރު، KIFF ގެ ޝަރުތުތަކުގެ (§10) ޟަމާނާތްތަކުގެ ގޮތުން ނޫނެވެ. ޤާނޫނުން ހުއްދަދޭ މިންވަރަކަށް، އެއްވެސް ފަރާތަކުން ވަކި ނުވަތަ ނަތީޖާގެ ގެއްލުންތަކަށް ޒިންމާ ނުވާއިރު، ކޮންމެ ފަރާތެއްގެ ޖުމްލަ ޒިންމާ <a href=\"/dv/terms#liability\">KIFF ގެ ޝަރުތުތައް، §12</a> ބުނާ ގޮތަށް ހަމަތަކުރެވިފައިވެއެވެ. ޤާނޫނުން ހަމަތަކުރުމަށް ހުއްދަ ނުދޭ ޒިންމާއެއް އެއްވެސް ކަމަކުން ހަމަތަ ނުކުރެއެވެ.</p></section><section id=\"termination\"><h2>8. ނިމުން</h2><p>ތިބާއަށް ކޮންމެ ވަގުތެއްގައި ހުއްޓުވިދާނެއެވެ: އެޕްގައި އެކައުންޓް → <em>އެކައުންޓް ފޮހެލާ</em> ގައި ތިބާގެ އެކައުންޓް ފޮހެލާށެވެ. ކުރިން އެކައުންޓް → ބަހުސްތައް އެކްސްޕޯޓް ކުރޭ އިން ތިބާގެ ބަހުސްތައް އެކްސްޕޯޓް ކުރައްވާށެވެ. އަޅުގަނޑުމެންނަށް ތިބާގެ ބޭނުންކުރުން ނިންމާލެވިދާނެ ނޯޓިސް ދިނުމަށް ފަހު ތިރީސް ދުވަހުގެ ތެރޭގައި ރަނގަޅު ނުކުރެވޭ ބޮޑު ބިދިނުމެއްގެ ސަބަބުން، ނުވަތަ ޤަބޫލުކުރެވޭ ބޭނުންކުރުމުގެ ބިދިނުމެއްގެ ސަބަބުން ވަގުތުން. ދޫކޮށްލުމާއި ތިބާގެ ޑޭޓާ ނަގައިގެން ދިއުމުގެ ތިބާގެ ހައްގުތައް <a href=\"/dv/terms#term\">KIFF ގެ ޝަރުތުތަކުގެ، §9</a> ގައި ހުއްޓެވެ.</p></section><section id=\"governing-law\"><h2>9. ބަދަލުތަކާއި ހިނގާ ޤާނޫނު</h2><p>KIFF ގެ ޝަރުތުތަކުން އެމީހުންގެ ގޮތުން ބުނާ ގޮތަށް (§16) އަޅުގަނޑުމެން މި ޝަރުތުތައް ބަދަލުކުރަމެވެ. އެ ހިނގަނީ އެސްޓޯނިއާ ޖުމްހޫރިއްޔާގެ ޤާނޫނުތަކުގެ ދަށުންނެވެ، އަދި މައްސަލަތައް ދެނީ Tallinn ގެ Harju ސިޓީ ކޯޓަށެވެ. ތިބާ އެހެން EU މެންބަރ ޤައުމެއްގައި ކަސްޓަމަރެއް ނަމަ، ތިބާގެ ޤައުމުގެ ކޮންމެހެން ކަސްޓަމަރ ރައްކާތެރިކަމުގެ ޤަވާޢިދުތައް ކުރިއަށް ހިނގާނެއެވެ.</p></section><section id=\"contact\"><h2>10. އަޅުގަނޑުމެންނާ ގުޅުއްވާ</h2><p>ކޮންޓްރެކްޓާ ބެހޭ ސުވާލު: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. އެޕަށް އެހީތެރިކަން: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. ޕްރައިވަސީ: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>، އަދި tafs އިން ޕަރސަނަލް ޑޭޓާ ހަންދާނާ ގޮތް <a href=\"/dv/tafs/privacy\">tafs ގެ ޕްރައިވަސީ ސިޔާސަތުގައި</a> ހުއްޓެވެ.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, " އިން ފެށެއެވެ؛ އެ ވަގުތު ހަމަނުވެއެވެ. taf އެއްގެ ކޮންމެ ރަނާއެއް އެ ބޭނުންކުރި AI އަށް ކްރެޑިޓް ބޭނުންކުރެއެވެ. Coach އާއި tafs ސެޓްކުރުމަކީ Coach ގެ އިންސާފުވެރި ބޭނުންކުރުމުގެ ތެރޭގައި ހިމެނެއެވެ. މިއީ ޔޫރޯ ސަރަހައްދުގެ އަގުތަކެވެ. އެހެން ތަންތަނުގައި، App Store ނުވަތަ Google Play އިން އެ ޤައުމުގެ ޤަވާޢިދުން ބޭނުންވާ ގޮތަށް ލޯކަލް ޓެކްސް ހިމެނިގެން ނުވަތަ ނުހިމެނި ތިބާގެ ފައިސާގައި އަގު ދައްކައެވެ، އެއީ ތިބާ ދައްކާ އަގެވެ. މިހާރުގެ އަގުތައް <a href=\"/pricing\">އަގުގެ ސަފްހާގައި</a> (އިނގިރޭސިން) ހުއްޓެވެ؛ tafs އަކީ KIFF ގެ Company ޕްލޭނުގެ ބައެއްވެސް ކަމަށް ވެއެވެ.</p><p>ޓްރަޔަލް ނެތެވެ. އެޕްގައި ގަނެވުނު Solo މެނޭޖް ކުރެވި އެ ބާތިލް ކުރެވެނީ ފައިސާ ދެއްކުން، އަލުން އައު ކުރުން އަދި ރިފަންޑް ކުރުމާ ބެހޭ އެ ސްޓޯރުގެ ޝަރުތުތަކުގެ ދަށުން ތިބާގެ Apple ނުވަތަ Google Play ސަބްސްކްރިޕްޝަންތަކުގައެވެ. ޕްލޭނެއް ތިބާ ދެއްކި މުއްދަތު ހަމަވުމާ ހަމައަށް ހިނގާނެއެވެ. ތިބާ EU ގައި ކަސްޓަމަރެއް ނަމަ، ގަތް ދުވަހުން 14 ދުވަހުގެ ތެރޭގައި ތިބާއަށް ދުރުވެވޭނެއެވެ. ތަފްސީލް <a href=\"/dv/terms#fees\">KIFF ގެ ޝަރުތުތަކުގެ، §8</a> ގައި ހުއްޓެވެ.</p></section><section id=\"liability\"><h2>7. ޒިންމާ</h2><p>tafs ފޯރުކޮށްދެނީ \"ހުރިހާ ގޮތަކަށް\" އަދި \"ލިބިފައިވާ ގޮތަކަށް\" ކަމުގައި ވާއިރު، KIFF ގެ ޝަރުތުތަކުގެ (§10) ޟަމާނާތްތަކުގެ ގޮތުން ނޫނެވެ. ޤާނޫނުން ހުއްދަދޭ މިންވަރަކަށް، އެއްވެސް ފަރާތަކުން ވަކި ނުވަތަ ނަތީޖާގެ ގެއްލުންތަކަށް ޒިންމާ ނުވާއިރު، ކޮންމެ ފަރާތެއްގެ ޖުމްލަ ޒިންމާ <a href=\"/dv/terms#liability\">KIFF ގެ ޝަރުތުތައް، §12</a> ބުނާ ގޮތަށް ހަމަތަކުރެވިފައިވެއެވެ. ޤާނޫނުން ހަމަތަކުރުމަށް ހުއްދަ ނުދޭ ޒިންމާއެއް އެއްވެސް ކަމަކުން ހަމަތަ ނުކުރެއެވެ.</p></section><section id=\"termination\"><h2>8. ނިމުން</h2><p>ތިބާއަށް ކޮންމެ ވަގުތެއްގައި ހުއްޓުވިދާނެއެވެ: އެޕްގައި އެކައުންޓް → <em>އެކައުންޓް ފޮހެލާ</em> ގައި ތިބާގެ އެކައުންޓް ފޮހެލާށެވެ. ކުރިން އެކައުންޓް → ބަހުސްތައް އެކްސްޕޯޓް ކުރޭ އިން ތިބާގެ ބަހުސްތައް އެކްސްޕޯޓް ކުރައްވާށެވެ. އަޅުގަނޑުމެންނަށް ތިބާގެ ބޭނުންކުރުން ނިންމާލެވިދާނެ ނޯޓިސް ދިނުމަށް ފަހު ތިރީސް ދުވަހުގެ ތެރޭގައި ރަނގަޅު ނުކުރެވޭ ބޮޑު ބިދިނުމެއްގެ ސަބަބުން، ނުވަތަ ޤަބޫލުކުރެވޭ ބޭނުންކުރުމުގެ ބިދިނުމެއްގެ ސަބަބުން ވަގުތުން. ދޫކޮށްލުމާއި ތިބާގެ ޑޭޓާ ނަގައިގެން ދިއުމުގެ ތިބާގެ ހައްގުތައް <a href=\"/dv/terms#term\">KIFF ގެ ޝަރުތުތަކުގެ، §9</a> ގައި ހުއްޓެވެ.</p></section><section id=\"governing-law\"><h2>9. ބަދަލުތަކާއި ހިނގާ ޤާނޫނު</h2><p>KIFF ގެ ޝަރުތުތަކުން އެމީހުންގެ ގޮތުން ބުނާ ގޮތަށް (§16) އަޅުގަނޑުމެން މި ޝަރުތުތައް ބަދަލުކުރަމެވެ. އެ ހިނގަނީ އެސްޓޯނިއާ ޖުމްހޫރިއްޔާގެ ޤާނޫނުތަކުގެ ދަށުންނެވެ، އަދި މައްސަލަތައް ދެނީ Tallinn ގެ Harju ސިޓީ ކޯޓަށެވެ. ތިބާ އެހެން EU މެންބަރ ޤައުމެއްގައި ކަސްޓަމަރެއް ނަމަ، ތިބާގެ ޤައުމުގެ ކޮންމެހެން ކަސްޓަމަރ ރައްކާތެރިކަމުގެ ޤަވާޢިދުތައް ކުރިއަށް ހިނގާނެއެވެ.</p></section><section id=\"contact\"><h2>10. އަޅުގަނޑުމެންނާ ގުޅުއްވާ</h2><p>ކޮންޓްރެކްޓާ ބެހޭ ސުވާލު: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. އެޕަށް އެހީތެރިކަން: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. ޕްރައިވަސީ: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>، އަދި tafs އިން ޕަރސަނަލް ޑޭޓާ ހަންދާނާ ގޮތް <a href=\"/dv/tafs/privacy\">tafs ގެ ޕްރައިވަސީ ސިޔާސަތުގައި</a> ހުއްޓެވެ.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

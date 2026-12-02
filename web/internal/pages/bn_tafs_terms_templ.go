@@ -61,46 +61,33 @@ func TafsTermsBN() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, " (App Store-এ ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, ", ভ্যাট সহ, মাসে ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var4 string
-			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostBN.money(TafsSoloAppStoreCents))
+			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostBN.number(TafsSoloCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `bn_tafs_terms.templ`, Line: 44, Col: 169}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `bn_tafs_terms.templ`, Line: 44, Col: 187}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "), ভ্যাট সহ, মাসে ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " ক্রেডিট সহ, অ্যাপে App Store বা Google Play দিয়ে বিক্রি। ক্রেডিটের প্যাক, অ্যাপে কেনা, শুরু ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var5 string
-			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostBN.number(TafsSoloCredits))
+			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostBN.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `bn_tafs_terms.templ`, Line: 44, Col: 247}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `bn_tafs_terms.templ`, Line: 44, Col: 447}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, " ক্রেডিট সহ, অ্যাপে App Store বা Google Play দিয়ে বিক্রি। ক্রেডিটের প্যাক, অ্যাপে কেনা, শুরু ")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			var templ_7745c5c3_Var6 string
-			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostBN.money(TafsPackCents[TafsSoloCredits]))
-			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `bn_tafs_terms.templ`, Line: 44, Col: 507}
-			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " থেকে; এগুলোর মেয়াদ শেষ হয় না। taf-এর প্রতিটি রান যে AI ব্যবহার করেছে তার জন্য ক্রেডিট ব্যবহার করে। Coach এবং taf সাজানো Coach-এর ন্যায্য ব্যবহারের মধ্যে অন্তর্ভুক্ত। এগুলো ইউরো অঞ্চলের দাম। অন্য কোথাও App Store বা Google Play আপনার মুদ্রায় দাম দেখায়, সেই দেশের নিয়ম যেমন চায় তেমন স্থানীয় কর সহ বা ছাড়া, এবং সেটিই আপনি দেন। বর্তমান দাম <a href=\"/pricing\">দামের পৃষ্ঠায়</a> (ইংরেজিতে); tafs KIFF-এর Company প্ল্যানেরও অংশ।</p><p>কোনো ট্রায়াল নেই। অ্যাপে কেনা Solo আপনার Apple বা Google Play সাবস্ক্রিপশনে পরিচালিত ও বাতিল হয়, অর্থপ্রদান, নবায়ন ও ফেরতের জন্য সেই স্টোরের শর্তে। একটি প্ল্যান আপনার দেওয়া সময়কালের শেষ পর্যন্ত চলে। আপনি ইইউ-তে ভোক্তা হলে কেনার 14 দিনের মধ্যে প্রত্যাহার করতে পারেন। বিস্তারিত <a href=\"/bn/terms#fees\">KIFF-এর শর্ত, §8</a>-তে।</p></section><section id=\"liability\"><h2>7. দায়</h2><p>KIFF-এর শর্তের (§10) ওয়ারেন্টি বাদে tafs „যেমন আছে“ এবং „যেমন পাওয়া যায়“ ভিত্তিতে দেওয়া হয়। আইন যতটুকু অনুমতি দেয়, কোনো পক্ষই পরোক্ষ বা ফলস্বরূপ ক্ষতির জন্য দায়ী নয়, এবং প্রতিটি পক্ষের মোট দায় <a href=\"/bn/terms#liability\">KIFF-এর শর্ত, §12</a> যেমন বলে তেমন সীমিত। আইন যে দায় সীমিত করতে দেয় না তা কিছুই সীমিত করে না।</p></section><section id=\"termination\"><h2>8. সমাপ্তি</h2><p>আপনি যেকোনো সময় থামাতে পারেন: অ্যাপে আপনার অ্যাকাউন্ট মুছুন, Account → <em>Delete account</em>-এ। আগে আপনার চ্যাট রপ্তানি করুন, Account → Export my chats থেকে। নোটিশের ত্রিশ দিনের মধ্যে শোধরানো হয়নি এমন মৌলিক লঙ্ঘনে, বা গ্রহণযোগ্য ব্যবহার লঙ্ঘনে সঙ্গে সঙ্গে, আমরা আপনার ব্যবহার শেষ করতে পারি। চলে যাওয়া ও আপনার তথ্য সঙ্গে নেওয়ার আপনার অধিকার <a href=\"/bn/terms#term\">KIFF-এর শর্ত, §9</a>-তে।</p></section><section id=\"governing-law\"><h2>9. পরিবর্তন ও প্রযোজ্য আইন</h2><p>আমরা এই শর্ত সেভাবে বদলাই যেভাবে KIFF-এর শর্ত নিজেদের জন্য বলে (§16)। এগুলো এস্তোনিয়া প্রজাতন্ত্রের আইন দ্বারা নিয়ন্ত্রিত, এবং বিরোধ তালিনের Harju County Court-এ যায়। আপনি অন্য ইইউ সদস্য রাষ্ট্রের ভোক্তা হলে আপনার নিজ দেশের বাধ্যতামূলক ভোক্তা-সুরক্ষা নিয়ম তবুও প্রযোজ্য।</p></section><section id=\"contact\"><h2>10. যোগাযোগ</h2><p>চুক্তিগত প্রশ্ন: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>। অ্যাপে সাহায্য: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>। গোপনীয়তা: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, এবং tafs কীভাবে ব্যক্তিগত তথ্য সামলায় তা <a href=\"/bn/tafs/privacy\">tafs গোপনীয়তা নীতি</a>-তে।</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, " থেকে; এগুলোর মেয়াদ শেষ হয় না। taf-এর প্রতিটি রান যে AI ব্যবহার করেছে তার জন্য ক্রেডিট ব্যবহার করে। Coach এবং taf সাজানো Coach-এর ন্যায্য ব্যবহারের মধ্যে অন্তর্ভুক্ত। এগুলো ইউরো অঞ্চলের দাম। অন্য কোথাও App Store বা Google Play আপনার মুদ্রায় দাম দেখায়, সেই দেশের নিয়ম যেমন চায় তেমন স্থানীয় কর সহ বা ছাড়া, এবং সেটিই আপনি দেন। বর্তমান দাম <a href=\"/pricing\">দামের পৃষ্ঠায়</a> (ইংরেজিতে); tafs KIFF-এর Company প্ল্যানেরও অংশ।</p><p>কোনো ট্রায়াল নেই। অ্যাপে কেনা Solo আপনার Apple বা Google Play সাবস্ক্রিপশনে পরিচালিত ও বাতিল হয়, অর্থপ্রদান, নবায়ন ও ফেরতের জন্য সেই স্টোরের শর্তে। একটি প্ল্যান আপনার দেওয়া সময়কালের শেষ পর্যন্ত চলে। আপনি ইইউ-তে ভোক্তা হলে কেনার 14 দিনের মধ্যে প্রত্যাহার করতে পারেন। বিস্তারিত <a href=\"/bn/terms#fees\">KIFF-এর শর্ত, §8</a>-তে।</p></section><section id=\"liability\"><h2>7. দায়</h2><p>KIFF-এর শর্তের (§10) ওয়ারেন্টি বাদে tafs „যেমন আছে“ এবং „যেমন পাওয়া যায়“ ভিত্তিতে দেওয়া হয়। আইন যতটুকু অনুমতি দেয়, কোনো পক্ষই পরোক্ষ বা ফলস্বরূপ ক্ষতির জন্য দায়ী নয়, এবং প্রতিটি পক্ষের মোট দায় <a href=\"/bn/terms#liability\">KIFF-এর শর্ত, §12</a> যেমন বলে তেমন সীমিত। আইন যে দায় সীমিত করতে দেয় না তা কিছুই সীমিত করে না।</p></section><section id=\"termination\"><h2>8. সমাপ্তি</h2><p>আপনি যেকোনো সময় থামাতে পারেন: অ্যাপে আপনার অ্যাকাউন্ট মুছুন, Account → <em>Delete account</em>-এ। আগে আপনার চ্যাট রপ্তানি করুন, Account → Export my chats থেকে। নোটিশের ত্রিশ দিনের মধ্যে শোধরানো হয়নি এমন মৌলিক লঙ্ঘনে, বা গ্রহণযোগ্য ব্যবহার লঙ্ঘনে সঙ্গে সঙ্গে, আমরা আপনার ব্যবহার শেষ করতে পারি। চলে যাওয়া ও আপনার তথ্য সঙ্গে নেওয়ার আপনার অধিকার <a href=\"/bn/terms#term\">KIFF-এর শর্ত, §9</a>-তে।</p></section><section id=\"governing-law\"><h2>9. পরিবর্তন ও প্রযোজ্য আইন</h2><p>আমরা এই শর্ত সেভাবে বদলাই যেভাবে KIFF-এর শর্ত নিজেদের জন্য বলে (§16)। এগুলো এস্তোনিয়া প্রজাতন্ত্রের আইন দ্বারা নিয়ন্ত্রিত, এবং বিরোধ তালিনের Harju County Court-এ যায়। আপনি অন্য ইইউ সদস্য রাষ্ট্রের ভোক্তা হলে আপনার নিজ দেশের বাধ্যতামূলক ভোক্তা-সুরক্ষা নিয়ম তবুও প্রযোজ্য।</p></section><section id=\"contact\"><h2>10. যোগাযোগ</h2><p>চুক্তিগত প্রশ্ন: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>। অ্যাপে সাহায্য: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>। গোপনীয়তা: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, এবং tafs কীভাবে ব্যক্তিগত তথ্য সামলায় তা <a href=\"/bn/tafs/privacy\">tafs গোপনীয়তা নীতি</a>-তে।</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

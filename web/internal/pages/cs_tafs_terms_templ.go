@@ -62,46 +62,33 @@ func TafsTermsCS() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, " (")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, " měsíčně včetně DPH, s ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var4 string
-			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostCS.money(TafsSoloAppStoreCents))
+			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostCS.number(TafsSoloCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `cs_tafs_terms.templ`, Line: 45, Col: 123}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `cs_tafs_terms.templ`, Line: 45, Col: 145}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " v App Store) měsíčně včetně DPH, s ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " kredity měsíčně, a prodává se v aplikaci prostřednictvím App Store nebo Google Play. Balíčky kreditů, kupované v aplikaci, začínají na ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var5 string
-			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostCS.number(TafsSoloCredits))
+			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostCS.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `cs_tafs_terms.templ`, Line: 45, Col: 203}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `cs_tafs_terms.templ`, Line: 45, Col: 348}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, " kredity měsíčně, a prodává se v aplikaci prostřednictvím App Store nebo Google Play. Balíčky kreditů, kupované v aplikaci, začínají na ")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			var templ_7745c5c3_Var6 string
-			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostCS.money(TafsPackCents[TafsSoloCredits]))
-			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `cs_tafs_terms.templ`, Line: 45, Col: 406}
-			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "; jejich platnost nevyprší. Každý běh tafu spotřebuje kredity za AI, kterou použil. Coach a nastavování tafů jsou zahrnuty v rámci přiměřeného užívání Coache. Toto jsou ceny v eurozóně. Jinde App Store nebo Google Play zobrazí cenu ve vaší měně, s místní daní nebo bez ní, jak vyžadují předpisy dané země, a to je cena, kterou zaplatíte. Aktuální ceny jsou na <a href=\"/pricing\">stránce s ceníkem</a> (anglicky); tafs je také součástí tarifu Company od KIFF.</p><p>Zkušební období neexistuje. Solo zakoupené v aplikaci se spravuje a ruší ve vašich předplatných Apple nebo Google Play, podle podmínek daného obchodu pro platby, obnovování a vracení peněz. Tarif trvá do konce období, za které jste zaplatili. Jste-li spotřebitelem v EU, můžete od nákupu odstoupit do 14 dnů. Podrobnosti obsahuje <a href=\"/cs/terms#fees\">§ 8 Podmínek KIFF</a>.</p></section><section id=\"liability\"><h2>7. Odpovědnost</h2><p>tafs se poskytuje „tak, jak je“ a „tak, jak je dostupný“, s výjimkou záruk uvedených v Podmínkách KIFF (§ 10). V rozsahu, který zákon připouští, neodpovídá žádná ze stran za nepřímé ani následné škody a celková odpovědnost každé ze stran je omezena tak, jak stanoví <a href=\"/cs/terms#liability\">§ 12 Podmínek KIFF</a>. Nic neomezuje odpovědnost, jejíž omezení zákon nepřipouští.</p></section><section id=\"termination\"><h2>8. Ukončení</h2><p>Můžete kdykoli skončit: smažte svůj účet v aplikaci, v části Účet → <em>Smazat účet</em>. Předtím si exportujte své chaty, v části Účet → Exportovat moje chaty. Vaše užívání můžeme ukončit při podstatném porušení, které nebude napraveno do třiceti dnů od oznámení, nebo okamžitě při porušení Zásad přijatelného užívání. Vaše práva odejít a vzít si svá data s sebou upravuje <a href=\"/cs/terms#term\">§ 9 Podmínek KIFF</a>.</p></section><section id=\"governing-law\"><h2>9. Změny a rozhodné právo</h2><p>Tyto podmínky měníme způsobem, který Podmínky KIFF stanoví pro své vlastní změny (§ 16). Řídí se právem Estonské republiky a spory rozhoduje Okresní soud Harju v Tallinnu. Jste-li spotřebitelem v jiném členském státě EU, kogentní pravidla ochrany spotřebitele vaší domovské země se nadále uplatní.</p></section><section id=\"contact\"><h2>10. Kontakt</h2><p>Smluvní dotazy: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Pomoc s aplikací: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Ochrana soukromí: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; jak tafs nakládá s osobními údaji, popisují <a href=\"/cs/tafs/privacy\">Zásady ochrany osobních údajů tafs</a>.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "; jejich platnost nevyprší. Každý běh tafu spotřebuje kredity za AI, kterou použil. Coach a nastavování tafů jsou zahrnuty v rámci přiměřeného užívání Coache. Toto jsou ceny v eurozóně. Jinde App Store nebo Google Play zobrazí cenu ve vaší měně, s místní daní nebo bez ní, jak vyžadují předpisy dané země, a to je cena, kterou zaplatíte. Aktuální ceny jsou na <a href=\"/pricing\">stránce s ceníkem</a> (anglicky); tafs je také součástí tarifu Company od KIFF.</p><p>Zkušební období neexistuje. Solo zakoupené v aplikaci se spravuje a ruší ve vašich předplatných Apple nebo Google Play, podle podmínek daného obchodu pro platby, obnovování a vracení peněz. Tarif trvá do konce období, za které jste zaplatili. Jste-li spotřebitelem v EU, můžete od nákupu odstoupit do 14 dnů. Podrobnosti obsahuje <a href=\"/cs/terms#fees\">§ 8 Podmínek KIFF</a>.</p></section><section id=\"liability\"><h2>7. Odpovědnost</h2><p>tafs se poskytuje „tak, jak je“ a „tak, jak je dostupný“, s výjimkou záruk uvedených v Podmínkách KIFF (§ 10). V rozsahu, který zákon připouští, neodpovídá žádná ze stran za nepřímé ani následné škody a celková odpovědnost každé ze stran je omezena tak, jak stanoví <a href=\"/cs/terms#liability\">§ 12 Podmínek KIFF</a>. Nic neomezuje odpovědnost, jejíž omezení zákon nepřipouští.</p></section><section id=\"termination\"><h2>8. Ukončení</h2><p>Můžete kdykoli skončit: smažte svůj účet v aplikaci, v části Účet → <em>Smazat účet</em>. Předtím si exportujte své chaty, v části Účet → Exportovat moje chaty. Vaše užívání můžeme ukončit při podstatném porušení, které nebude napraveno do třiceti dnů od oznámení, nebo okamžitě při porušení Zásad přijatelného užívání. Vaše práva odejít a vzít si svá data s sebou upravuje <a href=\"/cs/terms#term\">§ 9 Podmínek KIFF</a>.</p></section><section id=\"governing-law\"><h2>9. Změny a rozhodné právo</h2><p>Tyto podmínky měníme způsobem, který Podmínky KIFF stanoví pro své vlastní změny (§ 16). Řídí se právem Estonské republiky a spory rozhoduje Okresní soud Harju v Tallinnu. Jste-li spotřebitelem v jiném členském státě EU, kogentní pravidla ochrany spotřebitele vaší domovské země se nadále uplatní.</p></section><section id=\"contact\"><h2>10. Kontakt</h2><p>Smluvní dotazy: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Pomoc s aplikací: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Ochrana soukromí: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; jak tafs nakládá s osobními údaji, popisují <a href=\"/cs/tafs/privacy\">Zásady ochrany osobních údajů tafs</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

@@ -61,46 +61,33 @@ func TafsTermsMN() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, " (App Store-д ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, ", НӨАТ орсон, сард ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var4 string
-			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostMN.money(TafsSoloAppStoreCents))
+			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostMN.number(TafsSoloCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `mn_tafs_terms.templ`, Line: 44, Col: 154}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `mn_tafs_terms.templ`, Line: 44, Col: 166}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "), НӨАТ орсон, сард ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " кредиттэй, аппаар дамжуулан App Store эсвэл Google Play-ээр зарагддаг. Аппаас худалдан авсан кредитийн багцууд ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var5 string
-			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostMN.number(TafsSoloCredits))
+			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostMN.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `mn_tafs_terms.templ`, Line: 44, Col: 225}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `mn_tafs_terms.templ`, Line: 44, Col: 406}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, " кредиттэй, аппаар дамжуулан App Store эсвэл Google Play-ээр зарагддаг. Аппаас худалдан авсан кредитийн багцууд ")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			var templ_7745c5c3_Var6 string
-			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostMN.money(TafsPackCents[TafsSoloCredits]))
-			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `mn_tafs_terms.templ`, Line: 44, Col: 465}
-			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "-аас эхэлдэг; тэдгээр нь дуусдаггүй. Taf-ын ажиллалт бүр ашигласан AI-д кредит зарцуулна. Coach болон taf тохируулах нь Coach-ийн боломжийн хэрэглээний хүрээнд багтдаг. Эдгээр нь евро бүсийн үнэ. Бусад газарт App Store эсвэл Google Play таны валютаар үнийг харуулна, тухайн улсын дүрмээр шаардлагатай бол орон нутгийн татвартай эсвэл татваргүй, тэр нь таны төлөх үнэ. Одоогийн үнийг <a href=\"/pricing\">үнийн хуудас</a> (англиар)-аас харна уу; tafs нь KIFF-ийн Company төлөвлөгөөний нэг хэсэг юм.</p><p>Туршилтын хугацаа байхгүй. Аппаас худалдан авсан Solo-г таны Apple эсвэл Google Play захиалгад удирдаж цуцлах бөгөөд төлбөр, сунгалт, буцаан олголтын тухай тухайн дэлгүүрийн нөхцөлөөр явагдана. Төлөвлөгөө нь таны төлсөн хугацаа дуустал үргэлжилнэ. Хэрэв та ЕХ-ны хэрэглэгч бол худалдан авснаас хойш 14 хоногийн дотор татгалзаж болно. Дэлгэрэнгүйг <a href=\"/mn/terms#fees\">KIFF-ийн Нөхцөл, §8</a>-аас үзнэ үү.</p></section><section id=\"liability\"><h2>7. Хариуцлага</h2><p>tafs-ийг KIFF-ийн Нөхцөл дэх баталгаа (§10)-ыг эс тооцвол \"байгаагаар нь\" болон \"боломжтой байх хэмжээгээр\" үзүүлнэ. Хуулиар зөвшөөрөгдсөн хэмжээнд аль ч тал шууд бус эсвэл үр дагаварт хохирлыг хариуцахгүй бөгөөд тал бүрийн нийт хариуцлага <a href=\"/mn/terms#liability\">KIFF-ийн Нөхцөл, §12</a>-т заасны дагуу хязгаарлагдана. Хуулиар хязгаарлахыг зөвшөөрдөггүй хариуцлагыг юу ч хязгаарлахгүй.</p></section><section id=\"termination\"><h2>8. Дуусгавар болох</h2><p>Та хэзээ ч зогсоож болно: аппаас бүртгэлээ устга, Бүртгэл → <em>Бүртгэл устгах</em>. Эхлээд чатуудаа экспортлоорой, Бүртгэл → Миний чатуудыг экспортлох. Мэдэгдсэнээс хойш гучин хоногт арилгаагүй ноцтой зөрчил, эсвэл Зөвшөөрөгдөх хэрэглээний зөрчлийн үед бид таны хэрэглээг тэр дор нь дуусгавар болгож болно. Таны гарч өөрийн өгөгдлөө авч явах эрх <a href=\"/mn/terms#term\">KIFF-ийн Нөхцөл, §9</a>-д бий.</p></section><section id=\"governing-law\"><h2>9. Өөрчлөлт ба хэрэглэгдэх хууль</h2><p>Бид эдгээр нөхцөлийг KIFF-ийн Нөхцөл өөрийнхөө талаар заасан (§16) аргаар өөрчилнө. Тэдгээрт Бүгд Найрамдах Эстони Улсын хууль хамаарах бөгөөд маргааныг Таллин дахь Харью мужийн шүүх шийдвэрлэнэ. Хэрэв та ЕХ-ны өөр гишүүн улсын хэрэглэгч бол таны орон нутгийн хэрэглэгчийн хамгааллын заавал дагах дүрмүүд үргэлжлэн хамаарна.</p></section><section id=\"contact\"><h2>10. Холбоо барих</h2><p>Гэрээний асуулт: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Аппын тусламж: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Нууцлал: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, tafs хувийн мэдээллийг хэрхэн боловсруулдгийг <a href=\"/mn/tafs/privacy\">tafs-ийн Нууцлалын бодлого</a>-оос үзнэ үү.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "-аас эхэлдэг; тэдгээр нь дуусдаггүй. Taf-ын ажиллалт бүр ашигласан AI-д кредит зарцуулна. Coach болон taf тохируулах нь Coach-ийн боломжийн хэрэглээний хүрээнд багтдаг. Эдгээр нь евро бүсийн үнэ. Бусад газарт App Store эсвэл Google Play таны валютаар үнийг харуулна, тухайн улсын дүрмээр шаардлагатай бол орон нутгийн татвартай эсвэл татваргүй, тэр нь таны төлөх үнэ. Одоогийн үнийг <a href=\"/pricing\">үнийн хуудас</a> (англиар)-аас харна уу; tafs нь KIFF-ийн Company төлөвлөгөөний нэг хэсэг юм.</p><p>Туршилтын хугацаа байхгүй. Аппаас худалдан авсан Solo-г таны Apple эсвэл Google Play захиалгад удирдаж цуцлах бөгөөд төлбөр, сунгалт, буцаан олголтын тухай тухайн дэлгүүрийн нөхцөлөөр явагдана. Төлөвлөгөө нь таны төлсөн хугацаа дуустал үргэлжилнэ. Хэрэв та ЕХ-ны хэрэглэгч бол худалдан авснаас хойш 14 хоногийн дотор татгалзаж болно. Дэлгэрэнгүйг <a href=\"/mn/terms#fees\">KIFF-ийн Нөхцөл, §8</a>-аас үзнэ үү.</p></section><section id=\"liability\"><h2>7. Хариуцлага</h2><p>tafs-ийг KIFF-ийн Нөхцөл дэх баталгаа (§10)-ыг эс тооцвол \"байгаагаар нь\" болон \"боломжтой байх хэмжээгээр\" үзүүлнэ. Хуулиар зөвшөөрөгдсөн хэмжээнд аль ч тал шууд бус эсвэл үр дагаварт хохирлыг хариуцахгүй бөгөөд тал бүрийн нийт хариуцлага <a href=\"/mn/terms#liability\">KIFF-ийн Нөхцөл, §12</a>-т заасны дагуу хязгаарлагдана. Хуулиар хязгаарлахыг зөвшөөрдөггүй хариуцлагыг юу ч хязгаарлахгүй.</p></section><section id=\"termination\"><h2>8. Дуусгавар болох</h2><p>Та хэзээ ч зогсоож болно: аппаас бүртгэлээ устга, Бүртгэл → <em>Бүртгэл устгах</em>. Эхлээд чатуудаа экспортлоорой, Бүртгэл → Миний чатуудыг экспортлох. Мэдэгдсэнээс хойш гучин хоногт арилгаагүй ноцтой зөрчил, эсвэл Зөвшөөрөгдөх хэрэглээний зөрчлийн үед бид таны хэрэглээг тэр дор нь дуусгавар болгож болно. Таны гарч өөрийн өгөгдлөө авч явах эрх <a href=\"/mn/terms#term\">KIFF-ийн Нөхцөл, §9</a>-д бий.</p></section><section id=\"governing-law\"><h2>9. Өөрчлөлт ба хэрэглэгдэх хууль</h2><p>Бид эдгээр нөхцөлийг KIFF-ийн Нөхцөл өөрийнхөө талаар заасан (§16) аргаар өөрчилнө. Тэдгээрт Бүгд Найрамдах Эстони Улсын хууль хамаарах бөгөөд маргааныг Таллин дахь Харью мужийн шүүх шийдвэрлэнэ. Хэрэв та ЕХ-ны өөр гишүүн улсын хэрэглэгч бол таны орон нутгийн хэрэглэгчийн хамгааллын заавал дагах дүрмүүд үргэлжлэн хамаарна.</p></section><section id=\"contact\"><h2>10. Холбоо барих</h2><p>Гэрээний асуулт: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Аппын тусламж: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Нууцлал: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, tafs хувийн мэдээллийг хэрхэн боловсруулдгийг <a href=\"/mn/tafs/privacy\">tafs-ийн Нууцлалын бодлого</a>-оос үзнэ үү.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

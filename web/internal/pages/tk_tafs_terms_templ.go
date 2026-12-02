@@ -61,46 +61,33 @@ func TafsTermsTK() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, " (App Store-da ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, ", GBS goşulan, aýda ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var4 string
-			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTK.money(TafsSoloAppStoreCents))
+			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTK.number(TafsSoloCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_terms.templ`, Line: 44, Col: 137}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_terms.templ`, Line: 44, Col: 139}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "), GBS goşulan, aýda ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " kredit bilen, programmada App Store ýa-da Google Play arkaly satylýar. Programmada satyn alynýan kredit paketleri ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var5 string
-			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTK.number(TafsSoloCredits))
+			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTK.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_terms.templ`, Line: 44, Col: 198}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_terms.templ`, Line: 44, Col: 309}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, " kredit bilen, programmada App Store ýa-da Google Play arkaly satylýar. Programmada satyn alynýan kredit paketleri ")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			var templ_7745c5c3_Var6 string
-			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTK.money(TafsPackCents[TafsSoloCredits]))
-			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_terms.templ`, Line: 44, Col: 368}
-			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " bahadan başlaýar; olaryň möhleti gutarmaýar. taf-yň her işlemesi ulanan AI-sy üçin kredit sarp edýär. Coach we taf-lary gurmak Coach-yň adalatly ulanyş çäginde goşulandyr. Bular Ýewro zolagyndaky bahalardyr. Başga ýerlerde App Store ýa-da Google Play bahany siziň walýutaňyzda şol ýurduň düzgünleriniň talap edişi ýaly ýerli salgyt bilen ýa-da onsuz görkezýär we siziň tölejek baňyz şoldur. Häzirki bahalar <a href=\"/pricing\">bahalar sahypasynda</a> (iňlis dilinde) görkezilýär; tafs KIFF-iň Kompaniýa meýilnamasynyň hem bir bölegidir.</p><p>Synag möhleti ýok. Programmada satyn alnan Solo Apple ýa-da Google Play abunalaryňyzda, şol dükanyň töleg, täzelenme we yzyna gaýtarma şertleri boýunça dolanylýar we ýatyrylýar. Meýilnama tölän döwrüňiziň ahyryna çenli dowam edýär. Eger siz ÝB-de sarp ediji bolsaňyz, satyn alandan soň 14 gün içinde ýüz öwrüp bilersiňiz. Jikme-jiklikler <a href=\"/tk/terms#fees\">KIFF-iň şertleriniň §8 bölüminde</a> bar.</p></section><section id=\"liability\"><h2>7. Jogapkärçilik</h2><p>tafs KIFF-iň şertlerindäki kepillikleri çykmanda (§10) \"bar bolşy ýaly\" we \"elýeterli bolşy ýaly\" hödürlenýär. Kanunyň ruhsat berýän derejesinde taraplaryň hiç biri gytaklaýyn ýa-da netijeli zeper üçin jogapkär däl, we her tarapyň umumy jogapkärçiligi <a href=\"/tk/terms#liability\">KIFF-iň şertleriniň §12 bölüminde</a> aýdylyşy ýaly çäklendirilýär. Kanunyň çäklendirmäge ruhsat bermeýän jogapkärçiligini hiç zat çäklendirmeýär.</p></section><section id=\"termination\"><h2>8. Tamamlanyş</h2><p>Siz islendik wagt bes edip bilersiňiz: programmada hasabyňyzy Hasap → <em>Hasaby pozmak</em> bölüminde pozuň. Ilki bilen söhbetdeşliklerinizi Hasap → Söhbetdeşliklerimi eksport etmek bölüminden eksport ediň. Biz habarnamadan soň otuz gün içinde düzedilmedik möhüm bozulma sebäpli ýa-da Rugsat berlen ulanyşyň bozulmagy sebäpli derrew ulanyşyňyzy tamamlap bileris. Gitmek we maglumatlaryňyzy özüňiz bilen almak hukugyňyz <a href=\"/tk/terms#term\">KIFF-iň şertleriniň §9 bölüminde</a> bar.</p></section><section id=\"governing-law\"><h2>9. Üýtgetmeler we ulanylýan kanun</h2><p>Biz bu şertleri KIFF-iň şertleriniň öz şertleri üçin aýdyşy ýaly üýtgedýäris (§16). Olar Estoniýa Respublikasynyň kanunlary bilen düzgünleşdirilýär we jedeller Tallindäki Harju etrap kazyýetine gidýär. Eger siz başga ÝB agza ýurdunda sarp ediji bolsaňyz, öz ýurduňyzyň hökmany sarp edijini goramak düzgünleri henizem ulanylýar.</p></section><section id=\"contact\"><h2>10. Habarlaşmak</h2><p>Şertnama soraglary: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Programma bilen kömek: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Gizlinlik: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, tafs-yň şahsy maglumatlar bilen nädip işleýändigi <a href=\"/tk/tafs/privacy\">tafs Gizlinlik syýasatynda</a> bar.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, " bahadan başlaýar; olaryň möhleti gutarmaýar. taf-yň her işlemesi ulanan AI-sy üçin kredit sarp edýär. Coach we taf-lary gurmak Coach-yň adalatly ulanyş çäginde goşulandyr. Bular Ýewro zolagyndaky bahalardyr. Başga ýerlerde App Store ýa-da Google Play bahany siziň walýutaňyzda şol ýurduň düzgünleriniň talap edişi ýaly ýerli salgyt bilen ýa-da onsuz görkezýär we siziň tölejek baňyz şoldur. Häzirki bahalar <a href=\"/pricing\">bahalar sahypasynda</a> (iňlis dilinde) görkezilýär; tafs KIFF-iň Kompaniýa meýilnamasynyň hem bir bölegidir.</p><p>Synag möhleti ýok. Programmada satyn alnan Solo Apple ýa-da Google Play abunalaryňyzda, şol dükanyň töleg, täzelenme we yzyna gaýtarma şertleri boýunça dolanylýar we ýatyrylýar. Meýilnama tölän döwrüňiziň ahyryna çenli dowam edýär. Eger siz ÝB-de sarp ediji bolsaňyz, satyn alandan soň 14 gün içinde ýüz öwrüp bilersiňiz. Jikme-jiklikler <a href=\"/tk/terms#fees\">KIFF-iň şertleriniň §8 bölüminde</a> bar.</p></section><section id=\"liability\"><h2>7. Jogapkärçilik</h2><p>tafs KIFF-iň şertlerindäki kepillikleri çykmanda (§10) \"bar bolşy ýaly\" we \"elýeterli bolşy ýaly\" hödürlenýär. Kanunyň ruhsat berýän derejesinde taraplaryň hiç biri gytaklaýyn ýa-da netijeli zeper üçin jogapkär däl, we her tarapyň umumy jogapkärçiligi <a href=\"/tk/terms#liability\">KIFF-iň şertleriniň §12 bölüminde</a> aýdylyşy ýaly çäklendirilýär. Kanunyň çäklendirmäge ruhsat bermeýän jogapkärçiligini hiç zat çäklendirmeýär.</p></section><section id=\"termination\"><h2>8. Tamamlanyş</h2><p>Siz islendik wagt bes edip bilersiňiz: programmada hasabyňyzy Hasap → <em>Hasaby pozmak</em> bölüminde pozuň. Ilki bilen söhbetdeşliklerinizi Hasap → Söhbetdeşliklerimi eksport etmek bölüminden eksport ediň. Biz habarnamadan soň otuz gün içinde düzedilmedik möhüm bozulma sebäpli ýa-da Rugsat berlen ulanyşyň bozulmagy sebäpli derrew ulanyşyňyzy tamamlap bileris. Gitmek we maglumatlaryňyzy özüňiz bilen almak hukugyňyz <a href=\"/tk/terms#term\">KIFF-iň şertleriniň §9 bölüminde</a> bar.</p></section><section id=\"governing-law\"><h2>9. Üýtgetmeler we ulanylýan kanun</h2><p>Biz bu şertleri KIFF-iň şertleriniň öz şertleri üçin aýdyşy ýaly üýtgedýäris (§16). Olar Estoniýa Respublikasynyň kanunlary bilen düzgünleşdirilýär we jedeller Tallindäki Harju etrap kazyýetine gidýär. Eger siz başga ÝB agza ýurdunda sarp ediji bolsaňyz, öz ýurduňyzyň hökmany sarp edijini goramak düzgünleri henizem ulanylýar.</p></section><section id=\"contact\"><h2>10. Habarlaşmak</h2><p>Şertnama soraglary: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Programma bilen kömek: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Gizlinlik: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, tafs-yň şahsy maglumatlar bilen nädip işleýändigi <a href=\"/tk/tafs/privacy\">tafs Gizlinlik syýasatynda</a> bar.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

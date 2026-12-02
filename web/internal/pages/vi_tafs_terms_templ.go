@@ -61,46 +61,33 @@ func TafsTermsVI() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, " (")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, " mỗi tháng, đã gồm VAT, kèm ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var4 string
-			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostVI.money(TafsSoloAppStoreCents))
+			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostVI.number(TafsSoloCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `vi_tafs_terms.templ`, Line: 44, Col: 139}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `vi_tafs_terms.templ`, Line: 44, Col: 168}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " trên App Store) mỗi tháng, đã gồm VAT, kèm ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " tín dụng mỗi tháng, bán trong ứng dụng qua App Store hoặc Google Play. Các gói tín dụng, mua trong ứng dụng, bắt đầu từ ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var5 string
-			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostVI.number(TafsSoloCredits))
+			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostVI.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `vi_tafs_terms.templ`, Line: 44, Col: 230}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `vi_tafs_terms.templ`, Line: 44, Col: 370}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, " tín dụng mỗi tháng, bán trong ứng dụng qua App Store hoặc Google Play. Các gói tín dụng, mua trong ứng dụng, bắt đầu từ ")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			var templ_7745c5c3_Var6 string
-			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostVI.money(TafsPackCents[TafsSoloCredits]))
-			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `vi_tafs_terms.templ`, Line: 44, Col: 432}
-			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "; chúng không hết hạn. Mỗi lần chạy của một taf dùng tín dụng cho phần AI nó đã dùng. Coach, và việc thiết lập taf, được bao gồm trong mức sử dụng hợp lý của Coach. Đây là giá ở khu vực đồng euro. Ở nơi khác, App Store hoặc Google Play hiển thị giá theo tiền tệ của bạn, có hoặc không có thuế địa phương tùy quy định của nước đó, và đó là giá bạn trả. Giá hiện hành có trên <a href=\"/pricing\">trang giá</a> (bằng tiếng Anh); tafs cũng là một phần của gói Company của KIFF.</p><p>Không có dùng thử. Solo mua trong ứng dụng được quản lý và hủy trong các gói đăng ký Apple hoặc Google Play của bạn, theo điều khoản của cửa hàng đó về thanh toán, gia hạn và hoàn tiền. Một gói kéo dài đến hết kỳ bạn đã trả. Nếu bạn là người tiêu dùng ở EU, bạn có thể rút lui trong vòng 14 ngày kể từ khi mua. <a href=\"/vi/terms#fees\">Điều khoản của KIFF, §8</a> có chi tiết.</p></section><section id=\"liability\"><h2>7. Trách nhiệm</h2><p>tafs được cung cấp “nguyên trạng” và “theo khả năng sẵn có”, trừ các bảo đảm trong Điều khoản của KIFF (§10). Trong phạm vi pháp luật cho phép, không bên nào chịu trách nhiệm về thiệt hại gián tiếp hoặc hệ quả, và tổng trách nhiệm của mỗi bên bị giới hạn như <a href=\"/vi/terms#liability\">Điều khoản của KIFF, §12</a> quy định. Không điều gì giới hạn trách nhiệm mà pháp luật không cho phép giới hạn.</p></section><section id=\"termination\"><h2>8. Chấm dứt</h2><p>Bạn có thể dừng bất cứ lúc nào: xóa tài khoản của bạn trong ứng dụng, tại Tài khoản → <em>Xóa tài khoản</em>. Hãy xuất các cuộc trò chuyện của bạn trước, từ Tài khoản → Xuất cuộc trò chuyện của tôi. Chúng tôi có thể chấm dứt việc bạn sử dụng vì vi phạm nghiêm trọng không được khắc phục trong ba mươi ngày kể từ thông báo, hoặc ngay lập tức vì vi phạm Sử dụng được chấp nhận. Quyền rời đi và mang dữ liệu theo của bạn nằm trong <a href=\"/vi/terms#term\">Điều khoản của KIFF, §9</a>.</p></section><section id=\"governing-law\"><h2>9. Thay đổi và luật áp dụng</h2><p>Chúng tôi thay đổi các điều khoản này theo cách Điều khoản của KIFF nêu cho chính chúng (§16). Chúng chịu sự điều chỉnh của pháp luật Cộng hòa Estonia, và tranh chấp được đưa đến Tòa án quận Harju tại Tallinn. Nếu bạn là người tiêu dùng ở một quốc gia thành viên EU khác, các quy định bắt buộc về bảo vệ người tiêu dùng của quốc gia bạn vẫn áp dụng.</p></section><section id=\"contact\"><h2>10. Liên hệ</h2><p>Câu hỏi về hợp đồng: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Trợ giúp về ứng dụng: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Quyền riêng tư: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; cách tafs xử lý dữ liệu cá nhân nằm trong <a href=\"/vi/tafs/privacy\">Chính sách quyền riêng tư của tafs</a>.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "; chúng không hết hạn. Mỗi lần chạy của một taf dùng tín dụng cho phần AI nó đã dùng. Coach, và việc thiết lập taf, được bao gồm trong mức sử dụng hợp lý của Coach. Đây là giá ở khu vực đồng euro. Ở nơi khác, App Store hoặc Google Play hiển thị giá theo tiền tệ của bạn, có hoặc không có thuế địa phương tùy quy định của nước đó, và đó là giá bạn trả. Giá hiện hành có trên <a href=\"/pricing\">trang giá</a> (bằng tiếng Anh); tafs cũng là một phần của gói Company của KIFF.</p><p>Không có dùng thử. Solo mua trong ứng dụng được quản lý và hủy trong các gói đăng ký Apple hoặc Google Play của bạn, theo điều khoản của cửa hàng đó về thanh toán, gia hạn và hoàn tiền. Một gói kéo dài đến hết kỳ bạn đã trả. Nếu bạn là người tiêu dùng ở EU, bạn có thể rút lui trong vòng 14 ngày kể từ khi mua. <a href=\"/vi/terms#fees\">Điều khoản của KIFF, §8</a> có chi tiết.</p></section><section id=\"liability\"><h2>7. Trách nhiệm</h2><p>tafs được cung cấp “nguyên trạng” và “theo khả năng sẵn có”, trừ các bảo đảm trong Điều khoản của KIFF (§10). Trong phạm vi pháp luật cho phép, không bên nào chịu trách nhiệm về thiệt hại gián tiếp hoặc hệ quả, và tổng trách nhiệm của mỗi bên bị giới hạn như <a href=\"/vi/terms#liability\">Điều khoản của KIFF, §12</a> quy định. Không điều gì giới hạn trách nhiệm mà pháp luật không cho phép giới hạn.</p></section><section id=\"termination\"><h2>8. Chấm dứt</h2><p>Bạn có thể dừng bất cứ lúc nào: xóa tài khoản của bạn trong ứng dụng, tại Tài khoản → <em>Xóa tài khoản</em>. Hãy xuất các cuộc trò chuyện của bạn trước, từ Tài khoản → Xuất cuộc trò chuyện của tôi. Chúng tôi có thể chấm dứt việc bạn sử dụng vì vi phạm nghiêm trọng không được khắc phục trong ba mươi ngày kể từ thông báo, hoặc ngay lập tức vì vi phạm Sử dụng được chấp nhận. Quyền rời đi và mang dữ liệu theo của bạn nằm trong <a href=\"/vi/terms#term\">Điều khoản của KIFF, §9</a>.</p></section><section id=\"governing-law\"><h2>9. Thay đổi và luật áp dụng</h2><p>Chúng tôi thay đổi các điều khoản này theo cách Điều khoản của KIFF nêu cho chính chúng (§16). Chúng chịu sự điều chỉnh của pháp luật Cộng hòa Estonia, và tranh chấp được đưa đến Tòa án quận Harju tại Tallinn. Nếu bạn là người tiêu dùng ở một quốc gia thành viên EU khác, các quy định bắt buộc về bảo vệ người tiêu dùng của quốc gia bạn vẫn áp dụng.</p></section><section id=\"contact\"><h2>10. Liên hệ</h2><p>Câu hỏi về hợp đồng: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Trợ giúp về ứng dụng: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Quyền riêng tư: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; cách tafs xử lý dữ liệu cá nhân nằm trong <a href=\"/vi/tafs/privacy\">Chính sách quyền riêng tư của tafs</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
