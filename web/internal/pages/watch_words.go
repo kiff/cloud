@@ -64,7 +64,7 @@ var watchEN = watchWords{
 		Head: "2. Get it",
 		Items: []string{
 			"**Wear OS: Coming to Google Play.** Wear OS 3 or later. The watch app comes with tafs for Android: once it's on Google Play, install it from Google Play on your watch.",
-			"**Apple Watch: Coming.** It will come with tafs for iPhone and do the same things, with approving on your iPhone.",
+			"**Apple Watch: With tafs for iPhone.** The watch app comes with tafs for iPhone, from the App Store, and does the same things, with approving on your iPhone.",
 			"**No sign-in on the watch.** It uses tafs on your phone, which has to be signed in and nearby.",
 		},
 	},
