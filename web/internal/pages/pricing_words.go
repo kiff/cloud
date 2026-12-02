@@ -140,16 +140,16 @@ var pricingEN = pricingWords{
 	OrApp:         "or in the tafs app",
 	IncludedTitle: "Included",
 	TierFor: map[string]string{
-		"solo":      "For one person starting out: a few tafs that run now and then.",
+		"solo":      "For one person getting started: a few tafs that run now and then.",
 		"solo_plus": "For one person whose tafs run every day.",
-		"solo_max":  "For one person who runs many tafs, often.",
+		"solo_max":  "For one person with many tafs that run all day.",
 	},
 	Included: func(credits, coachJobs string) []string {
 		return []string{
 			credits + " credits a month for your tafs' runs",
 			"Coach, to set up about " + coachJobs + " new jobs a month",
-			"Runs that fail on our side, and tries that send nothing, use no credits",
-			"Packs on top when a month runs out",
+			"A run that fails on our side, and a trial of a new version, use no credits",
+			"Packs of credits on top, when a month runs out",
 		}
 	},
 	PacksTitle:  "Packs of credits",
@@ -171,11 +171,11 @@ var pricingEN = pricingWords{
 		return [][2]string{
 			{"What is a credit?", "A credit pays for the AI a taf's run uses. A quiet check uses none."},
 			{"Where do I buy?", "On kiff.dev, or in the tafs app through the App Store or Google Play. A plan is billed in one place: a plan a store bills is changed in that store."},
-			{"Can I get a refund?", "A pack bought on kiff.dev is refunded within " + refundDays + " days, for the credits you haven't used; credits already used aren't refunded. A plan bought on kiff.dev is refunded as the Terms say. A purchase in the app is refunded by Apple or Google, under their terms. See Support."},
-			{"How is VAT worked out?", "Solo's prices include VAT, set by your billing address. Company's prices exclude VAT."},
-			{"Can I change plan?", "On kiff.dev, cancel the plan you have in the billing portal, then choose the new one once it ends. In the app, the store changes it."},
+			{"Can I get a refund?", "A pack bought on kiff.dev is refunded on request within " + refundDays + " days of its purchase, for the credits you haven't used; credits already used aren't refunded. A plan bought on kiff.dev is refunded as the Terms say. A purchase in the app is refunded by Apple or Google, under their terms. See Support."},
+			{"How is VAT worked out?", "Solo's prices include VAT, at the rate for your billing address. Company's prices exclude VAT."},
+			{"Can I change plan?", "On kiff.dev, cancel the plan you have in the billing portal, then choose the other one. In the app, change it in the store that bills it: moving up takes effect at once, and moving down at the next renewal."},
 		}
 	},
-	Small:   "Your tafs stop at what you have. The framework and kiff-guard are MIT.",
+	Small:   "When your credits run out, your tafs stop: nothing is charged past them. The framework and kiff-guard are MIT.",
 	Details: "Pricing details",
 }
