@@ -133,9 +133,11 @@ func (p *Processor) testSolo(ctx context.Context, res billing.Result, t tenant.T
 		p.store.MetaSubscription:         txn.OriginalTransactionID,
 		p.store.MetaExpiresAt:            until.Format(time.RFC3339),
 		tenant.MetadataKeyPlan:           string(tenant.PlanSolo),
-		tenant.MetadataKeyPeriodStart:    now.Format(time.RFC3339),
-		tenant.MetadataKeyPeriodEnd:      until.Format(time.RFC3339),
-		billing.MetaBillingStatus:        billing.StatusActive,
+		// Solo's credits whatever the product bought: a test Plus or Max never gives a tier's.
+		tenant.MetadataKeySoloTier:    string(tenant.TierSolo),
+		tenant.MetadataKeyPeriodStart: now.Format(time.RFC3339),
+		tenant.MetadataKeyPeriodEnd:   until.Format(time.RFC3339),
+		billing.MetaBillingStatus:     billing.StatusActive,
 	})
 }
 

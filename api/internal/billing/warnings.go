@@ -52,7 +52,8 @@ func (c *CreditWarnings) Check(ctx context.Context, t tenant.Tenant, now time.Ti
 	if err != nil {
 		return err
 	}
-	in := meter.BalanceIn{Kind: kind, Seats: seats, Used: tot.Credits, Over: tot.Over, LimitCents: tenant.SpendLimitCents(t)}
+	in := meter.BalanceIn{Kind: kind, Seats: seats, Used: tot.Credits, Over: tot.Over, LimitCents: tenant.SpendLimitCents(t),
+		Tier: tenant.SoloTierIn(t, to)}
 	if kind == meter.BalanceSolo && c.packs != nil {
 		if in.PacksDrawn, in.PacksLeft, err = c.packs.Credits(ctx, t.ID, from, to); err != nil {
 			return err

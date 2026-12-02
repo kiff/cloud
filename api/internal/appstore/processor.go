@@ -107,6 +107,9 @@ type Processor struct {
 	// day's count.
 	testGrants TestGrants
 	testAlerts operatoralerts.Store
+	// tiersOn says the solo_tiers switch is on: Solo Plus and Solo Max are
+	// sold. Nil: off (WithTiers).
+	tiersOn func(ctx context.Context) bool
 	// store is the store whose purchases this processor applies: Apple's
 	// App Store unless WithStore names another.
 	store  Store
@@ -130,9 +133,11 @@ type Store struct {
 	// MetaExpiresAt, when its latest period ends.
 	MetaSubscription, MetaExpiresAt string
 	// SoloProduct is Solo's subscription product id; PackProduct, the pack
+	// sold as a product id; TierProduct, Solo's heavier tier (Plus, Max)
 	// sold as a product id.
 	SoloProduct string
 	PackProduct func(product string) (packs.Pack, bool)
+	TierProduct func(product string) (packs.Tier, bool)
 }
 
 // ResetSuffix makes a store's subscription key into the key that keeps the
@@ -220,7 +225,49 @@ func (s Store) WasReset(t tenant.Tenant) ([]string, time.Time, bool) {
 func AppStore(catalog packs.Catalog) Store {
 	return Store{Name: "apple", Billing: tenant.BillingApple, PackSource: packs.SourceApple,
 		MetaSubscription: MetaOriginalTransaction, MetaExpiresAt: MetaExpiresAt,
-		SoloProduct: catalog.Solo.AppleProduct, PackProduct: catalog.ByAppleProduct}
+		SoloProduct: catalog.Solo.AppleProduct, PackProduct: catalog.ByAppleProduct, TierProduct: catalog.TierByAppleProduct}
+}
+
+// WithTiers sells Solo's heavier tiers while on says the solo_tiers switch
+// is on. Without it, or while it's off, a tier is granted only to the account
+// whose subscription already has it (its renewals, its end, its refund).
+func (p *Processor) WithTiers(on func(ctx context.Context) bool) *Processor {
+	p.tiersOn = on
+	return p
+}
+
+// tierOf is the Solo tier product names, and whether it's one: Solo itself,
+// or a tier the catalog sells.
+func (p *Processor) tierOf(product string) (tenant.SoloTier, bool) {
+	if product == "" {
+		return "", false
+	}
+	if product == p.store.SoloProduct {
+		return tenant.TierSolo, true
+	}
+	if p.store.TierProduct != nil {
+		if t, ok := p.store.TierProduct(product); ok {
+			return tenant.CanonicalTier(tenant.SoloTier(t.ID)), true
+		}
+	}
+	return "", false
+}
+
+// tierSold says a purchase of tier may be applied to t: Solo always; Plus
+// or Max while the switch is on, else only what can't give a tier to an
+// account that hasn't it (an end, a refund), or the renewal of the very
+// subscription that bills t at that tier now.
+func (p *Processor) tierSold(ctx context.Context, t tenant.Tenant, tier tenant.SoloTier, kind string, txn Transaction, takeBack bool) bool {
+	if tier == tenant.TierSolo || (p.tiersOn != nil && p.tiersOn(ctx)) {
+		return true
+	}
+	switch {
+	case takeBack, kind == Expired, kind == GracePeriodExpired, kind == DidFailToRenew:
+		return true
+	}
+	stored, _ := t.Metadata[p.store.MetaSubscription].(string)
+	return tenant.BillingSourceOf(t) == p.store.Billing && stored != "" && stored == txn.OriginalTransactionID &&
+		tenant.PlanFor(t).Canonical == tenant.PlanSolo && tenant.SoloTierOf(t) == tier
 }
 
 // WithStore applies another store's purchases with the same rules: Google
@@ -430,7 +477,8 @@ func (p *Processor) apply(ctx context.Context, res billing.Result, kind string, 
 	if txn.Environment == EnvSandbox && !p.takesSandbox(t) {
 		// App Review's own fresh account, or a Play licence tester's: a bounded test Solo, when this store's test
 		// grants are on (test_grant.go). A pack, an end or a refund in the sandbox never comes here.
-		if p.testGrants != nil && txn.ProductID != "" && txn.ProductID == p.store.SoloProduct &&
+		// A test Plus or Max is the same test Solo, never the tier's credits; and only while the tiers are sold.
+		if tier, ok := p.tierOf(txn.ProductID); ok && p.testGrants != nil && (tier == tenant.TierSolo || (p.tiersOn != nil && p.tiersOn(ctx))) &&
 			kind != Refund && kind != Revoke && !txn.Revoked() && (kind == "" || kind == purchasedInTheApp || kind == Subscribed || kind == DidRenew) {
 			return p.testSolo(ctx, res, t, kind, txn)
 		}
@@ -454,8 +502,15 @@ func (p *Processor) apply(ctx context.Context, res billing.Result, kind string, 
 			return p.pack(ctx, res, t, pack, txn, takeBack, c)
 		}
 	}
-	if txn.ProductID != "" && txn.ProductID == p.store.SoloProduct {
-		return p.solo(ctx, res, t, kind, txn, takeBack, c != nil)
+	if tier, ok := p.tierOf(txn.ProductID); ok {
+		if !p.tierSold(ctx, t, tier, kind, txn, takeBack) {
+			// Solo Plus or Max while they aren't sold: nothing is recorded or granted. Play refunds a subscription KIFF
+			// never acknowledges; the App Store's products aren't for sale.
+			p.logger.WarnContext(ctx, "appstore: a solo tier that isn't sold yet; refused", slog.String("store", p.store.Name),
+				slog.String("tenant", t.ID), slog.String("product", txn.ProductID), slog.String("type", kind))
+			return res, fmt.Errorf("%w: %s", ErrUnknownProduct, txn.ProductID)
+		}
+		return p.solo(ctx, res, t, kind, txn, takeBack, c != nil, tier)
 	}
 	return res, fmt.Errorf("%w: %s", ErrUnknownProduct, txn.ProductID)
 }
@@ -550,7 +605,7 @@ func (p *Processor) creditPack(ctx context.Context, res billing.Result, t tenant
 // renews, and an ended trial once it expired or was taken back. A store's
 // free trial, which neither store offers on Solo today, is recorded as
 // KIFF's trial.
-func (p *Processor) solo(ctx context.Context, res billing.Result, t tenant.Tenant, kind string, txn Transaction, takeBack, fromApp bool) (billing.Result, error) {
+func (p *Processor) solo(ctx context.Context, res billing.Result, t tenant.Tenant, kind string, txn Transaction, takeBack, fromApp bool, tier tenant.SoloTier) (billing.Result, error) {
 	now := p.now().UTC()
 	if aside, at, ok := p.store.WasReset(t); ok && slices.Contains(aside, txn.OriginalTransactionID) &&
 		!(fromApp && txn.TransactionReason == ReasonPurchase && txn.Purchased().After(at)) {
@@ -664,6 +719,14 @@ func (p *Processor) solo(ctx context.Context, res billing.Result, t tenant.Tenan
 	set[tenant.MetadataKeyPeriodStart] = txn.Purchased().Format(time.RFC3339)
 	set[tenant.MetadataKeyPeriodEnd] = txn.Expires().Format(time.RFC3339)
 	set[billing.MetaBillingStatus] = billing.StatusActive
+	// The tier, written whole with the plan: the product of the subscription that bills the account now. A change
+	// keeps the tier before it for the periods that ended by the time the new one started, whose runs may still be
+	// settled after it.
+	set[tenant.MetadataKeySoloTier] = string(tier)
+	if was := tenant.SoloTierOf(t); tenant.PlanFor(t).Canonical == tenant.PlanSolo && was != tier {
+		set[tenant.MetadataKeySoloTierBefore] = string(was)
+		set[tenant.MetadataKeySoloTierSince] = txn.Purchased().Format(time.RFC3339)
+	}
 	return p.write(ctx, res, t.ID, "solo", set)
 }
 

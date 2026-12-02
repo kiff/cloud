@@ -1,0 +1,112 @@
+package handlers
+
+import (
+	"context"
+	"time"
+
+	"github.com/kiff/cloud/api/internal/meter"
+	"github.com/kiff/cloud/api/internal/tenant"
+	"github.com/kiff/cloud/api/internal/words"
+)
+
+// storeViewPlan is one of Solo's tiers as the apps' plan pickers draw it
+// (store.plans): its credits, its store products, and, relative to the tier
+// that bills the account now, what buying it would be. No prices: the stores
+// show them.
+type storeViewPlan struct {
+	ID      string `json:"id"`
+	Name    string `json:"name"`
+	Line    string `json:"line"`
+	Credits int64  `json:"credits"`
+	// AppleProduct and GoogleProduct are absent where that store doesn't
+	// sell the tier: an app drops a row it can't buy.
+	AppleProduct  string `json:"apple_product,omitempty"`
+	GoogleProduct string `json:"google_product,omitempty"`
+	// Current is the tier that bills the account now; none is with no plan.
+	Current bool `json:"current"`
+	// Change is "upgrade" or "downgrade" from the current tier; absent on
+	// the current row and with no plan (a first purchase). ChangeNote says
+	// what happens, in KIFF's words.
+	Change     string `json:"change,omitempty"`
+	ChangeNote string `json:"change_note,omitempty"`
+	// GoogleReplacement is the Play replacement mode the Android app passes
+	// as given: charge_prorated_price for an upgrade (the difference is
+	// charged now; never a time proration, which charges nothing), deferred
+	// for a downgrade (at the next renewal). Absent for a first purchase.
+	GoogleReplacement string `json:"google_replacement,omitempty"`
+}
+
+// storeViewPlanWords are the lines drawn with the list: under it, and, when
+// a store bills the plan, which one, for an app on the other store to show
+// instead of a Buy.
+type storeViewPlanWords struct {
+	NoRollover      string `json:"no_rollover"`
+	BilledElsewhere string `json:"billed_elsewhere,omitempty"`
+}
+
+// tierRank orders the tiers: Solo, Plus, Max.
+func tierRank(t tenant.SoloTier) int {
+	switch tenant.CanonicalTier(t) {
+	case tenant.TierPlus:
+		return 1
+	case tenant.TierMax:
+		return 2
+	}
+	return 0
+}
+
+// WithTiers sells Solo's heavier tiers while on says the solo_tiers switch is
+// on: store.plans lists them. Nil, or off: Solo alone.
+func (h *MeterUsageHandler) WithTiers(on func(ctx context.Context) bool) *MeterUsageHandler {
+	h.tiersOn = on
+	return h
+}
+
+// addPlans lists Solo's tiers in resp.Store, in the language of lang (an
+// Accept-Language header), for t at now.
+func (h *MeterUsageHandler) addPlans(ctx context.Context, lang string, t tenant.Tenant, now time.Time, resp *usageResponse) {
+	if resp.Store == nil {
+		return
+	}
+	w := words.PlanWordsFor(lang)
+	solo := tenant.PlanFor(t).Canonical == tenant.PlanSolo
+	cur := tenant.SoloTierOf(t)
+	_, renews := tenant.Period(t, now)
+	rows := []storeViewPlan{{ID: string(tenant.TierSolo), Name: "Solo", Credits: meter.SoloIncluded(tenant.TierSolo),
+		AppleProduct: h.catalog.Solo.AppleProduct, GoogleProduct: h.catalog.Solo.GoogleProduct}}
+	on := h.tiersOn != nil && h.tiersOn(ctx)
+	for _, tr := range h.catalog.Tiers {
+		id := tenant.CanonicalTier(tenant.SoloTier(tr.ID))
+		// While the tiers aren't sold, only the tier an account already has is listed: its own row, marked current.
+		if on || (solo && id == cur) {
+			rows = append(rows, storeViewPlan{ID: string(id), Name: tr.Name, Credits: meter.SoloIncluded(id),
+				AppleProduct: tr.AppleProduct, GoogleProduct: tr.GoogleProduct})
+		}
+	}
+	for i := range rows {
+		r := &rows[i]
+		r.Line = w.Line(r.Credits)
+		if !h.google {
+			r.GoogleProduct = ""
+		}
+		if !solo {
+			continue
+		}
+		switch d := tierRank(tenant.SoloTier(r.ID)) - tierRank(cur); {
+		case d == 0:
+			r.Current = true
+		case d > 0:
+			r.Change, r.ChangeNote, r.GoogleReplacement = "upgrade", w.Upgrade, "charge_prorated_price"
+		default:
+			r.Change, r.ChangeNote, r.GoogleReplacement = "downgrade", w.Downgrade(r.Name, renews), "deferred"
+		}
+	}
+	resp.Store.Plans = rows
+	resp.Store.PlansWords = &storeViewPlanWords{NoRollover: w.NoRollover}
+	switch tenant.BillingSourceOf(t) {
+	case tenant.BillingApple:
+		resp.Store.PlansWords.BilledElsewhere = w.BilledBy("apple")
+	case tenant.BillingGoogle:
+		resp.Store.PlansWords.BilledElsewhere = w.BilledBy("google")
+	}
+}
