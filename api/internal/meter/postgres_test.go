@@ -350,16 +350,16 @@ func TestASetupRoleOnATafsKeyIsCounted(t *testing.T) {
 	pool := fixture(t)
 	at := time.Now().UTC().Add(-time.Hour).Truncate(time.Second)
 	if _, err := pool.Exec(ctx, `
-		INSERT INTO cloud_meta.tenants VALUES ('t1');
-		INSERT INTO cloud_meta.agents VALUES ('t1', 'notes', 'taf'), ('t1', 'setup', 'taf');
-		INSERT INTO cloud_meta.api_keys (id, roles, agent_id) VALUES ('key-notes', '["setup_reader"]', 'notes'), ('key-setup', '["setup_reader"]', 'setup');
-		INSERT INTO gateway.tools (tenant_id, name, read_only, title) VALUES ('t1', 'refund', false, 'Refund a payment');`); err != nil {
+		INSERT INTO cloud_meta.tenants VALUES ('tn');
+		INSERT INTO cloud_meta.agents VALUES ('tn', 'notes', 'taf'), ('tn', 'setup', 'taf');
+		INSERT INTO cloud_meta.api_keys (id, roles, agent_id) VALUES ('key-notes', '["setup_reader"]', 'notes'), ('key-setup-n', '["setup_reader"]', 'setup');
+		INSERT INTO gateway.tools (tenant_id, name, read_only, title) VALUES ('tn', 'refund', false, 'Refund a payment');`); err != nil {
 		t.Fatal(err)
 	}
-	for _, c := range []struct{ key, agent, cred string }{{"n1", "notes", "key-notes"}, {"s1", "setup", "key-setup"}} {
+	for _, c := range []struct{ key, agent, cred string }{{"n1", "notes", "key-notes"}, {"s1", "setup", "key-setup-n"}} {
 		if _, err := pool.Exec(ctx, `INSERT INTO gateway.invocations
 			(key, tenant_id, credential_id, agent_id, tool, state, tool_outcome, exception_id, reasons, updated_at)
-			VALUES ($1, 't1', $2, $3, 'refund', 'forwarded', 'done', '', '{}', $4)`, c.key, c.cred, c.agent, at); err != nil {
+			VALUES ($1, 'tn', $2, $3, 'refund', 'forwarded', 'done', '', '{}', $4)`, c.key, c.cred, c.agent, at); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -367,7 +367,7 @@ func TestASetupRoleOnATafsKeyIsCounted(t *testing.T) {
 	if n, err := m.Sync(ctx); err != nil || n != 2 {
 		t.Fatalf("sync: %d %v", n, err)
 	}
-	tot, err := m.Totals(ctx, "t1", at.Add(-time.Hour), at.Add(time.Hour))
+	tot, err := m.Totals(ctx, "tn", at.Add(-time.Hour), at.Add(time.Hour))
 	if err != nil {
 		t.Fatal(err)
 	}
