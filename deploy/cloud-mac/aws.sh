@@ -71,12 +71,13 @@ at_time() { python3 -c 'import datetime as d,sys;t=d.datetime.fromisoformat(sys.
 epoch() { python3 -c 'import datetime as d,sys;print(int(d.datetime.fromisoformat(sys.argv[1].replace("Z","+00:00")).timestamp()))' "$1"; }
 
 # Runs a script as root on the instance over Systems Manager, waits for it,
-# and prints its output.
+# and prints its output. The script is piped to sh, never written to a path
+# another user on the Mac could create or swap first.
 ssm_run() { # instance, script file
   local i=$1 f=$2 b c s
   b=$(base64 < "$f" | tr -d '\n')
   c=$(aws ssm send-command --instance-ids "$i" --document-name AWS-RunShellScript --timeout-seconds 600 \
-    --parameters "$(python3 -c 'import json,sys;print(json.dumps({"commands":["echo "+sys.argv[1]+" | base64 -d > /tmp/kiff-mac-step.sh && sh /tmp/kiff-mac-step.sh; rc=$?; rm -f /tmp/kiff-mac-step.sh; exit $rc"],"executionTimeout":["3600"]}))' "$b")" \
+    --parameters "$(python3 -c 'import json,sys;print(json.dumps({"commands":["echo "+sys.argv[1]+" | base64 -d | sh"],"executionTimeout":["3600"]}))' "$b")" \
     --query Command.CommandId --output text)
   while :; do
     sleep 15
@@ -88,13 +89,19 @@ ssm_run() { # instance, script file
 }
 
 release_role() {
-  local acct; acct=$(ACCOUNT)
-  if ! aws iam get-role --role-name "$RELEASE_ROLE" >/dev/null 2>&1; then
-    aws iam create-role --role-name "$RELEASE_ROLE" --tags "$TAG" --assume-role-policy-document "{
-      \"Version\": \"2012-10-17\",
-      \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"Service\": \"scheduler.amazonaws.com\"}, \"Action\": \"sts:AssumeRole\",
-        \"Condition\": {\"StringEquals\": {\"aws:SourceAccount\": \"$acct\"}}}]
-    }" >/dev/null
+  local acct trust
+  acct=$(ACCOUNT)
+  # Only Scheduler, from this account, and only for this script's schedules.
+  trust="{
+    \"Version\": \"2012-10-17\",
+    \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"Service\": \"scheduler.amazonaws.com\"}, \"Action\": \"sts:AssumeRole\",
+      \"Condition\": {\"StringEquals\": {\"aws:SourceAccount\": \"$acct\"},
+        \"ArnLike\": {\"aws:SourceArn\": \"arn:aws:scheduler:$REGION:$acct:schedule/default/$NAME-*\"}}}]
+  }"
+  if aws iam get-role --role-name "$RELEASE_ROLE" >/dev/null 2>&1; then
+    aws iam update-assume-role-policy --role-name "$RELEASE_ROLE" --policy-document "$trust"
+  else
+    aws iam create-role --role-name "$RELEASE_ROLE" --tags "$TAG" --assume-role-policy-document "$trust" >/dev/null
     log "created role $RELEASE_ROLE"
   fi
   aws iam put-role-policy --role-name "$RELEASE_ROLE" --policy-name release-the-mac-day --policy-document "{
