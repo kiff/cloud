@@ -235,9 +235,21 @@ var ErrAlreadySubscribed = errors.New("apiclient: the account already has a plan
 // with KIFF.
 var ErrNoCheckout = errors.New("apiclient: no checkout for this account")
 
+// CheckoutRefused is KIFF's refusal of a checkout it won't open, with its
+// code ("billed_by_google", "tiers_not_sold", "packs_need_solo",
+// "pack_not_sold", "plan_not_sold", …) and, when KIFF words it, the line a
+// person reads in their language. The other errors here stay for the codes
+// the dashboard already answers in its own words.
+type CheckoutRefused struct {
+	Code, Message string
+}
+
+func (e *CheckoutRefused) Error() string { return "apiclient: checkout refused: " + e.Code }
+
 // CheckoutBearer opens the v1 checkout (POST /v1/me/billing/checkout)
-// for plan ("solo" or "team") and returns Stripe's URL.
-func (c *Client) CheckoutBearer(ctx context.Context, bearer, plan string) (string, error) {
+// for plan ("solo", "solo_plus", "solo_max" or "team") and returns
+// Stripe's URL. KIFF's refusal words come in lang (Accept-Language).
+func (c *Client) CheckoutBearer(ctx context.Context, bearer, plan string, lang ...string) (string, error) {
 	if c == nil {
 		return "", errors.New("apiclient: nil client")
 	}
@@ -252,14 +264,23 @@ func (c *Client) CheckoutBearer(ctx context.Context, bearer, plan string) (strin
 	req.Header.Set("Authorization", "Bearer "+bearer)
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("Content-Type", "application/json")
+	if len(lang) > 0 && strings.TrimSpace(lang[0]) != "" {
+		req.Header.Set("Accept-Language", lang[0])
+	}
 	resp, err := c.http.Do(req)
 	if err != nil {
 		return "", fmt.Errorf("apiclient: checkout: %w", err)
 	}
 	defer resp.Body.Close()
+	return checkoutAnswer(resp)
+}
+
+// checkoutAnswer reads KIFF's answer to a checkout: Stripe's URL, or why not.
+func checkoutAnswer(resp *http.Response) (string, error) {
 	var out struct {
-		URL   string `json:"url"`
-		Error string `json:"error"`
+		URL     string `json:"url"`
+		Error   string `json:"error"`
+		Message string `json:"message"`
 	}
 	_ = json.NewDecoder(io.LimitReader(resp.Body, 8<<10)).Decode(&out)
 	switch {
@@ -271,7 +292,12 @@ func (c *Client) CheckoutBearer(ctx context.Context, bearer, plan string) (strin
 		return "", ErrAlreadySubscribed
 	case resp.StatusCode == http.StatusConflict && out.Error == "billed_by_apple":
 		return "", ErrBilledByApple
-	case resp.StatusCode == http.StatusConflict || resp.StatusCode == http.StatusForbidden:
+	case resp.StatusCode == http.StatusForbidden:
+		return "", ErrNoCheckout
+	case (resp.StatusCode == http.StatusConflict || resp.StatusCode == http.StatusBadRequest) && out.Error != "" && !strings.ContainsAny(out.Error, " {"):
+		// A code, not a sentence: KIFF's named refusal, with its words when it has them.
+		return "", &CheckoutRefused{Code: out.Error, Message: strings.TrimSpace(out.Message)}
+	case resp.StatusCode == http.StatusConflict:
 		return "", ErrNoCheckout
 	default:
 		return "", fmt.Errorf("apiclient: checkout unexpected status %d: %s", resp.StatusCode, out.Error)
@@ -289,21 +315,27 @@ func (c *Client) PackCheckoutBearer(ctx context.Context, bearer, pack, requestID
 	if c == nil {
 		return "", errors.New("apiclient: nil client")
 	}
+	if strings.TrimSpace(bearer) == "" {
+		return "", errors.New("apiclient: empty bearer")
+	}
 	payload, _ := json.Marshal(map[string]string{"pack": pack, "request_id": requestID})
-	body, err := c.do(ctx, bearer, http.MethodPost, "/v1/me/billing/checkout", bytes.NewReader(payload))
-	switch {
-	case errors.Is(err, ErrConflict), errors.Is(err, ErrForbidden), errors.Is(err, ErrReceiptNotFound):
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.baseURL+"/v1/me/billing/checkout", bytes.NewReader(payload))
+	if err != nil {
+		return "", fmt.Errorf("apiclient: build pack checkout request: %w", err)
+	}
+	req.Header.Set("Authorization", "Bearer "+bearer)
+	req.Header.Set("Accept", "application/json")
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := c.http.Do(req)
+	if err != nil {
+		return "", fmt.Errorf("apiclient: pack checkout: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode == http.StatusNotFound {
+		// The request it would answer isn't there.
 		return "", ErrNoCheckout
-	case err != nil:
-		return "", err
 	}
-	var out struct {
-		URL string `json:"url"`
-	}
-	if err := json.Unmarshal(body, &out); err != nil || strings.TrimSpace(out.URL) == "" {
-		return "", fmt.Errorf("apiclient: pack checkout without a url")
-	}
-	return out.URL, nil
+	return checkoutAnswer(resp)
 }
 
 // DeclinePackRequestBearer declines a member's request for a pack, with an
