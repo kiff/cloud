@@ -241,9 +241,12 @@ func (h *BillingCheckoutHandler) tierCheckout(w http.ResponseWriter, r *http.Req
 	}
 	switch status, _ := t.Metadata[billing.MetaBillingStatus].(string); status {
 	case billing.StatusActive, billing.StatusPastDue, "trialing":
-		// A plan Stripe bills already (Company, or a tier): changed in the
-		// billing portal, never a second subscription.
-		writeJSON(w, http.StatusConflict, map[string]string{"error": "already_subscribed", "message": "Change the plan in the billing portal."})
+		// A plan Stripe bills already (Company, or a tier): never a second
+		// subscription. The billing portal doesn't switch Solo tiers, so the
+		// way to another is to cancel this one there and choose the new one
+		// once it ends.
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "already_subscribed",
+			"message": "Cancel your current plan in the billing portal. Once it ends, choose the new plan here."})
 		return
 	}
 	c := billing.Checkout{TenantID: t.ID, Plan: plan,

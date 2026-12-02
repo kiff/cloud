@@ -283,6 +283,11 @@ func TestBillingCheckoutSoloTiers(t *testing.T) {
 			t.Fatalf("%s: %d %s %+v", name, code, body, f.got)
 		}
 	}
+	// The portal doesn't switch tiers: the message says to cancel there, then choose here.
+	if _, body, _ := run(map[string]any{tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyBillingSource: string(tenant.BillingStripe), billing.MetaBillingStatus: billing.StatusActive},
+		membership.RoleAdmin, `{"plan": "solo_max"}`, true); !strings.Contains(body, "Cancel your current plan in the billing portal") || strings.Contains(body, "Change the plan") {
+		t.Fatalf("already subscribed says: %s", body)
+	}
 	// Monthly only.
 	if code, _, f := run(nil, membership.RoleAdmin, `{"plan": "solo_plus", "yearly": true}`, true); code != http.StatusBadRequest || f.got.Plan != "" {
 		t.Fatalf("yearly: %d %+v", code, f.got)
