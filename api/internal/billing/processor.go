@@ -75,6 +75,43 @@ type Processor struct {
 	livemode *bool
 	// charges reads a charge, for a dispute's (which names only its charge).
 	charges ChargeReader
+	// tierPrices are Solo Plus's and Solo Max's price IDs, pinned at boot:
+	// a tier is granted only for these (WithTierPrices). Empty: none is.
+	tierPrices TierPrices
+	// modeUnknown: a Stripe key is set whose mode can't be told, so no tier
+	// is granted or taken back (fail closed).
+	modeUnknown bool
+	// cancels ends a subscription and refunds an invoice: a second
+	// subscription on one account, and a tier taken back. Nil: logged only.
+	cancels SubscriptionCanceler
+}
+
+// SubscriptionCanceler ends a subscription and refunds an invoice with
+// Stripe; *Stripe is one.
+type SubscriptionCanceler interface {
+	CancelSubscription(ctx context.Context, id string) error
+	RefundInvoice(ctx context.Context, id string) error
+}
+
+// WithTierPrices grants Solo Plus and Solo Max only for these price IDs,
+// resolved from KIFF's lookup keys at boot (Stripe.ResolveTierPrices).
+func (p *Processor) WithTierPrices(prices TierPrices) *Processor {
+	p.tierPrices = prices
+	return p
+}
+
+// WithModeUnknown is for a Stripe key whose mode can't be told: no tier is
+// granted or taken back until it can.
+func (p *Processor) WithModeUnknown() *Processor {
+	p.modeUnknown = true
+	return p
+}
+
+// WithCancels cancels a second subscription on one account (refunding its
+// first invoice), and the subscription of a tier taken back.
+func (p *Processor) WithCancels(c SubscriptionCanceler) *Processor {
+	p.cancels = c
+	return p
 }
 
 // ChargeReader reads a charge as Stripe has it; *Stripe is one.
@@ -462,6 +499,32 @@ func (p *Processor) syncSubscription(ctx context.Context, e Event, res Result, i
 	if err := p.link(ctx, tenantID, sub.Customer); err != nil {
 		return res, err
 	}
+	// One Solo tier at a time: while the subscription recorded for the
+	// account bills it, another one that is or meets a Solo tier (two tier
+	// checkouts opened before either was paid, say) isn't applied. A second
+	// one that starts is cancelled and its first invoice refunded; one that
+	// ends changes nothing.
+	_, _, isTier := sub.TierItem()
+	if prior, err := p.tenants.Get(ctx, tenantID); err != nil {
+		return res, fmt.Errorf("billing: read account: %w", err)
+	} else if recorded, _ := prior.Metadata[MetaStripeSubscriptionID].(string); recorded != "" && recorded != sub.ID && billsNow(prior) &&
+		(isTier || (tenant.PlanFor(prior).Canonical == tenant.PlanSolo && tenant.SoloTierOf(prior) != tenant.TierSolo)) {
+		res.TenantID = tenantID
+		switch strings.ToLower(sub.Status) {
+		case "trialing", StatusActive, StatusPastDue, "incomplete":
+			p.logger.WarnContext(ctx, "billing: a second stripe subscription on an account another one bills; cancelled and refunded",
+				slog.String("event", e.ID), slog.String("tenant", tenantID), slog.String("subscription", sub.ID), slog.String("recorded", recorded))
+			if p.cancels != nil {
+				if err := errors.Join(p.cancels.CancelSubscription(ctx, sub.ID), p.cancels.RefundInvoice(ctx, sub.LatestInvoice)); err != nil {
+					return res, fmt.Errorf("billing: cancel a second subscription: %w", err)
+				}
+			}
+			res.Unmapped = true
+		default:
+			res.Ignored = true
+		}
+		return res, nil
+	}
 	if err := p.setMeta(ctx, tenantID, MetaStripeSubscriptionID, sub.ID); err != nil {
 		return res, err
 	}
@@ -544,7 +607,20 @@ func (p *Processor) syncSubscription(ctx context.Context, e Event, res Result, i
 			// A Solo tier bought on the web: its tier is the subscription's
 			// price alone. Plus or Max is granted while the tiers are sold, or
 			// to an account already billed at it (its renewal), as the stores'.
-			tier := sub.Tier()
+			tier := tenant.TierSolo
+			if item, named, ok := sub.TierItem(); ok {
+				pinned, known := p.tierPrices[item.Price.ID]
+				if !known || pinned != named || p.modeUnknown {
+					// A tier's lookup key on a price KIFF didn't pin (moved, or
+					// a new price before a restart), or a mode that can't be
+					// told: nothing is granted.
+					p.logger.WarnContext(ctx, "billing: a solo tier on a price that isn't pinned, or with the stripe mode unknown; refused, recorded for reconciliation",
+						slog.String("event", e.ID), slog.String("tenant", tenantID), slog.String("price", item.Price.ID), slog.String("tier", string(named)))
+					res.Unmapped = true
+					return res, nil
+				}
+				tier = pinned
+			}
 			already := tenant.PlanFor(t).Canonical == tenant.PlanSolo && tenant.BillingSourceOf(t) == tenant.BillingStripe && tenant.SoloTierOf(t) == tier
 			if tier != tenant.TierSolo && !already && (p.tiersOn == nil || !p.tiersOn(ctx)) {
 				p.logger.WarnContext(ctx, "billing: a solo tier that isn't sold yet; refused, recorded for reconciliation",
@@ -676,9 +752,9 @@ func (p *Processor) planRefunded(ctx context.Context, e Event, res Result) (Resu
 
 // tierTakenBack ends the plan of the account customer pays for, when Stripe
 // bills it for Solo Plus or Max: the trial, ended, as the stores' REFUND
-// and REVOKE do. Company, and Solo at its own price, aren't changed by a
-// refund here. The subscription goes on billing until support cancels it in
-// Stripe, which is logged; its next payment applies again.
+// and REVOKE do, and its subscription cancelled with Stripe in the same
+// step, so it never charges again. Company, and Solo at its own price,
+// aren't changed by a refund here.
 func (p *Processor) tierTakenBack(ctx context.Context, e Event, res Result, customer, action string) (Result, error) {
 	if customer == "" {
 		res.Unmapped = true
@@ -700,6 +776,19 @@ func (p *Processor) tierTakenBack(ctx context.Context, e Event, res Result, cust
 		res.TenantID, res.Ignored = tenantID, true
 		return res, nil
 	}
+	if p.modeUnknown {
+		p.logger.WarnContext(ctx, "billing: "+action+" with the stripe mode unknown; nothing taken back, recorded for reconciliation",
+			slog.String("event", e.ID), slog.String("tenant", tenantID))
+		res.TenantID, res.Unmapped = tenantID, true
+		return res, nil
+	}
+	// The subscription ends with Stripe in the same step, so nothing charges
+	// again for a plan the account no longer has.
+	if subID, _ := t.Metadata[MetaStripeSubscriptionID].(string); subID != "" && p.cancels != nil {
+		if err := p.cancels.CancelSubscription(ctx, subID); err != nil {
+			return res, fmt.Errorf("billing: cancel the taken-back subscription: %w", err)
+		}
+	}
 	set := func(key string, value any) error {
 		if err := p.tenants.SetMetadata(ctx, tenantID, key, value); err != nil {
 			return fmt.Errorf("billing: set %s: %w", key, err)
@@ -712,7 +801,7 @@ func (p *Processor) tierTakenBack(ctx context.Context, e Event, res Result, cust
 		return res, err
 	}
 	res.TenantID, res.Action = tenantID, action
-	p.logger.WarnContext(ctx, "billing: "+action+"; the plan is taken back, and support cancels the subscription in stripe",
+	p.logger.WarnContext(ctx, "billing: "+action+"; the plan is taken back and its subscription cancelled",
 		slog.String("event", e.ID), slog.String("tenant", tenantID), slog.String("customer", customer))
 	return res, nil
 }
@@ -765,4 +854,17 @@ func (p *Processor) takeBack(ctx context.Context, e Event, res Result, action st
 	res.TenantID, res.Action = entry.TenantID, action
 	p.logger.InfoContext(ctx, "billing: "+action, slog.String("event", e.ID), slog.String("tenant", entry.TenantID), slog.String("entry", entry.ID))
 	return res, nil
+}
+
+// billsNow says Stripe bills t's plan now: its source is Stripe and its
+// status active, past due or trialing.
+func billsNow(t tenant.Tenant) bool {
+	if tenant.BillingSourceOf(t) != tenant.BillingStripe {
+		return false
+	}
+	switch status, _ := t.Metadata[MetaBillingStatus].(string); status {
+	case StatusActive, StatusPastDue, "trialing":
+		return true
+	}
+	return false
 }

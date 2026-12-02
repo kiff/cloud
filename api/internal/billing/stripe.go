@@ -3,6 +3,7 @@ package billing
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -404,12 +405,16 @@ func (s *Stripe) setSeats(ctx context.Context, sub Subscription, seats int) erro
 
 // Subscription is what KIFF reads of a Stripe subscription.
 type Subscription struct {
-	ID         string            `json:"id"`
-	Customer   string            `json:"customer"`
-	Status     string            `json:"status"`
-	Metadata   map[string]string `json:"metadata"`
-	TrialStart int64             `json:"trial_start"`
-	TrialEnd   int64             `json:"trial_end"`
+	ID       string `json:"id"`
+	Customer string `json:"customer"`
+	Status   string `json:"status"`
+	// LatestInvoice is the subscription's last invoice, its first one just
+	// after a checkout: what's refunded when a second subscription is
+	// cancelled.
+	LatestInvoice string            `json:"latest_invoice"`
+	Metadata      map[string]string `json:"metadata"`
+	TrialStart    int64             `json:"trial_start"`
+	TrialEnd      int64             `json:"trial_end"`
 	// The period is on the subscription in older API versions and on
 	// each item in newer ones; Period reads either.
 	CurrentPeriodStart int64 `json:"current_period_start"`
@@ -426,6 +431,7 @@ type SubscriptionItem struct {
 	CurrentPeriodStart int64  `json:"current_period_start"`
 	CurrentPeriodEnd   int64  `json:"current_period_end"`
 	Price              struct {
+		ID        string `json:"id"`
 		LookupKey string `json:"lookup_key"`
 	} `json:"price"`
 }
@@ -445,19 +451,76 @@ func (s Subscription) Plan() (plan string, seats int, item SubscriptionItem) {
 	return "", 0, SubscriptionItem{}
 }
 
-// Tier is the Solo tier the subscription bills, from its price's lookup key
-// alone (KIFF's, set by the catalog script, never anything the buyer or the
-// session's metadata says): Plus or Max for their prices, else Solo.
-func (s Subscription) Tier() tenant.SoloTier {
+// TierItem is the subscription's item on a Solo tier's lookup key, and
+// which tier that key names; false when it has none. The key alone grants
+// nothing: a lookup key can be moved to another price, so the processor
+// grants the tier only when the item's price ID is one KIFF pinned for it
+// (TierPrices).
+func (s Subscription) TierItem() (SubscriptionItem, tenant.SoloTier, bool) {
 	for _, it := range s.Items.Data {
 		switch it.Price.LookupKey {
 		case PriceSoloPlusMonthly:
-			return tenant.TierPlus
+			return it, tenant.TierPlus, true
 		case PriceSoloMaxMonthly:
-			return tenant.TierMax
+			return it, tenant.TierMax, true
 		}
 	}
-	return tenant.TierSolo
+	return SubscriptionItem{}, tenant.TierSolo, false
+}
+
+// TierPrices are the price IDs of Solo Plus and Solo Max as Stripe has them
+// for KIFF's lookup keys, resolved once at boot and kept: a tier is granted
+// only for these. A deliberate price change is a restart, which resolves
+// them again.
+type TierPrices map[string]tenant.SoloTier
+
+// ResolveTierPrices reads the two tier prices' IDs. A tier with no active
+// price is left out, so it's never granted.
+func (s *Stripe) ResolveTierPrices(ctx context.Context) (TierPrices, error) {
+	out := TierPrices{}
+	var errs []error
+	for key, tier := range map[string]tenant.SoloTier{PriceSoloPlusMonthly: tenant.TierPlus, PriceSoloMaxMonthly: tenant.TierMax} {
+		id, err := s.Price(ctx, key)
+		if err != nil {
+			errs = append(errs, err)
+			continue
+		}
+		out[id] = tier
+	}
+	return out, errors.Join(errs...)
+}
+
+// CancelSubscription ends subscription id now, with nothing prorated.
+func (s *Stripe) CancelSubscription(ctx context.Context, id string) error {
+	if id == "" {
+		return nil
+	}
+	return s.call(ctx, http.MethodDelete, "/v1/subscriptions/"+url.PathEscape(id), url.Values{"prorate": {"false"}}, nil)
+}
+
+// RefundInvoice refunds all of invoice id's payment; nothing when it has none
+// (nothing was paid).
+func (s *Stripe) RefundInvoice(ctx context.Context, id string) error {
+	if id == "" {
+		return nil
+	}
+	var inv struct {
+		PaymentIntent string `json:"payment_intent"`
+		Charge        string `json:"charge"`
+	}
+	if err := s.call(ctx, http.MethodGet, "/v1/invoices/"+url.PathEscape(id), nil, &inv); err != nil {
+		return err
+	}
+	form := url.Values{}
+	switch {
+	case inv.PaymentIntent != "":
+		form.Set("payment_intent", inv.PaymentIntent)
+	case inv.Charge != "":
+		form.Set("charge", inv.Charge)
+	default:
+		return nil
+	}
+	return s.call(ctx, http.MethodPost, "/v1/refunds", form, nil)
 }
 
 // Period is the subscription's current billing period.

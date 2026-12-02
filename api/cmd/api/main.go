@@ -851,11 +851,26 @@ func run() error {
 		billingProcessor = billing.NewProcessor(billingStore, tenantStore, logger).WithPacks(packLedger, packCatalog).
 			WithRequestAlerts(packRequests, alertDispatcher)
 		if stripeClient != nil {
-			billingProcessor.WithSubscriptions(stripeClient).WithCharges(stripeClient)
+			billingProcessor.WithSubscriptions(stripeClient).WithCharges(stripeClient).WithCancels(stripeClient)
+			// Solo Plus's and Solo Max's prices, pinned once: a tier is granted only for these IDs, never for
+			// whatever price a lookup key is moved to. A price change is a restart.
+			resolveCtx, cancelResolve := context.WithTimeout(context.Background(), 15*time.Second)
+			tierPrices, rerr := stripeClient.ResolveTierPrices(resolveCtx)
+			cancelResolve()
+			if rerr != nil {
+				logger.Warn("billing: a solo tier price isn't in stripe; that tier isn't granted on the web", slog.String("err", rerr.Error()))
+			}
+			billingProcessor.WithTierPrices(tierPrices)
 		}
-		// Only the deployment's Stripe mode, from its key: a test-mode event never grants on production.
-		if live, ok := stripeLivemode(os.Getenv(envStripeSecretKey)); ok {
-			billingProcessor.WithLivemode(live)
+		// Only the deployment's Stripe mode, from its key: a test-mode event never grants on production. A key
+		// whose mode can't be told grants and takes back no tier.
+		if key := strings.TrimSpace(os.Getenv(envStripeSecretKey)); key != "" {
+			if live, ok := stripeLivemode(key); ok {
+				billingProcessor.WithLivemode(live)
+			} else {
+				logger.Error("billing: the stripe key's mode can't be told; no solo tier is granted or taken back")
+				billingProcessor.WithModeUnknown()
+			}
 		}
 		// Apple's signed payloads, verified against the pinned Apple root;
 		// notifications are idempotent in the same ledger as Stripe's events.
