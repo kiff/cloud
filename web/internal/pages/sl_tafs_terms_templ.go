@@ -56,7 +56,7 @@ func TafsTermsSL() templ.Component {
 			var templ_7745c5c3_Var3 string
 			templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostSL.money(TafsSoloCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_terms.templ`, Line: 45, Col: 74}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `sl_tafs_terms.templ`, Line: 45, Col: 74}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 			if templ_7745c5c3_Err != nil {
@@ -69,7 +69,7 @@ func TafsTermsSL() templ.Component {
 			var templ_7745c5c3_Var4 string
 			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostSL.number(TafsSoloCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_terms.templ`, Line: 45, Col: 144}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `sl_tafs_terms.templ`, Line: 45, Col: 144}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 			if templ_7745c5c3_Err != nil {
@@ -82,13 +82,65 @@ func TafsTermsSL() templ.Component {
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostSL.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sl_tafs_terms.templ`, Line: 45, Col: 330}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `sl_tafs_terms.templ`, Line: 45, Col: 330}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "; ne potečejo. Vsak zagon tafa porabi kredite za AI, ki jo je uporabil. Coach in nastavljanje tafov sta vključena v okviru poštene uporabe Coacha. To so cene v evrskem območju. Drugje App Store ali Google Play prikaže ceno v vaši valuti, z lokalnim davkom ali brez njega, kot zahtevajo pravila te države, in to je cena, ki jo plačate. Trenutne cene so na <a href=\"/pricing\">strani s cenami</a> (v angleščini); tafs je tudi del paketa Company družbe KIFF.</p><p>Preizkusnega obdobja ni. Solo, kupljen v aplikaciji, se upravlja in prekliče v vaših naročninah Apple ali Google Play, v skladu s pogoji te trgovine za plačila, podaljšanje in vračila. Paket traja do konca obdobja, ki ste ga plačali. Če ste potrošnik v EU, lahko od nakupa odstopite v 14 dneh. Podrobnosti so v <a href=\"/sl/terms#fees\">§8 pogojev KIFF</a>.</p></section><section id=\"liability\"><h2>7. Odgovornost</h2><p>tafs se zagotavlja »tak, kot je« in »kot je na voljo«, razen jamstev v pogojih KIFF (§10). V obsegu, ki ga dovoljuje zakon, nobena stranka ni odgovorna za posredno ali posledično škodo, skupna odgovornost vsake stranke pa je omejena, kot določa <a href=\"/sl/terms#liability\">§12 pogojev KIFF</a>. Nič ne omejuje odgovornosti, ki je zakon ne dovoli omejiti.</p></section><section id=\"termination\"><h2>8. Prenehanje</h2><p>Prenehate lahko kadar koli: izbrišite svoj račun v aplikaciji, v Račun → <em>Izbriši račun</em>. Pred tem izvozite svoje klepete, v Račun → Izvozi moje klepete. Vašo uporabo lahko prekinemo zaradi bistvene kršitve, ki ni odpravljena v tridesetih dneh od obvestila, ali takoj zaradi kršitve pravilnika o sprejemljivi uporabi. Vaše pravice do odhoda in odnosa vaših podatkov so v <a href=\"/sl/terms#term\">§9 pogojev KIFF</a>.</p></section><section id=\"governing-law\"><h2>9. Spremembe in veljavno pravo</h2><p>Te pogoje spreminjamo tako, kot pogoji KIFF določajo za svoje (§16). Zanje velja pravo Republike Estonije, spori pa gredo pred okrožno sodišče Harju v Talinu. Če ste potrošnik v drugi državi članici EU, še vedno veljajo obvezna pravila varstva potrošnikov vaše domače države.</p></section><section id=\"contact\"><h2>10. Kontakt</h2><p>Pogodbena vprašanja: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Pomoč z aplikacijo: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Zasebnost: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, kako tafs ravna z osebnimi podatki, pa je v <a href=\"/sl/tafs/privacy\">pravilniku o zasebnosti tafs</a>.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "; ne potečejo. Vsak zagon tafa porabi kredite za AI, ki jo je uporabil. Coach in nastavljanje tafov sta vključena v okviru poštene uporabe Coacha. To so cene v evrskem območju. Drugje App Store ali Google Play prikaže ceno v vaši valuti, z lokalnim davkom ali brez njega, kot zahtevajo pravila te države, in to je cena, ki jo plačate. Trenutne cene so na <a href=\"/pricing\">strani s cenami</a> (v angleščini); tafs je tudi del paketa Company družbe KIFF.</p><p>Solo Plus po ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var6 string
+			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostSL.money(TafsSoloPlusCents))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `sl_tafs_terms.templ`, Line: 46, Col: 57}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " na mesec s ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var7 string
+			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostSL.number(TafsSoloPlusCredits))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `sl_tafs_terms.templ`, Line: 46, Col: 111}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " krediti na mesec in Solo Max po ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var8 string
+			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostSL.money(TafsSoloMaxCents))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `sl_tafs_terms.templ`, Line: 46, Col: 182}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, " na mesec z ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var9 string
+			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostSL.number(TafsSoloMaxCredits))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `sl_tafs_terms.templ`, Line: 46, Col: 235}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " krediti sta Solo z več krediti, prodajata se enako. Krediti, vključeni v mesec, potečejo konec meseca; paketi ne potečejo nikoli.</p><p>Preizkusnega obdobja ni. Solo, kupljen v aplikaciji, se upravlja in prekliče v vaših naročninah Apple ali Google Play, v skladu s pogoji te trgovine za plačila, podaljšanje in vračila. Paket traja do konca obdobja, ki ste ga plačali. Če ste potrošnik v EU, lahko od nakupa odstopite v 14 dneh. Podrobnosti so v <a href=\"/sl/terms#fees\">§8 pogojev KIFF</a>.</p></section><section id=\"liability\"><h2>7. Odgovornost</h2><p>tafs se zagotavlja »tak, kot je« in »kot je na voljo«, razen jamstev v pogojih KIFF (§10). V obsegu, ki ga dovoljuje zakon, nobena stranka ni odgovorna za posredno ali posledično škodo, skupna odgovornost vsake stranke pa je omejena, kot določa <a href=\"/sl/terms#liability\">§12 pogojev KIFF</a>. Nič ne omejuje odgovornosti, ki je zakon ne dovoli omejiti.</p></section><section id=\"termination\"><h2>8. Prenehanje</h2><p>Prenehate lahko kadar koli: izbrišite svoj račun v aplikaciji, v Račun → <em>Izbriši račun</em>. Pred tem izvozite svoje klepete, v Račun → Izvozi moje klepete. Vašo uporabo lahko prekinemo zaradi bistvene kršitve, ki ni odpravljena v tridesetih dneh od obvestila, ali takoj zaradi kršitve pravilnika o sprejemljivi uporabi. Vaše pravice do odhoda in odnosa vaših podatkov so v <a href=\"/sl/terms#term\">§9 pogojev KIFF</a>.</p></section><section id=\"governing-law\"><h2>9. Spremembe in veljavno pravo</h2><p>Te pogoje spreminjamo tako, kot pogoji KIFF določajo za svoje (§16). Zanje velja pravo Republike Estonije, spori pa gredo pred okrožno sodišče Harju v Talinu. Če ste potrošnik v drugi državi članici EU, še vedno veljajo obvezna pravila varstva potrošnikov vaše domače države.</p></section><section id=\"contact\"><h2>10. Kontakt</h2><p>Pogodbena vprašanja: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Pomoč z aplikacijo: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Zasebnost: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, kako tafs ravna z osebnimi podatki, pa je v <a href=\"/sl/tafs/privacy\">pravilniku o zasebnosti tafs</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

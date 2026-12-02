@@ -56,7 +56,7 @@ func TafsTermsKO() templ.Component {
 			var templ_7745c5c3_Var3 string
 			templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostKO.money(TafsSoloCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_terms.templ`, Line: 45, Col: 79}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ko_tafs_terms.templ`, Line: 45, Col: 79}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 			if templ_7745c5c3_Err != nil {
@@ -69,7 +69,7 @@ func TafsTermsKO() templ.Component {
 			var templ_7745c5c3_Var4 string
 			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostKO.number(TafsSoloCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_terms.templ`, Line: 45, Col: 156}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ko_tafs_terms.templ`, Line: 45, Col: 156}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 			if templ_7745c5c3_Err != nil {
@@ -82,13 +82,65 @@ func TafsTermsKO() templ.Component {
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostKO.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ko_tafs_terms.templ`, Line: 45, Col: 346}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ko_tafs_terms.templ`, Line: 45, Col: 346}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "부터 시작하며, 만료되지 않습니다. taf의 각 실행은 그 실행이 사용한 AI에 대해 크레딧을 사용합니다. Coach와 taf 설정은 Coach의 공정 이용 범위 안에서 포함되어 있습니다. 이는 유로 지역의 가격입니다. 그 밖의 지역에서는 App Store 또는 Google Play가 해당 국가의 규정에 따라 현지 세금을 포함하거나 포함하지 않은 가격을 이용자의 통화로 표시하며, 그 가격이 이용자가 지불하는 가격입니다. 현재 가격은 <a href=\"/pricing\">가격 페이지</a>(영어)에 있으며, tafs는 KIFF의 Company 요금제에도 포함되어 있습니다.</p><p>체험 기간은 없습니다. 앱에서 구매한 Solo는 이용자의 Apple 구독 또는 Google Play 구독에서 관리하고 해지하며, 결제, 갱신, 환불에는 해당 스토어의 약관이 적용됩니다. 요금제는 이용자가 대금을 지불한 기간이 끝날 때까지 유지됩니다. 이용자가 EU의 소비자라면 구매일로부터 14일 이내에 청약을 철회할 수 있습니다. 자세한 내용은 <a href=\"/ko/terms#fees\">KIFF 서비스 약관 §8</a>에 있습니다.</p></section><section id=\"liability\"><h2>7. 책임</h2><p>tafs는 KIFF 서비스 약관(§10)의 보증을 제외하고 \"있는 그대로\" 및 \"이용 가능한 상태로\" 제공됩니다. 법이 허용하는 범위에서 어느 당사자도 간접 손해 또는 결과적 손해에 대해 책임을 지지 않으며, 각 당사자의 총 책임은 <a href=\"/ko/terms#liability\">KIFF 서비스 약관 §12</a>가 정한 대로 제한됩니다. 법이 제한을 허용하지 않는 책임은 어떠한 경우에도 제한되지 않습니다.</p></section><section id=\"termination\"><h2>8. 이용 종료</h2><p>이용자는 언제든지 이용을 멈출 수 있습니다. 앱의 계정 → <em>계정 삭제</em>에서 계정을 삭제하십시오. 그 전에 계정 → 내 채팅 내보내기에서 채팅을 내보내십시오. 당사는 통지 후 삼십 일 이내에 시정되지 않은 중대한 위반이 있는 경우, 또는 허용되는 이용 정책 위반이 있는 경우 즉시 이용자의 이용을 종료할 수 있습니다. 이용자가 서비스를 떠나고 자신의 데이터를 가져갈 권리는 <a href=\"/ko/terms#term\">KIFF 서비스 약관 §9</a>에 있습니다.</p></section><section id=\"governing-law\"><h2>9. 변경 및 준거법</h2><p>당사는 KIFF 서비스 약관이 그 약관 자체에 대해 정한 방식(§16)으로 이 약관을 변경합니다. 이 약관에는 에스토니아 공화국 법이 적용되며, 분쟁은 탈린에 있는 하르유 카운티 법원(Harju County Court)이 관할합니다. 이용자가 다른 EU 회원국의 소비자인 경우, 이용자 본국의 강행적인 소비자 보호 규정이 계속 적용됩니다.</p></section><section id=\"contact\"><h2>10. 연락처</h2><p>계약 관련 문의: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. 앱 이용 도움: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. 개인정보: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. tafs가 개인정보를 처리하는 방식은 <a href=\"/ko/tafs/privacy\">tafs 개인정보처리방침</a>에 있습니다.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "부터 시작하며, 만료되지 않습니다. taf의 각 실행은 그 실행이 사용한 AI에 대해 크레딧을 사용합니다. Coach와 taf 설정은 Coach의 공정 이용 범위 안에서 포함되어 있습니다. 이는 유로 지역의 가격입니다. 그 밖의 지역에서는 App Store 또는 Google Play가 해당 국가의 규정에 따라 현지 세금을 포함하거나 포함하지 않은 가격을 이용자의 통화로 표시하며, 그 가격이 이용자가 지불하는 가격입니다. 현재 가격은 <a href=\"/pricing\">가격 페이지</a>(영어)에 있으며, tafs는 KIFF의 Company 요금제에도 포함되어 있습니다.</p><p>월 ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var6 string
+			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostKO.money(TafsSoloPlusCents))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ko_tafs_terms.templ`, Line: 46, Col: 48}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "에 매월 ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var7 string
+			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostKO.number(TafsSoloPlusCredits))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ko_tafs_terms.templ`, Line: 46, Col: 101}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " 크레딧이 포함된 Solo Plus와 월 ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var8 string
+			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostKO.money(TafsSoloMaxCents))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ko_tafs_terms.templ`, Line: 46, Col: 180}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "에 매월 ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var9 string
+			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostKO.number(TafsSoloMaxCredits))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ko_tafs_terms.templ`, Line: 46, Col: 232}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " 크레딧이 포함된 Solo Max는 크레딧이 더 많은 Solo로, 같은 방식으로 판매됩니다. 한 달에 포함된 크레딧은 월말에 소멸되며, 팩은 소멸되지 않습니다.</p><p>체험 기간은 없습니다. 앱에서 구매한 Solo는 이용자의 Apple 구독 또는 Google Play 구독에서 관리하고 해지하며, 결제, 갱신, 환불에는 해당 스토어의 약관이 적용됩니다. 요금제는 이용자가 대금을 지불한 기간이 끝날 때까지 유지됩니다. 이용자가 EU의 소비자라면 구매일로부터 14일 이내에 청약을 철회할 수 있습니다. 자세한 내용은 <a href=\"/ko/terms#fees\">KIFF 서비스 약관 §8</a>에 있습니다.</p></section><section id=\"liability\"><h2>7. 책임</h2><p>tafs는 KIFF 서비스 약관(§10)의 보증을 제외하고 \"있는 그대로\" 및 \"이용 가능한 상태로\" 제공됩니다. 법이 허용하는 범위에서 어느 당사자도 간접 손해 또는 결과적 손해에 대해 책임을 지지 않으며, 각 당사자의 총 책임은 <a href=\"/ko/terms#liability\">KIFF 서비스 약관 §12</a>가 정한 대로 제한됩니다. 법이 제한을 허용하지 않는 책임은 어떠한 경우에도 제한되지 않습니다.</p></section><section id=\"termination\"><h2>8. 이용 종료</h2><p>이용자는 언제든지 이용을 멈출 수 있습니다. 앱의 계정 → <em>계정 삭제</em>에서 계정을 삭제하십시오. 그 전에 계정 → 내 채팅 내보내기에서 채팅을 내보내십시오. 당사는 통지 후 삼십 일 이내에 시정되지 않은 중대한 위반이 있는 경우, 또는 허용되는 이용 정책 위반이 있는 경우 즉시 이용자의 이용을 종료할 수 있습니다. 이용자가 서비스를 떠나고 자신의 데이터를 가져갈 권리는 <a href=\"/ko/terms#term\">KIFF 서비스 약관 §9</a>에 있습니다.</p></section><section id=\"governing-law\"><h2>9. 변경 및 준거법</h2><p>당사는 KIFF 서비스 약관이 그 약관 자체에 대해 정한 방식(§16)으로 이 약관을 변경합니다. 이 약관에는 에스토니아 공화국 법이 적용되며, 분쟁은 탈린에 있는 하르유 카운티 법원(Harju County Court)이 관할합니다. 이용자가 다른 EU 회원국의 소비자인 경우, 이용자 본국의 강행적인 소비자 보호 규정이 계속 적용됩니다.</p></section><section id=\"contact\"><h2>10. 연락처</h2><p>계약 관련 문의: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. 앱 이용 도움: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. 개인정보: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. tafs가 개인정보를 처리하는 방식은 <a href=\"/ko/tafs/privacy\">tafs 개인정보처리방침</a>에 있습니다.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

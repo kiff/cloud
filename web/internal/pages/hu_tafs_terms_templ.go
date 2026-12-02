@@ -56,7 +56,7 @@ func TafsTermsHU() templ.Component {
 			var templ_7745c5c3_Var3 string
 			templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHU.money(TafsSoloCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_terms.templ`, Line: 45, Col: 86}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `hu_tafs_terms.templ`, Line: 45, Col: 86}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 			if templ_7745c5c3_Err != nil {
@@ -69,7 +69,7 @@ func TafsTermsHU() templ.Component {
 			var templ_7745c5c3_Var4 string
 			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHU.number(TafsSoloCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_terms.templ`, Line: 45, Col: 149}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `hu_tafs_terms.templ`, Line: 45, Col: 149}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 			if templ_7745c5c3_Err != nil {
@@ -82,13 +82,65 @@ func TafsTermsHU() templ.Component {
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHU.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hu_tafs_terms.templ`, Line: 45, Col: 352}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `hu_tafs_terms.templ`, Line: 45, Col: 352}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, " összegtől kezdődnek; nem járnak le. A taf minden futása krediteket használ fel az általa igénybe vett MI-ért. A Coach és a tafok beállítása a Coach méltányos használatának keretein belül a díjban foglaltatik. Ezek az euróövezeti árak. Máshol az App Store vagy a Google Play az Ön pénznemében mutatja az árat, helyi adóval vagy anélkül, ahogyan az adott ország szabályai előírják, és Ön ezt az árat fizeti. Az aktuális árak az <a href=\"/pricing\">árazási oldalon</a> (angolul) találhatók; a tafs a KIFF Company csomagjának is része.</p><p>Nincs próbaidőszak. Az alkalmazásban vásárolt Solo előfizetést az Apple- vagy Google Play-előfizetései között kezelheti és mondhatja le, az adott áruház fizetésre, megújításra és visszatérítésre vonatkozó feltételei szerint. Egy csomag a kifizetett időszak végéig tart. Ha Ön uniós fogyasztó, a vásárlástól számított 14 napon belül elállhat. A részleteket <a href=\"/hu/terms#fees\">a KIFF feltételeinek 8. pontja</a> tartalmazza.</p></section><section id=\"liability\"><h2>7. Felelősség</h2><p>A tafsot „adott állapotban” és „rendelkezésre állás szerint” nyújtjuk, kivéve a KIFF feltételeiben (10. pont) foglalt szavatosságokat. A jogszabályok által megengedett mértékben egyik fél sem felel a közvetett vagy következményes károkért, és az egyes felek teljes felelőssége úgy korlátozott, ahogyan azt <a href=\"/hu/terms#liability\">a KIFF feltételeinek 12. pontja</a> rögzíti. Semmi sem korlátozza azt a felelősséget, amelynek korlátozását jogszabály nem engedi.</p></section><section id=\"termination\"><h2>8. Megszüntetés</h2><p>Bármikor abbahagyhatja: törölje a fiókját az alkalmazásban, a Fiók → <em>Fiók törlése</em> menüpontban. Előtte exportálja a csevegéseit a Fiók → Csevegéseim exportálása menüpontban. Használatát megszüntethetjük olyan lényeges szerződésszegés esetén, amelyet az értesítéstől számított harminc napon belül nem orvosoltak, vagy azonnal, az Elfogadható használatra vonatkozó szabályzat megsértése esetén. A távozáshoz és az adatai magával viteléhez fűződő jogait <a href=\"/hu/terms#term\">a KIFF feltételeinek 9. pontja</a> tartalmazza.</p></section><section id=\"governing-law\"><h2>9. Módosítások és irányadó jog</h2><p>Ezeket a feltételeket úgy módosítjuk, ahogyan a KIFF feltételei a saját módosításukra előírják (16. pont). Rájuk az Észt Köztársaság joga az irányadó, a jogvitákban pedig a tallinni Harju Megyei Bíróság jár el. Ha Ön egy másik uniós tagállamban élő fogyasztó, továbbra is alkalmazandók a lakóhelye szerinti ország kötelező fogyasztóvédelmi szabályai.</p></section><section id=\"contact\"><h2>10. Kapcsolat</h2><p>Szerződéssel kapcsolatos kérdések: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Segítség az alkalmazással kapcsolatban: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Adatvédelem: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; azt, hogy a tafs hogyan kezeli a személyes adatokat, <a href=\"/hu/tafs/privacy\">a tafs Adatvédelmi tájékoztatója</a> ismerteti.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, " összegtől kezdődnek; nem járnak le. A taf minden futása krediteket használ fel az általa igénybe vett MI-ért. A Coach és a tafok beállítása a Coach méltányos használatának keretein belül a díjban foglaltatik. Ezek az euróövezeti árak. Máshol az App Store vagy a Google Play az Ön pénznemében mutatja az árat, helyi adóval vagy anélkül, ahogyan az adott ország szabályai előírják, és Ön ezt az árat fizeti. Az aktuális árak az <a href=\"/pricing\">árazási oldalon</a> (angolul) találhatók; a tafs a KIFF Company csomagjának is része.</p><p>A havi ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var6 string
+			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHU.money(TafsSoloPlusCents))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `hu_tafs_terms.templ`, Line: 46, Col: 51}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " árú, havi ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var7 string
+			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHU.number(TafsSoloPlusCredits))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `hu_tafs_terms.templ`, Line: 46, Col: 106}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " kredites Solo Plus és a havi ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var8 string
+			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHU.money(TafsSoloMaxCents))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `hu_tafs_terms.templ`, Line: 46, Col: 175}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, " árú, havi ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var9 string
+			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHU.number(TafsSoloMaxCredits))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `hu_tafs_terms.templ`, Line: 46, Col: 229}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " kredites Solo Max több kredittel járó Solo, ugyanígy értékesítve. A hónapban foglalt kreditek a hónap végén lejárnak; a csomagok soha nem járnak le.</p><p>Nincs próbaidőszak. Az alkalmazásban vásárolt Solo előfizetést az Apple- vagy Google Play-előfizetései között kezelheti és mondhatja le, az adott áruház fizetésre, megújításra és visszatérítésre vonatkozó feltételei szerint. Egy csomag a kifizetett időszak végéig tart. Ha Ön uniós fogyasztó, a vásárlástól számított 14 napon belül elállhat. A részleteket <a href=\"/hu/terms#fees\">a KIFF feltételeinek 8. pontja</a> tartalmazza.</p></section><section id=\"liability\"><h2>7. Felelősség</h2><p>A tafsot „adott állapotban” és „rendelkezésre állás szerint” nyújtjuk, kivéve a KIFF feltételeiben (10. pont) foglalt szavatosságokat. A jogszabályok által megengedett mértékben egyik fél sem felel a közvetett vagy következményes károkért, és az egyes felek teljes felelőssége úgy korlátozott, ahogyan azt <a href=\"/hu/terms#liability\">a KIFF feltételeinek 12. pontja</a> rögzíti. Semmi sem korlátozza azt a felelősséget, amelynek korlátozását jogszabály nem engedi.</p></section><section id=\"termination\"><h2>8. Megszüntetés</h2><p>Bármikor abbahagyhatja: törölje a fiókját az alkalmazásban, a Fiók → <em>Fiók törlése</em> menüpontban. Előtte exportálja a csevegéseit a Fiók → Csevegéseim exportálása menüpontban. Használatát megszüntethetjük olyan lényeges szerződésszegés esetén, amelyet az értesítéstől számított harminc napon belül nem orvosoltak, vagy azonnal, az Elfogadható használatra vonatkozó szabályzat megsértése esetén. A távozáshoz és az adatai magával viteléhez fűződő jogait <a href=\"/hu/terms#term\">a KIFF feltételeinek 9. pontja</a> tartalmazza.</p></section><section id=\"governing-law\"><h2>9. Módosítások és irányadó jog</h2><p>Ezeket a feltételeket úgy módosítjuk, ahogyan a KIFF feltételei a saját módosításukra előírják (16. pont). Rájuk az Észt Köztársaság joga az irányadó, a jogvitákban pedig a tallinni Harju Megyei Bíróság jár el. Ha Ön egy másik uniós tagállamban élő fogyasztó, továbbra is alkalmazandók a lakóhelye szerinti ország kötelező fogyasztóvédelmi szabályai.</p></section><section id=\"contact\"><h2>10. Kapcsolat</h2><p>Szerződéssel kapcsolatos kérdések: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Segítség az alkalmazással kapcsolatban: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Adatvédelem: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; azt, hogy a tafs hogyan kezeli a személyes adatokat, <a href=\"/hu/tafs/privacy\">a tafs Adatvédelmi tájékoztatója</a> ismerteti.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

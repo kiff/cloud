@@ -55,7 +55,7 @@ func TafsTermsHY() templ.Component {
 			var templ_7745c5c3_Var3 string
 			templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHY.money(TafsSoloCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hy_tafs_terms.templ`, Line: 44, Col: 85}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `hy_tafs_terms.templ`, Line: 44, Col: 85}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 			if templ_7745c5c3_Err != nil {
@@ -68,7 +68,7 @@ func TafsTermsHY() templ.Component {
 			var templ_7745c5c3_Var4 string
 			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHY.number(TafsSoloCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hy_tafs_terms.templ`, Line: 44, Col: 186}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `hy_tafs_terms.templ`, Line: 44, Col: 186}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 			if templ_7745c5c3_Err != nil {
@@ -81,13 +81,65 @@ func TafsTermsHY() templ.Component {
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHY.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hy_tafs_terms.templ`, Line: 44, Col: 450}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `hy_tafs_terms.templ`, Line: 44, Col: 450}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "-ից. դրանք ժամկետ չունեն։ Taf-ի յուրաքանչյուր գործարկում կրեդիտներ է օգտագործում AI-ի համար, որն օգտագործել է։ Coach-ը և taf-երի կարգավորումը ներառված են Coach-ի արդար օգտագործման շրջանակներում։ Սրանք գներն են եվրոյի գոտում։ Այլուր App Store-ը կամ Google Play-ը գինը ցույց է տալիս ձեր արժույթով՝ տեղական հարկով կամ առանց դրա, ինչպես պահանջում են այդ երկրի կանոնները, և դա է այն գինը, որը վճարում եք։ Ընթացիկ գները <a href=\"/pricing\">գների էջում</a> (անգլերեն) են. tafs-ը նաև KIFF-ի Company պլանի մասն է։</p><p>Փորձաշրջան չկա։ Հավելվածում գնված Solo-ն կառավարվում և չեղարկվում է ձեր Apple-ի կամ Google Play-ի բաժանորդագրություններում՝ այդ խանութի վճարման, թարմացման և վերադարձի պայմաններով։ Պլանը տևում է մինչև վճարված ժամանակահատվածի ավարտը։ Եթե ԵՄ-ում սպառող եք, կարող եք գնումից 14 օրվա ընթացքում հրաժարվել։ <a href=\"/hy/terms#fees\">KIFF-ի Պայմաններ, §8</a>-ն ունի մանրամասները։</p></section><section id=\"liability\"><h2>7. Պատասխանատվություն</h2><p>tafs-ը տրամադրվում է «ինչպես կա» և «ինչպես հասանելի է», բացառությամբ KIFF-ի Պայմանների երաշխիքների (§10)։ Օրենքի թույլատրած չափով ոչ մի կողմ պատասխանատու չէ անուղղակի կամ հետևանքային վնասների համար, և յուրաքանչյուր կողմի ընդհանուր պատասխանատվությունը սահմանափակվում է, ինչպես ասում է <a href=\"/hy/terms#liability\">KIFF-ի Պայմաններ, §12</a>-ը։ Ոչինչ չի սահմանափակում պատասխանատվություն, որը օրենքը թույլ չի տալիս սահմանափակել։</p></section><section id=\"termination\"><h2>8. Ավարտ</h2><p>Կարող եք դադարել ցանկացած ժամանակ՝ ջնջեք ձեր հաշիվը հավելվածում, Հաշիվ → <em>Ջնջել հաշիվը</em>։ Նախ արտահանեք ձեր զրույցները՝ Հաշիվ → Արտահանել իմ զրույցները։ Կարող ենք ավարտել ձեր օգտագործումը էական խախտման համար, որը չի ուղղվել ծանուցումից երեսուն օրվա ընթացքում, կամ անմիջապես թույլատրելի օգտագործման խախտման համար։ Հեռանալու և ձեր տվյալները ձեզ հետ վերցնելու ձեր իրավունքները <a href=\"/hy/terms#term\">KIFF-ի Պայմաններ, §9</a>-ում են։</p></section><section id=\"governing-law\"><h2>9. Փոփոխություններ և կիրառելի իրավունք</h2><p>Այս պայմանները փոխում ենք այնպես, ինչպես KIFF-ի Պայմանները ասում են իրենց սեփականի համար (§16)։ Դրանք կարգավորվում են Էստոնիայի Հանրապետության օրենքներով, և վեճերը գնում են Հարյու շրջանային դատարան Տալլինում։ Եթե ԵՄ մեկ այլ անդամ պետությունում սպառող եք, ձեր երկրի պարտադիր սպառողական պաշտպանության կանոնները դեռ կիրառվում են։</p></section><section id=\"contact\"><h2>10. Կապ</h2><p>Պայմանագրային հարցեր՝ <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>։ Օգնություն հավելվածի հետ՝ <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>։ Գաղտնիություն՝ <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, և ինչպես է tafs-ը վարվում անձնական տվյալների հետ, <a href=\"/hy/tafs/privacy\">tafs-ի Գաղտնիության քաղաքականությունում</a> է։</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "-ից. դրանք ժամկետ չունեն։ Taf-ի յուրաքանչյուր գործարկում կրեդիտներ է օգտագործում AI-ի համար, որն օգտագործել է։ Coach-ը և taf-երի կարգավորումը ներառված են Coach-ի արդար օգտագործման շրջանակներում։ Սրանք գներն են եվրոյի գոտում։ Այլուր App Store-ը կամ Google Play-ը գինը ցույց է տալիս ձեր արժույթով՝ տեղական հարկով կամ առանց դրա, ինչպես պահանջում են այդ երկրի կանոնները, և դա է այն գինը, որը վճարում եք։ Ընթացիկ գները <a href=\"/pricing\">գների էջում</a> (անգլերեն) են. tafs-ը նաև KIFF-ի Company պլանի մասն է։</p><p>Solo Plus-ը՝ ամսական ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var6 string
+			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHY.money(TafsSoloPlusCents))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `hy_tafs_terms.templ`, Line: 45, Col: 74}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "՝ ամսական ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var7 string
+			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHY.number(TafsSoloPlusCredits))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `hy_tafs_terms.templ`, Line: 45, Col: 134}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " կրեդիտով, և Solo Max-ը՝ ամսական ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var8 string
+			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHY.money(TafsSoloMaxCents))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `hy_tafs_terms.templ`, Line: 45, Col: 223}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "՝ ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var9 string
+			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHY.number(TafsSoloMaxCredits))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `hy_tafs_terms.templ`, Line: 45, Col: 267}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " կրեդիտով, Solo են՝ ավելի շատ կրեդիտներով, վաճառվում են նույն կերպ։ Ամսվա մեջ ներառված կրեդիտները սպառվում են ամսվա վերջում, իսկ փաթեթները երբեք չեն սպառվում։</p><p>Փորձաշրջան չկա։ Հավելվածում գնված Solo-ն կառավարվում և չեղարկվում է ձեր Apple-ի կամ Google Play-ի բաժանորդագրություններում՝ այդ խանութի վճարման, թարմացման և վերադարձի պայմաններով։ Պլանը տևում է մինչև վճարված ժամանակահատվածի ավարտը։ Եթե ԵՄ-ում սպառող եք, կարող եք գնումից 14 օրվա ընթացքում հրաժարվել։ <a href=\"/hy/terms#fees\">KIFF-ի Պայմաններ, §8</a>-ն ունի մանրամասները։</p></section><section id=\"liability\"><h2>7. Պատասխանատվություն</h2><p>tafs-ը տրամադրվում է «ինչպես կա» և «ինչպես հասանելի է», բացառությամբ KIFF-ի Պայմանների երաշխիքների (§10)։ Օրենքի թույլատրած չափով ոչ մի կողմ պատասխանատու չէ անուղղակի կամ հետևանքային վնասների համար, և յուրաքանչյուր կողմի ընդհանուր պատասխանատվությունը սահմանափակվում է, ինչպես ասում է <a href=\"/hy/terms#liability\">KIFF-ի Պայմաններ, §12</a>-ը։ Ոչինչ չի սահմանափակում պատասխանատվություն, որը օրենքը թույլ չի տալիս սահմանափակել։</p></section><section id=\"termination\"><h2>8. Ավարտ</h2><p>Կարող եք դադարել ցանկացած ժամանակ՝ ջնջեք ձեր հաշիվը հավելվածում, Հաշիվ → <em>Ջնջել հաշիվը</em>։ Նախ արտահանեք ձեր զրույցները՝ Հաշիվ → Արտահանել իմ զրույցները։ Կարող ենք ավարտել ձեր օգտագործումը էական խախտման համար, որը չի ուղղվել ծանուցումից երեսուն օրվա ընթացքում, կամ անմիջապես թույլատրելի օգտագործման խախտման համար։ Հեռանալու և ձեր տվյալները ձեզ հետ վերցնելու ձեր իրավունքները <a href=\"/hy/terms#term\">KIFF-ի Պայմաններ, §9</a>-ում են։</p></section><section id=\"governing-law\"><h2>9. Փոփոխություններ և կիրառելի իրավունք</h2><p>Այս պայմանները փոխում ենք այնպես, ինչպես KIFF-ի Պայմանները ասում են իրենց սեփականի համար (§16)։ Դրանք կարգավորվում են Էստոնիայի Հանրապետության օրենքներով, և վեճերը գնում են Հարյու շրջանային դատարան Տալլինում։ Եթե ԵՄ մեկ այլ անդամ պետությունում սպառող եք, ձեր երկրի պարտադիր սպառողական պաշտպանության կանոնները դեռ կիրառվում են։</p></section><section id=\"contact\"><h2>10. Կապ</h2><p>Պայմանագրային հարցեր՝ <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>։ Օգնություն հավելվածի հետ՝ <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>։ Գաղտնիություն՝ <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, և ինչպես է tafs-ը վարվում անձնական տվյալների հետ, <a href=\"/hy/tafs/privacy\">tafs-ի Գաղտնիության քաղաքականությունում</a> է։</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
