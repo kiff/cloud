@@ -31,7 +31,7 @@ func TestTafs(t *testing.T) {
 		"The assistant that runs", "A taf is a job you give to an agent.", "No answer means no.",
 		// The price and the models, then the store and the code.
 		"€12.49 a month to start, with 500 credits, VAT included. Runs on Claude Sonnet 5.5.",
-		`href="https://play.google.com/store/apps/details?id=dev.kiff.tafs"`, "App Store, coming soon",
+		`href="https://play.google.com/store/apps/details?id=dev.kiff.tafs"`, "Google Play and the App Store",
 		`href="https://github.com/kiff/tafs"`,
 		// The footer.
 		`href="/docs"`, `href="/security"`, `href="/whitepaper"`, `href="/privacy"`, `href="/terms"`,

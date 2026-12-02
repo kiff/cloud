@@ -4,7 +4,7 @@ package pages
 var downloadPT = downloadWords{
 	Lang:             "pt",
 	Title:            "Instale o tafs — KIFF",
-	Description:      "Instale o tafs a partir do Google Play para Android. O iPhone e o iPad chegam em breve à App Store.",
+	Description:      "Instale o tafs a partir do Google Play para Android e da App Store para iPhone e iPad.",
 	DescAvailable:    "Instale o tafs para %s.",
 	DescComingOne:    "A app para %s chega em breve.",
 	DescComingMany:   "As apps para %s chegam em breve.",
