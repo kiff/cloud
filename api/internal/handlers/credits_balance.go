@@ -173,7 +173,7 @@ func (h *CreditsHandler) allowance(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	setup := id.HasRole(auth.RoleSetupReader)
+	setup := auth.IsSetup(id)
 	if !setup {
 		tafs, err := h.ledger.Tafs(r.Context(), t.ID)
 		if err != nil {
@@ -210,6 +210,14 @@ func (h *CreditsHandler) allowance(w http.ResponseWriter, r *http.Request) {
 		// it. Only Coach, only on no plan: a taf still needs a plan.
 		allowed, why = true, ""
 	}
+	// The decision, said every time: which key asked (a taf's or Setup's), how the balance read, and whether a store
+	// test grant had ended, so a run that shouldn't have started is read from the log, not guessed (a taf ran on an
+	// account whose test Solo had ended, and the log held only the route and its 200). No amounts.
+	h.logger.InfoContext(r.Context(), "credits: allowance",
+		slog.String("tenant", t.ID), slog.String("agent", id.AgentID), slog.Bool("setup", setup),
+		slog.String("kind", string(b.Kind)), slog.String("state", b.State), slog.Bool("allowed", allowed), slog.String("why", why),
+		slog.String("billed_by", string(tenant.BillingSourceOf(t))), slog.Bool("store_test_ended", tenant.StoreTestEnded(t, h.now())),
+		slog.Bool("review_account", h.reviewAccounts[t.ID]))
 	// The plan, for the agents runtime's share of the AI provider's day
 	// (meter.AIOf): a bound against a runaway, never the gate.
 	out := map[string]any{"allowed": allowed, "ai": meter.AIOf(b)}

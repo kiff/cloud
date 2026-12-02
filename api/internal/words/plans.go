@@ -25,11 +25,19 @@ type PlanWords struct {
 	// cancelled there, for when that store's app can't change it yet: it
 	// promises no change of tier. store is "apple" or "google".
 	ManagedBy func(store string) string
+	// The web checkout's refusals (POST /v1/me/billing/checkout), in the
+	// reader's language: SoloInApp for Solo, which isn't sold on the web;
+	// NotOnSale while Solo Plus and Solo Max aren't on sale; CancelFirst for
+	// an account whose plan Stripe already bills; StoreFirst for one a store
+	// bills ("apple" or "google").
+	SoloInApp, NotOnSale, CancelFirst string
+	StoreFirst                        func(store string) string
 }
 
 // complete says every line is there.
 func (w PlanWords) complete() bool {
-	return w.Line != nil && w.NoRollover != "" && w.Upgrade != "" && w.Downgrade != nil && w.BilledBy != nil && w.ManagedBy != nil
+	return w.Line != nil && w.NoRollover != "" && w.Upgrade != "" && w.Downgrade != nil && w.BilledBy != nil && w.ManagedBy != nil &&
+		w.SoloInApp != "" && w.NotOnSale != "" && w.CancelFirst != "" && w.StoreFirst != nil
 }
 
 // PlanWordsIn are the plan words in KIFF's eight languages, and PlanWordsMore
@@ -59,6 +67,15 @@ var planWordsEN = PlanWords{
 			return "Your plan is billed by Google Play. Manage or cancel it in your Google Play subscriptions."
 		}
 		return "Your plan is billed by the App Store. Manage or cancel it in your Apple subscriptions."
+	},
+	SoloInApp:   "Solo is sold in the tafs app, through the App Store or Google Play.",
+	NotOnSale:   "Solo Plus and Solo Max aren't on sale yet.",
+	CancelFirst: "Cancel your current plan in the billing portal. Once it ends, choose the new plan here.",
+	StoreFirst: func(store string) string {
+		if store == "google" {
+			return "Google Play bills this account's plan. Change it there, or cancel it in Google Play first to choose a plan here."
+		}
+		return "Apple bills this account's plan. Change it there, or cancel it with Apple first to choose a plan here."
 	},
 }
 

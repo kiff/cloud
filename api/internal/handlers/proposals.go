@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"context"
+	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -2281,14 +2282,18 @@ func (h *ProposalsHandler) normalizeProposal(req proposalRequest, headerKey stri
 		CreatedAt:        req.CreatedAt,
 	}
 	if prop.ID == "" {
-		// No caller-supplied idempotency key. Generate a
-		// timestamp id so the call still produces a valid,
-		// unique decision id. Callers that want retries to
-		// dedupe must pass their own `id` (a tool-call id, an
-		// orchestration trace id, etc.) or the Idempotency-Key
-		// header so duplicate decisions collapse in the
-		// decision/audit stores within the idempotency window.
-		prop.ID = "prop_" + h.now().UTC().Format("20060102T150405.000000000")
+		// No caller-supplied idempotency key. Generate an id so
+		// the call still produces a valid, unique decision id:
+		// the time, for reading, and a random part, so two
+		// requests that read the same clock value (a coarse
+		// clock, or two callers in one instant) never share an
+		// id and the second is never refused as a reused one.
+		// Callers that want retries to dedupe must pass their
+		// own `id` (a tool-call id, an orchestration trace id,
+		// etc.) or the Idempotency-Key header so duplicate
+		// decisions collapse in the decision/audit stores within
+		// the idempotency window.
+		prop.ID = "prop_" + h.now().UTC().Format("20060102T150405.000000000") + "_" + rand.Text()[:10]
 	}
 	if prop.CreatedAt.IsZero() {
 		prop.CreatedAt = h.now().UTC()
@@ -2855,35 +2860,6 @@ func counterForOutcome(oc outcome) string {
 		return usage.CloudCounterProposalsLimitExceeded
 	}
 	return ""
-}
-
-// statusFor maps an outcome to the HTTP status the handler
-// returns. The mapping is conservative: the actual outcome
-// always travels in the JSON body, the status is a hint.
-//
-//   - allowed            → 200
-//   - approval_required  → 200 (the call succeeded; the answer
-//     is "ask a human")
-//   - blocked            → 200 (the call succeeded; the answer
-//     is "do not execute")
-//   - invalid            → 400 in most cases; 502 when the
-//     reason is an infra blip we don't want
-//     to encode as a governance denial
-//     (state store unreachable, runtime
-//     unavailable). statusForResponse below
-//     uses the response reasons to pick.
-//
-// Returning 200 for blocked/approval_required keeps idempotent
-// retries safe; a 4xx would imply the customer should change
-// the request, but a state-not-allowed proposal is a valid
-// question with a "no" answer.
-func statusFor(out string) int {
-	switch outcome(out) {
-	case outcomeInvalid:
-		return http.StatusBadRequest
-	default:
-		return http.StatusOK
-	}
 }
 
 // statusForResponse picks the HTTP status from the full response

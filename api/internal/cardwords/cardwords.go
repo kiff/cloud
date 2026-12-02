@@ -71,6 +71,25 @@ type Purchase struct {
 	Categories           []string
 	PriceUpTo            int64
 	PriceFor             []string
+	// DeliverTo is the rule's delivery address, one line as the owner gave
+	// it (AddressLine); empty when the rule has none.
+	DeliverTo string
+}
+
+// AddressLine is a delivery address on one line, as typed, never
+// translated: its parts joined by ", ", the postal code before the city,
+// and the country's code last. Control characters and runs of spaces go.
+func AddressLine(name, line1, line2, postal, city, region, country string) string {
+	clean := func(s string) string {
+		return strings.Join(strings.FieldsFunc(s, func(r rune) bool { return r < 0x20 || r == 0x7f || r == ' ' || r == '\u00a0' }), " ")
+	}
+	var parts []string
+	for _, p := range []string{name, line1, line2, strings.TrimSpace(clean(postal) + " " + clean(city)), region, country} {
+		if c := clean(p); c != "" {
+			parts = append(parts, c)
+		}
+	}
+	return strings.Join(parts, ", ")
 }
 
 // Aggregate is one of a Card's totals.
@@ -319,6 +338,9 @@ func PurchaseLine(p Purchase, w *words.Words) (string, error) {
 	}
 	if shops != "" {
 		parts = append(parts, w.AtShops(shops))
+	}
+	if p.DeliverTo != "" {
+		parts = append(parts, w.DeliversOnlyTo(p.DeliverTo))
 	}
 	return strings.Join(parts, " · "), nil
 }

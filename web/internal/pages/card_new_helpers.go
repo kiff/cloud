@@ -237,36 +237,6 @@ func (v CardNewView) SummingIsSelected() bool {
 	return v.Form.QuantityKind != "count"
 }
 
-// mandateWindowOptions is the set the api accepts. Listed here rather
-// than fetched because the api refuses an unknown window anyway; the
-// cost of drift is a form offering something that gets refused, not a
-// limit that silently does the wrong thing.
-var mandateWindowOptions = []struct{ Value, Label string }{
-	{"calendar_day", "each calendar day (resets at midnight)"},
-	{"rolling_24h", "any 24 hours (rolling)"},
-	{"rolling_1h", "any hour (rolling)"},
-	{"rolling_7d", "any 7 days (rolling)"},
-	{"lifetime", "the Card's whole life (never resets)"},
-}
-
-func mandateActionLine(a apiclient.DomainAction) string {
-	parts := []string{}
-	if a.Risk != "" {
-		parts = append(parts, a.Risk+" risk")
-	}
-	if a.Approval != "" && a.Approval != "never" {
-		parts = append(parts, "approval "+a.Approval)
-	}
-	if len(a.AllowedStates) > 0 {
-		parts = append(parts, "from "+strings.Join(a.AllowedStates, ", "))
-	}
-	return strings.Join(parts, " · ")
-}
-
-func mandateAgentHint(a apiclient.DomainAgent) string {
-	return fmt.Sprintf("%s · %d operations seen", a.ID, a.Operations)
-}
-
 // revisionHolder names who held the Card after revision i, and says so
 // when it changed: a move is a revision whose holder differs from the
 // one before it. Revisions recorded before holders were read "—".

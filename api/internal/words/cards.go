@@ -83,9 +83,11 @@ type Cards struct {
 	PurchasesAnHour func(n int64) string
 	PurchasesADay   func(n int64) string
 	AtShops         func(list string) string
-	PriceUpTo       func(amount, list string) string
-	ShopKinds       map[string]string
-	PriceReasons    map[string]string
+	// DeliversOnlyTo is a purchase rule's delivery address, shown as typed.
+	DeliversOnlyTo func(address string) string
+	PriceUpTo      func(amount, list string) string
+	ShopKinds      map[string]string
+	PriceReasons   map[string]string
 }
 
 // MoneyStyle is how a language writes an amount: the thousands separator,

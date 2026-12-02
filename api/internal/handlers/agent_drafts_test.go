@@ -673,6 +673,19 @@ func TestAgentDraftForAnAgentWithNoTools(t *testing.T) {
 		t.Fatalf("minted key = %+v, %v", rec, err)
 	}
 
+	// A taf with no app is drafted with no Cards too, and its key is a taf's: gateway_agent, never Setup's role.
+	code, noApp := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "notes", "label": "Meeting notes", "no_tools": true})
+	if code != http.StatusCreated {
+		t.Fatalf("a no-app taf's draft: %d %v", code, noApp)
+	}
+	if rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+noApp["id"].(string)+"/confirm", map[string]string{"version": noApp["version"].(string)}); rr.Code != http.StatusOK {
+		t.Fatalf("confirm the no-app taf: %d %s", rr.Code, rr.Body.String())
+	}
+	_, noAppKey := r.claim(noApp["id"].(string), noApp["claim_secret"].(string))
+	if roles, _ := noAppKey["roles"].([]any); len(roles) != 1 || roles[0] != auth.RoleGatewayAgent {
+		t.Fatalf("a no-app taf's key roles = %v, want [%s]", noAppKey["roles"], auth.RoleGatewayAgent)
+	}
+
 	// A taf's draft still mints a gateway key.
 	_, tafDraft := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{card("rae-refund", "rae")}})
 	_, tafKey := r.claim(tafDraft["id"].(string), tafDraft["claim_secret"].(string))

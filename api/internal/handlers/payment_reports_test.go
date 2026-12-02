@@ -233,16 +233,19 @@ func TestAPaymentIsntReportedWhileItsProfileIsUnread(t *testing.T) {
 }
 
 // A report keeps no free text: a body, a note among it, is read by no
-// one and kept nowhere.
+// one and kept nowhere. The note is looked for by its words, never by a
+// run of digits: the answer's own timestamps and ids are digits too, and a
+// halt at :23.64242Z once read as the note coming back.
 func TestAReportKeepsNoNote(t *testing.T) {
 	r := newReportRig(t)
 	trace := r.call(t, "t1", "p-pay", "refund-agent", "create_refund", true, tooloutcome.Done)
-	code, a := r.report(t, haltAdmin(), trace, map[string]any{"note": "my card number is 4242"})
+	const note = "my card number is 4242 4242 4242 4242"
+	code, a := r.report(t, haltAdmin(), trace, map[string]any{"note": note})
 	if code != http.StatusOK {
 		t.Fatalf("%d %+v", code, a)
 	}
 	raw, _ := json.Marshal(a)
-	if strings.Contains(string(raw), "4242") {
+	if strings.Contains(string(raw), "card number") || strings.Contains(string(raw), "4242 4242") {
 		t.Fatalf("the note came back: %s", raw)
 	}
 }

@@ -218,7 +218,7 @@ func (h *MandatesHandler) issueSetupReads(w http.ResponseWriter, r *http.Request
 		return
 	}
 	if !slices.ContainsFunc(keys, func(k auth.APIKeyRecord) bool {
-		return k.AgentID == body.Agent && slices.Contains(k.Roles, auth.RoleSetupReader)
+		return k.AgentID == body.Agent && k.AgentID == auth.SetupAgentID && slices.Contains(k.Roles, auth.RoleSetupReader)
 	}) {
 		refuse(http.StatusForbidden, body.Agent+" isn't an agent that holds no tools (no live key carries "+auth.RoleSetupReader+")")
 		return

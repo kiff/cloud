@@ -2517,37 +2517,6 @@ func buildGuardStore(ctx context.Context, pool *pgxpool.Pool, logger *slog.Logge
 	return guard.NewPostgresStore(pool), nil
 }
 
-// usageAllowanceReader adapts the usage Store to
-// billing.AllowanceUsageReader: it sums the tenant's
-// kiff.cloud.proposals.allowed counter for the current UTC month —
-// the same measure the proposal limiter compares the plan allowance
-// against (the consumption model amendment) — so the alert reflects
-// exactly the allowance the tenant is metered on. Only `allowed`
-// (productive usage) counts; blocked / approval_required / invalid
-// do not consume the allowance, matching the billed unit.
-type usageAllowanceReader struct {
-	store usage.Store
-	now   func() time.Time
-}
-
-func (r usageAllowanceReader) MonthlyOperations(ctx context.Context, tenantID string) (int, error) {
-	now := r.now().UTC()
-	from := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC)
-	rows, err := r.store.Snapshot(ctx, usage.Filter{
-		TenantID:    tenantID,
-		CounterName: usage.CloudCounterProposalsAllowed,
-		HourFrom:    from,
-	})
-	if err != nil {
-		return 0, err
-	}
-	var total uint64
-	for _, row := range rows {
-		total += row.Count
-	}
-	return int(total), nil
-}
-
 // buildUsageStore returns the cloud's tenant_usage Store: Postgres
 // when pool is set (production), in-memory otherwise (tests / dev).
 // The schema is applied here so missing migrations don't surface
@@ -2669,6 +2638,19 @@ func openPool(ctx context.Context, url string, logger *slog.Logger) (*pgxpool.Po
 	for _, k := range repaired {
 		logger.Info("setup key narrowed to setup_reader",
 			slog.String("tenant_id", k.Tenant), slog.String("key_id", k.KeyID), slog.String("agent_id", k.AgentID))
+	}
+	// A taf with no app's key minted as Setup's (setup_reader) goes back to a taf's (gateway_agent).
+	noApp, err := auth.RepairNoAppKeys(dialCtx, pool)
+	if err != nil {
+		pool.Close()
+		return nil, nil, err
+	}
+	for _, k := range noApp {
+		logger.Info("no-app taf key narrowed to gateway_agent",
+			slog.String("tenant_id", k.Tenant), slog.String("key_id", k.KeyID), slog.String("agent_id", k.AgentID))
+	}
+	if len(noApp) > 0 {
+		logger.Info("no-app taf keys repaired", slog.Int("keys", len(noApp)))
 	}
 	if err := auth.ApplyDeveloperSessionsSchema(dialCtx, pool); err != nil {
 		pool.Close()

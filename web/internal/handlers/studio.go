@@ -513,30 +513,6 @@ func (h *StudioHandler) scaffoldFile(w http.ResponseWriter, r *http.Request) {
 
 // ---------- helpers ----------
 
-// splitCSV splits a comma-separated form value into trimmed,
-// non-empty entries. Returns nil for an empty input so callers
-// can distinguish "no values" from "empty entries".
-//
-// Originally lived in onboarding.go; relocated here when the
-// Onboarding handler retired.
-func splitCSV(s string) []string {
-	s = strings.TrimSpace(s)
-	if s == "" {
-		return nil
-	}
-	parts := strings.Split(s, ",")
-	out := make([]string, 0, len(parts))
-	for _, p := range parts {
-		if v := strings.TrimSpace(p); v != "" {
-			out = append(out, v)
-		}
-	}
-	if len(out) == 0 {
-		return nil
-	}
-	return out
-}
-
 // parsePreviewStage clamps the ?stage= query param to 1..4,
 // defaulting to 1. Used only in API-less preview mode.
 func parsePreviewStage(raw string) int {

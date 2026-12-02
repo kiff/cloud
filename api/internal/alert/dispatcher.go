@@ -95,15 +95,6 @@ func WithBaseURL(u string) Option {
 	return func(d *Dispatcher) { d.baseURL = strings.TrimRight(u, "/") }
 }
 
-// WithTimeout overrides the per-fan-out delivery timeout.
-func WithTimeout(d time.Duration) Option {
-	return func(disp *Dispatcher) {
-		if d > 0 {
-			disp.timeout = d
-		}
-	}
-}
-
 // WithLogger substitutes the logger.
 func WithLogger(l *slog.Logger) Option {
 	return func(d *Dispatcher) {

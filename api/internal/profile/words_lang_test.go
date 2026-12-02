@@ -1,0 +1,183 @@
+package profile
+
+import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"reflect"
+	"sort"
+	"strings"
+	"testing"
+)
+
+// validProfiles is every valid vector in testdata, by file name.
+func validProfiles(t *testing.T) map[string]Profile {
+	t.Helper()
+	files, _ := filepath.Glob("testdata/valid/*.json")
+	out := map[string]Profile{}
+	for _, f := range files {
+		if strings.HasSuffix(f, ".expected.json") {
+			continue
+		}
+		raw, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		p, err := Parse(raw)
+		if err != nil {
+			t.Fatalf("%s: %v", f, err)
+		}
+		out[filepath.Base(f)] = p
+	}
+	return out
+}
+
+func languages() []string {
+	ls := make([]string, 0, len(phrases))
+	for l := range phrases {
+		ls = append(ls, l)
+	}
+	sort.Strings(ls)
+	return ls
+}
+
+// English is named by no language or by "en", and either way its words are
+// byte for byte the words before languages: no lang field, the same digest.
+func TestEnglishWordsAreTheSameNamedOrNot(t *testing.T) {
+	for name, p := range validProfiles(t) {
+		for _, v := range WordsVersions {
+			none, ok1 := RenderVersion(p, v, "")
+			en, ok2 := RenderVersion(p, v, "en")
+			if !ok1 || !ok2 || !reflect.DeepEqual(none, en) || none.Lang != "" || !reflect.DeepEqual(none, render(p, v)) {
+				t.Fatalf("%s %s: English differs by how it's named: %+v %+v", name, v, none, en)
+			}
+			b, _ := json.Marshal(none)
+			if strings.Contains(string(b), `"lang"`) {
+				t.Fatalf("%s %s: English words carry a lang field: %s", name, v, b)
+			}
+		}
+	}
+}
+
+// A language KIFF has no words in is refused, never rendered in English.
+func TestAnUnknownLanguageIsRefused(t *testing.T) {
+	p := validProfiles(t)["gmail-drafts.json"]
+	for _, lang := range []string{"xx", "EN", "fr-FR", "english", " fr"} {
+		if w, ok := RenderVersion(p, WordsVersion, lang); ok {
+			t.Errorf("%q rendered: %+v", lang, w)
+		}
+		if _, ok := WordsLang(lang); ok {
+			t.Errorf("WordsLang(%q) is known", lang)
+		}
+	}
+}
+
+// Another language's words name it inside themselves, so their digest is
+// never an English digest, and each language's digest is its own.
+func TestTheLanguageIsInsideTheWords(t *testing.T) {
+	p := validProfiles(t)["stripe-refunds.json"]
+	seen := map[string]string{}
+	for _, lang := range languages() {
+		w, ok := RenderVersion(p, WordsVersion2, lang)
+		if !ok {
+			t.Fatalf("%s: not rendered", lang)
+		}
+		want := lang
+		if lang == English {
+			want = ""
+		}
+		if w.Lang != want {
+			t.Fatalf("%s: words name %q", lang, w.Lang)
+		}
+		d, err := WordsDigest(w)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if other, dup := seen[d]; dup {
+			t.Fatalf("%s and %s have one digest", lang, other)
+		}
+		seen[d] = lang
+	}
+}
+
+// A translation keeps every distinction the English makes: for every
+// profile, version and language, the lines are the same in number, operation
+// and kind, and two lines that differ in English differ in the language too.
+// Otherwise a signed line could say less than what it allows.
+func TestEveryLanguageKeepsEnglishsDistinctions(t *testing.T) {
+	for name, p := range validProfiles(t) {
+		for _, v := range WordsVersions {
+			en := render(p, v)
+			for _, lang := range languages() {
+				w, _ := RenderVersion(p, v, lang)
+				if len(w.Lines) != len(en.Lines) {
+					t.Fatalf("%s %s %s: %d lines, English has %d", name, v, lang, len(w.Lines), len(en.Lines))
+				}
+				for i := range en.Lines {
+					if w.Lines[i].Op != en.Lines[i].Op || w.Lines[i].Kind != en.Lines[i].Kind {
+						t.Fatalf("%s %s %s: line %d is %s/%s, English's %s/%s", name, v, lang, i, w.Lines[i].Op, w.Lines[i].Kind, en.Lines[i].Op, en.Lines[i].Kind)
+					}
+					for j := i + 1; j < len(en.Lines); j++ {
+						if en.Lines[i].Text != en.Lines[j].Text && w.Lines[i].Text == w.Lines[j].Text {
+							t.Errorf("%s %s %s: lines %d and %d say the same, %q, where English says\n  %q\n  %q", name, v, lang, i, j, w.Lines[i].Text, en.Lines[i].Text, en.Lines[j].Text)
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+// French and German words for two profiles, pinned: a change to their text
+// is a change to words an owner signs. testdata/valid/lang/<lang>/<name>.
+func TestLanguageGoldens(t *testing.T) {
+	for _, c := range []struct{ lang, name string }{
+		{"fr", "stripe-refunds"}, {"de", "stripe-refunds"},
+		{"fr", "browser-checkout"}, {"de", "browser-checkout"},
+	} {
+		raw, err := os.ReadFile("testdata/valid/" + c.name + ".json")
+		if err != nil {
+			t.Fatal(err)
+		}
+		p, err := Parse(raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, v := range WordsVersions {
+			w, ok := RenderVersion(p, v, c.lang)
+			if !ok {
+				t.Fatalf("%s %s: not rendered", c.lang, c.name)
+			}
+			got := expected{Words: w}
+			if got.ProfileSHA256, err = Digest(raw); err != nil {
+				t.Fatal(err)
+			}
+			if got.WordsSHA256, err = WordsDigest(w); err != nil {
+				t.Fatal(err)
+			}
+			out, _ := json.MarshalIndent(got, "", "  ")
+			out = append(out, '\n')
+			dir := filepath.Join("testdata/valid/lang", c.lang)
+			if v == WordsVersion2 {
+				dir = filepath.Join(dir, "v2")
+			}
+			golden := filepath.Join(dir, c.name+".expected.json")
+			if *update {
+				if err := os.MkdirAll(dir, 0o755); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(golden, out, 0o644); err != nil {
+					t.Fatal(err)
+				}
+				continue
+			}
+			want, err := os.ReadFile(golden)
+			if err != nil {
+				t.Fatalf("%s: %v (run with -update to write it)", golden, err)
+			}
+			if string(want) != string(out) {
+				t.Fatalf("%s changed:\n%s", golden, out)
+			}
+		}
+	}
+}

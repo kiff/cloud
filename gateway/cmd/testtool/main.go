@@ -57,6 +57,9 @@ type refunds struct {
 	v2 bool
 	// extra are more tools to list, from -tools (a test's vector cases).
 	extra []mcp.Tool
+	// received counts every tool call that reaches this process, a tool it
+	// doesn't know included: what KIFF let through, whatever the tool says.
+	received atomic.Int64
 }
 
 // call is one request's handler: describe is its KIFF-Checkout-Describe.
@@ -239,6 +242,7 @@ func (r *refunds) invoiceTool(name string, args json.RawMessage) (json.RawMessag
 }
 
 func (r *refunds) CallTool(_ context.Context, name string, args json.RawMessage) (json.RawMessage, error) {
+	r.received.Add(1)
 	if out, ok := r.invoiceTool(name, args); ok {
 		return out, nil
 	}
@@ -444,7 +448,7 @@ func main() {
 	mux.HandleFunc("GET /calls", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.NewEncoder(w).Encode(map[string]int64{"calls": h.n.Load(), "sent": h.sent.Load(),
-			"cards": h.cards.Load(), "purchases": h.purchases.Load(), "pulls": h.pulls.Load()})
+			"cards": h.cards.Load(), "purchases": h.purchases.Load(), "pulls": h.pulls.Load(), "received": h.received.Load()})
 	})
 	// POST /clients/{id}/email?value=… changes a client's address on file.
 	mux.HandleFunc("POST /clients/{id}/email", func(w http.ResponseWriter, r *http.Request) {

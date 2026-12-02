@@ -174,13 +174,6 @@ func (r *ResendNotifier) sendHTMLWithKey(ctx context.Context, to, subject, text,
 	return fmt.Errorf("notify: send failed after %d attempts: %w", r.maxAttempts, lastErr)
 }
 
-// attempt performs one HTTP send. Returns (retryable, err): retryable
-// is true for transport errors and 5xx, false for 4xx (won't fix on
-// retry) and success.
-func (r *ResendNotifier) attempt(ctx context.Context, payload []byte) (bool, error) {
-	return r.attemptWithKey(ctx, payload, "")
-}
-
 func (r *ResendNotifier) attemptWithKey(ctx context.Context, payload []byte, idempotencyKey string) (bool, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, r.endpoint, bytes.NewReader(payload))
 	if err != nil {

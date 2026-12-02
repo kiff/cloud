@@ -1,0 +1,314 @@
+package words
+
+import (
+	"fmt"
+	"strings"
+	"time"
+)
+
+// A Card's widening lines (mandate.Widens) in KIFF's Card languages: what
+// the owner reads before the fingerprint when a change widens a Card in
+// force. Each is keyed by its English format, the words mandate writes,
+// with the arguments in the same order; a language uses %[n] to put them
+// in its own. A line with no wording here keeps its English words.
+
+// WindowCode is a limit's window as mandate names it ("calendar_day").
+type WindowCode string
+
+// widenOnly is the suffix an opening limited to one argument's value adds.
+const widenOnly = " (only %s %s)"
+
+var widenings = map[Lang]map[string]string{
+	DE: {
+		"Moves the Card to another domain or environment":            "Verschiebt die Card in eine andere Domain oder Umgebung",
+		"Adds the action %s":                                         "Fügt die Aktion %s hinzu",
+		"Lets %s act in any state":                                   "Lässt %s in jedem Zustand handeln",
+		"Lets %s act in %s too":                                      "Lässt %[1]s auch in %[2]s handeln",
+		"Removes the limit of %d on %s for each %s":                  "Hebt das Limit von %[1]d für %[2]s je %[3]s auf",
+		"Raises the limit on %s for each %s from %d to %d":           "Erhöht das Limit für %[1]s je %[2]s von %[3]d auf %[4]d",
+		"Lets %s act on any resource":                                "Lässt %s mit jeder Ressource handeln",
+		"Lets %s act on %s too":                                      "Lässt %[1]s auch mit %[2]s handeln",
+		"Removes the limit of %d on %s %s":                           "Hebt das Limit von %[1]d für %[2]s %[3]s auf",
+		"Raises the limit on %s %s from %d to %d":                    "Erhöht das Limit für %[1]s %[2]s von %[3]d auf %[4]d",
+		"Makes the limit on %s reset %s instead of %s":               "Setzt das Limit für %[1]s %[2]s statt %[3]s zurück",
+		"Removes the Card's end date":                                "Hebt das Enddatum der Card auf",
+		"Moves the Card's end from %s to %s":                         "Verschiebt das Ende der Card vom %[1]s auf den %[2]s",
+		"Starts the Card earlier, on %s":                             "Lässt die Card früher beginnen, am %s",
+		"Gives the Card to another holder":                           "Gibt die Card einem weiteren Inhaber",
+		"Holds work outside the Card for you instead of refusing it": "Hält Arbeit außerhalb der Card für dich zurück, statt sie abzulehnen",
+		"Changes another term of the Card":                           "Ändert eine andere Bedingung der Card",
+		"Lets %s move money":                                         "Lässt %s Geld bewegen",
+		"Lets %s delete":                                             "Lässt %s löschen",
+		"Lets %s do what can't be undone":                            "Lässt %s tun, was sich nicht rückgängig machen lässt",
+		"Opens %s for %s":                                            "Öffnet %[1]s für %[2]s",
+		widenOnly:                                                    " (nur %s %s)",
+		"Lets %s buy":                                                "Lässt %s einkaufen",
+		"Lets %s buy within its limits without asking you":           "Lässt %s innerhalb seiner Limits einkaufen, ohne dich zu fragen",
+		"Lets %s buy in %s":                                          "Lässt %[1]s in %[2]s einkaufen",
+		"Raises %s's limit per purchase":                             "Erhöht das Limit von %s pro Einkauf",
+		"Delivers %s's purchases to a new address":                   "Liefert die Einkäufe von %s an eine neue Adresse",
+		"Raises %s's limit a day":                                    "Erhöht das Tageslimit von %s",
+		"Raises %s's limit purchases an hour":                        "Erhöht das Limit von %s an Einkäufen pro Stunde",
+		"Raises %s's limit purchases a day":                          "Erhöht das Limit von %s an Einkäufen pro Tag",
+		"Lets %s's purchases go up to %d more than shown":            "Lässt die Einkäufe von %[1]s bis zu %[2]d über dem angezeigten Preis liegen",
+		"Lets %s's purchases go up for %s":                           "Lässt die Einkäufe von %[1]s bei %[2]s teurer werden",
+	},
+	FR: {
+		"Moves the Card to another domain or environment":            "Déplace la Card vers un autre domaine ou environnement",
+		"Adds the action %s":                                         "Ajoute l'action %s",
+		"Lets %s act in any state":                                   "Permet à %s d'agir dans n'importe quel état",
+		"Lets %s act in %s too":                                      "Permet à %[1]s d'agir aussi en %[2]s",
+		"Removes the limit of %d on %s for each %s":                  "Supprime la limite de %[1]d sur %[2]s pour chaque %[3]s",
+		"Raises the limit on %s for each %s from %d to %d":           "Relève la limite sur %[1]s pour chaque %[2]s de %[3]d à %[4]d",
+		"Lets %s act on any resource":                                "Permet à %s d'agir sur n'importe quelle ressource",
+		"Lets %s act on %s too":                                      "Permet à %[1]s d'agir aussi sur %[2]s",
+		"Removes the limit of %d on %s %s":                           "Supprime la limite de %[1]d sur %[2]s %[3]s",
+		"Raises the limit on %s %s from %d to %d":                    "Relève la limite sur %[1]s %[2]s de %[3]d à %[4]d",
+		"Makes the limit on %s reset %s instead of %s":               "Fait repartir la limite sur %[1]s %[2]s au lieu de %[3]s",
+		"Removes the Card's end date":                                "Supprime la date de fin de la Card",
+		"Moves the Card's end from %s to %s":                         "Repousse la fin de la Card du %[1]s au %[2]s",
+		"Starts the Card earlier, on %s":                             "Fait commencer la Card plus tôt, le %s",
+		"Gives the Card to another holder":                           "Donne la Card à un autre titulaire",
+		"Holds work outside the Card for you instead of refusing it": "Retient pour vous le travail hors de la Card au lieu de le refuser",
+		"Changes another term of the Card":                           "Modifie une autre condition de la Card",
+		"Lets %s move money":                                         "Permet à %s de déplacer de l'argent",
+		"Lets %s delete":                                             "Permet à %s de supprimer",
+		"Lets %s do what can't be undone":                            "Permet à %s de faire ce qui ne peut pas être annulé",
+		"Opens %s for %s":                                            "Ouvre %[1]s pour %[2]s",
+		widenOnly:                                                    " (seulement %s %s)",
+		"Lets %s buy":                                                "Permet à %s d'acheter",
+		"Lets %s buy within its limits without asking you":           "Permet à %s d'acheter dans ses limites sans vous demander",
+		"Lets %s buy in %s":                                          "Permet à %[1]s d'acheter en %[2]s",
+		"Raises %s's limit per purchase":                             "Relève la limite de %s par achat",
+		"Delivers %s's purchases to a new address":                   "Livre les achats de %s à une nouvelle adresse",
+		"Raises %s's limit a day":                                    "Relève la limite quotidienne de %s",
+		"Raises %s's limit purchases an hour":                        "Relève la limite d'achats par heure de %s",
+		"Raises %s's limit purchases a day":                          "Relève la limite d'achats par jour de %s",
+		"Lets %s's purchases go up to %d more than shown":            "Permet aux achats de %[1]s de dépasser de %[2]d le prix affiché",
+		"Lets %s's purchases go up for %s":                           "Permet aux achats de %[1]s d'augmenter pour %[2]s",
+	},
+	ES: {
+		"Moves the Card to another domain or environment":            "Mueve la Card a otro dominio o entorno",
+		"Adds the action %s":                                         "Añade la acción %s",
+		"Lets %s act in any state":                                   "Permite a %s actuar en cualquier estado",
+		"Lets %s act in %s too":                                      "Permite a %[1]s actuar también en %[2]s",
+		"Removes the limit of %d on %s for each %s":                  "Quita el límite de %[1]d en %[2]s por cada %[3]s",
+		"Raises the limit on %s for each %s from %d to %d":           "Sube el límite en %[1]s por cada %[2]s de %[3]d a %[4]d",
+		"Lets %s act on any resource":                                "Permite a %s actuar sobre cualquier recurso",
+		"Lets %s act on %s too":                                      "Permite a %[1]s actuar también sobre %[2]s",
+		"Removes the limit of %d on %s %s":                           "Quita el límite de %[1]d en %[2]s %[3]s",
+		"Raises the limit on %s %s from %d to %d":                    "Sube el límite en %[1]s %[2]s de %[3]d a %[4]d",
+		"Makes the limit on %s reset %s instead of %s":               "Hace que el límite en %[1]s se reinicie %[2]s en lugar de %[3]s",
+		"Removes the Card's end date":                                "Quita la fecha de fin de la Card",
+		"Moves the Card's end from %s to %s":                         "Mueve el fin de la Card del %[1]s al %[2]s",
+		"Starts the Card earlier, on %s":                             "Hace que la Card empiece antes, el %s",
+		"Gives the Card to another holder":                           "Da la Card a otro titular",
+		"Holds work outside the Card for you instead of refusing it": "Retiene para ti el trabajo fuera de la Card en lugar de rechazarlo",
+		"Changes another term of the Card":                           "Cambia otra condición de la Card",
+		"Lets %s move money":                                         "Permite a %s mover dinero",
+		"Lets %s delete":                                             "Permite a %s eliminar",
+		"Lets %s do what can't be undone":                            "Permite a %s hacer lo que no se puede deshacer",
+		"Opens %s for %s":                                            "Abre %[1]s para %[2]s",
+		widenOnly:                                                    " (solo %s %s)",
+		"Lets %s buy":                                                "Permite a %s comprar",
+		"Lets %s buy within its limits without asking you":           "Permite a %s comprar dentro de sus límites sin preguntarte",
+		"Lets %s buy in %s":                                          "Permite a %[1]s comprar en %[2]s",
+		"Raises %s's limit per purchase":                             "Sube el límite por compra de %s",
+		"Delivers %s's purchases to a new address":                   "Envía las compras de %s a una dirección nueva",
+		"Raises %s's limit a day":                                    "Sube el límite diario de %s",
+		"Raises %s's limit purchases an hour":                        "Sube el límite de compras por hora de %s",
+		"Raises %s's limit purchases a day":                          "Sube el límite de compras por día de %s",
+		"Lets %s's purchases go up to %d more than shown":            "Permite que las compras de %[1]s superen en hasta %[2]d el precio mostrado",
+		"Lets %s's purchases go up for %s":                           "Permite que las compras de %[1]s suban por %[2]s",
+	},
+	IT: {
+		"Moves the Card to another domain or environment":            "Sposta la Card in un altro dominio o ambiente",
+		"Adds the action %s":                                         "Aggiunge l'azione %s",
+		"Lets %s act in any state":                                   "Permette a %s di agire in qualsiasi stato",
+		"Lets %s act in %s too":                                      "Permette a %[1]s di agire anche in %[2]s",
+		"Removes the limit of %d on %s for each %s":                  "Toglie il limite di %[1]d su %[2]s per ogni %[3]s",
+		"Raises the limit on %s for each %s from %d to %d":           "Alza il limite su %[1]s per ogni %[2]s da %[3]d a %[4]d",
+		"Lets %s act on any resource":                                "Permette a %s di agire su qualsiasi risorsa",
+		"Lets %s act on %s too":                                      "Permette a %[1]s di agire anche su %[2]s",
+		"Removes the limit of %d on %s %s":                           "Toglie il limite di %[1]d su %[2]s %[3]s",
+		"Raises the limit on %s %s from %d to %d":                    "Alza il limite su %[1]s %[2]s da %[3]d a %[4]d",
+		"Makes the limit on %s reset %s instead of %s":               "Fa ripartire il limite su %[1]s %[2]s invece che %[3]s",
+		"Removes the Card's end date":                                "Toglie la data di fine della Card",
+		"Moves the Card's end from %s to %s":                         "Sposta la fine della Card dal %[1]s al %[2]s",
+		"Starts the Card earlier, on %s":                             "Fa iniziare la Card prima, il %s",
+		"Gives the Card to another holder":                           "Dà la Card a un altro titolare",
+		"Holds work outside the Card for you instead of refusing it": "Trattiene per te il lavoro fuori dalla Card invece di rifiutarlo",
+		"Changes another term of the Card":                           "Cambia un'altra condizione della Card",
+		"Lets %s move money":                                         "Permette a %s di muovere denaro",
+		"Lets %s delete":                                             "Permette a %s di eliminare",
+		"Lets %s do what can't be undone":                            "Permette a %s di fare ciò che non si può annullare",
+		"Opens %s for %s":                                            "Apre %[1]s per %[2]s",
+		widenOnly:                                                    " (solo %s %s)",
+		"Lets %s buy":                                                "Permette a %s di acquistare",
+		"Lets %s buy within its limits without asking you":           "Permette a %s di acquistare entro i suoi limiti senza chiederti",
+		"Lets %s buy in %s":                                          "Permette a %[1]s di acquistare in %[2]s",
+		"Raises %s's limit per purchase":                             "Alza il limite per acquisto di %s",
+		"Delivers %s's purchases to a new address":                   "Consegna gli acquisti di %s a un nuovo indirizzo",
+		"Raises %s's limit a day":                                    "Alza il limite giornaliero di %s",
+		"Raises %s's limit purchases an hour":                        "Alza il limite di acquisti all'ora di %s",
+		"Raises %s's limit purchases a day":                          "Alza il limite di acquisti al giorno di %s",
+		"Lets %s's purchases go up to %d more than shown":            "Permette agli acquisti di %[1]s di superare fino a %[2]d il prezzo mostrato",
+		"Lets %s's purchases go up for %s":                           "Permette agli acquisti di %[1]s di salire per %[2]s",
+	},
+	PT: {
+		"Moves the Card to another domain or environment":            "Move o Card para outro domínio ou ambiente",
+		"Adds the action %s":                                         "Acrescenta a ação %s",
+		"Lets %s act in any state":                                   "Permite que %s atue em qualquer estado",
+		"Lets %s act in %s too":                                      "Permite que %[1]s atue também em %[2]s",
+		"Removes the limit of %d on %s for each %s":                  "Retira o limite de %[1]d em %[2]s por cada %[3]s",
+		"Raises the limit on %s for each %s from %d to %d":           "Sobe o limite em %[1]s por cada %[2]s de %[3]d para %[4]d",
+		"Lets %s act on any resource":                                "Permite que %s atue sobre qualquer recurso",
+		"Lets %s act on %s too":                                      "Permite que %[1]s atue também sobre %[2]s",
+		"Removes the limit of %d on %s %s":                           "Retira o limite de %[1]d em %[2]s %[3]s",
+		"Raises the limit on %s %s from %d to %d":                    "Sobe o limite em %[1]s %[2]s de %[3]d para %[4]d",
+		"Makes the limit on %s reset %s instead of %s":               "Faz o limite em %[1]s recomeçar %[2]s em vez de %[3]s",
+		"Removes the Card's end date":                                "Retira a data de fim do Card",
+		"Moves the Card's end from %s to %s":                         "Muda o fim do Card de %[1]s para %[2]s",
+		"Starts the Card earlier, on %s":                             "Faz o Card começar mais cedo, a %s",
+		"Gives the Card to another holder":                           "Dá o Card a outro titular",
+		"Holds work outside the Card for you instead of refusing it": "Retém para si o trabalho fora do Card em vez de o recusar",
+		"Changes another term of the Card":                           "Muda outra condição do Card",
+		"Lets %s move money":                                         "Permite que %s movimente dinheiro",
+		"Lets %s delete":                                             "Permite que %s elimine",
+		"Lets %s do what can't be undone":                            "Permite que %s faça o que não se pode desfazer",
+		"Opens %s for %s":                                            "Abre %[1]s para %[2]s",
+		widenOnly:                                                    " (apenas %s %s)",
+		"Lets %s buy":                                                "Permite que %s compre",
+		"Lets %s buy within its limits without asking you":           "Permite que %s compre dentro dos seus limites sem lhe perguntar",
+		"Lets %s buy in %s":                                          "Permite que %[1]s compre em %[2]s",
+		"Raises %s's limit per purchase":                             "Sobe o limite por compra de %s",
+		"Delivers %s's purchases to a new address":                   "Entrega as compras de %s para um novo endereço",
+		"Raises %s's limit a day":                                    "Sobe o limite diário de %s",
+		"Raises %s's limit purchases an hour":                        "Sobe o limite de compras por hora de %s",
+		"Raises %s's limit purchases a day":                          "Sobe o limite de compras por dia de %s",
+		"Lets %s's purchases go up to %d more than shown":            "Permite que as compras de %[1]s ultrapassem em até %[2]d o preço mostrado",
+		"Lets %s's purchases go up for %s":                           "Permite que as compras de %[1]s subam por %[2]s",
+	},
+	NL: {
+		"Moves the Card to another domain or environment":            "Verplaatst de Card naar een ander domein of een andere omgeving",
+		"Adds the action %s":                                         "Voegt de actie %s toe",
+		"Lets %s act in any state":                                   "Laat %s in elke status handelen",
+		"Lets %s act in %s too":                                      "Laat %[1]s ook in %[2]s handelen",
+		"Removes the limit of %d on %s for each %s":                  "Haalt de limiet van %[1]d op %[2]s per %[3]s weg",
+		"Raises the limit on %s for each %s from %d to %d":           "Verhoogt de limiet op %[1]s per %[2]s van %[3]d naar %[4]d",
+		"Lets %s act on any resource":                                "Laat %s op elke bron handelen",
+		"Lets %s act on %s too":                                      "Laat %[1]s ook op %[2]s handelen",
+		"Removes the limit of %d on %s %s":                           "Haalt de limiet van %[1]d op %[2]s %[3]s weg",
+		"Raises the limit on %s %s from %d to %d":                    "Verhoogt de limiet op %[1]s %[2]s van %[3]d naar %[4]d",
+		"Makes the limit on %s reset %s instead of %s":               "Laat de limiet op %[1]s %[2]s opnieuw beginnen in plaats van %[3]s",
+		"Removes the Card's end date":                                "Haalt de einddatum van de Card weg",
+		"Moves the Card's end from %s to %s":                         "Verschuift het einde van de Card van %[1]s naar %[2]s",
+		"Starts the Card earlier, on %s":                             "Laat de Card eerder beginnen, op %s",
+		"Gives the Card to another holder":                           "Geeft de Card aan een andere houder",
+		"Holds work outside the Card for you instead of refusing it": "Houdt werk buiten de Card voor je vast in plaats van het te weigeren",
+		"Changes another term of the Card":                           "Wijzigt een andere voorwaarde van de Card",
+		"Lets %s move money":                                         "Laat %s geld verplaatsen",
+		"Lets %s delete":                                             "Laat %s verwijderen",
+		"Lets %s do what can't be undone":                            "Laat %s doen wat niet ongedaan kan worden",
+		"Opens %s for %s":                                            "Opent %[1]s voor %[2]s",
+		widenOnly:                                                    " (alleen %s %s)",
+		"Lets %s buy":                                                "Laat %s aankopen doen",
+		"Lets %s buy within its limits without asking you":           "Laat %s binnen zijn limieten aankopen doen zonder het je te vragen",
+		"Lets %s buy in %s":                                          "Laat %[1]s aankopen doen in %[2]s",
+		"Raises %s's limit per purchase":                             "Verhoogt de limiet per aankoop van %s",
+		"Delivers %s's purchases to a new address":                   "Levert de aankopen van %s op een nieuw adres",
+		"Raises %s's limit a day":                                    "Verhoogt de daglimiet van %s",
+		"Raises %s's limit purchases an hour":                        "Verhoogt de limiet van %s op aankopen per uur",
+		"Raises %s's limit purchases a day":                          "Verhoogt de limiet van %s op aankopen per dag",
+		"Lets %s's purchases go up to %d more than shown":            "Laat de aankopen van %[1]s tot %[2]d boven de getoonde prijs uitkomen",
+		"Lets %s's purchases go up for %s":                           "Laat de aankopen van %[1]s duurder worden voor %[2]s",
+	},
+	PL: {
+		"Moves the Card to another domain or environment":            "Przenosi Card do innej domeny lub środowiska",
+		"Adds the action %s":                                         "Dodaje akcję %s",
+		"Lets %s act in any state":                                   "Pozwala %s działać w każdym stanie",
+		"Lets %s act in %s too":                                      "Pozwala %[1]s działać także w %[2]s",
+		"Removes the limit of %d on %s for each %s":                  "Usuwa limit %[1]d na %[2]s dla każdego %[3]s",
+		"Raises the limit on %s for each %s from %d to %d":           "Podnosi limit na %[1]s dla każdego %[2]s z %[3]d do %[4]d",
+		"Lets %s act on any resource":                                "Pozwala %s działać na każdym zasobie",
+		"Lets %s act on %s too":                                      "Pozwala %[1]s działać także na %[2]s",
+		"Removes the limit of %d on %s %s":                           "Usuwa limit %[1]d na %[2]s %[3]s",
+		"Raises the limit on %s %s from %d to %d":                    "Podnosi limit na %[1]s %[2]s z %[3]d do %[4]d",
+		"Makes the limit on %s reset %s instead of %s":               "Sprawia, że limit na %[1]s odnawia się %[2]s zamiast %[3]s",
+		"Removes the Card's end date":                                "Usuwa datę końca Card",
+		"Moves the Card's end from %s to %s":                         "Przesuwa koniec Card z %[1]s na %[2]s",
+		"Starts the Card earlier, on %s":                             "Sprawia, że Card zaczyna się wcześniej, %s",
+		"Gives the Card to another holder":                           "Daje Card innemu posiadaczowi",
+		"Holds work outside the Card for you instead of refusing it": "Wstrzymuje dla Ciebie pracę poza Card zamiast ją odrzucać",
+		"Changes another term of the Card":                           "Zmienia inny warunek Card",
+		"Lets %s move money":                                         "Pozwala %s przesuwać pieniądze",
+		"Lets %s delete":                                             "Pozwala %s usuwać",
+		"Lets %s do what can't be undone":                            "Pozwala %s robić to, czego nie da się cofnąć",
+		"Opens %s for %s":                                            "Otwiera %[1]s dla %[2]s",
+		widenOnly:                                                    " (tylko %s %s)",
+		"Lets %s buy":                                                "Pozwala %s kupować",
+		"Lets %s buy within its limits without asking you":           "Pozwala %s kupować w ramach limitów bez pytania Cię",
+		"Lets %s buy in %s":                                          "Pozwala %[1]s kupować w %[2]s",
+		"Raises %s's limit per purchase":                             "Podnosi limit %s na jeden zakup",
+		"Delivers %s's purchases to a new address":                   "Dostarcza zakupy %s pod nowy adres",
+		"Raises %s's limit a day":                                    "Podnosi dzienny limit %s",
+		"Raises %s's limit purchases an hour":                        "Podnosi limit zakupów %s na godzinę",
+		"Raises %s's limit purchases a day":                          "Podnosi limit zakupów %s na dzień",
+		"Lets %s's purchases go up to %d more than shown":            "Pozwala, by zakupy %[1]s przekraczały pokazaną cenę o maksymalnie %[2]d",
+		"Lets %s's purchases go up for %s":                           "Pozwala, by zakupy %[1]s drożały dla %[2]s",
+	},
+}
+
+var widenWindows = map[Lang]map[WindowCode]string{
+	DE: {"rolling_1h": "pro Stunde", "calendar_day": "pro Tag", "rolling_24h": "in beliebigen 24 Stunden", "rolling_7d": "in beliebigen 7 Tagen", "lifetime": "für die gesamte Laufzeit der Card"},
+	FR: {"rolling_1h": "par heure", "calendar_day": "par jour", "rolling_24h": "sur 24 heures glissantes", "rolling_7d": "sur 7 jours glissants", "lifetime": "pour toute la durée de la Card"},
+	ES: {"rolling_1h": "por hora", "calendar_day": "por día", "rolling_24h": "en cualesquiera 24 horas", "rolling_7d": "en cualesquiera 7 días", "lifetime": "durante toda la vida de la Card"},
+	IT: {"rolling_1h": "all'ora", "calendar_day": "al giorno", "rolling_24h": "in 24 ore qualsiasi", "rolling_7d": "in 7 giorni qualsiasi", "lifetime": "per tutta la durata della Card"},
+	PT: {"rolling_1h": "por hora", "calendar_day": "por dia", "rolling_24h": "em quaisquer 24 horas", "rolling_7d": "em quaisquer 7 dias", "lifetime": "durante toda a vida do Card"},
+	NL: {"rolling_1h": "per uur", "calendar_day": "per dag", "rolling_24h": "in elke 24 uur", "rolling_7d": "in elke 7 dagen", "lifetime": "voor de hele looptijd van de Card"},
+	PL: {"rolling_1h": "na godzinę", "calendar_day": "na dzień", "rolling_24h": "w dowolnych 24 godzinach", "rolling_7d": "w dowolnych 7 dniach", "lifetime": "przez cały okres Card"},
+}
+
+// WideningIn words a widening line in l from its English format and its
+// arguments, as mandate keeps them: a date as time.Time, a window as a
+// WindowCode. false when l has no wording for it, so the English stays.
+func WideningIn(l Lang, format string, args []any) (string, bool) {
+	lines := widenings[l]
+	if lines == nil {
+		if base, ok := variantBase[l]; ok {
+			l, lines = base, widenings[base]
+		}
+	}
+	if lines == nil {
+		return "", false
+	}
+	base, only := strings.CutSuffix(format, widenOnly)
+	out, ok := lines[base]
+	if !ok {
+		return "", false
+	}
+	if only {
+		out += lines[widenOnly]
+	}
+	date := monthsDate(l)
+	vals := make([]any, len(args))
+	for i, a := range args {
+		switch v := a.(type) {
+		case time.Time:
+			vals[i] = date(v.UTC())
+		case WindowCode:
+			w, ok := widenWindows[l][v]
+			if !ok {
+				return "", false
+			}
+			vals[i] = w
+		default:
+			vals[i] = a
+		}
+	}
+	s := fmt.Sprintf(out, vals...)
+	if strings.Contains(s, "%!") {
+		return "", false // a wording that doesn't take its arguments: never shown
+	}
+	return s, true
+}

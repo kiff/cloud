@@ -59,9 +59,10 @@ func CheckoutOf(b CheckoutBlock) (json.RawMessage, error) {
 		TaxIncluded       *bool          `json:"tax_included,omitempty"`
 		Merchant          *BlockMerchant `json:"merchant,omitempty"`
 		Delivery          *Address       `json:"delivery,omitempty"`
+		DeliveryConflict  bool           `json:"delivery_conflict,omitempty"`
 		StripeProfile     string         `json:"stripe_profile,omitempty"`
 		StripeProfileFrom string         `json:"stripe_profile_from,omitempty"`
-	}{b.Lines, b.Total, b.Currency, b.Shipping, b.Tax, b.TaxIncluded, b.Merchant, b.Delivery, b.StripeProfile, b.StripeProfileFrom})
+	}{b.Lines, b.Total, b.Currency, b.Shipping, b.Tax, b.TaxIncluded, b.Merchant, b.Delivery, b.DeliveryConflict, b.StripeProfile, b.StripeProfileFrom})
 }
 
 // PayArg is the purchase argument for r's pay: r executing within its time,

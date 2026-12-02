@@ -23,6 +23,14 @@ var ErrDeviceCodeUnknown = errors.New("apiclient: device code unknown or expired
 // person to sign in again and brings them back to the same code.
 var ErrReauthRequired = errors.New("apiclient: approving a device needs a recent sign-in")
 
+// ErrProofTestKey is returned by ApproveDeviceBearer when the device's key is the integration proofs' test key and
+// the account approving isn't the test account it acts on (403 proof_test_key).
+var ErrProofTestKey = errors.New("apiclient: the device's key is a test key, for a test account only")
+
+// ErrTestTenantKey is returned by ApproveDeviceBearer when the account is a test account and the device's key isn't
+// one of its test keys (409 test_tenant_key).
+var ErrTestTenantKey = errors.New("apiclient: a test account takes only its test keys")
+
 // IsReauthRequired reports whether err is the API's 403 reauth_required:
 // the change needs a recent sign-in. It reads ErrReauthRequired, and a
 // refusal from the generic request path, which keeps the API's body in
@@ -88,12 +96,18 @@ func (c *Client) ApproveDeviceBearer(ctx context.Context, bearer, userCode, labe
 		return ErrDeviceCodeUnknown
 	default:
 		body, _ := io.ReadAll(io.LimitReader(resp.Body, 1024))
-		if resp.StatusCode == http.StatusForbidden {
-			var refusal struct {
-				Error string `json:"error"`
-			}
-			if json.Unmarshal(body, &refusal) == nil && refusal.Error == "reauth_required" {
+		var refusal struct {
+			Error string `json:"error"`
+		}
+		if json.Unmarshal(body, &refusal) == nil {
+			// KIFF's refusals the page says in words; anything else it can only call a failure.
+			switch {
+			case resp.StatusCode == http.StatusForbidden && refusal.Error == "reauth_required":
 				return ErrReauthRequired
+			case resp.StatusCode == http.StatusForbidden && refusal.Error == "proof_test_key":
+				return ErrProofTestKey
+			case resp.StatusCode == http.StatusConflict && refusal.Error == "test_tenant_key":
+				return ErrTestTenantKey
 			}
 		}
 		return fmt.Errorf("apiclient: device approve unexpected status %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))

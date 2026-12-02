@@ -106,16 +106,6 @@ func WithDomainsDecisionsReader(r proposals.Reader) DomainsOption {
 	return func(h *DomainsHandler) { h.decisions = r }
 }
 
-// WithDomainsAgentsLookback overrides the observation window for the
-// agents section (default 30 days).
-func WithDomainsAgentsLookback(d time.Duration) DomainsOption {
-	return func(h *DomainsHandler) {
-		if d > 0 {
-			h.agentsLookback = d
-		}
-	}
-}
-
 // WithDomainsGatewayOwners reads who connected each gateway tool, so a
 // connector key removes only the tools it connected.
 func WithDomainsGatewayOwners(o GatewayToolOwners) DomainsOption {
@@ -131,15 +121,6 @@ func WithDomainsRuntimeResetter(r RuntimeResetter) DomainsOption {
 	return func(h *DomainsHandler) {
 		if r != nil {
 			h.runtimes = r
-		}
-	}
-}
-
-// WithDomainsMaxBytes overrides the create-domain YAML body cap.
-func WithDomainsMaxBytes(n int64) DomainsOption {
-	return func(h *DomainsHandler) {
-		if n > 0 {
-			h.maxYAMLBytes = n
 		}
 	}
 }
@@ -1041,21 +1022,6 @@ func agentIdentity(row proposals.DecisionRow) (id, kind string) {
 	}
 	return "", ""
 }
-
-// managementRole is the role a caller must carry to author a
-// tenant's governing domain contract — create, update, or delete a
-// domain; upload YAML; activate a draft; apply a template. The auth
-// middleware grants it to session identities (the dashboard owner,
-// see auth.sessionOwnerRoles) but never to API keys: a key minter
-// chooses the key's role set explicitly.
-//
-// This is the separation the whole product rests on. A runtime
-// decide credential proposes actions *against* a domain; it must
-// not be able to rewrite the very contract that governs it.
-// Authoring is an owner action, decide is a runtime action — the
-// role gate keeps them on opposite sides of the line even though
-// both authenticate to the same /v1/me surface.
-const managementRole = "tenant_owner"
 
 // requireManagement enforces that the identity may author domain
 // contracts. Callers invoke it after the tenant/auth check has

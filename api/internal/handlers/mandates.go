@@ -282,7 +282,7 @@ func (h *MandatesHandler) counted(r *http.Request, tenantID string, profiles map
 			continue
 		}
 		lines := []string{}
-		words, _ := profile.RenderVersion(p, profile.WordsVersion2)
+		words, _ := profile.RenderVersion(p, profile.WordsVersion2, "")
 		for _, l := range words.Lines {
 			if l.Op == action || l.Op == "" {
 				lines = append(lines, l.Text)
@@ -570,6 +570,9 @@ func purchaseBody(p *mandate.PurchaseRule) *mandatePurchaseBody {
 	if r := p.PriceRule; r != nil {
 		out.PriceRule = &mandatePriceRuleBody{UpTo: r.UpTo, For: r.For}
 	}
+	if a := p.DeliverTo; a != nil {
+		out.DeliverTo = &contract.CardAddress{Name: a.Name, Line1: a.Line1, Line2: a.Line2, PostalCode: a.PostalCode, City: a.City, Region: a.Region, Country: a.Country}
+	}
 	return out
 }
 
@@ -582,6 +585,11 @@ func purchaseRule(b *mandatePurchaseBody) *mandate.PurchaseRule {
 		PerHour: b.PerHour, PerDayCount: b.PerDayCount, Categories: b.Categories}
 	if r := b.PriceRule; r != nil {
 		out.PriceRule = &mandate.PurchasePriceRule{UpTo: r.UpTo, For: r.For}
+	}
+	if a := b.DeliverTo; a != nil {
+		t := strings.TrimSpace
+		out.DeliverTo = &mandate.DeliveryAddress{Name: t(a.Name), Line1: t(a.Line1), Line2: t(a.Line2), PostalCode: t(a.PostalCode), City: t(a.City),
+			Region: t(a.Region), Country: strings.ToUpper(t(a.Country))}
 	}
 	return out
 }
@@ -1324,7 +1332,7 @@ func (h *MandatesHandler) agentCard(w http.ResponseWriter, r *http.Request) {
 	if other == id.AgentID {
 		other = ""
 	}
-	if other != "" && !slices.Contains(id.Roles, auth.RoleSetupReader) {
+	if other != "" && !auth.IsSetup(id) {
 		writeJSON(w, http.StatusForbidden, map[string]string{"error": "only Setup's key can read another agent's Card"})
 		return
 	}

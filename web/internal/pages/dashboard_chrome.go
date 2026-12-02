@@ -23,13 +23,6 @@ func chromeFrom(displayName, email string, me *apiclient.Me) components.Dashboar
 	return components.NewDashboardChrome(displayName, email, tenantLabel(me))
 }
 
-// chromeWith builds the chrome from an explicit tenant label, for
-// views (like Studio) that carry the tenant slug directly rather
-// than a *Me.
-func chromeWith(displayName, email, tenant string) components.DashboardChrome {
-	return components.NewDashboardChrome(displayName, email, tenant)
-}
-
 // chromeWithDomain is chromeWith plus a domain in focus, for the Build
 // (Studio) surface which carries the tenant slug directly but, when
 // editing a selected domain, must keep the domain-scoped spine

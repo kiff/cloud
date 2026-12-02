@@ -41,10 +41,30 @@ func TestAPurchaseRuleIsOnlyOneKIFFCanKeep(t *testing.T) {
 			r.PriceRule = &mandate.PurchasePriceRule{}
 			return r
 		}()),
+		"an address with no street": buying(func() mandate.PurchaseRule {
+			r := within
+			r.DeliverTo = &mandate.DeliveryAddress{PostalCode: "69003", City: "Lyon", Country: "FR"}
+			return r
+		}()),
+		"an address with an invisible character": buying(func() mandate.PurchaseRule {
+			r := within
+			r.DeliverTo = &mandate.DeliveryAddress{Line1: "12 rue des\u200bLilas", PostalCode: "69003", City: "Lyon", Country: "FR"}
+			return r
+		}()),
+		"an address's country by name": buying(func() mandate.PurchaseRule {
+			r := within
+			r.DeliverTo = &mandate.DeliveryAddress{Line1: "12 rue des Lilas", PostalCode: "69003", City: "Lyon", Country: "France"}
+			return r
+		}()),
 	} {
 		if err := mandate.ValidatePurchaseForTest("buy", g); !errors.Is(err, mandate.ErrInvalidMandate) {
 			t.Errorf("%s: %v", name, err)
 		}
+	}
+	addressed := within
+	addressed.DeliverTo = &mandate.DeliveryAddress{Name: "Acme SAS", Line1: "12 rue des Lilas", PostalCode: "69003", City: "Lyon", Country: "FR"}
+	if err := mandate.ValidatePurchaseForTest("buy", buying(addressed)); err != nil {
+		t.Fatalf("a whole address: %v", err)
 	}
 }
 
@@ -65,8 +85,13 @@ func TestLooseningAPurchaseRuleWidensTheCard(t *testing.T) {
 		word string
 	}{
 		"asking turned into within limits": {&within, "without asking you"},
-		"a day raised":                     {func() *mandate.PurchaseRule { r := ask; r.PerDay = 30000; return &r }(), "a day"},
-		"a count removed":                  {func() *mandate.PurchaseRule { r := ask; r.PerHour = 0; return &r }(), "purchases an hour"},
+		"an address added": {func() *mandate.PurchaseRule {
+			r := ask
+			r.DeliverTo = &mandate.DeliveryAddress{Line1: "1 Other Street", PostalCode: "75001", City: "Paris", Country: "FR"}
+			return &r
+		}(), "to a new address"},
+		"a day raised":    {func() *mandate.PurchaseRule { r := ask; r.PerDay = 30000; return &r }(), "a day"},
+		"a count removed": {func() *mandate.PurchaseRule { r := ask; r.PerHour = 0; return &r }(), "purchases an hour"},
 		"a category added": {func() *mandate.PurchaseRule {
 			r := ask
 			r.Categories = append([]string{"book_stores"}, r.Categories...)

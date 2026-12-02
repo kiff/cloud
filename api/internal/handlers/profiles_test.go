@@ -160,6 +160,61 @@ func TestProfileWordsAndApproval(t *testing.T) {
 			t.Errorf("%s: %d %v; want %s", name, code, out, c.reason)
 		}
 	}
+	// Words in the owner's language: ?lang= answers them, the language inside
+	// the words, and the approval signs which language it showed (words_lang),
+	// checked against exactly those words. A language KIFF has no words in is
+	// refused, never answered or checked as English.
+	var wantFr, wantFr2 map[string]any
+	goldenFr, _ := os.ReadFile("../profile/testdata/valid/lang/fr/stripe-refunds.expected.json")
+	_ = json.Unmarshal(goldenFr, &wantFr)
+	goldenFr2, _ := os.ReadFile("../profile/testdata/valid/lang/fr/v2/stripe-refunds.expected.json")
+	_ = json.Unmarshal(goldenFr2, &wantFr2)
+	person := auth.Identity{Tenant: "t1", Subject: "carol", Method: auth.MethodSession}
+	if code, out := post(person, "/v1/profiles/words?lang=fr", prof); code != http.StatusOK || out["words_sha256"] != wantFr["words_sha256"] ||
+		out["words"].(map[string]any)["lang"] != "fr" || out["profile_sha256"] != want["profile_sha256"] {
+		t.Fatalf("French words: %d %v", code, out)
+	}
+	if code, out := post(person, "/v1/profiles/words?v=2&lang=fr", prof); code != http.StatusOK || out["words_sha256"] != wantFr2["words_sha256"] {
+		t.Fatalf("French v2 words: %d %v", code, out)
+	}
+	if code, out := post(person, "/v1/profiles/words?lang=en", prof); code != http.StatusOK || out["words_sha256"] != want["words_sha256"] {
+		t.Fatalf("en is English: %d %v", code, out)
+	}
+	if code, out := post(person, "/v1/profiles/words?lang=xx", prof); code != http.StatusBadRequest || out["error"] != "invalid_request" {
+		t.Fatalf("an unknown language: %d %v", code, out)
+	}
+	approveLang := func(wordsSHA, lang string) []byte {
+		b, _ := json.Marshal(map[string]any{"tools": []string{"create_refund"},
+			"kiff_profile": map[string]string{"profile_sha256": want["profile_sha256"].(string), "words_sha256": wordsSHA, "words_lang": lang}})
+		return b
+	}
+	for name, c := range map[string]struct {
+		body   []byte
+		valid  bool
+		words  any
+		lang   any
+		reason string
+	}{
+		"French words, signed as French":        {approveLang(wantFr["words_sha256"].(string), "fr"), true, wantFr["words_sha256"], "fr", ""},
+		"French v2 words, signed as French":     {approveLang(wantFr2["words_sha256"].(string), "fr"), true, wantFr2["words_sha256"], "fr", ""},
+		"English words, signed as en":           {approveLang(want["words_sha256"].(string), "en"), true, want["words_sha256"], nil, ""},
+		"French words, signed with no language": {approveBody(want["profile_sha256"].(string), wantFr["words_sha256"].(string)), false, nil, nil, "words_not_approved"},
+		"English words, signed as French":       {approveLang(want["words_sha256"].(string), "fr"), false, nil, nil, "words_not_approved"},
+		"German words, signed as French":        {approveLang(strings.Repeat("1", 64), "fr"), false, nil, nil, "words_not_approved"},
+		"a language KIFF has no words in":       {approveLang(want["words_sha256"].(string), "xx"), false, nil, nil, "words_lang_unknown"},
+	} {
+		code, out := check(connector, prof, alice, alice, message("t1", uri, c.body, now), c.body)
+		if code != http.StatusOK || out["valid"] != c.valid {
+			t.Errorf("%s: %d %v", name, code, out)
+			continue
+		}
+		if c.valid && (out["words_sha256"] != c.words || out["words_lang"] != c.lang) {
+			t.Errorf("%s: answered %v", name, out)
+		}
+		if !c.valid && out["reason"] != c.reason {
+			t.Errorf("%s: %v; want %s", name, out, c.reason)
+		}
+	}
 	// Only a connector key checks an approval: an agent's key or a person
 	// proposes a profile (its words), never applies one.
 	for name, as := range map[string]auth.Identity{

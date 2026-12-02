@@ -49,6 +49,10 @@ func newAccessWorld(t *testing.T) *accessWorld {
 			t.Fatal(err)
 		}
 	}
+	// The account's Setup (Coach), on the agent id every app gives it.
+	if err := agentStore.Create(ctx, agents.Agent{TenantID: "t1", ID: auth.SetupAgentID, Kind: agents.KindTaf, CreatedAt: time.Now(), CreatedBy: "ada"}); err != nil {
+		t.Fatal(err)
+	}
 	store := access.NewMemoryStore()
 	mux := http.NewServeMux()
 	ah := handlers.NewAccessHandler(store, members, agentStore, nil)
@@ -207,14 +211,14 @@ func TestSetupIsForAdminsByDefault(t *testing.T) {
 	w := newAccessWorld(t)
 	ctx := context.Background()
 	agentStore := agents.NewMemoryStore()
-	for _, id := range []string{"refunds", "coach"} {
+	for _, id := range []string{"refunds", "setup"} {
 		if err := agentStore.Create(ctx, agents.Agent{TenantID: "t1", ID: id, Kind: agents.KindTaf, CreatedAt: time.Now()}); err != nil {
 			t.Fatal(err)
 		}
 	}
 	keys := auth.NewMemoryAPIKeyStore()
 	if err := keys.Insert(ctx, auth.APIKeyRecord{ID: "k-coach", Tenant: "t1", Subject: "ada", Roles: []string{auth.RoleSetupReader},
-		AgentID: "coach", KeyHash: [32]byte{1}, CreatedAt: time.Now()}); err != nil {
+		AgentID: "setup", KeyHash: [32]byte{1}, CreatedAt: time.Now()}); err != nil {
 		t.Fatal(err)
 	}
 	mux := http.NewServeMux()
@@ -228,17 +232,17 @@ func TestSetupIsForAdminsByDefault(t *testing.T) {
 		}
 		return out["use"] == true
 	}
-	if !ask("coach", "ada") || !ask("coach", "ed") || ask("coach", "ana") || ask("refunds", "ada") {
+	if !ask("setup", "ada") || !ask("setup", "ed") || ask("setup", "ana") || ask("refunds", "ada") {
 		t.Errorf("Setup for an admin and an editor, not an approver; another taf for neither")
 	}
-	if err := w.store.AddGrant(ctx, access.Grant{TenantID: "t1", Agent: "coach", Subject: "ana"}); err != nil {
+	if err := w.store.AddGrant(ctx, access.Grant{TenantID: "t1", Agent: "setup", Subject: "ana"}); err != nil {
 		t.Fatal(err)
 	}
-	if !ask("coach", "ana") {
+	if !ask("setup", "ana") {
 		t.Errorf("Setup shared with Ana")
 	}
 	_, mine := w.do(person("ada", membership.RoleAdmin), http.MethodGet, "/v1/me/access", nil)
-	if coach := mine["agents"].(map[string]any)["coach"].(map[string]any); coach["use"] != true {
+	if coach := mine["agents"].(map[string]any)["setup"].(map[string]any); coach["use"] != true {
 		t.Errorf("Ada's own list: %v", coach)
 	}
 }
@@ -524,7 +528,7 @@ func TestSharesSayWhatTheyMean(t *testing.T) {
 // agent's key, and every person, never sees it.
 func TestCoachsKeyAsksWhetherThePersonManagesCards(t *testing.T) {
 	w := newAccessWorld(t)
-	coach := auth.Identity{Subject: "key-c", Tenant: "t1", Method: auth.MethodAPIKey, APIKey: true, AgentID: "refunds", Roles: []string{auth.RoleSetupReader}}
+	coach := auth.Identity{Subject: "key-c", Tenant: "t1", Method: auth.MethodAPIKey, APIKey: true, AgentID: auth.SetupAgentID, Roles: []string{auth.RoleSetupReader}}
 	for subject, want := range map[string]bool{"ada": true, "ed": true, "maria": false, "paul": false, "nobody": false} {
 		code, out := w.do(coach, http.MethodPost, "/v1/me/access", map[string]string{"subject": subject})
 		if code != http.StatusOK || out["cards_manage"] != want {
@@ -534,5 +538,10 @@ func TestCoachsKeyAsksWhetherThePersonManagesCards(t *testing.T) {
 	other := auth.Identity{Subject: "key-1", Tenant: "t1", Method: auth.MethodAPIKey, APIKey: true, AgentID: "refunds", Roles: []string{"gateway_agent"}}
 	if _, out := w.do(other, http.MethodPost, "/v1/me/access", map[string]string{"subject": "ada"}); out["cards_manage"] != nil {
 		t.Errorf("another agent's key saw cards_manage: %v", out)
+	}
+	// A taf's key that carries Setup's role anyway (a taf with no app, minted before 2 Dec) is a taf's: it never sees it.
+	noApp := auth.Identity{Subject: "key-2", Tenant: "t1", Method: auth.MethodAPIKey, APIKey: true, AgentID: "refunds", Roles: []string{auth.RoleSetupReader}}
+	if _, out := w.do(noApp, http.MethodPost, "/v1/me/access", map[string]string{"subject": "ada"}); out["cards_manage"] != nil {
+		t.Errorf("a taf's key with Setup's role saw cards_manage: %v", out)
 	}
 }
