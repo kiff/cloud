@@ -3,6 +3,7 @@ package billing_test
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -36,6 +37,17 @@ func packEvent(id, typ, tenantID, pack, payment, status string) billing.Event {
 	o.Created = time.Date(2026, 10, 20, 9, 0, 0, 0, time.UTC).Unix()
 	o.Metadata = map[string]string{billing.MetaTenant: tenantID, billing.MetaPack: pack}
 	return e
+}
+
+// fakeLines are the price IDs each checkout session sold, by session ID; a
+// session it doesn't know can't be read.
+type fakeLines map[string][]string
+
+func (f fakeLines) CheckoutLines(_ context.Context, session string) ([]string, error) {
+	if ids, ok := f[session]; ok {
+		return ids, nil
+	}
+	return nil, errors.New("no such session")
 }
 
 // heard records the alerts a processor sends.
@@ -168,8 +180,44 @@ func TestCreditPackPaidThroughStripe(t *testing.T) {
 
 	ledger = packs.NewMemory()
 	told := &heard{}
+	pinned := billing.PackPrices{"price_c500": "credits-500", "price_c1500": "credits-1500", "price_c5000": "credits-5000"}
+	lines := fakeLines{"cs_evt_c": {"price_c1500"}, "cs_evt_c2": {"price_c1500"}, "cs_evt_dp": {"price_c5000"}}
 	p = billing.NewProcessor(billing.NewMemoryStore(), store, nil).WithPacks(ledger, catalog(t)).WithCredits(ledger).
-		WithRequestAlerts(ledger, told).WithClock(func() time.Time { return now })
+		WithPackPrices(pinned, lines).WithRequestAlerts(ledger, told).WithClock(func() time.Time { return now })
+	// sold is a paid session for pack, at the table's amount in euros.
+	sold := func(id, pack, payment string, amount int64) billing.Event {
+		e := packEvent(id, "checkout.session.completed", tt.ID, pack, payment, "paid")
+		e.Data.Object.AmountTotal, e.Data.Object.Currency = amount, "eur"
+		return e
+	}
+	// A session not at the pinned price, or not at the table's amount: support's, nothing granted.
+	lines["cs_evt_moved"] = []string{"price_moved"}
+	lines["cs_evt_two"] = []string{"price_c500", "price_c500"}
+	lines["cs_evt_cheap"] = []string{"price_c5000"}
+	lines["cs_evt_cur"] = []string{"price_c5000"}
+	for name, e := range map[string]billing.Event{
+		"a moved lookup key": sold("evt_moved", "credits-5000", "pi_moved", 8499),
+		"two lines":          sold("evt_two", "credits-500", "pi_two", 1149),
+		"a lower amount":     sold("evt_cheap", "credits-5000", "pi_cheap", 100),
+		"another currency": func() billing.Event {
+			e := sold("evt_cur", "credits-5000", "pi_cur", 8499)
+			e.Data.Object.Currency = "usd"
+			return e
+		}(),
+		"no lines read for it": sold("evt_unknown", "credits-500", "pi_unknown", 1149),
+	} {
+		res, err := p.Process(ctx, e)
+		if name == "no lines read for it" {
+			// Stripe couldn't say what it sold: an error, so the event comes again.
+			if err == nil || credits(ledger) != 0 {
+				t.Fatalf("%s: %+v %v", name, res, err)
+			}
+			continue
+		}
+		if err != nil || !res.Unmapped || credits(ledger) != 0 {
+			t.Fatalf("%s: %+v %v, %d left", name, res, err, credits(ledger))
+		}
+	}
 	// A pack of credits only the stores sell, and the First month pack: support's.
 	for _, pack := range []string{"credits-firstmonth"} {
 		if res, err := p.Process(ctx, packEvent("evt_"+pack, "checkout.session.completed", tt.ID, pack, "pi_"+pack, "paid")); err != nil || !res.Unmapped || credits(ledger) != 0 {
@@ -178,7 +226,7 @@ func TestCreditPackPaidThroughStripe(t *testing.T) {
 	}
 	// Paid: 1,500 credits from the table, once, answering the member's request.
 	req, _ := ledger.Ask(ctx, packs.Request{TenantID: tt.ID, AskedBy: "member", Pack: "credits-1500", CreatedAt: now.AddDate(0, 0, -1), ExpiresAt: now.AddDate(0, 0, 9)})
-	paid := packEvent("evt_c", "checkout.session.completed", tt.ID, "credits-1500", "pi_c", "paid")
+	paid := sold("evt_c", "credits-1500", "pi_c", 2999)
 	paid.Data.Object.Metadata[billing.MetaRequest], paid.Data.Object.Metadata[billing.MetaAnsweredBy] = req.ID, "admin"
 	if res, err := p.Process(ctx, paid); err != nil || res.Action != "pack" || res.TenantID != tt.ID || res.Duplicate || credits(ledger) != 1500 {
 		t.Fatalf("paid: %+v %v, %d left", res, err, credits(ledger))
@@ -212,7 +260,7 @@ func TestCreditPackPaidThroughStripe(t *testing.T) {
 	if res, err := p.Process(ctx, lost); err != nil || !strings.Contains(res.Action, "kept") {
 		t.Fatalf("lost first: %+v %v", res, err)
 	}
-	if _, err := p.Process(ctx, packEvent("evt_dp", "checkout.session.completed", tt.ID, "credits-5000", "pi_d", "paid")); err != nil || credits(ledger) != 0 {
+	if _, err := p.Process(ctx, sold("evt_dp", "credits-5000", "pi_d", 8499)); err != nil || credits(ledger) != 0 {
 		t.Fatalf("lost, then paid: %v, %d left", err, credits(ledger))
 	}
 	// Never as tasks.
@@ -374,6 +422,9 @@ type stripeAPI struct {
 	failDelete bool
 	// missing are lookup keys Stripe has no active price for.
 	missing map[string]bool
+	// prices are the active price Stripe has on a lookup key, in full; a key
+	// with none here answers with its ID alone.
+	prices map[string]map[string]any
 }
 
 type stripeCall struct {
@@ -396,6 +447,8 @@ func (s *stripeAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		_, _ = io.WriteString(w, `{"error": {"message": "refused"}}`)
 	case r.URL.Path == "/v1/prices" && s.missing[form.Get("lookup_keys[]")]:
 		_ = json.NewEncoder(w).Encode(map[string]any{"data": []map[string]string{}})
+	case r.URL.Path == "/v1/prices" && s.prices[form.Get("lookup_keys[]")] != nil:
+		_ = json.NewEncoder(w).Encode(map[string]any{"data": []map[string]any{s.prices[form.Get("lookup_keys[]")]}})
 	case r.URL.Path == "/v1/prices":
 		_ = json.NewEncoder(w).Encode(map[string]any{"data": []map[string]string{{"id": "price_" + form.Get("lookup_keys[]")}}})
 	case r.URL.Path == "/v1/checkout/sessions":
@@ -463,7 +516,7 @@ func TestStripeCheckoutsAndTheRetiredTaskPrice(t *testing.T) {
 		t.Fatalf("credited team: %v", f)
 	}
 
-	if _, err := s.CreatePackCheckout(ctx, billing.PackCheckout{TenantID: "t1", Pack: "rayo", PriceKey: "kiff_pack_rayo", RequestID: "pr_1", AnsweredBy: "admin",
+	if _, err := s.CreatePackCheckout(ctx, billing.PackCheckout{TenantID: "t1", Pack: "rayo", PriceID: "price_kiff_pack_rayo", RequestID: "pr_1", AnsweredBy: "admin",
 		SuccessURL: "https://app/ok", CancelURL: "https://app/no"}); err != nil {
 		t.Fatal(err)
 	}
@@ -501,12 +554,16 @@ func TestStripeCheckoutsAndTheRetiredTaskPrice(t *testing.T) {
 	}
 	// Solo on the web (one offering everywhere): its one monthly price, and
 	// nothing else; a plan KIFF doesn't sell opens nothing.
-	if _, err := s.CreateCheckout(ctx, billing.Checkout{TenantID: "t1", Plan: "solo", SuccessURL: "https://app/ok", CancelURL: "https://app/no"}); err != nil {
+	if _, err := s.CreateCheckout(ctx, billing.Checkout{TenantID: "t1", Plan: "solo", PriceID: "price_solo_pinned", SuccessURL: "https://app/ok", CancelURL: "https://app/no"}); err != nil {
 		t.Fatalf("Solo on the web: %v", err)
 	}
-	if f := api.find(http.MethodPost, "/v1/checkout/sessions")[len(api.find(http.MethodPost, "/v1/checkout/sessions"))-1].form; f.Get("line_items[0][price]") != "price_kiff_solo_monthly" ||
+	if f := api.find(http.MethodPost, "/v1/checkout/sessions")[len(api.find(http.MethodPost, "/v1/checkout/sessions"))-1].form; f.Get("line_items[0][price]") != "price_solo_pinned" ||
 		f.Get("line_items[0][quantity]") != "1" || f.Get("line_items[1][price]") != "" || f.Get("mode") != "subscription" {
 		t.Fatalf("Solo's checkout: %v", f)
+	}
+	// Solo with no pinned price opens nothing.
+	if _, err := s.CreateCheckout(ctx, billing.Checkout{TenantID: "t1", Plan: "solo", SuccessURL: "https://app/ok", CancelURL: "https://app/no"}); err == nil {
+		t.Fatal("Solo was opened with no pinned price")
 	}
 	if _, err := s.CreateCheckout(ctx, billing.Checkout{TenantID: "t1", Plan: "solo_free", SuccessURL: "https://app/ok", CancelURL: "https://app/no"}); err == nil {
 		t.Fatal("a plan KIFF doesn't sell was opened")
@@ -545,5 +602,62 @@ func TestSeatsAreSetWhenTheTaskOverageCantBeDropped(t *testing.T) {
 	}
 	if got := api.find(http.MethodPost, "/v1/subscription_items/si_team"); len(got) != 1 || got[0].form.Get("quantity") != "4" {
 		t.Fatalf("seats: %+v", api.calls)
+	}
+}
+
+// The prices kiff.dev sells at are pinned at boot only as KIFF sells them: a
+// pack's lookup key's one active price, one-time, at exactly the pack table's
+// amount and currency, VAT included; Solo's three monthly, VAT included. Any
+// other is left out, so it's never sold or granted on the web.
+func TestWebPricesArePinnedOnlyAsKIFFSellsThem(t *testing.T) {
+	ctx := context.Background()
+	oneTime := func(id string, amount int, currency, tax string) map[string]any {
+		return map[string]any{"id": id, "type": "one_time", "unit_amount": amount, "currency": currency, "tax_behavior": tax}
+	}
+	monthly := func(id, tax, interval string) map[string]any {
+		return map[string]any{"id": id, "type": "recurring", "unit_amount": 1249, "currency": "eur", "tax_behavior": tax,
+			"recurring": map[string]any{"interval": interval, "interval_count": 1}}
+	}
+	api := &stripeAPI{missing: map[string]bool{"kiff_credits_gone": true}, prices: map[string]map[string]any{
+		"kiff_credits_500":           oneTime("price_500", 1149, "eur", "inclusive"),
+		"kiff_credits_1500":          oneTime("price_1500", 999, "eur", "inclusive"),  // moved to a lower price
+		"kiff_credits_5000":          oneTime("price_5000", 8499, "eur", "exclusive"), // VAT on top
+		"kiff_credits_usd":           oneTime("price_usd", 1149, "usd", "inclusive"),  // another currency
+		"kiff_credits_sub":           monthly("price_sub", "inclusive", "month"),      // not one-time
+		billing.PriceSoloMonthly:     monthly("price_solo", "inclusive", "month"),
+		billing.PriceSoloPlusMonthly: monthly("price_plus", "unspecified", "month"), // VAT not said
+		billing.PriceSoloMaxMonthly:  monthly("price_max", "inclusive", "year"),     // yearly
+	}}
+	srv := httptest.NewServer(api)
+	defer srv.Close()
+	s := billing.NewStripe("sk_test_x", billing.WithAPIBase(srv.URL))
+	pack := func(id, key string, amount int, currency string, once bool) packs.Pack {
+		return packs.Pack{ID: id, Credits: 500, StripePrice: key, Amount: amount, Currency: currency, Once: once}
+	}
+	got, err := s.ResolvePackPrices(ctx, []packs.Pack{
+		pack("credits-500", "kiff_credits_500", 1149, "eur", false),
+		pack("credits-1500", "kiff_credits_1500", 2999, "eur", false),
+		pack("credits-5000", "kiff_credits_5000", 8499, "eur", false),
+		pack("credits-usd", "kiff_credits_usd", 1149, "eur", false),
+		pack("credits-sub", "kiff_credits_sub", 1249, "eur", false),
+		pack("credits-gone", "kiff_credits_gone", 100, "eur", false),
+		pack("credits-noamount", "kiff_credits_500", 0, "", false),
+		pack("credits-once", "kiff_credits_500", 1149, "eur", true),
+		pack("credits-app", "", 1149, "eur", false),
+	})
+	if err == nil || len(got) != 1 || got["price_500"] != "credits-500" {
+		t.Fatalf("packs: %v %v", got, err)
+	}
+	tiers, err := s.ResolveTierPrices(ctx)
+	if err == nil || len(tiers) != 1 || tiers["price_solo"] != tenant.TierSolo {
+		t.Fatalf("solo: %v %v", tiers, err)
+	}
+	if id, ok := tiers.IDFor("solo"); !ok || id != "price_solo" {
+		t.Fatalf("solo's id: %q %v", id, ok)
+	}
+	for _, plan := range []string{"solo_plus", "solo_max", "team", ""} {
+		if _, ok := tiers.IDFor(plan); ok {
+			t.Fatalf("%s pinned", plan)
+		}
 	}
 }

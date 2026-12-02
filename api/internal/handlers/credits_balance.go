@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/kiff/cloud/api/internal/billing"
 	"log/slog"
 	"net/http"
 	"slices"
@@ -90,6 +91,14 @@ type webBuy struct {
 	Packs []string `json:"packs"`
 }
 
+// WithWebPrices offers on the web (can_buy.web) only what kiff.dev's checkout
+// sells: Solo at a tier, and a pack, whose price was pinned at boot. Nil:
+// nothing is offered on the web.
+func (h *CreditsHandler) WithWebPrices(solo billing.TierPrices, packs billing.PackPrices) *CreditsHandler {
+	h.webSolo, h.webPacks = solo, packs
+	return h
+}
+
 // WithTiers offers Solo's heavier tiers while on says the solo_tiers switch
 // is on (can_buy.tiers). Nil, or off: never.
 func (h *CreditsHandler) WithTiers(on func(ctx context.Context) bool) *CreditsHandler {
@@ -171,12 +180,15 @@ func (h *CreditsHandler) view(id auth.Identity, t tenant.Tenant, b meter.Balance
 		// kiff.dev's checkout, by its own rules (billing_checkout.go): a plan
 		// only where no store and no Stripe subscription bills one.
 		if tenant.BillingSourceOf(t) == tenant.BillingNone {
-			v.CanBuy.Web.Solo = b.Kind == meter.BalanceNone
-			v.CanBuy.Web.Tiers = tiers && (b.Kind == meter.BalanceNone || b.Kind == meter.BalanceSolo)
+			_, solo := h.webSolo.IDFor("solo")
+			_, plus := h.webSolo.IDFor("solo_plus")
+			_, max := h.webSolo.IDFor("solo_max")
+			v.CanBuy.Web.Solo = solo && b.Kind == meter.BalanceNone
+			v.CanBuy.Web.Tiers = tiers && plus && max && (b.Kind == meter.BalanceNone || b.Kind == meter.BalanceSolo)
 		}
 		if b.Kind == meter.BalanceSolo {
 			for _, p := range h.catalog.CreditPacks() {
-				if p.StripePrice != "" && !p.Once {
+				if _, pinned := h.webPacks.IDFor(p.ID); pinned && p.StripePrice != "" && !p.Once {
 					v.CanBuy.Web.Packs = append(v.CanBuy.Web.Packs, p.ID)
 				}
 			}

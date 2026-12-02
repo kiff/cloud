@@ -12,6 +12,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/kiff/cloud/api/internal/packs"
 	"github.com/kiff/cloud/api/internal/tenant"
 )
 
@@ -182,6 +183,36 @@ func (s *Stripe) Price(ctx context.Context, lookupKey string) (string, error) {
 	return out.Data[0].ID, nil
 }
 
+// priceInfo is what KIFF checks of a price before it pins it: its ID, amount,
+// currency, whether VAT is inside the amount, and one-time or monthly.
+type priceInfo struct {
+	ID          string `json:"id"`
+	UnitAmount  int64  `json:"unit_amount"`
+	Currency    string `json:"currency"`
+	TaxBehavior string `json:"tax_behavior"`
+	Type        string `json:"type"`
+	Recurring   *struct {
+		Interval      string `json:"interval"`
+		IntervalCount int    `json:"interval_count"`
+	} `json:"recurring"`
+}
+
+// priceOf reads the one active price on a lookup key, as it is now (never
+// from the cache, which holds IDs only).
+func (s *Stripe) priceOf(ctx context.Context, lookupKey string) (priceInfo, error) {
+	var out struct {
+		Data []priceInfo `json:"data"`
+	}
+	form := url.Values{"lookup_keys[]": {lookupKey}, "active": {"true"}}
+	if err := s.call(ctx, http.MethodGet, "/v1/prices", form, &out); err != nil {
+		return priceInfo{}, err
+	}
+	if len(out.Data) != 1 || out.Data[0].ID == "" {
+		return priceInfo{}, fmt.Errorf("stripe: no active price %s: run the catalog script", lookupKey)
+	}
+	return out.Data[0], nil
+}
+
 // Checkout is a checkout for one account.
 type Checkout struct {
 	TenantID string
@@ -191,6 +222,10 @@ type Checkout struct {
 	// Plan is "team" (Company), or Solo at a tier on the web: "solo",
 	// "solo_plus" or "solo_max" (WebPlanPrice).
 	Plan string
+	// PriceID is Solo's price at that tier as KIFF pinned it at boot
+	// (TierPrices.IDFor): a Solo checkout is opened on it alone, never on
+	// whatever price the lookup key holds now.
+	PriceID string
 	// Seats is Team's people who run things; at least one.
 	Seats int
 	// TrialEnd starts the subscription billed from then: only for the App
@@ -215,13 +250,19 @@ func (s *Stripe) CreateCheckout(ctx context.Context, c Checkout) (string, error)
 		quantity int
 	}
 	var items []lineItem
-	if key, ok := WebPlanPrice(c.Plan); ok {
-		// Solo at a tier: its one monthly price, quantity one, and no overage
-		// (Solo's credits past the included ones come from packs). No trial.
+	pinned := ""
+	if _, ok := WebPlanPrice(c.Plan); ok {
+		// Solo at a tier: its one pinned monthly price, quantity one, and no
+		// overage (Solo's credits past the included ones come from packs). No
+		// trial.
 		if !c.TrialEnd.IsZero() || c.AppleCredit {
 			return "", fmt.Errorf("stripe: a solo tier is billed from its first day")
 		}
-		items = []lineItem{{key, 1}}
+		if c.PriceID == "" {
+			return "", fmt.Errorf("stripe: %s has no pinned price", c.Plan)
+		}
+		pinned = c.PriceID
+		items = []lineItem{{"", 1}}
 	} else if c.Plan == "team" {
 		items = []lineItem{{PriceTeamMonthly, max(c.Seats, tenant.TeamMinSeats)}, {PriceActionOverage, 0}, {PriceCreditOverage, 0}}
 	} else {
@@ -229,9 +270,12 @@ func (s *Stripe) CreateCheckout(ctx context.Context, c Checkout) (string, error)
 	}
 	form := url.Values{}
 	for i, item := range items {
-		id, err := s.Price(ctx, item.key)
-		if err != nil {
-			return "", err
+		id := pinned
+		if item.key != "" {
+			var err error
+			if id, err = s.Price(ctx, item.key); err != nil {
+				return "", err
+			}
 		}
 		form.Set(fmt.Sprintf("line_items[%d][price]", i), id)
 		if item.quantity > 0 {
@@ -302,9 +346,10 @@ type PackCheckout struct {
 	// CustomerID is the account's Stripe customer, once it has one; else
 	// Stripe makes one, from Email.
 	CustomerID, Email string
-	// Pack is the pack's id in the table, and PriceKey its one-time
-	// price's lookup key.
-	Pack, PriceKey string
+	// Pack is the pack's id in the table, and PriceID its one-time price as
+	// KIFF pinned it at boot (PackPrices.IDFor): never whatever price the
+	// pack's lookup key holds now.
+	Pack, PriceID string
 	// RequestID is the member's request this pack answers, and AnsweredBy
 	// who is buying it; both "" when it answers none.
 	RequestID, AnsweredBy string
@@ -317,13 +362,10 @@ type PackCheckout struct {
 // the pack, so the completed payment records the pack (Processor), and a
 // refund finds it.
 func (s *Stripe) CreatePackCheckout(ctx context.Context, c PackCheckout) (string, error) {
-	if c.TenantID == "" || c.Pack == "" || c.PriceKey == "" {
-		return "", fmt.Errorf("stripe: a pack checkout needs its account and pack")
+	if c.TenantID == "" || c.Pack == "" || c.PriceID == "" {
+		return "", fmt.Errorf("stripe: a pack checkout needs its account, pack and pinned price")
 	}
-	price, err := s.Price(ctx, c.PriceKey)
-	if err != nil {
-		return "", err
-	}
+	price := c.PriceID
 	form := url.Values{}
 	form.Set("mode", "payment")
 	form.Set("line_items[0][price]", price)
@@ -508,20 +550,113 @@ func (s Subscription) TierItem() (SubscriptionItem, tenant.SoloTier, bool) {
 // them again.
 type TierPrices map[string]tenant.SoloTier
 
-// ResolveTierPrices reads Solo's three prices' IDs. A tier with no active
-// price is left out, so it's never granted on the web.
+// ResolveTierPrices reads Solo's three prices' IDs: each active, monthly,
+// with VAT inside the amount (KIFF's prices are VAT included). A tier whose
+// price isn't so is left out, so it's never sold or granted on the web.
 func (s *Stripe) ResolveTierPrices(ctx context.Context) (TierPrices, error) {
 	out := TierPrices{}
 	var errs []error
 	for key, tier := range map[string]tenant.SoloTier{PriceSoloMonthly: tenant.TierSolo, PriceSoloPlusMonthly: tenant.TierPlus, PriceSoloMaxMonthly: tenant.TierMax} {
-		id, err := s.Price(ctx, key)
+		p, err := s.priceOf(ctx, key)
 		if err != nil {
 			errs = append(errs, err)
 			continue
 		}
-		out[id] = tier
+		if p.Type != "recurring" || p.Recurring == nil || p.Recurring.Interval != "month" || p.Recurring.IntervalCount != 1 || p.TaxBehavior != "inclusive" {
+			errs = append(errs, fmt.Errorf("stripe: %s (%s) isn't monthly with VAT included: not pinned", key, p.ID))
+			continue
+		}
+		out[p.ID] = tier
 	}
 	return out, errors.Join(errs...)
+}
+
+// IDFor is the pinned price ID of Solo at the tier a web plan names
+// ("solo", "solo_plus", "solo_max"); false when that price isn't pinned.
+func (p TierPrices) IDFor(plan string) (string, bool) {
+	want := map[string]tenant.SoloTier{"solo": tenant.TierSolo, "solo_plus": tenant.TierPlus, "solo_max": tenant.TierMax}[plan]
+	if want == "" {
+		return "", false
+	}
+	for id, tier := range p {
+		if tier == want {
+			return id, true
+		}
+	}
+	return "", false
+}
+
+// PackPrices are the one-time prices of the packs kiff.dev sells as Stripe has
+// them for the catalog's lookup keys, price ID → pack ID, resolved once at
+// boot and kept: a pack's checkout is opened, and its payment granted, only on
+// these. A deliberate price change is a restart.
+type PackPrices map[string]string
+
+// IDFor is the pinned price ID of pack; false when it isn't pinned.
+func (p PackPrices) IDFor(pack string) (string, bool) {
+	for id, name := range p {
+		if name == pack {
+			return id, true
+		}
+	}
+	return "", false
+}
+
+// ResolvePackPrices pins each pack kiff.dev sells (a Stripe price, an amount
+// and currency in the table, and not sold once per account): its lookup key's
+// one active price, one-time, at exactly the table's amount and currency, with
+// VAT inside the amount. Any other pack is left out, so it's never sold or
+// granted on the web.
+func (s *Stripe) ResolvePackPrices(ctx context.Context, sold []packs.Pack) (PackPrices, error) {
+	out := PackPrices{}
+	var errs []error
+	for _, pack := range sold {
+		if pack.StripePrice == "" || pack.Once {
+			continue
+		}
+		if pack.Amount <= 0 || pack.Currency == "" {
+			errs = append(errs, fmt.Errorf("stripe: pack %s has no amount and currency in the table: not pinned", pack.ID))
+			continue
+		}
+		p, err := s.priceOf(ctx, pack.StripePrice)
+		if err != nil {
+			errs = append(errs, err)
+			continue
+		}
+		if p.Type != "one_time" || p.UnitAmount != int64(pack.Amount) || !strings.EqualFold(p.Currency, pack.Currency) || p.TaxBehavior != "inclusive" {
+			errs = append(errs, fmt.Errorf("stripe: %s (%s) is %s %d %s, %s; the table says one_time %d %s, inclusive: not pinned",
+				pack.StripePrice, p.ID, p.Type, p.UnitAmount, p.Currency, p.TaxBehavior, pack.Amount, pack.Currency))
+			continue
+		}
+		out[p.ID] = pack.ID
+	}
+	return out, errors.Join(errs...)
+}
+
+// CheckoutLines reads the price IDs a checkout session sold.
+func (s *Stripe) CheckoutLines(ctx context.Context, sessionID string) ([]string, error) {
+	if sessionID == "" {
+		return nil, fmt.Errorf("stripe: checkout lines: no session")
+	}
+	var out struct {
+		Data []struct {
+			Price struct {
+				ID string `json:"id"`
+			} `json:"price"`
+		} `json:"data"`
+		HasMore bool `json:"has_more"`
+	}
+	if err := s.call(ctx, http.MethodGet, "/v1/checkout/sessions/"+url.PathEscape(sessionID)+"/line_items", url.Values{"limit": {"10"}}, &out); err != nil {
+		return nil, err
+	}
+	if out.HasMore {
+		return nil, fmt.Errorf("stripe: checkout lines: more than 10 on %s", sessionID)
+	}
+	ids := make([]string, 0, len(out.Data))
+	for _, l := range out.Data {
+		ids = append(ids, l.Price.ID)
+	}
+	return ids, nil
 }
 
 // CancelSubscription ends subscription id now, with nothing prorated. It's

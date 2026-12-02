@@ -3,6 +3,7 @@ package handlers
 import (
 	"context"
 	"encoding/json"
+	"github.com/kiff/cloud/api/internal/billing"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -118,7 +119,8 @@ func newCreditsRigOn(t *testing.T, meta map[string]any) *creditsRig {
 		t.Fatal(err)
 	}
 	NewCreditsHandler(r.tenants, r.ledger, slog.Default()).WithClock(func() time.Time { return r.now }).WithAgentNames(names).
-		WithCreditPacks(r.packs).WithCatalog(catalog).WithRequests(r.packs, r.alerts).Register(r.mux)
+		WithCreditPacks(r.packs).WithCatalog(catalog).WithRequests(r.packs, r.alerts).
+		WithWebPrices(billing.TierPrices{"price_solo": tenant.TierSolo}, billing.PackPrices{"price_c_web": "c-web"}).Register(r.mux)
 	return r
 }
 

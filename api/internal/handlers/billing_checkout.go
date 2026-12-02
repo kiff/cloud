@@ -65,6 +65,20 @@ type BillingCheckoutHandler struct {
 	// tiersOn says the solo_tiers switch is on. Nil: Solo Plus and Solo Max
 	// aren't sold here (WithTiers).
 	tiersOn func(ctx context.Context) bool
+	// soloPrices and packPrices are the prices pinned at boot (WithPrices): a
+	// plan or pack is sold here only on its pinned price. Nil: none is.
+	soloPrices billing.TierPrices
+	packPrices billing.PackPrices
+}
+
+// WithPrices sells Solo at a tier, and a pack, only on the price pinned at boot
+// for it (billing.ResolveTierPrices, ResolvePackPrices): one KIFF didn't pin is
+// refused before any checkout opens, so nobody pays for what isn't granted.
+func (h *BillingCheckoutHandler) WithPrices(solo billing.TierPrices, packs billing.PackPrices) *BillingCheckoutHandler {
+	if h != nil {
+		h.soloPrices, h.packPrices = solo, packs
+	}
+	return h
 }
 
 // WithTiers sells Solo Plus and Solo Max while on says the solo_tiers switch
@@ -245,7 +259,14 @@ func (h *BillingCheckoutHandler) soloCheckout(w http.ResponseWriter, r *http.Req
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "already_subscribed", "message": say.CancelFirst})
 		return
 	}
-	c := billing.Checkout{TenantID: t.ID, Plan: plan,
+	price, pinned := h.soloPrices.IDFor(plan)
+	if !pinned {
+		// The price isn't one KIFF pinned at boot: a payment on it would be
+		// refused (billing.Processor), so no checkout opens.
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "plan_not_sold"})
+		return
+	}
+	c := billing.Checkout{TenantID: t.ID, Plan: plan, PriceID: price,
 		SuccessURL: h.appBaseURL + "/dashboard/settings?billing=done", CancelURL: h.appBaseURL + "/dashboard/settings"}
 	c.CustomerID, _ = t.Metadata[billing.MetaStripeCustomerID].(string)
 	url, err := h.stripe.CreateCheckout(r.Context(), c)
@@ -287,7 +308,10 @@ func (h *BillingCheckoutHandler) packCheckout(w http.ResponseWriter, r *http.Req
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "no such pack"})
 		return
 	}
-	if pack.StripePrice == "" {
+	price, pinned := h.packPrices.IDFor(pack.ID)
+	if pack.StripePrice == "" || !pinned {
+		// No Stripe price, or none KIFF pinned at boot at the table's amount:
+		// not sold here.
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "pack_not_sold"})
 		return
 	}
@@ -326,7 +350,7 @@ func (h *BillingCheckoutHandler) packCheckout(w http.ResponseWriter, r *http.Req
 			return
 		}
 	}
-	c := billing.PackCheckout{TenantID: t.ID, Pack: pack.ID, PriceKey: pack.StripePrice, RequestID: requestID, AnsweredBy: id.Subject,
+	c := billing.PackCheckout{TenantID: t.ID, Pack: pack.ID, PriceID: price, RequestID: requestID, AnsweredBy: id.Subject,
 		SuccessURL: h.appBaseURL + "/dashboard/settings?pack=done", CancelURL: h.appBaseURL + "/dashboard/settings"}
 	c.CustomerID, _ = t.Metadata[billing.MetaStripeCustomerID].(string)
 	url, err := h.stripe.CreatePackCheckout(r.Context(), c)

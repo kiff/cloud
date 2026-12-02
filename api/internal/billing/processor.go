@@ -65,6 +65,11 @@ type Processor struct {
 	// credits records the packs of credits paid for on the web. Nil: such a
 	// payment is recorded for reconciliation only.
 	credits packs.CreditLedger
+	// packPrices are the packs' prices pinned at boot, and lines reads the
+	// prices a checkout sold: a pack of credits is granted only when its
+	// session sold exactly its pinned price. Either nil: none is granted.
+	packPrices PackPrices
+	lines      CheckoutLineReader
 	// requests and alerts tell a member their request was approved when
 	// a pack bought for it is recorded. Nil: nobody is told.
 	requests packs.Requests
@@ -170,6 +175,20 @@ func (p *Processor) WithPacks(ledger packs.Ledger, catalog packs.Catalog) *Proce
 // take back what it has left, as the app stores' do.
 func (p *Processor) WithCredits(ledger packs.CreditLedger) *Processor {
 	p.credits = ledger
+	return p
+}
+
+// CheckoutLineReader reads the price IDs a checkout session sold; *Stripe is
+// one.
+type CheckoutLineReader interface {
+	CheckoutLines(ctx context.Context, sessionID string) ([]string, error)
+}
+
+// WithPackPrices grants a pack of credits bought on the web only when its
+// checkout sold exactly the pack's price pinned at boot (prices), at the
+// table's amount and currency, as lines reads it.
+func (p *Processor) WithPackPrices(prices PackPrices, lines CheckoutLineReader) *Processor {
+	p.packPrices, p.lines = prices, lines
 	return p
 }
 
@@ -749,6 +768,19 @@ func (p *Processor) packPaid(ctx context.Context, e Event, res Result) (Result, 
 		at = time.Unix(obj.Created, 0).UTC()
 	}
 	if pack.Credits > 0 {
+		// Only the pack's pinned price, at the table's amount and currency, VAT
+		// included: a session on any other price (a moved lookup key, a price
+		// made by hand, a discount) grants nothing and is support's.
+		why, err := p.paidAsPinned(ctx, obj, pack)
+		if err != nil {
+			return res, err
+		}
+		if why != "" {
+			p.logger.WarnContext(ctx, "billing: a pack of credits not paid at its pinned price; recorded for reconciliation",
+				slog.String("event", e.ID), slog.String("tenant", tenantID), slog.String("pack", pack.ID), slog.String("why", why))
+			res.Unmapped = true
+			return res, nil
+		}
 		// A pack's credits come from the pack table, never from the event, and
 		// the payment is its transaction: recorded once.
 		c, created, err := p.credits.RecordCredits(ctx, packs.CreditGrant{TenantID: tenantID, Pack: pack.ID, Credits: pack.Credits, Kind: packs.KindBought,
@@ -778,6 +810,27 @@ func (p *Processor) packPaid(ctx context.Context, e Event, res Result) (Result, 
 	p.logger.InfoContext(ctx, "billing: pack recorded", slog.String("event", e.ID), slog.String("tenant", tenantID),
 		slog.String("pack", pack.ID), slog.String("entry", entry.ID), slog.Bool("created", created))
 	return res, nil
+}
+
+// paidAsPinned says why a pack's session didn't sell exactly its pinned price
+// at the table's amount and currency, or "" when it did. A line that can't be
+// read is an error: the event is tried again.
+func (p *Processor) paidAsPinned(ctx context.Context, obj EventObject, pack packs.Pack) (string, error) {
+	id, ok := p.packPrices.IDFor(pack.ID)
+	switch {
+	case !ok || p.lines == nil:
+		return "no pinned price", nil
+	case obj.AmountTotal != int64(pack.Amount) || !strings.EqualFold(obj.Currency, pack.Currency):
+		return fmt.Sprintf("charged %d %s, not %d %s", obj.AmountTotal, obj.Currency, pack.Amount, pack.Currency), nil
+	}
+	sold, err := p.lines.CheckoutLines(ctx, obj.ID)
+	if err != nil {
+		return "", fmt.Errorf("billing: read a pack's checkout lines: %w", err)
+	}
+	if len(sold) != 1 || sold[0] != id {
+		return fmt.Sprintf("sold %v, not %s", sold, id), nil
+	}
+	return "", nil
 }
 
 // planRefunded is a refund of a plan's invoice. All of it refunded, on an
