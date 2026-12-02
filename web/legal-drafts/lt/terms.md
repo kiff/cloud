@@ -86,7 +86,7 @@ Konfidenciali informacija neapima informacijos, kuri (a) yra arba tampa viešai 
 ## 8. Mokesčiai ir mokėjimas
 
 Planai. Kiekviena paskyra turi vieną planą. Dabartinės kainos pateikiamos [kainų puslapyje](/pricing); šio atnaujinimo metu:
-- Solo: vienas asmuo, tafs naudojimui, parduodamas programėlėje tafs per App Store arba Google Play už 12,50 € per mėnesį su PVM, su 500 įskaičiuotų kreditų per mėnesį.
+- Solo: vienas asmuo, tafs naudojimui, parduodamas programėlėje tafs per App Store arba Google Play už 12,49 € per mėnesį su PVM, su 500 įskaičiuotų kreditų per mėnesį.
 - Company: 10,50 € per mėnesį už kiekvieną vietą, su 500 kreditų per mėnesį už kiekvieną vietą, bendrai, ir jūsų pačių agentų užklausoms per KIFF Cloud – 500 veiksmų per mėnesį už kiekvieną vietą, bendrai.
 - Sutartis: mokesčiai ir sąlygos jos užsakymo formoje.
 
