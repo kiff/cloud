@@ -22,13 +22,13 @@ func TestPlanWordsInEveryAppLanguage(t *testing.T) {
 	}
 	for _, tag := range tags {
 		w := PlanWordsFor(tag)
-		lines := []string{w.Line(3000), w.Line(12000), w.NoRollover, w.Upgrade, w.Downgrade("Solo", at), w.BilledBy("google"), w.BilledBy("apple")}
+		lines := []string{w.Line(3000), w.Line(12000), w.NoRollover, w.Upgrade, w.Downgrade("Solo", at), w.BilledBy("google"), w.BilledBy("apple"), w.ManagedBy("google"), w.ManagedBy("apple")}
 		for i, s := range lines {
 			if s == "" || strings.ContainsAny(s, "{}") {
 				t.Errorf("%s: line %d is %q", tag, i, s)
 			}
 		}
-		if w.NoRollover == en.NoRollover || w.Line(3000) == en.Line(3000) {
+		if w.ManagedBy("google") == en.ManagedBy("google") || w.ManagedBy("apple") == en.ManagedBy("apple") || w.NoRollover == en.NoRollover || w.Line(3000) == en.Line(3000) {
 			t.Errorf("%s: reads English", tag)
 		}
 		if !strings.Contains(w.Downgrade("Solo", at), "Solo") || !strings.Contains(w.BilledBy("google"), "Google Play") || !strings.Contains(w.BilledBy("apple"), "App Store") {

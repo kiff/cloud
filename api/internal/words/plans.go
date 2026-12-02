@@ -21,11 +21,15 @@ type PlanWords struct {
 	// BilledBy says which store bills the plan, for an app on the other one:
 	// store is "apple" or "google".
 	BilledBy func(store string) string
+	// ManagedBy says which store bills the plan and that it's managed and
+	// cancelled there, for when that store's app can't change it yet: it
+	// promises no change of tier. store is "apple" or "google".
+	ManagedBy func(store string) string
 }
 
 // complete says every line is there.
 func (w PlanWords) complete() bool {
-	return w.Line != nil && w.NoRollover != "" && w.Upgrade != "" && w.Downgrade != nil && w.BilledBy != nil
+	return w.Line != nil && w.NoRollover != "" && w.Upgrade != "" && w.Downgrade != nil && w.BilledBy != nil && w.ManagedBy != nil
 }
 
 // PlanWordsIn are the plan words in KIFF's eight languages, and PlanWordsMore
@@ -49,6 +53,12 @@ var planWordsEN = PlanWords{
 			return "Your plan is billed by Google Play. Change it in the tafs app on Android."
 		}
 		return "Your plan is billed by the App Store. Change it in the tafs app on your iPhone or iPad."
+	},
+	ManagedBy: func(store string) string {
+		if store == "google" {
+			return "Your plan is billed by Google Play. Manage or cancel it in your Google Play subscriptions."
+		}
+		return "Your plan is billed by the App Store. Manage or cancel it in your Apple subscriptions."
 	},
 }
 
