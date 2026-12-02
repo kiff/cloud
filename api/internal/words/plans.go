@@ -42,13 +42,13 @@ var planWordsEN = PlanWords{
 	// Only what holds in both stores: the App Store starts a new period at an upgrade, Google Play keeps the billing date.
 	Upgrade: "Your new monthly credits start now.",
 	Downgrade: func(name string, at time.Time) string {
-		return "You'll move to " + name + " at your next renewal, on " + at.UTC().Format("2 January 2006") + ". Until then you keep your current credits."
+		return "You'll move to " + name + " at your next renewal, on " + at.Format("2 January 2006") + ". Until then you keep your current credits."
 	},
 	BilledBy: func(store string) string {
 		if store == "google" {
 			return "Your plan is billed by Google Play. Change it in the tafs app on Android."
 		}
-		return "Your plan is billed by the App Store. Change it in the tafs app on your iPhone or Mac."
+		return "Your plan is billed by the App Store. Change it in the tafs app on your iPhone, iPad or Mac."
 	},
 }
 
