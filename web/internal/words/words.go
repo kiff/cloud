@@ -41,6 +41,9 @@ type Device struct {
 
 	// The page's answers, after "Couldn't approve:" or "Couldn't continue:".
 	ErrUnknown, ErrLookup, ErrEnterCode, ErrReauth, ErrApprove string
+	// Why KIFF refused to approve a device whose key is kept to test accounts: a test key from another account
+	// (ErrTestKey), or a key that isn't a test key from a test account (ErrTestAccount). Nothing was approved.
+	ErrTestKey, ErrTestAccount string
 	NoticeCheck, NoticeChoose                                  string
 
 	// RoleName is an account role's name ("approver"), as apps/api says it.

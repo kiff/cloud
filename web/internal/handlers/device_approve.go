@@ -194,6 +194,11 @@ func (h *DeviceApproveHandler) approve(w http.ResponseWriter, r *http.Request) {
 	case errors.Is(err, apiclient.ErrDeviceCodeUnknown):
 		view.Reviewed = false
 		view.ErrMsg = view.W.ErrUnknown
+	case errors.Is(err, apiclient.ErrProofTestKey):
+		// Nothing approved: said as why, so the person approves on the account it's for, or not at all.
+		view.ErrMsg = view.W.ErrTestKey
+	case errors.Is(err, apiclient.ErrTestTenantKey):
+		view.ErrMsg = view.W.ErrTestAccount
 	case errors.Is(err, apiclient.ErrReauthRequired):
 		// Approving a device needs a recent sign-in: nothing was
 		// approved. Sign in again and come back to this same code, unless
