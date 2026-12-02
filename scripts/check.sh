@@ -129,6 +129,10 @@ allow_in=(
 	# secrets by the shape of their ARN (arn:aws:secretsmanager:*), not one ARN:
 	# a real ARN carries the account id, which its own rule still catches.
 	"AWS ARN or host|\./scripts/check-deploy-secrets\.sh"
+	# The Mac day's script writes ARNs by their shape (the release role's
+	# principal, Scheduler's EC2 targets) and reads the account id from the
+	# caller: an account id here would still fail its own rule.
+	"AWS ARN or host|\./deploy/cloud-mac/aws\.sh"
 )
 
 # Backups an in-place edit can leave (BSD sed -i -e, .bak, .orig).
