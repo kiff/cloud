@@ -22,9 +22,15 @@ import (
 const (
 	// PriceSoloMonthly is retired on the web: Solo is sold only in the app
 	// stores. Kept to read an existing subscription's plan.
-	PriceSoloMonthly   = "kiff_solo_monthly"
-	PriceTeamMonthly   = "kiff_team_monthly" // per seat: what kiff.dev sells as Company
-	PriceActionOverage = "kiff_action_overage"
+	PriceSoloMonthly = "kiff_solo_monthly"
+	// PriceSoloPlusMonthly and PriceSoloMaxMonthly are Solo's heavier tiers
+	// on the web: the same plan, Solo, with more credits each period
+	// (meter.SoloIncluded). Sold only while the solo_tiers switch is on, to
+	// an account no app store bills (packs.Catalog's tiers are the stores').
+	PriceSoloPlusMonthly = "kiff_solo_plus_monthly"
+	PriceSoloMaxMonthly  = "kiff_solo_max_monthly"
+	PriceTeamMonthly     = "kiff_team_monthly" // per seat: what kiff.dev sells as Company
+	PriceActionOverage   = "kiff_action_overage"
 	// PriceCreditOverage bills Company's credits past the period's
 	// included ones (seats × meter.CompanyCreditsPerSeat), €0.01 each.
 	PriceCreditOverage = "kiff_credit_overage"
@@ -156,7 +162,8 @@ type Checkout struct {
 	// CustomerID is the account's Stripe customer, once it has one; else
 	// Stripe makes one, from Email.
 	CustomerID, Email string
-	// Plan is "team" (Company): Solo is sold only in the app stores.
+	// Plan is "team" (Company), or a Solo tier sold on the web: "solo_plus"
+	// or "solo_max" (TierPrice). Solo itself is sold only in the app stores.
 	Plan string
 	// Seats is Team's people who run things; at least one.
 	Seats int
@@ -177,14 +184,25 @@ type Checkout struct {
 // company's VAT id is collected, and a card is taken. A price Stripe doesn't
 // have fails the checkout: Company is never sold without its overage.
 func (s *Stripe) CreateCheckout(ctx context.Context, c Checkout) (string, error) {
-	if c.Plan != "team" {
+	type lineItem struct {
+		key      string
+		quantity int
+	}
+	var items []lineItem
+	if key, ok := TierPrice(c.Plan); ok {
+		// A Solo tier: its one monthly price, quantity one, and no overage
+		// (Solo's credits past the included ones come from packs). No trial.
+		if !c.TrialEnd.IsZero() || c.AppleCredit {
+			return "", fmt.Errorf("stripe: a solo tier is billed from its first day")
+		}
+		items = []lineItem{{key, 1}}
+	} else if c.Plan == "team" {
+		items = []lineItem{{PriceTeamMonthly, max(c.Seats, tenant.TeamMinSeats)}, {PriceActionOverage, 0}, {PriceCreditOverage, 0}}
+	} else {
 		return "", fmt.Errorf("stripe: no plan %q to check out: Solo is sold in the app stores", c.Plan)
 	}
 	form := url.Values{}
-	for i, item := range []struct {
-		key      string
-		quantity int
-	}{{PriceTeamMonthly, max(c.Seats, tenant.TeamMinSeats)}, {PriceActionOverage, 0}, {PriceCreditOverage, 0}} {
+	for i, item := range items {
 		id, err := s.Price(ctx, item.key)
 		if err != nil {
 			return "", err
@@ -228,6 +246,19 @@ func (s *Stripe) CreateCheckout(ctx context.Context, c Checkout) (string, error)
 		return "", fmt.Errorf("stripe: checkout session without a url")
 	}
 	return out.URL, nil
+}
+
+// TierPrice is the lookup key of the Solo tier sold on the web as plan
+// ("solo_plus" or "solo_max"): KIFF's own config, the only place a tier's
+// price comes from. False for anything else, which is never sold.
+func TierPrice(plan string) (string, bool) {
+	switch plan {
+	case "solo_plus":
+		return PriceSoloPlusMonthly, true
+	case "solo_max":
+		return PriceSoloMaxMonthly, true
+	}
+	return "", false
 }
 
 // PackCheckout is a checkout for one pack.
@@ -400,17 +431,33 @@ type SubscriptionItem struct {
 }
 
 // Plan is the subscription's plan ("solo" or "team") and its seats, from
-// its base price; "" when it has neither.
+// its base price; "" when it has neither. Solo Plus and Solo Max are Solo
+// (Tier says which).
 func (s Subscription) Plan() (plan string, seats int, item SubscriptionItem) {
 	for _, it := range s.Items.Data {
 		switch it.Price.LookupKey {
-		case PriceSoloMonthly:
+		case PriceSoloMonthly, PriceSoloPlusMonthly, PriceSoloMaxMonthly:
 			return "solo", 1, it
 		case PriceTeamMonthly:
 			return "team", it.Quantity, it
 		}
 	}
 	return "", 0, SubscriptionItem{}
+}
+
+// Tier is the Solo tier the subscription bills, from its price's lookup key
+// alone (KIFF's, set by the catalog script, never anything the buyer or the
+// session's metadata says): Plus or Max for their prices, else Solo.
+func (s Subscription) Tier() tenant.SoloTier {
+	for _, it := range s.Items.Data {
+		switch it.Price.LookupKey {
+		case PriceSoloPlusMonthly:
+			return tenant.TierPlus
+		case PriceSoloMaxMonthly:
+			return tenant.TierMax
+		}
+	}
+	return tenant.TierSolo
 }
 
 // Period is the subscription's current billing period.
@@ -431,4 +478,19 @@ func (s *Stripe) Subscription(ctx context.Context, id string) (Subscription, err
 	var sub Subscription
 	err := s.call(ctx, http.MethodGet, "/v1/subscriptions/"+url.PathEscape(id), nil, &sub)
 	return sub, err
+}
+
+// Charge is the part of a charge KIFF reads: whose it is, and the invoice it
+// paid (a plan's), if any.
+type Charge struct {
+	ID       string `json:"id"`
+	Customer string `json:"customer"`
+	Invoice  string `json:"invoice"`
+}
+
+// Charge reads charge id as Stripe has it now.
+func (s *Stripe) Charge(ctx context.Context, id string) (Charge, error) {
+	var c Charge
+	err := s.call(ctx, http.MethodGet, "/v1/charges/"+url.PathEscape(id), nil, &c)
+	return c, err
 }

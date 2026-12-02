@@ -67,6 +67,42 @@ type Processor struct {
 	requests packs.Requests
 	alerts   alert.Notifier
 	now      func() time.Time
+	// tiersOn says the solo_tiers switch is on: Solo Plus and Solo Max are
+	// sold on the web. Nil: off (WithTiers).
+	tiersOn func(ctx context.Context) bool
+	// livemode is the deployment's Stripe mode, from its key: an event of
+	// the other mode is ignored (WithLivemode). Nil: not checked.
+	livemode *bool
+	// charges reads a charge, for a dispute's (which names only its charge).
+	charges ChargeReader
+}
+
+// ChargeReader reads a charge as Stripe has it; *Stripe is one.
+type ChargeReader interface {
+	Charge(ctx context.Context, id string) (Charge, error)
+}
+
+// WithTiers grants Solo's heavier tiers bought on the web while on says the
+// solo_tiers switch is on. Without it, or while it's off, a tier is granted
+// only to an account already billed at that tier (a renewal), as the stores'.
+func (p *Processor) WithTiers(on func(ctx context.Context) bool) *Processor {
+	p.tiersOn = on
+	return p
+}
+
+// WithLivemode makes the processor act only on events of the deployment's
+// mode: a test-mode event never grants on production, nor a live one on a
+// test deployment.
+func (p *Processor) WithLivemode(live bool) *Processor {
+	p.livemode = &live
+	return p
+}
+
+// WithCharges reads a dispute's charge, so a lost dispute on a Solo tier's
+// invoice takes the plan back.
+func (p *Processor) WithCharges(r ChargeReader) *Processor {
+	p.charges = r
+	return p
 }
 
 // WithRequestAlerts tells the account's alert targets when a pack bought
@@ -170,6 +206,14 @@ func (p *Processor) Process(ctx context.Context, e Event) (Result, error) {
 // apply routes a (not-yet-processed) event to its handler. Pure of
 // idempotency bookkeeping — Process owns the seen/mark ordering.
 func (p *Processor) apply(ctx context.Context, e Event, res Result) (Result, error) {
+	if p.livemode != nil && e.Livemode != *p.livemode {
+		// The other mode's event (a test-mode event on production, say): it
+		// changes nothing here, and is recorded so it isn't retried.
+		p.logger.WarnContext(ctx, "billing: an event of the other stripe mode; ignored",
+			slog.String("event", e.ID), slog.String("type", e.Type), slog.Bool("livemode", e.Livemode))
+		res.Ignored = true
+		return res, nil
+	}
 	switch e.Type {
 	case "checkout.session.completed", "checkout.session.async_payment_succeeded":
 		if e.Data.Object.Mode == "payment" && e.Data.Object.Metadata[MetaPack] != "" {
@@ -208,6 +252,9 @@ func (p *Processor) apply(ctx context.Context, e Event, res Result) (Result, err
 	case "invoice.paid", "invoice.payment_succeeded":
 		return p.setStatusByCustomer(ctx, e, res, StatusActive, "renewed", "")
 	case "charge.refunded":
+		if e.Data.Object.Invoice != "" {
+			return p.planRefunded(ctx, e, res)
+		}
 		return p.packRefunded(ctx, e, res)
 	case "charge.dispute.created":
 		// The pack stays until the dispute closes; said so, for support.
@@ -218,6 +265,13 @@ func (p *Processor) apply(ctx context.Context, e Event, res Result) (Result, err
 		res.Ignored = true
 		return res, nil
 	case "charge.dispute.closed":
+		if strings.EqualFold(e.Data.Object.Status, "lost") && e.Data.Object.Charge != "" && p.charges != nil {
+			if ch, err := p.charges.Charge(ctx, e.Data.Object.Charge); err != nil {
+				return res, fmt.Errorf("billing: read disputed charge: %w", err)
+			} else if ch.Invoice != "" {
+				return p.tierTakenBack(ctx, e, res, ch.Customer, "solo tier dispute lost")
+			}
+		}
 		return p.packDisputeClosed(ctx, e, res)
 	default:
 		res.Ignored = true
@@ -486,7 +540,36 @@ func (p *Processor) syncSubscription(ctx context.Context, e Event, res Result, i
 			res.Unmapped = true
 			return res, nil
 		}
-		err = errors.Join(set(metadataKeyPlan, plan), set(MetaBillingStatus, status),
+		if plan == string(tenant.PlanSolo) {
+			// A Solo tier bought on the web: its tier is the subscription's
+			// price alone. Plus or Max is granted while the tiers are sold, or
+			// to an account already billed at it (its renewal), as the stores'.
+			tier := sub.Tier()
+			already := tenant.PlanFor(t).Canonical == tenant.PlanSolo && tenant.BillingSourceOf(t) == tenant.BillingStripe && tenant.SoloTierOf(t) == tier
+			if tier != tenant.TierSolo && !already && (p.tiersOn == nil || !p.tiersOn(ctx)) {
+				p.logger.WarnContext(ctx, "billing: a solo tier that isn't sold yet; refused, recorded for reconciliation",
+					slog.String("event", e.ID), slog.String("tenant", tenantID), slog.String("tier", string(tier)))
+				res.Unmapped = true
+				return res, nil
+			}
+			// Read before anything is written: what the account was billed at.
+			was, wasSolo := tenant.SoloTierOf(t), tenant.PlanFor(t).Canonical == tenant.PlanSolo
+			var history []any
+			if wasSolo && was != tier {
+				// A change adds the tier before it to the history, for the
+				// periods that ended by the time the new one started.
+				since := p.now().UTC()
+				if from, _, ok := sub.Period(); ok {
+					since = from
+				}
+				history = tenant.WithSoloTierChange(t, was, since)
+			}
+			err = errors.Join(err, set(tenant.MetadataKeySoloTier, string(tier)))
+			if history != nil {
+				err = errors.Join(err, set(tenant.MetadataKeySoloTierHistory, history))
+			}
+		}
+		err = errors.Join(err, set(metadataKeyPlan, plan), set(MetaBillingStatus, status),
 			set(tenant.MetadataKeyBillingSource, string(tenant.BillingStripe)))
 		if plan == string(tenant.PlanTeam) {
 			err = errors.Join(err, set(tenant.MetadataKeySeats, max(seats, tenant.TeamMinSeats)))
@@ -576,6 +659,61 @@ func (p *Processor) packPaid(ctx context.Context, e Event, res Result) (Result, 
 	}
 	p.logger.InfoContext(ctx, "billing: pack recorded", slog.String("event", e.ID), slog.String("tenant", tenantID),
 		slog.String("pack", pack.ID), slog.String("entry", entry.ID), slog.Bool("created", created))
+	return res, nil
+}
+
+// planRefunded is a refund of a plan's invoice. All of it refunded, on an
+// account billed for a Solo tier on the web, takes the plan back, as the
+// stores' REFUND does; a partial refund keeps it.
+func (p *Processor) planRefunded(ctx context.Context, e Event, res Result) (Result, error) {
+	if !e.Data.Object.Refunded {
+		p.logger.InfoContext(ctx, "billing: partial refund of a plan's invoice; the plan is kept", slog.String("event", e.ID), slog.String("invoice", e.Data.Object.Invoice))
+		res.Ignored = true
+		return res, nil
+	}
+	return p.tierTakenBack(ctx, e, res, e.Data.Object.Customer, "solo tier refunded")
+}
+
+// tierTakenBack ends the plan of the account customer pays for, when Stripe
+// bills it for Solo Plus or Max: the trial, ended, as the stores' REFUND
+// and REVOKE do. Company, and Solo at its own price, aren't changed by a
+// refund here. The subscription goes on billing until support cancels it in
+// Stripe, which is logged; its next payment applies again.
+func (p *Processor) tierTakenBack(ctx context.Context, e Event, res Result, customer, action string) (Result, error) {
+	if customer == "" {
+		res.Unmapped = true
+		return res, nil
+	}
+	tenantID, err := p.store.TenantForCustomer(ctx, customer)
+	if err != nil {
+		return res, fmt.Errorf("billing: resolve tenant for customer: %w", err)
+	}
+	if tenantID == "" {
+		res.Unmapped = true
+		return res, nil
+	}
+	t, err := p.tenants.Get(ctx, tenantID)
+	if err != nil {
+		return res, fmt.Errorf("billing: read account: %w", err)
+	}
+	if tenant.BillingSourceOf(t) != tenant.BillingStripe || tenant.PlanFor(t).Canonical != tenant.PlanSolo || tenant.SoloTierOf(t) == tenant.TierSolo {
+		res.TenantID, res.Ignored = tenantID, true
+		return res, nil
+	}
+	set := func(key string, value any) error {
+		if err := p.tenants.SetMetadata(ctx, tenantID, key, value); err != nil {
+			return fmt.Errorf("billing: set %s: %w", key, err)
+		}
+		return nil
+	}
+	if err := errors.Join(set(metadataKeyPlan, string(tenant.PlanTrial)),
+		set(tenant.MetadataKeyTrialEndsAt, p.now().UTC().Format(time.RFC3339)),
+		set(MetaBillingStatus, StatusCanceled), set(tenant.MetadataKeyBillingSource, string(tenant.BillingNone))); err != nil {
+		return res, err
+	}
+	res.TenantID, res.Action = tenantID, action
+	p.logger.WarnContext(ctx, "billing: "+action+"; the plan is taken back, and support cancels the subscription in stripe",
+		slog.String("event", e.ID), slog.String("tenant", tenantID), slog.String("customer", customer))
 	return res, nil
 }
 
