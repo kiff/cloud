@@ -297,3 +297,32 @@ func TestBoughtPacks(t *testing.T) {
 		}
 	})
 }
+
+// A refund's share of a pack's credits comes back once, rounded up, by what
+// has been refunded in all, never more than the pack has left; nothing for a
+// transaction no pack has.
+func TestCreditShareTakeBack(t *testing.T) {
+	creditStores(t, func(t *testing.T, s packs.CreditLedger, tenant string) {
+		ctx := context.Background()
+		txn := tenant + "-share"
+		if _, found, err := s.TakeBackShare(ctx, packs.SourceStripe, txn, 100, 1149, now); err != nil || found {
+			t.Fatalf("no pack yet: %v %v", found, err)
+		}
+		if _, _, err := s.RecordCredits(ctx, packs.CreditGrant{TenantID: tenant, Pack: "credits-500", Credits: 500, Source: packs.SourceStripe, SourceTxn: txn, At: now}); err != nil {
+			t.Fatal(err)
+		}
+		// 575 of 1149 refunded: ceil(575 × 500 / 1149) = 251.
+		p, found, err := s.TakeBackShare(ctx, packs.SourceStripe, txn, 575, 1149, now)
+		if err != nil || !found || p.TakenBack != 251 || p.CreditsLeft != 249 || p.CreditsTakenBack != 251 || p.RevokedAt != nil {
+			t.Fatalf("half: %+v %v %v", p, found, err)
+		}
+		// The same amount again: nothing more.
+		if p, _, err = s.TakeBackShare(ctx, packs.SourceStripe, txn, 575, 1149, now); err != nil || p.TakenBack != 0 || p.CreditsLeft != 249 {
+			t.Fatalf("again: %+v %v", p, err)
+		}
+		// All of it: the rest, and the pack is ended.
+		if p, _, err = s.TakeBackShare(ctx, packs.SourceStripe, txn, 1149, 1149, now); err != nil || p.TakenBack != 249 || p.CreditsLeft != 0 || p.RevokedAt == nil {
+			t.Fatalf("all: %+v %v", p, err)
+		}
+	})
+}

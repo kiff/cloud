@@ -661,3 +661,101 @@ func TestWebPricesArePinnedOnlyAsKIFFSellsThem(t *testing.T) {
 		}
 	}
 }
+
+// A partial refund of a pack of credits takes back that share of its credits
+// (dev-android's point 2): rounded up, by what has been refunded of the
+// charge in all, so a redelivered refund takes nothing more, and never more
+// than the pack has left. A lost dispute after it takes back only what the
+// refund didn't (point 5).
+func TestCreditPackPartlyRefundedThenDisputed(t *testing.T) {
+	ctx := context.Background()
+	now := time.Date(2026, 12, 2, 23, 0, 0, 0, time.UTC)
+	store, tt := newTenantStoreWith(t, "acme")
+	ledger := packs.NewMemory()
+	p := billing.NewProcessor(billing.NewMemoryStore(), store, nil).WithPacks(ledger, catalog(t)).WithCredits(ledger).
+		WithPackPrices(billing.PackPrices{"price_c1500": "credits-1500"}, fakeLines{"cs_evt_paid": {"price_c1500"}}).
+		WithClock(func() time.Time { return now })
+	paid := packEvent("evt_paid", "checkout.session.completed", tt.ID, "credits-1500", "pi_1", "paid")
+	paid.Data.Object.AmountTotal, paid.Data.Object.Currency = 2999, "eur"
+	if _, err := p.Process(ctx, paid); err != nil {
+		t.Fatal(err)
+	}
+	left := func() (n int64) {
+		cs, _ := ledger.CreditPacks(ctx, tt.ID)
+		for _, c := range cs {
+			n += c.CreditsLeft
+		}
+		return n
+	}
+	refund := func(id string, refunded int64, full bool) billing.Event {
+		var e billing.Event
+		e.ID, e.Type = id, "charge.refunded"
+		e.Data.Object.PaymentIntent, e.Data.Object.Amount, e.Data.Object.AmountRefunded, e.Data.Object.Refunded = "pi_1", 2999, refunded, full
+		return e
+	}
+	// A third refunded: ceil(1000 × 1500 / 2999) = 501 credits back.
+	if res, err := p.Process(ctx, refund("evt_r1", 1000, false)); err != nil || res.Action != "pack partly refunded" || left() != 999 {
+		t.Fatalf("a third: %+v %v, %d left", res, err, left())
+	}
+	// The same refund again (redelivered): nothing more.
+	if res, err := p.Process(ctx, refund("evt_r1b", 1000, false)); err != nil || left() != 999 {
+		t.Fatalf("redelivered: %+v %v, %d left", res, err, left())
+	}
+	// 900 credits spent meanwhile: they stay spent.
+	ledger.DrawCredits(tt.ID, 900, now)
+	if left() != 99 {
+		t.Fatalf("after drawing: %d left", left())
+	}
+	// Another third refunded (2000 of 2999 in all): its share is 501 more, but
+	// only 99 are left, so 99 come back and none goes below nothing.
+	if _, err := p.Process(ctx, refund("evt_r2", 2000, false)); err != nil || left() != 0 {
+		t.Fatalf("two thirds: %v, %d left", err, left())
+	}
+	// A lost dispute on what's still unrefunded takes back nothing further.
+	var lost billing.Event
+	lost.ID, lost.Type = "evt_d", "charge.dispute.closed"
+	lost.Data.Object.ID, lost.Data.Object.PaymentIntent, lost.Data.Object.Status = "du_1", "pi_1", "lost"
+	if _, err := p.Process(ctx, lost); err != nil || left() != 0 {
+		t.Fatalf("dispute after refunds: %v, %d left", err, left())
+	}
+}
+
+// A partial refund before a dispute, with nothing spent: the dispute takes
+// back exactly what the refund left, and the two together take the whole pack.
+func TestCreditPackPartlyRefundedThenDisputedUnspent(t *testing.T) {
+	ctx := context.Background()
+	now := time.Date(2026, 12, 2, 23, 0, 0, 0, time.UTC)
+	store, tt := newTenantStoreWith(t, "acme")
+	ledger := packs.NewMemory()
+	p := billing.NewProcessor(billing.NewMemoryStore(), store, nil).WithPacks(ledger, catalog(t)).WithCredits(ledger).
+		WithPackPrices(billing.PackPrices{"price_c500": "credits-500"}, fakeLines{"cs_evt_paid": {"price_c500"}}).
+		WithClock(func() time.Time { return now })
+	paid := packEvent("evt_paid", "checkout.session.completed", tt.ID, "credits-500", "pi_2", "paid")
+	paid.Data.Object.AmountTotal, paid.Data.Object.Currency = 1149, "eur"
+	if _, err := p.Process(ctx, paid); err != nil {
+		t.Fatal(err)
+	}
+	cs, _ := ledger.CreditPacks(ctx, tt.ID)
+	if len(cs) != 1 || cs[0].CreditsLeft != 500 {
+		t.Fatalf("paid: %+v", cs)
+	}
+	var r billing.Event
+	r.ID, r.Type = "evt_r", "charge.refunded"
+	r.Data.Object.PaymentIntent, r.Data.Object.Amount, r.Data.Object.AmountRefunded = "pi_2", 1149, 575
+	if _, err := p.Process(ctx, r); err != nil {
+		t.Fatal(err)
+	}
+	cs, _ = ledger.CreditPacks(ctx, tt.ID)
+	if len(cs) != 1 || cs[0].CreditsLeft != 249 { // ceil(575 × 500 / 1149) = 251 back
+		t.Fatalf("half refunded: %+v", cs)
+	}
+	var lost billing.Event
+	lost.ID, lost.Type = "evt_d", "charge.dispute.closed"
+	lost.Data.Object.ID, lost.Data.Object.PaymentIntent, lost.Data.Object.Status = "du_2", "pi_2", "lost"
+	if res, err := p.Process(ctx, lost); err != nil || res.Action != "pack dispute lost" {
+		t.Fatalf("dispute: %+v %v", res, err)
+	}
+	if cs, _ = ledger.CreditPacks(ctx, tt.ID); len(cs) != 0 {
+		t.Fatalf("after the dispute, credits left: %+v", cs)
+	}
+}

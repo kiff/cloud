@@ -46,6 +46,9 @@ type CreditPack struct {
 	// credits it had are then spent and stay spent, as with any consumable
 	// refunded after use.
 	TakenBack int64 `json:"-"`
+	// CreditsTakenBack is what partial refunds have taken back so far, in
+	// credits (TakeBackShare).
+	CreditsTakenBack int64 `json:"-"`
 }
 
 // CreditLedger is the record of an account's packs of credits.
@@ -58,6 +61,13 @@ type CreditLedger interface {
 	// and says how much in TakenBack; what was spent stays spent. False when no pack has that transaction yet: the take-back is then
 	// kept, and the pack is recorded already taken back when it arrives.
 	RevokeCredits(ctx context.Context, source Source, txn string, at time.Time) (CreditPack, bool, error)
+	// TakeBackShare takes back a refund's share of a pack's credits: of all
+	// refunded (cumulative, as Stripe counts it) out of paid, ceil(refunded ×
+	// credits / paid) in all, less what was taken back before, and never more
+	// than the pack has left. So a refund redelivered takes nothing more, and
+	// what was spent stays spent. TakenBack says what this call took. False
+	// when no pack has that transaction yet.
+	TakeBackShare(ctx context.Context, source Source, txn string, refunded, paid int64, at time.Time) (CreditPack, bool, error)
 	// Credits are the pack credits drawn for runs that ended in [from, to),
 	// and those left on the account's packs now.
 	Credits(ctx context.Context, tenantID string, from, to time.Time) (drawn, left int64, err error)
@@ -111,11 +121,11 @@ type Settled struct {
 // ErrNoRun is a run to settle that isn't kept.
 var ErrNoRun = errors.New("packs: no such run")
 
-const creditCols = `id, tenant_id, pack, credits, credits_left, bought_at, kind, source, source_txn, COALESCE(request_id, ''), revoked_at`
+const creditCols = `id, tenant_id, pack, credits, credits_left, bought_at, kind, source, source_txn, COALESCE(request_id, ''), revoked_at, credits_taken_back`
 
 func scanCreditPack(row pgx.Row) (CreditPack, error) {
 	var c CreditPack
-	err := row.Scan(&c.ID, &c.TenantID, &c.Pack, &c.Credits, &c.CreditsLeft, &c.BoughtAt, &c.Kind, &c.Source, &c.SourceTxn, &c.RequestID, &c.RevokedAt)
+	err := row.Scan(&c.ID, &c.TenantID, &c.Pack, &c.Credits, &c.CreditsLeft, &c.BoughtAt, &c.Kind, &c.Source, &c.SourceTxn, &c.RequestID, &c.RevokedAt, &c.CreditsTakenBack)
 	c.BoughtAt = c.BoughtAt.UTC()
 	return c, err
 }
@@ -224,6 +234,66 @@ func (p *Postgres) RevokeCredits(ctx context.Context, source Source, txn string,
 		return CreditPack{}, false, fmt.Errorf("packs: revoke credits: %w", err)
 	}
 	return c, found, nil
+}
+
+// shareTaken is what a refund of refunded out of paid takes back in all, of
+// credits: rounded up, so a refund never leaves a fraction of a credit it paid
+// for; all of them once refunded reaches paid.
+func shareTaken(refunded, paid, credits int64) int64 {
+	if paid <= 0 || refunded <= 0 {
+		return 0
+	}
+	if refunded >= paid {
+		return credits
+	}
+	return (refunded*credits + paid - 1) / paid
+}
+
+// shareStep is what one call takes back now: the share in all, less what was
+// taken back before, never more than is left.
+func shareStep(refunded, paid, credits, takenBefore, left int64) int64 {
+	n := shareTaken(refunded, paid, credits) - takenBefore
+	if n > left {
+		n = left
+	}
+	if n < 0 {
+		n = 0
+	}
+	return n
+}
+
+// TakeBackShare implements CreditLedger.
+func (p *Postgres) TakeBackShare(ctx context.Context, source Source, txn string, refunded, paid int64, at time.Time) (CreditPack, bool, error) {
+	tx, err := p.pool.Begin(ctx)
+	if err != nil {
+		return CreditPack{}, false, fmt.Errorf("packs: take back a share: %w", err)
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	if err := lockTxn(ctx, tx, source, txn); err != nil {
+		return CreditPack{}, false, fmt.Errorf("packs: take back a share: %w", err)
+	}
+	c, err := scanCreditPack(tx.QueryRow(ctx, `SELECT `+creditCols+` FROM cloud_meta.credit_packs WHERE source = $1 AND source_txn = $2 FOR UPDATE`,
+		string(source), txn))
+	if errors.Is(err, pgx.ErrNoRows) {
+		return CreditPack{}, false, nil
+	} else if err != nil {
+		return CreditPack{}, false, fmt.Errorf("packs: take back a share: %w", err)
+	}
+	n := shareStep(refunded, paid, c.Credits, c.CreditsTakenBack, c.CreditsLeft)
+	if n > 0 {
+		if c, err = scanCreditPack(tx.QueryRow(ctx, `
+			UPDATE cloud_meta.credit_packs SET credits_left = credits_left - $3, credits_taken_back = credits_taken_back + $3,
+			       revoked_at = CASE WHEN credits_left - $3 = 0 THEN COALESCE(revoked_at, $4) ELSE revoked_at END
+			WHERE source = $1 AND source_txn = $2
+			RETURNING `+creditCols, string(source), txn, n, at.UTC())); err != nil {
+			return CreditPack{}, false, fmt.Errorf("packs: take back a share: %w", err)
+		}
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return CreditPack{}, false, fmt.Errorf("packs: take back a share: %w", err)
+	}
+	c.TakenBack = n
+	return c, true, nil
 }
 
 // Credits implements CreditLedger.

@@ -110,6 +110,13 @@ CREATE TABLE IF NOT EXISTS cloud_meta.credit_packs (
     UNIQUE (source, source_txn)
 );
 
+-- What a partial refund or a lost dispute has taken back from a pack so far,
+-- in credits: a refund takes back its share of the pack's credits, never
+-- twice (Stripe's amount refunded is cumulative), and never more than the
+-- pack has left.
+ALTER TABLE cloud_meta.credit_packs ADD COLUMN IF NOT EXISTS credits_taken_back BIGINT NOT NULL DEFAULT 0
+    CHECK (credits_taken_back >= 0);
+
 CREATE INDEX IF NOT EXISTS credit_packs_tenant
     ON cloud_meta.credit_packs (tenant_id, bought_at);
 
