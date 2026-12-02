@@ -1,9 +1,10 @@
 package pages
 
 import (
-	"github.com/kiff/cloud/web/internal/apiclient"
 	"strconv"
 	"strings"
+
+	"github.com/kiff/cloud/web/internal/apiclient"
 )
 
 type ApproverScope struct {
@@ -12,12 +13,6 @@ type ApproverScope struct {
 	PerAction               int64
 }
 
-func (s ApproverScope) Label() string {
-	if s.Unit != "" {
-		return s.Action + " · " + s.Unit
-	}
-	return s.Action + " · " + s.Parameter + " (stored units)"
-}
 func (s ApproverScope) Step() string {
 	if s.Scale <= 0 {
 		return "1"

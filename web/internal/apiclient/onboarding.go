@@ -172,64 +172,6 @@ type ProposalRequest struct {
 	CreatedAt        time.Time      `json:"created_at,omitempty"`
 }
 
-// DecideProposalBearer calls POST /v1/proposals/decide and
-// returns the decoded decision plus the HTTP status code,
-// regardless of the response status. The gate intentionally
-// returns the same JSON shape on 200 (allowed/approval_required/
-// blocked), 400 (invalid), 429 (limit_exceeded once ships), and
-// 502 (state_store_unavailable / tenant_runtime_unavailable /
-// actions_unavailable), so callers branch on Decision.Outcome
-// rather than HTTP status.
-//
-// The status is surfaced so the onboarding handler (and future
-// dashboard surfaces) can log status alongside the outcome on
-// non-2xx — without it, a tenant who hits their plan limit
-// would silently flash "limit_exceeded" with no operator-visible
-// signal.
-//
-// The only error this method returns is a transport-level
-// failure (network, JSON decode, missing bearer); anything the
-// gate decided to answer comes back as a Decision + status.
-func (c *Client) DecideProposalBearer(ctx context.Context, bearer string, prop ProposalRequest) (*Decision, int, error) {
-	if c == nil {
-		return nil, 0, errors.New("apiclient: nil client")
-	}
-	if strings.TrimSpace(bearer) == "" {
-		return nil, 0, errors.New("apiclient: empty bearer")
-	}
-	body, err := json.Marshal(prop)
-	if err != nil {
-		return nil, 0, fmt.Errorf("apiclient: encode proposal: %w", err)
-	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.baseURL+"/v1/proposals/decide", bytes.NewReader(body))
-	if err != nil {
-		return nil, 0, fmt.Errorf("apiclient: build proposal request: %w", err)
-	}
-	req.Header.Set("Authorization", "Bearer "+bearer)
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Accept", "application/json")
-
-	resp, err := c.http.Do(req)
-	if err != nil {
-		return nil, 0, fmt.Errorf("apiclient: post proposal: %w", err)
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode == http.StatusUnauthorized {
-		return nil, resp.StatusCode, ErrUnauthorized
-	}
-	respBody, readErr := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
-	if readErr != nil {
-		return nil, resp.StatusCode, fmt.Errorf("apiclient: read proposal response: %w", readErr)
-	}
-	var d Decision
-	if err := json.Unmarshal(respBody, &d); err != nil {
-		return nil, resp.StatusCode, fmt.Errorf("apiclient: decode proposal: %w (status %d, body %q)",
-			err, resp.StatusCode, strings.TrimSpace(string(respBody)))
-	}
-	return &d, resp.StatusCode, nil
-}
-
 // Usage mirrors the apps/api usageSummaryResponse shape. The
 // onboarding page reads this once: if the tenant has any
 // `kiff.cloud.proposals.submitted` ticks, the activation has
@@ -296,28 +238,11 @@ func (c *Client) GetEntityTimelineBearer(ctx context.Context, bearer, entityID s
 	return resp.Timeline, nil
 }
 
-// validateDomainResponse mirrors apps/api validateResponse. We
-// reuse Domain for the success shape, so this is only used to
-// confirm a 2xx parses.
-type validateDomainResponse = Domain
-
 // rawValidateErrorBody is the apps/api validateErrorResponse
 // shape. Decoded so we can surface issues to the editor.
 type rawValidateErrorBody struct {
 	Error  string                  `json:"error"`
 	Issues []DomainValidationIssue `json:"issues,omitempty"`
-}
-
-// ValidateDomainBearer dry-runs YAML against the cloud's
-// registry. Returns the parsed Domain shape on 200; returns a
-// *DomainValidationError on 422 carrying every issue the cloud
-// reported.
-//
-// Goes around the shared do() helper because the body is raw
-// YAML, not JSON, and because the 422 body carries information
-// the textarea needs to render.
-func (c *Client) ValidateDomainBearer(ctx context.Context, bearer string, yaml []byte) (*Domain, error) {
-	return c.sendDomainYAML(ctx, bearer, http.MethodPost, "/v1/me/domain/validate", yaml)
 }
 
 // PutDomainBearer validates + uploads YAML and activates it for

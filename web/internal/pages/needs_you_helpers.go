@@ -382,13 +382,6 @@ func exceptionStateClass(e apiclient.CardException) string {
 	return "dash-portfolio-state-active"
 }
 
-func needsYouCount(n int) string {
-	if n == 0 {
-		return "nothing waiting"
-	}
-	return strconv.Itoa(n) + " waiting"
-}
-
 // sentenceCase capitalises the first letter of an API note, which is
 // written to follow other text ("…: every movement here…") but is shown
 // on its own here.

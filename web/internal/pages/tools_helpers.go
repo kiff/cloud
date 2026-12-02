@@ -11,20 +11,6 @@ import (
 
 func toolHref(name string) string { return "/tools/" + url.PathEscape(name) }
 
-// custodyLine says who holds the tool's credential.
-func custodyLine(t gatewayclient.Connection) string {
-	switch t.Mode {
-	case "verify":
-		return "Nobody at KIFF. The tool checks KIFF's execution permit on each call."
-	case "relay":
-		return "Your relay, from your vault. KIFF holds only the relay's transport credential."
-	}
-	if t.HasCredential {
-		return "KIFF, stored encrypted."
-	}
-	return "None stored."
-}
-
 func toolsFoundLine(n int) string {
 	if n == 1 {
 		return "1 tool found"
