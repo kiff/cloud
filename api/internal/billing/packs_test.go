@@ -141,26 +141,83 @@ func TestPackPaymentRecordsThePack(t *testing.T) {
 	}
 }
 
-// A pack of credits is sold in the app stores only: one paid through
-// Stripe all the same is recorded for reconciliation, never as tasks.
+// A pack of credits bought on kiff.dev (one offering everywhere) is recorded
+// in the credit ledger once per payment, with its credits from the pack table,
+// and answers the member's request it carries; a full refund or a lost dispute
+// takes back what it has left, and one that comes first is kept until the
+// payment arrives. A pack of credits kiff.dev doesn't sell (no Stripe price),
+// or any with no credit ledger, is recorded for reconciliation, never as tasks.
 func TestCreditPackPaidThroughStripe(t *testing.T) {
 	ctx := context.Background()
-	c, err := packs.ParseCatalog([]byte(`{"packs": [
-		{"id": "pico", "name": "Pico", "tasks": 12, "stripe_price": "kiff_pack_pico", "apple_product": "bot.tafs.pack.pico"},
-		{"id": "c-test", "name": "Test", "credits": 500, "apple_product": "bot.tafs.credits.test"}]}`))
-	if err != nil {
-		t.Fatal(err)
-	}
+	now := time.Date(2026, 12, 2, 22, 0, 0, 0, time.UTC)
 	store, tt := newTenantStoreWith(t, "acme")
-	ledger := packs.NewMemory()
-	p := billing.NewProcessor(billing.NewMemoryStore(), store, nil).WithPacks(ledger, c)
-	if res, err := p.Process(ctx, packEvent("evt_credits", "checkout.session.completed", tt.ID, "c-test", "pi_c", "paid")); err != nil || !res.Unmapped {
-		t.Fatalf("a pack of credits: %+v %v", res, err)
+	credits := func(l *packs.Memory) (n int64) {
+		cs, _ := l.CreditPacks(ctx, tt.ID)
+		for _, c := range cs {
+			n += c.CreditsLeft
+		}
+		return n
 	}
-	valid, _ := ledger.Valid(ctx, tt.ID, time.Now())
-	credits, _ := ledger.CreditPacks(ctx, tt.ID)
-	if len(valid) != 0 || len(credits) != 0 {
-		t.Fatalf("recorded: %+v %+v", valid, credits)
+
+	// No credit ledger: nothing granted.
+	ledger := packs.NewMemory()
+	p := billing.NewProcessor(billing.NewMemoryStore(), store, nil).WithPacks(ledger, catalog(t))
+	if res, err := p.Process(ctx, packEvent("evt_none", "checkout.session.completed", tt.ID, "credits-500", "pi_none", "paid")); err != nil || !res.Unmapped || credits(ledger) != 0 {
+		t.Fatalf("no credit ledger: %+v %v", res, err)
+	}
+
+	ledger = packs.NewMemory()
+	told := &heard{}
+	p = billing.NewProcessor(billing.NewMemoryStore(), store, nil).WithPacks(ledger, catalog(t)).WithCredits(ledger).
+		WithRequestAlerts(ledger, told).WithClock(func() time.Time { return now })
+	// A pack of credits only the stores sell, and the First month pack: support's.
+	for _, pack := range []string{"credits-firstmonth"} {
+		if res, err := p.Process(ctx, packEvent("evt_"+pack, "checkout.session.completed", tt.ID, pack, "pi_"+pack, "paid")); err != nil || !res.Unmapped || credits(ledger) != 0 {
+			t.Fatalf("%s: %+v %v", pack, res, err)
+		}
+	}
+	// Paid: 1,500 credits from the table, once, answering the member's request.
+	req, _ := ledger.Ask(ctx, packs.Request{TenantID: tt.ID, AskedBy: "member", Pack: "credits-1500", CreatedAt: now.AddDate(0, 0, -1), ExpiresAt: now.AddDate(0, 0, 9)})
+	paid := packEvent("evt_c", "checkout.session.completed", tt.ID, "credits-1500", "pi_c", "paid")
+	paid.Data.Object.Metadata[billing.MetaRequest], paid.Data.Object.Metadata[billing.MetaAnsweredBy] = req.ID, "admin"
+	if res, err := p.Process(ctx, paid); err != nil || res.Action != "pack" || res.TenantID != tt.ID || res.Duplicate || credits(ledger) != 1500 {
+		t.Fatalf("paid: %+v %v, %d left", res, err, credits(ledger))
+	}
+	again := paid
+	again.ID = "evt_c2"
+	if res, err := p.Process(ctx, again); err != nil || !res.Duplicate || credits(ledger) != 1500 {
+		t.Fatalf("redelivered: %+v %v, %d left", res, err, credits(ledger))
+	}
+	if r, _ := ledger.Get(ctx, tt.ID, req.ID, now); r.Status != packs.RequestApproved {
+		t.Fatalf("the request: %+v", r)
+	}
+	if ev := told.all(); len(ev) != 1 {
+		t.Fatalf("told: %+v", ev)
+	}
+	// Not yet paid (a bank transfer): nothing until it is.
+	if res, err := p.Process(ctx, packEvent("evt_u", "checkout.session.completed", tt.ID, "credits-500", "pi_u", "unpaid")); err != nil || !res.Ignored || credits(ledger) != 1500 {
+		t.Fatalf("unpaid: %+v %v", res, err)
+	}
+	// Refunded in full: what it has left is taken back.
+	var refund billing.Event
+	refund.ID, refund.Type = "evt_r", "charge.refunded"
+	refund.Data.Object.PaymentIntent, refund.Data.Object.Refunded = "pi_c", true
+	if res, err := p.Process(ctx, refund); err != nil || res.Action != "pack refunded" || res.TenantID != tt.ID || credits(ledger) != 0 {
+		t.Fatalf("refunded: %+v %v, %d left", res, err, credits(ledger))
+	}
+	// A lost dispute first, then the payment: recorded taken back.
+	var lost billing.Event
+	lost.ID, lost.Type = "evt_d", "charge.dispute.closed"
+	lost.Data.Object.ID, lost.Data.Object.PaymentIntent, lost.Data.Object.Status = "du_d", "pi_d", "lost"
+	if res, err := p.Process(ctx, lost); err != nil || !strings.Contains(res.Action, "kept") {
+		t.Fatalf("lost first: %+v %v", res, err)
+	}
+	if _, err := p.Process(ctx, packEvent("evt_dp", "checkout.session.completed", tt.ID, "credits-5000", "pi_d", "paid")); err != nil || credits(ledger) != 0 {
+		t.Fatalf("lost, then paid: %v, %d left", err, credits(ledger))
+	}
+	// Never as tasks.
+	if valid, _ := ledger.Valid(ctx, tt.ID, now); len(valid) != 0 {
+		t.Fatalf("recorded as tasks: %+v", valid)
 	}
 }
 
@@ -250,7 +307,8 @@ func TestSubscriptionsSetTheBillingSource(t *testing.T) {
 	now := time.Date(2026, 10, 22, 12, 0, 0, 0, time.UTC)
 	store, tt := newTenantStoreWith(t, "acme")
 	subs := &droppingSubs{fakeSubs: fakeSubs{subs: map[string]billing.Subscription{}}}
-	p := billing.NewProcessor(billing.NewMemoryStore(), store, nil).WithSubscriptions(subs).WithClock(func() time.Time { return now })
+	p := billing.NewProcessor(billing.NewMemoryStore(), store, nil).WithSubscriptions(subs).WithClock(func() time.Time { return now }).
+		WithTierPrices(billing.TierPrices{soloPrice: tenant.TierSolo})
 	start, end := now.AddDate(0, 0, -1), now.AddDate(0, 1, -1)
 
 	active := sub("sub_1", tt.ID, "active", billing.PriceSoloMonthly, 1, time.Time{}, start, end)
@@ -375,10 +433,6 @@ func TestStripeCheckoutsAndTheRetiredTaskPrice(t *testing.T) {
 	defer srv.Close()
 	s := billing.NewStripe("sk_test_x", billing.WithAPIBase(srv.URL))
 
-	// Solo is sold in the app stores: no web checkout.
-	if _, err := s.CreateCheckout(ctx, billing.Checkout{TenantID: "t1", Plan: "solo", SuccessURL: "https://app/ok", CancelURL: "https://app/no"}); err == nil {
-		t.Fatal("a Solo checkout was opened on the web")
-	}
 	// Company: its seats, at least one, and both metered prices.
 	if _, err := s.CreateCheckout(ctx, billing.Checkout{TenantID: "t1", Plan: "team", SuccessURL: "https://app/ok", CancelURL: "https://app/no"}); err != nil {
 		t.Fatal(err)
@@ -444,6 +498,18 @@ func TestStripeCheckoutsAndTheRetiredTaskPrice(t *testing.T) {
 	if got := api.find(http.MethodPost, "/v1/subscription_items"); len(got) != 1 || got[0].form.Get("subscription") != "sub_1" ||
 		got[0].form.Get("price") != "price_kiff_credit_overage" || got[0].form.Get("proration_behavior") != "none" {
 		t.Fatalf("credit overage not added: %+v", got)
+	}
+	// Solo on the web (one offering everywhere): its one monthly price, and
+	// nothing else; a plan KIFF doesn't sell opens nothing.
+	if _, err := s.CreateCheckout(ctx, billing.Checkout{TenantID: "t1", Plan: "solo", SuccessURL: "https://app/ok", CancelURL: "https://app/no"}); err != nil {
+		t.Fatalf("Solo on the web: %v", err)
+	}
+	if f := api.find(http.MethodPost, "/v1/checkout/sessions")[len(api.find(http.MethodPost, "/v1/checkout/sessions"))-1].form; f.Get("line_items[0][price]") != "price_kiff_solo_monthly" ||
+		f.Get("line_items[0][quantity]") != "1" || f.Get("line_items[1][price]") != "" || f.Get("mode") != "subscription" {
+		t.Fatalf("Solo's checkout: %v", f)
+	}
+	if _, err := s.CreateCheckout(ctx, billing.Checkout{TenantID: "t1", Plan: "solo_free", SuccessURL: "https://app/ok", CancelURL: "https://app/no"}); err == nil {
+		t.Fatal("a plan KIFF doesn't sell was opened")
 	}
 }
 

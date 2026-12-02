@@ -26,7 +26,8 @@ type PlanWords struct {
 	// promises no change of tier. store is "apple" or "google".
 	ManagedBy func(store string) string
 	// The web checkout's refusals (POST /v1/me/billing/checkout), in the
-	// reader's language: SoloInApp for Solo, which isn't sold on the web;
+	// reader's language: SoloInApp is no longer sent (Solo is sold on the web
+	// since one offering everywhere), kept until its lines are removed;
 	// NotOnSale while Solo Plus and Solo Max aren't on sale; CancelFirst for
 	// an account whose plan Stripe already bills; StoreFirst for one a store
 	// bills ("apple" or "google").

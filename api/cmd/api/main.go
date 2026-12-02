@@ -849,16 +849,16 @@ func run() error {
 	var googlePush *playstore.PushVerifier
 	if tenantStore != nil {
 		billingProcessor = billing.NewProcessor(billingStore, tenantStore, logger).WithPacks(packLedger, packCatalog).
-			WithRequestAlerts(packRequests, alertDispatcher)
+			WithCredits(creditLedger).WithRequestAlerts(packRequests, alertDispatcher)
 		if stripeClient != nil {
 			billingProcessor.WithSubscriptions(stripeClient).WithCharges(stripeClient).WithCancels(stripeClient)
-			// Solo Plus's and Solo Max's prices, pinned once: a tier is granted only for these IDs, never for
-			// whatever price a lookup key is moved to. A price change is a restart.
+			// Solo's, Solo Plus's and Solo Max's prices, pinned once: Solo at a tier is granted on the web only for
+			// these IDs, never for whatever price a lookup key is moved to. A price change is a restart.
 			resolveCtx, cancelResolve := context.WithTimeout(context.Background(), 15*time.Second)
 			tierPrices, rerr := stripeClient.ResolveTierPrices(resolveCtx)
 			cancelResolve()
 			if rerr != nil {
-				logger.Warn("billing: a solo tier price isn't in stripe; that tier isn't granted on the web", slog.String("err", rerr.Error()))
+				logger.Warn("billing: a solo price isn't in stripe; that tier isn't granted on the web", slog.String("err", rerr.Error()))
 			}
 			billingProcessor.WithTierPrices(tierPrices)
 		}

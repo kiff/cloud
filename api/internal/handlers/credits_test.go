@@ -112,7 +112,8 @@ func newCreditsRigOn(t *testing.T, meta map[string]any) *creditsRig {
 		t.Fatal(err)
 	}
 	catalog, err := packs.ParseCatalog([]byte(`{"solo": {"apple_product": "bot.tafs.solo.monthly"}, "packs": [
-		{"id": "c-small", "name": "Small", "credits": 100, "apple_product": "bot.tafs.c.small"}]}`))
+		{"id": "c-small", "name": "Small", "credits": 100, "apple_product": "bot.tafs.c.small"},
+		{"id": "c-web", "name": "Web", "credits": 300, "stripe_price": "kiff_c_web", "apple_product": "bot.tafs.c.web"}]}`))
 	if err != nil {
 		t.Fatal(err)
 	}

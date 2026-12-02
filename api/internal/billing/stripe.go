@@ -21,8 +21,8 @@ import (
 // monthly only. The packs' one-time prices are named in the pack table
 // (packs.Catalog), not here.
 const (
-	// PriceSoloMonthly is retired on the web: Solo is sold only in the app
-	// stores. Kept to read an existing subscription's plan.
+	// PriceSoloMonthly is Solo on the web, the same plan the app stores sell
+	// (one offering everywhere), to an account no app store bills.
 	PriceSoloMonthly = "kiff_solo_monthly"
 	// PriceSoloPlusMonthly and PriceSoloMaxMonthly are Solo's heavier tiers
 	// on the web: the same plan, Solo, with more credits each period
@@ -188,8 +188,8 @@ type Checkout struct {
 	// CustomerID is the account's Stripe customer, once it has one; else
 	// Stripe makes one, from Email.
 	CustomerID, Email string
-	// Plan is "team" (Company), or a Solo tier sold on the web: "solo_plus"
-	// or "solo_max" (TierPrice). Solo itself is sold only in the app stores.
+	// Plan is "team" (Company), or Solo at a tier on the web: "solo",
+	// "solo_plus" or "solo_max" (WebPlanPrice).
 	Plan string
 	// Seats is Team's people who run things; at least one.
 	Seats int
@@ -215,8 +215,8 @@ func (s *Stripe) CreateCheckout(ctx context.Context, c Checkout) (string, error)
 		quantity int
 	}
 	var items []lineItem
-	if key, ok := TierPrice(c.Plan); ok {
-		// A Solo tier: its one monthly price, quantity one, and no overage
+	if key, ok := WebPlanPrice(c.Plan); ok {
+		// Solo at a tier: its one monthly price, quantity one, and no overage
 		// (Solo's credits past the included ones come from packs). No trial.
 		if !c.TrialEnd.IsZero() || c.AppleCredit {
 			return "", fmt.Errorf("stripe: a solo tier is billed from its first day")
@@ -225,7 +225,7 @@ func (s *Stripe) CreateCheckout(ctx context.Context, c Checkout) (string, error)
 	} else if c.Plan == "team" {
 		items = []lineItem{{PriceTeamMonthly, max(c.Seats, tenant.TeamMinSeats)}, {PriceActionOverage, 0}, {PriceCreditOverage, 0}}
 	} else {
-		return "", fmt.Errorf("stripe: no plan %q to check out: Solo is sold in the app stores", c.Plan)
+		return "", fmt.Errorf("stripe: no plan %q to check out", c.Plan)
 	}
 	form := url.Values{}
 	for i, item := range items {
@@ -272,6 +272,15 @@ func (s *Stripe) CreateCheckout(ctx context.Context, c Checkout) (string, error)
 		return "", fmt.Errorf("stripe: checkout session without a url")
 	}
 	return out.URL, nil
+}
+
+// WebPlanPrice is the lookup key of Solo, at the tier plan names, on the
+// web: "solo", or a tier (TierPrice). False for anything else.
+func WebPlanPrice(plan string) (string, bool) {
+	if plan == "solo" {
+		return PriceSoloMonthly, true
+	}
+	return TierPrice(plan)
 }
 
 // TierPrice is the lookup key of the Solo tier sold on the web as plan
@@ -493,18 +502,18 @@ func (s Subscription) TierItem() (SubscriptionItem, tenant.SoloTier, bool) {
 	return SubscriptionItem{}, tenant.TierSolo, false
 }
 
-// TierPrices are the price IDs of Solo Plus and Solo Max as Stripe has them
-// for KIFF's lookup keys, resolved once at boot and kept: a tier is granted
-// only for these. A deliberate price change is a restart, which resolves
+// TierPrices are the price IDs of Solo, Solo Plus and Solo Max as Stripe has
+// them for KIFF's lookup keys, resolved once at boot and kept: Solo at a tier
+// is granted only for these. A deliberate price change is a restart, which resolves
 // them again.
 type TierPrices map[string]tenant.SoloTier
 
-// ResolveTierPrices reads the two tier prices' IDs. A tier with no active
-// price is left out, so it's never granted.
+// ResolveTierPrices reads Solo's three prices' IDs. A tier with no active
+// price is left out, so it's never granted on the web.
 func (s *Stripe) ResolveTierPrices(ctx context.Context) (TierPrices, error) {
 	out := TierPrices{}
 	var errs []error
-	for key, tier := range map[string]tenant.SoloTier{PriceSoloPlusMonthly: tenant.TierPlus, PriceSoloMaxMonthly: tenant.TierMax} {
+	for key, tier := range map[string]tenant.SoloTier{PriceSoloMonthly: tenant.TierSolo, PriceSoloPlusMonthly: tenant.TierPlus, PriceSoloMaxMonthly: tenant.TierMax} {
 		id, err := s.Price(ctx, key)
 		if err != nil {
 			errs = append(errs, err)
