@@ -34,9 +34,15 @@ unformatted() { local f; f="$(gofmt -l .)"; [[ -z "$f" ]] || { echo "$f"; return
 
 # A bidi control (U+202A-202E, U+2066-2069) is written as an escape in code, never raw: raw, it can make code read
 # other than it runs. The words, which show them to people, may hold them.
-nobidi() {
-	! LC_ALL=C.UTF-8 grep -rnP --include='*.go' --include='*.ts' --include='*.js' --include='*.sh' --include='*.py' \
-		--exclude-dir=words --exclude-dir=node_modules '[\x{202A}-\x{202E}\x{2066}-\x{2069}]' .
+nobidi() { # grep: 1 is none found (a pass), 0 is found, anything else is a check that didn't run: both fail
+	local rc=0
+	LC_ALL=C.UTF-8 grep -rnP --include='*.go' --include='*.ts' --include='*.js' --include='*.sh' --include='*.py' \
+		--exclude-dir=words --exclude-dir=node_modules '[\x{202A}-\x{202E}\x{2066}-\x{2069}]' . || rc=$?
+	case $rc in
+	1) return 0 ;;
+	0) echo "a raw bidi control is in code: write it as an escape (\\u202e)"; return 1 ;;
+	*) echo "the bidi check couldn't run (grep exit $rc)"; return 1 ;;
+	esac
 }
 step "no raw bidi control in code" "$out" nobidi
 
