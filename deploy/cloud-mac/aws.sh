@@ -27,7 +27,9 @@
 #                              release the NAT's Elastic IP
 #   allocation + 26 h 00 min   release the host a last time (if it was still
 #                              being scrubbed after the instance ended)
-# They run as the role kiff-cloud-mac-release, which may only terminate,
+# They live in their own schedule group, kiff-cloud-mac, and run as the role
+# kiff-cloud-mac-release, which only that group's schedules can assume
+# (Scheduler names the group, not the schedule, as the source) and which may only terminate,
 # delete or release resources tagged Purpose=kiff-cloud-mac. What is left
 # after that (the VPC, its subnets, route tables, gateway and security group,
 # and the two roles) costs nothing; `down` removes it.
@@ -47,10 +49,16 @@ REGION=${KIFF_MAC_REGION:-eu-west-1}
 AZ=${KIFF_MAC_AZ:-${REGION}a}
 NAME=kiff-cloud-mac
 RELEASE_ROLE=kiff-cloud-mac-release
+GROUP=kiff-cloud-mac # the release steps' own schedule group
 TAG="Key=Purpose,Value=$NAME"
 CIDR=10.77.0.0/16
 export AWS_PAGER=""
-aws() { command aws --region "$REGION" "$@"; }
+# The CLI by its path, not `command aws`: bash 3.2 (macOS's) exits on a failed
+# `command` under set -e even where the caller tests it (`if`, `||`), so a
+# lookup that may fail, such as "is the schedule group there yet", would end
+# the script.
+AWS_BIN=$(command -v aws) || { echo "the AWS CLI isn't installed" >&2; exit 1; }
+aws() { "$AWS_BIN" --region "$REGION" "$@"; }
 log() { echo "$(date -u +%H:%M:%SZ) $*" >&2; } # stderr, so a function can return a value on stdout
 die() { echo "$*" >&2; exit 1; }
 # One scratch directory for the run, gone however the run ends.
@@ -91,12 +99,13 @@ ssm_run() { # instance, script file
 release_role() {
   local acct trust
   acct=$(ACCOUNT)
-  # Only Scheduler, from this account, and only for this script's schedules.
+  # Only Scheduler, from this account, and only for the schedules in this
+  # script's group: Scheduler gives the group's ARN as the source.
   trust="{
     \"Version\": \"2012-10-17\",
     \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"Service\": \"scheduler.amazonaws.com\"}, \"Action\": \"sts:AssumeRole\",
       \"Condition\": {\"StringEquals\": {\"aws:SourceAccount\": \"$acct\"},
-        \"ArnLike\": {\"aws:SourceArn\": \"arn:aws:scheduler:$REGION:$acct:schedule/default/$NAME-*\"}}}]
+        \"ArnEquals\": {\"aws:SourceArn\": \"arn:aws:scheduler:$REGION:$acct:schedule-group/$GROUP\"}}}]
   }"
   if aws iam get-role --role-name "$RELEASE_ROLE" >/dev/null 2>&1; then
     aws iam update-assume-role-policy --role-name "$RELEASE_ROLE" --policy-document "$trust"
@@ -118,8 +127,8 @@ release_role() {
 schedule() { # name, at, api, input json, role arn
   local f="$TMP/target-$1.json"
   python3 -c 'import json,sys;print(json.dumps({"Arn":"arn:aws:scheduler:::aws-sdk:ec2:"+sys.argv[1],"RoleArn":sys.argv[2],"Input":sys.argv[3],"RetryPolicy":{"MaximumRetryAttempts":10,"MaximumEventAgeInSeconds":3600}}))' "$3" "$5" "$4" > "$f"
-  aws scheduler delete-schedule --name "$1" >/dev/null 2>&1 || true
-  aws scheduler create-schedule --name "$1" --schedule-expression "at($2)" --schedule-expression-timezone UTC \
+  aws scheduler delete-schedule --group-name $GROUP --name "$1" >/dev/null 2>&1 || true
+  aws scheduler create-schedule --group-name $GROUP --name "$1" --schedule-expression "at($2)" --schedule-expression-timezone UTC \
     --flexible-time-window Mode=OFF --action-after-completion DELETE --target "file://$f" >/dev/null
   log "  $2Z  $3 ($1)"
 }
@@ -128,6 +137,8 @@ arm() {
   local h i n e t role
   h=$(host_id); [ -n "$h" ] || die "no $NAME host is up"
   i=$(instance_id); n=$(nat_id); e=$(eip_id); t=$(allocated_at "$h")
+  aws scheduler get-schedule-group --name $GROUP >/dev/null 2>&1 ||
+    aws scheduler create-schedule-group --name $GROUP --tags "$TAG" >/dev/null
   role=$(release_role)
   log "self-release for host allocated at $t:"
   [ -n "$i" ] && schedule "$NAME-terminate" "$(at_time "$t" 1440)" terminateInstances "{\"InstanceIds\":[\"$i\"]}" "$role"
@@ -242,9 +253,9 @@ status() {
   fi
   if [ -n "$i" ]; then echo "instance: $(aws ec2 describe-instances --instance-ids "$i" --query 'Reservations[0].Instances[0].State.Name' --output text)"; else echo "instance: none"; fi
   echo "network: $([ -n "$(vpc_id)" ] && echo up || echo none), NAT: $([ -n "$(nat_id)" ] && echo up || echo none)"
-  names=$(aws scheduler list-schedules --name-prefix $NAME --query 'Schedules[].Name' --output text)
+  names=$(aws scheduler list-schedules --group-name $GROUP --query 'Schedules[].Name' --output text 2>/dev/null || true)
   [ -n "$names" ] || { echo "release steps: none armed"; return 0; }
-  for n in $names; do echo "release step: $n, $(aws scheduler get-schedule --name "$n" --query ScheduleExpression --output text) UTC"; done
+  for n in $names; do echo "release step: $n, $(aws scheduler get-schedule --group-name $GROUP --name "$n" --query ScheduleExpression --output text) UTC"; done
 }
 
 down() {
@@ -263,9 +274,9 @@ down() {
       keep=1; log "the host's 24 hours end $(at_time "$t" 1440)Z: its release steps stay armed"
     fi
   fi
-  for s in $(aws scheduler list-schedules --name-prefix $NAME --query 'Schedules[].Name' --output text); do
+  for s in $(aws scheduler list-schedules --group-name $GROUP --query 'Schedules[].Name' --output text 2>/dev/null || true); do
     case "$s" in $NAME-release|$NAME-release-again|$NAME-release-late) [ -n "$keep" ] && continue ;; esac
-    aws scheduler delete-schedule --name "$s"
+    aws scheduler delete-schedule --group-name $GROUP --name "$s"
   done
   if [ -n "$n" ]; then aws ec2 delete-nat-gateway --nat-gateway-id "$n" >/dev/null; aws ec2 wait nat-gateway-deleted --nat-gateway-ids "$n"; log "NAT deleted"; fi
   [ -n "$e" ] && aws ec2 release-address --allocation-id "$e" && log "Elastic IP released"
@@ -295,6 +306,7 @@ down() {
     for a in $(aws iam list-attached-role-policies --role-name "$r" --query 'AttachedPolicies[].PolicyArn' --output text); do aws iam detach-role-policy --role-name "$r" --policy-arn "$a"; done
     aws iam delete-role --role-name "$r"; log "role $r deleted"
   done
+  [ -n "$keep" ] || aws scheduler delete-schedule-group --name $GROUP >/dev/null 2>&1 || true
   status
 }
 
