@@ -13,6 +13,9 @@ import (
 const (
 	TafsSoloCents   = 1250
 	TafsSoloCredits = 500
+	// TafsSoloAppStoreCents is Solo's month on the App Store: Apple's
+	// euro price point, a cent under KIFF's and Google Play's.
+	TafsSoloAppStoreCents = 1249
 )
 
 // TafsPackCents is each pack of credits' price, by its credits.
