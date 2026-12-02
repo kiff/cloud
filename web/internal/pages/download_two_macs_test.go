@@ -95,7 +95,7 @@ func TestEachMacDownloadStandsOnItsOwn(t *testing.T) {
 // The description names the Mac once: out when either DMG is, coming while
 // neither is but one is coming.
 func TestTheDescriptionNamesTheMacOnce(t *testing.T) {
-	const phones = "Get tafs on Google Play for Android. iPhone and iPad are coming to the App Store. "
+	const phones = "Get tafs on Google Play for Android, and on the App Store for iPhone and iPad. "
 	for name, tc := range map[string]struct {
 		catalyst, monterey string
 		want               string

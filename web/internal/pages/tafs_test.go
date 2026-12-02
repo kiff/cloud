@@ -181,7 +181,7 @@ func TestTafsEnglishAsDesigned(t *testing.T) {
 		"€12.50 a month to start, with 500 credits, VAT included. Runs on Claude Sonnet 5.5.",
 		">€12.50<", "Top up<br>from €11.49", "Heavy use<br>~€160 / month",
 		"No answer means no.", "Three French words", "Hand over the taf. Keep the keys in the planque. Kiff.",
-		"App Store, coming soon", "We believe in open code. Read it on GitHub.",
+		"Google Play and the App Store", "We believe in open code. Read it on GitHub.",
 		"<title>tafs: AI agents that do your routine work</title>",
 		// What tafs does with a Google account, as Google's review of the
 		// sign-in asks the home page to say, never more than the app does.

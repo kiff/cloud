@@ -851,7 +851,26 @@ func run() error {
 		billingProcessor = billing.NewProcessor(billingStore, tenantStore, logger).WithPacks(packLedger, packCatalog).
 			WithRequestAlerts(packRequests, alertDispatcher)
 		if stripeClient != nil {
-			billingProcessor.WithSubscriptions(stripeClient)
+			billingProcessor.WithSubscriptions(stripeClient).WithCharges(stripeClient).WithCancels(stripeClient)
+			// Solo Plus's and Solo Max's prices, pinned once: a tier is granted only for these IDs, never for
+			// whatever price a lookup key is moved to. A price change is a restart.
+			resolveCtx, cancelResolve := context.WithTimeout(context.Background(), 15*time.Second)
+			tierPrices, rerr := stripeClient.ResolveTierPrices(resolveCtx)
+			cancelResolve()
+			if rerr != nil {
+				logger.Warn("billing: a solo tier price isn't in stripe; that tier isn't granted on the web", slog.String("err", rerr.Error()))
+			}
+			billingProcessor.WithTierPrices(tierPrices)
+		}
+		// Only the deployment's Stripe mode, from its key: a test-mode event never grants on production. A key
+		// whose mode can't be told grants and takes back no tier.
+		if key := strings.TrimSpace(os.Getenv(envStripeSecretKey)); key != "" {
+			if live, ok := stripeLivemode(key); ok {
+				billingProcessor.WithLivemode(live)
+			} else {
+				logger.Error("billing: the stripe key's mode can't be told; no solo tier is granted or taken back")
+				billingProcessor.WithModeUnknown()
+			}
 		}
 		// Apple's signed payloads, verified against the pinned Apple root;
 		// notifications are idempotent in the same ledger as Stripe's events.
@@ -877,6 +896,8 @@ func run() error {
 			tiers := &switches.Reader{Store: switches.PostgresStore{Pool: pool}}
 			deps.tiersOn = func(ctx context.Context) bool { return tiers.On(ctx, switches.SoloTiers) }
 		}
+		// Solo Plus and Solo Max bought on kiff.dev: granted on the same switch.
+		billingProcessor.WithTiers(deps.tiersOn)
 		appleProcessor := storeProcessor(appstore.AppStore(packCatalog), envAppleSandboxTenants, envAppleSandboxAny, deps)
 		appleHandler = handlers.NewAppleHandler(verifier, appleProcessor, logger)
 
@@ -1846,8 +1867,15 @@ func newRouter(deps routerDeps) http.Handler {
 			if deps.memberStore != nil {
 				members = deps.memberStore
 			}
+			// Solo Plus and Solo Max are sold on kiff.dev only while the solo_tiers switch is on; no switches
+			// store reads off.
+			var tiersOnWeb func(ctx context.Context) bool
+			if sw != nil {
+				tiers := &switches.Reader{Store: sw}
+				tiersOnWeb = func(ctx context.Context) bool { return tiers.On(ctx, switches.SoloTiers) }
+			}
 			handlers.NewBillingCheckoutHandler(deps.tenantStore, deps.stripe, members, deps.appBaseURL, deps.logger).
-				WithPacks(deps.packCatalog, deps.packRequests).Register(authed)
+				WithPacks(deps.packCatalog, deps.packRequests).WithTiers(tiersOnWeb).Register(authed)
 		}
 		deps.appleHandler.Register(authed)
 		if deps.googleHandler != nil {
@@ -2235,13 +2263,24 @@ func newRouter(deps routerDeps) http.Handler {
 	// Solo Plus and Solo Max are listed and offered only while the solo_tiers switch is on (it starts off); no
 	// switches store reads off.
 	var tiersOn func(ctx context.Context) bool
+	// Whether an app on a store can change a Solo tier: off until each store's app can (tier_changes_apple, _google).
+	var tierChanges func(ctx context.Context, store string) bool
 	if sw != nil {
 		tiers := &switches.Reader{Store: sw}
 		tiersOn = func(ctx context.Context) bool { return tiers.On(ctx, switches.SoloTiers) }
+		tierChanges = func(ctx context.Context, store string) bool {
+			switch store {
+			case "apple":
+				return tiers.On(ctx, switches.TierChangesApple)
+			case "google":
+				return tiers.On(ctx, switches.TierChangesGoogle)
+			}
+			return false
+		}
 	}
 	if deps.meter != nil && deps.tenantStore != nil {
 		meterUsage := handlers.NewMeterUsageHandler(deps.tenantStore, deps.meter, deps.logger).WithToolTitles(gatewayTitles(deps)).WithOwnUse(ownUse).
-			WithTiers(tiersOn)
+			WithTiers(tiersOn).WithTierChanges(tierChanges)
 		if deps.agentStore != nil {
 			meterUsage.WithAgentNames(deps.agentStore)
 		}
@@ -4555,4 +4594,18 @@ func (p purchaseRules) PurchaseRule(ctx context.Context, tenant, agent, action, 
 		}
 	}
 	return mandate.Mandate{}, 0, mandate.PurchaseRule{}, false, nil
+}
+
+// stripeLivemode is the Stripe mode a secret key is for: live for sk_live_ and
+// rk_live_ keys, test for sk_test_ and rk_test_. False ok: no key, or one of
+// neither form, and events aren't checked against a mode.
+func stripeLivemode(key string) (live, ok bool) {
+	key = strings.TrimSpace(key)
+	switch {
+	case strings.HasPrefix(key, "sk_live_"), strings.HasPrefix(key, "rk_live_"):
+		return true, true
+	case strings.HasPrefix(key, "sk_test_"), strings.HasPrefix(key, "rk_test_"):
+		return false, true
+	}
+	return false, false
 }

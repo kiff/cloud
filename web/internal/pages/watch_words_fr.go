@@ -24,7 +24,7 @@ var watchFR = watchWords{
 		Head: "2. L'obtenir",
 		Items: []string{
 			"**Wear OS : Bientôt sur Google Play.** Wear OS 3 ou version ultérieure. L'app pour la montre est fournie avec tafs pour Android : dès qu'elle sera sur Google Play, installez-la depuis Google Play sur votre montre.",
-			"**Apple Watch : À venir.** Elle viendra avec tafs pour iPhone et fera les mêmes choses, l'approbation se faisant sur votre iPhone.",
+			"**Apple Watch : Avec tafs pour iPhone.** L'app de la montre vient avec tafs pour iPhone, sur l'App Store, et fait les mêmes choses, l'approbation se faisant sur votre iPhone.",
 			"**Vous ne vous connectez pas sur la montre.** Elle utilise tafs sur votre téléphone, qui doit être connecté et à proximité.",
 		},
 	},
