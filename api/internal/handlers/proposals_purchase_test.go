@@ -10,6 +10,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"github.com/kiff/cloud/api/internal/auth"
 	"net/http"
 	"net/http/httptest"
@@ -23,11 +24,20 @@ import (
 )
 
 type oneCase struct {
-	row purchase.Row
-	err error
+	row      purchase.Row
+	checkout json.RawMessage
+	approval string
+	err      error
+}
+
+func (o oneCase) OwnerApproval(context.Context, string, string, int) (string, error) {
+	return o.approval, o.err
 }
 
 func (o oneCase) Latest(context.Context, string, string) (purchase.Row, error) { return o.row, o.err }
+func (o oneCase) Pay(context.Context, string, string, int) (purchase.Row, json.RawMessage, error) {
+	return o.row, o.checkout, o.err
+}
 
 func contractRow(t *testing.T, state string, until time.Time) purchase.Row {
 	t.Helper()
@@ -81,6 +91,88 @@ func TestIssueCardsPermitIsOnlyForTheExecutingCase(t *testing.T) {
 	}
 }
 
+// A case's pay that carries a purchase is signed only when that purchase is
+// exactly the one KIFF builds for the executing case: built by anyone with
+// another case, card, amount or shop, or matching a live case without its
+// lease, or before the lease (the first pay), it's refused, not trimmed.
+func TestACasesPayIsSignedOnlyWithItsOwnPurchase(t *testing.T) {
+	ctx := context.Background()
+	until := time.Now().Add(10 * time.Minute)
+	row := contractRow(t, purchase.StateExecuting, until)
+	row.IssuedCard = "ic_case"
+	checkout := json.RawMessage(`{"lines":[],"total":"84.20","currency":"EUR"}`)
+	p, err := purchase.PayArg(row, checkout, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	good, _ := json.Marshal(p)
+	h := &ProposalsHandler{purchases: oneCase{row: row, checkout: checkout}}
+	if why := h.purchasePayRefusal(ctx, "t_acme", good); why != "" {
+		t.Fatalf("the case's own: %s", why)
+	}
+	edited := func(edit func(*purchase.PayPurchase)) json.RawMessage {
+		q := p
+		edit(&q)
+		b, _ := json.Marshal(q)
+		return b
+	}
+	for name, arg := range map[string]json.RawMessage{
+		"another case's card": edited(func(q *purchase.PayPurchase) { q.CardID = "ic_other" }),
+		"another amount":      edited(func(q *purchase.PayPurchase) { q.Lease.Amount++ }),
+		"another shop":        edited(func(q *purchase.PayPurchase) { q.Lease.Host = "evil.example" }),
+		"not the lease's holder, fields otherwise the case's": edited(func(q *purchase.PayPurchase) { q.Lease.Holder = "taf_call" }),
+		"null":     json.RawMessage(`null`),
+		"no lease": json.RawMessage(`{"card_id":"ic_case"}`),
+	} {
+		if why := h.purchasePayRefusal(ctx, "t_acme", arg); why == "" {
+			t.Errorf("%s: signed", name)
+		}
+	}
+	// Before the lease (the first pay): approved, not executing.
+	approved := row
+	approved.State, approved.LeaseHolder = purchase.StateApproved, ""
+	if why := (&ProposalsHandler{purchases: oneCase{row: approved, checkout: checkout}}).purchasePayRefusal(ctx, "t_acme", good); why == "" {
+		t.Error("before the lease: signed")
+	}
+	if why := (&ProposalsHandler{}).purchasePayRefusal(ctx, "t_acme", good); why == "" {
+		t.Error("no purchase store: signed")
+	}
+	// A pay carrying purchase is never opened as a new case's pay.
+	if _, ok := purchaseArgOf(json.RawMessage(`{"url":"https://shop.example/pay","ref":"e1","purchase":null}`)); !ok {
+		t.Error("a purchase key with null isn't seen")
+	}
+}
+
+// A case's pay names the owner's approval of its case in its permit: planque
+// runs a pay only under one. A case Card limits decided names none.
+func TestACasesPayCarriesItsCasesOwnerApproval(t *testing.T) {
+	ctx := context.Background()
+	raw := json.RawMessage(`{"lease":{"case":"pc_1","version":1}}`)
+	h := &ProposalsHandler{purchases: oneCase{approval: "exc_owner"}}
+	got := h.casePayApproval(ctx, "t_acme", raw)
+	if got != "exc_owner" {
+		t.Fatalf("the owner's approval: %q", got)
+	}
+	slot := withCoveringSlot(withPurchaseApproval(ctx, got))
+	recordCovering(slot, []string{"card-1"}, true, "")
+	if c := coveringOf(slot); c.approval != "exc_owner" {
+		t.Errorf("the permit's approval: %+v", c)
+	}
+	// A hold the call itself redeemed stays the one named.
+	recordCovering(slot, []string{"card-1"}, true, "exc_own")
+	if c := coveringOf(slot); c.approval != "exc_own" {
+		t.Errorf("its own approval: %+v", c)
+	}
+	if got := (&ProposalsHandler{purchases: oneCase{}}).casePayApproval(ctx, "t_acme", raw); got != "" {
+		t.Errorf("Card limits decided: %q", got)
+	}
+	plain := withCoveringSlot(ctx)
+	recordCovering(plain, nil, true, "")
+	if c := coveringOf(plain); c.approval != "" {
+		t.Errorf("any other call: %+v", c)
+	}
+}
+
 // A purchase's card is money, but its case was the one decision: K4 doesn't
 // ask the owner a second time for it. Any other money call still asks.
 func TestAPurchasesCardIsNotAskedTwice(t *testing.T) {
@@ -105,6 +197,10 @@ type fakeHolds struct {
 	decideTo error
 }
 
+func (f *fakeHolds) Descriptor(context.Context, string, purchase.MerchantKey) (string, error) {
+	return "", nil
+}
+
 func (f *fakeHolds) ByException(context.Context, string, string) (purchase.Row, error) {
 	return f.row, nil
 }
@@ -118,9 +214,9 @@ func (f *fakeHolds) Refuse(context.Context, string, string, int, string) error {
 }
 
 // The owner's answer to a purchase hold decides its case: approve-once
-// reserves room with no within-limits ceiling (outside them is what waits
-// for the owner), reject refuses it, and a room another
-// purchase took approves nothing.
+// decides it under the Card's own limits (the Card is the ceiling in every
+// mode, the owner's fingerprint a check under it), reject refuses it, and a
+// purchase over the Card, or a room another purchase took, approves nothing.
 func TestTheOwnersAnswerDecidesThePurchase(t *testing.T) {
 	ctx := context.Background()
 	row := contractRow(t, purchase.StateHeld, time.Time{})
@@ -139,12 +235,22 @@ func TestTheOwnersAnswerDecidesThePurchase(t *testing.T) {
 		return 0
 	}
 	f := &fakeHolds{row: row}
-	if code := answer(f, "approve-once"); code != 0 || f.decided == nil || f.decided.By != purchase.ByOwner || f.decided.Limits.PerDay != 0 {
+	if code := answer(f, "approve-once"); code != 0 || f.decided == nil || f.decided.By != purchase.ByOwner || f.decided.Limits.PerDay != 20000 ||
+		len(f.decided.Limits.Categories) != 1 {
 		t.Fatalf("approve: %d %+v", code, f.decided)
 	}
 	f = &fakeHolds{row: row}
 	if code := answer(f, "reject"); code != 0 || !f.refused || f.decided != nil {
 		t.Fatalf("reject: %d", code)
+	}
+	f = &fakeHolds{row: row, decideTo: fmt.Errorf("%w: over the Card's per-purchase limit", purchase.ErrOverCard)}
+	{
+		h := &MandatesHandler{store: store, purchaseHolds: f}
+		rec := httptest.NewRecorder()
+		if !h.decidePurchase(rec, httptest.NewRequest(http.MethodPost, "/", nil), card.TenantID, "exc_1", "approve-once") || rec.Code != http.StatusConflict ||
+			!strings.Contains(rec.Body.String(), `"purchase_over_card"`) || !strings.Contains(rec.Body.String(), "over the Card's per-purchase limit. Nothing was approved: widen the Card to allow it.") {
+			t.Fatalf("over the Card: %d %s", rec.Code, rec.Body.String())
+		}
 	}
 	f = &fakeHolds{row: row, decideTo: purchase.ErrRoomTaken}
 	if code := answer(f, "approve-once"); code != http.StatusConflict {
@@ -154,6 +260,38 @@ func TestTheOwnersAnswerDecidesThePurchase(t *testing.T) {
 	other.Case.Card.ID = "card_gone"
 	if code := answer(&fakeHolds{row: other}, "approve-once"); code != http.StatusConflict {
 		t.Fatalf("no Card in force: %d", code)
+	}
+}
+
+// A case doesn't carry the grant that opened it, so on a Card with two buying
+// grants in its currency the owner's approval is checked against the narrowest
+// of each limit, never the wider grant's: a taf that buys at two shops, €5 a
+// purchase at one and €50 at the other, never gets the €50 rule on the €5
+// shop's purchase. A limit one grant sets and the other lacks is kept.
+func TestTheOwnersAnswerOnTwoBuyingGrantsTakesTheNarrowestLimits(t *testing.T) {
+	ctx := context.Background()
+	row := contractRow(t, purchase.StateHeld, time.Time{})
+	store := mandate.NewMemoryStore()
+	card := spendMandateForPurchase(row.Case.Card.ID)
+	card.Grants[0].Purchase = &mandate.PurchaseRule{Mode: mandate.PurchaseAskEachTime, Currency: "EUR", PerPurchase: 5000, PerDay: 20000, PerDayCount: 5,
+		Categories: []string{"stationery_office_supplies_printing_and_writing_paper", "book_stores"}}
+	card.Grants = append(card.Grants, mandate.Grant{Action: "issue_card_2", Opens: []mandate.Opening{{Class: "money"}},
+		Purchase: &mandate.PurchaseRule{Mode: mandate.PurchaseAskEachTime, Currency: "EUR", PerPurchase: 500, PerHour: 2, PerDayCount: 3,
+			Categories: []string{"stationery_office_supplies_printing_and_writing_paper"}}},
+		mandate.Grant{Action: "issue_card_usd", Opens: []mandate.Opening{{Class: "money"}},
+			Purchase: &mandate.PurchaseRule{Mode: mandate.PurchaseAskEachTime, Currency: "USD", PerPurchase: 1, Categories: []string{"book_stores"}}})
+	if err := store.Issue(ctx, card, "owner"); err != nil {
+		t.Fatal(err)
+	}
+	f := &fakeHolds{row: row}
+	h := &MandatesHandler{store: store, purchaseHolds: f}
+	if h.decidePurchase(httptest.NewRecorder(), httptest.NewRequest(http.MethodPost, "/", nil), card.TenantID, "exc_1", "approve-once") || f.decided == nil {
+		t.Fatal("not decided")
+	}
+	l := f.decided.Limits
+	if l.PerPurchase != 500 || l.PerDay != 20000 || l.PerHourCount != 2 || l.PerDayCount != 3 ||
+		len(l.Categories) != 1 || l.Categories[0] != "stationery_office_supplies_printing_and_writing_paper" {
+		t.Fatalf("the owner's approval checked against %+v", l)
 	}
 }
 

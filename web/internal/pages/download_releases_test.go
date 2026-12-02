@@ -153,51 +153,61 @@ func releasedAll(t *testing.T) {
 }
 
 // Each computer's download says what a person should know about its file:
-// macOS 12's notarization, and Linux's signature with the release key and its
-// files. Windows, while its installer isn't signed, is offered nowhere: its
-// row is coming soon, "once its installer is signed", whatever release is
-// published, and only a signed installer is linked.
+// macOS 12's notarization, Linux's signature with the release key and its
+// files, and Windows', while its installer isn't signed, that it's a public
+// beta and what Windows asks before it runs: its download is offered with
+// that line, and once it's signed, without it.
 func TestEachDownloadSaysHowItsFileIsSigned(t *testing.T) {
 	releasedAll(t)
 	t.Cleanup(func() { WindowsSigned = false })
 	html := renderDownload(t, downloadEN)
 	for _, want := range []string{
-		"Coming soon, once its installer is signed.",
+		"This beta isn&#39;t signed yet. Windows may say it&#39;s from an unknown publisher: choose More info, then Run anyway. A signed version follows.",
 		"Signed with Apple&#39;s Developer ID and notarized by Apple.",
 		"To approve with a security key, Linux needs libfido2.",
 		"SHA256SUMS is signed with the release key <code>" + LinuxReleaseKey + "</code>",
 		`href="https://github.com/kiff/tafs-linux/releases/download/v1.1.0/SHA256SUMS"`,
 		`href="https://github.com/kiff/tafs-linux/releases/download/v1.1.0/SHA256SUMS.asc"`,
 		`href="` + LinuxReleaseKeyURL + `"`,
+		"tafs-setup-1.1.0-x64.exe",
+		"Download for Windows",
 	} {
 		if !strings.Contains(html, want) {
 			t.Errorf("missing %q", want)
 		}
 	}
-	// The published unsigned installer is linked nowhere, and its row is coming soon.
-	if strings.Contains(html, "tafs-setup-1.1.0-x64.exe") || strings.Contains(html, "Download for Windows") {
-		t.Error("an unsigned Windows installer is offered")
+	if strings.Contains(html, "once its installer is signed") {
+		t.Error("Windows still waits on its signing")
 	}
 	for _, a := range DesktopApps() {
-		if a.OS == "windows" && (a.State != desktop.StateComingSoon || a.URL != "" || !a.SigningPending) {
-			t.Errorf("Windows unsigned: %+v, want coming soon, signing pending, no link", a)
+		if a.OS == "windows" && (a.State != desktop.StateAvailable || a.URL == "") {
+			t.Errorf("Windows unsigned: %+v, want available, linked", a)
 		}
 	}
-	// Once Windows' installer is signed, it's offered as the others are, with no signing line.
+	// Once Windows' installer is signed, it's offered as the others are, with no beta line.
 	WindowsSigned = true
 	html = renderDownload(t, downloadEN)
-	if !strings.Contains(html, "tafs-setup-1.1.0-x64.exe") || strings.Contains(html, "once its installer is signed") {
-		t.Error("a signed Windows installer isn't offered, or still waits on its signing")
+	if !strings.Contains(html, "tafs-setup-1.1.0-x64.exe") || strings.Contains(html, "isn&#39;t signed yet") {
+		t.Error("a signed Windows installer isn't offered, or still says it isn't signed")
+	}
+}
+
+// Every language's unsigned line is its own, never the English standing in.
+func TestUnsignedWindowsInEveryLanguage(t *testing.T) {
+	for _, w := range []downloadWords{downloadDE, downloadES, downloadFR, downloadIT, downloadNL, downloadPL, downloadPT} {
+		if w.UnsignedWindows == "" || w.UnsignedWindows == downloadEN.UnsignedWindows || strings.Contains(w.UnsignedWindows, "Coming soon") {
+			t.Errorf("%s: unsigned line %q", w.Lang, w.UnsignedWindows)
+		}
 	}
 }
 
 // Windows held back by the deploy (KIFF_DESKTOP_NOT_AVAILABLE) stays not
-// available: signing pending is only for a Windows that's coming.
+// available, signed or not, with no link.
 func TestWindowsHeldBackIsNotAvailableNotSigning(t *testing.T) {
 	releasedAll(t)
 	desktop.HoldNotAvailable("windows")
 	for _, a := range DesktopApps() {
-		if a.OS == "windows" && (a.State != desktop.StateNotAvailable || a.SigningPending) {
+		if a.OS == "windows" && (a.State != desktop.StateNotAvailable || a.URL != "") {
 			t.Errorf("Windows held back: %+v", a)
 		}
 	}

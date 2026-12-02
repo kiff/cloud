@@ -86,6 +86,7 @@ import (
 	"github.com/kiff/cloud/api/internal/proofs"
 	"github.com/kiff/cloud/api/internal/proposals"
 	"github.com/kiff/cloud/api/internal/purchase"
+	"github.com/kiff/cloud/api/internal/purchaserelease"
 	"github.com/kiff/cloud/api/internal/receipt"
 	"github.com/kiff/cloud/api/internal/region"
 	"github.com/kiff/cloud/api/internal/requestlog"
@@ -93,6 +94,7 @@ import (
 	"github.com/kiff/cloud/api/internal/settle"
 	"github.com/kiff/cloud/api/internal/stream"
 	"github.com/kiff/cloud/api/internal/support"
+	"github.com/kiff/cloud/api/internal/switches"
 	"github.com/kiff/cloud/api/internal/tenant"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 	"github.com/kiff/cloud/api/internal/usage"
@@ -190,6 +192,15 @@ const (
 	// on the internal plan, whose Sandbox purchases count: App Review's.
 	// Every other account's test purchases are refused.
 	envAppleSandboxTenants = "KIFF_APPLE_SANDBOX_TENANTS"
+	// envAppleSandboxAny "on" makes a Sandbox Solo on an unlisted account that
+	// never paid a bounded test Solo (appstore.WithTestGrants): App Review's
+	// own fresh accounts. Anything else is off: refused, as before.
+	envAppleSandboxAny = "KIFF_APPLE_SANDBOX_ANY"
+	// envGoogleSandboxAny "on" does the same for Google Play's test purchases:
+	// a licence tester's Solo on a fresh account that never paid. Anything
+	// else, unset included, is off: refused unless KIFF_GOOGLE_TEST_TENANTS
+	// lists the account.
+	envGoogleSandboxAny = "KIFF_GOOGLE_SANDBOX_ANY"
 	// envK4Tenants is the comma-separated accounts whose vendor calls KIFF
 	// decides by their class (K4): irreversible,
 	// delete and money refused until a Card opens them, and every money call
@@ -204,13 +215,42 @@ const (
 	// Paying by card fill puts a card number in a worker's browser: only
 	// while the issuer is in test mode ("test"; unset, tokens only).
 	envPurchaseCardFill = "KIFF_PURCHASE_CARD_FILL"
+	// envCheckoutV2Only refuses planque's v1 checkout blocks ("on"), once
+	// planque signs every checkout as v2; unset, v1 and v2 are both read.
+	envCheckoutV2Only = "KIFF_CHECKOUT_V2_ONLY"
 	// The purchase receipt key, kid:base64url(seed), its own (never the
 	// permit key's), and the published ones, kid:base64url(pub)[:revoked_at].
 	envPurchaseReceiptKey       = "KIFF_PURCHASE_RECEIPT_KEY"
 	envPurchaseReceiptPublished = "KIFF_PURCHASE_RECEIPT_PUBLISHED_KEYS"
 	// envIssuingWebhookSecret is the issuer's signing secret for its live
-	// authorization webhook. Unset, the webhook isn't served.
+	// authorization endpoint (set in its Issuing settings): it reads
+	// issuing_authorization.request only. Unset, the webhook isn't served.
+	// envIssuingEventsSecret is the secret of the endpoint the issuer's
+	// other events go to (authorization created and updated, transactions):
+	// it reads those only. Both endpoints point at the same route, and each
+	// may list several secrets, comma-separated, for a rotation.
 	envIssuingWebhookSecret = "KIFF_ISSUING_WEBHOOK_SECRET"
+	// envPurchaseTenants narrows purchases to these accounts
+	// (comma-separated): a test phase on one test account, never the
+	// owner's real one. Every other account behaves as with purchases off.
+	// "all" is every account, in the live phase only; unset or empty is
+	// none, in either phase.
+	envPurchaseTenants = "KIFF_PURCHASES_TENANTS"
+	// envPurchaseAccounts are those accounts' issuing connected accounts
+	// ("tenant=acct_…", comma-separated), recorded at start: KIFF answers an
+	// authorization only from its tenant's own account. "tenant=platform" is
+	// a test tenant whose cards are on the platform's own Issuing (events
+	// with no account), in the test phase only: refused in the live phase.
+	envPurchaseAccounts = "KIFF_PURCHASE_ACCOUNTS"
+	// envPurchasesLive=on runs purchases in the issuer's live mode; unset is
+	// the test phase, where every case is a test one and a live-mode issuer
+	// event is refused.
+	envPurchasesLive       = "KIFF_PURCHASES_LIVE"
+	envIssuingEventsSecret = "KIFF_ISSUING_EVENTS_SECRET"
+	// envStripeAPIVersion is the Stripe-Version the live authorization's
+	// answers carry (Stripe requires one): purchase.DefaultStripeVersion
+	// when unset.
+	envStripeAPIVersion = "KIFF_STRIPE_API_VERSION"
 
 	// Google Play Billing for the tafs Android app. Set up when the
 	// package name and the service account are both set; otherwise its
@@ -811,7 +851,26 @@ func run() error {
 		billingProcessor = billing.NewProcessor(billingStore, tenantStore, logger).WithPacks(packLedger, packCatalog).
 			WithRequestAlerts(packRequests, alertDispatcher)
 		if stripeClient != nil {
-			billingProcessor.WithSubscriptions(stripeClient)
+			billingProcessor.WithSubscriptions(stripeClient).WithCharges(stripeClient).WithCancels(stripeClient)
+			// Solo Plus's and Solo Max's prices, pinned once: a tier is granted only for these IDs, never for
+			// whatever price a lookup key is moved to. A price change is a restart.
+			resolveCtx, cancelResolve := context.WithTimeout(context.Background(), 15*time.Second)
+			tierPrices, rerr := stripeClient.ResolveTierPrices(resolveCtx)
+			cancelResolve()
+			if rerr != nil {
+				logger.Warn("billing: a solo tier price isn't in stripe; that tier isn't granted on the web", slog.String("err", rerr.Error()))
+			}
+			billingProcessor.WithTierPrices(tierPrices)
+		}
+		// Only the deployment's Stripe mode, from its key: a test-mode event never grants on production. A key
+		// whose mode can't be told grants and takes back no tier.
+		if key := strings.TrimSpace(os.Getenv(envStripeSecretKey)); key != "" {
+			if live, ok := stripeLivemode(key); ok {
+				billingProcessor.WithLivemode(live)
+			} else {
+				logger.Error("billing: the stripe key's mode can't be told; no solo tier is granted or taken back")
+				billingProcessor.WithModeUnknown()
+			}
 		}
 		// Apple's signed payloads, verified against the pinned Apple root;
 		// notifications are idempotent in the same ledger as Stripe's events.
@@ -827,16 +886,24 @@ func run() error {
 		if err != nil {
 			return err
 		}
-		appleHandler = handlers.NewAppleHandler(verifier,
-			appstore.NewProcessor(tenantStore, appleAccounts, packLedger, packCatalog, billingStore, logger).
-				WithCredits(creditLedger).
-				WithRequestAlerts(packRequests, alertDispatcher).
-				WithSandboxAccounts(strings.Split(os.Getenv(envAppleSandboxTenants), ",")...), logger)
+		// The store test grants: one table and one day's cap for both stores, each store on by its own switch.
+		deps := storeDeps{tenants: tenantStore, accounts: appleAccounts, ledger: packLedger, credits: creditLedger, catalog: packCatalog,
+			seen: billingStore, requests: packRequests, alerts: alertDispatcher, testGrants: &appstore.MemoryTestGrants{}, logger: logger}
+		if pool != nil {
+			deps.testGrants, deps.testAlerts = appstore.NewPostgresTestGrants(pool), operatoralerts.NewPostgresStore(pool)
+			// Solo Plus and Solo Max are sold only while the solo_tiers switch is on; it starts off, and a switches
+			// table that can't be read reads off.
+			tiers := &switches.Reader{Store: switches.PostgresStore{Pool: pool}}
+			deps.tiersOn = func(ctx context.Context) bool { return tiers.On(ctx, switches.SoloTiers) }
+		}
+		// Solo Plus and Solo Max bought on kiff.dev: granted on the same switch.
+		billingProcessor.WithTiers(deps.tiersOn)
+		appleProcessor := storeProcessor(appstore.AppStore(packCatalog), envAppleSandboxTenants, envAppleSandboxAny, deps)
+		appleHandler = handlers.NewAppleHandler(verifier, appleProcessor, logger)
 
 		// Google Play: each purchase token read back from the Play API with
 		// KIFF's service account, applied with the same rules as Apple's.
-		googleBilling, googlePush, err = buildGooglePlay(tenantStore, appleAccounts, googlePurchases, packLedger, creditLedger, packCatalog,
-			billingStore, packRequests, alertDispatcher, logger)
+		googleBilling, googlePush, err = buildGooglePlay(googlePurchases, deps)
 		if err != nil {
 			return err
 		}
@@ -1531,6 +1598,8 @@ func newRouter(deps routerDeps) http.Handler {
 	if deps.passkeyRP.ID == "" {
 		deps.passkeyRP = auth.KiffRelyingParty
 	}
+	// The kill switches' store, built once for every use below.
+	sw := switchStore(deps)
 	mwOpts := []auth.MiddlewareOption{
 		auth.WithLogger(deps.logger),
 		auth.WithWallets(deps.walletStore),
@@ -1788,6 +1857,9 @@ func newRouter(deps routerDeps) http.Handler {
 		if deps.deviceStore != nil {
 			meOpts = append(meOpts, handlers.WithMeDevices(deps.deviceStore))
 		}
+		if available := purchaseAvailability(deps); available != nil {
+			meOpts = append(meOpts, handlers.WithMePurchases(available))
+		}
 		handlers.NewMeHandler(deps.tenantStore, meOpts...).Register(authed)
 		handlers.NewBillingPortalHandler(deps.tenantStore, deps.stripePortalClient, deps.appBaseURL, deps.logger).Register(authed)
 		if deps.stripe != nil {
@@ -1795,8 +1867,15 @@ func newRouter(deps routerDeps) http.Handler {
 			if deps.memberStore != nil {
 				members = deps.memberStore
 			}
+			// Solo Plus and Solo Max are sold on kiff.dev only while the solo_tiers switch is on; no switches
+			// store reads off.
+			var tiersOnWeb func(ctx context.Context) bool
+			if sw != nil {
+				tiers := &switches.Reader{Store: sw}
+				tiersOnWeb = func(ctx context.Context) bool { return tiers.On(ctx, switches.SoloTiers) }
+			}
 			handlers.NewBillingCheckoutHandler(deps.tenantStore, deps.stripe, members, deps.appBaseURL, deps.logger).
-				WithPacks(deps.packCatalog, deps.packRequests).Register(authed)
+				WithPacks(deps.packCatalog, deps.packRequests).WithTiers(tiersOnWeb).Register(authed)
 		}
 		deps.appleHandler.Register(authed)
 		if deps.googleHandler != nil {
@@ -2072,27 +2151,63 @@ func newRouter(deps routerDeps) http.Handler {
 		if deps.meter != nil && deps.tenantStore != nil {
 			propOpts = append(propOpts, handlers.WithProposalsMeterLimits(meter.NewLimits(deps.tenantStore, deps.meter)))
 		}
-		// Thune: purchases, off unless KIFF_PURCHASES=on. On, issue_card's
+		// Thune: purchases, off unless KIFF_PURCHASES=on, and in the test
+		// phase only for the accounts named (purchasesOn). On, issue_card's
 		// permit is checked against its purchase case, the issuer's live
 		// authorization webhook is served (KIFF_ISSUING_WEBHOOK_SECRET), and
 		// cases past their time, or whose execution died, are swept.
-		if os.Getenv(envPurchases) == "on" && deps.pool != nil {
+		on, off := purchasesOn(os.Getenv)
+		if off != "" {
+			deps.logger.Error("purchases: off", slog.String("why", off))
+		}
+		if on && deps.pool != nil {
 			if err := purchase.ApplySchema(context.Background(), deps.pool); err != nil {
 				deps.logger.Error("purchases: schema", slog.String("err", err.Error()))
 			} else {
-				store := &purchase.Store{Pool: deps.pool}
+				store, tenants := purchaseStore(context.Background(), deps.pool, os.Getenv, deps.logger)
 				propOpts = append(propOpts, handlers.WithProposalsPurchases(store))
-				if secret := os.Getenv(envIssuingWebhookSecret); secret != "" {
-					mux.Handle("POST /v1/issuing/authorizations", &purchase.Webhook{Store: store, Secret: secret, Logger: deps.logger})
+				// The kill switches, wherever purchases are served: switched off,
+				// or unread, no purchase starts, no card or pay is minted or
+				// sent, and every card's live authorization is declined.
+				var purchasesPaused func(context.Context) bool
+				var switchReader *switches.Reader
+				if sw != nil {
+					switchReader = &switches.Reader{Store: sw}
+					purchasesPaused = func(ctx context.Context) bool { return !switchReader.On(ctx, switches.Purchases) }
+					store.Paused = purchasesPaused
 				}
-				go sweepPurchases(store, deps.logger)
+				if hook, why := issuingWebhook(store, deps.logger, os.Getenv); hook != nil {
+					mux.Handle("POST /v1/issuing/authorizations", hook)
+				} else if why != "" {
+					deps.logger.Error("purchases: the issuing webhook isn't served", slog.String("why", why))
+				}
+				go sweepPurchases(store, purchaseReleases(deps), deps.logger)
 				receiptsFor(store, deps.logger).Register(authed, mux)
+				(&handlers.PurchaseMerchants{Store: store, Tenants: tenants}).Register(authed)
+				// A decided case's execution, driven by the gateway: lease,
+				// card, the pay's purchase argument, its assignment, and what
+				// the gateway pulled from planque, judged against Stripe's
+				// money; unsettled past purchasePayWait, the owner is asked.
+				exec := &handlers.PurchaseExec{Store: store, Settle: &purchase.Reconciler{Store: store, Wait: purchasePayWait}, Logger: deps.logger, Tenants: tenants,
+					Paused: purchasesPaused}
+				if deps.permitIssuer != nil {
+					// The case's card and pay permits, minted from the case.
+					exec.Permits = deps.permitIssuer
+				}
+				exec.Register(authed)
 				// A relay's pay opens its purchase's case from planque's
 				// signed checkout (purchase_open.go). Card fill only while
 				// the issuer is in test mode (KIFF_PURCHASE_CARD_FILL=test).
 				if deps.mandateStore != nil {
 					propOpts = append(propOpts, handlers.WithProposalsPurchaseOpening(store, purchaseRules{deps.mandateStore},
-						os.Getenv(envPurchaseCardFill) == "test"))
+						cardFill(store.Live, os.Getenv, deps.logger)), handlers.WithProposalsCheckoutV2Only(os.Getenv(envCheckoutV2Only) == "on"),
+						handlers.WithProposalsPurchaseTenants(tenants), handlers.WithProposalsPurchaseCountry(func(ctx context.Context, tenant string) (purchase.Availability, error) {
+							return store.Availability(ctx, tenant, tenants)
+						}))
+				}
+				// After the opening, so it reads the same switches too.
+				if switchReader != nil {
+					propOpts = append(propOpts, handlers.WithProposalsSwitches(switchReader))
 				}
 			}
 		}
@@ -2145,8 +2260,27 @@ func newRouter(deps routerDeps) http.Handler {
 			uh.Register(authed)
 		}
 	}
+	// Solo Plus and Solo Max are listed and offered only while the solo_tiers switch is on (it starts off); no
+	// switches store reads off.
+	var tiersOn func(ctx context.Context) bool
+	// Whether an app on a store can change a Solo tier: off until each store's app can (tier_changes_apple, _google).
+	var tierChanges func(ctx context.Context, store string) bool
+	if sw != nil {
+		tiers := &switches.Reader{Store: sw}
+		tiersOn = func(ctx context.Context) bool { return tiers.On(ctx, switches.SoloTiers) }
+		tierChanges = func(ctx context.Context, store string) bool {
+			switch store {
+			case "apple":
+				return tiers.On(ctx, switches.TierChangesApple)
+			case "google":
+				return tiers.On(ctx, switches.TierChangesGoogle)
+			}
+			return false
+		}
+	}
 	if deps.meter != nil && deps.tenantStore != nil {
-		meterUsage := handlers.NewMeterUsageHandler(deps.tenantStore, deps.meter, deps.logger).WithToolTitles(gatewayTitles(deps)).WithOwnUse(ownUse)
+		meterUsage := handlers.NewMeterUsageHandler(deps.tenantStore, deps.meter, deps.logger).WithToolTitles(gatewayTitles(deps)).WithOwnUse(ownUse).
+			WithTiers(tiersOn).WithTierChanges(tierChanges)
 		if deps.agentStore != nil {
 			meterUsage.WithAgentNames(deps.agentStore)
 		}
@@ -2169,7 +2303,7 @@ func newRouter(deps routerDeps) http.Handler {
 		// The credits each run of a taf or of Coach used: kept from its
 		// runtime's report, read as the tasks are.
 		credits := handlers.NewCreditsHandler(deps.tenantStore, deps.meter, deps.logger).WithOwnUse(ownUse).
-			WithCatalog(deps.packCatalog).WithRequests(deps.packRequests, deps.alertNotifier).
+			WithCatalog(deps.packCatalog).WithRequests(deps.packRequests, deps.alertNotifier).WithTiers(tiersOn).
 			// App Review's and the store test accounts: Coach starts for them
 			// on no plan past the no-plan allowance.
 			WithReviewAccounts(append(strings.Split(os.Getenv(envAppleSandboxTenants), ","),
@@ -2213,6 +2347,7 @@ func newRouter(deps routerDeps) http.Handler {
 			handlers.WithMandatesAgentDrafts(deps.agentDrafts, deps.apiKeyStore),
 			handlers.WithMandatesCalls(callsReader(deps.decisionsReader)),
 			mandatesPurchaseHolds(deps),
+			handlers.WithMandatesPurchaseCountry(purchaseAvailability(deps)),
 			handlers.WithMandatesSetupReads(setupReadDeps(deps, memberSvc)),
 			handlers.WithMandatesApprovalWindows(deps.devSessionStore, deps.windows),
 			handlers.WithMandatesApprovalPasskeys(deps.passkeys),
@@ -2325,6 +2460,12 @@ func newRouter(deps routerDeps) http.Handler {
 		opsRuns = deps.meter
 	}
 	opsOpts = append(opsOpts, handlers.WithOpsAccounts(deps.apiKeyStore, opsRuns))
+	// The kill switches: operators list and flip them (audited), and every
+	// signed-in caller reads them (GET /v1/switches).
+	if sw != nil && deps.operatorAudit != nil {
+		opsOpts = append(opsOpts, handlers.WithOpsSwitches(sw))
+		handlers.Switches{Store: sw}.Register(authed)
+	}
 	// The integration proofs' monitoring page and replay. The events'
 	// reader (the private reports bucket) isn't wired yet, so the replay
 	// shows each run's summary and checks.
@@ -2528,6 +2669,19 @@ func openPool(ctx context.Context, url string, logger *slog.Logger) (*pgxpool.Po
 	for _, k := range repaired {
 		logger.Info("setup key narrowed to setup_reader",
 			slog.String("tenant_id", k.Tenant), slog.String("key_id", k.KeyID), slog.String("agent_id", k.AgentID))
+	}
+	// A taf with no app's key minted as Setup's (setup_reader) goes back to a taf's (gateway_agent).
+	noApp, err := auth.RepairNoAppKeys(dialCtx, pool)
+	if err != nil {
+		pool.Close()
+		return nil, nil, err
+	}
+	for _, k := range noApp {
+		logger.Info("no-app taf key narrowed to gateway_agent",
+			slog.String("tenant_id", k.Tenant), slog.String("key_id", k.KeyID), slog.String("agent_id", k.AgentID))
+	}
+	if len(noApp) > 0 {
+		logger.Info("no-app taf keys repaired", slog.Int("keys", len(noApp)))
 	}
 	if err := auth.ApplyDeveloperSessionsSchema(dialCtx, pool); err != nil {
 		pool.Close()
@@ -4049,11 +4203,15 @@ func holdAnswers(deps routerDeps) handlers.HoldAnswers {
 // toolOutcomes reads how authorized gateway calls ended at the tool from
 // the gateway's own records in the shared database. Nil without
 // a database: the in-memory API has no gateway.
+//
+// A pay that executed a purchase case reads as its case says (sending until
+// it ends, then bought or not), never as the hand-over's "done": a pay task
+// acts after the call returns.
 func toolOutcomes(deps routerDeps) tooloutcome.Reader {
 	if deps.pool == nil {
 		return nil
 	}
-	return tooloutcome.NewPostgres(deps.pool)
+	return purchase.PostgresPayOutcomes{Postgres: tooloutcome.NewPostgres(deps.pool), Cases: &purchase.Store{Pool: deps.pool}}
 }
 
 // releasedProposals reads which calls a Card gave its room back for, from the
@@ -4075,8 +4233,8 @@ func callsReader(r proposals.Reader) proposals.CallsReader {
 // nil when the package name or the service account is unset. The push
 // verifier is nil without its audience and service account, leaving the
 // webhook answering that it isn't set up.
-func buildGooglePlay(tenants tenant.Store, accounts appstore.Accounts, purchases playstore.Purchases, ledger packs.Ledger,
-	credits packs.CreditLedger, catalog packs.Catalog, seen billing.Store, requests packs.Requests, alerts alert.Notifier, logger *slog.Logger) (*playstore.Billing, *playstore.PushVerifier, error) {
+func buildGooglePlay(purchases playstore.Purchases, deps storeDeps) (*playstore.Billing, *playstore.PushVerifier, error) {
+	tenants, accounts, catalog, logger := deps.tenants, deps.accounts, deps.catalog, deps.logger
 	pkg := strings.TrimSpace(os.Getenv(envGooglePackageName))
 	rawSA := strings.TrimSpace(os.Getenv(envGoogleServiceAccount))
 	if pkg == "" || rawSA == "" {
@@ -4090,10 +4248,7 @@ func buildGooglePlay(tenants tenant.Store, accounts appstore.Accounts, purchases
 	if err != nil {
 		return nil, nil, fmt.Errorf("%s: %w", envGoogleServiceAccount, err)
 	}
-	processor := appstore.NewProcessor(tenants, accounts, ledger, catalog, seen, logger).
-		WithCredits(credits).
-		WithRequestAlerts(requests, alerts).
-		WithSandboxAccounts(strings.Split(os.Getenv(envGoogleTestTenants), ",")...)
+	processor := storeProcessor(playstore.GooglePlay(catalog), envGoogleTestTenants, envGoogleSandboxAny, deps)
 	b := playstore.NewBilling(playstore.NewClient(sa, pkg), processor, accounts, tenants, purchases, catalog, logger)
 	var push *playstore.PushVerifier
 	aud, email := strings.TrimSpace(os.Getenv(envGooglePushAudience)), strings.TrimSpace(os.Getenv(envGooglePushServiceAccount))
@@ -4103,6 +4258,46 @@ func buildGooglePlay(tenants tenant.Store, accounts appstore.Accounts, purchases
 	logger.Info("google play billing wired", slog.String("package_name", pkg), slog.String("service_account", sa.ClientEmail),
 		slog.Bool("notifications", push != nil))
 	return b, push, nil
+}
+
+// storeDeps is what a store's purchase processor is built from.
+type storeDeps struct {
+	tenants    tenant.Store
+	accounts   appstore.Accounts
+	ledger     packs.Ledger
+	credits    packs.CreditLedger
+	catalog    packs.Catalog
+	seen       billing.Store
+	requests   packs.Requests
+	alerts     alert.Notifier
+	testGrants appstore.TestGrants
+	testAlerts operatoralerts.Store
+	// tiersOn says the solo_tiers switch is on; nil: off.
+	tiersOn func(ctx context.Context) bool
+	logger  *slog.Logger
+}
+
+// storeProcessor is store's purchase processor as the environment sets it: the accounts the sandboxTenants variable
+// lists take test purchases, and the sandboxAny variable turns the store's test grants on when it is exactly "on"
+// (surrounding spaces aside). Unset, empty or anything else is off: a test purchase on an unlisted account is refused.
+func storeProcessor(store appstore.Store, sandboxTenants, sandboxAny string, deps storeDeps) *appstore.Processor {
+	p := appstore.NewProcessor(deps.tenants, deps.accounts, deps.ledger, deps.catalog, deps.seen, deps.logger).
+		WithStore(store).
+		WithCredits(deps.credits).
+		WithRequestAlerts(deps.requests, deps.alerts).
+		WithSandboxAccounts(strings.Split(os.Getenv(sandboxTenants), ",")...).
+		WithTiers(deps.tiersOn)
+	if strings.TrimSpace(os.Getenv(sandboxAny)) == "on" && deps.testGrants != nil {
+		p.WithTestGrants(deps.testGrants, deps.testAlerts)
+		// The read-back lines: "appstore: test grants on" (Apple), "playstore: test grants on" (Google Play).
+		pkg := "appstore"
+		if store.Billing == tenant.BillingGoogle {
+			pkg = "playstore"
+		}
+		deps.logger.Info(pkg+": test grants on", slog.String("switch", sandboxAny),
+			slog.Int("per_day", appstore.TestGrantsPerDay), slog.Int("days", appstore.TestGrantDays))
+	}
+	return p
 }
 
 // newDeviceSessionsURL is where a person sees the devices signed in to
@@ -4131,7 +4326,33 @@ func buildRegionGate(path string, logger *slog.Logger) (*region.Gate, error) {
 
 // sweepPurchases ends approved purchase cases past their time and moves
 // executions whose holder died to unknown, every 30 seconds.
-func sweepPurchases(store *purchase.Store, logger *slog.Logger) {
+// purchasePayWait is how long a submitted pay may stay unsettled before the
+// owner is asked "Did this happen?": past the gateway's two pulls of
+// planque's answer (3 and 12 minutes after submission), so planque's
+// not_started or its task's report is read first whenever it can be.
+const purchasePayWait = 15 * time.Minute
+
+// noPull is KIFF's own reconciler's pull: KIFF holds no relay credential,
+// so it judges on Stripe's money alone, and only past purchasePayWait.
+type noPull struct{}
+
+func (noPull) Pull(context.Context, purchase.Submission) (purchase.Pulled, error) {
+	return purchase.Pulled{}, errors.New("KIFF doesn't pull planque itself")
+}
+
+// purchaseReleases is the sweep that gives a Card back what a purchase drew
+// when its case ended with nothing able to move (no card ever issued), or nil
+// without Postgres Cards.
+func purchaseReleases(deps routerDeps) *purchaserelease.Sweep {
+	cards, ok := deps.mandateStore.(*mandate.PostgresStore)
+	if !ok || deps.pool == nil {
+		return nil
+	}
+	return &purchaserelease.Sweep{Pool: deps.pool, Purchases: &purchase.Store{Pool: deps.pool}, Cards: cards}
+}
+
+func sweepPurchases(store *purchase.Store, releases *purchaserelease.Sweep, logger *slog.Logger) {
+	unsettled := &purchase.Reconciler{Store: store, Pull: noPull{}, Wait: purchasePayWait}
 	for range time.Tick(30 * time.Second) {
 		ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 		if n, err := store.Expire(ctx); err != nil {
@@ -4144,17 +4365,189 @@ func sweepPurchases(store *purchase.Store, logger *slog.Logger) {
 		} else if n > 0 {
 			logger.Info("purchases: executions now unknown", slog.Int("cases", n))
 		}
+		// Submitted pays still unsettled past purchasePayWait go to unknown:
+		// the owner is asked, even when no agent of the account calls again.
+		if moved, err := unsettled.Run(ctx); err != nil {
+			logger.Error("purchases: unsettled pays", slog.String("err", err.Error()))
+		} else if n := moved[purchase.VerdictAsk] + moved[purchase.VerdictOrdered] + moved[purchase.VerdictNotOrdered]; n > 0 {
+			logger.Info("purchases: unsettled pays settled", slog.Int("cases", n))
+		}
+		// A purchase whose case ended with no card ever issued gives its
+		// Card's room back (design/purchase-draw-release.md).
+		if releases != nil {
+			if n, err := releases.Run(ctx); err != nil {
+				logger.Error("purchases: releasing draws", slog.String("err", err.Error()))
+			} else if n > 0 {
+				logger.Info("purchases: draws released, nothing was bought", slog.Int("proposals", n))
+			}
+		}
 		cancel()
 	}
+}
+
+// purchaseAvailability says whether an account may have Cards that buy, with
+// purchases on: the accounts they're on for and the business's country as
+// the issuer verified it (purchase.Store.Availability). Nil with purchases
+// off or without a database: nothing buys then, so a Card isn't checked and
+// /v1/me says nothing; once purchases are on, a purchase is checked at its
+// start whatever Card it's under.
+func purchaseAvailability(deps routerDeps) handlers.PurchaseAvailability {
+	if on, _ := purchasesOn(os.Getenv); !on || deps.pool == nil {
+		return nil
+	}
+	live := strings.TrimSpace(os.Getenv(envPurchasesLive)) == "on"
+	tenants, _ := purchase.Scope(live, os.Getenv(envPurchaseTenants))
+	store := &purchase.Store{Pool: deps.pool, Live: live}
+	return func(ctx context.Context, tenant string) (purchase.Availability, error) {
+		return store.Availability(ctx, tenant, tenants)
+	}
+}
+
+// switchStore is the kill switches' store, or nil without Postgres. When its
+// table can't be set up, it's a store that fails every read (logged at error
+// level), so every switch reads off: purchases paused, never unguarded.
+func switchStore(deps routerDeps) switches.Store {
+	if deps.pool == nil {
+		return nil
+	}
+	if err := switches.ApplySchema(context.Background(), deps.pool); err != nil {
+		deps.logger.Error("switches: schema failed, so every switch reads off until it's applied", slog.String("err", err.Error()))
+		return switches.Failing{Err: err}
+	}
+	return switches.PostgresStore{Pool: deps.pool}
 }
 
 // mandatesPurchaseHolds binds a purchase hold's answer to its case, with
 // purchases on; otherwise an option that changes nothing.
 func mandatesPurchaseHolds(deps routerDeps) handlers.MandatesOption {
-	if os.Getenv(envPurchases) != "on" || deps.pool == nil {
+	if on, _ := purchasesOn(os.Getenv); !on || deps.pool == nil {
 		return func(*handlers.MandatesHandler) {}
 	}
 	return handlers.WithMandatesPurchaseHolds(&purchase.Store{Pool: deps.pool})
+}
+
+// purchasesOn says purchases are on: KIFF_PURCHASES=on, and, in the test
+// phase (KIFF_PURCHASES_LIVE not on), some account named in
+// KIFF_PURCHASES_TENANTS. Set on with none named in the test phase, they're
+// off for every account, and off says why: an empty list there would be
+// every account, the owner's real one included, whatever started the API.
+func purchasesOn(getenv func(string) string) (on bool, off string) {
+	if strings.TrimSpace(getenv(envPurchases)) != "on" {
+		return false, ""
+	}
+	if _, off := purchase.Scope(strings.TrimSpace(getenv(envPurchasesLive)) == "on", getenv(envPurchaseTenants)); off != "" {
+		return false, off
+	}
+	return true, ""
+}
+
+// cardFill reports whether a purchase may pay by card fill: only with
+// KIFF_PURCHASE_CARD_FILL=test while purchases run in the test phase. Card
+// fill puts a card number in a worker's browser, which only a test card may
+// ever reach. In the live phase the variable is refused, whatever started
+// the API (deploy.sh refuses that setup, but a hand-edited env file doesn't
+// pass through it), and an ERROR says so, never the card's details.
+//
+// Card fill for a customer would make public texts false: KIFF's terms
+// (§3A, web/internal/pages/terms.templ) and tafs's terms
+// (tafs_terms.templ) say a taf never types a card number, and the hosted
+// browser's privacy item says it can't pay. Those change first, in every
+// language, before this ever allows the live phase.
+func cardFill(live bool, getenv func(string) string, logger *slog.Logger) bool {
+	if strings.TrimSpace(getenv(envPurchaseCardFill)) != "test" {
+		return false
+	}
+	if live {
+		logger.Error("purchases: card fill was refused: it's for the test phase only, and purchases run live")
+		return false
+	}
+	return true
+}
+
+// purchaseStore is the purchases' store in the mode configured (the test
+// phase unless KIFF_PURCHASES_LIVE=on), and the accounts purchases are on for.
+// It records each listed account's issuing connected account
+// (KIFF_PURCHASE_ACCOUNTS), skipping an account not listed, removes any
+// recorded account the configuration no longer has, and logs what
+// it runs with: the phase, how many accounts and connected accounts, and the
+// purchase schema's table count, never an id.
+func purchaseStore(ctx context.Context, pool *pgxpool.Pool, getenv func(string) string, logger *slog.Logger) (*purchase.Store, purchase.Tenants) {
+	store := &purchase.Store{Pool: pool, Live: strings.TrimSpace(getenv(envPurchasesLive)) == "on"}
+	tenants, _ := purchase.Scope(store.Live, getenv(envPurchaseTenants))
+	accounts, bad := purchase.ParseAccounts(getenv(envPurchaseAccounts))
+	kept, platform := 0, 0
+	var keep []string
+	record := map[string]string{}
+	for tenant, account := range accounts {
+		if !tenants.Allows(tenant) {
+			logger.Error("purchases: a connected account for an account purchases aren't on for was skipped")
+			continue
+		}
+		if account == purchase.PlatformAccount {
+			// The platform's own Issuing is for a test tenant in the test
+			// phase only; in the live phase it's refused, never recorded.
+			if store.Live {
+				logger.Error("purchases: a tenant=" + purchase.PlatformAccount + " entry was refused: the platform's own account is for the test phase only")
+				continue
+			}
+			platform++
+		}
+		keep = append(keep, tenant)
+		record[tenant] = account
+	}
+	// The accounts no longer configured go first: a connected account is one
+	// tenant's (unique), so one moved to another tenant is recorded only once
+	// the old tenant's row is gone.
+	if removed, err := store.KeepAccounts(ctx, keep); err != nil {
+		logger.Error("purchases: connected accounts no longer configured weren't removed", slog.String("err", err.Error()))
+	} else if removed > 0 {
+		logger.Info("purchases: connected accounts no longer configured were removed", slog.Int64("count", removed))
+	}
+	for tenant, account := range record {
+		if err := store.SetAccount(ctx, tenant, account); err != nil {
+			logger.Error("purchases: a connected account wasn't recorded", slog.String("err", err.Error()))
+			continue
+		}
+		kept++
+	}
+	if bad > 0 {
+		logger.Error("purchases: entries of "+envPurchaseAccounts+" that aren't tenant=acct_… or tenant=platform were skipped", slog.Int("count", bad))
+	}
+	var tables int
+	if err := pool.QueryRow(ctx, `SELECT count(*) FROM information_schema.tables WHERE table_schema = 'purchase'`).Scan(&tables); err == nil {
+		logger.Info("purchase schema: applied", slog.Int("tables", tables))
+	}
+	phase := "test"
+	if store.Live {
+		phase = "live"
+	}
+	scope := "listed accounts"
+	if tenants.All() {
+		scope = "every account"
+	}
+	logger.Info("purchases: on", slog.String("phase", phase), slog.String("for", scope), slog.Int("accounts", len(tenants)), slog.Int("connected_accounts", kept),
+		slog.Int("platform_accounts", platform))
+	return store, tenants
+}
+
+// issuingWebhook is the issuer's webhook, served only with both endpoints'
+// secrets: the live authorization endpoint's alone would answer
+// authorizations while every capture and decline from the events endpoint
+// was refused, so no case would ever settle. Half configured, it isn't
+// served, and why says which is missing (the issuer's timeout setting then
+// declines live authorizations, failing closed); with neither, it's off and
+// why is "".
+func issuingWebhook(store *purchase.Store, logger *slog.Logger, getenv func(string) string) (*purchase.Webhook, string) {
+	live, events := strings.TrimSpace(getenv(envIssuingWebhookSecret)), strings.TrimSpace(getenv(envIssuingEventsSecret))
+	switch {
+	case live == "" && events == "":
+		return nil, ""
+	case live == "":
+		return nil, envIssuingWebhookSecret + " is unset while " + envIssuingEventsSecret + " is set: live authorizations would go unanswered"
+	case events == "":
+		return nil, envIssuingEventsSecret + " is unset while " + envIssuingWebhookSecret + " is set: no capture or issuer decline would be read, so no case would settle"
+	}
+	return &purchase.Webhook{Store: store, Secret: live, EventsSecret: events, Logger: logger, StripeVersion: getenv(envStripeAPIVersion)}, ""
 }
 
 // receiptsFor is the purchase receipts' routes, signing with
@@ -4214,4 +4607,18 @@ func (p purchaseRules) PurchaseRule(ctx context.Context, tenant, agent, action, 
 		}
 	}
 	return mandate.Mandate{}, 0, mandate.PurchaseRule{}, false, nil
+}
+
+// stripeLivemode is the Stripe mode a secret key is for: live for sk_live_ and
+// rk_live_ keys, test for sk_test_ and rk_test_. False ok: no key, or one of
+// neither form, and events aren't checked against a mode.
+func stripeLivemode(key string) (live, ok bool) {
+	key = strings.TrimSpace(key)
+	switch {
+	case strings.HasPrefix(key, "sk_live_"), strings.HasPrefix(key, "rk_live_"):
+		return true, true
+	case strings.HasPrefix(key, "sk_test_"), strings.HasPrefix(key, "rk_test_"):
+		return false, true
+	}
+	return false, false
 }

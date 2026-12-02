@@ -60,6 +60,15 @@ func TestTheUniversalClasses(t *testing.T) {
 		{"browse_checkout", false, ClassWrite, ""},
 		{"browse_read", true, ClassWrite, ""},
 		{"browse_read", false, ClassWrite, ""},
+		{"browse_find", true, ClassWrite, ""},
+		{"browse_find", false, ClassWrite, ""},
+		{"browse_view", true, ClassWrite, ""},
+		{"browse_view", false, ClassWrite, ""},
+		{"browse_hand", true, ClassWrite, ""},
+		{"browse_hand", false, ClassWrite, ""},
+		{"browse_hand_result", true, ClassRead, ""},
+		{"browse_hand_result", false, ClassWrite, ""},
+		{"browse_hand_result_and_pay", true, ClassMoney, ""},
 		{"browse_act", true, ClassIrreversible, ClassByUnknown},
 		{"browse_pay", false, ClassMoney, ""},
 		// Exact names only: a connection's suffixed name, another app's longer name that starts the same way, or a last
@@ -68,6 +77,7 @@ func TestTheUniversalClasses(t *testing.T) {
 		{"browse_open_wipe", false, ClassIrreversible, ClassByUnknown},
 		{"browse_open_and_delete_account", true, ClassIrreversible, ClassByUnknown},
 		{"browse_checkout_kill", false, ClassIrreversible, ClassByUnknown},
+		{"browse_view_all_orders", true, ClassIrreversible, ClassByUnknown},
 		{"browse_read_send", true, ClassIrreversible, ""},
 		{"browse_read_card", true, ClassMoney, ""},
 		{"browse_read_pay1", true, ClassMoney, ""},
@@ -165,22 +175,20 @@ func TestUniversalTenants(t *testing.T) {
 	}
 }
 
-// A browser pay's amount is read on its own checkout page, a write: the one lookup through a tool that isn't a
-// read, by exact vendor names. No other browser tool gives an amount, read-only mark or not.
-func TestOnlyAPaysCheckoutGivesItsAmountAmongWrites(t *testing.T) {
+// No browser tool gives an amount, read-only mark or not, since each opens the page at its address: a browser pay is
+// counted by its checkout's signed read instead. Only a read-only tool that is no browser tool checks an amount.
+func TestNoBrowserToolGivesAnAmount(t *testing.T) {
 	pay := Tool{Name: "browse_pay_aaa1", VendorTool: "browse_pay"}
 	for _, c := range []struct {
 		t, read Tool
 		want    bool
 	}{
-		{pay, Tool{Name: "browse_checkout_aaa1", VendorTool: "browse_checkout"}, true},
-		{Tool{Name: "pay_s", UpstreamTool: "browse_pay"}, Tool{Name: "checkout_s", UpstreamTool: "browse_checkout"}, true},
-		{pay, Tool{Name: "order_details", ReadOnly: true}, true},
+		{pay, Tool{Name: "browse_checkout_aaa1", VendorTool: "browse_checkout"}, false},
+		{pay, Tool{Name: "browse_checkout_aaa1", VendorTool: "browse_checkout", ReadOnly: true}, false},
+		{Tool{Name: "pay_s", UpstreamTool: "browse_pay"}, Tool{Name: "checkout_s", UpstreamTool: "browse_checkout"}, false},
 		{pay, Tool{Name: "browse_read_aaa1", VendorTool: "browse_read", ReadOnly: true}, false},
 		{pay, Tool{Name: "browse_open_aaa1", VendorTool: "browse_open"}, false},
-		{pay, Tool{Name: "x", VendorTool: "browse_checkout_and_buy"}, false},
-		{Tool{Name: "refund", VendorTool: "refund"}, Tool{Name: "browse_checkout_aaa1", VendorTool: "browse_checkout"}, false},
-		{Tool{Name: "refund", VendorTool: "refund"}, Tool{Name: "browse_checkout_aaa1", VendorTool: "browse_checkout", ReadOnly: true}, false},
+		{pay, Tool{Name: "order_details", ReadOnly: true}, true},
 		{Tool{Name: "refund", VendorTool: "refund"}, Tool{Name: "order_details", ReadOnly: true}, true},
 		{Tool{Name: "refund", VendorTool: "refund"}, Tool{Name: "update_order"}, false},
 	} {

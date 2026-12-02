@@ -15,7 +15,7 @@ func init() {
 			if n == 1 {
 				return "1 chiamata"
 			}
-			return strconv.FormatInt(n, 10) + " chiamate"
+			return it.Count(n) + " chiamate"
 		},
 		WindowAmount: map[string]string{"calendar_day": "in totale al giorno", "rolling_24h": "in qualsiasi arco di 24 ore",
 			"rolling_1h": "in qualsiasi arco di un'ora", "rolling_7d": "in qualsiasi arco di 7 giorni", "lifetime": "in totale"},
@@ -29,7 +29,7 @@ func init() {
 			return limit + ": questa sarebbe la " + ordinal + " per " + value
 		},
 		OverCalls: func(limit int64, ordinal string) string {
-			return "Oltre il suo limite di " + strconv.FormatInt(limit, 10) + " chiamate: questa sarebbe la " + ordinal
+			return "Oltre il suo limite di " + it.Count(limit) + " chiamate: questa sarebbe la " + ordinal
 		},
 		OverForOneCall:  func(amount, limit string) string { return amount + " supera il limite di " + limit + " per chiamata" },
 		OverTheTotal:    func(amount, limit string) string { return amount + " supererebbe il totale di " + limit },
@@ -42,7 +42,7 @@ func init() {
 			if calls == 1 {
 				return "1 di esse è una chiamata che lo strumento ha rifiutato. Conta finché KIFF non può confermare che non è successo nulla."
 			}
-			return strconv.Itoa(calls) + " di esse sono chiamate che lo strumento ha rifiutato. Contano finché KIFF non può confermare che non è successo nulla."
+			return it.Count(int64(calls)) + " di esse sono chiamate che lo strumento ha rifiutato. Contano finché KIFF non può confermare che non è successo nulla."
 		},
 		PendingNoUnit: func(calls int) string {
 			return "Una parte viene da " + itRefused(calls) + ". Conta finché KIFF non può confermare che non si è mosso nulla."
@@ -51,8 +51,37 @@ func init() {
 			return amount + " ne vengono da " + itRefused(calls) + ". Conta finché KIFF non può confermare che non si è mosso nulla."
 		},
 
-		CardOf:  func(label string) string { return "Card di " + label },
-		TafCard: "La Card del taf",
+		CardOf:            func(label string) string { return "Card di " + label },
+		TafCard:           "La Card del taf",
+		OpensMoney:        "Può spostare denaro",
+		OpensDelete:       "Può eliminare",
+		OpensIrreversible: "Può fare ciò che non si può annullare",
+		OnlyWhen:          func(arg, value string) string { return "solo se " + arg + " è " + value + "" },
+		OnlyTo:            func(list string) string { return "solo a: " + list },
+		OnlyOneOf:         func(arg, list string) string { return "solo se " + arg + " è uno di questi: " + list },
+		BuysAsks:          "Acquisti: ti chiede ogni volta",
+		BuysWithin:        "Acquista entro questi limiti senza chiederti",
+		PerPurchase:       func(amount string) string { return "fino a " + amount + " per acquisto" },
+		PerDayBuys:        func(amount string) string { return "fino a " + amount + " al giorno" },
+		PurchasesADay: func(n int64) string {
+			if n == 1 {
+				return "1 acquisto al giorno"
+			}
+			return "" + it.Count(n) + " acquisti al giorno"
+		},
+		PurchasesAnHour: func(n int64) string {
+			if n == 1 {
+				return "1 acquisto in qualsiasi arco di un'ora"
+			}
+			return "" + it.Count(n) + " acquisti in qualsiasi arco di un'ora"
+		},
+		AtShops:        func(list string) string { return "solo questi tipi di negozio: " + list + "" },
+		DeliversOnlyTo: func(address string) string { return "consegna solo a: " + address },
+		PriceUpTo: func(amount, reasons string) string {
+			return "può costare fino a " + amount + " in più di quanto mostrato, per " + reasons + ""
+		},
+		ShopKinds:    map[string]string{"stationery_stores_office_and_school_supply_stores": "cartolerie", "stationery_office_supplies_printing_and_writing_paper": "negozi di forniture per ufficio e carta", "book_stores": "librerie", "electronics_stores": "negozi di elettronica", "grocery_stores_supermarkets": "alimentari e supermercati"},
+		PriceReasons: map[string]string{"shipping": "la spedizione", "tax": "le tasse"},
 	}
 }
 
@@ -60,5 +89,5 @@ func itRefused(n int) string {
 	if n == 1 {
 		return "1 chiamata che lo strumento ha rifiutato"
 	}
-	return strconv.Itoa(n) + " chiamate che lo strumento ha rifiutato"
+	return it.Count(int64(n)) + " chiamate che lo strumento ha rifiutato"
 }

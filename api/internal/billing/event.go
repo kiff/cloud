@@ -14,7 +14,10 @@ import (
 type Event struct {
 	ID   string `json:"id"`
 	Type string `json:"type"`
-	Data struct {
+	// Livemode is Stripe's: true for a live event, false for test mode. A
+	// processor given the deployment's mode (WithLivemode) ignores the other.
+	Livemode bool `json:"livemode"`
+	Data     struct {
 		Object EventObject `json:"object"`
 	} `json:"data"`
 }
@@ -43,8 +46,12 @@ type EventObject struct {
 	PaymentStatus string `json:"payment_status"`
 	PaymentIntent string `json:"payment_intent"`
 	Refunded      bool   `json:"refunded"`
-	Created       int64  `json:"created"`
-	CustomFields  []struct {
+	// Invoice is the invoice a charge paid: a plan's, never a pack's.
+	Invoice string `json:"invoice"`
+	// Charge is a dispute's charge (charge.dispute.*).
+	Charge       string `json:"charge"`
+	Created      int64  `json:"created"`
+	CustomFields []struct {
 		Key  string `json:"key"`
 		Text struct {
 			Value string `json:"value"`

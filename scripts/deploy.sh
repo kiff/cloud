@@ -283,6 +283,10 @@ KIFF_DESKTOP_NOT_AVAILABLE="${KIFF_DESKTOP_NOT_AVAILABLE:-}"
 # Windows' published installer is signed (KIFF_WINDOWS_SIGNED=on): the download page offers it. Empty: off,
 # Windows is coming soon there whatever release is published.
 KIFF_WINDOWS_SIGNED="${KIFF_WINDOWS_SIGNED:-}"
+# The iPhone app is on the App Store (KIFF_APP_STORE_LIVE=on): the download page links its App Store badge. Empty:
+# off, the iOS side says it's coming. KIFF_OFFER_APP_URL is the offer's app link; empty keeps the built-in one.
+KIFF_APP_STORE_LIVE="${KIFF_APP_STORE_LIVE:-}"
+KIFF_OFFER_APP_URL="${KIFF_OFFER_APP_URL:-}"
 # The integration proofs' runner: the OIDC claims KIFF accepts
 # from it, the managed test tenants, the test phone's keys, a runner-version allow-list and the
 # release-anyway switch. None is a secret; all ten are environment variables of `production`
@@ -320,6 +324,35 @@ if [ "$KIFF_DRAFT_OPENINGS" = "-" ]; then KIFF_DRAFT_OPENINGS=""; fi
 # "-" or unset: none). An account goes on only after the tools that close on its live Cards are listed for its owner.
 KIFF_K4_UNIVERSAL="${KIFF_K4_UNIVERSAL:-}"
 if [ "$KIFF_K4_UNIVERSAL" = "-" ]; then KIFF_K4_UNIVERSAL=""; fi
+# Optional, purchases (Thune): off unless KIFF_PURCHASES=on. KIFF_PURCHASES_TENANTS names the accounts they're on
+# for (comma-separated), or "all" for every account, in the live phase only; "-" or unset is no account, in either
+# phase: an unset variable never opens purchases to everyone. KIFF_PURCHASES_LIVE=on is the issuer's live mode, and
+# anything else the test phase, where every case is a test one. In the test phase, purchases go on only for named
+# accounts, so a test phase never reaches the owner's real one. Card fill ("test") is only for the test phase.
+# KIFF_CHECKOUT_V2_ONLY=on refuses planque's v1 checkout blocks; KIFF_STRIPE_API_VERSION is the Stripe-Version of
+# the live authorization's answers ("-" or unset: the API's own). The issuing endpoints' secrets and the accounts'
+# issuing accounts are fields of KIFF's one secret: issuing_webhook_secret, issuing_events_secret, purchase_accounts.
+KIFF_PURCHASES="${KIFF_PURCHASES:-}"
+if [ "$KIFF_PURCHASES" != "on" ]; then KIFF_PURCHASES=""; fi
+KIFF_PURCHASES_LIVE="${KIFF_PURCHASES_LIVE:-}"
+if [ "$KIFF_PURCHASES_LIVE" != "on" ]; then KIFF_PURCHASES_LIVE=""; fi
+KIFF_PURCHASES_TENANTS="${KIFF_PURCHASES_TENANTS:-}"
+if [ "$KIFF_PURCHASES_TENANTS" = "-" ]; then KIFF_PURCHASES_TENANTS=""; fi
+KIFF_CHECKOUT_V2_ONLY="${KIFF_CHECKOUT_V2_ONLY:-}"
+if [ "$KIFF_CHECKOUT_V2_ONLY" != "on" ]; then KIFF_CHECKOUT_V2_ONLY=""; fi
+KIFF_PURCHASE_CARD_FILL="${KIFF_PURCHASE_CARD_FILL:-}"
+if [ "$KIFF_PURCHASE_CARD_FILL" != "test" ]; then KIFF_PURCHASE_CARD_FILL=""; fi
+KIFF_STRIPE_API_VERSION="${KIFF_STRIPE_API_VERSION:-}"
+if [ "$KIFF_STRIPE_API_VERSION" = "-" ]; then KIFF_STRIPE_API_VERSION=""; fi
+if [ -n "$KIFF_PURCHASES" ] && [ -z "$KIFF_PURCHASES_TENANTS" ]; then
+	fail "KIFF_PURCHASES=on names no account in KIFF_PURCHASES_TENANTS (\"all\" for every account, live only); refusing to deploy" 2
+fi
+case ",$(printf '%s' "$KIFF_PURCHASES_TENANTS" | tr -d ' ')," in
+*,all,*) if [ -z "$KIFF_PURCHASES_LIVE" ]; then fail "KIFF_PURCHASES_TENANTS=all is for the live phase only; name the test phase's accounts; refusing to deploy" 2; fi ;;
+esac
+if [ -n "$KIFF_PURCHASE_CARD_FILL" ] && [ -n "$KIFF_PURCHASES_LIVE" ]; then
+	fail "KIFF_PURCHASE_CARD_FILL=test is only for the test phase, and KIFF_PURCHASES_LIVE is on; refusing to deploy" 2
+fi
 # In the production environment all ten are always set, "-" meaning none (deploy.yml checks it);
 # "-" is written as empty, so the API sees no value.
 for v in KIFF_PROOF_OIDC_AUDIENCE KIFF_PROOF_OIDC_REPOSITORY KIFF_PROOF_OIDC_REPOSITORY_ID \
@@ -347,6 +380,10 @@ KIFF_NOTIFY_REPLY_TO="${KIFF_NOTIFY_REPLY_TO:-support@kiff.dev}"
 # Override via .env.deploy / env.
 KIFF_PHONE_ALERT_URLS="${KIFF_PHONE_ALERT_URLS:-https://cloud.tafs.kiff.dev/v1/kiff/alerts}"
 KIFF_APPLE_SANDBOX_TENANTS="${KIFF_APPLE_SANDBOX_TENANTS:-}"
+# App Review's purchases on its own fresh accounts: "on" turns the bounded Sandbox
+# test grant on (api/internal/appstore/test_grant.go); anything else is off, so
+# a Sandbox purchase on an unlisted account is refused, as before. One setting.
+KIFF_APPLE_SANDBOX_ANY="${KIFF_APPLE_SANDBOX_ANY:-on}"
 # Google Play Billing for the Android app.
 # The service account's JSON key lives in Secrets Manager; a missing secret
 # leaves Google Play billing off, and so does "-" for its name, which comes
@@ -356,6 +393,9 @@ KIFF_GOOGLE_PACKAGE_NAME="${KIFF_GOOGLE_PACKAGE_NAME:-}"
 KIFF_GOOGLE_PUSH_AUDIENCE="${KIFF_GOOGLE_PUSH_AUDIENCE:-}"
 KIFF_GOOGLE_PUSH_SERVICE_ACCOUNT="${KIFF_GOOGLE_PUSH_SERVICE_ACCOUNT:-}"
 KIFF_GOOGLE_TEST_TENANTS="${KIFF_GOOGLE_TEST_TENANTS:-}"
+# Play licence testers' Solo on their own fresh accounts: "on" turns the same
+# bounded test grant on for Google Play; anything else, unset included, is off.
+KIFF_GOOGLE_SANDBOX_ANY="${KIFF_GOOGLE_SANDBOX_ANY:-}"
 # Signing in inside the tafs apps (API and web): "on", or "test" for KIFF_APP_SIGNIN_TENANTS only
 # (comma-separated tenants; empty refuses everyone). Empty or anything else is off.
 KIFF_APP_SIGNIN="${KIFF_APP_SIGNIN:-}"
@@ -443,7 +483,7 @@ if [[ $skip_build -eq 0 ]]; then
 	log "building gateway → ${build_dir}/kiff-gateway"
 	(cd "$REPO_ROOT/gateway" && \
 		GOOS=linux GOARCH=arm64 CGO_ENABLED=0 \
-		go build -trimpath -ldflags='-s -w' -o "$build_dir/kiff-gateway" ./cmd/gateway) \
+		go build -trimpath -ldflags="-s -w -X main.commit=$git_sha" -o "$build_dir/kiff-gateway" ./cmd/gateway) \
 		|| fail "go build gateway failed" 3
 fi
 
@@ -559,6 +599,8 @@ KIFF_APPS_PROVED="${KIFF_APPS_PROVED}"
 KIFF_DESKTOP_RELEASES="${KIFF_DESKTOP_RELEASES}"
 KIFF_DESKTOP_NOT_AVAILABLE="${KIFF_DESKTOP_NOT_AVAILABLE}"
 KIFF_WINDOWS_SIGNED="${KIFF_WINDOWS_SIGNED}"
+KIFF_APP_STORE_LIVE="${KIFF_APP_STORE_LIVE}"
+KIFF_OFFER_APP_URL="${KIFF_OFFER_APP_URL}"
 KIFF_PROOF_OIDC_AUDIENCE="${KIFF_PROOF_OIDC_AUDIENCE}"
 KIFF_PROOF_OIDC_REPOSITORY="${KIFF_PROOF_OIDC_REPOSITORY}"
 KIFF_PROOF_OIDC_REPOSITORY_ID="${KIFF_PROOF_OIDC_REPOSITORY_ID}"
@@ -572,6 +614,12 @@ KIFF_K4_TENANTS="${KIFF_K4_TENANTS}"
 KIFF_CLASS_LOG="${KIFF_CLASS_LOG}"
 KIFF_SIGN_PINS="${KIFF_SIGN_PINS}"
 KIFF_K4_UNIVERSAL="${KIFF_K4_UNIVERSAL}"
+KIFF_PURCHASES="${KIFF_PURCHASES}"
+KIFF_PURCHASES_LIVE="${KIFF_PURCHASES_LIVE}"
+KIFF_PURCHASES_TENANTS="${KIFF_PURCHASES_TENANTS}"
+KIFF_CHECKOUT_V2_ONLY="${KIFF_CHECKOUT_V2_ONLY}"
+KIFF_PURCHASE_CARD_FILL="${KIFF_PURCHASE_CARD_FILL}"
+KIFF_STRIPE_API_VERSION="${KIFF_STRIPE_API_VERSION}"
 KIFF_DRAFT_OPENINGS="${KIFF_DRAFT_OPENINGS}"
 KIFF_PROOF_RUNNER_VERSIONS="${KIFF_PROOF_RUNNER_VERSIONS}"
 KIFF_PROOF_RELEASE_ANYWAY="${KIFF_PROOF_RELEASE_ANYWAY}"
@@ -581,11 +629,13 @@ KIFF_NOTIFY_FROM="${KIFF_NOTIFY_FROM}"
 KIFF_NOTIFY_REPLY_TO="${KIFF_NOTIFY_REPLY_TO}"
 KIFF_PHONE_ALERT_URLS="${KIFF_PHONE_ALERT_URLS}"
 KIFF_APPLE_SANDBOX_TENANTS="${KIFF_APPLE_SANDBOX_TENANTS}"
+KIFF_APPLE_SANDBOX_ANY="${KIFF_APPLE_SANDBOX_ANY}"
 GOOGLE_PLAY_SERVICE_ACCOUNT_SECRET="${GOOGLE_PLAY_SERVICE_ACCOUNT_SECRET}"
 KIFF_GOOGLE_PACKAGE_NAME="${KIFF_GOOGLE_PACKAGE_NAME}"
 KIFF_GOOGLE_PUSH_AUDIENCE="${KIFF_GOOGLE_PUSH_AUDIENCE}"
 KIFF_GOOGLE_PUSH_SERVICE_ACCOUNT="${KIFF_GOOGLE_PUSH_SERVICE_ACCOUNT}"
 KIFF_GOOGLE_TEST_TENANTS="${KIFF_GOOGLE_TEST_TENANTS}"
+KIFF_GOOGLE_SANDBOX_ANY="${KIFF_GOOGLE_SANDBOX_ANY}"
 KIFF_APP_SIGNIN="${KIFF_APP_SIGNIN}"
 KIFF_SIGNIN_CODE="${KIFF_SIGNIN_CODE}"
 KIFF_APP_SIGNIN_TENANTS="${KIFF_APP_SIGNIN_TENANTS}"
@@ -626,6 +676,16 @@ web_actual=\$(sha256sum "\$tmp/kiff-web" | awk '{print \$1}')
 [[ "\$web_actual" == "\$EXPECTED_WEB_SHA" ]] || { log "kiff-web sha mismatch (got \$web_actual want \$EXPECTED_WEB_SHA)"; exit 12; }
 gateway_actual=\$(sha256sum "\$tmp/kiff-gateway" | awk '{print \$1}')
 [[ "\$gateway_actual" == "\$EXPECTED_GATEWAY_SHA" ]] || { log "kiff-gateway sha mismatch (got \$gateway_actual want \$EXPECTED_GATEWAY_SHA)"; exit 14; }
+
+# Keep the release that's serving, if no earlier deploy kept it (the first deploy that
+# keeps releases): scripts/rollback.sh goes back to it. Later deploys keep their own at the end.
+serving=\$(cat /etc/kiff/deployed-git-sha 2>/dev/null || true)
+if [[ -n "\$serving" && "\$serving" != "\$GIT_SHA" && ! -d "/opt/kiff/releases/\$serving" && -x /opt/kiff/bin/kiff-api && -x /opt/kiff/bin/kiff-web && -x /opt/kiff/bin/kiff-gateway ]]; then
+  install -d -m 0755 "/opt/kiff/releases/\$serving"
+  for b in kiff-api kiff-web kiff-gateway; do install -m 0755 -o root -g root "/opt/kiff/bin/\$b" "/opt/kiff/releases/\$serving/\$b"; done
+  (cd "/opt/kiff/releases/\$serving" && sha256sum kiff-api kiff-web kiff-gateway > SHA256SUMS)
+  log "kept the serving release \$serving for rollback"
+fi
 
 # 3. Install binaries + caddyfile + units.
 # The API executable is installed only after the gateway readiness gate.
@@ -773,6 +833,22 @@ purchase_receipt_key=""
 if [ -n "\$kiff_bundle" ]; then purchase_receipt_key=\$(secret_value purchase_receipt_key "" optional); fi
 purchase_receipt_published=""
 if [ -n "\$kiff_bundle" ]; then purchase_receipt_published=\$(secret_value purchase_receipt_published "" optional); fi
+# The issuing endpoints' secrets and the purchase accounts' issuing accounts ("tenant=acct_…"):
+# only in the one secret. Read only with purchases on; without both endpoints' secrets the API
+# doesn't serve the issuing webhook, and says so in its log.
+issuing_webhook_secret=""
+issuing_events_secret=""
+purchase_accounts=""
+if [ -n "\$KIFF_PURCHASES" ] && [ -n "\$kiff_bundle" ]; then
+	issuing_webhook_secret=\$(secret_value issuing_webhook_secret "" optional)
+	issuing_events_secret=\$(secret_value issuing_events_secret "" optional)
+	purchase_accounts=\$(secret_value purchase_accounts "" optional)
+fi
+# The platform's own Issuing (tenant=platform) is for a test tenant in the test phase only.
+if [ -n "\$KIFF_PURCHASES_LIVE" ] && printf '%s' "\$purchase_accounts" | grep -Eq '(^|,)[[:space:]]*[^=,]+=[[:space:]]*platform[[:space:]]*(,|\$)'; then
+	echo "purchase_accounts names tenant=platform while KIFF_PURCHASES_LIVE is on; refusing to deploy" >&2
+	exit 6
+fi
 planque_event_secret=""
 if [ -n "\$PLANQUE_EVENT_SECRET_ARN" ] || [ -n "\$kiff_bundle" ]; then
 	planque_event_secret=\$(secret_value planque_event_secret "\$PLANQUE_EVENT_SECRET_ARN" optional)
@@ -819,11 +895,13 @@ KIFF_NOTIFY_FROM=\${KIFF_NOTIFY_FROM}
 KIFF_NOTIFY_REPLY_TO=\${KIFF_NOTIFY_REPLY_TO}
 KIFF_PHONE_ALERT_URLS=\${KIFF_PHONE_ALERT_URLS}
 KIFF_APPLE_SANDBOX_TENANTS=\${KIFF_APPLE_SANDBOX_TENANTS}
+KIFF_APPLE_SANDBOX_ANY=\${KIFF_APPLE_SANDBOX_ANY}
 KIFF_GOOGLE_PACKAGE_NAME=\${KIFF_GOOGLE_PACKAGE_NAME}
 KIFF_GOOGLE_SERVICE_ACCOUNT=\${google_play_sa_b64}
 KIFF_GOOGLE_PUSH_AUDIENCE=\${KIFF_GOOGLE_PUSH_AUDIENCE}
 KIFF_GOOGLE_PUSH_SERVICE_ACCOUNT=\${KIFF_GOOGLE_PUSH_SERVICE_ACCOUNT}
 KIFF_GOOGLE_TEST_TENANTS=\${KIFF_GOOGLE_TEST_TENANTS}
+KIFF_GOOGLE_SANDBOX_ANY=\${KIFF_GOOGLE_SANDBOX_ANY}
 KIFF_APP_SIGNIN=\${KIFF_APP_SIGNIN}
 KIFF_APP_SIGNIN_TENANTS=\${KIFF_APP_SIGNIN_TENANTS}
 KIFF_APP_BASE_URL=https://\${KIFF_APP_HOST}
@@ -831,6 +909,15 @@ KIFF_PERMIT_SIGNING_KEY=\${permit_key}
 KIFF_PERMIT_PUBLISHED_KEYS=\${permit_published}
 KIFF_PURCHASE_RECEIPT_KEY=\${purchase_receipt_key}
 KIFF_PURCHASE_RECEIPT_PUBLISHED_KEYS=\${purchase_receipt_published}
+KIFF_PURCHASES=\${KIFF_PURCHASES}
+KIFF_PURCHASES_LIVE=\${KIFF_PURCHASES_LIVE}
+KIFF_PURCHASES_TENANTS=\${KIFF_PURCHASES_TENANTS}
+KIFF_PURCHASE_ACCOUNTS=\${purchase_accounts}
+KIFF_ISSUING_WEBHOOK_SECRET=\${issuing_webhook_secret}
+KIFF_ISSUING_EVENTS_SECRET=\${issuing_events_secret}
+KIFF_CHECKOUT_V2_ONLY=\${KIFF_CHECKOUT_V2_ONLY}
+KIFF_PURCHASE_CARD_FILL=\${KIFF_PURCHASE_CARD_FILL}
+KIFF_STRIPE_API_VERSION=\${KIFF_STRIPE_API_VERSION}
 KIFF_PLANQUE_URLS=\${KIFF_PLANQUE_URLS}
 KIFF_ANDROID_APPS=\${KIFF_ANDROID_APPS}
 KIFF_PRUNE_TENANTS=\${KIFF_PRUNE_TENANTS}
@@ -886,6 +973,8 @@ KIFF_APPS_PROVED=\${KIFF_APPS_PROVED}
 KIFF_DESKTOP_RELEASES=\${KIFF_DESKTOP_RELEASES}
 KIFF_DESKTOP_NOT_AVAILABLE=\${KIFF_DESKTOP_NOT_AVAILABLE}
 KIFF_WINDOWS_SIGNED=\${KIFF_WINDOWS_SIGNED}
+KIFF_APP_STORE_LIVE=\${KIFF_APP_STORE_LIVE}
+KIFF_OFFER_APP_URL=\${KIFF_OFFER_APP_URL}
 KIFF_APP_SIGNIN=\${KIFF_APP_SIGNIN}
 KIFF_SIGNIN_CODE=\${KIFF_SIGNIN_CODE}
 KIFF_REGION_TABLE=/opt/kiff/geo/country.csv.gz
@@ -916,6 +1005,9 @@ KIFF_PLANQUE_EVENT_SECRET=\${planque_event_secret}
 KIFF_CLASS_LOG=\${KIFF_CLASS_LOG}
 KIFF_SIGN_PINS=\${KIFF_SIGN_PINS}
 KIFF_K4_UNIVERSAL=\${KIFF_K4_UNIVERSAL}
+KIFF_PURCHASES=\${KIFF_PURCHASES}
+KIFF_PURCHASES_LIVE=\${KIFF_PURCHASES_LIVE}
+KIFF_PURCHASES_TENANTS=\${KIFF_PURCHASES_TENANTS}
 GATEWAY_ENV
 chmod 0600 /etc/kiff/gateway.env
 chown root:root /etc/kiff/gateway.env
@@ -1011,8 +1103,21 @@ log "kiff-gateway: slot \$gateway_port, \$(systemctl is-active "kiff-gateway@\$g
 log "caddy:    \$(systemctl is-active caddy)"
 log "db refresh timer: \$(systemctl is-active kiff-db-credential-refresh.timer)"
 
-# Persist the deployed sha for the runbook.
+# Keep this release for scripts/rollback.sh, record the one it replaced, and persist the
+# deployed sha. The last three releases are kept, and always the previous one.
+install -d -m 0755 "/opt/kiff/releases/\$GIT_SHA"
+for b in kiff-api kiff-web kiff-gateway; do install -m 0755 -o root -g root "/opt/kiff/bin/\$b" "/opt/kiff/releases/\$GIT_SHA/\$b"; done
+(cd "/opt/kiff/releases/\$GIT_SHA" && sha256sum kiff-api kiff-web kiff-gateway > SHA256SUMS)
+replaced=\$(cat /etc/kiff/deployed-git-sha 2>/dev/null || true)
+if [[ -n "\$replaced" && "\$replaced" != "\$GIT_SHA" ]]; then
+  echo "\$replaced" > /etc/kiff/previous-git-sha
+fi
 echo "\$GIT_SHA" > /etc/kiff/deployed-git-sha
+previous=\$(cat /etc/kiff/previous-git-sha 2>/dev/null || true)
+ls -1t /opt/kiff/releases | tail -n +4 | while read -r old; do
+  [[ "\$old" == "\$GIT_SHA" || "\$old" == "\$previous" ]] || rm -rf "/opt/kiff/releases/\$old"
+done
+log "kept release \$GIT_SHA; rollback goes to \${previous:-none}"
 EOF
 )
 

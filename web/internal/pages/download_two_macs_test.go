@@ -95,7 +95,7 @@ func TestEachMacDownloadStandsOnItsOwn(t *testing.T) {
 // The description names the Mac once: out when either DMG is, coming while
 // neither is but one is coming.
 func TestTheDescriptionNamesTheMacOnce(t *testing.T) {
-	const phones = "Get tafs on Google Play for Android. iPhone and iPad are coming to the App Store. "
+	const phones = "Get tafs on Google Play for Android, and on the App Store for iPhone and iPad. "
 	for name, tc := range map[string]struct {
 		catalyst, monterey string
 		want               string
@@ -159,7 +159,7 @@ func TestGetItOffersTheComputersWhoseFileIsOut(t *testing.T) {
 	macs(t, true, true)
 	body := render(tafsEN)
 	for _, want := range []string{
-		"On Android and your computer now.", "macOS, Windows and Linux: everywhere.",
+		"On Android, iPhone and your computer now.", "macOS and Linux: everywhere. Windows: a beta, not yet signed.",
 		`class="pf pf-macos13 hero"`, "<small>Download for</small>",
 		"On an older Mac with macOS\u00a012?\u00a0→", "google-play-badge.png", "Soon on Google Play", "Comes with the iPhone app",
 		"Tux by Larry Ewing, made with The GIMP.",
@@ -172,7 +172,7 @@ func TestGetItOffersTheComputersWhoseFileIsOut(t *testing.T) {
 		t.Error("the macOS 12 app is a button on Get it")
 	}
 	de := render(tafsDE)
-	for _, want := range []string{"Jetzt auf Android und deinem Computer.", "<small>Für</small>", "<small>herunterladen</small>", "Älterer Mac mit macOS\u00a012?\u00a0→", "google-play-badge-de.png"} {
+	for _, want := range []string{"Jetzt auf Android, iPhone und deinem Computer.", "<small>Für</small>", "<small>herunterladen</small>", "Älterer Mac mit macOS\u00a012?\u00a0→", "google-play-badge-de.png"} {
 		if !strings.Contains(de, want) {
 			t.Errorf("German: missing %q", want)
 		}
@@ -180,7 +180,7 @@ func TestGetItOffersTheComputersWhoseFileIsOut(t *testing.T) {
 
 	macs(t, false, false)
 	body = render(tafsEN)
-	if strings.Contains(body, "On Android and your computer now.") || strings.Contains(body, `class="pf `) || strings.Contains(body, "older Mac") {
+	if strings.Contains(body, "On Android, iPhone and your computer now.") || strings.Contains(body, `class="pf `) || strings.Contains(body, "older Mac") {
 		t.Error("with no computer out, Get it still offers one")
 	}
 	if !strings.Contains(body, tafsEN.Get.Big) {

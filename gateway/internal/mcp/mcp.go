@@ -995,3 +995,44 @@ func (c *Client) ListTools(ctx context.Context, url, bearer string) ([]RemoteToo
 	}
 	return nil, errors.New("the tool server lists more pages of tools than KIFF reads")
 }
+
+// CallMethod sends one plain JSON-RPC request, method with params, to the
+// server at url and returns its result: for a relay's own methods that
+// aren't tools (planque's planque/issue_card, planque/purchase_result). The
+// call's headers (WithCallHeader) go with it, as with a tools/call. A
+// JSON-RPC error comes back as *RPCError, a transport failure as *CallError.
+func (c *Client) CallMethod(ctx context.Context, url, bearer, method string, params any) (json.RawMessage, error) {
+	b, err := json.Marshal(map[string]any{"jsonrpc": "2.0", "id": 1, "method": method, "params": params})
+	if err != nil {
+		return nil, notSent(err)
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(b))
+	if err != nil {
+		return nil, notSent(err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Accept", "application/json")
+	if bearer != "" {
+		req.Header.Set("Authorization", "Bearer "+bearer)
+	}
+	callHeaders(ctx, req)
+	resp, err := c.hc().Do(req)
+	if err != nil {
+		return nil, sentUnlessDial(err)
+	}
+	defer resp.Body.Close()
+	var out struct {
+		Result json.RawMessage `json:"result"`
+		Error  *RPCError       `json:"error"`
+	}
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&out); err != nil {
+		return nil, &CallError{Sent: true, Err: fmt.Errorf("%s: answer %d unreadable", method, resp.StatusCode)}
+	}
+	if out.Error != nil {
+		return nil, out.Error
+	}
+	if resp.StatusCode != http.StatusOK || len(out.Result) == 0 {
+		return nil, &CallError{Sent: true, Err: fmt.Errorf("%s: answer %d", method, resp.StatusCode)}
+	}
+	return out.Result, nil
+}

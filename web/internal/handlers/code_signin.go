@@ -414,8 +414,10 @@ var codePage = template.Must(template.New("code").Parse(`<!doctype html>
         }
         if (typeof window.Clerk === "undefined") return failed();
         await window.Clerk.load({ publishableKey: {{.PublishableKey}} });
-        // Another sign-in left in this browser is never used.
-        if (window.Clerk.session) await window.Clerk.signOut();
+        // Another sign-in left in this browser is never used. It's signed
+        // out where the page stands (as /sign-in/app's form): with no
+        // callback the provider would leave for the site's home.
+        if (window.Clerk.session) await window.Clerk.signOut(function () {});
         var attempt = await window.Clerk.client.signIn.create({ strategy: "ticket", ticket: {{.Ticket}} });
         if (attempt.status !== "complete") return failed();
         await window.Clerk.setActive({ session: attempt.createdSessionId });

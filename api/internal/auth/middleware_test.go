@@ -811,3 +811,24 @@ func TestMiddleware_APIKey_CarriesEnvironmentBinding(t *testing.T) {
 		}
 	}
 }
+
+// Setup's role acts only for Setup's agent: a key that carries it for another agent (a taf with no app, minted with it
+// before 2 Dec) acts as that agent, without it. Setup's own key keeps it, and an unbound key is unchanged.
+func TestSetupReaderActsOnlyForSetupsAgent(t *testing.T) {
+	for _, c := range []struct {
+		agent string
+		roles []string
+		want  []string
+	}{
+		{"setup", []string{RoleSetupReader}, []string{RoleSetupReader}},
+		{"notes", []string{RoleSetupReader}, []string{}},
+		{"notes", []string{RoleSetupReader, RoleGatewayAgent}, []string{RoleGatewayAgent}},
+		{"setup-2", []string{RoleSetupReader}, []string{}},
+		{"rae", []string{RoleGatewayAgent}, []string{RoleGatewayAgent}},
+	} {
+		id := (&Middleware{}).apiKeyIdentity(APIKeyRecord{ID: "k", Tenant: "t1", AgentID: c.agent, Roles: c.roles})
+		if fmt.Sprint(id.Roles) != fmt.Sprint(c.want) || (c.agent != "setup" && id.HasRole(RoleSetupReader)) {
+			t.Errorf("%s %v: acts with %v, want %v", c.agent, c.roles, id.Roles, c.want)
+		}
+	}
+}

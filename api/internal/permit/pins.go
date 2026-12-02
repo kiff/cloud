@@ -25,6 +25,10 @@ const (
 
 var errPins = errors.New("permit: the pins aren't ones a permit signs")
 
+// CanonicalPins is canonicalPins, for a binding KIFF makes itself (a
+// purchase case's own pay): the pins as the binding keeps and signs them.
+func CanonicalPins(pins []Pin) (string, error) { return canonicalPins(pins) }
+
 // canonicalPins checks pins and returns them as the binding keeps them:
 // sorted by path, as JSON; "" for none. A path is given once; a value is a
 // string or a boolean; a marker has none.

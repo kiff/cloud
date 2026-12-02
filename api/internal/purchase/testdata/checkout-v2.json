@@ -1,0 +1,545 @@
+{
+  "note": "planque/checkout/v2 test vector: block is valid at now for pay; each of refused is signed validly and refused for its why. A line's price is the line's total (the row's last amount), so lines add up to total. Signed bytes are label, 0x00, JCS(block); sig is raw r||s, base64url; spki is the test key's public half. Test data only.",
+  "label": "planque/checkout/v2",
+  "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE4ZHVRVX9SIpdM6hFErAj-CEwkqTwtn86LZ7zq4qtFSY3ge7Vj5CmgUK2BOr19yPtTOTEYYUqxvWG31Kbobt3AA",
+  "now": "2026-11-29T10:05:00Z",
+  "pay": {
+    "tenant": "tnt_vector",
+    "op": "op_vector_pay",
+    "grant": "grt_vector",
+    "url": "https://shop.example/checkout",
+    "ref": "place",
+    "sites": [
+      "shop.example"
+    ]
+  },
+  "block": {
+    "v": "planque/checkout/v2",
+    "tenant": "tnt_vector",
+    "op": "op_vector_pay",
+    "grant": "grt_vector",
+    "site": "shop.example",
+    "url": "https://shop.example/checkout",
+    "ref": "place",
+    "lines": [
+      {
+        "item": "Blue pen",
+        "quantity": 2,
+        "price": "12.00"
+      }
+    ],
+    "total": "12.00",
+    "total_minor": 1200,
+    "scale": 2,
+    "currency": "EUR",
+    "merchant": {
+      "name": "Shop Example",
+      "country": "FR"
+    },
+    "delivery": {
+      "name": "Test Person",
+      "line1": "1 Test Street",
+      "line2": "",
+      "postal_code": "75001",
+      "city": "Paris",
+      "region": "",
+      "country": "FR"
+    },
+    "site_domain": "shop.example",
+    "read_at": "2026-11-29T10:00:00Z",
+    "expires": "2026-11-29T10:15:00Z",
+    "nonce": "q83vEjRWeJCrze8SNFZ4kA"
+  },
+  "sig": "v2S-yKyfVC_YIkekfJbQKc0YaAETBuZPJ99I03OP4FLW2bYo_rk8Lu9FlfWygQ8wdLPeZqATuYgRp-_9JlFH6Q",
+  "bytes_b64": "cGxhbnF1ZS9jaGVja291dC92MgB7ImN1cnJlbmN5IjoiRVVSIiwiZGVsaXZlcnkiOnsiY2l0eSI6IlBhcmlzIiwiY291bnRyeSI6IkZSIiwibGluZTEiOiIxIFRlc3QgU3RyZWV0IiwibGluZTIiOiIiLCJuYW1lIjoiVGVzdCBQZXJzb24iLCJwb3N0YWxfY29kZSI6Ijc1MDAxIiwicmVnaW9uIjoiIn0sImV4cGlyZXMiOiIyMDI2LTExLTI5VDEwOjE1OjAwWiIsImdyYW50IjoiZ3J0X3ZlY3RvciIsImxpbmVzIjpbeyJpdGVtIjoiQmx1ZSBwZW4iLCJwcmljZSI6IjEyLjAwIiwicXVhbnRpdHkiOjJ9XSwibWVyY2hhbnQiOnsiY291bnRyeSI6IkZSIiwibmFtZSI6IlNob3AgRXhhbXBsZSJ9LCJub25jZSI6InE4M3ZFalJXZUpDcnplOFNORlo0a0EiLCJvcCI6Im9wX3ZlY3Rvcl9wYXkiLCJyZWFkX2F0IjoiMjAyNi0xMS0yOVQxMDowMDowMFoiLCJyZWYiOiJwbGFjZSIsInNjYWxlIjoyLCJzaXRlIjoic2hvcC5leGFtcGxlIiwic2l0ZV9kb21haW4iOiJzaG9wLmV4YW1wbGUiLCJ0ZW5hbnQiOiJ0bnRfdmVjdG9yIiwidG90YWwiOiIxMi4wMCIsInRvdGFsX21pbm9yIjoxMjAwLCJ1cmwiOiJodHRwczovL3Nob3AuZXhhbXBsZS9jaGVja291dCIsInYiOiJwbGFucXVlL2NoZWNrb3V0L3YyIn0=",
+  "refused": [
+    {
+      "name": "scale_3",
+      "why": "scale isn't EUR's ISO 4217 exponent (2)",
+      "label": "planque/checkout/v2",
+      "block": {
+        "currency": "EUR",
+        "delivery": {
+          "city": "Paris",
+          "country": "FR",
+          "line1": "1 Test Street",
+          "line2": "",
+          "name": "Test Person",
+          "postal_code": "75001",
+          "region": ""
+        },
+        "expires": "2026-11-29T10:15:00Z",
+        "grant": "grt_vector",
+        "lines": [
+          {
+            "item": "Blue pen",
+            "price": "12.00",
+            "quantity": 2
+          }
+        ],
+        "merchant": {
+          "country": "FR",
+          "name": "Shop Example"
+        },
+        "nonce": "q83vEjRWeJCrze8SNFZ4kA",
+        "op": "op_vector_pay",
+        "read_at": "2026-11-29T10:00:00Z",
+        "ref": "place",
+        "scale": 3,
+        "site": "shop.example",
+        "site_domain": "shop.example",
+        "tenant": "tnt_vector",
+        "total": "12.00",
+        "total_minor": 12000,
+        "url": "https://shop.example/checkout",
+        "v": "planque/checkout/v2"
+      },
+      "sig": "58QFdFKs3svbwEMGR2MGNphbONddNzO_CctNFsTq1HjUWFIfbh3BVOXukRlKQ9-I-cE4w46yqmCjxRCFAFDnqA"
+    },
+    {
+      "name": "eur_scale_0",
+      "why": "scale isn't EUR's ISO 4217 exponent (2)",
+      "label": "planque/checkout/v2",
+      "block": {
+        "currency": "EUR",
+        "delivery": {
+          "city": "Paris",
+          "country": "FR",
+          "line1": "1 Test Street",
+          "line2": "",
+          "name": "Test Person",
+          "postal_code": "75001",
+          "region": ""
+        },
+        "expires": "2026-11-29T10:15:00Z",
+        "grant": "grt_vector",
+        "lines": [
+          {
+            "item": "Blue pen",
+            "price": "12.00",
+            "quantity": 2
+          }
+        ],
+        "merchant": {
+          "country": "FR",
+          "name": "Shop Example"
+        },
+        "nonce": "q83vEjRWeJCrze8SNFZ4kA",
+        "op": "op_vector_pay",
+        "read_at": "2026-11-29T10:00:00Z",
+        "ref": "place",
+        "scale": 0,
+        "site": "shop.example",
+        "site_domain": "shop.example",
+        "tenant": "tnt_vector",
+        "total": "12.00",
+        "total_minor": 12,
+        "url": "https://shop.example/checkout",
+        "v": "planque/checkout/v2"
+      },
+      "sig": "sLI7ze4hpQ9iyXqn68z-_DlxI0MWApL8u1gqmNLajsGs-0A_HjWAW_RFhUSM9u-kX_WrZIQdcCIRPIZglPnWtg"
+    },
+    {
+      "name": "total_minor_off_total",
+      "why": "total_minor isn't total at scale (12.00 is 1200)",
+      "label": "planque/checkout/v2",
+      "block": {
+        "currency": "EUR",
+        "delivery": {
+          "city": "Paris",
+          "country": "FR",
+          "line1": "1 Test Street",
+          "line2": "",
+          "name": "Test Person",
+          "postal_code": "75001",
+          "region": ""
+        },
+        "expires": "2026-11-29T10:15:00Z",
+        "grant": "grt_vector",
+        "lines": [
+          {
+            "item": "Blue pen",
+            "price": "12.00",
+            "quantity": 2
+          }
+        ],
+        "merchant": {
+          "country": "FR",
+          "name": "Shop Example"
+        },
+        "nonce": "q83vEjRWeJCrze8SNFZ4kA",
+        "op": "op_vector_pay",
+        "read_at": "2026-11-29T10:00:00Z",
+        "ref": "place",
+        "scale": 2,
+        "site": "shop.example",
+        "site_domain": "shop.example",
+        "tenant": "tnt_vector",
+        "total": "12.00",
+        "total_minor": 1250,
+        "url": "https://shop.example/checkout",
+        "v": "planque/checkout/v2"
+      },
+      "sig": "gM0HNvTJAx9FXg_RazwsZWIlS-5rzMcp6TWCjKzRIOMlysddYBMHbTu0hZTvhvXTdYL2xh1SqHeaoPYPtVwKUg"
+    },
+    {
+      "name": "expired",
+      "why": "expires has passed at now",
+      "label": "planque/checkout/v2",
+      "block": {
+        "currency": "EUR",
+        "delivery": {
+          "city": "Paris",
+          "country": "FR",
+          "line1": "1 Test Street",
+          "line2": "",
+          "name": "Test Person",
+          "postal_code": "75001",
+          "region": ""
+        },
+        "expires": "2026-11-29T09:55:00Z",
+        "grant": "grt_vector",
+        "lines": [
+          {
+            "item": "Blue pen",
+            "price": "12.00",
+            "quantity": 2
+          }
+        ],
+        "merchant": {
+          "country": "FR",
+          "name": "Shop Example"
+        },
+        "nonce": "q83vEjRWeJCrze8SNFZ4kA",
+        "op": "op_vector_pay",
+        "read_at": "2026-11-29T09:40:00Z",
+        "ref": "place",
+        "scale": 2,
+        "site": "shop.example",
+        "site_domain": "shop.example",
+        "tenant": "tnt_vector",
+        "total": "12.00",
+        "total_minor": 1200,
+        "url": "https://shop.example/checkout",
+        "v": "planque/checkout/v2"
+      },
+      "sig": "XIC_qGTrHN-U7NyKPKumjFqiBIBmzINQkSS47h9tDVFaWezaBHr6Tv0mTnGATbzafTTDlc5Vx_jlKLbIMBQlYw"
+    },
+    {
+      "name": "expires_past_15_minutes",
+      "why": "expires is more than 15 minutes after read_at",
+      "label": "planque/checkout/v2",
+      "block": {
+        "currency": "EUR",
+        "delivery": {
+          "city": "Paris",
+          "country": "FR",
+          "line1": "1 Test Street",
+          "line2": "",
+          "name": "Test Person",
+          "postal_code": "75001",
+          "region": ""
+        },
+        "expires": "2026-11-29T10:16:00Z",
+        "grant": "grt_vector",
+        "lines": [
+          {
+            "item": "Blue pen",
+            "price": "12.00",
+            "quantity": 2
+          }
+        ],
+        "merchant": {
+          "country": "FR",
+          "name": "Shop Example"
+        },
+        "nonce": "q83vEjRWeJCrze8SNFZ4kA",
+        "op": "op_vector_pay",
+        "read_at": "2026-11-29T10:00:00Z",
+        "ref": "place",
+        "scale": 2,
+        "site": "shop.example",
+        "site_domain": "shop.example",
+        "tenant": "tnt_vector",
+        "total": "12.00",
+        "total_minor": 1200,
+        "url": "https://shop.example/checkout",
+        "v": "planque/checkout/v2"
+      },
+      "sig": "qFjw_ajB8vjWjmcNlD2tPHArDiWf30qKyWB2MoFYLb3zv7Kyp_0rtKEEuG-PZ9YLdykJVc2YfYif3bQ0iGgR5A"
+    },
+    {
+      "name": "nonce_not_22",
+      "why": "nonce isn't 16 bytes in base64url without padding (22 characters)",
+      "label": "planque/checkout/v2",
+      "block": {
+        "currency": "EUR",
+        "delivery": {
+          "city": "Paris",
+          "country": "FR",
+          "line1": "1 Test Street",
+          "line2": "",
+          "name": "Test Person",
+          "postal_code": "75001",
+          "region": ""
+        },
+        "expires": "2026-11-29T10:15:00Z",
+        "grant": "grt_vector",
+        "lines": [
+          {
+            "item": "Blue pen",
+            "price": "12.00",
+            "quantity": 2
+          }
+        ],
+        "merchant": {
+          "country": "FR",
+          "name": "Shop Example"
+        },
+        "nonce": "q83vEjRWeJCrze8S",
+        "op": "op_vector_pay",
+        "read_at": "2026-11-29T10:00:00Z",
+        "ref": "place",
+        "scale": 2,
+        "site": "shop.example",
+        "site_domain": "shop.example",
+        "tenant": "tnt_vector",
+        "total": "12.00",
+        "total_minor": 1200,
+        "url": "https://shop.example/checkout",
+        "v": "planque/checkout/v2"
+      },
+      "sig": "tf6rZmiP-P15CwGVJsYxE1QZVmHDulZb0rwAaZULH268zD41ZN2mUMBqq7Dcbl94n3Aw8bcEWiKCoA7laf4rAA"
+    },
+    {
+      "name": "site_domain_not_the_hosts",
+      "why": "the url's host isn't site_domain or under it",
+      "label": "planque/checkout/v2",
+      "block": {
+        "currency": "EUR",
+        "delivery": {
+          "city": "Paris",
+          "country": "FR",
+          "line1": "1 Test Street",
+          "line2": "",
+          "name": "Test Person",
+          "postal_code": "75001",
+          "region": ""
+        },
+        "expires": "2026-11-29T10:15:00Z",
+        "grant": "grt_vector",
+        "lines": [
+          {
+            "item": "Blue pen",
+            "price": "12.00",
+            "quantity": 2
+          }
+        ],
+        "merchant": {
+          "country": "FR",
+          "name": "Shop Example"
+        },
+        "nonce": "q83vEjRWeJCrze8SNFZ4kA",
+        "op": "op_vector_pay",
+        "read_at": "2026-11-29T10:00:00Z",
+        "ref": "place",
+        "scale": 2,
+        "site": "shop.example",
+        "site_domain": "other.example",
+        "tenant": "tnt_vector",
+        "total": "12.00",
+        "total_minor": 1200,
+        "url": "https://shop.example/checkout",
+        "v": "planque/checkout/v2"
+      },
+      "sig": "vSNO_tlyKIZcQKuOGV-5jmIaIqhqy93c-bxXkPuo6OAH3MVuLb-TpGpCMCMhYH1RsB959SElW4Wh6sE5vYCTlw"
+    },
+    {
+      "name": "another_url",
+      "why": "url isn't the pay's own url, byte for byte",
+      "label": "planque/checkout/v2",
+      "block": {
+        "currency": "EUR",
+        "delivery": {
+          "city": "Paris",
+          "country": "FR",
+          "line1": "1 Test Street",
+          "line2": "",
+          "name": "Test Person",
+          "postal_code": "75001",
+          "region": ""
+        },
+        "expires": "2026-11-29T10:15:00Z",
+        "grant": "grt_vector",
+        "lines": [
+          {
+            "item": "Blue pen",
+            "price": "12.00",
+            "quantity": 2
+          }
+        ],
+        "merchant": {
+          "country": "FR",
+          "name": "Shop Example"
+        },
+        "nonce": "q83vEjRWeJCrze8SNFZ4kA",
+        "op": "op_vector_pay",
+        "read_at": "2026-11-29T10:00:00Z",
+        "ref": "place",
+        "scale": 2,
+        "site": "shop.example",
+        "site_domain": "shop.example",
+        "tenant": "tnt_vector",
+        "total": "12.00",
+        "total_minor": 1200,
+        "url": "https://shop.example/checkout?step=2",
+        "v": "planque/checkout/v2"
+      },
+      "sig": "EyNl3nQasAhTJS1Y8QohfSE2TQmbq11LYc3A0LGXBs6SpDtUV2VP2B_Pxr8OMN3qvfu7j7m2c1oo3Z2DMNsRRw"
+    },
+    {
+      "name": "v1_decimal_total",
+      "why": "a v1 block (decimal total, no total_minor) is no browser pay's amount",
+      "label": "planque/checkout/v1",
+      "block": {
+        "currency": "EUR",
+        "delivery": {
+          "city": "Paris",
+          "country": "FR",
+          "line1": "1 Test Street",
+          "line2": "",
+          "name": "Test Person",
+          "postal_code": "75001",
+          "region": ""
+        },
+        "grant": "grt_vector",
+        "lines": [
+          {
+            "item": "Blue pen",
+            "price": "12.00",
+            "quantity": 2
+          }
+        ],
+        "merchant": {
+          "country": "FR",
+          "name": "Shop Example"
+        },
+        "op": "op_vector_pay",
+        "read_at": "2026-11-29T10:00:00Z",
+        "ref": "place",
+        "site": "shop.example",
+        "tenant": "tnt_vector",
+        "total": "12.00",
+        "url": "https://shop.example/checkout",
+        "v": "planque/checkout/v1"
+      },
+      "sig": "W6_OrKkdbxGS2_gPDAAPElxbd_rOkzjKsIAZaSzGq2cC062Ob-NS5-ad3AUGzC63E8NiY_C3kOoVR2zO84yZmw"
+    },
+    {
+      "name": "v2_block_under_v1_label",
+      "why": "a v2 block signed under the v1 label: v isn't the label that verifies",
+      "label": "planque/checkout/v1",
+      "block": {
+        "currency": "EUR",
+        "delivery": {
+          "city": "Paris",
+          "country": "FR",
+          "line1": "1 Test Street",
+          "line2": "",
+          "name": "Test Person",
+          "postal_code": "75001",
+          "region": ""
+        },
+        "expires": "2026-11-29T10:15:00Z",
+        "grant": "grt_vector",
+        "lines": [
+          {
+            "item": "Blue pen",
+            "price": "12.00",
+            "quantity": 2
+          }
+        ],
+        "merchant": {
+          "country": "FR",
+          "name": "Shop Example"
+        },
+        "nonce": "q83vEjRWeJCrze8SNFZ4kA",
+        "op": "op_vector_pay",
+        "read_at": "2026-11-29T10:00:00Z",
+        "ref": "place",
+        "scale": 2,
+        "site": "shop.example",
+        "site_domain": "shop.example",
+        "tenant": "tnt_vector",
+        "total": "12.00",
+        "total_minor": 1200,
+        "url": "https://shop.example/checkout",
+        "v": "planque/checkout/v2"
+      },
+      "sig": "x12T23r47Hz1wBhif8Sij5T1_MLM1rTVWkRWAZfPSpuz5QchW8-yUnVTydkmGwP9TAlsj_Ap9UD6ftRwSDPsEA"
+    },
+    {
+      "name": "v1_block_under_v2_label",
+      "why": "a v1 block signed under the v2 label: v isn't the label that verifies",
+      "label": "planque/checkout/v2",
+      "block": {
+        "currency": "EUR",
+        "delivery": {
+          "city": "Paris",
+          "country": "FR",
+          "line1": "1 Test Street",
+          "line2": "",
+          "name": "Test Person",
+          "postal_code": "75001",
+          "region": ""
+        },
+        "grant": "grt_vector",
+        "lines": [
+          {
+            "item": "Blue pen",
+            "price": "12.00",
+            "quantity": 2
+          }
+        ],
+        "merchant": {
+          "country": "FR",
+          "name": "Shop Example"
+        },
+        "op": "op_vector_pay",
+        "read_at": "2026-11-29T10:00:00Z",
+        "ref": "place",
+        "site": "shop.example",
+        "tenant": "tnt_vector",
+        "total": "12.00",
+        "url": "https://shop.example/checkout",
+        "v": "planque/checkout/v1"
+      },
+      "sig": "cMPmYLShf5DLcPg80bBbaO8XO8yJWjVVBEOAxRLkltVoqebhHfJ_xEAn4eadzjmQaqh0nvb8aFkxUGfrXuaJLQ"
+    }
+  ],
+  "describe_ops": {
+    "valid": [
+      "op_vector_pay:describe",
+      "op_vector_pay:describe:2",
+      "op_vector_pay:describe:10",
+      "op_vector_pay:describe:9999"
+    ],
+    "refused": [
+      "op_vector_pay",
+      "op_vector_pay:describe:",
+      "op_vector_pay:describe:1",
+      "op_vector_pay:describe:0",
+      "op_vector_pay:describe:02",
+      "op_vector_pay:describe:10000",
+      "op_vector_pay:describe:x",
+      "op_vector_pay:describe:2:3",
+      "op_vector_pay:describe:-2",
+      "op_vector_pay:describe:dn7n542x4ow0",
+      "op_vector_pay:describe 2",
+      "op_vector_pay:open",
+      "op_vector_payx:describe",
+      "other_op:describe",
+      ":describe"
+    ]
+  }
+}

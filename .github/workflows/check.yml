@@ -22,15 +22,6 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_PASSWORD: test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -47,9 +38,7 @@ jobs:
           set -euo pipefail
           out="$RUNNER_TEMP/published"
           mkdir "$out"
-          git archive HEAD api gateway web scripts/deploy.sh scripts/check-deploy-secrets.sh scripts/swap-slot.sh scripts/healthz-probe.sh scripts/refresh-db-credentials.sh scripts/cloudwatch-agent.json scripts/logrotate-kiff scripts/caddy scripts/systemd scripts/rds README.md SECURITY.md LICENSE.md SOURCE .gitleaks.toml PRICING.md | tar -x -C "$out"
+          git archive HEAD contract api gateway web scripts/deploy.sh scripts/rollback.sh scripts/check-deploy-secrets.sh scripts/swap-slot.sh scripts/healthz-probe.sh scripts/refresh-db-credentials.sh scripts/cloudwatch-agent.json scripts/logrotate-kiff scripts/caddy scripts/systemd scripts/rds README.md SECURITY.md LICENSE.md SOURCE .gitleaks.toml PRICING.md | tar -x -C "$out"
           echo "OUT=$out" >> "$GITHUB_ENV"
       - name: scripts/check.sh
         run: scripts/check.sh "$OUT"
-        env:
-          KIFF_TEST_POSTGRES_URL: postgres://postgres:test@localhost:5432/postgres?sslmode=disable

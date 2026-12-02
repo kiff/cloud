@@ -30,8 +30,8 @@ func TestTafs(t *testing.T) {
 		`id="top"`, `id="pricing"`, `id="download"`, `href="#pricing"`, `href="#download"`,
 		"The assistant that runs", "A taf is a job you give to an agent.", "No answer means no.",
 		// The price and the models, then the store and the code.
-		"€12.50 a month to start, with 500 credits, VAT included. Runs on Claude Sonnet 5.5.",
-		`href="https://play.google.com/store/apps/details?id=dev.kiff.tafs"`, "App Store, coming soon",
+		"€12.49 a month to start, with 500 credits, VAT included. Runs on Claude Sonnet 5.5.",
+		`href="https://play.google.com/store/apps/details?id=dev.kiff.tafs"`, "Google Play and the App Store",
 		`href="https://github.com/kiff/tafs"`,
 		// The footer.
 		`href="/docs"`, `href="/security"`, `href="/whitepaper"`, `href="/privacy"`, `href="/terms"`,
@@ -92,7 +92,7 @@ func TestTafsPlayLink(t *testing.T) {
 			}
 		}
 		// The store line says where tafs is, link or not.
-		if !strings.Contains(body, "Android: on Google Play in 33 countries and regions.") {
+		if !strings.Contains(body, "Android: on Google Play in 108 countries and regions.") {
 			t.Errorf("with Play's link %v: no store line", withPlay)
 		}
 	}

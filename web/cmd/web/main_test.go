@@ -156,8 +156,8 @@ func TestAppsProvedReadsPlanqueOnlyWhenOn(t *testing.T) {
 	if n := reads.Load(); n != 1 {
 		t.Errorf("planque was read %d times at start, want 1", n)
 	}
-	if n := len(apps.Working()); n != 11 {
-		t.Errorf("%d apps work under today's proofs, want 11", n)
+	if n := len(apps.Working()); n != 10 {
+		t.Errorf("%d apps work under today's proofs, want 10 (Qonto is proved but held)", n)
 	}
 }
 

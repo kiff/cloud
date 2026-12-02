@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/kiff/cloud/contract"
 	"io"
 	"log/slog"
 	"net/http"
@@ -42,6 +43,9 @@ type MandatesHandler struct {
 	// purchaseHolds reads the purchase case a hold was opened for, so the
 	// owner's answer signs that case's purchase line. Nil: no purchases.
 	purchaseHolds purchaseHolds
+	// purchaseAvailable refuses a Card with a purchase rule for an account
+	// Cards that buy aren't available to. Nil: not checked.
+	purchaseAvailable PurchaseAvailability
 	// appBaseURL is KIFF's app (https://app.kiff.dev), for the page a held
 	// call is answered on; "" gives the path alone.
 	appBaseURL string
@@ -131,11 +135,19 @@ type purchaseHolds interface {
 	ByException(ctx context.Context, tenant, exceptionID string) (purchase.Row, error)
 	Decide(ctx context.Context, tenant, caseID string, version int, digest string, d purchase.Decision) error
 	Refuse(ctx context.Context, tenant, caseID string, version int, digest string) error
+	// Descriptor is the statement name KIFF learned for a shop, or "".
+	Descriptor(ctx context.Context, tenant string, k purchase.MerchantKey) (string, error)
 }
 
 // WithMandatesPurchaseHolds binds a purchase hold's answer to its case.
 func WithMandatesPurchaseHolds(p purchaseHolds) MandatesOption {
 	return func(h *MandatesHandler) { h.purchaseHolds = p }
+}
+
+// WithMandatesPurchaseCountry refuses a Card with a purchase rule, at draft
+// and at submit, for an account Cards that buy aren't available to.
+func WithMandatesPurchaseCountry(available PurchaseAvailability) MandatesOption {
+	return func(h *MandatesHandler) { h.purchaseAvailable = available }
 }
 
 func WithMandatesAlerts(n alert.Notifier) MandatesOption {
@@ -541,45 +553,11 @@ func (h *MandatesHandler) setTitle(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"id": cardID, "title": title})
 }
 
-type mandateGrantBody struct {
-	Action       string   `json:"action"`
-	EntityStates []string `json:"entity_states,omitempty"`
-	// PerActionMax caps one action under this grant, e.g.
-	// [{"quantity":"sum(amount_cents)","max":50000}] for "up to €500
-	// each" (the mandates design amendment, per-action limits).
-	PerActionMax []mandatePerActionBody `json:"per_action_max,omitempty"`
-	// Resources limits the grant to named resources, e.g.
-	// {"parameter":"order_id","values":["ord_123"]}.
-	Resources *mandateResourcesBody `json:"resources,omitempty"`
-	// NextSteps names the answers besides approve and reject that the
-	// owner may give when a call under this grant is held, e.g.
-	// ["return_first", "proof_first"]. The agent reads the chosen one.
-	NextSteps []string `json:"next_steps,omitempty"`
-	// Opens are the categories the owner opens on this action (K4):
-	// [{"class":"irreversible","argument":"status","value":"finalize"}].
-	Opens []mandateOpeningBody `json:"opens,omitempty"`
-	// Purchase is how a purchase under this grant is decided (Thune):
-	// {"mode":"within_limits","currency":"EUR","per_purchase":5000,...}.
-	Purchase *mandatePurchaseBody `json:"purchase,omitempty"`
-}
+type mandateGrantBody = contract.CardGrant
 
-// mandatePurchaseBody is a grant's purchase rule as a Card body carries it,
-// amounts in the currency's minor units.
-type mandatePurchaseBody struct {
-	Mode        string                `json:"mode"`
-	Currency    string                `json:"currency"`
-	PerPurchase int64                 `json:"per_purchase,omitempty"`
-	PerDay      int64                 `json:"per_day,omitempty"`
-	PerHour     int                   `json:"purchases_per_hour,omitempty"`
-	PerDayCount int                   `json:"purchases_per_day,omitempty"`
-	Categories  []string              `json:"categories,omitempty"`
-	PriceRule   *mandatePriceRuleBody `json:"price_rule,omitempty"`
-}
+type mandatePurchaseBody = contract.CardPurchase
 
-type mandatePriceRuleBody struct {
-	UpTo int64    `json:"up_to"`
-	For  []string `json:"for"`
-}
+type mandatePriceRuleBody = contract.CardPriceRule
 
 // purchaseBody is a grant's purchase rule as a Card body carries it, so a
 // Card rebuilt from one in force keeps it.
@@ -591,6 +569,9 @@ func purchaseBody(p *mandate.PurchaseRule) *mandatePurchaseBody {
 		PerDayCount: p.PerDayCount, Categories: p.Categories}
 	if r := p.PriceRule; r != nil {
 		out.PriceRule = &mandatePriceRuleBody{UpTo: r.UpTo, For: r.For}
+	}
+	if a := p.DeliverTo; a != nil {
+		out.DeliverTo = &contract.CardAddress{Name: a.Name, Line1: a.Line1, Line2: a.Line2, PostalCode: a.PostalCode, City: a.City, Region: a.Region, Country: a.Country}
 	}
 	return out
 }
@@ -605,14 +586,15 @@ func purchaseRule(b *mandatePurchaseBody) *mandate.PurchaseRule {
 	if r := b.PriceRule; r != nil {
 		out.PriceRule = &mandate.PurchasePriceRule{UpTo: r.UpTo, For: r.For}
 	}
+	if a := b.DeliverTo; a != nil {
+		t := strings.TrimSpace
+		out.DeliverTo = &mandate.DeliveryAddress{Name: t(a.Name), Line1: t(a.Line1), Line2: t(a.Line2), PostalCode: t(a.PostalCode), City: t(a.City),
+			Region: t(a.Region), Country: strings.ToUpper(t(a.Country))}
+	}
 	return out
 }
 
-type mandateOpeningBody struct {
-	Class    string `json:"class"`
-	Argument string `json:"argument,omitempty"`
-	Value    string `json:"value,omitempty"`
-}
+type mandateOpeningBody = contract.CardOpening
 
 // openingsBody is a grant's openings as a Card body carries them, so a Card
 // rebuilt from one in force keeps what the owner opened.
@@ -624,56 +606,13 @@ func openingsBody(os []mandate.Opening) []mandateOpeningBody {
 	return out
 }
 
-type mandateResourcesBody struct {
-	Parameter string   `json:"parameter"`
-	Values    []string `json:"values"`
-}
+type mandateResourcesBody = contract.CardResources
 
-type mandatePerActionBody struct {
-	Quantity string `json:"quantity"`
-	Max      int64  `json:"max"`
-}
+type mandatePerActionBody = contract.CardPerAction
 
-type mandateAggregateBody struct {
-	Quantity string `json:"quantity"`
-	Limit    int64  `json:"limit"`
-	Window   string `json:"window"`
-	Measure  string `json:"measure,omitempty"`
-	// Per names a string parameter: the limit is for each of its values
-	// apart ("1 a week per invoice"). Empty is one limit for every call.
-	Per string `json:"per,omitempty"`
-}
+type mandateAggregateBody = contract.CardAggregate
 
-type mandateBody struct {
-	ID      string `json:"id"`
-	Subject string `json:"subject"`
-	// Subjects shares the Card (the mandates design amendment): every holder, the
-	// first being subject. Omitted, a reissue keeps the Card's holders
-	// when subject is its first one.
-	Subjects    []string               `json:"subjects,omitempty"`
-	Domain      string                 `json:"domain,omitempty"`
-	Environment string                 `json:"environment,omitempty"`
-	Grants      []mandateGrantBody     `json:"grants"`
-	Aggregates  []mandateAggregateBody `json:"aggregates"`
-	ValidFrom   *time.Time             `json:"valid_from,omitempty"`
-	ValidUntil  *time.Time             `json:"valid_until,omitempty"`
-	Location    string                 `json:"location,omitempty"`
-	RevokedAt   *time.Time             `json:"revoked_at,omitempty"`
-	// OnExceed is what happens to work outside the Card: "owner" holds
-	// it for the owner, "refuse" refuses it (the mandates design amendment). Omitted
-	// on a new Card means owner; omitted on a reissue keeps the Card's
-	// current policy, so an older client cannot change it by accident.
-	OnExceed string `json:"on_exceed,omitempty"`
-	// HoldExpiry is how long work held for the owner waits for an answer
-	// before it is refused, as a duration such as "10m" or
-	// "24h". Omitted on a new Card means 10 minutes; omitted on a reissue
-	// keeps the Card's current value.
-	HoldExpiry string `json:"hold_expiry,omitempty"`
-	// Title is the Card's name for people, such as "Refunds on Stripe".
-	// Plain text, at most 60 characters. Omitted on a reissue
-	// keeps the Card's current title.
-	Title string `json:"title,omitempty"`
-}
+type mandateBody = contract.Card
 
 func (h *MandatesHandler) issue(w http.ResponseWriter, r *http.Request) {
 	id, tenantID, ok := h.identity(w, r)
@@ -699,6 +638,24 @@ func (h *MandatesHandler) issue(w http.ResponseWriter, r *http.Request) {
 	if status != 0 {
 		writeJSON(w, status, map[string]string{"error": msg})
 		return
+	}
+	// One Card that buys per agent, issued directly too: a second one beside
+	// the one in force is refused; the one in force is reissued under its id.
+	if buys(m) {
+		existing, err := h.store.List(r.Context(), tenantID)
+		if err != nil {
+			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the Cards in force couldn't be read; try again"})
+			return
+		}
+		now := h.now()
+		for _, cur := range existing {
+			if cur.ID == m.ID || !cur.Active(now) || !buys(cur) || !slices.ContainsFunc(m.HolderList(), func(a string) bool { return slices.Contains(cur.HolderList(), a) }) {
+				continue
+			}
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "this agent already has a Card that buys (" + cur.ID +
+				"): one Card buys for an agent, so change that one under its own id, or revoke it first, never add a second"})
+			return
+		}
 	}
 	// Inside an approval window (kiff/tafs#494), a tap issues or reissues
 	// Cards only for the taf whose step opened the window (window_scope),
@@ -769,9 +726,30 @@ func (h *MandatesHandler) issue(w http.ResponseWriter, r *http.Request) {
 // contracts. It returns the status and message of a refusal. Issuing and
 // confirming an agent draft share it.
 func (h *MandatesHandler) prepareCard(r *http.Request, tenantID string, body mandateBody) (mandate.Mandate, int, string) {
-	m, err := body.toMandate(tenantID)
+	m, err := toMandate(body, tenantID)
 	if err != nil {
 		return mandate.Mandate{}, http.StatusBadRequest, err.Error()
+	}
+	// Only for a business in a country Cards that buy are offered in: never a
+	// Card that could buy for one outside them, however it's made (a draft,
+	// its submit, or a Card issued directly).
+	if h.purchaseAvailable != nil {
+		for _, g := range m.Grants {
+			if g.Purchase == nil {
+				continue
+			}
+			a, err := h.purchaseAvailable(r.Context(), tenantID)
+			if err != nil {
+				return mandate.Mandate{}, http.StatusServiceUnavailable, "KIFF couldn't read where this business is; try again"
+			}
+			// The business's country, not served or not known yet: purchases off
+			// for the account, or no connected account, are refused where a
+			// purchase starts, so such a Card is inert, never refused here.
+			if a.Why == purchase.WhyCountryNotServed || a.Why == purchase.WhyCountryUnknown {
+				return mandate.Mandate{}, http.StatusBadRequest, g.Action + "'s purchase rule: " + purchase.AvailabilityWords(a, "en")
+			}
+			break
+		}
 	}
 	if m.Location == "" && h.tenants != nil {
 		account, err := h.tenants.Get(r.Context(), tenantID)
@@ -780,7 +758,7 @@ func (h *MandatesHandler) prepareCard(r *http.Request, tenantID string, body man
 		}
 		m.DefaultLocation = tenant.TimeZoneFor(account)
 	}
-	if msg := body.policyInto(&m); msg != "" {
+	if msg := policyInto(body, &m); msg != "" {
 		return mandate.Mandate{}, http.StatusBadRequest, msg
 	}
 	// A card's holder is an agent id: the same rule a bound
@@ -1075,6 +1053,11 @@ func (h *MandatesHandler) list(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		withTitles(v["grants"].([]map[string]any), titles)
+		// The Card in force in KIFF's own words, as a draft's Card is shown
+		// for approval: its tools, what it opens, its purchase rule and its
+		// totals. The apps and Coach read the Card the owner signed from these,
+		// never from the raw terms alone.
+		withInForceLines(v, wordsIn(replyLanguage(r)))
 		v["counted"] = h.counted(r, tenantID, profiles, v["grants"].([]map[string]any))
 		if withUse {
 			lines, _ := h.limitLines(r.Context(), tenantID, m, now, wordsIn(replyLanguage(r)))
@@ -1349,7 +1332,7 @@ func (h *MandatesHandler) agentCard(w http.ResponseWriter, r *http.Request) {
 	if other == id.AgentID {
 		other = ""
 	}
-	if other != "" && !slices.Contains(id.Roles, auth.RoleSetupReader) {
+	if other != "" && !auth.IsSetup(id) {
 		writeJSON(w, http.StatusForbidden, map[string]string{"error": "only Setup's key can read another agent's Card"})
 		return
 	}
@@ -1460,6 +1443,13 @@ func (h *MandatesHandler) agentCard(w http.ResponseWriter, r *http.Request) {
 		}
 		if !m.ValidUntil.IsZero() {
 			card["valid_until"] = m.ValidUntil
+		}
+		// The Card as the owner signed it, in KIFF's words: its purchase rule
+		// included, which its limits alone don't say.
+		shown := mandateView(m, now)
+		withInForceLines(shown, wordsIn(replyLanguage(r)))
+		if l, ok := shown["lines"]; ok {
+			card["lines"] = l
 		}
 		cards = append(cards, card)
 	}
@@ -1901,7 +1891,7 @@ func withCurrentDomainName(m mandate.Mandate, names map[string]string) mandate.M
 	return m
 }
 
-func (b mandateBody) toMandate(tenantID string) (mandate.Mandate, error) {
+func toMandate(b mandateBody, tenantID string) (mandate.Mandate, error) {
 	m := mandate.Mandate{
 		ID: strings.TrimSpace(b.ID), TenantID: tenantID,
 		Subject: strings.TrimSpace(b.Subject), Domain: strings.TrimSpace(b.Domain),
@@ -1975,7 +1965,7 @@ func (b mandateBody) toMandate(tenantID string) (mandate.Mandate, error) {
 // the store under the Card's lock in the same transaction as the write (the
 // current policy for an existing Card, owner for a new one; a review).
 // It returns why the body is refused, or "".
-func (b mandateBody) policyInto(m *mandate.Mandate) string {
+func policyInto(b mandateBody, m *mandate.Mandate) string {
 	switch p := strings.TrimSpace(b.OnExceed); p {
 	case mandate.OnExceedOwner, mandate.OnExceedRefuse:
 		m.OnExceed = p
@@ -2000,12 +1990,12 @@ func (b mandateBody) policyInto(m *mandate.Mandate) string {
 // expiry as issuing reads them (policyInto), for a trial of the draft and
 // what KIFF shows of it (kiff/tafs#107). mandate.AsIssuedOver then
 // resolves what it keeps from the Card in force.
-func (b mandateBody) draftMandate(tenantID string) (mandate.Mandate, error) {
-	m, err := b.toMandate(tenantID)
+func draftMandate(b mandateBody, tenantID string) (mandate.Mandate, error) {
+	m, err := toMandate(b, tenantID)
 	if err != nil {
 		return mandate.Mandate{}, err
 	}
-	if msg := b.policyInto(&m); msg != "" {
+	if msg := policyInto(b, &m); msg != "" {
 		return mandate.Mandate{}, errors.New(msg)
 	}
 	return m, nil

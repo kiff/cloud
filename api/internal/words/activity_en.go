@@ -35,6 +35,13 @@ func init() {
 			return allowed + ", but it couldn't be sent: nothing reached the tool" + why(w)
 		},
 		Sending: func(allowed string) string { return allowed + ", and sent: waiting for the tool's answer" },
+		PaySending: func(allowed string) string {
+			return allowed + ", and sent for payment: waiting for the shop to confirm the order"
+		},
+		PayUnknown: func(allowed string) string {
+			return allowed + ", and sent for payment, but its outcome isn't known: the card may have been charged, so check the shop's order and the card before paying again"
+		},
+		NotBought: "Not bought: the shop didn't confirm the order.",
 		AnswerLost: func(allowed string) string {
 			return allowed + ", and sent, but the tool's answer was lost: check the tool's own records"
 		},

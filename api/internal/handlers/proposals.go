@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"context"
+	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -39,6 +40,7 @@ import (
 	"github.com/kiff/cloud/api/internal/purchase"
 	"github.com/kiff/cloud/api/internal/runcontext"
 	"github.com/kiff/cloud/api/internal/stream"
+	"github.com/kiff/cloud/api/internal/switches"
 	"github.com/kiff/cloud/api/internal/tenant"
 	"github.com/kiff/cloud/api/internal/usage"
 )
@@ -133,6 +135,9 @@ type MeterLimits interface {
 }
 
 type ProposalsHandler struct {
+	// switches are the kill switches: with purchases off (or unread), no
+	// purchase starts, no case's card is made and no pay is sent.
+	switches    *switches.Reader
 	tenants     TenantRuntimeAccessor
 	tenantStore tenant.Store        // optional; guards erasing tenants on decide
 	drafts      agentdrafts.Store   // optional; a trial decided against a draft's Cards (kiff/tafs#107)
@@ -203,6 +208,10 @@ type ProposalsHandler struct {
 // purchaseCases is the purchase store as the permit gate reads it.
 type purchaseCases interface {
 	Latest(ctx context.Context, tenant, caseID string) (purchase.Row, error)
+	// Pay is a case version with the checkout planque signed for it.
+	Pay(ctx context.Context, tenant, caseID string, version int) (purchase.Row, json.RawMessage, error)
+	// OwnerApproval is the hold the owner approved for a case version, or "".
+	OwnerApproval(ctx context.Context, tenant, caseID string, version int) (string, error)
 }
 
 // WithProposalsPurchases lets issue_card's permit be checked against the
@@ -1160,6 +1169,13 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 			// executing: that case's decision is the owner's one decision.
 			ctx = withPurchaseDecided(ctx)
 		}
+		if raw, ok := purchaseArgOf(req.Permit.Arguments); ok && b.Tool == purchase.ToolBrowsePay {
+			// The same for the case's pay: permitGate checked its purchase is
+			// exactly the case's, under the lease KIFF took. Its permit names
+			// the owner's approval of the case, as planque requires of a pay.
+			ctx = withPurchaseDecided(ctx)
+			ctx = withPurchaseApproval(ctx, h.casePayApproval(ctx, id.Tenant, raw))
+		}
 	} else if resp, stop := h.permitRequired(ctx, id, prop, spec); stop {
 		h.incCounter(ctx, id.Tenant, usage.CloudCounterProposalsSubmitted)
 		h.applyMode(ctx, id.Tenant, mode, &resp)
@@ -1268,7 +1284,7 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 	// purchases on, a pay without planque's signed checkout is refused, never
 	// decided as a plain call.
 	var opened *openedCase
-	if h.purchaseOpening != nil && isPay(req.Permit, prop.ID) {
+	if h.purchaseOpening != nil && h.purchaseOpening.tenants.Allows(id.Tenant) && isPay(req.Permit, prop.ID) {
 		o, refusal, stop := h.openPurchase(ctx, id, prop, req.Permit, req.BrowserBlock)
 		if stop {
 			if releaseLock != nil {
@@ -1298,7 +1314,10 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 	if opened != nil {
 		h.afterPurchase(ctx, id.Tenant, opened, &resp)
 	}
-	if req.Permit != nil {
+	// A pay that opened a purchase's case is never sent as it is: its case
+	// is executed from KIFF's own card and pay permits, minted from the case
+	// (handlers.PurchaseExec), so the opening pay gets no permit of its own.
+	if req.Permit != nil && opened == nil {
 		h.mintPermit(ctx, id, prop, binding, &resp)
 	}
 	h.applyMode(ctx, id.Tenant, mode, &resp)
@@ -2263,14 +2282,18 @@ func (h *ProposalsHandler) normalizeProposal(req proposalRequest, headerKey stri
 		CreatedAt:        req.CreatedAt,
 	}
 	if prop.ID == "" {
-		// No caller-supplied idempotency key. Generate a
-		// timestamp id so the call still produces a valid,
-		// unique decision id. Callers that want retries to
-		// dedupe must pass their own `id` (a tool-call id, an
-		// orchestration trace id, etc.) or the Idempotency-Key
-		// header so duplicate decisions collapse in the
-		// decision/audit stores within the idempotency window.
-		prop.ID = "prop_" + h.now().UTC().Format("20060102T150405.000000000")
+		// No caller-supplied idempotency key. Generate an id so
+		// the call still produces a valid, unique decision id:
+		// the time, for reading, and a random part, so two
+		// requests that read the same clock value (a coarse
+		// clock, or two callers in one instant) never share an
+		// id and the second is never refused as a reused one.
+		// Callers that want retries to dedupe must pass their
+		// own `id` (a tool-call id, an orchestration trace id,
+		// etc.) or the Idempotency-Key header so duplicate
+		// decisions collapse in the decision/audit stores within
+		// the idempotency window.
+		prop.ID = "prop_" + h.now().UTC().Format("20060102T150405.000000000") + "_" + rand.Text()[:10]
 	}
 	if prop.CreatedAt.IsZero() {
 		prop.CreatedAt = h.now().UTC()

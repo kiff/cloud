@@ -287,6 +287,10 @@ type Words struct {
 	// language sets them in cards_<lang>.go.
 	Cards
 
+	// A held purchase's sheet (purchase.ApprovalWith) and the delivery
+	// address's lines. Each language sets them in hold_<lang>.go.
+	PurchaseHold
+
 	// An Activity call's lines: what came of
 	// it, and who answered it. Each language sets them in
 	// activity_<lang>.go.

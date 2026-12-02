@@ -1,5 +1,9 @@
 {
   "solo": {"apple_product": "bot.tafs.solo.monthly", "google_product": "bot.tafs.solo.monthly"},
+  "tiers": [
+    {"id": "plus", "name": "Solo Plus", "apple_product": "bot.tafs.soloplus.monthly", "google_product": "bot.tafs.soloplus.monthly"},
+    {"id": "max",  "name": "Solo Max",  "apple_product": "bot.tafs.solomax.monthly",  "google_product": "bot.tafs.solomax.monthly"}
+  ],
   "packs": [
     {"id": "pico",  "name": "Pico",  "tasks": 12,  "apple_product": "bot.tafs.pack.pico", "google_product": "bot.tafs.pack.pico"},
     {"id": "vonk",  "name": "Vonk",  "tasks": 30,  "apple_product": "bot.tafs.pack.vonk", "google_product": "bot.tafs.pack.vonk"},

@@ -1,0 +1,237 @@
+package contract
+
+import (
+	"encoding/json"
+	"fmt"
+	"strings"
+)
+
+// Registration is the body of POST /v1/connections: one tool on a remote MCP
+// server, and what KIFF governs on it.
+type Registration struct {
+	Name      string `json:"name"`
+	URL       string `json:"url"`
+	Tool      string `json:"tool"`
+	AmountArg string `json:"amount_argument"`
+	// AmountUnit and AmountScale say what the amount means, for display:
+	// "EUR" with 2 when the tool takes cents. Optional.
+	AmountUnit  string `json:"amount_unit"`
+	AmountScale *int   `json:"amount_scale"`
+	// AmountFormat is "decimal_string" for a tool that takes its amount as
+	// text ("80.00"), counted in minor units at amount_scale; empty for a
+	// whole number (connection profiles).
+	AmountFormat   string `json:"amount_format"`
+	IdempotencyArg string `json:"idempotency_argument"`
+	// ResourceArg names the string argument saying what a call is on (an
+	// order, a customer), so a Card can be limited to named ones.
+	ResourceArg string `json:"resource_argument"`
+	// AmountPath and ResourcePath say where a generic tool carries the
+	// amount and the resource ("parameters.amount"); FixedArgs are sent on
+	// every call and the agent can't set them.
+	AmountPath        string          `json:"amount_path"`
+	ResourcePath      string          `json:"resource_path"`
+	FixedArgs         json.RawMessage `json:"fixed_arguments"`
+	OutcomeContract   string          `json:"outcome_contract"`
+	OutcomeLookupTool string          `json:"outcome_lookup_tool"`
+	// UnitLookup names the read that says which unit a call is in (a
+	// payment's currency), so a call in another unit is refused.
+	UnitLookup *UnitLookup `json:"unit_lookup"`
+	// AmountLookup names the read that says a call's amount (a dispute's),
+	// for a tool whose calls don't carry one: KIFF reads it, never the agent.
+	AmountLookup *UnitLookup `json:"amount_lookup"`
+	Credential   string      `json:"credential"`
+	Description  string      `json:"description"`
+	// Title is the name people see. Empty: the vendor's own MCP title, or
+	// its tool's name in words.
+	Title string `json:"title"`
+	// VendorTool is the tool's own name at its vendor, from the connector
+	// that relays it. Optional; one line, like a title.
+	VendorTool string `json:"vendor_tool"`
+	// App is the app the tool belongs to ("qonto"), from the connector: a
+	// lowercase slug, or empty. Its calls are classed by that app's reviewed
+	// table; an app with no table is classed by the rules.
+	App string `json:"app"`
+	// DestructiveHint is the vendor's own destructiveHint for the tool, as
+	// its connector listed it. It only ever raises the tool's class: at
+	// least irreversible, or delete for a delete. Default false changes
+	// nothing. Kept only for a relay's tool, as App is.
+	DestructiveHint bool `json:"destructive_hint"`
+	// VendorPins are what the relay sets in the vendor's body after the
+	// permit: a value at a vendor path, or a marker that takes the permit's
+	// op. Kept only for a relay's tool, as App is.
+	VendorPins []Pin `json:"vendor_pins"`
+	// ReadOnly declares the tool only reads; default false keeps the safe
+	// behaviour (identical calls within the window are one).
+	ReadOnly bool `json:"read_only"`
+	// Mode and Audience choose who holds the downstream credential: sealed
+	// (the default), verify or relay.
+	Mode     string `json:"mode"`
+	Audience string `json:"audience"`
+	// Control marks the account's own control server: its tools are
+	// granted to setup_reader too. Only in verify mode, and only from a
+	// person: a connector key connects vendors, never a control server.
+	Control bool `json:"control"`
+}
+
+// RelayUpdate is the body of PATCH /v1/connections/{name}: the fields a vendor
+// relay owns on a tool it registered, its app, the vendor's destructive_hint
+// and what the relay pins in the vendor's body. A relay's PATCH says all
+// three, every time, so nothing is "unchanged by omission".
+type RelayUpdate struct {
+	App             *string `json:"app"`
+	DestructiveHint *bool   `json:"destructive_hint"`
+	VendorPins      *[]Pin  `json:"vendor_pins"`
+}
+
+// Custody modes.
+const (
+	ModeSealed = "sealed"
+	ModeVerify = "verify"
+	ModeRelay  = "relay"
+)
+
+// Amount formats. FormatMinor, or none, is a whole number in the unit's minor
+// units; FormatDecimal is a decimal string, converted exactly at the tool's
+// scale.
+const (
+	FormatMinor   = "integer_minor"
+	FormatDecimal = "decimal_string"
+)
+
+// TerminalNoEffectV1 is the outcome contract of a trusted executor that
+// guarantees its terminal non-actions.
+const TerminalNoEffectV1 = "terminal_no_effect_v1"
+
+// UnitLookup is where a tool's calls say their unit (or, as an amount lookup,
+// their amount): the read tool Tool, called with the call's resource as
+// Argument, and the value at Path in its result (dotted, "currency").
+type UnitLookup struct {
+	Tool     string `json:"tool"`
+	Argument string `json:"argument"`
+	Path     string `json:"path"`
+}
+
+// LookupTool is what a lookup is checked against: the tool it looks up for.
+type LookupTool struct {
+	Name, AmountArg, AmountUnit, ResourceArg, AmountPath string
+	ReadOnly                                             bool
+}
+
+// Valid reports what is wrong with l as t's unit lookup, "" when nothing: t
+// needs an amount in a unit and a resource for the read to look up.
+func (l UnitLookup) Valid(t LookupTool) string {
+	switch {
+	case t.ReadOnly:
+		return "unit_lookup is for a write: a read has no amount for a Card to count"
+	case t.AmountArg == "" || t.AmountUnit == "" || t.ResourceArg == "":
+		return "unit_lookup needs the tool's amount argument, its amount unit and its resource argument"
+	case !ValidToolName(l.Tool) || l.Tool == t.Name:
+		return "unit_lookup.tool must name another of the account's tools: a read on the same connection"
+	case !ValidToolName(l.Argument):
+		return "unit_lookup.argument must name the read's argument that takes the resource"
+	}
+	if _, ok := PathSegments(l.Path); !ok {
+		return "unit_lookup.path must be a dotted path in the read's result, such as currency"
+	}
+	return ""
+}
+
+// ValidAmount reports what is wrong with l as t's amount lookup, "" when
+// nothing: t needs the amount's name a Card uses and a resource to read, and
+// the read is another tool.
+func (l UnitLookup) ValidAmount(t LookupTool) string {
+	switch {
+	case t.ReadOnly:
+		return "amount_lookup is for a write: a read has no amount for a Card to limit"
+	case t.AmountArg == "" || t.ResourceArg == "":
+		return "amount_lookup needs the tool's amount argument (the name its Card uses) and its resource argument"
+	case t.AmountPath != "":
+		return "amount_lookup reads the amount from the resource, so the tool can't also take it from the call (amount_path)"
+	case !ValidToolName(l.Tool) || l.Tool == t.Name:
+		return "amount_lookup.tool must name another of the account's tools: a read on the same connection"
+	case !ValidToolName(l.Argument):
+		return "amount_lookup.argument must name the read's argument that takes the resource"
+	}
+	if _, ok := PathSegments(l.Path); !ok {
+		return "amount_lookup.path must be a dotted path in the read's result, such as amount"
+	}
+	return ""
+}
+
+// Pin is a value a relay sets in the vendor's own body after the permit (a
+// status, an account, a refund's marker), as it says at registration. KIFF
+// signs them into the permit, so the relay can check what it sends against
+// them.
+type Pin struct {
+	Path   string `json:"path"`
+	Value  any    `json:"value,omitempty"`
+	Marker bool   `json:"marker,omitempty"`
+}
+
+// The bounds on a tool's pins.
+const (
+	MaxVendorPins   = 8
+	MaxPinDepth     = 4
+	MaxPinPath      = 128
+	MaxPinValueSize = 64
+)
+
+// VendorPinsRefusal says why pins can't be kept, or "": each a dotted vendor
+// path of object keys ([a-z0-9_]{1,64}, no array index), no deeper than
+// MaxPinDepth and given once, with a string or boolean value, or a marker with
+// no value.
+func VendorPinsRefusal(pins []Pin) string {
+	if len(pins) > MaxVendorPins {
+		return fmt.Sprintf("vendor_pins: at most %d", MaxVendorPins)
+	}
+	seen := map[string]bool{}
+	for _, p := range pins {
+		if !pinPath(p.Path) {
+			return fmt.Sprintf("vendor_pins: %q isn't a dotted path of names, at most %d deep", p.Path, MaxPinDepth)
+		}
+		if seen[p.Path] {
+			return fmt.Sprintf("vendor_pins: %s is given twice", p.Path)
+		}
+		seen[p.Path] = true
+		if p.Marker {
+			if p.Value != nil {
+				return fmt.Sprintf("vendor_pins: %s is a marker, which takes no value", p.Path)
+			}
+			continue
+		}
+		switch v := p.Value.(type) {
+		case string:
+			if len(v) > MaxPinValueSize {
+				return fmt.Sprintf("vendor_pins: %s's value is longer than %d", p.Path, MaxPinValueSize)
+			}
+		case bool:
+		default:
+			// A number is never pinned: a permit signs only what it can
+			// compare exactly, and no pin today is one.
+			return fmt.Sprintf("vendor_pins: %s's value must be a string or a boolean", p.Path)
+		}
+	}
+	return ""
+}
+
+func pinPath(path string) bool {
+	if path == "" || len(path) > MaxPinPath {
+		return false
+	}
+	parts := strings.Split(path, ".")
+	if len(parts) > MaxPinDepth {
+		return false
+	}
+	for _, part := range parts {
+		// Object keys only, never an array index: [a-z0-9_]{1,64}.
+		if part == "" || len(part) > 64 || strings.Trim(part, "0123456789") == "" {
+			return false
+		}
+		for _, r := range part {
+			if !(r >= 'a' && r <= 'z' || r >= '0' && r <= '9' || r == '_') {
+				return false
+			}
+		}
+	}
+	return true
+}

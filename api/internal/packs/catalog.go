@@ -98,7 +98,8 @@ var soldAsTasks = map[string]bool{
 	"kiff_pack_forte": true, "kiff_pack_maxi": true,
 }
 
-// Catalog is the pack table, and the one plan the app stores may bill.
+// Catalog is the pack table, and the plan the app stores may bill: Solo, at
+// its tiers.
 type Catalog struct {
 	Solo struct {
 		// AppleProduct is Solo's auto-renewable subscription in App Store
@@ -108,7 +109,44 @@ type Catalog struct {
 		AppleProduct  string `json:"apple_product"`
 		GoogleProduct string `json:"google_product,omitempty"`
 	} `json:"solo"`
+	// Tiers are Solo's heavier tiers, Solo Plus and Solo Max: the same plan
+	// with more credits each period (meter.SoloIncluded), each a
+	// subscription in Solo's group on the App Store and on Google Play.
+	// Sold only while the solo_tiers switch is on.
+	Tiers []Tier `json:"tiers,omitempty"`
 	Packs []Pack `json:"packs"`
+}
+
+// Tier is one of Solo's heavier tiers in the table. Its credits are KIFF's
+// config (meter), never the table's: the table only names its products.
+type Tier struct {
+	// ID is the tier: "plus" or "max".
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	// AppleProduct and GoogleProduct are its subscriptions; empty where
+	// that store doesn't sell it yet.
+	AppleProduct  string `json:"apple_product,omitempty"`
+	GoogleProduct string `json:"google_product,omitempty"`
+}
+
+// TierByAppleProduct is the tier sold as Apple product id.
+func (c Catalog) TierByAppleProduct(id string) (Tier, bool) {
+	for _, t := range c.Tiers {
+		if id != "" && t.AppleProduct == id {
+			return t, true
+		}
+	}
+	return Tier{}, false
+}
+
+// TierByGoogleProduct is the tier sold on Google Play as product id.
+func (c Catalog) TierByGoogleProduct(id string) (Tier, bool) {
+	for _, t := range c.Tiers {
+		if id != "" && t.GoogleProduct == id {
+			return t, true
+		}
+	}
+	return Tier{}, false
 }
 
 // LoadCatalog reads the table from EnvCatalog's file, else the built-in one.
@@ -136,7 +174,26 @@ func ParseCatalog(raw []byte) (Catalog, error) {
 	if err := json.Unmarshal(raw, &c); err != nil {
 		return Catalog{}, fmt.Errorf("packs: catalog: %w", err)
 	}
-	seen := map[string]bool{}
+	seen := map[string]bool{"a:" + c.Solo.AppleProduct: c.Solo.AppleProduct != "", "g:" + c.Solo.GoogleProduct: c.Solo.GoogleProduct != ""}
+	for _, t := range c.Tiers {
+		switch {
+		case t.ID != "plus" && t.ID != "max":
+			return Catalog{}, fmt.Errorf("packs: catalog: tier %q isn't plus or max", t.ID)
+		case t.Name == "" || (t.AppleProduct == "" && t.GoogleProduct == ""):
+			return Catalog{}, fmt.Errorf("packs: catalog: tier %q is missing its name or store ids", t.ID)
+		case seen["t:"+t.ID] || (t.AppleProduct != "" && seen["a:"+t.AppleProduct]) || (t.GoogleProduct != "" && seen["g:"+t.GoogleProduct]):
+			return Catalog{}, fmt.Errorf("packs: catalog: tier %q repeats an id, or Solo's product", t.ID)
+		case soldAsTasks[t.AppleProduct] || soldAsTasks[t.GoogleProduct]:
+			return Catalog{}, fmt.Errorf("packs: catalog: tier %q uses a product already sold as a pack of tasks", t.ID)
+		}
+		seen["t:"+t.ID] = true
+		if t.AppleProduct != "" {
+			seen["a:"+t.AppleProduct] = true
+		}
+		if t.GoogleProduct != "" {
+			seen["g:"+t.GoogleProduct] = true
+		}
+	}
 	for _, p := range c.Packs {
 		switch {
 		case p.ID == "" || p.Name == "" || (p.Tasks <= 0) == (p.Credits <= 0):

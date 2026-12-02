@@ -547,10 +547,13 @@ func TestTheUniversalClassesCarryOverOnlyUnknownToolsOnCardsSignedBefore(t *test
 	}
 }
 
-// The browser tools on the universal classes (the browse classes, named): opening a page, reading one and opening
-// a checkout are classed by their exact vendor names, through the gateway, permitGate and decide, sealed and relayed: browse_open,
-// browse_read and browse_checkout are writes, whatever planque marks, so none is unknown and closed, and each
-// reaches its tool under a Card that grants it. browse_act, which no rule names, stays unknown and closed.
+// The browser tools on the universal classes (the browse classes, named): opening a page, reading one, opening
+// a checkout, finding on a page, a view act and a step handed to the person (and its answer) are classed by their exact
+// vendor names, through the gateway, permitGate and decide, sealed and relayed: browse_open, browse_read,
+// browse_checkout, browse_find, browse_view and browse_hand are writes, and browse_hand_result (the stored answer,
+// read-only) a read,
+// whatever planque marks, so none is unknown and closed, and each reaches its tool under a Card that grants it.
+// browse_act, which no rule names, stays unknown and closed.
 func TestTheBrowserToolsAreClassedByNameSealedAndRelayed(t *testing.T) {
 	if os.Getenv("KIFF_E2E") != "1" {
 		t.Skip("set KIFF_E2E=1 (and KIFF_TEST_POSTGRES_URL) to run the end-to-end test")
@@ -601,7 +604,8 @@ func TestTheBrowserToolsAreClassedByNameSealedAndRelayed(t *testing.T) {
 	for name, c := range map[string]struct {
 		tool     string
 		readOnly bool
-	}{"open_direct": {"browse_open", false}, "read_direct": {"browse_read", true}, "checkout_direct": {"browse_checkout", false}} {
+	}{"open_direct": {"browse_open", false}, "read_direct": {"browse_read", true}, "checkout_direct": {"browse_checkout", false},
+		"find_direct": {"browse_find", true}, "view_direct": {"browse_view", false}, "hand_direct": {"browse_hand", true}, "handres_direct": {"browse_hand_result", true}} {
 		if code, out := call(t, http.MethodPost, gw+"/v1/connections", ownerKey, map[string]any{"name": name, "url": "http://" + direct + "/", "tool": c.tool, "read_only": c.readOnly}); code != http.StatusCreated {
 			t.Fatalf("connect %s: %d %v", name, code, out)
 		}
@@ -609,13 +613,15 @@ func TestTheBrowserToolsAreClassedByNameSealedAndRelayed(t *testing.T) {
 	for name, c := range map[string]struct {
 		vendor   string
 		readOnly bool
-	}{"open_relay": {"browse_open", false}, "read_relay": {"browse_read", true}, "act_relay": {"browse_act", true}} {
+	}{"open_relay": {"browse_open", false}, "read_relay": {"browse_read", true}, "act_relay": {"browse_act", true},
+		"find_relay": {"browse_find", true}, "view_relay": {"browse_view", false}, "hand_relay": {"browse_hand", true}, "handres_relay": {"browse_hand_result", true}} {
 		if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, map[string]any{"name": name, "url": relayURL, "tool": "refund", "vendor_tool": c.vendor,
 			"read_only": c.readOnly, "mode": "verify", "audience": relayURL, "idempotency_argument": "idempotency_key", "app": "e2e"}); code != http.StatusCreated {
 			t.Fatalf("connect %s: %d %v", name, code, out)
 		}
 	}
-	names := []string{"open_direct", "read_direct", "checkout_direct", "open_relay", "read_relay", "act_relay"}
+	names := []string{"open_direct", "read_direct", "checkout_direct", "find_direct", "view_direct", "hand_direct", "handres_direct",
+		"open_relay", "read_relay", "act_relay", "find_relay", "view_relay", "hand_relay", "handres_relay"}
 	grants := []map[string]any{}
 	for _, n := range names {
 		grants = append(grants, map[string]any{"action": n})
@@ -655,27 +661,27 @@ func TestTheBrowserToolsAreClassedByNameSealedAndRelayed(t *testing.T) {
 	}
 
 	// Named, each runs on the Card that grants it, sealed and relayed: never unknown and closed.
-	for _, name := range []string{"open_direct", "read_direct", "checkout_direct"} {
+	for _, name := range []string{"open_direct", "read_direct", "checkout_direct", "find_direct", "view_direct", "hand_direct", "handres_direct"} {
 		if ok, text := callTool(name); !ok || strings.Contains(text, "mandate_category_closed") {
 			t.Fatalf("%s: %v %s", name, ok, text)
 		}
 	}
-	if got := received(direct); got != 3 {
-		t.Fatalf("the sealed browser tools reached their tool %d times, want 3", got)
+	if got := received(direct); got != 7 {
+		t.Fatalf("the sealed browser tools reached their tool %d times, want 7", got)
 	}
-	for _, name := range []string{"open_relay", "read_relay"} {
+	for _, name := range []string{"open_relay", "read_relay", "find_relay", "view_relay", "hand_relay", "handres_relay"} {
 		if ok, text := callTool(name); !ok || strings.Contains(text, "mandate_category_closed") {
 			t.Fatalf("%s: %v %s", name, ok, text)
 		}
 	}
-	if got := received(relay); got != 2 {
-		t.Fatalf("the relayed browser tools reached their tool %d times, want 2", got)
+	if got := received(relay); got != 6 {
+		t.Fatalf("the relayed browser tools reached their tool %d times, want 6", got)
 	}
 	// browse_act, which no rule names, is unknown and closed on the universal classes, read-only mark or not.
 	if ok, text := callTool("act_relay"); ok || !strings.Contains(text, "mandate_category_closed") {
 		t.Fatalf("browse_act wasn't closed: %v %s", ok, text)
 	}
-	if got := received(relay); got != 2 {
+	if got := received(relay); got != 6 {
 		t.Fatal("a closed browse_act reached its tool")
 	}
 
@@ -715,183 +721,5 @@ func TestTheBrowserToolsAreClassedByNameSealedAndRelayed(t *testing.T) {
 	if code, out := call(t, http.MethodPost, api+"/v1/profiles/words", owner, browser("drafted")); code != http.StatusUnprocessableEntity ||
 		!strings.Contains(fmt.Sprint(out["detail"]), "opens_pages comes only from a catalog entry") {
 		t.Fatalf("a drafted profile's opens_pages: %d %v", code, out)
-	}
-}
-
-// A browser's pay is counted by the amount KIFF reads on its own checkout page, through browse_checkout: a write,
-// since it opens the page at the pay's address, and the one lookup through a tool that isn't a read, by its exact
-// vendor names. The lookup is a call like any other, decided on the Card: held, refused or off the listed sites, the
-// pay has no amount and isn't sent. No other browser tool checks an amount, in the profile or at the gateway.
-func TestABrowserPayIsCountedByItsCheckoutSealedAndRelayed(t *testing.T) {
-	if os.Getenv("KIFF_E2E") != "1" {
-		t.Skip("set KIFF_E2E=1 (and KIFF_TEST_POSTGRES_URL) to run the end-to-end test")
-	}
-	dbURL := testdb.URL(t)
-	if dbURL == "" {
-		t.Skip("set " + testdb.EnvVar)
-	}
-	ctx := context.Background()
-	root, _ := filepath.Abs("../../..")
-	bins := t.TempDir()
-	apiBin := build(t, bins, filepath.Join(root, "api"), "cmd/api")
-	gwBin := build(t, bins, filepath.Join(root, "gateway"), "cmd/gateway")
-	toolBin := build(t, bins, filepath.Join(root, "gateway"), "cmd/testtool")
-
-	pool, tenantID := newTenant(t, ctx, dbURL)
-	owner := "e2e-owner-" + strings.ToLower(tenantID)
-	direct, relay := freeAddr(t), freeAddr(t)
-	start(t, toolBin, nil, "http://"+direct+"/calls", "-addr", direct)
-	start(t, toolBin, nil, "http://"+relay+"/calls", "-addr", relay)
-	relayURL := "http://" + relay + "/v1/relay"
-
-	switchAt := time.Now().Add(-time.Hour).UTC()
-	apiAddr, gwAddr := freeAddr(t), freeAddr(t)
-	start(t, apiBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_AUTH_PROVIDER=stub", "KIFF_STUB_SUBJECTS=" + owner, "KIFF_DEMO_TENANT_ID=" + tenantID,
-		"KIFF_PERMIT_SIGNING_KEY=e2e-1:" + seed(), "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_K4_TENANTS=" + tenantID,
-		"KIFF_K4_UNIVERSAL=" + tenantID + "@" + switchAt.Format(time.RFC3339), "KIFF_LOG_FORMAT=text"}, "http://"+apiAddr+"/healthz", "-addr", apiAddr)
-	gwKeys := "e2e:" + base64.StdEncoding.EncodeToString(func() []byte { b := make([]byte, 32); _, _ = rand.Read(b); return b }())
-	start(t, gwBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_GATEWAY_CREDENTIAL_KEYS=" + gwKeys, "KIFF_API_URL=http://" + apiAddr,
-		"KIFF_GATEWAY_ALLOW_PRIVATE_TOOLS=true", "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_K4_UNIVERSAL=" + tenantID + "@" + switchAt.Format(time.RFC3339),
-		"KIFF_LOG_FORMAT=text"}, "http://"+gwAddr+"/healthz", "-addr", gwAddr)
-	api, gw := "http://"+apiAddr, "http://"+gwAddr
-
-	// The profile a browser pay grant is asked with, its default tools: the checkout checks the pay's amount, and
-	// no other browser tool may.
-	browserPay := func(amountFrom string) map[string]any {
-		opens := func(tool, title string) map[string]any {
-			return map[string]any{"tool": tool, "title": title, "kind": "write", "effect": "opens_pages", "shape": "single",
-				"resource": map[string]any{"arg": "url", "noun": "page"}, "required_arguments": []string{"url"}}
-		}
-		return map[string]any{"v": "kiff.profile.v1", "vendor": "shop.example", "transport": "mcp", "pin": map[string]any{"kind": "none"},
-			"source": "catalog", "catalog_entry": "browser@1", "test_proven": false, "operations": []any{
-				opens("browse_open_aaa1", "Open a page"), opens("browse_read_aaa1", "Read a page"), opens("browse_checkout_aaa1", "Read a checkout"),
-				map[string]any{"tool": "browse_pay_aaa1", "title": "Pay a checkout", "kind": "write", "effect": "moves_money", "shape": "single",
-					"resource": map[string]any{"arg": "url", "noun": "page"}, "required_arguments": []string{"url", "ref"}, "ask_each_call": true,
-					"amount": map[string]any{"from": "read", "read": map[string]any{"tool": amountFrom, "args": map[string]string{"url": "$args.url"}, "path": "total"},
-						"format": "decimal_string", "scale": 2, "unit": "EUR"}}}}
-	}
-	if code, out := call(t, http.MethodPost, api+"/v1/profiles/words", owner, browserPay("browse_checkout_aaa1")); code != http.StatusOK {
-		t.Fatalf("a browser pay grant's profile: %d %v", code, out)
-	}
-	for _, from := range []string{"browse_read_aaa1", "browse_open_aaa1"} {
-		if code, out := call(t, http.MethodPost, api+"/v1/profiles/words", owner, browserPay(from)); code != http.StatusUnprocessableEntity ||
-			!strings.Contains(fmt.Sprint(out["detail"]), "only a read, or the browser's own checkout, can check a pay's amount") {
-			t.Fatalf("a pay counted by %s: %d %v", from, code, out)
-		}
-	}
-
-	key := func(body map[string]any) string {
-		code, out := call(t, http.MethodPost, api+"/v1/keys", owner, body)
-		if code != http.StatusCreated && code != http.StatusOK {
-			t.Fatalf("mint key %v: %d %v", body, code, out)
-		}
-		return out["plaintext"].(string)
-	}
-	ownerKey := key(map[string]any{"label": "owner", "roles": []string{"admin"}})
-	connector := key(map[string]any{"label": "relay", "roles": []string{"connector"}})
-	agentKey := key(map[string]any{"label": "agent", "agent_id": "agt_p", "roles": []string{"gateway_agent"}})
-
-	connect := func(by string, body map[string]any) {
-		if code, out := call(t, http.MethodPost, gw+"/v1/connections", by, body); code != http.StatusCreated {
-			t.Fatalf("connect %v: %d %v", body["name"], code, out)
-		}
-	}
-	pay := func(name, lookup string, extra map[string]any) map[string]any {
-		// The lookup reads a whole number of cents, as KIFF counts one.
-		body := map[string]any{"name": name, "tool": "browse_pay", "amount_argument": "amount_eur", "amount_unit": "EUR", "amount_scale": 2,
-			"resource_argument": "url", "amount_lookup": map[string]any{"tool": lookup, "argument": "url", "path": "total_cents"}}
-		for k, v := range extra {
-			body[k] = v
-		}
-		return body
-	}
-	sealed := map[string]any{"url": "http://" + direct + "/"}
-	relayed := func(vendor string) map[string]any {
-		return map[string]any{"url": relayURL, "mode": "relay", "audience": relayURL, "credential": "planque-transport",
-			"idempotency_argument": "planque_op", "vendor_tool": vendor, "app": "e2e"}
-	}
-	with := func(a, b map[string]any) map[string]any {
-		out := map[string]any{}
-		for k, v := range a {
-			out[k] = v
-		}
-		for k, v := range b {
-			out[k] = v
-		}
-		return out
-	}
-	// Sealed: each by its own tool name. Relayed: with the vendor's name planque sends, the checkout not read-only.
-	connect(ownerKey, with(map[string]any{"name": "checkout_s", "tool": "browse_checkout"}, sealed))
-	connect(ownerKey, with(map[string]any{"name": "checkout_held", "tool": "browse_checkout"}, sealed))
-	connect(ownerKey, with(map[string]any{"name": "open_s", "tool": "browse_open"}, sealed))
-	connect(ownerKey, with(pay("pay_s", "checkout_s", nil), sealed))
-	connect(ownerKey, with(pay("pay_held", "checkout_held", nil), sealed))
-	connect(ownerKey, with(pay("pay_by_open", "open_s", nil), sealed))
-	connect(connector, with(map[string]any{"name": "checkout_r", "tool": "browse_checkout"}, relayed("browse_checkout")))
-	connect(connector, pay("pay_r", "checkout_r", relayed("browse_pay")))
-
-	limit := []map[string]any{{"quantity": "sum(amount_eur)", "max": 1000}}
-	pays := []map[string]any{}
-	for _, n := range []string{"pay_s", "pay_held", "pay_by_open", "pay_r"} {
-		pays = append(pays, map[string]any{"action": n, "opens": []map[string]any{{"class": "money"}}, "per_action_max": limit})
-	}
-	cards := []map[string]any{
-		{"id": "card-pay", "subject": "agt_p", "domain": "gateway", "grants": append(pays, map[string]any{"action": "checkout_s"},
-			map[string]any{"action": "checkout_r"}, map[string]any{"action": "open_s"}),
-			"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}},
-		// The held checkout: every call of it waits for the owner.
-		{"id": "card-held", "subject": "agt_p", "domain": "gateway", "grants": []map[string]any{{"action": "checkout_held"}}, "on_exceed": "owner",
-			"aggregates": []map[string]any{{"quantity": "count", "limit": 0, "window": "calendar_day"}}},
-	}
-	for _, c := range cards {
-		if code, out := call(t, http.MethodPost, api+"/v1/me/mandates", owner, c); code != http.StatusCreated && code != http.StatusOK {
-			t.Fatalf("issue %v: %d %v", c["id"], code, out)
-		}
-	}
-
-	op := 0
-	callPay := func(name, url string) (bool, string) {
-		op++
-		args := map[string]any{"url": url, "ref": fmt.Sprintf("r-%d", op)}
-		if name == "pay_r" {
-			args["planque_op"] = fmt.Sprintf("op-p-%d", op)
-		}
-		code, out := call(t, http.MethodPost, gw+"/mcp", agentKey, map[string]any{"jsonrpc": "2.0", "id": op, "method": "tools/call",
-			"params": map[string]any{"name": name, "arguments": args}})
-		res, _ := out["result"].(map[string]any)
-		if code != http.StatusOK || res == nil {
-			t.Fatalf("%s: %d %v", name, code, out)
-		}
-		raw, _ := json.Marshal(res)
-		isErr, _ := res["isError"].(bool)
-		return !isErr, string(raw)
-	}
-
-	// Sealed and relayed: each pay is decided on the amount KIFF read on its own checkout (every pay waits for the
-	// owner, so it's held, never sent here): 500 cents at the cheap address, 1200 at the other.
-	decided := func(action string) string {
-		var req string
-		_ = pool.QueryRow(ctx, `SELECT request::text FROM cloud_meta.mandate_exceptions WHERE tenant_id = $1 AND action = $2
-			ORDER BY created_at DESC LIMIT 1`, tenantID, action).Scan(&req)
-		return req
-	}
-	for _, name := range []string{"pay_s", "pay_r"} {
-		for url, amount := range map[string]string{"https://shop.example/cheap/checkout": `"amount_eur": 500`, "https://shop.example/checkout": `"amount_eur": 1200`} {
-			ok, text := callPay(name, url)
-			if ok || !strings.Contains(text, `"state":"held"`) || strings.Contains(text, "amount_unverified") || strings.Contains(text, "Paid #") {
-				t.Fatalf("%s at %s: %v %s", name, url, ok, text)
-			}
-			if req := decided(name); !strings.Contains(req, amount) {
-				t.Fatalf("%s at %s was decided on %s, want %s", name, url, req, amount)
-			}
-		}
-	}
-	// No amount, nothing sent: the checkout refused off the listed sites, the checkout held for the owner, and an
-	// open named as the check.
-	for name, url := range map[string]string{"pay_s": "https://evil.example/checkout", "pay_held": "https://shop.example/cheap/checkout",
-		"pay_by_open": "https://shop.example/cheap/checkout"} {
-		if ok, text := callPay(name, url); ok || !strings.Contains(text, "amount_unverified") || strings.Contains(text, "Paid #") {
-			t.Fatalf("%s at %s: %v %s", name, url, ok, text)
-		}
 	}
 }

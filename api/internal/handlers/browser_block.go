@@ -306,11 +306,11 @@ func (h *MandatesHandler) withBrowserBlock(ctx context.Context, tenantID string,
 }
 
 // withPurchase adds a held purchase's approval (contracts/purchase.json
-// approval.value) to its hold as `purchase`, for the apps to draw and sign
-// over. A hold that isn't a purchase's, or a case that can't be read, is
+// approval.value) to its hold as `purchase`, in the reader's language, for
+// the apps to draw and sign over. A hold that isn't a purchase's, or a case that can't be read, is
 // left as it is: drawn as any held call, and its answer is refused for a
 // purchase that can't be read.
-func (h *MandatesHandler) withPurchase(ctx context.Context, tenantID string, v map[string]any, e mandate.Exception) map[string]any {
+func (h *MandatesHandler) withPurchase(ctx context.Context, tenantID, lang string, v map[string]any, e mandate.Exception) map[string]any {
 	if h.purchaseHolds == nil {
 		return v
 	}
@@ -318,6 +318,18 @@ func (h *MandatesHandler) withPurchase(ctx context.Context, tenantID string, v m
 	if err != nil {
 		return v
 	}
-	v["purchase"] = purchase.ApprovalOf(r)
+	x := purchase.ApprovalExtra{Lang: words.Lang(lang)}
+	if ms, err := h.store.List(ctx, tenantID); err == nil {
+		for _, m := range ms {
+			if m.ID == r.Case.Card.ID {
+				x.CardName = m.Title
+				break
+			}
+		}
+	}
+	// The statement name is said only when KIFF learned it; a read that
+	// fails says it isn't known, never a guess.
+	x.Statement, _ = h.purchaseHolds.Descriptor(ctx, tenantID, purchase.KeyOf(r.Case))
+	v["purchase"] = purchase.ApprovalWith(r, x)
 	return v
 }

@@ -24,6 +24,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # The connection contract: its own module, standard library only,
+          # and its cases through Check; the gateway and the API run the same
+          # cases through their real handlers.
+          - app: contract
+            test: go test -race -timeout 120s ./...
           - app: api
             test: go test -timeout 120s ./...
           - app: gateway
@@ -52,7 +57,9 @@ jobs:
           cache-dependency-path: ${{ matrix.app }}/go.sum
       - run: go vet ./...
       - run: ${{ matrix.test }}
-      - run: go test -count=1 -timeout 600s ./...
+      # Every module under -race with Postgres: the one place the tests run in CI
+      # (scripts/check.sh vets and builds the published tree, and leaves the tests here).
+      - run: go test -race -count=1 -timeout 600s ./...
         env:
           KIFF_TEST_POSTGRES_URL: postgres://postgres:test@localhost:5432/postgres?sslmode=disable
       # The end-to-end test: the API and the gateway as the binaries they
@@ -63,3 +70,22 @@ jobs:
         env:
           KIFF_E2E: "1"
           KIFF_TEST_POSTGRES_URL: postgres://postgres:test@localhost:5432/postgres?sslmode=disable
+
+  # The connection contract: a case KIFF accepted on main that this change refuses or removes fails, unless the pull
+  # request names it ("Contract narrows: <id>, …"); such a change ships as two shapes for one release.
+  contract-narrowing:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: scripts/contract-narrowing.py
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: python3 scripts/contract-narrowing.py "$BASE"

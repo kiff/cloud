@@ -18,17 +18,17 @@ When the credits run out, no new run starts and a run already going finishes. A 
 an app's event is kept 48 hours and runs once your tafs go on, oldest first. Nothing is sent in
 your business's name meanwhile.
 
-On Company, someone who manages billing raises the spend limit in the app, with Face ID. Anyone
+On Company, someone who manages billing raises the spend limit in the app, with your fingerprint or Face ID. Anyone
 else can **Ask an admin**.
 
 ## Pricing details
 
-**Solo**, for one person, is bought in the tafs app through the App Store or Google Play, VAT
-included. It has 500 credits a month, then packs. **Company** is billed by seat on kiff.dev, with
-500 credits a seat a month, pooled. A plan is billed in one place.
+**Solo**, for one person, is bought in the tafs app, VAT included: through Google Play today, and
+through the App Store once tafs for iPhone and iPad is out. It has 500 credits a month, then
+packs. **Company** is billed by seat on kiff.dev, with 500 credits a seat a month, pooled. A plan is billed in one place.
 
 **Packs (Solo):** 500 credits €11.49, 1,500 credits €29.99, 5,000 credits €84.99. Bought in the
-Android app today, not yet on the App Store or the web. They never expire, and are used after the
+tafs app (Google Play today), not on the web. They never expire, and are used after the
 month's credits, oldest first.
 
 **Company's extra credits:** €0.01 a credit, up to a monthly spend limit you set (€50 to start).

@@ -1,0 +1,1256 @@
+{
+ "about": "The registration contract: what a connector sends KIFF to connect a tool, and what KIFF answers. Made-up vendors and tools only. {server} is the test's MCP server. A class is KIFF's on the universal classes.",
+ "cases": [
+  {
+   "id": "key_tool",
+   "kind": "key_tool",
+   "caller": "connector",
+   "tools": [
+    {
+     "name": "create_payout_k7q2",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "amount_cents": {
+        "type": "integer"
+       },
+       "recipient": {
+        "type": "string"
+       },
+       "planque_op": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "amount_cents",
+       "recipient"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "name": "create_payout_k7q2",
+    "url": "{server}",
+    "tool": "create_payout_k7q2",
+    "idempotency_argument": "planque_op",
+    "read_only": false,
+    "mode": "relay",
+    "audience": "{server}",
+    "credential": "transport-example-0001",
+    "vendor_tool": "create_payout",
+    "amount_argument": "amount_cents",
+    "amount_unit": "EUR",
+    "amount_scale": 2,
+    "resource_argument": "recipient",
+    "app": "examplepay"
+   },
+   "want": {
+    "status": 201,
+    "classes": {
+     "create_payout_k7q2": {
+      "class": "money"
+     }
+    }
+   }
+  },
+  {
+   "id": "key_tool_decimal",
+   "kind": "key_tool_decimal",
+   "caller": "connector",
+   "tools": [
+    {
+     "name": "create_transfer_m3x8",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "amount": {
+        "type": "string"
+       },
+       "recipient": {
+        "type": "string"
+       },
+       "planque_op": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "amount"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "name": "create_transfer_m3x8",
+    "url": "{server}",
+    "tool": "create_transfer_m3x8",
+    "idempotency_argument": "planque_op",
+    "read_only": false,
+    "mode": "relay",
+    "audience": "{server}",
+    "credential": "transport-example-0001",
+    "vendor_tool": "create_transfer",
+    "amount_argument": "amount",
+    "amount_format": "decimal_string",
+    "amount_unit": "EUR",
+    "amount_scale": 2,
+    "app": "examplebank"
+   },
+   "want": {
+    "status": 201,
+    "classes": {
+     "create_transfer_m3x8": {
+      "class": "money"
+     }
+    }
+   }
+  },
+  {
+   "id": "managed_app",
+   "kind": "managed_app",
+   "caller": "connector",
+   "tools": [
+    {
+     "name": "delete_contact_p4n1",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "contact": {
+        "type": "string"
+       },
+       "planque_op": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "contact"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "name": "delete_contact_p4n1",
+    "url": "{server}",
+    "tool": "delete_contact_p4n1",
+    "idempotency_argument": "planque_op",
+    "read_only": false,
+    "mode": "relay",
+    "audience": "{server}",
+    "credential": "transport-example-0001",
+    "vendor_tool": "delete_contact",
+    "resource_argument": "contact",
+    "app": "examplecrm",
+    "destructive_hint": true
+   },
+   "want": {
+    "status": 201,
+    "classes": {
+     "delete_contact_p4n1": {
+      "class": "delete"
+     }
+    }
+   }
+  },
+  {
+   "id": "amount_lookup",
+   "kind": "amount_lookup",
+   "caller": "connector",
+   "tools": [
+    {
+     "name": "close_dispute_d2v5",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "dispute": {
+        "type": "string"
+       },
+       "planque_op": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "dispute"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "name": "close_dispute_d2v5",
+    "url": "{server}",
+    "tool": "close_dispute_d2v5",
+    "idempotency_argument": "planque_op",
+    "read_only": false,
+    "mode": "relay",
+    "audience": "{server}",
+    "credential": "transport-example-0001",
+    "vendor_tool": "close_dispute",
+    "amount_argument": "profile_amount",
+    "amount_unit": "EUR",
+    "amount_scale": 2,
+    "resource_argument": "dispute",
+    "amount_lookup": {
+     "tool": "get_dispute_d2v5",
+     "argument": "dispute",
+     "path": "amount"
+    },
+    "app": "examplepay"
+   },
+   "want": {
+    "status": 201,
+    "classes": {
+     "close_dispute_d2v5": {
+      "class": "irreversible"
+     }
+    }
+   }
+  },
+  {
+   "id": "unit_lookup",
+   "kind": "unit_lookup",
+   "caller": "connector",
+   "tools": [
+    {
+     "name": "create_refund_r8c3",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "payment": {
+        "type": "string"
+       },
+       "amount": {
+        "type": "integer"
+       },
+       "planque_op": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "payment",
+       "amount"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "name": "create_refund_r8c3",
+    "url": "{server}",
+    "tool": "create_refund_r8c3",
+    "idempotency_argument": "planque_op",
+    "read_only": false,
+    "mode": "relay",
+    "audience": "{server}",
+    "credential": "transport-example-0001",
+    "vendor_tool": "create_refund",
+    "amount_argument": "amount",
+    "amount_unit": "EUR",
+    "amount_scale": 2,
+    "resource_argument": "payment",
+    "unit_lookup": {
+     "tool": "get_payment_r8c3",
+     "argument": "payment",
+     "path": "currency"
+    },
+    "app": "examplepay"
+   },
+   "want": {
+    "status": 201,
+    "classes": {
+     "create_refund_r8c3": {
+      "class": "money"
+     }
+    }
+   }
+  },
+  {
+   "id": "generic_path",
+   "kind": "generic_path",
+   "caller": "person",
+   "tools": [
+    {
+     "name": "create_charge",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "example_api_operation": {
+        "type": "string"
+       },
+       "parameters": {
+        "type": "object"
+       },
+       "idem": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "example_api_operation"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "name": "example_create_charge",
+    "url": "{server}",
+    "tool": "create_charge",
+    "credential": "sk_example_0001",
+    "idempotency_argument": "idem",
+    "amount_path": "parameters.amount",
+    "resource_path": "parameters.customer",
+    "amount_unit": "EUR",
+    "amount_scale": 2,
+    "fixed_arguments": {
+     "example_api_operation": "CreateCharge"
+    }
+   },
+   "want": {
+    "status": 201,
+    "classes": {
+     "example_create_charge": {
+      "class": "money"
+     }
+    }
+   }
+  },
+  {
+   "id": "browse_open",
+   "kind": "browser_names",
+   "caller": "connector",
+   "tools": [
+    {
+     "name": "browse_open_h1",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "url": {
+        "type": "string"
+       },
+       "planque_op": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "url"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "name": "browse_open_h1",
+    "url": "{server}",
+    "tool": "browse_open_h1",
+    "idempotency_argument": "planque_op",
+    "read_only": false,
+    "mode": "relay",
+    "audience": "{server}",
+    "credential": "transport-example-0001",
+    "vendor_tool": "browse_open",
+    "resource_argument": "url"
+   },
+   "want": {
+    "status": 201,
+    "classes": {
+     "browse_open_h1": {
+      "class": "write"
+     }
+    }
+   }
+  },
+  {
+   "id": "browse_read",
+   "kind": "browser_names",
+   "caller": "connector",
+   "tools": [
+    {
+     "name": "browse_read_h1",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "url": {
+        "type": "string"
+       },
+       "planque_op": {
+        "type": "string"
+       },
+       "part": {
+        "type": "integer"
+       }
+      },
+      "required": [
+       "url"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "name": "browse_read_h1",
+    "url": "{server}",
+    "tool": "browse_read_h1",
+    "idempotency_argument": "planque_op",
+    "read_only": false,
+    "mode": "relay",
+    "audience": "{server}",
+    "credential": "transport-example-0001",
+    "vendor_tool": "browse_read",
+    "resource_argument": "url"
+   },
+   "want": {
+    "status": 201,
+    "classes": {
+     "browse_read_h1": {
+      "class": "write"
+     }
+    }
+   }
+  },
+  {
+   "id": "browse_checkout",
+   "kind": "browser_names",
+   "caller": "connector",
+   "tools": [
+    {
+     "name": "browse_checkout_h1",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "url": {
+        "type": "string"
+       },
+       "planque_op": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "url"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "name": "browse_checkout_h1",
+    "url": "{server}",
+    "tool": "browse_checkout_h1",
+    "idempotency_argument": "planque_op",
+    "read_only": false,
+    "mode": "relay",
+    "audience": "{server}",
+    "credential": "transport-example-0001",
+    "vendor_tool": "browse_checkout",
+    "resource_argument": "url"
+   },
+   "want": {
+    "status": 201,
+    "classes": {
+     "browse_checkout_h1": {
+      "class": "write"
+     }
+    }
+   }
+  },
+  {
+   "id": "browse_act",
+   "kind": "hosted_act",
+   "caller": "connector",
+   "tools": [
+    {
+     "name": "browse_act_h1",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "url": {
+        "type": "string"
+       },
+       "planque_op": {
+        "type": "string"
+       },
+       "steps": {
+        "type": "array"
+       }
+      },
+      "required": [
+       "url"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "name": "browse_act_h1",
+    "url": "{server}",
+    "tool": "browse_act_h1",
+    "idempotency_argument": "planque_op",
+    "read_only": false,
+    "mode": "relay",
+    "audience": "{server}",
+    "credential": "transport-example-0001",
+    "vendor_tool": "browse_act",
+    "resource_argument": "url"
+   },
+   "want": {
+    "status": 201,
+    "classes": {
+     "browse_act_h1": {
+      "class": "irreversible",
+      "by": "unknown",
+      "unknown_on_purpose": "filling in and clicking on a page has no rule of its own: it stays closed on the universal classes until the owner opens irreversible"
+     }
+    }
+   }
+  },
+  {
+   "id": "browse_pay",
+   "kind": "hosted_pay",
+   "caller": "connector",
+   "tools": [
+    {
+     "name": "browse_pay_h1",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "url": {
+        "type": "string"
+       },
+       "planque_op": {
+        "type": "string"
+       },
+       "ref": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "url"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "name": "browse_pay_h1",
+    "url": "{server}",
+    "tool": "browse_pay_h1",
+    "idempotency_argument": "planque_op",
+    "read_only": false,
+    "mode": "relay",
+    "audience": "{server}",
+    "credential": "transport-example-0001",
+    "vendor_tool": "browse_pay",
+    "resource_argument": "url"
+   },
+   "want": {
+    "status": 201,
+    "classes": {
+     "browse_pay_h1": {
+      "class": "money"
+     }
+    }
+   }
+  },
+  {
+   "id": "browse_hand",
+   "kind": "hosted_read",
+   "caller": "connector",
+   "tools": [
+    {
+     "name": "browse_hand_h1",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "url": {
+        "type": "string"
+       },
+       "planque_op": {
+        "type": "string"
+       },
+       "words": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "url"
+      ]
+     },
+     "readOnlyHint": true
+    }
+   ],
+   "request": {
+    "name": "browse_hand_h1",
+    "url": "{server}",
+    "tool": "browse_hand_h1",
+    "idempotency_argument": "planque_op",
+    "read_only": true,
+    "mode": "relay",
+    "audience": "{server}",
+    "credential": "transport-example-0001",
+    "vendor_tool": "browse_hand"
+   },
+   "want": {
+    "status": 201,
+    "classes": {
+     "browse_hand_h1": {
+      "class": "write"
+     }
+    }
+   }
+  },
+  {
+   "id": "browse_hand_result",
+   "kind": "hosted_read",
+   "caller": "connector",
+   "tools": [
+    {
+     "name": "browse_hand_result_h1",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "hand": {
+        "type": "string"
+       },
+       "planque_op": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "hand"
+      ]
+     },
+     "readOnlyHint": true
+    }
+   ],
+   "request": {
+    "name": "browse_hand_result_h1",
+    "url": "{server}",
+    "tool": "browse_hand_result_h1",
+    "idempotency_argument": "planque_op",
+    "read_only": true,
+    "mode": "relay",
+    "audience": "{server}",
+    "credential": "transport-example-0001",
+    "vendor_tool": "browse_hand_result"
+   },
+   "want": {
+    "status": 201,
+    "classes": {
+     "browse_hand_result_h1": {
+      "class": "read"
+     }
+    }
+   }
+  },
+  {
+   "id": "pay_unit_without_argument",
+   "kind": "hosted_pay",
+   "caller": "connector",
+   "tools": [
+    {
+     "name": "browse_pay_h2",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "url": {
+        "type": "string"
+       },
+       "planque_op": {
+        "type": "string"
+       },
+       "ref": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "url"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "name": "browse_pay_h2",
+    "url": "{server}",
+    "tool": "browse_pay_h2",
+    "idempotency_argument": "planque_op",
+    "read_only": false,
+    "mode": "relay",
+    "audience": "{server}",
+    "credential": "transport-example-0001",
+    "vendor_tool": "browse_pay",
+    "resource_argument": "url",
+    "amount_unit": "EUR",
+    "amount_scale": 2
+   },
+   "want": {
+    "status": 400,
+    "error": "amount_unit and amount_scale need an amount_argument"
+   }
+  },
+  {
+   "id": "amount_not_integer",
+   "kind": "key_tool",
+   "caller": "connector",
+   "tools": [
+    {
+     "name": "create_payout_k7q3",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "amount": {
+        "type": "number"
+       },
+       "planque_op": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   ],
+   "request": {
+    "name": "create_payout_k7q3",
+    "url": "{server}",
+    "tool": "create_payout_k7q3",
+    "idempotency_argument": "planque_op",
+    "read_only": false,
+    "mode": "relay",
+    "audience": "{server}",
+    "credential": "transport-example-0001",
+    "vendor_tool": "create_payout",
+    "amount_argument": "amount",
+    "amount_unit": "EUR",
+    "amount_scale": 2
+   },
+   "want": {
+    "status": 400,
+    "error": "amount_argument amount must be an integer argument of the tool; a Card sums whole numbers (use cents if the tool takes decimals)"
+   }
+  },
+  {
+   "id": "unit_lookup_names_itself",
+   "kind": "unit_lookup",
+   "caller": "connector",
+   "tools": [
+    {
+     "name": "create_refund_r8c4",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "payment": {
+        "type": "string"
+       },
+       "amount": {
+        "type": "integer"
+       },
+       "planque_op": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   ],
+   "request": {
+    "name": "create_refund_r8c4",
+    "url": "{server}",
+    "tool": "create_refund_r8c4",
+    "idempotency_argument": "planque_op",
+    "read_only": false,
+    "mode": "relay",
+    "audience": "{server}",
+    "credential": "transport-example-0001",
+    "vendor_tool": "create_refund",
+    "amount_argument": "amount",
+    "amount_unit": "EUR",
+    "amount_scale": 2,
+    "resource_argument": "payment",
+    "unit_lookup": {
+     "tool": "create_refund_r8c4",
+     "argument": "payment",
+     "path": "currency"
+    }
+   },
+   "want": {
+    "status": 400,
+    "error": "unit_lookup.tool must name another of the account's tools: a read on the same connection"
+   }
+  },
+  {
+   "id": "verify_with_credential",
+   "kind": "verify",
+   "caller": "connector",
+   "tools": [
+    {
+     "name": "create_invoice_v1",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "planque_op": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   ],
+   "request": {
+    "name": "create_invoice_v1",
+    "url": "{server}",
+    "tool": "create_invoice_v1",
+    "idempotency_argument": "planque_op",
+    "mode": "verify",
+    "audience": "{server}",
+    "credential": "transport-example-0001"
+   },
+   "want": {
+    "status": 400,
+    "error": "in verify mode KIFF holds no credential for the tool; leave credential empty"
+   }
+  },
+  {
+   "id": "idempotency_not_string",
+   "kind": "key_tool",
+   "caller": "connector",
+   "tools": [
+    {
+     "name": "create_payout_k7q4",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "amount_cents": {
+        "type": "integer"
+       },
+       "planque_op": {
+        "type": "integer"
+       }
+      }
+     }
+    }
+   ],
+   "request": {
+    "name": "create_payout_k7q4",
+    "url": "{server}",
+    "tool": "create_payout_k7q4",
+    "idempotency_argument": "planque_op",
+    "read_only": false,
+    "mode": "relay",
+    "audience": "{server}",
+    "credential": "transport-example-0001",
+    "vendor_tool": "create_payout",
+    "amount_argument": "amount_cents"
+   },
+   "want": {
+    "status": 400,
+    "error": "idempotency_argument planque_op must be a string argument of the tool"
+   }
+  },
+  {
+   "id": "browse_find",
+   "kind": "browser_names",
+   "caller": "connector",
+   "tools": [
+    {
+     "name": "browse_find_h1",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "url": {
+        "type": "string"
+       },
+       "planque_op": {
+        "type": "string"
+       },
+       "query": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "url"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "name": "browse_find_h1",
+    "url": "{server}",
+    "tool": "browse_find_h1",
+    "idempotency_argument": "planque_op",
+    "read_only": false,
+    "mode": "relay",
+    "audience": "{server}",
+    "credential": "transport-example-0001",
+    "vendor_tool": "browse_find",
+    "resource_argument": "url"
+   },
+   "want": {
+    "status": 201,
+    "classes": {
+     "browse_find_h1": {
+      "class": "write"
+     }
+    }
+   }
+  },
+  {
+   "id": "browse_view",
+   "kind": "browser_names",
+   "caller": "connector",
+   "tools": [
+    {
+     "name": "browse_view_h1",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "url": {
+        "type": "string"
+       },
+       "planque_op": {
+        "type": "string"
+       },
+       "ref": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "url"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "name": "browse_view_h1",
+    "url": "{server}",
+    "tool": "browse_view_h1",
+    "idempotency_argument": "planque_op",
+    "read_only": false,
+    "mode": "relay",
+    "audience": "{server}",
+    "credential": "transport-example-0001",
+    "vendor_tool": "browse_view",
+    "resource_argument": "url"
+   },
+   "want": {
+    "status": 201,
+    "classes": {
+     "browse_view_h1": {
+      "class": "write"
+     }
+    }
+   }
+  },
+  {
+   "id": "chrome_relay",
+   "kind": "chrome_relay",
+   "caller": "connector",
+   "tools": [
+    {
+     "name": "browse_open_c1",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "url": {
+        "type": "string"
+       },
+       "planque_op": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "url"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "name": "browse_open_c1",
+    "url": "{server}",
+    "tool": "browse_open_c1",
+    "idempotency_argument": "planque_op",
+    "read_only": false,
+    "mode": "relay",
+    "audience": "{server}",
+    "credential": "transport-example-0001",
+    "vendor_tool": "browse_open",
+    "resource_argument": "url"
+   },
+   "want": {
+    "status": 201,
+    "classes": {
+     "browse_open_c1": {
+      "class": "write"
+     }
+    }
+   }
+  },
+  {
+   "id": "relay_update",
+   "kind": "relay_update",
+   "caller": "connector",
+   "tools": [
+    {
+     "name": "create_payout_u1",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "amount_cents": {
+        "type": "integer"
+       },
+       "recipient": {
+        "type": "string"
+       },
+       "planque_op": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "amount_cents"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "name": "create_payout_u1",
+    "url": "{server}",
+    "tool": "create_payout_u1",
+    "idempotency_argument": "planque_op",
+    "read_only": false,
+    "mode": "relay",
+    "audience": "{server}",
+    "credential": "transport-example-0001",
+    "vendor_tool": "create_payout",
+    "amount_argument": "amount_cents",
+    "amount_unit": "EUR",
+    "amount_scale": 2,
+    "app": "examplepay"
+   },
+   "want": {
+    "status": 201
+   },
+   "update": {
+    "name": "create_payout_u1",
+    "body": {
+     "app": "examplepay",
+     "destructive_hint": true,
+     "vendor_pins": [
+      {
+       "path": "account",
+       "value": "account_x1"
+      }
+     ]
+    },
+    "want": {
+     "status": 204
+    }
+   }
+  },
+  {
+   "id": "relay_update_partial",
+   "kind": "relay_update",
+   "caller": "connector",
+   "tools": [
+    {
+     "name": "create_payout_u1",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "amount_cents": {
+        "type": "integer"
+       },
+       "recipient": {
+        "type": "string"
+       },
+       "planque_op": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "amount_cents"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "name": "create_payout_u1",
+    "url": "{server}",
+    "tool": "create_payout_u1",
+    "idempotency_argument": "planque_op",
+    "read_only": false,
+    "mode": "relay",
+    "audience": "{server}",
+    "credential": "transport-example-0001",
+    "vendor_tool": "create_payout",
+    "amount_argument": "amount_cents",
+    "amount_unit": "EUR",
+    "amount_scale": 2,
+    "app": "examplepay"
+   },
+   "want": {
+    "status": 201
+   },
+   "update": {
+    "name": "create_payout_u1",
+    "body": {
+     "app": "examplepay",
+     "destructive_hint": false
+    },
+    "want": {
+     "status": 400,
+     "error": "a relay's change says app, destructive_hint and vendor_pins, all three"
+    }
+   }
+  },
+  {
+   "id": "relay_update_bad_pin",
+   "kind": "relay_update",
+   "caller": "connector",
+   "tools": [
+    {
+     "name": "create_payout_u1",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "amount_cents": {
+        "type": "integer"
+       },
+       "recipient": {
+        "type": "string"
+       },
+       "planque_op": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "amount_cents"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "name": "create_payout_u1",
+    "url": "{server}",
+    "tool": "create_payout_u1",
+    "idempotency_argument": "planque_op",
+    "read_only": false,
+    "mode": "relay",
+    "audience": "{server}",
+    "credential": "transport-example-0001",
+    "vendor_tool": "create_payout",
+    "amount_argument": "amount_cents",
+    "amount_unit": "EUR",
+    "amount_scale": 2,
+    "app": "examplepay"
+   },
+   "want": {
+    "status": 201
+   },
+   "update": {
+    "name": "create_payout_u1",
+    "body": {
+     "app": "examplepay",
+     "destructive_hint": false,
+     "vendor_pins": [
+      {
+       "path": "Account.ID",
+       "value": "x"
+      }
+     ]
+    },
+    "want": {
+     "status": 422,
+     "error": "vendor_pins: \"Account.ID\" isn't a dotted path of names, at most 4 deep"
+    }
+   }
+  },
+  {
+   "id": "door_send",
+   "kind": "verify",
+   "caller": "person",
+   "tools": [
+    {
+     "name": "door_send_d1",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "to": {
+        "type": "string"
+       },
+       "subject": {
+        "type": "string"
+       },
+       "text": {
+        "type": "string"
+       },
+       "in_reply_to": {
+        "type": "string"
+       },
+       "op": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "to",
+       "subject",
+       "text"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "name": "door_send_d1",
+    "url": "{server}",
+    "tool": "door_send_d1",
+    "idempotency_argument": "op",
+    "read_only": false,
+    "mode": "verify",
+    "audience": "{server}",
+    "resource_argument": "to"
+   },
+   "want": {
+    "status": 201,
+    "classes": {
+     "door_send_d1": {
+      "class": "irreversible"
+     }
+    }
+   }
+  },
+  {
+   "id": "door_answer",
+   "kind": "verify",
+   "caller": "person",
+   "tools": [
+    {
+     "name": "door_answer_d1",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "answer_id": {
+        "type": "string"
+       },
+       "to": {
+        "type": "string"
+       },
+       "in_reply_to": {
+        "type": "string"
+       },
+       "op": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "answer_id",
+       "to"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "name": "door_answer_d1",
+    "url": "{server}",
+    "tool": "door_answer_d1",
+    "idempotency_argument": "op",
+    "read_only": false,
+    "mode": "verify",
+    "audience": "{server}",
+    "resource_argument": "to"
+   },
+   "want": {
+    "status": 201,
+    "classes": {
+     "door_answer_d1": {
+      "class": "irreversible",
+      "by": "unknown",
+      "unknown_on_purpose": "a mail sent from a door is irreversible like any send: a fixed answer stays closed on the universal classes until the owner opens irreversible"
+     }
+    }
+   }
+  }
+ ]
+}

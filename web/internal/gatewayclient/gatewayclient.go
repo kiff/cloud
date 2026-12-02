@@ -14,13 +14,15 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/kiff/cloud/web/internal/apiclient"
 	"io"
 	"net/http"
 	"net/url"
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/kiff/cloud/contract"
+	"github.com/kiff/cloud/web/internal/apiclient"
 )
 
 // Error is a refusal from the gateway. Message is the gateway's own
@@ -142,24 +144,9 @@ type DiscoveredTool struct {
 	StringArgs  []string `json:"string_arguments"`
 }
 
-// NewConnection is what the owner chose to connect.
-type NewConnection struct {
-	Name              string          `json:"name"`
-	URL               string          `json:"url"`
-	Tool              string          `json:"tool"`
-	AmountArg         string          `json:"amount_argument,omitempty"`
-	AmountUnit        string          `json:"amount_unit,omitempty"`
-	AmountScale       *int            `json:"amount_scale,omitempty"`
-	IdempotencyArg    string          `json:"idempotency_argument,omitempty"`
-	ResourceArg       string          `json:"resource_argument,omitempty"`
-	OutcomeContract   string          `json:"outcome_contract,omitempty"`
-	OutcomeLookupTool string          `json:"outcome_lookup_tool,omitempty"`
-	AmountPath        string          `json:"amount_path,omitempty"`
-	ResourcePath      string          `json:"resource_path,omitempty"`
-	FixedArgs         json.RawMessage `json:"fixed_arguments,omitempty"`
-	Credential        string          `json:"credential,omitempty"`
-	ReadOnly          bool            `json:"read_only"`
-}
+// NewConnection is what the owner chose to connect: the connection contract's
+// registration, the one type the gateway and every connector send.
+type NewConnection = contract.Registration
 
 // List returns the account's connected tools.
 func (c *Client) List(ctx context.Context, bearer string) ([]Connection, error) {

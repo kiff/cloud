@@ -86,6 +86,7 @@ var callReasons = []string{
 	reasonInvoiceClientSetByAgent,
 	reasonHalted,
 	reasonHaltUnavailable,
+	reasonPurchasesPaused,
 }
 
 // callReasonIn is why a call wasn't sent, in lang: the first of its
@@ -99,6 +100,26 @@ func callReasonIn(outcome string, reasons []string, lang string) string {
 		if line, ok := w.Reasons[r]; ok {
 			return line
 		}
+		if line := deliveryReasonIn(w, r); line != "" {
+			return line
+		}
+	}
+	return ""
+}
+
+// deliveryReasonIn words a purchase refused for its delivery address as the
+// held purchase's sheet words it (words.PurchaseHold), so the owner's
+// Activity row says why, never only "Not sent": the shop's address isn't
+// the Card's, it can't be confirmed, or the Card has none (add one to it).
+// "" for any other reason.
+func deliveryReasonIn(w *words.Words, reason string) string {
+	switch reason {
+	case reasonPurchaseDelivery:
+		return w.DeliveryElsewhere
+	case reasonPurchaseDeliveryUnread:
+		return w.DeliveryUnread
+	case reasonPurchaseDeliveryUnset:
+		return w.DeliveryNoAddress
 	}
 	return ""
 }

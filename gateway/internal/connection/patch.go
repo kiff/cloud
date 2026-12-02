@@ -8,18 +8,14 @@ import (
 	"log/slog"
 	"net/http"
 
+	"github.com/kiff/cloud/contract"
+
 	"github.com/kiff/cloud/gateway/internal/gateway"
 )
 
-// RelayFields are the fields a vendor relay owns on a tool it registered:
-// its app, the vendor's destructive_hint and what the relay pins in the
-// vendor's body. A relay's PATCH says all three, every time, so nothing is
-// "unchanged by omission".
-type RelayFields struct {
-	App             *string              `json:"app"`
-	DestructiveHint *bool                `json:"destructive_hint"`
-	VendorPins      *[]gateway.VendorPin `json:"vendor_pins"`
-}
+// RelayFields are the fields a vendor relay owns on a tool it registered
+// (contract.RelayUpdate, the one type both sides use).
+type RelayFields = contract.RelayUpdate
 
 type relayState struct {
 	App             string              `json:"app"`
@@ -49,12 +45,8 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 		writeErr(w, http.StatusBadRequest, "send {\"app\", \"destructive_hint\", \"vendor_pins\"}, all three and nothing else")
 		return
 	}
-	if req.App == nil || req.DestructiveHint == nil || req.VendorPins == nil {
-		writeErr(w, http.StatusBadRequest, "a relay's change says app, destructive_hint and vendor_pins, all three")
-		return
-	}
-	if msg := gateway.VendorPinsRefusal(*req.VendorPins); msg != "" {
-		writeErr(w, http.StatusUnprocessableEntity, msg)
+	if status, msg := contract.CheckRelayUpdate(req); status != 0 {
+		writeErr(w, status, msg)
 		return
 	}
 	name := r.PathValue("name")

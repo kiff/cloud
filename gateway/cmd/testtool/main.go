@@ -28,6 +28,8 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"os"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -44,6 +46,20 @@ type refunds struct {
 	// they're for. Nil: no browse_pay.
 	checkoutKey *ecdsa.PrivateKey
 	tenant      string
+	// cards, purchases and pulls count planque's card made on the relay,
+	// pays that carried a purchase, and pulls of a pay's outcome.
+	cards, purchases, pulls atomic.Int64
+	// run names this process in the card ids it makes.
+	run string
+	// v2 signs planque/checkout/v2 blocks (the total in minor units, the
+	// site's domain, an expiry, a nonce) instead of v1, except for the ref
+	// "v1". Refs named for a fault sign a block with that fault.
+	v2 bool
+	// extra are more tools to list, from -tools (a test's vector cases).
+	extra []mcp.Tool
+	// received counts every tool call that reaches this process, a tool it
+	// doesn't know included: what KIFF let through, whatever the tool says.
+	received atomic.Int64
 }
 
 // call is one request's handler: describe is its KIFF-Checkout-Describe.
@@ -55,9 +71,10 @@ type call struct {
 func (c call) CallTool(ctx context.Context, name string, args json.RawMessage) (json.RawMessage, error) {
 	if name == "browse_pay" && c.checkoutKey != nil {
 		var a struct {
-			URL      string `json:"url"`
-			Ref      string `json:"ref"`
-			Describe string `json:"checkout_describe"`
+			URL      string          `json:"url"`
+			Ref      string          `json:"ref"`
+			Describe string          `json:"checkout_describe"`
+			Purchase json.RawMessage `json:"purchase"`
 		}
 		_ = json.Unmarshal(args, &a)
 		// As planque's describe: the argument and the header name the same
@@ -68,6 +85,13 @@ func (c call) CallTool(ctx context.Context, name string, args json.RawMessage) (
 		}
 		n := c.n.Add(1)
 		log.Printf("call %d: browse_pay %s (describe %q)", n, args, c.describe)
+		if c.describe == "" && len(a.Purchase) > 0 {
+			// As planque-pay: a case's pay is submitted, its outcome pulled later.
+			c.purchases.Add(1)
+			out, _ := json.Marshal(map[string]any{"content": []any{map[string]any{"type": "text", "text": "Submitted."}},
+				"structuredContent": map[string]any{"submitted": true, "assignment": fmt.Sprintf("as_e2e_%d", n)}})
+			return out, nil
+		}
 		if c.describe == "" {
 			return mcp.TextResult(fmt.Sprintf("Paid #%d: %s", n, a.Ref), false), nil
 		}
@@ -79,15 +103,37 @@ func (c call) CallTool(ctx context.Context, name string, args json.RawMessage) (
 // checkout is planque's describe answer for the pay op: a block signed as
 // planque/checkout/v1 (label, 0x00, JCS of the block, P-256, raw r‖s).
 func (r *refunds) checkout(op, url, ref string) json.RawMessage {
+	now := time.Now().UTC().Truncate(time.Second)
 	block := map[string]any{"v": "planque/checkout/v1", "tenant": r.tenant, "op": op, "grant": "grt_e2e", "site": "shop.example",
 		"url": url, "ref": ref, "lines": []any{map[string]any{"item": "Notebook", "quantity": 2, "price": "12.00"}},
 		"total": "12.00", "currency": "EUR", "merchant": map[string]any{"name": "Shop", "country": "FR"},
 		"delivery": map[string]any{"name": "E2E", "line1": "1 rue Test", "line2": "", "postal_code": "75001", "city": "Paris", "region": "", "country": "FR"},
-		"read_at":  time.Now().UTC().Format(time.RFC3339)}
+		"read_at":  now.Format(time.RFC3339)}
+	label := "planque/checkout/v1"
+	if r.v2 && ref != "v1" {
+		label = "planque/checkout/v2"
+		nonce := make([]byte, 16)
+		_, _ = rand.Read(nonce)
+		if strings.HasPrefix(ref, "replay") {
+			nonce = []byte("replay-nonce-16b")
+		}
+		block["v"], block["total_minor"], block["scale"], block["site_domain"] = label, 1200, 2, "shop.example"
+		block["expires"], block["nonce"] = now.Add(14*time.Minute).Format(time.RFC3339), base64.RawURLEncoding.EncodeToString(nonce)
+		switch ref {
+		case "expired":
+			block["read_at"], block["expires"] = now.Add(-3*time.Minute).Format(time.RFC3339), now.Add(-time.Minute).Format(time.RFC3339)
+		case "scale3":
+			block["scale"] = 3
+		case "offdomain":
+			block["site_domain"] = "other.example"
+		case "wrongurl":
+			block["url"] = url + "?other=1"
+		}
+	}
 	// Go writes a map's keys sorted, and these values need no escaping JCS
 	// writes differently: this is JCS.
 	canon, _ := json.Marshal(block)
-	sum := sha256.Sum256(append(append([]byte("planque/checkout/v1"), 0), canon...))
+	sum := sha256.Sum256(append(append([]byte(label), 0), canon...))
 	rr, ss, _ := ecdsa.Sign(rand.Reader, r.checkoutKey, sum[:])
 	sig := make([]byte, 64)
 	rr.FillBytes(sig[:32])
@@ -100,7 +146,12 @@ func (r *refunds) checkout(op, url, ref string) json.RawMessage {
 	return out
 }
 
-func (r *refunds) ListTools(context.Context) ([]mcp.Tool, error) {
+func (r *refunds) ListTools(ctx context.Context) ([]mcp.Tool, error) {
+	tools, err := r.ownTools(ctx)
+	return append(tools, r.extra...), err
+}
+
+func (r *refunds) ownTools(context.Context) ([]mcp.Tool, error) {
 	return []mcp.Tool{{Name: "refund", Description: "Refund an order",
 		InputSchema: json.RawMessage(`{"type":"object","properties":{"order":{"type":"string"},"amount_eur":{"type":"integer"},"idempotency_key":{"type":"string"}},"required":["order","amount_eur"]}`)},
 		{Name: "refund_status", Description: "Read the final status of a refund; never sends a refund", Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
@@ -113,6 +164,14 @@ func (r *refunds) ListTools(context.Context) ([]mcp.Tool, error) {
 			InputSchema: json.RawMessage(`{"type":"object","properties":{"url":{"type":"string"},"order":{"type":"string"},"planque_op":{"type":"string"}},"required":["url"]}`)},
 		{Name: "browse_read", Description: "Read the page already open", Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
 			InputSchema: json.RawMessage(`{"type":"object","properties":{"order":{"type":"string"}}}`)},
+		{Name: "browse_find", Description: "Find elements on a page", Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
+			InputSchema: json.RawMessage(`{"type":"object","properties":{"url":{"type":"string"},"query":{"type":"string"},"order":{"type":"string"},"planque_op":{"type":"string"}},"required":["url"]}`)},
+		{Name: "browse_view", Description: "Sort, filter or page a list on a page",
+			InputSchema: json.RawMessage(`{"type":"object","properties":{"url":{"type":"string"},"read":{"type":"string"},"ref":{"type":"string"},"kind":{"type":"string"},"order":{"type":"string"},"planque_op":{"type":"string"}},"required":["url"]}`)},
+		{Name: "browse_hand", Description: "Hand the person one step in the page", Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
+			InputSchema: json.RawMessage(`{"type":"object","properties":{"url":{"type":"string"},"words":{"type":"string"},"order":{"type":"string"},"planque_op":{"type":"string"}},"required":["url"]}`)},
+		{Name: "browse_hand_result", Description: "Read the person's answer to a handed step", Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
+			InputSchema: json.RawMessage(`{"type":"object","properties":{"hand":{"type":"string"},"url":{"type":"string"},"order":{"type":"string"},"planque_op":{"type":"string"}}}`)},
 		{Name: "browse_checkout", Description: "Open a site's checkout page",
 			InputSchema: json.RawMessage(`{"type":"object","properties":{"url":{"type":"string"},"order":{"type":"string"},"planque_op":{"type":"string"}},"required":["url"]}`)},
 		{Name: "get_client_invoice", Description: "Read a client invoice", Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
@@ -183,6 +242,7 @@ func (r *refunds) invoiceTool(name string, args json.RawMessage) (json.RawMessag
 }
 
 func (r *refunds) CallTool(_ context.Context, name string, args json.RawMessage) (json.RawMessage, error) {
+	r.received.Add(1)
 	if out, ok := r.invoiceTool(name, args); ok {
 		return out, nil
 	}
@@ -202,7 +262,7 @@ func (r *refunds) CallTool(_ context.Context, name string, args json.RawMessage)
 		label = "Refund #%d issued: %s"
 	case "quote":
 		label = "Quote #%d: %s"
-	case "browse_open", "browse_read":
+	case "browse_open", "browse_read", "browse_find", "browse_view", "browse_hand", "browse_hand_result":
 		// A browser's tools as a sealed connection names them, for the classes' end-to-end test.
 		label = "Page #%d: %s"
 	case "browse_checkout":
@@ -299,13 +359,76 @@ func (r *refunds) loseResponse(next http.Handler, token string) http.Handler {
 	})
 }
 
+// relayMethods answers planque's relay methods for KIFF's gateway, which
+// aren't tools: planque/issue_card (only with a permit header) and
+// planque/purchase_result. Everything else goes on to the MCP server.
+func (r *refunds) relayMethods(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		if req.Method != http.MethodPost {
+			next.ServeHTTP(w, req)
+			return
+		}
+		body, _ := io.ReadAll(io.LimitReader(req.Body, 1<<20))
+		req.Body = io.NopCloser(bytes.NewReader(body))
+		var m struct {
+			ID     json.RawMessage `json:"id"`
+			Method string          `json:"method"`
+		}
+		_ = json.Unmarshal(body, &m)
+		answer := func(result any) {
+			w.Header().Set("Content-Type", "application/json")
+			_ = json.NewEncoder(w).Encode(map[string]any{"jsonrpc": "2.0", "id": m.ID, "result": result})
+		}
+		switch m.Method {
+		case "planque/issue_card":
+			if req.Header.Get("KIFF-Permit") == "" {
+				w.Header().Set("Content-Type", "application/json")
+				_ = json.NewEncoder(w).Encode(map[string]any{"jsonrpc": "2.0", "id": m.ID, "error": map[string]any{"code": -32003, "message": "no permit"}})
+				return
+			}
+			n := r.cards.Add(1)
+			log.Printf("card %d made on the relay", n)
+			// Card ids are unique across runs on one database, as Stripe's are.
+			answer(map[string]string{"card_id": fmt.Sprintf("ic_e2e_%s_%d", r.run, n)})
+		case "planque/purchase_result":
+			r.pulls.Add(1)
+			answer(map[string]string{"outcome": "ordered", "last4": "4242", "order_ref": "E2E-1"})
+		default:
+			next.ServeHTTP(w, req)
+		}
+	})
+}
+
 func main() {
 	addr := flag.String("addr", "127.0.0.1:8383", "listen address")
 	token := flag.String("token", "", "bearer token callers must present; empty accepts any caller")
 	checkoutKey := flag.String("checkout-key", "", "P-256 key (PKCS#8, base64url) browse_pay signs checkout blocks with")
 	tenant := flag.String("tenant", "", "the account browse_pay's blocks are for")
+	checkoutV2 := flag.Bool("checkout-v2", false, "sign planque/checkout/v2 blocks (the ref v1 still signs v1)")
+	extra := flag.String("tools", "", "a JSON file of more tools to list ([{name, inputSchema, readOnlyHint}]); a call to one answers ok")
 	flag.Parse()
-	h := &refunds{tenant: *tenant}
+	h := &refunds{tenant: *tenant, v2: *checkoutV2, run: strconv.FormatInt(time.Now().UnixNano(), 36)}
+	if *extra != "" {
+		b, err := os.ReadFile(*extra)
+		var ts []struct {
+			Name         string          `json:"name"`
+			InputSchema  json.RawMessage `json:"inputSchema"`
+			ReadOnlyHint bool            `json:"readOnlyHint"`
+		}
+		if err == nil {
+			err = json.Unmarshal(b, &ts)
+		}
+		if err != nil {
+			log.Fatalf("tools: %v", err)
+		}
+		for _, t := range ts {
+			tool := mcp.Tool{Name: t.Name, InputSchema: t.InputSchema}
+			if t.ReadOnlyHint {
+				tool.Annotations = &mcp.ToolAnnotations{ReadOnlyHint: true}
+			}
+			h.extra = append(h.extra, tool)
+		}
+	}
 	if *checkoutKey != "" {
 		der, err := base64.RawURLEncoding.DecodeString(*checkoutKey)
 		if err != nil {
@@ -324,7 +447,8 @@ func main() {
 	// agent was told.
 	mux.HandleFunc("GET /calls", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(map[string]int64{"calls": h.n.Load(), "sent": h.sent.Load()})
+		_ = json.NewEncoder(w).Encode(map[string]int64{"calls": h.n.Load(), "sent": h.sent.Load(),
+			"cards": h.cards.Load(), "purchases": h.purchases.Load(), "pulls": h.pulls.Load(), "received": h.received.Load()})
 	})
 	// POST /clients/{id}/email?value=… changes a client's address on file.
 	mux.HandleFunc("POST /clients/{id}/email", func(w http.ResponseWriter, r *http.Request) {
@@ -350,14 +474,14 @@ func main() {
 		inv["total_amount"] = map[string]any{"value": r.URL.Query().Get("value"), "currency": "EUR"}
 		w.WriteHeader(http.StatusNoContent)
 	})
-	mux.Handle("/", h.loseResponse(&mcp.Server{Name: "testtool", Version: "1",
+	mux.Handle("/", h.relayMethods(h.loseResponse(&mcp.Server{Name: "testtool", Version: "1",
 		Auth: func(r *http.Request) (mcp.Handler, error) {
 			if *token != "" && r.Header.Get("Authorization") != "Bearer "+*token {
 				log.Printf("refused a caller without the token")
 				return nil, errors.New("bad token")
 			}
 			return call{refunds: h, describe: r.Header.Get("KIFF-Checkout-Describe")}, nil
-		}}, *token))
+		}}, *token)))
 	log.Printf("testtool listening on %s", *addr)
 	log.Fatal(http.ListenAndServe(*addr, mux))
 }

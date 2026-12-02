@@ -15,6 +15,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/kiff/cloud/api/internal/currency"
 	"github.com/kiff/cloud/api/internal/permit"
 )
 
@@ -200,7 +201,10 @@ func (r Resource) ReachesOutside() bool { return r.Outside != nil && *r.Outside 
 
 // Amount is where a money operation's amount is and what it means.
 type Amount struct {
-	// From is "argument", "path" or "read".
+	// From is "argument", "path", "read" or "checkout_block": the
+	// connection server's signed read of a browser pay's checkout, which
+	// carries the total in minor units (the reviewed browser entry's pay
+	// only).
 	From string `json:"from"`
 	Arg  string `json:"arg,omitempty"`
 	Path string `json:"path,omitempty"`
@@ -579,18 +583,27 @@ func validateAmount(a Amount, byTool map[string]Operation, browserPay bool) erro
 		if a.Read == nil || a.Arg != "" || a.Path != "" {
 			return errors.New("an amount from a read names only its read")
 		}
-		check := readOf
-		if browserPay {
-			check = checkoutOf
-		}
-		if err := check(a.Read.Tool, a.Read.Args, byTool); err != nil {
+		if err := readOf(a.Read.Tool, a.Read.Args, byTool); err != nil {
 			return fmt.Errorf("amount.read: %w", err)
 		}
 		if !pathExpr.MatchString(a.Read.Path) {
 			return errors.New("amount.read.path is a dotted path")
 		}
+	case "checkout_block":
+		// The reviewed browser entry's pay, held for its owner each time,
+		// counted by the total its checkout's signed read gives in minor units
+		// at the currency's own scale: nothing else names it.
+		if !browserPay {
+			return errors.New("an amount from the checkout's signed read is for the reviewed browser entry's pay, held each time")
+		}
+		if a.Arg != "" || a.Path != "" || a.Read != nil || a.UnitRead != nil {
+			return errors.New("an amount from the checkout's signed read names no arg, path or read, and its unit")
+		}
+		if a.Format != "integer_minor" || !unitCode.MatchString(a.Unit) || a.Scale != exponent(a.Unit) {
+			return errors.New("an amount from the checkout's signed read is integer_minor, in its unit, at that currency's own scale")
+		}
 	default:
-		return errors.New(`amount.from is "argument", "path" or "read"`)
+		return errors.New(`amount.from is "argument", "path", "read" or "checkout_block"`)
 	}
 	switch a.Format {
 	case "integer_minor", "decimal_string":
@@ -728,31 +741,27 @@ func readOf(tool string, args map[string]string, byTool map[string]Operation) er
 	return argsOf(args)
 }
 
-// browserEntry is the reviewed catalog entry of a browser's tools, and browserName one of its tools as the connection
-// server names it for a grant: the browser's own name, alone or with the grant's four-letter mark.
+// browserEntry is the reviewed catalog entry of a browser's tools, and browserPayOp its pay as the connection server
+// names it for a grant: the browser's own name, alone or with the grant's four-letter mark.
 var (
 	browserEntry = regexp.MustCompile(`^browser@[0-9]+$`)
 	browserMark  = `(_[a-z0-9]{4})?$`
 	browserPayOp = regexp.MustCompile(`^browse_pay` + browserMark)
-	checkoutOp   = regexp.MustCompile(`^browse_checkout` + browserMark)
 )
 
-// browserPay is whether o is the reviewed browser entry's pay: the one operation whose amount may be checked by a
-// write, its checkout page, which opens the page it reads.
+// browserPay is whether o is the reviewed browser entry's pay, held for its owner each time: the one operation
+// counted by its checkout's signed read (from: checkout_block).
 func (p Profile) browserPay(o Operation) bool {
-	return p.Source == "catalog" && browserEntry.MatchString(p.CatalogEntry) && browserPayOp.MatchString(o.Tool) && o.Effect == EffectMovesMoney
+	return p.Source == "catalog" && browserEntry.MatchString(p.CatalogEntry) && browserPayOp.MatchString(o.Tool) &&
+		o.Effect == EffectMovesMoney && o.AskEachCall
 }
 
-// checkoutOf is readOf for a browser pay's amount: a read, or its own checkout, which opens the page at the pay's
-// address to read it (opens_pages). No other write, and no other browser tool, checks an amount.
-func checkoutOf(tool string, args map[string]string, byTool map[string]Operation) error {
-	if o, ok := byTool[tool]; ok && o.Kind == "write" {
-		if o.Effect != EffectOpensPages || !checkoutOp.MatchString(tool) {
-			return fmt.Errorf("%s is a write; only a read, or the browser's own checkout, can check a pay's amount", tool)
-		}
-		return argsOf(args)
+// exponent is a currency's minor unit, as KIFF counts money (ISO 4217), or -1 for a code KIFF doesn't know.
+func exponent(code string) int {
+	if e, ok := currency.Exponent(code); ok {
+		return e
 	}
-	return readOf(tool, args, byTool)
+	return -1
 }
 
 // argsOf checks a check's arguments: each a value, or a reference to the call's arguments or the read's result.

@@ -184,6 +184,31 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 				return draftPlan{}, http.StatusBadRequest, "card " + strconv.Itoa(i) + ": a total's window must be calendar_day, rolling_1h, rolling_24h, rolling_7d or lifetime, not " + strconv.Quote(string(a.Window))
 			}
 		}
+		// The owner signs a purchase rule's words too: a mode, currency,
+		// category or price reason KIFF has no words for is refused here,
+		// never shown raw or with a guess.
+		for _, g := range body.Grants {
+			if p := g.Purchase; p != nil {
+				shown := cardwords.Purchase{Mode: p.Mode, Currency: p.Currency, PerPurchase: p.PerPurchase, PerDay: p.PerDay,
+					PerHour: int64(p.PerHour), PerDayCount: int64(p.PerDayCount), Categories: p.Categories}
+				if r := p.PriceRule; r != nil {
+					shown.PriceUpTo, shown.PriceFor = r.UpTo, r.For
+				}
+				if a := p.DeliverTo; a != nil {
+					shown.DeliverTo = cardwords.AddressLine(a.Name, a.Line1, a.Line2, a.PostalCode, a.City, a.Region, a.Country)
+				}
+				if _, err := cardwords.PurchaseLine(shown, words.Of(words.EN)); err != nil {
+					return draftPlan{}, http.StatusBadRequest, "card " + strconv.Itoa(i) + ": " + g.Action + "'s purchase rule names " + err.Error()
+				}
+			}
+		}
+		// The owner signs the Card's lines, and every app draws them: a Card
+		// KIFF can't word in each of its languages (an opening of a class with
+		// no words, a scope with no values) is refused here, naming what, never
+		// stored to be shown with no lines and signed unread.
+		if why := unworded(c); why != "" {
+			return draftPlan{}, http.StatusBadRequest, "card " + strconv.Itoa(i) + ": " + why
+		}
 		if m.Subject != agentID || len(m.HolderList()) != 1 {
 			return draftPlan{}, http.StatusBadRequest, "card " + strconv.Itoa(i) + ": a draft's Cards are held by its agent alone"
 		}
@@ -220,6 +245,28 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 		}
 		plan.cards = append(plan.cards, m)
 	}
+	// One Card that buys per agent, counted as the agent would hold them after
+	// this draft: the draft's Cards that buy, plus its Cards in force that buy
+	// and that the draft neither revises (names) nor retires (retireRest).
+	// Two would split the owner's room and rules in two: a draft changes the
+	// Card that buys under its own id, never adds a second.
+	var buying []string
+	for _, m := range plan.cards {
+		if buys(m) {
+			buying = append(buying, m.ID)
+		}
+	}
+	for _, id := range slices.Sorted(maps.Keys(held)) {
+		cur := held[id]
+		if seen[id] || !cur.Active(now) || !buys(cur) || (retireRest && len(cur.HolderList()) == 1) {
+			continue
+		}
+		buying = append(buying, id)
+	}
+	if len(buying) > 1 {
+		return draftPlan{}, http.StatusConflict, "this agent would hold " + strconv.Itoa(len(buying)) + " Cards that buy (" + strings.Join(buying, ", ") +
+			"): one Card buys for an agent, so change the one in force under its own id, never add a second"
+	}
 	if retireRest {
 		for _, id := range slices.Sorted(maps.Keys(held)) {
 			if m := held[id]; seen[id] || len(m.HolderList()) != 1 || !m.Active(now) {
@@ -233,6 +280,11 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 		}
 	}
 	return plan, 0, ""
+}
+
+// buys says a Card has a purchase rule on one of its grants.
+func buys(m mandate.Mandate) bool {
+	return slices.ContainsFunc(m.Grants, func(g mandate.Grant) bool { return g.Purchase != nil })
 }
 
 // lifetimeCapOnWrite says why a draft's Card can't count a write over its
@@ -518,7 +570,7 @@ func (h *MandatesHandler) draftViewFor(r *http.Request, tenantID string, d agent
 			if json.Unmarshal(raw, &body) != nil {
 				continue
 			}
-			if m, err := body.draftMandate(tenantID); err == nil {
+			if m, err := draftMandate(body, tenantID); err == nil {
 				drafted = append(drafted, m)
 			}
 		}
@@ -595,7 +647,7 @@ func (h *MandatesHandler) draftViewFor(r *http.Request, tenantID string, d agent
 			}
 			// Re-issued exactly as it is (kiff/tafs#138): the app can say so instead of
 			// a now and after. Only when every term is the same.
-			if m, err := body.draftMandate(tenantID); err == nil && sameTerms(mandate.AsIssuedOver(m, &cur), cur) {
+			if m, err := draftMandate(body, tenantID); err == nil && sameTerms(mandate.AsIssuedOver(m, &cur), cur) {
 				shown["unchanged"] = true
 			}
 		}
@@ -667,7 +719,7 @@ func hold0(d time.Duration) time.Duration {
 // shapeCard puts each amount's unit and each tool's title on a Card as
 // shown, read from the domain the Card body names.
 func (h *MandatesHandler) shapeCard(r *http.Request, tenantID string, body mandateBody, shown map[string]any, actionsByDomain map[string][]domain.ActionSpec, titles map[string]string) {
-	m, err := body.toMandate(tenantID)
+	m, err := toMandate(body, tenantID)
 	sel := ""
 	if err == nil {
 		sel = cardDomain(m)
@@ -1046,22 +1098,12 @@ func (h *MandatesHandler) claimDraft(w http.ResponseWriter, r *http.Request) {
 		"card_ids": d.CardIDs, "roles": rec.Roles})
 }
 
-// setupDraft reports whether d's key is setup_reader: a draft with no
-// Cards (no_tools, kiff/agents#91), or any draft for the account's Setup
-// (Coach), the agent id every app gives it (auth.SetupAgentID). A draft of
-// Setup's own Cards is still Setup's: a first start drafts them at once
-// (kiff/tafs#852), and a gateway key would keep Setup to the gateway's
-// routes, refused its own drafts. What its key reaches is bounded by the
-// role, never by the Cards: the gateway's contract grants setup_reader the
-// read-only tools and the control server's, never a vendor's tool that
-// writes. Any other agent's Cards draft mints a gateway key, even one whose
-// first draft had no Cards.
+// setupDraft says d is Setup's (Coach's): its agent is SetupAgentID, the id every app gives Setup in its drafts. A
+// draft with no Cards is not enough: a taf with no app is drafted with none too, and its key must stay a taf's
+// (gateway_agent), billed and refused on no plan like any taf's, never Coach's setup_reader, which reads other
+// agents' Cards and acts on the account's own control server.
 func setupDraft(d agentdrafts.D) bool {
-	if d.AgentID == auth.SetupAgentID {
-		return true
-	}
-	var drafted []json.RawMessage
-	return json.Unmarshal(d.Cards, &drafted) == nil && len(drafted) == 0
+	return d.AgentID == auth.SetupAgentID
 }
 
 // cardRevisedMsg is a confirmation refused because a Card the draft revises

@@ -27,36 +27,9 @@ import (
 // read from its resource.
 const ReasonAmountUnverified = "amount_unverified"
 
-// ValidAmount reports what is wrong with l as t's amount lookup, "" when
-// nothing: t needs the amount's name a Card uses and a resource to read, and
-// the read is another tool.
-func (l UnitLookup) ValidAmount(t Tool) string {
-	switch {
-	case t.ReadOnly:
-		return "amount_lookup is for a write: a read has no amount for a Card to limit"
-	case t.AmountArg == "" || t.ResourceArg == "":
-		return "amount_lookup needs the tool's amount argument (the name its Card uses) and its resource argument"
-	case t.AmountPath != "":
-		return "amount_lookup reads the amount from the resource, so the tool can't also take it from the call (amount_path)"
-	case !ValidToolName(l.Tool) || l.Tool == t.Name:
-		return "amount_lookup.tool must name another of the account's tools: a read on the same connection"
-	case !ValidToolName(l.Argument):
-		return "amount_lookup.argument must name the read's argument that takes the resource"
-	}
-	if _, ok := PathSegments(l.Path); !ok {
-		return "amount_lookup.path must be a dotted path in the read's result, such as amount"
-	}
-	return ""
-}
-
-// checksAmount is whether read may give t its amount: a read-only tool that is no browser tool (each of those opens the
-// page at its address), or, the one exception, a browser's pay reading its own checkout page, by their exact names at
-// the vendor. The checkout opens a page, so it's a write, and it's still called through callTool: its Card decides it
-// as any call of it, at the pay call's own address, and held or refused, the pay has no amount and isn't sent.
+// checksAmount is whether read may give t its amount: a read-only tool that is no browser tool, since each of those
+// opens the page at its address. A browser pay is counted by its checkout's signed read instead (pay_describe.go).
 func checksAmount(t, read Tool) bool {
-	if t.classedName() == "browse_pay" && read.classedName() == "browse_checkout" {
-		return true
-	}
 	return read.ReadOnly && !slices.Contains(browseWrites, read.classedName())
 }
 

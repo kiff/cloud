@@ -4,7 +4,7 @@ package pages
 var downloadNL = downloadWords{
 	Lang:             "nl",
 	Title:            "Download tafs — KIFF",
-	Description:      "Download tafs op Google Play voor Android. iPhone en iPad komen naar de App Store.",
+	Description:      "Download tafs op Google Play voor Android en in de App Store voor iPhone en iPad.",
 	DescAvailable:    "Download tafs voor %s.",
 	DescComingOne:    "De app voor %s is binnenkort beschikbaar.",
 	DescComingMany:   "De apps voor %s zijn binnenkort beschikbaar.",
@@ -22,7 +22,7 @@ var downloadNL = downloadWords{
 	AvailableSHA:     "SHA-256:",
 	CheckHow:         "Controleer voor het openen dat de SHA-256 van het bestand hiermee overeenkomt.",
 	DownloadFor:      "Download voor %s",
-	WindowsSigning:   "Binnenkort, zodra het installatieprogramma is ondertekend.",
+	UnsignedWindows:  "Deze bèta is nog niet ondertekend. Windows meldt misschien een onbekende uitgever: kies ‘Meer informatie’ en daarna ‘Toch uitvoeren’. Er volgt een ondertekende versie.",
 	NotarizedMac:     "Ondertekend met Apples Developer ID en genotariseerd door Apple.",
 	Libfido2Linux:    "Om met een beveiligingssleutel goed te keuren, heeft Linux libfido2 nodig. Zonder libfido2 bekijk je op deze computer en keur je goed op je telefoon.",
 	UpgradeLinux:     "Gebruikte je tafs al op deze computer? Om met een beveiligingssleutel goed te keuren, kies je „Uitloggen” in „Account” en voeg je deze computer opnieuw toe vanaf je telefoon, met de sleutel erin.",

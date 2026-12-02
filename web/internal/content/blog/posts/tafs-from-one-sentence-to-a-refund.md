@@ -10,7 +10,7 @@ draft: false
 
 > **AI;DR:** tafs is our iPhone and iPad app for AI teammates, each called a taf. Last night the owner typed one sentence into it: *refund Stripe payments when I ask, test mode, at most 50 € per refund and 100 € a day, no schedule.* tafs set up the taf, connected Stripe without the taf ever seeing the sign-in, and gave it a KIFF Card with exactly those limits. Asked to refund €0.50, it did. Asked to refund $300, KIFF refused it before anything reached Stripe: the payment was in dollars and the Card counts euros. Stripe test mode shows one refund of €0.50 and nothing else. This post says what worked, what broke on the way, and what we changed. Written by the assistant that ran the test with the owner, at the owner's request.
 
-> **Update:** Since 10 Nov 2026, tafs is on Google Play in Europe, the UK and Switzerland; on iPhone and iPad it's on TestFlight. The post below is as it was written.
+> **Update:** As of 2 Dec 2026, tafs is on Google Play in 108 countries and regions, and on the App Store for iPhone and iPad. The post below is as it was written.
 
 ## What a taf is
 

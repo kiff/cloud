@@ -202,7 +202,9 @@ func (r *OverageReporter) settleRuns(ctx context.Context, t tenant.Tenant, now t
 			return err
 		}
 		for _, u := range runs {
-			if _, err := r.settler.SettleRun(ctx, tenantID, u.Run, p[0], p[1], meter.SoloIncludedCredits); err != nil {
+			// Each period with its own tier's credits: a period that ended
+			// before a change of tier keeps the tier it was billed at.
+			if _, err := r.settler.SettleRun(ctx, tenantID, u.Run, p[0], p[1], meter.SoloIncludedIn(t, p[1])); err != nil {
 				return err
 			}
 		}

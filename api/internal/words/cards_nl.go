@@ -15,7 +15,7 @@ func init() {
 			if n == 1 {
 				return "1 aanroep"
 			}
-			return strconv.FormatInt(n, 10) + " aanroepen"
+			return nl.Count(n) + " aanroepen"
 		},
 		WindowAmount: map[string]string{"calendar_day": "in totaal per dag", "rolling_24h": "in elke periode van 24 uur",
 			"rolling_1h": "in elke periode van een uur", "rolling_7d": "in elke periode van 7 dagen", "lifetime": "in totaal"},
@@ -29,7 +29,7 @@ func init() {
 			return limit + ": dit zou de " + ordinal + " voor " + value + " zijn"
 		},
 		OverCalls: func(limit int64, ordinal string) string {
-			return "Boven de limiet van " + strconv.FormatInt(limit, 10) + " aanroepen: dit zou de " + ordinal + " zijn"
+			return "Boven de limiet van " + nl.Count(limit) + " aanroepen: dit zou de " + ordinal + " zijn"
 		},
 		OverForOneCall: func(amount, limit string) string {
 			return amount + " ligt boven de limiet van " + limit + " per aanroep"
@@ -44,7 +44,7 @@ func init() {
 			if calls == 1 {
 				return "1 daarvan is een aanroep die de tool weigerde. Die telt mee tot KIFF kan bevestigen dat er niets is gebeurd."
 			}
-			return strconv.Itoa(calls) + " daarvan zijn aanroepen die de tool weigerde. Die tellen mee tot KIFF kan bevestigen dat er niets is gebeurd."
+			return nl.Count(int64(calls)) + " daarvan zijn aanroepen die de tool weigerde. Die tellen mee tot KIFF kan bevestigen dat er niets is gebeurd."
 		},
 		PendingNoUnit: func(calls int) string {
 			return "Een deel komt van " + nlRefused(calls) + ". Dat telt mee tot KIFF kan bevestigen dat er niets is verplaatst."
@@ -53,8 +53,37 @@ func init() {
 			return amount + " daarvan komt van " + nlRefused(calls) + ". Dat telt mee tot KIFF kan bevestigen dat er niets is verplaatst."
 		},
 
-		CardOf:  func(label string) string { return "Card van " + label },
-		TafCard: "De Card van de taf",
+		CardOf:            func(label string) string { return "Card van " + label },
+		TafCard:           "De Card van de taf",
+		OpensMoney:        "Mag geld verplaatsen",
+		OpensDelete:       "Mag verwijderen",
+		OpensIrreversible: "Mag doen wat niet ongedaan kan worden",
+		OnlyWhen:          func(arg, value string) string { return "alleen als " + arg + " " + value + " is" },
+		OnlyTo:            func(list string) string { return "alleen aan: " + list },
+		OnlyOneOf:         func(arg, list string) string { return "alleen als " + arg + " een van deze is: " + list },
+		BuysAsks:          "Aankopen: vraagt het je elke keer",
+		BuysWithin:        "Koopt binnen deze grenzen zonder het je te vragen",
+		PerPurchase:       func(amount string) string { return "tot " + amount + " per aankoop" },
+		PerDayBuys:        func(amount string) string { return "tot " + amount + " per dag" },
+		PurchasesADay: func(n int64) string {
+			if n == 1 {
+				return "1 aankoop per dag"
+			}
+			return "" + nl.Count(n) + " aankopen per dag"
+		},
+		PurchasesAnHour: func(n int64) string {
+			if n == 1 {
+				return "1 aankoop in elke periode van een uur"
+			}
+			return "" + nl.Count(n) + " aankopen in elke periode van een uur"
+		},
+		AtShops:        func(list string) string { return "alleen deze soorten winkels: " + list + "" },
+		DeliversOnlyTo: func(address string) string { return "levert alleen af op: " + address },
+		PriceUpTo: func(amount, reasons string) string {
+			return "mag tot " + amount + " meer kosten dan getoond, voor " + reasons + ""
+		},
+		ShopKinds:    map[string]string{"stationery_stores_office_and_school_supply_stores": "kantoorboekhandels", "stationery_office_supplies_printing_and_writing_paper": "winkels voor kantoorartikelen en papier", "book_stores": "boekhandels", "electronics_stores": "elektronicawinkels", "grocery_stores_supermarkets": "levensmiddelenwinkels en supermarkten"},
+		PriceReasons: map[string]string{"shipping": "verzending", "tax": "belasting"},
 	}
 }
 
@@ -62,5 +91,5 @@ func nlRefused(n int) string {
 	if n == 1 {
 		return "1 aanroep die de tool weigerde"
 	}
-	return strconv.Itoa(n) + " aanroepen die de tool weigerde"
+	return nl.Count(int64(n)) + " aanroepen die de tool weigerde"
 }

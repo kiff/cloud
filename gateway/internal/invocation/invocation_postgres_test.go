@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"reflect"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -438,4 +439,85 @@ func TestPurgeResults(t *testing.T) {
 	if len(got.Result) != 0 || got.State != invocation.StateForwarded {
 		t.Fatalf("%+v", got)
 	}
+}
+
+// A pay's checkout block is kept on the call from its describe, and a later describe replaces it: the call read back
+// (as a retry reads it) carries the latest.
+func TestACheckoutBlockIsKeptOnItsCall(t *testing.T) {
+	s, _ := newStore(t)
+	ctx := context.Background()
+	in, _, err := s.Begin(ctx, call("cred-block", "op-block", `{"url":"https://shop.example/checkout","ref":"c7"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	first := json.RawMessage(`{"block":{"v":"planque/checkout/v2","total_minor":1200},"sig":"AAAA"}`)
+	if err := s.KeepCheckoutBlock(ctx, in.Key, first); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := s.Get(ctx, in.Key); !jsonEqual(got.CheckoutBlock, first) {
+		t.Fatalf("kept: %s", got.CheckoutBlock)
+	}
+	fresh := json.RawMessage(`{"block":{"v":"planque/checkout/v2","total_minor":1200,"read_at":"later"},"sig":"BBBB"}`)
+	if err := s.KeepCheckoutBlock(ctx, in.Key, fresh); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := s.Get(ctx, in.Key); !jsonEqual(got.CheckoutBlock, fresh) {
+		t.Fatalf("a later describe replaces it: %s", got.CheckoutBlock)
+	}
+	if err := s.KeepCheckoutBlock(ctx, "no-such-call", first); !errors.Is(err, invocation.ErrNotFound) {
+		t.Fatalf("no call: %v", err)
+	}
+}
+
+// A pay's describes again are counted on its call: n from 2, each once even when retries race, up to 9999, then no more.
+func TestADescribeAgainIsCountedOnItsCall(t *testing.T) {
+	s, _ := newStore(t)
+	ctx := context.Background()
+	in, _, err := s.Begin(ctx, call("cred-describe", "op-describe", `{"url":"https://shop.example/checkout","ref":"c7"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n, err := s.NextDescribe(ctx, in.Key); err != nil || n != 2 {
+		t.Fatalf("the first describe again: %d %v", n, err)
+	}
+	var mu sync.Mutex
+	seen := map[int]bool{}
+	var wg sync.WaitGroup
+	for range 20 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			n, err := s.NextDescribe(ctx, in.Key)
+			mu.Lock()
+			defer mu.Unlock()
+			if err != nil || seen[n] {
+				t.Errorf("racing: %d %v", n, err)
+			}
+			seen[n] = true
+		}()
+	}
+	wg.Wait()
+	for n := 3; n <= 22; n++ {
+		if !seen[n] {
+			t.Fatalf("racing describes skipped %d: %v", n, seen)
+		}
+	}
+	for n := 23; n <= invocation.MaxDescribes; n++ {
+		if got, err := s.NextDescribe(ctx, in.Key); err != nil || got != n {
+			t.Fatalf("describe %d: %d %v", n, got, err)
+		}
+	}
+	for range 2 {
+		if _, err := s.NextDescribe(ctx, in.Key); !errors.Is(err, invocation.ErrDescribesSpent) {
+			t.Fatalf("past %d: %v", invocation.MaxDescribes, err)
+		}
+	}
+	if _, err := s.NextDescribe(ctx, "no-such-call"); !errors.Is(err, invocation.ErrNotFound) {
+		t.Fatalf("no call: %v", err)
+	}
+}
+
+func jsonEqual(a, b json.RawMessage) bool {
+	var x, y any
+	return json.Unmarshal(a, &x) == nil && json.Unmarshal(b, &y) == nil && reflect.DeepEqual(x, y)
 }

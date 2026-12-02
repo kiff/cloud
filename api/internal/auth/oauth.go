@@ -148,6 +148,20 @@ func GatewayRouteAllowed(r *http.Request, id Identity) bool {
 		(r.Method == http.MethodPost && postOnOne(path, "/v1/me/handoffs/", "/check")) {
 		return true
 	}
+	// A decided purchase's execution, which the gateway drives with the
+	// agent's key: each route is bound to the pay's own call and its case's
+	// own agent (handlers.PurchaseExec). A permit minted here is of no use
+	// without the relay's transport credential, which only the gateway holds.
+	if r.Method == http.MethodPost && strings.HasPrefix(path, "/v1/purchases/") {
+		for _, step := range []string{"/lease", "/card", "/card-permit", "/pay", "/submitted", "/pulled"} {
+			if postOnOne(path, "/v1/purchases/", step) {
+				return true
+			}
+		}
+	}
+	if r.Method == http.MethodGet && path == "/v1/purchases/submitted" {
+		return true
+	}
 	return slices.Contains(runtimeRoutes, r.Method+" "+path)
 }
 
@@ -220,6 +234,12 @@ const RoleSetupReader = "setup_reader"
 // in its drafts. A key minted from a draft for it is Setup's, so it carries
 // RoleSetupReader, never RoleGatewayAgent, whatever Cards the draft holds.
 const SetupAgentID = "setup"
+
+// IsSetup says id acts as the account's Setup (Coach): Setup's role, on Setup's own agent. The role on any other
+// agent (a taf with no app's key, minted with it before 2 Dec) is never Setup's, here or anywhere that asks this.
+func IsSetup(id Identity) bool {
+	return id.AgentID == SetupAgentID && id.HasRole(RoleSetupReader)
+}
 
 func oauthForbidden(w http.ResponseWriter) {
 	w.Header().Set("Content-Type", "application/json")

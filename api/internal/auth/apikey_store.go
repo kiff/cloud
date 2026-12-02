@@ -39,9 +39,11 @@ func ApplyAPIKeysSchema(ctx context.Context, pool *pgxpool.Pool) error {
 }
 
 // BackfillSetupReader gives RoleSetupReader to the live keys claimed from a
-// no-tools draft (an agent that holds no tools, kiff/agents#91) before it
-// existed: the key a draft with no Cards names (agent_drafts.key_id) that
-// carries no roles ([] or null, as Insert wrote a nil slice). They can then
+// no-tools draft of Setup's (an agent that holds no tools, kiff/agents#91)
+// before it existed: the key a draft with no Cards for SetupAgentID names
+// (agent_drafts.key_id) that carries no roles ([] or null, as Insert wrote a
+// nil slice). A taf with no app is drafted with no Cards too, and its key is
+// never given the role. They can then
 // read a read-only tool on a Card of their own (kiff/tafs#138), as a key
 // minted now does. A database without drafts has none. Idempotent; it
 // answers how many it changed.
@@ -54,14 +56,47 @@ func BackfillSetupReader(ctx context.Context, pool *pgxpool.Pool) (int64, error)
 		return 0, nil
 	}
 	tag, err := pool.Exec(ctx, `UPDATE cloud_meta.api_keys k SET roles = $1::jsonb
-		WHERE k.roles IN ('[]'::jsonb, 'null'::jsonb) AND k.agent_id <> '' AND k.revoked_at IS NULL
+		WHERE k.roles IN ('[]'::jsonb, 'null'::jsonb) AND k.agent_id = $2 AND k.revoked_at IS NULL
 		  AND EXISTS (SELECT 1 FROM cloud_meta.agent_drafts d
 		              WHERE d.tenant_id = k.tenant_id AND d.key_id = k.id AND d.cards = '[]'::jsonb)`,
-		`["`+RoleSetupReader+`"]`)
+		`["`+RoleSetupReader+`"]`, SetupAgentID)
 	if err != nil {
 		return 0, fmt.Errorf("backfill setup_reader: %w", err)
 	}
 	return tag.RowsAffected(), nil
+}
+
+// RepairNoAppKeys gives back exactly RoleGatewayAgent to the live keys of tafs with no app that were minted
+// RoleSetupReader, because their draft had no Cards, like Setup's (until 2 Dec). With it, KIFF took such a taf for
+// Coach: its runs free and allowed on no plan, other agents' Cards readable, and the account's control server's tools.
+// A key is repaired only when all hold:
+//   - its roles are exactly [RoleSetupReader], and it is live;
+//   - a draft names it (agent_drafts.key_id) for the key's own agent, so an OAuth grant's key is never touched;
+//   - that agent isn't Setup's (SetupAgentID).
+//
+// Setup's own keys are untouched. Idempotent; it answers the keys it changed.
+func RepairNoAppKeys(ctx context.Context, pool *pgxpool.Pool) ([]RepairedSetupKey, error) {
+	var drafts bool
+	if err := pool.QueryRow(ctx, `SELECT to_regclass('cloud_meta.agent_drafts') IS NOT NULL`).Scan(&drafts); err != nil {
+		return nil, fmt.Errorf("repair no-app keys: %w", err)
+	}
+	if !drafts {
+		return nil, nil
+	}
+	rows, err := pool.Query(ctx, `UPDATE cloud_meta.api_keys k SET roles = $1::jsonb
+		WHERE k.roles = $2::jsonb AND k.agent_id <> '' AND k.agent_id <> $3 AND k.revoked_at IS NULL
+		  AND EXISTS (SELECT 1 FROM cloud_meta.agent_drafts d
+		              WHERE d.tenant_id = k.tenant_id AND d.key_id = k.id AND d.agent_id = k.agent_id)
+		RETURNING k.tenant_id, k.id, k.agent_id`,
+		`["`+RoleGatewayAgent+`"]`, `["`+RoleSetupReader+`"]`, SetupAgentID)
+	if err != nil {
+		return nil, fmt.Errorf("repair no-app keys: %w", err)
+	}
+	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (RepairedSetupKey, error) {
+		var k RepairedSetupKey
+		err := row.Scan(&k.Tenant, &k.KeyID, &k.AgentID)
+		return k, err
+	})
 }
 
 // RepairedSetupKey is a Setup key RepairSetupKeys narrowed.

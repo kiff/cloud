@@ -1,5 +1,10 @@
 package words
 
+import (
+	"strconv"
+	"strings"
+)
+
 // Cards are the words of a Card's terms as the owner reads them before
 // confirming it ("Refund a payment: up to €40 each", "€300 in total a
 // day"), and of the amounts, held reasons and pending use around them.
@@ -52,6 +57,37 @@ type Cards struct {
 	// Card"); TafCard when it has none.
 	CardOf  func(label string) string
 	TafCard string
+
+	// A grant's openings (K4), one line each after the grant's own: what it
+	// may do that is closed until opened, scoped by OnlyWhen when the
+	// opening names an argument's value.
+	OpensMoney        string
+	OpensDelete       string
+	OpensIrreversible string
+	OnlyWhen          func(arg, value string) string
+	// A grant's scope, after its own line: OnlyTo for a mail's recipients
+	// (to), OnlyOneOf for any other parameter with more than one value (one
+	// value reads as OnlyWhen). The list is every value, joined by ", ".
+	OnlyTo    func(list string) string
+	OnlyOneOf func(arg, list string) string
+	// A grant's purchase rule, one line after its openings: the mode
+	// (BuysAsks or BuysWithin), then each limit the rule has,
+	// joined by " · ". Amounts are in the rule's currency (Money). The
+	// shops are ShopKinds' words for the rule's categories, and a price
+	// rule's reasons PriceReasons', each list joined by ", "; a category or
+	// reason without words is refused when the draft is made.
+	BuysAsks        string
+	BuysWithin      string
+	PerPurchase     func(amount string) string
+	PerDayBuys      func(amount string) string
+	PurchasesAnHour func(n int64) string
+	PurchasesADay   func(n int64) string
+	AtShops         func(list string) string
+	// DeliversOnlyTo is a purchase rule's delivery address, shown as typed.
+	DeliversOnlyTo func(address string) string
+	PriceUpTo      func(amount, list string) string
+	ShopKinds      map[string]string
+	PriceReasons   map[string]string
 }
 
 // MoneyStyle is how a language writes an amount: the thousands separator,
@@ -62,4 +98,29 @@ type MoneyStyle struct {
 	Thousands     string
 	CurrencyAfter bool
 	CurrencyGap   string
+}
+
+// Count is a whole number as the language writes a count, grouped like its
+// amounts: "10,000 calls", "10.000 Aufrufe", "10 000 appels". A count over
+// 999 is never written "10000".
+func (c *Cards) Count(n int64) string {
+	return groupThousands(strconv.FormatInt(n, 10), c.Money.Thousands)
+}
+
+// groupThousands puts sep between each group of three digits, from the
+// right; a leading "-" stays in front.
+func groupThousands(digits, sep string) string {
+	neg := strings.HasPrefix(digits, "-")
+	digits = strings.TrimPrefix(digits, "-")
+	var b strings.Builder
+	for i, r := range digits {
+		if i > 0 && (len(digits)-i)%3 == 0 {
+			b.WriteString(sep)
+		}
+		b.WriteRune(r)
+	}
+	if neg {
+		return "-" + b.String()
+	}
+	return b.String()
 }

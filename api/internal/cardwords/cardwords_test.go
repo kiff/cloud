@@ -1,6 +1,7 @@
 package cardwords
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -296,5 +297,177 @@ func TestAnAmountReadsBackInEveryLanguage(t *testing.T) {
 		if digits != "123456789" || !strings.Contains(eur, "€") {
 			t.Errorf("%s: %q is not the amount in euros", l, eur)
 		}
+	}
+}
+
+// A grant's openings and purchase rule are worded on the Card the owner signs,
+// in every language: run 1's Card (each purchase asked, at most €5 and 3 a
+// day, in stationery shops) reads word for word as its translators wrote it. A
+// mode, currency, category or price reason with no words is an error, never a
+// guessed line.
+func TestAPurchaseRuleIsWorded(t *testing.T) {
+	c := Card{Grants: []Grant{{Action: "browse_pay_vqdf", Title: "Pay a checkout",
+		Opens:    []Opening{{Class: "money"}},
+		Purchase: &Purchase{Mode: "ask_each_time", Currency: "EUR", PerPurchase: 500, PerDayCount: 3, Categories: []string{"stationery_stores_office_and_school_supply_stores"}}}},
+		Aggregates: []Aggregate{{Quantity: "count", Limit: 10000, Window: "calendar_day"}}}
+	want := map[words.Lang][2]string{
+		words.EN: {"May move money", "Buys: asks you each time · up to €5 a purchase · 3 purchases a day · only these kinds of shop: stationery shops"},
+		words.DE: {"Darf Geld bewegen", "Kauft: fragt dich jedes Mal · bis 5\u00a0€ pro Kauf · 3 Käufe pro Tag · nur diese Geschäftsarten: Schreibwarenläden"},
+		words.FR: {"Peut déplacer de l'argent", "Achats : votre accord est demandé à chaque fois · jusqu'à 5\u00a0€ par achat · 3 achats par jour · uniquement ces types de commerce : papeteries"},
+		words.ES: {"Puede mover dinero", "Compras: te pregunta cada vez · hasta 5\u00a0€ por compra · 3 compras al día · solo estos tipos de comercio: papelerías"},
+		words.IT: {"Può spostare denaro", "Acquisti: ti chiede ogni volta · fino a 5\u00a0€ per acquisto · 3 acquisti al giorno · solo questi tipi di negozio: cartolerie"},
+		words.PT: {"Pode movimentar dinheiro", "Compras: pergunta-lhe sempre · até 5\u00a0€ por compra · 3 compras por dia · só estes tipos de loja: papelarias"},
+		words.NL: {"Mag geld verplaatsen", "Aankopen: vraagt het je elke keer · tot €\u00a05 per aankoop · 3 aankopen per dag · alleen deze soorten winkels: kantoorboekhandels"},
+		words.PL: {"Może przesyłać pieniądze", "Zakupy: pyta Cię za każdym razem · do 5\u00a0€ za zakup · 3 zakupy dziennie · tylko te rodzaje sklepów: sklepy papiernicze"},
+	}
+	for lang, w := range want {
+		lines, err := Lines(c, Alike(c.Grants), words.Of(lang))
+		if err != nil {
+			t.Fatalf("%s: %v", lang, err)
+		}
+		if len(lines) != 4 || lines[1] != w[0] || lines[2] != w[1] {
+			t.Errorf("%s: %q", lang, lines)
+		}
+	}
+	// The delivery address, as typed, never translated, after the rule's words.
+	c.Grants[0].Purchase.DeliverTo = AddressLine("Acme SAS", "12 rue des Lilas", "", "69003", "Lyon", "", "FR")
+	for lang, lead := range map[words.Lang]string{words.EN: "delivers only to: ", words.FR: "livre uniquement à : ", words.DE: "liefert nur an: ",
+		words.ES: "solo entrega en: ", words.IT: "consegna solo a: ", words.PT: "entrega só em: ", words.NL: "levert alleen af op: ", words.PL: "dostarcza tylko na adres: "} {
+		lines, err := Lines(c, Alike(c.Grants), words.Of(lang))
+		if err != nil || !strings.HasSuffix(lines[2], " · "+lead+"Acme SAS, 12 rue des Lilas, 69003 Lyon, FR") {
+			t.Errorf("%s: %q %v", lang, lines, err)
+		}
+	}
+	if got := AddressLine("Acme\nSAS", " 12  rue\tdes Lilas ", "", "69003", "Lyon", "", "FR"); got != "Acme SAS, 12 rue des Lilas, 69003 Lyon, FR" {
+		t.Errorf("control characters and spaces: %q", got)
+	}
+	// Within limits, every limit, a price rule, and an opening scoped to a value.
+	full := Purchase{Mode: "within_limits", Currency: "EUR", PerPurchase: 5000, PerDay: 20000, PerHour: 2, PerDayCount: 5,
+		Categories: []string{"book_stores", "electronics_stores"}, PriceUpTo: 200, PriceFor: []string{"shipping", "tax"}}
+	if got, err := PurchaseLine(full, words.Of(words.EN)); err != nil || got != "Buys within these limits without asking you · up to €50 a purchase · up to €200 a day · 5 purchases a day · "+
+		"2 purchases in any hour · may cost up to €2 more than shown, for shipping, tax · only these kinds of shop: bookshops, electronics shops" {
+		t.Errorf("within limits: %q %v", got, err)
+	}
+	if got, err := PurchaseLine(Purchase{Mode: "ask_each_time", Currency: "EUR", PerDayCount: 22, Categories: []string{"book_stores"}}, words.Of(words.PL)); err != nil || !strings.Contains(got, "22 zakupy dziennie") {
+		t.Errorf("pl, 22: %q %v", got, err)
+	}
+	if got, err := PurchaseLine(Purchase{Mode: "ask_each_time", Currency: "EUR", PerDayCount: 12, Categories: []string{"book_stores"}}, words.Of(words.PL)); err != nil || !strings.Contains(got, "12 zakupów dziennie") {
+		t.Errorf("pl, 12: %q %v", got, err)
+	}
+	scoped := Card{Grants: []Grant{{Action: "change_client_invoice_status", Opens: []Opening{{Class: "irreversible", Argument: "status", Value: "finalize"}}}}}
+	if lines, err := Lines(scoped, nil, words.Of(words.EN)); err != nil || lines[1] != "May do what can't be undone · only when status is finalize" {
+		t.Errorf("a scoped opening: %q %v", lines, err)
+	}
+	for _, bad := range []Purchase{
+		{Mode: "sometimes", Currency: "EUR", Categories: []string{"book_stores"}},
+		{Mode: "ask_each_time", Currency: "XXQ", Categories: []string{"book_stores"}},
+		{Mode: "ask_each_time", Currency: "EUR", Categories: []string{"casinos"}},
+		{Mode: "ask_each_time", Currency: "EUR", Categories: []string{"book_stores"}, PriceUpTo: 100, PriceFor: []string{"tips"}},
+	} {
+		if got, err := PurchaseLine(bad, words.Of(words.EN)); err == nil {
+			t.Errorf("worded %+v as %q", bad, got)
+		}
+		if _, err := Lines(Card{Grants: []Grant{{Action: "pay", Purchase: &bad}}}, nil, words.Of(words.EN)); err == nil {
+			t.Errorf("a Card with %+v has lines", bad)
+		}
+	}
+	if _, err := Lines(Card{Grants: []Grant{{Action: "pay", Opens: []Opening{{Class: "everything"}}}}}, nil, words.Of(words.EN)); err == nil {
+		t.Error("an opening with no words has lines")
+	}
+}
+
+// A grant's scope is on its line, so the owner sees who a mail may go to before
+// they sign: every value, in the Card's order, in full. A mail's recipients
+// read "only to:"; another parameter reads as its opening's scope does, "only
+// when" for one value and "one of" for more. A scope with no values is an
+// error, never a line (door send, 30 Nov: no app showed a Card's recipients).
+func TestAGrantsScopeIsOnItsLine(t *testing.T) {
+	long := strings.Repeat("a", 60) + "@desk.example"
+	mail := Grant{Action: "door_send_x1", Title: "Send an email", Resources: &Resources{Parameter: "to", Values: []string{"sandbox-operator@desk.example", "b@y.example", long}}}
+	sheet := Grant{Action: "append_row_x1", Title: "Add a row", Resources: &Resources{Parameter: "spreadsheet_id", Values: []string{"1AbC"}}}
+	sheets := Grant{Action: "read_rows_x1", Title: "Read rows", Resources: &Resources{Parameter: "spreadsheet_id", Values: []string{"1AbC", "2DeF"}}}
+	c := Card{Grants: []Grant{mail, sheet, sheets}, Aggregates: []Aggregate{{Quantity: "count", Limit: 5, Window: "calendar_day"}}}
+	for l, want := range map[words.Lang][]string{
+		words.EN: {"Send an email · only to: sandbox-operator@desk.example, b@y.example, " + long, "Add a row · only when spreadsheet_id is 1AbC", "Read rows · only when spreadsheet_id is one of: 1AbC, 2DeF", "5 calls a day"},
+		words.FR: {"Send an email · uniquement à : sandbox-operator@desk.example, b@y.example, " + long, "Add a row · uniquement si spreadsheet_id vaut 1AbC", "Read rows · uniquement si spreadsheet_id vaut l'une de ces valeurs : 1AbC, 2DeF"},
+		words.DE: {"Send an email · nur an: sandbox-operator@desk.example, b@y.example, " + long, "Add a row · nur wenn spreadsheet_id 1AbC ist", "Read rows · nur wenn spreadsheet_id eines davon ist: 1AbC, 2DeF"},
+	} {
+		got, err := Lines(c, Alike(c.Grants), words.Of(l))
+		if err != nil || !slices.Equal(got[:len(want)], want) {
+			t.Errorf("%s:\n got %q\nwant %q (%v)", l, got, want, err)
+		}
+	}
+	// Every language has both, with the whole list in it.
+	for _, l := range []words.Lang{words.EN, words.DE, words.FR, words.ES, words.IT, words.PT, words.NL, words.PL} {
+		w := words.Of(l)
+		if w.OnlyTo == nil || w.OnlyOneOf == nil || !strings.HasSuffix(w.OnlyTo("a@x, b@y"), "a@x, b@y") || !strings.HasSuffix(w.OnlyOneOf("p", "1, 2"), "1, 2") {
+			t.Errorf("%s: a scope's words don't end with its whole list", l)
+		}
+	}
+	if _, err := Lines(Card{Grants: []Grant{{Action: "door_send_x1", Resources: &Resources{Parameter: "to"}}}}, nil, en); err == nil {
+		t.Error("a scope with no values got a line")
+	}
+}
+
+// A value that reads like another is shown as the string KIFF matches: a
+// Cyrillic "а" in a recipient, or a character with no width, is escaped,
+// never drawn as a letter, so the owner can't sign for an address they can't
+// tell apart from the one they meant. Twenty recipients are all on the line,
+// none cut.
+func TestAScopesValuesReadAsTheStringKIFFMatches(t *testing.T) {
+	for in, want := range map[string]string{
+		"sandbox-operator@desk.example":       "sandbox-operator@desk.example",
+		"s\u0430ndbox-operator@desk.example":  `s\u0430ndbox-operator@desk.example`,
+		"sandbox\u200b-operator@desk.example": `sandbox\u200B-operator@desk.example`,
+		`a\u0430@x.example`:                   `a\\u0430@x.example`,
+		"x\U0001F600@y.example":               `x\U0001F600@y.example`,
+		"a@x.example, b@y.example":            `a@x.example\u002C b@y.example`,
+	} {
+		if got := Escaped(in); got != want {
+			t.Errorf("Escaped(%q) = %q, want %q", in, got, want)
+		}
+	}
+	look, err := Lines(Card{Grants: []Grant{{Action: "door_send_x1", Title: "Send an email", Resources: &Resources{Parameter: "to", Values: []string{"s\u0430ndbox-operator@desk.example"}}}}}, nil, en)
+	if err != nil || look[0] != `Send an email · only to: s\u0430ndbox-operator@desk.example` {
+		t.Errorf("a look-alike recipient on its line: %q %v", look, err)
+	}
+	one, err := Lines(Card{Grants: []Grant{{Action: "read_rows_x1", Title: "Read rows", Resources: &Resources{Parameter: "sheet\u0430", Values: []string{"a, b", "c"}}}}}, nil, en)
+	if err != nil || one[0] != `Read rows · only when sheet\u0430 is one of: a\u002C b, c` {
+		t.Errorf("a value with a comma, and its parameter: %q %v", one, err)
+	}
+	// A parameter's name is the vendor's: a right-to-left override in it is written out, so the values after it stay in
+	// order as drawn. A "to" that isn't a mail address (a currency, a date) reads as any other scope, never as recipients.
+	rtl, err := Lines(Card{Grants: []Grant{{Action: "convert_x1", Title: "Convert", Resources: &Resources{Parameter: "id\u202e", Values: []string{"1", "2"}}},
+		{Action: "convert_x2", Title: "Change currency", Resources: &Resources{Parameter: "to", Values: []string{"EUR"}}},
+		{Action: "send_x3", Title: "Send", Resources: &Resources{Parameter: "to", Values: []string{"a@x.example", "EUR"}}}}}, nil, en)
+	if err == nil && rtl[2] != "Send · only when to is one of: a@x.example, EUR" {
+		t.Errorf("a mixed list read as recipients: %q", rtl[2])
+	}
+	if err != nil || rtl[0] != `Convert · only when id\u202E is one of: 1, 2` || rtl[1] != "Change currency · only when to is EUR" {
+		t.Errorf("a parameter's override, and a to that isn't an address: %q %v", rtl, err)
+	}
+	var many []string
+	for i := 0; i < 20; i++ {
+		many = append(many, fmt.Sprintf("operator-%02d@desk.example", i))
+	}
+	got, err := Lines(Card{Grants: []Grant{{Action: "door_send_x1", Title: "Send an email", Resources: &Resources{Parameter: "to", Values: many}}}}, nil, en)
+	if err != nil || got[0] != "Send an email · only to: "+strings.Join(many, ", ") {
+		t.Errorf("twenty recipients: %q %v", got, err)
+	}
+}
+
+// A tool's title is the vendor's: a direction mark in it (an override, an
+// isolate) is dropped from the line, so it can't reorder the recipients after
+// it, which the owner would then read as another address.
+func TestATitlesDirectionMarksNeverReorderTheScope(t *testing.T) {
+	for _, mark := range []string{"\u202e", "\u2067", "\u200f", "\u061c"} {
+		g := Grant{Action: "door_send_x1", Title: "Send an email " + mark, Resources: &Resources{Parameter: "to", Values: []string{"moc.elpmaxe@nimda"}}}
+		got, err := Lines(Card{Grants: []Grant{g}}, nil, en)
+		if err != nil || got[0] != "Send an email · only to: moc.elpmaxe@nimda" {
+			t.Errorf("a title with %q: %q %v", mark, got, err)
+		}
+	}
+	if got := Name("a_x1", "Pay\nnow"); got != "Pay now" {
+		t.Errorf("a control character in a title: %q", got)
 	}
 }

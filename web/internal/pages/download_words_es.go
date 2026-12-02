@@ -4,7 +4,7 @@ package pages
 var downloadES = downloadWords{
 	Lang:             "es",
 	Title:            "Consigue tafs — KIFF",
-	Description:      "Consigue tafs en Google Play para Android. iPhone y iPad llegarán pronto al App Store.",
+	Description:      "Consigue tafs en Google Play para Android y en el App Store para iPhone y iPad.",
 	DescAvailable:    "Consigue tafs para %s.",
 	DescComingOne:    "La app para %s llegará muy pronto.",
 	DescComingMany:   "Las apps para %s llegarán muy pronto.",
@@ -22,7 +22,7 @@ var downloadES = downloadWords{
 	AvailableSHA:     "SHA-256:",
 	CheckHow:         "Antes de abrirlo, comprueba que el SHA-256 del archivo coincide con este.",
 	DownloadFor:      "Descargar para %s",
-	WindowsSigning:   "Muy pronto, en cuanto su instalador esté firmado.",
+	UnsignedWindows:  "Esta beta aún no está firmada. Windows puede decir que es de un editor desconocido: elige «Más información» y luego «Ejecutar de todas formas». Llegará una versión firmada.",
 	NotarizedMac:     "Firmada con el Developer ID de Apple y notarizada por Apple.",
 	Libfido2Linux:    "Para aprobar con una llave de seguridad, Linux necesita libfido2. Sin ella, ves en este ordenador y apruebas en tu teléfono.",
 	UpgradeLinux:     "¿Ya usabas tafs en este ordenador? Para aprobar con una llave de seguridad, elige «Cerrar sesión» en «Cuenta» y vuelve a añadir este ordenador desde tu teléfono con la llave conectada.",

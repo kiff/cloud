@@ -35,7 +35,7 @@ Answer with `POST /v1/me/did-this-happen/{proposal}` `{"answer": "yes" | "no" | 
 on the phone ([Device signatures](/docs/reference-device-signatures)):
 
 - **Yes** keeps the call counted.
-- **No** gives the Card its room back, with Face ID. Nothing is reversed at the app.
+- **No** gives the Card its room back, with your fingerprint or Face ID. Nothing is reversed at the app.
 - **Not sure** keeps it with you for a day and opens Coach on it.
 
 The first Yes or No stands.

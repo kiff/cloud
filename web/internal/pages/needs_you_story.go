@@ -126,26 +126,6 @@ func OpenOfKind(items []apiclient.AttentionItem, kind string) []apiclient.Attent
 	return out
 }
 
-// WithoutCardWarnings drops Card warnings from the attention queue: they
-// are on Needs you › Warnings.
-func WithoutCardWarnings(items []apiclient.AttentionItem) []apiclient.AttentionItem {
-	var out []apiclient.AttentionItem
-	for _, it := range items {
-		if it.Kind != "card_warning" {
-			out = append(out, it)
-		}
-	}
-	return out
-}
-
-// cardWarningsPointer says where the attention queue's Card warnings went.
-func cardWarningsPointer(n int) string {
-	if n == 1 {
-		return "1 open Card warning is in"
-	}
-	return strconv.Itoa(n) + " open Card warnings are in"
-}
-
 // warningTitle names a Card warning in two or three words.
 func warningTitle(reason string) string {
 	if strings.Contains(reason, "is spent") {

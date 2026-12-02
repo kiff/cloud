@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # Checks a tree as it's published (CI runs it on every pull request):
-# gofmt, vet, build and tests in each module, a gitleaks scan of every file,
-# and a grep for what must not be published (account and resource ids,
-# internal hostnames, keys, email addresses).
+# gofmt, vet and build in each module (vet type-checks the tests too), a
+# gitleaks scan of every file, and a grep for what must not be published
+# (account and resource ids, internal hostnames, keys, email addresses).
+# The tests themselves run once, in test.yml, each module with -race and
+# Postgres.
 #
 #   scripts/check.sh <out-dir>
 #
-# Postgres-backed tests run when KIFF_TEST_POSTGRES_URL is set and skip
-# otherwise. gitleaks is pinned and fetched by `go run`; it needs network
+# gitleaks is pinned and fetched by `go run`; it needs network
 # access the first time.
 set -uo pipefail
 
@@ -31,11 +32,10 @@ step() { # label, dir, command...
 }
 unformatted() { local f; f="$(gofmt -l .)"; [[ -z "$f" ]] || { echo "$f"; return 1; }; }
 
-for mod in gateway api web; do
+for mod in contract gateway api web; do
 	step "$mod: gofmt" "$out/$mod" unformatted
 	step "$mod: go vet" "$out/$mod" go vet ./...
 	step "$mod: go build" "$out/$mod" go build ./...
-	step "$mod: go test" "$out/$mod" go test -race -count=1 -timeout 600s ./...
 done
 
 step "gitleaks" "$out" go run "$GITLEAKS" dir --no-banner --redact -v .
@@ -129,6 +129,10 @@ allow_in=(
 	# secrets by the shape of their ARN (arn:aws:secretsmanager:*), not one ARN:
 	# a real ARN carries the account id, which its own rule still catches.
 	"AWS ARN or host|\./scripts/check-deploy-secrets\.sh"
+	# The Mac day's script writes ARNs by their shape (the release role's
+	# principal, Scheduler's EC2 targets) and reads the account id from the
+	# caller: an account id here would still fail its own rule.
+	"AWS ARN or host|\./deploy/cloud-mac/aws\.sh"
 )
 
 # Backups an in-place edit can leave (BSD sed -i -e, .bak, .orig).
@@ -211,12 +215,22 @@ if [[ "$(public_text "$probe" | grep -c "^$probe:")" -ne 4 ]]; then
 	failed+=("public text")
 fi
 rm -f "$probe"
-# A pull request's text (--text, read from stdin): a status line is caught, the standard footer passes.
+# A pull request's text (--text, read from stdin): a status line and a coding session's link are caught, the
+# standard footer passes.
 if printf '%s\n' "Fix the gate" "$(printf 'READ%s → go' Y)" | public_text --text >/dev/null \
+	|| printf '%s\n' "Fix the gate" "$(printf 'https://claude.ai/code/%s_0123abc' session)" | public_text --text >/dev/null \
 	|| ! printf '%s\n' "Fix the gate" "🤖 Generated with [Claude Code](https://claude.com/claude-code)" | public_text --text >/dev/null; then
 	echo "the public-text check read a pull request's text wrongly"
 	failed+=("public text")
 fi
+# --text FILE reads the file, never the tree: a planted name in it is caught, and a third argument is refused.
+probe="$(mktemp)"
+printf '%s\n' "Fix the gate" "$(printf 'as tafs%scloud said' -)" > "$probe"
+if public_text --text "$probe" >/dev/null || public_text --text "$probe" "$probe" >/dev/null 2>&1; then
+	echo "the public-text check didn't read a text file it was given"
+	failed+=("public text")
+fi
+rm -f "$probe"
 public_text || failed+=("public text")
 
 if [[ ${#failed[@]} -gt 0 ]]; then

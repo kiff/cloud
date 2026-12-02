@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/kiff/cloud/api/internal/purchase"
 	"io"
 	"log/slog"
 	"net/http"
@@ -31,6 +32,7 @@ type MeHandler struct {
 	logger     *slog.Logger
 	governance GovernanceReader
 	devices    auth.DeviceStore
+	purchases  PurchaseAvailability
 }
 
 // GovernanceReader reads an account's governance policy (membership.Store
@@ -50,6 +52,12 @@ func WithMeGovernance(g GovernanceReader) MeOption {
 // WithMeDevices lets /v1/me say which device a device's session belongs to
 // and its platform (device_id, device_platform), read from KIFF's own
 // device record for the verified session, never from the request.
+// WithMePurchases has /v1/me say whether the account may have Cards that
+// buy, in KIFF's words for why not, for the apps to draw as sent.
+func WithMePurchases(available PurchaseAvailability) MeOption {
+	return func(h *MeHandler) { h.purchases = available }
+}
+
 func WithMeDevices(d auth.DeviceStore) MeOption {
 	return func(h *MeHandler) { h.devices = d }
 }
@@ -280,6 +288,16 @@ type MeResponse struct {
 	// ChatApprovals is whether a held call is also offered in the agent's
 	// chat: the owner's choice, else on for a personal account.
 	ChatApprovals bool `json:"chat_approvals"`
+	// Purchases says whether the account may have Cards that buy, and,
+	// when not, KIFF's words for why, which the apps draw as sent (no
+	// button to set one up). Absent when KIFF doesn't serve purchases.
+	Purchases *MePurchases `json:"purchases,omitempty"`
+}
+
+// MePurchases is /v1/me's purchases: available, or words saying why not.
+type MePurchases struct {
+	Available bool   `json:"available"`
+	Words     string `json:"words,omitempty"`
 }
 
 func (h *MeHandler) get(w http.ResponseWriter, r *http.Request) {
@@ -345,7 +363,21 @@ func (h *MeHandler) get(w http.ResponseWriter, r *http.Request) {
 		AccountKind:          string(tenant.AccountKindFor(t)),
 		ChatApprovals:        tenant.ChatApprovalsFor(t),
 		TimeZone:             tenant.TimeZoneFor(t),
+		Purchases:            h.purchasesOf(r, id.Tenant),
 	})
+}
+
+// purchasesOf is whether the account may have Cards that buy. A read that
+// fails says not available, never available.
+func (h *MeHandler) purchasesOf(r *http.Request, tenant string) *MePurchases {
+	if h.purchases == nil {
+		return nil
+	}
+	a, err := h.purchases(r.Context(), tenant)
+	if err != nil {
+		a = purchase.Availability{Why: purchase.WhyOff}
+	}
+	return &MePurchases{Available: a.Available, Words: purchase.AvailabilityWords(a, r.Header.Get("Accept-Language"))}
 }
 
 // accountName is the account's name for people. When the account

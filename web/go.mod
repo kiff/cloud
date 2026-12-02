@@ -15,5 +15,8 @@ require (
 
 require (
 	github.com/go-jose/go-jose/v3 v3.0.5 // indirect
+	github.com/kiff/cloud/contract v0.0.0
 	golang.org/x/crypto v0.58.0 // indirect
 )
+
+replace github.com/kiff/cloud/contract => ../contract

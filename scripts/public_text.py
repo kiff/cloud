@@ -1,11 +1,12 @@
 """This repository is public, the whole of it: its code, docs and tests say each rule as itself, never where it came from.
 
-So no planning thread, no PM, no dated rule, and no team's own name for its working lanes. Those names are matched by the
+So no planning thread, no PM, no dated rule, no team's own name for its working lanes, and no coding session's link. Those names are matched by the
 first 16 hex digits of their SHA-256, so this file doesn't spell them out either. To add one:
 printf %s NAME | sha256sum | cut -c1-16.
 
 Run from the repository's root: `python3 scripts/public_text.py [paths...]` (scripts/check.sh runs it on the tree), or
-`--text` to check stdin: a pull request's title, body or review.
+`--text` to check stdin, or `--text FILE` to check that file: a pull request's title, body or review. Anything else after
+`--text` is refused, so a text is never passed over by being taken for a path.
 """
 import hashlib, re, subprocess, sys
 
@@ -14,6 +15,7 @@ NAMES = set("""
 be896ac583d76627 afb42e3f1a4bce7e d419916f176e52d3 bd184cdc7aea9ef8 ab63a9b276c86bec
 2ad06b22b301f873 3c00d0a9d4c2eb08 4a25962615e31ac6
 d184eb5cf606a3eb d1cac6ef5a9ddbd1 a74b534355e685fc ea0edce134693c74 cb722454717333e5 6ce2da740ecd217f
+21f4f8f2bc86bc89 6661e32e60209123 f7e70b38b6f58885 fd4341df4c430ac6
 """.split())
 # Logins, the owner's included: named only where GitHub reads them.
 LOGINS = set("""
@@ -29,6 +31,8 @@ SAID = re.compile(
     rf"|\bowner(?:'s|,) [0-9]{{1,2}} {MONTH}\b"
     # A status line's own words: a hand-off (the all-caps word with an arrow) or a board's line.
     r"|\bREADY\s*(?:→|->)|\bBOARD:"
+    # A coding session's own link: private, and it names the session that wrote the change.
+    r"|claude\.ai/code/session_"
 )
 WORD = re.compile(r"(?<![\w-])[a-z0-9]+(?:-[a-z0-9]+)*(?![\w-])")
 SKIP = {"scripts/check.sh", "scripts/public_text.py", "web/internal/handlers/skills_test.go"}
@@ -41,11 +45,14 @@ def named(path, line):
         or (h in LOGINS and path != OWNERS)), None)
 
 
-if sys.argv[1:] == ["--text"]:
-    # A pull request's title, body or review, on stdin (.github/workflows/public-text-pr.yml).
-    found = [f"line {n}: {line.strip()[:160]}" for n, line in enumerate(sys.stdin.read().splitlines(), 1) if named("", line)]
+if sys.argv[1:2] == ["--text"]:
+    # A pull request's title, body or review, on stdin (.github/workflows/public-text-pr.yml), or in one file.
+    if len(sys.argv) > 3:
+        sys.exit("--text takes stdin or one file, nothing more")
+    text = open(sys.argv[2], encoding="utf-8").read() if len(sys.argv) == 3 else sys.stdin.read()
+    found = [f"line {n}: {line.strip()[:160]}" for n, line in enumerate(text.splitlines(), 1) if named("", line)]
     if found:
-        print("This pull request's text names a thread, a lane, the PM or a dated rule; say what changed and why:")
+        print("This pull request's text names a thread, a lane, the PM, a dated rule or a coding session's link; say what changed and why:")
         print("\n".join(found))
         sys.exit(1)
     print("clean")

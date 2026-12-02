@@ -15,6 +15,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/kiff/cloud/contract"
+
 	"github.com/kiff/cloud/gateway/internal/requestlog"
 )
 
@@ -158,6 +160,16 @@ type Decision struct {
 	// allowed once, on the allowed decision that sends it: sent to the tool
 	// beside the call (gateway.SealedReleaseHeader), never logged or kept.
 	SealedRelease json.RawMessage `json:"sealed_release"`
+	// Purchase names the case a pay's decision opened or decided (Thune):
+	// on an allowed pay, the case the gateway then executes.
+	Purchase *PurchaseRef `json:"purchase,omitempty"`
+}
+
+// PurchaseRef is a purchase case's version and digest.
+type PurchaseRef struct {
+	CaseID  string `json:"case_id"`
+	Version int    `json:"version"`
+	Digest  string `json:"digest"`
 }
 
 // PermitRequest asks apps/api for the call's execution permit: the
@@ -175,11 +187,7 @@ type PermitRequest struct {
 
 // Pin is one value a relay sets in the vendor's body: Value at Path, or,
 // for a Marker, the permit's op.
-type Pin struct {
-	Path   string `json:"path"`
-	Value  any    `json:"value,omitempty"`
-	Marker bool   `json:"marker,omitempty"`
-}
+type Pin = contract.Pin
 
 // Proposal is a decide request for one tool call.
 type Proposal struct {
@@ -414,6 +422,10 @@ type Card struct {
 	Environment string `json:"environment,omitempty"`
 	// Title is the Card's name for people, when it has one.
 	Title string `json:"title,omitempty"`
+	// Lines are the Card as its owner signed it, in KIFF's own words: what
+	// it opens, its purchase rule, its totals. Its limits alone don't say
+	// all of it (a purchase rule isn't a limit).
+	Lines []string `json:"lines,omitempty"`
 }
 
 // CardGrant is an action a Card allows, with its per-call limits.

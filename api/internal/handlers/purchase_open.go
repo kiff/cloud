@@ -10,6 +10,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 
@@ -17,6 +18,7 @@ import (
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/permit"
 	"github.com/kiff/cloud/api/internal/purchase"
+	"github.com/kiff/cloud/api/internal/switches"
 	"github.com/kiff/cloud/api/internal/words"
 	kiffproposal "github.com/kiff/kiff/pkg/kiff/proposal"
 )
@@ -31,8 +33,13 @@ import (
 // the case (purchase: {case_id, version, digest}), so the card and the token
 // planque then asks for bind that exact case.
 
-// planqueCheckoutLabel is what planque signs a checkout block under.
-const planqueCheckoutLabel = purchase.CheckoutLabel
+// planqueCheckoutLabel is what planque signs a checkout block under, and
+// planqueCheckoutLabelV2 the block that carries its own amount in minor
+// units, its expiry and a nonce.
+const (
+	planqueCheckoutLabel   = purchase.CheckoutLabel
+	planqueCheckoutLabelV2 = purchase.CheckoutLabelV2
+)
 
 // PurchaseOpener is the purchase store as a pay's decision uses it.
 type PurchaseOpener interface {
@@ -40,6 +47,15 @@ type PurchaseOpener interface {
 	Decide(ctx context.Context, tenant, caseID string, version int, digest string, d purchase.Decision) error
 	Hold(ctx context.Context, tenant, caseID string, version int, exceptionID string) error
 	Latest(ctx context.Context, tenant, caseID string) (purchase.Row, error)
+	// OverCard says whether a case is over its Card's own limits
+	// (purchase.ErrOverCard), and Refuse ends it then: no decision would let
+	// it through, so it is never held for one.
+	OverCard(ctx context.Context, c purchase.Case, l purchase.Limits) error
+	Refuse(ctx context.Context, tenant, caseID string, version int, digest string) error
+	KeepOpening(ctx context.Context, tenant, caseID string, version int, checkout json.RawMessage, page purchase.PayPage) error
+	// TakeNonce takes a v2 block's nonce for the pay op at its release;
+	// another op's is purchase.ErrNonceTaken.
+	TakeNonce(ctx context.Context, tenant, nonce, op string) error
 }
 
 // PurchaseRules finds the Card a pay buys under: the Card in force that
@@ -56,7 +72,32 @@ type purchaseOpening struct {
 	// cardFill lets a case pay by card fill: only while the issuer is in
 	// test mode, since a card number then reaches a worker's browser.
 	cardFill bool
-	verify   func(json.RawMessage, string) bool
+	// verify reports whether sig is planque's signature over block under
+	// label.
+	verify func(label string, block json.RawMessage, sig string) bool
+	// v2Only refuses a v1 block: once planque signs v2, a pay is counted only
+	// by a block that carries its own amount, expiry and nonce.
+	v2Only bool
+	// switches is the kill switches: with purchases switched off, no purchase
+	// starts. Nil: no switches (tests, no database).
+	switches *switches.Reader
+	// available says whether the account may have Cards that buy (its
+	// business's country, as the issuer verified it). Nil: not checked.
+	available PurchaseAvailability
+	// tenants are the accounts purchases are on for (purchase.Scope);
+	// any other account's pay is decided as with purchases off.
+	tenants purchase.Tenants
+}
+
+// WithProposalsPurchaseTenants narrows purchases to tenants (a test phase on
+// one test account): every other account's pay is decided as with purchases
+// off. Empty changes nothing.
+func WithProposalsPurchaseTenants(tenants purchase.Tenants) ProposalsOption {
+	return func(h *ProposalsHandler) {
+		if h.purchaseOpening != nil {
+			h.purchaseOpening.tenants = tenants
+		}
+	}
 }
 
 // WithProposalsPurchaseOpening turns on opening a purchase case from each
@@ -66,6 +107,49 @@ func WithProposalsPurchaseOpening(cases PurchaseOpener, rules PurchaseRules, car
 	return func(h *ProposalsHandler) {
 		if cases != nil && rules != nil {
 			h.purchaseOpening = &purchaseOpening{cases: cases, rules: rules, cardFill: cardFill, verify: verifyPlanqueCheckout}
+		}
+	}
+}
+
+// WithProposalsSwitches gives purchase opening the kill switches: with
+// purchases switched off (or unread), no purchase starts.
+func WithProposalsSwitches(r *switches.Reader) ProposalsOption {
+	return func(h *ProposalsHandler) {
+		h.switches = r
+		if h.purchaseOpening != nil {
+			h.purchaseOpening.switches = r
+		}
+	}
+}
+
+// purchasesPaused says purchases are switched off, or the switches unread:
+// no case's card is made and no pay is sent while they are.
+func (h *ProposalsHandler) purchasesPaused(ctx context.Context) bool {
+	return h.switches != nil && !h.switches.On(ctx, switches.Purchases)
+}
+
+// PurchaseAvailability says whether an account may have Cards that buy:
+// purchases on for it, and its business's country one they're offered in
+// (purchase.Store.Availability).
+type PurchaseAvailability func(ctx context.Context, tenant string) (purchase.Availability, error)
+
+// WithProposalsPurchaseCountry refuses a pay's purchase, before its case is
+// opened, for an account Cards that buy aren't available to.
+func WithProposalsPurchaseCountry(available PurchaseAvailability) ProposalsOption {
+	return func(h *ProposalsHandler) {
+		if h.purchaseOpening != nil {
+			h.purchaseOpening.available = available
+		}
+	}
+}
+
+// WithProposalsCheckoutV2Only refuses a checkout block planque signed as
+// v1 (KIFF_CHECKOUT_V2_ONLY): on once planque answers every describe with
+// v2. Before WithProposalsPurchaseOpening, it does nothing.
+func WithProposalsCheckoutV2Only(on bool) ProposalsOption {
+	return func(h *ProposalsHandler) {
+		if h.purchaseOpening != nil {
+			h.purchaseOpening.v2Only = on
 		}
 	}
 }
@@ -85,8 +169,30 @@ type purchaseRef struct {
 
 const (
 	reasonPurchaseCheckout = "purchase_checkout"
-	reasonPurchaseNoRule   = "purchase_no_rule"
-	reasonPurchaseCase     = "purchase_case"
+	// reasonPurchaseTotalChanged: the checkout's total isn't the one its
+	// case was opened (and approved) with, so nothing is bought; a client
+	// shows the new total by this code, never by the words.
+	reasonPurchaseTotalChanged = "purchase_total_changed"
+	reasonPurchaseNoRule       = "purchase_no_rule"
+	// reasonPurchaseCountry: Cards that buy aren't available to the
+	// business (purchase.Availability): its country, or none known yet.
+	reasonPurchaseCountry = "purchase_country"
+	// reasonPurchaseDelivery: the page's shipping address isn't the Card's
+	// saved one, or its fields disagree; nothing was bought.
+	reasonPurchaseDelivery = "purchase_delivery"
+	// reasonPurchaseDeliveryUnread: no whole address read from the page's
+	// shipping fields (text only, or none); nothing was bought.
+	reasonPurchaseDeliveryUnread = "purchase_delivery_unread"
+	// reasonPurchaseDeliveryUnset: the Card that buys has no delivery
+	// address, so it buys nothing that ships.
+	reasonPurchaseDeliveryUnset = "purchase_delivery_unset"
+	// reasonPurchasesPaused: an operator switched purchases off (a kill
+	// switch, no deploy); nothing was bought.
+	reasonPurchasesPaused = "purchases_paused"
+	reasonPurchaseCase    = "purchase_case"
+	// reasonPurchaseOverCard: over a limit of the Card itself, so nothing is
+	// bought and nothing is held: the owner widens the Card to allow it.
+	reasonPurchaseOverCard = "purchase_over_card"
 )
 
 // isPay says the permit request is a relay's pay (browse_pay), not its
@@ -96,7 +202,13 @@ const (
 // the gateway's "tc-<hex>", so a taf can't name a pay as a describe; no
 // argument is read, since each relay names its operation argument its way.
 func isPay(req *permit.Request, proposalID string) bool {
-	return req != nil && req.Tool == purchase.ToolBrowsePay && !strings.HasSuffix(proposalID, ":describe")
+	if req == nil || req.Tool != purchase.ToolBrowsePay || strings.HasSuffix(proposalID, ":describe") {
+		return false
+	}
+	// A pay that carries a purchase executes a case already decided: its
+	// permit is checked against that case (permitGate), never opened anew.
+	_, executes := purchaseArgOf(req.Arguments)
+	return !executes
 }
 
 // relayGrant is the planque account and grant a relay's audience names:
@@ -113,6 +225,29 @@ func relayGrant(audience string) (tenant, grant string) {
 		return "", ""
 	}
 	return parts[len(parts)-2], parts[len(parts)-1]
+}
+
+// The pins a v2 pay's permit carries: the case's total in minor units, as a
+// decimal string, and its currency.
+const (
+	pinCheckoutTotal    = "checkout_total_minor"
+	pinCheckoutCurrency = "checkout_currency"
+)
+
+// pinsAmount says pins carry exactly total and currency, each once.
+func pinsAmount(pins []permit.Pin, total int64, currency string) bool {
+	got := map[string]string{}
+	for _, p := range pins {
+		if p.Path != pinCheckoutTotal && p.Path != pinCheckoutCurrency {
+			continue
+		}
+		v, ok := p.Value.(string)
+		if _, twice := got[p.Path]; twice || !ok || p.Marker {
+			return false
+		}
+		got[p.Path] = v
+	}
+	return got[pinCheckoutTotal] == strconv.FormatInt(total, 10) && got[pinCheckoutCurrency] == currency
 }
 
 // samePage says the pay's own url and ref are the block's: the case binds
@@ -134,7 +269,12 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 		h.recordRejection(ctx, id, prop, outcomeBlocked, []string{reason})
 		return nil, proposalResponse{ProposalID: prop.ID, Outcome: string(outcomeBlocked), Reasons: []string{reason}, Message: msg}, true
 	}
-	b, why := checkoutBlockOf(block, po.verify)
+	// Purchases switched off, or the switches unread: none starts. Off is the
+	// safe side.
+	if po.switches != nil && !po.switches.On(ctx, switches.Purchases) {
+		return refuse(reasonPurchasesPaused, "purchases are paused right now; nothing was bought")
+	}
+	b, why := checkoutBlockOf(block, po.verify, po.v2Only)
 	if why == "" {
 		if err := b.Check(id.Tenant, prop.ID, time.Now()); err != nil {
 			why = err.Error()
@@ -151,6 +291,17 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 	if read.Path == "card_fill" && !po.cardFill {
 		return refuse(reasonPurchaseCheckout, "this shop takes no token, and paying by card fill is for test mode only; nothing was bought")
 	}
+	// Only for a business Cards that buy are offered to (its country, as the
+	// issuer verified it): before any case or card, whatever the Card says.
+	if po.available != nil {
+		a, err := po.available(ctx, id.Tenant)
+		if err != nil {
+			return refuse(reasonPurchaseCase, "KIFF couldn't read where this business is; nothing was bought")
+		}
+		if !a.Available {
+			return refuse(reasonPurchaseCountry, strings.TrimSuffix(purchase.AvailabilityWords(a, "en"), ".")+"; nothing was bought")
+		}
+	}
 	card, revision, rule, ok, err := po.rules.PurchaseRule(ctx, id.Tenant, prop.ActorID, prop.ActionName, read.Currency)
 	if err != nil {
 		return refuse(reasonPurchaseCase, "KIFF couldn't read the Card this purchase is under; nothing was bought")
@@ -158,6 +309,23 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 	if !ok {
 		return refuse(reasonPurchaseNoRule, "no Card in force lets this agent buy in "+read.Currency+"; nothing was bought")
 	}
+	// Where the goods go is the owner's, signed on the Card: the page's
+	// shipping fields must be that address, and the case carries the Card's,
+	// never the page's (design/delivery-address.md).
+	if rule.DeliverTo == nil {
+		return refuse(reasonPurchaseDeliveryUnset, "This Card has no delivery address: add one to the Card; nothing was bought")
+	}
+	saved := purchase.Address{Name: rule.DeliverTo.Name, Line1: rule.DeliverTo.Line1, Line2: rule.DeliverTo.Line2, PostalCode: rule.DeliverTo.PostalCode,
+		City: rule.DeliverTo.City, Region: rule.DeliverTo.Region, Country: rule.DeliverTo.Country}
+	switch {
+	case read.DeliveryConflict:
+		return refuse(reasonPurchaseDelivery, "The shop wants to deliver somewhere other than your saved address; nothing was bought")
+	case !purchase.DeliveryRead(read.Delivery):
+		return refuse(reasonPurchaseDeliveryUnread, "tafs can't confirm the delivery address on this page; nothing was bought")
+	case !purchase.SameDelivery(saved, read.Delivery):
+		return refuse(reasonPurchaseDelivery, "The shop wants to deliver somewhere other than your saved address; nothing was bought")
+	}
+	read.Delivery = saved
 	cr := purchase.CardRule{Card: purchase.CardRef{ID: card.ID, Version: revision}, Mode: rule.Mode, Categories: rule.Categories}
 	if rule.PriceRule != nil {
 		cr.PriceRule = &purchase.PriceRule{UpTo: rule.PriceRule.UpTo, For: rule.PriceRule.For}
@@ -175,18 +343,82 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 		h.logger.ErrorContext(ctx, "proposals: purchase case not opened", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
 		return refuse(reasonPurchaseCase, "KIFF couldn't open this purchase's case; nothing was bought")
 	}
+	// A v2 pay's permit carries the amount it pays, signed with it, so the
+	// relay checks the page against the amount KIFF releases, never against
+	// its own latest read: the gateway pins it from the block, and it must be
+	// the case's, as opened. A later read of a case already opened must show
+	// that same total: a price that moved since is no release.
+	if b.V == planqueCheckoutLabelV2 {
+		if c.Price.Total != row.Case.Price.Total || c.Currency != row.Case.Currency {
+			return refuse(reasonPurchaseTotalChanged, "the checkout's total isn't the one this purchase was opened with; nothing was bought")
+		}
+		if !pinsAmount(pay.Pins, row.Case.Price.Total, row.Case.Currency) {
+			return refuse(reasonPurchaseCheckout, "a pay's permit carries the checkout's total and currency, and this one doesn't, or not this checkout's; nothing was bought")
+		}
+	}
+	// The checkout planque signed, the relay it came through and the pay's
+	// page are kept with the case: the case's pay is minted from them alone
+	// (purchase.PayCall), never from a call.
+	checkout, err := purchase.CheckoutOf(b)
+	if err == nil {
+		err = po.cases.KeepOpening(ctx, id.Tenant, row.Case.CaseID, row.Case.Version, checkout,
+			purchase.PayPage{Audience: pay.Audience, URL: b.URL, Ref: b.Ref})
+	}
+	if err != nil {
+		h.logger.ErrorContext(ctx, "proposals: purchase checkout not kept", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
+		return refuse(reasonPurchaseCase, "KIFF couldn't open this purchase's case; nothing was bought")
+	}
 	o := &openedCase{row: row}
+	// A v2 block's nonce is taken when its pay is released, never when it's
+	// held, so the owner's own approval is no replay: this pay may show it
+	// again, another pay never.
+	released := func() (*openedCase, proposalResponse, bool) {
+		if b.V != planqueCheckoutLabelV2 {
+			return nil, proposalResponse{}, false
+		}
+		switch err := po.cases.TakeNonce(ctx, id.Tenant, b.Nonce, prop.ID); {
+		case errors.Is(err, purchase.ErrNonceTaken):
+			return refuse(reasonPurchaseCheckout, "KIFF opens a purchase only from planque's signed read of its checkout, and another pay already used this one; nothing was bought")
+		case err != nil:
+			h.logger.ErrorContext(ctx, "proposals: checkout nonce not taken", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
+			return refuse(reasonPurchaseCase, "KIFF couldn't check this checkout's read was used once; nothing was bought")
+		}
+		return nil, proposalResponse{}, false
+	}
 	switch row.State {
 	case purchase.StateApproved, purchase.StateExecuting:
 		// Decided already: a retry of the same pay.
+		if out, refusal, stop := released(); stop {
+			return out, refusal, stop
+		}
 		o.decided = true
 		return o, proposalResponse{}, false
 	case purchase.StateHeld:
 	default:
 		return refuse(reasonPurchaseCase, "this purchase's case has ended ("+row.State+"); a new checkout is a new purchase")
 	}
+	// The Card is the ceiling in every mode: a purchase over one of its own
+	// limits is refused now and its case ended, never held for an approval
+	// that couldn't let it through.
+	limits := purchase.LimitsFrom(rule.PerPurchase, rule.PerDay, rule.PerHour, rule.PerDayCount, rule.Categories).In(card.Location)
+	overCard := func(err error) (*openedCase, proposalResponse, bool) {
+		if rerr := po.cases.Refuse(ctx, id.Tenant, row.Case.CaseID, row.Case.Version, row.Digest); rerr != nil && !errors.Is(rerr, purchase.ErrNotHeld) {
+			h.logger.ErrorContext(ctx, "proposals: purchase over its Card not ended", slog.String("tenant", id.Tenant), slog.String("err", rerr.Error()))
+		}
+		return refuse(reasonPurchaseOverCard, strings.TrimPrefix(err.Error(), purchase.ErrOverCard.Error()+": ")+
+			"; nothing was bought. Tell the owner: only widening the Card allows it, and an approval can't.")
+	}
+	switch err := po.cases.OverCard(ctx, row.Case, limits); {
+	case errors.Is(err, purchase.ErrOverCard):
+		return overCard(err)
+	case err != nil:
+		h.logger.ErrorContext(ctx, "proposals: purchase not checked against its Card", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
+		return refuse(reasonPurchaseCase, "KIFF couldn't check this purchase against its Card; nothing was bought")
+	}
 	if rule.Mode == mandate.PurchaseWithinLimits {
-		limits := purchase.LimitsFrom(rule.PerPurchase, rule.PerDay, rule.PerHour, rule.PerDayCount, rule.Categories).In(card.Location)
+		if out, refusal, stop := released(); stop {
+			return out, refusal, stop
+		}
 		err := po.cases.Decide(ctx, id.Tenant, row.Case.CaseID, row.Case.Version, row.Digest,
 			purchase.Decision{By: purchase.ByCardLimits, Card: row.Case.Card, Limits: limits})
 		switch {
@@ -195,8 +427,12 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 			if r, lerr := po.cases.Latest(ctx, id.Tenant, row.Case.CaseID); lerr == nil {
 				o.row = r
 			}
+		case errors.Is(err, purchase.ErrOverCard):
+			// Another purchase took the Card's room or count since the check.
+			return overCard(err)
 		case errors.Is(err, purchase.ErrOutsideLimits), errors.Is(err, purchase.ErrRoomTaken):
-			// Outside the limits, or their room just taken: the owner's.
+			// A paused Card or a category it doesn't open, or the room just
+			// taken: the owner's.
 		default:
 			h.logger.ErrorContext(ctx, "proposals: purchase not decided within limits", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
 			return refuse(reasonPurchaseCase, "KIFF couldn't decide this purchase; nothing was bought")
@@ -230,7 +466,7 @@ func (h *ProposalsHandler) afterPurchase(ctx context.Context, tenant string, o *
 
 // checkoutBlockOf reads a signed checkout block: {block, sig}, planque's
 // signature over it under its checkout label, and its fields, each once.
-func checkoutBlockOf(raw json.RawMessage, verify func(json.RawMessage, string) bool) (purchase.CheckoutBlock, string) {
+func checkoutBlockOf(raw json.RawMessage, verify func(string, json.RawMessage, string) bool, v2Only bool) (purchase.CheckoutBlock, string) {
 	if len(raw) == 0 || len(raw) > maxBrowserBlock {
 		return purchase.CheckoutBlock{}, "no block, or one over 8 KiB"
 	}
@@ -242,7 +478,19 @@ func checkoutBlockOf(raw json.RawMessage, verify func(json.RawMessage, string) b
 		return purchase.CheckoutBlock{}, "a block travels as {block, sig}"
 	}
 	// The signature first: no field is read from a block planque didn't sign.
-	if !verify(s.Block, s.Sig) {
+	// v2 or, until planque signs only v2, v1: the block then says the label
+	// it was signed under, so neither passes for the other.
+	label := ""
+	for _, l := range []string{planqueCheckoutLabelV2, planqueCheckoutLabel} {
+		if l == planqueCheckoutLabel && v2Only {
+			continue
+		}
+		if verify(l, s.Block, s.Sig) {
+			label = l
+			break
+		}
+	}
+	if label == "" {
 		return purchase.CheckoutBlock{}, "the block isn't signed by planque as a checkout"
 	}
 	if !plainKeys(s.Block) {
@@ -251,15 +499,15 @@ func checkoutBlockOf(raw json.RawMessage, verify func(json.RawMessage, string) b
 	var b purchase.CheckoutBlock
 	dec := json.NewDecoder(bytes.NewReader(s.Block))
 	dec.DisallowUnknownFields()
-	if dec.Decode(&b) != nil {
-		return purchase.CheckoutBlock{}, "the block isn't " + planqueCheckoutLabel
+	if dec.Decode(&b) != nil || b.V != label {
+		return purchase.CheckoutBlock{}, "the block isn't " + label
 	}
 	return b, ""
 }
 
 // verifyPlanqueCheckout reports whether sig is planque's step key's
 // signature over JCS(block) under its checkout label.
-func verifyPlanqueCheckout(block json.RawMessage, sig string) bool {
+func verifyPlanqueCheckout(label string, block json.RawMessage, sig string) bool {
 	der, err := base64.RawURLEncoding.DecodeString(planqueStepKey)
 	if err != nil {
 		return false
@@ -272,5 +520,5 @@ func verifyPlanqueCheckout(block json.RawMessage, sig string) bool {
 	if !ok || k.Curve.Params().Name != "P-256" {
 		return false
 	}
-	return verifyLabel(k, planqueCheckoutLabel, block, sig)
+	return verifyLabel(k, label, block, sig)
 }

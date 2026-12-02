@@ -254,7 +254,7 @@ func trialDraft(ctx context.Context, drafts agentdrafts.Store, now time.Time, id
 		if err := json.Unmarshal(c, &body); err != nil {
 			return nil, nil, "trial_draft_invalid", "this version's draft can't be read."
 		}
-		m, err := body.draftMandate(id.Tenant)
+		m, err := draftMandate(body, id.Tenant)
 		if err != nil || m.Subject != id.AgentID || len(m.HolderList()) != 1 {
 			return nil, nil, "trial_draft_invalid", "a Card in this version's draft isn't held by this agent alone."
 		}

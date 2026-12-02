@@ -21,12 +21,57 @@ func shownCard(shown map[string]any) cardwords.Card {
 		for _, p := range jsonObjects(g["per_action_max"]) {
 			gr.PerAction = append(gr.PerAction, cardwords.PerAction{Quantity: jsonStr(p["quantity"]), Max: jsonInt(p["max"]), Unit: jsonStr(p["unit"]), Scale: int(jsonInt(p["scale"]))})
 		}
+		for _, o := range jsonObjects(g["opens"]) {
+			gr.Opens = append(gr.Opens, cardwords.Opening{Class: jsonStr(o["class"]), Argument: jsonStr(o["argument"]), Value: jsonStr(o["value"])})
+		}
+		gr.Purchase = shownPurchase(g["purchase"])
+		if r, ok := g["resources"].(map[string]any); ok {
+			gr.Resources = &cardwords.Resources{Parameter: jsonStr(r["parameter"]), Values: jsonStrings(r["values"])}
+		}
 		c.Grants = append(c.Grants, gr)
 	}
 	for _, a := range jsonObjects(shown["aggregates"]) {
 		c.Aggregates = append(c.Aggregates, cardwords.Aggregate{Quantity: jsonStr(a["quantity"]), Limit: jsonInt(a["limit"]), Window: jsonStr(a["window"]), Unit: jsonStr(a["unit"]), Scale: int(jsonInt(a["scale"])), Per: jsonStr(a["per"])})
 	}
 	return c
+}
+
+// shownPurchase is a grant's purchase rule as shown (a Card body's or
+// mandateView's, the same keys), for its line; nil when it has none.
+func shownPurchase(v any) *cardwords.Purchase {
+	p, ok := v.(map[string]any)
+	if !ok {
+		b, err := json.Marshal(v)
+		if err != nil || json.Unmarshal(b, &p) != nil || p == nil {
+			return nil
+		}
+	}
+	out := &cardwords.Purchase{Mode: jsonStr(p["mode"]), Currency: jsonStr(p["currency"]), PerPurchase: jsonInt(p["per_purchase"]),
+		PerDay: jsonInt(p["per_day"]), PerHour: jsonInt(p["purchases_per_hour"]), PerDayCount: jsonInt(p["purchases_per_day"])}
+	out.Categories = jsonStrings(p["categories"])
+	if r, ok := p["price_rule"].(map[string]any); ok {
+		out.PriceUpTo, out.PriceFor = jsonInt(r["up_to"]), jsonStrings(r["for"])
+	}
+	if a, ok := p["deliver_to"].(map[string]any); ok {
+		out.DeliverTo = cardwords.AddressLine(jsonStr(a["name"]), jsonStr(a["line1"]), jsonStr(a["line2"]), jsonStr(a["postal_code"]),
+			jsonStr(a["city"]), jsonStr(a["region"]), jsonStr(a["country"]))
+	}
+	return out
+}
+
+func jsonStrings(v any) []string {
+	var out []string
+	switch xs := v.(type) {
+	case []any:
+		for _, x := range xs {
+			if s, ok := x.(string); ok {
+				out = append(out, s)
+			}
+		}
+	case []string:
+		out = append(out, xs...)
+	}
+	return out
 }
 
 // withLines puts "lines" on each shown Card, and on the terms it revises
@@ -49,6 +94,24 @@ func withLines(cards []map[string]any, w *words.Words) {
 		if cur, ok := c["current"].(map[string]any); ok {
 			withOwnLines(cur, w)
 		}
+	}
+}
+
+// withInForceLines puts "lines" on a Card in force (mandateView), read as
+// its JSON reads, the way a draft's Card is: the view holds typed values, and
+// the words read the shape the owner's apps receive.
+func withInForceLines(v map[string]any, w *words.Words) {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return
+	}
+	var shown map[string]any
+	if json.Unmarshal(b, &shown) != nil {
+		return
+	}
+	withOwnLines(shown, w)
+	if lines, ok := shown["lines"]; ok {
+		v["lines"] = lines
 	}
 }
 
@@ -89,4 +152,27 @@ func jsonInt(v any) int64 {
 		}
 	}
 	return 0
+}
+
+// wordCard words a Card: cardwords.Lines, a variable only so a test can make
+// a Card KIFF's validation lets through unwordable, and see the draft refused.
+var wordCard = cardwords.Lines
+
+// unworded is why a Card as submitted can't be worded in one of KIFF's
+// languages ("KIFF has no words in de for …"), or "" when every language
+// words it. Each language is tried, not only the draft's: the owner may read
+// the Card in another.
+func unworded(card json.RawMessage) string {
+	var shown map[string]any
+	// A lock fails closed: a Card it can't read is one no owner could read either.
+	if err := json.Unmarshal(card, &shown); err != nil || shown == nil {
+		return "KIFF can't read this Card to word it, so no owner could read it before signing"
+	}
+	c := shownCard(shown)
+	for _, l := range words.All {
+		if _, err := wordCard(c, cardwords.Alike(c.Grants), words.Of(l)); err != nil {
+			return "KIFF can't word this Card in " + string(l) + ", so no owner could read it before signing: " + err.Error()
+		}
+	}
+	return ""
 }
