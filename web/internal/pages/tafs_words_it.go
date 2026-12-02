@@ -60,7 +60,7 @@ var tafsIT = tafsWords{
 	Price: tafsScreen{Big: "Parti in piccolo. Sali quando hai più lavoro.",
 		Small: "%s al mese per iniziare, con %s crediti, IVA inclusa. Funziona con %s.", Idx: "Quanto costa",
 		Ring: "i crediti non scadono mai · nessuna sorpresa in fattura ·", Stickers: []string{"Ricarica", "da %s", "Uso intenso", "~160 € / mese"}},
-	Get: tafsScreen{Big: "Già su Google Play.", Small: "Android: su Google Play in 108 paesi e regioni.", Giant: "scaricala.", Idx: "Scaricala",
+	Get: tafsScreen{Big: "Già su Google Play e App Store.", Small: "Android: su Google Play in 108 paesi e regioni. iPhone e iPad: sull'App Store.", Giant: "scaricala.", Idx: "Scaricala",
 		Stickers: []string{"Disponibile su", "Google Play e App Store", "Crediamo nel codice aperto. Leggilo su GitHub.", "Per il tuo computer: macOS, Windows e Linux →"}},
 
 	Tagline: "Le regole sotto tafs. Ospitato nell'UE.", Legal: "Note legali",
