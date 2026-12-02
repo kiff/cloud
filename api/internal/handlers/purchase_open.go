@@ -177,6 +177,15 @@ const (
 	// reasonPurchaseCountry: Cards that buy aren't available to the
 	// business (purchase.Availability): its country, or none known yet.
 	reasonPurchaseCountry = "purchase_country"
+	// reasonPurchaseDelivery: the page's shipping address isn't the Card's
+	// saved one, or its fields disagree; nothing was bought.
+	reasonPurchaseDelivery = "purchase_delivery"
+	// reasonPurchaseDeliveryUnread: no whole address read from the page's
+	// shipping fields (text only, or none); nothing was bought.
+	reasonPurchaseDeliveryUnread = "purchase_delivery_unread"
+	// reasonPurchaseDeliveryUnset: the Card that buys has no delivery
+	// address, so it buys nothing that ships.
+	reasonPurchaseDeliveryUnset = "purchase_delivery_unset"
 	// reasonPurchasesPaused: an operator switched purchases off (a kill
 	// switch, no deploy); nothing was bought.
 	reasonPurchasesPaused = "purchases_paused"
@@ -300,6 +309,23 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 	if !ok {
 		return refuse(reasonPurchaseNoRule, "no Card in force lets this agent buy in "+read.Currency+"; nothing was bought")
 	}
+	// Where the goods go is the owner's, signed on the Card: the page's
+	// shipping fields must be that address, and the case carries the Card's,
+	// never the page's (design/delivery-address.md).
+	if rule.DeliverTo == nil {
+		return refuse(reasonPurchaseDeliveryUnset, "This Card has no delivery address: add one to the Card; nothing was bought")
+	}
+	saved := purchase.Address{Name: rule.DeliverTo.Name, Line1: rule.DeliverTo.Line1, Line2: rule.DeliverTo.Line2, PostalCode: rule.DeliverTo.PostalCode,
+		City: rule.DeliverTo.City, Region: rule.DeliverTo.Region, Country: rule.DeliverTo.Country}
+	switch {
+	case read.DeliveryConflict:
+		return refuse(reasonPurchaseDelivery, "The shop wants to deliver somewhere other than your saved address; nothing was bought")
+	case !purchase.DeliveryRead(read.Delivery):
+		return refuse(reasonPurchaseDeliveryUnread, "tafs can't confirm the delivery address on this page; nothing was bought")
+	case !purchase.SameDelivery(saved, read.Delivery):
+		return refuse(reasonPurchaseDelivery, "The shop wants to deliver somewhere other than your saved address; nothing was bought")
+	}
+	read.Delivery = saved
 	cr := purchase.CardRule{Card: purchase.CardRef{ID: card.ID, Version: revision}, Mode: rule.Mode, Categories: rule.Categories}
 	if rule.PriceRule != nil {
 		cr.PriceRule = &purchase.PriceRule{UpTo: rule.PriceRule.UpTo, For: rule.PriceRule.For}

@@ -6,6 +6,15 @@
     "ref": "c7"
   },
   "card_currency": "EUR",
+  "card_deliver_to": {
+    "name": "Exemple SAS",
+    "line1": "1 rue de l'Exemple",
+    "line2": "",
+    "postal_code": "75001",
+    "city": "Paris",
+    "region": "",
+    "country": "FR"
+  },
   "pending": [
     "delivery_hidden_conflict",
     "delivery_microdata",
@@ -431,7 +440,7 @@
     },
     {
       "id": "delivery_text_only",
-      "note": "No address read from fields or microdata (the page shows it as text): refused.",
+      "note": "No address read from fields or microdata (the page shows it as text): refused, unread.",
       "block": {
         "v": "planque/checkout/v1",
         "tenant": "t_vector",
@@ -465,8 +474,57 @@
       },
       "want": {
         "outcome": "refused",
-        "reason": "purchase_checkout",
-        "says": "delivery"
+        "reason": "purchase_delivery_unread",
+        "says": "can't confirm the delivery address"
+      }
+    },
+    {
+      "id": "delivery_other_address",
+      "note": "Shipping fields that aren't the Card's saved address: refused.",
+      "block": {
+        "v": "planque/checkout/v1",
+        "tenant": "t_vector",
+        "op": "op-pay",
+        "grant": "g_shop",
+        "site": "fournitures-exemple.example",
+        "url": "https://fournitures-exemple.example/checkout",
+        "ref": "c7",
+        "lines": [
+          {
+            "item": "Paper, A4, 5 reams",
+            "quantity": 2,
+            "price": "50.00"
+          },
+          {
+            "item": "Pens, blue, box of 50",
+            "quantity": 1,
+            "price": "20.00"
+          }
+        ],
+        "total": "80.00",
+        "currency": "EUR",
+        "shipping": "10.00",
+        "merchant": {
+          "name": "Fournitures Exemple",
+          "country": "FR"
+        },
+        "delivery": {
+          "name": "Exemple SAS",
+          "line1": "2 avenue Autre",
+          "line2": "",
+          "postal_code": "75001",
+          "city": "Paris",
+          "region": "",
+          "country": "FR"
+        },
+        "stripe_profile": "profile_vector",
+        "stripe_profile_from": "fournitures-exemple.example",
+        "read_at": "2026-01-01T00:00:00Z"
+      },
+      "want": {
+        "outcome": "refused",
+        "reason": "purchase_delivery",
+        "says": "somewhere other than your saved address"
       }
     },
     {

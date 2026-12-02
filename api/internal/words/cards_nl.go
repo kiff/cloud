@@ -77,7 +77,8 @@ func init() {
 			}
 			return "" + nl.Count(n) + " aankopen in elke periode van een uur"
 		},
-		AtShops: func(list string) string { return "alleen deze soorten winkels: " + list + "" },
+		AtShops:        func(list string) string { return "alleen deze soorten winkels: " + list + "" },
+		DeliversOnlyTo: func(address string) string { return "levert alleen af op: " + address },
 		PriceUpTo: func(amount, reasons string) string {
 			return "mag tot " + amount + " meer kosten dan getoond, voor " + reasons + ""
 		},
