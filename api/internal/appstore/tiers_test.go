@@ -126,7 +126,7 @@ func TestAChangeOfTierKeepsEachPeriodAtItsOwnTier(t *testing.T) {
 		t.Fatalf("upgrade: %+v %v", res, err)
 	}
 	got, _ := r.tenants.Get(ctx, id)
-	if tenant.SoloTierOf(got) != tenant.TierPlus || got.Metadata[tenant.MetadataKeySoloTierBefore] != "solo" {
+	if h := tenant.SoloTierHistory(got); tenant.SoloTierOf(got) != tenant.TierPlus || len(h) != 1 || h[0].Tier != tenant.TierSolo || !h[0].Until.Equal(up) {
 		t.Fatalf("upgrade: %v", got.Metadata)
 	}
 	if meter.SoloIncludedIn(got, up) != meter.SoloIncludedCredits || meter.SoloIncludedIn(got, up.AddDate(0, 1, 0)) != meter.SoloPlusIncludedCredits {
@@ -211,8 +211,8 @@ func TestWhileOffATierChangeOnTheSameSubscriptionIsRefused(t *testing.T) {
 		t.Fatalf("plus to max on the same subscription while off: %v", err)
 	}
 	got, _ := r.tenants.Get(ctx, id)
-	if tenant.SoloTierOf(got) != tenant.TierPlus || got.Metadata[tenant.MetadataKeySoloTierBefore] != nil {
-		t.Fatalf("tier %q, before %v", tenant.SoloTierOf(got), got.Metadata[tenant.MetadataKeySoloTierBefore])
+	if tenant.SoloTierOf(got) != tenant.TierPlus || len(tenant.SoloTierHistory(got)) != 0 {
+		t.Fatalf("tier %q, history %v", tenant.SoloTierOf(got), got.Metadata[tenant.MetadataKeySoloTierHistory])
 	}
 }
 
@@ -233,5 +233,38 @@ func TestATestGrantOnAnAccountWithAnOldTierIsSolo(t *testing.T) {
 	}
 	if _, to := tenant.Period(got, now.Add(time.Minute)); meter.SoloIncludedIn(got, to) != meter.SoloIncludedCredits {
 		t.Fatalf("a test grant includes %d", meter.SoloIncludedIn(got, to))
+	}
+}
+
+// Invariant: two changes of tier before a period is settled keep each period at its own tier: Solo's period at 500 though the
+// account moved to Plus, then Max, the same day.
+// Category: money
+// Attack: Solo → Plus → Max in one day, so Solo's unsettled period settles against Plus's 3,000 credits
+func TestTwoChangesInOneDayKeepEachPeriodAtItsTier(t *testing.T) {
+	ctx := context.Background()
+	r, on := switchedRig(t)
+	*on = true
+	solo, plus, maxP := r.catalog.Solo.AppleProduct, tierProduct(t, r, "plus"), tierProduct(t, r, "max")
+	id, token := r.account(t, nil)
+	if _, err := r.p.Purchased(ctx, decoded(t, txn("d-1", solo, token, now, now.AddDate(0, 1, 0))), appstore.Caller{TenantID: id}); err != nil {
+		t.Fatal(err)
+	}
+	up1, up2 := now.AddDate(0, 0, 10), now.AddDate(0, 0, 10).Add(3*time.Hour)
+	for _, c := range []struct {
+		id, product string
+		at          time.Time
+	}{{"d-2", plus, up1}, {"d-3", maxP, up2}} {
+		if _, err := r.p.Purchased(ctx, decoded(t, txn(c.id, c.product, token, c.at, c.at.AddDate(0, 1, 0))), appstore.Caller{TenantID: id}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got, _ := r.tenants.Get(ctx, id)
+	for _, c := range []struct {
+		to   time.Time
+		want int64
+	}{{up1, meter.SoloIncludedCredits}, {up2, meter.SoloPlusIncludedCredits}, {up2.AddDate(0, 1, 0), meter.SoloMaxIncludedCredits}} {
+		if got := meter.SoloIncludedIn(got, c.to); got != c.want {
+			t.Fatalf("the period to %v includes %d, want %d", c.to, got, c.want)
+		}
 	}
 }
