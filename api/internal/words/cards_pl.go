@@ -83,7 +83,8 @@ func init() {
 			}
 			return "" + pl.Count(n) + " zakupów w dowolnej godzinie"
 		},
-		AtShops: func(list string) string { return "tylko te rodzaje sklepów: " + list + "" },
+		AtShops:        func(list string) string { return "tylko te rodzaje sklepów: " + list + "" },
+		DeliversOnlyTo: func(address string) string { return "dostarcza tylko na adres: " + address },
 		PriceUpTo: func(amount, reasons string) string {
 			return "może kosztować do " + amount + " więcej niż pokazano, za " + reasons + ""
 		},

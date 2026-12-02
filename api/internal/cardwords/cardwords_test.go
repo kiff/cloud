@@ -329,6 +329,18 @@ func TestAPurchaseRuleIsWorded(t *testing.T) {
 			t.Errorf("%s: %q", lang, lines)
 		}
 	}
+	// The delivery address, as typed, never translated, after the rule's words.
+	c.Grants[0].Purchase.DeliverTo = AddressLine("Acme SAS", "12 rue des Lilas", "", "69003", "Lyon", "", "FR")
+	for lang, lead := range map[words.Lang]string{words.EN: "delivers only to: ", words.FR: "livre uniquement à : ", words.DE: "liefert nur an: ",
+		words.ES: "solo entrega en: ", words.IT: "consegna solo a: ", words.PT: "entrega só em: ", words.NL: "levert alleen af op: ", words.PL: "dostarcza tylko na adres: "} {
+		lines, err := Lines(c, Alike(c.Grants), words.Of(lang))
+		if err != nil || !strings.HasSuffix(lines[2], " · "+lead+"Acme SAS, 12 rue des Lilas, 69003 Lyon, FR") {
+			t.Errorf("%s: %q %v", lang, lines, err)
+		}
+	}
+	if got := AddressLine("Acme\nSAS", " 12  rue\tdes Lilas ", "", "69003", "Lyon", "", "FR"); got != "Acme SAS, 12 rue des Lilas, 69003 Lyon, FR" {
+		t.Errorf("control characters and spaces: %q", got)
+	}
 	// Within limits, every limit, a price rule, and an opening scoped to a value.
 	full := Purchase{Mode: "within_limits", Currency: "EUR", PerPurchase: 5000, PerDay: 20000, PerHour: 2, PerDayCount: 5,
 		Categories: []string{"book_stores", "electronics_stores"}, PriceUpTo: 200, PriceFor: []string{"shipping", "tax"}}

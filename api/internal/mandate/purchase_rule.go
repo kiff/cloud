@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"unicode"
 )
 
 // PurchaseRule is how a purchase under a grant is decided (Thune): every
@@ -26,7 +27,20 @@ type PurchaseRule struct {
 	// PriceRule is how much more than the shown total a purchase may be
 	// without a new decision, and for what; nil is none (the default).
 	PriceRule *PurchasePriceRule `json:",omitempty"`
+	// DeliverTo is the one address a purchase under this rule is delivered
+	// to, signed with the Card: the checkout's shipping fields must match it,
+	// and the case carries it, never the page's. A rule without one buys
+	// nothing that ships.
+	DeliverTo *DeliveryAddress `json:",omitempty"`
 }
+
+// DeliveryAddress is the owner's delivery address on a purchase rule.
+type DeliveryAddress struct {
+	Name, Line1, Line2, PostalCode, City, Region, Country string `json:",omitempty"`
+}
+
+// MaxAddressField bounds each field of a delivery address.
+const MaxAddressField = 200
 
 // PurchasePriceRule is the Card's price rule, copied into each case.
 type PurchasePriceRule struct {
@@ -77,6 +91,24 @@ func validatePurchase(action string, g Grant) error {
 	}
 	if r := p.PriceRule; r != nil && (r.UpTo <= 0 || len(r.For) == 0 || len(r.For) > MaxPriceRuleFor) {
 		return bad("a price rule names an amount and what it's for")
+	}
+	if a := p.DeliverTo; a != nil {
+		if strings.TrimSpace(a.Line1) == "" || strings.TrimSpace(a.PostalCode) == "" || strings.TrimSpace(a.City) == "" {
+			return bad("its delivery address names a street, a postal code and a city")
+		}
+		if len(a.Country) != 2 || a.Country != strings.ToUpper(a.Country) {
+			return bad("its delivery address's country is a two-letter country code")
+		}
+		for _, f := range []string{a.Name, a.Line1, a.Line2, a.PostalCode, a.City, a.Region} {
+			if len([]rune(f)) > MaxAddressField {
+				return bad(fmt.Sprintf("a delivery address field over %d characters", MaxAddressField))
+			}
+			if strings.IndexFunc(f, func(r rune) bool {
+				return unicode.In(r, unicode.Cc, unicode.Cf, unicode.Zl, unicode.Zp)
+			}) >= 0 {
+				return bad("a delivery address field with a control or invisible character")
+			}
+		}
 	}
 	return nil
 }
@@ -137,6 +169,10 @@ func purchaseWidenings(cur, next []Grant) []phrase {
 					out = append(out, phrase{"Lets %s's purchases go up for %s", []any{g.Action, f}})
 				}
 			}
+		}
+		// Goods sent somewhere new is a change the owner signs, as a limit is.
+		if n.DeliverTo != nil && (w.DeliverTo == nil || *n.DeliverTo != *w.DeliverTo) {
+			out = append(out, fmt.Sprintf("Delivers %s's purchases to a new address", g.Action))
 		}
 	}
 	return out

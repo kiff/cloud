@@ -99,7 +99,8 @@ func init() {
 			}
 			return "" + en.Count(n) + " purchases in any hour"
 		},
-		AtShops: func(list string) string { return "only these kinds of shop: " + list + "" },
+		AtShops:        func(list string) string { return "only these kinds of shop: " + list + "" },
+		DeliversOnlyTo: func(address string) string { return "delivers only to: " + address },
 		PriceUpTo: func(amount, reasons string) string {
 			return "may cost up to " + amount + " more than shown, for " + reasons + ""
 		},

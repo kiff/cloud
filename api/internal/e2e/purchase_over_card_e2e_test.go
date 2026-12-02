@@ -70,7 +70,7 @@ func TestAPayOverItsCardIsRefusedInEveryMode(t *testing.T) {
 				t.Fatalf("connect the relay's pay: %d %v", code, out)
 			}
 			rule := map[string]any{"mode": mode, "currency": "EUR", "per_purchase": 1000, "purchases_per_day": 10,
-				"categories": []string{"stationery_stores_office_and_school_supply_stores"}}
+				"deliver_to": map[string]any{"name": "E2E", "line1": "1 rue Test", "postal_code": "75001", "city": "Paris", "country": "FR"}, "categories": []string{"stationery_stores_office_and_school_supply_stores"}}
 			if mode == "within_limits" {
 				rule["per_day"] = 20000
 			}

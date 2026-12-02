@@ -94,6 +94,21 @@ type CardPurchase struct {
 	PerDayCount int            `json:"purchases_per_day,omitempty"`
 	Categories  []string       `json:"categories,omitempty"`
 	PriceRule   *CardPriceRule `json:"price_rule,omitempty"`
+	// DeliverTo is the one address a purchase under this rule may be
+	// delivered to: the owner's, signed with the Card. A checkout whose
+	// shipping fields don't match it is refused; one with none read is too.
+	DeliverTo *CardAddress `json:"deliver_to,omitempty"`
+}
+
+// CardAddress is a delivery address as the owner gave it.
+type CardAddress struct {
+	Name       string `json:"name,omitempty"`
+	Line1      string `json:"line1"`
+	Line2      string `json:"line2,omitempty"`
+	PostalCode string `json:"postal_code"`
+	City       string `json:"city"`
+	Region     string `json:"region,omitempty"`
+	Country    string `json:"country"`
 }
 
 type CardPriceRule struct {

@@ -45,12 +45,16 @@ type CheckoutBlock struct {
 	// TaxIncluded is whether the page says its tax is in its total ("incl.",
 	// "TTC", "inkl."): true, false (on top), or omitted when it doesn't say.
 	// The page's word, so KIFF holds it to the figures (FromCheckout).
-	TaxIncluded       *bool          `json:"tax_included,omitempty"`
-	Merchant          *BlockMerchant `json:"merchant,omitempty"`
-	Delivery          *Address       `json:"delivery,omitempty"`
-	StripeProfile     string         `json:"stripe_profile,omitempty"`
-	StripeProfileFrom string         `json:"stripe_profile_from,omitempty"`
-	ReadAt            time.Time      `json:"read_at"`
+	TaxIncluded *bool          `json:"tax_included,omitempty"`
+	Merchant    *BlockMerchant `json:"merchant,omitempty"`
+	Delivery    *Address       `json:"delivery,omitempty"`
+	// DeliveryConflict is planque's word that the form's address fields
+	// disagree (two shipping sets, or a hidden field naming another
+	// address part): then it carries no delivery, and KIFF refuses.
+	DeliveryConflict  bool      `json:"delivery_conflict,omitempty"`
+	StripeProfile     string    `json:"stripe_profile,omitempty"`
+	StripeProfileFrom string    `json:"stripe_profile_from,omitempty"`
+	ReadAt            time.Time `json:"read_at"`
 	// v2: the total in the currency's minor units, at the currency's own
 	// scale, computed by planque before signing, so KIFF never counts a
 	// decimal; the site's registrable domain; when the read stops holding;
@@ -167,6 +171,7 @@ func (b CheckoutBlock) Read() CheckoutRead {
 	if b.Delivery != nil {
 		r.Delivery = *b.Delivery
 	}
+	r.DeliveryConflict = b.DeliveryConflict
 	if b.StripeProfile != "" {
 		r.Path = "token"
 	}

@@ -57,6 +57,18 @@ func TestEveryCallReasonHasWordsInEveryLanguage(t *testing.T) {
 	if got := callReasonIn("blocked", []string{"mandate_category_closed"}, "en"); got != "It's closed on your Card until you open it." {
 		t.Errorf("a closed category: %q", got)
 	}
+	// A purchase refused for its delivery address says why, as the held purchase's sheet words it, in every language.
+	for _, l := range words.All {
+		w := words.Of(l)
+		for code, want := range map[string]string{reasonPurchaseDelivery: w.DeliveryElsewhere, reasonPurchaseDeliveryUnread: w.DeliveryUnread, reasonPurchaseDeliveryUnset: w.DeliveryNoAddress} {
+			if got := callReasonIn("blocked", []string{code}, string(l)); strings.TrimSpace(want) == "" || got != want {
+				t.Errorf("%s %s: %q, want %q", l, code, got, want)
+			}
+		}
+	}
+	if got := callReasonIn("blocked", []string{reasonPurchaseDeliveryUnset}, "en"); got != "This Card has no delivery address: add one to the Card." {
+		t.Errorf("a Card with no address, in English: %q", got)
+	}
 	// A purchase refused while purchases are switched off says why on its Activity row, in the reader's language.
 	if got := callReasonIn("blocked", []string{reasonPurchasesPaused}, "fr"); got != "Les achats sont suspendus pour le moment, donc rien n'a été acheté." {
 		t.Errorf("purchases paused, in French: %q", got)
