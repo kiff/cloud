@@ -89,8 +89,26 @@ func NewStripe(secretKey string, opts ...PortalOption) *Stripe {
 	return &Stripe{secretKey: secretKey, httpClient: p.httpClient, apiBase: p.apiBase, prices: map[string]string{}}
 }
 
+// StripeError is Stripe's refusal: its HTTP status, its error code
+// ("resource_missing", "charge_already_refunded", …) and its message.
+type StripeError struct {
+	Path    string
+	Status  int
+	Code    string
+	Message string
+}
+
+func (e *StripeError) Error() string {
+	return fmt.Sprintf("stripe %s: %s (status %d)", e.Path, e.Message, e.Status)
+}
+
 // call sends a form request and decodes the JSON answer into out.
 func (s *Stripe) call(ctx context.Context, method, path string, form url.Values, out any) error {
+	return s.callKeyed(ctx, method, path, form, out, "")
+}
+
+// callKeyed is call with an Idempotency-Key, so a retried write is done once.
+func (s *Stripe) callKeyed(ctx context.Context, method, path string, form url.Values, out any, idempotencyKey string) error {
 	var body *strings.Reader
 	target := s.apiBase + path
 	if method == http.MethodGet {
@@ -107,6 +125,9 @@ func (s *Stripe) call(ctx context.Context, method, path string, form url.Values,
 	}
 	req.Header.Set("Authorization", "Bearer "+s.secretKey)
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	if idempotencyKey != "" {
+		req.Header.Set("Idempotency-Key", idempotencyKey)
+	}
 	resp, err := s.httpClient.Do(req)
 	if err != nil {
 		return fmt.Errorf("stripe %s: %w", path, err)
@@ -115,15 +136,19 @@ func (s *Stripe) call(ctx context.Context, method, path string, form url.Values,
 	if resp.StatusCode != http.StatusOK {
 		var e struct {
 			Error *struct {
+				Code    string `json:"code"`
 				Message string `json:"message"`
 			} `json:"error"`
 		}
 		_ = json.NewDecoder(resp.Body).Decode(&e)
-		msg := "stripe error"
-		if e.Error != nil && e.Error.Message != "" {
-			msg = e.Error.Message
+		se := &StripeError{Path: path, Status: resp.StatusCode, Message: "stripe error"}
+		if e.Error != nil {
+			se.Code = e.Error.Code
+			if e.Error.Message != "" {
+				se.Message = e.Error.Message
+			}
 		}
-		return fmt.Errorf("stripe %s: %s (status %d)", path, msg, resp.StatusCode)
+		return se
 	}
 	if out == nil {
 		return nil
@@ -490,26 +515,58 @@ func (s *Stripe) ResolveTierPrices(ctx context.Context) (TierPrices, error) {
 	return out, errors.Join(errs...)
 }
 
-// CancelSubscription ends subscription id now, with nothing prorated.
+// CancelSubscription ends subscription id now, with nothing prorated. It's
+// idempotent: a subscription already ended, or one Stripe no longer has, is
+// done, so a retried event writes its record instead of erroring forever.
 func (s *Stripe) CancelSubscription(ctx context.Context, id string) error {
 	if id == "" {
 		return nil
 	}
-	return s.call(ctx, http.MethodDelete, "/v1/subscriptions/"+url.PathEscape(id), url.Values{"prorate": {"false"}}, nil)
+	sub, err := s.Subscription(ctx, id)
+	if gone(err) {
+		return nil
+	} else if err != nil {
+		return err
+	}
+	switch strings.ToLower(sub.Status) {
+	case "canceled", "incomplete_expired":
+		return nil
+	}
+	err = s.callKeyed(ctx, http.MethodDelete, "/v1/subscriptions/"+url.PathEscape(id), url.Values{"prorate": {"false"}}, nil, "kiff-cancel-"+id)
+	if gone(err) {
+		return nil
+	}
+	return err
 }
 
-// RefundInvoice refunds all of invoice id's payment; nothing when it has none
-// (nothing was paid).
+// gone says Stripe has no such object any more.
+func gone(err error) bool {
+	var se *StripeError
+	return errors.As(err, &se) && (se.Code == "resource_missing" || se.Status == http.StatusNotFound)
+}
+
+// RefundInvoice refunds all of invoice id's payment, once. Only a paid
+// invoice is refunded: an unpaid one (an incomplete subscription's) charged
+// nothing. It's idempotent: the refund carries an Idempotency-Key, and one
+// already made is done.
 func (s *Stripe) RefundInvoice(ctx context.Context, id string) error {
 	if id == "" {
 		return nil
 	}
 	var inv struct {
+		Status        string `json:"status"`
+		AmountPaid    int64  `json:"amount_paid"`
 		PaymentIntent string `json:"payment_intent"`
 		Charge        string `json:"charge"`
 	}
-	if err := s.call(ctx, http.MethodGet, "/v1/invoices/"+url.PathEscape(id), nil, &inv); err != nil {
+	err := s.call(ctx, http.MethodGet, "/v1/invoices/"+url.PathEscape(id), nil, &inv)
+	if gone(err) {
+		return nil
+	} else if err != nil {
 		return err
+	}
+	if inv.Status != "paid" || inv.AmountPaid <= 0 {
+		return nil
 	}
 	form := url.Values{}
 	switch {
@@ -520,7 +577,12 @@ func (s *Stripe) RefundInvoice(ctx context.Context, id string) error {
 	default:
 		return nil
 	}
-	return s.call(ctx, http.MethodPost, "/v1/refunds", form, nil)
+	err = s.callKeyed(ctx, http.MethodPost, "/v1/refunds", form, nil, "kiff-refund-"+id)
+	var se *StripeError
+	if errors.As(err, &se) && se.Code == "charge_already_refunded" {
+		return nil
+	}
+	return err
 }
 
 // Period is the subscription's current billing period.
