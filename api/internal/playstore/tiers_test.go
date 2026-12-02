@@ -49,8 +49,8 @@ func TestATierThroughGooglePlay(t *testing.T) {
 	if out, err := b.Purchased(ctx, r.solo, "solo-1", appstore.Caller{TenantID: id}); err != nil || out.Action != "solo" {
 		t.Fatalf("solo: %+v %v", out, err)
 	}
-	// The upgrade, CHARGE_PRORATED_PRICE: a new token linked to Solo's, the same billing date.
-	up := playstoretest.Subscription(plus, playstore.StateActive, token, now.AddDate(0, 0, 10), end)
+	// The upgrade, CHARGE_FULL_PRICE: a new token linked to Solo's, a full new period from now (Solo's unused value as extra time).
+	up := playstoretest.Subscription(plus, playstore.StateActive, token, now.AddDate(0, 0, 10), now.AddDate(0, 1, 10))
 	up["linkedPurchaseToken"] = "solo-1"
 	r.play.SetSubscription("plus-1", up)
 	if out, err := b.Purchased(ctx, plus, "plus-1", appstore.Caller{TenantID: id}); err != nil || out.Action != "solo" || !out.Acknowledged {

@@ -19,7 +19,7 @@
         "credits": 3000,
         "current": false,
         "google_product": "bot.tafs.soloplus.monthly",
-        "google_replacement": "charge_prorated_price",
+        "google_replacement": "charge_full_price",
         "id": "plus",
         "line": "3,000 credits a month",
         "name": "Solo Plus"
@@ -31,7 +31,7 @@
         "credits": 12000,
         "current": false,
         "google_product": "bot.tafs.solomax.monthly",
-        "google_replacement": "charge_prorated_price",
+        "google_replacement": "charge_full_price",
         "id": "max",
         "line": "12,000 credits a month",
         "name": "Solo Max"

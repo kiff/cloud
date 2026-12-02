@@ -73,11 +73,12 @@ func TestThePlansListSoloAloneWhileTheTiersAreOff(t *testing.T) {
 }
 
 // Invariant: with the switch on, the three tiers are listed in order, the current one marked, and every other row says what buying
-// it does: an upgrade charged now (Play's charge_prorated_price, never a time proration that charges nothing), a downgrade at the
+// it does: an upgrade charged as a full new period now (Play's charge_full_price, never a proration that charges part of a period whose full credits the tier gives), a downgrade at the
 // next renewal (deferred). The store that bills the plan is named, for an app on the other store.
 // Category: money
-// Attack: an app upgrading with WITH_TIME_PRORATION to get Plus's credits for free, or a picker on the iPhone selling against a
-// Google Play subscription
+// Attack: an app upgrading with a proration (WITH_TIME_PRORATION, or CHARGE_PRORATED_PRICE on day 29 for about a euro, then a
+// deferred downgrade) to get a tier's credits for next to nothing, or a picker on the iPhone selling against a Google Play
+// subscription
 func TestThePlansSayWhatEachChangeDoes(t *testing.T) {
 	r, on := plansRig(t, map[string]any{tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyBillingSource: "google", tenant.MetadataKeySoloTier: "plus",
 		tenant.MetadataKeyPeriodStart: "2026-10-10T00:00:00Z", tenant.MetadataKeyPeriodEnd: "2026-11-10T00:00:00Z"})
@@ -93,7 +94,7 @@ func TestThePlansSayWhatEachChangeDoes(t *testing.T) {
 	}{
 		{500, false, "downgrade", "deferred", "bot.tafs.solo.monthly"},
 		{3000, true, "", "", "bot.tafs.soloplus.monthly"},
-		{12000, false, "upgrade", "charge_prorated_price", "bot.tafs.solomax.monthly"},
+		{12000, false, "upgrade", "charge_full_price", "bot.tafs.solomax.monthly"},
 	} {
 		row := rows[i]
 		change, _ := row["change"].(string)

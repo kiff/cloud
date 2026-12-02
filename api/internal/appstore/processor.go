@@ -720,12 +720,11 @@ func (p *Processor) solo(ctx context.Context, res billing.Result, t tenant.Tenan
 	set[tenant.MetadataKeyPeriodEnd] = txn.Expires().Format(time.RFC3339)
 	set[billing.MetaBillingStatus] = billing.StatusActive
 	// The tier, written whole with the plan: the product of the subscription that bills the account now. A change
-	// keeps the tier before it for the periods that ended by the time the new one started, whose runs may still be
-	// settled after it.
+	// adds the tier before it to the history, for the periods that ended by the time the new one started, whose runs
+	// may still be settled after it.
 	set[tenant.MetadataKeySoloTier] = string(tier)
 	if was := tenant.SoloTierOf(t); tenant.PlanFor(t).Canonical == tenant.PlanSolo && was != tier {
-		set[tenant.MetadataKeySoloTierBefore] = string(was)
-		set[tenant.MetadataKeySoloTierSince] = txn.Purchased().Format(time.RFC3339)
+		set[tenant.MetadataKeySoloTierHistory] = tenant.WithSoloTierChange(t, was, txn.Purchased())
 	}
 	return p.write(ctx, res, t.ID, "solo", set)
 }

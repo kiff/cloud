@@ -30,9 +30,11 @@ type storeViewPlan struct {
 	Change     string `json:"change,omitempty"`
 	ChangeNote string `json:"change_note,omitempty"`
 	// GoogleReplacement is the Play replacement mode the Android app passes
-	// as given: charge_prorated_price for an upgrade (the difference is
-	// charged now; never a time proration, which charges nothing), deferred
-	// for a downgrade (at the next renewal). Absent for a first purchase.
+	// as given: charge_full_price for an upgrade (a full new paid period
+	// now, the old plan's value as extra time, as an App Store upgrade;
+	// never a proration, which charges only part of the period whose full
+	// credits the new tier gives), deferred for a downgrade (at the next
+	// renewal). Absent for a first purchase.
 	GoogleReplacement string `json:"google_replacement,omitempty"`
 }
 
@@ -96,7 +98,7 @@ func (h *MeterUsageHandler) addPlans(ctx context.Context, lang string, t tenant.
 		case d == 0:
 			r.Current = true
 		case d > 0:
-			r.Change, r.ChangeNote, r.GoogleReplacement = "upgrade", w.Upgrade, "charge_prorated_price"
+			r.Change, r.ChangeNote, r.GoogleReplacement = "upgrade", w.Upgrade, "charge_full_price"
 		default:
 			r.Change, r.ChangeNote, r.GoogleReplacement = "downgrade", w.Downgrade(r.Name, renews), "deferred"
 		}

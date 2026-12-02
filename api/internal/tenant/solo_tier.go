@@ -23,13 +23,17 @@ const (
 	// MetadataKeySoloTier is the tier billed now: absent (or "solo") for
 	// Solo, "plus" or "max".
 	MetadataKeySoloTier = "solo_tier"
-	// MetadataKeySoloTierBefore and MetadataKeySoloTierSince are the tier
-	// before the last change, and when the period of the new one starts
-	// (RFC 3339): a period that ended by then keeps the tier it was billed
-	// at, when its runs are settled after the change.
-	MetadataKeySoloTierBefore = "solo_tier_before"
-	MetadataKeySoloTierSince  = "solo_tier_since"
+	// MetadataKeySoloTierHistory are the tiers before the changes, oldest
+	// first, each with when the period that replaced it started: a list of
+	// {"tier", "until"} (RFC 3339). A period that ended by an entry's until,
+	// and after the one before, was billed at its tier: its runs, settled
+	// after a change (or two in one period), are settled at it.
+	MetadataKeySoloTierHistory = "solo_tier_history"
 )
+
+// SoloTierHistoryKept is how many changes the history keeps: the periods
+// still settled after a change are the current one and the one before.
+const SoloTierHistoryKept = 12
 
 // CanonicalTier is t as a tier: plus or max, else Solo.
 func CanonicalTier(t SoloTier) SoloTier {
@@ -46,13 +50,62 @@ func SoloTierOf(t Tenant) SoloTier {
 	return CanonicalTier(SoloTier(s))
 }
 
+// SoloTierChange is one entry of the history: the tier billed for the
+// periods that ended by Until.
+type SoloTierChange struct {
+	Tier  SoloTier
+	Until time.Time
+}
+
+// SoloTierHistory is t's history, oldest first; entries that don't read are
+// left out.
+func SoloTierHistory(t Tenant) []SoloTierChange {
+	var out []SoloTierChange
+	add := func(m map[string]any) {
+		tier, _ := m["tier"].(string)
+		until, ok := metaTime(m, "until")
+		if ok {
+			out = append(out, SoloTierChange{Tier: CanonicalTier(SoloTier(tier)), Until: until})
+		}
+	}
+	switch h := t.Metadata[MetadataKeySoloTierHistory].(type) {
+	case []any:
+		for _, e := range h {
+			if m, ok := e.(map[string]any); ok {
+				add(m)
+			}
+		}
+	case []map[string]any:
+		for _, m := range h {
+			add(m)
+		}
+	}
+	return out
+}
+
+// WithSoloTierChange is t's history with a change from was, whose last
+// period ended when the new tier's started (since), appended: as it's
+// written, the last SoloTierHistoryKept.
+func WithSoloTierChange(t Tenant, was SoloTier, since time.Time) []any {
+	h := SoloTierHistory(t)
+	h = append(h, SoloTierChange{Tier: CanonicalTier(was), Until: since})
+	if len(h) > SoloTierHistoryKept {
+		h = h[len(h)-SoloTierHistoryKept:]
+	}
+	out := make([]any, 0, len(h))
+	for _, c := range h {
+		out = append(out, map[string]any{"tier": string(c.Tier), "until": c.Until.UTC().Format(time.RFC3339)})
+	}
+	return out
+}
+
 // SoloTierIn is the tier t was billed at in the period that ends at to: the
-// tier before the last change for a period that ended by the time the new
-// one started, else the tier now.
+// first change whose until the period ended by, else the tier now.
 func SoloTierIn(t Tenant, to time.Time) SoloTier {
-	if since, ok := metaTime(t.Metadata, MetadataKeySoloTierSince); ok && !to.After(since) {
-		s, _ := t.Metadata[MetadataKeySoloTierBefore].(string)
-		return CanonicalTier(SoloTier(s))
+	for _, c := range SoloTierHistory(t) {
+		if !to.After(c.Until) {
+			return c.Tier
+		}
 	}
 	return SoloTierOf(t)
 }
