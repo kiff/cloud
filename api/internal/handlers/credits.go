@@ -163,7 +163,7 @@ func (h *CreditsHandler) report(w http.ResponseWriter, r *http.Request) {
 	}
 	// Setup's key is Setup's whatever its agent's kind (a phone-confirmed
 	// Setup is made a taf); any other must be a taf's.
-	setup := id.HasRole(auth.RoleSetupReader)
+	setup := auth.IsSetup(id)
 	if !setup {
 		tafs, err := h.ledger.Tafs(r.Context(), t.ID)
 		if err != nil {

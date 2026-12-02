@@ -2670,6 +2670,19 @@ func openPool(ctx context.Context, url string, logger *slog.Logger) (*pgxpool.Po
 		logger.Info("setup key narrowed to setup_reader",
 			slog.String("tenant_id", k.Tenant), slog.String("key_id", k.KeyID), slog.String("agent_id", k.AgentID))
 	}
+	// A taf with no app's key minted as Setup's (setup_reader) goes back to a taf's (gateway_agent).
+	noApp, err := auth.RepairNoAppKeys(dialCtx, pool)
+	if err != nil {
+		pool.Close()
+		return nil, nil, err
+	}
+	for _, k := range noApp {
+		logger.Info("no-app taf key narrowed to gateway_agent",
+			slog.String("tenant_id", k.Tenant), slog.String("key_id", k.KeyID), slog.String("agent_id", k.AgentID))
+	}
+	if len(noApp) > 0 {
+		logger.Info("no-app taf keys repaired", slog.Int("keys", len(noApp)))
+	}
 	if err := auth.ApplyDeveloperSessionsSchema(dialCtx, pool); err != nil {
 		pool.Close()
 		return nil, nil, fmt.Errorf("apply developer_sessions: %w", err)

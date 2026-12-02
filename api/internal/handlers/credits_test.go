@@ -126,7 +126,7 @@ func (r *creditsRig) taf(agent string) auth.Identity {
 }
 
 func (r *creditsRig) setup() auth.Identity {
-	return auth.Identity{Subject: "k2", Tenant: r.id, APIKey: true, AgentID: "agt-coach", Method: auth.MethodAPIKey, Roles: []string{auth.RoleSetupReader}}
+	return auth.Identity{Subject: "k2", Tenant: r.id, APIKey: true, AgentID: auth.SetupAgentID, Method: auth.MethodAPIKey, Roles: []string{auth.RoleSetupReader}}
 }
 
 func (r *creditsRig) admin() auth.Identity {

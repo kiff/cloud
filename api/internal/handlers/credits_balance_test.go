@@ -1,8 +1,10 @@
 package handlers
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"log/slog"
 	"net/http"
 	"strings"
 	"testing"
@@ -179,6 +181,67 @@ func TestTheAllowance(t *testing.T) {
 	}
 	if e := none.ledger.kept["c-np"]; !e.NoPlan || e.Counted || e.Free != meter.FreeSetup {
 		t.Fatalf("Coach's run with no plan: %+v", e)
+	}
+}
+
+// A taf with no app whose key was minted with Setup's role (before 2 Dec) is a taf, not Coach: on no plan its run is
+// refused, and its run is filed as the taf's, counted against credits, never as Setup's free run. Coach's own key on
+// Setup's agent keeps Coach's rules.
+func TestANoAppTafsKeyWithSetupsRoleIsATaf(t *testing.T) {
+	noApp := func(r *creditsRig) auth.Identity {
+		return auth.Identity{Subject: "k3", Tenant: r.id, APIKey: true, AgentID: "agt-refunds", Method: auth.MethodAPIKey, Roles: []string{auth.RoleSetupReader}}
+	}
+	none := newCreditsRigOn(t, map[string]any{})
+	if _, out := none.allowance(noApp(none)); out["allowed"] != false || out["why"] != meter.WhyNoPlan {
+		t.Fatalf("a no-app taf with Setup's role, no plan: %v", out)
+	}
+	if _, out := none.allowance(none.setup()); out["allowed"] != true {
+		t.Fatalf("Coach on Setup's agent, no plan, in its allowance: %v", out)
+	}
+	solo := newCreditsRigOn(t, map[string]any{tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyBillingSource: "google"})
+	if rr := serve(solo.mux, noApp(solo), http.MethodPut, "/v1/me/runs/r-noapp/usage", aRun, nil); rr.Code != http.StatusNoContent {
+		t.Fatalf("the no-app taf's run: %d %s", rr.Code, rr.Body.String())
+	}
+	if e := solo.ledger.kept["r-noapp"]; e.Setup || e.Free == meter.FreeSetup {
+		t.Fatalf("a no-app taf's run filed as Setup's: %+v", e)
+	}
+}
+
+// The allowance says its decision in the log, every time: which key asked, how the balance read, the answer and
+// why, and whether a store test grant had ended. A taf that ran on an account whose test Solo had ended could only be
+// read back as "200" before (2 Dec), so the cause was guessed. No amounts are logged.
+func TestTheAllowanceLogsItsDecision(t *testing.T) {
+	var logged bytes.Buffer
+	prev := slog.Default()
+	slog.SetDefault(slog.New(slog.NewJSONHandler(&logged, nil)))
+	t.Cleanup(func() { slog.SetDefault(prev) })
+
+	ended := newCreditsRigOn(t, map[string]any{tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyBillingSource: "google",
+		tenant.MetadataKeyStoreTestUntil: "2026-01-01T00:00:00Z"})
+	if _, out := ended.allowance(ended.taf("agt-refunds")); out["allowed"] != false || out["why"] != meter.WhyNoPlan {
+		t.Fatalf("a taf on an ended store test grant: %v", out)
+	}
+	var line map[string]any
+	for _, l := range strings.Split(strings.TrimSpace(logged.String()), "\n") {
+		var m map[string]any
+		if json.Unmarshal([]byte(l), &m) == nil && m["msg"] == "credits: allowance" {
+			line = m
+		}
+	}
+	want := map[string]any{"setup": false, "kind": string(meter.BalanceNone), "state": meter.StateWaiting, "allowed": false,
+		"why": meter.WhyNoPlan, "billed_by": "", "store_test_ended": true, "review_account": false}
+	for k, v := range want {
+		if line[k] != v {
+			t.Fatalf("logged %s = %v, want %v (%v)", k, line[k], v, line)
+		}
+	}
+	if line["tenant"] != ended.id || line["agent"] != "agt-refunds" {
+		t.Fatalf("logged account and agent: %v", line)
+	}
+	for _, k := range []string{"used", "credits", "left", "cost"} {
+		if _, ok := line[k]; ok {
+			t.Fatalf("logged an amount (%s): %v", k, line)
+		}
 	}
 }
 

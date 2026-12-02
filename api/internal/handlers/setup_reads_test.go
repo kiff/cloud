@@ -126,6 +126,8 @@ func TestSetupReadsCardNeedsTheOwnersApproval(t *testing.T) {
 	for _, k := range []auth.APIKeyRecord{
 		{ID: "key-setup", Tenant: "t1", Subject: "alice", AgentID: "setup", Roles: []string{auth.RoleSetupReader}, KeyHash: sha256.Sum256([]byte("s")), CreatedAt: now},
 		{ID: "key-rae", Tenant: "t1", Subject: "alice", AgentID: "rae", Roles: []string{auth.RoleGatewayAgent}, KeyHash: sha256.Sum256([]byte("r")), CreatedAt: now},
+		// A taf with no app whose key was minted with Setup's role (before 2 Dec): it still isn't Setup.
+		{ID: "key-notes", Tenant: "t1", Subject: "alice", AgentID: "notes", Roles: []string{auth.RoleSetupReader}, KeyHash: sha256.Sum256([]byte("n")), CreatedAt: now},
 	} {
 		if err := keys.Insert(ctx, k); err != nil {
 			t.Fatal(err)
@@ -182,7 +184,7 @@ func TestSetupReadsCardNeedsTheOwnersApproval(t *testing.T) {
 	if code := askFor(connector, "setup", `{"digest":"dg_other"}`, alice, ok, sign(alice, ok), "list_accounts"); code != http.StatusForbidden {
 		t.Errorf("another body than the one signed: %d, want 403", code)
 	}
-	for _, agent := range []string{"rae", "nobody"} {
+	for _, agent := range []string{"rae", "nobody", "notes"} {
 		if code := askFor(connector, agent, approveBody, alice, ok, sign(alice, ok), "list_accounts"); code != http.StatusForbidden {
 			t.Errorf("a read Card for %s: %d, want 403", agent, code)
 		}

@@ -562,6 +562,9 @@ func (g *Gateway) authenticate(r *http.Request, resource string, link bool) (mcp
 	if me.AgentID == "" || me.TenantID == "" {
 		return nil, errors.New("key is not bound to an agent")
 	}
+	// Setup's role acts only for Setup's agent, whatever KIFF's answer carries: a taf's key with it (a taf with no
+	// app, minted before 2 Dec) never reaches the control server's tools or another agent's Card.
+	me.Roles = rolesFor(me.AgentID, me.Roles)
 	oauth := strings.HasPrefix(key, OAuthTokenPrefix)
 	if oauth && me.CredentialID == "" {
 		return nil, errors.New("KIFF did not name the key behind this token")

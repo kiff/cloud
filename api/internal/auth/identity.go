@@ -372,9 +372,15 @@ func IsAccountRole(role string) bool {
 // rolesInEffect returns the roles a key acts with. A key bound to an
 // agent acts as that agent: a record that holds an account role anyway
 // (minted before such keys were refused) acts, and is listed, without it.
+// Setup's role (RoleSetupReader) acts only for Setup's own agent.
 func rolesInEffect(rec APIKeyRecord) []string {
 	out := make([]string, 0, len(rec.Roles))
 	for _, r := range rec.Roles {
+		// Setup's (Coach's) role only ever acts for Setup's agent: a key that carries it for any other agent, such as
+		// a taf with no app minted before 2 Dec, acts as the taf it's bound to (gateway_agent), never as Coach.
+		if r == RoleSetupReader && rec.AgentID != SetupAgentID {
+			continue
+		}
 		if rec.AgentID == "" || !IsAccountRole(r) {
 			out = append(out, r)
 		}

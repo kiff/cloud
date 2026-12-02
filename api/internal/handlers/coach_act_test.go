@@ -41,14 +41,14 @@ func TestCoachActsForThePersonItsPermitNames(t *testing.T) {
 		t.Fatal(err)
 	}
 	agentStore := agents.NewMemoryStore()
-	for id, by := range map[string]string{"coach": "", "refunds": "", "bills": "cy"} {
+	for id, by := range map[string]string{"setup": "", "refunds": "", "bills": "cy"} {
 		if err := agentStore.Create(ctx, agents.Agent{TenantID: "t1", ID: id, Kind: agents.KindTaf, CreatedAt: now, CreatedBy: by}); err != nil {
 			t.Fatal(err)
 		}
 	}
 	keys := auth.NewMemoryAPIKeyStore()
 	if err := keys.Insert(ctx, auth.APIKeyRecord{ID: "k-coach", Tenant: "t1", Subject: "ana", Roles: []string{auth.RoleSetupReader},
-		AgentID: "coach", KeyHash: [32]byte{1}, CreatedAt: now}); err != nil {
+		AgentID: "setup", KeyHash: [32]byte{1}, CreatedAt: now}); err != nil {
 		t.Fatal(err)
 	}
 	grants := access.NewMemoryStore()
@@ -91,7 +91,7 @@ func TestCoachActsForThePersonItsPermitNames(t *testing.T) {
 		return rec.Code, out
 	}
 	const aud = "https://tafs.example/v1/mcp"
-	anas := signed("coach", aud, "t1", &permit.Actor{Sub: "ana"}, key)
+	anas := signed("setup", aud, "t1", &permit.Actor{Sub: "ana"}, key)
 	code, out := ask(anas, "refunds")
 	if code != http.StatusOK || out["use"] != true || out["grant"] == nil {
 		t.Fatalf("Ana through Coach: %d %v", code, out)
@@ -105,13 +105,13 @@ func TestCoachActsForThePersonItsPermitNames(t *testing.T) {
 	if code, out := ask(anas, ""); code != http.StatusOK || out["agents"].(map[string]any)["refunds"].(map[string]any)["use"] != true {
 		t.Errorf("Ana's answer for every taf: %d %v", code, out)
 	}
-	if code, out := ask(signed("coach", aud, "t1", &permit.Actor{Sub: "bo"}, key), "refunds"); code != http.StatusOK || out["use"] == true || out["grant"] != nil {
+	if code, out := ask(signed("setup", aud, "t1", &permit.Actor{Sub: "bo"}, key), "refunds"); code != http.StatusOK || out["use"] == true || out["grant"] != nil {
 		t.Errorf("Bo, Refunds not shared with him: %d %v", code, out)
 	}
 	// An editor uses Coach without it being shared, and through it manages
 	// only the tafs they made: Bills, not Refunds, which is shared with them.
-	cys := signed("coach", aud, "t1", &permit.Actor{Sub: "cy"}, key)
-	if code, out := ask(cys, "coach"); code != http.StatusOK || out["use"] != true {
+	cys := signed("setup", aud, "t1", &permit.Actor{Sub: "cy"}, key)
+	if code, out := ask(cys, "setup"); code != http.StatusOK || out["use"] != true {
 		t.Errorf("Cy, an editor, uses Coach: %d %v", code, out)
 	}
 	if code, out := ask(cys, "bills"); code != http.StatusOK || out["use"] != true || out["manage"] != true {
@@ -124,16 +124,16 @@ func TestCoachActsForThePersonItsPermitNames(t *testing.T) {
 		out["agents"].(map[string]any)["bills"].(map[string]any)["manage"] != true {
 		t.Errorf("Cy's answer for every taf: %d %v", code, out)
 	}
-	if code, out := ask(anas, "coach"); code != http.StatusOK || out["use"] == true {
+	if code, out := ask(anas, "setup"); code != http.StatusOK || out["use"] == true {
 		t.Errorf("Ana, an approver, has no Coach unless it's shared: %d %v", code, out)
 	}
 	_, otherPriv, _ := ed25519.GenerateKey(rand.Reader)
 	for name, p := range map[string]string{
-		"names no one":     signed("coach", aud, "t1", nil, key),
+		"names no one":     signed("setup", aud, "t1", nil, key),
 		"not for Coach":    signed("refunds", aud, "t1", &permit.Actor{Sub: "ana"}, key),
-		"another audience": signed("coach", "https://evil.example/v1/mcp", "t1", &permit.Actor{Sub: "ana"}, key),
-		"another account":  signed("coach", aud, "t2", &permit.Actor{Sub: "ana"}, key),
-		"not KIFF's":       signed("coach", aud, "t1", &permit.Actor{Sub: "ana"}, permit.Key{ID: "k1", Priv: otherPriv}),
+		"another audience": signed("setup", "https://evil.example/v1/mcp", "t1", &permit.Actor{Sub: "ana"}, key),
+		"another account":  signed("setup", aud, "t2", &permit.Actor{Sub: "ana"}, key),
+		"not KIFF's":       signed("setup", aud, "t1", &permit.Actor{Sub: "ana"}, permit.Key{ID: "k1", Priv: otherPriv}),
 	} {
 		if code, out := ask(p, "refunds"); code != http.StatusUnauthorized || out["grant"] != nil {
 			t.Errorf("%s: %d %v", name, code, out)

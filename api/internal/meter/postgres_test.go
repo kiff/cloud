@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS cloud_meta.tenants (id text PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS cloud_meta.agents (tenant_id text NOT NULL, id text NOT NULL, kind text NOT NULL DEFAULT '',
     PRIMARY KEY (tenant_id, id));
 ALTER TABLE cloud_meta.agents ADD COLUMN IF NOT EXISTS archived_at timestamptz;
-CREATE TABLE IF NOT EXISTS cloud_meta.api_keys (id text PRIMARY KEY, roles jsonb NOT NULL DEFAULT '[]');
+CREATE TABLE IF NOT EXISTS cloud_meta.api_keys (id text PRIMARY KEY, roles jsonb NOT NULL DEFAULT '[]', agent_id text NOT NULL DEFAULT '');
 CREATE SCHEMA IF NOT EXISTS kiff_t_t1;
 CREATE TABLE IF NOT EXISTS kiff_t_t1.kiff_audit (id bigserial PRIMARY KEY, kind text NOT NULL, actor_id text,
     data jsonb NOT NULL DEFAULT '{}', trace_id text, created_at timestamptz NOT NULL);
@@ -69,7 +69,7 @@ func TestMeterSyncsTotalsAndLists(t *testing.T) {
 	if _, err := pool.Exec(ctx, `
 		INSERT INTO cloud_meta.tenants VALUES ('t1'), ('t2');
 		INSERT INTO cloud_meta.agents VALUES ('t1', 'taf-refunds', 'taf'), ('t1', 'setup', 'taf'), ('t1', 'billing-bot', '');
-		INSERT INTO cloud_meta.api_keys VALUES ('key-setup', '["setup_reader"]'), ('key-taf', '[]');
+		INSERT INTO cloud_meta.api_keys (id, roles, agent_id) VALUES ('key-setup', '["setup_reader"]', 'setup'), ('key-taf', '[]', 'taf-refunds');
 		INSERT INTO gateway.tools (tenant_id, name, read_only, title) VALUES ('t1', 'refund', false, 'Refund a payment'), ('t1', 'list_charges', true, ''), ('t1', 'docs', true, ''), ('t2', 'refund', false, '');`); err != nil {
 		t.Fatal(err)
 	}
@@ -249,7 +249,7 @@ func TestUsageByPerson(t *testing.T) {
 	if _, err := pool.Exec(ctx, `
 		INSERT INTO cloud_meta.tenants VALUES ('tp');
 		INSERT INTO cloud_meta.agents VALUES ('tp', 'taf-refunds', 'taf'), ('tp', 'bot', '');
-		INSERT INTO cloud_meta.api_keys VALUES ('key-p', '[]');
+		INSERT INTO cloud_meta.api_keys (id, roles) VALUES ('key-p', '[]');
 		INSERT INTO gateway.tools (tenant_id, name, read_only, title) VALUES ('tp', 'refund', false, '');`); err != nil {
 		t.Fatal(err)
 	}
@@ -340,5 +340,42 @@ func TestNoPlanSetupSpentSince(t *testing.T) {
 	}
 	if since, err := m.NoPlanSetupSpent(ctx, "t-no-plan", reset); err != nil || since != 20_000 {
 		t.Fatalf("since the reset: %d %v", since, err)
+	}
+}
+
+// A taf's key that carries Setup's role anyway (a taf with no app, minted with it before 2 Dec) isn't Setup's: its
+// call that writes is counted on the taf, never free as Setup's. Setup's own key on Setup's agent stays free.
+func TestASetupRoleOnATafsKeyIsCounted(t *testing.T) {
+	ctx := context.Background()
+	pool := fixture(t)
+	at := time.Now().UTC().Add(-time.Hour).Truncate(time.Second)
+	if _, err := pool.Exec(ctx, `
+		INSERT INTO cloud_meta.tenants VALUES ('tn');
+		INSERT INTO cloud_meta.agents VALUES ('tn', 'notes', 'taf'), ('tn', 'setup', 'taf');
+		INSERT INTO cloud_meta.api_keys (id, roles, agent_id) VALUES ('key-notes', '["setup_reader"]', 'notes'), ('key-setup-n', '["setup_reader"]', 'setup');
+		INSERT INTO gateway.tools (tenant_id, name, read_only, title) VALUES ('tn', 'refund', false, 'Refund a payment');`); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct{ key, agent, cred string }{{"n1", "notes", "key-notes"}, {"s1", "setup", "key-setup-n"}} {
+		if _, err := pool.Exec(ctx, `INSERT INTO gateway.invocations
+			(key, tenant_id, credential_id, agent_id, tool, state, tool_outcome, exception_id, reasons, updated_at)
+			VALUES ($1, 'tn', $2, $3, 'refund', 'forwarded', 'done', '', '{}', $4)`, c.key, c.cred, c.agent, at); err != nil {
+			t.Fatal(err)
+		}
+	}
+	m := meter.NewPostgres(pool)
+	if n, err := m.Sync(ctx); err != nil || n != 2 {
+		t.Fatalf("sync: %d %v", n, err)
+	}
+	tot, err := m.Totals(ctx, "tn", at.Add(-time.Hour), at.Add(time.Hour))
+	if err != nil {
+		t.Fatal(err)
+	}
+	tasks := tot[meter.UnitTask]
+	if tasks.ByAgent["notes"] != 1 || tasks.FreeByAgent["notes"]["setup"] != 0 {
+		t.Errorf("the taf's call with Setup's role: counted %d, free as Setup's %d", tasks.ByAgent["notes"], tasks.FreeByAgent["notes"]["setup"])
+	}
+	if tasks.FreeByAgent["setup"]["setup"] != 1 || tasks.ByAgent["setup"] != 0 {
+		t.Errorf("Setup's own call: free %v, counted %d", tasks.FreeByAgent["setup"], tasks.ByAgent["setup"])
 	}
 }
