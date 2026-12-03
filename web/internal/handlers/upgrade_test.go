@@ -252,8 +252,8 @@ func TestUpgradeRendersEachOffering(t *testing.T) {
 	}{
 		{
 			file:   "kiff-offering-web.json",
-			buys:   []string{"credits-500", "credits-1500", "credits-5000"},
-			noBuys: []string{"solo", "solo_plus", "solo_max"},
+			buys:   []string{"credits-500", "credits-1500"},
+			noBuys: []string{"solo", "solo_plus", "solo_max", "credits-5000"},
 			has: []string{"Cancel your current plan in the billing portal.", en.CurrentPlan, "Packs of credits",
 				"For when a month runs out, on any Solo plan.", "€22.98 per 1,000", "€24.98 per 1,000", "€149", "a month, VAT included",
 				"500 credits a month for your tafs&#39; runs", en.WhatYouGet, "Best value", "Renews monthly until you cancel"},
@@ -269,8 +269,8 @@ func TestUpgradeRendersEachOffering(t *testing.T) {
 		},
 		{
 			file:   "kiff-offering-web-billed-elsewhere.json",
-			buys:   []string{"credits-500", "credits-1500", "credits-5000"},
-			noBuys: []string{"solo", "solo_plus", "solo_max"},
+			buys:   []string{"credits-500", "credits-1500"},
+			noBuys: []string{"solo", "solo_plus", "solo_max", "credits-5000"},
 			has:    []string{"Your plan is billed by Google Play. Change it in the tafs app on Android.", en.CurrentPlan, `id="packs-h"`},
 			hasNot: []string{"Cancel your current plan"},
 			packs:  true,
