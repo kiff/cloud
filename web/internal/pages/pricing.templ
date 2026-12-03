@@ -41,56 +41,154 @@ type PricingView struct {
 	BusinessIntakeURL      string
 }
 
-// Pricing is the offer in credits (pricing phase 2): one KIFF account covering
-// the tafs app and KIFF Cloud for the account's own agents. A taf's run uses
-// credits for the AI it used. Solo is sold in the stores and on kiff.dev, and its extra
-// credits come in packs, bought in the app or on kiff.dev; Company is
-// billed by seat on kiff.dev, and its credits past the plan are €0.01 each up
-// to a spend limit; committed volume is a conversation. No trial: an account
-// pays from its first day. The page is the plans in a few lines; the detail is
-// in the docs (tafs-credits#pricing-details). Nothing links to a checkout that
-// isn't live.
+// Pricing is kiff.dev/pricing in English: one offering everywhere (the owner,
+// 2 December 2026). Solo, Solo Plus and Solo Max, and the packs of credits,
+// are sold on kiff.dev and in the tafs app; Company on kiff.dev. Every figure
+// comes from tafs_cost.go and pricing_words.go's constants, never from the
+// words, so a language is only its words (PricingIn).
 templ Pricing(v PricingView) {
-	@components.LayoutSiteWithMeta("KIFF — pricing", "One KIFF account for the tafs app and your own agents. Solo €12.49, Solo Plus €49 or Solo Max €149 a month, in the app or on kiff.dev; VAT included, with 500, 3,000 or 12,000 credits; Company €10.50 a seat a month, plus VAT, with 500 credits a seat, pooled. No free plan, no trial.", "website", "pricing", "css/home.css") {
+	@PricingIn(pricingEN, v)
+}
+
+// PricingIn is the pricing page in w's language.
+templ PricingIn(w pricingWords, v PricingView) {
+	@components.LayoutSiteWithMeta("KIFF — pricing", w.Meta(w.price(TafsSoloCents), w.price(TafsSoloPlusCents), w.price(TafsSoloMaxCents), w.price(CompanySeatCents), w.Cost.number(TafsSoloCredits), w.Cost.number(TafsSoloPlusCredits), w.Cost.number(TafsSoloMaxCredits)), "website", "pricing", "css/home.css") {
 		<div class="k-home">
-			@pricingPlans(v)
+			<section id="plans" class="k-hero k-price-page">
+				<h1 class="k-display">{ w.Title }</h1>
+				<p class="k-sub">{ w.Sub }</p>
+				<nav class="k-tabs" aria-label={ w.Title }>
+					<a href="#individual">{ w.TabIndividual }</a>
+					<a href="#company">{ w.TabCompany }</a>
+				</nav>
+			</section>
+			@pricingIndividual(w)
+			@pricingPacksSection(w)
+			@pricingCompany(w, v)
+			@pricingCompare(w)
+			@pricingFAQ(w)
+			<section class="k-price-page">
+				<p class="k-small">{ w.Small } <a href="/docs/tafs-credits#pricing-details">{ w.Details }</a>.</p>
+				@offerActions(v.Offer)
+			</section>
 		</div>
 	}
 }
 
-// pricingPlans is the whole page: the plans, what a credit pays for, and a
-// link to the details in the docs. At most two phone screens.
-templ pricingPlans(v PricingView) {
-	<section id="plans" class="k-hero k-price-page">
-		<h1 class="k-display">Pricing</h1>
-		<p class="k-sub">One account covers the tafs app and your own agents. A credit pays for the AI a run uses. No free plan, no trial.</p>
-		<dl class="k-plans">
-			<div>
-				<dt>Solo</dt>
-				<dd><b>€12.49</b> a month, VAT included. 500 credits a month, then packs. In the tafs app or on kiff.dev.</dd>
-			</div>
-			<div>
-				<dt>Solo Plus</dt>
-				<dd><b>€49</b> a month, VAT included. 3,000 credits a month, then packs. In the tafs app or on kiff.dev.</dd>
-			</div>
-			<div>
-				<dt>Solo Max</dt>
-				<dd><b>€149</b> a month, VAT included. 12,000 credits a month, then packs. In the tafs app or on kiff.dev.</dd>
-			</div>
-			<div>
-				<dt>Company</dt>
-				<dd><b>€10.50</b> a seat a month, plus VAT. 500 credits a seat, pooled, then €0.01 a credit up to a limit you set. On kiff.dev.</dd>
-			</div>
-			<div>
-				<dt>Larger</dt>
-				<dd>
-					Committed volume on an order form. We can also get your first agent action live with you: we observe it on your real traffic, then you issue its Card.
+// pricingIndividual is Solo's three tiers as cards: who each is for, its
+// monthly credits as a bar drawn to scale, the way to get it, and what's in it.
+templ pricingIndividual(w pricingWords) {
+	<section id="individual" class="k-price-page">
+		<div class="k-tier-cards">
+			for _, t := range pricingTiers() {
+				<article class="k-tier" id={ t.Plan }>
+					<h2>{ t.Name }</h2>
+					<p class="k-tier-for">{ w.TierFor[t.Plan] }</p>
+					<p class="k-tier-price"><b>{ w.price(t.Cents) }</b> { w.AMonthVAT }</p>
+					<div class="k-bar" role="img" aria-label={ w.CreditsAMonth(w.Cost.number(t.Credits)) }>
+						<span class={ "k-bar-fill", "k-bar-" + itoa(barPercent(t.Credits)) }></span>
+					</div>
+					<p class="k-tier-credits">{ w.CreditsAMonth(w.Cost.number(t.Credits)) }</p>
+					<p class="k-tier-buy">
+						<a class="k-btn k-btn-primary" href={ templ.SafeURL("/dashboard/checkout?plan=" + t.Plan) }>{ w.BuyWeb }</a>
+						<span class="k-tier-or">{ w.OrApp }</span>
+					</p>
+					<p class="k-buy-legal"><a href={ templ.SafeURL(JapanNoticePath) }>{ w.japanNotice() }</a></p>
+					<h3>{ w.IncludedTitle }</h3>
+					<ul class="k-tier-included">
+						for _, line := range w.Included(w.Cost.number(t.Credits), w.Cost.number(CoachJobs)) {
+							<li>{ line }</li>
+						}
+					</ul>
+				</article>
+			}
+		</div>
+	</section>
+}
+
+// pricingPacksSection is the three packs, each with its price per 1,000
+// credits and the way to get it on kiff.dev.
+templ pricingPacksSection(w pricingWords) {
+	<section id="packs" class="k-price-page">
+		<h2>{ w.PacksTitle }</h2>
+		<p class="k-sub">{ w.PacksSub }</p>
+		<div class="k-pack-cards">
+			for _, p := range pricingPacks() {
+				<article class="k-pack">
+					<h3>{ w.PackLine(w.Cost.number(p.Credits)) }</h3>
+					<p><b>{ w.price(p.Cents) }</b></p>
+					<p class="k-pack-per">{ w.PerThousand(w.Cost.money(perThousand(p.Cents, p.Credits))) }</p>
+					<p><a class="k-btn" href={ templ.SafeURL("/dashboard/checkout?pack=" + p.ID) }>{ w.BuyWeb }</a></p>
+					<p class="k-buy-legal"><a href={ templ.SafeURL(JapanNoticePath) }>{ w.japanNotice() }</a></p>
+				</article>
+			}
+		</div>
+	</section>
+}
+
+// pricingCompany is Company's card and the larger, committed option.
+templ pricingCompany(w pricingWords, v PricingView) {
+	<section id="company" class="k-price-page">
+		<div class="k-tier-cards">
+			<article class="k-tier">
+				<h2>{ w.CompanyName }</h2>
+				<p class="k-tier-price"><b>{ w.price(CompanySeatCents) }</b> { w.CompanySeat }</p>
+				<p>{ w.CompanyPool(w.Cost.number(CompanySeatCredits), w.creditPrice()) }</p>
+				<p class="k-tier-buy"><a class="k-btn k-btn-primary" href="/dashboard/checkout?plan=team">{ w.BuyWeb }</a></p>
+				<p class="k-buy-legal"><a href={ templ.SafeURL(JapanNoticePath) }>{ w.japanNotice() }</a></p>
+			</article>
+			<article class="k-tier">
+				<h2>{ w.LargerName }</h2>
+				<p>{ w.Larger }</p>
+				<p class="k-tier-buy">
 					@pricingTalkButton(v)
-				</dd>
-			</div>
+				</p>
+			</article>
+		</div>
+	</section>
+}
+
+// pricingCompare is each plan's month and its price per 1,000 credits it
+// includes, Company's without VAT, as it's priced.
+templ pricingCompare(w pricingWords) {
+	<section id="compare" class="k-price-page">
+		<h2>{ w.CompareTitle }</h2>
+		<table class="k-compare">
+			<thead>
+				<tr>
+					for _, h := range w.CompareHead {
+						<th scope="col">{ h }</th>
+					}
+				</tr>
+			</thead>
+			<tbody>
+				for _, t := range pricingTiers() {
+					<tr>
+						<th scope="row">{ t.Name }</th>
+						<td>{ w.price(t.Cents) }</td>
+						<td>{ w.Cost.money(perThousand(t.Cents, t.Credits)) }</td>
+					</tr>
+				}
+				<tr>
+					<th scope="row">{ w.CompanyName }</th>
+					<td>{ w.price(CompanySeatCents) } { w.CompanySeat }</td>
+					<td>{ w.Cost.money(perThousand(CompanySeatCents, CompanySeatCredits)) } { w.ComparePerThousandCompanyVAT }</td>
+				</tr>
+			</tbody>
+		</table>
+	</section>
+}
+
+// pricingFAQ is the page's questions, the refund one as the owner decided.
+templ pricingFAQ(w pricingWords) {
+	<section id="faq" class="k-price-page">
+		<h2>{ w.FAQTitle }</h2>
+		<dl class="k-faq">
+			for _, qa := range w.FAQ(w.Cost.number(RefundDays)) {
+				<dt>{ qa[0] }</dt>
+				<dd>{ qa[1] }</dd>
+			}
 		</dl>
-		<p class="k-small">Coach for about 4 new jobs a month, runs that fail on our side and tries that send nothing are free. Unused monthly credits end with the month; packs never expire. Your tafs stop at what you have. The framework and kiff-guard are MIT. <a href="/docs/tafs-credits#pricing-details">Pricing details</a>.</p>
-		@offerActions(v.Offer)
 	</section>
 }
 

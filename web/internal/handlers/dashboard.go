@@ -1192,14 +1192,37 @@ func (h *DashboardHandler) checkout(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/sign-in?next="+url.QueryEscape(r.URL.RequestURI()), http.StatusFound)
 		return
 	}
+	// The plan kiff.dev's pricing links to (one offering everywhere): Solo at
+	// a tier, or Company. Anything else is Company, as before. KIFF decides
+	// whether this account may buy it and says why not.
 	plan := "team"
+	switch q := r.URL.Query().Get("plan"); q {
+	case "solo", "solo_plus", "solo_max":
+		plan = q
+	}
 	back := func(kind session.FlashKind, msg string) {
 		_ = h.sessions.IssueFlash(w, session.Flash{Kind: kind, Message: msg})
 		http.Redirect(w, r, "/dashboard/settings?tab=workspace", http.StatusSeeOther)
 	}
-	if r.URL.Query().Get("plan") == "solo" {
-		back(session.FlashError, "Solo is sold in the tafs app, through the App Store or Google Play.")
-		return
+	// refused is KIFF's refusal as a person reads it: its own words when it
+	// sends them, else a line for its code.
+	refused := func(e *apiclient.CheckoutRefused) string {
+		if e.Message != "" {
+			return e.Message
+		}
+		switch e.Code {
+		case "billed_by_google":
+			return "Google Play bills this account's plan. Change it there, or cancel it in Google Play first to choose a plan here."
+		case "tiers_not_sold":
+			return "Solo Plus and Solo Max aren't on sale here yet."
+		case "packs_need_solo":
+			return "A pack of credits adds to Solo. Choose Solo first, then add a pack."
+		case "request_answered":
+			return "This request is answered already."
+		case "pack_not_sold", "plan_not_sold":
+			return "This isn't sold on kiff.dev right now. It's in the tafs app."
+		}
+		return "Could not open checkout. Please try again."
 	}
 	if h.api == nil {
 		back(session.FlashError, "API not configured")
@@ -1219,15 +1242,19 @@ func (h *DashboardHandler) checkout(w http.ResponseWriter, r *http.Request) {
 		case errors.Is(err, apiclient.ErrUnauthorized):
 			h.sessions.Clear(w)
 			http.Redirect(w, r, "/sign-in", http.StatusFound)
+		case errors.As(err, new(*apiclient.CheckoutRefused)):
+			var e *apiclient.CheckoutRefused
+			errors.As(err, &e)
+			back(session.FlashError, refused(e))
 		case errors.Is(err, apiclient.ErrNoCheckout):
-			back(session.FlashError, "This pack can't be added here. The request may be answered already, or only the workspace's admin adds tasks.")
+			back(session.FlashError, "This pack can't be added here. The request may be answered already, or only the workspace's admin buys packs.")
 		default:
 			h.logger.WarnContext(r.Context(), "dashboard: pack checkout failed", slog.String("err", err.Error()))
 			back(session.FlashError, "Could not open checkout. Please try again.")
 		}
 		return
 	}
-	dest, err := h.api.CheckoutBearer(r.Context(), bearer, plan)
+	dest, err := h.api.CheckoutBearer(r.Context(), bearer, plan, r.Header.Get("Accept-Language"))
 	switch {
 	case err == nil:
 		// Stripe-hosted checkout; a one-time URL.
@@ -1239,6 +1266,10 @@ func (h *DashboardHandler) checkout(w http.ResponseWriter, r *http.Request) {
 		back(session.FlashError, "This workspace has a plan already. Change it with Manage billing.")
 	case errors.Is(err, apiclient.ErrBilledByApple):
 		back(session.FlashError, "Apple bills this workspace's plan. Cancel it with Apple first to choose a plan here.")
+	case errors.As(err, new(*apiclient.CheckoutRefused)):
+		var e *apiclient.CheckoutRefused
+		errors.As(err, &e)
+		back(session.FlashError, refused(e))
 	case errors.Is(err, apiclient.ErrNoCheckout):
 		back(session.FlashError, "The workspace's admin chooses the plan.")
 	default:
