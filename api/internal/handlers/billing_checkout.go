@@ -19,6 +19,41 @@ import (
 	"github.com/kiff/cloud/api/internal/words"
 )
 
+// checkoutFromUpgrade is the checkout body's "from" when the web's point of
+// sale, app.kiff.dev/upgrade, started it (a Solo tier or a pack): Stripe
+// then sends the browser back there, saying what was paid for, or as it was
+// when the person cancels. Without it (Settings, the dashboard, the apps),
+// or with any other value, a checkout returns to Settings. The addresses are
+// fixed: the body only picks one of the two, and no address is ever taken
+// from it.
+const (
+	checkoutFromUpgrade = "upgrade"
+
+	upgradePath     = "/upgrade"
+	upgradePaidPlan = "/upgrade?paid=plan"
+	upgradePaidPack = "/upgrade?paid=pack"
+
+	settingsPath     = "/dashboard/settings"
+	settingsPlanDone = "/dashboard/settings?billing=done"
+	settingsPackDone = "/dashboard/settings?pack=done"
+)
+
+// returnURLs are where Stripe sends the browser back to after a Solo tier
+// (pack false) or a pack: /upgrade's addresses when /upgrade started the
+// checkout, Settings' otherwise.
+func (h *BillingCheckoutHandler) returnURLs(fromUpgrade, pack bool) (success, cancel string) {
+	switch {
+	case fromUpgrade && pack:
+		return h.appBaseURL + upgradePaidPack, h.appBaseURL + upgradePath
+	case fromUpgrade:
+		return h.appBaseURL + upgradePaidPlan, h.appBaseURL + upgradePath
+	case pack:
+		return h.appBaseURL + settingsPackDone, h.appBaseURL + settingsPath
+	default:
+		return h.appBaseURL + settingsPlanDone, h.appBaseURL + settingsPath
+	}
+}
+
 // CheckoutOpener opens a Stripe Checkout session; *billing.Stripe is one.
 type CheckoutOpener interface {
 	CreateCheckout(ctx context.Context, c billing.Checkout) (string, error)
@@ -163,12 +198,13 @@ func (h *BillingCheckoutHandler) checkout(w http.ResponseWriter, r *http.Request
 		Seats     int    `json:"seats"`
 		Pack      string `json:"pack"`
 		RequestID string `json:"request_id"`
+		From      string `json:"from"`
 	}
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&body); err == nil && body.Pack != "" && body.Plan == "" {
-		h.packCheckout(w, r, id, body.Pack, strings.TrimSpace(body.RequestID))
+		h.packCheckout(w, r, id, body.Pack, strings.TrimSpace(body.RequestID), body.From == checkoutFromUpgrade)
 		return
 	} else if _, solo := billing.WebPlanPrice(body.Plan); err == nil && solo {
-		h.soloCheckout(w, r, id, body.Plan, body.Yearly)
+		h.soloCheckout(w, r, id, body.Plan, body.Yearly, body.From == checkoutFromUpgrade)
 		return
 	} else if err != nil || body.Plan != "team" {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": `send {"plan": "team", "seats": 1} or {"pack": "<pack>"}`})
@@ -218,8 +254,10 @@ func (h *BillingCheckoutHandler) checkout(w http.ResponseWriter, r *http.Request
 			return
 		}
 	}
+	// Company is bought from Settings, and comes back there: /upgrade's
+	// paid page is for Solo's tiers and the packs.
 	c := billing.Checkout{TenantID: t.ID, Plan: body.Plan, Seats: body.Seats,
-		SuccessURL: h.appBaseURL + "/dashboard/settings?billing=done", CancelURL: h.appBaseURL + "/dashboard/settings"}
+		SuccessURL: h.appBaseURL + settingsPlanDone, CancelURL: h.appBaseURL + settingsPath}
 	c.CustomerID, _ = t.Metadata[billing.MetaStripeCustomerID].(string)
 	now := h.now().UTC()
 	if apple {
@@ -246,7 +284,7 @@ func (h *BillingCheckoutHandler) checkout(w http.ResponseWriter, r *http.Request
 // soloCheckout opens Solo's checkout at a tier: one plan at a time, Plus and
 // Max only while the tiers are sold, and never on an account an app store
 // bills or a plan Stripe already bills (that's changed in the billing portal).
-func (h *BillingCheckoutHandler) soloCheckout(w http.ResponseWriter, r *http.Request, id auth.Identity, plan string, yearly bool) {
+func (h *BillingCheckoutHandler) soloCheckout(w http.ResponseWriter, r *http.Request, id auth.Identity, plan string, yearly, fromUpgrade bool) {
 	// KIFF's words for a refusal, in the reader's language (words.PlanWords).
 	say := words.PlanWordsFor(r.Header.Get("Accept-Language"))
 	if _, tier := billing.TierPrice(plan); tier && (h.tiersOn == nil || !h.tiersOn(r.Context())) {
@@ -299,8 +337,8 @@ func (h *BillingCheckoutHandler) soloCheckout(w http.ResponseWriter, r *http.Req
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "plan_not_sold"})
 		return
 	}
-	c := billing.Checkout{TenantID: t.ID, Plan: plan, PriceID: price,
-		SuccessURL: h.appBaseURL + "/dashboard/settings?billing=done", CancelURL: h.appBaseURL + "/dashboard/settings"}
+	c := billing.Checkout{TenantID: t.ID, Plan: plan, PriceID: price}
+	c.SuccessURL, c.CancelURL = h.returnURLs(fromUpgrade, false)
 	c.CustomerID, _ = t.Metadata[billing.MetaStripeCustomerID].(string)
 	url, err := h.stripe.CreateCheckout(r.Context(), c)
 	if err != nil {
@@ -335,7 +373,7 @@ func (h *BillingCheckoutHandler) peopleWhoRunThings(ctx context.Context, tenantI
 // Solo, whoever bills it (a pack is a one-time payment, not a plan). Packs of
 // tasks are no longer sold, and the First month pack is Google Play's. With a
 // request, the request must be open on the account.
-func (h *BillingCheckoutHandler) packCheckout(w http.ResponseWriter, r *http.Request, id auth.Identity, packID, requestID string) {
+func (h *BillingCheckoutHandler) packCheckout(w http.ResponseWriter, r *http.Request, id auth.Identity, packID, requestID string, fromUpgrade bool) {
 	pack, ok := h.catalog.Pack(packID)
 	if !ok {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "no such pack"})
@@ -384,8 +422,8 @@ func (h *BillingCheckoutHandler) packCheckout(w http.ResponseWriter, r *http.Req
 			return
 		}
 	}
-	c := billing.PackCheckout{TenantID: t.ID, Pack: pack.ID, PriceID: price, RequestID: requestID, AnsweredBy: id.Subject,
-		SuccessURL: h.appBaseURL + "/dashboard/settings?pack=done", CancelURL: h.appBaseURL + "/dashboard/settings"}
+	c := billing.PackCheckout{TenantID: t.ID, Pack: pack.ID, PriceID: price, RequestID: requestID, AnsweredBy: id.Subject}
+	c.SuccessURL, c.CancelURL = h.returnURLs(fromUpgrade, true)
 	c.CustomerID, _ = t.Metadata[billing.MetaStripeCustomerID].(string)
 	url, err := h.stripe.CreatePackCheckout(r.Context(), c)
 	if err != nil {

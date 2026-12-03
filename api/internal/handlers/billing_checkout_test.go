@@ -100,8 +100,13 @@ func TestBillingCheckout(t *testing.T) {
 	// No free trial: a plan is billed from its first day, whatever a trial
 	// once said.
 	code, f := run(nil, membership.RoleAdmin, company, nil)
-	if code != http.StatusOK || !f.got.TrialEnd.IsZero() || f.got.Plan != "team" || f.got.SuccessURL != "https://app.kiff.dev/dashboard/settings?billing=done" {
+	if code != http.StatusOK || !f.got.TrialEnd.IsZero() || f.got.Plan != "team" || f.got.SuccessURL != "https://app.kiff.dev/dashboard/settings?billing=done" || f.got.CancelURL != "https://app.kiff.dev/dashboard/settings" {
 		t.Fatalf("no plan: %d %+v", code, f.got)
+	}
+	// Company comes back to Settings even when /upgrade's flag is sent.
+	if code, f := run(nil, membership.RoleAdmin, `{"plan": "team", "from": "upgrade"}`, nil); code != http.StatusOK ||
+		f.got.SuccessURL != "https://app.kiff.dev/dashboard/settings?billing=done" || f.got.CancelURL != "https://app.kiff.dev/dashboard/settings" {
+		t.Fatalf("company with the upgrade flag: %d %+v", code, f.got)
 	}
 	end := now.AddDate(0, 0, 3)
 	if code, f := run(map[string]any{tenant.MetadataKeyPlan: "trial", tenant.MetadataKeyTrialEndsAt: end.Format(time.RFC3339)}, membership.RoleAdmin, company, nil); code != http.StatusOK || !f.got.TrialEnd.IsZero() {
@@ -212,6 +217,29 @@ func TestBillingCheckoutPacks(t *testing.T) {
 	if code := post("stripe", membership.RoleAdmin, `{"pack": "rayo", "request_id": "`+open.ID+`"}`); code != http.StatusOK ||
 		f.pack.RequestID != open.ID || f.pack.AnsweredBy != "alice" || f.pack.CustomerID != "cus_1" {
 		t.Fatalf("answering a request: %d %+v", code, f.pack)
+	}
+	// Where Stripe sends the browser back: /upgrade only when /upgrade's flag
+	// says /upgrade started the checkout; Settings, as before, for anything
+	// else, a request's answer included. No address is ever taken from the
+	// body.
+	settings := [2]string{"https://app.kiff.dev/dashboard/settings?pack=done", "https://app.kiff.dev/dashboard/settings"}
+	if got := [2]string{f.pack.SuccessURL, f.pack.CancelURL}; got != settings {
+		t.Errorf("answering a request: returns to %q, want %q", got, settings)
+	}
+	evil := `"success_url": "https://evil.example", "cancel_url": "https://evil.example", "next": "https://evil.example", "return": "https://evil.example"`
+	for body, want := range map[string][2]string{
+		`{"pack": "pico", "from": "upgrade", ` + evil + `}`: {"https://app.kiff.dev/upgrade?paid=pack", "https://app.kiff.dev/upgrade"},
+		`{"pack": "pico", ` + evil + `}`:                    settings,
+		`{"pack": "pico", "from": ""}`:                      settings,
+		`{"pack": "pico", "from": "UPGRADE"}`:               settings,
+		`{"pack": "pico", "from": "upgrade "}`:              settings,
+		`{"pack": "pico", "from": "dashboard"}`:             settings,
+		`{"pack": "pico", "from": "https://evil.example"}`:  settings,
+	} {
+		f.pack = billing.PackCheckout{}
+		if code := post("apple", membership.RoleAdmin, body); code != http.StatusOK || [2]string{f.pack.SuccessURL, f.pack.CancelURL} != want {
+			t.Errorf("%s: %d %q %q, want %q", body, code, f.pack.SuccessURL, f.pack.CancelURL, want)
+		}
 	}
 	for name, c := range map[string]struct {
 		account string
@@ -358,6 +386,24 @@ func TestBillingCheckoutSoloTiers(t *testing.T) {
 		if code != http.StatusOK || f.got.Plan != plan || f.got.Seats != 0 || !f.got.TrialEnd.IsZero() || f.got.AppleCredit ||
 			f.got.SuccessURL != "https://app.kiff.dev/dashboard/settings?billing=done" {
 			t.Fatalf("%s: %d %+v", plan, code, f.got)
+		}
+	}
+	// Where Stripe sends the browser back: /upgrade only when /upgrade's flag
+	// says /upgrade started the checkout; Settings, as before, for anything
+	// else. No address is ever taken from the body.
+	evil := `"success_url": "https://evil.example", "cancel_url": "https://evil.example", "next": "https://evil.example", "return": "https://evil.example"`
+	for body, want := range map[string][2]string{
+		`{"plan": "solo_plus", "from": "upgrade", ` + evil + `}`: {"https://app.kiff.dev/upgrade?paid=plan", "https://app.kiff.dev/upgrade"},
+		`{"plan": "solo_plus", ` + evil + `}`:                    {"https://app.kiff.dev/dashboard/settings?billing=done", "https://app.kiff.dev/dashboard/settings"},
+		`{"plan": "solo_plus", "from": ""}`:                      {"https://app.kiff.dev/dashboard/settings?billing=done", "https://app.kiff.dev/dashboard/settings"},
+		`{"plan": "solo_plus", "from": "Upgrade"}`:               {"https://app.kiff.dev/dashboard/settings?billing=done", "https://app.kiff.dev/dashboard/settings"},
+		`{"plan": "solo_plus", "from": "settings"}`:              {"https://app.kiff.dev/dashboard/settings?billing=done", "https://app.kiff.dev/dashboard/settings"},
+		`{"plan": "solo_plus", "from": "/upgrade?paid=plan"}`:    {"https://app.kiff.dev/dashboard/settings?billing=done", "https://app.kiff.dev/dashboard/settings"},
+		`{"plan": "solo_plus", "from": "https://evil.example"}`:  {"https://app.kiff.dev/dashboard/settings?billing=done", "https://app.kiff.dev/dashboard/settings"},
+	} {
+		code, _, f := run(nil, membership.RoleAdmin, body, true)
+		if code != http.StatusOK || f.got.SuccessURL != want[0] || f.got.CancelURL != want[1] {
+			t.Errorf("%s: %d %q %q, want %q %q", body, code, f.got.SuccessURL, f.got.CancelURL, want[0], want[1])
 		}
 	}
 	// Off: not sold, nothing opened.

@@ -85,8 +85,9 @@ func isPublicPath(path string) bool {
 }
 
 // gatedPrefixes are the authenticated-surface roots that must live on
-// the canonical app host. /sign-in covers /sign-in/callback too.
-var gatedPrefixes = []string{"/sign-in", "/sign-out", "/dashboard", "/ops", "/invite"}
+// the canonical app host. /sign-in covers /sign-in/callback too; /upgrade,
+// the web's point of sale, covers its Buy.
+var gatedPrefixes = []string{"/sign-in", "/sign-out", "/dashboard", "/ops", "/invite", "/upgrade"}
 
 // isGatedPath reports whether path is one of the authenticated-surface
 // roots or a child of one. Matches an exact prefix or a prefix followed

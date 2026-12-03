@@ -246,17 +246,34 @@ type CheckoutRefused struct {
 
 func (e *CheckoutRefused) Error() string { return "apiclient: checkout refused: " + e.Code }
 
+// CheckoutFromUpgrade is the checkout body's "from" for a checkout
+// /upgrade's Buy starts: KIFF then has Stripe send the browser back to
+// /upgrade. Every other checkout returns to Settings.
+const CheckoutFromUpgrade = "upgrade"
+
 // CheckoutBearer opens the v1 checkout (POST /v1/me/billing/checkout)
 // for plan ("solo", "solo_plus", "solo_max" or "team") and returns
 // Stripe's URL. KIFF's refusal words come in lang (Accept-Language).
 func (c *Client) CheckoutBearer(ctx context.Context, bearer, plan string, lang ...string) (string, error) {
+	return c.checkout(ctx, bearer, map[string]string{"plan": plan}, false, lang...)
+}
+
+// UpgradeCheckoutBearer is CheckoutBearer for /upgrade's Buy: the
+// checkout returns to /upgrade.
+func (c *Client) UpgradeCheckoutBearer(ctx context.Context, bearer, plan string, lang ...string) (string, error) {
+	return c.checkout(ctx, bearer, map[string]string{"plan": plan, "from": CheckoutFromUpgrade}, false, lang...)
+}
+
+// checkout posts fields to KIFF's checkout and reads its answer. For a
+// pack, a 404 is a request to answer that isn't there.
+func (c *Client) checkout(ctx context.Context, bearer string, fields map[string]string, pack bool, lang ...string) (string, error) {
 	if c == nil {
 		return "", errors.New("apiclient: nil client")
 	}
 	if strings.TrimSpace(bearer) == "" {
 		return "", errors.New("apiclient: empty bearer")
 	}
-	body, _ := json.Marshal(map[string]string{"plan": plan})
+	body, _ := json.Marshal(fields)
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.baseURL+"/v1/me/billing/checkout", bytes.NewReader(body))
 	if err != nil {
 		return "", fmt.Errorf("apiclient: build checkout request: %w", err)
@@ -272,6 +289,10 @@ func (c *Client) CheckoutBearer(ctx context.Context, bearer, plan string, lang .
 		return "", fmt.Errorf("apiclient: checkout: %w", err)
 	}
 	defer resp.Body.Close()
+	if pack && resp.StatusCode == http.StatusNotFound {
+		// The request it would answer isn't there.
+		return "", ErrNoCheckout
+	}
 	return checkoutAnswer(resp)
 }
 
@@ -312,30 +333,13 @@ var ErrBilledByApple = errors.New("apiclient: Apple bills the account's plan")
 // /v1/me/billing/checkout {"pack": …}) and returns Stripe's URL. With a
 // member's request id, the pack answers it.
 func (c *Client) PackCheckoutBearer(ctx context.Context, bearer, pack, requestID string) (string, error) {
-	if c == nil {
-		return "", errors.New("apiclient: nil client")
-	}
-	if strings.TrimSpace(bearer) == "" {
-		return "", errors.New("apiclient: empty bearer")
-	}
-	payload, _ := json.Marshal(map[string]string{"pack": pack, "request_id": requestID})
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.baseURL+"/v1/me/billing/checkout", bytes.NewReader(payload))
-	if err != nil {
-		return "", fmt.Errorf("apiclient: build pack checkout request: %w", err)
-	}
-	req.Header.Set("Authorization", "Bearer "+bearer)
-	req.Header.Set("Accept", "application/json")
-	req.Header.Set("Content-Type", "application/json")
-	resp, err := c.http.Do(req)
-	if err != nil {
-		return "", fmt.Errorf("apiclient: pack checkout: %w", err)
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode == http.StatusNotFound {
-		// The request it would answer isn't there.
-		return "", ErrNoCheckout
-	}
-	return checkoutAnswer(resp)
+	return c.checkout(ctx, bearer, map[string]string{"pack": pack, "request_id": requestID}, true)
+}
+
+// UpgradePackCheckoutBearer is PackCheckoutBearer for /upgrade's Buy (no
+// request answered): the checkout returns to /upgrade.
+func (c *Client) UpgradePackCheckoutBearer(ctx context.Context, bearer, pack string, lang ...string) (string, error) {
+	return c.checkout(ctx, bearer, map[string]string{"pack": pack, "from": CheckoutFromUpgrade}, true, lang...)
 }
 
 // DeclinePackRequestBearer declines a member's request for a pack, with an
