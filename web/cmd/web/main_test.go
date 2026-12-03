@@ -6,11 +6,14 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"sync/atomic"
 	"testing"
 
+	"github.com/kiff/cloud/web/internal/components"
 	"github.com/kiff/cloud/web/internal/content/apps"
 	"github.com/kiff/cloud/web/internal/content/desktop"
+	"github.com/kiff/cloud/web/internal/handlers"
 )
 
 // Every top-level path of the signed-in app must reach it rather than
@@ -57,7 +60,7 @@ func TestSignedInAppMounts(t *testing.T) {
 		}
 	}
 	rec := httptest.NewRecorder()
-	mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/pricing", nil))
+	mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/tafs/pricing", nil))
 	if rec.Header().Get("X-Served-By") != "landing" {
 		t.Error("a public path no longer reaches the landing page")
 	}
@@ -145,12 +148,56 @@ func TestRemovedPagesRedirect(t *testing.T) {
 	for from, to := range map[string]string{
 		"/builders": "/docs/quickstart", "/integrate": "/docs/connect-an-agent",
 		"/agent": "/docs/what-kiff-is", "/how-it-works": "/docs/connect-an-agent",
-		"/why": "/", "/on-rails": "/pricing", "/ai-act": "/docs/ai-act", "/de/ai-act": "/docs/ai-act", "/pl/ai-act": "/docs/ai-act",
+		"/why": "/", "/on-rails": "/tafs/pricing#company", "/ai-act": "/docs/ai-act", "/de/ai-act": "/docs/ai-act", "/pl/ai-act": "/docs/ai-act",
 	} {
 		rec := httptest.NewRecorder()
 		mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, from, nil))
 		if rec.Code != http.StatusMovedPermanently || rec.Header().Get("Location") != to {
 			t.Errorf("%s: %d to %q, want 301 to %q", from, rec.Code, rec.Header().Get("Location"), to)
+		}
+	}
+}
+
+// The old /pricing and /<lang>/pricing move, permanently, to /tafs/pricing in
+// the same language, without the query; each lands on the page, marked as its
+// language.
+func TestPricingMovesToTafsPricing(t *testing.T) {
+	mux := http.NewServeMux()
+	mountPricing(mux, handlers.OfferLinks{})
+	for _, tr := range handlers.TranslatedRoutes() {
+		if tr.Page == "/tafs/pricing" {
+			mux.Handle("GET "+tr.Path, handlers.Translated(tr.Lang, tr.Page, handlers.OfferLinks{}))
+		}
+	}
+	srv := handlers.CanonicalPath(mux)
+	for _, c := range []struct{ from, to, lang string }{
+		{"/pricing", "/tafs/pricing", "en"},
+		{"/pricing?plan=team", "/tafs/pricing", "en"},
+		{"/de/pricing", "/de/tafs/pricing", "de"},
+		{"/fr/pricing", "/fr/tafs/pricing", "fr"},
+		{"/es/pricing", "/es/tafs/pricing", "es"},
+		{"/it/pricing", "/it/tafs/pricing", "it"},
+		{"/pt/pricing", "/pt/tafs/pricing", "pt"},
+		{"/nl/pricing", "/nl/tafs/pricing", "nl"},
+		{"/pl/pricing?x=1", "/pl/tafs/pricing", "pl"},
+	} {
+		rec := httptest.NewRecorder()
+		srv.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, c.from, nil))
+		if rec.Code != http.StatusMovedPermanently || rec.Header().Get("Location") != c.to {
+			t.Errorf("%s: %d to %q, want 301 to %q", c.from, rec.Code, rec.Header().Get("Location"), c.to)
+			continue
+		}
+		rec = httptest.NewRecorder()
+		srv.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, c.to, nil))
+		if rec.Code != http.StatusOK {
+			t.Errorf("%s: status %d", c.to, rec.Code)
+			continue
+		}
+		if got := rec.Header().Get("Content-Language"); got != components.LangTag(c.lang) {
+			t.Errorf("%s: Content-Language %q, want %q", c.to, got, components.LangTag(c.lang))
+		}
+		if !strings.Contains(rec.Body.String(), `<html lang="`+components.LangTag(c.lang)+`"`) {
+			t.Errorf("%s: not marked as %s", c.to, c.lang)
 		}
 	}
 }

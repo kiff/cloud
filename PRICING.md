@@ -13,4 +13,4 @@ Never counted:
 
 Counted: a run whose calls KIFF refused, or that you declined, still used its AI, so it uses credits.
 
-Prices, what's included and VAT are on kiff.dev/pricing; the Terms (§8) are the contract.
+Prices, what's included and VAT are on kiff.dev/tafs/pricing; the Terms (§8) are the contract.

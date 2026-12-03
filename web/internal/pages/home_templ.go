@@ -10,7 +10,7 @@ import templruntime "github.com/a-h/templ/runtime"
 
 // The homepage, at most four phone screens: what KIFF
 // is, how it works in three steps, one line of proof, one call to action.
-// The detail lives on the pages it links: /delegate, /tafs, /pricing, the docs.
+// The detail lives on the pages it links: /delegate, /tafs, /tafs/pricing, the docs.
 // Mobile-first; styles in css/home.css (prefix k-).
 
 // kWindow is the console chrome every product artifact sits in.
@@ -207,7 +207,7 @@ func homeAction() templ.Component {
 			templ_7745c5c3_Var7 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<section class=\"k-offer\" aria-labelledby=\"plan-title\"><h2 id=\"plan-title\" class=\"k-h2\">Get tafs.</h2><div class=\"k-actions\"><a href=\"/tafs/download\" class=\"k-btn k-btn-primary\">Download</a> <a href=\"/delegate\" class=\"k-link\">Or see how a Card works, with sample agents →</a></div><p class=\"k-small\">Prices: <a href=\"/pricing\">pricing</a>. Questions: <a href=\"mailto:gabriel@kiff.dev\">gabriel@kiff.dev</a>.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<section class=\"k-offer\" aria-labelledby=\"plan-title\"><h2 id=\"plan-title\" class=\"k-h2\">Get tafs.</h2><div class=\"k-actions\"><a href=\"/tafs/download\" class=\"k-btn k-btn-primary\">Download</a> <a href=\"/delegate\" class=\"k-link\">Or see how a Card works, with sample agents →</a></div><p class=\"k-small\">Prices: <a href=\"/tafs/pricing\">pricing</a>. Questions: <a href=\"mailto:gabriel@kiff.dev\">gabriel@kiff.dev</a>.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

@@ -143,15 +143,9 @@ const (
 	// For prod with the custom CNAME wired: "clerk.kiff.dev".
 	envClerkFrontendAPI = "KIFF_CLERK_FRONTEND_API"
 
-	// Paid-activation hosted-checkout URLs. Each is read at
-	// startup and rendered as the href on the corresponding
-	// pricing-page CTA. Empty values fall back to a prefilled
-	// mailto:hello@kiff.dev so the page always has a working CTA.
-	// The operator's paid-activation runbook has the
-	// procedure that turns a payment back into a paid plan.
-	envLaunchPilotCheckoutURL = "KIFF_PRICING_LAUNCH_PILOT_CHECKOUT_URL"
-	envTeamCheckoutURL        = "KIFF_PRICING_TEAM_CHECKOUT_URL"
-	envBusinessIntakeURL      = "KIFF_PRICING_BUSINESS_INTAKE_URL"
+	// Company's booking link, the "Talk to us" on /tafs/pricing and
+	// /upgrade; empty, they mail instead (pages.CompanyMail).
+	envBusinessIntakeURL = "KIFF_PRICING_BUSINESS_INTAKE_URL"
 	// The v1 offer's app link: TestFlight, then the App Store. The
 	// trial goes to /dashboard/checkout.
 	envAppURL = "KIFF_OFFER_APP_URL"
@@ -286,7 +280,7 @@ func run() error {
 	// longer linked; the docs' What KIFF is page does the same job for
 	// Cards. Redirect so old links and search results still land.
 	mux.Handle("GET /what-is-it", handlers.Redirect("/docs/what-kiff-is"))
-	mux.Handle("GET /boundary-test", http.RedirectHandler("/pricing", http.StatusMovedPermanently))
+	mux.Handle("GET /boundary-test", http.RedirectHandler("/tafs/pricing", http.StatusMovedPermanently))
 	mux.Handle("GET /invariants", handlers.Invariants())
 	mux.Handle("GET /whitepaper", handlers.Whitepaper())
 	// The video gallery merged into /proof (#videos).
@@ -330,17 +324,9 @@ func run() error {
 		PlayURL: cmp.Or(strings.TrimSpace(os.Getenv(envPlayURL)), playStoreURL),
 		// The translated /tafs/download links the App Store as the English one does.
 		AppStoreLive: strings.TrimSpace(os.Getenv(envAppStoreLive)) == "on",
+		TalkURL:      strings.TrimSpace(os.Getenv(envBusinessIntakeURL)),
 	}
-	pricing := handlers.PricingLinks{
-		Offer:                  offer,
-		LaunchPilotCheckoutURL: strings.TrimSpace(os.Getenv(envLaunchPilotCheckoutURL)),
-		TeamCheckoutURL:        strings.TrimSpace(os.Getenv(envTeamCheckoutURL)),
-		BusinessIntakeURL:      strings.TrimSpace(os.Getenv(envBusinessIntakeURL)),
-	}
-	mux.Handle("GET /pricing", handlers.Pricing(pricing))
-	for _, lang := range pages.PricingLanguages() {
-		mux.Handle("GET /"+lang+"/pricing", handlers.PricingLang(lang, pricing))
-	}
+	mountPricing(mux, offer)
 	mux.Handle("GET /privacy", handlers.Privacy())
 	mux.Handle("GET /account/deleted", handlers.AccountDeleted(sessions))
 	mux.Handle("GET /terms", handlers.Terms())
@@ -801,13 +787,23 @@ var removedPages = map[string]string{
 	"/builders":     "/docs/quickstart",
 	"/agent":        "/docs/what-kiff-is",
 	// The page map: /why into home, /on-rails into
-	// /pricing's "Larger" row, /ai-act into the docs, in every language.
+	// /tafs/pricing's Company, /ai-act into the docs, in every language.
 	"/why":       "/",
-	"/on-rails":  "/pricing",
+	"/on-rails":  "/tafs/pricing#company",
 	"/ai-act":    "/docs/ai-act",
 	"/de/ai-act": "/docs/ai-act", "/fr/ai-act": "/docs/ai-act", "/es/ai-act": "/docs/ai-act",
 	"/it/ai-act": "/docs/ai-act", "/pt/ai-act": "/docs/ai-act", "/nl/ai-act": "/docs/ai-act",
 	"/pl/ai-act": "/docs/ai-act",
+}
+
+// mountPricing serves what tafs costs at /tafs/pricing, in English here and
+// in the other languages with the translated pages; the old /pricing and
+// /<lang>/pricing answer with a permanent redirect to it, without the query.
+func mountPricing(mux *http.ServeMux, offer handlers.OfferLinks) {
+	mux.Handle("GET /tafs/pricing", handlers.TafsPricing(offer))
+	for from, to := range handlers.PricingRedirects() {
+		mux.Handle("GET "+from, handlers.Redirect(to))
+	}
 }
 
 func mountRemovedPages(mux *http.ServeMux) {

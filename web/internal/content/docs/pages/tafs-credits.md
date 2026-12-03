@@ -2,7 +2,7 @@
 
 Each run of a taf uses **credits** for the AI it used.
 For anyone who pays for tafs or watches its balance.
-See what's left in **Plan & usage** in the app; prices are on [/pricing](/pricing).
+See what's left in **Plan & usage** in the app; prices are on [/tafs/pricing](/tafs/pricing).
 
 ## What a run uses
 

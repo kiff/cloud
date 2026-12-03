@@ -16,10 +16,10 @@ import (
 // spots, /proof/{slug} and /demo stay out: they answer noindex. Private
 // surfaces (/dashboard, /ops, sign-in, the signed-in app) never appear.
 var publicPages = []string{
-	"/", "/delegate", "/pricing", "/proof", "/invariants", "/whitepaper",
+	"/", "/delegate", "/proof", "/invariants", "/whitepaper",
 	"/security", "/docs", "/blog",
 	"/privacy", "/terms", "/acceptable-use", "/legal/dpa", "/subprocessors", "/cookies",
-	"/legal/sla", "/support", "/tafs", "/tafs/download", "/tafs/watch", "/tafs/privacy",
+	"/legal/sla", "/support", "/tafs", "/tafs/download", "/tafs/pricing", "/tafs/watch", "/tafs/privacy",
 	"/tafs/terms",
 }
 

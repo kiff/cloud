@@ -94,6 +94,11 @@ func shapeOf(page, lang string) shape {
 		if name == "a" {
 			if h := hrefRE.FindStringSubmatch(attrs); h != nil {
 				link := strings.TrimPrefix(h[1], "/"+lang+"/")
+				// /upgrade opens in the page's language (/tafs/pricing's
+				// Choose): "lang=de" there is the English page's "lang=en".
+				if strings.HasPrefix(link, "/upgrade?") {
+					link = strings.Replace(link, "lang="+lang, "lang=en", 1)
+				}
 				// A regional variant links its base's pages where it has none of its own ("/pt/cookies" from pt-br).
 				if base, ok := components.VariantBase(lang); ok {
 					link = strings.TrimPrefix(link, "/"+base+"/")

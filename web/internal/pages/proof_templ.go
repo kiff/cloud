@@ -245,7 +245,7 @@ func ProofIndex(all []proofs.Proof) templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "</ul><p class=\"k-small\"><a class=\"k-link\" href=\"https://github.com/kiff/kiff-guard\" target=\"_blank\" rel=\"noopener\">Run them yourself: kiff-guard on GitHub ↗</a></p></section><section><h2 class=\"k-h2\">Every guarantee, with its test</h2><p class=\"k-small\"><a class=\"k-link\" href=\"/invariants\">See the invariants →</a> · <a class=\"k-link\" href=\"/pricing\">Get it live with us →</a></p></section></div>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "</ul><p class=\"k-small\"><a class=\"k-link\" href=\"https://github.com/kiff/kiff-guard\" target=\"_blank\" rel=\"noopener\">Run them yourself: kiff-guard on GitHub ↗</a></p></section><section><h2 class=\"k-h2\">Every guarantee, with its test</h2><p class=\"k-small\"><a class=\"k-link\" href=\"/invariants\">See the invariants →</a> · <a class=\"k-link\" href=\"/tafs/pricing#company\">Get it live with us →</a></p></section></div>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

@@ -1,0 +1,125 @@
+package pages
+
+import "github.com/kiff/cloud/web/internal/components"
+
+// TafsPricing is kiff.dev/tafs/pricing in v's language: Solo's three tiers,
+// what a credit is, the packs, Company, where to buy, and the questions. It
+// reads no account, so every figure is the site's own (tafs_cost.go and
+// tafs_pricing.go), the ones KIFF's checkout sells at; every Choose opens
+// /upgrade on that item. No script: the three tiers are drawn side by side,
+// Solo Plus outlined, as /upgrade opens on it.
+templ TafsPricing(v tafsPricingView) {
+	@components.LayoutSiteWithMeta(v.W.Title, v.W.Lead, "website", "pricing", "css/home.css", "css/tafs-pricing.css") {
+		<div class="k-home tp">
+			<section class="tp-head" id="plans">
+				<h1 class="tp-title">{ v.W.Heading }</h1>
+				<p class="tp-lead">{ v.W.Lead }</p>
+			</section>
+			<section class="tp-plans">
+				for _, t := range pricingTiers() {
+					<article class={ "tp-plan", templ.KV("tp-plan-on", t.Plan == pricingFeatured) } id={ t.Plan }>
+						<div class="tp-plan-top">
+							<h2>{ t.Name }</h2>
+							if b := v.badge(t.Plan); b != "" {
+								<span class="tp-badge">{ b }</span>
+							}
+						</div>
+						<p class="tp-who">{ v.W.Who[t.Plan] }</p>
+						<p class="tp-price"><b>{ v.price(t.Cents) }</b> <span>{ v.W.AMonth }</span></p>
+						<div class="tp-credits">
+							<p><strong>{ v.creditsN(t.Credits) }</strong> { v.W.AMonth }</p>
+							<div class="k-bar" aria-hidden="true"><span class={ "k-bar-fill", "k-bar-" + itoa(barPercent(t.Credits)) }></span></div>
+							<p class="tp-per">{ v.tierPerThousand(t) }</p>
+						</div>
+						<a class={ "k-btn", templ.KV("k-btn-primary", t.Plan == pricingFeatured) } href={ v.buyURL(t.Plan, "") }>{ v.U.Choose(t.Name) }</a>
+						<ul class="tp-gets">
+							for _, g := range v.gets(t.Plan) {
+								<li>
+									<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+									<span>{ g }</span>
+								</li>
+							}
+						</ul>
+					</article>
+				}
+			</section>
+			<section class="tp-box tp-credit" aria-labelledby="credit-h">
+				<div>
+					<h2 id="credit-h">{ v.W.CreditTitle }</h2>
+					<p>{ v.W.CreditBody }</p>
+				</div>
+				<div>
+					<h3>{ v.W.FreeTitle }</h3>
+					<p>{ v.freeBody() }</p>
+				</div>
+				<div>
+					<h3>{ v.W.MonthlyTitle }</h3>
+					<p>{ v.W.MonthlyBody }</p>
+				</div>
+				<div>
+					<h3>{ v.W.PacksTitle }</h3>
+					<p>{ v.W.PacksBody }</p>
+				</div>
+			</section>
+			<section class="tp-section" id="packs" aria-labelledby="packs-h">
+				<h2 id="packs-h">{ v.W.PacksHeading }</h2>
+				<div class="tp-packs">
+					for _, p := range pricingPacks() {
+						<div class="tp-pack">
+							<div>
+								<p class="tp-pack-name">{ v.creditsN(p.Credits) }</p>
+								<p class="tp-per">{ v.packPerThousand(p) }</p>
+							</div>
+							<a class="k-btn" href={ v.buyURL("", p.ID) }>{ v.price(p.Cents) }</a>
+						</div>
+					}
+				</div>
+				<p class="tp-note">{ v.W.PacksNote }</p>
+			</section>
+			<section class="tp-box tp-company" id="company" aria-labelledby="company-h">
+				<div class="tp-company-text">
+					<h2 id="company-h">{ v.U.CompanyTitle }</h2>
+					<p>{ v.companyLine() }</p>
+				</div>
+				<div class="tp-actions">
+					<a class="k-btn k-btn-primary" href={ templ.SafeURL(CompanyCheckoutPath) }>{ v.U.CompanySetup }</a>
+					<a class="k-btn" href={ v.talkURL() }>{ v.U.TalkToUs }</a>
+				</div>
+			</section>
+			<section class="tp-section" id="where" aria-labelledby="where-h">
+				<h2 id="where-h">{ v.W.WhereTitle }</h2>
+				<div class="tp-where">
+					<div class="tp-card">
+						<h3>{ v.W.WhereWebTitle }</h3>
+						<p>{ v.W.WhereWebBody }</p>
+					</div>
+					<div class="tp-card">
+						<h3>{ v.W.WhereStoreTitle }</h3>
+						<p>{ v.W.WhereStoreBody }</p>
+					</div>
+				</div>
+			</section>
+			<section class="tp-section tp-faq" id="faq" aria-labelledby="faq-h">
+				<h2 id="faq-h">{ v.W.Questions }</h2>
+				<details>
+					<summary>{ v.W.QFree }</summary>
+					<p>{ v.W.AFree }</p>
+				</details>
+				<details>
+					<summary>{ v.W.QOut }</summary>
+					<p>{ v.W.AOut }</p>
+				</details>
+				<details>
+					<summary>{ v.W.QChange }</summary>
+					<p>{ v.W.AChange }</p>
+				</details>
+			</section>
+			<p class="tp-foot">
+				<a href={ v.path("/terms") }>{ v.U.Terms }</a>
+				<a href={ templ.SafeURL(JapanNoticePath) }>{ v.U.JapanNotice }</a>
+				<span><a href={ templ.SafeURL(pricingDetailsPath) }>{ v.U.PricingDetails }</a>{ v.inEnglish() }</span>
+				<a href={ v.path("/tafs/download") }>{ v.Get }</a>
+			</p>
+		</div>
+	}
+}

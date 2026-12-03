@@ -1,0 +1,107 @@
+/* tafs-pricing.css, kiff.dev/tafs/pricing. Loads after home.css (the dark
+ * theme, .k-btn and the credit bars) and is scoped under .tp. One column on a
+ * phone; the tiers, packs and the where-to-buy cards sit side by side where
+ * they fit. Set in Schibsted Grotesk, /tafs's typeface, whose two files
+ * (latin, latin-ext) cover the page's eight languages. No script: the three
+ * tiers are drawn at once, Solo Plus outlined.
+ */
+
+.tp {
+  --tp-font: 'Schibsted Grotesk', 'Geist', system-ui, sans-serif;
+  --tp-card: #141518;
+  --tp-card-on: #1a1712;
+  --tp-edge: #2a2b2f;
+  --tp-soft: #b8b4ab;
+  --tp-list: #d8d4cb;
+  font-family: var(--tp-font);
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 3rem 1rem 4rem;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 3.5rem;
+}
+
+.k-home.tp section { padding: 0; border-bottom: 0; }
+
+body.site .tp h1,
+body.site .tp h2,
+body.site .tp h3 { font-family: var(--tp-font); font-weight: 700; letter-spacing: -0.02em; color: var(--k-ink); margin: 0; }
+body.site .tp h1 { font-size: clamp(2.4rem, 9vw, 3.5rem); line-height: 1.05; letter-spacing: -0.03em; }
+body.site .tp h2 { font-size: 1.75rem; line-height: 1.15; }
+body.site .tp h3 { font-size: 1.0625rem; line-height: 1.3; }
+.tp p { margin: 0; }
+.tp .k-btn { font-family: var(--tp-font); font-size: 15px; font-weight: 600; justify-content: center; border-radius: 10px; }
+.tp .k-btn-primary { color: #111318; }
+
+.tp-head { display: flex; flex-direction: column; gap: 1rem; align-items: center; text-align: center; }
+.tp-lead { max-width: 620px; font-size: 18px; line-height: 1.5; color: var(--tp-soft); }
+
+/* The tiers: one each row on a phone, three across where they fit. */
+.tp-plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 1.25rem; }
+.tp-plan { display: flex; flex-direction: column; gap: 1.125rem; padding: 1.75rem; border-radius: 18px; background: var(--tp-card); border: 1px solid var(--tp-edge); min-width: 0; }
+.tp-plan-on { background: var(--tp-card-on); border: 2px solid var(--k-amber); }
+.tp-plan-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 0.75rem; }
+/* A plan's name stays on one line; a long badge goes under it instead. */
+body.site .tp-plan h2 { font-size: 1.5rem; white-space: nowrap; }
+.tp-badge { padding: 4px 10px; border-radius: 999px; background: #2a2112; color: #ffb04d; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.tp-who { font-size: 15px; color: var(--tp-soft); }
+.tp-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem; }
+.tp-price b { font-size: 48px; line-height: 1; font-weight: 700; letter-spacing: -0.03em; color: var(--k-ink); }
+.tp-price span, .tp-per { font-size: 14px; color: var(--k-dim); }
+.tp-credits { display: flex; flex-direction: column; gap: 0.5rem; }
+.tp-credits > p:first-child { font-size: 15px; color: var(--k-ink); }
+.tp-credits .k-bar { height: 6px; margin: 0; background: #26272c; }
+.tp-credits .tp-per { font-size: 13px; }
+.tp-plan .k-btn { min-height: 48px; }
+.tp-gets { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.625rem; font-size: 14px; line-height: 1.4; color: var(--tp-list); }
+.tp-gets li { display: flex; gap: 0.625rem; }
+.tp-gets svg { flex-shrink: 0; margin-top: 1px; color: var(--k-amber); }
+
+/* What a credit is, and the three ways credits come. */
+.tp-box { border-radius: 20px; background: var(--tp-card); border: 1px solid var(--tp-edge); }
+.k-home.tp .tp-box { padding: 2rem 1.5rem; }
+.tp-credit { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 1.5rem; }
+.tp-credit > div { display: flex; flex-direction: column; gap: 0.5rem; }
+.tp-credit p { font-size: 14px; line-height: 1.5; color: var(--k-dim); }
+body.site .tp-credit h2 { font-size: 1.375rem; }
+.tp-credit > div:first-child p { font-size: 15px; color: var(--tp-soft); }
+
+.tp-section { display: flex; flex-direction: column; gap: 1rem; }
+
+/* The packs: one row each, the price as the button. */
+.tp-packs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 1rem; }
+.tp-pack { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 1.25rem 1.5rem; border-radius: 14px; background: var(--tp-card); border: 1px solid var(--tp-edge); }
+.tp-pack > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tp-pack-name { font-weight: 600; font-size: 17px; color: var(--k-ink); }
+.tp-pack .tp-per { font-size: 13px; }
+.tp-pack .k-btn { min-height: 40px; padding: 0 1rem; font-size: 14px; flex-shrink: 0; }
+.tp-note { font-size: 14px; line-height: 1.5; color: var(--k-dim); }
+
+/* Company: its line, then its two ways in. */
+.tp-company { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; background: #17171a; }
+.tp-company-text { flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.tp-company-text p { font-size: 15px; line-height: 1.5; color: var(--tp-soft); }
+.tp-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+/* Where to buy. */
+.tp-where { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 1rem; }
+.tp-card { display: flex; flex-direction: column; gap: 0.5rem; padding: 1.5rem; border-radius: 14px; background: var(--tp-card); border: 1px solid var(--tp-edge); }
+.tp-card p { font-size: 14px; line-height: 1.5; color: var(--k-dim); }
+
+/* The questions, each opened on its own. */
+.tp-faq details { padding: 1rem 0; border-top: 1px solid #222327; }
+.tp-faq details:last-child { border-bottom: 1px solid #222327; }
+.tp-faq summary { cursor: pointer; font-weight: 600; font-size: 16px; color: var(--k-ink); }
+.tp-faq summary:focus-visible { outline: 2px solid var(--k-amber); outline-offset: 3px; }
+.tp-faq details p { margin: 0.625rem 0 0; font-size: 15px; line-height: 1.5; color: var(--tp-soft); }
+
+.tp-foot { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; padding-top: 1.5rem; border-top: 1px solid #222327; font-size: 14px; color: var(--k-dim); }
+body.site .tp-foot a { color: var(--k-dim); }
+body.site .tp-foot a:hover, body.site .tp-foot a:focus-visible { color: var(--k-ink); text-decoration: underline; }
+
+@media (min-width: 760px) {
+  .tp { padding: 4.5rem 1.5rem 4rem; }
+  .k-home.tp .tp-box { padding: 2rem; }
+}

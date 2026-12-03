@@ -55,7 +55,7 @@ func TestSettings_RendersTenantAndPlan(t *testing.T) {
 		`>alice-team</code>`,
 		`>ten-test</code>`,
 		`Trial`,
-		`href="/pricing"`,
+		`href="/tafs/pricing"`,
 		// Settings nav item is the active one.
 		`class="dash-nav-item dash-nav-active"`,
 		`href="/dashboard/settings"`,

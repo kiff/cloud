@@ -39,13 +39,13 @@ const (
 )
 
 // One screen: what tafs is, Google Play (live), the App Store only once it's
-// live, each app's real requirements, and the price on /pricing. The three
+// live, each app's real requirements, and the price on /tafs/pricing. The three
 // computers are named, each with its requirement.
 func TestDownloadSaysWhatAndWhere(t *testing.T) {
 	body := getDownload(t, false, uaMac)
 	for _, want := range []string{
 		"Get tafs", `href="` + testPlay + `"`, `alt="Google Play"`, "google-play-badge.png",
-		"Android 11 or later", "iOS and iPadOS 16 or later", `href="/pricing"`,
+		"Android 11 or later", "iOS and iPadOS 16 or later", `href="/tafs/pricing"`,
 		"macOS 12 (Monterey) only", "Windows 10 or 11", "Ubuntu 24.04 or later",
 		"Google Play, the Google Play logo, Chrome, Wear OS and Pixel Watch are trademarks of Google LLC.",
 		// The Chrome extension: Google's badge, unaltered, linking to the listing, with the listing's own line.
@@ -73,73 +73,64 @@ func TestDownloadLinksTheAppStoreOnlyWhenLive(t *testing.T) {
 	}
 }
 
-// firstStore names what the page puts first and big: a store, or a computer's
-// data-os.
-func firstStore(body string) string {
-	i := strings.Index(body, `class="dl-store dl-first`)
+// highlighted names the computer card the page highlights as the visitor's
+// own, by its data-os, or "" for none.
+func highlighted(body string) string {
+	i := strings.Index(body, ` dl-yours`)
 	if i < 0 {
 		return ""
 	}
 	rest := body[i:]
-	rest = rest[:strings.Index(rest, "</div>")]
-	switch {
-	case strings.Contains(rest, `data-os="`):
-		os := rest[strings.Index(rest, `data-os="`)+len(`data-os="`):]
-		return os[:strings.Index(os, `"`)]
-	case strings.Contains(rest, "google-play-badge"):
-		return "android"
-	}
-	return "ios"
+	os := rest[strings.Index(rest, `data-os="`)+len(`data-os="`):]
+	return os[:strings.Index(os, `"`)]
 }
 
-// A phone sees its own store first and bigger. The computers keep one order
-// for every visitor, macOS 13 and later first and big, so a computer, or a device the page can't name, sees it first.
-func TestDownloadPutsTheVisitorsDeviceFirst(t *testing.T) {
+// The computers are three equal cards, and the visitor's own is highlighted,
+// with a line that names it: the Mac for a Mac (and an iPad asking for the
+// desktop site, which says it's one), Windows, Linux. A phone, a Chromebook
+// or a device the page can't name sees no card highlighted and no such line.
+func TestDownloadHighlightsTheVisitorsComputer(t *testing.T) {
 	for _, c := range []struct {
-		name, ua, want string
-		bigs           int
+		name, ua, want, line string
 	}{
-		{"Android", uaAndroid, "android", 2},
-		{"iPhone", uaIPhone, "ios", 2},
-		{"Mac", uaMac, "macos13", 1},
-		{"Windows", uaWindows, "macos13", 1},
-		{"Linux", uaLinux, "macos13", 1},
-		{"an iPad asking for the desktop site", uaIPadAsk, "macos13", 1},
-		{"a Chromebook", uaChromeOS, "macos13", 1},
-		{"no User-Agent", "", "macos13", 1},
+		{"Android", uaAndroid, "", ""},
+		{"iPhone", uaIPhone, "", ""},
+		{"Mac", uaMac, "macos13", "Looks like you&#39;re on Mac"},
+		{"Windows", uaWindows, "windows", "Looks like you&#39;re on Windows"},
+		{"Linux", uaLinux, "linux", "Looks like you&#39;re on Linux"},
+		{"an iPad asking for the desktop site", uaIPadAsk, "macos13", "Looks like you&#39;re on Mac"},
+		{"a Chromebook", uaChromeOS, "", ""},
+		{"no User-Agent", "", "", ""},
 	} {
 		body := getDownload(t, false, c.ua)
-		if got := firstStore(body); got != c.want {
-			t.Errorf("%s: first is %q, want %q", c.name, got, c.want)
+		if got := highlighted(body); got != c.want {
+			t.Errorf("%s: highlighted %q, want %q", c.name, got, c.want)
 		}
-		// One big store on a phone, and macOS 13 and later among the computers.
-		if n := strings.Count(body, "dl-first"); n != c.bigs {
-			t.Errorf("%s: %d apps are big, want %d", c.name, n, c.bigs)
+		if n := strings.Count(body, `class="dl-card `); n != 3 {
+			t.Errorf("%s: %d computer cards, want 3", c.name, n)
+		}
+		if n := strings.Count(body, " dl-yours"); n > 1 {
+			t.Errorf("%s: %d cards highlighted", c.name, n)
+		}
+		if got := strings.Contains(body, "Looks like you"); got != (c.line != "") || c.line != "" && !strings.Contains(body, c.line) {
+			t.Errorf("%s: the line naming the visitor's computer is wrong, want %q", c.name, c.line)
 		}
 	}
 }
 
-// A phone sees the stores before the computers and no QR code. A computer
-// sees the computers before the stores, and the QR code that opens the page
-// on a phone.
-func TestDownloadOrdersTheGroupsByDevice(t *testing.T) {
-	const computers, phones = ">Computer</h2>", ">Phone and tablet</h2>"
-	for _, ua := range []string{uaAndroid, uaIPhone} {
+// Every visitor sees the phone first, then the watches, the computers and
+// Chrome. A computer also sees the QR code that opens the page on a phone; a
+// phone doesn't need it.
+func TestDownloadPutsThePhoneFirstForEveryone(t *testing.T) {
+	const phones, computers = ">On your phone and tablet</h2>", ">On your computer</h2>"
+	for _, ua := range []string{uaAndroid, uaIPhone, uaMac, uaWindows, uaLinux, ""} {
 		body := getDownload(t, false, ua)
 		if c, p := strings.Index(body, computers), strings.Index(body, phones); p < 0 || c < p {
-			t.Errorf("%s: the stores should come before the computers", ua)
+			t.Errorf("%q: the phone should come before the computers", ua)
 		}
-		if strings.Contains(body, "qr-download.svg") {
-			t.Error("a phone doesn't need the QR code")
-		}
-	}
-	for _, ua := range []string{uaMac, uaWindows, uaLinux, ""} {
-		body := getDownload(t, false, ua)
-		if c, p := strings.Index(body, computers), strings.Index(body, phones); c < 0 || p < c {
-			t.Errorf("%q: the computers should come before the stores", ua)
-		}
-		if !strings.Contains(body, "qr-download.svg") {
-			t.Errorf("%q: a computer should see the QR code", ua)
+		phone := ua == uaAndroid || ua == uaIPhone
+		if got := strings.Contains(body, "qr-download.svg"); got == phone {
+			t.Errorf("%q: QR code shown = %v", ua, got)
 		}
 	}
 }
