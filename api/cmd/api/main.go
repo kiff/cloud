@@ -1646,6 +1646,9 @@ func newRouter(deps routerDeps) http.Handler {
 	if deps.memberStore != nil {
 		memberSvc = membership.NewService(deps.memberStore)
 		mwOpts = append(mwOpts, auth.WithMemberships(memberSvc))
+		if deps.tenantStore != nil {
+			mwOpts = append(mwOpts, auth.WithAccountStates(tenant.ErasingAccounts{Store: deps.tenantStore}))
+		}
 	}
 	appSignIn := buildAppSignIn(deps)
 	oauthServer := buildOAuthServer(deps, appSignIn)

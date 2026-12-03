@@ -317,8 +317,22 @@ func (h *AppSignInHandler) answerWith(w http.ResponseWriter, r *http.Request, s 
 	default:
 		h.logger.WarnContext(r.Context(), "app sign-in: answer failed", slog.String("err", err.Error()))
 		v.Stopped = v.W.Failed
-		h.render(w, r, http.StatusBadGateway, v)
+		h.render(w, r, refusedStatus(err), v)
 	}
+}
+
+// refusedStatus is the status the failed page answers with: the API's own
+// refusal as it came (a 409 is a 409), and 502 when the API couldn't be
+// reached, failed itself or answered nothing it should.
+func refusedStatus(err error) int {
+	if errors.Is(err, apiclient.ErrAppSignInTenantRequired) {
+		return http.StatusConflict
+	}
+	var refused *apiclient.AppSignInRefused
+	if errors.As(err, &refused) && refused.Status >= 400 && refused.Status < 500 {
+		return refused.Status
+	}
+	return http.StatusBadGateway
 }
 
 func (h *AppSignInHandler) bearerFor(r *http.Request, s session.Session) (string, error) {

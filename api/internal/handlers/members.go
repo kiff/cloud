@@ -633,10 +633,18 @@ func (h *MembersHandler) myMemberships(w http.ResponseWriter, r *http.Request) {
 	}
 	out := make([]map[string]any, 0, len(ms))
 	for _, m := range ms {
-		out = append(out, map[string]any{
+		v := map[string]any{
 			"tenant_id": m.TenantID, "account": h.accountName(r.Context(), m.TenantID, id.Subject),
 			"role": string(m.Role), "status": string(m.Status),
-		})
+		}
+		// An account being deleted, or deleted, is marked: it isn't one to
+		// sign in to without naming it.
+		if h.tenants != nil {
+			if t, err := h.tenants.Get(r.Context(), m.TenantID); err == nil && t.IsErasing() {
+				v["deleting"] = true
+			}
+		}
+		out = append(out, v)
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"memberships": out})
 }

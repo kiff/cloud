@@ -312,6 +312,9 @@ func TestAppSignIn_SaysWhenItCantGoOn(t *testing.T) {
 		{http.StatusGone, `{"error":"this sign-in has expired; start again from the app"}`, http.StatusGone, "This sign-in has expired. Start again from the app."},
 		{http.StatusInternalServerError, `{}`, http.StatusBadGateway, "We couldn’t sign you in just now. Start again from the app."},
 		{http.StatusNotFound, `404 page not found`, http.StatusNotFound, ""},
+		// A refusal is the failed page with the API's own status, never a 502.
+		{http.StatusConflict, `{"error":"tenant_required","message":"you belong to more than one account"}`, http.StatusConflict, "We couldn’t sign you in just now."},
+		{http.StatusForbidden, `{"error":"membership_suspended"}`, http.StatusForbidden, "We couldn’t sign you in just now."},
 	}
 	for _, c := range cases {
 		_, client := newAppAPI(t, c.status, c.body)

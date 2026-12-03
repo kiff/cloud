@@ -18,6 +18,22 @@ var ErrAppSignInGone = errors.New("apiclient: this app sign-in has expired")
 // ErrAppSignInOff: signing in inside the tafs apps is off (404).
 var ErrAppSignInOff = errors.New("apiclient: app sign-in is off")
 
+// ErrAppSignInTenantRequired: the person belongs to more than one live
+// account and the approve named none (409 tenant_required).
+var ErrAppSignInTenantRequired = errors.New("apiclient: app sign-in needs an account named")
+
+// AppSignInRefused is any other answer the API refused the app sign-in
+// with: its status and error code, so the page shows the refusal as what it
+// is, never as the API being unreachable.
+type AppSignInRefused struct {
+	Status int
+	Code   string
+}
+
+func (e *AppSignInRefused) Error() string {
+	return fmt.Sprintf("apiclient: app sign-in refused: %d %s", e.Status, e.Code)
+}
+
 // ApproveAppSignIn answers the tafs app's sign-in request as the signed-in
 // person: POST /v1/auth/app/approve with {request}. It returns where the
 // sheet goes next, the app's redirect with a code and its state. The API
@@ -78,13 +94,18 @@ func (c *Client) appSignIn(ctx context.Context, bearer, request, path string) (s
 		return "", ErrAppSignInGone
 	case http.StatusNotFound:
 		return "", ErrAppSignInOff
-	case http.StatusForbidden:
-		var refusal struct {
-			Error string `json:"error"`
-		}
-		if json.Unmarshal(body, &refusal) == nil && refusal.Error == "reauth_required" {
-			return "", ErrReauthRequired
-		}
+	}
+	var refusal struct {
+		Error string `json:"error"`
+	}
+	_ = json.Unmarshal(body, &refusal)
+	switch {
+	case resp.StatusCode == http.StatusForbidden && refusal.Error == "reauth_required":
+		return "", ErrReauthRequired
+	case resp.StatusCode == http.StatusConflict && refusal.Error == "tenant_required":
+		return "", ErrAppSignInTenantRequired
+	case resp.StatusCode >= 400 && resp.StatusCode < 600:
+		return "", &AppSignInRefused{Status: resp.StatusCode, Code: refusal.Error}
 	}
 	return "", fmt.Errorf("apiclient: app sign-in unexpected status %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
 }
