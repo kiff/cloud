@@ -127,6 +127,23 @@ func TestChangingWhoseATotalIsIsAChange(t *testing.T) {
 	if ws := mandate.Widens(&guarded, tight); len(ws) != 0 {
 		t.Fatalf("the owner's 200 for the guard: %+v", ws)
 	}
+	// Beside the owner's count, the guard made the owner's, or dropped, is
+	// listed: never read as the owner's 2 tightened.
+	relabelled := guardCard()
+	relabelled.Aggregates[1].Origin = mandate.OriginOwner
+	if ws := mandate.Widens(&both, relabelled); len(ws) != 1 || ws[0].Words != "Makes KIFF's safety ceiling of 10000 on count each day your own limit" {
+		t.Fatalf("the guard made the owner's beside their 2: %+v", ws)
+	}
+	dropped := guardCard()
+	dropped.Aggregates = dropped.Aggregates[:1]
+	if ws := mandate.Widens(&both, dropped); len(ws) != 1 || ws[0].Words != "Removes the limit of 10000 on count each day" {
+		t.Fatalf("the guard dropped beside the owner's 2: %+v", ws)
+	}
+	// The guard made the owner's at a higher figure says both.
+	higher := countMandate(20_000, mandate.WindowCalendarDay)
+	if ws := mandate.Widens(&guarded, higher); len(ws) != 2 || !strings.Contains(ws[0].Words, "from 10000 to 20000") || !strings.Contains(ws[1].Words, "your own limit") {
+		t.Fatalf("the guard made the owner's 20,000: %+v", ws)
+	}
 	// Raising the owner's limit beside a guard is still read as a raise of theirs.
 	raised := guardCard()
 	raised.Aggregates[0].Limit = 5
