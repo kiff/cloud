@@ -517,7 +517,7 @@ func TestCreditsPageCarriesThePricingDetails(t *testing.T) {
 		"€0.01 a credit", "€50 to start", "80%", "100%", "48 hours",
 		"€0.02 an action", "reverse charge", "order form", "kiff.dev",
 		"Solo Plus", "3,000 credits a month", "Solo Max", "12,000", "App Store",
-		"any Solo plan", "shown before you pay", "at KIFF's prices",
+		"any Solo plan", "shown before you pay", "on kiff.dev at KIFF",
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("tafs-credits missing %q", want)
