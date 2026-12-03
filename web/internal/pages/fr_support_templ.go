@@ -274,7 +274,7 @@ func supportRefundsFR() templ.Component {
 			templ_7745c5c3_Var9 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<section id=\"refunds\"><h2>4. Remboursements</h2><p>Qui rembourse un achat dépend de l'endroit où vous l'avez fait :</p><ul><li><strong>Dans l'app, via l'App Store</strong> (iPhone, iPad, Mac) : Apple le rembourse. Faites la demande sur <a href=\"https://reportaproblem.apple.com\">reportaproblem.apple.com</a>. Nous ne pouvons pas rembourser nous-mêmes un achat sur l'App Store.</li><li><strong>Dans l'app, via Google Play</strong> (Android) : Google le rembourse. Faites la demande sur la <a href=\"https://support.google.com/googleplay/answer/2479637\">page des remboursements de Google Play</a>. Nous ne pouvons pas rembourser nous-mêmes un achat sur Google Play.</li><li><strong>Sur kiff.dev :</strong> un forfait est remboursé comme le prévoient les <a href=\"/fr/terms#fees\">Conditions</a>. Un pack de crédits est remboursé dans les 14 jours suivant l'achat, pour les crédits que vous n'avez pas utilisés ; les crédits déjà utilisés ne sont pas remboursés. <a href=\"#write\">Écrivez-nous</a> depuis l'adresse e-mail de votre compte.</li></ul></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<section id=\"refunds\"><h2>4. Remboursements</h2><p>Qui rembourse un achat dépend de l'endroit où vous l'avez fait :</p><ul><li><strong>Dans l'app, via l'App Store</strong> (iPhone, iPad, Mac) : Apple le rembourse. Faites la demande sur <a href=\"https://reportaproblem.apple.com\">reportaproblem.apple.com</a>. Nous ne pouvons pas rembourser nous-mêmes un achat sur l'App Store.</li><li><strong>Dans l'app, via Google Play</strong> (Android) : faites la demande sur la <a href=\"https://support.google.com/googleplay/answer/2479637\">page des remboursements de Google Play</a>, ou écrivez-nous depuis l'adresse e-mail de votre compte et nous regarderons cela avec vous.</li><li><strong>Sur kiff.dev :</strong> un forfait est remboursé comme le prévoient les <a href=\"/fr/terms#fees\">Conditions</a>. Un pack de crédits est remboursé dans les 14 jours suivant l'achat, pour les crédits que vous n'avez pas utilisés ; les crédits déjà utilisés ne sont pas remboursés. <a href=\"#write\">Écrivez-nous</a> depuis l'adresse e-mail de votre compte.</li></ul></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -368,7 +368,7 @@ func supportComputerFR() templ.Component {
 		var templ_7745c5c3_Var13 string
 		templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(macSecurityKey("fr"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/fr_support.templ`, Line: 139, Col: 292}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/fr_support.templ`, Line: 138, Col: 292}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 		if templ_7745c5c3_Err != nil {

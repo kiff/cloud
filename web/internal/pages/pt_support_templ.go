@@ -275,7 +275,7 @@ func supportRefundsPT() templ.Component {
 			templ_7745c5c3_Var9 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<section id=\"refunds\"><h2>4. Reembolsos</h2><p>Quem reembolsa uma compra depende de onde a fez:</p><ul><li><strong>Na app, pela App Store</strong> (iPhone, iPad, Mac): é a Apple que a reembolsa. Peça em <a href=\"https://reportaproblem.apple.com\">reportaproblem.apple.com</a>. Não podemos reembolsar nós próprios uma compra na App Store.</li><li><strong>Na app, pelo Google Play</strong> (Android): é a Google que a reembolsa. Peça na <a href=\"https://support.google.com/googleplay/answer/2479637\">página de reembolsos do Google Play</a>. Não podemos reembolsar nós próprios uma compra no Google Play.</li><li><strong>Em kiff.dev:</strong> um plano é reembolsado como dizem os <a href=\"/pt/terms#fees\">Termos</a>. Um pacote de créditos é reembolsado no prazo de 14 dias após a compra, pelos créditos que ainda não usou; os créditos já usados não são reembolsados. <a href=\"#write\">Escreva-nos</a> a partir do e-mail da sua conta.</li></ul></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<section id=\"refunds\"><h2>4. Reembolsos</h2><p>Quem reembolsa uma compra depende de onde a fez:</p><ul><li><strong>Na app, pela App Store</strong> (iPhone, iPad, Mac): é a Apple que a reembolsa. Peça em <a href=\"https://reportaproblem.apple.com\">reportaproblem.apple.com</a>. Não podemos reembolsar nós próprios uma compra na App Store.</li><li><strong>Na app, pelo Google Play</strong> (Android): peça na <a href=\"https://support.google.com/googleplay/answer/2479637\">página de reembolsos do Google Play</a> ou escreva-nos a partir do e-mail da sua conta e vemos isso consigo.</li><li><strong>Em kiff.dev:</strong> um plano é reembolsado como dizem os <a href=\"/pt/terms#fees\">Termos</a>. Um pacote de créditos é reembolsado no prazo de 14 dias após a compra, pelos créditos que ainda não usou; os créditos já usados não são reembolsados. <a href=\"#write\">Escreva-nos</a> a partir do e-mail da sua conta.</li></ul></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -369,7 +369,7 @@ func supportComputerPT() templ.Component {
 		var templ_7745c5c3_Var13 string
 		templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(macSecurityKey("pt"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pt_support.templ`, Line: 134, Col: 249}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pt_support.templ`, Line: 133, Col: 249}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 		if templ_7745c5c3_Err != nil {

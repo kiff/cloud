@@ -274,7 +274,7 @@ func supportRefundsDE() templ.Component {
 			templ_7745c5c3_Var9 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<section id=\"refunds\"><h2>4. Erstattungen</h2><p>Wer einen Kauf erstattet, hängt davon ab, wo du ihn gemacht hast:</p><ul><li><strong>In der App, über den App Store</strong> (iPhone, iPad, Mac): Apple erstattet ihn. Frag unter <a href=\"https://reportaproblem.apple.com\">reportaproblem.apple.com</a>. Einen Kauf im App Store können wir nicht selbst erstatten.</li><li><strong>In der App, über Google Play</strong> (Android): Google erstattet ihn. Frag auf der <a href=\"https://support.google.com/googleplay/answer/2479637\">Erstattungsseite von Google Play</a>. Einen Kauf bei Google Play können wir nicht selbst erstatten.</li><li><strong>Auf kiff.dev:</strong> Ein Tarif wird so erstattet, wie es die <a href=\"/de/terms#fees\">Bedingungen</a> sagen. Ein Credit-Paket wird innerhalb von 14 Tagen nach dem Kauf erstattet, für die Credits, die du noch nicht verbraucht hast; bereits verbrauchte Credits werden nicht erstattet. <a href=\"#write\">Schreib uns</a> von der E-Mail-Adresse deines Kontos.</li></ul></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<section id=\"refunds\"><h2>4. Erstattungen</h2><p>Wer einen Kauf erstattet, hängt davon ab, wo du ihn gemacht hast:</p><ul><li><strong>In der App, über den App Store</strong> (iPhone, iPad, Mac): Apple erstattet ihn. Frag unter <a href=\"https://reportaproblem.apple.com\">reportaproblem.apple.com</a>. Einen Kauf im App Store können wir nicht selbst erstatten.</li><li><strong>In der App, über Google Play</strong> (Android): Frag auf der <a href=\"https://support.google.com/googleplay/answer/2479637\">Erstattungsseite von Google Play</a> oder schreib uns von der E-Mail-Adresse deines Kontos, und wir sehen es uns mit dir an.</li><li><strong>Auf kiff.dev:</strong> Ein Tarif wird so erstattet, wie es die <a href=\"/de/terms#fees\">Bedingungen</a> sagen. Ein Credit-Paket wird innerhalb von 14 Tagen nach dem Kauf erstattet, für die Credits, die du noch nicht verbraucht hast; bereits verbrauchte Credits werden nicht erstattet. <a href=\"#write\">Schreib uns</a> von der E-Mail-Adresse deines Kontos.</li></ul></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -368,7 +368,7 @@ func supportComputerDE() templ.Component {
 		var templ_7745c5c3_Var13 string
 		templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(macSecurityKey("de"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/de_support.templ`, Line: 135, Col: 279}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/de_support.templ`, Line: 134, Col: 279}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 		if templ_7745c5c3_Err != nil {

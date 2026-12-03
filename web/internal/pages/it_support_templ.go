@@ -274,7 +274,7 @@ func supportRefundsIT() templ.Component {
 			templ_7745c5c3_Var9 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<section id=\"refunds\"><h2>4. Rimborsi</h2><p>Chi rimborsa un acquisto dipende da dove l'hai fatto:</p><ul><li><strong>Nell'app, tramite l'App Store</strong> (iPhone, iPad, Mac): lo rimborsa Apple. Chiedilo su <a href=\"https://reportaproblem.apple.com\">reportaproblem.apple.com</a>. Non possiamo rimborsare noi un acquisto sull'App Store.</li><li><strong>Nell'app, tramite Google Play</strong> (Android): lo rimborsa Google. Chiedilo sulla <a href=\"https://support.google.com/googleplay/answer/2479637\">pagina dei rimborsi di Google Play</a>. Non possiamo rimborsare noi un acquisto su Google Play.</li><li><strong>Su kiff.dev:</strong> un piano è rimborsato come dicono le <a href=\"/it/terms#fees\">Condizioni</a>. Un pacchetto di crediti è rimborsato entro 14 giorni dall'acquisto, per i crediti che non hai ancora usato; i crediti già usati non sono rimborsati. <a href=\"#write\">Scrivici</a> dall'indirizzo email del tuo account.</li></ul></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<section id=\"refunds\"><h2>4. Rimborsi</h2><p>Chi rimborsa un acquisto dipende da dove l'hai fatto:</p><ul><li><strong>Nell'app, tramite l'App Store</strong> (iPhone, iPad, Mac): lo rimborsa Apple. Chiedilo su <a href=\"https://reportaproblem.apple.com\">reportaproblem.apple.com</a>. Non possiamo rimborsare noi un acquisto sull'App Store.</li><li><strong>Nell'app, tramite Google Play</strong> (Android): chiedilo sulla <a href=\"https://support.google.com/googleplay/answer/2479637\">pagina dei rimborsi di Google Play</a>, oppure scrivici dall'email del tuo account e lo vediamo insieme.</li><li><strong>Su kiff.dev:</strong> un piano è rimborsato come dicono le <a href=\"/it/terms#fees\">Condizioni</a>. Un pacchetto di crediti è rimborsato entro 14 giorni dall'acquisto, per i crediti che non hai ancora usato; i crediti già usati non sono rimborsati. <a href=\"#write\">Scrivici</a> dall'indirizzo email del tuo account.</li></ul></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -368,7 +368,7 @@ func supportComputerIT() templ.Component {
 		var templ_7745c5c3_Var13 string
 		templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(macSecurityKey("it"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/it_support.templ`, Line: 135, Col: 260}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/it_support.templ`, Line: 134, Col: 260}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 		if templ_7745c5c3_Err != nil {

@@ -256,7 +256,7 @@ func supportRefunds() templ.Component {
 			templ_7745c5c3_Var7 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<section id=\"refunds\"><h2>4. Refunds</h2><p>Who refunds a purchase depends on where you made it:</p><ul><li><strong>In the app, through the App Store</strong> (iPhone, iPad, Mac): Apple refunds it. Ask at <a href=\"https://reportaproblem.apple.com\">reportaproblem.apple.com</a>. We can't refund an App Store purchase ourselves.</li><li><strong>In the app, through Google Play</strong> (Android): Google refunds it. Ask on <a href=\"https://support.google.com/googleplay/answer/2479637\">Google Play's refund page</a>. We can't refund a Google Play purchase ourselves.</li><li><strong>On kiff.dev:</strong> a plan is refunded as the <a href=\"/terms#fees\">Terms</a> say. A pack of credits is refunded within 14 days of the purchase, for the credits you haven't used; credits already used aren't refunded. <a href=\"#write\">Write to us</a> from your account's email.</li></ul></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<section id=\"refunds\"><h2>4. Refunds</h2><p>Who refunds a purchase depends on where you made it:</p><ul><li><strong>In the app, through the App Store</strong> (iPhone, iPad, Mac): Apple refunds it. Ask at <a href=\"https://reportaproblem.apple.com\">reportaproblem.apple.com</a>. We can't refund an App Store purchase ourselves.</li><li><strong>In the app, through Google Play</strong> (Android): Ask on <a href=\"https://support.google.com/googleplay/answer/2479637\">Google Play's refund page</a>, or write to us from your account's email and we'll look at it with you.</li><li><strong>On kiff.dev:</strong> a plan is refunded as the <a href=\"/terms#fees\">Terms</a> say. A pack of credits is refunded within 14 days of the purchase, for the credits you haven't used; credits already used aren't refunded. <a href=\"#write\">Write to us</a> from your account's email.</li></ul></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -354,7 +354,7 @@ func supportComputer() templ.Component {
 		var templ_7745c5c3_Var11 string
 		templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(macSecurityKey("en"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/support.templ`, Line: 148, Col: 38}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/support.templ`, Line: 147, Col: 38}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 		if templ_7745c5c3_Err != nil {

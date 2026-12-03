@@ -248,7 +248,7 @@ func supportRefundsPL() templ.Component {
 			templ_7745c5c3_Var7 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<section id=\"refunds\"><h2>4. Zwroty</h2><p>To, kto zwraca pieniądze za zakup, zależy od tego, gdzie go dokonano:</p><ul><li><strong>W aplikacji, przez App Store</strong> (iPhone, iPad, Mac): zwrotu dokonuje Apple. Poproś o niego na <a href=\"https://reportaproblem.apple.com\">reportaproblem.apple.com</a>. Sami nie możemy zwrócić pieniędzy za zakup w App Store.</li><li><strong>W aplikacji, przez Google Play</strong> (Android): zwrotu dokonuje Google. Poproś o niego na <a href=\"https://support.google.com/googleplay/answer/2479637\">stronie zwrotów Google Play</a>. Sami nie możemy zwrócić pieniędzy za zakup w Google Play.</li><li><strong>Na kiff.dev:</strong> za plan zwracamy pieniądze tak, jak mówią <a href=\"/pl/terms#fees\">Warunki</a>. Za pakiet kredytów zwracamy pieniądze w ciągu 14 dni od zakupu, za kredyty, które nie zostały jeszcze wykorzystane; za wykorzystane kredyty zwrotu nie ma. <a href=\"#write\">Napisz do nas</a> z adresu e-mail swojego konta.</li></ul></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<section id=\"refunds\"><h2>4. Zwroty</h2><p>To, kto zwraca pieniądze za zakup, zależy od tego, gdzie go dokonano:</p><ul><li><strong>W aplikacji, przez App Store</strong> (iPhone, iPad, Mac): zwrotu dokonuje Apple. Poproś o niego na <a href=\"https://reportaproblem.apple.com\">reportaproblem.apple.com</a>. Sami nie możemy zwrócić pieniędzy za zakup w App Store.</li><li><strong>W aplikacji, przez Google Play</strong> (Android): poproś o zwrot na <a href=\"https://support.google.com/googleplay/answer/2479637\">stronie zwrotów Google Play</a> albo napisz do nas z adresu e-mail swojego konta, a przyjrzymy się temu razem z tobą.</li><li><strong>Na kiff.dev:</strong> za plan zwracamy pieniądze tak, jak mówią <a href=\"/pl/terms#fees\">Warunki</a>. Za pakiet kredytów zwracamy pieniądze w ciągu 14 dni od zakupu, za kredyty, które nie zostały jeszcze wykorzystane; za wykorzystane kredyty zwrotu nie ma. <a href=\"#write\">Napisz do nas</a> z adresu e-mail swojego konta.</li></ul></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -342,7 +342,7 @@ func supportComputerPL() templ.Component {
 		var templ_7745c5c3_Var11 string
 		templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(macSecurityKey("pl"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pl_support.templ`, Line: 135, Col: 268}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pl_support.templ`, Line: 134, Col: 268}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 		if templ_7745c5c3_Err != nil {
