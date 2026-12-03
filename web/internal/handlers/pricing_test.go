@@ -205,3 +205,22 @@ func TestPricing_ConfiguredIntakeLinksRender(t *testing.T) {
 		}
 	}
 }
+
+// /de/pricing is the page in German, saying so; a language the page isn't
+// written in is not found.
+func TestPricingLang(t *testing.T) {
+	t.Parallel()
+	rec := httptest.NewRecorder()
+	PricingLang("de", PricingLinks{}).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/de/pricing", nil))
+	if rec.Code != http.StatusOK || rec.Header().Get("Content-Language") != "de" {
+		t.Fatalf("status %d, Content-Language %q", rec.Code, rec.Header().Get("Content-Language"))
+	}
+	if body := rec.Body.String(); !strings.Contains(body, `<html lang="de"`) || !strings.Contains(body, "Anbieterangaben") {
+		t.Fatalf("not the German page: %.400s", body)
+	}
+	rec = httptest.NewRecorder()
+	PricingLang("ko", PricingLinks{}).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/ko/pricing", nil))
+	if rec.Code != http.StatusNotFound {
+		t.Fatalf("ko: %d", rec.Code)
+	}
+}

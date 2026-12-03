@@ -1,10 +1,15 @@
 package pages
 
 import (
+	"context"
 	"os"
 	"regexp"
 	"strings"
 	"testing"
+
+	"github.com/a-h/templ"
+
+	"github.com/kiff/cloud/web/internal/components"
 )
 
 // The words hold no figure: every price, credit count and day count comes from
@@ -55,5 +60,46 @@ func TestPricingBarsHaveTheirClasses(t *testing.T) {
 	}
 	if perThousand(1149, 500) != 2298 || perThousand(2999, 1500) != 1999 || perThousand(8499, 5000) != 1700 {
 		t.Error("per 1,000 isn't rounded to the nearest cent")
+	}
+}
+
+// Every language the page is served in is one of the site's, and under every
+// Buy (each Solo tier, each pack, Company) the page links Japan's seller
+// notice, in the page's words or the English line.
+func TestPricingLanguagesLinkJapansNotice(t *testing.T) {
+	langs := PricingLanguages()
+	if len(langs) != 7 {
+		t.Fatalf("languages: %v", langs)
+	}
+	buys := len(pricingTiers()) + len(pricingPacks()) + 1
+	check := func(lang string, page templ.Component, w pricingWords) {
+		var b strings.Builder
+		if err := page.Render(context.Background(), &b); err != nil {
+			t.Fatal(err)
+		}
+		html := b.String()
+		if n := strings.Count(html, `href="`+JapanNoticePath+`"`); n != buys {
+			t.Errorf("%s: %d links to Japan's notice, want one under each of the %d Buys", lang, n, buys)
+		}
+		if w.japanNotice() == "" || !strings.Contains(html, templ.EscapeString(w.japanNotice())) {
+			t.Errorf("%s: the notice's line %q isn't on the page", lang, w.japanNotice())
+		}
+	}
+	check("en", Pricing(PricingView{}), pricingEN)
+	for _, lang := range langs {
+		if !components.IsSiteLanguage(lang) {
+			t.Errorf("%s isn't a site language", lang)
+		}
+		page, ok := PricingInLang(lang, PricingView{})
+		if !ok {
+			t.Fatalf("%s: no page", lang)
+		}
+		check(lang, page, pricingLangs[lang])
+	}
+	if _, ok := PricingInLang("en", PricingView{}); ok {
+		t.Error("English is served at /pricing, not /en/pricing")
+	}
+	if pricingDE.JapanNotice == "" || pricingEN.JapanNotice == "" {
+		t.Error("English and German have their own notice lines")
 	}
 }

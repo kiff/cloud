@@ -1,7 +1,10 @@
 package pages
 
 import (
+	"sort"
 	"strings"
+
+	"github.com/a-h/templ"
 )
 
 // The pricing page's figures, each from one place: Solo's tiers and the packs
@@ -106,6 +109,55 @@ type pricingWords struct {
 	FAQ                          func(refundDays string) [][2]string
 	Small                        string
 	Details                      string
+	// JapanNotice links Japan's seller notice under every Buy, which its law
+	// asks a buyer to be able to read before paying. Empty: the English line.
+	JapanNotice string
+}
+
+// japanNotice is w's line for Japan's seller notice, else the English one.
+func (w pricingWords) japanNotice() string {
+	if w.JapanNotice != "" {
+		return w.JapanNotice
+	}
+	return pricingEN.JapanNotice
+}
+
+// JapanNoticePath is where the seller notice is served (the country
+// package's notice).
+const JapanNoticePath = "/legal/japan"
+
+// pricingLangs are the pricing page's languages other than English, each
+// served at /<lang>/pricing.
+var pricingLangs = map[string]pricingWords{}
+
+func init() {
+	for lang, w := range map[string]*pricingWords{
+		"de": &pricingDE, "fr": &pricingFR, "es": &pricingES, "it": &pricingIT,
+		"nl": &pricingNL, "pl": &pricingPL, "pt": &pricingPT,
+	} {
+		pricingLangs[lang] = *w
+	}
+}
+
+// PricingLanguages are the languages the pricing page is served in besides
+// English, sorted.
+func PricingLanguages() []string {
+	out := make([]string, 0, len(pricingLangs))
+	for lang := range pricingLangs {
+		out = append(out, lang)
+	}
+	sort.Strings(out)
+	return out
+}
+
+// PricingInLang is the pricing page in lang; false for a language it isn't
+// written in.
+func PricingInLang(lang string, v PricingView) (templ.Component, bool) {
+	w, ok := pricingLangs[lang]
+	if !ok {
+		return nil, false
+	}
+	return PricingIn(w, v), true
 }
 
 // price writes cents as the language does, without the cents when there are
@@ -176,8 +228,9 @@ var pricingEN = pricingWords{
 			{"Can I change plan?", "On kiff.dev, cancel the plan you have in the billing portal, then choose the other one once it ends. In the app, change it in the store that bills it: moving up takes effect at once, and moving down at the next renewal."},
 		}
 	},
-	Small:   "When your credits run out, your tafs stop: nothing is charged past them. The framework and kiff-guard are MIT.",
-	Details: "Pricing details",
+	Small:       "When your credits run out, your tafs stop: nothing is charged past them. The framework and kiff-guard are MIT.",
+	Details:     "Pricing details",
+	JapanNotice: "Japan: seller notice (特定商取引法に基づく表記)",
 }
 
 // pricingDE is the page in German.
@@ -234,8 +287,9 @@ var pricingDE = pricingWords{
 			{"Kann ich den Plan wechseln?", "Auf kiff.dev kündigst du deinen Plan im Abrechnungsportal und wählst den anderen, sobald er endet. In der App änderst du ihn in dem Store, der ihn abrechnet: Ein Upgrade gilt sofort, ein Downgrade ab der nächsten Verlängerung."},
 		}
 	},
-	Small:   "Wenn deine Credits aufgebraucht sind, halten deine tafs an: Darüber hinaus wird nichts berechnet. Das Framework und kiff-guard stehen unter MIT-Lizenz.",
-	Details: "Preisdetails",
+	Small:       "Wenn deine Credits aufgebraucht sind, halten deine tafs an: Darüber hinaus wird nichts berechnet. Das Framework und kiff-guard stehen unter MIT-Lizenz.",
+	Details:     "Preisdetails",
+	JapanNotice: "Japan: Anbieterangaben (特定商取引法に基づく表記)",
 }
 
 // pricingFR is the page in French.

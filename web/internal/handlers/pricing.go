@@ -3,6 +3,7 @@ package handlers
 import (
 	"net/http"
 
+	"github.com/kiff/cloud/web/internal/components"
 	"github.com/kiff/cloud/web/internal/pages"
 )
 
@@ -39,11 +40,32 @@ type PricingLinks struct {
 func Pricing(links PricingLinks) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		_ = pages.Pricing(pages.PricingView{
-			Offer:                  links.Offer,
-			LaunchPilotCheckoutURL: links.LaunchPilotCheckoutURL,
-			TeamCheckoutURL:        links.TeamCheckoutURL,
-			BusinessIntakeURL:      links.BusinessIntakeURL,
-		}).Render(r.Context(), w)
+		_ = pages.Pricing(links.view()).Render(r.Context(), w)
 	})
+}
+
+// PricingLang serves the pricing page in lang at /<lang>/pricing. It isn't
+// one of the translated pages every language has (components.TranslatedPages):
+// it's written in the site languages alone, so the page says its language on
+// <html lang> and Content-Language, and links elsewhere stay as they are.
+func PricingLang(lang string, links PricingLinks) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		page, ok := pages.PricingInLang(lang, links.view())
+		if !ok {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Header().Set("Content-Language", components.LangTag(lang))
+		_ = page.Render(components.WithHTMLLanguage(r.Context(), lang), w)
+	})
+}
+
+func (links PricingLinks) view() pages.PricingView {
+	return pages.PricingView{
+		Offer:                  links.Offer,
+		LaunchPilotCheckoutURL: links.LaunchPilotCheckoutURL,
+		TeamCheckoutURL:        links.TeamCheckoutURL,
+		BusinessIntakeURL:      links.BusinessIntakeURL,
+	}
 }

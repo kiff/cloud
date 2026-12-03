@@ -93,6 +93,7 @@ templ pricingIndividual(w pricingWords) {
 						<a class="k-btn k-btn-primary" href={ templ.SafeURL("/dashboard/checkout?plan=" + t.Plan) }>{ w.BuyWeb }</a>
 						<span class="k-tier-or">{ w.OrApp }</span>
 					</p>
+					<p class="k-buy-legal"><a href={ templ.SafeURL(JapanNoticePath) }>{ w.japanNotice() }</a></p>
 					<h3>{ w.IncludedTitle }</h3>
 					<ul class="k-tier-included">
 						for _, line := range w.Included(w.Cost.number(t.Credits), w.Cost.number(CoachJobs)) {
@@ -118,6 +119,7 @@ templ pricingPacksSection(w pricingWords) {
 					<p><b>{ w.price(p.Cents) }</b></p>
 					<p class="k-pack-per">{ w.PerThousand(w.Cost.money(perThousand(p.Cents, p.Credits))) }</p>
 					<p><a class="k-btn" href={ templ.SafeURL("/dashboard/checkout?pack=" + p.ID) }>{ w.BuyWeb }</a></p>
+					<p class="k-buy-legal"><a href={ templ.SafeURL(JapanNoticePath) }>{ w.japanNotice() }</a></p>
 				</article>
 			}
 		</div>
@@ -133,6 +135,7 @@ templ pricingCompany(w pricingWords, v PricingView) {
 				<p class="k-tier-price"><b>{ w.price(CompanySeatCents) }</b> { w.CompanySeat }</p>
 				<p>{ w.CompanyPool(w.Cost.number(CompanySeatCredits), w.creditPrice()) }</p>
 				<p class="k-tier-buy"><a class="k-btn k-btn-primary" href="/dashboard/checkout?plan=team">{ w.BuyWeb }</a></p>
+				<p class="k-buy-legal"><a href={ templ.SafeURL(JapanNoticePath) }>{ w.japanNotice() }</a></p>
 			</article>
 			<article class="k-tier">
 				<h2>{ w.LargerName }</h2>

@@ -570,6 +570,8 @@ body.site .k-mission .k-display { font-size: clamp(2.2rem, 8vw, 4.4rem); max-wid
 .k-tier-price b, .k-pack b { font-size: 1.4em; }
 .k-tier-included { margin: 0; padding-left: 1.1rem; line-height: 1.5; }
 .k-tier-buy { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; margin: 0.8rem 0 0; }
+.k-buy-legal { font-size: 0.85em; margin: 0.4rem 0 0; }
+.k-buy-legal a { color: var(--k-dim); }
 .k-bar { height: 8px; border-radius: 4px; background: var(--k-line); overflow: hidden; margin: 0.6rem 0 0.3rem; }
 .k-bar-fill { display: block; height: 100%; background: var(--k-amber); }
 .k-bar-4 { width: 4%; }
