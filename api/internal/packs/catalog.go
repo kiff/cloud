@@ -50,7 +50,8 @@ type Pack struct {
 	// Plan is, for a plan's pack, the plan it's sized and priced to: that
 	// plan's included credits a month at that plan's price, so a pack is
 	// never a cheaper way to the next plan's rate ("solo", "solo_plus",
-	// "solo_max"). Empty for every other pack.
+	// "solo_max"). Empty for every other pack. It's named by its credits,
+	// as every pack is: a receipt says what was bought, never a plan.
 	Plan string `json:"plan,omitempty"`
 	// StripePrice is the lookup key of its one-time Stripe price, when
 	// kiff.dev sells it (packs of credits, the same as the stores'; never a
@@ -73,7 +74,7 @@ type Pack struct {
 // tasks"; a pack of credits' credits alone, "1,500 credits", as the stores
 // title it.
 func (p Pack) Line() string {
-	if p.Credits > 0 && (p.Once || p.Plan != "") {
+	if p.Credits > 0 && p.Once {
 		// Named, since its credits alone don't tell it from the packs
 		// beside it.
 		return p.Name + " · " + grouped(p.Credits) + " credits"
