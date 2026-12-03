@@ -262,9 +262,19 @@ func (w downloadWords) iPhoneIPad() string {
 	return strings.Replace(w.IPhoneIPad, "%s", w.needs("ios", downloadIOSNeeds), 1)
 }
 
-// inEnglish marks a link to an English-only page, on a translated page.
-func (w downloadWords) inEnglish() string {
-	if w.Lang == "en" || w.Lang == "" {
+// pricingHref is the pricing page in w's language: /<lang>/pricing where
+// there is one, else the English /pricing.
+func (w downloadWords) pricingHref() string {
+	if _, ok := pricingLangs[w.Lang]; ok {
+		return "/" + w.Lang + "/pricing"
+	}
+	return "/pricing"
+}
+
+// pricingInEnglish marks the pricing link on a translated page whose
+// language the pricing page doesn't have.
+func (w downloadWords) pricingInEnglish() string {
+	if w.pricingHref() != "/pricing" || w.Lang == "en" || w.Lang == "" {
 		return ""
 	}
 	return " " + components.InEnglish(w.Lang)

@@ -413,7 +413,7 @@ templ downloadFoot(v DownloadView) {
 			if len(v.released()) > 0 {
 				<a href="#release-notes">{ v.words().FootNotes }</a>
 			}
-			<span><a href="/pricing">{ v.words().FootCost }</a>{ v.words().inEnglish() }</span>
+			<span><a href={ templ.SafeURL(v.words().pricingHref()) }>{ v.words().FootCost }</a>{ v.words().pricingInEnglish() }</span>
 		</div>
 		if v.unsignedWindows() {
 			<p class="dl-legal dl-warn">{ v.words().note("windows", "") }</p>

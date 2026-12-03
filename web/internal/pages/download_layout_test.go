@@ -122,7 +122,7 @@ func TestDownloadFooterHasTheFullNotice(t *testing.T) {
 			`<a href="#versions">` + htmlEscape(w.FootVersions) + `</a>`,
 			`<a href="#macos12">` + MontereyLink + `</a>`,
 			`<a href="#release-notes">` + htmlEscape(w.FootNotes) + `</a>`,
-			`<a href="/pricing">` + htmlEscape(w.FootCost) + `</a>`,
+			`<a href="` + w.pricingHref() + `">` + htmlEscape(w.FootCost) + `</a>`,
 		} {
 			if !strings.Contains(foot, want) {
 				t.Errorf("%s: the footer lacks %q", w.Lang, want)
@@ -214,6 +214,24 @@ func TestDownloadNewLinesInEveryLanguage(t *testing.T) {
 					t.Errorf("%s: %s is the English", w.Lang, name)
 				}
 			}
+		}
+	}
+}
+
+// The pricing link goes to the pricing page in the page's language, which
+// every download language has, so none of them says "in English".
+func TestDownloadLinksPricingInItsLanguage(t *testing.T) {
+	for _, w := range allDownloadWords {
+		lang := w.Lang
+		want := "/" + lang + "/pricing"
+		if lang == "en" || lang == "" {
+			want = "/pricing"
+		}
+		if got := w.pricingHref(); got != want {
+			t.Errorf("%s: pricing at %q, want %q", lang, got, want)
+		}
+		if w.pricingInEnglish() != "" {
+			t.Errorf("%s: pricing marked as English", lang)
 		}
 	}
 }
