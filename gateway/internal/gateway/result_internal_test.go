@@ -238,6 +238,7 @@ func TestKeptWithoutMedia(t *testing.T) {
 		`{"content":[{"type":"resource","blob":"QUJD"}]}`,
 		`{"content":["data:image/jpeg;base64,QUJD"]}`,
 		`{"content":[["QUJD"]]}`,
+		`{"content":[[{"type":"image","data":"QUJD","mimeType":"image/jpeg"}]]}`,
 		`{"content":[{"type":"text","text":"x","annotations":{"data":"QUJD"}}]}`,
 		`{"content":[{"type":"text","text":"x","_meta":{"a":{"b":"QUJD","b":"y"}}}]}`,
 		`{"content":[{"type":"video","url":"QUJD"}]}`,
