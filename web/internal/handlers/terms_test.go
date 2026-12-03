@@ -108,7 +108,7 @@ func TestTerms(t *testing.T) {
 		"Purchases made in the tafs app are refunded through the App Store or Google Play, under their terms.",
 		"Packs of credits are bought in the app or on kiff.dev.",
 		"Solo and packs of credits are sold on kiff.dev too, where KIFF bills them, VAT included.",
-		"Last updated:</strong> 2 December 2026.",
+		"Last updated:</strong> 3 December 2026.",
 		// Leaving and switching (EU Data Act, Chapter VI): export any
 		// time, at most two months' notice, a thirty-day transition,
 		// thirty more days to export, and no charge.
