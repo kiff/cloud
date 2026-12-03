@@ -396,6 +396,11 @@ func TestStripeCheckoutsAndTheRetiredTaskPrice(t *testing.T) {
 	if f.Get("subscription_data[metadata][kiff_apple_credit]") != "" {
 		t.Fatalf("a plain checkout marked an apple credit: %v", f)
 	}
+	// Japan's seller notice is on Stripe's page, above the pay button, for
+	// every web sale.
+	if f.Get("custom_text[submit][message]") != billing.JapanNotice || !strings.Contains(billing.JapanNotice, "https://kiff.dev/legal/japan") {
+		t.Fatalf("a subscription's checkout without Japan's notice: %q", f.Get("custom_text[submit][message]"))
+	}
 
 	// Team on the App Store Solo days already paid for: they end the trial,
 	// and the subscription says they're a credit.
@@ -419,6 +424,7 @@ func TestStripeCheckoutsAndTheRetiredTaskPrice(t *testing.T) {
 		"metadata[kiff_tenant]": "t1", "metadata[kiff_pack]": "rayo", "metadata[kiff_request]": "pr_1",
 		"payment_intent_data[metadata][kiff_pack]": "rayo", "payment_intent_data[metadata][kiff_tenant]": "t1",
 		"customer_creation": "always", "automatic_tax[enabled]": "true",
+		"custom_text[submit][message]": billing.JapanNotice,
 	} {
 		if got := f.Get(k); got != want {
 			t.Errorf("%s = %q, want %q", k, got, want)
