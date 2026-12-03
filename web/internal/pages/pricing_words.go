@@ -346,8 +346,9 @@ var pricingFR = pricingWords{
 			{"Puis-je changer d'offre ?", "Sur kiff.dev, résiliez votre offre dans le portail de facturation, puis choisissez l'autre une fois qu'elle a pris fin. Dans l'app, changez-la dans le store qui la facture : passer à une offre supérieure prend effet immédiatement, passer à une offre inférieure au prochain renouvellement."},
 		}
 	},
-	Small:   "Quand vos crédits sont épuisés, vos tafs s'arrêtent : rien n'est facturé au-delà. Le framework et kiff-guard sont sous licence MIT.",
-	Details: "Détails des tarifs",
+	Small:       "Quand vos crédits sont épuisés, vos tafs s'arrêtent : rien n'est facturé au-delà. Le framework et kiff-guard sont sous licence MIT.",
+	Details:     "Détails des tarifs",
+	JapanNotice: "Japon : mentions légales du vendeur (特定商取引法に基づく表記)",
 }
 
 // pricingES is the page in Spanish.
@@ -404,8 +405,9 @@ var pricingES = pricingWords{
 			{"¿Puedo cambiar de plan?", "En kiff.dev, cancela tu plan en el portal de facturación y elige el otro cuando termine. En la app, cámbialo en la tienda que lo factura: subir de plan se aplica de inmediato, y bajar, en la próxima renovación."},
 		}
 	},
-	Small:   "Cuando se te acaban los créditos, tus tafs se detienen: no se cobra nada más allá. El framework y kiff-guard tienen licencia MIT.",
-	Details: "Detalles de precios",
+	Small:       "Cuando se te acaban los créditos, tus tafs se detienen: no se cobra nada más allá. El framework y kiff-guard tienen licencia MIT.",
+	Details:     "Detalles de precios",
+	JapanNotice: "Japón: información del vendedor (特定商取引法に基づく表記)",
 }
 
 // pricingIT is the page in Italian.
@@ -462,8 +464,9 @@ var pricingIT = pricingWords{
 			{"Posso cambiare piano?", "Su kiff.dev, annulla il tuo piano nel portale di fatturazione, poi scegli l'altro quando termina. Nell'app, cambialo nello store che lo fattura: passare a un piano superiore ha effetto subito, passare a uno inferiore dal rinnovo successivo."},
 		}
 	},
-	Small:   "Quando i crediti finiscono, i tuoi tafs si fermano: oltre non viene addebitato nulla. Il framework e kiff-guard sono sotto licenza MIT.",
-	Details: "Dettagli dei prezzi",
+	Small:       "Quando i crediti finiscono, i tuoi tafs si fermano: oltre non viene addebitato nulla. Il framework e kiff-guard sono sotto licenza MIT.",
+	Details:     "Dettagli dei prezzi",
+	JapanNotice: "Giappone: informazioni sul venditore (特定商取引法に基づく表記)",
 }
 
 // pricingNL is the page in Dutch.
@@ -520,8 +523,9 @@ var pricingNL = pricingWords{
 			{"Kan ik van abonnement wisselen?", "Op kiff.dev zeg je je abonnement op in het factuurportaal en kies je het andere zodra het afloopt. In de app wijzig je het in de store die het factureert: omhoog gaan geldt meteen, omlaag gaan vanaf de volgende verlenging."},
 		}
 	},
-	Small:   "Als je credits op zijn, stoppen je tafs: daarboven wordt niets in rekening gebracht. Het framework en kiff-guard vallen onder de MIT-licentie.",
-	Details: "Prijsdetails",
+	Small:       "Als je credits op zijn, stoppen je tafs: daarboven wordt niets in rekening gebracht. Het framework en kiff-guard vallen onder de MIT-licentie.",
+	Details:     "Prijsdetails",
+	JapanNotice: "Japan: verkopersinformatie (特定商取引法に基づく表記)",
 }
 
 // pricingPL is the page in Polish.
@@ -578,8 +582,9 @@ var pricingPL = pricingWords{
 			{"Czy mogę zmienić plan?", "Na kiff.dev anuluj swój plan w portalu rozliczeń, a potem wybierz inny, gdy się zakończy. W aplikacji zmień go w sklepie, który go rozlicza: przejście na wyższy plan działa od razu, a na niższy od następnego odnowienia."},
 		}
 	},
-	Small:   "Gdy kredyty się skończą, Twoje tafs się zatrzymują: nic ponad nie jest naliczane. Framework i kiff-guard są na licencji MIT.",
-	Details: "Szczegóły cennika",
+	Small:       "Gdy kredyty się skończą, Twoje tafs się zatrzymują: nic ponad nie jest naliczane. Framework i kiff-guard są na licencji MIT.",
+	Details:     "Szczegóły cennika",
+	JapanNotice: "Japonia: informacje o sprzedawcy (特定商取引法に基づく表記)",
 }
 
 // pricingPT is the page in European Portuguese.
@@ -636,6 +641,7 @@ var pricingPT = pricingWords{
 			{"Posso mudar de plano?", "Em kiff.dev, cancele o seu plano no portal de faturação e escolha o outro quando ele terminar. Na app, mude-o na loja que o fatura: subir de plano tem efeito imediato, e descer, na renovação seguinte."},
 		}
 	},
-	Small:   "Quando os créditos acabam, os seus tafs param: nada é cobrado para além disso. O framework e o kiff-guard estão sob licença MIT.",
-	Details: "Detalhes dos preços",
+	Small:       "Quando os créditos acabam, os seus tafs param: nada é cobrado para além disso. O framework e o kiff-guard estão sob licença MIT.",
+	Details:     "Detalhes dos preços",
+	JapanNotice: "Japão: informações do vendedor (特定商取引法に基づく表記)",
 }
