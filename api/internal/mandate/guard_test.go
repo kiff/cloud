@@ -2,6 +2,7 @@ package mandate_test
 
 import (
 	"errors"
+	"slices"
 	"strings"
 	"testing"
 
@@ -122,10 +123,20 @@ func TestChangingWhoseATotalIsIsAChange(t *testing.T) {
 	if ws := mandate.Widens(&both, guardCard()); len(ws) != 0 {
 		t.Fatalf("the same Card with a guard beside the owner's limit: %+v", ws)
 	}
-	// A tighter limit of the owner's in the guard's place narrows.
+	// Any owner's total below its figure in the guard's place is still the
+	// ceiling removed: a second 2 beside the owner's, a 9,999, a 200.
+	removed := "Removes KIFF's safety ceiling of 10000 on count each day"
 	tight := countMandate(200, mandate.WindowCalendarDay)
-	if ws := mandate.Widens(&guarded, tight); len(ws) != 0 {
+	if ws := mandate.Widens(&guarded, tight); len(ws) != 1 || ws[0].Words != removed {
 		t.Fatalf("the owner's 200 for the guard: %+v", ws)
+	}
+	for _, limit := range []int64{2, mandate.GuardLimit - 1} {
+		in := guardCard()
+		in.Aggregates[1].Origin, in.Aggregates[1].Limit = mandate.OriginOwner, limit
+		ws := mandate.Widens(&both, in)
+		if !slices.ContainsFunc(ws, func(w mandate.Widening) bool { return w.Words == removed }) {
+			t.Fatalf("the owner's %d in the guard's place beside their 2: %+v", limit, ws)
+		}
 	}
 	// Beside the owner's count, the guard made the owner's, or dropped, is
 	// listed: never read as the owner's 2 tightened.

@@ -107,25 +107,22 @@ func Widens(cur *Mandate, next Mandate) []Widening {
 	}
 	for _, a := range cur.Aggregates {
 		if a.Guard() && !slices.ContainsFunc(next.Aggregates, Aggregate.Guard) {
-			// KIFF's safety ceiling gone from the next Card is matched on its
-			// own, never to the owner's count beside it, where its going would
-			// read as that count tightened and list nothing. An owner's total
-			// at its figure or more is the guard made theirs; one total fewer
-			// in its window is the ceiling removed; only a tighter owner's
-			// total in its place narrows, with nothing to sign for.
-			same := func(b Aggregate) bool {
-				return b.Quantity == a.Quantity && measureOf(b) == measureOf(a) && b.Window == a.Window
-			}
-			mine := slices.IndexFunc(next.Aggregates, func(b Aggregate) bool { return same(b) && b.Limit >= a.Limit })
-			switch {
-			case mine >= 0:
-				if b := next.Aggregates[mine]; b.Limit > a.Limit {
-					add("aggregate", "Raises the limit on %s %s from %d to %d", fmt.Sprint(a.Quantity), a.Window, a.Limit, b.Limit)
-				}
-				add("aggregate", "Makes KIFF's safety ceiling of %d on %s %s your own limit", a.Limit, fmt.Sprint(a.Quantity), a.Window)
-			case countOf(next.Aggregates, same) < countOf(cur.Aggregates, same):
+			// KIFF's safety ceiling gone from the next Card is always listed,
+			// matched on its own and never to a count beside or in its place,
+			// where its going would read as that count tightened and list
+			// nothing: an owner's total at its figure or more is the guard
+			// made theirs, and anything else is the ceiling removed.
+			mine := slices.IndexFunc(next.Aggregates, func(b Aggregate) bool {
+				return b.Quantity == a.Quantity && measureOf(b) == measureOf(a) && b.Window == a.Window && b.Limit >= a.Limit
+			})
+			if mine < 0 {
 				add("aggregate", "Removes KIFF's safety ceiling of %d on %s %s", a.Limit, fmt.Sprint(a.Quantity), a.Window)
+				continue
 			}
+			if b := next.Aggregates[mine]; b.Limit > a.Limit {
+				add("aggregate", "Raises the limit on %s %s from %d to %d", fmt.Sprint(a.Quantity), a.Window, a.Limit, b.Limit)
+			}
+			add("aggregate", "Makes KIFF's safety ceiling of %d on %s %s your own limit", a.Limit, fmt.Sprint(a.Quantity), a.Window)
 			continue
 		}
 		b, ok := matchingAggregate(next.Aggregates, a)
@@ -307,17 +304,6 @@ func widerResources(was, next map[string][]string) *phrase {
 // same origin first.
 // Several on one quantity (a day's and a lifetime's): the one with the
 // same window, else the loosest, since any of them can be the one met.
-// countOf is how many of as match.
-func countOf(as []Aggregate, match func(Aggregate) bool) int {
-	n := 0
-	for _, a := range as {
-		if match(a) {
-			n++
-		}
-	}
-	return n
-}
-
 func matchingAggregate(next []Aggregate, a Aggregate) (Aggregate, bool) {
 	// A Card may count calls a day twice, the owner's and KIFF's safety
 	// ceiling: each is matched to its own first, so neither reads as the
