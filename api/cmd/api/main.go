@@ -844,23 +844,34 @@ func run() error {
 	// without the secret key.
 	stripeClient := billing.NewStripe(os.Getenv(envStripeSecretKey))
 	var billingProcessor *billing.Processor
+	// The prices kiff.dev sells Solo and the packs at, pinned once at boot: nil without Stripe, so nothing is sold
+	// on the web.
+	var soloPrices billing.TierPrices
+	var packPrices billing.PackPrices
 	var appleHandler *handlers.AppleHandler
 	var googleBilling *playstore.Billing
 	var googlePush *playstore.PushVerifier
 	if tenantStore != nil {
 		billingProcessor = billing.NewProcessor(billingStore, tenantStore, logger).WithPacks(packLedger, packCatalog).
-			WithRequestAlerts(packRequests, alertDispatcher)
+			WithCredits(creditLedger).WithRequestAlerts(packRequests, alertDispatcher)
 		if stripeClient != nil {
 			billingProcessor.WithSubscriptions(stripeClient).WithCharges(stripeClient).WithCancels(stripeClient)
-			// Solo Plus's and Solo Max's prices, pinned once: a tier is granted only for these IDs, never for
-			// whatever price a lookup key is moved to. A price change is a restart.
+			// Solo's, Solo Plus's and Solo Max's prices, pinned once: Solo at a tier is granted on the web only for
+			// these IDs, never for whatever price a lookup key is moved to. A price change is a restart.
 			resolveCtx, cancelResolve := context.WithTimeout(context.Background(), 15*time.Second)
 			tierPrices, rerr := stripeClient.ResolveTierPrices(resolveCtx)
-			cancelResolve()
 			if rerr != nil {
-				logger.Warn("billing: a solo tier price isn't in stripe; that tier isn't granted on the web", slog.String("err", rerr.Error()))
+				logger.Warn("billing: a solo price isn't in stripe as KIFF sells it; that tier isn't sold or granted on the web", slog.String("err", rerr.Error()))
 			}
-			billingProcessor.WithTierPrices(tierPrices)
+			// The packs' prices, the same way, each checked against the pack table's amount and currency.
+			webPacks, perr := stripeClient.ResolvePackPrices(resolveCtx, packCatalog.CreditPacks())
+			cancelResolve()
+			if perr != nil {
+				logger.Warn("billing: a pack's price isn't in stripe as the pack table says; that pack isn't sold or granted on the web", slog.String("err", perr.Error()))
+			}
+			logger.Info("billing: web prices pinned", slog.Int("solo", len(tierPrices)), slog.Int("packs", len(webPacks)))
+			billingProcessor.WithTierPrices(tierPrices).WithPackPrices(webPacks, stripeClient)
+			soloPrices, packPrices = tierPrices, webPacks
 		}
 		// Only the deployment's Stripe mode, from its key: a test-mode event never grants on production. A key
 		// whose mode can't be told grants and takes back no tier.
@@ -1380,6 +1391,8 @@ func run() error {
 		newDevices:               newDevices,
 		stripePortalClient:       stripePortalClient,
 		stripe:                   stripeClient,
+		soloPrices:               soloPrices,
+		packPrices:               packPrices,
 		appBaseURL:               os.Getenv(envAppBaseURL),
 		pool:                     pool,
 		lockPool:                 lockPool,
@@ -1522,6 +1535,8 @@ type routerDeps struct {
 	newDevices         *newdevice.Service
 	stripePortalClient *billing.PortalClient
 	stripe             *billing.Stripe
+	soloPrices         billing.TierPrices
+	packPrices         billing.PackPrices
 	// Task packs, the members' requests for them, the pack table, and the
 	// tafs app's Apple purchases.
 	packLedger    packs.Ledger
@@ -1875,7 +1890,7 @@ func newRouter(deps routerDeps) http.Handler {
 				tiersOnWeb = func(ctx context.Context) bool { return tiers.On(ctx, switches.SoloTiers) }
 			}
 			handlers.NewBillingCheckoutHandler(deps.tenantStore, deps.stripe, members, deps.appBaseURL, deps.logger).
-				WithPacks(deps.packCatalog, deps.packRequests).WithTiers(tiersOnWeb).Register(authed)
+				WithPacks(deps.packCatalog, deps.packRequests).WithTiers(tiersOnWeb).WithPrices(deps.soloPrices, deps.packPrices).Register(authed)
 		}
 		deps.appleHandler.Register(authed)
 		if deps.googleHandler != nil {
@@ -2303,7 +2318,7 @@ func newRouter(deps routerDeps) http.Handler {
 		// The credits each run of a taf or of Coach used: kept from its
 		// runtime's report, read as the tasks are.
 		credits := handlers.NewCreditsHandler(deps.tenantStore, deps.meter, deps.logger).WithOwnUse(ownUse).
-			WithCatalog(deps.packCatalog).WithRequests(deps.packRequests, deps.alertNotifier).WithTiers(tiersOn).
+			WithCatalog(deps.packCatalog).WithRequests(deps.packRequests, deps.alertNotifier).WithTiers(tiersOn).WithWebPrices(deps.soloPrices, deps.packPrices).
 			// App Review's and the store test accounts: Coach starts for them
 			// on no plan past the no-plan allowance.
 			WithReviewAccounts(append(strings.Split(os.Getenv(envAppleSandboxTenants), ","),

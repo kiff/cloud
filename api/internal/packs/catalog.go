@@ -48,8 +48,8 @@ type Pack struct {
 	// second one is still recorded, since the customer paid.
 	Once bool `json:"once,omitempty"`
 	// StripePrice is the lookup key of its one-time Stripe price, when
-	// kiff.dev sells it (a pack of credits, which only the app stores sell,
-	// never has one);
+	// kiff.dev sells it (packs of credits, the same as the stores'; never a
+	// pack sold once per account);
 	// AppleProduct its consumable's product id in App Store Connect (empty,
 	// for a pack of credits only: not sold on the App Store yet);
 	// GoogleProduct its one-time product's id in the Play Console (empty:
@@ -204,8 +204,10 @@ func ParseCatalog(raw []byte) (Catalog, error) {
 			return Catalog{}, fmt.Errorf("packs: catalog: pack %q is missing its store ids", p.ID)
 		case p.Once && p.Credits <= 0:
 			return Catalog{}, fmt.Errorf("packs: catalog: pack %q is sold once per account but isn't a pack of credits", p.ID)
-		case p.Credits > 0 && p.StripePrice != "":
-			return Catalog{}, fmt.Errorf("packs: catalog: pack of credits %q has a Stripe price; it is sold in the app stores only", p.ID)
+		case p.Once && p.StripePrice != "":
+			// Sold once per account is a store's purchase alone: kiff.dev
+			// sells only the packs any account may buy again.
+			return Catalog{}, fmt.Errorf("packs: catalog: pack %q is sold once per account, which kiff.dev doesn't sell; it has a Stripe price", p.ID)
 		case p.Credits > 0 && (soldAsTasks[p.AppleProduct] || soldAsTasks[p.GoogleProduct]):
 			return Catalog{}, fmt.Errorf("packs: catalog: pack of credits %q uses a product already sold as a pack of tasks", p.ID)
 		case seen[p.ID] || (p.StripePrice != "" && seen["s:"+p.StripePrice]) || (p.AppleProduct != "" && seen["a:"+p.AppleProduct]) || (p.GoogleProduct != "" && seen["g:"+p.GoogleProduct]):

@@ -23,6 +23,10 @@ func (f *fakeSubs) Subscription(_ context.Context, id string) (billing.Subscript
 	return f.subs[id], nil
 }
 
+// soloPrice is Solo's price ID in these tests, pinned as the deployment pins
+// it at boot (WithTierPrices).
+const soloPrice = "price_solo"
+
 func sub(id, tenantID, status, priceKey string, quantity int, trialEnd, start, end time.Time) billing.Subscription {
 	s := billing.Subscription{ID: id, Customer: "cus_1", Status: status, Metadata: map[string]string{}}
 	if tenantID != "" {
@@ -33,6 +37,9 @@ func sub(id, tenantID, status, priceKey string, quantity int, trialEnd, start, e
 	}
 	item := billing.SubscriptionItem{Quantity: quantity}
 	item.Price.LookupKey = priceKey
+	if priceKey == billing.PriceSoloMonthly {
+		item.Price.ID = soloPrice
+	}
 	if !start.IsZero() {
 		// The newer API keeps the period on the item.
 		item.CurrentPeriodStart, item.CurrentPeriodEnd = start.Unix(), end.Unix()
@@ -56,7 +63,8 @@ func TestSubscriptionsSetThePlan(t *testing.T) {
 	store, tt := newTenantStoreWith(t, "acme")
 	subs := &fakeSubs{subs: map[string]billing.Subscription{}}
 	bs := billing.NewMemoryStore()
-	p := billing.NewProcessor(bs, store, nil).WithSubscriptions(subs).WithClock(func() time.Time { return now })
+	p := billing.NewProcessor(bs, store, nil).WithSubscriptions(subs).WithClock(func() time.Time { return now }).
+		WithTierPrices(billing.TierPrices{soloPrice: tenant.TierSolo})
 
 	// The checkout KIFF opened names the account, and its subscription
 	// starts on the 7-day trial.

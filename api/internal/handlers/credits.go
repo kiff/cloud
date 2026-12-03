@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"github.com/kiff/cloud/api/internal/billing"
 	"log/slog"
 	"net/http"
 	"slices"
@@ -56,6 +57,10 @@ type CreditsHandler struct {
 	reviewAccounts map[string]bool
 	// tiersOn says the solo_tiers switch is on (WithTiers); nil: off.
 	tiersOn func(ctx context.Context) bool
+	// webSolo and webPacks are the prices kiff.dev's checkout sells Solo and
+	// the packs at, pinned at boot (WithWebPrices); nil: nothing on the web.
+	webSolo  billing.TierPrices
+	webPacks billing.PackPrices
 }
 
 // NewCreditsHandler reads and keeps runs through ledger.
