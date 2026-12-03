@@ -170,6 +170,9 @@ func TestAPurchaseRuleCarriesTheBuyingProfile(t *testing.T) {
 		"a buyer's hidden name": with(func(r *mandate.PurchaseRule) {
 			r.Buyer = &mandate.PurchaseBuyer{Name: "Ana​Lind", Email: "orders@example.com"}
 		}),
+		"a hidden character in the email": with(func(r *mandate.PurchaseRule) {
+			r.Buyer = &mandate.PurchaseBuyer{Name: "Ana", Email: "orders@exa\u200bmple.com"}
+		}),
 		"an email that isn't one": with(func(r *mandate.PurchaseRule) {
 			r.Buyer = &mandate.PurchaseBuyer{Name: "Ana", Email: "orders at example.com"}
 		}),
