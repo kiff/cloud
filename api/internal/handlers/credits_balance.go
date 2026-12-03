@@ -14,6 +14,7 @@ import (
 	"github.com/kiff/cloud/api/internal/alert"
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/meter"
+	"github.com/kiff/cloud/api/internal/offering"
 	"github.com/kiff/cloud/api/internal/packs"
 	"github.com/kiff/cloud/api/internal/tenant"
 )
@@ -99,6 +100,14 @@ func (h *CreditsHandler) WithWebPrices(solo billing.TierPrices, packs billing.Pa
 	return h
 }
 
+// WithSold offers on the web (can_buy.web) only what is on sale there now,
+// by its sold.<item>.web switch, as kiff.dev's checkout sells it. Nil, or a
+// switch that is off or can't be read: not offered.
+func (h *CreditsHandler) WithSold(on func(ctx context.Context, name string) bool) *CreditsHandler {
+	h.sold = on
+	return h
+}
+
 // WithTiers offers Solo's heavier tiers while on says the solo_tiers switch
 // is on (can_buy.tiers). Nil, or off: never.
 func (h *CreditsHandler) WithTiers(on func(ctx context.Context) bool) *CreditsHandler {
@@ -160,7 +169,7 @@ func (h *CreditsHandler) balanceOf(ctx context.Context, t tenant.Tenant, cur *me
 }
 
 // view is b as id reads it.
-func (h *CreditsHandler) view(id auth.Identity, t tenant.Tenant, b meter.Balance, from, to time.Time, once, tiers bool) balanceView {
+func (h *CreditsHandler) view(id auth.Identity, t tenant.Tenant, b meter.Balance, from, to time.Time, once, tiers bool, soldWeb func(item string) bool) balanceView {
 	v := balanceView{Balance: b, Period: usagePeriod{Start: from.UTC(), End: to.UTC()}, BilledBy: string(tenant.BillingSourceOf(t))}
 	billing := mayAddTasks(id)
 	if billing && b.Kind == meter.BalanceCompany {
@@ -183,12 +192,13 @@ func (h *CreditsHandler) view(id auth.Identity, t tenant.Tenant, b meter.Balance
 			_, solo := h.webSolo.IDFor("solo")
 			_, plus := h.webSolo.IDFor("solo_plus")
 			_, max := h.webSolo.IDFor("solo_max")
-			v.CanBuy.Web.Solo = solo && b.Kind == meter.BalanceNone
-			v.CanBuy.Web.Tiers = tiers && plus && max && (b.Kind == meter.BalanceNone || b.Kind == meter.BalanceSolo)
+			v.CanBuy.Web.Solo = solo && soldWeb(offering.Solo) && b.Kind == meter.BalanceNone
+			v.CanBuy.Web.Tiers = tiers && plus && max && soldWeb(offering.SoloPlus) && soldWeb(offering.SoloMax) &&
+				(b.Kind == meter.BalanceNone || b.Kind == meter.BalanceSolo)
 		}
 		if b.Kind == meter.BalanceSolo {
 			for _, p := range h.catalog.CreditPacks() {
-				if _, pinned := h.webPacks.IDFor(p.ID); pinned && p.StripePrice != "" && !p.Once {
+				if _, pinned := h.webPacks.IDFor(p.ID); pinned && p.StripePrice != "" && !p.Once && soldWeb(p.ID) {
 					v.CanBuy.Web.Packs = append(v.CanBuy.Web.Packs, p.ID)
 				}
 			}

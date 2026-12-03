@@ -14,6 +14,7 @@ import (
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/membership"
 	"github.com/kiff/cloud/api/internal/meter"
+	"github.com/kiff/cloud/api/internal/offering"
 	"github.com/kiff/cloud/api/internal/packs"
 	"github.com/kiff/cloud/api/internal/tenant"
 )
@@ -382,4 +383,33 @@ func TestTheAllowanceSaysThePlan(t *testing.T) {
 // buysNothing says b offers nothing, in a store or on the web.
 func buysNothing(b buyView) bool {
 	return !b.Solo && !b.Packs && !b.Once && !b.Tiers && !b.Web.Solo && !b.Web.Tiers && len(b.Web.Packs) == 0
+}
+
+// Invariant: can_buy.web offers only what kiff.dev's checkout sells now:
+// an item whose sold.<item>.web switch is off isn't offered, as the checkout
+// refuses it. A switch that can't be read reads off (switches.Reader), so
+// nothing is offered then.
+func TestTheWebOffersOnlyWhatIsSoldThere(t *testing.T) {
+	web := func(r *creditsRig) webBuy { return r.balance(r.admin(), "/v1/me/usage/credits").CanBuy.Web }
+	none := newCreditsRigOn(t, map[string]any{tenant.MetadataKeyPlan: "trial", tenant.MetadataKeyTrialEndsAt: "2026-11-20T00:00:00Z"})
+	if !web(none).Solo {
+		t.Fatal("Solo on sale: not offered")
+	}
+	none.unsold[offering.SwitchName(offering.Solo, offering.Web)] = true
+	if web(none).Solo {
+		t.Fatal("Solo switched off on the web: still offered")
+	}
+	solo := newCreditsRig(t)
+	if w := web(solo); strings.Join(w.Packs, ",") != "c-web" {
+		t.Fatalf("the pack on sale: %+v", w)
+	}
+	solo.unsold[offering.SwitchName("c-web", offering.Web)] = true
+	if w := web(solo); w.Packs == nil || len(w.Packs) != 0 {
+		t.Fatalf("the pack switched off on the web: %+v", w)
+	}
+	// Not wired: nothing is sold on the web, as the checkouts refuse.
+	h := NewCreditsHandler(tenant.NewMemoryStore(), &fakeLedger{}, slog.Default())
+	if h.sold != nil {
+		t.Fatal("a handler with no switches reads them")
+	}
 }

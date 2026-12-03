@@ -93,6 +93,9 @@ type creditsRig struct {
 	mux     *http.ServeMux
 	id      string
 	now     time.Time
+	// unsold are the sold.<item>.web switches that are off; every other
+	// one reads on.
+	unsold map[string]bool
 }
 
 // newCreditsRig is an account on Solo.
@@ -104,7 +107,7 @@ func newCreditsRig(t *testing.T) *creditsRig {
 func newCreditsRigOn(t *testing.T, meta map[string]any) *creditsRig {
 	t.Helper()
 	r := &creditsRig{t: t, ledger: &fakeLedger{tafs: []string{"agt-refunds"}}, tenants: tenant.NewMemoryStore(), packs: packs.NewMemory(),
-		alerts: &alertsSeen{}, mux: http.NewServeMux(), id: tenant.NewID(), now: time.Date(2026, 11, 7, 12, 0, 0, 0, time.UTC)}
+		alerts: &alertsSeen{}, mux: http.NewServeMux(), id: tenant.NewID(), now: time.Date(2026, 11, 7, 12, 0, 0, 0, time.UTC), unsold: map[string]bool{}}
 	if err := r.tenants.Create(context.Background(), tenant.Tenant{ID: r.id, Slug: "acme", Status: tenant.StatusActive, Metadata: meta}); err != nil {
 		t.Fatal(err)
 	}
@@ -120,7 +123,8 @@ func newCreditsRigOn(t *testing.T, meta map[string]any) *creditsRig {
 	}
 	NewCreditsHandler(r.tenants, r.ledger, slog.Default()).WithClock(func() time.Time { return r.now }).WithAgentNames(names).
 		WithCreditPacks(r.packs).WithCatalog(catalog).WithRequests(r.packs, r.alerts).
-		WithWebPrices(billing.TierPrices{"price_solo": tenant.TierSolo}, billing.PackPrices{"price_c_web": "c-web"}).Register(r.mux)
+		WithWebPrices(billing.TierPrices{"price_solo": tenant.TierSolo}, billing.PackPrices{"price_c_web": "c-web"}).
+		WithSold(func(_ context.Context, name string) bool { return !r.unsold[name] }).Register(r.mux)
 	return r
 }
 
