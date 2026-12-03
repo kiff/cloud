@@ -16,8 +16,9 @@ import "github.com/kiff/cloud/api/internal/switches"
 //   - The old packs of tasks: in none (sold nowhere since 7 November; an old
 //     receipt is still granted as tasks).
 //   - The top-ups of 1,000, 3,000 and 12,000 credits: off in every channel
-//     until the owner signs their prices and the stores' products exist.
-//     With them on, the 5,000 is turned off for new buyers.
+//     until that channel's product (a store's, or Stripe's price at the
+//     table's amount) exists; operators then turn each cell on. With them
+//     on, the 5,000 is turned off for new buyers.
 var seed = map[string]map[Channel]bool{
 	Solo:                 {Web: true, Apple: true, Google: true},
 	SoloPlus:             {Web: true, Apple: true, Google: true},

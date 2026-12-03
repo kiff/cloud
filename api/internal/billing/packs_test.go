@@ -197,14 +197,14 @@ func TestCreditPackPaidThroughStripe(t *testing.T) {
 	lines["cs_evt_cur"] = []string{"price_c5000"}
 	for name, e := range map[string]billing.Event{
 		"a moved lookup key": sold("evt_moved", "credits-5000", "pi_moved", 8499),
-		"two lines":          sold("evt_two", "credits-500", "pi_two", 1149),
+		"two lines":          sold("evt_two", "credits-500", "pi_two", 1170),
 		"a lower amount":     sold("evt_cheap", "credits-5000", "pi_cheap", 100),
 		"another currency": func() billing.Event {
 			e := sold("evt_cur", "credits-5000", "pi_cur", 8499)
 			e.Data.Object.Currency = "usd"
 			return e
 		}(),
-		"no lines read for it": sold("evt_unknown", "credits-500", "pi_unknown", 1149),
+		"no lines read for it": sold("evt_unknown", "credits-500", "pi_unknown", 1170),
 	} {
 		res, err := p.Process(ctx, e)
 		if name == "no lines read for it" {
@@ -226,7 +226,7 @@ func TestCreditPackPaidThroughStripe(t *testing.T) {
 	}
 	// Paid: 1,500 credits from the table, once, answering the member's request.
 	req, _ := ledger.Ask(ctx, packs.Request{TenantID: tt.ID, AskedBy: "member", Pack: "credits-1500", CreatedAt: now.AddDate(0, 0, -1), ExpiresAt: now.AddDate(0, 0, 9)})
-	paid := sold("evt_c", "credits-1500", "pi_c", 2999)
+	paid := sold("evt_c", "credits-1500", "pi_c", 2984)
 	paid.Data.Object.Metadata[billing.MetaRequest], paid.Data.Object.Metadata[billing.MetaAnsweredBy] = req.ID, "admin"
 	if res, err := p.Process(ctx, paid); err != nil || res.Action != "pack" || res.TenantID != tt.ID || res.Duplicate || credits(ledger) != 1500 {
 		t.Fatalf("paid: %+v %v, %d left", res, err, credits(ledger))
@@ -688,7 +688,7 @@ func TestCreditPackPartlyRefundedThenDisputed(t *testing.T) {
 		WithPackPrices(billing.PackPrices{"price_c1500": "credits-1500"}, fakeLines{"cs_evt_paid": {"price_c1500"}}).
 		WithClock(func() time.Time { return now })
 	paid := packEvent("evt_paid", "checkout.session.completed", tt.ID, "credits-1500", "pi_1", "paid")
-	paid.Data.Object.AmountTotal, paid.Data.Object.Currency = 2999, "eur"
+	paid.Data.Object.AmountTotal, paid.Data.Object.Currency = 2984, "eur"
 	if _, err := p.Process(ctx, paid); err != nil {
 		t.Fatal(err)
 	}
@@ -702,24 +702,24 @@ func TestCreditPackPartlyRefundedThenDisputed(t *testing.T) {
 	refund := func(id string, refunded int64, full bool) billing.Event {
 		var e billing.Event
 		e.ID, e.Type = id, "charge.refunded"
-		e.Data.Object.PaymentIntent, e.Data.Object.Amount, e.Data.Object.AmountRefunded, e.Data.Object.Refunded = "pi_1", 2999, refunded, full
+		e.Data.Object.PaymentIntent, e.Data.Object.Amount, e.Data.Object.AmountRefunded, e.Data.Object.Refunded = "pi_1", 2984, refunded, full
 		return e
 	}
-	// A third refunded: ceil(1000 × 1500 / 2999) = 501 credits back.
-	if res, err := p.Process(ctx, refund("evt_r1", 1000, false)); err != nil || res.Action != "pack partly refunded" || left() != 999 {
+	// A third refunded: ceil(1000 × 1500 / 2984) = 503 credits back.
+	if res, err := p.Process(ctx, refund("evt_r1", 1000, false)); err != nil || res.Action != "pack partly refunded" || left() != 997 {
 		t.Fatalf("a third: %+v %v, %d left", res, err, left())
 	}
 	// The same refund again (redelivered): nothing more.
-	if res, err := p.Process(ctx, refund("evt_r1b", 1000, false)); err != nil || left() != 999 {
+	if res, err := p.Process(ctx, refund("evt_r1b", 1000, false)); err != nil || left() != 997 {
 		t.Fatalf("redelivered: %+v %v, %d left", res, err, left())
 	}
 	// 900 credits spent meanwhile: they stay spent.
 	ledger.DrawCredits(tt.ID, 900, now)
-	if left() != 99 {
+	if left() != 97 {
 		t.Fatalf("after drawing: %d left", left())
 	}
-	// Another third refunded (2000 of 2999 in all): its share is 501 more, but
-	// only 99 are left, so 99 come back and none goes below nothing.
+	// Another third refunded (2000 of 2984 in all): its share is 503 more, but
+	// only 97 are left, so 97 come back and none goes below nothing.
 	if _, err := p.Process(ctx, refund("evt_r2", 2000, false)); err != nil || left() != 0 {
 		t.Fatalf("two thirds: %v, %d left", err, left())
 	}
@@ -743,7 +743,7 @@ func TestCreditPackPartlyRefundedThenDisputedUnspent(t *testing.T) {
 		WithPackPrices(billing.PackPrices{"price_c500": "credits-500"}, fakeLines{"cs_evt_paid": {"price_c500"}}).
 		WithClock(func() time.Time { return now })
 	paid := packEvent("evt_paid", "checkout.session.completed", tt.ID, "credits-500", "pi_2", "paid")
-	paid.Data.Object.AmountTotal, paid.Data.Object.Currency = 1149, "eur"
+	paid.Data.Object.AmountTotal, paid.Data.Object.Currency = 1170, "eur"
 	if _, err := p.Process(ctx, paid); err != nil {
 		t.Fatal(err)
 	}
@@ -753,12 +753,12 @@ func TestCreditPackPartlyRefundedThenDisputedUnspent(t *testing.T) {
 	}
 	var r billing.Event
 	r.ID, r.Type = "evt_r", "charge.refunded"
-	r.Data.Object.PaymentIntent, r.Data.Object.Amount, r.Data.Object.AmountRefunded = "pi_2", 1149, 575
+	r.Data.Object.PaymentIntent, r.Data.Object.Amount, r.Data.Object.AmountRefunded = "pi_2", 1170, 575
 	if _, err := p.Process(ctx, r); err != nil {
 		t.Fatal(err)
 	}
 	cs, _ = ledger.CreditPacks(ctx, tt.ID)
-	if len(cs) != 1 || cs[0].CreditsLeft != 249 { // ceil(575 × 500 / 1149) = 251 back
+	if len(cs) != 1 || cs[0].CreditsLeft != 254 { // ceil(575 × 500 / 1170) = 246 back
 		t.Fatalf("half refunded: %+v", cs)
 	}
 	var lost billing.Event

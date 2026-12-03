@@ -264,8 +264,8 @@ func TestCatalog(t *testing.T) {
 		"credits-500":  {500, "bot.tafs.credits.500", "500 credits"},
 		"credits-1500": {1500, "bot.tafs.credits.1500", "1,500 credits"},
 		"credits-5000": {5000, "bot.tafs.credits.5000", "5,000 credits"},
-		// The owner's five sizes (500, 1,000, 1,500, 3,000, 12,000): a
-		// proposal, its new three off in every channel until signed.
+		// The owner's five sizes (500, 1,000, 1,500, 3,000, 12,000): the new
+		// three start off in every channel until their products exist.
 		"credits-1000":  {1000, "bot.tafs.credits.1000", "1,000 credits"},
 		"credits-3000":  {3000, "bot.tafs.credits.3000", "3,000 credits"},
 		"credits-12000": {12000, "bot.tafs.credits.12000", "12,000 credits"},
