@@ -105,6 +105,56 @@ func TestWindowsCardIsBetaUntilSigned(t *testing.T) {
 	}
 }
 
+// While Windows' installer isn't signed, what Windows asks before it runs is
+// on Windows' card, under its button, in every language: read at the moment
+// Windows asks, not in the footer. Once it's signed, the line is nowhere.
+func TestWindowsLineIsOnItsCard(t *testing.T) {
+	releasedAll(t)
+	t.Cleanup(func() { WindowsSigned = false })
+	for _, w := range allDownloadWords {
+		WindowsSigned = false
+		body := renderDownloadView(t, DownloadView{Desktop: DesktopApps(), W: w})
+		line := `<p class="dl-warn">` + htmlEscape(w.note("windows", "")) + `</p>`
+		i := strings.Index(body, `data-os="windows"`)
+		if i < 0 {
+			t.Fatalf("%s: no Windows card", w.Lang)
+		}
+		card := body[i:]
+		if j := strings.Index(card[1:], `data-os="`); j >= 0 {
+			card = card[:j+1]
+		} else {
+			card = card[:strings.Index(card, "</section>")]
+		}
+		button := strings.Index(card, `class="dl-get`)
+		if button < 0 || strings.Index(card, line) < button {
+			t.Errorf("%s: the unsigned line isn't under Windows' button", w.Lang)
+		}
+		if strings.Count(body, line) != 1 {
+			t.Errorf("%s: the unsigned line is on the page %d times, want once, on the card", w.Lang, strings.Count(body, line))
+		}
+		WindowsSigned = true
+		if body := renderDownloadView(t, DownloadView{Desktop: DesktopApps(), W: w}); strings.Contains(body, "dl-warn") {
+			t.Errorf("%s: a signed installer still carries the unsigned line", w.Lang)
+		}
+	}
+}
+
+// The Chrome Web Store's and the App Store's badges are named in the page's
+// language, each translation its own.
+func TestStoreBadgesAreNamedInThePagesLanguage(t *testing.T) {
+	for _, w := range allDownloadWords {
+		body := renderDownloadView(t, DownloadView{AppStoreLive: true, Desktop: DesktopApps(), W: w})
+		for _, alt := range []string{w.chromeAlt(), w.appStoreAlt()} {
+			if !strings.Contains(body, `alt="`+htmlEscape(alt)+`"`) {
+				t.Errorf("%s: no badge named %q", w.Lang, alt)
+			}
+		}
+		if w.Lang != "en" && w.Lang != "" && (w.ChromeAlt == "" || w.ChromeAlt == downloadEN.ChromeAlt || w.AppStoreAlt == "" || w.AppStoreAlt == downloadEN.AppStoreAlt) {
+			t.Errorf("%s: a badge is named in English", w.Lang)
+		}
+	}
+}
+
 // The footer carries the full trademark notice in every language, and its
 // links: to the versions, to the macOS 12 app, to the release notes once a
 // file is out, and to the prices.

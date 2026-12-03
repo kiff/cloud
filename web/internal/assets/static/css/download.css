@@ -75,6 +75,7 @@ body.site .k-download .k-display { margin: 0; font-size: clamp(2.75rem, 9vw, 4re
 .k-download .dl-tag { margin-left: auto; padding: 3px 8px; border-radius: 6px; background: #26272c; color: #c8c4bb; font-size: 12px; font-weight: 600; }
 .k-download .dl-card .dl-needs { font-size: 14px; color: var(--k-dim); }
 .k-download .dl-card .dl-soon { margin-top: auto; color: var(--k-dim); }
+.k-download .dl-card .dl-warn { margin: 0; font-size: 13px; line-height: 1.45; color: var(--k-dim); }
 /* A computer whose file isn't out yet: dimmer, with no button and no
    "coming soon". */
 .k-download .dl-pending { opacity: 0.55; }

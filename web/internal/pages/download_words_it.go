@@ -35,6 +35,8 @@ var downloadIT = downloadWords{
 	TheKey:           "la chiave",
 	QRAlt:            "Codice QR che apre kiff.dev/tafs/download",
 	QRCaption:        "Sei su un computer? Inquadra con la fotocamera del telefono.",
+	ChromeAlt:        "Disponibile nel Chrome Web Store",
+	AppStoreAlt:      "Scarica su App Store",
 	FootVersions:     "Tutte le versioni, dimensioni e SHA-256",
 	FootNotes:        "Note di rilascio",
 	FootCost:         "Quanto costa",

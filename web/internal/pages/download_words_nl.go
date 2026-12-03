@@ -35,6 +35,8 @@ var downloadNL = downloadWords{
 	TheKey:           "de sleutel",
 	QRAlt:            "QR-code die kiff.dev/tafs/download opent",
 	QRCaption:        "Op een computer? Scan met de camera van je telefoon.",
+	ChromeAlt:        "Beschikbaar in de Chrome Web Store",
+	AppStoreAlt:      "Download in de App Store",
 	FootVersions:     "Alle versies, groottes en SHA-256",
 	FootNotes:        "Release-opmerkingen",
 	FootCost:         "Wat het kost",

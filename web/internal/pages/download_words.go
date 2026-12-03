@@ -69,6 +69,10 @@ type downloadWords struct {
 	SignedBy, TheKey string
 	// QRAlt and QRCaption are the QR code a computer sees.
 	QRAlt, QRCaption string
+	// ChromeAlt and AppStoreAlt name the Chrome Web Store's and the App
+	// Store's badges to a screen reader, in the page's language. The images
+	// are the stores' own.
+	ChromeAlt, AppStoreAlt string
 	// FootVersions, FootNotes and FootCost are the footer's links: to each
 	// file's version, size and SHA-256 further down (FootVersions also heads
 	// them), to the release notes, and to the prices.
@@ -118,6 +122,8 @@ var downloadEN = downloadWords{
 	TheKey:           "the key",
 	QRAlt:            "QR code that opens kiff.dev/tafs/download",
 	QRCaption:        "On a computer? Scan with your phone's camera.",
+	ChromeAlt:        "Available in the Chrome Web Store",
+	AppStoreAlt:      "Download on the App Store",
 	FootVersions:     "All versions, sizes and SHA-256",
 	FootNotes:        "Release notes",
 	FootCost:         "What it costs",
@@ -158,6 +164,10 @@ func (w downloadWords) version(v string) string {
 func (w downloadWords) size(n int64) string {
 	return strings.Replace(or(w.AvailableSize, downloadEN.AvailableSize), "%s", sizeText(n), 1)
 }
+
+func (w downloadWords) chromeAlt() string { return or(w.ChromeAlt, downloadEN.ChromeAlt) }
+
+func (w downloadWords) appStoreAlt() string { return or(w.AppStoreAlt, downloadEN.AppStoreAlt) }
 
 func (w downloadWords) sha() string { return or(w.AvailableSHA, downloadEN.AvailableSHA) }
 
