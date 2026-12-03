@@ -171,7 +171,7 @@ templ pricingCompare(w pricingWords) {
 				}
 				<tr>
 					<th scope="row">{ w.CompanyName }</th>
-					<td>{ w.price(CompanySeatCents) }</td>
+					<td>{ w.price(CompanySeatCents) } { w.CompanySeat }</td>
 					<td>{ w.Cost.money(perThousand(CompanySeatCents, CompanySeatCredits)) } { w.ComparePerThousandCompanyVAT }</td>
 				</tr>
 			</tbody>

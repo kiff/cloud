@@ -319,11 +319,11 @@ var pricingFR = pricingWords{
 			credits + " crédits par mois pour les exécutions de vos tafs",
 			"Coach, pour mettre en place environ " + coachJobs + " nouvelles tâches par mois",
 			"Une exécution qui échoue de notre côté, et l'essai d'une nouvelle version, n'utilisent aucun crédit",
-			"Des packs de crédits en plus, quand un mois est épuisé",
+			"Des packs de crédits en plus, quand les crédits du mois sont épuisés",
 		}
 	},
 	PacksTitle:  "Packs de crédits",
-	PacksSub:    "Pour quand un mois est épuisé, avec n'importe quelle offre Solo. Les packs n'expirent jamais ; les crédits mensuels non utilisés prennent fin avec le mois.",
+	PacksSub:    "Pour quand les crédits du mois sont épuisés, avec n'importe quelle offre Solo. Les packs n'expirent jamais ; les crédits mensuels non utilisés prennent fin avec le mois.",
 	PackLine:    func(credits string) string { return credits + " crédits" },
 	PerThousand: func(price string) string { return price + " les 1 000 crédits" },
 	CompanyName: "Company",
@@ -577,12 +577,12 @@ var pricingPL = pricingWords{
 		return [][2]string{
 			{"Czym jest kredyt?", "Kredyt płaci za AI, którego używa uruchomienie tafa. Spokojne sprawdzenie nie zużywa żadnego."},
 			{"Gdzie kupić?", "Na kiff.dev lub w aplikacji tafs przez App Store lub Google Play. Plan jest rozliczany w jednym miejscu: plan rozliczany przez sklep zmienia się w tym sklepie. Na kiff.dev te ceny obowiązują w każdym kraju. W aplikacji cena zależy od kraju Twojego konta App Store lub Google Play, a sklep pokazuje ją przed zapłatą."},
-			{"Czy mogę dostać zwrot?", "Pakiet kupiony na kiff.dev jest zwracany na żądanie w ciągu " + refundDays + " dni od zakupu, za kredyty, których nie wykorzystano; kredyty już wykorzystane nie są zwracane. Plan kupiony na kiff.dev jest zwracany zgodnie z Warunkami korzystania. Zakup w aplikacji przez App Store zwraca Apple; w przypadku zakupu przez Google Play poproś Google albo napisz do nas. Zobacz Pomoc."},
+			{"Czy mogę dostać zwrot?", "Pakiet kupiony na kiff.dev jest zwracany na żądanie w ciągu " + refundDays + " dni od zakupu, za kredyty, których nie wykorzystano; kredyty już wykorzystane nie są zwracane. Plan kupiony na kiff.dev jest zwracany zgodnie z Warunkami korzystania. Za zakup w aplikacji przez App Store pieniądze zwraca Apple; w przypadku zakupu przez Google Play poproś Google albo napisz do nas. Zobacz Pomoc."},
 			{"Jak liczony jest VAT?", "Ceny Solo zawierają VAT według stawki dla Twojego adresu rozliczeniowego. Ceny Company nie zawierają VAT."},
 			{"Czy mogę zmienić plan?", "Na kiff.dev anuluj swój plan w portalu rozliczeń, a potem wybierz inny, gdy się zakończy. W aplikacji zmień go w sklepie, który go rozlicza: przejście na wyższy plan działa od razu, a na niższy od następnego odnowienia."},
 		}
 	},
-	Small:       "Gdy kredyty się skończą, Twoje tafs się zatrzymują: nic ponad nie jest naliczane. Framework i kiff-guard są na licencji MIT.",
+	Small:       "Gdy kredyty się skończą, Twoje tafs się zatrzymują: nic więcej nie jest naliczane. Framework i kiff-guard są na licencji MIT.",
 	Details:     "Szczegóły cennika",
 	JapanNotice: "Japonia: informacje o sprzedawcy (特定商取引法に基づく表記)",
 }
