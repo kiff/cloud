@@ -260,6 +260,60 @@ func TestSoloTierOnlyForPinnedPrices(t *testing.T) {
 	}
 }
 
+// Solo on the web (one offering everywhere) is pinned as the tiers are: a new
+// Solo is granted only on the price KIFF resolved for kiff_solo_monthly, never
+// on whatever price that key was moved to, nor with the Stripe mode unknown. An
+// account Stripe already bills at Solo renews as before.
+func TestSoloOnlyForItsPinnedPrice(t *testing.T) {
+	ctx := context.Background()
+	now := time.Date(2026, 12, 2, 22, 0, 0, 0, time.UTC)
+	withSolo := billing.TierPrices{"price_solo": tenant.TierSolo, "price_plus": tenant.TierPlus, "price_max": tenant.TierMax}
+	for name, c := range map[string]struct {
+		priceID string
+		unknown bool
+		already bool
+		granted bool
+	}{
+		"pinned":                 {"price_solo", false, false, true},
+		"unpinned":               {"price_moved", false, false, false},
+		"a tier's id":            {"price_plus", false, false, false},
+		"mode unknown":           {"price_solo", true, false, false},
+		"a renewal, price moved": {"price_moved", false, true, true},
+	} {
+		store, tt := newTenantStoreWith(t, "acme")
+		if c.already {
+			for k, v := range map[string]any{tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyBillingSource: "stripe", billing.MetaBillingStatus: billing.StatusActive,
+				billing.MetaStripeSubscriptionID: "sub_s"} {
+				if err := store.SetMetadata(ctx, tt.ID, k, v); err != nil {
+					t.Fatal(err)
+				}
+			}
+		}
+		subs := &fakeSubs{subs: map[string]billing.Subscription{"sub_s": tierSub("sub_s", tt.ID, billing.PriceSoloMonthly, c.priceID, now, now.AddDate(0, 1, 0))}}
+		p := billing.NewProcessor(billing.NewMemoryStore(), store, nil).WithSubscriptions(subs).WithTierPrices(withSolo)
+		if c.unknown {
+			p.WithModeUnknown()
+		}
+		res, err := p.Process(ctx, subEvent("evt", "customer.subscription.created", "sub_s"))
+		if err != nil || res.Unmapped == c.granted {
+			t.Fatalf("%s: %+v %v", name, res, err)
+		}
+		if got := planOf(t, store, tt.ID).Canonical == tenant.PlanSolo; got != c.granted {
+			t.Fatalf("%s: solo granted %v", name, got)
+		}
+	}
+	for plan, key := range map[string]string{"solo": billing.PriceSoloMonthly, "solo_plus": billing.PriceSoloPlusMonthly, "solo_max": billing.PriceSoloMaxMonthly} {
+		if got, ok := billing.WebPlanPrice(plan); !ok || got != key {
+			t.Fatalf("%s on the web: %q %v", plan, got, ok)
+		}
+	}
+	for _, plan := range []string{"", "team", "solo ", "Solo", "kiff_solo_monthly", "plus"} {
+		if _, ok := billing.WebPlanPrice(plan); ok {
+			t.Fatalf("%q sold on the web as Solo", plan)
+		}
+	}
+}
+
 // Two checkouts paid on one account make two subscriptions: the second is
 // cancelled and its first invoice refunded, never applied, and its end
 // changes nothing.

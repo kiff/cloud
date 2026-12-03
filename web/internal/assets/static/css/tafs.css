@@ -242,6 +242,7 @@ main:focus { outline: none; }
 .dl-watch-name { font-size: 1.15rem; font-weight: 900; letter-spacing: -.035em; color: var(--c); opacity: .75; }
 .dl-watch-sub { font-size: .72rem; font-weight: 700; opacity: .7; }
 .dl-watch-state { font-size: .82rem; font-weight: 700; }
+.dl-watch-store { font-size: .72rem; font-weight: 700; opacity: .7; }
 .dl-watch-live { border-style: solid; color: var(--white) !important; }
 .dl-watch-live .dl-watch-name { opacity: 1; }
 .older { display: inline-block; margin-top: 22px; font-weight: 700; color: #cfcbd9 !important; border-bottom: 2px solid var(--grape); padding-bottom: 2px; }
