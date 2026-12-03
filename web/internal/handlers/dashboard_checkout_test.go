@@ -19,6 +19,7 @@ import (
 func TestCheckoutStartsThePlanOnTheWeb(t *testing.T) {
 	var asked string
 	subscribed := false
+	googleBills := false
 	api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/v1/me/billing/checkout" {
 			writeJSONForTest(w, 200, map[string]any{})
@@ -29,6 +30,10 @@ func TestCheckoutStartsThePlanOnTheWeb(t *testing.T) {
 		asked = body.Plan
 		if subscribed {
 			writeJSONForTest(w, 409, map[string]string{"error": "already_subscribed"})
+			return
+		}
+		if body.Plan == "solo_max" && googleBills {
+			writeJSONForTest(w, 409, map[string]string{"error": "billed_by_google", "message": "KIFF's own words for Google Play"})
 			return
 		}
 		writeJSONForTest(w, 200, map[string]string{"url": "https://checkout.stripe.com/c/pay/cs_test_fixture"})
@@ -61,11 +66,24 @@ func TestCheckoutStartsThePlanOnTheWeb(t *testing.T) {
 	if rr := get("/dashboard/checkout?plan=team"); rr.Code != http.StatusSeeOther || rr.Header().Get("Location") != "https://checkout.stripe.com/c/pay/cs_test_fixture" || asked != "team" {
 		t.Fatalf("signed in: %d %q, asked %q", rr.Code, rr.Header().Get("Location"), asked)
 	}
-	// Solo isn't sold here: back to Settings, nothing asked of the API.
-	asked = ""
-	if rr := get("/dashboard/checkout?plan=solo"); rr.Code != http.StatusSeeOther || !strings.HasPrefix(rr.Header().Get("Location"), "/dashboard/settings") || asked != "" {
-		t.Fatalf("solo: %d %q, asked %q", rr.Code, rr.Header().Get("Location"), asked)
+	// Solo at each tier, as kiff.dev's pricing links to it (one offering
+	// everywhere): KIFF is asked for exactly that plan.
+	for _, plan := range []string{"solo", "solo_plus", "solo_max"} {
+		asked = ""
+		if rr := get("/dashboard/checkout?plan=" + plan); rr.Code != http.StatusSeeOther || rr.Header().Get("Location") != "https://checkout.stripe.com/c/pay/cs_test_fixture" || asked != plan {
+			t.Fatalf("%s: %d %q, asked %q", plan, rr.Code, rr.Header().Get("Location"), asked)
+		}
 	}
+	// KIFF refuses (a store bills the plan): back to Settings with KIFF's own words.
+	googleBills = true
+	rr = get("/dashboard/checkout?plan=solo_max")
+	if rr.Code != http.StatusSeeOther || !strings.HasPrefix(rr.Header().Get("Location"), "/dashboard/settings") {
+		t.Fatalf("refused: %d %q", rr.Code, rr.Header().Get("Location"))
+	}
+	if flash := flashOf(t, mgr, rr, cookie); !strings.Contains(flash, "KIFF's own words for Google Play") {
+		t.Fatalf("the refusal's words: %q", flash)
+	}
+	googleBills = false
 	// Anything else is Company.
 	if get("/dashboard/checkout?plan=gold"); asked != "team" {
 		t.Fatalf("plan=gold asked %q", asked)
@@ -128,4 +146,21 @@ func TestCheckoutPacksAndDeclines(t *testing.T) {
 	if rr := do("POST", "/dashboard/pack-requests/pr_1/decline", "note=Next+month"); rr.Code != http.StatusSeeOther || declined["note"] != "Next month" {
 		t.Fatalf("decline: %d %v", rr.Code, declined)
 	}
+}
+
+// flashOf reads the flash a response set, as the next page would.
+func flashOf(t *testing.T, mgr *session.Manager, rr *httptest.ResponseRecorder, cookies ...*http.Cookie) string {
+	t.Helper()
+	req := httptest.NewRequest("GET", "/dashboard/settings", nil)
+	for _, c := range cookies {
+		req.AddCookie(c)
+	}
+	for _, c := range rr.Result().Cookies() {
+		req.AddCookie(c)
+	}
+	f, ok := mgr.ReadFlash(httptest.NewRecorder(), req)
+	if !ok || f == nil {
+		return ""
+	}
+	return f.Message
 }

@@ -331,12 +331,16 @@ func run() error {
 		// The translated /tafs/download links the App Store as the English one does.
 		AppStoreLive: strings.TrimSpace(os.Getenv(envAppStoreLive)) == "on",
 	}
-	mux.Handle("GET /pricing", handlers.Pricing(handlers.PricingLinks{
+	pricing := handlers.PricingLinks{
 		Offer:                  offer,
 		LaunchPilotCheckoutURL: strings.TrimSpace(os.Getenv(envLaunchPilotCheckoutURL)),
 		TeamCheckoutURL:        strings.TrimSpace(os.Getenv(envTeamCheckoutURL)),
 		BusinessIntakeURL:      strings.TrimSpace(os.Getenv(envBusinessIntakeURL)),
-	}))
+	}
+	mux.Handle("GET /pricing", handlers.Pricing(pricing))
+	for _, lang := range pages.PricingLanguages() {
+		mux.Handle("GET /"+lang+"/pricing", handlers.PricingLang(lang, pricing))
+	}
 	mux.Handle("GET /privacy", handlers.Privacy())
 	mux.Handle("GET /account/deleted", handlers.AccountDeleted(sessions))
 	mux.Handle("GET /terms", handlers.Terms())
