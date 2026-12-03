@@ -85,8 +85,14 @@ func TestUpgradeNumbers(t *testing.T) {
 	if got := UpgradeIn("de").PackPaid(1500); got != "1.500 Credits hinzugefügt. Pakete verfallen nie." {
 		t.Errorf("de pack paid: %q", got)
 	}
-	if got := UpgradeIn("en").PerThousand("€24.98"); got != "€24.98 per 1,000" {
+	if got := UpgradeIn("en").PerThousand("€24.98"); got != "€24.98 per 1,000 credits" {
 		t.Errorf("en per thousand: %q", got)
+	}
+	if got := UpgradeIn("de").PerThousand("12,49 €"); got != "12,49 € je 1.000 Credits" {
+		t.Errorf("de per thousand: %q", got)
+	}
+	if got := UpgradeIn("tr").PerThousand("12,49 €"); got != "1.000 kredi başına 12,49 €" {
+		t.Errorf("tr per thousand: %q", got)
 	}
 	if got := UpgradeIn("xx").Heading; got != UpgradeIn("en").Heading {
 		t.Errorf("unknown language: %q", got)

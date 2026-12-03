@@ -19,9 +19,10 @@ import (
 	"github.com/kiff/cloud/api/internal/words"
 )
 
-// Where Stripe's checkout sends the browser back to: the web's point of sale,
-// app.kiff.dev/upgrade, saying what was paid for, or as it was when the
-// person cancels. Fixed: nothing in a checkout's request changes them.
+// Where Stripe's checkout sends the browser back to after Solo's tiers and
+// the packs: the web's point of sale, app.kiff.dev/upgrade, saying what was
+// paid for, or as it was when the person cancels. Fixed: nothing in a
+// checkout's request changes them.
 const (
 	upgradePath     = "/upgrade"
 	upgradePaidPlan = "/upgrade?paid=plan"
@@ -227,8 +228,10 @@ func (h *BillingCheckoutHandler) checkout(w http.ResponseWriter, r *http.Request
 			return
 		}
 	}
+	// Company is bought from Settings, and comes back there: /upgrade's
+	// paid page is for Solo's tiers and the packs.
 	c := billing.Checkout{TenantID: t.ID, Plan: body.Plan, Seats: body.Seats,
-		SuccessURL: h.appBaseURL + upgradePaidPlan, CancelURL: h.appBaseURL + upgradePath}
+		SuccessURL: h.appBaseURL + "/dashboard/settings?billing=done", CancelURL: h.appBaseURL + "/dashboard/settings"}
 	c.CustomerID, _ = t.Metadata[billing.MetaStripeCustomerID].(string)
 	now := h.now().UTC()
 	if apple {

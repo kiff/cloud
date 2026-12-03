@@ -29,14 +29,12 @@ import (
 const (
 	// upgradeCookie remembers, for an hour, what this browser went to pay
 	// for and the page's language and app, so the page Stripe sends it
-	// back to says what was bought, in the same language. Sealed; display
-	// only: nothing is bought or granted from it.
+	// back to knows which item to look for in KIFF's state, in the same
+	// language. Sealed, and never proof of a payment: the page says only
+	// what KIFF shows, and nothing is bought or granted from it.
 	upgradeCookie    = "kiff_upgrade"
 	upgradeCookieTTL = time.Hour
 	upgradeSeal      = "upgrade-checkout"
-	// upgradeCheckoutFailed is said when a checkout didn't open.
-	upgradeCheckoutFailed = "Checkout couldn't open. Try again in a moment."
-	upgradeLoadFailed     = "The plans couldn't be loaded. Try again in a moment."
 )
 
 // UpgradeRoutes are the outer mux's patterns for /upgrade. A GET of the
@@ -142,7 +140,7 @@ func (h *UpgradeHandler) page(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if h.api == nil {
-		v.LoadError = upgradeLoadFailed
+		v.LoadError = v.W.LoadFailed
 		h.render(w, r, v)
 		return
 	}
@@ -175,7 +173,7 @@ func (h *UpgradeHandler) page(w http.ResponseWriter, r *http.Request) {
 	}
 	if oErr != nil {
 		h.logger.WarnContext(r.Context(), "upgrade: offering read failed", slog.String("err", oErr.Error()))
-		v.LoadError = upgradeLoadFailed
+		v.LoadError = v.W.LoadFailed
 	} else {
 		v.Offering = offering
 		// A plan or pack the request names counts only when it's listed.
@@ -215,7 +213,9 @@ func (h *UpgradeHandler) buy(w http.ResponseWriter, r *http.Request) {
 	_ = r.ParseForm()
 	keep := pages.ParseUpgradeParams(url.Values{"lang": {r.PostFormValue("lang")}, "from": {r.PostFormValue("from")}})
 	id := r.PostFormValue("item")
-	back := func(kind, msg string) {
+	// back goes to the page again, with the item chosen; failed says, in the
+	// page's language, that the checkout didn't open.
+	back := func(kind string, failed bool) {
 		p := keep
 		if pages.ParseUpgradeParams(url.Values{kind: {id}}) != (pages.UpgradeParams{}) {
 			if kind == "pack" {
@@ -224,13 +224,17 @@ func (h *UpgradeHandler) buy(w http.ResponseWriter, r *http.Request) {
 				p.Plan = id
 			}
 		}
-		if msg != "" {
-			_ = h.sessions.IssueFlash(w, session.Flash{Kind: session.FlashError, Message: msg})
+		if failed {
+			lang := keep.Lang
+			if lang == "" {
+				lang = words.UpgradeFromHeader(r.Header.Get("Accept-Language"))
+			}
+			_ = h.sessions.IssueFlash(w, session.Flash{Kind: session.FlashError, Message: words.UpgradeIn(lang).CheckoutFailed})
 		}
 		http.Redirect(w, r, p.URL(), http.StatusSeeOther)
 	}
 	if h.api == nil {
-		back("plan", upgradeCheckoutFailed)
+		back("plan", true)
 		return
 	}
 	bearer, err := h.bearer(r.Context(), s)
@@ -245,13 +249,13 @@ func (h *UpgradeHandler) buy(w http.ResponseWriter, r *http.Request) {
 		return
 	case err != nil:
 		h.logger.WarnContext(r.Context(), "upgrade: offering read failed", slog.String("err", err.Error()))
-		back("plan", upgradeCheckoutFailed)
+		back("plan", true)
 		return
 	}
 	item, ok := offering.Item(id)
 	if !ok || !item.Buy || (item.Kind != "plan" && item.Kind != "pack") {
 		// Not for sale to this account now: the page says why.
-		back(item.Kind, "")
+		back(item.Kind, false)
 		return
 	}
 	var dest string
@@ -269,21 +273,26 @@ func (h *UpgradeHandler) buy(w http.ResponseWriter, r *http.Request) {
 	case errors.Is(err, apiclient.ErrAlreadySubscribed), errors.Is(err, apiclient.ErrBilledByApple), errors.Is(err, apiclient.ErrNoCheckout):
 		// The account's offering has changed, or the person can't
 		// choose: the page, read again, says which.
-		back(item.Kind, "")
+		back(item.Kind, false)
 	default:
 		if err == nil {
-			err = errors.New("checkout answered without an https address")
+			err = errors.New("checkout answered an address that isn't Stripe's checkout")
 		}
 		h.logger.WarnContext(r.Context(), "upgrade: checkout failed", slog.String("item", item.ID), slog.String("err", err.Error()))
-		back(item.Kind, upgradeCheckoutFailed)
+		back(item.Kind, true)
 	}
 }
 
-// stripePage says dest is a page the browser may be sent to: an absolute
-// https address.
+// stripeCheckoutHost is the one host a checkout may send the browser to.
+const stripeCheckoutHost = "checkout.stripe.com"
+
+// stripePage says dest is a page the browser may be sent to: an https
+// address on Stripe's checkout host exactly, with no port and no userinfo.
+// Anything else the checkout answers goes nowhere.
 func stripePage(dest string) bool {
 	u, err := url.Parse(dest)
-	return err == nil && u.Scheme == "https" && u.Host != ""
+	return err == nil && u.Scheme == "https" && u.Host == stripeCheckoutHost &&
+		u.User == nil && u.Opaque == ""
 }
 
 // upgradeMark is what the upgrade cookie remembers.

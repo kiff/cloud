@@ -27,6 +27,8 @@ type upgradeAPI struct {
 	caps      []string // the person's capabilities
 	langs     []string // the lang each offering read asked for
 	checkouts []map[string]string
+	checkout  string // the address the checkout answers; Stripe's when ""
+	current   string // the plan KIFF has the account on, when set: the offering's own otherwise
 }
 
 func (a *upgradeAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -50,13 +52,29 @@ func (a *upgradeAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			writeJSONForTest(w, 500, map[string]string{"error": "fixture"})
 			return
 		}
+		answer := []byte(contract.Answer)
+		if a.current != "" {
+			var o map[string]any
+			_ = json.Unmarshal(answer, &o)
+			items, _ := o["items"].([]any)
+			for _, it := range items {
+				if m, ok := it.(map[string]any); ok && m["kind"] == "plan" {
+					m["current"] = m["id"] == a.current
+				}
+			}
+			answer, _ = json.Marshal(o)
+		}
 		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write(contract.Answer)
+		_, _ = w.Write(answer)
 	case "/v1/me/billing/checkout":
 		var body map[string]string
 		_ = json.NewDecoder(r.Body).Decode(&body)
 		a.checkouts = append(a.checkouts, body)
-		writeJSONForTest(w, 200, map[string]string{"url": "https://checkout.stripe.com/c/pay/cs_test_upgrade"})
+		dest := a.checkout
+		if dest == "" {
+			dest = "https://checkout.stripe.com/c/pay/cs_test_upgrade"
+		}
+		writeJSONForTest(w, 200, map[string]string{"url": dest})
 	default:
 		writeJSONForTest(w, 404, map[string]string{"error": "not found"})
 	}
@@ -287,9 +305,16 @@ func TestUpgradeWindowsAppLink(t *testing.T) {
 	if !strings.Contains(body, `href="tafs://"`) || !strings.Contains(body, en.Back) {
 		t.Error("from=windows: no link back to the app")
 	}
-	body = upgradeGet(h, "/upgrade?from=windows&paid=plan", cookie).Body.String()
-	if !strings.Contains(body, `<a class="up-btn up-btn-main" href="tafs://">`+en.OpenTafs+`</a>`) || strings.Contains(body, en.GoBackApp) {
-		t.Error("paid from=windows: no Open tafs button")
+	// The paid page's link is exactly the done link, whatever was paid for
+	// or typed: no paid=, no item, no query.
+	for _, target := range []string{"/upgrade?from=windows&paid=plan", "/upgrade?from=windows&paid=pack&plan=solo_plus&pack=credits-1500"} {
+		body = upgradeGet(h, target, cookie).Body.String()
+		if !strings.Contains(body, `<a class="up-btn up-btn-main" href="tafs://upgrade/done">`+en.OpenTafs+`</a>`) || strings.Contains(body, en.GoBackApp) {
+			t.Errorf("%s: no Open tafs button on the done link", target)
+		}
+		if strings.Contains(body, `href="tafs://"`) || strings.Contains(body, "tafs://upgrade/done?") || strings.Contains(body, "tafs://upgrade/done/") {
+			t.Errorf("%s: another app link", target)
+		}
 	}
 	for _, from := range []string{"mac", "linux", "Windows", "windows%2F%2Fevil", "tafs%3A%2F%2Fevil", ""} {
 		body := upgradeGet(h, "/upgrade?paid=plan&from="+from, cookie).Body.String()
@@ -344,12 +369,13 @@ func TestUpgradeBuyPostsTheOfferingID(t *testing.T) {
 		t.Fatalf("no mark cookie: %v", rr.Result().Cookies())
 	}
 
-	// Back from Stripe (the address KIFF gave it): the plan, in the language
-	// and with the app the person left with.
-	de := words.UpgradeIn("de")
+	// Back from Stripe (the address KIFF gave it): in the language and with
+	// the app the person left with.
 	body := upgradeGet(h, "/upgrade?paid=plan", cookie, mark).Body.String()
-	if !strings.Contains(body, html.EscapeString(de.PaidTitle("Solo Plus"))) || !strings.Contains(body, `href="tafs://"`) || !strings.Contains(body, `<html lang="de"`) {
-		t.Errorf("paid page after buying in German from Windows:\n%s", body)
+	de := words.UpgradeIn("de")
+	if !strings.Contains(body, `href="tafs://upgrade/done"`) || !strings.Contains(body, `<html lang="de"`) ||
+		!strings.Contains(body, "<h1>"+html.EscapeString(de.Confirming)+"</h1>") || strings.Contains(body, html.EscapeString(de.PaidTitle("Solo Plus"))) {
+		t.Errorf("paid page after buying in German from Windows, before KIFF shows the plan:\n%s", body)
 	}
 
 	// A pack the offering doesn't list, a plan it doesn't sell here, or a
@@ -371,14 +397,6 @@ func TestUpgradeBuyPostsTheOfferingID(t *testing.T) {
 	rr = upgradePost(h, url.Values{"item": {"credits-1500"}}, "same-origin", cookie)
 	if got := api.asked(); rr.Code != http.StatusSeeOther || len(got) != 2 || got[1]["pack"] != "credits-1500" || got[1]["plan"] != "" {
 		t.Fatalf("pack: %d %v", rr.Code, got)
-	}
-	for _, c := range rr.Result().Cookies() {
-		if c.Name == "kiff_upgrade" {
-			mark = c
-		}
-	}
-	if body := upgradeGet(h, "/upgrade?paid=pack", cookie, mark).Body.String(); !strings.Contains(body, html.EscapeString(words.UpgradeIn("en").PackPaid(1500))) {
-		t.Errorf("paid pack: no %q", words.UpgradeIn("en").PackPaid(1500))
 	}
 	// The current plan isn't sold again.
 	if rr := upgradePost(h, url.Values{"item": {"solo"}}, "same-origin", cookie); rr.Code != http.StatusSeeOther || len(api.asked()) != 2 {
@@ -466,17 +484,142 @@ func TestUpgradeSpeaksTheAppsLanguage(t *testing.T) {
 	}
 }
 
-// After paying, the page says what the account is on now.
-func TestUpgradePaidPlan(t *testing.T) {
-	h, _, cookie := upgradeServer(t, &upgradeAPI{offering: "kiff-offering-web.json", caps: managerCaps})
-	en := words.UpgradeIn("en")
-	body := upgradeGet(h, "/upgrade?paid=plan", cookie).Body.String()
-	for _, s := range []string{en.PaidTitle("Solo"), "500 credits a month", en.PaidApp, en.Receipt, en.BackToPlans} {
-		if !strings.Contains(body, html.EscapeString(s)) {
-			t.Errorf("paid: missing %q", s)
+// markFrom is the upgrade cookie a Buy set.
+func markFrom(t *testing.T, rr *httptest.ResponseRecorder) *http.Cookie {
+	t.Helper()
+	for _, c := range rr.Result().Cookies() {
+		if c.Name == "kiff_upgrade" {
+			return c
 		}
 	}
-	if strings.Contains(body, `name="item"`) {
-		t.Error("paid: a Buy on the paid page")
+	t.Fatalf("no mark cookie: %d %v", rr.Code, rr.Result().Cookies())
+	return nil
+}
+
+// The paid page says what KIFF shows, never what the Buy-time cookie or the
+// address claims: a plan is "You're on" only once the fresh offering marks
+// the plan this browser went to buy current; until then, and after a cancel
+// or a typed ?paid=plan, it says only that a payment may be going through.
+func TestUpgradePaidPlanOnlyWhenKIFFShowsIt(t *testing.T) {
+	api := &upgradeAPI{offering: "kiff-offering-web-no-plan.json", caps: managerCaps}
+	h, _, cookie := upgradeServer(t, api)
+	en := words.UpgradeIn("en")
+	pending := html.EscapeString(en.Confirming)
+	claims := func(body string) []string {
+		var said []string
+		for _, s := range []string{html.EscapeString(en.PaidTitle("Solo Plus")), html.EscapeString(en.PaidTitle("Solo")), "You&#39;re on", html.EscapeString(en.Receipt), html.EscapeString(en.PaidApp), "up-paid-tick"} {
+			if strings.Contains(body, s) {
+				said = append(said, s)
+			}
+		}
+		return said
+	}
+
+	// Typed, with no Buy behind it: nothing to wait for, nothing claimed.
+	body := upgradeGet(h, "/upgrade?paid=plan", cookie).Body.String()
+	if !strings.Contains(body, pending) || len(claims(body)) != 0 {
+		t.Errorf("typed paid=plan: pending %v, claims %v", strings.Contains(body, pending), claims(body))
+	}
+
+	// Bought Solo Plus, back before KIFF has it (or after a cancel, with
+	// paid=plan typed): the offering doesn't show it current.
+	mark := markFrom(t, upgradePost(h, url.Values{"item": {"solo_plus"}}, "same-origin", cookie))
+	body = upgradeGet(h, "/upgrade?paid=plan", cookie, mark).Body.String()
+	if !strings.Contains(body, pending) || len(claims(body)) != 0 {
+		t.Errorf("before KIFF shows the plan: pending %v, claims %v", strings.Contains(body, pending), claims(body))
+	}
+
+	// The account is on another plan in KIFF: still not "You're on" either.
+	api.mu.Lock()
+	api.current = "solo"
+	api.mu.Unlock()
+	body = upgradeGet(h, "/upgrade?paid=plan", cookie, mark).Body.String()
+	if !strings.Contains(body, pending) || len(claims(body)) != 0 {
+		t.Errorf("on another plan: pending %v, claims %v", strings.Contains(body, pending), claims(body))
+	}
+
+	// KIFF has it: a plain reload says so.
+	api.mu.Lock()
+	api.current = "solo_plus"
+	api.mu.Unlock()
+	body = upgradeGet(h, "/upgrade?paid=plan", cookie, mark).Body.String()
+	for _, s := range []string{en.PaidTitle("Solo Plus"), "3,000 credits a month", en.PaidApp, en.Receipt, en.BackToPlans} {
+		if !strings.Contains(body, html.EscapeString(s)) {
+			t.Errorf("once KIFF shows the plan: missing %q", s)
+		}
+	}
+	if strings.Contains(body, pending) || strings.Contains(body, buyFor("solo_plus")) {
+		t.Error("once KIFF shows the plan: still pending, or a Buy")
+	}
+}
+
+// KIFF's API has no read of one pack's grant, so the paid page never says
+// credits were added: it waits, neutrally.
+func TestUpgradePaidPackNeverSaysAdded(t *testing.T) {
+	api := &upgradeAPI{offering: "kiff-offering-web.json", caps: managerCaps}
+	h, _, cookie := upgradeServer(t, api)
+	en := words.UpgradeIn("en")
+	mark := markFrom(t, upgradePost(h, url.Values{"item": {"credits-1500"}}, "same-origin", cookie))
+	for _, cookies := range [][]*http.Cookie{{cookie, mark}, {cookie}} {
+		body := upgradeGet(h, "/upgrade?paid=pack", cookies...).Body.String()
+		if !strings.Contains(body, html.EscapeString(en.Confirming)) {
+			t.Errorf("paid pack: no pending line")
+		}
+		for _, s := range []string{html.EscapeString(en.PackPaid(1500)), "credits added", html.EscapeString(en.Receipt), "up-paid-tick"} {
+			if strings.Contains(body, s) {
+				t.Errorf("paid pack: says %q", s)
+			}
+		}
+	}
+}
+
+// The Buy sends the browser only to Stripe's checkout host: https, the host
+// exactly, no port, no userinfo. Anything else the checkout answers goes
+// back to the page, with no redirect, no mark, and the checkout-failed line.
+func TestUpgradeBuyGoesOnlyToStripeCheckout(t *testing.T) {
+	api := &upgradeAPI{offering: "kiff-offering-web-no-plan.json", caps: managerCaps}
+	h, _, cookie := upgradeServer(t, api)
+	try := func(dest string) *httptest.ResponseRecorder {
+		api.mu.Lock()
+		api.checkout = dest
+		api.mu.Unlock()
+		return upgradePost(h, url.Values{"item": {"solo_plus"}}, "same-origin", cookie)
+	}
+	for _, dest := range []string{"https://checkout.stripe.com/c/pay/cs_test_a", "https://checkout.stripe.com/c/pay/cs_live_b#fid=x"} {
+		if rr := try(dest); rr.Code != http.StatusSeeOther || rr.Header().Get("Location") != dest {
+			t.Errorf("%s: %d %q", dest, rr.Code, rr.Header().Get("Location"))
+		} else {
+			markFrom(t, rr)
+		}
+	}
+	for _, dest := range []string{
+		"https://evil.example/c/pay/cs_test_a",
+		"https://checkout.stripe.com.evil.example/c/pay",
+		"https://evil.example/checkout.stripe.com",
+		"https://checkout.stripe.com:8443/c/pay/cs_test_a",
+		"https://checkout.stripe.com:443/c/pay/cs_test_a",
+		"https://user@checkout.stripe.com/c/pay/cs_test_a",
+		"https://user:pw@checkout.stripe.com/c/pay/cs_test_a",
+		"http://checkout.stripe.com/c/pay/cs_test_a",
+		"//checkout.stripe.com/c/pay/cs_test_a",
+		"/c/pay/cs_test_a",
+		"https:checkout.stripe.com",
+		"javascript:alert(1)",
+		"stripe.com",
+	} {
+		rr := try(dest)
+		if rr.Code != http.StatusSeeOther || rr.Header().Get("Location") != "/upgrade?plan=solo_plus" {
+			t.Errorf("%s: %d %q, want back to the page", dest, rr.Code, rr.Header().Get("Location"))
+		}
+		for _, c := range rr.Result().Cookies() {
+			if c.Name == "kiff_upgrade" {
+				t.Errorf("%s: marked as gone to pay", dest)
+			}
+		}
+		// The page, again, says the checkout didn't open.
+		body := upgradeGet(h, rr.Header().Get("Location"), append(rr.Result().Cookies(), cookie)...).Body.String()
+		if !strings.Contains(body, html.EscapeString(words.UpgradeIn("en").CheckoutFailed)) {
+			t.Errorf("%s: no checkout-failed line", dest)
+		}
 	}
 }

@@ -40,6 +40,11 @@ type Upgrade struct {
 	// number 1,000), WhatYouGet heads a plan's included list, CurrentPlan
 	// marks the account's plan.
 	PerThousandF, WhatYouGet, CurrentPlan string
+	// CheckoutFailed is said when a checkout didn't open, LoadFailed when
+	// the offering couldn't be read, and Confirming heads the paid page
+	// until KIFF shows what was bought: it claims no payment, since coming
+	// back from Stripe proves none.
+	CheckoutFailed, LoadFailed, Confirming string
 
 	numbers numberFormat
 }

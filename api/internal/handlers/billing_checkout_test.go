@@ -100,7 +100,7 @@ func TestBillingCheckout(t *testing.T) {
 	// No free trial: a plan is billed from its first day, whatever a trial
 	// once said.
 	code, f := run(nil, membership.RoleAdmin, company, nil)
-	if code != http.StatusOK || !f.got.TrialEnd.IsZero() || f.got.Plan != "team" || f.got.SuccessURL != "https://app.kiff.dev/upgrade?paid=plan" || f.got.CancelURL != "https://app.kiff.dev/upgrade" {
+	if code != http.StatusOK || !f.got.TrialEnd.IsZero() || f.got.Plan != "team" || f.got.SuccessURL != "https://app.kiff.dev/dashboard/settings?billing=done" || f.got.CancelURL != "https://app.kiff.dev/dashboard/settings" {
 		t.Fatalf("no plan: %d %+v", code, f.got)
 	}
 	end := now.AddDate(0, 0, 3)

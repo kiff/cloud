@@ -21,9 +21,13 @@ const UpgradePath = "/upgrade"
 // UpgradeBuyPath is where a Buy posts the offering id.
 const UpgradeBuyPath = "/upgrade/buy"
 
-// TafsAppLink opens the tafs app on Windows. It is fixed: nothing a request
-// sends is ever part of it.
-const TafsAppLink = "tafs://"
+// TafsAppLink opens the tafs app on Windows, and TafsDoneLink opens it from
+// the paid page, telling it to read the account again. Both are fixed:
+// nothing a request sends, the item or the payment, is ever part of them.
+const (
+	TafsAppLink  = "tafs://"
+	TafsDoneLink = "tafs://upgrade/done"
+)
 
 // CompanyCheckoutPath starts Company's checkout for the signed-in account,
 // as Settings does.
@@ -117,8 +121,9 @@ type UpgradeView struct {
 	// Flash is a checkout that didn't open.
 	Flash string
 
-	// PaidItem is the item this browser last went to pay for, when it is
-	// in the offering (display only).
+	// PaidItem is the item this browser last went to pay for, as the fresh
+	// offering lists it: which item the paid page waits for, never proof
+	// that it was bought.
 	PaidItem *apiclient.OfferingItem
 
 	// TalkURL is Company's way to a person.
@@ -241,38 +246,25 @@ func perThousand(it apiclient.OfferingItem) string {
 	return it.Price.PerThousand
 }
 
-// paidTitle is the heading after paying: the plan the account is on now,
-// or the pack this browser went to buy. Empty when neither is known yet
-// (the payment's event may land a moment after Stripe sends the person
-// back).
-func (v UpgradeView) paidTitle() string {
-	if v.Params.Paid == "pack" {
-		if v.PaidItem != nil && v.PaidItem.Kind == "pack" && v.PaidItem.Credits > 0 {
-			return v.W.PackPaid(v.PaidItem.Credits)
-		}
-		return ""
+// appLink is the link that opens the tafs app from this page.
+func (v UpgradeView) appLink() string {
+	if v.Params.Paid != "" {
+		return TafsDoneLink
 	}
-	if p, ok := v.Offering.CurrentPlan(); ok {
-		return v.W.PaidTitle(p.Name)
-	}
-	if v.PaidItem != nil && v.PaidItem.Kind == "plan" {
-		return v.W.PaidTitle(v.PaidItem.Name)
-	}
-	return ""
+	return TafsAppLink
 }
 
-// paidLine is the plan's credits a month, KIFF's line, under the heading.
-func (v UpgradeView) paidLine() string {
-	if v.Params.Paid != "plan" {
-		return ""
+// paidPlan is the plan the paid page may say the account is on: the plan
+// this browser went to buy, once KIFF's fresh offering marks it current.
+// Coming back from Stripe proves nothing (a cancel, a typed ?paid=plan, a
+// payment whose event hasn't landed yet), so until KIFF shows the plan the
+// page says it is confirming the purchase, and a reload asks KIFF again. KIFF's API has no read of one pack's grant, so a pack is never
+// confirmed here.
+func (v UpgradeView) paidPlan() (apiclient.OfferingItem, bool) {
+	if v.Params.Paid != "plan" || v.PaidItem == nil || v.PaidItem.Kind != "plan" || !v.PaidItem.Current {
+		return apiclient.OfferingItem{}, false
 	}
-	if p, ok := v.Offering.CurrentPlan(); ok {
-		return p.Line
-	}
-	if v.PaidItem != nil && v.PaidItem.Kind == "plan" {
-		return v.PaidItem.Line
-	}
-	return ""
+	return *v.PaidItem, true
 }
 
 // companyPrices are Company's seat and credit prices written as the

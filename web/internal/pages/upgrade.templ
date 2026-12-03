@@ -48,7 +48,7 @@ templ upgradeHeader(v UpgradeView) {
 	<header class="up-top">
 		<div class="up-top-start">
 			if v.Windows() {
-				<a class="up-back" href={ templ.SafeURL(TafsAppLink) }>
+				<a class="up-back" href={ templ.SafeURL(v.appLink()) }>
 					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
 					{ v.W.Back }
 				</a>
@@ -271,33 +271,30 @@ templ upgradeFooter(v UpgradeView) {
 	</footer>
 }
 
-// upgradePaid is the page Stripe sends the person back to: what they're on
-// now, and the way back to the app.
+// upgradePaid is the page Stripe sends the person back to: the plan they're
+// on once KIFF shows it, a neutral line until then, and the way back to the
+// app.
 templ upgradePaid(v UpgradeView) {
 	<div class="up-paid">
-		<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" class="up-paid-ring"></circle><path d="M20 33l8 8 16-18" fill="none" class="up-paid-tick" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-		if title := v.paidTitle(); title != "" {
-			<h1>{ title }</h1>
-			if line := v.paidLine(); line != "" {
-				<p class="up-paid-line">{ line }</p>
+		if p, ok := v.paidPlan(); ok {
+			<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" class="up-paid-ring"></circle><path d="M20 33l8 8 16-18" fill="none" class="up-paid-tick" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+			<h1>{ v.W.PaidTitle(p.Name) }</h1>
+			if p.Line != "" {
+				<p class="up-paid-line">{ p.Line }</p>
 			}
-			if v.Params.Paid == "plan" {
-				<p class="up-lead">{ v.W.PaidApp }</p>
-			}
-		} else if v.Params.Paid == "plan" {
-			<h1>{ v.W.PaidApp }</h1>
+			<p class="up-lead">{ v.W.PaidApp }</p>
 		} else {
-			<h1>{ v.W.Receipt }</h1>
+			<h1>{ v.W.Confirming }</h1>
 		}
 		<div class="up-paid-act">
 			if v.Windows() {
-				<a class="up-btn up-btn-main" href={ templ.SafeURL(TafsAppLink) }>{ v.W.OpenTafs }</a>
+				<a class="up-btn up-btn-main" href={ templ.SafeURL(v.appLink()) }>{ v.W.OpenTafs }</a>
 			} else {
 				<p class="up-go-back">{ v.W.GoBackApp }</p>
 			}
 			<a class="up-btn" href={ templ.SafeURL(v.plansURL()) }>{ v.W.BackToPlans }</a>
 		</div>
-		if v.paidTitle() != "" || v.Params.Paid == "plan" {
+		if _, ok := v.paidPlan(); ok {
 			<p class="up-small">{ v.W.Receipt }</p>
 		}
 	</div>
