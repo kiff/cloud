@@ -553,3 +553,72 @@ func toolOutcome(toolError string) string {
 	}
 	return "done"
 }
+
+// keptWithoutMedia is the copy of a tool's result KIFF keeps: the same
+// result, with every image or audio block of its content, and every embedded
+// resource that carries a blob, replaced by a text block saying so. KIFF
+// keeps a result to replay it (and its database's backups keep it longer), and
+// a picture of a page, which planque's browse_look answers, is never kept: the
+// agent gets the full result once, as it comes, and a replay gets the text.
+// replaced says whether any block was.
+func keptWithoutMedia(raw json.RawMessage) (kept json.RawMessage, replaced bool) {
+	var m map[string]json.RawMessage
+	if json.Unmarshal(raw, &m) != nil || m == nil {
+		return raw, false
+	}
+	var content []map[string]json.RawMessage
+	if json.Unmarshal(m["content"], &content) != nil {
+		return raw, false
+	}
+	for i, block := range content {
+		var kind string
+		_ = json.Unmarshal(block["type"], &kind)
+		media := kind == "image" || kind == "audio"
+		if kind == "resource" {
+			var res map[string]json.RawMessage
+			if json.Unmarshal(block["resource"], &res) == nil {
+				_, media = res["blob"]
+			}
+		}
+		if !media {
+			continue
+		}
+		text, _ := json.Marshal(mediaNotKept)
+		content[i] = map[string]json.RawMessage{"type": json.RawMessage(`"text"`), "text": text}
+		replaced = true
+	}
+	if !replaced {
+		return raw, false
+	}
+	b, err := json.Marshal(content)
+	if err != nil {
+		return raw, false
+	}
+	m["content"] = b
+	out, err := json.Marshal(m)
+	if err != nil {
+		return raw, false
+	}
+	return out, true
+}
+
+// mediaNotKept stands in, in the kept copy, for a block KIFF doesn't keep.
+const mediaNotKept = "[The tool answered an image or other media here. KIFF doesn't keep it, so it isn't shown again: call the tool again to see it now.]"
+
+// withContentOf is an answer built from the kept copy, with the tool's own
+// content put back: the agent gets every block the tool answered, once.
+func withContentOf(out, full json.RawMessage) json.RawMessage {
+	var m, f map[string]json.RawMessage
+	if json.Unmarshal(out, &m) != nil || m == nil || json.Unmarshal(full, &f) != nil || f == nil {
+		return out
+	}
+	if _, ok := f["content"]; !ok {
+		return out
+	}
+	m["content"] = f["content"]
+	b, err := json.Marshal(m)
+	if err != nil {
+		return out
+	}
+	return b
+}

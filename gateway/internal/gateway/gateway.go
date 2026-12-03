@@ -1281,7 +1281,10 @@ func (a *agent) forward(ctx context.Context, t Tool, in invocation.Invocation, f
 		// The tool's answer is stored and replayed to the agent; a tool
 		// that echoes its credential must not hand it to either, and it
 		// cannot speak for KIFF in the dev.kiff/ _meta namespace.
-		stored := withoutKIFFMeta(secret.RedactJSON(res, credential))
+		answered := withoutKIFFMeta(secret.RedactJSON(res, credential))
+		// What KIFF keeps (and replays) has no image in it; the agent gets
+		// this answer's images once, below.
+		stored, media := keptWithoutMedia(answered)
 		te := toolError(stored)
 		noEffect, refusal := terminalNoEffect(t, in, stored), connectionRefusal(t, stored)
 		// The vendor's error, with nothing proving no effect and not the
@@ -1295,6 +1298,9 @@ func (a *agent) forward(ctx context.Context, t Tool, in invocation.Invocation, f
 		out, err := a.finish(ctx, in.Key, forwarding, invocation.StateForwarded,
 			invocation.Update{Result: stored, ToolError: te, ToolOutcome: toolOutcome(te), NoEffectEvidence: noEffect, VerifyPending: verifies,
 				ConnectionRefusal: refusal}, nil)
+		if err == nil && media {
+			out = withContentOf(out, answered)
+		}
 		// A write its profile reads back is checked now, once it's recorded
 		// as sent (verify.go).
 		if err == nil && te == "" && t.Probation && !t.ReadOnly {

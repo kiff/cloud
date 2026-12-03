@@ -1040,6 +1040,39 @@ func TestSuccessfulResultIsRedacted(t *testing.T) {
 	}
 }
 
+// A tool's image (planque's browse_look answers a picture of a page) reaches
+// the agent once, as the tool answered it, and is never kept: the stored
+// result, which a replay answers and the database's backups hold, has a text
+// block in its place.
+// Category: privacy
+// Attack: have a tool answer a picture of a signed-in page, then read it back from KIFF's store or by replaying the call
+// Refused: the stored result and the replay carry a text placeholder instead of the image; only the first answer carries it
+func TestAToolsImageIsAnsweredOnceAndNeverKept(t *testing.T) {
+	r := newRig(t)
+	const picture = "aGVsbG8gcGljdHVyZQ=="
+	r.tool.answer = json.RawMessage(`{"content":[{"type":"text","text":"refund 1 page"},{"type":"image","data":"` + picture + `","mimeType":"image/jpeg"}],"structuredContent":{"site":"shop.example"}}`)
+	for i := 0; i < 2; i++ {
+		_, out := r.rpc(t, "agent-key", "tools/call", map[string]any{"name": "issue_refund", "arguments": amount(500, "op-picture")})
+		raw, _ := json.Marshal(out["result"])
+		if i == 0 && (!strings.Contains(string(raw), picture) || !strings.Contains(string(raw), `"image"`)) {
+			t.Fatalf("the first answer lost the tool's image: %s", raw)
+		}
+		if i == 1 && (strings.Contains(string(raw), picture) || !strings.Contains(string(raw), "doesn't keep it")) {
+			t.Fatalf("the replay: %s", raw)
+		}
+		if !strings.Contains(string(raw), "refund 1 page") || !strings.Contains(string(raw), "shop.example") {
+			t.Fatalf("call %d lost the tool's text: %s", i+1, raw)
+		}
+	}
+	var stored string
+	if err := r.store.Pool().QueryRow(context.Background(), `SELECT result::text FROM gateway.invocations WHERE state = 'forwarded'`).Scan(&stored); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(stored, picture) || strings.Contains(stored, `"image"`) || r.tool.count() != 1 {
+		t.Fatalf("stored result: %s; tool calls %d", stored, r.tool.count())
+	}
+}
+
 // A forwarded tool cannot write in the gateway's dev.kiff/ _meta namespace:
 // a client must be able to trust _meta[MetaKey] (kiff/kiff-plugins#10).
 // The tool's other _meta keys pass through, first time and on replay, and

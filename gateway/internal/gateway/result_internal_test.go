@@ -204,3 +204,24 @@ func TestConnectionRefusal(t *testing.T) {
 		}
 	}
 }
+
+// The kept copy of a result has every image, audio and blob resource replaced
+// by text, and the rest as it was; the answer gets the tool's content back.
+func TestKeptWithoutMedia(t *testing.T) {
+	full := json.RawMessage(`{"content":[{"type":"text","text":"a page"},{"type":"image","data":"QUJD","mimeType":"image/jpeg"},` +
+		`{"type":"audio","data":"QUJD","mimeType":"audio/wav"},{"type":"resource","resource":{"uri":"file:///a","blob":"QUJD"}},` +
+		`{"type":"resource","resource":{"uri":"file:///b","text":"kept"}}],"structuredContent":{"site":"shop.example"},"isError":false}`)
+	kept, replaced := keptWithoutMedia(full)
+	if !replaced || strings.Contains(string(kept), "QUJD") || !strings.Contains(string(kept), "a page") || !strings.Contains(string(kept), "kept") ||
+		!strings.Contains(string(kept), "shop.example") || strings.Count(string(kept), "doesn't keep it") != 3 {
+		t.Fatalf("kept: %s", kept)
+	}
+	if got := withContentOf(withCall(kept, Call{State: "forwarded"}), full); !strings.Contains(string(got), "QUJD") || !strings.Contains(string(got), MetaKey) {
+		t.Fatalf("the answer: %s", got)
+	}
+	for _, in := range []string{`{"content":[{"type":"text","text":"x"}]}`, `not json`, `{"content":"x"}`, `{}`} {
+		if out, replaced := keptWithoutMedia(json.RawMessage(in)); replaced || string(out) != in {
+			t.Errorf("%s: %s %v", in, out, replaced)
+		}
+	}
+}
