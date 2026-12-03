@@ -237,3 +237,351 @@ var pricingDE = pricingWords{
 	Small:   "Wenn deine Credits aufgebraucht sind, halten deine tafs an: Darüber hinaus wird nichts berechnet. Das Framework und kiff-guard stehen unter MIT-Lizenz.",
 	Details: "Preisdetails",
 }
+
+// pricingFR is the page in French.
+var pricingFR = pricingWords{
+	Cost: tafsCostWords{Lang: "fr"},
+	Meta: func(solo, plus, max, company string, c1, c2, c3 string) string {
+		return "Un seul compte KIFF pour l'app tafs et vos propres agents. Solo " + solo + ", Solo Plus " + plus + " ou Solo Max " + max +
+			" par mois, dans l'app ou sur kiff.dev ; TVA incluse, avec " + c1 + ", " + c2 + " ou " + c3 + " crédits ; Company " + company +
+			" par siège et par mois, HT. Pas d'offre gratuite, pas d'essai."
+	},
+	Title:         "Tarifs",
+	Sub:           "Un seul compte couvre l'app tafs et vos propres agents. Un crédit paie l'IA qu'une exécution utilise. Pas d'offre gratuite, pas d'essai.",
+	TabIndividual: "Particulier",
+	TabCompany:    "Entreprise",
+	AMonthVAT:     "par mois, TVA incluse",
+	CreditsAMonth: func(credits string) string { return credits + " crédits par mois" },
+	BuyWeb:        "Acheter sur kiff.dev",
+	OrApp:         "ou dans l'app tafs",
+	IncludedTitle: "Inclus",
+	TierFor: map[string]string{
+		"solo":      "Pour une personne qui débute : quelques tafs qui s'exécutent de temps en temps.",
+		"solo_plus": "Pour une personne dont les tafs s'exécutent chaque jour.",
+		"solo_max":  "Pour une personne avec de nombreux tafs qui s'exécutent toute la journée.",
+	},
+	Included: func(credits, coachJobs string) []string {
+		return []string{
+			credits + " crédits par mois pour les exécutions de vos tafs",
+			"Coach, pour mettre en place environ " + coachJobs + " nouvelles tâches par mois",
+			"Une exécution qui échoue de notre côté, et l'essai d'une nouvelle version, n'utilisent aucun crédit",
+			"Des packs de crédits en plus, quand un mois est épuisé",
+		}
+	},
+	PacksTitle:  "Packs de crédits",
+	PacksSub:    "Pour quand un mois est épuisé, avec n'importe quelle offre Solo. Les packs n'expirent jamais ; les crédits mensuels non utilisés prennent fin avec le mois.",
+	PackLine:    func(credits string) string { return credits + " crédits" },
+	PerThousand: func(price string) string { return price + " les 1 000 crédits" },
+	CompanyName: "Company",
+	CompanySeat: "par siège et par mois, HT",
+	CompanyPool: func(credits, creditPrice string) string {
+		return credits + " crédits par siège, mis en commun, puis " + creditPrice + " par crédit jusqu'à une limite que vous fixez. Sur kiff.dev."
+	},
+	LargerName:                   "Plus grand",
+	Larger:                       "Un volume engagé sur bon de commande. Nous pouvons aussi mettre en service votre première action d'agent avec vous : nous l'observons sur votre trafic réel, puis vous émettez sa Card.",
+	CompareTitle:                 "Comparer",
+	CompareHead:                  [3]string{"Offre", "Par mois", "Les 1 000 crédits inclus"},
+	ComparePerThousandCompanyVAT: "HT",
+	FAQTitle:                     "Questions",
+	FAQ: func(refundDays string) [][2]string {
+		return [][2]string{
+			{"Qu'est-ce qu'un crédit ?", "Un crédit paie l'IA qu'utilise l'exécution d'un taf. Une vérification sans suite n'en utilise aucun."},
+			{"Où acheter ?", "Sur kiff.dev, ou dans l'app tafs via l'App Store ou Google Play. Une offre est facturée à un seul endroit : une offre facturée par un store se modifie dans ce store."},
+			{"Puis-je être remboursé ?", "Un pack acheté sur kiff.dev est remboursé sur demande dans les " + refundDays + " jours suivant son achat, pour les crédits que vous n'avez pas utilisés ; les crédits déjà utilisés ne sont pas remboursés. Une offre achetée sur kiff.dev est remboursée comme le prévoient les Conditions. Un achat dans l'app est remboursé par Apple ou Google, selon leurs conditions. Voir le Support."},
+			{"Comment la TVA est-elle calculée ?", "Les prix de Solo incluent la TVA, au taux de votre adresse de facturation. Les prix de Company s'entendent HT."},
+			{"Puis-je changer d'offre ?", "Sur kiff.dev, résiliez votre offre dans le portail de facturation, puis choisissez l'autre une fois qu'elle a pris fin. Dans l'app, changez-la dans le store qui la facture : passer à une offre supérieure prend effet immédiatement, passer à une offre inférieure au prochain renouvellement."},
+		}
+	},
+	Small:   "Quand vos crédits sont épuisés, vos tafs s'arrêtent : rien n'est facturé au-delà. Le framework et kiff-guard sont sous licence MIT.",
+	Details: "Détails des tarifs",
+}
+
+// pricingES is the page in Spanish.
+var pricingES = pricingWords{
+	Cost: tafsCostWords{Lang: "es"},
+	Meta: func(solo, plus, max, company string, c1, c2, c3 string) string {
+		return "Una sola cuenta de KIFF para la app tafs y tus propios agentes. Solo " + solo + ", Solo Plus " + plus + " o Solo Max " + max +
+			" al mes, en la app o en kiff.dev; IVA incluido, con " + c1 + ", " + c2 + " o " + c3 + " créditos; Company " + company +
+			" por puesto al mes, más IVA. Sin plan gratuito ni prueba."
+	},
+	Title:         "Precios",
+	Sub:           "Una sola cuenta cubre la app tafs y tus propios agentes. Un crédito paga la IA que usa una ejecución. Sin plan gratuito ni prueba.",
+	TabIndividual: "Particular",
+	TabCompany:    "Empresa",
+	AMonthVAT:     "al mes, IVA incluido",
+	CreditsAMonth: func(credits string) string { return credits + " créditos al mes" },
+	BuyWeb:        "Comprar en kiff.dev",
+	OrApp:         "o en la app tafs",
+	IncludedTitle: "Incluido",
+	TierFor: map[string]string{
+		"solo":      "Para una persona que empieza: unos pocos tafs que se ejecutan de vez en cuando.",
+		"solo_plus": "Para una persona cuyos tafs se ejecutan cada día.",
+		"solo_max":  "Para una persona con muchos tafs que se ejecutan todo el día.",
+	},
+	Included: func(credits, coachJobs string) []string {
+		return []string{
+			credits + " créditos al mes para las ejecuciones de tus tafs",
+			"Coach, para configurar unas " + coachJobs + " tareas nuevas al mes",
+			"Una ejecución que falla por nuestra parte, y la prueba de una versión nueva, no usan créditos",
+			"Paquetes de créditos adicionales, cuando se agota un mes",
+		}
+	},
+	PacksTitle:  "Paquetes de créditos",
+	PacksSub:    "Para cuando se agota un mes, con cualquier plan Solo. Los paquetes nunca caducan; los créditos mensuales no usados terminan con el mes.",
+	PackLine:    func(credits string) string { return credits + " créditos" },
+	PerThousand: func(price string) string { return price + " por cada 1.000 créditos" },
+	CompanyName: "Company",
+	CompanySeat: "por puesto al mes, más IVA",
+	CompanyPool: func(credits, creditPrice string) string {
+		return credits + " créditos por puesto, compartidos, y después " + creditPrice + " por crédito hasta el límite que fijes. En kiff.dev."
+	},
+	LargerName:                   "Más grande",
+	Larger:                       "Volumen comprometido en una hoja de pedido. También podemos poner en marcha contigo tu primera acción de agente: la observamos en tu tráfico real y después emites su Card.",
+	CompareTitle:                 "Comparar",
+	CompareHead:                  [3]string{"Plan", "Al mes", "Por cada 1.000 créditos incluidos"},
+	ComparePerThousandCompanyVAT: "más IVA",
+	FAQTitle:                     "Preguntas",
+	FAQ: func(refundDays string) [][2]string {
+		return [][2]string{
+			{"¿Qué es un crédito?", "Un crédito paga la IA que usa la ejecución de un taf. Una comprobación sin novedades no usa ninguno."},
+			{"¿Dónde compro?", "En kiff.dev, o en la app tafs a través del App Store o Google Play. Un plan se factura en un solo sitio: un plan que factura una tienda se cambia en esa tienda."},
+			{"¿Puedo obtener un reembolso?", "Un paquete comprado en kiff.dev se reembolsa si lo pides en los " + refundDays + " días siguientes a su compra, por los créditos que no hayas usado; los créditos ya usados no se reembolsan. Un plan comprado en kiff.dev se reembolsa según dicen las Condiciones. Una compra en la app la reembolsan Apple o Google, según sus condiciones. Consulta Soporte."},
+			{"¿Cómo se calcula el IVA?", "Los precios de Solo incluyen el IVA, al tipo de tu dirección de facturación. Los precios de Company no incluyen el IVA."},
+			{"¿Puedo cambiar de plan?", "En kiff.dev, cancela tu plan en el portal de facturación y elige el otro cuando termine. En la app, cámbialo en la tienda que lo factura: subir de plan se aplica de inmediato, y bajar, en la próxima renovación."},
+		}
+	},
+	Small:   "Cuando se te acaban los créditos, tus tafs se detienen: no se cobra nada más allá. El framework y kiff-guard tienen licencia MIT.",
+	Details: "Detalles de precios",
+}
+
+// pricingIT is the page in Italian.
+var pricingIT = pricingWords{
+	Cost: tafsCostWords{Lang: "it"},
+	Meta: func(solo, plus, max, company string, c1, c2, c3 string) string {
+		return "Un solo account KIFF per l'app tafs e i tuoi agenti. Solo " + solo + ", Solo Plus " + plus + " o Solo Max " + max +
+			" al mese, nell'app o su kiff.dev; IVA inclusa, con " + c1 + ", " + c2 + " o " + c3 + " crediti; Company " + company +
+			" a postazione al mese, più IVA. Nessun piano gratuito, nessuna prova."
+	},
+	Title:         "Prezzi",
+	Sub:           "Un solo account copre l'app tafs e i tuoi agenti. Un credito paga l'IA che un'esecuzione usa. Nessun piano gratuito, nessuna prova.",
+	TabIndividual: "Privato",
+	TabCompany:    "Azienda",
+	AMonthVAT:     "al mese, IVA inclusa",
+	CreditsAMonth: func(credits string) string { return credits + " crediti al mese" },
+	BuyWeb:        "Acquista su kiff.dev",
+	OrApp:         "o nell'app tafs",
+	IncludedTitle: "Incluso",
+	TierFor: map[string]string{
+		"solo":      "Per una persona che inizia: pochi tafs che vengono eseguiti ogni tanto.",
+		"solo_plus": "Per una persona i cui tafs vengono eseguiti ogni giorno.",
+		"solo_max":  "Per una persona con molti tafs che vengono eseguiti tutto il giorno.",
+	},
+	Included: func(credits, coachJobs string) []string {
+		return []string{
+			credits + " crediti al mese per le esecuzioni dei tuoi tafs",
+			"Coach, per impostare circa " + coachJobs + " nuovi lavori al mese",
+			"Un'esecuzione che fallisce per causa nostra, e la prova di una nuova versione, non usano crediti",
+			"Pacchetti di crediti in più, quando un mese è esaurito",
+		}
+	},
+	PacksTitle:  "Pacchetti di crediti",
+	PacksSub:    "Per quando un mese è esaurito, con qualsiasi piano Solo. I pacchetti non scadono mai; i crediti mensili non usati finiscono con il mese.",
+	PackLine:    func(credits string) string { return credits + " crediti" },
+	PerThousand: func(price string) string { return price + " ogni 1.000 crediti" },
+	CompanyName: "Company",
+	CompanySeat: "a postazione al mese, più IVA",
+	CompanyPool: func(credits, creditPrice string) string {
+		return credits + " crediti a postazione, condivisi, poi " + creditPrice + " a credito fino a un limite che fissi tu. Su kiff.dev."
+	},
+	LargerName:                   "Più grande",
+	Larger:                       "Volume impegnato su un modulo d'ordine. Possiamo anche mettere in funzione con te la tua prima azione d'agente: la osserviamo sul tuo traffico reale, poi emetti la sua Card.",
+	CompareTitle:                 "Confronta",
+	CompareHead:                  [3]string{"Piano", "Al mese", "Ogni 1.000 crediti inclusi"},
+	ComparePerThousandCompanyVAT: "più IVA",
+	FAQTitle:                     "Domande",
+	FAQ: func(refundDays string) [][2]string {
+		return [][2]string{
+			{"Che cos'è un credito?", "Un credito paga l'IA che usa l'esecuzione di un taf. Un controllo senza novità non ne usa."},
+			{"Dove acquisto?", "Su kiff.dev, o nell'app tafs tramite l'App Store o Google Play. Un piano è fatturato in un solo posto: un piano fatturato da uno store si cambia in quello store."},
+			{"Posso avere un rimborso?", "Un pacchetto acquistato su kiff.dev è rimborsato su richiesta entro " + refundDays + " giorni dall'acquisto, per i crediti che non hai usato; i crediti già usati non sono rimborsati. Un piano acquistato su kiff.dev è rimborsato come dicono le Condizioni. Un acquisto nell'app è rimborsato da Apple o Google, secondo le loro condizioni. Vedi Supporto."},
+			{"Come si calcola l'IVA?", "I prezzi di Solo includono l'IVA, all'aliquota del tuo indirizzo di fatturazione. I prezzi di Company sono IVA esclusa."},
+			{"Posso cambiare piano?", "Su kiff.dev, annulla il tuo piano nel portale di fatturazione, poi scegli l'altro quando termina. Nell'app, cambialo nello store che lo fattura: passare a un piano superiore ha effetto subito, passare a uno inferiore dal rinnovo successivo."},
+		}
+	},
+	Small:   "Quando i crediti finiscono, i tuoi tafs si fermano: oltre non viene addebitato nulla. Il framework e kiff-guard sono sotto licenza MIT.",
+	Details: "Dettagli dei prezzi",
+}
+
+// pricingNL is the page in Dutch.
+var pricingNL = pricingWords{
+	Cost: tafsCostWords{Lang: "nl"},
+	Meta: func(solo, plus, max, company string, c1, c2, c3 string) string {
+		return "Eén KIFF-account voor de tafs-app en je eigen agents. Solo " + solo + ", Solo Plus " + plus + " of Solo Max " + max +
+			" per maand, in de app of op kiff.dev; inclusief btw, met " + c1 + ", " + c2 + " of " + c3 + " credits; Company " + company +
+			" per plek per maand, exclusief btw. Geen gratis abonnement, geen proefperiode."
+	},
+	Title:         "Prijzen",
+	Sub:           "Eén account dekt de tafs-app en je eigen agents. Een credit betaalt de AI die een run gebruikt. Geen gratis abonnement, geen proefperiode.",
+	TabIndividual: "Particulier",
+	TabCompany:    "Bedrijf",
+	AMonthVAT:     "per maand, inclusief btw",
+	CreditsAMonth: func(credits string) string { return credits + " credits per maand" },
+	BuyWeb:        "Kopen op kiff.dev",
+	OrApp:         "of in de tafs-app",
+	IncludedTitle: "Inbegrepen",
+	TierFor: map[string]string{
+		"solo":      "Voor één persoon die begint: een paar tafs die af en toe draaien.",
+		"solo_plus": "Voor één persoon van wie de tafs elke dag draaien.",
+		"solo_max":  "Voor één persoon met veel tafs die de hele dag draaien.",
+	},
+	Included: func(credits, coachJobs string) []string {
+		return []string{
+			credits + " credits per maand voor de runs van je tafs",
+			"Coach, om ongeveer " + coachJobs + " nieuwe taken per maand in te stellen",
+			"Een run die aan onze kant mislukt, en het proberen van een nieuwe versie, gebruiken geen credits",
+			"Creditpakketten erbij, als een maand op is",
+		}
+	},
+	PacksTitle:  "Creditpakketten",
+	PacksSub:    "Voor als een maand op is, bij elk Solo-abonnement. Pakketten verlopen nooit; ongebruikte maandcredits vervallen aan het eind van de maand.",
+	PackLine:    func(credits string) string { return credits + " credits" },
+	PerThousand: func(price string) string { return price + " per 1.000 credits" },
+	CompanyName: "Company",
+	CompanySeat: "per plek per maand, exclusief btw",
+	CompanyPool: func(credits, creditPrice string) string {
+		return credits + " credits per plek, gedeeld, daarna " + creditPrice + " per credit tot een limiet die je zelf instelt. Op kiff.dev."
+	},
+	LargerName:                   "Groter",
+	Larger:                       "Vastgelegd volume op een bestelformulier. We kunnen ook je eerste agentactie samen met je live zetten: we bekijken haar op je echte verkeer, daarna geef je haar Card uit.",
+	CompareTitle:                 "Vergelijken",
+	CompareHead:                  [3]string{"Abonnement", "Per maand", "Per 1.000 inbegrepen credits"},
+	ComparePerThousandCompanyVAT: "exclusief btw",
+	FAQTitle:                     "Vragen",
+	FAQ: func(refundDays string) [][2]string {
+		return [][2]string{
+			{"Wat is een credit?", "Een credit betaalt de AI die de run van een taf gebruikt. Een rustige controle gebruikt er geen."},
+			{"Waar koop ik?", "Op kiff.dev, of in de tafs-app via de App Store of Google Play. Een abonnement wordt op één plek gefactureerd: een abonnement dat een store factureert, wijzig je in die store."},
+			{"Kan ik mijn geld terugkrijgen?", "Een pakket dat je op kiff.dev koopt, wordt op verzoek binnen " + refundDays + " dagen na aankoop terugbetaald, voor de credits die je nog niet hebt gebruikt; gebruikte credits worden niet terugbetaald. Een abonnement dat je op kiff.dev koopt, wordt terugbetaald zoals de Gebruiksvoorwaarden zeggen. Een aankoop in de app wordt terugbetaald door Apple of Google, volgens hun voorwaarden. Zie Support."},
+			{"Hoe wordt de btw berekend?", "De prijzen van Solo zijn inclusief btw, tegen het tarief van je factuuradres. De prijzen van Company zijn exclusief btw."},
+			{"Kan ik van abonnement wisselen?", "Op kiff.dev zeg je je abonnement op in het factuurportaal en kies je het andere zodra het afloopt. In de app wijzig je het in de store die het factureert: omhoog gaan geldt meteen, omlaag gaan vanaf de volgende verlenging."},
+		}
+	},
+	Small:   "Als je credits op zijn, stoppen je tafs: daarboven wordt niets in rekening gebracht. Het framework en kiff-guard vallen onder de MIT-licentie.",
+	Details: "Prijsdetails",
+}
+
+// pricingPL is the page in Polish.
+var pricingPL = pricingWords{
+	Cost: tafsCostWords{Lang: "pl"},
+	Meta: func(solo, plus, max, company string, c1, c2, c3 string) string {
+		return "Jedno konto KIFF dla aplikacji tafs i Twoich własnych agentów. Solo " + solo + ", Solo Plus " + plus + " lub Solo Max " + max +
+			" miesięcznie, w aplikacji lub na kiff.dev; z VAT, z " + c1 + ", " + c2 + " lub " + c3 + " kredytami; Company " + company +
+			" za stanowisko miesięcznie, plus VAT. Bez darmowego planu, bez okresu próbnego."
+	},
+	Title:         "Cennik",
+	Sub:           "Jedno konto obejmuje aplikację tafs i Twoich własnych agentów. Kredyt płaci za AI, którego używa uruchomienie. Bez darmowego planu, bez okresu próbnego.",
+	TabIndividual: "Osoba prywatna",
+	TabCompany:    "Firma",
+	AMonthVAT:     "miesięcznie, z VAT",
+	CreditsAMonth: func(credits string) string { return "Kredyty miesięcznie: " + credits },
+	BuyWeb:        "Kup na kiff.dev",
+	OrApp:         "lub w aplikacji tafs",
+	IncludedTitle: "W cenie",
+	TierFor: map[string]string{
+		"solo":      "Dla jednej osoby na start: kilka tafs, które uruchamiają się od czasu do czasu.",
+		"solo_plus": "Dla jednej osoby, której tafs uruchamiają się codziennie.",
+		"solo_max":  "Dla jednej osoby z wieloma tafs, które działają cały dzień.",
+	},
+	Included: func(credits, coachJobs string) []string {
+		return []string{
+			"Kredyty miesięcznie na uruchomienia Twoich tafs: " + credits,
+			"Coach, aby skonfigurować około " + coachJobs + " nowych zadań miesięcznie",
+			"Uruchomienie, które nie powiedzie się z naszej winy, i próba nowej wersji nie zużywają kredytów",
+			"Dodatkowe pakiety kredytów, gdy miesiąc się wyczerpie",
+		}
+	},
+	PacksTitle:  "Pakiety kredytów",
+	PacksSub:    "Na wypadek, gdy miesiąc się wyczerpie, przy każdym planie Solo. Pakiety nigdy nie wygasają; niewykorzystane kredyty miesięczne kończą się wraz z miesiącem.",
+	PackLine:    func(credits string) string { return "Kredyty: " + credits },
+	PerThousand: func(price string) string { return price + " za 1000 kredytów" },
+	CompanyName: "Company",
+	CompanySeat: "za stanowisko miesięcznie, plus VAT",
+	CompanyPool: func(credits, creditPrice string) string {
+		return "Kredyty na stanowisko: " + credits + ", wspólna pula, potem " + creditPrice + " za kredyt, do ustalonego przez Ciebie limitu. Na kiff.dev."
+	},
+	LargerName:                   "Większe",
+	Larger:                       "Zadeklarowany wolumen na formularzu zamówienia. Możemy też razem z Tobą uruchomić Twoją pierwszą akcję agenta: obserwujemy ją na Twoim prawdziwym ruchu, a potem wydajesz jej Card.",
+	CompareTitle:                 "Porównanie",
+	CompareHead:                  [3]string{"Plan", "Miesięcznie", "Za 1000 kredytów w cenie"},
+	ComparePerThousandCompanyVAT: "plus VAT",
+	FAQTitle:                     "Pytania",
+	FAQ: func(refundDays string) [][2]string {
+		return [][2]string{
+			{"Czym jest kredyt?", "Kredyt płaci za AI, którego używa uruchomienie tafa. Spokojne sprawdzenie nie zużywa żadnego."},
+			{"Gdzie kupić?", "Na kiff.dev lub w aplikacji tafs przez App Store lub Google Play. Plan jest rozliczany w jednym miejscu: plan rozliczany przez sklep zmienia się w tym sklepie."},
+			{"Czy mogę dostać zwrot?", "Pakiet kupiony na kiff.dev jest zwracany na żądanie w ciągu " + refundDays + " dni od zakupu, za kredyty, których nie wykorzystano; kredyty już wykorzystane nie są zwracane. Plan kupiony na kiff.dev jest zwracany zgodnie z Warunkami korzystania. Zakup w aplikacji zwracają Apple lub Google, na swoich warunkach. Zobacz Pomoc."},
+			{"Jak liczony jest VAT?", "Ceny Solo zawierają VAT według stawki dla Twojego adresu rozliczeniowego. Ceny Company nie zawierają VAT."},
+			{"Czy mogę zmienić plan?", "Na kiff.dev anuluj swój plan w portalu rozliczeń, a potem wybierz inny, gdy się zakończy. W aplikacji zmień go w sklepie, który go rozlicza: przejście na wyższy plan działa od razu, a na niższy od następnego odnowienia."},
+		}
+	},
+	Small:   "Gdy kredyty się skończą, Twoje tafs się zatrzymują: nic ponad nie jest naliczane. Framework i kiff-guard są na licencji MIT.",
+	Details: "Szczegóły cennika",
+}
+
+// pricingPT is the page in European Portuguese.
+var pricingPT = pricingWords{
+	Cost: tafsCostWords{Lang: "pt"},
+	Meta: func(solo, plus, max, company string, c1, c2, c3 string) string {
+		return "Uma só conta KIFF para a app tafs e os seus próprios agentes. Solo " + solo + ", Solo Plus " + plus + " ou Solo Max " + max +
+			" por mês, na app ou em kiff.dev; IVA incluído, com " + c1 + ", " + c2 + " ou " + c3 + " créditos; Company " + company +
+			" por lugar por mês, mais IVA. Sem plano gratuito, sem período experimental."
+	},
+	Title:         "Preços",
+	Sub:           "Uma só conta cobre a app tafs e os seus próprios agentes. Um crédito paga a IA que uma execução usa. Sem plano gratuito, sem período experimental.",
+	TabIndividual: "Particular",
+	TabCompany:    "Empresa",
+	AMonthVAT:     "por mês, IVA incluído",
+	CreditsAMonth: func(credits string) string { return credits + " créditos por mês" },
+	BuyWeb:        "Comprar em kiff.dev",
+	OrApp:         "ou na app tafs",
+	IncludedTitle: "Incluído",
+	TierFor: map[string]string{
+		"solo":      "Para uma pessoa a começar: alguns tafs que correm de vez em quando.",
+		"solo_plus": "Para uma pessoa cujos tafs correm todos os dias.",
+		"solo_max":  "Para uma pessoa com muitos tafs que correm o dia todo.",
+	},
+	Included: func(credits, coachJobs string) []string {
+		return []string{
+			credits + " créditos por mês para as execuções dos seus tafs",
+			"Coach, para configurar cerca de " + coachJobs + " novas tarefas por mês",
+			"Uma execução que falha do nosso lado, e o teste de uma nova versão, não usam créditos",
+			"Pacotes de créditos extra, quando um mês se esgota",
+		}
+	},
+	PacksTitle:  "Pacotes de créditos",
+	PacksSub:    "Para quando um mês se esgota, com qualquer plano Solo. Os pacotes nunca expiram; os créditos mensais não usados terminam com o mês.",
+	PackLine:    func(credits string) string { return credits + " créditos" },
+	PerThousand: func(price string) string { return price + " por 1000 créditos" },
+	CompanyName: "Company",
+	CompanySeat: "por lugar por mês, mais IVA",
+	CompanyPool: func(credits, creditPrice string) string {
+		return credits + " créditos por lugar, partilhados, depois " + creditPrice + " por crédito até um limite que define. Em kiff.dev."
+	},
+	LargerName:                   "Maior",
+	Larger:                       "Volume comprometido numa nota de encomenda. Também podemos pôr a sua primeira ação de agente a funcionar consigo: observamo-la no seu tráfego real e depois emite o seu Card.",
+	CompareTitle:                 "Comparar",
+	CompareHead:                  [3]string{"Plano", "Por mês", "Por 1000 créditos incluídos"},
+	ComparePerThousandCompanyVAT: "mais IVA",
+	FAQTitle:                     "Perguntas",
+	FAQ: func(refundDays string) [][2]string {
+		return [][2]string{
+			{"O que é um crédito?", "Um crédito paga a IA que a execução de um taf usa. Uma verificação sem novidades não usa nenhum."},
+			{"Onde compro?", "Em kiff.dev, ou na app tafs através da App Store ou do Google Play. Um plano é faturado num só sítio: um plano faturado por uma loja altera-se nessa loja."},
+			{"Posso ser reembolsado?", "Um pacote comprado em kiff.dev é reembolsado a pedido no prazo de " + refundDays + " dias após a compra, pelos créditos que não usou; os créditos já usados não são reembolsados. Um plano comprado em kiff.dev é reembolsado como dizem os Termos. Uma compra na app é reembolsada pela Apple ou pela Google, segundo os termos delas. Consulte o Suporte."},
+			{"Como é calculado o IVA?", "Os preços do Solo incluem IVA, à taxa do seu endereço de faturação. Os preços do Company não incluem IVA."},
+			{"Posso mudar de plano?", "Em kiff.dev, cancele o seu plano no portal de faturação e escolha o outro quando ele terminar. Na app, mude-o na loja que o fatura: subir de plano tem efeito imediato, e descer, na renovação seguinte."},
+		}
+	},
+	Small:   "Quando os créditos acabam, os seus tafs param: nada é cobrado para além disso. O framework e o kiff-guard estão sob licença MIT.",
+	Details: "Detalhes dos preços",
+}

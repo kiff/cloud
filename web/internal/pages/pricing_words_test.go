@@ -11,7 +11,7 @@ import (
 // the constants, so a price changes in one place for every language.
 func TestPricingWordsHoldNoFigures(t *testing.T) {
 	digit := regexp.MustCompile(`[0-9]`)
-	for lang, w := range map[string]pricingWords{"en": pricingEN, "de": pricingDE} {
+	for lang, w := range map[string]pricingWords{"en": pricingEN, "de": pricingDE, "fr": pricingFR, "es": pricingES, "it": pricingIT, "nl": pricingNL, "pl": pricingPL, "pt": pricingPT} {
 		var all []string
 		all = append(all, w.Title, w.Sub, w.TabIndividual, w.TabCompany, w.AMonthVAT, w.BuyWeb, w.OrApp, w.IncludedTitle,
 			w.PacksTitle, w.PacksSub, w.CompanyName, w.CompanySeat, w.LargerName, w.Larger, w.CompareTitle,
