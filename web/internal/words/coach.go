@@ -3,8 +3,8 @@ package words
 import "strings"
 
 // Coach is the lines of app.kiff.dev's Coach settings page, the one place
-// a person sets how Coach works for them: the mode it starts in, the hands
-// it may use, the saved sign-ins it uses by name, the steps that always wait
+// a person sets how their chats with Coach start: the mode, the hands it
+// may use and for how long, the saved sign-ins it uses by name, the steps that always wait
 // for the person, and where each taf's step log is. The tafs apps show the
 // same settings read-only and link here, in their own strings.
 //
@@ -21,6 +21,10 @@ type Coach struct {
 	ModeAdmin, ModeAdminBody string
 	// DefaultF: {mode}, a mode's name, the person's default.
 	DefaultF, ModeNote string
+
+	// How long a chat's mode lasts, in minutes, unless the person stops it
+	// sooner: what the app's grant sheet starts from, within the mode's cap.
+	MinutesTitle, MinutesLead string
 
 	HandsTitle, HandsLead                string
 	HandApp, HandAppBody                 string
@@ -44,6 +48,11 @@ type Coach struct {
 	// where the steps that name no taf are.
 	StepLogTitle, StepLogBody, OpenStepLog string
 	AccountLog, OpenAccountLog             string
+
+	// The form: its button, and the line after a save, after a read that
+	// failed, and after a change tafs cloud refused (then the page shows
+	// what's kept, never what was refused).
+	Save, Saved, Unavailable, Refused string
 }
 
 // Default is c's line naming mode as the person's default.

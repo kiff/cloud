@@ -8,8 +8,11 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 
+	"github.com/kiff/cloud/web/internal/components"
 	"github.com/kiff/cloud/web/internal/tafscloud"
+	"github.com/kiff/cloud/web/internal/words"
 )
 
 // CoachSettingsPath is the person's Coach settings: how their chats with
@@ -63,7 +66,22 @@ func (h *CoachSettingsHandler) bearer(r *http.Request) (string, bool) {
 }
 
 func (h *CoachSettingsHandler) signIn(w http.ResponseWriter, r *http.Request, status int) {
-	http.Redirect(w, r, "/sign-in?next="+url.QueryEscape(CoachSettingsPath), status)
+	http.Redirect(w, r, "/sign-in?next="+url.QueryEscape(CoachSettingsPath+"?lang="+coachLang(r)), status)
+}
+
+// coachLang is the page's language: ?lang= when it names one of the 43 the
+// tafs apps speak (the apps open the page with theirs), the form's own
+// lang on a POST, else the browser's, else English.
+func coachLang(r *http.Request) string {
+	if l := words.UpgradeTag(r.URL.Query().Get("lang")); l != "" {
+		return l
+	}
+	if r.Method == http.MethodPost {
+		if l := words.UpgradeTag(r.PostFormValue("lang")); l != "" {
+			return l
+		}
+	}
+	return words.UpgradeFromHeader(r.Header.Get("Accept-Language"))
 }
 
 func (h *CoachSettingsHandler) show(w http.ResponseWriter, r *http.Request) {
@@ -72,7 +90,7 @@ func (h *CoachSettingsHandler) show(w http.ResponseWriter, r *http.Request) {
 		h.signIn(w, r, http.StatusFound)
 		return
 	}
-	v := coachView{W: coachEN}
+	v := newCoachView(coachLang(r))
 	got, err := h.tafs.CoachSettings(r.Context(), bearer)
 	switch {
 	case errors.Is(err, tafscloud.ErrSignedOut):
@@ -111,18 +129,20 @@ func (h *CoachSettingsHandler) set(w http.ResponseWriter, r *http.Request) {
 	if want.Hands == nil {
 		want.Hands = []string{}
 	}
+	lang := coachLang(r)
 	_, err := h.tafs.SetCoachSettings(r.Context(), bearer, want)
 	switch {
 	case err == nil:
-		http.Redirect(w, r, CoachSettingsPath+"?saved=1", http.StatusSeeOther)
+		http.Redirect(w, r, CoachSettingsPath+"?saved=1&lang="+url.QueryEscape(lang), http.StatusSeeOther)
 		return
 	case errors.Is(err, tafscloud.ErrSignedOut):
 		h.signIn(w, r, http.StatusSeeOther)
 		return
 	}
-	v := coachView{W: coachEN, Problem: coachEN.Unavailable}
+	v := newCoachView(lang)
+	v.Problem = v.W.Unavailable
 	if errors.Is(err, tafscloud.ErrRefused) {
-		v.Problem = coachEN.Refused
+		v.Problem = v.W.Refused
 	} else {
 		h.logger.WarnContext(r.Context(), "coach settings: change failed", slog.String("err", err.Error()))
 	}
@@ -134,13 +154,19 @@ func (h *CoachSettingsHandler) set(w http.ResponseWriter, r *http.Request) {
 }
 
 type coachView struct {
-	W              coachWords
+	Lang, HTMLLang string
+	RTL            bool
+	W              words.Coach
 	Saved, Problem string
 	Loaded         bool
-	Minutes        int
+	Minutes, Max   int
 	Modes          []coachModeRow
 	Hands          []coachHandRow
 	Stamps         []string
+}
+
+func newCoachView(lang string) coachView {
+	return coachView{Lang: lang, HTMLLang: components.LangTag(strings.ToLower(lang)), RTL: components.IsRightToLeft(strings.ToLower(lang)), W: words.CoachIn(lang)}
 }
 
 type coachModeRow struct {
@@ -154,82 +180,80 @@ type coachHandRow struct {
 	Tools, On      bool
 }
 
+// coachStamps maps tafs cloud's stamp ids to the words' Stamps, in
+// the grant's order (kiff/tafs docs/coach-grant.md).
+var coachStamps = map[string]int{
+	"money_and_cards":   0,
+	"first_send":        1,
+	"deletes":           2,
+	"sign_ins_and_keys": 3,
+	"store":             4,
+	"legal_and_owner":   5,
+	"install":           6,
+}
+
+func (v *coachView) mode(id string) (name, help string, ok bool) {
+	switch id {
+	case "ask":
+		return v.W.ModeAsk, v.W.ModeAskBody, true
+	case "go":
+		return v.W.ModeGo, v.W.ModeGoBody, true
+	case "admin":
+		return v.W.ModeAdmin, v.W.ModeAdminBody, true
+	}
+	return "", "", false
+}
+
+func (v *coachView) hand(id string) (name, help string, ok bool) {
+	switch id {
+	case "app":
+		return v.W.HandApp, v.W.HandAppBody, true
+	case "web":
+		return v.W.HandWeb, v.W.HandWebBody, true
+	case "device":
+		return v.W.HandOther, v.W.HandOtherBody, true
+	case "connections":
+		return v.W.HandConnections, v.W.HandConnectionsBody, true
+	}
+	return "", "", false
+}
+
 // fill words tafs cloud's ids. An id the page has no words for is left out,
 // never shown raw.
 func (v *coachView) fill(got tafscloud.CoachSettingsView) {
 	v.Loaded = true
 	v.Minutes = got.Settings.Minutes
 	for _, m := range got.Modes {
-		w, ok := v.W.Modes[m.ID]
+		name, help, ok := v.mode(m.ID)
 		if !ok {
 			continue
 		}
-		v.Modes = append(v.Modes, coachModeRow{ID: m.ID, Name: w[0], Help: w[1], MaxMinutes: m.MaxMinutes, Allowed: m.Allowed, Selected: m.ID == got.Settings.Mode})
+		if m.Allowed && m.MaxMinutes > v.Max {
+			v.Max = m.MaxMinutes
+		}
+		v.Modes = append(v.Modes, coachModeRow{ID: m.ID, Name: name, Help: help, MaxMinutes: m.MaxMinutes, Allowed: m.Allowed, Selected: m.ID == got.Settings.Mode})
 	}
 	on := map[string]bool{}
 	for _, h := range got.Settings.Hands {
 		on[h] = true
 	}
 	for _, hd := range got.Hands {
-		w, ok := v.W.Hands[hd.ID]
+		name, help, ok := v.hand(hd.ID)
 		if !ok {
 			continue
 		}
-		v.Hands = append(v.Hands, coachHandRow{ID: hd.ID, Name: w[0], Help: w[1], Tools: hd.Tools, On: on[hd.ID]})
+		// A hand with no tools yet says so (HandOtherBody is "Not
+		// available yet."), and can't be ticked.
+		if !hd.Tools {
+			help = v.W.HandOtherBody
+		}
+		v.Hands = append(v.Hands, coachHandRow{ID: hd.ID, Name: name, Help: help, Tools: hd.Tools, On: on[hd.ID] && hd.Tools})
 	}
 	for _, s := range got.Stamps {
-		if w, ok := v.W.Stamps[s]; ok {
-			v.Stamps = append(v.Stamps, w)
+		if i, ok := coachStamps[s]; ok {
+			v.Stamps = append(v.Stamps, v.W.Stamps[i])
 		}
 	}
-}
-
-// coachWords are the page's words. English until the translations land; each
-// map is keyed by tafs cloud's ids, as [name, help].
-type coachWords struct {
-	Title, Intro, ModeH, HandsH, MinutesH, MinutesHelp, Save, NoTools, NotYours string
-	StampsH, StampsHelp, StepsH, StepsHelp, Saved, Unavailable, Refused       string
-	Modes, Hands                                                               map[string][2]string
-	Stamps                                                                     map[string]string
-}
-
-var coachEN = coachWords{
-	Title:       "Coach",
-	Intro:       "How a chat with Coach starts. In each chat you still choose, and confirm with your fingerprint in the app: these are only where that starts.",
-	ModeH:       "How Coach works",
-	HandsH:      "What Coach may use",
-	MinutesH:    "For how long",
-	MinutesHelp: "Minutes, up to each way's longest. Stop in the app ends it at once.",
-	Save:        "Save",
-	NoTools:     "Not yet",
-	NotYours:    "For the account's owner or an admin",
-	StampsH:     "Always asks you first",
-	StampsHelp:  "These wait for your signed answer whatever you choose here. They can't be switched off.",
-	StepsH:      "What Coach did",
-	StepsHelp:   "Each taf's steps are on the taf in the app: every call Coach made, when, and how it went. Never what it sent.",
-	Saved:       "Saved.",
-	Unavailable: "Your Coach settings can't be read just now. Try again in a moment.",
-	Refused:     "That wasn't saved: pick one way, at least one thing Coach may use, and minutes within that way's longest.",
-	Modes: map[string][2]string{
-		"ask":   {"Ask each step", "Coach reads and proposes. You do each step, or approve each one."},
-		"go":    {"Go, stamp the big ones", "Coach works through one job's tafs, and stops at each stamp below."},
-		"admin": {"Admin", "Account-wide: every taf's settings, labels, missions, the business text, pausing and resuming. It removes no stamp."},
-	},
-	Hands: map[string][2]string{
-		"app":         {"The tafs app", "Setting tafs up, and the app itself, step by step."},
-		"web":         {"Websites", "Your Chrome, or KIFF's browser, on the sites you allowed."},
-		"device":      {"Other apps on this device", "Other apps, where your device allows it."},
-		"connections": {"Connections", "Apps you connected, and doors to your own software."},
-	},
-	Stamps: map[string]string{
-		"money_and_cards":   "Money and Cards: a Card, its limits, any payment or purchase",
-		"first_send":        "The first send to other people, and the first to each new recipient",
-		"deletes":           "Deleting a taf, a version, a connection or data",
-		"sign_ins_and_keys": "A new sign-in, a password or a code, and keys",
-		"store":             "App store purchases",
-		"legal_and_owner":   "Terms, consent, who signs, and the account's owner",
-		"install":           "Installing a version that adds a tool, a limit, a place, a connection or a recipient",
-	},
 }
 
 func (h *CoachSettingsHandler) render(w http.ResponseWriter, r *http.Request, v coachView) {
@@ -243,7 +267,7 @@ func (h *CoachSettingsHandler) render(w http.ResponseWriter, r *http.Request, v 
 }
 
 var coachPage = template.Must(template.New("coach").Parse(`<!doctype html>
-<html lang="en">
+<html lang="{{.HTMLLang}}"{{if .RTL}} dir="rtl"{{end}}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -256,18 +280,19 @@ var coachPage = template.Must(template.New("coach").Parse(`<!doctype html>
     main { max-width: 560px; margin: 0 auto; padding: 24px 16px 40px; }
     h1 { font-size: 24px; margin: 0 0 8px; }
     h2 { font-size: 17px; margin: 0 0 10px; }
-    .intro, .help { color: var(--soft); }
+    .intro, .help, small { color: var(--soft); }
     .intro { margin: 0 0 20px; }
     fieldset, .row { border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 0 0 16px; }
     legend { font-weight: 600; padding: 0 4px; }
+    fieldset p { margin: 0 0 12px; }
     label { display: block; margin: 0 0 12px; }
     label:last-child { margin-bottom: 0; }
-    label small { display: block; color: var(--soft); margin-left: 26px; }
+    label small { display: block; margin-inline-start: 26px; }
     input[type=number] { width: 6em; font: inherit; padding: 6px 8px; }
     .go { padding: 12px 16px; border-radius: 10px; font: inherit; font-weight: 600; background: var(--amber); color: #fff; border: 0; }
     .note { margin: 0 0 16px; }
     .bad { color: var(--bad); }
-    ul { margin: 0; padding-left: 20px; }
+    ul { margin: 0; padding-inline-start: 20px; }
     li { margin: 0 0 6px; }
   </style>
 </head>
@@ -279,35 +304,40 @@ var coachPage = template.Must(template.New("coach").Parse(`<!doctype html>
   {{if .Problem}}<p class="note bad" role="alert">{{.Problem}}</p>{{end}}
   {{if .Loaded}}
   <form method="post">
+    <input type="hidden" name="lang" value="{{.Lang}}">
     <fieldset>
-      <legend>{{.W.ModeH}}</legend>
+      <legend>{{.W.ModeTitle}}</legend>
+      <p class="help">{{.W.ModeLead}}</p>
       {{range .Modes}}
       <label><input type="radio" name="mode" value="{{.ID}}"{{if .Selected}} checked{{end}}{{if not .Allowed}} disabled{{end}}> {{.Name}}
-        <small>{{.Help}}{{if not .Allowed}} {{$.W.NotYours}}.{{end}}</small></label>
+        <small>{{.Help}}</small></label>
       {{end}}
+      <p class="help">{{.W.ModeNote}}</p>
     </fieldset>
     <fieldset>
-      <legend>{{.W.HandsH}}</legend>
+      <legend>{{.W.HandsTitle}}</legend>
+      <p class="help">{{.W.HandsLead}}</p>
       {{range .Hands}}
       <label><input type="checkbox" name="hands" value="{{.ID}}"{{if .On}} checked{{end}}{{if not .Tools}} disabled{{end}}> {{.Name}}
-        <small>{{.Help}}{{if not .Tools}} {{$.W.NoTools}}.{{end}}</small></label>
+        <small>{{.Help}}</small></label>
       {{end}}
     </fieldset>
     <fieldset>
-      <legend>{{.W.MinutesH}}</legend>
-      <label><input type="number" name="minutes" min="1" value="{{.Minutes}}" required> <small>{{.W.MinutesHelp}}</small></label>
+      <legend>{{.W.MinutesTitle}}</legend>
+      <label><input type="number" name="minutes" min="1"{{if .Max}} max="{{.Max}}"{{end}} value="{{.Minutes}}" required> <small>{{.W.MinutesLead}}</small></label>
     </fieldset>
     <button class="go" type="submit">{{.W.Save}}</button>
   </form>
   {{end}}
   <section class="row" style="margin-top:16px">
-    <h2>{{.W.StampsH}}</h2>
-    <p class="help">{{.W.StampsHelp}}</p>
-    {{if .Stamps}}<ul>{{range .Stamps}}<li>{{.}}</li>{{end}}</ul>{{end}}
+    <h2>{{.W.StampsTitle}}</h2>
+    <p class="help">{{.W.StampsLead}}</p>
+    {{if .Stamps}}<ul>{{range .Stamps}}<li>{{.}} <small>· {{$.W.AlwaysOn}}</small></li>{{end}}</ul>{{end}}
   </section>
   <section class="row">
-    <h2>{{.W.StepsH}}</h2>
-    <p class="help">{{.W.StepsHelp}}</p>
+    <h2>{{.W.StepLogTitle}}</h2>
+    <p class="help">{{.W.StepLogBody}}</p>
+    <p class="help">{{.W.AccountLog}}</p>
   </section>
 </main>
 </body>
