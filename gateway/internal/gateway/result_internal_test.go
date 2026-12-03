@@ -204,3 +204,79 @@ func TestConnectionRefusal(t *testing.T) {
 		}
 	}
 }
+
+// The kept copy of a result has every image, audio and blob resource replaced
+// by text, and the rest as it was; the answer gets the tool's content back.
+func TestKeptWithoutMedia(t *testing.T) {
+	full := json.RawMessage(`{"content":[{"type":"text","text":"a page"},{"type":"image","data":"QUJD","mimeType":"image/jpeg"},` +
+		`{"type":"audio","data":"QUJD","mimeType":"audio/wav"},{"type":"resource","resource":{"uri":"file:///a","blob":"QUJD"}},` +
+		`{"type":"resource","resource":{"uri":"file:///b","text":"kept"}}],"structuredContent":{"site":"shop.example"},"isError":false}`)
+	kept, replaced := keptWithoutMedia(full)
+	if !replaced || strings.Contains(string(kept), "QUJD") || !strings.Contains(string(kept), "a page") || !strings.Contains(string(kept), "kept") ||
+		!strings.Contains(string(kept), "shop.example") || strings.Count(string(kept), "doesn't keep it") != 3 {
+		t.Fatalf("kept: %s", kept)
+	}
+	if got := withContentOf(withCall(kept, Call{State: "forwarded"}), full); !strings.Contains(string(got), "QUJD") || !strings.Contains(string(got), MetaKey) {
+		t.Fatalf("the answer: %s", got)
+	}
+	for _, in := range []string{`{"content":[{"type":"text","text":"x"}]}`, `not json`, `{}`, `{"content":null}`,
+		`{"content":[{"type":"resource_link","uri":"file:///a","name":"a"},{"type":"resource","resource":{"uri":"file:///b","text":"kept"}}]}`} {
+		if out, replaced := keptWithoutMedia(json.RawMessage(in)); replaced || string(out) != in {
+			t.Errorf("%s: %s %v", in, out, replaced)
+		}
+	}
+	// It fails closed: what can't be read as blocks, or names a key twice,
+	// is never kept with its media.
+	for _, in := range []string{
+		`{"content":[{"type":"image","data":"QUJD","mimeType":"image/jpeg"},1]}`,
+		`{"content":[{"type":"image","data":"QUJD","mimeType":"image/jpeg"},"x"]}`,
+		`{"content":{"type":"image","data":"QUJD","mimeType":"image/jpeg"}}`,
+		`{"content":"QUJD"}`,
+		`{"content":[{"type":"text","text":"QUJD","type":"text"}]}`,
+		`{"content":[{"type":"thing","data":"QUJD"}]}`,
+		`{"content":[{"type":"resource","resource":"QUJD"}]}`,
+		`{"content":[{"type":"resource","blob":"QUJD"}]}`,
+		`{"content":["data:image/jpeg;base64,QUJD"]}`,
+		`{"content":[["QUJD"]]}`,
+		`{"content":[[{"type":"image","data":"QUJD","mimeType":"image/jpeg"}]]}`,
+		`{"content":[{"type":"text","text":"x","annotations":{"data":"QUJD"}}]}`,
+		`{"content":[{"type":"text","text":"x","_meta":{"a":{"b":"QUJD","b":"y"}}}]}`,
+		`{"content":[{"type":"video","url":"QUJD"}]}`,
+		`{"content":[{"text":"QUJD"}]}`,
+	} {
+		out, replaced := keptWithoutMedia(json.RawMessage(in))
+		if !replaced || strings.Contains(string(out), "QUJD") || !strings.Contains(string(out), "doesn't keep it") || !json.Valid(out) {
+			t.Errorf("%s: %s %v", in, out, replaced)
+		}
+	}
+	// content named twice is read as its last; only that is kept.
+	if out, replaced := keptWithoutMedia(json.RawMessage(`{"content":[{"type":"image","data":"QUJD"}],"content":[{"type":"text","text":"x"}]}`)); !replaced || strings.Contains(string(out), "QUJD") {
+		t.Errorf("a key named twice: %s %v", out, replaced)
+	}
+	// A block nested deeper than any text needs isn't kept, and reading it
+	// costs its length: 80 blocks 9,000 deep in one answer.
+	deep := func(open, close string) string {
+		return `{"type":"text","text":"x","a":` + strings.Repeat(open, 9000) + `1` + strings.Repeat(close, 9000) + `}`
+	}
+	var many []string
+	for i := 0; i < 40; i++ {
+		many = append(many, deep(`{"a":`, `}`), deep(`[`, `]`))
+	}
+	start := time.Now()
+	out, replaced := keptWithoutMedia(json.RawMessage(`{"content":[` + strings.Join(many, ",") + `,{"type":"text","text":"kept"}]}`))
+	// About 0.1 s here, 1 s under -race; reading each level again cost
+	// about 6 s for one such block, so minutes for these 80.
+	if took := time.Since(start); took > 10*time.Second {
+		t.Errorf("80 deep blocks took %v", took)
+	}
+	if !replaced || strings.Count(string(out), "doesn't keep it") != 80 || !strings.Contains(string(out), "kept") {
+		t.Errorf("deep blocks: replaced %v, %d placeholders", replaced, strings.Count(string(out), "doesn't keep it"))
+	}
+	if !plainOnce(json.RawMessage(`{"type":"text","text":"x","annotations":{"audience":["user"],"priority":1}}`)) {
+		t.Error("a plain block with nested annotations isn't kept")
+	}
+	// Only plain blocks are kept: an element that isn't a block is replaced too.
+	if out, _ := keptWithoutMedia(json.RawMessage(`{"content":[{"type":"text","text":"kept"},1,"x"]}`)); strings.Count(string(out), "doesn't keep it") != 2 || !strings.Contains(string(out), "kept") {
+		t.Errorf("elements that aren't blocks: %s", out)
+	}
+}
