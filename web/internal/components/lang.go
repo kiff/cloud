@@ -440,13 +440,3 @@ var inEnglish = map[string]string{
 // InEnglish is the marker a translated page puts after a link to an
 // English-only page.
 func InEnglish(lang string) string { return inEnglish[lang] }
-
-// chromeLang marks the site's own navigation and footer as English on a
-// translated page: they link to the English site, and a screen reader
-// should read them as English.
-func chromeLang(ctx context.Context) templ.Attributes {
-	if PageLanguage(ctx) == "en" {
-		return templ.Attributes{}
-	}
-	return templ.Attributes{"lang": "en"}
-}

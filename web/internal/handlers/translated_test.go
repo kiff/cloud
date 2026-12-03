@@ -71,13 +71,77 @@ func TestATranslatedPageIsItsOwnURL(t *testing.T) {
 				t.Errorf("%s: missing %s", tr.Path, want)
 			}
 		}
-		// The site's own navigation and footer stay English, and say so.
-		if !strings.Contains(body, `<header class="site-nav" role="banner" lang="en">`) {
-			t.Errorf("%s: the navigation isn't marked as English", tr.Path)
+		// The site's own navigation and footer speak the page's language where they have its words (a regional
+		// variant reads its base's), and are marked with the language they do speak where they don't.
+		chromeIn := tr.Lang
+		if base, ok := components.VariantBase(chromeIn); ok {
+			chromeIn = base
+		}
+		if !components.IsSiteLanguage(chromeIn) {
+			chromeIn = "en"
+		}
+		header := `<header class="site-nav" role="banner">`
+		if chromeIn != tr.Lang {
+			header = `<header class="site-nav" role="banner" lang="` + components.LangTag(chromeIn) + `">`
+		}
+		if !strings.Contains(body, header) {
+			t.Errorf("%s: missing %s", tr.Path, header)
 		}
 		// Legal text says the English version governs; where to get the app doesn't.
 		if notice := strings.Contains(body, `<p class="translation-notice">`); notice == components.HasNoNotice(tr.Page) {
 			t.Errorf("%s: translation notice shown = %v", tr.Path, notice)
+		}
+	}
+}
+
+// On a translated page the site's chrome is in the page's language: the skip
+// link, the nav, the footer's tagline and columns. Its links go to the page's
+// language where that page is translated, and to English, marked so, where it
+// isn't. A language the chrome has no words for keeps it English.
+func TestTheSiteChromeSpeaksThePagesLanguage(t *testing.T) {
+	if len(TranslatedRoutes()) == 0 {
+		t.Skip("no translation is registered")
+	}
+	de := getPage(t, Translated("de", "/privacy", OfferLinks{}), "/de/privacy").Body.String()
+	for _, want := range []string{
+		`<a class="skip-link" href="#main">Zum Inhalt springen</a>`,
+		`aria-label="Navigationsmenü"`,
+		`<nav class="site-primary-nav" aria-label="Hauptnavigation">`,
+		`<a href="/de/tafs/pricing" class="site-nav-link">Preise</a>`,
+		`<a href="/docs" class="site-nav-link" hreflang="en">Doku</a>`,
+		`<a href="/delegate" class="site-nav-cta" hreflang="en">So funktioniert eine Card →</a>`,
+		`<footer class="site-footer">`,
+		`<p class="site-footer-tagline">Grenzen für KI-Agenten, von Menschen gesetzt.</p>`,
+		`<nav class="site-footer-col" aria-label="Vertrauen"><span class="site-footer-col-title">Vertrauen</span>`,
+		`<a href="/de/legal/dpa">AVV</a>`,
+		`<a href="/de/support">Support</a>`,
+		`<a href="/legal/sla" hreflang="en">SLA</a>`,
+		`<a href="/docs/ai-act" hreflang="en">EU-KI-Verordnung</a>`,
+	} {
+		if !strings.Contains(de, want) {
+			t.Errorf("/de/privacy: missing %s", want)
+		}
+	}
+	if strings.Contains(de, "Skip to content") || strings.Contains(de, "Limits for AI agents") {
+		t.Error("/de/privacy: the chrome still has English lines")
+	}
+
+	en := getPage(t, Cookies(), "/cookies").Body.String()
+	for _, want := range []string{`Skip to content`, `<a href="/legal/dpa">DPA</a>`, `<a href="/docs" class="site-nav-link">docs</a>`} {
+		if !strings.Contains(en, want) {
+			t.Errorf("/cookies: missing %s", want)
+		}
+	}
+
+	for _, tr := range TranslatedRoutes() {
+		if tr.Lang != "ko" || tr.Page != "/privacy" {
+			continue
+		}
+		ko := getPage(t, Translated(tr.Lang, tr.Page, OfferLinks{}), tr.Path).Body.String()
+		for _, want := range []string{`<footer class="site-footer" lang="en">`, `<a href="/ko/privacy">Privacy</a>`, `<a href="/support">Support</a>`} {
+			if !strings.Contains(ko, want) {
+				t.Errorf("%s: missing %s", tr.Path, want)
+			}
 		}
 	}
 }

@@ -26,7 +26,7 @@ const (
 // "docs"); extraCSS pulls in the page's own stylesheet.
 templ LayoutSite(title, activeNav string, extraCSS ...string) {
 	@siteShell(title, defaultSiteDescription, defaultSiteOGDescription, "website", append([]string{"css/fonts.css", "css/site.css"}, extraCSS...)...) {
-		<a class="skip-link" href="#main">Skip to content</a>
+		<a class="skip-link" href="#main">{ chrome(ctx).Skip }</a>
 		@siteNav(activeNav)
 		<main id="main" tabindex="-1">
 			@languageRow()
@@ -44,7 +44,7 @@ templ LayoutSite(title, activeNav string, extraCSS ...string) {
 // tagline. Most pages use the site defaults through LayoutSite.
 templ LayoutSiteWithMeta(title, description, ogType, activeNav string, extraCSS ...string) {
 	@siteShell(title, description, description, ogType, append([]string{"css/fonts.css", "css/site.css"}, extraCSS...)...) {
-		<a class="skip-link" href="#main">Skip to content</a>
+		<a class="skip-link" href="#main">{ chrome(ctx).Skip }</a>
 		@siteNav(activeNav)
 		<main id="main" tabindex="-1">
 			@languageRow()
@@ -129,25 +129,26 @@ templ siteShell(title, description, ogDescription, ogType string, css ...string)
 // siteNav is the redesigned horizontal marketing nav. activeNav
 // marks the current section so the matching link reads as active.
 templ siteNav(activeNav string) {
+	{{ w := chrome(ctx) }}
 	<header class="site-nav" role="banner" { chromeLang(ctx)... }>
 		<a href="/" class="site-logo">
 			<img src="/static/img/logo/kiff-logo-transparent-512.png" alt="KIFF" class="site-logo-img"/>
 			<span class="site-logo-text">kiff<span>.</span>dev</span>
 		</a>
-		<input type="checkbox" id="site-nav-open" class="site-nav-checkbox" aria-label="Navigation menu"/>
+		<input type="checkbox" id="site-nav-open" class="site-nav-checkbox" aria-label={ w.Menu }/>
 		<label for="site-nav-open" class="site-nav-toggle"><span class="burger" aria-hidden="true"></span></label>
-		<nav class="site-primary-nav" aria-label="Primary">
-			<a href="/proof" class={ siteNavClass(activeNav, "proof") }>proof</a>
-			<a href="/tafs" class={ siteNavClass(activeNav, "tafs") }>tafs</a>
-			<a href="/tafs/download" class={ siteNavClass(activeNav, "download") }>download</a>
-			<a href="/tafs/pricing" class={ siteNavClass(activeNav, "pricing") }>pricing</a>
-			<a href="/docs" class={ siteNavClass(activeNav, "docs") }>docs</a>
+		<nav class="site-primary-nav" aria-label={ w.Primary }>
+			<a href="/proof" class={ siteNavClass(activeNav, "proof") } { chromeEnglish(ctx)... }>{ w.Proof }</a>
+			<a href={ chromeHref(ctx, "/tafs") } class={ siteNavClass(activeNav, "tafs") }>tafs</a>
+			<a href={ chromeHref(ctx, "/tafs/download") } class={ siteNavClass(activeNav, "download") }>{ w.Download }</a>
+			<a href={ chromeHref(ctx, "/tafs/pricing") } class={ siteNavClass(activeNav, "pricing") }>{ w.Pricing }</a>
+			<a href="/docs" class={ siteNavClass(activeNav, "docs") } { chromeEnglish(ctx)... }>{ w.Docs }</a>
 			if activeNav == "blog" {
 				<a href="/blog" class={ siteNavClass(activeNav, "blog") } aria-current="page">Blog</a>
 			} else {
-				<a href="/blog" class={ siteNavClass(activeNav, "blog") }>Blog</a>
+				<a href="/blog" class={ siteNavClass(activeNav, "blog") } { chromeEnglish(ctx)... }>Blog</a>
 			}
-			<a href="/delegate" class="site-nav-cta">see how a card works →</a>
+			<a href="/delegate" class="site-nav-cta" { chromeEnglish(ctx)... }>{ w.CTA }</a>
 			if href, label, lang, ok := NavSignIn(ctx); ok {
 				<a href={ templ.SafeURL(href) } class="site-nav-signin" { navSignInAttrs(lang)... }>{ label }</a>
 			}
@@ -157,41 +158,42 @@ templ siteNav(activeNav string) {
 
 // siteFooter is the redesigned columned marketing footer.
 templ siteFooter() {
+	{{ w := chrome(ctx) }}
 	<footer class="site-footer" { chromeLang(ctx)... }>
 		<div class="site-footer-brand">
 			<a href="/" class="site-logo site-footer-logo">
 				<img src="/static/img/logo/kiff-logo-transparent-512.png" alt="KIFF" class="site-logo-img site-logo-img-sm"/>
 			</a>
-			<p class="site-footer-tagline">Limits for AI agents, set by people.</p>
+			<p class="site-footer-tagline">{ w.Tagline }</p>
 		</div>
-		<nav class="site-footer-col" aria-label="Product">
-			<span class="site-footer-col-title">Product</span>
-			<a href="/proof">Proof</a>
-			<a href="/tafs/pricing">Pricing</a>
-			<a href="/whitepaper">Whitepaper</a>
-			<a href="/blog">Blog</a>
+		<nav class="site-footer-col" aria-label={ w.Product }>
+			<span class="site-footer-col-title">{ w.Product }</span>
+			<a href="/proof" { chromeEnglish(ctx)... }>{ w.ProofCol }</a>
+			<a href={ chromeHref(ctx, "/tafs/pricing") }>{ w.PricingCol }</a>
+			<a href="/whitepaper" { chromeEnglish(ctx)... }>{ w.Whitepaper }</a>
+			<a href="/blog" { chromeEnglish(ctx)... }>Blog</a>
 			<a href="mailto:hello@kiff.dev">hello@kiff.dev</a>
 		</nav>
-		<nav class="site-footer-col" aria-label="Build">
-			<span class="site-footer-col-title">Build</span>
+		<nav class="site-footer-col" aria-label={ w.Build }>
+			<span class="site-footer-col-title">{ w.Build }</span>
 			<a href="https://github.com/kiff/kiff-guard" target="_blank" rel="noopener">Guard SDK ↗</a>
-			<a href="/docs">Docs</a>
+			<a href="/docs" { chromeEnglish(ctx)... }>{ w.DocsCol }</a>
 			<a href="https://github.com/kiff/kiff" target="_blank" rel="noopener">Framework ↗</a>
 			<a href="/llms.txt">llms.txt</a>
 		</nav>
-		<nav class="site-footer-col" aria-label="Trust">
-			<span class="site-footer-col-title">Trust</span>
-			<a href="/support">Support</a>
-			<a href="/security">Security</a>
-			<a href="/privacy">Privacy</a>
-			<a href="/terms">Terms</a>
-			<a href="/acceptable-use">Acceptable use</a>
-			<a href="/legal/dpa">DPA</a>
-			<a href="/subprocessors">Subprocessors</a>
-			<a href="/cookies">Cookies</a>
-			<a href="/legal/sla">SLA</a>
-			<a href="https://status.kiff.dev">Status</a>
-			<a href="/docs/ai-act">EU AI Act</a>
+		<nav class="site-footer-col" aria-label={ w.Trust }>
+			<span class="site-footer-col-title">{ w.Trust }</span>
+			<a href={ chromeHref(ctx, "/support") }>{ w.Support }</a>
+			<a href={ chromeHref(ctx, "/security") }>{ w.Security }</a>
+			<a href={ chromeHref(ctx, "/privacy") }>{ w.Privacy }</a>
+			<a href={ chromeHref(ctx, "/terms") }>{ w.Terms }</a>
+			<a href={ chromeHref(ctx, "/acceptable-use") }>{ w.AcceptableUse }</a>
+			<a href={ chromeHref(ctx, "/legal/dpa") }>{ w.DPA }</a>
+			<a href={ chromeHref(ctx, "/subprocessors") }>{ w.Subprocessors }</a>
+			<a href={ chromeHref(ctx, "/cookies") }>{ w.Cookies }</a>
+			<a href="/legal/sla" { chromeEnglish(ctx)... }>SLA</a>
+			<a href="https://status.kiff.dev">{ w.Status }</a>
+			<a href="/docs/ai-act" { chromeEnglish(ctx)... }>{ w.AIAct }</a>
 		</nav>
 	</footer>
 }
