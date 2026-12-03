@@ -142,10 +142,13 @@ func figureOf(b Breach, kind string) int64 {
 
 // raiseLimit sets the limit b names on m to after: the per-call limits of the
 // grants for the call's action in b's quantity whose maximum is the one the
-// hold saw, or the total in b's quantity and window. It reports whether one
-// was found. A total's extra room isn't kept: the revision's limit is the
-// whole figure, for good. Raising KIFF's safety ceiling makes it the owner's
-// limit: they chose the new figure, so it's said and signed as theirs.
+// hold saw, or the total the hold names: b's quantity, window, origin and
+// measure, so KIFF's safety ceiling beside the owner's count in the same
+// window is left as it is when the owner's is raised, and the other way
+// round. It reports whether one was found. A total's extra room isn't kept:
+// the revision's limit is the whole figure, for good. Raising KIFF's safety
+// ceiling makes it the owner's limit: they chose the new figure, so it's
+// said and signed as theirs.
 func raiseLimit(m *Mandate, req Request, b Breach, kind string, after int64) bool {
 	found := false
 	if kind == AllowPerAction {
@@ -162,7 +165,8 @@ func raiseLimit(m *Mandate, req Request, b Breach, kind string, after int64) boo
 		return found
 	}
 	for i, a := range m.Aggregates {
-		if a.Quantity.Key() == b.Quantity.Key() && a.Window == b.Window && a.Quantity.Per == "" {
+		if a.Quantity.Key() == b.Quantity.Key() && a.Window == b.Window && a.Quantity.Per == "" && a.Origin == b.Origin &&
+			(b.Measure == "" || a.EffectiveMeasure() == b.Measure) {
 			m.Aggregates[i].Limit, m.Aggregates[i].ExtraRoom, m.Aggregates[i].Origin, found = after, nil, OriginOwner, true
 		}
 	}

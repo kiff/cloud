@@ -266,7 +266,7 @@ func (a Aggregate) Guard() bool { return a.Origin == OriginGuard }
 // ParseOrigin reads the authored origin: "owner" or empty for the owner's,
 // "guard" for KIFF's.
 func ParseOrigin(s string) (Origin, error) {
-	switch strings.TrimSpace(s) {
+	switch s {
 	case "", "owner":
 		return OriginOwner, nil
 	case "guard":

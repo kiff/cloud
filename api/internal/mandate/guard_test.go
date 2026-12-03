@@ -44,11 +44,13 @@ func TestAGuardIsOnlyKIFFsCeiling(t *testing.T) {
 		"a higher figure": func(a *mandate.Aggregate) { a.Limit = mandate.GuardLimit + 1 },
 		"another window":  func(a *mandate.Aggregate) { a.Window = mandate.WindowRollingDay },
 		"a lifetime":      func(a *mandate.Aggregate) { a.Window = mandate.WindowLifetime },
-		"money":           func(a *mandate.Aggregate) { a.Quantity = mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents"} },
-		"for each item":   func(a *mandate.Aggregate) { a.Quantity.Per = "service" },
-		"effects":         func(a *mandate.Aggregate) { a.Measure = mandate.MeasureEffects },
-		"extra room":      func(a *mandate.Aggregate) { a.ExtraRoom = []mandate.RoomGrant{{ID: "r1", Amount: 5}} },
-		"unknown origin":  func(a *mandate.Aggregate) { a.Origin = "kiff" },
+		"money": func(a *mandate.Aggregate) {
+			a.Quantity = mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents"}
+		},
+		"for each item":  func(a *mandate.Aggregate) { a.Quantity.Per = "service" },
+		"effects":        func(a *mandate.Aggregate) { a.Measure = mandate.MeasureEffects },
+		"extra room":     func(a *mandate.Aggregate) { a.ExtraRoom = []mandate.RoomGrant{{ID: "r1", Amount: 5}} },
+		"unknown origin": func(a *mandate.Aggregate) { a.Origin = "kiff" },
 	} {
 		m := guardCard()
 		edit(&m.Aggregates[1])
@@ -61,7 +63,7 @@ func TestAGuardIsOnlyKIFFsCeiling(t *testing.T) {
 	if err := mandate.Validate(twice, deploy); !errors.Is(err, mandate.ErrInvalidMandate) || !strings.Contains(err.Error(), "at most one") {
 		t.Errorf("two guards: %v", err)
 	}
-	for in, want := range map[string]mandate.Origin{"": mandate.OriginOwner, "owner": mandate.OriginOwner, " guard ": mandate.OriginGuard} {
+	for in, want := range map[string]mandate.Origin{"": mandate.OriginOwner, "owner": mandate.OriginOwner, "guard": mandate.OriginGuard} {
 		if got, err := mandate.ParseOrigin(in); err != nil || got != want {
 			t.Errorf("ParseOrigin(%q) = %q, %v", in, got, err)
 		}
@@ -164,5 +166,71 @@ func TestAGuardTakesNoRoomAndARaiseIsTheOwners(t *testing.T) {
 	}
 	if !r.cards()[0].Aggregates[1].Guard() {
 		t.Fatal("Allow changed the Card in force")
+	}
+}
+
+// Invariant: "allow this" raises only the total the hold names: the owner's count, held, is raised and KIFF's safety ceiling beside it stays KIFF's 10,000; the guard, held, is raised and becomes the owner's while the owner's count stays.
+// Category: authority
+// Attack: an owner allows one call past their own count, and the revision they sign also lowers KIFF's ceiling to their figure and relabels it as theirs, so no ceiling of KIFF's is left and nothing said so
+// Refused: a raise that touches any total but the one the hold names (its quantity, window, origin and measure)
+func TestAllowRaisesOnlyTheHeldTotal(t *testing.T) {
+	owners := mandate.Aggregate{Quantity: calls, Limit: 2, Window: mandate.WindowCalendarDay}
+	held := homeCard("co", 1_000_000, 1_000_000)
+	held.Aggregates = append(held.Aggregates, owners, guard())
+	r := newRig(t, held)
+	r.decide("p1", 100)
+	r.decide("p2", 100)
+	if d := r.decide("p3", 100); d.Outcome != mandate.OutcomeOwnerRequired {
+		t.Fatalf("not held at the owner's count: %+v", d)
+	}
+	cards, changes, _, why := mandate.Allow(r.cards(), r.held("p3"), false, r.clock)
+	if why != "" || len(changes) != 1 || changes[0].Kind != mandate.AllowCount || *changes[0].After != 3 {
+		t.Fatalf("allow at the owner's: %q %+v", why, changes)
+	}
+	if a := cards[0].Aggregates[1]; a.Limit != 3 || a.Guard() {
+		t.Fatalf("the owner's count: %+v", a)
+	}
+	if g := cards[0].Aggregates[2]; g.Limit != mandate.GuardLimit || !g.Guard() {
+		t.Fatalf("KIFF's ceiling was changed by the owner's raise: %+v", g)
+	}
+	before := r.cards()[0]
+	if ws := mandate.Widens(&before, cards[0]); len(ws) != 1 || strings.Contains(ws[0].Words, "safety ceiling") {
+		t.Fatalf("the owner reads more than their own raise: %+v", ws)
+	}
+
+	// Held at the guard (here at 2, as a rig issues it unchecked) beside the
+	// owner's 5: only the guard is raised, and it's the owner's now.
+	atGuard := homeCard("cg", 1_000_000, 1_000_000)
+	atGuard.Aggregates = append(atGuard.Aggregates,
+		mandate.Aggregate{Quantity: calls, Limit: 5, Window: mandate.WindowCalendarDay},
+		mandate.Aggregate{Quantity: calls, Limit: 2, Window: mandate.WindowCalendarDay, Origin: mandate.OriginGuard})
+	r = newRig(t, atGuard)
+	r.decide("p1", 100)
+	r.decide("p2", 100)
+	if d := r.decide("p3", 100); d.Outcome != mandate.OutcomeOwnerRequired {
+		t.Fatalf("not held at the guard: %+v", d)
+	}
+	cards, changes, _, why = mandate.Allow(r.cards(), r.held("p3"), false, r.clock)
+	if why != "" || len(changes) != 1 {
+		t.Fatalf("allow at the guard: %q %+v", why, changes)
+	}
+	if a := cards[0].Aggregates[1]; a.Limit != 5 || a.Guard() {
+		t.Fatalf("the owner's count was changed by the guard's raise: %+v", a)
+	}
+	if g := cards[0].Aggregates[2]; g.Limit != 3 || g.Guard() {
+		t.Fatalf("the raised guard: %+v", g)
+	}
+}
+
+func TestAnOriginIsExactlyOwnerOrGuard(t *testing.T) {
+	for _, s := range []string{" guard", "guard ", "Guard", " owner", "kiff"} {
+		if _, err := mandate.ParseOrigin(s); !errors.Is(err, mandate.ErrInvalidMandate) {
+			t.Errorf("ParseOrigin(%q) = %v, want refused: what's stored must be what's shown", s, err)
+		}
+	}
+	for s, want := range map[string]mandate.Origin{"": mandate.OriginOwner, "owner": mandate.OriginOwner, "guard": mandate.OriginGuard} {
+		if got, err := mandate.ParseOrigin(s); err != nil || got != want {
+			t.Errorf("ParseOrigin(%q) = %q, %v", s, got, err)
+		}
 	}
 }
