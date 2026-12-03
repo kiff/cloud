@@ -23,12 +23,13 @@ else can **Ask an admin**.
 
 ## Pricing details
 
-**Solo**, for one person, is bought in the tafs app, VAT included: through Google Play today, and
-through the App Store once tafs for iPhone and iPad is out. It has 500 credits a month, then
-packs. **Company** is billed by seat on kiff.dev, with 500 credits a seat a month, pooled. A plan is billed in one place.
+**Solo**, for one person, has 500 credits a month, then packs. **Solo Plus** has 3,000 credits a month and
+**Solo Max** 12,000: they're Solo with more credits. Each is bought in the tafs app, through the App Store or
+Google Play, or on kiff.dev, where KIFF bills it, VAT included. A month's included credits end with the month.
+**Company** is billed by seat on kiff.dev, with 500 credits a seat a month, pooled. A plan is billed in one place.
 
 **Packs (Solo):** 500 credits €11.49, 1,500 credits €29.99, 5,000 credits €84.99. Bought in the
-tafs app (Google Play today), not on the web. They never expire, and are used after the
+tafs app, through the App Store or Google Play, or on kiff.dev. They never expire, and are used after the
 month's credits, oldest first.
 
 **Company's extra credits:** €0.01 a credit, up to a monthly spend limit you set (€50 to start).
