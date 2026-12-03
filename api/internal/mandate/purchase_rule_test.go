@@ -293,3 +293,76 @@ func TestABuyingFieldRefusesTheVectorsHiddenCharacters(t *testing.T) {
 		t.Fatal("a Hangul filler in the buyer's name was signed")
 	}
 }
+
+// Every profile tafs keeps makes a Card KIFF signs, and a profile tafs refuses
+// for one of the Card's own fields (the buyer, an address, the invoice, its
+// VAT number) is refused here too: the vector's profiles, as a Card's purchase
+// rule carries them. A field the Card may leave out (no address, no VAT
+// number) and the profile's own rules (where documents go, a company's
+// invoice) aren't the Card's to refuse.
+func TestTheVectorsProfilesMakeCardsKIFFSigns(t *testing.T) {
+	raw, err := os.ReadFile("testdata/buying-profile.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	type address struct {
+		Name, Line1, Line2, City, Region, Country string
+		PostalCode                                string `json:"postal_code"`
+	}
+	var v struct {
+		Profiles []struct {
+			Name string
+			Code string
+			Body struct {
+				Buyer *struct {
+					Name, Email, Phone string
+				}
+				DeliverTo []address `json:"deliver_to"`
+				Invoice   *struct {
+					Name      string
+					Address   address
+					VATNumber string `json:"vat_number"`
+				}
+			}
+		}
+	}
+	if err := json.Unmarshal(raw, &v); err != nil || len(v.Profiles) == 0 {
+		t.Fatalf("the vector's profiles: %v", err)
+	}
+	kept := func(a address) mandate.DeliveryAddress {
+		return mandate.DeliveryAddress{Name: a.Name, Line1: a.Line1, Line2: a.Line2, PostalCode: a.PostalCode, City: a.City, Region: a.Region, Country: a.Country}
+	}
+	cardFields := map[string]bool{"buyer_name": true, "buyer_email": true, "buyer_phone": true, "deliver_to": true, "invoice": true, "vat_number": true}
+	checked := 0
+	for _, p := range v.Profiles {
+		b := p.Body
+		r := within
+		if len(b.DeliverTo) > 0 {
+			first := kept(b.DeliverTo[0])
+			r.DeliverTo = &first
+			for _, a := range b.DeliverTo[1:] {
+				r.DeliverAlso = append(r.DeliverAlso, kept(a))
+			}
+		}
+		if b.Buyer != nil {
+			r.Buyer = &mandate.PurchaseBuyer{Name: b.Buyer.Name, Email: b.Buyer.Email, Phone: b.Buyer.Phone}
+		}
+		if b.Invoice != nil {
+			r.Invoice = &mandate.PurchaseInvoice{Name: b.Invoice.Name, Address: kept(b.Invoice.Address), VATNumber: b.Invoice.VATNumber}
+		}
+		missing := (p.Code == "deliver_to" && len(b.DeliverTo) == 0) || (p.Code == "vat_number" && (b.Invoice == nil || b.Invoice.VATNumber == ""))
+		err := mandate.ValidatePurchaseForTest("buy", buying(r))
+		switch {
+		case cardFields[p.Code] && !missing:
+			if err == nil {
+				t.Errorf("%s: tafs refuses it (%s), and KIFF signs it", p.Name, p.Code)
+			}
+		default:
+			if err != nil {
+				t.Errorf("%s: tafs refuses it only for %q, and KIFF refuses its Card: %v", p.Name, p.Code, err)
+			}
+		}
+		checked++
+	}
+	t.Logf("%d profiles checked", checked)
+}
