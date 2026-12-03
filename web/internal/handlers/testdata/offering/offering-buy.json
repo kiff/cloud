@@ -25,7 +25,6 @@
           "solo_max": "choose",
           "credits-500": "choose",
           "credits-1500": "choose",
-          "credits-5000": "choose",
           "credits-firstmonth": "choose"
         },
         "tap": {
@@ -51,7 +50,6 @@
           "solo_max": "choose",
           "credits-500": "choose",
           "credits-1500": "choose",
-          "credits-5000": "choose",
           "credits-firstmonth": "choose"
         },
         "tap": {
@@ -77,7 +75,6 @@
           "solo_max": "choose",
           "credits-500": "choose",
           "credits-1500": "choose",
-          "credits-5000": "choose",
           "credits-firstmonth": "choose"
         },
         "tap": {
@@ -101,7 +98,6 @@
           "solo_max": "choose",
           "credits-500": "choose",
           "credits-1500": "choose",
-          "credits-5000": "choose",
           "credits-firstmonth": "choose"
         },
         "tap": {
@@ -125,7 +121,6 @@
           "solo_max": "choose",
           "credits-500": "choose",
           "credits-1500": "choose",
-          "credits-5000": "choose",
           "credits-firstmonth": "choose"
         },
         "tap": {
@@ -155,7 +150,6 @@
           "solo_max": "none",
           "credits-500": "choose",
           "credits-1500": "choose",
-          "credits-5000": "choose",
           "credits-firstmonth": "choose"
         },
         "tap": {
@@ -185,7 +179,6 @@
           "solo_max": "none",
           "credits-500": "choose",
           "credits-1500": "choose",
-          "credits-5000": "choose",
           "credits-firstmonth": "choose"
         },
         "tap": {
@@ -211,7 +204,6 @@
           "solo_max": "none",
           "credits-500": "choose",
           "credits-1500": "choose",
-          "credits-5000": "choose",
           "credits-firstmonth": "choose"
         },
         "tap": {
@@ -224,7 +216,6 @@
       "name": "Google Play: every other item switched off, the current plan alone is listed",
       "contract": "contracts/kiff-offering-google.json",
       "remove": [
-        "/items/6",
         "/items/5",
         "/items/4",
         "/items/3",
@@ -264,7 +255,6 @@
           "solo_max": "none",
           "credits-500": "choose",
           "credits-1500": "choose",
-          "credits-5000": "choose",
           "credits-firstmonth": "choose"
         },
         "tap": {
@@ -291,7 +281,6 @@
           "solo_max": "choose",
           "credits-500": "choose",
           "credits-1500": "choose",
-          "credits-5000": "choose",
           "credits-firstmonth": "choose"
         },
         "tap": {
@@ -318,7 +307,6 @@
           "solo_max": "none",
           "credits-500": "choose",
           "credits-1500": "choose",
-          "credits-5000": "choose",
           "credits-firstmonth": "choose"
         },
         "tap": {
@@ -345,7 +333,6 @@
           "solo_max": "none",
           "credits-500": "choose",
           "credits-1500": "choose",
-          "credits-5000": "choose",
           "credits-firstmonth": "choose"
         },
         "tap": {
@@ -372,7 +359,6 @@
           "solo_max": "choose",
           "credits-500": "choose",
           "credits-1500": "choose",
-          "credits-5000": "choose",
           "credits-firstmonth": "choose"
         },
         "tap": {
@@ -409,7 +395,6 @@
           "solo_max": "current",
           "credits-500": "choose",
           "credits-1500": "choose",
-          "credits-5000": "choose",
           "credits-firstmonth": "choose"
         },
         "tap": {
@@ -435,7 +420,6 @@
           "solo_max": "choose",
           "credits-500": "choose",
           "credits-1500": "choose",
-          "credits-5000": "choose",
           "credits-firstmonth": "choose"
         },
         "tap": {
@@ -573,8 +557,7 @@
           "solo_plus": "none",
           "solo_max": "none",
           "credits-500": "choose",
-          "credits-1500": "choose",
-          "credits-5000": "choose"
+          "credits-1500": "choose"
         },
         "tap": {
           "do": "nothing",
@@ -599,8 +582,7 @@
           "solo_plus": "none",
           "solo_max": "none",
           "credits-500": "choose",
-          "credits-1500": "choose",
-          "credits-5000": "choose"
+          "credits-1500": "choose"
         },
         "tap": {
           "do": "nothing",
@@ -628,8 +610,7 @@
           "solo_plus": "none",
           "solo_max": "none",
           "credits-500": "choose",
-          "credits-1500": "choose",
-          "credits-5000": "choose"
+          "credits-1500": "choose"
         },
         "tap": {
           "do": "nothing",
@@ -655,8 +636,7 @@
           "solo_plus": "none",
           "solo_max": "none",
           "credits-500": "choose",
-          "credits-1500": "choose",
-          "credits-5000": "choose"
+          "credits-1500": "choose"
         },
         "tap": {
           "do": "nothing",
@@ -711,8 +691,7 @@
           "solo_plus": "none",
           "solo_max": "none",
           "credits-500": "choose",
-          "credits-1500": "choose",
-          "credits-5000": "choose"
+          "credits-1500": "choose"
         },
         "tap": {
           "do": "nothing",
@@ -852,8 +831,7 @@
           "solo_plus": "none",
           "solo_max": "none",
           "credits-500": "choose",
-          "credits-1500": "choose",
-          "credits-5000": "choose"
+          "credits-1500": "choose"
         },
         "tap": {
           "do": "purchase",
@@ -916,8 +894,7 @@
           "solo_plus": "none",
           "solo_max": "none",
           "credits-500": "choose",
-          "credits-1500": "choose",
-          "credits-5000": "choose"
+          "credits-1500": "choose"
         },
         "tap": {
           "do": "nothing",
@@ -943,8 +920,7 @@
           "solo_plus": "none",
           "solo_max": "none",
           "credits-500": "choose",
-          "credits-1500": "choose",
-          "credits-5000": "choose"
+          "credits-1500": "choose"
         },
         "tap": {
           "do": "nothing",
@@ -969,8 +945,7 @@
           "solo_plus": "none",
           "solo_max": "none",
           "credits-500": "choose",
-          "credits-1500": "choose",
-          "credits-5000": "choose"
+          "credits-1500": "choose"
         },
         "tap": {
           "do": "nothing",
@@ -992,8 +967,7 @@
           "solo_plus": "none",
           "solo_max": "none",
           "credits-500": "choose",
-          "credits-1500": "choose",
-          "credits-5000": "choose"
+          "credits-1500": "choose"
         },
         "tap": {
           "do": "purchase",
@@ -1018,8 +992,7 @@
           "solo_plus": "none",
           "solo_max": "none",
           "credits-500": "choose",
-          "credits-1500": "choose",
-          "credits-5000": "choose"
+          "credits-1500": "choose"
         },
         "tap": {
           "do": "nothing",
@@ -1047,8 +1020,7 @@
           "solo_plus": "none",
           "solo_max": "none",
           "credits-500": "choose",
-          "credits-1500": "choose",
-          "credits-5000": "choose"
+          "credits-1500": "choose"
         },
         "tap": {
           "do": "nothing",
@@ -1074,8 +1046,7 @@
           "solo_plus": "none",
           "solo_max": "none",
           "credits-500": "choose",
-          "credits-1500": "choose",
-          "credits-5000": "choose"
+          "credits-1500": "choose"
         },
         "tap": {
           "do": "nothing",
@@ -1101,8 +1072,7 @@
           "solo_plus": "none",
           "solo_max": "none",
           "credits-500": "choose",
-          "credits-1500": "choose",
-          "credits-5000": "choose"
+          "credits-1500": "choose"
         },
         "tap": {
           "do": "nothing",
