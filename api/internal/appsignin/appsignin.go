@@ -100,6 +100,9 @@ type Handler struct {
 	// "test"): any other is refused at approve, so no code is ever minted
 	// for it. An empty set refuses everyone.
 	only map[string]bool
+	// states, when set, refuses an approve to an account being deleted: the
+	// app is never signed in to one, even when the person names it.
+	states auth.AccountStates
 
 	mu       sync.Mutex
 	requests map[string]request // by request id
@@ -121,6 +124,12 @@ func WithClock(now func() time.Time) Option { return func(h *Handler) { h.now = 
 
 // WithStepUp needs a recent sign-in (auth.StepUp) to approve.
 func WithStepUp(s *auth.StepUp) Option { return func(h *Handler) { h.stepUp = s } }
+
+// WithAccountStates refuses an approve to an account being deleted, or
+// deleted, before the request is spent, so the page can still close it.
+func WithAccountStates(states auth.AccountStates) Option {
+	return func(h *Handler) { h.states = states }
+}
 
 // WithOnlyTenants limits signing in to these tenants (KIFF_APP_SIGNIN
 // "test"): approve refuses any other, so it never gets a code. None refuses
@@ -222,11 +231,20 @@ func (h *Handler) Terms(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]string{"terms_version": h.terms})
 }
 
-// RegisterAuthenticated mounts the routes the sign-in page calls with the
-// person's session, behind the auth middleware.
+// RegisterAuthenticated mounts the approve, which the sign-in page calls
+// with the person's session on the account it signs in to, behind the auth
+// middleware.
 func (h *Handler) RegisterAuthenticated(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/auth/app/approve", h.approve)
+}
+
+// RegisterPerson mounts the routes that close a request without signing in
+// to any account: the person's cancel, and the page's close after a failure.
+// They sit behind the person-only middleware (auth.Middleware.WrapPerson), so
+// a person in more than one account isn't asked which one first.
+func (h *Handler) RegisterPerson(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/auth/app/deny", h.deny)
+	mux.HandleFunc("POST /v1/auth/app/fail", h.fail)
 }
 
 // Response tells the sign-in page where to send the sheet.
@@ -243,6 +261,17 @@ func (h *Handler) approve(w http.ResponseWriter, r *http.Request) {
 	if h.stepUp != nil {
 		if _, err := h.stepUp.Check(r.Context(), id); err != nil {
 			auth.WriteReauthRequired(w)
+			return
+		}
+	}
+	if h.states != nil {
+		erasing, err := h.states.Erasing(r.Context(), id.Tenant)
+		if err != nil {
+			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the account could not be read; try again"})
+			return
+		}
+		if erasing {
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "account_deleting", "message": "this account is being deleted, so the app can't sign in to it"})
 			return
 		}
 	}
@@ -276,6 +305,17 @@ func (h *Handler) deny(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, Response{RedirectTo: errorRedirect(req.state, "access_denied", "the person closed or declined the sign-in")})
+}
+
+// fail closes the request after the sign-in page couldn't go on: the sheet
+// goes back to the app with server_error and the app's own state, so the app
+// says signing in didn't work and the person can start again.
+func (h *Handler) fail(w http.ResponseWriter, r *http.Request) {
+	req, ok := h.takeRequest(w, r)
+	if !ok {
+		return
+	}
+	writeJSON(w, http.StatusOK, Response{RedirectTo: errorRedirect(req.state, "server_error", "signing in didn't go on; start again from the app")})
 }
 
 // takeRequest reads {"request": id} and removes the request, so it's used once.

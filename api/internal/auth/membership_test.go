@@ -376,3 +376,53 @@ func TestADeviceSessionCarriesItsPersonsRole(t *testing.T) {
 		t.Fatalf("bob's phone session: %d %+v %v; want a viewer on tenant-a", code, id, body)
 	}
 }
+
+// erasingStates is AccountStates from a map; fail makes every read fail.
+type erasingStates struct {
+	erasing map[string]bool
+	fail    bool
+}
+
+func (s *erasingStates) Erasing(_ context.Context, tenantID string) (bool, error) {
+	if s.fail {
+		return false, errors.New("tenants down")
+	}
+	return s.erasing[tenantID], nil
+}
+
+func TestMembershipAnAccountBeingDeletedDoesNotCount(t *testing.T) {
+	f := newMemberFixture(t)
+	f.do("alice", "") // tenant-a founded by alice
+	f.do("bob", "")   // tenant-b founded by bob: his old trial
+	f.invite("tenant-a", "alice", "bob", membership.RoleApprover)
+	states := &erasingStates{erasing: map[string]bool{"tenant-b": true}}
+	f.mw = NewMiddleware(NewStubProvider(f.resolver), f.keys, f.resolver, WithMemberships(f.svc), WithAccountStates(states))
+
+	// One live account beside a deleted one signs straight in, to the live one.
+	if code, id, body := f.do("bob", ""); code != http.StatusOK || id.Tenant != "tenant-a" || id.MemberRole != membership.RoleApprover {
+		t.Fatalf("one live, one deleted: %d %+v %v", code, id, body)
+	}
+	// The header can still name the deleted one: its restore asks for it.
+	if code, id, _ := f.do("bob", "tenant-b"); code != http.StatusOK || id.Tenant != "tenant-b" {
+		t.Fatalf("naming the deleted account: %d %+v", code, id)
+	}
+	// Two live accounts still need one named.
+	states.erasing = map[string]bool{}
+	if code, _, body := f.do("bob", ""); code != http.StatusConflict || body["error"] != "tenant_required" {
+		t.Fatalf("two live accounts: %d %v", code, body)
+	}
+	// Both being deleted: neither is preferred, so still one must be named.
+	states.erasing = map[string]bool{"tenant-a": true, "tenant-b": true}
+	if code, _, body := f.do("bob", ""); code != http.StatusConflict || body["error"] != "tenant_required" {
+		t.Fatalf("two deleted accounts: %d %v", code, body)
+	}
+	// An account's state that can't be read is never guessed.
+	states.fail = true
+	if code, _, _ := f.do("bob", ""); code != http.StatusServiceUnavailable {
+		t.Fatalf("states unreadable: %d, want 503", code)
+	}
+	// One membership needs no read at all.
+	if code, id, _ := f.do("alice", ""); code != http.StatusOK || id.Tenant != "tenant-a" {
+		t.Fatalf("alice with one account and the states down: %d %+v", code, id)
+	}
+}
