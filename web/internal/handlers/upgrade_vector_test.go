@@ -96,9 +96,15 @@ func TestUpgradeBuyVector(t *testing.T) {
 				if drawn := strings.Contains(body, buyFor(id)); drawn != (want == "choose") {
 					t.Errorf("%s: Buy drawn %v, the vector says %q", id, drawn, want)
 				}
-			}
-			if hasCurrent := strings.Contains(body, `class="up-current"`); hasCurrent != containsValue(c.Expect.Draw, "current") {
-				t.Errorf("current plan drawn %v, the vector says %v", hasCurrent, c.Expect.Draw)
+				if m["kind"] == "plan" {
+					card := planCard(t, body, id)
+					if current := strings.Contains(card, `class="up-current"`); current != (want == "current") {
+						t.Errorf("%s: drawn as the current plan %v, the vector says %q", id, current, want)
+					}
+					if drawn := strings.Contains(card, buyFor(id)); drawn != (want == "choose") {
+						t.Errorf("%s: its card draws a Buy %v, the vector says %q", id, drawn, want)
+					}
+				}
 			}
 
 			rr = upgradePost(h, url.Values{"item": {c.Tap}}, "same-origin", cookie)
@@ -123,13 +129,18 @@ func TestUpgradeBuyVector(t *testing.T) {
 	}
 }
 
-func containsValue(m map[string]string, want string) bool {
-	for _, v := range m {
-		if v == want {
-			return true
-		}
+// planCard is the page's card for plan id: from its section to the next.
+func planCard(t *testing.T, body, id string) string {
+	t.Helper()
+	i := strings.Index(body, `id="plan-`+id+`"`)
+	if i < 0 {
+		t.Fatalf("no card for plan %s", id)
 	}
-	return false
+	card := body[i:]
+	if j := strings.Index(card[1:], "<section"); j >= 0 {
+		card = card[:j+1]
+	}
+	return card
 }
 
 // pointerSet sets an RFC 6901 pointer on doc, creating its last key.
@@ -145,6 +156,8 @@ func pointerSet(t *testing.T, doc any, pointer string, val any) any {
 			t.Fatalf("no %s", pointer)
 		}
 		p[i] = val
+	default:
+		t.Fatalf("no %s", pointer)
 	}
 	return doc
 }
@@ -176,7 +189,11 @@ func pointerRemove(t *testing.T, doc any, pointer string) any {
 		case []any:
 			gi, _ := strconv.Atoi(gkey)
 			g[gi] = shorter
+		default:
+			t.Fatalf("no %s", pointer)
 		}
+	default:
+		t.Fatalf("no %s", pointer)
 	}
 	return doc
 }
