@@ -179,7 +179,7 @@ var pricingEN = pricingWords{
 	Cost: tafsCostWords{Lang: "en"},
 	Meta: func(solo, plus, max, company string, c1, c2, c3 string) string {
 		return "One KIFF account for the tafs app and your own agents. Solo " + solo + ", Solo Plus " + plus + " or Solo Max " + max +
-			" a month, in the app or on kiff.dev; VAT included, with " + c1 + ", " + c2 + " or " + c3 + " credits; Company " + company +
+			" a month on kiff.dev; VAT included, with " + c1 + ", " + c2 + " or " + c3 + " credits; Company " + company +
 			" a seat a month, plus VAT. No free plan, no trial."
 	},
 	Title:         "Pricing",
@@ -222,8 +222,8 @@ var pricingEN = pricingWords{
 	FAQ: func(refundDays string) [][2]string {
 		return [][2]string{
 			{"What is a credit?", "A credit pays for the AI a taf's run uses. A quiet check uses none."},
-			{"Where do I buy?", "On kiff.dev, or in the tafs app through the App Store or Google Play. A plan is billed in one place: a plan a store bills is changed in that store."},
-			{"Can I get a refund?", "A pack bought on kiff.dev is refunded on request within " + refundDays + " days of its purchase, for the credits you haven't used; credits already used aren't refunded. A plan bought on kiff.dev is refunded as the Terms say. A purchase in the app is refunded by Apple or Google, under their terms. See Support."},
+			{"Where do I buy?", "On kiff.dev, or in the tafs app through the App Store or Google Play. A plan is billed in one place: a plan a store bills is changed in that store. On kiff.dev, these prices apply in every country. In the app, the price depends on the country of your App Store or Google Play account, and the store shows it before you pay."},
+			{"Can I get a refund?", "A pack bought on kiff.dev is refunded on request within " + refundDays + " days of its purchase, for the credits you haven't used; credits already used aren't refunded. A plan bought on kiff.dev is refunded as the Terms say. A purchase in the app through the App Store is refunded by Apple; for one through Google Play, ask Google or write to us. See Support."},
 			{"How is VAT worked out?", "Solo's prices include VAT, at the rate for your billing address. Company's prices exclude VAT."},
 			{"Can I change plan?", "On kiff.dev, cancel the plan you have in the billing portal, then choose the other one once it ends. In the app, change it in the store that bills it: moving up takes effect at once, and moving down at the next renewal."},
 		}
@@ -238,7 +238,7 @@ var pricingDE = pricingWords{
 	Cost: tafsCostWords{Lang: "de"},
 	Meta: func(solo, plus, max, company string, c1, c2, c3 string) string {
 		return "Ein KIFF-Konto für die tafs-App und deine eigenen Agenten. Solo " + solo + ", Solo Plus " + plus + " oder Solo Max " + max +
-			" im Monat, in der App oder auf kiff.dev; inklusive MwSt., mit " + c1 + ", " + c2 + " oder " + c3 + " Credits; Company " + company +
+			" im Monat auf kiff.dev; inklusive MwSt., mit " + c1 + ", " + c2 + " oder " + c3 + " Credits; Company " + company +
 			" pro Platz und Monat, zzgl. MwSt. Kein Gratis-Plan, keine Testphase."
 	},
 	Title:         "Preise",
@@ -281,8 +281,8 @@ var pricingDE = pricingWords{
 	FAQ: func(refundDays string) [][2]string {
 		return [][2]string{
 			{"Was ist ein Credit?", "Ein Credit bezahlt die KI, die der Lauf eines taf nutzt. Eine ruhige Prüfung verbraucht keine."},
-			{"Wo kaufe ich?", "Auf kiff.dev oder in der tafs-App über den App Store oder Google Play. Ein Plan wird an einem Ort abgerechnet: Einen Plan, den ein Store abrechnet, änderst du in diesem Store."},
-			{"Bekomme ich eine Erstattung?", "Ein auf kiff.dev gekauftes Paket wird auf Anfrage innerhalb von " + refundDays + " Tagen nach dem Kauf erstattet, für die Credits, die du noch nicht genutzt hast; bereits genutzte Credits werden nicht erstattet. Ein auf kiff.dev gekaufter Plan wird erstattet, wie es die Nutzungsbedingungen sagen. Ein Kauf in der App wird von Apple oder Google nach deren Bedingungen erstattet. Siehe Support."},
+			{"Wo kaufe ich?", "Auf kiff.dev oder in der tafs-App über den App Store oder Google Play. Ein Plan wird an einem Ort abgerechnet: Einen Plan, den ein Store abrechnet, änderst du in diesem Store. Auf kiff.dev gelten diese Preise in jedem Land. In der App hängt der Preis vom Land deines App-Store- oder Google-Play-Kontos ab, und der Store zeigt ihn dir vor der Zahlung an."},
+			{"Bekomme ich eine Erstattung?", "Ein auf kiff.dev gekauftes Paket wird auf Anfrage innerhalb von " + refundDays + " Tagen nach dem Kauf erstattet, für die Credits, die du noch nicht genutzt hast; bereits genutzte Credits werden nicht erstattet. Ein auf kiff.dev gekaufter Plan wird erstattet, wie es die Nutzungsbedingungen sagen. Einen Kauf in der App über den App Store erstattet Apple; bei einem Kauf über Google Play frag Google oder schreib uns. Siehe Support."},
 			{"Wie wird die MwSt. berechnet?", "Die Preise von Solo enthalten die MwSt., zum Satz für deine Rechnungsadresse. Die Preise von Company verstehen sich zzgl. MwSt."},
 			{"Kann ich den Plan wechseln?", "Auf kiff.dev kündigst du deinen Plan im Abrechnungsportal und wählst den anderen, sobald er endet. In der App änderst du ihn in dem Store, der ihn abrechnet: Ein Upgrade gilt sofort, ein Downgrade ab der nächsten Verlängerung."},
 		}
@@ -297,7 +297,7 @@ var pricingFR = pricingWords{
 	Cost: tafsCostWords{Lang: "fr"},
 	Meta: func(solo, plus, max, company string, c1, c2, c3 string) string {
 		return "Un seul compte KIFF pour l'app tafs et vos propres agents. Solo " + solo + ", Solo Plus " + plus + " ou Solo Max " + max +
-			" par mois, dans l'app ou sur kiff.dev ; TVA incluse, avec " + c1 + ", " + c2 + " ou " + c3 + " crédits ; Company " + company +
+			" par mois sur kiff.dev ; TVA incluse, avec " + c1 + ", " + c2 + " ou " + c3 + " crédits ; Company " + company +
 			" par siège et par mois, HT. Pas d'offre gratuite, pas d'essai."
 	},
 	Title:         "Tarifs",
@@ -340,8 +340,8 @@ var pricingFR = pricingWords{
 	FAQ: func(refundDays string) [][2]string {
 		return [][2]string{
 			{"Qu'est-ce qu'un crédit ?", "Un crédit paie l'IA qu'utilise l'exécution d'un taf. Une vérification sans suite n'en utilise aucun."},
-			{"Où acheter ?", "Sur kiff.dev, ou dans l'app tafs via l'App Store ou Google Play. Une offre est facturée à un seul endroit : une offre facturée par un store se modifie dans ce store."},
-			{"Puis-je être remboursé ?", "Un pack acheté sur kiff.dev est remboursé sur demande dans les " + refundDays + " jours suivant son achat, pour les crédits que vous n'avez pas utilisés ; les crédits déjà utilisés ne sont pas remboursés. Une offre achetée sur kiff.dev est remboursée comme le prévoient les Conditions. Un achat dans l'app est remboursé par Apple ou Google, selon leurs conditions. Voir le Support."},
+			{"Où acheter ?", "Sur kiff.dev, ou dans l'app tafs via l'App Store ou Google Play. Une offre est facturée à un seul endroit : une offre facturée par un store se modifie dans ce store. Sur kiff.dev, ces prix s'appliquent dans tous les pays. Dans l'app, le prix dépend du pays de votre compte App Store ou Google Play, et le store vous l'indique avant le paiement."},
+			{"Puis-je être remboursé ?", "Un pack acheté sur kiff.dev est remboursé sur demande dans les " + refundDays + " jours suivant son achat, pour les crédits que vous n'avez pas utilisés ; les crédits déjà utilisés ne sont pas remboursés. Une offre achetée sur kiff.dev est remboursée comme le prévoient les Conditions. Un achat dans l'app via l'App Store est remboursé par Apple ; pour un achat via Google Play, adressez-vous à Google ou écrivez-nous. Voir le Support."},
 			{"Comment la TVA est-elle calculée ?", "Les prix de Solo incluent la TVA, au taux de votre adresse de facturation. Les prix de Company s'entendent HT."},
 			{"Puis-je changer d'offre ?", "Sur kiff.dev, résiliez votre offre dans le portail de facturation, puis choisissez l'autre une fois qu'elle a pris fin. Dans l'app, changez-la dans le store qui la facture : passer à une offre supérieure prend effet immédiatement, passer à une offre inférieure au prochain renouvellement."},
 		}
@@ -356,7 +356,7 @@ var pricingES = pricingWords{
 	Cost: tafsCostWords{Lang: "es"},
 	Meta: func(solo, plus, max, company string, c1, c2, c3 string) string {
 		return "Una sola cuenta de KIFF para la app tafs y tus propios agentes. Solo " + solo + ", Solo Plus " + plus + " o Solo Max " + max +
-			" al mes, en la app o en kiff.dev; IVA incluido, con " + c1 + ", " + c2 + " o " + c3 + " créditos; Company " + company +
+			" al mes en kiff.dev; IVA incluido, con " + c1 + ", " + c2 + " o " + c3 + " créditos; Company " + company +
 			" por puesto al mes, más IVA. Sin plan gratuito ni prueba."
 	},
 	Title:         "Precios",
@@ -399,8 +399,8 @@ var pricingES = pricingWords{
 	FAQ: func(refundDays string) [][2]string {
 		return [][2]string{
 			{"¿Qué es un crédito?", "Un crédito paga la IA que usa la ejecución de un taf. Una comprobación sin novedades no usa ninguno."},
-			{"¿Dónde compro?", "En kiff.dev, o en la app tafs a través del App Store o Google Play. Un plan se factura en un solo sitio: un plan que factura una tienda se cambia en esa tienda."},
-			{"¿Puedo obtener un reembolso?", "Un paquete comprado en kiff.dev se reembolsa si lo pides en los " + refundDays + " días siguientes a su compra, por los créditos que no hayas usado; los créditos ya usados no se reembolsan. Un plan comprado en kiff.dev se reembolsa según dicen las Condiciones. Una compra en la app la reembolsan Apple o Google, según sus condiciones. Consulta Soporte."},
+			{"¿Dónde compro?", "En kiff.dev, o en la app tafs a través del App Store o Google Play. Un plan se factura en un solo sitio: un plan que factura una tienda se cambia en esa tienda. En kiff.dev, estos precios se aplican en todos los países. En la app, el precio depende del país de tu cuenta del App Store o de Google Play, y la tienda te lo muestra antes de pagar."},
+			{"¿Puedo obtener un reembolso?", "Un paquete comprado en kiff.dev se reembolsa si lo pides en los " + refundDays + " días siguientes a su compra, por los créditos que no hayas usado; los créditos ya usados no se reembolsan. Un plan comprado en kiff.dev se reembolsa según dicen las Condiciones. Una compra en la app a través del App Store la reembolsa Apple; para una a través de Google Play, pídeselo a Google o escríbenos. Consulta Soporte."},
 			{"¿Cómo se calcula el IVA?", "Los precios de Solo incluyen el IVA, al tipo de tu dirección de facturación. Los precios de Company no incluyen el IVA."},
 			{"¿Puedo cambiar de plan?", "En kiff.dev, cancela tu plan en el portal de facturación y elige el otro cuando termine. En la app, cámbialo en la tienda que lo factura: subir de plan se aplica de inmediato, y bajar, en la próxima renovación."},
 		}
@@ -415,7 +415,7 @@ var pricingIT = pricingWords{
 	Cost: tafsCostWords{Lang: "it"},
 	Meta: func(solo, plus, max, company string, c1, c2, c3 string) string {
 		return "Un solo account KIFF per l'app tafs e i tuoi agenti. Solo " + solo + ", Solo Plus " + plus + " o Solo Max " + max +
-			" al mese, nell'app o su kiff.dev; IVA inclusa, con " + c1 + ", " + c2 + " o " + c3 + " crediti; Company " + company +
+			" al mese su kiff.dev; IVA inclusa, con " + c1 + ", " + c2 + " o " + c3 + " crediti; Company " + company +
 			" a postazione al mese, più IVA. Nessun piano gratuito, nessuna prova."
 	},
 	Title:         "Prezzi",
@@ -458,8 +458,8 @@ var pricingIT = pricingWords{
 	FAQ: func(refundDays string) [][2]string {
 		return [][2]string{
 			{"Che cos'è un credito?", "Un credito paga l'IA che usa l'esecuzione di un taf. Un controllo senza novità non ne usa."},
-			{"Dove acquisto?", "Su kiff.dev, o nell'app tafs tramite l'App Store o Google Play. Un piano è fatturato in un solo posto: un piano fatturato da uno store si cambia in quello store."},
-			{"Posso avere un rimborso?", "Un pacchetto acquistato su kiff.dev è rimborsato su richiesta entro " + refundDays + " giorni dall'acquisto, per i crediti che non hai usato; i crediti già usati non sono rimborsati. Un piano acquistato su kiff.dev è rimborsato come dicono le Condizioni. Un acquisto nell'app è rimborsato da Apple o Google, secondo le loro condizioni. Vedi Supporto."},
+			{"Dove acquisto?", "Su kiff.dev, o nell'app tafs tramite l'App Store o Google Play. Un piano è fatturato in un solo posto: un piano fatturato da uno store si cambia in quello store. Su kiff.dev, questi prezzi valgono in ogni paese. Nell'app, il prezzo dipende dal paese del tuo account App Store o Google Play, e lo store te lo mostra prima del pagamento."},
+			{"Posso avere un rimborso?", "Un pacchetto acquistato su kiff.dev è rimborsato su richiesta entro " + refundDays + " giorni dall'acquisto, per i crediti che non hai usato; i crediti già usati non sono rimborsati. Un piano acquistato su kiff.dev è rimborsato come dicono le Condizioni. Un acquisto nell'app tramite l'App Store è rimborsato da Apple; per uno tramite Google Play, chiedi a Google o scrivici. Vedi Supporto."},
 			{"Come si calcola l'IVA?", "I prezzi di Solo includono l'IVA, all'aliquota del tuo indirizzo di fatturazione. I prezzi di Company sono IVA esclusa."},
 			{"Posso cambiare piano?", "Su kiff.dev, annulla il tuo piano nel portale di fatturazione, poi scegli l'altro quando termina. Nell'app, cambialo nello store che lo fattura: passare a un piano superiore ha effetto subito, passare a uno inferiore dal rinnovo successivo."},
 		}
@@ -474,7 +474,7 @@ var pricingNL = pricingWords{
 	Cost: tafsCostWords{Lang: "nl"},
 	Meta: func(solo, plus, max, company string, c1, c2, c3 string) string {
 		return "Eén KIFF-account voor de tafs-app en je eigen agents. Solo " + solo + ", Solo Plus " + plus + " of Solo Max " + max +
-			" per maand, in de app of op kiff.dev; inclusief btw, met " + c1 + ", " + c2 + " of " + c3 + " credits; Company " + company +
+			" per maand op kiff.dev; inclusief btw, met " + c1 + ", " + c2 + " of " + c3 + " credits; Company " + company +
 			" per plek per maand, exclusief btw. Geen gratis abonnement, geen proefperiode."
 	},
 	Title:         "Prijzen",
@@ -517,8 +517,8 @@ var pricingNL = pricingWords{
 	FAQ: func(refundDays string) [][2]string {
 		return [][2]string{
 			{"Wat is een credit?", "Een credit betaalt de AI die de run van een taf gebruikt. Een rustige controle gebruikt er geen."},
-			{"Waar koop ik?", "Op kiff.dev, of in de tafs-app via de App Store of Google Play. Een abonnement wordt op één plek gefactureerd: een abonnement dat een store factureert, wijzig je in die store."},
-			{"Kan ik mijn geld terugkrijgen?", "Een pakket dat je op kiff.dev koopt, wordt op verzoek binnen " + refundDays + " dagen na aankoop terugbetaald, voor de credits die je nog niet hebt gebruikt; gebruikte credits worden niet terugbetaald. Een abonnement dat je op kiff.dev koopt, wordt terugbetaald zoals de Gebruiksvoorwaarden zeggen. Een aankoop in de app wordt terugbetaald door Apple of Google, volgens hun voorwaarden. Zie Support."},
+			{"Waar koop ik?", "Op kiff.dev, of in de tafs-app via de App Store of Google Play. Een abonnement wordt op één plek gefactureerd: een abonnement dat een store factureert, wijzig je in die store. Op kiff.dev gelden deze prijzen in elk land. In de app hangt de prijs af van het land van je App Store- of Google Play-account, en de store toont hem voordat je betaalt."},
+			{"Kan ik mijn geld terugkrijgen?", "Een pakket dat je op kiff.dev koopt, wordt op verzoek binnen " + refundDays + " dagen na aankoop terugbetaald, voor de credits die je nog niet hebt gebruikt; gebruikte credits worden niet terugbetaald. Een abonnement dat je op kiff.dev koopt, wordt terugbetaald zoals de Gebruiksvoorwaarden zeggen. Een aankoop in de app via de App Store wordt terugbetaald door Apple; voor een aankoop via Google Play vraag je het aan Google of schrijf je ons. Zie Support."},
 			{"Hoe wordt de btw berekend?", "De prijzen van Solo zijn inclusief btw, tegen het tarief van je factuuradres. De prijzen van Company zijn exclusief btw."},
 			{"Kan ik van abonnement wisselen?", "Op kiff.dev zeg je je abonnement op in het factuurportaal en kies je het andere zodra het afloopt. In de app wijzig je het in de store die het factureert: omhoog gaan geldt meteen, omlaag gaan vanaf de volgende verlenging."},
 		}
@@ -533,7 +533,7 @@ var pricingPL = pricingWords{
 	Cost: tafsCostWords{Lang: "pl"},
 	Meta: func(solo, plus, max, company string, c1, c2, c3 string) string {
 		return "Jedno konto KIFF dla aplikacji tafs i Twoich własnych agentów. Solo " + solo + ", Solo Plus " + plus + " lub Solo Max " + max +
-			" miesięcznie, w aplikacji lub na kiff.dev; z VAT, z " + c1 + ", " + c2 + " lub " + c3 + " kredytami; Company " + company +
+			" miesięcznie na kiff.dev; z VAT, z " + c1 + ", " + c2 + " lub " + c3 + " kredytami; Company " + company +
 			" za stanowisko miesięcznie, plus VAT. Bez darmowego planu, bez okresu próbnego."
 	},
 	Title:         "Cennik",
@@ -576,8 +576,8 @@ var pricingPL = pricingWords{
 	FAQ: func(refundDays string) [][2]string {
 		return [][2]string{
 			{"Czym jest kredyt?", "Kredyt płaci za AI, którego używa uruchomienie tafa. Spokojne sprawdzenie nie zużywa żadnego."},
-			{"Gdzie kupić?", "Na kiff.dev lub w aplikacji tafs przez App Store lub Google Play. Plan jest rozliczany w jednym miejscu: plan rozliczany przez sklep zmienia się w tym sklepie."},
-			{"Czy mogę dostać zwrot?", "Pakiet kupiony na kiff.dev jest zwracany na żądanie w ciągu " + refundDays + " dni od zakupu, za kredyty, których nie wykorzystano; kredyty już wykorzystane nie są zwracane. Plan kupiony na kiff.dev jest zwracany zgodnie z Warunkami korzystania. Zakup w aplikacji zwracają Apple lub Google, na swoich warunkach. Zobacz Pomoc."},
+			{"Gdzie kupić?", "Na kiff.dev lub w aplikacji tafs przez App Store lub Google Play. Plan jest rozliczany w jednym miejscu: plan rozliczany przez sklep zmienia się w tym sklepie. Na kiff.dev te ceny obowiązują w każdym kraju. W aplikacji cena zależy od kraju Twojego konta App Store lub Google Play, a sklep pokazuje ją przed zapłatą."},
+			{"Czy mogę dostać zwrot?", "Pakiet kupiony na kiff.dev jest zwracany na żądanie w ciągu " + refundDays + " dni od zakupu, za kredyty, których nie wykorzystano; kredyty już wykorzystane nie są zwracane. Plan kupiony na kiff.dev jest zwracany zgodnie z Warunkami korzystania. Zakup w aplikacji przez App Store zwraca Apple; w przypadku zakupu przez Google Play poproś Google albo napisz do nas. Zobacz Pomoc."},
 			{"Jak liczony jest VAT?", "Ceny Solo zawierają VAT według stawki dla Twojego adresu rozliczeniowego. Ceny Company nie zawierają VAT."},
 			{"Czy mogę zmienić plan?", "Na kiff.dev anuluj swój plan w portalu rozliczeń, a potem wybierz inny, gdy się zakończy. W aplikacji zmień go w sklepie, który go rozlicza: przejście na wyższy plan działa od razu, a na niższy od następnego odnowienia."},
 		}
@@ -592,7 +592,7 @@ var pricingPT = pricingWords{
 	Cost: tafsCostWords{Lang: "pt"},
 	Meta: func(solo, plus, max, company string, c1, c2, c3 string) string {
 		return "Uma só conta KIFF para a app tafs e os seus próprios agentes. Solo " + solo + ", Solo Plus " + plus + " ou Solo Max " + max +
-			" por mês, na app ou em kiff.dev; IVA incluído, com " + c1 + ", " + c2 + " ou " + c3 + " créditos; Company " + company +
+			" por mês em kiff.dev; IVA incluído, com " + c1 + ", " + c2 + " ou " + c3 + " créditos; Company " + company +
 			" por lugar por mês, mais IVA. Sem plano gratuito, sem período experimental."
 	},
 	Title:         "Preços",
@@ -635,8 +635,8 @@ var pricingPT = pricingWords{
 	FAQ: func(refundDays string) [][2]string {
 		return [][2]string{
 			{"O que é um crédito?", "Um crédito paga a IA que a execução de um taf usa. Uma verificação sem novidades não usa nenhum."},
-			{"Onde compro?", "Em kiff.dev, ou na app tafs através da App Store ou do Google Play. Um plano é faturado num só sítio: um plano faturado por uma loja altera-se nessa loja."},
-			{"Posso ser reembolsado?", "Um pacote comprado em kiff.dev é reembolsado a pedido no prazo de " + refundDays + " dias após a compra, pelos créditos que não usou; os créditos já usados não são reembolsados. Um plano comprado em kiff.dev é reembolsado como dizem os Termos. Uma compra na app é reembolsada pela Apple ou pela Google, segundo os termos delas. Consulte o Suporte."},
+			{"Onde compro?", "Em kiff.dev, ou na app tafs através da App Store ou do Google Play. Um plano é faturado num só sítio: um plano faturado por uma loja altera-se nessa loja. Em kiff.dev, estes preços aplicam-se em todos os países. Na app, o preço depende do país da sua conta da App Store ou do Google Play, e a loja mostra-o antes de pagar."},
+			{"Posso ser reembolsado?", "Um pacote comprado em kiff.dev é reembolsado a pedido no prazo de " + refundDays + " dias após a compra, pelos créditos que não usou; os créditos já usados não são reembolsados. Um plano comprado em kiff.dev é reembolsado como dizem os Termos. Uma compra na app através da App Store é reembolsada pela Apple; para uma através do Google Play, peça à Google ou escreva-nos. Consulte o Suporte."},
 			{"Como é calculado o IVA?", "Os preços do Solo incluem IVA, à taxa do seu endereço de faturação. Os preços do Company não incluem IVA."},
 			{"Posso mudar de plano?", "Em kiff.dev, cancele o seu plano no portal de faturação e escolha o outro quando ele terminar. Na app, mude-o na loja que o fatura: subir de plano tem efeito imediato, e descer, na renovação seguinte."},
 		}
