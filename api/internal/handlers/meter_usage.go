@@ -18,6 +18,7 @@ import (
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/membership"
 	"github.com/kiff/cloud/api/internal/meter"
+	"github.com/kiff/cloud/api/internal/offering"
 	"github.com/kiff/cloud/api/internal/packs"
 	"github.com/kiff/cloud/api/internal/tenant"
 )
@@ -682,10 +683,11 @@ func (h *MeterUsageHandler) addTasks(ctx context.Context, id auth.Identity, t te
 			}
 		}
 		for _, p := range h.catalog.Offered(func(id string) bool { return h.bought == nil || got[id] }) {
-			if p.Plan != "" {
-				// A plan's pack is listed only by the offering (GET
-				// /v1/offering), which reads its sold switches; this list
-				// reads none, so an app before it never shows one.
+			if on, ok := offering.Seeded(p.ID, offering.Apple); ok && !on {
+				// A top-up that starts off sale (the sizes after the first
+				// three) is listed only by the offering (GET /v1/offering),
+				// which reads its sold switches. This list reads none, so
+				// an app before the offering never shows one.
 				continue
 			}
 			sp := storeViewPack{ID: p.ID, Name: p.Name, Line: p.Line(), Credits: p.Credits, Once: p.Once,

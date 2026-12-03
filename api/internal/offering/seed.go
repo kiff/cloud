@@ -15,9 +15,9 @@ import "github.com/kiff/cloud/api/internal/switches"
 //   - Every plan and pack a store has a product for: on in that store.
 //   - The old packs of tasks: in none (sold nowhere since 7 November; an old
 //     receipt is still granted as tasks).
-//   - The plans' packs (each plan's credits a month at its price): off in
-//     every channel until the owner signs their prices and the stores'
-//     products exist.
+//   - The top-ups of 1,000, 3,000 and 12,000 credits: off in every channel
+//     until the owner signs their prices and the stores' products exist.
+//     With them on, the 5,000 is turned off for new buyers.
 var seed = map[string]map[Channel]bool{
 	Solo:                 {Web: true, Apple: true, Google: true},
 	SoloPlus:             {Web: true, Apple: true, Google: true},
@@ -27,9 +27,9 @@ var seed = map[string]map[Channel]bool{
 	"credits-1500":       {Web: true, Apple: true, Google: true},
 	"credits-5000":       {Web: true, Apple: true, Google: true},
 	"credits-firstmonth": {Google: true},
-	"credits-solo":       {Web: false, Apple: false, Google: false},
-	"credits-plus":       {Web: false, Apple: false, Google: false},
-	"credits-max":        {Web: false, Apple: false, Google: false},
+	"credits-1000":       {Web: false, Apple: false, Google: false},
+	"credits-3000":       {Web: false, Apple: false, Google: false},
+	"credits-12000":      {Web: false, Apple: false, Google: false},
 }
 
 // Seeded says whether item starts on sale in ch, and whether the cell exists.
@@ -52,4 +52,4 @@ func init() {
 }
 
 // seedOrder is the order operators see the cells in.
-var seedOrder = []string{Solo, SoloPlus, SoloMax, Company, "credits-500", "credits-1500", "credits-5000", "credits-firstmonth", "credits-solo", "credits-plus", "credits-max"}
+var seedOrder = []string{Solo, SoloPlus, SoloMax, Company, "credits-500", "credits-1000", "credits-1500", "credits-3000", "credits-5000", "credits-12000", "credits-firstmonth"}
