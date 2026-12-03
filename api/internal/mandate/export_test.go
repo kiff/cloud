@@ -30,3 +30,6 @@ func SetWarningUnlockSQL(sql string) func() {
 	warningUnlockSQL = sql
 	return func() { warningUnlockSQL = was }
 }
+
+// PlainFieldForTest is plainField, for the buying vector's hidden set.
+var PlainFieldForTest = plainField

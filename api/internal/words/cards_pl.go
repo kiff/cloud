@@ -93,8 +93,11 @@ func init() {
 			}
 			return "" + pl.Count(n) + " zakupów w dowolnej godzinie"
 		},
-		AtShops:        func(list string) string { return "tylko te rodzaje sklepów: " + list + "" },
-		DeliversOnlyTo: func(address string) string { return "dostarcza tylko na adres: " + address },
+		AtShops:         func(list string) string { return "tylko te rodzaje sklepów: " + list + "" },
+		DeliversOnlyTo:  func(address string) string { return "dostarcza tylko na adres: " + address },
+		OrdersFor:       func(who string) string { return "zamawia w imieniu: " + who },
+		InvoicesTo:      func(who string) string { return "faktury na: " + who },
+		TypedNotChecked: "dane kupującego i faktury są wpisywane przy płatności, bez sprawdzania na stronie sklepu",
 		PriceUpTo: func(amount, reasons string) string {
 			return "może kosztować do " + amount + " więcej niż pokazano, za " + reasons + ""
 		},
