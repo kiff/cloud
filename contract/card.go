@@ -104,6 +104,30 @@ type CardPurchase struct {
 	// delivered to: the owner's, signed with the Card. A checkout whose
 	// shipping fields don't match it is refused; one with none read is too.
 	DeliverTo *CardAddress `json:"deliver_to,omitempty"`
+	// DeliverAlso are the Card's other delivery addresses, at most 4, each
+	// signed as DeliverTo is: a checkout may ship to any one of them. Only
+	// beside a DeliverTo, each once.
+	DeliverAlso []CardAddress `json:"deliver_also,omitempty"`
+	// Buyer is who orders under this rule are in the name of, and the email
+	// the shop writes to (tafs's buying profile).
+	Buyer *CardBuyer `json:"buyer,omitempty"`
+	// Invoice is what the shop's invoice says.
+	Invoice *CardInvoice `json:"invoice,omitempty"`
+}
+
+// CardBuyer is who a purchase rule's orders are in the name of.
+type CardBuyer struct {
+	Name  string `json:"name"`
+	Email string `json:"email"`
+	Phone string `json:"phone,omitempty"`
+}
+
+// CardInvoice is what a purchase rule's invoices say: a company's carries its
+// VAT number.
+type CardInvoice struct {
+	Name      string      `json:"name"`
+	Address   CardAddress `json:"address"`
+	VATNumber string      `json:"vat_number,omitempty"`
 }
 
 // CardAddress is a delivery address as the owner gave it.
