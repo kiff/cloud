@@ -55,7 +55,7 @@ func TafsTermsHI() templ.Component {
 			var templ_7745c5c3_Var3 string
 			templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHI.money(TafsSoloCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `hi_tafs_terms.templ`, Line: 44, Col: 85}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hi_tafs_terms.templ`, Line: 44, Col: 85}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 			if templ_7745c5c3_Err != nil {
@@ -68,7 +68,7 @@ func TafsTermsHI() templ.Component {
 			var templ_7745c5c3_Var4 string
 			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHI.number(TafsSoloCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `hi_tafs_terms.templ`, Line: 44, Col: 202}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hi_tafs_terms.templ`, Line: 44, Col: 202}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 			if templ_7745c5c3_Err != nil {
@@ -81,7 +81,7 @@ func TafsTermsHI() templ.Component {
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHI.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `hi_tafs_terms.templ`, Line: 44, Col: 687}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hi_tafs_terms.templ`, Line: 44, Col: 687}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {
@@ -94,7 +94,7 @@ func TafsTermsHI() templ.Component {
 			var templ_7745c5c3_Var6 string
 			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHI.number(TafsSoloPlusCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `hi_tafs_terms.templ`, Line: 45, Col: 73}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hi_tafs_terms.templ`, Line: 45, Col: 73}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 			if templ_7745c5c3_Err != nil {
@@ -107,7 +107,7 @@ func TafsTermsHI() templ.Component {
 			var templ_7745c5c3_Var7 string
 			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHI.money(TafsSoloPlusCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `hi_tafs_terms.templ`, Line: 45, Col: 152}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hi_tafs_terms.templ`, Line: 45, Col: 152}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 			if templ_7745c5c3_Err != nil {
@@ -120,7 +120,7 @@ func TafsTermsHI() templ.Component {
 			var templ_7745c5c3_Var8 string
 			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHI.number(TafsSoloMaxCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `hi_tafs_terms.templ`, Line: 45, Col: 277}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hi_tafs_terms.templ`, Line: 45, Col: 277}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 			if templ_7745c5c3_Err != nil {
@@ -133,13 +133,13 @@ func TafsTermsHI() templ.Component {
 			var templ_7745c5c3_Var9 string
 			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostHI.money(TafsSoloMaxCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `hi_tafs_terms.templ`, Line: 45, Col: 355}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hi_tafs_terms.templ`, Line: 45, Col: 355}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " प्रति माह वाला Solo Max, ज़्यादा क्रेडिट वाले Solo हैं, उसी तरह बिकते हैं। ये kiff.dev पर भी बिकते हैं, जहाँ KIFF VAT सहित बिल करता है, और इनके बीच बदलाव एक को रद्द करके दूसरे को चुनकर किया जाता है। किसी महीने के शामिल क्रेडिट महीने के अंत में खत्म हो जाते हैं; पैक कभी खत्म नहीं होते।</p><p>कोई ट्रायल नहीं है। ऐप में खरीदा गया Solo आपकी Apple या Google Play सदस्यताओं में, उस स्टोर की भुगतान, नवीनीकरण और रिफंड की शर्तों के तहत, प्रबंधित और रद्द किया जाता है। योजना आपके भुगतान की अवधि के अंत तक चलती है। यदि आप EU में उपभोक्ता हैं, तो आप खरीद के 14 दिनों के भीतर वापस ले सकते हैं। विवरण <a href=\"/hi/terms#fees\">KIFF की शर्तें, §8</a> में हैं।</p></section><section id=\"liability\"><h2>7. दायित्व</h2><p>KIFF की शर्तों (§10) की वारंटियों को छोड़कर, tafs \"जैसा है\" और \"जैसा उपलब्ध है\" के आधार पर दिया जाता है। कानून जितना अनुमति देता है, उस सीमा तक, कोई भी पक्ष अप्रत्यक्ष या परिणामी नुकसान के लिए उत्तरदायी नहीं है, और हर पक्ष का कुल दायित्व उसी तरह सीमित है जैसा <a href=\"/hi/terms#liability\">KIFF की शर्तें, §12</a> कहती हैं। जिस दायित्व को कानून सीमित करने की अनुमति नहीं देता, उसे कुछ भी सीमित नहीं करता।</p></section><section id=\"termination\"><h2>8. समाप्ति</h2><p>आप कभी भी रुक सकते हैं: ऐप में अपना खाता, खाता → <em>खाता हटाएँ</em> में हटा दें। पहले अपनी चैट खाता → मेरी चैट निर्यात करें से निर्यात करें। हम सूचना के तीस दिनों के भीतर ठीक न किए गए गंभीर उल्लंघन पर, या स्वीकार्य उपयोग के उल्लंघन पर तुरंत, आपका उपयोग समाप्त कर सकते हैं। छोड़ने और अपना डेटा साथ ले जाने के आपके अधिकार <a href=\"/hi/terms#term\">KIFF की शर्तें, §9</a> में हैं।</p></section><section id=\"governing-law\"><h2>9. बदलाव और लागू कानून</h2><p>हम इन शर्तों को उसी तरह बदलते हैं जैसा KIFF की शर्तें अपने लिए कहती हैं (§16)। ये एस्टोनिया गणराज्य के कानूनों से शासित हैं, और विवाद तालिन की Harju County Court में जाते हैं। यदि आप किसी अन्य EU सदस्य देश में उपभोक्ता हैं, तो आपके देश के अनिवार्य उपभोक्ता संरक्षण नियम फिर भी लागू होते हैं।</p></section><section id=\"contact\"><h2>10. संपर्क</h2><p>अनुबंध संबंधी प्रश्न: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>। ऐप में मदद: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>। गोपनीयता: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, और tafs व्यक्तिगत डेटा को कैसे संभालता है, यह <a href=\"/hi/tafs/privacy\">tafs गोपनीयता नीति</a> में है।</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " प्रति माह वाला Solo Max, ज़्यादा क्रेडिट वाले Solo हैं, उसी तरह बिकते हैं। ये kiff.dev पर भी बिकते हैं, जहाँ KIFF VAT सहित बिल करता है, और इनके बीच बदलाव एक को रद्द करके दूसरे को चुनकर किया जाता है। किसी महीने के शामिल क्रेडिट महीने के अंत में खत्म हो जाते हैं; पैक कभी खत्म नहीं होते। Solo और क्रेडिट पैक kiff.dev पर भी बिकते हैं, जहाँ KIFF उनका बिल बनाता है, VAT सहित।</p><p>कोई ट्रायल नहीं है। ऐप में खरीदा गया Solo आपकी Apple या Google Play सदस्यताओं में, उस स्टोर की भुगतान, नवीनीकरण और रिफंड की शर्तों के तहत, प्रबंधित और रद्द किया जाता है। योजना आपके भुगतान की अवधि के अंत तक चलती है। यदि आप EU या कोरिया गणराज्य में उपभोक्ता हैं, तो आप खरीद के 14 दिनों के भीतर वापस ले सकते हैं। kiff.dev पर खरीदा गया क्रेडिट पैक अनुरोध पर खरीद के 14 दिनों के भीतर उसके बचे क्रेडिट के लिए रिफंड किया जाता है; पहले से उपयोग किए गए क्रेडिट रिफंड नहीं होते। विवरण <a href=\"/hi/terms#fees\">KIFF की शर्तें, §8</a> में हैं।</p></section><section id=\"liability\"><h2>7. दायित्व</h2><p>KIFF की शर्तों (§10) की वारंटियों को छोड़कर, tafs \"जैसा है\" और \"जैसा उपलब्ध है\" के आधार पर दिया जाता है। कानून जितना अनुमति देता है, उस सीमा तक, कोई भी पक्ष अप्रत्यक्ष या परिणामी नुकसान के लिए उत्तरदायी नहीं है, और हर पक्ष का कुल दायित्व उसी तरह सीमित है जैसा <a href=\"/hi/terms#liability\">KIFF की शर्तें, §12</a> कहती हैं। जिस दायित्व को कानून सीमित करने की अनुमति नहीं देता, उसे कुछ भी सीमित नहीं करता।</p></section><section id=\"termination\"><h2>8. समाप्ति</h2><p>आप कभी भी रुक सकते हैं: ऐप में अपना खाता, खाता → <em>खाता हटाएँ</em> में हटा दें। पहले अपनी चैट खाता → मेरी चैट निर्यात करें से निर्यात करें। हम सूचना के तीस दिनों के भीतर ठीक न किए गए गंभीर उल्लंघन पर, या स्वीकार्य उपयोग के उल्लंघन पर तुरंत, आपका उपयोग समाप्त कर सकते हैं। छोड़ने और अपना डेटा साथ ले जाने के आपके अधिकार <a href=\"/hi/terms#term\">KIFF की शर्तें, §9</a> में हैं।</p></section><section id=\"governing-law\"><h2>9. बदलाव और लागू कानून</h2><p>हम इन शर्तों को उसी तरह बदलते हैं जैसा KIFF की शर्तें अपने लिए कहती हैं (§16)। ये एस्टोनिया गणराज्य के कानूनों से शासित हैं, और विवाद तालिन की Harju County Court में जाते हैं। यदि आप किसी अन्य EU सदस्य देश में उपभोक्ता हैं, तो आपके देश के अनिवार्य उपभोक्ता संरक्षण नियम फिर भी लागू होते हैं।</p></section><section id=\"contact\"><h2>10. संपर्क</h2><p>अनुबंध संबंधी प्रश्न: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>। ऐप में मदद: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>। गोपनीयता: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, और tafs व्यक्तिगत डेटा को कैसे संभालता है, यह <a href=\"/hi/tafs/privacy\">tafs गोपनीयता नीति</a> में है।</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

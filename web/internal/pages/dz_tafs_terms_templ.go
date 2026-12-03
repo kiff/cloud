@@ -55,7 +55,7 @@ func TafsTermsDZ() templ.Component {
 			var templ_7745c5c3_Var3 string
 			templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostDZ.money(TafsSoloCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `dz_tafs_terms.templ`, Line: 44, Col: 173}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_terms.templ`, Line: 44, Col: 173}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 			if templ_7745c5c3_Err != nil {
@@ -68,7 +68,7 @@ func TafsTermsDZ() templ.Component {
 			var templ_7745c5c3_Var4 string
 			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostDZ.number(TafsSoloCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `dz_tafs_terms.templ`, Line: 44, Col: 333}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_terms.templ`, Line: 44, Col: 333}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 			if templ_7745c5c3_Err != nil {
@@ -81,7 +81,7 @@ func TafsTermsDZ() templ.Component {
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostDZ.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `dz_tafs_terms.templ`, Line: 44, Col: 943}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_terms.templ`, Line: 44, Col: 943}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {
@@ -94,7 +94,7 @@ func TafsTermsDZ() templ.Component {
 			var templ_7745c5c3_Var6 string
 			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostDZ.number(TafsSoloPlusCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `dz_tafs_terms.templ`, Line: 45, Col: 111}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_terms.templ`, Line: 45, Col: 111}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 			if templ_7745c5c3_Err != nil {
@@ -107,7 +107,7 @@ func TafsTermsDZ() templ.Component {
 			var templ_7745c5c3_Var7 string
 			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostDZ.money(TafsSoloPlusCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `dz_tafs_terms.templ`, Line: 45, Col: 219}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_terms.templ`, Line: 45, Col: 219}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 			if templ_7745c5c3_Err != nil {
@@ -120,7 +120,7 @@ func TafsTermsDZ() templ.Component {
 			var templ_7745c5c3_Var8 string
 			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostDZ.number(TafsSoloMaxCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `dz_tafs_terms.templ`, Line: 45, Col: 355}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_terms.templ`, Line: 45, Col: 355}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 			if templ_7745c5c3_Err != nil {
@@ -133,13 +133,13 @@ func TafsTermsDZ() templ.Component {
 			var templ_7745c5c3_Var9 string
 			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostDZ.money(TafsSoloMaxCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `dz_tafs_terms.templ`, Line: 45, Col: 462}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_terms.templ`, Line: 45, Col: 462}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " གི་ Solo Max འདི་ ཀེ་རེ་ཌིཊ་ཧེ་མ་ལས་མངམ་ཅན་གྱི་ Solo ཨིན་ཏེ་ ལམ་ལུགས་གཅིག་གིས་ཚོང་འབདཝ་ཨིན། དེ་ཚུ་ kiff.dev ནང་ཡང་ བཙོངམ་ཨིན། དེ་ཁར་ KIFF གིས་ VAT བསྡོམས་ཏེ་ འཐུས་བཀལཝ་ཨིན། དེ་ཚུ་གི་བར་ན་ བསྒྱུར་བཅོས་འདི་ གཅིག་ཆ་མེད་གཏང་སྟེ་ གཞན་གདམ་ཁ་རྐྱབ་ཐོག་ལས་ འབདཝ་ཨིན། ཟླ་བའི་ནང་ཚུད་པའི་ཀེ་རེ་ཌིཊ་ཚུ་ ཟླ་མཇུག་ལུ་རྫོགསཔ་ཨིན། ཐུམ་སྒྲིལ་ཚུ་ནམ་ཡང་མི་རྫོགས།</p><p>ཚོད་ལྟ་ཆ་རྐྱེན་མེད། ཨེཔ་ནང་ཉོ་མི་ Solo འདི་དངུལ་སྤྲོད་ཐངས། བསྐྱར་གསོ་དང་དངུལ་ལོག་སྤྲོད་ཐངས་ཀྱི་སྐོར་ལས་ཚོང་ཁང་དེའི་ཆ་རྐྱེན་གྱི་འོག་ལུ་ ཁྱོད་ཀྱི་ Apple ཡང་ན་ Google Play ཞིབ་འཇུག་ནང་འཛིན་སྐྱོང་དང་ཆ་མེད་བཟོཝ་ཨིན། འཆར་གཞི་འདི་ཁྱོད་ཀྱིས་སྤྲོད་མི་དུས་ཡུན་རྫོགས་ཚུན་འབད་འགྱོཝ་ཨིན། ཁྱོད་ EU ནང་ཉོ་མི་ཅིག་ཨིན་པ་ཅིན་ ཉོ་ཚོང་འབད་ཞིནམ་ལས་ཉིནམ་ 14 གི་ནང་འཐོན་ཚུགས། ཁ་གསལ་ <a href=\"/dz/terms#fees\">KIFF གི་ཆ་རྐྱེན། §8</a> ནང་ཡོད།</p></section><section id=\"liability\"><h2>7. འགན་འཁུར།</h2><p>tafs འདི་ KIFF གི་ཆ་རྐྱེན་ནང་གི་ཁུངས་སྐྱེལ་ (§10) ལས་གཞན་ \"ཡོད་པ་བཟུམ་སྦེ་\" དང་ \"འཐོབ་པ་བཟུམ་སྦེ་\" བྱིནམ་ཨིན། ཁྲིམས་ཀྱིས་གནང་མི་ཚད་ཀྱི་ནང་ ཕྱོགས་གཉིས་ཅིག་ཡང་ འགྲོ་ཁག་ཡང་ན་ལས་འབྲས་ཀྱི་གནོད་པ་གི་དོན་ལུ་འགན་མི་འཁུར། ཕྱོགས་རེ་རེའི་བསྡོམས་འགན་འདི་ <a href=\"/dz/terms#liability\">KIFF གི་ཆ་རྐྱེན། §12</a> གིས་སླབ་པ་བཟུམ་སྦེ་ཚད་བཀག་ཡོད། ཁྲིམས་ཀྱིས་ཚད་བཀག་ནི་ལུ་མ་གནང་མི་འགན་འཁུར་འདི་ཅི་ཡང་གིས་ཚད་མི་བཀག།</p></section><section id=\"termination\"><h2>8. མཇུག་བསྡུ།</h2><p>ཁྱོད་ཀྱིས་དུས་ཚོད་ག་ཅི་ལུ་ཡང་བཀག་ཚུགས། ཨེཔ་ནང་ རྩིས་ཐོ་ → <em>རྩིས་ཐོ་བསུབ</em> ནང་ཁྱོད་ཀྱི་རྩིས་ཐོ་བསུབ། ཧེ་མར་ རྩིས་ཐོ་ → ངའི་གྲོས་ཚོགས་ཚུ་ཕྱིར་འདྲེན་འབད་ ལས་ཁྱོད་ཀྱི་གྲོས་ཚོགས་ཚུ་ཕྱིར་འདྲེན་འབད། ང་བཅས་ཀྱིས་ཁྱོད་ཀྱི་ལག་ལེན་འདི་ཉིནམ་སུམ་ཅུའི་ནང་ཁ་སྒྲིག་མ་འབད་མི་འགལ་བ་ཚབས་ཅན་ཅིག་གི་དོན་ལུ་ བརྡ་བསྐུལ་ལས་ཤུལ་ལུ་ ཡང་ན་ལག་ལེན་འཐབ་ཆོག་པའི་འགལ་བ་ཅིག་གི་དོན་ལུ་འཕྲལ་དུ་མཇུག་བསྡུ་ཚུགས། ཁྱོད་ཀྱིས་གཡོག་འདྲེན་འབད་ནི་དང་ཁྱོད་ཀྱི་གནས་ཚུལ་ལག་འཁྱེར་འགྱོ་ནིའི་དབང་ཚད་ཚུ་ <a href=\"/dz/terms#term\">KIFF གི་ཆ་རྐྱེན། §9</a> ནང་ཡོད།</p></section><section id=\"governing-law\"><h2>9. འགྱུར་བ་དང་ཁྲིམས་འཇུག་པ།</h2><p>KIFF གི་ཆ་རྐྱེན་ཚུ་གིས་རང་གི་དོན་ལུ་སླབ་མི་བཟུམ་སྦེ་ (§16) ང་བཅས་ཀྱིས་ཆ་རྐྱེན་འདི་ཚུ་བསྒྱུར་ཨིན། དེ་ཚུ་ཨེསྟོ་ནི་ཡ་རྒྱལ་ཁབ་ཀྱི་ཁྲིམས་ཀྱིས་འཛིན་སྐྱོང་འབད་ཡོདཔ་དང་ རྩོད་གཞི་ཚུ་ Tallinn ནང་གི་ Harju རྫོང་ཁག་ཁྲིམས་ཁང་ལུ་འགྱོཝ་ཨིན། ཁྱོད་ EU ཚོགས་མི་རྒྱལ་ཁབ་གཞན་ཅིག་ནང་ཉོ་མི་ཅིག་ཨིན་པ་ཅིན་ ཁྱོད་ཀྱི་རང་རྒྱལ་ཁབ་ཀྱི་ངེས་པའི་ཉོ་མི་སྲུང་སྐྱོབ་ཀྱི་སྲོལ་ལུགས་ཚུ་ད་རུང་འཇུག་འོང་།</p></section><section id=\"contact\"><h2>10. འབྲེལ་བ།</h2><p>ཆད་ཁྲིམས་ཀྱི་དྲི་བ། <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. ཨེཔ་གི་རོགས་རམ། <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. སྒེར་གསང་། <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>། དང་ tafs གིས་སྒེར་གྱི་གནས་ཚུལ་ག་དེ་སྦེ་འཕྲོད་ཐངས་འདི་ <a href=\"/dz/tafs/privacy\">tafs གི་སྒེར་གསང་སྲིད་བྱུས།</a> ནང་ཡོད།</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " གི་ Solo Max འདི་ ཀེ་རེ་ཌིཊ་ཧེ་མ་ལས་མངམ་ཅན་གྱི་ Solo ཨིན་ཏེ་ ལམ་ལུགས་གཅིག་གིས་ཚོང་འབདཝ་ཨིན། དེ་ཚུ་ kiff.dev ནང་ཡང་ བཙོངམ་ཨིན། དེ་ཁར་ KIFF གིས་ VAT བསྡོམས་ཏེ་ འཐུས་བཀལཝ་ཨིན། དེ་ཚུ་གི་བར་ན་ བསྒྱུར་བཅོས་འདི་ གཅིག་ཆ་མེད་གཏང་སྟེ་ གཞན་གདམ་ཁ་རྐྱབ་ཐོག་ལས་ འབདཝ་ཨིན། ཟླ་བའི་ནང་ཚུད་པའི་ཀེ་རེ་ཌིཊ་ཚུ་ ཟླ་མཇུག་ལུ་རྫོགསཔ་ཨིན། ཐུམ་སྒྲིལ་ཚུ་ནམ་ཡང་མི་རྫོགས། Solo དང་ཀེ་རེ་ཌིཊ་ཚོགས་པ་ཚུ་ kiff.dev ནང་ཡང་ཚོང་འབདཝ་ཨིན། དེ་ནང་ KIFF གིས་ VAT བསྡོམས་དེ་ཁྲལ་བསྡུ།</p><p>ཚོད་ལྟ་ཆ་རྐྱེན་མེད། ཨེཔ་ནང་ཉོ་མི་ Solo འདི་དངུལ་སྤྲོད་ཐངས། བསྐྱར་གསོ་དང་དངུལ་ལོག་སྤྲོད་ཐངས་ཀྱི་སྐོར་ལས་ཚོང་ཁང་དེའི་ཆ་རྐྱེན་གྱི་འོག་ལུ་ ཁྱོད་ཀྱི་ Apple ཡང་ན་ Google Play ཞིབ་འཇུག་ནང་འཛིན་སྐྱོང་དང་ཆ་མེད་བཟོཝ་ཨིན། འཆར་གཞི་འདི་ཁྱོད་ཀྱིས་སྤྲོད་མི་དུས་ཡུན་རྫོགས་ཚུན་འབད་འགྱོཝ་ཨིན། ཁྱོད་ EU ཡང་ན་ ཀོ་རི་ཡ་ རི་པབ་ལིཀ་ནང་ཉོ་མི་ཅིག་ཨིན་པ་ཅིན་ ཉོ་ཚོང་འབད་ཞིནམ་ལས་ཉིནམ་ 14 གི་ནང་འཐོན་ཚུགས། kiff.dev ནང་ཉོ་ཡོད་པའི་ཀེ་རེ་ཌིཊ་ཚོགས་པ་ཅིག་ ཉོ་ཞིནམ་ལས་ཉིནམ་ 14 གི་ནང་ཞུ་བ་འབད་བ་ཅིན་ ལྷག་མི་ཀེ་རེ་ཌིཊ་གི་དོན་ལུ་དངུལ་ལོག་སྤྲོདཔ་ཨིན། ལག་ལེན་འཐབ་ཚར་མི་ཀེ་རེ་ཌིཊ་ཚུ་གི་དངུལ་ལོག་མི་སྤྲོད། ཁ་གསལ་ <a href=\"/dz/terms#fees\">KIFF གི་ཆ་རྐྱེན། §8</a> ནང་ཡོད།</p></section><section id=\"liability\"><h2>7. འགན་འཁུར།</h2><p>tafs འདི་ KIFF གི་ཆ་རྐྱེན་ནང་གི་ཁུངས་སྐྱེལ་ (§10) ལས་གཞན་ \"ཡོད་པ་བཟུམ་སྦེ་\" དང་ \"འཐོབ་པ་བཟུམ་སྦེ་\" བྱིནམ་ཨིན། ཁྲིམས་ཀྱིས་གནང་མི་ཚད་ཀྱི་ནང་ ཕྱོགས་གཉིས་ཅིག་ཡང་ འགྲོ་ཁག་ཡང་ན་ལས་འབྲས་ཀྱི་གནོད་པ་གི་དོན་ལུ་འགན་མི་འཁུར། ཕྱོགས་རེ་རེའི་བསྡོམས་འགན་འདི་ <a href=\"/dz/terms#liability\">KIFF གི་ཆ་རྐྱེན། §12</a> གིས་སླབ་པ་བཟུམ་སྦེ་ཚད་བཀག་ཡོད། ཁྲིམས་ཀྱིས་ཚད་བཀག་ནི་ལུ་མ་གནང་མི་འགན་འཁུར་འདི་ཅི་ཡང་གིས་ཚད་མི་བཀག།</p></section><section id=\"termination\"><h2>8. མཇུག་བསྡུ།</h2><p>ཁྱོད་ཀྱིས་དུས་ཚོད་ག་ཅི་ལུ་ཡང་བཀག་ཚུགས། ཨེཔ་ནང་ རྩིས་ཐོ་ → <em>རྩིས་ཐོ་བསུབ</em> ནང་ཁྱོད་ཀྱི་རྩིས་ཐོ་བསུབ། ཧེ་མར་ རྩིས་ཐོ་ → ངའི་གྲོས་ཚོགས་ཚུ་ཕྱིར་འདྲེན་འབད་ ལས་ཁྱོད་ཀྱི་གྲོས་ཚོགས་ཚུ་ཕྱིར་འདྲེན་འབད། ང་བཅས་ཀྱིས་ཁྱོད་ཀྱི་ལག་ལེན་འདི་ཉིནམ་སུམ་ཅུའི་ནང་ཁ་སྒྲིག་མ་འབད་མི་འགལ་བ་ཚབས་ཅན་ཅིག་གི་དོན་ལུ་ བརྡ་བསྐུལ་ལས་ཤུལ་ལུ་ ཡང་ན་ལག་ལེན་འཐབ་ཆོག་པའི་འགལ་བ་ཅིག་གི་དོན་ལུ་འཕྲལ་དུ་མཇུག་བསྡུ་ཚུགས། ཁྱོད་ཀྱིས་གཡོག་འདྲེན་འབད་ནི་དང་ཁྱོད་ཀྱི་གནས་ཚུལ་ལག་འཁྱེར་འགྱོ་ནིའི་དབང་ཚད་ཚུ་ <a href=\"/dz/terms#term\">KIFF གི་ཆ་རྐྱེན། §9</a> ནང་ཡོད།</p></section><section id=\"governing-law\"><h2>9. འགྱུར་བ་དང་ཁྲིམས་འཇུག་པ།</h2><p>KIFF གི་ཆ་རྐྱེན་ཚུ་གིས་རང་གི་དོན་ལུ་སླབ་མི་བཟུམ་སྦེ་ (§16) ང་བཅས་ཀྱིས་ཆ་རྐྱེན་འདི་ཚུ་བསྒྱུར་ཨིན། དེ་ཚུ་ཨེསྟོ་ནི་ཡ་རྒྱལ་ཁབ་ཀྱི་ཁྲིམས་ཀྱིས་འཛིན་སྐྱོང་འབད་ཡོདཔ་དང་ རྩོད་གཞི་ཚུ་ Tallinn ནང་གི་ Harju རྫོང་ཁག་ཁྲིམས་ཁང་ལུ་འགྱོཝ་ཨིན། ཁྱོད་ EU ཚོགས་མི་རྒྱལ་ཁབ་གཞན་ཅིག་ནང་ཉོ་མི་ཅིག་ཨིན་པ་ཅིན་ ཁྱོད་ཀྱི་རང་རྒྱལ་ཁབ་ཀྱི་ངེས་པའི་ཉོ་མི་སྲུང་སྐྱོབ་ཀྱི་སྲོལ་ལུགས་ཚུ་ད་རུང་འཇུག་འོང་།</p></section><section id=\"contact\"><h2>10. འབྲེལ་བ།</h2><p>ཆད་ཁྲིམས་ཀྱི་དྲི་བ། <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. ཨེཔ་གི་རོགས་རམ། <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. སྒེར་གསང་། <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>། དང་ tafs གིས་སྒེར་གྱི་གནས་ཚུལ་ག་དེ་སྦེ་འཕྲོད་ཐངས་འདི་ <a href=\"/dz/tafs/privacy\">tafs གི་སྒེར་གསང་སྲིད་བྱུས།</a> ནང་ཡོད།</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

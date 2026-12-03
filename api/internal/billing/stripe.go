@@ -289,6 +289,7 @@ func (s *Stripe) CreateCheckout(ctx context.Context, c Checkout) (string, error)
 	form.Set("automatic_tax[enabled]", "true")
 	form.Set("tax_id_collection[enabled]", "true")
 	form.Set("billing_address_collection", "required")
+	noticeBeforePayment(form)
 	form.Set("payment_method_collection", "always")
 	form.Set("success_url", c.SuccessURL)
 	form.Set("cancel_url", c.CancelURL)
@@ -325,6 +326,22 @@ func WebPlanPrice(plan string) (string, bool) {
 		return PriceSoloMonthly, true
 	}
 	return TierPrice(plan)
+}
+
+// JapanNotice is the line every checkout shows on Stripe's own page, above
+// its pay button: the Terms the buyer accepts by paying, and Japan's seller
+// notice, which its law asks a buyer to be able to read on the screen where
+// they decide, both linked. Every web sale goes through Stripe's page,
+// including a checkout an app opens directly, so it's shown there and not
+// only on kiff.dev's pages. One line in English for every buyer: the session
+// sets no locale, so Stripe shows its own words in the browser's language.
+// The Japanese title links the notice in Japanese.
+const JapanNotice = "By paying you accept KIFF's [Terms](https://kiff.dev/terms). " +
+	"Japan: [seller notice](https://kiff.dev/legal/japan) · [特定商取引法に基づく表記](https://kiff.dev/legal/japan/ja)."
+
+// noticeBeforePayment puts JapanNotice on a checkout's page.
+func noticeBeforePayment(form url.Values) {
+	form.Set("custom_text[submit][message]", JapanNotice)
 }
 
 // TierPrice is the lookup key of the Solo tier sold on the web as plan
@@ -383,6 +400,7 @@ func (s *Stripe) CreatePackCheckout(ctx context.Context, c PackCheckout) (string
 	form.Set("automatic_tax[enabled]", "true")
 	form.Set("tax_id_collection[enabled]", "true")
 	form.Set("billing_address_collection", "required")
+	noticeBeforePayment(form)
 	form.Set("success_url", c.SuccessURL)
 	form.Set("cancel_url", c.CancelURL)
 	if c.CustomerID != "" {

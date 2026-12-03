@@ -34,7 +34,7 @@ func TestPricing(t *testing.T) {
 		// The plans in a few lines: two phone screens.
 		`id="plans"`,
 		"One account covers the tafs app and your own agents. A credit pays for the AI a run uses. No free plan, no trial.",
-		"Solo", "€12.49", "a month, VAT included. 500 credits a month, then packs. In the tafs app.",
+		"Solo", "€12.49", "a month, VAT included. 500 credits a month, then packs. In the tafs app or on kiff.dev.",
 		"Company", "€10.50", "a seat a month, plus VAT. 500 credits a seat, pooled, then €0.01 a credit up to a limit you set. On kiff.dev.",
 		"Committed volume on an order form.", "Talk to Gabriel",
 		// /on-rails lives here now.
