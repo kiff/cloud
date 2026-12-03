@@ -15,6 +15,7 @@ import (
 	"github.com/kiff/cloud/api/internal/membership"
 	"github.com/kiff/cloud/api/internal/meter"
 	"github.com/kiff/cloud/api/internal/packs"
+	"github.com/kiff/cloud/api/internal/switches"
 	"github.com/kiff/cloud/api/internal/tenant"
 )
 
@@ -94,8 +95,11 @@ type creditsRig struct {
 	id      string
 	now     time.Time
 	// unsold are the sold.<item>.web switches that are off; every other
-	// one reads on.
-	unsold map[string]bool
+	// one reads on. switches, when set, reads them instead.
+	unsold   map[string]bool
+	switches *switches.Reader
+	// tiersOn is the solo_tiers switch; off unless a test turns it on.
+	tiersOn bool
 }
 
 // newCreditsRig is an account on Solo.
@@ -123,8 +127,15 @@ func newCreditsRigOn(t *testing.T, meta map[string]any) *creditsRig {
 	}
 	NewCreditsHandler(r.tenants, r.ledger, slog.Default()).WithClock(func() time.Time { return r.now }).WithAgentNames(names).
 		WithCreditPacks(r.packs).WithCatalog(catalog).WithRequests(r.packs, r.alerts).
-		WithWebPrices(billing.TierPrices{"price_solo": tenant.TierSolo}, billing.PackPrices{"price_c_web": "c-web"}).
-		WithSold(func(_ context.Context, name string) bool { return !r.unsold[name] }).Register(r.mux)
+		WithWebPrices(billing.TierPrices{"price_solo": tenant.TierSolo, "price_plus": tenant.TierPlus, "price_max": tenant.TierMax},
+			billing.PackPrices{"price_c_web": "c-web"}).
+		WithTiers(func(context.Context) bool { return r.tiersOn }).
+		WithSold(func(ctx context.Context, name string) bool {
+			if r.switches != nil {
+				return r.switches.On(ctx, name)
+			}
+			return !r.unsold[name]
+		}).Register(r.mux)
 	return r
 }
 
