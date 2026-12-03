@@ -47,7 +47,7 @@ func tabsFixture(t *testing.T, role string) (http.Handler, *http.Cookie, *apicli
 		}
 	}))
 	t.Cleanup(api.Close)
-	client, _ := apiclient.NewSessionAware(api.URL, 0)
+	client, _ := apiclient.NewSessionAwareWithTransport(api.URL, 0, api.Client().Transport)
 	mgr := newTestSessionManager(t)
 	dash := handlers.NewDashboardHandler(client, mgr, handlers.StaticBearerSource(), nil)
 	mux := http.NewServeMux()

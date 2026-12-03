@@ -282,7 +282,7 @@ func (h *MandatesHandler) counted(r *http.Request, tenantID string, profiles map
 			continue
 		}
 		lines := []string{}
-		words, _ := profile.RenderVersion(p, profile.WordsVersion2)
+		words, _ := profile.RenderVersion(p, profile.WordsVersion2, "")
 		for _, l := range words.Lines {
 			if l.Op == action || l.Op == "" {
 				lines = append(lines, l.Text)

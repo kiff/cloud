@@ -25,7 +25,12 @@ var WordsVersions = []string{WordsVersion, WordsVersion2}
 // Words is what the owner reads and approves for a profile. The apps
 // show each line's text as it is, in order; KIFF renders it, never Coach.
 type Words struct {
-	V     string `json:"v"`
+	V string `json:"v"`
+	// Lang is the language the lines are in, when it isn't English: inside
+	// the words, so their digest covers it and words signed in one language
+	// never check as another's. English has none, so English words (and
+	// their digests) are byte for byte what they were before languages.
+	Lang  string `json:"lang,omitempty"`
 	Lines []Line `json:"lines"`
 }
 
@@ -55,124 +60,158 @@ const (
 // confirms on a profile no test call proved.
 const ProbationCalls = 3
 
-// Render returns the words for a valid profile, in kiff.words.v1.
+// Render returns the words for a valid profile, in kiff.words.v1, in English.
 func Render(p Profile) Words { return render(p, WordsVersion) }
 
+// English is the language words are in when none is named.
+const English = "en"
+
+// WordsLang is lang as the words name it: "" for English (named "" or "en"),
+// else lang itself when KIFF renders words in it; ok is false for a language
+// it doesn't, which is refused, never rendered in English instead.
+func WordsLang(lang string) (string, bool) {
+	if lang == "" || lang == English {
+		return "", true
+	}
+	if _, ok := phrases[lang]; ok {
+		return lang, true
+	}
+	return "", false
+}
+
 // RenderVersion returns the words for a valid profile in version v, one of
-// WordsVersions; ok is false for any other.
-func RenderVersion(p Profile, v string) (w Words, ok bool) {
+// WordsVersions, and in lang ("" or "en" for English, else a language
+// WordsLang knows); ok is false for any other version or language.
+func RenderVersion(p Profile, v, lang string) (w Words, ok bool) {
+	l, ok := WordsLang(lang)
+	if !ok {
+		return Words{}, false
+	}
 	for _, known := range WordsVersions {
 		if v == known {
-			return render(p, v), true
+			return renderLang(p, v, l), true
 		}
 	}
 	return Words{}, false
 }
 
-func render(p Profile, version string) Words {
+func render(p Profile, version string) Words { return renderLang(p, version, "") }
+
+// renderLang is the words in version and lang, as WordsLang names it ("" is
+// English). Every line is one of lang's Phrases, formatted with the profile's
+// own values: titles, vendor, nouns and currency codes as the profile writes them.
+func renderLang(p Profile, version, lang string) Words {
+	ph := phrases[English]
+	if lang != "" {
+		ph = phrases[lang]
+	}
 	v2 := version == WordsVersion2
-	w := Words{V: version}
-	add := func(op, kind, text string) { w.Lines = append(w.Lines, Line{Op: op, Kind: kind, Text: text}) }
+	w := Words{V: version, Lang: lang}
+	add := func(op, kind, format string, args ...any) {
+		w.Lines = append(w.Lines, Line{Op: op, Kind: kind, Text: fmt.Sprintf(format, args...)})
+	}
 	v := p.Vendor
 	for _, o := range p.Operations {
 		t := o.Title
 		switch {
 		case o.Kind == "read":
-			add(o.Tool, KindDoes, t+": reads from "+v+", changes nothing.")
+			add(o.Tool, KindDoes, ph.Reads, t, v)
 		case o.Effect == EffectDraft:
-			add(o.Tool, KindDoes, t+": makes a draft in "+v+". Nothing leaves until it's approved.")
+			add(o.Tool, KindDoes, ph.Drafts, t, v)
 		case o.Effect == EffectSends:
-			add(o.Tool, KindDoes, t+": sends a message through "+v+".")
+			add(o.Tool, KindDoes, ph.Sends, t, v)
 		case o.Effect == EffectWrites:
-			add(o.Tool, KindDoes, t+": writes in "+v+".")
+			add(o.Tool, KindDoes, ph.Writes, t, v)
 		case o.Effect == EffectRecordsMoney:
-			add(o.Tool, KindDoes, t+": records money in "+v+". It doesn't pay out or charge.")
+			add(o.Tool, KindDoes, ph.RecordsMoney, t, v)
 		case o.Effect == EffectMovesMoney:
-			add(o.Tool, KindDoes, t+": moves money through "+v+". It pays out or charges.")
+			add(o.Tool, KindDoes, ph.MovesMoney, t, v)
 		case o.Effect == EffectOpensPages:
-			add(o.Tool, KindDoes, t+": opens pages on "+v+".")
+			add(o.Tool, KindDoes, ph.OpensPages, t, v)
 		}
 		if o.Shape == "batch" {
-			add(o.Tool, KindDoes, t+": can act on several at once.")
+			add(o.Tool, KindDoes, ph.Batch, t)
 		}
 		if o.Kind == "write" && o.AskEachCall {
-			add(o.Tool, KindDoes, t+": every call waits for your approval, whatever a Card allows.")
+			add(o.Tool, KindDoes, ph.AskEachCall, t)
 		}
 		if r := o.Resource; r != nil {
 			switch {
 			case r.ReachesOutside() && o.Effect == EffectDraft:
-				add(o.Tool, KindOutside, t+": its drafts can reach people outside your company once sent.")
+				add(o.Tool, KindOutside, ph.DraftsOutside, t)
 			case r.ReachesOutside():
-				add(o.Tool, KindOutside, t+": can reach people outside your company.")
+				add(o.Tool, KindOutside, ph.Outside, t)
 			}
 		}
 		if o.Kind != "write" {
 			continue
 		}
 		if r := o.Resource; r != nil {
-			add(o.Tool, KindScope, t+`: a Card's "Only for" can name which `+r.Noun+" it acts on.")
+			add(o.Tool, KindScope, ph.Scope, t, r.Noun)
 		}
 		if a := o.Amount; a != nil {
-			add(o.Tool, KindCounts, t+": "+counted(*a, v))
+			if a.From == "checkout_block" {
+				add(o.Tool, KindCounts, ph.CountsFromCheckout, t, a.Unit)
+			} else {
+				add(o.Tool, KindCounts, ph.Counts, t, counted(ph, *a, v))
+			}
 		}
 		if vr := o.VerifyRead; vr != nil {
 			if vr.AmountPath != "" {
-				add(o.Tool, KindChecks, t+": after each call, KIFF reads it back from "+v+" to check the amount.")
+				add(o.Tool, KindChecks, ph.ChecksAmount, t, v)
 			} else {
-				add(o.Tool, KindChecks, t+": after each call, KIFF reads it back from "+v+" to check it took effect.")
+				add(o.Tool, KindChecks, ph.ChecksEffect, t, v)
 			}
 		} else if o.Money() && (o.Amount == nil || o.Amount.From != "checkout_block") {
-			add(o.Tool, KindMissing, t+": "+v+" doesn't say back what it used, so KIFF counts what the taf asked for.")
+			add(o.Tool, KindMissing, ph.NotSaidBack, t, v)
 		}
 		if s := o.StatusRead; v2 && (s == nil || s.None != "") {
 			// The owner's part, said as the owner's: only where money is.
 			if o.Money() {
-				add(o.Tool, KindMissing, t+": if "+v+"'s answer is lost, you confirm whether it went through; until then it stays counted.")
+				add(o.Tool, KindMissing, ph.LostYouConfirm, t, v)
 			}
 		} else if s == nil || s.None != "" {
 			if o.Money() {
-				add(o.Tool, KindMissing, t+": if an answer is lost, KIFF can't check whether it happened, so it stays counted until you say.")
+				add(o.Tool, KindMissing, ph.LostUntilYouSay, t)
 			} else {
-				add(o.Tool, KindMissing, t+": if an answer is lost, KIFF can't check whether it happened, so it stays counted.")
+				add(o.Tool, KindMissing, ph.Lost, t)
 			}
 		}
 		if n := o.NoEffect; n != nil {
-			add(o.Tool, KindNoEffect, t+": when "+v+" refuses it with "+statuses(n.Statuses)+", the Card gets that room back. "+v+"'s docs say nothing happened then.")
+			add(o.Tool, KindNoEffect, ph.NoEffect, t, v, statuses(ph, n.Statuses))
 		}
 		if o.Money() && !p.TestProven {
-			add(o.Tool, KindProbation, t+": not tried with a test account, so you confirm its first "+strconv.Itoa(ProbationCalls)+" outcomes.")
+			add(o.Tool, KindProbation, ph.Probation, t, ProbationCalls)
 		}
 	}
 	if p.Pin.Kind == "none" && !v2 {
-		what := "API"
 		if p.Transport == "mcp" {
-			what = "server"
+			add("", KindUnpinned, ph.UnpinnedServer, v)
+		} else {
+			add("", KindUnpinned, ph.UnpinnedAPI, v)
 		}
-		add("", KindUnpinned, v+"'s "+what+" isn't pinned to a version, so KIFF checks it daily.")
 	}
 	return w
 }
 
-func counted(a Amount, vendor string) string {
-	if a.From == "checkout_block" {
-		return "counted in " + a.Unit + ", from the connection server's signed read of its checkout."
-	}
-	in := "in " + a.Unit
+// counted is how an amount (other than a checkout's) is counted, in ph's
+// words: its currency, where the amount is read from, and how.
+func counted(ph Phrases, a Amount, vendor string) string {
+	s := fmt.Sprintf(ph.CountedIn, a.Unit)
 	if a.UnitRead != nil {
-		in = "in the currency " + vendor + " reports"
+		s = fmt.Sprintf(ph.CountedInVendorCurrency, vendor)
 	}
-	s := "counted " + in
 	if a.From == "read" {
-		s += ", from what " + vendor + " says the amount is"
+		s += fmt.Sprintf(ph.FromRead, vendor)
 	}
 	if a.Format == "decimal_string" {
-		s += fmt.Sprintf(", read as a decimal with up to %d places", a.Scale)
+		s += fmt.Sprintf(ph.Decimal, a.Scale)
 	}
-	return s + "."
+	return s + ph.CountedEnd
 }
 
-// statuses writes 402 or 404, or 400, 402 or 404.
-func statuses(ss []int) string {
+// statuses writes 402 or 404, or 400, 402 or 404, with ph's word for "or".
+func statuses(ph Phrases, ss []int) string {
 	parts := make([]string, len(ss))
 	for i, s := range ss {
 		parts[i] = strconv.Itoa(s)
@@ -180,7 +219,7 @@ func statuses(ss []int) string {
 	if len(parts) == 1 {
 		return parts[0]
 	}
-	return strings.Join(parts[:len(parts)-1], ", ") + " or " + parts[len(parts)-1]
+	return strings.Join(parts[:len(parts)-1], ", ") + ph.Or + parts[len(parts)-1]
 }
 
 // WordsDigest is the hex SHA-256 of the words' RFC 8785 (JCS) form: the

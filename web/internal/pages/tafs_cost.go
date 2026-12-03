@@ -13,6 +13,11 @@ import (
 const (
 	TafsSoloCents   = 1249
 	TafsSoloCredits = 500
+	// Solo Plus and Solo Max: Solo with more credits (kiff/cloud#291).
+	TafsSoloPlusCents   = 4900
+	TafsSoloPlusCredits = 3000
+	TafsSoloMaxCents    = 14900
+	TafsSoloMaxCredits  = 12000
 )
 
 // TafsPackCents is each pack of credits' price, by its credits.

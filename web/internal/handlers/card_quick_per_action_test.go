@@ -53,7 +53,7 @@ func quickReissueKeeps(t *testing.T, grants []apiclient.MandateGrant) {
 		}
 	}))
 	defer srv.Close()
-	api, err := apiclient.NewSessionAware(srv.URL, 0)
+	api, err := apiclient.NewSessionAwareWithTransport(srv.URL, 0, srv.Client().Transport)
 	if err != nil {
 		t.Fatal(err)
 	}

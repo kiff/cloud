@@ -1,0 +1,59 @@
+{
+  "profile_sha256": "4cec26e8658bc9f09e0c975357d2f4f05d406ee583043cc6d2d3886cef8d7b89",
+  "words": {
+    "v": "kiff.words.v1",
+    "lang": "de",
+    "lines": [
+      {
+        "op": "browse_open",
+        "kind": "does",
+        "text": "Open a page: liest aus shop.example, ändert nichts."
+      },
+      {
+        "op": "browse_checkout",
+        "kind": "does",
+        "text": "Read a checkout: liest aus shop.example, ändert nichts."
+      },
+      {
+        "op": "browse_pay",
+        "kind": "does",
+        "text": "Pay a checkout: bewegt Geld über shop.example. Es zahlt aus oder belastet."
+      },
+      {
+        "op": "browse_pay",
+        "kind": "does",
+        "text": "Pay a checkout: jeder Aufruf wartet auf deine Genehmigung, egal was eine Card erlaubt."
+      },
+      {
+        "op": "browse_pay",
+        "kind": "scope",
+        "text": "Pay a checkout: „Nur für“ in einer Card kann benennen, worauf es wirkt (page)."
+      },
+      {
+        "op": "browse_pay",
+        "kind": "counts",
+        "text": "Pay a checkout: gezählt in EUR, nach dem Betrag, den shop.example angibt, gelesen als Dezimalzahl mit bis zu 2 Nachkommastellen."
+      },
+      {
+        "op": "browse_pay",
+        "kind": "missing",
+        "text": "Pay a checkout: shop.example meldet nicht zurück, was es verbraucht hat, also zählt KIFF, was der taf angefragt hat."
+      },
+      {
+        "op": "browse_pay",
+        "kind": "missing",
+        "text": "Pay a checkout: geht eine Antwort verloren, kann KIFF nicht prüfen, ob es geschah, also bleibt es gezählt, bis du es sagst."
+      },
+      {
+        "op": "browse_pay",
+        "kind": "probation",
+        "text": "Pay a checkout: nicht mit einem Testkonto ausprobiert, also bestätigst du seine ersten 3 Ergebnisse."
+      },
+      {
+        "kind": "unpinned",
+        "text": "Der Server von shop.example ist nicht auf eine Version festgelegt, daher prüft KIFF ihn täglich."
+      }
+    ]
+  },
+  "words_sha256": "e725a237d427719fd6e00d3b025192143a977bc24cf6ab18f9b991c5442cbdbc"
+}

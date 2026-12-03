@@ -1,0 +1,45 @@
+{
+  "profile_sha256": "ca81de5f3ea9895fd9d4b993e7d6ccd311dd55e2898ad96c5ba84a8ed6ac728a",
+  "words": {
+    "v": "kiff.words.v2",
+    "lang": "fr",
+    "lines": [
+      {
+        "op": "get_payment_intent",
+        "kind": "does",
+        "text": "Look up a payment : lit depuis Stripe, ne modifie rien."
+      },
+      {
+        "op": "list_refunds",
+        "kind": "does",
+        "text": "List a payment's refunds : lit depuis Stripe, ne modifie rien."
+      },
+      {
+        "op": "create_refund",
+        "kind": "does",
+        "text": "Refund a payment : fait circuler de l'argent via Stripe. Verse ou débite."
+      },
+      {
+        "op": "create_refund",
+        "kind": "scope",
+        "text": "Refund a payment : le « Uniquement pour » d'une Card peut nommer ce sur quoi il agit (payment)."
+      },
+      {
+        "op": "create_refund",
+        "kind": "counts",
+        "text": "Refund a payment : compté dans la devise indiquée par Stripe."
+      },
+      {
+        "op": "create_refund",
+        "kind": "checks",
+        "text": "Refund a payment : après chaque appel, KIFF relit Stripe pour vérifier le montant."
+      },
+      {
+        "op": "create_refund",
+        "kind": "no_effect",
+        "text": "Refund a payment : quand Stripe le refuse avec 400, 402 ou 404, la Card récupère cette marge. D'après la documentation de Stripe, rien ne s'est alors passé."
+      }
+    ]
+  },
+  "words_sha256": "4b3f90d41fb21df54484f7f682953fa0e1256285036d57ce52fa7ba8edaa7fc7"
+}

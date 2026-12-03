@@ -1,0 +1,45 @@
+{
+  "profile_sha256": "ca81de5f3ea9895fd9d4b993e7d6ccd311dd55e2898ad96c5ba84a8ed6ac728a",
+  "words": {
+    "v": "kiff.words.v1",
+    "lang": "de",
+    "lines": [
+      {
+        "op": "get_payment_intent",
+        "kind": "does",
+        "text": "Look up a payment: liest aus Stripe, ändert nichts."
+      },
+      {
+        "op": "list_refunds",
+        "kind": "does",
+        "text": "List a payment's refunds: liest aus Stripe, ändert nichts."
+      },
+      {
+        "op": "create_refund",
+        "kind": "does",
+        "text": "Refund a payment: bewegt Geld über Stripe. Es zahlt aus oder belastet."
+      },
+      {
+        "op": "create_refund",
+        "kind": "scope",
+        "text": "Refund a payment: „Nur für“ in einer Card kann benennen, worauf es wirkt (payment)."
+      },
+      {
+        "op": "create_refund",
+        "kind": "counts",
+        "text": "Refund a payment: gezählt in der Währung, die Stripe meldet."
+      },
+      {
+        "op": "create_refund",
+        "kind": "checks",
+        "text": "Refund a payment: nach jedem Aufruf liest KIFF es aus Stripe zurück, um den Betrag zu prüfen."
+      },
+      {
+        "op": "create_refund",
+        "kind": "no_effect",
+        "text": "Refund a payment: lehnt Stripe es mit 400, 402 oder 404 ab, bekommt die Card diesen Spielraum zurück. Laut der Dokumentation von Stripe ist dann nichts passiert."
+      }
+    ]
+  },
+  "words_sha256": "9b9ef06bd9c104de1e2742e99dd76d5e351574b6ea89ff9f22a0cc8a9db0cc99"
+}

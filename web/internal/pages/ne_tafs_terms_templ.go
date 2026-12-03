@@ -55,7 +55,7 @@ func TafsTermsNE() templ.Component {
 			var templ_7745c5c3_Var3 string
 			templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostNE.money(TafsSoloCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ne_tafs_terms.templ`, Line: 44, Col: 125}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ne_tafs_terms.templ`, Line: 44, Col: 125}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 			if templ_7745c5c3_Err != nil {
@@ -68,7 +68,7 @@ func TafsTermsNE() templ.Component {
 			var templ_7745c5c3_Var4 string
 			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostNE.number(TafsSoloCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ne_tafs_terms.templ`, Line: 44, Col: 212}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ne_tafs_terms.templ`, Line: 44, Col: 212}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 			if templ_7745c5c3_Err != nil {
@@ -81,13 +81,65 @@ func TafsTermsNE() templ.Component {
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostNE.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ne_tafs_terms.templ`, Line: 44, Col: 636}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ne_tafs_terms.templ`, Line: 44, Col: 636}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, " बाट सुरु हुन्छन्; तिनको म्याद सकिँदैन। Taf को हरेक रनले प्रयोग गरेको AI का लागि क्रेडिट खर्च गर्छ। Coach, र taf सेट गर्ने काम Coach को उचित प्रयोगभित्र समावेश छन्। यी यूरो क्षेत्रका मूल्य हुन्। अन्यत्र, App Store वा Google Play ले तपाईंको मुद्रामा मूल्य देखाउँछ, त्यस देशको नियमले चाहेअनुसार स्थानीय करसहित वा बिना, र त्यो नै तपाईंले तिर्ने मूल्य हो। हालका मूल्य <a href=\"/pricing\">मूल्य पृष्ठ</a> (अङ्ग्रेजीमा) मा छन्; tafs KIFF को Company योजनाको पनि हिस्सा हो।</p><p>कुनै परीक्षण छैन। एपमा किनिएको Solo तपाईंका Apple वा Google Play सदस्यताहरूमा व्यवस्थापन र रद्द गरिन्छ, भुक्तानी, नवीकरण र फिर्ताबारे त्यस स्टोरका सर्तअनुसार। योजना तपाईंले तिरेको अवधिको अन्त्यसम्म चल्छ। यदि तपाईं EU मा उपभोक्ता हुनुहुन्छ भने, खरिदको 14 दिनभित्र फिर्ता लिन सक्नुहुन्छ। विवरण <a href=\"/ne/terms#fees\">KIFF का सर्तहरू, §8</a> मा छन्।</p></section><section id=\"liability\"><h2>7. उत्तरदायित्व</h2><p>tafs KIFF का सर्तहरूका ग्यारेन्टी (§10) बाहेक \"जस्तो छ त्यस्तै\" र \"उपलब्ध भएअनुसार\" दिइन्छ। कानुनले अनुमति दिएसम्म, कुनै पक्ष अप्रत्यक्ष वा परिणामस्वरूप हानिको लागि उत्तरदायी हुँदैन, र प्रत्येक पक्षको कुल उत्तरदायित्व <a href=\"/ne/terms#liability\">KIFF का सर्तहरू, §12</a> ले भनेअनुसार सीमित छ। कानुनले सीमित गर्न नदिने उत्तरदायित्वलाई कुनै कुराले सीमित गर्दैन।</p></section><section id=\"termination\"><h2>8. समाप्ति</h2><p>तपाईं जुनसुकै बेला रोक्न सक्नुहुन्छ: एपमा आफ्नो खाता मेट्नुहोस्, खाता → <em>खाता मेट्नुहोस्</em> मा। पहिले आफ्ना च्याटहरू निर्यात गर्नुहोस्, खाता → मेरा च्याटहरू निर्यात गर्नुहोस् बाट। सूचनाको तीस दिनभित्र निराकरण नगरिएको भौतिक उल्लंघन, वा स्वीकार्य प्रयोगको उल्लंघनमा हामी तुरुन्तै तपाईंको प्रयोग समाप्त गर्न सक्छौं। छोड्ने र आफ्नो डेटा साथमा लैजाने तपाईंको अधिकार <a href=\"/ne/terms#term\">KIFF का सर्तहरू, §9</a> मा छन्।</p></section><section id=\"governing-law\"><h2>9. परिवर्तन र लागू हुने कानुन</h2><p>हामी यी सर्तहरू KIFF का सर्तहरूले आफ्नाका लागि भनेको तरिका (§16) ले परिवर्तन गर्छौं। तिनमा एस्टोनिया गणतन्त्रका कानुन लागू हुन्छन्, र विवाद तालिनको हार्जु काउन्टी अदालतमा जान्छन्। यदि तपाईं अर्को EU सदस्य राष्ट्रमा उपभोक्ता हुनुहुन्छ भने, तपाईंको गृह देशका अनिवार्य उपभोक्ता सुरक्षा नियमहरू अझै लागू हुन्छन्।</p></section><section id=\"contact\"><h2>10. सम्पर्क</h2><p>सम्झौताबारे प्रश्नहरू: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>। एपसम्बन्धी सहयोग: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>। गोपनीयता: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, र tafs ले व्यक्तिगत डेटा कसरी सम्हाल्छ भन्ने कुरा <a href=\"/ne/tafs/privacy\">tafs को गोपनीयता नीति</a> मा छ।</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, " बाट सुरु हुन्छन्; तिनको म्याद सकिँदैन। Taf को हरेक रनले प्रयोग गरेको AI का लागि क्रेडिट खर्च गर्छ। Coach, र taf सेट गर्ने काम Coach को उचित प्रयोगभित्र समावेश छन्। यी यूरो क्षेत्रका मूल्य हुन्। अन्यत्र, App Store वा Google Play ले तपाईंको मुद्रामा मूल्य देखाउँछ, त्यस देशको नियमले चाहेअनुसार स्थानीय करसहित वा बिना, र त्यो नै तपाईंले तिर्ने मूल्य हो। हालका मूल्य <a href=\"/pricing\">मूल्य पृष्ठ</a> (अङ्ग्रेजीमा) मा छन्; tafs KIFF को Company योजनाको पनि हिस्सा हो।</p><p>महिनाको ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var6 string
+			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostNE.number(TafsSoloPlusCredits))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ne_tafs_terms.templ`, Line: 45, Col: 69}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " क्रेडिटसहित महिनाको ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var7 string
+			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostNE.money(TafsSoloPlusCents))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ne_tafs_terms.templ`, Line: 45, Col: 165}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " को Solo Plus, र महिनाको ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var8 string
+			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostNE.number(TafsSoloMaxCredits))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ne_tafs_terms.templ`, Line: 45, Col: 251}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, " क्रेडिटसहित महिनाको ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var9 string
+			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostNE.money(TafsSoloMaxCents))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ne_tafs_terms.templ`, Line: 45, Col: 346}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " को Solo Max धेरै क्रेडिट भएका Solo हुन्, उही तरिकाले बेचिन्छन्। यी kiff.dev मा पनि बिक्छन्, जहाँ KIFF ले VAT सहित बिल गर्छ, र यिनीहरूबीच परिवर्तन एउटा रद्द गरेर अर्को छानेर गरिन्छ। कुनै महिनामा समावेश क्रेडिट महिनाको अन्त्यमा सकिन्छ; प्याकहरू कहिल्यै सकिँदैनन्। Solo र क्रेडिटका प्याक kiff.dev मा पनि बेचिन्छन्, जहाँ KIFF ले बिल गर्छ, VAT सहित।</p><p>कुनै परीक्षण छैन। एपमा किनिएको Solo तपाईंका Apple वा Google Play सदस्यताहरूमा व्यवस्थापन र रद्द गरिन्छ, भुक्तानी, नवीकरण र फिर्ताबारे त्यस स्टोरका सर्तअनुसार। योजना तपाईंले तिरेको अवधिको अन्त्यसम्म चल्छ। यदि तपाईं EU वा कोरिया गणतन्त्रमा उपभोक्ता हुनुहुन्छ भने, खरिदको 14 दिनभित्र फिर्ता लिन सक्नुहुन्छ। kiff.dev मा किनिएको क्रेडिट प्याकको रकम अनुरोधमा खरिदको 14 दिनभित्र बाँकी क्रेडिटका लागि फिर्ता गरिन्छ; पहिले नै प्रयोग भएका क्रेडिटको रकम फिर्ता हुँदैन। विवरण <a href=\"/ne/terms#fees\">KIFF का सर्तहरू, §8</a> मा छन्।</p></section><section id=\"liability\"><h2>7. उत्तरदायित्व</h2><p>tafs KIFF का सर्तहरूका ग्यारेन्टी (§10) बाहेक \"जस्तो छ त्यस्तै\" र \"उपलब्ध भएअनुसार\" दिइन्छ। कानुनले अनुमति दिएसम्म, कुनै पक्ष अप्रत्यक्ष वा परिणामस्वरूप हानिको लागि उत्तरदायी हुँदैन, र प्रत्येक पक्षको कुल उत्तरदायित्व <a href=\"/ne/terms#liability\">KIFF का सर्तहरू, §12</a> ले भनेअनुसार सीमित छ। कानुनले सीमित गर्न नदिने उत्तरदायित्वलाई कुनै कुराले सीमित गर्दैन।</p></section><section id=\"termination\"><h2>8. समाप्ति</h2><p>तपाईं जुनसुकै बेला रोक्न सक्नुहुन्छ: एपमा आफ्नो खाता मेट्नुहोस्, खाता → <em>खाता मेट्नुहोस्</em> मा। पहिले आफ्ना च्याटहरू निर्यात गर्नुहोस्, खाता → मेरा च्याटहरू निर्यात गर्नुहोस् बाट। सूचनाको तीस दिनभित्र निराकरण नगरिएको भौतिक उल्लंघन, वा स्वीकार्य प्रयोगको उल्लंघनमा हामी तुरुन्तै तपाईंको प्रयोग समाप्त गर्न सक्छौं। छोड्ने र आफ्नो डेटा साथमा लैजाने तपाईंको अधिकार <a href=\"/ne/terms#term\">KIFF का सर्तहरू, §9</a> मा छन्।</p></section><section id=\"governing-law\"><h2>9. परिवर्तन र लागू हुने कानुन</h2><p>हामी यी सर्तहरू KIFF का सर्तहरूले आफ्नाका लागि भनेको तरिका (§16) ले परिवर्तन गर्छौं। तिनमा एस्टोनिया गणतन्त्रका कानुन लागू हुन्छन्, र विवाद तालिनको हार्जु काउन्टी अदालतमा जान्छन्। यदि तपाईं अर्को EU सदस्य राष्ट्रमा उपभोक्ता हुनुहुन्छ भने, तपाईंको गृह देशका अनिवार्य उपभोक्ता सुरक्षा नियमहरू अझै लागू हुन्छन्।</p></section><section id=\"contact\"><h2>10. सम्पर्क</h2><p>सम्झौताबारे प्रश्नहरू: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>। एपसम्बन्धी सहयोग: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>। गोपनीयता: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, र tafs ले व्यक्तिगत डेटा कसरी सम्हाल्छ भन्ने कुरा <a href=\"/ne/tafs/privacy\">tafs को गोपनीयता नीति</a> मा छ।</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

@@ -314,10 +314,13 @@ func TestCatalog(t *testing.T) {
 	if p, _ := c.Pack("rayo"); p.Line() != "Rayo · 70 tasks" {
 		t.Fatalf("line: %q", p.Line())
 	}
-	// No pack is sold on kiff.dev: none has a Stripe price. Packs of tasks
-	// stay for the stores' late receipts and refunds of them.
+	// kiff.dev sells the three packs of credits the stores sell (one
+	// offering everywhere), by their Stripe lookup keys; never a pack of
+	// tasks (kept for the stores' late receipts and refunds of them) nor the
+	// First month pack, sold once per account in Google Play.
+	web := map[string]string{"credits-500": "kiff_credits_500", "credits-1500": "kiff_credits_1500", "credits-5000": "kiff_credits_5000"}
 	for _, p := range c.Packs {
-		if p.StripePrice != "" || p.GoogleProduct == "" {
+		if p.StripePrice != web[p.ID] || p.GoogleProduct == "" {
 			t.Fatalf("%s: %+v", p.ID, p)
 		}
 	}
@@ -331,8 +334,8 @@ func TestCatalog(t *testing.T) {
 		"not json":                              `{`,
 		"no apple id":                           `{"packs": [{"id": "a", "name": "A", "tasks": 1, "stripe_price": "s"}]}`,
 		"tasks and credits":                     `{"packs": [{"id": "a", "name": "A", "tasks": 1, "credits": 5, "stripe_price": "s", "apple_product": "p"}]}`,
-		// Packs of credits are sold in the app stores only.
-		"credits on stripe": `{"packs": [{"id": "a", "name": "A", "credits": 500, "stripe_price": "s", "apple_product": "p"}]}`,
+		// A pack sold once per account is a store's alone.
+		"once on stripe": `{"packs": [{"id": "a", "name": "A", "credits": 500, "once": true, "stripe_price": "s", "google_product": "g"}]}`,
 		// A product sold as a pack of tasks never becomes credits.
 		"apple's tasks as credits":  `{"packs": [{"id": "a", "name": "A", "credits": 500, "apple_product": "bot.tafs.pack.pico"}]}`,
 		"google's tasks as credits": `{"packs": [{"id": "a", "name": "A", "credits": 500, "apple_product": "p", "google_product": "bot.tafs.pack.maxi"}]}`,

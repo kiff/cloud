@@ -54,7 +54,7 @@ func TafsTermsNL() templ.Component {
 			var templ_7745c5c3_Var3 string
 			templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(tafsNL.Cost.money(TafsSoloCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `nl_tafs_terms.templ`, Line: 43, Col: 85}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_terms.templ`, Line: 43, Col: 85}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 			if templ_7745c5c3_Err != nil {
@@ -67,7 +67,7 @@ func TafsTermsNL() templ.Component {
 			var templ_7745c5c3_Var4 string
 			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(tafsNL.Cost.number(TafsSoloCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `nl_tafs_terms.templ`, Line: 43, Col: 155}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_terms.templ`, Line: 43, Col: 155}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 			if templ_7745c5c3_Err != nil {
@@ -80,13 +80,65 @@ func TafsTermsNL() templ.Component {
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsNL.Cost.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `nl_tafs_terms.templ`, Line: 43, Col: 423}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_terms.templ`, Line: 43, Col: 423}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "; ze verlopen niet. Elke run van een taf gebruikt credits voor de AI die het gebruikte. Coach en het instellen van tafs zijn inbegrepen binnen het redelijk gebruik van Coach. Dit zijn de prijzen in de eurozone. Elders tonen de App Store of Google Play de prijs in je eigen munt, met of zonder lokale belasting zoals de regels van je land voorschrijven, en dat is de prijs die je betaalt. De actuele prijzen staan op de <a href=\"/pricing\">prijspagina</a> (in het Engels); tafs is ook onderdeel van het Company-abonnement van KIFF.</p><p>Er is geen proefperiode. Solo gekocht in de app wordt beheerd en opgezegd in je abonnementen bij Apple of Google Play, volgens de voorwaarden van die winkel voor betaling, verlenging en terugbetaling. Een abonnement loopt tot het einde van de periode waarvoor je hebt betaald. Ben je een consument in de EU, dan mag je de aankoop binnen 14 dagen herroepen. <a href=\"/nl/terms#fees\">De voorwaarden van KIFF, §8</a> geven de details.</p></section><section id=\"liability\"><h2>7. Aansprakelijkheid</h2><p>Behoudens de garanties in de voorwaarden van KIFF (§10) wordt tafs geleverd “zoals het is” en “zoals het beschikbaar is”. Voor zover de wet het toestaat, is geen van beide partijen aansprakelijk voor indirecte schade of gevolgschade, en is de totale aansprakelijkheid van elke partij beperkt zoals <a href=\"/nl/terms#liability\">de voorwaarden van KIFF, §12</a> zeggen. Niets beperkt aansprakelijkheid waarvan de wet niet toestaat dat die wordt beperkt.</p></section><section id=\"termination\"><h2>8. Beëindiging</h2><p>Je kunt op elk moment stoppen: verwijder je account in de app, via Account → <em>Account verwijderen</em>. Exporteer eerst je chats, via Account → Mijn chats exporteren. Wij mogen je gebruik beëindigen bij een wezenlijke tekortkoming die niet binnen dertig dagen na kennisgeving is hersteld, of onmiddellijk bij een schending van het Beleid voor aanvaardbaar gebruik. Je rechten om te vertrekken en je gegevens mee te nemen staan in <a href=\"/nl/terms#term\">de voorwaarden van KIFF, §9</a>.</p></section><section id=\"governing-law\"><h2>9. Wijzigingen en toepasselijk recht</h2><p>We wijzigen deze voorwaarden zoals de voorwaarden van KIFF dat voor zichzelf bepalen (§16). Op deze voorwaarden is het recht van de Republiek Estland van toepassing, en geschillen gaan naar de rechtbank van het district Harju in Tallinn. Ben je een consument in een andere lidstaat van de EU, dan blijven de dwingende regels voor consumentenbescherming van je eigen land gelden.</p></section><section id=\"contact\"><h2>10. Contact</h2><p>Contractuele vragen: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Hulp bij de app: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Privacy: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, en hoe tafs met persoonsgegevens omgaat, staat in het <a href=\"/nl/tafs/privacy\">privacybeleid van tafs</a>.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "; ze verlopen niet. Elke run van een taf gebruikt credits voor de AI die het gebruikte. Coach en het instellen van tafs zijn inbegrepen binnen het redelijk gebruik van Coach. Dit zijn de prijzen in de eurozone. Elders tonen de App Store of Google Play de prijs in je eigen munt, met of zonder lokale belasting zoals de regels van je land voorschrijven, en dat is de prijs die je betaalt. De actuele prijzen staan op de <a href=\"/pricing\">prijspagina</a> (in het Engels); tafs is ook onderdeel van het Company-abonnement van KIFF.</p><p>Solo Plus, voor ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var6 string
+			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsNL.Cost.money(TafsSoloPlusCents))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_terms.templ`, Line: 44, Col: 61}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " per maand met ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var7 string
+			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsNL.Cost.number(TafsSoloPlusCredits))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_terms.templ`, Line: 44, Col: 119}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " credits per maand, en Solo Max, voor ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var8 string
+			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsNL.Cost.money(TafsSoloMaxCents))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_terms.templ`, Line: 44, Col: 196}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, " per maand met ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var9 string
+			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsNL.Cost.number(TafsSoloMaxCredits))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_terms.templ`, Line: 44, Col: 253}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, ", zijn Solo met meer credits, op dezelfde manier verkocht. Ze worden ook op kiff.dev verkocht, waar KIFF ze inclusief btw factureert; overstappen tussen de twee gaat door het ene op te zeggen en het andere te kiezen. De credits die in een maand zijn inbegrepen, vervallen aan het eind van de maand; pakketten vervallen nooit. Solo en creditpakketten worden ook op kiff.dev verkocht, waar KIFF ze factureert, inclusief btw.</p><p>Er is geen proefperiode. Solo gekocht in de app wordt beheerd en opgezegd in je abonnementen bij Apple of Google Play, volgens de voorwaarden van die winkel voor betaling, verlenging en terugbetaling. Een abonnement loopt tot het einde van de periode waarvoor je hebt betaald. Ben je een consument in de EU of in de Republiek Korea, dan mag je de aankoop binnen 14 dagen herroepen. Een creditpakket dat op kiff.dev is gekocht, wordt op verzoek binnen 14 dagen na de aankoop terugbetaald, voor de credits die er nog in zitten; al gebruikte credits worden niet terugbetaald. <a href=\"/nl/terms#fees\">De voorwaarden van KIFF, §8</a> geven de details.</p></section><section id=\"liability\"><h2>7. Aansprakelijkheid</h2><p>Behoudens de garanties in de voorwaarden van KIFF (§10) wordt tafs geleverd “zoals het is” en “zoals het beschikbaar is”. Voor zover de wet het toestaat, is geen van beide partijen aansprakelijk voor indirecte schade of gevolgschade, en is de totale aansprakelijkheid van elke partij beperkt zoals <a href=\"/nl/terms#liability\">de voorwaarden van KIFF, §12</a> zeggen. Niets beperkt aansprakelijkheid waarvan de wet niet toestaat dat die wordt beperkt.</p></section><section id=\"termination\"><h2>8. Beëindiging</h2><p>Je kunt op elk moment stoppen: verwijder je account in de app, via Account → <em>Account verwijderen</em>. Exporteer eerst je chats, via Account → Mijn chats exporteren. Wij mogen je gebruik beëindigen bij een wezenlijke tekortkoming die niet binnen dertig dagen na kennisgeving is hersteld, of onmiddellijk bij een schending van het Beleid voor aanvaardbaar gebruik. Je rechten om te vertrekken en je gegevens mee te nemen staan in <a href=\"/nl/terms#term\">de voorwaarden van KIFF, §9</a>.</p></section><section id=\"governing-law\"><h2>9. Wijzigingen en toepasselijk recht</h2><p>We wijzigen deze voorwaarden zoals de voorwaarden van KIFF dat voor zichzelf bepalen (§16). Op deze voorwaarden is het recht van de Republiek Estland van toepassing, en geschillen gaan naar de rechtbank van het district Harju in Tallinn. Ben je een consument in een andere lidstaat van de EU, dan blijven de dwingende regels voor consumentenbescherming van je eigen land gelden.</p></section><section id=\"contact\"><h2>10. Contact</h2><p>Contractuele vragen: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Hulp bij de app: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Privacy: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, en hoe tafs met persoonsgegevens omgaat, staat in het <a href=\"/nl/tafs/privacy\">privacybeleid van tafs</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

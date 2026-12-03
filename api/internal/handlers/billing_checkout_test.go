@@ -30,6 +30,9 @@ func (f *fakeCheckout) CreateCheckout(_ context.Context, c billing.Checkout) (st
 	return "https://checkout.stripe.com/c/pay/cs_test", nil
 }
 
+// pinnedSolo are Solo's three prices as the deployment pins them at boot.
+var pinnedSolo = billing.TierPrices{"price_solo": tenant.TierSolo, "price_plus": tenant.TierPlus, "price_max": tenant.TierMax}
+
 type fakeMembers []membership.Member
 
 func (f fakeMembers) List(context.Context, string) ([]membership.Member, error) { return f, nil }
@@ -49,15 +52,31 @@ func TestBillingCheckout(t *testing.T) {
 		}
 		f := &fakeCheckout{}
 		mux := http.NewServeMux()
-		NewBillingCheckoutHandler(tenants, f, members, "https://app.kiff.dev", nil).WithClock(func() time.Time { return now }).Register(mux)
+		NewBillingCheckoutHandler(tenants, f, members, "https://app.kiff.dev", nil).WithClock(func() time.Time { return now }).WithPrices(pinnedSolo, nil).Register(mux)
 		who := auth.Identity{Subject: "alice", Tenant: id, MemberRole: role, Roles: membership.IdentityRoles(role)}
 		return serve(mux, who, http.MethodPost, "/v1/me/billing/checkout", body, nil).Code, f
 	}
 	company := `{"plan": "team"}`
 
-	// Solo is sold in the app stores: no checkout here, nothing opened.
-	if code, f := run(nil, membership.RoleAdmin, `{"plan": "solo"}`, nil); code != http.StatusBadRequest || f.got.Plan != "" {
+	// Solo is sold on the web as in the app stores (one offering
+	// everywhere), with no switch: billed from its first day.
+	if code, f := run(nil, membership.RoleAdmin, `{"plan": "solo"}`, nil); code != http.StatusOK || f.got.Plan != "solo" || !f.got.TrialEnd.IsZero() {
 		t.Fatalf("solo on the web: %d %+v", code, f.got)
+	}
+	// An account a store bills, or one Stripe already bills, isn't sold
+	// Solo here: nothing opened.
+	for name, meta := range map[string]map[string]any{
+		"apple":  {tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyBillingSource: "apple"},
+		"google": {tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyBillingSource: "google"},
+		"stripe": {tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyBillingSource: "stripe", billing.MetaBillingStatus: billing.StatusActive},
+	} {
+		if code, f := run(meta, membership.RoleAdmin, `{"plan": "solo"}`, nil); code != http.StatusConflict || f.got.Plan != "" {
+			t.Fatalf("solo on an account %s bills: %d %+v", name, code, f.got)
+		}
+	}
+	// A member without billing opens nothing.
+	if code, f := run(nil, membership.RoleViewer, `{"plan": "solo"}`, nil); code == http.StatusOK || f.got.Plan != "" {
+		t.Fatalf("solo by a viewer: %d %+v", code, f.got)
 	}
 	// No free trial: a plan is billed from its first day, whatever a trial
 	// once said.
@@ -159,13 +178,14 @@ func TestBillingCheckoutPacks(t *testing.T) {
 	}
 	f := &fakeCheckout{}
 	mux := http.NewServeMux()
-	NewBillingCheckoutHandler(tenants, f, nil, "https://app.kiff.dev", nil).WithPacks(catalog, requests).WithClock(func() time.Time { return now }).Register(mux)
+	NewBillingCheckoutHandler(tenants, f, nil, "https://app.kiff.dev", nil).WithPacks(catalog, requests).WithClock(func() time.Time { return now }).
+		WithPrices(nil, billing.PackPrices{"price_pico": "pico", "price_rayo": "rayo"}).Register(mux)
 	post := func(account string, role membership.Role, body string) int {
 		who := auth.Identity{Subject: "alice", Tenant: ids[account], MemberRole: role, Roles: membership.IdentityRoles(role)}
 		return serve(mux, who, http.MethodPost, "/v1/me/billing/checkout", body, nil).Code
 	}
 	// Apple bills the plan; a pack is still sold here.
-	if code := post("apple", membership.RoleAdmin, `{"pack": "pico"}`); code != http.StatusOK || f.pack.Pack != "pico" || f.pack.PriceKey != "kiff_pack_pico" || f.pack.TenantID != ids["apple"] {
+	if code := post("apple", membership.RoleAdmin, `{"pack": "pico"}`); code != http.StatusOK || f.pack.Pack != "pico" || f.pack.PriceID != "price_pico" || f.pack.TenantID != ids["apple"] {
 		t.Fatalf("apple-billed: %d %+v", code, f.pack)
 	}
 	if code := post("stripe", membership.RoleAdmin, `{"pack": "rayo", "request_id": "`+open.ID+`"}`); code != http.StatusOK ||
@@ -198,32 +218,94 @@ func TestBillingCheckoutPacks(t *testing.T) {
 	}
 }
 
-// A pack of credits is Solo's, bought in the app: kiff.dev's checkout
-// refuses it and opens nothing.
-func TestBillingCheckoutRefusesCreditPacks(t *testing.T) {
+// The packs of credits the stores sell are sold on the web too (one offering
+// everywhere): to an account on Solo, whoever bills its plan, at the catalog's
+// own Stripe price. A pack KIFF doesn't sell on the web (no Stripe price, or
+// sold once per account) opens nothing, and nor does one on an account with no
+// Solo to add credits to.
+func TestBillingCheckoutSellsCreditPacks(t *testing.T) {
 	ctx := context.Background()
 	catalog, err := packs.ParseCatalog([]byte(`{"packs": [
-		{"id": "pico", "name": "Pico", "tasks": 12, "stripe_price": "kiff_pack_pico", "apple_product": "bot.tafs.pack.pico"},
-		{"id": "c-test", "name": "Test", "credits": 500, "apple_product": "bot.tafs.credits.test"}]}`))
+		{"id": "credits-500", "name": "500 credits", "credits": 500, "stripe_price": "kiff_credits_500", "apple_product": "bot.tafs.credits.500"},
+		{"id": "credits-app", "name": "App only", "credits": 900, "apple_product": "bot.tafs.credits.app"},
+		{"id": "credits-once", "name": "Once", "credits": 7000, "once": true, "google_product": "bot.tafs.credits.once"}]}`))
 	if err != nil {
 		t.Fatal(err)
 	}
 	tenants := tenant.NewMemoryStore()
+	pins := billing.PackPrices{"price_c500": "credits-500"}
+	open := func(meta map[string]any, pack string) (int, string, billing.PackCheckout) {
+		id := tenant.NewID()
+		if err := tenants.Create(ctx, tenant.Tenant{ID: id, Slug: "s-" + id, Status: tenant.StatusActive, Metadata: meta}); err != nil {
+			t.Fatal(err)
+		}
+		f := &fakeCheckout{}
+		mux := http.NewServeMux()
+		NewBillingCheckoutHandler(tenants, f, nil, "https://app.kiff.dev", nil).WithPacks(catalog, packs.NewMemory()).WithPrices(nil, pins).Register(mux)
+		who := auth.Identity{Subject: "alice", Tenant: id, MemberRole: membership.RoleAdmin, Roles: membership.IdentityRoles(membership.RoleAdmin)}
+		rec := serve(mux, who, http.MethodPost, "/v1/me/billing/checkout", `{"pack": "`+pack+`"}`, nil)
+		return rec.Code, rec.Body.String(), f.pack
+	}
+	for name, meta := range map[string]map[string]any{
+		"Solo the App Store bills":      {tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyBillingSource: "apple"},
+		"Solo Google Play bills":        {tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyBillingSource: "google"},
+		"Solo Stripe bills":             {tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyBillingSource: "stripe", billing.MetaBillingStatus: billing.StatusActive},
+		"Solo Plus the App Store bills": {tenant.MetadataKeyPlan: "solo", tenant.MetadataKeySoloTier: "plus", tenant.MetadataKeyBillingSource: "apple"},
+	} {
+		code, body, got := open(meta, "credits-500")
+		if code != http.StatusOK || got.Pack != "credits-500" || got.PriceID != "price_c500" || got.SuccessURL != "https://app.kiff.dev/dashboard/settings?pack=done" {
+			t.Fatalf("%s: %d %s %+v", name, code, body, got)
+		}
+	}
+	for name, c := range map[string]struct {
+		meta map[string]any
+		pack string
+		want string
+	}{
+		"a pack the web doesn't sell":  {map[string]any{tenant.MetadataKeyPlan: "solo"}, "credits-app", "pack_not_sold"},
+		"a pack sold once per account": {map[string]any{tenant.MetadataKeyPlan: "solo"}, "credits-once", "pack_not_sold"},
+		"an account with no plan":      {nil, "credits-500", "packs_need_solo"},
+		"an account on Company":        {map[string]any{tenant.MetadataKeyPlan: "team", tenant.MetadataKeyBillingSource: "stripe"}, "credits-500", "packs_need_solo"},
+	} {
+		code, body, got := open(c.meta, c.pack)
+		if code != http.StatusConflict || !strings.Contains(body, `"`+c.want+`"`) || got.Pack != "" {
+			t.Fatalf("%s: %d %s %+v", name, code, body, got)
+		}
+	}
+	// Its price not pinned at boot (moved, or not at the table's amount): not
+	// sold, nothing opened, so nobody pays for what wouldn't be granted.
+	pins = billing.PackPrices{}
+	if code, body, got := open(map[string]any{tenant.MetadataKeyPlan: "solo"}, "credits-500"); code != http.StatusConflict || !strings.Contains(body, `"pack_not_sold"`) || got.Pack != "" {
+		t.Fatalf("an unpinned pack: %d %s %+v", code, body, got)
+	}
+}
+
+// Solo at a tier whose price wasn't pinned at boot isn't sold: no checkout
+// opens, as its payment would be refused.
+func TestBillingCheckoutSellsOnlyPinnedPlans(t *testing.T) {
+	ctx := context.Background()
+	tenants := tenant.NewMemoryStore()
 	id := tenant.NewID()
-	if err := tenants.Create(ctx, tenant.Tenant{ID: id, Slug: "solo", Status: tenant.StatusActive,
-		Metadata: map[string]any{tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyBillingSource: "apple"}}); err != nil {
+	if err := tenants.Create(ctx, tenant.Tenant{ID: id, Slug: "p", Status: tenant.StatusActive}); err != nil {
 		t.Fatal(err)
 	}
+	for name, pins := range map[string]billing.TierPrices{"none": nil, "only the tiers": {"price_plus": tenant.TierPlus, "price_max": tenant.TierMax}} {
+		f := &fakeCheckout{}
+		mux := http.NewServeMux()
+		NewBillingCheckoutHandler(tenants, f, nil, "https://app.kiff.dev", nil).WithTiers(func(context.Context) bool { return true }).WithPrices(pins, nil).Register(mux)
+		who := auth.Identity{Subject: "alice", Tenant: id, MemberRole: membership.RoleAdmin, Roles: membership.IdentityRoles(membership.RoleAdmin)}
+		rec := serve(mux, who, http.MethodPost, "/v1/me/billing/checkout", `{"plan": "solo"}`, nil)
+		if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), `"plan_not_sold"`) || f.got.Plan != "" {
+			t.Fatalf("%s: %d %s %+v", name, rec.Code, rec.Body.String(), f.got)
+		}
+	}
+	// Pinned: opened on the pinned ID.
 	f := &fakeCheckout{}
 	mux := http.NewServeMux()
-	NewBillingCheckoutHandler(tenants, f, nil, "https://app.kiff.dev", nil).WithPacks(catalog, packs.NewMemory()).Register(mux)
+	NewBillingCheckoutHandler(tenants, f, nil, "https://app.kiff.dev", nil).WithPrices(pinnedSolo, nil).Register(mux)
 	who := auth.Identity{Subject: "alice", Tenant: id, MemberRole: membership.RoleAdmin, Roles: membership.IdentityRoles(membership.RoleAdmin)}
-	rec := serve(mux, who, http.MethodPost, "/v1/me/billing/checkout", `{"pack": "c-test"}`, nil)
-	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "credit_packs_in_the_app") || f.pack.Pack != "" {
-		t.Fatalf("a pack of credits: %d %s %+v", rec.Code, rec.Body.String(), f.pack)
-	}
-	if rec := serve(mux, who, http.MethodPost, "/v1/me/billing/checkout", `{"pack": "pico"}`, nil); rec.Code != http.StatusOK || f.pack.Pack != "pico" {
-		t.Fatalf("a pack of tasks: %d %+v", rec.Code, f.pack)
+	if rec := serve(mux, who, http.MethodPost, "/v1/me/billing/checkout", `{"plan": "solo"}`, nil); rec.Code != http.StatusOK || f.got.PriceID != "price_solo" {
+		t.Fatalf("pinned: %d %+v", rec.Code, f.got)
 	}
 }
 
@@ -243,7 +325,7 @@ func TestBillingCheckoutSoloTiers(t *testing.T) {
 		f := &fakeCheckout{}
 		mux := http.NewServeMux()
 		NewBillingCheckoutHandler(tenants, f, nil, "https://app.kiff.dev", nil).
-			WithTiers(func(context.Context) bool { return on }).Register(mux)
+			WithTiers(func(context.Context) bool { return on }).WithPrices(pinnedSolo, nil).Register(mux)
 		who := auth.Identity{Subject: "alice", Tenant: id, MemberRole: role, Roles: membership.IdentityRoles(role)}
 		rec := serve(mux, who, http.MethodPost, "/v1/me/billing/checkout", body, nil)
 		return rec.Code, rec.Body.String(), f

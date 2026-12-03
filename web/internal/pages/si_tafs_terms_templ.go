@@ -55,7 +55,7 @@ func TafsTermsSI() templ.Component {
 			var templ_7745c5c3_Var3 string
 			templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostSI.money(TafsSoloCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `si_tafs_terms.templ`, Line: 44, Col: 138}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/si_tafs_terms.templ`, Line: 44, Col: 138}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 			if templ_7745c5c3_Err != nil {
@@ -68,7 +68,7 @@ func TafsTermsSI() templ.Component {
 			var templ_7745c5c3_Var4 string
 			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostSI.number(TafsSoloCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `si_tafs_terms.templ`, Line: 44, Col: 250}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/si_tafs_terms.templ`, Line: 44, Col: 250}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 			if templ_7745c5c3_Err != nil {
@@ -81,13 +81,65 @@ func TafsTermsSI() templ.Component {
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostSI.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `si_tafs_terms.templ`, Line: 44, Col: 696}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/si_tafs_terms.templ`, Line: 44, Col: 696}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, " සිට ආරම්භ වේ; ඒවා කල් ඉකුත් නොවේ. taf එකක සෑම ධාවනයක්ම එය භාවිත කළ AI සඳහා ක්\u200dරෙඩිට් භාවිත කරයි. Coach, සහ tafs සකස් කිරීම, Coach හි සාධාරණ භාවිතය තුළ ඇතුළත් වේ. මේවා යුරෝ කලාපයේ මිල ගණන් ය. වෙනත් තැන්වල, App Store හෝ Google Play එම රටේ නීති අවශ්\u200dය කරන පරිදි දේශීය බද්ද සමඟ හෝ රහිතව ඔබේ මුදල් ඒකකයෙන් මිල පෙන්වන අතර, ඔබ ගෙවන මිල එයයි. වත්මන් මිල ගණන් <a href=\"/pricing\">මිල පිටුවේ</a> (ඉංග්\u200dරීසියෙන්) ඇත; tafs KIFF හි Company සැලැස්මේ කොටසක්ද වේ.</p><p>පරීක්ෂණ කාලයක් නැත. යෙදුම තුළ මිලදී ගත් Solo කළමනාකරණය කර අවලංගු කරනු ලබන්නේ ගෙවීම්, අලුත් කිරීම් සහ ආපසු ගෙවීම් සඳහා එම ගබඩාවේ කොන්දේසි යටතේ ඔබේ Apple හෝ Google Play දායකත්වවල ය. සැලැස්මක් ඔබ ගෙවූ කාලය අවසන් වන තුරු පවතී. ඔබ EU හි පාරිභෝගිකයෙකු නම්, මිලදී ගැනීමෙන් දින 14ක් ඇතුළත ඔබට ඉවත් විය හැක. විස්තර <a href=\"/si/terms#fees\">KIFF හි කොන්දේසිවල, §8</a> ඇත.</p></section><section id=\"liability\"><h2>7. වගකීම</h2><p>tafs සපයනු ලබන්නේ KIFF හි කොන්දේසිවල (§10) වගකීම් හැර, \"ඇති පරිදි\" සහ \"ලබාගත හැකි පරිදි\" ය. නීතිය ඉඩ දෙන තරමට, දෙපාර්ශ්වයෙන් කිසිවෙකු වක්\u200dර හෝ ප්\u200dරතිඵලමය හානිවලට වගකිව යුතු නොවන අතර, එක් එක් පාර්ශ්වයේ සම්පූර්ණ වගකීම <a href=\"/si/terms#liability\">KIFF හි කොන්දේසි, §12</a> පවසන පරිදි සීමා වේ. සීමා කිරීමට නීතිය ඉඩ නොදෙන වගකීමක් කිසිවක් සීමා නොකරයි.</p></section><section id=\"termination\"><h2>8. අවසන් කිරීම</h2><p>ඔබට ඕනෑම වේලාවක නැවැත්විය හැක: යෙදුමේ ගිණුම → <em>ගිණුම මකන්න</em> තුළ ඔබේ ගිණුම මකන්න. මුලින් ගිණුම → මගේ සංවාද නිර්යාත කරන්න තුළින් ඔබේ සංවාද නිර්යාත කරන්න. දින තිහක් ඇතුළත ප්\u200dරතිකර්ම නොකළ බරපතල උල්ලංඝනයක් සඳහා දැනුම්දීමෙන් පසු, හෝ පිළිගත හැකි භාවිත උල්ලංඝනයක් සඳහා වහාම, අපට ඔබේ භාවිතය අවසන් කළ හැක. ඉවත් වීමට සහ ඔබේ දත්ත රැගෙන යාමට ඇති ඔබේ අයිතිවාසිකම් <a href=\"/si/terms#term\">KIFF හි කොන්දේසිවල, §9</a> ඇත.</p></section><section id=\"governing-law\"><h2>9. වෙනස්කම් සහ පාලන නීතිය</h2><p>KIFF හි කොන්දේසි ඒවායේම වෙනස්කම් සඳහා පවසන ආකාරයටම (§16) අපි මෙම කොන්දේසි වෙනස් කරමු. ඒවා පාලනය වන්නේ එස්තෝනියා ජනරජයේ නීතිවලිනි, සහ ආරවුල් Tallinn හි Harju ප්\u200dරාදේශීය අධිකරණයට යයි. ඔබ වෙනත් EU සාමාජික රටක පාරිභෝගිකයෙකු නම්, ඔබේ මව් රටේ අනිවාර්ය පාරිභෝගික ආරක්ෂණ නීති තවමත් අදාළ වේ.</p></section><section id=\"contact\"><h2>10. අප අමතන්න</h2><p>ගිවිසුම් ප්\u200dරශ්න: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. යෙදුම සඳහා උදව්: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. පෞද්ගලිකත්වය: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, සහ tafs පුද්ගලික දත්ත හසුරුවන ආකාරය <a href=\"/si/tafs/privacy\">tafs පෞද්ගලිකත්ව ප්\u200dරතිපත්තියේ</a> ඇත.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, " සිට ආරම්භ වේ; ඒවා කල් ඉකුත් නොවේ. taf එකක සෑම ධාවනයක්ම එය භාවිත කළ AI සඳහා ක්\u200dරෙඩිට් භාවිත කරයි. Coach, සහ tafs සකස් කිරීම, Coach හි සාධාරණ භාවිතය තුළ ඇතුළත් වේ. මේවා යුරෝ කලාපයේ මිල ගණන් ය. වෙනත් තැන්වල, App Store හෝ Google Play එම රටේ නීති අවශ්\u200dය කරන පරිදි දේශීය බද්ද සමඟ හෝ රහිතව ඔබේ මුදල් ඒකකයෙන් මිල පෙන්වන අතර, ඔබ ගෙවන මිල එයයි. වත්මන් මිල ගණන් <a href=\"/pricing\">මිල පිටුවේ</a> (ඉංග්\u200dරීසියෙන්) ඇත; tafs KIFF හි Company සැලැස්මේ කොටසක්ද වේ.</p><p>මසකට ක්\u200dරෙඩිට් ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var6 string
+			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostSI.number(TafsSoloPlusCredits))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/si_tafs_terms.templ`, Line: 45, Col: 88}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "ක් සමඟ මසකට ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var7 string
+			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostSI.money(TafsSoloPlusCents))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/si_tafs_terms.templ`, Line: 45, Col: 157}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "ක Solo Plus සහ මසකට ක්\u200dරෙඩිට් ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var8 string
+			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostSI.number(TafsSoloMaxCredits))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/si_tafs_terms.templ`, Line: 45, Col: 260}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "ක් සමඟ මසකට ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var9 string
+			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostSI.money(TafsSoloMaxCents))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/si_tafs_terms.templ`, Line: 45, Col: 328}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "ක Solo Max යනු වැඩි ක්\u200dරෙඩිට් සහිත Solo වන අතර, එකම ආකාරයෙන් විකුණනු ලැබේ. ඒවා kiff.dev හිද විකුණනු ලබන අතර, එහිදී KIFF VAT ඇතුළුව බිල් කරයි; ඒවා අතර මාරුවීම එකක් අවලංගු කර අනෙක තෝරා ගැනීමෙන් සිදු කෙරේ. මාසයකට ඇතුළත් ක්\u200dරෙඩිට් මාසය අවසානයේ කල් ඉකුත් වේ; පැකේජ කිසි විටෙක කල් ඉකුත් නොවේ. Solo සහ ක්\u200dරෙඩිට් පැකේජ kiff.dev හිද විකුණනු ලැබේ, එහි KIFF බිල්පත් කරයි, VAT ඇතුළුව.</p><p>පරීක්ෂණ කාලයක් නැත. යෙදුම තුළ මිලදී ගත් Solo කළමනාකරණය කර අවලංගු කරනු ලබන්නේ ගෙවීම්, අලුත් කිරීම් සහ ආපසු ගෙවීම් සඳහා එම ගබඩාවේ කොන්දේසි යටතේ ඔබේ Apple හෝ Google Play දායකත්වවල ය. සැලැස්මක් ඔබ ගෙවූ කාලය අවසන් වන තුරු පවතී. ඔබ EU හි හෝ කොරියානු ජනරජයේ පාරිභෝගිකයෙකු නම්, මිලදී ගැනීමෙන් දින 14ක් ඇතුළත ඔබට ඉවත් විය හැක. kiff.dev හි මිලදී ගත් ක්\u200dරෙඩිට් පැකේජයක් ඉල්ලීම මත මිලදී ගැනීමෙන් දින 14ක් ඇතුළත, එහි ඉතිරි ක්\u200dරෙඩිට් සඳහා මුදල් ආපසු ගෙවනු ලැබේ; දැනටමත් භාවිත කළ ක්\u200dරෙඩිට් සඳහා මුදල් ආපසු නොගෙවේ. විස්තර <a href=\"/si/terms#fees\">KIFF හි කොන්දේසිවල, §8</a> ඇත.</p></section><section id=\"liability\"><h2>7. වගකීම</h2><p>tafs සපයනු ලබන්නේ KIFF හි කොන්දේසිවල (§10) වගකීම් හැර, \"ඇති පරිදි\" සහ \"ලබාගත හැකි පරිදි\" ය. නීතිය ඉඩ දෙන තරමට, දෙපාර්ශ්වයෙන් කිසිවෙකු වක්\u200dර හෝ ප්\u200dරතිඵලමය හානිවලට වගකිව යුතු නොවන අතර, එක් එක් පාර්ශ්වයේ සම්පූර්ණ වගකීම <a href=\"/si/terms#liability\">KIFF හි කොන්දේසි, §12</a> පවසන පරිදි සීමා වේ. සීමා කිරීමට නීතිය ඉඩ නොදෙන වගකීමක් කිසිවක් සීමා නොකරයි.</p></section><section id=\"termination\"><h2>8. අවසන් කිරීම</h2><p>ඔබට ඕනෑම වේලාවක නැවැත්විය හැක: යෙදුමේ ගිණුම → <em>ගිණුම මකන්න</em> තුළ ඔබේ ගිණුම මකන්න. මුලින් ගිණුම → මගේ සංවාද නිර්යාත කරන්න තුළින් ඔබේ සංවාද නිර්යාත කරන්න. දින තිහක් ඇතුළත ප්\u200dරතිකර්ම නොකළ බරපතල උල්ලංඝනයක් සඳහා දැනුම්දීමෙන් පසු, හෝ පිළිගත හැකි භාවිත උල්ලංඝනයක් සඳහා වහාම, අපට ඔබේ භාවිතය අවසන් කළ හැක. ඉවත් වීමට සහ ඔබේ දත්ත රැගෙන යාමට ඇති ඔබේ අයිතිවාසිකම් <a href=\"/si/terms#term\">KIFF හි කොන්දේසිවල, §9</a> ඇත.</p></section><section id=\"governing-law\"><h2>9. වෙනස්කම් සහ පාලන නීතිය</h2><p>KIFF හි කොන්දේසි ඒවායේම වෙනස්කම් සඳහා පවසන ආකාරයටම (§16) අපි මෙම කොන්දේසි වෙනස් කරමු. ඒවා පාලනය වන්නේ එස්තෝනියා ජනරජයේ නීතිවලිනි, සහ ආරවුල් Tallinn හි Harju ප්\u200dරාදේශීය අධිකරණයට යයි. ඔබ වෙනත් EU සාමාජික රටක පාරිභෝගිකයෙකු නම්, ඔබේ මව් රටේ අනිවාර්ය පාරිභෝගික ආරක්ෂණ නීති තවමත් අදාළ වේ.</p></section><section id=\"contact\"><h2>10. අප අමතන්න</h2><p>ගිවිසුම් ප්\u200dරශ්න: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. යෙදුම සඳහා උදව්: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. පෞද්ගලිකත්වය: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, සහ tafs පුද්ගලික දත්ත හසුරුවන ආකාරය <a href=\"/si/tafs/privacy\">tafs පෞද්ගලිකත්ව ප්\u200dරතිපත්තියේ</a> ඇත.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

@@ -1,0 +1,55 @@
+{
+  "profile_sha256": "4cec26e8658bc9f09e0c975357d2f4f05d406ee583043cc6d2d3886cef8d7b89",
+  "words": {
+    "v": "kiff.words.v2",
+    "lang": "fr",
+    "lines": [
+      {
+        "op": "browse_open",
+        "kind": "does",
+        "text": "Open a page : lit depuis shop.example, ne modifie rien."
+      },
+      {
+        "op": "browse_checkout",
+        "kind": "does",
+        "text": "Read a checkout : lit depuis shop.example, ne modifie rien."
+      },
+      {
+        "op": "browse_pay",
+        "kind": "does",
+        "text": "Pay a checkout : fait circuler de l'argent via shop.example. Verse ou débite."
+      },
+      {
+        "op": "browse_pay",
+        "kind": "does",
+        "text": "Pay a checkout : chaque appel attend votre approbation, quoi qu'une Card autorise."
+      },
+      {
+        "op": "browse_pay",
+        "kind": "scope",
+        "text": "Pay a checkout : le « Uniquement pour » d'une Card peut nommer ce sur quoi il agit (page)."
+      },
+      {
+        "op": "browse_pay",
+        "kind": "counts",
+        "text": "Pay a checkout : compté en EUR, d'après le montant indiqué par shop.example, lu comme un nombre décimal jusqu'à 2 décimales."
+      },
+      {
+        "op": "browse_pay",
+        "kind": "missing",
+        "text": "Pay a checkout : shop.example n'indique pas ce qui a été utilisé, donc KIFF compte ce que le taf a demandé."
+      },
+      {
+        "op": "browse_pay",
+        "kind": "missing",
+        "text": "Pay a checkout : si la réponse de shop.example se perd, vous confirmez si l'opération est passée ; d'ici là, elle reste comptée."
+      },
+      {
+        "op": "browse_pay",
+        "kind": "probation",
+        "text": "Pay a checkout : pas essayé avec un compte de test, donc vous confirmez ses 3 premiers résultats."
+      }
+    ]
+  },
+  "words_sha256": "19ea6ca65d58c17249df1dd4704601e63a826bc7be22303a957febca98c6c8f7"
+}

@@ -58,7 +58,7 @@ func TafsTermsLT() templ.Component {
 			var templ_7745c5c3_Var3 string
 			templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostLT.money(TafsSoloCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `lt_tafs_terms.templ`, Line: 47, Col: 76}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_terms.templ`, Line: 47, Col: 76}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 			if templ_7745c5c3_Err != nil {
@@ -71,7 +71,7 @@ func TafsTermsLT() templ.Component {
 			var templ_7745c5c3_Var4 string
 			templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostLT.number(TafsSoloCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `lt_tafs_terms.templ`, Line: 47, Col: 139}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_terms.templ`, Line: 47, Col: 139}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 			if templ_7745c5c3_Err != nil {
@@ -84,13 +84,65 @@ func TafsTermsLT() templ.Component {
 			var templ_7745c5c3_Var5 string
 			templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostLT.money(TafsPackCents[TafsSoloCredits]))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `lt_tafs_terms.templ`, Line: 47, Col: 419}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_terms.templ`, Line: 47, Col: 419}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, " ir nenustoja galioti. Kiekvienas taf paleidimas naudoja kreditus už jo panaudotą AI. Coach ir tafs nustatymas įskaičiuoti į sąžiningo Coach naudojimo ribas. Tai kainos euro zonoje. Kitur App Store arba Google Play rodo kainą jūsų valiuta, su vietiniais mokesčiais arba be jų, kaip reikalauja tos šalies taisyklės, ir būtent tą kainą jūs mokate. Dabartinės kainos pateikiamos <a href=\"/pricing\">kainų puslapyje</a> (anglų kalba); tafs taip pat yra KIFF Company plano dalis.</p><p>Bandomojo laikotarpio nėra. Programėlėje įsigytas Solo valdomas ir atšaukiamas jūsų Apple arba Google Play prenumeratose pagal tos parduotuvės mokėjimo, atnaujinimo ir pinigų grąžinimo sąlygas. Planas galioja iki apmokėto laikotarpio pabaigos. Jei esate vartotojas ES, galite atsisakyti pirkimo per 14 dienų nuo jo. Išsamiau – <a href=\"/lt/terms#fees\">KIFF sąlygų 8 punkte</a>.</p></section><section id=\"liability\"><h2>7. Atsakomybė</h2><p>tafs teikiama „tokia, kokia yra“ ir „kiek prieinama“, išskyrus garantijas, nurodytas KIFF sąlygų 10 punkte. Kiek leidžia įstatymai, nė viena šalis neatsako už netiesioginę ar pasekminę žalą, o kiekvienos šalies bendra atsakomybė ribojama taip, kaip nustato <a href=\"/lt/terms#liability\">KIFF sąlygų 12 punktas</a>. Niekas neriboja atsakomybės, kurios įstatymai neleidžia riboti.</p></section><section id=\"termination\"><h2>8. Nutraukimas</h2><p>Galite bet kada nustoti: ištrinkite savo paskyrą programėlėje, skiltyje „Paskyra“ → <em>Ištrinti paskyrą</em>. Pirmiausia eksportuokite savo pokalbius skiltyje „Paskyra“ → „Eksportuoti mano pokalbius“. Galime nutraukti jūsų naudojimąsi dėl esminio pažeidimo, kuris nepašalintas per trisdešimt dienų nuo pranešimo, arba nedelsiant dėl Priimtino naudojimo pažeidimo. Jūsų teisės pasitraukti ir pasiimti savo duomenis nustatytos <a href=\"/lt/terms#term\">KIFF sąlygų 9 punkte</a>.</p></section><section id=\"governing-law\"><h2>9. Pakeitimai ir taikytina teisė</h2><p>Šias sąlygas keičiame taip, kaip KIFF sąlygos nustato savo pakeitimams (16 punktas). Joms taikoma Estijos Respublikos teisė, o ginčus nagrinėja Harju apskrities teismas (Harju Maakohus) Taline. Jei esate vartotojas kitoje ES valstybėje narėje, jums toliau taikomos privalomos jūsų gyvenamosios šalies vartotojų apsaugos taisyklės.</p></section><section id=\"contact\"><h2>10. Kontaktai</h2><p>Sutartiniai klausimai: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Pagalba dėl programėlės: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Privatumas: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; kaip tafs tvarko asmens duomenis, aprašyta <a href=\"/lt/tafs/privacy\">tafs privatumo politikoje</a>.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, " ir nenustoja galioti. Kiekvienas taf paleidimas naudoja kreditus už jo panaudotą AI. Coach ir tafs nustatymas įskaičiuoti į sąžiningo Coach naudojimo ribas. Tai kainos euro zonoje. Kitur App Store arba Google Play rodo kainą jūsų valiuta, su vietiniais mokesčiais arba be jų, kaip reikalauja tos šalies taisyklės, ir būtent tą kainą jūs mokate. Dabartinės kainos pateikiamos <a href=\"/pricing\">kainų puslapyje</a> (anglų kalba); tafs taip pat yra KIFF Company plano dalis.</p><p>Solo Plus už ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var6 string
+			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostLT.money(TafsSoloPlusCents))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_terms.templ`, Line: 48, Col: 58}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " per mėnesį su ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var7 string
+			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostLT.number(TafsSoloPlusCredits))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_terms.templ`, Line: 48, Col: 117}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " kreditų per mėnesį ir Solo Max už ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var8 string
+			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostLT.money(TafsSoloMaxCents))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_terms.templ`, Line: 48, Col: 194}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, " per mėnesį su ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var9 string
+			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostLT.number(TafsSoloMaxCredits))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_terms.templ`, Line: 48, Col: 252}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " kreditų yra Solo su daugiau kreditų, parduodami taip pat. Jie taip pat parduodami kiff.dev, kur KIFF už juos išrašo sąskaitas su PVM, o pereinama tarp jų atšaukiant vieną ir pasirenkant kitą. Į mėnesį įskaičiuoti kreditai baigiasi mėnesio pabaigoje; paketai nesibaigia niekada. Solo ir kreditų paketai taip pat parduodami kiff.dev, kur sąskaitas išrašo KIFF, su PVM.</p><p>Bandomojo laikotarpio nėra. Programėlėje įsigytas Solo valdomas ir atšaukiamas jūsų Apple arba Google Play prenumeratose pagal tos parduotuvės mokėjimo, atnaujinimo ir pinigų grąžinimo sąlygas. Planas galioja iki apmokėto laikotarpio pabaigos. Jei esate vartotojas ES arba Korėjos Respublikoje, galite atsisakyti pirkimo per 14 dienų nuo jo. Kreditų paketo, pirkto kiff.dev, kaina grąžinama paprašius per 14 dienų nuo pirkimo už jame likusius kreditus; jau sunaudoti kreditai negrąžinami. Išsamiau – <a href=\"/lt/terms#fees\">KIFF sąlygų 8 punkte</a>.</p></section><section id=\"liability\"><h2>7. Atsakomybė</h2><p>tafs teikiama „tokia, kokia yra“ ir „kiek prieinama“, išskyrus garantijas, nurodytas KIFF sąlygų 10 punkte. Kiek leidžia įstatymai, nė viena šalis neatsako už netiesioginę ar pasekminę žalą, o kiekvienos šalies bendra atsakomybė ribojama taip, kaip nustato <a href=\"/lt/terms#liability\">KIFF sąlygų 12 punktas</a>. Niekas neriboja atsakomybės, kurios įstatymai neleidžia riboti.</p></section><section id=\"termination\"><h2>8. Nutraukimas</h2><p>Galite bet kada nustoti: ištrinkite savo paskyrą programėlėje, skiltyje „Paskyra“ → <em>Ištrinti paskyrą</em>. Pirmiausia eksportuokite savo pokalbius skiltyje „Paskyra“ → „Eksportuoti mano pokalbius“. Galime nutraukti jūsų naudojimąsi dėl esminio pažeidimo, kuris nepašalintas per trisdešimt dienų nuo pranešimo, arba nedelsiant dėl Priimtino naudojimo pažeidimo. Jūsų teisės pasitraukti ir pasiimti savo duomenis nustatytos <a href=\"/lt/terms#term\">KIFF sąlygų 9 punkte</a>.</p></section><section id=\"governing-law\"><h2>9. Pakeitimai ir taikytina teisė</h2><p>Šias sąlygas keičiame taip, kaip KIFF sąlygos nustato savo pakeitimams (16 punktas). Joms taikoma Estijos Respublikos teisė, o ginčus nagrinėja Harju apskrities teismas (Harju Maakohus) Taline. Jei esate vartotojas kitoje ES valstybėje narėje, jums toliau taikomos privalomos jūsų gyvenamosios šalies vartotojų apsaugos taisyklės.</p></section><section id=\"contact\"><h2>10. Kontaktai</h2><p>Sutartiniai klausimai: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Pagalba dėl programėlės: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Privatumas: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; kaip tafs tvarko asmens duomenis, aprašyta <a href=\"/lt/tafs/privacy\">tafs privatumo politikoje</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
