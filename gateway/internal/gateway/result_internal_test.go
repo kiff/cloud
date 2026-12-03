@@ -219,9 +219,33 @@ func TestKeptWithoutMedia(t *testing.T) {
 	if got := withContentOf(withCall(kept, Call{State: "forwarded"}), full); !strings.Contains(string(got), "QUJD") || !strings.Contains(string(got), MetaKey) {
 		t.Fatalf("the answer: %s", got)
 	}
-	for _, in := range []string{`{"content":[{"type":"text","text":"x"}]}`, `not json`, `{"content":"x"}`, `{}`} {
+	for _, in := range []string{`{"content":[{"type":"text","text":"x"}]}`, `not json`, `{}`, `{"content":null}`, `{"content":[1,"x",null]}`} {
 		if out, replaced := keptWithoutMedia(json.RawMessage(in)); replaced || string(out) != in {
 			t.Errorf("%s: %s %v", in, out, replaced)
 		}
+	}
+	// It fails closed: what can't be read as blocks, or names a key twice,
+	// is never kept with its media.
+	for _, in := range []string{
+		`{"content":[{"type":"image","data":"QUJD","mimeType":"image/jpeg"},1]}`,
+		`{"content":[{"type":"image","data":"QUJD","mimeType":"image/jpeg"},"x"]}`,
+		`{"content":{"type":"image","data":"QUJD","mimeType":"image/jpeg"}}`,
+		`{"content":"QUJD"}`,
+		`{"content":[{"type":"text","text":"QUJD","type":"text"}]}`,
+		`{"content":[{"type":"thing","data":"QUJD"}]}`,
+		`{"content":[{"type":"resource","resource":"QUJD"}]}`,
+		`{"content":[{"type":"resource","blob":"QUJD"}]}`,
+	} {
+		out, replaced := keptWithoutMedia(json.RawMessage(in))
+		if !replaced || strings.Contains(string(out), "QUJD") || !strings.Contains(string(out), "doesn't keep it") || !json.Valid(out) {
+			t.Errorf("%s: %s %v", in, out, replaced)
+		}
+	}
+	// content named twice is read as its last; only that is kept.
+	if out, replaced := keptWithoutMedia(json.RawMessage(`{"content":[{"type":"image","data":"QUJD"}],"content":[{"type":"text","text":"x"}]}`)); !replaced || strings.Contains(string(out), "QUJD") {
+		t.Errorf("a key named twice: %s %v", out, replaced)
+	}
+	if out, _ := keptWithoutMedia(json.RawMessage(`{"content":[{"type":"image","data":"QUJD"},1,"x"]}`)); !strings.Contains(string(out), `1,"x"`) {
+		t.Errorf("an element that isn't a block is kept as it is: %s", out)
 	}
 }

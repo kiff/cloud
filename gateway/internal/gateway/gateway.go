@@ -1295,10 +1295,12 @@ func (a *agent) forward(ctx context.Context, t Tool, in invocation.Invocation, f
 			}
 		}
 		verifies := te == "" && t.Verify != nil && !t.ReadOnly
-		out, err := a.finish(ctx, in.Key, forwarding, invocation.StateForwarded,
+		out, moved, err := a.finishMoved(ctx, in.Key, forwarding, invocation.StateForwarded,
 			invocation.Update{Result: stored, ToolError: te, ToolOutcome: toolOutcome(te), NoEffectEvidence: noEffect, VerifyPending: verifies,
 				ConnectionRefusal: refusal}, nil)
-		if err == nil && media {
+		// Only the call that recorded this answer hands it on: a row moved
+		// first (to unknown, by RecoverStale) is answered as that row says.
+		if err == nil && moved && media {
 			out = withContentOf(out, answered)
 		}
 		// A write its profile reads back is checked now, once it's recorded
@@ -1351,19 +1353,26 @@ func (a *agent) forward(ctx context.Context, t Tool, in invocation.Invocation, f
 }
 
 func (a *agent) finish(ctx context.Context, key string, from []invocation.State, to invocation.State, u invocation.Update, cause error) (json.RawMessage, error) {
+	out, _, err := a.finishMoved(ctx, key, from, to, u, cause)
+	return out, err
+}
+
+// finishMoved is finish, also saying whether this call moved the row: a row
+// another hand moved first (RecoverStale's unknown) is answered as it is.
+func (a *agent) finishMoved(ctx context.Context, key string, from []invocation.State, to invocation.State, u invocation.Update, cause error) (json.RawMessage, bool, error) {
 	if cause != nil && a.g.Logger != nil {
 		a.g.Logger.WarnContext(ctx, "gateway: call ended", slog.String("invocation", key),
 			slog.String("state", string(to)), slog.String("err", cause.Error()))
 	}
 	moved, err := a.g.Store.Transition(ctx, key, from, to, u)
 	if err != nil {
-		return nil, err
+		return nil, false, err
 	}
 	out, in, err := a.replayed(ctx, key)
 	if err == nil && moved {
 		a.logOutcome(ctx, in)
 	}
-	return out, err
+	return out, moved, err
 }
 
 // logOutcome writes the one line that says how a call ended, once, as it

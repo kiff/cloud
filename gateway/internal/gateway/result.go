@@ -1,6 +1,7 @@
 package gateway
 
 import (
+	"bytes"
 	"encoding/json"
 	"strings"
 	"time"
@@ -555,51 +556,125 @@ func toolOutcome(toolError string) string {
 }
 
 // keptWithoutMedia is the copy of a tool's result KIFF keeps: the same
-// result, with every image or audio block of its content, and every embedded
-// resource that carries a blob, replaced by a text block saying so. KIFF
-// keeps a result to replay it (and its database's backups keep it longer), and
-// a picture of a page, which planque's browse_look answers, is never kept: the
-// agent gets the full result once, as it comes, and a replay gets the text.
-// replaced says whether any block was.
+// result, with every block of content that carries media (an image, audio,
+// a resource with a blob, or any block with base64 data) replaced by a text
+// block saying so. It fails closed: content that isn't an array of blocks
+// is replaced whole, an element that isn't an object (it can't be a block)
+// is kept as it is, and a copy that can't be written again is the
+// placeholder alone, never the tool's raw bytes. replaced says the kept
+// copy differs from the answer, so the answer's own content goes to the
+// agent once (withContentOf). A result that isn't a JSON object, or has no
+// content, is kept as it came: it holds no block.
 func keptWithoutMedia(raw json.RawMessage) (kept json.RawMessage, replaced bool) {
 	var m map[string]json.RawMessage
 	if json.Unmarshal(raw, &m) != nil || m == nil {
 		return raw, false
 	}
-	var content []map[string]json.RawMessage
-	if json.Unmarshal(m["content"], &content) != nil {
+	content, ok := m["content"]
+	if !ok {
 		return raw, false
 	}
-	for i, block := range content {
-		var kind string
-		_ = json.Unmarshal(block["type"], &kind)
-		media := kind == "image" || kind == "audio"
-		if kind == "resource" {
-			var res map[string]json.RawMessage
-			if json.Unmarshal(block["resource"], &res) == nil {
-				_, media = res["blob"]
-			}
-		}
-		if !media {
+	if !uniqueKeys(raw) {
+		// A key written twice is read as its last; the bytes kept would
+		// still hold the first. Only the re-encoded copy is kept.
+		replaced = true
+	}
+	var blocks []json.RawMessage
+	if string(content) != "null" && json.Unmarshal(content, &blocks) != nil {
+		m["content"] = notKeptContent()
+		return reencoded(m), true
+	}
+	for i, el := range blocks {
+		var block map[string]json.RawMessage
+		if json.Unmarshal(el, &block) != nil || block == nil {
 			continue
 		}
-		text, _ := json.Marshal(mediaNotKept)
-		content[i] = map[string]json.RawMessage{"type": json.RawMessage(`"text"`), "text": text}
-		replaced = true
+		if !uniqueKeys(el) || mediaBlock(block) {
+			blocks[i] = notKeptBlock()
+			replaced = true
+		}
 	}
 	if !replaced {
 		return raw, false
 	}
-	b, err := json.Marshal(content)
+	b, err := json.Marshal(blocks)
 	if err != nil {
-		return raw, false
+		b = notKeptContent()
 	}
 	m["content"] = b
+	return reencoded(m), true
+}
+
+// mediaBlock says a content block carries media: an image or audio block, a
+// resource with a blob, or any block with a data field (base64, whatever
+// its type says).
+func mediaBlock(block map[string]json.RawMessage) bool {
+	var kind string
+	_ = json.Unmarshal(block["type"], &kind)
+	if kind == "image" || kind == "audio" {
+		return true
+	}
+	if _, ok := block["data"]; ok {
+		return true
+	}
+	if _, ok := block["blob"]; ok {
+		return true
+	}
+	var res map[string]json.RawMessage
+	if json.Unmarshal(block["resource"], &res) == nil && res != nil {
+		if _, ok := res["blob"]; ok {
+			return true
+		}
+	}
+	if r, ok := block["resource"]; ok && string(r) != "null" && res == nil {
+		// A resource that isn't an object can't be read: not kept.
+		return true
+	}
+	return false
+}
+
+func notKeptBlock() json.RawMessage {
+	text, _ := json.Marshal(mediaNotKept)
+	return json.RawMessage(`{"type":"text","text":` + string(text) + `}`)
+}
+
+func notKeptContent() json.RawMessage {
+	return json.RawMessage(`[` + string(notKeptBlock()) + `]`)
+}
+
+// reencoded is m written again, or, if it can't be, a result of the
+// placeholder alone.
+func reencoded(m map[string]json.RawMessage) json.RawMessage {
 	out, err := json.Marshal(m)
 	if err != nil {
-		return raw, false
+		return json.RawMessage(`{"content":` + string(notKeptContent()) + `}`)
 	}
-	return out, true
+	return out
+}
+
+// uniqueKeys says a JSON object names each key once at its top level.
+func uniqueKeys(raw json.RawMessage) bool {
+	d := json.NewDecoder(bytes.NewReader(raw))
+	if t, err := d.Token(); err != nil || t != json.Delim('{') {
+		return false
+	}
+	seen := map[string]bool{}
+	for d.More() {
+		t, err := d.Token()
+		if err != nil {
+			return false
+		}
+		k, _ := t.(string)
+		if seen[k] {
+			return false
+		}
+		seen[k] = true
+		var skip json.RawMessage
+		if d.Decode(&skip) != nil {
+			return false
+		}
+	}
+	return true
 }
 
 // mediaNotKept stands in, in the kept copy, for a block KIFF doesn't keep.
