@@ -100,19 +100,22 @@ func TestAPayReadsAsItsCaseSays(t *testing.T) {
 	}
 }
 
-// Only a done call is read again: a refusal, a call never sent, one found at the vendor, or one with no outcome is the
-// gateway's. And when the cases or the arguments can't be read, the read fails rather than say "done".
+// Only a done call is read again: a refusal, a call never sent, or one with no outcome is the gateway's. A done call
+// found at the vendor is read again too: a pay's status evidence never stands in for its case. And when the cases or
+// the arguments can't be read, the read fails rather than say "done".
 func TestOnlyADonePayIsReadAgainAndAFailedReadSaysNothing(t *testing.T) {
 	const tenant = "t_acme"
 	refused := tooloutcome.Outcome{Status: tooloutcome.RefusedByTool, Message: "declined"}
 	found := tooloutcome.Outcome{Status: tooloutcome.Done, Found: true}
 	cases := &fakeStates{states: map[string]string{CaseIDFor(tenant, "tc-refused"): StateExecuting, CaseIDFor(tenant, "tc-found"): StateExecuting}}
-	r := PayOutcomes{Tools: fakeTools{"tc-refused": refused, "tc-found": found}, Cases: cases}
-	got, err := r.Outcomes(context.Background(), tenant, []string{"tc-refused", "tc-found", "tc-none"})
+	r := PayOutcomes{Tools: fakeTools{"tc-refused": refused, "tc-found": found, "tc-found-other": found}, Cases: cases}
+	got, err := r.Outcomes(context.Background(), tenant, []string{"tc-refused", "tc-found", "tc-found-other", "tc-none"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got["tc-refused"] != refused || got["tc-found"] != found || len(got) != 2 || len(cases.asked) != 0 {
+	// The found pay's case is still executing: it reads sending, never done (the 1 Dec shape). A found call with no
+	// case is the gateway's, as recorded.
+	if got["tc-refused"] != refused || got["tc-found"].Status != tooloutcome.Sending || got["tc-found-other"] != found || len(got) != 3 {
 		t.Fatalf("got %+v, asked %v", got, cases.asked)
 	}
 	done := fakeTools{"tc-held": {Status: tooloutcome.Done}}

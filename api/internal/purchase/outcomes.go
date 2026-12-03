@@ -60,7 +60,9 @@ func (p PayOutcomes) Outcomes(ctx context.Context, tenantID string, proposalIDs 
 	}
 	var done []string
 	for id, o := range found {
-		if o.Status == tooloutcome.Done && !o.Found {
+		// A pay found at the vendor (status evidence) still reads as its
+		// case says: the evidence is planque's word, the case KIFF's.
+		if o.Status == tooloutcome.Done {
 			done = append(done, id)
 		}
 	}
@@ -68,32 +70,9 @@ func (p PayOutcomes) Outcomes(ctx context.Context, tenantID string, proposalIDs 
 		return found, nil
 	}
 	sort.Strings(done)
-	caseOf := map[string]string{}
-	for _, id := range done {
-		caseOf[id] = CaseIDFor(tenantID, id)
-	}
-	if p.Args != nil {
-		pays, err := p.Cases.PayCalls(ctx, tenantID, done)
-		if err != nil {
-			return nil, err
-		}
-		var bound []string
-		for _, id := range done {
-			if pays[id] {
-				bound = append(bound, id)
-			}
-		}
-		if len(bound) > 0 {
-			args, err := p.Args.Arguments(ctx, tenantID, bound)
-			if err != nil {
-				return nil, err
-			}
-			for _, id := range bound {
-				if c := leaseCaseOf(args[id]); c != "" {
-					caseOf[id] = c
-				}
-			}
-		}
+	caseOf, err := p.casesOf(ctx, tenantID, done)
+	if err != nil {
+		return nil, err
 	}
 	ids := make([]string, 0, len(caseOf))
 	seen := map[string]bool{}
@@ -115,6 +94,127 @@ func (p PayOutcomes) Outcomes(ctx context.Context, tenantID string, proposalIDs 
 	return found, nil
 }
 
+// casesOf is the case each of the done calls ids executes: the one its lease
+// names when KIFF bound it as that case's pay, else the one it opened.
+func (p PayOutcomes) casesOf(ctx context.Context, tenantID string, done []string) (map[string]string, error) {
+	caseOf := map[string]string{}
+	for _, id := range done {
+		caseOf[id] = CaseIDFor(tenantID, id)
+	}
+	if p.Args == nil {
+		return caseOf, nil
+	}
+	pays, err := p.Cases.PayCalls(ctx, tenantID, done)
+	if err != nil {
+		return nil, err
+	}
+	var bound []string
+	for _, id := range done {
+		if pays[id] {
+			bound = append(bound, id)
+		}
+	}
+	if len(bound) > 0 {
+		args, err := p.Args.Arguments(ctx, tenantID, bound)
+		if err != nil {
+			return nil, err
+		}
+		for _, id := range bound {
+			if c := leaseCaseOf(args[id]); c != "" {
+				caseOf[id] = c
+			}
+		}
+	}
+	return caseOf, nil
+}
+
+// PayStatus is one pay as its own taf's runtime may read it (GET
+// /v1/me/pays/{proposal}): how it ended, as Activity shows it; whether KIFF
+// asked the owner "Did this happen?"; and, once done, whether the money on
+// the purchase card is captured or only authorized. It holds no amount and
+// no shop.
+type PayStatus struct {
+	Status tooloutcome.Status
+	Asked  bool
+	// Money is PayCaptured, PayAuthorized or PayDiffers for a done pay
+	// whose case's money says so; "" otherwise, which says none of them.
+	Money string
+}
+
+// A done pay's money, as PayStatus names it.
+const (
+	PayCaptured   = "captured"
+	PayAuthorized = "authorized"
+	// PayDiffers is money captured that isn't the payment approved: more
+	// than was authorized, or with no authorization.
+	PayDiffers = "differs"
+)
+
+// CaseMoney reads a case's money as KIFF settled it from the card's events.
+// Store is one (MoneyOf).
+type CaseMoney interface {
+	MoneyOf(ctx context.Context, tenant, caseID string) (string, error)
+}
+
+// Pay reads one call as a pay. A call with no outcome yet is sending:
+// allowed, and nothing settled. If the outcome or the money can't be read,
+// it answers the error, never a guess.
+func (p PayOutcomes) Pay(ctx context.Context, tenantID, proposalID string) (PayStatus, error) {
+	found, err := p.Outcomes(ctx, tenantID, []string{proposalID})
+	if err != nil {
+		return PayStatus{}, err
+	}
+	o, ok := found[proposalID]
+	if !ok {
+		return PayStatus{Status: tooloutcome.Sending}, nil
+	}
+	st := PayStatus{Status: o.Status, Asked: o.Status == tooloutcome.Unknown}
+	if o.Status != tooloutcome.Done || p.Cases == nil {
+		return st, nil
+	}
+	// Done only when a case says it was bought: a pay with no case (purchase
+	// opening off, or no purchase on it) keeps the gateway's done in
+	// Outcomes, and here reads as sending, never as bought.
+	cases, err := p.casesOf(ctx, tenantID, []string{proposalID})
+	if err != nil {
+		return PayStatus{}, err
+	}
+	caseID := cases[proposalID]
+	states, err := p.Cases.States(ctx, tenantID, []string{caseID})
+	if err != nil {
+		return PayStatus{}, err
+	}
+	if states[caseID] != StateDone {
+		return PayStatus{Status: tooloutcome.Sending}, nil
+	}
+	m, ok := p.Cases.(CaseMoney)
+	if !ok {
+		return st, nil
+	}
+	money, err := m.MoneyOf(ctx, tenantID, caseID)
+	if err != nil {
+		return PayStatus{}, err
+	}
+	st.Money = payMoney(money)
+	return st, nil
+}
+
+// payMoney is a case's money as a pay's status names it: captured, in whole
+// or in part, up to what was authorized; authorized and not captured;
+// differs, captured past what was authorized or with no authorization, so
+// not the payment that was approved; or none of these.
+func payMoney(money string) string {
+	switch money {
+	case MoneyCaptured, MoneyCapturedLess, MoneySplit:
+		return PayCaptured
+	case MoneyAuthorized:
+		return PayAuthorized
+	case MoneyOverCapture, MoneyForceCapture:
+		return PayDiffers
+	}
+	return ""
+}
+
 // PostgresPayOutcomes is the gateway's Postgres reader with its Outcomes read
 // through the cases (PayOutcomes). It embeds the gateway's reader, so every
 // other read the handlers ask it for (a held call's arguments, its evidence,
@@ -128,6 +228,11 @@ type PostgresPayOutcomes struct {
 // Outcomes reads proposalIDs' outcomes, a case's pay as its case says.
 func (p PostgresPayOutcomes) Outcomes(ctx context.Context, tenantID string, proposalIDs []string) (map[string]tooloutcome.Outcome, error) {
 	return PayOutcomes{Tools: p.Postgres, Args: p.Postgres, Cases: p.Cases}.Outcomes(ctx, tenantID, proposalIDs)
+}
+
+// Pay reads one pay, as PayOutcomes.Pay.
+func (p PostgresPayOutcomes) Pay(ctx context.Context, tenantID, proposalID string) (PayStatus, error) {
+	return PayOutcomes{Tools: p.Postgres, Args: p.Postgres, Cases: p.Cases}.Pay(ctx, tenantID, proposalID)
 }
 
 // caseOutcome is a done pay's outcome as its case's state says.
@@ -213,3 +318,5 @@ func (s *Store) PayCalls(ctx context.Context, tenant string, proposalIDs []strin
 	}
 	return out, rows.Err()
 }
+
+var _ CaseMoney = (*Store)(nil)

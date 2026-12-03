@@ -254,6 +254,8 @@ func (h *ControlsHandler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET /v1/me/domains/{domain}/evidence", h.domainEvidence)
 	// Every call across every domain, one row a call.
 	mux.HandleFunc("GET /v1/me/activity", h.activity)
+	// One pay of the key's own agent, read by its taf's runtime (me_pays.go).
+	mux.HandleFunc("GET /v1/me/pays/{proposal}", h.pay)
 	// Requests-over-time series for the domain's Activity chart: the
 	// same domain->control resolution, returning per-outcome counts
 	// bucketed across the window so the web can draw a native SVG
