@@ -2323,6 +2323,7 @@ func newRouter(deps routerDeps) http.Handler {
 		if deps.googleBilling {
 			meterUsage.WithGoogle()
 		}
+		meterUsage.WithSold(sold)
 		if deps.accessStore != nil {
 			meterUsage.WithGroups(deps.accessStore)
 		}

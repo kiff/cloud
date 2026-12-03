@@ -17,8 +17,9 @@ import "github.com/kiff/cloud/api/internal/switches"
 //     receipt is still granted as tasks).
 //   - The top-ups of 1,000, 3,000 and 12,000 credits: off in every channel
 //     until that channel's product (a store's, or Stripe's price at the
-//     table's amount) exists; operators then turn each cell on. With them
-//     on, the 5,000 is turned off for new buyers.
+//     table's amount) exists; operators then turn each cell on.
+//   - The 5,000: off in every channel, retired for new buyers. A 5,000
+//     bought keeps its credits, and a late receipt for one is still granted.
 var seed = map[string]map[Channel]bool{
 	Solo:                 {Web: true, Apple: true, Google: true},
 	SoloPlus:             {Web: true, Apple: true, Google: true},
@@ -26,7 +27,7 @@ var seed = map[string]map[Channel]bool{
 	Company:              {Web: true},
 	"credits-500":        {Web: true, Apple: true, Google: true},
 	"credits-1500":       {Web: true, Apple: true, Google: true},
-	"credits-5000":       {Web: true, Apple: true, Google: true},
+	"credits-5000":       {Web: false, Apple: false, Google: false},
 	"credits-firstmonth": {Google: true},
 	"credits-1000":       {Web: false, Apple: false, Google: false},
 	"credits-3000":       {Web: false, Apple: false, Google: false},

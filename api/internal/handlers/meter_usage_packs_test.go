@@ -149,8 +149,8 @@ func TestUsageRequests(t *testing.T) {
 	}
 }
 
-// startsOff counts the top-ups seeded off sale in the App Store, which this
-// list never shows (the offering does, by its switches).
+// startsOff counts the packs seeded off sale in the App Store, which this
+// list doesn't show with no sold switches to read (as in packsRig).
 func startsOff(c packs.Catalog) int {
 	n := 0
 	for _, p := range c.Packs {
@@ -159,4 +159,60 @@ func startsOff(c packs.Catalog) int {
 		}
 	}
 	return n
+}
+
+// The store list an app before the offering reads lists a pack in a store
+// only while its sold switch is on there, as the offering does: a size
+// turned off in the App Store has no Apple product, one off in both stores
+// isn't listed, and one turned on is, whatever it was seeded.
+func TestUsageStoreListReadsTheSoldSwitches(t *testing.T) {
+	off := map[string]bool{
+		offering.SwitchName("credits-500", offering.Apple):   true,
+		offering.SwitchName("credits-1500", offering.Apple):  true,
+		offering.SwitchName("credits-1500", offering.Google): true,
+	}
+	on := map[string]bool{offering.SwitchName("credits-3000", offering.Google): true}
+	sold := func(_ context.Context, name string) bool {
+		if on[name] {
+			return true
+		}
+		if off[name] {
+			return false
+		}
+		seeded := false
+		for _, p := range []string{"credits-500", "credits-1500", "credits-firstmonth"} {
+			for _, ch := range []offering.Channel{offering.Apple, offering.Google} {
+				if name == offering.SwitchName(p, ch) {
+					seeded, _ = offering.Seeded(p, ch)
+				}
+			}
+		}
+		return seeded
+	}
+	r := newUsageRig(t, map[string]any{tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyBillingSource: "google"})
+	catalog, err := packs.LoadCatalog()
+	if err != nil {
+		t.Fatal(err)
+	}
+	ledger := packs.NewMemory()
+	r.mux = http.NewServeMux()
+	NewMeterUsageHandler(r.tenants, r.meter, slog.Default()).WithPacks(ledger, catalog).WithRequests(ledger).WithBought(ledger).
+		WithApple(appstore.NewMemoryAccounts()).WithGoogle().WithSold(sold).
+		WithClock(func() time.Time { return r.now }).Register(r.mux)
+	list := storePacks(t, r.get("/v1/me/usage"))
+	if p := list["credits-500"]; p == nil || p["apple_product"] != "" && p["apple_product"] != nil || p["google_product"] != "bot.tafs.credits.500" {
+		t.Fatalf("500, off in the App Store: %v", p)
+	}
+	if _, listed := list["credits-1500"]; listed {
+		t.Fatalf("1,500, off in both stores: %v", list)
+	}
+	if _, listed := list["credits-5000"]; listed {
+		t.Fatalf("5,000, retired: %v", list)
+	}
+	if p := list["credits-3000"]; p == nil || p["google_product"] != "bot.tafs.credits.3000" || p["apple_product"] != "" && p["apple_product"] != nil {
+		t.Fatalf("3,000, on in Google Play only: %v", p)
+	}
+	if len(list) != 3 {
+		t.Fatalf("listed: %v", list)
+	}
 }
