@@ -124,7 +124,7 @@ func Widens(cur *Mandate, next Mandate) []Widening {
 				}
 				add("aggregate", "Makes KIFF's safety ceiling of %d on %s %s your own limit", a.Limit, fmt.Sprint(a.Quantity), a.Window)
 			case countOf(next.Aggregates, same) < countOf(cur.Aggregates, same):
-				add("aggregate", "Removes the limit of %d on %s %s", a.Limit, fmt.Sprint(a.Quantity), a.Window)
+				add("aggregate", "Removes KIFF's safety ceiling of %d on %s %s", a.Limit, fmt.Sprint(a.Quantity), a.Window)
 			}
 			continue
 		}

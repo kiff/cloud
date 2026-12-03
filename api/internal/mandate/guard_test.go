@@ -136,7 +136,7 @@ func TestChangingWhoseATotalIsIsAChange(t *testing.T) {
 	}
 	dropped := guardCard()
 	dropped.Aggregates = dropped.Aggregates[:1]
-	if ws := mandate.Widens(&both, dropped); len(ws) != 1 || ws[0].Words != "Removes the limit of 10000 on count each day" {
+	if ws := mandate.Widens(&both, dropped); len(ws) != 1 || ws[0].Words != "Removes KIFF's safety ceiling of 10000 on count each day" {
 		t.Fatalf("the guard dropped beside the owner's 2: %+v", ws)
 	}
 	raisedToo := guardCard()
