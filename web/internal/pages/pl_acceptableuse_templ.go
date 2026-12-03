@@ -113,7 +113,7 @@ func aupHeadPL() templ.Component {
 			templ_7745c5c3_Var3 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">Zasady dopuszczalnego użytkowania · v0.1</p><h1>Zasady dopuszczalnego użytkowania</h1><p class=\"legal-meta\"><strong>Ostatnia aktualizacja:</strong> 23 października 2026.</p><p class=\"legal-disclaimer\">Te zasady są częścią <a href=\"/pl/terms\">Warunków korzystania z usługi</a> (§5) między Kiff Agents OÜ a jej Klientami. Słowa zdefiniowane w Warunkach znaczą tutaj to samo. Pytania: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p></header>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">Zasady dopuszczalnego użytkowania · v0.1</p><h1>Zasady dopuszczalnego użytkowania</h1><p class=\"legal-meta\"><strong>Ostatnia aktualizacja:</strong> 3 grudnia 2026.</p><p class=\"legal-disclaimer\">Te zasady są częścią <a href=\"/pl/terms\">Warunków korzystania z usługi</a> (§5) między Kiff Agents OÜ a jej Klientami. Słowa zdefiniowane w Warunkach znaczą tutaj to samo. Pytania: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p></header>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -142,7 +142,7 @@ func aupScopePL() templ.Component {
 			templ_7745c5c3_Var4 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<section id=\"scope\"><h2>1. Kogo dotyczą</h2><p>Dotyczą każdego korzystania z Usługi: witryny, panelu, API, bramy i tafs. Obejmują Ciebie, osoby, które wpuszczasz na swoje konto, i każdego agenta, który przez nie działa, niezależnie od tego, czy to agent zbudowany przez Ciebie, czy taf.</p><p>Działanie agenta jest Twoim działaniem. Ani Card, ani oczekujące wywołanie zatwierdzone przez kogoś z Twoich ludzi, ani taf uruchomiony przez Ciebie nie przenoszą odpowiedzialności na nas. Jeśli agent zrobi coś, czego te zasady zabraniają, to Ty naruszasz zasady.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<section id=\"scope\"><h2>1. Kogo dotyczą</h2><p>Dotyczą każdego korzystania z Usługi: witryny, panelu, API, bramy i tafs. Obejmują Ciebie, osoby, które wpuszczasz na swoje konto, i każdego agenta, który przez nie działa, niezależnie od tego, czy to agent zbudowany przez Ciebie, czy taf.</p><p>Działanie agenta jest Twoim działaniem. Ani Card, ani oczekujące wywołanie zatwierdzone przez kogoś z Twoich ludzi, ani taf uruchomiony przez Ciebie nie przenoszą odpowiedzialności na nas. Jeśli agent zrobi coś, czego te zasady zabraniają, to Ty naruszasz zasady.</p><p id=\"respectful-use\">Taf nie odwiedza witryny, której plik robots.txt prosi agentów, by tego nie robili, i nigdy nie obchodzi sprawdzania botów przez witrynę.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -258,7 +258,7 @@ func aupChangesPL() templ.Component {
 			templ_7745c5c3_Var8 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<section id=\"changes\"><h2>5. Zmiany</h2><p>Możemy aktualizować te zasady. O istotnych zmianach zawiadamiamy tak samo jak w przypadku Warunków (§16).</p><hr><p class=\"legal-footnote\"><strong>Wersja dokumentu:</strong> v0.1.<br><strong>Ostatnia aktualizacja:</strong> 23 października 2026.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<section id=\"changes\"><h2>5. Zmiany</h2><p>Możemy aktualizować te zasady. O istotnych zmianach zawiadamiamy tak samo jak w przypadku Warunków (§16).</p><hr><p class=\"legal-footnote\"><strong>Wersja dokumentu:</strong> v0.1.<br><strong>Ostatnia aktualizacja:</strong> 3 grudnia 2026.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

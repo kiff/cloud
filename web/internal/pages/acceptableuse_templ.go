@@ -116,7 +116,7 @@ func aupHead() templ.Component {
 			templ_7745c5c3_Var3 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">Acceptable use policy · v0.1</p><h1>Acceptable Use Policy</h1><p class=\"legal-meta\"><strong>Last updated:</strong> 23 October 2026.</p><p class=\"legal-disclaimer\">This policy is part of the <a href=\"/terms\">Terms of Service</a> (§5) between Kiff Agents OÜ and its Customers. Words defined in the Terms mean the same here. Questions: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p></header>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">Acceptable use policy · v0.1</p><h1>Acceptable Use Policy</h1><p class=\"legal-meta\"><strong>Last updated:</strong> 3 December 2026.</p><p class=\"legal-disclaimer\">This policy is part of the <a href=\"/terms\">Terms of Service</a> (§5) between Kiff Agents OÜ and its Customers. Words defined in the Terms mean the same here. Questions: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p></header>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -145,7 +145,7 @@ func aupScope() templ.Component {
 			templ_7745c5c3_Var4 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<section id=\"scope\"><h2>1. Who it applies to</h2><p>It applies to every use of the Service: the website, the dashboard, the API, the gateway, and tafs. It covers you, the people you let into your account, and every agent that acts through it, whether you built the agent or it is a taf.</p><p>An agent's action is your action. A Card, a held call approved by one of your people, or a taf you started does not move the responsibility to us. If an agent does something this policy forbids, you have broken the policy.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<section id=\"scope\"><h2>1. Who it applies to</h2><p>It applies to every use of the Service: the website, the dashboard, the API, the gateway, and tafs. It covers you, the people you let into your account, and every agent that acts through it, whether you built the agent or it is a taf.</p><p>An agent's action is your action. A Card, a held call approved by one of your people, or a taf you started does not move the responsibility to us. If an agent does something this policy forbids, you have broken the policy.</p><p id=\"respectful-use\">A taf doesn't visit a site whose robots.txt asks agents not to, and never works around a site's check for bots.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -261,7 +261,7 @@ func aupChanges() templ.Component {
 			templ_7745c5c3_Var8 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<section id=\"changes\"><h2>5. Changes</h2><p>We may update this policy. We give notice of material changes the same way as for the Terms (§16).</p><hr><p class=\"legal-footnote\"><strong>Document version:</strong> v0.1.<br><strong>Last updated:</strong> 23 October 2026.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<section id=\"changes\"><h2>5. Changes</h2><p>We may update this policy. We give notice of material changes the same way as for the Terms (§16).</p><hr><p class=\"legal-footnote\"><strong>Document version:</strong> v0.1.<br><strong>Last updated:</strong> 3 December 2026.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

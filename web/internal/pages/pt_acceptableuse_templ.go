@@ -113,7 +113,7 @@ func aupHeadPT() templ.Component {
 			templ_7745c5c3_Var3 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">Política de utilização aceitável · v0.1</p><h1>Política de Utilização Aceitável</h1><p class=\"legal-meta\"><strong>Última atualização:</strong> 23 de outubro de 2026.</p><p class=\"legal-disclaimer\">Esta política faz parte dos <a href=\"/pt/terms\">Termos de Serviço</a> (§5) entre a Kiff Agents OÜ e os seus Clientes. As palavras definidas nos Termos têm aqui o mesmo significado. Perguntas: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p></header>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">Política de utilização aceitável · v0.1</p><h1>Política de Utilização Aceitável</h1><p class=\"legal-meta\"><strong>Última atualização:</strong> 3 de dezembro de 2026.</p><p class=\"legal-disclaimer\">Esta política faz parte dos <a href=\"/pt/terms\">Termos de Serviço</a> (§5) entre a Kiff Agents OÜ e os seus Clientes. As palavras definidas nos Termos têm aqui o mesmo significado. Perguntas: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p></header>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -142,7 +142,7 @@ func aupScopePT() templ.Component {
 			templ_7745c5c3_Var4 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<section id=\"scope\"><h2>1. A quem se aplica</h2><p>Aplica-se a qualquer utilização do Serviço: o site, o painel, a API, o gateway e o tafs. Abrange-o a si, as pessoas a quem dá acesso à sua conta e todos os agentes que atuam através dela, quer tenha sido você a criar o agente, quer se trate de um taf.</p><p>A ação de um agente é uma ação sua. Um Card, uma chamada retida aprovada por uma das suas pessoas ou um taf que você iniciou não transferem a responsabilidade para nós. Se um agente fizer algo que esta política proíbe, foi você que violou a política.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<section id=\"scope\"><h2>1. A quem se aplica</h2><p>Aplica-se a qualquer utilização do Serviço: o site, o painel, a API, o gateway e o tafs. Abrange-o a si, as pessoas a quem dá acesso à sua conta e todos os agentes que atuam através dela, quer tenha sido você a criar o agente, quer se trate de um taf.</p><p>A ação de um agente é uma ação sua. Um Card, uma chamada retida aprovada por uma das suas pessoas ou um taf que você iniciou não transferem a responsabilidade para nós. Se um agente fizer algo que esta política proíbe, foi você que violou a política.</p><p id=\"respectful-use\">Um taf não visita um site cujo robots.txt pede aos agentes que não o façam, e nunca contorna a verificação de bots de um site.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -258,7 +258,7 @@ func aupChangesPT() templ.Component {
 			templ_7745c5c3_Var8 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<section id=\"changes\"><h2>5. Alterações</h2><p>Podemos atualizar esta política. Avisamos das alterações substanciais da mesma forma que para os Termos (§16).</p><hr><p class=\"legal-footnote\"><strong>Versão do documento:</strong> v0.1.<br><strong>Última atualização:</strong> 23 de outubro de 2026.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<section id=\"changes\"><h2>5. Alterações</h2><p>Podemos atualizar esta política. Avisamos das alterações substanciais da mesma forma que para os Termos (§16).</p><hr><p class=\"legal-footnote\"><strong>Versão do documento:</strong> v0.1.<br><strong>Última atualização:</strong> 3 de dezembro de 2026.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

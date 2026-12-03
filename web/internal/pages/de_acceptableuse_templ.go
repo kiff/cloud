@@ -113,7 +113,7 @@ func aupHeadDE() templ.Component {
 			templ_7745c5c3_Var3 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">Richtlinie zur zulässigen Nutzung · v0.1</p><h1>Richtlinie zur zulässigen Nutzung</h1><p class=\"legal-meta\"><strong>Zuletzt aktualisiert:</strong> 23. Oktober 2026.</p><p class=\"legal-disclaimer\">Diese Richtlinie ist Teil der <a href=\"/de/terms\">Nutzungsbedingungen</a> (§ 5) zwischen Kiff Agents OÜ und ihren Kunden. Begriffe, die in den Nutzungsbedingungen definiert sind, bedeuten hier dasselbe. Fragen: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p></header>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">Richtlinie zur zulässigen Nutzung · v0.1</p><h1>Richtlinie zur zulässigen Nutzung</h1><p class=\"legal-meta\"><strong>Zuletzt aktualisiert:</strong> 3. Dezember 2026.</p><p class=\"legal-disclaimer\">Diese Richtlinie ist Teil der <a href=\"/de/terms\">Nutzungsbedingungen</a> (§ 5) zwischen Kiff Agents OÜ und ihren Kunden. Begriffe, die in den Nutzungsbedingungen definiert sind, bedeuten hier dasselbe. Fragen: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p></header>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -142,7 +142,7 @@ func aupScopeDE() templ.Component {
 			templ_7745c5c3_Var4 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<section id=\"scope\"><h2>1. Für wen sie gilt</h2><p>Sie gilt für jede Nutzung des Dienstes: die Website, das Dashboard, die API, das Gateway und tafs. Sie gilt für dich, für die Personen, denen du Zugang zu deinem Konto gibst, und für jeden Agenten, der darüber handelt, ob du den Agenten gebaut hast oder er ein taf ist.</p><p>Was ein Agent tut, tust du. Eine Card, ein zurückgehaltener Aufruf, den jemand von deinen Leuten genehmigt hat, oder ein taf, den du gestartet hast, verlagert die Verantwortung nicht auf uns. Tut ein Agent etwas, das diese Richtlinie verbietet, hast du gegen die Richtlinie verstoßen.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<section id=\"scope\"><h2>1. Für wen sie gilt</h2><p>Sie gilt für jede Nutzung des Dienstes: die Website, das Dashboard, die API, das Gateway und tafs. Sie gilt für dich, für die Personen, denen du Zugang zu deinem Konto gibst, und für jeden Agenten, der darüber handelt, ob du den Agenten gebaut hast oder er ein taf ist.</p><p>Was ein Agent tut, tust du. Eine Card, ein zurückgehaltener Aufruf, den jemand von deinen Leuten genehmigt hat, oder ein taf, den du gestartet hast, verlagert die Verantwortung nicht auf uns. Tut ein Agent etwas, das diese Richtlinie verbietet, hast du gegen die Richtlinie verstoßen.</p><p id=\"respectful-use\">Ein taf besucht keine Website, deren robots.txt Agenten bittet, es nicht zu tun, und umgeht nie die Bot-Prüfung einer Website.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -258,7 +258,7 @@ func aupChangesDE() templ.Component {
 			templ_7745c5c3_Var8 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<section id=\"changes\"><h2>5. Änderungen</h2><p>Wir können diese Richtlinie aktualisieren. Wesentliche Änderungen kündigen wir auf dieselbe Weise an wie bei den Nutzungsbedingungen (§ 16).</p><hr><p class=\"legal-footnote\"><strong>Dokumentversion:</strong> v0.1.<br><strong>Zuletzt aktualisiert:</strong> 23. Oktober 2026.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<section id=\"changes\"><h2>5. Änderungen</h2><p>Wir können diese Richtlinie aktualisieren. Wesentliche Änderungen kündigen wir auf dieselbe Weise an wie bei den Nutzungsbedingungen (§ 16).</p><hr><p class=\"legal-footnote\"><strong>Dokumentversion:</strong> v0.1.<br><strong>Zuletzt aktualisiert:</strong> 3. Dezember 2026.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
