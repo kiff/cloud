@@ -252,6 +252,12 @@ func TestAHeldCountSaysItInTheCardsWords(t *testing.T) {
 		{count(1, 1, "rolling_1h"), "1 call in any hour: this would be the 2nd"},
 		{count(12, 12, "lifetime"), "12 calls in total: this would be the 13th"},
 		{count(5, 5, ""), "Over its limit of 5 calls: this would be the 6th"}, // a hold made before the window was kept
+		// KIFF's safety ceiling is said as KIFF's, never as the owner's limit.
+		{func() map[string]any {
+			b := count(10000, 10000, "calendar_day")
+			b["origin"] = "guard"
+			return b
+		}(), "Over KIFF's safety ceiling of 10,000 calls a day: this would be the 10001st"},
 	} {
 		if got := heldReason(e, []map[string]any{c.b}, heldMoney{}, false, wordsIn(langEN)); got != c.want {
 			t.Errorf("%v: %q, want %q", c.b, got, c.want)

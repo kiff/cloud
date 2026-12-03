@@ -18,6 +18,7 @@ import (
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/membership"
 	"github.com/kiff/cloud/api/internal/meter"
+	"github.com/kiff/cloud/api/internal/offering"
 	"github.com/kiff/cloud/api/internal/packs"
 	"github.com/kiff/cloud/api/internal/tenant"
 )
@@ -80,6 +81,9 @@ type MeterUsageHandler struct {
 	// google: Google Play billing is set up, so the store lists its
 	// product ids. False: they're absent, and Android offers nothing.
 	google bool
+	// sold says a sold switch is on (switches.Reader.On), as the offering
+	// reads it (WithSold); nil: each pack's cell as it was seeded.
+	sold func(ctx context.Context, name string) bool
 	// tiersOn says the solo_tiers switch is on (WithTiers); nil: off.
 	tiersOn func(ctx context.Context) bool
 	// tierChanges says an app on a store ("apple", "google") can change a
@@ -145,6 +149,28 @@ func (h *MeterUsageHandler) WithApple(a appstore.Accounts) *MeterUsageHandler {
 func (h *MeterUsageHandler) WithGoogle() *MeterUsageHandler {
 	h.google = true
 	return h
+}
+
+// WithSold reads the packs' sold switches, so an app that reads the store
+// list (an app before the offering) lists a pack in a store only while its
+// cell is on there, as the offering does.
+func (h *MeterUsageHandler) WithSold(on func(ctx context.Context, name string) bool) *MeterUsageHandler {
+	h.sold = on
+	return h
+}
+
+// soldIn says pack id is on sale in ch: its sold switch, or with no
+// switches its seeded cell. A pack with no cell (a pack of tasks, kept for
+// late receipts) is listed as before.
+func (h *MeterUsageHandler) soldIn(ctx context.Context, id string, ch offering.Channel) bool {
+	seeded, ok := offering.Seeded(id, ch)
+	if !ok {
+		return true
+	}
+	if h.sold == nil {
+		return seeded
+	}
+	return h.sold(ctx, offering.SwitchName(id, ch))
 }
 
 // NewMeterUsageHandler serves the usage read from tenants and m.
@@ -682,9 +708,19 @@ func (h *MeterUsageHandler) addTasks(ctx context.Context, id auth.Identity, t te
 			}
 		}
 		for _, p := range h.catalog.Offered(func(id string) bool { return h.bought == nil || got[id] }) {
-			sp := storeViewPack{ID: p.ID, Name: p.Name, Line: p.Line(), Credits: p.Credits, Once: p.Once,
-				AppleProduct: p.AppleProduct, StripePrice: p.StripePrice}
-			if h.google {
+			// A pack is listed in a store only while its sold switch is on
+			// there, as the offering lists it: a size turned off (or not on
+			// yet) never shows in an app before the offering.
+			apple := h.soldIn(ctx, p.ID, offering.Apple)
+			google := h.google && h.soldIn(ctx, p.ID, offering.Google)
+			if !apple && !google {
+				continue
+			}
+			sp := storeViewPack{ID: p.ID, Name: p.Name, Line: p.Line(), Credits: p.Credits, Once: p.Once, StripePrice: p.StripePrice}
+			if apple {
+				sp.AppleProduct = p.AppleProduct
+			}
+			if google {
 				sp.GoogleProduct = p.GoogleProduct
 			}
 			resp.Store.Packs = append(resp.Store.Packs, sp)

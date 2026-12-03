@@ -99,8 +99,15 @@ func (b *Billing) Purchased(ctx context.Context, product, token string, c appsto
 		if err != nil {
 			return Outcome{}, err
 		}
-		if sub.Product() != product {
+		// The app sends the product it bought. A deferred plan change (a downgrade) lists it as the product that
+		// starts when the paid period ends, beside the one the person keeps until then: what applies is what Play
+		// entitles now (Product), and the change applies at the renewal, as any renewal does.
+		if !sub.Lists(product) {
 			return Outcome{}, fmt.Errorf("%w: %s", appstore.ErrUnknownProduct, sub.Product())
+		}
+		if to := sub.DeferredTo(); to != "" {
+			b.logger.InfoContext(ctx, "playstore: a deferred plan change; the current product holds until its period ends",
+				slog.String("product", sub.Product()), slog.String("deferred_to", to), slog.Time("until", sub.Expires()))
 		}
 		kind, ok := subKind(sub.SubscriptionState)
 		if !ok {
@@ -275,7 +282,7 @@ func (b *Billing) recordSub(ctx context.Context, res billing.Result, sub Subscri
 	if sub.AcknowledgementState != AckPending {
 		return out, nil
 	}
-	if err := b.api.Acknowledge(ctx, sub.Product(), token); err != nil {
+	if err := b.acknowledge(ctx, sub, token); err != nil {
 		return out, fmt.Errorf("playstore: acknowledge: %w", err)
 	}
 	out.Acknowledged = true
@@ -284,6 +291,32 @@ func (b *Billing) recordSub(ctx context.Context, res billing.Result, sub Subscri
 	}
 	b.logger.InfoContext(ctx, "playstore: subscription acknowledged", slog.String("tenant", res.TenantID), slog.String("order", sub.LatestOrderID))
 	return out, nil
+}
+
+// acknowledge acknowledges a subscription with Play under the product it entitles now. A subscription of one line
+// item is acknowledged under it, as Play documents. A deferred plan change lists two (the product kept until the paid
+// period ends, and the one after it), and Play documents neither as the one its acknowledgement takes: each is tried,
+// the current one first, and it's done only once Play reads the purchase back acknowledged. Unacknowledged, Play
+// refunds it after three days and the change the person made is undone, so a 200 alone isn't trusted there.
+func (b *Billing) acknowledge(ctx context.Context, sub Subscription, token string) error {
+	if len(sub.LineItems) <= 1 {
+		return b.api.Acknowledge(ctx, sub.Product(), token)
+	}
+	tried := []string{}
+	for _, product := range sub.products() {
+		if err := b.api.Acknowledge(ctx, product, token); err != nil && !errors.Is(err, ErrNoPurchase) {
+			return err
+		}
+		tried = append(tried, product)
+		now, err := b.api.Subscription(ctx, token)
+		if err != nil {
+			return err
+		}
+		if now.AcknowledgementState == AckDone {
+			return nil
+		}
+	}
+	return fmt.Errorf("Play still reads it unacknowledged after acknowledging it under %s", strings.Join(tried, ", "))
 }
 
 func (b *Billing) recordProduct(ctx context.Context, res billing.Result, pp ProductPurchase, token string) (Outcome, error) {

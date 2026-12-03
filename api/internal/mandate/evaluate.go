@@ -514,6 +514,10 @@ func resourceBreach(m Mandate, req Request) (Decision, bool) {
 // limitReason says which total a call would pass, and for a per-item
 // total, on which item.
 func limitReason(a Aggregate, item string, ceiling, used, draw int64) string {
+	if a.Guard() {
+		return fmt.Sprintf("KIFF's safety ceiling of %d calls per %s reached: %d used, this action draws %d",
+			ceiling, a.Window, used, draw)
+	}
 	of := ""
 	if a.Quantity.Per != "" {
 		of = " for this " + a.Quantity.Per

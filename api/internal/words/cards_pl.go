@@ -31,6 +31,16 @@ func init() {
 			}
 			return "Ponad limit " + pl.Count(limit) + " " + of + ": to byłoby " + ordinal + " wywołanie"
 		},
+		SafetyCeiling: func(n int64) string {
+			return "Pułap bezpieczeństwa KIFF: " + pl.Count(n) + " " + plCalls(n) + " dziennie."
+		},
+		OverSafetyCeiling: func(limit int64, ordinal string) string {
+			of := "wywołań"
+			if limit == 1 {
+				of = "wywołania"
+			}
+			return "Ponad pułap bezpieczeństwa KIFF (" + pl.Count(limit) + " " + of + " dziennie): to byłoby " + ordinal + " wywołanie"
+		},
 		OverForOneCall: func(amount, limit string) string {
 			return amount + " przekracza limit " + limit + " na jedno wywołanie"
 		},

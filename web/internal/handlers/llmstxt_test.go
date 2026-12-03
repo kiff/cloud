@@ -341,9 +341,10 @@ func TestLLMsFullText_TafsTextComesFromItsWordsFile(t *testing.T) {
 		t.Fatal(err)
 	}
 	// The screens' fields the page renders as written (Price's line is a
-	// format, filled in with the prices).
+	// format, filled in with the prices). The test site's App Store listing
+	// isn't live, so "Get it" shows GetSoon's lines, not Get's.
 	fields := map[string][]string{"Taf": {"Big", "Small"}, "Problem": {"Big", "Small"}, "Different": {"Big", "Small"},
-		"Why": {"Big"}, "Price": {"Big"}, "Get": {"Big", "Small"}}
+		"Why": {"Big"}, "Price": {"Big"}, "GetSoon": {"Big", "Small"}}
 	var words []string
 	ast.Inspect(file, func(n ast.Node) bool {
 		kv, ok := n.(*ast.KeyValueExpr)

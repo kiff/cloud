@@ -264,6 +264,11 @@ func TestCatalog(t *testing.T) {
 		"credits-500":  {500, "bot.tafs.credits.500", "500 credits"},
 		"credits-1500": {1500, "bot.tafs.credits.1500", "1,500 credits"},
 		"credits-5000": {5000, "bot.tafs.credits.5000", "5,000 credits"},
+		// The owner's five sizes (500, 1,000, 1,500, 3,000, 12,000): the new
+		// three start off in every channel until their products exist.
+		"credits-1000":  {1000, "bot.tafs.credits.1000", "1,000 credits"},
+		"credits-3000":  {3000, "bot.tafs.credits.3000", "3,000 credits"},
+		"credits-12000": {12000, "bot.tafs.credits.12000", "12,000 credits"},
 	}
 	// And the First month pack: 7,000 credits, sold once per account, on
 	// Google Play only until the App Store has its product.
@@ -318,7 +323,8 @@ func TestCatalog(t *testing.T) {
 	// offering everywhere), by their Stripe lookup keys; never a pack of
 	// tasks (kept for the stores' late receipts and refunds of them) nor the
 	// First month pack, sold once per account in Google Play.
-	web := map[string]string{"credits-500": "kiff_credits_500", "credits-1500": "kiff_credits_1500", "credits-5000": "kiff_credits_5000"}
+	web := map[string]string{"credits-500": "kiff_credits_500", "credits-1500": "kiff_credits_1500", "credits-5000": "kiff_credits_5000",
+		"credits-1000": "kiff_credits_1000", "credits-3000": "kiff_credits_3000", "credits-12000": "kiff_credits_12000"}
 	for _, p := range c.Packs {
 		if p.StripePrice != web[p.ID] || p.GoogleProduct == "" {
 			t.Fatalf("%s: %+v", p.ID, p)

@@ -93,15 +93,6 @@
         "buy": true
       },
       {
-        "id": "credits-5000",
-        "kind": "pack",
-        "name": "5,000 credits",
-        "credits": 5000,
-        "line": "5,000 credits",
-        "product": "bot.tafs.credits.5000",
-        "buy": true
-      },
-      {
         "id": "credits-firstmonth",
         "kind": "pack",
         "name": "First month pack",
