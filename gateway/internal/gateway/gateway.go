@@ -1286,7 +1286,9 @@ func (a *agent) forward(ctx context.Context, t Tool, in invocation.Invocation, f
 		// this answer's images once, below.
 		stored, media := keptWithoutMedia(answered)
 		te := toolError(stored)
-		noEffect, refusal := terminalNoEffect(t, in, stored), connectionRefusal(t, stored)
+		// Read from the answer itself, so what the kept copy leaves out
+		// never decides them.
+		noEffect, refusal := terminalNoEffect(t, in, answered), connectionRefusal(t, answered)
 		// The vendor's error, with nothing proving no effect and not the
 		// connection's own refusal: looked for at the vendor first.
 		if te != "" && len(noEffect) == 0 && refusal == "" && a.checks(t) {

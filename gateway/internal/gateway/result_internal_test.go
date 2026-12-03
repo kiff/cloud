@@ -280,3 +280,71 @@ func TestKeptWithoutMedia(t *testing.T) {
 		t.Errorf("elements that aren't blocks: %s", out)
 	}
 }
+
+// A structuredContent is the tool's own shape: its keys are kept, data
+// among them, and only MCP's media shapes are replaced where they stand. One
+// that can't be read one way only is replaced whole.
+func TestKeptStructuredKeepsItsKeysAndReplacesMediaWhereItStands(t *testing.T) {
+	// A list, as Stripe answers one, is kept byte for byte.
+	list := `{"content":[{"type":"text","text":"2 charges"}],"structuredContent":{"object":"list","data":[{"id":"ch_1","amount":1200},{"id":"ch_2","amount":800}],"has_more":false}}`
+	if out, replaced := keptWithoutMedia(json.RawMessage(list)); replaced || string(out) != list {
+		t.Fatalf("a list: %s %v", out, replaced)
+	}
+	for _, c := range []struct{ name, structured, gone, kept string }{
+		{"an image object five deep", `{"a":{"b":{"c":{"d":{"type":"image","data":"QUJD","mimeType":"image/png"}}}},"id":"x1"}`, "QUJD", `"id":"x1"`},
+		{"an audio object in a list", `{"clips":[{"type":"Audio","data":"QUJD"}],"id":"x1"}`, "QUJD", `"id":"x1"`},
+		{"a blob", `{"file":{"uri":"file:///a","blob":"QUJD"},"id":"x1"}`, "QUJD", `"id":"x1"`},
+		{"a data: URL", `{"avatar":"data:image/png;base64,QUJD","id":"x1"}`, "QUJD", `"id":"x1"`},
+		{"a data: URL with no type", `{"avatar":" DATA:;base64,QUJD","id":"x1"}`, "QUJD", `"id":"x1"`},
+		{"an SVG data: URL", `{"logo":"data:image/svg+xml,QUJD","note":"kept"}`, "QUJD", `"note":"kept"`},
+	} {
+		in := `{"content":[{"type":"text","text":"done"}],"structuredContent":` + c.structured + `}`
+		out, replaced := keptWithoutMedia(json.RawMessage(in))
+		if !replaced || strings.Contains(string(out), c.gone) || !strings.Contains(string(out), c.kept) || !strings.Contains(string(out), "doesn't keep it") {
+			t.Errorf("%s: %s %v", c.name, out, replaced)
+		}
+	}
+	// Text that only starts with the word is kept.
+	for _, s := range []string{`{"note":"data: 3 rows"}`, `{"note":"database:x,y"}`, `{"type":"imagery","data":"kept"}`} {
+		in := `{"structuredContent":` + s + `}`
+		if out, replaced := keptWithoutMedia(json.RawMessage(in)); replaced || string(out) != in {
+			t.Errorf("%s: %s %v", s, out, replaced)
+		}
+	}
+	// One read two ways, or too deep, is replaced whole: nothing in it is
+	// read, so an amount in it can't be checked.
+	deep := strings.Repeat(`{"a":`, maxBlockDepth+1) + `1` + strings.Repeat(`}`, maxBlockDepth+1)
+	for _, s := range []string{`{"amount":1,"amount":99999}`, `{"data":{"amount":1,"amount":99999}}`, deep} {
+		in := `{"content":[{"type":"text","text":"ok"}],"structuredContent":` + s + `}`
+		out, replaced := keptWithoutMedia(json.RawMessage(in))
+		if !replaced || strings.Contains(string(out), "99999") || !strings.Contains(string(out), `"not_kept"`) {
+			t.Errorf("%.40s: %s %v", s, out, replaced)
+			continue
+		}
+		if _, why := amountIn(out, "amount"); why == "" {
+			t.Errorf("%.40s: an amount was read from the placeholder", s)
+		}
+		// The answer handed on doesn't put it back either.
+		if got := withContentOf(out, json.RawMessage(in)); strings.Contains(string(got), "99999") {
+			t.Errorf("%.40s: put back: %s", s, got)
+		}
+	}
+	// A row answered again from what was kept still reads its amount, and
+	// the call that recorded it hands the agent the media once.
+	full := json.RawMessage(`{"content":[{"type":"image","data":"QUJD","mimeType":"image/png"}],"structuredContent":{"object":"charge","data":{"amount":1200,"receipt":{"type":"image","data":"RUZH"}}}}`)
+	kept, replaced := keptWithoutMedia(full)
+	if !replaced || strings.Contains(string(kept), "QUJD") || strings.Contains(string(kept), "RUZH") {
+		t.Fatalf("kept: %s", kept)
+	}
+	if n, why := amountIn(kept, "data.amount"); why != "" || n != 1200 {
+		t.Errorf("the kept copy's amount: %d %q", n, why)
+	}
+	if got := withContentOf(withCall(kept, Call{State: "forwarded"}), full); !strings.Contains(string(got), "QUJD") || !strings.Contains(string(got), "RUZH") || !strings.Contains(string(got), MetaKey) {
+		t.Errorf("the answer: %s", got)
+	}
+	// A no-effect outcome beside an image is still kept, and still read.
+	outcome := json.RawMessage(`{"isError":true,"content":[{"type":"text","text":"refused"}],"structuredContent":{"kiff_outcome":{"operation_id":"op1","effect":"none","terminal":true,"reason_code":"final"},"shot":{"type":"image","data":"QUJD"}}}`)
+	if kept, _ := keptWithoutMedia(outcome); !strings.Contains(string(kept), `"reason_code":"final"`) || strings.Contains(string(kept), "QUJD") {
+		t.Errorf("the outcome: %s", kept)
+	}
+}
