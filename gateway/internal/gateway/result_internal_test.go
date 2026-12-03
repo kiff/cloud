@@ -219,7 +219,8 @@ func TestKeptWithoutMedia(t *testing.T) {
 	if got := withContentOf(withCall(kept, Call{State: "forwarded"}), full); !strings.Contains(string(got), "QUJD") || !strings.Contains(string(got), MetaKey) {
 		t.Fatalf("the answer: %s", got)
 	}
-	for _, in := range []string{`{"content":[{"type":"text","text":"x"}]}`, `not json`, `{}`, `{"content":null}`, `{"content":[1,"x",null]}`} {
+	for _, in := range []string{`{"content":[{"type":"text","text":"x"}]}`, `not json`, `{}`, `{"content":null}`,
+		`{"content":[{"type":"resource_link","uri":"file:///a","name":"a"},{"type":"resource","resource":{"uri":"file:///b","text":"kept"}}]}`} {
 		if out, replaced := keptWithoutMedia(json.RawMessage(in)); replaced || string(out) != in {
 			t.Errorf("%s: %s %v", in, out, replaced)
 		}
@@ -235,6 +236,12 @@ func TestKeptWithoutMedia(t *testing.T) {
 		`{"content":[{"type":"thing","data":"QUJD"}]}`,
 		`{"content":[{"type":"resource","resource":"QUJD"}]}`,
 		`{"content":[{"type":"resource","blob":"QUJD"}]}`,
+		`{"content":["data:image/jpeg;base64,QUJD"]}`,
+		`{"content":[["QUJD"]]}`,
+		`{"content":[{"type":"text","text":"x","annotations":{"data":"QUJD"}}]}`,
+		`{"content":[{"type":"text","text":"x","_meta":{"a":{"b":"QUJD","b":"y"}}}]}`,
+		`{"content":[{"type":"video","url":"QUJD"}]}`,
+		`{"content":[{"text":"QUJD"}]}`,
 	} {
 		out, replaced := keptWithoutMedia(json.RawMessage(in))
 		if !replaced || strings.Contains(string(out), "QUJD") || !strings.Contains(string(out), "doesn't keep it") || !json.Valid(out) {
@@ -245,7 +252,8 @@ func TestKeptWithoutMedia(t *testing.T) {
 	if out, replaced := keptWithoutMedia(json.RawMessage(`{"content":[{"type":"image","data":"QUJD"}],"content":[{"type":"text","text":"x"}]}`)); !replaced || strings.Contains(string(out), "QUJD") {
 		t.Errorf("a key named twice: %s %v", out, replaced)
 	}
-	if out, _ := keptWithoutMedia(json.RawMessage(`{"content":[{"type":"image","data":"QUJD"},1,"x"]}`)); !strings.Contains(string(out), `1,"x"`) {
-		t.Errorf("an element that isn't a block is kept as it is: %s", out)
+	// Only plain blocks are kept: an element that isn't a block is replaced too.
+	if out, _ := keptWithoutMedia(json.RawMessage(`{"content":[{"type":"text","text":"kept"},1,"x"]}`)); strings.Count(string(out), "doesn't keep it") != 2 || !strings.Contains(string(out), "kept") {
+		t.Errorf("elements that aren't blocks: %s", out)
 	}
 }

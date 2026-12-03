@@ -556,22 +556,24 @@ func toolOutcome(toolError string) string {
 }
 
 // keptWithoutMedia is the copy of a tool's result KIFF keeps: the same
-// result, with every block of content that carries media (an image, audio,
-// a resource with a blob, or any block with base64 data) replaced by a text
-// block saying so. It fails closed: content that isn't an array of blocks
-// is replaced whole, an element that isn't an object (it can't be a block)
-// is kept as it is, and a copy that can't be written again is the
-// placeholder alone, never the tool's raw bytes. replaced says the kept
-// copy differs from the answer, so the answer's own content goes to the
-// agent once (withContentOf). A result that isn't a JSON object, or has no
-// content, is kept as it came: it holds no block.
+// result, with every block of content that isn't plainly text replaced by a
+// text block saying KIFF doesn't keep it. It fails closed, on an allowlist:
+// a block is kept only when it is an object naming each key once, of type
+// text, resource_link, or a resource whose contents have no blob
+// (keptBlock); an image, audio, any other type, and any element that isn't
+// such an object is replaced. content that isn't an array is replaced
+// whole, and a copy that can't be written again is the placeholder alone,
+// never the tool's raw bytes. replaced says the kept copy differs from the
+// answer, so the answer's own content goes to the agent once
+// (withContentOf). A result that isn't a JSON object, or has no content, is
+// kept as it came: it holds no block.
 func keptWithoutMedia(raw json.RawMessage) (kept json.RawMessage, replaced bool) {
 	var m map[string]json.RawMessage
 	if json.Unmarshal(raw, &m) != nil || m == nil {
 		return raw, false
 	}
 	content, ok := m["content"]
-	if !ok {
+	if !ok || string(content) == "null" {
 		return raw, false
 	}
 	if !uniqueKeys(raw) {
@@ -580,16 +582,12 @@ func keptWithoutMedia(raw json.RawMessage) (kept json.RawMessage, replaced bool)
 		replaced = true
 	}
 	var blocks []json.RawMessage
-	if string(content) != "null" && json.Unmarshal(content, &blocks) != nil {
+	if json.Unmarshal(content, &blocks) != nil {
 		m["content"] = notKeptContent()
 		return reencoded(m), true
 	}
 	for i, el := range blocks {
-		var block map[string]json.RawMessage
-		if json.Unmarshal(el, &block) != nil || block == nil {
-			continue
-		}
-		if !uniqueKeys(el) || mediaBlock(block) {
+		if !keptBlock(el) {
 			blocks[i] = notKeptBlock()
 			replaced = true
 		}
@@ -605,30 +603,55 @@ func keptWithoutMedia(raw json.RawMessage) (kept json.RawMessage, replaced bool)
 	return reencoded(m), true
 }
 
-// mediaBlock says a content block carries media: an image or audio block, a
-// resource with a blob, or any block with a data field (base64, whatever
-// its type says).
-func mediaBlock(block map[string]json.RawMessage) bool {
+// keptBlock says a content block is kept as it came: an object that names
+// each key once (its nested objects too), with no data or blob anywhere in
+// it, of type text, resource_link, or resource. Anything else, an image or
+// audio, a type KIFF doesn't know, or an element that isn't an object, isn't
+// kept.
+func keptBlock(el json.RawMessage) bool {
+	var block map[string]json.RawMessage
+	if json.Unmarshal(el, &block) != nil || block == nil || !uniqueKeysDeep(el) || carriesData(el) {
+		return false
+	}
 	var kind string
-	_ = json.Unmarshal(block["type"], &kind)
-	if kind == "image" || kind == "audio" {
-		return true
+	if json.Unmarshal(block["type"], &kind) != nil {
+		return false
 	}
-	if _, ok := block["data"]; ok {
+	switch kind {
+	case "text", "resource_link":
 		return true
+	case "resource":
+		var res map[string]json.RawMessage
+		return json.Unmarshal(block["resource"], &res) == nil && res != nil
 	}
-	if _, ok := block["blob"]; ok {
-		return true
-	}
-	var res map[string]json.RawMessage
-	if json.Unmarshal(block["resource"], &res) == nil && res != nil {
-		if _, ok := res["blob"]; ok {
+	return false
+}
+
+// carriesData says a JSON value has a data or blob key at any depth: where
+// MCP puts base64.
+func carriesData(raw json.RawMessage) bool {
+	t := bytes.TrimLeft(raw, " \t\r\n")
+	switch {
+	case len(t) > 0 && t[0] == '{':
+		var m map[string]json.RawMessage
+		if json.Unmarshal(raw, &m) != nil {
 			return true
 		}
-	}
-	if r, ok := block["resource"]; ok && string(r) != "null" && res == nil {
-		// A resource that isn't an object can't be read: not kept.
-		return true
+		for k, v := range m {
+			if k == "data" || k == "blob" || carriesData(v) {
+				return true
+			}
+		}
+	case len(t) > 0 && t[0] == '[':
+		var a []json.RawMessage
+		if json.Unmarshal(raw, &a) != nil {
+			return true
+		}
+		for _, v := range a {
+			if carriesData(v) {
+				return true
+			}
+		}
 	}
 	return false
 }
@@ -650,6 +673,37 @@ func reencoded(m map[string]json.RawMessage) json.RawMessage {
 		return json.RawMessage(`{"content":` + string(notKeptContent()) + `}`)
 	}
 	return out
+}
+
+// uniqueKeysDeep says every object in a JSON value names each key once.
+func uniqueKeysDeep(raw json.RawMessage) bool {
+	t := bytes.TrimLeft(raw, " \t\r\n")
+	switch {
+	case len(t) > 0 && t[0] == '{':
+		if !uniqueKeys(raw) {
+			return false
+		}
+		var m map[string]json.RawMessage
+		if json.Unmarshal(raw, &m) != nil {
+			return false
+		}
+		for _, v := range m {
+			if !uniqueKeysDeep(v) {
+				return false
+			}
+		}
+	case len(t) > 0 && t[0] == '[':
+		var a []json.RawMessage
+		if json.Unmarshal(raw, &a) != nil {
+			return false
+		}
+		for _, v := range a {
+			if !uniqueKeysDeep(v) {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 // uniqueKeys says a JSON object names each key once at its top level.
