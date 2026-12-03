@@ -113,7 +113,7 @@
       {
         "card": "rae-refund",
         "kind": "per_action",
-        "words": "Raises the limit on sum(amount_cents) for each refund from 15000 to 32000"
+        "words": "Raises a limit on refund: up to €150 each → up to €320 each"
       }
     ]
   }

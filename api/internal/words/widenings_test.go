@@ -20,7 +20,7 @@ func TestEveryWideningLineIsWordedInEveryCardLanguage(t *testing.T) {
 		}
 		src.Write(b)
 	}
-	re := regexp.MustCompile(`(?:add\("[a-z_]+", |phrase\{|format: )"((?:[^"\\]|\\.)+)"`)
+	re := regexp.MustCompile(`(?:add\("[a-z_]+", |total\([a-z]+, (?:nil|&[a-z]+), |phrase\{|format: )"((?:[^"\\]|\\.)+)"`)
 	formats := map[string]bool{}
 	for _, m := range re.FindAllStringSubmatch(src.String(), -1) {
 		formats[strings.ReplaceAll(m[1], `\'`, `'`)] = true
@@ -30,7 +30,11 @@ func TestEveryWideningLineIsWordedInEveryCardLanguage(t *testing.T) {
 		formats["Raises %s's limit "+n] = true
 	}
 	delete(formats, "Raises %s's limit ")
-	if len(formats) < 25 {
+	// The API's own limit lines, in the Card's words (handlers' limitLine).
+	for _, f := range []string{LimitRemoved, LimitRaised, LimitPeriod, LimitToCeiling, CeilingToOwn, CeilingRemoved, ActionLimitRemoved, ActionLimitRaised} {
+		formats[f] = true
+	}
+	if len(formats) < 40 {
 		t.Fatalf("found %d widening lines in mandate, want them all (the pattern may have missed some): %v", len(formats), formats)
 	}
 	sample := map[string]any{"s": "refund", "d": 3}

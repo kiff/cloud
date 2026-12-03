@@ -33,6 +33,12 @@ type Widening struct {
 	// arguments as they are (numbers, dates as time.Time, windows as Window).
 	Format string `json:"-"`
 	Args   []any  `json:"-"`
+	// Total and Next are, for a total's line (Kind "aggregate"), the Card
+	// in force's total it's about and, when it's kept, the next Card's, so
+	// the API can say both as the Card's own lines say them (cardwords): an
+	// amount in its unit, a count as calls, a per-item total for each item.
+	Total *Aggregate `json:"-"`
+	Next  *Aggregate `json:"-"`
 }
 
 // phrase is one widening's words before they're put together.
@@ -69,6 +75,11 @@ func Widens(cur *Mandate, next Mandate) []Widening {
 	var out []Widening
 	add := func(kind, format string, a ...any) {
 		out = append(out, Widening{Kind: kind, Words: English(format, a), Format: format, Args: a})
+	}
+	// total adds a total's line, with the totals it's about.
+	total := func(was Aggregate, next *Aggregate, format string, a ...any) {
+		add("aggregate", format, a...)
+		out[len(out)-1].Total, out[len(out)-1].Next = &was, next
 	}
 	if next.Domain != cur.Domain || next.Environment != cur.Environment {
 		add("scope", "Moves the Card to another domain or environment")
@@ -116,32 +127,33 @@ func Widens(cur *Mandate, next Mandate) []Widening {
 				return b.Quantity == a.Quantity && measureOf(b) == measureOf(a) && b.Window == a.Window && b.Limit >= a.Limit
 			})
 			if mine < 0 {
-				add("aggregate", "Removes KIFF's safety ceiling of %d on %s %s", a.Limit, fmt.Sprint(a.Quantity), a.Window)
+				total(a, nil, "Removes KIFF's safety ceiling of %d on %s %s", a.Limit, fmt.Sprint(a.Quantity), a.Window)
 				continue
 			}
-			if b := next.Aggregates[mine]; b.Limit > a.Limit {
-				add("aggregate", "Raises the limit on %s %s from %d to %d", fmt.Sprint(a.Quantity), a.Window, a.Limit, b.Limit)
+			b := next.Aggregates[mine]
+			if b.Limit > a.Limit {
+				total(a, &b, "Raises the limit on %s %s from %d to %d", fmt.Sprint(a.Quantity), a.Window, a.Limit, b.Limit)
 			}
-			add("aggregate", "Makes KIFF's safety ceiling of %d on %s %s your own limit", a.Limit, fmt.Sprint(a.Quantity), a.Window)
+			total(a, &b, "Makes KIFF's safety ceiling of %d on %s %s your own limit", a.Limit, fmt.Sprint(a.Quantity), a.Window)
 			continue
 		}
 		b, ok := matchingAggregate(next.Aggregates, a)
 		if !ok {
-			add("aggregate", "Removes the limit of %d on %s %s", a.Limit, fmt.Sprint(a.Quantity), a.Window)
+			total(a, nil, "Removes the limit of %d on %s %s", a.Limit, fmt.Sprint(a.Quantity), a.Window)
 			continue
 		}
 		if b.Limit > a.Limit {
-			add("aggregate", "Raises the limit on %s %s from %d to %d", fmt.Sprint(a.Quantity), a.Window, a.Limit, b.Limit)
+			total(a, &b, "Raises the limit on %s %s from %d to %d", fmt.Sprint(a.Quantity), a.Window, a.Limit, b.Limit)
 		}
 		if windowLooseness(b.Window) > windowLooseness(a.Window) {
-			add("aggregate", "Makes the limit on %s reset %s instead of %s", fmt.Sprint(a.Quantity), b.Window, a.Window)
+			total(a, &b, "Makes the limit on %s reset %s instead of %s", fmt.Sprint(a.Quantity), b.Window, a.Window)
 		}
 		// Whose a total is changes how the Card says it, never what it
 		// enforces: still a change the owner reads and signs, so an owner's
 		// limit is never relabelled as KIFF's without them.
 		switch {
 		case b.Guard() && !a.Guard():
-			add("aggregate", "Makes the limit of %d on %s %s KIFF's safety ceiling", a.Limit, fmt.Sprint(a.Quantity), a.Window)
+			total(a, &b, "Makes the limit of %d on %s %s KIFF's safety ceiling", a.Limit, fmt.Sprint(a.Quantity), a.Window)
 		}
 	}
 	if !cur.ValidUntil.IsZero() && (next.ValidUntil.IsZero() || next.ValidUntil.After(cur.ValidUntil)) {
