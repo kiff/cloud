@@ -910,6 +910,23 @@ func (p *Processor) packRefunded(ctx context.Context, e Event, res Result) (Resu
 		return res, nil
 	}
 	if !obj.Refunded {
+		// Part refunded: a pack of credits gives back that share of its
+		// credits, by what has been refunded of the charge in all (so a
+		// redelivered or later partial refund takes no more than its share),
+		// never more than it has left. A pack of tasks is kept: support decides.
+		if p.credits != nil && obj.Amount > 0 && obj.AmountRefunded > 0 {
+			c, found, err := p.credits.TakeBackShare(ctx, packs.SourceStripe, obj.PaymentIntent, obj.AmountRefunded, obj.Amount, p.now())
+			if err != nil {
+				return res, err
+			}
+			if found {
+				res.TenantID, res.Action = c.TenantID, "pack partly refunded"
+				p.logger.InfoContext(ctx, "billing: pack of credits partly refunded; its share taken back", slog.String("event", e.ID),
+					slog.String("tenant", c.TenantID), slog.String("entry", c.ID), slog.Int64("refunded_cents", obj.AmountRefunded),
+					slog.Int64("paid_cents", obj.Amount), slog.Int64("taken_back", c.TakenBack), slog.Int64("credits_left", c.CreditsLeft))
+				return res, nil
+			}
+		}
 		p.logger.InfoContext(ctx, "billing: partial refund; any pack is kept", slog.String("event", e.ID), slog.String("payment", obj.PaymentIntent))
 		res.Ignored = true
 		return res, nil
