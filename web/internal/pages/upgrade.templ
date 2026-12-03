@@ -145,8 +145,8 @@ templ upgradePlanCards(v UpgradeView) {
 					<div class="up-credits">
 						<p>
 							<b>{ p.Line }</b>
-							if perThousand(p) != "" {
-								<span>{ v.W.PerThousand(perThousand(p)) }</span>
+							if offerPerThousand(p) != "" {
+								<span>{ v.W.PerThousand(offerPerThousand(p)) }</span>
 							}
 						</p>
 						<progress max="100" value={ barValue(p) } aria-hidden="true"></progress>
@@ -228,8 +228,8 @@ templ upgradePacks(v UpgradeView) {
 					<div id={ "pack-" + p.ID } class={ "up-pack", templ.KV("up-pack-on", p.ID == v.Params.Pack) }>
 						<div class="up-pack-text">
 							<b>{ p.Name }</b>
-							if perThousand(p) != "" {
-								<span>{ v.W.PerThousand(perThousand(p)) }</span>
+							if offerPerThousand(p) != "" {
+								<span>{ v.W.PerThousand(offerPerThousand(p)) }</span>
 							}
 						</div>
 						if p.Buy && v.CanBuy() {

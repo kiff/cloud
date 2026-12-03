@@ -251,7 +251,7 @@ func priceText(it apiclient.OfferingItem) string {
 	return it.Price.Text
 }
 
-func perThousand(it apiclient.OfferingItem) string {
+func offerPerThousand(it apiclient.OfferingItem) string {
 	if it.Price == nil {
 		return ""
 	}
