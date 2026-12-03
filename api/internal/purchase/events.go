@@ -111,6 +111,17 @@ func (s *Store) Settlement(ctx context.Context, tenant, caseID string, version i
 	return out, err
 }
 
+// MoneyOf reads a case's money status, its latest version's, as Settlement
+// does (CaseMoney).
+func (s *Store) MoneyOf(ctx context.Context, tenant, caseID string) (string, error) {
+	r, err := s.Latest(ctx, tenant, caseID)
+	if err != nil {
+		return "", err
+	}
+	out, err := s.Settlement(ctx, tenant, caseID, r.Case.Version)
+	return out.Money, err
+}
+
 func settleIn(ctx context.Context, tx pgx.Tx, c Case) (Settlement, error) {
 	var events []CardEvent
 	approved := map[string]bool{}

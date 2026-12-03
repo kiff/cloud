@@ -1,0 +1,88 @@
+package handlers
+
+import (
+	"context"
+	"log/slog"
+	"net/http"
+	"regexp"
+	"strings"
+
+	"github.com/kiff/cloud/api/internal/auth"
+	"github.com/kiff/cloud/api/internal/proposals"
+	"github.com/kiff/cloud/api/internal/purchase"
+)
+
+// PayReader reads one pay as its own taf's runtime may (purchase.PostgresPayOutcomes).
+type PayReader interface {
+	Pay(ctx context.Context, tenantID, proposalID string) (purchase.PayStatus, error)
+}
+
+// payTool is a browser's pay as the gateway names it: browse_pay, alone or with
+// its grant's four-letter mark (profile.browserPayOp).
+var payTool = regexp.MustCompile(`^browse_pay(_[a-z0-9]{4})?$`)
+
+// payResponse is GET /v1/me/pays/{proposal}. It holds no amount, no shop and
+// nothing the call carried: only how it ended, whether the owner was asked,
+// and for a done pay whether the money is captured or only authorized.
+type payResponse struct {
+	Proposal string `json:"proposal"`
+	Status   string `json:"status"`
+	Asked    bool   `json:"asked"`
+	Money    string `json:"money,omitempty"`
+}
+
+// errNoPay is the one answer for a pay the key can't read: none by that id,
+// another agent's, another account's, a call that isn't a pay, or one KIFF
+// didn't allow. They read the same, so the answer says nothing of which.
+const errNoPay = "no such pay"
+
+// pay handles GET /v1/me/pays/{proposal}: a taf's runtime, with the taf's own
+// key, reads how one of its pays ended, so tafs cloud can tell the taf and its
+// owner once the outcome is in (kiff/work design/agentic-checkout.md §4.7, B1).
+// It reads only: nothing is sent, retried or settled by asking.
+func (h *ControlsHandler) pay(w http.ResponseWriter, r *http.Request) {
+	id, err := auth.IdentityFrom(r.Context())
+	if err != nil || strings.TrimSpace(id.Tenant) == "" {
+		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "a key is required"})
+		return
+	}
+	// The route policy lets only an agent's key here; the handler holds to it too.
+	if id.AgentID == "" {
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "only an agent's key reads its own pays"})
+		return
+	}
+	proposal := r.PathValue("proposal")
+	if proposal == "" || len(proposal) > 200 || strings.TrimSpace(proposal) != proposal {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": errNoPay})
+		return
+	}
+	calls, ok := h.reader.(proposals.CallsReader)
+	pays, ok2 := h.outcomes.(PayReader)
+	if !ok || !ok2 || h.reader == nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "pays unavailable"})
+		return
+	}
+	page, err := calls.ListCalls(r.Context(), id.Tenant, proposals.CallQuery{Actor: id.AgentID, Proposal: proposal, Show: proposals.CallsAll, Limit: 1})
+	if err != nil {
+		h.logger.ErrorContext(r.Context(), "pay: call unreadable", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the pay couldn't be read; try again"})
+		return
+	}
+	if len(page.Calls) != 1 {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": errNoPay})
+		return
+	}
+	row := page.Calls[0]
+	if row.ProposalID != proposal || row.ActorID != id.AgentID || row.Outcome != "allowed" || !payTool.MatchString(row.ActionName) {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": errNoPay})
+		return
+	}
+	st, err := pays.Pay(r.Context(), id.Tenant, proposal)
+	if err != nil {
+		// Never "sending" and never settled: the caller reads again later.
+		h.logger.ErrorContext(r.Context(), "pay: outcome unreadable", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the pay couldn't be read; try again"})
+		return
+	}
+	writeJSON(w, http.StatusOK, payResponse{Proposal: proposal, Status: string(st.Status), Asked: st.Asked, Money: st.Money})
+}
