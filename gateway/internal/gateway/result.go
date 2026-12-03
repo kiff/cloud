@@ -1,7 +1,9 @@
 package gateway
 
 import (
+	"bytes"
 	"encoding/json"
+	"io"
 	"strings"
 	"time"
 
@@ -552,4 +554,207 @@ func toolOutcome(toolError string) string {
 		return "error"
 	}
 	return "done"
+}
+
+// keptWithoutMedia is the copy of a tool's result KIFF keeps: the same
+// result, with every block of content that isn't plainly text replaced by a
+// text block saying KIFF doesn't keep it. It fails closed, on an allowlist:
+// a block is kept only when it is an object naming each key once, of type
+// text, resource_link, or a resource whose contents have no blob
+// (keptBlock); an image, audio, any other type, and any element that isn't
+// such an object is replaced. content that isn't an array is replaced
+// whole, and a copy that can't be written again is the placeholder alone,
+// never the tool's raw bytes. replaced says the kept copy differs from the
+// answer, so the answer's own content goes to the agent once
+// (withContentOf). A result that isn't a JSON object, or has no content, is
+// kept as it came: it holds no block.
+func keptWithoutMedia(raw json.RawMessage) (kept json.RawMessage, replaced bool) {
+	var m map[string]json.RawMessage
+	if json.Unmarshal(raw, &m) != nil || m == nil {
+		return raw, false
+	}
+	content, ok := m["content"]
+	if !ok || string(content) == "null" {
+		return raw, false
+	}
+	if !uniqueKeys(raw) {
+		// A key written twice is read as its last; the bytes kept would
+		// still hold the first. Only the re-encoded copy is kept.
+		replaced = true
+	}
+	var blocks []json.RawMessage
+	if json.Unmarshal(content, &blocks) != nil {
+		m["content"] = notKeptContent()
+		return reencoded(m), true
+	}
+	for i, el := range blocks {
+		if !keptBlock(el) {
+			blocks[i] = notKeptBlock()
+			replaced = true
+		}
+	}
+	if !replaced {
+		return raw, false
+	}
+	b, err := json.Marshal(blocks)
+	if err != nil {
+		b = notKeptContent()
+	}
+	m["content"] = b
+	return reencoded(m), true
+}
+
+// keptBlock says a content block is kept as it came: an object that names
+// each key once (its nested objects too), with no data or blob anywhere in
+// it and nested at most maxBlockDepth deep (plainOnce), of type text,
+// resource_link, or resource. Anything else, an image or
+// audio, a type KIFF doesn't know, or an element that isn't an object, isn't
+// kept.
+func keptBlock(el json.RawMessage) bool {
+	if !plainOnce(el) {
+		return false
+	}
+	var block map[string]json.RawMessage
+	if json.Unmarshal(el, &block) != nil || block == nil {
+		return false
+	}
+	var kind string
+	if json.Unmarshal(block["type"], &kind) != nil {
+		return false
+	}
+	switch kind {
+	case "text", "resource_link":
+		return true
+	case "resource":
+		var res map[string]json.RawMessage
+		return json.Unmarshal(block["resource"], &res) == nil && res != nil
+	}
+	return false
+}
+
+// maxBlockDepth is how deep a kept block may nest. A text block has no
+// reason to nest at all; past this, it isn't kept.
+const maxBlockDepth = 32
+
+// plainOnce reads a block in one pass, token by token, so its cost is its
+// length whatever its shape: false when it isn't valid JSON, nests deeper
+// than maxBlockDepth, or has an object that names a key twice or has a data
+// or blob key (where MCP puts base64) at any depth.
+func plainOnce(raw json.RawMessage) bool {
+	type frame struct {
+		object  bool
+		wantKey bool
+		keys    map[string]bool
+	}
+	var stack []*frame
+	d := json.NewDecoder(bytes.NewReader(raw))
+	// valueDone: a value ended, so an object around it reads a key next.
+	valueDone := func() {
+		if n := len(stack); n > 0 && stack[n-1].object {
+			stack[n-1].wantKey = true
+		}
+	}
+	for {
+		t, err := d.Token()
+		if err == io.EOF {
+			return len(stack) == 0
+		}
+		if err != nil {
+			return false
+		}
+		if n := len(stack); n > 0 && stack[n-1].object && stack[n-1].wantKey {
+			if t == json.Delim('}') {
+				stack = stack[:n-1]
+				valueDone()
+				continue
+			}
+			k, ok := t.(string)
+			if !ok || k == "data" || k == "blob" || stack[n-1].keys[k] {
+				return false
+			}
+			stack[n-1].keys[k] = true
+			stack[n-1].wantKey = false
+			continue
+		}
+		switch t {
+		case json.Delim('{'), json.Delim('['):
+			if len(stack) >= maxBlockDepth {
+				return false
+			}
+			f := &frame{object: t == json.Delim('{')}
+			if f.object {
+				f.wantKey, f.keys = true, map[string]bool{}
+			}
+			stack = append(stack, f)
+			continue
+		case json.Delim(']'):
+			stack = stack[:len(stack)-1]
+		}
+		valueDone()
+	}
+}
+
+func notKeptBlock() json.RawMessage {
+	text, _ := json.Marshal(mediaNotKept)
+	return json.RawMessage(`{"type":"text","text":` + string(text) + `}`)
+}
+
+func notKeptContent() json.RawMessage {
+	return json.RawMessage(`[` + string(notKeptBlock()) + `]`)
+}
+
+// reencoded is m written again, or, if it can't be, a result of the
+// placeholder alone.
+func reencoded(m map[string]json.RawMessage) json.RawMessage {
+	out, err := json.Marshal(m)
+	if err != nil {
+		return json.RawMessage(`{"content":` + string(notKeptContent()) + `}`)
+	}
+	return out
+}
+
+// uniqueKeys says a JSON object names each key once at its top level.
+func uniqueKeys(raw json.RawMessage) bool {
+	d := json.NewDecoder(bytes.NewReader(raw))
+	if t, err := d.Token(); err != nil || t != json.Delim('{') {
+		return false
+	}
+	seen := map[string]bool{}
+	for d.More() {
+		t, err := d.Token()
+		if err != nil {
+			return false
+		}
+		k, _ := t.(string)
+		if seen[k] {
+			return false
+		}
+		seen[k] = true
+		var skip json.RawMessage
+		if d.Decode(&skip) != nil {
+			return false
+		}
+	}
+	return true
+}
+
+// mediaNotKept stands in, in the kept copy, for a block KIFF doesn't keep.
+const mediaNotKept = "[The tool answered an image or other media here. KIFF doesn't keep it, so it isn't shown again: call the tool again to see it now.]"
+
+// withContentOf is an answer built from the kept copy, with the tool's own
+// content put back: the agent gets every block the tool answered, once.
+func withContentOf(out, full json.RawMessage) json.RawMessage {
+	var m, f map[string]json.RawMessage
+	if json.Unmarshal(out, &m) != nil || m == nil || json.Unmarshal(full, &f) != nil || f == nil {
+		return out
+	}
+	if _, ok := f["content"]; !ok {
+		return out
+	}
+	m["content"] = f["content"]
+	b, err := json.Marshal(m)
+	if err != nil {
+		return out
+	}
+	return b
 }
