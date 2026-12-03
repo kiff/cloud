@@ -11,17 +11,17 @@ import (
 // Today's prices, in euro cents, VAT included: Solo's month and its credits,
 // and each pack of credits by its size. The same as the plans show.
 const (
-	TafsSoloCents   = 1249
+	TafsSoloCents   = 1245
 	TafsSoloCredits = 500
 	// Solo Plus and Solo Max: Solo with more credits (kiff/cloud#291).
-	TafsSoloPlusCents   = 4900
+	TafsSoloPlusCents   = 4890
 	TafsSoloPlusCredits = 3000
-	TafsSoloMaxCents    = 14900
+	TafsSoloMaxCents    = 14880
 	TafsSoloMaxCredits  = 12000
 )
 
 // TafsPackCents is each pack of credits' price, by its credits.
-var TafsPackCents = map[int]int{500: 1149, 1500: 2999, 5000: 8499}
+var TafsPackCents = map[int]int{500: 1170, 1000: 2180, 1500: 2984, 3000: 5100, 12000: 20400}
 
 // The models tafs run on, as kiff/tafs' definitions name them: a taf's work
 // (tafdef.ts' MODEL) and Coach (setupdef.ts' SETUP_MODEL). Named as facts,

@@ -89,7 +89,7 @@ func TestTafsPricingChoosesOnUpgrade(t *testing.T) {
 	for _, lang := range components.SiteLanguages {
 		page := renderTafsPricing(t, lang, OfferLinks{})
 		var want []string
-		for _, q := range []string{"plan=solo", "plan=solo_max", "plan=solo_plus", "pack=credits-1500", "pack=credits-500", "pack=credits-5000"} {
+		for _, q := range []string{"plan=solo", "plan=solo_max", "plan=solo_plus", "pack=credits-500", "pack=credits-1000", "pack=credits-1500", "pack=credits-3000", "pack=credits-12000"} {
 			want = append(want, `href="/upgrade?lang=`+lang+`&amp;`+q+`"`)
 		}
 		got := regexp.MustCompile(`href="/upgrade[^"]*"`).FindAllString(page, -1)
@@ -117,12 +117,12 @@ func sorted(s []string) []string {
 // here.
 func TestTafsPricingFiguresAreTheConstants(t *testing.T) {
 	page := html.UnescapeString(renderTafsPricing(t, "en", OfferLinks{}))
-	// What the old page showed (its English output at the move).
+	// Each price is its rate per 1,000 credits times its size, never a .99.
 	for _, s := range []string{
-		"€12.49", "€49", "€149", "€11.49", "€29.99", "€84.99",
-		"€24.98 per 1,000 credits", "€16.33 per 1,000 credits", "€12.42 per 1,000 credits",
-		"€22.98 per 1,000", "€19.99 per 1,000", "€17.00 per 1,000",
-		"500 credits", "3,000 credits", "12,000 credits", "1,500 credits", "5,000 credits",
+		"€12.45", "€48.90", "€148.80", "€11.70", "€21.80", "€29.84", "€51", "€204",
+		"€24.90 per 1,000 credits", "€16.30 per 1,000 credits", "€12.40 per 1,000 credits",
+		"€23.40 per 1,000", "€21.80 per 1,000", "€19.89 per 1,000", "€17.00 per 1,000",
+		"500 credits", "1,000 credits", "1,500 credits", "3,000 credits", "12,000 credits",
 		"a seat a month, plus VAT. 500 credits a seat, pooled, then €0.01 a credit",
 		"about 4 new jobs a month",
 	} {
@@ -136,7 +136,14 @@ func TestTafsPricingFiguresAreTheConstants(t *testing.T) {
 	}
 	// And they are the constants'.
 	en := tafsCostWords{Lang: "en"}
-	for _, c := range []int{TafsSoloCents, TafsSoloPlusCents, TafsSoloMaxCents, TafsPackCents[500], TafsPackCents[1500], TafsPackCents[5000], CompanySeatCents} {
+	prices := []int{TafsSoloCents, TafsSoloPlusCents, TafsSoloMaxCents, CompanySeatCents}
+	for _, p := range pricingPacks() {
+		if p.Cents <= 0 {
+			t.Errorf("the %d pack has no price", p.Credits)
+		}
+		prices = append(prices, p.Cents)
+	}
+	for _, c := range prices {
 		p := en.money(c)
 		if c%100 == 0 {
 			p = strings.TrimSuffix(p, ".00")

@@ -67,13 +67,15 @@ type pricingPack struct {
 func pricingPacks() []pricingPack {
 	return []pricingPack{
 		{ID: "credits-500", Credits: 500, Cents: TafsPackCents[500]},
+		{ID: "credits-1000", Credits: 1000, Cents: TafsPackCents[1000]},
 		{ID: "credits-1500", Credits: 1500, Cents: TafsPackCents[1500]},
-		{ID: "credits-5000", Credits: 5000, Cents: TafsPackCents[5000]},
+		{ID: "credits-3000", Credits: 3000, Cents: TafsPackCents[3000]},
+		{ID: "credits-12000", Credits: 12000, Cents: TafsPackCents[12000]},
 	}
 }
 
 // perThousand is the price of 1,000 credits at cents for credits, to the
-// nearest cent: 1149 for 500 is 2298 (€22.98).
+// nearest cent: 1170 for 500 is 2340 (€23.40).
 func perThousand(cents, credits int) int {
 	return (cents*1000 + credits/2) / credits
 }

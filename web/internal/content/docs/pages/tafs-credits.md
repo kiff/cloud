@@ -29,7 +29,7 @@ the App Store (Solo Plus and Solo Max from tafs 1.1 for iPhone and iPad), or on 
 included. A month's included credits end with the month.
 **Company** is billed by seat on kiff.dev, with 500 credits a seat a month, pooled. A plan is billed in one place.
 
-**Packs (any Solo plan):** 500 credits €11.49, 1,500 credits €29.99, 5,000 credits €84.99 on kiff.dev.
+**Packs (any Solo plan):** 500 credits €11.70, 1,000 credits €21.80, 1,500 credits €29.84, 3,000 credits €51, 12,000 credits €204 on kiff.dev.
 Bought there or in the tafs app, through the App Store or Google Play, where the price depends on your store
 account's country and is shown before you pay. They never expire, and are used after the month's credits,
 oldest first.
