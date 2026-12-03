@@ -33,7 +33,7 @@ func init() {
 		},
 		SafetyCeiling: func(n int64) string { return "Tetto di sicurezza di KIFF: " + it.Count(n) + " chiamate al giorno." },
 		OverSafetyCeiling: func(limit int64, ordinal string) string {
-			return "Oltre il tetto di sicurezza di KIFF di " + it.Count(limit) + " chiamate al giorno: questa sarebbe la " + ordinal
+			return "Oltre il tetto di sicurezza di KIFF (" + it.Count(limit) + " chiamate al giorno): questa sarebbe la " + ordinal
 		},
 		OverForOneCall:  func(amount, limit string) string { return amount + " supera il limite di " + limit + " per chiamata" },
 		OverTheTotal:    func(amount, limit string) string { return amount + " supererebbe il totale di " + limit },

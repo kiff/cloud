@@ -33,7 +33,7 @@ func init() {
 		},
 		SafetyCeiling: func(n int64) string { return "Veiligheidsplafond van KIFF: " + nl.Count(n) + " aanroepen per dag." },
 		OverSafetyCeiling: func(limit int64, ordinal string) string {
-			return "Boven het veiligheidsplafond van KIFF van " + nl.Count(limit) + " aanroepen per dag: dit zou de " + ordinal + " zijn"
+			return "Boven het veiligheidsplafond van KIFF (" + nl.Count(limit) + " aanroepen per dag): dit zou de " + ordinal + " zijn"
 		},
 		OverForOneCall: func(amount, limit string) string {
 			return amount + " ligt boven de limiet van " + limit + " per aanroep"
