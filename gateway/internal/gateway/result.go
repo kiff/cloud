@@ -3,6 +3,7 @@ package gateway
 import (
 	"bytes"
 	"encoding/json"
+	"io"
 	"strings"
 	"time"
 
@@ -605,12 +606,16 @@ func keptWithoutMedia(raw json.RawMessage) (kept json.RawMessage, replaced bool)
 
 // keptBlock says a content block is kept as it came: an object that names
 // each key once (its nested objects too), with no data or blob anywhere in
-// it, of type text, resource_link, or resource. Anything else, an image or
+// it and nested at most maxBlockDepth deep (plainOnce), of type text,
+// resource_link, or resource. Anything else, an image or
 // audio, a type KIFF doesn't know, or an element that isn't an object, isn't
 // kept.
 func keptBlock(el json.RawMessage) bool {
+	if !plainOnce(el) {
+		return false
+	}
 	var block map[string]json.RawMessage
-	if json.Unmarshal(el, &block) != nil || block == nil || !uniqueKeysDeep(el) || carriesData(el) {
+	if json.Unmarshal(el, &block) != nil || block == nil {
 		return false
 	}
 	var kind string
@@ -627,33 +632,66 @@ func keptBlock(el json.RawMessage) bool {
 	return false
 }
 
-// carriesData says a JSON value has a data or blob key at any depth: where
-// MCP puts base64.
-func carriesData(raw json.RawMessage) bool {
-	t := bytes.TrimLeft(raw, " \t\r\n")
-	switch {
-	case len(t) > 0 && t[0] == '{':
-		var m map[string]json.RawMessage
-		if json.Unmarshal(raw, &m) != nil {
-			return true
-		}
-		for k, v := range m {
-			if k == "data" || k == "blob" || carriesData(v) {
-				return true
-			}
-		}
-	case len(t) > 0 && t[0] == '[':
-		var a []json.RawMessage
-		if json.Unmarshal(raw, &a) != nil {
-			return true
-		}
-		for _, v := range a {
-			if carriesData(v) {
-				return true
-			}
+// maxBlockDepth is how deep a kept block may nest. A text block has no
+// reason to nest at all; past this, it isn't kept.
+const maxBlockDepth = 32
+
+// plainOnce reads a block in one pass, token by token, so its cost is its
+// length whatever its shape: false when it isn't valid JSON, nests deeper
+// than maxBlockDepth, or has an object that names a key twice or has a data
+// or blob key (where MCP puts base64) at any depth.
+func plainOnce(raw json.RawMessage) bool {
+	type frame struct {
+		object  bool
+		wantKey bool
+		keys    map[string]bool
+	}
+	var stack []*frame
+	d := json.NewDecoder(bytes.NewReader(raw))
+	// valueDone: a value ended, so an object around it reads a key next.
+	valueDone := func() {
+		if n := len(stack); n > 0 && stack[n-1].object {
+			stack[n-1].wantKey = true
 		}
 	}
-	return false
+	for {
+		t, err := d.Token()
+		if err == io.EOF {
+			return len(stack) == 0
+		}
+		if err != nil {
+			return false
+		}
+		if n := len(stack); n > 0 && stack[n-1].object && stack[n-1].wantKey {
+			if t == json.Delim('}') {
+				stack = stack[:n-1]
+				valueDone()
+				continue
+			}
+			k, ok := t.(string)
+			if !ok || k == "data" || k == "blob" || stack[n-1].keys[k] {
+				return false
+			}
+			stack[n-1].keys[k] = true
+			stack[n-1].wantKey = false
+			continue
+		}
+		switch t {
+		case json.Delim('{'), json.Delim('['):
+			if len(stack) >= maxBlockDepth {
+				return false
+			}
+			f := &frame{object: t == json.Delim('{')}
+			if f.object {
+				f.wantKey, f.keys = true, map[string]bool{}
+			}
+			stack = append(stack, f)
+			continue
+		case json.Delim(']'):
+			stack = stack[:len(stack)-1]
+		}
+		valueDone()
+	}
 }
 
 func notKeptBlock() json.RawMessage {
@@ -673,37 +711,6 @@ func reencoded(m map[string]json.RawMessage) json.RawMessage {
 		return json.RawMessage(`{"content":` + string(notKeptContent()) + `}`)
 	}
 	return out
-}
-
-// uniqueKeysDeep says every object in a JSON value names each key once.
-func uniqueKeysDeep(raw json.RawMessage) bool {
-	t := bytes.TrimLeft(raw, " \t\r\n")
-	switch {
-	case len(t) > 0 && t[0] == '{':
-		if !uniqueKeys(raw) {
-			return false
-		}
-		var m map[string]json.RawMessage
-		if json.Unmarshal(raw, &m) != nil {
-			return false
-		}
-		for _, v := range m {
-			if !uniqueKeysDeep(v) {
-				return false
-			}
-		}
-	case len(t) > 0 && t[0] == '[':
-		var a []json.RawMessage
-		if json.Unmarshal(raw, &a) != nil {
-			return false
-		}
-		for _, v := range a {
-			if !uniqueKeysDeep(v) {
-				return false
-			}
-		}
-	}
-	return true
 }
 
 // uniqueKeys says a JSON object names each key once at its top level.

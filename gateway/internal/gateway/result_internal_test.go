@@ -253,6 +253,26 @@ func TestKeptWithoutMedia(t *testing.T) {
 	if out, replaced := keptWithoutMedia(json.RawMessage(`{"content":[{"type":"image","data":"QUJD"}],"content":[{"type":"text","text":"x"}]}`)); !replaced || strings.Contains(string(out), "QUJD") {
 		t.Errorf("a key named twice: %s %v", out, replaced)
 	}
+	// A block nested deeper than any text needs isn't kept, and reading it
+	// costs its length: many 9,000-deep blocks in one answer, at once.
+	deep := func(open, close string) string {
+		return `{"type":"text","text":"x","a":` + strings.Repeat(open, 9000) + `1` + strings.Repeat(close, 9000) + `}`
+	}
+	var many []string
+	for i := 0; i < 40; i++ {
+		many = append(many, deep(`{"a":`, `}`), deep(`[`, `]`))
+	}
+	start := time.Now()
+	out, replaced := keptWithoutMedia(json.RawMessage(`{"content":[` + strings.Join(many, ",") + `,{"type":"text","text":"kept"}]}`))
+	if took := time.Since(start); took > 500*time.Millisecond {
+		t.Errorf("80 deep blocks took %v", took)
+	}
+	if !replaced || strings.Count(string(out), "doesn't keep it") != 80 || !strings.Contains(string(out), "kept") {
+		t.Errorf("deep blocks: replaced %v, %d placeholders", replaced, strings.Count(string(out), "doesn't keep it"))
+	}
+	if !plainOnce(json.RawMessage(`{"type":"text","text":"x","annotations":{"audience":["user"],"priority":1}}`)) {
+		t.Error("a plain block with nested annotations isn't kept")
+	}
 	// Only plain blocks are kept: an element that isn't a block is replaced too.
 	if out, _ := keptWithoutMedia(json.RawMessage(`{"content":[{"type":"text","text":"kept"},1,"x"]}`)); strings.Count(string(out), "doesn't keep it") != 2 || !strings.Contains(string(out), "kept") {
 		t.Errorf("elements that aren't blocks: %s", out)
