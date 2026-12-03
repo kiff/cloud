@@ -16,7 +16,7 @@ var downloadDE = downloadWords{
 	PhoneBody:        "Richte deinen ersten taf in wenigen Minuten ein. Gib frei, pausiere oder ändere jeden davon, von überall.",
 	WatchTitle:       "Auf deiner Uhr",
 	ComputerTitle:    "Auf deinem Computer",
-	ForYou:           "Du nutzt wohl {os}",
+	ForYou:           "Erkannt: {os}",
 	Beta:             "Beta",
 	BrowserTitle:     "In deinem Browser",
 	Chrome:           "Lass deine tafs in deinem Chrome arbeiten, nur auf Websites, die du erlaubst. Jeden riskanten Schritt genehmigst du am Handy.",

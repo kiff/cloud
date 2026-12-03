@@ -16,7 +16,7 @@ var downloadNL = downloadWords{
 	PhoneBody:        "Stel je eerste taf in een paar minuten in. Keur goed, pauzeer of wijzig ze allemaal, waar je ook bent.",
 	WatchTitle:       "Op je horloge",
 	ComputerTitle:    "Op je computer",
-	ForYou:           "Zo te zien gebruik je {os}",
+	ForYou:           "Herkend: {os}",
 	Beta:             "Bèta",
 	BrowserTitle:     "In je browser",
 	Chrome:           "Laat je tafs werken in je eigen Chrome, alleen op de sites die je toestaat, met elke riskante stap goedgekeurd op je telefoon.",
