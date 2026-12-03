@@ -3,7 +3,7 @@ package pages
 import "github.com/kiff/cloud/web/internal/components"
 
 // TafsPricing is kiff.dev/tafs/pricing in v's language: Solo's three tiers,
-// what every plan includes and its limits, what a credit is, the packs, Company, where to buy, and the questions. It
+// what every plan includes and its limits, what a credit is, what a job costs, the packs, Company, where to buy, and the questions. It
 // reads no account, so every figure is the site's own (tafs_cost.go and
 // tafs_pricing.go), the ones KIFF's checkout sells at; every Choose opens
 // /upgrade on that item. No script: the three tiers are drawn side by side,
@@ -90,6 +90,13 @@ templ TafsPricing(v tafsPricingView) {
 				<div>
 					<h3>{ v.W.EUTitle }</h3>
 					<p>{ v.W.EUBody }</p>
+				</div>
+			</section>
+			<section class="tp-section" id="job" aria-labelledby="job-h">
+				<div class="tp-card">
+					<h2 id="job-h">{ v.W.JobTitle }</h2>
+					<p>{ v.jobBody() }</p>
+					<p>{ v.W.JobNote }</p>
 				</div>
 			</section>
 			<section class="tp-section" id="packs" aria-labelledby="packs-h">

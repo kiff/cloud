@@ -42,6 +42,15 @@ const (
 	TafsOutWaitHours = 48
 )
 
+// What a working taf's run uses, from customers' runs over 30 days: the
+// lowest and highest of the working jobs' median credits a run, and the
+// figure 9 runs in 10 stay under. They change when the measure does.
+const (
+	JobMedianLowCredits  = 4
+	JobMedianHighCredits = 22
+	JobP90Credits        = 60
+)
+
 // JapanNoticePath is where Japan's seller notice is served (the country
 // package's notice).
 const JapanNoticePath = "/legal/japan"
@@ -107,7 +116,7 @@ func barPercent(credits int) int {
 // tafsPricingWords are /tafs/pricing's own lines in one language
 // (tafs_pricing_words.go). An F at the end of a name marks a line with
 // placeholders: {n}, {jobs} and the limits' ({min}, {run}, {img}, {pdf},
-// {doc}, {out}, {days}, {hours}) are numbers, {price} a price, each written as
+// {doc}, {out}, {days}, {hours}) and the job's ({lo}, {hi}, {p90}) are numbers, {price} a price, each written as
 // the language writes it.
 type tafsPricingWords struct {
 	Lang string
@@ -132,6 +141,8 @@ type tafsPricingWords struct {
 	LimitsTitle, LimitWakeF, LimitRunF, LimitFilesF, LimitKeptF string
 	// No surprise charges, and who makes tafs.
 	NoSurpriseTitle, NoSurpriseBody, EUTitle, EUBody string
+	// What a job costs, measured, and that it's no promise.
+	JobTitle, JobBodyF, JobNote string
 	// What a credit is, and the three ways they come.
 	CreditTitle, CreditBody, FreeTitle, FreeBodyF string
 	MonthlyTitle, MonthlyBody, PacksTitle         string
@@ -200,6 +211,7 @@ func (v tafsPricingView) fill(line string, n int) string {
 		"{img}", v.number(TafsImageMB), "{pdf}", v.number(TafsPDFMB),
 		"{doc}", v.number(TafsDocMB), "{out}", v.number(TafsFileOutMB),
 		"{days}", v.number(TafsKeptDays), "{hours}", v.number(TafsOutWaitHours),
+		"{lo}", v.number(JobMedianLowCredits), "{hi}", v.number(JobMedianHighCredits), "{p90}", v.number(JobP90Credits),
 	).Replace(line)
 }
 
@@ -249,6 +261,9 @@ func (v tafsPricingView) includes() []string {
 func (v tafsPricingView) limits() []string {
 	return []string{v.fill(v.W.LimitWakeF, 0), v.fill(v.W.LimitRunF, 0), v.fill(v.W.LimitFilesF, TafsAttachments), v.fill(v.W.LimitKeptF, 0)}
 }
+
+// jobBody is what a job costs, figures filled in.
+func (v tafsPricingView) jobBody() string { return v.fill(v.W.JobBodyF, 0) }
 
 // aOut is what happens when credits run out, the wait filled in.
 func (v tafsPricingView) aOut() string { return v.fill(v.W.AOutF, 0) }

@@ -67,7 +67,7 @@ func TestTafsPricingSpeaksEveryLanguage(t *testing.T) {
 			}
 			want = append(want, v.includes()...)
 			want = append(want, v.limits()...)
-			want = append(want, v.aOut(), v.freeBody(), v.U.CompanyTitle, v.companyLine(), v.U.CompanySetup,
+			want = append(want, v.aOut(), v.jobBody(), v.freeBody(), v.U.CompanyTitle, v.companyLine(), v.U.CompanySetup,
 				v.U.TalkToUs, v.U.Terms, v.U.JapanNotice, v.U.PricingDetails, v.Get)
 			for _, s := range want {
 				if !strings.Contains(page, html.EscapeString(s)) {
@@ -131,6 +131,7 @@ func TestTafsPricingFiguresAreTheConstants(t *testing.T) {
 		"as often as every 15 minutes", "up to 15 minutes at a stretch",
 		"up to 5 a message, images up to 10 MB, PDFs 25 MB, text, CSV, Markdown, Word and Excel files 2 MB",
 		"up to 10 MB each", "kept for 30 days", "wait up to 48 hours", "after 48 hours",
+		"a median of 4 to 22 credits, and 9 runs in 10 use fewer than 60",
 	} {
 		if !strings.Contains(page, s) {
 			t.Errorf("missing %q", s)
