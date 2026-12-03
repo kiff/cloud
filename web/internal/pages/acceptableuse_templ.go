@@ -145,7 +145,7 @@ func aupScope() templ.Component {
 			templ_7745c5c3_Var4 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<section id=\"scope\"><h2>1. Who it applies to</h2><p>It applies to every use of the Service: the website, the dashboard, the API, the gateway, and tafs. It covers you, the people you let into your account, and every agent that acts through it, whether you built the agent or it is a taf.</p><p>An agent's action is your action. A Card, a held call approved by one of your people, or a taf you started does not move the responsibility to us. If an agent does something this policy forbids, you have broken the policy.</p><p id=\"respectful-use\">A taf doesn't visit a site whose robots.txt asks agents not to, and never works around a site's check for bots.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<section id=\"scope\"><h2>1. Who it applies to</h2><p>It applies to every use of the Service: the website, the dashboard, the API, the gateway, and tafs. It covers you, the people you let into your account, and every agent that acts through it, whether you built the agent or it is a taf.</p><p>An agent's action is your action. A Card, a held call approved by one of your people, or a taf you started does not move the responsibility to us. If an agent does something this policy forbids, you have broken the policy.</p><p id=\"respectful-use\">In the browser KIFF runs, a taf doesn't visit a site whose robots.txt asks agents not to. In any browser, your own Chrome included, a taf never works around a site's check for bots.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
