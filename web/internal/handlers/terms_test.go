@@ -91,7 +91,7 @@ func TestTerms(t *testing.T) {
 
 		// Paid plans in credits (pricing phase 2): the plans, what's
 		// counted, no trial, VAT, cancellation, and the halt as built.
-		"€12.49 a month, VAT included", "€10.50 a month for each seat",
+		"€12.45 a month, VAT included", "€48.90 a month with 3,000 credits", "€148.80 a month with 12,000 credits", "€10.50 a month for each seat",
 		"500 credits a month for each seat, pooled", "500 actions a month for each seat, pooled",
 		"a credit costs €0.01 and an action €0.02", "monthly spend limit the account sets (€50 when it starts)",
 		"Packs of credits.", "isn't a subscription", "until the next period begins or a pack is added", "other than Coach's setting up",
