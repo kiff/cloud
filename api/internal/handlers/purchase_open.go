@@ -315,17 +315,26 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 	if rule.DeliverTo == nil {
 		return refuse(reasonPurchaseDeliveryUnset, "This Card has no delivery address: add one to the Card; nothing was bought")
 	}
-	saved := purchase.Address{Name: rule.DeliverTo.Name, Line1: rule.DeliverTo.Line1, Line2: rule.DeliverTo.Line2, PostalCode: rule.DeliverTo.PostalCode,
-		City: rule.DeliverTo.City, Region: rule.DeliverTo.Region, Country: rule.DeliverTo.Country}
 	switch {
 	case read.DeliveryConflict:
 		return refuse(reasonPurchaseDelivery, "The shop wants to deliver somewhere other than your saved address; nothing was bought")
 	case !purchase.DeliveryRead(read.Delivery):
 		return refuse(reasonPurchaseDeliveryUnread, "tafs can't confirm the delivery address on this page; nothing was bought")
-	case !purchase.SameDelivery(saved, read.Delivery):
+	}
+	// Any one of the Card's addresses, each signed; the case carries the one
+	// the page matched, as the Card has it.
+	var saved *purchase.Address
+	for _, a := range rule.Addresses() {
+		at := purchase.Address{Name: a.Name, Line1: a.Line1, Line2: a.Line2, PostalCode: a.PostalCode, City: a.City, Region: a.Region, Country: a.Country}
+		if purchase.SameDelivery(at, read.Delivery) {
+			saved = &at
+			break
+		}
+	}
+	if saved == nil {
 		return refuse(reasonPurchaseDelivery, "The shop wants to deliver somewhere other than your saved address; nothing was bought")
 	}
-	read.Delivery = saved
+	read.Delivery = *saved
 	cr := purchase.CardRule{Card: purchase.CardRef{ID: card.ID, Version: revision}, Mode: rule.Mode, Categories: rule.Categories}
 	if rule.PriceRule != nil {
 		cr.PriceRule = &purchase.PriceRule{UpTo: rule.PriceRule.UpTo, For: rule.PriceRule.For}

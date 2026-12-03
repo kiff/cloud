@@ -95,6 +95,8 @@ func init() {
 		},
 		AtShops:        func(list string) string { return "tylko te rodzaje sklepów: " + list + "" },
 		DeliversOnlyTo: func(address string) string { return "dostarcza tylko na adres: " + address },
+		OrdersFor:      func(who string) string { return "zamówienia na: " + who },
+		InvoicesTo:     func(who string) string { return "faktury na: " + who },
 		PriceUpTo: func(amount, reasons string) string {
 			return "może kosztować do " + amount + " więcej niż pokazano, za " + reasons + ""
 		},

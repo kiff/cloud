@@ -128,3 +128,114 @@ func TestLooseningAPurchaseRuleWidensTheCard(t *testing.T) {
 		t.Errorf("buying added: %+v", ws)
 	}
 }
+
+var (
+	lyon    = mandate.DeliveryAddress{Name: "Acme SAS", Line1: "12 rue des Lilas", PostalCode: "69003", City: "Lyon", Country: "FR"}
+	paris   = mandate.DeliveryAddress{Line1: "1 Other Street", PostalCode: "75001", City: "Paris", Country: "FR"}
+	tallinn = mandate.DeliveryAddress{Line1: "4 Narva mnt", PostalCode: "10117", City: "Tallinn", Country: "EE"}
+)
+
+// The buying profile on a Card (tafs's vectors/buying-profile.json): up to five
+// addresses, each once, who orders are for and what invoices say, each one the
+// owner can read and nothing else.
+func TestAPurchaseRuleCarriesTheBuyingProfile(t *testing.T) {
+	whole := within
+	whole.DeliverTo = &lyon
+	whole.DeliverAlso = []mandate.DeliveryAddress{paris}
+	whole.Buyer = &mandate.PurchaseBuyer{Name: "Ana Lind", Email: "orders@example.com", Phone: "+33612345678"}
+	whole.Invoice = &mandate.PurchaseInvoice{Name: "Acme OÜ", Address: tallinn, VATNumber: "EE101234567"}
+	if err := mandate.ValidatePurchaseForTest("buy", buying(whole)); err != nil {
+		t.Fatal(err)
+	}
+	if got := whole.Addresses(); len(got) != 2 || got[0] != lyon || got[1] != paris {
+		t.Errorf("addresses: %+v", got)
+	}
+	with := func(f func(r *mandate.PurchaseRule)) mandate.Grant { r := whole; f(&r); return buying(r) }
+	for name, g := range map[string]mandate.Grant{
+		"more addresses with none first": with(func(r *mandate.PurchaseRule) { r.DeliverTo = nil }),
+		"six addresses": with(func(r *mandate.PurchaseRule) {
+			r.DeliverAlso = nil
+			for _, c := range []string{"A", "B", "C", "D", "E"} {
+				a := paris
+				a.Line2 = c
+				r.DeliverAlso = append(r.DeliverAlso, a)
+			}
+		}),
+		"the first address again": with(func(r *mandate.PurchaseRule) { r.DeliverAlso = []mandate.DeliveryAddress{lyon} }),
+		"an address twice":        with(func(r *mandate.PurchaseRule) { r.DeliverAlso = []mandate.DeliveryAddress{paris, paris} }),
+		"another address no city": with(func(r *mandate.PurchaseRule) {
+			r.DeliverAlso = []mandate.DeliveryAddress{{Line1: "x", PostalCode: "1", Country: "FR"}}
+		}),
+		"a buyer with no name": with(func(r *mandate.PurchaseRule) { r.Buyer = &mandate.PurchaseBuyer{Email: "orders@example.com"} }),
+		"a buyer's hidden name": with(func(r *mandate.PurchaseRule) {
+			r.Buyer = &mandate.PurchaseBuyer{Name: "Ana​Lind", Email: "orders@example.com"}
+		}),
+		"an email that isn't one": with(func(r *mandate.PurchaseRule) {
+			r.Buyer = &mandate.PurchaseBuyer{Name: "Ana", Email: "orders at example.com"}
+		}),
+		"a local phone": with(func(r *mandate.PurchaseRule) {
+			r.Buyer = &mandate.PurchaseBuyer{Name: "Ana", Email: "a@example.com", Phone: "0612345678"}
+		}),
+		"an invoice with no name": with(func(r *mandate.PurchaseRule) { r.Invoice = &mandate.PurchaseInvoice{Address: tallinn} }),
+		"an invoice with no street": with(func(r *mandate.PurchaseRule) {
+			r.Invoice = &mandate.PurchaseInvoice{Name: "Acme", Address: mandate.DeliveryAddress{PostalCode: "1", City: "x", Country: "EE"}}
+		}),
+		"a VAT number with no country": with(func(r *mandate.PurchaseRule) {
+			r.Invoice = &mandate.PurchaseInvoice{Name: "Acme", Address: tallinn, VATNumber: "101234567"}
+		}),
+	} {
+		if err := mandate.ValidatePurchaseForTest("buy", g); !errors.Is(err, mandate.ErrInvalidMandate) {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+}
+
+// Each part of the profile is the owner's to sign: an address added, the
+// buyer or the invoice changed each lists, and the same profile lists nothing.
+func TestChangingTheBuyingProfileIsSigned(t *testing.T) {
+	card := func(rule mandate.PurchaseRule) mandate.Mandate {
+		m := spendMandate(500000)
+		m.Grants[0].Opens = []mandate.Opening{{Class: "money"}}
+		m.Grants[0].Purchase = &rule
+		return m
+	}
+	base := within
+	base.DeliverTo = &lyon
+	base.DeliverAlso = []mandate.DeliveryAddress{paris}
+	base.Buyer = &mandate.PurchaseBuyer{Name: "Ana Lind", Email: "orders@example.com"}
+	base.Invoice = &mandate.PurchaseInvoice{Name: "Acme OÜ", Address: tallinn, VATNumber: "EE101234567"}
+	cur := card(base)
+	for name, tc := range map[string]struct {
+		change func(r *mandate.PurchaseRule)
+		word   string
+	}{
+		"an address added":   {func(r *mandate.PurchaseRule) { r.DeliverAlso = []mandate.DeliveryAddress{paris, tallinn} }, "to a new address"},
+		"an address swapped": {func(r *mandate.PurchaseRule) { r.DeliverAlso = []mandate.DeliveryAddress{tallinn} }, "to a new address"},
+		"the buyer's email": {func(r *mandate.PurchaseRule) {
+			r.Buyer = &mandate.PurchaseBuyer{Name: "Ana Lind", Email: "me@example.com"}
+		}, "in the name of"},
+		"the VAT number": {func(r *mandate.PurchaseRule) { i := *r.Invoice; i.VATNumber = "EE109999999"; r.Invoice = &i }, "invoices say"},
+	} {
+		next := base
+		tc.change(&next)
+		found := false
+		for _, w := range mandate.Widens(&cur, card(next)) {
+			if w.Kind == "purchase" && strings.Contains(w.Words, tc.word) {
+				found = true
+			}
+		}
+		if !found {
+			t.Errorf("%s: not listed", name)
+		}
+	}
+	same := base
+	same.DeliverTo, same.DeliverAlso = &paris, []mandate.DeliveryAddress{lyon}
+	if ws := mandate.Widens(&cur, card(same)); len(ws) != 0 {
+		t.Errorf("the same addresses in another order: %+v", ws)
+	}
+	fewer := base
+	fewer.DeliverAlso = nil
+	if ws := mandate.Widens(&cur, card(fewer)); len(ws) != 0 {
+		t.Errorf("an address removed: %+v", ws)
+	}
+}

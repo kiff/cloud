@@ -571,9 +571,31 @@ func purchaseBody(p *mandate.PurchaseRule) *mandatePurchaseBody {
 		out.PriceRule = &mandatePriceRuleBody{UpTo: r.UpTo, For: r.For}
 	}
 	if a := p.DeliverTo; a != nil {
-		out.DeliverTo = &contract.CardAddress{Name: a.Name, Line1: a.Line1, Line2: a.Line2, PostalCode: a.PostalCode, City: a.City, Region: a.Region, Country: a.Country}
+		c := cardAddress(*a)
+		out.DeliverTo = &c
+	}
+	for _, a := range p.DeliverAlso {
+		out.DeliverAlso = append(out.DeliverAlso, cardAddress(a))
+	}
+	if b := p.Buyer; b != nil {
+		out.Buyer = &contract.CardBuyer{Name: b.Name, Email: b.Email, Phone: b.Phone}
+	}
+	if i := p.Invoice; i != nil {
+		out.Invoice = &contract.CardInvoice{Name: i.Name, Address: cardAddress(i.Address), VATNumber: i.VATNumber}
 	}
 	return out
+}
+
+func cardAddress(a mandate.DeliveryAddress) contract.CardAddress {
+	return contract.CardAddress{Name: a.Name, Line1: a.Line1, Line2: a.Line2, PostalCode: a.PostalCode, City: a.City, Region: a.Region, Country: a.Country}
+}
+
+// keptAddress is an address as the Card keeps it: each field trimmed, the
+// country in capitals.
+func keptAddress(a contract.CardAddress) mandate.DeliveryAddress {
+	t := strings.TrimSpace
+	return mandate.DeliveryAddress{Name: t(a.Name), Line1: t(a.Line1), Line2: t(a.Line2), PostalCode: t(a.PostalCode), City: t(a.City),
+		Region: t(a.Region), Country: strings.ToUpper(t(a.Country))}
 }
 
 // purchaseRule is a body's purchase rule as the Card keeps it.
@@ -587,9 +609,18 @@ func purchaseRule(b *mandatePurchaseBody) *mandate.PurchaseRule {
 		out.PriceRule = &mandate.PurchasePriceRule{UpTo: r.UpTo, For: r.For}
 	}
 	if a := b.DeliverTo; a != nil {
-		t := strings.TrimSpace
-		out.DeliverTo = &mandate.DeliveryAddress{Name: t(a.Name), Line1: t(a.Line1), Line2: t(a.Line2), PostalCode: t(a.PostalCode), City: t(a.City),
-			Region: t(a.Region), Country: strings.ToUpper(t(a.Country))}
+		k := keptAddress(*a)
+		out.DeliverTo = &k
+	}
+	for _, a := range b.DeliverAlso {
+		out.DeliverAlso = append(out.DeliverAlso, keptAddress(a))
+	}
+	t := strings.TrimSpace
+	if v := b.Buyer; v != nil {
+		out.Buyer = &mandate.PurchaseBuyer{Name: t(v.Name), Email: t(v.Email), Phone: t(v.Phone)}
+	}
+	if v := b.Invoice; v != nil {
+		out.Invoice = &mandate.PurchaseInvoice{Name: t(v.Name), Address: keptAddress(v.Address), VATNumber: strings.ToUpper(t(v.VATNumber))}
 	}
 	return out
 }

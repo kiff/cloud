@@ -98,4 +98,28 @@ func TestAPurchaseIsDeliveredOnlyToTheCardsAddress(t *testing.T) {
 			t.Fatalf("%s: want %s, got %v (%s)", name, c.want, resp.Reasons, resp.Message)
 		}
 	}
+
+	// A Card with more addresses (the buying profile): the page may ship to
+	// any one, and the case carries the one it matched, as the Card has it.
+	more := rule
+	more.DeliverAlso = []mandate.DeliveryAddress{{Line1: "4 Narva mnt", PostalCode: "10117", City: "Tallinn", Country: "EE"}}
+	for name, c := range map[string]struct {
+		edit func(map[string]any)
+		city string
+	}{
+		"the first address": {nil, "Lyon"},
+		"the other address": {addr(map[string]any{"line1": "4 NARVA MNT", "postal_code": "10117", "city": "tallinn", "country": "EE"}), "Tallinn"},
+	} {
+		o, resp, stop := run(more, c.edit)
+		if stop || o == nil {
+			t.Fatalf("%s: refused %v %s", name, resp.Reasons, resp.Message)
+		}
+		if d := o.row.Case.Delivery; d.City != c.city || (c.city == "Tallinn" && d.Line1 != "4 Narva mnt") {
+			t.Fatalf("%s: the case carries %+v", name, d)
+		}
+	}
+	if o, resp, stop := run(more, addr(map[string]any{"line1": "1 Other Street", "postal_code": "10117", "city": "Tallinn", "country": "EE"})); !stop || o != nil ||
+		len(resp.Reasons) != 1 || resp.Reasons[0] != reasonPurchaseDelivery {
+		t.Fatalf("an address on neither: %v (%s)", resp.Reasons, resp.Message)
+	}
 }

@@ -2,6 +2,7 @@ package mandate
 
 import (
 	"fmt"
+	"regexp"
 	"slices"
 	"strings"
 	"unicode"
@@ -32,6 +33,66 @@ type PurchaseRule struct {
 	// and the case carries it, never the page's. A rule without one buys
 	// nothing that ships.
 	DeliverTo *DeliveryAddress `json:",omitempty"`
+	// DeliverAlso are the rule's other delivery addresses, each signed as
+	// DeliverTo is: a checkout may ship to any one of them, and the case
+	// carries the one it matched. Only beside a DeliverTo, each once.
+	DeliverAlso []DeliveryAddress `json:",omitempty"`
+	// Buyer is who the rule's orders are in the name of and the email the
+	// shop writes to, from the owner's buying profile, signed with the Card.
+	Buyer *PurchaseBuyer `json:",omitempty"`
+	// Invoice is what the shop's invoice says: a name, an address and, for a
+	// company, its VAT number, signed with the Card.
+	Invoice *PurchaseInvoice `json:",omitempty"`
+}
+
+// PurchaseBuyer is who a rule's orders are in the name of.
+type PurchaseBuyer struct {
+	Name, Email, Phone string `json:",omitempty"`
+}
+
+// PurchaseInvoice is what a rule's invoices say.
+type PurchaseInvoice struct {
+	Name      string
+	Address   DeliveryAddress
+	VATNumber string `json:",omitempty"`
+}
+
+// MaxDeliverAlso bounds a rule's other delivery addresses: five in all.
+const MaxDeliverAlso = 4
+
+var (
+	emailPattern = regexp.MustCompile(`^[^\s@]+@[^\s@]+\.[^\s@]+$`)
+	phonePattern = regexp.MustCompile(`^\+[1-9][0-9]{7,14}$`)
+	// vatPattern is a VAT number's shape: its country's letters, then its
+	// digits (Switzerland's UID with its suffix). Its format only.
+	vatPattern = regexp.MustCompile(`^(CHE[0-9]{9}(MWST|TVA|IVA)?|[A-Z]{2}[A-Z0-9]{2,13})$`)
+)
+
+// plainField is one line the owner typed: no control or invisible
+// character, at most MaxAddressField characters.
+func plainField(f string) bool {
+	return len([]rune(f)) <= MaxAddressField && strings.IndexFunc(f, func(r rune) bool {
+		return unicode.In(r, unicode.Cc, unicode.Cf, unicode.Zl, unicode.Zp)
+	}) < 0
+}
+
+// addressProblem says what's wrong with a delivery or invoice address, or "".
+func addressProblem(a DeliveryAddress, what string) string {
+	if strings.TrimSpace(a.Line1) == "" || strings.TrimSpace(a.PostalCode) == "" || strings.TrimSpace(a.City) == "" {
+		return "its " + what + " names a street, a postal code and a city"
+	}
+	if len(a.Country) != 2 || a.Country != strings.ToUpper(a.Country) {
+		return "its " + what + "'s country is a two-letter country code"
+	}
+	for _, f := range []string{a.Name, a.Line1, a.Line2, a.PostalCode, a.City, a.Region} {
+		if len([]rune(f)) > MaxAddressField {
+			return fmt.Sprintf("a %s field over %d characters", what, MaxAddressField)
+		}
+		if !plainField(f) {
+			return "a " + what + " field with a control or invisible character"
+		}
+	}
+	return ""
 }
 
 // DeliveryAddress is the owner's delivery address on a purchase rule.
@@ -93,24 +154,60 @@ func validatePurchase(action string, g Grant) error {
 		return bad("a price rule names an amount and what it's for")
 	}
 	if a := p.DeliverTo; a != nil {
-		if strings.TrimSpace(a.Line1) == "" || strings.TrimSpace(a.PostalCode) == "" || strings.TrimSpace(a.City) == "" {
-			return bad("its delivery address names a street, a postal code and a city")
+		if why := addressProblem(*a, "delivery address"); why != "" {
+			return bad(why)
 		}
-		if len(a.Country) != 2 || a.Country != strings.ToUpper(a.Country) {
-			return bad("its delivery address's country is a two-letter country code")
+	}
+	if len(p.DeliverAlso) > 0 {
+		if p.DeliverTo == nil {
+			return bad("its other delivery addresses go beside a delivery address")
 		}
-		for _, f := range []string{a.Name, a.Line1, a.Line2, a.PostalCode, a.City, a.Region} {
-			if len([]rune(f)) > MaxAddressField {
-				return bad(fmt.Sprintf("a delivery address field over %d characters", MaxAddressField))
+		if len(p.DeliverAlso) > MaxDeliverAlso {
+			return bad(fmt.Sprintf("at most %d delivery addresses in all", MaxDeliverAlso+1))
+		}
+		seen := []DeliveryAddress{*p.DeliverTo}
+		for _, a := range p.DeliverAlso {
+			if why := addressProblem(a, "delivery address"); why != "" {
+				return bad(why)
 			}
-			if strings.IndexFunc(f, func(r rune) bool {
-				return unicode.In(r, unicode.Cc, unicode.Cf, unicode.Zl, unicode.Zp)
-			}) >= 0 {
-				return bad("a delivery address field with a control or invisible character")
+			if slices.Contains(seen, a) {
+				return bad("each delivery address once")
 			}
+			seen = append(seen, a)
+		}
+	}
+	if b := p.Buyer; b != nil {
+		if strings.TrimSpace(b.Name) == "" || !plainField(b.Name) {
+			return bad(fmt.Sprintf("its buyer's name is one line of 1 to %d characters", MaxAddressField))
+		}
+		if len(b.Email) > 254 || !emailPattern.MatchString(b.Email) {
+			return bad("its buyer's email is one address")
+		}
+		if b.Phone != "" && !phonePattern.MatchString(b.Phone) {
+			return bad("its buyer's phone starts with + and the country code")
+		}
+	}
+	if i := p.Invoice; i != nil {
+		if strings.TrimSpace(i.Name) == "" || !plainField(i.Name) {
+			return bad(fmt.Sprintf("its invoice's name is one line of 1 to %d characters", MaxAddressField))
+		}
+		if why := addressProblem(i.Address, "invoice address"); why != "" {
+			return bad(why)
+		}
+		if i.VATNumber != "" && !vatPattern.MatchString(i.VATNumber) {
+			return bad("its VAT number is its country's letters, then its digits")
 		}
 	}
 	return nil
+}
+
+// Addresses is every address a rule's purchases may be delivered to, its
+// DeliverTo first; none when it has no DeliverTo.
+func (p *PurchaseRule) Addresses() []DeliveryAddress {
+	if p == nil || p.DeliverTo == nil {
+		return nil
+	}
+	return append([]DeliveryAddress{*p.DeliverTo}, p.DeliverAlso...)
 }
 
 // purchaseWidenings says how next's purchase rules widen cur's, per
@@ -171,8 +268,19 @@ func purchaseWidenings(cur, next []Grant) []phrase {
 			}
 		}
 		// Goods sent somewhere new is a change the owner signs, as a limit is.
-		if n.DeliverTo != nil && (w.DeliverTo == nil || *n.DeliverTo != *w.DeliverTo) {
-			out = append(out, phrase{"Delivers %s's purchases to a new address", []any{g.Action}})
+		for _, a := range n.Addresses() {
+			if !slices.Contains(w.Addresses(), a) {
+				out = append(out, phrase{"Delivers %s's purchases to a new address", []any{g.Action}})
+				break
+			}
+		}
+		// Who orders are for and what invoices say are the owner's to sign,
+		// as an address is: any change is listed, never only a widening.
+		if n.Buyer != nil && (w.Buyer == nil || *n.Buyer != *w.Buyer) {
+			out = append(out, phrase{"Changes who %s's orders are in the name of", []any{g.Action}})
+		}
+		if n.Invoice != nil && (w.Invoice == nil || *n.Invoice != *w.Invoice) {
+			out = append(out, phrase{"Changes what %s's invoices say", []any{g.Action}})
 		}
 	}
 	return out

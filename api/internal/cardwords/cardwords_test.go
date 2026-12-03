@@ -338,6 +338,24 @@ func TestAPurchaseRuleIsWorded(t *testing.T) {
 			t.Errorf("%s: %q %v", lang, lines, err)
 		}
 	}
+	// The buying profile: every address, who orders are for and what invoices
+	// say, each as typed, after the address, in every language.
+	p := c.Grants[0].Purchase
+	p.DeliverTo = AddressesLine([]string{p.DeliverTo, AddressLine("", "4 Narva mnt", "", "10117", "Tallinn", "", "EE")})
+	p.Buyer = BuyerLine("Ana Lind", "orders@example.com", "+33612345678")
+	p.Invoice = InvoiceLine("Acme OÜ", AddressLine("", "4 Narva mnt", "", "10117", "Tallinn", "", "EE"), "EE101234567")
+	for lang, leads := range map[words.Lang][3]string{
+		words.EN: {"delivers only to: ", "orders in the name of: ", "invoices to: "}, words.FR: {"livre uniquement à : ", "commandes au nom de : ", "factures à : "},
+		words.DE: {"liefert nur an: ", "bestellt im Namen von: ", "Rechnungen an: "}, words.PL: {"dostarcza tylko na adres: ", "zamówienia na: ", "faktury na: "},
+	} {
+		lines, err := Lines(c, Alike(c.Grants), words.Of(lang))
+		want := " · " + leads[0] + "Acme SAS, 12 rue des Lilas, 69003 Lyon, FR | 4 Narva mnt, 10117 Tallinn, EE · " + leads[1] +
+			"Ana Lind, orders@example.com, +33612345678 · " + leads[2] + "Acme OÜ, 4 Narva mnt, 10117 Tallinn, EE, EE101234567"
+		if err != nil || !strings.HasSuffix(lines[2], want) {
+			t.Errorf("%s: %q %v", lang, lines, err)
+		}
+	}
+	p.DeliverTo, p.Buyer, p.Invoice = AddressLine("Acme SAS", "12 rue des Lilas", "", "69003", "Lyon", "", "FR"), "", ""
 	if got := AddressLine("Acme\nSAS", " 12  rue\tdes Lilas ", "", "69003", "Lyon", "", "FR"); got != "Acme SAS, 12 rue des Lilas, 69003 Lyon, FR" {
 		t.Errorf("control characters and spaces: %q", got)
 	}
