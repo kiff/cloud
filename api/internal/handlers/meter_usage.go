@@ -682,6 +682,12 @@ func (h *MeterUsageHandler) addTasks(ctx context.Context, id auth.Identity, t te
 			}
 		}
 		for _, p := range h.catalog.Offered(func(id string) bool { return h.bought == nil || got[id] }) {
+			if p.Plan != "" {
+				// A plan's pack is listed only by the offering (GET
+				// /v1/offering), which reads its sold switches; this list
+				// reads none, so an app before it never shows one.
+				continue
+			}
 			sp := storeViewPack{ID: p.ID, Name: p.Name, Line: p.Line(), Credits: p.Credits, Once: p.Once,
 				AppleProduct: p.AppleProduct, StripePrice: p.StripePrice}
 			if h.google {

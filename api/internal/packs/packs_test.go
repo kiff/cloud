@@ -268,7 +268,24 @@ func TestCatalog(t *testing.T) {
 	// And the First month pack: 7,000 credits, sold once per account, on
 	// Google Play only until the App Store has its product.
 	const first = "credits-firstmonth"
-	if len(c.Packs) != len(want)+len(credits)+1 || len(c.CreditPacks()) != len(credits)+1 || c.Solo.AppleProduct == "" {
+	// And each plan's pack: its credits a month at its price (a draft for
+	// the owner's read: sold nowhere until its switches are turned on).
+	plans := map[string]struct {
+		id, plan string
+		credits  int64
+		cents    int
+	}{
+		"credits-solo": {"credits-solo", "solo", 500, 1249},
+		"credits-plus": {"credits-plus", "solo_plus", 3000, 4900},
+		"credits-max":  {"credits-max", "solo_max", 12000, 14900},
+	}
+	for id, w := range plans {
+		p, ok := c.Pack(id)
+		if !ok || p.Plan != w.plan || p.Credits != w.credits || p.Amount != w.cents || p.Currency != "eur" || p.Once {
+			t.Errorf("%s: %+v", id, p)
+		}
+	}
+	if len(c.Packs) != len(want)+len(credits)+1+len(plans) || len(c.CreditPacks()) != len(credits)+1+len(plans) || c.Solo.AppleProduct == "" {
 		t.Fatalf("catalog: %+v", c)
 	}
 	fm, ok := c.Pack(first)
@@ -287,10 +304,10 @@ func TestCatalog(t *testing.T) {
 		t.Fatalf("the packs sold once: %+v", once)
 	}
 	// Offered: every pack of credits, less the once-only one once bought.
-	if all := c.Offered(func(string) bool { return false }); len(all) != len(credits)+1 || all[len(all)-1].ID != first {
+	if all := c.Offered(func(string) bool { return false }); len(all) != len(credits)+1+len(plans) || all[len(credits)].ID != first {
 		t.Fatalf("offered before it's bought: %+v", all)
 	}
-	if rest := c.Offered(func(id string) bool { return true }); len(rest) != len(credits) {
+	if rest := c.Offered(func(id string) bool { return true }); len(rest) != len(credits)+len(plans) {
 		t.Fatalf("offered once it's bought: %+v", rest)
 	}
 	for id, w := range credits {
@@ -318,7 +335,8 @@ func TestCatalog(t *testing.T) {
 	// offering everywhere), by their Stripe lookup keys; never a pack of
 	// tasks (kept for the stores' late receipts and refunds of them) nor the
 	// First month pack, sold once per account in Google Play.
-	web := map[string]string{"credits-500": "kiff_credits_500", "credits-1500": "kiff_credits_1500", "credits-5000": "kiff_credits_5000"}
+	web := map[string]string{"credits-500": "kiff_credits_500", "credits-1500": "kiff_credits_1500", "credits-5000": "kiff_credits_5000",
+		"credits-solo": "kiff_credits_solo", "credits-plus": "kiff_credits_plus", "credits-max": "kiff_credits_max"}
 	for _, p := range c.Packs {
 		if p.StripePrice != web[p.ID] || p.GoogleProduct == "" {
 			t.Fatalf("%s: %+v", p.ID, p)

@@ -13,6 +13,9 @@
     {"id": "credits-500",  "name": "500 credits",   "credits": 500,  "stripe_price": "kiff_credits_500", "amount": 1149, "currency": "eur", "apple_product": "bot.tafs.credits.500",  "google_product": "bot.tafs.credits.500"},
     {"id": "credits-1500", "name": "1,500 credits", "credits": 1500, "stripe_price": "kiff_credits_1500", "amount": 2999, "currency": "eur", "apple_product": "bot.tafs.credits.1500", "google_product": "bot.tafs.credits.1500"},
     {"id": "credits-5000", "name": "5,000 credits", "credits": 5000, "stripe_price": "kiff_credits_5000", "amount": 8499, "currency": "eur", "apple_product": "bot.tafs.credits.5000", "google_product": "bot.tafs.credits.5000"},
-    {"id": "credits-firstmonth", "name": "First month pack", "credits": 7000, "once": true, "google_product": "bot.tafs.credits.firstmonth"}
+    {"id": "credits-firstmonth", "name": "First month pack", "credits": 7000, "once": true, "google_product": "bot.tafs.credits.firstmonth"},
+    {"id": "credits-solo", "name": "Solo pack",      "credits": 500,   "plan": "solo",      "stripe_price": "kiff_credits_solo", "amount": 1249,  "currency": "eur", "apple_product": "bot.tafs.credits.solo", "google_product": "bot.tafs.credits.solo"},
+    {"id": "credits-plus", "name": "Solo Plus pack", "credits": 3000,  "plan": "solo_plus", "stripe_price": "kiff_credits_plus", "amount": 4900,  "currency": "eur", "apple_product": "bot.tafs.credits.plus", "google_product": "bot.tafs.credits.plus"},
+    {"id": "credits-max",  "name": "Solo Max pack",  "credits": 12000, "plan": "solo_max",  "stripe_price": "kiff_credits_max",  "amount": 14900, "currency": "eur", "apple_product": "bot.tafs.credits.max",  "google_product": "bot.tafs.credits.max"}
   ]
 }

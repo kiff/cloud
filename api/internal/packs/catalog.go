@@ -47,6 +47,11 @@ type Pack struct {
 	// for that account then (CreditLedger's BoughtPack). A receipt for a
 	// second one is still recorded, since the customer paid.
 	Once bool `json:"once,omitempty"`
+	// Plan is, for a plan's pack, the plan it's sized and priced to: that
+	// plan's included credits a month at that plan's price, so a pack is
+	// never a cheaper way to the next plan's rate ("solo", "solo_plus",
+	// "solo_max"). Empty for every other pack.
+	Plan string `json:"plan,omitempty"`
 	// StripePrice is the lookup key of its one-time Stripe price, when
 	// kiff.dev sells it (packs of credits, the same as the stores'; never a
 	// pack sold once per account);
@@ -68,7 +73,7 @@ type Pack struct {
 // tasks"; a pack of credits' credits alone, "1,500 credits", as the stores
 // title it.
 func (p Pack) Line() string {
-	if p.Credits > 0 && p.Once {
+	if p.Credits > 0 && (p.Once || p.Plan != "") {
 		// Named, since its credits alone don't tell it from the packs
 		// beside it.
 		return p.Name + " · " + grouped(p.Credits) + " credits"

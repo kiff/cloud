@@ -69,7 +69,7 @@ func TestUsageReadIsInert(t *testing.T) {
 		t.Fatalf("packs of tasks: %v %v %v %v", list, out["can_add_tasks"], out["can_add_packs"], out["trial"])
 	}
 	store := out["store"].(map[string]any)
-	if store["app_account_token"] == "" || store["app_account_token"] == nil || len(store["packs"].([]any)) != len(r.catalog.CreditPacks())-len(r.catalog.OncePacks()) || store["solo_product"] == "" {
+	if store["app_account_token"] == "" || store["app_account_token"] == nil || len(store["packs"].([]any)) != len(r.catalog.CreditPacks())-len(r.catalog.OncePacks())-planPacks(r.catalog) || store["solo_product"] == "" {
 		t.Fatalf("store: %v", store)
 	}
 	if again := r.get("/v1/me/usage")["store"].(map[string]any)["app_account_token"]; again != store["app_account_token"] {
@@ -146,4 +146,16 @@ func TestUsageRequests(t *testing.T) {
 	if len(reqs) != 1 || reqs[0].(map[string]any)["asked_by"] != "bob" || reqs[0].(map[string]any)["status"] != "open" {
 		t.Fatalf("bob's: %v", reqs)
 	}
+}
+
+// planPacks counts the plans' packs, which this list never shows (the
+// offering does, by its switches).
+func planPacks(c packs.Catalog) int {
+	n := 0
+	for _, p := range c.Packs {
+		if p.Plan != "" {
+			n++
+		}
+	}
+	return n
 }
