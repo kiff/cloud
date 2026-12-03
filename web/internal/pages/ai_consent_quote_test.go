@@ -20,6 +20,10 @@ var consentPage = map[string]string{"en": "privacy.templ", "pt-BR": "ptbr_privac
 // App languages that show another language's consent lines.
 var consentFallback = map[string]string{"pt-BR": "pt"}
 
+// Site-only languages: kiff.dev has pages in them, the app doesn't, so a phone in one gets the consent in another
+// of the app's languages, usually English. Their page says so and quotes the English lines, then translates them.
+var consentSiteOnly = []string{"dv", "dz", "si", "ta", "tg"}
+
 // Languages written without a space between sentences.
 var consentNoSpace = map[string]bool{"ja": true, "zh-Hant": true}
 
@@ -66,6 +70,24 @@ func TestPrivacyPagesQuoteTheAppsConsent(t *testing.T) {
 	}
 	for l := range consentFallback {
 		langs[l] = true
+	}
+	for _, l := range consentSiteOnly {
+		if pin.Lines[l] != nil {
+			t.Errorf("%s has app consent lines now: take it out of consentSiteOnly, and its page quotes its own", l)
+		}
+		en := pin.Lines["en"]
+		want := append([]string{en[0] + " " + en[1]}, en[2:]...)
+		file := l + "_privacy.templ"
+		got := consentQuote(t, file)
+		if len(got) != len(want) {
+			t.Errorf("%s (%s, quoting English): %d quoted lines, the app has %d", file, l, len(got), len(want))
+			continue
+		}
+		for k := range want {
+			if got[k] != want[k] {
+				t.Errorf("%s (%s, quoting English), bullet %d:\n page: %s\n  app: %s", file, l, k+1, got[k], want[k])
+			}
+		}
 	}
 	for l := range langs {
 		lines := pin.Lines[l]
