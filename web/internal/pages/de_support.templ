@@ -15,6 +15,7 @@ templ SupportDE() {
 			@supportWriteDE()
 			@supportStatusDE()
 			@supportTafsDE()
+			@supportRefundsDE()
 			@supportDataDE()
 			@supportSecurityDE()
 			if computerAppReleased() {
@@ -29,7 +30,7 @@ templ supportHeadDE() {
 		<p class="legal-badge">Support</p>
 		<h1>Support</h1>
 		<p class="legal-meta">
-			<strong>Zuletzt aktualisiert:</strong> 13. November 2026.
+			<strong>Zuletzt aktualisiert:</strong> 2. Dezember 2026.
 		</p>
 		<p class="legal-disclaimer">
 			Für KIFF und für tafs, KIFFs App für iPhone, iPad und Android.
@@ -77,9 +78,33 @@ templ supportTafsDE() {
 	</section>
 }
 
+templ supportRefundsDE() {
+	<section id="refunds">
+		<h2>4. Erstattungen</h2>
+		<p>Wer einen Kauf erstattet, hängt davon ab, wo du ihn gemacht hast:</p>
+		<ul>
+			<li>
+				<strong>In der App, über den App Store</strong> (iPhone, iPad, Mac):
+				Apple erstattet ihn. Frag unter <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>.
+				Einen Kauf im App Store können wir nicht selbst erstatten.
+			</li>
+			<li>
+				<strong>In der App, über Google Play</strong> (Android):
+				Frag auf der <a href="https://support.google.com/googleplay/answer/2479637">Erstattungsseite von Google Play</a> oder schreib uns von der E-Mail-Adresse deines Kontos, und wir sehen es uns mit dir an.
+			</li>
+			<li>
+				<strong>Auf kiff.dev:</strong> Ein Tarif wird so erstattet, wie es die <a href="/de/terms#fees">Bedingungen</a> sagen.
+				Ein Credit-Paket wird innerhalb von 14 Tagen nach dem Kauf erstattet, für die Credits, die du
+				noch nicht verbraucht hast; bereits verbrauchte Credits werden nicht erstattet. <a href="#write">Schreib uns</a> von
+				der E-Mail-Adresse deines Kontos.
+			</li>
+		</ul>
+	</section>
+}
+
 templ supportDataDE() {
 	<section id="data">
-		<h2>4. Deine Daten</h2>
+		<h2>5. Deine Daten</h2>
 		<p>
 			Um deine Daten einzusehen, zu exportieren oder zu löschen, oder ein
 			im Web angelegtes Konto, schreib an
@@ -90,7 +115,7 @@ templ supportDataDE() {
 
 templ supportSecurityDE() {
 	<section id="security">
-		<h2>5. Sicherheit und Rechtliches</h2>
+		<h2>6. Sicherheit und Rechtliches</h2>
 		<p>
 			Sicherheitsprobleme: <a href="mailto:security@kiff.dev">security@kiff.dev</a>.
 			Rechtliche Mitteilungen: <a href="mailto:legal@kiff.dev">legal@kiff.dev</a>.
@@ -100,7 +125,7 @@ templ supportSecurityDE() {
 
 templ supportComputerDE() {
 	<section id="computer">
-		<h2>6. Einen Computer mit deinem Handy hinzufügen</h2>
+		<h2>7. Einen Computer mit deinem Handy hinzufügen</h2>
 		<ol>
 			<li>Öffne tafs auf dem Computer und wähle <em>Diesen Computer mit deinem Handy hinzufügen</em>. Er zeigt einen Code zum Scannen.</li>
 			<li>Öffne auf dem Telefon, das du schon mit tafs nutzt, <em>Konto</em> → <em>Geräte</em> → <em>Gerät hinzufügen</em> und scanne diesen Code.</li>
