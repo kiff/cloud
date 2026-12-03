@@ -50,6 +50,38 @@ func TestAgentDraftSaysItsCardsLines(t *testing.T) {
 	check("read", got)
 }
 
+// KIFF's safety ceiling on a drafted Card is said as KIFF's, after the
+// owner's own limits, and its origin is on the Card the owner reads and
+// signs: what's shown is what's signed.
+func TestAgentDraftSaysKIFFsSafetyCeilingAsKIFFs(t *testing.T) {
+	r := newDraftRig(t, WithMandatesToolTitles(fakeTitles{"refund": "Refund a payment"}))
+	c := card("rae-refund", "rae")
+	c["aggregates"] = append(c["aggregates"].([]map[string]any), map[string]any{"quantity": "count", "limit": 10000, "window": "calendar_day", "origin": "guard"})
+	code, d := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "rae", "label": "Stripe refunds", "cards": []any{c}})
+	if code != http.StatusCreated {
+		t.Fatalf("submit: %d %v", code, d)
+	}
+	shown := d["cards"].([]any)[0].(map[string]any)
+	var got []string
+	for _, l := range shown["lines"].([]any) {
+		got = append(got, l.(string))
+	}
+	want := []string{"Refund a payment: up to €150 each; more asks you first", "€2,000 in total a day, then it asks you", "KIFF's safety ceiling: 10,000 calls a day."}
+	if !slices.Equal(got, want) {
+		t.Errorf("lines = %q, want %q", got, want)
+	}
+	aggs := shown["aggregates"].([]any)
+	if g := aggs[len(aggs)-1].(map[string]any); g["origin"] != "guard" {
+		t.Errorf("the guard's origin isn't on the Card: %v", g)
+	}
+	// A guard that isn't KIFF's figure is refused: a draft can't mark its own count as KIFF's.
+	c = card("rae-refund", "rae")
+	c["aggregates"] = append(c["aggregates"].([]map[string]any), map[string]any{"quantity": "count", "limit": 200, "window": "calendar_day", "origin": "guard"})
+	if code, d := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "rae", "label": "Stripe refunds", "cards": []any{c}}); code != http.StatusBadRequest {
+		t.Fatalf("a guard of 200: %d %v", code, d)
+	}
+}
+
 // Two grants that read alike, on two Cards the owner confirms together, each
 // add their action in words; the terms a Card has now read on their own.
 func TestCardLinesTellAlikeToolsApart(t *testing.T) {

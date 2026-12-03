@@ -106,6 +106,25 @@ func Widens(cur *Mandate, next Mandate) []Widening {
 		add("purchase", p.format, p.args...)
 	}
 	for _, a := range cur.Aggregates {
+		if a.Guard() && !slices.ContainsFunc(next.Aggregates, Aggregate.Guard) {
+			// KIFF's safety ceiling gone from the next Card is always listed,
+			// matched on its own and never to a count beside or in its place,
+			// where its going would read as that count tightened and list
+			// nothing: an owner's total at its figure or more is the guard
+			// made theirs, and anything else is the ceiling removed.
+			mine := slices.IndexFunc(next.Aggregates, func(b Aggregate) bool {
+				return b.Quantity == a.Quantity && measureOf(b) == measureOf(a) && b.Window == a.Window && b.Limit >= a.Limit
+			})
+			if mine < 0 {
+				add("aggregate", "Removes KIFF's safety ceiling of %d on %s %s", a.Limit, fmt.Sprint(a.Quantity), a.Window)
+				continue
+			}
+			if b := next.Aggregates[mine]; b.Limit > a.Limit {
+				add("aggregate", "Raises the limit on %s %s from %d to %d", fmt.Sprint(a.Quantity), a.Window, a.Limit, b.Limit)
+			}
+			add("aggregate", "Makes KIFF's safety ceiling of %d on %s %s your own limit", a.Limit, fmt.Sprint(a.Quantity), a.Window)
+			continue
+		}
 		b, ok := matchingAggregate(next.Aggregates, a)
 		if !ok {
 			add("aggregate", "Removes the limit of %d on %s %s", a.Limit, fmt.Sprint(a.Quantity), a.Window)
@@ -116,6 +135,13 @@ func Widens(cur *Mandate, next Mandate) []Widening {
 		}
 		if windowLooseness(b.Window) > windowLooseness(a.Window) {
 			add("aggregate", "Makes the limit on %s reset %s instead of %s", fmt.Sprint(a.Quantity), b.Window, a.Window)
+		}
+		// Whose a total is changes how the Card says it, never what it
+		// enforces: still a change the owner reads and signs, so an owner's
+		// limit is never relabelled as KIFF's without them.
+		switch {
+		case b.Guard() && !a.Guard():
+			add("aggregate", "Makes the limit of %d on %s %s KIFF's safety ceiling", a.Limit, fmt.Sprint(a.Quantity), a.Window)
 		}
 	}
 	if !cur.ValidUntil.IsZero() && (next.ValidUntil.IsZero() || next.ValidUntil.After(cur.ValidUntil)) {
@@ -274,10 +300,19 @@ func widerResources(was, next map[string][]string) *phrase {
 	return &phrase{format: "Lets %s act on %s too", args: []any{strings.Join(extra, ", ")}}
 }
 
-// matchingAggregate is next's limit on the same quantity and measure.
+// matchingAggregate is next's limit on the same quantity and measure, of the
+// same origin first.
 // Several on one quantity (a day's and a lifetime's): the one with the
 // same window, else the loosest, since any of them can be the one met.
 func matchingAggregate(next []Aggregate, a Aggregate) (Aggregate, bool) {
+	// A Card may count calls a day twice, the owner's and KIFF's safety
+	// ceiling: each is matched to its own first, so neither reads as the
+	// other relabelled.
+	for _, b := range next {
+		if b.Quantity == a.Quantity && measureOf(b) == measureOf(a) && b.Window == a.Window && b.Origin == a.Origin {
+			return b, true
+		}
+	}
 	var found []Aggregate
 	for _, b := range next {
 		if b.Quantity == a.Quantity && measureOf(b) == measureOf(a) {

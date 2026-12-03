@@ -471,3 +471,29 @@ func TestATitlesDirectionMarksNeverReorderTheScope(t *testing.T) {
 		t.Errorf("a control character in a title: %q", got)
 	}
 }
+
+// KIFF's safety ceiling (origin "guard") is said as KIFF's, in every Card
+// language, never as the owner's limit nor with "then it asks you"; the
+// owner's own count beside it reads as before.
+func TestLinesSayKIFFsSafetyCeilingAsKIFFs(t *testing.T) {
+	grants := []Grant{{Action: "browse_pay", Title: "Pay"}}
+	aggs := []Aggregate{
+		{Quantity: "count", Limit: 200, Window: "calendar_day"},
+		{Quantity: "count", Limit: 10000, Window: "calendar_day", Origin: "guard"},
+	}
+	got, err := Lines(Card{OnExceed: "owner", Grants: grants, Aggregates: aggs}, nil, en)
+	want := []string{"Pay", "200 calls a day, then it asks you", "KIFF's safety ceiling: 10,000 calls a day."}
+	if err != nil || !slices.Equal(got, want) {
+		t.Fatalf("got %q %v\nwant %q", got, err, want)
+	}
+	for _, lang := range words.All {
+		w := words.Of(lang)
+		got, err := Lines(Card{OnExceed: "owner", Grants: grants, Aggregates: aggs[1:]}, nil, w)
+		if err != nil || len(got) != 2 || !strings.Contains(got[1], "KIFF") || strings.Contains(got[1], w.ThenAsks) {
+			t.Errorf("%s: %q %v", lang, got, err)
+		}
+		if got[1] != w.SafetyCeiling(10000) {
+			t.Errorf("%s: the guard reads %q, want KIFF's ceiling line", lang, got[1])
+		}
+	}
+}

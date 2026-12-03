@@ -233,6 +233,10 @@ func heldReason(e mandate.Exception, breaches []map[string]any, amount heldMoney
 		}
 		window, _ := b["window"].(string)
 		nth := w.Ordinal(used + draw)
+		if b["origin"] == string(mandate.OriginGuard) {
+			// KIFF's safety ceiling, never said as the owner's limit.
+			return w.OverSafetyCeiling(limit, nth)
+		}
 		if calls, ok := cardwords.Calls(limit, window, w); ok {
 			if per, _ := b["per"].(string); per != "" {
 				// "1 call in any 7 days for each invoice: this would be the 2nd for in_42"

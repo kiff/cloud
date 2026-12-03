@@ -157,6 +157,12 @@ func RoomFor(m Mandate, req RoomRequest, by string, now time.Time) (Mandate, err
 		return Mandate{}, fmt.Errorf("%w: cumulative limit not found", ErrInvalidMandate)
 	}
 	a := m.Aggregates[found]
+	if a.Guard() {
+		// KIFF's safety ceiling is one fixed figure: more room on it would be
+		// a limit nobody signed. The owner raises it from a held call, which
+		// makes the new figure theirs.
+		return Mandate{}, fmt.Errorf("%w: KIFF's safety ceiling takes no extra room", ErrInvalidMandate)
+	}
 	if req.ExpectedBase != nil && *req.ExpectedBase != a.Limit {
 		return Mandate{}, fmt.Errorf("%w: the base ceiling changed; review the revision again", ErrInvalidMandate)
 	}

@@ -651,6 +651,9 @@ func breachView(b mandate.Breach) map[string]any {
 	if b.Window != "" {
 		bv["window"] = string(b.Window)
 	}
+	if b.Origin == mandate.OriginGuard {
+		bv["origin"] = string(b.Origin)
+	}
 	if b.OwnerAsk != "" {
 		bv["owner_ask"] = b.OwnerAsk
 	}
