@@ -138,6 +138,12 @@ type Store struct {
 	SoloProduct string
 	PackProduct func(product string) (packs.Pack, bool)
 	TierProduct func(product string) (packs.Tier, bool)
+	// PeriodStarts says a subscription's transaction carries its period's
+	// real start, as Apple's purchaseDate does. Play gives none (its
+	// transaction's start is derived from the expiry, which a paid upgrade's
+	// extra time moves past now), so a period the app sends before it starts
+	// is held back only where the store says when it starts.
+	PeriodStarts bool
 }
 
 // ResetSuffix makes a store's subscription key into the key that keeps the
@@ -225,7 +231,8 @@ func (s Store) WasReset(t tenant.Tenant) ([]string, time.Time, bool) {
 func AppStore(catalog packs.Catalog) Store {
 	return Store{Name: "apple", Billing: tenant.BillingApple, PackSource: packs.SourceApple,
 		MetaSubscription: MetaOriginalTransaction, MetaExpiresAt: MetaExpiresAt,
-		SoloProduct: catalog.Solo.AppleProduct, PackProduct: catalog.ByAppleProduct, TierProduct: catalog.TierByAppleProduct}
+		SoloProduct: catalog.Solo.AppleProduct, PackProduct: catalog.ByAppleProduct, TierProduct: catalog.TierByAppleProduct,
+		PeriodStarts: true}
 }
 
 // WithTiers sells Solo's heavier tiers while on says the solo_tiers switch
@@ -652,7 +659,7 @@ func (p *Processor) solo(ctx context.Context, res billing.Result, t tenant.Tenan
 			tenant.MetadataKeyBillingSource: string(tenant.BillingNone),
 		})
 	}
-	if fromApp && txn.Purchased().After(now.Add(PeriodStartSkew)) {
+	if fromApp && p.store.PeriodStarts && txn.Purchased().After(now.Add(PeriodStartSkew)) {
 		// A period that hasn't started, sent by the app: Apple's downgrade in
 		// Solo's group takes effect at the renewal, and the app may send what
 		// StoreKit returned before then. The plan, its tier and its dates stay
