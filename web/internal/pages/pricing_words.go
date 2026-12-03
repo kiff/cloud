@@ -79,7 +79,7 @@ func barPercent(credits int) int {
 
 // pricingWords are the pricing page's words in one language. Every figure is
 // passed in, never written here, so a price changes in one place
-// (TestPricingWordsHoldNoFigures); legal-i18n adds a language as a new value.
+// (TestPricingWordsHoldNoFigures); a translation adds a language as a new value.
 type pricingWords struct {
 	// Cost writes money and numbers as the language does.
 	Cost tafsCostWords
