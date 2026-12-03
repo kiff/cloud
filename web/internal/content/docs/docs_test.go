@@ -513,6 +513,7 @@ func TestCreditsPageCarriesThePricingDetails(t *testing.T) {
 	body := string(h)
 	for _, want := range []string{
 		`id="pricing-details"`,
+		"€12.49", "€49", "€149", "Solo Plus", "Solo Max", "App Store",
 		"€11.49", "€29.99", "€84.99", "never expire",
 		"€0.01 a credit", "€50 to start", "80%", "100%", "48 hours",
 		"€0.02 an action", "reverse charge", "order form", "kiff.dev",

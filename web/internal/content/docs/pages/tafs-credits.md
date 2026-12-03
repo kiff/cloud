@@ -23,13 +23,16 @@ else can **Ask an admin**.
 
 ## Pricing details
 
-**Solo**, for one person, is bought in the tafs app, VAT included: through Google Play today, and
-through the App Store once tafs for iPhone and iPad is out. It has 500 credits a month, then
-packs. **Company** is billed by seat on kiff.dev, with 500 credits a seat a month, pooled. A plan is billed in one place.
+**Solo, Solo Plus and Solo Max** are for one person, VAT included: Solo is €12.49 a month with
+500 credits, Solo Plus €49 with 3,000, and Solo Max €149 with 12,000. Then packs. Buy one on
+kiff.dev, at these prices in every country, or in the tafs app through the App Store or Google
+Play, where the price depends on your store account's country and is shown before you pay.
+**Company** is billed by seat on kiff.dev, with 500 credits a seat a month, pooled. A plan is
+billed in one place, and changed or cancelled there.
 
-**Packs (Solo):** 500 credits €11.49, 1,500 credits €29.99, 5,000 credits €84.99. Bought in the
-tafs app (Google Play today), not on the web. They never expire, and are used after the
-month's credits, oldest first.
+**Packs (any Solo plan):** 500 credits €11.49, 1,500 credits €29.99, 5,000 credits €84.99, the
+prices on kiff.dev. Bought on kiff.dev or in the tafs app, where a store's price can differ. They
+never expire, and are used after the month's credits, oldest first.
 
 **Company's extra credits:** €0.01 a credit, up to a monthly spend limit you set (€50 to start).
 At the limit, your tafs wait. You're told at 80% and at 100%, once a month each.
@@ -43,6 +46,7 @@ aren't counted. Actions don't stop at a limit.
 halt, receipts, and exporting your data when you leave.
 
 **VAT:** Company is priced without VAT, added where it applies; a business with an EU VAT number
-outside Estonia is invoiced under reverse charge. Solo is priced as the stores sell it, VAT included.
+outside Estonia is invoiced under reverse charge. Solo, Solo Plus, Solo Max and packs are priced VAT included: on kiff.dev at the prices
+above, and in a store at its price for your country.
 
 **Committed volume:** negotiated prices on an order form. Write to gabriel@kiff.dev.
