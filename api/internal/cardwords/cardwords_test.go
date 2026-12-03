@@ -345,10 +345,10 @@ func TestAPurchaseRuleIsWorded(t *testing.T) {
 	p.Buyer = BuyerLine("Ana Lind", "orders@example.com", "+33612345678")
 	p.Invoice = InvoiceLine("Acme OÜ", AddressLine("", "4 Narva mnt", "", "10117", "Tallinn", "", "EE"), "EE101234567")
 	for lang, leads := range map[words.Lang][4]string{
-		words.EN: {"delivers only to: ", "orders in the name of: ", "invoices to: ", "buyer and invoice details are typed in at checkout, not checked against the shop's page"},
-		words.FR: {"livre uniquement à : ", "commandes au nom de : ", "factures à : ", "les informations d'acheteur et de facture sont saisies au paiement, sans vérification sur la page du marchand"},
-		words.DE: {"liefert nur an: ", "bestellt im Namen von: ", "Rechnungen an: ", "Käufer- und Rechnungsangaben werden an der Kasse eingetragen, aber nicht mit der Seite des Shops abgeglichen"},
-		words.PL: {"dostarcza tylko na adres: ", "zamówienia na: ", "faktury na: ", "dane kupującego i faktury są wpisywane przy płatności, bez sprawdzania na stronie sklepu"},
+		words.EN: {"delivers only to: ", "orders in the name of: ", "invoices made out to: ", "buyer and invoice details are typed in at checkout, not checked against the shop's page"},
+		words.FR: {"livre uniquement à : ", "commande au nom de : ", "factures établies au nom de : ", "les informations d'acheteur et de facture sont saisies au paiement, sans vérification sur la page du marchand"},
+		words.DE: {"liefert nur an: ", "bestellt im Namen von: ", "Rechnungen ausgestellt auf: ", "Käufer- und Rechnungsangaben werden an der Kasse eingetragen, aber nicht mit der Seite des Shops abgeglichen"},
+		words.PL: {"dostarcza tylko na adres: ", "zamawia w imieniu: ", "faktury na: ", "dane kupującego i faktury są wpisywane przy płatności, bez sprawdzania na stronie sklepu"},
 	} {
 		lines, err := Lines(c, Alike(c.Grants), words.Of(lang))
 		want := " · " + leads[0] + "Acme SAS, 12 rue des Lilas, 69003 Lyon, FR | 4 Narva mnt, 10117 Tallinn, EE · " + leads[1] +

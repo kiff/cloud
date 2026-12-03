@@ -84,7 +84,7 @@ func init() {
 		AtShops:         func(list string) string { return "alleen deze soorten winkels: " + list + "" },
 		DeliversOnlyTo:  func(address string) string { return "levert alleen af op: " + address },
 		OrdersFor:       func(who string) string { return "bestelt op naam van: " + who },
-		InvoicesTo:      func(who string) string { return "facturen aan: " + who },
+		InvoicesTo:      func(who string) string { return "facturen op naam van: " + who },
 		TypedNotChecked: "koper- en factuurgegevens worden bij het afrekenen ingevuld, niet gecontroleerd op de pagina van de winkel",
 		PriceUpTo: func(amount, reasons string) string {
 			return "mag tot " + amount + " meer kosten dan getoond, voor " + reasons + ""
