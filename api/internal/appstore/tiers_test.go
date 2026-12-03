@@ -122,6 +122,7 @@ func TestAChangeOfTierKeepsEachPeriodAtItsOwnTier(t *testing.T) {
 	}
 	// Apple's upgrade in Solo's group: same original transaction, a new period from now.
 	up := now.AddDate(0, 0, 10)
+	r.p.WithClock(func() time.Time { return up })
 	if res, err := r.p.Purchased(ctx, decoded(t, txn("s-2", plus, token, up, up.AddDate(0, 1, 0))), appstore.Caller{TenantID: id}); err != nil || res.Action != "solo" {
 		t.Fatalf("upgrade: %+v %v", res, err)
 	}
@@ -142,6 +143,7 @@ func TestAChangeOfTierKeepsEachPeriodAtItsOwnTier(t *testing.T) {
 	}
 	// A downgrade at the renewal: Plus's period keeps Plus, the next is Solo.
 	renew := up.AddDate(0, 1, 0)
+	r.p.WithClock(func() time.Time { return renew })
 	if _, err := r.p.Purchased(ctx, decoded(t, txn("s-3", solo, token, renew, renew.AddDate(0, 1, 0))), appstore.Caller{TenantID: id}); err != nil {
 		t.Fatal(err)
 	}
@@ -254,6 +256,7 @@ func TestTwoChangesInOneDayKeepEachPeriodAtItsTier(t *testing.T) {
 		id, product string
 		at          time.Time
 	}{{"d-2", plus, up1}, {"d-3", maxP, up2}} {
+		r.p.WithClock(func() time.Time { return c.at })
 		if _, err := r.p.Purchased(ctx, decoded(t, txn(c.id, c.product, token, c.at, c.at.AddDate(0, 1, 0))), appstore.Caller{TenantID: id}); err != nil {
 			t.Fatal(err)
 		}
@@ -266,5 +269,60 @@ func TestTwoChangesInOneDayKeepEachPeriodAtItsTier(t *testing.T) {
 		if got := meter.SoloIncludedIn(got, c.to); got != c.want {
 			t.Fatalf("the period to %v includes %d, want %d", c.to, got, c.want)
 		}
+	}
+}
+
+// Invariant: a Solo period the app sends that hasn't started yet changes nothing: Apple's downgrade in Solo's group starts at the
+// renewal, so the plan, its tier and its dates stay as the running period says until the renewal's own transaction comes.
+// Category: money
+// Attack: a downgrade bought in the app, its transaction sent at once, dropping Plus to Solo's credits mid-period, or the app
+// told "Until then, you keep Plus" while KIFF already applied Solo
+func TestAPeriodTheAppSendsBeforeItStartsChangesNothing(t *testing.T) {
+	ctx := context.Background()
+	r, on := switchedRig(t)
+	*on = true
+	solo, plus := r.catalog.Solo.AppleProduct, tierProduct(t, r, "plus")
+	id, token := r.account(t, nil)
+	ends := now.AddDate(0, 1, 0)
+	if _, err := r.p.Purchased(ctx, decoded(t, txn("g-1", plus, token, now, ends)), appstore.Caller{TenantID: id}); err != nil {
+		t.Fatal(err)
+	}
+	before, _ := r.tenants.Get(ctx, id)
+	// The downgrade, bought ten days in: its period starts at Plus's renewal.
+	r.p.WithClock(func() time.Time { return now.AddDate(0, 0, 10) })
+	res, err := r.p.Purchased(ctx, decoded(t, txn("g-2", solo, token, ends, ends.AddDate(0, 1, 0))), appstore.Caller{TenantID: id})
+	if err != nil || !res.Ignored {
+		t.Fatalf("a downgrade sent before it starts: %+v %v", res, err)
+	}
+	got, _ := r.tenants.Get(ctx, id)
+	if tenant.SoloTierOf(got) != tenant.TierPlus || len(tenant.SoloTierHistory(got)) != 0 ||
+		got.Metadata[tenant.MetadataKeyPeriodEnd] != before.Metadata[tenant.MetadataKeyPeriodEnd] {
+		t.Fatalf("changed before it starts: %v", got.Metadata)
+	}
+	if _, to := tenant.Period(got, now.AddDate(0, 0, 10)); meter.SoloIncludedIn(got, to) != meter.SoloPlusIncludedCredits {
+		t.Fatalf("the running period includes %d", meter.SoloIncludedIn(got, to))
+	}
+	// A few seconds ahead of KIFF's clock is a period that has started.
+	r.p.WithClock(func() time.Time { return ends.Add(-time.Minute) })
+	if res, err := r.p.Purchased(ctx, decoded(t, txn("g-2", solo, token, ends, ends.AddDate(0, 1, 0))), appstore.Caller{TenantID: id}); err != nil || res.Action != "solo" {
+		t.Fatalf("at the renewal: %+v %v", res, err)
+	}
+	got, _ = r.tenants.Get(ctx, id)
+	if tenant.SoloTierOf(got) != tenant.TierSolo || meter.SoloIncludedIn(got, ends) != meter.SoloPlusIncludedCredits {
+		t.Fatalf("at the renewal: tier %q, Plus's period includes %d", tenant.SoloTierOf(got), meter.SoloIncludedIn(got, ends))
+	}
+	// Apple's own word on a renewal is applied as it comes, whatever its date.
+	other, otoken := r.account(t, nil)
+	o := txn("g-3", plus, otoken, now, ends)
+	o["originalTransactionId"] = "orig-g-other"
+	if _, err := r.p.Purchased(ctx, decoded(t, o), appstore.Caller{TenantID: other}); err != nil {
+		t.Fatal(err)
+	}
+	r.p.WithClock(func() time.Time { return now })
+	n := txn("g-4", plus, otoken, ends, ends.AddDate(0, 1, 0))
+	n["originalTransactionId"] = "orig-g-other"
+	tx := decoded(t, n)
+	if res, err := r.p.Notify(ctx, appstore.Notification{NotificationType: appstore.DidRenew, NotificationUUID: "n-g-renew"}, &tx); err != nil || res.Action != "solo" {
+		t.Fatalf("Apple's renewal: %+v %v", res, err)
 	}
 }

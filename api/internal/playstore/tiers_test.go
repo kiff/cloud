@@ -50,6 +50,8 @@ func TestATierThroughGooglePlay(t *testing.T) {
 		t.Fatalf("solo: %+v %v", out, err)
 	}
 	// The upgrade, CHARGE_FULL_PRICE: a new token linked to Solo's, a full new period from now (Solo's unused value as extra time).
+	// It applies at once, though the period start KIFF derives (the expiry less a month) is ten days ahead: Play gives no real
+	// start, so the app's not-yet-started check is Apple's alone.
 	up := playstoretest.Subscription(plus, playstore.StateActive, token, now.AddDate(0, 0, 10), now.AddDate(0, 1, 10))
 	up["linkedPurchaseToken"] = "solo-1"
 	r.play.SetSubscription("plus-1", up)
