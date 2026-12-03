@@ -25,12 +25,22 @@ type downloadWords struct {
 	// soon.") end the description with the computers, %s being their names
 	// joined by list. And is the language's "and" for that list.
 	DescAvailable, DescComingOne, DescComingMany, And string
-	// Head and Sub open the page.
-	Head, Sub string
-	// Phones and Computer head the two groups, and Browser the Chrome
-	// extension's; Chrome is the extension's line, the Chrome Web Store
-	// listing's own short description, word for word.
-	Phones, Computer, Browser, Chrome string
+	// Head and Lead open the page.
+	Head, Lead string
+	// StartHere tags the phones' section, which every visitor sees first;
+	// PhoneTitle heads it and PhoneBody follows.
+	StartHere, PhoneTitle, PhoneBody string
+	// WatchTitle, ComputerTitle and BrowserTitle head the watches', the
+	// computers' and the Chrome extension's sections.
+	WatchTitle, ComputerTitle, BrowserTitle string
+	// ForYou names the visitor's computer beside the computers' heading:
+	// "Looks like you're on {os}", {os} being Mac, Windows or Linux.
+	ForYou string
+	// Beta tags Windows' card while its installer isn't signed.
+	Beta string
+	// Chrome is the extension's line, the Chrome Web Store listing's own
+	// short description, word for word.
+	Chrome string
 	// NotYet stands for a computer's app that has no file yet: it's coming,
 	// with no download.
 	NotYet string
@@ -59,8 +69,10 @@ type downloadWords struct {
 	SignedBy, TheKey string
 	// QRAlt and QRCaption are the QR code a computer sees.
 	QRAlt, QRCaption string
-	// Cost leads to the prices: Cost, then the link named Pricing.
-	Cost, Pricing string
+	// FootVersions, FootNotes and FootCost are the footer's links: to each
+	// file's version, size and SHA-256 further down (FootVersions also heads
+	// them), to the release notes, and to the prices.
+	FootVersions, FootNotes, FootCost string
 	// ComingAppStore stands for the App Store badge until the listing is live.
 	ComingAppStore string
 	// IPhoneIPad names Apple's devices before their requirement: "iPhone and iPad, %s".
@@ -80,10 +92,15 @@ var downloadEN = downloadWords{
 	DescComingMany: "The apps for %s are coming soon.",
 	And:            "and",
 	Head:           "Get tafs",
-	Sub:            "AI agents for your business's routine jobs, each inside a Card you set. Anything bigger waits for your approval on your phone.",
-	Phones:         "Phone and tablet",
-	Computer:       "Computer",
-	Browser:        "Browser",
+	Lead:           "AI teammates for your business's routine jobs. Start on your phone: that's where you approve anything bigger.",
+	StartHere:      "Start here",
+	PhoneTitle:     "On your phone and tablet",
+	PhoneBody:      "Set up your first taf in a few minutes. Approve, pause or change any of them from anywhere.",
+	WatchTitle:     "On your watch",
+	ComputerTitle:  "On your computer",
+	ForYou:         "Looks like you're on {os}",
+	Beta:           "Beta",
+	BrowserTitle:   "In your browser",
 	Chrome:         "Let your tafs work in your own Chrome, only on the sites you allow, with every risky step approved on your phone.",
 	NotYet:         "Coming soon",
 	NotAvailable:   "Not available",
@@ -100,9 +117,10 @@ var downloadEN = downloadWords{
 	SignedBy:         "SHA256SUMS is signed with the release key",
 	TheKey:           "the key",
 	QRAlt:            "QR code that opens kiff.dev/tafs/download",
-	QRCaption:        "Scan with your phone's camera to open this page there.",
-	Cost:             "What it costs:",
-	Pricing:          "pricing",
+	QRCaption:        "On a computer? Scan with your phone's camera.",
+	FootVersions:     "All versions, sizes and SHA-256",
+	FootNotes:        "Release notes",
+	FootCost:         "What it costs",
 	ComingAppStore:   "Coming to the App Store",
 	IPhoneIPad:       "iPhone and iPad, %s",
 	Needs: map[string]string{
@@ -244,9 +262,19 @@ func (w downloadWords) iPhoneIPad() string {
 	return strings.Replace(w.IPhoneIPad, "%s", w.needs("ios", downloadIOSNeeds), 1)
 }
 
-// inEnglish marks a link to an English-only page, on a translated page.
-func (w downloadWords) inEnglish() string {
-	if w.Lang == "en" || w.Lang == "" {
+// pricingHref is the pricing page in w's language: /<lang>/pricing where
+// there is one, else the English /pricing.
+func (w downloadWords) pricingHref() string {
+	if _, ok := pricingLangs[w.Lang]; ok {
+		return "/" + w.Lang + "/pricing"
+	}
+	return "/pricing"
+}
+
+// pricingInEnglish marks the pricing link on a translated page whose
+// language the pricing page doesn't have.
+func (w downloadWords) pricingInEnglish() string {
+	if w.pricingHref() != "/pricing" || w.Lang == "en" || w.Lang == "" {
 		return ""
 	}
 	return " " + components.InEnglish(w.Lang)
