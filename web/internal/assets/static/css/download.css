@@ -69,6 +69,7 @@
 .k-download .dl-watch-name { font-size: 1.35rem; font-weight: 900; letter-spacing: -0.02em; line-height: 1.1; color: var(--c); opacity: 0.75; }
 .k-download .dl-watch-sub { font-size: 0.8rem; font-weight: 600; }
 .k-download .dl-watch-state { font-size: 0.92rem; font-weight: 700; }
+.k-download .dl-watch-store { font-size: 0.8rem; font-weight: 600; opacity: .75; }
 .k-download .dl-watch-live { border-style: solid; }
 .k-download .dl-watch-live .dl-watch-name { opacity: 1; }
 @media (max-width: 720px) {
