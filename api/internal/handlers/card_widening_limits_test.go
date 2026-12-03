@@ -1,7 +1,12 @@
 package handlers
 
 import (
+	"context"
+	"errors"
 	"fmt"
+	"log/slog"
+	"net/http"
+	"net/http/httptest"
 	"slices"
 	"strconv"
 	"strings"
@@ -126,5 +131,40 @@ func TestLimitLinesSayTheCardsOwnWords(t *testing.T) {
 		if format, args, ok := limitLine(cardWidening{Widening: w}, eur, eur, titles, wordsIn("en")); ok {
 			t.Errorf("%v is said as %q", w.Args, fmt.Sprintf(format, args...))
 		}
+	}
+}
+
+// brokenDomains can't read any domain.
+type brokenDomains struct{ domain.Source }
+
+func (brokenDomains) LoadByDomain(context.Context, string, string) (domain.TenantDomain, error) {
+	return domain.TenantDomain{}, errors.New("domains unreadable")
+}
+
+// Invariant: a limit line is said with its tools' units or not reworded at all; a Card whose domain is gone keeps mandate's line.
+// Category: words
+// Attack: the tools can't be read, so €300 reads as "30,000 (no currency)" behind the fingerprint; or a deleted domain makes every change to its Card fail
+// Refused: a line worded without its tools' units
+func TestLimitLinesNeedTheirTools(t *testing.T) {
+	cur := mandate.Mandate{ID: "card-1", Domain: "billing", Environment: "prod", Grants: []mandate.Grant{{Action: "REFUND_PAYMENT"}},
+		Aggregates: []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents"}, Limit: 30_000, Window: mandate.WindowCalendarDay}}}
+	next := cur
+	next.Aggregates = nil
+	changes := func() []cardWidening {
+		var out []cardWidening
+		for _, w := range mandate.Widens(&cur, next) {
+			out = append(out, cardWidening{Card: cur.ID, Widening: w, inForce: &cur, next: &next})
+		}
+		return out
+	}
+	r := httptest.NewRequest(http.MethodGet, "/", nil)
+	gone := &MandatesHandler{domains: domain.NewMemorySource(), logger: slog.New(slog.DiscardHandler)}
+	ws, err := gone.limitWords(r, "t1", changes())
+	if err != nil || len(ws) != 1 || ws[0].Words != "Removes the limit of 30000 on sum(amount_cents) each day" {
+		t.Fatalf("a deleted domain: %v %+v", err, ws)
+	}
+	broken := &MandatesHandler{domains: brokenDomains{}, logger: slog.New(slog.DiscardHandler)}
+	if ws, err := broken.limitWords(r, "t1", changes()); err == nil {
+		t.Fatalf("unreadable tools said the line: %+v", ws)
 	}
 }

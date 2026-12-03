@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
@@ -56,7 +57,8 @@ func (h *MandatesHandler) widensInForce(r *http.Request, tenantID string, cards 
 // A figure the change replaces reads in the units of the Card in force, a
 // new figure in the new Card's. The reader's language when KIFF has the
 // line in it, else English, whole. A line it can't say that way (a window
-// KIFF has no words for, a Card with no domain) keeps mandate's. When a
+// KIFF has no words for, a Card with no domain or one since deleted) keeps
+// mandate's. When a
 // Card's tools can't be read, it says no line at all: an amount without
 // its unit would read a hundred times what it is.
 func (h *MandatesHandler) limitWords(r *http.Request, tenantID string, ws []cardWidening) ([]cardWidening, error) {
@@ -85,7 +87,13 @@ func (h *MandatesHandler) limitWords(r *http.Request, tenantID string, ws []card
 		actions, seen := actionsByDomain[sel]
 		if !seen {
 			var err error
-			if actions, _, err = h.actionsFor(r, tenantID, sel); err != nil {
+			actions, _, err = h.actionsFor(r, tenantID, sel)
+			if errors.Is(err, domain.ErrDomainNotFound) {
+				// A domain since deleted: its tools declare nothing, and
+				// the line stays mandate's.
+				return nil, nil
+			}
+			if err != nil {
 				return nil, err
 			}
 			actionsByDomain[sel] = actions
