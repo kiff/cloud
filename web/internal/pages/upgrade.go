@@ -87,6 +87,16 @@ func (p UpgradeParams) Encode() string {
 	return q.Encode()
 }
 
+// BuyURL is the Buy's address with p's language and app, and nothing else:
+// a Buy posted after the session ended signs in and comes back to it, and
+// its GET goes to the page with them.
+func (p UpgradeParams) BuyURL() string {
+	if q := (UpgradeParams{Lang: p.Lang, From: p.From}).Encode(); q != "" {
+		return UpgradeBuyPath + "?" + q
+	}
+	return UpgradeBuyPath
+}
+
 // URL is /upgrade with p.
 func (p UpgradeParams) URL() string {
 	if q := p.Encode(); q != "" {
@@ -119,6 +129,10 @@ type UpgradeView struct {
 	// Flash is a checkout that didn't open.
 	Flash string
 
+	// AccountID is the account the page shows, which each Buy posts: the
+	// Buy buys nothing unless it is still the request's selected account.
+	AccountID string
+
 	// PaidItem is the item this browser last went to pay for, as the fresh
 	// offering lists it: which item the paid page waits for, never proof
 	// that it was bought.
@@ -130,7 +144,7 @@ type UpgradeView struct {
 
 // CanBuy says Buy buttons are drawn: the paying account is known and the
 // person manages its billing.
-func (v UpgradeView) CanBuy() bool { return v.KnowsAccount && v.ManagesBilling }
+func (v UpgradeView) CanBuy() bool { return v.KnowsAccount && v.ManagesBilling && v.AccountID != "" }
 
 // Windows says the page was opened from the Windows app.
 func (v UpgradeView) Windows() bool { return v.Params.From == "windows" }

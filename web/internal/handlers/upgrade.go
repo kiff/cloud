@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"strings"
 	"sync"
 	"time"
 
@@ -69,8 +70,11 @@ func (h *UpgradeHandler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET "+pages.UpgradePath, h.page)
 	mux.HandleFunc("POST "+pages.UpgradeBuyPath, h.buy)
 	mux.HandleFunc("GET "+pages.UpgradeBuyPath, func(w http.ResponseWriter, r *http.Request) {
+		// The page, with the language and app the Buy's address kept
+		// (UpgradeQuery has already cleaned them).
 		upgradeHeaders(w)
-		http.Redirect(w, r, pages.UpgradePath, http.StatusSeeOther)
+		p := pages.ParseUpgradeParams(r.URL.Query())
+		http.Redirect(w, r, pages.UpgradeParams{Lang: p.Lang, From: p.From}.URL(), http.StatusSeeOther)
 	})
 }
 
@@ -170,6 +174,9 @@ func (h *UpgradeHandler) page(w http.ResponseWriter, r *http.Request) {
 		v.Email = me.Email
 		v.AccountName = firstNonEmpty(me.DisplayName, me.TenantSlug, me.TenantID)
 		v.ManagesBilling = me.Can("billing.manage")
+		// The account this request selected, which the page names and
+		// each Buy posts back, so a Buy is only ever for this account.
+		v.AccountID = apiclient.TenantFrom(r.Context())
 	}
 	if oErr != nil {
 		h.logger.WarnContext(r.Context(), "upgrade: offering read failed", slog.String("err", oErr.Error()))
@@ -233,6 +240,14 @@ func (h *UpgradeHandler) buy(w http.ResponseWriter, r *http.Request) {
 		}
 		http.Redirect(w, r, p.URL(), http.StatusSeeOther)
 	}
+	// The Buy is for the account the page showed: the one this request has
+	// selected now. Another (switched to in another tab, or chosen when the
+	// shown one's membership ended), or none, buys nothing and asks KIFF
+	// nothing; the page, drawn again, shows which account it is.
+	if shown, selected := strings.TrimSpace(r.PostFormValue("tenant")), apiclient.TenantFrom(r.Context()); shown == "" || selected == "" || shown != selected {
+		http.Redirect(w, r, keep.URL(), http.StatusSeeOther)
+		return
+	}
 	if h.api == nil {
 		back("plan", true)
 		return
@@ -260,9 +275,9 @@ func (h *UpgradeHandler) buy(w http.ResponseWriter, r *http.Request) {
 	}
 	var dest string
 	if item.Kind == "pack" {
-		dest, err = h.api.PackCheckoutBearer(r.Context(), bearer, item.ID, "")
+		dest, err = h.api.UpgradePackCheckoutBearer(r.Context(), bearer, item.ID)
 	} else {
-		dest, err = h.api.CheckoutBearer(r.Context(), bearer, item.ID)
+		dest, err = h.api.UpgradeCheckoutBearer(r.Context(), bearer, item.ID)
 	}
 	switch {
 	case err == nil && stripePage(dest):

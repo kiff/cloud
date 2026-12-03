@@ -188,12 +188,14 @@ templ upgradePlanCards(v UpgradeView) {
 	}
 }
 
-// upgradeBuyForm is one Buy: a POST of the offering id, with the page's
-// language and app kept for coming back. main draws it as the page's main
-// button.
+// upgradeBuyForm is one Buy: a POST of the offering id and the account the
+// page shows, with the page's language and app kept for coming back (in the
+// address too, for a Buy that has to sign in first). main draws it as the
+// page's main button.
 templ upgradeBuyForm(v UpgradeView, it apiclient.OfferingItem, main bool) {
-	<form method="post" action={ templ.SafeURL(UpgradeBuyPath) } class="up-buy">
+	<form method="post" action={ templ.SafeURL(v.Params.BuyURL()) } class="up-buy">
 		<input type="hidden" name="item" value={ it.ID }/>
+		<input type="hidden" name="tenant" value={ v.AccountID }/>
 		if v.Params.Lang != "" {
 			<input type="hidden" name="lang" value={ v.Params.Lang }/>
 		}

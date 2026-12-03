@@ -235,16 +235,31 @@ var ErrAlreadySubscribed = errors.New("apiclient: the account already has a plan
 // with KIFF.
 var ErrNoCheckout = errors.New("apiclient: no checkout for this account")
 
+// CheckoutFromUpgrade is the checkout body's "from" for a checkout
+// /upgrade's Buy starts: KIFF then has Stripe send the browser back to
+// /upgrade. Every other checkout returns to Settings.
+const CheckoutFromUpgrade = "upgrade"
+
 // CheckoutBearer opens the v1 checkout (POST /v1/me/billing/checkout)
 // for plan ("solo" or "team") and returns Stripe's URL.
 func (c *Client) CheckoutBearer(ctx context.Context, bearer, plan string) (string, error) {
+	return c.planCheckout(ctx, bearer, map[string]string{"plan": plan})
+}
+
+// UpgradeCheckoutBearer is CheckoutBearer for /upgrade's Buy: the
+// checkout returns to /upgrade.
+func (c *Client) UpgradeCheckoutBearer(ctx context.Context, bearer, plan string) (string, error) {
+	return c.planCheckout(ctx, bearer, map[string]string{"plan": plan, "from": CheckoutFromUpgrade})
+}
+
+func (c *Client) planCheckout(ctx context.Context, bearer string, payload map[string]string) (string, error) {
 	if c == nil {
 		return "", errors.New("apiclient: nil client")
 	}
 	if strings.TrimSpace(bearer) == "" {
 		return "", errors.New("apiclient: empty bearer")
 	}
-	body, _ := json.Marshal(map[string]string{"plan": plan})
+	body, _ := json.Marshal(payload)
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.baseURL+"/v1/me/billing/checkout", bytes.NewReader(body))
 	if err != nil {
 		return "", fmt.Errorf("apiclient: build checkout request: %w", err)
@@ -286,10 +301,20 @@ var ErrBilledByApple = errors.New("apiclient: Apple bills the account's plan")
 // /v1/me/billing/checkout {"pack": …}) and returns Stripe's URL. With a
 // member's request id, the pack answers it.
 func (c *Client) PackCheckoutBearer(ctx context.Context, bearer, pack, requestID string) (string, error) {
+	return c.packCheckout(ctx, bearer, map[string]string{"pack": pack, "request_id": requestID})
+}
+
+// UpgradePackCheckoutBearer is PackCheckoutBearer for /upgrade's Buy (no
+// request answered): the checkout returns to /upgrade.
+func (c *Client) UpgradePackCheckoutBearer(ctx context.Context, bearer, pack string) (string, error) {
+	return c.packCheckout(ctx, bearer, map[string]string{"pack": pack, "from": CheckoutFromUpgrade})
+}
+
+func (c *Client) packCheckout(ctx context.Context, bearer string, fields map[string]string) (string, error) {
 	if c == nil {
 		return "", errors.New("apiclient: nil client")
 	}
-	payload, _ := json.Marshal(map[string]string{"pack": pack, "request_id": requestID})
+	payload, _ := json.Marshal(fields)
 	body, err := c.do(ctx, bearer, http.MethodPost, "/v1/me/billing/checkout", bytes.NewReader(payload))
 	switch {
 	case errors.Is(err, ErrConflict), errors.Is(err, ErrForbidden), errors.Is(err, ErrReceiptNotFound):

@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/kiff/cloud/web/internal/auth"
+	"github.com/kiff/cloud/web/internal/pages"
 	"github.com/kiff/cloud/web/internal/session"
 )
 
@@ -335,8 +336,14 @@ func htmlEscape(s string) string {
 // the context.
 // signInNext is where sign-in returns to. A GET keeps its query, so a
 // link such as /cards/new?task=refunds arrives with its form filled in
-// after signing in; anything else returns to the path alone.
+// after signing in; anything else returns to the path alone, except /upgrade's
+// Buy, which returns to /upgrade with the language and app its address
+// kept (as pages.ParseUpgradeParams allows them, and nothing else).
 func signInNext(r *http.Request) string {
+	if r.Method == http.MethodPost && r.URL.Path == pages.UpgradeBuyPath {
+		p := pages.ParseUpgradeParams(r.URL.Query())
+		return pages.UpgradeParams{Lang: p.Lang, From: p.From}.URL()
+	}
 	if r.Method == http.MethodGet && r.URL.RawQuery != "" {
 		return r.URL.Path + "?" + r.URL.RawQuery
 	}

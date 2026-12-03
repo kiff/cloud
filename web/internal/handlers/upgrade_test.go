@@ -2,6 +2,7 @@ package handlers_test
 
 import (
 	"encoding/json"
+	"fmt"
 	"html"
 	"net/http"
 	"net/http/httptest"
@@ -19,10 +20,14 @@ import (
 	"github.com/kiff/cloud/web/internal/words"
 )
 
-// upgradeAPI fakes KIFF's API for /upgrade: GET /v1/me, GET /v1/offering
-// answering one of the offering contracts, and the checkout.
+// upgradeAPI fakes KIFF's API for /upgrade: the person's accounts, GET
+// /v1/me for the selected one, GET /v1/offering answering one of the
+// offering contracts, and the checkout.
 type upgradeAPI struct {
 	mu        sync.Mutex
+	accounts  []string // the person's active accounts; t_1 and t_2 when nil
+	calls     []string // each call's path, but the accounts read
+	tenants   []string // the account each checkout was for
 	offering  string   // a file in testdata/offering
 	caps      []string // the person's capabilities
 	langs     []string // the lang each offering read asked for
@@ -34,10 +39,25 @@ type upgradeAPI struct {
 func (a *upgradeAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
+	if r.URL.Path != "/v1/me/memberships" {
+		a.calls = append(a.calls, r.URL.Path)
+	}
+	names := map[string]string{"t_1": "Ana's tafs", "t_2": "Bo's shop"}
 	switch r.URL.Path {
+	case "/v1/me/memberships":
+		accounts := a.accounts
+		if accounts == nil {
+			accounts = []string{"t_1", "t_2"}
+		}
+		var ms []map[string]string
+		for _, id := range accounts {
+			ms = append(ms, map[string]string{"tenant_id": id, "account": names[id], "role": "owner", "status": "active"})
+		}
+		writeJSONForTest(w, 200, map[string]any{"memberships": ms})
 	case "/v1/me":
-		writeJSONForTest(w, 200, map[string]any{"subject": "owner", "email": "ana@example.com", "tenant_id": "t_1",
-			"tenant_slug": "ana", "tenant_display_name": "Ana's tafs", "capabilities": a.caps})
+		tenant := r.Header.Get(apiclient.TenantHeader)
+		writeJSONForTest(w, 200, map[string]any{"subject": "owner", "email": "ana@example.com", "tenant_id": tenant,
+			"tenant_slug": tenant, "tenant_display_name": names[tenant], "capabilities": a.caps})
 	case "/v1/offering":
 		if r.URL.Query().Get("channel") != "web" {
 			writeJSONForTest(w, 400, map[string]string{"error": "channel"})
@@ -70,6 +90,7 @@ func (a *upgradeAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		var body map[string]string
 		_ = json.NewDecoder(r.Body).Decode(&body)
 		a.checkouts = append(a.checkouts, body)
+		a.tenants = append(a.tenants, r.Header.Get(apiclient.TenantHeader))
 		dest := a.checkout
 		if dest == "" {
 			dest = "https://checkout.stripe.com/c/pay/cs_test_upgrade"
@@ -89,7 +110,8 @@ func (a *upgradeAPI) asked() []map[string]string {
 var managerCaps = []string{"read", "billing.manage"}
 
 // upgradeServer is /upgrade as the server mounts it: the same-origin check,
-// the parameters kept, the session required.
+// the parameters kept, the session required, the account selected. The
+// cookie is a session on t_1; upgradeSession makes others.
 func upgradeServer(t *testing.T, api *upgradeAPI) (http.Handler, *session.Manager, *http.Cookie) {
 	t.Helper()
 	srv := httptest.NewServer(api)
@@ -102,15 +124,29 @@ func upgradeServer(t *testing.T, api *upgradeAPI) (http.Handler, *session.Manage
 	mux := http.NewServeMux()
 	handlers.NewUpgradeHandler(client, mgr, handlers.StaticBearerSource(), nil).Register(mux)
 	outer := http.NewServeMux()
-	gated := handlers.UpgradeQuery(handlers.RequireSession(mgr)(mux))
+	accounts := handlers.NewAccountsHandler(client, mgr, handlers.StaticBearerSource(), nil)
+	gated := handlers.UpgradeQuery(handlers.RequireSession(mgr)(accounts.SelectTenant(mux)))
 	for _, p := range handlers.UpgradeRoutes {
 		outer.Handle(p, gated)
 	}
+	return handlers.SameOriginOnly(outer), mgr, upgradeSession(t, mgr, "t_1")
+}
+
+// upgradeSession is a session cookie with tenant selected.
+func upgradeSession(t *testing.T, mgr *session.Manager, tenant string) *http.Cookie {
+	t.Helper()
 	signed := httptest.NewRecorder()
-	if err := mgr.Issue(signed, session.Session{Subject: "owner", Bearer: "person-bearer", ExpiresAt: time.Now().Add(time.Hour)}); err != nil {
+	if err := mgr.Issue(signed, session.Session{Subject: "owner", Bearer: "person-bearer", Tenant: tenant, ExpiresAt: time.Now().Add(time.Hour)}); err != nil {
 		t.Fatal(err)
 	}
-	return handlers.SameOriginOnly(outer), mgr, signed.Result().Cookies()[0]
+	return signed.Result().Cookies()[0]
+}
+
+// called is the API calls made since n were.
+func (a *upgradeAPI) called(n int) []string {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return append([]string(nil), a.calls[n:]...)
 }
 
 func upgradeGet(h http.Handler, target string, cookies ...*http.Cookie) *httptest.ResponseRecorder {
@@ -123,8 +159,26 @@ func upgradeGet(h http.Handler, target string, cookies ...*http.Cookie) *httptes
 	return rr
 }
 
+// upgradePost posts a Buy, for t_1 unless form names an account.
 func upgradePost(h http.Handler, form url.Values, site string, cookies ...*http.Cookie) *httptest.ResponseRecorder {
-	req := httptest.NewRequest(http.MethodPost, "http://app.kiff.dev/upgrade/buy", strings.NewReader(form.Encode()))
+	if _, ok := form["tenant"]; !ok {
+		form = cloneValues(form)
+		form.Set("tenant", "t_1")
+	}
+	return upgradePostTo(h, "/upgrade/buy", form, site, cookies...)
+}
+
+func cloneValues(v url.Values) url.Values {
+	out := url.Values{}
+	for k, vs := range v {
+		out[k] = append([]string(nil), vs...)
+	}
+	return out
+}
+
+// upgradePostTo posts form, as it is, to target.
+func upgradePostTo(h http.Handler, target string, form url.Values, site string, cookies ...*http.Cookie) *httptest.ResponseRecorder {
+	req := httptest.NewRequest(http.MethodPost, "http://app.kiff.dev"+target, strings.NewReader(form.Encode()))
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	if site != "" {
 		req.Header.Set("Sec-Fetch-Site", site)
@@ -153,11 +207,28 @@ func TestUpgradeSignedOutSignsInAndComesBackWithItsParams(t *testing.T) {
 	if want := "/sign-in?next=" + url.QueryEscape("/upgrade"); rr.Header().Get("Location") != want {
 		t.Fatalf("signed out, nothing allowed: %q, want %q", rr.Header().Get("Location"), want)
 	}
-	// A Buy posted while signed out signs in and comes back to its
-	// address, whose GET goes to the page and buys nothing.
-	rr = upgradePost(h, url.Values{"item": {"solo"}}, "same-origin")
-	if rr.Code != http.StatusFound || rr.Header().Get("Location") != "/sign-in?next="+url.QueryEscape("/upgrade/buy") {
-		t.Fatalf("signed-out buy: %d %q", rr.Code, rr.Header().Get("Location"))
+	// A Buy posted while signed out signs in and comes back to the page,
+	// with the language and app its address kept, cleaned as the page's
+	// own parameters are, and nothing else: never the Buy, the item, or
+	// another address.
+	for target, want := range map[string]string{
+		"/upgrade/buy":                      "/upgrade",
+		"/upgrade/buy?from=windows&lang=de": "/upgrade?from=windows&lang=de",
+		"/upgrade/buy?lang=de&from=windows&plan=solo&pack=credits-500&paid=plan&item=solo&next=https%3A%2F%2Fevil.example&tenant=t_2": "/upgrade?from=windows&lang=de",
+		"/upgrade/buy?lang=xx&from=%2F%2Fevil.example&next=%2F%2Fevil.example":                                                        "/upgrade",
+	} {
+		rr = upgradePostTo(h, target, url.Values{"item": {"solo"}, "tenant": {"t_1"}, "lang": {"fr"}}, "same-origin")
+		if rr.Code != http.StatusFound || rr.Header().Get("Location") != "/sign-in?next="+url.QueryEscape(want) {
+			t.Errorf("signed-out buy at %s: %d %q, want next=%s", target, rr.Code, rr.Header().Get("Location"), want)
+		}
+	}
+	// Signed in again, the Buy's address opened with GET goes to the page
+	// with the same, and buys nothing.
+	api := &upgradeAPI{offering: "kiff-offering-web-no-plan.json", caps: managerCaps}
+	h, _, cookie := upgradeServer(t, api)
+	rr = upgradeGet(h, "/upgrade/buy?from=windows&lang=de&item=solo&plan=solo&next=%2F%2Fevil.example", cookie)
+	if rr.Code != http.StatusSeeOther || rr.Header().Get("Location") != "/upgrade?from=windows&lang=de" || len(api.asked()) != 0 {
+		t.Fatalf("GET of the Buy's address: %d %q %v", rr.Code, rr.Header().Get("Location"), api.asked())
 	}
 }
 
@@ -418,6 +489,8 @@ func TestUpgradeBuyRefusedGoesBack(t *testing.T) {
 			var c struct{ Answer json.RawMessage }
 			_ = json.Unmarshal(b, &c)
 			_, _ = w.Write(c.Answer)
+		case "/v1/me/memberships":
+			writeJSONForTest(w, 200, map[string]any{"memberships": []map[string]string{{"tenant_id": "t_1", "role": "viewer", "status": "active"}}})
 		case "/v1/me/billing/checkout":
 			writeJSONForTest(w, 403, map[string]string{"error": "choosing the plan is the account's billing admin's"})
 		}
@@ -427,9 +500,9 @@ func TestUpgradeBuyRefusedGoesBack(t *testing.T) {
 	mgr := newTestSessionManager(t)
 	mux := http.NewServeMux()
 	handlers.NewUpgradeHandler(client, mgr, handlers.StaticBearerSource(), nil).Register(mux)
-	h := handlers.RequireSession(mgr)(mux)
+	h := handlers.RequireSession(mgr)(handlers.NewAccountsHandler(client, mgr, handlers.StaticBearerSource(), nil).SelectTenant(mux))
 	signed := httptest.NewRecorder()
-	_ = mgr.Issue(signed, session.Session{Subject: "viewer", Bearer: "b", ExpiresAt: time.Now().Add(time.Hour)})
+	_ = mgr.Issue(signed, session.Session{Subject: "viewer", Bearer: "b", Tenant: "t_1", ExpiresAt: time.Now().Add(time.Hour)})
 	rr := upgradePost(h, url.Values{"item": {"solo"}, "lang": {"fr"}}, "same-origin", signed.Result().Cookies()[0])
 	if rr.Code != http.StatusSeeOther || rr.Header().Get("Location") != "/upgrade?lang=fr&plan=solo" {
 		t.Fatalf("refused: %d %q", rr.Code, rr.Header().Get("Location"))
@@ -599,8 +672,8 @@ func TestUpgradeBuyGoesOnlyToStripeCheckout(t *testing.T) {
 		"https://evil.example/checkout.stripe.com",
 		"https://checkout.stripe.com:8443/c/pay/cs_test_a",
 		"https://checkout.stripe.com:443/c/pay/cs_test_a",
-		"https://user@checkout.stripe.com/c/pay/cs_test_a",
-		"https://user:pw@checkout.stripe.com/c/pay/cs_test_a",
+		(&url.URL{Scheme: "https", User: url.User("x"), Host: "checkout.stripe.com", Path: "/c/pay/cs_test_a"}).String(),
+		(&url.URL{Scheme: "https", User: url.UserPassword("x", "y"), Host: "checkout.stripe.com", Path: "/c/pay/cs_test_a"}).String(),
 		"http://checkout.stripe.com/c/pay/cs_test_a",
 		"//checkout.stripe.com/c/pay/cs_test_a",
 		"/c/pay/cs_test_a",
@@ -622,5 +695,89 @@ func TestUpgradeBuyGoesOnlyToStripeCheckout(t *testing.T) {
 		if !strings.Contains(body, html.EscapeString(words.UpgradeIn("en").CheckoutFailed)) {
 			t.Errorf("%s: no checkout-failed line", dest)
 		}
+	}
+}
+
+// A Buy is for the account the page showed: the page posts it, and a Buy
+// whose account isn't the request's selected one (switched to another in
+// another tab, or the shown one's membership gone), or that names none,
+// goes back to the page with no checkout, no mark and no call to KIFF.
+func TestUpgradeBuyIsForTheAccountShown(t *testing.T) {
+	api := &upgradeAPI{offering: "kiff-offering-web-no-plan.json", caps: managerCaps}
+	h, mgr, cookie := upgradeServer(t, api)
+	body := upgradeGet(h, "/upgrade?lang=de&from=windows", cookie).Body.String()
+	if !strings.Contains(body, `<input type="hidden" name="tenant" value="t_1">`) || !strings.Contains(body, `action="/upgrade/buy?from=windows&amp;lang=de"`) {
+		t.Fatalf("the Buy doesn't post the account shown:\n%s", body)
+	}
+	if !strings.Contains(body, html.EscapeString("Ana's tafs")) {
+		t.Fatal("the page doesn't name the account")
+	}
+
+	refused := func(name string, form url.Values, cookies ...*http.Cookie) {
+		t.Helper()
+		n := len(api.called(0))
+		rr := upgradePostTo(h, "/upgrade/buy", form, "same-origin", cookies...)
+		if rr.Code != http.StatusSeeOther || rr.Header().Get("Location") != "/upgrade?from=windows&lang=de" {
+			t.Errorf("%s: %d %q, want back to the page", name, rr.Code, rr.Header().Get("Location"))
+		}
+		for _, c := range rr.Result().Cookies() {
+			if c.Name == "kiff_upgrade" {
+				t.Errorf("%s: marked as gone to pay", name)
+			}
+		}
+		if calls := api.called(n); len(calls) != 0 {
+			t.Errorf("%s: asked KIFF %v", name, calls)
+		}
+	}
+	buy := func(tenant ...string) url.Values {
+		f := url.Values{"item": {"solo_plus"}, "lang": {"de"}, "from": {"windows"}}
+		if len(tenant) > 0 {
+			f["tenant"] = tenant
+		}
+		return f
+	}
+	// Switched to t_2 in another tab, then the Buy pressed on t_1's page.
+	refused("switched account", buy("t_1"), upgradeSession(t, mgr, "t_2"))
+	// t_1's membership ended: the request selects t_2.
+	api.mu.Lock()
+	api.accounts = []string{"t_2"}
+	api.mu.Unlock()
+	refused("membership gone", buy("t_1"), cookie)
+	api.mu.Lock()
+	api.accounts = nil
+	api.mu.Unlock()
+	refused("another account", buy("t_2"), cookie)
+	refused("no account", buy(), cookie)
+	refused("an empty account", buy(""), cookie)
+	refused("a blank account", buy("  "), cookie)
+	if got := api.asked(); len(got) != 0 {
+		t.Fatalf("checkouts: %v", got)
+	}
+
+	// The account shown, still selected: the checkout, for it, marked as
+	// /upgrade's so Stripe comes back here.
+	rr := upgradePostTo(h, "/upgrade/buy", buy("t_1"), "same-origin", cookie)
+	if rr.Code != http.StatusSeeOther || !strings.HasPrefix(rr.Header().Get("Location"), "https://checkout.stripe.com/") {
+		t.Fatalf("buy: %d %q", rr.Code, rr.Header().Get("Location"))
+	}
+	markFrom(t, rr)
+	api.mu.Lock()
+	defer api.mu.Unlock()
+	if len(api.checkouts) != 1 || api.tenants[0] != "t_1" ||
+		fmt.Sprint(api.checkouts[0]) != fmt.Sprint(map[string]string{"plan": "solo_plus", "from": "upgrade"}) {
+		t.Fatalf("checkout: %v for %v", api.checkouts, api.tenants)
+	}
+}
+
+// /upgrade's pack checkout carries /upgrade's flag, and nothing else: no
+// request answered, no address.
+func TestUpgradeBuyPackSaysItIsUpgrades(t *testing.T) {
+	api := &upgradeAPI{offering: "kiff-offering-web.json", caps: managerCaps}
+	h, _, cookie := upgradeServer(t, api)
+	if rr := upgradePost(h, url.Values{"item": {"credits-1500"}}, "same-origin", cookie); rr.Code != http.StatusSeeOther {
+		t.Fatalf("pack: %d", rr.Code)
+	}
+	if got := api.asked(); len(got) != 1 || fmt.Sprint(got[0]) != fmt.Sprint(map[string]string{"pack": "credits-1500", "from": "upgrade"}) {
+		t.Fatalf("pack checkout: %v", got)
 	}
 }
