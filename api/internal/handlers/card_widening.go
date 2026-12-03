@@ -2,9 +2,14 @@ package handlers
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"net/http"
+	"strings"
 
 	"github.com/kiff/cloud/api/internal/auth"
+	"github.com/kiff/cloud/api/internal/cardwords"
+	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/words"
 )
@@ -23,6 +28,9 @@ import (
 type cardWidening struct {
 	Card string `json:"card"`
 	mandate.Widening
+	// inForce and next are the Card in force and the Card it becomes, for
+	// a change to one; inForce is nil for a new Card. Not sent.
+	inForce, next *mandate.Mandate
 }
 
 // widensInForce says how cards widen the Cards in force they revise, each
@@ -34,7 +42,194 @@ func (h *MandatesHandler) widensInForce(r *http.Request, tenantID string, cards 
 	if err != nil {
 		return nil, err
 	}
+	if ws, err = h.limitWords(r, tenantID, ws); err != nil {
+		return nil, err
+	}
 	return widenWords(replyLanguage(r), h.categoryWords(r, tenantID, ws)), nil
+}
+
+// limitWords says each limit line of a change (a total's, a per-call
+// limit's) with the Card's own words for the limits it's about, as the
+// Card's lines say them (cardwords): "Raises a limit: €300 in total a day
+// → €500 in total a day", never mandate's "sum(amount_cents) … from 30000
+// to 50000". An amount is in the unit the Card's tools declare for it, a
+// count is calls, a per-item total says for each item, a tool is its title.
+// A figure the change replaces reads in the units of the Card in force, a
+// new figure in the new Card's. The reader's language when KIFF has the
+// line in it, else English, whole. A line it can't say that way (a window
+// KIFF has no words for, a Card with no domain or one since deleted) keeps
+// mandate's. When a
+// Card's tools can't be read, it says no line at all: an amount without
+// its unit would read a hundred times what it is.
+func (h *MandatesHandler) limitWords(r *http.Request, tenantID string, ws []cardWidening) ([]cardWidening, error) {
+	limits := false
+	for _, w := range ws {
+		limits = limits || w.Kind == "aggregate" || w.Kind == "per_action"
+	}
+	if !limits {
+		return ws, nil
+	}
+	lang := replyLanguage(r)
+	if _, ok := words.WideningIn(words.Lang(lang), words.LimitRemoved, []any{""}); !ok {
+		lang = string(words.EN)
+	}
+	wd := wordsIn(lang)
+	titles := h.toolTitles(r, tenantID)
+	actionsByDomain := map[string][]domain.ActionSpec{}
+	unitsOf := func(c *mandate.Mandate) (map[string]domain.ParameterSpec, error) {
+		if c == nil {
+			return nil, nil
+		}
+		sel := cardDomain(*c)
+		if sel == "" {
+			return nil, nil
+		}
+		actions, seen := actionsByDomain[sel]
+		if !seen {
+			var err error
+			actions, _, err = h.actionsFor(r, tenantID, sel)
+			if errors.Is(err, domain.ErrDomainNotFound) {
+				// A domain since deleted: its tools declare nothing, and
+				// the line stays mandate's.
+				return nil, nil
+			}
+			if err != nil {
+				return nil, err
+			}
+			actionsByDomain[sel] = actions
+		}
+		return cardUnits(actions, *c), nil
+	}
+	for i, w := range ws {
+		if w.Kind != "aggregate" && w.Kind != "per_action" {
+			continue
+		}
+		was, err := unitsOf(w.inForce)
+		if err != nil {
+			return nil, err
+		}
+		now, err := unitsOf(w.next)
+		if err != nil {
+			return nil, err
+		}
+		if was == nil || now == nil {
+			continue
+		}
+		format, args, ok := limitLine(w, was, now, titles, wd)
+		if !ok {
+			continue
+		}
+		line := fmt.Sprintf(format, args...)
+		if lang != string(words.EN) {
+			if s, ok := words.WideningIn(words.Lang(lang), format, args); ok {
+				line = s
+			}
+		}
+		ws[i].Words = line
+	}
+	return ws, nil
+}
+
+// limitLine is a limit line's format and its arguments in the Card's own
+// words, a figure the change replaces in the in-force Card's units (was),
+// a new one in the new Card's (now); false for a line that isn't one, or
+// one it can't say.
+func limitLine(w cardWidening, was, now map[string]domain.ParameterSpec, titles map[string]string, wd *words.Words) (string, []any, bool) {
+	switch w.Kind {
+	case "per_action":
+		switch w.Format {
+		case "Removes the limit of %d on %s for each %s":
+			if len(w.Args) != 3 {
+				return "", nil, false
+			}
+			limit, ok1 := w.Args[0].(int64)
+			q, ok2 := w.Args[1].(string)
+			action, ok3 := w.Args[2].(string)
+			if !ok1 || !ok2 || !ok3 || q == "" || action == "" {
+				return "", nil, false
+			}
+			return words.ActionLimitRemoved, []any{cardwords.Name(action, titles[action]), wd.UpToEach(limitAmount(q, limit, was, wd))}, true
+		case "Raises the limit on %s for each %s from %d to %d":
+			if len(w.Args) != 4 {
+				return "", nil, false
+			}
+			q, ok1 := w.Args[0].(string)
+			action, ok2 := w.Args[1].(string)
+			from, ok3 := w.Args[2].(int64)
+			to, ok4 := w.Args[3].(int64)
+			if !ok1 || !ok2 || !ok3 || !ok4 || q == "" || action == "" {
+				return "", nil, false
+			}
+			return words.ActionLimitRaised, []any{cardwords.Name(action, titles[action]), wd.UpToEach(limitAmount(q, from, was, wd)),
+				wd.UpToEach(limitAmount(q, to, now, wd))}, true
+		}
+	case "aggregate":
+		if w.Total == nil {
+			return "", nil, false
+		}
+		a := *w.Total
+		before, ok := totalWords(a, was, wd)
+		if !ok {
+			return "", nil, false
+		}
+		switch w.Format {
+		case "Removes the limit of %d on %s %s":
+			return words.LimitRemoved, []any{before}, true
+		case "Removes KIFF's safety ceiling of %d on %s %s":
+			return words.CeilingRemoved, []any{before}, true
+		case "Makes the limit of %d on %s %s KIFF's safety ceiling":
+			return words.LimitToCeiling, []any{before}, true
+		case "Makes KIFF's safety ceiling of %d on %s %s your own limit":
+			return words.CeilingToOwn, []any{before}, true
+		}
+		if w.Next == nil {
+			return "", nil, false
+		}
+		next := a
+		switch w.Format {
+		case "Raises the limit on %s %s from %d to %d":
+			next.Limit = w.Next.Limit
+			after, ok := totalWords(next, now, wd)
+			return words.LimitRaised, []any{before, after}, ok
+		case "Makes the limit on %s reset %s instead of %s":
+			next.Window = w.Next.Window
+			after, ok := totalWords(next, now, wd)
+			return words.LimitPeriod, []any{before, after}, ok
+		}
+	}
+	return "", nil, false
+}
+
+// totalWords is a total as the Card's line says it, without what happens
+// past it: "€300 in total a day", "20 calls a day for each invoice". KIFF's
+// ceiling reads as the calls it counts. false for a window KIFF has no
+// words for.
+func totalWords(a mandate.Aggregate, units map[string]domain.ParameterSpec, wd *words.Words) (string, bool) {
+	window := string(a.Window)
+	if !cardwords.KnownWindow(window) {
+		return "", false
+	}
+	q := fmt.Sprint(a.Quantity)
+	out := wd.CallCount(a.Limit) + " " + wd.WindowCount[window]
+	if cardwords.IsSum(q) {
+		out = limitAmount(q, a.Limit, units, wd) + " " + wd.WindowAmount[window]
+	}
+	if a.Quantity.Per != "" {
+		out += " " + cardwords.EachItem(a.Quantity.Per, wd)
+	}
+	return out, true
+}
+
+// limitAmount is a limit's figure as the Card's line says it: an amount
+// in the unit the Card's tools declare for its parameter, or a bare number
+// that says it has no currency; a count's figure, grouped.
+func limitAmount(q string, n int64, units map[string]domain.ParameterSpec, wd *words.Words) string {
+	if !cardwords.IsSum(q) {
+		return wd.Count(n)
+	}
+	param := strings.TrimSuffix(strings.TrimPrefix(strings.ToLower(q), "sum("), ")")
+	p := units[param]
+	return cardwords.Money(n, p.Unit, p.Scale, wd)
 }
 
 // widenWords says each widening in the reader's language (words.WideningIn),
@@ -138,8 +333,9 @@ func (h *MandatesHandler) widensInForceOf(ctx context.Context, tenantID string, 
 			}
 			continue
 		}
-		for _, w := range mandate.Widens(&cur, mandate.AsIssuedOver(c, &cur)) {
-			out = append(out, cardWidening{Card: c.ID, Widening: w})
+		next := mandate.AsIssuedOver(c, &cur)
+		for _, w := range mandate.Widens(&cur, next) {
+			out = append(out, cardWidening{Card: c.ID, Widening: w, inForce: &cur, next: &next})
 		}
 	}
 	return out, nil

@@ -29,6 +29,9 @@ type tafsScreen struct {
 	Stickers []string
 }
 
+// tafsLines is a heading and the line under it.
+type tafsLines struct{ Big, Small string }
+
 // tafsCard is the example Card and the approval it asks for, on screen 5.
 type tafsCard struct {
 	// Label names the Card and the approval for a screen reader.
@@ -78,9 +81,13 @@ type tafsWords struct {
 	// models. Stickers: the top-up tag's two lines (the second takes the
 	// smallest pack's price), then heavy use's two.
 	Price tafsScreen
-	// 9: the app. Stickers: Google Play's kicker, the App Store's line, the
-	// GitHub line, and the line to every computer's download (/tafs/download).
+	// 9: the app. Stickers: the GitHub line, and the line to every computer's
+	// download (/tafs/download). The phones' lines are /tafs/download's own.
 	Get tafsScreen
+	// GetSoon is Get's heading and line while the App Store listing isn't
+	// live (OfferLinks.AppStoreLive off): Google Play now, the App Store
+	// coming, in /tafs/download's own words for it.
+	GetSoon tafsLines
 
 	// The footer: its line, its three column heads, and the links.
 	// TafsPrivacy and TafsTerms name tafs's own documents.
@@ -123,6 +130,15 @@ type tafsGoogle struct {
 
 // lang is the language's code: "en", "de", ...
 func (w tafsWords) lang() string { return w.Cost.Lang }
+
+// download is /tafs/download's words in the page's language, for the phone
+// stores' lines /tafs shares with it; English where that page has none.
+func (w tafsWords) download() downloadWords {
+	if d, ok := downloadByLang[w.lang()]; ok {
+		return d
+	}
+	return downloadEN
+}
 
 // inEnglish marks a link to a page only in English, on a translated page.
 func (w tafsWords) inEnglish() string {

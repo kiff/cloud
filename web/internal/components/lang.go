@@ -113,16 +113,16 @@ func HTMLAttrs(ctx context.Context) templ.Attributes {
 var PageLanguages = append(append([]string{}, SiteLanguages...), "ko", "ja", "et", "lv", "lt", "el", "cs", "sk", "sl", "hu", "ro", "bg", "hr", "tr", "id", "vi", "th", "zh", "ar", "sr", "sq", "ka", "hy", "az", "bn", "he", "ca", "mk", "mn", "ne", "km", "lo", "si", "ta", "tg", "tk", "hi", "ur", "dv", "dz", "pt-br")
 
 // TranslatedPages are the public pages that exist in every site
-// language: /tafs, where to get it (/tafs/download), tafs on a watch
-// (/tafs/watch), how to reach a person (/support), tafs's own privacy policy
-// and terms, and the pages the apps
+// language: /tafs, where to get it (/tafs/download), what it costs
+// (/tafs/pricing), tafs on a watch (/tafs/watch), how to reach a person
+// (/support), tafs's own privacy policy and terms, and the pages the apps
 // and those pages send a tafs user to. Everything else on the site
-// (developer docs, the blog, pricing, the SLA, the whitepaper, the
-// dashboard) is English only.
+// (developer docs, the blog, the SLA, the whitepaper, the dashboard) is
+// English only.
 var TranslatedPages = []string{
 	"/tafs", "/privacy", "/terms", "/acceptable-use", "/cookies",
 	"/security", "/subprocessors", "/legal/dpa", "/support", "/tafs/download",
-	"/tafs/watch", "/tafs/privacy", "/tafs/terms",
+	"/tafs/pricing", "/tafs/watch", "/tafs/privacy", "/tafs/terms",
 }
 
 // languageNames is each language's name in itself, for the language row.
@@ -302,9 +302,9 @@ func PageAlternates(ctx context.Context) []Alternate {
 
 // HasNoNotice reports a translated page that is no legal text, so it
 // carries no notice that the English version governs: the product's page,
-// where to get it, and tafs on a watch.
+// where to get it, what it costs, and tafs on a watch.
 func HasNoNotice(page string) bool {
-	return page == "/tafs" || page == "/tafs/download" || page == "/tafs/watch"
+	return page == "/tafs" || page == "/tafs/download" || page == "/tafs/pricing" || page == "/tafs/watch"
 }
 
 // TranslationServed reports whether a translated page is served in a
@@ -440,13 +440,3 @@ var inEnglish = map[string]string{
 // InEnglish is the marker a translated page puts after a link to an
 // English-only page.
 func InEnglish(lang string) string { return inEnglish[lang] }
-
-// chromeLang marks the site's own navigation and footer as English on a
-// translated page: they link to the English site, and a screen reader
-// should read them as English.
-func chromeLang(ctx context.Context) templ.Attributes {
-	if PageLanguage(ctx) == "en" {
-		return templ.Attributes{}
-	}
-	return templ.Attributes{"lang": "en"}
-}

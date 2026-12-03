@@ -71,7 +71,7 @@ func TestSitemapListsPublicPagesOnly(t *testing.T) {
 		seen[u.Loc] = true
 	}
 	for _, want := range []string{
-		"https://kiff.dev/", "https://kiff.dev/docs/ai-act", "https://kiff.dev/pricing",
+		"https://kiff.dev/", "https://kiff.dev/docs/ai-act", "https://kiff.dev/tafs/pricing",
 		"https://kiff.dev/docs/quickstart", "https://kiff.dev/docs/kiff-cards",
 	} {
 		if !seen[want] {

@@ -45,7 +45,7 @@ func TestLanding(t *testing.T) {
 
 		// One call to action: the sample walkthrough, before any sign-in.
 		`href="/tafs/download" class="k-btn k-btn-primary">Download`, `href="/delegate"`,
-		`href="/pricing"`,
+		`href="/tafs/pricing"`,
 
 		// The footer says it in one line.
 		`<p class="site-footer-tagline">Limits for AI agents, set by people.</p>`,
@@ -155,7 +155,7 @@ func TestLandingExampleQueryStillWorks(t *testing.T) {
 }
 
 // TestOpenBetaRetired: the open beta ended on 26 Oct, and the trial with
-// credits (pricing phase 2): an account pays from its first day (/pricing).
+// credits (pricing phase 2): an account pays from its first day (/tafs/pricing).
 // No page, header or footer says it's in open beta, free to try, or starts
 // with a trial.
 func TestOpenBetaRetired(t *testing.T) {

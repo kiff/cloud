@@ -27,6 +27,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -268,15 +269,67 @@ type Subscription struct {
 		OfferPhase *struct {
 			FreeTrial *struct{} `json:"freeTrial"`
 		} `json:"offerPhase"`
+		// DeferredItemReplacement is the product this item is replaced by when its period ends: a plan change made
+		// with ReplacementMode.DEFERRED (a downgrade).
+		DeferredItemReplacement *struct {
+			ProductID string `json:"productId"`
+		} `json:"deferredItemReplacement"`
 	} `json:"lineItems"`
 }
 
-// Product is the subscription's product (its first line item's).
-func (s Subscription) Product() string {
-	if len(s.LineItems) == 0 {
-		return ""
+// current is the index of the line item the subscription entitles now: the one whose period ends last, or the first
+// when none has an end. A deferred plan change (ReplacementMode.DEFERRED) is issued as a new purchase with two items:
+// the old product, renewal off, ending with the period already paid for, and the new one with no expiry until it
+// starts at that end. From the renewal on, the new one's period is the one that ends last. -1 with no line item.
+func (s Subscription) current() int {
+	at := -1
+	for i, li := range s.LineItems {
+		if at < 0 || li.ExpiryTime.After(s.LineItems[at].ExpiryTime) {
+			at = i
+		}
 	}
-	return s.LineItems[0].ProductID
+	return at
+}
+
+// Product is the product the subscription entitles now (current).
+func (s Subscription) Product() string {
+	if i := s.current(); i >= 0 {
+		return s.LineItems[i].ProductID
+	}
+	return ""
+}
+
+// Lists reports whether product is one of the subscription's line items: the one it entitles now, or the one a
+// deferred plan change starts at the end of the period.
+func (s Subscription) Lists(product string) bool {
+	for _, li := range s.LineItems {
+		if li.ProductID == product {
+			return true
+		}
+	}
+	return false
+}
+
+// products are its line items' products, each once, the one it entitles now first.
+func (s Subscription) products() []string {
+	var out []string
+	if p := s.Product(); p != "" {
+		out = append(out, p)
+	}
+	for _, li := range s.LineItems {
+		if li.ProductID != "" && !slices.Contains(out, li.ProductID) {
+			out = append(out, li.ProductID)
+		}
+	}
+	return out
+}
+
+// DeferredTo is the product a deferred plan change replaces the current one with when its period ends; "" with none.
+func (s Subscription) DeferredTo() string {
+	if i := s.current(); i >= 0 && s.LineItems[i].DeferredItemReplacement != nil {
+		return s.LineItems[i].DeferredItemReplacement.ProductID
+	}
+	return ""
 }
 
 // Expires is when its current period ends.
@@ -292,7 +345,8 @@ func (s Subscription) Expires() time.Time {
 
 // FreeTrial reports that the current period is the free trial.
 func (s Subscription) FreeTrial() bool {
-	return len(s.LineItems) > 0 && s.LineItems[0].OfferPhase != nil && s.LineItems[0].OfferPhase.FreeTrial != nil
+	i := s.current()
+	return i >= 0 && s.LineItems[i].OfferPhase != nil && s.LineItems[i].OfferPhase.FreeTrial != nil
 }
 
 // Subscription reads a subscription purchase (purchases.subscriptionsv2.get).

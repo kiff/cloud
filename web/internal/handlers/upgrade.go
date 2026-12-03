@@ -268,8 +268,9 @@ func (h *UpgradeHandler) buy(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	item, ok := offering.Item(id)
-	if !ok || !item.Buy || (item.Kind != "plan" && item.Kind != "pack") {
-		// Not for sale to this account now: the page says why.
+	if !ok || !offering.Buyable(item) {
+		// Not for sale to this account here now (the page draws no Buy for
+		// it): the page says why.
 		back(item.Kind, false)
 		return
 	}

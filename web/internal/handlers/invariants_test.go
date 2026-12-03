@@ -63,7 +63,7 @@ func TestInvariantsPage(t *testing.T) {
 		// The bound is the reason the page is credible at all.
 		"a system with no failing tests is not a system with no",
 		"the conformance tests passed the entire",
-		`href="/pricing"`,
+		`href="/tafs/pricing#company"`,
 
 		// The repository is private, so the citations cannot be
 		// checked by a reader. The page has to say that itself

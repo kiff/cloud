@@ -448,6 +448,11 @@ var RuntimeKeyRules = map[string]KeyScope{
 	// operation. The handler never accepts an agent's effect assertion.
 	"POST /v1/me/card-effects/{proposal}/reconcile": AgentKeyOnly,
 	"POST /v1/me/card-effects/{proposal}/surcharge": AgentKeyOnly,
+	// How one of the agent's own pays ended (sending, done, refused,
+	// unknown), whether the owner was asked, and whether its money is
+	// captured or authorized: no amount, no shop. The handler answers
+	// another agent's or account's pay as none.
+	"GET /v1/me/pays/{proposal}": AgentKeyOnly,
 
 	// Acting: decisions, events, and the entities a runtime works on.
 	"POST /v1/proposals/decide": AnyRuntimeKey,
@@ -851,7 +856,6 @@ var DefaultRules = map[string]membership.Capability{
 	"POST /v1/oauth/deny":    membership.CapPersonal,
 	// Signing in inside the tafs apps: the person's own session.
 	"POST /v1/auth/app/approve": membership.CapPersonal,
-	"POST /v1/auth/app/deny":    membership.CapPersonal,
 	// Signing in with a code sent by email: the person's own setting.
 	"GET /v1/me/sign-in": membership.CapPersonal,
 	"PUT /v1/me/sign-in": membership.CapPersonal,

@@ -25,12 +25,22 @@ type downloadWords struct {
 	// soon.") end the description with the computers, %s being their names
 	// joined by list. And is the language's "and" for that list.
 	DescAvailable, DescComingOne, DescComingMany, And string
-	// Head and Sub open the page.
-	Head, Sub string
-	// Phones and Computer head the two groups, and Browser the Chrome
-	// extension's; Chrome is the extension's line, the Chrome Web Store
-	// listing's own short description, word for word.
-	Phones, Computer, Browser, Chrome string
+	// Head and Lead open the page.
+	Head, Lead string
+	// StartHere tags the phones' section, which every visitor sees first;
+	// PhoneTitle heads it and PhoneBody follows.
+	StartHere, PhoneTitle, PhoneBody string
+	// WatchTitle, ComputerTitle and BrowserTitle head the watches', the
+	// computers' and the Chrome extension's sections.
+	WatchTitle, ComputerTitle, BrowserTitle string
+	// ForYou names the visitor's computer beside the computers' heading:
+	// "Looks like you're on {os}", {os} being Mac, Windows or Linux.
+	ForYou string
+	// Beta tags Windows' card while its installer isn't signed.
+	Beta string
+	// Chrome is the extension's line, the Chrome Web Store listing's own
+	// short description, word for word.
+	Chrome string
 	// NotYet stands for a computer's app that has no file yet: it's coming,
 	// with no download.
 	NotYet string
@@ -59,8 +69,14 @@ type downloadWords struct {
 	SignedBy, TheKey string
 	// QRAlt and QRCaption are the QR code a computer sees.
 	QRAlt, QRCaption string
-	// Cost leads to the prices: Cost, then the link named Pricing.
-	Cost, Pricing string
+	// ChromeAlt and AppStoreAlt name the Chrome Web Store's and the App
+	// Store's badges to a screen reader, in the page's language. The images
+	// are the stores' own.
+	ChromeAlt, AppStoreAlt string
+	// FootVersions, FootNotes and FootCost are the footer's links: to each
+	// file's version, size and SHA-256 further down (FootVersions also heads
+	// them), to the release notes, and to the prices.
+	FootVersions, FootNotes, FootCost string
 	// ComingAppStore stands for the App Store badge until the listing is live.
 	ComingAppStore string
 	// IPhoneIPad names Apple's devices before their requirement: "iPhone and iPad, %s".
@@ -80,10 +96,15 @@ var downloadEN = downloadWords{
 	DescComingMany: "The apps for %s are coming soon.",
 	And:            "and",
 	Head:           "Get tafs",
-	Sub:            "AI agents for your business's routine jobs, each inside a Card you set. Anything bigger waits for your approval on your phone.",
-	Phones:         "Phone and tablet",
-	Computer:       "Computer",
-	Browser:        "Browser",
+	Lead:           "AI teammates for your business's routine jobs. Start on your phone: that's where you approve anything bigger.",
+	StartHere:      "Start here",
+	PhoneTitle:     "On your phone and tablet",
+	PhoneBody:      "Set up your first taf in a few minutes. Approve, pause or change any of them from anywhere.",
+	WatchTitle:     "On your watch",
+	ComputerTitle:  "On your computer",
+	ForYou:         "Looks like you're on {os}",
+	Beta:           "Beta",
+	BrowserTitle:   "In your browser",
 	Chrome:         "Let your tafs work in your own Chrome, only on the sites you allow, with every risky step approved on your phone.",
 	NotYet:         "Coming soon",
 	NotAvailable:   "Not available",
@@ -100,9 +121,12 @@ var downloadEN = downloadWords{
 	SignedBy:         "SHA256SUMS is signed with the release key",
 	TheKey:           "the key",
 	QRAlt:            "QR code that opens kiff.dev/tafs/download",
-	QRCaption:        "Scan with your phone's camera to open this page there.",
-	Cost:             "What it costs:",
-	Pricing:          "pricing",
+	QRCaption:        "On a computer? Scan with your phone's camera.",
+	ChromeAlt:        "Available in the Chrome Web Store",
+	AppStoreAlt:      "Download on the App Store",
+	FootVersions:     "All versions, sizes and SHA-256",
+	FootNotes:        "Release notes",
+	FootCost:         "What it costs",
 	ComingAppStore:   "Coming to the App Store",
 	IPhoneIPad:       "iPhone and iPad, %s",
 	Needs: map[string]string{
@@ -139,6 +163,15 @@ func (w downloadWords) version(v string) string {
 
 func (w downloadWords) size(n int64) string {
 	return strings.Replace(or(w.AvailableSize, downloadEN.AvailableSize), "%s", sizeText(n), 1)
+}
+
+func (w downloadWords) chromeAlt() string { return or(w.ChromeAlt, downloadEN.ChromeAlt) }
+
+func (w downloadWords) appStoreAlt() string { return or(w.AppStoreAlt, downloadEN.AppStoreAlt) }
+
+// comingAppStore stands for the App Store badge until the listing is live.
+func (w downloadWords) comingAppStore() string {
+	return or(w.ComingAppStore, downloadEN.ComingAppStore)
 }
 
 func (w downloadWords) sha() string { return or(w.AvailableSHA, downloadEN.AvailableSHA) }
@@ -244,12 +277,10 @@ func (w downloadWords) iPhoneIPad() string {
 	return strings.Replace(w.IPhoneIPad, "%s", w.needs("ios", downloadIOSNeeds), 1)
 }
 
-// inEnglish marks a link to an English-only page, on a translated page.
-func (w downloadWords) inEnglish() string {
-	if w.Lang == "en" || w.Lang == "" {
-		return ""
-	}
-	return " " + components.InEnglish(w.Lang)
+// pricingHref is the pricing page in w's language: /tafs/pricing, or
+// /<lang>/tafs/pricing on a translated page.
+func (w downloadWords) pricingHref() string {
+	return components.LangPath(w.Lang, "/tafs/pricing")
 }
 
 type deviceKey struct{}

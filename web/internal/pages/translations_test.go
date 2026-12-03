@@ -33,12 +33,15 @@ var (
 	mainRE    = regexp.MustCompile(`(?s)<main[^>]*>(.*)</main>`)
 	langRowRE = regexp.MustCompile(`(?s)<nav class="lang-row".*?</nav>`)
 	noticeRE  = regexp.MustCompile(`(?s)<p class="translation-notice">.*?</p>`)
-	tagRE     = regexp.MustCompile(`<([a-z][a-z0-9]*)\b([^>]*)>`)
-	idRE      = regexp.MustCompile(`\bid="([^"]*)"`)
-	hrefRE    = regexp.MustCompile(`\bhref="([^"]*)"`)
-	scriptRE  = regexp.MustCompile(`(?s)<(script|style)\b.*?</(script|style)>`)
-	anyTagRE  = regexp.MustCompile(`<[^>]+>`)
-	figureRE  = regexp.MustCompile(`\d+(?:[.,\x{00a0}\x{202f} ]\d+)*`)
+	// A site-only language's Privacy page quotes the app's consent in the language the app shows it in (English),
+	// before its own translation; the English page has no such block (ai_consent_quote_test.go).
+	appWordsRE = regexp.MustCompile(`(?s)<div class="app-words">.*?</div>`)
+	tagRE      = regexp.MustCompile(`<([a-z][a-z0-9]*)\b([^>]*)>`)
+	idRE       = regexp.MustCompile(`\bid="([^"]*)"`)
+	hrefRE     = regexp.MustCompile(`\bhref="([^"]*)"`)
+	scriptRE   = regexp.MustCompile(`(?s)<(script|style)\b.*?</(script|style)>`)
+	anyTagRE   = regexp.MustCompile(`<[^>]+>`)
+	figureRE   = regexp.MustCompile(`\d+(?:[.,\x{00a0}\x{202f} ]\d+)*`)
 )
 
 // blockTags are the elements that give a page its shape. A translation
@@ -78,6 +81,7 @@ func shapeOf(page, lang string) shape {
 	}
 	body = langRowRE.ReplaceAllString(body, "")
 	body = noticeRE.ReplaceAllString(body, "")
+	body = appWordsRE.ReplaceAllString(body, "")
 	body = scriptRE.ReplaceAllString(body, "")
 	var s shape
 	for _, t := range tagRE.FindAllStringSubmatch(body, -1) {
@@ -94,6 +98,11 @@ func shapeOf(page, lang string) shape {
 		if name == "a" {
 			if h := hrefRE.FindStringSubmatch(attrs); h != nil {
 				link := strings.TrimPrefix(h[1], "/"+lang+"/")
+				// /upgrade opens in the page's language (/tafs/pricing's
+				// Choose): "lang=de" there is the English page's "lang=en".
+				if strings.HasPrefix(link, "/upgrade?") {
+					link = strings.Replace(link, "lang="+lang, "lang=en", 1)
+				}
 				// A regional variant links its base's pages where it has none of its own ("/pt/cookies" from pt-br).
 				if base, ok := components.VariantBase(lang); ok {
 					link = strings.TrimPrefix(link, "/"+base+"/")

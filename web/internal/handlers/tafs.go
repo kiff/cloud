@@ -8,7 +8,7 @@ import (
 	"github.com/kiff/cloud/web/internal/pages"
 )
 
-// OfferLinks are the app's links, for /tafs and /pricing.
+// OfferLinks are the app's links, for /tafs, /tafs/download and /tafs/pricing.
 type OfferLinks = pages.OfferLinks
 
 // Tafs serves /tafs: tafs, the KIFF family's product for business owners.

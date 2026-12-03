@@ -74,8 +74,8 @@ func TestEachMacDownloadStandsOnItsOwn(t *testing.T) {
 			if got := strings.Contains(body, montereyDMG); got != tc.monterey {
 				t.Errorf("the macOS 12 DMG linked = %v, want %v", got, tc.monterey)
 			}
-			if got := strings.Contains(body, ">Download for macOS<"); got != tc.catalyst {
-				t.Errorf("Download for macOS = %v, want %v", got, tc.catalyst)
+			if got := strings.Contains(body, ">Download for Mac<"); got != tc.catalyst {
+				t.Errorf("Download for Mac = %v, want %v", got, tc.catalyst)
 			}
 			if got := strings.Contains(body, ">Download for macOS 12<"); got != tc.monterey {
 				t.Errorf("Download for macOS 12 = %v, want %v", got, tc.monterey)
@@ -127,19 +127,22 @@ func TestTheDescriptionNamesTheMacOnce(t *testing.T) {
 	}
 }
 
-// macOS 13 and later is the big computer for every visitor; the macOS 12 app
-// is never big.
-func TestMacOS13IsTheBigComputerForEveryVisitor(t *testing.T) {
-	for _, device := range []string{"macos", "windows", "linux", "", "ios", "android"} {
+// The visitor's own computer is the highlighted card: the Mac's (macOS 13
+// and later) for a Mac, Windows' for Windows, Linux's for Linux. A phone, or
+// a device the page can't name, has none, and the macOS 12 app is never one.
+func TestTheVisitorsComputerIsHighlighted(t *testing.T) {
+	for device, want := range map[string]string{
+		"macos": "macos13", "windows": "windows", "linux": "linux", "": "", "ios": "", "android": "",
+	} {
 		v := DownloadView{Device: device, Desktop: DesktopApps()}
-		var big []string
+		var yours []string
 		for _, a := range v.desktopFirst() {
-			if v.big(a) {
-				big = append(big, a.OS)
+			if v.yours(a) {
+				yours = append(yours, a.OS)
 			}
 		}
-		if strings.Join(big, " ") != "macos13" {
-			t.Errorf("%q: big %v, want macos13 only", device, big)
+		if strings.Join(yours, " ") != want {
+			t.Errorf("%q: highlighted %v, want %q", device, yours, want)
 		}
 	}
 }
@@ -159,7 +162,7 @@ func TestGetItOffersTheComputersWhoseFileIsOut(t *testing.T) {
 	macs(t, true, true)
 	body := render(tafsEN)
 	for _, want := range []string{
-		"On Android, iPhone and your computer now.", "macOS and Linux: everywhere. Windows: a beta, not yet signed.",
+		"On Android, iPhone and your computer now.", "macOS and Linux: a download, everywhere. Windows: a beta, not yet signed.",
 		`class="pf pf-macos13 hero"`, "<small>Download for</small>",
 		"On an older Mac with macOS\u00a012?\u00a0→", "google-play-badge.png", "Soon on Google Play", "Comes with the iPhone app",
 		"Tux by Larry Ewing, made with The GIMP.",
@@ -183,7 +186,7 @@ func TestGetItOffersTheComputersWhoseFileIsOut(t *testing.T) {
 	if strings.Contains(body, "On Android, iPhone and your computer now.") || strings.Contains(body, `class="pf `) || strings.Contains(body, "older Mac") {
 		t.Error("with no computer out, Get it still offers one")
 	}
-	if !strings.Contains(body, tafsEN.Get.Big) {
+	if !strings.Contains(body, tafsEN.GetSoon.Big) {
 		t.Error("with no computer out, Get it lost its Android heading")
 	}
 }

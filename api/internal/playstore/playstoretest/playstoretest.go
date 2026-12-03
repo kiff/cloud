@@ -38,8 +38,10 @@ type Play struct {
 	subs     map[string]map[string]any
 	products map[string]map[string]map[string]any
 	acks     map[string]int
-	access   string
-	tokens   int // access tokens minted
+	// ackAs is the product Play takes a token's acknowledgement under, when set (AcknowledgeAs).
+	ackAs  map[string]string
+	access string
+	tokens int // access tokens minted
 }
 
 // NewPlay starts a fake Play API for packageName, closed when t ends.
@@ -54,7 +56,7 @@ func NewPlay(t testing.TB, packageName string) *Play {
 		"private_key_id": "k1", "private_key": string(pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: der})),
 		"token_uri": "https://attacker.example/token"})
 	p := &Play{Package: packageName, ServiceAccountJSON: string(sa), key: key, subs: map[string]map[string]any{},
-		products: map[string]map[string]map[string]any{}, acks: map[string]int{}, access: "access-" + rand.Text()}
+		products: map[string]map[string]map[string]any{}, acks: map[string]int{}, ackAs: map[string]string{}, access: "access-" + rand.Text()}
 	p.Server = httptest.NewServer(http.HandlerFunc(p.serve))
 	t.Cleanup(p.Server.Close)
 	return p
@@ -87,6 +89,14 @@ func (p *Play) SetProduct(product, token string, v map[string]any) {
 	p.products[product][token] = v
 }
 
+// AcknowledgeAs makes Play take token's acknowledgement under product only, and answer any other as an unknown
+// purchase. Unset, it takes it under the product the token entitles now. "-" takes it under none.
+func (p *Play) AcknowledgeAs(token, product string) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.ackAs[token] = product
+}
+
 // Acks is how many times the subscription token was acknowledged.
 func (p *Play) Acks(token string) int {
 	p.mu.Lock()
@@ -115,6 +125,19 @@ func Product(accountToken string, at time.Time) map[string]any {
 }
 
 func itoa(v int64) string { return big.NewInt(v).String() }
+
+// productOf is the product a SubscriptionPurchaseV2 answer entitles now, read as KIFF reads it.
+func productOf(v map[string]any) string {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return ""
+	}
+	var sub playstore.Subscription
+	if json.Unmarshal(raw, &sub) != nil {
+		return ""
+	}
+	return sub.Product()
+}
 
 func (p *Play) serve(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path == "/token" {
@@ -149,7 +172,11 @@ func (p *Play) serve(w http.ResponseWriter, r *http.Request) {
 	case r.Method == http.MethodPost && len(segs) == 6 && segs[2] == "subscriptions" && segs[4] == "tokens" && strings.HasSuffix(segs[5], ":acknowledge"):
 		token := strings.TrimSuffix(segs[5], ":acknowledge")
 		v, ok := p.subs[token]
-		if !ok || v["lineItems"].([]any)[0].(map[string]any)["productId"] != segs[3] {
+		want := p.ackAs[token]
+		if want == "" {
+			want = productOf(v)
+		}
+		if !ok || want != segs[3] {
 			break
 		}
 		if v["acknowledgementState"] == playstore.AckDone {

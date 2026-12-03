@@ -1646,6 +1646,9 @@ func newRouter(deps routerDeps) http.Handler {
 	if deps.memberStore != nil {
 		memberSvc = membership.NewService(deps.memberStore)
 		mwOpts = append(mwOpts, auth.WithMemberships(memberSvc))
+		if deps.tenantStore != nil {
+			mwOpts = append(mwOpts, auth.WithAccountStates(tenant.ErasingAccounts{Store: deps.tenantStore}))
+		}
 	}
 	appSignIn := buildAppSignIn(deps)
 	oauthServer := buildOAuthServer(deps, appSignIn)
@@ -1805,6 +1808,12 @@ func newRouter(deps routerDeps) http.Handler {
 	}
 	if appSignIn != nil {
 		appSignIn.RegisterAuthenticated(authed)
+		// The cancel and the close after a failure end the request without
+		// signing in to an account, so they don't ask which one.
+		appPerson := http.NewServeMux()
+		appSignIn.RegisterPerson(appPerson)
+		mux.Handle("POST /v1/auth/app/deny", mw.WrapPerson(requestlog.Mark(appPerson)))
+		mux.Handle("POST /v1/auth/app/fail", mw.WrapPerson(requestlog.Mark(appPerson)))
 	}
 	// Signing in with a code sent by email: the web's two routes (from the
 	// box only, before anyone is signed in) and the person's setting.
@@ -2323,6 +2332,7 @@ func newRouter(deps routerDeps) http.Handler {
 		if deps.googleBilling {
 			meterUsage.WithGoogle()
 		}
+		meterUsage.WithSold(sold)
 		if deps.accessStore != nil {
 			meterUsage.WithGroups(deps.accessStore)
 		}
@@ -2859,6 +2869,9 @@ func buildAppSignIn(deps routerDeps) *appsignin.Handler {
 		// The sheet's approve is the sign-in itself, so a code sign-in made
 		// for this request passes it (codesignin README).
 		opts = append(opts, appsignin.WithStepUp(deps.stepUp.WithoutCodeCheck()))
+	}
+	if deps.tenantStore != nil {
+		opts = append(opts, appsignin.WithAccountStates(tenant.ErasingAccounts{Store: deps.tenantStore}))
 	}
 	return appsignin.New(on, strings.TrimRight(deps.appBaseURL, "/")+"/sign-in/app", opts...)
 }

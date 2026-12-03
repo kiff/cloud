@@ -31,21 +31,28 @@ type Cards struct {
 	WindowAmount map[string]string
 	WindowCount  map[string]string
 	ForEach      func(item string) string
+	// SafetyCeiling is the line of KIFF's own total on a Card whose other
+	// rules bind (a guard: n calls a calendar day), in place of a count's
+	// line: "KIFF's safety ceiling: 10,000 calls a day." It's KIFF's
+	// figure, never said as the owner's limit.
+	SafetyCeiling func(n int64) string
 
 	// A held call's reason: which call it would be (Ordinal, "21st"),
 	// against a count ("20 calls a day: this would be the 21st"), or an
 	// amount over a limit for one call or a total; and when KIFF has
 	// neither, why it's outside the Card.
-	Ordinal         func(n int64) string
-	WouldBe         func(limit, ordinal string) string
-	WouldBeFor      func(limit, ordinal, value string) string
-	OverCalls       func(limit int64, ordinal string) string
-	OverForOneCall  func(amount, limit string) string
-	OverTheTotal    func(amount, limit string) string
-	OutsideCard     string
-	OverActionLimit string
-	OverCardTotal   string
-	NotCardResource string
+	Ordinal    func(n int64) string
+	WouldBe    func(limit, ordinal string) string
+	WouldBeFor func(limit, ordinal, value string) string
+	OverCalls  func(limit int64, ordinal string) string
+	// OverSafetyCeiling is a held call's reason at KIFF's safety ceiling.
+	OverSafetyCeiling func(limit int64, ordinal string) string
+	OverForOneCall    func(amount, limit string) string
+	OverTheTotal      func(amount, limit string) string
+	OutsideCard       string
+	OverActionLimit   string
+	OverCardTotal     string
+	NotCardResource   string
 
 	// A limit's use still pending from calls the tool refused: a count's,
 	// an amount's without a unit, and an amount's.

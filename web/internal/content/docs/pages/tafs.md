@@ -5,7 +5,7 @@ It's for a person or a team handing over work such as refunds, disputes or overd
 Each taf acts only through KIFF, under a [Card](/docs/kiff-cards) you issue it with Face ID.
 
 tafs is on Google Play for Android in 108 countries and regions, and on the App Store for iPhone and iPad.
-Where this page says Face ID, Android asks for your fingerprint. Plans: [/pricing](/pricing).
+Where this page says Face ID, Android asks for your fingerprint. Plans: [/tafs/pricing](/tafs/pricing).
 
 ![The tafs list with sample data: three tafs working and two that need you, each with its limit and what it has used today.](/static/img/tafs/tafs-list.jpg)
 

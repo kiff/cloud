@@ -91,7 +91,7 @@ func TestSettingsWorkspace_TrialSummary(t *testing.T) {
 		`Trial`,
 		`<span class="dash-pill dash-pill-muted">trial</span>`,
 		`href="/dashboard/checkout?plan=team"`,
-		`href="/pricing"`,
+		`href="/tafs/pricing"`,
 		`See pricing`,
 	}
 	for _, want := range mustContain {
@@ -130,7 +130,7 @@ func TestSettingsWorkspace_SoloPlan(t *testing.T) {
 		`Solo`,
 		`<span class="dash-pill dash-pill-ok">paid</span>`,
 		`Manage billing`,
-		`href="/pricing"`,
+		`href="/tafs/pricing"`,
 	}
 	if strings.Contains(body, `/dashboard/checkout`) {
 		t.Errorf("a paid account was offered checkout")

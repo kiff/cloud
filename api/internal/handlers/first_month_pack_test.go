@@ -71,7 +71,7 @@ func TestTheFirstMonthPackIsListedUntilBought(t *testing.T) {
 		r, ledger := firstMonthStore(t, plan, nil)
 		list := storePacks(t, r.get("/v1/me/usage"))
 		p, ok := list[firstMonth]
-		if !ok || len(list) != 4 {
+		if !ok || len(list) != 3 {
 			t.Fatalf("plan %v: the store's packs: %v", plan, list)
 		}
 		if p["once"] != true || num(p["credits"]) != 7000 || p["google_product"] != "bot.tafs.credits.firstmonth" ||
@@ -98,7 +98,7 @@ func TestTheFirstMonthPackIsListedUntilBought(t *testing.T) {
 			}
 		}
 		buy("gpa-1")
-		if list := storePacks(t, r.get("/v1/me/usage")); len(list) != 3 || list[firstMonth] != nil {
+		if list := storePacks(t, r.get("/v1/me/usage")); len(list) != 2 || list[firstMonth] != nil {
 			t.Fatalf("plan %v: offered again once bought: %v", plan, list)
 		}
 		// A second receipt: the customer paid, so its credits are recorded.
@@ -106,7 +106,7 @@ func TestTheFirstMonthPackIsListedUntilBought(t *testing.T) {
 		if _, left, err := ledger.Credits(ctx, r.id, r.now.AddDate(0, -1, 0), r.now); err != nil || left != 14000 {
 			t.Fatalf("both receipts' credits: %d %v", left, err)
 		}
-		if list := storePacks(t, r.get("/v1/me/usage")); len(list) != 3 || list[firstMonth] != nil {
+		if list := storePacks(t, r.get("/v1/me/usage")); len(list) != 2 || list[firstMonth] != nil {
 			t.Fatalf("plan %v: offered after a second receipt: %v", plan, list)
 		}
 		// Refunded: still not offered again.

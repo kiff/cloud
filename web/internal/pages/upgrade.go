@@ -32,15 +32,16 @@ const TafsAppLink = "tafs://upgrade/done"
 const CompanyCheckoutPath = "/dashboard/checkout?plan=team"
 
 // CompanyMail is the way to a person about Company when no booking link is
-// configured, as on /pricing.
+// configured, as on /tafs/pricing.
 const CompanyMail = "mailto:gabriel@kiff.dev?subject=KIFF%20Company"
 
-// Company's price, as /pricing states it: a seat a month (plus VAT), the
-// credits a seat brings, and a credit past them.
+// Company's price, as /tafs/pricing states it (tafs_pricing.go): a seat a
+// month (plus VAT), the credits a seat brings, and a credit past them, in
+// cents.
 const (
-	companySeatCents   = 1050
-	companySeatCredits = 500
-	companyCreditCents = 1
+	companySeatCents   = CompanySeatCents
+	companySeatCredits = CompanySeatCredits
+	companyCreditCents = CompanyCreditCents / 100
 )
 
 // UpgradeParams are the only query parameters /upgrade reads; anything else

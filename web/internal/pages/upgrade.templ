@@ -154,7 +154,7 @@ templ upgradePlanCards(v UpgradeView) {
 					<div class="up-plan-act">
 						if p.Current {
 							<span class="up-current">{ v.W.CurrentPlan }</span>
-						} else if p.Buy && v.CanBuy() {
+						} else if v.Offering.Buyable(p) && v.CanBuy() {
 							@upgradeBuyForm(v, p, p.ID == selected) {
 								{ v.W.Choose(p.Name) }
 							}
@@ -232,7 +232,7 @@ templ upgradePacks(v UpgradeView) {
 								<span>{ v.W.PerThousand(offerPerThousand(p)) }</span>
 							}
 						</div>
-						if p.Buy && v.CanBuy() {
+						if v.Offering.Buyable(p) && v.CanBuy() {
 							@upgradeBuyForm(v, p, p.ID == v.Params.Pack) {
 								<span class="up-sr">{ v.W.Buy } { p.Name }: </span>
 								{ priceText(p) }

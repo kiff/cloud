@@ -180,7 +180,7 @@ func Invariants(groups []invariants.Group) templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "</div></section><section class=\"site-section cl-section\"><div class=\"site-container\"><h2 class=\"cl-group-h\">What this page is not</h2><p class=\"cl-prose\"><strong>The file and line are an index, not evidence:</strong> the repository is private, so name a line and we open that file in front of you on a call.</p><p class=\"cl-prose\">A test proves only what it tests, and a system with no failing tests is not a system with no flaws: three of four attacks on our approval boundary once worked while the conformance tests passed the entire time. <a href=\"/pricing\">We write the same attacks against your actions</a>.</p></div></section>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "</div></section><section class=\"site-section cl-section\"><div class=\"site-container\"><h2 class=\"cl-group-h\">What this page is not</h2><p class=\"cl-prose\"><strong>The file and line are an index, not evidence:</strong> the repository is private, so name a line and we open that file in front of you on a call.</p><p class=\"cl-prose\">A test proves only what it tests, and a system with no failing tests is not a system with no flaws: three of four attacks on our approval boundary once worked while the conformance tests passed the entire time. <a href=\"/tafs/pricing#company\">We write the same attacks against your actions</a>.</p></div></section>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

@@ -1,0 +1,183 @@
+package pages
+
+import (
+	"bytes"
+	"context"
+	"html"
+	"os"
+	"reflect"
+	"regexp"
+	"sort"
+	"strings"
+	"testing"
+
+	"github.com/kiff/cloud/web/internal/components"
+)
+
+// renderTafsPricing renders /tafs/pricing in lang as its route does.
+func renderTafsPricing(t *testing.T, lang string, o OfferLinks) string {
+	t.Helper()
+	page, ok := Translation(lang, "/tafs/pricing")
+	if !ok {
+		t.Fatalf("/tafs/pricing isn't served in %s", lang)
+	}
+	ctx := components.WithCanonicalPath(context.Background(), components.LangPath(lang, "/tafs/pricing"))
+	ctx = components.WithHTMLLanguage(ctx, lang)
+	var b bytes.Buffer
+	if err := page(o).Render(ctx, &b); err != nil {
+		t.Fatal(err)
+	}
+	return b.String()
+}
+
+// /tafs/pricing is served in the eight site languages, each with every one of
+// its own lines, the lines it shares with /upgrade and /tafs/download, and no
+// placeholder left unfilled.
+func TestTafsPricingSpeaksEveryLanguage(t *testing.T) {
+	if len(tafsPricingByLang) != len(components.SiteLanguages) {
+		t.Fatalf("/tafs/pricing has %d languages, want the %d site languages", len(tafsPricingByLang), len(components.SiteLanguages))
+	}
+	for _, lang := range components.SiteLanguages {
+		t.Run(lang, func(t *testing.T) {
+			page := renderTafsPricing(t, lang, OfferLinks{})
+			v := tafsPricingViewIn(lang, OfferLinks{})
+			var want []string
+			rv := reflect.ValueOf(v.W)
+			for i := 0; i < rv.NumField(); i++ {
+				f := rv.Type().Field(i)
+				if f.Type.Kind() != reflect.String || f.Name == "Lang" {
+					continue
+				}
+				if strings.TrimSpace(rv.Field(i).String()) == "" {
+					t.Errorf("%s is empty", f.Name)
+				}
+				if !strings.HasSuffix(f.Name, "F") {
+					want = append(want, rv.Field(i).String())
+				}
+			}
+			for _, plan := range []string{"solo", "solo_plus", "solo_max"} {
+				want = append(want, v.W.Who[plan])
+				want = append(want, v.gets(plan)...)
+			}
+			for _, tier := range pricingTiers() {
+				want = append(want, v.creditsN(tier.Credits), v.tierPerThousand(tier), v.U.Choose(tier.Name))
+			}
+			for _, p := range pricingPacks() {
+				want = append(want, v.creditsN(p.Credits), v.packPerThousand(p))
+			}
+			want = append(want, v.freeBody(), v.U.CompanyTitle, v.companyLine(), v.U.CompanySetup,
+				v.U.TalkToUs, v.U.Terms, v.U.JapanNotice, v.U.PricingDetails, v.Get)
+			for _, s := range want {
+				if !strings.Contains(page, html.EscapeString(s)) {
+					t.Errorf("missing %q", s)
+				}
+			}
+			text := regexp.MustCompile(`<[^>]*>`).ReplaceAllString(mainOf(page), " ")
+			if strings.ContainsAny(text, "{}") {
+				t.Errorf("a placeholder is left unfilled")
+			}
+			if !strings.Contains(page, `<html lang="`+components.LangTag(lang)+`"`) {
+				t.Errorf("the page isn't marked as %s", lang)
+			}
+		})
+	}
+}
+
+// Each Choose opens /upgrade, on the app host's own path, on KIFF's id for the
+// item and in the page's language; nothing else on the page goes there.
+func TestTafsPricingChoosesOnUpgrade(t *testing.T) {
+	for _, lang := range components.SiteLanguages {
+		page := renderTafsPricing(t, lang, OfferLinks{})
+		var want []string
+		for _, q := range []string{"plan=solo", "plan=solo_max", "plan=solo_plus", "pack=credits-1500", "pack=credits-500", "pack=credits-5000"} {
+			want = append(want, `href="/upgrade?lang=`+lang+`&amp;`+q+`"`)
+		}
+		got := regexp.MustCompile(`href="/upgrade[^"]*"`).FindAllString(page, -1)
+		if strings.Join(sorted(got), " ") != strings.Join(sorted(want), " ") {
+			t.Errorf("%s: /upgrade links %v, want %v", lang, got, want)
+		}
+		if !strings.Contains(page, `href="`+CompanyCheckoutPath+`"`) || !strings.Contains(page, `href="`+html.EscapeString(CompanyMail)+`"`) {
+			t.Errorf("%s: no Set up Company or Talk to us", lang)
+		}
+	}
+	// A booking link, when configured, is Talk to us.
+	if page := renderTafsPricing(t, "de", OfferLinks{TalkURL: "https://cal.example/kiff"}); !strings.Contains(page, `href="https://cal.example/kiff"`) || strings.Contains(page, html.EscapeString(CompanyMail)) {
+		t.Error("the configured booking link isn't Talk to us")
+	}
+}
+
+func sorted(s []string) []string {
+	out := append([]string(nil), s...)
+	sort.Strings(out)
+	return out
+}
+
+// The page's figures are the site's constants, the ones KIFF's checkout sells
+// at, and in English they read as kiff.dev/pricing showed them before it moved
+// here.
+func TestTafsPricingFiguresAreTheConstants(t *testing.T) {
+	page := html.UnescapeString(renderTafsPricing(t, "en", OfferLinks{}))
+	// What the old page showed (its English output at the move).
+	for _, s := range []string{
+		"€12.49", "€49", "€149", "€11.49", "€29.99", "€84.99",
+		"€24.98 per 1,000 credits", "€16.33 per 1,000 credits", "€12.42 per 1,000 credits",
+		"€22.98 per 1,000", "€19.99 per 1,000", "€17.00 per 1,000",
+		"500 credits", "3,000 credits", "12,000 credits", "1,500 credits", "5,000 credits",
+		"a seat a month, plus VAT. 500 credits a seat, pooled, then €0.01 a credit",
+		"about 4 new jobs a month",
+	} {
+		if !strings.Contains(page, s) {
+			t.Errorf("missing %q", s)
+		}
+	}
+	// Company's line opens on its seat's price, as the old page's did.
+	if line := (tafsPricingViewIn("en", OfferLinks{})).companyLine(); !strings.HasPrefix(line, "€10.50 ") {
+		t.Errorf("Company's line is %q", line)
+	}
+	// And they are the constants'.
+	en := tafsCostWords{Lang: "en"}
+	for _, c := range []int{TafsSoloCents, TafsSoloPlusCents, TafsSoloMaxCents, TafsPackCents[500], TafsPackCents[1500], TafsPackCents[5000], CompanySeatCents} {
+		p := en.money(c)
+		if c%100 == 0 {
+			p = strings.TrimSuffix(p, ".00")
+		}
+		if !strings.Contains(page, p) {
+			t.Errorf("no price %s", p)
+		}
+	}
+	if len(pricingPacks()) != len(TafsPackCents) {
+		t.Errorf("the page lists %d packs, the site sells %d", len(pricingPacks()), len(TafsPackCents))
+	}
+}
+
+// The footer keeps the Terms, Japan's seller notice (which its law asks a buyer
+// to be able to read before paying), the pricing details and the way to get
+// tafs, each in the page's language where it has one; no link goes to the old
+// /pricing.
+func TestTafsPricingFooterAndLinks(t *testing.T) {
+	for _, lang := range components.SiteLanguages {
+		page := renderTafsPricing(t, lang, OfferLinks{})
+		for _, href := range []string{components.LangPath(lang, "/terms"), JapanNoticePath, pricingDetailsPath, components.LangPath(lang, "/tafs/download")} {
+			if !strings.Contains(page, `href="`+href+`"`) {
+				t.Errorf("%s: no link to %s", lang, href)
+			}
+		}
+		if regexp.MustCompile(`href="(/[a-z]{2})?/pricing[#"?]`).MatchString(page) {
+			t.Errorf("%s: a link goes to the old /pricing", lang)
+		}
+	}
+}
+
+// Every tier's credits bar has its width drawn (home.css).
+func TestPricingBarsAreDrawn(t *testing.T) {
+	css, err := os.ReadFile("../assets/static/css/home.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tier := range pricingTiers() {
+		class := ".k-bar-" + itoa(barPercent(tier.Credits)) + " {"
+		if !strings.Contains(string(css), class) {
+			t.Errorf("%s's bar: home.css has no %s", tier.Name, class)
+		}
+	}
+}

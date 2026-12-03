@@ -34,6 +34,7 @@ type upgradeAPI struct {
 	checkouts []map[string]string
 	checkout  string // the address the checkout answers; Stripe's when ""
 	current   string // the plan KIFF has the account on, when set: the offering's own otherwise
+	answer    []byte // the offering answered instead of the file's, when set
 }
 
 func (a *upgradeAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -68,11 +69,17 @@ func (a *upgradeAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			Answer json.RawMessage `json:"answer"`
 		}
 		b, err := os.ReadFile(filepath.Join("testdata", "offering", a.offering))
+		if a.answer != nil {
+			b, err = []byte(`{"answer":{}}`), nil
+		}
 		if err != nil || json.Unmarshal(b, &contract) != nil {
 			writeJSONForTest(w, 500, map[string]string{"error": "fixture"})
 			return
 		}
 		answer := []byte(contract.Answer)
+		if a.answer != nil {
+			answer = a.answer
+		}
 		if a.current != "" {
 			var o map[string]any
 			_ = json.Unmarshal(answer, &o)
