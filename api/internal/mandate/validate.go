@@ -108,9 +108,18 @@ func Validate(m Mandate, actions []domain.ActionSpec) error {
 		granted = append(granted, spec)
 	}
 
+	guards := 0
 	for _, agg := range m.Aggregates {
 		if err := agg.validateMeasure(); err != nil {
 			return err
+		}
+		if err := validateGuard(agg); err != nil {
+			return err
+		}
+		if agg.Guard() {
+			if guards++; guards > 1 {
+				return fmt.Errorf("%w: a Card has at most one of KIFF's safety ceilings", ErrInvalidMandate)
+			}
 		}
 		if agg.Limit < 0 {
 			return fmt.Errorf("%w: limit for %s must not be negative", ErrInvalidMandate, agg.Quantity)
@@ -135,6 +144,27 @@ func Validate(m Mandate, actions []domain.ActionSpec) error {
 					ErrInvalidMandate, agg.Quantity, agg.Quantity.Parameter, spec.Name, p.Type)
 			}
 		}
+	}
+	return nil
+}
+
+// validateGuard checks a total marked as KIFF's safety ceiling: it may only
+// be KIFF's own figure, GuardLimit calls a calendar day, for no item, with
+// the default measure and no extra room. Otherwise a draft could mark any
+// count, or money, as KIFF's and have it said as something the owner never
+// chose. An unknown origin is refused too.
+func validateGuard(agg Aggregate) error {
+	switch agg.Origin {
+	case OriginOwner:
+		return nil
+	case OriginGuard:
+	default:
+		return fmt.Errorf("%w: origin must be \"owner\" or \"guard\", got %q", ErrInvalidMandate, agg.Origin)
+	}
+	if agg.Quantity.Kind != KindCount || agg.Quantity.Per != "" || agg.Limit != GuardLimit ||
+		agg.Window != WindowCalendarDay || agg.EffectiveMeasure() != MeasureAttempts || len(agg.ExtraRoom) > 0 {
+		return fmt.Errorf("%w: KIFF's safety ceiling is exactly %d calls a calendar day, for no item: got %s %d %s",
+			ErrInvalidMandate, GuardLimit, agg.Quantity, agg.Limit, agg.Window)
 	}
 	return nil
 }

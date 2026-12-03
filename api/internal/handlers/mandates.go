@@ -1123,11 +1123,15 @@ func (h *MandatesHandler) limitLines(ctx context.Context, tenantID string, m man
 		if err != nil {
 			// The statement reports what it could not read rather than
 			// showing a zero, which would read as an unused limit.
-			lines = append(lines, map[string]any{
+			line := map[string]any{
 				"quantity": agg.Quantity.String(), "quantity_of": quantityOf(agg.Quantity), "limit": agg.Limit,
 				"measure": string(agg.EffectiveMeasure()),
 				"window":  string(agg.Window), "status": "unavailable",
-			})
+			}
+			if agg.Guard() {
+				line["origin"] = string(agg.Origin)
+			}
+			lines = append(lines, line)
 			continue
 		}
 		remaining := ceiling - usedAmt
@@ -1152,6 +1156,11 @@ func (h *MandatesHandler) limitLines(ctx context.Context, tenantID string, m man
 		if agg.Window == mandate.WindowCalendarDay {
 			line["window_end"] = since.In(m.Loc()).AddDate(0, 0, 1).UTC()
 			line["location"] = m.Loc().String()
+		}
+		if agg.Guard() {
+			// KIFF's safety ceiling: an app's "calls left today" counts only
+			// the owner's totals.
+			line["origin"] = string(agg.Origin)
 		}
 		withPending(line, pending, agg, since, now, w)
 		lines = append(lines, line)
@@ -1943,9 +1952,13 @@ func toMandate(b mandateBody, tenantID string) (mandate.Mandate, error) {
 			return mandate.Mandate{}, err
 		}
 		q.Per = strings.TrimSpace(a.Per)
+		origin, err := mandate.ParseOrigin(a.Origin)
+		if err != nil {
+			return mandate.Mandate{}, err
+		}
 		m.Aggregates = append(m.Aggregates, mandate.Aggregate{
 			Quantity: q, Limit: a.Limit, Window: mandate.Window(strings.TrimSpace(a.Window)),
-			Measure: mandate.Measure(strings.TrimSpace(a.Measure)),
+			Measure: mandate.Measure(strings.TrimSpace(a.Measure)), Origin: origin,
 		})
 	}
 	if b.ValidFrom != nil {
@@ -2013,6 +2026,10 @@ func aggregatesView(as []mandate.Aggregate) []map[string]any {
 		}
 		if a.PerItem() {
 			v["per"] = a.Quantity.Per
+		}
+		if a.Guard() {
+			// KIFF's safety ceiling: enforced like any total, said as KIFF's.
+			v["origin"] = string(a.Origin)
 		}
 		out = append(out, v)
 	}

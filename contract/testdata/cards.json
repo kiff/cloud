@@ -663,6 +663,279 @@
     "status": 400,
     "error": "card 0: mandate: invalid: the resources for door_answer_d1 name \"cc\", which the action does not declare"
    }
+  },
+  {
+   "id": "pay_guarded",
+   "on": [
+    "browse_checkout",
+    "browse_pay"
+   ],
+   "card": {
+    "id": "card-pay-guarded",
+    "subject": "agt_purchases",
+    "domain": "gateway",
+    "grants": [
+     {
+      "action": "browse_checkout_h1"
+     },
+     {
+      "action": "browse_pay_h1",
+      "opens": [
+       {
+        "class": "money"
+       }
+      ],
+      "purchase": {
+       "mode": "ask_each_time",
+       "currency": "EUR",
+       "per_purchase": 500,
+       "purchases_per_day": 3,
+       "categories": [
+        "stationery_stores_office_and_school_supply_stores"
+       ]
+      }
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "count",
+      "limit": 10000,
+      "window": "calendar_day",
+      "origin": "guard"
+     }
+    ]
+   },
+   "want": {
+    "status": 201
+   }
+  },
+  {
+   "id": "guard_beside_owner",
+   "on": [
+    "browse_checkout",
+    "browse_pay"
+   ],
+   "card": {
+    "id": "card-guard-beside-owner",
+    "subject": "agt_purchases",
+    "domain": "gateway",
+    "grants": [
+     {
+      "action": "browse_checkout_h1"
+     },
+     {
+      "action": "browse_pay_h1",
+      "opens": [
+       {
+        "class": "money"
+       }
+      ],
+      "purchase": {
+       "mode": "ask_each_time",
+       "currency": "EUR",
+       "per_purchase": 500,
+       "purchases_per_day": 3,
+       "categories": [
+        "stationery_stores_office_and_school_supply_stores"
+       ]
+      }
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "count",
+      "limit": 20,
+      "window": "calendar_day"
+     },
+     {
+      "quantity": "count",
+      "limit": 10000,
+      "window": "calendar_day",
+      "origin": "guard"
+     }
+    ]
+   },
+   "want": {
+    "status": 201
+   }
+  },
+  {
+   "id": "guard_not_kiffs",
+   "on": [
+    "browse_checkout",
+    "browse_pay"
+   ],
+   "card": {
+    "id": "card-guard-not-kiffs",
+    "subject": "agt_purchases",
+    "domain": "gateway",
+    "grants": [
+     {
+      "action": "browse_checkout_h1"
+     },
+     {
+      "action": "browse_pay_h1",
+      "opens": [
+       {
+        "class": "money"
+       }
+      ],
+      "purchase": {
+       "mode": "ask_each_time",
+       "currency": "EUR",
+       "per_purchase": 500,
+       "purchases_per_day": 3,
+       "categories": [
+        "stationery_stores_office_and_school_supply_stores"
+       ]
+      }
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "count",
+      "limit": 200,
+      "window": "calendar_day",
+      "origin": "guard"
+     }
+    ]
+   },
+   "want": {
+    "status": 400,
+    "error": "card 0: mandate: invalid: KIFF's safety ceiling is exactly 10000 calls a calendar day, for no item: got count 200 calendar_day"
+   }
+  },
+  {
+   "id": "guard_on_money",
+   "on": [
+    "key_tool"
+   ],
+   "card": {
+    "id": "card-guard-on-money",
+    "subject": "agt_moneytool",
+    "domain": "gateway",
+    "grants": [
+     {
+      "action": "create_payout_k7q2",
+      "per_action_max": [
+       {
+        "quantity": "sum(amount_cents)",
+        "max": 5000
+       }
+      ]
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "sum(amount_cents)",
+      "limit": 10000,
+      "window": "calendar_day",
+      "origin": "guard"
+     }
+    ]
+   },
+   "want": {
+    "status": 400,
+    "error": "card 0: mandate: invalid: KIFF's safety ceiling is exactly 10000 calls a calendar day, for no item: got sum(amount_cents) 10000 calendar_day"
+   }
+  },
+  {
+   "id": "two_guards",
+   "on": [
+    "browse_checkout",
+    "browse_pay"
+   ],
+   "card": {
+    "id": "card-two-guards",
+    "subject": "agt_purchases",
+    "domain": "gateway",
+    "grants": [
+     {
+      "action": "browse_checkout_h1"
+     },
+     {
+      "action": "browse_pay_h1",
+      "opens": [
+       {
+        "class": "money"
+       }
+      ],
+      "purchase": {
+       "mode": "ask_each_time",
+       "currency": "EUR",
+       "per_purchase": 500,
+       "purchases_per_day": 3,
+       "categories": [
+        "stationery_stores_office_and_school_supply_stores"
+       ]
+      }
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "count",
+      "limit": 10000,
+      "window": "calendar_day",
+      "origin": "guard"
+     },
+     {
+      "quantity": "count",
+      "limit": 10000,
+      "window": "calendar_day",
+      "origin": "guard"
+     }
+    ]
+   },
+   "want": {
+    "status": 400,
+    "error": "card 0: mandate: invalid: a Card has at most one of KIFF's safety ceilings"
+   }
+  },
+  {
+   "id": "unknown_origin",
+   "on": [
+    "browse_checkout",
+    "browse_pay"
+   ],
+   "card": {
+    "id": "card-unknown-origin",
+    "subject": "agt_purchases",
+    "domain": "gateway",
+    "grants": [
+     {
+      "action": "browse_checkout_h1"
+     },
+     {
+      "action": "browse_pay_h1",
+      "opens": [
+       {
+        "class": "money"
+       }
+      ],
+      "purchase": {
+       "mode": "ask_each_time",
+       "currency": "EUR",
+       "per_purchase": 500,
+       "purchases_per_day": 3,
+       "categories": [
+        "stationery_stores_office_and_school_supply_stores"
+       ]
+      }
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "count",
+      "limit": 10000,
+      "window": "calendar_day",
+      "origin": "kiff"
+     }
+    ]
+   },
+   "want": {
+    "status": 400,
+    "error": "card 0: mandate: invalid: origin must be \"owner\" or \"guard\", got \"kiff\""
+   }
   }
  ]
 }

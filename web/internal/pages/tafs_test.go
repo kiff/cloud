@@ -1,6 +1,9 @@
 package pages
 
 import (
+	"bytes"
+	"context"
+	"fmt"
 	"html"
 	"reflect"
 	"regexp"
@@ -74,7 +77,7 @@ func TestTafsInEveryLanguage(t *testing.T) {
 				w.H1, w.H1Em, w.Lede, w.Jobs[0], w.Taf.Big, w.Problem.Big, w.Problem.Giant, w.DoesLines[2][1],
 				w.Different.Big, w.Shots.Card, w.Shots.Record, w.Shots.Pause, w.Shots.Video2, w.Shots.Video3, w.Names.Big, w.Glosses[1], w.Why.Big, w.Why.Giant,
 				w.Price.Big, w.priceLine(), w.topUp(), w.Price.Stickers[3], w.Cost.money(TafsSoloCents),
-				w.Get.Big, w.Get.Small, w.Get.Stickers[1], w.Tagline,
+				w.GetSoon.Big, w.GetSoon.Small, w.download().comingAppStore(), w.Tagline,
 				// Its head: the title, description and share tags say what tafs is.
 				"<title>" + w.Title + "</title>", `<meta name="description" content="` + w.Description + `">`,
 				`property="og:title" content="` + w.Title + `"`, `property="og:description" content="` + w.Description + `"`,
@@ -130,11 +133,11 @@ func TestTafsInEveryLanguage(t *testing.T) {
 				t.Errorf("%d links marked as this page, want 2", n)
 			}
 			// The App Store line is no link until the app is there.
-			if regexp.MustCompile(`<a[^>]*>[^<]*` + regexp.QuoteMeta(w.Get.Stickers[1])).MatchString(body) {
+			if regexp.MustCompile(`<a[^>]*>[^<]*` + regexp.QuoteMeta(w.download().comingAppStore())).MatchString(body) {
 				t.Errorf("the App Store line is a link")
 			}
 			// "Get it" leads to every computer's download, not the phones alone.
-			if !regexp.MustCompile(`<a[^>]*href="` + regexp.QuoteMeta(string(w.path("/tafs/download"))) + `"[^>]*>\s*<span>` + regexp.QuoteMeta(w.Get.Stickers[3])).MatchString(raw) {
+			if !regexp.MustCompile(`<a[^>]*href="` + regexp.QuoteMeta(string(w.path("/tafs/download"))) + `"[^>]*>\s*<span>` + regexp.QuoteMeta(w.Get.Stickers[1])).MatchString(raw) {
 				t.Errorf("\"Get it\" doesn't link the computers' downloads")
 			}
 			lower := strings.ToLower(body)
@@ -181,7 +184,7 @@ func TestTafsEnglishAsDesigned(t *testing.T) {
 		"€12.49 a month to start, with 500 credits, VAT included. Runs on Claude Sonnet 5.5.",
 		">€12.49<", "Top up<br>from €11.49", "Heavy use<br>~€160 / month",
 		"No answer means no.", "Three French words", "Hand over the taf. Keep the keys in the planque. Kiff.",
-		"Google Play and the App Store", "We believe in open code. Read it on GitHub.",
+		"Coming to the App Store", "We believe in open code. Read it on GitHub.",
 		"<title>tafs: AI agents that do your routine work</title>",
 		// What tafs does with a Google account, as Google's review of the
 		// sign-in asks the home page to say, never more than the app does.
@@ -241,6 +244,109 @@ func TestTafsGoogleBandSaysItMakesNoImages(t *testing.T) {
 			if !strings.Contains(w.Google.Text, s) {
 				t.Errorf("%s: the Google band leaves out %q: %q", lang, s, w.Google.Text)
 			}
+		}
+	}
+}
+
+// /tafs's "Get it" starts with the phones, as /tafs/download does: the App
+// Store's badge once its listing is live (else the line that says it's
+// coming, never a link), then Google Play's, and only then the computers.
+func TestTafsGetItIsPhonesFirst(t *testing.T) {
+	for _, c := range []struct {
+		live bool
+		play string
+	}{{false, "https://play.example/tafs"}, {true, "https://play.example/tafs"}, {false, ""}, {true, ""}} {
+		for _, lang := range []string{"en", "de", "pl"} {
+			name := fmt.Sprintf("%s live=%v play=%v", lang, c.live, c.play != "")
+			page, ok := Translation(lang, "/tafs")
+			if !ok {
+				t.Fatalf("%s: no /tafs", lang)
+			}
+			var b bytes.Buffer
+			ctx := components.WithCanonicalPath(context.Background(), components.LangPath(lang, "/tafs"))
+			if err := page(OfferLinks{AppURL: "https://apps.example/tafs", PlayURL: c.play, AppStoreLive: c.live}).Render(ctx, &b); err != nil {
+				t.Fatal(err)
+			}
+			raw := b.String()
+			start := strings.Index(raw, `id="download"`)
+			if start < 0 {
+				t.Fatalf("%s: no download section", name)
+			}
+			sec := raw[start:]
+			end := strings.Index(sec, "</section>")
+			if end < 0 {
+				t.Fatalf("%s: the download section isn't closed", name)
+			}
+			sec = sec[:end]
+			stores, computer := strings.Index(sec, `class="stores"`), strings.Index(sec, `class="pf `)
+			apple, soon, play := strings.Index(sec, `class="asb"`), strings.Index(sec, `class="soon"`), strings.Index(sec, `class="gpb"`)
+			// The row's last store: Google Play's badge when there's one, else
+			// the App Store's item. Every computer comes after it.
+			last := max(apple, soon, play)
+			if stores < 0 || last < stores || (computer >= 0 && computer < last) {
+				t.Errorf("%s: stores %d, last store %d, first computer %d", name, stores, last, computer)
+			}
+			if c.play == "" {
+				if play >= 0 {
+					t.Errorf("%s: a Google Play badge with no Play link", name)
+				}
+			} else if play < 0 || play < max(apple, soon) || !strings.Contains(sec, `href="`+c.play+`"`) {
+				t.Errorf("%s: Google Play %d, App Store item %d", name, play, max(apple, soon))
+			}
+			w := tafsByLang[lang]
+			if c.live {
+				if apple < stores || soon >= 0 || !strings.Contains(sec, `href="`+AppStoreURL+`"`) ||
+					!strings.Contains(sec, `alt="`+html.EscapeString(w.download().appStoreAlt())+`"`) {
+					t.Errorf("%s: App Store badge %d, coming line %d", name, apple, soon)
+				}
+			} else if apple >= 0 || soon < stores || !strings.Contains(html.UnescapeString(sec), w.download().comingAppStore()) {
+				t.Errorf("%s: App Store badge %d, coming line %d", name, apple, soon)
+			}
+		}
+	}
+}
+
+// Until the App Store listing is live, "Get it" names Google Play alone and
+// says the App Store is coming; once it's live, it names both. The other
+// state's lines never show, in any of /tafs's languages.
+func TestTafsGetItSaysTheAppStoreOnlyOnceLive(t *testing.T) {
+	for lang, w := range tafsByLang {
+		for _, live := range []bool{false, true} {
+			page, ok := Translation(lang, "/tafs")
+			if !ok {
+				t.Fatalf("%s: no /tafs", lang)
+			}
+			var b bytes.Buffer
+			ctx := components.WithCanonicalPath(context.Background(), components.LangPath(lang, "/tafs"))
+			if err := page(OfferLinks{PlayURL: "https://play.example/tafs", AppStoreLive: live}).Render(ctx, &b); err != nil {
+				t.Fatal(err)
+			}
+			text := html.UnescapeString(b.String())
+			want, never := w.GetSoon, tafsLines{w.Get.Big, w.Get.Small}
+			if live {
+				want, never = never, want
+			}
+			for _, s := range []string{want.Big, want.Small} {
+				if !strings.Contains(text, s) {
+					t.Errorf("%s live=%v: missing %q", lang, live, s)
+				}
+			}
+			for _, s := range []string{never.Big, never.Small} {
+				if strings.Contains(text, s) {
+					t.Errorf("%s live=%v: says %q", lang, live, s)
+				}
+			}
+		}
+	}
+	// In English, a page whose listing isn't live never says tafs is "on"
+	// or "and" the App Store, only that it's coming to it.
+	var b bytes.Buffer
+	if err := tafsPage(tafsEN, OfferLinks{PlayURL: "https://play.example/tafs"}).Render(context.Background(), &b); err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []string{"on the App Store", "and the App Store"} {
+		if strings.Contains(html.UnescapeString(b.String()), s) {
+			t.Errorf("not live, the English page says %q", s)
 		}
 	}
 }

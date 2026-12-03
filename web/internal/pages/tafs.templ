@@ -141,11 +141,29 @@ templ tafsPage(w tafsWords, o OfferLinks) {
 							if g := getComputers(); len(g) > 0 {
 								<h2 class="big">{ w.shared().Big }</h2>
 								<p class="small">{ w.shared().Small }</p>
-							} else {
+							} else if o.AppStoreLive {
 								<h2 class="big">{ w.Get.Big }</h2>
 								<p class="small">{ w.Get.Small }</p>
+							} else {
+								// Until the App Store listing is live, the heading names
+								// Google Play alone and the line says the App Store is coming.
+								<h2 class="big">{ w.GetSoon.Big }</h2>
+								<p class="small">{ w.GetSoon.Small }</p>
 							}
 							<div class="btns">
+								// Phones first, as on /tafs/download: the App Store's badge
+								// once its listing is live, else a line that says it's
+								// coming, then Google Play's; the computers under them.
+								<div class="stores">
+									if o.AppStoreLive {
+										<a class="asb" href={ templ.SafeURL(AppStoreURL) } rel="noopener"><img src="/static/img/download/app-store-badge.svg" alt={ w.download().appStoreAlt() } width="120" height="40"/></a>
+									} else {
+										<span class="soon">{ w.download().comingAppStore() }</span>
+									}
+									if o.PlayURL != "" {
+										<a class="gpb" href={ templ.SafeURL(o.PlayURL) } rel="noopener"><img src={ "/static/" + w.shared().PlayBadge } alt="Google Play" width="646" height="192"/></a>
+									}
+								</div>
 								for _, a := range getComputers() {
 									<a class={ "pf", "pf-" + a.OS, templ.KV("hero", a.OS == "macos13") } href={ w.path("/tafs/download") }>
 										if a.OS == "linux" {
@@ -165,10 +183,6 @@ templ tafsPage(w tafsWords, o OfferLinks) {
 										}
 									</a>
 								}
-								if o.PlayURL != "" {
-									<a class="gpb" href={ templ.SafeURL(o.PlayURL) } rel="noopener"><img src={ "/static/" + w.shared().PlayBadge } alt="Google Play" width="646" height="192"/></a>
-								}
-								<span class="soon">{ w.Get.Stickers[1] }</span>
 							</div>
 							// The rest of "Get it": stacked under the buttons, or the
 							// second column where the page runs sideways (tafs.css).
@@ -181,12 +195,12 @@ templ tafsPage(w tafsWords, o OfferLinks) {
 									<a class="older" href={ w.path("/tafs/download") }>{ w.shared().olderMac() }</a>
 								} else {
 									<a class="gh" href={ w.path("/tafs/download") }>
-										<span>{ w.Get.Stickers[3] }</span>
+										<span>{ w.Get.Stickers[1] }</span>
 									</a>
 								}
 								<a class="gh" href="https://github.com/kiff/tafs" rel="noopener">
 									<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg>
-									<span>{ w.Get.Stickers[2] }</span>
+									<span>{ w.Get.Stickers[0] }</span>
 								</a>
 								<p class="tm">{ w.shared().Notice }</p>
 							</div>

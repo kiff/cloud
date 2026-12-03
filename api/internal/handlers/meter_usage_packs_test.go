@@ -12,6 +12,7 @@ import (
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/billing"
 	"github.com/kiff/cloud/api/internal/membership"
+	"github.com/kiff/cloud/api/internal/offering"
 	"github.com/kiff/cloud/api/internal/packs"
 	"github.com/kiff/cloud/api/internal/tenant"
 )
@@ -69,7 +70,7 @@ func TestUsageReadIsInert(t *testing.T) {
 		t.Fatalf("packs of tasks: %v %v %v %v", list, out["can_add_tasks"], out["can_add_packs"], out["trial"])
 	}
 	store := out["store"].(map[string]any)
-	if store["app_account_token"] == "" || store["app_account_token"] == nil || len(store["packs"].([]any)) != len(r.catalog.CreditPacks())-len(r.catalog.OncePacks()) || store["solo_product"] == "" {
+	if store["app_account_token"] == "" || store["app_account_token"] == nil || len(store["packs"].([]any)) != len(r.catalog.CreditPacks())-len(r.catalog.OncePacks())-startsOff(r.catalog) || store["solo_product"] == "" {
 		t.Fatalf("store: %v", store)
 	}
 	if again := r.get("/v1/me/usage")["store"].(map[string]any)["app_account_token"]; again != store["app_account_token"] {
@@ -145,5 +146,73 @@ func TestUsageRequests(t *testing.T) {
 	reqs := r.getAs(bob, "/v1/me/usage")["requests"].([]any)
 	if len(reqs) != 1 || reqs[0].(map[string]any)["asked_by"] != "bob" || reqs[0].(map[string]any)["status"] != "open" {
 		t.Fatalf("bob's: %v", reqs)
+	}
+}
+
+// startsOff counts the packs seeded off sale in the App Store, which this
+// list doesn't show with no sold switches to read (as in packsRig).
+func startsOff(c packs.Catalog) int {
+	n := 0
+	for _, p := range c.Packs {
+		if on, ok := offering.Seeded(p.ID, offering.Apple); ok && !on {
+			n++
+		}
+	}
+	return n
+}
+
+// The store list an app before the offering reads lists a pack in a store
+// only while its sold switch is on there, as the offering does: a size
+// turned off in the App Store has no Apple product, one off in both stores
+// isn't listed, and one turned on is, whatever it was seeded.
+func TestUsageStoreListReadsTheSoldSwitches(t *testing.T) {
+	off := map[string]bool{
+		offering.SwitchName("credits-500", offering.Apple):   true,
+		offering.SwitchName("credits-1500", offering.Apple):  true,
+		offering.SwitchName("credits-1500", offering.Google): true,
+	}
+	on := map[string]bool{offering.SwitchName("credits-3000", offering.Google): true}
+	sold := func(_ context.Context, name string) bool {
+		if on[name] {
+			return true
+		}
+		if off[name] {
+			return false
+		}
+		seeded := false
+		for _, p := range []string{"credits-500", "credits-1500", "credits-firstmonth"} {
+			for _, ch := range []offering.Channel{offering.Apple, offering.Google} {
+				if name == offering.SwitchName(p, ch) {
+					seeded, _ = offering.Seeded(p, ch)
+				}
+			}
+		}
+		return seeded
+	}
+	r := newUsageRig(t, map[string]any{tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyBillingSource: "google"})
+	catalog, err := packs.LoadCatalog()
+	if err != nil {
+		t.Fatal(err)
+	}
+	ledger := packs.NewMemory()
+	r.mux = http.NewServeMux()
+	NewMeterUsageHandler(r.tenants, r.meter, slog.Default()).WithPacks(ledger, catalog).WithRequests(ledger).WithBought(ledger).
+		WithApple(appstore.NewMemoryAccounts()).WithGoogle().WithSold(sold).
+		WithClock(func() time.Time { return r.now }).Register(r.mux)
+	list := storePacks(t, r.get("/v1/me/usage"))
+	if p := list["credits-500"]; p == nil || p["apple_product"] != "" && p["apple_product"] != nil || p["google_product"] != "bot.tafs.credits.500" {
+		t.Fatalf("500, off in the App Store: %v", p)
+	}
+	if _, listed := list["credits-1500"]; listed {
+		t.Fatalf("1,500, off in both stores: %v", list)
+	}
+	if _, listed := list["credits-5000"]; listed {
+		t.Fatalf("5,000, retired: %v", list)
+	}
+	if p := list["credits-3000"]; p == nil || p["google_product"] != "bot.tafs.credits.3000" || p["apple_product"] != "" && p["apple_product"] != nil {
+		t.Fatalf("3,000, on in Google Play only: %v", p)
+	}
+	if len(list) != 3 {
+		t.Fatalf("listed: %v", list)
 	}
 }

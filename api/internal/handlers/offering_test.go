@@ -244,7 +244,7 @@ func TestOfferingListsOnlyWhatCanBeBought(t *testing.T) {
 			t.Fatalf("an editor may buy %s", it.ID)
 		}
 	}
-	if len(v.Items) != 7 {
+	if len(v.Items) != 6 {
 		t.Fatalf("an editor's list: %v", v.ids())
 	}
 	// A cell switched off isn't listed; the rest are.
@@ -269,7 +269,7 @@ func TestOfferingListsOnlyWhatCanBeBought(t *testing.T) {
 	if got := strings.Join(r.get("/v1/offering?channel=web", nil).ids(), ","); got != "solo,credits-500" {
 		t.Fatalf("web, two pinned: %s", got)
 	}
-	if got := len(r.get("/v1/offering?channel=apple", nil).Items); got != 6 {
+	if got := len(r.get("/v1/offering?channel=apple", nil).Items); got != 5 {
 		t.Fatalf("apple moved: %d", got)
 	}
 	// The First month pack, once bought, isn't listed again; nor while what was bought can't be read.
@@ -375,7 +375,7 @@ func TestOfferingWordsInTheReadersLanguage(t *testing.T) {
 	if de.Items[1].Price.Text != "49 €" || de.Items[2].Price.PerThousand != "12,42 €" || de.Words.CancelFirst == en.Words.CancelFirst {
 		t.Fatalf("de: %+v %+v", de.Items[1].Price, de.Words)
 	}
-	if en.Items[5].Price.PerThousand != "€17.00" || en.Items[1].Price.Text != "€49" {
-		t.Fatalf("en: %+v %+v", en.Items[5].Price, en.Items[1].Price)
+	if en.Items[4].Price.PerThousand != "€19.99" || en.Items[1].Price.Text != "€49" {
+		t.Fatalf("en: %+v %+v", en.Items[4].Price, en.Items[1].Price)
 	}
 }
