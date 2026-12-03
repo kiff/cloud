@@ -2,6 +2,8 @@ package handlers
 
 import (
 	"fmt"
+	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -18,42 +20,75 @@ func TestLimitLinesSayTheCardsOwnWords(t *testing.T) {
 	sum := func(limit int64, w mandate.Window) mandate.Aggregate {
 		return mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents"}, Limit: limit, Window: w}
 	}
-	card := func(aggs ...mandate.Aggregate) mandate.Mandate {
+	perCall := func(max int64) []mandate.PerActionLimit {
+		return []mandate.PerActionLimit{{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents"}, Max: max}}
+	}
+	card := func(per []mandate.PerActionLimit, aggs ...mandate.Aggregate) mandate.Mandate {
 		return mandate.Mandate{ID: "card-1", Domain: "billing", Environment: "prod",
-			Grants: []mandate.Grant{{Action: "REFUND_PAYMENT"}}, Aggregates: aggs}
+			Grants: []mandate.Grant{{Action: "REFUND_PAYMENT", PerAction: per}}, Aggregates: aggs}
 	}
 	guard := mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: mandate.GuardLimit,
 		Window: mandate.WindowCalendarDay, Origin: mandate.OriginGuard}
 	owner := mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 20, Window: mandate.WindowCalendarDay}
-	units := map[string]domain.ParameterSpec{"amount_cents": {Name: "amount_cents", Unit: "EUR", Scale: 2}}
+	perInvoice := func(limit int64) mandate.Aggregate {
+		return mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount, Per: "invoice"}, Limit: limit, Window: mandate.WindowCalendarDay}
+	}
+	eur := map[string]domain.ParameterSpec{"amount_cents": {Name: "amount_cents", Unit: "EUR", Scale: 2}}
+	none := map[string]domain.ParameterSpec{}
 	titles := map[string]string{"REFUND_PAYMENT": "refund"}
 
 	for _, c := range []struct {
 		name      string
 		cur, next mandate.Mandate
-		lang      words.Lang
-		want      string
+		// was and now are the units the Card in force and the new Card declare.
+		was, now map[string]domain.ParameterSpec
+		lang     words.Lang
+		want     []string
 	}{
-		{"a money total raised", card(sum(30_000, mandate.WindowCalendarDay)), card(sum(50_000, mandate.WindowCalendarDay)), words.EN,
-			"Raises a limit: €300 in total a day → €500 in total a day"},
-		{"a money total removed", card(sum(30_000, mandate.WindowCalendarDay)), card(), words.EN,
-			"Removes a limit: €300 in total a day"},
-		{"a money total's period", card(sum(30_000, mandate.WindowRollingWeek)), card(sum(30_000, mandate.WindowCalendarDay)), words.EN,
-			"Changes a limit's period: €300 in any 7 days → €300 in total a day"},
-		{"KIFF's ceiling removed", card(owner, guard), card(owner), words.EN,
-			"Removes KIFF's safety ceiling: 10,000 calls a day"},
-		{"KIFF's ceiling made the owner's", card(owner, guard), card(owner, mandate.Aggregate{Quantity: guard.Quantity, Limit: guard.Limit, Window: guard.Window}), words.EN,
-			"Makes KIFF's safety ceiling your own limit: 10,000 calls a day"},
-		{"a money total raised, in German", card(sum(30_000, mandate.WindowCalendarDay)), card(sum(50_000, mandate.WindowCalendarDay)), words.DE,
-			"Erhöht ein Limit: 300\u00a0€ insgesamt pro Tag → 500\u00a0€ insgesamt pro Tag"},
+		{"a money total raised", card(nil, sum(30_000, mandate.WindowCalendarDay)), card(nil, sum(50_000, mandate.WindowCalendarDay)), eur, eur, words.EN,
+			[]string{"Raises a limit: €300 in total a day → €500 in total a day"}},
+		{"a money total removed", card(nil, sum(30_000, mandate.WindowCalendarDay)), card(nil), eur, eur, words.EN,
+			[]string{"Removes a limit: €300 in total a day"}},
+		{"a money total's period", card(nil, sum(30_000, mandate.WindowRollingWeek)), card(nil, sum(30_000, mandate.WindowCalendarDay)), eur, eur, words.EN,
+			[]string{"Changes a limit's period: €300 in any 7 days → €300 in total a day"}},
+		// The figure removed is the Card in force's: the new Card's tools no longer declare it.
+		{"a money total removed with the tool that declared it", card(nil, sum(30_000, mandate.WindowCalendarDay)), card(nil), eur, none, words.EN,
+			[]string{"Removes a limit: €300 in total a day"}},
+		{"KIFF's ceiling removed", card(nil, owner, guard), card(nil, owner), eur, eur, words.EN,
+			[]string{"Removes KIFF's safety ceiling: 10,000 calls a day"}},
+		{"KIFF's ceiling made the owner's", card(nil, owner, guard), card(nil, owner, mandate.Aggregate{Quantity: guard.Quantity, Limit: guard.Limit, Window: guard.Window}), eur, eur, words.EN,
+			[]string{"Makes KIFF's safety ceiling your own limit: 10,000 calls a day"}},
+		{"a per-item total raised", card(nil, perInvoice(3)), card(nil, perInvoice(12)), eur, eur, words.EN,
+			[]string{"Raises a limit: 3 calls a day for each invoice → 12 calls a day for each invoice"}},
+		{"a per-call limit raised", card(perCall(15_000)), card(perCall(32_000)), eur, eur, words.EN,
+			[]string{"Raises a limit on refund: up to €150 each → up to €320 each"}},
+		{"a per-call limit removed", card(perCall(15_000)), card(nil), eur, eur, words.EN,
+			[]string{"Removes a limit on refund: up to €150 each"}},
+		{"a money total raised, in German", card(nil, sum(12_550, mandate.WindowCalendarDay)), card(nil, sum(30_075, mandate.WindowCalendarDay)), eur, eur, words.DE,
+			[]string{"Erhöht ein Limit: 125,50 € insgesamt pro Tag → 300,75 € insgesamt pro Tag"}},
+		{"a per-call limit raised, in French", card(perCall(1_250)), card(perCall(2_000)), eur, eur, words.FR,
+			[]string{"Relève une limite sur refund : jusqu'à 12,50\u00a0€ par appel → jusqu'à 20\u00a0€ par appel"}},
 	} {
 		ws := mandate.Widens(&c.cur, c.next)
 		if len(ws) == 0 {
 			t.Fatalf("%s: no widening", c.name)
 		}
+		// Every figure either Card holds, as mandate writes it: none may show.
+		var raw []string
+		for _, m := range []mandate.Mandate{c.cur, c.next} {
+			for _, a := range m.Aggregates {
+				raw = append(raw, strconv.FormatInt(a.Limit, 10))
+			}
+			for _, g := range m.Grants {
+				for _, p := range g.PerAction {
+					raw = append(raw, strconv.FormatInt(p.Max, 10))
+				}
+			}
+		}
 		wd := wordsIn(string(c.lang))
+		var got []string
 		for _, w := range ws {
-			format, args, ok := limitLine(cardWidening{Card: "card-1", Widening: w}, units, titles, wd)
+			format, args, ok := limitLine(cardWidening{Card: "card-1", Widening: w}, c.was, c.now, titles, wd)
 			if !ok {
 				t.Fatalf("%s: %q isn't said as a limit line", c.name, w.Words)
 			}
@@ -65,15 +100,31 @@ func TestLimitLinesSayTheCardsOwnWords(t *testing.T) {
 				}
 				line = s
 			}
-			t.Logf("%s: %s", c.name, line)
-			for _, raw := range []string{"sum(", "count", "amount_cents", "REFUND_PAYMENT", "30000", "50000", "10000"} {
-				if strings.Contains(line, raw) {
-					t.Errorf("%s: %q holds %q", c.name, line, raw)
+			got = append(got, line)
+			for _, bad := range append([]string{"sum(", "count", "amount_cents", "REFUND_PAYMENT", "no currency"}, raw...) {
+				if bad == "3" || bad == "12" || bad == "20" {
+					continue // a count's own figure reads as itself
+				}
+				if strings.Contains(line, bad) {
+					t.Errorf("%s: %q holds %q", c.name, line, bad)
 				}
 			}
-			if c.want != "" && line != c.want && len(ws) == 1 {
-				t.Errorf("%s: %q, want %q", c.name, line, c.want)
-			}
+		}
+		t.Logf("%s: %q", c.name, got)
+		if c.want != nil && !slices.Equal(got, c.want) {
+			t.Errorf("%s: %q, want %q", c.name, got, c.want)
+		}
+	}
+
+	// A line whose arguments aren't what its format says isn't said at all.
+	for _, w := range []mandate.Widening{
+		{Kind: "per_action", Format: "Raises the limit on %s for each %s from %d to %d", Args: []any{"sum(amount_cents)", "REFUND_PAYMENT", "15000", int64(32_000)}},
+		{Kind: "per_action", Format: "Removes the limit of %d on %s for each %s", Args: []any{15_000, "sum(amount_cents)", "REFUND_PAYMENT"}},
+		{Kind: "per_action", Format: "Removes the limit of %d on %s for each %s", Args: []any{int64(15_000), "sum(amount_cents)"}},
+		{Kind: "aggregate", Format: "Raises the limit on %s %s from %d to %d"},
+	} {
+		if format, args, ok := limitLine(cardWidening{Widening: w}, eur, eur, titles, wordsIn("en")); ok {
+			t.Errorf("%v is said as %q", w.Args, fmt.Sprintf(format, args...))
 		}
 	}
 }

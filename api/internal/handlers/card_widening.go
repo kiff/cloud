@@ -27,6 +27,9 @@ import (
 type cardWidening struct {
 	Card string `json:"card"`
 	mandate.Widening
+	// inForce and next are the Card in force and the Card it becomes, for
+	// a change to one; inForce is nil for a new Card. Not sent.
+	inForce, next *mandate.Mandate
 }
 
 // widensInForce says how cards widen the Cards in force they revise, each
@@ -38,7 +41,9 @@ func (h *MandatesHandler) widensInForce(r *http.Request, tenantID string, cards 
 	if err != nil {
 		return nil, err
 	}
-	ws = h.limitWords(r, tenantID, cards, ws)
+	if ws, err = h.limitWords(r, tenantID, ws); err != nil {
+		return nil, err
+	}
 	return widenWords(replyLanguage(r), h.categoryWords(r, tenantID, ws)), nil
 }
 
@@ -48,16 +53,19 @@ func (h *MandatesHandler) widensInForce(r *http.Request, tenantID string, cards 
 // → €500 in total a day", never mandate's "sum(amount_cents) … from 30000
 // to 50000". An amount is in the unit the Card's tools declare for it, a
 // count is calls, a per-item total says for each item, a tool is its title.
-// The reader's language when KIFF has the line in it, else English, whole.
-// A line it can't say that way (a window KIFF has no words for) keeps
-// mandate's.
-func (h *MandatesHandler) limitWords(r *http.Request, tenantID string, cards []mandate.Mandate, ws []cardWidening) []cardWidening {
+// A figure the change replaces reads in the units of the Card in force, a
+// new figure in the new Card's. The reader's language when KIFF has the
+// line in it, else English, whole. A line it can't say that way (a window
+// KIFF has no words for, a Card with no domain) keeps mandate's. When a
+// Card's tools can't be read, it says no line at all: an amount without
+// its unit would read a hundred times what it is.
+func (h *MandatesHandler) limitWords(r *http.Request, tenantID string, ws []cardWidening) ([]cardWidening, error) {
 	limits := false
 	for _, w := range ws {
 		limits = limits || w.Kind == "aggregate" || w.Kind == "per_action"
 	}
 	if !limits {
-		return ws
+		return ws, nil
 	}
 	lang := replyLanguage(r)
 	if _, ok := words.WideningIn(words.Lang(lang), words.LimitRemoved, []any{""}); !ok {
@@ -65,22 +73,41 @@ func (h *MandatesHandler) limitWords(r *http.Request, tenantID string, cards []m
 	}
 	wd := wordsIn(lang)
 	titles := h.toolTitles(r, tenantID)
-	units := map[string]map[string]domain.ParameterSpec{}
 	actionsByDomain := map[string][]domain.ActionSpec{}
-	for _, c := range cards {
-		sel := cardDomain(c)
+	unitsOf := func(c *mandate.Mandate) (map[string]domain.ParameterSpec, error) {
+		if c == nil {
+			return nil, nil
+		}
+		sel := cardDomain(*c)
 		if sel == "" {
-			continue
+			return nil, nil
 		}
 		actions, seen := actionsByDomain[sel]
 		if !seen {
-			actions, _, _ = h.actionsFor(r, tenantID, sel)
+			var err error
+			if actions, _, err = h.actionsFor(r, tenantID, sel); err != nil {
+				return nil, err
+			}
 			actionsByDomain[sel] = actions
 		}
-		units[c.ID] = cardUnits(actions, c)
+		return cardUnits(actions, *c), nil
 	}
 	for i, w := range ws {
-		format, args, ok := limitLine(w, units[w.Card], titles, wd)
+		if w.Kind != "aggregate" && w.Kind != "per_action" {
+			continue
+		}
+		was, err := unitsOf(w.inForce)
+		if err != nil {
+			return nil, err
+		}
+		now, err := unitsOf(w.next)
+		if err != nil {
+			return nil, err
+		}
+		if was == nil || now == nil {
+			continue
+		}
+		format, args, ok := limitLine(w, was, now, titles, wd)
 		if !ok {
 			continue
 		}
@@ -92,54 +119,60 @@ func (h *MandatesHandler) limitWords(r *http.Request, tenantID string, cards []m
 		}
 		ws[i].Words = line
 	}
-	return ws
+	return ws, nil
 }
 
 // limitLine is a limit line's format and its arguments in the Card's own
-// words; false for a line that isn't one, or one it can't say.
-func limitLine(w cardWidening, units map[string]domain.ParameterSpec, titles map[string]string, wd *words.Words) (string, []any, bool) {
+// words, a figure the change replaces in the in-force Card's units (was),
+// a new one in the new Card's (now); false for a line that isn't one, or
+// one it can't say.
+func limitLine(w cardWidening, was, now map[string]domain.ParameterSpec, titles map[string]string, wd *words.Words) (string, []any, bool) {
 	switch w.Kind {
 	case "per_action":
-		var q, action string
-		var was, now int64
 		switch w.Format {
 		case "Removes the limit of %d on %s for each %s":
 			if len(w.Args) != 3 {
 				return "", nil, false
 			}
-			was, _ = w.Args[0].(int64)
-			q, _ = w.Args[1].(string)
-			action, _ = w.Args[2].(string)
-			return words.ActionLimitRemoved, []any{cardwords.Name(action, titles[action]), wd.UpToEach(limitAmount(q, was, units, wd))}, q != "" && action != ""
+			limit, ok1 := w.Args[0].(int64)
+			q, ok2 := w.Args[1].(string)
+			action, ok3 := w.Args[2].(string)
+			if !ok1 || !ok2 || !ok3 || q == "" || action == "" {
+				return "", nil, false
+			}
+			return words.ActionLimitRemoved, []any{cardwords.Name(action, titles[action]), wd.UpToEach(limitAmount(q, limit, was, wd))}, true
 		case "Raises the limit on %s for each %s from %d to %d":
 			if len(w.Args) != 4 {
 				return "", nil, false
 			}
-			q, _ = w.Args[0].(string)
-			action, _ = w.Args[1].(string)
-			was, _ = w.Args[2].(int64)
-			now, _ = w.Args[3].(int64)
-			return words.ActionLimitRaised, []any{cardwords.Name(action, titles[action]), wd.UpToEach(limitAmount(q, was, units, wd)),
-				wd.UpToEach(limitAmount(q, now, units, wd))}, q != "" && action != ""
+			q, ok1 := w.Args[0].(string)
+			action, ok2 := w.Args[1].(string)
+			from, ok3 := w.Args[2].(int64)
+			to, ok4 := w.Args[3].(int64)
+			if !ok1 || !ok2 || !ok3 || !ok4 || q == "" || action == "" {
+				return "", nil, false
+			}
+			return words.ActionLimitRaised, []any{cardwords.Name(action, titles[action]), wd.UpToEach(limitAmount(q, from, was, wd)),
+				wd.UpToEach(limitAmount(q, to, now, wd))}, true
 		}
 	case "aggregate":
 		if w.Total == nil {
 			return "", nil, false
 		}
 		a := *w.Total
-		was, ok := totalWords(a, units, wd)
+		before, ok := totalWords(a, was, wd)
 		if !ok {
 			return "", nil, false
 		}
 		switch w.Format {
 		case "Removes the limit of %d on %s %s":
-			return words.LimitRemoved, []any{was}, true
+			return words.LimitRemoved, []any{before}, true
 		case "Removes KIFF's safety ceiling of %d on %s %s":
-			return words.CeilingRemoved, []any{was}, true
+			return words.CeilingRemoved, []any{before}, true
 		case "Makes the limit of %d on %s %s KIFF's safety ceiling":
-			return words.LimitToCeiling, []any{was}, true
+			return words.LimitToCeiling, []any{before}, true
 		case "Makes KIFF's safety ceiling of %d on %s %s your own limit":
-			return words.CeilingToOwn, []any{was}, true
+			return words.CeilingToOwn, []any{before}, true
 		}
 		if w.Next == nil {
 			return "", nil, false
@@ -148,12 +181,12 @@ func limitLine(w cardWidening, units map[string]domain.ParameterSpec, titles map
 		switch w.Format {
 		case "Raises the limit on %s %s from %d to %d":
 			next.Limit = w.Next.Limit
-			now, ok := totalWords(next, units, wd)
-			return words.LimitRaised, []any{was, now}, ok
+			after, ok := totalWords(next, now, wd)
+			return words.LimitRaised, []any{before, after}, ok
 		case "Makes the limit on %s reset %s instead of %s":
 			next.Window = w.Next.Window
-			now, ok := totalWords(next, units, wd)
-			return words.LimitPeriod, []any{was, now}, ok
+			after, ok := totalWords(next, now, wd)
+			return words.LimitPeriod, []any{before, after}, ok
 		}
 	}
 	return "", nil, false
@@ -186,7 +219,7 @@ func limitAmount(q string, n int64, units map[string]domain.ParameterSpec, wd *w
 	if !cardwords.IsSum(q) {
 		return wd.Count(n)
 	}
-	param := strings.ToLower(strings.TrimSuffix(strings.TrimPrefix(strings.ToLower(q), "sum("), ")"))
+	param := strings.TrimSuffix(strings.TrimPrefix(strings.ToLower(q), "sum("), ")")
 	p := units[param]
 	return cardwords.Money(n, p.Unit, p.Scale, wd)
 }
@@ -292,8 +325,9 @@ func (h *MandatesHandler) widensInForceOf(ctx context.Context, tenantID string, 
 			}
 			continue
 		}
-		for _, w := range mandate.Widens(&cur, mandate.AsIssuedOver(c, &cur)) {
-			out = append(out, cardWidening{Card: c.ID, Widening: w})
+		next := mandate.AsIssuedOver(c, &cur)
+		for _, w := range mandate.Widens(&cur, next) {
+			out = append(out, cardWidening{Card: c.ID, Widening: w, inForce: &cur, next: &next})
 		}
 	}
 	return out, nil
