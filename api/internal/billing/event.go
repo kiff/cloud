@@ -46,10 +46,14 @@ type EventObject struct {
 	PaymentStatus string `json:"payment_status"`
 	// AmountTotal and Currency are what a checkout session charged, VAT
 	// included, in the currency's smallest unit.
-	AmountTotal   int64  `json:"amount_total"`
-	Currency      string `json:"currency"`
-	PaymentIntent string `json:"payment_intent"`
-	Refunded      bool   `json:"refunded"`
+	AmountTotal int64  `json:"amount_total"`
+	Currency    string `json:"currency"`
+	// Amount and AmountRefunded are a charge's (charge.refunded): what it
+	// charged, and what has been refunded of it so far, in all.
+	Amount         int64  `json:"amount"`
+	AmountRefunded int64  `json:"amount_refunded"`
+	PaymentIntent  string `json:"payment_intent"`
+	Refunded       bool   `json:"refunded"`
 	// Invoice is the invoice a charge paid: a plan's, never a pack's.
 	Invoice string `json:"invoice"`
 	// Charge is a dispute's charge (charge.dispute.*).
