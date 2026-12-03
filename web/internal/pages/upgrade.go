@@ -21,13 +21,11 @@ const UpgradePath = "/upgrade"
 // UpgradeBuyPath is where a Buy posts the offering id.
 const UpgradeBuyPath = "/upgrade/buy"
 
-// TafsAppLink opens the tafs app on Windows, and TafsDoneLink opens it from
-// the paid page, telling it to read the account again. Both are fixed:
-// nothing a request sends, the item or the payment, is ever part of them.
-const (
-	TafsAppLink  = "tafs://"
-	TafsDoneLink = "tafs://upgrade/done"
-)
+// TafsAppLink is the one link that opens the tafs app on Windows from this
+// page, paid or not: it brings a running tafs to the front, which reads the
+// account again. It's fixed: nothing a request sends, the item or the
+// payment, is ever part of it.
+const TafsAppLink = "tafs://upgrade/done"
 
 // CompanyCheckoutPath starts Company's checkout for the signed-in account,
 // as Settings does.
@@ -247,12 +245,7 @@ func perThousand(it apiclient.OfferingItem) string {
 }
 
 // appLink is the link that opens the tafs app from this page.
-func (v UpgradeView) appLink() string {
-	if v.Params.Paid != "" {
-		return TafsDoneLink
-	}
-	return TafsAppLink
-}
+func (v UpgradeView) appLink() string { return TafsAppLink }
 
 // paidPlan is the plan the paid page may say the account is on: the plan
 // this browser went to buy, once KIFF's fresh offering marks it current.

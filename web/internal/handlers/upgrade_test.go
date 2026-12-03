@@ -302,8 +302,8 @@ func TestUpgradeWindowsAppLink(t *testing.T) {
 	h, _, cookie := upgradeServer(t, &upgradeAPI{offering: "kiff-offering-web.json", caps: managerCaps})
 	en := words.UpgradeIn("en")
 	body := upgradeGet(h, "/upgrade?from=windows", cookie).Body.String()
-	if !strings.Contains(body, `href="tafs://"`) || !strings.Contains(body, en.Back) {
-		t.Error("from=windows: no link back to the app")
+	if !strings.Contains(body, `href="tafs://upgrade/done"`) || strings.Contains(body, `href="tafs://"`) || !strings.Contains(body, en.Back) {
+		t.Error("from=windows: no done link back to the app")
 	}
 	// The paid page's link is exactly the done link, whatever was paid for
 	// or typed: no paid=, no item, no query.
@@ -443,7 +443,8 @@ func TestUpgradeHeaders(t *testing.T) {
 	for _, target := range []string{"/upgrade", "/upgrade?paid=pack", "/upgrade/buy"} {
 		rr := upgradeGet(h, target, cookie)
 		if rr.Header().Get("Cache-Control") != "no-store" || rr.Header().Get("Referrer-Policy") != "no-referrer" ||
-			!strings.Contains(rr.Header().Get("Content-Security-Policy"), "frame-ancestors 'none'") {
+			!strings.Contains(rr.Header().Get("Content-Security-Policy"), "frame-ancestors 'none'") ||
+			!strings.HasSuffix(rr.Header().Get("Content-Security-Policy"), "; form-action 'self' https://checkout.stripe.com") {
 			t.Errorf("%s: headers %v", target, rr.Header())
 		}
 	}
