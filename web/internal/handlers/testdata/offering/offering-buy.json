@@ -1,0 +1,842 @@
+{
+  "about": "What a plan screen draws and what a tap buys, from KIFF's offering (GET /v1/offering, contracts/kiff-offering-*.json) and what this device's store holds, so no app can start a second subscription beside the one it should replace. Each case starts from a contract's answer, sets and removes JSON pointers (RFC 6901, set first, then remove in the order given), and says what the store holds: owns is the subscription product this store account holds for the signed-in KIFF account: on Google Play a purchase whose obfuscatedAccountId is this account's token, on the App Store a transaction whose appAccountToken is this account's (null: none, one held for another KIFF account, or it couldn't be read), trial whether the store offers a free trial now. expect.draw gives each listed item's id as choose (a Choose or Buy is drawn), current (drawn as the current plan, no button) or none (no button); an item not listed isn't drawn. expect.tap is what tapping tap does: purchase (a fresh purchase of product), replace (a plan change from the current plan's product to product, through the store's own replacement: mode is Google Play's, absent on the App Store) or nothing, with why: not_drawn (no button was drawn) or store_account (the store account doesn't hold the current plan's subscription, so a purchase would start a second one). The rule: an item draws choose only with KIFF's buy, a product, and not current; a plan also not while another channel bills the account's plan (billed_by not this store's own: apple, google, stripe for the web), whatever buy says and whether or not words.billed_elsewhere is sent. A plan replaces when it names a change, the account's plan is billed, or a plan is current; then it draws choose only on a store that can replace (never on the web, where checkout doesn't change plans), with the current plan listed with its product, and on Google Play a replacement mode the apps know (charge_full_price, deferred). Tapping it replaces only when the store account owns the current plan's product. A trial changes neither. No words: the lines drawn are KIFF's and the apps' own.",
+  "store_biller": {
+    "apple": "apple",
+    "google": "google",
+    "web": "stripe"
+  },
+  "google_modes": [
+    "charge_full_price",
+    "deferred"
+  ],
+  "cases": [
+    {
+      "name": "Google Play: an upgrade replaces the current plan's subscription",
+      "contract": "contracts/kiff-offering-google.json",
+      "store": {
+        "owns": "bot.tafs.solo.monthly",
+        "trial": false
+      },
+      "tap": "solo_plus",
+      "expect": {
+        "draw": {
+          "solo": "current",
+          "solo_plus": "choose",
+          "solo_max": "choose",
+          "credits-500": "choose",
+          "credits-1500": "choose",
+          "credits-5000": "choose",
+          "credits-firstmonth": "choose"
+        },
+        "tap": {
+          "do": "replace",
+          "from": "bot.tafs.solo.monthly",
+          "to": "bot.tafs.soloplus.monthly",
+          "mode": "charge_full_price"
+        }
+      }
+    },
+    {
+      "name": "Google Play: a trial Play offers changes nothing drawn or bought",
+      "contract": "contracts/kiff-offering-google.json",
+      "store": {
+        "owns": "bot.tafs.solo.monthly",
+        "trial": true
+      },
+      "tap": "solo_plus",
+      "expect": {
+        "draw": {
+          "solo": "current",
+          "solo_plus": "choose",
+          "solo_max": "choose",
+          "credits-500": "choose",
+          "credits-1500": "choose",
+          "credits-5000": "choose",
+          "credits-firstmonth": "choose"
+        },
+        "tap": {
+          "do": "replace",
+          "from": "bot.tafs.solo.monthly",
+          "to": "bot.tafs.soloplus.monthly",
+          "mode": "charge_full_price"
+        }
+      }
+    },
+    {
+      "name": "Google Play: this Play account doesn't hold the current plan's subscription, so nothing is bought",
+      "contract": "contracts/kiff-offering-google.json",
+      "store": {
+        "owns": null,
+        "trial": false
+      },
+      "tap": "solo_plus",
+      "expect": {
+        "draw": {
+          "solo": "current",
+          "solo_plus": "choose",
+          "solo_max": "choose",
+          "credits-500": "choose",
+          "credits-1500": "choose",
+          "credits-5000": "choose",
+          "credits-firstmonth": "choose"
+        },
+        "tap": {
+          "do": "nothing",
+          "why": "store_account"
+        }
+      }
+    },
+    {
+      "name": "Google Play: Play holds another product than the current plan's, so nothing is bought",
+      "contract": "contracts/kiff-offering-google.json",
+      "store": {
+        "owns": "bot.tafs.soloplus.monthly",
+        "trial": false
+      },
+      "tap": "solo_max",
+      "expect": {
+        "draw": {
+          "solo": "current",
+          "solo_plus": "choose",
+          "solo_max": "choose",
+          "credits-500": "choose",
+          "credits-1500": "choose",
+          "credits-5000": "choose",
+          "credits-firstmonth": "choose"
+        },
+        "tap": {
+          "do": "nothing",
+          "why": "store_account"
+        }
+      }
+    },
+    {
+      "name": "Google Play: Play holds the current plan for another KIFF account, so nothing is bought",
+      "contract": "contracts/kiff-offering-google.json",
+      "store": {
+        "owns": null,
+        "trial": false
+      },
+      "tap": "solo_plus",
+      "expect": {
+        "draw": {
+          "solo": "current",
+          "solo_plus": "choose",
+          "solo_max": "choose",
+          "credits-500": "choose",
+          "credits-1500": "choose",
+          "credits-5000": "choose",
+          "credits-firstmonth": "choose"
+        },
+        "tap": {
+          "do": "nothing",
+          "why": "store_account"
+        }
+      }
+    },
+    {
+      "name": "Google Play: a plan kiff.dev bills draws no plan Choose, even with buy set; packs stay",
+      "contract": "contracts/kiff-offering-google.json",
+      "set": {
+        "/billed_by": "stripe"
+      },
+      "remove": [
+        "/manage_url"
+      ],
+      "store": {
+        "owns": "bot.tafs.solo.monthly",
+        "trial": false
+      },
+      "tap": "solo_plus",
+      "expect": {
+        "draw": {
+          "solo": "current",
+          "solo_plus": "none",
+          "solo_max": "none",
+          "credits-500": "choose",
+          "credits-1500": "choose",
+          "credits-5000": "choose",
+          "credits-firstmonth": "choose"
+        },
+        "tap": {
+          "do": "nothing",
+          "why": "not_drawn"
+        }
+      }
+    },
+    {
+      "name": "Google Play: a plan the App Store bills draws no plan Choose, even with buy set; packs stay",
+      "contract": "contracts/kiff-offering-google.json",
+      "set": {
+        "/billed_by": "apple"
+      },
+      "remove": [
+        "/manage_url"
+      ],
+      "store": {
+        "owns": "bot.tafs.solo.monthly",
+        "trial": false
+      },
+      "tap": "solo_max",
+      "expect": {
+        "draw": {
+          "solo": "current",
+          "solo_plus": "none",
+          "solo_max": "none",
+          "credits-500": "choose",
+          "credits-1500": "choose",
+          "credits-5000": "choose",
+          "credits-firstmonth": "choose"
+        },
+        "tap": {
+          "do": "nothing",
+          "why": "not_drawn"
+        }
+      }
+    },
+    {
+      "name": "Google Play: the current plan isn't listed (KIFF before the current plan was always listed), so no plan draws Choose",
+      "contract": "contracts/kiff-offering-google.json",
+      "remove": [
+        "/items/0"
+      ],
+      "store": {
+        "owns": "bot.tafs.solo.monthly",
+        "trial": false
+      },
+      "tap": "solo_plus",
+      "expect": {
+        "draw": {
+          "solo_plus": "none",
+          "solo_max": "none",
+          "credits-500": "choose",
+          "credits-1500": "choose",
+          "credits-5000": "choose",
+          "credits-firstmonth": "choose"
+        },
+        "tap": {
+          "do": "nothing",
+          "why": "not_drawn"
+        }
+      }
+    },
+    {
+      "name": "Google Play: every other item switched off, the current plan alone is listed",
+      "contract": "contracts/kiff-offering-google.json",
+      "remove": [
+        "/items/6",
+        "/items/5",
+        "/items/4",
+        "/items/3",
+        "/items/2",
+        "/items/1"
+      ],
+      "store": {
+        "owns": "bot.tafs.solo.monthly",
+        "trial": false
+      },
+      "tap": "solo",
+      "expect": {
+        "draw": {
+          "solo": "current"
+        },
+        "tap": {
+          "do": "nothing",
+          "why": "not_drawn"
+        }
+      }
+    },
+    {
+      "name": "Google Play: the current plan has no product in this channel, so no plan draws Choose",
+      "contract": "contracts/kiff-offering-google.json",
+      "remove": [
+        "/items/0/product"
+      ],
+      "store": {
+        "owns": "bot.tafs.solo.monthly",
+        "trial": false
+      },
+      "tap": "solo_plus",
+      "expect": {
+        "draw": {
+          "solo": "current",
+          "solo_plus": "none",
+          "solo_max": "none",
+          "credits-500": "choose",
+          "credits-1500": "choose",
+          "credits-5000": "choose",
+          "credits-firstmonth": "choose"
+        },
+        "tap": {
+          "do": "nothing",
+          "why": "not_drawn"
+        }
+      }
+    },
+    {
+      "name": "Google Play: a replacement mode the apps don't know draws no Choose",
+      "contract": "contracts/kiff-offering-google.json",
+      "set": {
+        "/items/1/google_replacement": "with_time_proration"
+      },
+      "store": {
+        "owns": "bot.tafs.solo.monthly",
+        "trial": false
+      },
+      "tap": "solo_plus",
+      "expect": {
+        "draw": {
+          "solo": "current",
+          "solo_plus": "none",
+          "solo_max": "choose",
+          "credits-500": "choose",
+          "credits-1500": "choose",
+          "credits-5000": "choose",
+          "credits-firstmonth": "choose"
+        },
+        "tap": {
+          "do": "nothing",
+          "why": "not_drawn"
+        }
+      }
+    },
+    {
+      "name": "Google Play: a plan change with no replacement mode draws no Choose",
+      "contract": "contracts/kiff-offering-google.json",
+      "remove": [
+        "/items/2/google_replacement"
+      ],
+      "store": {
+        "owns": "bot.tafs.solo.monthly",
+        "trial": false
+      },
+      "tap": "solo_max",
+      "expect": {
+        "draw": {
+          "solo": "current",
+          "solo_plus": "choose",
+          "solo_max": "none",
+          "credits-500": "choose",
+          "credits-1500": "choose",
+          "credits-5000": "choose",
+          "credits-firstmonth": "choose"
+        },
+        "tap": {
+          "do": "nothing",
+          "why": "not_drawn"
+        }
+      }
+    },
+    {
+      "name": "Google Play: a plan KIFF lists for sale with no product draws no Choose",
+      "contract": "contracts/kiff-offering-google.json",
+      "remove": [
+        "/items/2/product"
+      ],
+      "store": {
+        "owns": "bot.tafs.solo.monthly",
+        "trial": false
+      },
+      "tap": "solo_max",
+      "expect": {
+        "draw": {
+          "solo": "current",
+          "solo_plus": "choose",
+          "solo_max": "none",
+          "credits-500": "choose",
+          "credits-1500": "choose",
+          "credits-5000": "choose",
+          "credits-firstmonth": "choose"
+        },
+        "tap": {
+          "do": "nothing",
+          "why": "not_drawn"
+        }
+      }
+    },
+    {
+      "name": "Google Play: a plan without KIFF's buy draws no Choose",
+      "contract": "contracts/kiff-offering-google.json",
+      "remove": [
+        "/items/1/buy"
+      ],
+      "store": {
+        "owns": "bot.tafs.solo.monthly",
+        "trial": false
+      },
+      "tap": "solo_plus",
+      "expect": {
+        "draw": {
+          "solo": "current",
+          "solo_plus": "none",
+          "solo_max": "choose",
+          "credits-500": "choose",
+          "credits-1500": "choose",
+          "credits-5000": "choose",
+          "credits-firstmonth": "choose"
+        },
+        "tap": {
+          "do": "nothing",
+          "why": "not_drawn"
+        }
+      }
+    },
+    {
+      "name": "Google Play: a downgrade from Solo Max waits for the renewal",
+      "contract": "contracts/kiff-offering-google.json",
+      "set": {
+        "/items/0/current": false,
+        "/items/0/buy": true,
+        "/items/0/change": "downgrade",
+        "/items/0/google_replacement": "deferred",
+        "/items/2/current": true
+      },
+      "remove": [
+        "/items/2/buy",
+        "/items/2/change",
+        "/items/2/google_replacement",
+        "/items/1/buy"
+      ],
+      "store": {
+        "owns": "bot.tafs.solomax.monthly",
+        "trial": false
+      },
+      "tap": "solo",
+      "expect": {
+        "draw": {
+          "solo": "choose",
+          "solo_plus": "none",
+          "solo_max": "current",
+          "credits-500": "choose",
+          "credits-1500": "choose",
+          "credits-5000": "choose",
+          "credits-firstmonth": "choose"
+        },
+        "tap": {
+          "do": "replace",
+          "from": "bot.tafs.solomax.monthly",
+          "to": "bot.tafs.solo.monthly",
+          "mode": "deferred"
+        }
+      }
+    },
+    {
+      "name": "Google Play: a pack is bought on its own, whatever Play holds",
+      "contract": "contracts/kiff-offering-google.json",
+      "store": {
+        "owns": null,
+        "trial": false
+      },
+      "tap": "credits-500",
+      "expect": {
+        "draw": {
+          "solo": "current",
+          "solo_plus": "choose",
+          "solo_max": "choose",
+          "credits-500": "choose",
+          "credits-1500": "choose",
+          "credits-5000": "choose",
+          "credits-firstmonth": "choose"
+        },
+        "tap": {
+          "do": "purchase",
+          "product": "bot.tafs.credits.500"
+        }
+      }
+    },
+    {
+      "name": "Google Play: nothing on sale",
+      "contract": "contracts/kiff-offering-none.json",
+      "store": {
+        "owns": null,
+        "trial": false
+      },
+      "tap": "solo",
+      "expect": {
+        "draw": {},
+        "tap": {
+          "do": "nothing",
+          "why": "not_drawn"
+        }
+      }
+    },
+    {
+      "name": "App Store: with no plan, a plan is bought fresh",
+      "contract": "contracts/kiff-offering-apple.json",
+      "store": {
+        "owns": null,
+        "trial": false
+      },
+      "tap": "solo_plus",
+      "expect": {
+        "draw": {
+          "solo": "choose",
+          "solo_plus": "choose",
+          "solo_max": "choose"
+        },
+        "tap": {
+          "do": "purchase",
+          "product": "bot.tafs.soloplus.monthly"
+        }
+      }
+    },
+    {
+      "name": "App Store: a trial changes nothing drawn or bought",
+      "contract": "contracts/kiff-offering-apple.json",
+      "store": {
+        "owns": null,
+        "trial": true
+      },
+      "tap": "solo_plus",
+      "expect": {
+        "draw": {
+          "solo": "choose",
+          "solo_plus": "choose",
+          "solo_max": "choose"
+        },
+        "tap": {
+          "do": "purchase",
+          "product": "bot.tafs.soloplus.monthly"
+        }
+      }
+    },
+    {
+      "name": "App Store: an upgrade from a plan the App Store bills replaces it",
+      "contract": "contracts/kiff-offering-apple.json",
+      "set": {
+        "/billed_by": "apple",
+        "/items/0/current": true,
+        "/items/1/change": "upgrade",
+        "/items/2/change": "upgrade"
+      },
+      "remove": [
+        "/items/0/buy"
+      ],
+      "store": {
+        "owns": "bot.tafs.solo.monthly",
+        "trial": false
+      },
+      "tap": "solo_plus",
+      "expect": {
+        "draw": {
+          "solo": "current",
+          "solo_plus": "choose",
+          "solo_max": "choose"
+        },
+        "tap": {
+          "do": "replace",
+          "from": "bot.tafs.solo.monthly",
+          "to": "bot.tafs.soloplus.monthly"
+        }
+      }
+    },
+    {
+      "name": "App Store: this Apple Account doesn't hold the current plan, so nothing is bought",
+      "contract": "contracts/kiff-offering-apple.json",
+      "set": {
+        "/billed_by": "apple",
+        "/items/0/current": true,
+        "/items/1/change": "upgrade",
+        "/items/2/change": "upgrade"
+      },
+      "remove": [
+        "/items/0/buy"
+      ],
+      "store": {
+        "owns": null,
+        "trial": false
+      },
+      "tap": "solo_plus",
+      "expect": {
+        "draw": {
+          "solo": "current",
+          "solo_plus": "choose",
+          "solo_max": "choose"
+        },
+        "tap": {
+          "do": "nothing",
+          "why": "store_account"
+        }
+      }
+    },
+    {
+      "name": "App Store: a plan Google Play bills draws no plan Choose; packs stay",
+      "contract": "contracts/kiff-offering-apple-billed-elsewhere.json",
+      "store": {
+        "owns": null,
+        "trial": false
+      },
+      "tap": "solo_plus",
+      "expect": {
+        "draw": {
+          "solo": "current",
+          "solo_plus": "none",
+          "solo_max": "none",
+          "credits-500": "choose",
+          "credits-1500": "choose",
+          "credits-5000": "choose"
+        },
+        "tap": {
+          "do": "nothing",
+          "why": "not_drawn"
+        }
+      }
+    },
+    {
+      "name": "App Store: a plan Google Play bills draws no plan Choose, even with buy set",
+      "contract": "contracts/kiff-offering-apple-billed-elsewhere.json",
+      "set": {
+        "/items/1/buy": true
+      },
+      "store": {
+        "owns": null,
+        "trial": false
+      },
+      "tap": "solo_plus",
+      "expect": {
+        "draw": {
+          "solo": "current",
+          "solo_plus": "none",
+          "solo_max": "none",
+          "credits-500": "choose",
+          "credits-1500": "choose",
+          "credits-5000": "choose"
+        },
+        "tap": {
+          "do": "nothing",
+          "why": "not_drawn"
+        }
+      }
+    },
+    {
+      "name": "App Store: billed by Google Play draws no plan Choose even without KIFF's billed_elsewhere line",
+      "contract": "contracts/kiff-offering-apple-billed-elsewhere.json",
+      "set": {
+        "/items/1/buy": true
+      },
+      "remove": [
+        "/words/billed_elsewhere"
+      ],
+      "store": {
+        "owns": null,
+        "trial": false
+      },
+      "tap": "solo_plus",
+      "expect": {
+        "draw": {
+          "solo": "current",
+          "solo_plus": "none",
+          "solo_max": "none",
+          "credits-500": "choose",
+          "credits-1500": "choose",
+          "credits-5000": "choose"
+        },
+        "tap": {
+          "do": "nothing",
+          "why": "not_drawn"
+        }
+      }
+    },
+    {
+      "name": "App Store: a plan billed by contract draws no plan Choose, even with buy set",
+      "contract": "contracts/kiff-offering-apple-billed-elsewhere.json",
+      "set": {
+        "/billed_by": "contract",
+        "/items/2/buy": true
+      },
+      "store": {
+        "owns": null,
+        "trial": false
+      },
+      "tap": "solo_max",
+      "expect": {
+        "draw": {
+          "solo": "current",
+          "solo_plus": "none",
+          "solo_max": "none",
+          "credits-500": "choose",
+          "credits-1500": "choose",
+          "credits-5000": "choose"
+        },
+        "tap": {
+          "do": "nothing",
+          "why": "not_drawn"
+        }
+      }
+    },
+    {
+      "name": "kiff.dev: with no plan, a plan is bought at checkout",
+      "contract": "contracts/kiff-offering-web-no-plan.json",
+      "store": {
+        "owns": null,
+        "trial": false
+      },
+      "tap": "solo",
+      "expect": {
+        "draw": {
+          "solo": "choose",
+          "solo_plus": "choose",
+          "solo_max": "choose"
+        },
+        "tap": {
+          "do": "purchase",
+          "product": "kiff_solo_monthly"
+        }
+      }
+    },
+    {
+      "name": "kiff.dev: on a plan kiff.dev bills, no other plan draws Choose",
+      "contract": "contracts/kiff-offering-web.json",
+      "store": {
+        "owns": null,
+        "trial": false
+      },
+      "tap": "solo_plus",
+      "expect": {
+        "draw": {
+          "solo": "current",
+          "solo_plus": "none",
+          "solo_max": "none",
+          "credits-500": "choose",
+          "credits-1500": "choose",
+          "credits-5000": "choose"
+        },
+        "tap": {
+          "do": "nothing",
+          "why": "not_drawn"
+        }
+      }
+    },
+    {
+      "name": "kiff.dev: checkout never changes a plan, even with buy set",
+      "contract": "contracts/kiff-offering-web.json",
+      "set": {
+        "/items/1/buy": true,
+        "/items/1/change": "upgrade"
+      },
+      "store": {
+        "owns": null,
+        "trial": false
+      },
+      "tap": "solo_plus",
+      "expect": {
+        "draw": {
+          "solo": "current",
+          "solo_plus": "none",
+          "solo_max": "none",
+          "credits-500": "choose",
+          "credits-1500": "choose",
+          "credits-5000": "choose"
+        },
+        "tap": {
+          "do": "nothing",
+          "why": "not_drawn"
+        }
+      }
+    },
+    {
+      "name": "kiff.dev: the current plan with its price not pinned is still current",
+      "contract": "contracts/kiff-offering-web.json",
+      "remove": [
+        "/items/0/price"
+      ],
+      "store": {
+        "owns": null,
+        "trial": false
+      },
+      "tap": "solo",
+      "expect": {
+        "draw": {
+          "solo": "current",
+          "solo_plus": "none",
+          "solo_max": "none",
+          "credits-500": "choose",
+          "credits-1500": "choose",
+          "credits-5000": "choose"
+        },
+        "tap": {
+          "do": "nothing",
+          "why": "not_drawn"
+        }
+      }
+    },
+    {
+      "name": "kiff.dev: a pack is bought at checkout",
+      "contract": "contracts/kiff-offering-web.json",
+      "store": {
+        "owns": null,
+        "trial": false
+      },
+      "tap": "credits-500",
+      "expect": {
+        "draw": {
+          "solo": "current",
+          "solo_plus": "none",
+          "solo_max": "none",
+          "credits-500": "choose",
+          "credits-1500": "choose",
+          "credits-5000": "choose"
+        },
+        "tap": {
+          "do": "purchase",
+          "product": "kiff_credits_500"
+        }
+      }
+    },
+    {
+      "name": "kiff.dev: a plan Google Play bills draws no plan Choose, even with buy set",
+      "contract": "contracts/kiff-offering-web-billed-elsewhere.json",
+      "set": {
+        "/items/1/buy": true
+      },
+      "store": {
+        "owns": null,
+        "trial": false
+      },
+      "tap": "solo_plus",
+      "expect": {
+        "draw": {
+          "solo": "current",
+          "solo_plus": "none",
+          "solo_max": "none",
+          "credits-500": "choose",
+          "credits-1500": "choose",
+          "credits-5000": "choose"
+        },
+        "tap": {
+          "do": "nothing",
+          "why": "not_drawn"
+        }
+      }
+    },
+    {
+      "name": "kiff.dev: billed by Google Play draws no plan Choose even without KIFF's billed_elsewhere line",
+      "contract": "contracts/kiff-offering-web-billed-elsewhere.json",
+      "set": {
+        "/items/1/buy": true
+      },
+      "remove": [
+        "/words/billed_elsewhere"
+      ],
+      "store": {
+        "owns": null,
+        "trial": false
+      },
+      "tap": "solo_plus",
+      "expect": {
+        "draw": {
+          "solo": "current",
+          "solo_plus": "none",
+          "solo_max": "none",
+          "credits-500": "choose",
+          "credits-1500": "choose",
+          "credits-5000": "choose"
+        },
+        "tap": {
+          "do": "nothing",
+          "why": "not_drawn"
+        }
+      }
+    }
+  ]
+}
