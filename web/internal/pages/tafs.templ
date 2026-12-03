@@ -146,6 +146,19 @@ templ tafsPage(w tafsWords, o OfferLinks) {
 								<p class="small">{ w.Get.Small }</p>
 							}
 							<div class="btns">
+								// Phones first, as on /tafs/download: the App Store's badge
+								// once its listing is live, else a line that says it's
+								// coming, then Google Play's; the computers under them.
+								<div class="stores">
+									if o.AppStoreLive {
+										<a class="asb" href={ templ.SafeURL(AppStoreURL) } rel="noopener"><img src="/static/img/download/app-store-badge.svg" alt={ w.download().appStoreAlt() } width="120" height="40"/></a>
+									} else {
+										<span class="soon">{ w.download().comingAppStore() }</span>
+									}
+									if o.PlayURL != "" {
+										<a class="gpb" href={ templ.SafeURL(o.PlayURL) } rel="noopener"><img src={ "/static/" + w.shared().PlayBadge } alt="Google Play" width="646" height="192"/></a>
+									}
+								</div>
 								for _, a := range getComputers() {
 									<a class={ "pf", "pf-" + a.OS, templ.KV("hero", a.OS == "macos13") } href={ w.path("/tafs/download") }>
 										if a.OS == "linux" {
@@ -165,10 +178,6 @@ templ tafsPage(w tafsWords, o OfferLinks) {
 										}
 									</a>
 								}
-								if o.PlayURL != "" {
-									<a class="gpb" href={ templ.SafeURL(o.PlayURL) } rel="noopener"><img src={ "/static/" + w.shared().PlayBadge } alt="Google Play" width="646" height="192"/></a>
-								}
-								<span class="soon">{ w.Get.Stickers[1] }</span>
 							</div>
 							// The rest of "Get it": stacked under the buttons, or the
 							// second column where the page runs sideways (tafs.css).
