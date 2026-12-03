@@ -33,8 +33,8 @@ func TestErasingAccountsReadsTheTenantsState(t *testing.T) {
 			t.Fatalf("%s: %v %v, want %v", slug, got, err, want)
 		}
 	}
-	// An account the store doesn't know is neither.
-	if got, err := e.Erasing(ctx, "no-such-tenant"); err != nil || got {
+	// An account the store doesn't know counts as gone: nothing to sign in to.
+	if got, err := e.Erasing(ctx, "no-such-tenant"); err != nil || !got {
 		t.Fatalf("unknown: %v %v", got, err)
 	}
 }

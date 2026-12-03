@@ -76,7 +76,14 @@ func (h *AccountsHandler) SelectTenant(next http.Handler) http.Handler {
 			}
 		}
 		if chosen == "" && len(active) > 0 {
+			// An account being deleted is landed on only when it's the last.
 			chosen = active[0].TenantID
+			for _, m := range active {
+				if !m.Deleting {
+					chosen = m.TenantID
+					break
+				}
+			}
 		}
 		if len(active) == 0 {
 			if suspended {

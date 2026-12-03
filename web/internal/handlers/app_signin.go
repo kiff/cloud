@@ -41,6 +41,12 @@ const (
 	appSignInCookie = "kiff_app_signin"
 	// appSignInSeal is the mark's purpose for Seal.
 	appSignInSeal = "app-signin-form"
+	// appSignInHeldCookie marks this browser as the one the app's request was
+	// opened in: only that browser's page closes the request after a failure
+	// (closeFailed), never a page that only knows its id.
+	appSignInHeldCookie = "kiff_app_signin_held"
+	// appSignInHeldSeal is the held mark's purpose for Seal.
+	appSignInHeldSeal = "app-signin-held"
 	// appSignInFormTTL is how long the form's mark holds: a request lives as
 	// long (apps/api's appsignin.RequestTTL).
 	appSignInFormTTL = 10 * time.Minute
@@ -141,7 +147,14 @@ type appSignInView struct {
 	// computer's browser: the page says they're signed in and opens it
 	// itself, with a link to it if the app didn't open (signedInPage).
 	Open template.URL
+	// Accounts is the person's live accounts to choose from, when their
+	// sign-in is on more than one: each signs the app in to that account.
+	Accounts []appSignInAccount
 }
+
+// appSignInAccount is one account on the choice: its id, which the API checks
+// against the person's memberships, and its name.
+type appSignInAccount struct{ TenantID, Name string }
 
 func (h *AppSignInHandler) show(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
@@ -158,6 +171,7 @@ func (h *AppSignInHandler) show(w http.ResponseWriter, r *http.Request) {
 		h.render(w, r, http.StatusBadRequest, v)
 		return
 	}
+	h.markHeld(w, r, request)
 	s, err := h.sessions.Read(r)
 	if err != nil {
 		h.showForm(w, r, v, q.Get("login_hint"))
@@ -203,7 +217,31 @@ func (h *AppSignInHandler) answer(w http.ResponseWriter, r *http.Request) {
 		h.deny(w, r, s, v)
 		return
 	}
+	if account := strings.TrimSpace(r.PostFormValue("account")); account != "" {
+		if !accountShaped(account) {
+			v.Stopped = v.W.Failed
+			h.render(w, r, http.StatusBadRequest, v)
+			return
+		}
+		h.answerWith(w, r, s, v, func(ctx context.Context, bearer, request string) (string, error) {
+			return h.api.ApproveAppSignInTo(ctx, bearer, request, account)
+		}, true)
+		return
+	}
 	h.approve(w, r, s, v)
+}
+
+// accountShaped is an account id as KIFF makes them: nothing else is sent on.
+func accountShaped(s string) bool {
+	if len(s) > 64 {
+		return false
+	}
+	for _, c := range s {
+		if !(c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '-' || c == '_') {
+			return false
+		}
+	}
+	return true
 }
 
 // showForm shows the sign-in form and marks this browser as shown it for the
@@ -232,16 +270,31 @@ func (h *AppSignInHandler) showForm(w http.ResponseWriter, r *http.Request, v ap
 	h.render(w, r, http.StatusOK, v)
 }
 
-// takeFormMark reports whether this browser was shown the form for request,
-// recently, and clears the mark either way: it's used once.
-func (h *AppSignInHandler) takeFormMark(w http.ResponseWriter, r *http.Request, request string) bool {
-	c, err := r.Cookie(appSignInCookie)
+// markHeld marks this browser as holding request, the first time it opens the
+// page for it: it's the browser the app's sheet opened.
+func (h *AppSignInHandler) markHeld(w http.ResponseWriter, r *http.Request, request string) {
+	if h.holds(r, request) {
+		return
+	}
+	http.SetCookie(w, &http.Cookie{
+		Name: appSignInHeldCookie, Value: h.sessions.Seal(appSignInHeldSeal, request+"."+strconv.FormatInt(h.now().Unix(), 10)),
+		Path: appSignInPath, MaxAge: int(appSignInFormTTL.Seconds()),
+		HttpOnly: true, Secure: h.sessions.CookieSecure(), SameSite: http.SameSiteLaxMode,
+	})
+}
+
+// holds reports whether this browser opened the page for request, recently.
+func (h *AppSignInHandler) holds(r *http.Request, request string) bool {
+	c, err := r.Cookie(appSignInHeldCookie)
 	if err != nil {
 		return false
 	}
-	http.SetCookie(w, &http.Cookie{Name: appSignInCookie, Value: "", Path: appSignInPath, MaxAge: -1,
-		HttpOnly: true, Secure: h.sessions.CookieSecure(), SameSite: http.SameSiteLaxMode})
-	mark, ok := h.sessions.Open(appSignInSeal, c.Value)
+	return h.markFor(appSignInHeldSeal, c.Value, request)
+}
+
+// markFor reports whether a sealed mark names request and is recent.
+func (h *AppSignInHandler) markFor(seal, value, request string) bool {
+	mark, ok := h.sessions.Open(seal, value)
 	if !ok {
 		return false
 	}
@@ -255,6 +308,18 @@ func (h *AppSignInHandler) takeFormMark(w http.ResponseWriter, r *http.Request, 
 	}
 	shown := time.Unix(sec, 0)
 	return !shown.After(h.now()) && h.now().Sub(shown) < appSignInFormTTL
+}
+
+// takeFormMark reports whether this browser was shown the form for request,
+// recently, and clears the mark either way: it's used once.
+func (h *AppSignInHandler) takeFormMark(w http.ResponseWriter, r *http.Request, request string) bool {
+	c, err := r.Cookie(appSignInCookie)
+	if err != nil {
+		return false
+	}
+	http.SetCookie(w, &http.Cookie{Name: appSignInCookie, Value: "", Path: appSignInPath, MaxAge: -1,
+		HttpOnly: true, Secure: h.sessions.CookieSecure(), SameSite: http.SameSiteLaxMode})
+	return h.markFor(appSignInSeal, c.Value, request)
 }
 
 func (h *AppSignInHandler) approve(w http.ResponseWriter, r *http.Request, s session.Session, v appSignInView) {
@@ -314,11 +379,65 @@ func (h *AppSignInHandler) answerWith(w http.ResponseWriter, r *http.Request, s 
 	case errors.Is(err, apiclient.ErrAppSignInOff):
 		v.Stopped = v.W.Off
 		h.render(w, r, http.StatusNotFound, v)
+	case errors.Is(err, apiclient.ErrAppSignInTenantRequired) && approved:
+		// More than one live account: the person chooses one here, in the
+		// browser tab. The API kept the request, since it refused before
+		// taking it.
+		if accounts := h.accountsToChoose(r, bearer); len(accounts) > 1 {
+			v.Email, v.Accounts = s.Email, accounts
+			h.render(w, r, http.StatusOK, v)
+			return
+		}
+		h.logger.WarnContext(r.Context(), "app sign-in: an account to name, and none to choose from")
+		v.Stopped = v.W.Failed
+		v.Back = h.closeFailed(r, bearer, v.Request)
+		h.render(w, r, http.StatusConflict, v)
 	default:
 		h.logger.WarnContext(r.Context(), "app sign-in: answer failed", slog.String("err", err.Error()))
 		v.Stopped = v.W.Failed
+		v.Back = h.closeFailed(r, bearer, v.Request)
 		h.render(w, r, refusedStatus(err), v)
 	}
+}
+
+// accountsToChoose is the person's live accounts, by name: active, and not
+// being deleted. Nil when they can't be read.
+func (h *AppSignInHandler) accountsToChoose(r *http.Request, bearer string) []appSignInAccount {
+	ms, err := h.api.MembershipsBearer(r.Context(), bearer)
+	if err != nil {
+		h.logger.WarnContext(r.Context(), "app sign-in: the accounts could not be read", slog.String("err", err.Error()))
+		return nil
+	}
+	var out []appSignInAccount
+	for _, m := range ms {
+		if m.Status != "active" || m.Deleting || !accountShaped(m.TenantID) {
+			continue
+		}
+		name := m.Account
+		if name == "" {
+			name = m.TenantID
+		}
+		out = append(out, appSignInAccount{TenantID: m.TenantID, Name: name})
+	}
+	return out
+}
+
+// closeFailed asks the API to close a request the page couldn't go on with,
+// and is where "Back to the app" goes: the app's redirect with server_error
+// and the app's own state, so the app says signing in didn't work. When the
+// API can't close it (the request is spent, or the API is down), it's the
+// plain way back, which carries no state. Only the browser the request was
+// opened in closes it (holds): a page that only knows the id can't.
+func (h *AppSignInHandler) closeFailed(r *http.Request, bearer, request string) template.URL {
+	if !h.holds(r, request) {
+		return appBackToApp
+	}
+	to, err := h.api.FailAppSignIn(r.Context(), bearer, request)
+	if err != nil || !strings.HasPrefix(to, appRedirectPrefix) {
+		return appBackToApp
+	}
+	// The address is the app's own redirect, checked just above.
+	return template.URL(to)
 }
 
 // refusedStatus is the status the failed page answers with: the API's own
@@ -410,7 +529,7 @@ func requestShaped(s string) bool {
 
 func (h *AppSignInHandler) render(w http.ResponseWriter, r *http.Request, status int, v appSignInView) {
 	v.Nonce = newNonce()
-	if v.Stopped != "" {
+	if v.Stopped != "" && v.Back == "" {
 		v.Back = appBackToApp
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -573,6 +692,21 @@ var appSignInPage = template.Must(template.New("appSignIn").Parse(`<!doctype htm
       }
     })();
   </script>
+  {{else if .Accounts}}
+  <p>{{.W.Choose}}</p>
+  {{range .Accounts}}
+  <form method="post" action="/sign-in/app">
+    <input type="hidden" name="request" value="{{$.Request}}">
+    <input type="hidden" name="ui_locales" value="{{$.Lang}}">
+    <input type="hidden" name="account" value="{{.TenantID}}">
+    <button class="go" type="submit" name="answer" value="continue">{{.Name}}</button>
+  </form>
+  {{end}}
+  <form method="post" action="/sign-in/app">
+    <input type="hidden" name="request" value="{{.Request}}">
+    <input type="hidden" name="ui_locales" value="{{.Lang}}">
+    <button class="no" type="submit" name="answer" value="cancel">{{.W.Cancel}}</button>
+  </form>
   {{else}}
   <form method="post" action="/sign-in/app">
     <input type="hidden" name="request" value="{{.Request}}">

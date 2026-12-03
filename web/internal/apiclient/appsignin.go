@@ -43,16 +43,31 @@ func (e *AppSignInRefused) Error() string {
 // (the request is kept: sign in again and come back); 410 →
 // ErrAppSignInGone; 404 → ErrAppSignInOff.
 func (c *Client) ApproveAppSignIn(ctx context.Context, bearer, request string) (string, error) {
-	return c.appSignIn(ctx, bearer, request, "/v1/auth/app/approve")
+	return c.appSignIn(ctx, bearer, request, "/v1/auth/app/approve", "")
+}
+
+// ApproveAppSignInTo answers it for one of the person's accounts, named in
+// the Kiff-Tenant header: the API still checks they're a member of it.
+// Errors as ApproveAppSignIn.
+func (c *Client) ApproveAppSignInTo(ctx context.Context, bearer, request, tenantID string) (string, error) {
+	return c.appSignIn(ctx, bearer, request, "/v1/auth/app/approve", tenantID)
 }
 
 // DenyAppSignIn closes the request as the person's cancel: the sheet goes to
 // the app's redirect with access_denied. Errors as ApproveAppSignIn.
 func (c *Client) DenyAppSignIn(ctx context.Context, bearer, request string) (string, error) {
-	return c.appSignIn(ctx, bearer, request, "/v1/auth/app/deny")
+	return c.appSignIn(ctx, bearer, request, "/v1/auth/app/deny", "")
 }
 
-func (c *Client) appSignIn(ctx context.Context, bearer, request, path string) (string, error) {
+// FailAppSignIn closes the request after the page couldn't go on: the sheet
+// goes to the app's redirect with server_error and the app's own state, so
+// the app says signing in didn't work. It names no account. Errors as
+// ApproveAppSignIn.
+func (c *Client) FailAppSignIn(ctx context.Context, bearer, request string) (string, error) {
+	return c.appSignIn(ctx, bearer, request, "/v1/auth/app/fail", "")
+}
+
+func (c *Client) appSignIn(ctx context.Context, bearer, request, path, tenantID string) (string, error) {
 	if c == nil {
 		return "", errors.New("apiclient: nil client")
 	}
@@ -73,6 +88,9 @@ func (c *Client) appSignIn(ctx context.Context, bearer, request, path string) (s
 	req.Header.Set("Authorization", "Bearer "+bearer)
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Accept", "application/json")
+	if tenantID != "" {
+		req.Header.Set("Kiff-Tenant", tenantID)
+	}
 	resp, err := c.http.Do(req)
 	if err != nil {
 		return "", fmt.Errorf("apiclient: app sign-in: %w", err)
