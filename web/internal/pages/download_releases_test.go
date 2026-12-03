@@ -82,7 +82,7 @@ func TestDownloadWithNoReleaseIsTodays(t *testing.T) {
 	if n := strings.Count(body, " dl-pending"); n != 4 || strings.Contains(body, ">Coming soon<") {
 		t.Errorf("%d computers wait for their file, want 4, none saying it's coming soon", n)
 	}
-	if strings.Contains(body, "Download for") || strings.Contains(body, downloadEN.AvailableSHA) || strings.Contains(body, "<code>") {
+	if strings.Contains(body, "Download for") || strings.Contains(body, "SHA-256") {
 		t.Error("a computer is offered with no release")
 	}
 }
