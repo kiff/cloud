@@ -641,7 +641,7 @@ func TestWebPricesArePinnedOnlyAsKIFFSellsThem(t *testing.T) {
 	pack := func(id, key string, amount int, currency string, once bool) packs.Pack {
 		return packs.Pack{ID: id, Credits: 500, StripePrice: key, Amount: amount, Currency: currency, Once: once}
 	}
-	got, err := s.ResolvePackPrices(ctx, []packs.Pack{
+	got, packAmounts, err := s.ResolvePackPrices(ctx, []packs.Pack{
 		pack("credits-500", "kiff_credits_500", 1149, "eur", false),
 		pack("credits-1500", "kiff_credits_1500", 2999, "eur", false),
 		pack("credits-5000", "kiff_credits_5000", 8499, "eur", false),
@@ -655,9 +655,14 @@ func TestWebPricesArePinnedOnlyAsKIFFSellsThem(t *testing.T) {
 	if err == nil || len(got) != 1 || got["price_500"] != "credits-500" {
 		t.Fatalf("packs: %v %v", got, err)
 	}
-	tiers, err := s.ResolveTierPrices(ctx)
+	tiers, tierAmounts, err := s.ResolveTierPrices(ctx)
 	if err == nil || len(tiers) != 1 || tiers["price_solo"] != tenant.TierSolo {
 		t.Fatalf("solo: %v %v", tiers, err)
+	}
+	// Each pinned price's amount is read with it, so the price shown is the one charged.
+	if len(packAmounts) != 1 || packAmounts["credits-500"] != (billing.Amount{Minor: 1149, Currency: "EUR"}) ||
+		len(tierAmounts) != 1 || tierAmounts["solo"] != (billing.Amount{Minor: 1249, Currency: "EUR"}) {
+		t.Fatalf("amounts: %v %v", packAmounts, tierAmounts)
 	}
 	if id, ok := tiers.IDFor("solo"); !ok || id != "price_solo" {
 		t.Fatalf("solo's id: %q %v", id, ok)

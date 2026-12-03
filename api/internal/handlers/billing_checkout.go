@@ -13,6 +13,7 @@ import (
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/billing"
 	"github.com/kiff/cloud/api/internal/membership"
+	"github.com/kiff/cloud/api/internal/offering"
 	"github.com/kiff/cloud/api/internal/packs"
 	"github.com/kiff/cloud/api/internal/tenant"
 	"github.com/kiff/cloud/api/internal/words"
@@ -69,6 +70,27 @@ type BillingCheckoutHandler struct {
 	// plan or pack is sold here only on its pinned price. Nil: none is.
 	soloPrices billing.TierPrices
 	packPrices billing.PackPrices
+	// offered says an item is on sale on the web now (WithOffering). Nil:
+	// nothing is, so no checkout opens.
+	offered func(ctx context.Context, item string) bool
+}
+
+// WithOffering opens a checkout only for what's on sale on the web now
+// (offering.IsOffered, from the sold.<item>.web switches): a cell switched
+// off refuses its checkout. A reader that can't read the switches says every
+// one is off, so a checkout fails closed.
+func (h *BillingCheckoutHandler) WithOffering(items []offering.Item, on func(ctx context.Context, name string) bool) *BillingCheckoutHandler {
+	if h != nil && on != nil {
+		h.offered = func(ctx context.Context, item string) bool {
+			return offering.IsOffered(items, func(name string) bool { return on(ctx, name) }, offering.Request{Channel: offering.Web}, item)
+		}
+	}
+	return h
+}
+
+// onSale says item is on sale on the web now; never without WithOffering.
+func (h *BillingCheckoutHandler) onSale(ctx context.Context, item string) bool {
+	return h.offered != nil && h.offered(ctx, item)
 }
 
 // WithPrices sells Solo at a tier, and a pack, only on the price pinned at boot
@@ -157,6 +179,11 @@ func (h *BillingCheckoutHandler) checkout(w http.ResponseWriter, r *http.Request
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "plans are monthly"})
 		return
 	}
+	if !h.onSale(r.Context(), offering.Company) {
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "plan_not_sold",
+			"message": words.OfferingWordsFor(r.Header.Get("Accept-Language")).Line(words.OfferNotSold)})
+		return
+	}
 	t, err := h.tenants.Get(r.Context(), id.Tenant)
 	if err != nil {
 		h.logger.ErrorContext(r.Context(), "billing: checkout: read account failed", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
@@ -224,6 +251,12 @@ func (h *BillingCheckoutHandler) soloCheckout(w http.ResponseWriter, r *http.Req
 	say := words.PlanWordsFor(r.Header.Get("Accept-Language"))
 	if _, tier := billing.TierPrice(plan); tier && (h.tiersOn == nil || !h.tiersOn(r.Context())) {
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "tiers_not_sold", "message": say.NotOnSale})
+		return
+	}
+	if !h.onSale(r.Context(), plan) {
+		// Its sold.<plan>.web switch is off, or the switches can't be read.
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "plan_not_sold",
+			"message": words.OfferingWordsFor(r.Header.Get("Accept-Language")).Line(words.OfferNotSold)})
 		return
 	}
 	if yearly {
@@ -309,9 +342,9 @@ func (h *BillingCheckoutHandler) packCheckout(w http.ResponseWriter, r *http.Req
 		return
 	}
 	price, pinned := h.packPrices.IDFor(pack.ID)
-	if pack.StripePrice == "" || !pinned {
-		// No Stripe price, or none KIFF pinned at boot at the table's amount:
-		// not sold here.
+	if pack.StripePrice == "" || !pinned || !h.onSale(r.Context(), pack.ID) {
+		// No Stripe price, none KIFF pinned at boot at the table's amount, or
+		// its sold.<pack>.web switch off (or unreadable): not sold here.
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "pack_not_sold"})
 		return
 	}
@@ -325,7 +358,8 @@ func (h *BillingCheckoutHandler) packCheckout(w http.ResponseWriter, r *http.Req
 	case pack.Credits > 0 && tenant.PlanFor(t).Canonical != tenant.PlanSolo:
 		// Credits are Solo's: the apps offer a pack only while Solo runs
 		// (can_buy.packs), and so does kiff.dev.
-		writeJSON(w, http.StatusConflict, map[string]string{"error": "packs_need_solo"})
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "packs_need_solo",
+			"message": words.OfferingWordsFor(r.Header.Get("Accept-Language")).Line(words.OfferPacksNeedSolo)})
 		return
 	case pack.Credits <= 0 && tenant.PlanFor(t).IncludedTasks == 0:
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "this account's tasks have no limit"})

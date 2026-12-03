@@ -29,6 +29,7 @@ import (
 	"flag"
 	"fmt"
 	"log/slog"
+	"maps"
 	"net/http"
 	"net/netip"
 	"os"
@@ -74,6 +75,7 @@ import (
 	"github.com/kiff/cloud/api/internal/newdevice"
 	"github.com/kiff/cloud/api/internal/notify"
 	"github.com/kiff/cloud/api/internal/oauth"
+	"github.com/kiff/cloud/api/internal/offering"
 	"github.com/kiff/cloud/api/internal/operatoralerts"
 	"github.com/kiff/cloud/api/internal/operatoraudit"
 	"github.com/kiff/cloud/api/internal/owneremail"
@@ -848,6 +850,8 @@ func run() error {
 	// on the web.
 	var soloPrices billing.TierPrices
 	var packPrices billing.PackPrices
+	// What each pinned price costs a buyer, read with it: the price GET /v1/offering shows on the web is the one charged.
+	webAmounts := billing.Amounts{}
 	var appleHandler *handlers.AppleHandler
 	var googleBilling *playstore.Billing
 	var googlePush *playstore.PushVerifier
@@ -859,12 +863,12 @@ func run() error {
 			// Solo's, Solo Plus's and Solo Max's prices, pinned once: Solo at a tier is granted on the web only for
 			// these IDs, never for whatever price a lookup key is moved to. A price change is a restart.
 			resolveCtx, cancelResolve := context.WithTimeout(context.Background(), 15*time.Second)
-			tierPrices, rerr := stripeClient.ResolveTierPrices(resolveCtx)
+			tierPrices, tierAmounts, rerr := stripeClient.ResolveTierPrices(resolveCtx)
 			if rerr != nil {
 				logger.Warn("billing: a solo price isn't in stripe as KIFF sells it; that tier isn't sold or granted on the web", slog.String("err", rerr.Error()))
 			}
 			// The packs' prices, the same way, each checked against the pack table's amount and currency.
-			webPacks, perr := stripeClient.ResolvePackPrices(resolveCtx, packCatalog.CreditPacks())
+			webPacks, packAmounts, perr := stripeClient.ResolvePackPrices(resolveCtx, packCatalog.CreditPacks())
 			cancelResolve()
 			if perr != nil {
 				logger.Warn("billing: a pack's price isn't in stripe as the pack table says; that pack isn't sold or granted on the web", slog.String("err", perr.Error()))
@@ -872,6 +876,8 @@ func run() error {
 			logger.Info("billing: web prices pinned", slog.Int("solo", len(tierPrices)), slog.Int("packs", len(webPacks)))
 			billingProcessor.WithTierPrices(tierPrices).WithPackPrices(webPacks, stripeClient)
 			soloPrices, packPrices = tierPrices, webPacks
+			maps.Copy(webAmounts, tierAmounts)
+			maps.Copy(webAmounts, packAmounts)
 		}
 		// Only the deployment's Stripe mode, from its key: a test-mode event never grants on production. A key
 		// whose mode can't be told grants and takes back no tier.
@@ -1393,6 +1399,7 @@ func run() error {
 		stripe:                   stripeClient,
 		soloPrices:               soloPrices,
 		packPrices:               packPrices,
+		webAmounts:               webAmounts,
 		appBaseURL:               os.Getenv(envAppBaseURL),
 		pool:                     pool,
 		lockPool:                 lockPool,
@@ -1537,6 +1544,7 @@ type routerDeps struct {
 	stripe             *billing.Stripe
 	soloPrices         billing.TierPrices
 	packPrices         billing.PackPrices
+	webAmounts         billing.Amounts
 	// Task packs, the members' requests for them, the pack table, and the
 	// tafs app's Apple purchases.
 	packLedger    packs.Ledger
@@ -1883,14 +1891,18 @@ func newRouter(deps routerDeps) http.Handler {
 				members = deps.memberStore
 			}
 			// Solo Plus and Solo Max are sold on kiff.dev only while the solo_tiers switch is on; no switches
-			// store reads off.
+			// store reads off. Each item is sold only while its sold.<item>.web switch is on: no switches store,
+			// or one that can't be read, sells nothing.
 			var tiersOnWeb func(ctx context.Context) bool
+			var soldOnWeb func(ctx context.Context, name string) bool
 			if sw != nil {
 				tiers := &switches.Reader{Store: sw}
 				tiersOnWeb = func(ctx context.Context) bool { return tiers.On(ctx, switches.SoloTiers) }
+				soldOnWeb = tiers.On
 			}
 			handlers.NewBillingCheckoutHandler(deps.tenantStore, deps.stripe, members, deps.appBaseURL, deps.logger).
-				WithPacks(deps.packCatalog, deps.packRequests).WithTiers(tiersOnWeb).WithPrices(deps.soloPrices, deps.packPrices).Register(authed)
+				WithPacks(deps.packCatalog, deps.packRequests).WithTiers(tiersOnWeb).WithPrices(deps.soloPrices, deps.packPrices).
+				WithOffering(offering.Catalog(deps.packCatalog), soldOnWeb).Register(authed)
 		}
 		deps.appleHandler.Register(authed)
 		if deps.googleHandler != nil {
@@ -2280,8 +2292,11 @@ func newRouter(deps routerDeps) http.Handler {
 	var tiersOn func(ctx context.Context) bool
 	// Whether an app on a store can change a Solo tier: off until each store's app can (tier_changes_apple, _google).
 	var tierChanges func(ctx context.Context, store string) bool
+	// What's on sale in each channel (sold.<item>.<channel>); no switches store: nothing is.
+	var sold func(ctx context.Context, name string) bool
 	if sw != nil {
 		tiers := &switches.Reader{Store: sw}
+		sold = tiers.On
 		tiersOn = func(ctx context.Context) bool { return tiers.On(ctx, switches.SoloTiers) }
 		tierChanges = func(ctx context.Context, store string) bool {
 			switch store {
@@ -2315,6 +2330,11 @@ func newRouter(deps routerDeps) http.Handler {
 			meterUsage.WithPeople(deps.memberStore)
 		}
 		meterUsage.Register(authed)
+		// What each channel sells this account now, in the reader's language (GET /v1/offering): the plan screens
+		// of the apps on the phones, the iPad and the desktop.
+		offer := handlers.NewOfferingHandler(deps.tenantStore, deps.packCatalog, deps.logger).WithSwitches(sold).
+			WithTiers(tiersOn).WithTierChanges(tierChanges).WithWebPrices(deps.webAmounts)
+		offer.Register(authed)
 		// The credits each run of a taf or of Coach used: kept from its
 		// runtime's report, read as the tasks are.
 		credits := handlers.NewCreditsHandler(deps.tenantStore, deps.meter, deps.logger).WithOwnUse(ownUse).
@@ -2330,6 +2350,7 @@ func newRouter(deps routerDeps) http.Handler {
 			if b, ok := deps.creditLedger.(packs.BoughtRead); ok {
 				credits.WithBought(b)
 				meterUsage.WithBought(b)
+				offer.WithBought(b)
 			}
 		}
 		if deps.agentStore != nil {
