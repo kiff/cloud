@@ -2,9 +2,13 @@ package handlers
 
 import (
 	"context"
+	"fmt"
 	"net/http"
+	"strings"
 
 	"github.com/kiff/cloud/api/internal/auth"
+	"github.com/kiff/cloud/api/internal/cardwords"
+	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/words"
 )
@@ -34,7 +38,157 @@ func (h *MandatesHandler) widensInForce(r *http.Request, tenantID string, cards 
 	if err != nil {
 		return nil, err
 	}
+	ws = h.limitWords(r, tenantID, cards, ws)
 	return widenWords(replyLanguage(r), h.categoryWords(r, tenantID, ws)), nil
+}
+
+// limitWords says each limit line of a change (a total's, a per-call
+// limit's) with the Card's own words for the limits it's about, as the
+// Card's lines say them (cardwords): "Raises a limit: €300 in total a day
+// → €500 in total a day", never mandate's "sum(amount_cents) … from 30000
+// to 50000". An amount is in the unit the Card's tools declare for it, a
+// count is calls, a per-item total says for each item, a tool is its title.
+// The reader's language when KIFF has the line in it, else English, whole.
+// A line it can't say that way (a window KIFF has no words for) keeps
+// mandate's.
+func (h *MandatesHandler) limitWords(r *http.Request, tenantID string, cards []mandate.Mandate, ws []cardWidening) []cardWidening {
+	limits := false
+	for _, w := range ws {
+		limits = limits || w.Kind == "aggregate" || w.Kind == "per_action"
+	}
+	if !limits {
+		return ws
+	}
+	lang := replyLanguage(r)
+	if _, ok := words.WideningIn(words.Lang(lang), words.LimitRemoved, []any{""}); !ok {
+		lang = string(words.EN)
+	}
+	wd := wordsIn(lang)
+	titles := h.toolTitles(r, tenantID)
+	units := map[string]map[string]domain.ParameterSpec{}
+	actionsByDomain := map[string][]domain.ActionSpec{}
+	for _, c := range cards {
+		sel := cardDomain(c)
+		if sel == "" {
+			continue
+		}
+		actions, seen := actionsByDomain[sel]
+		if !seen {
+			actions, _, _ = h.actionsFor(r, tenantID, sel)
+			actionsByDomain[sel] = actions
+		}
+		units[c.ID] = cardUnits(actions, c)
+	}
+	for i, w := range ws {
+		format, args, ok := limitLine(w, units[w.Card], titles, wd)
+		if !ok {
+			continue
+		}
+		line := fmt.Sprintf(format, args...)
+		if lang != string(words.EN) {
+			if s, ok := words.WideningIn(words.Lang(lang), format, args); ok {
+				line = s
+			}
+		}
+		ws[i].Words = line
+	}
+	return ws
+}
+
+// limitLine is a limit line's format and its arguments in the Card's own
+// words; false for a line that isn't one, or one it can't say.
+func limitLine(w cardWidening, units map[string]domain.ParameterSpec, titles map[string]string, wd *words.Words) (string, []any, bool) {
+	switch w.Kind {
+	case "per_action":
+		var q, action string
+		var was, now int64
+		switch w.Format {
+		case "Removes the limit of %d on %s for each %s":
+			if len(w.Args) != 3 {
+				return "", nil, false
+			}
+			was, _ = w.Args[0].(int64)
+			q, _ = w.Args[1].(string)
+			action, _ = w.Args[2].(string)
+			return words.ActionLimitRemoved, []any{cardwords.Name(action, titles[action]), wd.UpToEach(limitAmount(q, was, units, wd))}, q != "" && action != ""
+		case "Raises the limit on %s for each %s from %d to %d":
+			if len(w.Args) != 4 {
+				return "", nil, false
+			}
+			q, _ = w.Args[0].(string)
+			action, _ = w.Args[1].(string)
+			was, _ = w.Args[2].(int64)
+			now, _ = w.Args[3].(int64)
+			return words.ActionLimitRaised, []any{cardwords.Name(action, titles[action]), wd.UpToEach(limitAmount(q, was, units, wd)),
+				wd.UpToEach(limitAmount(q, now, units, wd))}, q != "" && action != ""
+		}
+	case "aggregate":
+		if w.Total == nil {
+			return "", nil, false
+		}
+		a := *w.Total
+		was, ok := totalWords(a, units, wd)
+		if !ok {
+			return "", nil, false
+		}
+		switch w.Format {
+		case "Removes the limit of %d on %s %s":
+			return words.LimitRemoved, []any{was}, true
+		case "Removes KIFF's safety ceiling of %d on %s %s":
+			return words.CeilingRemoved, []any{was}, true
+		case "Makes the limit of %d on %s %s KIFF's safety ceiling":
+			return words.LimitToCeiling, []any{was}, true
+		case "Makes KIFF's safety ceiling of %d on %s %s your own limit":
+			return words.CeilingToOwn, []any{was}, true
+		}
+		if w.Next == nil {
+			return "", nil, false
+		}
+		next := a
+		switch w.Format {
+		case "Raises the limit on %s %s from %d to %d":
+			next.Limit = w.Next.Limit
+			now, ok := totalWords(next, units, wd)
+			return words.LimitRaised, []any{was, now}, ok
+		case "Makes the limit on %s reset %s instead of %s":
+			next.Window = w.Next.Window
+			now, ok := totalWords(next, units, wd)
+			return words.LimitPeriod, []any{was, now}, ok
+		}
+	}
+	return "", nil, false
+}
+
+// totalWords is a total as the Card's line says it, without what happens
+// past it: "€300 in total a day", "20 calls a day for each invoice". KIFF's
+// ceiling reads as the calls it counts. false for a window KIFF has no
+// words for.
+func totalWords(a mandate.Aggregate, units map[string]domain.ParameterSpec, wd *words.Words) (string, bool) {
+	window := string(a.Window)
+	if !cardwords.KnownWindow(window) {
+		return "", false
+	}
+	q := fmt.Sprint(a.Quantity)
+	out := wd.CallCount(a.Limit) + " " + wd.WindowCount[window]
+	if cardwords.IsSum(q) {
+		out = limitAmount(q, a.Limit, units, wd) + " " + wd.WindowAmount[window]
+	}
+	if a.Quantity.Per != "" {
+		out += " " + cardwords.EachItem(a.Quantity.Per, wd)
+	}
+	return out, true
+}
+
+// limitAmount is a limit's figure as the Card's line says it: an amount
+// in the unit the Card's tools declare for its parameter, or a bare number
+// that says it has no currency; a count's figure, grouped.
+func limitAmount(q string, n int64, units map[string]domain.ParameterSpec, wd *words.Words) string {
+	if !cardwords.IsSum(q) {
+		return wd.Count(n)
+	}
+	param := strings.ToLower(strings.TrimSuffix(strings.TrimPrefix(strings.ToLower(q), "sum("), ")"))
+	p := units[param]
+	return cardwords.Money(n, p.Unit, p.Scale, wd)
 }
 
 // widenWords says each widening in the reader's language (words.WideningIn),
