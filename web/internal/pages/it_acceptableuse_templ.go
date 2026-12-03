@@ -113,7 +113,7 @@ func aupHeadIT() templ.Component {
 			templ_7745c5c3_Var3 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">Norme di utilizzo accettabile · v0.1</p><h1>Norme di utilizzo accettabile</h1><p class=\"legal-meta\"><strong>Ultimo aggiornamento:</strong> 23 ottobre 2026.</p><p class=\"legal-disclaimer\">Queste norme fanno parte delle <a href=\"/it/terms\">Condizioni di servizio</a> (§5) tra Kiff Agents OÜ e i suoi Clienti. Le parole definite nelle Condizioni hanno qui lo stesso significato. Domande: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p></header>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">Norme di utilizzo accettabile · v0.1</p><h1>Norme di utilizzo accettabile</h1><p class=\"legal-meta\"><strong>Ultimo aggiornamento:</strong> 3 dicembre 2026.</p><p class=\"legal-disclaimer\">Queste norme fanno parte delle <a href=\"/it/terms\">Condizioni di servizio</a> (§5) tra Kiff Agents OÜ e i suoi Clienti. Le parole definite nelle Condizioni hanno qui lo stesso significato. Domande: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p></header>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -142,7 +142,7 @@ func aupScopeIT() templ.Component {
 			templ_7745c5c3_Var4 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<section id=\"scope\"><h2>1. A chi si applicano</h2><p>Si applicano a ogni uso del Servizio: il sito web, la dashboard, l'API, il gateway e tafs. Riguardano te, le persone che fai entrare nel tuo account e ogni agente che agisce tramite esso, che l'agente l'abbia creato tu o che sia un taf.</p><p>L'azione di un agente è una tua azione. Una Card, una chiamata trattenuta approvata da una delle tue persone o un taf che hai avviato non spostano la responsabilità su di noi. Se un agente fa qualcosa che queste norme vietano, le norme le hai violate tu.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<section id=\"scope\"><h2>1. A chi si applicano</h2><p>Si applicano a ogni uso del Servizio: il sito web, la dashboard, l'API, il gateway e tafs. Riguardano te, le persone che fai entrare nel tuo account e ogni agente che agisce tramite esso, che l'agente l'abbia creato tu o che sia un taf.</p><p>L'azione di un agente è una tua azione. Una Card, una chiamata trattenuta approvata da una delle tue persone o un taf che hai avviato non spostano la responsabilità su di noi. Se un agente fa qualcosa che queste norme vietano, le norme le hai violate tu.</p><p id=\"respectful-use\">Nel browser gestito da KIFF, un taf non visita un sito il cui robots.txt chiede agli agenti di non farlo. In qualsiasi browser, compreso il tuo Chrome, un taf non aggira mai il controllo anti-bot di un sito.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -258,7 +258,7 @@ func aupChangesIT() templ.Component {
 			templ_7745c5c3_Var8 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<section id=\"changes\"><h2>5. Modifiche</h2><p>Possiamo aggiornare queste norme. Comunichiamo le modifiche sostanziali nello stesso modo previsto per le Condizioni (§16).</p><hr><p class=\"legal-footnote\"><strong>Versione del documento:</strong> v0.1.<br><strong>Ultimo aggiornamento:</strong> 23 ottobre 2026.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<section id=\"changes\"><h2>5. Modifiche</h2><p>Possiamo aggiornare queste norme. Comunichiamo le modifiche sostanziali nello stesso modo previsto per le Condizioni (§16).</p><hr><p class=\"legal-footnote\"><strong>Versione del documento:</strong> v0.1.<br><strong>Ultimo aggiornamento:</strong> 3 dicembre 2026.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

@@ -113,7 +113,7 @@ func aupHeadES() templ.Component {
 			templ_7745c5c3_Var3 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">Política de uso aceptable · v0.1</p><h1>Política de uso aceptable</h1><p class=\"legal-meta\"><strong>Última actualización:</strong> 23 de octubre de 2026.</p><p class=\"legal-disclaimer\">Esta política forma parte de las <a href=\"/es/terms\">Condiciones del servicio</a> (§5) entre Kiff Agents OÜ y sus Clientes. Las palabras definidas en las Condiciones significan lo mismo aquí. Preguntas: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p></header>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">Política de uso aceptable · v0.1</p><h1>Política de uso aceptable</h1><p class=\"legal-meta\"><strong>Última actualización:</strong> 3 de diciembre de 2026.</p><p class=\"legal-disclaimer\">Esta política forma parte de las <a href=\"/es/terms\">Condiciones del servicio</a> (§5) entre Kiff Agents OÜ y sus Clientes. Las palabras definidas en las Condiciones significan lo mismo aquí. Preguntas: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p></header>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -142,7 +142,7 @@ func aupScopeES() templ.Component {
 			templ_7745c5c3_Var4 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<section id=\"scope\"><h2>1. A quién se aplica</h2><p>Se aplica a todo uso del Servicio: el sitio web, el panel, la API, la pasarela y tafs. Te cubre a ti, a las personas a las que das acceso a tu cuenta y a todo agente que actúe a través de ella, tanto si el agente lo creaste tú como si es un taf.</p><p>La acción de un agente es tu acción. Una Card, una llamada retenida que aprobó una de las personas de tu cuenta o un taf que pusiste en marcha no nos trasladan la responsabilidad. Si un agente hace algo que esta política prohíbe, tú has incumplido la política.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<section id=\"scope\"><h2>1. A quién se aplica</h2><p>Se aplica a todo uso del Servicio: el sitio web, el panel, la API, la pasarela y tafs. Te cubre a ti, a las personas a las que das acceso a tu cuenta y a todo agente que actúe a través de ella, tanto si el agente lo creaste tú como si es un taf.</p><p>La acción de un agente es tu acción. Una Card, una llamada retenida que aprobó una de las personas de tu cuenta o un taf que pusiste en marcha no nos trasladan la responsabilidad. Si un agente hace algo que esta política prohíbe, tú has incumplido la política.</p><p id=\"respectful-use\">En el navegador que gestiona KIFF, un taf no visita un sitio cuyo robots.txt pide a los agentes que no lo hagan. En cualquier navegador, incluido tu propio Chrome, un taf nunca elude la comprobación de bots de un sitio.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -258,7 +258,7 @@ func aupChangesES() templ.Component {
 			templ_7745c5c3_Var8 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<section id=\"changes\"><h2>5. Cambios</h2><p>Podemos actualizar esta política. Avisamos de los cambios sustanciales del mismo modo que para las Condiciones (§16).</p><hr><p class=\"legal-footnote\"><strong>Versión del documento:</strong> v0.1.<br><strong>Última actualización:</strong> 23 de octubre de 2026.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<section id=\"changes\"><h2>5. Cambios</h2><p>Podemos actualizar esta política. Avisamos de los cambios sustanciales del mismo modo que para las Condiciones (§16).</p><hr><p class=\"legal-footnote\"><strong>Versión del documento:</strong> v0.1.<br><strong>Última actualización:</strong> 3 de diciembre de 2026.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

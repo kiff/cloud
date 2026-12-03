@@ -37,7 +37,7 @@ templ privacyHeadSR() {
 		<p class="legal-badge">Politika privatnosti · v0.1</p>
 		<h1>Politika privatnosti</h1>
 		<p class="legal-meta">
-			<strong>Poslednje ažuriranje:</strong> 1. decembar 2026. <strong>Datum stupanja na snagu:</strong> 24. maj 2026.
+			<strong>Poslednje ažuriranje:</strong> 3. decembar 2026. <strong>Datum stupanja na snagu:</strong> 24. maj 2026.
 		</p>
 		<p class="legal-disclaimer">
 			Ova politika objašnjava kako KIFF Cloud obrađuje podatke o ličnosti na veb-sajtu, kontrolnoj tabli, API-ju i u aplikaciji tafs za iPhone, iPad, Android i računare. Pitanja: <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>.
@@ -178,6 +178,15 @@ templ privacyLawfulBasesSR() {
 		<p>Taf koji radi bez ikoga u tom trenutku (po rasporedu ili kada nešto stigne) oslanja se na pristanak osobe koja ga je napravila ili preuzela, a ako nje nema, prve osobe koja upravlja tafs naloga i dozvoli.</p>
 		<p><strong>Kada povučete pristanak,</strong> Coach i vaši tafs prestaju da vam odgovaraju. Taf čija se izvršavanja oslanjaju na vaš pristanak pauzira: rasporedi staju, a ono što stiže čeka. Nastavlja kada se pristanak ponovo da ili kada ga neko ko upravlja tafs naloga preuzme sa svojim. Povlačenje ne menja ono što je ranije poslato.</p>
 		<p>Anthropic je naveden na <a href="/subprocessors">/subprocessors</a> (na engleskom), sa mestom obrade i kada može duže da čuva podatke.</p>
+		<h3 id="taf-buys">Kada taf kupuje za vas</h3>
+		<p>Da bi kupovao za vas, taf koristi <strong>profil za kupovinu</strong> vašeg naloga: ime i imejl kupca (i telefon, ako ga dodate), adrese za isporuku, podatke za račun (naziv, adresu i PIB firme) i gde idu potvrde i računi. Mogu da ga vide ili menjaju samo osobe koje upravljaju naplatom naloga. Taf iz profila dobija samo ono što mu daje Card koji ste potpisali.</p>
+		<ul>
+			<li><strong>Prodavnica</strong> dobija ono što je potrebno njenoj kasi: ime, imejl, telefon (ako ste ga dodali) i adresu za isporuku kupca, podatke za račun i plaćanje. Od tada se na ono što je primila primenjuje politika privatnosti same prodavnice.</li>
+			<li><strong>Pružalac platnih usluga</strong> koji izdaje jednokratnu karticu ili token dobija iznos, prodavnicu i referencu kupovine. Broj vaše kartice ostaje kod vaše banke, novčanika ili kartičnog računa. KIFF ga nikada ne dobija.</li>
+			<li><strong>KIFF</strong> čuva potpisanu potvrdu svakog plaćanja: šta je kupljeno, u kojoj prodavnici, za koliko, po kom Card-u i ko je to odobrio. Potvrde se čuvaju kao i ostale potvrde KIFF-a (<a href="#retention">Čuvanje podataka</a>).</li>
+			<li><strong>Profil</strong> se čuva dok ga ne promenite ili ne izbrišete nalog. Dokument koji taf sačuva za vas (potvrda ili račun) ide tamo gde kaže profil.</li>
+		</ul>
+		<p>Ovo koristimo da bismo uradili ono što ste tražili od tafa (član 6(1)(b) GDPR-a, ugovor), a potvrde čuvamo da bismo pokazali šta je urađeno i odobreno (član 6(1)(c) i (f)).</p>
 	</section>
 }
 
@@ -403,7 +412,7 @@ templ privacyContactSR() {
 		<hr/>
 
 		<p class="legal-footnote">
-			<strong>Verzija dokumenta:</strong> v0.1.<br/> <strong>Poslednje ažuriranje:</strong> 1. decembar 2026.
+			<strong>Verzija dokumenta:</strong> v0.1.<br/> <strong>Poslednje ažuriranje:</strong> 3. decembar 2026.
 		</p>
 	</section>
 }

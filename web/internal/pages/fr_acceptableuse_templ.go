@@ -113,7 +113,7 @@ func aupHeadFR() templ.Component {
 			templ_7745c5c3_Var3 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">Politique d'utilisation acceptable · v0.1</p><h1>Politique d'utilisation acceptable</h1><p class=\"legal-meta\"><strong>Dernière mise à jour :</strong> 23 octobre 2026.</p><p class=\"legal-disclaimer\">Cette politique fait partie des <a href=\"/fr/terms\">Conditions d'utilisation</a> (§ 5) conclues entre Kiff Agents OÜ et ses Clients. Les mots définis dans les Conditions ont le même sens ici. Questions : <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p></header>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">Politique d'utilisation acceptable · v0.1</p><h1>Politique d'utilisation acceptable</h1><p class=\"legal-meta\"><strong>Dernière mise à jour :</strong> 3 décembre 2026.</p><p class=\"legal-disclaimer\">Cette politique fait partie des <a href=\"/fr/terms\">Conditions d'utilisation</a> (§ 5) conclues entre Kiff Agents OÜ et ses Clients. Les mots définis dans les Conditions ont le même sens ici. Questions : <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p></header>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -142,7 +142,7 @@ func aupScopeFR() templ.Component {
 			templ_7745c5c3_Var4 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<section id=\"scope\"><h2>1. À qui elle s'applique</h2><p>Elle s'applique à toute utilisation du Service : le site web, le tableau de bord, l'API, la passerelle et tafs. Elle vous concerne, vous, les personnes à qui vous donnez accès à votre compte, et chaque agent qui agit par ce compte, que vous ayez construit l'agent ou qu'il s'agisse d'un taf.</p><p>L'action d'un agent est votre action. Une Card, un appel retenu approuvé par l'un des vôtres, ou un taf que vous avez lancé ne nous transfère pas la responsabilité. Si un agent fait quelque chose que cette politique interdit, c'est vous qui avez enfreint la politique.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<section id=\"scope\"><h2>1. À qui elle s'applique</h2><p>Elle s'applique à toute utilisation du Service : le site web, le tableau de bord, l'API, la passerelle et tafs. Elle vous concerne, vous, les personnes à qui vous donnez accès à votre compte, et chaque agent qui agit par ce compte, que vous ayez construit l'agent ou qu'il s'agisse d'un taf.</p><p>L'action d'un agent est votre action. Une Card, un appel retenu approuvé par l'un des vôtres, ou un taf que vous avez lancé ne nous transfère pas la responsabilité. Si un agent fait quelque chose que cette politique interdit, c'est vous qui avez enfreint la politique.</p><p id=\"respectful-use\">Dans le navigateur que KIFF exploite, un taf ne visite pas un site dont le fichier robots.txt demande aux agents de ne pas le faire. Dans tout navigateur, y compris votre propre Chrome, un taf ne contourne jamais la vérification anti-robots d'un site.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -258,7 +258,7 @@ func aupChangesFR() templ.Component {
 			templ_7745c5c3_Var8 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<section id=\"changes\"><h2>5. Modifications</h2><p>Nous pouvons mettre à jour cette politique. Nous notifions les modifications substantielles de la même manière que pour les Conditions (§ 16).</p><hr><p class=\"legal-footnote\"><strong>Version du document :</strong> v0.1.<br><strong>Dernière mise à jour :</strong> 23 octobre 2026.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<section id=\"changes\"><h2>5. Modifications</h2><p>Nous pouvons mettre à jour cette politique. Nous notifions les modifications substantielles de la même manière que pour les Conditions (§ 16).</p><hr><p class=\"legal-footnote\"><strong>Version du document :</strong> v0.1.<br><strong>Dernière mise à jour :</strong> 3 décembre 2026.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
