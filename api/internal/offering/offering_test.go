@@ -52,9 +52,9 @@ func same(a, b []string) bool {
 func TestOnSaleStartsAsWhatLiveSells(t *testing.T) {
 	on := reader(&switches.MemoryStore{})
 	want := map[Channel][]string{
-		Web:    {Solo, SoloPlus, SoloMax, Company, "credits-500", "credits-1500", "credits-5000"},
-		Apple:  {Solo, SoloPlus, SoloMax, "credits-500", "credits-1500", "credits-5000"},
-		Google: {Solo, SoloPlus, SoloMax, "credits-500", "credits-1500", "credits-5000", "credits-firstmonth"},
+		Web:    {Solo, SoloPlus, SoloMax, Company, "credits-500", "credits-1500"},
+		Apple:  {Solo, SoloPlus, SoloMax, "credits-500", "credits-1500"},
+		Google: {Solo, SoloPlus, SoloMax, "credits-500", "credits-1500", "credits-firstmonth"},
 	}
 	items := catalog(t)
 	for _, ch := range Channels {
