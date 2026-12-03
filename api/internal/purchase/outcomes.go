@@ -136,8 +136,8 @@ func (p PayOutcomes) casesOf(ctx context.Context, tenantID string, done []string
 type PayStatus struct {
 	Status tooloutcome.Status
 	Asked  bool
-	// Money is PayCaptured or PayAuthorized for a done pay whose case's
-	// money says so; "" otherwise, which says neither.
+	// Money is PayCaptured, PayAuthorized or PayDiffers for a done pay
+	// whose case's money says so; "" otherwise, which says none of them.
 	Money string
 }
 
@@ -145,6 +145,9 @@ type PayStatus struct {
 const (
 	PayCaptured   = "captured"
 	PayAuthorized = "authorized"
+	// PayDiffers is money captured that isn't the payment approved: more
+	// than was authorized, or with no authorization.
+	PayDiffers = "differs"
 )
 
 // CaseMoney reads a case's money as KIFF settled it from the card's events.
@@ -166,15 +169,29 @@ func (p PayOutcomes) Pay(ctx context.Context, tenantID, proposalID string) (PayS
 		return PayStatus{Status: tooloutcome.Sending}, nil
 	}
 	st := PayStatus{Status: o.Status, Asked: o.Status == tooloutcome.Unknown}
-	m, ok := p.Cases.(CaseMoney)
-	if o.Status != tooloutcome.Done || !ok {
+	if o.Status != tooloutcome.Done || p.Cases == nil {
 		return st, nil
 	}
+	// Done only when a case says it was bought: a pay with no case (purchase
+	// opening off, or no purchase on it) keeps the gateway's done in
+	// Outcomes, and here reads as sending, never as bought.
 	cases, err := p.casesOf(ctx, tenantID, []string{proposalID})
 	if err != nil {
 		return PayStatus{}, err
 	}
-	money, err := m.MoneyOf(ctx, tenantID, cases[proposalID])
+	caseID := cases[proposalID]
+	states, err := p.Cases.States(ctx, tenantID, []string{caseID})
+	if err != nil {
+		return PayStatus{}, err
+	}
+	if states[caseID] != StateDone {
+		return PayStatus{Status: tooloutcome.Sending}, nil
+	}
+	m, ok := p.Cases.(CaseMoney)
+	if !ok {
+		return st, nil
+	}
+	money, err := m.MoneyOf(ctx, tenantID, caseID)
 	if err != nil {
 		return PayStatus{}, err
 	}
@@ -183,13 +200,17 @@ func (p PayOutcomes) Pay(ctx context.Context, tenantID, proposalID string) (PayS
 }
 
 // payMoney is a case's money as a pay's status names it: captured, in whole
-// or in part; authorized and not captured; or neither.
+// or in part, up to what was authorized; authorized and not captured;
+// differs, captured past what was authorized or with no authorization, so
+// not the payment that was approved; or none of these.
 func payMoney(money string) string {
 	switch money {
-	case MoneyCaptured, MoneyCapturedLess, MoneySplit, MoneyOverCapture, MoneyForceCapture:
+	case MoneyCaptured, MoneyCapturedLess, MoneySplit:
 		return PayCaptured
 	case MoneyAuthorized:
 		return PayAuthorized
+	case MoneyOverCapture, MoneyForceCapture:
+		return PayDiffers
 	}
 	return ""
 }

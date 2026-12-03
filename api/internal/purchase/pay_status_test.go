@@ -47,6 +47,12 @@ func TestPayReadsTheCaseAndItsMoney(t *testing.T) {
 		{"bought, captured in parts", &tooloutcome.Outcome{Status: tooloutcome.Done, At: at}, StateDone, MoneySplit, PayStatus{Status: tooloutcome.Done, Money: PayCaptured}},
 		{"bought, captured less", &tooloutcome.Outcome{Status: tooloutcome.Done, At: at}, StateDone, MoneyCapturedLess, PayStatus{Status: tooloutcome.Done, Money: PayCaptured}},
 		{"bought, authorized only", &tooloutcome.Outcome{Status: tooloutcome.Done, At: at}, StateDone, MoneyAuthorized, PayStatus{Status: tooloutcome.Done, Money: PayAuthorized}},
+		// Captured past what was authorized, or with none: not the payment approved, never "captured".
+		{"bought, captured more", &tooloutcome.Outcome{Status: tooloutcome.Done, At: at}, StateDone, MoneyOverCapture, PayStatus{Status: tooloutcome.Done, Money: PayDiffers}},
+		{"bought, force-captured", &tooloutcome.Outcome{Status: tooloutcome.Done, At: at}, StateDone, MoneyForceCapture, PayStatus{Status: tooloutcome.Done, Money: PayDiffers}},
+		// A pay with no case (purchase opening off, or no purchase on it): the gateway's done is never "bought".
+		{"tool done, no case", &tooloutcome.Outcome{Status: tooloutcome.Done, At: at}, "", MoneyCaptured, PayStatus{Status: tooloutcome.Sending}},
+		{"found, no case", &tooloutcome.Outcome{Status: tooloutcome.Done, Found: true, At: at}, "", MoneyCaptured, PayStatus{Status: tooloutcome.Sending}},
 		// Neither captured nor standing as authorized: says neither, never "captured".
 		{"bought, reversed", &tooloutcome.Outcome{Status: tooloutcome.Done, At: at}, StateDone, MoneyReversed, PayStatus{Status: tooloutcome.Done}},
 		{"bought, refunded", &tooloutcome.Outcome{Status: tooloutcome.Done, At: at}, StateDone, MoneyRefunded, PayStatus{Status: tooloutcome.Done}},
