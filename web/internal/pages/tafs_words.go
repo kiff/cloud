@@ -124,6 +124,15 @@ type tafsGoogle struct {
 // lang is the language's code: "en", "de", ...
 func (w tafsWords) lang() string { return w.Cost.Lang }
 
+// download is /tafs/download's words in the page's language, for the phone
+// stores' lines /tafs shares with it; English where that page has none.
+func (w tafsWords) download() downloadWords {
+	if d, ok := downloadByLang[w.lang()]; ok {
+		return d
+	}
+	return downloadEN
+}
+
 // inEnglish marks a link to a page only in English, on a translated page.
 func (w tafsWords) inEnglish() string {
 	if w.lang() == "en" {

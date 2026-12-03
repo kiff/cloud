@@ -169,6 +169,11 @@ func (w downloadWords) chromeAlt() string { return or(w.ChromeAlt, downloadEN.Ch
 
 func (w downloadWords) appStoreAlt() string { return or(w.AppStoreAlt, downloadEN.AppStoreAlt) }
 
+// comingAppStore stands for the App Store badge until the listing is live.
+func (w downloadWords) comingAppStore() string {
+	return or(w.ComingAppStore, downloadEN.ComingAppStore)
+}
+
 func (w downloadWords) sha() string { return or(w.AvailableSHA, downloadEN.AvailableSHA) }
 
 func (w downloadWords) checkHow() string { return or(w.CheckHow, downloadEN.CheckHow) }
