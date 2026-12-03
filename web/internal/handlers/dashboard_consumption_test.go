@@ -171,7 +171,7 @@ func TestSettingsBilledByApple(t *testing.T) {
 			t.Errorf("missing %q", want)
 		}
 	}
-	for _, sold := range []string{"Manage billing", "Choose Company", `href="/pricing"`} {
+	for _, sold := range []string{"Manage billing", "Choose Company", `href="/tafs/pricing"`} {
 		if strings.Contains(body, sold) {
 			t.Errorf("an Apple-billed workspace is offered %q", sold)
 		}

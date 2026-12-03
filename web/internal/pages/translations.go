@@ -7,6 +7,20 @@ import (
 	"github.com/kiff/cloud/web/internal/components"
 )
 
+// OfferLinks are the v1 offer's ways in, set by the operator. AppURL is the
+// app: the public TestFlight link until the App Store listing is live, then
+// the listing. PlayURL is the Android app's Google Play listing. TalkURL is
+// Company's way to a person on /tafs/pricing: the booking link when one is
+// configured (KIFF_PRICING_BUSINESS_INTAKE_URL), else CompanyMail.
+type OfferLinks struct {
+	AppURL  string
+	PlayURL string
+	// AppStoreLive says tafs's App Store listing is live, so
+	// /tafs/download links it (KIFF_APP_STORE_LIVE).
+	AppStoreLive bool
+	TalkURL      string
+}
+
 // A TranslatedPage builds one of the pages that exist in every site
 // language (components.TranslatedPages). /tafs takes the offer's links;
 // the others ignore them.
@@ -25,6 +39,7 @@ var englishPages = map[string]TranslatedPage{
 	"/legal/dpa":      func(OfferLinks) templ.Component { return DPA() },
 	"/support":        func(OfferLinks) templ.Component { return Support() },
 	"/tafs/download":  func(o OfferLinks) templ.Component { return downloadIn(downloadEN, o) },
+	"/tafs/pricing":   func(o OfferLinks) templ.Component { return TafsPricingEN(o) },
 	"/tafs/watch":     func(OfferLinks) templ.Component { return TafsWatch() },
 	"/tafs/privacy":   func(OfferLinks) templ.Component { return TafsPrivacy() },
 	"/tafs/terms":     func(OfferLinks) templ.Component { return TafsTerms() },

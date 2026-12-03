@@ -283,7 +283,7 @@ templ settingsWorkspaceCard(v DashboardView) {
 				} else if canonicalPlan(v.Me) == "trial" {
 					<a class="btn btn-primary" href="/dashboard/checkout?plan=team">{ trialActionLabel(v) }</a>
 				}
-				<a class="btn btn-secondary" href="/pricing">See pricing</a>
+				<a class="btn btn-secondary" href="/tafs/pricing">See pricing</a>
 			}
 		</div>
 	</article>
@@ -337,7 +337,7 @@ templ settingsConsumptionCard(v DashboardView) {
 		<p class="dash-note">{ consumptionNote(v) }</p>
 		if !billedByApple(v) {
 			<div class="dash-plan-actions">
-				<a class="btn btn-secondary" href="/pricing">See pricing</a>
+				<a class="btn btn-secondary" href="/tafs/pricing">See pricing</a>
 			</div>
 		}
 	</article>

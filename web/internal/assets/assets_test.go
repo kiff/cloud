@@ -25,6 +25,7 @@ func TestFSContainsStylesheets(t *testing.T) {
 		"css/studio.css",
 		"css/landing.css",
 		"css/pricing.css",
+		"css/tafs-pricing.css",
 		"css/prose.css",
 		"css/whitepaper.css",
 		"css/docs.css",
