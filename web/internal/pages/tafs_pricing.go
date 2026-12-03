@@ -25,6 +25,23 @@ const (
 	CoachJobs = 4
 )
 
+// tafs' limits as the page states them, the same on every plan, each from
+// tafs cloud's own settings: how often a scheduled taf can wake, how long a
+// run works at a stretch (waits for an approval aside), what a message can
+// carry, how big a file a taf makes can be, how long runs and chats are kept,
+// and how long a message waits while credits are out.
+const (
+	TafsWakeMinutes  = 15
+	TafsRunMinutes   = 15
+	TafsAttachments  = 5
+	TafsImageMB      = 10
+	TafsPDFMB        = 25
+	TafsDocMB        = 2
+	TafsFileOutMB    = 10
+	TafsKeptDays     = 30
+	TafsOutWaitHours = 48
+)
+
 // JapanNoticePath is where Japan's seller notice is served (the country
 // package's notice).
 const JapanNoticePath = "/legal/japan"
@@ -89,7 +106,8 @@ func barPercent(credits int) int {
 
 // tafsPricingWords are /tafs/pricing's own lines in one language
 // (tafs_pricing_words.go). An F at the end of a name marks a line with
-// placeholders: {n} and {jobs} are numbers, {price} a price, each written as
+// placeholders: {n}, {jobs} and the limits' ({min}, {run}, {img}, {pdf},
+// {doc}, {out}, {days}, {hours}) are numbers, {price} a price, each written as
 // the language writes it.
 type tafsPricingWords struct {
 	Lang string
@@ -108,14 +126,23 @@ type tafsPricingWords struct {
 	EverythingSolo                           string
 	GetPlus2, GetPlus3, GetPlus4             string
 	GetMax2, GetMax3, GetMax4                string
+	// What every plan includes, past each tier's own lines.
+	IncludesTitle, Inc1, Inc2, Inc3, IncWaitF string
+	// The limits, the same on every plan.
+	LimitsTitle, LimitWakeF, LimitRunF, LimitFilesF, LimitKeptF string
+	// No surprise charges, and who makes tafs.
+	NoSurpriseTitle, NoSurpriseBody, EUTitle, EUBody string
 	// What a credit is, and the three ways they come.
 	CreditTitle, CreditBody, FreeTitle, FreeBodyF string
 	MonthlyTitle, MonthlyBody, PacksTitle         string
 	PacksBody, PacksHeading, PacksNote            string
 	// Where to buy.
-	WhereTitle, WhereWebTitle, WhereWebBody, WhereStoreTitle, WhereStoreBody string
+	WhereTitle, WhereWebTitle, WhereWebBody, WherePay, WhereStoreTitle, WhereStoreBody string
+	// Company's roles, groups and Record, under its price.
+	CompanyRoles, CompanyGroups, CompanyRecord string
 	// The questions.
-	Questions, QFree, AFree, QOut, AOut, QChange, AChange string
+	Questions, QFree, AFree, QOut, AOutF, QChange, AChange string
+	QInvoice, AInvoice, QApps, AApps                       string
 }
 
 // tafsPricingView is /tafs/pricing in one language: its own lines, the lines
@@ -167,7 +194,13 @@ func (v tafsPricingView) price(cents int) string {
 func (v tafsPricingView) number(n int) string { return v.U.Number(int64(n)) }
 
 func (v tafsPricingView) fill(line string, n int) string {
-	return strings.NewReplacer("{n}", v.number(n), "{jobs}", v.number(CoachJobs)).Replace(line)
+	return strings.NewReplacer(
+		"{n}", v.number(n), "{jobs}", v.number(CoachJobs),
+		"{min}", v.number(TafsWakeMinutes), "{run}", v.number(TafsRunMinutes),
+		"{img}", v.number(TafsImageMB), "{pdf}", v.number(TafsPDFMB),
+		"{doc}", v.number(TafsDocMB), "{out}", v.number(TafsFileOutMB),
+		"{days}", v.number(TafsKeptDays), "{hours}", v.number(TafsOutWaitHours),
+	).Replace(line)
 }
 
 // creditsN is "500 credits".
@@ -205,6 +238,20 @@ func (v tafsPricingView) gets(plan string) []string {
 	}
 	return []string{v.fill(v.W.GetSolo1F, TafsSoloCredits), v.fill(v.W.GetSolo2F, 0), v.W.GetSolo3, v.W.GetSolo4}
 }
+
+// includes is what every plan includes: Coach, every device, no limit on tafs
+// or apps, the Card's check, the Record, and how long messages wait.
+func (v tafsPricingView) includes() []string {
+	return []string{v.W.Inc1, v.W.Inc2, v.W.Inc3, v.W.GetSolo3, v.W.GetSolo4, v.fill(v.W.IncWaitF, 0)}
+}
+
+// limits are the limits, figures filled in.
+func (v tafsPricingView) limits() []string {
+	return []string{v.fill(v.W.LimitWakeF, 0), v.fill(v.W.LimitRunF, 0), v.fill(v.W.LimitFilesF, TafsAttachments), v.fill(v.W.LimitKeptF, 0)}
+}
+
+// aOut is what happens when credits run out, the wait filled in.
+func (v tafsPricingView) aOut() string { return v.fill(v.W.AOutF, 0) }
 
 // freeBody is what's free on every plan, Coach's jobs filled in.
 func (v tafsPricingView) freeBody() string { return v.fill(v.W.FreeBodyF, 0) }
