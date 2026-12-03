@@ -20,6 +20,7 @@ updated together, and `TestGlossaryCopyIsCurrent` fails until they agree.
 | Run now | Jetzt ausführen | Lancer maintenant | Ejecutar ahora | Esegui ora | Executar agora | Nu uitvoeren | Uruchom teraz |
 | credits | Credits | crédits | créditos | crediti | créditos | credits | kredyty |
 | spend limit | Ausgabenlimit | plafond de dépenses | límite de gasto | limite di spesa | limite de gastos | uitgavenlimiet | limit wydatków |
+| safety ceiling (KIFF's own fixed total on a Card, never the owner's limit) | Sicherheitsobergrenze | plafond de sécurité | tope de seguridad | tetto di sicurezza | teto de segurança | veiligheidsplafond | pułap bezpieczeństwa |
 | Plan & usage | Tarif & Nutzung | Forfait et utilisation | Plan y uso | Piano e utilizzo | Plano e utilização | Abonnement en gebruik | Plan i wykorzystanie |
 | door | Tür | porte | puerta | porta | porta | deur | drzwi |
 | Record (KIFF's record) | Protokoll | Registre | Registro | Registro | Registo | Logboek | Rejestr |
