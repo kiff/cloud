@@ -136,7 +136,14 @@ func TestTafsPricingFiguresAreTheConstants(t *testing.T) {
 	}
 	// And they are the constants'.
 	en := tafsCostWords{Lang: "en"}
-	for _, c := range []int{TafsSoloCents, TafsSoloPlusCents, TafsSoloMaxCents, TafsPackCents[500], TafsPackCents[1500], TafsPackCents[5000], CompanySeatCents} {
+	prices := []int{TafsSoloCents, TafsSoloPlusCents, TafsSoloMaxCents, CompanySeatCents}
+	for _, p := range pricingPacks() {
+		if p.Cents <= 0 {
+			t.Errorf("the %d pack has no price", p.Credits)
+		}
+		prices = append(prices, p.Cents)
+	}
+	for _, c := range prices {
 		p := en.money(c)
 		if c%100 == 0 {
 			p = strings.TrimSuffix(p, ".00")
