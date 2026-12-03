@@ -384,6 +384,9 @@ func PurchaseLine(p Purchase, w *words.Words) (string, error) {
 	if p.Invoice != "" {
 		parts = append(parts, w.InvoicesTo(p.Invoice))
 	}
+	if p.Buyer != "" || p.Invoice != "" {
+		parts = append(parts, w.TypedNotChecked)
+	}
 	return strings.Join(parts, " · "), nil
 }
 

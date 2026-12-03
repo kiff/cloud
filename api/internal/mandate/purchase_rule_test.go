@@ -1,7 +1,10 @@
 package mandate_test
 
 import (
+	"encoding/json"
 	"errors"
+	"os"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -240,5 +243,53 @@ func TestChangingTheBuyingProfileIsSigned(t *testing.T) {
 	fewer.DeliverAlso = nil
 	if ws := mandate.Widens(&cur, card(fewer)); len(ws) != 0 {
 		t.Errorf("an address removed: %+v", ws)
+	}
+}
+
+// The characters no field may hold are tafs's, code point for code point
+// (testdata/buying-profile.json is tafs's vectors/buying-profile.json, copied
+// byte for byte): KIFF signs nothing tafs refuses, and refuses nothing tafs
+// keeps.
+func TestABuyingFieldRefusesTheVectorsHiddenCharacters(t *testing.T) {
+	raw, err := os.ReadFile("testdata/buying-profile.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var v struct{ Hidden [][2]string }
+	if err := json.Unmarshal(raw, &v); err != nil || len(v.Hidden) == 0 {
+		t.Fatalf("the vector's hidden set: %v", err)
+	}
+	listed := func(r rune) bool {
+		for _, h := range v.Hidden {
+			a, _ := strconv.ParseInt(h[0], 16, 32)
+			b, _ := strconv.ParseInt(h[1], 16, 32)
+			if int64(r) >= a && int64(r) <= b {
+				return true
+			}
+		}
+		return false
+	}
+	var differ []string
+	for r := rune(0); r <= 0x10FFFF; r++ {
+		if r >= 0xD800 && r <= 0xDFFF {
+			continue
+		}
+		if mandate.PlainFieldForTest("Ana"+string(r)) == listed(r) {
+			differ = append(differ, strconv.FormatInt(int64(r), 16))
+		}
+	}
+	if len(differ) > 0 {
+		t.Fatalf("%d code points differ from tafs's set, first %v", len(differ), differ[:min(len(differ), 10)])
+	}
+	// The joiners names are written with stay; a filler doesn't.
+	whole := within
+	whole.DeliverTo = &lyon
+	whole.Buyer = &mandate.PurchaseBuyer{Name: "Mohammad\u200cReza", Email: "orders@example.com"}
+	if err := mandate.ValidatePurchaseForTest("buy", buying(whole)); err != nil {
+		t.Fatalf("a joiner: %v", err)
+	}
+	whole.Buyer.Name = "Ana\u3164Lind"
+	if err := mandate.ValidatePurchaseForTest("buy", buying(whole)); err == nil {
+		t.Fatal("a Hangul filler in the buyer's name was signed")
 	}
 }

@@ -5,7 +5,6 @@ import (
 	"regexp"
 	"slices"
 	"strings"
-	"unicode"
 )
 
 // PurchaseRule is how a purchase under a grant is decided (Thune): every
@@ -68,12 +67,30 @@ var (
 	vatPattern = regexp.MustCompile(`^(CHE[0-9]{9}(MWST|TVA|IVA)?|[A-Z]{2}[A-Z0-9]{2,13})$`)
 )
 
-// plainField is one line the owner typed: no control or invisible
-// character, at most MaxAddressField characters.
+// plainField is one line the owner typed: no hidden character, at most
+// MaxAddressField characters.
 func plainField(f string) bool {
-	return len([]rune(f)) <= MaxAddressField && strings.IndexFunc(f, func(r rune) bool {
-		return unicode.In(r, unicode.Cc, unicode.Cf, unicode.Zl, unicode.Zp)
-	}) < 0
+	return len([]rune(f)) <= MaxAddressField && strings.IndexFunc(f, hidden) < 0
+}
+
+// hiddenRanges are the code points no field of a buying profile may hold,
+// the same set tafs cloud refuses (its vectors/buying-profile.json "hidden"):
+// controls, line and paragraph separators, direction marks and overrides,
+// zero-width and invisible characters, fillers and variation selectors. The
+// joiners U+200C and U+200D aren't in it: names are written with them.
+var hiddenRanges = [][2]rune{
+	{0x0000, 0x001F}, {0x007F, 0x009F}, {0x00AD, 0x00AD}, {0x034F, 0x034F}, {0x061C, 0x061C}, {0x115F, 0x1160},
+	{0x180E, 0x180E}, {0x200B, 0x200B}, {0x200E, 0x200F}, {0x2028, 0x202E}, {0x2060, 0x2064}, {0x2066, 0x2069},
+	{0x3164, 0x3164}, {0xFE00, 0xFE0F}, {0xFEFF, 0xFEFF}, {0xFFA0, 0xFFA0}, {0xFFF9, 0xFFFB}, {0xE0000, 0xE007F},
+}
+
+func hidden(r rune) bool {
+	for _, h := range hiddenRanges {
+		if r >= h[0] && r <= h[1] {
+			return true
+		}
+	}
+	return false
 }
 
 // addressProblem says what's wrong with a delivery or invoice address, or "".

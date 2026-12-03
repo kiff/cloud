@@ -94,11 +94,14 @@ type Cards struct {
 	DeliversOnlyTo func(address string) string
 	// OrdersFor is who a purchase rule's orders are in the name of, and
 	// InvoicesTo what its invoices say, each shown as typed.
-	OrdersFor    func(who string) string
-	InvoicesTo   func(who string) string
-	PriceUpTo    func(amount, list string) string
-	ShopKinds    map[string]string
-	PriceReasons map[string]string
+	OrdersFor  func(who string) string
+	InvoicesTo func(who string) string
+	// TypedNotChecked follows them: they're typed in at checkout, and
+	// nothing checks the shop's page kept them.
+	TypedNotChecked string
+	PriceUpTo       func(amount, list string) string
+	ShopKinds       map[string]string
+	PriceReasons    map[string]string
 }
 
 // MoneyStyle is how a language writes an amount: the thousands separator,
