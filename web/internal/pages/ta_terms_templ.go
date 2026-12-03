@@ -786,7 +786,7 @@ func termsContactTA() templ.Component {
 			templ_7745c5c3_Var24 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<section id=\"contact\"><h2>20. எங்களைத் தொடர்புகொள்ள</h2><p>வணிகம் மற்றும் ஒப்பந்தம் தொடர்பான கேள்விகள்: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p><p>பொதுவான தயாரிப்புக் கேள்விகள்: <a href=\"mailto:hello@kiff.dev\">hello@kiff.dev</a>. தனியுரிமைக் கேள்விகள்: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. பாதுகாப்பு வெளிப்படுத்தல்கள்: <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>.</p><hr><p class=\"legal-footnote\"><strong>ஆவணப் பதிப்பு:</strong> v0.1.<br><strong>கடைசியாகப் புதுப்பிக்கப்பட்டது:</strong> 2 டிசம்பர் 2026.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<section id=\"contact\"><h2>20. எங்களைத் தொடர்புகொள்ள</h2><p>வணிகம் மற்றும் ஒப்பந்தம் தொடர்பான கேள்விகள்: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p><p>பொதுவான தயாரிப்புக் கேள்விகள்: <a href=\"mailto:hello@kiff.dev\">hello@kiff.dev</a>. தனியுரிமைக் கேள்விகள்: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. பாதுகாப்பு வெளிப்படுத்தல்கள்: <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>.</p><hr><p class=\"legal-footnote\"><strong>ஆவணப் பதிப்பு:</strong> v0.1.<br><strong>கடைசியாகப் புதுப்பிக்கப்பட்டது:</strong> 3 டிசம்பர் 2026.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

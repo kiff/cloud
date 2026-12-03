@@ -786,7 +786,7 @@ func termsContactKA() templ.Component {
 			templ_7745c5c3_Var24 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<section id=\"contact\"><h2>20. დაგვიკავშირდით</h2><p>კომერციული და სახელშეკრულებო კითხვები: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p><p>პროდუქტთან დაკავშირებული ზოგადი კითხვები: <a href=\"mailto:hello@kiff.dev\">hello@kiff.dev</a>. კონფიდენციალურობის კითხვები: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. უსაფრთხოების გამჟღავნებები: <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>.</p><hr><p class=\"legal-footnote\"><strong>დოკუმენტის ვერსია:</strong> v0.1.<br><strong>ბოლო განახლება:</strong> 2026 წლის 2 დეკემბერი.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<section id=\"contact\"><h2>20. დაგვიკავშირდით</h2><p>კომერციული და სახელშეკრულებო კითხვები: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p><p>პროდუქტთან დაკავშირებული ზოგადი კითხვები: <a href=\"mailto:hello@kiff.dev\">hello@kiff.dev</a>. კონფიდენციალურობის კითხვები: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. უსაფრთხოების გამჟღავნებები: <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>.</p><hr><p class=\"legal-footnote\"><strong>დოკუმენტის ვერსია:</strong> v0.1.<br><strong>ბოლო განახლება:</strong> 2026 წლის 3 დეკემბერი.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

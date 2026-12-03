@@ -789,7 +789,7 @@ func termsContactLT() templ.Component {
 			templ_7745c5c3_Var24 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<section id=\"contact\"><h2>20. Susisiekite su mumis</h2><p>Komerciniai ir sutartiniai klausimai: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p><p>Bendri klausimai apie produktą: <a href=\"mailto:hello@kiff.dev\">hello@kiff.dev</a>. Privatumo klausimai: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Pranešimai apie saugumo spragas: <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>.</p><hr><p class=\"legal-footnote\"><strong>Dokumento versija:</strong> v0.1.<br><strong>Paskutinį kartą atnaujinta:</strong> 2026 m. gruodžio 2 d.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<section id=\"contact\"><h2>20. Susisiekite su mumis</h2><p>Komerciniai ir sutartiniai klausimai: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p><p>Bendri klausimai apie produktą: <a href=\"mailto:hello@kiff.dev\">hello@kiff.dev</a>. Privatumo klausimai: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Pranešimai apie saugumo spragas: <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>.</p><hr><p class=\"legal-footnote\"><strong>Dokumento versija:</strong> v0.1.<br><strong>Paskutinį kartą atnaujinta:</strong> 2026 m. gruodžio 3 d.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

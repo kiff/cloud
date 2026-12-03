@@ -378,7 +378,7 @@ func termsContactUR() templ.Component {
 			templ_7745c5c3_Var13 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "<section id=\"contact\"><h2>20. ہم سے رابطہ کریں</h2><p>تجارتی اور معاہدے سے متعلق سوالات: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>۔</p><p>مصنوعے سے متعلق عمومی سوالات: <a href=\"mailto:hello@kiff.dev\">hello@kiff.dev</a>۔ رازداری سے متعلق سوالات: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>۔ سیکیورٹی کے انکشافات: <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>۔</p><hr><p class=\"legal-footnote\"><strong>دستاویز کا ورژن:</strong> v0.1۔<br><strong>آخری تازہ کاری:</strong> 2 دسمبر 2026۔</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "<section id=\"contact\"><h2>20. ہم سے رابطہ کریں</h2><p>تجارتی اور معاہدے سے متعلق سوالات: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>۔</p><p>مصنوعے سے متعلق عمومی سوالات: <a href=\"mailto:hello@kiff.dev\">hello@kiff.dev</a>۔ رازداری سے متعلق سوالات: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>۔ سیکیورٹی کے انکشافات: <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>۔</p><hr><p class=\"legal-footnote\"><strong>دستاویز کا ورژن:</strong> v0.1۔<br><strong>آخری تازہ کاری:</strong> 3 دسمبر 2026۔</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

@@ -787,7 +787,7 @@ func termsContactLV() templ.Component {
 			templ_7745c5c3_Var24 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<section id=\"contact\"><h2>20. Sazinieties ar mums</h2><p>Komerciāli un līgumiski jautājumi: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p><p>Vispārīgi jautājumi par produktu: <a href=\"mailto:hello@kiff.dev\">hello@kiff.dev</a>. Privātuma jautājumi: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Ziņojumi par drošības problēmām: <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>.</p><hr><p class=\"legal-footnote\"><strong>Dokumenta versija:</strong> v0.1.<br><strong>Pēdējoreiz atjaunināti:</strong> 2026. gada 2. decembrī.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<section id=\"contact\"><h2>20. Sazinieties ar mums</h2><p>Komerciāli un līgumiski jautājumi: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p><p>Vispārīgi jautājumi par produktu: <a href=\"mailto:hello@kiff.dev\">hello@kiff.dev</a>. Privātuma jautājumi: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Ziņojumi par drošības problēmām: <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>.</p><hr><p class=\"legal-footnote\"><strong>Dokumenta versija:</strong> v0.1.<br><strong>Pēdējoreiz atjaunināti:</strong> 2026. gada 3. decembrī.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

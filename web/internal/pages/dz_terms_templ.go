@@ -786,7 +786,7 @@ func termsContactDZ() templ.Component {
 			templ_7745c5c3_Var24 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<section id=\"contact\"><h2>20. འབྲེལ་བ།</h2><p>ཚོང་ལས་དང་གན་རྒྱའི་དྲི་བ། <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p><p>ཐོན་སྐྱེད་སྤྱིར་བཏང་གི་དྲི་བ། <a href=\"mailto:hello@kiff.dev\">hello@kiff.dev</a>. སྒེར་གསང་གི་དྲི་བ། <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. ཉེན་སྲུང་གསལ་བཤད། <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>.</p><hr><p class=\"legal-footnote\"><strong>ཡིག་ཆའི་ཐོན་རིམ།</strong> v0.1.<br><strong>མཇུག་གི་གསར་བསྐྱར།</strong> སྤྱི་ལོ་ 2026 ཟླ་བ་བཅུ་གཉིས་པའི་ཚེས་ 2</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<section id=\"contact\"><h2>20. འབྲེལ་བ།</h2><p>ཚོང་ལས་དང་གན་རྒྱའི་དྲི་བ། <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p><p>ཐོན་སྐྱེད་སྤྱིར་བཏང་གི་དྲི་བ། <a href=\"mailto:hello@kiff.dev\">hello@kiff.dev</a>. སྒེར་གསང་གི་དྲི་བ། <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. ཉེན་སྲུང་གསལ་བཤད། <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>.</p><hr><p class=\"legal-footnote\"><strong>ཡིག་ཆའི་ཐོན་རིམ།</strong> v0.1.<br><strong>མཇུག་གི་གསར་བསྐྱར།</strong> སྤྱི་ལོ་ 2026 ཟླ་བ་བཅུ་གཉིས་པའི་ཚེས་ 3</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

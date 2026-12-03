@@ -378,7 +378,7 @@ func termsContactTK() templ.Component {
 			templ_7745c5c3_Var13 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "<section id=\"contact\"><h2>20. Biz bilen habarlaşyň</h2><p>Täjirçilik we şertnama soraglary: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p><p>Önüm baradaky umumy soraglar: <a href=\"mailto:hello@kiff.dev\">hello@kiff.dev</a>. Gizlinlik soraglary: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Howpsuzlyk habarlary: <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>.</p><hr><p class=\"legal-footnote\"><strong>Resminamanyň wersiýasy:</strong> v0.1.<br><strong>Soňky täzelenme:</strong> 2026-njy ýylyň 2-nji dekabry.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "<section id=\"contact\"><h2>20. Biz bilen habarlaşyň</h2><p>Täjirçilik we şertnama soraglary: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p><p>Önüm baradaky umumy soraglar: <a href=\"mailto:hello@kiff.dev\">hello@kiff.dev</a>. Gizlinlik soraglary: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Howpsuzlyk habarlary: <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>.</p><hr><p class=\"legal-footnote\"><strong>Resminamanyň wersiýasy:</strong> v0.1.<br><strong>Soňky täzelenme:</strong> 2026-njy ýylyň 3-nji dekabry.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

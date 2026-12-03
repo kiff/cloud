@@ -786,7 +786,7 @@ func termsContactVI() templ.Component {
 			templ_7745c5c3_Var24 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<section id=\"contact\"><h2>20. Liên hệ với chúng tôi</h2><p>Câu hỏi thương mại và hợp đồng: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p><p>Câu hỏi chung về sản phẩm: <a href=\"mailto:hello@kiff.dev\">hello@kiff.dev</a>. Câu hỏi về quyền riêng tư: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Báo cáo lỗ hổng bảo mật: <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>.</p><hr><p class=\"legal-footnote\"><strong>Phiên bản tài liệu:</strong> v0.1.<br><strong>Cập nhật lần cuối:</strong> 2 tháng mười hai năm 2026.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<section id=\"contact\"><h2>20. Liên hệ với chúng tôi</h2><p>Câu hỏi thương mại và hợp đồng: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p><p>Câu hỏi chung về sản phẩm: <a href=\"mailto:hello@kiff.dev\">hello@kiff.dev</a>. Câu hỏi về quyền riêng tư: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Báo cáo lỗ hổng bảo mật: <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>.</p><hr><p class=\"legal-footnote\"><strong>Phiên bản tài liệu:</strong> v0.1.<br><strong>Cập nhật lần cuối:</strong> 3 tháng mười hai năm 2026.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

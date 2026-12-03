@@ -786,7 +786,7 @@ func termsContactMN() templ.Component {
 			templ_7745c5c3_Var24 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<section id=\"contact\"><h2>20. Бидэнтэй холбогдох</h2><p>Худалдааны болон гэрээний асуулт: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p><p>Бүтээгдэхүүний ерөнхий асуулт: <a href=\"mailto:hello@kiff.dev\">hello@kiff.dev</a>. Нууцлалын асуулт: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Аюулгүй байдлын мэдээлэл: <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>.</p><hr><p class=\"legal-footnote\"><strong>Баримт бичгийн хувилбар:</strong> v0.1.<br><strong>Сүүлд шинэчилсэн:</strong> 2026 оны арван хоёрдугаар сарын 2.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<section id=\"contact\"><h2>20. Бидэнтэй холбогдох</h2><p>Худалдааны болон гэрээний асуулт: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p><p>Бүтээгдэхүүний ерөнхий асуулт: <a href=\"mailto:hello@kiff.dev\">hello@kiff.dev</a>. Нууцлалын асуулт: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Аюулгүй байдлын мэдээлэл: <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>.</p><hr><p class=\"legal-footnote\"><strong>Баримт бичгийн хувилбар:</strong> v0.1.<br><strong>Сүүлд шинэчилсэн:</strong> 2026 оны арван хоёрдугаар сарын 3.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

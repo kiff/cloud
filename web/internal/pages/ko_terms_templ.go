@@ -786,7 +786,7 @@ func termsContactKO() templ.Component {
 			templ_7745c5c3_Var24 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<section id=\"contact\"><h2>20. 연락처</h2><p>영업 및 계약 관련 문의: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p><p>일반 제품 문의: <a href=\"mailto:hello@kiff.dev\">hello@kiff.dev</a>. 개인정보 관련 문의: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. 보안 취약점 신고: <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>.</p><hr><p class=\"legal-footnote\"><strong>문서 버전:</strong> v0.1.<br><strong>최종 업데이트:</strong> 2026년 12월 2일.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<section id=\"contact\"><h2>20. 연락처</h2><p>영업 및 계약 관련 문의: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p><p>일반 제품 문의: <a href=\"mailto:hello@kiff.dev\">hello@kiff.dev</a>. 개인정보 관련 문의: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. 보안 취약점 신고: <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>.</p><hr><p class=\"legal-footnote\"><strong>문서 버전:</strong> v0.1.<br><strong>최종 업데이트:</strong> 2026년 12월 3일.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

@@ -786,7 +786,7 @@ func termsContactLO() templ.Component {
 			templ_7745c5c3_Var24 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<section id=\"contact\"><h2>20. ຕິດຕໍ່ພວກເຮົາ</h2><p>ຄຳຖາມທາງການຄ້າ ແລະ ສັນຍາ: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p><p>ຄຳຖາມທົ່ວໄປກ່ຽວກັບຜະລິດຕະພັນ: <a href=\"mailto:hello@kiff.dev\">hello@kiff.dev</a>. ຄຳຖາມກ່ຽວກັບຄວາມເປັນສ່ວນຕົວ: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. ການເປີດເຜີຍດ້ານຄວາມປອດໄພ: <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>.</p><hr><p class=\"legal-footnote\"><strong>ເວີຊັນເອກະສານ:</strong> v0.1.<br><strong>ອັບເດດຄັ້ງຫຼ້າສຸດ:</strong> 2 ທັນວາ 2026.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<section id=\"contact\"><h2>20. ຕິດຕໍ່ພວກເຮົາ</h2><p>ຄຳຖາມທາງການຄ້າ ແລະ ສັນຍາ: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p><p>ຄຳຖາມທົ່ວໄປກ່ຽວກັບຜະລິດຕະພັນ: <a href=\"mailto:hello@kiff.dev\">hello@kiff.dev</a>. ຄຳຖາມກ່ຽວກັບຄວາມເປັນສ່ວນຕົວ: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. ການເປີດເຜີຍດ້ານຄວາມປອດໄພ: <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>.</p><hr><p class=\"legal-footnote\"><strong>ເວີຊັນເອກະສານ:</strong> v0.1.<br><strong>ອັບເດດຄັ້ງຫຼ້າສຸດ:</strong> 3 ທັນວາ 2026.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

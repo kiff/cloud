@@ -786,7 +786,7 @@ func termsContactHY() templ.Component {
 			templ_7745c5c3_Var24 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<section id=\"contact\"><h2>20. Կապվեք մեզ հետ</h2><p>Առևտրային և պայմանագրային հարցեր՝ <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>։</p><p>Արտադրանքի վերաբերյալ ընդհանուր հարցեր՝ <a href=\"mailto:hello@kiff.dev\">hello@kiff.dev</a>։ Գաղտնիության հարցեր՝ <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>։ Անվտանգության բացահայտումներ՝ <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>։</p><hr><p class=\"legal-footnote\"><strong>Փաստաթղթի տարբերակ՝</strong> v0.1։<br><strong>Վերջին թարմացում՝</strong> 2026 թվականի դեկտեմբերի 2։</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<section id=\"contact\"><h2>20. Կապվեք մեզ հետ</h2><p>Առևտրային և պայմանագրային հարցեր՝ <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>։</p><p>Արտադրանքի վերաբերյալ ընդհանուր հարցեր՝ <a href=\"mailto:hello@kiff.dev\">hello@kiff.dev</a>։ Գաղտնիության հարցեր՝ <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>։ Անվտանգության բացահայտումներ՝ <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>։</p><hr><p class=\"legal-footnote\"><strong>Փաստաթղթի տարբերակ՝</strong> v0.1։<br><strong>Վերջին թարմացում՝</strong> 2026 թվականի դեկտեմբերի 3։</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

@@ -786,7 +786,7 @@ func termsContactID() templ.Component {
 			templ_7745c5c3_Var24 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<section id=\"contact\"><h2>20. Hubungi kami</h2><p>Pertanyaan komersial dan kontraktual: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p><p>Pertanyaan produk umum: <a href=\"mailto:hello@kiff.dev\">hello@kiff.dev</a>. Pertanyaan privasi: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Pengungkapan keamanan: <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>.</p><hr><p class=\"legal-footnote\"><strong>Versi dokumen:</strong> v0.1.<br><strong>Terakhir diperbarui:</strong> 2 Desember 2026.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<section id=\"contact\"><h2>20. Hubungi kami</h2><p>Pertanyaan komersial dan kontraktual: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p><p>Pertanyaan produk umum: <a href=\"mailto:hello@kiff.dev\">hello@kiff.dev</a>. Pertanyaan privasi: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Pengungkapan keamanan: <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>.</p><hr><p class=\"legal-footnote\"><strong>Versi dokumen:</strong> v0.1.<br><strong>Terakhir diperbarui:</strong> 3 Desember 2026.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

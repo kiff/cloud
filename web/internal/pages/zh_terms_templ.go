@@ -786,7 +786,7 @@ func termsContactZH() templ.Component {
 			templ_7745c5c3_Var24 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<section id=\"contact\"><h2>20. 聯絡我們</h2><p>商務與合約問題：<a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>。</p><p>一般產品問題：<a href=\"mailto:hello@kiff.dev\">hello@kiff.dev</a>。隱私問題：<a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>。安全揭露：<a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>。</p><hr><p class=\"legal-footnote\"><strong>文件版本：</strong>v0.1。<br><strong>最後更新：</strong>2026 年十二月 2 日。</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<section id=\"contact\"><h2>20. 聯絡我們</h2><p>商務與合約問題：<a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>。</p><p>一般產品問題：<a href=\"mailto:hello@kiff.dev\">hello@kiff.dev</a>。隱私問題：<a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>。安全揭露：<a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>。</p><hr><p class=\"legal-footnote\"><strong>文件版本：</strong>v0.1。<br><strong>最後更新：</strong>2026 年十二月 3 日。</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

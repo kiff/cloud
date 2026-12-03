@@ -786,7 +786,7 @@ func termsContactCA() templ.Component {
 			templ_7745c5c3_Var24 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<section id=\"contact\"><h2>20. Contacteu-nos</h2><p>Consultes comercials i contractuals: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p><p>Consultes generals de producte: <a href=\"mailto:hello@kiff.dev\">hello@kiff.dev</a>. Consultes de privadesa: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Divulgacions de seguretat: <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>.</p><hr><p class=\"legal-footnote\"><strong>Versió del document:</strong> v0.1.<br><strong>Darrera actualització:</strong> 2 de desembre de 2026.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<section id=\"contact\"><h2>20. Contacteu-nos</h2><p>Consultes comercials i contractuals: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p><p>Consultes generals de producte: <a href=\"mailto:hello@kiff.dev\">hello@kiff.dev</a>. Consultes de privadesa: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Divulgacions de seguretat: <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>.</p><hr><p class=\"legal-footnote\"><strong>Versió del document:</strong> v0.1.<br><strong>Darrera actualització:</strong> 3 de desembre de 2026.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

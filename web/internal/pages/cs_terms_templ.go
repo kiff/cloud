@@ -787,7 +787,7 @@ func termsContactCS() templ.Component {
 			templ_7745c5c3_Var24 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<section id=\"contact\"><h2>20. Kontaktujte nás</h2><p>Obchodní a smluvní dotazy: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p><p>Obecné dotazy k produktu: <a href=\"mailto:hello@kiff.dev\">hello@kiff.dev</a>. Dotazy k ochraně osobních údajů: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Hlášení bezpečnostních problémů: <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>.</p><hr><p class=\"legal-footnote\"><strong>Verze dokumentu:</strong> v0.1.<br><strong>Poslední aktualizace:</strong> 2. prosince 2026.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<section id=\"contact\"><h2>20. Kontaktujte nás</h2><p>Obchodní a smluvní dotazy: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p><p>Obecné dotazy k produktu: <a href=\"mailto:hello@kiff.dev\">hello@kiff.dev</a>. Dotazy k ochraně osobních údajů: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Hlášení bezpečnostních problémů: <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>.</p><hr><p class=\"legal-footnote\"><strong>Verze dokumentu:</strong> v0.1.<br><strong>Poslední aktualizace:</strong> 3. prosince 2026.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

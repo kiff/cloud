@@ -786,7 +786,7 @@ func termsContactSQ() templ.Component {
 			templ_7745c5c3_Var24 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<section id=\"contact\"><h2>20. Na kontaktoni</h2><p>Pyetje komerciale dhe kontraktore: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p><p>Pyetje të përgjithshme për produktin: <a href=\"mailto:hello@kiff.dev\">hello@kiff.dev</a>. Pyetje për privatësinë: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Zbulime sigurie: <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>.</p><hr><p class=\"legal-footnote\"><strong>Versioni i dokumentit:</strong> v0.1.<br><strong>Përditësuar së fundi:</strong> 2 dhjetor 2026.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<section id=\"contact\"><h2>20. Na kontaktoni</h2><p>Pyetje komerciale dhe kontraktore: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p><p>Pyetje të përgjithshme për produktin: <a href=\"mailto:hello@kiff.dev\">hello@kiff.dev</a>. Pyetje për privatësinë: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Zbulime sigurie: <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>.</p><hr><p class=\"legal-footnote\"><strong>Versioni i dokumentit:</strong> v0.1.<br><strong>Përditësuar së fundi:</strong> 3 dhjetor 2026.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

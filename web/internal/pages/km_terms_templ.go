@@ -786,7 +786,7 @@ func termsContactKM() templ.Component {
 			templ_7745c5c3_Var24 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<section id=\"contact\"><h2>20. ទាក់ទងមកយើង</h2><p>សំណួរពាណិជ្ជកម្ម និងកិច្ចសន្យា៖ <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>។</p><p>សំណួរទូទៅអំពីផលិតផល៖ <a href=\"mailto:hello@kiff.dev\">hello@kiff.dev</a>។ សំណួរឯកជនភាព៖ <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>។ ការបង្ហាញសុវត្ថិភាព៖ <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>។</p><hr><p class=\"legal-footnote\"><strong>កំណែឯកសារ៖</strong> v0.1។<br><strong>ធ្វើបច្ចុប្បន្នភាពចុងក្រោយ៖</strong> 2 ធ្នូ 2026។</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<section id=\"contact\"><h2>20. ទាក់ទងមកយើង</h2><p>សំណួរពាណិជ្ជកម្ម និងកិច្ចសន្យា៖ <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>។</p><p>សំណួរទូទៅអំពីផលិតផល៖ <a href=\"mailto:hello@kiff.dev\">hello@kiff.dev</a>។ សំណួរឯកជនភាព៖ <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>។ ការបង្ហាញសុវត្ថិភាព៖ <a href=\"mailto:security@kiff.dev\">security@kiff.dev</a>។</p><hr><p class=\"legal-footnote\"><strong>កំណែឯកសារ៖</strong> v0.1។<br><strong>ធ្វើបច្ចុប្បន្នភាពចុងក្រោយ៖</strong> 3 ធ្នូ 2026។</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
