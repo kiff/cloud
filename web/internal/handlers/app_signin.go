@@ -41,9 +41,13 @@ const (
 	appSignInCookie = "kiff_app_signin"
 	// appSignInSeal is the mark's purpose for Seal.
 	appSignInSeal = "app-signin-form"
-	// appSignInHeldCookie marks this browser as the one the app's request was
-	// opened in: only that browser's page closes the request after a failure
-	// (closeFailed), never a page that only knows its id.
+	// appSignInHeldCookie marks a browser that opened the page for a request:
+	// only such a browser's page closes the request after a failure
+	// (closeFailed), never a POST that only carries its id. It proves this
+	// browser opened the page for the id, not that it's the app's own sheet: a
+	// second browser with the id and a KIFF session could still close it and
+	// get its state back, never a code. The id travels only in the app's
+	// sheet, so that's the reach /deny already has.
 	appSignInHeldCookie = "kiff_app_signin_held"
 	// appSignInHeldSeal is the held mark's purpose for Seal.
 	appSignInHeldSeal = "app-signin-held"
@@ -270,8 +274,8 @@ func (h *AppSignInHandler) showForm(w http.ResponseWriter, r *http.Request, v ap
 	h.render(w, r, http.StatusOK, v)
 }
 
-// markHeld marks this browser as holding request, the first time it opens the
-// page for it: it's the browser the app's sheet opened.
+// markHeld marks this browser as having opened the page for request, the
+// first time it does (appSignInHeldCookie says what that proves).
 func (h *AppSignInHandler) markHeld(w http.ResponseWriter, r *http.Request, request string) {
 	if h.holds(r, request) {
 		return
@@ -426,8 +430,8 @@ func (h *AppSignInHandler) accountsToChoose(r *http.Request, bearer string) []ap
 // and is where "Back to the app" goes: the app's redirect with server_error
 // and the app's own state, so the app says signing in didn't work. When the
 // API can't close it (the request is spent, or the API is down), it's the
-// plain way back, which carries no state. Only the browser the request was
-// opened in closes it (holds): a page that only knows the id can't.
+// plain way back, which carries no state. Only a browser that opened the page
+// for the request closes it (holds), never a POST with the id alone.
 func (h *AppSignInHandler) closeFailed(r *http.Request, bearer, request string) template.URL {
 	if !h.holds(r, request) {
 		return appBackToApp
