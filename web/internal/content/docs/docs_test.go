@@ -516,9 +516,18 @@ func TestCreditsPageCarriesThePricingDetails(t *testing.T) {
 		"€11.49", "€29.99", "€84.99", "never expire",
 		"€0.01 a credit", "€50 to start", "80%", "100%", "48 hours",
 		"€0.02 an action", "reverse charge", "order form", "kiff.dev",
+		"Solo Plus", "3,000 credits a month", "Solo Max", "12,000", "App Store",
+		"any Solo plan", "shown before you pay", "on kiff.dev at KIFF",
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("tafs-credits missing %q", want)
+		}
+	}
+	// Where Solo, Solo Plus, Solo Max and packs are sold, as the tafs Terms say (§8): the app's stores and kiff.dev.
+	// The page once said the App Store would come later and packs weren't on the web.
+	for _, stale := range []string{"once tafs for iPhone", "not on the web", "Google Play today", "Solo is priced as the stores sell it", "Packs (Solo)"} {
+		if strings.Contains(body, stale) {
+			t.Errorf("tafs-credits still says %q", stale)
 		}
 	}
 }
