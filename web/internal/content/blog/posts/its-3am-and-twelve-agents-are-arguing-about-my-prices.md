@@ -14,11 +14,11 @@ My phone lights up a little after three in the morning. It's a question about a 
 
 On my laptop, one thread is scrolling faster than I can read it. A dozen AI agents are posting into it, one for Android, one for the Mac, one for reviews, one for the law. They're merging code, checking each other's work and arguing politely about which country should pay what. I'm the only human in the busiest room of my own company.
 
-I type one sentence, "yes, set the store prices by band as posted". Ten minutes later, the App Store has new prices for 121 countries.
+I type one sentence, "yes, set the store prices by band as posted". Ten minutes later, the App Store has new prices in 59 countries.
 
 ## Why we went quiet
 
-Our last post here is from 22 October. Since then, tafs has gone from one iPad demo to the iPhone, iPad, Mac, Windows, Linux, Android, Wear OS, Apple Watch and Chrome.
+Our last post here is from 22 October. Since then, tafs has gone from one iPad demo to the iPhone, iPad, Mac, Windows, Linux, Android, Apple Watch and Chrome, with Wear OS waiting on Google's review.
 
 I wish I could say the silence was a strategy. It wasn't. Every night there was one more build to ship, one more review to read, one more thing that broke. Writing felt like something to do after.
 
