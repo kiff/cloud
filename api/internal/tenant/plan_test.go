@@ -157,7 +157,12 @@ func TestPeriod(t *testing.T) {
 		"trial, started":   {map[string]any{tenant.MetadataKeyPlan: "trial", tenant.MetadataKeyTrialStartedAt: "2026-10-01T09:00:00Z", tenant.MetadataKeyTrialEndsAt: "2026-11-05T00:00:00Z"}, day(1, 9), time.Date(2026, 11, 5, 0, 0, 0, 0, time.UTC)},
 		"trial, bad start": {map[string]any{tenant.MetadataKeyPlan: "trial", tenant.MetadataKeyTrialStartedAt: "2026-10-26T09:00:00Z", tenant.MetadataKeyTrialEndsAt: "2026-10-25T09:00:00Z"}, day(18, 9), day(25, 9)},
 		"trial, no end":    {map[string]any{tenant.MetadataKeyPlan: "trial"}, day(1, 0), day(1, 0).AddDate(0, 1, 0)},
-		"solo, Stripe's":   {map[string]any{tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyPeriodStart: "2026-10-12T08:00:00Z", tenant.MetadataKeyPeriodEnd: "2026-11-12T08:00:00Z"}, day(12, 8), day(12, 8).AddDate(0, 1, 0)},
+		// An ended trial (an ended plan stamps its end) is never the period
+		// again: the months after its end roll, and now is in the first.
+		"trial, ended":          {map[string]any{tenant.MetadataKeyPlan: "trial", tenant.MetadataKeyTrialEndsAt: "2026-10-02T15:00:00Z"}, day(2, 15), time.Date(2026, 11, 2, 15, 0, 0, 0, time.UTC)},
+		"trial, ended long ago": {map[string]any{tenant.MetadataKeyPlan: "trial", tenant.MetadataKeyTrialEndsAt: "2026-07-31T15:00:00Z"}, time.Date(2026, 9, 30, 15, 0, 0, 0, time.UTC), time.Date(2026, 10, 31, 15, 0, 0, 0, time.UTC)},
+		"trial, ends now":       {map[string]any{tenant.MetadataKeyPlan: "trial", tenant.MetadataKeyTrialEndsAt: "2026-10-22T12:00:00Z"}, day(22, 12), time.Date(2026, 11, 22, 12, 0, 0, 0, time.UTC)},
+		"solo, Stripe's":        {map[string]any{tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyPeriodStart: "2026-10-12T08:00:00Z", tenant.MetadataKeyPeriodEnd: "2026-11-12T08:00:00Z"}, day(12, 8), day(12, 8).AddDate(0, 1, 0)},
 		// The renewal's webhook is late: the period rolls forward from
 		// Stripe's, not to the calendar month.
 		"solo, Stripe's late":      {map[string]any{tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyPeriodStart: "2026-09-12T08:00:00Z", tenant.MetadataKeyPeriodEnd: "2026-10-12T08:00:00Z"}, day(12, 8), day(12, 8).AddDate(0, 1, 0)},
@@ -180,6 +185,15 @@ func TestPeriod(t *testing.T) {
 	if from, to := tenant.PeriodFrom(long, day(1, 9)); !from.Equal(day(1, 9)) || !to.Equal(time.Date(2026, 11, 5, 0, 0, 0, 0, time.UTC)) {
 		t.Errorf("a longer trial asked by its start: [%v, %v)", from, to)
 	}
+	// After the trial ended, a period asked by its start is a month, the
+	// one Period rolls to, and the trial asked by its start is the trial.
+	ended := withMeta(map[string]any{tenant.MetadataKeyPlan: "trial", tenant.MetadataKeyTrialEndsAt: "2026-08-31T15:00:00Z"})
+	if from, to := tenant.PeriodFrom(ended, time.Date(2026, 9, 30, 15, 0, 0, 0, time.UTC)); !to.Equal(time.Date(2026, 10, 31, 15, 0, 0, 0, time.UTC)) {
+		t.Errorf("a month after the trial asked by its start: [%v, %v)", from, to)
+	}
+	if from, to := tenant.PeriodFrom(ended, time.Date(2026, 8, 24, 15, 0, 0, 0, time.UTC)); !to.Equal(time.Date(2026, 8, 31, 15, 0, 0, 0, time.UTC)) {
+		t.Errorf("the ended trial asked by its start: [%v, %v)", from, to)
+	}
 }
 
 // The period an instant fell in, read after it: the current one, the one
@@ -190,6 +204,7 @@ func TestPeriodAt(t *testing.T) {
 	at := func(m time.Month, d, h int) time.Time { return time.Date(2026, m, d, h, 0, 0, 0, time.UTC) }
 	month := withMeta(map[string]any{tenant.MetadataKeyPlan: "internal"})
 	solo31 := withMeta(map[string]any{tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyPeriodStart: "2026-03-31T08:00:00Z", tenant.MetadataKeyPeriodEnd: "2026-04-30T08:00:00Z"})
+	ended := withMeta(map[string]any{tenant.MetadataKeyPlan: "trial", tenant.MetadataKeyTrialEndsAt: "2026-11-02T15:00:00Z"})
 	for name, c := range map[string]struct {
 		t        tenant.Tenant
 		at, now  time.Time
@@ -202,6 +217,12 @@ func TestPeriodAt(t *testing.T) {
 		"Stripe's, in it":              {solo31, at(4, 10, 9), at(4, 20, 9), at(3, 31, 8), at(4, 30, 8)},
 		"Stripe's, the one before":     {solo31, at(3, 30, 23), at(4, 1, 9), at(2, 28, 8), at(3, 31, 8)},
 		"Stripe's, two before":         {solo31, at(2, 10, 9), at(4, 1, 9), at(1, 31, 8), at(2, 28, 8)},
+		// After an ended trial: the month after it, the trial itself, and
+		// the month before the trial, stepped back from its start.
+		"ended trial, the month after": {ended, at(11, 5, 9), at(11, 20, 9), at(11, 2, 15), at(12, 2, 15)},
+		"ended trial, the trial":       {ended, at(10, 30, 9), at(11, 20, 9), at(10, 26, 15), at(11, 2, 15)},
+		"ended trial, before it":       {ended, at(10, 20, 9), at(11, 20, 9), at(9, 26, 15), at(10, 26, 15)},
+		"running trial, in it":         {ended, at(10, 30, 9), at(11, 1, 9), at(10, 26, 15), at(11, 2, 15)},
 	} {
 		from, to := tenant.PeriodAt(c.t, c.at, c.now)
 		if !from.Equal(c.from) || !to.Equal(c.to) {

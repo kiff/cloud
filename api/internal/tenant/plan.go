@@ -497,35 +497,54 @@ const (
 	MetadataKeyPeriodEnd   = "billing_period_end"
 )
 
-// Period is the billing period t is in at now, [from, to): the trial; a
-// paid plan's Stripe period, rolled forward a month at a time when its
-// renewal hasn't been recorded yet, so the period's start (and what counts
-// toward it) doesn't jump to the calendar month while a webhook is late;
-// else the UTC calendar month.
+// Period is the billing period t is in at now, [from, to): the trial while
+// it runs, then the months after its end (an ended plan stamps the trial's
+// end, so an account left with no plan rolls a month at a time from then,
+// never keeping the trial as its period); a paid plan's Stripe period,
+// rolled forward a month at a time when its renewal hasn't been recorded
+// yet, so the period's start (and what counts toward it) doesn't jump to the
+// calendar month while a webhook is late; else the UTC calendar month.
 func Period(t Tenant, now time.Time) (from, to time.Time) {
 	now = now.UTC()
 	l := PlanFor(t)
 	if l.Canonical == PlanTrial {
 		if from, to, ok := trialPeriod(t); ok {
-			return from, to
+			return rollMonths(from, to, now)
 		}
 	}
 	if l.Paid() {
 		from, ok1 := metaTime(t.Metadata, MetadataKeyPeriodStart)
 		to, ok2 := metaTime(t.Metadata, MetadataKeyPeriodEnd)
 		if ok1 && ok2 && from.Before(to) && !now.Before(from) {
-			// Each step is counted from the stored end, clamped to the
-			// month's last day, so a 31st stays the month's end (31 Jan,
-			// 28 Feb, 31 Mar) rather than drifting (3 Mar).
-			end := to
-			for k := 1; !now.Before(to); k++ {
-				from, to = to, addMonths(end, k)
-			}
-			return from, to
+			return rollMonths(from, to, now)
 		}
 	}
 	from = time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC)
 	return from, from.AddDate(0, 1, 0)
+}
+
+// rollMonths is [from, to) while now is before to, else the month after it
+// that now falls in. Each step is counted from to, clamped to the month's
+// last day, so a 31st stays the month's end (31 Jan, 28 Feb, 31 Mar) rather
+// than drifting (3 Mar).
+func rollMonths(from, to, now time.Time) (time.Time, time.Time) {
+	end := to
+	for k := 1; !now.Before(to); k++ {
+		from, to = to, addMonths(end, k)
+	}
+	return from, to
+}
+
+// endedTrial is t's trial when t is on it (no plan) and it ended by now.
+func endedTrial(t Tenant, now time.Time) (from, to time.Time, ok bool) {
+	if PlanFor(t).Canonical != PlanTrial {
+		return time.Time{}, time.Time{}, false
+	}
+	from, to, ok = trialPeriod(t)
+	if !ok || now.UTC().Before(to) {
+		return time.Time{}, time.Time{}, false
+	}
+	return from, to, true
 }
 
 // PeriodAt is the period of t's plan that at falls in, as of now:
@@ -542,6 +561,14 @@ func PeriodAt(t Tenant, at, now time.Time) (from, to time.Time) {
 			return from, to
 		}
 		return Period(t, at)
+	}
+	// After an ended trial, the trial is the period before the first month,
+	// and the months before it step back from its start.
+	if tf, tt, ok := endedTrial(t, now); ok && at.Before(tt) {
+		if !at.Before(tf) {
+			return tf, tt
+		}
+		from, to = tf, tt
 	}
 	start := from
 	for k := 1; at.Before(from) && k <= maxPeriodsBack; k++ {
@@ -560,6 +587,13 @@ func PeriodFrom(t Tenant, start time.Time) (from, to time.Time) {
 	if PlanFor(t).Canonical == PlanTrial {
 		if from, to, ok := trialPeriod(t); ok && from.Equal(start) {
 			return from, to
+		}
+		// After the trial ended, a month, as Period rolls them from its end.
+		if from, to, ok := trialPeriod(t); ok && !start.Before(to) {
+			if from, to := rollMonths(from, to, start); from.Equal(start) {
+				return from, to
+			}
+			return start, start.AddDate(0, 1, 0)
 		}
 		return start, start.AddDate(0, 0, TrialDays)
 	}

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/kiff/cloud/api/internal/billing"
 	"log/slog"
 	"net/http"
 	"slices"
@@ -73,6 +74,29 @@ type buyView struct {
 	// with no billing source but a store (a tier is changed in the store
 	// that bills it: store.plans_words.billed_elsewhere says which).
 	Tiers bool `json:"tiers"`
+	// Web is what kiff.dev's checkout sells this account now (POST
+	// /v1/me/billing/checkout), for an app with no store of its own (the
+	// desktop apps): the flags above are the app stores'.
+	Web webBuy `json:"web"`
+}
+
+// webBuy is what kiff.dev sells the account now: Solo ({"plan": "solo"}) on an
+// account with no plan and no store billing it; Solo Plus and Solo Max
+// ({"plan": "solo_plus" | "solo_max"}) while the tiers are sold, on Solo or
+// no plan, with no billing source yet; and a pack of credits ({"pack": id},
+// Packs lists the ids) while Solo runs, whoever bills it.
+type webBuy struct {
+	Solo  bool     `json:"solo"`
+	Tiers bool     `json:"tiers"`
+	Packs []string `json:"packs"`
+}
+
+// WithWebPrices offers on the web (can_buy.web) only what kiff.dev's checkout
+// sells: Solo at a tier, and a pack, whose price was pinned at boot. Nil:
+// nothing is offered on the web.
+func (h *CreditsHandler) WithWebPrices(solo billing.TierPrices, packs billing.PackPrices) *CreditsHandler {
+	h.webSolo, h.webPacks = solo, packs
+	return h
 }
 
 // WithTiers offers Solo's heavier tiers while on says the solo_tiers switch
@@ -153,6 +177,25 @@ func (h *CreditsHandler) view(id auth.Identity, t tenant.Tenant, b meter.Balance
 		case tenant.BillingNone, tenant.BillingApple, tenant.BillingGoogle:
 			v.CanBuy.Tiers = tiers && len(h.catalog.Tiers) > 0 && (b.Kind == meter.BalanceNone || b.Kind == meter.BalanceSolo)
 		}
+		// kiff.dev's checkout, by its own rules (billing_checkout.go): a plan
+		// only where no store and no Stripe subscription bills one.
+		if tenant.BillingSourceOf(t) == tenant.BillingNone {
+			_, solo := h.webSolo.IDFor("solo")
+			_, plus := h.webSolo.IDFor("solo_plus")
+			_, max := h.webSolo.IDFor("solo_max")
+			v.CanBuy.Web.Solo = solo && b.Kind == meter.BalanceNone
+			v.CanBuy.Web.Tiers = tiers && plus && max && (b.Kind == meter.BalanceNone || b.Kind == meter.BalanceSolo)
+		}
+		if b.Kind == meter.BalanceSolo {
+			for _, p := range h.catalog.CreditPacks() {
+				if _, pinned := h.webPacks.IDFor(p.ID); pinned && p.StripePrice != "" && !p.Once {
+					v.CanBuy.Web.Packs = append(v.CanBuy.Web.Packs, p.ID)
+				}
+			}
+		}
+	}
+	if v.CanBuy.Web.Packs == nil {
+		v.CanBuy.Web.Packs = []string{}
 	}
 	return v
 }
