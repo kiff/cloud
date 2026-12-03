@@ -128,9 +128,22 @@ func TestAPlayDeferredDowngradeKeepsTheTierUntilTheRenewal(t *testing.T) {
 		if got := r.get(t, id); tenant.PlanFor(got).Canonical != tenant.PlanSolo || tenant.SoloTierOf(got) != tenant.TierMax {
 			t.Fatalf("new first %v: the replaced token took Max back: %s %q", newFirst, tenant.PlanFor(got).Canonical, tenant.SoloTierOf(got))
 		}
+		// Play documents no product its acknowledgement of this token takes. Under neither: an error, so the app or Pub/Sub
+		// tries again, never a purchase taken as acknowledged that Play refunds in three days.
+		r.play.AcknowledgeAs("plus-1", "-")
+		if out, err := b.Purchased(ctx, plus, "plus-1", appstore.Caller{TenantID: id}); err == nil || out.Acknowledged || r.play.Acks("plus-1") != 0 {
+			t.Fatalf("new first %v: acknowledged under neither: %+v %v", newFirst, out, err)
+		}
+		// Under the product kept until the period ends (Max, the first tried), or under the new one only (the one the
+		// app bought, tried next): either way read back acknowledged, once.
+		if newFirst {
+			r.play.AcknowledgeAs("plus-1", plus)
+		} else {
+			r.play.AcknowledgeAs("plus-1", "")
+		}
 		// The app sends what it bought, Plus: applied as Max until the paid period ends, and acknowledged.
 		out, err := b.Purchased(ctx, plus, "plus-1", appstore.Caller{TenantID: id})
-		if err != nil || out.Action != "solo" || !out.Acknowledged {
+		if err != nil || out.Action != "solo" || !out.Acknowledged || r.play.Acks("plus-1") != 1 {
 			t.Fatalf("new first %v: the deferred purchase: %+v %v", newFirst, out, err)
 		}
 		got := r.get(t, id)

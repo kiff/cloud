@@ -27,6 +27,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -307,6 +308,20 @@ func (s Subscription) Lists(product string) bool {
 		}
 	}
 	return false
+}
+
+// products are its line items' products, each once, the one it entitles now first.
+func (s Subscription) products() []string {
+	var out []string
+	if p := s.Product(); p != "" {
+		out = append(out, p)
+	}
+	for _, li := range s.LineItems {
+		if li.ProductID != "" && !slices.Contains(out, li.ProductID) {
+			out = append(out, li.ProductID)
+		}
+	}
+	return out
 }
 
 // DeferredTo is the product a deferred plan change replaces the current one with when its period ends; "" with none.
