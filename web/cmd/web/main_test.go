@@ -102,6 +102,41 @@ func TestServerRefusesCrossOriginPosts(t *testing.T) {
 	}
 }
 
+// /upgrade and its Buy reach the gated point of sale, a Buy from another
+// origin is refused before it, and on the apex the page moves to the app
+// host with its query.
+func TestUpgradeMounts(t *testing.T) {
+	reached := 0
+	mux := http.NewServeMux()
+	mux.Handle("GET /", http.NotFoundHandler())
+	mountUpgrade(mux, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		reached++
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	h := serverHandler(mux, "app.kiff.dev")
+	do := func(method, target string, header map[string]string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(method, target, nil)
+		for k, v := range header {
+			req.Header.Set(k, v)
+		}
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		return rec
+	}
+	if rec := do(http.MethodGet, "http://app.kiff.dev/upgrade?plan=solo", nil); rec.Code != http.StatusNoContent || reached != 1 {
+		t.Fatalf("GET /upgrade: %d, reached %d", rec.Code, reached)
+	}
+	if rec := do(http.MethodPost, "http://app.kiff.dev/upgrade/buy", map[string]string{"Sec-Fetch-Site": "same-origin"}); rec.Code != http.StatusNoContent || reached != 2 {
+		t.Fatalf("POST /upgrade/buy: %d, reached %d", rec.Code, reached)
+	}
+	if rec := do(http.MethodPost, "http://app.kiff.dev/upgrade/buy", map[string]string{"Sec-Fetch-Site": "cross-site"}); rec.Code != http.StatusForbidden || reached != 2 {
+		t.Fatalf("cross-site POST /upgrade/buy: %d, reached %d", rec.Code, reached)
+	}
+	if rec := do(http.MethodGet, "https://kiff.dev/upgrade?lang=de", nil); rec.Code != http.StatusFound || rec.Header().Get("Location") != "https://app.kiff.dev/upgrade?lang=de" {
+		t.Fatalf("apex: %d %q", rec.Code, rec.Header().Get("Location"))
+	}
+}
+
 // A removed page's URL keeps working: it redirects, permanently, to the docs
 // page that carries it.
 func TestRemovedPagesRedirect(t *testing.T) {

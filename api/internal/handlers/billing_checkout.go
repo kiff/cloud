@@ -19,6 +19,15 @@ import (
 	"github.com/kiff/cloud/api/internal/words"
 )
 
+// Where Stripe's checkout sends the browser back to: the web's point of sale,
+// app.kiff.dev/upgrade, saying what was paid for, or as it was when the
+// person cancels. Fixed: nothing in a checkout's request changes them.
+const (
+	upgradePath     = "/upgrade"
+	upgradePaidPlan = "/upgrade?paid=plan"
+	upgradePaidPack = "/upgrade?paid=pack"
+)
+
 // CheckoutOpener opens a Stripe Checkout session; *billing.Stripe is one.
 type CheckoutOpener interface {
 	CreateCheckout(ctx context.Context, c billing.Checkout) (string, error)
@@ -219,7 +228,7 @@ func (h *BillingCheckoutHandler) checkout(w http.ResponseWriter, r *http.Request
 		}
 	}
 	c := billing.Checkout{TenantID: t.ID, Plan: body.Plan, Seats: body.Seats,
-		SuccessURL: h.appBaseURL + "/dashboard/settings?billing=done", CancelURL: h.appBaseURL + "/dashboard/settings"}
+		SuccessURL: h.appBaseURL + upgradePaidPlan, CancelURL: h.appBaseURL + upgradePath}
 	c.CustomerID, _ = t.Metadata[billing.MetaStripeCustomerID].(string)
 	now := h.now().UTC()
 	if apple {
@@ -300,7 +309,7 @@ func (h *BillingCheckoutHandler) soloCheckout(w http.ResponseWriter, r *http.Req
 		return
 	}
 	c := billing.Checkout{TenantID: t.ID, Plan: plan, PriceID: price,
-		SuccessURL: h.appBaseURL + "/dashboard/settings?billing=done", CancelURL: h.appBaseURL + "/dashboard/settings"}
+		SuccessURL: h.appBaseURL + upgradePaidPlan, CancelURL: h.appBaseURL + upgradePath}
 	c.CustomerID, _ = t.Metadata[billing.MetaStripeCustomerID].(string)
 	url, err := h.stripe.CreateCheckout(r.Context(), c)
 	if err != nil {
@@ -385,7 +394,7 @@ func (h *BillingCheckoutHandler) packCheckout(w http.ResponseWriter, r *http.Req
 		}
 	}
 	c := billing.PackCheckout{TenantID: t.ID, Pack: pack.ID, PriceID: price, RequestID: requestID, AnsweredBy: id.Subject,
-		SuccessURL: h.appBaseURL + "/dashboard/settings?pack=done", CancelURL: h.appBaseURL + "/dashboard/settings"}
+		SuccessURL: h.appBaseURL + upgradePaidPack, CancelURL: h.appBaseURL + upgradePath}
 	c.CustomerID, _ = t.Metadata[billing.MetaStripeCustomerID].(string)
 	url, err := h.stripe.CreatePackCheckout(r.Context(), c)
 	if err != nil {

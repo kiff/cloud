@@ -1,0 +1,304 @@
+package pages
+
+import (
+	"github.com/kiff/cloud/web/internal/apiclient"
+	"github.com/kiff/cloud/web/internal/assets"
+	"github.com/kiff/cloud/web/internal/words"
+)
+
+// Upgrade is app.kiff.dev/upgrade: the plans and packs KIFF sells the
+// signed-in person's account on the web (GET /v1/offering), in the tafs
+// app's language, and, after paying (?paid=), what was bought and the way
+// back to the app. It is its own document, not the dashboard's shell: the
+// tafs apps open it, and it speaks their 43 languages.
+templ Upgrade(v UpgradeView) {
+	<!DOCTYPE html>
+	<html
+		lang={ v.htmlLang() }
+		if v.rtl() {
+			dir="rtl"
+		}
+	>
+		<head>
+			<meta charset="utf-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1"/>
+			<meta name="robots" content="noindex, nofollow"/>
+			<meta name="referrer" content="no-referrer"/>
+			<title>{ v.W.PageTitle }</title>
+			<link rel="stylesheet" href={ assets.URL("css/fonts.css") }/>
+			<link rel="stylesheet" href={ assets.URL("css/upgrade.css") }/>
+			<link rel="icon" type="image/x-icon" href="/static/img/favicon/favicon.ico"/>
+		</head>
+		<body class="up">
+			@upgradeHeader(v)
+			<main class="up-main" id="main">
+				if v.Params.Paid != "" {
+					@upgradePaid(v)
+				} else {
+					@upgradePlans(v)
+				}
+			</main>
+		</body>
+	</html>
+}
+
+// upgradeHeader: the way back to the Windows app, the language menu, and
+// who is signed in.
+templ upgradeHeader(v UpgradeView) {
+	<header class="up-top">
+		<div class="up-top-start">
+			if v.Windows() {
+				<a class="up-back" href={ templ.SafeURL(TafsAppLink) }>
+					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+					{ v.W.Back }
+				</a>
+			}
+			<span class="up-where">app.kiff.dev · { v.W.YourAccount }</span>
+		</div>
+		<div class="up-top-end">
+			<details class="up-lang">
+				<summary>{ v.W.LanguageTitle }: { languageName(v.Lang) }</summary>
+				<ul>
+					for _, l := range words.UpgradeLanguages {
+						<li>
+							<a
+								href={ templ.SafeURL(v.langURL(l)) }
+								lang={ UpgradeView{Lang: l}.htmlLang() }
+								if l == v.Lang {
+									aria-current="true"
+								}
+							>{ languageName(l) }</a>
+						</li>
+					}
+				</ul>
+			</details>
+			if v.KnowsAccount {
+				<span class="up-who">{ v.signedInLine() }</span>
+			}
+		</div>
+	</header>
+}
+
+templ upgradePlans(v UpgradeView) {
+	<div class="up-intro">
+		<div class="up-intro-text">
+			<div class="up-mark">
+				<img src="/static/img/tafs/tafs-icon-512.png" alt="" width="44" height="44"/>
+				<span>tafs</span>
+			</div>
+			<h1>{ v.W.Heading }</h1>
+			<p class="up-lead">{ v.W.Lead }</p>
+		</div>
+		if name, ok := v.yourPlan(); ok {
+			<div class="up-chip">
+				<span class="up-label">{ v.W.YourPlan }</span>
+				<strong>{ name }</strong>
+			</div>
+		}
+	</div>
+	if v.Flash != "" {
+		<p class="up-flash" role="alert">{ v.Flash }</p>
+	}
+	if v.LoadError != "" {
+		<p class="up-flash" role="alert">{ v.LoadError }</p>
+	} else if v.Offering != nil {
+		if v.KnowsAccount {
+			<p class="up-account">
+				<span class="up-label">{ v.W.YourAccount }</span>
+				<strong>{ v.AccountName }</strong>
+				if v.Email != "" {
+					<span class="up-account-email">{ v.Email }</span>
+				}
+			</p>
+		}
+		if len(v.Offering.Items) == 0 {
+			if v.Offering.Words.None != "" {
+				<p class="up-note up-none">{ v.Offering.Words.None }</p>
+			}
+		} else {
+			@upgradePlanCards(v)
+			@upgradePacks(v)
+		}
+		@upgradeCompany(v)
+	}
+	@upgradeFooter(v)
+}
+
+templ upgradePlanCards(v UpgradeView) {
+	if plans := v.Offering.Plans(); len(plans) > 0 {
+		{{ selected := v.selectedPlan() }}
+		<div class="up-plans">
+			for _, p := range plans {
+				<section id={ "plan-" + p.ID } aria-label={ p.Name } class={ "up-plan", templ.KV("up-plan-on", p.ID == selected) }>
+					<div class="up-plan-head">
+						<h2>{ p.Name }</h2>
+						if p.Badge != "" {
+							<span class="up-badge">{ p.Badge }</span>
+						}
+					</div>
+					if p.Who != "" {
+						<p class="up-who-for">{ p.Who }</p>
+					}
+					if priceText(p) != "" {
+						<p class="up-price"><strong>{ priceText(p) }</strong> <span>{ v.perMonth() }</span></p>
+					}
+					<div class="up-credits">
+						<p>
+							<b>{ p.Line }</b>
+							if perThousand(p) != "" {
+								<span>{ v.W.PerThousand(perThousand(p)) }</span>
+							}
+						</p>
+						<progress max="100" value={ barValue(p) } aria-hidden="true"></progress>
+					</div>
+					<div class="up-plan-act">
+						if p.Current {
+							<span class="up-current">{ v.W.CurrentPlan }</span>
+						} else if p.Buy && v.CanBuy() {
+							@upgradeBuyForm(v, p, p.ID == selected) {
+								{ v.W.Choose(p.Name) }
+							}
+						}
+					</div>
+					if len(p.Included) > 0 {
+						<div class="up-gets">
+							<span class="up-label">{ v.W.WhatYouGet }</span>
+							<ul>
+								for _, g := range p.Included {
+									<li>{ g }</li>
+								}
+							</ul>
+						</div>
+					}
+				</section>
+			}
+		</div>
+		if v.Offering.Words.CancelFirst != "" {
+			<p class="up-note up-instead">{ v.Offering.Words.CancelFirst }</p>
+		}
+		if v.Offering.Words.BilledElsewhere != "" {
+			<p class="up-note up-instead">{ v.Offering.Words.BilledElsewhere }</p>
+		}
+		if v.Offering.Words.Renews != "" {
+			<p class="up-small">{ v.Offering.Words.Renews }</p>
+		}
+		<p class="up-small up-billing-only">{ v.W.BillingOnly }</p>
+	} else if !v.CanBuy() {
+		<p class="up-small up-billing-only">{ v.W.BillingOnly }</p>
+	}
+}
+
+// upgradeBuyForm is one Buy: a POST of the offering id, with the page's
+// language and app kept for coming back. main draws it as the page's main
+// button.
+templ upgradeBuyForm(v UpgradeView, it apiclient.OfferingItem, main bool) {
+	<form method="post" action={ templ.SafeURL(UpgradeBuyPath) } class="up-buy">
+		<input type="hidden" name="item" value={ it.ID }/>
+		if v.Params.Lang != "" {
+			<input type="hidden" name="lang" value={ v.Params.Lang }/>
+		}
+		if v.Windows() {
+			<input type="hidden" name="from" value="windows"/>
+		}
+		<button
+			type="submit"
+			class={ "up-btn", templ.KV("up-btn-main", main) }
+			if v.focused(it) {
+				autofocus
+			}
+		>
+			{ children... }
+		</button>
+	</form>
+}
+
+templ upgradePacks(v UpgradeView) {
+	if packs := v.Offering.Packs(); len(packs) > 0 {
+		<section class="up-packs" aria-labelledby="packs-h">
+			<div class="up-packs-head">
+				<h2 id="packs-h">{ v.Offering.Words.PacksTitle }</h2>
+				if v.Offering.Words.PacksSub != "" {
+					<span>{ v.Offering.Words.PacksSub }</span>
+				}
+			</div>
+			<div class="up-pack-list">
+				for _, p := range packs {
+					<div id={ "pack-" + p.ID } class={ "up-pack", templ.KV("up-pack-on", p.ID == v.Params.Pack) }>
+						<div class="up-pack-text">
+							<b>{ p.Name }</b>
+							if perThousand(p) != "" {
+								<span>{ v.W.PerThousand(perThousand(p)) }</span>
+							}
+						</div>
+						if p.Buy && v.CanBuy() {
+							@upgradeBuyForm(v, p, p.ID == v.Params.Pack) {
+								<span class="up-sr">{ v.W.Buy } { p.Name }: </span>
+								{ priceText(p) }
+							}
+						} else if priceText(p) != "" {
+							<span class="up-pack-price">{ priceText(p) }</span>
+						}
+					</div>
+				}
+			</div>
+		</section>
+	}
+}
+
+templ upgradeCompany(v UpgradeView) {
+	<section class="up-company" aria-labelledby="company-h">
+		<div class="up-company-text">
+			<h2 id="company-h">{ v.W.CompanyTitle }</h2>
+			<p>{ v.companyLine() }</p>
+		</div>
+		<div class="up-company-act">
+			if v.CanBuy() {
+				<a class="up-btn" href={ templ.SafeURL(CompanyCheckoutPath) }>{ v.W.CompanySetup }</a>
+			}
+			if v.TalkURL != "" {
+				<a class="up-btn" href={ templ.SafeURL(v.TalkURL) }>{ v.W.TalkToUs }</a>
+			}
+		</div>
+	</section>
+}
+
+templ upgradeFooter(v UpgradeView) {
+	<footer class="up-foot">
+		<span>{ v.W.StripeLine }</span>
+		<a href={ templ.SafeURL(v.termsURL()) }>{ v.W.Terms }</a>
+		<a href={ templ.SafeURL(v.japanNoticeURL()) }>{ v.W.JapanNotice }</a>
+		<a href={ templ.SafeURL(pricingDetailsURL()) }>{ v.W.PricingDetails }</a>
+	</footer>
+}
+
+// upgradePaid is the page Stripe sends the person back to: what they're on
+// now, and the way back to the app.
+templ upgradePaid(v UpgradeView) {
+	<div class="up-paid">
+		<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" class="up-paid-ring"></circle><path d="M20 33l8 8 16-18" fill="none" class="up-paid-tick" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+		if title := v.paidTitle(); title != "" {
+			<h1>{ title }</h1>
+			if line := v.paidLine(); line != "" {
+				<p class="up-paid-line">{ line }</p>
+			}
+			if v.Params.Paid == "plan" {
+				<p class="up-lead">{ v.W.PaidApp }</p>
+			}
+		} else if v.Params.Paid == "plan" {
+			<h1>{ v.W.PaidApp }</h1>
+		} else {
+			<h1>{ v.W.Receipt }</h1>
+		}
+		<div class="up-paid-act">
+			if v.Windows() {
+				<a class="up-btn up-btn-main" href={ templ.SafeURL(TafsAppLink) }>{ v.W.OpenTafs }</a>
+			} else {
+				<p class="up-go-back">{ v.W.GoBackApp }</p>
+			}
+			<a class="up-btn" href={ templ.SafeURL(v.plansURL()) }>{ v.W.BackToPlans }</a>
+		</div>
+		if v.paidTitle() != "" || v.Params.Paid == "plan" {
+			<p class="up-small">{ v.W.Receipt }</p>
+		}
+	</div>
+}

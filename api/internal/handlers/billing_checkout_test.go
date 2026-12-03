@@ -100,7 +100,7 @@ func TestBillingCheckout(t *testing.T) {
 	// No free trial: a plan is billed from its first day, whatever a trial
 	// once said.
 	code, f := run(nil, membership.RoleAdmin, company, nil)
-	if code != http.StatusOK || !f.got.TrialEnd.IsZero() || f.got.Plan != "team" || f.got.SuccessURL != "https://app.kiff.dev/dashboard/settings?billing=done" {
+	if code != http.StatusOK || !f.got.TrialEnd.IsZero() || f.got.Plan != "team" || f.got.SuccessURL != "https://app.kiff.dev/upgrade?paid=plan" || f.got.CancelURL != "https://app.kiff.dev/upgrade" {
 		t.Fatalf("no plan: %d %+v", code, f.got)
 	}
 	end := now.AddDate(0, 0, 3)
@@ -275,7 +275,7 @@ func TestBillingCheckoutSellsCreditPacks(t *testing.T) {
 		"Solo Plus the App Store bills": {tenant.MetadataKeyPlan: "solo", tenant.MetadataKeySoloTier: "plus", tenant.MetadataKeyBillingSource: "apple"},
 	} {
 		code, body, got := open(meta, "credits-500")
-		if code != http.StatusOK || got.Pack != "credits-500" || got.PriceID != "price_c500" || got.SuccessURL != "https://app.kiff.dev/dashboard/settings?pack=done" {
+		if code != http.StatusOK || got.Pack != "credits-500" || got.PriceID != "price_c500" || got.SuccessURL != "https://app.kiff.dev/upgrade?paid=pack" || got.CancelURL != "https://app.kiff.dev/upgrade" {
 			t.Fatalf("%s: %d %s %+v", name, code, body, got)
 		}
 	}
@@ -352,11 +352,12 @@ func TestBillingCheckoutSoloTiers(t *testing.T) {
 		rec := serve(mux, who, http.MethodPost, "/v1/me/billing/checkout", body, nil)
 		return rec.Code, rec.Body.String(), f
 	}
-	// On, for an account with no plan: the tier's checkout, its plan as sent, nothing else from the request.
+	// On, for an account with no plan: the tier's checkout, its plan as sent, nothing else from the request: Stripe
+	// sends the browser back to /upgrade, whatever addresses the request names.
 	for _, plan := range []string{"solo_plus", "solo_max"} {
-		code, _, f := run(nil, membership.RoleAdmin, `{"plan": "`+plan+`", "price": "price_evil", "amount": 1, "seats": 9}`, true)
+		code, _, f := run(nil, membership.RoleAdmin, `{"plan": "`+plan+`", "price": "price_evil", "amount": 1, "seats": 9, "success_url": "https://evil.example", "cancel_url": "https://evil.example", "next": "https://evil.example"}`, true)
 		if code != http.StatusOK || f.got.Plan != plan || f.got.Seats != 0 || !f.got.TrialEnd.IsZero() || f.got.AppleCredit ||
-			f.got.SuccessURL != "https://app.kiff.dev/dashboard/settings?billing=done" {
+			f.got.SuccessURL != "https://app.kiff.dev/upgrade?paid=plan" || f.got.CancelURL != "https://app.kiff.dev/upgrade" {
 			t.Fatalf("%s: %d %+v", plan, code, f.got)
 		}
 	}
