@@ -276,11 +276,14 @@ func (s *Stripe) CreateCheckout(ctx context.Context, c Checkout) (string, error)
 }
 
 // JapanNotice is the line every checkout shows on Stripe's own page, above
-// its pay button: Japan's seller notice, which its law asks a buyer to be
-// able to read before paying, linked. Every web sale goes through Stripe's
-// page, including a checkout an app opens directly, so it's shown there and
-// not only on kiff.dev's pages.
-const JapanNotice = "Japan: seller notice ([特定商取引法に基づく表記](https://kiff.dev/legal/japan))"
+// its pay button: the Terms the buyer accepts by paying, and Japan's seller
+// notice, which its law asks a buyer to be able to read on the screen where
+// they decide, both linked. Every web sale goes through Stripe's page,
+// including a checkout an app opens directly, so it's shown there and not
+// only on kiff.dev's pages. One line in English for every buyer: the session
+// sets no locale, so Stripe shows its own words in the browser's language.
+const JapanNotice = "By paying you accept KIFF's [Terms](https://kiff.dev/terms). " +
+	"Japan: [seller notice (特定商取引法に基づく表記)](https://kiff.dev/legal/japan)."
 
 // noticeBeforePayment puts JapanNotice on a checkout's page.
 func noticeBeforePayment(form url.Values) {
