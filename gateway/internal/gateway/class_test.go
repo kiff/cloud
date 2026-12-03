@@ -77,6 +77,8 @@ func TestTheRulesNeverMakeAReadOnAGuess(t *testing.T) {
 		{ClassedTool{Name: "browse_find", ReadOnly: true}, ClassWrite},
 		{ClassedTool{Name: "browse_view", ReadOnly: true}, ClassWrite},
 		{ClassedTool{Name: "browse_view"}, ClassWrite},
+		{ClassedTool{Name: "browse_look", ReadOnly: true}, ClassWrite},
+		{ClassedTool{Name: "browse_look"}, ClassWrite},
 		{ClassedTool{Name: "browse_hand"}, ClassWrite},
 		{ClassedTool{Name: "browse_hand_result", ReadOnly: true}, ClassRead},
 		{ClassedTool{Name: "browse_hand_result"}, ClassWrite},
