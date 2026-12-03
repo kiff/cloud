@@ -316,6 +316,9 @@ var PhoneSessionRules = []string{
 	// The credits its tafs' runs used, and those runs (read only).
 	"GET /v1/me/usage/credits",
 	"GET /v1/me/usage/credits/runs",
+	// What each channel sells the account now, for the plan screens (read only;
+	// a purchase is the store's own signed proof, below).
+	"GET /v1/offering",
 	// A purchase made in the app through Apple: the transaction is Apple's
 	// signed JWS, carrying the account's appAccountToken, so it needs no
 	// signature of the phone's. The handler refuses another account's.

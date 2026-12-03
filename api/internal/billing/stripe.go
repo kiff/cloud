@@ -12,6 +12,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/kiff/cloud/api/internal/currency"
 	"github.com/kiff/cloud/api/internal/packs"
 	"github.com/kiff/cloud/api/internal/tenant"
 )
@@ -571,8 +572,13 @@ type TierPrices map[string]tenant.SoloTier
 // ResolveTierPrices reads Solo's three prices' IDs: each active, monthly,
 // with VAT inside the amount (KIFF's prices are VAT included). A tier whose
 // price isn't so is left out, so it's never sold or granted on the web.
-func (s *Stripe) ResolveTierPrices(ctx context.Context) (TierPrices, error) {
-	out := TierPrices{}
+//
+// Amounts are what each pinned price costs a buyer, by web plan ("solo",
+// "solo_plus", "solo_max"), read in the same call as its ID: a price whose
+// amount or currency can't be counted (currency.Exponent) has none, so no
+// price is shown for it.
+func (s *Stripe) ResolveTierPrices(ctx context.Context) (TierPrices, Amounts, error) {
+	out, amounts := TierPrices{}, Amounts{}
 	var errs []error
 	for key, tier := range map[string]tenant.SoloTier{PriceSoloMonthly: tenant.TierSolo, PriceSoloPlusMonthly: tenant.TierPlus, PriceSoloMaxMonthly: tenant.TierMax} {
 		p, err := s.priceOf(ctx, key)
@@ -585,8 +591,34 @@ func (s *Stripe) ResolveTierPrices(ctx context.Context) (TierPrices, error) {
 			continue
 		}
 		out[p.ID] = tier
+		amounts.add(webPlanOf[tier], p)
 	}
-	return out, errors.Join(errs...)
+	return out, amounts, errors.Join(errs...)
+}
+
+// webPlanOf is the web plan each tier is sold as.
+var webPlanOf = map[tenant.SoloTier]string{tenant.TierSolo: "solo", tenant.TierPlus: "solo_plus", tenant.TierMax: "solo_max"}
+
+// Amount is what a buyer pays for a price pinned at boot, VAT included:
+// Minor in the currency's minor unit as ISO 4217 sets it (none for JPY or
+// KRW), and Currency, its code in upper case.
+type Amount struct {
+	Minor    int64
+	Currency string
+}
+
+// Amounts are the pinned prices' amounts, by what kiff.dev sells: a web
+// plan ("solo", "solo_plus", "solo_max") or a pack's id. They're read with
+// the price IDs at boot and kept, so the price shown is the price charged.
+type Amounts map[string]Amount
+
+// add keeps p's amount as item's, when it can be counted.
+func (a Amounts) add(item string, p priceInfo) {
+	code := strings.ToUpper(strings.TrimSpace(p.Currency))
+	if _, ok := currency.Exponent(code); !ok || p.UnitAmount <= 0 || item == "" {
+		return
+	}
+	a[item] = Amount{Minor: p.UnitAmount, Currency: code}
 }
 
 // IDFor is the pinned price ID of Solo at the tier a web plan names
@@ -624,9 +656,10 @@ func (p PackPrices) IDFor(pack string) (string, bool) {
 // and currency in the table, and not sold once per account): its lookup key's
 // one active price, one-time, at exactly the table's amount and currency, with
 // VAT inside the amount. Any other pack is left out, so it's never sold or
-// granted on the web.
-func (s *Stripe) ResolvePackPrices(ctx context.Context, sold []packs.Pack) (PackPrices, error) {
-	out := PackPrices{}
+// granted on the web. Amounts are each pinned pack's amount, by pack id, as
+// ResolveTierPrices' are.
+func (s *Stripe) ResolvePackPrices(ctx context.Context, sold []packs.Pack) (PackPrices, Amounts, error) {
+	out, amounts := PackPrices{}, Amounts{}
 	var errs []error
 	for _, pack := range sold {
 		if pack.StripePrice == "" || pack.Once {
@@ -647,8 +680,9 @@ func (s *Stripe) ResolvePackPrices(ctx context.Context, sold []packs.Pack) (Pack
 			continue
 		}
 		out[p.ID] = pack.ID
+		amounts.add(pack.ID, p)
 	}
-	return out, errors.Join(errs...)
+	return out, amounts, errors.Join(errs...)
 }
 
 // CheckoutLines reads the price IDs a checkout session sold.

@@ -11,7 +11,9 @@ import (
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/billing"
 	"github.com/kiff/cloud/api/internal/membership"
+	"github.com/kiff/cloud/api/internal/offering"
 	"github.com/kiff/cloud/api/internal/packs"
+	"github.com/kiff/cloud/api/internal/switches"
 	"github.com/kiff/cloud/api/internal/tenant"
 )
 
@@ -33,6 +35,23 @@ func (f *fakeCheckout) CreateCheckout(_ context.Context, c billing.Checkout) (st
 // pinnedSolo are Solo's three prices as the deployment pins them at boot.
 var pinnedSolo = billing.TierPrices{"price_solo": tenant.TierSolo, "price_plus": tenant.TierPlus, "price_max": tenant.TierMax}
 
+// asSeeded is what's on sale before any operator changes it, for the items
+// in c: offering.Catalog read with switches from an empty table.
+func asSeeded(c packs.Catalog) ([]offering.Item, func(context.Context, string) bool) {
+	r := &switches.Reader{Store: &switches.MemoryStore{}}
+	return offering.Catalog(c), r.On
+}
+
+// seededCatalog is the pack table built in.
+func seededCatalog(t *testing.T) packs.Catalog {
+	t.Helper()
+	c, err := packs.LoadCatalog()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return c
+}
+
 type fakeMembers []membership.Member
 
 func (f fakeMembers) List(context.Context, string) ([]membership.Member, error) { return f, nil }
@@ -52,7 +71,7 @@ func TestBillingCheckout(t *testing.T) {
 		}
 		f := &fakeCheckout{}
 		mux := http.NewServeMux()
-		NewBillingCheckoutHandler(tenants, f, members, "https://app.kiff.dev", nil).WithClock(func() time.Time { return now }).WithPrices(pinnedSolo, nil).Register(mux)
+		NewBillingCheckoutHandler(tenants, f, members, "https://app.kiff.dev", nil).WithOffering(asSeeded(seededCatalog(t))).WithClock(func() time.Time { return now }).WithPrices(pinnedSolo, nil).Register(mux)
 		who := auth.Identity{Subject: "alice", Tenant: id, MemberRole: role, Roles: membership.IdentityRoles(role)}
 		return serve(mux, who, http.MethodPost, "/v1/me/billing/checkout", body, nil).Code, f
 	}
@@ -178,7 +197,9 @@ func TestBillingCheckoutPacks(t *testing.T) {
 	}
 	f := &fakeCheckout{}
 	mux := http.NewServeMux()
+	// Every cell on, so the test's own packs of tasks are on sale.
 	NewBillingCheckoutHandler(tenants, f, nil, "https://app.kiff.dev", nil).WithPacks(catalog, requests).WithClock(func() time.Time { return now }).
+		WithOffering(offering.Catalog(catalog), func(context.Context, string) bool { return true }).
 		WithPrices(nil, billing.PackPrices{"price_pico": "pico", "price_rayo": "rayo"}).Register(mux)
 	post := func(account string, role membership.Role, body string) int {
 		who := auth.Identity{Subject: "alice", Tenant: ids[account], MemberRole: role, Roles: membership.IdentityRoles(role)}
@@ -241,7 +262,8 @@ func TestBillingCheckoutSellsCreditPacks(t *testing.T) {
 		}
 		f := &fakeCheckout{}
 		mux := http.NewServeMux()
-		NewBillingCheckoutHandler(tenants, f, nil, "https://app.kiff.dev", nil).WithPacks(catalog, packs.NewMemory()).WithPrices(nil, pins).Register(mux)
+		NewBillingCheckoutHandler(tenants, f, nil, "https://app.kiff.dev", nil).WithPacks(catalog, packs.NewMemory()).WithOffering(asSeeded(catalog)).
+			WithPrices(nil, pins).Register(mux)
 		who := auth.Identity{Subject: "alice", Tenant: id, MemberRole: membership.RoleAdmin, Roles: membership.IdentityRoles(membership.RoleAdmin)}
 		rec := serve(mux, who, http.MethodPost, "/v1/me/billing/checkout", `{"pack": "`+pack+`"}`, nil)
 		return rec.Code, rec.Body.String(), f.pack
@@ -292,7 +314,7 @@ func TestBillingCheckoutSellsOnlyPinnedPlans(t *testing.T) {
 	for name, pins := range map[string]billing.TierPrices{"none": nil, "only the tiers": {"price_plus": tenant.TierPlus, "price_max": tenant.TierMax}} {
 		f := &fakeCheckout{}
 		mux := http.NewServeMux()
-		NewBillingCheckoutHandler(tenants, f, nil, "https://app.kiff.dev", nil).WithTiers(func(context.Context) bool { return true }).WithPrices(pins, nil).Register(mux)
+		NewBillingCheckoutHandler(tenants, f, nil, "https://app.kiff.dev", nil).WithOffering(asSeeded(seededCatalog(t))).WithTiers(func(context.Context) bool { return true }).WithPrices(pins, nil).Register(mux)
 		who := auth.Identity{Subject: "alice", Tenant: id, MemberRole: membership.RoleAdmin, Roles: membership.IdentityRoles(membership.RoleAdmin)}
 		rec := serve(mux, who, http.MethodPost, "/v1/me/billing/checkout", `{"plan": "solo"}`, nil)
 		if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), `"plan_not_sold"`) || f.got.Plan != "" {
@@ -302,7 +324,7 @@ func TestBillingCheckoutSellsOnlyPinnedPlans(t *testing.T) {
 	// Pinned: opened on the pinned ID.
 	f := &fakeCheckout{}
 	mux := http.NewServeMux()
-	NewBillingCheckoutHandler(tenants, f, nil, "https://app.kiff.dev", nil).WithPrices(pinnedSolo, nil).Register(mux)
+	NewBillingCheckoutHandler(tenants, f, nil, "https://app.kiff.dev", nil).WithOffering(asSeeded(seededCatalog(t))).WithPrices(pinnedSolo, nil).Register(mux)
 	who := auth.Identity{Subject: "alice", Tenant: id, MemberRole: membership.RoleAdmin, Roles: membership.IdentityRoles(membership.RoleAdmin)}
 	if rec := serve(mux, who, http.MethodPost, "/v1/me/billing/checkout", `{"plan": "solo"}`, nil); rec.Code != http.StatusOK || f.got.PriceID != "price_solo" {
 		t.Fatalf("pinned: %d %+v", rec.Code, f.got)
@@ -324,7 +346,7 @@ func TestBillingCheckoutSoloTiers(t *testing.T) {
 		}
 		f := &fakeCheckout{}
 		mux := http.NewServeMux()
-		NewBillingCheckoutHandler(tenants, f, nil, "https://app.kiff.dev", nil).
+		NewBillingCheckoutHandler(tenants, f, nil, "https://app.kiff.dev", nil).WithOffering(asSeeded(seededCatalog(t))).
 			WithTiers(func(context.Context) bool { return on }).WithPrices(pinnedSolo, nil).Register(mux)
 		who := auth.Identity{Subject: "alice", Tenant: id, MemberRole: role, Roles: membership.IdentityRoles(role)}
 		rec := serve(mux, who, http.MethodPost, "/v1/me/billing/checkout", body, nil)
@@ -378,7 +400,7 @@ func TestBillingCheckoutSoloTiers(t *testing.T) {
 			t.Fatal(err)
 		}
 		mux := http.NewServeMux()
-		NewBillingCheckoutHandler(tenants, &fakeCheckout{}, nil, "https://app.kiff.dev", nil).WithTiers(func(context.Context) bool { return false }).Register(mux)
+		NewBillingCheckoutHandler(tenants, &fakeCheckout{}, nil, "https://app.kiff.dev", nil).WithOffering(asSeeded(seededCatalog(t))).WithTiers(func(context.Context) bool { return false }).Register(mux)
 		who := auth.Identity{Subject: "alice", Tenant: id, MemberRole: membership.RoleAdmin, Roles: membership.IdentityRoles(membership.RoleAdmin)}
 		rec := serve(mux, who, http.MethodPost, "/v1/me/billing/checkout", `{"plan": "solo_plus"}`, map[string]string{"Accept-Language": "de-DE,de;q=0.9"})
 		if !strings.Contains(rec.Body.String(), "noch nicht im Verkauf") {
@@ -388,5 +410,83 @@ func TestBillingCheckoutSoloTiers(t *testing.T) {
 	// Monthly only.
 	if code, _, f := run(nil, membership.RoleAdmin, `{"plan": "solo_plus", "yearly": true}`, true); code != http.StatusBadRequest || f.got.Plan != "" {
 		t.Fatalf("yearly: %d %+v", code, f.got)
+	}
+}
+
+// Invariant: a web checkout opens only for what's on sale on the web now: a cell an operator switched off (sold.<item>.web)
+// refuses its checkout before anything opens at Stripe, and so does every cell while the switches can't be read, or with no
+// offering wired in at all.
+// Category: money
+// Attack: a desktop app or a script posting {"plan": "solo_max"} or {"pack": "credits-5000"} straight to the checkout after
+// the operator took it off sale, or while the switches table is down
+func TestBillingCheckoutSellsOnlyWhatsOnSale(t *testing.T) {
+	ctx := context.Background()
+	catalog := seededCatalog(t)
+	off := &switches.MemoryStore{}
+	for _, item := range []string{offering.Solo, offering.SoloMax, offering.Company, "credits-5000"} {
+		if err := off.Set(ctx, switches.Switch{Name: offering.SwitchName(item, offering.Web), Reason: "test", ChangedBy: "test", ChangedAt: time.Now()}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	readers := map[string]func(context.Context, string) bool{
+		"switched off": (&switches.Reader{Store: off}).On,
+		"unreadable":   (&switches.Reader{Store: switches.Failing{Err: context.DeadlineExceeded}}).On,
+		"not wired":    nil,
+	}
+	solo := map[string]any{tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyBillingSource: "apple"}
+	for name, on := range readers {
+		for _, c := range []struct {
+			meta map[string]any
+			body string
+			want string
+		}{
+			{nil, `{"plan": "solo"}`, "plan_not_sold"},
+			{nil, `{"plan": "solo_max"}`, "plan_not_sold"},
+			{nil, `{"plan": "team"}`, "plan_not_sold"},
+			{solo, `{"pack": "credits-5000"}`, "pack_not_sold"},
+		} {
+			tenants := tenant.NewMemoryStore()
+			id := tenant.NewID()
+			if err := tenants.Create(ctx, tenant.Tenant{ID: id, Slug: "acme", Status: tenant.StatusActive, Metadata: c.meta}); err != nil {
+				t.Fatal(err)
+			}
+			f := &fakeCheckout{}
+			mux := http.NewServeMux()
+			NewBillingCheckoutHandler(tenants, f, nil, "https://app.kiff.dev", nil).WithPacks(catalog, packs.NewMemory()).
+				WithOffering(offering.Catalog(catalog), on).WithTiers(func(context.Context) bool { return true }).
+				WithPrices(pinnedSolo, billing.PackPrices{"price_c5000": "credits-5000", "price_c500": "credits-500"}).Register(mux)
+			who := auth.Identity{Subject: "alice", Tenant: id, MemberRole: membership.RoleAdmin, Roles: membership.IdentityRoles(membership.RoleAdmin)}
+			rec := serve(mux, who, http.MethodPost, "/v1/me/billing/checkout", c.body, nil)
+			if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), `"`+c.want+`"`) || f.got.Plan != "" || f.pack.Pack != "" {
+				t.Fatalf("%s, %s: %d %s", name, c.body, rec.Code, rec.Body.String())
+			}
+			if c.want == "plan_not_sold" && !strings.Contains(rec.Body.String(), "This plan isn't sold here right now.") {
+				t.Fatalf("%s, %s: says %s", name, c.body, rec.Body.String())
+			}
+		}
+	}
+	// The cells left on still sell, from the same table.
+	tenants := tenant.NewMemoryStore()
+	id := tenant.NewID()
+	if err := tenants.Create(ctx, tenant.Tenant{ID: id, Slug: "acme", Status: tenant.StatusActive, Metadata: solo}); err != nil {
+		t.Fatal(err)
+	}
+	f := &fakeCheckout{}
+	mux := http.NewServeMux()
+	NewBillingCheckoutHandler(tenants, f, nil, "https://app.kiff.dev", nil).WithPacks(catalog, packs.NewMemory()).
+		WithOffering(offering.Catalog(catalog), readers["switched off"]).WithPrices(pinnedSolo, billing.PackPrices{"price_c500": "credits-500"}).Register(mux)
+	who := auth.Identity{Subject: "alice", Tenant: id, MemberRole: membership.RoleAdmin, Roles: membership.IdentityRoles(membership.RoleAdmin)}
+	if rec := serve(mux, who, http.MethodPost, "/v1/me/billing/checkout", `{"pack": "credits-500"}`, nil); rec.Code != http.StatusOK || f.pack.Pack != "credits-500" {
+		t.Fatalf("a pack left on sale: %d %s", rec.Code, rec.Body.String())
+	}
+	// A pack on an account with no plan says why, in KIFF's words.
+	none := tenant.NewID()
+	if err := tenants.Create(ctx, tenant.Tenant{ID: none, Slug: "none", Status: tenant.StatusActive}); err != nil {
+		t.Fatal(err)
+	}
+	who.Tenant = none
+	if rec := serve(mux, who, http.MethodPost, "/v1/me/billing/checkout", `{"pack": "credits-500"}`, nil); rec.Code != http.StatusConflict ||
+		!strings.Contains(rec.Body.String(), "Packs of credits go with a Solo plan. Choose one first.") {
+		t.Fatalf("packs need Solo: %d %s", rec.Code, rec.Body.String())
 	}
 }

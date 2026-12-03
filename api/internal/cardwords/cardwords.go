@@ -450,6 +450,17 @@ var symbols = map[string]string{"USD": "$", "EUR": "€", "GBP": "£", "JPY": "�
 // isn't whole. Without a unit it says so, "30,000 (no currency)", never a
 // guessed currency.
 func Money(minor int64, unit string, scale int, w *words.Words) string {
+	return money(minor, unit, scale, w, false)
+}
+
+// MoneyAll is Money with every one of the unit's decimal places shown,
+// zeros too: "€17.00", for a figure worked out to the minor unit, which
+// reads as one beside "€16.33".
+func MoneyAll(minor int64, unit string, scale int, w *words.Words) string {
+	return money(minor, unit, scale, w, true)
+}
+
+func money(minor int64, unit string, scale int, w *words.Words, all bool) string {
 	style := w.Money
 	unit = strings.TrimSpace(unit)
 	if unit == "" {
@@ -474,7 +485,7 @@ func Money(minor int64, unit string, scale int, w *words.Words) string {
 	if (isSym || isoCode.MatchString(unit)) && len(frac) == 1 {
 		frac += "0"
 	}
-	if strings.Trim(frac, "0") != "" {
+	if strings.Trim(frac, "0") != "" || (all && frac != "") {
 		if w.DecimalComma {
 			n += "," + frac
 		} else {

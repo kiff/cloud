@@ -1,0 +1,11 @@
+{
+  "about": "GET /v1/offering?channel=google: nothing on sale in this channel for an account with no plan (every Google Play cell switched off): items is [] and words.none is drawn instead.",
+  "answer": {
+    "channel": "google",
+    "store": "google",
+    "items": [],
+    "words": {
+      "none": "Nothing can be bought here right now. Your plan and credits keep working."
+    }
+  }
+}
