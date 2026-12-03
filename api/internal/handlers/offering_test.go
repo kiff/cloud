@@ -252,11 +252,16 @@ func TestOfferingListsOnlyWhatCanBeBought(t *testing.T) {
 	if got := strings.Join(r.get("/v1/offering?channel=web", nil).ids(), ","); got != "solo,solo_plus" {
 		t.Fatalf("solo_max off: %s", got)
 	}
-	// Switches that can't be read: nothing on sale anywhere.
+	// Switches that can't be read: nothing on sale anywhere. The plan the account is on is still listed, as current.
 	for _, ch := range []string{"web", "apple", "google"} {
 		r = newOfferingRig(t, soloGoogle, switches.Failing{Err: errors.New("down")}, pinnedAmounts, nil)
-		if v := r.get("/v1/offering?channel="+ch, nil); len(v.Items) != 0 || v.Words.None == "" || v.Words.Renews != "" {
+		v := r.get("/v1/offering?channel="+ch, nil)
+		if len(v.Items) != 1 || v.Items[0].ID != "solo" || v.Items[0].Current == nil || !*v.Items[0].Current || v.Items[0].Buy || v.Words.None == "" {
 			t.Fatalf("%s, switches down: %+v", ch, v)
+		}
+		r = newOfferingRig(t, noPlan, switches.Failing{Err: errors.New("down")}, pinnedAmounts, nil)
+		if v := r.get("/v1/offering?channel="+ch, nil); len(v.Items) != 0 || v.Words.None == "" || v.Words.Renews != "" {
+			t.Fatalf("%s, switches down, no plan: %+v", ch, v)
 		}
 	}
 	// A web price not pinned at boot: that item isn't listed on the web, and the stores are as before.
@@ -299,6 +304,60 @@ func TestOfferingListsOnlyWhatCanBeBought(t *testing.T) {
 				t.Fatalf("%s lists Company", ch)
 			}
 		}
+	}
+}
+
+// The plan the account is on is always listed, as current and never to buy, even when it isn't on sale in the
+// channel now: an app always knows which plan the others would replace (a second store subscription otherwise).
+func TestOfferingAlwaysListsTheCurrentPlan(t *testing.T) {
+	plus := map[string]any{tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyBillingSource: "google", tenant.MetadataKeySoloTier: "plus",
+		tenant.MetadataKeyPeriodStart: "2026-10-10T00:00:00Z", tenant.MetadataKeyPeriodEnd: "2026-11-10T00:00:00Z"}
+	current := func(t *testing.T, v offeringView, id string) offeringItemView {
+		t.Helper()
+		var found []offeringItemView
+		for _, it := range v.Items {
+			if it.Current != nil && *it.Current {
+				found = append(found, it)
+			}
+		}
+		if len(found) != 1 || found[0].ID != id || found[0].Buy || found[0].Change != "" {
+			t.Fatalf("current plan: want %s alone, not to buy: %+v", id, v.Items)
+		}
+		return found[0]
+	}
+	// Solo Plus, billed by Google Play, switched off there: listed as current; the other plans are the changes from it.
+	r := newOfferingRig(t, plus, offSwitches(t, "sold.solo_plus.google"), pinnedAmounts, nil)
+	v := r.get("/v1/offering?channel=google", nil)
+	if got := strings.Join(v.ids(), ","); !strings.HasPrefix(got, "solo,solo_plus,solo_max,") {
+		t.Fatalf("google, plus off: %s", got)
+	}
+	if it := current(t, v, "solo_plus"); it.Product == "" {
+		t.Fatalf("the current plan keeps its product, for the app's replacement: %+v", it)
+	}
+	if v.Items[0].Change != "downgrade" || v.Items[2].Change != "upgrade" || v.Words.None != "" {
+		t.Fatalf("the changes from the current plan: %+v", v)
+	}
+	// Every plan switched off: only the current one, and the line that nothing is on sale.
+	r = newOfferingRig(t, plus, offSwitches(t, "sold.solo.google", "sold.solo_plus.google", "sold.solo_max.google",
+		"sold.credits-500.google", "sold.credits-1500.google", "sold.credits-5000.google", "sold.credits-firstmonth.google"), pinnedAmounts, nil)
+	v = r.get("/v1/offering?channel=google", nil)
+	if len(v.Items) != 1 || v.Words.None == "" {
+		t.Fatalf("google, all off: %+v", v)
+	}
+	current(t, v, "solo_plus")
+	// On the web, a current plan whose price wasn't pinned at boot is listed with no price; another plan isn't listed.
+	r = newOfferingRig(t, soloStripe, nil, billing.Amounts{"solo_max": pinnedAmounts["solo_max"], "credits-500": pinnedAmounts["credits-500"]}, nil)
+	v = r.get("/v1/offering?channel=web", nil)
+	if it := current(t, v, "solo"); it.Price != nil {
+		t.Fatalf("web, unpinned current plan: %+v", it)
+	}
+	if got := strings.Join(v.ids(), ","); got != "solo,solo_max,credits-500" {
+		t.Fatalf("web, two pinned: %s", got)
+	}
+	// An account with no plan has no current plan: what's switched off stays off.
+	r = newOfferingRig(t, noPlan, offSwitches(t, "sold.solo.apple"), pinnedAmounts, nil)
+	if got := strings.Join(r.get("/v1/offering?channel=apple", nil).ids(), ","); got != "solo_plus,solo_max" {
+		t.Fatalf("no plan, solo off: %s", got)
 	}
 }
 

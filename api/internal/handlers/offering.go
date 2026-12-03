@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"math"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
@@ -30,7 +31,11 @@ import (
 // while a Solo plan runs. On the web, an item is listed only at the price
 // KIFF pinned at boot, which is the price shown and the one its checkout
 // charges; a store's channel shows no price, since the store's own is the
-// one a buyer is charged.
+// one a buyer is charged. The account's current Solo plan is always listed,
+// as current and never to buy, even when it isn't on sale there now (its
+// switch off, or its web price not pinned, when it has no price): an app
+// always knows which plan the others would replace. words.none is said when
+// nothing but that plan is listed.
 //
 // buy is said only on what the account can buy in this channel now, by the
 // rules each checkout keeps: never the current plan; no plan in a channel
@@ -289,15 +294,23 @@ func (h *OfferingHandler) view(ctx context.Context, id auth.Identity, t tenant.T
 	}
 	var plans, packsListed int
 	// The country is for display only: what's listed is the channel's, whatever an app sends.
-	for _, it := range offering.Offered(h.items, on, offering.Request{Channel: ch}) {
+	var listed []offering.Item
+	if kind == meter.BalanceSolo {
+		listed = withCurrentPlan(h.items, offering.Offered(h.items, on, offering.Request{Channel: ch}), cur)
+	} else {
+		listed = offering.Offered(h.items, on, offering.Request{Channel: ch})
+	}
+	for _, it := range listed {
 		row := offeringItemView{ID: it.ID, Kind: string(it.Kind), Name: it.Name, Credits: it.Credits, Product: it.Products[ch]}
 		if ch == offering.Web {
 			a, ok := h.amounts[it.ID]
-			if !ok {
-				// Not pinned at boot: its checkout refuses it, so it isn't listed.
+			switch {
+			case ok:
+				row.Price = priceView(a, it.Credits, say.Tag)
+			case !isCurrentPlan(it, kind, cur):
+				// Not pinned at boot: its checkout refuses it, so it isn't listed. The current plan still is, with no price.
 				continue
 			}
-			row.Price = priceView(a, it.Credits, say.Tag)
 		}
 		switch {
 		case it.Kind == offering.Plan:
@@ -397,10 +410,32 @@ func (h *OfferingHandler) view(ctx context.Context, id auth.Identity, t tenant.T
 	if packsListed > 0 {
 		v.Words.PacksTitle, v.Words.PacksSub = say.Line(words.OfferPacksTitle), say.Line(words.OfferPacksSub)
 	}
-	if len(v.Items) == 0 {
+	if !slices.ContainsFunc(v.Items, func(row offeringItemView) bool { return row.Current == nil || !*row.Current }) {
+		// Nothing but the plan the account is already on: nothing is on sale here.
 		v.Words.None = say.Line(words.OfferNone)
 	}
 	return v
+}
+
+// withCurrentPlan is offered with the account's current Solo plan in it, in
+// catalog order, even when that plan isn't on sale in the channel or the
+// country now (its switch off): an app always knows which plan it would
+// replace, and draws it as the current one, never as one to buy.
+func withCurrentPlan(items, offered []offering.Item, cur tenant.SoloTier) []offering.Item {
+	var out []offering.Item
+	for _, it := range items {
+		tier, solo := soloTierOf(it.ID)
+		if (it.Kind == offering.Plan && solo && tier == cur) || slices.ContainsFunc(offered, func(o offering.Item) bool { return o.ID == it.ID }) {
+			out = append(out, it)
+		}
+	}
+	return out
+}
+
+// isCurrentPlan says it is the Solo plan an account of kind is on.
+func isCurrentPlan(it offering.Item, kind meter.BalanceKind, cur tenant.SoloTier) bool {
+	tier, solo := soloTierOf(it.ID)
+	return it.Kind == offering.Plan && solo && kind == meter.BalanceSolo && tier == cur
 }
 
 // soloTierOf is the Solo tier an offering plan id is: "solo", "solo_plus",
