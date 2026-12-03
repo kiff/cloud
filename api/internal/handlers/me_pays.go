@@ -38,7 +38,7 @@ const errNoPay = "no such pay"
 
 // pay handles GET /v1/me/pays/{proposal}: a taf's runtime, with the taf's own
 // key, reads how one of its pays ended, so tafs cloud can tell the taf and its
-// owner once the outcome is in (kiff/work design/agentic-checkout.md §4.7, B1).
+// owner once the outcome is in.
 // It reads only: nothing is sent, retried or settled by asking.
 func (h *ControlsHandler) pay(w http.ResponseWriter, r *http.Request) {
 	id, err := auth.IdentityFrom(r.Context())
