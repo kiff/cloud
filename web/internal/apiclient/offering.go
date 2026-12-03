@@ -49,6 +49,9 @@ type OfferingItem struct {
 	// Featured is the one plan a plan screen opens on.
 	Featured bool `json:"featured,omitempty"`
 	Buy      bool `json:"buy,omitempty"`
+	// Change is what choosing a plan does to the account's plan ("upgrade"
+	// or "downgrade"); "" when there's no plan to change.
+	Change string `json:"change,omitempty"`
 }
 
 // OfferingPrice is an item's price in the web channel: Text in the reader's
@@ -105,6 +108,27 @@ func (o *Offering) Item(id string) (OfferingItem, bool) {
 		}
 	}
 	return OfferingItem{}, false
+}
+
+// Buyable says a Buy may be drawn and posted for it here, on the web: KIFF's
+// buy, a product, and not the account's plan; and for a plan, no plan to
+// replace. A web checkout starts a subscription and never changes one, so a
+// plan is never bought while the account's plan is billed (by kiff.dev or
+// another channel, whatever buy says), a plan is current, or KIFF names a
+// change. These are the web cases of the shared buy vector
+// (testdata/offering/offering-buy.json, from tafs's vectors/offering-buy.json).
+func (o *Offering) Buyable(it OfferingItem) bool {
+	if o == nil || !it.Buy || it.Product == "" || it.Current {
+		return false
+	}
+	switch it.Kind {
+	case "pack":
+		return true
+	case "plan":
+		_, current := o.CurrentPlan()
+		return o.BilledBy == "" && it.Change == "" && !current
+	}
+	return false
 }
 
 // CurrentPlan is the plan the account is on, when the offering lists it.
