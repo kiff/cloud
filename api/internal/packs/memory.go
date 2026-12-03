@@ -317,6 +317,27 @@ func (m *Memory) RevokeCredits(_ context.Context, source Source, txn string, at 
 	return CreditPack{}, false, nil
 }
 
+// TakeBackShare implements CreditLedger.
+func (m *Memory) TakeBackShare(_ context.Context, source Source, txn string, refunded, paid int64, at time.Time) (CreditPack, bool, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	for _, c := range m.credits {
+		if c.Source == source && c.SourceTxn == txn {
+			n := shareStep(refunded, paid, c.Credits, c.CreditsTakenBack, c.CreditsLeft)
+			c.CreditsLeft -= n
+			c.CreditsTakenBack += n
+			if c.CreditsLeft == 0 && c.RevokedAt == nil {
+				t := at.UTC()
+				c.RevokedAt = &t
+			}
+			out := *c
+			out.TakenBack = n
+			return out, true, nil
+		}
+	}
+	return CreditPack{}, false, nil
+}
+
 // Credits implements CreditLedger.
 func (m *Memory) Credits(_ context.Context, tenantID string, from, to time.Time) (int64, int64, error) {
 	m.mu.Lock()
