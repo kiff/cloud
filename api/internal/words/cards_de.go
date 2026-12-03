@@ -31,6 +31,10 @@ func init() {
 		OverCalls: func(limit int64, ordinal string) string {
 			return "Über dem Limit von " + de.Count(limit) + " Aufrufen: das wäre der " + ordinal
 		},
+		SafetyCeiling: func(n int64) string { return "KIFFs Sicherheitsobergrenze: " + de.Count(n) + " Aufrufe pro Tag." },
+		OverSafetyCeiling: func(limit int64, ordinal string) string {
+			return "Über KIFFs Sicherheitsobergrenze von " + de.Count(limit) + " Aufrufen pro Tag: das wäre der " + ordinal
+		},
 		OverForOneCall: func(amount, limit string) string {
 			return amount + " liegt über dem Limit von " + limit + " pro Aufruf"
 		},

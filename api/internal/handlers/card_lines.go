@@ -31,7 +31,7 @@ func shownCard(shown map[string]any) cardwords.Card {
 		c.Grants = append(c.Grants, gr)
 	}
 	for _, a := range jsonObjects(shown["aggregates"]) {
-		c.Aggregates = append(c.Aggregates, cardwords.Aggregate{Quantity: jsonStr(a["quantity"]), Limit: jsonInt(a["limit"]), Window: jsonStr(a["window"]), Unit: jsonStr(a["unit"]), Scale: int(jsonInt(a["scale"])), Per: jsonStr(a["per"])})
+		c.Aggregates = append(c.Aggregates, cardwords.Aggregate{Quantity: jsonStr(a["quantity"]), Limit: jsonInt(a["limit"]), Window: jsonStr(a["window"]), Unit: jsonStr(a["unit"]), Scale: int(jsonInt(a["scale"])), Per: jsonStr(a["per"]), Origin: jsonStr(a["origin"])})
 	}
 	return c
 }
