@@ -116,6 +116,19 @@ func Product(accountToken string, at time.Time) map[string]any {
 
 func itoa(v int64) string { return big.NewInt(v).String() }
 
+// productOf is the product a SubscriptionPurchaseV2 answer entitles now, read as KIFF reads it.
+func productOf(v map[string]any) string {
+	raw, err := json.Marshal(v)
+	if err != nil {
+		return ""
+	}
+	var sub playstore.Subscription
+	if json.Unmarshal(raw, &sub) != nil {
+		return ""
+	}
+	return sub.Product()
+}
+
 func (p *Play) serve(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path == "/token" {
 		p.token(w, r)
@@ -149,7 +162,9 @@ func (p *Play) serve(w http.ResponseWriter, r *http.Request) {
 	case r.Method == http.MethodPost && len(segs) == 6 && segs[2] == "subscriptions" && segs[4] == "tokens" && strings.HasSuffix(segs[5], ":acknowledge"):
 		token := strings.TrimSuffix(segs[5], ":acknowledge")
 		v, ok := p.subs[token]
-		if !ok || v["lineItems"].([]any)[0].(map[string]any)["productId"] != segs[3] {
+		// Acknowledged under the product the token entitles now: under a deferred plan change, the one kept until
+		// the paid period ends (Play's SUBSCRIPTION_PURCHASED names that one too).
+		if !ok || productOf(v) != segs[3] {
 			break
 		}
 		if v["acknowledgementState"] == playstore.AckDone {

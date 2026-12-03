@@ -73,3 +73,90 @@ func TestATierThroughGooglePlay(t *testing.T) {
 		t.Fatalf("the replaced token took the plan back: %s %q", tenant.PlanFor(got).Canonical, tenant.SoloTierOf(got))
 	}
 }
+
+// Invariant: a Google Play downgrade made with ReplacementMode.DEFERRED keeps the tier paid for until its period ends, and
+// the lower tier applies from the renewal on: the app's purchase of the new product is applied as what Play entitles now,
+// in either line item order, and the replaced token's end never takes the plan back.
+// Category: money
+// Attack: the deferred purchase refused as an unknown product (the app shows a failure for a change Play made); Max kept
+// after the renewal while Play bills Plus, or Plus applied at once on a period paid for at Max.
+func TestAPlayDeferredDowngradeKeepsTheTierUntilTheRenewal(t *testing.T) {
+	for _, newFirst := range []bool{false, true} {
+		ctx := context.Background()
+		r := newRig(t)
+		clock := now
+		p := appstore.NewProcessor(r.tenants, r.accounts, r.ledger, r.catalog, billing.NewMemoryStore(), nil).
+			WithTiers(func(context.Context) bool { return true })
+		b := playstore.NewBilling(r.play.Client(t), p, r.accounts, r.tenants, r.purchases, r.catalog, nil).WithClock(func() time.Time { return clock })
+		products := map[string]string{}
+		for _, tr := range r.catalog.Tiers {
+			products[tr.ID] = tr.GoogleProduct
+		}
+		plus, maxP := products["plus"], products["max"]
+		id, token := r.account(t, nil)
+		end := now.AddDate(0, 1, 0)
+		r.play.SetSubscription("max-1", playstoretest.Subscription(maxP, playstore.StateActive, token, now.Add(-time.Minute), end))
+		if out, err := b.Purchased(ctx, maxP, "max-1", appstore.Caller{TenantID: id}); err != nil || out.Action != "solo" {
+			t.Fatalf("max: %+v %v", out, err)
+		}
+
+		// The downgrade, ten days in, as Play documents it: a new token linked to Max's, with Max (renewal off, ending
+		// with the paid period, the change pending) and Plus (no expiry until it starts). Max's token reads as expired.
+		clock = now.AddDate(0, 0, 10)
+		items := func(maxEnds time.Time, pending bool, plusEnds time.Time) []any {
+			old := map[string]any{"productId": maxP, "expiryTime": maxEnds.UTC().Format(time.RFC3339Nano), "autoRenewingPlan": map[string]any{"autoRenewEnabled": false}}
+			if pending {
+				old["deferredItemReplacement"] = map[string]any{"productId": plus}
+			}
+			next := map[string]any{"productId": plus, "autoRenewingPlan": map[string]any{"autoRenewEnabled": true}}
+			if !plusEnds.IsZero() {
+				next["expiryTime"] = plusEnds.UTC().Format(time.RFC3339Nano)
+			}
+			if newFirst {
+				return []any{next, old}
+			}
+			return []any{old, next}
+		}
+		deferred := playstoretest.Subscription(maxP, playstore.StateActive, token, clock, end)
+		deferred["linkedPurchaseToken"], deferred["lineItems"] = "max-1", items(end, true, time.Time{})
+		r.play.SetSubscription("plus-1", deferred)
+		r.play.SetSubscription("max-1", playstoretest.Subscription(maxP, playstore.StateExpired, token, now.Add(-time.Minute), clock))
+		// The replaced token's end, first: Max stays.
+		if _, err := b.Notify(ctx, subNote("max-1", playstore.SubExpired)); err != nil {
+			t.Fatalf("the replaced token's end: %v", err)
+		}
+		if got := r.get(t, id); tenant.PlanFor(got).Canonical != tenant.PlanSolo || tenant.SoloTierOf(got) != tenant.TierMax {
+			t.Fatalf("new first %v: the replaced token took Max back: %s %q", newFirst, tenant.PlanFor(got).Canonical, tenant.SoloTierOf(got))
+		}
+		// The app sends what it bought, Plus: applied as Max until the paid period ends, and acknowledged.
+		out, err := b.Purchased(ctx, plus, "plus-1", appstore.Caller{TenantID: id})
+		if err != nil || out.Action != "solo" || !out.Acknowledged {
+			t.Fatalf("new first %v: the deferred purchase: %+v %v", newFirst, out, err)
+		}
+		got := r.get(t, id)
+		if tenant.SoloTierOf(got) != tenant.TierMax || got.Metadata[playstore.MetaPurchaseToken] != "plus-1" || got.Metadata[playstore.MetaExpiresAt] != end.Format(time.RFC3339) {
+			t.Fatalf("new first %v: until the renewal: %v", newFirst, got.Metadata)
+		}
+		// Its notification again (SUBSCRIPTION_PURCHASED): the same.
+		if _, err := b.Notify(ctx, subNote("plus-1", playstore.SubPurchased)); err != nil || tenant.SoloTierOf(r.get(t, id)) != tenant.TierMax {
+			t.Fatalf("new first %v: the deferred purchase's notification: %v %q", newFirst, err, tenant.SoloTierOf(r.get(t, id)))
+		}
+
+		// The renewal: Max's item has ended, Plus's period runs. Plus from Max's end, and Max for the period before it.
+		clock = end.Add(time.Minute)
+		next := end.AddDate(0, 1, 0)
+		renewed := playstoretest.Subscription(maxP, playstore.StateActive, token, end, next)
+		renewed["linkedPurchaseToken"], renewed["lineItems"], renewed["acknowledgementState"] = "max-1", items(end, false, next), playstore.AckDone
+		r.play.SetSubscription("plus-1", renewed)
+		if _, err := b.Notify(ctx, subNote("plus-1", playstore.SubRenewed)); err != nil {
+			t.Fatalf("new first %v: the renewal: %v", newFirst, err)
+		}
+		got = r.get(t, id)
+		if tenant.SoloTierOf(got) != tenant.TierPlus || got.Metadata[playstore.MetaExpiresAt] != next.Format(time.RFC3339) {
+			t.Fatalf("new first %v: after the renewal: %v", newFirst, got.Metadata)
+		}
+		if tenant.SoloTierIn(got, end) != tenant.TierMax || tenant.SoloTierIn(got, next) != tenant.TierPlus {
+			t.Fatalf("new first %v: the tier history: %v", newFirst, got.Metadata[tenant.MetadataKeySoloTierHistory])
+		}
+	}
+}

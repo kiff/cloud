@@ -99,8 +99,15 @@ func (b *Billing) Purchased(ctx context.Context, product, token string, c appsto
 		if err != nil {
 			return Outcome{}, err
 		}
-		if sub.Product() != product {
+		// The app sends the product it bought. A deferred plan change (a downgrade) lists it as the product that
+		// starts when the paid period ends, beside the one the person keeps until then: what applies is what Play
+		// entitles now (Product), and the change applies at the renewal, as any renewal does.
+		if !sub.Lists(product) {
 			return Outcome{}, fmt.Errorf("%w: %s", appstore.ErrUnknownProduct, sub.Product())
+		}
+		if to := sub.DeferredTo(); to != "" {
+			b.logger.InfoContext(ctx, "playstore: a deferred plan change; the current product holds until its period ends",
+				slog.String("product", sub.Product()), slog.String("deferred_to", to), slog.Time("until", sub.Expires()))
 		}
 		kind, ok := subKind(sub.SubscriptionState)
 		if !ok {
