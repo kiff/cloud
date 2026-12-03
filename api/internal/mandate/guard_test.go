@@ -139,6 +139,11 @@ func TestChangingWhoseATotalIsIsAChange(t *testing.T) {
 	if ws := mandate.Widens(&both, dropped); len(ws) != 1 || ws[0].Words != "Removes the limit of 10000 on count each day" {
 		t.Fatalf("the guard dropped beside the owner's 2: %+v", ws)
 	}
+	raisedToo := guardCard()
+	raisedToo.Aggregates[1].Origin, raisedToo.Aggregates[1].Limit = mandate.OriginOwner, 20_000
+	if ws := mandate.Widens(&both, raisedToo); len(ws) != 2 || !strings.Contains(ws[0].Words, "from 10000 to 20000") || !strings.Contains(ws[1].Words, "your own limit") {
+		t.Fatalf("the guard made the owner's 20,000 beside their 2: %+v", ws)
+	}
 	// The guard made the owner's at a higher figure says both.
 	higher := countMandate(20_000, mandate.WindowCalendarDay)
 	if ws := mandate.Widens(&guarded, higher); len(ws) != 2 || !strings.Contains(ws[0].Words, "from 10000 to 20000") || !strings.Contains(ws[1].Words, "your own limit") {
