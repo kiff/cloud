@@ -254,7 +254,7 @@ func TestKeptWithoutMedia(t *testing.T) {
 		t.Errorf("a key named twice: %s %v", out, replaced)
 	}
 	// A block nested deeper than any text needs isn't kept, and reading it
-	// costs its length: many 9,000-deep blocks in one answer, at once.
+	// costs its length: 80 blocks 9,000 deep in one answer.
 	deep := func(open, close string) string {
 		return `{"type":"text","text":"x","a":` + strings.Repeat(open, 9000) + `1` + strings.Repeat(close, 9000) + `}`
 	}
@@ -264,7 +264,9 @@ func TestKeptWithoutMedia(t *testing.T) {
 	}
 	start := time.Now()
 	out, replaced := keptWithoutMedia(json.RawMessage(`{"content":[` + strings.Join(many, ",") + `,{"type":"text","text":"kept"}]}`))
-	if took := time.Since(start); took > 500*time.Millisecond {
+	// About 0.1 s here, 1 s under -race; reading each level again cost
+	// about 6 s for one such block, so minutes for these 80.
+	if took := time.Since(start); took > 10*time.Second {
 		t.Errorf("80 deep blocks took %v", took)
 	}
 	if !replaced || strings.Count(string(out), "doesn't keep it") != 80 || !strings.Contains(string(out), "kept") {
