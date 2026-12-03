@@ -103,6 +103,7 @@ func TestCoachCreditsReadsOneAgentsRecentRuns(t *testing.T) {
 	if err := targets.Replace(ctx, "t1", []permit.Target{
 		{Domain: "gateway", Action: "taf_estimate", Tool: "taf_estimate", Audience: "https://tafs.example/v1/mcp"},
 		{Domain: "gateway", Action: "taf_task", Tool: "taf_task", Audience: "https://tafs.example/v1/mcp"},
+		{Domain: "gateway", Action: "taf_offering", Tool: handlers.CoachOfferingTool, Audience: "https://tafs.example/v1/mcp"},
 	}, "ana", now); err != nil {
 		t.Fatal(err)
 	}
@@ -254,6 +255,9 @@ func TestCoachCreditsReadsOneAgentsRecentRuns(t *testing.T) {
 		// A valid Coach permit, for a target the account registered, but
 		// issued for another of Coach's tools.
 		"for another tool": signedFor("taf_task", "setup", aud, "t1", &permit.Actor{Sub: "ana"}, key, now.Add(time.Minute)),
+		// Coach's read of what's on sale has its own permit, which reads
+		// no credits.
+		"for Coach's offering": signedFor(handlers.CoachOfferingTool, "setup", aud, "t1", &permit.Actor{Sub: "ana"}, key, now.Add(time.Minute)),
 	} {
 		t.Run("a permit act refuses, "+name, func(t *testing.T) {
 			if code, runs, body := ask(p, "refunds"); code != http.StatusUnauthorized || len(runs) != 0 {

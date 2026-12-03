@@ -2357,6 +2357,12 @@ func newRouter(deps routerDeps) http.Handler {
 			credits.WithAgentNames(deps.agentStore)
 		}
 		credits.Register(authed)
+		// What each channel sells the account now, as GET /v1/offering
+		// answers it, for Coach: the permit KIFF issued for Coach's tool
+		// call is the credential, as for its credits read.
+		if runGrants != nil && deps.permitTargets != nil {
+			(&handlers.CoachOffering{Grants: runGrants, Targets: deps.permitTargets, Offering: offer}).Register(mux)
+		}
 	}
 
 	if deps.mandateStore != nil {
