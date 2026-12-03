@@ -141,9 +141,14 @@ templ tafsPage(w tafsWords, o OfferLinks) {
 							if g := getComputers(); len(g) > 0 {
 								<h2 class="big">{ w.shared().Big }</h2>
 								<p class="small">{ w.shared().Small }</p>
-							} else {
+							} else if o.AppStoreLive {
 								<h2 class="big">{ w.Get.Big }</h2>
 								<p class="small">{ w.Get.Small }</p>
+							} else {
+								// Until the App Store listing is live, the heading names
+								// Google Play alone and the line says the App Store is coming.
+								<h2 class="big">{ w.GetSoon.Big }</h2>
+								<p class="small">{ w.GetSoon.Small }</p>
 							}
 							<div class="btns">
 								// Phones first, as on /tafs/download: the App Store's badge

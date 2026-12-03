@@ -29,6 +29,9 @@ type tafsScreen struct {
 	Stickers []string
 }
 
+// tafsLines is a heading and the line under it.
+type tafsLines struct{ Big, Small string }
+
 // tafsCard is the example Card and the approval it asks for, on screen 5.
 type tafsCard struct {
 	// Label names the Card and the approval for a screen reader.
@@ -81,6 +84,10 @@ type tafsWords struct {
 	// 9: the app. Stickers: the GitHub line, and the line to every computer's
 	// download (/tafs/download). The phones' lines are /tafs/download's own.
 	Get tafsScreen
+	// GetSoon is Get's heading and line while the App Store listing isn't
+	// live (OfferLinks.AppStoreLive off): Google Play now, the App Store
+	// coming, in /tafs/download's own words for it.
+	GetSoon tafsLines
 
 	// The footer: its line, its three column heads, and the links.
 	// TafsPrivacy and TafsTerms name tafs's own documents.

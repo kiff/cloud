@@ -62,6 +62,7 @@ var tafsDE = tafsWords{
 		Ring: "Credits verfallen nie · keine Überraschung auf der Rechnung ·", Stickers: []string{"Aufladen", "ab %s", "Viel Nutzung", "~160 € / Monat"}},
 	Get: tafsScreen{Big: "Jetzt bei Google Play und im App Store.", Small: "Android: bei Google Play in 108 Ländern und Regionen. iPhone und iPad: im App Store.", Giant: "hol sie dir.", Idx: "Hol sie dir",
 		Stickers: []string{"Wir glauben an offenen Code. Lies ihn auf GitHub.", "Für deinen Computer: macOS, Windows und Linux →"}},
+	GetSoon: tafsLines{Big: "Jetzt bei Google Play.", Small: "Android: bei Google Play in 108 Ländern und Regionen. iPhone und iPad: bald im App Store."},
 
 	Tagline: "Die Regeln unter tafs. Gehostet in der EU.", Legal: "Rechtliches",
 	OpenCode: "Offener Code", Docs: "Doku", Security: "Sicherheit", Whitepaper: "Whitepaper", Privacy: "Datenschutz", Terms: "AGB",
