@@ -25,7 +25,7 @@ func LLMsFullTestSite() http.Handler {
 	mux.Handle("GET /proof", Proof(logger))
 	mux.Handle("GET /proof/videos/{video}", ProofVideo(logger))
 	mux.Handle("GET /security", Security())
-	mux.Handle("GET /pricing", Pricing(PricingLinks{Offer: offer}))
+	mux.Handle("GET /tafs/pricing", TafsPricing(offer))
 	mux.Handle("GET /privacy", Privacy())
 	mux.Handle("GET /terms", Terms())
 	mux.Handle("GET /legal/dpa", DPA())

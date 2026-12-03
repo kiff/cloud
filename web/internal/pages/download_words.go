@@ -7,7 +7,6 @@ import (
 	"strings"
 
 	"github.com/a-h/templ"
-	"github.com/kiff/cloud/web/internal/components"
 	"github.com/kiff/cloud/web/internal/content/desktop"
 )
 
@@ -242,14 +241,6 @@ func (w downloadWords) downloadFor(name string) string {
 
 func (w downloadWords) iPhoneIPad() string {
 	return strings.Replace(w.IPhoneIPad, "%s", w.needs("ios", downloadIOSNeeds), 1)
-}
-
-// inEnglish marks a link to an English-only page, on a translated page.
-func (w downloadWords) inEnglish() string {
-	if w.Lang == "en" || w.Lang == "" {
-		return ""
-	}
-	return " " + components.InEnglish(w.Lang)
 }
 
 type deviceKey struct{}

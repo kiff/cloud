@@ -284,7 +284,7 @@ func TestLLMsFullText_CarriesEachPublicPage(t *testing.T) {
 		{"/proof/videos/customer-ops-landscape-en", "The landscape version for presentations and larger screens."},
 		{"/proof", "A synthetic test run on KIFF’s production services, with no customer data."},
 		{"/delegate", "A skill is what an agent can do. A Card is how far you let it go"},
-		{"/pricing", "One account covers the tafs app and your own agents."},
+		{"/tafs/pricing", "One plan, every device"},
 		{"/blog/from-a-refund-tool-to-a-governed-mcp-agent", "Build a Stripe test-mode MCP tool, connect it to KIFF"},
 		{"/blog/tafs-ai-teammates-inside-limits-you-set", "tafs turns a routine job you describe in a sentence into an AI teammate"},
 		{"/blog/tafs-from-one-sentence-to-a-refund", "refunded a €0.50 test payment"},

@@ -552,37 +552,12 @@ body.site .k-mission .k-display { font-size: clamp(2.2rem, 8vw, 4.4rem); max-wid
 .k-points .k-steps b { color: var(--k-ink); }
 .k-proof-line .k-sub { margin: 0; }
 
-/* Pricing (one offering everywhere): tabs, Solo's tier cards with credit bars
-   drawn to scale, packs, Company, a comparison and the questions. */
-.k-tabs { display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap; }
-.k-tabs a { border: 1px solid var(--k-line); border-radius: 999px; padding: 0.35rem 0.9rem; color: var(--k-ink); text-decoration: none; }
-.k-tabs a:hover, .k-tabs a:focus-visible { border-color: var(--k-amber); }
-.k-tier-cards, .k-pack-cards { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); max-width: 1080px; }
-@media (min-width: 900px) {
-  .k-tier-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  #company .k-tier-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .k-pack-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-.k-tier, .k-pack { border: 1px solid var(--k-line); border-radius: 12px; padding: 1rem 1.1rem; color: var(--k-ink); }
-.k-tier h2, .k-pack h3 { margin: 0 0 0.4rem; }
-.k-tier h3 { font-size: 0.95rem; margin: 1rem 0 0.3rem; color: var(--k-dim); }
-.k-tier-for, .k-tier-or, .k-pack-per, .k-tier-credits { color: var(--k-dim); }
-.k-tier-price b, .k-pack b { font-size: 1.4em; }
-.k-tier-included { margin: 0; padding-left: 1.1rem; line-height: 1.5; }
-.k-tier-buy { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; margin: 0.8rem 0 0; }
-.k-buy-legal { font-size: 0.85em; margin: 0.4rem 0 0; }
-.k-buy-legal a { color: var(--k-dim); }
+/* The credit bars on /tafs/pricing's tiers, drawn to scale (barPercent). */
 .k-bar { height: 8px; border-radius: 4px; background: var(--k-line); overflow: hidden; margin: 0.6rem 0 0.3rem; }
 .k-bar-fill { display: block; height: 100%; background: var(--k-amber); }
 .k-bar-4 { width: 4%; }
 .k-bar-25 { width: 25%; }
 .k-bar-100 { width: 100%; }
-.k-compare { border-collapse: collapse; width: 100%; max-width: 760px; color: var(--k-ink); }
-.k-compare th, .k-compare td { text-align: left; padding: 0.5rem 0.6rem; border-top: 1px solid var(--k-line); }
-.k-compare thead th { color: var(--k-dim); font-weight: 600; }
-.k-faq { max-width: 760px; color: var(--k-ink); }
-.k-faq dt { font-weight: 700; margin-top: 1rem; }
-.k-faq dd { margin: 0.3rem 0 0; line-height: 1.5; color: var(--k-ink); }
 
 /* Pricing: the plans as three short rows. */
 .k-plans { margin: 1rem 0; display: grid; gap: 0.75rem; max-width: 760px; }

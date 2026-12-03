@@ -973,7 +973,7 @@ func settingsWorkspaceCard(v DashboardView) templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 91, " <a class=\"btn btn-secondary\" href=\"/pricing\">See pricing</a>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 91, " <a class=\"btn btn-secondary\" href=\"/tafs/pricing\">See pricing</a>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -1186,7 +1186,7 @@ func settingsConsumptionCard(v DashboardView) templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if !billedByApple(v) {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 109, "<div class=\"dash-plan-actions\"><a class=\"btn btn-secondary\" href=\"/pricing\">See pricing</a></div>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 109, "<div class=\"dash-plan-actions\"><a class=\"btn btn-secondary\" href=\"/tafs/pricing\">See pricing</a></div>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

@@ -140,7 +140,7 @@ templ siteNav(activeNav string) {
 			<a href="/proof" class={ siteNavClass(activeNav, "proof") }>proof</a>
 			<a href="/tafs" class={ siteNavClass(activeNav, "tafs") }>tafs</a>
 			<a href="/tafs/download" class={ siteNavClass(activeNav, "download") }>download</a>
-			<a href="/pricing" class={ siteNavClass(activeNav, "pricing") }>pricing</a>
+			<a href="/tafs/pricing" class={ siteNavClass(activeNav, "pricing") }>pricing</a>
 			<a href="/docs" class={ siteNavClass(activeNav, "docs") }>docs</a>
 			if activeNav == "blog" {
 				<a href="/blog" class={ siteNavClass(activeNav, "blog") } aria-current="page">Blog</a>
@@ -167,7 +167,7 @@ templ siteFooter() {
 		<nav class="site-footer-col" aria-label="Product">
 			<span class="site-footer-col-title">Product</span>
 			<a href="/proof">Proof</a>
-			<a href="/pricing">Pricing</a>
+			<a href="/tafs/pricing">Pricing</a>
 			<a href="/whitepaper">Whitepaper</a>
 			<a href="/blog">Blog</a>
 			<a href="mailto:hello@kiff.dev">hello@kiff.dev</a>

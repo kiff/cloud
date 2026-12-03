@@ -175,7 +175,7 @@ templ Download(v DownloadView) {
 						<figcaption>{ v.words().QRCaption }</figcaption>
 					</figure>
 				}
-				<p class="k-small">{ v.words().Cost } <a href="/pricing">{ v.words().Pricing }</a>{ v.words().inEnglish() }.</p>
+				<p class="k-small">{ v.words().Cost } <a href={ templ.SafeURL(components.LangPath(v.words().Lang, "/tafs/pricing")) }>{ v.words().Pricing }</a>.</p>
 				<p class="k-small dl-legal">{ v.shared().Notice }</p>
 			</section>
 		</div>

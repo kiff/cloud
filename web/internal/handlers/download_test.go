@@ -39,13 +39,13 @@ const (
 )
 
 // One screen: what tafs is, Google Play (live), the App Store only once it's
-// live, each app's real requirements, and the price on /pricing. The three
+// live, each app's real requirements, and the price on /tafs/pricing. The three
 // computers are named, each with its requirement.
 func TestDownloadSaysWhatAndWhere(t *testing.T) {
 	body := getDownload(t, false, uaMac)
 	for _, want := range []string{
 		"Get tafs", `href="` + testPlay + `"`, `alt="Google Play"`, "google-play-badge.png",
-		"Android 11 or later", "iOS and iPadOS 16 or later", `href="/pricing"`,
+		"Android 11 or later", "iOS and iPadOS 16 or later", `href="/tafs/pricing"`,
 		"macOS 12 (Monterey) only", "Windows 10 or 11", "Ubuntu 24.04 or later",
 		"Google Play, the Google Play logo, Chrome, Wear OS and Pixel Watch are trademarks of Google LLC.",
 		// The Chrome extension: Google's badge, unaltered, linking to the listing, with the listing's own line.
