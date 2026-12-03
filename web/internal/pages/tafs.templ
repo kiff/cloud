@@ -174,8 +174,8 @@ templ tafsPage(w tafsWords, o OfferLinks) {
 							// second column where the page runs sideways (tafs.css).
 							<div class="dl-side">
 								<div class="watches">
-									@watchTile("dl-os-wearos", "Wear OS", WatchesSub, w.shared().WearOS, WatchLive, o.PlayURL)
-									@watchTile("dl-os-applewatch", "Apple Watch", "", w.shared().AppleWatch, o.AppStoreLive, AppStoreURL)
+									@watchTile("dl-os-wearos", "Wear OS", WatchesSub, w.shared().WearOS, "", "Google Play", WatchLive, o.PlayURL)
+									@watchTile("dl-os-applewatch", "Apple Watch", "", w.shared().AppleWatch, w.shared().AppleWatch, "App Store", o.AppStoreLive, AppStoreURL)
 								</div>
 								if getOlderMac() {
 									<a class="older" href={ w.path("/tafs/download") }>{ w.shared().olderMac() }</a>

@@ -82,8 +82,23 @@ func TestTheWatchesShowHowEachWillArrive(t *testing.T) {
 	}
 	WatchLive = true
 	on := render(DownloadView{PlayURL: "https://play.example/tafs", AppStoreLive: true, Desktop: DesktopApps()})
-	if strings.Count(on, "dl-watch-live") != 2 || strings.Contains(on, "Soon on Google Play") || strings.Contains(on, "Comes with the iPhone app") {
+	if strings.Count(on, "dl-watch-live") != 2 || strings.Contains(on, "Soon on Google Play") {
 		t.Error("live watches don't link their stores, or still say they're coming")
+	}
+	// A live watch tile is never just a name: each keeps a line under it and
+	// names the store it opens (Apple Watch, with no sub, keeps "Comes with
+	// the iPhone app").
+	for _, tile := range strings.Split(on, `<a class="dl-watch dl-watch-live`)[1:] {
+		tile = tile[:strings.Index(tile, "</a>")]
+		if !strings.Contains(tile, `class="dl-watch-sub"`) && !strings.Contains(tile, `class="dl-watch-state"`) {
+			t.Errorf("a live watch tile is just a name: %s", tile)
+		}
+		if !strings.Contains(tile, `<span class="dl-watch-store">Google Play</span>`) && !strings.Contains(tile, `<span class="dl-watch-store">App Store</span>`) {
+			t.Errorf("a live watch tile doesn't name its store: %s", tile)
+		}
+	}
+	if !strings.Contains(on, "Comes with the iPhone app") {
+		t.Error("the live Apple Watch tile lost its line")
 	}
 	if !strings.Contains(on, `class="dl-watch dl-watch-live dl-os-wearos" href="https://play.example/tafs"`) {
 		t.Error("Wear OS doesn't link the Play listing")

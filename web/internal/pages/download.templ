@@ -273,20 +273,26 @@ templ downloadBrowser(v DownloadView) {
 // (AppStoreLive, KIFF_APP_STORE_LIVE).
 templ downloadWatches(v DownloadView) {
 	<div class="dl-watches">
-		@watchTile("dl-os-wearos", "Wear OS", WatchesSub, v.shared().WearOS, WatchLive, v.PlayURL)
-		@watchTile("dl-os-applewatch", "Apple Watch", "", v.shared().AppleWatch, v.AppStoreLive, AppStoreURL)
+		@watchTile("dl-os-wearos", "Wear OS", WatchesSub, v.shared().WearOS, "", "Google Play", WatchLive, v.PlayURL)
+		@watchTile("dl-os-applewatch", "Apple Watch", "", v.shared().AppleWatch, v.shared().AppleWatch, "App Store", v.AppStoreLive, AppStoreURL)
 	</div>
 }
 
 // watchTile is one watch: a link to its store once live, else a quiet tile
-// with its state line.
-templ watchTile(class, name, sub, state string, live bool, url string) {
+// with its state line. A live tile is never just a name: it keeps its line
+// (sub, or liveLine for a watch whose line says how it comes, as Apple
+// Watch's "Comes with the iPhone app" does) and names the store it opens.
+templ watchTile(class, name, sub, state, liveLine, store string, live bool, url string) {
 	if live && url != "" {
 		<a class={ "dl-watch", "dl-watch-live", class } href={ templ.SafeURL(url) } rel="noopener">
 			<b class="dl-watch-name">{ name }</b>
 			if sub != "" {
 				<span class="dl-watch-sub">{ sub }</span>
 			}
+			if liveLine != "" {
+				<span class="dl-watch-state">{ liveLine }</span>
+			}
+			<span class="dl-watch-store">{ store }</span>
 		</a>
 	} else {
 		<div class={ "dl-watch", class } aria-disabled="true">
