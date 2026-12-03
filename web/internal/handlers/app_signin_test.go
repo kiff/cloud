@@ -23,10 +23,10 @@ const appReq = "rq_0123456789abcdefABCDEF"
 // appAPI is apps/api's appsignin as the page sees it: approve and deny answer
 // with status and body, and count their calls and requests.
 type appAPI struct {
-	approves, denies atomic.Int32
-	status           int
-	body             string
-	bearer, request  atomic.Value
+	approves, denies, fails atomic.Int32
+	status                  int
+	body                    string
+	bearer, request         atomic.Value
 }
 
 func newAppAPI(t *testing.T, status int, body string) (*appAPI, *apiclient.Client) {
@@ -42,6 +42,16 @@ func newAppAPI(t *testing.T, status int, body string) (*appAPI, *apiclient.Clien
 			a.approves.Add(1)
 		case "/v1/auth/app/deny":
 			a.denies.Add(1)
+		case "/v1/auth/app/fail":
+			// The API closes the request with the app's own state, unless it's
+			// spent or the API itself is failing.
+			a.fails.Add(1)
+			if a.status == http.StatusGone || a.status >= 500 {
+				w.WriteHeader(a.status)
+				return
+			}
+			_, _ = w.Write([]byte(`{"redirect_to":"dev.kiff.tafs:/oauth?error=server_error&state=s1"}`))
+			return
 		default:
 			http.NotFound(w, r)
 			return
@@ -261,6 +271,22 @@ func appPost(t *testing.T, mux *http.ServeMux, sessions *session.Manager, form s
 	return serve(mux, r)
 }
 
+// appPostHeld is appPost from the browser the app's request was opened in:
+// it opened the page for appReq first, which marked it as holding it.
+func appPostHeld(t *testing.T, mux *http.ServeMux, sessions *session.Manager, form string) *httptest.ResponseRecorder {
+	t.Helper()
+	open := serve(mux, signedInAs(t, sessions, httptest.NewRequest(http.MethodGet, "/sign-in/app?request="+appReq, nil)))
+	r := httptest.NewRequest(http.MethodPost, "/sign-in/app", strings.NewReader(form))
+	r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	r = signedInAs(t, sessions, r)
+	for _, c := range open.Result().Cookies() {
+		if c.Name == appSignInHeldCookie {
+			r.AddCookie(c)
+		}
+	}
+	return serve(mux, r)
+}
+
 func TestAppSignIn_ContinueApprovesAndCancelDenies(t *testing.T) {
 	t.Parallel()
 	api, client := newAppAPI(t, http.StatusOK, `{"redirect_to":"dev.kiff.tafs:/oauth?code=c2&state=s2"}`)
@@ -312,13 +338,30 @@ func TestAppSignIn_SaysWhenItCantGoOn(t *testing.T) {
 		{http.StatusGone, `{"error":"this sign-in has expired; start again from the app"}`, http.StatusGone, "This sign-in has expired. Start again from the app."},
 		{http.StatusInternalServerError, `{}`, http.StatusBadGateway, "We couldn’t sign you in just now. Start again from the app."},
 		{http.StatusNotFound, `404 page not found`, http.StatusNotFound, ""},
+		// A refusal is the failed page with the API's own status, never a 502.
+		{http.StatusConflict, `{"error":"tenant_required","message":"you belong to more than one account"}`, http.StatusConflict, "We couldn’t sign you in just now."},
+		{http.StatusForbidden, `{"error":"membership_suspended"}`, http.StatusForbidden, "We couldn’t sign you in just now."},
 	}
 	for _, c := range cases {
-		_, client := newAppAPI(t, c.status, c.body)
+		api, client := newAppAPI(t, c.status, c.body)
 		mux, sessions := appSignIn(t, client, script{}, noon)
-		rec := appPost(t, mux, sessions, "request="+appReq+"&answer=continue")
+		// A page that only knows the request's id never closes it.
+		if rec := appPost(t, mux, sessions, "request="+appReq+"&answer=continue"); api.fails.Load() != 0 ||
+			!strings.Contains(rec.Body.String(), `href="dev.kiff.tafs:/oauth?error=access_denied"`) {
+			t.Errorf("API %d, a browser not holding the request: %d closes, %q", c.status, api.fails.Load(), rec.Body.String())
+		}
+		rec := appPostHeld(t, mux, sessions, "request="+appReq+"&answer=continue")
 		if rec.Code != c.code || !strings.Contains(rec.Body.String(), c.says) || rec.Header().Get("Location") != "" {
 			t.Errorf("API %d: got %d, %q", c.status, rec.Code, rec.Body.String())
+		}
+		// "Back to the app" carries the app's own state once the API closed
+		// the request; a spent request or a failing API gets the plain way back.
+		back := `href="dev.kiff.tafs:/oauth?error=server_error&amp;state=s1"`
+		if c.status == http.StatusGone || c.status >= 500 {
+			back = `href="dev.kiff.tafs:/oauth?error=access_denied"`
+		}
+		if c.status != http.StatusNotFound && !strings.Contains(rec.Body.String(), back) {
+			t.Errorf("API %d: Back to the app isn't %s in %q", c.status, back, rec.Body.String())
 		}
 	}
 }
@@ -740,5 +783,74 @@ func TestAppSignIn_ALeftoverProviderSessionIsSignedOutWhereThePageStands(t *test
 		if strings.Contains(body, "signOut()") || strings.Contains(body, "redirectUrl") {
 			t.Errorf("%s has a sign-out that leaves the page", name)
 		}
+	}
+}
+
+// A person in more than one live account chooses one in the browser tab: the
+// page lists their live accounts by name, never one being deleted, and the
+// approve names the chosen one for the API to check.
+func TestAppSignIn_AskWhichAccount(t *testing.T) {
+	t.Parallel()
+	var approvedFor atomic.Value
+	approvedFor.Store("")
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/v1/me/memberships":
+			if r.Header.Get("Kiff-Tenant") != "" {
+				t.Errorf("the accounts were read for an account: %q", r.Header.Get("Kiff-Tenant"))
+			}
+			_, _ = w.Write([]byte(`{"memberships":[
+				{"tenant_id":"t_home","account":"Ana's shop","role":"admin","status":"active"},
+				{"tenant_id":"t_team","account":"The team","role":"approver","status":"active"},
+				{"tenant_id":"t_trial","account":"Old trial","role":"admin","status":"active","deleting":true},
+				{"tenant_id":"t_off","account":"Suspended","role":"viewer","status":"suspended"},
+				{"tenant_id":"t <b>","account":"Odd id","role":"viewer","status":"active"}]}`))
+		case "/v1/auth/app/approve":
+			tenant := r.Header.Get("Kiff-Tenant")
+			if tenant == "" {
+				w.WriteHeader(http.StatusConflict)
+				_, _ = w.Write([]byte(`{"error":"tenant_required"}`))
+				return
+			}
+			approvedFor.Store(tenant)
+			_, _ = w.Write([]byte(`{"redirect_to":"dev.kiff.tafs:/oauth?code=c9&state=s9"}`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	t.Cleanup(srv.Close)
+	client, err := apiclient.NewSessionAwareWithTransport(srv.URL, 0, srv.Client().Transport)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mux, sessions := appSignIn(t, client, script{}, noon)
+
+	rec := appPostHeld(t, mux, sessions, "request="+appReq+"&answer=continue")
+	body := rec.Body.String()
+	if rec.Code != http.StatusOK || !strings.Contains(body, "You belong to more than one account.") {
+		t.Fatalf("the choice: %d %q", rec.Code, body)
+	}
+	for _, want := range []string{`value="t_home"`, `Ana&#39;s shop`, `value="t_team"`, `The team`} {
+		if !strings.Contains(body, want) {
+			t.Errorf("the choice lacks %s", want)
+		}
+	}
+	for _, never := range []string{"t_trial", "Old trial", "t_off", "Suspended", "Odd id"} {
+		if strings.Contains(body, never) {
+			t.Errorf("the choice offers %s", never)
+		}
+	}
+	if approvedFor.Load() != "" {
+		t.Fatalf("approved before a choice: %v", approvedFor.Load())
+	}
+
+	rec = appPost(t, mux, sessions, "request="+appReq+"&answer=continue&account=t_team")
+	if rec.Code != http.StatusSeeOther || rec.Header().Get("Location") != "dev.kiff.tafs:/oauth?code=c9&state=s9" || approvedFor.Load() != "t_team" {
+		t.Fatalf("chose t_team: %d → %q, approved for %v", rec.Code, rec.Header().Get("Location"), approvedFor.Load())
+	}
+	// An account id that isn't shaped like one is never sent on.
+	approvedFor.Store("")
+	if rec := appPost(t, mux, sessions, "request="+appReq+"&answer=continue&account=t+%3Cb%3E"); rec.Code != http.StatusBadRequest || approvedFor.Load() != "" {
+		t.Fatalf("an odd account: %d, approved for %v", rec.Code, approvedFor.Load())
 	}
 }

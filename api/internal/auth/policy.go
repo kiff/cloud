@@ -856,7 +856,6 @@ var DefaultRules = map[string]membership.Capability{
 	"POST /v1/oauth/deny":    membership.CapPersonal,
 	// Signing in inside the tafs apps: the person's own session.
 	"POST /v1/auth/app/approve": membership.CapPersonal,
-	"POST /v1/auth/app/deny":    membership.CapPersonal,
 	// Signing in with a code sent by email: the person's own setting.
 	"GET /v1/me/sign-in": membership.CapPersonal,
 	"PUT /v1/me/sign-in": membership.CapPersonal,

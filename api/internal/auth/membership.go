@@ -30,6 +30,21 @@ type Memberships interface {
 	EnsureFounder(ctx context.Context, tenantID, subject string) (membership.Member, error)
 }
 
+// AccountStates says whether an account is being deleted or is deleted
+// (tenant.Tenant.IsErasing). The tenant store satisfies it through
+// ErasingAccounts.
+type AccountStates interface {
+	Erasing(ctx context.Context, tenantID string) (bool, error)
+}
+
+// WithAccountStates keeps an account being deleted, or deleted, out of the
+// count when a person's request names no account: an old deleted trial
+// beside their live account no longer makes "more than one". The
+// Kiff-Tenant header can still name it.
+func WithAccountStates(states AccountStates) MiddlewareOption {
+	return func(m *Middleware) { m.states = states }
+}
+
 // WithMemberships turns on membership resolution: a person's request
 // resolves its tenant, then the membership in that tenant, and carries
 // the membership's role instead of the owner widening. An account key
@@ -104,7 +119,8 @@ func (m *Middleware) refuseMembership(w http.ResponseWriter, r *http.Request, er
 // resolveSession fixes the tenant for a dashboard session and loads the
 // membership in it (M13): the Kiff-Tenant header selects among the
 // person's live memberships; with no header, a single active membership
-// is used and several answer tenant_required. A person with no live
+// is used and several answer tenant_required, counting only accounts not
+// being deleted when another remains (WithAccountStates). A person with no live
 // membership falls through to the resolver (first sign-in provisions
 // their tenant), and becomes its founding admin only if it has no
 // members yet.
@@ -137,6 +153,15 @@ func (m *Middleware) resolveSession(ctx context.Context, r *http.Request, id Ide
 			active = append(active, mem)
 		} else {
 			suspended = true
+		}
+	}
+	if len(active) > 1 && m.states != nil {
+		kept, err := m.liveAccounts(ctx, active)
+		if err != nil {
+			return "", membership.Member{}, actor.Actor{}, errors.Join(ErrResolverUnavailable, err)
+		}
+		if len(kept) > 0 {
+			active = kept
 		}
 	}
 	switch {
@@ -177,6 +202,22 @@ func (m *Middleware) resolveSession(ctx context.Context, r *http.Request, id Ide
 		return pick(mem)
 	}
 	return tenantID, mem, resolved, nil
+}
+
+// liveAccounts is the memberships whose account isn't being deleted or
+// deleted. An error reading one is returned, never taken as either.
+func (m *Middleware) liveAccounts(ctx context.Context, mems []membership.Member) ([]membership.Member, error) {
+	var kept []membership.Member
+	for _, mem := range mems {
+		erasing, err := m.states.Erasing(ctx, mem.TenantID)
+		if err != nil {
+			return nil, err
+		}
+		if !erasing {
+			kept = append(kept, mem)
+		}
+	}
+	return kept, nil
 }
 
 // resolveDeveloper checks a developer session against its minter's

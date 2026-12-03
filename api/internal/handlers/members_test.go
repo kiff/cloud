@@ -413,3 +413,36 @@ func TestTheInvitedNeverSeeTheInvitersEmail(t *testing.T) {
 		t.Fatalf("memberships: %d %s", rr.Code, rr.Body.String())
 	}
 }
+
+// An account being deleted is marked in the person's list, so the app
+// sign-in's choice can leave it out.
+func TestMyMembershipsMarksAnAccountBeingDeleted(t *testing.T) {
+	ctx := context.Background()
+	tenants := tenant.NewMemoryStore()
+	live, old := tenant.NewID(), tenant.NewID()
+	for _, tt := range []tenant.Tenant{{ID: live, Slug: "live", Status: tenant.StatusActive}, {ID: old, Slug: "old", Status: tenant.StatusDeletedPending}} {
+		if err := tenants.Create(ctx, tt); err != nil {
+			t.Fatal(err)
+		}
+	}
+	svc := membership.NewService(membership.NewMemoryStore())
+	for _, id := range []string{live, old} {
+		if _, err := svc.EnsureFounder(ctx, id, "bob"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	personal := http.NewServeMux()
+	NewMembersHandler(svc, tenants, WithMembersDispatch(func(fn func()) { fn() })).RegisterPersonal(personal)
+	rr := do(t, personal, auth.Identity{Subject: "bob", Method: auth.MethodSession}, http.MethodGet, "/v1/me/memberships", nil)
+	var out struct {
+		Memberships []map[string]any `json:"memberships"`
+	}
+	if rr.Code != http.StatusOK || json.Unmarshal(rr.Body.Bytes(), &out) != nil || len(out.Memberships) != 2 {
+		t.Fatalf("memberships: %d %s", rr.Code, rr.Body.String())
+	}
+	for _, m := range out.Memberships {
+		if want := m["tenant_id"] == old; (m["deleting"] == true) != want {
+			t.Fatalf("%v: deleting = %v, want %v", m["tenant_id"], m["deleting"], want)
+		}
+	}
+}

@@ -144,6 +144,9 @@ type Membership struct {
 	Account  string `json:"account"`
 	Role     string `json:"role"`
 	Status   string `json:"status"`
+	// Deleting: the account is being deleted, or is deleted. It's still the
+	// person's (its restore names it), but never one to land on unasked.
+	Deleting bool `json:"deleting,omitempty"`
 }
 
 // MembershipsBearer lists the person's accounts. It runs without a

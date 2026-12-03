@@ -347,3 +347,20 @@ func IsSuspended(ctx context.Context, s Getter, id string) (bool, error) {
 	}
 	return t.Status == StatusSuspended, nil
 }
+
+// ErasingAccounts answers auth.AccountStates from a Store: whether an
+// account is being deleted or is deleted. One the store doesn't know counts
+// as gone too: there's nothing there to sign in to.
+type ErasingAccounts struct{ Store Store }
+
+// Erasing reports whether the tenant is deleted_pending, deleted or unknown.
+func (e ErasingAccounts) Erasing(ctx context.Context, tenantID string) (bool, error) {
+	t, err := e.Store.Get(ctx, tenantID)
+	if errors.Is(err, ErrNotFound) {
+		return true, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	return t.IsErasing(), nil
+}

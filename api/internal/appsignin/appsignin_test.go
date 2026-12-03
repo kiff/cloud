@@ -38,6 +38,7 @@ func newFixture(t *testing.T, on bool) *fixture {
 	f.h = appsignin.New(on, page, appsignin.WithClock(func() time.Time { return f.now }))
 	f.mux = http.NewServeMux()
 	f.h.RegisterAuthenticated(f.mux)
+	f.h.RegisterPerson(f.mux)
 	return f
 }
 
@@ -243,6 +244,17 @@ func TestApproveAndDeny(t *testing.T) {
 	if status != http.StatusOK || back.Query().Get("error") != "access_denied" || back.Query().Get("state") != "state-0123456789abcdef" || back.Query().Has("code") {
 		t.Fatalf("deny: %d %v", status, back)
 	}
+	// The page's close after a failure: server_error, with the app's own state,
+	// and no code. The request is spent.
+	failed := request()
+	status, out = f.call("/v1/auth/app/fail", &ana, `{"request":"`+failed+`"}`)
+	back, _ = url.Parse(out["redirect_to"])
+	if status != http.StatusOK || back.Query().Get("error") != "server_error" || back.Query().Get("state") != "state-0123456789abcdef" || back.Query().Has("code") {
+		t.Fatalf("fail: %d %v", status, back)
+	}
+	if status, _ := f.call("/v1/auth/app/approve", &ana, `{"request":"`+failed+`"}`); status != http.StatusGone {
+		t.Fatalf("approve after the close: %d", status)
+	}
 	if status, _ := f.call("/v1/auth/app/approve", &ana, `{"request":"x","more":1}`); status != http.StatusBadRequest {
 		t.Fatalf("an unknown field: %d", status)
 	}
@@ -256,6 +268,7 @@ func TestApproveNeedsARecentSignIn(t *testing.T) {
 		appsignin.WithStepUp(&auth.StepUp{Window: auth.StepUpWindow}))
 	f.mux = http.NewServeMux()
 	f.h.RegisterAuthenticated(f.mux)
+	f.h.RegisterPerson(f.mux)
 	_, loc := f.authorize(authorizeQuery(nil))
 	id := loc.Query().Get("request")
 	old, recent := 11*time.Minute, 2*time.Minute
@@ -355,6 +368,7 @@ func TestTestModeLetsOnlyTheListedTenantsSignIn(t *testing.T) {
 		f.h = appsignin.New(true, page, appsignin.WithClock(func() time.Time { return f.now }), appsignin.WithOnlyTenants(tenants))
 		f.mux = http.NewServeMux()
 		f.h.RegisterAuthenticated(f.mux)
+		f.h.RegisterPerson(f.mux)
 		return f
 	}
 	refused := func(f *fixture, who auth.Identity) {
@@ -388,4 +402,42 @@ func TestTestModeLetsOnlyTheListedTenantsSignIn(t *testing.T) {
 	}
 	// An empty list refuses everyone, the tenant that was listed above too.
 	refused(newTest(), ana)
+}
+
+// statesOf is auth.AccountStates from a map; fail makes every read fail.
+type statesOf struct {
+	erasing map[string]bool
+	fail    bool
+}
+
+func (s statesOf) Erasing(_ context.Context, tenantID string) (bool, error) {
+	if s.fail {
+		return false, errors.New("tenants down")
+	}
+	return s.erasing[tenantID], nil
+}
+
+// The app is never signed in to an account being deleted, even one the person
+// names; the request is kept, so the page can still close it with its state.
+func TestApproveRefusesAnAccountBeingDeleted(t *testing.T) {
+	for _, c := range []struct {
+		states statesOf
+		status int
+	}{{statesOf{erasing: map[string]bool{"t_ana": true}}, http.StatusConflict}, {statesOf{fail: true}, http.StatusServiceUnavailable}} {
+		f := &fixture{t: t, now: time.Date(2026, 11, 20, 12, 0, 0, 0, time.UTC)}
+		f.h = appsignin.New(true, page, appsignin.WithClock(func() time.Time { return f.now }), appsignin.WithAccountStates(c.states))
+		f.mux = http.NewServeMux()
+		f.h.RegisterAuthenticated(f.mux)
+		f.h.RegisterPerson(f.mux)
+		_, loc := f.authorize(authorizeQuery(nil))
+		id := loc.Query().Get("request")
+		if status, out := f.call("/v1/auth/app/approve", &ana, `{"request":"`+id+`"}`); status != c.status || out["redirect_to"] != "" {
+			t.Fatalf("approve: %d %v, want %d", status, out, c.status)
+		}
+		status, out := f.call("/v1/auth/app/fail", &ana, `{"request":"`+id+`"}`)
+		back, _ := url.Parse(out["redirect_to"])
+		if status != http.StatusOK || back.Query().Get("error") != "server_error" || back.Query().Get("state") != "state-0123456789abcdef" {
+			t.Fatalf("the close after it: %d %v", status, out)
+		}
+	}
 }

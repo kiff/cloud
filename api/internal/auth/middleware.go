@@ -38,6 +38,7 @@ type Middleware struct {
 	devSessions DeveloperSessionStore // optional; enables kiff_dev_ tokens
 	devices     DeviceStore           // optional; a session's approval device
 	members     Memberships           // optional; membership resolution
+	states      AccountStates         // optional; accounts being deleted don't count
 	oauth       OAuthTokenResolver    // optional; enables kiff_oat_ tokens
 	keys        *KeyRestriction       // optional; keys kept to some tenants
 	clock       func() time.Time
