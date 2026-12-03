@@ -180,7 +180,7 @@ func validatePurchase(action string, g Grant) error {
 		if strings.TrimSpace(b.Name) == "" || !plainField(b.Name) {
 			return bad(fmt.Sprintf("its buyer's name is one line of 1 to %d characters", MaxAddressField))
 		}
-		if len(b.Email) > 254 || !emailPattern.MatchString(b.Email) {
+		if len(b.Email) > 254 || !plainField(b.Email) || !emailPattern.MatchString(b.Email) {
 			return bad("its buyer's email is one address")
 		}
 		if b.Phone != "" && !phonePattern.MatchString(b.Phone) {
