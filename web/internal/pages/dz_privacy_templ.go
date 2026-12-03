@@ -153,7 +153,7 @@ func privacyHeadDZ() templ.Component {
 			templ_7745c5c3_Var3 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">སྒེར་གསང་སྲིད་བྱུས། · v0.1</p><h1>སྒེར་གསང་སྲིད་བྱུས།</h1><p class=\"legal-meta\"><strong>མཇུག་གི་གསར་བསྐྱར།</strong> སྤྱི་ལོ་ 2026 ཟླ་བ་བཅུ་གཉིས་པའི་ཚེས་ 1། <strong>ནུས་ཐོན་ཚེས་གྲངས།</strong> སྤྱི་ལོ་ 2026 ཟླ་བ་ལྔ་པའི་ཚེས་ 24</p><p class=\"legal-disclaimer\">སྲིད་བྱུས་འདི་གིས་ KIFF Cloud གིས་ དྲ་ཚིག། ཚད་འཛིན་ཤོག་ལེབ། API དང་ iPhone, iPad, Android དང་གློག་ཀླད་ཚུ་གི་དོན་ལུ་ tafs ཨེཔ་ཧྲིལ་པོ་ནང་སྒེར་གྱི་གནས་ཚུལ་ག་དེ་སྦེ་ལག་ལེན་འཐབ་ཨིན་ན་འགྲེལ་བཤད་འབདཝ་ཨིན། དྲི་བ། <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p></header>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">སྒེར་གསང་སྲིད་བྱུས། · v0.1</p><h1>སྒེར་གསང་སྲིད་བྱུས།</h1><p class=\"legal-meta\"><strong>མཇུག་གི་གསར་བསྐྱར།</strong> སྤྱི་ལོ་ 2026 ཟླ་བ་བཅུ་གཉིས་པའི་ཚེས་ 3། <strong>ནུས་ཐོན་ཚེས་གྲངས།</strong> སྤྱི་ལོ་ 2026 ཟླ་བ་ལྔ་པའི་ཚེས་ 24</p><p class=\"legal-disclaimer\">སྲིད་བྱུས་འདི་གིས་ KIFF Cloud གིས་ དྲ་ཚིག། ཚད་འཛིན་ཤོག་ལེབ། API དང་ iPhone, iPad, Android དང་གློག་ཀླད་ཚུ་གི་དོན་ལུ་ tafs ཨེཔ་ཧྲིལ་པོ་ནང་སྒེར་གྱི་གནས་ཚུལ་ག་དེ་སྦེ་ལག་ལེན་འཐབ་ཨིན་ན་འགྲེལ་བཤད་འབདཝ་ཨིན། དྲི་བ། <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p></header>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -627,7 +627,7 @@ func privacyContactDZ() templ.Component {
 			templ_7745c5c3_Var21 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. འབྲེལ་བ།</h2><p>སྒེར་གསང་གི་དྲི་བ་དང་དབང་ཚད་ཀྱི་ཞུ་བ། <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p><p>Kiff Agents OÜ ལུ་གཞུང་འབྲེལ་ཁྲིམས་ལུགས་བརྡ་བསྐུལ། <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>, ཡང་ན་སྦྲགས་ཡིག་གིས་ Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, ཨེསྟོ་ནི་ཡ་ལུ།</p><p>སྙན་ཞུའི་དོན་ལུ་གཙོ་འགོ་ལྟ་རྟོག་སྡེ་ཚན། <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">ཨེསྟོ་ནི་ཡ་གནས་ཚུལ་སྲུང་སྐྱོབ་ཞིབ་འཇུག་ལྷན་ཁག (Andmekaitse Inspektsioon)</a>.</p><hr><p class=\"legal-footnote\"><strong>ཡིག་ཆའི་ཐོན་རིམ།</strong> v0.1.<br><strong>མཇུག་གི་གསར་བསྐྱར།</strong> སྤྱི་ལོ་ 2026 ཟླ་བ་བཅུ་གཉིས་པའི་ཚེས་ 1</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. འབྲེལ་བ།</h2><p>སྒེར་གསང་གི་དྲི་བ་དང་དབང་ཚད་ཀྱི་ཞུ་བ། <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p><p>Kiff Agents OÜ ལུ་གཞུང་འབྲེལ་ཁྲིམས་ལུགས་བརྡ་བསྐུལ། <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>, ཡང་ན་སྦྲགས་ཡིག་གིས་ Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, ཨེསྟོ་ནི་ཡ་ལུ།</p><p>སྙན་ཞུའི་དོན་ལུ་གཙོ་འགོ་ལྟ་རྟོག་སྡེ་ཚན། <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">ཨེསྟོ་ནི་ཡ་གནས་ཚུལ་སྲུང་སྐྱོབ་ཞིབ་འཇུག་ལྷན་ཁག (Andmekaitse Inspektsioon)</a>.</p><hr><p class=\"legal-footnote\"><strong>ཡིག་ཆའི་ཐོན་རིམ།</strong> v0.1.<br><strong>མཇུག་གི་གསར་བསྐྱར།</strong> སྤྱི་ལོ་ 2026 ཟླ་བ་བཅུ་གཉིས་པའི་ཚེས་ 3</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

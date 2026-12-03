@@ -154,7 +154,7 @@ func privacyHeadUR() templ.Component {
 			templ_7745c5c3_Var3 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">رازداری کی پالیسی · v0.1</p><h1>رازداری کی پالیسی</h1><p class=\"legal-meta\"><strong>آخری تازہ کاری:</strong> 1 دسمبر 2026۔ <strong>نفاذ کی تاریخ:</strong> 24 مئی 2026۔</p><p class=\"legal-disclaimer\">یہ پالیسی بتاتی ہے کہ KIFF Cloud ویب سائٹ، ڈیش بورڈ، API اور iPhone، iPad، Android اور کمپیوٹرز کے لیے tafs ایپ میں ذاتی ڈیٹا کو کیسے پراسیس کرتا ہے۔ سوالات: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>۔</p></header>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">رازداری کی پالیسی · v0.1</p><h1>رازداری کی پالیسی</h1><p class=\"legal-meta\"><strong>آخری تازہ کاری:</strong> 3 دسمبر 2026۔ <strong>نفاذ کی تاریخ:</strong> 24 مئی 2026۔</p><p class=\"legal-disclaimer\">یہ پالیسی بتاتی ہے کہ KIFF Cloud ویب سائٹ، ڈیش بورڈ، API اور iPhone، iPad، Android اور کمپیوٹرز کے لیے tafs ایپ میں ذاتی ڈیٹا کو کیسے پراسیس کرتا ہے۔ سوالات: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>۔</p></header>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -628,7 +628,7 @@ func privacyContactUR() templ.Component {
 			templ_7745c5c3_Var21 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. ہم سے رابطہ کریں</h2><p>رازداری سے متعلق سوالات اور حقوق کی درخواستیں: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>۔</p><p>Kiff Agents OÜ کو رسمی قانونی نوٹسز: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>، یا ڈاک سے Tööstuse tn 75-71, Põhja-Tallinna linnaosa، Tallinn 10416، ایسٹونیا کو۔</p><p>شکایات کے لیے بنیادی نگران ادارہ: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">ایسٹونیا کا ڈیٹا پروٹیکشن انسپکٹوریٹ (Andmekaitse Inspektsioon)</a>۔</p><hr><p class=\"legal-footnote\"><strong>دستاویز کا ورژن:</strong> v0.1۔<br><strong>آخری تازہ کاری:</strong> 1 دسمبر 2026۔</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. ہم سے رابطہ کریں</h2><p>رازداری سے متعلق سوالات اور حقوق کی درخواستیں: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>۔</p><p>Kiff Agents OÜ کو رسمی قانونی نوٹسز: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>، یا ڈاک سے Tööstuse tn 75-71, Põhja-Tallinna linnaosa، Tallinn 10416، ایسٹونیا کو۔</p><p>شکایات کے لیے بنیادی نگران ادارہ: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">ایسٹونیا کا ڈیٹا پروٹیکشن انسپکٹوریٹ (Andmekaitse Inspektsioon)</a>۔</p><hr><p class=\"legal-footnote\"><strong>دستاویز کا ورژن:</strong> v0.1۔<br><strong>آخری تازہ کاری:</strong> 3 دسمبر 2026۔</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

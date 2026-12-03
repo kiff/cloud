@@ -153,7 +153,7 @@ func privacyHeadSI() templ.Component {
 			templ_7745c5c3_Var3 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">පෞද්ගලිකත්ව ප්\u200dරතිපත්තිය · v0.1</p><h1>පෞද්ගලිකත්ව ප්\u200dරතිපත්තිය</h1><p class=\"legal-meta\"><strong>අවසන් යාවත්කාලීනය:</strong> 2026 දෙසැම්බර් 1. <strong>ක්\u200dරියාත්මක වන දිනය:</strong> 2026 මැයි 24.</p><p class=\"legal-disclaimer\">මෙම ප්\u200dරතිපත්තිය පැහැදිලි කරන්නේ KIFF Cloud වෙබ් අඩවිය, උපකරණ පුවරුව, API සහ iPhone, iPad, Android සහ පරිගණක සඳහා tafs යෙදුම හරහා පුද්ගලික දත්ත සකසන ආකාරයයි. ප්\u200dරශ්න: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p></header>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">පෞද්ගලිකත්ව ප්\u200dරතිපත්තිය · v0.1</p><h1>පෞද්ගලිකත්ව ප්\u200dරතිපත්තිය</h1><p class=\"legal-meta\"><strong>අවසන් යාවත්කාලීනය:</strong> 2026 දෙසැම්බර් 3. <strong>ක්\u200dරියාත්මක වන දිනය:</strong> 2026 මැයි 24.</p><p class=\"legal-disclaimer\">මෙම ප්\u200dරතිපත්තිය පැහැදිලි කරන්නේ KIFF Cloud වෙබ් අඩවිය, උපකරණ පුවරුව, API සහ iPhone, iPad, Android සහ පරිගණක සඳහා tafs යෙදුම හරහා පුද්ගලික දත්ත සකසන ආකාරයයි. ප්\u200dරශ්න: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p></header>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -627,7 +627,7 @@ func privacyContactSI() templ.Component {
 			templ_7745c5c3_Var21 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. අප අමතන්න</h2><p>පෞද්ගලිකත්ව ප්\u200dරශ්න සහ අයිතිවාසිකම් ඉල්ලීම්: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p><p>Kiff Agents OÜ වෙත නිල නීතිමය දැනුම්දීම්: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>, හෝ තැපැල් මගින් Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, එස්තෝනියාව වෙත.</p><p>පැමිණිලි සඳහා ප්\u200dරධාන අධීක්ෂණ අධිකාරිය: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">එස්තෝනියානු දත්ත ආරක්ෂණ පරීක්ෂණාලය (Andmekaitse Inspektsioon)</a>.</p><hr><p class=\"legal-footnote\"><strong>ලේඛන අනුවාදය:</strong> v0.1.<br><strong>අවසන් යාවත්කාලීනය:</strong> 2026 දෙසැම්බර් 1.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. අප අමතන්න</h2><p>පෞද්ගලිකත්ව ප්\u200dරශ්න සහ අයිතිවාසිකම් ඉල්ලීම්: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p><p>Kiff Agents OÜ වෙත නිල නීතිමය දැනුම්දීම්: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>, හෝ තැපැල් මගින් Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, එස්තෝනියාව වෙත.</p><p>පැමිණිලි සඳහා ප්\u200dරධාන අධීක්ෂණ අධිකාරිය: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">එස්තෝනියානු දත්ත ආරක්ෂණ පරීක්ෂණාලය (Andmekaitse Inspektsioon)</a>.</p><hr><p class=\"legal-footnote\"><strong>ලේඛන අනුවාදය:</strong> v0.1.<br><strong>අවසන් යාවත්කාලීනය:</strong> 2026 දෙසැම්බර් 3.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

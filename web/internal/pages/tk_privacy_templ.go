@@ -153,7 +153,7 @@ func privacyHeadTK() templ.Component {
 			templ_7745c5c3_Var3 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">Gizlinlik syýasaty · v0.1</p><h1>Gizlinlik syýasaty</h1><p class=\"legal-meta\"><strong>Soňky täzelenme:</strong> 2026-njy ýylyň 1-nji dekabry. <strong>Güýje girýän senesi:</strong> 2026-njy ýylyň 24-nji maýy.</p><p class=\"legal-disclaimer\">Bu syýasat KIFF Cloud-yň web sahypasynda, dolandyryş panelinde, API-de we iPhone, iPad, Android we kompýuterler üçin tafs programmasynda şahsy maglumatlary nähili işleýändigini düşündirýär. Soraglar: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p></header>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">Gizlinlik syýasaty · v0.1</p><h1>Gizlinlik syýasaty</h1><p class=\"legal-meta\"><strong>Soňky täzelenme:</strong> 2026-njy ýylyň 3-nji dekabry. <strong>Güýje girýän senesi:</strong> 2026-njy ýylyň 24-nji maýy.</p><p class=\"legal-disclaimer\">Bu syýasat KIFF Cloud-yň web sahypasynda, dolandyryş panelinde, API-de we iPhone, iPad, Android we kompýuterler üçin tafs programmasynda şahsy maglumatlary nähili işleýändigini düşündirýär. Soraglar: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p></header>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -627,7 +627,7 @@ func privacyContactTK() templ.Component {
 			templ_7745c5c3_Var21 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. Biz bilen habarlaşyň</h2><p>Gizlinlik soraglary we hukuk haýyşlary: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p><p>Kiff Agents OÜ-e resmi hukuk habarnamalary: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>, ýa-da poçta arkaly Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estoniýa.</p><p>Arzalar üçin esasy gözegçilik edarasy: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Estoniýanyň Maglumatlary goramak inspeksiýasy (Andmekaitse Inspektsioon)</a>.</p><hr><p class=\"legal-footnote\"><strong>Resminamanyň wersiýasy:</strong> v0.1.<br><strong>Soňky täzelenme:</strong> 2026-njy ýylyň 1-nji dekabry.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. Biz bilen habarlaşyň</h2><p>Gizlinlik soraglary we hukuk haýyşlary: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p><p>Kiff Agents OÜ-e resmi hukuk habarnamalary: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>, ýa-da poçta arkaly Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estoniýa.</p><p>Arzalar üçin esasy gözegçilik edarasy: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Estoniýanyň Maglumatlary goramak inspeksiýasy (Andmekaitse Inspektsioon)</a>.</p><hr><p class=\"legal-footnote\"><strong>Resminamanyň wersiýasy:</strong> v0.1.<br><strong>Soňky täzelenme:</strong> 2026-njy ýylyň 3-nji dekabry.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

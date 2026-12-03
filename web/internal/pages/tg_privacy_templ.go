@@ -153,7 +153,7 @@ func privacyHeadTG() templ.Component {
 			templ_7745c5c3_Var3 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">Сиёсати махфият · v0.1</p><h1>Сиёсати махфият</h1><p class=\"legal-meta\"><strong>Навсозии охирин:</strong> 1 декабри 2026. <strong>Санаи эътибор:</strong> 24 майи 2026.</p><p class=\"legal-disclaimer\">Ин сиёсат шарҳ медиҳад, ки KIFF Cloud маълумоти шахсиро дар сайт, лавҳаи идоракунӣ, API ва барномаи tafs барои iPhone, iPad, Android ва компютерҳо чӣ гуна коркард мекунад. Саволҳо: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p></header>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">Сиёсати махфият · v0.1</p><h1>Сиёсати махфият</h1><p class=\"legal-meta\"><strong>Навсозии охирин:</strong> 3 декабри 2026. <strong>Санаи эътибор:</strong> 24 майи 2026.</p><p class=\"legal-disclaimer\">Ин сиёсат шарҳ медиҳад, ки KIFF Cloud маълумоти шахсиро дар сайт, лавҳаи идоракунӣ, API ва барномаи tafs барои iPhone, iPad, Android ва компютерҳо чӣ гуна коркард мекунад. Саволҳо: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p></header>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -627,7 +627,7 @@ func privacyContactTG() templ.Component {
 			templ_7745c5c3_Var21 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. Тамос бо мо</h2><p>Саволҳо оид ба махфият ва дархостҳои ҳуқуқ: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p><p>Огоҳиҳои расмии ҳуқуқӣ ба Kiff Agents OÜ: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>, ё тавассути почта ба Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Эстония.</p><p>Мақоми асосии назоратӣ барои шикоятҳо: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Нозироти ҳифзи маълумоти Эстония (Andmekaitse Inspektsioon)</a>.</p><hr><p class=\"legal-footnote\"><strong>Нусхаи ҳуҷҷат:</strong> v0.1.<br><strong>Навсозии охирин:</strong> 1 декабри 2026.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. Тамос бо мо</h2><p>Саволҳо оид ба махфият ва дархостҳои ҳуқуқ: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p><p>Огоҳиҳои расмии ҳуқуқӣ ба Kiff Agents OÜ: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>, ё тавассути почта ба Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Эстония.</p><p>Мақоми асосии назоратӣ барои шикоятҳо: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Нозироти ҳифзи маълумоти Эстония (Andmekaitse Inspektsioon)</a>.</p><hr><p class=\"legal-footnote\"><strong>Нусхаи ҳуҷҷат:</strong> v0.1.<br><strong>Навсозии охирин:</strong> 3 декабри 2026.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

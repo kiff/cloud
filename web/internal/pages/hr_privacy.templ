@@ -36,7 +36,7 @@ templ privacyHeadHR() {
 		<p class="legal-badge">Politika privatnosti · v0.1</p>
 		<h1>Politika privatnosti</h1>
 		<p class="legal-meta">
-			<strong>Posljednje ažuriranje:</strong> 1. prosinca 2026.
+			<strong>Posljednje ažuriranje:</strong> 3. prosinca 2026.
 			<strong>Datum stupanja na snagu:</strong> 24. svibnja 2026.
 		</p>
 		<p class="legal-disclaimer">
@@ -317,6 +317,15 @@ templ privacyLawfulBasesHR() {
 		<p>Taf koji radi dok u tom trenutku nitko nije prisutan (prema svom rasporedu ili kada nešto stigne) oslanja se na privolu osobe koja ga je izradila ili preuzela, a inače na privolu prve osobe koja upravlja tafovima računa i dopusti ga.</p>
 		<p><strong>Kada povučete privolu,</strong> Coach i vaši tafovi prestaju vam odgovarati. Taf čija se pokretanja oslanjaju na vašu privolu pauzira se: njegovi se rasporedi zaustavljaju, a ono što stigne čeka. Nastavlja kada se privola ponovno da ili kada ga svojom privolom preuzme netko tko upravlja tafovima računa. Povlačenje ne mijenja ono što je ranije poslano.</p>
 		<p>Anthropic je naveden na <a href="/subprocessors">/subprocessors</a> (na engleskom), zajedno s time gdje obrađuje podatke i kada ih može čuvati dulje.</p>
+		<h3 id="taf-buys">Kada taf kupuje za vas</h3>
+		<p>Da bi kupovao za vas, taf koristi <strong>profil za kupnju</strong> vašeg računa: ime i e-adresu kupca (i telefon, ako ga dodate), adrese za dostavu, podatke za račun (naziv, adresu i PDV identifikacijski broj tvrtke) te kamo idu potvrde i računi. Mogu ga vidjeti ili mijenjati samo osobe koje upravljaju naplatom računa. Taf iz profila dobiva samo ono što mu daje Card koji ste potpisali.</p>
+		<ul>
+			<li><strong>Trgovina</strong> prima ono što treba njezinoj blagajni: ime, e-adresu i adresu za dostavu kupca, podatke za račun i plaćanje. Od tada se na ono što je primila primjenjuju pravila o privatnosti same trgovine.</li>
+			<li><strong>Pružatelj platnih usluga</strong> koji izrađuje jednokratnu karticu ili token prima iznos, trgovinu i referencu kupnje. Broj vaše kartice ostaje kod vaše banke, novčanika ili kartičnog računa. KIFF ga nikad ne prima.</li>
+			<li><strong>KIFF</strong> čuva potpisanu potvrdu svakog plaćanja: što je kupljeno, u kojoj trgovini, za koliko, prema kojem Cardu i tko je to odobrio. Potvrde se čuvaju kao i ostale potvrde KIFF-a (<a href="#retention">Čuvanje</a>).</li>
+			<li><strong>Profil</strong> se čuva dok ga ne promijenite ili ne izbrišete račun. Dokument koji taf pohrani za vas (potvrda ili račun) ide onamo kamo kaže profil.</li>
+		</ul>
+		<p>To koristimo kako bismo učinili ono što ste zatražili od tafa (članak 6. stavak 1. točka (b) GDPR-a, ugovor), a potvrde čuvamo kako bismo pokazali što je učinjeno i odobreno (članak 6. stavak 1. točke (c) i (f)).</p>
 	</section>
 }
 
@@ -740,7 +749,7 @@ templ privacyContactHR() {
 
 		<p class="legal-footnote">
 			<strong>Verzija dokumenta:</strong> v0.1.<br/>
-			<strong>Posljednje ažuriranje:</strong> 1. prosinca 2026.
+			<strong>Posljednje ažuriranje:</strong> 3. prosinca 2026.
 		</p>
 	</section>
 }

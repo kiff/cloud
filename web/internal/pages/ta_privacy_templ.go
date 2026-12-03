@@ -153,7 +153,7 @@ func privacyHeadTA() templ.Component {
 			templ_7745c5c3_Var3 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">தனியுரிமைக் கொள்கை · v0.1</p><h1>தனியுரிமைக் கொள்கை</h1><p class=\"legal-meta\"><strong>கடைசியாகப் புதுப்பிக்கப்பட்டது:</strong> 1 டிசம்பர் 2026. <strong>நடைமுறைக்கு வரும் தேதி:</strong> 24 மே 2026.</p><p class=\"legal-disclaimer\">இணையதளம், கட்டுப்பாட்டுப் பலகை, API மற்றும் iPhone, iPad, Android மற்றும் கணினிகளுக்கான tafs செயலி முழுவதும் KIFF Cloud தனிப்பட்ட தரவை எவ்வாறு செயலாக்குகிறது என்பதை இந்தக் கொள்கை விளக்குகிறது. கேள்விகள்: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p></header>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">தனியுரிமைக் கொள்கை · v0.1</p><h1>தனியுரிமைக் கொள்கை</h1><p class=\"legal-meta\"><strong>கடைசியாகப் புதுப்பிக்கப்பட்டது:</strong> 3 டிசம்பர் 2026. <strong>நடைமுறைக்கு வரும் தேதி:</strong> 24 மே 2026.</p><p class=\"legal-disclaimer\">இணையதளம், கட்டுப்பாட்டுப் பலகை, API மற்றும் iPhone, iPad, Android மற்றும் கணினிகளுக்கான tafs செயலி முழுவதும் KIFF Cloud தனிப்பட்ட தரவை எவ்வாறு செயலாக்குகிறது என்பதை இந்தக் கொள்கை விளக்குகிறது. கேள்விகள்: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p></header>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -627,7 +627,7 @@ func privacyContactTA() templ.Component {
 			templ_7745c5c3_Var21 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. எங்களைத் தொடர்புகொள்ள</h2><p>தனியுரிமைக் கேள்விகளும் உரிமைக் கோரிக்கைகளும்: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p><p>Kiff Agents OÜ க்கு முறையான சட்ட அறிவிப்புகள்: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>, அல்லது அஞ்சல் மூலம் Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, எஸ்தோனியா என்ற முகவரிக்கு.</p><p>புகார்களுக்கான முதன்மை மேற்பார்வை அதிகாரி: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">எஸ்தோனியத் தரவுப் பாதுகாப்பு ஆய்வகம் (Andmekaitse Inspektsioon)</a>.</p><hr><p class=\"legal-footnote\"><strong>ஆவணப் பதிப்பு:</strong> v0.1.<br><strong>கடைசியாகப் புதுப்பிக்கப்பட்டது:</strong> 1 டிசம்பர் 2026.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. எங்களைத் தொடர்புகொள்ள</h2><p>தனியுரிமைக் கேள்விகளும் உரிமைக் கோரிக்கைகளும்: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p><p>Kiff Agents OÜ க்கு முறையான சட்ட அறிவிப்புகள்: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>, அல்லது அஞ்சல் மூலம் Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, எஸ்தோனியா என்ற முகவரிக்கு.</p><p>புகார்களுக்கான முதன்மை மேற்பார்வை அதிகாரி: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">எஸ்தோனியத் தரவுப் பாதுகாப்பு ஆய்வகம் (Andmekaitse Inspektsioon)</a>.</p><hr><p class=\"legal-footnote\"><strong>ஆவணப் பதிப்பு:</strong> v0.1.<br><strong>கடைசியாகப் புதுப்பிக்கப்பட்டது:</strong> 3 டிசம்பர் 2026.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
