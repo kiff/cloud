@@ -518,6 +518,8 @@ func TestCreditsPageCarriesThePricingDetails(t *testing.T) {
 		"€0.02 an action", "reverse charge", "order form", "kiff.dev",
 		"Solo Plus", "3,000 credits a month", "Solo Max", "12,000", "App Store",
 		"any Solo plan", "shown before you pay", "on kiff.dev at KIFF",
+		// Solo Plus and Solo Max reach the App Store with tafs 1.1: until it's released, the page says so.
+		"Solo Plus and Solo Max from tafs 1.1 for iPhone and iPad",
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("tafs-credits missing %q", want)
