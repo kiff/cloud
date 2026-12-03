@@ -68,6 +68,20 @@ var Known = []string{Purchases, HostedBrowser, DoorSends, ModelFallback, SoloTie
 // where a kill switch is on until one turns it off.
 var StartsOff = map[string]bool{SoloTiers: true, TierChangesApple: true, TierChangesGoogle: true}
 
+// Register adds a switch another package defines, such as what's on sale
+// (offering's), from that package's init, so it's known before any read or
+// change: on until turned off, or off until turned on when startsOff. It
+// panics on a name already known, a mistake caught when the binary starts.
+func Register(name string, startsOff bool) {
+	if Valid(name) {
+		panic("switches: registered twice: " + name)
+	}
+	Known = append(Known, name)
+	if startsOff {
+		StartsOff[name] = true
+	}
+}
+
 // ErrUnknown: a switch KIFF doesn't have.
 var ErrUnknown = errors.New("switches: no such switch")
 
