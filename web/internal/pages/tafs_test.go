@@ -3,6 +3,7 @@ package pages
 import (
 	"bytes"
 	"context"
+	"fmt"
 	"html"
 	"reflect"
 	"regexp"
@@ -136,7 +137,7 @@ func TestTafsInEveryLanguage(t *testing.T) {
 				t.Errorf("the App Store line is a link")
 			}
 			// "Get it" leads to every computer's download, not the phones alone.
-			if !regexp.MustCompile(`<a[^>]*href="` + regexp.QuoteMeta(string(w.path("/tafs/download"))) + `"[^>]*>\s*<span>` + regexp.QuoteMeta(w.Get.Stickers[3])).MatchString(raw) {
+			if !regexp.MustCompile(`<a[^>]*href="` + regexp.QuoteMeta(string(w.path("/tafs/download"))) + `"[^>]*>\s*<span>` + regexp.QuoteMeta(w.Get.Stickers[1])).MatchString(raw) {
 				t.Errorf("\"Get it\" doesn't link the computers' downloads")
 			}
 			lower := strings.ToLower(body)
@@ -251,37 +252,55 @@ func TestTafsGoogleBandSaysItMakesNoImages(t *testing.T) {
 // Store's badge once its listing is live (else the line that says it's
 // coming, never a link), then Google Play's, and only then the computers.
 func TestTafsGetItIsPhonesFirst(t *testing.T) {
-	for _, live := range []bool{false, true} {
+	for _, c := range []struct {
+		live bool
+		play string
+	}{{false, "https://play.example/tafs"}, {true, "https://play.example/tafs"}, {false, ""}, {true, ""}} {
 		for _, lang := range []string{"en", "de", "pl"} {
+			name := fmt.Sprintf("%s live=%v play=%v", lang, c.live, c.play != "")
 			page, ok := Translation(lang, "/tafs")
 			if !ok {
 				t.Fatalf("%s: no /tafs", lang)
 			}
 			var b bytes.Buffer
 			ctx := components.WithCanonicalPath(context.Background(), components.LangPath(lang, "/tafs"))
-			if err := page(OfferLinks{AppURL: "https://apps.example/tafs", PlayURL: "https://play.example/tafs", AppStoreLive: live}).Render(ctx, &b); err != nil {
+			if err := page(OfferLinks{AppURL: "https://apps.example/tafs", PlayURL: c.play, AppStoreLive: c.live}).Render(ctx, &b); err != nil {
 				t.Fatal(err)
 			}
 			raw := b.String()
 			start := strings.Index(raw, `id="download"`)
 			if start < 0 {
-				t.Fatalf("%s: no download section", lang)
+				t.Fatalf("%s: no download section", name)
 			}
 			sec := raw[start:]
-			sec = sec[:strings.Index(sec, "</section>")]
-			stores, play, computer := strings.Index(sec, `class="stores"`), strings.Index(sec, `class="gpb"`), strings.Index(sec, `class="pf `)
-			apple, soon := strings.Index(sec, `class="asb"`), strings.Index(sec, `class="soon"`)
-			w := tafsByLang[lang]
-			if stores < 0 || play < stores || (computer >= 0 && computer < play) {
-				t.Errorf("%s live=%v: stores %d, Google Play %d, first computer %d", lang, live, stores, play, computer)
+			end := strings.Index(sec, "</section>")
+			if end < 0 {
+				t.Fatalf("%s: the download section isn't closed", name)
 			}
-			if live {
-				if apple < stores || apple > play || soon >= 0 || !strings.Contains(sec, `href="`+AppStoreURL+`"`) ||
-					!strings.Contains(sec, `alt="`+html.EscapeString(w.download().appStoreAlt())+`"`) {
-					t.Errorf("%s live: App Store badge %d, coming line %d", lang, apple, soon)
+			sec = sec[:end]
+			stores, computer := strings.Index(sec, `class="stores"`), strings.Index(sec, `class="pf `)
+			apple, soon, play := strings.Index(sec, `class="asb"`), strings.Index(sec, `class="soon"`), strings.Index(sec, `class="gpb"`)
+			// The row's last store: Google Play's badge when there's one, else
+			// the App Store's item. Every computer comes after it.
+			last := max(apple, soon, play)
+			if stores < 0 || last < stores || (computer >= 0 && computer < last) {
+				t.Errorf("%s: stores %d, last store %d, first computer %d", name, stores, last, computer)
+			}
+			if c.play == "" {
+				if play >= 0 {
+					t.Errorf("%s: a Google Play badge with no Play link", name)
 				}
-			} else if apple >= 0 || soon < stores || soon > play || !strings.Contains(html.UnescapeString(sec), w.download().comingAppStore()) {
-				t.Errorf("%s not live: App Store badge %d, coming line %d", lang, apple, soon)
+			} else if play < 0 || play < max(apple, soon) || !strings.Contains(sec, `href="`+c.play+`"`) {
+				t.Errorf("%s: Google Play %d, App Store item %d", name, play, max(apple, soon))
+			}
+			w := tafsByLang[lang]
+			if c.live {
+				if apple < stores || soon >= 0 || !strings.Contains(sec, `href="`+AppStoreURL+`"`) ||
+					!strings.Contains(sec, `alt="`+html.EscapeString(w.download().appStoreAlt())+`"`) {
+					t.Errorf("%s: App Store badge %d, coming line %d", name, apple, soon)
+				}
+			} else if apple >= 0 || soon < stores || !strings.Contains(html.UnescapeString(sec), w.download().comingAppStore()) {
+				t.Errorf("%s: App Store badge %d, coming line %d", name, apple, soon)
 			}
 		}
 	}

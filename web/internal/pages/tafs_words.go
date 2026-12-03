@@ -78,8 +78,8 @@ type tafsWords struct {
 	// models. Stickers: the top-up tag's two lines (the second takes the
 	// smallest pack's price), then heavy use's two.
 	Price tafsScreen
-	// 9: the app. Stickers: Google Play's kicker, the App Store's line, the
-	// GitHub line, and the line to every computer's download (/tafs/download).
+	// 9: the app. Stickers: the GitHub line, and the line to every computer's
+	// download (/tafs/download). The phones' lines are /tafs/download's own.
 	Get tafsScreen
 
 	// The footer: its line, its three column heads, and the links.
