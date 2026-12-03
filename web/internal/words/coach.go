@@ -38,7 +38,7 @@ type Coach struct {
 	Remove, RemoveNote, NoSignIns            string
 
 	// Stamps are the steps that wait for the person in every mode, in
-	// work#229's order; AlwaysOn labels each one's switch, drawn on and
+	// the grant's order; AlwaysOn labels each one's switch, drawn on and
 	// greyed out.
 	StampsTitle, StampsLead string
 	Stamps                  [7]string

@@ -181,7 +181,7 @@ type coachHandRow struct {
 }
 
 // coachStamps maps tafs cloud's stamp ids to the words' Stamps, in
-// the grant's order (kiff/tafs docs/coach-grant.md).
+// the grant's order (tafs' Coach grant, its Settings).
 var coachStamps = map[string]int{
 	"money_and_cards":   0,
 	"first_send":        1,
