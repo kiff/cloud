@@ -237,6 +237,42 @@ type Aggregate struct {
 	// ExtraRoom is a confirmed revision with fixed dates. Expiration changes
 	// the ceiling, never the usage ledger or the lifetime of a held call.
 	ExtraRoom []RoomGrant `json:",omitempty"`
+	// Origin says whose total it is: OriginOwner (empty) or OriginGuard,
+	// KIFF's own ceiling. Enforcement never reads it: a guard is refused at
+	// its figure exactly as an owner's total. It's part of the Card, so a
+	// change of origin is a change the owner signs.
+	Origin Origin `json:",omitempty"`
+}
+
+// Origin is whose a total is.
+type Origin string
+
+const (
+	// OriginOwner is a limit the owner chose: the default, stored empty.
+	OriginOwner Origin = ""
+	// OriginGuard is KIFF's safety ceiling on a Card whose other rules
+	// already bind (a pay's purchase rule; an amount's total): GuardLimit
+	// calls a calendar day, for no item. It's said as KIFF's, never as the
+	// owner's limit.
+	OriginGuard Origin = "guard"
+)
+
+// GuardLimit is KIFF's safety ceiling: the only figure a guard may carry.
+const GuardLimit = 10_000
+
+// Guard reports whether a is KIFF's safety ceiling.
+func (a Aggregate) Guard() bool { return a.Origin == OriginGuard }
+
+// ParseOrigin reads the authored origin: "owner" or empty for the owner's,
+// "guard" for KIFF's.
+func ParseOrigin(s string) (Origin, error) {
+	switch strings.TrimSpace(s) {
+	case "", "owner":
+		return OriginOwner, nil
+	case "guard":
+		return OriginGuard, nil
+	}
+	return "", fmt.Errorf("%w: origin must be \"owner\" or \"guard\", got %q", ErrInvalidMandate, s)
 }
 
 // PerItem reports whether a is counted for each value of a parameter apart.

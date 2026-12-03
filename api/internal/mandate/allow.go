@@ -144,7 +144,8 @@ func figureOf(b Breach, kind string) int64 {
 // grants for the call's action in b's quantity whose maximum is the one the
 // hold saw, or the total in b's quantity and window. It reports whether one
 // was found. A total's extra room isn't kept: the revision's limit is the
-// whole figure, for good.
+// whole figure, for good. Raising KIFF's safety ceiling makes it the owner's
+// limit: they chose the new figure, so it's said and signed as theirs.
 func raiseLimit(m *Mandate, req Request, b Breach, kind string, after int64) bool {
 	found := false
 	if kind == AllowPerAction {
@@ -162,7 +163,7 @@ func raiseLimit(m *Mandate, req Request, b Breach, kind string, after int64) boo
 	}
 	for i, a := range m.Aggregates {
 		if a.Quantity.Key() == b.Quantity.Key() && a.Window == b.Window && a.Quantity.Per == "" {
-			m.Aggregates[i].Limit, m.Aggregates[i].ExtraRoom, found = after, nil, true
+			m.Aggregates[i].Limit, m.Aggregates[i].ExtraRoom, m.Aggregates[i].Origin, found = after, nil, OriginOwner, true
 		}
 	}
 	return found

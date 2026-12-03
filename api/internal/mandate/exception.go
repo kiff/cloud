@@ -156,6 +156,10 @@ type Breach struct {
 	// Window is, for limit_reached, the total's window, so the owner reads
 	// "20 calls a day"; empty on holds made before it was kept.
 	Window Window `json:",omitempty"`
+	// Origin is, for limit_reached, the total's origin: OriginGuard when
+	// it was KIFF's safety ceiling, so the hold says so and never reads as
+	// the owner's limit.
+	Origin Origin `json:",omitempty"`
 	// Resource and Value are, for resource_not_on_card, the scoped
 	// parameter and the value the call sent ("" when it sent none).
 	Resource string `json:",omitempty"`
@@ -535,7 +539,7 @@ func Breaches(ms []Mandate, req Request, usage Usage, now time.Time) (out []Brea
 			ceiling := agg.Ceiling(m, now)
 			if !withinCeiling(used, draw, ceiling) {
 				b := Breach{MandateID: m.ID, Outcome: OutcomeLimitReached, Quantity: agg.Quantity,
-					Limit: ceiling, Used: used, Draw: draw, Window: agg.Window,
+					Limit: ceiling, Used: used, Draw: draw, Window: agg.Window, Origin: agg.Origin,
 					Reason: limitReason(agg, item, ceiling, used, draw)}
 				if agg.Quantity.Per != "" {
 					// The item it's held for, so the owner reads "invoice in_42".

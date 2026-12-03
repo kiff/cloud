@@ -102,6 +102,10 @@ type Aggregate struct {
 	// Per is the parameter a per-item total counts each value of apart
 	// ("invoice"): its line ends "for each invoice". Empty for one total.
 	Per string
+	// Origin "guard" is KIFF's safety ceiling: its line says it's KIFF's,
+	// never the owner's limit (Cards.SafetyCeiling). Anything else is the
+	// owner's.
+	Origin string
 }
 
 // Card is a Card's terms, as the owner reads them.
@@ -186,6 +190,13 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 	for _, a := range c.Aggregates {
 		if !KnownWindow(a.Window) {
 			return nil, fmt.Errorf("a total in window %q, which KIFF doesn't have", a.Window)
+		}
+		if a.Origin == string(mandate.OriginGuard) {
+			// KIFF validated it as its ceiling: a count a calendar day, for no
+			// item. Said as KIFF's, with no "then it asks you": what happens
+			// past it is KIFF's, not a limit the owner set.
+			out = append(out, w.SafetyCeiling(a.Limit))
+			continue
 		}
 		then := ""
 		if asks {

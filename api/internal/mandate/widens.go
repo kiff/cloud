@@ -117,6 +117,17 @@ func Widens(cur *Mandate, next Mandate) []Widening {
 		if windowLooseness(b.Window) > windowLooseness(a.Window) {
 			add("aggregate", "Makes the limit on %s reset %s instead of %s", fmt.Sprint(a.Quantity), b.Window, a.Window)
 		}
+		// Whose a total is changes how the Card says it, never what it
+		// enforces: still a change the owner reads and signs, so an owner's
+		// limit is never relabelled as KIFF's without them.
+		switch {
+		case b.Guard() && !a.Guard():
+			add("aggregate", "Makes the limit of %d on %s %s KIFF's safety ceiling", a.Limit, fmt.Sprint(a.Quantity), a.Window)
+		case a.Guard() && !b.Guard() && b.Limit >= a.Limit:
+			// A tighter owner's total in the guard's place narrows: nothing
+			// to sign for. The same figure or more is the guard made theirs.
+			add("aggregate", "Makes KIFF's safety ceiling of %d on %s %s your own limit", a.Limit, fmt.Sprint(a.Quantity), a.Window)
+		}
 	}
 	if !cur.ValidUntil.IsZero() && (next.ValidUntil.IsZero() || next.ValidUntil.After(cur.ValidUntil)) {
 		if next.ValidUntil.IsZero() {
@@ -274,10 +285,19 @@ func widerResources(was, next map[string][]string) *phrase {
 	return &phrase{format: "Lets %s act on %s too", args: []any{strings.Join(extra, ", ")}}
 }
 
-// matchingAggregate is next's limit on the same quantity and measure.
+// matchingAggregate is next's limit on the same quantity and measure, of the
+// same origin first.
 // Several on one quantity (a day's and a lifetime's): the one with the
 // same window, else the loosest, since any of them can be the one met.
 func matchingAggregate(next []Aggregate, a Aggregate) (Aggregate, bool) {
+	// A Card may count calls a day twice, the owner's and KIFF's safety
+	// ceiling: each is matched to its own first, so neither reads as the
+	// other relabelled.
+	for _, b := range next {
+		if b.Quantity == a.Quantity && measureOf(b) == measureOf(a) && b.Window == a.Window && b.Origin == a.Origin {
+			return b, true
+		}
+	}
 	var found []Aggregate
 	for _, b := range next {
 		if b.Quantity == a.Quantity && measureOf(b) == measureOf(a) {
