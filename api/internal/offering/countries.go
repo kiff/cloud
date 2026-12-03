@@ -3,7 +3,7 @@ package offering
 import "strings"
 
 // notYet are the countries a channel doesn't sell an item in yet, by item,
-// then channel, with why. It starts empty (the owner, 3 December 2026): a
+// then channel, with why. It starts empty: a
 // country is added here when wording can't make a sale there lawful (Korea's
 // and Japan's were made so by the Terms and the seller notice), so the day one
 // is needed it's a one-line change, reviewed like any money change.
