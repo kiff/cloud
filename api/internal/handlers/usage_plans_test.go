@@ -193,7 +193,7 @@ func TestCanBuyTiers(t *testing.T) {
 		"company on stripe":     {map[string]any{tenant.MetadataKeyBillingSource: "stripe"}, "company", true, false},
 		"solo billed by stripe": {map[string]any{tenant.MetadataKeyBillingSource: "stripe"}, "solo", true, false},
 	} {
-		v := h.view(admin, tenant.Tenant{Metadata: c.meta}, meterBalance(c.kind), time.Time{}, time.Time{}, false, c.tiers)
+		v := h.view(admin, tenant.Tenant{Metadata: c.meta}, meterBalance(c.kind), time.Time{}, time.Time{}, false, c.tiers, func(string) bool { return true })
 		if v.CanBuy.Tiers != c.want {
 			t.Errorf("%s: tiers %v", name, v.CanBuy.Tiers)
 		}

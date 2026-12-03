@@ -15,6 +15,7 @@ import (
 	"github.com/kiff/cloud/api/internal/alert"
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/meter"
+	"github.com/kiff/cloud/api/internal/offering"
 	"github.com/kiff/cloud/api/internal/packs"
 	"github.com/kiff/cloud/api/internal/runcontext"
 	"github.com/kiff/cloud/api/internal/tenant"
@@ -61,6 +62,9 @@ type CreditsHandler struct {
 	// the packs at, pinned at boot (WithWebPrices); nil: nothing on the web.
 	webSolo  billing.TierPrices
 	webPacks billing.PackPrices
+	// sold says a sold.<item>.<channel> switch is on (WithSold); nil: nothing
+	// is offered on the web.
+	sold func(ctx context.Context, name string) bool
 }
 
 // NewCreditsHandler reads and keeps runs through ledger.
@@ -326,7 +330,10 @@ func (h *CreditsHandler) credits(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "credits unavailable"})
 		return
 	}
-	v := h.view(id, t, b, bFrom, bTo, once, h.tiersOn != nil && h.tiersOn(r.Context()))
+	soldWeb := func(item string) bool {
+		return h.sold != nil && h.sold(r.Context(), offering.SwitchName(item, offering.Web))
+	}
+	v := h.view(id, t, b, bFrom, bTo, once, h.tiersOn != nil && h.tiersOn(r.Context()), soldWeb)
 	resp.Balance = &v
 	writeJSON(w, http.StatusOK, resp)
 }
