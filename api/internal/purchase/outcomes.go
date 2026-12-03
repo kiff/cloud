@@ -60,7 +60,9 @@ func (p PayOutcomes) Outcomes(ctx context.Context, tenantID string, proposalIDs 
 	}
 	var done []string
 	for id, o := range found {
-		if o.Status == tooloutcome.Done && !o.Found {
+		// A pay found at the vendor (status evidence) still reads as its
+		// case says: the evidence is planque's word, the case KIFF's.
+		if o.Status == tooloutcome.Done {
 			done = append(done, id)
 		}
 	}
@@ -165,7 +167,7 @@ func (p PayOutcomes) Pay(ctx context.Context, tenantID, proposalID string) (PayS
 	}
 	st := PayStatus{Status: o.Status, Asked: o.Status == tooloutcome.Unknown}
 	m, ok := p.Cases.(CaseMoney)
-	if o.Status != tooloutcome.Done || o.Found || !ok {
+	if o.Status != tooloutcome.Done || !ok {
 		return st, nil
 	}
 	cases, err := p.casesOf(ctx, tenantID, []string{proposalID})

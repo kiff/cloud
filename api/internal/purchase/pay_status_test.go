@@ -53,6 +53,11 @@ func TestPayReadsTheCaseAndItsMoney(t *testing.T) {
 		// KIFF couldn't tell, and asks the owner "Did this happen?".
 		{"unknown", &tooloutcome.Outcome{Status: tooloutcome.Done, At: at}, StateUnknown, MoneyAuthorized, PayStatus{Status: tooloutcome.Unknown, Asked: true}},
 		{"not bought", &tooloutcome.Outcome{Status: tooloutcome.Done, At: at}, StateNotBought, MoneyNone, PayStatus{Status: tooloutcome.RefusedByTool}},
+		// Found at the vendor (status evidence): still the case's word, never done before it says bought.
+		{"found, case executing", &tooloutcome.Outcome{Status: tooloutcome.Done, Found: true, At: at}, StateExecuting, MoneyNone, PayStatus{Status: tooloutcome.Sending}},
+		{"found, bought, captured", &tooloutcome.Outcome{Status: tooloutcome.Done, Found: true, At: at}, StateDone, MoneyCaptured, PayStatus{Status: tooloutcome.Done, Money: PayCaptured}},
+		{"found, bought, authorized only", &tooloutcome.Outcome{Status: tooloutcome.Done, Found: true, At: at}, StateDone, MoneyAuthorized, PayStatus{Status: tooloutcome.Done, Money: PayAuthorized}},
+		{"found, not bought", &tooloutcome.Outcome{Status: tooloutcome.Done, Found: true, At: at}, StateNotBought, MoneyNone, PayStatus{Status: tooloutcome.RefusedByTool}},
 		// Allowed, and no outcome recorded yet.
 		{"no outcome yet", nil, "", "", PayStatus{Status: tooloutcome.Sending}},
 	} {
