@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/kiff/cloud/api/internal/billing"
 	"github.com/kiff/cloud/api/internal/packs"
 	"github.com/kiff/cloud/api/internal/switches"
 )
@@ -44,14 +45,14 @@ func same(a, b []string) bool {
 	return true
 }
 
-// Before any operator changes it, what's on sale is exactly what deployed
-// KIFF (7986484) sells, cell by cell: Plus, Max and Company on the web, Solo
-// and the packs only in the stores, the first month pack only on Google Play,
-// and the old packs of tasks nowhere.
+// Before any operator changes it, what's on sale is exactly what KIFF's
+// checkouts sell, cell by cell: every plan and pack of credits on the web,
+// the plans and packs in the stores, the first month pack only on Google
+// Play, and the old packs of tasks nowhere.
 func TestOnSaleStartsAsWhatLiveSells(t *testing.T) {
 	on := reader(&switches.MemoryStore{})
 	want := map[Channel][]string{
-		Web:    {SoloPlus, SoloMax, Company},
+		Web:    {Solo, SoloPlus, SoloMax, Company, "credits-500", "credits-1500", "credits-5000"},
 		Apple:  {Solo, SoloPlus, SoloMax, "credits-500", "credits-1500", "credits-5000"},
 		Google: {Solo, SoloPlus, SoloMax, "credits-500", "credits-1500", "credits-5000", "credits-firstmonth"},
 	}
@@ -77,6 +78,48 @@ func TestOnSaleStartsAsWhatLiveSells(t *testing.T) {
 				t.Errorf("%s starts on sale in %s, which has no product for it", item, ch)
 			}
 		}
+	}
+}
+
+// Each cell that starts on names its own product in that channel, the one
+// its checkout charges: the web's is a Stripe price's lookup key from the
+// pinned table, a store's is that store's product id.
+func TestOnCellsNameTheirProduct(t *testing.T) {
+	c, err := packs.LoadCatalog()
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]string{Company: billing.PriceTeamMonthly}
+	for _, p := range c.Packs {
+		if p.Credits > 0 {
+			want[p.ID] = p.StripePrice
+		}
+	}
+	for _, it := range Catalog(c) {
+		w, ok := want[it.ID]
+		if it.Kind == Plan && it.ID != Company {
+			w, ok = billing.WebPlanPrice(it.ID)
+		}
+		on, _ := Seeded(it.ID, Web)
+		if !on {
+			continue
+		}
+		if !ok || w == "" || it.Products[Web] != w {
+			t.Errorf("%s is on sale on the web as %q, want the pinned %q", it.ID, it.Products[Web], w)
+		}
+	}
+}
+
+// A cell with no product is never offered, even with its switch on: the
+// switch alone can't put on sale what the channel can't charge for.
+func TestNoProductNeverOffered(t *testing.T) {
+	items := []Item{{ID: "credits-500", Kind: Pack, Products: map[Channel]string{Apple: "a"}}}
+	all := func(string) bool { return true }
+	if got := Offered(items, all, Request{Channel: Web}); len(got) != 0 {
+		t.Errorf("offered on the web with no web product: %v", ids(got))
+	}
+	if IsOffered(items, all, Request{Channel: Web}, "credits-500") {
+		t.Error("IsOffered says yes with no web product")
 	}
 }
 
@@ -125,7 +168,7 @@ func TestOperatorChangesWhatsOnSale(t *testing.T) {
 	if got := ids(Offered(items, on, Request{Channel: Google})); !same(got[:3], []string{Solo, SoloPlus, SoloMax}) {
 		t.Errorf("Google Play moved too: %v", got)
 	}
-	if !IsOffered(items, on, Request{Channel: Web}, Company) || IsOffered(items, on, Request{Channel: Web}, Solo) {
+	if !IsOffered(items, on, Request{Channel: Web}, Company) || !IsOffered(items, on, Request{Channel: Web}, Solo) {
 		t.Error("the web moved too")
 	}
 }

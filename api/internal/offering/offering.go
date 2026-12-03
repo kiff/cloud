@@ -76,7 +76,7 @@ func (i Item) SoldIn(ch Channel) bool { return i.Products[ch] != "" }
 // Catalog is every item, in display order: the plans smallest first, then
 // the packs of credits, then the old packs of tasks. The stores' products
 // come from the pack table; the web's from Stripe's lookup keys, a pack's
-// from its table row (none yet, until kiff.dev sells packs).
+// from its table row.
 func Catalog(c packs.Catalog) []Item {
 	out := []Item{{
 		ID: Solo, Kind: Plan, Name: "Solo", Credits: meter.SoloIncluded(tenant.TierSolo),
