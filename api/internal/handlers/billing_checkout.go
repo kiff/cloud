@@ -13,10 +13,46 @@ import (
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/billing"
 	"github.com/kiff/cloud/api/internal/membership"
+	"github.com/kiff/cloud/api/internal/offering"
 	"github.com/kiff/cloud/api/internal/packs"
 	"github.com/kiff/cloud/api/internal/tenant"
 	"github.com/kiff/cloud/api/internal/words"
 )
+
+// checkoutFromUpgrade is the checkout body's "from" when the web's point of
+// sale, app.kiff.dev/upgrade, started it (a Solo tier or a pack): Stripe
+// then sends the browser back there, saying what was paid for, or as it was
+// when the person cancels. Without it (Settings, the dashboard, the apps),
+// or with any other value, a checkout returns to Settings. The addresses are
+// fixed: the body only picks one of the two, and no address is ever taken
+// from it.
+const (
+	checkoutFromUpgrade = "upgrade"
+
+	upgradePath     = "/upgrade"
+	upgradePaidPlan = "/upgrade?paid=plan"
+	upgradePaidPack = "/upgrade?paid=pack"
+
+	settingsPath     = "/dashboard/settings"
+	settingsPlanDone = "/dashboard/settings?billing=done"
+	settingsPackDone = "/dashboard/settings?pack=done"
+)
+
+// returnURLs are where Stripe sends the browser back to after a Solo tier
+// (pack false) or a pack: /upgrade's addresses when /upgrade started the
+// checkout, Settings' otherwise.
+func (h *BillingCheckoutHandler) returnURLs(fromUpgrade, pack bool) (success, cancel string) {
+	switch {
+	case fromUpgrade && pack:
+		return h.appBaseURL + upgradePaidPack, h.appBaseURL + upgradePath
+	case fromUpgrade:
+		return h.appBaseURL + upgradePaidPlan, h.appBaseURL + upgradePath
+	case pack:
+		return h.appBaseURL + settingsPackDone, h.appBaseURL + settingsPath
+	default:
+		return h.appBaseURL + settingsPlanDone, h.appBaseURL + settingsPath
+	}
+}
 
 // CheckoutOpener opens a Stripe Checkout session; *billing.Stripe is one.
 type CheckoutOpener interface {
@@ -31,9 +67,9 @@ type MembersLister interface {
 
 // BillingCheckoutHandler opens the v1 checkout on the web:
 //
-//	POST /v1/me/billing/checkout {"plan": "team", "seats": n}                  → {"url": …}
-//	POST /v1/me/billing/checkout {"plan": "solo_plus" | "solo_max"}           → {"url": …}
-//	POST /v1/me/billing/checkout {"pack": "rayo", "request_id": "pr_…"}       → {"url": …}
+//	POST /v1/me/billing/checkout {"plan": "team", "seats": n}                    → {"url": …}
+//	POST /v1/me/billing/checkout {"plan": "solo" | "solo_plus" | "solo_max"}    → {"url": …}
+//	POST /v1/me/billing/checkout {"pack": "credits-500", "request_id": "pr_…"}  → {"url": …}
 //
 // No plan has a free trial: a plan is billed from its first day, with a
 // card taken at checkout. An account moving from the App Store's Solo to
@@ -46,11 +82,13 @@ type MembersLister interface {
 // answers it. Stripe's checkout is on the web: no phone reaches this
 // route.
 //
-// Solo Plus and Solo Max are sold here while the solo_tiers switch is on, to
-// an account no app store bills: the plan names one of KIFF's own prices
-// (billing.TierPrice), never a price, amount or product the request sends,
-// and the tier comes from the subscription's price on Stripe's signed event
-// (billing.Processor). A Solo an app store bills is changed in that store.
+// Solo, and the packs of credits, are sold here as in the app stores: one
+// offering everywhere. Solo Plus and Solo Max are sold here while the
+// solo_tiers switch is on. Solo at any tier goes only to an account no app
+// store bills: the plan names one of KIFF's own prices (billing.WebPlanPrice),
+// never a price, amount or product the request sends, and the tier comes from
+// the subscription's price on Stripe's signed event (billing.Processor). A
+// Solo an app store bills is changed in that store.
 type BillingCheckoutHandler struct {
 	tenants    tenant.Store
 	stripe     CheckoutOpener
@@ -63,6 +101,41 @@ type BillingCheckoutHandler struct {
 	// tiersOn says the solo_tiers switch is on. Nil: Solo Plus and Solo Max
 	// aren't sold here (WithTiers).
 	tiersOn func(ctx context.Context) bool
+	// soloPrices and packPrices are the prices pinned at boot (WithPrices): a
+	// plan or pack is sold here only on its pinned price. Nil: none is.
+	soloPrices billing.TierPrices
+	packPrices billing.PackPrices
+	// offered says an item is on sale on the web now (WithOffering). Nil:
+	// nothing is, so no checkout opens.
+	offered func(ctx context.Context, item string) bool
+}
+
+// WithOffering opens a checkout only for what's on sale on the web now
+// (offering.IsOffered, from the sold.<item>.web switches): a cell switched
+// off refuses its checkout. A reader that can't read the switches says every
+// one is off, so a checkout fails closed.
+func (h *BillingCheckoutHandler) WithOffering(items []offering.Item, on func(ctx context.Context, name string) bool) *BillingCheckoutHandler {
+	if h != nil && on != nil {
+		h.offered = func(ctx context.Context, item string) bool {
+			return offering.IsOffered(items, func(name string) bool { return on(ctx, name) }, offering.Request{Channel: offering.Web}, item)
+		}
+	}
+	return h
+}
+
+// onSale says item is on sale on the web now; never without WithOffering.
+func (h *BillingCheckoutHandler) onSale(ctx context.Context, item string) bool {
+	return h.offered != nil && h.offered(ctx, item)
+}
+
+// WithPrices sells Solo at a tier, and a pack, only on the price pinned at boot
+// for it (billing.ResolveTierPrices, ResolvePackPrices): one KIFF didn't pin is
+// refused before any checkout opens, so nobody pays for what isn't granted.
+func (h *BillingCheckoutHandler) WithPrices(solo billing.TierPrices, packs billing.PackPrices) *BillingCheckoutHandler {
+	if h != nil {
+		h.soloPrices, h.packPrices = solo, packs
+	}
+	return h
 }
 
 // WithTiers sells Solo Plus and Solo Max while on says the solo_tiers switch
@@ -125,17 +198,13 @@ func (h *BillingCheckoutHandler) checkout(w http.ResponseWriter, r *http.Request
 		Seats     int    `json:"seats"`
 		Pack      string `json:"pack"`
 		RequestID string `json:"request_id"`
+		From      string `json:"from"`
 	}
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&body); err == nil && body.Pack != "" && body.Plan == "" {
-		h.packCheckout(w, r, id, body.Pack, strings.TrimSpace(body.RequestID))
+		h.packCheckout(w, r, id, body.Pack, strings.TrimSpace(body.RequestID), body.From == checkoutFromUpgrade)
 		return
-	} else if _, tier := billing.TierPrice(body.Plan); err == nil && tier {
-		h.tierCheckout(w, r, id, body.Plan, body.Yearly)
-		return
-	} else if err == nil && body.Plan == "solo" {
-		// Solo is sold only in the app stores (pricing phase 3).
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "solo_in_the_app",
-			"message": words.PlanWordsFor(r.Header.Get("Accept-Language")).SoloInApp})
+	} else if _, solo := billing.WebPlanPrice(body.Plan); err == nil && solo {
+		h.soloCheckout(w, r, id, body.Plan, body.Yearly, body.From == checkoutFromUpgrade)
 		return
 	} else if err != nil || body.Plan != "team" {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": `send {"plan": "team", "seats": 1} or {"pack": "<pack>"}`})
@@ -144,6 +213,11 @@ func (h *BillingCheckoutHandler) checkout(w http.ResponseWriter, r *http.Request
 	if body.Yearly {
 		// v1 sells monthly only.
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "plans are monthly"})
+		return
+	}
+	if !h.onSale(r.Context(), offering.Company) {
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "plan_not_sold",
+			"message": words.OfferingWordsFor(r.Header.Get("Accept-Language")).Line(words.OfferNotSold)})
 		return
 	}
 	t, err := h.tenants.Get(r.Context(), id.Tenant)
@@ -180,8 +254,10 @@ func (h *BillingCheckoutHandler) checkout(w http.ResponseWriter, r *http.Request
 			return
 		}
 	}
+	// Company is bought from Settings, and comes back there: /upgrade's
+	// paid page is for Solo's tiers and the packs.
 	c := billing.Checkout{TenantID: t.ID, Plan: body.Plan, Seats: body.Seats,
-		SuccessURL: h.appBaseURL + "/dashboard/settings?billing=done", CancelURL: h.appBaseURL + "/dashboard/settings"}
+		SuccessURL: h.appBaseURL + settingsPlanDone, CancelURL: h.appBaseURL + settingsPath}
 	c.CustomerID, _ = t.Metadata[billing.MetaStripeCustomerID].(string)
 	now := h.now().UTC()
 	if apple {
@@ -205,14 +281,20 @@ func (h *BillingCheckoutHandler) checkout(w http.ResponseWriter, r *http.Request
 	writeJSON(w, http.StatusOK, map[string]string{"url": url})
 }
 
-// tierCheckout opens a Solo tier's checkout: one plan at a time, only while
-// the tiers are sold, and never on an account an app store bills or a plan
-// Stripe already bills (that's changed in the billing portal).
-func (h *BillingCheckoutHandler) tierCheckout(w http.ResponseWriter, r *http.Request, id auth.Identity, plan string, yearly bool) {
+// soloCheckout opens Solo's checkout at a tier: one plan at a time, Plus and
+// Max only while the tiers are sold, and never on an account an app store
+// bills or a plan Stripe already bills (that's changed in the billing portal).
+func (h *BillingCheckoutHandler) soloCheckout(w http.ResponseWriter, r *http.Request, id auth.Identity, plan string, yearly, fromUpgrade bool) {
 	// KIFF's words for a refusal, in the reader's language (words.PlanWords).
 	say := words.PlanWordsFor(r.Header.Get("Accept-Language"))
-	if h.tiersOn == nil || !h.tiersOn(r.Context()) {
+	if _, tier := billing.TierPrice(plan); tier && (h.tiersOn == nil || !h.tiersOn(r.Context())) {
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "tiers_not_sold", "message": say.NotOnSale})
+		return
+	}
+	if !h.onSale(r.Context(), plan) {
+		// Its sold.<plan>.web switch is off, or the switches can't be read.
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "plan_not_sold",
+			"message": words.OfferingWordsFor(r.Header.Get("Accept-Language")).Line(words.OfferNotSold)})
 		return
 	}
 	if yearly {
@@ -221,7 +303,7 @@ func (h *BillingCheckoutHandler) tierCheckout(w http.ResponseWriter, r *http.Req
 	}
 	t, err := h.tenants.Get(r.Context(), id.Tenant)
 	if err != nil {
-		h.logger.ErrorContext(r.Context(), "billing: tier checkout: read account failed", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
+		h.logger.ErrorContext(r.Context(), "billing: solo checkout: read account failed", slog.String("tenant", id.Tenant), slog.String("err", err.Error()))
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "checkout unavailable"})
 		return
 	}
@@ -248,12 +330,19 @@ func (h *BillingCheckoutHandler) tierCheckout(w http.ResponseWriter, r *http.Req
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "already_subscribed", "message": say.CancelFirst})
 		return
 	}
-	c := billing.Checkout{TenantID: t.ID, Plan: plan,
-		SuccessURL: h.appBaseURL + "/dashboard/settings?billing=done", CancelURL: h.appBaseURL + "/dashboard/settings"}
+	price, pinned := h.soloPrices.IDFor(plan)
+	if !pinned {
+		// The price isn't one KIFF pinned at boot: a payment on it would be
+		// refused (billing.Processor), so no checkout opens.
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "plan_not_sold"})
+		return
+	}
+	c := billing.Checkout{TenantID: t.ID, Plan: plan, PriceID: price}
+	c.SuccessURL, c.CancelURL = h.returnURLs(fromUpgrade, false)
 	c.CustomerID, _ = t.Metadata[billing.MetaStripeCustomerID].(string)
 	url, err := h.stripe.CreateCheckout(r.Context(), c)
 	if err != nil {
-		h.logger.ErrorContext(r.Context(), "billing: tier checkout failed", slog.String("tenant", t.ID), slog.String("err", err.Error()))
+		h.logger.ErrorContext(r.Context(), "billing: solo checkout failed", slog.String("tenant", t.ID), slog.String("err", err.Error()))
 		writeJSON(w, http.StatusBadGateway, map[string]string{"error": "could not open checkout"})
 		return
 	}
@@ -279,22 +368,21 @@ func (h *BillingCheckoutHandler) peopleWhoRunThings(ctx context.Context, tenantI
 	return n
 }
 
-// packCheckout opens a pack's one-time payment. An account on a plan with
-// no task limit (company, internal) has nothing to add. With a request,
-// the request must be open on the account. Only a pack with a Stripe price
-// is sold here: a pack of credits is Solo's, bought in the app, and packs
-// of tasks are no longer sold.
-func (h *BillingCheckoutHandler) packCheckout(w http.ResponseWriter, r *http.Request, id auth.Identity, packID, requestID string) {
+// packCheckout opens a pack's one-time payment. Only a pack with a Stripe
+// price is sold here: the packs of credits the stores sell, to an account on
+// Solo, whoever bills it (a pack is a one-time payment, not a plan). Packs of
+// tasks are no longer sold, and the First month pack is Google Play's. With a
+// request, the request must be open on the account.
+func (h *BillingCheckoutHandler) packCheckout(w http.ResponseWriter, r *http.Request, id auth.Identity, packID, requestID string, fromUpgrade bool) {
 	pack, ok := h.catalog.Pack(packID)
 	if !ok {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "no such pack"})
 		return
 	}
-	switch {
-	case pack.Credits > 0:
-		writeJSON(w, http.StatusConflict, map[string]string{"error": "credit_packs_in_the_app"})
-		return
-	case pack.StripePrice == "":
+	price, pinned := h.packPrices.IDFor(pack.ID)
+	if pack.StripePrice == "" || !pinned || !h.onSale(r.Context(), pack.ID) {
+		// No Stripe price, none KIFF pinned at boot at the table's amount, or
+		// its sold.<pack>.web switch off (or unreadable): not sold here.
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "pack_not_sold"})
 		return
 	}
@@ -304,7 +392,14 @@ func (h *BillingCheckoutHandler) packCheckout(w http.ResponseWriter, r *http.Req
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "checkout unavailable"})
 		return
 	}
-	if tenant.PlanFor(t).IncludedTasks == 0 {
+	switch {
+	case pack.Credits > 0 && tenant.PlanFor(t).Canonical != tenant.PlanSolo:
+		// Credits are Solo's: the apps offer a pack only while Solo runs
+		// (can_buy.packs), and so does kiff.dev.
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "packs_need_solo",
+			"message": words.OfferingWordsFor(r.Header.Get("Accept-Language")).Line(words.OfferPacksNeedSolo)})
+		return
+	case pack.Credits <= 0 && tenant.PlanFor(t).IncludedTasks == 0:
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "this account's tasks have no limit"})
 		return
 	}
@@ -327,8 +422,8 @@ func (h *BillingCheckoutHandler) packCheckout(w http.ResponseWriter, r *http.Req
 			return
 		}
 	}
-	c := billing.PackCheckout{TenantID: t.ID, Pack: pack.ID, PriceKey: pack.StripePrice, RequestID: requestID, AnsweredBy: id.Subject,
-		SuccessURL: h.appBaseURL + "/dashboard/settings?pack=done", CancelURL: h.appBaseURL + "/dashboard/settings"}
+	c := billing.PackCheckout{TenantID: t.ID, Pack: pack.ID, PriceID: price, RequestID: requestID, AnsweredBy: id.Subject}
+	c.SuccessURL, c.CancelURL = h.returnURLs(fromUpgrade, true)
 	c.CustomerID, _ = t.Metadata[billing.MetaStripeCustomerID].(string)
 	url, err := h.stripe.CreatePackCheckout(r.Context(), c)
 	if err != nil {

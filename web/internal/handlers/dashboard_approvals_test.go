@@ -118,7 +118,7 @@ func (f *approvalsFakeAPI) seedApproval(t *testing.T, a apiclient.PendingApprova
 
 func newApprovalsMux(t *testing.T, srv *httptest.Server, mgr *session.Manager) http.Handler {
 	t.Helper()
-	cli, err := apiclient.NewSessionAware(srv.URL, 5*time.Second)
+	cli, err := apiclient.NewSessionAwareWithTransport(srv.URL, 5*time.Second, srv.Client().Transport)
 	if err != nil {
 		t.Fatalf("apiclient.NewSessionAware: %v", err)
 	}
@@ -280,7 +280,7 @@ func TestApprovals_GrantFailureRedirectsBack(t *testing.T) {
 
 	mgr := newOnboardingTestSessionManager(t)
 	cookie := issueOnboardingSession(t, mgr)
-	cli, _ := apiclient.NewSessionAware(srv.URL, 5*time.Second)
+	cli, _ := apiclient.NewSessionAwareWithTransport(srv.URL, 5*time.Second, srv.Client().Transport)
 	h := handlers.NewDashboardHandler(cli, mgr, handlers.StaticBearerSource(),
 		slog.New(slog.NewTextHandler(io.Discard, nil)))
 	inner := http.NewServeMux()

@@ -28,6 +28,34 @@ type Widening struct {
 	// reader's language.
 	Action  string   `json:"-"`
 	Opening *Opening `json:"-"`
+	// Format and Args are Words before they're put together: the English
+	// format, the key the API words it by in the reader's language, and its
+	// arguments as they are (numbers, dates as time.Time, windows as Window).
+	Format string `json:"-"`
+	Args   []any  `json:"-"`
+}
+
+// phrase is one widening's words before they're put together.
+type phrase struct {
+	format string
+	args   []any
+}
+
+// English puts a widening's format and arguments together in English, the
+// words a Widening carries: a date as "2 Jan 2006", a window as its phrase.
+func English(format string, args []any) string {
+	out := make([]any, len(args))
+	for i, a := range args {
+		switch v := a.(type) {
+		case time.Time:
+			out[i] = day(v)
+		case Window:
+			out[i] = windowWords(v)
+		default:
+			out[i] = a
+		}
+	}
+	return fmt.Sprintf(format, out...)
 }
 
 // Widens lists how next widens cur, both as issued (AsIssuedOver). A new
@@ -40,7 +68,7 @@ func Widens(cur *Mandate, next Mandate) []Widening {
 	}
 	var out []Widening
 	add := func(kind, format string, a ...any) {
-		out = append(out, Widening{Kind: kind, Words: fmt.Sprintf(format, a...)})
+		out = append(out, Widening{Kind: kind, Words: English(format, a), Format: format, Args: a})
 	}
 	if next.Domain != cur.Domain || next.Environment != cur.Environment {
 		add("scope", "Moves the Card to another domain or environment")
@@ -53,8 +81,8 @@ func Widens(cur *Mandate, next Mandate) []Widening {
 			add("action", "Adds the action %s", action)
 			continue
 		}
-		if states := widerSet(w.states, n.states); states != "" {
-			add("entity_states", "Lets %s act %s", action, states)
+		if p := widerSet(w.states, n.states); p != nil {
+			add("entity_states", p.format, append([]any{action}, p.args...)...)
 		}
 		for _, q := range sortedKeys(w.perAction) {
 			max, kept := n.perAction[q]
@@ -65,8 +93,8 @@ func Widens(cur *Mandate, next Mandate) []Widening {
 				add("per_action", "Raises the limit on %s for each %s from %d to %d", q, action, w.perAction[q], max)
 			}
 		}
-		if res := widerResources(w.resources, n.resources); res != "" {
-			add("resources", "Lets %s act on %s", action, res)
+		if p := widerResources(w.resources, n.resources); p != nil {
+			add("resources", p.format, append([]any{action}, p.args...)...)
 		}
 	}
 	// K4: a category opened that wasn't is a widening, on an action kept or
@@ -74,31 +102,31 @@ func Widens(cur *Mandate, next Mandate) []Widening {
 	for _, o := range newOpenings(cur.Grants, next.Grants) {
 		out = append(out, o.widening())
 	}
-	for _, w := range purchaseWidenings(cur.Grants, next.Grants) {
-		add("purchase", "%s", w)
+	for _, p := range purchaseWidenings(cur.Grants, next.Grants) {
+		add("purchase", p.format, p.args...)
 	}
 	for _, a := range cur.Aggregates {
 		b, ok := matchingAggregate(next.Aggregates, a)
 		if !ok {
-			add("aggregate", "Removes the limit of %d on %s %s", a.Limit, a.Quantity, windowWords(a.Window))
+			add("aggregate", "Removes the limit of %d on %s %s", a.Limit, fmt.Sprint(a.Quantity), a.Window)
 			continue
 		}
 		if b.Limit > a.Limit {
-			add("aggregate", "Raises the limit on %s %s from %d to %d", a.Quantity, windowWords(a.Window), a.Limit, b.Limit)
+			add("aggregate", "Raises the limit on %s %s from %d to %d", fmt.Sprint(a.Quantity), a.Window, a.Limit, b.Limit)
 		}
 		if windowLooseness(b.Window) > windowLooseness(a.Window) {
-			add("aggregate", "Makes the limit on %s reset %s instead of %s", a.Quantity, windowWords(b.Window), windowWords(a.Window))
+			add("aggregate", "Makes the limit on %s reset %s instead of %s", fmt.Sprint(a.Quantity), b.Window, a.Window)
 		}
 	}
 	if !cur.ValidUntil.IsZero() && (next.ValidUntil.IsZero() || next.ValidUntil.After(cur.ValidUntil)) {
 		if next.ValidUntil.IsZero() {
 			add("valid_until", "Removes the Card's end date")
 		} else {
-			add("valid_until", "Moves the Card's end from %s to %s", day(cur.ValidUntil), day(next.ValidUntil))
+			add("valid_until", "Moves the Card's end from %s to %s", cur.ValidUntil, next.ValidUntil)
 		}
 	}
 	if !next.ValidFrom.IsZero() && !cur.ValidFrom.IsZero() && next.ValidFrom.Before(cur.ValidFrom) {
-		add("valid_from", "Starts the Card earlier, on %s", day(next.ValidFrom))
+		add("valid_from", "Starts the Card earlier, on %s", next.ValidFrom)
 	}
 	for _, h := range cardHolders(next) {
 		if !slices.Contains(cardHolders(*cur), h) {
@@ -206,12 +234,12 @@ func actionTerms(gs []Grant) map[string]actionTerm {
 
 // widerSet says, in words, what next allows that was doesn't (nil is any),
 // or "" when next is the same or narrower.
-func widerSet(was, next []string) string {
+func widerSet(was, next []string) *phrase {
 	if was == nil {
-		return ""
+		return nil
 	}
 	if next == nil {
-		return "in any state"
+		return &phrase{format: "Lets %s act in any state"}
 	}
 	var extra []string
 	for _, s := range next {
@@ -220,17 +248,17 @@ func widerSet(was, next []string) string {
 		}
 	}
 	if len(extra) == 0 {
-		return ""
+		return nil
 	}
-	return "in " + strings.Join(extra, ", ") + " too"
+	return &phrase{format: "Lets %s act in %s too", args: []any{strings.Join(extra, ", ")}}
 }
 
-func widerResources(was, next map[string][]string) string {
+func widerResources(was, next map[string][]string) *phrase {
 	if was == nil {
-		return ""
+		return nil
 	}
 	if next == nil {
-		return "any resource"
+		return &phrase{format: "Lets %s act on any resource"}
 	}
 	var extra []string
 	for _, p := range sortedKeys(next) {
@@ -241,9 +269,9 @@ func widerResources(was, next map[string][]string) string {
 		}
 	}
 	if len(extra) == 0 {
-		return ""
+		return nil
 	}
-	return strings.Join(extra, ", ") + " too"
+	return &phrase{format: "Lets %s act on %s too", args: []any{strings.Join(extra, ", ")}}
 }
 
 // matchingAggregate is next's limit on the same quantity and measure.
@@ -378,25 +406,27 @@ func OpensOnNew(m Mandate) []Widening {
 // alike: one place for its words.
 func (o actionOpening) widening() Widening {
 	op := o.opening
-	return Widening{Kind: "opens", Words: openingWords(o.action, o.opening), Action: o.action, Opening: &op}
+	p := openingPhrase(o.action, o.opening)
+	return Widening{Kind: "opens", Words: English(p.format, p.args), Format: p.format, Args: p.args, Action: o.action, Opening: &op}
 }
 
-func openingWords(action string, o Opening) string {
-	// What the agent may now do, as the other widening lines say it; never
-	// a class name.
-	var w string
+// openingPhrase is what the agent may now do, as the other widening lines
+// say it; never a class name.
+func openingPhrase(action string, o Opening) phrase {
+	var p phrase
 	switch o.Class {
 	case ClassMoney:
-		w = fmt.Sprintf("Lets %s move money", action)
+		p = phrase{"Lets %s move money", []any{action}}
 	case ClassDelete:
-		w = fmt.Sprintf("Lets %s delete", action)
+		p = phrase{"Lets %s delete", []any{action}}
 	case ClassIrreversible:
-		w = fmt.Sprintf("Lets %s do what can't be undone", action)
+		p = phrase{"Lets %s do what can't be undone", []any{action}}
 	default:
-		w = fmt.Sprintf("Opens %s for %s", o.Class, action)
+		p = phrase{"Opens %s for %s", []any{string(o.Class), action}}
 	}
 	if o.Argument != "" {
-		w += fmt.Sprintf(" (only %s %s)", o.Argument, o.Value)
+		p.format += " (only %s %s)"
+		p.args = append(p.args, o.Argument, o.Value)
 	}
-	return w
+	return p
 }

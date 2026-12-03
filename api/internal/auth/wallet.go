@@ -185,12 +185,6 @@ func WithWalletTTL(ttl time.Duration) WalletServiceOption {
 	return func(s *WalletService) { s.ttl = ttl }
 }
 
-// WithWalletRand substitutes the random source. Tests use this to
-// pin the nonce bytes; production uses crypto/rand.
-func WithWalletRand(rd func(p []byte) (int, error)) WalletServiceOption {
-	return func(s *WalletService) { s.rand = rd }
-}
-
 // NewWalletService builds a service with crypto/rand and the default
 // TTL. Both stores are required.
 func NewWalletService(nonces WalletNonceStore, wallets WalletStore, opts ...WalletServiceOption) *WalletService {

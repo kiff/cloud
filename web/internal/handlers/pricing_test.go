@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"html"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -30,39 +31,52 @@ func TestPricing(t *testing.T) {
 		`class="site-footer"`,
 		`href="/static/css/home.css"`,
 		`class="k-home"`,
-
-		// The plans in a few lines: two phone screens.
-		`id="plans"`,
+		// Option C (one offering everywhere): the tabs, Solo's three tiers as
+		// cards, the packs, Company, the comparison and the questions.
+		`id="plans"`, `href="#individual"`, `href="#company"`, `id="individual"`, `id="packs"`, `id="company"`, `id="compare"`, `id="faq"`,
 		"One account covers the tafs app and your own agents. A credit pays for the AI a run uses. No free plan, no trial.",
-		"Solo", "€12.49", "a month, VAT included. 500 credits a month, then packs. In the tafs app.",
-		"Company", "€10.50", "a seat a month, plus VAT. 500 credits a seat, pooled, then €0.01 a credit up to a limit you set. On kiff.dev.",
+		"Solo", "Solo Plus", "Solo Max", "€12.49", "€49", "€149", "a month, VAT included",
+		"500 credits a month", "3,000 credits a month", "12,000 credits a month",
+		// The bars, drawn to scale against Solo Max.
+		`k-bar-fill k-bar-4`, `k-bar-fill k-bar-25`, `k-bar-fill k-bar-100`,
+		// Each bought on kiff.dev through the checkout, or in the app.
+		`href="/dashboard/checkout?plan=solo"`, `href="/dashboard/checkout?plan=solo_plus"`, `href="/dashboard/checkout?plan=solo_max"`,
+		`href="/dashboard/checkout?plan=team"`, "Buy on kiff.dev", "or in the tafs app",
+		// The packs, each with its price per 1,000 credits.
+		`href="/dashboard/checkout?pack=credits-500"`, `href="/dashboard/checkout?pack=credits-1500"`, `href="/dashboard/checkout?pack=credits-5000"`,
+		"€11.49", "€29.99", "€84.99", "€22.98 per 1,000 credits", "€19.99 per 1,000 credits", "€17.00 per 1,000 credits",
+		// Company and the larger option.
+		"Company", "€10.50", "a seat a month, plus VAT", "500 credits a seat, pooled, then €0.01 a credit up to a limit you set. On kiff.dev.",
 		"Committed volume on an order form.", "Talk to Gabriel",
-		// /on-rails lives here now.
 		"We can also get your first agent action live with you: we observe it on your real traffic, then you issue its Card.",
-		"Coach for about 4 new jobs a month, runs that fail on our side and tries that send nothing are free.",
-		"Your tafs stop at what you have.", "The framework and kiff-guard are MIT.",
+		// The comparison: € per 1,000 included credits.
+		"€24.98", "€16.33", "€12.42", "€21.00 plus VAT",
+		// The refund the owner decided, and VAT.
+		"A pack bought on kiff.dev is refunded on request within 14 days of its purchase, for the credits you haven't used; credits already used aren't refunded.",
+		"Solo's prices include VAT, at the rate for your billing address.",
+		// A plan on kiff.dev changes once the cancelled one ends: the checkout refuses a second plan meanwhile.
+		"then choose the other one once it ends",
+		"When your credits run out, your tafs stop: nothing is charged past them.", "The framework and kiff-guard are MIT.",
 		// The detail lives in the docs.
 		`href="/docs/tafs-credits#pricing-details"`,
 	}
+	text := html.UnescapeString(body)
 	for _, want := range mustContain {
-		if !strings.Contains(body, want) {
+		if !strings.Contains(body, want) && !strings.Contains(text, want) {
 			t.Errorf("body missing %q", want)
 		}
 	}
-
-	// Each fact once, and no section the page dropped.
+	// Each fact once.
 	page := body[strings.Index(body, "</head>"):]
-	for _, once := range []string{"No free plan, no trial", "about 4 new jobs a month"} {
+	for _, once := range []string{"No free plan, no trial", "Per 1,000 included credits"} {
 		if n := strings.Count(page, once); n != 1 {
 			t.Errorf("%q is said %d times, want once", once, n)
 		}
 	}
-	for _, gone := range []string{`id="rules"`, `id="packs"`, `id="faq"`, "Is there a free trial?"} {
-		if strings.Contains(body, gone) {
-			t.Errorf("still has %q", gone)
-		}
+	// No inline style: the bars are classes, each in the stylesheet.
+	if strings.Contains(page, ` style="`) {
+		t.Error("an inline style on the page")
 	}
-
 	mustNotContain := []string{
 		// Not built, or not the rule.
 		"SSO", "limit_exceeded", "Becomes Solo", "billed monthly to your company", "bill your company",
@@ -81,7 +95,7 @@ func TestPricing(t *testing.T) {
 		// Tasks, task packs and the trial gave way to credits (pricing
 		// phase 2); no checkout is linked while credits have none live.
 		"7-day trial", "free week", "tafs task", "task pack", "Pico", "Vonk", "€4.99", "12 months",
-		"/dashboard/checkout", "Team", "half the plan's monthly price", "ceiling_reached",
+		"Team", "half the plan's monthly price", "ceiling_reached",
 		"Pay when something gets done", "Buy now", "buy now",
 		// KIFF actions are Company's alone (the owner's choice A): Solo is tafs, in credits.
 		"500 KIFF actions, then", "500 KIFF actions a person",
@@ -98,8 +112,10 @@ func TestPricing(t *testing.T) {
 		// The pack prices before the owner's volume discount of 10 November 2026.
 		"€34.50", "€115.00",
 	}
+	// Terms §8's own sentence on a store's plan change is quoted as it is; "at once" stays banned everywhere else.
+	claims := strings.Replace(html.UnescapeString(body), "moving up takes effect at once", "", 1)
 	for _, banned := range mustNotContain {
-		if strings.Contains(body, banned) {
+		if strings.Contains(claims, banned) {
 			t.Errorf("body contains banned token %q", banned)
 		}
 	}
@@ -187,5 +203,24 @@ func TestPricing_ConfiguredIntakeLinksRender(t *testing.T) {
 		if strings.Contains(body, banned) {
 			t.Errorf("body still renders fallback mailto CTA %q despite intake URL being configured", banned)
 		}
+	}
+}
+
+// /de/pricing is the page in German, saying so; a language the page isn't
+// written in is not found.
+func TestPricingLang(t *testing.T) {
+	t.Parallel()
+	rec := httptest.NewRecorder()
+	PricingLang("de", PricingLinks{}).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/de/pricing", nil))
+	if rec.Code != http.StatusOK || rec.Header().Get("Content-Language") != "de" {
+		t.Fatalf("status %d, Content-Language %q", rec.Code, rec.Header().Get("Content-Language"))
+	}
+	if body := rec.Body.String(); !strings.Contains(body, `<html lang="de"`) || !strings.Contains(body, "Anbieterangaben") {
+		t.Fatalf("not the German page: %.400s", body)
+	}
+	rec = httptest.NewRecorder()
+	PricingLang("ko", PricingLinks{}).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/ko/pricing", nil))
+	if rec.Code != http.StatusNotFound {
+		t.Fatalf("ko: %d", rec.Code)
 	}
 }

@@ -26,7 +26,8 @@ type PlanWords struct {
 	// promises no change of tier. store is "apple" or "google".
 	ManagedBy func(store string) string
 	// The web checkout's refusals (POST /v1/me/billing/checkout), in the
-	// reader's language: SoloInApp for Solo, which isn't sold on the web;
+	// reader's language: SoloInApp is no longer sent (Solo is sold on the web
+	// since one offering everywhere), kept until its lines are removed;
 	// NotOnSale while Solo Plus and Solo Max aren't on sale; CancelFirst for
 	// an account whose plan Stripe already bills; StoreFirst for one a store
 	// bills ("apple" or "google").
@@ -91,7 +92,27 @@ func groupedEN(n int64) string {
 // PlanWordsFor are the plan words for an Accept-Language header, chosen as
 // ReceiptStepsFor chooses; English for a language that has none yet.
 func PlanWordsFor(header string) PlanWords {
-	best, bestQ := planWordsEN, 0.0
+	return planWordsOf(planTagFor(header, func(tag string) bool { return planWordsOf(tag).complete() }))
+}
+
+// planWordsOf are the plan words for a tag planTagFor chose; English for any other.
+func planWordsOf(tag string) PlanWords {
+	if w, ok := PlanWordsIn[Lang(tag)]; ok && w.complete() {
+		return w
+	}
+	if w, ok := PlanWordsMore[tag]; ok && w.complete() {
+		return w
+	}
+	return planWordsEN
+}
+
+// planTagFor is the tag of the language an Accept-Language header reads the
+// plan lines in, as ReceiptStepsFor chooses: the tag with the highest q that
+// has its lines (has), a regional variant first ("pt-BR"); "en" when none
+// has. A language KIFF has whose lines aren't written yet reads English, and
+// no lesser match beats it.
+func planTagFor(header string, has func(tag string) bool) string {
+	best, bestQ := string(EN), 0.0
 	for i, part := range strings.Split(header, ",") {
 		if i >= 20 {
 			break
@@ -108,22 +129,18 @@ func PlanWordsFor(header string) PlanWords {
 		if q <= bestQ {
 			continue
 		}
-		if v, ok := variantOf(tag); ok {
-			if more, ok := PlanWordsMore[string(v)]; ok && more.complete() {
-				best, bestQ = more, q
-				continue
-			}
+		if v, ok := variantOf(tag); ok && has(string(v)) {
+			best, bestQ = string(v), q
+			continue
 		}
 		primary, _, _ := strings.Cut(strings.ToLower(strings.TrimSpace(tag)), "-")
 		if l, ok := known(primary); ok {
-			if w, ok := PlanWordsIn[l]; ok && w.complete() {
-				best, bestQ = w, q
-			} else {
-				// A language KIFF has, its plan lines not written yet: English, and no lesser match beats it.
-				best, bestQ = planWordsEN, q
+			best, bestQ = string(EN), q
+			if has(string(l)) {
+				best = string(l)
 			}
-		} else if more, ok := PlanWordsMore[primary]; ok && more.complete() {
-			best, bestQ = more, q
+		} else if has(primary) {
+			best, bestQ = primary, q
 		}
 	}
 	return best

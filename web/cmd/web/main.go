@@ -331,12 +331,16 @@ func run() error {
 		// The translated /tafs/download links the App Store as the English one does.
 		AppStoreLive: strings.TrimSpace(os.Getenv(envAppStoreLive)) == "on",
 	}
-	mux.Handle("GET /pricing", handlers.Pricing(handlers.PricingLinks{
+	pricing := handlers.PricingLinks{
 		Offer:                  offer,
 		LaunchPilotCheckoutURL: strings.TrimSpace(os.Getenv(envLaunchPilotCheckoutURL)),
 		TeamCheckoutURL:        strings.TrimSpace(os.Getenv(envTeamCheckoutURL)),
 		BusinessIntakeURL:      strings.TrimSpace(os.Getenv(envBusinessIntakeURL)),
-	}))
+	}
+	mux.Handle("GET /pricing", handlers.Pricing(pricing))
+	for _, lang := range pages.PricingLanguages() {
+		mux.Handle("GET /"+lang+"/pricing", handlers.PricingLang(lang, pricing))
+	}
 	mux.Handle("GET /privacy", handlers.Privacy())
 	mux.Handle("GET /account/deleted", handlers.AccountDeleted(sessions))
 	mux.Handle("GET /terms", handlers.Terms())
@@ -491,6 +495,19 @@ func run() error {
 		inviteGated := handlers.RequireSession(sessions)(inviteMux)
 		mux.Handle("GET /invite/", inviteGated)
 		mux.Handle("POST /invite/", inviteGated)
+
+		// /upgrade — the web's point of sale (plans and packs of credits),
+		// opened from the tafs apps. Behind RequireSession and SelectTenant
+		// like the dashboard, without the dashboard's chrome: UpgradeQuery
+		// first keeps only the page's own parameters, so a signed-out visit
+		// signs in and comes back with those and nothing else.
+		upgradeMux := http.NewServeMux()
+		upgradeH := handlers.NewUpgradeHandler(sessionAPIClient, sessions, bearers, logger)
+		if intake := strings.TrimSpace(os.Getenv(envBusinessIntakeURL)); intake != "" {
+			upgradeH.TalkURL = intake
+		}
+		upgradeH.Register(upgradeMux)
+		mountUpgrade(mux, handlers.UpgradeQuery(handlers.RequireSession(sessions)(accountsH.SelectTenant(upgradeMux))))
 
 		// WithChrome enriches GET renders with the shared shell's context
 		// data (notification bell + domain selector), inside RequireSession
@@ -761,6 +778,13 @@ func navSessions(provider auth.Provider, sessions *session.Manager) *session.Man
 
 func serverHandler(mux *http.ServeMux, appHost string) http.Handler {
 	return handlers.SameOriginOnly(handlers.NormalizeTypography(handlers.CanonicalAppHost(appHost)(handlers.CanonicalPath(handlers.TrailingSlash(mux)))))
+}
+
+// mountUpgrade mounts /upgrade and its Buy on the outer mux.
+func mountUpgrade(mux *http.ServeMux, gated http.Handler) {
+	for _, pattern := range handlers.UpgradeRoutes {
+		mux.Handle(pattern, gated)
+	}
 }
 
 func mountSignedInApp(mux *http.ServeMux, gated http.Handler) {

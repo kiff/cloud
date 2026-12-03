@@ -83,6 +83,7 @@ Disallow: /agent-cards
 Disallow: /needs-you
 Disallow: /tools
 Disallow: /welcome
+Disallow: /upgrade
 Disallow: /demo
 
 Sitemap: https://kiff.dev/sitemap.xml

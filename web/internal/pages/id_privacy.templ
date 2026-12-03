@@ -248,6 +248,7 @@ templ privacyRetentionID() {
 			</li>
 			<li>
 				<strong>Panggilan melalui gateway KIFF</strong> — argumen sebuah panggilan sampai dikirim, ditolak, atau gagal, lalu dihapus; hasil alat selama 24 jam, lalu dihapus. Catatan keputusan dan hash argumen disimpan sebagai data audit tenant. Lihat <a href="/security#data-kept">/security#data-kept</a> (dalam bahasa Inggris).
+				Untuk koneksi terkelola, Composio, yang membuat panggilan, juga dapat menyimpan input-nya dan jawaban layanan di log-nya hingga satu tahun, di Amerika Serikat.
 			</li>
 			<li>
 				<strong>Penggunaan</strong> — untuk setiap panggilan melalui gateway, setelah selesai: agen mana yang membuatnya, alatnya, dan apakah dihitung sebagai tindakan atau gratis (dan mengapa). Untuk setiap proses sebuah taf atau Coach, setelah selesai: taf-nya, kapan, kredit yang dipakai AI-nya, dan apakah dihitung atau mengapa tidak. Sampai akun dihapus; apa yang dilaporkan ke pemroses pembayaran kami untuk penagihan disimpan bersama catatan penagihan.

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -14,7 +15,9 @@ import (
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/membership"
 	"github.com/kiff/cloud/api/internal/meter"
+	"github.com/kiff/cloud/api/internal/offering"
 	"github.com/kiff/cloud/api/internal/packs"
+	"github.com/kiff/cloud/api/internal/switches"
 	"github.com/kiff/cloud/api/internal/tenant"
 )
 
@@ -76,6 +79,14 @@ func TestTheBalanceInTheCreditsRead(t *testing.T) {
 		if v := r.balance(r.member(), "/v1/me/usage/credits"); v.CanBuy.Packs || v.CanRaise {
 			t.Fatalf("a member on Solo: %+v %v", v.CanBuy, v.CanRaise)
 		}
+		// On the web too, whoever bills Solo: the packs kiff.dev sells (a
+		// Stripe price), by id; no plan, since the App Store bills it.
+		if w := v.CanBuy.Web; w.Solo || w.Tiers || strings.Join(w.Packs, ",") != "c-web" {
+			t.Fatalf("an admin on Solo, on the web: %+v", w)
+		}
+		if w := r.balance(r.member(), "/v1/me/usage/credits").CanBuy.Web; w.Solo || len(w.Packs) != 0 {
+			t.Fatalf("a member on Solo, on the web: %+v", w)
+		}
 		// All of it used: the tafs wait.
 		r.ledger.totals.Credits, r.ledger.totals.Over = meter.SoloIncludedCredits+100, 0
 		if v := r.balance(r.admin(), "/v1/me/usage/credits"); v.State != meter.StateWaiting || v.Why != meter.WhyUsedUp {
@@ -88,7 +99,7 @@ func TestTheBalanceInTheCreditsRead(t *testing.T) {
 		r.ledger.totals = meter.RunTotals{Credits: included + meter.SpendLimitStepCents*80/100/meter.CentsPerCredit, Free: map[string]int{}}
 		v := r.balance(r.admin(), "/v1/me/usage/credits")
 		if v.Kind != meter.BalanceCompany || v.State != meter.StateWarning || v.Included != included || v.LimitCents != meter.SpendLimitStepCents ||
-			meterOf(v) != 80 || !v.CanRaise || v.RaiseToCents != 2*meter.SpendLimitStepCents || v.CanBuy != (buyView{}) || v.Seats != 4 {
+			meterOf(v) != 80 || !v.CanRaise || v.RaiseToCents != 2*meter.SpendLimitStepCents || !buysNothing(v.CanBuy) || v.Seats != 4 {
 			t.Fatalf("company at 80%%: %+v", v)
 		}
 		if v := r.balance(r.member(), "/v1/me/usage/credits"); v.CanRaise || v.RaiseToCents != 0 {
@@ -119,6 +130,11 @@ func TestTheBalanceInTheCreditsRead(t *testing.T) {
 		}
 		if v := r.balance(r.member(), "/v1/me/usage/credits"); v.CanBuy.Solo {
 			t.Fatalf("a member is offered Solo: %+v", v)
+		}
+		// kiff.dev sells Solo to an account no store bills, and no pack
+		// before Solo runs; the tiers only while they're sold.
+		if w := v.CanBuy.Web; !w.Solo || w.Tiers || w.Packs == nil || len(w.Packs) != 0 {
+			t.Fatalf("no plan, on the web: %+v", w)
 		}
 	})
 }
@@ -362,6 +378,56 @@ func TestTheAllowanceSaysThePlan(t *testing.T) {
 		r := newCreditsRigOn(t, meta)
 		if _, out := r.allowance(r.setup()); ai(out)["kind"] != kind || ai(out)["period_micro_usd"] != nil {
 			t.Fatalf("%s: %v", kind, out)
+		}
+	}
+}
+
+// buysNothing says b offers nothing, in a store or on the web.
+func buysNothing(b buyView) bool {
+	return !b.Solo && !b.Packs && !b.Once && !b.Tiers && !b.Web.Solo && !b.Web.Tiers && len(b.Web.Packs) == 0
+}
+
+// Invariant: can_buy.web offers only what kiff.dev's checkout sells now:
+// an item whose sold.<item>.web switch is off isn't offered, as the checkout
+// refuses it, and a switches table that can't be read offers nothing.
+func TestTheWebOffersOnlyWhatIsSoldThere(t *testing.T) {
+	web := func(r *creditsRig) webBuy { return r.balance(r.admin(), "/v1/me/usage/credits").CanBuy.Web }
+	off := func(r *creditsRig, item string) { r.unsold[offering.SwitchName(item, offering.Web)] = true }
+	trial := map[string]any{tenant.MetadataKeyPlan: "trial", tenant.MetadataKeyTrialEndsAt: "2026-11-20T00:00:00Z"}
+
+	none := newCreditsRigOn(t, trial)
+	none.tiersOn = true
+	if w := web(none); !w.Solo || !w.Tiers {
+		t.Fatalf("Solo and its tiers on sale: %+v", w)
+	}
+	off(none, offering.Solo)
+	if w := web(none); w.Solo || !w.Tiers {
+		t.Fatalf("Solo switched off on the web: %+v", w)
+	}
+	for _, tier := range []string{offering.SoloPlus, offering.SoloMax} {
+		r := newCreditsRigOn(t, trial)
+		r.tiersOn = true
+		off(r, tier)
+		if w := web(r); w.Tiers || !w.Solo {
+			t.Fatalf("%s switched off on the web: %+v", tier, w)
+		}
+	}
+
+	solo := newCreditsRig(t)
+	if w := web(solo); strings.Join(w.Packs, ",") != "c-web" {
+		t.Fatalf("the pack on sale: %+v", w)
+	}
+	off(solo, "c-web")
+	if w := web(solo); w.Packs == nil || len(w.Packs) != 0 {
+		t.Fatalf("the pack switched off on the web: %+v", w)
+	}
+
+	// The switches can't be read: nothing on the web, whatever the plan.
+	for _, r := range []*creditsRig{newCreditsRigOn(t, trial), newCreditsRig(t)} {
+		r.tiersOn = true
+		r.switches = &switches.Reader{Store: switches.Failing{Err: errors.New("down")}}
+		if w := web(r); w.Solo || w.Tiers || len(w.Packs) != 0 {
+			t.Fatalf("switches unreadable: %+v", w)
 		}
 	}
 }

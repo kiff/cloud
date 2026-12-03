@@ -84,15 +84,6 @@ func WithDraftLogger(l *slog.Logger) DraftOption {
 	}
 }
 
-// WithDraftMaxBytes overrides the per-request YAML body cap.
-func WithDraftMaxBytes(n int64) DraftOption {
-	return func(h *DraftHandler) {
-		if n > 0 {
-			h.maxYAMLBytes = n
-		}
-	}
-}
-
 // WithDraftControlStore wires the control store so activations
 // create a control record automatically.
 func WithDraftControlStore(s domain.ControlStore) DraftOption {

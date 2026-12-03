@@ -62,6 +62,14 @@ type Processor struct {
 	// a pack's payment is recorded for reconciliation only.
 	packs   packs.Ledger
 	catalog packs.Catalog
+	// credits records the packs of credits paid for on the web. Nil: such a
+	// payment is recorded for reconciliation only.
+	credits packs.CreditLedger
+	// packPrices are the packs' prices pinned at boot, and lines reads the
+	// prices a checkout sold: a pack of credits is granted only when its
+	// session sold exactly its pinned price. Either nil: none is granted.
+	packPrices PackPrices
+	lines      CheckoutLineReader
 	// requests and alerts tell a member their request was approved when
 	// a pack bought for it is recorded. Nil: nobody is told.
 	requests packs.Requests
@@ -159,6 +167,28 @@ type TaskOverageDropper interface {
 // its tasks from catalog, and a refund take it back.
 func (p *Processor) WithPacks(ledger packs.Ledger, catalog packs.Catalog) *Processor {
 	p.packs, p.catalog = ledger, catalog
+	return p
+}
+
+// WithCredits makes a completed payment for a pack of credits record it in
+// ledger, with its credits from the catalog, and a refund or a lost dispute
+// take back what it has left, as the app stores' do.
+func (p *Processor) WithCredits(ledger packs.CreditLedger) *Processor {
+	p.credits = ledger
+	return p
+}
+
+// CheckoutLineReader reads the price IDs a checkout session sold; *Stripe is
+// one.
+type CheckoutLineReader interface {
+	CheckoutLines(ctx context.Context, sessionID string) ([]string, error)
+}
+
+// WithPackPrices grants a pack of credits bought on the web only when its
+// checkout sold exactly the pack's price pinned at boot (prices), at the
+// table's amount and currency, as lines reads it.
+func (p *Processor) WithPackPrices(prices PackPrices, lines CheckoutLineReader) *Processor {
+	p.packPrices, p.lines = prices, lines
 	return p
 }
 
@@ -608,6 +638,20 @@ func (p *Processor) syncSubscription(ctx context.Context, e Event, res Result, i
 			// price alone. Plus or Max is granted while the tiers are sold, or
 			// to an account already billed at it (its renewal), as the stores'.
 			tier := tenant.TierSolo
+			if _, _, ok := sub.TierItem(); !ok {
+				// Solo itself, pinned as the tiers are: a new Solo on the web is
+				// granted only for the price KIFF resolved for its lookup key. An
+				// account Stripe already bills at Solo renews as before.
+				_, _, item := sub.Plan()
+				pinned, known := p.tierPrices[item.Price.ID]
+				renews := tenant.PlanFor(t).Canonical == tenant.PlanSolo && tenant.BillingSourceOf(t) == tenant.BillingStripe && tenant.SoloTierOf(t) == tenant.TierSolo
+				if (!known || pinned != tenant.TierSolo || p.modeUnknown) && !renews {
+					p.logger.WarnContext(ctx, "billing: solo on a price that isn't pinned, or with the stripe mode unknown; refused, recorded for reconciliation",
+						slog.String("event", e.ID), slog.String("tenant", tenantID), slog.String("price", item.Price.ID))
+					res.Unmapped = true
+					return res, nil
+				}
+			}
 			if item, named, ok := sub.TierItem(); ok {
 				pinned, known := p.tierPrices[item.Price.ID]
 				if !known || pinned != named || p.modeUnknown {
@@ -694,10 +738,11 @@ func (p *Processor) packPaid(ctx context.Context, e Event, res Result) (Result, 
 		res.Unmapped = true
 		return res, nil
 	}
-	if pack.Credits > 0 {
-		// Packs of credits are sold in the app stores only: kiff.dev's
-		// checkout refuses them, so one paid here is support's.
-		p.logger.WarnContext(ctx, "billing: a pack of credits paid through Stripe; recorded for reconciliation",
+	if pack.Credits > 0 && (p.credits == nil || pack.StripePrice == "") {
+		// A pack of credits is granted on the web only with the credit ledger,
+		// and only one kiff.dev sells (its Stripe price in the catalog): any
+		// other one paid here is support's.
+		p.logger.WarnContext(ctx, "billing: a pack of credits paid through Stripe that KIFF doesn't sell or can't record; recorded for reconciliation",
 			slog.String("event", e.ID), slog.String("tenant", tenantID), slog.String("pack", packID))
 		res.Unmapped = true
 		return res, nil
@@ -722,6 +767,35 @@ func (p *Processor) packPaid(ctx context.Context, e Event, res Result) (Result, 
 	if obj.Created > 0 {
 		at = time.Unix(obj.Created, 0).UTC()
 	}
+	if pack.Credits > 0 {
+		// Only the pack's pinned price, at the table's amount and currency, VAT
+		// included: a session on any other price (a moved lookup key, a price
+		// made by hand, a discount) grants nothing and is support's.
+		why, err := p.paidAsPinned(ctx, obj, pack)
+		if err != nil {
+			return res, err
+		}
+		if why != "" {
+			p.logger.WarnContext(ctx, "billing: a pack of credits not paid at its pinned price; recorded for reconciliation",
+				slog.String("event", e.ID), slog.String("tenant", tenantID), slog.String("pack", pack.ID), slog.String("why", why))
+			res.Unmapped = true
+			return res, nil
+		}
+		// A pack's credits come from the pack table, never from the event, and
+		// the payment is its transaction: recorded once.
+		c, created, err := p.credits.RecordCredits(ctx, packs.CreditGrant{TenantID: tenantID, Pack: pack.ID, Credits: pack.Credits, Kind: packs.KindBought,
+			Source: packs.SourceStripe, SourceTxn: txn, RequestID: obj.Metadata[MetaRequest], AnsweredBy: obj.Metadata[MetaAnsweredBy], At: at})
+		if err != nil {
+			return res, err
+		}
+		res.TenantID, res.Action, res.Duplicate = tenantID, "pack", !created
+		if created {
+			packs.TellApproved(ctx, p.requests, p.alerts, tenantID, obj.Metadata[MetaRequest], c.ID, p.now().UTC())
+		}
+		p.logger.InfoContext(ctx, "billing: pack of credits recorded", slog.String("event", e.ID), slog.String("tenant", tenantID),
+			slog.String("pack", pack.ID), slog.String("entry", c.ID), slog.Int64("credits", pack.Credits), slog.Bool("created", created))
+		return res, nil
+	}
 	entry, created, err := p.packs.Record(ctx, packs.Grant{TenantID: tenantID, Pack: pack.ID, Tasks: pack.Tasks, Kind: packs.KindBought,
 		Source: packs.SourceStripe, SourceTxn: txn, RequestID: obj.Metadata[MetaRequest], AnsweredBy: obj.Metadata[MetaAnsweredBy], At: at})
 	if err != nil {
@@ -736,6 +810,27 @@ func (p *Processor) packPaid(ctx context.Context, e Event, res Result) (Result, 
 	p.logger.InfoContext(ctx, "billing: pack recorded", slog.String("event", e.ID), slog.String("tenant", tenantID),
 		slog.String("pack", pack.ID), slog.String("entry", entry.ID), slog.Bool("created", created))
 	return res, nil
+}
+
+// paidAsPinned says why a pack's session didn't sell exactly its pinned price
+// at the table's amount and currency, or "" when it did. A line that can't be
+// read is an error: the event is tried again.
+func (p *Processor) paidAsPinned(ctx context.Context, obj EventObject, pack packs.Pack) (string, error) {
+	id, ok := p.packPrices.IDFor(pack.ID)
+	switch {
+	case !ok || p.lines == nil:
+		return "no pinned price", nil
+	case obj.AmountTotal != int64(pack.Amount) || !strings.EqualFold(obj.Currency, pack.Currency):
+		return fmt.Sprintf("charged %d %s, not %d %s", obj.AmountTotal, obj.Currency, pack.Amount, pack.Currency), nil
+	}
+	sold, err := p.lines.CheckoutLines(ctx, obj.ID)
+	if err != nil {
+		return "", fmt.Errorf("billing: read a pack's checkout lines: %w", err)
+	}
+	if len(sold) != 1 || sold[0] != id {
+		return fmt.Sprintf("sold %v, not %s", sold, id), nil
+	}
+	return "", nil
 }
 
 // planRefunded is a refund of a plan's invoice. All of it refunded, on an
@@ -806,7 +901,7 @@ func (p *Processor) tierTakenBack(ctx context.Context, e Event, res Result, cust
 	return res, nil
 }
 
-// packRefunded takes back the tasks of a pack whose payment was refunded
+// packRefunded takes back the tasks or credits of a pack whose payment was refunded
 // in full. A partial refund leaves the pack: support decides.
 func (p *Processor) packRefunded(ctx context.Context, e Event, res Result) (Result, error) {
 	obj := e.Data.Object
@@ -815,6 +910,23 @@ func (p *Processor) packRefunded(ctx context.Context, e Event, res Result) (Resu
 		return res, nil
 	}
 	if !obj.Refunded {
+		// Part refunded: a pack of credits gives back that share of its
+		// credits, by what has been refunded of the charge in all (so a
+		// redelivered or later partial refund takes no more than its share),
+		// never more than it has left. A pack of tasks is kept: support decides.
+		if p.credits != nil && obj.Amount > 0 && obj.AmountRefunded > 0 {
+			c, found, err := p.credits.TakeBackShare(ctx, packs.SourceStripe, obj.PaymentIntent, obj.AmountRefunded, obj.Amount, p.now())
+			if err != nil {
+				return res, err
+			}
+			if found {
+				res.TenantID, res.Action = c.TenantID, "pack partly refunded"
+				p.logger.InfoContext(ctx, "billing: pack of credits partly refunded; its share taken back", slog.String("event", e.ID),
+					slog.String("tenant", c.TenantID), slog.String("entry", c.ID), slog.Int64("refunded_cents", obj.AmountRefunded),
+					slog.Int64("paid_cents", obj.Amount), slog.Int64("taken_back", c.TakenBack), slog.Int64("credits_left", c.CreditsLeft))
+				return res, nil
+			}
+		}
 		p.logger.InfoContext(ctx, "billing: partial refund; any pack is kept", slog.String("event", e.ID), slog.String("payment", obj.PaymentIntent))
 		res.Ignored = true
 		return res, nil
@@ -841,6 +953,22 @@ func (p *Processor) packDisputeClosed(ctx context.Context, e Event, res Result) 
 // arrives as one, so its kept take-back changes nothing.
 func (p *Processor) takeBack(ctx context.Context, e Event, res Result, action string) (Result, error) {
 	payment := e.Data.Object.PaymentIntent
+	// A refund or dispute names the payment, not its pack, so both ledgers are
+	// asked: the one that has it takes it back, and each keeps the take-back
+	// until its payment arrives. A payment is one pack's, so the other's kept
+	// take-back never applies.
+	if p.credits != nil {
+		c, found, err := p.credits.RevokeCredits(ctx, packs.SourceStripe, payment, p.now())
+		if err != nil {
+			return res, err
+		}
+		if found {
+			res.TenantID, res.Action = c.TenantID, action
+			p.logger.InfoContext(ctx, "billing: "+action+" (credits)", slog.String("event", e.ID), slog.String("tenant", c.TenantID),
+				slog.String("entry", c.ID), slog.Int64("credits", c.Credits), slog.Int64("taken_back", c.TakenBack))
+			return res, nil
+		}
+	}
 	entry, found, err := p.packs.Revoke(ctx, packs.SourceStripe, payment, p.now())
 	if err != nil {
 		return res, err

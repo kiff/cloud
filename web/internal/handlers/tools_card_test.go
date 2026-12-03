@@ -56,7 +56,7 @@ func toolCardRig(t *testing.T, api *cardAPI) (http.Handler, *http.Cookie) {
 	t.Cleanup(apiSrv.Close)
 	gwSrv := httptest.NewServer(http.HandlerFunc((&toolsGateway{}).serve))
 	t.Cleanup(gwSrv.Close)
-	client, err := apiclient.NewSessionAware(apiSrv.URL, 0)
+	client, err := apiclient.NewSessionAwareWithTransport(apiSrv.URL, 0, apiSrv.Client().Transport)
 	if err != nil {
 		t.Fatal(err)
 	}

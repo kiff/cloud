@@ -52,7 +52,7 @@ func (f *deviceAPI) client(t *testing.T) *apiclient.Client {
 		}
 	}))
 	t.Cleanup(srv.Close)
-	c, err := apiclient.NewSessionAware(srv.URL, 0)
+	c, err := apiclient.NewSessionAwareWithTransport(srv.URL, 0, srv.Client().Transport)
 	if err != nil {
 		t.Fatal(err)
 	}

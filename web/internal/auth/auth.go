@@ -27,7 +27,6 @@ import (
 	"errors"
 	"net/http"
 	"strings"
-	"time"
 )
 
 // Provider is the contract the sign-in handlers depend on.
@@ -94,11 +93,3 @@ var (
 	ErrInvalidCredentials = errors.New("auth: invalid credentials")
 	ErrProviderNotWired   = errors.New("auth: provider not yet wired")
 )
-
-// ttlForRole picks the session lifetime by the provider. Stub
-// sessions are short (24h) so a forgotten dev-mode cookie does
-// not stick around indefinitely. Clerk follow-up will respect
-// the Clerk session's own expiry.
-//
-// Currently unused — kept for the Clerk slice to wire in.
-func ttlForRole(_ ProviderName) time.Duration { return 24 * time.Hour }

@@ -107,10 +107,6 @@ const proofPackDisclaimer = "This proof pack evidences what KIFF authorized for 
 // "more than this many decisions for this action in this window."
 const proofPackDecisionCap = proposals.MaxLimit
 
-// proofPackReceiptCap bounds receipt samples; generous because
-// receipts are the primary signed evidence.
-const proofPackReceiptCap = 10000
-
 type proofPack struct {
 	SchemaVersion string                 `json:"schema_version"`
 	GeneratedAt   time.Time              `json:"generated_at"`

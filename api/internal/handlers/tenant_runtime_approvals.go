@@ -105,15 +105,6 @@ func isApprovalReviewSuffix(p string) bool {
 	return strings.HasSuffix(p, "/grant") || strings.HasSuffix(p, "/deny")
 }
 
-// isApprovalReadPath reports whether a framework request reads approvals for
-// an entity. Approval records do not yet carry domain_id, so a domain-bound
-// credential cannot be safely served this route until the store is dimensioned.
-func isApprovalReadPath(r *http.Request) bool {
-	return r.Method == http.MethodGet &&
-		strings.HasPrefix(r.URL.Path, "/entities/") &&
-		strings.HasSuffix(r.URL.Path, "/approvals")
-}
-
 // approvalIDFromReviewPath extracts the approval id from a path
 // like "/approvals/abc-123/grant". Returns the empty string when
 // the shape doesn't match (caller already filtered with

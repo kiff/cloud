@@ -50,7 +50,7 @@ func newAppAPI(t *testing.T, status int, body string) (*appAPI, *apiclient.Clien
 		_, _ = w.Write([]byte(a.body))
 	}))
 	t.Cleanup(srv.Close)
-	c, err := apiclient.NewSessionAware(srv.URL, 0)
+	c, err := apiclient.NewSessionAwareWithTransport(srv.URL, 0, srv.Client().Transport)
 	if err != nil {
 		t.Fatal(err)
 	}

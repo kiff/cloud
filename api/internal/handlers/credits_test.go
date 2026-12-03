@@ -3,6 +3,7 @@ package handlers
 import (
 	"context"
 	"encoding/json"
+	"github.com/kiff/cloud/api/internal/billing"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -14,6 +15,7 @@ import (
 	"github.com/kiff/cloud/api/internal/membership"
 	"github.com/kiff/cloud/api/internal/meter"
 	"github.com/kiff/cloud/api/internal/packs"
+	"github.com/kiff/cloud/api/internal/switches"
 	"github.com/kiff/cloud/api/internal/tenant"
 )
 
@@ -92,6 +94,12 @@ type creditsRig struct {
 	mux     *http.ServeMux
 	id      string
 	now     time.Time
+	// unsold are the sold.<item>.web switches that are off; every other
+	// one reads on. switches, when set, reads them instead.
+	unsold   map[string]bool
+	switches *switches.Reader
+	// tiersOn is the solo_tiers switch; off unless a test turns it on.
+	tiersOn bool
 }
 
 // newCreditsRig is an account on Solo.
@@ -103,7 +111,7 @@ func newCreditsRig(t *testing.T) *creditsRig {
 func newCreditsRigOn(t *testing.T, meta map[string]any) *creditsRig {
 	t.Helper()
 	r := &creditsRig{t: t, ledger: &fakeLedger{tafs: []string{"agt-refunds"}}, tenants: tenant.NewMemoryStore(), packs: packs.NewMemory(),
-		alerts: &alertsSeen{}, mux: http.NewServeMux(), id: tenant.NewID(), now: time.Date(2026, 11, 7, 12, 0, 0, 0, time.UTC)}
+		alerts: &alertsSeen{}, mux: http.NewServeMux(), id: tenant.NewID(), now: time.Date(2026, 11, 7, 12, 0, 0, 0, time.UTC), unsold: map[string]bool{}}
 	if err := r.tenants.Create(context.Background(), tenant.Tenant{ID: r.id, Slug: "acme", Status: tenant.StatusActive, Metadata: meta}); err != nil {
 		t.Fatal(err)
 	}
@@ -112,12 +120,22 @@ func newCreditsRigOn(t *testing.T, meta map[string]any) *creditsRig {
 		t.Fatal(err)
 	}
 	catalog, err := packs.ParseCatalog([]byte(`{"solo": {"apple_product": "bot.tafs.solo.monthly"}, "packs": [
-		{"id": "c-small", "name": "Small", "credits": 100, "apple_product": "bot.tafs.c.small"}]}`))
+		{"id": "c-small", "name": "Small", "credits": 100, "apple_product": "bot.tafs.c.small"},
+		{"id": "c-web", "name": "Web", "credits": 300, "stripe_price": "kiff_c_web", "apple_product": "bot.tafs.c.web"}]}`))
 	if err != nil {
 		t.Fatal(err)
 	}
 	NewCreditsHandler(r.tenants, r.ledger, slog.Default()).WithClock(func() time.Time { return r.now }).WithAgentNames(names).
-		WithCreditPacks(r.packs).WithCatalog(catalog).WithRequests(r.packs, r.alerts).Register(r.mux)
+		WithCreditPacks(r.packs).WithCatalog(catalog).WithRequests(r.packs, r.alerts).
+		WithWebPrices(billing.TierPrices{"price_solo": tenant.TierSolo, "price_plus": tenant.TierPlus, "price_max": tenant.TierMax},
+			billing.PackPrices{"price_c_web": "c-web"}).
+		WithTiers(func(context.Context) bool { return r.tiersOn }).
+		WithSold(func(ctx context.Context, name string) bool {
+			if r.switches != nil {
+				return r.switches.On(ctx, name)
+			}
+			return !r.unsold[name]
+		}).Register(r.mux)
 	return r
 }
 

@@ -15,6 +15,7 @@ templ SupportPL() {
 			@supportWritePL()
 			@supportStatusPL()
 			@supportTafsPL()
+			@supportRefundsPL()
 			@supportDataPL()
 			@supportSecurityPL()
 			if computerAppReleased() {
@@ -29,7 +30,7 @@ templ supportHeadPL() {
 		<p class="legal-badge">Wsparcie</p>
 		<h1>Wsparcie</h1>
 		<p class="legal-meta">
-			<strong>Ostatnia aktualizacja:</strong> 13 listopada 2026.
+			<strong>Ostatnia aktualizacja:</strong> 2 grudnia 2026.
 		</p>
 		<p class="legal-disclaimer">
 			Dla KIFF i dla tafs, aplikacji KIFF na iPhone, iPad i Androida.
@@ -77,9 +78,33 @@ templ supportTafsPL() {
 	</section>
 }
 
+templ supportRefundsPL() {
+	<section id="refunds">
+		<h2>4. Zwroty</h2>
+		<p>To, kto zwraca pieniądze za zakup, zależy od tego, gdzie go dokonano:</p>
+		<ul>
+			<li>
+				<strong>W aplikacji, przez App Store</strong> (iPhone, iPad, Mac):
+				zwrotu dokonuje Apple. Poproś o niego na <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>.
+				Sami nie możemy zwrócić pieniędzy za zakup w App Store.
+			</li>
+			<li>
+				<strong>W aplikacji, przez Google Play</strong> (Android):
+				poproś o zwrot na <a href="https://support.google.com/googleplay/answer/2479637">stronie zwrotów Google Play</a> albo napisz do nas z adresu e-mail swojego konta, a przyjrzymy się temu razem z Tobą.
+			</li>
+			<li>
+				<strong>Na kiff.dev:</strong> za plan zwracamy pieniądze tak, jak mówią <a href="/pl/terms#fees">Warunki</a>.
+				Za pakiet kredytów zwracamy pieniądze w ciągu 14 dni od zakupu, za kredyty, które
+				nie zostały jeszcze wykorzystane; za wykorzystane kredyty zwrotu nie ma. <a href="#write">Napisz do nas</a> z
+				adresu e-mail swojego konta.
+			</li>
+		</ul>
+	</section>
+}
+
 templ supportDataPL() {
 	<section id="data">
-		<h2>4. Twoje dane</h2>
+		<h2>5. Twoje dane</h2>
 		<p>
 			Aby zobaczyć, wyeksportować lub usunąć swoje dane albo konto
 			założone w witrynie, napisz na
@@ -90,7 +115,7 @@ templ supportDataPL() {
 
 templ supportSecurityPL() {
 	<section id="security">
-		<h2>5. Bezpieczeństwo i sprawy prawne</h2>
+		<h2>6. Bezpieczeństwo i sprawy prawne</h2>
 		<p>
 			Problemy z bezpieczeństwem: <a href="mailto:security@kiff.dev">security@kiff.dev</a>.
 			Zawiadomienia prawne: <a href="mailto:legal@kiff.dev">legal@kiff.dev</a>.
@@ -100,7 +125,7 @@ templ supportSecurityPL() {
 
 templ supportComputerPL() {
 	<section id="computer">
-		<h2>6. Dodaj komputer za pomocą telefonu</h2>
+		<h2>7. Dodaj komputer za pomocą telefonu</h2>
 		<ol>
 			<li>Na komputerze otwórz tafs i wybierz <em>Dodaj ten komputer za pomocą telefonu</em>. Pojawi się kod do zeskanowania.</li>
 			<li>Na telefonie, którego już używasz z tafs, otwórz <em>Konto</em> → <em>Urządzenia</em> → <em>Dodaj urządzenie</em> i zeskanuj ten kod.</li>

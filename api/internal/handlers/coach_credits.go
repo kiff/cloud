@@ -28,6 +28,11 @@ const (
 // permit KIFF issued for any other tool is refused here.
 const CoachEstimateTool = "taf_estimate"
 
+// CoachOfferingTool is the one Coach tool whose permit reads what's on
+// sale (POST /v1/coach/offering): a permit KIFF issued for any other tool
+// is refused there, and this one is refused here.
+const CoachOfferingTool = "taf_offering"
+
 // CoachCredits serves POST /v1/coach/credits {permit, agent}: one agent's
 // runs that ended in the last 30 days, newest first, at most 500, in
 // credits, for Coach's estimate of what a taf will likely use. Coach's

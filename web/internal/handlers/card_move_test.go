@@ -34,7 +34,7 @@ func TestMoveCardPostsToTheAPI(t *testing.T) {
 	})
 	apiSrv := httptest.NewServer(apiMux)
 	t.Cleanup(apiSrv.Close)
-	api, err := apiclient.NewSessionAware(apiSrv.URL, 0)
+	api, err := apiclient.NewSessionAwareWithTransport(apiSrv.URL, 0, apiSrv.Client().Transport)
 	if err != nil {
 		t.Fatal(err)
 	}

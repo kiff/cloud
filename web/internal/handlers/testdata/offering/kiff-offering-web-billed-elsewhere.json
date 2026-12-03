@@ -1,0 +1,146 @@
+{
+  "about": "GET /v1/offering?channel=web (KIFF; by hand, as data): what kiff.dev shows an account whose Solo plan Google Play bills, in English. The plans are listed, the current one marked, but none carries buy or change: the plan is changed where it's billed, and words.billed_elsewhere says where, in place of the plans' buttons. Packs stay on sale here. price is as in kiff-offering-web.json. featured is true on the one plan a plan screen opens on (outlined on the iPad and the desktop): Solo Plus while it's listed here, and no plan when it isn't, so the screen opens on the first plan listed. billed_by is who bills the account's plan (stripe, apple, google or contract), absent with no plan. A plan the account isn't on carries change and change_note in a store channel that bills the plan: on the App Store and Google Play a Choose buys the other product in the same subscription group from inside the app, so the button stays Choose; google_replacement goes with change in the google channel (the replacement mode the app passes to Play). In a channel that doesn't bill the account's plan, no plan carries change, and words.billed_elsewhere is drawn in place of the plans' buttons; packs stay on sale. manage_url is the store's subscriptions page when this channel's store bills the plan, absent otherwise (on the web, the apps open POST /v1/me/billing-portal as today). Every file shows the shape as if each item were on sale in its channel; KIFF's sold switches decide what's listed. buy is true on an item this account can buy in this channel now, and absent on one it can't (the current plan; any plan in a channel that doesn't bill the account's plan; another plan while kiff.dev bills one, since the billing portal doesn't switch plans): a card without buy draws no Buy. words carries only lines that depend on the account or the channel; the view's fixed labels (a month, VAT included; per 1,000; What you get; Current plan; the Buy template; Compare plans) are the apps' own words. country is the buyer's country the words were decided for (ISO 3166-1 alpha-2, as the app sent it from its store's storefront or billing country, for display only), absent when none was sent. words.per_month follows each plan's price: \"a month, VAT included\" where that channel's price includes VAT in that country (the web always; the App Store and Google Play everywhere but where tax is added at checkout, as in the United States and Canada), and \"a month\" where it doesn't or the country isn't known, so it never says a tax is included on a guess. who_key and badge_key are the keys of those lines in KIFF's catalog (plans.who_*, plans.badge_*): ids for tests, since who and badge come in the reader's language.",
+  "answer": {
+    "channel": "web",
+    "store": "web",
+    "country": "FR",
+    "billed_by": "google",
+    "items": [
+      {
+        "id": "solo",
+        "kind": "plan",
+        "name": "Solo",
+        "who": "For one person getting started: a few tafs that run now and then.",
+        "who_key": "plans.who_solo",
+        "credits": 500,
+        "line": "500 credits a month",
+        "bar_pct": 4,
+        "included": [
+          "500 credits a month for your tafs' runs",
+          "Coach, to set up about 4 new jobs a month",
+          "A run that fails on our side, and a trial of a new version, use no credits",
+          "Packs of credits on top, when a month runs out"
+        ],
+        "product": "kiff_solo_monthly",
+        "price": {
+          "cents": 1249,
+          "currency": "EUR",
+          "text": "€12.49",
+          "per_thousand": "€24.98",
+          "vat": "included"
+        },
+        "current": true
+      },
+      {
+        "id": "solo_plus",
+        "kind": "plan",
+        "name": "Solo Plus",
+        "who": "For one person whose tafs run every day.",
+        "who_key": "plans.who_solo_plus",
+        "credits": 3000,
+        "line": "3,000 credits a month",
+        "bar_pct": 25,
+        "included": [
+          "3,000 credits a month for your tafs' runs",
+          "Coach, to set up about 4 new jobs a month",
+          "A run that fails on our side, and a trial of a new version, use no credits",
+          "Packs of credits on top, when a month runs out"
+        ],
+        "product": "kiff_solo_plus_monthly",
+        "price": {
+          "cents": 4900,
+          "currency": "EUR",
+          "text": "€49",
+          "per_thousand": "€16.33",
+          "vat": "included"
+        },
+        "current": false,
+        "badge": "New",
+        "badge_key": "plans.badge_new",
+        "featured": true
+      },
+      {
+        "id": "solo_max",
+        "kind": "plan",
+        "name": "Solo Max",
+        "who": "For one person with many tafs that run all day.",
+        "who_key": "plans.who_solo_max",
+        "credits": 12000,
+        "line": "12,000 credits a month",
+        "bar_pct": 100,
+        "included": [
+          "12,000 credits a month for your tafs' runs",
+          "Coach, to set up about 4 new jobs a month",
+          "A run that fails on our side, and a trial of a new version, use no credits",
+          "Packs of credits on top, when a month runs out"
+        ],
+        "product": "kiff_solo_max_monthly",
+        "price": {
+          "cents": 14900,
+          "currency": "EUR",
+          "text": "€149",
+          "per_thousand": "€12.42",
+          "vat": "included"
+        },
+        "current": false,
+        "badge": "Best value",
+        "badge_key": "plans.badge_best_value"
+      },
+      {
+        "id": "credits-500",
+        "kind": "pack",
+        "name": "500 credits",
+        "credits": 500,
+        "line": "500 credits",
+        "product": "kiff_credits_500",
+        "price": {
+          "cents": 1149,
+          "currency": "EUR",
+          "text": "€11.49",
+          "per_thousand": "€22.98",
+          "vat": "included"
+        },
+        "buy": true
+      },
+      {
+        "id": "credits-1500",
+        "kind": "pack",
+        "name": "1,500 credits",
+        "credits": 1500,
+        "line": "1,500 credits",
+        "product": "kiff_credits_1500",
+        "price": {
+          "cents": 2999,
+          "currency": "EUR",
+          "text": "€29.99",
+          "per_thousand": "€19.99",
+          "vat": "included"
+        },
+        "buy": true
+      },
+      {
+        "id": "credits-5000",
+        "kind": "pack",
+        "name": "5,000 credits",
+        "credits": 5000,
+        "line": "5,000 credits",
+        "product": "kiff_credits_5000",
+        "price": {
+          "cents": 8499,
+          "currency": "EUR",
+          "text": "€84.99",
+          "per_thousand": "€17.00",
+          "vat": "included"
+        },
+        "buy": true
+      }
+    ],
+    "words": {
+      "renews": "Renews monthly until you cancel in kiff.dev's billing portal. Unused credits don't roll over; packs never expire.",
+      "packs_title": "Packs of credits",
+      "packs_sub": "For when a month runs out, on any Solo plan. Packs never expire.",
+      "billed_elsewhere": "Your plan is billed by Google Play. Change it in the tafs app on Android.",
+      "per_month": "a month, VAT included"
+    }
+  }
+}

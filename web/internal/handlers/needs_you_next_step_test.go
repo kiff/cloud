@@ -30,7 +30,7 @@ func postNeedsYouForm(t *testing.T, api http.Handler, path string, form url.Valu
 	t.Helper()
 	apiSrv := httptest.NewServer(api)
 	t.Cleanup(apiSrv.Close)
-	client, err := apiclient.NewSessionAware(apiSrv.URL, 0)
+	client, err := apiclient.NewSessionAwareWithTransport(apiSrv.URL, 0, apiSrv.Client().Transport)
 	if err != nil {
 		t.Fatal(err)
 	}

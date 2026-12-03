@@ -36,7 +36,7 @@ func deviceApproveAPI(t *testing.T, status int, body string) *apiclient.Client {
 		}
 	}))
 	t.Cleanup(srv.Close)
-	c, err := apiclient.NewSessionAware(srv.URL, 0)
+	c, err := apiclient.NewSessionAwareWithTransport(srv.URL, 0, srv.Client().Transport)
 	if err != nil {
 		t.Fatalf("NewSessionAware: %v", err)
 	}
@@ -166,7 +166,7 @@ func TestDeviceApprove_SignsInAgainBeforeOfferingApprove(t *testing.T) {
 		http.NotFound(w, r)
 	}))
 	t.Cleanup(srv.Close)
-	api, err := apiclient.NewSessionAware(srv.URL, 0)
+	api, err := apiclient.NewSessionAwareWithTransport(srv.URL, 0, srv.Client().Transport)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -224,7 +224,7 @@ func TestDeviceApprove_AnApprovedCodeSaysSo(t *testing.T) {
 		}
 	}))
 	t.Cleanup(srv.Close)
-	api, _ := apiclient.NewSessionAware(srv.URL, 0)
+	api, _ := apiclient.NewSessionAwareWithTransport(srv.URL, 0, srv.Client().Transport)
 	mux := http.NewServeMux()
 	NewDeviceApproveHandler(api, nil, nil, nil).Register(mux)
 
@@ -284,7 +284,7 @@ func newPhoneAPI(t *testing.T) (*phoneAPI, *apiclient.Client) {
 		}
 	}))
 	t.Cleanup(srv.Close)
-	api, _ := apiclient.NewSessionAware(srv.URL, 0)
+	api, _ := apiclient.NewSessionAwareWithTransport(srv.URL, 0, srv.Client().Transport)
 	return f, api
 }
 

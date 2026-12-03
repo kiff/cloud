@@ -230,10 +230,6 @@ const (
 	// card (states + events + transitions, all rendered as one
 	// composite block per the mockup).
 	blockIDStateMachine = "state-machine"
-
-	// blockIDAudit and blockIDPolicy are the singletons.
-	blockIDAudit  = "audit"
-	blockIDPolicy = "policy"
 )
 
 // blockIDAction returns the per-action block id. Stable across

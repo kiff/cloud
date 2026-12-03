@@ -20,6 +20,7 @@ templ Support() {
 			@supportWrite()
 			@supportStatus()
 			@supportTafs()
+			@supportRefunds()
 			@supportData()
 			@supportSecurity()
 			if computerAppReleased() {
@@ -34,7 +35,7 @@ templ supportHead() {
 		<p class="legal-badge">Support</p>
 		<h1>Support</h1>
 		<p class="legal-meta">
-			<strong>Last updated:</strong> 13 November 2026.
+			<strong>Last updated:</strong> 2 December 2026.
 		</p>
 		<p class="legal-disclaimer">
 			For KIFF and for tafs, KIFF's app for iPhone, iPad and Android. Both are
@@ -80,9 +81,36 @@ templ supportTafs() {
 	</section>
 }
 
+// supportRefunds says who refunds what, by where it was bought: a store's
+// purchase only that store can refund; kiff.dev's as the Terms say, and a pack
+// of credits bought there within 14 days, for the credits not yet used.
+templ supportRefunds() {
+	<section id="refunds">
+		<h2>4. Refunds</h2>
+		<p>Who refunds a purchase depends on where you made it:</p>
+		<ul>
+			<li>
+				<strong>In the app, through the App Store</strong> (iPhone, iPad, Mac):
+				Apple refunds it. Ask at <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>.
+				We can't refund an App Store purchase ourselves.
+			</li>
+			<li>
+				<strong>In the app, through Google Play</strong> (Android):
+				Ask on <a href="https://support.google.com/googleplay/answer/2479637">Google Play's refund page</a>, or write to us from your account's email and we'll look at it with you.
+			</li>
+			<li>
+				<strong>On kiff.dev:</strong> a plan is refunded as the <a href="/terms#fees">Terms</a> say.
+				A pack of credits is refunded within 14 days of the purchase, for the credits you
+				haven't used; credits already used aren't refunded. <a href="#write">Write to us</a> from
+				your account's email.
+			</li>
+		</ul>
+	</section>
+}
+
 templ supportData() {
 	<section id="data">
-		<h2>4. Your data</h2>
+		<h2>5. Your data</h2>
 		<p>
 			To see, export or delete your data, or an account made on the web,
 			write to <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>.
@@ -92,7 +120,7 @@ templ supportData() {
 
 templ supportSecurity() {
 	<section id="security">
-		<h2>5. Security and legal</h2>
+		<h2>6. Security and legal</h2>
 		<p>
 			Security issues: <a href="mailto:security@kiff.dev">security@kiff.dev</a>.
 			Legal notices: <a href="mailto:legal@kiff.dev">legal@kiff.dev</a>.
@@ -106,7 +134,7 @@ templ supportSecurity() {
 // step with the apps' pairing screens.
 templ supportComputer() {
 	<section id="computer">
-		<h2>6. Add a computer with your phone</h2>
+		<h2>7. Add a computer with your phone</h2>
 		<ol>
 			<li>On the computer, open tafs and choose <em>Add this computer with your phone</em>. It shows a code to scan.</li>
 			<li>On the phone you already use with tafs, open <em>Account</em> → <em>Devices</em> → <em>Add a device</em>, and scan that code.</li>

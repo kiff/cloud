@@ -188,13 +188,6 @@ func happenedWhy(c tooloutcome.Unproven, lang string) string {
 	return in.WhyRefused(c.Vendor, c.HasStatusRead)
 }
 
-func capitalize(s string) string {
-	if s == "" {
-		return s
-	}
-	return strings.ToUpper(s[:1]) + s[1:]
-}
-
 // callWords is the call's facts in one line, in lang, for Coach's task:
 // the action at the vendor, the amount, the counterparty, the taf, when.
 func callWords(c happenedCall, lang string) string {

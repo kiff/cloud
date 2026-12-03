@@ -4,7 +4,6 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
-	"sync"
 	"testing"
 	"time"
 
@@ -58,7 +57,7 @@ func TestDashboardReceipt_ServedViaSession(t *testing.T) {
 	apiSrv := httptest.NewServer(apiMux)
 	t.Cleanup(apiSrv.Close)
 
-	apiClient, err := apiclient.NewSessionAware(apiSrv.URL, 0)
+	apiClient, err := apiclient.NewSessionAwareWithTransport(apiSrv.URL, 0, apiSrv.Client().Transport)
 	if err != nil {
 		t.Fatalf("NewSessionAware: %v", err)
 	}
@@ -107,7 +106,7 @@ func TestDashboardReceipt_NotFoundViaSession(t *testing.T) {
 	apiSrv := httptest.NewServer(apiMux)
 	t.Cleanup(apiSrv.Close)
 
-	apiClient, _ := apiclient.NewSessionAware(apiSrv.URL, 0)
+	apiClient, _ := apiclient.NewSessionAwareWithTransport(apiSrv.URL, 0, apiSrv.Client().Transport)
 	mgr := newTestSessionManager(t)
 	dashMux := http.NewServeMux()
 	handlers.NewDashboardHandler(apiClient, mgr, nil, nil).Register(dashMux)
@@ -121,32 +120,4 @@ func TestDashboardReceipt_NotFoundViaSession(t *testing.T) {
 	if rec.Code != http.StatusNotFound {
 		t.Fatalf("status = %d, want 404", rec.Code)
 	}
-}
-
-// eventFakeAPI records the order of api calls so the test can
-// assert the template is applied before the event is ingested.
-type eventFakeAPI struct {
-	mu    sync.Mutex
-	calls []string
-}
-
-func (f *eventFakeAPI) start(t *testing.T) *httptest.Server {
-	t.Helper()
-	mux := http.NewServeMux()
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		f.mu.Lock()
-		f.calls = append(f.calls, r.Method+" "+r.URL.Path)
-		f.mu.Unlock()
-		mux.ServeHTTP(w, r)
-	}))
-	mux.HandleFunc("POST /v1/me/domain/template", func(w http.ResponseWriter, _ *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"domain":"refund-agno","version":1}`))
-	})
-	mux.HandleFunc("POST /v1/events/raw", func(w http.ResponseWriter, _ *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"ok":true}`))
-	})
-	t.Cleanup(srv.Close)
-	return srv
 }

@@ -29,6 +29,7 @@ import (
 	"flag"
 	"fmt"
 	"log/slog"
+	"maps"
 	"net/http"
 	"net/netip"
 	"os"
@@ -74,6 +75,7 @@ import (
 	"github.com/kiff/cloud/api/internal/newdevice"
 	"github.com/kiff/cloud/api/internal/notify"
 	"github.com/kiff/cloud/api/internal/oauth"
+	"github.com/kiff/cloud/api/internal/offering"
 	"github.com/kiff/cloud/api/internal/operatoralerts"
 	"github.com/kiff/cloud/api/internal/operatoraudit"
 	"github.com/kiff/cloud/api/internal/owneremail"
@@ -844,23 +846,38 @@ func run() error {
 	// without the secret key.
 	stripeClient := billing.NewStripe(os.Getenv(envStripeSecretKey))
 	var billingProcessor *billing.Processor
+	// The prices kiff.dev sells Solo and the packs at, pinned once at boot: nil without Stripe, so nothing is sold
+	// on the web.
+	var soloPrices billing.TierPrices
+	var packPrices billing.PackPrices
+	// What each pinned price costs a buyer, read with it: the price GET /v1/offering shows on the web is the one charged.
+	webAmounts := billing.Amounts{}
 	var appleHandler *handlers.AppleHandler
 	var googleBilling *playstore.Billing
 	var googlePush *playstore.PushVerifier
 	if tenantStore != nil {
 		billingProcessor = billing.NewProcessor(billingStore, tenantStore, logger).WithPacks(packLedger, packCatalog).
-			WithRequestAlerts(packRequests, alertDispatcher)
+			WithCredits(creditLedger).WithRequestAlerts(packRequests, alertDispatcher)
 		if stripeClient != nil {
 			billingProcessor.WithSubscriptions(stripeClient).WithCharges(stripeClient).WithCancels(stripeClient)
-			// Solo Plus's and Solo Max's prices, pinned once: a tier is granted only for these IDs, never for
-			// whatever price a lookup key is moved to. A price change is a restart.
+			// Solo's, Solo Plus's and Solo Max's prices, pinned once: Solo at a tier is granted on the web only for
+			// these IDs, never for whatever price a lookup key is moved to. A price change is a restart.
 			resolveCtx, cancelResolve := context.WithTimeout(context.Background(), 15*time.Second)
-			tierPrices, rerr := stripeClient.ResolveTierPrices(resolveCtx)
-			cancelResolve()
+			tierPrices, tierAmounts, rerr := stripeClient.ResolveTierPrices(resolveCtx)
 			if rerr != nil {
-				logger.Warn("billing: a solo tier price isn't in stripe; that tier isn't granted on the web", slog.String("err", rerr.Error()))
+				logger.Warn("billing: a solo price isn't in stripe as KIFF sells it; that tier isn't sold or granted on the web", slog.String("err", rerr.Error()))
 			}
-			billingProcessor.WithTierPrices(tierPrices)
+			// The packs' prices, the same way, each checked against the pack table's amount and currency.
+			webPacks, packAmounts, perr := stripeClient.ResolvePackPrices(resolveCtx, packCatalog.CreditPacks())
+			cancelResolve()
+			if perr != nil {
+				logger.Warn("billing: a pack's price isn't in stripe as the pack table says; that pack isn't sold or granted on the web", slog.String("err", perr.Error()))
+			}
+			logger.Info("billing: web prices pinned", slog.Int("solo", len(tierPrices)), slog.Int("packs", len(webPacks)))
+			billingProcessor.WithTierPrices(tierPrices).WithPackPrices(webPacks, stripeClient)
+			soloPrices, packPrices = tierPrices, webPacks
+			maps.Copy(webAmounts, tierAmounts)
+			maps.Copy(webAmounts, packAmounts)
 		}
 		// Only the deployment's Stripe mode, from its key: a test-mode event never grants on production. A key
 		// whose mode can't be told grants and takes back no tier.
@@ -1380,6 +1397,9 @@ func run() error {
 		newDevices:               newDevices,
 		stripePortalClient:       stripePortalClient,
 		stripe:                   stripeClient,
+		soloPrices:               soloPrices,
+		packPrices:               packPrices,
+		webAmounts:               webAmounts,
 		appBaseURL:               os.Getenv(envAppBaseURL),
 		pool:                     pool,
 		lockPool:                 lockPool,
@@ -1522,6 +1542,9 @@ type routerDeps struct {
 	newDevices         *newdevice.Service
 	stripePortalClient *billing.PortalClient
 	stripe             *billing.Stripe
+	soloPrices         billing.TierPrices
+	packPrices         billing.PackPrices
+	webAmounts         billing.Amounts
 	// Task packs, the members' requests for them, the pack table, and the
 	// tafs app's Apple purchases.
 	packLedger    packs.Ledger
@@ -1868,14 +1891,18 @@ func newRouter(deps routerDeps) http.Handler {
 				members = deps.memberStore
 			}
 			// Solo Plus and Solo Max are sold on kiff.dev only while the solo_tiers switch is on; no switches
-			// store reads off.
+			// store reads off. Each item is sold only while its sold.<item>.web switch is on: no switches store,
+			// or one that can't be read, sells nothing.
 			var tiersOnWeb func(ctx context.Context) bool
+			var soldOnWeb func(ctx context.Context, name string) bool
 			if sw != nil {
 				tiers := &switches.Reader{Store: sw}
 				tiersOnWeb = func(ctx context.Context) bool { return tiers.On(ctx, switches.SoloTiers) }
+				soldOnWeb = tiers.On
 			}
 			handlers.NewBillingCheckoutHandler(deps.tenantStore, deps.stripe, members, deps.appBaseURL, deps.logger).
-				WithPacks(deps.packCatalog, deps.packRequests).WithTiers(tiersOnWeb).Register(authed)
+				WithPacks(deps.packCatalog, deps.packRequests).WithTiers(tiersOnWeb).WithPrices(deps.soloPrices, deps.packPrices).
+				WithOffering(offering.Catalog(deps.packCatalog), soldOnWeb).Register(authed)
 		}
 		deps.appleHandler.Register(authed)
 		if deps.googleHandler != nil {
@@ -2265,8 +2292,11 @@ func newRouter(deps routerDeps) http.Handler {
 	var tiersOn func(ctx context.Context) bool
 	// Whether an app on a store can change a Solo tier: off until each store's app can (tier_changes_apple, _google).
 	var tierChanges func(ctx context.Context, store string) bool
+	// What's on sale in each channel (sold.<item>.<channel>); no switches store: nothing is.
+	var sold func(ctx context.Context, name string) bool
 	if sw != nil {
 		tiers := &switches.Reader{Store: sw}
+		sold = tiers.On
 		tiersOn = func(ctx context.Context) bool { return tiers.On(ctx, switches.SoloTiers) }
 		tierChanges = func(ctx context.Context, store string) bool {
 			switch store {
@@ -2300,10 +2330,15 @@ func newRouter(deps routerDeps) http.Handler {
 			meterUsage.WithPeople(deps.memberStore)
 		}
 		meterUsage.Register(authed)
+		// What each channel sells this account now, in the reader's language (GET /v1/offering): the plan screens
+		// of the apps on the phones, the iPad and the desktop.
+		offer := handlers.NewOfferingHandler(deps.tenantStore, deps.packCatalog, deps.logger).WithSwitches(sold).
+			WithTiers(tiersOn).WithTierChanges(tierChanges).WithWebPrices(deps.webAmounts)
+		offer.Register(authed)
 		// The credits each run of a taf or of Coach used: kept from its
 		// runtime's report, read as the tasks are.
 		credits := handlers.NewCreditsHandler(deps.tenantStore, deps.meter, deps.logger).WithOwnUse(ownUse).
-			WithCatalog(deps.packCatalog).WithRequests(deps.packRequests, deps.alertNotifier).WithTiers(tiersOn).
+			WithCatalog(deps.packCatalog).WithRequests(deps.packRequests, deps.alertNotifier).WithTiers(tiersOn).WithWebPrices(deps.soloPrices, deps.packPrices).WithSold(sold).
 			// App Review's and the store test accounts: Coach starts for them
 			// on no plan past the no-plan allowance.
 			WithReviewAccounts(append(strings.Split(os.Getenv(envAppleSandboxTenants), ","),
@@ -2315,12 +2350,19 @@ func newRouter(deps routerDeps) http.Handler {
 			if b, ok := deps.creditLedger.(packs.BoughtRead); ok {
 				credits.WithBought(b)
 				meterUsage.WithBought(b)
+				offer.WithBought(b)
 			}
 		}
 		if deps.agentStore != nil {
 			credits.WithAgentNames(deps.agentStore)
 		}
 		credits.Register(authed)
+		// What each channel sells the account now, as GET /v1/offering
+		// answers it, for Coach: the permit KIFF issued for Coach's tool
+		// call is the credential, as for its credits read.
+		if runGrants != nil && deps.permitTargets != nil {
+			(&handlers.CoachOffering{Grants: runGrants, Targets: deps.permitTargets, Offering: offer}).Register(mux)
+		}
 	}
 
 	if deps.mandateStore != nil {
@@ -2515,37 +2557,6 @@ func buildGuardStore(ctx context.Context, pool *pgxpool.Pool, logger *slog.Logge
 	}
 	logger.Info("guard connection store: Postgres-backed (cloud_meta.guard_connections)")
 	return guard.NewPostgresStore(pool), nil
-}
-
-// usageAllowanceReader adapts the usage Store to
-// billing.AllowanceUsageReader: it sums the tenant's
-// kiff.cloud.proposals.allowed counter for the current UTC month —
-// the same measure the proposal limiter compares the plan allowance
-// against (the consumption model amendment) — so the alert reflects
-// exactly the allowance the tenant is metered on. Only `allowed`
-// (productive usage) counts; blocked / approval_required / invalid
-// do not consume the allowance, matching the billed unit.
-type usageAllowanceReader struct {
-	store usage.Store
-	now   func() time.Time
-}
-
-func (r usageAllowanceReader) MonthlyOperations(ctx context.Context, tenantID string) (int, error) {
-	now := r.now().UTC()
-	from := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC)
-	rows, err := r.store.Snapshot(ctx, usage.Filter{
-		TenantID:    tenantID,
-		CounterName: usage.CloudCounterProposalsAllowed,
-		HourFrom:    from,
-	})
-	if err != nil {
-		return 0, err
-	}
-	var total uint64
-	for _, row := range rows {
-		total += row.Count
-	}
-	return int(total), nil
 }
 
 // buildUsageStore returns the cloud's tenant_usage Store: Postgres

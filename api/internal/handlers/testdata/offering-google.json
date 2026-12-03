@@ -1,0 +1,122 @@
+{
+  "about": "GET /v1/offering?channel=google&country=US: what Google Play sells an account on Solo that Google Play bills and that hasn't bought the First month pack, in English, for a buyer in the United States, where Play adds tax at checkout: its upgrades with their Play replacement mode, and the packs.",
+  "answer": {
+    "channel": "google",
+    "store": "google",
+    "country": "US",
+    "billed_by": "google",
+    "manage_url": "https://play.google.com/store/account/subscriptions",
+    "items": [
+      {
+        "id": "solo",
+        "kind": "plan",
+        "name": "Solo",
+        "who": "For one person getting started: a few tafs that run now and then.",
+        "who_key": "plans.who_solo",
+        "credits": 500,
+        "line": "500 credits a month",
+        "bar_pct": 4,
+        "included": [
+          "500 credits a month for your tafs' runs",
+          "Coach, to set up about 4 new jobs a month",
+          "A run that fails on our side, and a trial of a new version, use no credits",
+          "Packs of credits on top, when a month runs out"
+        ],
+        "product": "bot.tafs.solo.monthly",
+        "current": true
+      },
+      {
+        "id": "solo_plus",
+        "kind": "plan",
+        "name": "Solo Plus",
+        "who": "For one person whose tafs run every day.",
+        "who_key": "plans.who_solo_plus",
+        "credits": 3000,
+        "line": "3,000 credits a month",
+        "bar_pct": 25,
+        "included": [
+          "3,000 credits a month for your tafs' runs",
+          "Coach, to set up about 4 new jobs a month",
+          "A run that fails on our side, and a trial of a new version, use no credits",
+          "Packs of credits on top, when a month runs out"
+        ],
+        "product": "bot.tafs.soloplus.monthly",
+        "buy": true,
+        "current": false,
+        "badge": "New",
+        "badge_key": "plans.badge_new",
+        "featured": true,
+        "change": "upgrade",
+        "change_note": "Your new monthly credits start now.",
+        "google_replacement": "charge_full_price"
+      },
+      {
+        "id": "solo_max",
+        "kind": "plan",
+        "name": "Solo Max",
+        "who": "For one person with many tafs that run all day.",
+        "who_key": "plans.who_solo_max",
+        "credits": 12000,
+        "line": "12,000 credits a month",
+        "bar_pct": 100,
+        "included": [
+          "12,000 credits a month for your tafs' runs",
+          "Coach, to set up about 4 new jobs a month",
+          "A run that fails on our side, and a trial of a new version, use no credits",
+          "Packs of credits on top, when a month runs out"
+        ],
+        "product": "bot.tafs.solomax.monthly",
+        "buy": true,
+        "current": false,
+        "badge": "Best value",
+        "badge_key": "plans.badge_best_value",
+        "change": "upgrade",
+        "change_note": "Your new monthly credits start now.",
+        "google_replacement": "charge_full_price"
+      },
+      {
+        "id": "credits-500",
+        "kind": "pack",
+        "name": "500 credits",
+        "credits": 500,
+        "line": "500 credits",
+        "product": "bot.tafs.credits.500",
+        "buy": true
+      },
+      {
+        "id": "credits-1500",
+        "kind": "pack",
+        "name": "1,500 credits",
+        "credits": 1500,
+        "line": "1,500 credits",
+        "product": "bot.tafs.credits.1500",
+        "buy": true
+      },
+      {
+        "id": "credits-5000",
+        "kind": "pack",
+        "name": "5,000 credits",
+        "credits": 5000,
+        "line": "5,000 credits",
+        "product": "bot.tafs.credits.5000",
+        "buy": true
+      },
+      {
+        "id": "credits-firstmonth",
+        "kind": "pack",
+        "name": "First month pack",
+        "credits": 7000,
+        "line": "7,000 credits",
+        "product": "bot.tafs.credits.firstmonth",
+        "buy": true,
+        "once": true
+      }
+    ],
+    "words": {
+      "renews": "Renews monthly until you cancel in your Google Play subscriptions. Unused credits don't roll over; packs never expire.",
+      "packs_title": "Packs of credits",
+      "packs_sub": "For when a month runs out, on any Solo plan. Packs never expire.",
+      "per_month": "a month"
+    }
+  }
+}

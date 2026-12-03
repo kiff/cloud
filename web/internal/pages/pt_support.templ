@@ -16,6 +16,7 @@ templ SupportPT() {
 			@supportWritePT()
 			@supportStatusPT()
 			@supportTafsPT()
+			@supportRefundsPT()
 			@supportDataPT()
 			@supportSecurityPT()
 			if computerAppReleased() {
@@ -30,7 +31,7 @@ templ supportHeadPT() {
 		<p class="legal-badge">Suporte</p>
 		<h1>Suporte</h1>
 		<p class="legal-meta">
-			<strong>Última atualização:</strong> 13 de novembro de 2026.
+			<strong>Última atualização:</strong> 2 de dezembro de 2026.
 		</p>
 		<p class="legal-disclaimer">
 			Para o KIFF e para o tafs, a app do KIFF para iPhone, iPad e
@@ -77,9 +78,33 @@ templ supportTafsPT() {
 	</section>
 }
 
+templ supportRefundsPT() {
+	<section id="refunds">
+		<h2>4. Reembolsos</h2>
+		<p>Quem reembolsa uma compra depende de onde a fez:</p>
+		<ul>
+			<li>
+				<strong>Na app, pela App Store</strong> (iPhone, iPad, Mac):
+				é a Apple que a reembolsa. Peça em <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>.
+				Não podemos reembolsar nós próprios uma compra na App Store.
+			</li>
+			<li>
+				<strong>Na app, pelo Google Play</strong> (Android):
+				peça na <a href="https://support.google.com/googleplay/answer/2479637">página de reembolsos do Google Play</a> ou escreva-nos a partir do e-mail da sua conta e vemos isso consigo.
+			</li>
+			<li>
+				<strong>Em kiff.dev:</strong> um plano é reembolsado como dizem os <a href="/pt/terms#fees">Termos</a>.
+				Um pacote de créditos é reembolsado no prazo de 14 dias após a compra, pelos créditos que
+				ainda não usou; os créditos já usados não são reembolsados. <a href="#write">Escreva-nos</a> a partir
+				do e-mail da sua conta.
+			</li>
+		</ul>
+	</section>
+}
+
 templ supportDataPT() {
 	<section id="data">
-		<h2>4. Os seus dados</h2>
+		<h2>5. Os seus dados</h2>
 		<p>
 			Para ver, exportar ou eliminar os seus dados, ou uma conta criada na
 			web, escreva para <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>.
@@ -89,7 +114,7 @@ templ supportDataPT() {
 
 templ supportSecurityPT() {
 	<section id="security">
-		<h2>5. Segurança e questões legais</h2>
+		<h2>6. Segurança e questões legais</h2>
 		<p>
 			Problemas de segurança: <a href="mailto:security@kiff.dev">security@kiff.dev</a>.
 			Avisos legais: <a href="mailto:legal@kiff.dev">legal@kiff.dev</a>.
@@ -99,7 +124,7 @@ templ supportSecurityPT() {
 
 templ supportComputerPT() {
 	<section id="computer">
-		<h2>6. Adicione um computador com o seu telemóvel</h2>
+		<h2>7. Adicione um computador com o seu telemóvel</h2>
 		<ol>
 			<li>No computador, abra o tafs e escolha <em>Adicione este computador com o seu telemóvel</em>. Mostra um código para ler.</li>
 			<li>No telefone que já usa com o tafs, abra <em>Conta</em> → <em>Dispositivos</em> → <em>Adicionar um dispositivo</em> e leia esse código.</li>

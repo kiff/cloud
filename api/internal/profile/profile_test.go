@@ -42,7 +42,7 @@ func TestGoldenVectors(t *testing.T) {
 				if err != nil {
 					t.Fatalf("a valid vector is refused: %v", err)
 				}
-				words, ok := RenderVersion(p, version)
+				words, ok := RenderVersion(p, version, "")
 				if !ok {
 					t.Fatalf("%s isn't rendered", version)
 				}
@@ -411,7 +411,7 @@ func TestWordsV2DropsKIFFsBookkeeping(t *testing.T) {
 			}
 		}
 	}
-	if _, ok := RenderVersion(Profile{}, "kiff.words.v3"); ok {
+	if _, ok := RenderVersion(Profile{}, "kiff.words.v3", ""); ok {
 		t.Error("an unknown version rendered")
 	}
 }
@@ -484,7 +484,7 @@ func TestOpensPages(t *testing.T) {
 		}
 	}
 	for _, version := range WordsVersions {
-		w, _ := RenderVersion(p, version)
+		w, _ := RenderVersion(p, version, "")
 		for _, l := range w.Lines {
 			if l.Op == "browse_open" && strings.Contains(l.Text, "changes nothing") {
 				t.Errorf("%s: opening a page said %q", version, l.Text)

@@ -9,6 +9,7 @@ import (
 	"io"
 	"net/http"
 	"regexp"
+	"strconv"
 	"time"
 
 	"github.com/kiff/cloud/api/internal/auth"
@@ -61,18 +62,19 @@ type wordsAnswer struct {
 	WordsSHA256   string        `json:"words_sha256"`
 }
 
-// render parses raw and answers its words, in kiff.words.v1, and both digests.
-func render(raw []byte) (wordsAnswer, error) { return renderVersion(raw, profile.WordsVersion) }
+// render parses raw and answers its words, in kiff.words.v1 and English, and both digests.
+func render(raw []byte) (wordsAnswer, error) { return renderVersion(raw, profile.WordsVersion, "") }
 
-// renderVersion is render in a words version, one of profile.WordsVersions.
-func renderVersion(raw []byte, version string) (wordsAnswer, error) {
+// renderVersion is render in a words version, one of profile.WordsVersions,
+// and a language ("" or "en" for English).
+func renderVersion(raw []byte, version, lang string) (wordsAnswer, error) {
 	p, err := profile.Parse(raw)
 	if err != nil {
 		return wordsAnswer{}, err
 	}
-	words, ok := profile.RenderVersion(p, version)
+	words, ok := profile.RenderVersion(p, version, lang)
 	if !ok {
-		return wordsAnswer{}, fmt.Errorf("unknown words version %q", version)
+		return wordsAnswer{}, fmt.Errorf("unknown words version %q or language %q", version, lang)
 	}
 	a := wordsAnswer{Words: words}
 	if a.ProfileSHA256, err = profile.Digest(raw); err != nil {
@@ -105,7 +107,15 @@ func (h *ProfilesHandler) words(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid_request", "detail": "v is 1 or 2"})
 		return
 	}
-	a, err := renderVersion(raw, version)
+	// ?lang= answers the words in that language, its tag inside the words;
+	// with none, or en, English, as every app read them before. A language
+	// KIFF has no words in is refused, never answered in English instead.
+	lang := r.URL.Query().Get("lang")
+	if _, ok := profile.WordsLang(lang); !ok {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid_request", "detail": "KIFF has no Card words in lang " + strconv.Quote(lang)})
+		return
+	}
+	a, err := renderVersion(raw, version, lang)
 	if err != nil {
 		writeJSON(w, http.StatusUnprocessableEntity, map[string]string{"error": "invalid_profile", "detail": err.Error()})
 		return
@@ -189,18 +199,33 @@ func (h *ProfilesHandler) approval(w http.ResponseWriter, r *http.Request) {
 		KiffProfile struct {
 			ProfileSHA256 string `json:"profile_sha256"`
 			WordsSHA256   string `json:"words_sha256"`
+			// WordsLang is the language the app showed the words in, signed
+			// beside their digest: KIFF renders exactly that one. None is English.
+			WordsLang string `json:"words_lang"`
 		} `json:"kiff_profile"`
 	}
 	if json.Unmarshal(body, &signed) != nil || signed.KiffProfile.ProfileSHA256 != a.ProfileSHA256 {
 		no("profile_not_approved")
 		return
 	}
+	lang, known := profile.WordsLang(signed.KiffProfile.WordsLang)
+	if !known {
+		no("words_lang_unknown")
+		return
+	}
+	if lang != "" {
+		if a, err = renderVersion(req.Profile, profile.WordsVersion, lang); err != nil {
+			no("words_lang_unknown")
+			return
+		}
+	}
 	// The owner approved the words their app showed, in whichever version
-	// it read: each one KIFF answers is checked, v1 first.
+	// it read, in the language they signed: each version KIFF answers is
+	// checked, v1 first.
 	if signed.KiffProfile.WordsSHA256 != a.WordsSHA256 {
 		shown := false
 		for _, v := range profile.WordsVersions[1:] {
-			if b, err := renderVersion(req.Profile, v); err == nil && b.WordsSHA256 == signed.KiffProfile.WordsSHA256 {
+			if b, err := renderVersion(req.Profile, v, lang); err == nil && b.WordsSHA256 == signed.KiffProfile.WordsSHA256 {
 				a, shown = b, true
 				break
 			}
@@ -219,6 +244,10 @@ func (h *ProfilesHandler) approval(w http.ResponseWriter, r *http.Request) {
 		no(reason)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"valid": true, "profile_sha256": a.ProfileSHA256,
-		"words_sha256": a.WordsSHA256, "device_id": d.ID, "signed_at": at.UTC().Format(time.RFC3339)})
+	out := map[string]any{"valid": true, "profile_sha256": a.ProfileSHA256,
+		"words_sha256": a.WordsSHA256, "device_id": d.ID, "signed_at": at.UTC().Format(time.RFC3339)}
+	if lang != "" {
+		out["words_lang"] = lang
+	}
+	writeJSON(w, http.StatusOK, out)
 }

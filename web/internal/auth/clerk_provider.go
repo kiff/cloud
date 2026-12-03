@@ -78,16 +78,6 @@ type ClerkProvider struct {
 // ClerkProviderOption configures ClerkProvider.
 type ClerkProviderOption func(*ClerkProvider)
 
-// WithCallbackPath overrides the default /sign-in/callback path.
-// Tests use this; production keeps the default.
-func WithCallbackPath(p string) ClerkProviderOption {
-	return func(c *ClerkProvider) {
-		if strings.HasPrefix(p, "/") {
-			c.callbackPath = p
-		}
-	}
-}
-
 // WithAccountPortal overrides the auto-derived Account Portal
 // host. Useful for instances where the portal host doesn't
 // follow the "accounts.<frontend-apex>" convention.
