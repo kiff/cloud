@@ -399,7 +399,7 @@ func TestStripeCheckoutsAndTheRetiredTaskPrice(t *testing.T) {
 	// Japan's seller notice is on Stripe's page, above the pay button, for
 	// every web sale.
 	if f.Get("custom_text[submit][message]") != billing.JapanNotice || !strings.Contains(billing.JapanNotice, "(https://kiff.dev/legal/japan)") ||
-		!strings.Contains(billing.JapanNotice, "(https://kiff.dev/terms)") {
+		!strings.Contains(billing.JapanNotice, "(https://kiff.dev/terms)") || !strings.Contains(billing.JapanNotice, "(https://kiff.dev/legal/japan/ja)") {
 		t.Fatalf("a subscription's checkout without Japan's notice: %q", f.Get("custom_text[submit][message]"))
 	}
 

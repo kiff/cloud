@@ -282,8 +282,9 @@ func (s *Stripe) CreateCheckout(ctx context.Context, c Checkout) (string, error)
 // including a checkout an app opens directly, so it's shown there and not
 // only on kiff.dev's pages. One line in English for every buyer: the session
 // sets no locale, so Stripe shows its own words in the browser's language.
+// The Japanese title links the notice in Japanese.
 const JapanNotice = "By paying you accept KIFF's [Terms](https://kiff.dev/terms). " +
-	"Japan: [seller notice (特定商取引法に基づく表記)](https://kiff.dev/legal/japan)."
+	"Japan: [seller notice](https://kiff.dev/legal/japan) · [特定商取引法に基づく表記](https://kiff.dev/legal/japan/ja)."
 
 // noticeBeforePayment puts JapanNotice on a checkout's page.
 func noticeBeforePayment(form url.Values) {
