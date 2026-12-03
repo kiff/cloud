@@ -124,8 +124,8 @@ func TestUpgradeBuyVector(t *testing.T) {
 			}
 		})
 	}
-	if ran != 7 {
-		t.Fatalf("ran %d kiff.dev cases; the vector has 7", ran)
+	if ran != 12 {
+		t.Fatalf("ran %d kiff.dev cases; the vector has 12", ran)
 	}
 }
 
