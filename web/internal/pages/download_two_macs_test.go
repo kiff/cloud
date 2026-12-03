@@ -186,7 +186,7 @@ func TestGetItOffersTheComputersWhoseFileIsOut(t *testing.T) {
 	if strings.Contains(body, "On Android, iPhone and your computer now.") || strings.Contains(body, `class="pf `) || strings.Contains(body, "older Mac") {
 		t.Error("with no computer out, Get it still offers one")
 	}
-	if !strings.Contains(body, tafsEN.Get.Big) {
+	if !strings.Contains(body, tafsEN.GetSoon.Big) {
 		t.Error("with no computer out, Get it lost its Android heading")
 	}
 }

@@ -233,11 +233,13 @@ main:focus { outline: none; }
 .gpb img { height: 66px; width: auto; }
 /* The phones' stores come first, on their own row across both columns: the
    App Store's badge (Apple's, unmodified, with the same quarter-height clear
-   space) or the dashed line until it's live, then Google Play's. */
+   space) or the dashed line until it's live, then Google Play's. The dashed
+   line keeps the same clear space as a margin (not padding, so its box stays
+   the buttons' size), so it lines up with the column's edge as a badge does. */
 .dl .stores { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; margin: -17px 0 0 -17px; }
 .asb { display: flex; align-items: center; padding: 17px; }
 .asb img { height: 66px; width: auto; }
-.dl .soon { height: 66px; border-radius: 18px; box-sizing: border-box; align-self: center; }
+.dl .soon { height: 66px; margin: 17px; border-radius: 18px; box-sizing: border-box; align-self: center; }
 .watches { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 6px; }
 /* The rest of "Get it" (the watches, the older-Mac link, GitHub, the notice)
    follows the buttons; where the page runs sideways it is the second column. */
@@ -378,7 +380,7 @@ main:focus { outline: none; }
   .tf-js .dl .gpb, .tf-js .dl .asb { padding: 14px; }
   .tf-js .dl .gpb img, .tf-js .dl .asb img { height: 56px; }
   .tf-js .dl .stores { margin: -14px 0 0 -14px; }
-  .tf-js .dl .soon { height: 54px; }
+  .tf-js .dl .soon { height: 54px; margin: 14px; }
   .tf-js .dl .small { font-size: .95rem; }
   .tf-js .dl .dl-watch { min-height: 54px; padding: 8px 16px; }
   .tf-js .dl .older, .tf-js .dl .gh { margin-top: 16px; }
