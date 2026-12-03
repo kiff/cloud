@@ -30,7 +30,7 @@ func TestDownloadLinksAComputersAppOnceReleased(t *testing.T) {
 	if n := strings.Count(body, " dl-pending"); n != 3 || strings.Contains(body, ">Coming soon<") {
 		t.Errorf("%d apps say they aren't available yet, want 3", n)
 	}
-	if strings.Contains(body, "Download for macOS") || strings.Contains(body, "Download for Linux") {
+	if strings.Contains(body, "Download for Mac") || strings.Contains(body, "Download for Linux") {
 		t.Error("an app with no file is offered")
 	}
 }
@@ -113,10 +113,10 @@ func TestTheWatchesShowHowEachWillArrive(t *testing.T) {
 	}
 }
 
-// A released computer's row shows its version without the macOS 13+ tag's
-// "mac-" prefix, its size, and its SHA-256 folded under the page language's
-// control; the macOS 12 row comes last.
-func TestARowShowsItsVersionAndFoldsItsSHA(t *testing.T) {
+// Each released computer's file is listed further down, behind the footer's
+// link: its version without the macOS 13+ tag's "mac-" prefix, its size, and
+// its SHA-256 under the page language's label; the macOS 12 app comes last.
+func TestTheVersionsShowEachFilesVersionAndSHA(t *testing.T) {
 	v := DownloadView{Device: "windows", Desktop: []DesktopApp{
 		{OS: "macos13", Device: "macos", Name: "macOS", Needs: "macOS 13 or later", State: "available", URL: "https://kiff.dev/download/tafs-mac-1.0.dmg", Version: "mac-v1.0", Size: 21_000_000, SHA256: strings.Repeat("a", 64)},
 		{OS: "windows", Device: "windows", Name: "Windows", Needs: "Windows 10 or 11", State: "available", URL: "https://kiff.dev/download/tafs.msix", Version: "v1.0.0", Size: 57_000_000, SHA256: strings.Repeat("b", 64)},
@@ -127,14 +127,17 @@ func TestARowShowsItsVersionAndFoldsItsSHA(t *testing.T) {
 		t.Fatal(err)
 	}
 	body := buf.String()
-	if strings.Contains(body, ">mac-v1.0") || !strings.Contains(body, "v1.0 · 21 MB") {
+	versions := body[strings.Index(body, `id="versions"`):]
+	if strings.Contains(body, ">mac-v1.0") || !strings.Contains(versions, "v1.0 · 21 MB") {
 		t.Error("the macOS 13+ version shows its tag's prefix, or not its size")
 	}
 	if !strings.Contains(body, `data-version="mac-v1.0"`) {
 		t.Error("the download check lost the raw tag")
 	}
-	if strings.Count(body, "<summary>Version, taille et SHA-256</summary>") != 3 {
-		t.Error("each released row doesn't fold its SHA-256 under the page's words")
+	for _, c := range "abc" {
+		if !strings.Contains(versions, downloadFR.sha()+" <code>"+strings.Repeat(string(c), 64)+"</code>") {
+			t.Errorf("the %c file's SHA-256 isn't listed under the page's label", c)
+		}
 	}
 	if w, m := strings.Index(body, `data-os="windows"`), strings.Index(body, `data-os="macos"`); w < 0 || m < w {
 		t.Error("macOS 12 isn't last")
