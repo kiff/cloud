@@ -195,7 +195,18 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 					shown.PriceUpTo, shown.PriceFor = r.UpTo, r.For
 				}
 				if a := p.DeliverTo; a != nil {
-					shown.DeliverTo = cardwords.AddressLine(a.Name, a.Line1, a.Line2, a.PostalCode, a.City, a.Region, a.Country)
+					lines := []string{cardwords.AddressLine(a.Name, a.Line1, a.Line2, a.PostalCode, a.City, a.Region, a.Country)}
+					for _, a := range p.DeliverAlso {
+						lines = append(lines, cardwords.AddressLine(a.Name, a.Line1, a.Line2, a.PostalCode, a.City, a.Region, a.Country))
+					}
+					shown.DeliverTo = cardwords.AddressesLine(lines)
+				}
+				if b := p.Buyer; b != nil {
+					shown.Buyer = cardwords.BuyerLine(b.Name, b.Email, b.Phone)
+				}
+				if v := p.Invoice; v != nil {
+					a := v.Address
+					shown.Invoice = cardwords.InvoiceLine(v.Name, cardwords.AddressLine(a.Name, a.Line1, a.Line2, a.PostalCode, a.City, a.Region, a.Country), v.VATNumber)
 				}
 				if _, err := cardwords.PurchaseLine(shown, words.Of(words.EN)); err != nil {
 					return draftPlan{}, http.StatusBadRequest, "card " + strconv.Itoa(i) + ": " + g.Action + "'s purchase rule names " + err.Error()

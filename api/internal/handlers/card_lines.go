@@ -52,9 +52,27 @@ func shownPurchase(v any) *cardwords.Purchase {
 	if r, ok := p["price_rule"].(map[string]any); ok {
 		out.PriceUpTo, out.PriceFor = jsonInt(r["up_to"]), jsonStrings(r["for"])
 	}
-	if a, ok := p["deliver_to"].(map[string]any); ok {
-		out.DeliverTo = cardwords.AddressLine(jsonStr(a["name"]), jsonStr(a["line1"]), jsonStr(a["line2"]), jsonStr(a["postal_code"]),
+	line := func(a map[string]any) string {
+		return cardwords.AddressLine(jsonStr(a["name"]), jsonStr(a["line1"]), jsonStr(a["line2"]), jsonStr(a["postal_code"]),
 			jsonStr(a["city"]), jsonStr(a["region"]), jsonStr(a["country"]))
+	}
+	if a, ok := p["deliver_to"].(map[string]any); ok {
+		lines := []string{line(a)}
+		if more, ok := p["deliver_also"].([]any); ok {
+			for _, m := range more {
+				if a, ok := m.(map[string]any); ok {
+					lines = append(lines, line(a))
+				}
+			}
+		}
+		out.DeliverTo = cardwords.AddressesLine(lines)
+	}
+	if b, ok := p["buyer"].(map[string]any); ok {
+		out.Buyer = cardwords.BuyerLine(jsonStr(b["name"]), jsonStr(b["email"]), jsonStr(b["phone"]))
+	}
+	if v, ok := p["invoice"].(map[string]any); ok {
+		a, _ := v["address"].(map[string]any)
+		out.Invoice = cardwords.InvoiceLine(jsonStr(v["name"]), line(a), jsonStr(v["vat_number"]))
 	}
 	return out
 }

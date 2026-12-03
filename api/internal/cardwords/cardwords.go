@@ -74,6 +74,31 @@ type Purchase struct {
 	// DeliverTo is the rule's delivery address, one line as the owner gave
 	// it (AddressLine); empty when the rule has none.
 	DeliverTo string
+	// Buyer is who the rule's orders are in the name of and Invoice what its
+	// invoices say, each one line as typed (BuyerLine, InvoiceLine); empty
+	// when the rule has none.
+	Buyer, Invoice string
+}
+
+// AddressesLine is every address a rule delivers to, each an AddressLine,
+// joined by " | ".
+func AddressesLine(lines []string) string { return strings.Join(lines, " | ") }
+
+// BuyerLine is a rule's buyer on one line, as typed: name, email, phone.
+func BuyerLine(name, email, phone string) string {
+	return AddressLine(name, email, "", "", "", phone, "")
+}
+
+// InvoiceLine is what a rule's invoices say on one line, as typed: the name,
+// the address (AddressLine) and the VAT number.
+func InvoiceLine(name, address, vat string) string {
+	var parts []string
+	for _, p := range []string{name, address, vat} {
+		if p = strings.TrimSpace(p); p != "" {
+			parts = append(parts, p)
+		}
+	}
+	return strings.Join(parts, ", ")
 }
 
 // AddressLine is a delivery address on one line, as typed, never
@@ -352,6 +377,15 @@ func PurchaseLine(p Purchase, w *words.Words) (string, error) {
 	}
 	if p.DeliverTo != "" {
 		parts = append(parts, w.DeliversOnlyTo(p.DeliverTo))
+	}
+	if p.Buyer != "" {
+		parts = append(parts, w.OrdersFor(p.Buyer))
+	}
+	if p.Invoice != "" {
+		parts = append(parts, w.InvoicesTo(p.Invoice))
+	}
+	if p.Buyer != "" || p.Invoice != "" {
+		parts = append(parts, w.TypedNotChecked)
 	}
 	return strings.Join(parts, " · "), nil
 }

@@ -46,6 +46,189 @@
    }
   },
   {
+   "id": "purchases_buying_profile",
+   "on": [
+    "browse_checkout",
+    "browse_pay"
+   ],
+   "card": {
+    "id": "card-purchases-buying-profile",
+    "subject": "agt_purchases_buying_profile",
+    "domain": "gateway",
+    "grants": [
+     {
+      "action": "browse_checkout_h1"
+     },
+     {
+      "action": "browse_pay_h1",
+      "opens": [
+       {
+        "class": "money"
+       }
+      ],
+      "purchase": {
+       "mode": "ask_each_time",
+       "currency": "EUR",
+       "per_purchase": 500,
+       "purchases_per_day": 3,
+       "categories": [
+        "stationery_stores_office_and_school_supply_stores"
+       ],
+       "deliver_to": {
+        "name": "Acme SAS",
+        "line1": "12 rue des Lilas",
+        "postal_code": "69003",
+        "city": "Lyon",
+        "country": "FR"
+       },
+       "deliver_also": [
+        {
+         "line1": "4 Narva mnt",
+         "postal_code": "10117",
+         "city": "Tallinn",
+         "country": "EE"
+        }
+       ],
+       "buyer": {
+        "name": "Ana Lind",
+        "email": "orders@example.com",
+        "phone": "+33612345678"
+       },
+       "invoice": {
+        "name": "Acme OÜ",
+        "address": {
+         "line1": "4 Narva mnt",
+         "postal_code": "10117",
+         "city": "Tallinn",
+         "country": "EE"
+        },
+        "vat_number": "EE101234567"
+       }
+      }
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "count",
+      "limit": 20,
+      "window": "calendar_day"
+     }
+    ]
+   },
+   "want": {
+    "status": 201
+   }
+  },
+  {
+   "id": "deliver_also_alone",
+   "on": [
+    "browse_checkout",
+    "browse_pay"
+   ],
+   "card": {
+    "id": "card-deliver-also-alone",
+    "subject": "agt_deliver_also_alone",
+    "domain": "gateway",
+    "grants": [
+     {
+      "action": "browse_checkout_h1"
+     },
+     {
+      "action": "browse_pay_h1",
+      "opens": [
+       {
+        "class": "money"
+       }
+      ],
+      "purchase": {
+       "mode": "ask_each_time",
+       "currency": "EUR",
+       "per_purchase": 500,
+       "purchases_per_day": 3,
+       "categories": [
+        "stationery_stores_office_and_school_supply_stores"
+       ],
+       "deliver_also": [
+        {
+         "line1": "4 Narva mnt",
+         "postal_code": "10117",
+         "city": "Tallinn",
+         "country": "EE"
+        }
+       ]
+      }
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "count",
+      "limit": 20,
+      "window": "calendar_day"
+     }
+    ]
+   },
+   "want": {
+    "status": 400,
+    "error": "card 0: mandate: invalid: browse_pay_h1's purchase rule: its other delivery addresses go beside a delivery address"
+   }
+  },
+  {
+   "id": "buyer_hidden_filler",
+   "on": [
+    "browse_checkout",
+    "browse_pay"
+   ],
+   "card": {
+    "id": "card-buyer-hidden-filler",
+    "subject": "agt_buyer_hidden_filler",
+    "domain": "gateway",
+    "grants": [
+     {
+      "action": "browse_checkout_h1"
+     },
+     {
+      "action": "browse_pay_h1",
+      "opens": [
+       {
+        "class": "money"
+       }
+      ],
+      "purchase": {
+       "mode": "ask_each_time",
+       "currency": "EUR",
+       "per_purchase": 500,
+       "purchases_per_day": 3,
+       "categories": [
+        "stationery_stores_office_and_school_supply_stores"
+       ],
+       "deliver_to": {
+        "name": "Acme SAS",
+        "line1": "12 rue des Lilas",
+        "postal_code": "69003",
+        "city": "Lyon",
+        "country": "FR"
+       },
+       "buyer": {
+        "name": "Ana\u3164Lind",
+        "email": "orders@example.com"
+       }
+      }
+     }
+    ],
+    "aggregates": [
+     {
+      "quantity": "count",
+      "limit": 20,
+      "window": "calendar_day"
+     }
+    ]
+   },
+   "want": {
+    "status": 400,
+    "error": "card 0: mandate: invalid: browse_pay_h1's purchase rule: its buyer's name is one line of 1 to 200 characters"
+   }
+  },
+  {
    "id": "money_tool",
    "on": [
     "key_tool"
