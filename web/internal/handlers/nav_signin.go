@@ -9,9 +9,11 @@ import (
 )
 
 // MarkSignIn tells the site nav whether to offer Sign in or Your account.
-// It only reads the session cookie (no call, no store): a valid session is
-// SignedIn, anything else SignedOut. With no session manager (sign-in isn't
-// mounted) every request stays SignInOff and the nav shows no button.
+// It only reads cookies (no call, no store): a valid session, or on the
+// site's other hosts the signed-in hint, is SignedIn, anything else
+// SignedOut. With no session manager (sign-in isn't mounted) every request
+// stays SignInOff and the nav shows no button. An earlier deploy's session
+// cookie for the whole domain is cleared wherever it's seen.
 //
 // A page rendered for a signed-in browser carries its own words, so it's
 // marked Cache-Control: private, overriding a public one, and a shared
@@ -27,8 +29,9 @@ func MarkSignIn(sessions *session.Manager) func(http.Handler) http.Handler {
 				next.ServeHTTP(w, r)
 				return
 			}
+			sessions.DropOld(w, r)
 			state := components.SignedOut
-			if _, err := sessions.Read(r); err == nil {
+			if sessions.SignedIn(r) {
 				state = components.SignedIn
 				w = &privateWriter{ResponseWriter: w}
 			}

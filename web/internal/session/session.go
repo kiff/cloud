@@ -35,10 +35,29 @@ import (
 	"time"
 )
 
-// CookieName is the name of the session cookie. Prefixed with
-// "kiff_" so it does not collide with the upstream auth
-// provider's cookies (Clerk's "__session" in particular).
+// HostCookieName is the session cookie's name over HTTPS. The
+// __Host- prefix has the browser keep it to the one host that set
+// it (Secure, Path=/, no Domain), so no other host under the same
+// parent domain ever receives it. "kiff_" keeps it apart from the
+// upstream auth provider's cookies (Clerk's "__session" in
+// particular).
+const HostCookieName = "__Host-kiff_session"
+
+// CookieName is the session cookie's name over plain HTTP (local
+// dev), where a __Host- cookie can't be set; it is host-only too.
+// Over HTTPS a cookie of this name is an earlier deploy's, set for
+// the parent domain: it is never read, and is cleared wherever it
+// is seen (DropOld).
 const CookieName = "kiff_session"
+
+// SignedInCookieName is the hint the parent domain's other pages
+// read to show a signed-in nav: it is sealed, says until when, and
+// carries nothing else, so it lets no request act as anyone.
+const SignedInCookieName = "kiff_signed_in"
+
+// signedInPurpose seals the hint's value (Seal), so it never passes
+// as a session or as another sealed cookie.
+const signedInPurpose = "signed-in"
 
 // Session is the data carried by the cookie. Subject is the
 // upstream auth subject (Clerk OIDC sub, or a synthetic id in
@@ -139,11 +158,10 @@ func WithSecure(secure bool) ManagerOption {
 	return func(m *Manager) { m.cookieSecure = secure }
 }
 
-// WithDomain sets the cookie's Domain attribute. Empty (default)
-// scopes the cookie to the host that issued it; production
-// deploys spanning kiff.dev + app.kiff.dev should set this to
-// ".kiff.dev" if cross-subdomain sessions are needed (they are
-// not in v0.1).
+// WithDomain sets the parent domain (".kiff.dev") the signed-in hint
+// is set for, so the site's other pages can show a signed-in nav.
+// The session cookie itself is always host-only. Empty (default):
+// no hint.
 func WithDomain(domain string) ManagerOption {
 	return func(m *Manager) { m.cookieDomain = domain }
 }
@@ -193,7 +211,9 @@ func NewManager(secret []byte, opts ...ManagerOption) (*Manager, error) {
 
 // Issue persists s as a cookie on w. ExpiresAt is set to
 // now()+defaultTTL when the caller leaves it zero. The cookie
-// is HttpOnly + SameSite=Lax + Path=/.
+// is host-only, HttpOnly + SameSite=Lax + Path=/. With a parent
+// domain set, the signed-in hint goes with it, and an earlier
+// deploy's parent-domain session cookie is cleared.
 func (m *Manager) Issue(w http.ResponseWriter, s Session) error {
 	if s.Subject == "" || s.Bearer == "" {
 		return errors.New("session: subject and bearer are required to issue")
@@ -205,17 +225,79 @@ func (m *Manager) Issue(w http.ResponseWriter, s Session) error {
 	if err != nil {
 		return err
 	}
+	m.clearOld(w)
 	http.SetCookie(w, &http.Cookie{
-		Name:     CookieName,
+		Name:     m.cookieName(),
 		Value:    encoded,
 		Path:     "/",
-		Domain:   m.cookieDomain,
 		Expires:  s.ExpiresAt,
 		HttpOnly: true,
 		Secure:   m.cookieSecure,
 		SameSite: http.SameSiteLaxMode,
 	})
+	if m.cookieDomain != "" {
+		http.SetCookie(w, &http.Cookie{
+			Name:     SignedInCookieName,
+			Value:    m.Seal(signedInPurpose, s.ExpiresAt.UTC().Format(time.RFC3339)),
+			Path:     "/",
+			Domain:   m.cookieDomain,
+			Expires:  s.ExpiresAt,
+			HttpOnly: true,
+			Secure:   m.cookieSecure,
+			SameSite: http.SameSiteLaxMode,
+		})
+	}
 	return nil
+}
+
+// cookieName is the session cookie's name: HostCookieName over
+// HTTPS, CookieName over plain HTTP.
+func (m *Manager) cookieName() string {
+	if m.cookieSecure {
+		return HostCookieName
+	}
+	return CookieName
+}
+
+// SignedIn says r carries a valid session, or, on another host of
+// the parent domain, the signed-in hint for a session that hasn't
+// expired. It is for what a page shows (the nav), never for what a
+// request may do: that reads Read.
+func (m *Manager) SignedIn(r *http.Request) bool {
+	if _, err := m.Read(r); err == nil {
+		return true
+	}
+	c, err := r.Cookie(SignedInCookieName)
+	if err != nil {
+		return false
+	}
+	v, ok := m.Open(signedInPurpose, c.Value)
+	if !ok {
+		return false
+	}
+	until, err := time.Parse(time.RFC3339, v)
+	return err == nil && m.now().Before(until)
+}
+
+// DropOld clears an earlier deploy's parent-domain session cookie
+// when r carries one, so it stops going to every host. It is never
+// read as a session.
+func (m *Manager) DropOld(w http.ResponseWriter, r *http.Request) {
+	if m.cookieSecure && len(r.CookiesNamed(CookieName)) > 0 {
+		m.clearOld(w)
+	}
+}
+
+// clearOld clears the parent-domain session cookie an earlier deploy
+// set, as it was set (with its Domain) and host-only.
+func (m *Manager) clearOld(w http.ResponseWriter) {
+	if !m.cookieSecure {
+		return
+	}
+	if m.cookieDomain != "" {
+		m.clearNamed(w, CookieName, m.cookieDomain)
+	}
+	m.clearNamed(w, CookieName, "")
 }
 
 // Read returns the session encoded in r's cookie. Returns
@@ -235,7 +317,7 @@ func (m *Manager) Issue(w http.ResponseWriter, s Session) error {
 // that decodes and validates, so a good session is never hidden
 // behind a stale duplicate.
 func (m *Manager) Read(r *http.Request) (Session, error) {
-	cookies := r.CookiesNamed(CookieName)
+	cookies := r.CookiesNamed(m.cookieName())
 	if len(cookies) == 0 {
 		return Session{}, ErrNoSession
 	}
@@ -256,16 +338,14 @@ func (m *Manager) Read(r *http.Request) (Session, error) {
 }
 
 // Clear removes the session cookie from the client by setting
-// an expired empty value. When a cookie Domain is configured it
-// also emits a host-only deletion (Domain="") so a stale
-// host-only duplicate from a pre-domain deploy is evicted too —
-// otherwise Clear would only delete the domain-scoped variant
-// and the stale one would keep shadowing it (the sign-in loop).
+// an expired empty value, with the signed-in hint and an earlier
+// deploy's parent-domain session cookie.
 func (m *Manager) Clear(w http.ResponseWriter) {
-	m.clearCookie(w, m.cookieDomain)
+	m.clearNamed(w, m.cookieName(), "")
 	if m.cookieDomain != "" {
-		m.clearCookie(w, "")
+		m.clearNamed(w, SignedInCookieName, m.cookieDomain)
 	}
+	m.clearOld(w)
 }
 
 // CookieSecure reports whether the manager issues Secure
@@ -275,9 +355,9 @@ func (m *Manager) Clear(w http.ResponseWriter) {
 // cookie, rather than guessing.
 func (m *Manager) CookieSecure() bool { return m.cookieSecure }
 
-func (m *Manager) clearCookie(w http.ResponseWriter, domain string) {
+func (m *Manager) clearNamed(w http.ResponseWriter, name, domain string) {
 	http.SetCookie(w, &http.Cookie{
-		Name:     CookieName,
+		Name:     name,
 		Value:    "",
 		Path:     "/",
 		Domain:   domain,
