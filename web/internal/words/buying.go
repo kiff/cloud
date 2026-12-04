@@ -8,9 +8,8 @@ package words
 // from it for the person to sign.
 //
 // The lines are the tafs apps' own Settings › Buying words, key for key,
-// plus the four the web form alone needs (DocumentsConnection,
-// DocumentsFolder, DocumentsWhichTaf, Unavailable). The apps have one more,
-// invoice_same_address, which the web form doesn't use.
+// so both say the same. The apps have one more, invoice_same_address,
+// which the web form doesn't use.
 type Buying struct {
 	Title, Intro, Who, NeverAsked string
 
@@ -28,6 +27,7 @@ type Buying struct {
 	DocumentsFiles, DocumentsDrive                          string
 	DocumentsAccounting, DocumentsTaf                       string
 	DocumentsConnection, DocumentsFolder, DocumentsWhichTaf string
+	DocumentsNoConnection, DocumentsNoTaf                   string
 
 	Save, Saved, Unavailable string
 

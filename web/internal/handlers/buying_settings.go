@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -35,7 +36,7 @@ const MaxDeliverTo = 5
 type BuyingSettingsAPI interface {
 	Buying(ctx context.Context, bearer string) (tafscloud.Buying, error)
 	SetBuying(ctx context.Context, bearer string, p tafscloud.BuyingProfile, version int) (tafscloud.Buying, error)
-	Tafs(ctx context.Context, bearer string) ([]tafscloud.Taf, error)
+	BuyingPlaces(ctx context.Context, bearer string) (tafscloud.BuyingPlaces, error)
 }
 
 // BuyingSettingsHandler serves the page, behind RequireSession.
@@ -95,7 +96,7 @@ func (h *BuyingSettingsHandler) show(w http.ResponseWriter, r *http.Request) {
 		v.Problem = v.W.Unavailable
 	default:
 		v.fill(got.Profile, got.Version)
-		v.tafs(h.liveTafs(r, bearer))
+		v.places(h.places(r, bearer))
 		if r.URL.Query().Get("saved") == "1" {
 			v.Saved = v.W.Saved
 		}
@@ -126,7 +127,7 @@ func (h *BuyingSettingsHandler) set(w http.ResponseWriter, r *http.Request) {
 	v := newBuyingView(lang)
 	if code := hiddenIn(want); code != "" {
 		v.fill(&want, version)
-		v.tafs(h.liveTafs(r, bearer))
+		v.places(h.places(r, bearer))
 		v.At, v.Problem = code, v.W.Refusal(words.BuyingHidden)
 		h.render(w, r, v)
 		return
@@ -160,20 +161,21 @@ func (h *BuyingSettingsHandler) set(w http.ResponseWriter, r *http.Request) {
 		v.Problem = v.W.Unavailable
 	}
 	if v.Loaded {
-		v.tafs(h.liveTafs(r, bearer))
+		v.places(h.places(r, bearer))
 	}
 	h.render(w, r, v)
 }
 
-// liveTafs are the tafs "which taf" offers; none when they can't be read
-// (tafs cloud still checks the one chosen).
-func (h *BuyingSettingsHandler) liveTafs(r *http.Request, bearer string) []tafscloud.Taf {
-	tafs, err := h.tafs.Tafs(r.Context(), bearer)
+// places are what "which taf" and "connected app" offer, from tafs cloud's
+// light read of where documents may go; none when they can't be read (tafs
+// cloud still checks the one chosen).
+func (h *BuyingSettingsHandler) places(r *http.Request, bearer string) tafscloud.BuyingPlaces {
+	p, err := h.tafs.BuyingPlaces(r.Context(), bearer)
 	if err != nil {
-		h.logger.WarnContext(r.Context(), "buying settings: tafs read failed", slog.String("err", err.Error()))
-		return nil
+		h.logger.WarnContext(r.Context(), "buying settings: places read failed", slog.String("err", err.Error()))
+		return tafscloud.BuyingPlaces{}
 	}
-	return tafs
+	return p
 }
 
 // profileFromForm is the profile the form asks for, as typed: a delivery
@@ -218,9 +220,9 @@ func profileFromForm(f url.Values) tafscloud.BuyingProfile {
 	}
 	switch kind := f.Get("doc_kind"); kind {
 	case "drive":
-		p.DocumentsTo = tafscloud.BuyingDocuments{Kind: kind, Connection: f.Get("doc_connection"), Folder: f.Get("doc_folder")}
+		p.DocumentsTo = tafscloud.BuyingDocuments{Kind: kind, Connection: f.Get("doc_drive"), Folder: f.Get("doc_folder")}
 	case "accounting":
-		p.DocumentsTo = tafscloud.BuyingDocuments{Kind: kind, Connection: f.Get("doc_connection")}
+		p.DocumentsTo = tafscloud.BuyingDocuments{Kind: kind, Connection: f.Get("doc_accounting")}
 	case "taf":
 		p.DocumentsTo = tafscloud.BuyingDocuments{Kind: kind, Taf: f.Get("doc_taf")}
 	default:
@@ -327,6 +329,14 @@ type buyingView struct {
 	Invoice   tafscloud.BuyingInvoice
 	Documents tafscloud.BuyingDocuments
 	Tafs      []tafscloud.Taf
+	// Connections are what drive and accounting each offer, by grant.
+	Connections []tafscloud.BuyingConnection
+	// TafsRead and ConnectionsRead say each list was read, so an empty
+	// list's line ("no taf yet", "no connected app yet") is said only when
+	// it's true, and a list that couldn't be read says so instead.
+	TafsRead, ConnectionsRead bool
+	// Company is whether the account is a company's, when tafs cloud says.
+	Company *bool
 }
 
 type buyingAddressRow struct {
@@ -375,21 +385,28 @@ func (v *buyingView) fill(p *tafscloud.BuyingProfile, version int) {
 	}
 }
 
-// tafs are the choices for "which taf": the live ones, and the one chosen
-// even when it isn't among them (or they couldn't be read), so a save never
-// drops it unseen; tafs cloud then says it isn't live.
-func (v *buyingView) tafs(t []tafscloud.Taf) {
-	v.Tafs = t
-	if v.Documents.Taf == "" {
-		return
+// places are the choices for "which taf" and each kind's "connected app":
+// what tafs cloud offers, and the one chosen even when it isn't among them
+// (or they couldn't be read), so a save never drops it unseen; tafs cloud
+// then says it isn't one.
+func (v *buyingView) places(p tafscloud.BuyingPlaces) {
+	v.Company = p.Company
+	v.Tafs, v.Connections = p.Tafs, p.Connections
+	v.TafsRead, v.ConnectionsRead = p.Tafs != nil, p.Connections != nil
+	d := v.Documents
+	switch {
+	case d.Kind == "taf" && d.Taf != "" && !slices.ContainsFunc(v.Tafs, func(t tafscloud.Taf) bool { return t.ID == d.Taf }):
+		v.Tafs = append(v.Tafs, tafscloud.Taf{ID: d.Taf, Name: d.Taf})
+	case (d.Kind == "drive" || d.Kind == "accounting") && d.Connection != "" &&
+		!slices.ContainsFunc(v.Connections, func(c tafscloud.BuyingConnection) bool { return c.Grant == d.Connection }):
+		v.Connections = append(v.Connections, tafscloud.BuyingConnection{Grant: d.Connection, Name: d.Connection})
 	}
-	for _, x := range t {
-		if x.ID == v.Documents.Taf {
-			return
-		}
-	}
-	v.Tafs = append(v.Tafs, tafscloud.Taf{ID: v.Documents.Taf, Name: v.Documents.Taf})
 }
+
+// ShowsCompanyHelp and ShowsPersonHelp say which invoice help line applies:
+// both while tafs cloud doesn't say which the account is.
+func (v buyingView) ShowsCompanyHelp() bool { return v.Company == nil || *v.Company }
+func (v buyingView) ShowsPersonHelp() bool  { return v.Company == nil || !*v.Company }
 
 func (h *BuyingSettingsHandler) render(w http.ResponseWriter, r *http.Request, v buyingView) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -467,8 +484,8 @@ var buyingPage = template.Must(template.New("buying").Parse(`<!doctype html>
     </fieldset>
     <fieldset id="invoice">
       <legend>{{.W.InvoiceTitle}}</legend>
-      <p class="help">{{.W.InvoiceHelpCompany}}</p>
-      <p class="help">{{.W.InvoiceHelpPerson}}</p>
+      {{if .ShowsCompanyHelp}}<p class="help">{{.W.InvoiceHelpCompany}}</p>{{end}}
+      {{if .ShowsPersonHelp}}<p class="help">{{.W.InvoiceHelpPerson}}</p>{{end}}
       {{with .ProblemIn "invoice"}}<p class="bad" role="alert" data-code="{{$.At}}">{{.}}</p>{{end}}
       <label>{{.W.InvoiceName}}<input type="text" name="i_name" value="{{.Invoice.Name}}" autocomplete="organization"></label>
       <fieldset>
@@ -489,11 +506,16 @@ var buyingPage = template.Must(template.New("buying").Parse(`<!doctype html>
       {{with .ProblemIn "documents"}}<p class="bad" role="alert" data-code="{{$.At}}">{{.}}</p>{{end}}
       <label class="choice"><input type="radio" name="doc_kind" value="files"{{if eq .Documents.Kind "files"}} checked{{end}}> {{.W.DocumentsFiles}}</label>
       <label class="choice"><input type="radio" name="doc_kind" value="drive"{{if eq .Documents.Kind "drive"}} checked{{end}}> {{.W.DocumentsDrive}}</label>
+      {{if .Connections}}<fieldset>
+        <label>{{.W.DocumentsConnection}}<select name="doc_drive"><option value=""></option>{{range .Connections}}<option value="{{.Grant}}"{{if and (eq $.Documents.Kind "drive") (eq .Grant $.Documents.Connection)}} selected{{end}}>{{.Name}}</option>{{end}}</select></label>
+        <label>{{.W.DocumentsFolder}}<input type="text" name="doc_folder" value="{{.Documents.Folder}}"></label>
+      </fieldset>{{else if .ConnectionsRead}}<p class="help">{{.W.DocumentsNoConnection}}</p>{{else}}<p class="help">{{.W.Unavailable}}</p>{{end}}
       <label class="choice"><input type="radio" name="doc_kind" value="accounting"{{if eq .Documents.Kind "accounting"}} checked{{end}}> {{.W.DocumentsAccounting}}</label>
+      {{if .Connections}}<fieldset>
+        <label>{{.W.DocumentsConnection}}<select name="doc_accounting"><option value=""></option>{{range .Connections}}<option value="{{.Grant}}"{{if and (eq $.Documents.Kind "accounting") (eq .Grant $.Documents.Connection)}} selected{{end}}>{{.Name}}</option>{{end}}</select></label>
+      </fieldset>{{else if .ConnectionsRead}}<p class="help">{{.W.DocumentsNoConnection}}</p>{{else}}<p class="help">{{.W.Unavailable}}</p>{{end}}
       <label class="choice"><input type="radio" name="doc_kind" value="taf"{{if eq .Documents.Kind "taf"}} checked{{end}}> {{.W.DocumentsTaf}}</label>
-      <label>{{.W.DocumentsConnection}}<input type="text" name="doc_connection" value="{{.Documents.Connection}}"></label>
-      <label>{{.W.DocumentsFolder}}<input type="text" name="doc_folder" value="{{.Documents.Folder}}"></label>
-      <label>{{.W.DocumentsWhichTaf}}<select name="doc_taf"><option value=""></option>{{range .Tafs}}<option value="{{.ID}}"{{if eq .ID $.Documents.Taf}} selected{{end}}>{{.Name}}</option>{{end}}</select></label>
+      {{if .Tafs}}<label>{{.W.DocumentsWhichTaf}}<select name="doc_taf"><option value=""></option>{{range .Tafs}}<option value="{{.ID}}"{{if eq .ID $.Documents.Taf}} selected{{end}}>{{.Name}}</option>{{end}}</select></label>{{else if .TafsRead}}<p class="help">{{.W.DocumentsNoTaf}}</p>{{else}}<p class="help">{{.W.Unavailable}}</p>{{end}}
     </fieldset>
     <p class="help">{{.W.NeverAsked}}</p>
     <button class="go" type="submit">{{.W.Save}}</button>

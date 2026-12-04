@@ -65,6 +65,27 @@ type Taf struct {
 	Name string `json:"name"`
 }
 
+// BuyingConnection is one of the account's app connections that holds a
+// sign-in, by its grant, with the app's name and the taf it's for. Nothing
+// says whether it's a drive or an accounting app: the go-live check (its
+// tool granted on the buying taf's Cards) is what decides.
+type BuyingConnection struct {
+	Grant string `json:"grant"`
+	Name  string `json:"name"`
+	Taf   string `json:"taf,omitempty"`
+}
+
+// BuyingPlaces is where the shop's documents may go, as tafs cloud accepts
+// them (GET /v1/me/buying/places): the tafs the profile may name, the app
+// connections by grant, and whether the account is a company's. Connections
+// is nil when tafs cloud couldn't read them and empty when there are none,
+// so a list that couldn't be read is never shown as an empty one.
+type BuyingPlaces struct {
+	Tafs        []Taf              `json:"tafs"`
+	Connections []BuyingConnection `json:"connections"`
+	Company     *bool              `json:"company,omitempty"`
+}
+
 // BuyingRefusal is a change tafs cloud didn't keep: 400 with the rule's code,
 // 403 (forbidden: not who manages billing), or 409 (stale: it changed since
 // it was read, with Current as it stands now). It is an ErrRefused.
@@ -98,13 +119,14 @@ func (c *Client) SetBuying(ctx context.Context, bearer string, p BuyingProfile, 
 	return v.Buying, err
 }
 
-// Tafs lists the account's live tafs.
-func (c *Client) Tafs(ctx context.Context, bearer string) ([]Taf, error) {
+// BuyingPlaces reads where the shop's documents may go (billing.manage
+// only), a read with no side work.
+func (c *Client) BuyingPlaces(ctx context.Context, bearer string) (BuyingPlaces, error) {
 	var v struct {
-		Tafs []Taf `json:"tafs"`
+		Places BuyingPlaces `json:"places"`
 	}
-	err := c.do(ctx, http.MethodGet, "/v1/tafs", bearer, nil, &v)
-	return v.Tafs, err
+	err := c.do(ctx, http.MethodGet, "/v1/me/buying/places", bearer, nil, &v)
+	return v.Places, err
 }
 
 // buying is do for /v1/me/buying, whose refusals carry a code (and, on 409,

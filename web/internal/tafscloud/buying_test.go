@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"testing"
 )
 
@@ -23,8 +24,8 @@ func TestBuyingClient(t *testing.T) {
 		if r.Header.Get("Authorization") != "Bearer b-1" {
 			t.Errorf("%s %s with %q", r.Method, r.URL.Path, r.Header.Get("Authorization"))
 		}
-		if r.URL.Path == "/v1/tafs" {
-			_, _ = w.Write([]byte(`{"tafs":[{"id":"taf_books","name":"Books","job":"x"}],"removing":[]}`))
+		if r.URL.Path == "/v1/me/buying/places" {
+			_, _ = w.Write(placesAnswer)
 			return
 		}
 		if r.URL.Path != "/v1/me/buying" {
@@ -99,8 +100,43 @@ func TestBuyingClient(t *testing.T) {
 		t.Errorf("503: %v", err)
 	}
 
-	tafs, err := c.Tafs(ctx, "b-1")
-	if err != nil || len(tafs) != 1 || tafs[0].ID != "taf_books" || tafs[0].Name != "Books" {
-		t.Errorf("tafs %+v %v", tafs, err)
+	places, err := c.BuyingPlaces(ctx, "b-1")
+	if err != nil || len(places.Tafs) != 2 || places.Tafs[0] != (Taf{ID: "invoices", Name: "Invoices"}) || len(places.Connections) != 2 ||
+		places.Connections[0] != (BuyingConnection{Grant: "g_drive1", Name: "Example Drive", Taf: "invoices"}) || places.Company == nil || !*places.Company {
+		t.Errorf("places %+v %v", places, err)
+	}
+}
+
+// placesAnswer is tafs cloud's own answer to GET /v1/me/buying/places, as its
+// tests write it (contracts/buying-places.json in tafs, copied here).
+var placesAnswer = func() []byte {
+	b, err := os.ReadFile("testdata/buying-places.json")
+	if err != nil {
+		panic(err)
+	}
+	var c struct {
+		Answer json.RawMessage `json:"answer"`
+	}
+	if err := json.Unmarshal(b, &c); err != nil {
+		panic(err)
+	}
+	return c.Answer
+}()
+
+// An app list tafs cloud couldn't read is left out of its answer; one with
+// no app is empty. The page says something different for each.
+func TestBuyingPlacesTellsUnreadFromNone(t *testing.T) {
+	for answer, read := range map[string]bool{
+		`{"places":{"company":false,"tafs":[]}}`:                  false,
+		`{"places":{"company":false,"tafs":[],"connections":[]}}`: true,
+	} {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			_, _ = w.Write([]byte(answer))
+		}))
+		p, err := New(srv.URL).BuyingPlaces(context.Background(), "b-1")
+		srv.Close()
+		if err != nil || (p.Connections != nil) != read || p.Tafs == nil || len(p.Tafs) != 0 {
+			t.Errorf("%s: %+v %v", answer, p, err)
+		}
 	}
 }

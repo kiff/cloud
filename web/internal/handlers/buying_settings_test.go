@@ -20,7 +20,7 @@ import (
 
 type fakeBuyingAPI struct {
 	buying          tafscloud.Buying
-	tafs            []tafscloud.Taf
+	places          tafscloud.BuyingPlaces
 	readErr, setErr error
 	bearer          string
 	got             *tafscloud.BuyingProfile
@@ -37,8 +37,8 @@ func (f *fakeBuyingAPI) SetBuying(_ context.Context, bearer string, p tafscloud.
 	return f.buying, f.setErr
 }
 
-func (f *fakeBuyingAPI) Tafs(context.Context, string) ([]tafscloud.Taf, error) {
-	return f.tafs, nil
+func (f *fakeBuyingAPI) BuyingPlaces(context.Context, string) (tafscloud.BuyingPlaces, error) {
+	return f.places, nil
 }
 
 func serveBuying(api *fakeBuyingAPI, r *http.Request) (int, string, http.Header) {
@@ -197,7 +197,13 @@ func formOf(t *testing.T, body json.RawMessage) (url.Values, bool) {
 				return nil, false
 			}
 			f.Set("doc_kind", d["kind"])
-			f.Set("doc_connection", d["connection"])
+			// Each kind's own "connected app" list: the form sends both.
+			switch d["kind"] {
+			case "drive":
+				f.Set("doc_drive", d["connection"])
+			case "accounting":
+				f.Set("doc_accounting", d["connection"])
+			}
 			f.Set("doc_folder", d["folder"])
 			f.Set("doc_taf", d["taf"])
 		default:
@@ -393,7 +399,10 @@ func TestBuyingReadShowsTheProfile(t *testing.T) {
 			DeliverTo:   []tafscloud.BuyingAddress{{Line1: "12 rue de la Paix", PostalCode: "75002", City: "Paris", Country: "FR"}},
 			DocumentsTo: tafscloud.BuyingDocuments{Kind: "taf", Taf: "taf_gone"},
 		}},
-		tafs: []tafscloud.Taf{{ID: "taf_books", Name: "Books"}},
+		places: tafscloud.BuyingPlaces{
+			Tafs:        []tafscloud.Taf{{ID: "taf_books", Name: "Books"}},
+			Connections: []tafscloud.BuyingConnection{{Grant: "g_drive1", Name: "Google Drive", Taf: "taf_books"}, {Grant: "g_qonto", Name: "Qonto"}},
+		},
 	}
 	status, body, hdr := serveBuying(api, coachRequest(http.MethodGet, BuyingSettingsPath+"?lang=ar&saved=1", nil, true))
 	if status != http.StatusOK {
@@ -404,7 +413,9 @@ func TestBuyingReadShowsTheProfile(t *testing.T) {
 	}
 	ar := words.BuyingIn("ar")
 	for _, want := range []string{`dir="rtl"`, shown(ar.Saved), shown(ar.Who), shown(ar.NeverAsked), `name="version" value="2"`, `value="Ana Lind"`,
-		`<option value="taf_books">Books</option>`, `<option value="taf_gone" selected>`} {
+		`<option value="taf_books">Books</option>`, `<option value="taf_gone" selected>`,
+		`<select name="doc_drive"><option value=""></option><option value="g_drive1">Google Drive</option>`,
+		`<option value="g_qonto">Qonto</option>`, shown(ar.InvoiceHelpCompany), shown(ar.InvoiceHelpPerson)} {
 		if !strings.Contains(body, want) {
 			t.Errorf("missing %q", want)
 		}
@@ -476,5 +487,70 @@ func TestBuyingSignedOutAndCrossSite(t *testing.T) {
 	form := url.Values{"buyer_name": {"Ana"}, "buyer_email": {"a@example.com"}, "doc_kind": {"files"}}
 	if status, _, hdr := serveBuying(api, coachRequest(http.MethodPost, BuyingSettingsPath, form, true)); status != http.StatusSeeOther || !strings.HasPrefix(hdr.Get("Location"), "/sign-in") {
 		t.Errorf("signed out on save: %d", status)
+	}
+}
+
+// Drive and accounting are chosen from the account's own connections, by
+// grant, never typed: the same list under both, and neither can be picked
+// with none. The invoice help says only what applies when tafs cloud says
+// who's buying.
+func TestBuyingPlacesAreChosenNotTyped(t *testing.T) {
+	t.Parallel()
+	company := true
+	api := &fakeBuyingAPI{places: tafscloud.BuyingPlaces{
+		Tafs:        []tafscloud.Taf{},
+		Connections: []tafscloud.BuyingConnection{{Grant: "g_drive1", Name: "Google Drive", Taf: "taf_books"}},
+		Company:     &company,
+	}}
+	_, body, _ := serveBuying(api, coachRequest(http.MethodGet, BuyingSettingsPath, nil, true))
+	en := words.BuyingIn("en")
+	for _, kind := range []string{"drive", "accounting"} {
+		if !strings.Contains(body, `value="`+kind+`">`) {
+			t.Errorf("%s can't be chosen, with an app connected", kind)
+		}
+		if !strings.Contains(body, `<select name="doc_`+kind+`"><option value=""></option><option value="g_drive1">Google Drive</option>`) {
+			t.Errorf("%s doesn't offer the connection", kind)
+		}
+	}
+	// An empty list keeps its choice, with a line under it saying why
+	// there's nothing to pick; Save is left to tafs cloud's documents_to.
+	if !strings.Contains(body, `value="taf">`) || !strings.Contains(body, shown(en.DocumentsNoTaf)) {
+		t.Error("with no taf, the choice or its line is missing")
+	}
+	if strings.Contains(body, shown(en.DocumentsNoConnection)) {
+		t.Error("says there's no connected app, with one")
+	}
+	for _, not := range []string{`name="doc_connection"`, shown(en.InvoiceHelpPerson)} {
+		if strings.Contains(body, not) {
+			t.Errorf("shows %q", not)
+		}
+	}
+	if !strings.Contains(body, shown(en.InvoiceHelpCompany)) {
+		t.Error("a company's invoice help is missing")
+	}
+	// Each kind takes its own list's grant, never the other's.
+	f := url.Values{"doc_kind": {"accounting"}, "doc_drive": {"g_drive1"}, "doc_accounting": {"g_qonto"}, "doc_folder": {"x"}}
+	_, none, _ := serveBuying(&fakeBuyingAPI{places: tafscloud.BuyingPlaces{Tafs: []tafscloud.Taf{}, Connections: []tafscloud.BuyingConnection{}}},
+		coachRequest(http.MethodGet, BuyingSettingsPath, nil, true))
+	for _, want := range []string{`value="drive">`, `value="accounting">`} {
+		if !strings.Contains(none, want) {
+			t.Errorf("with no connection: missing %q", want)
+		}
+	}
+	if strings.Count(none, shown(en.DocumentsNoConnection)) != 2 || strings.Contains(none, `name="doc_drive"`) {
+		t.Error("with no connection, each choice needs its line and no empty list")
+	}
+	// Lists tafs cloud couldn't read are never shown as empty ones.
+	_, unread, _ := serveBuying(&fakeBuyingAPI{}, coachRequest(http.MethodGet, BuyingSettingsPath, nil, true))
+	if strings.Contains(unread, shown(en.DocumentsNoConnection)) || strings.Contains(unread, shown(en.DocumentsNoTaf)) ||
+		strings.Count(unread, shown(en.Unavailable)) != 3 {
+		t.Error("unread lists read as empty ones")
+	}
+	if d := profileFromForm(f).DocumentsTo; d != (tafscloud.BuyingDocuments{Kind: "accounting", Connection: "g_qonto"}) {
+		t.Errorf("accounting sends %+v", d)
+	}
+	f.Set("doc_kind", "drive")
+	if d := profileFromForm(f).DocumentsTo; d != (tafscloud.BuyingDocuments{Kind: "drive", Connection: "g_drive1", Folder: "x"}) {
+		t.Errorf("drive sends %+v", d)
 	}
 }
