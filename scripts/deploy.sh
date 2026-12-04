@@ -213,11 +213,9 @@ KIFF_CLERK_FRONTEND_API="${KIFF_CLERK_FRONTEND_API:-}"
 if [[ -z "$KIFF_CLERK_PUBLISHABLE_KEY" ]]; then
 	fail "KIFF_CLERK_PUBLISHABLE_KEY is not set (the repository variable, or .env.deploy). It is public: pk_live_..." 2
 fi
-# Session cookie domain. Defaults to ".kiff.dev" so a session
-# minted on the marketing apex (kiff.dev) is also sent to the
-# dashboard host (app.kiff.dev) — both proxy to the same kiff-web
-# binary. Without this the cookie is host-only and sign-in loops
-# between the two hosts through Clerk. Override per-environment in
+# The parent domain the signed-in hint is set for, so the marketing
+# apex (kiff.dev) can show a signed-in nav. The session cookie itself
+# is host-only, on the app host. Override per-environment in
 # .env.deploy if the public host ever changes.
 KIFF_COOKIE_DOMAIN="${KIFF_COOKIE_DOMAIN:-.kiff.dev}"
 
