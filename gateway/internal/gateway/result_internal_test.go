@@ -297,6 +297,11 @@ func TestKeptStructuredKeepsItsKeysAndReplacesMediaWhereItStands(t *testing.T) {
 		{"a data: URL", `{"avatar":"data:image/png;base64,QUJD","id":"x1"}`, "QUJD", `"id":"x1"`},
 		{"a data: URL with no type", `{"avatar":" DATA:;base64,QUJD","id":"x1"}`, "QUJD", `"id":"x1"`},
 		{"an SVG data: URL", `{"logo":"data:image/svg+xml,QUJD","note":"kept"}`, "QUJD", `"note":"kept"`},
+		{"media by its mimeType alone", `{"shot":{"mimeType":"image/png","data":"QUJD"},"id":"x1"}`, "QUJD", `"id":"x1"`},
+		{"media by its mime_type alone", `{"shot":{"mime_type":" Image/JPEG","data":"QUJD"},"id":"x1"}`, "QUJD", `"id":"x1"`},
+		{"a type with a trailing space", `{"shot":{"type":"image ","data":"QUJD"},"id":"x1"}`, "QUJD", `"id":"x1"`},
+		{"a video", `{"clip":{"type":"video","data":"QUJD"},"id":"x1"}`, "QUJD", `"id":"x1"`},
+		{"a video by its mimeType", `{"clip":{"mimeType":"video/mp4","data":"QUJD"},"id":"x1"}`, "QUJD", `"id":"x1"`},
 	} {
 		in := `{"content":[{"type":"text","text":"done"}],"structuredContent":` + c.structured + `}`
 		out, replaced := keptWithoutMedia(json.RawMessage(in))
@@ -305,7 +310,7 @@ func TestKeptStructuredKeepsItsKeysAndReplacesMediaWhereItStands(t *testing.T) {
 		}
 	}
 	// Text that only starts with the word is kept.
-	for _, s := range []string{`{"note":"data: 3 rows"}`, `{"note":"database:x,y"}`, `{"type":"imagery","data":"kept"}`} {
+	for _, s := range []string{`{"note":"data: 3 rows"}`, `{"note":"database:x,y"}`, `{"type":"imagery","data":"kept"}`, `{"mimeType":"text/plain","data":"kept"}`, `{"mime_type":"application/pdf","name":"kept"}`} {
 		in := `{"structuredContent":` + s + `}`
 		if out, replaced := keptWithoutMedia(json.RawMessage(in)); replaced || string(out) != in {
 			t.Errorf("%s: %s %v", s, out, replaced)

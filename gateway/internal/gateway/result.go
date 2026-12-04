@@ -652,15 +652,16 @@ func keptStructured(raw json.RawMessage) (kept json.RawMessage, changed bool) {
 	return b, true
 }
 
-// withoutMedia is v with each MCP media shape in it replaced by
-// mediaNotKept (keptStructured). plainShape bounds how deep it goes.
+// withoutMedia is v with each media shape in it replaced by mediaNotKept
+// (keptStructured): an object with a blob, or that says it's media
+// (isMedia), and a data: URL. plainShape bounds how deep it goes.
 func withoutMedia(v any) (any, bool) {
 	switch x := v.(type) {
 	case map[string]any:
 		if _, ok := x["blob"]; ok {
 			return mediaNotKept, true
 		}
-		if kind, ok := x["type"].(string); ok && (strings.EqualFold(kind, "image") || strings.EqualFold(kind, "audio")) {
+		if isMedia(x) {
 			return mediaNotKept, true
 		}
 		changed := false
@@ -684,6 +685,28 @@ func withoutMedia(v any) (any, bool) {
 		}
 	}
 	return v, false
+}
+
+// isMedia says an object says it's media: its type, trimmed and in any case,
+// is image, audio or video, or its mimeType or mime_type, the same way, starts
+// image/, audio/ or video/. MCP's media blocks say so by type; other tools'
+// objects often by their media type alone.
+func isMedia(x map[string]any) bool {
+	if kind, ok := x["type"].(string); ok {
+		switch strings.ToLower(strings.TrimSpace(kind)) {
+		case "image", "audio", "video":
+			return true
+		}
+	}
+	for _, key := range []string{"mimeType", "mime_type"} {
+		if mt, ok := x[key].(string); ok {
+			mt = strings.ToLower(strings.TrimSpace(mt))
+			if strings.HasPrefix(mt, "image/") || strings.HasPrefix(mt, "audio/") || strings.HasPrefix(mt, "video/") {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // dataURL is a data: URL (RFC 2397): the scheme, an optional media type and
