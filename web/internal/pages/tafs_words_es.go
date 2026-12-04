@@ -33,7 +33,7 @@ var tafsES = tafsWords{
 	Skip:        "Ir al contenido", Menu: "Menú principal", Languages: "Idiomas", Pricing: "Precios", Download: "Descargar", Scroll: "Desliza",
 
 	H1: "El asistente que se encarga", H1Em: "del trabajo rutinario de tu empresa.",
-	Lede:     "En las apps que ya usas. Tú fijas sus límites, las acciones importantes esperan tu sí y la IA nunca ve tus contraseñas ni tus claves.",
+	Lede:     "En las apps que ya usas. Tú fijas sus límites, las acciones importantes esperan tu sí y la IA nunca ve tus contraseñas.",
 	Jobs:     [4]string{"Confirmar cada ticket", "Atender a los nuevos contactos", "Seguir los paquetes con retraso", "Retener a un cliente que cancela"},
 	HeroRing: "sin acceso a ciegas · firmado en tu móvil ·", YesNo: "sí/no",
 

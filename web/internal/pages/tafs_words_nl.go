@@ -33,7 +33,7 @@ var tafsNL = tafsWords{
 	Skip:        "Naar de inhoud", Menu: "Hoofdmenu", Languages: "Talen", Pricing: "Prijzen", Download: "Download", Scroll: "Scroll",
 
 	H1: "De assistent die het routinewerk", H1Em: "van je bedrijf doet.",
-	Lede:     "In de apps die je al gebruikt. Jij stelt de grenzen in, wat ertoe doet wacht op jouw ja, en de AI ziet nooit je wachtwoorden of sleutels.",
+	Lede:     "In de apps die je al gebruikt. Jij stelt de grenzen in, wat ertoe doet wacht op jouw ja, en de AI ziet nooit je wachtwoorden.",
 	Jobs:     [4]string{"Elk ticket bevestigen", "Nieuwe leads opvolgen", "Vertraagde pakketten nagaan", "Een klant behouden die opzegt"},
 	HeroRing: "geen blinde toegang · getekend op je telefoon ·", YesNo: "ja/nee",
 
