@@ -81,3 +81,36 @@ jobs:
         run: |
           kill "$(cat "$RUNNER_TEMP/api.pid")" 2>/dev/null || true
           cat "$RUNNER_TEMP/api.log" 2>/dev/null || true
+
+  web:
+    # The web binary, built from this tree, refuses to start as production
+    # with a session cookie that isn't Secure.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: web/go.mod
+          cache-dependency-path: web/go.sum
+      - name: Build the web binary
+        run: go build -o "$RUNNER_TEMP/web" ./cmd/web
+      - name: As production, it refuses to start with a cookie that isn't Secure
+        env:
+          KIFF_ENV: production
+          KIFF_AUTH_PROVIDER: clerk
+          KIFF_REGION_TABLE: /nonexistent/country.csv.gz
+          KIFF_COOKIE_SECURE: "false"
+        run: |
+          set -uo pipefail
+          if timeout 30 "$RUNNER_TEMP/web" -addr 127.0.0.1:8082 >"$RUNNER_TEMP/web.log" 2>&1; then
+            echo "it started as production with a cookie that isn't Secure"; exit 1
+          fi
+          grep -q 'KIFF_ENV=production requires the session cookie to be Secure' "$RUNNER_TEMP/web.log" || { cat "$RUNNER_TEMP/web.log"; exit 1; }

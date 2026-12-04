@@ -36,7 +36,7 @@ func (h *OpsHandler) activity(w http.ResponseWriter, r *http.Request) {
 	}
 	receipts, err := h.receipts.ListRecentAcrossTenants(r.Context(), limit)
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		h.opsFailed(w, r, "", err, nil)
 		return
 	}
 	rows := make([]OpsActivityRow, 0, len(receipts))

@@ -55,7 +55,7 @@ func (h *OpsHandler) overview(w http.ResponseWriter, r *http.Request) {
 
 	tenants, err := h.tenants.List(ctx, tenant.ListFilter{})
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		h.opsFailed(w, r, "", err, nil)
 		return
 	}
 	stats := OpsTenantStats{
@@ -79,7 +79,7 @@ func (h *OpsHandler) overview(w http.ResponseWriter, r *http.Request) {
 	from := usage.HourBucket(now.Add(-opsActivityWindowDays * 24 * time.Hour))
 	counters, err := h.usage.Snapshot(ctx, usage.Filter{HourFrom: from})
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		h.opsFailed(w, r, "", err, nil)
 		return
 	}
 	totals := map[string]uint64{}
@@ -90,7 +90,7 @@ func (h *OpsHandler) overview(w http.ResponseWriter, r *http.Request) {
 	// Recent receipts across all tenants (count within the window).
 	recentReceipts, err := h.receipts.ListRecentAcrossTenants(ctx, receipt.OpsActivityLimit)
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		h.opsFailed(w, r, "", err, nil)
 		return
 	}
 	receiptsRecent := 0
@@ -103,7 +103,7 @@ func (h *OpsHandler) overview(w http.ResponseWriter, r *http.Request) {
 	// Anchor backlog health (cross-tenant): pending count + oldest age.
 	pending, oldest, err := h.receipts.AnchorBacklog(ctx)
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		h.opsFailed(w, r, "", err, nil)
 		return
 	}
 	backlog := OpsBacklog{Pending: pending, OldestAgeSeconds: backlogAgeSeconds(oldest, now)}
@@ -113,7 +113,7 @@ func (h *OpsHandler) overview(w http.ResponseWriter, r *http.Request) {
 	monthFrom := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC)
 	monthRows, err := h.usage.Snapshot(ctx, usage.Filter{HourFrom: monthFrom})
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		h.opsFailed(w, r, "", err, nil)
 		return
 	}
 	byTenant := groupUsageByTenant(monthRows)
