@@ -33,7 +33,7 @@ var tafsPL = tafsWords{
 	Skip:        "Przejdź do treści", Menu: "Menu główne", Languages: "Języki", Pricing: "Ceny", Download: "Pobierz", Scroll: "Przewiń",
 
 	H1: "Asystent, który prowadzi", H1Em: "rutynową pracę Twojej firmy.",
-	Lede:     "W aplikacjach, których już używasz. To Ty ustalasz jego limity, ważne działania czekają na Twoje „tak”, a AI nigdy nie widzi Twoich haseł ani kluczy.",
+	Lede:     "W aplikacjach, których już używasz. To Ty ustalasz jego limity, ważne działania czekają na Twoje „tak”, a AI nigdy nie widzi Twoich haseł.",
 	Jobs:     [4]string{"Potwierdzaj każde zgłoszenie", "Odzywaj się do nowych leadów", "Pilnuj spóźnionych paczek", "Zatrzymuj klientów, którzy rezygnują"},
 	HeroRing: "bez dostępu na ślepo · podpisane w telefonie ·", YesNo: "tak/nie",
 

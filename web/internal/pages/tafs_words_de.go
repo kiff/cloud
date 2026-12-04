@@ -33,7 +33,7 @@ var tafsDE = tafsWords{
 	Skip:        "Zum Inhalt springen", Menu: "Hauptmenü", Languages: "Sprachen", Pricing: "Preise", Download: "Download", Scroll: "Scrollen",
 
 	H1: "Der Assistent, der die Routinearbeit", H1Em: "deines Unternehmens erledigt.",
-	Lede:     "In den Apps, die du schon nutzt. Du setzt seine Grenzen, was zählt, wartet auf dein Ja, und die KI sieht nie deine Passwörter oder Schlüssel.",
+	Lede:     "In den Apps, die du schon nutzt. Du setzt seine Grenzen, was zählt, wartet auf dein Ja, und die KI sieht nie deine Passwörter.",
 	Jobs:     [4]string{"Jedes Ticket bestätigen", "Neue Leads nachfassen", "Verspätete Pakete verfolgen", "Kunden halten, die kündigen"},
 	HeroRing: "kein blinder Zugriff · auf deinem Handy unterschrieben ·", YesNo: "ja/nein",
 

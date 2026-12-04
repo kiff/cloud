@@ -33,7 +33,7 @@ var tafsPT = tafsWords{
 	Skip:        "Saltar para o conteúdo", Menu: "Menu principal", Languages: "Idiomas", Pricing: "Preços", Download: "Transferir", Scroll: "Deslize",
 
 	H1: "O assistente que trata", H1Em: "do trabalho de rotina da sua empresa.",
-	Lede:     "Nas apps que já usa. Define os limites, as ações que importam esperam pelo seu sim e a IA nunca vê as suas palavras-passe nem as suas chaves.",
+	Lede:     "Nas apps que já usa. Define os limites, as ações que importam esperam pelo seu sim e a IA nunca vê as suas palavras-passe.",
 	Jobs:     [4]string{"Confirmar cada pedido de suporte", "Responder a novos contactos", "Acompanhar encomendas atrasadas", "Reter um cliente que cancela"},
 	HeroRing: "sem acesso às cegas · assinado no seu telemóvel ·", YesNo: "sim/não",
 

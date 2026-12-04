@@ -17,7 +17,7 @@ var tafsEN = tafsWords{
 	Skip:        "Skip to content", Menu: "Main", Languages: "Languages", Pricing: "Pricing", Download: "Download", Scroll: "Scroll",
 
 	H1: "The assistant that runs", H1Em: "your company's routine work.",
-	Lede:     "Across the apps you already use. You set its limits, the actions that matter wait for your yes, and the AI never sees your passwords or keys.",
+	Lede:     "Across the apps you already use. You set its limits, the actions that matter wait for your yes, and the AI never sees your passwords.",
 	Jobs:     [4]string{"Acknowledge every support ticket", "Follow up new leads", "Chase late parcels", "Save a customer who cancels"},
 	HeroRing: "no blind access · signed on your phone ·", YesNo: "yes/no",
 
