@@ -36,6 +36,9 @@ type PurchasePulled struct {
 	Outcome  string `json:"outcome"`
 	Last4    string `json:"last4,omitempty"`
 	OrderRef string `json:"order_ref,omitempty"`
+	// Ended is the step a not_ordered pay ended at, from contract's list
+	// (contract.PayEndedStep), or "".
+	Ended string `json:"ended,omitempty"`
 }
 
 func (c *Client) purchase(ctx context.Context, key, caseID, step string, body map[string]any, want int, out any) error {
@@ -99,8 +102,14 @@ func (c *Client) PurchasePulled(ctx context.Context, key string, s PurchaseSubmi
 	var out struct {
 		Verdict string `json:"verdict"`
 	}
-	err := c.purchase(ctx, key, s.CaseID, "pulled", map[string]any{"version": s.Version, "holder": s.Holder, "assignment": s.Assignment,
-		"outcome": p.Outcome, "last4": p.Last4, "order_ref": p.OrderRef}, http.StatusOK, &out)
+	body := map[string]any{"version": s.Version, "holder": s.Holder, "assignment": s.Assignment,
+		"outcome": p.Outcome, "last4": p.Last4, "order_ref": p.OrderRef}
+	// Sent only when there's one, so a pull with none is the body KIFF took
+	// before it knew the field.
+	if p.Ended != "" {
+		body["ended"] = p.Ended
+	}
+	err := c.purchase(ctx, key, s.CaseID, "pulled", body, http.StatusOK, &out)
 	return out.Verdict, err
 }
 

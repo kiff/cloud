@@ -121,3 +121,61 @@ func TestPayReadsTheLeasedCasesMoney(t *testing.T) {
 		t.Fatalf("Pay = %+v, %v; money read %v", got, err, m.read)
 	}
 }
+
+// endedStates is moneyStates with each case's ended, as Store.EndedOf reads it.
+type endedStates struct {
+	*moneyStates
+	ended map[string]string
+	err   error
+	read  []string
+}
+
+func (e *endedStates) EndedOf(_ context.Context, _ string, caseID string) (string, error) {
+	e.read = append(e.read, caseID)
+	return e.ended[caseID], e.err
+}
+
+// Invariant: a taf's runtime reads why its pay bought nothing only as a step on contract's list, and only for a pay its case ended not bought
+// Category: injection
+// Attack: a case's ended holding anything but a step (KIFF's own reasons, or text that reached the column some other way) read back to the taf as words; or a step read on a pay that was bought or is still sending
+// Refused: Pay answers ended for a not-bought pay only, and only a step on the list; the status is the case's whatever ended says
+func TestPayReadsWhyItBoughtNothingFromTheListOnly(t *testing.T) {
+	at := time.Date(2026, 12, 4, 0, 20, 0, 0, time.UTC)
+	const tenant = "t_acme"
+	caseOf := CaseIDFor(tenant, "p1")
+	for _, c := range []struct {
+		name, state, ended string
+		want               PayStatus
+	}{
+		{"not bought at a step", StateNotBought, "checkout_changed", PayStatus{Status: tooloutcome.RefusedByTool, Ended: "checkout_changed"}},
+		{"not bought, the checkout differs", StateNotBought, "checkout_differs", PayStatus{Status: tooloutcome.RefusedByTool, Ended: "checkout_differs"}},
+		{"not bought, no step", StateNotBought, "", PayStatus{Status: tooloutcome.RefusedByTool}},
+		{"not bought, the issuer's check", StateNotBought, EndedIssuerCheck, PayStatus{Status: tooloutcome.RefusedByTool}},
+		{"not bought, not used in time", StateNotBought, EndedNotUsedInTime, PayStatus{Status: tooloutcome.RefusedByTool}},
+		{"not bought, text", StateNotBought, "Declined: 4242 4242 4242 4242\nretry", PayStatus{Status: tooloutcome.RefusedByTool}},
+		{"bought, a step kept: never read", StateDone, "checkout_changed", PayStatus{Status: tooloutcome.Done, Money: PayCaptured}},
+		{"unknown, a step kept: never read", StateUnknown, "checkout_changed", PayStatus{Status: tooloutcome.Unknown, Asked: true}},
+		{"executing: never read", StateExecuting, "checkout_changed", PayStatus{Status: tooloutcome.Sending}},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			tools := fakeTools{"p1": {Status: tooloutcome.Done, At: at}}
+			e := &endedStates{moneyStates: &moneyStates{fakeStates: &fakeStates{states: map[string]string{caseOf: c.state}}, money: map[string]string{caseOf: MoneyCaptured}},
+				ended: map[string]string{caseOf: c.ended}}
+			got, err := PayOutcomes{Tools: tools, Cases: e}.Pay(context.Background(), tenant, "p1")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != c.want {
+				t.Fatalf("Pay = %+v, want %+v", got, c.want)
+			}
+			if (len(e.read) > 0) != (c.state == StateNotBought) {
+				t.Fatalf("ended read %v for %s", e.read, c.state)
+			}
+		})
+	}
+	// Unreadable: the error, never the status without its ended as if there were none.
+	e := &endedStates{moneyStates: &moneyStates{fakeStates: &fakeStates{states: map[string]string{caseOf: StateNotBought}}}, err: errors.New("db down")}
+	if got, err := (PayOutcomes{Tools: fakeTools{"p1": {Status: tooloutcome.Done, At: at}}, Cases: e}).Pay(context.Background(), tenant, "p1"); err == nil {
+		t.Fatalf("Pay = %+v with ended unreadable", got)
+	}
+}

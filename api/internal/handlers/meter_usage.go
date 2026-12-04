@@ -84,6 +84,9 @@ type MeterUsageHandler struct {
 	// sold says a sold switch is on (switches.Reader.On), as the offering
 	// reads it (WithSold); nil: each pack's cell as it was seeded.
 	sold func(ctx context.Context, name string) bool
+	// appleReview, App Review's accounts (WithAppleReviewAccounts): the packs
+	// waiting for Apple's review are listed to them with their Apple cell off.
+	appleReview map[string]bool
 	// tiersOn says the solo_tiers switch is on (WithTiers); nil: off.
 	tiersOn func(ctx context.Context) bool
 	// tierChanges says an app on a store ("apple", "google") can change a
@@ -156,6 +159,21 @@ func (h *MeterUsageHandler) WithGoogle() *MeterUsageHandler {
 // cell is on there, as the offering does.
 func (h *MeterUsageHandler) WithSold(on func(ctx context.Context, name string) bool) *MeterUsageHandler {
 	h.sold = on
+	return h
+}
+
+// WithAppleReviewAccounts names App Review's accounts, those whose App Store
+// sandbox purchases count (KIFF_APPLE_SANDBOX_TENANTS): the packs waiting for
+// Apple's review (offering.InAppleReview) are listed to them in the App Store,
+// their Apple cell off, so the reviewer finds what the build submits. Any
+// other account sees only what's on sale. Blank ids are ignored.
+func (h *MeterUsageHandler) WithAppleReviewAccounts(ids ...string) *MeterUsageHandler {
+	h.appleReview = map[string]bool{}
+	for _, id := range ids {
+		if id = strings.TrimSpace(id); id != "" {
+			h.appleReview[id] = true
+		}
+	}
 	return h
 }
 
@@ -711,7 +729,11 @@ func (h *MeterUsageHandler) addTasks(ctx context.Context, id auth.Identity, t te
 			// A pack is listed in a store only while its sold switch is on
 			// there, as the offering lists it: a size turned off (or not on
 			// yet) never shows in an app before the offering.
-			apple := h.soldIn(ctx, p.ID, offering.Apple)
+			// App Review's own account also finds the packs waiting for Apple's review: it buys them
+			// in the sandbox, where only its account's purchases count (the App Store processor's
+			// sandbox accounts), and no live install, iPhone or Mac, shows a row the App Store can't price yet.
+			apple := h.soldIn(ctx, p.ID, offering.Apple) ||
+				(h.appleReview[t.ID] && offering.InAppleReview[p.ID] && p.AppleProduct != "")
 			google := h.google && h.soldIn(ctx, p.ID, offering.Google)
 			if !apple && !google {
 				continue

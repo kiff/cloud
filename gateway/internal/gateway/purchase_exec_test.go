@@ -82,6 +82,8 @@ type relayTool struct {
 	methods []string
 	permits []string
 	holders []string
+	// result is planque's purchase_result answer, ordered when "".
+	result string
 }
 
 func (r *relayTool) CallMethod(ctx context.Context, _, _, method string, params any) (json.RawMessage, error) {
@@ -97,6 +99,9 @@ func (r *relayTool) CallMethod(ctx context.Context, _, _, method string, params 
 		var p struct{ Holder string }
 		_ = json.Unmarshal(b, &p)
 		r.holders = append(r.holders, p.Holder)
+		if r.result != "" {
+			return json.RawMessage(r.result), nil
+		}
 		return json.RawMessage(`{"outcome":"ordered","last4":"4242","order_ref":"A-1"}`), nil
 	}
 	return nil, &mcp.RPCError{Code: -32601, Message: "method not found"}
@@ -164,6 +169,36 @@ func TestAnApprovedPayIsExecutedFromItsCase(t *testing.T) {
 	// The pull, with the case's own holder, reported to KIFF.
 	if len(holders) != 1 || holders[0] != key || len(api.pulled) != 1 || api.pulled[0].Outcome != "ordered" {
 		t.Fatalf("pulled: holders %v, %v", holders, api.pulled)
+	}
+}
+
+// Invariant: why a pay bought nothing reaches KIFF only as a step on contract's list
+// Category: injection
+// Attack: planque's answer (or whatever answers as planque) names page text, a long string or a newline as where the pay ended
+// Refused: the gateway reports a listed step on not_ordered as it came, and anything else as no ended at all
+func TestAPulledPaysEndedIsAStepOnTheListOrNothing(t *testing.T) {
+	for _, c := range []struct{ answer, want string }{
+		{`{"outcome":"not_ordered","ended":"checkout_changed"}`, "checkout_changed"},
+		{`{"outcome":"not_ordered"}`, ""},
+		{`{"outcome":"not_ordered","ended":"Your card 4242 4242 4242 4242 was declined.\nTry again"}`, ""},
+		{`{"outcome":"not_ordered","ended":"` + strings.Repeat("a", 10<<10) + `"}`, ""},
+		{`{"outcome":"ordered","last4":"4242","order_ref":"A-1","ended":"fill"}`, ""},
+	} {
+		r, api, rt := purchaseRig(t)
+		rt.result = c.answer
+		api.verdict = "not_ordered"
+		r.callNamed(t, "browse_pay", map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-buy"})
+		select {
+		case <-api.pulledOnce:
+		case <-time.After(5 * time.Second):
+			t.Fatal("the pay was never pulled")
+		}
+		api.mu.Lock()
+		got := api.pulled
+		api.mu.Unlock()
+		if len(got) != 1 || got[0].Ended != c.want {
+			t.Errorf("%.60s: reported %+v", c.answer, got)
+		}
 	}
 }
 

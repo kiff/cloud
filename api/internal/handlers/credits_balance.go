@@ -33,22 +33,48 @@ func (h *CreditsHandler) WithCreditPacks(c CreditPacksRead) *CreditsHandler { h.
 func (h *CreditsHandler) WithBought(b packs.BoughtRead) *CreditsHandler { h.bought = b; return h }
 
 // onceOffered reports whether the table has a pack sold once per account
-// that t hasn't bought. With no read of what it bought, none is offered:
-// a pack that can't be told bought is never offered twice.
+// that t hasn't bought and that is on sale now in a store with a product for
+// it, by its sold.<pack>.<store> switch, as the usage's store packs and the
+// offering list it: a pack switched off is never offered by one read and
+// hidden by another. With no read of what it bought, none is offered: a
+// pack that can't be told bought is never offered twice.
 func (h *CreditsHandler) onceOffered(ctx context.Context, t tenant.Tenant) (bool, error) {
-	if h.catalog == nil || h.bought == nil || len(h.catalog.OncePacks()) == 0 {
+	if h.catalog == nil || h.bought == nil {
+		return false, nil
+	}
+	var onSale []packs.Pack
+	for _, p := range h.catalog.OncePacks() {
+		if (p.AppleProduct != "" && h.soldIn(ctx, p.ID, offering.Apple)) || (p.GoogleProduct != "" && h.soldIn(ctx, p.ID, offering.Google)) {
+			onSale = append(onSale, p)
+		}
+	}
+	if len(onSale) == 0 {
 		return false, nil
 	}
 	got, err := h.bought.BoughtPacks(ctx, t.ID)
 	if err != nil {
 		return false, err
 	}
-	for _, p := range h.catalog.OncePacks() {
+	for _, p := range onSale {
 		if !got[p.ID] {
 			return true, nil
 		}
 	}
 	return false, nil
+}
+
+// soldIn says whether item is on sale in ch now: its sold switch, or, with no
+// switches read (no WithSold), where it starts. A cell the offering doesn't
+// have is a channel that can't sell it.
+func (h *CreditsHandler) soldIn(ctx context.Context, item string, ch offering.Channel) bool {
+	seeded, ok := offering.Seeded(item, ch)
+	if !ok {
+		return false
+	}
+	if h.sold == nil {
+		return seeded
+	}
+	return h.sold(ctx, offering.SwitchName(item, ch))
 }
 
 // WithCatalog offers what catalog sells: Solo, and the packs of credits.
