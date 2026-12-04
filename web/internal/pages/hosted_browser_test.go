@@ -67,7 +67,8 @@ func TestHostedBrowserEnglishSaysWhatIsTrue(t *testing.T) {
 	w := hostedBrowserText["en"]
 	for _, want := range []string{"Ireland", "only on the sites its connection lists", "never stored or logged",
 		"deleted when you disconnect it", "the values of password, card and code fields removed",
-		"last four digits", "can't pay or place an order", "No screenshot of these pages is kept", "as processor"} {
+		"last four digits", "Keys, tokens, IBANs and links that carry a password or token are masked too, where they can be recognized",
+		"can't pay or place an order", "No screenshot of these pages is kept", "as processor"} {
 		if !strings.Contains(w.Text, want) {
 			t.Errorf("the English paragraph lacks %q", want)
 		}
@@ -214,5 +215,15 @@ func TestPaySwitchSwapsOnlyItsSentence(t *testing.T) {
 	want := strings.Replace(strings.Replace(base, cp, "Y.", 1), ns, "P. K.", 1)
 	if got := withBrowserSwitches(base, "en", browserSwitches{Pay: true, Pictures: true}); got != want {
 		t.Errorf("pay and pictures: got %q", got)
+	}
+}
+
+// Every language's hosted paragraph says the masking, with its limit: an IBAN
+// is named in each, as the shared vector masks one.
+func TestEveryHostedBrowserParagraphSaysWhatIsMasked(t *testing.T) {
+	for lang, w := range hostedBrowserText {
+		if strings.Count(w.Text, "IBAN") != 1 {
+			t.Errorf("%s: the hosted paragraph names IBAN %d times, want 1", lang, strings.Count(w.Text, "IBAN"))
+		}
 	}
 }

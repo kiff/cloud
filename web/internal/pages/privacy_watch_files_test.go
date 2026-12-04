@@ -3,6 +3,8 @@ package pages
 import (
 	"bytes"
 	"context"
+	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -188,6 +190,31 @@ func TestPrivacyPagesSayWhatTheWatchFilterLeavesOut(t *testing.T) {
 		}
 		if n := strings.Count(s, "A watch that mirrors such an alert can show the same."); n != 1 {
 			t.Errorf("%s: the mirrored alert's line appears %d times, want 1", name, n)
+		}
+	}
+}
+
+// The Chrome item says what a taf's page text has masked, with its limit, in
+// every language: card numbers cut to the last four, and keys, tokens, IBANs
+// and links carrying a credential where they can be recognized (Chrome 0.2.33
+// and planque, by the shared text-secret-mask vector).
+func TestPrivacyPagesSayWhatChromeMasks(t *testing.T) {
+	s := renderText(t, TafsPrivacy())
+	const want = "In that text, card numbers are cut to their last four digits, and keys, tokens, IBANs and links that carry a password or token are masked where they can be recognized."
+	if n := strings.Count(s, want); n != 1 {
+		t.Errorf("/tafs/privacy: the Chrome masking line appears %d times, want 1", n)
+	}
+	files, err := filepath.Glob("*_tafs_privacy.templ")
+	if err != nil || len(files) != 48 {
+		t.Fatalf("want 48 translated privacy templates, got %d (%v)", len(files), err)
+	}
+	for _, f := range files {
+		b, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if n := strings.Count(string(b), "IBAN"); n != 1 {
+			t.Errorf("%s: names IBAN %d times, want 1 (the Chrome item)", f, n)
 		}
 	}
 }
