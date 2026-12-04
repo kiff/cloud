@@ -154,6 +154,7 @@ var TestKeyDeniedRoutes = []string{
 	"POST /v1/me/delete",
 	"POST /v1/account-deletions",
 	"POST /v1/me/billing/checkout",
+	"POST /v1/me/billing/tier",
 	"POST /v1/me/billing-portal",
 	"POST /v1/me/billing/apple/transactions",
 	"POST /v1/me/billing/google/purchases",

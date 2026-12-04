@@ -45,6 +45,11 @@ type Upgrade struct {
 	// until KIFF shows what was bought: it claims no payment, since coming
 	// back from Stripe proves none.
 	CheckoutFailed, LoadFailed, Confirming string
+	// A Solo tier changed in place on kiff.dev (tier_changes_web): the confirm
+	// sheet's line for what an upgrade invoices today (ChangeChargeF:
+	// {amount}, formatted), its button, and what's said when the card was
+	// declined, a change already waits, or the change didn't go through.
+	ChangeChargeF, ConfirmChange, ChangeDeclined, ChangeWaiting, ChangeFailed string
 
 	numbers numberFormat
 }
@@ -91,6 +96,11 @@ func (u Upgrade) SignedIn(name string) string { return strings.ReplaceAll(u.Sign
 func (u Upgrade) Choose(plan string) string   { return strings.ReplaceAll(u.ChooseF, "{plan}", plan) }
 func (u Upgrade) PaidTitle(plan string) string {
 	return strings.ReplaceAll(u.PaidTitleF, "{plan}", plan)
+}
+
+// ChangeCharge is what an upgrade invoices today, amount already formatted.
+func (u Upgrade) ChangeCharge(amount string) string {
+	return strings.ReplaceAll(u.ChangeChargeF, "{amount}", amount)
 }
 
 // PackPaid says a pack of credits was added.

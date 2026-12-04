@@ -71,10 +71,9 @@ func (c *CreditWarnings) Check(ctx context.Context, t tenant.Tenant, now time.Ti
 	if err != nil || !first || c.alerts == nil {
 		return err
 	}
-	reasons := []string{strconv.Itoa(pct)}
-	if b.Why != "" {
-		reasons = append(reasons, b.Why)
-	}
+	// The share, why they wait ("" at 80), and the account's kind: what a receiver
+	// offers to do about it, a pack on Solo or a higher limit on Company.
+	reasons := []string{strconv.Itoa(pct), b.Why, string(kind)}
 	c.alerts.Notify(alert.Event{TenantID: t.ID, Action: "tafs.credits", EntityType: "credits", EntityID: from.UTC().Format(time.RFC3339),
 		Outcome: alert.CreditsWarning, Reasons: reasons, DecidedAt: now.UTC()})
 	return nil

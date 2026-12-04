@@ -59,14 +59,25 @@ const (
 	// the tafs app", and its rows carry no change note.
 	TierChangesApple  = "tier_changes_apple"
 	TierChangesGoogle = "tier_changes_google"
+	// TierChangesWeb: a Solo plan Stripe bills changes its tier in place on
+	// kiff.dev (POST /v1/me/billing/tier), an upgrade now and a downgrade at
+	// period end. It starts off: until an operator turns it on, that route
+	// answers 404 and asks Stripe nothing, and a web subscriber cancels and
+	// chooses again, as before.
+	TierChangesWeb = "tier_changes_web"
+	// OpsDiscounts: a money operator sets and ends an account's rate in
+	// /ops, and kiff.dev charges it. Off, /ops has no rates and no
+	// checkout carries one; a rate already on a subscription stays until
+	// it's ended or its months run out.
+	OpsDiscounts = "ops_discounts"
 )
 
 // Known is every switch, in the order operators see them.
-var Known = []string{Purchases, HostedBrowser, DoorSends, ModelFallback, SoloTiers, TierChangesApple, TierChangesGoogle}
+var Known = []string{Purchases, HostedBrowser, DoorSends, ModelFallback, SoloTiers, TierChangesApple, TierChangesGoogle, TierChangesWeb, OpsDiscounts}
 
 // StartsOff are the feature switches: off until an operator turns them on,
 // where a kill switch is on until one turns it off.
-var StartsOff = map[string]bool{SoloTiers: true, TierChangesApple: true, TierChangesGoogle: true}
+var StartsOff = map[string]bool{SoloTiers: true, TierChangesApple: true, TierChangesGoogle: true, TierChangesWeb: true, OpsDiscounts: true}
 
 // Register adds a switch another package defines, such as what's on sale
 // (offering's), from that package's init, so it's known before any read or

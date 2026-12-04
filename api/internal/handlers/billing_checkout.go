@@ -108,6 +108,44 @@ type BillingCheckoutHandler struct {
 	// offered says an item is on sale on the web now (WithOffering). Nil:
 	// nothing is, so no checkout opens.
 	offered func(ctx context.Context, item string) bool
+	// rates are the accounts' rates, and ratesOn the ops_discounts switch
+	// (WithRates): a checkout carries the account's rate while it's in
+	// force and covers what's bought. Nil or off: none does.
+	rates   billing.DiscountStore
+	ratesOn func(ctx context.Context) bool
+}
+
+// WithRates has a checkout carry the account's rate (set in /ops) while the
+// ops_discounts switch is on.
+func (h *BillingCheckoutHandler) WithRates(rates billing.DiscountStore, on func(ctx context.Context) bool) *BillingCheckoutHandler {
+	if h != nil {
+		h.rates, h.ratesOn = rates, on
+	}
+	return h
+}
+
+// rateFor is the account's rate a checkout carries now: open, in force,
+// with its coupon made, and covering the plan (plan) or the packs. None when
+// rates are off. A rate that can't be read is an error: the checkout
+// doesn't open at a price the account wasn't promised.
+func (h *BillingCheckoutHandler) rateFor(ctx context.Context, tenantID string, plan bool) (*billing.Discount, error) {
+	if h.rates == nil || h.ratesOn == nil || !h.ratesOn(ctx) {
+		return nil, nil
+	}
+	d, ok, err := h.rates.Open(ctx, tenantID)
+	if err != nil {
+		return nil, err
+	}
+	if !ok || d.CouponID == "" || !d.ActiveAt(h.now().UTC()) || (plan && !d.CoversPlan()) || (!plan && !d.CoversPacks()) {
+		return nil, nil
+	}
+	return &d, nil
+}
+
+// noRate answers a checkout whose rate can't be read.
+func (h *BillingCheckoutHandler) noRate(w http.ResponseWriter, r *http.Request, tenantID string, err error) {
+	h.logger.ErrorContext(r.Context(), "billing: checkout: the account's rate can't be read", slog.String("tenant", tenantID), slog.String("err", err.Error()))
+	writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "checkout unavailable"})
 }
 
 // WithOffering opens a checkout only for what's on sale on the web now
@@ -272,6 +310,12 @@ func (h *BillingCheckoutHandler) checkout(w http.ResponseWriter, r *http.Request
 	if body.Plan == "team" {
 		c.Seats = max(c.Seats, h.peopleWhoRunThings(r.Context(), t.ID), tenant.TeamMinSeats)
 	}
+	rate, err := h.rateFor(r.Context(), t.ID, true)
+	if err != nil {
+		h.noRate(w, r, t.ID, err)
+		return
+	}
+	c.Discount = rate
 	url, err := h.stripe.CreateCheckout(r.Context(), c)
 	if err != nil {
 		h.logger.ErrorContext(r.Context(), "billing: checkout failed", slog.String("tenant", t.ID), slog.String("err", err.Error()))
@@ -340,6 +384,12 @@ func (h *BillingCheckoutHandler) soloCheckout(w http.ResponseWriter, r *http.Req
 	c := billing.Checkout{TenantID: t.ID, Plan: plan, PriceID: price}
 	c.SuccessURL, c.CancelURL = h.returnURLs(fromUpgrade, false)
 	c.CustomerID, _ = t.Metadata[billing.MetaStripeCustomerID].(string)
+	rate, err := h.rateFor(r.Context(), t.ID, true)
+	if err != nil {
+		h.noRate(w, r, t.ID, err)
+		return
+	}
+	c.Discount = rate
 	url, err := h.stripe.CreateCheckout(r.Context(), c)
 	if err != nil {
 		h.logger.ErrorContext(r.Context(), "billing: solo checkout failed", slog.String("tenant", t.ID), slog.String("err", err.Error()))
@@ -425,6 +475,12 @@ func (h *BillingCheckoutHandler) packCheckout(w http.ResponseWriter, r *http.Req
 	c := billing.PackCheckout{TenantID: t.ID, Pack: pack.ID, PriceID: price, RequestID: requestID, AnsweredBy: id.Subject}
 	c.SuccessURL, c.CancelURL = h.returnURLs(fromUpgrade, true)
 	c.CustomerID, _ = t.Metadata[billing.MetaStripeCustomerID].(string)
+	rate, err := h.rateFor(r.Context(), t.ID, false)
+	if err != nil {
+		h.noRate(w, r, t.ID, err)
+		return
+	}
+	c.Discount = rate
 	url, err := h.stripe.CreatePackCheckout(r.Context(), c)
 	if err != nil {
 		h.logger.ErrorContext(r.Context(), "billing: pack checkout failed", slog.String("tenant", t.ID), slog.String("err", err.Error()))

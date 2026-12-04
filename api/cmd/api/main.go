@@ -346,6 +346,10 @@ const (
 	// gate; the hardening path replaces it with a Clerk staff role or
 	// a cloud_meta.operators table behind the same predicate.
 	envOpsSubjects = "KIFF_OPS_SUBJECTS"
+	// envOpsMoneySubjects is the shorter list of operators who may make money
+	// writes in /ops (bonus credits, an account's rate), each approved with
+	// their own account passkey. Empty: no one.
+	envOpsMoneySubjects = "KIFF_OPS_MONEY_SUBJECTS"
 
 	// The integration proofs (proofs). The runner's ingest, POST
 	// /v1/ops/proofs, takes a GitHub Actions OIDC token only, for this
@@ -883,6 +887,10 @@ func run() error {
 			}
 			logger.Info("billing: web prices pinned", slog.Int("solo", len(tierPrices)), slog.Int("packs", len(webPacks)))
 			billingProcessor.WithTierPrices(tierPrices).WithPackPrices(webPacks, stripeClient)
+			// A pack sold at an account's rate is granted only at that rate.
+			if pool != nil {
+				billingProcessor.WithDiscounts(&billing.PostgresDiscounts{Pool: pool})
+			}
 			soloPrices, packPrices = tierPrices, webPacks
 			maps.Copy(webAmounts, tierAmounts)
 			maps.Copy(webAmounts, packAmounts)
@@ -1480,6 +1488,11 @@ func run() error {
 		slog.Int("stub_subjects", len(fixtureSubjects)),
 	)
 
+	// Rates end on their date, whether or not ops_discounts is on now.
+	if pool != nil && stripeClient != nil && tenantStore != nil && operatorAudit != nil {
+		go handlers.RateSweep{Rates: &billing.PostgresDiscounts{Pool: pool}, Stripe: stripeClient, Tenants: tenantStore, Audit: operatorAudit, Logger: logger}.Run(ctx, time.Hour)
+	}
+
 	go func() {
 		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			logger.Error("server error", slog.String("err", err.Error()))
@@ -1908,6 +1921,11 @@ func newRouter(deps routerDeps) http.Handler {
 				meOpts = append(meOpts, handlers.WithMeCardExceptions((&purchase.Store{Pool: deps.pool}).OpenExceptions, ownUse))
 			}
 		}
+		// Plan & usage says the account's rate while ops_discounts is on (it starts off), as its checkout reads it.
+		if rates := ratesStore(deps); rates != nil && sw != nil {
+			reader := &switches.Reader{Store: sw}
+			meOpts = append(meOpts, handlers.WithMeRate(rates, func(ctx context.Context) bool { return reader.On(ctx, switches.OpsDiscounts) }))
+		}
 		handlers.NewMeHandler(deps.tenantStore, meOpts...).Register(authed)
 		handlers.NewBillingPortalHandler(deps.tenantStore, deps.stripePortalClient, deps.appBaseURL, deps.logger).Register(authed)
 		if deps.stripe != nil {
@@ -1920,14 +1938,30 @@ func newRouter(deps routerDeps) http.Handler {
 			// or one that can't be read, sells nothing.
 			var tiersOnWeb func(ctx context.Context) bool
 			var soldOnWeb func(ctx context.Context, name string) bool
+			// An account's rate rides on its checkouts while ops_discounts is on.
+			var ratesOnWeb func(ctx context.Context) bool
 			if sw != nil {
 				tiers := &switches.Reader{Store: sw}
 				tiersOnWeb = func(ctx context.Context) bool { return tiers.On(ctx, switches.SoloTiers) }
 				soldOnWeb = tiers.On
+				ratesOnWeb = func(ctx context.Context) bool { return tiers.On(ctx, switches.OpsDiscounts) }
 			}
 			handlers.NewBillingCheckoutHandler(deps.tenantStore, deps.stripe, members, deps.appBaseURL, deps.logger).
 				WithPacks(deps.packCatalog, deps.packRequests).WithTiers(tiersOnWeb).WithPrices(deps.soloPrices, deps.packPrices).
-				WithOffering(offering.Catalog(deps.packCatalog), soldOnWeb).Register(authed)
+				WithOffering(offering.Catalog(deps.packCatalog), soldOnWeb).WithRates(ratesStore(deps), ratesOnWeb).Register(authed)
+			// A Solo plan Stripe bills changes its tier in place while tier_changes_web is on (it starts off):
+			// off, or no switches store, both routes answer 404 and ask Stripe nothing.
+			var tierChangesWeb func(ctx context.Context) bool
+			if sw != nil {
+				changes := &switches.Reader{Store: sw}
+				tierChangesWeb = func(ctx context.Context) bool { return changes.On(ctx, switches.TierChangesWeb) }
+			}
+			tiers := handlers.NewBillingTierHandler(deps.tenantStore, deps.stripe, deps.soloPrices, deps.logger).
+				WithSwitches(tierChangesWeb, tiersOnWeb, offering.Catalog(deps.packCatalog), soldOnWeb)
+			if deps.lockPool != nil {
+				tiers = tiers.WithLocker(idempotency.NewAdvisoryLocker(deps.lockPool))
+			}
+			tiers.Register(authed)
 		}
 		deps.appleHandler.Register(authed)
 		if deps.googleHandler != nil {
@@ -2325,6 +2359,9 @@ func newRouter(deps routerDeps) http.Handler {
 				return tiers.On(ctx, switches.TierChangesApple)
 			case "google":
 				return tiers.On(ctx, switches.TierChangesGoogle)
+			case "web":
+				// kiff.dev changes a Solo tier Stripe bills in place (POST /v1/me/billing/tier).
+				return tiers.On(ctx, switches.TierChangesWeb)
 			}
 			return false
 		}
@@ -2361,7 +2398,7 @@ func newRouter(deps routerDeps) http.Handler {
 		offer.Register(authed)
 		// The credits each run of a taf or of Coach used: kept from its
 		// runtime's report, read as the tasks are.
-		credits := handlers.NewCreditsHandler(deps.tenantStore, deps.meter, deps.logger).WithOwnUse(ownUse).
+		credits := handlers.NewCreditsHandler(deps.tenantStore, deps.meter, deps.logger).WithOwnUse(ownUse).WithCreditDays(deps.meter).
 			WithCatalog(deps.packCatalog).WithRequests(deps.packRequests, deps.alertNotifier).WithTiers(tiersOn).WithWebPrices(deps.soloPrices, deps.packPrices).WithSold(sold).
 			// App Review's and the store test accounts: Coach starts for them
 			// on no plan past the no-plan allowance.
@@ -2537,6 +2574,16 @@ func newRouter(deps routerDeps) http.Handler {
 	// shows each run's summary and checks.
 	opsOpts = append(opsOpts, handlers.WithOpsProofs(deps.proofStore, nil, proofReleaseAnyway()),
 		handlers.WithOpsProofTestKeys(deps.proofTestKeys))
+	// Money writes (bonus credits, rates): the money operators only, each
+	// approved with their passkey; none named, no one.
+	opsOpts = append(opsOpts, handlers.WithOpsMoney(parseOperatorSubjects(os.Getenv(envOpsMoneySubjects)), deps.passkeys, deps.signedRequests))
+	// An account's rate, set and ended in /ops behind ops_discounts, kept
+	// only in Postgres and charged only through Stripe.
+	if deps.pool != nil && deps.stripe != nil && sw != nil && deps.operatorAudit != nil {
+		rates := &switches.Reader{Store: sw}
+		discountsOn := func(ctx context.Context) bool { return rates.On(ctx, switches.OpsDiscounts) }
+		opsOpts = append(opsOpts, handlers.WithOpsDiscounts(ratesStore(deps), deps.stripe, deps.soloPrices, deps.packPrices, discountsOn))
+	}
 	handlers.NewOpsHandler(
 		deps.operatorSubjects,
 		deps.tenantStore, deps.usageStore, deps.receiptStore,
@@ -4675,4 +4722,13 @@ func stripeLivemode(key string) (live, ok bool) {
 		return false, true
 	}
 	return false, false
+}
+
+// ratesStore is the accounts' rates (billing discounts), kept only in
+// Postgres: nil without a pool, so no rate is set and no checkout carries one.
+func ratesStore(deps routerDeps) billing.DiscountStore {
+	if deps.pool == nil {
+		return nil
+	}
+	return &billing.PostgresDiscounts{Pool: deps.pool}
 }

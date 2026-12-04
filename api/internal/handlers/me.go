@@ -8,6 +8,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"time"
 
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/billing"
@@ -37,6 +38,18 @@ type MeHandler struct {
 	cardExceptions CardExceptions
 	// ownUse keeps each person to their part of them (WithMeCardExceptions).
 	ownUse *OwnUse
+	// rates and ratesOn are the accounts' rates and the ops_discounts switch
+	// (WithMeRate); now is the clock they're read at.
+	rates   billing.DiscountStore
+	ratesOn func(ctx context.Context) bool
+	now     func() time.Time
+}
+
+// WithMeRate has /v1/me say the account's rate, for Plan & usage, while
+// ops_discounts is on: the same rate a kiff.dev checkout carries, so the
+// account never sees a price its checkout won't charge.
+func WithMeRate(rates billing.DiscountStore, on func(ctx context.Context) bool) MeOption {
+	return func(h *MeHandler) { h.rates, h.ratesOn = rates, on }
 }
 
 // GovernanceReader reads an account's governance policy (membership.Store
@@ -309,6 +322,19 @@ type MeResponse struct {
 	// when not, KIFF's words for why, which the apps draw as sent (no
 	// button to set one up). Absent when KIFF doesn't serve purchases.
 	Purchases *MePurchases `json:"purchases,omitempty"`
+	// Rate is the account's rate while it's in force, for the people who
+	// manage its billing: facts, worded by the apps and the web. Absent
+	// when there's none, it can't be read, or the caller doesn't manage
+	// billing.
+	Rate *MeRate `json:"rate,omitempty"`
+}
+
+// MeRate is an account's rate: the percentage off, what it's off ("plan",
+// "packs" or "both"), and the last day it applies (YYYY-MM-DD, UTC).
+type MeRate struct {
+	Percent int    `json:"percent"`
+	Covers  string `json:"covers"`
+	Until   string `json:"until"`
 }
 
 // MePurchases is /v1/me's purchases: available, or words saying why not.
@@ -386,7 +412,41 @@ func (h *MeHandler) get(w http.ResponseWriter, r *http.Request) {
 		ChatApprovals:        tenant.ChatApprovalsFor(t),
 		TimeZone:             tenant.TimeZoneFor(t),
 		Purchases:            h.purchasesOf(r, id),
+		Rate:                 h.rateOf(r.Context(), id),
 	})
+}
+
+// rateOf is the account's rate as /v1/me says it: in force, its coupon
+// made, and ops_discounts on, as a checkout reads it; only to whoever
+// manages the account's billing (the owner, an admin, an account key),
+// never to an agent's key or a connector. A rate that can't be read is
+// left out.
+func (h *MeHandler) rateOf(ctx context.Context, id auth.Identity) *MeRate {
+	if h.rates == nil || h.ratesOn == nil || !h.ratesOn(ctx) {
+		return nil
+	}
+	allowed := id.ManagesAccount() || id.ReadOnlyAccountKey()
+	if id.MemberRole != "" {
+		allowed = membership.Can(id.MemberRole, membership.CapBilling)
+	}
+	if !allowed || id.AgentID != "" || id.IsConnector() {
+		return nil
+	}
+	d, ok, err := h.rates.Open(ctx, id.Tenant)
+	if err != nil {
+		if h.logger != nil {
+			h.logger.WarnContext(ctx, "me: the account's rate can't be read", slog.String("err", err.Error()))
+		}
+		return nil
+	}
+	now := time.Now
+	if h.now != nil {
+		now = h.now
+	}
+	if !ok || d.CouponID == "" || !d.ActiveAt(now().UTC()) {
+		return nil
+	}
+	return &MeRate{Percent: d.Rate, Covers: d.Covers, Until: d.EndsAt.UTC().AddDate(0, 0, -1).Format("2006-01-02")}
 }
 
 // purchasesOf is whether the account may have Cards that buy. A read that

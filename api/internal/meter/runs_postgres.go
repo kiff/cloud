@@ -145,6 +145,36 @@ func (p *Postgres) RunTotals(ctx context.Context, tenantID string, from, to time
 	return t, nil
 }
 
+// CreditDays are tenantID's counted runs that ended in [from, to), a row per
+// day in zone (an IANA name; anything else is an error, never UTC) and
+// agent, by day and then agent; Setup's rows say so. Free runs aren't
+// listed: they used no credits.
+func (p *Postgres) CreditDays(ctx context.Context, tenantID string, from, to time.Time, zone string) ([]DayRuns, error) {
+	if _, err := time.LoadLocation(zone); err != nil || zone == "" || zone == "Local" {
+		return nil, fmt.Errorf("meter: credit days: no such time zone %q", zone)
+	}
+	rows, err := p.pool.Query(ctx, `
+		SELECT to_char(ended_at AT TIME ZONE $4, 'YYYY-MM-DD') AS day, agent_id, runtime_agent, setup, count(*),
+		       COALESCE(SUM(credits), 0)::bigint
+		  FROM cloud_meta.billable_runs
+		 WHERE tenant_id = $1 AND ended_at >= $2 AND ended_at < $3 AND counted
+		 GROUP BY 1, agent_id, runtime_agent, setup
+		 ORDER BY 1, setup, runtime_agent, agent_id`, tenantID, from.UTC(), to.UTC(), zone)
+	if err != nil {
+		return nil, fmt.Errorf("meter: run days: %w", err)
+	}
+	defer rows.Close()
+	out := []DayRuns{}
+	for rows.Next() {
+		var d DayRuns
+		if err := rows.Scan(&d.Day, &d.Agent, &d.RuntimeAgent, &d.Setup, &d.Runs, &d.Credits); err != nil {
+			return nil, fmt.Errorf("meter: run days: %w", err)
+		}
+		out = append(out, d)
+	}
+	return out, rows.Err()
+}
+
 // Runs lists tenantID's runs that ended in [from, to), newest first, up to
 // limit, after page when it's set; only those of runtimeAgent when it isn't
 // "", and only scope's when it's set: the subject's own, and the runs of

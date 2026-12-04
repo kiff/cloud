@@ -316,6 +316,9 @@ var PhoneSessionRules = []string{
 	// The credits its tafs' runs used, and those runs (read only).
 	"GET /v1/me/usage/credits",
 	"GET /v1/me/usage/credits/runs",
+	// The period's credits a day at a time, for its export: only for
+	// someone who manages billing (below).
+	"GET /v1/me/usage/credits/days",
 	// What each channel sells the account now, for the plan screens (read only;
 	// a purchase is the store's own signed proof, below).
 	"GET /v1/offering",
@@ -869,11 +872,16 @@ var DefaultRules = map[string]membership.Capability{
 	"POST /v1/guard/observations":       membership.CapToolsConnect,
 
 	// Account-wide settings, billing, export, deletion.
-	"PUT /v1/me/account-kind":      membership.CapAccountSettings,
-	"PUT /v1/me/usage/ceiling":     membership.CapBilling,
-	"PUT /v1/me/usage/ai":          membership.CapBilling,
-	"PUT /v1/me/usage/limit":       membership.CapBilling,
-	"POST /v1/me/billing/checkout": membership.CapBilling,
+	"PUT /v1/me/account-kind":  membership.CapAccountSettings,
+	"PUT /v1/me/usage/ceiling": membership.CapBilling,
+	"PUT /v1/me/usage/ai":      membership.CapBilling,
+	"PUT /v1/me/usage/limit":   membership.CapBilling,
+	// The period's credits by day, taf and Coach: an export is billing's.
+	"GET /v1/me/usage/credits/days": membership.CapBilling,
+	"POST /v1/me/billing/checkout":  membership.CapBilling,
+	// A Solo tier changed in place on kiff.dev, and what the change would do.
+	"GET /v1/me/billing/tier":  membership.CapBilling,
+	"POST /v1/me/billing/tier": membership.CapBilling,
 	// Packs: bought by the billing admin; asked for by anyone on the
 	// account, who alone may withdraw their request (the handler checks).
 	"POST /v1/me/billing/apple/transactions":       membership.CapBilling,

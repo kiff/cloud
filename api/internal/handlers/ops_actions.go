@@ -331,16 +331,19 @@ type opsBonusRequest struct {
 // grantBonus serves POST /v1/ops/tenants/{id}/bonus: give the account
 // bonus credits, a pack of credits of its own that never expires, as the
 // Terms say of bonus credits. With a reason, and never without its audit
-// entry: if the entry can't be written, the bonus is taken back.
+// entry: if the entry can't be written, the bonus is taken back. A money
+// write: a money operator's, approved with their passkey (moneyWrite).
 func (h *OpsHandler) grantBonus(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	id := r.PathValue("id")
+	raw, ok := h.moneyWrite(w, r)
+	if !ok {
+		return
+	}
 	op := auth.MustIdentity(ctx).Subject
 
 	var body opsBonusRequest
-	if r.Body != nil {
-		_ = json.NewDecoder(r.Body).Decode(&body)
-	}
+	_ = json.Unmarshal(raw, &body)
 	body.Reason = strings.TrimSpace(body.Reason)
 	switch {
 	case body.Credits < 1 || body.Credits > maxBonusCredits:

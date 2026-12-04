@@ -263,6 +263,9 @@ templ settingsWorkspaceCard(v DashboardView) {
 		if line := billingSourceLine(v); line != "" {
 			<p class="dash-note st-billing-source">{ line }</p>
 		}
+		if line := rateLine(v); line != "" {
+			<p class="dash-note st-rate">{ line }</p>
+		}
 		if appleSoloMovesToTeam(v) {
 			<p class="dash-note st-solo-to-team">To add people, move to Company here. The Solo days you've paid Apple for become Company days, at no charge. Then cancel Solo with Apple so it doesn't renew.</p>
 		}

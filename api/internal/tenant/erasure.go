@@ -154,6 +154,7 @@ var cloudMetaRetained = map[string]string{
 	"apple_test_grants":    "billing: App Review's sandbox test grant, once per account and subscription, so none is granted twice",
 	"google_purchases":     "billing: the Google Play purchases applied, by purchase token, for refunds and disputes",
 	"billing_usage_events": "billing: operation ids and outcomes reported to Stripe",
+	"billing_discounts":    "billing: the rates set in /ops that the account's invoices were discounted at, for invoices and disputes",
 	"tenant_usage":         "billing: hourly counts",
 	"operator_audit":       "security: what operators did",
 	"membership_audit":     "security: who changed who could do what on the account",

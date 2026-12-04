@@ -71,7 +71,8 @@ func newOfferingRig(t *testing.T, meta map[string]any, store switches.Store, amo
 	sw := &switches.Reader{Store: store}
 	NewOfferingHandler(tenants, seededCatalog(t), slog.Default()).WithSwitches(sw.On).
 		WithTiers(func(context.Context) bool { return true }).
-		WithTierChanges(func(context.Context, string) bool { return true }).
+		// The stores' apps can change a tier; kiff.dev can't, as tier_changes_web starts off (TestOfferingChangesATierOnTheWeb).
+		WithTierChanges(func(_ context.Context, where string) bool { return where != "web" }).
 		WithWebPrices(amounts).WithBought(bought).
 		WithClock(func() time.Time { return time.Date(2026, 10, 22, 12, 0, 0, 0, time.UTC) }).Register(r.mux)
 	return r
@@ -387,5 +388,61 @@ func TestOfferingWordsInTheReadersLanguage(t *testing.T) {
 	}
 	if en.Items[4].Price.PerThousand != "€19.99" || en.Items[1].Price.Text != "€49" {
 		t.Fatalf("en: %+v %+v", en.Items[4].Price, en.Items[1].Price)
+	}
+}
+
+// While tier_changes_web is on, a Solo plan Stripe bills changes its tier in place on kiff.dev: the other plans carry
+// buy and change, an upgrade now and a downgrade at renewal, and no line says to cancel first. Off, as before. A
+// store channel is never the web's: an account kiff.dev bills changes nothing in a store's offering.
+func TestOfferingChangesATierOnTheWeb(t *testing.T) {
+	plus := map[string]any{tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyBillingSource: "stripe", billing.MetaBillingStatus: billing.StatusActive,
+		tenant.MetadataKeySoloTier: "plus", tenant.MetadataKeyPeriodStart: "2026-10-10T00:00:00Z", tenant.MetadataKeyPeriodEnd: "2026-11-10T00:00:00Z"}
+	rig := func(web bool) *offeringRig {
+		r := newOfferingRig(t, plus, nil, pinnedAmounts, nil)
+		r.mux = http.NewServeMux()
+		tenants := tenant.NewMemoryStore()
+		if err := tenants.Create(context.Background(), tenant.Tenant{ID: r.id, Slug: "acme", Status: tenant.StatusActive, Metadata: plus}); err != nil {
+			t.Fatal(err)
+		}
+		sw := &switches.Reader{Store: &switches.MemoryStore{}}
+		NewOfferingHandler(tenants, seededCatalog(t), slog.Default()).WithSwitches(sw.On).
+			WithTiers(func(context.Context) bool { return true }).
+			WithTierChanges(func(_ context.Context, where string) bool { return where != "web" || web }).
+			WithWebPrices(pinnedAmounts).WithBought(boughtSet{}).
+			WithClock(func() time.Time { return time.Date(2026, 10, 22, 12, 0, 0, 0, time.UTC) }).Register(r.mux)
+		return r
+	}
+	v := rig(true).get("/v1/offering?channel=web", nil)
+	byID := map[string]offeringItemView{}
+	for _, it := range v.Items {
+		byID[it.ID] = it
+	}
+	if solo := byID["solo"]; solo.Change != "downgrade" || !solo.Buy || !strings.Contains(solo.ChangeNote, "10 November 2026") || solo.GoogleReplacement != "" {
+		t.Fatalf("a downgrade on the web: %+v", solo)
+	}
+	if max := byID["solo_max"]; max.Change != "upgrade" || !max.Buy || max.ChangeNote == "" {
+		t.Fatalf("an upgrade on the web: %+v", max)
+	}
+	if cur := byID["solo_plus"]; cur.Current == nil || !*cur.Current || cur.Buy || cur.Change != "" {
+		t.Fatalf("the current plan: %+v", cur)
+	}
+	if v.Words.CancelFirst != "" {
+		t.Fatalf("cancel first while the web changes a tier: %q", v.Words.CancelFirst)
+	}
+	// Off: no change, no buy, and the line to cancel first, as before.
+	v = rig(false).get("/v1/offering?channel=web", nil)
+	for _, it := range v.Items {
+		if it.Kind == "plan" && (it.Change != "" || it.Buy) {
+			t.Fatalf("off: %+v", it)
+		}
+	}
+	if v.Words.CancelFirst == "" {
+		t.Fatal("off: no line to cancel first")
+	}
+	// The App Store's offering for an account kiff.dev bills: billed elsewhere, no change.
+	for _, it := range rig(true).get("/v1/offering?channel=apple", nil).Items {
+		if it.Change != "" {
+			t.Fatalf("apple, billed by kiff.dev: %+v", it)
+		}
 	}
 }

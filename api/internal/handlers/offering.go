@@ -54,7 +54,8 @@ type OfferingHandler struct {
 	// Solo Max are listed only to an account already on one.
 	tiersOn func(ctx context.Context) bool
 	// tierChanges says an app on a store ("apple", "google") can change a
-	// tier (MeterUsageHandler.WithTierChanges).
+	// tier (MeterUsageHandler.WithTierChanges), and "web" that kiff.dev can
+	// change one in place (tier_changes_web).
 	tierChanges func(ctx context.Context, store string) bool
 	// amounts are the web prices pinned at boot, by item id.
 	amounts billing.Amounts
@@ -272,8 +273,13 @@ func (h *OfferingHandler) view(ctx context.Context, id auth.Identity, t tenant.T
 	case billedHere && ch == offering.Google:
 		v.ManageURL = GoogleManageURL
 	}
-	// A change of tier in the store that bills the plan, from inside the app, once an app there can make it.
-	changes := billedHere && store != "" && h.tierChanges != nil && h.tierChanges(ctx, store)
+	// A change of tier where the plan is billed: in a store, from inside the app, once an app there can make it; on
+	// kiff.dev, in place (POST /v1/me/billing/tier), while tier_changes_web is on.
+	changesIn := store
+	if ch == offering.Web {
+		changesIn = "web"
+	}
+	changes := billedHere && changesIn != "" && h.tierChanges != nil && h.tierChanges(ctx, changesIn)
 	pays := mayAddTasks(id)
 	on := func(name string) bool { return h.on != nil && h.on(ctx, name) }
 	tiers := h.tiersOn != nil && h.tiersOn(ctx)
@@ -392,8 +398,9 @@ func (h *OfferingHandler) view(ctx context.Context, id auth.Identity, t tenant.T
 		}
 		if kind == meter.BalanceSolo {
 			switch {
-			case channelOf(t) == offering.Web:
-				// Stripe bills the plan: the billing portal doesn't switch plans, here or in a store.
+			case channelOf(t) == offering.Web && !changes:
+				// Stripe bills the plan, and it isn't changed in place here: the billing portal doesn't switch plans,
+				// here or in a store.
 				v.Words.CancelFirst = w.CancelFirst
 			case store != "" && !billedHere:
 				if h.tierChanges != nil && h.tierChanges(ctx, store) {
