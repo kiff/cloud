@@ -83,6 +83,7 @@ func (c *MeterEventClient) Send(ctx context.Context, customerID, identifier stri
 	}
 	req.Header.Set("Authorization", "Bearer "+c.secretKey)
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	setAPIVersion(req)
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {

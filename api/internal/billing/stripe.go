@@ -127,6 +127,7 @@ func (s *Stripe) callKeyed(ctx context.Context, method, path string, form url.Va
 	}
 	req.Header.Set("Authorization", "Bearer "+s.secretKey)
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	setAPIVersion(req)
 	if idempotencyKey != "" {
 		req.Header.Set("Idempotency-Key", idempotencyKey)
 	}
