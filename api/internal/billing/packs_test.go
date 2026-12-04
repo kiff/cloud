@@ -771,3 +771,50 @@ func TestCreditPackPartlyRefundedThenDisputedUnspent(t *testing.T) {
 		t.Fatalf("after the dispute, credits left: %+v", cs)
 	}
 }
+
+// A partial refund whose event comes before the pack's checkout (Stripe sends
+// events in no set order) isn't lost: its share is kept, and the pack is
+// recorded with it taken back (A5).
+func TestCreditPackPartlyRefundedBeforeItsCheckout(t *testing.T) {
+	ctx := context.Background()
+	now := time.Date(2026, 12, 4, 16, 0, 0, 0, time.UTC)
+	store, tt := newTenantStoreWith(t, "acme")
+	ledger := packs.NewMemory()
+	p := billing.NewProcessor(billing.NewMemoryStore(), store, nil).WithPacks(ledger, catalog(t)).WithCredits(ledger).
+		WithPackPrices(billing.PackPrices{"price_c1500": "credits-1500"}, fakeLines{"cs_evt_paid": {"price_c1500"}}).
+		WithClock(func() time.Time { return now })
+	refund := func(id string, refunded int64) billing.Event {
+		var e billing.Event
+		e.ID, e.Type = id, "charge.refunded"
+		e.Data.Object.PaymentIntent, e.Data.Object.Amount, e.Data.Object.AmountRefunded = "pi_early", 2984, refunded
+		return e
+	}
+	res, err := p.Process(ctx, refund("evt_r1", 1000))
+	if err != nil || res.Ignored || res.Action != "pack partly refunded before its payment; kept" {
+		t.Fatalf("refund first: %+v %v", res, err)
+	}
+	paid := packEvent("evt_paid", "checkout.session.completed", tt.ID, "credits-1500", "pi_early", "paid")
+	paid.Data.Object.AmountTotal, paid.Data.Object.Currency = 2984, "eur"
+	if res, err = p.Process(ctx, paid); err != nil || res.Action != "pack" {
+		t.Fatalf("paid: %+v %v", res, err)
+	}
+	left := func() (n int64) {
+		cs, _ := ledger.CreditPacks(ctx, tt.ID)
+		for _, c := range cs {
+			n += c.CreditsLeft
+		}
+		return n
+	}
+	// ceil(1000 × 1500 / 2984) = 503 taken at the grant.
+	if left() != 997 {
+		t.Fatalf("recorded with the refund's share taken: %d left", left())
+	}
+	// The refund redelivered after the pack: nothing more. A later refund
+	// (two thirds in all) takes only its own share.
+	if _, err := p.Process(ctx, refund("evt_r1b", 1000)); err != nil || left() != 997 {
+		t.Fatalf("redelivered: %v, %d left", err, left())
+	}
+	if res, err := p.Process(ctx, refund("evt_r2", 2000)); err != nil || res.Action != "pack partly refunded" || left() != 494 {
+		t.Fatalf("two thirds: %+v %v, %d left", res, err, left())
+	}
+}

@@ -66,7 +66,9 @@ type CreditLedger interface {
 	// credits / paid) in all, less what was taken back before, and never more
 	// than the pack has left. So a refund redelivered takes nothing more, and
 	// what was spent stays spent. TakenBack says what this call took. False
-	// when no pack has that transaction yet.
+	// when no pack has that transaction yet: the refund is then kept (the
+	// most refunded so far), and its share is taken back when the pack is
+	// recorded.
 	TakeBackShare(ctx context.Context, source Source, txn string, refunded, paid int64, at time.Time) (CreditPack, bool, error)
 	// Credits are the pack credits drawn for runs that ended in [from, to),
 	// and those left on the account's packs now.
@@ -172,14 +174,39 @@ func (p *Postgres) RecordCredits(ctx context.Context, g CreditGrant) (CreditPack
 	var back time.Time
 	err = tx.QueryRow(ctx, `DELETE FROM cloud_meta.task_pack_takebacks WHERE source = $1 AND source_txn = $2 RETURNING taken_at`,
 		string(g.Source), g.SourceTxn).Scan(&back)
+	full := err == nil
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		return CreditPack{}, false, fmt.Errorf("packs: record credits: take back: %w", err)
+	}
+	// Part refunded before it was recorded: that share is taken back now, as
+	// TakeBackShare would have, from a pack that has spent nothing yet. A
+	// full take-back kept too wins, and the kept share goes with it.
+	var refunded, paid int64
+	var shareAt time.Time
+	err = tx.QueryRow(ctx, `DELETE FROM cloud_meta.credit_pack_share_takebacks WHERE source = $1 AND source_txn = $2
+		RETURNING refunded, paid, taken_at`, string(g.Source), g.SourceTxn).Scan(&refunded, &paid, &shareAt)
+	share := err == nil
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		return CreditPack{}, false, fmt.Errorf("packs: record credits: take back a share: %w", err)
+	}
 	switch {
-	case err == nil:
+	case full:
 		if c, err = scanCreditPack(tx.QueryRow(ctx, `UPDATE cloud_meta.credit_packs SET credits_left = 0, revoked_at = $2, request_id = NULL
 			WHERE id = $1 RETURNING `+creditCols, c.ID, back)); err != nil {
 			return CreditPack{}, false, fmt.Errorf("packs: record credits: take back: %w", err)
 		}
-	case !errors.Is(err, pgx.ErrNoRows):
-		return CreditPack{}, false, fmt.Errorf("packs: record credits: take back: %w", err)
+	case share && shareStep(refunded, paid, c.Credits, 0, c.CreditsLeft) > 0:
+		n := shareStep(refunded, paid, c.Credits, 0, c.CreditsLeft)
+		if c, err = scanCreditPack(tx.QueryRow(ctx, `
+			UPDATE cloud_meta.credit_packs SET credits_left = credits_left - $2, credits_taken_back = credits_taken_back + $2,
+			       revoked_at = CASE WHEN credits_left - $2 = 0 THEN $3 ELSE revoked_at END
+			WHERE id = $1 RETURNING `+creditCols, c.ID, n, shareAt)); err != nil {
+			return CreditPack{}, false, fmt.Errorf("packs: record credits: take back a share: %w", err)
+		}
+		c.TakenBack = n
+	}
+	switch {
+	case full:
 	case g.RequestID != "":
 		// The first answer counts: a request already answered stays as it is.
 		if _, err := tx.Exec(ctx, `UPDATE cloud_meta.task_pack_requests
@@ -275,6 +302,28 @@ func (p *Postgres) TakeBackShare(ctx context.Context, source Source, txn string,
 	c, err := scanCreditPack(tx.QueryRow(ctx, `SELECT `+creditCols+` FROM cloud_meta.credit_packs WHERE source = $1 AND source_txn = $2 FOR UPDATE`,
 		string(source), txn))
 	if errors.Is(err, pgx.ErrNoRows) {
+		// No pack has it yet: the refund is kept, as Stripe counts it (the
+		// most refunded so far), and its share is taken back when the pack is
+		// recorded (RecordCredits). A payment that is never a pack's of
+		// credits never arrives as one, so its kept share changes nothing.
+		if refunded <= 0 || paid <= 0 {
+			return CreditPack{}, false, nil
+		}
+		if _, err := tx.Exec(ctx, `
+			INSERT INTO cloud_meta.credit_pack_share_takebacks (source, source_txn, refunded, paid, taken_at) VALUES ($1, $2, $3, $4, $5)
+			ON CONFLICT (source, source_txn) DO UPDATE SET
+			       refunded = GREATEST(credit_pack_share_takebacks.refunded, EXCLUDED.refunded), paid = EXCLUDED.paid,
+			       taken_at = CASE WHEN EXCLUDED.refunded > credit_pack_share_takebacks.refunded THEN EXCLUDED.taken_at
+			                       ELSE credit_pack_share_takebacks.taken_at END`,
+			string(source), txn, refunded, paid, at.UTC()); err != nil {
+			return CreditPack{}, false, fmt.Errorf("packs: take back a share: keep: %w", err)
+		}
+		if _, err := tx.Exec(ctx, `DELETE FROM cloud_meta.credit_pack_share_takebacks WHERE taken_at < $1`, at.Add(-KeepTakeBack).UTC()); err != nil {
+			return CreditPack{}, false, fmt.Errorf("packs: take back a share: prune: %w", err)
+		}
+		if err := tx.Commit(ctx); err != nil {
+			return CreditPack{}, false, fmt.Errorf("packs: take back a share: keep: %w", err)
+		}
 		return CreditPack{}, false, nil
 	} else if err != nil {
 		return CreditPack{}, false, fmt.Errorf("packs: take back a share: %w", err)

@@ -19,10 +19,18 @@ type Memory struct {
 	requests []*Request
 	// takebacks are take-backs of packs not recorded yet: source|txn → when.
 	takebacks map[string]time.Time
+	// shares are partial refunds of packs of credits not recorded yet:
+	// source|txn → the most refunded so far, out of paid.
+	shares map[string]keptShare
 	// credits are the packs of credits, and creditDraws what runs drew
 	// from them (SetCreditDraw, in tests: runs are settled in Postgres).
 	credits     []*CreditPack
 	creditDraws []creditDraw
+}
+
+type keptShare struct {
+	refunded, paid int64
+	at             time.Time
 }
 
 type creditDraw struct {
@@ -38,7 +46,7 @@ type drawRow struct {
 
 // NewMemory returns an empty ledger.
 func NewMemory() *Memory {
-	return &Memory{draws: map[string]drawRow{}, takebacks: map[string]time.Time{}}
+	return &Memory{draws: map[string]drawRow{}, takebacks: map[string]time.Time{}, shares: map[string]keptShare{}}
 }
 
 func valid(e *Entry, at time.Time) bool {
@@ -280,10 +288,22 @@ func (m *Memory) RecordCredits(_ context.Context, g CreditGrant) (CreditPack, bo
 		Kind: g.Kind, Source: g.Source, SourceTxn: g.SourceTxn, RequestID: g.RequestID}
 	m.credits = append(m.credits, c)
 	key := string(g.Source) + "|" + g.SourceTxn
+	share, shared := m.shares[key]
+	delete(m.shares, key)
 	if back, ok := m.takebacks[key]; ok {
 		delete(m.takebacks, key)
 		c.CreditsLeft, c.RevokedAt, c.RequestID = 0, &back, ""
 		return *c, true, nil
+	}
+	var taken int64 // what a share kept before the pack takes back now
+	if shared {
+		taken = shareStep(share.refunded, share.paid, c.Credits, 0, c.CreditsLeft)
+		c.CreditsLeft -= taken
+		c.CreditsTakenBack += taken
+		if c.CreditsLeft == 0 {
+			t := share.at
+			c.RevokedAt = &t
+		}
 	}
 	if g.RequestID != "" {
 		for _, r := range m.requests {
@@ -293,7 +313,9 @@ func (m *Memory) RecordCredits(_ context.Context, g CreditGrant) (CreditPack, bo
 			}
 		}
 	}
-	return *c, true, nil
+	out := *c
+	out.TakenBack = taken
+	return out, true, nil
 }
 
 // RevokeCredits implements CreditLedger.
@@ -333,6 +355,12 @@ func (m *Memory) TakeBackShare(_ context.Context, source Source, txn string, ref
 			out := *c
 			out.TakenBack = n
 			return out, true, nil
+		}
+	}
+	if refunded > 0 && paid > 0 {
+		key := string(source) + "|" + txn
+		if k, ok := m.shares[key]; !ok || refunded > k.refunded {
+			m.shares[key] = keptShare{refunded: refunded, paid: paid, at: at.UTC()}
 		}
 	}
 	return CreditPack{}, false, nil

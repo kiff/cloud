@@ -299,8 +299,8 @@ func TestBoughtPacks(t *testing.T) {
 }
 
 // A refund's share of a pack's credits comes back once, rounded up, by what
-// has been refunded in all, never more than the pack has left; nothing for a
-// transaction no pack has.
+// has been refunded in all, never more than the pack has left. A refund that
+// comes before the pack is kept, and its share is taken at the grant.
 func TestCreditShareTakeBack(t *testing.T) {
 	creditStores(t, func(t *testing.T, s packs.CreditLedger, tenant string) {
 		ctx := context.Background()
@@ -308,12 +308,14 @@ func TestCreditShareTakeBack(t *testing.T) {
 		if _, found, err := s.TakeBackShare(ctx, packs.SourceStripe, txn, 100, 1149, now); err != nil || found {
 			t.Fatalf("no pack yet: %v %v", found, err)
 		}
-		if _, _, err := s.RecordCredits(ctx, packs.CreditGrant{TenantID: tenant, Pack: "credits-500", Credits: 500, Source: packs.SourceStripe, SourceTxn: txn, At: now}); err != nil {
-			t.Fatal(err)
+		// The 100 of 1149 refunded before the pack: ceil(100 × 500 / 1149) = 44 at the grant.
+		g, _, err := s.RecordCredits(ctx, packs.CreditGrant{TenantID: tenant, Pack: "credits-500", Credits: 500, Source: packs.SourceStripe, SourceTxn: txn, At: now})
+		if err != nil || g.TakenBack != 44 || g.CreditsLeft != 456 || g.CreditsTakenBack != 44 || g.RevokedAt != nil {
+			t.Fatalf("recorded with the kept share: %+v %v", g, err)
 		}
-		// 575 of 1149 refunded: ceil(575 × 500 / 1149) = 251.
+		// 575 of 1149 refunded in all: ceil(575 × 500 / 1149) = 251, so 207 more.
 		p, found, err := s.TakeBackShare(ctx, packs.SourceStripe, txn, 575, 1149, now)
-		if err != nil || !found || p.TakenBack != 251 || p.CreditsLeft != 249 || p.CreditsTakenBack != 251 || p.RevokedAt != nil {
+		if err != nil || !found || p.TakenBack != 207 || p.CreditsLeft != 249 || p.CreditsTakenBack != 251 || p.RevokedAt != nil {
 			t.Fatalf("half: %+v %v %v", p, found, err)
 		}
 		// The same amount again: nothing more.
@@ -324,5 +326,105 @@ func TestCreditShareTakeBack(t *testing.T) {
 		if p, _, err = s.TakeBackShare(ctx, packs.SourceStripe, txn, 1149, 1149, now); err != nil || p.TakenBack != 249 || p.CreditsLeft != 0 || p.RevokedAt == nil {
 			t.Fatalf("all: %+v %v", p, err)
 		}
+	})
+}
+
+// A partial refund that comes before its pack of credits is recorded isn't
+// lost: the most refunded so far is kept, and the pack is recorded with that
+// share taken back, once.
+func TestCreditShareBeforeThePack(t *testing.T) {
+	grant := func(tenant, txn string) packs.CreditGrant {
+		return packs.CreditGrant{TenantID: tenant, Pack: "credits-1500", Credits: 1500, Source: packs.SourceStripe, SourceTxn: txn, At: now}
+	}
+	t.Run("kept, taken at the grant, once", func(t *testing.T) {
+		creditStores(t, func(t *testing.T, s packs.CreditLedger, tenant string) {
+			ctx := context.Background()
+			txn := tenant + "-early"
+			// A third, then the same refund redelivered: one third is kept.
+			for i := 0; i < 2; i++ {
+				if _, found, err := s.TakeBackShare(ctx, packs.SourceStripe, txn, 1000, 2984, now); err != nil || found {
+					t.Fatalf("before the pack: %v %v", found, err)
+				}
+			}
+			// ceil(1000 × 1500 / 2984) = 503.
+			c, created, err := s.RecordCredits(ctx, grant(tenant, txn))
+			if err != nil || !created || c.TakenBack != 503 || c.CreditsLeft != 997 || c.CreditsTakenBack != 503 || c.RevokedAt != nil {
+				t.Fatalf("recorded: %+v %v %v", c, created, err)
+			}
+			// The grant redelivered: the pack as it is, nothing taken again.
+			if c, created, err = s.RecordCredits(ctx, grant(tenant, txn)); err != nil || created || c.CreditsLeft != 997 || c.TakenBack != 0 {
+				t.Fatalf("grant again: %+v %v %v", c, created, err)
+			}
+			// The kept refund redelivered after the grant: nothing more.
+			if c, _, err = s.TakeBackShare(ctx, packs.SourceStripe, txn, 1000, 2984, now); err != nil || c.TakenBack != 0 || c.CreditsLeft != 997 {
+				t.Fatalf("refund again after the grant: %+v %v", c, err)
+			}
+			// Two thirds in all: ceil(2000 × 1500 / 2984) = 1006, so 503 more.
+			if c, _, err = s.TakeBackShare(ctx, packs.SourceStripe, txn, 2000, 2984, now); err != nil || c.TakenBack != 503 || c.CreditsLeft != 494 {
+				t.Fatalf("two thirds: %+v %v", c, err)
+			}
+		})
+	})
+	t.Run("the most refunded is kept, in any order", func(t *testing.T) {
+		creditStores(t, func(t *testing.T, s packs.CreditLedger, tenant string) {
+			ctx := context.Background()
+			txn := tenant + "-order"
+			for _, refunded := range []int64{1000, 2000, 1000} {
+				if _, _, err := s.TakeBackShare(ctx, packs.SourceStripe, txn, refunded, 2984, now); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if c, _, err := s.RecordCredits(ctx, grant(tenant, txn)); err != nil || c.TakenBack != 1006 || c.CreditsLeft != 494 {
+				t.Fatalf("recorded: %+v %v", c, err)
+			}
+		})
+	})
+	t.Run("all of it refunded before the pack: recorded ended", func(t *testing.T) {
+		creditStores(t, func(t *testing.T, s packs.CreditLedger, tenant string) {
+			ctx := context.Background()
+			txn := tenant + "-all"
+			if _, _, err := s.TakeBackShare(ctx, packs.SourceStripe, txn, 2984, 2984, now); err != nil {
+				t.Fatal(err)
+			}
+			c, _, err := s.RecordCredits(ctx, grant(tenant, txn))
+			if err != nil || c.CreditsLeft != 0 || c.TakenBack != 1500 || c.RevokedAt == nil {
+				t.Fatalf("recorded: %+v %v", c, err)
+			}
+			if _, left, err := s.Credits(ctx, tenant, now.AddDate(0, -1, 0), now.Add(time.Hour)); err != nil || left != 0 {
+				t.Fatalf("credits left: %d %v", left, err)
+			}
+		})
+	})
+	t.Run("a full refund kept too wins, and the share goes with it", func(t *testing.T) {
+		creditStores(t, func(t *testing.T, s packs.CreditLedger, tenant string) {
+			ctx := context.Background()
+			txn := tenant + "-full"
+			if _, _, err := s.TakeBackShare(ctx, packs.SourceStripe, txn, 1000, 2984, now); err != nil {
+				t.Fatal(err)
+			}
+			if _, found, err := s.RevokeCredits(ctx, packs.SourceStripe, txn, now); err != nil || found {
+				t.Fatalf("revoke before the pack: %v %v", found, err)
+			}
+			c, _, err := s.RecordCredits(ctx, grant(tenant, txn))
+			if err != nil || c.CreditsLeft != 0 || c.RevokedAt == nil {
+				t.Fatalf("recorded: %+v %v", c, err)
+			}
+		})
+	})
+	t.Run("another payment's kept share changes nothing", func(t *testing.T) {
+		creditStores(t, func(t *testing.T, s packs.CreditLedger, tenant string) {
+			ctx := context.Background()
+			if _, _, err := s.TakeBackShare(ctx, packs.SourceStripe, tenant+"-plan-invoice", 1000, 2984, now); err != nil {
+				t.Fatal(err)
+			}
+			if _, _, err := s.TakeBackShare(ctx, packs.SourceStripe, tenant+"-zero", 0, 2984, now); err != nil {
+				t.Fatal(err)
+			}
+			for _, txn := range []string{tenant + "-other", tenant + "-zero"} {
+				if c, _, err := s.RecordCredits(ctx, grant(tenant, txn)); err != nil || c.CreditsLeft != 1500 || c.TakenBack != 0 {
+					t.Fatalf("%s: %+v %v", txn, c, err)
+				}
+			}
+		})
 	})
 }
