@@ -178,6 +178,9 @@ func TestARouterInATestPhaseThatNamesNoAccountServesNoPurchase(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(pool.Close)
+	if err := purchase.ApplySchema(ctx, pool); err != nil {
+		t.Fatal(err)
+	}
 	resolver := auth.NewMapResolver()
 	resolver.Set("owner-test", actor.Actor{ID: "actor-owner-test", Type: actor.TypeHuman, DisplayName: "owner-test", Roles: []string{"admin"}}, "t_test")
 	resolver.Set("owner-real", actor.Actor{ID: "actor-owner-real", Type: actor.TypeHuman, DisplayName: "owner-real", Roles: []string{"admin"}}, "t_real")
@@ -197,6 +200,7 @@ func TestARouterInATestPhaseThatNamesNoAccountServesNoPurchase(t *testing.T) {
 			resolver:         resolver,
 			tenantRuntime:    cloudruntime.New(cloudruntime.NewMemoryResolver(store, domain.NewMemorySource(), executors.DefaultRegistry())),
 			pool:             pool,
+			purchaseSchema:   true,
 			logger:           slog.New(slog.NewTextHandler(&logged, nil)),
 		}), &logged
 	}
