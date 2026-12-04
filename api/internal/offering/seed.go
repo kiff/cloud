@@ -20,6 +20,9 @@ import "github.com/kiff/cloud/api/internal/switches"
 //     table's amount) exists; operators then turn each cell on.
 //   - The 5,000: off in every channel, retired for new buyers. A 5,000
 //     bought keeps its credits, and a late receipt for one is still granted.
+//   - The First month pack: off on Google Play, its one store, since 4
+//     December (the owner's decision). It stays in the packs table, so one
+//     bought keeps its credits and a late receipt for one is still granted.
 var seed = map[string]map[Channel]bool{
 	Solo:                 {Web: true, Apple: true, Google: true},
 	SoloPlus:             {Web: true, Apple: true, Google: true},
@@ -28,7 +31,7 @@ var seed = map[string]map[Channel]bool{
 	"credits-500":        {Web: true, Apple: true, Google: true},
 	"credits-1500":       {Web: true, Apple: true, Google: true},
 	"credits-5000":       {Web: false, Apple: false, Google: false},
-	"credits-firstmonth": {Google: true},
+	"credits-firstmonth": {Google: false},
 	"credits-1000":       {Web: false, Apple: false, Google: false},
 	"credits-3000":       {Web: false, Apple: false, Google: false},
 	"credits-12000":      {Web: false, Apple: false, Google: false},

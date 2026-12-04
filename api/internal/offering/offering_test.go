@@ -54,7 +54,8 @@ func TestOnSaleStartsAsWhatLiveSells(t *testing.T) {
 	want := map[Channel][]string{
 		Web:    {Solo, SoloPlus, SoloMax, Company, "credits-500", "credits-1500"},
 		Apple:  {Solo, SoloPlus, SoloMax, "credits-500", "credits-1500"},
-		Google: {Solo, SoloPlus, SoloMax, "credits-500", "credits-1500", "credits-firstmonth"},
+		// The First month pack is off since 4 December: the owner's decision.
+		Google: {Solo, SoloPlus, SoloMax, "credits-500", "credits-1500"},
 	}
 	items := catalog(t)
 	for _, ch := range Channels {
