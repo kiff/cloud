@@ -518,8 +518,9 @@ func TestCreditsPageCarriesThePricingDetails(t *testing.T) {
 		"€0.02 an action", "reverse charge", "order form", "kiff.dev",
 		"Solo Plus", "3,000 credits a month", "Solo Max", "12,000", "App Store",
 		"any Solo plan", "shown before you pay", "on kiff.dev at KIFF",
-		// Solo Plus and Solo Max reach the App Store with tafs 1.1: until it's released, the page says so.
-		"Solo Plus and Solo Max from tafs 1.1 for iPhone and iPad",
+		// Solo Plus and Solo Max are on the App Store for iPhone and iPad (tafs 1.1, released); the Mac gets them
+		// with its own 1.1, and until then the page says so.
+		"Solo Plus and Solo Max on the Mac from tafs 1.1",
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("tafs-credits missing %q", want)
@@ -527,7 +528,7 @@ func TestCreditsPageCarriesThePricingDetails(t *testing.T) {
 	}
 	// Where Solo, Solo Plus, Solo Max and packs are sold, as the tafs Terms say (§8): the app's stores and kiff.dev.
 	// The page once said the App Store would come later and packs weren't on the web.
-	for _, stale := range []string{"once tafs for iPhone", "not on the web", "Google Play today", "Solo is priced as the stores sell it", "Packs (Solo)"} {
+	for _, stale := range []string{"once tafs for iPhone", "not on the web", "Google Play today", "Solo is priced as the stores sell it", "Packs (Solo)", "from tafs 1.1 for iPhone and iPad"} {
 		if strings.Contains(body, stale) {
 			t.Errorf("tafs-credits still says %q", stale)
 		}
