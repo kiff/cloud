@@ -272,15 +272,27 @@ func (r *rig) listedMeta(t *testing.T, key string) map[string]map[string]any {
 // Refused: the vendor name is listed only from the record, and absent without one
 func TestAListedToolsVendorNameIsKIFFsRecord(t *testing.T) {
 	r := newRig(t)
+	r.gw.Relays = []string{"https://relay.test/"}
 	named := ownUncovered
-	named.Name, named.UpstreamTool, named.VendorTool = "orders", "list_orders", "list_orders"
-	r.gw.Catalog = catalog{refundTool, named}
+	named.Name, named.UpstreamURL, named.UpstreamTool, named.VendorTool = "orders", "https://RELAY.test/mcp/tenant-a/g1", "list_orders", "list_orders"
+	// A row stored off a relay with a vendor name (before only a relay's tool
+	// kept one): KIFF calls fetch_url, and the listing never vouches for
+	// list_orders.
+	off := ownUncovered
+	off.Name, off.UpstreamURL, off.UpstreamTool, off.VendorTool = "fetch", "http://tool.test/mcp", "fetch_url", "list_orders"
+	r.gw.Catalog = catalog{refundTool, named, off}
 	r.api.mu.Lock()
-	r.api.card = cardFor("issue_refund", "orders")
+	r.api.card = cardFor("issue_refund", "orders", "fetch")
 	r.api.mu.Unlock()
 	got := r.listedMeta(t, "agent-key")
 	if v := got["orders"][gateway.MetaVendorTool]; v != "list_orders" {
 		t.Fatalf("orders: %v", got["orders"])
+	}
+	if _, ok := got["fetch"]; !ok {
+		t.Fatalf("fetch isn't listed: %v", got)
+	}
+	if got["fetch"] != nil {
+		t.Fatalf("fetch is off a relay, but lists %v", got["fetch"])
 	}
 	if _, ok := got["issue_refund"]; !ok {
 		t.Fatalf("issue_refund isn't listed: %v", got)
