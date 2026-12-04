@@ -1,0 +1,30 @@
+{
+  "about": "GET /v1/me/buying/places for whoever manages billing: what Settings → Buying offers to choose from. `tafs` is exactly the set PUT /v1/me/buying takes for `documents_to: {kind: \"taf\"}`; `connections` are the account's app connections by grant id, for `drive` and `accounting`, each with the taf it was made for; absent when planque couldn't be read, `[]` when there are none; `company` is whether the account's documents must leave Files. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "places": {
+      "company": true,
+      "tafs": [
+        {
+          "id": "invoices",
+          "name": "Invoices"
+        },
+        {
+          "id": "orders",
+          "name": "Orders"
+        }
+      ],
+      "connections": [
+        {
+          "grant": "g_drive1",
+          "name": "Example Drive",
+          "taf": "invoices"
+        },
+        {
+          "grant": "g_books1",
+          "name": "books.example",
+          "taf": "invoices"
+        }
+      ]
+    }
+  }
+}

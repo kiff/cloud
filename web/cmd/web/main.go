@@ -60,6 +60,7 @@ import (
 	"github.com/kiff/cloud/web/internal/pages"
 	"github.com/kiff/cloud/web/internal/region"
 	"github.com/kiff/cloud/web/internal/session"
+	"github.com/kiff/cloud/web/internal/tafscloud"
 
 	clerksdk "github.com/clerk/clerk-sdk-go/v2"
 )
@@ -146,6 +147,12 @@ const (
 	// Company's booking link, the "Talk to us" on /tafs/pricing and
 	// /upgrade; empty, they mail instead (pages.CompanyMail).
 	envBusinessIntakeURL = "KIFF_PRICING_BUSINESS_INTAKE_URL"
+
+	// envTafsCloudURL is tafs cloud's address for the Coach and Buying
+	// settings pages (/dashboard/coach, /dashboard/buying). Empty means its
+	// public one,
+	// https://cloud.tafs.kiff.dev.
+	envTafsCloudURL = "TAFS_CLOUD_URL"
 	// The v1 offer's app link: TestFlight, then the App Store. The
 	// trial goes to /dashboard/checkout.
 	envAppURL = "KIFF_OFFER_APP_URL"
@@ -459,6 +466,13 @@ func run() error {
 		handlers.NewDeviceApproveHandler(sessionAPIClient, sessions, bearers, logger).Register(dashboardMux)
 		// Settings › Sign-in: signing in with a code sent by email, on or off.
 		handlers.NewSignInSettingHandler(sessionAPIClient, bearers, logger).Register(dashboardMux)
+		// Settings › Coach: how the person's chats with Coach start, kept by
+		// tafs cloud and changed with their own bearer.
+		tafsCloud := tafscloud.New(os.Getenv(envTafsCloudURL))
+		handlers.NewCoachSettingsHandler(tafsCloud, bearers, logger).Register(dashboardMux)
+		// Settings › Buying: what a taf's orders need besides the payment,
+		// for who manages billing only (tafs cloud answers anyone else 403).
+		handlers.NewBuyingSettingsHandler(tafsCloud, bearers, logger).Register(dashboardMux)
 
 		// /oauth/consent — an app asks to connect an agent to the KIFF
 		// gateway. Gated like /auth/device.
