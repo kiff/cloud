@@ -100,6 +100,38 @@ func pricingPacks() []pricingPack {
 	}
 }
 
+// pickerBand is one of the plan picker's choices: the emails or tickets a
+// week from From to To (To 0: no top), and the tier that fits them.
+type pickerBand struct {
+	From, To int
+	Plan     string
+}
+
+// weeksAYear and monthsAYear turn a tier's credits a month into jobs a week.
+const weeksAYear, monthsAYear = 52, 12
+
+// jobsAWeek is how many jobs a week credits a month cover at
+// JobMedianHighCredits a job, rounded down: 500 is 5.
+func jobsAWeek(credits int) int {
+	return credits * monthsAYear / (weeksAYear * JobMedianHighCredits)
+}
+
+// pickerBands are the plan picker's choices, smallest first, worked out from
+// each tier's credits and the measured job, never typed: one per tier, each
+// starting where the one before ends, then one past the largest tier's, which
+// Solo Max fits with packs.
+func pickerBands() []pickerBand {
+	tiers := pricingTiers()
+	out := make([]pickerBand, 0, len(tiers)+1)
+	from := 0
+	for _, t := range tiers {
+		to := jobsAWeek(t.Credits)
+		out = append(out, pickerBand{From: from, To: to, Plan: t.Plan})
+		from = to + 1
+	}
+	return append(out, pickerBand{From: from, Plan: tiers[len(tiers)-1].Plan})
+}
+
 // perThousand is the price of 1,000 credits at cents for credits, to the
 // nearest cent: 1170 for 500 is 2340 (€23.40).
 func perThousand(cents, credits int) int {
@@ -117,7 +149,7 @@ func barPercent(credits int) int {
 // (tafs_pricing_words.go). An F at the end of a name marks a line with
 // placeholders: {n}, {jobs} and the limits' ({min}, {run}, {img}, {pdf},
 // {doc}, {out}, {days}, {hours}) and the job's ({lo}, {hi}, {p90}) are numbers, {price} a price, each written as
-// the language writes it.
+// the language writes it. The picker's {from} and {to} are numbers too, and {plan} a tier's name.
 type tafsPricingWords struct {
 	Lang string
 	// Title names the page; Heading and Lead open it.
@@ -151,9 +183,20 @@ type tafsPricingWords struct {
 	WhereTitle, WhereWebTitle, WhereWebBody, WherePay, WhereStoreTitle, WhereStoreBody string
 	// Company's roles, groups and Record, under its price.
 	CompanyRoles, CompanyGroups, CompanyRecord string
+	// The plan picker: its question, a band's choice (up to, from–to, more
+	// than), the tier that fits it (past the largest tier, with packs or
+	// Company), the badge on the tier picked, and how the bands are worked out.
+	PickQ, PickUpToF, PickRangeF, PickOverF        string
+	PickPlanF, PickOverPlanF, PickBadge, PickNoteF string
 	// The questions.
 	Questions, QFree, AFree, QOut, AOutF, QChange, AChange string
 	QInvoice, AInvoice, QApps, AApps                       string
+	// More questions: what a taf is, what uses credits ({jobs}), caps and
+	// top-ups, expiry, paying, packs on a plan change, cancelling and what's
+	// kept ({days}), a pack's refund, and which apps.
+	QTaf, ATaf, QUse, AUseF, QCap, ACap, QExpire, AExpire string
+	QPay, APay, QPlanPacks, APlanPacks, QCancel, ACancelF string
+	QRefund, ARefund, QWhich, AWhich                      string
 }
 
 // tafsPricingView is /tafs/pricing in one language: its own lines, the lines
@@ -215,6 +258,37 @@ func (v tafsPricingView) fill(line string, n int) string {
 	).Replace(line)
 }
 
+// pickWeek is a band's choice: "Up to 5 a week", "6 to 31 a week", "More
+// than 125 a week".
+func (v tafsPricingView) pickWeek(b pickerBand) string {
+	switch {
+	case b.To == 0:
+		return v.fill(v.W.PickOverF, b.From-1)
+	case b.From == 0:
+		return v.fill(v.W.PickUpToF, b.To)
+	}
+	return strings.NewReplacer("{from}", v.number(b.From), "{to}", v.number(b.To)).Replace(v.W.PickRangeF)
+}
+
+// pickPlan names the tier that fits a band, with its price; past the largest
+// tier, the largest with packs, or Company for several people.
+func (v tafsPricingView) pickPlan(b pickerBand) string {
+	for _, t := range pricingTiers() {
+		if t.Plan != b.Plan {
+			continue
+		}
+		if b.To == 0 {
+			return strings.ReplaceAll(v.W.PickOverPlanF, "{plan}", t.Name)
+		}
+		return strings.NewReplacer("{plan}", t.Name, "{price}", v.price(t.Cents)).Replace(v.W.PickPlanF)
+	}
+	panic("pages: the picker names no tier " + b.Plan)
+}
+
+// pickNote is how the picker's bands are worked out, the measured job filled
+// in.
+func (v tafsPricingView) pickNote() string { return v.fill(v.W.PickNoteF, 0) }
+
 // creditsN is "500 credits".
 func (v tafsPricingView) creditsN(n int) string { return v.fill(v.W.CreditsNF, n) }
 
@@ -267,6 +341,12 @@ func (v tafsPricingView) jobBody() string { return v.fill(v.W.JobBodyF, 0) }
 
 // aOut is what happens when credits run out, the wait filled in.
 func (v tafsPricingView) aOut() string { return v.fill(v.W.AOutF, 0) }
+
+// aUse is what uses more credits and fewer, Coach's jobs filled in.
+func (v tafsPricingView) aUse() string { return v.fill(v.W.AUseF, 0) }
+
+// aCancel is what cancelling does and what's kept, the days filled in.
+func (v tafsPricingView) aCancel() string { return v.fill(v.W.ACancelF, 0) }
 
 // freeBody is what's free on every plan, Coach's jobs filled in.
 func (v tafsPricingView) freeBody() string { return v.fill(v.W.FreeBodyF, 0) }
