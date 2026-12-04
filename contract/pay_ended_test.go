@@ -25,7 +25,7 @@ func TestPayEndedIsTheVectorsList(t *testing.T) {
 	want := slices.Clone(v.Steps)
 	slices.Sort(want)
 	if !slices.Equal(got, want) || len(want) != 27 {
-		t.Fatalf("the list is %v, the vector's %v", got, want)
+		t.Fatalf("the list is %v, the vector's %v. If the change is meant, write testdata/pay-ended.json again and copy it to kiff/tafs's contracts/pay-ended.json, which tafs cloud, planque and kiff/agents hold their lists to", got, want)
 	}
 	for _, s := range v.Steps {
 		if PayEndedStep(s) != s {

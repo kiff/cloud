@@ -10,6 +10,11 @@ package contract
 // answers a pay's status), and anything else is "", the generic "not bought",
 // never passed on. It never changes an outcome, a case's state or what's
 // charged: a case ends not bought on not_ordered whatever it says.
+//
+// testdata/pay-ended.json is the list's file (TestPayEndedIsTheVectorsList
+// holds this map to it). kiff/tafs's contracts/pay-ended.json is a byte for
+// byte copy, which tafs cloud, planque and kiff/agents hold their own lists
+// to, so a change here is copied there in the same piece of work.
 var payEnded = map[string]bool{
 	// The pay task's own, before the worker runs.
 	"card_unread": true, "card_not_this_case": true,
