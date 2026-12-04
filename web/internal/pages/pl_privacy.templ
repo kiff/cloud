@@ -36,7 +36,7 @@ templ privacyHeadPL() {
 		<p class="legal-badge">Polityka prywatności · v0.1</p>
 		<h1>Polityka prywatności</h1>
 		<p class="legal-meta">
-			<strong>Ostatnia aktualizacja:</strong> 4 grudnia 2026.
+			<strong>Ostatnia aktualizacja:</strong> 5 grudnia 2026.
 			<strong>Data wejścia w życie:</strong> 24 maja 2026.
 		</p>
 		<p class="legal-disclaimer">
@@ -645,7 +645,7 @@ templ privacyCookiesPL() {
 	<section id="cookies">
 		<h2>10. Pliki cookie</h2>
 		<p>
-			Ustawiamy trzy pliki cookie; wszystkie są niezbędne,
+			Ustawiamy cztery pliki cookie; wszystkie są niezbędne,
 			własne, wysyłane tylko przez HTTPS i nieczytelne dla
 			skryptów na stronie. Według unijnych przepisów
 			o e-prywatności nie wymagają zgody; wymieniamy je, aby było
@@ -654,20 +654,21 @@ templ privacyCookiesPL() {
 		</p>
 		<ul>
 			<li>
-				<strong><code>kiff_session</code></strong> — utrzymuje
+				<strong><code>__Host-kiff_session</code></strong> — utrzymuje
 				Twoje zalogowanie. Podpisany plik cookie sesji, który
 				zawiera Twój identyfikator logowania, adres e-mail oraz
 				imię i nazwisko, a także dane uwierzytelniające, których
-				panel używa w Twoim imieniu. Ustawiany dla
-				<code>.kiff.dev</code>. Pozostaje 24 godziny lub do
+				panel używa w Twoim imieniu. Ustawiany tylko dla <code>app.kiff.dev</code>. Pozostaje 24 godziny lub do
 				wylogowania.
+			</li>
+			<li>
+				<strong><code>kiff_signed_in</code></strong> — informuje pozostałe strony kiff.dev, że jesteś zalogowany, aby menu mogło pokazać Twoje konto. Zawiera tylko to, kiedy kończy się Twoje zalogowanie: żadnego identyfikatora, adresu e-mail ani danych uwierzytelniających, i nie da się go użyć, by działać w Twoim imieniu. Ustawiany dla <code>.kiff.dev</code>. Wygasa razem z Twoim zalogowaniem i jest usuwany, gdy się wylogujesz.
 			</li>
 			<li>
 				<strong><code>kiff_flash</code></strong> — przenosi
 				jednorazową wiadomość na następną stronę, na przykład
 				„Twój klucz został utworzony”. Podpisany; nowego klucza
-				nigdy w nim nie ma. Ustawiany dla
-				<code>.kiff.dev</code>. Usuwany, gdy odczyta go
+				nigdy w nim nie ma. Ustawiany tylko dla <code>app.kiff.dev</code>. Usuwany, gdy odczyta go
 				następna strona, a najpóźniej po 5 minutach.
 			</li>
 			<li>
@@ -797,7 +798,7 @@ templ privacyContactPL() {
 
 		<p class="legal-footnote">
 			<strong>Wersja dokumentu:</strong> v0.1.<br/>
-			<strong>Ostatnia aktualizacja:</strong> 4 grudnia 2026.
+			<strong>Ostatnia aktualizacja:</strong> 5 grudnia 2026.
 		</p>
 	</section>
 }

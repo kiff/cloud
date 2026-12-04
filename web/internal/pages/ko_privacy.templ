@@ -38,7 +38,7 @@ templ privacyHeadKO() {
 		<p class="legal-badge">개인정보처리방침 · v0.1</p>
 		<h1>개인정보처리방침</h1>
 		<p class="legal-meta">
-			<strong>최종 업데이트:</strong> 2026년 12월 4일.
+			<strong>최종 업데이트:</strong> 2026년 12월 5일.
 			<strong>시행일:</strong> 2026년 5월 24일.
 		</p>
 		<p class="legal-disclaimer">
@@ -584,7 +584,7 @@ templ privacyCookiesKO() {
 	<section id="cookies">
 		<h2>10. 쿠키</h2>
 		<p>
-			당사는 쿠키 세 개를 설정합니다. 모두 꼭 필요한 퍼스트
+			당사는 쿠키 네 개를 설정합니다. 모두 꼭 필요한 퍼스트
 			파티 쿠키이며, HTTPS로만 전송되고 페이지의 스크립트가 읽을
 			수 없습니다. EU ePrivacy 규정상 이 쿠키에는 동의가 필요하지
 			않으며, 이용자가 그 존재를 알 수 있도록 나열합니다. 자세한
@@ -592,17 +592,20 @@ templ privacyCookiesKO() {
 		</p>
 		<ul>
 			<li>
-				<strong><code>kiff_session</code></strong> — 로그인
+				<strong><code>__Host-kiff_session</code></strong> — 로그인
 				상태를 유지합니다. 이용자의 로그인 ID, 이메일, 이름, 그리고
 				대시보드가 이용자를 위해 사용하는 자격 증명을 담은 서명된
-				세션 쿠키입니다. <code>.kiff.dev</code>에 설정됩니다.
+				세션 쿠키입니다. <code>app.kiff.dev</code>에만 설정됩니다.
 				24시간 또는 이용자가 로그아웃할 때까지 유지됩니다.
+			</li>
+			<li>
+				<strong><code>kiff_signed_in</code></strong> — 이용자가 로그인했다는 것을 kiff.dev의 다른 페이지에 알려, 메뉴에 이용자의 계정을 표시할 수 있게 합니다. 로그인이 끝나는 시각만 담고 있으며, ID, 이메일, 자격 증명은 담지 않고, 이용자로 행세하는 데 쓸 수 없습니다. <code>.kiff.dev</code>에 설정됩니다. 로그인이 끝나면 함께 만료되고, 로그아웃하면 삭제됩니다.
 			</li>
 			<li>
 				<strong><code>kiff_flash</code></strong> — "키가
 				만들어졌습니다"와 같은 일회성 메시지를 다음 페이지로
 				전달합니다. 서명되어 있으며, 새 키는 절대 담기지 않습니다.
-				<code>.kiff.dev</code>에 설정됩니다. 다음 페이지가 읽으면
+				<code>app.kiff.dev</code>에만 설정됩니다. 다음 페이지가 읽으면
 				삭제되며, 최대 5분간 유지됩니다.
 			</li>
 			<li>
@@ -719,7 +722,7 @@ templ privacyContactKO() {
 
 		<p class="legal-footnote">
 			<strong>문서 버전:</strong> v0.1.<br/>
-			<strong>최종 업데이트:</strong> 2026년 12월 4일.
+			<strong>최종 업데이트:</strong> 2026년 12월 5일.
 		</p>
 	</section>
 }

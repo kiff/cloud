@@ -36,7 +36,7 @@ templ privacyHeadNL() {
 		<p class="legal-badge">Privacybeleid · v0.1</p>
 		<h1>Privacybeleid</h1>
 		<p class="legal-meta">
-			<strong>Laatst bijgewerkt:</strong> 4 december 2026.
+			<strong>Laatst bijgewerkt:</strong> 5 december 2026.
 			<strong>Ingangsdatum:</strong> 24 mei 2026.
 		</p>
 		<p class="legal-disclaimer">
@@ -638,7 +638,7 @@ templ privacyCookiesNL() {
 	<section id="cookies">
 		<h2>10. Cookies</h2>
 		<p>
-			We plaatsen drie cookies, alle drie strikt noodzakelijk,
+			We plaatsen vier cookies, alle vier strikt noodzakelijk,
 			first-party, alleen via HTTPS verstuurd en niet leesbaar
 			voor scripts op de pagina. Volgens de ePrivacy-regels van
 			de EU is er geen toestemming voor nodig; we noemen ze
@@ -647,19 +647,20 @@ templ privacyCookiesNL() {
 		</p>
 		<ul>
 			<li>
-				<strong><code>kiff_session</code></strong> — houdt je
+				<strong><code>__Host-kiff_session</code></strong> — houdt je
 				ingelogd. Een ondertekende sessiecookie met je
 				inlog-id, e-mailadres en naam, en het toegangsbewijs dat
-				het dashboard voor jou gebruikt. Geplaatst voor
-				<code>.kiff.dev</code>. De cookie blijft 24 uur, of
+				het dashboard voor jou gebruikt. Alleen geplaatst voor <code>app.kiff.dev</code>. De cookie blijft 24 uur, of
 				tot je uitlogt.
+			</li>
+			<li>
+				<strong><code>kiff_signed_in</code></strong> — laat de andere pagina's van kiff.dev weten dat je bent ingelogd, zodat het menu je account kan tonen. Bevat alleen wanneer je inlogsessie afloopt: geen id, e-mailadres of toegangsbewijs, en niemand kan er namens jou mee handelen. Geplaatst voor <code>.kiff.dev</code>. Loopt af met je inlogsessie en wordt verwijderd als je uitlogt.
 			</li>
 			<li>
 				<strong><code>kiff_flash</code></strong> — brengt een
 				eenmalig bericht naar de volgende pagina, zoals “je
 				sleutel is gemaakt”. Ondertekend; een nieuwe sleutel
-				staat er nooit in. Geplaatst voor
-				<code>.kiff.dev</code>. Verwijderd zodra de volgende
+				staat er nooit in. Alleen geplaatst voor <code>app.kiff.dev</code>. Verwijderd zodra de volgende
 				pagina de cookie leest, en uiterlijk na 5 minuten.
 			</li>
 			<li>
@@ -791,7 +792,7 @@ templ privacyContactNL() {
 
 		<p class="legal-footnote">
 			<strong>Documentversie:</strong> v0.1.<br/>
-			<strong>Laatst bijgewerkt:</strong> 4 december 2026.
+			<strong>Laatst bijgewerkt:</strong> 5 december 2026.
 		</p>
 	</section>
 }

@@ -26,7 +26,7 @@ templ cookiesHeadPL() {
 		<p class="legal-badge">Polityka plików cookie · v0.1</p>
 		<h1>Polityka plików cookie</h1>
 		<p class="legal-meta">
-			<strong>Ostatnia aktualizacja:</strong> 23 października 2026.
+			<strong>Ostatnia aktualizacja:</strong> 5 grudnia 2026.
 		</p>
 		<p class="legal-disclaimer">
 			Jakie pliki cookie ustawiają <code>kiff.dev</code> i
@@ -71,9 +71,14 @@ templ cookiesOursPL() {
 				</thead>
 				<tbody>
 					<tr id="kiff-session">
-						<td><code>kiff_session</code></td>
+						<td><code>__Host-kiff_session</code></td>
 						<td>Utrzymuje Twoje zalogowanie. Zawiera to, kim jesteś (Twój identyfikator logowania, adres e-mail oraz imię i nazwisko), i dane uwierzytelniające, których panel używa w Twoim imieniu. Podpisany, więc nie da się go zmienić, i nieczytelny dla skryptów</td>
 						<td>24 godziny lub do wylogowania</td>
+					</tr>
+					<tr id="kiff-signed-in">
+						<td><code>kiff_signed_in</code></td>
+						<td>Informuje pozostałe strony kiff.dev, że jesteś zalogowany, aby menu mogło pokazać Twoje konto. Zawiera tylko to, kiedy kończy się Twoje zalogowanie: żadnego identyfikatora, adresu e-mail ani danych uwierzytelniających. Podpisany, więc nie da się go zmienić, i nie da się go użyć, by działać w Twoim imieniu</td>
+						<td>Do końca Twojego zalogowania (najwyżej 24 godziny) lub do wylogowania</td>
 					</tr>
 					<tr id="kiff-flash">
 						<td><code>kiff_flash</code></td>
@@ -89,12 +94,7 @@ templ cookiesOursPL() {
 			</table>
 		</div>
 		<p>
-			Wszystkie trzy to własne pliki cookie, wysyłane tylko przez
-			HTTPS i nieczytelne dla skryptów na stronie.
-			<code>kiff_session</code> i <code>kiff_flash</code> są
-			ustawiane dla <code>.kiff.dev</code>, więc otrzymują je
-			zarówno <code>kiff.dev</code>, jak i
-			<code>app.kiff.dev</code>.
+			Wszystkie cztery to własne pliki cookie, wysyłane tylko przez HTTPS i nieczytelne dla skryptów na stronie. <code>__Host-kiff_session</code>, <code>kiff_flash</code> i <code>kiff_cb_attempts</code> są ustawiane tylko dla <code>app.kiff.dev</code> i żaden inny host ich nie otrzymuje. Tylko <code>kiff_signed_in</code> jest ustawiany dla <code>.kiff.dev</code>, więc otrzymuje go także <code>kiff.dev</code>. Plik cookie <code>kiff_session</code>, który wcześniejsza wersja witryny ustawiła dla <code>.kiff.dev</code>, nie jest już odczytywany i zostaje usunięty, gdy Twoja przeglądarka następnym razem go wyśle.
 		</p>
 	</section>
 }
@@ -137,8 +137,7 @@ templ cookiesControlPL() {
 			Możesz blokować lub usuwać pliki cookie w ustawieniach
 			swojej przeglądarki. Jeśli zablokujesz nasze lub te od
 			Clerk, nadal możesz czytać publiczną witrynę, ale nie możesz
-			się zalogować. Wylogowanie usuwa
-			<code>kiff_session</code>.
+			się zalogować. Wylogowanie usuwa <code>__Host-kiff_session</code> i <code>kiff_signed_in</code>.
 		</p>
 		<p>
 			Jeśli zmienimy pliki cookie, które ustawiamy, zaktualizujemy
@@ -149,7 +148,7 @@ templ cookiesControlPL() {
 
 		<p class="legal-footnote">
 			<strong>Wersja dokumentu:</strong> v0.1.<br/>
-			<strong>Ostatnia aktualizacja:</strong> 23 października 2026.
+			<strong>Ostatnia aktualizacja:</strong> 5 grudnia 2026.
 		</p>
 	</section>
 }

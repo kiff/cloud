@@ -31,7 +31,7 @@ templ cookiesHead() {
 		<p class="legal-badge">Cookie policy · v0.1</p>
 		<h1>Cookie Policy</h1>
 		<p class="legal-meta">
-			<strong>Last updated:</strong> 23 October 2026.
+			<strong>Last updated:</strong> 5 December 2026.
 		</p>
 		<p class="legal-disclaimer">
 			Which cookies <code>kiff.dev</code> and
@@ -76,9 +76,14 @@ templ cookiesOurs() {
 				</thead>
 				<tbody>
 					<tr id="kiff-session">
-						<td><code>kiff_session</code></td>
+						<td><code>__Host-kiff_session</code></td>
 						<td>Keeps you signed in. It carries who you are (your sign-in id, email and name) and the credential the dashboard uses for you. Signed, so it can't be changed, and not readable by scripts</td>
 						<td>24 hours, or until you sign out</td>
+					</tr>
+					<tr id="kiff-signed-in">
+						<td><code>kiff_signed_in</code></td>
+						<td>Tells the other pages of kiff.dev that you're signed in, so the menu can show your account. It holds only when your sign-in ends: no id, email or credential. Signed, so it can't be changed, and it can't be used to act as you</td>
+						<td>Until your sign-in ends (at most 24 hours), or until you sign out</td>
 					</tr>
 					<tr id="kiff-flash">
 						<td><code>kiff_flash</code></td>
@@ -94,11 +99,7 @@ templ cookiesOurs() {
 			</table>
 		</div>
 		<p>
-			All three are first-party, sent only over HTTPS, and
-			unreadable by scripts on the page.
-			<code>kiff_session</code> and <code>kiff_flash</code> are set
-			for <code>.kiff.dev</code>, so both <code>kiff.dev</code> and
-			<code>app.kiff.dev</code> receive them.
+			All four are first-party, sent only over HTTPS, and unreadable by scripts on the page. <code>__Host-kiff_session</code>, <code>kiff_flash</code> and <code>kiff_cb_attempts</code> are set only for <code>app.kiff.dev</code>, and no other host receives them. Only <code>kiff_signed_in</code> is set for <code>.kiff.dev</code>, so <code>kiff.dev</code> receives it too. A <code>kiff_session</code> cookie that an earlier version of the site set for <code>.kiff.dev</code> is no longer read, and is deleted when your browser next sends it.
 		</p>
 	</section>
 }
@@ -140,8 +141,7 @@ templ cookiesControl() {
 		<p>
 			You can block or delete cookies in your browser's settings.
 			If you block ours or Clerk's, you can still read the public
-			site, but you can't sign in. Signing out deletes
-			<code>kiff_session</code>.
+			site, but you can't sign in. Signing out deletes <code>__Host-kiff_session</code> and <code>kiff_signed_in</code>.
 		</p>
 		<p>
 			If we change the cookies we set, we update this page and
@@ -152,7 +152,7 @@ templ cookiesControl() {
 
 		<p class="legal-footnote">
 			<strong>Document version:</strong> v0.1.<br/>
-			<strong>Last updated:</strong> 23 October 2026.
+			<strong>Last updated:</strong> 5 December 2026.
 		</p>
 	</section>
 }

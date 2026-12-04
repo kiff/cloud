@@ -37,7 +37,7 @@ templ privacyHeadTR() {
 		<p class="legal-badge">Gizlilik politikası · v0.1</p>
 		<h1>Gizlilik Politikası</h1>
 		<p class="legal-meta">
-			<strong>Son güncelleme:</strong> 4 Aralık 2026. <strong>Yürürlük tarihi:</strong> 24 Mayıs 2026.
+			<strong>Son güncelleme:</strong> 5 Aralık 2026. <strong>Yürürlük tarihi:</strong> 24 Mayıs 2026.
 		</p>
 		<p class="legal-disclaimer">
 			Bu politika, KIFF Cloud'un web sitesi, gösterge paneli, API ve iPhone, iPad, Android ve bilgisayarlar için tafs uygulaması genelinde kişisel verileri nasıl işlediğini açıklar. Sorularınız için: <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>.
@@ -332,14 +332,17 @@ templ privacyCookiesTR() {
 	<section id="cookies">
 		<h2>10. Çerezler</h2>
 		<p>
-			Üç çerez ayarlarız; hepsi kesinlikle gereklidir, birinci taraflıdır, yalnızca HTTPS üzerinden gönderilir ve sayfadaki betikler tarafından okunamaz. AB ePrivacy kurallarına göre rıza gerektirmezler; var olduklarını bilmeniz için listeleriz. Ayrıntılar <a href="/cookies">çerez politikasındadır</a> (İngilizce).
+			Dört çerez ayarlarız; hepsi kesinlikle gereklidir, birinci taraflıdır, yalnızca HTTPS üzerinden gönderilir ve sayfadaki betikler tarafından okunamaz. AB ePrivacy kurallarına göre rıza gerektirmezler; var olduklarını bilmeniz için listeleriz. Ayrıntılar <a href="/cookies">çerez politikasındadır</a> (İngilizce).
 		</p>
 		<ul>
 			<li>
-				<strong><code>kiff_session</code></strong> — oturumunuzu açık tutar. Giriş kimliğinizi, e-postanızı ve adınızı ve gösterge panelinin sizin için kullandığı kimlik bilgisini taşıyan imzalı bir oturum çerezi. <code>.kiff.dev</code> için ayarlanır. 24 saat veya oturumu kapatana kadar sürer.
+				<strong><code>__Host-kiff_session</code></strong> — oturumunuzu açık tutar. Giriş kimliğinizi, e-postanızı ve adınızı ve gösterge panelinin sizin için kullandığı kimlik bilgisini taşıyan imzalı bir oturum çerezi. Yalnızca <code>app.kiff.dev</code> için ayarlanır. 24 saat veya oturumu kapatana kadar sürer.
 			</li>
 			<li>
-				<strong><code>kiff_flash</code></strong> — bir sonraki sayfaya, örneğin “anahtarınız oluşturuldu” gibi, tek seferlik bir mesaj taşır. İmzalıdır; içinde asla yeni bir anahtar olmaz. <code>.kiff.dev</code> için ayarlanır. Bir sonraki sayfa onu okuduğunda silinir ve en fazla 5 dakika sürer.
+				<strong><code>kiff_signed_in</code></strong> — kiff.dev'in diğer sayfalarına oturum açtığınızı bildirir, böylece menü hesabınızı gösterebilir. Yalnızca oturumunuzun ne zaman sona ereceğini içerir: kimlik, e-posta veya kimlik bilgisi yoktur ve sizin adınıza işlem yapmak için kullanılamaz. <code>.kiff.dev</code> için ayarlanır. Oturumunuzla birlikte sona erer ve oturumu kapattığınızda silinir.
+			</li>
+			<li>
+				<strong><code>kiff_flash</code></strong> — bir sonraki sayfaya, örneğin “anahtarınız oluşturuldu” gibi, tek seferlik bir mesaj taşır. İmzalıdır; içinde asla yeni bir anahtar olmaz. Yalnızca <code>app.kiff.dev</code> için ayarlanır. Bir sonraki sayfa onu okuduğunda silinir ve en fazla 5 dakika sürer.
 			</li>
 			<li>
 				<strong><code>kiff_cb_attempts</code></strong> — giriş sayfasının kaç kez yeniden yüklendiğini sayar; böylece döngüye giren bir giriş durdurulur. Yalnızca o sayfaya gönderilir. 5 dakika sürer ve bir giriş başladığında veya başarılı olduğunda temizlenir.
@@ -412,7 +415,7 @@ templ privacyContactTR() {
 		<hr/>
 
 		<p class="legal-footnote">
-			<strong>Belge sürümü:</strong> v0.1.<br/> <strong>Son güncelleme:</strong> 4 Aralık 2026.
+			<strong>Belge sürümü:</strong> v0.1.<br/> <strong>Son güncelleme:</strong> 5 Aralık 2026.
 		</p>
 	</section>
 }

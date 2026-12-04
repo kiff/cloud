@@ -37,7 +37,7 @@ templ privacyHeadPT() {
 		<p class="legal-badge">Política de privacidade · v0.1</p>
 		<h1>Política de Privacidade</h1>
 		<p class="legal-meta">
-			<strong>Última atualização:</strong> 4 de dezembro de 2026.
+			<strong>Última atualização:</strong> 5 de dezembro de 2026.
 			<strong>Data de entrada em vigor:</strong> 24 de maio de 2026.
 		</p>
 		<p class="legal-disclaimer">
@@ -643,7 +643,7 @@ templ privacyCookiesPT() {
 	<section id="cookies">
 		<h2>10. Cookies</h2>
 		<p>
-			Colocamos três cookies, todos estritamente necessários,
+			Colocamos quatro cookies, todos estritamente necessários,
 			próprios, enviados apenas por HTTPS e ilegíveis para os
 			scripts da página. Segundo as regras de privacidade
 			eletrónica (ePrivacy) da UE, não exigem consentimento;
@@ -652,18 +652,20 @@ templ privacyCookiesPT() {
 		</p>
 		<ul>
 			<li>
-				<strong><code>kiff_session</code></strong> — mantém a sua
+				<strong><code>__Host-kiff_session</code></strong> — mantém a sua
 				sessão iniciada. Um cookie de sessão assinado que contém
 				o seu ID de início de sessão, email e nome, e a
-				credencial que o painel usa por si. Definido para
-				<code>.kiff.dev</code>. Dura 24 horas, ou até terminar a
+				credencial que o painel usa por si. Definido apenas para <code>app.kiff.dev</code>. Dura 24 horas, ou até terminar a
 				sessão.
+			</li>
+			<li>
+				<strong><code>kiff_signed_in</code></strong> — indica às outras páginas de kiff.dev que tem a sessão iniciada, para que o menu possa mostrar a sua conta. Contém apenas quando termina a sua sessão: nenhum ID, email ou credencial, e não pode ser usado para agir em seu nome. Definido para <code>.kiff.dev</code>. Termina com a sua sessão e é eliminado quando a terminar.
 			</li>
 			<li>
 				<strong><code>kiff_flash</code></strong> — leva uma
 				mensagem única até à página seguinte, como «a sua chave
 				foi criada». Assinado; uma chave nova nunca fica nele.
-				Definido para <code>.kiff.dev</code>. Eliminado quando a
+				Definido apenas para <code>app.kiff.dev</code>. Eliminado quando a
 				página seguinte o lê e, no máximo, ao fim de 5 minutos.
 			</li>
 			<li>
@@ -796,7 +798,7 @@ templ privacyContactPT() {
 
 		<p class="legal-footnote">
 			<strong>Versão do documento:</strong> v0.1.<br/>
-			<strong>Última atualização:</strong> 4 de dezembro de 2026.
+			<strong>Última atualização:</strong> 5 de dezembro de 2026.
 		</p>
 	</section>
 }

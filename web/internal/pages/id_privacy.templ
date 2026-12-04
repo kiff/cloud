@@ -37,7 +37,7 @@ templ privacyHeadID() {
 		<p class="legal-badge">Kebijakan privasi · v0.1</p>
 		<h1>Kebijakan Privasi</h1>
 		<p class="legal-meta">
-			<strong>Terakhir diperbarui:</strong> 4 Desember 2026. <strong>Berlaku sejak:</strong> 24 Mei 2026.
+			<strong>Terakhir diperbarui:</strong> 5 Desember 2026. <strong>Berlaku sejak:</strong> 24 Mei 2026.
 		</p>
 		<p class="legal-disclaimer">
 			Kebijakan ini menjelaskan cara KIFF Cloud memproses data pribadi di seluruh situs web, dasbor, API, dan aplikasi tafs untuk iPhone, iPad, Android, dan komputer. Pertanyaan: <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>.
@@ -332,14 +332,17 @@ templ privacyCookiesID() {
 	<section id="cookies">
 		<h2>10. Cookie</h2>
 		<p>
-			Kami menetapkan tiga cookie, semuanya sangat diperlukan, pihak pertama, dikirim hanya melalui HTTPS, dan tidak dapat dibaca oleh skrip di halaman. Berdasarkan aturan ePrivacy UE, cookie itu tidak memerlukan persetujuan; kami mendaftarnya agar Anda tahu keberadaannya. <a href="/cookies">Kebijakan cookie</a> (dalam bahasa Inggris) memuat rinciannya.
+			Kami menetapkan empat cookie, semuanya sangat diperlukan, pihak pertama, dikirim hanya melalui HTTPS, dan tidak dapat dibaca oleh skrip di halaman. Berdasarkan aturan ePrivacy UE, cookie itu tidak memerlukan persetujuan; kami mendaftarnya agar Anda tahu keberadaannya. <a href="/cookies">Kebijakan cookie</a> (dalam bahasa Inggris) memuat rinciannya.
 		</p>
 		<ul>
 			<li>
-				<strong><code>kiff_session</code></strong> — menjaga Anda tetap masuk. Cookie sesi bertanda tangan yang membawa ID login, email, dan nama Anda, serta kredensial yang dipakai dasbor untuk Anda. Ditetapkan untuk <code>.kiff.dev</code>. Berlaku 24 jam, atau sampai Anda keluar.
+				<strong><code>__Host-kiff_session</code></strong> — menjaga Anda tetap masuk. Cookie sesi bertanda tangan yang membawa ID login, email, dan nama Anda, serta kredensial yang dipakai dasbor untuk Anda. Ditetapkan hanya untuk <code>app.kiff.dev</code>. Berlaku 24 jam, atau sampai Anda keluar.
 			</li>
 			<li>
-				<strong><code>kiff_flash</code></strong> — membawa pesan sekali pakai ke halaman berikutnya, seperti “kunci Anda dibuat”. Bertanda tangan; kunci baru tidak pernah ada di dalamnya. Ditetapkan untuk <code>.kiff.dev</code>. Dihapus saat halaman berikutnya membacanya, dan paling lama 5 menit.
+				<strong><code>kiff_signed_in</code></strong> — memberi tahu halaman lain kiff.dev bahwa Anda sedang masuk, agar menu dapat menampilkan akun Anda. Isinya hanya kapan sesi masuk Anda berakhir: tanpa ID, email, atau kredensial, dan tidak dapat dipakai untuk bertindak atas nama Anda. Ditetapkan untuk <code>.kiff.dev</code>. Berakhir bersama sesi masuk Anda, dan dihapus saat Anda keluar.
+			</li>
+			<li>
+				<strong><code>kiff_flash</code></strong> — membawa pesan sekali pakai ke halaman berikutnya, seperti “kunci Anda dibuat”. Bertanda tangan; kunci baru tidak pernah ada di dalamnya. Ditetapkan hanya untuk <code>app.kiff.dev</code>. Dihapus saat halaman berikutnya membacanya, dan paling lama 5 menit.
 			</li>
 			<li>
 				<strong><code>kiff_cb_attempts</code></strong> — menghitung berapa kali halaman login dimuat ulang, agar login yang berputar dihentikan. Dikirim hanya ke halaman itu. Berlaku 5 menit, dan dihapus saat login dimulai atau berhasil.
@@ -412,7 +415,7 @@ templ privacyContactID() {
 		<hr/>
 
 		<p class="legal-footnote">
-			<strong>Versi dokumen:</strong> v0.1.<br/> <strong>Terakhir diperbarui:</strong> 4 Desember 2026.
+			<strong>Versi dokumen:</strong> v0.1.<br/> <strong>Terakhir diperbarui:</strong> 5 Desember 2026.
 		</p>
 	</section>
 }

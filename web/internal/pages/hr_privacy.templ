@@ -36,7 +36,7 @@ templ privacyHeadHR() {
 		<p class="legal-badge">Politika privatnosti · v0.1</p>
 		<h1>Politika privatnosti</h1>
 		<p class="legal-meta">
-			<strong>Posljednje ažuriranje:</strong> 4. prosinca 2026.
+			<strong>Posljednje ažuriranje:</strong> 5. prosinca 2026.
 			<strong>Datum stupanja na snagu:</strong> 24. svibnja 2026.
 		</p>
 		<p class="legal-disclaimer">
@@ -606,7 +606,7 @@ templ privacyCookiesHR() {
 	<section id="cookies">
 		<h2>10. Kolačići</h2>
 		<p>
-			Postavljamo tri kolačića, sve nužne, vlastite, koji se
+			Postavljamo četiri kolačića, sve nužne, vlastite, koji se
 			šalju samo putem HTTPS-a i koje skripte na stranici ne mogu
 			čitati. Prema pravilima EU-a o e-privatnosti za njih nije
 			potrebna privola; navodimo ih kako biste znali da postoje.
@@ -615,17 +615,20 @@ templ privacyCookiesHR() {
 		</p>
 		<ul>
 			<li>
-				<strong><code>kiff_session</code></strong> — održava vas
+				<strong><code>__Host-kiff_session</code></strong> — održava vas
 				prijavljenima. Potpisani kolačić sesije koji nosi ID vaše
 				prijave, adresu e-pošte i ime te vjerodajnicu koju
-				nadzorna ploča koristi za vas. Postavljen za <code>.kiff.dev</code>.
+				nadzorna ploča koristi za vas. Postavljen samo za <code>app.kiff.dev</code>.
 				Traje 24 sata ili dok se ne odjavite.
+			</li>
+			<li>
+				<strong><code>kiff_signed_in</code></strong> — javlja ostalim stranicama kiff.dev da ste prijavljeni, kako bi izbornik mogao prikazati vaš račun. Sadrži samo kada vaša prijava istječe: nikakav ID, adresu e-pošte ni vjerodajnicu, i ne može se koristiti za djelovanje u vaše ime. Postavljen za <code>.kiff.dev</code>. Istječe s vašom prijavom i briše se kada se odjavite.
 			</li>
 			<li>
 				<strong><code>kiff_flash</code></strong> — prenosi
 				jednokratnu poruku na sljedeću stranicu, primjerice „vaš
 				ključ je izrađen”. Potpisan; novi ključ nikada nije u
-				njemu. Postavljen za <code>.kiff.dev</code>. Briše se kada
+				njemu. Postavljen samo za <code>app.kiff.dev</code>. Briše se kada
 				ga sljedeća stranica pročita, a najkasnije nakon 5 minuta.
 			</li>
 			<li>
@@ -749,7 +752,7 @@ templ privacyContactHR() {
 
 		<p class="legal-footnote">
 			<strong>Verzija dokumenta:</strong> v0.1.<br/>
-			<strong>Posljednje ažuriranje:</strong> 4. prosinca 2026.
+			<strong>Posljednje ažuriranje:</strong> 5. prosinca 2026.
 		</p>
 	</section>
 }

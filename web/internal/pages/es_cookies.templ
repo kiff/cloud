@@ -26,7 +26,7 @@ templ cookiesHeadES() {
 		<p class="legal-badge">Política de cookies · v0.1</p>
 		<h1>Política de cookies</h1>
 		<p class="legal-meta">
-			<strong>Última actualización:</strong> 23 de octubre de 2026.
+			<strong>Última actualización:</strong> 5 de diciembre de 2026.
 		</p>
 		<p class="legal-disclaimer">
 			Qué cookies instalan <code>kiff.dev</code> y
@@ -73,9 +73,14 @@ templ cookiesOursES() {
 				</thead>
 				<tbody>
 					<tr id="kiff-session">
-						<td><code>kiff_session</code></td>
+						<td><code>__Host-kiff_session</code></td>
 						<td>Mantiene tu sesión iniciada. Lleva quién eres (tu identificador de inicio de sesión, tu correo y tu nombre) y la credencial que el panel usa en tu nombre. Está firmada, así que no se puede modificar, y los scripts no pueden leerla</td>
 						<td>24 horas, o hasta que cierres sesión</td>
+					</tr>
+					<tr id="kiff-signed-in">
+						<td><code>kiff_signed_in</code></td>
+						<td>Indica a las demás páginas de kiff.dev que tienes la sesión iniciada, para que el menú pueda mostrar tu cuenta. Solo contiene cuándo termina tu sesión: ni identificador, ni correo, ni credencial. Está firmada, así que no se puede modificar, y no sirve para actuar en tu nombre</td>
+						<td>Hasta que termine tu sesión (24 horas como máximo), o hasta que cierres sesión</td>
 					</tr>
 					<tr id="kiff-flash">
 						<td><code>kiff_flash</code></td>
@@ -91,11 +96,7 @@ templ cookiesOursES() {
 			</table>
 		</div>
 		<p>
-			Las tres son propias, se envían solo por HTTPS y los
-			scripts de la página no pueden leerlas.
-			<code>kiff_session</code> y <code>kiff_flash</code> se
-			instalan para <code>.kiff.dev</code>, así que tanto <code>kiff.dev</code> como
-			<code>app.kiff.dev</code> las reciben.
+			Las cuatro son propias, se envían solo por HTTPS y los scripts de la página no pueden leerlas. <code>__Host-kiff_session</code>, <code>kiff_flash</code> y <code>kiff_cb_attempts</code> se instalan solo para <code>app.kiff.dev</code>, y ningún otro host las recibe. Solo <code>kiff_signed_in</code> se instala para <code>.kiff.dev</code>, así que <code>kiff.dev</code> también la recibe. Una cookie <code>kiff_session</code> que una versión anterior del sitio instaló para <code>.kiff.dev</code> ya no se lee, y se borra la próxima vez que tu navegador la envíe.
 		</p>
 	</section>
 }
@@ -140,8 +141,7 @@ templ cookiesControlES() {
 			Puedes bloquear o borrar las cookies en los ajustes de tu
 			navegador. Si bloqueas las nuestras o las de Clerk, puedes
 			seguir leyendo el sitio público, pero no puedes iniciar
-			sesión. Al cerrar sesión se borra
-			<code>kiff_session</code>.
+			sesión. Al cerrar sesión se borran <code>__Host-kiff_session</code> y <code>kiff_signed_in</code>.
 		</p>
 		<p>
 			Si cambiamos las cookies que instalamos, actualizamos esta
@@ -152,7 +152,7 @@ templ cookiesControlES() {
 
 		<p class="legal-footnote">
 			<strong>Versión del documento:</strong> v0.1.<br/>
-			<strong>Última actualización:</strong> 23 de octubre de 2026.
+			<strong>Última actualización:</strong> 5 de diciembre de 2026.
 		</p>
 	</section>
 }

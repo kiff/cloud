@@ -36,7 +36,7 @@ templ privacyHeadHU() {
 		<p class="legal-badge">Adatvédelmi szabályzat · v0.1</p>
 		<h1>Adatvédelmi szabályzat</h1>
 		<p class="legal-meta">
-			<strong>Utolsó frissítés:</strong> 2026. december 4.
+			<strong>Utolsó frissítés:</strong> 2026. december 5.
 			<strong>Hatálybalépés dátuma:</strong> 2026. május 24.
 		</p>
 		<p class="legal-disclaimer">
@@ -640,7 +640,7 @@ templ privacyCookiesHU() {
 	<section id="cookies">
 		<h2>10. Sütik</h2>
 		<p>
-			Három sütit helyezünk el, mindegyik feltétlenül szükséges,
+			Négy sütit helyezünk el, mindegyik feltétlenül szükséges,
 			saját süti, csak HTTPS-en keresztül küldjük, és az oldalon
 			futó szkriptek nem olvashatják. Az uniós elektronikus
 			hírközlési adatvédelmi szabályok szerint nem igényelnek
@@ -650,18 +650,20 @@ templ privacyCookiesHU() {
 		</p>
 		<ul>
 			<li>
-				<strong><code>kiff_session</code></strong> — bejelentkezve
+				<strong><code>__Host-kiff_session</code></strong> — bejelentkezve
 				tartja Önt. Aláírt munkamenet-süti, amely a bejelentkezési
 				azonosítóját, e-mail-címét és nevét, valamint azt
 				a hitelesítő adatot tartalmazza, amelyet az irányítópult
-				az Ön nevében használ. A <code>.kiff.dev</code> számára
-				beállítva. 24 óráig vagy kijelentkezésig érvényes.
+				az Ön nevében használ. Csak az <code>app.kiff.dev</code> számára beállítva. 24 óráig vagy kijelentkezésig érvényes.
+			</li>
+			<li>
+				<strong><code>kiff_signed_in</code></strong> — jelzi a kiff.dev többi oldalának, hogy Ön be van jelentkezve, így a menü megjelenítheti a fiókját. Csak azt tartalmazza, mikor jár le a bejelentkezése: sem azonosítót, sem e-mail-címet, sem hitelesítő adatot, és nem használható arra, hogy valaki az Ön nevében járjon el. A <code>.kiff.dev</code> számára beállítva. A bejelentkezéssel együtt lejár, és kijelentkezéskor törlődik.
 			</li>
 			<li>
 				<strong><code>kiff_flash</code></strong> — egyszeri
 				üzenetet visz át a következő oldalra, például „a kulcsa
 				elkészült”. Aláírt; új kulcs soha nincs benne.
-				A <code>.kiff.dev</code> számára beállítva. Törlődik,
+				Csak az <code>app.kiff.dev</code> számára beállítva. Törlődik,
 				amikor a következő oldal elolvassa, és legfeljebb 5 perc után.
 			</li>
 			<li>
@@ -789,7 +791,7 @@ templ privacyContactHU() {
 
 		<p class="legal-footnote">
 			<strong>Dokumentumverzió:</strong> v0.1.<br/>
-			<strong>Utolsó frissítés:</strong> 2026. december 4.
+			<strong>Utolsó frissítés:</strong> 2026. december 5.
 		</p>
 	</section>
 }

@@ -37,7 +37,7 @@ templ privacyHeadAZ() {
 		<p class="legal-badge">Məxfilik siyasəti · v0.1</p>
 		<h1>Məxfilik siyasəti</h1>
 		<p class="legal-meta">
-			<strong>Son yenilənmə:</strong> 4 dekabr 2026. <strong>Qüvvəyə minmə tarixi:</strong> 24 may 2026.
+			<strong>Son yenilənmə:</strong> 5 dekabr 2026. <strong>Qüvvəyə minmə tarixi:</strong> 24 may 2026.
 		</p>
 		<p class="legal-disclaimer">
 			Bu siyasət KIFF Cloud-un vebsaytda, idarə panelində, API-də və iPhone, iPad, Android və kompüterlər üçün tafs tətbiqində şəxsi məlumatları necə emal etdiyini izah edir. Suallar: <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>.
@@ -332,14 +332,17 @@ templ privacyCookiesAZ() {
 	<section id="cookies">
 		<h2>10. Kuki-lər</h2>
 		<p>
-			Üç kuki təyin edirik, hamısı ciddi şəkildə zəruri, birinci tərəfə aid, yalnız HTTPS vasitəsilə göndərilir və səhifədəki skriptlər tərəfindən oxuna bilməz. Aİ ePrivacy qaydalarına əsasən razılıq tələb etmir; onların mövcud olduğunu bilməyiniz üçün siyahıya alırıq. <a href="/cookies">Kuki siyasəti</a> (ingiliscə) təfərrüatlara malikdir.
+			Dörd kuki təyin edirik, hamısı ciddi şəkildə zəruri, birinci tərəfə aid, yalnız HTTPS vasitəsilə göndərilir və səhifədəki skriptlər tərəfindən oxuna bilməz. Aİ ePrivacy qaydalarına əsasən razılıq tələb etmir; onların mövcud olduğunu bilməyiniz üçün siyahıya alırıq. <a href="/cookies">Kuki siyasəti</a> (ingiliscə) təfərrüatlara malikdir.
 		</p>
 		<ul>
 			<li>
-				<strong><code>kiff_session</code></strong> — sizi daxil olmuş saxlayır. Giriş id-nizi, e-poçtunuzu və adınızı və idarə panelinin sizin üçün istifadə etdiyi etimadnaməni daşıyan imzalanmış sessiya kuki-si. <code>.kiff.dev</code> üçün təyin edilir. 24 saat və ya çıxışınıza qədər davam edir.
+				<strong><code>__Host-kiff_session</code></strong> — sizi daxil olmuş saxlayır. Giriş id-nizi, e-poçtunuzu və adınızı və idarə panelinin sizin üçün istifadə etdiyi etimadnaməni daşıyan imzalanmış sessiya kuki-si. Yalnız <code>app.kiff.dev</code> üçün təyin edilir. 24 saat və ya çıxışınıza qədər davam edir.
 			</li>
 			<li>
-				<strong><code>kiff_flash</code></strong> — növbəti səhifəyə birdəfəlik mesaj daşıyır, məsələn „açarınız yaradıldı“. İmzalanıb; yeni açar heç vaxt onun içində deyil. <code>.kiff.dev</code> üçün təyin edilir. Növbəti səhifə onu oxuyanda silinir və ən çoxu 5 dəqiqə.
+				<strong><code>kiff_signed_in</code></strong> — kiff.dev-in digər səhifələrinə daxil olduğunuzu bildirir ki, menyu hesabınızı göstərə bilsin. Yalnız girişinizin nə vaxt bitdiyini saxlayır: nə id, nə e-poçt, nə də etimadnamə, və sizin adınızdan hərəkət etmək üçün istifadə oluna bilməz. <code>.kiff.dev</code> üçün təyin edilir. Girişinizlə birlikdə bitir və çıxış edəndə silinir.
+			</li>
+			<li>
+				<strong><code>kiff_flash</code></strong> — növbəti səhifəyə birdəfəlik mesaj daşıyır, məsələn „açarınız yaradıldı“. İmzalanıb; yeni açar heç vaxt onun içində deyil. Yalnız <code>app.kiff.dev</code> üçün təyin edilir. Növbəti səhifə onu oxuyanda silinir və ən çoxu 5 dəqiqə.
 			</li>
 			<li>
 				<strong><code>kiff_cb_attempts</code></strong> — giriş səhifəsinin neçə dəfə yenidən yükləndiyini sayır, beləliklə dövr edən giriş dayandırılır. Yalnız həmin səhifəyə göndərilir. 5 dəqiqə davam edir və giriş başladıqda və ya uğurlu olduqda təmizlənir.
@@ -412,7 +415,7 @@ templ privacyContactAZ() {
 		<hr/>
 
 		<p class="legal-footnote">
-			<strong>Sənəd versiyası:</strong> v0.1.<br/> <strong>Son yenilənmə:</strong> 4 dekabr 2026.
+			<strong>Sənəd versiyası:</strong> v0.1.<br/> <strong>Son yenilənmə:</strong> 5 dekabr 2026.
 		</p>
 	</section>
 }

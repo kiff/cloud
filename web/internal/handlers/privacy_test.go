@@ -76,12 +76,14 @@ func TestPrivacy(t *testing.T) {
 		"Article 22",
 		"Article 33",
 
-		// Cookie disclosure. The three strictly-necessary cookies are
+		// Cookie disclosure. The four strictly-necessary cookies are
 		// the entire reason no consent banner exists; if a name
 		// disappears, the disclosure has drifted. Each must match the
-		// cookie the code sets (session.CookieName,
-		// session.FlashCookieName, the sign-in callback's guard).
-		"kiff_session",
+		// cookie the code sets (session.HostCookieName,
+		// session.SignedInCookieName, session.FlashCookieName, the
+		// sign-in callback's guard).
+		"__Host-kiff_session",
+		"kiff_signed_in",
 		"kiff_flash",
 		"kiff_cb_attempts",
 		"strictly necessary",

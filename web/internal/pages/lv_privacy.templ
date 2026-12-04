@@ -38,7 +38,7 @@ templ privacyHeadLV() {
 		<p class="legal-badge">Privātuma politika · v0.1</p>
 		<h1>Privātuma politika</h1>
 		<p class="legal-meta">
-			<strong>Pēdējoreiz atjaunināta:</strong> 2026. gada 4. decembrī.
+			<strong>Pēdējoreiz atjaunināta:</strong> 2026. gada 5. decembrī.
 			<strong>Spēkā stāšanās datums:</strong> 2026. gada 24. maijs.
 		</p>
 		<p class="legal-disclaimer">
@@ -615,7 +615,7 @@ templ privacyCookiesLV() {
 	<section id="cookies">
 		<h2>10. Sīkdatnes</h2>
 		<p>
-			Mēs iestatām trīs sīkdatnes, visas noteikti nepieciešamas,
+			Mēs iestatām četras sīkdatnes, visas noteikti nepieciešamas,
 			pirmās puses, sūtītas tikai pa HTTPS un nenolasāmas lapas
 			skriptiem. Saskaņā ar ES e-privātuma noteikumiem tām nav
 			nepieciešama piekrišana; mēs tās uzskaitām, lai jūs zinātu,
@@ -624,18 +624,21 @@ templ privacyCookiesLV() {
 		</p>
 		<ul>
 			<li>
-				<strong><code>kiff_session</code></strong> — uztur jūs
+				<strong><code>__Host-kiff_session</code></strong> — uztur jūs
 				pierakstītu. Parakstīta sesijas sīkdatne ar jūsu
 				pierakstīšanās identifikatoru, e-pastu un vārdu, kā arī
 				pierakstīšanās datiem, ko vadības panelis izmanto jūsu
-				vārdā. Iestatīta <code>.kiff.dev</code>. Ilgst 24 stundas
+				vārdā. Iestatīta tikai <code>app.kiff.dev</code>. Ilgst 24 stundas
 				vai līdz izrakstāties.
+			</li>
+			<li>
+				<strong><code>kiff_signed_in</code></strong> — paziņo pārējām kiff.dev lapām, ka esat pierakstījies, lai izvēlne varētu parādīt jūsu kontu. Tajā ir tikai tas, kad beidzas jūsu pierakstīšanās: nekāda identifikatora, e-pasta vai pierakstīšanās datu, un to nevar izmantot, lai rīkotos jūsu vārdā. Iestatīta <code>.kiff.dev</code>. Beidzas līdz ar jūsu pierakstīšanos un tiek dzēsta, kad izrakstāties.
 			</li>
 			<li>
 				<strong><code>kiff_flash</code></strong> — nodod
 				vienreizēju ziņojumu nākamajai lapai, piemēram, "jūsu
 				atslēga ir izveidota". Parakstīta; jauna atslēga tajā
-				nekad nav. Iestatīta <code>.kiff.dev</code>. Tiek dzēsta,
+				nekad nav. Iestatīta tikai <code>app.kiff.dev</code>. Tiek dzēsta,
 				kad nākamā lapa to nolasa, un ilgst ne vairāk kā 5 minūtes.
 			</li>
 			<li>
@@ -757,7 +760,7 @@ templ privacyContactLV() {
 
 		<p class="legal-footnote">
 			<strong>Dokumenta versija:</strong> v0.1.<br/>
-			<strong>Pēdējoreiz atjaunināta:</strong> 2026. gada 4. decembrī.
+			<strong>Pēdējoreiz atjaunināta:</strong> 2026. gada 5. decembrī.
 		</p>
 	</section>
 }

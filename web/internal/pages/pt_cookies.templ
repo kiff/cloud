@@ -27,7 +27,7 @@ templ cookiesHeadPT() {
 		<p class="legal-badge">Política de cookies · v0.1</p>
 		<h1>Política de Cookies</h1>
 		<p class="legal-meta">
-			<strong>Última atualização:</strong> 23 de outubro de 2026.
+			<strong>Última atualização:</strong> 5 de dezembro de 2026.
 		</p>
 		<p class="legal-disclaimer">
 			Que cookies o <code>kiff.dev</code> e o
@@ -73,9 +73,14 @@ templ cookiesOursPT() {
 				</thead>
 				<tbody>
 					<tr id="kiff-session">
-						<td><code>kiff_session</code></td>
+						<td><code>__Host-kiff_session</code></td>
 						<td>Mantém a sua sessão iniciada. Contém quem você é (o seu ID de início de sessão, email e nome) e a credencial que o painel usa por si. Assinado, pelo que não pode ser alterado, e ilegível para scripts</td>
 						<td>24 horas, ou até terminar a sessão</td>
+					</tr>
+					<tr id="kiff-signed-in">
+						<td><code>kiff_signed_in</code></td>
+						<td>Indica às outras páginas de kiff.dev que tem a sessão iniciada, para que o menu possa mostrar a sua conta. Contém apenas quando termina a sua sessão: nenhum ID, email ou credencial. Assinado, pelo que não pode ser alterado, e não pode ser usado para agir em seu nome</td>
+						<td>Até a sua sessão terminar (no máximo 24 horas), ou até terminar a sessão</td>
 					</tr>
 					<tr id="kiff-flash">
 						<td><code>kiff_flash</code></td>
@@ -91,11 +96,7 @@ templ cookiesOursPT() {
 			</table>
 		</div>
 		<p>
-			Os três são cookies próprios, enviados apenas por HTTPS e
-			ilegíveis para os scripts da página.
-			<code>kiff_session</code> e <code>kiff_flash</code> são
-			definidos para <code>.kiff.dev</code>, pelo que tanto o <code>kiff.dev</code> como o
-			<code>app.kiff.dev</code> os recebem.
+			Os quatro são cookies próprios, enviados apenas por HTTPS e ilegíveis para os scripts da página. <code>__Host-kiff_session</code>, <code>kiff_flash</code> e <code>kiff_cb_attempts</code> são definidos apenas para <code>app.kiff.dev</code>, e nenhum outro anfitrião os recebe. Apenas <code>kiff_signed_in</code> é definido para <code>.kiff.dev</code>, pelo que o <code>kiff.dev</code> também o recebe. Um cookie <code>kiff_session</code> que uma versão anterior do site definiu para <code>.kiff.dev</code> já não é lido, e é eliminado da próxima vez que o seu navegador o enviar.
 		</p>
 	</section>
 }
@@ -139,8 +140,7 @@ templ cookiesControlPT() {
 			Pode bloquear ou eliminar cookies nas definições do seu
 			navegador. Se bloquear os nossos ou os da Clerk, continua a
 			poder ler o site público, mas não pode iniciar sessão.
-			Terminar a sessão elimina o
-			<code>kiff_session</code>.
+			Terminar a sessão elimina o <code>__Host-kiff_session</code> e o <code>kiff_signed_in</code>.
 		</p>
 		<p>
 			Se alterarmos os cookies que colocamos, atualizamos esta
@@ -151,7 +151,7 @@ templ cookiesControlPT() {
 
 		<p class="legal-footnote">
 			<strong>Versão do documento:</strong> v0.1.<br/>
-			<strong>Última atualização:</strong> 23 de outubro de 2026.
+			<strong>Última atualização:</strong> 5 de dezembro de 2026.
 		</p>
 	</section>
 }
