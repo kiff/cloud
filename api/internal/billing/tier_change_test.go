@@ -120,7 +120,7 @@ func TestChangeTierAtPeriodEnd(t *testing.T) {
 		"phases[0][start_date]": "1764547200", "phases[0][end_date]": itoa(end), "phases[0][proration_behavior]": "none",
 		"phases[0][items][0][price]": "price_solo", "phases[0][items][1][price]": "price_meter",
 		"phases[1][items][0][price]": "price_plus", "phases[1][items][1][price]": "price_meter",
-		"phases[1][iterations]":             "1",
+		"phases[1][duration][interval]": "month", "phases[1][duration][interval_count]": "1",
 		"phases[0][automatic_tax][enabled]": "true", "phases[1][automatic_tax][enabled]": "true",
 	}
 	if key != "kiff-tier-abc-phases" {
@@ -129,6 +129,18 @@ func TestChangeTierAtPeriodEnd(t *testing.T) {
 	for k, v := range want {
 		if form.Get(k) != v {
 			t.Fatalf("%s = %q, want %q", k, form.Get(k), v)
+		}
+	}
+
+	// The phases are set at the version that knows a phase's duration, and
+	// iterations, which that version refuses, is never sent. Only that call
+	// names a version.
+	if strings.Join(f.versions, ",") != ","+billing.ScheduleVersion {
+		t.Fatalf("versions %q", f.versions)
+	}
+	for k := range form {
+		if strings.Contains(k, "[iterations]") {
+			t.Fatalf("iterations sent: %v", form)
 		}
 	}
 

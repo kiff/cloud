@@ -98,7 +98,7 @@ func (m testModeOnly) RoundTrip(req *http.Request) (*http.Response, error) {
 }
 
 // cli sends a request through the Stripe CLI as it's signed in: the same
-// method, path, form and idempotency key, never --live. Its answer comes
+// method, path, form, idempotency key and API version, never --live. Its answer comes
 // back as Stripe's: 200 with the object, or the error with a status from
 // its type.
 type cli struct{}
@@ -125,6 +125,9 @@ func (cli) RoundTrip(req *http.Request) (*http.Response, error) {
 	}
 	if k := req.Header.Get("Idempotency-Key"); k != "" {
 		args = append(args, "--idempotency", k)
+	}
+	if v := req.Header.Get("Stripe-Version"); v != "" {
+		args = append(args, "--stripe-version", v)
 	}
 	keys := make([]string, 0, len(form))
 	for k := range form {

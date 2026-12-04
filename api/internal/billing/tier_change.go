@@ -157,6 +157,12 @@ func (s *Stripe) ChangeTierNow(ctx context.Context, c TierChange) (TierChanged, 
 	return res, nil
 }
 
+// ScheduleVersion is the Stripe API version the schedule's phases are set
+// at. A phase's length is its duration from 2025-07-30.basil on, and the
+// older iterations is refused from 2025-09-30.clover on, so neither works at
+// every version an account can default to: this call names its own.
+const ScheduleVersion = "2025-09-30.clover"
+
 // ChangeTierAtPeriodEnd puts the change on a subscription schedule: this
 // tier until the period ends, then the new one, after which the schedule
 // lets the subscription go on by itself (end_behavior=release). Nothing is
@@ -191,8 +197,10 @@ func (s *Stripe) ChangeTierAtPeriodEnd(ctx context.Context, c TierChange, schedu
 		"phases[0][start_date]":            {strconv.FormatInt(now.StartDate, 10)},
 		"phases[0][end_date]":              {strconv.FormatInt(now.EndDate, 10)},
 		"phases[0][proration_behavior]":    {"none"},
-		"phases[1][iterations]":            {"1"},
-		"phases[1][proration_behavior]":    {"none"},
+		// One month: every tier price is monthly (ResolveTierPrices).
+		"phases[1][duration][interval]":       {"month"},
+		"phases[1][duration][interval_count]": {"1"},
+		"phases[1][proration_behavior]":       {"none"},
 		// VAT as every checkout has it (automatic_tax), set on both phases
 		// rather than left to what a phase inherits.
 		"phases[0][automatic_tax][enabled]": {"true"},
@@ -231,7 +239,7 @@ func (s *Stripe) ChangeTierAtPeriodEnd(ctx context.Context, c TierChange, schedu
 	if !replaced {
 		return TierChanged{}, fmt.Errorf("stripe: schedule %q doesn't hold the subscription's solo price", sc.ID)
 	}
-	if err := s.callKeyed(ctx, http.MethodPost, "/v1/subscription_schedules/"+url.PathEscape(sc.ID), form, &sc, c.Key+"-phases"); err != nil {
+	if err := s.callAt(ctx, http.MethodPost, "/v1/subscription_schedules/"+url.PathEscape(sc.ID), form, &sc, c.Key+"-phases", ScheduleVersion); err != nil {
 		return TierChanged{}, err
 	}
 	return TierChanged{From: time.Unix(now.EndDate, 0).UTC()}, nil
