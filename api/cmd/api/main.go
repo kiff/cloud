@@ -2334,6 +2334,9 @@ func newRouter(deps routerDeps) http.Handler {
 				return tiers.On(ctx, switches.TierChangesApple)
 			case "google":
 				return tiers.On(ctx, switches.TierChangesGoogle)
+			case "web":
+				// kiff.dev changes a Solo tier Stripe bills in place (POST /v1/me/billing/tier).
+				return tiers.On(ctx, switches.TierChangesWeb)
 			}
 			return false
 		}

@@ -137,7 +137,7 @@ func newCoachOfferingRig(t *testing.T, meta map[string]any, off ...string) *coac
 	sw := &switches.Reader{Store: offSwitches(t, off...)}
 	offer := NewOfferingHandler(r.tenants, seededCatalog(t), slog.Default()).WithSwitches(sw.On).
 		WithTiers(func(context.Context) bool { return true }).
-		WithTierChanges(func(context.Context, string) bool { return true }).
+		WithTierChanges(func(_ context.Context, where string) bool { return where != "web" }). // tier_changes_web starts off
 		WithWebPrices(pinnedAmounts).WithBought(boughtSet{}).
 		WithClock(func() time.Time { return now })
 	offer.Register(r.mux)
