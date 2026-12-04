@@ -933,7 +933,7 @@ func (p *Processor) packRefunded(ctx context.Context, e Event, res Result) (Resu
 			// payment that is a pack of tasks', or a plan's, never arrives as
 			// a pack of credits, so the kept share changes nothing for it.
 			res.Action = "pack partly refunded before its payment; kept"
-			p.logger.InfoContext(ctx, "billing: partial refund before its pack of credits is recorded; its share is kept for the grant",
+			p.logger.InfoContext(ctx, "billing: a partial refund of a payment no pack of credits has yet; its share is kept for a grant",
 				slog.String("event", e.ID), slog.String("payment", obj.PaymentIntent),
 				slog.Int64("refunded_cents", obj.AmountRefunded), slog.Int64("paid_cents", obj.Amount))
 			return res, nil

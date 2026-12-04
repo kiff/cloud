@@ -2,6 +2,7 @@ package packs_test
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"sync"
 	"testing"
@@ -427,4 +428,54 @@ func TestCreditShareBeforeThePack(t *testing.T) {
 			}
 		})
 	})
+}
+
+// A grant and a refund of one payment at the same moment run one after the
+// other (lockTxn, per payment), so the share is taken whichever comes first:
+// a refund that comes while the grant is open waits for it.
+func TestCreditShareWaitsForAnOpenGrant(t *testing.T) {
+	pool, tenant := creditDB(t)
+	s := packs.NewPostgres(pool)
+	ctx := context.Background()
+	for i := 0; i < 20; i++ {
+		txn := fmt.Sprintf("%s-race-%d", tenant, i)
+		// Hold the payment's lock, as an open grant does, start both, then let go.
+		hold, err := pool.Begin(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		// Let go on a failure too, so a test that fails never leaves the others waiting.
+		t.Cleanup(func() { _ = hold.Rollback(context.Background()) })
+		if _, err := hold.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1, 0))`, string(packs.SourceStripe)+":"+txn); err != nil {
+			t.Fatal(err)
+		}
+		refunded := make(chan error, 1)
+		granted := make(chan error, 1)
+		go func() {
+			_, _, err := s.TakeBackShare(ctx, packs.SourceStripe, txn, 1000, 2984, now)
+			refunded <- err
+		}()
+		go func() {
+			_, _, err := s.RecordCredits(ctx, packs.CreditGrant{TenantID: tenant, Pack: "credits-1500", Credits: 1500, Source: packs.SourceStripe, SourceTxn: txn, At: now})
+			granted <- err
+		}()
+		select {
+		case err := <-refunded:
+			t.Fatalf("the refund didn't wait for the open grant's lock: %v", err)
+		case err := <-granted:
+			t.Fatalf("the grant didn't wait for the lock: %v", err)
+		case <-time.After(100 * time.Millisecond):
+		}
+		if err := hold.Rollback(ctx); err != nil {
+			t.Fatal(err)
+		}
+		if err := errors.Join(<-refunded, <-granted); err != nil {
+			t.Fatal(err)
+		}
+		var left int64
+		if err := pool.QueryRow(ctx, `SELECT credits_left FROM cloud_meta.credit_packs WHERE source = $1 AND source_txn = $2`,
+			string(packs.SourceStripe), txn).Scan(&left); err != nil || left != 997 {
+			t.Fatalf("round %d: %d left, %v (the share is taken whichever came first)", i, left, err)
+		}
+	}
 }

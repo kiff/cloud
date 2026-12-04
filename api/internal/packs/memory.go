@@ -359,9 +359,14 @@ func (m *Memory) TakeBackShare(_ context.Context, source Source, txn string, ref
 	}
 	if refunded > 0 && paid > 0 {
 		key := string(source) + "|" + txn
-		if k, ok := m.shares[key]; !ok || refunded > k.refunded {
-			m.shares[key] = keptShare{refunded: refunded, paid: paid, at: at.UTC()}
+		// As Postgres keeps it: the most refunded, when it was first that
+		// much, and paid as this refund says.
+		k, ok := m.shares[key]
+		if !ok || refunded > k.refunded {
+			k.refunded, k.at = refunded, at.UTC()
 		}
+		k.paid = paid
+		m.shares[key] = k
 	}
 	return CreditPack{}, false, nil
 }
