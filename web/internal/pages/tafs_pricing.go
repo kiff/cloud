@@ -191,6 +191,12 @@ type tafsPricingWords struct {
 	// The questions.
 	Questions, QFree, AFree, QOut, AOutF, QChange, AChange string
 	QInvoice, AInvoice, QApps, AApps                       string
+	// More questions: what a taf is, what uses credits ({jobs}), caps and
+	// top-ups, expiry, paying, packs on a plan change, cancelling and what's
+	// kept ({days}), a pack's refund, and which apps.
+	QTaf, ATaf, QUse, AUseF, QCap, ACap, QExpire, AExpire string
+	QPay, APay, QPlanPacks, APlanPacks, QCancel, ACancelF string
+	QRefund, ARefund, QWhich, AWhich                      string
 }
 
 // tafsPricingView is /tafs/pricing in one language: its own lines, the lines
@@ -335,6 +341,12 @@ func (v tafsPricingView) jobBody() string { return v.fill(v.W.JobBodyF, 0) }
 
 // aOut is what happens when credits run out, the wait filled in.
 func (v tafsPricingView) aOut() string { return v.fill(v.W.AOutF, 0) }
+
+// aUse is what uses more credits and fewer, Coach's jobs filled in.
+func (v tafsPricingView) aUse() string { return v.fill(v.W.AUseF, 0) }
+
+// aCancel is what cancelling does and what's kept, the days filled in.
+func (v tafsPricingView) aCancel() string { return v.fill(v.W.ACancelF, 0) }
 
 // freeBody is what's free on every plan, Coach's jobs filled in.
 func (v tafsPricingView) freeBody() string { return v.fill(v.W.FreeBodyF, 0) }

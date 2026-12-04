@@ -71,6 +71,7 @@ func TestTafsPricingSpeaksEveryLanguage(t *testing.T) {
 			want = append(want, v.pickNote())
 			want = append(want, v.includes()...)
 			want = append(want, v.limits()...)
+			want = append(want, v.aUse(), v.aCancel())
 			want = append(want, v.aOut(), v.jobBody(), v.freeBody(), v.U.CompanyTitle, v.companyLine(), v.U.CompanySetup,
 				v.U.TalkToUs, v.U.Terms, v.U.JapanNotice, v.U.PricingDetails, v.Get)
 			for _, s := range want {
