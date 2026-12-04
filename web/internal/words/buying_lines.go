@@ -161,7 +161,7 @@ var buying = map[string]Buying{
 		DocumentsConnection: "App connectée",
 		DocumentsFolder:     "Dossier",
 		DocumentsWhichTaf:   "Quel taf",
-		Unavailable:         "Les achats ne peuvent pas être lus pour le moment. Réessayez dans un instant.",
+		Unavailable:         "Impossible de lire Achats pour le moment. Réessayez dans un instant.",
 		Errors: map[string]string{
 			"not_a_profile":        "Impossible d'enregistrer. Vérifiez chaque champ et réessayez.",
 			"buyer_name":           "Saisissez le nom pour les commandes, sur une ligne.",
@@ -275,7 +275,7 @@ var buying = map[string]Buying{
 		DocumentsConnection: "App collegata",
 		DocumentsFolder:     "Cartella",
 		DocumentsWhichTaf:   "Quale taf",
-		Unavailable:         "Acquisti non si può leggere in questo momento. Riprova tra poco.",
+		Unavailable:         "Impossibile leggere Acquisti in questo momento. Riprova tra poco.",
 		Errors: map[string]string{
 			"not_a_profile":        "Non è stato possibile salvare. Controlla ogni campo e riprova.",
 			"buyer_name":           "Inserisci il nome per gli ordini, su una riga.",
@@ -461,7 +461,7 @@ var buying = map[string]Buying{
 			"documents_taf":        "Ten taf nie jest już aktywny. Wybierz inne miejsce.",
 			"stale":                "Ktoś zmienił to w trakcie Twojej edycji. Tak jest teraz: wprowadź swoją zmianę jeszcze raz.",
 			"forbidden":            "Tylko osoby zarządzające rozliczeniami mogą to zmienić.",
-			"hidden":               "To pole zawiera niewidoczny znak. Wpisz je jeszcze raz.",
+			"hidden":               "To pole zawiera niewidoczny znak. Wpisz go jeszcze raz.",
 		},
 	},
 	"ko": {
@@ -617,7 +617,7 @@ var buying = map[string]Buying{
 		DocumentsConnection: "Ühendatud rakendus",
 		DocumentsFolder:     "Kaust",
 		DocumentsWhichTaf:   "Milline taf",
-		Unavailable:         "Ostmist ei saa praegu lugeda. Proovige hetke pärast uuesti.",
+		Unavailable:         "Ostmist ei saa praegu lugeda. Proovi hetke pärast uuesti.",
 		Errors: map[string]string{
 			"not_a_profile":        "Seda ei saanud salvestada. Kontrolli iga välja ja proovi uuesti.",
 			"buyer_name":           "Sisesta tellimuste nimi ühele reale.",
@@ -731,7 +731,7 @@ var buying = map[string]Buying{
 		DocumentsConnection: "Savienotā lietotne",
 		DocumentsFolder:     "Mape",
 		DocumentsWhichTaf:   "Kurš taf",
-		Unavailable:         "Pirkumus pašlaik nevar nolasīt. Pēc brīža mēģiniet vēlreiz.",
+		Unavailable:         "Pirkumus pašlaik nevar nolasīt. Pēc brīža mēģini vēlreiz.",
 		Errors: map[string]string{
 			"not_a_profile":        "To neizdevās saglabāt. Pārbaudi katru lauku un mēģini vēlreiz.",
 			"buyer_name":           "Ievadi vārdu pasūtījumiem vienā rindā.",
@@ -902,7 +902,7 @@ var buying = map[string]Buying{
 		DocumentsConnection: "Povezana aplikacija",
 		DocumentsFolder:     "Mapa",
 		DocumentsWhichTaf:   "Kateri taf",
-		Unavailable:         "Nakupov trenutno ni mogoče prebrati. Poskusite znova čez trenutek.",
+		Unavailable:         "Nakupovanja trenutno ni mogoče prebrati. Poskusite znova čez trenutek.",
 		Errors: map[string]string{
 			"not_a_profile":        "Tega ni bilo mogoče shraniti. Preverite vsako polje in poskusite znova.",
 			"buyer_name":           "Vnesite ime za naročila v eni vrstici.",
@@ -959,7 +959,7 @@ var buying = map[string]Buying{
 		DocumentsConnection: "Csatlakoztatott alkalmazás",
 		DocumentsFolder:     "Mappa",
 		DocumentsWhichTaf:   "Melyik taf",
-		Unavailable:         "A vásárlás most nem olvasható be. Próbálja újra egy pillanat múlva.",
+		Unavailable:         "A vásárlás most nem olvasható be. Próbáld újra egy pillanat múlva.",
 		Errors: map[string]string{
 			"not_a_profile":        "Nem sikerült menteni. Ellenőrizz minden mezőt, és próbáld újra.",
 			"buyer_name":           "Add meg a rendelésekhez használt nevet egy sorban.",
@@ -1871,7 +1871,7 @@ var buying = map[string]Buying{
 		DocumentsConnection: "אפליקציה מחוברת",
 		DocumentsFolder:     "תיקייה",
 		DocumentsWhichTaf:   "איזה taf",
-		Unavailable:         "לא ניתן לקרוא את הרכישות כרגע. נסו שוב בעוד רגע.",
+		Unavailable:         "לא ניתן לקרוא את הרכישות כרגע. יש לנסות שוב בעוד רגע.",
 		Errors: map[string]string{
 			"not_a_profile":        "לא ניתן היה לשמור. כדאי לבדוק כל שדה ולנסות שוב.",
 			"buyer_name":           "יש להזין את השם להזמנות בשורה אחת.",
@@ -1928,7 +1928,7 @@ var buying = map[string]Buying{
 		DocumentsConnection: "App connectada",
 		DocumentsFolder:     "Carpeta",
 		DocumentsWhichTaf:   "Quin taf",
-		Unavailable:         "Ara mateix no es poden llegir les compres. Torneu-ho a provar d'aquí a un moment.",
+		Unavailable:         "Ara mateix no es poden llegir les compres. Torna-ho a provar d'aquí a un moment.",
 		Errors: map[string]string{
 			"not_a_profile":        "No s'ha pogut desar. Revisa cada camp i torna-ho a provar.",
 			"buyer_name":           "Escriu el nom per a les comandes, en una línia.",
@@ -1985,7 +1985,7 @@ var buying = map[string]Buying{
 		DocumentsConnection: "Поврзана апликација",
 		DocumentsFolder:     "Папка",
 		DocumentsWhichTaf:   "Кој taf",
-		Unavailable:         "Купувањето сега не може да се прочита. Обидете се повторно за момент.",
+		Unavailable:         "Купувањето сега не може да се прочита. Обиди се повторно за момент.",
 		Errors: map[string]string{
 			"not_a_profile":        "Не можеше да се зачува. Провери го секое поле и обиди се повторно.",
 			"buyer_name":           "Внеси го името за нарачките во еден ред.",
