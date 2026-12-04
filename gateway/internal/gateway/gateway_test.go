@@ -377,8 +377,9 @@ type fakeTool struct {
 	// order missing here has none in the read.
 	amounts map[string]any
 	// answer, when set, is the whole result every call gets, as the tool
-	// writes it.
-	answer json.RawMessage
+	// writes it; meanwhile, when set, runs before it's answered.
+	answer    json.RawMessage
+	meanwhile func()
 	// payDescribed is planque's answer to a pay's describe.
 	payDescribed json.RawMessage
 	// payDescribes is each call's checkout-describe header.
@@ -422,7 +423,7 @@ func (f *fakeTool) CallTool(ctx context.Context, url, bearer, tool string, args 
 		f.mu.Unlock()
 		return d, nil
 	}
-	echo, leak, spoof, refuse, answer := f.echo, f.leak, f.spoof, f.refuse, f.answer
+	echo, leak, spoof, refuse, answer, meanwhile := f.echo, f.leak, f.spoof, f.refuse, f.answer, f.meanwhile
 	cur, isRead, readMeta := f.currency[fmt.Sprint(a["order"])], tool == "get_order", f.readMeta
 	amt, hasAmount := f.amounts[fmt.Sprint(a["order"])]
 	n := len(f.calls)
@@ -440,6 +441,9 @@ func (f *fakeTool) CallTool(ctx context.Context, url, bearer, tool string, args 
 		return b, nil
 	}
 	if answer != nil {
+		if meanwhile != nil {
+			meanwhile()
+		}
 		return answer, nil
 	}
 	if refuse != "" {
@@ -1037,6 +1041,72 @@ func TestSuccessfulResultIsRedacted(t *testing.T) {
 	}
 	if strings.Contains(stored, "sk_tool_secret") || r.tool.count() != 1 {
 		t.Fatalf("stored result: %s; tool calls %d", stored, r.tool.count())
+	}
+}
+
+// A tool's image (planque's browse_look answers a picture of a page) reaches
+// the agent once, as the tool answered it, and is never kept: the stored
+// result, which a replay answers and the database's backups hold, has a text
+// block in its place.
+// Category: privacy
+// Attack: have a tool answer a picture of a signed-in page, then read it back from KIFF's store or by replaying the call
+// Refused: the stored result and the replay carry a text placeholder instead of the image; only the first answer carries it
+func TestAToolsImageIsAnsweredOnceAndNeverKept(t *testing.T) {
+	r := newRig(t)
+	const picture = "aGVsbG8gcGljdHVyZQ=="
+	r.tool.answer = json.RawMessage(`{"content":[{"type":"text","text":"refund 1 page"},{"type":"image","data":"` + picture + `","mimeType":"image/jpeg"}],"structuredContent":{"site":"shop.example"}}`)
+	for i := 0; i < 2; i++ {
+		_, out := r.rpc(t, "agent-key", "tools/call", map[string]any{"name": "issue_refund", "arguments": amount(500, "op-picture")})
+		raw, _ := json.Marshal(out["result"])
+		if i == 0 && (!strings.Contains(string(raw), picture) || !strings.Contains(string(raw), `"image"`)) {
+			t.Fatalf("the first answer lost the tool's image: %s", raw)
+		}
+		if i == 1 && (strings.Contains(string(raw), picture) || !strings.Contains(string(raw), "doesn't keep it")) {
+			t.Fatalf("the replay: %s", raw)
+		}
+		if !strings.Contains(string(raw), "refund 1 page") || !strings.Contains(string(raw), "shop.example") {
+			t.Fatalf("call %d lost the tool's text: %s", i+1, raw)
+		}
+	}
+	var stored string
+	if err := r.store.Pool().QueryRow(context.Background(), `SELECT result::text FROM gateway.invocations WHERE state = 'forwarded'`).Scan(&stored); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(stored, picture) || strings.Contains(stored, `"image"`) || r.tool.count() != 1 {
+		t.Fatalf("stored result: %s; tool calls %d", stored, r.tool.count())
+	}
+}
+
+// A tool's image reaches the agent only on the call that recorded it: when
+// the row was already moved to unknown (the gateway restarted mid-call), the
+// agent is answered as that row says, with no image, and nothing is kept.
+// Category: privacy
+// Attack: have a slow tool answer a picture after its row was recovered as unknown
+// Refused: the answer is the unknown row's, with its "check before retrying" words, and the row holds no result
+func TestAToolsImageIsNotAnsweredOnARowMovedFirst(t *testing.T) {
+	r := newRig(t)
+	const picture = "aGVsbG8gcGljdHVyZQ=="
+	r.tool.answer = json.RawMessage(`{"content":[{"type":"image","data":"` + picture + `","mimeType":"image/jpeg"}]}`)
+	r.tool.meanwhile = func() {
+		if n, err := r.store.RecoverStale(context.Background(), "", t0.Add(time.Hour)); n != 1 || err != nil {
+			t.Errorf("recovered %d, %v", n, err)
+		}
+	}
+	_, out := r.rpc(t, "agent-key", "tools/call", map[string]any{"name": "issue_refund", "arguments": amount(500, "op-moved")})
+	raw, _ := json.Marshal(out["result"])
+	if strings.Contains(string(raw), picture) || strings.Contains(string(raw), `"image"`) {
+		t.Fatalf("the image was answered on a row this call didn't move: %s", raw)
+	}
+	var state string
+	var stored *string
+	if err := r.store.Pool().QueryRow(context.Background(), `SELECT state, result::text FROM gateway.invocations`).Scan(&state, &stored); err != nil {
+		t.Fatal(err)
+	}
+	if state != "unknown" || (stored != nil && strings.Contains(*stored, picture)) {
+		t.Fatalf("row %s, result %v", state, stored)
+	}
+	if want := invocation.StaleForwardingMessage; !strings.Contains(string(raw), want[:40]) {
+		t.Fatalf("the answer isn't the unknown row's: %s", raw)
 	}
 }
 

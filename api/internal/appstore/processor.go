@@ -138,6 +138,12 @@ type Store struct {
 	SoloProduct string
 	PackProduct func(product string) (packs.Pack, bool)
 	TierProduct func(product string) (packs.Tier, bool)
+	// PeriodStarts says a subscription's transaction carries its period's
+	// real start, as Apple's purchaseDate does. Play gives none (its
+	// transaction's start is derived from the expiry, which a paid upgrade's
+	// extra time moves past now), so a period the app sends before it starts
+	// is held back only where the store says when it starts.
+	PeriodStarts bool
 }
 
 // ResetSuffix makes a store's subscription key into the key that keeps the
@@ -225,7 +231,8 @@ func (s Store) WasReset(t tenant.Tenant) ([]string, time.Time, bool) {
 func AppStore(catalog packs.Catalog) Store {
 	return Store{Name: "apple", Billing: tenant.BillingApple, PackSource: packs.SourceApple,
 		MetaSubscription: MetaOriginalTransaction, MetaExpiresAt: MetaExpiresAt,
-		SoloProduct: catalog.Solo.AppleProduct, PackProduct: catalog.ByAppleProduct, TierProduct: catalog.TierByAppleProduct}
+		SoloProduct: catalog.Solo.AppleProduct, PackProduct: catalog.ByAppleProduct, TierProduct: catalog.TierByAppleProduct,
+		PeriodStarts: true}
 }
 
 // WithTiers sells Solo's heavier tiers while on says the solo_tiers switch
@@ -601,6 +608,11 @@ func (p *Processor) creditPack(ctx context.Context, res billing.Result, t tenant
 	return res, nil
 }
 
+// PeriodStartSkew is how far ahead of KIFF's clock a period the app sends may
+// start and still count as started: the store's clock and KIFF's differ by seconds, while
+// a period that starts at a renewal is days away.
+const PeriodStartSkew = 5 * time.Minute
+
 // solo applies Solo's subscription: Solo with the store's period while it
 // renews, and an ended trial once it expired or was taken back. A store's
 // free trial, which neither store offers on Solo today, is recorded as
@@ -646,6 +658,18 @@ func (p *Processor) solo(ctx context.Context, res billing.Result, t tenant.Tenan
 			billing.MetaBillingStatus:       billing.StatusCanceled,
 			tenant.MetadataKeyBillingSource: string(tenant.BillingNone),
 		})
+	}
+	if fromApp && p.store.PeriodStarts && txn.Purchased().After(now.Add(PeriodStartSkew)) {
+		// A period that hasn't started, sent by the app: Apple's downgrade in
+		// Solo's group takes effect at the renewal, and the app may send what
+		// StoreKit returned before then. The plan, its tier and its dates stay
+		// as the period now running says, until that renewal's own transaction
+		// comes, from Apple (DID_RENEW) or the app. The store's notifications
+		// are applied as they come: they're the store's own word on a renewal.
+		p.logger.InfoContext(ctx, "appstore: a period that hasn't started; ignored until it does",
+			slog.String("store", p.store.Name), slog.String("tenant", t.ID), slog.String("transaction", txn.TransactionID), slog.String("type", kind))
+		res.Ignored = true
+		return res, nil
 	}
 	if source == tenant.BillingStripe && stored != "" && stored == txn.OriginalTransactionID && !txn.Expires().IsZero() {
 		// The Solo this account had before it moved to Team renewed

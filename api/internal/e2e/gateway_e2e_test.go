@@ -548,9 +548,9 @@ func TestTheUniversalClassesCarryOverOnlyUnknownToolsOnCardsSignedBefore(t *test
 }
 
 // The browser tools on the universal classes (the browse classes, named): opening a page, reading one, opening
-// a checkout, finding on a page, a view act and a step handed to the person (and its answer) are classed by their exact
-// vendor names, through the gateway, permitGate and decide, sealed and relayed: browse_open, browse_read,
-// browse_checkout, browse_find, browse_view and browse_hand are writes, and browse_hand_result (the stored answer,
+// a checkout, finding on a page, a view act, a picture of a page and a step handed to the person (and its answer) are
+// classed by their exact vendor names, through the gateway, permitGate and decide, sealed and relayed: browse_open,
+// browse_read, browse_checkout, browse_find, browse_view, browse_look and browse_hand are writes, and browse_hand_result (the stored answer,
 // read-only) a read,
 // whatever planque marks, so none is unknown and closed, and each reaches its tool under a Card that grants it.
 // browse_act, which no rule names, stays unknown and closed.
@@ -605,7 +605,8 @@ func TestTheBrowserToolsAreClassedByNameSealedAndRelayed(t *testing.T) {
 		tool     string
 		readOnly bool
 	}{"open_direct": {"browse_open", false}, "read_direct": {"browse_read", true}, "checkout_direct": {"browse_checkout", false},
-		"find_direct": {"browse_find", true}, "view_direct": {"browse_view", false}, "hand_direct": {"browse_hand", true}, "handres_direct": {"browse_hand_result", true}} {
+		"find_direct": {"browse_find", true}, "view_direct": {"browse_view", false}, "hand_direct": {"browse_hand", true}, "handres_direct": {"browse_hand_result", true},
+		"look_direct": {"browse_look", true}} {
 		if code, out := call(t, http.MethodPost, gw+"/v1/connections", ownerKey, map[string]any{"name": name, "url": "http://" + direct + "/", "tool": c.tool, "read_only": c.readOnly}); code != http.StatusCreated {
 			t.Fatalf("connect %s: %d %v", name, code, out)
 		}
@@ -614,14 +615,15 @@ func TestTheBrowserToolsAreClassedByNameSealedAndRelayed(t *testing.T) {
 		vendor   string
 		readOnly bool
 	}{"open_relay": {"browse_open", false}, "read_relay": {"browse_read", true}, "act_relay": {"browse_act", true},
-		"find_relay": {"browse_find", true}, "view_relay": {"browse_view", false}, "hand_relay": {"browse_hand", true}, "handres_relay": {"browse_hand_result", true}} {
+		"find_relay": {"browse_find", true}, "view_relay": {"browse_view", false}, "hand_relay": {"browse_hand", true}, "handres_relay": {"browse_hand_result", true},
+		"look_relay": {"browse_look", true}} {
 		if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, map[string]any{"name": name, "url": relayURL, "tool": "refund", "vendor_tool": c.vendor,
 			"read_only": c.readOnly, "mode": "verify", "audience": relayURL, "idempotency_argument": "idempotency_key", "app": "e2e"}); code != http.StatusCreated {
 			t.Fatalf("connect %s: %d %v", name, code, out)
 		}
 	}
-	names := []string{"open_direct", "read_direct", "checkout_direct", "find_direct", "view_direct", "hand_direct", "handres_direct",
-		"open_relay", "read_relay", "act_relay", "find_relay", "view_relay", "hand_relay", "handres_relay"}
+	names := []string{"open_direct", "read_direct", "checkout_direct", "find_direct", "view_direct", "hand_direct", "handres_direct", "look_direct",
+		"open_relay", "read_relay", "act_relay", "find_relay", "view_relay", "hand_relay", "handres_relay", "look_relay"}
 	grants := []map[string]any{}
 	for _, n := range names {
 		grants = append(grants, map[string]any{"action": n})
@@ -661,27 +663,27 @@ func TestTheBrowserToolsAreClassedByNameSealedAndRelayed(t *testing.T) {
 	}
 
 	// Named, each runs on the Card that grants it, sealed and relayed: never unknown and closed.
-	for _, name := range []string{"open_direct", "read_direct", "checkout_direct", "find_direct", "view_direct", "hand_direct", "handres_direct"} {
+	for _, name := range []string{"open_direct", "read_direct", "checkout_direct", "find_direct", "view_direct", "hand_direct", "handres_direct", "look_direct"} {
 		if ok, text := callTool(name); !ok || strings.Contains(text, "mandate_category_closed") {
 			t.Fatalf("%s: %v %s", name, ok, text)
 		}
 	}
-	if got := received(direct); got != 7 {
-		t.Fatalf("the sealed browser tools reached their tool %d times, want 7", got)
+	if got := received(direct); got != 8 {
+		t.Fatalf("the sealed browser tools reached their tool %d times, want 8", got)
 	}
-	for _, name := range []string{"open_relay", "read_relay", "find_relay", "view_relay", "hand_relay", "handres_relay"} {
+	for _, name := range []string{"open_relay", "read_relay", "find_relay", "view_relay", "hand_relay", "handres_relay", "look_relay"} {
 		if ok, text := callTool(name); !ok || strings.Contains(text, "mandate_category_closed") {
 			t.Fatalf("%s: %v %s", name, ok, text)
 		}
 	}
-	if got := received(relay); got != 6 {
-		t.Fatalf("the relayed browser tools reached their tool %d times, want 6", got)
+	if got := received(relay); got != 7 {
+		t.Fatalf("the relayed browser tools reached their tool %d times, want 7", got)
 	}
 	// browse_act, which no rule names, is unknown and closed on the universal classes, read-only mark or not.
 	if ok, text := callTool("act_relay"); ok || !strings.Contains(text, "mandate_category_closed") {
 		t.Fatalf("browse_act wasn't closed: %v %s", ok, text)
 	}
-	if got := received(relay); got != 6 {
+	if got := received(relay); got != 7 {
 		t.Fatal("a closed browse_act reached its tool")
 	}
 
