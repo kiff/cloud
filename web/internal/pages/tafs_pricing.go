@@ -100,6 +100,38 @@ func pricingPacks() []pricingPack {
 	}
 }
 
+// pickerBand is one of the plan picker's choices: the emails or tickets a
+// week from From to To (To 0: no top), and the tier that fits them.
+type pickerBand struct {
+	From, To int
+	Plan     string
+}
+
+// weeksAYear and monthsAYear turn a tier's credits a month into jobs a week.
+const weeksAYear, monthsAYear = 52, 12
+
+// jobsAWeek is how many jobs a week credits a month cover at
+// JobMedianHighCredits a job, rounded down: 500 is 5.
+func jobsAWeek(credits int) int {
+	return credits * monthsAYear / (weeksAYear * JobMedianHighCredits)
+}
+
+// pickerBands are the plan picker's choices, smallest first, worked out from
+// each tier's credits and the measured job, never typed: one per tier, each
+// starting where the one before ends, then one past the largest tier's, which
+// Solo Max fits with packs.
+func pickerBands() []pickerBand {
+	tiers := pricingTiers()
+	out := make([]pickerBand, 0, len(tiers)+1)
+	from := 0
+	for _, t := range tiers {
+		to := jobsAWeek(t.Credits)
+		out = append(out, pickerBand{From: from, To: to, Plan: t.Plan})
+		from = to + 1
+	}
+	return append(out, pickerBand{From: from, Plan: tiers[len(tiers)-1].Plan})
+}
+
 // perThousand is the price of 1,000 credits at cents for credits, to the
 // nearest cent: 1170 for 500 is 2340 (€23.40).
 func perThousand(cents, credits int) int {

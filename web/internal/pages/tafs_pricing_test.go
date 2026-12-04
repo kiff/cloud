@@ -195,3 +195,49 @@ func TestPricingBarsAreDrawn(t *testing.T) {
 		}
 	}
 }
+
+// The plan picker's bands come from the tiers' credits and the measured job,
+// at JobMedianHighCredits a job and 52 weeks to 12 months: up to 5 a week is
+// Solo, 6 to 31 Solo Plus, 32 to 125 Solo Max, and past that Solo Max again,
+// with packs. They follow the constants and never leave a gap.
+func TestThePickersBandsAreTheTiersAtAMeasuredJob(t *testing.T) {
+	bands := pickerBands()
+	tiers := pricingTiers()
+	if len(bands) != len(tiers)+1 {
+		t.Fatalf("%d bands for %d tiers, want one each and one past the largest", len(bands), len(tiers))
+	}
+	if bands[0].From != 0 {
+		t.Fatalf("the first band starts at %d, not 0", bands[0].From)
+	}
+	for i, b := range bands[:len(tiers)] {
+		if b.Plan != tiers[i].Plan {
+			t.Fatalf("band %d fits %s, not %s", i, b.Plan, tiers[i].Plan)
+		}
+		if want := tiers[i].Credits * 12 / (52 * JobMedianHighCredits); b.To != want {
+			t.Fatalf("%s's band ends at %d a week, want %d", b.Plan, b.To, want)
+		}
+		if b.To < b.From {
+			t.Fatalf("%s's band runs %d to %d", b.Plan, b.From, b.To)
+		}
+		// A tier's top fits in its credits; one job more doesn't.
+		if b.To*52*JobMedianHighCredits > tiers[i].Credits*12 || (b.To+1)*52*JobMedianHighCredits <= tiers[i].Credits*12 {
+			t.Fatalf("%s's band ends at %d, not the most its %d credits cover", b.Plan, b.To, tiers[i].Credits)
+		}
+		if next := bands[i+1]; next.From != b.To+1 {
+			t.Fatalf("a gap or an overlap after %s: %d, then %d", b.Plan, b.To, next.From)
+		}
+	}
+	last := bands[len(bands)-1]
+	if last.To != 0 || last.Plan != tiers[len(tiers)-1].Plan {
+		t.Fatalf("the last band is %+v, want open-ended on the largest tier", last)
+	}
+	// Today's figures, so a change to the tiers or the measure is seen here.
+	got := [][3]any{}
+	for _, b := range bands {
+		got = append(got, [3]any{b.From, b.To, b.Plan})
+	}
+	want := [][3]any{{0, 5, "solo"}, {6, 31, "solo_plus"}, {32, 125, "solo_max"}, {126, 0, "solo_max"}}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("bands %v, want %v", got, want)
+	}
+}
