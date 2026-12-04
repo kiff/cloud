@@ -568,6 +568,18 @@ func TestStripeCheckoutsAndTheRetiredTaskPrice(t *testing.T) {
 		f.Get("line_items[0][quantity]") != "1" || f.Get("line_items[1][price]") != "" || f.Get("mode") != "subscription" {
 		t.Fatalf("Solo's checkout: %v", f)
 	}
+	// Every checkout, a plan's or a pack's, offers a card and nothing else,
+	// whatever the Stripe account has switched on, and never a promotion code.
+	for i, c := range api.find(http.MethodPost, "/v1/checkout/sessions") {
+		if got := c.form["payment_method_types[0]"]; len(got) != 1 || got[0] != "card" {
+			t.Errorf("checkout %d (%s): payment_method_types[0] = %v, want card only", i, c.form.Get("mode"), got)
+		}
+		for k := range c.form {
+			if (strings.HasPrefix(k, "payment_method_types[") && k != "payment_method_types[0]") || k == "allow_promotion_codes" {
+				t.Errorf("checkout %d (%s) sets %s", i, c.form.Get("mode"), k)
+			}
+		}
+	}
 	// Solo with no pinned price opens nothing.
 	if _, err := s.CreateCheckout(ctx, billing.Checkout{TenantID: "t1", Plan: "solo", SuccessURL: "https://app/ok", CancelURL: "https://app/no"}); err == nil {
 		t.Fatal("Solo was opened with no pinned price")
