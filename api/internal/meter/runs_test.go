@@ -290,3 +290,68 @@ func TestCoachsReportsTakeTheAccountsLock(t *testing.T) {
 		t.Fatal("Coach's report never went on after the lock was let go")
 	}
 }
+
+// The period's credits a day at a time: counted runs only, a row per day in
+// the account's zone and per agent, Coach's (Setup) apart; a run late in
+// the evening UTC falls on the next day in Tokyo. A zone that isn't one is
+// an error, never UTC.
+func TestCreditDays(t *testing.T) {
+	ctx := context.Background()
+	pool := fixture(t)
+	p := meter.NewPostgres(pool)
+	tn := fmt.Sprintf("days-%d", time.Now().UnixNano())
+	if _, err := pool.Exec(ctx, `INSERT INTO cloud_meta.tenants VALUES ($1)`, tn); err != nil {
+		t.Fatal(err)
+	}
+	from := time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC)
+	to := from.AddDate(0, 1, 0)
+	put := func(run, agent string, ended time.Time, cost int64, f func(*meter.RunReport)) {
+		t.Helper()
+		r := meter.RunReport{Tenant: tn, Run: run, Agent: agent, RuntimeAgent: "taf-" + agent, Trigger: "schedule", Started: ended.Add(-time.Minute),
+			Ended: ended, CostMicroUSD: cost, Turns: 3, Status: "COMPLETED"}
+		if f != nil {
+			f(&r)
+		}
+		if _, _, err := p.KeepRun(ctx, r, from, to); err != nil {
+			t.Fatal(err)
+		}
+	}
+	at := func(d, h int) time.Time { return from.AddDate(0, 0, d).Add(time.Duration(h) * time.Hour) }
+	put("a1", "refunds", at(2, 9), 30_000, nil)
+	put("a2", "refunds", at(2, 10), 30_000, nil)
+	put("a3", "refunds", at(2, 20), 30_000, nil) // 05:00 on the 4th in Tokyo, as Coach's c2 is 00:00
+	put("b1", "chargebacks", at(2, 11), 120_000, nil)
+	put("t1", "refunds", at(2, 12), 50_000, func(r *meter.RunReport) { r.Trigger = "trial" })                // free: not listed
+	put("f1", "refunds", at(2, 13), 9_000, func(r *meter.RunReport) { r.Failed, r.Status = true, "ERROR" })  // free: not listed
+	put("c1", "coach", at(2, 14), meter.SetupAllowanceMicroUSD, func(r *meter.RunReport) { r.Setup = true }) // within its fair use
+	put("c2", "coach", at(2, 15), 1_000_000, func(r *meter.RunReport) { r.Setup = true })                    // past it
+	put("x0", "refunds", from.Add(-time.Second), 999_000, nil)                                               // the period before
+
+	row := func(d meter.DayRuns) string {
+		return fmt.Sprintf("%s %s %v %d/%d", d.Day, d.Agent, d.Setup, d.Runs, d.Credits)
+	}
+	got, err := p.CreditDays(ctx, tn, from, to, "UTC")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var rows []string
+	for _, d := range got {
+		rows = append(rows, row(d))
+	}
+	if fmt.Sprint(rows) != "[2026-11-03 chargebacks false 1/45 2026-11-03 refunds false 3/36 2026-11-03 coach true 1/371]" {
+		t.Fatalf("in UTC: %v", rows)
+	}
+	got, err = p.CreditDays(ctx, tn, from, to, "Asia/Tokyo")
+	rows = nil
+	for _, d := range got {
+		rows = append(rows, row(d))
+	}
+	if err != nil || fmt.Sprint(rows) != "[2026-11-03 chargebacks false 1/45 2026-11-03 refunds false 2/24 2026-11-04 refunds false 1/12 2026-11-04 coach true 1/371]" {
+		t.Fatalf("in Tokyo: %v, %v", rows, err)
+	}
+	for _, zone := range []string{"", "Local", "Mars/Olympus", "UTC'; --"} {
+		if _, err := p.CreditDays(ctx, tn, from, to, zone); err == nil {
+			t.Fatalf("zone %q read", zone)
+		}
+	}
+}

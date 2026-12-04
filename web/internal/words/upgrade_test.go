@@ -16,7 +16,7 @@ func TestEveryUpgradeLanguageHasEveryLine(t *testing.T) {
 	holders := map[string][]string{
 		"SignedInF": {"{name}"}, "ChooseF": {"{plan}"}, "PaidTitleF": {"{plan}"},
 		"CompanyPriceF": {"{price}", "{credits}", "{credit_price}"}, "PaidBodyF": {"{credits}", "{date}"},
-		"PackPaidF": {"{credits}"}, "PerThousandF": {"{price}", "{n}"},
+		"PackPaidF": {"{credits}"}, "PerThousandF": {"{price}", "{n}"}, "ChangeChargeF": {"{amount}"},
 	}
 	for _, tag := range UpgradeLanguages {
 		u, ok := upgrade[tag]

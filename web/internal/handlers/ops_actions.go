@@ -1,16 +1,20 @@
 package handlers
 
 import (
+	"encoding/json"
+	"errors"
 	"log/slog"
 	"net/http"
-	"strconv"
+	"net/url"
 	"strings"
 
+	"github.com/kiff/cloud/web/internal/apiclient"
 	"github.com/kiff/cloud/web/internal/pages"
 )
 
 // Control-plane mutation handlers for the operator console. Plain
-// server-rendered POST forms (no JS): on success they redirect back to
+// server-rendered POST forms (no JS, but for the money writes'
+// passkey step): on success they redirect back to
 // the tenant detail so the operator sees the new state and the fresh
 // audit row. The real enforcement + audit happen in apps/api; these
 // just forward the operator's bearer.
@@ -95,17 +99,40 @@ func (h *OpsHandler) setLabel(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/ops/tenants/"+id, http.StatusSeeOther)
 }
 
-// grantBonus gives the tenant bonus credits, which never expire. A failure
-// is logged; the tenant page shows what the account holds either way.
-func (h *OpsHandler) grantBonus(w http.ResponseWriter, r *http.Request) {
-	id := r.PathValue("id")
-	if bearer, ok := h.guardMutation(w, r); ok {
-		credits, _ := strconv.Atoi(strings.TrimSpace(r.FormValue("credits")))
-		if err := h.api.OpsGrantBonusBearer(r.Context(), bearer, id, credits, r.FormValue("reason")); err != nil {
-			h.logger.WarnContext(r.Context(), "ops console: bonus credits failed", slog.String("tenant", id), slog.String("err", err.Error()))
+// moneyWrite sends one money write the operator approved with their passkey
+// in the browser (ops-passkey.js): the body exactly as signed and the
+// approval, to the API's path for action on this account, which checks both.
+// The console never makes the body: one it made wouldn't be what was
+// approved. The tenant page then says what happened (?money=).
+func (h *OpsHandler) moneyWrite(action string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		id := r.PathValue("id")
+		back := "/ops/tenants/" + url.PathEscape(id) + "?money="
+		bearer, ok := h.guardMutation(w, r)
+		if !ok {
+			return
 		}
+		body, assertion := []byte(r.FormValue("body")), r.FormValue("passkey")
+		if assertion == "" || len(body) == 0 || len(body) > 4<<10 || !json.Valid(body) {
+			http.Redirect(w, r, back+"passkey", http.StatusSeeOther)
+			return
+		}
+		err := h.api.OpsMoneyWriteBearer(r.Context(), bearer, id, action, body, assertion)
+		outcome := "done"
+		switch {
+		case err == nil:
+		case errors.Is(err, apiclient.ErrPasskeyRequired):
+			outcome = "passkey"
+		case errors.Is(err, apiclient.ErrConflict), errors.Is(err, apiclient.ErrForbidden):
+			outcome = "refused"
+		default:
+			outcome = "failed"
+		}
+		if err != nil {
+			h.logger.WarnContext(r.Context(), "ops console: money write refused", slog.String("tenant", id), slog.String("action", action), slog.String("err", err.Error()))
+		}
+		http.Redirect(w, r, back+outcome, http.StatusSeeOther)
 	}
-	http.Redirect(w, r, "/ops/tenants/"+id, http.StatusSeeOther)
 }
 
 func (h *OpsHandler) syncAlerts(w http.ResponseWriter, r *http.Request) {

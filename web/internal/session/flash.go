@@ -25,6 +25,8 @@ const (
 	FlashApprovalGrant FlashKind = "approval_granted"
 	FlashApprovalDeny  FlashKind = "approval_denied"
 	FlashError         FlashKind = "error"
+	// FlashNotice is a plain notice: said, not an error.
+	FlashNotice FlashKind = "notice"
 	// FlashKeyReauth says a read-only account key needs a recent
 	// sign-in, with the way to sign in again and come back to API keys.
 	FlashKeyReauth FlashKind = "key_reauth"

@@ -11,7 +11,7 @@ import (
 // and proposals, posture history, and alert-delivery health. signals
 // is the tenant's open risk signals (from the command-center
 // attention list); empty when the tenant is within thresholds.
-templ OpsTenantDetail(v apiclient.OpsTenantDetail, signals []apiclient.OpsRiskSignal, chrome components.DashboardChrome) {
+templ OpsTenantDetail(v apiclient.OpsTenantDetail, signals []apiclient.OpsRiskSignal, money OpsMoneyView, chrome components.DashboardChrome) {
 	@components.OpsShell(v.Tenant.Slug, "tenants", chrome) {
 		<section class="dash">
 			<header class="dash-header">
@@ -40,7 +40,7 @@ templ OpsTenantDetail(v apiclient.OpsTenantDetail, signals []apiclient.OpsRiskSi
 				</article>
 			}
 
-			@opsTenantActions(v.Tenant)
+			@opsTenantActions(v.Tenant, money)
 
 			<article class="dash-card">
 				<h2>API keys</h2>
@@ -211,7 +211,7 @@ templ OpsTenantDetail(v apiclient.OpsTenantDetail, signals []apiclient.OpsRiskSi
 // (suspend/unsuspend) and a separate Plan block, each with a labeled,
 // required reason field and a clear primary action. Plain POST forms,
 // no JS. Erasing/provisioning tenants show no status action.
-templ opsTenantActions(t apiclient.OpsTenantRow) {
+templ opsTenantActions(t apiclient.OpsTenantRow, money OpsMoneyView) {
 	<article class="dash-card">
 		<h2>Operator actions</h2>
 
@@ -288,23 +288,7 @@ templ opsTenantActions(t apiclient.OpsTenantRow) {
 			</form>
 		</div>
 
-		<div class="ops-action-block">
-			<h3>Bonus credits</h3>
-			<p class="dash-note">Gives the account credits as a bonus pack of their own. Bonus credits never expire. Recorded in the audit log.</p>
-			<form method="post" action={ templ.SafeURL("/ops/tenants/" + t.ID + "/bonus") } class="ops-action-form">
-				<div class="ops-action-row">
-					<div class="ops-field">
-						<label class="ops-field-label" for="bonus-credits">Credits</label>
-						<input id="bonus-credits" type="number" name="credits" min="1" max="10000" class="ops-reason" placeholder="e.g. 500" required/>
-					</div>
-					<div class="ops-field">
-						<label class="ops-field-label" for="bonus-reason">Reason (required)</label>
-						<input id="bonus-reason" type="text" name="reason" class="ops-reason" placeholder="e.g. sorry for the outage on 23 Oct" required/>
-					</div>
-				</div>
-				<button type="submit" class="btn btn-secondary">Give bonus credits</button>
-			</form>
-		</div>
+		@opsMoneyActions(t, money)
 
 		<div class="ops-action-block">
 			<h3>Reset store billing</h3>
@@ -367,5 +351,109 @@ templ opsLabelOption(value, text, current string) {
 		<option value={ value } selected>{ text }</option>
 	} else {
 		<option value={ value }>{ text }</option>
+	}
+}
+
+// opsMoneyActions are the money writes: bonus credits and the account's
+// rate. Each is approved with the operator's own passkey in the browser
+// (ops-passkey.js), for exactly the request the API gets; without one,
+// nothing is sent.
+templ opsMoneyActions(t apiclient.OpsTenantRow, money OpsMoneyView) {
+	<script src="/static/js/ops-passkey.js" defer></script>
+	if line := opsMoneyOutcome(money.Outcome); line != "" {
+		<p class="dash-note ops-money-outcome" role="status">{ line }</p>
+	}
+	if money.OperatorTenant == "" {
+		<div class="ops-action-block">
+			<h3>Money</h3>
+			<p class="dash-note">Your own account can't be read, so nothing can be approved with your passkey. Bonus credits and rates aren't offered.</p>
+		</div>
+	} else {
+		<div class="ops-action-block">
+			<h3>Bonus credits</h3>
+			<p class="dash-note">Gives the account credits as a bonus pack of their own. Bonus credits never expire. You approve it with your passkey. Recorded in the audit log.</p>
+			<form method="post" action={ templ.SafeURL("/ops/tenants/" + t.ID + "/money/bonus") } class="ops-action-form" data-kiff-money data-body="credits:int,reason" data-api-path={ opsMoneyPath(t.ID, "bonus") } data-operator-tenant={ money.OperatorTenant }>
+				<div class="ops-action-row">
+					<div class="ops-field">
+						<label class="ops-field-label" for="bonus-credits">Credits</label>
+						<input id="bonus-credits" type="number" name="credits" min="1" max="10000" class="ops-reason" placeholder="e.g. 500" required/>
+					</div>
+					<div class="ops-field">
+						<label class="ops-field-label" for="bonus-reason">Reason (required)</label>
+						<input id="bonus-reason" type="text" name="reason" class="ops-reason" placeholder="e.g. sorry for the outage on 23 Oct" required/>
+					</div>
+				</div>
+				<input type="hidden" name="body"/>
+				<input type="hidden" name="passkey"/>
+				<button type="submit" class="btn btn-secondary">Give bonus credits</button>
+				<p class="dash-note ops-money-status" role="status"></p>
+			</form>
+		</div>
+		if money.Rates {
+			<div class="ops-action-block">
+				<h3>Rate</h3>
+				if money.RateUnread {
+					<p class="dash-note">The account's rate can't be read now. Nothing is offered until it can.</p>
+				} else if money.Rate != nil {
+					<p class="dash-note ops-rate-line">{ opsRateLine(money.Rate) }</p>
+					<form method="post" action={ templ.SafeURL("/ops/tenants/" + t.ID + "/money/discount/end") } class="ops-action-form" data-kiff-money data-body="discount,reason" data-api-path={ opsMoneyPath(t.ID, "discount/end") } data-operator-tenant={ money.OperatorTenant }>
+						<input type="hidden" name="discount" value={ money.Rate.ID }/>
+						<div class="ops-action-row">
+							<div class="ops-field">
+								<label class="ops-field-label" for="rate-end-reason">Reason (required)</label>
+								<input id="rate-end-reason" type="text" name="reason" class="ops-reason" required/>
+							</div>
+						</div>
+						<input type="hidden" name="body"/>
+						<input type="hidden" name="passkey"/>
+						<button type="submit" class="btn btn-secondary">End the rate now</button>
+						<p class="dash-note ops-money-status" role="status"></p>
+					</form>
+				} else {
+					<p class="dash-note">A percentage off the account's kiff.dev plan, its task packs, or both, for up to 12 months. Stripe applies it at checkout and on each renewal. Not for an account a store or a contract bills. You approve it with your passkey. Recorded in the audit log.</p>
+					<form method="post" action={ templ.SafeURL("/ops/tenants/" + t.ID + "/money/discount") } class="ops-action-form" data-kiff-money data-body="rate:int,covers,ends_on,why,reason" data-api-path={ opsMoneyPath(t.ID, "discount") } data-operator-tenant={ money.OperatorTenant }>
+						<div class="ops-action-row">
+							<div class="ops-field">
+								<label class="ops-field-label" for="rate-rate">Rate</label>
+								<select id="rate-rate" name="rate" class="ops-reason" required>
+									for _, r := range opsRateChoices() {
+										<option value={ r }>{ r }%</option>
+									}
+								</select>
+							</div>
+							<div class="ops-field">
+								<label class="ops-field-label" for="rate-covers">Off</label>
+								<select id="rate-covers" name="covers" class="ops-reason" required>
+									<option value="plan">the plan</option>
+									<option value="packs">task packs</option>
+									<option value="both">both</option>
+								</select>
+							</div>
+							<div class="ops-field">
+								<label class="ops-field-label" for="rate-ends">Until (the last day it applies)</label>
+								<input id="rate-ends" type="date" name="ends_on" class="ops-reason" required/>
+							</div>
+							<div class="ops-field">
+								<label class="ops-field-label" for="rate-why">Why</label>
+								<select id="rate-why" name="why" class="ops-reason" required>
+									<option value="nonprofit">nonprofit</option>
+									<option value="education">education</option>
+									<option value="partner">partner</option>
+									<option value="other">other</option>
+								</select>
+							</div>
+							<div class="ops-field">
+								<label class="ops-field-label" for="rate-reason">Reason (required)</label>
+								<input id="rate-reason" type="text" name="reason" class="ops-reason" required/>
+							</div>
+						</div>
+						<input type="hidden" name="body"/>
+						<input type="hidden" name="passkey"/>
+						<button type="submit" class="btn btn-secondary">Set the rate</button>
+						<p class="dash-note ops-money-status" role="status"></p>
+					</form>
+				}
+			</div>
+		}
 	}
 }

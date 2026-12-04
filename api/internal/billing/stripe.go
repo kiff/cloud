@@ -236,6 +236,9 @@ type Checkout struct {
 	// AppleCredit marks TrialEnd as the end of the App Store Solo days the
 	// account already paid for, credited as Team days, not a trial.
 	AppleCredit bool
+	// Discount is the account's rate on its plan, when one applies now: its
+	// coupon goes on the subscription the checkout makes.
+	Discount *Discount
 	// SuccessURL and CancelURL are where Stripe sends the person back.
 	SuccessURL, CancelURL string
 }
@@ -308,6 +311,11 @@ func (s *Stripe) CreateCheckout(ctx context.Context, c Checkout) (string, error)
 	}
 	if c.AppleCredit && !c.TrialEnd.IsZero() {
 		form.Set("subscription_data[metadata]["+MetaAppleCredit+"]", "1")
+	}
+	if d := c.Discount; d != nil && d.CouponID != "" {
+		// The account's rate: its coupon, and never a promotion code field.
+		form.Set("discounts[0][coupon]", d.CouponID)
+		form.Set("metadata["+MetaDiscount+"]", d.ID)
 	}
 	var out struct {
 		URL string `json:"url"`
@@ -382,6 +390,10 @@ type PackCheckout struct {
 	// RequestID is the member's request this pack answers, and AnsweredBy
 	// who is buying it; both "" when it answers none.
 	RequestID, AnsweredBy string
+	// Discount is the account's rate on packs, when one applies now: the
+	// session carries its coupon and its id, which the payment is granted
+	// on (Processor.paidAsPinned).
+	Discount *Discount
 	// SuccessURL and CancelURL are where Stripe sends the person back.
 	SuccessURL, CancelURL string
 }
@@ -404,6 +416,12 @@ func (s *Stripe) CreatePackCheckout(ctx context.Context, c PackCheckout) (string
 	if c.RequestID != "" {
 		meta[MetaRequest] = c.RequestID
 		meta[MetaAnsweredBy] = c.AnsweredBy
+	}
+	if d := c.Discount; d != nil && d.CouponID != "" {
+		// The account's rate: its coupon, and its id for the grant. Never a
+		// promotion code field.
+		form.Set("discounts[0][coupon]", d.CouponID)
+		meta[MetaDiscount] = d.ID
 	}
 	for k, v := range meta {
 		form.Set("metadata["+k+"]", v)
@@ -529,6 +547,17 @@ type Subscription struct {
 	Items              struct {
 		Data []SubscriptionItem `json:"data"`
 	} `json:"items"`
+	// PendingUpdate is set while a change waits for its invoice to be paid
+	// (payment_behavior=pending_if_incomplete); Schedule is the schedule
+	// that governs the subscription, if one does (a tier change at period
+	// end). Either is a change already asked for.
+	PendingUpdate *struct {
+		ExpiresAt int64 `json:"expires_at"`
+	} `json:"pending_update"`
+	Schedule string `json:"schedule"`
+	// Discounts are the ids of the discounts on the subscription (an
+	// account's rate), as Stripe lists them unexpanded.
+	Discounts []string `json:"discounts"`
 }
 
 // SubscriptionItem is one price on a subscription.

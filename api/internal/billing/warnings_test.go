@@ -88,19 +88,19 @@ func TestCreditWarnings(t *testing.T) {
 		totals.credits = has * 85 / 100
 		check(w, solo, now)
 		check(w, solo, now)
-		if got := alerts.told(); !slices.Equal(got, []string{"2026-11-01", "80"}) {
+		if got := alerts.told(); !slices.Equal(got, []string{"2026-11-01", "80", "", "solo"}) {
 			t.Fatalf("at 85%%, twice: %v", got)
 		}
 		totals.credits = has
 		check(w, solo, now)
 		check(w, solo, now)
-		if got := alerts.told(); !slices.Equal(got, []string{"2026-11-01", "80", "2026-11-01", "100", meter.WhyUsedUp}) {
+		if got := alerts.told(); !slices.Equal(got, []string{"2026-11-01", "80", "", "solo", "2026-11-01", "100", meter.WhyUsedUp, "solo"}) {
 			t.Fatalf("all of it, twice: %v", got)
 		}
 		// A new period warns again.
 		totals.credits = has * 90 / 100
 		check(w, solo, now.AddDate(0, 1, 0))
-		if got := alerts.told(); len(got) != 7 || got[5] != "2026-12-01" || got[6] != "80" {
+		if got := alerts.told(); len(got) != 12 || got[8] != "2026-12-01" || got[9] != "80" || got[11] != "solo" {
 			t.Fatalf("the next period: %v", got)
 		}
 	})
@@ -116,7 +116,7 @@ func TestCreditWarnings(t *testing.T) {
 		check(w, team, now)
 		totals.credits = included + meter.SpendLimitStepCents/meter.CentsPerCredit
 		check(w, team, now)
-		if got := alerts.told(); !slices.Equal(got, []string{"2026-11-01", "80", "2026-11-01", "100", meter.WhyLimit}) {
+		if got := alerts.told(); !slices.Equal(got, []string{"2026-11-01", "80", "", "company", "2026-11-01", "100", meter.WhyLimit, "company"}) {
 			t.Fatalf("the spend limit: %v", got)
 		}
 	})
@@ -150,7 +150,7 @@ func TestOverageWarnsAfterSettling(t *testing.T) {
 	if err := r.Once(ctx); err != nil {
 		t.Fatal(err)
 	}
-	if got := alerts.told(); !slices.Equal(got, []string{"2026-11-01", "100", meter.WhyLimit}) {
+	if got := alerts.told(); !slices.Equal(got, []string{"2026-11-01", "100", meter.WhyLimit, "company"}) {
 		t.Fatalf("told %v", got)
 	}
 }

@@ -50,8 +50,10 @@ type OfferingItem struct {
 	Featured bool `json:"featured,omitempty"`
 	Buy      bool `json:"buy,omitempty"`
 	// Change is what choosing a plan does to the account's plan ("upgrade"
-	// or "downgrade"); "" when there's no plan to change.
-	Change string `json:"change,omitempty"`
+	// or "downgrade"); "" when there's no plan to change. ChangeNote says it
+	// in the reader's language ("Your new monthly credits start now.").
+	Change     string `json:"change,omitempty"`
+	ChangeNote string `json:"change_note,omitempty"`
 }
 
 // OfferingPrice is an item's price in the web channel: Text in the reader's
@@ -129,6 +131,15 @@ func (o *Offering) Buyable(it OfferingItem) bool {
 		return o.BilledBy == "" && it.Change == "" && !current
 	}
 	return false
+}
+
+// Changeable says a plan's tier may be changed in place here, on kiff.dev:
+// Stripe bills the account's Solo, and KIFF names the change and sells it
+// (which it does only while tier_changes_web is on). The API checks it all
+// again.
+func (o *Offering) Changeable(it OfferingItem) bool {
+	return o != nil && o.BilledBy == "stripe" && it.Kind == "plan" && it.Buy && !it.Current &&
+		(it.Change == "upgrade" || it.Change == "downgrade")
 }
 
 // CurrentPlan is the plan the account is on, when the offering lists it.

@@ -353,3 +353,72 @@ func TestSecondStripeSubscriptionIsCancelled(t *testing.T) {
 		t.Fatalf("the second's end ended the plan: %s", got.Canonical)
 	}
 }
+
+// A tier changed in place on kiff.dev (POST /v1/me/billing/tier): the tier is
+// set from the subscription as Stripe has it once the change is in effect,
+// never before. An upgrade whose invoice isn't paid leaves the subscription's
+// price as it was (pending_if_incomplete), so nothing changes; once paid, its
+// new period starts and the tier is the new price's; a replayed event changes
+// nothing more; a downgrade comes with the schedule's next phase.
+func TestTierChangedInPlace(t *testing.T) {
+	ctx := context.Background()
+	now := time.Date(2026, 12, 10, 10, 0, 0, 0, time.UTC)
+	store, tt := newTenantStoreWith(t, "acme")
+	subs := &fakeSubs{subs: map[string]billing.Subscription{}}
+	all := billing.TierPrices{"price_solo": tenant.TierSolo, "price_plus": tenant.TierPlus, "price_max": tenant.TierMax}
+	p := billing.NewProcessor(billing.NewMemoryStore(), store, nil).WithSubscriptions(subs).WithClock(func() time.Time { return now }).
+		WithTiers(func(context.Context) bool { return true }).WithTierPrices(all)
+	tierNow := func() (tenant.SoloTier, []tenant.SoloTierChange, string) {
+		t.Helper()
+		tn, err := store.Get(ctx, tt.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		from, _ := tn.Metadata[tenant.MetadataKeyPeriodStart].(string)
+		return tenant.SoloTierOf(tn), tenant.SoloTierHistory(tn), from
+	}
+
+	start, end := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC), time.Date(2027, 1, 1, 0, 0, 0, 0, time.UTC)
+	subs.subs["sub_t"] = tierSub("sub_t", tt.ID, billing.PriceSoloPlusMonthly, "price_plus", start, end)
+	if _, err := p.Process(ctx, subEvent("evt_1", "customer.subscription.created", "sub_t")); err != nil {
+		t.Fatal(err)
+	}
+
+	// Upgrade asked, invoice unpaid: Stripe holds the change, the price is
+	// still Plus's. The event changes nothing.
+	held := tierSub("sub_t", tt.ID, billing.PriceSoloPlusMonthly, "price_plus", start, end)
+	held.PendingUpdate = &struct {
+		ExpiresAt int64 `json:"expires_at"`
+	}{ExpiresAt: now.Add(23 * time.Hour).Unix()}
+	subs.subs["sub_t"] = held
+	if _, err := p.Process(ctx, subEvent("evt_2", "customer.subscription.updated", "sub_t")); err != nil {
+		t.Fatal(err)
+	}
+	if tier, h, from := tierNow(); tier != tenant.TierPlus || len(h) != 0 || from != start.Format(time.RFC3339) {
+		t.Fatalf("unpaid upgrade: %s %+v %s", tier, h, from)
+	}
+
+	// Paid: a new period from today, at Max. Plus is history until today.
+	subs.subs["sub_t"] = tierSub("sub_t", tt.ID, billing.PriceSoloMaxMonthly, "price_max", now, now.AddDate(0, 1, 0))
+	for _, evt := range []string{"evt_3", "evt_3_again", "evt_3_paid"} {
+		if _, err := p.Process(ctx, subEvent(evt, "customer.subscription.updated", "sub_t")); err != nil {
+			t.Fatal(err)
+		}
+	}
+	tier, h, from := tierNow()
+	if tier != tenant.TierMax || from != now.Format(time.RFC3339) || len(h) != 1 || h[0].Tier != tenant.TierPlus || !h[0].Until.Equal(now) {
+		t.Fatalf("paid upgrade, replayed: %s %+v %s", tier, h, from)
+	}
+
+	// A downgrade to Solo at period end: nothing until the schedule's next
+	// phase starts, then Solo, Max in the history.
+	next := now.AddDate(0, 1, 0)
+	subs.subs["sub_t"] = tierSub("sub_t", tt.ID, billing.PriceSoloMonthly, "price_solo", next, next.AddDate(0, 1, 0))
+	if _, err := p.Process(ctx, subEvent("evt_4", "customer.subscription.updated", "sub_t")); err != nil {
+		t.Fatal(err)
+	}
+	tier, h, _ = tierNow()
+	if tier != tenant.TierSolo || len(h) != 2 || h[1].Tier != tenant.TierMax || !h[1].Until.Equal(next) {
+		t.Fatalf("downgrade: %s %+v", tier, h)
+	}
+}

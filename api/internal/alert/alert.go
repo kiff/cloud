@@ -104,9 +104,11 @@ const (
 // CreditsWarning is sent to the account's alert targets when its tafs
 // have used 80% of what the period has, and again when they've used all
 // of it and wait, once each a period: the share (Reasons[0], "80" or
-// "100") and why they wait (Reasons[1], at 100). A receiver tells the
-// people who manage billing, and reads the rest through the API. Like
-// HoldAnswered, a target receives it only when it lists it.
+// "100"), why they wait (Reasons[1], at 100; "" at 80) and the account's
+// kind (Reasons[2], "solo" or "company": what's offered, a pack or a
+// higher spend limit). A receiver tells the people who manage billing, and
+// reads the rest through the API. Like HoldAnswered, a target receives it
+// only when it lists it.
 const CreditsWarning = "credits_warning"
 
 // ConnectionSignedOut is sent when a vendor ends the sign-in planque holds

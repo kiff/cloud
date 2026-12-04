@@ -14,6 +14,7 @@ import (
 
 	"github.com/kiff/cloud/api/internal/alert"
 	"github.com/kiff/cloud/api/internal/auth"
+	"github.com/kiff/cloud/api/internal/membership"
 	"github.com/kiff/cloud/api/internal/meter"
 	"github.com/kiff/cloud/api/internal/offering"
 	"github.com/kiff/cloud/api/internal/packs"
@@ -30,6 +31,12 @@ type RunLedger interface {
 	Tafs(ctx context.Context, tenantID string) ([]string, error)
 	SetupSpent(ctx context.Context, tenantID string, from, to time.Time) (int64, error)
 	NoPlanSetupSpent(ctx context.Context, tenantID string, since time.Time) (int64, error)
+}
+
+// CreditDays reads the period's counted runs a day at a time, in the
+// account's zone, for its export; *meter.Postgres is one.
+type CreditDays interface {
+	CreditDays(ctx context.Context, tenantID string, from, to time.Time, zone string) ([]meter.DayRuns, error)
 }
 
 // CreditsHandler is the credits a run uses, and the account's balance of
@@ -50,6 +57,7 @@ type CreditsHandler struct {
 	alerts   alert.Notifier
 	ownUse   *OwnUse
 	names    UsageAgentNames
+	days     CreditDays
 	logger   *slog.Logger
 	now      func() time.Time
 	// reviewAccounts are App Review's and the store test accounts
@@ -79,6 +87,10 @@ func NewCreditsHandler(tenants tenant.Store, ledger RunLedger, logger *slog.Logg
 // agents they manage, as the tasks list does.
 func (h *CreditsHandler) WithOwnUse(o *OwnUse) *CreditsHandler { h.ownUse = o; return h }
 
+// WithCreditDays serves the period's credits a day at a time
+// (GET /v1/me/usage/credits/days) from d; nil: not served.
+func (h *CreditsHandler) WithCreditDays(d CreditDays) *CreditsHandler { h.days = d; return h }
+
 // WithAgentNames names the agents of the period's credits.
 func (h *CreditsHandler) WithAgentNames(a UsageAgentNames) *CreditsHandler { h.names = a; return h }
 
@@ -107,6 +119,7 @@ func (h *CreditsHandler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET /v1/me/credits/allowance", h.allowance)
 	mux.HandleFunc("GET /v1/me/usage/credits", h.credits)
 	mux.HandleFunc("GET /v1/me/usage/credits/runs", h.runs)
+	mux.HandleFunc("GET /v1/me/usage/credits/days", h.creditDays)
 	mux.HandleFunc("PUT /v1/me/usage/limit", h.raise)
 }
 
@@ -336,6 +349,69 @@ func (h *CreditsHandler) credits(w http.ResponseWriter, r *http.Request) {
 	v := h.view(id, t, b, bFrom, bTo, once, h.tiersOn != nil && h.tiersOn(r.Context()), soldWeb)
 	resp.Balance = &v
 	writeJSON(w, http.StatusOK, resp)
+}
+
+// creditDay is one row of the period's credits by day: a taf's (its
+// agent, runtime agent and name) or Coach's (setup), on a day in the
+// account's zone.
+type creditDay struct {
+	Day          string `json:"day"`
+	Agent        string `json:"agent"`
+	RuntimeAgent string `json:"runtime_agent"`
+	Name         string `json:"name,omitempty"`
+	Setup        bool   `json:"setup"`
+	Credits      int64  `json:"credits"`
+	Runs         int    `json:"runs"`
+}
+
+// creditDays serves GET /v1/me/usage/credits/days: the period's counted
+// runs, a row per day in the account's zone and per taf, Coach's apart, for
+// the export of the period's credits. It says who started no run, and holds
+// nothing about a run but its count and credits. Only for someone who
+// manages billing, checked here as the route policy does. The period is the
+// current one, or the one before (?period=previous): no other.
+func (h *CreditsHandler) creditDays(w http.ResponseWriter, r *http.Request) {
+	t, ok := h.account(w, r)
+	if !ok {
+		return
+	}
+	if id, err := auth.IdentityFrom(r.Context()); err != nil || !id.Can(membership.CapBilling) {
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "the credits export is for whoever manages the account's billing"})
+		return
+	}
+	if h.days == nil {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "not found"})
+		return
+	}
+	from, to := tenant.Period(t, h.now())
+	current := true
+	switch v := strings.TrimSpace(r.URL.Query().Get("period")); v {
+	case "", "current":
+	case "previous":
+		from, to = tenant.PeriodAt(t, from.Add(-time.Nanosecond), h.now())
+		current = false
+	default:
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "period is current or previous"})
+		return
+	}
+	zone := tenant.TimeZoneFor(t)
+	days, err := h.days.CreditDays(r.Context(), t.ID, from, to, zone)
+	if err != nil {
+		h.logger.ErrorContext(r.Context(), "credits: days failed", slog.String("tenant", t.ID), slog.String("err", err.Error()))
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "credits unavailable"})
+		return
+	}
+	names := h.agentNames(r.Context(), t.ID)
+	out := make([]creditDay, 0, len(days))
+	for _, d := range days {
+		row := creditDay{Day: d.Day, Agent: d.Agent, RuntimeAgent: d.RuntimeAgent, Setup: d.Setup, Credits: d.Credits, Runs: d.Runs}
+		if !d.Setup {
+			row.Name = names[d.Agent]
+		}
+		out = append(out, row)
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"period": usagePeriod{Start: from.UTC(), End: to.UTC()}, "current": current,
+		"time_zone": zone, "days": out})
 }
 
 type creditsRun struct {

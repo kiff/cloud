@@ -85,7 +85,11 @@ func (h *OpsHandler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("POST /ops/tenants/{id}/unsuspend", h.unsuspend)
 	mux.HandleFunc("POST /ops/tenants/{id}/plan", h.changePlan)
 	mux.HandleFunc("POST /ops/tenants/{id}/label", h.setLabel)
-	mux.HandleFunc("POST /ops/tenants/{id}/bonus", h.grantBonus)
+	// Money writes: each approved with the operator's passkey in the
+	// browser (ops-passkey.js), for exactly the API request.
+	mux.HandleFunc("POST /ops/tenants/{id}/money/bonus", h.moneyWrite("bonus"))
+	mux.HandleFunc("POST /ops/tenants/{id}/money/discount", h.moneyWrite("discount"))
+	mux.HandleFunc("POST /ops/tenants/{id}/money/discount/end", h.moneyWrite("discount/end"))
 	mux.HandleFunc("POST /ops/tenants/{id}/store-billing/reset", h.resetStoreBilling)
 	mux.HandleFunc("POST /ops/alerts/sync", h.syncAlerts)
 	mux.HandleFunc("POST /ops/alerts/{id}/ack", h.ackAlert)
@@ -209,7 +213,7 @@ func (h *OpsHandler) tenantDetail(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	_ = pages.OpsTenantDetail(*detail, signals, chrome).Render(r.Context(), w)
+	_ = pages.OpsTenantDetail(*detail, signals, h.money(r, bearer, id), chrome).Render(r.Context(), w)
 }
 
 // consumption renders the run ledger's last 30 days by day, account and
@@ -262,4 +266,26 @@ func (h *OpsHandler) renderError(w http.ResponseWriter, r *http.Request, surface
 		slog.String("err", err.Error()),
 	)
 	_ = pages.OpsUnavailable(surface, chrome).Render(r.Context(), w)
+}
+
+// money is what the tenant page's money writes need: the operator's own
+// account, which their passkey approves each write under (none: the forms
+// say so and send nothing), the account's rate, and what the last write
+// did (?money=).
+func (h *OpsHandler) money(r *http.Request, bearer, tenantID string) pages.OpsMoneyView {
+	v := pages.OpsMoneyView{Outcome: r.URL.Query().Get("money")}
+	if me, err := h.api.GetMeBearer(r.Context(), bearer); err == nil && me != nil {
+		v.OperatorTenant = me.TenantID
+	}
+	rate, err := h.api.OpsDiscountBearer(r.Context(), bearer, tenantID)
+	switch {
+	case err == nil:
+		v.Rates, v.Rate = true, rate
+	case errors.Is(err, apiclient.ErrReceiptNotFound):
+		// ops_discounts is off.
+	default:
+		v.Rates, v.RateUnread = true, true
+		h.logger.WarnContext(r.Context(), "ops console: the rate can't be read", slog.String("tenant", tenantID), slog.String("err", err.Error()))
+	}
+	return v
 }

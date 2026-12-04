@@ -19,6 +19,9 @@ var billingSQL string
 //go:embed sql/usage_ledger.sql
 var usageLedgerSQL string
 
+//go:embed sql/discounts.sql
+var discountsSQL string
+
 // ApplySchema runs the billing DDL against pool. Idempotent. Call
 // after tenant.ApplyCloudMeta — billing_customers and
 // billing_usage_events reference cloud_meta.tenants.
@@ -28,6 +31,9 @@ func ApplySchema(ctx context.Context, pool *pgxpool.Pool) error {
 	}
 	if err := pgschema.Apply(ctx, pool, "billing/usage_ledger", usageLedgerSQL); err != nil {
 		return fmt.Errorf("apply billing usage-ledger schema: %w", err)
+	}
+	if err := pgschema.Apply(ctx, pool, "billing/discounts", discountsSQL); err != nil {
+		return fmt.Errorf("apply billing discounts schema: %w", err)
 	}
 	return nil
 }
