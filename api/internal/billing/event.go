@@ -48,6 +48,11 @@ type EventObject struct {
 	// included, in the currency's smallest unit.
 	AmountTotal int64  `json:"amount_total"`
 	Currency    string `json:"currency"`
+	// AmountSubtotal is a checkout session's amount before its discount,
+	// and Discounts the discounts it carried: a pack sold at an account's
+	// rate (MetaDiscount) is checked against both.
+	AmountSubtotal int64             `json:"amount_subtotal"`
+	Discounts      []SessionDiscount `json:"discounts"`
 	// Amount and AmountRefunded are a charge's (charge.refunded): what it
 	// charged, and what has been refunded of it so far, in all.
 	Amount         int64  `json:"amount"`
@@ -89,4 +94,33 @@ func (o EventObject) CustomField(key string) string {
 		}
 	}
 	return ""
+}
+
+// SessionDiscount is one discount a checkout session carried: its coupon's
+// id (Stripe sends the id, or the coupon when expanded), and the promotion
+// code it came by, which KIFF never makes.
+type SessionDiscount struct {
+	Coupon        StripeRef `json:"coupon"`
+	PromotionCode StripeRef `json:"promotion_code"`
+}
+
+// StripeRef is a field Stripe sends as an object's id, or as the object
+// when expanded: either way, its id. Anything else reads as an error.
+type StripeRef string
+
+// UnmarshalJSON reads an id, an object's id, or null.
+func (r *StripeRef) UnmarshalJSON(b []byte) error {
+	var id string
+	if err := json.Unmarshal(b, &id); err == nil {
+		*r = StripeRef(id)
+		return nil
+	}
+	var obj struct {
+		ID string `json:"id"`
+	}
+	if err := json.Unmarshal(b, &obj); err != nil {
+		return fmt.Errorf("billing: not an id or an object with one: %w", err)
+	}
+	*r = StripeRef(obj.ID)
+	return nil
 }

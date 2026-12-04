@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
 	"strings"
 	"time"
 
@@ -70,6 +71,10 @@ type Processor struct {
 	// session sold exactly its pinned price. Either nil: none is granted.
 	packPrices PackPrices
 	lines      CheckoutLineReader
+	// discounts are the accounts' rates: a pack sold at one is granted only
+	// when its session carried that rate's coupon at that rate. Nil: a
+	// discounted session grants nothing.
+	discounts DiscountStore
 	// requests and alerts tell a member their request was approved when
 	// a pack bought for it is recorded. Nil: nobody is told.
 	requests packs.Requests
@@ -189,6 +194,13 @@ type CheckoutLineReader interface {
 // table's amount and currency, as lines reads it.
 func (p *Processor) WithPackPrices(prices PackPrices, lines CheckoutLineReader) *Processor {
 	p.packPrices, p.lines = prices, lines
+	return p
+}
+
+// WithDiscounts grants a pack of credits sold at an account's rate, when its
+// session matches the rate (paidAsPinned).
+func (p *Processor) WithDiscounts(d DiscountStore) *Processor {
+	p.discounts = d
 	return p
 }
 
@@ -771,7 +783,7 @@ func (p *Processor) packPaid(ctx context.Context, e Event, res Result) (Result, 
 		// Only the pack's pinned price, at the table's amount and currency, VAT
 		// included: a session on any other price (a moved lookup key, a price
 		// made by hand, a discount) grants nothing and is support's.
-		why, err := p.paidAsPinned(ctx, obj, pack)
+		why, err := p.paidAsPinned(ctx, tenantID, obj, pack)
 		if err != nil {
 			return res, err
 		}
@@ -813,14 +825,27 @@ func (p *Processor) packPaid(ctx context.Context, e Event, res Result) (Result, 
 }
 
 // paidAsPinned says why a pack's session didn't sell exactly its pinned price
-// at the table's amount and currency, or "" when it did. A line that can't be
-// read is an error: the event is tried again.
-func (p *Processor) paidAsPinned(ctx context.Context, obj EventObject, pack packs.Pack) (string, error) {
+// at the table's amount and currency, or "" when it did. A session at the
+// account's rate (MetaDiscount) sold it when: the rate is this account's,
+// covers packs and was in force when the session was made; the session's
+// one discount is the rate's own coupon, with no promotion code; its
+// subtotal is the table's amount; and its total is that amount at the rate,
+// as Stripe rounds it. A line or a rate that can't be read is an error: the
+// event is tried again.
+func (p *Processor) paidAsPinned(ctx context.Context, tenantID string, obj EventObject, pack packs.Pack) (string, error) {
 	id, ok := p.packPrices.IDFor(pack.ID)
-	switch {
-	case !ok || p.lines == nil:
+	if !ok || p.lines == nil {
 		return "no pinned price", nil
-	case obj.AmountTotal != int64(pack.Amount) || !strings.EqualFold(obj.Currency, pack.Currency):
+	}
+	if !strings.EqualFold(obj.Currency, pack.Currency) {
+		return fmt.Sprintf("charged in %s, not %s", obj.Currency, pack.Currency), nil
+	}
+	if discID := obj.Metadata[MetaDiscount]; discID != "" || len(obj.Discounts) > 0 {
+		why, err := p.soldAtRate(ctx, tenantID, discID, obj, pack)
+		if why != "" || err != nil {
+			return why, err
+		}
+	} else if obj.AmountTotal != int64(pack.Amount) {
 		return fmt.Sprintf("charged %d %s, not %d %s", obj.AmountTotal, obj.Currency, pack.Amount, pack.Currency), nil
 	}
 	sold, err := p.lines.CheckoutLines(ctx, obj.ID)
@@ -829,6 +854,39 @@ func (p *Processor) paidAsPinned(ctx context.Context, obj EventObject, pack pack
 	}
 	if len(sold) != 1 || sold[0] != id {
 		return fmt.Sprintf("sold %v, not %s", sold, id), nil
+	}
+	return "", nil
+}
+
+// soldAtRate says why a discounted pack session isn't the account's rate
+// as KIFF set it, or "" when it is (paidAsPinned).
+func (p *Processor) soldAtRate(ctx context.Context, tenantID, discID string, obj EventObject, pack packs.Pack) (string, error) {
+	if discID == "" || p.discounts == nil {
+		return "a discount KIFF didn't put on its checkout", nil
+	}
+	d, err := p.discounts.Get(ctx, discID)
+	if errors.Is(err, ErrDiscountNotFound) {
+		return "a rate KIFF doesn't keep", nil
+	}
+	if err != nil {
+		return "", fmt.Errorf("billing: read a pack's rate: %w", err)
+	}
+	made := time.Unix(obj.Created, 0)
+	switch {
+	case d.TenantID != tenantID:
+		return "another account's rate", nil
+	case !d.CoversPacks():
+		return "a rate that doesn't cover packs", nil
+	case obj.Created <= 0 || made.Before(d.StartsAt) || !made.Before(d.EndsAt) || (d.EndedAt != nil && !made.Before(*d.EndedAt)):
+		return "a rate not in force when the checkout was made", nil
+	case d.CouponID == "" || len(obj.Discounts) != 1 || string(obj.Discounts[0].Coupon) != d.CouponID:
+		return "not the rate's own coupon", nil
+	case obj.Discounts[0].PromotionCode != "":
+		return "a promotion code", nil
+	case obj.AmountSubtotal != int64(pack.Amount):
+		return fmt.Sprintf("a subtotal of %d %s, not %d %s", obj.AmountSubtotal, obj.Currency, pack.Amount, pack.Currency), nil
+	case !slices.Contains(Discounted(int64(pack.Amount), d.Rate), obj.AmountTotal):
+		return fmt.Sprintf("charged %d %s, not %d %s at %d%%", obj.AmountTotal, obj.Currency, pack.Amount, pack.Currency, d.Rate), nil
 	}
 	return "", nil
 }
