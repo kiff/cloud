@@ -36,6 +36,9 @@ jobs:
           persist-credentials: false
           # The whole history: a connector's contract pin names a commit (scripts/contract-pin.sh).
           fetch-depth: 0
+      # The deploy's check that only main's head goes live (scripts/deploy-newest.sh).
+      - name: scripts/deploy-newest-test.sh
+        run: bash scripts/deploy-newest-test.sh
       - name: deploy.sh --dry-run, with placeholders
         run: |
           set -euo pipefail
@@ -278,12 +281,33 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The history, without file contents, so the next step can see whether main has moved past this commit.
+          fetch-depth: 0
+          filter: blob:none
+      # Only main's head deploys. Deploys run one at a time, but not in the order their tests finish or their
+      # approvals come: an older run reaching the box last would put older code back live and still pass /healthz. A
+      # newer commit on main has its own run, which deploys this one's changes too. This runs inside the queue and after
+      # the approval, just before any credential.
+      - name: Only main's head deploys
+        id: newest
+        run: |
+          set -euo pipefail
+          git fetch --quiet --filter=blob:none origin main
+          verdict=$(bash scripts/deploy-newest.sh "$GITHUB_SHA" FETCH_HEAD)
+          if [ "$verdict" = deploy ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::not deployed: $verdict"
+            echo "- not deployed: $verdict" >> "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        if: steps.newest.outputs.deploy == 'true'
         with:
           go-version-file: api/go.mod
           cache-dependency-path: '*/go.sum'
       # Before any credential: the ten proof values must come from `production` (see env above).
       - name: Check the proof values
+        if: steps.newest.outputs.deploy == 'true'
         run: |
           fail=0
           for n in KIFF_PROOF_OIDC_AUDIENCE KIFF_PROOF_OIDC_REPOSITORY KIFF_PROOF_OIDC_REPOSITORY_ID \
@@ -298,6 +322,7 @@ jobs:
       # Before any credential: deploy.sh's values, from `production`'s secrets. With KIFF's one
       # secret set, the secrets it holds need no name of their own (deploy.sh drops or keeps them).
       - name: Check the deploy values
+        if: steps.newest.outputs.deploy == 'true'
         run: |
           fail=0
           need="INSTANCE_ID STAGING_BUCKET DB_HOST KIFF_ACME_EMAIL DB_SECRET_ARN KIFF_OPS_SUBJECTS KIFF_PRUNE_TENANTS"
@@ -316,6 +341,7 @@ jobs:
       # element alone still shows `***` in this public log. An element shorter than 4 characters isn't
       # masked: "-" means none, and masking it would star every hyphen in the log.
       - name: Mask each element of the list secrets
+        if: steps.newest.outputs.deploy == 'true'
         run: |
           for n in KIFF_STUB_SUBJECTS KIFF_APPLE_SANDBOX_TENANTS KIFF_GOOGLE_TEST_TENANTS KIFF_APP_SIGNIN_TENANTS KIFF_PROOF_TEST_TENANTS \
             KIFF_PROOF_TEST_KEYS KIFF_PROOF_SHORT_SESSION_TENANTS KIFF_OPS_SUBJECTS KIFF_PRUNE_TENANTS; do
@@ -326,12 +352,14 @@ jobs:
             done
           done
       - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        if: steps.newest.outputs.deploy == 'true'
         with:
           role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE }}
           aws-region: ${{ env.AWS_REGION }}
       # deploy.sh builds the three binaries, stages them, swaps the slot on
       # the box, and fails (exit 6 or 8) when /healthz doesn't answer 200.
       - name: Deploy
+        if: steps.newest.outputs.deploy == 'true'
         run: bash scripts/deploy.sh
 
   # Checks the live download page against the computers' releases right after
