@@ -115,11 +115,9 @@ func (c *Client) opsMoneyWrite(ctx context.Context, bearer, tenantID, action str
 		return nil, ErrUnauthorized
 	case resp.StatusCode == http.StatusForbidden && bytes.Contains(raw, []byte(`"passkey_required"`)):
 		return nil, ErrPasskeyRequired
-	case resp.StatusCode == http.StatusConflict:
-		return nil, fmt.Errorf("%w: POST %s: %s", ErrConflict, path, strings.TrimSpace(string(raw)))
-	case resp.StatusCode == http.StatusForbidden:
-		return nil, fmt.Errorf("%w: POST %s: %s", ErrForbidden, path, strings.TrimSpace(string(raw)))
 	default:
-		return nil, fmt.Errorf("apiclient: POST %s unexpected status %d: %s", path, resp.StatusCode, strings.TrimSpace(string(raw)))
+		// A 409 is ErrConflict and a 403 ErrForbidden (StatusError.Unwrap),
+		// and the API's own sentence is its Message.
+		return nil, &StatusError{Status: resp.StatusCode, Method: http.MethodPost, Path: path, Body: strings.TrimSpace(string(raw))}
 	}
 }

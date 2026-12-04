@@ -1,6 +1,8 @@
 package handlers
 
 import (
+	"crypto/rand"
+	"encoding/hex"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -312,4 +314,29 @@ func (h *OpsHandler) gate(next http.HandlerFunc) http.HandlerFunc {
 		}
 		next(w, r)
 	}
+}
+
+// opsFailed answers an /ops request that failed inside the server. The error goes to the log with a request id;
+// the body holds a fixed sentence (for a write, what was left unchanged), that id and fields, never the error.
+func (h *OpsHandler) opsFailed(w http.ResponseWriter, r *http.Request, sentence string, err error, fields map[string]string) {
+	id := opsRequestID()
+	h.logger.ErrorContext(r.Context(), "ops: request failed",
+		slog.String("request_id", id), slog.String("method", r.Method), slog.String("path", r.URL.Path), slog.String("err", err.Error()))
+	if sentence == "" {
+		sentence = "the request failed on the server"
+	}
+	body := make(map[string]string, len(fields)+2)
+	for k, v := range fields {
+		body[k] = v
+	}
+	body["error"] = sentence + " (request " + id + ")"
+	body["request_id"] = id
+	writeJSON(w, http.StatusInternalServerError, body)
+}
+
+// opsRequestID is a fresh id that ties an /ops answer to its log line.
+func opsRequestID() string {
+	var b [8]byte
+	_, _ = rand.Read(b[:])
+	return hex.EncodeToString(b[:])
 }
