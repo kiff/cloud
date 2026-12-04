@@ -39,6 +39,8 @@ type API interface {
 	Subscription(ctx context.Context, token string) (Subscription, error)
 	Product(ctx context.Context, product, token string) (ProductPurchase, error)
 	Acknowledge(ctx context.Context, product, token string) error
+	AcknowledgeProduct(ctx context.Context, product, token string) error
+	ConsumeProduct(ctx context.Context, product, token string) error
 }
 
 // Billing applies Google Play purchases: those the app sends, and those
@@ -78,6 +80,11 @@ type Outcome struct {
 	billing.Result
 	// Acknowledged: KIFF acknowledged Solo's subscription with Play now.
 	Acknowledged bool
+	// ToItsAccount: the app sent a pack bought under another KIFF account
+	// (ErrNotYours), and KIFF credited it to that account now, from Play's
+	// own record, as Play's notice would. The caller gets nothing; the app
+	// may finish (consume) it, since the account that paid has it.
+	ToItsAccount bool
 }
 
 // Purchased verifies and applies a purchase the app sent: product is the
@@ -137,11 +144,63 @@ func (b *Billing) Purchased(ctx context.Context, product, token string, c appsto
 			kind = appstore.Refund
 		}
 		res, err := b.processor.PurchasedAs(ctx, kind, b.productTxn(pp, token, kind), c)
+		if errors.Is(err, appstore.ErrNotYours) {
+			return b.toItsAccount(ctx, pp, token)
+		}
 		if err != nil {
 			return Outcome{Result: res}, err
 		}
 		return b.recordProduct(ctx, res, pp, token)
 	}
+}
+
+// toItsAccount credits a pack the app sent from another KIFF account (a
+// Restore signed in to the wrong account, the same Google account on two)
+// to the account it was bought under, read from Play as notifyProduct
+// reads it, and answers ErrNotYours all the same: the caller gets nothing.
+// The app finishes a pack it sent, which consumes it, after which Play's
+// own notice is the only way to that account; crediting it here first means
+// a pack is never consumed unpaid-for. Packs are recorded once per token, so
+// the notice that comes later changes nothing. ToItsAccount says it was
+// credited; when it can't be (no such account, a test purchase, a store
+// error), the answer is ErrNotYours alone, and the app keeps the purchase.
+func (b *Billing) toItsAccount(ctx context.Context, pp ProductPurchase, token string) (Outcome, error) {
+	kind := appstore.OneTimeCharge
+	if pp.PurchaseState == ProductCanceled {
+		kind = appstore.Refund
+	}
+	res := billing.Result{EventID: "app-restore:" + pp.OrderID, EventType: "app"}
+	res, err := b.processor.ApplyEvent(ctx, res, kind, b.productTxn(pp, token, kind))
+	if err != nil || res.TenantID == "" || res.Unmapped || res.Ignored {
+		if err != nil {
+			b.logger.WarnContext(ctx, "playstore: another account's pack not credited to it; the app keeps it", slog.String("err", err.Error()))
+		}
+		return Outcome{}, appstore.ErrNotYours
+	}
+	if _, err := b.recordProduct(ctx, res, pp, token); err != nil {
+		return Outcome{}, err
+	}
+	// The app that sent it keeps it unconsumed, so nothing else acknowledges
+	// it: KIFF does, or Play refunds it in three days and the account that
+	// paid loses the money back while keeping the credits. A failed
+	// acknowledgement is an error, so the app sends it again: the credit is
+	// recorded once whatever happens.
+	if err := b.acknowledgeProduct(ctx, pp, token); err != nil {
+		return Outcome{}, err
+	}
+	// Credited and acknowledged: consumed too, since the phone that sent it
+	// keeps it and would never consume it, so its Google account can buy that
+	// pack again. Only here: a pack credited from Play's notice is still the
+	// buying phone's to consume. A failed consume costs no money (the pack is
+	// credited and acknowledged) and is tried again on the next send.
+	if pp.PurchaseState == ProductPurchased {
+		if err := b.api.ConsumeProduct(ctx, pp.ProductID, token); err != nil && !errors.Is(err, ErrNoPurchase) {
+			b.logger.WarnContext(ctx, "playstore: another account's pack credited but not consumed; tried again on the next send", slog.String("err", err.Error()))
+		}
+	}
+	b.logger.InfoContext(ctx, "playstore: a pack sent from another account; credited to its own", slog.String("tenant", res.TenantID),
+		slog.String("action", res.Action))
+	return Outcome{ToItsAccount: true}, appstore.ErrNotYours
 }
 
 // Notify applies one Real-time Developer Notification: the purchase it
@@ -236,7 +295,26 @@ func (b *Billing) notifyProduct(ctx context.Context, res billing.Result, product
 	if err != nil || res.TenantID == "" || res.Unmapped {
 		return Outcome{Result: res}, err
 	}
-	return b.recordProduct(ctx, res, pp, token)
+	out, err := b.recordProduct(ctx, res, pp, token)
+	if err != nil || voided || res.Ignored {
+		return out, err
+	}
+	// Credited from Play's notice: acknowledged too, so a pack the app never
+	// consumed (sent from another account, kept) isn't refunded unasked.
+	return out, b.acknowledgeProduct(ctx, pp, token)
+}
+
+// acknowledgeProduct acknowledges a pack KIFF credited, when Play says it's
+// bought and not acknowledged yet. One already acknowledged or consumed is
+// left as it is, and so is a purchase Play no longer has.
+func (b *Billing) acknowledgeProduct(ctx context.Context, pp ProductPurchase, token string) error {
+	if pp.PurchaseState != ProductPurchased || pp.AcknowledgementState != 0 {
+		return nil
+	}
+	if err := b.api.AcknowledgeProduct(ctx, pp.ProductID, token); err != nil && !errors.Is(err, ErrNoPurchase) {
+		return fmt.Errorf("playstore: acknowledge a pack: %w", err)
+	}
+	return nil
 }
 
 // productOf is the pack product a voided one-time purchase was for: from

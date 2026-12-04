@@ -106,6 +106,18 @@ func TestGoogleRoutes(t *testing.T) {
 	if play.Acks("sub-stripe") != 0 {
 		t.Fatal("a refused Solo was acknowledged")
 	}
+	// Another account's pack is refused to the caller but recorded on its own account, and the answer says so:
+	// the app may finish it. One that can't be credited (no account token) says it wasn't, and the app keeps it.
+	if code, out := post(admin, "bot.tafs.pack.pico", "p-other"); code != http.StatusForbidden || !strings.Contains(out, `"recorded":true`) {
+		t.Fatalf("another account's pack: %d %s", code, out)
+	}
+	if valid, _ := ledger.Valid(ctx, other, now.Add(time.Minute)); len(valid) != 1 {
+		t.Fatalf("the account that paid has %d packs", len(valid))
+	}
+	play.SetProduct("bot.tafs.pack.pico", "p-unbound", playstoretest.Product("", now))
+	if code, out := post(admin, "bot.tafs.pack.pico", "p-unbound"); code != http.StatusForbidden || !strings.Contains(out, `"recorded":false`) {
+		t.Fatalf("a pack with no account: %d %s", code, out)
+	}
 
 	// Play's notification: refused without Google's token, applied with it.
 	notify := func(bearer string, body []byte) int {
