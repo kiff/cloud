@@ -105,8 +105,12 @@ func (s *Stripe) RemoveDiscount(ctx context.Context, subscriptionID string, d Di
 // governs the subscription, from the one in force now on (none: no
 // discount), and says done. With no schedule, or one that no longer governs
 // it, it does nothing and says not done: the subscription itself is written.
-// Each phase is sent back as the schedule has it (dates, prices, quantities,
-// tax), with nothing prorated, at ScheduleVersion; keyed by key.
+// Only a schedule KIFF made (a tier change) or a bare one is written. Each
+// phase is sent back as the schedule has it (dates, prices, quantities, tax),
+// with nothing prorated, at ScheduleVersion; keyed by key. Any other live
+// schedule may carry phase settings KIFF doesn't send back, which a write
+// would reset, so it's ErrScheduleNotKIFFs and nothing is written, neither
+// the schedule nor the subscription.
 func (s *Stripe) setScheduleDiscounts(ctx context.Context, subscriptionID string, discounts []PhaseDiscount, key string) (done bool, err error) {
 	sub, err := s.Subscription(ctx, subscriptionID)
 	if err != nil || sub.Schedule == "" {
@@ -115,6 +119,9 @@ func (s *Stripe) setScheduleDiscounts(ctx context.Context, subscriptionID string
 	sc, err := s.SubscriptionSchedule(ctx, sub.Schedule)
 	if err != nil || !sc.Live() {
 		return false, err
+	}
+	if !sc.KIFFs() && !sc.Bare() {
+		return true, ErrScheduleNotKIFFs
 	}
 	var from int64
 	if sc.CurrentPhase != nil {

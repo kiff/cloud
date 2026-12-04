@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"strings"
 	"sync"
@@ -232,6 +233,16 @@ func TestOps_ARateIsAuditedFirstAndUndoneWhenStripeRefuses(t *testing.T) {
 	if len(entries) != 2 || entries[0].Action != operatoraudit.ActionDiscountUndone && entries[1].Action != operatoraudit.ActionDiscountUndone {
 		t.Fatalf("audit: %+v", entries)
 	}
+	// A subscription on a Stripe schedule made outside KIFF: undone the same
+	// way, and the operator is told why.
+	s.stripe.fail = map[string]error{"apply": errors.Join(errors.New("stripe"), billing.ErrScheduleNotKIFFs)}
+	s.stripe.calls = nil
+	if code, msg := s.set(t, strings.Replace(body, `"reason":"x"`, `"reason":"outside"`, 1)); code != http.StatusConflict || !strings.Contains(fmt.Sprint(msg["error"]), "outside KIFF") {
+		t.Fatalf("a schedule made outside KIFF: %d %s", code, msg)
+	}
+	if _, open, _ := s.rates.Open(context.Background(), s.id); open || len(s.stripe.calls) != 3 || !strings.HasPrefix(s.stripe.calls[2], "delete co_disc_") {
+		t.Fatalf("not undone: open %v, %v", open, s.stripe.calls)
+	}
 	// Ended, a new rate may be set.
 	s.stripe.fail = map[string]error{}
 	if code, _ := s.set(t, strings.Replace(body, `"reason":"x"`, `"reason":"again"`, 1)); code != http.StatusOK {
@@ -263,6 +274,13 @@ func TestOps_EndsARate(t *testing.T) {
 	if _, open, _ := r.rates.Open(context.Background(), r.id); !open {
 		t.Fatal("ended though Stripe refused")
 	}
+	r.stripe.fail["remove"] = billing.ErrScheduleNotKIFFs
+	if rec := r.key.post(t, r.mux, end, `{"discount":"`+d.ID+`","reason":"outside"}`); rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "outside KIFF") {
+		t.Fatalf("a schedule made outside KIFF: %d %s", rec.Code, rec.Body.String())
+	}
+	if _, open, _ := r.rates.Open(context.Background(), r.id); !open {
+		t.Fatal("ended though the schedule wasn't KIFF's")
+	}
 	r.stripe.fail = map[string]error{}
 	r.stripe.calls = nil
 	if rec := r.key.post(t, r.mux, end, `{"discount":"`+d.ID+`","reason":"the school closed"}`); rec.Code != http.StatusOK {
@@ -281,7 +299,9 @@ func TestOps_EndsARate(t *testing.T) {
 			n++
 		}
 	}
-	if n != 2 {
+	// Each try is audited before Stripe is asked: the two refused and the one
+	// that ended it.
+	if n != 3 {
 		t.Fatalf("end entries: %d (%+v)", n, entries)
 	}
 }

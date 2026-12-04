@@ -53,6 +53,10 @@ var (
 	ErrDiscountOpen = errors.New("billing: the account already has a rate; end it first")
 	// ErrDiscountNotFound is no such rate, or none open.
 	ErrDiscountNotFound = errors.New("billing: no such rate")
+	// ErrScheduleNotKIFFs is a rate set or ended while the subscription
+	// follows a Stripe schedule KIFF didn't make: nothing is written, so
+	// none of that schedule's own settings are reset.
+	ErrScheduleNotKIFFs = errors.New("billing: the subscription follows a Stripe schedule made outside KIFF; nothing was written")
 )
 
 // Discount is one account's rate.

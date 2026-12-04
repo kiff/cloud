@@ -304,6 +304,10 @@ func (h *OpsHandler) setDiscount(w http.ResponseWriter, r *http.Request) {
 	}
 	if err != nil {
 		h.undoDiscount(ctx, op, t.ID, d, err)
+		if errors.Is(err, billing.ErrScheduleNotKIFFs) {
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "the subscription follows a Stripe schedule made outside KIFF; the rate was undone, and nothing was set"})
+			return
+		}
 		writeJSON(w, http.StatusBadGateway, map[string]string{"error": "Stripe refused the rate; it was undone, and nothing was set"})
 		return
 	}
@@ -380,6 +384,10 @@ func (h *OpsHandler) endDiscount(w http.ResponseWriter, r *http.Request) {
 	}
 	if err := EndDiscountWithStripe(ctx, h.discounts.stripe, t, d); err != nil {
 		h.logger.ErrorContext(ctx, "ops: ending a rate with Stripe", slog.String("tenant", id), slog.String("discount", d.ID), slog.String("err", err.Error()))
+		if errors.Is(err, billing.ErrScheduleNotKIFFs) {
+			writeJSON(w, http.StatusConflict, map[string]string{"error": "the subscription follows a Stripe schedule made outside KIFF; the rate is still on"})
+			return
+		}
 		writeJSON(w, http.StatusBadGateway, map[string]string{"error": "Stripe refused; the rate is still on, try again"})
 		return
 	}
