@@ -831,11 +831,20 @@ func (s *Stripe) RefundInvoice(ctx context.Context, id string) error {
 	return err
 }
 
-// Period is the subscription's current billing period.
+// Period is the subscription's current billing period: the subscription's
+// own (older API versions), else its plan item's, else the first item's that
+// has one (newer versions keep it on each item, and every item of a
+// subscription shares it).
 func (s Subscription) Period() (from, to time.Time, ok bool) {
 	start, end := s.CurrentPeriodStart, s.CurrentPeriodEnd
 	if start == 0 || end == 0 {
 		_, _, it := s.Plan()
+		start, end = it.CurrentPeriodStart, it.CurrentPeriodEnd
+	}
+	for _, it := range s.Items.Data {
+		if start != 0 && end != 0 {
+			break
+		}
 		start, end = it.CurrentPeriodStart, it.CurrentPeriodEnd
 	}
 	if start == 0 || end == 0 {

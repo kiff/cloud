@@ -230,3 +230,31 @@ func TestPreviewTierNow(t *testing.T) {
 }
 
 func itoa(n int64) string { return strconv.FormatInt(n, 10) }
+
+// The period: the subscription's own (older API versions), else the plan
+// item's, else any item's (newer versions keep it on the items, and an item
+// need not carry a plan's lookup key).
+func TestSubscriptionPeriod(t *testing.T) {
+	var old, planItem, anyItem, none billing.Subscription
+	old.CurrentPeriodStart, old.CurrentPeriodEnd = 100, 200
+	item := billing.SubscriptionItem{CurrentPeriodStart: 300, CurrentPeriodEnd: 400}
+	item.Price.LookupKey = billing.PriceSoloMonthly
+	planItem.Items.Data = []billing.SubscriptionItem{{}, item}
+	anyItem.Items.Data = []billing.SubscriptionItem{{}, {CurrentPeriodStart: 500, CurrentPeriodEnd: 600}}
+	none.Items.Data = []billing.SubscriptionItem{{CurrentPeriodStart: 1}}
+	for name, c := range map[string]struct {
+		sub      billing.Subscription
+		from, to int64
+		ok       bool
+	}{
+		"subscription": {old, 100, 200, true},
+		"plan item":    {planItem, 300, 400, true},
+		"any item":     {anyItem, 500, 600, true},
+		"none":         {none, 0, 0, false},
+	} {
+		from, to, ok := c.sub.Period()
+		if ok != c.ok || (ok && (from.Unix() != c.from || to.Unix() != c.to)) {
+			t.Errorf("%s: %v %v %v", name, from, to, ok)
+		}
+	}
+}
