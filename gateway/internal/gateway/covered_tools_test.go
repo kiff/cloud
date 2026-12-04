@@ -234,3 +234,61 @@ func TestAHeldResultOpensWithHeld(t *testing.T) {
 		t.Fatalf("tool calls = %d", r.tool.count())
 	}
 }
+
+// listedMeta is tools/list's _meta for each tool, by name.
+func (r *rig) listedMeta(t *testing.T, key string) map[string]map[string]any {
+	t.Helper()
+	b, _ := json.Marshal(map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": map[string]any{}})
+	req, _ := http.NewRequest(http.MethodPost, r.srv.URL, bytes.NewReader(b))
+	req.Header.Set("Authorization", "Bearer "+key)
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	var out struct {
+		Result struct {
+			Tools []struct {
+				Name string         `json:"name"`
+				Meta map[string]any `json:"_meta"`
+			} `json:"tools"`
+		} `json:"result"`
+	}
+	if resp.StatusCode != http.StatusOK || json.NewDecoder(resp.Body).Decode(&out) != nil {
+		t.Fatalf("tools/list: %d", resp.StatusCode)
+	}
+	m := map[string]map[string]any{}
+	for _, tool := range out.Result.Tools {
+		m[tool.Name] = tool.Meta
+	}
+	return m
+}
+
+// Invariant: a listed tool's vendor name is KIFF's record of the approved
+// connection tool, never the tool server's: tafs reads a tool as a read only
+// with it, so a server that could set it could pass a write off as a read.
+// Category: authority
+// Attack: a tool's record has no vendor name, or the server's own listing claims one
+// Refused: the vendor name is listed only from the record, and absent without one
+func TestAListedToolsVendorNameIsKIFFsRecord(t *testing.T) {
+	r := newRig(t)
+	named := ownUncovered
+	named.Name, named.UpstreamTool, named.VendorTool = "orders", "list_orders", "list_orders"
+	r.gw.Catalog = catalog{refundTool, named}
+	r.api.mu.Lock()
+	r.api.card = cardFor("issue_refund", "orders")
+	r.api.mu.Unlock()
+	got := r.listedMeta(t, "agent-key")
+	if v := got["orders"][gateway.MetaVendorTool]; v != "list_orders" {
+		t.Fatalf("orders: %v", got["orders"])
+	}
+	if _, ok := got["issue_refund"]; !ok {
+		t.Fatalf("issue_refund isn't listed: %v", got)
+	}
+	if got["issue_refund"] != nil {
+		t.Fatalf("issue_refund has no vendor name on record, but lists %v", got["issue_refund"])
+	}
+	if got["kiff_card"] != nil || got["kiff_pending"] != nil {
+		t.Fatalf("KIFF's own tools: %v %v", got["kiff_card"], got["kiff_pending"])
+	}
+}

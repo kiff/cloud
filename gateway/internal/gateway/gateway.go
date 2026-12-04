@@ -713,9 +713,24 @@ func (a *agent) ListTools(ctx context.Context) ([]mcp.Tool, error) {
 			Execution: &mcp.ToolExecution{TaskSupport: "optional"},
 			// From the owner's read-only flag. Any other tool can change
 			// things, so it is marked destructive and Claude always asks.
-			Annotations: &mcp.ToolAnnotations{Title: title, ReadOnlyHint: t.ReadOnly, DestructiveHint: !t.ReadOnly}})
+			Annotations: &mcp.ToolAnnotations{Title: title, ReadOnlyHint: t.ReadOnly, DestructiveHint: !t.ReadOnly},
+			Meta:        vendorToolMeta(t)})
 	}
 	return append(out, cardToolListing(slices.Contains(a.me.Roles, SetupReaderRole)), pendingToolListing()), nil
+}
+
+// MetaVendorTool is the _meta key a listed tool's vendor name goes under:
+// the tool's own name at its vendor, as KIFF's record of the approved
+// connection keeps it (Tool.VendorTool). It comes from that record alone, never
+// from the tool server's tools/list, description or annotations, so a server
+// can't name a write after a read. Absent when the record has none.
+const MetaVendorTool = "dev.kiff/vendor_tool"
+
+func vendorToolMeta(t Tool) map[string]any {
+	if t.VendorTool == "" {
+		return nil
+	}
+	return map[string]any{MetaVendorTool: t.VendorTool}
 }
 
 // ToolTitle is the fallback name people see for a tool whose vendor gives
