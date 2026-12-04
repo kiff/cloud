@@ -242,8 +242,11 @@ templ opsTenantActions(t apiclient.OpsTenantRow, money OpsMoneyView) {
 
 		<div class="ops-action-block">
 			<h3>Plan</h3>
-			<p class="dash-note">Current plan: <strong>{ t.Plan }</strong>. Changing it re-sizes limits immediately and is recorded in the audit log.</p>
-			<form method="post" action={ templ.SafeURL("/ops/tenants/" + t.ID + "/plan") } class="ops-action-form">
+			<p class="dash-note">Current plan: <strong>{ t.Plan }</strong>. Changing it re-sizes limits immediately. You approve it with your passkey. Recorded in the audit log.</p>
+			if money.OperatorTenant == "" {
+				<p class="dash-note">Your own account can't be read, so nothing can be approved with your passkey. The plan can't be changed here now.</p>
+			} else {
+			<form method="post" action={ templ.SafeURL("/ops/tenants/" + t.ID + "/money/plan") } class="ops-action-form" data-kiff-money data-body="plan,reason" data-api-path={ opsMoneyPath(t.ID, "plan") } data-operator-tenant={ money.OperatorTenant }>
 				<div class="ops-action-row">
 					<div class="ops-field">
 						<label class="ops-field-label" for="plan-select">New plan</label>
@@ -260,8 +263,12 @@ templ opsTenantActions(t apiclient.OpsTenantRow, money OpsMoneyView) {
 						<input id="plan-reason" type="text" name="reason" class="ops-reason" placeholder="e.g. upgraded to paid pilot" required/>
 					</div>
 				</div>
+				<input type="hidden" name="body"/>
+				<input type="hidden" name="passkey"/>
 				<button type="submit" class="btn btn-secondary">Change plan</button>
+				<p class="dash-note ops-money-status" role="status"></p>
 			</form>
+			}
 		</div>
 
 		<div class="ops-action-block">
@@ -292,8 +299,11 @@ templ opsTenantActions(t apiclient.OpsTenantRow, money OpsMoneyView) {
 
 		<div class="ops-action-block">
 			<h3>Reset store billing</h3>
-			<p class="dash-note">For App Review's and store test accounts only (KIFF_APPLE_SANDBOX_TENANTS, KIFF_GOOGLE_TEST_TENANTS): any other account is refused. Starts the account again as a new sign-up does, after an App Store or Google Play purchase: no plan, the trial not started, Coach's no-plan allowance counted again from now, no billing source, and both stores' subscriptions cleared and set aside. Nothing about a subscription set aside applies afterwards, its renewals included; a new purchase made in the app after this applies. Cancel the subscription in the store first, so it stops renewing. Accounts billed on kiff.dev or a contract are refused. Recorded in the audit log.</p>
-			<form method="post" action={ templ.SafeURL("/ops/tenants/" + t.ID + "/store-billing/reset") } class="ops-action-form">
+			<p class="dash-note">For App Review's and store test accounts only (KIFF_APPLE_SANDBOX_TENANTS, KIFF_GOOGLE_TEST_TENANTS): any other account is refused. Starts the account again as a new sign-up does, after an App Store or Google Play purchase: no plan, the trial not started, Coach's no-plan allowance counted again from now, no billing source, and both stores' subscriptions cleared and set aside. Nothing about a subscription set aside applies afterwards, its renewals included; a new purchase made in the app after this applies. Cancel the subscription in the store first, so it stops renewing. Accounts billed on kiff.dev or a contract are refused. You approve it with your passkey. Recorded in the audit log.</p>
+			if money.OperatorTenant == "" {
+				<p class="dash-note">Your own account can't be read, so nothing can be approved with your passkey. Store billing can't be reset here now.</p>
+			} else {
+			<form method="post" action={ templ.SafeURL("/ops/tenants/" + t.ID + "/money/store-billing/reset") } class="ops-action-form" data-kiff-money data-body="confirm,reason" data-api-path={ opsMoneyPath(t.ID, "store-billing/reset") } data-operator-tenant={ money.OperatorTenant }>
 				<div class="ops-action-row">
 					<div class="ops-field">
 						<label class="ops-field-label" for="reset-confirm">Type the account's id to confirm</label>
@@ -304,8 +314,12 @@ templ opsTenantActions(t apiclient.OpsTenantRow, money OpsMoneyView) {
 						<input id="reset-reason" type="text" name="reason" class="ops-reason" placeholder="e.g. App Review's account after the TestFlight Solo" required/>
 					</div>
 				</div>
+				<input type="hidden" name="body"/>
+				<input type="hidden" name="passkey"/>
 				<button type="submit" class="btn btn-secondary">Reset store billing</button>
+				<p class="dash-note ops-money-status" role="status"></p>
 			</form>
+			}
 		</div>
 	</article>
 }

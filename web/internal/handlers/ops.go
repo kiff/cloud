@@ -83,14 +83,14 @@ func (h *OpsHandler) Register(mux *http.ServeMux) {
 	// redirecting back on success.
 	mux.HandleFunc("POST /ops/tenants/{id}/suspend", h.suspend)
 	mux.HandleFunc("POST /ops/tenants/{id}/unsuspend", h.unsuspend)
-	mux.HandleFunc("POST /ops/tenants/{id}/plan", h.changePlan)
 	mux.HandleFunc("POST /ops/tenants/{id}/label", h.setLabel)
 	// Money writes: each approved with the operator's passkey in the
 	// browser (ops-passkey.js), for exactly the API request.
 	mux.HandleFunc("POST /ops/tenants/{id}/money/bonus", h.moneyWrite("bonus"))
 	mux.HandleFunc("POST /ops/tenants/{id}/money/discount", h.moneyWrite("discount"))
 	mux.HandleFunc("POST /ops/tenants/{id}/money/discount/end", h.moneyWrite("discount/end"))
-	mux.HandleFunc("POST /ops/tenants/{id}/store-billing/reset", h.resetStoreBilling)
+	mux.HandleFunc("POST /ops/tenants/{id}/money/plan", h.moneyWrite("plan"))
+	mux.HandleFunc("POST /ops/tenants/{id}/money/store-billing/reset", h.resetStoreBilling)
 	mux.HandleFunc("POST /ops/alerts/sync", h.syncAlerts)
 	mux.HandleFunc("POST /ops/alerts/{id}/ack", h.ackAlert)
 	mux.HandleFunc("POST /ops/alerts/{id}/resolve", h.resolveAlert)

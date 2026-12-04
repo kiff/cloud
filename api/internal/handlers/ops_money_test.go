@@ -14,6 +14,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -45,6 +46,19 @@ func newOpsKey(t *testing.T) *opsKey {
 		t.Fatal(err)
 	}
 	return o
+}
+
+// moneyOps is one money operator shared by the tests that post a money write
+// (a plan change, a store billing reset): pass its option to the handler,
+// and post with its post.
+var moneyOps struct {
+	once sync.Once
+	key  *opsKey
+}
+
+func testMoneyOps(t *testing.T) *opsKey {
+	moneyOps.once.Do(func() { moneyOps.key = newOpsKey(t) })
+	return moneyOps.key
 }
 
 // option is the money gate for this operator.
