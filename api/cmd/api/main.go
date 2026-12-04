@@ -1891,6 +1891,10 @@ func newRouter(deps routerDeps) http.Handler {
 		}
 		if available := purchaseAvailability(deps); available != nil {
 			meOpts = append(meOpts, handlers.WithMePurchases(available))
+			if deps.pool != nil {
+				// The captures the owner must see (card exceptions), as codes and facts for tafs cloud's Needs you.
+				meOpts = append(meOpts, handlers.WithMeCardExceptions((&purchase.Store{Pool: deps.pool}).OpenExceptions))
+			}
 		}
 		handlers.NewMeHandler(deps.tenantStore, meOpts...).Register(authed)
 		handlers.NewBillingPortalHandler(deps.tenantStore, deps.stripePortalClient, deps.appBaseURL, deps.logger).Register(authed)

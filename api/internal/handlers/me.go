@@ -33,6 +33,8 @@ type MeHandler struct {
 	governance GovernanceReader
 	devices    auth.DeviceStore
 	purchases  PurchaseAvailability
+	// cardExceptions reads the account's open card exceptions; nil lists none.
+	cardExceptions CardExceptions
 }
 
 // GovernanceReader reads an account's governance policy (membership.Store
@@ -56,6 +58,16 @@ func WithMeGovernance(g GovernanceReader) MeOption {
 // buy, in KIFF's words for why not, for the apps to draw as sent.
 func WithMePurchases(available PurchaseAvailability) MeOption {
 	return func(h *MeHandler) { h.purchases = available }
+}
+
+// CardExceptions reads an account's open card exceptions (purchase.Store's
+// OpenExceptions).
+type CardExceptions func(ctx context.Context, tenant string) ([]purchase.CardException, error)
+
+// WithMeCardExceptions has /v1/me's purchases list the account's open card
+// exceptions, as codes and facts, for tafs cloud to word as Needs you.
+func WithMeCardExceptions(read CardExceptions) MeOption {
+	return func(h *MeHandler) { h.cardExceptions = read }
 }
 
 func WithMeDevices(d auth.DeviceStore) MeOption {
@@ -298,6 +310,11 @@ type MeResponse struct {
 type MePurchases struct {
 	Available bool   `json:"available"`
 	Words     string `json:"words,omitempty"`
+	// Exceptions are the captures the owner must see that no purchase's
+	// outcome shows, each pausing buying until the owner resumes it: codes
+	// and facts, never words (purchase.CardException). [] when there are
+	// none; absent when they couldn't be read, which is never "none".
+	Exceptions *[]purchase.CardException `json:"exceptions,omitempty"`
 }
 
 func (h *MeHandler) get(w http.ResponseWriter, r *http.Request) {
@@ -377,7 +394,13 @@ func (h *MeHandler) purchasesOf(r *http.Request, tenant string) *MePurchases {
 	if err != nil {
 		a = purchase.Availability{Why: purchase.WhyOff}
 	}
-	return &MePurchases{Available: a.Available, Words: purchase.AvailabilityWords(a, r.Header.Get("Accept-Language"))}
+	out := &MePurchases{Available: a.Available, Words: purchase.AvailabilityWords(a, r.Header.Get("Accept-Language"))}
+	if h.cardExceptions != nil {
+		if x, err := h.cardExceptions(r.Context(), tenant); err == nil {
+			out.Exceptions = &x
+		}
+	}
+	return out
 }
 
 // accountName is the account's name for people. When the account

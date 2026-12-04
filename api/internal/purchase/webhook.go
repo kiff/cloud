@@ -425,6 +425,13 @@ type stripeTransaction struct {
 			Amount        int64   `json:"amount"`
 			Card          string  `json:"card"`
 			Authorization *string `json:"authorization"`
+			// The card's currency, and what the shop charged in its own (its FX).
+			Currency         string `json:"currency"`
+			MerchantAmount   int64  `json:"merchant_amount"`
+			MerchantCurrency string `json:"merchant_currency"`
+			MerchantData     struct {
+				Name string `json:"name"`
+			} `json:"merchant_data"`
 		} `json:"object"`
 	} `json:"data"`
 }
@@ -454,9 +461,12 @@ func (h *Webhook) transaction(w http.ResponseWriter, r *http.Request, body []byt
 	if o.Authorization != nil {
 		auth = *o.Authorization
 	}
-	settled, err := h.Store.RecordMoney(r.Context(), MoneyEvent{EventID: ev.ID, Account: ev.Account, Card: o.Card, Kind: kind, Authorization: auth, Amount: o.Amount})
+	settled, err := h.Store.RecordMoney(r.Context(), MoneyEvent{EventID: ev.ID, Account: ev.Account, Card: o.Card, Kind: kind, Authorization: auth, Amount: o.Amount,
+		Currency: o.Currency, MerchantAmount: o.MerchantAmount, MerchantCurrency: o.MerchantCurrency, MerchantName: o.MerchantData.Name})
 	switch {
 	case errors.Is(err, ErrCardNoCase):
+		// A capture on a known account is a card exception too: kept for the owner, and the account's buying by card
+		// is paused (RecordMoney).
 		if h.Logger != nil {
 			h.Logger.WarnContext(r.Context(), "purchase: money moved on a card no case issued", slog.String("transaction", o.ID), slog.String("kind", kind))
 		}
