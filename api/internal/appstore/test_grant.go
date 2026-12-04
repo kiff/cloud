@@ -93,7 +93,7 @@ func (p *Processor) WithTestGrants(grants TestGrants, alerts operatoralerts.Stor
 func (p *Processor) testSolo(ctx context.Context, res billing.Result, t tenant.Tenant, kind string, txn Transaction) (billing.Result, error) {
 	refuse := func(why string) (billing.Result, error) {
 		p.logger.WarnContext(ctx, "appstore: test purchase refused on an account that takes only real ones",
-			slog.String("tenant", t.ID), slog.String("transaction", txn.TransactionID), slog.String("type", kind), slog.String("why", why))
+			slog.String("tenant", t.ID), transactionRef(txn.TransactionID), slog.String("type", kind), slog.String("why", why))
 		return res, ErrSandbox
 	}
 	if had, ok, err := p.testGrants.Of(ctx, t.ID); err != nil {

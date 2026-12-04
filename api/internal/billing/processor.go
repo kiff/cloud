@@ -902,7 +902,9 @@ func (p *Processor) tierTakenBack(ctx context.Context, e Event, res Result, cust
 }
 
 // packRefunded takes back the tasks or credits of a pack whose payment was refunded
-// in full. A partial refund leaves the pack: support decides.
+// in full. A partial refund takes back its share of a pack of credits, also
+// when it comes before the pack is recorded (the share is kept and taken at
+// the grant); a pack of tasks is kept: support decides.
 func (p *Processor) packRefunded(ctx context.Context, e Event, res Result) (Result, error) {
 	obj := e.Data.Object
 	if p.packs == nil || obj.PaymentIntent == "" {
@@ -926,6 +928,15 @@ func (p *Processor) packRefunded(ctx context.Context, e Event, res Result) (Resu
 					slog.Int64("paid_cents", obj.Amount), slog.Int64("taken_back", c.TakenBack), slog.Int64("credits_left", c.CreditsLeft))
 				return res, nil
 			}
+			// No pack of credits has the payment yet: the ledger keeps the
+			// refund, and the pack is recorded with its share taken back. A
+			// payment that is a pack of tasks', or a plan's, never arrives as
+			// a pack of credits, so the kept share changes nothing for it.
+			res.Action = "pack partly refunded before its payment; kept"
+			p.logger.InfoContext(ctx, "billing: a partial refund of a payment no pack of credits has yet; its share is kept for a grant",
+				slog.String("event", e.ID), slog.String("payment", obj.PaymentIntent),
+				slog.Int64("refunded_cents", obj.AmountRefunded), slog.Int64("paid_cents", obj.Amount))
+			return res, nil
 		}
 		p.logger.InfoContext(ctx, "billing: partial refund; any pack is kept", slog.String("event", e.ID), slog.String("payment", obj.PaymentIntent))
 		res.Ignored = true

@@ -33,6 +33,18 @@ CREATE TABLE IF NOT EXISTS cloud_meta.task_pack_takebacks (
     PRIMARY KEY (source, source_txn)
 );
 
+-- A partial refund of a pack of credits that came before the pack was
+-- recorded: the most refunded so far out of paid, as Stripe counts it. Its
+-- share is taken back when the pack is recorded, and the row removed.
+CREATE TABLE IF NOT EXISTS cloud_meta.credit_pack_share_takebacks (
+    source     TEXT        NOT NULL CHECK (source IN ('stripe', 'apple', 'google', 'kiff')),
+    source_txn TEXT        NOT NULL,
+    refunded   BIGINT      NOT NULL CHECK (refunded > 0),
+    paid       BIGINT      NOT NULL CHECK (paid > 0),
+    taken_at   TIMESTAMPTZ NOT NULL,
+    PRIMARY KEY (source, source_txn)
+);
+
 -- Google Play's packs (source 'google'), on a database made before them:
 -- each source check is widened once, in place.
 DO $$
