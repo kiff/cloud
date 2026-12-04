@@ -193,6 +193,10 @@ func (s *Stripe) ChangeTierAtPeriodEnd(ctx context.Context, c TierChange, schedu
 		"phases[0][proration_behavior]":    {"none"},
 		"phases[1][iterations]":            {"1"},
 		"phases[1][proration_behavior]":    {"none"},
+		// VAT as every checkout has it (automatic_tax), set on both phases
+		// rather than left to what a phase inherits.
+		"phases[0][automatic_tax][enabled]": {"true"},
+		"phases[1][automatic_tax][enabled]": {"true"},
 	}
 	// Both phases keep the subscription's discounts (an account's rate):
 	// setting phases without them would drop them. An existing discount is

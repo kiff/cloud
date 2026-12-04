@@ -120,7 +120,8 @@ func TestChangeTierAtPeriodEnd(t *testing.T) {
 		"phases[0][start_date]": "1764547200", "phases[0][end_date]": itoa(end), "phases[0][proration_behavior]": "none",
 		"phases[0][items][0][price]": "price_solo", "phases[0][items][1][price]": "price_meter",
 		"phases[1][items][0][price]": "price_plus", "phases[1][items][1][price]": "price_meter",
-		"phases[1][iterations]": "1",
+		"phases[1][iterations]":             "1",
+		"phases[0][automatic_tax][enabled]": "true", "phases[1][automatic_tax][enabled]": "true",
 	}
 	if key != "kiff-tier-abc-phases" {
 		t.Fatalf("phases key %q", key)

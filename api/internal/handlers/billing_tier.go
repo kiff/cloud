@@ -387,7 +387,13 @@ func (h *BillingTierHandler) preview(w http.ResponseWriter, r *http.Request) {
 		body.Change = "now"
 		body.PricedAt = &at
 		cur := strings.ToLower(p.Currency)
-		exp, _ := currency.Exponent(cur)
+		exp, known := currency.Exponent(cur)
+		if !known {
+			// An amount KIFF can't write is never shown as another.
+			h.logger.ErrorContext(r.Context(), "billing: tier change preview in a currency KIFF can't write", slog.String("tenant", ask.tenantID), slog.String("currency", cur))
+			refuse(w, http.StatusBadGateway, "could not price the change", "")
+			return
+		}
 		say := words.OfferingWordsFor(r.Header.Get("Accept-Language"))
 		body.Charge = &tierCharge{Amount: p.AmountDue, Currency: cur, Text: cardwords.Money(p.AmountDue, cur, exp, words.Of(words.Lang(say.Tag)))}
 	default:

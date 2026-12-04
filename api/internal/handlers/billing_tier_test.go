@@ -25,6 +25,8 @@ type fakeTiers struct {
 	schedule billing.Schedule
 	declined bool
 	pending  bool
+	// currency is the preview's; "": EUR.
+	currency string
 	calls    []string
 	changes  []billing.TierChange
 	bare     []string
@@ -95,7 +97,11 @@ func (f *fakeTiers) KeepTier(_ context.Context, sc billing.Schedule, key string)
 func (f *fakeTiers) PreviewTierNow(_ context.Context, c billing.TierChange) (billing.TierPreview, error) {
 	f.calls = append(f.calls, "preview")
 	f.changes = append(f.changes, c)
-	return billing.TierPreview{AmountDue: 1500, Currency: "EUR"}, nil
+	cur := f.currency
+	if cur == "" {
+		cur = "EUR"
+	}
+	return billing.TierPreview{AmountDue: 1500, Currency: cur}, nil
 }
 
 // stripes reports whether Stripe was asked anything.
@@ -407,6 +413,12 @@ func TestBillingTierPreview(t *testing.T) {
 	}
 	if len(f.changes) != 1 || f.changes[0].PriceID != "price_plus" || f.changes[0].Key != "" {
 		t.Fatalf("preview asked: %+v", f.changes)
+	}
+	// A currency KIFF can't write: no sheet, never an amount written as another.
+	f = &fakeTiers{sub: subscriptionAt("price_solo"), currency: "XTS"}
+	w.stripe = f
+	if code, out := w.do(t, http.MethodGet, "plan=solo_plus", nil); code != http.StatusBadGateway || out["charge"] != nil {
+		t.Fatalf("unknown currency: %d %v", code, out)
 	}
 	f = &fakeTiers{sub: subscriptionAt("price_max")}
 	w.stripe = f
