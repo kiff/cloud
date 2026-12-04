@@ -58,6 +58,20 @@ func TestOps_PlanAndStoreResetNeedAPasskey(t *testing.T) {
 		t.Fatalf("a refused write evicted the cache: %v", calls)
 	}
 
+	// Approved, but with no reason (or only spaces): 400, and nothing changes.
+	for _, body := range []string{`{"plan":"team"}`, `{"plan":"team","reason":"   "}`} {
+		if rec := k.post(t, mux, plan, body); rec.Code != http.StatusBadRequest {
+			t.Errorf("plan %s: got %d %s, want 400", body, rec.Code, rec.Body.String())
+		}
+	}
+	got, _ = tenants.Get(ctx, id)
+	if p, _ := got.Metadata[tenant.MetadataKeyPlan].(string); p != "solo" {
+		t.Fatalf("a plan change with no reason set the plan to %q", p)
+	}
+	if entries, _ := audit.List(ctx, id, 10); len(entries) != 0 {
+		t.Fatalf("a plan change with no reason was audited: %+v", entries)
+	}
+
 	// An operator without the money role: the routes aren't there for them.
 	mux, tenants, audit, _, id = opsControlFixture(t)
 	for _, p := range []string{"/v1/ops/tenants/" + id + "/plan", "/v1/ops/tenants/" + id + "/store-billing/reset"} {
