@@ -381,7 +381,7 @@ func (h *Handler) prepare(ctx, probeCtx context.Context, c caller, req *createRe
 	return Connection{Name: req.Name, Title: title, Description: desc, URL: u.String(), UpstreamTool: req.Tool,
 		AmountArg: req.AmountArg, AmountUnit: strings.TrimSpace(req.AmountUnit), AmountScale: scale, AmountFormat: req.AmountFormat,
 		IdempotencyArg: req.IdempotencyArg, ResourceArg: req.ResourceArg, AmountPath: req.AmountPath, ResourcePath: req.ResourcePath, FixedArgs: req.FixedArgs, InputSchema: schema, ReadOnly: req.ReadOnly, Mode: mode, Audience: audience, OutcomeContract: req.OutcomeContract, OutcomeLookupTool: req.OutcomeLookupTool,
-		UnitLookup: req.UnitLookup, AmountLookup: req.AmountLookup, CreatedBy: createdBy(c.me), Control: req.Control, VendorTool: oneLine(req.VendorTool, 100), App: h.relayApp(u.String(), req.App), DestructiveHint: req.DestructiveHint && h.onRelay(u.String()), VendorPins: pins}, 0, ""
+		UnitLookup: req.UnitLookup, AmountLookup: req.AmountLookup, CreatedBy: createdBy(c.me), Control: req.Control, VendorTool: h.relayVendorTool(u.String(), req.VendorTool), App: h.relayApp(u.String(), req.App), DestructiveHint: req.DestructiveHint && h.onRelay(u.String()), VendorPins: pins}, 0, ""
 }
 
 // discoveredTool is a remote tool as the connect form offers it: the
@@ -885,9 +885,20 @@ func (h *Handler) relayApp(url, app string) string {
 	return ""
 }
 
+// relayVendorTool is the tool's own name at its vendor, as one line, kept
+// only for a tool on a vendor relay's host: elsewhere the name KIFF calls and
+// a vendor name would be two free-text values, and a tool could call
+// fetch_url while named list_orders, so none is kept.
+func (h *Handler) relayVendorTool(url, name string) string {
+	if h.onRelay(url) {
+		return oneLine(name, 100)
+	}
+	return ""
+}
+
 // onRelay says whether a tool's URL is on a vendor relay's host: only a
 // relay's tool is kept with what the relay says of it (its app, the
-// vendor's destructive_hint).
+// vendor's destructive_hint, the vendor's tool name).
 func (h *Handler) onRelay(url string) bool {
 	for _, relay := range h.RelayURLs {
 		if sameHost(relay, url) {

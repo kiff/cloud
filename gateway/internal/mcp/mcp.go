@@ -105,6 +105,9 @@ type Tool struct {
 	// Annotations say what a call does. Claude runs a read-only tool
 	// without asking and asks before every call to a destructive one.
 	Annotations *ToolAnnotations `json:"annotations,omitempty"`
+	// Meta is the protocol's _meta: what KIFF says of the tool, under
+	// dev.kiff/, from its own record.
+	Meta map[string]any `json:"_meta,omitempty"`
 }
 
 // ToolAnnotations are a tool's behavior hints. Both are always sent.
