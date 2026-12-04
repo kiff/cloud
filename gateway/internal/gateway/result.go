@@ -2,8 +2,11 @@ package gateway
 
 import (
 	"bytes"
+	"encoding/base64"
 	"encoding/json"
 	"io"
+	"net/http"
+	"regexp"
 	"strings"
 	"time"
 
@@ -566,21 +569,37 @@ func toolOutcome(toolError string) string {
 // whole, and a copy that can't be written again is the placeholder alone,
 // never the tool's raw bytes. replaced says the kept copy differs from the
 // answer, so the answer's own content goes to the agent once
-// (withContentOf). A result that isn't a JSON object, or has no content, is
-// kept as it came: it holds no block.
+// (withContentOf). Its structuredContent keeps its keys, with media
+// replaced where it stands (keptStructured). A result that isn't a JSON
+// object, or has neither, is kept as it came: it holds no block.
 func keptWithoutMedia(raw json.RawMessage) (kept json.RawMessage, replaced bool) {
 	var m map[string]json.RawMessage
 	if json.Unmarshal(raw, &m) != nil || m == nil {
 		return raw, false
 	}
-	content, ok := m["content"]
-	if !ok || string(content) == "null" {
+	content, hasContent := m["content"]
+	hasContent = hasContent && string(content) != "null"
+	structured, hasStructured := m["structuredContent"]
+	hasStructured = hasStructured && string(structured) != "null"
+	if !hasContent && !hasStructured {
 		return raw, false
 	}
 	if !uniqueKeys(raw) {
 		// A key written twice is read as its last; the bytes kept would
 		// still hold the first. Only the re-encoded copy is kept.
 		replaced = true
+	}
+	if hasStructured {
+		if sc, changed := keptStructured(structured); changed {
+			m["structuredContent"] = sc
+			replaced = true
+		}
+	}
+	if !hasContent {
+		if !replaced {
+			return raw, false
+		}
+		return reencoded(m), true
 	}
 	var blocks []json.RawMessage
 	if json.Unmarshal(content, &blocks) != nil {
@@ -602,6 +621,169 @@ func keptWithoutMedia(raw json.RawMessage) (kept json.RawMessage, replaced bool)
 	}
 	m["content"] = b
 	return reencoded(m), true
+}
+
+// keptStructured is a result's structuredContent as KIFF keeps it. Its
+// shape is the tool's own (its output schema), so its keys are kept, data
+// included: a list's {"object":"list","data":[…]} is an answer, and KIFF's
+// own reads (an amount, a unit, a verify, a refusal's outcome) read it.
+// What MCP calls media is replaced where it stands by mediaNotKept: an
+// object with a blob key, an object whose type is image or audio, and a
+// data: URL. It's read in one pass first (plainShape): one that isn't
+// JSON, nests deeper than maxBlockDepth, or names a key twice is replaced
+// whole, so what's kept never reads two ways. changed says the kept copy
+// differs.
+func keptStructured(raw json.RawMessage) (kept json.RawMessage, changed bool) {
+	if !plainShape(raw) {
+		return notKeptStructured(), true
+	}
+	d := json.NewDecoder(bytes.NewReader(raw))
+	d.UseNumber()
+	var v any
+	if d.Decode(&v) != nil {
+		return notKeptStructured(), true
+	}
+	v, changed = withoutMedia(v)
+	if !changed {
+		return raw, false
+	}
+	b, err := json.Marshal(v)
+	if err != nil {
+		return notKeptStructured(), true
+	}
+	return b, true
+}
+
+// withoutMedia is v with each media shape in it replaced by mediaNotKept
+// (keptStructured): an object with a blob, or that says it's media
+// (isMedia), and a data: URL. plainShape bounds how deep it goes.
+func withoutMedia(v any) (any, bool) {
+	switch x := v.(type) {
+	case map[string]any:
+		if _, ok := x["blob"]; ok {
+			return mediaNotKept, true
+		}
+		if isMedia(x) {
+			return mediaNotKept, true
+		}
+		changed := false
+		for k, el := range x {
+			if out, c := withoutMedia(el); c {
+				x[k], changed = out, true
+			}
+		}
+		return x, changed
+	case []any:
+		changed := false
+		for i, el := range x {
+			if out, c := withoutMedia(el); c {
+				x[i], changed = out, true
+			}
+		}
+		return x, changed
+	case string:
+		if dataURL.MatchString(x) || base64Media(x) {
+			return mediaNotKept, true
+		}
+	}
+	return v, false
+}
+
+// isMedia says an object says it's media: its type, trimmed and in any case,
+// is image, audio or video, or a media-type key (mediaTypeKey) holds a value
+// that, the same way, starts image/, audio/ or video/. MCP's media blocks say
+// so by type; other tools' objects often by their media type alone, under a
+// key spelled their own way.
+func isMedia(x map[string]any) bool {
+	if kind, ok := x["type"].(string); ok {
+		switch strings.ToLower(strings.TrimSpace(kind)) {
+		case "image", "audio", "video":
+			return true
+		}
+	}
+	for key, val := range x {
+		mt, ok := val.(string)
+		if !ok || !mediaTypeKey(key) {
+			continue
+		}
+		mt = strings.ToLower(strings.TrimSpace(mt))
+		if strings.HasPrefix(mt, "image/") || strings.HasPrefix(mt, "audio/") || strings.HasPrefix(mt, "video/") {
+			return true
+		}
+	}
+	return false
+}
+
+// mediaTypeKey says a key names a media type in any spelling: in any case,
+// with or without _ or -, it reads mimetype, mediatype or contenttype
+// (mimeType, mime_type, media_type, Content-Type, contentType…).
+func mediaTypeKey(key string) bool {
+	k := strings.Map(func(r rune) rune {
+		if r == '_' || r == '-' {
+			return -1
+		}
+		return r
+	}, strings.ToLower(strings.TrimSpace(key)))
+	return k == "mimetype" || k == "mediatype" || k == "contenttype"
+}
+
+// base64Sniff is how many characters of a string base64Media decodes: 64
+// make 48 bytes, enough for each media signature http.DetectContentType
+// reads, but an MP4 whose ftyp box runs past them.
+// base64Reach is how far past its leading space it looks for them.
+const (
+	base64Sniff = 64
+	base64Reach = 4 * base64Sniff
+)
+
+// base64Media says a string is base64 for media: its first base64Sniff
+// base64 characters (either alphabet; spaces and line breaks skipped;
+// stopping at padding or at the first character base64 doesn't use),
+// decoded, are what http.DetectContentType reads as image/, audio/ or
+// video/. Past the leading space it reads at most base64Reach bytes, so
+// what follows them costs nothing.
+func base64Media(s string) bool {
+	s = strings.TrimLeft(s, " \t\r\n")
+	var b [base64Sniff]byte
+	n := 0
+read:
+	for i := 0; i < len(s) && i < base64Reach && n < base64Sniff; i++ {
+		c := s[i]
+		switch {
+		case c >= 'A' && c <= 'Z', c >= 'a' && c <= 'z', c >= '0' && c <= '9', c == '+', c == '/':
+		case c == '-':
+			c = '+'
+		case c == '_':
+			c = '/'
+		case c == ' ' || c == '\t' || c == '\r' || c == '\n':
+			continue
+		default:
+			break read
+		}
+		b[n] = c
+		n++
+	}
+	n -= n % 4
+	if n < 8 {
+		return false
+	}
+	raw, err := base64.RawStdEncoding.DecodeString(string(b[:n]))
+	if err != nil {
+		return false
+	}
+	ct := http.DetectContentType(raw)
+	return strings.HasPrefix(ct, "image/") || strings.HasPrefix(ct, "audio/") || strings.HasPrefix(ct, "video/")
+}
+
+// dataURL is a data: URL (RFC 2397): the scheme, an optional media type and
+// parameters, then the comma. "data: 3 rows" isn't one.
+var dataURL = regexp.MustCompile(`(?i)^\s*data:([a-z0-9!#$&^_.+-]+/[a-z0-9!#$&^_.+-]+)?(;[^,]*)?,`)
+
+// notKeptStructured stands in for a structuredContent KIFF can't read one
+// way only: an object, so a reader of the tool's fields finds none.
+func notKeptStructured() json.RawMessage {
+	text, _ := json.Marshal(mediaNotKept)
+	return json.RawMessage(`{"not_kept":` + string(text) + `}`)
 }
 
 // keptBlock says a content block is kept as it came: an object that names
@@ -640,7 +822,17 @@ const maxBlockDepth = 32
 // length whatever its shape: false when it isn't valid JSON, nests deeper
 // than maxBlockDepth, or has an object that names a key twice or has a data
 // or blob key (where MCP puts base64) at any depth.
-func plainOnce(raw json.RawMessage) bool {
+func plainOnce(raw json.RawMessage) bool { return walkOnce(raw, true) }
+
+// plainShape is plainOnce for a structuredContent, whose data and blob keys
+// are read where they stand (keptStructured): false when it isn't valid
+// JSON, nests deeper than maxBlockDepth, or has an object that names a key
+// twice.
+func plainShape(raw json.RawMessage) bool { return walkOnce(raw, false) }
+
+// walkOnce is plainOnce and plainShape: refuseMediaKeys refuses a data or
+// blob key at any depth.
+func walkOnce(raw json.RawMessage, refuseMediaKeys bool) bool {
 	type frame struct {
 		object  bool
 		wantKey bool
@@ -669,7 +861,7 @@ func plainOnce(raw json.RawMessage) bool {
 				continue
 			}
 			k, ok := t.(string)
-			if !ok || k == "data" || k == "blob" || stack[n-1].keys[k] {
+			if !ok || (refuseMediaKeys && (k == "data" || k == "blob")) || stack[n-1].keys[k] {
 				return false
 			}
 			stack[n-1].keys[k] = true
@@ -742,16 +934,25 @@ func uniqueKeys(raw json.RawMessage) bool {
 const mediaNotKept = "[The tool answered an image or other media here. KIFF doesn't keep it, so it isn't shown again: call the tool again to see it now.]"
 
 // withContentOf is an answer built from the kept copy, with the tool's own
-// content put back: the agent gets every block the tool answered, once.
+// content and structuredContent put back: the agent gets every block and
+// field the tool answered, once. A structuredContent that can't be read
+// one way only (plainShape) isn't put back: KIFF's own reads of this answer
+// (an amount, a verify) never read it two ways.
 func withContentOf(out, full json.RawMessage) json.RawMessage {
 	var m, f map[string]json.RawMessage
 	if json.Unmarshal(out, &m) != nil || m == nil || json.Unmarshal(full, &f) != nil || f == nil {
 		return out
 	}
-	if _, ok := f["content"]; !ok {
+	put := false
+	if c, ok := f["content"]; ok {
+		m["content"], put = c, true
+	}
+	if sc, ok := f["structuredContent"]; ok && plainShape(sc) {
+		m["structuredContent"], put = sc, true
+	}
+	if !put {
 		return out
 	}
-	m["content"] = f["content"]
 	b, err := json.Marshal(m)
 	if err != nil {
 		return out

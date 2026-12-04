@@ -280,3 +280,116 @@ func TestKeptWithoutMedia(t *testing.T) {
 		t.Errorf("elements that aren't blocks: %s", out)
 	}
 }
+
+// A structuredContent is the tool's own shape: its keys are kept, data
+// among them, and only MCP's media shapes are replaced where they stand. One
+// that can't be read one way only is replaced whole.
+func TestKeptStructuredKeepsItsKeysAndReplacesMediaWhereItStands(t *testing.T) {
+	// A list, as Stripe answers one, is kept byte for byte.
+	list := `{"content":[{"type":"text","text":"2 charges"}],"structuredContent":{"object":"list","data":[{"id":"ch_1","amount":1200},{"id":"ch_2","amount":800}],"has_more":false}}`
+	if out, replaced := keptWithoutMedia(json.RawMessage(list)); replaced || string(out) != list {
+		t.Fatalf("a list: %s %v", out, replaced)
+	}
+	for _, c := range []struct{ name, structured, gone, kept string }{
+		{"an image object five deep", `{"a":{"b":{"c":{"d":{"type":"image","data":"QUJD","mimeType":"image/png"}}}},"id":"x1"}`, "QUJD", `"id":"x1"`},
+		{"an audio object in a list", `{"clips":[{"type":"Audio","data":"QUJD"}],"id":"x1"}`, "QUJD", `"id":"x1"`},
+		{"a blob", `{"file":{"uri":"file:///a","blob":"QUJD"},"id":"x1"}`, "QUJD", `"id":"x1"`},
+		{"a data: URL", `{"avatar":"data:image/png;base64,QUJD","id":"x1"}`, "QUJD", `"id":"x1"`},
+		{"a data: URL with no type", `{"avatar":" DATA:;base64,QUJD","id":"x1"}`, "QUJD", `"id":"x1"`},
+		{"an SVG data: URL", `{"logo":"data:image/svg+xml,QUJD","note":"kept"}`, "QUJD", `"note":"kept"`},
+		{"media by its mimeType alone", `{"shot":{"mimeType":"image/png","data":"QUJD"},"id":"x1"}`, "QUJD", `"id":"x1"`},
+		{"media by its mime_type alone", `{"shot":{"mime_type":" Image/JPEG","data":"QUJD"},"id":"x1"}`, "QUJD", `"id":"x1"`},
+		{"a type with a trailing space", `{"shot":{"type":"image ","data":"QUJD"},"id":"x1"}`, "QUJD", `"id":"x1"`},
+		{"a video", `{"clip":{"type":"video","data":"QUJD"},"id":"x1"}`, "QUJD", `"id":"x1"`},
+		{"a video by its mimeType", `{"clip":{"mimeType":"video/mp4","data":"QUJD"},"id":"x1"}`, "QUJD", `"id":"x1"`},
+	} {
+		in := `{"content":[{"type":"text","text":"done"}],"structuredContent":` + c.structured + `}`
+		out, replaced := keptWithoutMedia(json.RawMessage(in))
+		if !replaced || strings.Contains(string(out), c.gone) || !strings.Contains(string(out), c.kept) || !strings.Contains(string(out), "doesn't keep it") {
+			t.Errorf("%s: %s %v", c.name, out, replaced)
+		}
+	}
+	// Text that only starts with the word is kept.
+	for _, s := range []string{`{"note":"data: 3 rows"}`, `{"note":"database:x,y"}`, `{"type":"imagery","data":"kept"}`, `{"mimeType":"text/plain","data":"kept"}`, `{"mime_type":"application/pdf","name":"kept"}`} {
+		in := `{"structuredContent":` + s + `}`
+		if out, replaced := keptWithoutMedia(json.RawMessage(in)); replaced || string(out) != in {
+			t.Errorf("%s: %s %v", s, out, replaced)
+		}
+	}
+	// Media by a media-type key in any spelling, and bare base64 for media
+	// (by its first 64 characters, read by http.DetectContentType).
+	png := "iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAYAAADIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+yMnKy8zN"
+	for _, c := range []struct{ name, structured, gone string }{
+		{"media_type", `{"shot":{"media_type":"image/png","data":"QUJD"},"id":"x1"}`, "QUJD"},
+		{"mediaType", `{"shot":{"mediaType":"image/png","data":"QUJD"},"id":"x1"}`, "QUJD"},
+		{"contentType", `{"shot":{"contentType":"Image/PNG","data":"QUJD"},"id":"x1"}`, "QUJD"},
+		{"content_type", `{"shot":{"content_type":"audio/mpeg","data":"QUJD"},"id":"x1"}`, "QUJD"},
+		{"Content-Type", `{"shot":{"Content-Type":" video/webm","data":"QUJD"},"id":"x1"}`, "QUJD"},
+		{"MIMETYPE", `{"shot":{"MIMETYPE":"image/gif","data":"QUJD"},"id":"x1"}`, "QUJD"},
+		{"a bare PNG", `{"shot":"` + png + `","id":"x1"}`, png[:16]},
+		{"a bare PNG after spaces", `{"shot":"  \n ` + png + `","id":"x1"}`, png[:16]},
+		{"a bare PNG with line breaks", `{"shot":"` + png[:20] + `\r\n` + png[20:] + `","id":"x1"}`, png[20:36]},
+		{"a bare PNG, URL alphabet", `{"shot":"iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAYAAADIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t_g4eLj5OXm5-jp6uvs7e7v8PHy8_T19vf4-fr7_P3-yMnKy8zN","id":"x1"}`, "iVBORw0KGgo"},
+		{"a bare JPEG", `{"shot":"/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAMjJysvMzc7P0NHS09TV1tfY2drb3N3e3+Dh4uPk5ebn6Onq6+zt7u/w8fLz9PX29/j5+vv8/f7IycrLzM3Oz9DR","id":"x1"}`, "/9j/4AAQ"},
+		{"a bare JPEG, URL alphabet", `{"shot":"_9j_4AAQSkZJRgABAQAAAQABAAD_2wBDAMjJysvMzc7P0NHS09TV1tfY2drb3N3e3-Dh4uPk5ebn6Onq6-zt7u_w8fLz9PX29_j5-vv8_f7IycrLzM3Oz9DR","id":"x1"}`, "_9j_4AAQ"},
+		{"a bare GIF in a list", `{"frames":["R0lGODlhAQABAIAAAP///wAAACH5BMjJysvMzc7P0NHS09TV1tfY2drb3N3e3+Dh4uPk5ebn6Onq6+zt7u/w8fLz9PX29/j5+vv8/f7IycrLzM3Oz9DR0tPU"],"id":"x1"}`, "R0lGODlh"},
+		{"a bare WebP", `{"shot":"UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASrIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+yMnKy8zNzs/Q","id":"x1"}`, "UklGRiQAAABXRUJQ"},
+		{"a bare WAV", `{"clip":"UklGRiQIAABXQVZFZm10IBAAAAABAAEARKzIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+yMnKy8zNzs/Q","id":"x1"}`, "UklGRiQIAABXQVZF"},
+		{"a bare MP4", `{"clip":"AAAAGGZ0eXBtcDQyAAAAAG1wNDJpc29tAAAACGZyZWXIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+yMnK","id":"x1"}`, "AAAAGGZ0eXBt"},
+	} {
+		in := `{"content":[{"type":"text","text":"done"}],"structuredContent":` + c.structured + `}`
+		out, replaced := keptWithoutMedia(json.RawMessage(in))
+		if !replaced || strings.Contains(string(out), c.gone) || !strings.Contains(string(out), `"id":"x1"`) || !strings.Contains(string(out), "doesn't keep it") {
+			t.Errorf("%s: %s %v", c.name, out, replaced)
+		}
+	}
+	// Base64 that isn't media, a word, an id or a token, is kept.
+	for _, s := range []string{
+		`{"note":"aGVsbG8gd29ybGQsIHRoaXMgaXMgYSBwbGFpbiBub3Rl"}`,
+		`{"file":"JVBERi0xLjcKJeLjz9MKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyA+Pg=="}`,
+		`{"claims":"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2lnbmF0dXJl"}`,
+		`{"id":"ch_3NabcdEFGHijklMNOPqrstUV","note":"Thisisanordinarysentencewithoutanyspaces"}`,
+		`{"contentTypes":"image/png","media":"kept"}`,
+	} {
+		in := `{"structuredContent":` + s + `}`
+		if out, replaced := keptWithoutMedia(json.RawMessage(in)); replaced || string(out) != in {
+			t.Errorf("%s: %s %v", s, out, replaced)
+		}
+	}
+	// One read two ways, or too deep, is replaced whole: nothing in it is
+	// read, so an amount in it can't be checked.
+	deep := strings.Repeat(`{"a":`, maxBlockDepth+1) + `1` + strings.Repeat(`}`, maxBlockDepth+1)
+	for _, s := range []string{`{"amount":1,"amount":99999}`, `{"data":{"amount":1,"amount":99999}}`, deep} {
+		in := `{"content":[{"type":"text","text":"ok"}],"structuredContent":` + s + `}`
+		out, replaced := keptWithoutMedia(json.RawMessage(in))
+		if !replaced || strings.Contains(string(out), "99999") || !strings.Contains(string(out), `"not_kept"`) {
+			t.Errorf("%.40s: %s %v", s, out, replaced)
+			continue
+		}
+		if _, why := amountIn(out, "amount"); why == "" {
+			t.Errorf("%.40s: an amount was read from the placeholder", s)
+		}
+		// The answer handed on doesn't put it back either.
+		if got := withContentOf(out, json.RawMessage(in)); strings.Contains(string(got), "99999") {
+			t.Errorf("%.40s: put back: %s", s, got)
+		}
+	}
+	// A row answered again from what was kept still reads its amount, and
+	// the call that recorded it hands the agent the media once.
+	full := json.RawMessage(`{"content":[{"type":"image","data":"QUJD","mimeType":"image/png"}],"structuredContent":{"object":"charge","data":{"amount":1200,"receipt":{"type":"image","data":"RUZH"}}}}`)
+	kept, replaced := keptWithoutMedia(full)
+	if !replaced || strings.Contains(string(kept), "QUJD") || strings.Contains(string(kept), "RUZH") {
+		t.Fatalf("kept: %s", kept)
+	}
+	if n, why := amountIn(kept, "data.amount"); why != "" || n != 1200 {
+		t.Errorf("the kept copy's amount: %d %q", n, why)
+	}
+	if got := withContentOf(withCall(kept, Call{State: "forwarded"}), full); !strings.Contains(string(got), "QUJD") || !strings.Contains(string(got), "RUZH") || !strings.Contains(string(got), MetaKey) {
+		t.Errorf("the answer: %s", got)
+	}
+	// A no-effect outcome beside an image is still kept, and still read.
+	outcome := json.RawMessage(`{"isError":true,"content":[{"type":"text","text":"refused"}],"structuredContent":{"kiff_outcome":{"operation_id":"op1","effect":"none","terminal":true,"reason_code":"final"},"shot":{"type":"image","data":"QUJD"}}}`)
+	if kept, _ := keptWithoutMedia(outcome); !strings.Contains(string(kept), `"reason_code":"final"`) || strings.Contains(string(kept), "QUJD") {
+		t.Errorf("the outcome: %s", kept)
+	}
+}
