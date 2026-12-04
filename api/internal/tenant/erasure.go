@@ -136,6 +136,7 @@ var cloudMetaNotPerTenant = map[string]string{
 	"oauth_requests":                 "pending sign-in requests, expire in 10 minutes; no account is known until consent",
 	"signed_requests":                "sha256 replay ids of a phone's signed setup calls, pruned 10 minutes after use; no tenant column, nothing readable",
 	"task_pack_takebacks":            "store payment ids refunded or disputed before their pack was recorded; no tenant column, removed when the pack is recorded or after 30 days",
+	"credit_pack_share_takebacks":    "store payment ids partly refunded before their pack of credits was recorded, with the amounts; no tenant column, removed when the pack is recorded or after 30 days",
 	"schemas_applied":                "the hash of each store's schema last applied at boot (pgschema); no tenant or personal data",
 	"switches":                       "the kill switches, platform-wide (switches); an operator's subject on the last change, no tenant data",
 	"pairing_refusals":               "sha256 of a pairing QR's nonce, the refused computer key's sha256 and a refusal code, kept until the QR's exp (at most 5 minutes) and swept a day later; no tenant column, no person, no key",
