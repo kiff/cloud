@@ -36,7 +36,6 @@ import (
 	"net/url"
 	"os"
 	"os/exec"
-	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -175,30 +174,15 @@ func (cli) RoundTrip(req *http.Request) (*http.Response, error) {
 	}, nil
 }
 
-// must stops the check at step on err, naming Stripe's code and status only.
+// must stops the check at step on err, naming Stripe's status, code and
+// message, with no Stripe id, request path or email address (refusal).
 func must(t *testing.T, step string, err error) {
 	t.Helper()
 	if err == nil {
 		return
 	}
-	var se *StripeError
-	if errors.As(err, &se) {
-		t.Fatalf("%s: Stripe refused it (status %d, code %q)", step, se.Status, se.Code)
-	}
-	t.Fatalf("%s: %v", step, redacted(err))
+	t.Fatal(refusal(step, err))
 }
-
-// redacted is err's text without Stripe ids or request paths, so a
-// transport error can't print one.
-func redacted(err error) string {
-	s := stripeURL.ReplaceAllString(err.Error(), "(a Stripe request)")
-	return stripeID.ReplaceAllString(s, "${1}_…")
-}
-
-var (
-	stripeURL = regexp.MustCompile(`(?:https://api\.stripe\.com)?/v1/[^\s"]*`)
-	stripeID  = regexp.MustCompile(`\b([a-z]{2,8})_[A-Za-z0-9]{8,}`)
-)
 
 // world is one check's own Stripe objects.
 type world struct {
