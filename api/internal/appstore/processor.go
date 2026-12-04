@@ -144,6 +144,12 @@ type Store struct {
 	// extra time moves past now), so a period the app sends before it starts
 	// is held back only where the store says when it starts.
 	PeriodStarts bool
+	// RenewalsOwnTransactions says each renewal is a transaction of its own,
+	// with the period it paid for, as Apple's transactionId is: a refund then
+	// names the period it refunds, and ends the plan only if that period is
+	// the latest recorded. Play's purchase token is the whole subscription,
+	// and its revocation ends it, whatever expiry it carries.
+	RenewalsOwnTransactions bool
 }
 
 // ResetSuffix makes a store's subscription key into the key that keeps the
@@ -232,7 +238,7 @@ func AppStore(catalog packs.Catalog) Store {
 	return Store{Name: "apple", Billing: tenant.BillingApple, PackSource: packs.SourceApple,
 		MetaSubscription: MetaOriginalTransaction, MetaExpiresAt: MetaExpiresAt,
 		SoloProduct: catalog.Solo.AppleProduct, PackProduct: catalog.ByAppleProduct, TierProduct: catalog.TierByAppleProduct,
-		PeriodStarts: true}
+		PeriodStarts: true, RenewalsOwnTransactions: true}
 }
 
 // WithTiers sells Solo's heavier tiers while on says the solo_tiers switch
@@ -644,6 +650,20 @@ func (p *Processor) solo(ctx context.Context, res billing.Result, t tenant.Tenan
 			// Not the subscription that bills this account: nothing to end.
 			res.Ignored = true
 			return res, nil
+		}
+		if takeBack && kind != Revoke && p.store.RenewalsOwnTransactions && !txn.Expires().IsZero() {
+			if last, ok := metaTime(t, p.store.MetaExpiresAt); ok && last.After(txn.Expires()) {
+				// A refund of an older renewal: the period it paid for ended
+				// before the latest one recorded, which another renewal paid
+				// for. Only that money comes back; the plan stays as the later
+				// period says. A refund of the latest period still ends it, and
+				// so does Apple's REVOKE, which takes the whole entitlement.
+				p.logger.InfoContext(ctx, "appstore: a refund of an older renewal; the later period stands",
+					slog.String("store", p.store.Name), slog.String("tenant", t.ID), slog.String("type", kind),
+					slog.Time("refunded_until", txn.Expires()), slog.Time("period_until", last))
+				res.Ignored = true
+				return res, nil
+			}
 		}
 		if !takeBack {
 			if last, ok := metaTime(t, p.store.MetaExpiresAt); ok && last.After(txn.Expires()) {
