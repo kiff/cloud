@@ -101,11 +101,13 @@ func TestTafsPrivacy(t *testing.T) {
 // /tafs/terms: tafs's terms, which restate KIFF's and defer to them.
 func TestTafsTerms(t *testing.T) {
 	t.Parallel()
-	body := tafsLegalPage(t, TafsTerms(), "/tafs/terms", "Last updated:</strong> 3 December 2026.")
+	body := tafsLegalPage(t, TafsTerms(), "/tafs/terms", "Last updated:</strong> 5 December 2026.")
 	for _, s := range []string{
 		"KIFF's Terms apply to anything this page doesn't cover.", `href="/terms"`, `href="/acceptable-use"`,
 		`id="control"`, `id="fees"`, `id="liability"`, `id="governing-law"`, "€12.45", "€11.70", "Harju County Court",
 		`href="/tafs/privacy"`, "legal@kiff.dev",
+		"On kiff.dev, a change between Solo, Solo Plus and Solo Max is made in place.",
+		"Moving down takes effect at the next renewal, and nothing is charged for it before then.",
 	} {
 		if !strings.Contains(body, s) {
 			t.Errorf("missing %q", s)
