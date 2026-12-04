@@ -5,10 +5,19 @@
 // keeps an account's rate (a), a rate ended or set while the downgrade waits
 // stays ended or set (b), and the new tier's invoice carries VAT (c).
 //
-// They run only with the stripetest build tag and a test-mode key in
-// STRIPE_TEST_KEY; a live key is refused before anything is sent:
+// They run only with the stripetest build tag, one of two ways:
 //
-//	STRIPE_TEST_KEY=rk_test_… go test -tags stripetest -run TestStripeTestMode -v ./internal/billing/
+//   - through the Stripe CLI, signed in to a test-mode account by whoever
+//     holds it: each request is sent as `stripe get|post|delete`, never with
+//     --live, so the key stays in the CLI's own store and this process never
+//     has one:
+//
+//     STRIPE_TEST_VIA=cli go test -tags stripetest -run TestStripeTestMode -v ./internal/billing/
+//
+//   - with a test-mode key in STRIPE_TEST_KEY; a live key is refused before
+//     anything is sent.
+//
+// Either way, an answer that says livemode: true stops the run.
 //
 // Each check makes its own test clock, customer, products and prices, tagged
 // with the run's id, and removes them at the end (deleting the clock removes
@@ -18,13 +27,20 @@
 package billing
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"net/url"
 	"os"
+	"os/exec"
+	"regexp"
+	"sort"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -35,14 +51,125 @@ const metaTestRun = "kiff_stripetest"
 // sending anything.
 func testMode(t *testing.T) *Stripe {
 	t.Helper()
+	if os.Getenv("STRIPE_TEST_VIA") == "cli" {
+		if _, err := exec.LookPath("stripe"); err != nil {
+			t.Fatal("STRIPE_TEST_VIA=cli, but there's no stripe CLI on PATH")
+		}
+		// The client's key is a placeholder: the CLI sends its own.
+		return NewStripe("sk_test_held_by_the_cli", WithHTTPClient(&http.Client{Timeout: 3 * time.Minute, Transport: testModeOnly{cli{}}}))
+	}
 	key := strings.TrimSpace(os.Getenv("STRIPE_TEST_KEY"))
 	if key == "" {
-		t.Skip("no STRIPE_TEST_KEY")
+		t.Skip("neither STRIPE_TEST_VIA=cli nor STRIPE_TEST_KEY")
 	}
 	if !strings.HasPrefix(key, "sk_test_") && !strings.HasPrefix(key, "rk_test_") {
 		t.Fatal("STRIPE_TEST_KEY isn't a test-mode key: nothing was sent")
 	}
-	return NewStripe(key, WithHTTPClient(&http.Client{Timeout: 60 * time.Second}))
+	return NewStripe(key, WithHTTPClient(&http.Client{Timeout: 60 * time.Second, Transport: testModeOnly{http.DefaultTransport}}))
+}
+
+// liveSeen is set by the first answer that says livemode: true; every
+// request after it is refused before it's sent.
+var liveSeen atomic.Bool
+
+// testModeOnly refuses to send once an answer said livemode: true, and
+// turns such an answer into an error.
+type testModeOnly struct{ next http.RoundTripper }
+
+func (m testModeOnly) RoundTrip(req *http.Request) (*http.Response, error) {
+	if liveSeen.Load() {
+		return nil, errors.New("an earlier answer was live mode: nothing more is sent")
+	}
+	resp, err := m.next.RoundTrip(req)
+	if err != nil {
+		return nil, err
+	}
+	body, err := io.ReadAll(resp.Body)
+	_ = resp.Body.Close()
+	if err != nil {
+		return nil, err
+	}
+	if bytes.Contains(body, []byte(`"livemode": true`)) || bytes.Contains(body, []byte(`"livemode":true`)) {
+		liveSeen.Store(true)
+		return nil, errors.New("Stripe answered in live mode: the run stops")
+	}
+	resp.Body = io.NopCloser(bytes.NewReader(body))
+	return resp, nil
+}
+
+// cli sends a request through the Stripe CLI as it's signed in: the same
+// method, path, form and idempotency key, never --live. Its answer comes
+// back as Stripe's: 200 with the object, or the error with a status from
+// its type.
+type cli struct{}
+
+func (cli) RoundTrip(req *http.Request) (*http.Response, error) {
+	var form url.Values
+	switch req.Method {
+	case http.MethodGet, http.MethodDelete:
+		form = req.URL.Query()
+	case http.MethodPost:
+		b, err := io.ReadAll(req.Body)
+		if err != nil {
+			return nil, err
+		}
+		if form, err = url.ParseQuery(string(b)); err != nil {
+			return nil, err
+		}
+	default:
+		return nil, errors.New("the CLI route sends GET, POST and DELETE only")
+	}
+	args := []string{strings.ToLower(req.Method), req.URL.Path}
+	if req.Method == http.MethodDelete {
+		args = append(args, "--confirm")
+	}
+	if k := req.Header.Get("Idempotency-Key"); k != "" {
+		args = append(args, "--idempotency", k)
+	}
+	keys := make([]string, 0, len(form))
+	for k := range form {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	for _, k := range keys {
+		for _, v := range form[k] {
+			args = append(args, "-d", k+"="+v)
+		}
+	}
+	cmd := exec.CommandContext(req.Context(), "stripe", args...)
+	var out, stderr bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &out, &stderr
+	runErr := cmd.Run()
+	// The CLI prints Stripe's JSON answer, an error's included.
+	var probe struct {
+		Error *struct {
+			Type string `json:"type"`
+			Code string `json:"code"`
+		} `json:"error"`
+	}
+	if json.Unmarshal(out.Bytes(), &probe) != nil {
+		if runErr != nil {
+			return nil, errors.New("the stripe CLI failed without an answer: is it signed in to the test account?")
+		}
+		return nil, errors.New("the stripe CLI answered with something other than JSON")
+	}
+	status := http.StatusOK
+	if probe.Error != nil {
+		switch {
+		case probe.Error.Code == "resource_missing":
+			status = http.StatusNotFound
+		case probe.Error.Type == "idempotency_error":
+			status = http.StatusConflict
+		default:
+			status = http.StatusBadRequest
+		}
+	}
+	return &http.Response{
+		StatusCode: status,
+		Header:     http.Header{"Content-Type": {"application/json"}},
+		Body:       io.NopCloser(bytes.NewReader(out.Bytes())),
+		Request:    req,
+	}, nil
 }
 
 // must stops the check at step on err, naming Stripe's code and status only.
@@ -58,18 +185,17 @@ func must(t *testing.T, step string, err error) {
 	t.Fatalf("%s: %v", step, redacted(err))
 }
 
-// redacted is err's text without Stripe ids, so a transport error can't
-// print one.
+// redacted is err's text without Stripe ids or request paths, so a
+// transport error can't print one.
 func redacted(err error) string {
-	var out []string
-	for _, w := range strings.Fields(err.Error()) {
-		if i := strings.Index(w, "_"); i > 1 && i < 6 && len(w) > i+8 {
-			w = w[:i] + "_…"
-		}
-		out = append(out, w)
-	}
-	return strings.Join(out, " ")
+	s := stripeURL.ReplaceAllString(err.Error(), "(a Stripe request)")
+	return stripeID.ReplaceAllString(s, "${1}_…")
 }
+
+var (
+	stripeURL = regexp.MustCompile(`(?:https://api\.stripe\.com)?/v1/[^\s"]*`)
+	stripeID  = regexp.MustCompile(`\b([a-z]{2,8})_[A-Za-z0-9]{8,}`)
+)
 
 // world is one check's own Stripe objects.
 type world struct {
