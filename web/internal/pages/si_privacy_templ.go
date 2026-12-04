@@ -276,7 +276,7 @@ func privacyCategoriesSI() templ.Component {
 		var templ_7745c5c3_Var8 string
 		templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(macSecurityKey("si"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `si_privacy.templ`, Line: 135, Col: 1546}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/si_privacy.templ`, Line: 135, Col: 1546}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 		if templ_7745c5c3_Err != nil {
@@ -289,7 +289,7 @@ func privacyCategoriesSI() templ.Component {
 		var templ_7745c5c3_Var9 string
 		templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("si").Label)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `si_privacy.templ`, Line: 143, Col: 42}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/si_privacy.templ`, Line: 143, Col: 42}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 		if templ_7745c5c3_Err != nil {
@@ -302,7 +302,7 @@ func privacyCategoriesSI() templ.Component {
 		var templ_7745c5c3_Var10 string
 		templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("si").Text)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `si_privacy.templ`, Line: 143, Col: 80}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/si_privacy.templ`, Line: 143, Col: 80}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 		if templ_7745c5c3_Err != nil {
@@ -627,7 +627,7 @@ func privacyContactSI() templ.Component {
 			templ_7745c5c3_Var21 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. අප අමතන්න</h2><p>පෞද්ගලිකත්ව ප්\u200dරශ්න සහ අයිතිවාසිකම් ඉල්ලීම්: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p><p>Kiff Agents OÜ වෙත නිල නීතිමය දැනුම්දීම්: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>, හෝ තැපැල් මගින් Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, එස්තෝනියාව වෙත.</p><p>පැමිණිලි සඳහා ප්\u200dරධාන අධීක්ෂණ අධිකාරිය: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">එස්තෝනියානු දත්ත ආරක්ෂණ පරීක්ෂණාලය (Andmekaitse Inspektsioon)</a>.</p><hr><p class=\"legal-footnote\"><strong>ලේඛන අනුවාදය:</strong> v0.1.<br><strong>අවසන් යාවත්කාලීනය:</strong> 2026 දෙසැම්බර් 3.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. අප අමතන්න</h2><p>පෞද්ගලිකත්ව ප්\u200dරශ්න සහ අයිතිවාසිකම් ඉල්ලීම්: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p><p>Kiff Agents OÜ වෙත නිල නීතිමය දැනුම්දීම්: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>, හෝ තැපැල් මගින් Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, එස්තෝනියාව වෙත.</p><p>පැමිණිලි සඳහා ප්\u200dරධාන අධීක්ෂණ අධිකාරිය: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">එස්තෝනියානු දත්ත ආරක්ෂණ පරීක්ෂණාලය (Andmekaitse Inspektsioon)</a>.</p><hr><p class=\"legal-footnote\"><strong>ලේඛන අනුවාදය:</strong> v0.1.<br><strong>අවසන් යාවත්කාලීනය:</strong> 2026 දෙසැම්බර් 4.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

@@ -276,7 +276,7 @@ func privacyCategoriesTG() templ.Component {
 		var templ_7745c5c3_Var8 string
 		templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(macSecurityKey("tg"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `tg_privacy.templ`, Line: 135, Col: 1423}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_privacy.templ`, Line: 135, Col: 1423}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 		if templ_7745c5c3_Err != nil {
@@ -289,7 +289,7 @@ func privacyCategoriesTG() templ.Component {
 		var templ_7745c5c3_Var9 string
 		templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("tg").Label)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `tg_privacy.templ`, Line: 143, Col: 42}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_privacy.templ`, Line: 143, Col: 42}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 		if templ_7745c5c3_Err != nil {
@@ -302,7 +302,7 @@ func privacyCategoriesTG() templ.Component {
 		var templ_7745c5c3_Var10 string
 		templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("tg").Text)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `tg_privacy.templ`, Line: 143, Col: 80}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_privacy.templ`, Line: 143, Col: 80}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 		if templ_7745c5c3_Err != nil {
@@ -627,7 +627,7 @@ func privacyContactTG() templ.Component {
 			templ_7745c5c3_Var21 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. Тамос бо мо</h2><p>Саволҳо оид ба махфият ва дархостҳои ҳуқуқ: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p><p>Огоҳиҳои расмии ҳуқуқӣ ба Kiff Agents OÜ: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>, ё тавассути почта ба Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Эстония.</p><p>Мақоми асосии назоратӣ барои шикоятҳо: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Нозироти ҳифзи маълумоти Эстония (Andmekaitse Inspektsioon)</a>.</p><hr><p class=\"legal-footnote\"><strong>Нусхаи ҳуҷҷат:</strong> v0.1.<br><strong>Навсозии охирин:</strong> 3 декабри 2026.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. Тамос бо мо</h2><p>Саволҳо оид ба махфият ва дархостҳои ҳуқуқ: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p><p>Огоҳиҳои расмии ҳуқуқӣ ба Kiff Agents OÜ: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>, ё тавассути почта ба Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Эстония.</p><p>Мақоми асосии назоратӣ барои шикоятҳо: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Нозироти ҳифзи маълумоти Эстония (Andmekaitse Inspektsioon)</a>.</p><hr><p class=\"legal-footnote\"><strong>Нусхаи ҳуҷҷат:</strong> v0.1.<br><strong>Навсозии охирин:</strong> 4 декабри 2026.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

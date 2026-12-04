@@ -276,7 +276,7 @@ func privacyCategoriesHE() templ.Component {
 		var templ_7745c5c3_Var8 string
 		templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(macSecurityKey("he"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `he_privacy.templ`, Line: 135, Col: 1019}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_privacy.templ`, Line: 135, Col: 1019}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 		if templ_7745c5c3_Err != nil {
@@ -289,7 +289,7 @@ func privacyCategoriesHE() templ.Component {
 		var templ_7745c5c3_Var9 string
 		templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("he").Label)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `he_privacy.templ`, Line: 143, Col: 42}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_privacy.templ`, Line: 143, Col: 42}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 		if templ_7745c5c3_Err != nil {
@@ -302,7 +302,7 @@ func privacyCategoriesHE() templ.Component {
 		var templ_7745c5c3_Var10 string
 		templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("he").Text)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `he_privacy.templ`, Line: 143, Col: 80}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/he_privacy.templ`, Line: 143, Col: 80}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 		if templ_7745c5c3_Err != nil {
@@ -627,7 +627,7 @@ func privacyContactHE() templ.Component {
 			templ_7745c5c3_Var21 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. צרו קשר</h2><p>שאלות פרטיות ובקשות למימוש זכויות: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p><p>הודעות משפטיות רשמיות אל Kiff Agents OÜ: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>, או בדואר אל Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estonia.</p><p>הרשות המפקחת הראשית לתלונות: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">רשות הגנת המידע האסטונית (Andmekaitse Inspektsioon)</a>.</p><hr><p class=\"legal-footnote\"><strong>גרסת המסמך:</strong> v0.1.<br><strong>עודכן לאחרונה:</strong> 3 בדצמבר 2026.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. צרו קשר</h2><p>שאלות פרטיות ובקשות למימוש זכויות: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p><p>הודעות משפטיות רשמיות אל Kiff Agents OÜ: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>, או בדואר אל Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estonia.</p><p>הרשות המפקחת הראשית לתלונות: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">רשות הגנת המידע האסטונית (Andmekaitse Inspektsioon)</a>.</p><hr><p class=\"legal-footnote\"><strong>גרסת המסמך:</strong> v0.1.<br><strong>עודכן לאחרונה:</strong> 4 בדצמבר 2026.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

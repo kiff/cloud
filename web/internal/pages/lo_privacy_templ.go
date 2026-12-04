@@ -276,7 +276,7 @@ func privacyCategoriesLO() templ.Component {
 		var templ_7745c5c3_Var8 string
 		templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(macSecurityKey("lo"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `lo_privacy.templ`, Line: 135, Col: 1709}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lo_privacy.templ`, Line: 135, Col: 1709}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 		if templ_7745c5c3_Err != nil {
@@ -289,7 +289,7 @@ func privacyCategoriesLO() templ.Component {
 		var templ_7745c5c3_Var9 string
 		templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("lo").Label)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `lo_privacy.templ`, Line: 143, Col: 42}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lo_privacy.templ`, Line: 143, Col: 42}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 		if templ_7745c5c3_Err != nil {
@@ -302,7 +302,7 @@ func privacyCategoriesLO() templ.Component {
 		var templ_7745c5c3_Var10 string
 		templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("lo").Text)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `lo_privacy.templ`, Line: 143, Col: 80}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lo_privacy.templ`, Line: 143, Col: 80}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 		if templ_7745c5c3_Err != nil {
@@ -627,7 +627,7 @@ func privacyContactLO() templ.Component {
 			templ_7745c5c3_Var21 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. ຕິດຕໍ່ພວກເຮົາ</h2><p>ຄຳຖາມກ່ຽວກັບຄວາມເປັນສ່ວນຕົວ ແລະ ຄຳຂໍໃຊ້ສິດ: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p><p>ແຈ້ງການທາງກົດໝາຍຢ່າງເປັນທາງການຫາ Kiff Agents OÜ: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>, ຫຼື ທາງໄປສະນີໄປທີ່ Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, ເອສໂຕເນຍ.</p><p>ເຈົ້າໜ້າທີ່ກຳກັບດູແລນຳໜ້າສຳລັບການຮ້ອງທຸກ: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">ສຳນັກງານກວດກາການປົກປ້ອງຂໍ້ມູນເອສໂຕເນຍ (Andmekaitse Inspektsioon)</a>.</p><hr><p class=\"legal-footnote\"><strong>ເວີຊັນເອກະສານ:</strong> v0.1.<br><strong>ອັບເດດຄັ້ງຫຼ້າສຸດ:</strong> 3 ທັນວາ 2026.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. ຕິດຕໍ່ພວກເຮົາ</h2><p>ຄຳຖາມກ່ຽວກັບຄວາມເປັນສ່ວນຕົວ ແລະ ຄຳຂໍໃຊ້ສິດ: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p><p>ແຈ້ງການທາງກົດໝາຍຢ່າງເປັນທາງການຫາ Kiff Agents OÜ: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>, ຫຼື ທາງໄປສະນີໄປທີ່ Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, ເອສໂຕເນຍ.</p><p>ເຈົ້າໜ້າທີ່ກຳກັບດູແລນຳໜ້າສຳລັບການຮ້ອງທຸກ: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">ສຳນັກງານກວດກາການປົກປ້ອງຂໍ້ມູນເອສໂຕເນຍ (Andmekaitse Inspektsioon)</a>.</p><hr><p class=\"legal-footnote\"><strong>ເວີຊັນເອກະສານ:</strong> v0.1.<br><strong>ອັບເດດຄັ້ງຫຼ້າສຸດ:</strong> 4 ທັນວາ 2026.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

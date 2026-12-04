@@ -276,7 +276,7 @@ func privacyCategoriesDZ() templ.Component {
 		var templ_7745c5c3_Var8 string
 		templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(macSecurityKey("dz"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `dz_privacy.templ`, Line: 135, Col: 2198}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_privacy.templ`, Line: 135, Col: 2198}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 		if templ_7745c5c3_Err != nil {
@@ -289,7 +289,7 @@ func privacyCategoriesDZ() templ.Component {
 		var templ_7745c5c3_Var9 string
 		templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("dz").Label)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `dz_privacy.templ`, Line: 143, Col: 42}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_privacy.templ`, Line: 143, Col: 42}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 		if templ_7745c5c3_Err != nil {
@@ -302,7 +302,7 @@ func privacyCategoriesDZ() templ.Component {
 		var templ_7745c5c3_Var10 string
 		templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("dz").Text)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `dz_privacy.templ`, Line: 143, Col: 80}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_privacy.templ`, Line: 143, Col: 80}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 		if templ_7745c5c3_Err != nil {
@@ -627,7 +627,7 @@ func privacyContactDZ() templ.Component {
 			templ_7745c5c3_Var21 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. འབྲེལ་བ།</h2><p>སྒེར་གསང་གི་དྲི་བ་དང་དབང་ཚད་ཀྱི་ཞུ་བ། <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p><p>Kiff Agents OÜ ལུ་གཞུང་འབྲེལ་ཁྲིམས་ལུགས་བརྡ་བསྐུལ། <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>, ཡང་ན་སྦྲགས་ཡིག་གིས་ Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, ཨེསྟོ་ནི་ཡ་ལུ།</p><p>སྙན་ཞུའི་དོན་ལུ་གཙོ་འགོ་ལྟ་རྟོག་སྡེ་ཚན། <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">ཨེསྟོ་ནི་ཡ་གནས་ཚུལ་སྲུང་སྐྱོབ་ཞིབ་འཇུག་ལྷན་ཁག (Andmekaitse Inspektsioon)</a>.</p><hr><p class=\"legal-footnote\"><strong>ཡིག་ཆའི་ཐོན་རིམ།</strong> v0.1.<br><strong>མཇུག་གི་གསར་བསྐྱར།</strong> སྤྱི་ལོ་ 2026 ཟླ་བ་བཅུ་གཉིས་པའི་ཚེས་ 3</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. འབྲེལ་བ།</h2><p>སྒེར་གསང་གི་དྲི་བ་དང་དབང་ཚད་ཀྱི་ཞུ་བ། <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p><p>Kiff Agents OÜ ལུ་གཞུང་འབྲེལ་ཁྲིམས་ལུགས་བརྡ་བསྐུལ། <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>, ཡང་ན་སྦྲགས་ཡིག་གིས་ Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, ཨེསྟོ་ནི་ཡ་ལུ།</p><p>སྙན་ཞུའི་དོན་ལུ་གཙོ་འགོ་ལྟ་རྟོག་སྡེ་ཚན། <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">ཨེསྟོ་ནི་ཡ་གནས་ཚུལ་སྲུང་སྐྱོབ་ཞིབ་འཇུག་ལྷན་ཁག (Andmekaitse Inspektsioon)</a>.</p><hr><p class=\"legal-footnote\"><strong>ཡིག་ཆའི་ཐོན་རིམ།</strong> v0.1.<br><strong>མཇུག་གི་གསར་བསྐྱར།</strong> སྤྱི་ལོ་ 2026 ཟླ་བ་བཅུ་གཉིས་པའི་ཚེས་ 4།</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

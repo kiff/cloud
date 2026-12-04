@@ -275,7 +275,7 @@ func privacyCategoriesCS() templ.Component {
 		var templ_7745c5c3_Var8 string
 		templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(macSecurityKey("cs"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `cs_privacy.templ`, Line: 204, Col: 84}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_privacy.templ`, Line: 204, Col: 84}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 		if templ_7745c5c3_Err != nil {
@@ -288,7 +288,7 @@ func privacyCategoriesCS() templ.Component {
 		var templ_7745c5c3_Var9 string
 		templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("cs").Label)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `cs_privacy.templ`, Line: 270, Col: 42}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_privacy.templ`, Line: 270, Col: 42}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 		if templ_7745c5c3_Err != nil {
@@ -301,7 +301,7 @@ func privacyCategoriesCS() templ.Component {
 		var templ_7745c5c3_Var10 string
 		templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("cs").Text)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `cs_privacy.templ`, Line: 270, Col: 80}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_privacy.templ`, Line: 270, Col: 80}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 		if templ_7745c5c3_Err != nil {
@@ -626,7 +626,7 @@ func privacyContactCS() templ.Component {
 			templ_7745c5c3_Var21 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. Kontaktujte nás</h2><p>Dotazy k ochraně osobních údajů a žádosti o uplatnění práv: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p><p>Formální právní oznámení pro Kiff Agents OÜ: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a> nebo poštou na adresu Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estonsko.</p><p>Vedoucí dozorový úřad pro stížnosti: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">estonský Inspektorát ochrany údajů (Andmekaitse Inspektsioon)</a>.</p><hr><p class=\"legal-footnote\"><strong>Verze dokumentu:</strong> v0.1.<br><strong>Poslední aktualizace:</strong> 3. prosince 2026.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. Kontaktujte nás</h2><p>Dotazy k ochraně osobních údajů a žádosti o uplatnění práv: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p><p>Formální právní oznámení pro Kiff Agents OÜ: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a> nebo poštou na adresu Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estonsko.</p><p>Vedoucí dozorový úřad pro stížnosti: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">estonský Inspektorát ochrany údajů (Andmekaitse Inspektsioon)</a>.</p><hr><p class=\"legal-footnote\"><strong>Verze dokumentu:</strong> v0.1.<br><strong>Poslední aktualizace:</strong> 4. prosince 2026.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

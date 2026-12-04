@@ -276,7 +276,7 @@ func privacyCategoriesKA() templ.Component {
 		var templ_7745c5c3_Var8 string
 		templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(macSecurityKey("ka"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_privacy.templ`, Line: 135, Col: 1745}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ka_privacy.templ`, Line: 135, Col: 1745}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 		if templ_7745c5c3_Err != nil {
@@ -289,7 +289,7 @@ func privacyCategoriesKA() templ.Component {
 		var templ_7745c5c3_Var9 string
 		templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("ka").Label)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_privacy.templ`, Line: 143, Col: 42}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ka_privacy.templ`, Line: 143, Col: 42}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 		if templ_7745c5c3_Err != nil {
@@ -302,7 +302,7 @@ func privacyCategoriesKA() templ.Component {
 		var templ_7745c5c3_Var10 string
 		templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("ka").Text)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_privacy.templ`, Line: 143, Col: 80}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ka_privacy.templ`, Line: 143, Col: 80}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 		if templ_7745c5c3_Err != nil {
@@ -627,7 +627,7 @@ func privacyContactKA() templ.Component {
 			templ_7745c5c3_Var21 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. დაგვიკავშირდით</h2><p>კითხვები კონფიდენციალურობაზე და უფლებების მოთხოვნები: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p><p>ოფიციალური სამართლებრივი შეტყობინებები Kiff Agents OÜ-სთვის: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a> ან ფოსტით მისამართზე Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, ესტონეთი.</p><p>წამყვანი ზედამხედველი ორგანო საჩივრებისთვის: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">ესტონეთის მონაცემთა დაცვის ინსპექცია (Andmekaitse Inspektsioon)</a>.</p><hr><p class=\"legal-footnote\"><strong>დოკუმენტის ვერსია:</strong> v0.1.<br><strong>ბოლო განახლება:</strong> 2026 წლის 3 დეკემბერი.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. დაგვიკავშირდით</h2><p>კითხვები კონფიდენციალურობაზე და უფლებების მოთხოვნები: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p><p>ოფიციალური სამართლებრივი შეტყობინებები Kiff Agents OÜ-სთვის: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a> ან ფოსტით მისამართზე Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, ესტონეთი.</p><p>წამყვანი ზედამხედველი ორგანო საჩივრებისთვის: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">ესტონეთის მონაცემთა დაცვის ინსპექცია (Andmekaitse Inspektsioon)</a>.</p><hr><p class=\"legal-footnote\"><strong>დოკუმენტის ვერსია:</strong> v0.1.<br><strong>ბოლო განახლება:</strong> 2026 წლის 4 დეკემბერი.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

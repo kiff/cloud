@@ -276,7 +276,7 @@ func privacyCategoriesHY() templ.Component {
 		var templ_7745c5c3_Var8 string
 		templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(macSecurityKey("hy"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `hy_privacy.templ`, Line: 135, Col: 1293}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hy_privacy.templ`, Line: 135, Col: 1293}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 		if templ_7745c5c3_Err != nil {
@@ -289,7 +289,7 @@ func privacyCategoriesHY() templ.Component {
 		var templ_7745c5c3_Var9 string
 		templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("hy").Label)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `hy_privacy.templ`, Line: 143, Col: 42}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hy_privacy.templ`, Line: 143, Col: 42}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 		if templ_7745c5c3_Err != nil {
@@ -302,7 +302,7 @@ func privacyCategoriesHY() templ.Component {
 		var templ_7745c5c3_Var10 string
 		templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("hy").Text)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `hy_privacy.templ`, Line: 143, Col: 80}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/hy_privacy.templ`, Line: 143, Col: 80}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 		if templ_7745c5c3_Err != nil {
@@ -627,7 +627,7 @@ func privacyContactHY() templ.Component {
 			templ_7745c5c3_Var21 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. Կապվեք մեզ հետ</h2><p>Գաղտնիության հարցեր և իրավունքների հարցումներ՝ <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>։</p><p>Պաշտոնական իրավական ծանուցումներ Kiff Agents OÜ-ին՝ <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a> կամ փոստով՝ Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Էստոնիա։</p><p>Առաջատար վերահսկող մարմին բողոքների համար՝ <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Էստոնիայի տվյալների պաշտպանության տեսչություն (Andmekaitse Inspektsioon)</a>։</p><hr><p class=\"legal-footnote\"><strong>Փաստաթղթի տարբերակ՝</strong> v0.1։<br><strong>Վերջին թարմացում՝</strong> 2026 թվականի դեկտեմբերի 3։</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. Կապվեք մեզ հետ</h2><p>Գաղտնիության հարցեր և իրավունքների հարցումներ՝ <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>։</p><p>Պաշտոնական իրավական ծանուցումներ Kiff Agents OÜ-ին՝ <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a> կամ փոստով՝ Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Էստոնիա։</p><p>Առաջատար վերահսկող մարմին բողոքների համար՝ <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Էստոնիայի տվյալների պաշտպանության տեսչություն (Andmekaitse Inspektsioon)</a>։</p><hr><p class=\"legal-footnote\"><strong>Փաստաթղթի տարբերակ՝</strong> v0.1։<br><strong>Վերջին թարմացում՝</strong> 2026 թվականի դեկտեմբերի 4։</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

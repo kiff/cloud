@@ -277,7 +277,7 @@ func privacyCategoriesBG() templ.Component {
 		var templ_7745c5c3_Var8 string
 		templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(macSecurityKey("bg"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `bg_privacy.templ`, Line: 210, Col: 114}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/bg_privacy.templ`, Line: 210, Col: 114}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 		if templ_7745c5c3_Err != nil {
@@ -290,7 +290,7 @@ func privacyCategoriesBG() templ.Component {
 		var templ_7745c5c3_Var9 string
 		templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("bg").Label)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `bg_privacy.templ`, Line: 278, Col: 42}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/bg_privacy.templ`, Line: 278, Col: 42}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 		if templ_7745c5c3_Err != nil {
@@ -303,7 +303,7 @@ func privacyCategoriesBG() templ.Component {
 		var templ_7745c5c3_Var10 string
 		templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("bg").Text)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `bg_privacy.templ`, Line: 278, Col: 80}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/bg_privacy.templ`, Line: 278, Col: 80}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 		if templ_7745c5c3_Err != nil {
@@ -628,7 +628,7 @@ func privacyContactBG() templ.Component {
 			templ_7745c5c3_Var21 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. Свържете се с нас</h2><p>Въпроси относно поверителността и искания за упражняване на права: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p><p>Официални правни уведомления до Kiff Agents OÜ: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a> или по пощата на адрес Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Естония.</p><p>Водещ надзорен орган за жалби: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Инспекцията за защита на данните на Естония (Andmekaitse Inspektsioon)</a>.</p><hr><p class=\"legal-footnote\"><strong>Версия на документа:</strong> v0.1.<br><strong>Последна актуализация:</strong> 3 декември 2026 г.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. Свържете се с нас</h2><p>Въпроси относно поверителността и искания за упражняване на права: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p><p>Официални правни уведомления до Kiff Agents OÜ: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a> или по пощата на адрес Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Естония.</p><p>Водещ надзорен орган за жалби: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Инспекцията за защита на данните на Естония (Andmekaitse Inspektsioon)</a>.</p><hr><p class=\"legal-footnote\"><strong>Версия на документа:</strong> v0.1.<br><strong>Последна актуализация:</strong> 4 декември 2026 г.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

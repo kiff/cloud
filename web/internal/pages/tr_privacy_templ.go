@@ -276,7 +276,7 @@ func privacyCategoriesTR() templ.Component {
 		var templ_7745c5c3_Var8 string
 		templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(macSecurityKey("tr"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `tr_privacy.templ`, Line: 135, Col: 912}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_privacy.templ`, Line: 135, Col: 912}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 		if templ_7745c5c3_Err != nil {
@@ -289,7 +289,7 @@ func privacyCategoriesTR() templ.Component {
 		var templ_7745c5c3_Var9 string
 		templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("tr").Label)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `tr_privacy.templ`, Line: 143, Col: 42}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_privacy.templ`, Line: 143, Col: 42}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 		if templ_7745c5c3_Err != nil {
@@ -302,7 +302,7 @@ func privacyCategoriesTR() templ.Component {
 		var templ_7745c5c3_Var10 string
 		templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("tr").Text)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `tr_privacy.templ`, Line: 143, Col: 80}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_privacy.templ`, Line: 143, Col: 80}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 		if templ_7745c5c3_Err != nil {
@@ -627,7 +627,7 @@ func privacyContactTR() templ.Component {
 			templ_7745c5c3_Var21 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. Bize ulaşın</h2><p>Gizlilik soruları ve hak talepleri: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p><p>Kiff Agents OÜ'ye resmî hukuki bildirimler: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a> veya posta yoluyla Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estonya adresine.</p><p>Şikâyetler için baş denetim otoritesi: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Estonya Veri Koruma Müfettişliği (Andmekaitse Inspektsioon)</a>.</p><hr><p class=\"legal-footnote\"><strong>Belge sürümü:</strong> v0.1.<br><strong>Son güncelleme:</strong> 3 Aralık 2026.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. Bize ulaşın</h2><p>Gizlilik soruları ve hak talepleri: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p><p>Kiff Agents OÜ'ye resmî hukuki bildirimler: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a> veya posta yoluyla Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estonya adresine.</p><p>Şikâyetler için baş denetim otoritesi: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Estonya Veri Koruma Müfettişliği (Andmekaitse Inspektsioon)</a>.</p><hr><p class=\"legal-footnote\"><strong>Belge sürümü:</strong> v0.1.<br><strong>Son güncelleme:</strong> 4 Aralık 2026.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

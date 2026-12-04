@@ -277,7 +277,7 @@ func privacyCategoriesJA() templ.Component {
 		var templ_7745c5c3_Var8 string
 		templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(macSecurityKey("ja"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ja_privacy.templ`, Line: 197, Col: 50}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ja_privacy.templ`, Line: 197, Col: 50}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 		if templ_7745c5c3_Err != nil {
@@ -290,7 +290,7 @@ func privacyCategoriesJA() templ.Component {
 		var templ_7745c5c3_Var9 string
 		templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("ja").Label)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ja_privacy.templ`, Line: 255, Col: 42}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ja_privacy.templ`, Line: 255, Col: 42}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 		if templ_7745c5c3_Err != nil {
@@ -303,7 +303,7 @@ func privacyCategoriesJA() templ.Component {
 		var templ_7745c5c3_Var10 string
 		templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("ja").Text)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ja_privacy.templ`, Line: 255, Col: 80}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ja_privacy.templ`, Line: 255, Col: 80}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 		if templ_7745c5c3_Err != nil {
@@ -628,7 +628,7 @@ func privacyContactJA() templ.Component {
 			templ_7745c5c3_Var21 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. お問い合わせ</h2><p>プライバシーに関するご質問と権利の行使の請求： <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>。</p><p>Kiff Agents OÜへの正式な法的通知： <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>、 または郵送でTööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estoniaまで。</p><p>苦情を受け付ける主監督機関： <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">エストニアデータ保護監督機関（Andmekaitse Inspektsioon）</a>。</p><hr><p class=\"legal-footnote\"><strong>文書のバージョン：</strong>v0.1。<br><strong>最終更新日：</strong>2026年12月3日</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. お問い合わせ</h2><p>プライバシーに関するご質問と権利の行使の請求： <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>。</p><p>Kiff Agents OÜへの正式な法的通知： <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>、 または郵送でTööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estoniaまで。</p><p>苦情を受け付ける主監督機関： <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">エストニアデータ保護監督機関（Andmekaitse Inspektsioon）</a>。</p><hr><p class=\"legal-footnote\"><strong>文書のバージョン：</strong>v0.1。<br><strong>最終更新日：</strong>2026年12月4日</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

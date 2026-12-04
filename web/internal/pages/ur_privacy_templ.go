@@ -277,7 +277,7 @@ func privacyCategoriesUR() templ.Component {
 		var templ_7745c5c3_Var8 string
 		templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(macSecurityKey("ur"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ur_privacy.templ`, Line: 163, Col: 235}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_privacy.templ`, Line: 163, Col: 235}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 		if templ_7745c5c3_Err != nil {
@@ -290,7 +290,7 @@ func privacyCategoriesUR() templ.Component {
 		var templ_7745c5c3_Var9 string
 		templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("ur").Label)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ur_privacy.templ`, Line: 207, Col: 42}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_privacy.templ`, Line: 207, Col: 42}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 		if templ_7745c5c3_Err != nil {
@@ -303,7 +303,7 @@ func privacyCategoriesUR() templ.Component {
 		var templ_7745c5c3_Var10 string
 		templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("ur").Text)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `ur_privacy.templ`, Line: 207, Col: 80}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_privacy.templ`, Line: 207, Col: 80}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 		if templ_7745c5c3_Err != nil {
@@ -628,7 +628,7 @@ func privacyContactUR() templ.Component {
 			templ_7745c5c3_Var21 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. ہم سے رابطہ کریں</h2><p>رازداری سے متعلق سوالات اور حقوق کی درخواستیں: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>۔</p><p>Kiff Agents OÜ کو رسمی قانونی نوٹسز: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>، یا ڈاک سے Tööstuse tn 75-71, Põhja-Tallinna linnaosa، Tallinn 10416، ایسٹونیا کو۔</p><p>شکایات کے لیے بنیادی نگران ادارہ: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">ایسٹونیا کا ڈیٹا پروٹیکشن انسپکٹوریٹ (Andmekaitse Inspektsioon)</a>۔</p><hr><p class=\"legal-footnote\"><strong>دستاویز کا ورژن:</strong> v0.1۔<br><strong>آخری تازہ کاری:</strong> 3 دسمبر 2026۔</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. ہم سے رابطہ کریں</h2><p>رازداری سے متعلق سوالات اور حقوق کی درخواستیں: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>۔</p><p>Kiff Agents OÜ کو رسمی قانونی نوٹسز: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>، یا ڈاک سے Tööstuse tn 75-71, Põhja-Tallinna linnaosa، Tallinn 10416، ایسٹونیا کو۔</p><p>شکایات کے لیے بنیادی نگران ادارہ: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">ایسٹونیا کا ڈیٹا پروٹیکشن انسپکٹوریٹ (Andmekaitse Inspektsioon)</a>۔</p><hr><p class=\"legal-footnote\"><strong>دستاویز کا ورژن:</strong> v0.1۔<br><strong>آخری تازہ کاری:</strong> 4 دسمبر 2026۔</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

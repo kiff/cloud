@@ -277,7 +277,7 @@ func privacyCategoriesET() templ.Component {
 		var templ_7745c5c3_Var8 string
 		templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(macSecurityKey("et"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `et_privacy.templ`, Line: 199, Col: 49}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_privacy.templ`, Line: 199, Col: 49}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 		if templ_7745c5c3_Err != nil {
@@ -290,7 +290,7 @@ func privacyCategoriesET() templ.Component {
 		var templ_7745c5c3_Var9 string
 		templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("et").Label)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `et_privacy.templ`, Line: 263, Col: 42}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_privacy.templ`, Line: 263, Col: 42}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 		if templ_7745c5c3_Err != nil {
@@ -303,7 +303,7 @@ func privacyCategoriesET() templ.Component {
 		var templ_7745c5c3_Var10 string
 		templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("et").Text)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `et_privacy.templ`, Line: 263, Col: 80}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_privacy.templ`, Line: 263, Col: 80}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 		if templ_7745c5c3_Err != nil {
@@ -628,7 +628,7 @@ func privacyContactET() templ.Component {
 			templ_7745c5c3_Var21 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. Kontakt</h2><p>Privaatsusküsimused ja õiguste kasutamise taotlused: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p><p>Ametlikud õiguslikud teated Kiff Agents OÜ-le: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a> või posti teel aadressil Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Eesti.</p><p>Juhtiv järelevalveasutus kaebuste esitamiseks: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Andmekaitse Inspektsioon</a>.</p><hr><p class=\"legal-footnote\"><strong>Dokumendi versioon:</strong> v0.1.<br><strong>Viimati uuendatud:</strong> 3. detsember 2026.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. Kontakt</h2><p>Privaatsusküsimused ja õiguste kasutamise taotlused: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>.</p><p>Ametlikud õiguslikud teated Kiff Agents OÜ-le: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a> või posti teel aadressil Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Eesti.</p><p>Juhtiv järelevalveasutus kaebuste esitamiseks: <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Andmekaitse Inspektsioon</a>.</p><hr><p class=\"legal-footnote\"><strong>Dokumendi versioon:</strong> v0.1.<br><strong>Viimati uuendatud:</strong> 4. detsember 2026.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
