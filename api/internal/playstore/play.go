@@ -366,6 +366,19 @@ func (c *Client) Acknowledge(ctx context.Context, product, token string) error {
 	return c.call(ctx, http.MethodPost, "/purchases/subscriptions/"+url.PathEscape(product)+"/tokens/"+url.PathEscape(token)+":acknowledge", nil)
 }
 
+// AcknowledgeProduct acknowledges a one-time product purchase
+// (purchases.products.acknowledge) without consuming it: it stays the
+// buyer's, and Play won't refund it for being left unacknowledged.
+func (c *Client) AcknowledgeProduct(ctx context.Context, product, token string) error {
+	return c.call(ctx, http.MethodPost, "/purchases/products/"+url.PathEscape(product)+"/tokens/"+url.PathEscape(token)+":acknowledge", nil)
+}
+
+// ConsumeProduct consumes a one-time product purchase
+// (purchases.products.consume): the Google account can buy it again.
+func (c *Client) ConsumeProduct(ctx context.Context, product, token string) error {
+	return c.call(ctx, http.MethodPost, "/purchases/products/"+url.PathEscape(product)+"/tokens/"+url.PathEscape(token)+":consume", nil)
+}
+
 // One-time product purchase states (ProductPurchase.purchaseState).
 const (
 	ProductPurchased = 0
@@ -382,6 +395,9 @@ type ProductPurchase struct {
 	// PurchaseType is absent for a real purchase; 0 is a licence tester's.
 	PurchaseType *int `json:"purchaseType"`
 	Quantity     int  `json:"quantity"`
+	// AcknowledgementState is 0 until the purchase is acknowledged or
+	// consumed: Play refunds a pack left so three days after it was bought.
+	AcknowledgementState int `json:"acknowledgementState"`
 	// ProductID is the product the purchase was read for (not Google's).
 	ProductID string `json:"-"`
 }

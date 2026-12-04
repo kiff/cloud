@@ -300,17 +300,23 @@ func TestRefusedGooglePlayPurchases(t *testing.T) {
 	ctx := context.Background()
 	r := newRig(t)
 	id, token := r.account(t, nil)
-	_, otherToken := r.account(t, nil)
+	other, otherToken := r.account(t, nil)
 	stripe, stripeToken := r.account(t, map[string]any{tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyBillingSource: "stripe"})
 	apple, appleToken := r.account(t, map[string]any{tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyBillingSource: "apple"})
 
 	r.play.SetProduct("bot.tafs.pack.pico", "other", playstoretest.Product(otherToken, now))
-	if _, err := r.b.Purchased(ctx, "bot.tafs.pack.pico", "other", appstore.Caller{TenantID: id}); !errors.Is(err, appstore.ErrNotYours) {
-		t.Fatalf("another account's: %v", err)
+	// Another account's pack: refused to the caller, credited to the account it was bought under (see
+	// TestAPackRestoredOnAnotherAccountIsCreditedToItsOwn).
+	if out, err := r.b.Purchased(ctx, "bot.tafs.pack.pico", "other", appstore.Caller{TenantID: id}); !errors.Is(err, appstore.ErrNotYours) || !out.ToItsAccount {
+		t.Fatalf("another account's: %+v %v", out, err)
 	}
+	if p, ok, _ := r.purchases.Get(ctx, "other"); !ok || p.TenantID != other {
+		t.Fatalf("another account's pack, recorded: %+v %v", p, ok)
+	}
+	// No account token: nobody to credit, so nothing is recorded, and the app keeps the purchase.
 	r.play.SetProduct("bot.tafs.pack.pico", "unbound", playstoretest.Product("", now))
-	if _, err := r.b.Purchased(ctx, "bot.tafs.pack.pico", "unbound", appstore.Caller{TenantID: id}); !errors.Is(err, appstore.ErrNotYours) {
-		t.Fatalf("no account token: %v", err)
+	if out, err := r.b.Purchased(ctx, "bot.tafs.pack.pico", "unbound", appstore.Caller{TenantID: id}); !errors.Is(err, appstore.ErrNotYours) || out.ToItsAccount {
+		t.Fatalf("no account token: %+v %v", out, err)
 	}
 	testPack := playstoretest.Product(token, now)
 	testPack["purchaseType"] = 0
@@ -356,7 +362,7 @@ func TestRefusedGooglePlayPurchases(t *testing.T) {
 	if got := r.get(t, id); tenant.BillingSourceOf(got) != tenant.BillingNone {
 		t.Fatalf("a refused purchase changed the plan: %v", got.Metadata)
 	}
-	for _, tok := range []string{"other", "unbound", "test-1", "test-2", "pending"} {
+	for _, tok := range []string{"unbound", "test-1", "test-2", "pending"} {
 		if _, ok, _ := r.purchases.Get(ctx, tok); ok {
 			t.Errorf("%s: recorded", tok)
 		}
@@ -648,5 +654,146 @@ func TestAResetAccountIgnoresItsOldPlaySubscription(t *testing.T) {
 	r.play.SetSubscription("sub-2", playstoretest.Subscription(r.solo, playstore.StateActive, token, now.Add(time.Minute), end.AddDate(0, 1, 0)))
 	if out, err := r.b.Purchased(ctx, r.solo, "sub-2", appstore.Caller{TenantID: id}); err != nil || out.Action != "solo" {
 		t.Fatalf("a new purchase: %+v %v", out, err)
+	}
+}
+
+// Invariant: a Play pack the app sends from the wrong account is never consumed unpaid-for
+// Category: money
+// Attack: a Restore signed in to another tafs account sent a pack bought under the first; KIFF refused it before
+// recording anything, the app finished it, which consumes it, and Play's notice was then the only way to the account
+// that paid: lost or late, the pack was paid for and never credited
+// Refused: the pack is credited to the account Play's record names, now, and the caller gets nothing; recorded once,
+// so Play's notice after changes nothing; the answer says so (ToItsAccount) only when it was credited, so the app
+// keeps a purchase that couldn't be (no account, a test purchase on a real account)
+func TestAPackRestoredOnAnotherAccountIsCreditedToItsOwn(t *testing.T) {
+	ctx := context.Background()
+	r := newRig(t)
+	wrong, _ := r.account(t, nil)
+	paid, paidToken := r.account(t, nil)
+	r.play.SetProduct("bot.tafs.pack.rayo", "p-restored", playstoretest.Product(paidToken, now))
+
+	out, err := r.b.Purchased(ctx, "bot.tafs.pack.rayo", "p-restored", appstore.Caller{TenantID: wrong})
+	if !errors.Is(err, appstore.ErrNotYours) || !out.ToItsAccount {
+		t.Fatalf("restored on the wrong account: %+v %v", out, err)
+	}
+	if valid, _ := r.ledger.Valid(ctx, wrong, now); len(valid) != 0 {
+		t.Fatalf("the wrong account got the pack: %+v", valid)
+	}
+	paidPacks, _ := r.ledger.Valid(ctx, paid, now)
+	if len(paidPacks) != 1 {
+		t.Fatalf("the account that paid has %d packs", len(paidPacks))
+	}
+	// Acknowledged by KIFF, since the app keeps it unconsumed: Play won't refund it in three days.
+	if n := r.play.Acks("p-restored"); n != 1 {
+		t.Fatalf("acknowledged %d times", n)
+	}
+	// And consumed: the phone that sent it keeps it and never would, so its Google account can buy that pack again.
+	if n := r.play.Consumed("p-restored"); n != 1 {
+		t.Fatalf("consumed %d times", n)
+	}
+	// Sent again, and Play's notice after: still the one pack, on the account that paid.
+	if out, err := r.b.Purchased(ctx, "bot.tafs.pack.rayo", "p-restored", appstore.Caller{TenantID: wrong}); !errors.Is(err, appstore.ErrNotYours) || !out.ToItsAccount {
+		t.Fatalf("sent again: %+v %v", out, err)
+	}
+	notice := playstore.DeveloperNotification{PackageName: pkg, MessageID: "o-1"}
+	notice.OneTimeProductNotification = &struct {
+		NotificationType int    `json:"notificationType"`
+		PurchaseToken    string `json:"purchaseToken"`
+		Sku              string `json:"sku"`
+	}{NotificationType: 1, PurchaseToken: "p-restored", Sku: "bot.tafs.pack.rayo"}
+	if _, err := r.b.Notify(ctx, notice); err != nil {
+		t.Fatal(err)
+	}
+	if again, _ := r.ledger.Valid(ctx, paid, now); len(again) != 1 {
+		t.Fatalf("credited twice: %d packs", len(again))
+	}
+	if n := r.play.Acks("p-restored"); n != 1 {
+		t.Fatalf("acknowledged again: %d", n)
+	}
+	if valid, _ := r.ledger.Valid(ctx, wrong, now); len(valid) != 0 {
+		t.Fatalf("the wrong account got the pack: %+v", valid)
+	}
+
+	// A test pack bought under a real account: it can't be credited, so the app is told nothing was recorded.
+	testPack := playstoretest.Product(paidToken, now)
+	testPack["purchaseType"] = 0
+	r.play.SetProduct("bot.tafs.pack.pico", "p-test", testPack)
+	if out, err := r.b.Purchased(ctx, "bot.tafs.pack.pico", "p-test", appstore.Caller{TenantID: wrong}); !errors.Is(err, appstore.ErrNotYours) || out.ToItsAccount {
+		t.Fatalf("a test pack from the wrong account: %+v %v", out, err)
+	}
+	if _, ok, _ := r.purchases.Get(ctx, "p-test"); ok || r.play.Acks("p-test") != 0 || r.play.Consumed("p-test") != 0 {
+		t.Fatal("a test pack was recorded or acknowledged")
+	}
+
+	// Credited from Play's notice alone (the app's call never came): acknowledged once, so it isn't refunded unasked.
+	r.play.SetProduct("bot.tafs.pack.rayo", "p-notice", playstoretest.Product(paidToken, now))
+	notice.MessageID, notice.OneTimeProductNotification.PurchaseToken = "o-2", "p-notice"
+	if _, err := r.b.Notify(ctx, notice); err != nil {
+		t.Fatal(err)
+	}
+	if n := r.play.Acks("p-notice"); n != 1 || r.play.Consumed("p-notice") != 0 {
+		t.Fatalf("a pack credited from a notice, acknowledged %d times, consumed %d (it's the buying phone's to consume)", n, r.play.Consumed("p-notice"))
+	}
+	// A voided pack is taken back, never acknowledged.
+	if _, err := r.b.Notify(ctx, voidedNote("p-void", playstore.VoidedOneTime)); err != nil {
+		t.Fatal(err)
+	}
+	if r.play.Acks("p-void") != 0 {
+		t.Fatal("a voided pack was acknowledged")
+	}
+}
+
+// Invariant: KIFF acknowledges a pack only while Play says it isn't yet
+// Category: money
+// Attack: a pack bought the normal way is consumed by the app that bought it, which acknowledges it too; Play's notice
+// comes after, and KIFF, crediting from it, asked Play to acknowledge it again on every such notice: a needless call
+// Play refuses, which fails the notice and has Pub/Sub send it again should Play answer it with anything but a 400
+// Refused: a pack Play already counts as acknowledged (or consumed) is credited from the notice and Play isn't asked
+func TestANoticeAfterTheAppConsumedThePackDoesntAcknowledgeItAgain(t *testing.T) {
+	ctx := context.Background()
+	r := newRig(t)
+	id, token := r.account(t, nil)
+	consumed := func(v map[string]any) map[string]any {
+		v["acknowledgementState"], v["consumptionState"] = 1, 1
+		return v
+	}
+	notice := func(tok, msg string) playstore.DeveloperNotification {
+		n := playstore.DeveloperNotification{PackageName: pkg, MessageID: msg}
+		n.OneTimeProductNotification = &struct {
+			NotificationType int    `json:"notificationType"`
+			PurchaseToken    string `json:"purchaseToken"`
+			Sku              string `json:"sku"`
+		}{NotificationType: playstore.OneTimePurchased, PurchaseToken: tok, Sku: "bot.tafs.pack.rayo"}
+		return n
+	}
+
+	// Sent by the app, then consumed by it, then Play's notice.
+	r.play.SetProduct("bot.tafs.pack.rayo", "p-sent", playstoretest.Product(token, now))
+	if out, err := r.b.Purchased(ctx, "bot.tafs.pack.rayo", "p-sent", appstore.Caller{TenantID: id}); err != nil || out.Action != "pack" {
+		t.Fatalf("sent: %+v %v", out, err)
+	}
+	r.play.SetProduct("bot.tafs.pack.rayo", "p-sent", consumed(playstoretest.Product(token, now)))
+	if _, err := r.b.Notify(ctx, notice("p-sent", "n-sent")); err != nil {
+		t.Fatalf("the notice after the app consumed it: %v", err)
+	}
+
+	// Consumed by the app before it reached KIFF at all: credited from the notice alone.
+	r.play.SetProduct("bot.tafs.pack.rayo", "p-unsent", consumed(playstoretest.Product(token, now)))
+	if out, err := r.b.Notify(ctx, notice("p-unsent", "n-unsent")); err != nil || out.Action != "pack" {
+		t.Fatalf("the notice of a pack the app never sent: %+v %v", out, err)
+	}
+
+	for _, tok := range []string{"p-sent", "p-unsent"} {
+		// Not asked at all: Play's "already acknowledged" is a 400, which the client reads as no such purchase, so
+		// only the count of calls shows a needless one.
+		if n := r.play.AckCalls(tok); n != 0 {
+			t.Fatalf("%s: KIFF asked Play to acknowledge a pack it already counts as acknowledged, %d times", tok, n)
+		}
+		if n := r.play.Consumed(tok); n != 0 {
+			t.Fatalf("%s: KIFF consumed a pack the app consumed, %d times", tok, n)
+		}
+	}
+	if valid, _ := r.ledger.Valid(ctx, id, now); len(valid) != 2 {
+		t.Fatalf("credited %d packs, want the 2, once each", len(valid))
 	}
 }

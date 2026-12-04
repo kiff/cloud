@@ -38,6 +38,11 @@ type Play struct {
 	subs     map[string]map[string]any
 	products map[string]map[string]map[string]any
 	acks     map[string]int
+	consumed map[string]int
+	// ackCalls counts every acknowledgement of a pack asked, Play's refusals included.
+	ackCalls map[string]int
+	// fail is the status Play answers a pack's :acknowledge or :consume with, when set (Fail).
+	fail map[string]int
 	// ackAs is the product Play takes a token's acknowledgement under, when set (AcknowledgeAs).
 	ackAs  map[string]string
 	access string
@@ -56,7 +61,7 @@ func NewPlay(t testing.TB, packageName string) *Play {
 		"private_key_id": "k1", "private_key": string(pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: der})),
 		"token_uri": "https://attacker.example/token"})
 	p := &Play{Package: packageName, ServiceAccountJSON: string(sa), key: key, subs: map[string]map[string]any{},
-		products: map[string]map[string]map[string]any{}, acks: map[string]int{}, ackAs: map[string]string{}, access: "access-" + rand.Text()}
+		products: map[string]map[string]map[string]any{}, acks: map[string]int{}, consumed: map[string]int{}, ackCalls: map[string]int{}, fail: map[string]int{}, ackAs: map[string]string{}, access: "access-" + rand.Text()}
 	p.Server = httptest.NewServer(http.HandlerFunc(p.serve))
 	t.Cleanup(p.Server.Close)
 	return p
@@ -97,7 +102,40 @@ func (p *Play) AcknowledgeAs(token, product string) {
 	p.ackAs[token] = product
 }
 
-// Acks is how many times the subscription token was acknowledged.
+// Consumed is how many times KIFF consumed the pack purchase token.
+func (p *Play) Consumed(token string) int {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return p.consumed[token]
+}
+
+// AckCalls is how many times KIFF asked Play to acknowledge the pack purchase
+// token, Play's refusals ("already acknowledged") included.
+func (p *Play) AckCalls(token string) int {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return p.ackCalls[token]
+}
+
+// Fail has Play answer every pack's op (":acknowledge" or ":consume") with status from now on; 0 puts it back.
+func (p *Play) Fail(op string, status int) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.fail[op] = status
+}
+
+// Acks is how many times the token was acknowledged.
+
+// failing is the status a pack's op is set to fail with (Fail), 0 when it isn't; p.mu is held.
+func (p *Play) failing(last string) int {
+	for op, status := range p.fail {
+		if strings.HasSuffix(last, op) {
+			return status
+		}
+	}
+	return 0
+}
+
 func (p *Play) Acks(token string) int {
 	p.mu.Lock()
 	defer p.mu.Unlock()
@@ -169,6 +207,34 @@ func (p *Play) serve(w http.ResponseWriter, r *http.Request) {
 			_ = json.NewEncoder(w).Encode(v)
 			return
 		}
+	case r.Method == http.MethodPost && len(segs) == 6 && segs[2] == "products" && segs[4] == "tokens" && p.failing(segs[5]) != 0:
+		http.Error(w, `{"error":{"code":500,"message":"backend error"}}`, p.failing(segs[5]))
+		return
+	case r.Method == http.MethodPost && len(segs) == 6 && segs[2] == "products" && segs[4] == "tokens" && strings.HasSuffix(segs[5], ":consume"):
+		token := strings.TrimSuffix(segs[5], ":consume")
+		v, ok := p.products[segs[3]][token]
+		if !ok || v["consumptionState"] == 1 {
+			break
+		}
+		v["consumptionState"], v["acknowledgementState"] = 1, 1
+		p.consumed[token]++
+		w.WriteHeader(http.StatusNoContent)
+		return
+	case r.Method == http.MethodPost && len(segs) == 6 && segs[2] == "products" && segs[4] == "tokens" && strings.HasSuffix(segs[5], ":acknowledge"):
+		token := strings.TrimSuffix(segs[5], ":acknowledge")
+		p.ackCalls[token]++
+		v, ok := p.products[segs[3]][token]
+		if !ok {
+			break
+		}
+		if v["acknowledgementState"] == 1 {
+			http.Error(w, `{"error":{"code":400,"message":"already acknowledged"}}`, http.StatusBadRequest)
+			return
+		}
+		v["acknowledgementState"] = 1
+		p.acks[token]++
+		w.WriteHeader(http.StatusNoContent)
+		return
 	case r.Method == http.MethodPost && len(segs) == 6 && segs[2] == "subscriptions" && segs[4] == "tokens" && strings.HasSuffix(segs[5], ":acknowledge"):
 		token := strings.TrimSuffix(segs[5], ":acknowledge")
 		v, ok := p.subs[token]

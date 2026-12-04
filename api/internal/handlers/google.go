@@ -128,7 +128,10 @@ func (h *GoogleHandler) purchase(w http.ResponseWriter, r *http.Request) {
 		appstore.Caller{TenantID: id.Tenant, Subject: id.Subject, RequestID: strings.TrimSpace(in.RequestID)})
 	switch {
 	case errors.Is(err, appstore.ErrNotYours):
-		writeJSON(w, http.StatusForbidden, map[string]string{"error": "not_this_account", "message": "This purchase belongs to another account."})
+		// recorded: the account it was bought under has it now (a pack credited to it from Play's record), so the
+		// app may finish it. Without it, the app keeps the purchase: finishing a pack consumes it.
+		writeJSON(w, http.StatusForbidden, map[string]any{"error": "not_this_account", "message": "This purchase belongs to another account.",
+			"recorded": out.ToItsAccount})
 		return
 	case errors.Is(err, appstore.ErrBilledElsewhere), errors.Is(err, appstore.ErrNotSolo):
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "billed_elsewhere", "message": "This account's plan is billed elsewhere."})
