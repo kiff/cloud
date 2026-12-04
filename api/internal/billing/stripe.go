@@ -529,6 +529,14 @@ type Subscription struct {
 	Items              struct {
 		Data []SubscriptionItem `json:"data"`
 	} `json:"items"`
+	// PendingUpdate is set while a change waits for its invoice to be paid
+	// (payment_behavior=pending_if_incomplete); Schedule is the schedule
+	// that governs the subscription, if one does (a tier change at period
+	// end). Either is a change already asked for.
+	PendingUpdate *struct {
+		ExpiresAt int64 `json:"expires_at"`
+	} `json:"pending_update"`
+	Schedule string `json:"schedule"`
 }
 
 // SubscriptionItem is one price on a subscription.

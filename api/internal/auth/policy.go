@@ -879,6 +879,9 @@ var DefaultRules = map[string]membership.Capability{
 	// The period's credits by day, taf and Coach: an export is billing's.
 	"GET /v1/me/usage/credits/days": membership.CapBilling,
 	"POST /v1/me/billing/checkout":  membership.CapBilling,
+	// A Solo tier changed in place on kiff.dev, and what the change would do.
+	"GET /v1/me/billing/tier":  membership.CapBilling,
+	"POST /v1/me/billing/tier": membership.CapBilling,
 	// Packs: bought by the billing admin; asked for by anyone on the
 	// account, who alone may withdraw their request (the handler checks).
 	"POST /v1/me/billing/apple/transactions":       membership.CapBilling,

@@ -1928,6 +1928,15 @@ func newRouter(deps routerDeps) http.Handler {
 			handlers.NewBillingCheckoutHandler(deps.tenantStore, deps.stripe, members, deps.appBaseURL, deps.logger).
 				WithPacks(deps.packCatalog, deps.packRequests).WithTiers(tiersOnWeb).WithPrices(deps.soloPrices, deps.packPrices).
 				WithOffering(offering.Catalog(deps.packCatalog), soldOnWeb).Register(authed)
+			// A Solo plan Stripe bills changes its tier in place while tier_changes_web is on (it starts off):
+			// off, or no switches store, both routes answer 404 and ask Stripe nothing.
+			var tierChangesWeb func(ctx context.Context) bool
+			if sw != nil {
+				changes := &switches.Reader{Store: sw}
+				tierChangesWeb = func(ctx context.Context) bool { return changes.On(ctx, switches.TierChangesWeb) }
+			}
+			handlers.NewBillingTierHandler(deps.tenantStore, deps.stripe, deps.soloPrices, deps.logger).
+				WithSwitches(tierChangesWeb, tiersOnWeb, offering.Catalog(deps.packCatalog), soldOnWeb).Register(authed)
 		}
 		deps.appleHandler.Register(authed)
 		if deps.googleHandler != nil {
