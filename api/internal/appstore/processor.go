@@ -427,7 +427,7 @@ func (p *Processor) renewal(ctx context.Context, res billing.Result, txn Transac
 	}
 	if stored, _ := t.Metadata[p.store.MetaSubscription].(string); stored == "" || stored != txn.OriginalTransactionID {
 		p.logger.WarnContext(ctx, "appstore: renewal status for a subscription the account doesn't hold; ignored",
-			slog.String("tenant", tenantID), slog.String("transaction", txn.TransactionID))
+			slog.String("tenant", tenantID), transactionRef(txn.TransactionID))
 		res.Ignored = true
 		return res, nil
 	}
@@ -468,7 +468,7 @@ func (p *Processor) apply(ctx context.Context, res billing.Result, kind string, 
 	}
 	if tenantID == "" {
 		p.logger.WarnContext(ctx, "appstore: transaction names no account; recorded for reconciliation",
-			slog.String("transaction", txn.TransactionID), slog.String("type", kind))
+			transactionRef(txn.TransactionID), slog.String("type", kind))
 		res.Unmapped = true
 		return res, nil
 	}
@@ -492,7 +492,7 @@ func (p *Processor) apply(ctx context.Context, res billing.Result, kind string, 
 		// A test purchase is free: on a real account it would be tasks or
 		// a plan nobody paid for. Refused before anything is written.
 		p.logger.WarnContext(ctx, "appstore: test purchase refused on an account that takes only real ones",
-			slog.String("tenant", t.ID), slog.String("transaction", txn.TransactionID), slog.String("type", kind))
+			slog.String("tenant", t.ID), transactionRef(txn.TransactionID), slog.String("type", kind))
 		return res, ErrSandbox
 	}
 	// Real money on an account that had a store test grant (a TestFlight tester buying the App Store build, a licence
@@ -542,7 +542,7 @@ func (p *Processor) pack(ctx context.Context, res billing.Result, t tenant.Tenan
 			return res, err
 		}
 		res.Action = "pack refunded"
-		p.logger.InfoContext(ctx, "appstore: pack taken back", slog.String("store", p.store.Name), slog.String("tenant", t.ID), slog.String("transaction", txn.TransactionID))
+		p.logger.InfoContext(ctx, "appstore: pack taken back", slog.String("store", p.store.Name), slog.String("tenant", t.ID), transactionRef(txn.TransactionID))
 		return res, nil
 	}
 	g := packs.Grant{TenantID: t.ID, Pack: pack.ID, Tasks: pack.Tasks * max(txn.Quantity, 1), Kind: packs.KindBought,
@@ -559,7 +559,7 @@ func (p *Processor) pack(ctx context.Context, res billing.Result, t tenant.Tenan
 		packs.TellApproved(ctx, p.requests, p.alerts, t.ID, g.RequestID, e.ID, p.now().UTC())
 	}
 	p.logger.InfoContext(ctx, "appstore: pack recorded", slog.String("tenant", t.ID), slog.String("pack", pack.ID),
-		slog.String("transaction", txn.TransactionID), slog.Bool("created", created))
+		transactionRef(txn.TransactionID), slog.Bool("created", created))
 	return res, nil
 }
 
@@ -589,7 +589,7 @@ func (p *Processor) creditPack(ctx context.Context, res billing.Result, t tenant
 		}
 		res.Action = "pack refunded"
 		p.logger.InfoContext(ctx, "appstore: pack of credits taken back", slog.String("store", p.store.Name), slog.String("tenant", t.ID),
-			slog.String("transaction", txn.TransactionID), slog.Int64("credits", back.Credits), slog.Int64("taken_back", back.TakenBack))
+			transactionRef(txn.TransactionID), slog.Int64("credits", back.Credits), slog.Int64("taken_back", back.TakenBack))
 		return res, nil
 	}
 	if c != nil {
@@ -604,7 +604,7 @@ func (p *Processor) creditPack(ctx context.Context, res billing.Result, t tenant
 		packs.TellApproved(ctx, p.requests, p.alerts, t.ID, g.RequestID, e.ID, p.now().UTC())
 	}
 	p.logger.InfoContext(ctx, "appstore: pack of credits recorded", slog.String("tenant", t.ID), slog.String("pack", pack.ID),
-		slog.String("transaction", txn.TransactionID), slog.Int64("credits", g.Credits), slog.Bool("created", created))
+		transactionRef(txn.TransactionID), slog.Int64("credits", g.Credits), slog.Bool("created", created))
 	return res, nil
 }
 
@@ -629,7 +629,7 @@ func (p *Processor) solo(ctx context.Context, res billing.Result, t tenant.Tenan
 		// Play's purchase after an end has a new token, so a set-aside one is
 		// never let through.
 		p.logger.InfoContext(ctx, "appstore: a subscription the account's billing was reset from; ignored",
-			slog.String("store", p.store.Name), slog.String("tenant", t.ID), slog.String("transaction", txn.TransactionID), slog.String("type", kind))
+			slog.String("store", p.store.Name), slog.String("tenant", t.ID), transactionRef(txn.TransactionID), slog.String("type", kind))
 		res.Ignored = true
 		return res, nil
 	}
@@ -667,7 +667,7 @@ func (p *Processor) solo(ctx context.Context, res billing.Result, t tenant.Tenan
 		// comes, from Apple (DID_RENEW) or the app. The store's notifications
 		// are applied as they come: they're the store's own word on a renewal.
 		p.logger.InfoContext(ctx, "appstore: a period that hasn't started; ignored until it does",
-			slog.String("store", p.store.Name), slog.String("tenant", t.ID), slog.String("transaction", txn.TransactionID), slog.String("type", kind))
+			slog.String("store", p.store.Name), slog.String("tenant", t.ID), transactionRef(txn.TransactionID), slog.String("type", kind))
 		res.Ignored = true
 		return res, nil
 	}
@@ -681,7 +681,7 @@ func (p *Processor) solo(ctx context.Context, res billing.Result, t tenant.Tenan
 			return res, nil
 		}
 		p.logger.WarnContext(ctx, "appstore: solo renewed with the store on an account kiff.dev bills for team; the account is paying twice",
-			slog.String("tenant", t.ID), slog.String("transaction", txn.TransactionID))
+			slog.String("tenant", t.ID), transactionRef(txn.TransactionID))
 		set := map[string]any{p.store.MetaExpiresAt: txn.Expires().Format(time.RFC3339)}
 		// Apple charged, so renewal was on when it did: unless it was turned
 		// off since.
