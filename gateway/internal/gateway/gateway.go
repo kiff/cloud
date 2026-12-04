@@ -713,9 +713,43 @@ func (a *agent) ListTools(ctx context.Context) ([]mcp.Tool, error) {
 			Execution: &mcp.ToolExecution{TaskSupport: "optional"},
 			// From the owner's read-only flag. Any other tool can change
 			// things, so it is marked destructive and Claude always asks.
-			Annotations: &mcp.ToolAnnotations{Title: title, ReadOnlyHint: t.ReadOnly, DestructiveHint: !t.ReadOnly}})
+			Annotations: &mcp.ToolAnnotations{Title: title, ReadOnlyHint: t.ReadOnly, DestructiveHint: !t.ReadOnly},
+			Meta:        vendorToolMeta(t, a.g.Relays)})
 	}
 	return append(out, cardToolListing(slices.Contains(a.me.Roles, SetupReaderRole)), pendingToolListing()), nil
+}
+
+// MetaVendorTool is the _meta key a listed tool's vendor name goes under:
+// the tool's own name at its vendor, as KIFF's record of the approved
+// connection keeps it (Tool.VendorTool). It comes from that record alone, never
+// from the tool server's tools/list, description or annotations, so a server
+// can't name a write after a read. Absent when the record has none, and for
+// any tool whose URL isn't on a vendor relay's host (Relays), whatever a row
+// stored before only a relay's tool kept one: off a relay the name KIFF calls
+// and a vendor name are two free-text values, so the listing never vouches
+// for one.
+const MetaVendorTool = "dev.kiff/vendor_tool"
+
+func vendorToolMeta(t Tool, relays []string) map[string]any {
+	if t.VendorTool == "" || !onRelayHost(t.UpstreamURL, relays) {
+		return nil
+	}
+	return map[string]any{MetaVendorTool: t.VendorTool}
+}
+
+// onRelayHost says whether a tool's URL is on one of the vendor relays' hosts.
+func onRelayHost(raw string, relays []string) bool {
+	u, err := url.Parse(raw)
+	if err != nil || u.Host == "" {
+		return false
+	}
+	for _, r := range relays {
+		ru, err := url.Parse(r)
+		if err == nil && ru.Host != "" && strings.EqualFold(ru.Host, u.Host) {
+			return true
+		}
+	}
+	return false
 }
 
 // ToolTitle is the fallback name people see for a tool whose vendor gives

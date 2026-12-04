@@ -171,7 +171,7 @@ func TestTafsEnglishAsDesigned(t *testing.T) {
 	body := html.UnescapeString(renderPage(t, "en", "/tafs"))
 	for _, s := range []string{
 		"The assistant that runs <em>your company's routine work.</em>",
-		"Across the apps you already use. You set its limits, the actions that matter wait for your yes, and the AI never sees your passwords or keys.",
+		"Across the apps you already use. You set its limits, the actions that matter wait for your yes, and the AI never sees your passwords.",
 		"Acknowledge every support ticket", "Save a customer who cancels",
 		// The real app screens beside the words (crops of Android captures), each with what it shows.
 		`/static/img/tafs/shots/card-light.png?v=`, `/static/img/tafs/shots/card-dark.webp?v=`,

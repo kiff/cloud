@@ -33,7 +33,7 @@ var tafsIT = tafsWords{
 	Skip:        "Vai al contenuto", Menu: "Menu principale", Languages: "Lingue", Pricing: "Prezzi", Download: "Scarica", Scroll: "Scorri",
 
 	H1: "L'assistente che gestisce", H1Em: "il lavoro di routine della tua azienda.",
-	Lede:     "Nelle app che usi già. Sei tu a fissarne i limiti, le azioni che contano aspettano il tuo sì e l'IA non vede mai le tue password o le tue chiavi.",
+	Lede:     "Nelle app che usi già. Sei tu a fissarne i limiti, le azioni che contano aspettano il tuo sì e l'IA non vede mai le tue password.",
 	Jobs:     [4]string{"Confermare ogni ticket", "Ricontattare i nuovi contatti", "Seguire i pacchi in ritardo", "Trattenere un cliente che disdice"},
 	HeroRing: "nessun accesso alla cieca · firmato sul tuo telefono ·", YesNo: "sì/no",
 

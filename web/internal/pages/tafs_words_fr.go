@@ -33,7 +33,7 @@ var tafsFR = tafsWords{
 	Skip:        "Aller au contenu", Menu: "Menu principal", Languages: "Langues", Pricing: "Tarifs", Download: "Télécharger", Scroll: "Défiler",
 
 	H1: "L'assistant qui prend en charge", H1Em: "le travail courant de votre entreprise.",
-	Lede:     "Dans les apps que vous utilisez déjà. Vous fixez ses limites, les actions qui comptent attendent votre oui, et l'IA ne voit jamais vos mots de passe ni vos clés.",
+	Lede:     "Dans les apps que vous utilisez déjà. Vous fixez ses limites, les actions qui comptent attendent votre oui, et l'IA ne voit jamais vos mots de passe.",
 	Jobs:     [4]string{"Accuser réception de chaque ticket", "Relancer les nouveaux prospects", "Suivre les colis en retard", "Retenir un client qui résilie"},
 	HeroRing: "aucun accès à l'aveugle · signé sur votre téléphone ·", YesNo: "oui/non",
 
