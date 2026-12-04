@@ -31,7 +31,8 @@ type Paused struct {
 
 // MoneyEvent is one of the issuer's money events on a card: a capture or a
 // refund, its authorization ("" for a capture none covers), its amount in
-// minor units.
+// minor units of the card's currency, and the shop's own amount and currency
+// (its FX) with the shop's name as the issuer wrote them.
 type MoneyEvent struct {
 	EventID       string
 	Account       string
@@ -39,14 +40,27 @@ type MoneyEvent struct {
 	Kind          string
 	Authorization string
 	Amount        int64
+	// Currency is the card's currency, lower case as the issuer writes it.
+	Currency string
+	// MerchantAmount and MerchantCurrency are what the shop charged, in its
+	// own currency: the same as Amount and Currency unless it charged in
+	// another.
+	MerchantAmount   int64
+	MerchantCurrency string
+	// MerchantName is the shop as the capture names it.
+	MerchantName string
 }
 
 // RecordMoney keeps an issuer money event once, by its event id, for the case
 // whose card it is, and settles the case's money again: a force capture or
 // an over-capture pauses the Card's buying in the same transaction, so
-// within limits buys nothing more until the owner resumes it. A repeat of an
-// event changes nothing. It answers the settlement, ErrCardNoCase for a card
-// no case issued (kept with an empty case), or ErrOtherAccount.
+// within limits buys nothing more until the owner resumes it. Two captures
+// no case's settlement shows are kept as card exceptions for the owner, and
+// pause too (card_exceptions.go): one on a card no case issued, on a known
+// account (capture_no_case: the account's buying by card), and one on a case
+// KIFF has as not bought (capture_after_end: its Card). A repeat of an event
+// changes nothing. It answers the settlement, ErrCardNoCase for a card no
+// case issued (kept with an empty case), or ErrOtherAccount.
 func (s *Store) RecordMoney(ctx context.Context, e MoneyEvent) (Settlement, error) {
 	if e.Kind != EventCapture && e.Kind != EventRefund {
 		return Settlement{}, errors.New("purchase: a money event is a capture or a refund")
@@ -54,6 +68,11 @@ func (s *Store) RecordMoney(ctx context.Context, e MoneyEvent) (Settlement, erro
 	if e.Amount < 0 {
 		e.Amount = -e.Amount
 	}
+	if e.MerchantAmount < 0 {
+		e.MerchantAmount = -e.MerchantAmount
+	}
+	e.Currency, e.MerchantCurrency = strings.ToLower(e.Currency), strings.ToLower(e.MerchantCurrency)
+	e.MerchantName = oneLine(e.MerchantName, 200)
 	now := s.now()
 	var out Settlement
 	var noCase bool
@@ -61,9 +80,26 @@ func (s *Store) RecordMoney(ctx context.Context, e MoneyEvent) (Settlement, erro
 		r, err := scanRow(tx.QueryRow(ctx, `SELECT `+rowCols+` FROM purchase.cases WHERE issued_card = $1 AND issued_card <> '' FOR UPDATE`, e.Card))
 		if errors.Is(err, ErrNoCase) {
 			noCase = true
-			_, err := tx.Exec(ctx, `INSERT INTO purchase.card_events (event_id, tenant_id, case_id, version, card, kind, authorization_id, amount, at)
-				VALUES ($1, '', '', 0, $2, $3, $4, $5, $6) ON CONFLICT DO NOTHING`, e.EventID, e.Card, e.Kind, e.Authorization, e.Amount, now)
-			return err
+			tag, err := tx.Exec(ctx, `INSERT INTO purchase.card_events (event_id, tenant_id, case_id, version, card, kind, authorization_id, amount, at,
+				currency, merchant_amount, merchant_currency, merchant_name)
+				VALUES ($1, '', '', 0, $2, $3, $4, $5, $6, $7, $8, $9, $10) ON CONFLICT DO NOTHING`,
+				e.EventID, e.Card, e.Kind, e.Authorization, e.Amount, now, e.Currency, e.MerchantAmount, e.MerchantCurrency, e.MerchantName)
+			if err != nil || tag.RowsAffected() == 0 || e.Kind != EventCapture {
+				return err
+			}
+			// A capture on a card no case issued: no Card can be named, so the account's buying by card pauses, when
+			// the issuer's account is a business KIFF knows. An unknown account has no owner here to tell.
+			// A business's issuing account is a custom connected account KIFF's platform made for it: only KIFF
+			// issues cards on it, so a card there no case issued is still KIFF's to answer for, never the
+			// business's own.
+			var tenant string
+			switch err := tx.QueryRow(ctx, `SELECT tenant_id FROM purchase.accounts WHERE account = $1`, e.Account).Scan(&tenant); {
+			case errors.Is(err, pgx.ErrNoRows) || e.Account == "":
+				return nil
+			case err != nil:
+				return err
+			}
+			return keepException(ctx, tx, tenant, CaptureNoCase, AllCards, "", "", e, now)
 		}
 		if err != nil {
 			return err
@@ -73,19 +109,27 @@ func (s *Store) RecordMoney(ctx context.Context, e MoneyEvent) (Settlement, erro
 		if err := tx.QueryRow(ctx, `SELECT account FROM purchase.accounts WHERE tenant_id = $1`, c.Tenant).Scan(&account); err != nil || !s.accountMatches(account, e.Account) {
 			return ErrOtherAccount
 		}
-		if _, err := tx.Exec(ctx, `INSERT INTO purchase.card_events (event_id, tenant_id, case_id, version, card, kind, authorization_id, amount, at)
-			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) ON CONFLICT DO NOTHING`,
-			e.EventID, c.Tenant, c.CaseID, c.Version, e.Card, e.Kind, e.Authorization, e.Amount, now); err != nil {
+		tag, err := tx.Exec(ctx, `INSERT INTO purchase.card_events (event_id, tenant_id, case_id, version, card, kind, authorization_id, amount, at,
+			currency, merchant_amount, merchant_currency, merchant_name)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) ON CONFLICT DO NOTHING`,
+			e.EventID, c.Tenant, c.CaseID, c.Version, e.Card, e.Kind, e.Authorization, e.Amount, now, e.Currency, e.MerchantAmount, e.MerchantCurrency, e.MerchantName)
+		if err != nil {
 			return err
 		}
 		if out, err = settleIn(ctx, tx, c); err != nil {
 			return err
 		}
 		if out.Exception {
-			_, err = tx.Exec(ctx, `INSERT INTO purchase.paused (tenant_id, card_id, reason, case_id, at) VALUES ($1, $2, $3, $4, $5)
-				ON CONFLICT (tenant_id, card_id) DO NOTHING`, c.Tenant, c.Card.ID, out.Money, c.CaseID, now)
+			if _, err := tx.Exec(ctx, `INSERT INTO purchase.paused (tenant_id, card_id, reason, case_id, at) VALUES ($1, $2, $3, $4, $5)
+				ON CONFLICT (tenant_id, card_id) DO NOTHING`, c.Tenant, c.Card.ID, out.Money, c.CaseID, now); err != nil {
+				return err
+			}
 		}
-		return err
+		// A capture on a case KIFF has as not bought: money moved where KIFF's answer was that nothing was bought.
+		if tag.RowsAffected() == 1 && e.Kind == EventCapture && notBought(r.State) {
+			return keepException(ctx, tx, c.Tenant, CaptureAfterEnd, c.Card.ID, c.CaseID, c.Agent, e, now)
+		}
+		return nil
 	})
 	if err != nil {
 		return Settlement{}, err
@@ -166,24 +210,41 @@ func settleIn(ctx context.Context, tx pgx.Tx, c Case) (Settlement, error) {
 	return Settle(events, approved, c.Price.Max), nil
 }
 
-// PausedCard says whether a Card's buying is paused, and why.
+// PausedCard says whether a Card's buying is paused, and why: its own pause
+// first, else the account's (AllCards).
 func (s *Store) PausedCard(ctx context.Context, tenant, cardID string) (Paused, error) {
 	var p Paused
-	err := s.Pool.QueryRow(ctx, `SELECT reason, case_id FROM purchase.paused WHERE tenant_id = $1 AND card_id = $2`, tenant, cardID).Scan(&p.Reason, &p.CaseID)
+	err := s.Pool.QueryRow(ctx, `SELECT reason, case_id FROM purchase.paused WHERE tenant_id = $1 AND card_id IN ($2, '*')
+		ORDER BY card_id = '*' LIMIT 1`, tenant, cardID).Scan(&p.Reason, &p.CaseID)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return Paused{}, nil
 	}
 	return p, err
 }
 
-// Resume lifts a Card's pause: the owner's to do, after reading why.
+// Resume lifts a Card's pause (or the account's, AllCards), and closes the
+// card exceptions that paused it: the owner's to do, after reading why.
 func (s *Store) Resume(ctx context.Context, tenant, cardID string) error {
-	_, err := s.Pool.Exec(ctx, `DELETE FROM purchase.paused WHERE tenant_id = $1 AND card_id = $2`, tenant, cardID)
-	return err
+	return pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
+		if _, err := tx.Exec(ctx, `DELETE FROM purchase.paused WHERE tenant_id = $1 AND card_id = $2`, tenant, cardID); err != nil {
+			return err
+		}
+		_, err := tx.Exec(ctx, `UPDATE purchase.card_exceptions SET resumed_at = $3 WHERE tenant_id = $1 AND card_id = $2 AND resumed_at IS NULL`,
+			tenant, cardID, s.now())
+		return err
+	})
 }
 
 // oneLine is an issuer's word as KIFF keeps it: one line, at most max runes.
+// Format characters (bidi overrides, zero-width) are dropped: a shop's name
+// reaches the owner, and U+202E could draw it as another shop's.
 func oneLine(s string, max int) string {
+	s = strings.Map(func(r rune) rune {
+		if unicode.Is(unicode.Cf, r) {
+			return -1
+		}
+		return r
+	}, s)
 	s = strings.Join(strings.FieldsFunc(s, func(r rune) bool { return unicode.IsSpace(r) || unicode.IsControl(r) }), " ")
 	if r := []rune(s); len(r) > max {
 		return string(r[:max])

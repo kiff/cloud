@@ -106,8 +106,10 @@ CREATE TABLE IF NOT EXISTS purchase.card_events (
 CREATE INDEX IF NOT EXISTS purchase_card_events_case ON purchase.card_events (tenant_id, case_id, version);
 
 -- A Card whose buying is paused: a force capture or an over-capture on one
--- of its purchases. Within limits buys nothing until the owner resumes it;
--- the owner's own approval still decides.
+-- of its purchases, or a capture on one KIFF has as not bought. card_id '*'
+-- pauses every Card of the account: a capture on a card no case issued.
+-- Within limits buys nothing until the owner resumes it; the owner's own
+-- approval still decides.
 CREATE TABLE IF NOT EXISTS purchase.paused (
     tenant_id TEXT        NOT NULL,
     card_id   TEXT        NOT NULL,
@@ -235,3 +237,32 @@ ALTER TABLE purchase.cases ADD COLUMN IF NOT EXISTS livemode BOOLEAN NOT NULL DE
 ALTER TABLE purchase.accounts ADD COLUMN IF NOT EXISTS country TEXT NOT NULL DEFAULT '';
 -- When the issuer's event that gave the country was created (unix seconds): an older account.updated never replaces it.
 ALTER TABLE purchase.accounts ADD COLUMN IF NOT EXISTS country_at BIGINT NOT NULL DEFAULT 0;
+
+-- A capture as the issuer wrote it: the card's currency, and the shop's own amount and currency when it charged in
+-- another (its FX), with the shop's name as the capture names it.
+ALTER TABLE purchase.card_events ADD COLUMN IF NOT EXISTS currency TEXT NOT NULL DEFAULT '';
+ALTER TABLE purchase.card_events ADD COLUMN IF NOT EXISTS merchant_amount BIGINT NOT NULL DEFAULT 0;
+ALTER TABLE purchase.card_events ADD COLUMN IF NOT EXISTS merchant_currency TEXT NOT NULL DEFAULT '';
+ALTER TABLE purchase.card_events ADD COLUMN IF NOT EXISTS merchant_name TEXT NOT NULL DEFAULT '';
+
+-- A capture the owner must see that no case's settlement shows (card_exceptions.go): one on a card no case issued
+-- (capture_no_case, card_id '*': the account's buying by card is paused, since no Card can be named), and one on a case
+-- KIFF has as not bought (capture_after_end). Codes and facts only, never words: tafs cloud words them. Open until
+-- the owner resumes the Card (or the account) it paused.
+CREATE TABLE IF NOT EXISTS purchase.card_exceptions (
+    event_id          TEXT        PRIMARY KEY,
+    tenant_id         TEXT        NOT NULL,
+    code              TEXT        NOT NULL,
+    card_id           TEXT        NOT NULL,
+    issued_card       TEXT        NOT NULL,
+    case_id           TEXT        NOT NULL,
+    agent             TEXT        NOT NULL,
+    merchant_name     TEXT        NOT NULL,
+    amount            BIGINT      NOT NULL,
+    currency          TEXT        NOT NULL,
+    merchant_amount   BIGINT      NOT NULL,
+    merchant_currency TEXT        NOT NULL,
+    at                TIMESTAMPTZ NOT NULL,
+    resumed_at        TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS purchase_card_exceptions_open ON purchase.card_exceptions (tenant_id) WHERE resumed_at IS NULL;

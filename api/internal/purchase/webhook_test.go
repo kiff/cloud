@@ -154,6 +154,14 @@ func TestMoneyEventsSettleTheCaseAndAForceCapturePausesTheCard(t *testing.T) {
 	if err := s.Pool.QueryRow(ctx, `SELECT count(*) FROM purchase.card_events WHERE card = 'ic_nobody' AND case_id = ''`).Scan(&orphan); err != nil || orphan != 1 {
 		t.Fatalf("the card in no case's event: %d %v", orphan, err)
 	}
+	// The capture on the card no case issued, on the business's own account, pauses its buying by card (every Card),
+	// and is kept for the owner; another account's isn't.
+	if p, _ := s.PausedCard(ctx, c.Tenant, c.Card.ID); p.Reason != CaptureNoCase {
+		t.Fatalf("the account's pause: %+v", p)
+	}
+	if x, err := s.OpenExceptions(ctx, c.Tenant); err != nil || len(x) != 1 || x[0].Code != CaptureNoCase || x[0].Card != AllCards || x[0].Amount != 100 {
+		t.Fatalf("the exception: %+v %v", x, err)
+	}
 	// A capture no authorization covers: a force capture, and the Card pauses.
 	call(transactionEvent("evt_f", "ipi_f", "capture", "ic_money", "acct_acme", -500, ""))
 	if got, _ := s.Settlement(ctx, c.Tenant, c.CaseID, 1); got.Money != MoneyForceCapture || !got.Exception {
@@ -170,6 +178,16 @@ func TestMoneyEventsSettleTheCaseAndAForceCapturePausesTheCard(t *testing.T) {
 	}
 	if err := s.Resume(ctx, c.Tenant, c.Card.ID); err != nil {
 		t.Fatal(err)
+	}
+	// The Card's own pause is lifted, the account's still holds.
+	if err := s.Decide(ctx, next.Tenant, next.CaseID, 1, digest, within); !errors.Is(err, ErrOutsideLimits) {
+		t.Fatalf("within limits with the account paused: %v", err)
+	}
+	if err := s.Resume(ctx, c.Tenant, AllCards); err != nil {
+		t.Fatal(err)
+	}
+	if x, _ := s.OpenExceptions(ctx, c.Tenant); len(x) != 0 {
+		t.Fatalf("open once resumed: %+v", x)
 	}
 	if err := s.Decide(ctx, next.Tenant, next.CaseID, 1, digest, within); err != nil {
 		t.Fatalf("within limits once resumed: %v", err)

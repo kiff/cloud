@@ -24,6 +24,7 @@ type meRig struct {
 	mux      http.Handler
 	tenantID string
 	tenant   tenant.Tenant
+	store    tenant.Store
 }
 
 // newMeRig provisions a tenant with the given metadata, mounts
@@ -59,7 +60,18 @@ func newMeRig(t *testing.T, metadata map[string]any, opts ...handlers.MeOption) 
 		APIKey:  true,
 	}))
 
-	return &meRig{mux: wrapped, tenantID: tnt.ID, tenant: tnt}
+	return &meRig{mux: wrapped, tenantID: tnt.ID, tenant: tnt, store: store}
+}
+
+// newMeRigAs is newMeRig with id (its tenant set to the rig's) as the caller.
+func newMeRigAs(t *testing.T, id auth.Identity, opts ...handlers.MeOption) *meRig {
+	t.Helper()
+	rig := newMeRig(t, nil, opts...)
+	inner := http.NewServeMux()
+	handlers.NewMeHandler(rig.store, opts...).Register(inner)
+	id.Tenant = rig.tenantID
+	rig.mux = withFakeIdentity(inner, id)
+	return rig
 }
 
 // driveGetMe hits GET /v1/me on the rig and returns the parsed
@@ -428,5 +440,52 @@ func TestMe_SaysWhetherCardsThatBuyAreAvailable(t *testing.T) {
 	}
 	if _, ok := driveGetMe(t, newMeRig(t, nil))["purchases"]; ok {
 		t.Error("purchases not served: still said")
+	}
+}
+
+// /v1/me's purchases list the account's open card exceptions as codes and facts, for tafs cloud to word: [] when
+// there are none, and absent when they couldn't be read, which is never read as none.
+func TestMe_ListsTheCardExceptionsAsCodesAndFacts(t *testing.T) {
+	t.Parallel()
+	available := handlers.WithMePurchases(func(context.Context, string) (purchase.Availability, error) {
+		return purchase.Availability{Available: true, Country: "FR"}, nil
+	})
+	at := time.Date(2026, 12, 4, 11, 0, 0, 0, time.UTC)
+	owner := auth.Identity{Subject: "owner", Method: auth.MethodAPIKey, APIKey: true, Roles: []string{"tenant_owner"}}
+	// An agent's runtime key (the rig's own identity) reads none of them, not even "none".
+	runtime := newMeRig(t, nil, available, handlers.WithMeCardExceptions(func(context.Context, string) ([]purchase.CardException, error) {
+		return []purchase.CardException{{ID: "evt_g", Code: purchase.CaptureNoCase}}, nil
+	}, nil))
+	if p, _ := driveGetMe(t, runtime)["purchases"].(map[string]any); p["exceptions"] != nil {
+		t.Fatalf("a runtime key read them: %v", p["exceptions"])
+	}
+	for name, c := range map[string]struct {
+		x    []purchase.CardException
+		err  error
+		want any
+	}{
+		"none": {x: []purchase.CardException{}, want: []any{}},
+		"one in another currency": {x: []purchase.CardException{{ID: "evt_g", Code: purchase.CaptureNoCase, Card: purchase.AllCards, Merchant: "GADGETS INC",
+			Amount: 4620, Currency: "eur", MerchantAmount: 4990, MerchantCurrency: "usd", At: at}},
+			want: []any{map[string]any{"id": "evt_g", "code": "capture_no_case", "card": "*", "merchant": "GADGETS INC", "amount": float64(4620),
+				"currency": "eur", "merchant_amount": float64(4990), "merchant_currency": "usd", "at": "2026-12-04T11:00:00Z"}}},
+		"one on a purchase that didn't go through": {x: []purchase.CardException{{ID: "evt_nb", Code: purchase.CaptureAfterEnd, Card: "card_9f2c",
+			Case: "pc_nb", Agent: "agt_supplies", Merchant: "PAPETERIE", Amount: 1200, Currency: "eur", At: at}},
+			want: []any{map[string]any{"id": "evt_nb", "code": "capture_after_end", "card": "card_9f2c", "case": "pc_nb", "agent": "agt_supplies",
+				"merchant": "PAPETERIE", "amount": float64(1200), "currency": "eur", "at": "2026-12-04T11:00:00Z"}}},
+		"KIFF couldn't read them": {err: errors.New("down")},
+	} {
+		rig := newMeRigAs(t, owner, available, handlers.WithMeCardExceptions(func(context.Context, string) ([]purchase.CardException, error) { return c.x, c.err }, nil))
+		p, _ := driveGetMe(t, rig)["purchases"].(map[string]any)
+		got, ok := p["exceptions"]
+		if c.want == nil {
+			if ok {
+				t.Errorf("%s: said %v", name, got)
+			}
+			continue
+		}
+		if !reflect.DeepEqual(got, c.want) {
+			t.Errorf("%s: %#v, want %#v", name, got, c.want)
+		}
 	}
 }

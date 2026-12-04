@@ -279,9 +279,10 @@ func (s *Store) Decide(ctx context.Context, tenant, caseID string, version int, 
 // Card's own limits are underCard's, for every decision.
 func (s *Store) withinLimits(ctx context.Context, tx pgx.Tx, c Case, l Limits) error {
 	// A force capture or an over-capture on one of its purchases pauses the
-	// Card's buying until the owner resumes it.
+	// Card's buying until the owner resumes it, and a capture on a card no
+	// case issued pauses every Card of the account (AllCards).
 	var paused bool
-	if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM purchase.paused WHERE tenant_id = $1 AND card_id = $2)`, c.Tenant, c.Card.ID).Scan(&paused); err != nil {
+	if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM purchase.paused WHERE tenant_id = $1 AND card_id IN ($2, '*'))`, c.Tenant, c.Card.ID).Scan(&paused); err != nil {
 		return err
 	}
 	if paused {
