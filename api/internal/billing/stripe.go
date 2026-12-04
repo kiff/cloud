@@ -291,6 +291,7 @@ func (s *Stripe) CreateCheckout(ctx context.Context, c Checkout) (string, error)
 	form.Set("tax_id_collection[enabled]", "true")
 	form.Set("billing_address_collection", "required")
 	noticeBeforePayment(form)
+	cardOnly(form)
 	form.Set("payment_method_collection", "always")
 	form.Set("success_url", c.SuccessURL)
 	form.Set("cancel_url", c.CancelURL)
@@ -343,6 +344,16 @@ const JapanNotice = "By paying you accept KIFF's [Terms](https://kiff.dev/terms)
 // noticeBeforePayment puts JapanNotice on a checkout's page.
 func noticeBeforePayment(form url.Values) {
 	form.Set("custom_text[submit][message]", JapanNotice)
+}
+
+// cardOnly offers a card and nothing else on every web checkout, whatever
+// the Stripe account has switched on: the pricing page says "Pay by card",
+// and a pack's credits come when it's paid, which a debit that confirms
+// days later (and can fail after) wouldn't keep. Apple Pay and Google Pay
+// still show, as Stripe offers them as cards. Another method is the
+// owner's decision, made here, never in the dashboard alone.
+func cardOnly(form url.Values) {
+	form.Set("payment_method_types[0]", "card")
 }
 
 // TierPrice is the lookup key of the Solo tier sold on the web as plan
@@ -402,6 +413,7 @@ func (s *Stripe) CreatePackCheckout(ctx context.Context, c PackCheckout) (string
 	form.Set("tax_id_collection[enabled]", "true")
 	form.Set("billing_address_collection", "required")
 	noticeBeforePayment(form)
+	cardOnly(form)
 	form.Set("success_url", c.SuccessURL)
 	form.Set("cancel_url", c.CancelURL)
 	if c.CustomerID != "" {
