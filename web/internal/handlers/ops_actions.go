@@ -196,7 +196,7 @@ func (h *OpsHandler) resetStoreBilling(w http.ResponseWriter, r *http.Request) {
 	v, err := h.api.OpsResetStoreBillingBearer(r.Context(), bearer, id, strings.TrimSpace(r.FormValue("confirm")), r.FormValue("reason"))
 	if err != nil {
 		h.logger.WarnContext(r.Context(), "ops console: store billing reset failed", slog.String("tenant", id), slog.String("err", err.Error()))
-		_ = pages.OpsStoreResetResult(id, nil, err.Error(), h.chrome(r)).Render(r.Context(), w)
+		_ = pages.OpsStoreResetResult(id, nil, apiRefusal(err), h.chrome(r)).Render(r.Context(), w)
 		return
 	}
 	_ = pages.OpsStoreResetResult(id, v, "", h.chrome(r)).Render(r.Context(), w)
@@ -215,4 +215,16 @@ func (h *OpsHandler) guardMutation(w http.ResponseWriter, r *http.Request) (stri
 		return "", false
 	}
 	return bearer, true
+}
+
+// apiRefusal is what an operator's page says when a write through the API failed: the API's own sentence (a refusal,
+// or a fixed sentence with a request id), never the request or a transport error, which stay in the log.
+func apiRefusal(err error) string {
+	var se *apiclient.StatusError
+	if errors.As(err, &se) {
+		if m := se.Message(); m != "" {
+			return m
+		}
+	}
+	return "the API didn't answer as expected; read the account again before you retry"
 }

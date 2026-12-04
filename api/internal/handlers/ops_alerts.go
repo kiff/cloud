@@ -21,7 +21,7 @@ func (h *OpsHandler) listAlerts(w http.ResponseWriter, r *http.Request) {
 	openOnly := r.URL.Query().Get("all") == ""
 	alerts, err := h.alertQueue.List(r.Context(), openOnly, 200)
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		h.opsFailed(w, r, "", err, nil)
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"alerts": alerts})
@@ -36,13 +36,13 @@ func (h *OpsHandler) syncAlerts(w http.ResponseWriter, r *http.Request) {
 
 	tenants, err := h.tenants.List(ctx, tenant.ListFilter{})
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		h.opsFailed(w, r, "", err, nil)
 		return
 	}
 	monthFrom := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC)
 	rows, err := h.usage.Snapshot(ctx, usage.Filter{HourFrom: monthFrom})
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		h.opsFailed(w, r, "", err, nil)
 		return
 	}
 	byTenant := groupUsageByTenant(rows)
@@ -57,7 +57,7 @@ func (h *OpsHandler) syncAlerts(w http.ResponseWriter, r *http.Request) {
 			if _, err := h.alertQueue.Upsert(ctx, operatoralerts.Upsert{
 				TenantID: t.ID, TenantSlug: t.Slug, Kind: s.Key, Severity: s.Level, Detail: s.Detail,
 			}, now); err != nil {
-				writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+				h.opsFailed(w, r, "", err, nil)
 				return
 			}
 			upserted++
@@ -65,7 +65,7 @@ func (h *OpsHandler) syncAlerts(w http.ResponseWriter, r *http.Request) {
 	}
 	alerts, err := h.alertQueue.List(ctx, true, 200)
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		h.opsFailed(w, r, "", err, nil)
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"synced": upserted, "alerts": alerts})
@@ -96,7 +96,7 @@ func (h *OpsHandler) alertStatus(w http.ResponseWriter, r *http.Request, status,
 			http.NotFound(w, r)
 			return
 		}
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		h.opsFailed(w, r, "", err, nil)
 		return
 	}
 	writeJSON(w, http.StatusOK, a)
