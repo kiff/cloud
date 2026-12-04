@@ -596,6 +596,14 @@ func run() error {
 		}
 		payReports = payreports.NewPostgresStore(pool)
 	}
+	// Purchases' schema, when purchases are on, applied here with every other
+	// store's: a failure fails the boot, so a bad migration stops the rollout at
+	// its health check instead of serving live cards half wired. newRouter
+	// wires purchases only once it's applied.
+	purchaseSchema, err := applyPurchaseSchema(ctx, pool, os.Getenv, purchase.ApplySchema)
+	if err != nil {
+		return err
+	}
 	var mandateStore mandate.Store
 	if pool != nil {
 		if err := mandate.ApplySchema(ctx, pool); err != nil {
@@ -1366,6 +1374,7 @@ func run() error {
 		agentDrafts:              agentDrafts,
 		halts:                    haltStore,
 		payReports:               payReports,
+		purchaseSchema:           purchaseSchema,
 		planques:                 planquesFor(splitCSV(os.Getenv(envPlanqueURLs)), permitIssuer),
 		devSessionStore:          devSessionStore,
 		deviceStore:              deviceStore,
@@ -1559,6 +1568,9 @@ type routerDeps struct {
 	googleBilling bool
 	appBaseURL    string
 	pool          *pgxpool.Pool
+	// purchaseSchema is whether the boot applied the purchase schema
+	// (applyPurchaseSchema): only then are purchases wired.
+	purchaseSchema bool
 	// gatewayOwners overrides the gateway-table read of who connected each
 	// tool; tests set it.
 	gatewayOwners    handlers.GatewayToolOwners
@@ -2200,55 +2212,51 @@ func newRouter(deps routerDeps) http.Handler {
 		if off != "" {
 			deps.logger.Error("purchases: off", slog.String("why", off))
 		}
-		if on && deps.pool != nil {
-			if err := purchase.ApplySchema(context.Background(), deps.pool); err != nil {
-				deps.logger.Error("purchases: schema", slog.String("err", err.Error()))
-			} else {
-				store, tenants := purchaseStore(context.Background(), deps.pool, os.Getenv, deps.logger)
-				propOpts = append(propOpts, handlers.WithProposalsPurchases(store))
-				// The kill switches, wherever purchases are served: switched off,
-				// or unread, no purchase starts, no card or pay is minted or
-				// sent, and every card's live authorization is declined.
-				var purchasesPaused func(context.Context) bool
-				var switchReader *switches.Reader
-				if sw != nil {
-					switchReader = &switches.Reader{Store: sw}
-					purchasesPaused = func(ctx context.Context) bool { return !switchReader.On(ctx, switches.Purchases) }
-					store.Paused = purchasesPaused
-				}
-				if hook, why := issuingWebhook(store, deps.logger, os.Getenv); hook != nil {
-					mux.Handle("POST /v1/issuing/authorizations", hook)
-				} else if why != "" {
-					deps.logger.Error("purchases: the issuing webhook isn't served", slog.String("why", why))
-				}
-				go sweepPurchases(store, purchaseReleases(deps), deps.logger)
-				receiptsFor(store, deps.logger).Register(authed, mux)
-				(&handlers.PurchaseMerchants{Store: store, Tenants: tenants}).Register(authed)
-				// A decided case's execution, driven by the gateway: lease,
-				// card, the pay's purchase argument, its assignment, and what
-				// the gateway pulled from planque, judged against Stripe's
-				// money; unsettled past purchasePayWait, the owner is asked.
-				exec := &handlers.PurchaseExec{Store: store, Settle: &purchase.Reconciler{Store: store, Wait: purchasePayWait}, Logger: deps.logger, Tenants: tenants,
-					Paused: purchasesPaused}
-				if deps.permitIssuer != nil {
-					// The case's card and pay permits, minted from the case.
-					exec.Permits = deps.permitIssuer
-				}
-				exec.Register(authed)
-				// A relay's pay opens its purchase's case from planque's
-				// signed checkout (purchase_open.go). Card fill only while
-				// the issuer is in test mode (KIFF_PURCHASE_CARD_FILL=test).
-				if deps.mandateStore != nil {
-					propOpts = append(propOpts, handlers.WithProposalsPurchaseOpening(store, purchaseRules{deps.mandateStore},
-						cardFill(store.Live, os.Getenv, deps.logger)), handlers.WithProposalsCheckoutV2Only(os.Getenv(envCheckoutV2Only) == "on"),
-						handlers.WithProposalsPurchaseTenants(tenants), handlers.WithProposalsPurchaseCountry(func(ctx context.Context, tenant string) (purchase.Availability, error) {
-							return store.Availability(ctx, tenant, tenants)
-						}))
-				}
-				// After the opening, so it reads the same switches too.
-				if switchReader != nil {
-					propOpts = append(propOpts, handlers.WithProposalsSwitches(switchReader))
-				}
+		if on && deps.pool != nil && deps.purchaseSchema {
+			store, tenants := purchaseStore(context.Background(), deps.pool, os.Getenv, deps.logger)
+			propOpts = append(propOpts, handlers.WithProposalsPurchases(store))
+			// The kill switches, wherever purchases are served: switched off,
+			// or unread, no purchase starts, no card or pay is minted or
+			// sent, and every card's live authorization is declined.
+			var purchasesPaused func(context.Context) bool
+			var switchReader *switches.Reader
+			if sw != nil {
+				switchReader = &switches.Reader{Store: sw}
+				purchasesPaused = func(ctx context.Context) bool { return !switchReader.On(ctx, switches.Purchases) }
+				store.Paused = purchasesPaused
+			}
+			if hook, why := issuingWebhook(store, deps.logger, os.Getenv); hook != nil {
+				mux.Handle("POST /v1/issuing/authorizations", hook)
+			} else if why != "" {
+				deps.logger.Error("purchases: the issuing webhook isn't served", slog.String("why", why))
+			}
+			go sweepPurchases(store, purchaseReleases(deps), deps.logger)
+			receiptsFor(store, deps.logger).Register(authed, mux)
+			(&handlers.PurchaseMerchants{Store: store, Tenants: tenants}).Register(authed)
+			// A decided case's execution, driven by the gateway: lease,
+			// card, the pay's purchase argument, its assignment, and what
+			// the gateway pulled from planque, judged against Stripe's
+			// money; unsettled past purchasePayWait, the owner is asked.
+			exec := &handlers.PurchaseExec{Store: store, Settle: &purchase.Reconciler{Store: store, Wait: purchasePayWait}, Logger: deps.logger, Tenants: tenants,
+				Paused: purchasesPaused}
+			if deps.permitIssuer != nil {
+				// The case's card and pay permits, minted from the case.
+				exec.Permits = deps.permitIssuer
+			}
+			exec.Register(authed)
+			// A relay's pay opens its purchase's case from planque's
+			// signed checkout (purchase_open.go). Card fill only while
+			// the issuer is in test mode (KIFF_PURCHASE_CARD_FILL=test).
+			if deps.mandateStore != nil {
+				propOpts = append(propOpts, handlers.WithProposalsPurchaseOpening(store, purchaseRules{deps.mandateStore},
+					cardFill(store.Live, os.Getenv, deps.logger)), handlers.WithProposalsCheckoutV2Only(os.Getenv(envCheckoutV2Only) == "on"),
+					handlers.WithProposalsPurchaseTenants(tenants), handlers.WithProposalsPurchaseCountry(func(ctx context.Context, tenant string) (purchase.Availability, error) {
+						return store.Availability(ctx, tenant, tenants)
+					}))
+			}
+			// After the opening, so it reads the same switches too.
+			if switchReader != nil {
+				propOpts = append(propOpts, handlers.WithProposalsSwitches(switchReader))
 			}
 		}
 		// K4: the accounts whose calls are decided by their class, test
@@ -4469,6 +4477,22 @@ func purchasesOn(getenv func(string) string) (on bool, off string) {
 		return false, off
 	}
 	return true, ""
+}
+
+// applyPurchaseSchema applies the purchase schema when purchases are on and
+// there's a database, and reports whether it did. A failure is the boot's, as
+// every other store's schema is: with purchases on, an API that can't keep
+// purchase cases must not start, since the issuer's live authorizations, the
+// money events and the owner's exceptions would go unserved with only a log
+// line to say so. Off, nothing is applied.
+func applyPurchaseSchema(ctx context.Context, pool *pgxpool.Pool, getenv func(string) string, apply func(context.Context, *pgxpool.Pool) error) (bool, error) {
+	if on, _ := purchasesOn(getenv); !on || pool == nil {
+		return false, nil
+	}
+	if err := apply(ctx, pool); err != nil {
+		return false, fmt.Errorf("apply purchases: %w", err)
+	}
+	return true, nil
 }
 
 // cardFill reports whether a purchase may pay by card fill: only with
