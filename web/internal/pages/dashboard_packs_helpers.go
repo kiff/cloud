@@ -2,6 +2,7 @@ package pages
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/kiff/cloud/web/internal/apiclient"
 )
@@ -56,6 +57,31 @@ func billingSourceLine(v DashboardView) string {
 		return "Managed by your company's agreement."
 	}
 	return ""
+}
+
+// rateLine is the account's rate, "20% off your plan and packs, until 31
+// May 2027.", or "" when it has none. Its date is the last day it applies.
+func rateLine(v DashboardView) string {
+	if v.Me == nil || v.Me.Rate == nil || v.Me.Rate.Percent <= 0 {
+		return ""
+	}
+	r := v.Me.Rate
+	until, err := time.Parse("2006-01-02", r.Until)
+	if err != nil {
+		return ""
+	}
+	var what string
+	switch r.Covers {
+	case "plan":
+		what = "your plan"
+	case "packs":
+		what = "task packs"
+	case "both":
+		what = "your plan and task packs"
+	default:
+		return ""
+	}
+	return fmt.Sprintf("%d%% off %s, until %s.", r.Percent, what, until.Format("2 January 2006"))
 }
 
 // tasksLeftLine is "65 tasks left", or "" where there's no limit.

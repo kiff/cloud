@@ -77,6 +77,17 @@ type Me struct {
 	// HasBilling reports whether the tenant has a linked Stripe
 	// customer. Gates the "Manage billing" (Customer Portal) action.
 	HasBilling bool `json:"has_billing,omitempty"`
+	// Rate is the account's rate while it's in force, said only to whoever
+	// manages its billing; nil when there's none.
+	Rate *MeRate `json:"rate,omitempty"`
+}
+
+// MeRate is an account's rate: the percentage off, what it's off ("plan",
+// "packs" or "both"), and the last day it applies (YYYY-MM-DD).
+type MeRate struct {
+	Percent int    `json:"percent"`
+	Covers  string `json:"covers"`
+	Until   string `json:"until"`
 }
 
 // GetMeBearer fetches /v1/me using the supplied bearer (either a

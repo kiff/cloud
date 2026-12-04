@@ -1921,6 +1921,11 @@ func newRouter(deps routerDeps) http.Handler {
 				meOpts = append(meOpts, handlers.WithMeCardExceptions((&purchase.Store{Pool: deps.pool}).OpenExceptions, ownUse))
 			}
 		}
+		// Plan & usage says the account's rate while ops_discounts is on (it starts off), as its checkout reads it.
+		if rates := ratesStore(deps); rates != nil && sw != nil {
+			reader := &switches.Reader{Store: sw}
+			meOpts = append(meOpts, handlers.WithMeRate(rates, func(ctx context.Context) bool { return reader.On(ctx, switches.OpsDiscounts) }))
+		}
 		handlers.NewMeHandler(deps.tenantStore, meOpts...).Register(authed)
 		handlers.NewBillingPortalHandler(deps.tenantStore, deps.stripePortalClient, deps.appBaseURL, deps.logger).Register(authed)
 		if deps.stripe != nil {
