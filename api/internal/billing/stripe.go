@@ -236,8 +236,8 @@ type Checkout struct {
 	// AppleCredit marks TrialEnd as the end of the App Store Solo days the
 	// account already paid for, credited as Team days, not a trial.
 	AppleCredit bool
-	// Discount is the account's rate on its plan, when one applies now
-	// (row 33.7): its coupon goes on the subscription the checkout makes.
+	// Discount is the account's rate on its plan, when one applies now: its
+	// coupon goes on the subscription the checkout makes.
 	Discount *Discount
 	// SuccessURL and CancelURL are where Stripe sends the person back.
 	SuccessURL, CancelURL string
@@ -390,9 +390,9 @@ type PackCheckout struct {
 	// RequestID is the member's request this pack answers, and AnsweredBy
 	// who is buying it; both "" when it answers none.
 	RequestID, AnsweredBy string
-	// Discount is the account's rate on packs, when one applies now (row
-	// 33.7): the session carries its coupon and its id, which the payment
-	// is granted on (Processor.paidAsPinned).
+	// Discount is the account's rate on packs, when one applies now: the
+	// session carries its coupon and its id, which the payment is granted
+	// on (Processor.paidAsPinned).
 	Discount *Discount
 	// SuccessURL and CancelURL are where Stripe sends the person back.
 	SuccessURL, CancelURL string

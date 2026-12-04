@@ -887,6 +887,10 @@ func run() error {
 			}
 			logger.Info("billing: web prices pinned", slog.Int("solo", len(tierPrices)), slog.Int("packs", len(webPacks)))
 			billingProcessor.WithTierPrices(tierPrices).WithPackPrices(webPacks, stripeClient)
+			// A pack sold at an account's rate is granted only at that rate.
+			if pool != nil {
+				billingProcessor.WithDiscounts(&billing.PostgresDiscounts{Pool: pool})
+			}
 			soloPrices, packPrices = tierPrices, webPacks
 			maps.Copy(webAmounts, tierAmounts)
 			maps.Copy(webAmounts, packAmounts)
@@ -1484,6 +1488,11 @@ func run() error {
 		slog.Int("stub_subjects", len(fixtureSubjects)),
 	)
 
+	// Rates end on their date, whether or not ops_discounts is on now.
+	if pool != nil && stripeClient != nil && tenantStore != nil && operatorAudit != nil {
+		go handlers.RateSweep{Rates: &billing.PostgresDiscounts{Pool: pool}, Stripe: stripeClient, Tenants: tenantStore, Audit: operatorAudit, Logger: logger}.Run(ctx, time.Hour)
+	}
+
 	go func() {
 		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			logger.Error("server error", slog.String("err", err.Error()))
@@ -1924,14 +1933,17 @@ func newRouter(deps routerDeps) http.Handler {
 			// or one that can't be read, sells nothing.
 			var tiersOnWeb func(ctx context.Context) bool
 			var soldOnWeb func(ctx context.Context, name string) bool
+			// An account's rate rides on its checkouts while ops_discounts is on.
+			var ratesOnWeb func(ctx context.Context) bool
 			if sw != nil {
 				tiers := &switches.Reader{Store: sw}
 				tiersOnWeb = func(ctx context.Context) bool { return tiers.On(ctx, switches.SoloTiers) }
 				soldOnWeb = tiers.On
+				ratesOnWeb = func(ctx context.Context) bool { return tiers.On(ctx, switches.OpsDiscounts) }
 			}
 			handlers.NewBillingCheckoutHandler(deps.tenantStore, deps.stripe, members, deps.appBaseURL, deps.logger).
 				WithPacks(deps.packCatalog, deps.packRequests).WithTiers(tiersOnWeb).WithPrices(deps.soloPrices, deps.packPrices).
-				WithOffering(offering.Catalog(deps.packCatalog), soldOnWeb).Register(authed)
+				WithOffering(offering.Catalog(deps.packCatalog), soldOnWeb).WithRates(ratesStore(deps), ratesOnWeb).Register(authed)
 			// A Solo plan Stripe bills changes its tier in place while tier_changes_web is on (it starts off):
 			// off, or no switches store, both routes answer 404 and ask Stripe nothing.
 			var tierChangesWeb func(ctx context.Context) bool
@@ -2561,7 +2573,7 @@ func newRouter(deps routerDeps) http.Handler {
 	if deps.pool != nil && deps.stripe != nil && sw != nil && deps.operatorAudit != nil {
 		rates := &switches.Reader{Store: sw}
 		discountsOn := func(ctx context.Context) bool { return rates.On(ctx, switches.OpsDiscounts) }
-		opsOpts = append(opsOpts, handlers.WithOpsDiscounts(&billing.PostgresDiscounts{Pool: deps.pool}, deps.stripe, deps.soloPrices, deps.packPrices, discountsOn))
+		opsOpts = append(opsOpts, handlers.WithOpsDiscounts(ratesStore(deps), deps.stripe, deps.soloPrices, deps.packPrices, discountsOn))
 	}
 	handlers.NewOpsHandler(
 		deps.operatorSubjects,
@@ -4701,4 +4713,13 @@ func stripeLivemode(key string) (live, ok bool) {
 		return false, true
 	}
 	return false, false
+}
+
+// ratesStore is the accounts' rates (billing discounts), kept only in
+// Postgres: nil without a pool, so no rate is set and no checkout carries one.
+func ratesStore(deps routerDeps) billing.DiscountStore {
+	if deps.pool == nil {
+		return nil
+	}
+	return &billing.PostgresDiscounts{Pool: deps.pool}
 }

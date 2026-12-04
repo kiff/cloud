@@ -1,4 +1,4 @@
--- A stated rate for one account, set in /ops (row 33.7): a percentage off the
+-- A stated rate for one account, set in /ops: a percentage off the
 -- plan, the packs, or both, until an end date. Never a code: Stripe holds one
 -- coupon per rate, and no promotion code is ever made for it.
 CREATE TABLE IF NOT EXISTS cloud_meta.billing_discounts (

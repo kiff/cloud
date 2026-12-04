@@ -15,7 +15,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-// A discount is a stated rate for one account, set in /ops (row 33.7): a
+// A discount is a stated rate for one account, set in /ops: a
 // whole multiple of 5%, from 5% to 50%, off the plan, the packs, or both,
 // until an end date at most 12 months out. Never a code: Stripe holds one
 // coupon per rate (MetaDiscount on it), never a promotion code, and KIFF
