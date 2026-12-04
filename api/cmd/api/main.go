@@ -2319,7 +2319,9 @@ func newRouter(deps routerDeps) http.Handler {
 	}
 	if deps.meter != nil && deps.tenantStore != nil {
 		meterUsage := handlers.NewMeterUsageHandler(deps.tenantStore, deps.meter, deps.logger).WithToolTitles(gatewayTitles(deps)).WithOwnUse(ownUse).
-			WithTiers(tiersOn).WithTierChanges(tierChanges)
+			WithTiers(tiersOn).WithTierChanges(tierChanges).
+			// App Review's accounts find the packs waiting for Apple's review.
+			WithAppleReviewAccounts(strings.Split(os.Getenv(envAppleSandboxTenants), ",")...)
 		if deps.agentStore != nil {
 			meterUsage.WithAgentNames(deps.agentStore)
 		}
