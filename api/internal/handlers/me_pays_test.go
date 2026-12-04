@@ -113,6 +113,25 @@ func TestPays_AKeyReadsOnlyItsOwnPay(t *testing.T) {
 	}
 }
 
+// Invariant: a pay not bought answers the step it ended at as its status read gives it, and nothing more
+// Category: injection
+// Attack: why a pay bought nothing told to the taf as anything but a step's name, or on a pay that wasn't refused
+// Refused: ended is answered only as PayStatus has it (a step on contract's list, for a not-bought pay), and absent otherwise
+func TestPays_ANotBoughtPayAnswersItsStep(t *testing.T) {
+	t.Parallel()
+	pays := &fakePays{pays: map[string]purchase.PayStatus{
+		"p-pay":        {Status: tooloutcome.RefusedByTool, Ended: "checkout_changed"},
+		"p-pay-marked": {Status: tooloutcome.RefusedByTool},
+	}}
+	h := paysRig(t, pays, buyerKey)
+	if code, body := getPay(t, h, "p-pay"); code != 200 || body != `{"proposal":"p-pay","status":"refused_by_tool","asked":false,"ended":"checkout_changed"}`+"\n" {
+		t.Fatalf("not bought at a step: %d %s", code, body)
+	}
+	if code, body := getPay(t, h, "p-pay-marked"); code != 200 || body != `{"proposal":"p-pay-marked","status":"refused_by_tool","asked":false}`+"\n" {
+		t.Fatalf("not bought, no step: %d %s", code, body)
+	}
+}
+
 // Invariant: only an agent's key reads a pay this way, and a failed read is never an outcome
 // Category: authz
 // Attack: a person's session, or a runtime key bound to no agent, reads an agent's pays; or an outage reads as

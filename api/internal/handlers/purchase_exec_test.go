@@ -114,6 +114,11 @@ func execRig(t *testing.T, approval string) (*fakeExec, func(agent, method, path
 
 func execRigPaused(t *testing.T, approval string, paused func(context.Context) bool) (*fakeExec, func(agent, method, path, body string) (int, string)) {
 	t.Helper()
+	return execRigSettled(t, approval, paused, &fakeSettle{})
+}
+
+func execRigSettled(t *testing.T, approval string, paused func(context.Context) bool, settle *fakeSettle) (*fakeExec, func(agent, method, path, body string) (int, string)) {
+	t.Helper()
 	caseID := purchase.CaseIDFor(execTenant, execHolder)
 	now := time.Now()
 	row := purchase.Row{Case: purchase.Case{Tenant: execTenant, Agent: execAgent, CaseID: caseID, Version: 1, Currency: "EUR", Price: purchase.Price{Total: 250},
@@ -121,7 +126,7 @@ func execRigPaused(t *testing.T, approval string, paused func(context.Context) b
 		Digest: "sha256:x", State: purchase.StateApproved, ValidUntil: now.Add(10 * time.Minute)}
 	store := &fakeExec{row: row, checkout: json.RawMessage(`{"lines":[],"total":"2.50","currency":"EUR"}`), approval: approval,
 		page: purchase.PayPage{Audience: "https://planque.test/mcp/" + execTenant + "/grt_1", URL: "https://shop.example/pay", Ref: "e7"}}
-	h := &PurchaseExec{Store: store, Settle: &fakeSettle{}, Permits: execIssuer(t), Tenants: purchase.ParseTenants(purchase.AllTenants), Paused: paused}
+	h := &PurchaseExec{Store: store, Settle: settle, Permits: execIssuer(t), Tenants: purchase.ParseTenants(purchase.AllTenants), Paused: paused}
 	mux := http.NewServeMux()
 	h.Register(mux)
 	return store, func(agent, method, path, body string) (int, string) {
@@ -296,6 +301,39 @@ func TestASubmittedPayIsPulledByItsHolderAndAssignment(t *testing.T) {
 	}
 	if code, _ := call(execAgent, "POST", "/pulled", `{"version":1,"holder":"`+execHolder+`","assignment":"as1","outcome":"ordered"}`); code != http.StatusOK {
 		t.Errorf("pulled: %d", code)
+	}
+}
+
+// Invariant: why a pay bought nothing is kept only as a step on contract's list, on not_ordered only
+// Category: injection
+// Attack: a pull names page text, a newline or a step on another outcome as where the pay ended, to have it kept on the case and read back to the taf
+// Refused: a listed step on not_ordered is passed on as it came; anything else is dropped to "", and the pull still settles
+func TestAPullsEndedIsKeptOnlyAsAStepOnTheList(t *testing.T) {
+	for _, c := range []struct{ outcome, ended, want string }{
+		{"not_ordered", "checkout_changed", "checkout_changed"},
+		{"not_ordered", "card_unread", "card_unread"},
+		{"not_ordered", "", ""},
+		{"not_ordered", "Your card 4242 4242 4242 4242 was declined", ""},
+		{"not_ordered", "checkout_changed\\n", ""}, // a newline, escaped in the JSON body
+		{"not_ordered", "<html>refused</html>", ""},
+		{"not_ordered", "issuer_check", ""},
+		{"ordered", "checkout_changed", ""},
+		{"not_started", "fill", ""},
+		{"unknown", "fill", ""},
+	} {
+		settle := &fakeSettle{}
+		_, call := execRigSettled(t, "exc_owner", nil, settle)
+		call(execAgent, "POST", "/lease", holderBody)
+		if code, _ := call(execAgent, "POST", "/submitted", `{"version":1,"holder":"`+execHolder+`","grant":"g1","assignment":"as1"}`); code != http.StatusNoContent {
+			t.Fatalf("submitted: %d", code)
+		}
+		body := `{"version":1,"holder":"` + execHolder + `","assignment":"as1","outcome":"` + c.outcome + `","ended":"` + c.ended + `"}`
+		if code, out := call(execAgent, "POST", "/pulled", body); code != http.StatusOK {
+			t.Fatalf("%s %q: %d %s", c.outcome, c.ended, code, out)
+		}
+		if settle.got == nil || settle.got.Ended != c.want || settle.got.Outcome != c.outcome {
+			t.Errorf("%s %q: settled %+v, want ended %q", c.outcome, c.ended, settle.got, c.want)
+		}
 	}
 }
 

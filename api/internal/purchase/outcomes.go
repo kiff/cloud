@@ -3,7 +3,11 @@ package purchase
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"sort"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/kiff/cloud/contract"
 
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 )
@@ -139,6 +143,16 @@ type PayStatus struct {
 	// Money is PayCaptured, PayAuthorized or PayDiffers for a done pay
 	// whose case's money says so; "" otherwise, which says none of them.
 	Money string
+	// Ended is, for a pay its case ended not bought, the step planque's pay
+	// task named (contract's list); "" for any other pay, any other reason,
+	// or none. It's read on the same row as the status, never instead of it.
+	Ended string
+}
+
+// CaseEnded reads why a case ended with nothing bought: its latest version's
+// ended while that version is not bought, else "". Store is one (EndedOf).
+type CaseEnded interface {
+	EndedOf(ctx context.Context, tenant, caseID string) (string, error)
 }
 
 // A done pay's money, as PayStatus names it.
@@ -169,6 +183,9 @@ func (p PayOutcomes) Pay(ctx context.Context, tenantID, proposalID string) (PayS
 		return PayStatus{Status: tooloutcome.Sending}, nil
 	}
 	st := PayStatus{Status: o.Status, Asked: o.Status == tooloutcome.Unknown}
+	if p.Cases != nil && o.Status == tooloutcome.RefusedByTool && o.RefusedBy == RefusedByPurchase {
+		return p.notBought(ctx, tenantID, proposalID, st)
+	}
 	if o.Status != tooloutcome.Done || p.Cases == nil {
 		return st, nil
 	}
@@ -197,6 +214,51 @@ func (p PayOutcomes) Pay(ctx context.Context, tenantID, proposalID string) (PayS
 	}
 	st.Money = payMoney(money)
 	return st, nil
+}
+
+// notBought adds to st, a pay its case ended not bought, the step the case
+// keeps for it, when it's one on contract's list. If it can't be read, it
+// answers the error, never the status without it as if there were none.
+func (p PayOutcomes) notBought(ctx context.Context, tenantID, proposalID string, st PayStatus) (PayStatus, error) {
+	e, ok := p.Cases.(CaseEnded)
+	if !ok {
+		return st, nil
+	}
+	cases, err := p.casesOf(ctx, tenantID, []string{proposalID})
+	if err != nil {
+		return PayStatus{}, err
+	}
+	ended, err := e.EndedOf(ctx, tenantID, cases[proposalID])
+	if err != nil {
+		return PayStatus{}, err
+	}
+	st.Ended = contract.PayEndedStep(ended)
+	return st, nil
+}
+
+// EndedOf reads why caseID ended with nothing bought: its latest version's
+// ended while that version is not bought, else "" (and "" for a case it
+// doesn't hold, or where the purchase schema doesn't exist).
+func (s *Store) EndedOf(ctx context.Context, tenant, caseID string) (string, error) {
+	if s == nil || s.Pool == nil || caseID == "" {
+		return "", nil
+	}
+	var exists bool
+	if err := s.Pool.QueryRow(ctx, `SELECT to_regclass('purchase.cases') IS NOT NULL`).Scan(&exists); err != nil || !exists {
+		return "", err
+	}
+	var state, ended string
+	err := s.Pool.QueryRow(ctx, `SELECT state, ended FROM purchase.cases WHERE tenant_id = $1 AND case_id = $2
+		ORDER BY version DESC LIMIT 1`, tenant, caseID).Scan(&state, &ended)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", nil
+	} else if err != nil {
+		return "", err
+	}
+	if state != StateNotBought {
+		return "", nil
+	}
+	return ended, nil
 }
 
 // payMoney is a case's money as a pay's status names it: captured, in whole

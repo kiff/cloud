@@ -1,6 +1,10 @@
 package purchase
 
-import "time"
+import (
+	"time"
+
+	"github.com/kiff/cloud/contract"
+)
 
 // Pulled is what planque answered KIFF's pull of a case's pay
 // (planque/purchase_result): the task's claim of what happened. It's never
@@ -12,6 +16,19 @@ type Pulled struct {
 	Outcome  string
 	Last4    string
 	OrderRef string
+	// Ended is the step a not_ordered pay ended at, from contract's list
+	// (PulledEnded), or "". It never changes the verdict.
+	Ended string
+}
+
+// PulledEnded is ended when it's a step on contract's list and outcome is
+// not_ordered, else "": a step says why a pay bought nothing, and nothing
+// about any other outcome.
+func PulledEnded(outcome, ended string) string {
+	if outcome != OutcomeNotOrdered {
+		return ""
+	}
+	return contract.PayEndedStep(ended)
 }
 
 // Verdict is what reconciliation does with a case it pulled.
@@ -41,7 +58,7 @@ func Judge(p Pulled, s Settlement, age, wait time.Duration) (Verdict, string) {
 	case p.Outcome == "ordered" && money:
 		return VerdictOrdered, ""
 	case (p.Outcome == "not_ordered" || p.Outcome == "issuer_check" || p.Outcome == "not_started") && !money:
-		ended := ""
+		ended := PulledEnded(p.Outcome, p.Ended)
 		if p.Outcome == "issuer_check" {
 			ended = EndedIssuerCheck
 		}

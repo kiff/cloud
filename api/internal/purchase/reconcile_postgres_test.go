@@ -52,6 +52,8 @@ func TestTheReconcilerJudgesThePullAgainstTheMoney(t *testing.T) {
 		{"pc_r_ordered", &Pulled{Outcome: "ordered", Last4: "1234", OrderRef: "PL-1"}, true, VerdictOrdered, "", StateDone, ""},
 		{"pc_r_notord", &Pulled{Outcome: "not_ordered"}, false, VerdictNotOrdered, "", StateNotBought, ""},
 		{"pc_r_issuer", &Pulled{Outcome: "issuer_check"}, false, VerdictNotOrdered, "", StateNotBought, EndedIssuerCheck},
+		{"pc_r_step", &Pulled{Outcome: "not_ordered", Ended: "checkout_changed"}, false, VerdictNotOrdered, "", StateNotBought, "checkout_changed"},
+		{"pc_r_step_money", &Pulled{Outcome: "not_ordered", Ended: "checkout_changed"}, true, VerdictWait, VerdictAsk, StateUnknown, ""},
 		{"pc_r_saysord_nomoney", &Pulled{Outcome: "ordered"}, false, VerdictWait, VerdictAsk, StateUnknown, ""},
 		{"pc_r_saysnot_money", &Pulled{Outcome: "not_ordered"}, true, VerdictWait, VerdictAsk, StateUnknown, ""},
 		{"pc_r_submitted", &Pulled{Outcome: "submitted"}, false, VerdictWait, VerdictAsk, StateUnknown, ""},
@@ -224,5 +226,32 @@ func TestAnOrderWithAMoneyExceptionEndsOrderedWithTheCardPaused(t *testing.T) {
 	}
 	if p, err := s.PausedCard(ctx, c.Tenant, c.Card.ID); err != nil || p.Reason != MoneyOverCapture || p.CaseID != c.CaseID {
 		t.Fatalf("the Card: %+v %v", p, err)
+	}
+}
+
+// EndedOf reads the step a case keeps while its latest version is not bought,
+// and nothing for a case it doesn't hold.
+func TestEndedOfReadsANotBoughtCasesStep(t *testing.T) {
+	ctx := context.Background()
+	s, _ := testStore(t)
+	cs := executing(t, s, "pc_e_step", "ic_pc_e_step")
+	if err := s.Submitted(ctx, cs.Tenant, cs.CaseID, 1, "exe_pc_e_step", "g1", "as1"); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := s.EndedOf(ctx, cs.Tenant, cs.CaseID); err != nil || got != "" {
+		t.Fatalf("executing: %q %v", got, err)
+	}
+	r := &Reconciler{Store: s, Pull: fakePull{"as1": {Outcome: "not_ordered", Ended: "checkout_differs"}}, Wait: 10 * time.Minute}
+	if moved, err := r.Run(ctx); err != nil || moved[VerdictNotOrdered] != 1 {
+		t.Fatalf("run: %v %v", moved, err)
+	}
+	if got, err := s.EndedOf(ctx, cs.Tenant, cs.CaseID); err != nil || got != "checkout_differs" {
+		t.Fatalf("not bought: %q %v", got, err)
+	}
+	if got, err := s.EndedOf(ctx, "t_other", cs.CaseID); err != nil || got != "" {
+		t.Fatalf("another account: %q %v", got, err)
+	}
+	if got, err := s.EndedOf(ctx, cs.Tenant, "pc_none"); err != nil || got != "" {
+		t.Fatalf("no case: %q %v", got, err)
 	}
 }
