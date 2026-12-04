@@ -144,6 +144,14 @@ func TestChangeTierAtPeriodEnd(t *testing.T) {
 		}
 	}
 
+	// A metered price has no quantity, and none is set for it.
+	if form.Get("phases[0][items][0][quantity]") != "1" || form.Get("phases[1][items][0][quantity]") != "1" {
+		t.Fatalf("the licensed item lost its quantity: %v", form)
+	}
+	if form.Has("phases[0][items][1][quantity]") || form.Has("phases[1][items][1][quantity]") {
+		t.Fatalf("a quantity on the metered item: %v", form)
+	}
+
 	// No discount on the subscription: none on either phase.
 	for k := range form {
 		if strings.Contains(k, "[discounts]") {
@@ -165,8 +173,23 @@ func TestChangeTierAtPeriodEnd(t *testing.T) {
 	for p := 0; p < 2; p++ {
 		pre := "phases[" + strconv.Itoa(p) + "][discounts]"
 		got := []string{form.Get(pre + "[0][discount]"), form.Get(pre + "[1][coupon]"), form.Get(pre + "[2][discount]"), form.Get(pre + "[3][discount]")}
-		if strings.Join(got, ",") != "di_rate,co_old,di_more," {
+		if strings.Join(got, ",") != "di_rate,co_old,," {
 			t.Fatalf("phase %d discounts %v: %v", p, got, form)
+		}
+	}
+
+	// The phase lists none: the subscription's are carried, by id.
+	f = &fakeStripe{}
+	f.on("POST", "/v1/subscription_schedules", 200, sched)
+	f.on("POST", "/v1/subscription_schedules/sub_sched_1", 200, sched)
+	if _, err := f.serve(t).ChangeTierAtPeriodEnd(context.Background(), c, ""); err != nil {
+		t.Fatal(err)
+	}
+	_, form = formOf(t, f.writes[1])
+	for p := 0; p < 2; p++ {
+		pre := "phases[" + strconv.Itoa(p) + "][discounts]"
+		if got := form.Get(pre+"[0][discount]") + "," + form.Get(pre+"[1][discount]"); got != "di_rate,di_more" {
+			t.Fatalf("phase %d discounts %q: %v", p, got, form)
 		}
 	}
 	c.Discounts = nil
