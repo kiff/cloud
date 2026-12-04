@@ -190,11 +190,12 @@ func TestUpgradeTierChangeUpgradeGoesToThePaidPage(t *testing.T) {
 
 func TestUpgradeTierChangeGoesOnlyToStripesInvoice(t *testing.T) {
 	for dest, want := range map[string]string{
-		"https://invoice.stripe.com/i/acct_1/test_abc":  "https://invoice.stripe.com/i/acct_1/test_abc",
-		"https://invoice.stripe.com.evil.test/i/x":      "/upgrade?paid=plan",
-		"http://invoice.stripe.com/i/x":                 "/upgrade?paid=plan",
-		"https://user@invoice.stripe.com/i/x":           "/upgrade?paid=plan",
-		"https://checkout.stripe.com/c/pay/cs_test_abc": "/upgrade?paid=plan",
+		"https://invoice.stripe.com/i/acct_1/test_abc": "https://invoice.stripe.com/i/acct_1/test_abc",
+		"https://invoice.stripe.com.evil.test/i/x":     "/upgrade?paid=plan",
+		"http://invoice.stripe.com/i/x":                "/upgrade?paid=plan",
+		// Stripe's host with a user before it (written as a URL, not as an address in the source).
+		(&url.URL{Scheme: "https", User: url.User("someone"), Host: "invoice.stripe.com", Path: "/i/x"}).String(): "/upgrade?paid=plan",
+		"https://checkout.stripe.com/c/pay/cs_test_abc":                                                           "/upgrade?paid=plan",
 	} {
 		api := newTierAPI(changeOffering)
 		api.changeBody = map[string]any{"change": "now", "pending": true, "invoice_url": dest}

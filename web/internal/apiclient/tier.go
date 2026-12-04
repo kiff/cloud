@@ -25,9 +25,9 @@ type TierPreview struct {
 	// invoices at that time or refuses a stale sheet (sheet_expired).
 	Current  string      `json:"current"`
 	PricedAt *time.Time  `json:"priced_at,omitempty"`
-	From    *time.Time  `json:"from,omitempty"`
-	Charge  *TierCharge `json:"charge,omitempty"`
-	Credits int64       `json:"credits"`
+	From     *time.Time  `json:"from,omitempty"`
+	Charge   *TierCharge `json:"charge,omitempty"`
+	Credits  int64       `json:"credits"`
 }
 
 // TierCharge is an amount invoiced now: in the currency's minor unit, and
