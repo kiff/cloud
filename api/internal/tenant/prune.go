@@ -221,6 +221,7 @@ var cloudMetaKeptOnPrune = map[string]string{
 	"task_pack_takebacks":            "billing: a payment taken back before its pack was recorded; no tenant column, pruned after 30 days by the ledger",
 	"credit_pack_share_takebacks":    "billing: a payment partly refunded before its pack of credits was recorded; no tenant column, pruned after 30 days by the ledger",
 	"billing_usage_events":           "billing",
+	"billing_discounts":              "billing: the account's rates, what its invoices were discounted at",
 	"tenant_usage":                   "billing",
 	"operator_audit":                 "security: what operators did",
 	"membership_audit":               "security: who changed who could do what",
