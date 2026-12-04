@@ -39,6 +39,8 @@ type Play struct {
 	products map[string]map[string]map[string]any
 	acks     map[string]int
 	consumed map[string]int
+	// ackCalls counts every acknowledgement of a pack asked, Play's refusals included.
+	ackCalls map[string]int
 	// ackAs is the product Play takes a token's acknowledgement under, when set (AcknowledgeAs).
 	ackAs  map[string]string
 	access string
@@ -57,7 +59,7 @@ func NewPlay(t testing.TB, packageName string) *Play {
 		"private_key_id": "k1", "private_key": string(pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: der})),
 		"token_uri": "https://attacker.example/token"})
 	p := &Play{Package: packageName, ServiceAccountJSON: string(sa), key: key, subs: map[string]map[string]any{},
-		products: map[string]map[string]map[string]any{}, acks: map[string]int{}, consumed: map[string]int{}, ackAs: map[string]string{}, access: "access-" + rand.Text()}
+		products: map[string]map[string]map[string]any{}, acks: map[string]int{}, consumed: map[string]int{}, ackCalls: map[string]int{}, ackAs: map[string]string{}, access: "access-" + rand.Text()}
 	p.Server = httptest.NewServer(http.HandlerFunc(p.serve))
 	t.Cleanup(p.Server.Close)
 	return p
@@ -98,13 +100,22 @@ func (p *Play) AcknowledgeAs(token, product string) {
 	p.ackAs[token] = product
 }
 
-// Acks is how many times the subscription token was acknowledged.
 // Consumed is how many times KIFF consumed the pack purchase token.
 func (p *Play) Consumed(token string) int {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	return p.consumed[token]
 }
+
+// AckCalls is how many times KIFF asked Play to acknowledge the pack purchase
+// token, Play's refusals ("already acknowledged") included.
+func (p *Play) AckCalls(token string) int {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return p.ackCalls[token]
+}
+
+// Acks is how many times the token was acknowledged.
 
 func (p *Play) Acks(token string) int {
 	p.mu.Lock()
@@ -189,6 +200,7 @@ func (p *Play) serve(w http.ResponseWriter, r *http.Request) {
 		return
 	case r.Method == http.MethodPost && len(segs) == 6 && segs[2] == "products" && segs[4] == "tokens" && strings.HasSuffix(segs[5], ":acknowledge"):
 		token := strings.TrimSuffix(segs[5], ":acknowledge")
+		p.ackCalls[token]++
 		v, ok := p.products[segs[3]][token]
 		if !ok {
 			break

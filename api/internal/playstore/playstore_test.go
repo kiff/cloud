@@ -742,3 +742,58 @@ func TestAPackRestoredOnAnotherAccountIsCreditedToItsOwn(t *testing.T) {
 		t.Fatal("a voided pack was acknowledged")
 	}
 }
+
+// Invariant: KIFF acknowledges a pack only while Play says it isn't yet
+// Category: money
+// Attack: a pack bought the normal way is consumed by the app that bought it, which acknowledges it too; Play's notice
+// comes after, and KIFF, crediting from it, asked Play to acknowledge it again on every such notice: a needless call
+// Play refuses, which fails the notice and has Pub/Sub send it again should Play answer it with anything but a 400
+// Refused: a pack Play already counts as acknowledged (or consumed) is credited from the notice and Play isn't asked
+func TestANoticeAfterTheAppConsumedThePackDoesntAcknowledgeItAgain(t *testing.T) {
+	ctx := context.Background()
+	r := newRig(t)
+	id, token := r.account(t, nil)
+	consumed := func(v map[string]any) map[string]any {
+		v["acknowledgementState"], v["consumptionState"] = 1, 1
+		return v
+	}
+	notice := func(tok, msg string) playstore.DeveloperNotification {
+		n := playstore.DeveloperNotification{PackageName: pkg, MessageID: msg}
+		n.OneTimeProductNotification = &struct {
+			NotificationType int    `json:"notificationType"`
+			PurchaseToken    string `json:"purchaseToken"`
+			Sku              string `json:"sku"`
+		}{NotificationType: playstore.OneTimePurchased, PurchaseToken: tok, Sku: "bot.tafs.pack.rayo"}
+		return n
+	}
+
+	// Sent by the app, then consumed by it, then Play's notice.
+	r.play.SetProduct("bot.tafs.pack.rayo", "p-sent", playstoretest.Product(token, now))
+	if out, err := r.b.Purchased(ctx, "bot.tafs.pack.rayo", "p-sent", appstore.Caller{TenantID: id}); err != nil || out.Action != "pack" {
+		t.Fatalf("sent: %+v %v", out, err)
+	}
+	r.play.SetProduct("bot.tafs.pack.rayo", "p-sent", consumed(playstoretest.Product(token, now)))
+	if _, err := r.b.Notify(ctx, notice("p-sent", "n-sent")); err != nil {
+		t.Fatalf("the notice after the app consumed it: %v", err)
+	}
+
+	// Consumed by the app before it reached KIFF at all: credited from the notice alone.
+	r.play.SetProduct("bot.tafs.pack.rayo", "p-unsent", consumed(playstoretest.Product(token, now)))
+	if out, err := r.b.Notify(ctx, notice("p-unsent", "n-unsent")); err != nil || out.Action != "pack" {
+		t.Fatalf("the notice of a pack the app never sent: %+v %v", out, err)
+	}
+
+	for _, tok := range []string{"p-sent", "p-unsent"} {
+		// Not asked at all: Play's "already acknowledged" is a 400, which the client reads as no such purchase, so
+		// only the count of calls shows a needless one.
+		if n := r.play.AckCalls(tok); n != 0 {
+			t.Fatalf("%s: KIFF asked Play to acknowledge a pack it already counts as acknowledged, %d times", tok, n)
+		}
+		if n := r.play.Consumed(tok); n != 0 {
+			t.Fatalf("%s: KIFF consumed a pack the app consumed, %d times", tok, n)
+		}
+	}
+	if valid, _ := r.ledger.Valid(ctx, id, now); len(valid) != 2 {
+		t.Fatalf("credited %d packs, want the 2, once each", len(valid))
+	}
+}
