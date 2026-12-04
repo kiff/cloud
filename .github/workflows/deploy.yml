@@ -157,6 +157,9 @@ jobs:
     concurrency:
       group: kiff-deploy
       cancel-in-progress: false
+      # Every waiting deploy keeps its place, in order. Without it the group keeps one pending run, and a newly queued
+      # one cancels it: an older run queueing after the newest would cancel the newest, then skip itself below.
+      queue: max
     # The protected environment `production` (main only, admin-managed). Its environment variables
     # override repository variables of the same name, so the values that decide who may approve and
     # what counts can be changed only by an admin, never by anyone with write access to this repo.

@@ -48,6 +48,11 @@ if [ -n "$depth" ] && [ -n "$check" ] && [ -n "$creds" ] && [ "$depth" -lt "$che
 else
   echo "FAIL the deploy job must check out full history, run scripts/deploy-newest.sh, then take AWS credentials"; fail=1
 fi
+if grep -qE '^      queue: max$' <<<"$job"; then
+  echo "ok   waiting deploys keep their place (queue: max)"
+else
+  echo "FAIL the deploy job's concurrency needs queue: max, or a later older run cancels the newest one waiting"; fail=1
+fi
 n=$(grep -c "if: steps.newest.outputs.deploy == 'true'" <<<"$job" || true)
 if [ "$n" -ge 2 ]; then echo "ok   the credential and deploy steps wait for the check"; else echo "FAIL the credential and deploy steps must wait for the check ($n)"; fail=1; fi
 
