@@ -347,7 +347,7 @@ func TestKeptStructuredKeepsItsKeysAndReplacesMediaWhereItStands(t *testing.T) {
 	for _, s := range []string{
 		`{"note":"aGVsbG8gd29ybGQsIHRoaXMgaXMgYSBwbGFpbiBub3Rl"}`,
 		`{"file":"JVBERi0xLjcKJeLjz9MKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyA+Pg=="}`,
-		`{"token":"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2lnbmF0dXJl"}`,
+		`{"claims":"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2lnbmF0dXJl"}`,
 		`{"id":"ch_3NabcdEFGHijklMNOPqrstUV","note":"Thisisanordinarysentencewithoutanyspaces"}`,
 		`{"contentTypes":"image/png","media":"kept"}`,
 	} {

@@ -20,4 +20,8 @@ regexes = [
   # browser blocks (api/internal/handlers/browser_block.go): public, the same
   # value the tafs Chrome extension's build pins. Allowed by its value alone.
   '''^MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAExS_lxBTwDdO8wf8ksu6kkIF8r3Z-Vp3tWZUKjlBjQezW0BhCCW_0tkGqRewu0qBL8KDggls0cjFF-NDcnAjH7g$''',
+  # The kept-copy test's JWT-shaped probe ({"alg":"HS256"}, {"sub":"1"},
+  # "signature"): made up, signed by nothing, and base64 the media sniff
+  # must keep. Allowed by its value alone.
+  '''^eyJhbGciOiJIUzI1NiJ9\.eyJzdWIiOiIxIn0\.c2lnbmF0dXJl$''',
 ]
