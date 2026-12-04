@@ -218,7 +218,9 @@ func TestTheTestPhoneCantOverride(t *testing.T) {
 				req = req.WithContext(auth.WithIdentity(req.Context(), id))
 				w := httptest.NewRecorder()
 				mux.ServeHTTP(w, req)
-				if w.Code != http.StatusForbidden || !strings.Contains(w.Body.String(), "proof_test_key") {
+				// A session with a device's key never reaches /ops (ops.go,
+				// gate); the test-key refusal behind it stays as a second wall.
+				if w.Code != http.StatusNotFound {
 					t.Errorf("%s with the test %s key (release anyway %v): %d %s", action, key, releaseAnyway, w.Code, w.Body)
 				}
 			}

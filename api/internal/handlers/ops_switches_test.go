@@ -57,8 +57,13 @@ func TestOperatorsFlipSwitchesAuditedAndKeysCant(t *testing.T) {
 	if w := call(http.MethodPost, "/v1/ops/switches/purchase", `{"on": true, "reason": "x"}`, op); w.Code != http.StatusNotFound {
 		t.Fatalf("an unknown switch: %d", w.Code)
 	}
-	for _, key := range []auth.Identity{{Subject: opsSubject, AgentID: "agt_buy", APIKey: true}, {Subject: opsSubject, APIKey: true}} {
-		if w := call(http.MethodPost, "/v1/ops/switches/purchases", `{"on": true, "reason": "back on"}`, key); w.Code != http.StatusForbidden {
+	// A key with an operator's subject never reaches the switch: the console
+	// is a web session's (ops.go, gate).
+	for _, key := range []auth.Identity{
+		{Subject: opsSubject, Method: auth.MethodAPIKey, AgentID: "agt_buy", APIKey: true},
+		{Subject: opsSubject, Method: auth.MethodAPIKey, APIKey: true},
+	} {
+		if w := call(http.MethodPost, "/v1/ops/switches/purchases", `{"on": true, "reason": "back on"}`, key); w.Code != http.StatusNotFound {
 			t.Fatalf("a key turned a switch: %d %s", w.Code, w.Body)
 		}
 	}
