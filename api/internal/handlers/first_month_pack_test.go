@@ -3,8 +3,11 @@ package handlers
 import (
 	"context"
 	"errors"
+	"github.com/kiff/cloud/api/internal/offering"
 	"log/slog"
 	"net/http"
+	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -18,6 +21,28 @@ import (
 
 const firstMonth = "credits-firstmonth"
 
+// soldAtSeed reads each sold switch where it starts, with the names in on
+// turned on by an operator: the First month pack is off from its seed since
+// 4 December, and these tests turn it on to check how it's offered while it
+// is on sale.
+func soldAtSeed(on ...string) func(context.Context, string) bool {
+	return func(_ context.Context, name string) bool {
+		if slices.Contains(on, name) {
+			return true
+		}
+		cell := strings.TrimPrefix(name, "sold.")
+		i := strings.LastIndex(cell, ".")
+		if i < 0 {
+			return false
+		}
+		seeded, _ := offering.Seeded(cell[:i], offering.Channel(cell[i+1:]))
+		return seeded
+	}
+}
+
+// firstMonthOn is the switches with the First month pack turned back on.
+var firstMonthOn = soldAtSeed(offering.SwitchName(firstMonth, offering.Google))
+
 // failingBought is a read of what an account bought that fails.
 type failingBought struct{}
 
@@ -28,7 +53,7 @@ func (failingBought) BoughtPacks(context.Context, string) (map[string]bool, erro
 // firstMonthStore is an account's usage read on the production pack table,
 // with Google Play billing set up and bought as its read of what the
 // account bought.
-func firstMonthStore(t *testing.T, meta map[string]any, bought packs.BoughtRead) (*usageRig, *packs.Memory) {
+func firstMonthStore(t *testing.T, meta map[string]any, bought packs.BoughtRead, sold ...func(context.Context, string) bool) (*usageRig, *packs.Memory) {
 	t.Helper()
 	r := newUsageRig(t, meta)
 	catalog, err := packs.LoadCatalog()
@@ -41,9 +66,13 @@ func firstMonthStore(t *testing.T, meta map[string]any, bought packs.BoughtRead)
 		bought = ledger
 	}
 	r.mux = http.NewServeMux()
-	NewMeterUsageHandler(r.tenants, r.meter, slog.Default()).WithPacks(ledger, catalog).WithRequests(ledger).WithBought(bought).
+	h := NewMeterUsageHandler(r.tenants, r.meter, slog.Default()).WithPacks(ledger, catalog).WithRequests(ledger).WithBought(bought).
 		WithApple(appstore.NewMemoryAccounts()).WithGoogle().
-		WithClock(func() time.Time { return r.now }).Register(r.mux)
+		WithClock(func() time.Time { return r.now })
+	if len(sold) > 0 {
+		h.WithSold(sold[0])
+	}
+	h.Register(r.mux)
 	return r, ledger
 }
 
@@ -68,7 +97,7 @@ func TestTheFirstMonthPackIsListedUntilBought(t *testing.T) {
 		{}, // no plan yet: listed beside Solo
 		{tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyBillingSource: "google"},
 	} {
-		r, ledger := firstMonthStore(t, plan, nil)
+		r, ledger := firstMonthStore(t, plan, nil, firstMonthOn)
 		list := storePacks(t, r.get("/v1/me/usage"))
 		p, ok := list[firstMonth]
 		if !ok || len(list) != 3 {
@@ -134,7 +163,7 @@ func TestTheStoreFailsWhenBoughtCantBeRead(t *testing.T) {
 
 // firstMonthBalance is the credits read of an account with meta, on the
 // production pack table.
-func firstMonthBalance(t *testing.T, meta map[string]any, bought func(*packs.Memory) packs.BoughtRead) *creditsRig {
+func firstMonthBalance(t *testing.T, meta map[string]any, bought func(*packs.Memory) packs.BoughtRead, sold ...func(context.Context, string) bool) *creditsRig {
 	t.Helper()
 	r := &creditsRig{t: t, ledger: &fakeLedger{tafs: []string{"agt-refunds"}}, tenants: tenant.NewMemoryStore(), packs: packs.NewMemory(),
 		alerts: &alertsSeen{}, mux: http.NewServeMux(), id: tenant.NewID(), now: time.Date(2026, 11, 10, 12, 0, 0, 0, time.UTC)}
@@ -149,6 +178,9 @@ func firstMonthBalance(t *testing.T, meta map[string]any, bought func(*packs.Mem
 		WithCreditPacks(r.packs).WithCatalog(catalog).WithRequests(r.packs, r.alerts)
 	if bought != nil {
 		h.WithBought(bought(r.packs))
+	}
+	if len(sold) > 0 {
+		h.WithSold(sold[0])
 	}
 	h.Register(r.mux)
 	return r
@@ -167,7 +199,7 @@ func TestTheBalanceOffersTheFirstMonthPackOnce(t *testing.T) {
 	// No plan: Solo is offered, and the pack beside it. The pack is bought
 	// once Solo runs, so packs stays false: the app shows its row with no
 	// button.
-	r := firstMonthBalance(t, map[string]any{}, mine)
+	r := firstMonthBalance(t, map[string]any{}, mine, firstMonthOn)
 	if v := r.balance(r.admin(), path); !v.CanBuy.Solo || v.CanBuy.Packs || !v.CanBuy.Once {
 		t.Fatalf("no plan: %+v", v.CanBuy)
 	}
@@ -176,7 +208,7 @@ func TestTheBalanceOffersTheFirstMonthPackOnce(t *testing.T) {
 	}
 
 	// Solo runs: packs are offered, the First month pack among them.
-	r = firstMonthBalance(t, map[string]any{tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyBillingSource: "google"}, mine)
+	r = firstMonthBalance(t, map[string]any{tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyBillingSource: "google"}, mine, firstMonthOn)
 	if v := r.balance(r.admin(), path); v.CanBuy.Solo || !v.CanBuy.Packs || !v.CanBuy.Once {
 		t.Fatalf("Solo: %+v", v.CanBuy)
 	}
@@ -196,19 +228,61 @@ func TestTheBalanceOffersTheFirstMonthPackOnce(t *testing.T) {
 	}
 
 	// Company buys no packs.
-	r = firstMonthBalance(t, map[string]any{tenant.MetadataKeyPlan: "team"}, mine)
+	r = firstMonthBalance(t, map[string]any{tenant.MetadataKeyPlan: "team"}, mine, firstMonthOn)
 	if v := r.balance(r.admin(), path); v.CanBuy.Once || v.CanBuy.Packs {
 		t.Fatalf("Company: %+v", v.CanBuy)
 	}
 
 	// With no read of what the account bought, it isn't offered; with one
 	// that fails, the read fails.
-	r = firstMonthBalance(t, map[string]any{}, nil)
+	r = firstMonthBalance(t, map[string]any{}, nil, firstMonthOn)
 	if v := r.balance(r.admin(), path); v.CanBuy.Once {
 		t.Fatalf("offered with what was bought unread: %+v", v.CanBuy)
 	}
-	r = firstMonthBalance(t, map[string]any{}, func(*packs.Memory) packs.BoughtRead { return failingBought{} })
+	r = firstMonthBalance(t, map[string]any{}, func(*packs.Memory) packs.BoughtRead { return failingBought{} }, firstMonthOn)
 	if rr := serve(r.mux, r.admin(), http.MethodGet, path, "", nil); rr.Code != http.StatusInternalServerError {
 		t.Fatalf("a failed read of what was bought: %d %s", rr.Code, rr.Body.String())
+	}
+}
+
+// Since 4 December the First month pack is off sale on Google Play, its one
+// store (the owner's decision): from its seed, and whenever its switch is
+// off, no read offers it: not the usage's store packs (never with its Play
+// product), not the balance's can_buy.once, not the offering.
+// Turned back on, it's offered again; a pack bought before keeps its credits.
+func TestTheFirstMonthPackSwitchedOffIsOfferedByNoRead(t *testing.T) {
+	ctx := context.Background()
+	mine := func(m *packs.Memory) packs.BoughtRead { return m }
+	soloGoogle := map[string]any{tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyBillingSource: "google"}
+	off := func(_ context.Context, name string) bool {
+		return name != offering.SwitchName(firstMonth, offering.Google) && soldAtSeed()(ctx, name)
+	}
+	for name, sold := range map[string][]func(context.Context, string) bool{"from its seed": nil, "switched off": {off}} {
+		for _, meta := range []map[string]any{{}, soloGoogle} {
+			r, ledger := firstMonthStore(t, meta, nil, sold...)
+			// Never with its Play product, which the app needs to draw and buy it (Android's store.firstMonthPack).
+			if list := storePacks(t, r.get("/v1/me/usage")); list[firstMonth]["google_product"] != nil {
+				t.Fatalf("%s, plan %v: the store's packs: %v", name, meta, list)
+			}
+			b := firstMonthBalance(t, meta, mine, sold...)
+			if v := b.balance(b.admin(), "/v1/me/usage/credits"); v.CanBuy.Once {
+				t.Fatalf("%s, plan %v: the balance offers it: %+v", name, meta, v.CanBuy)
+			}
+			// A late receipt is still granted, with its credits.
+			if _, created, err := ledger.RecordCredits(ctx, packs.CreditGrant{TenantID: r.id, Pack: firstMonth, Credits: 7000,
+				Source: packs.SourceGoogle, SourceTxn: "late-" + name, At: r.now}); err != nil || !created {
+				t.Fatalf("%s: a late receipt: %v %v", name, created, err)
+			}
+		}
+	}
+	// The offering hides it too.
+	o := newOfferingRig(t, soloGoogle, nil, pinnedAmounts, nil)
+	if ids := strings.Join(o.get("/v1/offering?channel=google", nil).ids(), ","); strings.Contains(ids, firstMonth) {
+		t.Fatalf("the offering lists it: %s", ids)
+	}
+	// Turned back on, the balance offers it again.
+	b := firstMonthBalance(t, soloGoogle, mine, firstMonthOn)
+	if v := b.balance(b.admin(), "/v1/me/usage/credits"); !v.CanBuy.Once {
+		t.Fatalf("switched on again: %+v", v.CanBuy)
 	}
 }
