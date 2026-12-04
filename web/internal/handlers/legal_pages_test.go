@@ -43,8 +43,8 @@ func TestLegalPages(t *testing.T) {
 		}},
 		{"/cookies", Cookies(), []string{
 			"Cookie policy",
-			"kiff_session", "kiff_flash", "kiff_cb_attempts",
-			"24 hours", "5 minutes", "<code>.kiff.dev</code>",
+			"<code>__Host-kiff_session</code>", "<code>kiff_signed_in</code>", "kiff_flash", "kiff_cb_attempts", "kiff_app_signin", "kiff_app_signin_held",
+			"24 hours", "5 minutes", "<code>.kiff.dev</code>", "<code>app.kiff.dev</code>",
 			`href="https://clerk.com/docs/guides/how-clerk-works/cookies"`,
 			"no analytics cookies, no advertising cookies",
 			"kiff-theme",

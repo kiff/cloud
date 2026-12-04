@@ -36,7 +36,7 @@ templ privacyHeadES() {
 		<p class="legal-badge">Política de privacidad · v0.1</p>
 		<h1>Política de privacidad</h1>
 		<p class="legal-meta">
-			<strong>Última actualización:</strong> 4 de diciembre de 2026.
+			<strong>Última actualización:</strong> 5 de diciembre de 2026.
 			<strong>Fecha de entrada en vigor:</strong> 24 de mayo de 2026.
 		</p>
 		<p class="legal-disclaimer">
@@ -642,7 +642,7 @@ templ privacyCookiesES() {
 	<section id="cookies">
 		<h2>10. Cookies</h2>
 		<p>
-			Instalamos tres cookies, todas estrictamente necesarias,
+			Instalamos seis cookies, todas estrictamente necesarias,
 			propias, que se envían solo por HTTPS y que los scripts de
 			la página no pueden leer. Conforme a las normas de
 			privacidad electrónica (ePrivacy) de la UE no requieren
@@ -652,19 +652,21 @@ templ privacyCookiesES() {
 		</p>
 		<ul>
 			<li>
-				<strong><code>kiff_session</code></strong>: mantiene tu
+				<strong><code>__Host-kiff_session</code></strong>: mantiene tu
 				sesión iniciada. Una cookie de sesión firmada que lleva
 				tu identificador de inicio de sesión, tu correo y tu
 				nombre, y la credencial que el panel usa en tu nombre.
-				Se instala para <code>.kiff.dev</code>. Dura 24 horas, o
+				Se instala solo para <code>app.kiff.dev</code>. Dura 24 horas, o
 				hasta que cierras sesión.
+			</li>
+			<li>
+				<strong><code>kiff_signed_in</code></strong>: indica a las demás páginas de kiff.dev que tienes la sesión iniciada, para que el menú pueda mostrar tu cuenta. Solo contiene cuándo termina tu sesión: ni identificador, ni correo, ni credencial, y no sirve para actuar en tu nombre. Se instala para <code>.kiff.dev</code>. Termina con tu sesión y se borra cuando cierras sesión.
 			</li>
 			<li>
 				<strong><code>kiff_flash</code></strong>: lleva un
 				mensaje de un solo uso a la página siguiente, como «tu
 				clave se ha creado». Está firmada; nunca contiene una
-				clave nueva. Se instala para
-				<code>.kiff.dev</code>. Se borra cuando la página
+				clave nueva. Se instala solo para <code>app.kiff.dev</code>. Se borra cuando la página
 				siguiente la lee, y dura como máximo 5 minutos.
 			</li>
 			<li>
@@ -673,6 +675,9 @@ templ privacyCookiesES() {
 				sesión, para detener un inicio de sesión que entra en
 				bucle. Se envía solo a esa página. Dura 5 minutos, y se
 				borra cuando un inicio de sesión empieza o se completa.
+			</li>
+			<li>
+				<strong><code>kiff_app_signin</code></strong> y <strong><code>kiff_app_signin_held</code></strong>: solo se usan cuando la app tafs inicia tu sesión a través del navegador: llevan el identificador y la hora de esa solicitud de inicio de sesión, firmados, y solo se envían a la página de inicio de sesión de la app en <code>app.kiff.dev</code>. Duran 10 minutos; la primera se borra cuando se responde la solicitud.
 			</li>
 		</ul>
 		<p>
@@ -796,7 +801,7 @@ templ privacyContactES() {
 
 		<p class="legal-footnote">
 			<strong>Versión del documento:</strong> v0.1.<br/>
-			<strong>Última actualización:</strong> 4 de diciembre de 2026.
+			<strong>Última actualización:</strong> 5 de diciembre de 2026.
 		</p>
 	</section>
 }
