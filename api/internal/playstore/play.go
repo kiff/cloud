@@ -194,6 +194,9 @@ func signRS256(key *rsa.PrivateKey, header map[string]string, claims map[string]
 // call sends one Play API request and decodes its answer into out. 404 and
 // 410 are ErrNoPurchase; any other failure is an error to retry.
 func (c *Client) call(ctx context.Context, method, path string, out any) error {
+	// The request as errors name it: its path up to the purchase token, which
+	// is a credential and never goes into an error, so never into a log.
+	name := strings.SplitN(path, "/tokens/", 2)[0]
 	access, err := c.token(ctx)
 	if err != nil {
 		return err
@@ -204,7 +207,7 @@ func (c *Client) call(ctx context.Context, method, path string, out any) error {
 	}
 	req, err := http.NewRequestWithContext(ctx, method, c.apiBase+"/applications/"+url.PathEscape(c.packageName)+path, body)
 	if err != nil {
-		return err
+		return fmt.Errorf("playstore: %s: %w", name, withoutURL(err))
 	}
 	req.Header.Set("Authorization", "Bearer "+access)
 	if body != nil {
@@ -212,7 +215,7 @@ func (c *Client) call(ctx context.Context, method, path string, out any) error {
 	}
 	resp, err := c.http.Do(req)
 	if err != nil {
-		return fmt.Errorf("playstore: %s: %w", path, err)
+		return fmt.Errorf("playstore: %s: %w", name, withoutURL(err))
 	}
 	defer resp.Body.Close()
 	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
@@ -223,7 +226,7 @@ func (c *Client) call(ctx context.Context, method, path string, out any) error {
 		// A malformed or foreign token: Google answers 400 "invalid".
 		return ErrNoPurchase
 	case resp.StatusCode/100 != 2:
-		return fmt.Errorf("playstore: %s: status %d", strings.SplitN(path, "/tokens/", 2)[0], resp.StatusCode)
+		return fmt.Errorf("playstore: %s: status %d", name, resp.StatusCode)
 	}
 	if out == nil || len(bytes.TrimSpace(raw)) == 0 {
 		return nil
@@ -401,4 +404,16 @@ func (c *Client) Product(ctx context.Context, product, token string) (ProductPur
 	err := c.call(ctx, http.MethodGet, "/purchases/products/"+url.PathEscape(product)+"/tokens/"+url.PathEscape(token), &p)
 	p.ProductID = product
 	return p, err
+}
+
+// withoutURL is a request's error without the URL it was sent to, which
+// holds the purchase token: a *url.Error keeps only its operation and its
+// cause, so a timeout or a refused connection still reads as one (and
+// errors.Is still finds a cancelled context). Any other error is as it came.
+func withoutURL(err error) error {
+	var ue *url.Error
+	if errors.As(err, &ue) {
+		return fmt.Errorf("%s: %w", ue.Op, ue.Err)
+	}
+	return err
 }

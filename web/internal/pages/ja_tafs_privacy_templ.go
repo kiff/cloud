@@ -49,20 +49,20 @@ func TafsPrivacyJA() templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<article class=\"legal prose\"><header class=\"legal-head\"><p class=\"legal-badge\">tafs · プライバシーポリシー</p><h1>tafsプライバシーポリシー</h1><p class=\"legal-meta\"><strong>最終更新日：</strong>2026年11月28日</p><p class=\"legal-disclaimer\">このポリシーは、iPhone、iPad、Android、コンピューター向けのKIFFのアプリであるtafsが、個人データをどのように取り扱うかを説明します。tafsはKIFF Cloudの一部であるため、<a href=\"/ja/privacy\">KIFFのプライバシーポリシー</a>もtafsに適用され、このページが扱っていない事項にも適用されます。お問い合わせ：<a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>。</p></header><section id=\"who-we-are\"><h2>1. 私たちについて</h2><p>tafsは、エストニアで設立された非公開有限責任会社である<strong>Kiff Agents OÜ</strong>（登録コード 17372313、VAT番号 EE102924327、所在地 Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estonia）が提供します。私たちの処理には、EU一般データ保護規則（GDPR）が適用されます。</p></section><section id=\"scope\"><h2>2. このポリシーの対象</h2><p>iPhone、iPad、Android、コンピューター（Mac、Windows、Linux）向けのtafsアプリと、その背後にあるサービスです。これには、会社のツールを接続するセットアップと、それらの接続を保持するplanqueが含まれます。tafsでは、会社が仕事をAIエージェントであるtafに任せ、tafはKIFF Cardの範囲内で働きます。</p></section><section id=\"roles\"><h2>3. 私たちの役割</h2><p>私たちは、あなたのアカウントとサインインのデータ、および私たち自身のサービスの運用データの<strong>管理者</strong>です。tafsがあなたの会社のために保持するもの、すなわち各tafの実行、チャット、レポート、メモ、tafが届けるファイルについては、あなたの会社に代わって<strong>処理者</strong>として行動します。そのデータの管理者はあなたの会社であり、その関係は<a href=\"/legal/dpa\">DPA</a>（英語）が規律します。</p></section><section id=\"data\"><h2>4. tafsが収集するもの</h2><ul><li><strong>あなたのアカウント：</strong>tafsにはKIFFアカウントでサインインします。スマートフォンやタブレットでは、アプリはセッションをデバイスのキーチェーン（Androidでは暗号化されたストレージ）に保持します。コンピューターでは、セッションをあなたのユーザーアカウント用に封印して保持します。Windows PCではWindows自体のデータ保護で、Linuxではキーリングに、Macではキーチェーンに保持します。コンピューターのセッションは最長90日間有効です。</li><li><strong>あなたのデバイス：</strong>アプリは、デバイスから決して出ない署名鍵を作成します。iPhone、iPad、MacではSecure Enclaveに、AndroidデバイスではKeystoreに、Windows PCではTPMに作成します。Linux、およびSecure EnclaveのないMacでは、鍵はキーリングまたはキーチェーンに保持されるソフトウェア鍵であり、そのコンピューターはあなたを待っているものを表示できますが、承認はできません。承認はスマートフォンで")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<article class=\"legal prose\"><header class=\"legal-head\"><p class=\"legal-badge\">tafs · プライバシーポリシー</p><h1>tafsプライバシーポリシー</h1><p class=\"legal-meta\"><strong>最終更新日：</strong>2026年12月4日</p><p class=\"legal-disclaimer\">このポリシーは、iPhone、iPad、Android、コンピューター向けのKIFFのアプリであるtafsが、個人データをどのように取り扱うかを説明します。tafsはKIFF Cloudの一部であるため、<a href=\"/ja/privacy\">KIFFのプライバシーポリシー</a>もtafsに適用され、このページが扱っていない事項にも適用されます。お問い合わせ：<a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>。</p></header><section id=\"who-we-are\"><h2>1. 私たちについて</h2><p>tafsは、エストニアで設立された非公開有限責任会社である<strong>Kiff Agents OÜ</strong>（登録コード 17372313、VAT番号 EE102924327、所在地 Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estonia）が提供します。私たちの処理には、EU一般データ保護規則（GDPR）が適用されます。</p></section><section id=\"scope\"><h2>2. このポリシーの対象</h2><p>iPhone、iPad、Android、コンピューター（Mac、Windows、Linux）向けのtafsアプリと、その背後にあるサービスです。これには、会社のツールを接続するセットアップと、それらの接続を保持するplanqueが含まれます。tafsでは、会社が仕事をAIエージェントであるtafに任せ、tafはKIFF Cardの範囲内で働きます。</p></section><section id=\"roles\"><h2>3. 私たちの役割</h2><p>私たちは、あなたのアカウントとサインインのデータ、および私たち自身のサービスの運用データの<strong>管理者</strong>です。tafsがあなたの会社のために保持するもの、すなわち各tafの実行、チャット、レポート、メモ、tafが届けるファイルについては、あなたの会社に代わって<strong>処理者</strong>として行動します。そのデータの管理者はあなたの会社であり、その関係は<a href=\"/legal/dpa\">DPA</a>（英語）が規律します。</p></section><section id=\"data\"><h2>4. tafsが収集するもの</h2><ul><li><strong>あなたのアカウント：</strong>tafsにはKIFFアカウントでサインインします。スマートフォンやタブレットでは、アプリはセッションをデバイスのキーチェーン（Androidでは暗号化されたストレージ）に保持します。コンピューターでは、セッションをあなたのユーザーアカウント用に封印して保持します。Windows PCではWindows自体のデータ保護で、Linuxではキーリングに、Macではキーチェーンに保持します。コンピューターのセッションは最長90日間有効です。</li><li><strong>あなたのデバイス：</strong>アプリは、デバイスから決して出ない署名鍵を作成します。iPhone、iPad、MacではSecure Enclaveに、AndroidデバイスではKeystoreに、Windows PCではTPMに作成します。Linux、およびSecure EnclaveのないMacでは、鍵はキーリングまたはキーチェーンに保持されるソフトウェア鍵であり、そのコンピューターはあなたを待っているものを表示できますが、承認はできません。承認はスマートフォンで")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var3 string
 			templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(macSecurityKey("ja"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ja_tafs_privacy.templ`, Line: 36, Col: 581}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ja_tafs_privacy.templ`, Line: 36, Col: 581}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "行います。TPMのないWindows PCはtafsにサインインできません。KIFFは、保留中の呼び出しへのあなたの回答と接続の承認を確認できるよう、鍵の公開部分、デバイスの名前とプラットフォーム、追加された日時と最後に使われた日時を保持します。</li><li><strong>あなたのウォッチ：</strong>ウォッチはパスワードも鍵も保持せず、ペアリングしたスマートフォンとだけ通信し、承認を行うことはありません。あなたがAIを許可した後に限り、あなたが話したことを、テキストとしてのみ、スマートフォンを通じてCoachまたはあなたが選んだtafに送ります。話した言葉をそのテキストに変換するのは、ウォッチ自体の音声サービス（AppleまたはGoogleのもの）です。Wear OSでは、話し終える前にそれが停止した場合、代わりにスマートフォン自体の音声認識がスマートフォン上で変換します。ウォッチが拒否、遮断、またはCoachやtafへの送信を行えるのは、画面ロックまたはパスコードが設定されていて、ロックが解除されている間に限られます。tafに送ったものは、スマートフォンで書いた場合と同じように、そのtaf自身のチャットに入ります。tafのチャットは金額も含め、開くたびにスマートフォン経由で読み込まれ、ウォッチが保持するのは、下の各ウォッチの項目で説明する最近のメッセージだけです。アプリが閉じているときは、スマートフォンが新しい回答やメッセージを、システム自身のスマートフォンとウォッチ間の連携（Apple WatchではApple、Wear OSではGoogle Play開発者サービス）を通じてウォッチへ渡します。この連携は、ウォッチが受け取るまでの間だけスマートフォンとウォッチに保持します。スマートフォンを起こす通知には言葉は含まれません。ウォッチを見ていないときに届いた回答は、iPhoneとApple Watch、またはWear OSのウォッチに通知としても表示されます。言葉は表示されますが金額は表示されず、消去するまで残ります。ロック中のWear OSのウォッチには、回答の準備ができたことだけが表示されます。</li><li><strong>Apple Watch：</strong>tafとそのページを、保持せずに表示します。受信トレイは、ロック中は読めないファイルに保存されます。受信トレイの内容は、保留中の各呼び出しについてのtafの名前とその求めている内容（金額は含みません）、およびウォッチから送ったものに対するCoachの返信をテキストにしたものです。ウォッチでサインアウトした場合は、サインアウトしたことも、ウォッチで再びサインインするまで保持します。それ以外は、ウォッチにパスコードが設定されていない限り何も保持しません。受信トレイは、ウォッチでサインアウトしたとき、iPhoneがサインアウトしたとき、またはパスコードのない状態で次にアプリが開くか閉じるときに消去されます。録音は行わず、表示する通知はiPhoneの通知だけです。スレッドをすぐに開けるよう、ウォッチで開いた最大20件のスレッド（Coachのものとあなたのtafのもの）について、それぞれ直近30件のメッセージもテキストのみで、金額は含めず、受信トレイと同じくロックして保持します。受信トレイが削除されるとき、また30日間開かれなかったスレッドは削除されます。Coachへのメッセージを後で送るために残すと、そのひとつのメッセージもテキストとして、受信箱と同じようにロックされた専用のファイルに保持し、iPhoneが戻ったときに送信します。送信後、削除したとき、あなたかiPhoneがサインアウトしたとき、またはウォッチにパスコードがなくなったときに削除されます。</li><li><strong>Wear OS：</strong>アカウントのメールアドレスと今日のカレンダーを、保持せずに表示します。すぐに開けるよう、あなたを待っているものの件数と、各tafの名前および遮断中か一時停止中かを、暗号化して保持します。金額、保留中の呼び出しの詳細、tafのチャットは保持しません。これは、サインアウトしたとき、ウォッチがロックされたとき、ウォッチが手首から外れたとき、および24時間後に消去されます。受信トレイも保持します。受信トレイの各行はtafの名前とその伝えている内容で、金額は含みません。また、後で送るために保存したメッセージ一件をテキストとして保持します。ウォッチまたはスマートフォンでサインアウトすると、そのすべてが消去されます。タイル用に、あなたを待っているものの件数も保持します。これはウォッチのロックが解除されている間だけ表示され、サインアウトしたとき、またはウォッチがロック中か画面ロックが設定されていない状態で次にタイルが表示されるときに消去されます。ウォッチでサインアウトした後は、サインアウトしたという記録を、再びサインインするまで保持します。受信トレイは、ウォッチがロック中か画面ロックが設定されていない状態で次にアプリが開くか閉じるときにも消去されます。後で送るために保存したメッセージは、あなたが送信を求めたものであるため、あなたが送信するか削除するまで残ります。話し終える前にウォッチの音声サービスが停止した場合、ウォッチは録音をスマートフォンに送り、スマートフォンはそれをスマートフォン自体の上でテキストに変換します。サーバー上で変換することはありません。録音は、テキストが戻ったとき、またはあなたがキャンセルしたときに両方の端末から削除され、遅くとも2分後には削除されます。Coachまたはあなたのtafに送られるのはテキストだけです。tafの結果は、あなたが閉じるか、ウォッチでサインアウトするまで、ウォッチの通知に残ることがあります。スレッドをすぐに開けるよう、ウォッチで開いた最大20件のスレッド（Coachのものとあなたのtafのもの）について、それぞれ直近30件のメッセージもテキストのみで、金額は含めず、暗号化して保持します。ウォッチまたはスマートフォンでサインアウトしたとき、また30日間開かれなかったスレッドは削除され、画面ロックのないウォッチでは何も保持しません。後で送るために残したメッセージは、ウォッチの画面ロックがなくなった場合にも削除されます。</li><li><strong>パスキー：</strong>コンピューターでパスキー（Windows Helloやセキュリティキーなど）を使って承認する場合、あなたの顔、指紋、PINはコンピューター自体のシステムにとどまります。KIFFが保持するのは、パスキーの公開鍵、そのID、カウンター、名前で、秘密情報は一切保持しません。また、他のデバイスに同期されるパスキーは拒否します。</li><li><strong>通知：</strong>スマートフォン、タブレット、またはiPadアプリを実行しているMacで通知をオンにすると、デバイスのプッシュトークンを、あなたのKIFFパーソンIDおよびアプリが表示していた言語とともに保持します。通知はAppleまたはGoogleを経由し、含まれるのはどのtafか、そして何を求めているかだけで、窓口の通知では、連絡してきた人の名前またはメールアドレスも含まれます。金額やリクエストの詳細は決して含みません。それらはアプリがデバイス上でKIFFから取得して追加するため、ロックが解除されたスマートフォンの通知には、金額、加盟店、または人物が表示されることがあります。ロック中のAndroidスマートフォンでは「tafがあなたを必要としています」とだけ表示され、ロック中のiPhoneでも、プレビューを常に表示するよう設定していない限り同様です。Windows PC、Linuxコンピューター、またはmacOS 12アプリを使っているMacでは、通知はアプリの実行中にアプリ自体が作成し、プッシュトークンは使わず、他のどの会社も経由しません。WindowsとLinuxでは、どのtafか、何をしようとしているか、金額、理由、期限が表示されます。macOS 12アプリでは、通知をオンにすると呼び出しについてのKIFFの文言が表示され、ロック中の画面にはMacのプレビュー設定が許す内容が表示されます。Windowsでは、あなたがオンにするまでオフで、画面のロック中は「tafがあなたを必要としています」とだけ表示されます。画面がロックされる前に表示された通知は、Windowsの通知一覧にその詳細が残ります。Linuxでは、あなたがオフにするまでオンで、ロック中の画面に何が表示されるかはデスクトップ環境によります。ウォッチに更新を渡すスマートフォンは、通知がオフでもプッシュトークンを登録したままにします。サイレントプッシュでスマートフォンを起こし、更新をウォッチに渡すためだけです。そのプッシュには言葉が含まれず、何も表示しません。</li><li><strong>言語：</strong>tafsのサービスは、tafのレポートがその言語で届くよう、最後にCoachとチャットした人の言語をアカウントの言語として最長三か月間保持します。</li><li><strong>あなたのツール：</strong>ツールを接続するときは、そのツールの提供元でサインインします。Stripeのようにplanqueが自らサインインするアプリ、またはあなたが提供する鍵の場合、planqueはそのトークンまたは鍵をあなたの会社のために暗号化して保持します。管理された接続の場合は、planqueが連携する接続サービスであるComposioがサインインを保持し、planqueは接続の記録とあなたが承認したツールだけを保持します（<a href=\"#google\">Googleユーザーデータ</a>を参照）。接続の記録には、サインインしているアカウント（その名前またはメールアドレス。銀行の場合は、組織の名前、その国、IDの末尾の数文字）が含まれることがあります。これはサインイン時に提供元から読み取られ、アプリがどのアカウントかをあなたに示せるよう、やり直したサインインが同じアカウントでのみ完了するよう、また銀行の場合は請求書にその国が求める項目だけが入るように使われます。KIFFが管理された接続を使うのは、<a href=\"/subprocessors#composio\">/subprocessors</a>（英語）に記載されたアプリに限られます。</li><li><strong>あなたのブラウザ（Chrome）：</strong>tafs拡張機能をスマートフォンとペアリングすると、tafは、ペアリングしたChromeプロファイルの中で、その接続に挙げられたサイトでのみ作業できます。tafは、あなたが見たり、一時停止したり、止めたりできるタブグループの中に専用のタブを開き、そのうちの一つにあなたが触れると一時停止します。拡張機能のサイドパネルから開始したtafは、そのウィンドウで今いるタブが接続先のいずれかのサイトにあれば、代わりにそのタブで作業します。そのタブはtafのグループに入り、tafのタブと同じように扱われ、tafが止まってもタブは開いたままです。そのタブに加わるのは、そのページが最初に必要なページであるときだけです。そこでは、自分のサイトに限り、クリックや入力ができます。そのタブでは、ページをその場で読み、ほかのページは自分のタブで開きます。あなたのタブを動かせるのは、クリックなどそこで行う操作だけで、それもそのサイトの中に限られます。tafはそれらのページを、パスワード、カード、コードの欄を除いたテキストとフォーム欄として読み取り、あなたの他のタブや他のサイトを読むことは決してありません。そのテキストは実行の一部として当社のAI提供元に渡され、ツールの結果と同様に実行とともに保管されます。各ステップは、サイトと欄の名前とともに記録に残り、秘密の欄に入力された内容が残ることは決してありません。tafが変更を加えるたびに、KIFFは変更前と変更後のページを、それらの欄を除いたテキストとして最長30日間だけ保管し、あなたが接続を解除するかアカウントを削除したときは、それより早く削除します。これらのページには、あなたの顧客など、他の人の情報が表示されることがあります。KIFFは処理者として、あなたに代わってそれらを処理します。拡張機能があなたのコンピュータに保管するのは自分の鍵、KIFFとのセッション、そこで始めたCoachとのチャットの一覧などで、あなたのパスワードを保管することは決してありません。サインインのページでは、tafは止まり、あなた自身のタブであなた自身でサインインするよう求めます。拡張機能のサイドパネルからCoachと話すこともできます。Coachがページを読むのは、拡張機能で許可した後だけです。これは独立した同意で、拡張機能で取り消せます。ページなしでメッセージを送ることもいつでもできます。そこからCoachにメッセージを送ると、手前のページの表示されているテキストだけが、そのメッセージと一緒に送られます。入力した内容は送られません。ただし、銀行、決済、メール、健康のサイトと、Coach用にオフにしたサイトは除きます。入力欄の値とパスワードは読み取りません。カード番号は下四桁だけに切り詰め、キーとラベル付きの秘密情報は伏せ字にします。ページの本文で英語、フランス語、スペイン語、ドイツ語によりワンタイムコードと示されたコードも伏せ字にします。送られるのはそのメッセージのためだけで、AIプロバイダーに届きます。tafsがページを保持するのは回答が終わるまでで、サイト名は「読み取り:」としてチャットとともに30日間保持します。Coachの回答はページを引用することがあり、ほかの回答と同じようにチャットとともに保持されます。そこでtafに送るメッセージも同じで、同じ同意のもと、ただしそのtaf自身のサイトにいるときだけです。それ以外では何も読まれず、そのターンではtafは読むだけで、その回答がページを引用することがあります。tafの場合、ページのテキストはその実行が終わるまでだけ実行とともに保存されます。サイドパネルには、そのChromeをペアリングしてからそこで始めたチャットが表示されます。ほかのチャットは、スマートフォンやほかのデバイスに残ります。ほかのデバイスから送ったメッセージのためにtafがそのChromeで作業すると、その実行もサイドパネルに表示されます。表示されるのはメッセージ、そのステップ、回答だけで、そのチャットのほかの部分は表示されず、そのチャットを削除するか、Chromeのペアリングを解除するか、tafを別のChromeに移すまで表示されます。そこではメッセージにファイルを添付することもできます。tafsアプリで添付したファイルと同じく、そのメッセージと一緒にAIプロバイダーに届き、メッセージとともに30日間（チャットを削除した場合はそれより早く、どのメッセージにも使われないファイルは約一時間）保持され、ファイルを開けるのは添付した本人だけです。ほかに、スマートフォンとのペアリング、Coach 向けにオフにしたサイト、この Chrome プロファイルのランダムな ID も保管します。この ID は、スマートフォンがこの Chrome を見分けられるよう、ペアリングのたびに KIFF に送られます。アンインストールですべて削除され、ペアリングの解除ではこの ID と Coach 向けにオフにしたサイト以外が削除されます。tafは、あなたのスマートフォンでの承認なしに支払うことはありません。操作を行う各ステップ（あなたが承認したものを含む）については、操作の直前に撮ったそのページのスクリーンショットを一枚、記録のために保管します。読み取るだけのページでは撮らず、銀行、ウォレット、パスワード管理、決済、健康、行政のサイトでも撮りません。撮影の前に、パスワード、カード、コードの欄は隠されます。カード番号や鍵のように見えるテキストも黒く塗りつぶされますが、別の書き方をされたものは見えてしまうことがあります。スクリーンショットは、そのステップに結び付けて暗号化された保管場所に30日間保管され、その後自動的に削除されます。接続を解除したとき、このChromeのペアリングを解除したとき、またはアカウントを削除したときは、それより早く削除されます。こうして保管されるスクリーンショットは、AIプロバイダーには決して送られません。それぞれ、tafのアクティビティのそのステップの下で確認できます。スクリーンショットが撮られるのは、アカウントのAIへの同意が画像を含む場合だけです。含まない場合、tafはスクリーンショットを撮らずにChromeで作業します。アカウントのAIへの同意が画像を含む場合、tafは作業中のページのスクリーンショットをAIプロバイダーに送ることもあります。撮り方は同じで、パスワード、カード、コードの欄は隠され、銀行、ウォレット、パスワード管理、決済、健康、行政のサイトでは撮りません。そのスクリーンショットについて保管されるのは、そのステップの下のデジタル指紋（ハッシュ）だけです。tafs は、銀行、ウォレット、パスワード管理、決済、メール、健康、行政のサイトを、リストとアドレス内の語で判断します。判断できなかったサイトは、ほかのサイトと同じに扱われます。</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "行います。TPMのないWindows PCはtafsにサインインできません。KIFFは、保留中の呼び出しへのあなたの回答と接続の承認を確認できるよう、鍵の公開部分、デバイスの名前とプラットフォーム、追加された日時と最後に使われた日時を保持します。</li><li><strong>あなたのウォッチ：</strong>ウォッチはパスワードも鍵も保持せず、ペアリングしたスマートフォンとだけ通信し、承認を行うことはありません。あなたがAIを許可した後に限り、あなたが話したことを、テキストとしてのみ、スマートフォンを通じてCoachまたはあなたが選んだtafに送ります。話した言葉をそのテキストに変換するのは、ウォッチ自体の音声サービス（AppleまたはGoogleのもの）です。Wear OSでは、話し終える前にそれが停止した場合、代わりにスマートフォン自体の音声認識がスマートフォン上で変換します。ウォッチが拒否、遮断、またはCoachやtafへの送信を行えるのは、画面ロックまたはパスコードが設定されていて、ロックが解除されている間に限られます。tafに送ったものは、スマートフォンで書いた場合と同じように、そのtaf自身のチャットに入ります。tafのチャットは金額も含め、開くたびにスマートフォン経由で読み込まれ、ウォッチが保持するのは、下の各ウォッチの項目で説明する最近のメッセージだけです。アプリが閉じているときは、スマートフォンが新しい回答やメッセージを、システム自身のスマートフォンとウォッチ間の連携（Apple WatchではApple、Wear OSではGoogle Play開発者サービス）を通じてウォッチへ渡します。この連携は、ウォッチが受け取るまでの間だけスマートフォンとウォッチに保持します。スマートフォンを起こす通知には言葉は含まれません。ウォッチを見ていないときに届いた回答は、iPhoneとApple Watch、またはWear OSのウォッチに通知としても表示されます。言葉は表示されますが、通貨記号・通貨コード・通貨名からアプリが認識した金額は表示されず、消去するまで残ります。ロック中のWear OSのウォッチには、回答の準備ができたことだけが表示されます。</li><li><strong>Apple Watch：</strong>tafとそのページを、保持せずに表示します。受信トレイは、ロック中は読めないファイルに保存されます。受信トレイの内容は、保留中の各呼び出しについてのtafの名前とその求めている内容（通貨記号・通貨コード・通貨名からアプリが認識した金額は含みません）、およびウォッチから送ったものに対するCoachの返信をテキストにしたものです。ウォッチでサインアウトした場合は、サインアウトしたことも、ウォッチで再びサインインするまで保持します。それ以外は、ウォッチにパスコードが設定されていない限り何も保持しません。受信トレイは、ウォッチでサインアウトしたとき、iPhoneがサインアウトしたとき、またはパスコードのない状態で次にアプリが開くか閉じるときに消去されます。録音は行わず、表示する通知はiPhoneの通知だけです。スレッドをすぐに開けるよう、ウォッチで開いた最大20件のスレッド（Coachのものとあなたのtafのもの）について、それぞれ直近30件のメッセージもテキストのみで、通貨記号・通貨コード・通貨名からアプリが認識した金額は含めず、受信トレイと同じくロックして保持します。受信トレイが削除されるとき、また30日間開かれなかったスレッドは削除されます。Coachへのメッセージを後で送るために残すと、そのひとつのメッセージもテキストとして、受信箱と同じようにロックされた専用のファイルに保持し、iPhoneが戻ったときに送信します。送信後、削除したとき、あなたかiPhoneがサインアウトしたとき、またはウォッチにパスコードがなくなったときに削除されます。</li><li><strong>Wear OS：</strong>アカウントのメールアドレスと今日のカレンダーを、保持せずに表示します。すぐに開けるよう、あなたを待っているものの件数と、各tafの名前および遮断中か一時停止中かを、暗号化して保持します。金額、保留中の呼び出しの詳細、tafのチャットは保持しません。これは、サインアウトしたとき、ウォッチがロックされたとき、ウォッチが手首から外れたとき、および24時間後に消去されます。受信トレイも保持します。受信トレイの各行はtafの名前とその伝えている内容で、通貨記号・通貨コード・通貨名からアプリが認識した金額は含みません。また、後で送るために保存したメッセージ一件をテキストとして保持します。ウォッチまたはスマートフォンでサインアウトすると、そのすべてが消去されます。タイル用に、あなたを待っているものの件数も保持します。これはウォッチのロックが解除されている間だけ表示され、サインアウトしたとき、またはウォッチがロック中か画面ロックが設定されていない状態で次にタイルが表示されるときに消去されます。ウォッチでサインアウトした後は、サインアウトしたという記録を、再びサインインするまで保持します。受信トレイは、ウォッチがロック中か画面ロックが設定されていない状態で次にアプリが開くか閉じるときにも消去されます。後で送るために保存したメッセージは、あなたが送信を求めたものであるため、あなたが送信するか削除するまで残ります。話し終える前にウォッチの音声サービスが停止した場合、ウォッチは録音をスマートフォンに送り、スマートフォンはそれをスマートフォン自体の上でテキストに変換します。サーバー上で変換することはありません。録音は、テキストが戻ったとき、またはあなたがキャンセルしたときに両方の端末から削除され、遅くとも2分後には削除されます。Coachまたはあなたのtafに送られるのはテキストだけです。tafの結果は、あなたが閉じるか、ウォッチでサインアウトするまで、ウォッチの通知に残ることがあります。スレッドをすぐに開けるよう、ウォッチで開いた最大20件のスレッド（Coachのものとあなたのtafのもの）について、それぞれ直近30件のメッセージもテキストのみで、通貨記号・通貨コード・通貨名からアプリが認識した金額は含めず、暗号化して保持します。ウォッチまたはスマートフォンでサインアウトしたとき、また30日間開かれなかったスレッドは削除され、画面ロックのないウォッチでは何も保持しません。後で送るために残したメッセージは、ウォッチの画面ロックがなくなった場合にも削除されます。</li><li><strong>パスキー：</strong>コンピューターでパスキー（Windows Helloやセキュリティキーなど）を使って承認する場合、あなたの顔、指紋、PINはコンピューター自体のシステムにとどまります。KIFFが保持するのは、パスキーの公開鍵、そのID、カウンター、名前で、秘密情報は一切保持しません。また、他のデバイスに同期されるパスキーは拒否します。</li><li><strong>通知：</strong>スマートフォン、タブレット、またはiPadアプリを実行しているMacで通知をオンにすると、デバイスのプッシュトークンを、あなたのKIFFパーソンIDおよびアプリが表示していた言語とともに保持します。通知はAppleまたはGoogleを経由し、含まれるのはどのtafか、そして何を求めているかだけで、窓口の通知では、連絡してきた人の名前またはメールアドレスも含まれます。金額やリクエストの詳細は決して含みません。それらはアプリがデバイス上でKIFFから取得して追加するため、ロックが解除されたスマートフォンの通知には、金額、加盟店、または人物が表示されることがあります。そのような通知をミラーリングするウォッチにも、同じ内容が表示されることがあります。ロック中のAndroidスマートフォンでは「tafがあなたを必要としています」とだけ表示され、ロック中のiPhoneでも、プレビューを常に表示するよう設定していない限り同様です。Windows PC、Linuxコンピューター、またはmacOS 12アプリを使っているMacでは、通知はアプリの実行中にアプリ自体が作成し、プッシュトークンは使わず、他のどの会社も経由しません。WindowsとLinuxでは、どのtafか、何をしようとしているか、金額、理由、期限が表示されます。macOS 12アプリでは、通知をオンにすると呼び出しについてのKIFFの文言が表示され、ロック中の画面にはMacのプレビュー設定が許す内容が表示されます。Windowsでは、あなたがオンにするまでオフで、画面のロック中は「tafがあなたを必要としています」とだけ表示されます。画面がロックされる前に表示された通知は、Windowsの通知一覧にその詳細が残ります。Linuxでは、あなたがオフにするまでオンで、ロック中の画面に何が表示されるかはデスクトップ環境によります。ウォッチに更新を渡すスマートフォンは、通知がオフでもプッシュトークンを登録したままにします。サイレントプッシュでスマートフォンを起こし、更新をウォッチに渡すためだけです。そのプッシュには言葉が含まれず、何も表示しません。</li><li><strong>言語：</strong>tafsのサービスは、tafのレポートがその言語で届くよう、最後にCoachとチャットした人の言語をアカウントの言語として最長三か月間保持します。</li><li><strong>あなたのツール：</strong>ツールを接続するときは、そのツールの提供元でサインインします。Stripeのようにplanqueが自らサインインするアプリ、またはあなたが提供する鍵の場合、planqueはそのトークンまたは鍵をあなたの会社のために暗号化して保持します。管理された接続の場合は、planqueが連携する接続サービスであるComposioがサインインを保持し、planqueは接続の記録とあなたが承認したツールだけを保持します（<a href=\"#google\">Googleユーザーデータ</a>を参照）。接続の記録には、サインインしているアカウント（その名前またはメールアドレス。銀行の場合は、組織の名前、その国、IDの末尾の数文字）が含まれることがあります。これはサインイン時に提供元から読み取られ、アプリがどのアカウントかをあなたに示せるよう、やり直したサインインが同じアカウントでのみ完了するよう、また銀行の場合は請求書にその国が求める項目だけが入るように使われます。KIFFが管理された接続を使うのは、<a href=\"/subprocessors#composio\">/subprocessors</a>（英語）に記載されたアプリに限られます。</li><li><strong>あなたのブラウザ（Chrome）：</strong>tafs拡張機能をスマートフォンとペアリングすると、tafは、ペアリングしたChromeプロファイルの中で、その接続に挙げられたサイトでのみ作業できます。tafは、あなたが見たり、一時停止したり、止めたりできるタブグループの中に専用のタブを開き、そのうちの一つにあなたが触れると一時停止します。拡張機能のサイドパネルから開始したtafは、そのウィンドウで今いるタブが接続先のいずれかのサイトにあれば、代わりにそのタブで作業します。そのタブはtafのグループに入り、tafのタブと同じように扱われ、tafが止まってもタブは開いたままです。そのタブに加わるのは、そのページが最初に必要なページであるときだけです。そこでは、自分のサイトに限り、クリックや入力ができます。そのタブでは、ページをその場で読み、ほかのページは自分のタブで開きます。あなたのタブを動かせるのは、クリックなどそこで行う操作だけで、それもそのサイトの中に限られます。tafはそれらのページを、パスワード、カード、コードの欄を除いたテキストとフォーム欄として読み取り、あなたの他のタブや他のサイトを読むことは決してありません。そのテキストは実行の一部として当社のAI提供元に渡され、ツールの結果と同様に実行とともに保管されます。各ステップは、サイトと欄の名前とともに記録に残り、秘密の欄に入力された内容が残ることは決してありません。tafが変更を加えるたびに、KIFFは変更前と変更後のページを、それらの欄を除いたテキストとして最長30日間だけ保管し、あなたが接続を解除するかアカウントを削除したときは、それより早く削除します。これらのページには、あなたの顧客など、他の人の情報が表示されることがあります。KIFFは処理者として、あなたに代わってそれらを処理します。拡張機能があなたのコンピュータに保管するのは自分の鍵、KIFFとのセッション、そこで始めたCoachとのチャットの一覧などで、あなたのパスワードを保管することは決してありません。サインインのページでは、tafは止まり、あなた自身のタブであなた自身でサインインするよう求めます。拡張機能のサイドパネルからCoachと話すこともできます。Coachがページを読むのは、拡張機能で許可した後だけです。これは独立した同意で、拡張機能で取り消せます。ページなしでメッセージを送ることもいつでもできます。そこからCoachにメッセージを送ると、手前のページの表示されているテキストだけが、そのメッセージと一緒に送られます。入力した内容は送られません。ただし、銀行、決済、メール、健康のサイトと、Coach用にオフにしたサイトは除きます。入力欄の値とパスワードは読み取りません。カード番号は下四桁だけに切り詰め、キーとラベル付きの秘密情報は伏せ字にします。ページの本文で英語、フランス語、スペイン語、ドイツ語によりワンタイムコードと示されたコードも伏せ字にします。送られるのはそのメッセージのためだけで、AIプロバイダーに届きます。tafsがページを保持するのは回答が終わるまでで、サイト名は「読み取り:」としてチャットとともに30日間保持します。Coachの回答はページを引用することがあり、ほかの回答と同じようにチャットとともに保持されます。そこでtafに送るメッセージも同じで、同じ同意のもと、ただしそのtaf自身のサイトにいるときだけです。それ以外では何も読まれず、そのターンではtafは読むだけで、その回答がページを引用することがあります。tafの場合、ページのテキストはその実行が終わるまでだけ実行とともに保存されます。サイドパネルには、そのChromeをペアリングしてからそこで始めたチャットが表示されます。ほかのチャットは、スマートフォンやほかのデバイスに残ります。ほかのデバイスから送ったメッセージのためにtafがそのChromeで作業すると、その実行もサイドパネルに表示されます。表示されるのはメッセージ、そのステップ、回答だけで、そのチャットのほかの部分は表示されず、そのチャットを削除するか、Chromeのペアリングを解除するか、tafを別のChromeに移すまで表示されます。そこではメッセージにファイルを添付することもできます。tafsアプリで添付したファイルと同じく、そのメッセージと一緒にAIプロバイダーに届き、メッセージとともに30日間（チャットを削除した場合はそれより早く、どのメッセージにも使われないファイルは約一時間）保持され、ファイルを開けるのは添付した本人だけです。ほかに、スマートフォンとのペアリング、Coach 向けにオフにしたサイト、この Chrome プロファイルのランダムな ID も保管します。この ID は、スマートフォンがこの Chrome を見分けられるよう、ペアリングのたびに KIFF に送られます。アンインストールですべて削除され、ペアリングの解除ではこの ID と Coach 向けにオフにしたサイト以外が削除されます。tafは、あなたのスマートフォンでの承認なしに支払うことはありません。操作を行う各ステップ（あなたが承認したものを含む）については、操作の直前に撮ったそのページのスクリーンショットを一枚、記録のために保管します。読み取るだけのページでは撮らず、銀行、ウォレット、パスワード管理、決済、健康、行政のサイトでも撮りません。撮影の前に、パスワード、カード、コードの欄は隠されます。カード番号や鍵のように見えるテキストも黒く塗りつぶされますが、別の書き方をされたものは見えてしまうことがあります。スクリーンショットは、そのステップに結び付けて暗号化された保管場所に30日間保管され、その後自動的に削除されます。接続を解除したとき、このChromeのペアリングを解除したとき、またはアカウントを削除したときは、それより早く削除されます。こうして保管されるスクリーンショットは、AIプロバイダーには決して送られません。それぞれ、tafのアクティビティのそのステップの下で確認できます。スクリーンショットが撮られるのは、アカウントのAIへの同意が画像を含む場合だけです。含まない場合、tafはスクリーンショットを撮らずにChromeで作業します。アカウントのAIへの同意が画像を含む場合、tafは作業中のページのスクリーンショットをAIプロバイダーに送ることもあります。撮り方は同じで、パスワード、カード、コードの欄は隠され、銀行、ウォレット、パスワード管理、決済、健康、行政のサイトでは撮りません。そのスクリーンショットについて保管されるのは、そのステップの下のデジタル指紋（ハッシュ）だけです。tafs は、銀行、ウォレット、パスワード管理、決済、メール、健康、行政のサイトを、リストとアドレス内の語で判断します。判断できなかったサイトは、ほかのサイトと同じに扱われます。</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -74,7 +74,7 @@ func TafsPrivacyJA() templ.Component {
 				var templ_7745c5c3_Var4 string
 				templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(hostedBrowserWords("ja").Label)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ja_tafs_privacy.templ`, Line: 46, Col: 50}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ja_tafs_privacy.templ`, Line: 46, Col: 50}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 				if templ_7745c5c3_Err != nil {
@@ -87,7 +87,7 @@ func TafsPrivacyJA() templ.Component {
 				var templ_7745c5c3_Var5 string
 				templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(hostedBrowserWords("ja").Text)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ja_tafs_privacy.templ`, Line: 46, Col: 93}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ja_tafs_privacy.templ`, Line: 46, Col: 93}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 				if templ_7745c5c3_Err != nil {
@@ -105,7 +105,7 @@ func TafsPrivacyJA() templ.Component {
 			var templ_7745c5c3_Var6 string
 			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("ja").Label)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ja_tafs_privacy.templ`, Line: 48, Col: 44}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ja_tafs_privacy.templ`, Line: 48, Col: 44}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 			if templ_7745c5c3_Err != nil {
@@ -118,7 +118,7 @@ func TafsPrivacyJA() templ.Component {
 			var templ_7745c5c3_Var7 string
 			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("ja").Text)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ja_tafs_privacy.templ`, Line: 48, Col: 82}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ja_tafs_privacy.templ`, Line: 48, Col: 82}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 			if templ_7745c5c3_Err != nil {
@@ -131,7 +131,7 @@ func TafsPrivacyJA() templ.Component {
 			var templ_7745c5c3_Var8 string
 			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(doorMailWords("ja"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ja_tafs_privacy.templ`, Line: 50, Col: 825}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ja_tafs_privacy.templ`, Line: 50, Col: 825}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 			if templ_7745c5c3_Err != nil {
@@ -152,7 +152,7 @@ func TafsPrivacyJA() templ.Component {
 			var templ_7745c5c3_Var9 string
 			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("ja"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ja_tafs_privacy.templ`, Line: 85, Col: 410}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ja_tafs_privacy.templ`, Line: 85, Col: 410}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 			if templ_7745c5c3_Err != nil {
@@ -252,7 +252,7 @@ func tafsPrivacyGoogleJA() templ.Component {
 				var templ_7745c5c3_Var11 string
 				templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ja_tafs_privacy.templ`, Line: 140, Col: 154}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ja_tafs_privacy.templ`, Line: 140, Col: 154}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 				if templ_7745c5c3_Err != nil {
@@ -271,7 +271,7 @@ func tafsPrivacyGoogleJA() templ.Component {
 				var templ_7745c5c3_Var12 string
 				templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ja_tafs_privacy.templ`, Line: 143, Col: 120}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ja_tafs_privacy.templ`, Line: 143, Col: 120}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
 				if templ_7745c5c3_Err != nil {
@@ -290,7 +290,7 @@ func tafsPrivacyGoogleJA() templ.Component {
 				var templ_7745c5c3_Var13 string
 				templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ja_tafs_privacy.templ`, Line: 147, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ja_tafs_privacy.templ`, Line: 147, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 				if templ_7745c5c3_Err != nil {
@@ -299,7 +299,7 @@ func tafsPrivacyGoogleJA() templ.Component {
 				var templ_7745c5c3_Var14 string
 				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("ja"))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ja_tafs_privacy.templ`, Line: 147, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ja_tafs_privacy.templ`, Line: 147, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 				if templ_7745c5c3_Err != nil {
@@ -308,7 +308,7 @@ func tafsPrivacyGoogleJA() templ.Component {
 				var templ_7745c5c3_Var15 string
 				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("ja").Line)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ja_tafs_privacy.templ`, Line: 147, Col: 75}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ja_tafs_privacy.templ`, Line: 147, Col: 75}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 				if templ_7745c5c3_Err != nil {
@@ -321,7 +321,7 @@ func tafsPrivacyGoogleJA() templ.Component {
 				var templ_7745c5c3_Var16 string
 				templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("ja").AsksFor)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ja_tafs_privacy.templ`, Line: 148, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ja_tafs_privacy.templ`, Line: 148, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 				if templ_7745c5c3_Err != nil {
@@ -339,7 +339,7 @@ func tafsPrivacyGoogleJA() templ.Component {
 					var templ_7745c5c3_Var17 string
 					templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ja_tafs_privacy.templ`, Line: 151, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `ja_tafs_privacy.templ`, Line: 151, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
 					if templ_7745c5c3_Err != nil {
@@ -352,7 +352,7 @@ func tafsPrivacyGoogleJA() templ.Component {
 					var templ_7745c5c3_Var18 string
 					templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ja_tafs_privacy.templ`, Line: 151, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `ja_tafs_privacy.templ`, Line: 151, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 					if templ_7745c5c3_Err != nil {
@@ -431,7 +431,7 @@ func tafsPrivacyGoogleJA() templ.Component {
 				var templ_7745c5c3_Var19 string
 				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ja_tafs_privacy.templ`, Line: 186, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ja_tafs_privacy.templ`, Line: 186, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
@@ -449,7 +449,7 @@ func tafsPrivacyGoogleJA() templ.Component {
 					var templ_7745c5c3_Var20 string
 					templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ja_tafs_privacy.templ`, Line: 189, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `ja_tafs_privacy.templ`, Line: 189, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 					if templ_7745c5c3_Err != nil {
@@ -462,7 +462,7 @@ func tafsPrivacyGoogleJA() templ.Component {
 					var templ_7745c5c3_Var21 string
 					templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ja_tafs_privacy.templ`, Line: 189, Col: 46}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `ja_tafs_privacy.templ`, Line: 189, Col: 46}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
 					if templ_7745c5c3_Err != nil {
