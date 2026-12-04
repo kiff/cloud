@@ -37,9 +37,9 @@ var seed = map[string]map[Channel]bool{
 // InAppleReview is the packs whose App Store products are waiting for Apple's
 // review: listed to App Review's own accounts (the App Store's sandbox
 // tenants) while their Apple cell is off, so the reviewer finds and buys what
-// the build submits, and live iPhones show no row the App Store can't price
-// yet. Once Apple approves them, operators turn each Apple cell on, and the
-// pack leaves this list.
+// the build submits, and no live install, iPhone or Mac, shows a row the App
+// Store can't price yet. Once Apple approves them, operators turn each Apple
+// cell on, and the pack leaves this list.
 var InAppleReview = map[string]bool{"credits-1000": true, "credits-3000": true, "credits-12000": true}
 
 // Seeded says whether item starts on sale in ch, and whether the cell exists.

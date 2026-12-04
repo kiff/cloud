@@ -731,7 +731,7 @@ func (h *MeterUsageHandler) addTasks(ctx context.Context, id auth.Identity, t te
 			// yet) never shows in an app before the offering.
 			// App Review's own account also finds the packs waiting for Apple's review: it buys them
 			// in the sandbox, where only its account's purchases count (the App Store processor's
-			// sandbox accounts), and no live iPhone shows a row the App Store can't price yet.
+			// sandbox accounts), and no live install, iPhone or Mac, shows a row the App Store can't price yet.
 			apple := h.soldIn(ctx, p.ID, offering.Apple) ||
 				(h.appleReview[t.ID] && offering.InAppleReview[p.ID] && p.AppleProduct != "")
 			google := h.google && h.soldIn(ctx, p.ID, offering.Google)
