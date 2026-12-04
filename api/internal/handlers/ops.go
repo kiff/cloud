@@ -268,6 +268,14 @@ func (h *OpsHandler) Register(mux *http.ServeMux) {
 	h.registerProofs(mux)
 }
 
+// consoleSession reports whether the request is a person's web session,
+// the way the console signs in: never an API key, an agent, or a device's
+// session.
+func consoleSession(id auth.Identity) bool {
+	return id.Method == auth.MethodSession && !id.APIKey && id.AgentID == "" &&
+		len(id.DeviceKey) == 0 && id.DeviceSessionID == "" && id.DeviceID == ""
+}
+
 // isOperator reports whether subject is in the allow-list. The single
 // predicate every gate funnels through — when KIFF_OPS_SUBJECTS is
 // replaced by a Clerk staff role or a cloud_meta.operators table
@@ -277,13 +285,13 @@ func (h *OpsHandler) isOperator(subject string) bool {
 	return ok
 }
 
-// gate wraps an operator handler with the authorization check. A
-// missing identity or a non-operator subject both yield 404 so the
-// surface stays invisible to non-operators.
+// gate wraps an operator handler with the authorization check: an
+// operator, signed in on the web (consoleSession). Anything else yields 404
+// so the surface stays invisible.
 func (h *OpsHandler) gate(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		id, err := auth.IdentityFrom(r.Context())
-		if err != nil || !h.isOperator(id.Subject) {
+		if err != nil || !consoleSession(id) || !h.isOperator(id.Subject) {
 			http.NotFound(w, r)
 			return
 		}
