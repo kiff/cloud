@@ -9,6 +9,7 @@ import (
 	"path"
 	"time"
 
+	"github.com/kiff/cloud/contract"
 	"github.com/kiff/cloud/gateway/internal/invocation"
 	"github.com/kiff/cloud/gateway/internal/kiffapi"
 	"github.com/kiff/cloud/gateway/internal/mcp"
@@ -148,13 +149,32 @@ func (a *agent) pullLater(ctx context.Context, pa PurchaseAPI, rc RelayCaller, t
 		if err != nil || json.Unmarshal(res, &p) != nil {
 			continue
 		}
+		p.Ended = pulledEnded(ctx, a.g.Logger, p)
 		verdict, err := pa.PurchasePulled(ctx, a.key, sub, p)
 		if a.g.Logger != nil {
 			a.g.Logger.InfoContext(ctx, "gateway: pay pulled", slog.String("case", sub.CaseID), slog.String("assignment", sub.Assignment),
-				slog.String("outcome", p.Outcome), slog.String("verdict", verdict))
+				slog.String("outcome", p.Outcome), slog.String("ended", p.Ended), slog.String("verdict", verdict))
 		}
 		if err != nil || (verdict != "" && verdict != "wait") {
 			return
 		}
 	}
+}
+
+// pulledEnded is the step planque named for a not_ordered pay, when it's one
+// on contract's list; anything else, or a step on any other outcome, is "",
+// never passed on. A value dropped is logged as ":x", never as it came.
+func pulledEnded(ctx context.Context, log *slog.Logger, p kiffapi.PurchasePulled) string {
+	if p.Ended == "" {
+		return ""
+	}
+	if p.Outcome == "not_ordered" {
+		if step := contract.PayEndedStep(p.Ended); step != "" {
+			return step
+		}
+	}
+	if log != nil {
+		log.WarnContext(ctx, "gateway: a pull's ended isn't a step on the list, dropped", slog.String("outcome", p.Outcome), slog.String("ended", ":x"))
+	}
+	return ""
 }

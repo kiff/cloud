@@ -96,6 +96,8 @@ type execBody struct {
 	Outcome    string `json:"outcome,omitempty"`
 	Last4      string `json:"last4,omitempty"`
 	OrderRef   string `json:"order_ref,omitempty"`
+	// Ended is the step a not_ordered pay ended at (contract.PayEndedStep).
+	Ended string `json:"ended,omitempty"`
 }
 
 // begin reads the caller (a runtime's key on the account) and the body, and
@@ -381,7 +383,14 @@ func (h *PurchaseExec) pulled(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "no submitted pay by this holder and assignment"})
 		return
 	}
-	v, err := h.Settle.Settle(r.Context(), sub, purchase.Pulled{Outcome: b.Outcome, Last4: b.Last4, OrderRef: b.OrderRef})
+	// A step off contract's list is dropped, never kept or refused: the pull
+	// still settles, with the generic "not bought".
+	ended := purchase.PulledEnded(b.Outcome, b.Ended)
+	if b.Ended != "" && ended == "" && h.Logger != nil {
+		h.Logger.WarnContext(r.Context(), "purchase: a pull's ended isn't a step on the list, dropped",
+			slog.String("case", caseID), slog.String("outcome", b.Outcome), slog.String("ended", ":x"))
+	}
+	v, err := h.Settle.Settle(r.Context(), sub, purchase.Pulled{Outcome: b.Outcome, Last4: b.Last4, OrderRef: b.OrderRef, Ended: ended})
 	if err != nil {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the pay couldn't be settled"})
 		return

@@ -23,12 +23,16 @@ var payTool = regexp.MustCompile(`^browse_pay(_[a-z0-9]{4})?$`)
 
 // payResponse is GET /v1/me/pays/{proposal}. It holds no amount, no shop and
 // nothing the call carried: only how it ended, whether the owner was asked,
-// and for a done pay whether the money is captured or only authorized.
+// for a done pay whether the money is captured or only authorized, and for a
+// pay not bought the step it ended at, when planque named one on the list.
 type payResponse struct {
 	Proposal string `json:"proposal"`
 	Status   string `json:"status"`
 	Asked    bool   `json:"asked"`
 	Money    string `json:"money,omitempty"`
+	// Ended is, for a pay its case ended not bought, the step it ended at
+	// (purchase.PayStatus.Ended): a step's name from a fixed list, or absent.
+	Ended string `json:"ended,omitempty"`
 }
 
 // errNoPay is the one answer for a pay the key can't read: none by that id,
@@ -84,5 +88,5 @@ func (h *ControlsHandler) pay(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the pay couldn't be read; try again"})
 		return
 	}
-	writeJSON(w, http.StatusOK, payResponse{Proposal: proposal, Status: string(st.Status), Asked: st.Asked, Money: st.Money})
+	writeJSON(w, http.StatusOK, payResponse{Proposal: proposal, Status: string(st.Status), Asked: st.Asked, Money: st.Money, Ended: st.Ended})
 }
