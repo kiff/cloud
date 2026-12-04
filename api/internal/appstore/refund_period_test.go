@@ -73,6 +73,20 @@ func TestAnAppleRefundEndsOnlyThePeriodItPaidFor(t *testing.T) {
 		t.Fatalf("revoked: %+v", res)
 	}
 
+	// A refund that carries no expiry says no period, so it can't be told for an older one: it ends Solo, as before.
+	id, token = r.account(t, nil)
+	if res := notify("n11", appstore.Subscribed, txn("t-1", solo, token, first, firstEnd)); res.Action != "solo" {
+		t.Fatalf("subscribed a fourth time: %+v", res)
+	}
+	if res := notify("n12", appstore.DidRenew, txn("t-2", solo, token, second, secondEnd)); res.Action != "solo" || !isSolo(secondEnd) {
+		t.Fatalf("renewed a fourth time: %+v", res)
+	}
+	noExpiry := refunded(txn("t-1", solo, token, first, time.Time{}))
+	noExpiry["type"] = appstore.TypeSubscription
+	if res := notify("n13", appstore.Refund, noExpiry); res.Action != "ended" {
+		t.Fatalf("a refund with no expiry: %+v", res)
+	}
+
 	// The older month's refund comes before the renewal that paid the next: it ends the plan then, as the latest
 	// period recorded, and the renewal, when it comes, applies the paid month.
 	id, token = r.account(t, nil)
