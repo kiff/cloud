@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/kiff/cloud/api/internal/auth"
@@ -31,10 +32,28 @@ type TierChanger interface {
 	PreviewTierNow(ctx context.Context, c billing.TierChange) (billing.TierPreview, error)
 }
 
+// TierLocker holds one account's tier change at a time, across the API's
+// instances; idempotency.AdvisoryLocker is one.
+type TierLocker interface {
+	Acquire(ctx context.Context, key string) (func(), error)
+}
+
+// tierSheetFor is how long a confirm sheet's price holds: an upgrade is
+// invoiced at the time the sheet was priced (Stripe's proration date), or
+// not at all.
+const tierSheetFor = 10 * time.Minute
+
 // BillingTierHandler changes a Solo plan's tier on kiff.dev in place:
 //
-//	GET  /v1/me/billing/tier?plan=solo_max  → what the change would do, for the confirm sheet
-//	POST /v1/me/billing/tier {"plan": "solo" | "solo_plus" | "solo_max"}, with an Idempotency-Key header
+//	GET  /v1/me/billing/tier?plan=solo_max[&priced_at=]  → what the change would do, for the confirm sheet
+//	POST /v1/me/billing/tier {"plan", "current", "priced_at"}, with an Idempotency-Key header
+//
+// A change carries its confirm sheet: the plan the account was on when the
+// sheet was drawn (current), and for an upgrade the time it was priced at
+// (priced_at), which is the time Stripe prices the invoice at, so what's
+// invoiced is what the sheet showed. A sheet whose plan isn't the account's
+// any more, or whose price is older than tierSheetFor or from before the
+// period, is refused (409 sheet_expired) before Stripe is asked.
 //
 // An upgrade is now: a new period starts today, its invoice is the new tier's
 // month less the unused part of the old one, and Stripe changes nothing until
@@ -64,6 +83,34 @@ type BillingTierHandler struct {
 	tiersOn func(ctx context.Context) bool
 	// offered says a plan is on sale on the web now (sold.<plan>.web).
 	offered func(ctx context.Context, item string) bool
+	// locks holds one change per account at a time, from the first read of
+	// the subscription to the last write: two sheets confirmed at once (two
+	// tabs, two tiers) are one change, then a refusal. Without a locker
+	// (no database), an in-process one.
+	locks TierLocker
+	now   func() time.Time
+}
+
+// WithLocker holds each account's change across the API's instances.
+func (h *BillingTierHandler) WithLocker(l TierLocker) *BillingTierHandler {
+	if h != nil && l != nil {
+		h.locks = l
+	}
+	return h
+}
+
+// localLocks is one mutex per key, for a single instance.
+type localLocks struct{ m sync.Map }
+
+func (l *localLocks) Acquire(ctx context.Context, key string) (func(), error) {
+	v, _ := l.m.LoadOrStore(key, make(chan struct{}, 1))
+	ch := v.(chan struct{})
+	select {
+	case ch <- struct{}{}:
+		return func() { <-ch }, nil
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	}
 }
 
 // NewBillingTierHandler returns nil when Stripe isn't configured, leaving the
@@ -75,7 +122,7 @@ func NewBillingTierHandler(tenants tenant.Store, stripe TierChanger, soloPrices 
 	if logger == nil {
 		logger = slog.Default()
 	}
-	return &BillingTierHandler{tenants: tenants, stripe: stripe, soloPrices: soloPrices, logger: logger}
+	return &BillingTierHandler{tenants: tenants, stripe: stripe, soloPrices: soloPrices, logger: logger, locks: &localLocks{}, now: time.Now}
 }
 
 // WithSwitches reads tier_changes_web (on), solo_tiers (tiersOn) and what's on
@@ -106,6 +153,16 @@ func (h *BillingTierHandler) Register(mux *http.ServeMux) {
 // webPlanTier is the tier a web plan names; only Solo's three.
 var webPlanTier = map[string]tenant.SoloTier{"solo": tenant.TierSolo, "solo_plus": tenant.TierPlus, "solo_max": tenant.TierMax}
 
+// tierWebPlan is the web plan a tier is.
+func tierWebPlan(t tenant.SoloTier) string {
+	for plan, tier := range webPlanTier {
+		if tier == t {
+			return plan
+		}
+	}
+	return ""
+}
+
 // tierAsk is a change resolved against the account and its subscription.
 type tierAsk struct {
 	tenantID string
@@ -115,6 +172,25 @@ type tierAsk struct {
 	sub      billing.Subscription
 	// schedule is the live schedule on the subscription, if any.
 	schedule *billing.Schedule
+	// release ends the account's hold on changes (resolve with lock).
+	release func()
+}
+
+// sheetTime reads a sheet's priced_at: RFC 3339, within tierSheetFor of
+// now (a minute ahead at most, for clocks), and not before the period.
+func (h *BillingTierHandler) sheetTime(raw string, sub billing.Subscription) (time.Time, bool) {
+	at, err := time.Parse(time.RFC3339, strings.TrimSpace(raw))
+	if err != nil {
+		return time.Time{}, false
+	}
+	now := h.now()
+	if at.Before(now.Add(-tierSheetFor)) || at.After(now.Add(time.Minute)) {
+		return time.Time{}, false
+	}
+	if start, _, ok := sub.Period(); !ok || at.Before(start) {
+		return time.Time{}, false
+	}
+	return at.UTC().Truncate(time.Second), true
 }
 
 // refuse writes a refusal: its code, and words where KIFF has them.
@@ -131,8 +207,10 @@ func refuse(w http.ResponseWriter, status int, code, message string) {
 // call comes before the first one.
 //
 // A change (key true) needs a request's Idempotency-Key, checked right after
-// the switch: one without it reads neither the account nor Stripe.
-func (h *BillingTierHandler) resolve(w http.ResponseWriter, r *http.Request, plan string, key bool) (tierAsk, bool) {
+// the switch: one without it reads neither the account nor Stripe. A change
+// also holds the account's lock from before the subscription is read; the
+// caller releases it (ask.release) once its writes are done.
+func (h *BillingTierHandler) resolve(w http.ResponseWriter, r *http.Request, plan string, key bool) (_ tierAsk, resolved bool) {
 	ctx := r.Context()
 	id, err := auth.IdentityFrom(ctx)
 	if err != nil || id.Tenant == "" {
@@ -192,6 +270,20 @@ func (h *BillingTierHandler) resolve(w http.ResponseWriter, r *http.Request, pla
 		refuse(w, http.StatusConflict, "plan_not_sold", "")
 		return tierAsk{}, false
 	}
+	var release func()
+	if key {
+		release, err = h.locks.Acquire(ctx, "kiff.billing.tier/"+t.ID)
+		if err != nil {
+			h.logger.ErrorContext(ctx, "billing: tier change: hold the account failed", slog.String("tenant", t.ID), slog.String("err", err.Error()))
+			refuse(w, http.StatusServiceUnavailable, "tier change unavailable", "")
+			return tierAsk{}, false
+		}
+		defer func() {
+			if !resolved {
+				release()
+			}
+		}()
+	}
 	sub, err := h.stripe.Subscription(ctx, subID)
 	if err != nil {
 		h.logger.ErrorContext(ctx, "billing: tier change: read subscription failed", slog.String("tenant", t.ID), slog.String("err", err.Error()))
@@ -208,8 +300,8 @@ func (h *BillingTierHandler) resolve(w http.ResponseWriter, r *http.Request, pla
 		refuse(w, http.StatusConflict, "no_web_plan", "")
 		return tierAsk{}, false
 	}
-	ask := tierAsk{tenantID: t.ID, plan: plan, to: to, from: from, sub: sub,
-		change: billing.TierChange{SubscriptionID: sub.ID, Customer: sub.Customer, Item: item, PriceID: price}}
+	ask := tierAsk{tenantID: t.ID, plan: plan, to: to, from: from, sub: sub, release: release,
+		change: billing.TierChange{SubscriptionID: sub.ID, Customer: sub.Customer, Item: item, PriceID: price, Discounts: sub.Discounts}}
 	if sub.Schedule != "" {
 		sc, err := h.stripe.SubscriptionSchedule(ctx, sub.Schedule)
 		if err != nil {
@@ -237,6 +329,11 @@ func (h *BillingTierHandler) resolve(w http.ResponseWriter, r *http.Request, pla
 type tierPreviewBody struct {
 	Change string `json:"change"`
 	Plan   string `json:"plan"`
+	// Current is the plan the account is on: the sheet sends it back.
+	Current string `json:"current"`
+	// PricedAt is the time an upgrade's charge is priced at: the sheet
+	// sends it back, and it's the time the upgrade is invoiced at.
+	PricedAt *time.Time `json:"priced_at,omitempty"`
 	// From is when a change at period end takes effect.
 	From *time.Time `json:"from,omitempty"`
 	// Charge is an upgrade's invoice now: the new tier's month less the
@@ -260,7 +357,7 @@ func (h *BillingTierHandler) preview(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	body := tierPreviewBody{Plan: ask.plan, Credits: meter.SoloIncluded(ask.to)}
+	body := tierPreviewBody{Plan: ask.plan, Current: tierWebPlan(ask.from), Credits: meter.SoloIncluded(ask.to)}
 	switch {
 	case ask.sub.PendingUpdate != nil || (ask.schedule != nil && !(ask.schedule.KIFFs() && ask.to == ask.from)):
 		refuse(w, http.StatusConflict, "change_pending", "")
@@ -270,6 +367,17 @@ func (h *BillingTierHandler) preview(w http.ResponseWriter, r *http.Request) {
 	case ask.to == ask.from:
 		body.Change = "none"
 	case tierRank(ask.to) > tierRank(ask.from):
+		// Priced now, or at the sheet's own time when it's drawn again (a
+		// change that didn't go through keeps its key, so its price).
+		at := h.now().UTC().Truncate(time.Second)
+		if raw := r.URL.Query().Get("priced_at"); raw != "" {
+			var fresh bool
+			if at, fresh = h.sheetTime(raw, ask.sub); !fresh {
+				refuse(w, http.StatusConflict, "sheet_expired", "")
+				return
+			}
+		}
+		ask.change.At = at
 		p, err := h.stripe.PreviewTierNow(r.Context(), ask.change)
 		if err != nil {
 			h.logger.ErrorContext(r.Context(), "billing: tier change preview failed", slog.String("tenant", ask.tenantID), slog.String("err", err.Error()))
@@ -277,6 +385,7 @@ func (h *BillingTierHandler) preview(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		body.Change = "now"
+		body.PricedAt = &at
 		cur := strings.ToLower(p.Currency)
 		exp, _ := currency.Exponent(cur)
 		say := words.OfferingWordsFor(r.Header.Get("Accept-Language"))
@@ -306,7 +415,9 @@ func idempotencyKeyOK(k string) bool {
 
 func (h *BillingTierHandler) change(w http.ResponseWriter, r *http.Request) {
 	var body struct {
-		Plan string `json:"plan"`
+		Plan     string `json:"plan"`
+		Current  string `json:"current"`
+		PricedAt string `json:"priced_at"`
 	}
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<10)).Decode(&body); err != nil {
 		refuse(w, http.StatusBadRequest, "invalid body", "")
@@ -316,6 +427,7 @@ func (h *BillingTierHandler) change(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	defer ask.release()
 	ctx := r.Context()
 	ask.change.Key = billing.TierChangeKey(ask.tenantID, r.Header.Get("Idempotency-Key"))
 	log := h.logger.With(slog.String("tenant", ask.tenantID), slog.String("subscription", ask.sub.ID), slog.String("from", string(ask.from)), slog.String("to", string(ask.to)))
@@ -356,10 +468,26 @@ func (h *BillingTierHandler) change(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	switch {
-	case ask.to == ask.from:
+	if ask.to == ask.from {
 		writeJSON(w, http.StatusOK, map[string]string{"change": "none"})
+		return
+	}
+	// The sheet must be the account's as it is now: drawn on the plan it's
+	// on, and for an upgrade, priced within tierSheetFor.
+	if body.Current != tierWebPlan(ask.from) {
+		log.InfoContext(ctx, "billing: tier change refused: the sheet was drawn on another plan")
+		refuse(w, http.StatusConflict, "sheet_expired", "")
+		return
+	}
+	switch {
 	case tierRank(ask.to) > tierRank(ask.from):
+		at, fresh := h.sheetTime(body.PricedAt, ask.sub)
+		if !fresh {
+			log.InfoContext(ctx, "billing: tier change refused: the sheet's price is stale")
+			refuse(w, http.StatusConflict, "sheet_expired", "")
+			return
+		}
+		ask.change.At = at
 		res, err := h.stripe.ChangeTierNow(ctx, ask.change)
 		if err != nil {
 			var se *billing.StripeError

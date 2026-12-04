@@ -555,6 +555,9 @@ type Subscription struct {
 		ExpiresAt int64 `json:"expires_at"`
 	} `json:"pending_update"`
 	Schedule string `json:"schedule"`
+	// Discounts are the ids of the discounts on the subscription (an
+	// account's rate), as Stripe lists them unexpanded.
+	Discounts []string `json:"discounts"`
 }
 
 // SubscriptionItem is one price on a subscription.

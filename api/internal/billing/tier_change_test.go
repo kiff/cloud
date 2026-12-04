@@ -11,8 +11,11 @@ import (
 	"github.com/kiff/cloud/api/internal/billing"
 )
 
+// sheetAt is the time a confirm sheet priced its upgrade at.
+var sheetAt = time.Date(2026, 12, 4, 19, 30, 0, 0, time.UTC)
+
 func tierChange() billing.TierChange {
-	c := billing.TierChange{SubscriptionID: "sub_1", Customer: "cus_1", PriceID: "price_max", Key: "kiff-tier-abc"}
+	c := billing.TierChange{SubscriptionID: "sub_1", Customer: "cus_1", PriceID: "price_max", Key: "kiff-tier-abc", At: sheetAt}
 	c.Item.ID, c.Item.Price.ID = "si_1", "price_solo"
 	return c
 }
@@ -43,7 +46,9 @@ func TestChangeTierNow(t *testing.T) {
 	}
 	key, form := formOf(t, f.writes[0])
 	want := map[string]string{"items[0][id]": "si_1", "items[0][price]": "price_max", "items[0][quantity]": "1",
-		"billing_cycle_anchor": "now", "proration_behavior": "always_invoice", "payment_behavior": "pending_if_incomplete"}
+		"billing_cycle_anchor": "now", "proration_behavior": "always_invoice", "payment_behavior": "pending_if_incomplete",
+		// Priced at the sheet's time, so what's invoiced is what it showed.
+		"proration_date": itoa(sheetAt.Unix())}
 	for k, v := range want {
 		if form.Get(k) != v {
 			t.Fatalf("%s = %q, want %q (%v)", k, form.Get(k), v, form)
@@ -78,6 +83,13 @@ func TestChangeTierNow(t *testing.T) {
 	c.Key = ""
 	if _, err := f.serve(t).ChangeTierNow(context.Background(), c); err == nil || len(f.writes) != 0 {
 		t.Fatalf("no key: %v %v", err, f.writes)
+	}
+	// Nor without the sheet's time: Stripe would price it at its own.
+	f = &fakeStripe{}
+	c = tierChange()
+	c.At = time.Time{}
+	if _, err := f.serve(t).ChangeTierNow(context.Background(), c); err == nil || len(f.writes) != 0 {
+		t.Fatalf("no time: %v %v", err, f.writes)
 	}
 }
 
@@ -118,6 +130,33 @@ func TestChangeTierAtPeriodEnd(t *testing.T) {
 			t.Fatalf("%s = %q, want %q", k, form.Get(k), v)
 		}
 	}
+
+	// No discount on the subscription: none on either phase.
+	for k := range form {
+		if strings.Contains(k, "[discounts]") {
+			t.Fatalf("a discount from nowhere: %v", form)
+		}
+	}
+
+	// An account's rate is kept: the phase's own discount, by its id so it
+	// keeps its end, and one only the subscription lists, on both phases.
+	disc := `{"id":"sub_sched_1","status":"active","phases":[{"start_date":1764547200,"end_date":` + itoa(end) + `,"items":[{"price":"price_solo","quantity":1}],"discounts":[{"discount":"di_rate"},{"coupon":"co_old"},{}]}]}`
+	f = &fakeStripe{}
+	f.on("POST", "/v1/subscription_schedules", 200, disc)
+	f.on("POST", "/v1/subscription_schedules/sub_sched_1", 200, disc)
+	c.Discounts = []string{"di_rate", "di_more"}
+	if _, err := f.serve(t).ChangeTierAtPeriodEnd(context.Background(), c, ""); err != nil {
+		t.Fatal(err)
+	}
+	_, form = formOf(t, f.writes[1])
+	for p := 0; p < 2; p++ {
+		pre := "phases[" + strconv.Itoa(p) + "][discounts]"
+		got := []string{form.Get(pre + "[0][discount]"), form.Get(pre + "[1][coupon]"), form.Get(pre + "[2][discount]"), form.Get(pre + "[3][discount]")}
+		if strings.Join(got, ",") != "di_rate,co_old,di_more," {
+			t.Fatalf("phase %d discounts %v: %v", p, got, form)
+		}
+	}
+	c.Discounts = nil
 
 	// A bare schedule an earlier try left: read, not made again.
 	f = &fakeStripe{}
@@ -160,6 +199,20 @@ func TestPreviewTierNow(t *testing.T) {
 	if key != "" || form.Get("subscription_details[billing_cycle_anchor]") != "now" || form.Get("subscription_details[proration_behavior]") != "always_invoice" ||
 		form.Get("subscription_details[items][0][price]") != "price_max" || form.Get("subscription") != "sub_1" {
 		t.Fatalf("preview: %s %v", key, form)
+	}
+	if form.Get("subscription_details[proration_date]") != itoa(sheetAt.Unix()) {
+		t.Fatalf("preview priced at %q", form.Get("subscription_details[proration_date]"))
+	}
+	// Without a time: Stripe's now.
+	f = &fakeStripe{}
+	f.on("POST", "/v1/invoices/create_preview", 200, `{"amount_due":3645,"currency":"eur"}`)
+	c := tierChange()
+	c.At = time.Time{}
+	if _, err := f.serve(t).PreviewTierNow(context.Background(), c); err != nil {
+		t.Fatal(err)
+	}
+	if _, form := formOf(t, f.writes[0]); form.Has("subscription_details[proration_date]") {
+		t.Fatalf("a time from nowhere: %v", form)
 	}
 }
 

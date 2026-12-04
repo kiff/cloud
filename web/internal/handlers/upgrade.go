@@ -360,6 +360,19 @@ func changeKeyOK(k string) bool {
 	return err == nil
 }
 
+// sheetOK says a posted sheet's plan and price time are ones a sheet drew:
+// a plan name, and an RFC 3339 time or none.
+func sheetOK(current, pricedAt string) bool {
+	if current == "" || len(current) > 32 || strings.TrimFunc(current, func(c rune) bool { return c == '_' || (c >= 'a' && c <= 'z') }) != "" {
+		return false
+	}
+	if pricedAt == "" {
+		return true
+	}
+	_, err := time.Parse(time.RFC3339, pricedAt)
+	return err == nil
+}
+
 // changeSheet draws the confirm sheet for changing the account's Solo to
 // ?plan= in place on kiff.dev: only for a plan the offering lists as a
 // change this person may make here, with what KIFF says it would do. Any
@@ -377,21 +390,26 @@ func (h *UpgradeHandler) changeSheet(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	h.drawChange(w, r, v, bearer, p.Plan, changeKey(), "")
+	h.drawChange(w, r, v, bearer, p.Plan, changeKey(), "", "")
 }
 
-// drawChange draws the sheet for plan with key, saying problem if there was
-// one; a plan that isn't a change here, or a sheet KIFF won't price, goes
-// back to the plans instead.
-func (h *UpgradeHandler) drawChange(w http.ResponseWriter, r *http.Request, v pages.UpgradeView, bearer, plan, key, problem string) {
+// drawChange draws the sheet for plan with key, priced now or at pricedAt
+// (the same sheet drawn again keeps its key, so its price), saying problem
+// if there was one; a sheet whose price is stale is drawn new. A plan that
+// isn't a change here, or a sheet KIFF won't price, goes back to the plans
+// instead.
+func (h *UpgradeHandler) drawChange(w http.ResponseWriter, r *http.Request, v pages.UpgradeView, bearer, plan, key, pricedAt, problem string) {
 	plans := pages.UpgradeParams{Plan: plan, Lang: v.Params.Lang, From: v.Params.From}
 	item, ok := v.Offering.Item(plan)
 	if v.Offering == nil || !ok || !v.Offering.Changeable(item) || !v.CanBuy() || key == "" {
 		http.Redirect(w, r, plans.URL(), http.StatusSeeOther)
 		return
 	}
-	pv, err := h.api.TierPreviewBearer(r.Context(), bearer, item.ID, v.Lang)
+	pv, err := h.api.TierPreviewBearer(r.Context(), bearer, item.ID, pricedAt, v.Lang)
 	switch {
+	case pricedAt != "" && apiclient.TierRefusedAs(err, "sheet_expired"):
+		h.drawChange(w, r, v, bearer, plan, changeKey(), "", problem)
+		return
 	case errors.Is(err, apiclient.ErrUnauthorized):
 		h.signIn(w, r, r.URL.RequestURI())
 		return
@@ -429,9 +447,11 @@ func (h *UpgradeHandler) change(w http.ResponseWriter, r *http.Request) {
 	_ = r.ParseForm()
 	p := pages.ParseUpgradeParams(url.Values{"plan": {r.PostFormValue("plan")}, "lang": {r.PostFormValue("lang")}, "from": {r.PostFormValue("from")}})
 	key := r.PostFormValue("key")
+	current, pricedAt := r.PostFormValue("current"), r.PostFormValue("priced_at")
 	// The sheet is for the account it showed, now selected; another, or
-	// none, or a key this page didn't make, changes nothing.
-	if shown, selected := strings.TrimSpace(r.PostFormValue("tenant")), apiclient.TenantFrom(r.Context()); shown == "" || selected == "" || shown != selected || p.Plan == "" || !changeKeyOK(key) {
+	// none, or a key this page didn't make, or a sheet that isn't one,
+	// changes nothing.
+	if shown, selected := strings.TrimSpace(r.PostFormValue("tenant")), apiclient.TenantFrom(r.Context()); shown == "" || selected == "" || shown != selected || p.Plan == "" || !changeKeyOK(key) || !sheetOK(current, pricedAt) {
 		http.Redirect(w, r, p.URL(), http.StatusSeeOther)
 		return
 	}
@@ -446,7 +466,7 @@ func (h *UpgradeHandler) change(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, plans.URL(), http.StatusSeeOther)
 		return
 	}
-	res, err := h.api.TierChangeBearer(r.Context(), bearer, item.ID, key, v.Lang)
+	res, err := h.api.TierChangeBearer(r.Context(), bearer, item.ID, current, pricedAt, key, v.Lang)
 	var refused *apiclient.TierRefused
 	switch {
 	case err == nil && res.Change == "now":
@@ -467,7 +487,10 @@ func (h *UpgradeHandler) change(w http.ResponseWriter, r *http.Request) {
 	case errors.Is(err, apiclient.ErrUnauthorized):
 		h.signIn(w, r, plans.URL())
 	case apiclient.TierRefusedAs(err, "payment_declined"):
-		h.drawChange(w, r, v, bearer, item.ID, changeKey(), v.W.ChangeDeclined)
+		h.drawChange(w, r, v, bearer, item.ID, changeKey(), "", v.W.ChangeDeclined)
+	case apiclient.TierRefusedAs(err, "sheet_expired"):
+		// The plan changed, or the price is stale: a new sheet, priced now.
+		h.drawChange(w, r, v, bearer, item.ID, changeKey(), "", v.W.ChangeFailed)
 	case apiclient.TierRefusedAs(err, "change_pending"):
 		_ = h.sessions.IssueFlash(w, session.Flash{Kind: session.FlashError, Message: v.W.ChangeWaiting})
 		http.Redirect(w, r, plans.URL(), http.StatusSeeOther)
@@ -478,7 +501,7 @@ func (h *UpgradeHandler) change(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, plans.URL(), http.StatusSeeOther)
 	default:
 		h.logger.WarnContext(r.Context(), "upgrade: tier change failed", slog.String("plan", item.ID), slog.String("err", err.Error()))
-		h.drawChange(w, r, v, bearer, item.ID, key, v.W.ChangeFailed)
+		h.drawChange(w, r, v, bearer, item.ID, key, pricedAt, v.W.ChangeFailed)
 	}
 }
 

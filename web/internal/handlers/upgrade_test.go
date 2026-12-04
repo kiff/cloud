@@ -524,7 +524,7 @@ func TestUpgradeHeaders(t *testing.T) {
 		rr := upgradeGet(h, target, cookie)
 		if rr.Header().Get("Cache-Control") != "no-store" || rr.Header().Get("Referrer-Policy") != "no-referrer" ||
 			!strings.Contains(rr.Header().Get("Content-Security-Policy"), "frame-ancestors 'none'") ||
-			!strings.HasSuffix(rr.Header().Get("Content-Security-Policy"), "; form-action 'self' https://checkout.stripe.com") {
+			!strings.HasSuffix(rr.Header().Get("Content-Security-Policy"), "; form-action 'self' https://checkout.stripe.com https://invoice.stripe.com") {
 			t.Errorf("%s: headers %v", target, rr.Header())
 		}
 	}

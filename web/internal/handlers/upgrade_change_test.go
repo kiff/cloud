@@ -33,10 +33,19 @@ type tierAPI struct {
 	previewStatus int
 	changeStatus  int
 	changeBody    map[string]any
+	previewCode   string
+	changeCode    string
 	previews      []string
-	keys, plans   []string
-	tenants       []string
+	// pricedAts is each preview's priced_at; sheets each change's current
+	// and priced_at.
+	pricedAts   []string
+	sheets      []string
+	keys, plans []string
+	tenants     []string
 }
+
+// pricedAt is the time the fake prices every upgrade sheet at.
+const pricedAt = "2026-12-04T19:30:00Z"
 
 func newTierAPI(offering string) *tierAPI {
 	return &tierAPI{upgradeAPI: &upgradeAPI{caps: managerCaps, answer: []byte(offering)}, changeBody: map[string]any{"change": "now", "pending": false}}
@@ -52,15 +61,25 @@ func (a *tierAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodGet {
 		plan := r.URL.Query().Get("plan")
 		a.previews = append(a.previews, plan)
+		a.pricedAts = append(a.pricedAts, r.URL.Query().Get("priced_at"))
 		if a.previewStatus != 0 {
-			writeJSONForTest(w, a.previewStatus, map[string]string{"error": "change_pending"})
+			code := a.previewCode
+			if code == "" {
+				code = "change_pending"
+			}
+			a.previewStatus, a.previewCode = 0, "" // once
+			writeJSONForTest(w, http.StatusConflict, map[string]string{"error": code})
 			return
 		}
 		if plan == "solo" {
-			writeJSONForTest(w, 200, map[string]any{"change": "period_end", "plan": plan, "from": "2027-01-01T00:00:00Z", "credits": 500})
+			writeJSONForTest(w, 200, map[string]any{"change": "period_end", "plan": plan, "current": "solo_plus", "from": "2027-01-01T00:00:00Z", "credits": 500})
 			return
 		}
-		writeJSONForTest(w, 200, map[string]any{"change": "now", "plan": plan, "credits": 12000,
+		at := r.URL.Query().Get("priced_at")
+		if at == "" {
+			at = pricedAt
+		}
+		writeJSONForTest(w, 200, map[string]any{"change": "now", "plan": plan, "current": "solo_plus", "priced_at": at, "credits": 12000,
 			"charge": map[string]any{"amount": 9990, "currency": "eur", "text": "€99.90"}})
 		return
 	}
@@ -68,6 +87,7 @@ func (a *tierAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	_ = json.NewDecoder(r.Body).Decode(&body)
 	a.keys = append(a.keys, r.Header.Get("Idempotency-Key"))
 	a.plans = append(a.plans, body["plan"])
+	a.sheets = append(a.sheets, body["current"]+" "+body["priced_at"])
 	a.tenants = append(a.tenants, r.Header.Get(apiclient.TenantHeader))
 	status := a.changeStatus
 	if status == 0 {
@@ -99,8 +119,14 @@ func sheet(t *testing.T, h http.Handler, plan string, c *http.Cookie) (string, s
 	return page, m[1]
 }
 
+// confirm posts a sheet for plan with key, drawn on Solo Plus and, for an
+// upgrade, priced at pricedAt, as the fake's sheets are.
 func confirm(h http.Handler, plan, key string, c *http.Cookie) *httptest.ResponseRecorder {
-	return upgradePostTo(h, "/upgrade/change", url.Values{"plan": {plan}, "key": {key}, "tenant": {"t_1"}}, "same-origin", c)
+	form := url.Values{"plan": {plan}, "key": {key}, "tenant": {"t_1"}, "current": {"solo_plus"}}
+	if plan != "solo" {
+		form.Set("priced_at", pricedAt)
+	}
+	return upgradePostTo(h, "/upgrade/change", form, "same-origin", c)
 }
 
 // landing reads the page a redirect lands on, with the cookies it set.
@@ -298,5 +324,107 @@ func TestUpgradeTierChangeNoneWhileKIFFNamesNone(t *testing.T) {
 	}
 	if len(api.previews) != 0 {
 		t.Fatalf("priced: %v", api.previews)
+	}
+}
+
+// The sheet posts back the plan it was drawn on and, for an upgrade, the
+// time it was priced at: KIFF invoices at that time, or refuses the sheet.
+func TestUpgradeTierChangeSendsTheSheet(t *testing.T) {
+	api := newTierAPI(changeOffering)
+	h, _, c := upgradeServer(t, api)
+	page, key := sheet(t, h, "solo_max", c)
+	for _, want := range []string{`name="current" value="solo_plus"`, `name="priced_at" value="` + pricedAt + `"`} {
+		if !strings.Contains(page, want) {
+			t.Errorf("upgrade sheet lacks %s", want)
+		}
+	}
+	confirm(h, "solo_max", key, c)
+	page, key = sheet(t, h, "solo", c)
+	if strings.Contains(page, `name="priced_at"`) {
+		t.Error("a downgrade's sheet has a price time")
+	}
+	confirm(h, "solo", key, c)
+	api.mu.Lock()
+	defer api.mu.Unlock()
+	if strings.Join(api.sheets, "|") != "solo_plus "+pricedAt+"|solo_plus " {
+		t.Fatalf("sheets sent: %q", api.sheets)
+	}
+}
+
+// A sheet KIFF finds stale (the plan changed, or its price is too old) is
+// drawn new: priced now, with a new key.
+func TestUpgradeTierChangeStaleSheetIsDrawnNew(t *testing.T) {
+	api := newTierAPI(changeOffering)
+	api.changeStatus, api.changeBody = http.StatusConflict, map[string]any{"error": "sheet_expired"}
+	h, _, c := upgradeServer(t, api)
+	_, key := sheet(t, h, "solo_max", c)
+	rr := confirm(h, "solo_max", key, c)
+	page := html.UnescapeString(rr.Body.String())
+	if rr.Code != http.StatusOK || !strings.Contains(page, words.UpgradeIn("en").ChangeFailed) {
+		t.Fatalf("stale: %d %s", rr.Code, page)
+	}
+	if m := sheetKey.FindStringSubmatch(page); m == nil || m[1] == key {
+		t.Fatalf("stale sheet's key: %v (was %s)", m, key)
+	}
+	api.mu.Lock()
+	defer api.mu.Unlock()
+	if last := api.pricedAts[len(api.pricedAts)-1]; last != "" {
+		t.Fatalf("the new sheet is priced at the old time %q", last)
+	}
+}
+
+// A change that didn't go through is drawn again at its own price, since
+// its key is kept; once that price is stale, it's drawn new.
+func TestUpgradeTierChangeFailedKeepsItsPrice(t *testing.T) {
+	api := newTierAPI(changeOffering)
+	api.changeStatus, api.changeBody = http.StatusBadGateway, map[string]any{"error": "could not change the plan"}
+	h, _, c := upgradeServer(t, api)
+	_, key := sheet(t, h, "solo_max", c)
+	confirm(h, "solo_max", key, c)
+	api.mu.Lock()
+	got := append([]string(nil), api.pricedAts...)
+	api.previewStatus, api.previewCode = http.StatusConflict, "sheet_expired"
+	api.mu.Unlock()
+	if len(got) != 2 || got[1] != pricedAt {
+		t.Fatalf("drawn again at %q", got)
+	}
+	rr := confirm(h, "solo_max", key, c)
+	page := html.UnescapeString(rr.Body.String())
+	if rr.Code != http.StatusOK || !strings.Contains(page, words.UpgradeIn("en").ChangeFailed) {
+		t.Fatalf("stale on redraw: %d %s", rr.Code, page)
+	}
+	if m := sheetKey.FindStringSubmatch(page); m == nil || m[1] == key {
+		t.Fatalf("stale redraw's key: %v (was %s)", m, key)
+	}
+	api.mu.Lock()
+	defer api.mu.Unlock()
+	if n := len(api.pricedAts); n != 4 || api.pricedAts[2] != pricedAt || api.pricedAts[3] != "" {
+		t.Fatalf("redraws priced at %q", api.pricedAts)
+	}
+}
+
+// A posted sheet that isn't one a sheet drew asks KIFF nothing.
+func TestUpgradeTierChangeOnlyASheetsFields(t *testing.T) {
+	api := newTierAPI(changeOffering)
+	h, _, c := upgradeServer(t, api)
+	_, key := sheet(t, h, "solo_max", c)
+	for name, f := range map[string]url.Values{
+		"no plan drawn on":   {"current": {""}, "priced_at": {pricedAt}},
+		"a plan that isn't":  {"current": {"Solo Plus"}, "priced_at": {pricedAt}},
+		"a long one":         {"current": {strings.Repeat("s", 33)}, "priced_at": {pricedAt}},
+		"a time that isn't":  {"current": {"solo_plus"}, "priced_at": {"yesterday"}},
+		"a time as a number": {"current": {"solo_plus"}, "priced_at": {"1764876600"}},
+	} {
+		form := url.Values{"plan": {"solo_max"}, "key": {key}, "tenant": {"t_1"}}
+		for k, v := range f {
+			form[k] = v
+		}
+		rr := upgradePostTo(h, "/upgrade/change", form, "same-origin", c)
+		if rr.Code != http.StatusSeeOther {
+			t.Errorf("%s: %d", name, rr.Code)
+		}
+	}
+	if keys, _, _ := api.changes(); len(keys) != 0 {
+		t.Fatalf("KIFF was asked: %v", keys)
 	}
 }

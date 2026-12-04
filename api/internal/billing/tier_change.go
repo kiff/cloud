@@ -33,6 +33,13 @@ type TierChange struct {
 	// Stripe gets for it carries a key made from it, so a double tap or a
 	// retry changes the plan once and invoices once.
 	Key string
+	// At is the time an upgrade is priced at (Stripe's proration date): the
+	// confirm sheet's, so what's invoiced is what the sheet showed. Zero:
+	// now, for a preview only; ChangeTierNow refuses it.
+	At time.Time
+	// Discounts are the ids of the subscription's discounts (an account's
+	// rate): a change at period end carries them into the new tier.
+	Discounts []string
 }
 
 // TierChangeKey is the key every Stripe write of one change carries, made
@@ -76,6 +83,18 @@ type SchedulePhase struct {
 		Price    string `json:"price"`
 		Quantity int    `json:"quantity"`
 	} `json:"items"`
+	// Discounts are the phase's discounts: an existing one by its id, a
+	// coupon, or a promotion code. A schedule made from a subscription
+	// carries the subscription's.
+	Discounts []PhaseDiscount `json:"discounts"`
+}
+
+// PhaseDiscount is one discount on a schedule's phase; one of its fields is
+// set.
+type PhaseDiscount struct {
+	Coupon        string `json:"coupon,omitempty"`
+	Discount      string `json:"discount,omitempty"`
+	PromotionCode string `json:"promotion_code,omitempty"`
 }
 
 // KIFFs says the schedule is a tier change KIFF made (MetaTierChange).
@@ -108,10 +127,11 @@ func (s *Stripe) SubscriptionSchedule(ctx context.Context, id string) (Schedule,
 // pending_if_incomplete, Stripe changes nothing until that invoice is paid,
 // so a refused card leaves the plan as it was. Only the Solo item changes.
 func (s *Stripe) ChangeTierNow(ctx context.Context, c TierChange) (TierChanged, error) {
-	if c.SubscriptionID == "" || c.Item.ID == "" || c.PriceID == "" || c.Key == "" {
-		return TierChanged{}, errors.New("stripe: a tier change needs its subscription, item, price and key")
+	if c.SubscriptionID == "" || c.Item.ID == "" || c.PriceID == "" || c.Key == "" || c.At.IsZero() {
+		return TierChanged{}, errors.New("stripe: a tier change now needs its subscription, item, price, key and time")
 	}
 	form := url.Values{
+		"proration_date":       {strconv.FormatInt(c.At.Unix(), 10)},
 		"items[0][id]":         {c.Item.ID},
 		"items[0][price]":      {c.PriceID},
 		"items[0][quantity]":   {"1"},
@@ -174,6 +194,22 @@ func (s *Stripe) ChangeTierAtPeriodEnd(ctx context.Context, c TierChange, schedu
 		"phases[1][iterations]":            {"1"},
 		"phases[1][proration_behavior]":    {"none"},
 	}
+	// Both phases keep the subscription's discounts (an account's rate):
+	// setting phases without them would drop them. An existing discount is
+	// carried by its id, so it keeps its own end; the subscription's own
+	// list covers a phase that doesn't name them.
+	for i, d := range phaseDiscounts(now.Discounts, c.Discounts) {
+		for p := 0; p < 2; p++ {
+			switch {
+			case d.Discount != "":
+				form.Set(fmt.Sprintf("phases[%d][discounts][%d][discount]", p, i), d.Discount)
+			case d.Coupon != "":
+				form.Set(fmt.Sprintf("phases[%d][discounts][%d][coupon]", p, i), d.Coupon)
+			default:
+				form.Set(fmt.Sprintf("phases[%d][discounts][%d][promotion_code]", p, i), d.PromotionCode)
+			}
+		}
+	}
 	// Both phases keep every price the subscription has; the second has the
 	// new tier's in place of the Solo item's.
 	replaced := false
@@ -197,6 +233,33 @@ func (s *Stripe) ChangeTierAtPeriodEnd(ctx context.Context, c TierChange, schedu
 	return TierChanged{From: time.Unix(now.EndDate, 0).UTC()}, nil
 }
 
+// phaseDiscounts is the phase's discounts, then each of the subscription's
+// that the phase doesn't name, once each; entries with nothing set are left
+// out.
+func phaseDiscounts(phase []PhaseDiscount, subscription []string) []PhaseDiscount {
+	var out []PhaseDiscount
+	seen := map[string]bool{}
+	for _, d := range phase {
+		if d.Discount == "" && d.Coupon == "" && d.PromotionCode == "" {
+			continue
+		}
+		if d.Discount != "" {
+			if seen[d.Discount] {
+				continue
+			}
+			seen[d.Discount] = true
+		}
+		out = append(out, d)
+	}
+	for _, id := range subscription {
+		if id != "" && !seen[id] {
+			seen[id] = true
+			out = append(out, PhaseDiscount{Discount: id})
+		}
+	}
+	return out
+}
+
 // KeepTier releases a tier change KIFF scheduled (Schedule.KIFFs): the
 // subscription goes on at its tier, as if the change was never asked for. A
 // schedule that isn't KIFF's is never released.
@@ -215,7 +278,7 @@ type TierPreview struct {
 }
 
 // PreviewTierNow asks Stripe what ChangeTierNow would invoice, writing
-// nothing.
+// nothing, priced at c.At (now when it's zero).
 func (s *Stripe) PreviewTierNow(ctx context.Context, c TierChange) (TierPreview, error) {
 	if c.SubscriptionID == "" || c.Customer == "" || c.Item.ID == "" || c.PriceID == "" {
 		return TierPreview{}, errors.New("stripe: a preview needs the subscription, customer, item and price")
@@ -228,6 +291,9 @@ func (s *Stripe) PreviewTierNow(ctx context.Context, c TierChange) (TierPreview,
 		"subscription_details[items][0][quantity]":   {"1"},
 		"subscription_details[billing_cycle_anchor]": {"now"},
 		"subscription_details[proration_behavior]":   {"always_invoice"},
+	}
+	if !c.At.IsZero() {
+		form.Set("subscription_details[proration_date]", strconv.FormatInt(c.At.Unix(), 10))
 	}
 	var p TierPreview
 	err := s.call(ctx, http.MethodPost, "/v1/invoices/create_preview", form, &p)

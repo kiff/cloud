@@ -311,6 +311,10 @@ templ upgradeChange(v UpgradeView, c UpgradeChange) {
 		<form method="post" action={ templ.SafeURL(v.Params.ChangeURL(c.Item.ID)) } class="up-buy">
 			<input type="hidden" name="plan" value={ c.Item.ID }/>
 			<input type="hidden" name="key" value={ c.Key }/>
+			<input type="hidden" name="current" value={ c.current() }/>
+			if c.pricedAt() != "" {
+				<input type="hidden" name="priced_at" value={ c.pricedAt() }/>
+			}
 			<input type="hidden" name="tenant" value={ v.AccountID }/>
 			<input type="hidden" name="lang" value={ v.Params.Lang }/>
 			<input type="hidden" name="from" value={ v.Params.From }/>

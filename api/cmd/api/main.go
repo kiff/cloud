@@ -1956,8 +1956,12 @@ func newRouter(deps routerDeps) http.Handler {
 				changes := &switches.Reader{Store: sw}
 				tierChangesWeb = func(ctx context.Context) bool { return changes.On(ctx, switches.TierChangesWeb) }
 			}
-			handlers.NewBillingTierHandler(deps.tenantStore, deps.stripe, deps.soloPrices, deps.logger).
-				WithSwitches(tierChangesWeb, tiersOnWeb, offering.Catalog(deps.packCatalog), soldOnWeb).Register(authed)
+			tiers := handlers.NewBillingTierHandler(deps.tenantStore, deps.stripe, deps.soloPrices, deps.logger).
+				WithSwitches(tierChangesWeb, tiersOnWeb, offering.Catalog(deps.packCatalog), soldOnWeb)
+			if deps.lockPool != nil {
+				tiers = tiers.WithLocker(idempotency.NewAdvisoryLocker(deps.lockPool))
+			}
+			tiers.Register(authed)
 		}
 		deps.appleHandler.Register(authed)
 		if deps.googleHandler != nil {

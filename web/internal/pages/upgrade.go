@@ -1,6 +1,8 @@
 package pages
 
 import (
+	"time"
+
 	"net/url"
 	"regexp"
 	"strconv"
@@ -171,6 +173,23 @@ type UpgradeChange struct {
 	Preview *apiclient.TierPreview
 	Key     string
 	Error   string
+}
+
+// current is the plan the sheet was drawn on, which it posts back.
+func (c UpgradeChange) current() string {
+	if c.Preview == nil {
+		return ""
+	}
+	return c.Preview.Current
+}
+
+// pricedAt is the time the sheet's charge is priced at, which it posts back;
+// "" for a change that invoices nothing now.
+func (c UpgradeChange) pricedAt() string {
+	if c.Preview == nil || c.Preview.PricedAt == nil {
+		return ""
+	}
+	return c.Preview.PricedAt.UTC().Format(time.RFC3339)
 }
 
 // charge is what an upgrade invoices today, as the sheet says it; "" for a

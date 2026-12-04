@@ -18,8 +18,13 @@ import (
 // "period_end" with when it takes effect ("keep" and "none" ask nothing of
 // Stripe). Nothing is written.
 type TierPreview struct {
-	Change  string      `json:"change"`
-	Plan    string      `json:"plan"`
+	Change string `json:"change"`
+	Plan   string `json:"plan"`
+	// Current is the plan the account is on, and PricedAt the time an
+	// upgrade's charge is priced at: the sheet posts both back, and KIFF
+	// invoices at that time or refuses a stale sheet (sheet_expired).
+	Current  string      `json:"current"`
+	PricedAt *time.Time  `json:"priced_at,omitempty"`
 	From    *time.Time  `json:"from,omitempty"`
 	Charge  *TierCharge `json:"charge,omitempty"`
 	Credits int64       `json:"credits"`
@@ -61,10 +66,15 @@ func TierRefusedAs(err error, code string) bool {
 	return errors.As(err, &r) && r.Code == code
 }
 
-// TierPreviewBearer asks what changing to plan would do, in lang's words.
-func (c *Client) TierPreviewBearer(ctx context.Context, bearer, plan, lang string) (*TierPreview, error) {
+// TierPreviewBearer asks what changing to plan would do, in lang's words:
+// priced now, or at pricedAt (RFC 3339) for a sheet drawn again.
+func (c *Client) TierPreviewBearer(ctx context.Context, bearer, plan, pricedAt, lang string) (*TierPreview, error) {
 	var out TierPreview
-	if err := c.tier(ctx, bearer, http.MethodGet, "/v1/me/billing/tier?"+url.Values{"plan": {plan}}.Encode(), nil, "", lang, &out); err != nil {
+	q := url.Values{"plan": {plan}}
+	if pricedAt != "" {
+		q.Set("priced_at", pricedAt)
+	}
+	if err := c.tier(ctx, bearer, http.MethodGet, "/v1/me/billing/tier?"+q.Encode(), nil, "", lang, &out); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -72,11 +82,13 @@ func (c *Client) TierPreviewBearer(ctx context.Context, bearer, plan, lang strin
 
 // TierChangeBearer changes the account's Solo to plan, once per key: the
 // same key asks Stripe nothing new, so a double tap or a retry invoices once.
-func (c *Client) TierChangeBearer(ctx context.Context, bearer, plan, key, lang string) (*TierChange, error) {
+// current and pricedAt are the sheet's (TierPreview): KIFF refuses a sheet
+// that isn't the account's as it is now.
+func (c *Client) TierChangeBearer(ctx context.Context, bearer, plan, current, pricedAt, key, lang string) (*TierChange, error) {
 	if strings.TrimSpace(key) == "" {
 		return nil, errors.New("apiclient: tier change with no idempotency key")
 	}
-	body, _ := json.Marshal(map[string]string{"plan": plan})
+	body, _ := json.Marshal(map[string]string{"plan": plan, "current": current, "priced_at": pricedAt})
 	var out TierChange
 	if err := c.tier(ctx, bearer, http.MethodPost, "/v1/me/billing/tier", body, key, lang, &out); err != nil {
 		return nil, err

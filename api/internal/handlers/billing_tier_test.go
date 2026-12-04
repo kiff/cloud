@@ -3,8 +3,10 @@ package handlers
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -18,6 +20,7 @@ import (
 // fakeTiers is Stripe for a tier change: one subscription, maybe a schedule,
 // and every call it got.
 type fakeTiers struct {
+	mu       sync.Mutex
 	sub      billing.Subscription
 	schedule billing.Schedule
 	declined bool
@@ -25,11 +28,30 @@ type fakeTiers struct {
 	calls    []string
 	changes  []billing.TierChange
 	bare     []string
+	// inside, when set, hears the first upgrade reach Stripe, which then
+	// waits for hold; the upgrade leaves the subscription waiting for its
+	// invoice (pending_update).
+	inside, hold chan struct{}
 }
 
 func (f *fakeTiers) Subscription(_ context.Context, id string) (billing.Subscription, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
 	f.calls = append(f.calls, "read "+id)
 	return f.sub, nil
+}
+
+// reads counts the subscription's reads.
+func (f *fakeTiers) reads() int {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	n := 0
+	for _, c := range f.calls {
+		if strings.HasPrefix(c, "read ") {
+			n++
+		}
+	}
+	return n
 }
 
 func (f *fakeTiers) SubscriptionSchedule(_ context.Context, id string) (billing.Schedule, error) {
@@ -38,8 +60,20 @@ func (f *fakeTiers) SubscriptionSchedule(_ context.Context, id string) (billing.
 }
 
 func (f *fakeTiers) ChangeTierNow(_ context.Context, c billing.TierChange) (billing.TierChanged, error) {
+	f.mu.Lock()
 	f.calls = append(f.calls, "now")
 	f.changes = append(f.changes, c)
+	first := len(f.changes) == 1
+	f.mu.Unlock()
+	if f.inside != nil && first {
+		f.inside <- struct{}{}
+		<-f.hold
+		f.mu.Lock()
+		f.sub.PendingUpdate = &struct {
+			ExpiresAt int64 `json:"expires_at"`
+		}{ExpiresAt: 1}
+		f.mu.Unlock()
+	}
 	if f.declined {
 		return billing.TierChanged{}, &billing.StripeError{Status: http.StatusPaymentRequired, Code: "card_declined"}
 	}
@@ -91,9 +125,18 @@ type tierWorld struct {
 	on      bool
 	tiersOn bool
 	stripe  *fakeTiers
+	// clock is the handler's now; zero: the real one.
+	clock time.Time
+	locks TierLocker
 }
 
 func (w tierWorld) do(t *testing.T, method, body string, header map[string]string) (int, map[string]any) {
+	t.Helper()
+	return w.server(t)(method, body, header)
+}
+
+// server is the routes for one account, to ask more than once.
+func (w tierWorld) server(t *testing.T) func(method, body string, header map[string]string) (int, map[string]any) {
 	t.Helper()
 	ctx := context.Background()
 	tenants := tenant.NewMemoryStore()
@@ -106,23 +149,44 @@ func (w tierWorld) do(t *testing.T, method, body string, header map[string]strin
 	}
 	mux := http.NewServeMux()
 	items, sold := asSeeded(seededCatalog(t))
-	NewBillingTierHandler(tenants, w.stripe, pinnedSolo, nil).
-		WithSwitches(func(context.Context) bool { return w.on }, func(context.Context) bool { return w.tiersOn }, items, sold).Register(mux)
+	h := NewBillingTierHandler(tenants, w.stripe, pinnedSolo, nil).
+		WithSwitches(func(context.Context) bool { return w.on }, func(context.Context) bool { return w.tiersOn }, items, sold).
+		WithLocker(w.locks)
+	if !w.clock.IsZero() {
+		h.now = func() time.Time { return w.clock }
+	}
+	h.Register(mux)
 	role := w.role
 	if role == "" {
 		role = membership.RoleAdmin
 	}
 	who := auth.Identity{Subject: "alice", Tenant: id, MemberRole: role, Roles: membership.IdentityRoles(role), AgentID: w.agent}
-	path := "/v1/me/billing/tier"
-	if method == http.MethodGet {
-		path += "?" + body
-		body = ""
+	return func(method, body string, header map[string]string) (int, map[string]any) {
+		path := "/v1/me/billing/tier"
+		if method == http.MethodGet {
+			path += "?" + body
+			body = ""
+		}
+		rec := serve(mux, who, method, path, body, header)
+		out := map[string]any{}
+		_ = json.Unmarshal(rec.Body.Bytes(), &out)
+		return rec.Code, out
 	}
-	rec := serve(mux, who, method, path, body, header)
-	out := map[string]any{}
-	_ = json.Unmarshal(rec.Body.Bytes(), &out)
-	return rec.Code, out
 }
+
+// sheet is a confirm sheet's change: the plan asked for, the plan it was
+// drawn on, and the time it priced an upgrade at (zero: none).
+func sheet(plan, current string, at time.Time) string {
+	b := map[string]string{"plan": plan, "current": current}
+	if !at.IsZero() {
+		b["priced_at"] = at.UTC().Format(time.RFC3339)
+	}
+	out, _ := json.Marshal(b)
+	return string(out)
+}
+
+// fresh is a sheet priced just now.
+func fresh() time.Time { return time.Now().UTC().Truncate(time.Second) }
 
 var keyed = map[string]string{"Idempotency-Key": "tap-0001-abcd"}
 
@@ -175,14 +239,15 @@ func TestBillingTierRefusesBeforeStripe(t *testing.T) {
 func TestBillingTierUpgradeIsNowOnThePinnedPrice(t *testing.T) {
 	f := &fakeTiers{sub: subscriptionAt("price_solo")}
 	w := tierWorld{meta: onStripeAt, on: true, tiersOn: true, stripe: f}
-	code, out := w.do(t, http.MethodPost, `{"plan":"solo_max","price":"price_evil","amount":1}`, keyed)
+	at := fresh().Add(-time.Minute)
+	code, out := w.do(t, http.MethodPost, `{"plan":"solo_max","current":"solo","priced_at":"`+at.Format(time.RFC3339)+`","price":"price_evil","amount":1}`, keyed)
 	if code != http.StatusOK || out["change"] != "now" || out["pending"] != false {
 		t.Fatalf("upgrade: %d %v", code, out)
 	}
 	if _, says := out["tier"]; says {
 		t.Fatalf("the answer says a tier: %v", out)
 	}
-	if len(f.changes) != 1 || f.changes[0].PriceID != "price_max" || f.changes[0].Item.ID != "si_1" || f.changes[0].SubscriptionID != "sub_1" {
+	if len(f.changes) != 1 || f.changes[0].PriceID != "price_max" || f.changes[0].Item.ID != "si_1" || f.changes[0].SubscriptionID != "sub_1" || !f.changes[0].At.Equal(at) {
 		t.Fatalf("change: %+v", f.changes)
 	}
 	k := f.changes[0].Key
@@ -192,20 +257,20 @@ func TestBillingTierUpgradeIsNowOnThePinnedPrice(t *testing.T) {
 	// The same request again: the same key, so Stripe does it once.
 	f2 := &fakeTiers{sub: subscriptionAt("price_solo")}
 	w.stripe = f2
-	w.do(t, http.MethodPost, `{"plan":"solo_max"}`, keyed)
+	w.do(t, http.MethodPost, sheet("solo_max", "solo", fresh()), keyed)
 	if len(f2.changes) != 1 || f2.changes[0].Key == "" {
 		t.Fatalf("retry: %+v", f2.changes)
 	}
 	// A declined card: Stripe changed nothing, and the answer says so.
 	f3 := &fakeTiers{sub: subscriptionAt("price_solo"), declined: true}
 	w.stripe = f3
-	if code, out := w.do(t, http.MethodPost, `{"plan":"solo_plus"}`, keyed); code != http.StatusPaymentRequired || out["error"] != "payment_declined" {
+	if code, out := w.do(t, http.MethodPost, sheet("solo_plus", "solo", fresh()), keyed); code != http.StatusPaymentRequired || out["error"] != "payment_declined" {
 		t.Fatalf("declined: %d %v", code, out)
 	}
 	// One that needs the bank's confirmation: pending, Stripe holds it.
 	f4 := &fakeTiers{sub: subscriptionAt("price_plus"), pending: true}
 	w.stripe = f4
-	if code, out := w.do(t, http.MethodPost, `{"plan":"solo_max"}`, keyed); code != http.StatusOK || out["pending"] != true {
+	if code, out := w.do(t, http.MethodPost, sheet("solo_max", "solo_plus", fresh()), keyed); code != http.StatusOK || out["pending"] != true {
 		t.Fatalf("pending: %d %v", code, out)
 	}
 	// Plus and Max are sold only while solo_tiers is on.
@@ -229,12 +294,14 @@ func TestTierChangeKeyIsPerAccount(t *testing.T) {
 // has while it waits keeps it; any other change while one waits is refused.
 func TestBillingTierDowngradeKeepAndOneAtATime(t *testing.T) {
 	f := &fakeTiers{sub: subscriptionAt("price_max")}
+	f.sub.Discounts = []string{"di_rate"}
 	w := tierWorld{meta: onStripeAt, on: true, tiersOn: true, stripe: f}
-	code, out := w.do(t, http.MethodPost, `{"plan":"solo"}`, keyed)
+	code, out := w.do(t, http.MethodPost, sheet("solo", "solo_max", time.Time{}), keyed)
 	if code != http.StatusOK || out["change"] != "period_end" || out["from"] != "2027-01-01T00:00:00Z" {
 		t.Fatalf("downgrade: %d %v", code, out)
 	}
-	if len(f.changes) != 1 || f.changes[0].PriceID != "price_solo" || f.bare[0] != "" {
+	// The account's rate goes with it (billing.ChangeTierAtPeriodEnd).
+	if len(f.changes) != 1 || f.changes[0].PriceID != "price_solo" || f.bare[0] != "" || strings.Join(f.changes[0].Discounts, ",") != "di_rate" {
 		t.Fatalf("downgrade change: %+v %v", f.changes, f.bare)
 	}
 	ours := billing.Schedule{ID: "sub_sched_1", Status: "active", Metadata: map[string]string{billing.MetaTierChange: "kiff-tier-other"},
@@ -298,7 +365,7 @@ func TestBillingTierDowngradeKeepAndOneAtATime(t *testing.T) {
 	left.Schedule = bare.ID
 	f = &fakeTiers{sub: left, schedule: bare}
 	w.stripe = f
-	if code, _ := w.do(t, http.MethodPost, `{"plan":"solo"}`, keyed); code != http.StatusOK || len(f.bare) != 1 || f.bare[0] != "sub_sched_3" {
+	if code, _ := w.do(t, http.MethodPost, sheet("solo", "solo_max", time.Time{}), keyed); code != http.StatusOK || len(f.bare) != 1 || f.bare[0] != "sub_sched_3" {
 		t.Fatalf("bare: %d %v", code, f.bare)
 	}
 	// The tier the plan has, nothing waiting: nothing to do.
@@ -349,5 +416,134 @@ func TestBillingTierPreview(t *testing.T) {
 	}
 	if strings.Join(f.calls, ",") != "read sub_1" {
 		t.Fatalf("preview down asked: %v", f.calls)
+	}
+}
+
+// A change carries its confirm sheet: the plan it was drawn on, and for an
+// upgrade the time it was priced at, which is the time Stripe invoices at.
+// A sheet that isn't the account's as it is now asks Stripe for nothing.
+func TestBillingTierSheetMustBeCurrent(t *testing.T) {
+	now := time.Date(2026, 12, 4, 19, 30, 0, 0, time.UTC)
+	start := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
+	for name, c := range map[string]struct {
+		clock time.Time
+		body  string
+	}{
+		"no sheet":                    {now, `{"plan":"solo_max"}`},
+		"drawn on another plan":       {now, sheet("solo_max", "solo_plus", now)},
+		"no price time":               {now, sheet("solo_max", "solo", time.Time{})},
+		"priced 11 minutes ago":       {now, sheet("solo_max", "solo", now.Add(-11*time.Minute))},
+		"priced 2 minutes ahead":      {now, sheet("solo_max", "solo", now.Add(2*time.Minute))},
+		"priced before the period":    {start.Add(5 * time.Minute), sheet("solo_max", "solo", start.Add(-time.Minute))},
+		"a time that isn't one":       {now, `{"plan":"solo_max","current":"solo","priced_at":"1764876600"}`},
+		"a downgrade on a stale plan": {now, sheet("solo", "solo_plus", time.Time{})},
+	} {
+		sub := subscriptionAt("price_solo")
+		if strings.Contains(c.body, `"plan":"solo"`) {
+			sub = subscriptionAt("price_max")
+		}
+		f := &fakeTiers{sub: sub}
+		w := tierWorld{meta: onStripeAt, on: true, tiersOn: true, stripe: f, clock: c.clock}
+		if code, out := w.do(t, http.MethodPost, c.body, keyed); code != http.StatusConflict || out["error"] != "sheet_expired" || len(f.changes) != 0 {
+			t.Fatalf("%s: %d %v %v", name, code, out, f.calls)
+		}
+	}
+	// Within ten minutes, and a minute ahead for clocks: invoiced at the
+	// sheet's own time.
+	for _, at := range []time.Time{now.Add(-9 * time.Minute), now.Add(30 * time.Second)} {
+		f := &fakeTiers{sub: subscriptionAt("price_solo")}
+		w := tierWorld{meta: onStripeAt, on: true, tiersOn: true, stripe: f, clock: now}
+		if code, out := w.do(t, http.MethodPost, sheet("solo_max", "solo", at), keyed); code != http.StatusOK || len(f.changes) != 1 || !f.changes[0].At.Equal(at) {
+			t.Fatalf("priced at %s: %d %v %+v", at, code, out, f.changes)
+		}
+	}
+	// A downgrade invoices nothing: the plan it was drawn on is enough.
+	f := &fakeTiers{sub: subscriptionAt("price_max")}
+	w := tierWorld{meta: onStripeAt, on: true, tiersOn: true, stripe: f, clock: now}
+	if code, out := w.do(t, http.MethodPost, sheet("solo", "solo_max", time.Time{}), keyed); code != http.StatusOK || out["change"] != "period_end" {
+		t.Fatalf("downgrade: %d %v", code, out)
+	}
+
+	// The sheet: the plan it's drawn on, and the time it's priced at.
+	f = &fakeTiers{sub: subscriptionAt("price_solo")}
+	w = tierWorld{meta: onStripeAt, on: true, tiersOn: true, stripe: f, clock: now}
+	code, out := w.do(t, http.MethodGet, "plan=solo_max", nil)
+	if code != http.StatusOK || out["current"] != "solo" || out["priced_at"] != "2026-12-04T19:30:00Z" || !f.changes[0].At.Equal(now) {
+		t.Fatalf("sheet: %d %v %+v", code, out, f.changes)
+	}
+	// Drawn again (a change that didn't go through keeps its key): priced
+	// at its own time, or refused once that's stale.
+	f = &fakeTiers{sub: subscriptionAt("price_solo")}
+	w.stripe = f
+	at := now.Add(-4 * time.Minute)
+	if code, out := w.do(t, http.MethodGet, "plan=solo_max&priced_at="+at.Format(time.RFC3339), nil); code != http.StatusOK || out["priced_at"] != at.Format(time.RFC3339) || !f.changes[0].At.Equal(at) {
+		t.Fatalf("drawn again: %d %v %+v", code, out, f.changes)
+	}
+	f = &fakeTiers{sub: subscriptionAt("price_solo")}
+	w.stripe = f
+	if code, out := w.do(t, http.MethodGet, "plan=solo_max&priced_at="+now.Add(-11*time.Minute).Format(time.RFC3339), nil); code != http.StatusConflict || out["error"] != "sheet_expired" || len(f.changes) != 0 {
+		t.Fatalf("drawn again, stale: %d %v %v", code, out, f.calls)
+	}
+}
+
+// Two sheets confirmed at once (two tabs, two tiers): the second waits for
+// the first, then finds its change waiting, and Stripe is asked once.
+func TestBillingTierOneChangeAtATime(t *testing.T) {
+	f := &fakeTiers{sub: subscriptionAt("price_solo"), inside: make(chan struct{}), hold: make(chan struct{})}
+	w := tierWorld{id: tenant.NewID(), meta: onStripeAt, on: true, tiersOn: true, stripe: f}
+	ask := w.server(t)
+	type answer struct {
+		code int
+		out  map[string]any
+	}
+	first, second := make(chan answer, 1), make(chan answer, 1)
+	go func() {
+		c, o := ask(http.MethodPost, sheet("solo_plus", "solo", fresh()), map[string]string{"Idempotency-Key": "tab-plus-0001"})
+		first <- answer{c, o}
+	}()
+	<-f.inside
+	go func() {
+		c, o := ask(http.MethodPost, sheet("solo_max", "solo", fresh()), map[string]string{"Idempotency-Key": "tab-max-00001"})
+		second <- answer{c, o}
+	}()
+	// While the first is at Stripe, the second doesn't read the plan.
+	select {
+	case a := <-second:
+		close(f.hold)
+		t.Fatalf("the second didn't wait: %d %v", a.code, a.out)
+	case <-time.After(200 * time.Millisecond):
+	}
+	if n := f.reads(); n != 1 {
+		t.Fatalf("the plan was read %d times while the first was at Stripe", n)
+	}
+	close(f.hold)
+	if a := <-first; a.code != http.StatusOK || a.out["change"] != "now" {
+		t.Fatalf("first: %d %v", a.code, a.out)
+	}
+	if a := <-second; a.code != http.StatusConflict || a.out["error"] != "change_pending" {
+		t.Fatalf("second: %d %v", a.code, a.out)
+	}
+	if len(f.changes) != 1 || f.changes[0].PriceID != "price_plus" {
+		t.Fatalf("Stripe was asked: %+v", f.changes)
+	}
+}
+
+// failingLocks can't hold anything.
+type failingLocks struct{}
+
+func (failingLocks) Acquire(context.Context, string) (func(), error) {
+	return nil, errors.New("no lock")
+}
+
+// Without the account's hold, nothing is read or written.
+func TestBillingTierNoChangeWithoutTheHold(t *testing.T) {
+	f := &fakeTiers{sub: subscriptionAt("price_solo")}
+	w := tierWorld{meta: onStripeAt, on: true, tiersOn: true, stripe: f, locks: failingLocks{}}
+	if code, _ := w.do(t, http.MethodPost, sheet("solo_max", "solo", fresh()), keyed); code != http.StatusServiceUnavailable || f.stripes() {
+		t.Fatalf("%d %v", code, f.calls)
+	}
+	// The sheet itself needs no hold.
+	if code, _ := w.do(t, http.MethodGet, "plan=solo_max", nil); code != http.StatusOK {
+		t.Fatalf("sheet: %d", code)
 	}
 }
