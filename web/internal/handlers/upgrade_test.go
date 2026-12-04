@@ -119,7 +119,7 @@ var managerCaps = []string{"read", "billing.manage"}
 // upgradeServer is /upgrade as the server mounts it: the same-origin check,
 // the parameters kept, the session required, the account selected. The
 // cookie is a session on t_1; upgradeSession makes others.
-func upgradeServer(t *testing.T, api *upgradeAPI) (http.Handler, *session.Manager, *http.Cookie) {
+func upgradeServer(t *testing.T, api http.Handler) (http.Handler, *session.Manager, *http.Cookie) {
 	t.Helper()
 	srv := httptest.NewServer(api)
 	t.Cleanup(srv.Close)

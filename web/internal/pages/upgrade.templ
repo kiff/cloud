@@ -32,7 +32,9 @@ templ Upgrade(v UpgradeView) {
 		<body class="up">
 			@upgradeHeader(v)
 			<main class="up-main" id="main">
-				if v.Params.Paid != "" {
+				if v.Change != nil {
+					@upgradeChange(v, *v.Change)
+				} else if v.Params.Paid != "" {
 					@upgradePaid(v)
 				} else {
 					@upgradePlans(v)
@@ -99,6 +101,9 @@ templ upgradePlans(v UpgradeView) {
 	if v.Flash != "" {
 		<p class="up-flash" role="alert">{ v.Flash }</p>
 	}
+	if v.Notice != "" {
+		<p class="up-note up-notice" role="status">{ v.Notice }</p>
+	}
 	if v.LoadError != "" {
 		<p class="up-flash" role="alert">{ v.LoadError }</p>
 	} else if v.Offering != nil {
@@ -154,6 +159,14 @@ templ upgradePlanCards(v UpgradeView) {
 					<div class="up-plan-act">
 						if p.Current {
 							<span class="up-current">{ v.W.CurrentPlan }</span>
+						} else if v.Offering.Changeable(p) && v.CanBuy() {
+							<a
+								class={ "up-btn", templ.KV("up-btn-main", p.ID == selected) }
+								href={ templ.SafeURL(v.Params.ChangeURL(p.ID)) }
+								if v.focused(p) {
+									autofocus
+								}
+							>{ v.W.Choose(p.Name) }</a>
 						} else if v.Offering.Buyable(p) && v.CanBuy() {
 							@upgradeBuyForm(v, p, p.ID == selected) {
 								{ v.W.Choose(p.Name) }
@@ -276,6 +289,40 @@ templ upgradeFooter(v UpgradeView) {
 // upgradePaid is the page Stripe sends the person back to: the plan they're
 // on once KIFF shows it, a neutral line until then, and the way back to the
 // app.
+// upgradeChange is the confirm sheet for a Solo tier changed in place on
+// kiff.dev: the plan, what KIFF says the change does (an upgrade's new
+// credits now, with what's invoiced today; a downgrade's date), and Confirm,
+// which posts the change once with the sheet's key. Back changes nothing.
+templ upgradeChange(v UpgradeView, c UpgradeChange) {
+	<div class="up-paid up-change">
+		<h1>{ v.W.Choose(c.Item.Name) }</h1>
+		if c.Error != "" {
+			<p class="up-flash" role="alert">{ c.Error }</p>
+		}
+		if c.Item.Line != "" {
+			<p class="up-paid-line">{ c.Item.Line }</p>
+		}
+		if c.Item.ChangeNote != "" {
+			<p class="up-lead">{ c.Item.ChangeNote }</p>
+		}
+		if amount := c.charge(); amount != "" {
+			<p class="up-change-charge"><strong>{ v.W.ChangeCharge(amount) }</strong></p>
+		}
+		<form method="post" action={ templ.SafeURL(v.Params.ChangeURL(c.Item.ID)) } class="up-buy">
+			<input type="hidden" name="plan" value={ c.Item.ID }/>
+			<input type="hidden" name="key" value={ c.Key }/>
+			<input type="hidden" name="tenant" value={ v.AccountID }/>
+			<input type="hidden" name="lang" value={ v.Params.Lang }/>
+			<input type="hidden" name="from" value={ v.Params.From }/>
+			<div class="up-paid-act">
+				<button type="submit" class="up-btn up-btn-main">{ v.W.ConfirmChange }</button>
+				<a class="up-btn" href={ templ.SafeURL(v.plansURL()) }>{ v.W.BackToPlans }</a>
+			</div>
+		</form>
+		<p class="up-small">{ v.W.StripeLine }</p>
+	</div>
+}
+
 templ upgradePaid(v UpgradeView) {
 	<div class="up-paid">
 		if p, ok := v.paidPlan(); ok {

@@ -2,6 +2,8 @@ package handlers
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -41,7 +43,7 @@ const (
 // UpgradeRoutes are the outer mux's patterns for /upgrade. A GET of the
 // Buy address (a Buy posted while signed out comes back to it after
 // signing in) goes back to the page; it never buys.
-var UpgradeRoutes = []string{"GET " + pages.UpgradePath, "POST " + pages.UpgradeBuyPath, "GET " + pages.UpgradeBuyPath}
+var UpgradeRoutes = []string{"GET " + pages.UpgradePath, "POST " + pages.UpgradeBuyPath, "GET " + pages.UpgradeBuyPath, "GET " + pages.UpgradeChangePath, "POST " + pages.UpgradeChangePath}
 
 // UpgradeHandler serves /upgrade.
 type UpgradeHandler struct {
@@ -69,6 +71,8 @@ func NewUpgradeHandler(api *apiclient.Client, sessions *session.Manager, bearers
 func (h *UpgradeHandler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET "+pages.UpgradePath, h.page)
 	mux.HandleFunc("POST "+pages.UpgradeBuyPath, h.buy)
+	mux.HandleFunc("GET "+pages.UpgradeChangePath, h.changeSheet)
+	mux.HandleFunc("POST "+pages.UpgradeChangePath, h.change)
 	mux.HandleFunc("GET "+pages.UpgradeBuyPath, func(w http.ResponseWriter, r *http.Request) {
 		// The page, with the language and app the Buy's address kept
 		// (UpgradeQuery has already cleaned them).
@@ -98,7 +102,7 @@ func upgradeHeaders(w http.ResponseWriter) {
 	h.Set("Cache-Control", "no-store")
 	h.Set("Referrer-Policy", "no-referrer")
 	h.Set("X-Frame-Options", "DENY")
-	h.Set("Content-Security-Policy", "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self' https://"+stripeCheckoutHost)
+	h.Set("Content-Security-Policy", "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self' https://"+stripeCheckoutHost+" https://"+stripeInvoiceHost)
 }
 
 func (h *UpgradeHandler) bearer(ctx context.Context, s session.Session) (string, error) {
@@ -134,24 +138,44 @@ func (h *UpgradeHandler) page(w http.ResponseWriter, r *http.Request) {
 			p.From = mark.From
 		}
 	}
+	v, _, ok := h.load(w, r, s, p)
+	if !ok {
+		return
+	}
+	if v.Offering != nil && p.Paid != "" && marked {
+		if it, ok := v.Offering.Item(mark.Item); ok {
+			v.PaidItem = &it
+		}
+	}
+	h.render(w, r, v)
+}
+
+// load reads what /upgrade draws for p: the account, the person and the
+// offering, in p's language (or the browser's), with the flash this
+// browser was left. The bearer comes back for a further call. Not ok: the
+// person was sent to sign in, and nothing more is written.
+func (h *UpgradeHandler) load(w http.ResponseWriter, r *http.Request, s session.Session, p pages.UpgradeParams) (pages.UpgradeView, string, bool) {
 	lang := p.Lang
 	if lang == "" {
 		lang = words.UpgradeFromHeader(r.Header.Get("Accept-Language"))
 	}
 	v := pages.UpgradeView{Lang: lang, W: words.UpgradeIn(lang), Params: p, TalkURL: h.TalkURL}
-	if f, ok := h.sessions.ReadFlash(w, r); ok && f != nil && f.Kind == session.FlashError {
-		v.Flash = f.Message
+	if f, ok := h.sessions.ReadFlash(w, r); ok && f != nil {
+		switch f.Kind {
+		case session.FlashError:
+			v.Flash = f.Message
+		case session.FlashNotice:
+			v.Notice = f.Message
+		}
 	}
-
 	if h.api == nil {
 		v.LoadError = v.W.LoadFailed
-		h.render(w, r, v)
-		return
+		return v, "", true
 	}
 	bearer, err := h.bearer(r.Context(), s)
 	if err != nil {
 		h.signIn(w, r, r.URL.RequestURI())
-		return
+		return v, "", false
 	}
 	var (
 		me          *apiclient.Me
@@ -165,7 +189,7 @@ func (h *UpgradeHandler) page(w http.ResponseWriter, r *http.Request) {
 	wg.Wait()
 	if errors.Is(meErr, apiclient.ErrUnauthorized) || errors.Is(oErr, apiclient.ErrUnauthorized) {
 		h.signIn(w, r, r.URL.RequestURI())
-		return
+		return v, "", false
 	}
 	if meErr != nil {
 		h.logger.WarnContext(r.Context(), "upgrade: me read failed", slog.String("err", meErr.Error()))
@@ -190,13 +214,8 @@ func (h *UpgradeHandler) page(w http.ResponseWriter, r *http.Request) {
 		if it, ok := offering.Item(p.Pack); !ok || it.Kind != "pack" {
 			v.Params.Pack = ""
 		}
-		if p.Paid != "" && marked {
-			if it, ok := offering.Item(mark.Item); ok {
-				v.PaidItem = &it
-			}
-		}
 	}
-	h.render(w, r, v)
+	return v, bearer, true
 }
 
 func (h *UpgradeHandler) render(w http.ResponseWriter, r *http.Request, v pages.UpgradeView) {
@@ -309,6 +328,158 @@ func stripePage(dest string) bool {
 	u, err := url.Parse(dest)
 	return err == nil && u.Scheme == "https" && u.Host == stripeCheckoutHost &&
 		u.User == nil && u.Opaque == ""
+}
+
+// stripeInvoiceHost is the one host a tier change may send the browser to:
+// Stripe's page for an upgrade's invoice the bank must confirm.
+const stripeInvoiceHost = "invoice.stripe.com"
+
+// invoicePage says dest is Stripe's hosted invoice page: https on its host
+// exactly, with no port and no userinfo.
+func invoicePage(dest string) bool {
+	u, err := url.Parse(dest)
+	return err == nil && u.Scheme == "https" && u.Host == stripeInvoiceHost && u.User == nil && u.Opaque == ""
+}
+
+// changeKey is a new confirm sheet's key: what makes its change once
+// (KIFF's Idempotency-Key), so a double tap or a retry invoices once.
+func changeKey() string {
+	b := make([]byte, 16)
+	if _, err := rand.Read(b); err != nil {
+		return ""
+	}
+	return hex.EncodeToString(b)
+}
+
+// changeKeyOK says a posted key is one changeKey made.
+func changeKeyOK(k string) bool {
+	if len(k) != 32 {
+		return false
+	}
+	_, err := hex.DecodeString(k)
+	return err == nil
+}
+
+// changeSheet draws the confirm sheet for changing the account's Solo to
+// ?plan= in place on kiff.dev: only for a plan the offering lists as a
+// change this person may make here, with what KIFF says it would do. Any
+// other plan, or a sheet KIFF can't price, goes back to the plans.
+func (h *UpgradeHandler) changeSheet(w http.ResponseWriter, r *http.Request) {
+	upgradeHeaders(w)
+	s, ok := SessionFrom(r.Context())
+	if !ok {
+		http.Redirect(w, r, "/sign-in?next="+url.QueryEscape(r.URL.RequestURI()), http.StatusFound)
+		return
+	}
+	p := pages.ParseUpgradeParams(r.URL.Query())
+	p.Paid, p.Pack = "", ""
+	v, bearer, ok := h.load(w, r, s, p)
+	if !ok {
+		return
+	}
+	h.drawChange(w, r, v, bearer, p.Plan, changeKey(), "")
+}
+
+// drawChange draws the sheet for plan with key, saying problem if there was
+// one; a plan that isn't a change here, or a sheet KIFF won't price, goes
+// back to the plans instead.
+func (h *UpgradeHandler) drawChange(w http.ResponseWriter, r *http.Request, v pages.UpgradeView, bearer, plan, key, problem string) {
+	plans := pages.UpgradeParams{Plan: plan, Lang: v.Params.Lang, From: v.Params.From}
+	item, ok := v.Offering.Item(plan)
+	if v.Offering == nil || !ok || !v.Offering.Changeable(item) || !v.CanBuy() || key == "" {
+		http.Redirect(w, r, plans.URL(), http.StatusSeeOther)
+		return
+	}
+	pv, err := h.api.TierPreviewBearer(r.Context(), bearer, item.ID, v.Lang)
+	switch {
+	case errors.Is(err, apiclient.ErrUnauthorized):
+		h.signIn(w, r, r.URL.RequestURI())
+		return
+	case apiclient.TierRefusedAs(err, "change_pending"):
+		_ = h.sessions.IssueFlash(w, session.Flash{Kind: session.FlashError, Message: v.W.ChangeWaiting})
+		http.Redirect(w, r, plans.URL(), http.StatusSeeOther)
+		return
+	case err != nil || (pv.Change != "now" && pv.Change != "period_end"):
+		if err != nil {
+			h.logger.WarnContext(r.Context(), "upgrade: tier change preview failed", slog.String("plan", item.ID), slog.String("err", err.Error()))
+		}
+		_ = h.sessions.IssueFlash(w, session.Flash{Kind: session.FlashError, Message: v.W.ChangeFailed})
+		http.Redirect(w, r, plans.URL(), http.StatusSeeOther)
+		return
+	}
+	v.Params.Plan = item.ID
+	v.Change = &pages.UpgradeChange{Item: item, Preview: pv, Key: key, Error: problem}
+	h.render(w, r, v)
+}
+
+// change changes the account's Solo to the posted plan in place, once per
+// sheet (its key), for the account the sheet showed. An upgrade goes to
+// the paid page, or to Stripe's invoice when the bank must confirm it; a
+// downgrade goes back to the plans, saying when it takes effect. A card
+// declined draws the sheet again with a new key, since that key's answer
+// is the decline; a change that didn't go through draws it with the same
+// key, so trying again can't invoice twice.
+func (h *UpgradeHandler) change(w http.ResponseWriter, r *http.Request) {
+	upgradeHeaders(w)
+	s, ok := SessionFrom(r.Context())
+	if !ok {
+		http.Redirect(w, r, "/sign-in?next="+url.QueryEscape(pages.UpgradePath), http.StatusFound)
+		return
+	}
+	_ = r.ParseForm()
+	p := pages.ParseUpgradeParams(url.Values{"plan": {r.PostFormValue("plan")}, "lang": {r.PostFormValue("lang")}, "from": {r.PostFormValue("from")}})
+	key := r.PostFormValue("key")
+	// The sheet is for the account it showed, now selected; another, or
+	// none, or a key this page didn't make, changes nothing.
+	if shown, selected := strings.TrimSpace(r.PostFormValue("tenant")), apiclient.TenantFrom(r.Context()); shown == "" || selected == "" || shown != selected || p.Plan == "" || !changeKeyOK(key) {
+		http.Redirect(w, r, p.URL(), http.StatusSeeOther)
+		return
+	}
+	v, bearer, ok := h.load(w, r, s, pages.UpgradeParams{Lang: p.Lang, From: p.From})
+	if !ok {
+		return
+	}
+	plans := pages.UpgradeParams{Lang: p.Lang, From: p.From}
+	item, listed := v.Offering.Item(p.Plan)
+	if v.Offering == nil || !listed || !v.Offering.Changeable(item) || !v.CanBuy() {
+		// Not a change this person may make here now: the plans say why.
+		http.Redirect(w, r, plans.URL(), http.StatusSeeOther)
+		return
+	}
+	res, err := h.api.TierChangeBearer(r.Context(), bearer, item.ID, key, v.Lang)
+	var refused *apiclient.TierRefused
+	switch {
+	case err == nil && res.Change == "now":
+		h.setMark(w, upgradeMark{Item: item.ID, Lang: p.Lang, From: p.From})
+		if res.Pending && invoicePage(res.InvoiceURL) {
+			http.Redirect(w, r, res.InvoiceURL, http.StatusSeeOther)
+			return
+		}
+		paid := plans
+		paid.Paid = "plan"
+		http.Redirect(w, r, paid.URL(), http.StatusSeeOther)
+	case err == nil && res.Change == "period_end":
+		_ = h.sessions.IssueFlash(w, session.Flash{Kind: session.FlashNotice, Message: item.ChangeNote})
+		http.Redirect(w, r, plans.URL(), http.StatusSeeOther)
+	case err == nil:
+		// Kept, or nothing to change: the plans as they are.
+		http.Redirect(w, r, plans.URL(), http.StatusSeeOther)
+	case errors.Is(err, apiclient.ErrUnauthorized):
+		h.signIn(w, r, plans.URL())
+	case apiclient.TierRefusedAs(err, "payment_declined"):
+		h.drawChange(w, r, v, bearer, item.ID, changeKey(), v.W.ChangeDeclined)
+	case apiclient.TierRefusedAs(err, "change_pending"):
+		_ = h.sessions.IssueFlash(w, session.Flash{Kind: session.FlashError, Message: v.W.ChangeWaiting})
+		http.Redirect(w, r, plans.URL(), http.StatusSeeOther)
+	case errors.As(err, &refused) && refused.Status < http.StatusInternalServerError:
+		// KIFF refused it for the account as it is now (billed elsewhere,
+		// not sold): the plans, read again, say which.
+		h.logger.InfoContext(r.Context(), "upgrade: tier change refused", slog.String("plan", item.ID), slog.String("code", refused.Code))
+		http.Redirect(w, r, plans.URL(), http.StatusSeeOther)
+	default:
+		h.logger.WarnContext(r.Context(), "upgrade: tier change failed", slog.String("plan", item.ID), slog.String("err", err.Error()))
+		h.drawChange(w, r, v, bearer, item.ID, key, v.W.ChangeFailed)
+	}
 }
 
 // upgradeMark is what the upgrade cookie remembers.

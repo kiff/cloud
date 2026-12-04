@@ -11,6 +11,8 @@ import (
 
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/billing"
+	"github.com/kiff/cloud/api/internal/cardwords"
+	"github.com/kiff/cloud/api/internal/currency"
 	"github.com/kiff/cloud/api/internal/membership"
 	"github.com/kiff/cloud/api/internal/meter"
 	"github.com/kiff/cloud/api/internal/offering"
@@ -238,13 +240,19 @@ type tierPreviewBody struct {
 	// From is when a change at period end takes effect.
 	From *time.Time `json:"from,omitempty"`
 	// Charge is an upgrade's invoice now: the new tier's month less the
-	// unused part of the old one, VAT included, in the currency's minor unit.
-	Charge *struct {
-		Amount   int64  `json:"amount"`
-		Currency string `json:"currency"`
-	} `json:"charge,omitempty"`
+	// unused part of the old one, VAT included, in the currency's minor unit,
+	// and as the reader's language writes it (Accept-Language), as the
+	// offering writes its prices.
+	Charge *tierCharge `json:"charge,omitempty"`
 	// Credits are the new tier's included credits, each period.
 	Credits int64 `json:"credits"`
+}
+
+// tierCharge is an amount invoiced now.
+type tierCharge struct {
+	Amount   int64  `json:"amount"`
+	Currency string `json:"currency"`
+	Text     string `json:"text"`
 }
 
 func (h *BillingTierHandler) preview(w http.ResponseWriter, r *http.Request) {
@@ -269,10 +277,10 @@ func (h *BillingTierHandler) preview(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		body.Change = "now"
-		body.Charge = &struct {
-			Amount   int64  `json:"amount"`
-			Currency string `json:"currency"`
-		}{p.AmountDue, strings.ToLower(p.Currency)}
+		cur := strings.ToLower(p.Currency)
+		exp, _ := currency.Exponent(cur)
+		say := words.OfferingWordsFor(r.Header.Get("Accept-Language"))
+		body.Charge = &tierCharge{Amount: p.AmountDue, Currency: cur, Text: cardwords.Money(p.AmountDue, cur, exp, words.Of(words.Lang(say.Tag)))}
 	default:
 		body.Change = "period_end"
 		if _, end, ok := ask.sub.Period(); ok {

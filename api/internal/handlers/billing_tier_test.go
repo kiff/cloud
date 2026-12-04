@@ -335,7 +335,7 @@ func TestBillingTierPreview(t *testing.T) {
 	code, out := w.do(t, http.MethodGet, "plan=solo_plus", nil)
 	charge, _ := out["charge"].(map[string]any)
 	if code != http.StatusOK || out["change"] != "now" || charge["amount"] != float64(1500) || charge["currency"] != "eur" ||
-		out["credits"] != float64(meter.SoloIncluded(tenant.TierPlus)) {
+		charge["text"] != "€15" || out["credits"] != float64(meter.SoloIncluded(tenant.TierPlus)) {
 		t.Fatalf("preview up: %d %v", code, out)
 	}
 	if len(f.changes) != 1 || f.changes[0].PriceID != "price_plus" || f.changes[0].Key != "" {

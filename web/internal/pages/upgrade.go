@@ -21,6 +21,10 @@ const UpgradePath = "/upgrade"
 // UpgradeBuyPath is where a Buy posts the offering id.
 const UpgradeBuyPath = "/upgrade/buy"
 
+// UpgradeChangePath is the confirm sheet for changing a Solo tier in place
+// on kiff.dev (GET, ?plan=), and where it posts the change.
+const UpgradeChangePath = "/upgrade/change"
+
 // TafsAppLink is the one link that opens the tafs app on Windows from this
 // page, paid or not: it brings a running tafs to the front, which reads the
 // account again. It's fixed: nothing a request sends, the item or the
@@ -98,6 +102,17 @@ func (p UpgradeParams) BuyURL() string {
 	return UpgradeBuyPath
 }
 
+// ChangeURL is the confirm sheet for changing to plan, with p's language
+// and app.
+func (p UpgradeParams) ChangeURL(plan string) string {
+	q := (UpgradeParams{Lang: p.Lang, From: p.From}).Encode()
+	v := "plan=" + url.QueryEscape(plan)
+	if q != "" {
+		v += "&" + q
+	}
+	return UpgradeChangePath + "?" + v
+}
+
 // URL is /upgrade with p.
 func (p UpgradeParams) URL() string {
 	if q := p.Encode(); q != "" {
@@ -127,8 +142,13 @@ type UpgradeView struct {
 	Offering *apiclient.Offering
 	// LoadError says the offering couldn't be read.
 	LoadError string
-	// Flash is a checkout that didn't open.
-	Flash string
+	// Flash is a checkout that didn't open, or a change that didn't go
+	// through; Notice is a change made (a downgrade's date, from KIFF).
+	Flash, Notice string
+
+	// Change is the confirm sheet for changing the account's Solo tier in
+	// place, drawn instead of the plans.
+	Change *UpgradeChange
 
 	// AccountID is the account the page shows, which each Buy posts: the
 	// Buy buys nothing unless it is still the request's selected account.
@@ -141,6 +161,25 @@ type UpgradeView struct {
 
 	// TalkURL is Company's way to a person.
 	TalkURL string
+}
+
+// UpgradeChange is the confirm sheet: the plan chosen as the offering lists
+// it, what KIFF says the change would do, the key that makes the change
+// once, and what went wrong last time, if anything.
+type UpgradeChange struct {
+	Item    apiclient.OfferingItem
+	Preview *apiclient.TierPreview
+	Key     string
+	Error   string
+}
+
+// charge is what an upgrade invoices today, as the sheet says it; "" for a
+// change that invoices nothing now.
+func (c UpgradeChange) charge() string {
+	if c.Preview == nil || c.Preview.Change != "now" || c.Preview.Charge == nil {
+		return ""
+	}
+	return c.Preview.Charge.Text
 }
 
 // CanBuy says Buy buttons are drawn: the paying account is known and the

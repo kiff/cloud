@@ -42,6 +42,11 @@ var upgrade = map[string]Upgrade{
 		CheckoutFailed: "Checkout couldn't open. Try again in a moment.",
 		LoadFailed:     "The plans couldn't be loaded. Try again in a moment.",
 		Confirming:     "Confirming the purchase…",
+		ChangeChargeF:  "{amount} today, VAT included: the new plan's month, less what's left of your current one.",
+		ConfirmChange:  "Confirm",
+		ChangeDeclined: "Your card was declined, so your plan hasn't changed.",
+		ChangeWaiting:  "A change to your plan is already waiting. You can choose again once it's done.",
+		ChangeFailed:   "Your plan couldn't be changed just now. Please try again.",
 		numbers:        numberFormat{sep: ",", minGroup: 4},
 	},
 	"de": {
