@@ -346,6 +346,10 @@ const (
 	// gate; the hardening path replaces it with a Clerk staff role or
 	// a cloud_meta.operators table behind the same predicate.
 	envOpsSubjects = "KIFF_OPS_SUBJECTS"
+	// envOpsMoneySubjects is the shorter list of operators who may make money
+	// writes in /ops (bonus credits, an account's rate), each approved with
+	// their own account passkey. Empty: no one.
+	envOpsMoneySubjects = "KIFF_OPS_MONEY_SUBJECTS"
 
 	// The integration proofs (proofs). The runner's ingest, POST
 	// /v1/ops/proofs, takes a GitHub Actions OIDC token only, for this
@@ -2549,6 +2553,16 @@ func newRouter(deps routerDeps) http.Handler {
 	// shows each run's summary and checks.
 	opsOpts = append(opsOpts, handlers.WithOpsProofs(deps.proofStore, nil, proofReleaseAnyway()),
 		handlers.WithOpsProofTestKeys(deps.proofTestKeys))
+	// Money writes (bonus credits, rates): the money operators only, each
+	// approved with their passkey; none named, no one.
+	opsOpts = append(opsOpts, handlers.WithOpsMoney(parseOperatorSubjects(os.Getenv(envOpsMoneySubjects)), deps.passkeys, deps.signedRequests))
+	// An account's rate, set and ended in /ops behind ops_discounts, kept
+	// only in Postgres and charged only through Stripe.
+	if deps.pool != nil && deps.stripe != nil && sw != nil && deps.operatorAudit != nil {
+		rates := &switches.Reader{Store: sw}
+		discountsOn := func(ctx context.Context) bool { return rates.On(ctx, switches.OpsDiscounts) }
+		opsOpts = append(opsOpts, handlers.WithOpsDiscounts(&billing.PostgresDiscounts{Pool: deps.pool}, deps.stripe, deps.soloPrices, deps.packPrices, discountsOn))
+	}
 	handlers.NewOpsHandler(
 		deps.operatorSubjects,
 		deps.tenantStore, deps.usageStore, deps.receiptStore,

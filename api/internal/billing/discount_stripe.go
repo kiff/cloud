@@ -87,24 +87,62 @@ func (s *Stripe) RemoveDiscount(ctx context.Context, subscriptionID string, d Di
 	return s.callKeyed(ctx, http.MethodPost, "/v1/subscriptions/"+url.PathEscape(subscriptionID), form, nil, "kiff-discount-"+d.ID+"-remove")
 }
 
-// PriceProducts are the Stripe products of prices, in order, read from
-// Stripe: what a rate's coupon applies to.
-func (s *Stripe) PriceProducts(ctx context.Context, prices []string) ([]string, error) {
-	var out []string
-	seen := map[string]bool{}
-	for _, id := range prices {
+// CoveredPrice is one price a rate covers, as Stripe has it now: its id,
+// its product (what the coupon applies to) and what it costs, in the
+// currency's minor unit.
+type CoveredPrice struct {
+	ID         string
+	Product    string
+	UnitAmount int64
+	Currency   string
+}
+
+// CoveredPrices reads the prices a rate covers from Stripe: those pinned at
+// boot by id (ids), and the active price on each lookup key (lookupKeys:
+// Company's seat). A price that can't be read, or has no product or no
+// amount, is an error: a rate is checked against every price it covers or
+// isn't set.
+func (s *Stripe) CoveredPrices(ctx context.Context, ids, lookupKeys []string) ([]CoveredPrice, error) {
+	var out []CoveredPrice
+	add := func(id, product string, amount int64, cur string) error {
+		if id == "" || product == "" || amount <= 0 {
+			return fmt.Errorf("stripe: price %q has no product or no amount", id)
+		}
+		out = append(out, CoveredPrice{ID: id, Product: product, UnitAmount: amount, Currency: cur})
+		return nil
+	}
+	for _, id := range ids {
 		var p struct {
-			Product string `json:"product"`
+			ID         string `json:"id"`
+			Product    string `json:"product"`
+			UnitAmount int64  `json:"unit_amount"`
+			Currency   string `json:"currency"`
 		}
 		if err := s.call(ctx, http.MethodGet, "/v1/prices/"+url.PathEscape(id), nil, &p); err != nil {
 			return nil, err
 		}
-		if p.Product == "" {
-			return nil, fmt.Errorf("stripe: price %s has no product", id)
+		if err := add(p.ID, p.Product, p.UnitAmount, p.Currency); err != nil {
+			return nil, err
 		}
-		if !seen[p.Product] {
-			seen[p.Product] = true
-			out = append(out, p.Product)
+	}
+	for _, key := range lookupKeys {
+		var list struct {
+			Data []struct {
+				ID         string `json:"id"`
+				Product    string `json:"product"`
+				UnitAmount int64  `json:"unit_amount"`
+				Currency   string `json:"currency"`
+			} `json:"data"`
+		}
+		if err := s.call(ctx, http.MethodGet, "/v1/prices", url.Values{"lookup_keys[]": {key}, "active": {"true"}}, &list); err != nil {
+			return nil, err
+		}
+		if len(list.Data) != 1 {
+			return nil, fmt.Errorf("stripe: no one active price %s", key)
+		}
+		p := list.Data[0]
+		if err := add(p.ID, p.Product, p.UnitAmount, p.Currency); err != nil {
+			return nil, err
 		}
 	}
 	return out, nil

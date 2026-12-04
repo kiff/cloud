@@ -47,6 +47,12 @@ const (
 	// ActionSwitch turns a kill switch off or back on (switches): a feature
 	// stopped at runtime, with no deploy.
 	ActionSwitch = "switch.set"
+	// An account's rate (billing discounts): set, ended early by an
+	// operator, ended on its date by the sweep, or undone because Stripe
+	// refused what setting it needed.
+	ActionDiscountSet    = "tenant.discount_set"
+	ActionDiscountEnd    = "tenant.discount_end"
+	ActionDiscountUndone = "tenant.discount_undone"
 )
 
 // Entry is one operator action. Immutable once written.

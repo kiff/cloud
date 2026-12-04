@@ -73,6 +73,12 @@ type OpsHandler struct {
 	// batch 1); each nil leaves its part out.
 	keys auth.APIKeyStore
 	runs OpsRunDays
+	// money gates the money writes (bonus credits, rates): WithOpsMoney.
+	// Nil refuses them all.
+	money *opsMoney
+	// discounts sets and ends accounts' rates (WithOpsDiscounts); nil
+	// leaves the routes unmounted.
+	discounts *opsDiscounts
 	// switches are the kill switches (WithOpsSwitches); nil leaves them unmounted.
 	switches switches.Store
 	// proofs is the integration proofs' monitoring page, replay and
@@ -246,6 +252,11 @@ func (h *OpsHandler) Register(mux *http.ServeMux) {
 		mux.HandleFunc("POST /v1/ops/tenants/{id}/label", h.gate(h.setLabel))
 		if h.bonus != nil {
 			mux.HandleFunc("POST /v1/ops/tenants/{id}/bonus", h.gate(h.grantBonus))
+		}
+		if h.discounts != nil {
+			mux.HandleFunc("GET /v1/ops/tenants/{id}/discount", h.gate(h.readDiscount))
+			mux.HandleFunc("POST /v1/ops/tenants/{id}/discount", h.gate(h.setDiscount))
+			mux.HandleFunc("POST /v1/ops/tenants/{id}/discount/end", h.gate(h.endDiscount))
 		}
 	}
 	// Operator alert queue — only when an alert
