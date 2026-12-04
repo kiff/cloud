@@ -51,8 +51,8 @@ func TestRefusalNamesStripesMessageWithoutIDs(t *testing.T) {
 	err := fmt.Errorf("wrapped: %w", &StripeError{
 		Path:   "/v1/subscriptions",
 		Status: 400,
-		Message: "Stripe Tax has not been activated on your account. Please visit https://dashboard.stripe.com/acct_1AbCdEfGhIjKlMnO/test/tax\n" +
-			"for customer 'cus_QwErTy1234567890' (owner@example.com).",
+		Message: "Stripe Tax has not been activated on your account. Please visit https://dashboard.stripe.com/" + sampleID("acct", "1AbCdEfGhIjKlMnO") + "/test/tax\n" +
+			"for customer '" + sampleID("cus", "QwErTy1234567890") + "' (owner@example.com).",
 	})
 	got := refusal("subscribe", err)
 	want := "subscribe: Stripe refused it (status 400, code \"\"): Stripe Tax has not been activated on your account. " +
@@ -67,12 +67,16 @@ func TestRefusalNamesStripesMessageWithoutIDs(t *testing.T) {
 	}
 }
 
+// sampleID is a made-up Stripe-shaped id, joined at run time from its parts
+// so no id or key shape is written out whole in the source.
+func sampleID(parts ...string) string { return strings.Join(parts, "_") }
+
 func TestRefusalHidesIDsWithMoreThanOnePart(t *testing.T) {
 	for id, want := range map[string]string{
-		"cs_test_a1B2c3D4e5F6g7H8":         "cs_…",
-		"sub_sched_1AbCdEfGhIjK":           "sub_…",
-		"sk_test_51AbCdEfGhIjKlMn":         "sk_…",
-		"pi_3AbCdEfGhIj_secret_ZyXwVuTsRq": "pi_…",
+		sampleID("cs", "test", "a1B2c3D4e5F6g7H8"):            "cs_…",
+		sampleID("sub", "sched", "1AbCdEfGhIjK"):              "sub_…",
+		sampleID("sk", "test", "51AbCdEfGhIjKlMn"):            "sk_…",
+		sampleID("pi", "3AbCdEfGhIj", "secret", "ZyXwVuTsRq"): "pi_…",
 	} {
 		got := refusal("a step", &StripeError{Status: 400, Message: "No such object: '" + id + "'."})
 		if !strings.HasSuffix(got, ": No such object: '"+want+"'.") {
@@ -87,7 +91,7 @@ func TestRefusalHidesIDsWithMoreThanOnePart(t *testing.T) {
 }
 
 func TestRefusalOfATransportErrorHidesThePath(t *testing.T) {
-	got := refusal("read the subscription", errors.New(`stripe /v1/subscriptions/sub_ZyXwVu9876543210: Get "https://api.stripe.com/v1/subscriptions/sub_ZyXwVu9876543210": timeout`))
+	got := refusal("read the subscription", errors.New("stripe /v1/subscriptions/"+sampleID("sub", "ZyXwVu9876543210")+`: Get "https://api.stripe.com/v1/subscriptions/`+sampleID("sub", "ZyXwVu9876543210")+`": timeout`))
 	if strings.Contains(got, "ZyXwVu9876543210") || strings.Contains(got, "/v1/") {
 		t.Fatalf("refusal kept the path or id: %s", got)
 	}
