@@ -227,6 +227,13 @@ func TestUsageStoreListShowsThePacksInAppleReviewToAppReviewOnly(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Three packs waiting for Apple's review, as 1,000, 3,000 and 12,000 did
+	// before tafs 1.1 (none waits now: TestNoPackWaitsForApple).
+	inReview := []string{"credits-1000", "credits-3000", "credits-12000"}
+	waiting := map[string]bool{}
+	for _, id := range inReview {
+		waiting[id] = true
+	}
 	other := tenant.NewID()
 	rig := func(sold func(context.Context, string) bool) *usageRig {
 		r := newUsageRig(t, map[string]any{tenant.MetadataKeyPlan: "trial", tenant.MetadataKeyBillingSource: "apple"})
@@ -236,13 +243,13 @@ func TestUsageStoreListShowsThePacksInAppleReviewToAppReviewOnly(t *testing.T) {
 			WithApple(appstore.NewMemoryAccounts()).WithGoogle().
 			WithAppleReviewAccounts(" ", other+" ", r.id, "").
 			WithClock(func() time.Time { return r.now })
+		h.inAppleReview = waiting
 		if sold != nil {
 			h.WithSold(sold)
 		}
 		h.Register(r.mux)
 		return r
 	}
-	inReview := []string{"credits-1000", "credits-3000", "credits-12000"}
 
 	r := rig(nil)
 	list := storePacks(t, r.get("/v1/me/usage"))
@@ -271,8 +278,10 @@ func TestUsageStoreListShowsThePacksInAppleReviewToAppReviewOnly(t *testing.T) {
 	// Any other account sees only what's on sale.
 	r = rig(nil)
 	r.mux = http.NewServeMux()
-	NewMeterUsageHandler(r.tenants, r.meter, slog.Default()).WithPacks(packs.NewMemory(), catalog).WithApple(appstore.NewMemoryAccounts()).WithGoogle().
-		WithAppleReviewAccounts(other).WithClock(func() time.Time { return r.now }).Register(r.mux)
+	h := NewMeterUsageHandler(r.tenants, r.meter, slog.Default()).WithPacks(packs.NewMemory(), catalog).WithApple(appstore.NewMemoryAccounts()).WithGoogle().
+		WithAppleReviewAccounts(other).WithClock(func() time.Time { return r.now })
+	h.inAppleReview = waiting
+	h.Register(r.mux)
 	list = storePacks(t, r.get("/v1/me/usage"))
 	for _, id := range append(inReview, "credits-5000") {
 		if _, listed := list[id]; listed {
@@ -283,8 +292,10 @@ func TestUsageStoreListShowsThePacksInAppleReviewToAppReviewOnly(t *testing.T) {
 	// With no review accounts named, nothing changes.
 	r = newUsageRig(t, map[string]any{tenant.MetadataKeyPlan: "trial", tenant.MetadataKeyBillingSource: "apple"})
 	r.mux = http.NewServeMux()
-	NewMeterUsageHandler(r.tenants, r.meter, slog.Default()).WithPacks(packs.NewMemory(), catalog).WithApple(appstore.NewMemoryAccounts()).
-		WithAppleReviewAccounts(strings.Split("", ",")...).WithClock(func() time.Time { return r.now }).Register(r.mux)
+	h = NewMeterUsageHandler(r.tenants, r.meter, slog.Default()).WithPacks(packs.NewMemory(), catalog).WithApple(appstore.NewMemoryAccounts()).
+		WithAppleReviewAccounts(strings.Split("", ",")...).WithClock(func() time.Time { return r.now })
+	h.inAppleReview = waiting
+	h.Register(r.mux)
 	if list = storePacks(t, r.get("/v1/me/usage")); list["credits-1000"] != nil {
 		t.Fatalf("no review account named: %v", list)
 	}
@@ -308,9 +319,11 @@ func TestUsageStoreListShowsThePacksInAppleReviewToAppReviewOnly(t *testing.T) {
 	}
 }
 
-// The packs waiting for Apple's review are the three new top-ups, each with
-// an App Store product, and never one retired or off in the App Store for good.
-func TestThePacksInAppleReviewAreTheNewTopUps(t *testing.T) {
+// A pack waits for Apple's review only with an App Store product and cell,
+// and never one retired. None waits now: 1,000, 3,000 and 12,000 were
+// approved with tafs 1.1 and their Apple cells turned on, so App Review's
+// accounts see what everyone sees.
+func TestNoPackWaitsForApple(t *testing.T) {
 	catalog, err := packs.LoadCatalog()
 	if err != nil {
 		t.Fatal(err)
@@ -319,15 +332,27 @@ func TestThePacksInAppleReviewAreTheNewTopUps(t *testing.T) {
 	for _, p := range catalog.Packs {
 		byID[p.ID] = p
 	}
-	if len(offering.InAppleReview) != 3 {
-		t.Fatalf("in Apple's review: %v", offering.InAppleReview)
-	}
 	for id := range offering.InAppleReview {
 		if id == "credits-5000" || byID[id].AppleProduct == "" || byID[id].Credits == 0 {
 			t.Fatalf("%s: %+v", id, byID[id])
 		}
 		if _, ok := offering.Seeded(id, offering.Apple); !ok {
 			t.Fatalf("%s has no App Store cell", id)
+		}
+	}
+	for _, id := range []string{"credits-1000", "credits-3000", "credits-12000"} {
+		if offering.InAppleReview[id] {
+			t.Fatalf("%s still waits for Apple's review", id)
+		}
+	}
+	// The real list on an App Review account: nothing beyond what's on sale.
+	r := newUsageRig(t, map[string]any{tenant.MetadataKeyPlan: "trial", tenant.MetadataKeyBillingSource: "apple"})
+	r.mux = http.NewServeMux()
+	NewMeterUsageHandler(r.tenants, r.meter, slog.Default()).WithPacks(packs.NewMemory(), catalog).WithApple(appstore.NewMemoryAccounts()).
+		WithAppleReviewAccounts(r.id).WithClock(func() time.Time { return r.now }).Register(r.mux)
+	for _, id := range []string{"credits-1000", "credits-3000", "credits-12000"} {
+		if p := storePacks(t, r.get("/v1/me/usage"))[id]; p != nil {
+			t.Fatalf("%s listed to App Review with its seeded cell off: %v", id, p)
 		}
 	}
 }

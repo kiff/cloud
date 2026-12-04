@@ -87,6 +87,9 @@ type MeterUsageHandler struct {
 	// appleReview, App Review's accounts (WithAppleReviewAccounts): the packs
 	// waiting for Apple's review are listed to them with their Apple cell off.
 	appleReview map[string]bool
+	// inAppleReview are the packs waiting for Apple's review
+	// (offering.InAppleReview; a test names its own).
+	inAppleReview map[string]bool
 	// tiersOn says the solo_tiers switch is on (WithTiers); nil: off.
 	tiersOn func(ctx context.Context) bool
 	// tierChanges says an app on a store ("apple", "google") can change a
@@ -175,6 +178,14 @@ func (h *MeterUsageHandler) WithAppleReviewAccounts(ids ...string) *MeterUsageHa
 		}
 	}
 	return h
+}
+
+// waitsForApple says pack id is waiting for Apple's review.
+func (h *MeterUsageHandler) waitsForApple(id string) bool {
+	if h.inAppleReview != nil {
+		return h.inAppleReview[id]
+	}
+	return offering.InAppleReview[id]
 }
 
 // soldIn says pack id is on sale in ch: its sold switch, or with no
@@ -733,7 +744,7 @@ func (h *MeterUsageHandler) addTasks(ctx context.Context, id auth.Identity, t te
 			// in the sandbox, where only its account's purchases count (the App Store processor's
 			// sandbox accounts), and no live install, iPhone or Mac, shows a row the App Store can't price yet.
 			apple := h.soldIn(ctx, p.ID, offering.Apple) ||
-				(h.appleReview[t.ID] && offering.InAppleReview[p.ID] && p.AppleProduct != "")
+				(h.appleReview[t.ID] && h.waitsForApple(p.ID) && p.AppleProduct != "")
 			google := h.google && h.soldIn(ctx, p.ID, offering.Google)
 			if !apple && !google {
 				continue

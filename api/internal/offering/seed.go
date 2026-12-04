@@ -43,7 +43,10 @@ var seed = map[string]map[Channel]bool{
 // the build submits, and no live install, iPhone or Mac, shows a row the App
 // Store can't price yet. Once Apple approves them, operators turn each Apple
 // cell on, and the pack leaves this list.
-var InAppleReview = map[string]bool{"credits-1000": true, "credits-3000": true, "credits-12000": true}
+//
+// None waits now: 1,000, 3,000 and 12,000 were approved with tafs 1.1, and
+// their Apple cells are on.
+var InAppleReview = map[string]bool{}
 
 // Seeded says whether item starts on sale in ch, and whether the cell exists.
 func Seeded(item string, ch Channel) (on, ok bool) {
