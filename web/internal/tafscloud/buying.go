@@ -9,7 +9,7 @@ import (
 	"net/http"
 )
 
-// BuyingAddress is one delivery or invoice address (tafs' docs/buying.md).
+// BuyingAddress is one delivery or invoice address (tafs' Buying page).
 type BuyingAddress struct {
 	Name       string `json:"name,omitempty"`
 	Line1      string `json:"line1"`

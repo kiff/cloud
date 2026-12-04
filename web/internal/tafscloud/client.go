@@ -2,7 +2,7 @@
 // with that person's own KIFF bearer: tafs cloud asks KIFF who it is, as it
 // does for the apps, and keeps no accounts of its own. Only the Coach
 // settings and the buying profile (tafs' Coach grant, its Settings; tafs'
-// docs/buying.md).
+// Buying page).
 package tafscloud
 
 import (

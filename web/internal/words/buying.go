@@ -4,7 +4,7 @@ package words
 // taf's orders need besides the payment (who they're for, where they go,
 // what invoices say, where the shop's documents go). Only who manages the
 // account's billing sees or changes it; tafs cloud keeps it and checks every
-// change whole (tafs' docs/buying.md), and each buying taf's Card is drafted
+// change whole (tafs' Buying page), and each buying taf's Card is drafted
 // from it for the person to sign.
 //
 // The lines are the tafs apps' own Settings › Buying words, key for key,

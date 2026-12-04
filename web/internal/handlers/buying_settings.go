@@ -22,7 +22,7 @@ import (
 //
 // The profile gives no taf anything. Each buying taf's Card is drafted from
 // it, and only the person's signature on that Card lets a taf buy. tafs cloud
-// checks every change whole (tafs' docs/buying.md, vectors/buying-profile.json)
+// checks every change whole (tafs' Buying page, vectors/buying-profile.json)
 // and answers a refusal's code, which the page words; the page itself refuses
 // only a character that doesn't show, the same set tafs cloud refuses, before
 // anything is sent.
