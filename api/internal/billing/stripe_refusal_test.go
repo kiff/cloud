@@ -27,7 +27,9 @@ func redacted(err error) string {
 }
 
 // redactedText is s on one line, at most 300 characters, with every Stripe
-// request path, Stripe id and email address taken out.
+// request path, Stripe id and email address taken out. An id keeps only its
+// first part: "cs_test_…", "sub_sched_…" and "sk_test_…" all print as
+// "cs_…", "sub_…", "sk_…", and a client secret loses its "_secret_" tail too.
 func redactedText(s string) string {
 	s = strings.Join(strings.Fields(s), " ")
 	s = stripeURL.ReplaceAllString(s, "(a Stripe request)")
@@ -41,7 +43,7 @@ func redactedText(s string) string {
 
 var (
 	stripeURL = regexp.MustCompile(`(?:https://api\.stripe\.com)?/v1/[^\s"']*`)
-	stripeID  = regexp.MustCompile(`\b([a-z]{2,8})_[A-Za-z0-9]{8,}`)
+	stripeID  = regexp.MustCompile(`\b([a-z]{2,8})(?:_[a-z]{2,8})*_[A-Za-z0-9]{8,}(?:_secret_[A-Za-z0-9]+)?`)
 	emailLike = regexp.MustCompile(`[^\s@'"(<]+@[^\s@'")>]+\.[A-Za-z]{2,}`)
 )
 
@@ -61,6 +63,25 @@ func TestRefusalNamesStripesMessageWithoutIDs(t *testing.T) {
 	for _, leak := range []string{"1AbCdEfGhIjKlMnO", "QwErTy1234567890", "owner@", "example.com", "\n"} {
 		if strings.Contains(got, leak) {
 			t.Fatalf("refusal kept %q: %s", leak, got)
+		}
+	}
+}
+
+func TestRefusalHidesIDsWithMoreThanOnePart(t *testing.T) {
+	for id, want := range map[string]string{
+		"cs_test_a1B2c3D4e5F6g7H8":         "cs_…",
+		"sub_sched_1AbCdEfGhIjK":           "sub_…",
+		"sk_test_51AbCdEfGhIjKlMn":         "sk_…",
+		"pi_3AbCdEfGhIj_secret_ZyXwVuTsRq": "pi_…",
+	} {
+		got := refusal("a step", &StripeError{Status: 400, Message: "No such object: '" + id + "'."})
+		if !strings.HasSuffix(got, ": No such object: '"+want+"'.") {
+			t.Errorf("%s printed as %s", id, got)
+		}
+		for _, part := range []string{id, "a1B2c3D4", "1AbCdEfG", "51AbCdEf", "3AbCdEfG", "ZyXwVuTsRq"} {
+			if strings.Contains(got, part) {
+				t.Errorf("%s: %q survived in %s", id, part, got)
+			}
 		}
 	}
 }
