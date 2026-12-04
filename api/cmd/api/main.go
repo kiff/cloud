@@ -2361,7 +2361,7 @@ func newRouter(deps routerDeps) http.Handler {
 		offer.Register(authed)
 		// The credits each run of a taf or of Coach used: kept from its
 		// runtime's report, read as the tasks are.
-		credits := handlers.NewCreditsHandler(deps.tenantStore, deps.meter, deps.logger).WithOwnUse(ownUse).
+		credits := handlers.NewCreditsHandler(deps.tenantStore, deps.meter, deps.logger).WithOwnUse(ownUse).WithCreditDays(deps.meter).
 			WithCatalog(deps.packCatalog).WithRequests(deps.packRequests, deps.alertNotifier).WithTiers(tiersOn).WithWebPrices(deps.soloPrices, deps.packPrices).WithSold(sold).
 			// App Review's and the store test accounts: Coach starts for them
 			// on no plan past the no-plan allowance.

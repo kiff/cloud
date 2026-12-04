@@ -108,6 +108,15 @@ type AgentRuns struct {
 	Runs                int
 }
 
+// DayRuns are one agent's counted runs that ended on one day, in the
+// account's time zone (Day, "2006-01-02"): what an export of the period's
+// credits lists, a row a day and a taf, Setup's (Coach's) apart.
+type DayRuns struct {
+	Day string
+	AgentRuns
+	Setup bool
+}
+
 // RunTotals are an account's runs in a period: what the counted ones used,
 // in all and per agent (Setup's apart), and how many were free, and why.
 type RunTotals struct {

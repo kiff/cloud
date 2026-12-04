@@ -6,6 +6,7 @@ import (
 	"github.com/kiff/cloud/api/internal/billing"
 	"log/slog"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -344,5 +345,91 @@ func TestCoachsFairUseIsThePeriodItsRunEndedIn(t *testing.T) {
 	nov := time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC)
 	if !r.ledger.period.from.Equal(nov) || !r.ledger.period.to.Equal(nov.AddDate(0, 1, 0)) {
 		t.Fatalf("measured against [%v, %v), want November", r.ledger.period.from, r.ledger.period.to)
+	}
+}
+
+// fakeDays answers CreditDays with days, and remembers what it was asked.
+type fakeDays struct {
+	days     []meter.DayRuns
+	from, to time.Time
+	zone     string
+	err      error
+}
+
+func (f *fakeDays) CreditDays(_ context.Context, _ string, from, to time.Time, zone string) ([]meter.DayRuns, error) {
+	f.from, f.to, f.zone = from, to, zone
+	return f.days, f.err
+}
+
+// The period's credits a day at a time, for its export: only someone who
+// manages billing reads them, for this period or the one before and no
+// other, in the account's zone, each taf by its name and Coach's apart.
+func TestCreditDaysAreBillingsForThisPeriodOrTheOneBefore(t *testing.T) {
+	r := newCreditsRigOn(t, map[string]any{tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyBillingSource: "apple", tenant.MetadataKeyTimeZone: "Europe/Paris"})
+	days := &fakeDays{days: []meter.DayRuns{
+		{Day: "2026-11-03", AgentRuns: meter.AgentRuns{Agent: "agt-refunds", RuntimeAgent: "taf-3f9a1c0b7d2e4a6f8b91", Credits: 40, Runs: 3}},
+		{Day: "2026-11-03", AgentRuns: meter.AgentRuns{Agent: "agt-coach", RuntimeAgent: "taf-coach", Credits: 5, Runs: 1}, Setup: true},
+	}}
+	names := agents.NewMemoryStore()
+	if err := names.Create(context.Background(), agents.Agent{TenantID: r.id, ID: "agt-refunds", Kind: agents.KindTaf, Name: "Refunds"}); err != nil {
+		t.Fatal(err)
+	}
+	mux := http.NewServeMux()
+	NewCreditsHandler(r.tenants, r.ledger, slog.Default()).WithClock(func() time.Time { return r.now }).
+		WithAgentNames(names).WithCreditDays(days).Register(mux)
+	rr := serve(mux, r.admin(), http.MethodGet, "/v1/me/usage/credits/days", "", nil)
+	if rr.Code != http.StatusOK {
+		t.Fatalf("an admin: %d %s", rr.Code, rr.Body.String())
+	}
+	var got struct {
+		Current  bool   `json:"current"`
+		TimeZone string `json:"time_zone"`
+		Days     []map[string]any
+	}
+	if err := json.Unmarshal(rr.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	acct, err := r.tenants.Get(context.Background(), r.id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	from, to := tenant.Period(acct, r.now)
+	if !got.Current || got.TimeZone != "Europe/Paris" || days.zone != "Europe/Paris" || !days.from.Equal(from) || !days.to.Equal(to) || len(got.Days) != 2 ||
+		got.Days[0]["name"] != "Refunds" || got.Days[0]["credits"] != float64(40) || got.Days[1]["setup"] != true || got.Days[1]["name"] != nil {
+		t.Fatalf("this period: %s (asked %v..%v in %q)", rr.Body.String(), days.from, days.to, days.zone)
+	}
+	// Nothing about a run but its count and credits, and nobody who started one.
+	for _, k := range []string{"asked_by", "email", "subject", "run"} {
+		if strings.Contains(rr.Body.String(), `"`+k+`"`) {
+			t.Fatalf("%s in %s", k, rr.Body.String())
+		}
+	}
+	// The period before.
+	if rr := serve(mux, r.admin(), http.MethodGet, "/v1/me/usage/credits/days?period=previous", "", nil); rr.Code != http.StatusOK ||
+		!days.to.Equal(from) || !strings.Contains(rr.Body.String(), `"current":false`) {
+		t.Fatalf("the period before: %d %s, to %v", rr.Code, rr.Body.String(), days.to)
+	}
+	// Any other period is refused, a start of one included: an export goes no further back.
+	for _, p := range []string{"2026-09-01T00:00:00Z", "older", "previous2"} {
+		if rr := serve(mux, r.admin(), http.MethodGet, "/v1/me/usage/credits/days?period="+p, "", nil); rr.Code != http.StatusBadRequest {
+			t.Fatalf("period %s: %d", p, rr.Code)
+		}
+	}
+	// Anyone who doesn't manage billing is refused, here as by the route policy.
+	for _, role := range []membership.Role{membership.RoleEditor, membership.RoleApprover, membership.RoleViewer} {
+		id := auth.Identity{Subject: "bo", Tenant: r.id, MemberRole: role, Roles: membership.IdentityRoles(role)}
+		if rr := serve(mux, id, http.MethodGet, "/v1/me/usage/credits/days", "", nil); rr.Code != http.StatusForbidden {
+			t.Fatalf("%s: %d", role, rr.Code)
+		}
+	}
+	if rr := serve(mux, r.taf("agt-refunds"), http.MethodGet, "/v1/me/usage/credits/days", "", nil); rr.Code != http.StatusForbidden {
+		t.Fatalf("a taf's key: %d", rr.Code)
+	}
+	if c, ok := auth.DefaultRoutePolicy().Required(httptest.NewRequest(http.MethodGet, "/v1/me/usage/credits/days", nil)); !ok || c != membership.CapBilling {
+		t.Fatalf("the route policy asks for %q (%v)", c, ok)
+	}
+	// Without a ledger to read days from, it isn't served.
+	if rr := serve(r.mux, r.admin(), http.MethodGet, "/v1/me/usage/credits/days", "", nil); rr.Code != http.StatusNotFound {
+		t.Fatalf("not wired: %d", rr.Code)
 	}
 }
