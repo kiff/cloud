@@ -52,8 +52,8 @@ func same(a, b []string) bool {
 func TestOnSaleStartsAsWhatLiveSells(t *testing.T) {
 	on := reader(&switches.MemoryStore{})
 	want := map[Channel][]string{
-		Web:    {Solo, SoloPlus, SoloMax, Company, "credits-500", "credits-1500"},
-		Apple:  {Solo, SoloPlus, SoloMax, "credits-500", "credits-1500"},
+		Web:   {Solo, SoloPlus, SoloMax, Company, "credits-500", "credits-1500"},
+		Apple: {Solo, SoloPlus, SoloMax, "credits-500", "credits-1500"},
 		// The First month pack is off since 4 December: the owner's decision.
 		Google: {Solo, SoloPlus, SoloMax, "credits-500", "credits-1500"},
 	}
