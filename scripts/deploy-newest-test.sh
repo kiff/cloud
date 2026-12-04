@@ -53,7 +53,23 @@ if grep -qE '^      queue: max$' <<<"$job"; then
 else
   echo "FAIL the deploy job's concurrency needs queue: max, or a later older run cancels the newest one waiting"; fail=1
 fi
-n=$(grep -c "if: steps.newest.outputs.deploy == 'true'" <<<"$job" || true)
-if [ "$n" -ge 2 ]; then echo "ok   the credential and deploy steps wait for the check"; else echo "FAIL the credential and deploy steps must wait for the check ($n)"; fail=1; fi
+check_name="- name: Only main's head deploys"
+# Every step after the check carries its gate: a step without it would still run when the check skips the deploy.
+gates=$(awk -v mark="$check_name" '
+  function flush(  a) {
+    if (blk == "") return
+    if (after) { n++; if (blk !~ /\n        if: steps[.]newest[.]outputs[.]deploy == .true.(\n|$)/) { split(blk, a, "\n"); print "ungated: " a[1] } }
+    if (index(blk, mark)) after = 1
+    blk = ""
+  }
+  /^      - / { flush(); blk = $0; next }
+  blk != "" { blk = blk "\n" $0 }
+  END { flush(); print "after: " n + 0 }' <<<"$job")
+after=$(sed -n 's/^after: //p' <<<"$gates")
+if ! grep -q '^ungated: ' <<<"$gates" && [ "$after" -ge 2 ]; then
+  echo "ok   all $after steps after the check carry its gate"
+else
+  echo "FAIL every step after the check needs its gate:"; grep '^ungated: ' <<<"$gates" | sed 's/^/       /'; fail=1
+fi
 
 exit $fail
