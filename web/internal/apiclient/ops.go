@@ -435,15 +435,6 @@ func (c *Client) OpsConsumptionBearer(ctx context.Context, bearer string) (*OpsC
 	return &out, nil
 }
 
-// OpsGrantBonusBearer gives a tenant bonus credits, a pack of credits of
-// their own that never expires; audited on the API side, reason required.
-func (c *Client) OpsGrantBonusBearer(ctx context.Context, bearer, tenantID string, credits int, reason string) error {
-	path := "/v1/ops/tenants/" + url.PathEscape(tenantID) + "/bonus"
-	body := `{"credits":` + strconv.Itoa(credits) + `,"reason":` + jsonString(reason) + `}`
-	_, err := c.do(ctx, bearer, http.MethodPost, path, strings.NewReader(body))
-	return err
-}
-
 // Operator support-ticket triage. These call the operator-only
 // /v1/ops/support* endpoints. Operators see every tenant's tickets, so
 // the shapes carry tenant_id (unlike the tenant-facing SupportTicket).
