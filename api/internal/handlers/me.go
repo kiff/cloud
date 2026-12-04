@@ -35,6 +35,8 @@ type MeHandler struct {
 	purchases  PurchaseAvailability
 	// cardExceptions reads the account's open card exceptions; nil lists none.
 	cardExceptions CardExceptions
+	// ownUse keeps each person to their part of them (WithMeCardExceptions).
+	ownUse *OwnUse
 }
 
 // GovernanceReader reads an account's governance policy (membership.Store
@@ -65,9 +67,12 @@ func WithMePurchases(available PurchaseAvailability) MeOption {
 type CardExceptions func(ctx context.Context, tenant string) ([]purchase.CardException, error)
 
 // WithMeCardExceptions has /v1/me's purchases list the account's open card
-// exceptions, as codes and facts, for tafs cloud to word as Needs you.
-func WithMeCardExceptions(read CardExceptions) MeOption {
-	return func(h *MeHandler) { h.cardExceptions = read }
+// exceptions, as codes and facts, for tafs cloud to word as Needs you: to
+// the account's people and its account keys only, never to an agent's
+// runtime key, and to each person only the part of the account they read
+// (own, as the held calls are: nil, everyone reads all).
+func WithMeCardExceptions(read CardExceptions, own *OwnUse) MeOption {
+	return func(h *MeHandler) { h.cardExceptions, h.ownUse = read, own }
 }
 
 func WithMeDevices(d auth.DeviceStore) MeOption {
@@ -380,27 +385,67 @@ func (h *MeHandler) get(w http.ResponseWriter, r *http.Request) {
 		AccountKind:          string(tenant.AccountKindFor(t)),
 		ChatApprovals:        tenant.ChatApprovalsFor(t),
 		TimeZone:             tenant.TimeZoneFor(t),
-		Purchases:            h.purchasesOf(r, id.Tenant),
+		Purchases:            h.purchasesOf(r, id),
 	})
 }
 
 // purchasesOf is whether the account may have Cards that buy. A read that
 // fails says not available, never available.
-func (h *MeHandler) purchasesOf(r *http.Request, tenant string) *MePurchases {
+func (h *MeHandler) purchasesOf(r *http.Request, id auth.Identity) *MePurchases {
 	if h.purchases == nil {
 		return nil
 	}
+	tenant := id.Tenant
 	a, err := h.purchases(r.Context(), tenant)
 	if err != nil {
 		a = purchase.Availability{Why: purchase.WhyOff}
 	}
 	out := &MePurchases{Available: a.Available, Words: purchase.AvailabilityWords(a, r.Header.Get("Accept-Language"))}
-	if h.cardExceptions != nil {
-		if x, err := h.cardExceptions(r.Context(), tenant); err == nil {
-			out.Exceptions = &x
-		}
+	if x, ok := h.cardExceptionsFor(r.Context(), id); ok {
+		out.Exceptions = &x
 	}
 	return out
+}
+
+// cardExceptionsFor is the part of the account's open card exceptions id
+// reads, and false when it reads none of them or they couldn't be read
+// (never "none"). They're the account's money, read as the card holds are
+// (exceptionsIdentity): a person whose role may read, or an account key
+// (full or read-only); never an agent's runtime key or a connector, which
+// read only their own agent's holds. A person not reading the whole account
+// reads a capture_after_end of an agent whose holds they read, and no
+// capture_no_case: it names no agent and pauses the whole account's buying,
+// so it's the admins' and the owner's.
+func (h *MeHandler) cardExceptionsFor(ctx context.Context, id auth.Identity) ([]purchase.CardException, bool) {
+	if h.cardExceptions == nil {
+		return nil, false
+	}
+	allowed := id.ManagesAccount() || id.ReadOnlyAccountKey()
+	if id.MemberRole != "" {
+		allowed = membership.Can(id.MemberRole, membership.CapRead)
+	}
+	if !allowed || id.AgentID != "" || id.IsConnector() {
+		return nil, false
+	}
+	scope, err := h.ownUse.Scope(ctx, id, id.Tenant)
+	if err != nil {
+		return nil, false
+	}
+	all, err := h.cardExceptions(ctx, id.Tenant)
+	if err != nil {
+		return nil, false
+	}
+	out := make([]purchase.CardException, 0, len(all))
+	for _, x := range all {
+		switch {
+		case scope.Whole():
+		case x.Code == purchase.CaptureAfterEnd && x.Agent != "" && scope.Hold(x.Agent, ""):
+		default:
+			continue
+		}
+		out = append(out, x)
+	}
+	return out, true
 }
 
 // accountName is the account's name for people. When the account

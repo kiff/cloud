@@ -89,6 +89,9 @@ func (s *Store) RecordMoney(ctx context.Context, e MoneyEvent) (Settlement, erro
 			}
 			// A capture on a card no case issued: no Card can be named, so the account's buying by card pauses, when
 			// the issuer's account is a business KIFF knows. An unknown account has no owner here to tell.
+			// A business's issuing account is a custom connected account KIFF's platform made for it: only KIFF
+			// issues cards on it, so a card there no case issued is still KIFF's to answer for, never the
+			// business's own.
 			var tenant string
 			switch err := tx.QueryRow(ctx, `SELECT tenant_id FROM purchase.accounts WHERE account = $1`, e.Account).Scan(&tenant); {
 			case errors.Is(err, pgx.ErrNoRows) || e.Account == "":
@@ -233,7 +236,15 @@ func (s *Store) Resume(ctx context.Context, tenant, cardID string) error {
 }
 
 // oneLine is an issuer's word as KIFF keeps it: one line, at most max runes.
+// Format characters (bidi overrides, zero-width) are dropped: a shop's name
+// reaches the owner, and U+202E could draw it as another shop's.
 func oneLine(s string, max int) string {
+	s = strings.Map(func(r rune) rune {
+		if unicode.Is(unicode.Cf, r) {
+			return -1
+		}
+		return r
+	}, s)
 	s = strings.Join(strings.FieldsFunc(s, func(r rune) bool { return unicode.IsSpace(r) || unicode.IsControl(r) }), " ")
 	if r := []rune(s); len(r) > max {
 		return string(r[:max])
