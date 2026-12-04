@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"log/slog"
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -214,5 +215,119 @@ func TestUsageStoreListReadsTheSoldSwitches(t *testing.T) {
 	}
 	if len(list) != 3 {
 		t.Fatalf("listed: %v", list)
+	}
+}
+
+// App Review's account finds the packs waiting for Apple's review in the App
+// Store list, their Apple cells off, and nothing else beside what's on sale:
+// no retired 5,000, no Google product a switch keeps off, no other account.
+// Once an Apple cell is on, the pack is listed to everyone, as before.
+func TestUsageStoreListShowsThePacksInAppleReviewToAppReviewOnly(t *testing.T) {
+	catalog, err := packs.LoadCatalog()
+	if err != nil {
+		t.Fatal(err)
+	}
+	other := tenant.NewID()
+	rig := func(sold func(context.Context, string) bool) *usageRig {
+		r := newUsageRig(t, map[string]any{tenant.MetadataKeyPlan: "trial", tenant.MetadataKeyBillingSource: "apple"})
+		ledger := packs.NewMemory()
+		r.mux = http.NewServeMux()
+		h := NewMeterUsageHandler(r.tenants, r.meter, slog.Default()).WithPacks(ledger, catalog).WithRequests(ledger).WithBought(ledger).
+			WithApple(appstore.NewMemoryAccounts()).WithGoogle().
+			WithAppleReviewAccounts(" ", other+" ", r.id, "").
+			WithClock(func() time.Time { return r.now })
+		if sold != nil {
+			h.WithSold(sold)
+		}
+		h.Register(r.mux)
+		return r
+	}
+	inReview := []string{"credits-1000", "credits-3000", "credits-12000"}
+
+	r := rig(nil)
+	list := storePacks(t, r.get("/v1/me/usage"))
+	for _, id := range inReview {
+		want := "bot.tafs." + strings.Replace(id, "-", ".", 1)
+		if p := list[id]; p == nil || p["apple_product"] != want || p["google_product"] != nil {
+			t.Fatalf("%s, waiting for Apple's review, on App Review's account: %v", id, p)
+		}
+	}
+	if _, listed := list["credits-5000"]; listed {
+		t.Fatalf("5,000, retired, listed to App Review: %v", list)
+	}
+	if p := list["credits-500"]; p == nil || p["apple_product"] != "bot.tafs.credits.500" {
+		t.Fatalf("500, on sale: %v", p)
+	}
+	apple := 0
+	for _, p := range list {
+		if p["apple_product"] != nil && p["apple_product"] != "" {
+			apple++
+		}
+	}
+	if apple != 5 {
+		t.Fatalf("App Review's account lists in the App Store: %v", list)
+	}
+
+	// Any other account sees only what's on sale.
+	r = rig(nil)
+	r.mux = http.NewServeMux()
+	NewMeterUsageHandler(r.tenants, r.meter, slog.Default()).WithPacks(packs.NewMemory(), catalog).WithApple(appstore.NewMemoryAccounts()).WithGoogle().
+		WithAppleReviewAccounts(other).WithClock(func() time.Time { return r.now }).Register(r.mux)
+	list = storePacks(t, r.get("/v1/me/usage"))
+	for _, id := range append(inReview, "credits-5000") {
+		if _, listed := list[id]; listed {
+			t.Fatalf("%s listed to an account App Review doesn't use: %v", id, list)
+		}
+	}
+
+	// With no review accounts named, nothing changes.
+	r = newUsageRig(t, map[string]any{tenant.MetadataKeyPlan: "trial", tenant.MetadataKeyBillingSource: "apple"})
+	r.mux = http.NewServeMux()
+	NewMeterUsageHandler(r.tenants, r.meter, slog.Default()).WithPacks(packs.NewMemory(), catalog).WithApple(appstore.NewMemoryAccounts()).
+		WithAppleReviewAccounts(strings.Split("", ",")...).WithClock(func() time.Time { return r.now }).Register(r.mux)
+	if list = storePacks(t, r.get("/v1/me/usage")); list["credits-1000"] != nil {
+		t.Fatalf("no review account named: %v", list)
+	}
+
+	// Approved and turned on, a pack is listed to everyone; Google stays its own switch.
+	r = rig(func(_ context.Context, name string) bool {
+		if name == offering.SwitchName("credits-1000", offering.Apple) {
+			return true
+		}
+		for _, p := range []string{"credits-500", "credits-1500"} {
+			for _, ch := range []offering.Channel{offering.Apple, offering.Google} {
+				if name == offering.SwitchName(p, ch) {
+					return true
+				}
+			}
+		}
+		return false
+	})
+	if p := storePacks(t, r.get("/v1/me/usage"))["credits-1000"]; p == nil || p["apple_product"] != "bot.tafs.credits.1000" || p["google_product"] != nil {
+		t.Fatalf("1,000 turned on in the App Store: %v", p)
+	}
+}
+
+// The packs waiting for Apple's review are the three new top-ups, each with
+// an App Store product, and never one retired or off in the App Store for good.
+func TestThePacksInAppleReviewAreTheNewTopUps(t *testing.T) {
+	catalog, err := packs.LoadCatalog()
+	if err != nil {
+		t.Fatal(err)
+	}
+	byID := map[string]packs.Pack{}
+	for _, p := range catalog.Packs {
+		byID[p.ID] = p
+	}
+	if len(offering.InAppleReview) != 3 {
+		t.Fatalf("in Apple's review: %v", offering.InAppleReview)
+	}
+	for id := range offering.InAppleReview {
+		if id == "credits-5000" || byID[id].AppleProduct == "" || byID[id].Credits == 0 {
+			t.Fatalf("%s: %+v", id, byID[id])
+		}
+		if _, ok := offering.Seeded(id, offering.Apple); !ok {
+			t.Fatalf("%s has no App Store cell", id)
+		}
 	}
 }
