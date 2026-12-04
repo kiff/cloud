@@ -149,7 +149,7 @@ func barPercent(credits int) int {
 // (tafs_pricing_words.go). An F at the end of a name marks a line with
 // placeholders: {n}, {jobs} and the limits' ({min}, {run}, {img}, {pdf},
 // {doc}, {out}, {days}, {hours}) and the job's ({lo}, {hi}, {p90}) are numbers, {price} a price, each written as
-// the language writes it.
+// the language writes it. The picker's {from} and {to} are numbers too, and {plan} a tier's name.
 type tafsPricingWords struct {
 	Lang string
 	// Title names the page; Heading and Lead open it.
@@ -183,6 +183,11 @@ type tafsPricingWords struct {
 	WhereTitle, WhereWebTitle, WhereWebBody, WherePay, WhereStoreTitle, WhereStoreBody string
 	// Company's roles, groups and Record, under its price.
 	CompanyRoles, CompanyGroups, CompanyRecord string
+	// The plan picker: its question, a band's choice (up to, from–to, more
+	// than), the tier that fits it (past the largest tier, with packs or
+	// Company), the badge on the tier picked, and how the bands are worked out.
+	PickQ, PickUpToF, PickRangeF, PickOverF        string
+	PickPlanF, PickOverPlanF, PickBadge, PickNoteF string
 	// The questions.
 	Questions, QFree, AFree, QOut, AOutF, QChange, AChange string
 	QInvoice, AInvoice, QApps, AApps                       string
@@ -246,6 +251,37 @@ func (v tafsPricingView) fill(line string, n int) string {
 		"{lo}", v.number(JobMedianLowCredits), "{hi}", v.number(JobMedianHighCredits), "{p90}", v.number(JobP90Credits),
 	).Replace(line)
 }
+
+// pickWeek is a band's choice: "Up to 5 a week", "6 to 31 a week", "More
+// than 125 a week".
+func (v tafsPricingView) pickWeek(b pickerBand) string {
+	switch {
+	case b.To == 0:
+		return v.fill(v.W.PickOverF, b.From-1)
+	case b.From == 0:
+		return v.fill(v.W.PickUpToF, b.To)
+	}
+	return strings.NewReplacer("{from}", v.number(b.From), "{to}", v.number(b.To)).Replace(v.W.PickRangeF)
+}
+
+// pickPlan names the tier that fits a band, with its price; past the largest
+// tier, the largest with packs, or Company for several people.
+func (v tafsPricingView) pickPlan(b pickerBand) string {
+	for _, t := range pricingTiers() {
+		if t.Plan != b.Plan {
+			continue
+		}
+		if b.To == 0 {
+			return strings.ReplaceAll(v.W.PickOverPlanF, "{plan}", t.Name)
+		}
+		return strings.NewReplacer("{plan}", t.Name, "{price}", v.price(t.Cents)).Replace(v.W.PickPlanF)
+	}
+	panic("pages: the picker names no tier " + b.Plan)
+}
+
+// pickNote is how the picker's bands are worked out, the measured job filled
+// in.
+func (v tafsPricingView) pickNote() string { return v.fill(v.W.PickNoteF, 0) }
 
 // creditsN is "500 credits".
 func (v tafsPricingView) creditsN(n int) string { return v.fill(v.W.CreditsNF, n) }

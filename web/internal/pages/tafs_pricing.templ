@@ -7,13 +7,28 @@ import "github.com/kiff/cloud/web/internal/components"
 // reads no account, so every figure is the site's own (tafs_cost.go and
 // tafs_pricing.go), the ones KIFF's checkout sells at; every Choose opens
 // /upgrade on that item. No script: the three tiers are drawn side by side,
-// Solo Plus outlined, as /upgrade opens on it.
+// Solo Plus outlined, as /upgrade opens on it. Above them, the plan picker's
+// choices each name the tier that fits; picking one marks that tier's card
+// (CSS :has(), tafs-pricing.css), and nothing is stored or sent.
 templ TafsPricing(v tafsPricingView) {
 	@components.LayoutSiteWithMeta(v.W.Title, v.W.Lead, "website", "pricing", "css/home.css", "css/tafs-pricing.css") {
 		<div class="k-home tp">
 			<section class="tp-head" id="plans">
 				<h1 class="tp-title">{ v.W.Heading }</h1>
 				<p class="tp-lead">{ v.W.Lead }</p>
+			</section>
+			<section class="tp-pick" aria-labelledby="pick-h">
+				<fieldset>
+					<legend id="pick-h">{ v.W.PickQ }</legend>
+					for i, b := range pickerBands() {
+						<label class="tp-pick-choice">
+							<input type="radio" name="pick" id={ "pick-" + itoa(i) } value={ b.Plan }/>
+							<span class="tp-pick-week">{ v.pickWeek(b) }</span>
+							<span class="tp-pick-plan">{ v.pickPlan(b) }</span>
+						</label>
+					}
+				</fieldset>
+				<p class="tp-pick-note">{ v.pickNote() }</p>
 			</section>
 			<section class="tp-plans">
 				for _, t := range pricingTiers() {
@@ -23,6 +38,7 @@ templ TafsPricing(v tafsPricingView) {
 							if b := v.badge(t.Plan); b != "" {
 								<span class="tp-badge">{ b }</span>
 							}
+							<span class="tp-badge tp-fit">{ v.W.PickBadge }</span>
 						</div>
 						<p class="tp-who">{ v.W.Who[t.Plan] }</p>
 						<p class="tp-price"><b>{ v.price(t.Cents) }</b> <span>{ v.W.AMonth }</span></p>

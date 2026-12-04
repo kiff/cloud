@@ -65,6 +65,10 @@ func TestTafsPricingSpeaksEveryLanguage(t *testing.T) {
 			for _, p := range pricingPacks() {
 				want = append(want, v.creditsN(p.Credits), v.packPerThousand(p))
 			}
+			for _, b := range pickerBands() {
+				want = append(want, v.pickWeek(b), v.pickPlan(b))
+			}
+			want = append(want, v.pickNote())
 			want = append(want, v.includes()...)
 			want = append(want, v.limits()...)
 			want = append(want, v.aOut(), v.jobBody(), v.freeBody(), v.U.CompanyTitle, v.companyLine(), v.U.CompanySetup,
@@ -239,5 +243,27 @@ func TestThePickersBandsAreTheTiersAtAMeasuredJob(t *testing.T) {
 	want := [][3]any{{0, 5, "solo"}, {6, 31, "solo_plus"}, {32, 125, "solo_max"}, {126, 0, "solo_max"}}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("bands %v, want %v", got, want)
+	}
+}
+
+// The picker's lines read as English states them: each band's choice and its
+// tier, and the measured job in the note, from the constants.
+func TestThePickersLinesNameTheirTier(t *testing.T) {
+	v := tafsPricingViewIn("en", OfferLinks{})
+	var got []string
+	for _, b := range pickerBands() {
+		got = append(got, v.pickWeek(b)+" | "+v.pickPlan(b))
+	}
+	want := []string{
+		"Up to 5 a week | Solo, " + v.price(TafsSoloCents) + " a month",
+		"6 to 31 a week | Solo Plus, " + v.price(TafsSoloPlusCents) + " a month",
+		"32 to 125 a week | Solo Max, " + v.price(TafsSoloMaxCents) + " a month",
+		"More than 125 a week | Solo Max, adding a pack if a month runs over. If several people work with tafs: the company plan below.",
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("the picker reads\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
+	}
+	if n := v.pickNote(); !strings.HasPrefix(n, "Worked out at 22 credits each") {
+		t.Errorf("the note reads %q", n)
 	}
 }
