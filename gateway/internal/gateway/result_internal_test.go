@@ -316,6 +316,46 @@ func TestKeptStructuredKeepsItsKeysAndReplacesMediaWhereItStands(t *testing.T) {
 			t.Errorf("%s: %s %v", s, out, replaced)
 		}
 	}
+	// Media by a media-type key in any spelling, and bare base64 for media
+	// (by its first 64 characters, read by http.DetectContentType).
+	png := "iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAYAAADIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+yMnKy8zN"
+	for _, c := range []struct{ name, structured, gone string }{
+		{"media_type", `{"shot":{"media_type":"image/png","data":"QUJD"},"id":"x1"}`, "QUJD"},
+		{"mediaType", `{"shot":{"mediaType":"image/png","data":"QUJD"},"id":"x1"}`, "QUJD"},
+		{"contentType", `{"shot":{"contentType":"Image/PNG","data":"QUJD"},"id":"x1"}`, "QUJD"},
+		{"content_type", `{"shot":{"content_type":"audio/mpeg","data":"QUJD"},"id":"x1"}`, "QUJD"},
+		{"Content-Type", `{"shot":{"Content-Type":" video/webm","data":"QUJD"},"id":"x1"}`, "QUJD"},
+		{"MIMETYPE", `{"shot":{"MIMETYPE":"image/gif","data":"QUJD"},"id":"x1"}`, "QUJD"},
+		{"a bare PNG", `{"shot":"` + png + `","id":"x1"}`, png[:16]},
+		{"a bare PNG after spaces", `{"shot":"  \n ` + png + `","id":"x1"}`, png[:16]},
+		{"a bare PNG with line breaks", `{"shot":"` + png[:20] + `\r\n` + png[20:] + `","id":"x1"}`, png[20:36]},
+		{"a bare PNG, URL alphabet", `{"shot":"iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAYAAADIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t_g4eLj5OXm5-jp6uvs7e7v8PHy8_T19vf4-fr7_P3-yMnKy8zN","id":"x1"}`, "iVBORw0KGgo"},
+		{"a bare JPEG", `{"shot":"/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAMjJysvMzc7P0NHS09TV1tfY2drb3N3e3+Dh4uPk5ebn6Onq6+zt7u/w8fLz9PX29/j5+vv8/f7IycrLzM3Oz9DR","id":"x1"}`, "/9j/4AAQ"},
+		{"a bare JPEG, URL alphabet", `{"shot":"_9j_4AAQSkZJRgABAQAAAQABAAD_2wBDAMjJysvMzc7P0NHS09TV1tfY2drb3N3e3-Dh4uPk5ebn6Onq6-zt7u_w8fLz9PX29_j5-vv8_f7IycrLzM3Oz9DR","id":"x1"}`, "_9j_4AAQ"},
+		{"a bare GIF in a list", `{"frames":["R0lGODlhAQABAIAAAP///wAAACH5BMjJysvMzc7P0NHS09TV1tfY2drb3N3e3+Dh4uPk5ebn6Onq6+zt7u/w8fLz9PX29/j5+vv8/f7IycrLzM3Oz9DR0tPU"],"id":"x1"}`, "R0lGODlh"},
+		{"a bare WebP", `{"shot":"UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASrIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+yMnKy8zNzs/Q","id":"x1"}`, "UklGRiQAAABXRUJQ"},
+		{"a bare WAV", `{"clip":"UklGRiQIAABXQVZFZm10IBAAAAABAAEARKzIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+yMnKy8zNzs/Q","id":"x1"}`, "UklGRiQIAABXQVZF"},
+		{"a bare MP4", `{"clip":"AAAAGGZ0eXBtcDQyAAAAAG1wNDJpc29tAAAACGZyZWXIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+yMnK","id":"x1"}`, "AAAAGGZ0eXBt"},
+	} {
+		in := `{"content":[{"type":"text","text":"done"}],"structuredContent":` + c.structured + `}`
+		out, replaced := keptWithoutMedia(json.RawMessage(in))
+		if !replaced || strings.Contains(string(out), c.gone) || !strings.Contains(string(out), `"id":"x1"`) || !strings.Contains(string(out), "doesn't keep it") {
+			t.Errorf("%s: %s %v", c.name, out, replaced)
+		}
+	}
+	// Base64 that isn't media, a word, an id or a token, is kept.
+	for _, s := range []string{
+		`{"note":"aGVsbG8gd29ybGQsIHRoaXMgaXMgYSBwbGFpbiBub3Rl"}`,
+		`{"file":"JVBERi0xLjcKJeLjz9MKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyA+Pg=="}`,
+		`{"token":"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2lnbmF0dXJl"}`,
+		`{"id":"ch_3NabcdEFGHijklMNOPqrstUV","note":"Thisisanordinarysentencewithoutanyspaces"}`,
+		`{"contentTypes":"image/png","media":"kept"}`,
+	} {
+		in := `{"structuredContent":` + s + `}`
+		if out, replaced := keptWithoutMedia(json.RawMessage(in)); replaced || string(out) != in {
+			t.Errorf("%s: %s %v", s, out, replaced)
+		}
+	}
 	// One read two ways, or too deep, is replaced whole: nothing in it is
 	// read, so an amount in it can't be checked.
 	deep := strings.Repeat(`{"a":`, maxBlockDepth+1) + `1` + strings.Repeat(`}`, maxBlockDepth+1)

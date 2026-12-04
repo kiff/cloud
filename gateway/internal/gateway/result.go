@@ -2,8 +2,10 @@ package gateway
 
 import (
 	"bytes"
+	"encoding/base64"
 	"encoding/json"
 	"io"
+	"net/http"
 	"regexp"
 	"strings"
 	"time"
@@ -680,7 +682,7 @@ func withoutMedia(v any) (any, bool) {
 		}
 		return x, changed
 	case string:
-		if dataURL.MatchString(x) {
+		if dataURL.MatchString(x) || base64Media(x) {
 			return mediaNotKept, true
 		}
 	}
@@ -688,9 +690,10 @@ func withoutMedia(v any) (any, bool) {
 }
 
 // isMedia says an object says it's media: its type, trimmed and in any case,
-// is image, audio or video, or its mimeType or mime_type, the same way, starts
-// image/, audio/ or video/. MCP's media blocks say so by type; other tools'
-// objects often by their media type alone.
+// is image, audio or video, or a media-type key (mediaTypeKey) holds a value
+// that, the same way, starts image/, audio/ or video/. MCP's media blocks say
+// so by type; other tools' objects often by their media type alone, under a
+// key spelled their own way.
 func isMedia(x map[string]any) bool {
 	if kind, ok := x["type"].(string); ok {
 		switch strings.ToLower(strings.TrimSpace(kind)) {
@@ -698,15 +701,78 @@ func isMedia(x map[string]any) bool {
 			return true
 		}
 	}
-	for _, key := range []string{"mimeType", "mime_type"} {
-		if mt, ok := x[key].(string); ok {
-			mt = strings.ToLower(strings.TrimSpace(mt))
-			if strings.HasPrefix(mt, "image/") || strings.HasPrefix(mt, "audio/") || strings.HasPrefix(mt, "video/") {
-				return true
-			}
+	for key, val := range x {
+		mt, ok := val.(string)
+		if !ok || !mediaTypeKey(key) {
+			continue
+		}
+		mt = strings.ToLower(strings.TrimSpace(mt))
+		if strings.HasPrefix(mt, "image/") || strings.HasPrefix(mt, "audio/") || strings.HasPrefix(mt, "video/") {
+			return true
 		}
 	}
 	return false
+}
+
+// mediaTypeKey says a key names a media type in any spelling: in any case,
+// with or without _ or -, it reads mimetype, mediatype or contenttype
+// (mimeType, mime_type, media_type, Content-Type, contentType…).
+func mediaTypeKey(key string) bool {
+	k := strings.Map(func(r rune) rune {
+		if r == '_' || r == '-' {
+			return -1
+		}
+		return r
+	}, strings.ToLower(strings.TrimSpace(key)))
+	return k == "mimetype" || k == "mediatype" || k == "contenttype"
+}
+
+// base64Sniff is how many characters of a string base64Media decodes: 64
+// make 48 bytes, enough for each media signature http.DetectContentType
+// reads, but an MP4 whose ftyp box runs past them.
+// base64Reach is how far past its leading space it looks for them.
+const (
+	base64Sniff = 64
+	base64Reach = 4 * base64Sniff
+)
+
+// base64Media says a string is base64 for media: its first base64Sniff
+// base64 characters (either alphabet; spaces and line breaks skipped;
+// stopping at padding or at the first character base64 doesn't use),
+// decoded, are what http.DetectContentType reads as image/, audio/ or
+// video/. Past the leading space it reads at most base64Reach bytes, so
+// what follows them costs nothing.
+func base64Media(s string) bool {
+	s = strings.TrimLeft(s, " \t\r\n")
+	var b [base64Sniff]byte
+	n := 0
+read:
+	for i := 0; i < len(s) && i < base64Reach && n < base64Sniff; i++ {
+		c := s[i]
+		switch {
+		case c >= 'A' && c <= 'Z', c >= 'a' && c <= 'z', c >= '0' && c <= '9', c == '+', c == '/':
+		case c == '-':
+			c = '+'
+		case c == '_':
+			c = '/'
+		case c == ' ' || c == '\t' || c == '\r' || c == '\n':
+			continue
+		default:
+			break read
+		}
+		b[n] = c
+		n++
+	}
+	n -= n % 4
+	if n < 8 {
+		return false
+	}
+	raw, err := base64.RawStdEncoding.DecodeString(string(b[:n]))
+	if err != nil {
+		return false
+	}
+	ct := http.DetectContentType(raw)
+	return strings.HasPrefix(ct, "image/") || strings.HasPrefix(ct, "audio/") || strings.HasPrefix(ct, "video/")
 }
 
 // dataURL is a data: URL (RFC 2397): the scheme, an optional media type and
