@@ -1,7 +1,8 @@
 // Package tafscloud reads and changes what tafs cloud keeps for a person,
 // with that person's own KIFF bearer: tafs cloud asks KIFF who it is, as it
 // does for the apps, and keeps no accounts of its own. Only the Coach
-// settings for now (tafs' Coach grant, its Settings).
+// settings and the buying profile (tafs' Coach grant, its Settings; tafs'
+// docs/buying.md).
 package tafscloud
 
 import (
