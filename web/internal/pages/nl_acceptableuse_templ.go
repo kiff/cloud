@@ -113,7 +113,7 @@ func aupHeadNL() templ.Component {
 			templ_7745c5c3_Var3 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">Beleid voor aanvaardbaar gebruik · v0.1</p><h1>Beleid voor aanvaardbaar gebruik</h1><p class=\"legal-meta\"><strong>Laatst bijgewerkt:</strong> 23 oktober 2026.</p><p class=\"legal-disclaimer\">Dit beleid is onderdeel van de <a href=\"/nl/terms\">Gebruiksvoorwaarden</a> (§5) tussen Kiff Agents OÜ en zijn Klanten. Woorden die in de Voorwaarden zijn gedefinieerd, betekenen hier hetzelfde. Vragen: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p></header>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">Beleid voor aanvaardbaar gebruik · v0.1</p><h1>Beleid voor aanvaardbaar gebruik</h1><p class=\"legal-meta\"><strong>Laatst bijgewerkt:</strong> 3 december 2026.</p><p class=\"legal-disclaimer\">Dit beleid is onderdeel van de <a href=\"/nl/terms\">Gebruiksvoorwaarden</a> (§5) tussen Kiff Agents OÜ en zijn Klanten. Woorden die in de Voorwaarden zijn gedefinieerd, betekenen hier hetzelfde. Vragen: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>.</p></header>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -142,7 +142,7 @@ func aupScopeNL() templ.Component {
 			templ_7745c5c3_Var4 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<section id=\"scope\"><h2>1. Voor wie het geldt</h2><p>Het geldt voor elk gebruik van de Dienst: de website, het dashboard, de API, de gateway en tafs. Het geldt voor jou, voor de mensen die je in je account toelaat en voor elke agent die via je account handelt, of je de agent nu zelf hebt gebouwd of dat het een taf is.</p><p>Wat een agent doet, doe jij. Een Card, een vastgehouden aanroep die een van je mensen heeft goedgekeurd of een taf dat je hebt gestart, legt de verantwoordelijkheid niet bij ons. Doet een agent iets wat dit beleid verbiedt, dan heb jij het beleid geschonden.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<section id=\"scope\"><h2>1. Voor wie het geldt</h2><p>Het geldt voor elk gebruik van de Dienst: de website, het dashboard, de API, de gateway en tafs. Het geldt voor jou, voor de mensen die je in je account toelaat en voor elke agent die via je account handelt, of je de agent nu zelf hebt gebouwd of dat het een taf is.</p><p>Wat een agent doet, doe jij. Een Card, een vastgehouden aanroep die een van je mensen heeft goedgekeurd of een taf dat je hebt gestart, legt de verantwoordelijkheid niet bij ons. Doet een agent iets wat dit beleid verbiedt, dan heb jij het beleid geschonden.</p><p id=\"respectful-use\">In de browser die KIFF draait, bezoekt een taf geen site waarvan de robots.txt agents vraagt dat niet te doen. In elke browser, ook in je eigen Chrome, omzeilt een taf nooit de botcontrole van een site.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -258,7 +258,7 @@ func aupChangesNL() templ.Component {
 			templ_7745c5c3_Var8 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<section id=\"changes\"><h2>5. Wijzigingen</h2><p>We mogen dit beleid aanpassen. Wezenlijke wijzigingen kondigen we op dezelfde manier aan als bij de Voorwaarden (§16).</p><hr><p class=\"legal-footnote\"><strong>Documentversie:</strong> v0.1.<br><strong>Laatst bijgewerkt:</strong> 23 oktober 2026.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<section id=\"changes\"><h2>5. Wijzigingen</h2><p>We mogen dit beleid aanpassen. Wezenlijke wijzigingen kondigen we op dezelfde manier aan als bij de Voorwaarden (§16).</p><hr><p class=\"legal-footnote\"><strong>Documentversie:</strong> v0.1.<br><strong>Laatst bijgewerkt:</strong> 3 december 2026.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
