@@ -615,7 +615,7 @@ templ privacyCookiesLV() {
 	<section id="cookies">
 		<h2>10. Sīkdatnes</h2>
 		<p>
-			Mēs iestatām četras sīkdatnes, visas noteikti nepieciešamas,
+			Mēs iestatām sešas sīkdatnes, visas noteikti nepieciešamas,
 			pirmās puses, sūtītas tikai pa HTTPS un nenolasāmas lapas
 			skriptiem. Saskaņā ar ES e-privātuma noteikumiem tām nav
 			nepieciešama piekrišana; mēs tās uzskaitām, lai jūs zinātu,
@@ -647,6 +647,9 @@ templ privacyCookiesLV() {
 				pierakstīšanos, kas iestrēgusi ciklā. Tiek sūtīta tikai uz
 				šo lapu. Ilgst 5 minūtes un tiek dzēsta, kad
 				pierakstīšanās sākas vai izdodas.
+			</li>
+			<li>
+				<strong><code>kiff_app_signin</code></strong> un <strong><code>kiff_app_signin_held</code></strong> — tiek izmantotas tikai tad, kad lietotne tafs jūs pieraksta caur pārlūku: tajās ir šī pierakstīšanās pieprasījuma identifikators un laiks, parakstīti, un tās tiek sūtītas tikai uz lietotnes pierakstīšanās lapu <code>app.kiff.dev</code>. Ilgst 10 minūtes; pirmā tiek dzēsta, kad uz pieprasījumu ir atbildēts.
 			</li>
 		</ul>
 		<p>

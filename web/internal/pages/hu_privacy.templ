@@ -640,7 +640,7 @@ templ privacyCookiesHU() {
 	<section id="cookies">
 		<h2>10. Sütik</h2>
 		<p>
-			Négy sütit helyezünk el, mindegyik feltétlenül szükséges,
+			Hat sütit helyezünk el, mindegyik feltétlenül szükséges,
 			saját süti, csak HTTPS-en keresztül küldjük, és az oldalon
 			futó szkriptek nem olvashatják. Az uniós elektronikus
 			hírközlési adatvédelmi szabályok szerint nem igényelnek
@@ -672,6 +672,9 @@ templ privacyCookiesHU() {
 				hurokba került bejelentkezés leálljon. Csak erre az oldalra
 				küldjük. 5
 				percig érvényes, és törlődik, amikor egy bejelentkezés elindul vagy sikerül.
+			</li>
+			<li>
+				<strong><code>kiff_app_signin</code></strong> és <strong><code>kiff_app_signin_held</code></strong> — csak akkor használjuk őket, amikor a tafs alkalmazás a böngészőn keresztül jelentkezteti be Önt: az adott bejelentkezési kérés azonosítóját és idejét tartalmazzák, aláírva, és csak az alkalmazás bejelentkezési oldalára kerülnek az <code>app.kiff.dev</code> címen. 10 percig érvényesek; az első törlődik, amikor a kérés választ kap.
 			</li>
 		</ul>
 		<p>

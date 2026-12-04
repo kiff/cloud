@@ -332,7 +332,7 @@ templ privacyCookiesCA() {
 	<section id="cookies">
 		<h2>10. Cookies</h2>
 		<p>
-			Establim quatre cookies, totes estrictament necessàries, pròpies, enviades només per HTTPS i il·legibles per als scripts de la pàgina. Segons les normes ePrivacy de la UE no requereixen consentiment; les enumerem perquè sapigueu que existeixen. La <a href="/cookies">política de cookies</a> (en anglès) en dona els detalls.
+			Establim sis cookies, totes estrictament necessàries, pròpies, enviades només per HTTPS i il·legibles per als scripts de la pàgina. Segons les normes ePrivacy de la UE no requereixen consentiment; les enumerem perquè sapigueu que existeixen. La <a href="/cookies">política de cookies</a> (en anglès) en dona els detalls.
 		</p>
 		<ul>
 			<li>
@@ -346,6 +346,9 @@ templ privacyCookiesCA() {
 			</li>
 			<li>
 				<strong><code>kiff_cb_attempts</code></strong> — compta quantes vegades s'ha tornat a carregar la pàgina d'inici de sessió, de manera que s'aturi un inici de sessió que fa bucle. S'envia només a aquella pàgina. Dura 5 minuts, i s'esborra quan comença o té èxit un inici de sessió.
+			</li>
+			<li>
+				<strong><code>kiff_app_signin</code></strong> i <strong><code>kiff_app_signin_held</code></strong> — només s'utilitzen quan l'app tafs us inicia la sessió a través del navegador: porten l'identificador i l'hora d'aquella sol·licitud d'inici de sessió, signats, i només s'envien a la pàgina d'inici de sessió de l'app a <code>app.kiff.dev</code>. Duren 10 minuts; la primera s'elimina quan es respon la sol·licitud.
 			</li>
 		</ul>
 		<p>

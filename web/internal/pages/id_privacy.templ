@@ -332,7 +332,7 @@ templ privacyCookiesID() {
 	<section id="cookies">
 		<h2>10. Cookie</h2>
 		<p>
-			Kami menetapkan empat cookie, semuanya sangat diperlukan, pihak pertama, dikirim hanya melalui HTTPS, dan tidak dapat dibaca oleh skrip di halaman. Berdasarkan aturan ePrivacy UE, cookie itu tidak memerlukan persetujuan; kami mendaftarnya agar Anda tahu keberadaannya. <a href="/cookies">Kebijakan cookie</a> (dalam bahasa Inggris) memuat rinciannya.
+			Kami menetapkan enam cookie, semuanya sangat diperlukan, pihak pertama, dikirim hanya melalui HTTPS, dan tidak dapat dibaca oleh skrip di halaman. Berdasarkan aturan ePrivacy UE, cookie itu tidak memerlukan persetujuan; kami mendaftarnya agar Anda tahu keberadaannya. <a href="/cookies">Kebijakan cookie</a> (dalam bahasa Inggris) memuat rinciannya.
 		</p>
 		<ul>
 			<li>
@@ -346,6 +346,9 @@ templ privacyCookiesID() {
 			</li>
 			<li>
 				<strong><code>kiff_cb_attempts</code></strong> — menghitung berapa kali halaman login dimuat ulang, agar login yang berputar dihentikan. Dikirim hanya ke halaman itu. Berlaku 5 menit, dan dihapus saat login dimulai atau berhasil.
+			</li>
+			<li>
+				<strong><code>kiff_app_signin</code></strong> dan <strong><code>kiff_app_signin_held</code></strong> — hanya dipakai saat aplikasi tafs memasukkan Anda melalui browser: keduanya membawa ID dan waktu permintaan masuk itu, bertanda tangan, dan hanya dikirim ke halaman masuk aplikasi di <code>app.kiff.dev</code>. Berlaku 10 menit; yang pertama dihapus saat permintaan dijawab.
 			</li>
 		</ul>
 		<p>

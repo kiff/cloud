@@ -332,7 +332,7 @@ templ privacyCookiesTR() {
 	<section id="cookies">
 		<h2>10. Çerezler</h2>
 		<p>
-			Dört çerez ayarlarız; hepsi kesinlikle gereklidir, birinci taraflıdır, yalnızca HTTPS üzerinden gönderilir ve sayfadaki betikler tarafından okunamaz. AB ePrivacy kurallarına göre rıza gerektirmezler; var olduklarını bilmeniz için listeleriz. Ayrıntılar <a href="/cookies">çerez politikasındadır</a> (İngilizce).
+			Altı çerez ayarlarız; hepsi kesinlikle gereklidir, birinci taraflıdır, yalnızca HTTPS üzerinden gönderilir ve sayfadaki betikler tarafından okunamaz. AB ePrivacy kurallarına göre rıza gerektirmezler; var olduklarını bilmeniz için listeleriz. Ayrıntılar <a href="/cookies">çerez politikasındadır</a> (İngilizce).
 		</p>
 		<ul>
 			<li>
@@ -346,6 +346,9 @@ templ privacyCookiesTR() {
 			</li>
 			<li>
 				<strong><code>kiff_cb_attempts</code></strong> — giriş sayfasının kaç kez yeniden yüklendiğini sayar; böylece döngüye giren bir giriş durdurulur. Yalnızca o sayfaya gönderilir. 5 dakika sürer ve bir giriş başladığında veya başarılı olduğunda temizlenir.
+			</li>
+			<li>
+				<strong><code>kiff_app_signin</code></strong> ve <strong><code>kiff_app_signin_held</code></strong> — yalnızca tafs uygulaması tarayıcınız üzerinden oturumunuzu açtığında kullanılır: o oturum açma isteğinin kimliğini ve saatini imzalı olarak taşır ve yalnızca <code>app.kiff.dev</code> üzerindeki uygulama oturum açma sayfasına gönderilir. 10 dakika sürer; ilki istek yanıtlandığında silinir.
 			</li>
 		</ul>
 		<p>

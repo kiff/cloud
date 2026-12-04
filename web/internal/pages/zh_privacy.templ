@@ -332,7 +332,7 @@ templ privacyCookiesZH() {
 	<section id="cookies">
 		<h2>10. Cookie</h2>
 		<p>
-			我們設定四個 cookie，全都是絕對必要的、第一方的、僅透過 HTTPS 送出，且頁面上的指令碼無法讀取。依歐盟 ePrivacy 規則，它們不需要同意；我們列出它們讓您知道它們的存在。<a href="/cookies">Cookie 政策</a> （英文）有詳細說明。
+			我們設定六個 cookie，全都是絕對必要的、第一方的、僅透過 HTTPS 送出，且頁面上的指令碼無法讀取。依歐盟 ePrivacy 規則，它們不需要同意；我們列出它們讓您知道它們的存在。<a href="/cookies">Cookie 政策</a> （英文）有詳細說明。
 		</p>
 		<ul>
 			<li>
@@ -346,6 +346,9 @@ templ privacyCookiesZH() {
 			</li>
 			<li>
 				<strong><code>kiff_cb_attempts</code></strong> — 計算登入頁重新載入的次數，以停止循環的登入。只送到該頁。持續 5 分鐘，並在登入開始或成功時清除。
+			</li>
+			<li>
+				<strong><code>kiff_app_signin</code></strong> 與 <strong><code>kiff_app_signin_held</code></strong> — 僅在 tafs 應用程式透過您的瀏覽器為您登入時使用：它們帶有該登入請求的 ID 與時間，經過簽章，且只會傳送到 <code>app.kiff.dev</code> 上的應用程式登入頁面。它們持續 10 分鐘；請求得到回覆時，第一個會被刪除。
 			</li>
 		</ul>
 		<p>

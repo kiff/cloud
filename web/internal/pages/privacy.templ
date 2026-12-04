@@ -635,7 +635,7 @@ templ privacyCookies() {
 	<section id="cookies">
 		<h2>10. Cookies</h2>
 		<p>
-			We set four cookies, all strictly necessary, first-party,
+			We set six cookies, all strictly necessary, first-party,
 			sent only over HTTPS and unreadable by scripts on the page.
 			Under EU ePrivacy rules they do not require consent; we
 			list them so you know they exist. The
@@ -663,6 +663,9 @@ templ privacyCookies() {
 				often the sign-in page has reloaded, so a sign-in that
 				loops is stopped. Sent only to that page. It lasts 5
 				minutes, and is cleared when a sign-in starts or succeeds.
+			</li>
+			<li>
+				<strong><code>kiff_app_signin</code></strong> and <strong><code>kiff_app_signin_held</code></strong> — used only when the tafs app signs you in through your browser: they hold that sign-in request's id and the time, signed, and are sent only to the app sign-in page on <code>app.kiff.dev</code>. They last 10 minutes; the first is deleted when the request is answered.
 			</li>
 		</ul>
 		<p>

@@ -92,11 +92,21 @@ templ cookiesOursNL() {
 						<td>Telt hoe vaak de inlogpagina opnieuw is geladen, zodat een login die in een lus raakt wordt gestopt. Wordt alleen naar die pagina gestuurd</td>
 						<td>5 minuten, en gewist wanneer een login begint of slaagt</td>
 					</tr>
+					<tr id="kiff-app-signin">
+						<td><code>kiff_app_signin</code></td>
+						<td>Alleen gebruikt wanneer de tafs-app je via je browser inlogt. Bevat het id van dat inlogverzoek en het tijdstip waarop het formulier werd getoond. Ondertekend. Alleen naar de inlogpagina van de app gestuurd</td>
+						<td>10 minuten, en verwijderd zodra het verzoek beantwoord is</td>
+					</tr>
+					<tr id="kiff-app-signin-held">
+						<td><code>kiff_app_signin_held</code></td>
+						<td>Markeert de browser die de inlogpagina van de app voor een verzoek opende, zodat alleen die browser het verzoek na een fout kan afsluiten. Bevat het id van het verzoek en het tijdstip. Ondertekend. Alleen naar de inlogpagina van de app gestuurd</td>
+						<td>10 minuten</td>
+					</tr>
 				</tbody>
 			</table>
 		</div>
 		<p>
-			Alle vier zijn first-party cookies, worden alleen via HTTPS verstuurd en zijn niet leesbaar voor scripts op de pagina. <code>__Host-kiff_session</code>, <code>kiff_flash</code> en <code>kiff_cb_attempts</code> worden alleen geplaatst voor <code>app.kiff.dev</code>, en geen andere host ontvangt ze. Alleen <code>kiff_signed_in</code> wordt geplaatst voor <code>.kiff.dev</code>, zodat ook <code>kiff.dev</code> hem ontvangt. Een <code>kiff_session</code>-cookie die een eerdere versie van de site voor <code>.kiff.dev</code> plaatste, wordt niet meer gelezen en wordt verwijderd zodra je browser hem de volgende keer meestuurt.
+			Alle zes zijn first-party cookies, worden alleen via HTTPS verstuurd en zijn niet leesbaar voor scripts op de pagina. <code>__Host-kiff_session</code>, <code>kiff_flash</code>, <code>kiff_cb_attempts</code>, <code>kiff_app_signin</code> en <code>kiff_app_signin_held</code> worden alleen geplaatst voor <code>app.kiff.dev</code>, en geen andere host ontvangt ze. Alleen <code>kiff_signed_in</code> wordt geplaatst voor <code>.kiff.dev</code>, zodat ook <code>kiff.dev</code> hem ontvangt. Een <code>kiff_session</code>-cookie die een eerdere versie van de site voor <code>.kiff.dev</code> plaatste, wordt niet meer gelezen en wordt verwijderd zodra je browser hem de volgende keer meestuurt.
 		</p>
 	</section>
 }

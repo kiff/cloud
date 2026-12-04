@@ -332,7 +332,7 @@ templ privacyCookiesSQ() {
 	<section id="cookies">
 		<h2>10. Cookie-t</h2>
 		<p>
-			Vendosim katër cookie, të gjitha rreptësisht të domosdoshme, të palës së parë, të dërguara vetëm përmes HTTPS dhe të palexueshme nga skriptet në faqe. Sipas rregullave të ePrivacy të BE-së nuk kërkojnë pëlqim; i listojmë që të dini se ekzistojnë. <a href="/cookies">Politika e cookie-ve</a> (në anglisht) ka detajet.
+			Vendosim gjashtë cookie, të gjitha rreptësisht të domosdoshme, të palës së parë, të dërguara vetëm përmes HTTPS dhe të palexueshme nga skriptet në faqe. Sipas rregullave të ePrivacy të BE-së nuk kërkojnë pëlqim; i listojmë që të dini se ekzistojnë. <a href="/cookies">Politika e cookie-ve</a> (në anglisht) ka detajet.
 		</p>
 		<ul>
 			<li>
@@ -346,6 +346,9 @@ templ privacyCookiesSQ() {
 			</li>
 			<li>
 				<strong><code>kiff_cb_attempts</code></strong> — numëron sa herë është ringarkuar faqja e hyrjes, që një hyrje që bën rrotull të ndalohet. Dërgohet vetëm te ajo faqe. Zgjat 5 minuta dhe pastrohet kur një hyrje fillon ose ia del.
+			</li>
+			<li>
+				<strong><code>kiff_app_signin</code></strong> dhe <strong><code>kiff_app_signin_held</code></strong> — përdoren vetëm kur aplikacioni tafs ju fut përmes shfletuesit: mbajnë id-në dhe orën e asaj kërkese hyrjeje, të nënshkruara, dhe dërgohen vetëm te faqja e hyrjes së aplikacionit në <code>app.kiff.dev</code>. Zgjasin 10 minuta; i pari fshihet kur kërkesa merr përgjigje.
 			</li>
 		</ul>
 		<p>

@@ -645,7 +645,7 @@ templ privacyCookiesPL() {
 	<section id="cookies">
 		<h2>10. Pliki cookie</h2>
 		<p>
-			Ustawiamy cztery pliki cookie; wszystkie są niezbędne,
+			Ustawiamy sześć plików cookie; wszystkie są niezbędne,
 			własne, wysyłane tylko przez HTTPS i nieczytelne dla
 			skryptów na stronie. Według unijnych przepisów
 			o e-prywatności nie wymagają zgody; wymieniamy je, aby było
@@ -677,6 +677,9 @@ templ privacyCookiesPL() {
 				zatrzymać logowanie, które wpadło w pętlę. Wysyłany
 				tylko do tej strony. Pozostaje 5 minut i jest usuwany,
 				gdy logowanie się zaczyna lub udaje.
+			</li>
+			<li>
+				<strong><code>kiff_app_signin</code></strong> i <strong><code>kiff_app_signin_held</code></strong> — używane tylko wtedy, gdy aplikacja tafs loguje Cię przez przeglądarkę: zawierają identyfikator i czas tego żądania logowania, podpisane, i są wysyłane tylko do strony logowania aplikacji na <code>app.kiff.dev</code>. Pozostają 10 minut; pierwszy jest usuwany, gdy żądanie otrzyma odpowiedź.
 			</li>
 		</ul>
 		<p>

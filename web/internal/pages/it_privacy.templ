@@ -635,7 +635,7 @@ templ privacyCookiesIT() {
 	<section id="cookies">
 		<h2>10. Cookie</h2>
 		<p>
-			Impostiamo quattro cookie, tutti strettamente necessari, di
+			Impostiamo sei cookie, tutti strettamente necessari, di
 			prima parte, inviati solo tramite HTTPS e non leggibili
 			dagli script della pagina. Secondo le norme ePrivacy dell'UE
 			non richiedono consenso; li elenchiamo perché tu sappia che
@@ -666,6 +666,9 @@ templ privacyCookiesIT() {
 				un accesso che gira a vuoto viene fermato. Viene inviato
 				solo a quella pagina. Dura 5 minuti, e viene cancellato
 				quando un accesso inizia o riesce.
+			</li>
+			<li>
+				<strong><code>kiff_app_signin</code></strong> e <strong><code>kiff_app_signin_held</code></strong> — usati solo quando l'app tafs ti fa accedere tramite il browser: contengono l'id e l'ora di quella richiesta di accesso, firmati, e sono inviati solo alla pagina di accesso dell'app su <code>app.kiff.dev</code>. Durano 10 minuti; il primo viene eliminato quando la richiesta riceve risposta.
 			</li>
 		</ul>
 		<p>

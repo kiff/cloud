@@ -92,11 +92,21 @@ templ cookiesOursES() {
 						<td>Cuenta cuántas veces se ha recargado la página de inicio de sesión, para detener un inicio de sesión que entra en bucle. Se envía solo a esa página</td>
 						<td>5 minutos, y se borra cuando un inicio de sesión empieza o se completa</td>
 					</tr>
+					<tr id="kiff-app-signin">
+						<td><code>kiff_app_signin</code></td>
+						<td>Solo se usa cuando la app tafs inicia tu sesión a través del navegador. Lleva el identificador de esa solicitud de inicio de sesión y la hora en que se mostró el formulario. Está firmada. Solo se envía a la página de inicio de sesión de la app</td>
+						<td>10 minutos, y se borra cuando se responde la solicitud</td>
+					</tr>
+					<tr id="kiff-app-signin-held">
+						<td><code>kiff_app_signin_held</code></td>
+						<td>Marca el navegador que abrió la página de inicio de sesión de la app para una solicitud, para que solo ese navegador pueda cerrarla tras un fallo. Lleva el identificador de la solicitud y la hora. Está firmada. Solo se envía a la página de inicio de sesión de la app</td>
+						<td>10 minutos</td>
+					</tr>
 				</tbody>
 			</table>
 		</div>
 		<p>
-			Las cuatro son propias, se envían solo por HTTPS y los scripts de la página no pueden leerlas. <code>__Host-kiff_session</code>, <code>kiff_flash</code> y <code>kiff_cb_attempts</code> se instalan solo para <code>app.kiff.dev</code>, y ningún otro host las recibe. Solo <code>kiff_signed_in</code> se instala para <code>.kiff.dev</code>, así que <code>kiff.dev</code> también la recibe. Una cookie <code>kiff_session</code> que una versión anterior del sitio instaló para <code>.kiff.dev</code> ya no se lee, y se borra la próxima vez que tu navegador la envíe.
+			Las seis son propias, se envían solo por HTTPS y los scripts de la página no pueden leerlas. <code>__Host-kiff_session</code>, <code>kiff_flash</code>, <code>kiff_cb_attempts</code>, <code>kiff_app_signin</code> y <code>kiff_app_signin_held</code> se instalan solo para <code>app.kiff.dev</code>, y ningún otro host las recibe. Solo <code>kiff_signed_in</code> se instala para <code>.kiff.dev</code>, así que <code>kiff.dev</code> también la recibe. Una cookie <code>kiff_session</code> que una versión anterior del sitio instaló para <code>.kiff.dev</code> ya no se lee, y se borra la próxima vez que tu navegador la envíe.
 		</p>
 	</section>
 }

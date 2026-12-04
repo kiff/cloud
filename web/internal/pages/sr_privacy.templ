@@ -332,7 +332,7 @@ templ privacyCookiesSR() {
 	<section id="cookies">
 		<h2>10. Kolačići</h2>
 		<p>
-			Postavljamo četiri kolačića, svi su strogo neophodni, od prve strane, šalju se samo preko HTTPS-a i skripte na stranici ih ne mogu čitati. Prema EU pravilima o e-privatnosti ne zahtevaju pristanak; navodimo ih da biste znali da postoje. <a href="/cookies">Politika kolačića</a> (na engleskom) ima pojedinosti.
+			Postavljamo šest kolačića, svi su strogo neophodni, od prve strane, šalju se samo preko HTTPS-a i skripte na stranici ih ne mogu čitati. Prema EU pravilima o e-privatnosti ne zahtevaju pristanak; navodimo ih da biste znali da postoje. <a href="/cookies">Politika kolačića</a> (na engleskom) ima pojedinosti.
 		</p>
 		<ul>
 			<li>
@@ -346,6 +346,9 @@ templ privacyCookiesSR() {
 			</li>
 			<li>
 				<strong><code>kiff_cb_attempts</code></strong> — broji koliko puta se stranica za prijavu ponovo učitala, kako bi se zaustavila prijava koja se vrti u krug. Šalje se samo toj stranici. Traje 5 minuta i briše se kada prijava počne ili uspe.
+			</li>
+			<li>
+				<strong><code>kiff_app_signin</code></strong> i <strong><code>kiff_app_signin_held</code></strong> — koriste se samo kada vas aplikacija tafs prijavljuje preko pregledača: nose id i vreme tog zahteva za prijavu, potpisane, i šalju se samo na stranicu za prijavu aplikacije na <code>app.kiff.dev</code>. Traju 10 minuta; prvi se briše kada se na zahtev odgovori.
 			</li>
 		</ul>
 		<p>

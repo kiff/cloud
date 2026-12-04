@@ -561,7 +561,7 @@ templ privacyCookiesJA() {
 	<section id="cookies">
 		<h2>10. Cookie</h2>
 		<p>
-			私たちは四つのCookieを設定します。いずれも厳密に必要なファースト
+			私たちは六つのCookieを設定します。いずれも厳密に必要なファースト
 			パーティのCookieで、HTTPSでのみ送信され、ページ上のスクリプトからは
 			読み取れません。EUのeプライバシー規則のもとでは同意は不要ですが、
 			存在を知っていただくために記載しています。詳細は
@@ -589,6 +589,9 @@ templ privacyCookiesJA() {
 				再読み込みされた回数を数え、ループするサインインを止めます。
 				そのページにのみ送信されます。有効期間は5
 				分で、サインインが開始または成功したときに消去されます。
+			</li>
+			<li>
+				<strong><code>kiff_app_signin</code></strong>と<strong><code>kiff_app_signin_held</code></strong> — tafsアプリがブラウザ経由であなたをサインインさせるときにだけ使われます。そのサインイン要求のIDと時刻を署名付きで含み、<code>app.kiff.dev</code>のアプリ用サインインページにだけ送信されます。有効期間は10分で、最初のものは要求に応答した時点で削除されます。
 			</li>
 		</ul>
 		<p>

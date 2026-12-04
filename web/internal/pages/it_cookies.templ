@@ -90,11 +90,21 @@ templ cookiesOursIT() {
 						<td>Conta quante volte la pagina di accesso si è ricaricata, così un accesso che gira a vuoto viene fermato. Viene inviato solo a quella pagina</td>
 						<td>5 minuti, e cancellato quando un accesso inizia o riesce</td>
 					</tr>
+					<tr id="kiff-app-signin">
+						<td><code>kiff_app_signin</code></td>
+						<td>Usato solo quando l'app tafs ti fa accedere tramite il browser. Contiene l'id di quella richiesta di accesso e l'ora in cui è stato mostrato il modulo. È firmato. Inviato solo alla pagina di accesso dell'app</td>
+						<td>10 minuti, ed eliminato quando la richiesta riceve risposta</td>
+					</tr>
+					<tr id="kiff-app-signin-held">
+						<td><code>kiff_app_signin_held</code></td>
+						<td>Segna il browser che ha aperto la pagina di accesso dell'app per una richiesta, così solo quel browser può chiudere la richiesta dopo un errore. Contiene l'id della richiesta e l'ora. È firmato. Inviato solo alla pagina di accesso dell'app</td>
+						<td>10 minuti</td>
+					</tr>
 				</tbody>
 			</table>
 		</div>
 		<p>
-			Tutti e quattro sono di prima parte, inviati solo tramite HTTPS e non leggibili dagli script della pagina. <code>__Host-kiff_session</code>, <code>kiff_flash</code> e <code>kiff_cb_attempts</code> sono impostati solo per <code>app.kiff.dev</code>, e nessun altro host li riceve. Solo <code>kiff_signed_in</code> è impostato per <code>.kiff.dev</code>, quindi lo riceve anche <code>kiff.dev</code>. Un cookie <code>kiff_session</code> che una versione precedente del sito ha impostato per <code>.kiff.dev</code> non viene più letto, ed è eliminato la prossima volta che il tuo browser lo invia.
+			Tutti e sei sono di prima parte, inviati solo tramite HTTPS e non leggibili dagli script della pagina. <code>__Host-kiff_session</code>, <code>kiff_flash</code>, <code>kiff_cb_attempts</code>, <code>kiff_app_signin</code> e <code>kiff_app_signin_held</code> sono impostati solo per <code>app.kiff.dev</code>, e nessun altro host li riceve. Solo <code>kiff_signed_in</code> è impostato per <code>.kiff.dev</code>, quindi lo riceve anche <code>kiff.dev</code>. Un cookie <code>kiff_session</code> che una versione precedente del sito ha impostato per <code>.kiff.dev</code> non viene più letto, ed è eliminato la prossima volta che il tuo browser lo invia.
 		</p>
 	</section>
 }

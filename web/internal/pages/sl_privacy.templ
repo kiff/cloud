@@ -608,7 +608,7 @@ templ privacyCookiesSL() {
 	<section id="cookies">
 		<h2>10. Piškotki</h2>
 		<p>
-			Nastavljamo štiri piškotke, vse nujno potrebne, lastne,
+			Nastavljamo šest piškotkov, vse nujno potrebne, lastne,
 			poslane samo prek HTTPS in neberljive za skripte na strani.
 			Po pravilih EU o e-zasebnosti ne zahtevajo privolitve;
 			navajamo jih, da veste zanje. Podrobnosti vsebuje
@@ -638,6 +638,9 @@ templ privacyCookiesSL() {
 				prijava, ki se zacikla, ustavi. Pošlje se samo tej strani.
 				Traja 5
 				minut in se izbriše, ko se prijava začne ali uspe.
+			</li>
+			<li>
+				<strong><code>kiff_app_signin</code></strong> in <strong><code>kiff_app_signin_held</code></strong> — uporabljata se le, ko vas aplikacija tafs prijavi prek brskalnika: nosita ID in čas te zahteve za prijavo, podpisana, in se pošiljata le na stran za prijavo aplikacije na <code>app.kiff.dev</code>. Trajata 10 minut; prvi se izbriše, ko je na zahtevo odgovorjeno.
 			</li>
 		</ul>
 		<p>

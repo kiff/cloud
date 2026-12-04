@@ -642,7 +642,7 @@ templ privacyCookiesES() {
 	<section id="cookies">
 		<h2>10. Cookies</h2>
 		<p>
-			Instalamos cuatro cookies, todas estrictamente necesarias,
+			Instalamos seis cookies, todas estrictamente necesarias,
 			propias, que se envían solo por HTTPS y que los scripts de
 			la página no pueden leer. Conforme a las normas de
 			privacidad electrónica (ePrivacy) de la UE no requieren
@@ -675,6 +675,9 @@ templ privacyCookiesES() {
 				sesión, para detener un inicio de sesión que entra en
 				bucle. Se envía solo a esa página. Dura 5 minutos, y se
 				borra cuando un inicio de sesión empieza o se completa.
+			</li>
+			<li>
+				<strong><code>kiff_app_signin</code></strong> y <strong><code>kiff_app_signin_held</code></strong>: solo se usan cuando la app tafs inicia tu sesión a través del navegador: llevan el identificador y la hora de esa solicitud de inicio de sesión, firmados, y solo se envían a la página de inicio de sesión de la app en <code>app.kiff.dev</code>. Duran 10 minutos; la primera se borra cuando se responde la solicitud.
 			</li>
 		</ul>
 		<p>

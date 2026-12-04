@@ -332,7 +332,7 @@ templ privacyCookiesVI() {
 	<section id="cookies">
 		<h2>10. Cookie</h2>
 		<p>
-			Chúng tôi đặt bốn cookie, tất cả đều hoàn toàn cần thiết, của bên thứ nhất, chỉ gửi qua HTTPS và các tập lệnh trên trang không đọc được. Theo quy định ePrivacy của EU, chúng không cần sự đồng ý; chúng tôi liệt kê để bạn biết chúng tồn tại. <a href="/cookies">Chính sách cookie</a> (bằng tiếng Anh) có chi tiết.
+			Chúng tôi đặt sáu cookie, tất cả đều hoàn toàn cần thiết, của bên thứ nhất, chỉ gửi qua HTTPS và các tập lệnh trên trang không đọc được. Theo quy định ePrivacy của EU, chúng không cần sự đồng ý; chúng tôi liệt kê để bạn biết chúng tồn tại. <a href="/cookies">Chính sách cookie</a> (bằng tiếng Anh) có chi tiết.
 		</p>
 		<ul>
 			<li>
@@ -346,6 +346,9 @@ templ privacyCookiesVI() {
 			</li>
 			<li>
 				<strong><code>kiff_cb_attempts</code></strong> — đếm số lần trang đăng nhập đã tải lại, để một lần đăng nhập bị lặp sẽ bị dừng. Chỉ gửi đến trang đó. Kéo dài 5 phút, và bị xóa khi một lần đăng nhập bắt đầu hoặc thành công.
+			</li>
+			<li>
+				<strong><code>kiff_app_signin</code></strong> và <strong><code>kiff_app_signin_held</code></strong> — chỉ được dùng khi ứng dụng tafs đăng nhập cho bạn qua trình duyệt: chúng chứa mã và thời điểm của yêu cầu đăng nhập đó, có chữ ký, và chỉ được gửi tới trang đăng nhập của ứng dụng trên <code>app.kiff.dev</code>. Kéo dài 10 phút; cookie đầu tiên bị xóa khi yêu cầu được trả lời.
 			</li>
 		</ul>
 		<p>

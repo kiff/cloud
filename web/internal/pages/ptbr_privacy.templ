@@ -643,7 +643,7 @@ templ privacyCookiesPTBR() {
 	<section id="cookies">
 		<h2>10. Cookies</h2>
 		<p>
-			Usamos quatro cookies, todos estritamente necessários,
+			Usamos seis cookies, todos estritamente necessários,
 			próprios, enviados apenas por HTTPS e ilegíveis para os
 			scripts da página. Pelas regras de privacidade
 			eletrônica (ePrivacy) da UE, eles não exigem consentimento;
@@ -675,6 +675,9 @@ templ privacyCookiesPTBR() {
 				loop seja interrompido. Enviado apenas para essa página. Dura 5
 				minutos, e é limpo quando um login começa ou
 				dá certo.
+			</li>
+			<li>
+				<strong><code>kiff_app_signin</code></strong> e <strong><code>kiff_app_signin_held</code></strong> — usados apenas quando o app tafs faz o seu login pelo navegador: contêm o ID e o horário desse pedido de login, assinados, e só são enviados à página de login do app em <code>app.kiff.dev</code>. Duram 10 minutos; o primeiro é excluído quando o pedido é respondido.
 			</li>
 		</ul>
 		<p>

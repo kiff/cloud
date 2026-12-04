@@ -609,7 +609,7 @@ templ privacyCookiesSK() {
 	<section id="cookies">
 		<h2>10. Cookies</h2>
 		<p>
-			Nastavujeme štyri cookies, všetky nevyhnutne potrebné,
+			Nastavujeme šesť cookies, všetky nevyhnutne potrebné,
 			vlastné, posielané iba cez HTTPS a nečitateľné pre skripty
 			na stránke. Podľa pravidiel EÚ pre ePrivacy nevyžadujú
 			súhlas; uvádzame ich, aby ste o nich vedeli. Podrobnosti
@@ -639,6 +639,9 @@ templ privacyCookiesSK() {
 				prihlásenie, ktoré sa zacyklí, zastavilo. Posiela sa iba
 				na túto stránku. Platí 5
 				minút a vymaže sa, keď prihlásenie začne alebo uspeje.
+			</li>
+			<li>
+				<strong><code>kiff_app_signin</code></strong> a <strong><code>kiff_app_signin_held</code></strong> — používajú sa len vtedy, keď vás aplikácia tafs prihlasuje cez prehliadač: nesú ID a čas tej žiadosti o prihlásenie, podpísané, a posielajú sa len na prihlasovaciu stránku aplikácie na <code>app.kiff.dev</code>. Platia 10 minút; prvé sa vymaže, keď sa na žiadosť odpovie.
 			</li>
 		</ul>
 		<p>

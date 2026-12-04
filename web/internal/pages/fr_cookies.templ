@@ -92,11 +92,21 @@ templ cookiesOursFR() {
 						<td>Compte combien de fois la page de connexion s'est rechargée, pour arrêter une connexion qui tourne en boucle. Envoyé uniquement à cette page</td>
 						<td>5 minutes, et effacé quand une connexion commence ou réussit</td>
 					</tr>
+					<tr id="kiff-app-signin">
+						<td><code>kiff_app_signin</code></td>
+						<td>Utilisé uniquement quand l'app tafs vous connecte via votre navigateur. Il contient l'identifiant de cette demande de connexion et l'heure à laquelle le formulaire a été affiché. Signé. Envoyé uniquement à la page de connexion de l'app</td>
+						<td>10 minutes, et supprimé quand la demande reçoit une réponse</td>
+					</tr>
+					<tr id="kiff-app-signin-held">
+						<td><code>kiff_app_signin_held</code></td>
+						<td>Marque le navigateur qui a ouvert la page de connexion de l'app pour une demande, pour que seul ce navigateur puisse clore la demande après un échec. Il contient l'identifiant de la demande et l'heure. Signé. Envoyé uniquement à la page de connexion de l'app</td>
+						<td>10 minutes</td>
+					</tr>
 				</tbody>
 			</table>
 		</div>
 		<p>
-			Les quatre sont des cookies internes, envoyés uniquement en HTTPS et illisibles par les scripts de la page. <code>__Host-kiff_session</code>, <code>kiff_flash</code> et <code>kiff_cb_attempts</code> sont déposés uniquement pour <code>app.kiff.dev</code>, et aucun autre hôte ne les reçoit. Seul <code>kiff_signed_in</code> est déposé pour <code>.kiff.dev</code> : <code>kiff.dev</code> le reçoit donc aussi. Un cookie <code>kiff_session</code> qu'une version antérieure du site a déposé pour <code>.kiff.dev</code> n'est plus lu, et il est supprimé la prochaine fois que votre navigateur l'envoie.
+			Les six sont des cookies internes, envoyés uniquement en HTTPS et illisibles par les scripts de la page. <code>__Host-kiff_session</code>, <code>kiff_flash</code>, <code>kiff_cb_attempts</code>, <code>kiff_app_signin</code> et <code>kiff_app_signin_held</code> sont déposés uniquement pour <code>app.kiff.dev</code>, et aucun autre hôte ne les reçoit. Seul <code>kiff_signed_in</code> est déposé pour <code>.kiff.dev</code> : <code>kiff.dev</code> le reçoit donc aussi. Un cookie <code>kiff_session</code> qu'une version antérieure du site a déposé pour <code>.kiff.dev</code> n'est plus lu, et il est supprimé la prochaine fois que votre navigateur l'envoie.
 		</p>
 	</section>
 }

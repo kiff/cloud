@@ -584,7 +584,7 @@ templ privacyCookiesKO() {
 	<section id="cookies">
 		<h2>10. 쿠키</h2>
 		<p>
-			당사는 쿠키 네 개를 설정합니다. 모두 꼭 필요한 퍼스트
+			당사는 쿠키 여섯 개를 설정합니다. 모두 꼭 필요한 퍼스트
 			파티 쿠키이며, HTTPS로만 전송되고 페이지의 스크립트가 읽을
 			수 없습니다. EU ePrivacy 규정상 이 쿠키에는 동의가 필요하지
 			않으며, 이용자가 그 존재를 알 수 있도록 나열합니다. 자세한
@@ -613,6 +613,9 @@ templ privacyCookiesKO() {
 				페이지가 얼마나 자주 새로 고쳐졌는지 세어, 반복되는 로그인을
 				멈춥니다. 그 페이지에만 전송됩니다. 5분간 유지되며, 로그인이
 				시작되거나 성공하면 지워집니다.
+			</li>
+			<li>
+				<strong><code>kiff_app_signin</code></strong> 및 <strong><code>kiff_app_signin_held</code></strong> — tafs 앱이 브라우저를 통해 이용자를 로그인시킬 때만 사용됩니다. 해당 로그인 요청의 ID와 시각을 서명된 상태로 담고 있으며, <code>app.kiff.dev</code>의 앱 로그인 페이지로만 전송됩니다. 10분 동안 유지되며, 첫 번째 쿠키는 요청에 응답하면 삭제됩니다.
 			</li>
 		</ul>
 		<p>

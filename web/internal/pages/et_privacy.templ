@@ -598,7 +598,7 @@ templ privacyCookiesET() {
 	<section id="cookies">
 		<h2>10. Küpsised</h2>
 		<p>
-			Määrame neli küpsist, mis kõik on rangelt vajalikud, esimese
+			Määrame kuus küpsist, mis kõik on rangelt vajalikud, esimese
 			osapoole küpsised, saadetakse ainult HTTPS-i kaudu ja lehe
 			skriptid ei saa neid lugeda. ELi e-privaatsuse reeglite
 			kohaselt ei nõua need nõusolekut; loetleme need, et teaksite
@@ -630,6 +630,9 @@ templ privacyCookiesET() {
 				sisselogimine peatada. Saadetakse ainult sellele lehele.
 				Kehtib 5 minutit ja kustutatakse, kui sisselogimine algab
 				või õnnestub.
+			</li>
+			<li>
+				<strong><code>kiff_app_signin</code></strong> ja <strong><code>kiff_app_signin_held</code></strong> — kasutatakse ainult siis, kui rakendus tafs logib teid sisse teie brauseri kaudu: need sisaldavad selle sisselogimistaotluse tunnust ja aega, allkirjastatult, ning saadetakse ainult rakenduse sisselogimislehele domeenil <code>app.kiff.dev</code>. Kehtivad 10 minutit; esimene kustutatakse, kui taotlusele on vastatud.
 			</li>
 		</ul>
 		<p>

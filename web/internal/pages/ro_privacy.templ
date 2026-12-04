@@ -637,7 +637,7 @@ templ privacyCookiesRO() {
 	<section id="cookies">
 		<h2>10. Cookie-uri</h2>
 		<p>
-			Setăm patru cookie-uri, toate strict necesare, proprii,
+			Setăm șase cookie-uri, toate strict necesare, proprii,
 			trimise numai prin HTTPS și care nu pot fi citite de
 			scripturile din pagină. Conform normelor UE privind
 			confidențialitatea comunicațiilor electronice, nu necesită
@@ -669,6 +669,9 @@ templ privacyCookiesRO() {
 				încât o autentificare care intră în buclă să fie oprită.
 				Trimis numai către acea pagină. Durează 5
 				minute și este șters când o autentificare începe sau reușește.
+			</li>
+			<li>
+				<strong><code>kiff_app_signin</code></strong> și <strong><code>kiff_app_signin_held</code></strong> — folosite numai când aplicația tafs vă autentifică prin browser: conțin ID-ul și ora acelei cereri de autentificare, semnate, și sunt trimise numai către pagina de autentificare a aplicației de pe <code>app.kiff.dev</code>. Durează 10 minute; primul este șters când cererea primește răspuns.
 			</li>
 		</ul>
 		<p>

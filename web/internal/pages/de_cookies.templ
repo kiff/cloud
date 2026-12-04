@@ -92,11 +92,21 @@ templ cookiesOursDE() {
 						<td>Zählt, wie oft die Anmeldeseite neu geladen wurde, damit eine Anmeldung, die sich im Kreis dreht, gestoppt wird. Wird nur an diese Seite gesendet</td>
 						<td>5 Minuten; gelöscht, wenn eine Anmeldung beginnt oder gelingt</td>
 					</tr>
+					<tr id="kiff-app-signin">
+						<td><code>kiff_app_signin</code></td>
+						<td>Nur genutzt, wenn die tafs-App dich über deinen Browser anmeldet. Es enthält die ID dieser Anmeldeanfrage und die Uhrzeit, zu der das Formular gezeigt wurde. Signiert. Wird nur an die App-Anmeldeseite gesendet</td>
+						<td>10 Minuten, und gelöscht, sobald die Anfrage beantwortet ist</td>
+					</tr>
+					<tr id="kiff-app-signin-held">
+						<td><code>kiff_app_signin_held</code></td>
+						<td>Markiert den Browser, der die App-Anmeldeseite für eine Anfrage geöffnet hat, sodass nur dieser Browser die Anfrage nach einem Fehler schließen kann. Es enthält die ID der Anfrage und die Uhrzeit. Signiert. Wird nur an die App-Anmeldeseite gesendet</td>
+						<td>10 Minuten</td>
+					</tr>
 				</tbody>
 			</table>
 		</div>
 		<p>
-			Alle vier sind Erstanbieter-Cookies, werden nur über HTTPS gesendet und sind für Skripte auf der Seite nicht lesbar. <code>__Host-kiff_session</code>, <code>kiff_flash</code> und <code>kiff_cb_attempts</code> werden nur für <code>app.kiff.dev</code> gesetzt, und kein anderer Host erhält sie. Nur <code>kiff_signed_in</code> wird für <code>.kiff.dev</code> gesetzt, sodass auch <code>kiff.dev</code> es erhält. Ein <code>kiff_session</code>-Cookie, das eine frühere Version der Website für <code>.kiff.dev</code> gesetzt hat, wird nicht mehr gelesen und gelöscht, sobald dein Browser es das nächste Mal sendet.
+			Alle sechs sind Erstanbieter-Cookies, werden nur über HTTPS gesendet und sind für Skripte auf der Seite nicht lesbar. <code>__Host-kiff_session</code>, <code>kiff_flash</code>, <code>kiff_cb_attempts</code>, <code>kiff_app_signin</code> und <code>kiff_app_signin_held</code> werden nur für <code>app.kiff.dev</code> gesetzt, und kein anderer Host erhält sie. Nur <code>kiff_signed_in</code> wird für <code>.kiff.dev</code> gesetzt, sodass auch <code>kiff.dev</code> es erhält. Ein <code>kiff_session</code>-Cookie, das eine frühere Version der Website für <code>.kiff.dev</code> gesetzt hat, wird nicht mehr gelesen und gelöscht, sobald dein Browser es das nächste Mal sendet.
 		</p>
 	</section>
 }

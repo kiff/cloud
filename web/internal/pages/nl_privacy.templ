@@ -638,7 +638,7 @@ templ privacyCookiesNL() {
 	<section id="cookies">
 		<h2>10. Cookies</h2>
 		<p>
-			We plaatsen vier cookies, alle vier strikt noodzakelijk,
+			We plaatsen zes cookies, alle zes strikt noodzakelijk,
 			first-party, alleen via HTTPS verstuurd en niet leesbaar
 			voor scripts op de pagina. Volgens de ePrivacy-regels van
 			de EU is er geen toestemming voor nodig; we noemen ze
@@ -669,6 +669,9 @@ templ privacyCookiesNL() {
 				login die in een lus raakt wordt gestopt. Wordt alleen
 				naar die pagina gestuurd. De cookie blijft 5 minuten
 				en wordt gewist wanneer een login begint of slaagt.
+			</li>
+			<li>
+				<strong><code>kiff_app_signin</code></strong> en <strong><code>kiff_app_signin_held</code></strong> — alleen gebruikt wanneer de tafs-app je via je browser inlogt: ze bevatten het id en het tijdstip van dat inlogverzoek, ondertekend, en worden alleen naar de inlogpagina van de app op <code>app.kiff.dev</code> gestuurd. Ze blijven 10 minuten; de eerste wordt verwijderd zodra het verzoek beantwoord is.
 			</li>
 		</ul>
 		<p>

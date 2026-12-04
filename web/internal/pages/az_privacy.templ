@@ -332,7 +332,7 @@ templ privacyCookiesAZ() {
 	<section id="cookies">
 		<h2>10. Kuki-lər</h2>
 		<p>
-			Dörd kuki təyin edirik, hamısı ciddi şəkildə zəruri, birinci tərəfə aid, yalnız HTTPS vasitəsilə göndərilir və səhifədəki skriptlər tərəfindən oxuna bilməz. Aİ ePrivacy qaydalarına əsasən razılıq tələb etmir; onların mövcud olduğunu bilməyiniz üçün siyahıya alırıq. <a href="/cookies">Kuki siyasəti</a> (ingiliscə) təfərrüatlara malikdir.
+			Altı kuki təyin edirik, hamısı ciddi şəkildə zəruri, birinci tərəfə aid, yalnız HTTPS vasitəsilə göndərilir və səhifədəki skriptlər tərəfindən oxuna bilməz. Aİ ePrivacy qaydalarına əsasən razılıq tələb etmir; onların mövcud olduğunu bilməyiniz üçün siyahıya alırıq. <a href="/cookies">Kuki siyasəti</a> (ingiliscə) təfərrüatlara malikdir.
 		</p>
 		<ul>
 			<li>
@@ -346,6 +346,9 @@ templ privacyCookiesAZ() {
 			</li>
 			<li>
 				<strong><code>kiff_cb_attempts</code></strong> — giriş səhifəsinin neçə dəfə yenidən yükləndiyini sayır, beləliklə dövr edən giriş dayandırılır. Yalnız həmin səhifəyə göndərilir. 5 dəqiqə davam edir və giriş başladıqda və ya uğurlu olduqda təmizlənir.
+			</li>
+			<li>
+				<strong><code>kiff_app_signin</code></strong> və <strong><code>kiff_app_signin_held</code></strong> — yalnız tafs tətbiqi sizi brauzeriniz vasitəsilə daxil etdikdə istifadə olunur: həmin giriş sorğusunun id-sini və vaxtını imzalanmış şəkildə saxlayır və yalnız <code>app.kiff.dev</code> üzərindəki tətbiq giriş səhifəsinə göndərilir. 10 dəqiqə davam edir; birincisi sorğu cavablandıqda silinir.
 			</li>
 		</ul>
 		<p>
