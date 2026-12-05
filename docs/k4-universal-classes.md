@@ -65,9 +65,11 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     noun, the money mark or an override);
   - recorded on the Card, and a new Card version drops it: that version opens the class like any other.
   A Card naming a money tool never pays by being signed before the switch.
-- Behind `KIFF_K4_UNIVERSAL` per account, as K4 itself was, read back from the running API before an account is switched.
-  Each entry is `tenant@<RFC 3339 switch time>`: the gateway classes the account's tools by this rule, and KIFF reads the
-  time for the carry-over. An entry with no time, or one that doesn't read, carries nothing over.
+- **On for every account**, as K4 itself is (the owner's yes, 5 Dec), with no list: the gateway classes every account's
+  tools by this rule. `KIFF_K4_UNIVERSAL` only gives accounts their switch time, each `tenant@<RFC 3339 switch time>`,
+  which KIFF reads for the carry-over. An account with no entry, or one whose time doesn't read, carries nothing over:
+  its Cards open their classes by name. An account made after the switch has no Card from before it, so it needs no
+  entry; an account that had live Cards gets its entry before this is deployed.
 
 **As built (Part 1):**
 - The gateway tells KIFF `kiff_class_by: "unknown"` beside the class only for a call that step 6 alone made `irreversible`.

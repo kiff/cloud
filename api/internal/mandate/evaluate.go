@@ -77,7 +77,7 @@ type Request struct {
 	// could be sent (the gateway's invoice refusal): KIFF draws and holds
 	// nothing, and closes a hold still open for this proposal.
 	RefusedBeforeSend string `json:",omitempty"`
-	// K4 says the account decides calls by their class (KIFF_K4_TENANTS);
+	// K4 says the call is decided by its class (every account's are);
 	// Class is the call's, as the gateway computed it, and ClassArgs the
 	// call's values for the arguments an opening can name.
 	K4        bool              `json:",omitempty"`
@@ -86,8 +86,8 @@ type Request struct {
 	// ClassBy is ClassByUnknown when the gateway says only the universal
 	// classes' "unknown is closed" made the call irreversible
 	// (kiff_class_by), and UniversalSince when the account went on them
-	// (KIFF_K4_UNIVERSAL); zero, the account isn't on them, or its switch
-	// has no time: nothing is carried over.
+	// (KIFF_K4_UNIVERSAL); zero, the account has no switch time: nothing is
+	// carried over.
 	ClassBy        string    `json:",omitempty"`
 	UniversalSince time.Time `json:",omitempty"`
 	Subject        string

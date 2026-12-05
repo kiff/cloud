@@ -90,24 +90,20 @@ func classFrom(ctx context.Context) callClass {
 	return c
 }
 
-// classInto sets K4 on req for an account K4 is on for: the call's class and
-// its argument values. A money or irreversible call there always asks its
-// owner, whatever the Card opens: a payment, a finalised document or a send
-// is approved on the phone, each time. An account off the list is decided
-// as before. A call the gateway sent no class for, on a K4 account, is a
-// write: never a read by default.
+// classInto sets K4 on req, for every account: the call's class and its
+// argument values. A money or irreversible call always asks its owner,
+// whatever the Card opens: a payment, a finalised document or a send is
+// approved on the phone, each time. A call the gateway sent no class for is
+// a write: never a read by default.
 func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *mandate.Request) {
-	if !h.k4[tenant] {
-		return
-	}
 	c := classFrom(ctx)
 	req.K4, req.Class, req.ClassArgs = true, c.class, c.args
 	if req.Class == "" {
 		req.Class = "write"
 	}
 	// The universal classes' carry-over (mandate.CarriedOver): only for an
-	// account on them with a switch time, and only what the gateway says
-	// "unknown is closed" alone made irreversible.
+	// account with a switch time, and only what the gateway says "unknown is
+	// closed" alone made irreversible.
 	if since, ok := h.k4Universal[tenant]; ok && c.by == mandate.ClassByUnknown {
 		req.ClassBy, req.UniversalSince = c.by, since
 	}

@@ -233,7 +233,7 @@ func WithMandatesDraftOpenings(on bool) MandatesOption {
 
 // WithMandatesDraftOpeningsTenants turns on filling a draft's openings for
 // the accounts named only (KIFF_DRAFT_OPENINGS, comma-separated; blank
-// entries name none), as KIFF_K4_TENANTS lists K4's.
+// entries name none).
 func WithMandatesDraftOpeningsTenants(ids ...string) MandatesOption {
 	return func(h *MandatesHandler) {
 		for _, id := range ids {

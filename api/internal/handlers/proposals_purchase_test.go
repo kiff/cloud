@@ -176,7 +176,7 @@ func TestACasesPayCarriesItsCasesOwnerApproval(t *testing.T) {
 // A purchase's card is money, but its case was the one decision: K4 doesn't
 // ask the owner a second time for it. Any other money call still asks.
 func TestAPurchasesCardIsNotAskedTwice(t *testing.T) {
-	h := &ProposalsHandler{k4: map[string]bool{"t1": true}}
+	h := &ProposalsHandler{}
 	money := withClass(context.Background(), callClass{class: "money"})
 	var plain mandate.Request
 	h.classInto(money, "t1", &plain)

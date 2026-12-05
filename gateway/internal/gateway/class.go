@@ -8,7 +8,6 @@ import (
 	"slices"
 	"strings"
 	"sync"
-	"sync/atomic"
 	"unicode"
 )
 
@@ -55,9 +54,9 @@ type ClassedTool struct {
 	// argument (stripe_api_write's PostInvoicesInvoiceVoid): it is classed
 	// too, and only raises, since the tool's own name says nothing of it.
 	Operation string
-	// Universal: the account is on the universal classes
-	// (KIFF_K4_UNIVERSAL, the universal classes contract): the generic money
-	// and access nouns raise, and a tool no rule classes is irreversible.
+	// Universal: the account is on the universal classes (every account
+	// is; the universal classes contract): the generic money and access
+	// nouns raise, and a tool no rule classes is irreversible.
 	Universal bool
 }
 
@@ -71,26 +70,10 @@ const ClassByUnknown = "unknown"
 // GatewayClassByParam), beside ClassParam. Absent for every other call.
 const ClassByParam = "kiff_class_by"
 
-// universalTenants are the accounts on the universal classes
-// (KIFF_K4_UNIVERSAL), set once at start.
-var universalTenants atomic.Pointer[map[string]bool]
-
-// SetUniversalTenants sets the accounts on the universal classes.
-func SetUniversalTenants(tenants map[string]bool) {
-	m := make(map[string]bool, len(tenants))
-	for k, v := range tenants {
-		if v {
-			m[k] = true
-		}
-	}
-	universalTenants.Store(&m)
-}
-
-// UniversalFor says whether an account is on the universal classes.
-func UniversalFor(tenant string) bool {
-	m := universalTenants.Load()
-	return m != nil && (*m)[tenant]
-}
+// UniversalFor says whether an account is on the universal classes: every
+// account is. Its switch time, which only says what an older Card carries
+// over, is KIFF's (apps/api, KIFF_K4_UNIVERSAL).
+func UniversalFor(string) bool { return true }
 
 // Classify is the tool's class: the worse of what the rules give and what a
 // reviewed table for its app says (classes/<app>.json). Neither can lower the
@@ -243,7 +226,7 @@ var (
 	irreversibleWords = []string{"_status", "finaliz", "finalis", "credit_note", "reminder", "membership", "_invite", "_share", "_void", "uncollectible", "_send", "_export", "_forward"}
 	moneyWords        = []string{"transfer", "payment", "payout", "refund", "charge", "card", "pay_", "_pay", "withdraw", "deposit", "money_request"}
 
-	// The universal classes (KIFF_K4_UNIVERSAL), generic and never per
+	// The universal classes (every account's), generic and never per
 	// vendor: nouns that only raise, show_ as one more read verb (a read
 	// still needs the read-only mark too), and the write verbs a name needs
 	// to stay a write rather than be unknown and closed.
