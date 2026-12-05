@@ -138,12 +138,14 @@ func newProposalRigWithRoles(t *testing.T, roles []string) *proposalRig {
 	}
 }
 
-// drivePost is a tiny helper for the JSON-body POST pattern.
+// drivePost is a tiny helper for the JSON-body POST pattern. A decide or a
+// trial is signed as the gateway signs it (signAsGateway).
 func drivePost(t *testing.T, mux http.Handler, path string, body any) *httptest.ResponseRecorder {
 	t.Helper()
 	raw, _ := json.Marshal(body)
 	req := httptest.NewRequest(http.MethodPost, path, strings.NewReader(string(raw)))
 	req.Header.Set("Content-Type", "application/json")
+	signAsGateway(req, raw)
 	rec := httptest.NewRecorder()
 	mux.ServeHTTP(rec, req)
 	return rec

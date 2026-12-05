@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"bytes"
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
@@ -8,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"log/slog"
 	"net/http"
 	"strconv"
@@ -24,6 +26,8 @@ import (
 	kiffoutcome "github.com/kiff/kiff/pkg/kiff/outcome"
 	kiffproposal "github.com/kiff/kiff/pkg/kiff/proposal"
 	kiffruntime "github.com/kiff/kiff/pkg/kiff/runtime"
+
+	"github.com/kiff/cloud/contract/gatewaysig"
 
 	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/alert"
@@ -174,8 +178,10 @@ type ProposalsHandler struct {
 	cardUnits  CardUnitAsks   // optional; the one ask per agent, action and unit (kiff/tafs#464 item 11)
 	events     *stream.Broker // optional; pushes live decision events to SSE subscribers
 	logger     *slog.Logger
-	now        func() time.Time
-	idemWindow time.Duration
+	// gatewayKeys verify the gateway's calls (gateway_signed.go).
+	gatewayKeys []gatewaysig.PublicKey
+	now         func() time.Time
+	idemWindow  time.Duration
 	// permits mints execution permits; nil refuses any request
 	// for one. permitTargets says which actions need one.
 	permits *permit.Issuer
@@ -818,8 +824,15 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 	// still gates the expensive evaluate().
 
 	var req proposalRequest
+	// The body as sent: a call in the gateway's domain is checked against
+	// the gateway's signature over these exact bytes (gatewaySigned).
+	var raw []byte
 	if r.Body != nil && r.ContentLength != 0 {
-		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		var err error
+		if raw, err = io.ReadAll(r.Body); err == nil {
+			err = json.NewDecoder(bytes.NewReader(raw)).Decode(&req)
+		}
+		if err != nil {
 			// Malformed body still counts as a proposal attempt
 			// against the tenant: it occupies the gate, it lands
 			// in the audit log via recordRejection, and it should
@@ -1001,6 +1014,18 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 	// unscoped card decision on such a tenant.
 	if answeredBy != "" {
 		ctx = withDecidingDomain(ctx, answeredBy)
+	}
+
+	// A call in the gateway's domain is the gateway's own, or refused
+	// (gateway_signed.go): before anything reads its parameters.
+	if spec.Domain == gatewayDomain && !h.gatewaySigned(r, gatewaysig.RouteDecide, raw) {
+		h.incCounter(ctx, id.Tenant, usage.CloudCounterProposalsSubmitted)
+		h.recordRejection(ctx, id, prop, outcomeInvalid, []string{reasonGatewayUnsigned})
+		resp := proposalResponse{ProposalID: prop.ID, Outcome: string(outcomeInvalid),
+			Reasons: []string{reasonGatewayUnsigned}, Message: gatewayUnsignedMessage}
+		h.applyMode(ctx, id.Tenant, mode, &resp)
+		writeJSON(w, http.StatusForbidden, resp)
+		return
 	}
 
 	// A trial's call (kiff/tafs#173): only the draft's agent names it, and

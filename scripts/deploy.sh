@@ -87,7 +87,8 @@ DB_SECRET_ARN="${DB_SECRET_ARN:-}"
 # KIFF's one secret: a JSON of named values (clerk_secret_key, session_secret, anchor_private_key,
 # web_demo_key, resend_api_key, stripe_webhook_secret, stripe_secret_key, clerk_webhook_secret,
 # gateway_keys, permit_key, permit_published, planque_event_secret, control_transport_secret, proof_state_tokens,
-# proof_github_token, google_play_service_account, signin_code_key), by its full ARN. Set: every value is read from it,
+# proof_github_token, google_play_service_account, signin_code_key, gateway_call_key,
+# gateway_call_verify), by its full ARN. Set: every value is read from it,
 # once: each field must be a non-empty string, a required name it lacks stops the deploy, and an
 # optional name it lacks is read from its own secret if that's still named, else off. Empty: each
 # value is read from its own secret below, as before. The database's own (DB_SECRET_ARN, RDS-managed
@@ -826,6 +827,17 @@ signin_code_key=""
 if [ -n "\$kiff_bundle" ]; then signin_code_key=\$(secret_value signin_code_key "" optional); fi
 pricing_business_intake_url="\$KIFF_PRICING_BUSINESS_INTAKE_URL"
 gateway_keys=\$(secret_value gateway_keys "\$GATEWAY_KEYS_SECRET" required)
+# The gateway's call key (KIFF_GATEWAY_SIGNING_KEY) and its public half for the API
+# (KIFF_GATEWAY_VERIFY_KEYS): only in the one secret, as gateway_call_key and gateway_call_verify
+# ("kiff-gateway new-call-key -id=<id>" prints both). The API decides a call in the gateway's
+# domain only as the gateway signed it, so without them no gateway call is decided: the deploy
+# stops here, before anything is changed.
+if [ -z "\$kiff_bundle" ]; then
+	echo "the gateway's call key is read from KIFF's one secret only; refusing to deploy" >&2
+	exit 6
+fi
+gateway_call_key=\$(secret_value gateway_call_key "" required)
+gateway_call_verify=\$(secret_value gateway_call_verify "" required)
 permit_key=""
 if [ -n "\$PERMIT_KEY_SECRET" ] || [ -n "\$kiff_bundle" ]; then permit_key=\$(secret_value permit_key "\$PERMIT_KEY_SECRET" optional); fi
 permit_published=""
@@ -914,6 +926,7 @@ KIFF_GOOGLE_SANDBOX_ANY=\${KIFF_GOOGLE_SANDBOX_ANY}
 KIFF_APP_SIGNIN=\${KIFF_APP_SIGNIN}
 KIFF_APP_SIGNIN_TENANTS=\${KIFF_APP_SIGNIN_TENANTS}
 KIFF_APP_BASE_URL=https://\${KIFF_APP_HOST}
+KIFF_GATEWAY_VERIFY_KEYS=\${gateway_call_verify}
 KIFF_PERMIT_SIGNING_KEY=\${permit_key}
 KIFF_PERMIT_PUBLISHED_KEYS=\${permit_published}
 KIFF_PURCHASE_RECEIPT_KEY=\${purchase_receipt_key}
@@ -1006,6 +1019,7 @@ umask 0177
 cat > /etc/kiff/gateway.env <<GATEWAY_ENV
 KIFF_DATABASE_URL=postgresql://kiff_gateway:\${gateway_db_password}@\${DB_HOST}:5432/\${DB_NAME}?\${db_tls}
 KIFF_GATEWAY_CREDENTIAL_KEYS=\${gateway_keys}
+KIFF_GATEWAY_SIGNING_KEY=\${gateway_call_key}
 KIFF_API_URL=http://127.0.0.1:9080
 KIFF_APP_BASE_URL=https://\${KIFF_APP_HOST}
 KIFF_LOG_FORMAT=\${KIFF_LOG_FORMAT}
