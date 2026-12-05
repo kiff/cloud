@@ -1,4 +1,4 @@
-# Dated documentation revisions (#1073)
+# Dated documentation revisions
 
 Each directory here is one revision of the public technical documentation
 and the security page. A revision is never edited: its manifest's SHA-256

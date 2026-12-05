@@ -1,5 +1,5 @@
 // Command archive-docs captures a dated revision of the public technical
-// documentation and the security page (#1073).
+// documentation and the security page.
 //
 // Build from a clean checkout of the deployed commit:
 //
