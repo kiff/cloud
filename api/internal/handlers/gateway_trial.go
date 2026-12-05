@@ -116,6 +116,11 @@ func (h *ProposalsHandler) gatewayTrial(w http.ResponseWriter, r *http.Request) 
 // KIFF could not decide; the gateway reports the call as not decided, and
 // sends nothing either way.
 func (h *ProposalsHandler) decideTrial(ctx context.Context, id auth.Identity, req gatewayTrialRequest) (any, int) {
+	// A trial is always the gateway's: tried only under the mark its verified
+	// signature sets, or refused, whatever path reached it.
+	if !gatewaySignedFrom(ctx) {
+		return map[string]any{"error": reasonGatewayUnsigned, "message": gatewayUnsignedMessage}, http.StatusForbidden
+	}
 	draftID := strings.TrimSpace(req.Draft)
 	if draftID != gatewayTrialLive && !strings.HasPrefix(draftID, "drf_") {
 		return map[string]string{"error": `draft is "live" or a draft id`}, http.StatusBadRequest
