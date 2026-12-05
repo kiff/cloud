@@ -6,6 +6,9 @@
 //	gateway new-key -id=<id>     print a new credential key entry, id:base64
 //	gateway new-call-key -id=<id> print a new call-signing key, and its public
 //	                             half for the API
+//	gateway check-call-key       check that KIFF_GATEWAY_SIGNING_KEY's public half
+//	                             is in KIFF_GATEWAY_VERIFY_KEYS (the deploy runs it
+//	                             before it installs anything); prints no key
 //	gateway rotate-credentials   re-encrypt every stored credential with the
 //	                             current (first) key
 //
@@ -148,6 +151,15 @@ func run(args []string) error {
 		}
 		fmt.Println("KIFF_GATEWAY_SIGNING_KEY=" + *id + ":" + base64.RawURLEncoding.EncodeToString(seed))
 		fmt.Println("KIFF_GATEWAY_VERIFY_KEYS=" + k.Public().String())
+		return nil
+	}
+	if len(args) > 0 && args[0] == "check-call-key" {
+		// Both halves come in through the environment, never argv.
+		kid, err := checkCallKey(os.Getenv("KIFF_GATEWAY_SIGNING_KEY"), os.Getenv("KIFF_GATEWAY_VERIFY_KEYS"), time.Now())
+		if err != nil {
+			return err
+		}
+		fmt.Println("the gateway's call key " + kid + " verifies with the API's keys")
 		return nil
 	}
 	keys, err := secret.ParseKeyring(os.Getenv("KIFF_GATEWAY_CREDENTIAL_KEYS"))
@@ -426,4 +438,25 @@ func purchaseTenants(list string) map[string]bool {
 		}
 	}
 	return t
+}
+
+// checkCallKey signs a call with the signing key and verifies it with the
+// API's keys, as the API will: a pair that doesn't match would deploy a
+// gateway whose every call the API refuses. It returns the key's id; no
+// error names a key's value.
+func checkCallKey(signing, verify string, now time.Time) (string, error) {
+	k, err := gatewaysig.ParseKey(signing)
+	if err != nil {
+		return "", fmt.Errorf("KIFF_GATEWAY_SIGNING_KEY: %w", err)
+	}
+	pubs, err := gatewaysig.ParsePublicKeys(verify)
+	if err != nil {
+		return "", fmt.Errorf("KIFF_GATEWAY_VERIFY_KEYS: %w", err)
+	}
+	body := []byte(`{"check":"call-key"}`)
+	const cred = "Bearer check-call-key"
+	if err := gatewaysig.Verify(k.Sign(gatewaysig.RouteDecide, cred, body, now), gatewaysig.RouteDecide, cred, body, pubs, now); err != nil {
+		return "", fmt.Errorf("the gateway's call key %s doesn't verify with KIFF_GATEWAY_VERIFY_KEYS: the API would refuse every gateway call", k.ID)
+	}
+	return k.ID, nil
 }
