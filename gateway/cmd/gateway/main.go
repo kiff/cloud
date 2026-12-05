@@ -30,6 +30,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"os"
 	"os/signal"
 	"runtime/debug"
@@ -320,13 +321,13 @@ func robots(w http.ResponseWriter, _ *http.Request) {
 	fmt.Fprint(w, "User-agent: *\nDisallow: /\n")
 }
 
-// originSet is a comma-separated list of origins (scheme://host[:port]) as a
-// lower-case set, each without a trailing slash; empty for "".
+// originSet is a comma-separated list of origins (scheme://host[:port]) as
+// the set OriginHeader compares (mcp.Origin); empty for "".
 func originSet(s string) map[string]bool {
 	out := map[string]bool{}
 	for _, h := range strings.Split(s, ",") {
-		if h = strings.TrimRight(strings.ToLower(strings.TrimSpace(h)), "/"); h != "" {
-			out[h] = true
+		if u, err := url.Parse(strings.TrimRight(strings.TrimSpace(h), "/")); err == nil && u.Host != "" {
+			out[mcp.Origin(u.Scheme, u.Host)] = true
 		}
 	}
 	return out

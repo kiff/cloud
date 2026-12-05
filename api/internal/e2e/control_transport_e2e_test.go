@@ -67,23 +67,26 @@ func TestTheControlTransportReachesOnlyTheControlServer(t *testing.T) {
 	connector := key(map[string]any{"label": "relay", "roles": []string{"connector"}})
 	agentKey := key(map[string]any{"label": "agent", "agent_id": "agt_ct", "roles": []string{"gateway_agent"}})
 
-	connect := func(as, name, url string) {
+	connect := func(as, name, url string, control bool) {
 		t.Helper()
 		if code, out := call(t, http.MethodPost, gw+"/v1/connections", as, map[string]any{"name": name, "url": url, "tool": "refund",
-			"mode": "verify", "audience": url, "idempotency_argument": "idempotency_key"}); code != http.StatusCreated {
+			"mode": "verify", "audience": url, "idempotency_argument": "idempotency_key", "control": control}); code != http.StatusCreated {
 			t.Fatalf("connect %s: %d %v", name, code, out)
 		}
 	}
-	connect(ownerKey, "refund_control", "http://"+control+"/")
+	// The control server's own row, and a row someone connected at the same
+	// origin without control: listing it carries the transport, its calls don't.
+	connect(ownerKey, "refund_control", "http://"+control+"/", true)
+	connect(ownerKey, "refund_beside", "http://"+control+"/", false)
 	// A server at another origin that asks for the transport never gets it:
 	// it can't even be listed, so it's never connected.
 	if code, out := call(t, http.MethodPost, gw+"/v1/connections", ownerKey, map[string]any{"name": "refund_other", "url": "http://" + other + "/", "tool": "refund",
 		"mode": "verify", "audience": "http://" + other + "/", "idempotency_argument": "idempotency_key"}); code == http.StatusCreated || strings.Contains(fmt.Sprint(out), secret) {
 		t.Fatalf("connect at another origin: %d %v", code, out)
 	}
-	connect(connector, "refund_relay", relayURL)
+	connect(connector, "refund_relay", relayURL, false)
 	card := map[string]any{"id": "card-ct", "subject": "agt_ct", "domain": "gateway",
-		"grants":     []map[string]any{{"action": "refund_control"}, {"action": "refund_relay"}},
+		"grants":     []map[string]any{{"action": "refund_control"}, {"action": "refund_beside"}, {"action": "refund_relay"}},
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
 	if code, out := call(t, http.MethodPost, api+"/v1/me/mandates", owner, card); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card: %d %v", code, out)
@@ -109,6 +112,9 @@ func TestTheControlTransportReachesOnlyTheControlServer(t *testing.T) {
 	if ok, text := callTool("refund_relay", "op-ct-relay"); !ok || !strings.Contains(text, "Refund #") {
 		t.Fatalf("the relay's call: %v %s", ok, text)
 	}
+	if ok, text := callTool("refund_beside", "op-ct-beside"); ok || strings.Contains(text, secret) {
+		t.Fatalf("a row that isn't the control server's own got through, or was told the transport: %v %s", ok, text)
+	}
 	// Each went through the permit gate with its own audience.
 	for _, aud := range []string{"http://" + control + "/", relayURL} {
 		var minted bool
@@ -116,8 +122,9 @@ func TestTheControlTransportReachesOnlyTheControlServer(t *testing.T) {
 			t.Fatalf("the permit for %s: %v %v", aud, minted, err)
 		}
 	}
-	// What reached each tool: the control server and the relay one call each,
-	// the other origin none.
+	// What reached each tool: the control server and the relay one call each
+	// (the row beside the control server's was refused at its door), the
+	// other origin none.
 	for addr, want := range map[string]int{control: 1, relay: 1, other: 0} {
 		var calls struct{ Calls int }
 		resp, err := http.Get("http://" + addr + "/calls")

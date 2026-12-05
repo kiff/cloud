@@ -184,8 +184,19 @@ const SealedReleaseHeader = "KIFF-Sealed-Release"
 // server shares with the gateway alone, as a relay's transport credential
 // does: a permit alone, taken from a decide, doesn't reach it. The gateway's
 // HTTP client puts it on requests to the origins its config names, and only
-// there (mcp.WithOriginHeader); it's never logged.
+// there (mcp.WithOriginHeader); a tool call goes with it only for a Control
+// row (forControl). It's never logged.
 const ControlTransportHeader = "KIFF-Control-Transport"
+
+// forControl withholds the control transport from t's call unless t is the
+// account's control server's own (a Control row): a row someone else connected
+// at that origin, decided on its own class, never carries it.
+func forControl(ctx context.Context, t Tool) context.Context {
+	if t.Control {
+		return ctx
+	}
+	return mcp.WithoutOriginHeader(ctx)
+}
 
 // needsPermit reports whether the tool runs only with an execution permit.
 func (t Tool) needsPermit() bool { return t.Mode == ModeVerify || t.Mode == ModeRelay }
@@ -1313,7 +1324,7 @@ func (a *agent) forward(ctx context.Context, t Tool, in invocation.Invocation, f
 	if len(d.SealedRelease) > 0 {
 		fctx = mcp.WithCallHeader(fctx, SealedReleaseHeader, base64.RawURLEncoding.EncodeToString(d.SealedRelease))
 	}
-	res, err := a.g.Forward.CallTool(fctx, t.UpstreamURL, credential, t.UpstreamTool, body)
+	res, err := a.g.Forward.CallTool(forControl(fctx, t), t.UpstreamURL, credential, t.UpstreamTool, body)
 	cancel()
 	// Whatever is logged from here carries no credential.
 	logged := err

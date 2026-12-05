@@ -1,6 +1,7 @@
 package mcp
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -35,10 +36,22 @@ func TestTheOriginHeaderGoesOnlyToItsOrigin(t *testing.T) {
 		}
 		resp.Body.Close()
 	}
-	want := map[string]string{"named/mcp": value, "named/away": value, "other/landed": "", "other/mcp": ""}
+	// A call withheld from it goes without it, to the named origin too.
+	req, _ := http.NewRequestWithContext(WithoutOriginHeader(context.Background()), http.MethodPost, named.URL+"/withheld", nil)
+	if resp, err := c.Do(req); err == nil {
+		resp.Body.Close()
+	}
+	want := map[string]string{"named/mcp": value, "named/away": value, "other/landed": "", "other/mcp": "", "named/withheld": ""}
 	for k, v := range want {
 		if seen[k] != v {
 			t.Errorf("%s got %q, want %q", k, seen[k], v)
+		}
+	}
+	// A default port is the same origin.
+	for in, out := range map[string]string{"HTTPS://Tafs.Example:443": "https://tafs.example", "http://a:80": "http://a", "https://a:8443": "https://a:8443", "http://a:443": "http://a:443"} {
+		scheme, host, _ := strings.Cut(in, "://")
+		if got := Origin(scheme, host); got != out {
+			t.Errorf("Origin(%s) = %s, want %s", in, got, out)
 		}
 	}
 	// No value or no origins: the client as it was.

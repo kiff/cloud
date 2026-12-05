@@ -109,7 +109,7 @@ func (g *Gateway) reconcileOperation(w http.ResponseWriter, r *http.Request) {
 	}
 	body, _ := json.Marshal(map[string]string{t.IdempotencyArg: in.Key})
 	ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
-	result, err := g.Forward.CallTool(ctx, t.UpstreamURL, credential, t.OutcomeLookupTool, body)
+	result, err := g.Forward.CallTool(forControl(ctx, t), t.UpstreamURL, credential, t.OutcomeLookupTool, body)
 	cancel()
 	if err != nil {
 		reply(http.StatusServiceUnavailable, "status lookup did not settle the outcome; budget remains charged")
