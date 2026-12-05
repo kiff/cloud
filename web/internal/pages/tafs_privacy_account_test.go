@@ -19,6 +19,7 @@ func TestTafsPrivacyNamesWhatABankConnectionKeeps(t *testing.T) {
 	}
 	s := strings.ReplaceAll(b.String(), "&#39;", "'")
 	for _, want := range []string{
+		"its name or email, and the id the provider gives it",
 		"for a bank, the organisation's name, its country and the last characters of its id",
 		"read from the provider when you sign in",
 		"so a sign-in started again finishes only with that same account",
