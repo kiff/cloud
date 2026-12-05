@@ -27,6 +27,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/kiff/cloud/web/internal/content/archive"
@@ -42,8 +43,9 @@ func main() {
 	commit := flag.String("commit", "", "the full git commit the pages are captured from (required)")
 	out := flag.String("out", "internal/content/archive/revisions", "where revisions are written")
 	static := flag.String("static", "internal/assets", "the directory /static is served from")
+	only := flag.String("pages", "", "the docs pages to capture, by slug, comma-separated; empty is every page (/security is always captured)")
 	flag.Parse()
-	if err := capture(*rev, *commit, *out, *static, now); err != nil {
+	if err := capture(*rev, *commit, *out, *static, *only, now); err != nil {
 		fmt.Fprintln(os.Stderr, "archive-docs:", err)
 		os.Exit(1)
 	}
@@ -54,7 +56,7 @@ type body struct {
 	html string
 }
 
-func capture(rev, commit, out, static string, now time.Time) error {
+func capture(rev, commit, out, static, only string, now time.Time) error {
 	if !archive.RevisionPattern.MatchString(rev) {
 		return fmt.Errorf("revision %q is not YYYY-MM-DD", rev)
 	}
@@ -71,7 +73,11 @@ func capture(rev, commit, out, static string, now time.Time) error {
 
 	var bodies []body
 	captured := map[string]bool{archive.SecuritySlug: true}
-	for _, p := range docs.Pages() {
+	chosen, err := choosePages(docs.Pages(), only)
+	if err != nil {
+		return err
+	}
+	for _, p := range chosen {
 		html, ok, err := docs.HTML(p.Slug)
 		if err != nil || !ok {
 			return fmt.Errorf("render docs %s: %v", p.Slug, err)
@@ -156,4 +162,41 @@ func capture(rev, commit, out, static string, now time.Time) error {
 	fmt.Printf("captured revision %s from %s: %d pages, %d images\n", rev, commit[:12], len(m.Pages), len(assets))
 	fmt.Printf("pin it in internal/content/archive/pinned.go:\n\t%q: %q,\n", rev, archive.Digest(raw))
 	return nil
+}
+
+// choosePages is the docs pages a revision captures: every page when only is
+// empty, else exactly the slugs it names, in the docs' order. A slug no page
+// has, or one named twice, is refused, so a revision never silently leaves out
+// a page it was meant to hold. A page left out stays linked to its live page.
+func choosePages(all []docs.Page, only string) ([]docs.Page, error) {
+	if strings.TrimSpace(only) == "" {
+		return all, nil
+	}
+	want := map[string]bool{}
+	for _, slug := range strings.Split(only, ",") {
+		slug = strings.TrimSpace(slug)
+		if slug == "" {
+			continue
+		}
+		if want[slug] {
+			return nil, fmt.Errorf("-pages names %s twice", slug)
+		}
+		want[slug] = true
+	}
+	var out []docs.Page
+	for _, p := range all {
+		if want[p.Slug] {
+			out = append(out, p)
+			delete(want, p.Slug)
+		}
+	}
+	if len(want) > 0 {
+		missing := make([]string, 0, len(want))
+		for slug := range want {
+			missing = append(missing, slug)
+		}
+		sort.Strings(missing)
+		return nil, fmt.Errorf("-pages names no docs page: %s", strings.Join(missing, ", "))
+	}
+	return out, nil
 }
