@@ -46,7 +46,7 @@ templ dpaHeadFR() {
 		<h1>Accord de traitement des données</h1>
 		<p class="legal-meta">
 			<strong>Version du modèle :</strong> v0.1.
-			<strong>Dernière mise à jour :</strong> 28 novembre 2026.
+			<strong>Dernière mise à jour :</strong> 5 décembre 2026.
 		</p>
 		<p class="legal-disclaimer">
 			Ceci est un <em>modèle</em> publié, pas un contrat signé.
@@ -135,8 +135,7 @@ templ dpaSubjectMatterFR() {
 			(a) la résiliation des Conditions d'utilisation
 			sous-jacentes, ou (b) la suppression de toutes les Données
 			d'audit conformément au § 16. Les dispositions qui, par
-			nature, survivent à la résiliation (audit, indemnisation,
-			droit applicable) y survivent.
+			nature, survivent à la résiliation (audit, droit applicable) y survivent.
 		</p>
 	</section>
 }
@@ -243,8 +242,7 @@ templ dpaInstructionsFR() {
 			Les instructions qui sortent de ce cadre exigent un accord
 			écrit. Si Kiff Agents OÜ estime qu'une instruction est
 			contraire au RGPD ou à une autre loi applicable sur la
-			protection des données, elle en informera le Responsable du
-			traitement.
+			protection des données, elle en informera immédiatement le Responsable du traitement.
 		</p>
 	</section>
 }
@@ -493,7 +491,7 @@ templ dpaReturnDeletionFR() {
 			disparu dans les 35 jours suivant sa suppression ; elles
 			ne servent qu'à restaurer un stockage après une panne. Les
 			journaux de service, qui peuvent nommer le compte, sont
-			supprimés sous 30 jours. Kiff Agents OÜ peut conserver
+			supprimés sous 30 jours, et les journaux d'accès du serveur web, qui contiennent des adresses IP, sous 90 jours. Kiff Agents OÜ peut conserver
 			des Données personnelles lorsque le droit de l'UE ou d'un
 			État membre en exige la conservation (par exemple, la loi
 			comptable estonienne, § 12).
@@ -687,10 +685,16 @@ templ dpaAnnex3FR() {
 						<td>Au sein de l'UE; Cadre de protection des données UE–États-Unis / CCT à défaut</td>
 					</tr>
 					<tr>
-						<td>Apple Inc.</td>
-						<td>tafs uniquement : remet les alertes d'appel retenu aux appareils enregistrés (Apple Push Notification service). Une alerte ne contient aucun détail de la demande</td>
+						<td>Apple Distribution International Ltd. / Apple Inc.</td>
+						<td>tafs uniquement : les notifications push vers les appareils enregistrés dans l'app tafs (Apple Push Notification service) : des alertes sur le travail d'un taf, comme les appels retenus, les messages d'une porte, une app qui a déconnecté un taf ou un remboursement à vérifier, et sur les crédits du compte. Le jeton push de l'appareil et le texte de l'alerte : quel taf, et, dans l'alerte d'une porte, le nom ou l'adresse e-mail de la personne qui a écrit. Ni montants ni détails de la demande</td>
 						<td>États-Unis</td>
 						<td>CCT</td>
+					</tr>
+					<tr>
+						<td>Google LLC / Google Ireland Limited</td>
+						<td>tafs uniquement : les notifications push vers les appareils enregistrés pour les alertes dans l'app tafs sur Android (Firebase Cloud Messaging). Le jeton push de l'appareil et le texte de l'alerte : quel taf, et, dans l'alerte d'une porte, le nom ou l'adresse e-mail de la personne qui a écrit, sans montants ni détails de la demande</td>
+						<td>États-Unis</td>
+						<td>Cadre de protection des données UE–États-Unis / CCT à défaut</td>
 					</tr>
 					<tr>
 						<td>Resend, Inc.</td>
@@ -713,6 +717,9 @@ templ dpaAnnex3FR() {
 				</tbody>
 			</table>
 		</div>
+		<p>
+			La facturation de Google Play, pour les achats dans l'app tafs sur Android, ne figure pas dans ce tableau : selon le Developer Distribution Agreement de Google Play, Google est le marchand officiel (merchant of record) de ces achats, et les Controller-Controller Data Protection Terms de Google s'appliquent à leurs données.
+		</p>
 		<p>
 			La piste publique vérifiable n'est pas un Sous-traitant
 			ultérieur : elle ne reçoit que des empreintes de synthèse
@@ -788,7 +795,7 @@ templ dpaAnnex4FR() {
 						<td>Les appareils pour les alertes</td>
 						<td>Le service propre à tafs (AWS, eu-west-1)</td>
 						<td>Le jeton push de chaque appareil enregistré et la personne qui l'a enregistré</td>
-						<td>Jusqu'à ce que cette personne se déconnecte, que l'appareil soit retiré, ou qu'Apple signale que le jeton n'existe plus</td>
+						<td>Jusqu'à ce que cette personne se déconnecte, que l'appareil soit retiré, ou qu'Apple ou Google signale que le jeton n'existe plus</td>
 					</tr>
 					<tr>
 						<td>Le jeton ou la clé d'une connexion dans planque</td>
@@ -845,7 +852,7 @@ templ dpaAnnex4FR() {
 
 		<p class="legal-footnote">
 			<strong>Version du document :</strong> modèle v0.1.<br/>
-			<strong>Dernière mise à jour :</strong> 28 novembre 2026.
+			<strong>Dernière mise à jour :</strong> 5 décembre 2026.
 		</p>
 	</section>
 }

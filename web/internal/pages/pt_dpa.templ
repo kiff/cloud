@@ -46,7 +46,7 @@ templ dpaHeadPT() {
 		<h1>Acordo de Tratamento de Dados</h1>
 		<p class="legal-meta">
 			<strong>Versão do modelo:</strong> v0.1.
-			<strong>Última atualização:</strong> 28 de novembro de 2026.
+			<strong>Última atualização:</strong> 5 de dezembro de 2026.
 		</p>
 		<p class="legal-disclaimer">
 			Este é um <em>modelo</em> publicado, não um contrato
@@ -136,7 +136,7 @@ templ dpaSubjectMatterPT() {
 			cessação dos Termos de Serviço subjacentes, ou (b) a
 			eliminação de todos os Dados de Auditoria nos termos do
 			§16. As disposições que, pela sua natureza, subsistem
-			após a cessação (auditoria, indemnização, lei aplicável)
+			após a cessação (auditoria, lei aplicável)
 			subsistem.
 		</p>
 	</section>
@@ -241,8 +241,7 @@ templ dpaInstructionsPT() {
 			As instruções fora desse âmbito exigem acordo escrito.
 			Se a Kiff Agents OÜ considerar que uma instrução é
 			contrária ao RGPD ou a outra legislação de proteção de
-			dados aplicável, notificará o Responsável pelo
-			Tratamento.
+			dados aplicável, informará imediatamente o Responsável pelo Tratamento.
 		</p>
 	</section>
 }
@@ -493,7 +492,7 @@ templ dpaReturnDeletionPT() {
 			prazo de 35 dias após a sua eliminação; servem apenas para
 			restaurar um armazenamento após uma falha. Os registos dos
 			serviços, que podem indicar a conta, são eliminados no
-			prazo de 30 dias. A Kiff
+			prazo de 30 dias, e os registos de acesso do servidor web, que incluem endereços IP, no prazo de 90 dias. A Kiff
 			Agents OÜ pode conservar Dados Pessoais quando a sua
 			conservação for exigida pelo direito da UE ou de um
 			Estado-Membro (por exemplo, a Lei da Contabilidade da
@@ -688,10 +687,16 @@ templ dpaAnnex3PT() {
 						<td>Dentro da UE; Quadro de Privacidade de Dados UE-EUA / CCT como alternativa</td>
 					</tr>
 					<tr>
-						<td>Apple Inc.</td>
-						<td>Apenas para o tafs: entrega alertas de chamadas retidas aos dispositivos registados (Apple Push Notification service). Um alerta não contém detalhes do pedido</td>
+						<td>Apple Distribution International Ltd. / Apple Inc.</td>
+						<td>Apenas para o tafs: notificações push para os dispositivos registados na app tafs (Apple Push Notification service): alertas sobre o trabalho de um taf, como chamadas retidas, mensagens de uma porta, uma app que terminou a sessão de um taf ou um reembolso a verificar, e sobre os créditos da conta. O token push do dispositivo e o texto do alerta: qual o taf e, no alerta de uma porta, o nome ou o endereço de email de quem escreveu. Sem montantes nem detalhes do pedido</td>
 						<td>Estados Unidos</td>
 						<td>CCT</td>
+					</tr>
+					<tr>
+						<td>Google LLC / Google Ireland Limited</td>
+						<td>Apenas para o tafs: notificações push para os dispositivos registados para alertas na app tafs no Android (Firebase Cloud Messaging). O token push do dispositivo e o texto do alerta: qual o taf e, no alerta de uma porta, o nome ou o endereço de email de quem escreveu, sem montantes nem detalhes do pedido</td>
+						<td>Estados Unidos</td>
+						<td>Quadro de Privacidade de Dados UE-EUA / CCT como alternativa</td>
 					</tr>
 					<tr>
 						<td>Resend, Inc.</td>
@@ -714,6 +719,9 @@ templ dpaAnnex3PT() {
 				</tbody>
 			</table>
 		</div>
+		<p>
+			A faturação do Google Play, para as compras na app tafs no Android, não está nesta tabela: nos termos do Developer Distribution Agreement do Google Play, a Google é o merchant of record dessas compras, e aos seus dados aplicam-se os Controller-Controller Data Protection Terms da Google.
+		</p>
 		<p>
 			O trilho público verificável não é um Subcontratante
 			Ulterior: recebe apenas hashes de resumo e nenhuns Dados
@@ -789,7 +797,7 @@ templ dpaAnnex4PT() {
 						<td>Dispositivos para alertas</td>
 						<td>Serviço próprio do tafs (AWS, eu-west-1)</td>
 						<td>O token push de cada dispositivo registado e a pessoa que o registou</td>
-						<td>Até essa pessoa terminar a sessão, o dispositivo ser removido ou a Apple comunicar que o token deixou de existir</td>
+						<td>Até essa pessoa terminar a sessão, o dispositivo ser removido ou a Apple ou a Google comunicarem que o token deixou de existir</td>
 					</tr>
 					<tr>
 						<td>O token ou a chave de uma ligação no planque</td>
@@ -846,7 +854,7 @@ templ dpaAnnex4PT() {
 
 		<p class="legal-footnote">
 			<strong>Versão do documento:</strong> modelo v0.1.<br/>
-			<strong>Última atualização:</strong> 28 de novembro de 2026.
+			<strong>Última atualização:</strong> 5 de dezembro de 2026.
 		</p>
 	</section>
 }

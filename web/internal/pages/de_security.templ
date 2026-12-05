@@ -100,7 +100,7 @@ templ SecurityBodyDE() {
 			<dl class="security-grid">
 				<div class="security-row">
 					<dt>Verwahrung des Signatur-Wallets</dt>
-					<dd>Das Wallet, das Belege signiert und die Festschreibungen auf der öffentlichen Chain einreicht, liegt in unserer Infrastruktur unter Zugriffskontrollen, die von den Anwendungsentwicklern getrennt sind. Der Codepfad der Anwendung signiert über eine Dienstschnittstelle; er kann den Schlüssel nicht auslesen.</dd>
+					<dd>Das Wallet, das Belege signiert und die Festschreibungen auf der öffentlichen Chain einreicht, liegt in unserer Infrastruktur. Den Schlüssel so zu verwahren, dass die Anwendung ihn nicht auslesen kann, ist noch nicht umgesetzt: siehe „Signieren mit KMS“ unter <a href="#roadmap">Was wir noch nicht haben</a>.</dd>
 				</div>
 				<div class="security-row">
 					<dt>Speicherort der Daten</dt>
@@ -139,6 +139,7 @@ templ SecurityBodyDE() {
 			<p>Die Zusammenfassung schreibt die zugrunde liegenden Aufzeichnungen fest, ohne sie offenzulegen; die Aufzeichnungen selbst verlassen die Datenbank der Cloud nie.</p>
 			<h3 id="deletion">Daten, die wir löschen, wenn ein Mandant gelöscht wird</h3>
 			<p>Ein Antrag auf Löschung eines Mandanten entfernt das Postgres-Schema des Mandanten, seine Audit-Aufzeichnungen, API-Schlüssel und die Verweise auf Signaturschlüssel.</p>
+			<p>Ein im Web angelegtes Konto wird unter Settings → Data &amp; deletion → <em>Delete account</em> oder per E-Mail an <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a> gelöscht; eine E-Mail beantworten wir innerhalb der Monatsfrist aus Artikel 12 Absatz 3 DSGVO. Wird es im Web gelöscht, bewahren wir seine Daten für eine Schonfrist von 30 Tagen auf, falls der Inhaber es zurückhaben möchte, und dann löscht die tägliche Bereinigung von KIFF, was KIFF für es aufbewahrt. Seine tafs-Chats, Notizen, Verbindungen und deren Anmeldungen werden nach einer Löschung im Web noch nicht gelöscht; dieser Schritt wird gerade gebaut.</p>
 			<h3 id="people-data">Daten über die Personen, die sich anmelden</h3>
 			<p>Wenn sich ein Nutzer anmeldet, speichert die Cloud die Kennung, die der vorgelagerte Authentifizierungsdienst vergibt, und die E-Mail-Adresse, mit der er sich anmeldet.</p>
 			<h3 id="terminology">Pseudonymisiert, nicht anonymisiert</h3>
@@ -158,7 +159,6 @@ templ SecurityBodyDE() {
 				<li><strong>Partnerschaft für Cyberversicherung</strong>: ein benannter Versicherer prüft unser Format für bestätigte Nachweise über Aktionen.</li>
 				<li><strong>Verwahrung von Signaturschlüsseln je Mandant</strong>: jeder Mandant bekommt ein eigenes Wallet, mit einem festgelegten Weg, es selbst in Verwahrung zu nehmen.</li>
 				<li><strong>Signieren mit KMS</strong>: das Signatur-Wallet hinter AWS KMS verlegen, sodass der private Schlüssel nicht aus der Anwendungsebene ausgelesen werden kann.</li>
-				<li><strong>Löschung durch den Mandanten selbst</strong>: eine CLI <code>kiff-tenant delete</code> und eine Dashboard-Oberfläche. Heute löst unser Team die Löschung aus, nach einer E-Mail an <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>, und sie läuft über unser internes Runbook innerhalb der Monatsfrist aus Artikel 12 Absatz 3 DSGVO.</li>
 				<li><strong>Durchsetzung der Audit-Aufbewahrung</strong>: Heute erfolgt die Aufbewahrung nach bestem Bemühen und ist nicht nach Stufe unterschieden.</li>
 				<li><strong>Verschlüsselung je Zeile mit Kundenschlüsseln (BYOK)</strong>: erst, wenn ein Kunde es wirklich verlangt.</li>
 			</ul>

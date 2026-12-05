@@ -100,7 +100,7 @@ templ SecurityBodyPT() {
 			<dl class="security-grid">
 				<div class="security-row">
 					<dt>Custódia da carteira de assinatura</dt>
-					<dd>A carteira que assina os recibos e submete os compromissos na cadeia pública é mantida na nossa infraestrutura, sob controlos de acesso separados dos engenheiros da aplicação. O caminho de código da aplicação assina através de uma interface de serviço; não pode extrair a chave.</dd>
+					<dd>A carteira que assina os recibos e submete os compromissos na cadeia pública é mantida na nossa infraestrutura. Guardar a sua chave onde a aplicação não a possa extrair ainda não está feito: ver «Assinatura apoiada em KMS» em <a href="#roadmap">O que ainda não temos</a>.</dd>
 				</div>
 				<div class="security-row">
 					<dt>Localização dos dados</dt>
@@ -139,6 +139,7 @@ templ SecurityBodyPT() {
 			<p>O resumo compromete-se com os registos subjacentes sem os revelar; os registos em si nunca saem da base de dados da cloud.</p>
 			<h3 id="deletion">Dados que eliminamos quando um tenant é eliminado</h3>
 			<p>Um pedido de eliminação de um tenant apaga o esquema Postgres do tenant, os registos de auditoria, as chaves de API e as referências às chaves de assinatura.</p>
+			<p>Uma conta criada na web é eliminada em Settings → Data &amp; deletion → <em>Delete account</em>, ou mediante um email para <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>; um email é respondido dentro do prazo de um mês do artigo 12.º, n.º 3, do RGPD. Se for eliminada na web, guardamos os seus dados durante um período de tolerância de 30 dias, para o caso de o proprietário a querer de volta, e depois a limpeza diária do KIFF apaga o que o KIFF guarda para ela. Os seus chats, notas e ligações do tafs, e os respetivos inícios de sessão, ainda não são apagados após uma eliminação na web; esse passo está a ser construído.</p>
 			<h3 id="people-data">Dados sobre as pessoas que iniciam sessão</h3>
 			<p>Quando um utilizador inicia sessão, a cloud guarda o identificador de autenticação do fornecedor a montante e o endereço de email usado para iniciar sessão.</p>
 			<h3 id="terminology">Pseudonimizados, não anonimizados</h3>
@@ -158,7 +159,6 @@ templ SecurityBodyPT() {
 				<li><strong>Parceria de ciberseguro</strong>: uma seguradora identificada está a avaliar o nosso formato de prova atestada de ações.</li>
 				<li><strong>Custódia de chaves de assinatura por tenant</strong>: cada tenant recebe a sua própria carteira dedicada, com um caminho de migração definido para assumir ele próprio a custódia.</li>
 				<li><strong>Assinatura apoiada em KMS</strong>: passar a carteira de assinatura para trás do AWS KMS, para que a chave privada não possa ser extraída do plano da aplicação.</li>
-				<li><strong>Eliminação de tenants em self-service</strong>: uma CLI <code>kiff-tenant delete</code> e uma área do painel. Hoje, a eliminação é feita por um operador, mediante um email para <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>, e segue o nosso procedimento interno dentro do prazo de um mês do artigo 12.º, n.º 3, do RGPD.</li>
 				<li><strong>Aplicação da conservação de auditoria</strong>: Hoje, a conservação é feita na medida do possível e não é diferenciada por escalão.</li>
 				<li><strong>Encriptação por linha com chaves do cliente (BYOK)</strong>: a aguardar um pedido real de um cliente.</li>
 			</ul>

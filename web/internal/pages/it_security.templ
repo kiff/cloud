@@ -100,7 +100,7 @@ templ SecurityBodyIT() {
 			<dl class="security-grid">
 				<div class="security-row">
 					<dt>Custodia del wallet di firma</dt>
-					<dd>Il wallet che firma le ricevute e invia i commitment sulla catena pubblica è custodito nella nostra infrastruttura con controlli di accesso separati dagli ingegneri applicativi. Il codice applicativo firma tramite un'interfaccia di servizio; non può estrarre la chiave.</dd>
+					<dd>Il wallet che firma le ricevute e invia i commitment sulla catena pubblica è custodito nella nostra infrastruttura. Custodire la sua chiave dove l'applicazione non possa estrarla non è ancora fatto: vedi «Firma basata su KMS» in <a href="#roadmap">Cosa non abbiamo ancora</a>.</dd>
 				</div>
 				<div class="security-row">
 					<dt>Ubicazione dei dati</dt>
@@ -139,6 +139,7 @@ templ SecurityBodyIT() {
 			<p>Il riepilogo vincola le registrazioni sottostanti senza rivelarle; le registrazioni stesse non lasciano mai il database del cloud.</p>
 			<h3 id="deletion">Dati che eliminiamo quando un tenant viene eliminato</h3>
 			<p>Una richiesta di eliminazione di un tenant cancella lo schema Postgres del tenant, le registrazioni di audit, le chiavi API e i riferimenti alle chiavi di firma.</p>
+			<p>Un account creato sul web viene eliminato in Settings → Data &amp; deletion → <em>Delete account</em>, oppure scrivendo a <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>; a un'email rispondiamo entro il termine di un mese dell'articolo 12, paragrafo 3, del GDPR. Se viene eliminato sul web, conserviamo i suoi dati per un periodo di tolleranza di 30 giorni, nel caso il proprietario li rivoglia, poi la pulizia quotidiana di KIFF cancella ciò che KIFF conserva per esso. Le sue chat, note e connessioni di tafs, con i loro accessi, non vengono ancora cancellate dopo un'eliminazione sul web; questo passaggio è in costruzione.</p>
 			<h3 id="people-data">Dati sulle persone che accedono</h3>
 			<p>Quando un utente accede, il cloud conserva il soggetto di autenticazione a monte e l'indirizzo email usato per accedere.</p>
 			<h3 id="terminology">Pseudonimizzati, non anonimizzati</h3>
@@ -158,7 +159,6 @@ templ SecurityBodyIT() {
 				<li><strong>Partnership per un'assicurazione cyber</strong>: un assicuratore specifico sta valutando il nostro formato di prova attestata delle azioni.</li>
 				<li><strong>Custodia delle chiavi di firma per tenant</strong>: ogni tenant riceve un proprio wallet dedicato, con un percorso di migrazione definito per prenderlo in custodia direttamente.</li>
 				<li><strong>Firma basata su KMS</strong>: spostare il wallet di firma dietro AWS KMS, così che la chiave privata non possa essere estratta dal piano applicativo.</li>
-				<li><strong>Eliminazione self-service del tenant</strong>: una CLI <code>kiff-tenant delete</code> più una funzione nella dashboard. Oggi l'eliminazione è eseguita da un operatore, scrivendo a <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>, e segue il nostro runbook interno entro il termine di un mese dell'articolo 12, paragrafo 3, del GDPR.</li>
 				<li><strong>Rispetto dei periodi di conservazione dell'audit</strong>: Oggi la conservazione avviene al meglio delle nostre possibilità e non è differenziata per livello.</li>
 				<li><strong>Cifratura per riga con chiavi del cliente (BYOK)</strong>: in attesa di una richiesta reale di un cliente.</li>
 			</ul>

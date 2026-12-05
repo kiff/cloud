@@ -100,7 +100,7 @@ templ SecurityBodyPL() {
 			<dl class="security-grid">
 				<div class="security-row">
 					<dt>Piecza nad portfelem podpisującym</dt>
-					<dd>Portfel, który podpisuje potwierdzenia i wysyła skróty wiążące do publicznego łańcucha, jest przechowywany w naszej infrastrukturze, pod kontrolą dostępu oddzieloną od inżynierów aplikacji. Ścieżka kodu aplikacji podpisuje przez interfejs usługi; nie może wydobyć klucza.</dd>
+					<dd>Portfel, który podpisuje potwierdzenia i wysyła skróty wiążące do publicznego łańcucha, jest przechowywany w naszej infrastrukturze. Przechowywanie jego klucza tak, by aplikacja nie mogła go wydobyć, nie jest jeszcze wdrożone: zob. „Podpisywanie oparte na KMS” w sekcji <a href="#roadmap">Czego jeszcze nie mamy</a>.</dd>
 				</div>
 				<div class="security-row">
 					<dt>Lokalizacja danych</dt>
@@ -139,6 +139,7 @@ templ SecurityBodyPL() {
 			<p>Skrót kryptograficznie wiąże rekordy, na których się opiera, ale ich nie ujawnia; same rekordy nigdy nie opuszczają bazy danych chmury.</p>
 			<h3 id="deletion">Dane, które usuwamy przy usunięciu tenanta</h3>
 			<p>Żądanie usunięcia tenanta czyści jego schemat Postgres, rekordy audytowe, klucze API i odwołania do klucza podpisującego.</p>
+			<p>Konto założone w witrynie jest usuwane w Settings → Data &amp; deletion → <em>Delete account</em> albo po wiadomości e-mail na adres <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>; na e-mail odpowiadamy w miesięcznym terminie z art. 12 ust. 3 RODO. Po usunięciu w witrynie przechowujemy dane konta przez 30-dniowy okres karencji, na wypadek gdyby właściciel chciał je odzyskać, a potem codzienne czyszczenie KIFF kasuje to, co KIFF dla niego przechowuje. Jego czaty, notatki i połączenia w tafs oraz ich logowania nie są jeszcze kasowane po usunięciu w sieci; ten krok jest w budowie.</p>
 			<h3 id="people-data">Dane o osobach, które się logują</h3>
 			<p>Gdy użytkownik się loguje, chmura zapisuje identyfikator podmiotu z zewnętrznego systemu uwierzytelniania i adres e-mail użyty do logowania.</p>
 			<h3 id="terminology">Pseudonimizacja, nie anonimizacja</h3>
@@ -158,7 +159,6 @@ templ SecurityBodyPL() {
 				<li><strong>Partnerstwo w zakresie cyberubezpieczeń</strong>: jeden konkretny ubezpieczyciel ocenia nasz format poświadczonych dowodów akcji.</li>
 				<li><strong>Piecza nad kluczem podpisującym osobno dla każdego tenanta</strong>: każdy tenant dostaje własny, dedykowany portfel, z określoną ścieżką migracji, by samodzielnie przejąć nad nim pieczę.</li>
 				<li><strong>Podpisywanie oparte na KMS</strong>: przeniesienie portfela podpisującego za AWS KMS, aby klucza prywatnego nie dało się wydobyć z warstwy aplikacji.</li>
-				<li><strong>Samoobsługowe usuwanie tenanta</strong>: CLI <code>kiff-tenant delete</code> oraz funkcja w panelu. Dziś usuwanie wykonuje operator po wiadomości e-mail na adres <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>, zgodnie z naszym wewnętrznym runbookiem, w miesięcznym terminie z art. 12 ust. 3 RODO.</li>
 				<li><strong>Egzekwowanie okresów przechowywania audytu</strong>: Dziś przechowywanie jest realizowane w miarę możliwości i nie różni się między planami.</li>
 				<li><strong>Szyfrowanie poszczególnych wierszy kluczami klienta (BYOK)</strong>: czeka na realną prośbę klienta.</li>
 			</ul>

@@ -100,7 +100,7 @@ templ SecurityBodyES() {
 			<dl class="security-grid">
 				<div class="security-row">
 					<dt>Custodia de la billetera de firma</dt>
-					<dd>La billetera que firma los recibos y envía los compromisos a la cadena pública se guarda en nuestra infraestructura bajo controles de acceso separados de los ingenieros de la aplicación. La ruta de código de la aplicación firma a través de una interfaz de servicio; no puede extraer la clave.</dd>
+					<dd>La billetera que firma los recibos y envía los compromisos a la cadena pública se guarda en nuestra infraestructura. Guardar su clave donde la aplicación no pueda extraerla aún no está hecho: véase «Firma respaldada por KMS» en <a href="#roadmap">Lo que todavía no tenemos</a>.</dd>
 				</div>
 				<div class="security-row">
 					<dt>Ubicación de los datos</dt>
@@ -139,6 +139,7 @@ templ SecurityBodyES() {
 			<p>El resumen se compromete con los registros subyacentes sin revelarlos; los registros en sí nunca salen de la base de datos de la nube.</p>
 			<h3 id="deletion">Datos que borramos al eliminar un inquilino</h3>
 			<p>Una solicitud de eliminación de un inquilino borra su esquema de Postgres, sus registros de auditoría, sus claves de API y las referencias a sus claves de firma.</p>
+			<p>Una cuenta creada en la web se elimina en Settings → Data &amp; deletion → <em>Delete account</em>, o escribiendo a <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>; un correo se responde dentro del plazo de un mes del artículo 12, apartado 3, del RGPD. Si se elimina en la web, guardamos sus datos durante un periodo de gracia de 30 días, por si el propietario quiere recuperarla, y después la limpieza diaria de KIFF borra lo que KIFF guarda de ella. Sus chats, notas y conexiones de tafs, y los inicios de sesión de estas, aún no se borran tras una eliminación en la web; ese paso se está construyendo.</p>
 			<h3 id="people-data">Datos sobre las personas que inician sesión</h3>
 			<p>Cuando un usuario inicia sesión, la nube almacena el sujeto de autenticación del proveedor de origen y la dirección de correo usada para iniciar sesión.</p>
 			<h3 id="terminology">Seudonimizados, no anonimizados</h3>
@@ -158,7 +159,6 @@ templ SecurityBodyES() {
 				<li><strong>Alianza con una aseguradora de ciberriesgos</strong>: una aseguradora concreta está evaluando nuestro formato de pruebas de acciones atestadas.</li>
 				<li><strong>Custodia de claves de firma por inquilino</strong>: cada inquilino recibe su propia billetera dedicada, con una vía de migración definida para asumir él mismo su custodia.</li>
 				<li><strong>Firma respaldada por KMS</strong>: trasladar la billetera de firma detrás de AWS KMS para que la clave privada no pueda extraerse desde el plano de la aplicación.</li>
-				<li><strong>Eliminación de inquilinos en autoservicio</strong>: una CLI <code>kiff-tenant delete</code> y una pantalla en el panel. Hoy, la eliminación la hace un operador tras un correo a <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a> y sigue nuestro procedimiento interno dentro del plazo de un mes del artículo 12, apartado 3, del RGPD.</li>
 				<li><strong>Aplicación de la conservación de auditoría</strong>: Hoy, la conservación se hace en la medida de lo posible y no se diferencia por nivel.</li>
 				<li><strong>Cifrado por fila con claves del cliente (BYOK)</strong>: a la espera de una petición real de un cliente.</li>
 			</ul>
