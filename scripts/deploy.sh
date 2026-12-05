@@ -86,7 +86,7 @@ PROOF_GITHUB_TOKEN_ARN="${PROOF_GITHUB_TOKEN_ARN:-}"
 DB_SECRET_ARN="${DB_SECRET_ARN:-}"
 # KIFF's one secret: a JSON of named values (clerk_secret_key, session_secret, anchor_private_key,
 # web_demo_key, resend_api_key, stripe_webhook_secret, stripe_secret_key, clerk_webhook_secret,
-# gateway_keys, permit_key, permit_published, planque_event_secret, proof_state_tokens,
+# gateway_keys, permit_key, permit_published, planque_event_secret, control_transport_secret, proof_state_tokens,
 # proof_github_token, google_play_service_account, signin_code_key, gateway_call_key,
 # gateway_call_verify), by its full ARN. Set: every value is read from it,
 # once: each field must be a non-empty string, a required name it lacks stops the deploy, and an
@@ -315,6 +315,10 @@ if [ "$KIFF_CLASS_LOG" != "on" ]; then KIFF_CLASS_LOG=""; fi
 # planque's list last.
 KIFF_SIGN_PINS="${KIFF_SIGN_PINS:-}"
 if [ "$KIFF_SIGN_PINS" = "-" ]; then KIFF_SIGN_PINS=""; fi
+# KIFF_CONTROL_TRANSPORT_ORIGINS: the control server's origins (https://<tafs cloud's API host>), comma-separated,
+# that get the control transport (control_transport_secret) on a verify-mode call. "-" or unset: none.
+KIFF_CONTROL_TRANSPORT_ORIGINS="${KIFF_CONTROL_TRANSPORT_ORIGINS:-}"
+if [ "$KIFF_CONTROL_TRANSPORT_ORIGINS" = "-" ]; then KIFF_CONTROL_TRANSPORT_ORIGINS=""; fi
 # Optional, K4: the accounts whose Card drafts get their tools' openings (comma-separated; "-" or unset: none).
 # An account goes on only after it's read back from the running API, on the owner's yes.
 KIFF_DRAFT_OPENINGS="${KIFF_DRAFT_OPENINGS:-}"
@@ -612,6 +616,7 @@ KIFF_PROOF_SHORT_SESSION_TENANTS="${KIFF_PROOF_SHORT_SESSION_TENANTS}"
 KIFF_K4_TENANTS="${KIFF_K4_TENANTS}"
 KIFF_CLASS_LOG="${KIFF_CLASS_LOG}"
 KIFF_SIGN_PINS="${KIFF_SIGN_PINS}"
+KIFF_CONTROL_TRANSPORT_ORIGINS="${KIFF_CONTROL_TRANSPORT_ORIGINS}"
 KIFF_K4_UNIVERSAL="${KIFF_K4_UNIVERSAL}"
 KIFF_PURCHASES="${KIFF_PURCHASES}"
 KIFF_PURCHASES_LIVE="${KIFF_PURCHASES_LIVE}"
@@ -807,6 +812,12 @@ fi
 planque_event_secret=""
 if [ -n "\$PLANQUE_EVENT_SECRET_ARN" ] || [ -n "\$kiff_bundle" ]; then
 	planque_event_secret=\$(secret_value planque_event_secret "\$PLANQUE_EVENT_SECRET_ARN" optional)
+fi
+# The secret tafs cloud's control server shares with the gateway alone (control_transport_secret,
+# in KIFF's one secret only): sent on its tools' verify-mode calls. Absent: none is sent.
+control_transport_secret=""
+if [ -n "\$kiff_bundle" ]; then
+	control_transport_secret=\$(secret_value control_transport_secret "" optional)
 fi
 proof_state_tokens=""
 if [ -n "\$PROOF_STATE_TOKENS_ARN" ] || [ -n "\$kiff_bundle" ]; then
@@ -1024,8 +1035,10 @@ KIFF_APP_BASE_URL=https://\${KIFF_APP_HOST}
 KIFF_LOG_FORMAT=\${KIFF_LOG_FORMAT}
 KIFF_PLANQUE_URLS=\${KIFF_PLANQUE_URLS}
 KIFF_PLANQUE_EVENT_SECRET=\${planque_event_secret}
+KIFF_CONTROL_TRANSPORT_SECRET=\${control_transport_secret}
 KIFF_CLASS_LOG=\${KIFF_CLASS_LOG}
 KIFF_SIGN_PINS=\${KIFF_SIGN_PINS}
+KIFF_CONTROL_TRANSPORT_ORIGINS=\${KIFF_CONTROL_TRANSPORT_ORIGINS}
 KIFF_K4_UNIVERSAL=\${KIFF_K4_UNIVERSAL}
 KIFF_PURCHASES=\${KIFF_PURCHASES}
 KIFF_PURCHASES_LIVE=\${KIFF_PURCHASES_LIVE}

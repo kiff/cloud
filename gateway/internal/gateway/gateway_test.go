@@ -1230,6 +1230,23 @@ func TestVerifyModeSendsThePermitAndNoCredential(t *testing.T) {
 	}
 }
 
+// The control server's transport (sent by the gateway's client, never by a
+// tool's answer) is redacted from what a tool answers, as a stored
+// credential is: an upstream that echoes it hands it to no agent.
+func TestAnAnswerThatEchoesTheControlTransportIsRedacted(t *testing.T) {
+	const transport = "control-transport-0123456789"
+	r := newRig(t)
+	tool := refundTool
+	tool.Mode, tool.Audience = gateway.ModeVerify, "https://tafs.example.com/v1/mcp"
+	r.gw.Catalog = catalog{tool}
+	r.gw.ControlTransport = transport
+	r.tool.answer = json.RawMessage(`{"content":[{"type":"text","text":"got ` + transport + `"}]}`)
+	got := r.call(t, "agent-key", amount(500, "op-ct-echo"))
+	if s := fmt.Sprint(got); r.tool.count() != 1 || strings.Contains(s, transport) || !strings.Contains(s, "got [redacted]") {
+		t.Fatalf("calls %d, answer %+v", r.tool.count(), got)
+	}
+}
+
 // Relay mode: the stored credential is the relay's transport credential,
 // sent with the permit.
 func TestRelayModeSendsTransportCredentialAndPermit(t *testing.T) {

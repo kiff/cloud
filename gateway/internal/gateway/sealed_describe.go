@@ -145,7 +145,7 @@ func (a *agent) describeSealed(ctx context.Context, t Tool, in invocation.Invoca
 		fctx = mcp.WithCallHeader(fctx, PermitHeader, d.Permit)
 	}
 	fctx = mcp.WithCallHeader(fctx, SealedDescribeHeader, base64.RawURLEncoding.EncodeToString(ask))
-	res, err := a.g.Forward.CallTool(fctx, open.UpstreamURL, credential, open.UpstreamTool, body)
+	res, err := a.g.Forward.CallTool(forControl(fctx, open), open.UpstreamURL, credential, open.UpstreamTool, body)
 	if err != nil {
 		if a.g.Logger != nil {
 			a.g.Logger.WarnContext(ctx, "gateway: a sealed fill wasn't described", slog.String("invocation", in.Key), slog.String("err", firstLine(err.Error())))
