@@ -107,8 +107,13 @@ func TestTerms(t *testing.T) {
 		"Bonus credits that KIFF adds to an account", "don't expire either, like packs.",
 		"Purchases made in the tafs app are refunded through the App Store or Google Play, under their terms.",
 		"Packs of credits are bought in the app or on kiff.dev.",
-		"Solo and packs of credits are sold on kiff.dev too, where KIFF bills them, VAT included.",
-		"Last updated:</strong> 3 December 2026.",
+		// On kiff.dev a plan change is made in place: up once paid, charged the
+		// new plan's month less the unused part; down at the next renewal.
+		"and so are Solo and packs of credits.",
+		"On kiff.dev, a change between Solo, Solo Plus and Solo Max is made in place.",
+		"less the unused part of the current one",
+		"Moving down takes effect at the next renewal, and nothing is charged for it before then.",
+		"Last updated:</strong> 5 December 2026.",
 		// Leaving and switching (EU Data Act, Chapter VI): export any
 		// time, at most two months' notice, a thirty-day transition,
 		// thirty more days to export, and no charge.
