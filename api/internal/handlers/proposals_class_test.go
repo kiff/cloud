@@ -18,7 +18,8 @@ func TestTheCallsClassIsReadForEveryAccount(t *testing.T) {
 	prop := kiffproposal.ActionProposal{ID: "p1", ActionName: "pay_q1", Parameters: map[string]any{
 		"amount": int64(5), GatewayClassParam: "money", GatewayClassArgsParam: map[string]any{"status": "finalize", "n": 3},
 	}}
-	c, out := takeClass(domain.Spec{Domain: gatewayDomain}, prop)
+	signed := withGatewaySigned(context.Background())
+	c, out := takeClass(signed, domain.Spec{Domain: gatewayDomain}, prop)
 	if c.class != "money" || c.args["status"] != "finalize" || len(c.args) != 1 {
 		t.Fatalf("taken: %+v", c)
 	}
@@ -26,8 +27,15 @@ func TestTheCallsClassIsReadForEveryAccount(t *testing.T) {
 		t.Fatalf("parameters after: %v, before: %v", out.Parameters, prop.Parameters)
 	}
 	// Another domain's call: taken out, never read.
-	if c, _ := takeClass(domain.Spec{Domain: "billing"}, prop); c.class != "" {
+	if c, _ := takeClass(signed, domain.Spec{Domain: "billing"}, prop); c.class != "" {
 		t.Errorf("another domain's class was read: %+v", c)
+	}
+	// A gateway-domain call whose body KIFF didn't verify as the gateway's
+	// own: taken out, never read, so it's a write and never reviewed.
+	forged := kiffproposal.ActionProposal{ID: "p0", ActionName: "send_q1", Parameters: map[string]any{
+		GatewayClassParam: "irreversible", GatewayClassReviewedParam: true, "to": "x"}}
+	if c, out := takeClass(context.Background(), domain.Spec{Domain: gatewayDomain}, forged); c.class != "" || c.reviewed || c.by != "" || c.args != nil || len(out.Parameters) != 1 {
+		t.Errorf("a gateway-domain call without the verified signature had a class: %+v, %v", c, out.Parameters)
 	}
 
 	// No option names any account: every one is on K4.
@@ -69,11 +77,11 @@ func TestTheCallsClassIsReadForEveryAccount(t *testing.T) {
 	// The mark is taken out with the class; only a true reads as reviewed.
 	marked := kiffproposal.ActionProposal{ID: "p2", ActionName: "send_q1", Parameters: map[string]any{
 		GatewayClassParam: "irreversible", GatewayClassReviewedParam: true, "to": "x"}}
-	if c, out := takeClass(domain.Spec{Domain: gatewayDomain}, marked); !c.reviewed || len(out.Parameters) != 1 {
+	if c, out := takeClass(signed, domain.Spec{Domain: gatewayDomain}, marked); !c.reviewed || len(out.Parameters) != 1 {
 		t.Errorf("the reviewed mark: %+v, %v", c, out.Parameters)
 	}
 	marked.Parameters[GatewayClassReviewedParam] = "true"
-	if c, _ := takeClass(domain.Spec{Domain: gatewayDomain}, marked); c.reviewed {
+	if c, _ := takeClass(signed, domain.Spec{Domain: gatewayDomain}, marked); c.reviewed {
 		t.Errorf("a mark that isn't true read as reviewed: %+v", c)
 	}
 	// A money call keeps a stronger ask it already has.
@@ -92,14 +100,14 @@ func TestTheUniversalCarryOverReachesTheDecisionOnlyForItsAccounts(t *testing.T)
 	prop := kiffproposal.ActionProposal{ID: "p1", ActionName: "quote_q1", Parameters: map[string]any{
 		"amount": int64(5), GatewayClassParam: "irreversible", GatewayClassByParam: "unknown",
 	}}
-	c, out := takeClass(domain.Spec{Domain: gatewayDomain}, prop)
+	c, out := takeClass(withGatewaySigned(context.Background()), domain.Spec{Domain: gatewayDomain}, prop)
 	if c.class != "irreversible" || c.by != "unknown" {
 		t.Fatalf("taken: %+v", c)
 	}
 	if _, ok := out.Parameters[GatewayClassByParam]; ok || len(out.Parameters) != 1 {
 		t.Fatalf("parameters after: %v", out.Parameters)
 	}
-	if c, out := takeClass(domain.Spec{Domain: "billing"}, prop); c.by != "" || len(out.Parameters) != 1 {
+	if c, out := takeClass(withGatewaySigned(context.Background()), domain.Spec{Domain: "billing"}, prop); c.by != "" || len(out.Parameters) != 1 {
 		t.Errorf("another domain: %+v %v", c, out.Parameters)
 	}
 	h := &ProposalsHandler{}

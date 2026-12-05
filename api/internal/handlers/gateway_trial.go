@@ -107,7 +107,8 @@ func (h *ProposalsHandler) gatewayTrial(w http.ResponseWriter, r *http.Request) 
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "a trial call needs action_name, parameters and draft"})
 		return
 	}
-	resp, status := h.decideTrial(r.Context(), id, req)
+	// Signed, and verified above: the class it adds is read (takeClass).
+	resp, status := h.decideTrial(withGatewaySigned(r.Context()), id, req)
 	writeJSON(w, status, resp)
 }
 
@@ -180,7 +181,7 @@ func (h *ProposalsHandler) decideTrial(ctx context.Context, id auth.Identity, re
 	ownerAsk, prop := takeOwnerAsk(spec, prop)
 	ctx = withOwnerAsk(ctx, ownerAsk)
 	ctx = withOwnerAskValues(ctx, ownerAsk, askValues)
-	class, prop := takeClass(spec, prop)
+	class, prop := takeClass(ctx, spec, prop)
 	ctx = withClass(ctx, class)
 	actor := kiffactor.Actor{ID: id.AgentID, Roles: append([]string(nil), id.Roles...)}
 	actionCtx, err := prop.ActionContext(gatewayTrialState, actor)

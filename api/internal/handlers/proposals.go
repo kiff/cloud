@@ -1022,6 +1022,11 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusForbidden, resp)
 		return
 	}
+	if spec.Domain == gatewayDomain {
+		// Signed, and verified just above: the class the gateway adds is
+		// read only under this mark (takeClass), whatever path reads it.
+		ctx = withGatewaySigned(ctx)
+	}
 
 	// A trial's call (kiff/tafs#173): only the draft's agent names it, and
 	// it is part of the proposal's identity from here on, so the cache
@@ -1211,7 +1216,7 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 		_, recorded := takeObservedUnit(spec, prop)
 		_, recorded = takeAmountUnverified(spec, recorded)
 		_, recorded = takeOwnerAsk(spec, recorded)
-		_, recorded = takeClass(spec, recorded)
+		_, recorded = takeClass(ctx, spec, recorded)
 		if dup, ok := h.maybeDedupe(ctx, id, recorded, rt); ok {
 			h.applyMode(ctx, id.Tenant, mode, &dup)
 			// Release the lock (and its parked connection) before
@@ -2079,7 +2084,7 @@ func (h *ProposalsHandler) evaluate(ctx context.Context, id auth.Identity, prop 
 	ownerAsk, prop := takeOwnerAsk(spec, prop)
 	ctx = withOwnerAsk(ctx, ownerAsk)
 	ctx = withOwnerAskValues(ctx, ownerAsk, askValues)
-	class, prop := takeClass(spec, prop)
+	class, prop := takeClass(ctx, spec, prop)
 	ctx = withClass(ctx, class)
 	// Record the proposal regardless of outcome so the audit
 	// trail captures what the caller asked us to decide on. A

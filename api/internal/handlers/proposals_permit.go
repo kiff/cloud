@@ -194,7 +194,7 @@ func (h *ProposalsHandler) permitGate(ctx context.Context, id auth.Identity, pro
 	_, governed := takeObservedUnit(spec, prop)
 	_, governed = takeAmountUnverified(spec, governed)
 	_, governed = takeOwnerAsk(spec, governed)
-	_, governed = takeClass(spec, governed)
+	_, governed = takeClass(ctx, spec, governed)
 	if !req.SameGoverned(target, governed.Parameters) {
 		return refuse(outcomeInvalid, reasonPermitParameters,
 			"the parameters to decide on must be exactly the governed argument in the arguments the permit signs")
