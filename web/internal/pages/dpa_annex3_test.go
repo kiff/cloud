@@ -22,11 +22,13 @@ func subprocessorCells(t *testing.T, file, id string) (string, string) {
 	return strings.TrimSpace(string(m[1])), strings.TrimSpace(string(m[2]))
 }
 
-// The DPA's Annex 3 keeps step with /subprocessors for push and Play billing, in every
-// language the DPA is in: Apple's row names its EEA entity and says what /subprocessors says
-// Apple gets, and Google has a row (Firebase Cloud Messaging and Google Play's billing) with the
-// same data as the Google row on /subprocessors. tafs sends to both (runtime/src/cloud/apns.ts
-// and fcm.ts), and both drop a token their service reports gone, as Annex 4 says.
+// The DPA's Annex 3 keeps step with /subprocessors for push, in every language the DPA is in:
+// Apple's row names its EEA entity and says what /subprocessors says Apple gets, and Google has a
+// row for Firebase Cloud Messaging with the push data /subprocessors gives Google. tafs sends to
+// both (runtime/src/cloud/apns.ts and fcm.ts), and both drop a token their service reports gone,
+// as Annex 4 says. Google Play's billing stays out of the table, with a note: under Google Play's
+// Developer Distribution Agreement Google is the merchant of record for those purchases, under
+// Google's Controller-Controller Data Protection Terms, so it isn't a Sub-processor.
 func TestDPAAnnex3PushRowsMatchSubprocessors(t *testing.T) {
 	files, err := filepath.Glob("*dpa.templ")
 	if err != nil {
@@ -51,11 +53,25 @@ func TestDPAAnnex3PushRowsMatchSubprocessors(t *testing.T) {
 			}
 		}
 		_, appleData := subprocessorCells(t, sub, "apple")
-		googlePurpose, googleData := subprocessorCells(t, sub, "google")
-		for _, want := range []string{appleData, googlePurpose, googleData} {
-			if !strings.Contains(s, want) {
-				t.Errorf("%s: Annex 3 lacks what %s says: %q", f, sub, want)
+		_, googleData := subprocessorCells(t, sub, "google")
+		push, purchase, _ := strings.Cut(googleData, ";")
+		google := regexp.MustCompile(`<td>Google LLC / Google Ireland Limited</td>\s*<td>([^<]*)</td>`).FindStringSubmatch(s)
+		if google == nil {
+			t.Fatalf("%s: no Google row", f)
+		}
+		for _, want := range []string{"Firebase Cloud Messaging", strings.TrimSpace(push)} {
+			if !strings.Contains(google[1], want) {
+				t.Errorf("%s: Google's row lacks %q", f, want)
 			}
+		}
+		if strings.Contains(google[1], strings.TrimSpace(purchase)) {
+			t.Errorf("%s: Google's row still lists Play purchases as sub-processing", f)
+		}
+		if !strings.Contains(s, appleData) {
+			t.Errorf("%s: Annex 3 lacks what %s says Apple gets: %q", f, sub, appleData)
+		}
+		if !strings.Contains(s, "Controller-Controller Data Protection Terms") || !strings.Contains(s, "Developer Distribution Agreement") {
+			t.Errorf("%s: Annex 3 lacks the note on Google Play's billing", f)
 		}
 		if strings.Contains(s, "<td>Apple Inc.</td>") {
 			t.Errorf("%s: Apple's row still names Apple Inc. alone", f)
