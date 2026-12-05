@@ -272,12 +272,12 @@ templ dpaConfidentialityFR() {
 	<section id="confidentiality">
 		<h2>9. Confidentialité</h2>
 		<p>
-			Kiff Agents OÜ veille à ce que les personnes ayant accès
-			aux Données personnelles soient liées par des obligations
-			de confidentialité écrites ou soumises à une obligation
-			légale de confidentialité appropriée. L'accès est accordé
-			selon le principe du moindre privilège et il est
-			journalisé.
+			Kiff Agents OÜ veille à ce que les personnes autorisées à
+			accéder aux Données personnelles soient liées par des
+			obligations de confidentialité écrites ou soumises à une
+			obligation légale de confidentialité appropriée, et à ce
+			que l'accès soit limité à celles qui en ont besoin pour
+			leur fonction.
 		</p>
 	</section>
 }
@@ -600,27 +600,27 @@ templ dpaAnnex2FR() {
 				<tbody>
 					<tr>
 						<td>Pseudonymisation et chiffrement</td>
-						<td>TLS 1.2+ en transit. Chiffrement au repos avec les réglages par défaut du fournisseur de base de données gérée. Clés de signature par locataire conservées dans un service de clés géré. Le stockage des adresses e-mail sous forme d'empreinte est prévu.</td>
+						<td>Les Données personnelles sont chiffrées en transit et au repos. Les clés de signature sont conservées dans un service de clés géré.</td>
 					</tr>
 					<tr>
 						<td>Confidentialité</td>
-						<td>Isolation des locataires au niveau de la base de données (un schéma Postgres par locataire, avec un <code>search_path</code> fixé). Accès selon le principe du moindre privilège, authentification unique (SSO) pour le personnel, accords de confidentialité pour tout le personnel.</td>
+						<td>Les données de chaque client sont tenues séparées de celles des autres clients. L'accès aux Données personnelles est limité aux personnes autorisées qui en ont besoin pour leur fonction, et aux systèmes qui font fonctionner le Service. L'accès administratif à la console exige une authentification forte.</td>
 					</tr>
 					<tr>
 						<td>Intégrité</td>
-						<td>Chaîne d'audit en ajout seul au niveau du framework. Empreintes de synthèse qui rendent toute altération détectable, publiées sur une piste publique vérifiable.</td>
+						<td>Les actions effectuées au moyen du Service sont conservées dans un registre qui rend toute altération détectable.</td>
 					</tr>
 					<tr>
 						<td>Disponibilité et résilience</td>
-						<td>Calcul et base de données gérés dans <code>eu-west-1</code> (Irlande). Contrôles d'état. Notes d'exploitation sur <a href="/fr/security#incident">/security#incident</a>.</td>
+						<td>Le Service fonctionne sur une infrastructure gérée dans l'Union européenne, dont la disponibilité est surveillée.</td>
 					</tr>
 					<tr>
 						<td>Rétablissement de l'accès</td>
-						<td>Runbook de réponse aux incidents documenté, à usage interne uniquement.</td>
+						<td>Les Données personnelles conservées dans les bases de données du Service sont sauvegardées régulièrement et peuvent être restaurées après un incident. Les Violations de données personnelles sont notifiées au Responsable du traitement comme le prévoit le § 13.</td>
 					</tr>
 					<tr>
 						<td>Tests d'efficacité</td>
-						<td>Tests unitaires et d'intégration, exécutés avant chaque mise en production ; revue de sécurité périodique.</td>
+						<td>Les changements sont testés avant chaque mise en production, et ces mesures sont revues régulièrement.</td>
 					</tr>
 				</tbody>
 			</table>

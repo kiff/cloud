@@ -262,12 +262,12 @@ templ dpaConfidentialityPL() {
 	<section id="confidentiality">
 		<h2>9. Poufność</h2>
 		<p>
-			Kiff Agents OÜ zapewnia, że osoby mające dostęp do Danych
-			Osobowych są związane pisemnymi zobowiązaniami do
-			zachowania poufności albo podlegają odpowiedniemu
-			ustawowemu obowiązkowi zachowania poufności. Dostęp jest
-			przyznawany zgodnie z zasadą najmniejszych uprawnień i jest
-			rejestrowany.
+			Kiff Agents OÜ zapewnia, że osoby upoważnione do dostępu
+			do Danych Osobowych są związane pisemnymi zobowiązaniami
+			do zachowania poufności albo podlegają odpowiedniemu
+			ustawowemu obowiązkowi zachowania poufności, a dostęp mają
+			tylko ci, którzy potrzebują go do wykonywania swoich
+			zadań.
 		</p>
 	</section>
 }
@@ -579,27 +579,27 @@ templ dpaAnnex2PL() {
 				<tbody>
 					<tr>
 						<td>Pseudonimizacja i szyfrowanie</td>
-						<td>TLS 1.2+ w transmisji. Szyfrowanie w spoczynku domyślnymi mechanizmami dostawcy zarządzanej bazy danych. Klucze podpisujące osobne dla każdego tenanta, przechowywane w zarządzanej usłudze kluczy. Haszowanie adresów e-mail w spoczynku jest planowane.</td>
+						<td>Dane Osobowe są szyfrowane w transmisji i w spoczynku. Klucze podpisujące są przechowywane w zarządzanej usłudze kluczy.</td>
 					</tr>
 					<tr>
 						<td>Poufność</td>
-						<td>Izolacja tenantów w warstwie bazy danych (osobny schemat Postgres dla każdego tenanta z przypiętym <code>search_path</code>). Dostęp według zasady najmniejszych uprawnień, jednokrotne logowanie dla personelu, umowy o zachowaniu poufności z całym personelem.</td>
+						<td>Dane każdego klienta są oddzielone od danych innych klientów. Dostęp do Danych Osobowych mają tylko upoważnione osoby, które potrzebują go do wykonywania swoich zadań, oraz systemy obsługujące Usługę. Dostęp administracyjny do konsoli wymaga silnego uwierzytelniania.</td>
 					</tr>
 					<tr>
 						<td>Integralność</td>
-						<td>Łańcuch audytowy tylko do dopisywania na poziomie frameworka. Zbiorcze skróty (hashe) ujawniające każdą manipulację, publikowane w publicznym weryfikowalnym śladzie.</td>
+						<td>Działania wykonane za pośrednictwem Usługi są przechowywane w rejestrze ujawniającym każdą manipulację.</td>
 					</tr>
 					<tr>
 						<td>Dostępność i odporność</td>
-						<td>Zarządzana moc obliczeniowa i baza danych w <code>eu-west-1</code> (Irlandia). Kontrole stanu. Uwagi operacyjne na stronie <a href="/pl/security#incident">/security#incident</a>.</td>
+						<td>Usługa działa na zarządzanej infrastrukturze w Unii Europejskiej, której dostępność jest monitorowana.</td>
 					</tr>
 					<tr>
 						<td>Przywracanie dostępu</td>
-						<td>Udokumentowany runbook reagowania na incydenty, wyłącznie wewnętrzny.</td>
+						<td>Kopie zapasowe Danych Osobowych przechowywanych w bazach danych Usługi są wykonywane regularnie i można je przywrócić po incydencie. O Naruszeniach Ochrony Danych Osobowych Administrator jest zawiadamiany zgodnie z sekcją 13.</td>
 					</tr>
 					<tr>
 						<td>Testowanie skuteczności</td>
-						<td>Testy jednostkowe i integracyjne, uruchamiane przed każdym wydaniem; okresowy przegląd bezpieczeństwa.</td>
+						<td>Zmiany są testowane przed każdym wydaniem, a te środki są regularnie przeglądane.</td>
 					</tr>
 				</tbody>
 			</table>
