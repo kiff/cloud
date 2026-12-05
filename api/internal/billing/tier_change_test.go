@@ -120,7 +120,7 @@ func TestChangeTierAtPeriodEnd(t *testing.T) {
 		"phases[0][start_date]": "1764547200", "phases[0][end_date]": itoa(end), "phases[0][proration_behavior]": "none",
 		"phases[0][items][0][price]": "price_solo", "phases[0][items][1][price]": "price_meter",
 		"phases[1][items][0][price]": "price_plus", "phases[1][items][1][price]": "price_meter",
-		"phases[1][iterations]":             "1",
+		"phases[1][duration][interval]": "month", "phases[1][duration][interval_count]": "1",
 		"phases[0][automatic_tax][enabled]": "true", "phases[1][automatic_tax][enabled]": "true",
 	}
 	if key != "kiff-tier-abc-phases" {
@@ -130,6 +130,26 @@ func TestChangeTierAtPeriodEnd(t *testing.T) {
 		if form.Get(k) != v {
 			t.Fatalf("%s = %q, want %q", k, form.Get(k), v)
 		}
+	}
+
+	// The phases are set at the version that knows a phase's duration, and
+	// iterations, which that version refuses, is never sent. Only that call
+	// names a version.
+	if strings.Join(f.versions, ",") != ","+billing.ScheduleVersion {
+		t.Fatalf("versions %q", f.versions)
+	}
+	for k := range form {
+		if strings.Contains(k, "[iterations]") {
+			t.Fatalf("iterations sent: %v", form)
+		}
+	}
+
+	// A metered price has no quantity, and none is set for it.
+	if form.Get("phases[0][items][0][quantity]") != "1" || form.Get("phases[1][items][0][quantity]") != "1" {
+		t.Fatalf("the licensed item lost its quantity: %v", form)
+	}
+	if form.Has("phases[0][items][1][quantity]") || form.Has("phases[1][items][1][quantity]") {
+		t.Fatalf("a quantity on the metered item: %v", form)
 	}
 
 	// No discount on the subscription: none on either phase.
@@ -153,8 +173,23 @@ func TestChangeTierAtPeriodEnd(t *testing.T) {
 	for p := 0; p < 2; p++ {
 		pre := "phases[" + strconv.Itoa(p) + "][discounts]"
 		got := []string{form.Get(pre + "[0][discount]"), form.Get(pre + "[1][coupon]"), form.Get(pre + "[2][discount]"), form.Get(pre + "[3][discount]")}
-		if strings.Join(got, ",") != "di_rate,co_old,di_more," {
+		if strings.Join(got, ",") != "di_rate,co_old,," {
 			t.Fatalf("phase %d discounts %v: %v", p, got, form)
+		}
+	}
+
+	// The phase lists none: the subscription's are carried, by id.
+	f = &fakeStripe{}
+	f.on("POST", "/v1/subscription_schedules", 200, sched)
+	f.on("POST", "/v1/subscription_schedules/sub_sched_1", 200, sched)
+	if _, err := f.serve(t).ChangeTierAtPeriodEnd(context.Background(), c, ""); err != nil {
+		t.Fatal(err)
+	}
+	_, form = formOf(t, f.writes[1])
+	for p := 0; p < 2; p++ {
+		pre := "phases[" + strconv.Itoa(p) + "][discounts]"
+		if got := form.Get(pre+"[0][discount]") + "," + form.Get(pre+"[1][discount]"); got != "di_rate,di_more" {
+			t.Fatalf("phase %d discounts %q: %v", p, got, form)
 		}
 	}
 	c.Discounts = nil
@@ -218,3 +253,31 @@ func TestPreviewTierNow(t *testing.T) {
 }
 
 func itoa(n int64) string { return strconv.FormatInt(n, 10) }
+
+// The period: the subscription's own (older API versions), else the plan
+// item's, else any item's (newer versions keep it on the items, and an item
+// need not carry a plan's lookup key).
+func TestSubscriptionPeriod(t *testing.T) {
+	var old, planItem, anyItem, none billing.Subscription
+	old.CurrentPeriodStart, old.CurrentPeriodEnd = 100, 200
+	item := billing.SubscriptionItem{CurrentPeriodStart: 300, CurrentPeriodEnd: 400}
+	item.Price.LookupKey = billing.PriceSoloMonthly
+	planItem.Items.Data = []billing.SubscriptionItem{{}, item}
+	anyItem.Items.Data = []billing.SubscriptionItem{{}, {CurrentPeriodStart: 500, CurrentPeriodEnd: 600}}
+	none.Items.Data = []billing.SubscriptionItem{{CurrentPeriodStart: 1}}
+	for name, c := range map[string]struct {
+		sub      billing.Subscription
+		from, to int64
+		ok       bool
+	}{
+		"subscription": {old, 100, 200, true},
+		"plan item":    {planItem, 300, 400, true},
+		"any item":     {anyItem, 500, 600, true},
+		"none":         {none, 0, 0, false},
+	} {
+		from, to, ok := c.sub.Period()
+		if ok != c.ok || (ok && (from.Unix() != c.from || to.Unix() != c.to)) {
+			t.Errorf("%s: %v %v %v", name, from, to, ok)
+		}
+	}
+}

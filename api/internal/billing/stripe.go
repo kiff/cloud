@@ -111,6 +111,12 @@ func (s *Stripe) call(ctx context.Context, method, path string, form url.Values,
 
 // callKeyed is call with an Idempotency-Key, so a retried write is done once.
 func (s *Stripe) callKeyed(ctx context.Context, method, path string, form url.Values, out any, idempotencyKey string) error {
+	return s.callAt(ctx, method, path, form, out, idempotencyKey, "")
+}
+
+// callAt is callKeyed at a fixed Stripe API version (Stripe-Version), for a
+// request whose parameters differ between versions; "" is the account's own.
+func (s *Stripe) callAt(ctx context.Context, method, path string, form url.Values, out any, idempotencyKey, version string) error {
 	var body *strings.Reader
 	target := s.apiBase + path
 	if method == http.MethodGet {
@@ -129,6 +135,9 @@ func (s *Stripe) callKeyed(ctx context.Context, method, path string, form url.Va
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	if idempotencyKey != "" {
 		req.Header.Set("Idempotency-Key", idempotencyKey)
+	}
+	if version != "" {
+		req.Header.Set("Stripe-Version", version)
 	}
 	resp, err := s.httpClient.Do(req)
 	if err != nil {
@@ -822,11 +831,20 @@ func (s *Stripe) RefundInvoice(ctx context.Context, id string) error {
 	return err
 }
 
-// Period is the subscription's current billing period.
+// Period is the subscription's current billing period: the subscription's
+// own (older API versions), else its plan item's, else the first item's that
+// has one (newer versions keep it on each item, and every item of a
+// subscription shares it).
 func (s Subscription) Period() (from, to time.Time, ok bool) {
 	start, end := s.CurrentPeriodStart, s.CurrentPeriodEnd
 	if start == 0 || end == 0 {
 		_, _, it := s.Plan()
+		start, end = it.CurrentPeriodStart, it.CurrentPeriodEnd
+	}
+	for _, it := range s.Items.Data {
+		if start != 0 && end != 0 {
+			break
+		}
 		start, end = it.CurrentPeriodStart, it.CurrentPeriodEnd
 	}
 	if start == 0 || end == 0 {

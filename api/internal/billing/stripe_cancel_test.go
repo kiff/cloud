@@ -21,6 +21,8 @@ type fakeStripe struct {
 		body   string
 	}
 	writes []string
+	// versions is each write's Stripe-Version header, "" for none.
+	versions []string
 }
 
 func (f *fakeStripe) serve(t *testing.T) *billing.Stripe {
@@ -31,6 +33,7 @@ func (f *fakeStripe) serve(t *testing.T) *billing.Stripe {
 		if r.Method != http.MethodGet {
 			b, _ := io.ReadAll(r.Body)
 			f.writes = append(f.writes, r.Method+" "+r.URL.Path+" key="+r.Header.Get("Idempotency-Key")+" "+string(b))
+			f.versions = append(f.versions, r.Header.Get("Stripe-Version"))
 		}
 		a, ok := f.answers[r.Method+" "+r.URL.Path]
 		if !ok {
