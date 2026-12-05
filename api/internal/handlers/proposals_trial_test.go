@@ -35,9 +35,15 @@ type sentTrialRig struct {
 
 func newSentTrialRig(t *testing.T, extra ...handlers.ProposalsOption) sentTrialRig {
 	t.Helper()
+	return newSentTrialRigFor(t, tenant.NewID(), extra...)
+}
+
+// newSentTrialRigFor is newSentTrialRig on the account tenantID.
+func newSentTrialRigFor(t *testing.T, tenantID string, extra ...handlers.ProposalsOption) sentTrialRig {
+	t.Helper()
 	ctx := context.Background()
 	tenantStore := tenant.NewMemoryStore()
-	tnt := tenant.Tenant{ID: tenant.NewID(), Slug: "tenant-sent-trial", Status: tenant.StatusActive}
+	tnt := tenant.Tenant{ID: tenantID, Slug: "tenant-sent-trial", Status: tenant.StatusActive}
 	if err := tenantStore.Create(ctx, tnt); err != nil {
 		t.Fatal(err)
 	}
@@ -67,7 +73,7 @@ func newSentTrialRig(t *testing.T, extra ...handlers.ProposalsOption) sentTrialR
 		t.Fatal(err)
 	}
 	h := handlers.NewProposalsHandler(rt, append([]handlers.ProposalsOption{handlers.WithProposalsMandates(mandate.NewAuthorizer(store, nil, nil)),
-		handlers.WithProposalsAgentDrafts(drafts), handlers.WithProposalsTenantStore(tenantStore)}, extra...)...)
+		handlers.WithProposalsAgentDrafts(drafts), handlers.WithProposalsTenantStore(tenantStore), gatewaySigned()}, extra...)...)
 	mux := http.NewServeMux()
 	h.Register(mux)
 	return sentTrialRig{

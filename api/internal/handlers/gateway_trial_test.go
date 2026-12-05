@@ -81,7 +81,7 @@ func newTrialRig(t *testing.T) trialRig {
 	}
 	drafts := agentdrafts.NewMemoryStore()
 	h := handlers.NewProposalsHandler(rt, handlers.WithProposalsMandates(mandate.NewAuthorizer(store, nil, nil)),
-		handlers.WithProposalsAgentDrafts(drafts))
+		handlers.WithProposalsAgentDrafts(drafts), gatewaySigned())
 	mux := http.NewServeMux()
 	h.Register(mux)
 	return trialRig{

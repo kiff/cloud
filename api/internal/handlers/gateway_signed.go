@@ -1,0 +1,41 @@
+package handlers
+
+import (
+	"errors"
+	"log/slog"
+	"net/http"
+
+	"github.com/kiff/cloud/contract/gatewaysig"
+)
+
+// Only KIFF's gateway decides a call in the gateway's domain. It decides
+// with the agent's own credential, and adds facts only it knows: the tool's
+// class (GatewayClassParam and the rest), whether its owner asks each call
+// (GatewayOwnerAskParam), the unit it read (GatewayUnitParam). Whoever holds
+// the agent's credential could send the same request, with facts of its
+// choosing, and take the permit a verify-mode tool accepts alone.
+//
+// So the gateway signs the exact body it sends (gatewaysig), and a decide
+// or trial in its domain whose body it didn't sign is refused: never decided
+// as if it carried fewer facts, where a call with no class is a write.
+
+// reasonGatewayUnsigned is the refusal's reason.
+const reasonGatewayUnsigned = "gateway_signature"
+
+const gatewayUnsignedMessage = "a call in the gateway's domain is decided only as KIFF's gateway sends it; nothing was decided"
+
+// WithProposalsGatewayKeys gives the keys the gateway's calls are verified
+// with (KIFF_GATEWAY_VERIFY_KEYS). With none, every call in the gateway's
+// domain is refused.
+func WithProposalsGatewayKeys(keys []gatewaysig.PublicKey) ProposalsOption {
+	return func(h *ProposalsHandler) { h.gatewayKeys = keys }
+}
+
+// gatewaySigned says whether body, sent to route, is the gateway's own.
+func (h *ProposalsHandler) gatewaySigned(r *http.Request, route string, body []byte) bool {
+	err := gatewaysig.Verify(r.Header.Get(gatewaysig.Header), route, body, h.gatewayKeys, h.now())
+	if err != nil && !errors.Is(err, gatewaysig.ErrUnsigned) {
+		h.logger.WarnContext(r.Context(), "proposals: a gateway call's signature isn't valid", slog.String("route", route))
+	}
+	return err == nil
+}
