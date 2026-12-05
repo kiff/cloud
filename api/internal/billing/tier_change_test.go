@@ -134,8 +134,8 @@ func TestChangeTierAtPeriodEnd(t *testing.T) {
 
 	// The phases are set at the version that knows a phase's duration, and
 	// iterations, which that version refuses, is never sent. Only that call
-	// names a version.
-	if strings.Join(f.versions, ",") != ","+billing.ScheduleVersion {
+	// names its own version; the others carry the pinned one.
+	if strings.Join(f.versions, ",") != billing.APIVersion+","+billing.ScheduleVersion {
 		t.Fatalf("versions %q", f.versions)
 	}
 	for k := range form {

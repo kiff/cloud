@@ -115,7 +115,7 @@ func (s *Stripe) callKeyed(ctx context.Context, method, path string, form url.Va
 }
 
 // callAt is callKeyed at a fixed Stripe API version (Stripe-Version), for a
-// request whose parameters differ between versions; "" is the account's own.
+// request whose parameters differ between versions; "" is APIVersion.
 func (s *Stripe) callAt(ctx context.Context, method, path string, form url.Values, out any, idempotencyKey, version string) error {
 	var body *strings.Reader
 	target := s.apiBase + path
@@ -133,6 +133,7 @@ func (s *Stripe) callAt(ctx context.Context, method, path string, form url.Value
 	}
 	req.Header.Set("Authorization", "Bearer "+s.secretKey)
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	setAPIVersion(req)
 	if idempotencyKey != "" {
 		req.Header.Set("Idempotency-Key", idempotencyKey)
 	}

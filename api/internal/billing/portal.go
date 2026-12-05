@@ -77,6 +77,7 @@ func (c *PortalClient) CreateSession(ctx context.Context, customerID, returnURL 
 	}
 	req.Header.Set("Authorization", "Bearer "+c.secretKey)
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	setAPIVersion(req)
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {

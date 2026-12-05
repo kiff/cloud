@@ -34,7 +34,7 @@ func TestApplyDiscountWithoutASchedule(t *testing.T) {
 	}
 	key, form := formOf(t, f.writes[0])
 	if !strings.HasPrefix(f.writes[0], "POST /v1/subscriptions/sub_1 ") || key != "kiff-discount-dsc_1-apply" ||
-		form.Get("discounts[0][coupon]") != "co_rate" || form.Get("proration_behavior") != "none" || f.versions[0] != "" {
+		form.Get("discounts[0][coupon]") != "co_rate" || form.Get("proration_behavior") != "none" || f.versions[0] != billing.APIVersion {
 		t.Fatalf("apply: %v %v", f.writes, f.versions)
 	}
 }
