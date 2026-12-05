@@ -127,7 +127,7 @@ func (a *agent) describePay(ctx context.Context, t Tool, in invocation.Invocatio
 	defer cancel()
 	fctx = mcp.WithCallHeader(fctx, PermitHeader, d.Permit)
 	fctx = mcp.WithCallHeader(fctx, CheckoutDescribeHeader, in.Key)
-	res, err := a.g.Forward.CallTool(fctx, t.UpstreamURL, credential, t.UpstreamTool, body)
+	res, err := a.g.Forward.CallTool(forControl(fctx, t), t.UpstreamURL, credential, t.UpstreamTool, body)
 	if err != nil {
 		if a.g.Logger != nil {
 			// The error may echo what was sent: logged, like the forward's, with the credential redacted.
