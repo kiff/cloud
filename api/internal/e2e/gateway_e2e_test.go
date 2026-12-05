@@ -206,13 +206,22 @@ func TestARelayCallAndASealedCallReachTheirTools(t *testing.T) {
 		"mode": "verify", "audience": relayURL, "idempotency_argument": "idempotency_key", "vendor_pins": pins}); code != http.StatusCreated {
 		t.Fatalf("connect the relay's fresh tool: %d %v", code, out)
 	}
+	// Money moved under a verb that isn't money's, on the owner's own route: irreversible by its verb (send_), and
+	// reviewed by no one.
+	if code, out := call(t, http.MethodPost, gw+"/v1/connections", ownerKey, map[string]any{"name": "send_funds", "url": "http://" + direct + "/", "tool": "send_funds"}); code != http.StatusCreated {
+		t.Fatalf("connect send_funds: %d %v", code, out)
+	}
 	// A Card for the agent granting them. K4 decides every account's calls by
-	// their class: the quote is irreversible (no verb any rule knows) and the
-	// refunds move money, so the Card opens each. The quote runs within the
-	// Card's count; a money call asks its owner each time (approved below).
+	// their class: the quote is irreversible (no verb any rule knows), send_funds
+	// is irreversible by its verb, and the refunds move money, so the Card opens
+	// each. A Card's count answers only an irreversible call whose class rests
+	// on review (its app's reviewed table, or the platform's own control host):
+	// the quote and send_funds were reviewed by no one, so each of their calls
+	// asks its owner, whatever the Card counts, as a money call does.
 	money := []map[string]any{{"class": "money"}}
+	irreversible := []map[string]any{{"class": "irreversible"}}
 	card := map[string]any{"id": "card-e2e", "subject": "agt_e2e", "domain": "gateway",
-		"grants": []map[string]any{{"action": "quote_direct", "opens": []map[string]any{{"class": "irreversible"}}},
+		"grants": []map[string]any{{"action": "quote_direct", "opens": irreversible}, {"action": "send_funds", "opens": irreversible},
 			{"action": "refund_relay", "opens": money}, {"action": "refund_fresh", "opens": money}},
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
 	if code, out := call(t, http.MethodPost, api+"/v1/me/mandates", owner, card); code != http.StatusCreated && code != http.StatusOK {
@@ -262,7 +271,7 @@ func TestARelayCallAndASealedCallReachTheirTools(t *testing.T) {
 		}
 		return callTool(name, args)
 	}
-	if ok, text := callTool("quote_direct", map[string]any{"order": "o-1", "amount_eur": 5}); !ok || !strings.Contains(text, "Quote #") {
+	if ok, text := approved("quote_direct", map[string]any{"order": "o-1", "amount_eur": 5}); !ok || !strings.Contains(text, "Quote #") {
 		t.Fatalf("the sealed call: %v %s", ok, text)
 	}
 	if ok, text := approved("refund_relay", map[string]any{"order": "o-2", "amount_eur": 5, "idempotency_key": "op-e2e-1"}); !ok || !strings.Contains(text, "Refund #") {
@@ -306,8 +315,15 @@ func TestARelayCallAndASealedCallReachTheirTools(t *testing.T) {
 	if ok, text := approved("refund_fresh", map[string]any{"order": "o-4", "amount_eur": 5, "idempotency_key": "op-e2e-fresh"}); !ok || !strings.Contains(text, "Refund #") {
 		t.Fatalf("the fresh tool's call: %v %s", ok, text)
 	}
-	if ok, text := callTool("quote_direct", map[string]any{"order": "o-5", "amount_eur": 5}); !ok || !strings.Contains(text, "Quote #") {
+	if ok, text := approved("quote_direct", map[string]any{"order": "o-5", "amount_eur": 5}); !ok || !strings.Contains(text, "Quote #") {
 		t.Fatalf("the sealed call after the patch: %v %s", ok, text)
+	}
+	// send_funds, opened and counted by the Card (100 a day): held for its owner on each call all the same, and
+	// sent only once approved. Nothing reaches the tool before.
+	for _, order := range []string{"o-6", "o-7"} {
+		if ok, text := approved("send_funds", map[string]any{"order": order, "amount_eur": 5000}); !ok || !strings.Contains(text, "Sent #") {
+			t.Fatalf("send_funds %s: %v %s", order, ok, text)
+		}
 	}
 	// The relay calls' bindings, in the order the calls were made: before the patch, patched, fresh.
 	rows, err := pool.Query(ctx, `SELECT pins FROM cloud_meta.permit_bindings WHERE tenant_id = $1 ORDER BY created_at`, tenantID)

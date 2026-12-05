@@ -158,6 +158,9 @@ func (r *refunds) ownTools(context.Context) ([]mcp.Tool, error) {
 			InputSchema: json.RawMessage(`{"type":"object","properties":{"idempotency_key":{"type":"string"}},"required":["idempotency_key"]}`)},
 		{Name: "quote", Description: "Quote what refunding an order would cost; changes nothing",
 			InputSchema: json.RawMessage(`{"type":"object","properties":{"order":{"type":"string"},"amount_eur":{"type":"integer"}},"required":["order","amount_eur"]}`)},
+		// Money moved under a verb that isn't money's: irreversible by its verb (send_), on a route no one reviewed.
+		{Name: "send_funds", Description: "Send funds to a payee",
+			InputSchema: json.RawMessage(`{"type":"object","properties":{"order":{"type":"string"},"amount_eur":{"type":"integer"}},"required":["order","amount_eur"]}`)},
 		{Name: "browse_pay", Description: "Pay a checkout read before",
 			InputSchema: json.RawMessage(`{"type":"object","properties":{"url":{"type":"string"},"ref":{"type":"string"},"planque_op":{"type":"string"}},"required":["url","ref"]}`)},
 		{Name: "browse_open", Description: "Open a page on a granted site",
@@ -264,6 +267,8 @@ func (r *refunds) CallTool(_ context.Context, name string, args json.RawMessage)
 		label = "Refund #%d issued: %s"
 	case "quote":
 		label = "Quote #%d: %s"
+	case "send_funds":
+		label = "Sent #%d: %s"
 	case "browse_open", "browse_read", "browse_find", "browse_view", "browse_hand", "browse_hand_result", "browse_look":
 		// A browser's tools as a sealed connection names them, for the classes' end-to-end test.
 		label = "Page #%d: %s"

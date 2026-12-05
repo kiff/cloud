@@ -35,7 +35,8 @@ func (c classedTools) ToolClasses(context.Context, string) (map[string]tooloutco
 // and its whole class would open finalising), and leaves a grant that names
 // its own openings as it is. It fills irreversible only: a delete or a
 // money tool opens only when its grant names it (28 Nov ruling), one case
-// for each class.
+// for each class. Nor does a tool irreversible by "unknown is closed" alone
+// on no reviewed route: its calls ask each time whatever a Card counts.
 func TestADraftOpensTheNarrowestCategoryFirst(t *testing.T) {
 	classes := map[string]tooloutcome.ToolClass{
 		"status":  {Class: "irreversible", Opens: []tooloutcome.ToolOpening{{Argument: "operation", Value: "finalize"}}},
@@ -49,6 +50,9 @@ func TestADraftOpensTheNarrowestCategoryFirst(t *testing.T) {
 		"purge":   {Class: "delete", Opens: []tooloutcome.ToolOpening{{Argument: "scope", Value: "draft"}}},
 		"wipe":    {Class: "delete"},
 		"invoice": {Class: "irreversible", Conditioned: true},
+		// Irreversible by "unknown is closed" alone, on no reviewed route:
+		// each call asks whatever a Card counts, so no Card says it opens it.
+		"execute": {Class: "irreversible", Unknown: true},
 	}
 	body := mandateBody{Domain: gatewayDomain, Grants: []mandateGrantBody{
 		{Action: "status"}, {Action: "send"}, {Action: "notes"}, {Action: "list"}, {Action: "unknown"}, {Action: "invoice"},
@@ -56,6 +60,7 @@ func TestADraftOpensTheNarrowestCategoryFirst(t *testing.T) {
 		{Action: "pay"}, {Action: "payout"},
 		{Action: "remove"}, {Action: "purge"},
 		{Action: "wipe", Opens: []mandateOpeningBody{{Class: "delete"}}},
+		{Action: "execute"},
 	}}
 	if !draftOpenings(&body, classes) {
 		t.Fatal("nothing opened")
@@ -68,6 +73,7 @@ func TestADraftOpensTheNarrowestCategoryFirst(t *testing.T) {
 		nil, nil,
 		nil, nil,
 		{{Class: "delete"}},
+		nil,
 	}
 	for i, g := range body.Grants {
 		got, _ := json.Marshal(g.Opens)

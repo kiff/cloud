@@ -20,17 +20,26 @@ import (
 // "unknown is closed" made the call irreversible (gateway.ClassByParam): the
 // one case a Card signed before the account's switch carries an opening
 // over for (mandate.CarriedOver).
+//
+// GatewayClassReviewedParam is true when an irreversible call's class rests
+// on review (gateway.ClassReviewedParam): its app's reviewed table, or the
+// platform's own tools on its control host. Only then may a Card's count
+// answer it; any other irreversible call (a rule's verb, or "unknown is
+// closed", on a route no one reviewed) may be money moved under another
+// verb, and asks its owner each time.
 const (
-	GatewayClassParam     = "kiff_class"
-	GatewayClassArgsParam = "kiff_class_args"
-	GatewayClassByParam   = "kiff_class_by"
+	GatewayClassParam         = "kiff_class"
+	GatewayClassArgsParam     = "kiff_class_args"
+	GatewayClassByParam       = "kiff_class_by"
+	GatewayClassReviewedParam = "kiff_class_reviewed"
 )
 
 // callClass is a call's class as the gateway sent it.
 type callClass struct {
-	class string
-	args  map[string]string
-	by    string
+	class    string
+	args     map[string]string
+	by       string
+	reviewed bool
 }
 
 // takeClass takes the class parameters out of a gateway call's parameters,
@@ -39,12 +48,13 @@ func takeClass(spec domain.Spec, prop kiffproposal.ActionProposal) (callClass, k
 	c, okClass := prop.Parameters[GatewayClassParam]
 	a, okArgs := prop.Parameters[GatewayClassArgsParam]
 	by, okBy := prop.Parameters[GatewayClassByParam]
-	if !okClass && !okArgs && !okBy {
+	reviewed, okReviewed := prop.Parameters[GatewayClassReviewedParam]
+	if !okClass && !okArgs && !okBy && !okReviewed {
 		return callClass{}, prop
 	}
 	params := make(map[string]any, len(prop.Parameters))
 	for k, p := range prop.Parameters {
-		if k != GatewayClassParam && k != GatewayClassArgsParam && k != GatewayClassByParam {
+		if k != GatewayClassParam && k != GatewayClassArgsParam && k != GatewayClassByParam && k != GatewayClassReviewedParam {
 			params[k] = p
 		}
 	}
@@ -55,6 +65,7 @@ func takeClass(spec domain.Spec, prop kiffproposal.ActionProposal) (callClass, k
 	out := callClass{}
 	out.class, _ = c.(string)
 	out.by, _ = by.(string)
+	out.reviewed, _ = reviewed.(bool)
 	if m, ok := a.(map[string]any); ok {
 		out.args = map[string]string{}
 		for k, v := range m {
@@ -93,9 +104,11 @@ func classFrom(ctx context.Context) callClass {
 // classInto sets K4 on req, for every account: the call's class and its
 // argument values. A money call always asks its owner, whatever the Card
 // opens: a payment is approved on the phone, each time. An irreversible call
-// (a send, a finalised document) asks too, unless every covering Card opened
-// it and holds a count: then it runs within that count, as the owner chose
-// (mandate.CardsAnswer). A call the gateway sent no class for is a write:
+// (a send, a finalised document) asks too, unless its class rests on review
+// (GatewayClassReviewedParam) and every covering Card opened it and holds a
+// count: then it runs within that count, as the owner chose
+// (mandate.CardsAnswer). An irreversible call no one reviewed always asks:
+// it may move money under a verb no rule knows. A call the gateway sent no class for is a write:
 // never a read by default.
 func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *mandate.Request) {
 	c := classFrom(ctx)
@@ -114,6 +127,6 @@ func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *ma
 	if (req.Class == mandate.ClassMoney || req.Class == mandate.ClassIrreversible) && req.OwnerAsk == "" && !purchaseDecided(ctx) {
 		req.OwnerAsk = words.OwnerAskEachCall
 		req.OwnerAskWhy = ownerAskLine(words.OwnerAskEachCall)
-		req.OwnerAskUnlessCounted = req.Class == mandate.ClassIrreversible
+		req.OwnerAskUnlessCounted = req.Class == mandate.ClassIrreversible && c.reviewed
 	}
 }

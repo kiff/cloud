@@ -56,7 +56,11 @@ func (h *MandatesHandler) toolClasses(r *http.Request, tenantID string) map[stri
 // already, and its whole class would open every other call, finalising
 // included. Delete and money are never filled: they start closed and open
 // only when the grant names them itself, as the owner asked (28 Nov
-// ruling). A grant that names its own openings keeps them. Each opening is a widening the owner
+// ruling). Nor is a tool irreversible by "unknown is closed" alone, on no
+// reviewed route (ToolClass.Unknown): each of its calls asks its owner
+// whatever a Card counts, so no Card says it opens them; the owner opens it
+// on the grant if the taf needs it.
+// A grant that names its own openings keeps them. Each opening is a widening the owner
 // reads, line by line, before the fingerprint (OpensOnNew, Widens). It
 // reports whether it opened anything.
 func draftOpenings(body *mandateBody, classes map[string]tooloutcome.ToolClass) bool {
@@ -67,7 +71,7 @@ func draftOpenings(body *mandateBody, classes map[string]tooloutcome.ToolClass) 
 	for i := range body.Grants {
 		g := &body.Grants[i]
 		tc, ok := classes[g.Action]
-		if len(g.Opens) > 0 || !ok || tc.Conditioned || tc.Class != mandate.ClassIrreversible {
+		if len(g.Opens) > 0 || !ok || tc.Conditioned || tc.Unknown || tc.Class != mandate.ClassIrreversible {
 			continue
 		}
 		if len(tc.Opens) == 0 {

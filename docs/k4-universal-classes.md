@@ -97,9 +97,18 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
   that count, and the call past it is outside the Card, as for any total. A Card that opens it with no count, a count of
   0 or a count per value, and a carried-over call, ask the owner each time. **A money call always asks**, whatever the
   Card opens or counts (`mandate.CardsAnswer`).
+- **Only a reviewed irreversible class is counted.** A Card's count answers an irreversible call only when its class
+  rests on review: its app's reviewed table names it irreversible, or it's one of the platform's own tools on its own
+  control host (`web_read`, `taf_results` and `version_install` included). The gateway says so in
+  `kiff_class_reviewed`, which an agent can't set. Any other irreversible call, whether by a rule's verb (`send_funds`)
+  or by "unknown is closed", on a custom or unreviewed route, **asks the owner each time** whatever the Card counts: it
+  can be money moved under a verb that isn't money's, and a count bounds calls, not amounts.
 - **A draft's openings** (`draftOpenings`), on every account: KIFF fills `irreversible` for a granted tool its table
   classes so, as the draft is made or previewed, and each is a line the owner reads before the fingerprint. It never
   fills `delete` or `money`: those open only when the grant names them itself, as the owner asked (28 Nov ruling).
+  Nor does it fill a tool irreversible by "unknown is closed" alone on no reviewed route (`gateway.tools.class_unknown`):
+  each of its calls asks whatever a Card counts, so no Card says it opens it. The owner opens it on the grant if the taf
+  needs it.
   What's shown is what's signed: the preview answers the openings it filled as `openings_digest`, and a submit that
   confirms carries it in its signed body. KIFF fills again and refuses with `read_again` when they differ, or when the
   digest is missing and something would be filled. A batch's preview (a first start) fills with the classes the batch's

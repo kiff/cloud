@@ -43,6 +43,7 @@ type overlayClass struct {
 	Class       string                    `json:"class"`
 	Opens       []tooloutcome.ToolOpening `json:"opens,omitempty"`
 	Conditioned bool                      `json:"conditioned,omitempty"`
+	Unknown     bool                      `json:"unknown,omitempty"`
 }
 
 type overlayKey struct{}
@@ -97,7 +98,7 @@ func overlayFor(id auth.Identity, contract string, titles map[string]string, cla
 		if tcs == nil {
 			tcs = map[string]tooloutcome.ToolClass{}
 		}
-		tcs[name] = tooloutcome.ToolClass{Class: c.Class, Opens: c.Opens, Conditioned: c.Conditioned}
+		tcs[name] = tooloutcome.ToolClass{Class: c.Class, Opens: c.Opens, Conditioned: c.Conditioned, Unknown: c.Unknown}
 	}
 	return &contractOverlay{actions: parsed.Spec.Actions, titles: titles, classes: tcs}, 0, ""
 }

@@ -384,6 +384,10 @@ type ToolClass struct {
 	Class       string
 	Opens       []ToolOpening
 	Conditioned bool
+	// Unknown: irreversible by "unknown is closed" alone, on no reviewed
+	// route (gateway.tools.class_unknown). Each of its calls asks its owner
+	// whatever a Card counts, so a draft opens nothing for it.
+	Unknown bool
 }
 
 // ToolOpening is an opening for one value of one argument.
@@ -402,7 +406,7 @@ func (p *Postgres) ToolClasses(ctx context.Context, tenantID string) (map[string
 	if p == nil || p.pool == nil {
 		return nil, errors.New("tooloutcome: no database")
 	}
-	rows, err := p.pool.Query(ctx, `SELECT name, class, class_opens, class_conditioned FROM gateway.tools WHERE tenant_id = $1 AND class <> ''`, tenantID)
+	rows, err := p.pool.Query(ctx, `SELECT name, class, class_opens, class_conditioned, class_unknown FROM gateway.tools WHERE tenant_id = $1 AND class <> ''`, tenantID)
 	if err != nil {
 		return nil, err
 	}
@@ -412,7 +416,7 @@ func (p *Postgres) ToolClasses(ctx context.Context, tenantID string) (map[string
 		var name string
 		var tc ToolClass
 		var opens []byte
-		if err := rows.Scan(&name, &tc.Class, &opens, &tc.Conditioned); err != nil {
+		if err := rows.Scan(&name, &tc.Class, &opens, &tc.Conditioned, &tc.Unknown); err != nil {
 			return nil, err
 		}
 		if len(opens) > 0 {

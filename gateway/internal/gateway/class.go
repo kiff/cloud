@@ -75,6 +75,16 @@ const ClassByUnknown = "unknown"
 // GatewayClassByParam), beside ClassParam. Absent for every other call.
 const ClassByParam = "kiff_class_by"
 
+// ClassReviewedParam tells KIFF (apps/api GatewayClassReviewedParam) that
+// an irreversible call's class rests on review (Tool.classReviewed): its
+// app's reviewed table names it irreversible, or it's one of the platform's
+// own tools on its own control host. Only then may a Card's count answer it
+// (mandate.CardsAnswer). Absent for every other call: an irreversible call by
+// a rule's verb or by "unknown is closed" can be money moved under another
+// verb on a route no one reviewed (a custom connector's send_funds), so it
+// asks its owner each time.
+const ClassReviewedParam = "kiff_class_reviewed"
+
 // UniversalFor says whether an account is on the universal classes: every
 // account is. Its switch time, which only says what an older Card carries
 // over, is KIFF's (apps/api, KIFF_K4_UNIVERSAL).
@@ -358,6 +368,23 @@ func (t Tool) Class() Class {
 // ClassBy is the tool's class and why (ClassifyBy).
 func (t Tool) ClassBy() (Class, string) {
 	return ClassifyBy(ClassedTool{App: t.App, Name: t.classedName(), ReadOnly: t.ReadOnly, Money: t.Money, Destructive: t.DestructiveHint, Operation: t.pinnedOperation(), Universal: t.Universal, Control: t.Control && onControlHost(t.UpstreamURL)})
+}
+
+// classReviewed says whether a call of class c is irreversible on review:
+// its app's reviewed table says irreversible for the tool (a rule that
+// raised a table's write doesn't count), or the tool is the platform's own,
+// on its own control host, where every tool is the platform's and none moves
+// money (web_read, taf_results and version_install, irreversible as unknown,
+// included). A person's own server marked control is no control host.
+func (t Tool) classReviewed(c Class) bool {
+	if c != ClassIrreversible {
+		return false
+	}
+	if t.Control && onControlHost(t.UpstreamURL) {
+		return true
+	}
+	tc, ok := tableClass(t.App, t.classedName())
+	return ok && tc == ClassIrreversible
 }
 
 // Conditioned says whether its app's reviewed table has a condition that can

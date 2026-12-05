@@ -75,11 +75,17 @@ func TestTheCardContract(t *testing.T) {
 	relay := freeAddr(t)
 	start(t, toolBin, nil, "http://"+relay+"/calls", "-addr", relay, "-tools", toolsFile)
 	relayURL := "http://" + relay + "/mcp/" + tenantID + "/grt_contract"
+	// The platform's own control server, where a taf's door tools are served, as in production: its host is the
+	// gateway's KIFF_CONTROL_HOSTS, so a Card's count answers its irreversible tools (a fixed answer), as it answers
+	// no tool on a route no one reviewed.
+	control := freeAddr(t)
+	start(t, toolBin, nil, "http://"+control+"/calls", "-addr", control, "-tools", toolsFile)
+	controlURL := "http://" + control + "/mcp/" + tenantID + "/control"
 	apiAddr, gwAddr := freeAddr(t), freeAddr(t)
 	start(t, apiBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_AUTH_PROVIDER=stub", "KIFF_STUB_SUBJECTS=" + owner, "KIFF_DEMO_TENANT_ID=" + tenantID,
 		"KIFF_PERMIT_SIGNING_KEY=e2e-1:" + seed(), "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_LOG_FORMAT=text"}, "http://"+apiAddr+"/healthz", "-addr", apiAddr)
 	start(t, gwBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_GATEWAY_CREDENTIAL_KEYS=e2e:" + base64.StdEncoding.EncodeToString(func() []byte { b := make([]byte, 32); _, _ = rand.Read(b); return b }()), "KIFF_API_URL=http://" + apiAddr,
-		"KIFF_GATEWAY_ALLOW_PRIVATE_TOOLS=true", "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_LOG_FORMAT=text"}, "http://"+gwAddr+"/healthz", "-addr", gwAddr)
+		"KIFF_GATEWAY_ALLOW_PRIVATE_TOOLS=true", "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_CONTROL_HOSTS=http://" + control, "KIFF_LOG_FORMAT=text"}, "http://"+gwAddr+"/healthz", "-addr", gwAddr)
 	api, gw := "http://"+apiAddr, "http://"+gwAddr
 	key := func(body map[string]any) string {
 		code, out := call(t, http.MethodPost, api+"/v1/keys", owner, body)
@@ -97,9 +103,17 @@ func TestTheCardContract(t *testing.T) {
 		if r.Caller != "connector" {
 			bearer = owner
 		}
+		// A taf's door tools are the platform's own: on its control server, marked control, as tafs connects them.
+		server, door := relayURL, strings.HasPrefix(id, "door_") && r.Caller != "connector"
+		if door {
+			server = controlURL
+		}
 		var req map[string]any
-		if err := json.Unmarshal(bytes.ReplaceAll(r.Request, []byte("{server}"), []byte(relayURL)), &req); err != nil {
+		if err := json.Unmarshal(bytes.ReplaceAll(r.Request, []byte("{server}"), []byte(server)), &req); err != nil {
 			t.Fatal(err)
+		}
+		if door {
+			req["control"] = true
 		}
 		if code, out := call(t, http.MethodPost, gw+"/v1/connections", bearer, req); code != http.StatusCreated {
 			t.Fatalf("connect %s: %d %v", id, code, out)
@@ -148,7 +162,7 @@ func TestTheCardContract(t *testing.T) {
 		issue("door_send_held")
 		agentKey := key(map[string]any{"label": "desk", "agent_id": "agt_desk", "roles": []string{"gateway_agent"}})
 		received := func() int64 {
-			resp, err := http.Get("http://" + relay + "/calls")
+			resp, err := http.Get("http://" + control + "/calls")
 			if err != nil {
 				t.Fatal(err)
 			}

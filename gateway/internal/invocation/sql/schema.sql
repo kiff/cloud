@@ -292,6 +292,12 @@ CREATE TABLE IF NOT EXISTS gateway.object_claims (
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class text NOT NULL DEFAULT '';
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_opens jsonb;
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_conditioned boolean NOT NULL DEFAULT false;
+-- class_unknown: the class is irreversible by "unknown is closed" alone (no
+-- verb or noun any rule knows), on no reviewed route (no reviewed table names
+-- it, and it isn't the platform's own on its control host). A draft opens
+-- nothing for it: each of its calls asks its owner whatever a Card counts, so
+-- no Card says it opens them. Written again at each gateway start.
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_unknown boolean NOT NULL DEFAULT false;
 
 -- What a relay changed on a tool it registered (PATCH /v1/connections/{name}):
 -- the relay-owned fields (app, destructive_hint, vendor_pins) before and

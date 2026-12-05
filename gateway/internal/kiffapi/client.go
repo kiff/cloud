@@ -721,6 +721,7 @@ type ToolClass struct {
 	Class       string          `json:"class"`
 	Opens       json.RawMessage `json:"opens,omitempty"`
 	Conditioned bool            `json:"conditioned,omitempty"`
+	Unknown     bool            `json:"unknown,omitempty"`
 }
 
 type rawResp struct {

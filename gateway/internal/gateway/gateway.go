@@ -933,6 +933,9 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 	if by != "" {
 		params[ClassByParam] = by
 	}
+	if t.classReviewed(class) {
+		params[ClassReviewedParam] = true
+	}
 	return params, nil
 }
 

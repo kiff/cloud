@@ -45,14 +45,36 @@ func TestTheCallsClassIsReadForEveryAccount(t *testing.T) {
 	if !none.K4 || none.Class != "write" || none.OwnerAsk != "" {
 		t.Errorf("no class sent: %+v", none)
 	}
-	// An irreversible call asks too, unless the Cards answer it (a Card that
-	// opens it and counts it: mandate.CardsAnswer); a money call never lets
-	// them. A delete is refused until opened, and decided by the Card once it is.
-	var fin, del mandate.Request
-	h.classInto(withClass(context.Background(), callClass{class: "irreversible"}), "t_k4", &fin)
-	h.classInto(withClass(context.Background(), callClass{class: "delete"}), "t_k4", &del)
+	// An irreversible call asks too. Only one whose class rests on review
+	// (its app's reviewed table, or the platform's own tool on its control
+	// host) lets the Cards answer it (a Card that opens and counts it:
+	// mandate.CardsAnswer). One no one reviewed (a rule's verb or "unknown
+	// is closed", such as a custom connector's send_funds) asks each time,
+	// whatever a Card counts: it may move money under another verb. A money
+	// call never lets them. A delete is refused until opened, and decided by
+	// the Card once it is.
+	var fin, unreviewed, unknown, del mandate.Request
+	h.classInto(withClass(context.Background(), callClass{class: "irreversible", reviewed: true}), "t_k4", &fin)
+	h.classInto(withClass(context.Background(), callClass{class: "irreversible"}), "t_k4", &unreviewed)
+	h.classInto(withClass(context.Background(), callClass{class: "irreversible", by: mandate.ClassByUnknown}), "t_k4", &unknown)
+	h.classInto(withClass(context.Background(), callClass{class: "delete", reviewed: true}), "t_k4", &del)
 	if fin.OwnerAsk != words.OwnerAskEachCall || !fin.OwnerAskUnlessCounted || del.OwnerAsk != "" || del.OwnerAskUnlessCounted {
 		t.Errorf("irreversible: %+v, delete: %+v", fin, del)
+	}
+	for name, r := range map[string]mandate.Request{"unreviewed": unreviewed, "unknown": unknown} {
+		if r.OwnerAsk != words.OwnerAskEachCall || r.OwnerAskUnlessCounted {
+			t.Errorf("an irreversible call no one reviewed (%s): %+v", name, r)
+		}
+	}
+	// The mark is taken out with the class; only a true reads as reviewed.
+	marked := kiffproposal.ActionProposal{ID: "p2", ActionName: "send_q1", Parameters: map[string]any{
+		GatewayClassParam: "irreversible", GatewayClassReviewedParam: true, "to": "x"}}
+	if c, out := takeClass(domain.Spec{Domain: gatewayDomain}, marked); !c.reviewed || len(out.Parameters) != 1 {
+		t.Errorf("the reviewed mark: %+v, %v", c, out.Parameters)
+	}
+	marked.Parameters[GatewayClassReviewedParam] = "true"
+	if c, _ := takeClass(domain.Spec{Domain: gatewayDomain}, marked); c.reviewed {
+		t.Errorf("a mark that isn't true read as reviewed: %+v", c)
 	}
 	// A money call keeps a stronger ask it already has.
 	sealed := mandate.Request{OwnerAsk: words.OwnerAskSealedFill}
