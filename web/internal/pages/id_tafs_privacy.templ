@@ -123,13 +123,13 @@ templ tafsPrivacyGoogleID() {
 		}
 		<ul>
 			if len(googleManaged()) == 0 && len(googleInHouse("id")) > 0 {
-				<li><strong>Apa yang dibaca dan ditulisnya:</strong> apa yang dibutuhkan pekerjaan taf itu: spreadsheet yang dijaganya tetap mutakhir, atau acara di kalender yang diurusnya. Ia mengubahnya hanya jika Card taf itu mengizinkan, dan apa pun yang melebihi batas Card menunggu persetujuan Anda.</li>
+				<li><strong>Apa yang dibaca dan ditulisnya:</strong> apa yang dibutuhkan pekerjaan taf itu: spreadsheet yang dijaganya tetap mutakhir, atau acara di kalender yang diurusnya. Ia mengubahnya hanya jika Card taf itu mengizinkan, dan apa pun yang melebihi batas Card menunggu persetujuan Anda atau ditolak, sesuai ketentuan Card.</li>
 			} else {
 				<li><strong>Apa yang dibaca dan ditulisnya:</strong> apa yang dibutuhkan pekerjaan taf itu. Di Gmail Anda, ia membaca pesan dan utas Anda untuk menemukan yang perlu dijawab, dan menulis draf; ia mengirim email hanya jika Card taf itu mengizinkan. Di Google Calendar dan Google Sheets, ia membaca acara di kalender yang diurusnya, atau spreadsheet yang dijaganya tetap mutakhir, dan mengubahnya hanya jika Card taf itu mengizinkan.
 					if googleListed("Google Tasks") {
 						Di Google Tasks, ia membaca daftar tugas yang diurusnya, dan menambah, menyelesaikan, memindahkan, atau menghapus tugas hanya jika Card taf itu mengizinkan.
 					}
-					Apa pun yang melebihi batas Card menunggu persetujuan Anda.</li>
+					Apa pun yang melebihi batas Card menunggu persetujuan Anda atau ditolak, sesuai ketentuan Card.</li>
 			}
 			<li><strong>Mengapa:</strong> hanya untuk mengerjakan pekerjaan yang Anda siapkan untuk taf itu, dan untuk menunjukkan akun Google mana yang terhubung dengannya: alamat emailnya, disimpan bersama koneksi sampai Anda memutusnya.</li>
 			if len(googleManaged()) > 0 || len(googleInHouse("id")) > 0 {

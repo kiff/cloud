@@ -123,13 +123,13 @@ templ tafsPrivacyGoogleCS() {
 		}
 		<ul>
 			if len(googleManaged()) == 0 && len(googleInHouse("cs")) > 0 {
-				<li><strong>Co čte a zapisuje:</strong> to, co úloha tafu potřebuje: tabulky, které udržuje aktuální, nebo události v kalendářích, o které se stará. Mění je pouze tam, kde to Card tafu povoluje, a vše nad limity Cardu čeká na vaše schválení.</li>
+				<li><strong>Co čte a zapisuje:</strong> to, co úloha tafu potřebuje: tabulky, které udržuje aktuální, nebo události v kalendářích, o které se stará. Mění je pouze tam, kde to Card tafu povoluje, a vše nad limity Cardu čeká na vaše schválení, nebo je odmítnuto, jak stanoví Card.</li>
 			} else {
 				<li><strong>Co čte a zapisuje:</strong> to, co úloha tafu potřebuje. Ve vašem Gmailu čte vaše zprávy a vlákna, aby našel ty, které vyžadují odpověď, a píše koncepty; poštu odesílá pouze tam, kde to Card tafu povoluje. V Google Calendar a Google Sheets čte události v kalendářích, o které se stará, nebo tabulky, které udržuje aktuální, a mění je pouze tam, kde to Card tafu povoluje.
 					if googleListed("Google Tasks") {
 						V Google Tasks čte seznamy úkolů, o které se stará, a přidává, dokončuje, přesouvá nebo maže úkoly pouze tam, kde to Card tafu povoluje.
 					}
-					Vše nad limity Cardu čeká na vaše schválení.</li>
+					Vše nad limity Cardu čeká na vaše schválení, nebo je odmítnuto, jak stanoví Card.</li>
 			}
 			<li><strong>Proč:</strong> pouze k provedení úlohy, kterou jste pro daný taf nastavili, a k tomu, aby vám ukázal, ke kterému účtu Google je připojen: jeho e-mailovou adresu, uchovávanou spolu s připojením, dokud jej neodpojíte.</li>
 			if len(googleManaged()) > 0 || len(googleInHouse("cs")) > 0 {

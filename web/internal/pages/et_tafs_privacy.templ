@@ -123,13 +123,13 @@ templ tafsPrivacyGoogleET() {
 		}
 		<ul>
 			if len(googleManaged()) == 0 && len(googleInHouse("et")) > 0 {
-				<li><strong>Mida see loeb ja kirjutab:</strong> seda, mida tafi töö vajab: arvutustabeleid, mida see ajakohasena hoiab, või sündmusi kalendrites, mida see haldab. Neid muudab see ainult seal, kus tafi Card seda lubab, ja kõik, mis ületab Cardi piire, ootab teie kinnitust.</li>
+				<li><strong>Mida see loeb ja kirjutab:</strong> seda, mida tafi töö vajab: arvutustabeleid, mida see ajakohasena hoiab, või sündmusi kalendrites, mida see haldab. Neid muudab see ainult seal, kus tafi Card seda lubab, ja kõik, mis ületab Cardi piire, ootab teie kinnitust või lükatakse tagasi, nagu Card ütleb.</li>
 			} else {
 				<li><strong>Mida see loeb ja kirjutab:</strong> seda, mida tafi töö vajab. Teie Gmailis loeb see teie sõnumeid ja lõimi, et leida need, mis vajavad vastust, ning kirjutab mustandeid; kirju saadab see ainult seal, kus tafi Card seda lubab. Google Calendaris ja Google Sheetsis loeb see sündmusi kalendrites, mida see haldab, või arvutustabeleid, mida see ajakohasena hoiab, ning muudab neid ainult seal, kus tafi Card seda lubab.
 					if googleListed("Google Tasks") {
 						Google Tasksis loeb see ülesandeloendeid, mida see haldab, ning lisab, lõpetab, teisaldab või kustutab ülesandeid ainult seal, kus tafi Card seda lubab.
 					}
-					Kõik, mis ületab Cardi piire, ootab teie kinnitust.</li>
+					Kõik, mis ületab Cardi piire, ootab teie kinnitust või lükatakse tagasi, nagu Card ütleb.</li>
 			}
 			<li><strong>Miks:</strong> ainult selle töö tegemiseks, mille selle tafi jaoks seadistasite, ja selleks, et näidata teile, millise Google'i kontoga see on ühendatud: selle e-posti aadressi, mida hoitakse koos ühendusega, kuni ühenduse katkestate.</li>
 			if len(googleManaged()) > 0 || len(googleInHouse("et")) > 0 {

@@ -214,7 +214,7 @@ func tafsPrivacyGooglePL() templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("pl")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Co odczytuje i zapisuje:</strong> to, czego potrzebuje zadanie tafa: arkusze, które aktualizuje, albo wydarzenia w kalendarzach, którymi się zajmuje. Zmienia je tylko tam, gdzie pozwala na to Card tafa, a wszystko ponad limity Card czeka na Twoje zatwierdzenie.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Co odczytuje i zapisuje:</strong> to, czego potrzebuje zadanie tafa: arkusze, które aktualizuje, albo wydarzenia w kalendarzach, którymi się zajmuje. Zmienia je tylko tam, gdzie pozwala na to Card tafa, a wszystko ponad limity Card czeka na Twoje zatwierdzenie albo jest odrzucane, tak jak stanowi Card.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -229,7 +229,7 @@ func tafsPrivacyGooglePL() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Wszystko ponad limity Card czeka na Twoje zatwierdzenie.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Wszystko ponad limity Card czeka na Twoje zatwierdzenie albo jest odrzucane, tak jak stanowi Card.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

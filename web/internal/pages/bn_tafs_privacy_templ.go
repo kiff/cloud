@@ -215,7 +215,7 @@ func tafsPrivacyGoogleBN() templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("bn")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>এটি কী পড়ে ও লেখে:</strong> taf-এর কাজের যা দরকার: এটি যে স্প্রেডশিট হালনাগাদ রাখে, বা যে ক্যালেন্ডার দেখে তার ইভেন্ট। Card যেখানে অনুমতি দেয় শুধু সেখানেই এটি তা বদলায়, এবং Card-এর সীমার বেশি যা কিছু তা আপনার অনুমোদনের অপেক্ষায় থাকে।</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>এটি কী পড়ে ও লেখে:</strong> taf-এর কাজের যা দরকার: এটি যে স্প্রেডশিট হালনাগাদ রাখে, বা যে ক্যালেন্ডার দেখে তার ইভেন্ট। Card যেখানে অনুমতি দেয় শুধু সেখানেই এটি তা বদলায়, এবং Card-এর সীমার বেশি যা কিছু তা Card যেমন বলে সেই অনুযায়ী আপনার অনুমোদনের অপেক্ষায় থাকে বা প্রত্যাখ্যাত হয়।</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -230,7 +230,7 @@ func tafsPrivacyGoogleBN() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Card-এর সীমার বেশি যা কিছু তা আপনার অনুমোদনের অপেক্ষায় থাকে।</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Card-এর সীমার বেশি যা কিছু তা Card যেমন বলে সেই অনুযায়ী আপনার অনুমোদনের অপেক্ষায় থাকে বা প্রত্যাখ্যাত হয়।</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

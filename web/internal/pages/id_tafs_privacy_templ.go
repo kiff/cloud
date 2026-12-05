@@ -215,7 +215,7 @@ func tafsPrivacyGoogleID() templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("id")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Apa yang dibaca dan ditulisnya:</strong> apa yang dibutuhkan pekerjaan taf itu: spreadsheet yang dijaganya tetap mutakhir, atau acara di kalender yang diurusnya. Ia mengubahnya hanya jika Card taf itu mengizinkan, dan apa pun yang melebihi batas Card menunggu persetujuan Anda.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Apa yang dibaca dan ditulisnya:</strong> apa yang dibutuhkan pekerjaan taf itu: spreadsheet yang dijaganya tetap mutakhir, atau acara di kalender yang diurusnya. Ia mengubahnya hanya jika Card taf itu mengizinkan, dan apa pun yang melebihi batas Card menunggu persetujuan Anda atau ditolak, sesuai ketentuan Card.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -230,7 +230,7 @@ func tafsPrivacyGoogleID() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Apa pun yang melebihi batas Card menunggu persetujuan Anda.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Apa pun yang melebihi batas Card menunggu persetujuan Anda atau ditolak, sesuai ketentuan Card.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

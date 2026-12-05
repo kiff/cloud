@@ -216,7 +216,7 @@ func tafsPrivacyGoogleTK() templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("tk")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Ol näme okaýar we ýazýar:</strong> taf-yň işiniň talap edýän zatlaryny: täzelenen saklaýan hasaplaýyş jedwellerini ýa-da seredýän senenamalarynyň wakalaryny. Ol olary diňe taf-yň Card-y rugsat berýän ýerinde üýtgedýär, Card-yň çäklerinden geçýän zatlar bolsa siziň tassyklamaňyza garaşýar.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Ol näme okaýar we ýazýar:</strong> taf-yň işiniň talap edýän zatlaryny: täzelenen saklaýan hasaplaýyş jedwellerini ýa-da seredýän senenamalarynyň wakalaryny. Ol olary diňe taf-yň Card-y rugsat berýän ýerinde üýtgedýär, Card-yň çäklerinden geçýän zatlar bolsa Card-da aýdylyşy ýaly, siziň tassyklamaňyza garaşýar ýa-da ret edilýär.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -231,7 +231,7 @@ func tafsPrivacyGoogleTK() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Card-yň çäklerinden geçýän zatlar siziň tassyklamaňyza garaşýar.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Card-yň çäklerinden geçýän zatlar Card-da aýdylyşy ýaly, siziň tassyklamaňyza garaşýar ýa-da ret edilýär.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

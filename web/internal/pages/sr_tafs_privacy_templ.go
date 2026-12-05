@@ -215,7 +215,7 @@ func tafsPrivacyGoogleSR() templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("sr")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Šta čita i piše:</strong> ono što je potrebno poslu taf-a: tabele koje ažurira ili događaje u kalendarima o kojima se stara. Menja ih samo gde Card taf-a to dozvoljava, a sve preko ograničenja Card-a čeka vaše odobrenje.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Šta čita i piše:</strong> ono što je potrebno poslu taf-a: tabele koje ažurira ili događaje u kalendarima o kojima se stara. Menja ih samo gde Card taf-a to dozvoljava, a sve preko ograničenja Card-a čeka vaše odobrenje ili se odbija, kako Card određuje.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -230,7 +230,7 @@ func tafsPrivacyGoogleSR() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Sve preko ograničenja Card-a čeka vaše odobrenje.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Sve preko ograničenja Card-a čeka vaše odobrenje ili se odbija, kako Card određuje.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

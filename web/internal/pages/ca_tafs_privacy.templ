@@ -123,13 +123,13 @@ templ tafsPrivacyGoogleCA() {
 		}
 		<ul>
 			if len(googleManaged()) == 0 && len(googleInHouse("ca")) > 0 {
-				<li><strong>Què llegeix i escriu:</strong> el que necessita la feina del taf: els fulls de càlcul que manté al dia, o els esdeveniments dels calendaris de què s'ocupa. Només els canvia allà on el Card del taf ho permet, i tot el que superi els límits del Card espera la vostra aprovació.</li>
+				<li><strong>Què llegeix i escriu:</strong> el que necessita la feina del taf: els fulls de càlcul que manté al dia, o els esdeveniments dels calendaris de què s'ocupa. Només els canvia allà on el Card del taf ho permet, i tot el que superi els límits del Card espera la vostra aprovació o es rebutja, segons el que digui el Card.</li>
 			} else {
 				<li><strong>Què llegeix i escriu:</strong> el que necessita la feina del taf. Al vostre Gmail, llegeix els vostres missatges i fils per trobar els que necessiten resposta, i escriu esborranys; només envia correu allà on el Card del taf ho permet. A Google Calendar i Google Sheets, llegeix els esdeveniments dels calendaris de què s'ocupa, o els fulls de càlcul que manté al dia, i només els canvia allà on el Card del taf ho permet.
 					if googleListed("Google Tasks") {
 						A Google Tasks, llegeix les llistes de tasques de què s'ocupa, i afegeix, completa, mou o elimina tasques només allà on el Card del taf ho permet.
 					}
-					Tot el que superi els límits del Card espera la vostra aprovació.</li>
+					Tot el que superi els límits del Card espera la vostra aprovació o es rebutja, segons el que digui el Card.</li>
 			}
 			<li><strong>Per què:</strong> només per fer la feina que heu configurat per a aquell taf, i per mostrar-vos a quin compte de Google està connectat: la seva adreça electrònica, conservada amb la connexió fins que la desconnecteu.</li>
 			if len(googleManaged()) > 0 || len(googleInHouse("ca")) > 0 {

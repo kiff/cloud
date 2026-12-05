@@ -123,13 +123,13 @@ templ tafsPrivacyGoogleHR() {
 		}
 		<ul>
 			if len(googleManaged()) == 0 && len(googleInHouse("hr")) > 0 {
-				<li><strong>Što čita i piše:</strong> ono što je potrebno za posao tafa: proračunske tablice koje ažurira ili događaje u kalendarima o kojima se brine. Mijenja ih samo ondje gdje to tafov Card dopušta, a sve što prelazi ograničenja Carda čeka vaše odobrenje.</li>
+				<li><strong>Što čita i piše:</strong> ono što je potrebno za posao tafa: proračunske tablice koje ažurira ili događaje u kalendarima o kojima se brine. Mijenja ih samo ondje gdje to tafov Card dopušta, a sve što prelazi ograničenja Carda čeka vaše odobrenje ili se odbija, kako Card određuje.</li>
 			} else {
 				<li><strong>Što čita i piše:</strong> ono što je potrebno za posao tafa. U vašem Gmailu čita vaše poruke i niti razgovora kako bi pronašao one na koje treba odgovoriti te piše skice; poštu šalje samo ondje gdje to tafov Card dopušta. U aplikacijama Google Calendar i Google Sheets čita događaje u kalendarima o kojima se brine ili proračunske tablice koje ažurira te ih mijenja samo ondje gdje to tafov Card dopušta.
 					if googleListed("Google Tasks") {
 						U aplikaciji Google Tasks čita popise zadataka o kojima se brine te dodaje, dovršava, premješta ili briše zadatke samo ondje gdje to tafov Card dopušta.
 					}
-					Sve što prelazi ograničenja Carda čeka vaše odobrenje.</li>
+					Sve što prelazi ograničenja Carda čeka vaše odobrenje ili se odbija, kako Card određuje.</li>
 			}
 			<li><strong>Zašto:</strong> samo kako bi obavio posao koji ste postavili za tog tafa i kako bi vam pokazao s kojim je Google računom povezan: njegovu adresu e-pošte, koja se čuva uz vezu dok je ne prekinete.</li>
 			if len(googleManaged()) > 0 || len(googleInHouse("hr")) > 0 {

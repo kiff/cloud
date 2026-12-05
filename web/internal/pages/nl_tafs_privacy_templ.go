@@ -215,7 +215,7 @@ func tafsPrivacyGoogleNL() templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("nl")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Wat het leest en schrijft:</strong> wat de taak van het taf nodig heeft: de spreadsheets die het bijhoudt, of de afspraken in de agenda's waar het voor zorgt. Het wijzigt ze alleen waar de Card van het taf dat toestaat, en alles boven de limieten van de Card wacht op je goedkeuring.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Wat het leest en schrijft:</strong> wat de taak van het taf nodig heeft: de spreadsheets die het bijhoudt, of de afspraken in de agenda's waar het voor zorgt. Het wijzigt ze alleen waar de Card van het taf dat toestaat, en alles boven de limieten van de Card wacht op je goedkeuring of wordt geweigerd, zoals de Card zegt.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -230,7 +230,7 @@ func tafsPrivacyGoogleNL() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Alles boven de limieten van de Card wacht op je goedkeuring.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Alles boven de limieten van de Card wacht op je goedkeuring of wordt geweigerd, zoals de Card zegt.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

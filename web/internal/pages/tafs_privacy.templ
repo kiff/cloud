@@ -125,13 +125,13 @@ templ tafsPrivacyGoogle() {
 		}
 		<ul>
 			if len(googleManaged()) == 0 && len(googleInHouse("en")) > 0 {
-				<li><strong>What it reads and writes:</strong> what the taf's job needs: the spreadsheets it keeps up to date, or the events on the calendars it looks after. It changes them only where the taf's Card allows it, and anything over the Card's limits waits for your approval.</li>
+				<li><strong>What it reads and writes:</strong> what the taf's job needs: the spreadsheets it keeps up to date, or the events on the calendars it looks after. It changes them only where the taf's Card allows it, and anything over the Card's limits waits for your approval or is refused, as the Card says.</li>
 			} else {
 				<li><strong>What it reads and writes:</strong> what the taf's job needs. In your Gmail, it reads your messages and threads to find the ones that need an answer, and writes drafts; it sends mail only where the taf's Card allows it. In Google Calendar and Google Sheets, it reads the events on the calendars it looks after, or the spreadsheets it keeps up to date, and changes them only where the taf's Card allows it.
 					if googleListed("Google Tasks") {
 						In Google Tasks, it reads the task lists it looks after, and adds, completes, moves or deletes tasks only where the taf's Card allows it.
 					}
-					Anything over the Card's limits waits for your approval.</li>
+					Anything over the Card's limits waits for your approval or is refused, as the Card says.</li>
 			}
 			<li><strong>Why:</strong> only to do the job you set up for that taf, and to show you which Google account it's connected to: its email address, kept with the connection until you disconnect it.</li>
 			if len(googleManaged()) > 0 || len(googleInHouse("en")) > 0 {

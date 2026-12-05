@@ -124,13 +124,13 @@ templ tafsPrivacyGoogleTK() {
 		}
 		<ul>
 			if len(googleManaged()) == 0 && len(googleInHouse("tk")) > 0 {
-				<li><strong>Ol näme okaýar we ýazýar:</strong> taf-yň işiniň talap edýän zatlaryny: täzelenen saklaýan hasaplaýyş jedwellerini ýa-da seredýän senenamalarynyň wakalaryny. Ol olary diňe taf-yň Card-y rugsat berýän ýerinde üýtgedýär, Card-yň çäklerinden geçýän zatlar bolsa siziň tassyklamaňyza garaşýar.</li>
+				<li><strong>Ol näme okaýar we ýazýar:</strong> taf-yň işiniň talap edýän zatlaryny: täzelenen saklaýan hasaplaýyş jedwellerini ýa-da seredýän senenamalarynyň wakalaryny. Ol olary diňe taf-yň Card-y rugsat berýän ýerinde üýtgedýär, Card-yň çäklerinden geçýän zatlar bolsa Card-da aýdylyşy ýaly, siziň tassyklamaňyza garaşýar ýa-da ret edilýär.</li>
 			} else {
 				<li><strong>Ol näme okaýar we ýazýar:</strong> taf-yň işiniň talap edýän zatlaryny. Gmail-iňizde jogap talap edýänleri tapmak üçin habarlaryňyzy we ýazgylaryňyzy okaýar we garalamalary ýazýar; ol poçtany diňe taf-yň Card-y rugsat berýän ýerinde iberýär. Google Calendar we Google Sheets-de ol seredýän senenamalarynyň wakalaryny ýa-da täzelenen saklaýan hasaplaýyş jedwellerini okaýar we olary diňe taf-yň Card-y rugsat berýän ýerinde üýtgedýär.
 					if googleListed("Google Tasks") {
 						Google Tasks-da ol seredýän wezipe sanawlaryny okaýar we wezipeleri diňe taf-yň Card-y rugsat berýän ýerinde goşýar, tamamlaýar, süýşürýär ýa-da pozýar.
 					}
-					Card-yň çäklerinden geçýän zatlar siziň tassyklamaňyza garaşýar.</li>
+					Card-yň çäklerinden geçýän zatlar Card-da aýdylyşy ýaly, siziň tassyklamaňyza garaşýar ýa-da ret edilýär.</li>
 			}
 			<li><strong>Näme üçin:</strong> diňe şol taf üçin gurnan işiňizi ýerine ýetirmek we size onuň haýsy Google hasabyna birikdirilendigini görkezmek üçin: birikme bilen siz aýyrýançaňyz saklanýan email salgysy.</li>
 			if len(googleManaged()) > 0 || len(googleInHouse("tk")) > 0 {

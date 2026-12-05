@@ -122,13 +122,13 @@ templ tafsPrivacyGoogleDE() {
 		}
 		<ul>
 			if len(googleManaged()) == 0 && len(googleInHouse("de")) > 0 {
-				<li><strong>Was es liest und schreibt:</strong> was die Aufgabe des tafs braucht: die Tabellen, die es aktuell hält, oder die Termine in den Kalendern, um die es sich kümmert. Es ändert sie nur, wo die Card des tafs es erlaubt, und alles über den Limits der Card wartet auf deine Genehmigung.</li>
+				<li><strong>Was es liest und schreibt:</strong> was die Aufgabe des tafs braucht: die Tabellen, die es aktuell hält, oder die Termine in den Kalendern, um die es sich kümmert. Es ändert sie nur, wo die Card des tafs es erlaubt, und alles über den Limits der Card wartet auf deine Genehmigung oder wird abgelehnt, wie die Card es festlegt.</li>
 			} else {
 				<li><strong>Was es liest und schreibt:</strong> was die Aufgabe des tafs braucht. In deinem Gmail liest es deine Nachrichten und Threads, um die zu finden, die eine Antwort brauchen, und schreibt Entwürfe; es sendet E-Mails nur, wo die Card des tafs es erlaubt. In Google Calendar und Google Sheets liest es die Termine in den Kalendern, um die es sich kümmert, oder die Tabellen, die es aktuell hält, und ändert sie nur, wo die Card des tafs es erlaubt.
 					if googleListed("Google Tasks") {
 						In Google Tasks liest es die Aufgabenlisten, um die es sich kümmert; Aufgaben anlegen, abhaken, verschieben oder löschen darf es nur, wo die Card des tafs es erlaubt.
 					}
-					Alles über den Limits der Card wartet auf deine Genehmigung.</li>
+					Alles über den Limits der Card wartet auf deine Genehmigung oder wird abgelehnt, wie die Card es festlegt.</li>
 			}
 			<li><strong>Warum:</strong> nur, um die Aufgabe zu erledigen, die du für diesen taf eingerichtet hast, und um dir zu zeigen, mit welchem Google-Konto er verbunden ist: dessen E-Mail-Adresse, die bis zum Trennen bei der Verbindung bleibt.</li>
 			if len(googleManaged()) > 0 || len(googleInHouse("de")) > 0 {

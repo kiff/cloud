@@ -123,13 +123,13 @@ templ tafsPrivacyGoogleLV() {
 		}
 		<ul>
 			if len(googleManaged()) == 0 && len(googleInHouse("lv")) > 0 {
-				<li><strong>Ko tas lasa un raksta:</strong> to, kas vajadzīgs taf darbam: izklājlapas, ko tas uztur aktuālas, vai notikumus kalendāros, ko tas pārvalda. Tas tos maina tikai tad, ja to atļauj taf Card, un viss, kas pārsniedz Card limitus, gaida jūsu apstiprinājumu.</li>
+				<li><strong>Ko tas lasa un raksta:</strong> to, kas vajadzīgs taf darbam: izklājlapas, ko tas uztur aktuālas, vai notikumus kalendāros, ko tas pārvalda. Tas tos maina tikai tad, ja to atļauj taf Card, un viss, kas pārsniedz Card limitus, gaida jūsu apstiprinājumu vai tiek noraidīts, kā nosaka Card.</li>
 			} else {
 				<li><strong>Ko tas lasa un raksta:</strong> to, kas vajadzīgs taf darbam. Jūsu Gmail tas lasa jūsu ziņas un pavedienus, lai atrastu tās, uz kurām jāatbild, un raksta melnrakstus; e-pastu tas sūta tikai tad, ja to atļauj taf Card. Google Calendar un Google Sheets tas lasa notikumus kalendāros, ko tas pārvalda, vai izklājlapas, ko tas uztur aktuālas, un maina tās tikai tad, ja to atļauj taf Card.
 					if googleListed("Google Tasks") {
 						Google Tasks tas lasa uzdevumu sarakstus, ko tas pārvalda, un pievieno, pabeidz, pārvieto vai dzēš uzdevumus tikai tad, ja to atļauj taf Card.
 					}
-					Viss, kas pārsniedz Card limitus, gaida jūsu apstiprinājumu.</li>
+					Viss, kas pārsniedz Card limitus, gaida jūsu apstiprinājumu vai tiek noraidīts, kā nosaka Card.</li>
 			}
 			<li><strong>Kāpēc:</strong> tikai lai veiktu darbu, ko iestatījāt šim taf, un lai parādītu jums, ar kuru Google kontu tas ir savienots: tā e-pasta adresi, ko glabā kopā ar savienojumu, līdz to atvienojat.</li>
 			if len(googleManaged()) > 0 || len(googleInHouse("lv")) > 0 {

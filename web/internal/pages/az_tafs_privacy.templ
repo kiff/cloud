@@ -123,13 +123,13 @@ templ tafsPrivacyGoogleAZ() {
 		}
 		<ul>
 			if len(googleManaged()) == 0 && len(googleInHouse("az")) > 0 {
-				<li><strong>Nəyi oxuyur və yazır:</strong> taf-ın işinin tələb etdiyini: yeniləyib saxladığı cədvəlləri və ya baxdığı təqvimlərdəki hadisələri. Onları yalnız taf-ın Card-ının icazə verdiyi yerdə dəyişir və Card-ın limitlərini aşan hər şey təsdiqinizi gözləyir.</li>
+				<li><strong>Nəyi oxuyur və yazır:</strong> taf-ın işinin tələb etdiyini: yeniləyib saxladığı cədvəlləri və ya baxdığı təqvimlərdəki hadisələri. Onları yalnız taf-ın Card-ının icazə verdiyi yerdə dəyişir və Card-ın limitlərini aşan hər şey təsdiqinizi gözləyir və ya rədd edilir, Card-da yazıldığı kimi.</li>
 			} else {
 				<li><strong>Nəyi oxuyur və yazır:</strong> taf-ın işinin tələb etdiyini. Gmail-inizdə cavab tələb edənləri tapmaq üçün mesajlarınızı və mövzularınızı oxuyur və qaralamalar yazır; poçtu yalnız taf-ın Card-ının icazə verdiyi yerdə göndərir. Google Calendar və Google Sheets-də baxdığı təqvimlərdəki hadisələri və ya yeniləyib saxladığı cədvəlləri oxuyur və onları yalnız taf-ın Card-ının icazə verdiyi yerdə dəyişir.
 					if googleListed("Google Tasks") {
 						Google Tasks-da baxdığı tapşırıq siyahılarını oxuyur və tapşırıqları yalnız taf-ın Card-ının icazə verdiyi yerdə əlavə edir, tamamlayır, köçürür və ya silir.
 					}
-					Card-ın limitlərini aşan hər şey təsdiqinizi gözləyir.</li>
+					Card-ın limitlərini aşan hər şey təsdiqinizi gözləyir və ya rədd edilir, Card-da yazıldığı kimi.</li>
 			}
 			<li><strong>Niyə:</strong> yalnız həmin taf üçün qurduğunuz işi görmək və hansı Google hesabına qoşulduğunu sizə göstərmək üçün: onun e-poçt ünvanı, siz ayırana qədər əlaqə ilə saxlanılır.</li>
 			if len(googleManaged()) > 0 || len(googleInHouse("az")) > 0 {

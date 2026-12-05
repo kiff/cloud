@@ -216,7 +216,7 @@ func tafsPrivacyGoogleHI() templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("hi")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>वह क्या पढ़ता और लिखता है:</strong> जो taf के काम के लिए चाहिए: जो स्प्रेडशीट वह अपडेट रखता है, या जिन कैलेंडरों की वह देखभाल करता है उनके इवेंट। वह उन्हें केवल वहीं बदलता है जहाँ taf का Card अनुमति देता है, और Card की सीमाओं से ऊपर कुछ भी आपकी मंज़ूरी का इंतज़ार करता है।</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>वह क्या पढ़ता और लिखता है:</strong> जो taf के काम के लिए चाहिए: जो स्प्रेडशीट वह अपडेट रखता है, या जिन कैलेंडरों की वह देखभाल करता है उनके इवेंट। वह उन्हें केवल वहीं बदलता है जहाँ taf का Card अनुमति देता है, और Card की सीमाओं से ऊपर कुछ भी Card के अनुसार आपकी मंज़ूरी का इंतज़ार करता है या अस्वीकार कर दिया जाता है।</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -231,7 +231,7 @@ func tafsPrivacyGoogleHI() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Card की सीमाओं से ऊपर कुछ भी आपकी मंज़ूरी का इंतज़ार करता है।</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Card की सीमाओं से ऊपर कुछ भी Card के अनुसार आपकी मंज़ूरी का इंतज़ार करता है या अस्वीकार कर दिया जाता है।</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

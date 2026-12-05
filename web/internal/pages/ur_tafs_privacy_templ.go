@@ -216,7 +216,7 @@ func tafsPrivacyGoogleUR() templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("ur")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>وہ کیا پڑھتا اور لکھتا ہے:</strong> جو taf کے کام کے لیے درکار ہے: جو اسپریڈ شیٹس وہ اپ ڈیٹ رکھتا ہے، یا جن کیلنڈرز کی وہ دیکھ بھال کرتا ہے ان کے ایونٹس۔ وہ انہیں صرف وہیں بدلتا ہے جہاں taf کا Card اجازت دیتا ہے، اور Card کی حدوں سے اوپر کچھ بھی آپ کی منظوری کا انتظار کرتا ہے۔</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>وہ کیا پڑھتا اور لکھتا ہے:</strong> جو taf کے کام کے لیے درکار ہے: جو اسپریڈ شیٹس وہ اپ ڈیٹ رکھتا ہے، یا جن کیلنڈرز کی وہ دیکھ بھال کرتا ہے ان کے ایونٹس۔ وہ انہیں صرف وہیں بدلتا ہے جہاں taf کا Card اجازت دیتا ہے، اور Card کی حدوں سے اوپر کچھ بھی Card کے مطابق آپ کی منظوری کا انتظار کرتا ہے یا مسترد کر دیا جاتا ہے۔</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -231,7 +231,7 @@ func tafsPrivacyGoogleUR() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Card کی حدوں سے اوپر کچھ بھی آپ کی منظوری کا انتظار کرتا ہے۔</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Card کی حدوں سے اوپر کچھ بھی Card کے مطابق آپ کی منظوری کا انتظار کرتا ہے یا مسترد کر دیا جاتا ہے۔</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

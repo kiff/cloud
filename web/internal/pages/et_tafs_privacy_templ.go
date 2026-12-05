@@ -215,7 +215,7 @@ func tafsPrivacyGoogleET() templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("et")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Mida see loeb ja kirjutab:</strong> seda, mida tafi töö vajab: arvutustabeleid, mida see ajakohasena hoiab, või sündmusi kalendrites, mida see haldab. Neid muudab see ainult seal, kus tafi Card seda lubab, ja kõik, mis ületab Cardi piire, ootab teie kinnitust.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Mida see loeb ja kirjutab:</strong> seda, mida tafi töö vajab: arvutustabeleid, mida see ajakohasena hoiab, või sündmusi kalendrites, mida see haldab. Neid muudab see ainult seal, kus tafi Card seda lubab, ja kõik, mis ületab Cardi piire, ootab teie kinnitust või lükatakse tagasi, nagu Card ütleb.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -230,7 +230,7 @@ func tafsPrivacyGoogleET() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Kõik, mis ületab Cardi piire, ootab teie kinnitust.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Kõik, mis ületab Cardi piire, ootab teie kinnitust või lükatakse tagasi, nagu Card ütleb.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

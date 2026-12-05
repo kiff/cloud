@@ -215,7 +215,7 @@ func tafsPrivacyGoogleKA() templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("ka")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>რას კითხულობს და წერს:</strong> რაც taf-ის სამუშაოს სჭირდება: ცხრილები, რომლებსაც განახლებულად ინახავს, ან მოვლენები კალენდრებში, რომლებზეც ზრუნავს. ცვლის მხოლოდ იქ, სადაც taf-ის Card უშვებს, და ყველაფერი Card-ის ლიმიტებს მიღმა ელოდება თქვენს დამტკიცებას.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>რას კითხულობს და წერს:</strong> რაც taf-ის სამუშაოს სჭირდება: ცხრილები, რომლებსაც განახლებულად ინახავს, ან მოვლენები კალენდრებში, რომლებზეც ზრუნავს. ცვლის მხოლოდ იქ, სადაც taf-ის Card უშვებს, და ყველაფერი Card-ის ლიმიტებს მიღმა ელოდება თქვენს დამტკიცებას ან უარიყოფა, როგორც Card ადგენს.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -230,7 +230,7 @@ func tafsPrivacyGoogleKA() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "ყველაფერი Card-ის ლიმიტებს მიღმა ელოდება თქვენს დამტკიცებას.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "ყველაფერი Card-ის ლიმიტებს მიღმა ელოდება თქვენს დამტკიცებას ან უარიყოფა, როგორც Card ადგენს.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

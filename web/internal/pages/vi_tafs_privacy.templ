@@ -123,13 +123,13 @@ templ tafsPrivacyGoogleVI() {
 		}
 		<ul>
 			if len(googleManaged()) == 0 && len(googleInHouse("vi")) > 0 {
-				<li><strong>Nó đọc và ghi gì:</strong> những gì công việc của taf cần: các bảng tính nó giữ cập nhật, hoặc các sự kiện trên các lịch nó trông coi. Nó chỉ thay đổi chúng ở nơi Card của taf cho phép, và bất cứ điều gì vượt giới hạn của Card đều chờ sự phê duyệt của bạn.</li>
+				<li><strong>Nó đọc và ghi gì:</strong> những gì công việc của taf cần: các bảng tính nó giữ cập nhật, hoặc các sự kiện trên các lịch nó trông coi. Nó chỉ thay đổi chúng ở nơi Card của taf cho phép, và bất cứ điều gì vượt giới hạn của Card đều chờ sự phê duyệt của bạn hoặc bị từ chối, theo quy định của Card.</li>
 			} else {
 				<li><strong>Nó đọc và ghi gì:</strong> những gì công việc của taf cần. Trong Gmail của bạn, nó đọc thư và chuỗi thư của bạn để tìm những thư cần trả lời, và viết bản nháp; nó chỉ gửi thư ở nơi Card của taf cho phép. Trong Google Calendar và Google Sheets, nó đọc các sự kiện trên các lịch nó trông coi, hoặc các bảng tính nó giữ cập nhật, và chỉ thay đổi chúng ở nơi Card của taf cho phép.
 					if googleListed("Google Tasks") {
 						Trong Google Tasks, nó đọc các danh sách công việc nó trông coi, và chỉ thêm, hoàn thành, di chuyển hoặc xóa công việc ở nơi Card của taf cho phép.
 					}
-					Bất cứ điều gì vượt giới hạn của Card đều chờ sự phê duyệt của bạn.</li>
+					Bất cứ điều gì vượt giới hạn của Card đều chờ sự phê duyệt của bạn hoặc bị từ chối, theo quy định của Card.</li>
 			}
 			<li><strong>Vì sao:</strong> chỉ để làm công việc bạn đã thiết lập cho taf đó, và để cho bạn thấy nó kết nối với tài khoản Google nào: địa chỉ email của tài khoản, được giữ cùng kết nối cho đến khi bạn ngắt.</li>
 			if len(googleManaged()) > 0 || len(googleInHouse("vi")) > 0 {

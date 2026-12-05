@@ -215,7 +215,7 @@ func tafsPrivacyGoogleTA() templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("ta")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>அது எதைப் படிக்கிறது, எழுதுகிறது:</strong> taf இன் வேலைக்குத் தேவையானதை: அது புதுப்பித்து வைக்கும் விரிதாள்கள், அல்லது அது கவனித்துக்கொள்ளும் நாட்காட்டிகளில் உள்ள நிகழ்வுகள். taf இன் Card அனுமதிக்கும் இடத்தில் மட்டுமே அது அவற்றை மாற்றுகிறது, Card இன் வரம்புகளை மீறும் எதுவும் உங்கள் ஒப்புதலுக்காகக் காத்திருக்கும்.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>அது எதைப் படிக்கிறது, எழுதுகிறது:</strong> taf இன் வேலைக்குத் தேவையானதை: அது புதுப்பித்து வைக்கும் விரிதாள்கள், அல்லது அது கவனித்துக்கொள்ளும் நாட்காட்டிகளில் உள்ள நிகழ்வுகள். taf இன் Card அனுமதிக்கும் இடத்தில் மட்டுமே அது அவற்றை மாற்றுகிறது, Card இன் வரம்புகளை மீறும் எதுவும் Card கூறுவதுபோல், உங்கள் ஒப்புதலுக்காகக் காத்திருக்கும் அல்லது மறுக்கப்படும்.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -230,7 +230,7 @@ func tafsPrivacyGoogleTA() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Card இன் வரம்புகளை மீறும் எதுவும் உங்கள் ஒப்புதலுக்காகக் காத்திருக்கும்.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Card இன் வரம்புகளை மீறும் எதுவும் Card கூறுவதுபோல், உங்கள் ஒப்புதலுக்காகக் காத்திருக்கும் அல்லது மறுக்கப்படும்.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

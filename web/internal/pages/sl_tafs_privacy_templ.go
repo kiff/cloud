@@ -215,7 +215,7 @@ func tafsPrivacyGoogleSL() templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("sl")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Kaj bere in piše:</strong> kar potrebuje naloga tafa: preglednice, ki jih posodablja, ali dogodke v koledarjih, za katere skrbi. Spreminja jih samo tam, kjer to dovoli Card tafa, vse, kar presega omejitve Card, pa čaka na vašo odobritev.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Kaj bere in piše:</strong> kar potrebuje naloga tafa: preglednice, ki jih posodablja, ali dogodke v koledarjih, za katere skrbi. Spreminja jih samo tam, kjer to dovoli Card tafa, vse, kar presega omejitve Card, pa čaka na vašo odobritev ali je zavrnjeno, kot določa Card.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -230,7 +230,7 @@ func tafsPrivacyGoogleSL() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Vse, kar presega omejitve Card, čaka na vašo odobritev.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Vse, kar presega omejitve Card, čaka na vašo odobritev ali je zavrnjeno, kot določa Card.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

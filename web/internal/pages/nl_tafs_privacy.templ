@@ -123,13 +123,13 @@ templ tafsPrivacyGoogleNL() {
 		}
 		<ul>
 			if len(googleManaged()) == 0 && len(googleInHouse("nl")) > 0 {
-				<li><strong>Wat het leest en schrijft:</strong> wat de taak van het taf nodig heeft: de spreadsheets die het bijhoudt, of de afspraken in de agenda's waar het voor zorgt. Het wijzigt ze alleen waar de Card van het taf dat toestaat, en alles boven de limieten van de Card wacht op je goedkeuring.</li>
+				<li><strong>Wat het leest en schrijft:</strong> wat de taak van het taf nodig heeft: de spreadsheets die het bijhoudt, of de afspraken in de agenda's waar het voor zorgt. Het wijzigt ze alleen waar de Card van het taf dat toestaat, en alles boven de limieten van de Card wacht op je goedkeuring of wordt geweigerd, zoals de Card zegt.</li>
 			} else {
 				<li><strong>Wat het leest en schrijft:</strong> wat de taak van het taf nodig heeft. In je Gmail leest het je berichten en threads om die te vinden die een antwoord nodig hebben, en schrijft het concepten; het verstuurt alleen mail waar de Card van het taf dat toestaat. In Google Calendar en Google Sheets leest het de afspraken in de agenda's waar het voor zorgt, of de spreadsheets die het bijhoudt, en wijzigt het ze alleen waar de Card van het taf dat toestaat.
 					if googleListed("Google Tasks") {
 						In Google Tasks leest het de takenlijsten waar het voor zorgt; taken toevoegen, afvinken, verplaatsen of verwijderen doet het alleen waar de Card van het taf dat toestaat.
 					}
-					Alles boven de limieten van de Card wacht op je goedkeuring.</li>
+					Alles boven de limieten van de Card wacht op je goedkeuring of wordt geweigerd, zoals de Card zegt.</li>
 			}
 			<li><strong>Waarom:</strong> alleen om de taak te doen die je voor dat taf hebt ingesteld, en om je te laten zien aan welk Google-account het gekoppeld is: het e-mailadres daarvan, dat bij de koppeling blijft tot je die verbreekt.</li>
 			if len(googleManaged()) > 0 || len(googleInHouse("nl")) > 0 {

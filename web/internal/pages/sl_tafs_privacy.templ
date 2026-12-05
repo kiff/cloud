@@ -123,13 +123,13 @@ templ tafsPrivacyGoogleSL() {
 		}
 		<ul>
 			if len(googleManaged()) == 0 && len(googleInHouse("sl")) > 0 {
-				<li><strong>Kaj bere in piše:</strong> kar potrebuje naloga tafa: preglednice, ki jih posodablja, ali dogodke v koledarjih, za katere skrbi. Spreminja jih samo tam, kjer to dovoli Card tafa, vse, kar presega omejitve Card, pa čaka na vašo odobritev.</li>
+				<li><strong>Kaj bere in piše:</strong> kar potrebuje naloga tafa: preglednice, ki jih posodablja, ali dogodke v koledarjih, za katere skrbi. Spreminja jih samo tam, kjer to dovoli Card tafa, vse, kar presega omejitve Card, pa čaka na vašo odobritev ali je zavrnjeno, kot določa Card.</li>
 			} else {
 				<li><strong>Kaj bere in piše:</strong> kar potrebuje naloga tafa. V vašem Gmailu bere vaša sporočila in niti, da najde tista, na katera je treba odgovoriti, in piše osnutke; pošto pošlje samo tam, kjer to dovoli Card tafa. V Google Calendar in Google Sheets bere dogodke v koledarjih, za katere skrbi, ali preglednice, ki jih posodablja, in jih spreminja samo tam, kjer to dovoli Card tafa.
 					if googleListed("Google Tasks") {
 						V Google Tasks bere sezname opravil, za katere skrbi, ter dodaja, dokonča, premika ali briše opravila samo tam, kjer to dovoli Card tafa.
 					}
-					Vse, kar presega omejitve Card, čaka na vašo odobritev.</li>
+					Vse, kar presega omejitve Card, čaka na vašo odobritev ali je zavrnjeno, kot določa Card.</li>
 			}
 			<li><strong>Zakaj:</strong> samo za opravljanje naloge, ki ste jo nastavili za ta taf, in da vam pokaže, s katerim računom Google je povezan: njegov e-poštni naslov, ki se hrani s povezavo, dokler je ne prekinete.</li>
 			if len(googleManaged()) > 0 || len(googleInHouse("sl")) > 0 {

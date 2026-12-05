@@ -215,7 +215,7 @@ func tafsPrivacyGoogleSK() templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("sk")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Čo číta a zapisuje:</strong> to, čo potrebuje úloha tafu: tabuľky, ktoré udržiava aktuálne, alebo udalosti v kalendároch, o ktoré sa stará. Mení ich len tam, kde to Card tafu povoľuje, a všetko, čo prekračuje limity Card, čaká na vaše schválenie.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Čo číta a zapisuje:</strong> to, čo potrebuje úloha tafu: tabuľky, ktoré udržiava aktuálne, alebo udalosti v kalendároch, o ktoré sa stará. Mení ich len tam, kde to Card tafu povoľuje, a všetko, čo prekračuje limity Card, čaká na vaše schválenie alebo je zamietnuté, ako určuje Card.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -230,7 +230,7 @@ func tafsPrivacyGoogleSK() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Všetko, čo prekračuje limity Card, čaká na vaše schválenie.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Všetko, čo prekračuje limity Card, čaká na vaše schválenie alebo je zamietnuté, ako určuje Card.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

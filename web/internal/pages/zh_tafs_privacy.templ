@@ -123,13 +123,13 @@ templ tafsPrivacyGoogleZH() {
 		}
 		<ul>
 			if len(googleManaged()) == 0 && len(googleInHouse("zh")) > 0 {
-				<li><strong>它讀取與寫入什麼：</strong>taf 的工作所需的內容：它持續更新的試算表，或它所照看之行事曆上的事件。它只在該 taf 的 Card 允許之處變更它們，且任何超出 Card 限額的內容都等候您的核准。</li>
+				<li><strong>它讀取與寫入什麼：</strong>taf 的工作所需的內容：它持續更新的試算表，或它所照看之行事曆上的事件。它只在該 taf 的 Card 允許之處變更它們，且任何超出 Card 限額的內容都依 Card 所定，等候您的核准或遭拒絕。</li>
 			} else {
 				<li><strong>它讀取與寫入什麼：</strong>taf 的工作所需的內容。在您的 Gmail 中，它讀取您的郵件與對話串以找出需要回覆的，並撰寫草稿；它只在該 taf 的 Card 允許之處寄出郵件。在 Google Calendar 與 Google Sheets 中，它讀取其所照看行事曆上的事件，或其持續更新的試算表，並只在該 taf 的 Card 允許之處變更它們。
 					if googleListed("Google Tasks") {
 						在 Google Tasks 中，它讀取其所照看的待辦清單，並只在該 taf 的 Card 允許之處新增、完成、移動或刪除待辦事項。
 					}
-					任何超出 Card 限額的內容都等候您的核准。</li>
+					任何超出 Card 限額的內容都依 Card 所定，等候您的核准或遭拒絕。</li>
 			}
 			<li><strong>原因：</strong>僅為做您為該 taf 設定的工作，並向您顯示它連接到哪個 Google 帳戶：其電子郵件地址，隨連線保存，直到您中斷連線。</li>
 			if len(googleManaged()) > 0 || len(googleInHouse("zh")) > 0 {

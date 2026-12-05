@@ -215,7 +215,7 @@ func tafsPrivacyGoogleZH() templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("zh")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>它讀取與寫入什麼：</strong>taf 的工作所需的內容：它持續更新的試算表，或它所照看之行事曆上的事件。它只在該 taf 的 Card 允許之處變更它們，且任何超出 Card 限額的內容都等候您的核准。</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>它讀取與寫入什麼：</strong>taf 的工作所需的內容：它持續更新的試算表，或它所照看之行事曆上的事件。它只在該 taf 的 Card 允許之處變更它們，且任何超出 Card 限額的內容都依 Card 所定，等候您的核准或遭拒絕。</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -230,7 +230,7 @@ func tafsPrivacyGoogleZH() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "任何超出 Card 限額的內容都等候您的核准。</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "任何超出 Card 限額的內容都依 Card 所定，等候您的核准或遭拒絕。</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
