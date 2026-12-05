@@ -48,6 +48,8 @@ import (
 	"github.com/kiff/kiff/pkg/kiff/actor"
 	kiffruntime "github.com/kiff/kiff/pkg/kiff/runtime"
 
+	"github.com/kiff/cloud/contract/gatewaysig"
+
 	"github.com/kiff/cloud/api/internal/access"
 	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/agents"
@@ -393,6 +395,11 @@ const (
 	envPermitIssuer        = "KIFF_PERMIT_ISSUER"   // default https://api.kiff.dev
 	envPermitLifetime      = "KIFF_PERMIT_LIFETIME" // default 60s, at most 300s
 
+	// The keys the gateway's calls are verified with, "kid:base64url(pub),…"
+	// (gatewaysig): the one it signs with, and during a rotation the next or
+	// the last. Unset refuses every call in the gateway's domain.
+	envGatewayVerifyKeys = "KIFF_GATEWAY_VERIFY_KEYS"
+
 	// Test accounts kept small: every hour, what
 	// each listed account finished with more than envPruneAfter ago is
 	// deleted, and the account goes on (tenant.Prune). Comma-separated
@@ -650,6 +657,13 @@ func run() error {
 	permitTargets, permitIssuer, err := buildPermits(ctx, pool, logger)
 	if err != nil {
 		return err
+	}
+	gatewayKeys, err := gatewaysig.ParsePublicKeys(os.Getenv(envGatewayVerifyKeys))
+	if err != nil {
+		return fmt.Errorf("%s: %w", envGatewayVerifyKeys, err)
+	}
+	if len(gatewayKeys) == 0 {
+		logger.Warn("gateway calls refused", slog.String("reason", envGatewayVerifyKeys+" unset"))
 	}
 	if err := startPrune(ctx, pool, logger); err != nil {
 		return err
@@ -1444,6 +1458,7 @@ func run() error {
 		handoffs:                 handoffs,
 		handoffSweeper:           handoffSweeper,
 		permitIssuer:             permitIssuer,
+		gatewayKeys:              gatewayKeys,
 		permitTargets:            permitTargets,
 		agentStore:               agentStore,
 		accessStore:              accessStore,
@@ -1608,6 +1623,7 @@ type routerDeps struct {
 	handoffs         handoff.Store
 	handoffSweeper   *handoff.Sweeper
 	permitIssuer     *permit.Issuer
+	gatewayKeys      []gatewaysig.PublicKey
 	permitTargets    permit.Targets
 	agentStore       agents.Store
 	accessStore      access.Store
@@ -2204,6 +2220,7 @@ func newRouter(deps routerDeps) http.Handler {
 		if runGrants != nil {
 			propOpts = append(propOpts, handlers.WithProposalsRunGrants(runGrants))
 		}
+		propOpts = append(propOpts, handlers.WithProposalsGatewayKeys(deps.gatewayKeys))
 		if deps.meter != nil {
 			propOpts = append(propOpts, handlers.WithProposalsCallRequesters(deps.meter))
 		}

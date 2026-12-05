@@ -83,7 +83,7 @@ func callFactsSetup(t *testing.T, opts ...handlers.ProposalsOption) (http.Handle
 		t.Fatal(err)
 	}
 	rt := cloudruntime.New(cloudruntime.NewMemoryResolver(tenantStore, src, executors.DefaultRegistry()))
-	h := handlers.NewProposalsHandler(rt, opts...)
+	h := handlers.NewProposalsHandler(rt, append(opts, gatewaySigned())...)
 	inner := http.NewServeMux()
 	h.Register(inner)
 	return withFakeIdentity(inner, auth.Identity{Tenant: tnt.ID, Subject: "subj", Roles: []string{"gateway_agent"}}), rt, tnt.ID

@@ -4,6 +4,8 @@
 //
 //	gateway [-addr=:8282]        serve /mcp (agents) and /v1/connections (owners)
 //	gateway new-key -id=<id>     print a new credential key entry, id:base64
+//	gateway new-call-key -id=<id> print a new call-signing key, and its public
+//	                             half for the API
 //	gateway rotate-credentials   re-encrypt every stored credential with the
 //	                             current (first) key
 //
@@ -12,6 +14,9 @@
 //	KIFF_DATABASE_URL                Postgres for the gateway's own tables (required)
 //	KIFF_GATEWAY_CREDENTIAL_KEYS     credential keys, "id:base64,…", current first
 //	                                 (required; only the gateway receives it)
+//	KIFF_GATEWAY_SIGNING_KEY         the key the gateway signs its decide and trial calls
+//	                                 with, "kid:base64url(seed)" (required; only the
+//	                                 gateway receives it, the API its public half)
 //	KIFF_API_URL                     apps/api base URL (default http://127.0.0.1:8080)
 //	KIFF_APP_BASE_URL                dashboard origin for Needs you links
 //	KIFF_GATEWAY_ALLOW_PRIVATE_TOOLS true lets tools use http and private addresses
@@ -25,6 +30,8 @@ package main
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/base64"
 	"errors"
 	"flag"
 	"fmt"
@@ -38,6 +45,8 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/kiff/cloud/contract/gatewaysig"
 
 	"github.com/kiff/cloud/gateway/internal/connection"
 	"github.com/kiff/cloud/gateway/internal/dbrole"
@@ -121,6 +130,25 @@ func run(args []string) error {
 		fmt.Println(k)
 		return nil
 	}
+
+	if len(args) > 0 && args[0] == "new-call-key" {
+		fs := flag.NewFlagSet("new-call-key", flag.ContinueOnError)
+		id := fs.String("id", "", "key id, e.g. gw-2")
+		if err := fs.Parse(args[1:]); err != nil {
+			return err
+		}
+		seed := make([]byte, 32)
+		if _, err := rand.Read(seed); err != nil {
+			return err
+		}
+		k, err := gatewaysig.ParseKey(*id + ":" + base64.RawURLEncoding.EncodeToString(seed))
+		if err != nil {
+			return err
+		}
+		fmt.Println("KIFF_GATEWAY_SIGNING_KEY=" + *id + ":" + base64.RawURLEncoding.EncodeToString(seed))
+		fmt.Println("KIFF_GATEWAY_VERIFY_KEYS=" + k.Public().String())
+		return nil
+	}
 	keys, err := secret.ParseKeyring(os.Getenv("KIFF_GATEWAY_CREDENTIAL_KEYS"))
 	if err != nil {
 		return fmt.Errorf("KIFF_GATEWAY_CREDENTIAL_KEYS: %w", err)
@@ -173,7 +201,14 @@ func run(args []string) error {
 		logger.Warn("gateway: KIFF_GATEWAY_ALLOW_PRIVATE_TOOLS is set; tools may use http and private addresses")
 	}
 	remote := &mcp.Client{HTTP: policy.Client(30 * time.Second), Version: version}
+	// The API decides a call in the gateway's domain only as the gateway
+	// signed it (gatewaysig): without the key, no call would be decided.
+	callKey, err := gatewaysig.ParseKey(os.Getenv("KIFF_GATEWAY_SIGNING_KEY"))
+	if err != nil {
+		return fmt.Errorf("KIFF_GATEWAY_SIGNING_KEY: %w", err)
+	}
 	api := kiffapi.New(apiURL, nil)
+	api.SignWith(callKey)
 	// The vendor relays beside this KIFF, never the account's control server
 	// (kiff/tafs#206), and the only tools a run waits on for a vendor's event:
 	// the API's own list (KIFF_PLANQUE_URLS).
