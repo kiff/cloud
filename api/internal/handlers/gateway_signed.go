@@ -7,6 +7,8 @@ import (
 	"net/http"
 
 	"github.com/kiff/cloud/contract/gatewaysig"
+
+	"github.com/kiff/cloud/api/internal/domain"
 )
 
 // Only KIFF's gateway decides a call in the gateway's domain. It decides
@@ -19,6 +21,12 @@ import (
 // So the gateway signs the exact body it sends (gatewaysig), and a decide
 // or trial in its domain whose body it didn't sign is refused: never decided
 // as if it carried fewer facts, where a call with no class is a write.
+
+// unsignedGatewayCall says a call in the gateway's domain reached a decision
+// without the mark its verified signature sets: refused, never decided.
+func unsignedGatewayCall(ctx context.Context, spec domain.Spec) bool {
+	return spec.Domain == gatewayDomain && !gatewaySignedFrom(ctx)
+}
 
 // reasonGatewayUnsigned is the refusal's reason.
 const reasonGatewayUnsigned = "gateway_signature"

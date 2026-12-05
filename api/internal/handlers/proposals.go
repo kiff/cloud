@@ -2075,6 +2075,15 @@ func proposalFingerprint(ctx context.Context, p kiffproposal.ActionProposal) str
 // for which agent/tool inside the customer's system did the work).
 func (h *ProposalsHandler) evaluate(ctx context.Context, id auth.Identity, prop kiffproposal.ActionProposal, callerApprovalID string, idempotent bool, rt *kiffruntime.Runtime, spec domain.Spec) proposalResponse {
 	tenantID := id.Tenant
+	// A call in the gateway's domain is decided only under the mark the
+	// verified signature sets (withGatewaySigned). Reached without it, by a
+	// path that skipped or forgot the check, it is refused, never decided as
+	// a write with its gateway facts read as nothing.
+	if unsignedGatewayCall(ctx, spec) {
+		h.recordRejection(ctx, id, prop, outcomeInvalid, []string{reasonGatewayUnsigned})
+		return proposalResponse{ProposalID: prop.ID, Outcome: string(outcomeInvalid),
+			Reasons: []string{reasonGatewayUnsigned}, Message: gatewayUnsignedMessage}
+	}
 	// The gateway's read of the call's unit is a fact about the call, not
 	// one of its parameters.
 	observedUnit, prop := takeObservedUnit(spec, prop)
