@@ -11,11 +11,10 @@ import (
 	kiffproposal "github.com/kiff/kiff/pkg/kiff/proposal"
 )
 
-// K4: the gateway's class reaches a K4 account's decision, and only a
+// K4: the gateway's class reaches every account's decision, and only a
 // gateway call's; it is taken out of the recorded parameters; a money call
-// there always asks its owner; an account off the list is decided as before;
-// a call with no class on a K4 account is a write, never a read.
-func TestTheCallsClassIsReadForK4AccountsOnly(t *testing.T) {
+// always asks its owner; a call with no class is a write, never a read.
+func TestTheCallsClassIsReadForEveryAccount(t *testing.T) {
 	prop := kiffproposal.ActionProposal{ID: "p1", ActionName: "pay_q1", Parameters: map[string]any{
 		"amount": int64(5), GatewayClassParam: "money", GatewayClassArgsParam: map[string]any{"status": "finalize", "n": 3},
 	}}
@@ -31,31 +30,51 @@ func TestTheCallsClassIsReadForK4AccountsOnly(t *testing.T) {
 		t.Errorf("another domain's class was read: %+v", c)
 	}
 
+	// No option names any account: every one is on K4.
 	h := &ProposalsHandler{}
-	WithProposalsK4Tenants(" t_k4 ", "", "t_other")(h)
 	ctx := withClass(context.Background(), c)
-	var on mandate.Request
-	h.classInto(ctx, "t_k4", &on)
-	if !on.K4 || on.Class != "money" || on.ClassArgs["status"] != "finalize" || on.OwnerAsk != words.OwnerAskEachCall || on.OwnerAskWhy == "" {
-		t.Errorf("a money call on a K4 account: %+v", on)
-	}
-	var off mandate.Request
-	h.classInto(ctx, "t_plain", &off)
-	if off.K4 || off.Class != "" || off.OwnerAsk != "" {
-		t.Errorf("an account off the list: %+v", off)
+	for _, tenant := range []string{"t_k4", "t_plain", "t_new"} {
+		var on mandate.Request
+		h.classInto(ctx, tenant, &on)
+		if !on.K4 || on.Class != "money" || on.ClassArgs["status"] != "finalize" || on.OwnerAsk != words.OwnerAskEachCall || on.OwnerAskWhy == "" || on.OwnerAskUnlessCounted {
+			t.Errorf("a money call on %s: %+v", tenant, on)
+		}
 	}
 	var none mandate.Request
 	h.classInto(context.Background(), "t_k4", &none)
 	if !none.K4 || none.Class != "write" || none.OwnerAsk != "" {
 		t.Errorf("no class sent: %+v", none)
 	}
-	// An irreversible call asks too; a delete is refused until opened, and
-	// decided by the Card once it is.
-	var fin, del mandate.Request
-	h.classInto(withClass(context.Background(), callClass{class: "irreversible"}), "t_k4", &fin)
-	h.classInto(withClass(context.Background(), callClass{class: "delete"}), "t_k4", &del)
-	if fin.OwnerAsk != words.OwnerAskEachCall || del.OwnerAsk != "" {
+	// An irreversible call asks too. Only one whose class rests on review
+	// (its app's reviewed table, or the platform's own tool on its control
+	// host) lets the Cards answer it (a Card that opens and counts it:
+	// mandate.CardsAnswer). One no one reviewed (a rule's verb or "unknown
+	// is closed", such as a custom connector's send_funds) asks each time,
+	// whatever a Card counts: it may move money under another verb. A money
+	// call never lets them. A delete is refused until opened, and decided by
+	// the Card once it is.
+	var fin, unreviewed, unknown, del mandate.Request
+	h.classInto(withClass(context.Background(), callClass{class: "irreversible", reviewed: true}), "t_k4", &fin)
+	h.classInto(withClass(context.Background(), callClass{class: "irreversible"}), "t_k4", &unreviewed)
+	h.classInto(withClass(context.Background(), callClass{class: "irreversible", by: mandate.ClassByUnknown}), "t_k4", &unknown)
+	h.classInto(withClass(context.Background(), callClass{class: "delete", reviewed: true}), "t_k4", &del)
+	if fin.OwnerAsk != words.OwnerAskEachCall || !fin.OwnerAskUnlessCounted || del.OwnerAsk != "" || del.OwnerAskUnlessCounted {
 		t.Errorf("irreversible: %+v, delete: %+v", fin, del)
+	}
+	for name, r := range map[string]mandate.Request{"unreviewed": unreviewed, "unknown": unknown} {
+		if r.OwnerAsk != words.OwnerAskEachCall || r.OwnerAskUnlessCounted {
+			t.Errorf("an irreversible call no one reviewed (%s): %+v", name, r)
+		}
+	}
+	// The mark is taken out with the class; only a true reads as reviewed.
+	marked := kiffproposal.ActionProposal{ID: "p2", ActionName: "send_q1", Parameters: map[string]any{
+		GatewayClassParam: "irreversible", GatewayClassReviewedParam: true, "to": "x"}}
+	if c, out := takeClass(domain.Spec{Domain: gatewayDomain}, marked); !c.reviewed || len(out.Parameters) != 1 {
+		t.Errorf("the reviewed mark: %+v, %v", c, out.Parameters)
+	}
+	marked.Parameters[GatewayClassReviewedParam] = "true"
+	if c, _ := takeClass(domain.Spec{Domain: gatewayDomain}, marked); c.reviewed {
+		t.Errorf("a mark that isn't true read as reviewed: %+v", c)
 	}
 	// A money call keeps a stronger ask it already has.
 	sealed := mandate.Request{OwnerAsk: words.OwnerAskSealedFill}
@@ -63,14 +82,12 @@ func TestTheCallsClassIsReadForK4AccountsOnly(t *testing.T) {
 	if sealed.OwnerAsk != words.OwnerAskSealedFill {
 		t.Errorf("an earlier ask was replaced: %+v", sealed)
 	}
-	if (&ProposalsHandler{}).k4["t_k4"] {
-		t.Error("no option names no account")
-	}
 }
 
 // K4's universal classes: kiff_class_by is taken out with the class, and it
-// reaches the decision only for an account on the universal classes with a
-// switch time, and only as "unknown".
+// reaches the decision only for an account with a switch time, and only as
+// "unknown". An account with none (one made after the switch, or one never
+// given a time) is still on K4 and carries nothing over.
 func TestTheUniversalCarryOverReachesTheDecisionOnlyForItsAccounts(t *testing.T) {
 	prop := kiffproposal.ActionProposal{ID: "p1", ActionName: "quote_q1", Parameters: map[string]any{
 		"amount": int64(5), GatewayClassParam: "irreversible", GatewayClassByParam: "unknown",
@@ -86,7 +103,6 @@ func TestTheUniversalCarryOverReachesTheDecisionOnlyForItsAccounts(t *testing.T)
 		t.Errorf("another domain: %+v %v", c, out.Parameters)
 	}
 	h := &ProposalsHandler{}
-	WithProposalsK4Tenants("t_u", "t_k4")(h)
 	WithProposalsK4Universal(" t_u@2026-11-28T16:00:00Z ", "t_notime", "t_bad@yesterday", "@2026-11-28T16:00:00Z")(h)
 	if len(h.k4Universal) != 1 || !h.k4Universal["t_u"].Equal(time.Date(2026, 11, 28, 16, 0, 0, 0, time.UTC)) {
 		t.Fatalf("switch times: %v", h.k4Universal)
@@ -98,8 +114,8 @@ func TestTheUniversalCarryOverReachesTheDecisionOnlyForItsAccounts(t *testing.T)
 	if on.ClassBy != mandate.ClassByUnknown || on.UniversalSince.IsZero() || on.OwnerAsk != words.OwnerAskEachCall {
 		t.Errorf("on the universal classes: %+v", on)
 	}
-	if off.ClassBy != "" || !off.UniversalSince.IsZero() {
-		t.Errorf("an account off them: %+v", off)
+	if !off.K4 || off.ClassBy != "" || !off.UniversalSince.IsZero() || off.OwnerAsk != words.OwnerAskEachCall {
+		t.Errorf("an account with no switch time: %+v", off)
 	}
 	// Any other word is never carried into the decision.
 	var other mandate.Request

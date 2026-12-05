@@ -237,12 +237,11 @@ func run(args []string) error {
 			relays = append(relays, u)
 		}
 	}
+	// The platform's own control servers (KIFF_CONTROL_HOSTS, URLs, comma-
+	// separated): only there are its own tools named with their class.
+	gateway.SetControlHosts(strings.Split(os.Getenv("KIFF_CONTROL_HOSTS"), ","))
 	store := invocation.NewStore(pool)
 	refunds := thune.NewStore(pool)
-	// KIFF_K4_UNIVERSAL: the accounts on the universal classes
-	// (the universal classes contract), comma-separated, each "tenant" or
-	// "tenant@<switch time>" (apps/api reads the time). Unset, none.
-	gateway.SetUniversalTenants(universalSet(os.Getenv("KIFF_K4_UNIVERSAL")))
 	purchases, purchaseFor, purchasesOff := purchasesOn(os.Getenv)
 	if purchasesOff != "" {
 		logger.Error("purchases: off", slog.String("why", purchasesOff))
@@ -381,21 +380,6 @@ func originSet(s string) map[string]bool {
 }
 
 // tenantSet is a comma-separated list of tenant ids as a set; empty for "".
-// universalSet is KIFF_K4_UNIVERSAL's accounts, each without its switch
-// time.
-func universalSet(s string) map[string]bool {
-	out := map[string]bool{}
-	for _, t := range strings.Split(s, ",") {
-		if i := strings.IndexByte(t, '@'); i >= 0 {
-			t = t[:i]
-		}
-		if t = strings.TrimSpace(t); t != "" {
-			out[t] = true
-		}
-	}
-	return out
-}
-
 func tenantSet(s string) map[string]bool {
 	out := map[string]bool{}
 	for _, t := range strings.Split(s, ",") {

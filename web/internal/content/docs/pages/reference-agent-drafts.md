@@ -39,6 +39,17 @@ worded over. A draft submitted with it is taken only while that contract
 is still in force. If the account's tools changed in between, it's refused
 (`409 contract_changed`), so what the person read is what KIFF checks.
 
+A preview also answers `openings_digest`: the openings KIFF filled into the
+Cards' grants (each filled grant's Card, action, and each opening's class,
+argument and value, in the body's order), hashed. Nothing filled has a
+digest too. A submit that confirms (from a person who may confirm it)
+carries it at the top level of its body, next to `cards`. KIFF fills the
+openings again and takes the draft only if they're the same. Otherwise,
+or if the digest is missing while KIFF would fill something, it refuses
+with `409 read_again`, and the person reads the Cards again. A draft an
+agent submits needs no digest: the person reads its openings in the draft
+before they confirm it.
+
 A draft never counts an action that changes something over its whole life
 across every item: `count`, `lifetime`, with no `per`. Signed that way, "one
 reply per ticket, ever" would stop the agent after its first ticket. It's

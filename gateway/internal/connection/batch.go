@@ -214,10 +214,18 @@ func (h *Handler) previewBatch(w http.ResponseWriter, r *http.Request, c caller)
 		}
 	}
 	titles := map[string]string{}
+	// The batch's tools' classes, as connecting them would store them: KIFF
+	// fills the draft's openings from these as the submit after the batch
+	// fills them from the stored ones, so the openings_digest the owner signs
+	// is the one KIFF checks.
+	classes := map[string]kiffapi.ToolClass{}
 	for _, conn := range toMake {
 		tools = append(tools, toolOf(conn))
 		if conn.Title != "" {
 			titles[conn.Name] = conn.Title
+		}
+		if rec := classOf(conn, c.me.TenantID); rec.Class != "" {
+			classes[conn.Name] = kiffapi.ToolClass{Class: rec.Class, Opens: rec.Opens, Conditioned: rec.Conditioned, Unknown: rec.Unknown}
 		}
 	}
 	// By name, as the store lists them, so the contract reads as the one the batch then applies (the draft's
@@ -228,7 +236,7 @@ func (h *Handler) previewBatch(w http.ResponseWriter, r *http.Request, c caller)
 		writeErr(w, http.StatusUnprocessableEntity, "the batch's tools don't make a contract KIFF takes, so they would not be connected: "+err.Error())
 		return
 	}
-	st, answer, err := h.API.PreviewDraft(r.Context(), c.key, req.Draft, y, titles)
+	st, answer, err := h.API.PreviewDraft(r.Context(), c.key, req.Draft, y, titles, classes)
 	if err != nil && !errors.Is(err, kiffapi.ErrUnauthorized) {
 		writeErr(w, http.StatusServiceUnavailable, "KIFF couldn't word the draft; try again")
 		return

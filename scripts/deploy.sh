@@ -257,6 +257,9 @@ KIFF_OPS_SUBJECTS="${KIFF_OPS_SUBJECTS:-}"
 # owner's halt. Comma-separated. Override via
 # .env.deploy / env.
 KIFF_PLANQUE_URLS="${KIFF_PLANQUE_URLS-https://planque.kiff.dev}"
+# Optional, K4: the platform's own control servers (URLs, comma-separated; unset: none). Only on these hosts are its own
+# tools named with their class; elsewhere a tool with the same name is classed as any vendor's.
+KIFF_CONTROL_HOSTS="${KIFF_CONTROL_HOSTS:-}"
 # The apps allowed to make and use kiff.dev's passkeys (the desktop client
 # contract, §2.6). Apple's: "<Team ID>.<bundle ID>", comma separated, served in
 # /.well-known/apple-app-site-association. Android's: "<package>=<signing
@@ -303,10 +306,8 @@ KIFF_PROOF_RELEASE_ANYWAY="${KIFF_PROOF_RELEASE_ANYWAY:-}"
 # Optional: the test tenants whose test keys' sessions last two weeks ("-" or unset: none).
 KIFF_PROOF_SHORT_SESSION_TENANTS="${KIFF_PROOF_SHORT_SESSION_TENANTS:-}"
 if [ "$KIFF_PROOF_SHORT_SESSION_TENANTS" = "-" ]; then KIFF_PROOF_SHORT_SESSION_TENANTS=""; fi
-# Optional, K4: the accounts whose calls are decided by their class (comma-separated; "-" or unset: none),
-# and the gateway's class log ("on" logs each call's class beside its connector's read_only; anything else: off).
-KIFF_K4_TENANTS="${KIFF_K4_TENANTS:-}"
-if [ "$KIFF_K4_TENANTS" = "-" ]; then KIFF_K4_TENANTS=""; fi
+# K4 decides every account's calls by their class, with no list. Optional: the gateway's class log ("on" logs each
+# call's class beside its connector's read_only; anything else: off).
 KIFF_CLASS_LOG="${KIFF_CLASS_LOG:-}"
 if [ "$KIFF_CLASS_LOG" != "on" ]; then KIFF_CLASS_LOG=""; fi
 # Optional: the accounts whose permits sign their tools' vendor pins (comma-separated bare ids; "-" or unset: none).
@@ -319,12 +320,9 @@ if [ "$KIFF_SIGN_PINS" = "-" ]; then KIFF_SIGN_PINS=""; fi
 # that get the control transport (control_transport_secret) on a verify-mode call. "-" or unset: none.
 KIFF_CONTROL_TRANSPORT_ORIGINS="${KIFF_CONTROL_TRANSPORT_ORIGINS:-}"
 if [ "$KIFF_CONTROL_TRANSPORT_ORIGINS" = "-" ]; then KIFF_CONTROL_TRANSPORT_ORIGINS=""; fi
-# Optional, K4: the accounts whose Card drafts get their tools' openings (comma-separated; "-" or unset: none).
-# An account goes on only after it's read back from the running API, on the owner's yes.
-KIFF_DRAFT_OPENINGS="${KIFF_DRAFT_OPENINGS:-}"
-if [ "$KIFF_DRAFT_OPENINGS" = "-" ]; then KIFF_DRAFT_OPENINGS=""; fi
-# Optional, K4's universal classes: the accounts on them, each "tenant@<RFC 3339 switch time>" (comma-separated;
-# "-" or unset: none). An account goes on only after the tools that close on its live Cards are listed for its owner.
+# Optional, K4's universal classes, which every account is on: the accounts' switch times, each "tenant@<RFC 3339
+# switch time>" (comma-separated; "-" or unset: none). A Card signed before its account's time carries over an opening
+# "unknown is closed" alone took away; an account with no time carries nothing over. The api reads it.
 KIFF_K4_UNIVERSAL="${KIFF_K4_UNIVERSAL:-}"
 if [ "$KIFF_K4_UNIVERSAL" = "-" ]; then KIFF_K4_UNIVERSAL=""; fi
 # Optional, purchases (Thune): off unless KIFF_PURCHASES=on. KIFF_PURCHASES_TENANTS names the accounts they're on
@@ -596,6 +594,7 @@ KIFF_ANCHOR_CONTRACT="${KIFF_ANCHOR_CONTRACT}"
 KIFF_ANCHOR_INTERVAL="${KIFF_ANCHOR_INTERVAL}"
 KIFF_OPS_SUBJECTS="${KIFF_OPS_SUBJECTS}"
 KIFF_PLANQUE_URLS="${KIFF_PLANQUE_URLS}"
+KIFF_CONTROL_HOSTS="${KIFF_CONTROL_HOSTS}"
 KIFF_APPLE_APP_IDS="${KIFF_APPLE_APP_IDS}"
 KIFF_ANDROID_APPS="${KIFF_ANDROID_APPS}"
 KIFF_APPS_PROVED="${KIFF_APPS_PROVED}"
@@ -613,7 +612,6 @@ KIFF_PROOF_OIDC_WORKFLOW="${KIFF_PROOF_OIDC_WORKFLOW}"
 KIFF_PROOF_TEST_TENANTS="${KIFF_PROOF_TEST_TENANTS}"
 KIFF_PROOF_TEST_KEYS="${KIFF_PROOF_TEST_KEYS}"
 KIFF_PROOF_SHORT_SESSION_TENANTS="${KIFF_PROOF_SHORT_SESSION_TENANTS}"
-KIFF_K4_TENANTS="${KIFF_K4_TENANTS}"
 KIFF_CLASS_LOG="${KIFF_CLASS_LOG}"
 KIFF_SIGN_PINS="${KIFF_SIGN_PINS}"
 KIFF_CONTROL_TRANSPORT_ORIGINS="${KIFF_CONTROL_TRANSPORT_ORIGINS}"
@@ -624,7 +622,6 @@ KIFF_PURCHASES_TENANTS="${KIFF_PURCHASES_TENANTS}"
 KIFF_CHECKOUT_V2_ONLY="${KIFF_CHECKOUT_V2_ONLY}"
 KIFF_PURCHASE_CARD_FILL="${KIFF_PURCHASE_CARD_FILL}"
 KIFF_STRIPE_API_VERSION="${KIFF_STRIPE_API_VERSION}"
-KIFF_DRAFT_OPENINGS="${KIFF_DRAFT_OPENINGS}"
 KIFF_PROOF_RUNNER_VERSIONS="${KIFF_PROOF_RUNNER_VERSIONS}"
 KIFF_PROOF_RELEASE_ANYWAY="${KIFF_PROOF_RELEASE_ANYWAY}"
 KIFF_PRUNE_TENANTS="${KIFF_PRUNE_TENANTS}"
@@ -963,9 +960,7 @@ KIFF_PROOF_OIDC_WORKFLOW=\${KIFF_PROOF_OIDC_WORKFLOW}
 KIFF_PROOF_TEST_TENANTS=\${KIFF_PROOF_TEST_TENANTS}
 KIFF_PROOF_TEST_KEYS=\${KIFF_PROOF_TEST_KEYS}
 KIFF_PROOF_SHORT_SESSION_TENANTS=\${KIFF_PROOF_SHORT_SESSION_TENANTS}
-KIFF_K4_TENANTS=\${KIFF_K4_TENANTS}
 KIFF_K4_UNIVERSAL=\${KIFF_K4_UNIVERSAL}
-KIFF_DRAFT_OPENINGS=\${KIFF_DRAFT_OPENINGS}
 KIFF_PROOF_RUNNER_VERSIONS=\${KIFF_PROOF_RUNNER_VERSIONS}
 KIFF_PROOF_RELEASE_ANYWAY=\${KIFF_PROOF_RELEASE_ANYWAY}
 KIFF_PROOF_STATE_TOKENS=\${proof_state_tokens}
@@ -1034,12 +1029,12 @@ KIFF_API_URL=http://127.0.0.1:9080
 KIFF_APP_BASE_URL=https://\${KIFF_APP_HOST}
 KIFF_LOG_FORMAT=\${KIFF_LOG_FORMAT}
 KIFF_PLANQUE_URLS=\${KIFF_PLANQUE_URLS}
+KIFF_CONTROL_HOSTS=\${KIFF_CONTROL_HOSTS}
 KIFF_PLANQUE_EVENT_SECRET=\${planque_event_secret}
 KIFF_CONTROL_TRANSPORT_SECRET=\${control_transport_secret}
 KIFF_CLASS_LOG=\${KIFF_CLASS_LOG}
 KIFF_SIGN_PINS=\${KIFF_SIGN_PINS}
 KIFF_CONTROL_TRANSPORT_ORIGINS=\${KIFF_CONTROL_TRANSPORT_ORIGINS}
-KIFF_K4_UNIVERSAL=\${KIFF_K4_UNIVERSAL}
 KIFF_PURCHASES=\${KIFF_PURCHASES}
 KIFF_PURCHASES_LIVE=\${KIFF_PURCHASES_LIVE}
 KIFF_PURCHASES_TENANTS=\${KIFF_PURCHASES_TENANTS}

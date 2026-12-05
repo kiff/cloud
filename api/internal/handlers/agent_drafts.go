@@ -120,6 +120,11 @@ type agentDraftBody struct {
 	// that contract is in force, so what the owner read is what is checked
 	// (draft_preview_contract.go).
 	ContractDigest string `json:"contract_digest,omitempty"`
+	// OpeningsDigest is the openings KIFF filled into the Cards' grants, as
+	// its preview answered it (openingsDigest). A submit that confirms
+	// carries it whenever KIFF fills anything, and a submit carrying one is
+	// taken only while KIFF fills exactly those: otherwise read_again.
+	OpeningsDigest string `json:"openings_digest,omitempty"`
 }
 
 // draftPlan is what a draft would issue: its Cards, and for an agent that
@@ -379,7 +384,9 @@ func (h *MandatesHandler) createDraft(w http.ResponseWriter, r *http.Request) {
 			"message": "the account's tools changed since these Cards were worded; read them again"})
 		return
 	}
-	// The person who may confirm it has, by submitting it.
+	// The person who may confirm it has, by submitting it: then the openings
+	// KIFF fills are the ones they read, or nothing is taken.
+	r = withOpeningsWant(r, openingsWant{digest: body.OpeningsDigest, required: mayConfirm(id)})
 	h.submitDraft(w, r, id, tenantID, agentID, label, body.Cards, body.NoTools, mayConfirm(id), false)
 }
 
@@ -403,8 +410,9 @@ func (h *MandatesHandler) previewDraft(w http.ResponseWriter, r *http.Request) {
 	}
 	var in struct {
 		agentDraftBody
-		Contract string            `json:"contract,omitempty"`
-		Titles   map[string]string `json:"titles,omitempty"`
+		Contract string                  `json:"contract,omitempty"`
+		Titles   map[string]string       `json:"titles,omitempty"`
+		Classes  map[string]overlayClass `json:"classes,omitempty"`
 	}
 	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 512<<10))
 	dec.DisallowUnknownFields()
@@ -414,14 +422,14 @@ func (h *MandatesHandler) previewDraft(w http.ResponseWriter, r *http.Request) {
 	}
 	body := in.agentDraftBody
 	if in.Contract != "" {
-		o, status, msg := overlayFor(id, in.Contract, in.Titles)
+		o, status, msg := overlayFor(id, in.Contract, in.Titles, in.Classes)
 		if status != 0 {
 			writeJSON(w, status, map[string]string{"error": msg})
 			return
 		}
 		r = withOverlay(r, o)
-	} else if len(in.Titles) > 0 {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "titles go with contract"})
+	} else if len(in.Titles) > 0 || len(in.Classes) > 0 {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "titles and classes go with contract"})
 		return
 	}
 	agentID, err := agents.NormalizeID(body.AgentID)
@@ -439,6 +447,7 @@ func (h *MandatesHandler) previewDraft(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, status, map[string]string{"error": msg})
 		return
 	}
+	openings := openingsDigest(body.Cards, filled)
 	body.Cards = filled
 	plan, status, msg := h.draftCards(r, tenantID, agentID, body.Cards, body.NoTools, false)
 	if status != 0 {
@@ -453,7 +462,7 @@ func (h *MandatesHandler) previewDraft(w http.ResponseWriter, r *http.Request) {
 	d := agentdrafts.D{TenantID: tenantID, AgentID: agentID, Label: label, Cards: cards,
 		Revision: plan.revision, Revises: plan.revises, Retires: plan.retires}
 	full := h.draftViewFor(r, tenantID, d, nil, h.toolTitles(r, tenantID))
-	v := map[string]any{"agent_id": agentID, "label": label, "card_title": full["card_title"], "cards": full["cards"]}
+	v := map[string]any{"agent_id": agentID, "label": label, "card_title": full["card_title"], "cards": full["cards"], "openings_digest": openings}
 	if d := h.contractDigest(r, tenantID); d != "" {
 		v["contract_digest"] = d
 	}
@@ -473,6 +482,11 @@ func (h *MandatesHandler) previewDraft(w http.ResponseWriter, r *http.Request) {
 func (h *MandatesHandler) submitDraft(w http.ResponseWriter, r *http.Request, id auth.Identity, tenantID, agentID, label string, raw []json.RawMessage, noTools, confirm, retireRest bool) {
 	d, secret, status, msg := h.newDraft(r, id, tenantID, agentID, label, raw, noTools, retireRest, "")
 	if status != 0 {
+		if msg == errReadAgain {
+			writeJSON(w, status, map[string]string{"error": errReadAgain,
+				"message": "the openings these Cards would get changed since they were read; read them again"})
+			return
+		}
 		writeJSON(w, status, map[string]string{"error": msg})
 		return
 	}
@@ -495,10 +509,14 @@ func (h *MandatesHandler) submitDraft(w http.ResponseWriter, r *http.Request, id
 // returns it with its claim secret, or why it can't be made. It confirms
 // nothing. fromHold is the held call it's made for, or "".
 func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, agentID, label string, raw []json.RawMessage, noTools, retireRest bool, fromHold string) (agentdrafts.D, string, int, string) {
-	raw, status, msg := h.fillOpenings(r, tenantID, raw, fromHold)
+	filled, status, msg := h.fillOpenings(r, tenantID, raw, fromHold)
 	if status != 0 {
 		return agentdrafts.D{}, "", status, msg
 	}
+	if !openingsRead(r, openingsDigest(raw, filled)) {
+		return agentdrafts.D{}, "", http.StatusConflict, errReadAgain
+	}
+	raw = filled
 	plan, status, msg := h.draftCards(r, tenantID, agentID, raw, noTools, retireRest)
 	if status != 0 {
 		return agentdrafts.D{}, "", status, msg

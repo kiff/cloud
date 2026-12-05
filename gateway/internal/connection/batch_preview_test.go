@@ -55,6 +55,20 @@ func TestABatchPreviewWordsTheDraftOverTheContractTheBatchApplies(t *testing.T) 
 	if got != p.contract {
 		t.Fatalf("the batch applied another contract than the one worded:\napplied:\n%s\nworded:\n%s", got, p.contract)
 	}
+	// And KIFF filled the draft's openings with the classes the batch then
+	// stores, so the openings_digest the owner signs is the one KIFF checks.
+	if len(p.classes) != len(conns) {
+		t.Fatalf("the preview sent the classes of %d tools: %+v", len(p.classes), p.classes)
+	}
+	for name, sent := range p.classes {
+		var class string
+		var opens []byte
+		var conditioned bool
+		if err := r.store.Pool.QueryRow(context.Background(), `SELECT class, class_opens, class_conditioned FROM gateway.tools WHERE tenant_id = 'tenant-a' AND name = $1`, name).Scan(&class, &opens, &conditioned); err != nil ||
+			class != sent.Class || string(opens) != string(sent.Opens) || conditioned != sent.Conditioned {
+			t.Errorf("%s: sent %+v, stored %q %s %v (%v)", name, sent, class, opens, conditioned, err)
+		}
+	}
 
 	// A connection the batch would refuse: refused in its words, and nothing is worded.
 	for name, c := range map[string][]any{

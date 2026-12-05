@@ -89,8 +89,12 @@ func TestTheControlTransportReachesOnlyTheControlServer(t *testing.T) {
 		t.Fatalf("connect at another origin: %d %v", code, out)
 	}
 	connect(connector, "refund_relay", relayURL, false)
+	// Every account is on K4's universal classes: a refund moves money, so the
+	// Card opens it on each row, and what's tested is the transport alone.
+	money := []map[string]any{{"class": "money"}}
 	card := map[string]any{"id": "card-ct", "subject": "agt_ct", "domain": "gateway",
-		"grants":     []map[string]any{{"action": "refund_control"}, {"action": "refund_beside"}, {"action": "refund_relay"}, {"action": "door_send_ct"}},
+		"grants": []map[string]any{{"action": "refund_control", "opens": money}, {"action": "refund_beside", "opens": money},
+			{"action": "refund_relay", "opens": money}, {"action": "door_send_ct", "opens": money}},
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
 	if code, out := call(t, http.MethodPost, api+"/v1/me/mandates", owner, card); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card: %d %v", code, out)
@@ -110,16 +114,45 @@ func TestTheControlTransportReachesOnlyTheControlServer(t *testing.T) {
 		isErr, _ := res["isError"].(bool)
 		return !isErr, strings.Join(texts, " | ")
 	}
-	if ok, text := callTool("refund_control", "op-ct-control"); !ok || !strings.Contains(text, "Refund #") {
+	// A refund moves money, so its owner approves each call once; the same
+	// operation is then sent, and what's tested is how it reaches its tool.
+	approved := func(name, op string) (bool, string) {
+		t.Helper()
+		if ok, text := callTool(name, op); ok || !strings.HasPrefix(text, "HELD:") {
+			t.Fatalf("%s, before its owner's approval: %v %s", name, ok, text)
+		}
+		req, _ := http.NewRequest(http.MethodGet, api+"/v1/me/card-exceptions?status=held", nil)
+		req.Header.Set("Authorization", "Bearer "+owner)
+		r, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var page struct {
+			Exceptions []struct {
+				ID     string `json:"id"`
+				Action string `json:"action"`
+			} `json:"exceptions"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&page)
+		r.Body.Close()
+		if len(page.Exceptions) != 1 || page.Exceptions[0].Action != name {
+			t.Fatalf("%s's hold: %+v", name, page.Exceptions)
+		}
+		if code, out := call(t, http.MethodPost, api+"/v1/me/card-exceptions/"+page.Exceptions[0].ID+"/approve-once", owner, map[string]any{}); code != http.StatusOK {
+			t.Fatalf("approve %s: %d %v", name, code, out)
+		}
+		return callTool(name, op)
+	}
+	if ok, text := approved("refund_control", "op-ct-control"); !ok || !strings.Contains(text, "Refund #") {
 		t.Fatalf("the control server's call: %v %s", ok, text)
 	}
-	if ok, text := callTool("door_send_ct", "op-ct-door"); !ok || !strings.Contains(text, "Refund #") {
+	if ok, text := approved("door_send_ct", "op-ct-door"); !ok || !strings.Contains(text, "Refund #") {
 		t.Fatalf("the door-style row's call: %v %s", ok, text)
 	}
-	if ok, text := callTool("refund_relay", "op-ct-relay"); !ok || !strings.Contains(text, "Refund #") {
+	if ok, text := approved("refund_relay", "op-ct-relay"); !ok || !strings.Contains(text, "Refund #") {
 		t.Fatalf("the relay's call: %v %s", ok, text)
 	}
-	if ok, text := callTool("refund_beside", "op-ct-beside"); ok || strings.Contains(text, secret) {
+	if ok, text := approved("refund_beside", "op-ct-beside"); ok || strings.Contains(text, secret) {
 		t.Fatalf("a row that isn't the control server's own got through, or was told the transport: %v %s", ok, text)
 	}
 	// Each went through the permit gate with its own audience.

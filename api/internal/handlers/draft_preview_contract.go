@@ -14,6 +14,7 @@ import (
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/membership"
+	"github.com/kiff/cloud/api/internal/tooloutcome"
 )
 
 // A draft's preview can be read against a gateway contract not applied yet:
@@ -24,10 +25,25 @@ import (
 // for the stored gateway contract, and the batch's tool titles for theirs,
 // for that one request; nothing is stored.
 
-// contractOverlay is the gateway contract and tool titles a preview reads.
+// contractOverlay is the gateway contract, tool titles and the batch's
+// tools' classes a preview reads.
 type contractOverlay struct {
 	actions []domain.ActionSpec
 	titles  map[string]string
+	classes map[string]tooloutcome.ToolClass
+}
+
+// overlayClass is one of the batch's tools' classes, as connecting it would
+// store it (gateway.tools.class, class_opens, class_conditioned): the
+// preview fills the draft's openings with it, as the submit after the batch
+// fills them with the stored one, so the openings_digest the owner signs is
+// the one KIFF checks. A class sent wrong only makes that submit read_again:
+// the submit fills from what's stored.
+type overlayClass struct {
+	Class       string                    `json:"class"`
+	Opens       []tooloutcome.ToolOpening `json:"opens,omitempty"`
+	Conditioned bool                      `json:"conditioned,omitempty"`
+	Unknown     bool                      `json:"unknown,omitempty"`
 }
 
 type overlayKey struct{}
@@ -49,7 +65,7 @@ const maxOverlayTitles = 100
 // or a status and why. Only a caller who may change the gateway's domain
 // gives one (a connector key, or one that manages domains: the check
 // ApplyDomain passes), so it shows nothing that caller couldn't apply.
-func overlayFor(id auth.Identity, contract string, titles map[string]string) (*contractOverlay, int, string) {
+func overlayFor(id auth.Identity, contract string, titles map[string]string, classes map[string]overlayClass) (*contractOverlay, int, string) {
 	if !id.IsConnector() && !can(id, membership.CapDomainsManage) {
 		return nil, http.StatusForbidden, "a preview against a contract needs the right to change the gateway's domain"
 	}
@@ -68,7 +84,23 @@ func overlayFor(id auth.Identity, contract string, titles map[string]string) (*c
 			return nil, http.StatusBadRequest, "titles: " + name + "'s title is one line of at most 200 characters"
 		}
 	}
-	return &contractOverlay{actions: parsed.Spec.Actions, titles: titles}, 0, ""
+	if len(classes) > maxOverlayTitles {
+		return nil, http.StatusBadRequest, "classes names at most 100 tools"
+	}
+	var tcs map[string]tooloutcome.ToolClass
+	for name, c := range classes {
+		if !slices.ContainsFunc(parsed.Spec.Actions, func(a domain.ActionSpec) bool { return a.Name == name }) {
+			return nil, http.StatusBadRequest, "classes: " + name + " isn't a tool of the contract"
+		}
+		if !slices.Contains([]string{"read", "write", "irreversible", "delete", "money"}, c.Class) {
+			return nil, http.StatusBadRequest, "classes: " + name + "'s class is read, write, irreversible, delete or money"
+		}
+		if tcs == nil {
+			tcs = map[string]tooloutcome.ToolClass{}
+		}
+		tcs[name] = tooloutcome.ToolClass{Class: c.Class, Opens: c.Opens, Conditioned: c.Conditioned, Unknown: c.Unknown}
+	}
+	return &contractOverlay{actions: parsed.Spec.Actions, titles: titles, classes: tcs}, 0, ""
 }
 
 // contractDigest is the SHA-256 of the gateway contract's actions a request

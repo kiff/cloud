@@ -175,7 +175,7 @@ func (t *Tx) SetRelay(ctx context.Context, name string, next, old relayState, ke
 	// never opens what the old fields gave (a relay can make a tool
 	// conditioned, which gets no opening).
 	tag, err := t.tx.Exec(ctx, `UPDATE gateway.tools SET app = $3, destructive_hint = $4, vendor_pins = $5, updated_at = now(),
-			class = '', class_opens = NULL, class_conditioned = false
+			class = '', class_opens = NULL, class_conditioned = false, class_unknown = false
 		WHERE tenant_id = $1 AND name = $2`, t.tenantID, name, next.App, next.DestructiveHint, pinsJSON(next.VendorPins))
 	if err != nil {
 		return err
