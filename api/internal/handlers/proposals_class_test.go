@@ -36,7 +36,7 @@ func TestTheCallsClassIsReadForEveryAccount(t *testing.T) {
 	for _, tenant := range []string{"t_k4", "t_plain", "t_new"} {
 		var on mandate.Request
 		h.classInto(ctx, tenant, &on)
-		if !on.K4 || on.Class != "money" || on.ClassArgs["status"] != "finalize" || on.OwnerAsk != words.OwnerAskEachCall || on.OwnerAskWhy == "" {
+		if !on.K4 || on.Class != "money" || on.ClassArgs["status"] != "finalize" || on.OwnerAsk != words.OwnerAskEachCall || on.OwnerAskWhy == "" || on.OwnerAskUnlessCounted {
 			t.Errorf("a money call on %s: %+v", tenant, on)
 		}
 	}
@@ -45,12 +45,13 @@ func TestTheCallsClassIsReadForEveryAccount(t *testing.T) {
 	if !none.K4 || none.Class != "write" || none.OwnerAsk != "" {
 		t.Errorf("no class sent: %+v", none)
 	}
-	// An irreversible call asks too; a delete is refused until opened, and
-	// decided by the Card once it is.
+	// An irreversible call asks too, unless the Cards answer it (a Card that
+	// opens it and counts it: mandate.CardsAnswer); a money call never lets
+	// them. A delete is refused until opened, and decided by the Card once it is.
 	var fin, del mandate.Request
 	h.classInto(withClass(context.Background(), callClass{class: "irreversible"}), "t_k4", &fin)
 	h.classInto(withClass(context.Background(), callClass{class: "delete"}), "t_k4", &del)
-	if fin.OwnerAsk != words.OwnerAskEachCall || del.OwnerAsk != "" {
+	if fin.OwnerAsk != words.OwnerAskEachCall || !fin.OwnerAskUnlessCounted || del.OwnerAsk != "" || del.OwnerAskUnlessCounted {
 		t.Errorf("irreversible: %+v, delete: %+v", fin, del)
 	}
 	// A money call keeps a stronger ask it already has.

@@ -35,13 +35,15 @@ func (h *MandatesHandler) toolClasses(r *http.Request, tenantID string) map[stri
 }
 
 // draftOpenings fills a drafted gateway Card's openings (K4) for the tools
-// it grants and that would be refused unopened: the narrowest the tool's
+// it grants whose irreversible calls would be refused unopened: the narrowest the tool's
 // reviewed table gives (change_client_invoice_status for operation =
 // finalize), and its whole class only when there is none. A tool whose
 // table lowers its class on a condition is opened nothing: a call that
 // fixes the condition (create_client_invoice with status draft) is a write
 // already, and its whole class would open every other call, finalising
-// included. A grant that names its own openings keeps them. Each opening is a widening the owner
+// included. Delete and money are never filled: they start closed and open
+// only when the grant names them itself, as the owner asked (28 Nov
+// ruling). A grant that names its own openings keeps them. Each opening is a widening the owner
 // reads, line by line, before the fingerprint (OpensOnNew, Widens). It
 // reports whether it opened anything.
 func draftOpenings(body *mandateBody, classes map[string]tooloutcome.ToolClass) bool {
@@ -52,7 +54,7 @@ func draftOpenings(body *mandateBody, classes map[string]tooloutcome.ToolClass) 
 	for i := range body.Grants {
 		g := &body.Grants[i]
 		tc, ok := classes[g.Action]
-		if len(g.Opens) > 0 || !ok || tc.Conditioned || !mandate.GatedClass(tc.Class) {
+		if len(g.Opens) > 0 || !ok || tc.Conditioned || tc.Class != mandate.ClassIrreversible {
 			continue
 		}
 		if len(tc.Opens) == 0 {
@@ -76,11 +78,11 @@ func draftOpenings(body *mandateBody, classes map[string]tooloutcome.ToolClass) 
 // fillOpenings fills the openings of a draft's Cards as it is made or
 // previewed (draftOpenings), never as it is confirmed: the Cards confirmed
 // are the ones the owner read. A Card that doesn't decode is left for
-// draftCards to refuse. Only for an account it's on for, and never for an Allow from
+// draftCards to refuse. On every account, and never for an Allow from
 // a held call: that offer is the held call's terms, which the app compares
 // key by key.
 func (h *MandatesHandler) fillOpenings(r *http.Request, tenantID string, raw []json.RawMessage, fromHold string) ([]json.RawMessage, int, string) {
-	if !h.fillsOpenings(tenantID) || fromHold != "" || len(raw) == 0 {
+	if fromHold != "" || len(raw) == 0 {
 		return raw, 0, ""
 	}
 	classes := h.toolClasses(r, tenantID)

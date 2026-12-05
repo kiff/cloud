@@ -77,8 +77,16 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
   reviewed condition that lowers the call (a draft invoice is a `write`). An agent's own `kiff_class_by` is never read.
 - "Signed before the switch" is the Card's latest revision time, as KIFF records it. Any revision after the switch drops the
   carry-over, a holder-only change included: that Card then opens the class like any other.
-- A carried-over call is still `irreversible` on a K4 account, so it **asks the owner each time**, as every irreversible
-  call does there. The carry-over keeps it from being refused as closed; it never lets it run unasked.
+- A carried-over call is still `irreversible` on a K4 account, so it **asks the owner each time**. The carry-over keeps it
+  from being refused as closed; it never lets it run unasked.
+- **An irreversible call honours the Card** (the Card plan: the owner chooses per write). When every Card covering it
+  opened `irreversible` for it and holds a count above 0 for all its calls ("on its own, up to 10 a day"), it runs within
+  that count, and the call past it is outside the Card, as for any total. A Card that opens it with no count, a count of
+  0 or a count per value, and a carried-over call, ask the owner each time. **A money call always asks**, whatever the
+  Card opens or counts (`mandate.CardsAnswer`).
+- **A draft's openings** (`draftOpenings`), on every account: KIFF fills `irreversible` for a granted tool its table
+  classes so, as the draft is made or previewed, and each is a line the owner reads before the fingerprint. It never
+  fills `delete` or `money`: those open only when the grant names them itself, as the owner asked (28 Nov ruling).
 
 ### Worked examples
 

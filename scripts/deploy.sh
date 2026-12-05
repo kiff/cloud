@@ -312,10 +312,6 @@ if [ "$KIFF_CLASS_LOG" != "on" ]; then KIFF_CLASS_LOG=""; fi
 # planque's list last.
 KIFF_SIGN_PINS="${KIFF_SIGN_PINS:-}"
 if [ "$KIFF_SIGN_PINS" = "-" ]; then KIFF_SIGN_PINS=""; fi
-# Optional, K4: the accounts whose Card drafts get their tools' openings (comma-separated; "-" or unset: none).
-# An account goes on only after it's read back from the running API, on the owner's yes.
-KIFF_DRAFT_OPENINGS="${KIFF_DRAFT_OPENINGS:-}"
-if [ "$KIFF_DRAFT_OPENINGS" = "-" ]; then KIFF_DRAFT_OPENINGS=""; fi
 # Optional, K4's universal classes, which every account is on: the accounts' switch times, each "tenant@<RFC 3339
 # switch time>" (comma-separated; "-" or unset: none). A Card signed before its account's time carries over an opening
 # "unknown is closed" alone took away; an account with no time carries nothing over. The api reads it.
@@ -616,7 +612,6 @@ KIFF_PURCHASES_TENANTS="${KIFF_PURCHASES_TENANTS}"
 KIFF_CHECKOUT_V2_ONLY="${KIFF_CHECKOUT_V2_ONLY}"
 KIFF_PURCHASE_CARD_FILL="${KIFF_PURCHASE_CARD_FILL}"
 KIFF_STRIPE_API_VERSION="${KIFF_STRIPE_API_VERSION}"
-KIFF_DRAFT_OPENINGS="${KIFF_DRAFT_OPENINGS}"
 KIFF_PROOF_RUNNER_VERSIONS="${KIFF_PROOF_RUNNER_VERSIONS}"
 KIFF_PROOF_RELEASE_ANYWAY="${KIFF_PROOF_RELEASE_ANYWAY}"
 KIFF_PRUNE_TENANTS="${KIFF_PRUNE_TENANTS}"
@@ -928,7 +923,6 @@ KIFF_PROOF_TEST_TENANTS=\${KIFF_PROOF_TEST_TENANTS}
 KIFF_PROOF_TEST_KEYS=\${KIFF_PROOF_TEST_KEYS}
 KIFF_PROOF_SHORT_SESSION_TENANTS=\${KIFF_PROOF_SHORT_SESSION_TENANTS}
 KIFF_K4_UNIVERSAL=\${KIFF_K4_UNIVERSAL}
-KIFF_DRAFT_OPENINGS=\${KIFF_DRAFT_OPENINGS}
 KIFF_PROOF_RUNNER_VERSIONS=\${KIFF_PROOF_RUNNER_VERSIONS}
 KIFF_PROOF_RELEASE_ANYWAY=\${KIFF_PROOF_RELEASE_ANYWAY}
 KIFF_PROOF_STATE_TOKENS=\${proof_state_tokens}

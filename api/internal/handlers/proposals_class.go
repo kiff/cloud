@@ -91,10 +91,12 @@ func classFrom(ctx context.Context) callClass {
 }
 
 // classInto sets K4 on req, for every account: the call's class and its
-// argument values. A money or irreversible call always asks its owner,
-// whatever the Card opens: a payment, a finalised document or a send is
-// approved on the phone, each time. A call the gateway sent no class for is
-// a write: never a read by default.
+// argument values. A money call always asks its owner, whatever the Card
+// opens: a payment is approved on the phone, each time. An irreversible call
+// (a send, a finalised document) asks too, unless every covering Card opened
+// it and holds a count: then it runs within that count, as the owner chose
+// (mandate.CardsAnswer). A call the gateway sent no class for is a write:
+// never a read by default.
 func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *mandate.Request) {
 	c := classFrom(ctx)
 	req.K4, req.Class, req.ClassArgs = true, c.class, c.args
@@ -112,5 +114,6 @@ func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *ma
 	if (req.Class == mandate.ClassMoney || req.Class == mandate.ClassIrreversible) && req.OwnerAsk == "" && !purchaseDecided(ctx) {
 		req.OwnerAsk = words.OwnerAskEachCall
 		req.OwnerAskWhy = ownerAskLine(words.OwnerAskEachCall)
+		req.OwnerAskUnlessCounted = req.Class == mandate.ClassIrreversible
 	}
 }

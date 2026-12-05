@@ -235,9 +235,6 @@ jobs:
       # The accounts whose permits sign their tools' vendor pins ("-" or unset: none). Each goes on only after
       # planque refuses a differing pin for it (PLANQUE_ENFORCE_PINS).
       KIFF_SIGN_PINS: ${{ secrets.KIFF_SIGN_PINS }}
-      # K4: the accounts whose Card drafts get their tools' openings (the reviewed categories, such as Qonto's send
-      # invoices), test accounts first (unset or "-": none). Optional: unset changes nothing.
-      KIFF_DRAFT_OPENINGS: ${{ secrets.KIFF_DRAFT_OPENINGS }}
       # K4's universal classes (the universal classes contract) are on for every account. This gives accounts their
       # switch time, each "tenant@<RFC 3339 switch time>": a Card signed before it carries over an opening "unknown is
       # closed" alone took away. Unset or "-": no account carries anything over.
