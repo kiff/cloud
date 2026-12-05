@@ -183,6 +183,12 @@ func run(args []string) error {
 	if err := thune.ApplySchema(ctx, pool); err != nil {
 		return fmt.Errorf("apply thune schema: %w", err)
 	}
+	// The platform's own control servers (KIFF_CONTROL_HOSTS, URLs, comma-
+	// separated): only there are its own tools named with their class. Set
+	// before the classes are recorded, which name a control tool only on one
+	// of these hosts: set after, every control tool's record was unknown and
+	// irreversible at each start, whatever the setting.
+	gateway.SetControlHosts(strings.Split(os.Getenv("KIFF_CONTROL_HOSTS"), ","))
 	catalog := gateway.PostgresCatalog{Pool: pool}
 	if n, err := catalog.RecordClasses(ctx); err != nil {
 		return fmt.Errorf("record tool classes: %w", err)
@@ -237,9 +243,6 @@ func run(args []string) error {
 			relays = append(relays, u)
 		}
 	}
-	// The platform's own control servers (KIFF_CONTROL_HOSTS, URLs, comma-
-	// separated): only there are its own tools named with their class.
-	gateway.SetControlHosts(strings.Split(os.Getenv("KIFF_CONTROL_HOSTS"), ","))
 	store := invocation.NewStore(pool)
 	refunds := thune.NewStore(pool)
 	purchases, purchaseFor, purchasesOff := purchasesOn(os.Getenv)
