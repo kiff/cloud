@@ -320,6 +320,18 @@ if [ "$KIFF_SIGN_PINS" = "-" ]; then KIFF_SIGN_PINS=""; fi
 # that get the control transport (control_transport_secret) on a verify-mode call. "-" or unset: none.
 KIFF_CONTROL_TRANSPORT_ORIGINS="${KIFF_CONTROL_TRANSPORT_ORIGINS:-}"
 if [ "$KIFF_CONTROL_TRANSPORT_ORIGINS" = "-" ]; then KIFF_CONTROL_TRANSPORT_ORIGINS=""; fi
+# Optional: where a dashboard deletion's steps go (design/account-deletion.md): KIFF_DELETION_TAFS_URL is tafs
+# cloud's https://<tafs cloud's API host>/v1/kiff-deletion, KIFF_DELETION_PLANQUE_URL planque's
+# https://<planque's host>/v1/accounts/{tenant}/kiff-deletion ({tenant} becomes the account). Each step is signed with
+# the permit key. "-" or unset: that service gets no step. The api reads them.
+for v in KIFF_DELETION_TAFS_URL KIFF_DELETION_PLANQUE_URL; do
+	u="${!v:-}"
+	if [ "$u" = "-" ]; then u=""; fi
+	if [ -n "$u" ] && ! printf '%s' "$u" | grep -Eq '^https://[A-Za-z0-9.-]+(:[0-9]+)?(/[A-Za-z0-9._~{}-]+)*/?$'; then
+		fail "$v must be an https URL (a path, and {tenant} for planque's); refusing to deploy" 2
+	fi
+	printf -v "$v" '%s' "$u"
+done
 # Optional, K4's universal classes, which every account is on: the accounts' switch times, each "tenant@<RFC 3339
 # switch time>" (comma-separated; "-" or unset: none). A Card signed before its account's time carries over an opening
 # "unknown is closed" alone took away; an account with no time carries nothing over. The api reads it.
@@ -615,6 +627,8 @@ KIFF_PROOF_SHORT_SESSION_TENANTS="${KIFF_PROOF_SHORT_SESSION_TENANTS}"
 KIFF_CLASS_LOG="${KIFF_CLASS_LOG}"
 KIFF_SIGN_PINS="${KIFF_SIGN_PINS}"
 KIFF_CONTROL_TRANSPORT_ORIGINS="${KIFF_CONTROL_TRANSPORT_ORIGINS}"
+KIFF_DELETION_TAFS_URL="${KIFF_DELETION_TAFS_URL}"
+KIFF_DELETION_PLANQUE_URL="${KIFF_DELETION_PLANQUE_URL}"
 KIFF_K4_UNIVERSAL="${KIFF_K4_UNIVERSAL}"
 KIFF_PURCHASES="${KIFF_PURCHASES}"
 KIFF_PURCHASES_LIVE="${KIFF_PURCHASES_LIVE}"
@@ -941,6 +955,8 @@ KIFF_PURCHASE_RECEIPT_PUBLISHED_KEYS=\${purchase_receipt_published}
 KIFF_PURCHASES=\${KIFF_PURCHASES}
 KIFF_PURCHASES_LIVE=\${KIFF_PURCHASES_LIVE}
 KIFF_PURCHASES_TENANTS=\${KIFF_PURCHASES_TENANTS}
+KIFF_DELETION_TAFS_URL=\${KIFF_DELETION_TAFS_URL}
+KIFF_DELETION_PLANQUE_URL=\${KIFF_DELETION_PLANQUE_URL}
 KIFF_PURCHASE_ACCOUNTS=\${purchase_accounts}
 KIFF_ISSUING_WEBHOOK_SECRET=\${issuing_webhook_secret}
 KIFF_ISSUING_EVENTS_SECRET=\${issuing_events_secret}
