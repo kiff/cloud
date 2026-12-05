@@ -168,12 +168,7 @@ templ termsTafsFR() {
 			Il ne connecte rien de lui-même. Vous vous connectez chez
 			le fournisseur de l'app lui-même (par exemple Stripe), et
 			vous approuvez sur votre appareil chaque connexion, les
-			outils qu'un taf peut utiliser, et ses Cards. Le jeton issu
-			de cette authentification est conservé par planque, notre service
-			de connexion. Il est chiffré, utilisé uniquement pour
-			effectuer un appel que KIFF a décidé, et jamais remis à un
-			taf. Déconnecter une app révoque le jeton chez le
-			fournisseur et le supprime.
+			outils qu'un taf peut utiliser, et ses Cards. Pour une app à laquelle planque se connecte lui-même, comme Stripe, ou une clé que vous fournissez, planque conserve ce jeton ou cette clé pour votre entreprise, chiffrés. Pour une connexion gérée, Composio, le service de connexion avec lequel planque travaille, détient l'authentification, et planque ne conserve que l'enregistrement de la connexion et les outils que vous avez approuvés. Dans les deux cas, l'authentification n'est utilisée que pour effectuer un appel que KIFF a décidé, et n'est jamais remise à un taf. Déconnecter une app met fin à son utilisation ; l'authentification est ensuite révoquée chez le fournisseur lorsque celui-ci le permet, puis supprimée, comme le décrit notre politique de confidentialité.
 		</p>
 		<p>
 			<strong>Vos Cards sont vos instructions.</strong> Un taf

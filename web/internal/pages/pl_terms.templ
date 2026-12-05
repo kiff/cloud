@@ -161,11 +161,7 @@ templ termsTafsPL() {
 			łączy. Logujesz się u własnego dostawcy aplikacji (na
 			przykład Stripe) i zatwierdzasz na swoim urządzeniu każde
 			połączenie, narzędzia, których taf może używać, oraz jego
-			Card. Token z tego logowania przechowuje planque, nasza
-			usługa połączeń. Jest zaszyfrowany, używany wyłącznie do
-			wykonania wywołania, o którym zdecydował KIFF, i nigdy nie
-			jest przekazywany tafowi. Rozłączenie aplikacji unieważnia
-			token u dostawcy i usuwa go.
+			Card. W przypadku aplikacji, w której planque loguje się sama, takiej jak Stripe, lub klucza, który podajesz, planque przechowuje ten token lub klucz dla Twojej firmy w postaci zaszyfrowanej. W przypadku połączenia zarządzanego logowanie przechowuje Composio, usługa połączeń, z którą współpracuje planque, a planque przechowuje tylko zapis połączenia i zatwierdzone przez Ciebie narzędzia (zob. W obu przypadkach logowanie jest używane wyłącznie do wykonania wywołania, o którym zdecydował KIFF, i nigdy nie jest przekazywane tafowi. Rozłączenie aplikacji kończy jej używanie; logowanie jest następnie unieważniane u dostawcy, jeśli dostawca na to pozwala, i usuwane, jak opisuje nasza polityka prywatności.
 		</p>
 		<p>
 			<strong>Twoje Card są Twoimi poleceniami.</strong> Taf
