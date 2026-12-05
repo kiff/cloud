@@ -14,7 +14,7 @@ import (
 // settingsDangerCard in dashboard_settings.templ, which posts to /dashboard/account/delete) as
 // well as the email, and says what a web deletion does at tafs cloud and planque too (api
 // tenant/deletion_steps.go): its tafs halt and its connections are signed out at once, a restore
-// in the 30 days resumes them (each connection signed in again), and once the window ends the
+// in the 30 days, asked by email from the account's address, resumes them (each connection signed in again), and once the window ends the
 // sweep erases them there before KIFF's own scrub.
 func TestPrivacyNamesTheWebDeleteAndWhenItErases(t *testing.T) {
 	var b bytes.Buffer
@@ -26,7 +26,7 @@ func TestPrivacyNamesTheWebDeleteAndWhenItErases(t *testing.T) {
 		"An account made on the web is deleted in Settings → Data &amp; deletion → <em>Delete account</em>, or by emailing",
 		"an email is answered within the GDPR Article 12(3) one-month window",
 		"then KIFF's daily sweep erases what KIFF keeps for it.",
-		"Its tafs stop at once and its connections are signed out at once. A restore within the 30 days brings its tafs back, and each connection needs a new sign-in. After the 30 days, its tafs chats, notes and connections are erased too.",
+		"Its tafs stop at once and its connections are signed out at once. To get it back within the 30 days, the owner emails <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a> from the account's address; its tafs come back, and each connection needs a new sign-in. After the 30 days, its tafs chats, notes and connections are erased too.",
 	} {
 		if !strings.Contains(s, want) {
 			t.Errorf("/privacy lacks %q", want)
