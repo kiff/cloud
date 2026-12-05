@@ -12,8 +12,9 @@ import (
 
 // Privacy names the dashboard's own Delete account (Settings → Data & deletion, the
 // settingsDangerCard in dashboard_settings.templ, which posts to /dashboard/account/delete) as
-// well as the email, and says the erase lands within a day after the 30-day grace window: the
-// sweep runs daily and erases each account whose window has ended (api tenant/sweep.go).
+// well as the email, and says what the erase reaches today: after the 30-day grace window the
+// daily sweep erases KIFF's side (api tenant/sweep.go), while tafs's side has no erase for a web
+// deletion yet (tafs cloud's eraseOwn is reached only from the owner's session or phone).
 func TestPrivacyNamesTheWebDeleteAndWhenItErases(t *testing.T) {
 	var b bytes.Buffer
 	if err := Privacy().Render(context.Background(), &b); err != nil {
@@ -23,7 +24,8 @@ func TestPrivacyNamesTheWebDeleteAndWhenItErases(t *testing.T) {
 	for _, want := range []string{
 		"An account made on the web is deleted in Settings → Data &amp; deletion → <em>Delete account</em>, or by emailing",
 		"an email is answered within the GDPR Article 12(3) one-month window",
-		"then erase it within a day after the window ends",
+		"then KIFF's daily sweep erases what KIFF keeps for it.",
+		"Its tafs chats, notes, connections and their sign-ins aren't yet erased after a web deletion; that step is being built.",
 	} {
 		if !strings.Contains(s, want) {
 			t.Errorf("/privacy lacks %q", want)

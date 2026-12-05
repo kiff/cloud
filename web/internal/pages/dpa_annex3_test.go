@@ -52,7 +52,11 @@ func TestDPAAnnex3PushRowsMatchSubprocessors(t *testing.T) {
 				t.Errorf("%s: Annex 3 should have one row for %q", f, entity)
 			}
 		}
-		_, appleData := subprocessorCells(t, sub, "apple")
+		applePurpose, appleData := subprocessorCells(t, sub, "apple")
+		// Apple's purpose, past its first letter (the row lowercases it after "tafs only: ").
+		if _, rest, _ := strings.Cut(applePurpose, ": "); !strings.Contains(s, rest) {
+			t.Errorf("%s: Apple's row lacks the alerts %s lists: %q", f, sub, rest)
+		}
 		_, googleData := subprocessorCells(t, sub, "google")
 		push, purchase, _ := strings.Cut(googleData, ";")
 		google := regexp.MustCompile(`<td>Google LLC / Google Ireland Limited</td>\s*<td>([^<]*)</td>`).FindStringSubmatch(s)
