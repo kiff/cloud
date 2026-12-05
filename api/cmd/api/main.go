@@ -4322,7 +4322,10 @@ func startDeletionSteps(ctx context.Context, pool *pgxpool.Pool, receivers []ten
 						}
 					})
 					if !ran {
-						time.Sleep(time.Second)
+						select {
+						case <-ctx.Done():
+						case <-time.After(time.Second):
+						}
 					}
 				}
 			}
