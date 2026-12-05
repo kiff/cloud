@@ -23,6 +23,17 @@ func TestTheUniversalClasses(t *testing.T) {
 		{"list_cards", true, ClassRead, ""},
 		{"list_invoices", false, ClassWrite, ""},
 		{"show_view", true, ClassRead, ""},
+		// query_ is a read verb only beside the read-only mark; without it, no
+		// verb at all: unknown and closed, never a write.
+		{"OUTLOOK_QUERY_EMAILS", true, ClassRead, ""},
+		{"query_rows", true, ClassRead, ""},
+		{"OUTLOOK_QUERY_EMAILS", false, ClassIrreversible, ClassByUnknown},
+		{"query_graphql", false, ClassIrreversible, ClassByUnknown},
+		// The stronger class wins over a marked read verb, read-only or not.
+		{"OUTLOOK_QUERY_AND_SEND", true, ClassIrreversible, ""},
+		{"query_and_send", true, ClassIrreversible, ""},
+		{"query_payments", true, ClassMoney, ""},
+		{"query_users", true, ClassIrreversible, ""},
 		// readOnlyHint never lowers alone, and never lowers money.
 		{"create_payment", true, ClassMoney, ""},
 		{"refresh_balance", true, ClassIrreversible, ClassByUnknown},
