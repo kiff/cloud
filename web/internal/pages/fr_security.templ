@@ -100,7 +100,7 @@ templ SecurityBodyFR() {
 			<dl class="security-grid">
 				<div class="security-row">
 					<dt>Garde du portefeuille de signature</dt>
-					<dd>Le portefeuille qui signe les reçus et soumet les engagements sur la chaîne publique est détenu dans notre infrastructure, sous des contrôles d'accès séparés des ingénieurs applicatifs. Le code applicatif signe par une interface de service ; il ne peut pas extraire la clé.</dd>
+					<dd>Le portefeuille qui signe les reçus et soumet les engagements sur la chaîne publique est détenu dans notre infrastructure. Conserver sa clé là où l'application ne peut pas l'extraire n'est pas encore fait : voir « Signature adossée à KMS » dans <a href="#roadmap">Ce que nous n'avons pas encore</a>.</dd>
 				</div>
 				<div class="security-row">
 					<dt>Localisation des données</dt>
@@ -139,6 +139,7 @@ templ SecurityBodyFR() {
 			<p>La synthèse engage les enregistrements sous-jacents sans les révéler ; les enregistrements eux-mêmes ne quittent jamais la base de données du cloud.</p>
 			<h3 id="deletion">Les données que nous supprimons à la suppression d'un locataire</h3>
 			<p>Une demande de suppression d'un locataire efface son schéma Postgres, ses enregistrements d'audit, ses clés d'API et ses références de clés de signature.</p>
+			<p>Un compte créé sur le web est supprimé dans Settings → Data &amp; deletion → <em>Delete account</em>, ou en écrivant à <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a> ; un e-mail reçoit une réponse dans le délai d'un mois de l'article 12, paragraphe 3, du RGPD. S'il est supprimé sur le web, nous gardons ses données pendant un délai de grâce de 30 jours, au cas où le propriétaire voudrait le récupérer, puis le nettoyage quotidien de KIFF efface ce que KIFF conserve pour lui. Ses chats, notes et connexions tafs, et les identifiants de ces connexions, ne sont pas encore effacés après une suppression sur le web ; cette étape est en cours de construction.</p>
 			<h3 id="people-data">Les données sur les personnes qui se connectent</h3>
 			<p>Quand un utilisateur se connecte, le cloud stocke l'identifiant d'authentification fourni en amont et l'adresse e-mail utilisée pour se connecter.</p>
 			<h3 id="terminology">Pseudonymisé, pas anonymisé</h3>
@@ -158,7 +159,6 @@ templ SecurityBodyFR() {
 				<li><strong>Partenariat de cyberassurance</strong>: un assureur nommé évalue notre format de preuve d'action attestée.</li>
 				<li><strong>Garde des clés de signature par locataire</strong>: chaque locataire reçoit son propre portefeuille dédié, avec une voie de migration définie pour en prendre lui-même la garde.</li>
 				<li><strong>Signature adossée à KMS</strong>: placer le portefeuille de signature derrière AWS KMS, pour que la clé privée ne puisse pas être extraite du plan applicatif.</li>
-				<li><strong>Suppression d'un locataire en libre-service</strong>: un outil en ligne de commande <code>kiff-tenant delete</code> et un écran du tableau de bord. Aujourd'hui, la suppression est faite par un opérateur, sur demande par e-mail à <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>, et suit notre runbook interne dans le délai d'un mois de l'article 12, paragraphe 3, du RGPD.</li>
 				<li><strong>Application des durées de conservation d'audit</strong>: Aujourd'hui, la conservation est assurée au mieux et n'est pas différenciée par niveau.</li>
 				<li><strong>Chiffrement par ligne avec des clés client (BYOK)</strong>: en attente d'une vraie demande de client.</li>
 			</ul>

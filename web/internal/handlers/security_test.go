@@ -109,7 +109,8 @@ func TestSecurity(t *testing.T) {
 		`is on the roadmap`,
 		`<strong>Per-tenant signing-key custody</strong>`,
 		`<strong>KMS-backed signing</strong>`,
-		`<strong>Self-serve tenant deletion</strong>`,
+		// Self-serve deletion is out of the roadmap: the dashboard deletes.
+		"Settings → Data &amp; deletion → <em>Delete account</em>",
 		`<strong>Audit retention enforcement</strong>`,
 	}
 	for _, want := range mustContain {
@@ -132,6 +133,10 @@ func TestSecurity(t *testing.T) {
 		"hourly signing job",
 		// "internal audit trail accessible to compliance auditors"
 		"accessible to compliance auditors",
+		// The key can't be extracted only once signing is behind a key service (roadmap).
+		"it cannot extract the key",
+		// The dashboard deletes; deletion isn't operator-only.
+		"operator-driven",
 	}
 	for _, banned := range mustNotContainHonestyDrift {
 		if strings.Contains(body, banned) {

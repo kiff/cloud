@@ -101,7 +101,7 @@ templ SecurityBodyNL() {
 			<dl class="security-grid">
 				<div class="security-row">
 					<dt>Bewaring van de ondertekeningswallet</dt>
-					<dd>De wallet die ontvangstbewijzen ondertekent en de vastleggingen op de openbare keten indient, staat in onze infrastructuur onder toegangsbeheer dat gescheiden is van de applicatie-engineers. Het codepad van de applicatie ondertekent via een service-interface; het kan de sleutel niet uitlezen.</dd>
+					<dd>De wallet die ontvangstbewijzen ondertekent en de vastleggingen op de openbare keten indient, staat in onze infrastructuur. De sleutel bewaren waar de applicatie hem niet kan uitlezen, is nog niet gedaan: zie ‘Ondertekenen via KMS’ onder <a href="#roadmap">Wat we nog niet hebben</a>.</dd>
 				</div>
 				<div class="security-row">
 					<dt>Locatie van de gegevens</dt>
@@ -140,6 +140,7 @@ templ SecurityBodyNL() {
 			<p>De samenvatting legt de onderliggende records vast zonder ze te onthullen; de records zelf verlaten de database van de cloud nooit.</p>
 			<h3 id="deletion">Gegevens die we verwijderen bij het verwijderen van een tenant</h3>
 			<p>Een verzoek om een tenant te verwijderen wist het Postgres-schema van de tenant, de auditrecords, de API-sleutels en de verwijzingen naar ondertekeningssleutels.</p>
+			<p>Een account dat op het web is gemaakt, wordt verwijderd via Settings → Data &amp; deletion → <em>Delete account</em>, of door te mailen naar <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>; een e-mail beantwoorden we binnen de termijn van één maand van artikel 12, lid 3, van de AVG. Bij verwijderen op het web bewaren we de gegevens nog een respijtperiode van 30 dagen, voor het geval de eigenaar het account terug wil, en daarna wist de dagelijkse opschoning van KIFF wat KIFF ervan bewaart. De tafs-chats, notities en koppelingen ervan, met hun aanmeldingen, worden na verwijdering op het web nog niet gewist; die stap wordt gebouwd.</p>
 			<h3 id="people-data">Gegevens over de mensen die inloggen</h3>
 			<p>Als een gebruiker inlogt, slaat de cloud het authenticatiesubject van de upstream-provider op en het e-mailadres waarmee is ingelogd.</p>
 			<h3 id="terminology">Gepseudonimiseerd, niet geanonimiseerd</h3>
@@ -159,7 +160,6 @@ templ SecurityBodyNL() {
 				<li><strong>Samenwerking met een cyberverzekeraar</strong>: één bij naam bekende verzekeraar beoordeelt ons formaat voor geattesteerd bewijs van acties.</li>
 				<li><strong>Bewaring van ondertekeningssleutels per tenant</strong>: elke tenant krijgt een eigen wallet, met een vastgelegd migratiepad om die zelf in bewaring te nemen.</li>
 				<li><strong>Ondertekenen via KMS</strong>: de ondertekeningswallet achter AWS KMS zetten, zodat de privésleutel niet uit de applicatielaag kan worden uitgelezen.</li>
-				<li><strong>Zelf een tenant verwijderen</strong>: een CLI <code>kiff-tenant delete</code> plus een plek in het dashboard. Vandaag voert een operator de verwijdering uit na een e-mail aan <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>, volgens ons interne draaiboek en binnen de termijn van één maand van artikel 12, lid 3, van de AVG.</li>
 				<li><strong>Handhaving van de bewaartermijn voor audits</strong>: Vandaag wordt er naar beste vermogen bewaard en is er geen verschil per niveau.</li>
 				<li><strong>Versleuteling per rij met klantsleutels (BYOK)</strong>: in afwachting van een echte vraag van een klant.</li>
 			</ul>

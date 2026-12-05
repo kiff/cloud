@@ -108,7 +108,7 @@ templ SecurityBody() {
 			<dl class="security-grid">
 				<div class="security-row">
 					<dt>Signing-wallet custody</dt>
-					<dd>The wallet that signs receipts and submits the public-chain commitments is held in our infrastructure under access controls separate from application engineers. The application code path signs through a service interface; it cannot extract the key.</dd>
+					<dd>The wallet that signs receipts and submits the public-chain commitments is held in our infrastructure. Keeping its key where the application can't extract it isn't done yet: see "KMS-backed signing" under <a href="#roadmap">What we don't yet have</a>.</dd>
 				</div>
 				<div class="security-row">
 					<dt>Data location</dt>
@@ -147,6 +147,7 @@ templ SecurityBody() {
 			<p>The summary commits to the underlying records without revealing them; the records themselves never leave the cloud's database.</p>
 			<h3 id="deletion">Data we delete on tenant deletion</h3>
 			<p>A tenant deletion request scrubs the tenant's Postgres schema, audit records, API keys, and signing-key references.</p>
+			<p>An account made on the web is deleted in Settings → Data &amp; deletion → <em>Delete account</em>, or by emailing <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>; an email is answered within the GDPR Article 12(3) one-month window. Deleted on the web, we keep its data for a grace window of 30 days, in case the owner wants it back; then KIFF's daily sweep erases what KIFF keeps for it. Its tafs chats, notes, connections and their sign-ins aren't yet erased after a web deletion; that step is being built.</p>
 			<h3 id="people-data">Data about the people who sign in</h3>
 			<p>When a user signs in, the cloud stores the upstream authentication subject and the email address used to sign in.</p>
 			<h3 id="terminology">Pseudonymized, not anonymized</h3>
@@ -166,7 +167,6 @@ templ SecurityBody() {
 				<li><strong>Cyber-insurance partnership</strong>: one named insurer evaluating our attested action evidence format.</li>
 				<li><strong>Per-tenant signing-key custody</strong>: each tenant gets their own dedicated wallet, with a defined migration path to take custody of it themselves.</li>
 				<li><strong>KMS-backed signing</strong>: move the signing wallet behind AWS KMS so the private key cannot be extracted from the application plane.</li>
-				<li><strong>Self-serve tenant deletion</strong>: a <code>kiff-tenant delete</code> CLI plus a dashboard surface. Today, deletion is operator-driven by emailing <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a> and runs through our internal runbook within the GDPR Article 12(3) one-month window.</li>
 				<li><strong>Audit retention enforcement</strong>: Today, retention is best-effort and not differentiated per tier.</li>
 				<li><strong>Per-row encryption with customer keys (BYOK)</strong>: pending real customer ask.</li>
 			</ul>
