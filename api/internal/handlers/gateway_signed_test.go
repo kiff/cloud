@@ -5,8 +5,10 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -239,5 +241,56 @@ func TestADirectDecideInAnotherDomainGetsNoGatewayPermit(t *testing.T) {
 		if d.Permit != "" || d.Outcome != "invalid" || len(d.Reasons) != 1 || d.Reasons[0] != "permit_not_configured" {
 			t.Fatalf("%s in the account's own domain: %d %s", action, rec.Code, rec.Body.String())
 		}
+	}
+}
+
+// Invariant: decide and trial read at most maxDecideBody (8 MiB) of a body,
+// signed or not: past it, the call is refused as too large before a byte of
+// it is parsed or its signature checked, and nothing is drawn or permitted.
+// The cap leaves room for the gateway's own largest body: an agent's 1 MiB
+// request whose arguments Go's encoder re-escapes (<, > and & as <...).
+// Category: availability
+// Attack: an agent holding its own key sends decide or trial a body of many megabytes, to hold the API's memory
+// Refused: 413, outcome invalid with body_too_large on decide; body_too_large on trial
+func TestADecideBodyPastTheCapIsRefusedUnread(t *testing.T) {
+	t.Parallel()
+	account := tenant.NewID()
+	r := newSentTrialRigFor(t, account, handlers.WithProposalsK4Tenants(account),
+		handlers.WithProposalsPermits(gatewayIssuer(t)), handlers.WithProposalsLocker(&memLocker{}))
+	agent := gatewayKey("refund-agent", "")
+	h := r.serve(agent)
+
+	// Wider than the gateway can send: a 1 MiB argument (its MCP endpoint
+	// reads no more for the whole request) of characters its encoder writes
+	// six bytes for, still under the cap, and decided.
+	// U+2028 is the one character the gateway's encoder still escapes (six
+	// bytes for three); an older gateway, during a rollout, escapes < too.
+	for i, note := range []string{strings.Repeat("<", 1<<20), strings.Repeat("\u2028", 1<<20/3)} {
+		call := fmt.Sprintf("tc-wide-%d", i)
+		body, _ := json.Marshal(map[string]any{"id": call, "entity_id": call, "entity_type": "ToolCall", "action_name": "refund_payment",
+			"actor_id": "refund-agent", "parameters": map[string]any{"amount": 100, handlers.GatewayClassParam: "write", "note": note}})
+		if len(body) < 2<<20 {
+			t.Fatalf("wide body %d is %d bytes, want it past 2 MiB", i, len(body))
+		}
+		if rec := post(h, "/v1/proposals/decide", body, signed(gatewaysig.RouteDecide, body)); rec.Code == http.StatusRequestEntityTooLarge || bytes.Contains(rec.Body.Bytes(), []byte("body_too_large")) {
+			t.Fatalf("wide body %d (%d bytes) was refused as too large: %d %s", i, len(body), rec.Code, rec.Body.String())
+		}
+	}
+
+	big := []byte(`{"id":"tc-big","parameters":{"note":"` + strings.Repeat("a", 8<<20) + `"}}`)
+	for name, header := range map[string]string{"unsigned": "", "signed": signed(gatewaysig.RouteDecide, big)} {
+		rec := post(h, "/v1/proposals/decide", big, header)
+		var d decideResult
+		_ = json.Unmarshal(rec.Body.Bytes(), &d)
+		if rec.Code != http.StatusRequestEntityTooLarge || d.Outcome != "invalid" || len(d.Reasons) != 1 || d.Reasons[0] != "body_too_large" || d.Permit != "" {
+			t.Fatalf("%s decide past the cap: %d %s", name, rec.Code, rec.Body.String())
+		}
+	}
+	if used := r.used(t, "card-refunds"); used != 0 {
+		t.Fatalf("drawn past the cap: %d", used)
+	}
+	rec := post(h, "/v1/gateway/trial", big, signed(gatewaysig.RouteTrial, big))
+	if rec.Code != http.StatusRequestEntityTooLarge || !bytes.Contains(rec.Body.Bytes(), []byte(`"body_too_large"`)) {
+		t.Fatalf("a trial past the cap: %d %s", rec.Code, rec.Body.String())
 	}
 }

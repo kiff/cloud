@@ -829,8 +829,18 @@ func (h *ProposalsHandler) decide(w http.ResponseWriter, r *http.Request) {
 	var raw []byte
 	if r.Body != nil && r.ContentLength != 0 {
 		var err error
-		if raw, err = io.ReadAll(r.Body); err == nil {
+		if raw, err = io.ReadAll(http.MaxBytesReader(w, r.Body, maxDecideBody)); err == nil {
 			err = json.NewDecoder(bytes.NewReader(raw)).Decode(&req)
+		}
+		if tooLarge := new(http.MaxBytesError); errors.As(err, &tooLarge) {
+			h.incCounter(r.Context(), id.Tenant, usage.CloudCounterProposalsSubmitted)
+			h.incCounter(r.Context(), id.Tenant, usage.CloudCounterProposalsInvalid)
+			writeJSON(w, http.StatusRequestEntityTooLarge, proposalResponse{
+				Outcome: string(outcomeInvalid),
+				Reasons: []string{"body_too_large"},
+				Message: "request body is larger than KIFF decides",
+			})
+			return
 		}
 		if err != nil {
 			// Malformed body still counts as a proposal attempt
