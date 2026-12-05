@@ -30,24 +30,28 @@
             "file_path": "/var/lib/caddy/logs/caddy-api.log",
             "log_group_name": "/kiff/caddy",
             "log_stream_name": "{instance_id}/api",
+            "retention_in_days": 7,
             "timezone": "UTC"
           },
           {
             "file_path": "/var/lib/caddy/logs/caddy-web.log",
             "log_group_name": "/kiff/caddy",
             "log_stream_name": "{instance_id}/web",
+            "retention_in_days": 7,
             "timezone": "UTC"
           },
           {
             "file_path": "/var/lib/caddy/logs/caddy-mcp.log",
             "log_group_name": "/kiff/caddy",
             "log_stream_name": "{instance_id}/mcp",
+            "retention_in_days": 7,
             "timezone": "UTC"
           },
           {
             "file_path": "/var/lib/caddy/logs/caddy-app.log",
             "log_group_name": "/kiff/caddy",
             "log_stream_name": "{instance_id}/app",
+            "retention_in_days": 7,
             "timezone": "UTC"
           },
           {
@@ -55,6 +59,7 @@
             "publish_multi_logs": true,
             "log_group_name": "/kiff/api",
             "log_stream_name": "{instance_id}/api",
+            "retention_in_days": 7,
             "timezone": "UTC"
           },
           {
@@ -62,6 +67,7 @@
             "publish_multi_logs": true,
             "log_group_name": "/kiff/api",
             "log_stream_name": "{instance_id}/gateway",
+            "retention_in_days": 7,
             "timezone": "UTC"
           },
           {
@@ -69,6 +75,7 @@
             "publish_multi_logs": true,
             "log_group_name": "/kiff/web",
             "log_stream_name": "{instance_id}/web",
+            "retention_in_days": 7,
             "timezone": "UTC"
           }
         ]
