@@ -172,7 +172,13 @@ func run(args []string) error {
 	if policy.AllowPrivate {
 		logger.Warn("gateway: KIFF_GATEWAY_ALLOW_PRIVATE_TOOLS is set; tools may use http and private addresses")
 	}
-	remote := &mcp.Client{HTTP: policy.Client(30 * time.Second), Version: version}
+	// KIFF_CONTROL_TRANSPORT_SECRET: the secret the account's control server
+	// (tafs cloud) shares with the gateway alone, sent on every request to
+	// the origins KIFF_CONTROL_TRANSPORT_ORIGINS names (comma-separated
+	// https://host[:port]) and nowhere else. Either unset, none is sent.
+	controlTransport := os.Getenv("KIFF_CONTROL_TRANSPORT_SECRET")
+	remote := &mcp.Client{HTTP: mcp.WithOriginHeader(policy.Client(30*time.Second),
+		originSet(os.Getenv("KIFF_CONTROL_TRANSPORT_ORIGINS")), gateway.ControlTransportHeader, controlTransport), Version: version}
 	api := kiffapi.New(apiURL, nil)
 	// The vendor relays beside this KIFF, never the account's control server
 	// (kiff/tafs#206), and the only tools a run waits on for a vendor's event:
@@ -208,16 +214,18 @@ func run(args []string) error {
 		Store:           store,
 		// Refunds with a case block go through thune (refund.go); the
 		// watch reads only as an agent, when one touches the account.
-		Thune:          refunds,
-		Watch:          &thune.Watcher{Store: refunds, Calls: gateway.ThuneCalls{Store: store}, Logger: logger},
-		Forward:        remote,
-		Credentials:    conns,
-		AppURL:         os.Getenv("KIFF_APP_BASE_URL"),
-		ForwardTimeout: 30 * time.Second,
-		Logger:         logger,
-		Clients:        gateway.PostgresClients{Pool: pool},
-		Operations:     gateway.PostgresCatalog{Pool: pool},
-		ChatClients:    gateway.ParseChatClients(envOr("KIFF_GATEWAY_CHAT_CLIENTS", gateway.DefaultChatClients)),
+		Thune:       refunds,
+		Watch:       &thune.Watcher{Store: refunds, Calls: gateway.ThuneCalls{Store: store}, Logger: logger},
+		Forward:     remote,
+		Credentials: conns,
+		// A tool that echoes the control transport is redacted as for a credential.
+		ControlTransport: controlTransport,
+		AppURL:           os.Getenv("KIFF_APP_BASE_URL"),
+		ForwardTimeout:   30 * time.Second,
+		Logger:           logger,
+		Clients:          gateway.PostgresClients{Pool: pool},
+		Operations:       gateway.PostgresCatalog{Pool: pool},
+		ChatClients:      gateway.ParseChatClients(envOr("KIFF_GATEWAY_CHAT_CLIENTS", gateway.DefaultChatClients)),
 		// OAuth discovery; "off" disables it.
 		Resource: envOr("KIFF_GATEWAY_RESOURCE", "https://mcp.kiff.dev/mcp"),
 		Issuer:   envOr("KIFF_OAUTH_ISSUER", "https://api.kiff.dev"),
@@ -310,6 +318,18 @@ func envOr(key, def string) string {
 func robots(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	fmt.Fprint(w, "User-agent: *\nDisallow: /\n")
+}
+
+// originSet is a comma-separated list of origins (scheme://host[:port]) as a
+// lower-case set, each without a trailing slash; empty for "".
+func originSet(s string) map[string]bool {
+	out := map[string]bool{}
+	for _, h := range strings.Split(s, ",") {
+		if h = strings.TrimRight(strings.ToLower(strings.TrimSpace(h)), "/"); h != "" {
+			out[h] = true
+		}
+	}
+	return out
 }
 
 // tenantSet is a comma-separated list of tenant ids as a set; empty for "".
