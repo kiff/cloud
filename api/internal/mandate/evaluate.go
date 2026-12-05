@@ -73,11 +73,17 @@ type Request struct {
 	// invoice and the call's recipients, subject and message, so the hold is
 	// worded with them in the reader's language (words.Words.OwnerAskText).
 	OwnerAskValues map[string]string `json:",omitempty"`
+	// OwnerAskUnlessCounted, with OwnerAsk, lets the Cards answer an
+	// irreversible call instead of its owner (K4, the Card plan: the owner
+	// chooses per write): when every covering Card in force opened the
+	// call's class and holds a count, the call runs within that count
+	// (CardsAnswer). Never for money, which asks each call.
+	OwnerAskUnlessCounted bool `json:",omitempty"`
 	// RefusedBeforeSend, when set, is why the call was refused before it
 	// could be sent (the gateway's invoice refusal): KIFF draws and holds
 	// nothing, and closes a hold still open for this proposal.
 	RefusedBeforeSend string `json:",omitempty"`
-	// K4 says the account decides calls by their class (KIFF_K4_TENANTS);
+	// K4 says the call is decided by its class (every account's are);
 	// Class is the call's, as the gateway computed it, and ClassArgs the
 	// call's values for the arguments an opening can name.
 	K4        bool              `json:",omitempty"`
@@ -86,8 +92,8 @@ type Request struct {
 	// ClassBy is ClassByUnknown when the gateway says only the universal
 	// classes' "unknown is closed" made the call irreversible
 	// (kiff_class_by), and UniversalSince when the account went on them
-	// (KIFF_K4_UNIVERSAL); zero, the account isn't on them, or its switch
-	// has no time: nothing is carried over.
+	// (KIFF_K4_UNIVERSAL); zero, the account has no switch time: nothing is
+	// carried over.
 	ClassBy        string    `json:",omitempty"`
 	UniversalSince time.Time `json:",omitempty"`
 	Subject        string
@@ -570,6 +576,47 @@ func CarriedOver(m Mandate, req Request) bool {
 		}
 	}
 	return false
+}
+
+// CountedOpening reports whether every Card of ms that covers req and is in
+// force opened req's class for it (Opened: a carry-over isn't an opening)
+// and holds a count total above 0 for the whole Card: the owner chose how
+// many of these calls run on their own. No covering Card is false.
+func CountedOpening(ms []Mandate, req Request, now time.Time) bool {
+	n := 0
+	for _, m := range ms {
+		if !appliesTo(m, req) || !m.Active(now) {
+			continue
+		}
+		if !Opened(m, req) || !counted(m) {
+			return false
+		}
+		n++
+	}
+	return n > 0
+}
+
+// counted says whether m holds a count total above 0 over all its calls: a
+// count of 0 asks each call, and a count per value (Quantity.Per) bounds
+// each value, not the calls.
+func counted(m Mandate) bool {
+	for _, a := range m.Aggregates {
+		if a.Quantity.Kind == KindCount && a.Quantity.Per == "" && a.Limit > 0 {
+			return true
+		}
+	}
+	return false
+}
+
+// CardsAnswer is req without its owner ask when the Cards answer it
+// instead (Request.OwnerAskUnlessCounted): an irreversible K4 call that
+// every covering Card opened and counts (CountedOpening). Anything else,
+// money first, keeps its ask.
+func CardsAnswer(ms []Mandate, req Request, now time.Time) Request {
+	if req.OwnerAskUnlessCounted && req.K4 && req.Class == ClassIrreversible && CountedOpening(ms, req, now) {
+		req.OwnerAsk, req.OwnerAskWhy = "", ""
+	}
+	return req
 }
 
 func Opened(m Mandate, req Request) bool {

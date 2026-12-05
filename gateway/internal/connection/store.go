@@ -239,22 +239,17 @@ func (t *Tx) Insert(ctx context.Context, c Connection, credential string) error 
 	if err != nil {
 		return err
 	}
-	// Its class as known when connected: the profile's money mark comes
-	// with the profile, which writes it again (RecordTenantClasses).
-	ct := toolOf(c)
-	ct.VendorTool, ct.App, ct.DestructiveHint, ct.FixedArgs = c.VendorTool, c.App, c.DestructiveHint, c.FixedArgs
-	ct.Universal = gateway.UniversalFor(t.tenantID)
-	rec := ct.ClassRecord()
+	rec := classOf(c, t.tenantID)
 	tag, err := t.tx.Exec(ctx, `
 		INSERT INTO gateway.tools (tenant_id, name, description, input_schema, upstream_url, upstream_tool,
 		                           amount_arg, idempotency_arg, credential_key_id, credential, read_only,
 		                           amount_unit, amount_scale, mode, audience, outcome_contract, outcome_lookup_tool, resource_arg,
-		                           amount_path, resource_path, fixed_args, created_by, title, unit_lookup, control, vendor_tool, amount_lookup, amount_format, app, destructive_hint, vendor_pins, class, class_opens, class_conditioned)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30, $31, $32, $33, $34)
+		                           amount_path, resource_path, fixed_args, created_by, title, unit_lookup, control, vendor_tool, amount_lookup, amount_format, app, destructive_hint, vendor_pins, class, class_opens, class_conditioned, class_unknown)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30, $31, $32, $33, $34, $35)
 		ON CONFLICT (tenant_id, name) DO NOTHING`,
 		t.tenantID, c.Name, c.Description, []byte(c.InputSchema), c.URL, c.UpstreamTool,
 		c.AmountArg, c.IdempotencyArg, keyID, sealed, c.ReadOnly, c.AmountUnit, c.AmountScale, modeOrSealed(c.Mode), c.Audience, c.OutcomeContract, c.OutcomeLookupTool, c.ResourceArg,
-		c.AmountPath, c.ResourcePath, nullJSON(c.FixedArgs), c.CreatedBy, c.Title, unitJSON(c.UnitLookup), c.Control, c.VendorTool, unitJSON(c.AmountLookup), c.AmountFormat, c.App, c.DestructiveHint, pinsJSON(c.VendorPins), rec.Class, rec.Opens, rec.Conditioned)
+		c.AmountPath, c.ResourcePath, nullJSON(c.FixedArgs), c.CreatedBy, c.Title, unitJSON(c.UnitLookup), c.Control, c.VendorTool, unitJSON(c.AmountLookup), c.AmountFormat, c.App, c.DestructiveHint, pinsJSON(c.VendorPins), rec.Class, rec.Opens, rec.Conditioned, rec.Unknown)
 	if err != nil {
 		return err
 	}
@@ -505,6 +500,21 @@ func (s *Store) ProfileAt(ctx context.Context, tenantID string, revision int64) 
 
 // toolOf is the contract's view of a connection: what Contract and the
 // permit targets read.
+// classOf is c's class as known when connected, as gateway.tools stores it
+// and as a batch's preview sends it for KIFF to fill a draft's openings
+// with: the profile's money mark comes with the profile, which writes it
+// again (RecordTenantClasses).
+func classOf(c Connection, tenantID string) gateway.ClassRecord {
+	ct := toolOf(c)
+	ct.VendorTool, ct.App, ct.DestructiveHint, ct.FixedArgs = c.VendorTool, c.App, c.DestructiveHint, c.FixedArgs
+	// Its URL too: the platform's own tools are named only on its control
+	// hosts (gateway.SetControlHosts), so the class stored is the one a call
+	// gets.
+	ct.UpstreamURL = c.URL
+	ct.Universal = gateway.UniversalFor(tenantID)
+	return ct.ClassRecord()
+}
+
 func toolOf(c Connection) gateway.Tool {
 	return gateway.Tool{Name: c.Name, UpstreamTool: c.UpstreamTool, AmountArg: c.AmountArg, AmountUnit: c.AmountUnit,
 		AmountScale: c.AmountScale, ResourceArg: c.ResourceArg, ReadOnly: c.ReadOnly, Mode: c.Mode, Audience: c.Audience, OutcomeContract: c.OutcomeContract, OutcomeLookupTool: c.OutcomeLookupTool, ConnectionCreatedAt: c.CreatedAt,

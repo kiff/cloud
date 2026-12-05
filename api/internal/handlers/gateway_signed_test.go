@@ -87,9 +87,9 @@ func signed(route string, body []byte) string {
 // Refused: an unsigned or altered body is refused with gateway_signature, nothing is drawn and no permit is issued; the gateway's own body is decided on the class it signed (money closed on a Card that doesn't open it)
 func TestAnAgentsOwnDecideInTheGatewaysDomainIsRefused(t *testing.T) {
 	t.Parallel()
-	// An account whose calls are decided by their class (K4).
+	// Every account's calls are decided by their class (K4).
 	account := tenant.NewID()
-	r := newSentTrialRigFor(t, account, handlers.WithProposalsK4Tenants(account),
+	r := newSentTrialRigFor(t, account,
 		handlers.WithProposalsPermits(gatewayIssuer(t)), handlers.WithProposalsLocker(&memLocker{}))
 	agent := gatewayKey("refund-agent", "")
 	h := r.serve(agent)
@@ -146,7 +146,7 @@ func TestAnAgentsOwnDecideInTheGatewaysDomainIsRefused(t *testing.T) {
 func TestWithoutTheGatewaysKeyNoGatewayCallIsDecided(t *testing.T) {
 	t.Parallel()
 	account := tenant.NewID()
-	r := newSentTrialRigFor(t, account, handlers.WithProposalsK4Tenants(account), handlers.WithProposalsGatewayKeys(nil))
+	r := newSentTrialRigFor(t, account, handlers.WithProposalsGatewayKeys(nil))
 	agent := gatewayKey("refund-agent", "")
 	body := r.refundCall(t, agent, "tc-nokey", "write")
 	rec := post(r.serve(agent), "/v1/proposals/decide", body, signed(gatewaysig.RouteDecide, body))
@@ -199,7 +199,7 @@ func TestACallInAnotherDomainNeedsNoGatewaySignature(t *testing.T) {
 func TestAGatewaySignatureIsForTheCredentialItWasSentWith(t *testing.T) {
 	t.Parallel()
 	account := tenant.NewID()
-	r := newSentTrialRigFor(t, account, handlers.WithProposalsK4Tenants(account),
+	r := newSentTrialRigFor(t, account,
 		handlers.WithProposalsPermits(gatewayIssuer(t)), handlers.WithProposalsLocker(&memLocker{}))
 	agent := gatewayKey("refund-agent", "")
 	h := r.serve(agent)
@@ -255,7 +255,7 @@ func TestADirectDecideInAnotherDomainGetsNoGatewayPermit(t *testing.T) {
 func TestADecideBodyPastTheCapIsRefusedUnread(t *testing.T) {
 	t.Parallel()
 	account := tenant.NewID()
-	r := newSentTrialRigFor(t, account, handlers.WithProposalsK4Tenants(account),
+	r := newSentTrialRigFor(t, account,
 		handlers.WithProposalsPermits(gatewayIssuer(t)), handlers.WithProposalsLocker(&memLocker{}))
 	agent := gatewayKey("refund-agent", "")
 	h := r.serve(agent)

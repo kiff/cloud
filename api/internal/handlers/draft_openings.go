@@ -3,10 +3,14 @@ package handlers
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"log/slog"
+	"maps"
 	"net/http"
 	"slices"
+	"strings"
 
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
@@ -22,26 +26,41 @@ type GatewayToolClasses interface {
 // grants them under. None when they can't be read: a draft then opens
 // nothing, and its tool's gated calls are refused until the owner opens them.
 func (h *MandatesHandler) toolClasses(r *http.Request, tenantID string) map[string]tooloutcome.ToolClass {
-	tc, ok := h.titles.(GatewayToolClasses)
-	if !ok || h.titles == nil {
-		return nil
+	var m map[string]tooloutcome.ToolClass
+	if tc, ok := h.titles.(GatewayToolClasses); ok && h.titles != nil {
+		stored, err := tc.ToolClasses(r.Context(), tenantID)
+		if err != nil {
+			h.logger.WarnContext(r.Context(), "drafts: tool classes unreadable", slog.String("tenant", tenantID), slog.String("err", err.Error()))
+			return nil
+		}
+		m = stored
 	}
-	m, err := tc.ToolClasses(r.Context(), tenantID)
-	if err != nil {
-		h.logger.WarnContext(r.Context(), "drafts: tool classes unreadable", slog.String("tenant", tenantID), slog.String("err", err.Error()))
-		return nil
+	// A batch's preview: its tools' classes, as connecting them would store
+	// them, over the stored ones (a tool the batch replaces gets its new one).
+	if o := overlayOf(r); o != nil && len(o.classes) > 0 {
+		m = maps.Clone(m)
+		if m == nil {
+			m = map[string]tooloutcome.ToolClass{}
+		}
+		maps.Copy(m, o.classes)
 	}
 	return m
 }
 
 // draftOpenings fills a drafted gateway Card's openings (K4) for the tools
-// it grants and that would be refused unopened: the narrowest the tool's
+// it grants whose irreversible calls would be refused unopened: the narrowest the tool's
 // reviewed table gives (change_client_invoice_status for operation =
 // finalize), and its whole class only when there is none. A tool whose
 // table lowers its class on a condition is opened nothing: a call that
 // fixes the condition (create_client_invoice with status draft) is a write
 // already, and its whole class would open every other call, finalising
-// included. A grant that names its own openings keeps them. Each opening is a widening the owner
+// included. Delete and money are never filled: they start closed and open
+// only when the grant names them itself, as the owner asked (28 Nov
+// ruling). Nor is a tool irreversible by "unknown is closed" alone, on no
+// reviewed route (ToolClass.Unknown): each of its calls asks its owner
+// whatever a Card counts, so no Card says it opens them; the owner opens it
+// on the grant if the taf needs it.
+// A grant that names its own openings keeps them. Each opening is a widening the owner
 // reads, line by line, before the fingerprint (OpensOnNew, Widens). It
 // reports whether it opened anything.
 func draftOpenings(body *mandateBody, classes map[string]tooloutcome.ToolClass) bool {
@@ -52,7 +71,7 @@ func draftOpenings(body *mandateBody, classes map[string]tooloutcome.ToolClass) 
 	for i := range body.Grants {
 		g := &body.Grants[i]
 		tc, ok := classes[g.Action]
-		if len(g.Opens) > 0 || !ok || tc.Conditioned || !mandate.GatedClass(tc.Class) {
+		if len(g.Opens) > 0 || !ok || tc.Conditioned || tc.Unknown || tc.Class != mandate.ClassIrreversible {
 			continue
 		}
 		if len(tc.Opens) == 0 {
@@ -76,11 +95,11 @@ func draftOpenings(body *mandateBody, classes map[string]tooloutcome.ToolClass) 
 // fillOpenings fills the openings of a draft's Cards as it is made or
 // previewed (draftOpenings), never as it is confirmed: the Cards confirmed
 // are the ones the owner read. A Card that doesn't decode is left for
-// draftCards to refuse. Only for an account it's on for, and never for an Allow from
+// draftCards to refuse. On every account, and never for an Allow from
 // a held call: that offer is the held call's terms, which the app compares
 // key by key.
 func (h *MandatesHandler) fillOpenings(r *http.Request, tenantID string, raw []json.RawMessage, fromHold string) ([]json.RawMessage, int, string) {
-	if !h.fillsOpenings(tenantID) || fromHold != "" || len(raw) == 0 {
+	if fromHold != "" || len(raw) == 0 {
 		return raw, 0, ""
 	}
 	classes := h.toolClasses(r, tenantID)
@@ -102,4 +121,65 @@ func (h *MandatesHandler) fillOpenings(r *http.Request, tenantID string, raw []j
 		out[i] = filled
 	}
 	return out, 0, ""
+}
+
+// openingsDigest is what fillOpenings filled into before to make after:
+// each filled grant's Card id, action and openings (class, argument,
+// value), in the body's own order, hashed. The preview answers it, and a
+// submit that confirms carries it back in its signed body
+// (agentDraftBody.OpeningsDigest), so the openings confirmed are the ones
+// the owner read. Nothing filled is the digest of nothing, never absent.
+func openingsDigest(before, after []json.RawMessage) string {
+	var b strings.Builder
+	for i := range after {
+		if i >= len(before) || bytes.Equal(before[i], after[i]) {
+			continue
+		}
+		var was, now mandateBody
+		if json.Unmarshal(before[i], &was) != nil || json.Unmarshal(after[i], &now) != nil {
+			continue
+		}
+		for j, g := range now.Grants {
+			if len(g.Opens) == 0 || (j < len(was.Grants) && len(was.Grants[j].Opens) > 0) {
+				continue
+			}
+			for _, o := range g.Opens {
+				b.WriteString(now.ID + "\x00" + g.Action + "\x00" + o.Class + "\x00" + o.Argument + "\x00" + o.Value + "\n")
+			}
+		}
+	}
+	sum := sha256.Sum256([]byte(b.String()))
+	return "sha256:" + hex.EncodeToString(sum[:])
+}
+
+// openingsWant is what a submit said of the openings it read: the digest
+// its body carries, and whether it must carry one (it confirms, so no one
+// reads the draft again before it's in force).
+type openingsWant struct {
+	digest   string
+	required bool
+}
+
+type openingsWantKey struct{}
+
+func withOpeningsWant(r *http.Request, w openingsWant) *http.Request {
+	return r.WithContext(context.WithValue(r.Context(), openingsWantKey{}, w))
+}
+
+// errReadAgain is newDraft's answer when the openings KIFF fills aren't the
+// ones the submit read (openingsDigest).
+const errReadAgain = "read_again"
+
+// openingsRead says whether the openings filled (got) are the ones the
+// submit read: its digest equal when it carries one, and, when it must
+// carry one, carried unless nothing was filled.
+func openingsRead(r *http.Request, got string) bool {
+	w, ok := r.Context().Value(openingsWantKey{}).(openingsWant)
+	if !ok {
+		return true
+	}
+	if w.digest != "" {
+		return w.digest == got
+	}
+	return !w.required || got == openingsDigest(nil, nil)
 }

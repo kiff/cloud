@@ -98,9 +98,8 @@ type Tool struct {
 	// PinsSigned: the tenant is on SignPins, so the permit signs
 	// VendorPins (Gateway.tools sets it).
 	PinsSigned bool
-	// Universal: the tenant is on the universal classes
-	// (KIFF_K4_UNIVERSAL), so its class follows that rule (the catalog
-	// sets it).
+	// Universal: the tenant is on the universal classes (every account
+	// is), so its class follows that rule (the catalog sets it).
 	Universal bool
 	// Control: the account's own control server's tool (kiff/tafs#206),
 	// granted to SetupReaderRole too, read-only or not.
@@ -956,6 +955,9 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 	}
 	if by != "" {
 		params[ClassByParam] = by
+	}
+	if t.classReviewed(class) {
+		params[ClassReviewedParam] = true
 	}
 	return params, nil
 }

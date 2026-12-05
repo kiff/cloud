@@ -34,6 +34,19 @@ the rest.
 5. **The connection's money mark** (a profile's `money: true`): `money`, as today.
 6. **Unknown is closed:** a tool nothing above classes (no annotation, a name with no known verb) is `irreversible`, closed on
    the Card until the owner opens it. Today the same tool is a `write`, which is open.
+   - **Named tools never fall to unknown.** The hosted browser's tools are named by their exact vendor names
+     (`browseWrites`, `browseReads`). The platform's own tools are named only on a control-marked tool on one of the
+     platform's own control hosts (`KIFF_CONTROL_HOSTS`; none set, none is named), since a person can mark any
+     verify-mode server of theirs as control (`controlReads`, `controlWrites`):
+     - 6 reads with the read-only mark (`tafs_state`, `taf_run`, `taf_check`, `taf_estimate`, `taf_offering`,
+       `app_look`);
+     - 11 writes (`taf_task`, `run_stop`, `taf_pause`, `taf_door_api`, `taf_dial`, `version_try`, `taf_labels`,
+       `mission_create`, `mission`, `business_context`, `app_act`).
+
+     None sends outside, moves money or deletes. `web_read` (its URL can carry the run's context to the host it names),
+     `taf_results` (where results go) and `version_install` (what runs unattended later) aren't named: they stay
+     `irreversible`, and their Cards open it. The same names at a vendor, and the door tools (`door_answer_`,
+     `door_send_`), keep the rules' class. The money mark and a destructive hint still raise a named tool.
 
 **No tool classes lower than today's tables under this rule.** Each of these is a test:
 
@@ -65,9 +78,11 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     noun, the money mark or an override);
   - recorded on the Card, and a new Card version drops it: that version opens the class like any other.
   A Card naming a money tool never pays by being signed before the switch.
-- Behind `KIFF_K4_UNIVERSAL` per account, as K4 itself was, read back from the running API before an account is switched.
-  Each entry is `tenant@<RFC 3339 switch time>`: the gateway classes the account's tools by this rule, and KIFF reads the
-  time for the carry-over. An entry with no time, or one that doesn't read, carries nothing over.
+- **On for every account**, as K4 itself is (the owner's yes, 5 Dec), with no list: the gateway classes every account's
+  tools by this rule. `KIFF_K4_UNIVERSAL` only gives accounts their switch time, each `tenant@<RFC 3339 switch time>`,
+  which KIFF reads for the carry-over. An account with no entry, or one whose time doesn't read, carries nothing over:
+  its Cards open their classes by name. An account made after the switch has no Card from before it, so it needs no
+  entry; an account that had live Cards gets its entry before this is deployed.
 
 **As built (Part 1):**
 - The gateway tells KIFF `kiff_class_by: "unknown"` beside the class only for a call that step 6 alone made `irreversible`.
@@ -75,8 +90,29 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
   reviewed condition that lowers the call (a draft invoice is a `write`). An agent's own `kiff_class_by` is never read.
 - "Signed before the switch" is the Card's latest revision time, as KIFF records it. Any revision after the switch drops the
   carry-over, a holder-only change included: that Card then opens the class like any other.
-- A carried-over call is still `irreversible` on a K4 account, so it **asks the owner each time**, as every irreversible
-  call does there. The carry-over keeps it from being refused as closed; it never lets it run unasked.
+- A carried-over call is still `irreversible` on a K4 account, so it **asks the owner each time**. The carry-over keeps it
+  from being refused as closed; it never lets it run unasked.
+- **An irreversible call honours the Card** (the Card plan: the owner chooses per write). When every Card covering it
+  opened `irreversible` for it and holds a count above 0 for all its calls ("on its own, up to 10 a day"), it runs within
+  that count, and the call past it is outside the Card, as for any total. A Card that opens it with no count, a count of
+  0 or a count per value, and a carried-over call, ask the owner each time. **A money call always asks**, whatever the
+  Card opens or counts (`mandate.CardsAnswer`).
+- **Only a reviewed irreversible class is counted.** A Card's count answers an irreversible call only when its class
+  rests on review: its app's reviewed table names it irreversible, or it's one of the platform's own tools on its own
+  control host (`web_read`, `taf_results` and `version_install` included). The gateway says so in
+  `kiff_class_reviewed`, which an agent can't set. Any other irreversible call, whether by a rule's verb (`send_funds`)
+  or by "unknown is closed", on a custom or unreviewed route, **asks the owner each time** whatever the Card counts: it
+  can be money moved under a verb that isn't money's, and a count bounds calls, not amounts.
+- **A draft's openings** (`draftOpenings`), on every account: KIFF fills `irreversible` for a granted tool its table
+  classes so, as the draft is made or previewed, and each is a line the owner reads before the fingerprint. It never
+  fills `delete` or `money`: those open only when the grant names them itself, as the owner asked (28 Nov ruling).
+  Nor does it fill a tool irreversible by "unknown is closed" alone on no reviewed route (`gateway.tools.class_unknown`):
+  each of its calls asks whatever a Card counts, so no Card says it opens it. The owner opens it on the grant if the taf
+  needs it.
+  What's shown is what's signed: the preview answers the openings it filled as `openings_digest`, and a submit that
+  confirms carries it in its signed body. KIFF fills again and refuses with `read_again` when they differ, or when the
+  digest is missing and something would be filled. A batch's preview (a first start) fills with the classes the batch's
+  tools will be stored with, which the gateway sends, so the submit after the batch fills the same.
 
 ### Worked examples
 

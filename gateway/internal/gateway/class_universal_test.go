@@ -169,11 +169,12 @@ func TestACallSaysWhenItsClassIsUnknownAlone(t *testing.T) {
 	}
 }
 
-func TestUniversalTenants(t *testing.T) {
-	SetUniversalTenants(map[string]bool{"t_a": true, "t_b": false})
-	defer SetUniversalTenants(nil)
-	if !UniversalFor("t_a") || UniversalFor("t_b") || UniversalFor("t_c") {
-		t.Error("the set")
+// Every account is on the universal classes, with no list to name it.
+func TestEveryAccountIsOnTheUniversalClasses(t *testing.T) {
+	for _, tenant := range []string{"t_a", "t_new", ""} {
+		if !UniversalFor(tenant) {
+			t.Errorf("%q is off the universal classes", tenant)
+		}
 	}
 }
 

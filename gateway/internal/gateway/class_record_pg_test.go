@@ -16,27 +16,30 @@ func TestRecordClassesWritesEachToolsClass(t *testing.T) {
 		INSERT INTO gateway.tools (tenant_id, name, input_schema, upstream_url, upstream_tool, app, vendor_tool) VALUES
 		('tenant-c', 'status', '{}', 'http://t/mcp', 'change_client_invoice_status', 'qonto', 'change_client_invoice_status'),
 		('tenant-c', 'notes', '{}', 'http://t/mcp', 'update_note', '', ''),
-		('tenant-c', 'invoice', '{}', 'http://t/mcp', 'create_client_invoice', 'qonto', 'create_client_invoice')`); err != nil {
+		('tenant-c', 'invoice', '{}', 'http://t/mcp', 'create_client_invoice', 'qonto', 'create_client_invoice'),
+		('tenant-c', 'execute', '{}', 'http://t/mcp', 'execute_order', '', '')`); err != nil {
 		t.Fatal(err)
 	}
 	c := gateway.PostgresCatalog{Pool: r.pool}
 	if _, err := c.RecordClasses(ctx); err != nil {
 		t.Fatal(err)
 	}
-	got := map[string][3]string{}
-	rows, err := r.pool.Query(ctx, `SELECT name, class, COALESCE(class_opens::text, ''), class_conditioned::text FROM gateway.tools WHERE tenant_id = 'tenant-c'`)
+	got := map[string][4]string{}
+	rows, err := r.pool.Query(ctx, `SELECT name, class, COALESCE(class_opens::text, ''), class_conditioned::text, class_unknown::text FROM gateway.tools WHERE tenant_id = 'tenant-c'`)
 	if err != nil {
 		t.Fatal(err)
 	}
 	for rows.Next() {
-		var n, cl, op, cond string
-		if err := rows.Scan(&n, &cl, &op, &cond); err != nil {
+		var n, cl, op, cond, unknown string
+		if err := rows.Scan(&n, &cl, &op, &cond, &unknown); err != nil {
 			t.Fatal(err)
 		}
-		got[n] = [3]string{cl, op, cond}
+		got[n] = [4]string{cl, op, cond, unknown}
 	}
-	if got["status"] != [3]string{"irreversible", `[{"value": "finalize", "argument": "operation", "category": "send_invoices"}]`, "false"} || got["notes"] != [3]string{"write", "", "false"} ||
-		got["invoice"] != [3]string{"irreversible", "", "true"} {
+	// execute_order: irreversible by "unknown is closed" alone, on no reviewed
+	// route, so a draft opens nothing for it (class_unknown).
+	if got["status"] != [4]string{"irreversible", `[{"value": "finalize", "argument": "operation", "category": "send_invoices"}]`, "false", "false"} || got["notes"] != [4]string{"write", "", "false", "false"} ||
+		got["invoice"] != [4]string{"irreversible", "", "true", "false"} || got["execute"] != [4]string{"irreversible", "", "false", "true"} {
 		t.Fatalf("recorded %v", got)
 	}
 	n, err := c.RecordClasses(ctx)
