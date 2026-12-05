@@ -275,8 +275,12 @@ func (h *OpsHandler) Register(mux *http.ServeMux) {
 	if h.support != nil {
 		mux.HandleFunc("GET /v1/ops/support", h.gate(h.listSupport))
 		mux.HandleFunc("GET /v1/ops/support/{id}", h.gate(h.supportDetail))
-		mux.HandleFunc("POST /v1/ops/support/{id}/reply", h.gate(h.supportReply))
-		mux.HandleFunc("POST /v1/ops/support/{id}/status", h.gate(h.supportStatus))
+		// The writes are audited first, so they exist only with the audit
+		// store (WithOpsControlPlane).
+		if h.audit != nil {
+			mux.HandleFunc("POST /v1/ops/support/{id}/reply", h.gate(h.supportReply))
+			mux.HandleFunc("POST /v1/ops/support/{id}/status", h.gate(h.supportStatus))
+		}
 	}
 	h.registerProofs(mux)
 }

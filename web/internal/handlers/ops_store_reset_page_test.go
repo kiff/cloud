@@ -49,7 +49,9 @@ func TestOpsStoreResetPageShowsOnlyTheAPIsSentence(t *testing.T) {
 			} else {
 				t.Cleanup(srv.Close)
 			}
-			rec := opsPost(t, gated, mgr, "/ops/tenants/ten-abc/store-billing/reset", url.Values{"confirm": {"ten-abc"}, "reason": {"review"}})
+			rec := opsPost(t, gated, mgr, "/ops/tenants/ten-abc/money/store-billing/reset", url.Values{
+				"body": {`{"confirm":"ten-abc","reason":"review"}`}, "passkey": {"t=2026-12-04T18:00:00Z,a=e30"},
+			})
 			body := rec.Body.String()
 			if !strings.Contains(body, "Nothing was reset: "+c.want) {
 				t.Fatalf("the page doesn't say %q:\n%s", c.want, body)

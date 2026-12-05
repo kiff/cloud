@@ -268,19 +268,23 @@ var opsAssignablePlans = map[string]struct{}{
 func (h *OpsHandler) changePlan(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	id := r.PathValue("id")
+	// A money write: what the account pays and may use changes, so it's a
+	// money operator's, approved with their passkey, as a bonus is.
+	raw, ok := h.moneyWrite(w, r)
+	if !ok {
+		return
+	}
 	op := auth.MustIdentity(ctx).Subject
 
 	var body opsPlanRequest
-	if r.Body != nil {
-		_ = json.NewDecoder(r.Body).Decode(&body)
-	}
-	if r.FormValue("plan") != "" { // tolerate form posts from the console
-		body.Plan = r.FormValue("plan")
-		body.Reason = r.FormValue("reason")
-	}
+	_ = json.Unmarshal(raw, &body)
 	plan := strings.TrimSpace(body.Plan)
 	if _, ok := opsAssignablePlans[plan]; !ok {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "unknown or non-assignable plan: " + plan})
+		return
+	}
+	if strings.TrimSpace(body.Reason) == "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "a reason is required: it goes in the audit log"})
 		return
 	}
 
@@ -463,12 +467,16 @@ func storeResetOf(t tenant.Tenant) storeResetView {
 func (h *OpsHandler) resetStoreBilling(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	id := r.PathValue("id")
+	// A money write: the account's plan and billing go back to none, so it's
+	// a money operator's, approved with their passkey.
+	raw, ok := h.moneyWrite(w, r)
+	if !ok {
+		return
+	}
 	op := auth.MustIdentity(ctx).Subject
 
 	var body opsStoreResetRequest
-	if r.Body != nil {
-		_ = json.NewDecoder(r.Body).Decode(&body)
-	}
+	_ = json.Unmarshal(raw, &body)
 	body.Confirm, body.Reason = strings.TrimSpace(body.Confirm), strings.TrimSpace(body.Reason)
 	switch {
 	case body.Confirm != id:
