@@ -215,7 +215,7 @@ func tafsPrivacyGoogleCA() templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("ca")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Què llegeix i escriu:</strong> el que necessita la feina del taf: els fulls de càlcul que manté al dia, o els esdeveniments dels calendaris de què s'ocupa. Només els canvia allà on el Card del taf ho permet, i tot el que superi els límits del Card espera la vostra aprovació.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Què llegeix i escriu:</strong> el que necessita la feina del taf: els fulls de càlcul que manté al dia, o els esdeveniments dels calendaris de què s'ocupa. Només els canvia allà on el Card del taf ho permet, i tot el que superi els límits del Card espera la vostra aprovació o es rebutja, segons el que digui el Card.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -230,7 +230,7 @@ func tafsPrivacyGoogleCA() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Tot el que superi els límits del Card espera la vostra aprovació.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Tot el que superi els límits del Card espera la vostra aprovació o es rebutja, segons el que digui el Card.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

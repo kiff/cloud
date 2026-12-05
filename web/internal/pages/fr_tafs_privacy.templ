@@ -122,13 +122,13 @@ templ tafsPrivacyGoogleFR() {
 		}
 		<ul>
 			if len(googleManaged()) == 0 && len(googleInHouse("fr")) > 0 {
-				<li><strong>Ce qu'il lit et écrit :</strong> ce dont la mission du taf a besoin : les feuilles de calcul qu'il tient à jour, ou les événements des agendas dont il s'occupe. Il ne les modifie que là où la Card du taf l'autorise, et tout ce qui dépasse les limites de la Card attend votre approbation.</li>
+				<li><strong>Ce qu'il lit et écrit :</strong> ce dont la mission du taf a besoin : les feuilles de calcul qu'il tient à jour, ou les événements des agendas dont il s'occupe. Il ne les modifie que là où la Card du taf l'autorise, et tout ce qui dépasse les limites de la Card attend votre approbation ou est refusé, selon ce que dit la Card.</li>
 			} else {
 				<li><strong>Ce qu'il lit et écrit :</strong> ce dont la mission du taf a besoin. Dans votre Gmail, il lit vos messages et vos fils de discussion pour trouver ceux qui attendent une réponse, et écrit des brouillons ; il n'envoie de messages que là où la Card du taf l'autorise. Dans Google Calendar et Google Sheets, il lit les événements des agendas dont il s'occupe, ou les feuilles de calcul qu'il tient à jour, et ne les modifie que là où la Card du taf l'autorise.
 					if googleListed("Google Tasks") {
 						Dans Google Tasks, il lit les listes de tâches dont il s'occupe, et n'ajoute, ne coche, ne déplace ou ne supprime de tâches que là où la Card du taf l'autorise.
 					}
-					Tout ce qui dépasse les limites de la Card attend votre approbation.</li>
+					Tout ce qui dépasse les limites de la Card attend votre approbation ou est refusé, selon ce que dit la Card.</li>
 			}
 			<li><strong>Pourquoi :</strong> uniquement pour faire la mission que vous avez configurée pour ce taf, et pour vous montrer à quel compte Google il est connecté : son adresse e-mail, conservée avec la connexion jusqu'à ce que vous la supprimiez.</li>
 			if len(googleManaged()) > 0 || len(googleInHouse("fr")) > 0 {

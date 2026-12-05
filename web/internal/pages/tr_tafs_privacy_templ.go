@@ -215,7 +215,7 @@ func tafsPrivacyGoogleTR() templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("tr")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Neleri okur ve yazar:</strong> taf'ın işinin gerektirdiklerini: güncel tuttuğu e-tabloları veya baktığı takvimlerdeki etkinlikleri. Bunları yalnızca taf'ın Card'ının izin verdiği yerde değiştirir ve Card'ın sınırlarını aşan her şey onayınızı bekler.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Neleri okur ve yazar:</strong> taf'ın işinin gerektirdiklerini: güncel tuttuğu e-tabloları veya baktığı takvimlerdeki etkinlikleri. Bunları yalnızca taf'ın Card'ının izin verdiği yerde değiştirir ve Card'ın sınırlarını aşan her şey Card'da belirtildiği gibi onayınızı bekler veya reddedilir.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -230,7 +230,7 @@ func tafsPrivacyGoogleTR() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Card'ın sınırlarını aşan her şey onayınızı bekler.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Card'ın sınırlarını aşan her şey Card'da belirtildiği gibi onayınızı bekler veya reddedilir.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

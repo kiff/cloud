@@ -215,7 +215,7 @@ func tafsPrivacyGoogleRO() templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("ro")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Ce citește și ce scrie:</strong> ceea ce are nevoie sarcina tafului: foile de calcul pe care le ține la zi sau evenimentele din calendarele de care se ocupă. Le modifică numai acolo unde Cardul tafului permite acest lucru, iar orice depășește limitele Cardului așteaptă aprobarea dumneavoastră.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Ce citește și ce scrie:</strong> ceea ce are nevoie sarcina tafului: foile de calcul pe care le ține la zi sau evenimentele din calendarele de care se ocupă. Le modifică numai acolo unde Cardul tafului permite acest lucru, iar orice depășește limitele Cardului așteaptă aprobarea dumneavoastră sau este refuzat, așa cum prevede Cardul.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -230,7 +230,7 @@ func tafsPrivacyGoogleRO() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Orice depășește limitele Cardului așteaptă aprobarea dumneavoastră.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Orice depășește limitele Cardului așteaptă aprobarea dumneavoastră sau este refuzat, așa cum prevede Cardul.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

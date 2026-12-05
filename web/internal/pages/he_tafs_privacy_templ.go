@@ -215,7 +215,7 @@ func tafsPrivacyGoogleHE() templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("he")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>מה היא קוראת וכותבת:</strong> מה שהמשימה של ה-taf צריכה: הגיליונות האלקטרוניים שהוא מעדכן, או האירועים ביומנים שהוא מטפל בהם. היא משנה אותם רק במקום שהכרטיס של ה-taf מתיר, וכל דבר מעבר למגבלות הכרטיס ממתין לאישורכם.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>מה היא קוראת וכותבת:</strong> מה שהמשימה של ה-taf צריכה: הגיליונות האלקטרוניים שהוא מעדכן, או האירועים ביומנים שהוא מטפל בהם. היא משנה אותם רק במקום שהכרטיס של ה-taf מתיר, וכל דבר מעבר למגבלות הכרטיס ממתין לאישורכם או נדחה, כפי שהכרטיס קובע.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -230,7 +230,7 @@ func tafsPrivacyGoogleHE() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "כל דבר מעבר למגבלות הכרטיס ממתין לאישורכם.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "כל דבר מעבר למגבלות הכרטיס ממתין לאישורכם או נדחה, כפי שהכרטיס קובע.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

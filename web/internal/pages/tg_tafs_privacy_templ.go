@@ -215,7 +215,7 @@ func tafsPrivacyGoogleTG() templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("tg")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Он чиро мехонад ва менависад:</strong> он чиро, ки кори taf талаб мекунад: ҷадвалҳое, ки онро навсозишуда нигоҳ медорад, ё рӯйдодҳо дар тақвимҳое, ки онҳоро сарпарастӣ мекунад. Он онҳоро танҳо дар ҷое тағйир медиҳад, ки Card-и taf иҷозат медиҳад, ва ҳар чизе, ки аз ҳудуди Card гузарад, интизори тасдиқи шумо мемонад.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Он чиро мехонад ва менависад:</strong> он чиро, ки кори taf талаб мекунад: ҷадвалҳое, ки онро навсозишуда нигоҳ медорад, ё рӯйдодҳо дар тақвимҳое, ки онҳоро сарпарастӣ мекунад. Он онҳоро танҳо дар ҷое тағйир медиҳад, ки Card-и taf иҷозат медиҳад, ва ҳар чизе, ки аз ҳудуди Card гузарад, мувофиқи Card интизори тасдиқи шумо мемонад ё рад карда мешавад.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -230,7 +230,7 @@ func tafsPrivacyGoogleTG() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Ҳар чизе, ки аз ҳудуди Card гузарад, интизори тасдиқи шумо мемонад.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Ҳар чизе, ки аз ҳудуди Card гузарад, мувофиқи Card интизори тасдиқи шумо мемонад ё рад карда мешавад.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

@@ -215,7 +215,7 @@ func tafsPrivacyGoogleKO() templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("ko")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>읽고 쓰는 것:</strong> taf의 일에 필요한 것, 즉 taf가 최신 상태로 유지하는 스프레드시트 또는 taf가 관리하는 캘린더의 일정입니다. taf의 Card가 허용하는 경우에만 이를 변경하며, Card의 한도를 넘는 것은 이용자의 승인을 기다립니다.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>읽고 쓰는 것:</strong> taf의 일에 필요한 것, 즉 taf가 최신 상태로 유지하는 스프레드시트 또는 taf가 관리하는 캘린더의 일정입니다. taf의 Card가 허용하는 경우에만 이를 변경하며, Card의 한도를 넘는 것은 Card에 정한 대로 이용자의 승인을 기다리거나 거부됩니다.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -230,7 +230,7 @@ func tafsPrivacyGoogleKO() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Card의 한도를 넘는 것은 이용자의 승인을 기다립니다.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Card의 한도를 넘는 것은 Card에 정한 대로 이용자의 승인을 기다리거나 거부됩니다.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

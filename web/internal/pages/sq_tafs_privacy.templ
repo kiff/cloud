@@ -123,13 +123,13 @@ templ tafsPrivacyGoogleSQ() {
 		}
 		<ul>
 			if len(googleManaged()) == 0 && len(googleInHouse("sq")) > 0 {
-				<li><strong>Çfarë lexon dhe shkruan:</strong> atë që i duhet punës së taf-it: fletët e llogaritjes që i mban të përditësuara, ose ngjarjet në kalendarët që kujdeset. I ndryshon vetëm ku e lejon Card-i i taf-it, dhe çdo gjë mbi kufijtë e Card-it pret miratimin tuaj.</li>
+				<li><strong>Çfarë lexon dhe shkruan:</strong> atë që i duhet punës së taf-it: fletët e llogaritjes që i mban të përditësuara, ose ngjarjet në kalendarët që kujdeset. I ndryshon vetëm ku e lejon Card-i i taf-it, dhe çdo gjë mbi kufijtë e Card-it pret miratimin tuaj ose refuzohet, siç e cakton Card-i.</li>
 			} else {
 				<li><strong>Çfarë lexon dhe shkruan:</strong> atë që i duhet punës së taf-it. Në Gmail-in tuaj, lexon mesazhet dhe fijet tuaja për të gjetur ato që kanë nevojë për përgjigje, dhe shkruan drafte; dërgon postë vetëm ku e lejon Card-i i taf-it. Në Google Calendar dhe Google Sheets, lexon ngjarjet në kalendarët që kujdeset, ose fletët e llogaritjes që i mban të përditësuara, dhe i ndryshon vetëm ku e lejon Card-i i taf-it.
 					if googleListed("Google Tasks") {
 						Në Google Tasks, lexon listat e detyrave që kujdeset dhe shton, përfundon, zhvendos ose fshin detyra vetëm ku e lejon Card-i i taf-it.
 					}
-					Çdo gjë mbi kufijtë e Card-it pret miratimin tuaj.</li>
+					Çdo gjë mbi kufijtë e Card-it pret miratimin tuaj ose refuzohet, siç e cakton Card-i.</li>
 			}
 			<li><strong>Pse:</strong> vetëm për të bërë punën që keni ngritur për atë taf, dhe për t'ju treguar me cilën llogari Google është lidhur: adresën e saj të emailit, të mbajtur me lidhjen derisa ta shkëputni.</li>
 			if len(googleManaged()) > 0 || len(googleInHouse("sq")) > 0 {

@@ -215,7 +215,7 @@ func tafsPrivacyGoogleDV() templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("dv")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>އެ ކިޔާ ލިޔާ ކަންތައްތައް:</strong> taf ގެ މަސައްކަތަށް ބޭނުންވާ ކަންތައްތައް: އެ އަލިއަޅުވާ ސްޕްރެޑްޝީޓްތައް، ނުވަތަ އެ ބަލަހައްޓާ ކެލެންޑަރތަކުގެ އިވެންޓްތައް. އެ އެ ބަދަލުކުރަނީ taf ގެ Card އިން ހުއްދަދޭ ތަނެއްގައި ހަމައެކަނި، އަދި Card ގެ ހައްދުތަކަށްވުރެ ބޮޑު ކޮންމެ ކަމެއް ތިބާގެ ރުހުމަށް ތިބެއެވެ.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>އެ ކިޔާ ލިޔާ ކަންތައްތައް:</strong> taf ގެ މަސައްކަތަށް ބޭނުންވާ ކަންތައްތައް: އެ އަލިއަޅުވާ ސްޕްރެޑްޝީޓްތައް، ނުވަތަ އެ ބަލަހައްޓާ ކެލެންޑަރތަކުގެ އިވެންޓްތައް. އެ އެ ބަދަލުކުރަނީ taf ގެ Card އިން ހުއްދަދޭ ތަނެއްގައި ހަމައެކަނި، އަދި Card ގެ ހައްދުތަކަށްވުރެ ބޮޑު ކޮންމެ ކަމެއް Card ގައި ބުނާ ގޮތަށް ތިބާގެ ރުހުމަށް ތިބެއެވެ ނުވަތަ ރައްދުކުރެވެއެވެ.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -230,7 +230,7 @@ func tafsPrivacyGoogleDV() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Card ގެ ހައްދުތަކަށްވުރެ ބޮޑު ކޮންމެ ކަމެއް ތިބާގެ ރުހުމަށް ތިބެއެވެ.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Card ގެ ހައްދުތަކަށްވުރެ ބޮޑު ކޮންމެ ކަމެއް Card ގައި ބުނާ ގޮތަށް ތިބާގެ ރުހުމަށް ތިބެއެވެ ނުވަތަ ރައްދުކުރެވެއެވެ.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

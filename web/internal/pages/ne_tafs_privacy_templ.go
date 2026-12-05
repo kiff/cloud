@@ -215,7 +215,7 @@ func tafsPrivacyGoogleNE() templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("ne")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>यसले के पढ्छ र लेख्छ:</strong> taf को कामलाई चाहिने कुरा: यसले अद्यावधिक राख्ने स्प्रेडसिट, वा यसले हेर्ने क्यालेन्डरका घटना। taf को Card ले अनुमति दिएको ठाउँमा मात्र यसले तिनलाई परिवर्तन गर्छ, र Card को सीमाभन्दा बढी जे पनि तपाईंको स्वीकृति पर्खन्छ।</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>यसले के पढ्छ र लेख्छ:</strong> taf को कामलाई चाहिने कुरा: यसले अद्यावधिक राख्ने स्प्रेडसिट, वा यसले हेर्ने क्यालेन्डरका घटना। taf को Card ले अनुमति दिएको ठाउँमा मात्र यसले तिनलाई परिवर्तन गर्छ, र Card को सीमाभन्दा बढी जे पनि Card ले भनेअनुसार तपाईंको स्वीकृति पर्खन्छ वा अस्वीकार गरिन्छ।</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -230,7 +230,7 @@ func tafsPrivacyGoogleNE() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Card को सीमाभन्दा बढी जे पनि तपाईंको स्वीकृति पर्खन्छ।</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Card को सीमाभन्दा बढी जे पनि Card ले भनेअनुसार तपाईंको स्वीकृति पर्खन्छ वा अस्वीकार गरिन्छ।</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

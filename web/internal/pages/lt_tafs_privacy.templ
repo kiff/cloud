@@ -126,13 +126,13 @@ templ tafsPrivacyGoogleLT() {
 		}
 		<ul>
 			if len(googleManaged()) == 0 && len(googleInHouse("lt")) > 0 {
-				<li><strong>Ką jis skaito ir rašo:</strong> tai, ko reikia taf darbui: skaičiuokles, kurias jis atnaujina, ar įvykius kalendoriuose, kuriuos jis tvarko. Jis juos keičia tik tada, kai tai leidžia taf Card, o viskas, kas viršija Card ribas, laukia jūsų patvirtinimo.</li>
+				<li><strong>Ką jis skaito ir rašo:</strong> tai, ko reikia taf darbui: skaičiuokles, kurias jis atnaujina, ar įvykius kalendoriuose, kuriuos jis tvarko. Jis juos keičia tik tada, kai tai leidžia taf Card, o viskas, kas viršija Card ribas, laukia jūsų patvirtinimo arba yra atmetama, kaip nurodo Card.</li>
 			} else {
 				<li><strong>Ką jis skaito ir rašo:</strong> tai, ko reikia taf darbui. Jūsų Gmail jis skaito jūsų laiškus ir gijas, kad rastų tuos, į kuriuos reikia atsakyti, ir rašo juodraščius; laiškus siunčia tik tada, kai tai leidžia taf Card. Google Calendar ir Google Sheets jis skaito įvykius kalendoriuose, kuriuos tvarko, ar skaičiuokles, kurias atnaujina, ir keičia juos tik tada, kai tai leidžia taf Card.
 					if googleListed("Google Tasks") {
 						Google Tasks jis skaito užduočių sąrašus, kuriuos tvarko, ir prideda, užbaigia, perkelia ar ištrina užduotis tik tada, kai tai leidžia taf Card.
 					}
-					Viskas, kas viršija Card ribas, laukia jūsų patvirtinimo.</li>
+					Viskas, kas viršija Card ribas, laukia jūsų patvirtinimo arba yra atmetama, kaip nurodo Card.</li>
 			}
 			<li><strong>Kodėl:</strong> tik tam, kad atliktų darbą, kurį nustatėte tam taf, ir kad parodytų jums, prie kurios Google paskyros jis prijungtas: jos el. pašto adresą, saugomą kartu su ryšiu, kol jį atjungiate.</li>
 			if len(googleManaged()) > 0 || len(googleInHouse("lt")) > 0 {

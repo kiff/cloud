@@ -215,7 +215,7 @@ func tafsPrivacyGoogleHU() templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("hu")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Mit olvas és ír:</strong> amire a taf feladatához szükség van: azokat a táblázatokat, amelyeket naprakészen tart, vagy azoknak a naptáraknak az eseményeit, amelyeket kezel. Ezeket csak ott módosítja, ahol a taf Cardja ezt megengedi, és minden, ami túllépi a Card korlátait, az Ön jóváhagyására vár.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Mit olvas és ír:</strong> amire a taf feladatához szükség van: azokat a táblázatokat, amelyeket naprakészen tart, vagy azoknak a naptáraknak az eseményeit, amelyeket kezel. Ezeket csak ott módosítja, ahol a taf Cardja ezt megengedi, és minden, ami túllépi a Card korlátait, az Ön jóváhagyására vár, vagy elutasításra kerül, ahogy a Card előírja.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -230,7 +230,7 @@ func tafsPrivacyGoogleHU() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Minden, ami túllépi a Card korlátait, az Ön jóváhagyására vár.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Minden, ami túllépi a Card korlátait, az Ön jóváhagyására vár, vagy elutasításra kerül, ahogy a Card előírja.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

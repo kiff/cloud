@@ -215,7 +215,7 @@ func tafsPrivacyGoogleDZ() templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("dz")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>དེ་གིས་ཅི་ལྷག་ཅི་འབྲི།</strong> taf གི་ལས་ཀ་གིས་དགོ་མི། དེ་གིས་གསར་བཅོས་འབད་བཞག་མི་ཐིག་ཤོག་དང་ དེ་གིས་ལྟ་རྟོག་འབད་མི་ལོ་ཐོ་ཚུ་ནང་གི་བྱུང་རིམ། དེ་གིས་དེ་ཚུ་བསྒྱུར་ནི་ taf གི་ Card གིས་གནང་མི་གནས་ཚུལ་ནང་རྐྱངམ་གཅིག་ཨིནམ་དང་ Card གི་ཚད་འཛིན་ལས་འདས་མི་གང་ཡང་ཁྱོད་ཀྱི་ཆ་འཇོག་ལུ་སྒུག།</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>དེ་གིས་ཅི་ལྷག་ཅི་འབྲི།</strong> taf གི་ལས་ཀ་གིས་དགོ་མི། དེ་གིས་གསར་བཅོས་འབད་བཞག་མི་ཐིག་ཤོག་དང་ དེ་གིས་ལྟ་རྟོག་འབད་མི་ལོ་ཐོ་ཚུ་ནང་གི་བྱུང་རིམ། དེ་གིས་དེ་ཚུ་བསྒྱུར་ནི་ taf གི་ Card གིས་གནང་མི་གནས་ཚུལ་ནང་རྐྱངམ་གཅིག་ཨིནམ་དང་ Card གི་ཚད་འཛིན་ལས་འདས་མི་གང་ཡང་Card གིས་སྟོན་དོ་བཟུམ་ ཁྱོད་ཀྱི་ཆ་འཇོག་ལུ་སྒུགཔ་ཨིན་ ཡང་ན་ བཀག་ཆ་འབདཝ་ཨིན།</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -230,7 +230,7 @@ func tafsPrivacyGoogleDZ() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Card གི་ཚད་འཛིན་ལས་འདས་མི་གང་ཡང་ཁྱོད་ཀྱི་ཆ་འཇོག་ལུ་སྒུག།</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Card གི་ཚད་འཛིན་ལས་འདས་མི་གང་ཡང་Card གིས་སྟོན་དོ་བཟུམ་ ཁྱོད་ཀྱི་ཆ་འཇོག་ལུ་སྒུགཔ་ཨིན་ ཡང་ན་ བཀག་ཆ་འབདཝ་ཨིན།</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

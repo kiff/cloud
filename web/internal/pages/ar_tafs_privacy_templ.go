@@ -215,7 +215,7 @@ func tafsPrivacyGoogleAR() templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("ar")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>ما يقرؤه ويكتبه:</strong> ما يحتاجه عمل taf: جداول البيانات التي يُبقيها محدّثة، أو الأحداث على التقويمات التي يتولاها. ويغيّرها فقط حيث تسمح Card الخاصة بـ taf، وأي شيء يتجاوز حدود Card ينتظر موافقتك.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>ما يقرؤه ويكتبه:</strong> ما يحتاجه عمل taf: جداول البيانات التي يُبقيها محدّثة، أو الأحداث على التقويمات التي يتولاها. ويغيّرها فقط حيث تسمح Card الخاصة بـ taf، وأي شيء يتجاوز حدود Card ينتظر موافقتك أو يُرفض، كما تنص Card.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -230,7 +230,7 @@ func tafsPrivacyGoogleAR() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "أي شيء يتجاوز حدود Card ينتظر موافقتك.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "أي شيء يتجاوز حدود Card ينتظر موافقتك أو يُرفض، كما تنص Card.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

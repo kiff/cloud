@@ -123,13 +123,13 @@ templ tafsPrivacyGoogleRO() {
 		}
 		<ul>
 			if len(googleManaged()) == 0 && len(googleInHouse("ro")) > 0 {
-				<li><strong>Ce citește și ce scrie:</strong> ceea ce are nevoie sarcina tafului: foile de calcul pe care le ține la zi sau evenimentele din calendarele de care se ocupă. Le modifică numai acolo unde Cardul tafului permite acest lucru, iar orice depășește limitele Cardului așteaptă aprobarea dumneavoastră.</li>
+				<li><strong>Ce citește și ce scrie:</strong> ceea ce are nevoie sarcina tafului: foile de calcul pe care le ține la zi sau evenimentele din calendarele de care se ocupă. Le modifică numai acolo unde Cardul tafului permite acest lucru, iar orice depășește limitele Cardului așteaptă aprobarea dumneavoastră sau este refuzat, așa cum prevede Cardul.</li>
 			} else {
 				<li><strong>Ce citește și ce scrie:</strong> ceea ce are nevoie sarcina tafului. În Gmail, citește mesajele și firele de discuție pentru a le găsi pe cele care necesită un răspuns și scrie ciorne; trimite e-mailuri numai acolo unde Cardul tafului permite acest lucru. În Google Calendar și Google Sheets, citește evenimentele din calendarele de care se ocupă sau foile de calcul pe care le ține la zi și le modifică numai acolo unde Cardul tafului permite acest lucru.
 					if googleListed("Google Tasks") {
 						În Google Tasks, citește listele de sarcini de care se ocupă și adaugă, finalizează, mută sau șterge sarcini numai acolo unde Cardul tafului permite acest lucru.
 					}
-					Orice depășește limitele Cardului așteaptă aprobarea dumneavoastră.</li>
+					Orice depășește limitele Cardului așteaptă aprobarea dumneavoastră sau este refuzat, așa cum prevede Cardul.</li>
 			}
 			<li><strong>De ce:</strong> numai pentru a îndeplini sarcina pe care ați configurat-o pentru acel taf și pentru a vă arăta la ce cont Google este conectat: adresa de e-mail a acestuia, păstrată împreună cu conexiunea până când o deconectați.</li>
 			if len(googleManaged()) > 0 || len(googleInHouse("ro")) > 0 {

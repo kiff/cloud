@@ -215,7 +215,7 @@ func tafsPrivacyGoogleLO() templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("lo")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>ມັນອ່ານ ແລະ ຂຽນຫຍັງ:</strong> ສິ່ງທີ່ວຽກຂອງ taf ຕ້ອງການ: ຕາຕະລາງທີ່ມັນຮັກສາໃຫ້ທັນສະໄໝ, ຫຼື ເຫດການໃນປະຕິທິນທີ່ມັນເບິ່ງແຍງ. ມັນປ່ຽນພວກມັນສະເພາະບ່ອນທີ່ Card ຂອງ taf ອະນຸຍາດ, ແລະ ທຸກຢ່າງທີ່ເກີນຂີດຈຳກັດຂອງ Card ລໍຖ້າການອະນຸມັດຂອງທ່ານ.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>ມັນອ່ານ ແລະ ຂຽນຫຍັງ:</strong> ສິ່ງທີ່ວຽກຂອງ taf ຕ້ອງການ: ຕາຕະລາງທີ່ມັນຮັກສາໃຫ້ທັນສະໄໝ, ຫຼື ເຫດການໃນປະຕິທິນທີ່ມັນເບິ່ງແຍງ. ມັນປ່ຽນພວກມັນສະເພາະບ່ອນທີ່ Card ຂອງ taf ອະນຸຍາດ, ແລະ ທຸກຢ່າງທີ່ເກີນຂີດຈຳກັດຂອງ Card ລໍຖ້າການອະນຸມັດຂອງທ່ານ ຫຼື ຖືກປະຕິເສດ ຕາມທີ່ Card ກຳນົດ.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -230,7 +230,7 @@ func tafsPrivacyGoogleLO() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "ທຸກຢ່າງທີ່ເກີນຂີດຈຳກັດຂອງ Card ລໍຖ້າການອະນຸມັດຂອງທ່ານ.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "ທຸກຢ່າງທີ່ເກີນຂີດຈຳກັດຂອງ Card ລໍຖ້າການອະນຸມັດຂອງທ່ານ ຫຼື ຖືກປະຕິເສດ ຕາມທີ່ Card ກຳນົດ.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

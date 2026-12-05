@@ -122,13 +122,13 @@ templ tafsPrivacyGooglePT() {
 		}
 		<ul>
 			if len(googleManaged()) == 0 && len(googleInHouse("pt")) > 0 {
-				<li><strong>O que lê e escreve:</strong> o que o trabalho do taf precisa: as folhas de cálculo que mantém atualizadas, ou os eventos dos calendários de que trata. Só os altera quando o Card do taf o permite, e o que passar dos limites do Card espera pela sua aprovação.</li>
+				<li><strong>O que lê e escreve:</strong> o que o trabalho do taf precisa: as folhas de cálculo que mantém atualizadas, ou os eventos dos calendários de que trata. Só os altera quando o Card do taf o permite, e o que passar dos limites do Card espera pela sua aprovação ou é recusado, conforme o Card indica.</li>
 			} else {
 				<li><strong>O que lê e escreve:</strong> o que o trabalho do taf precisa. No seu Gmail, lê as suas mensagens e conversas para encontrar as que precisam de resposta, e escreve rascunhos; só envia emails quando o Card do taf o permite. No Google Calendar e nas Google Sheets, lê os eventos dos calendários de que trata, ou as folhas de cálculo que mantém atualizadas, e só os altera quando o Card do taf o permite.
 					if googleListed("Google Tasks") {
 						No Google Tasks, lê as listas de tarefas de que trata, e só adiciona, conclui, move ou apaga tarefas quando o Card do taf o permite.
 					}
-					O que passar dos limites do Card espera pela sua aprovação.</li>
+					O que passar dos limites do Card espera pela sua aprovação ou é recusado, conforme o Card indica.</li>
 			}
 			<li><strong>Porquê:</strong> apenas para fazer o trabalho que configurou para esse taf, e para lhe mostrar a que conta Google está ligado: o respetivo email, guardado com a ligação até a desligar.</li>
 			if len(googleManaged()) > 0 || len(googleInHouse("pt")) > 0 {

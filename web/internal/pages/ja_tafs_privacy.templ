@@ -123,13 +123,13 @@ templ tafsPrivacyGoogleJA() {
 		}
 		<ul>
 			if len(googleManaged()) == 0 && len(googleInHouse("ja")) > 0 {
-				<li><strong>読み書きするもの：</strong>tafの仕事に必要なもの、すなわちtafが最新に保つスプレッドシート、またはtafが管理するカレンダーの予定です。それらを変更するのはtafのCardが許す場合に限られ、Cardの上限を超えるものはすべてあなたの承認を待ちます。</li>
+				<li><strong>読み書きするもの：</strong>tafの仕事に必要なもの、すなわちtafが最新に保つスプレッドシート、またはtafが管理するカレンダーの予定です。それらを変更するのはtafのCardが許す場合に限られ、Cardの上限を超えるものはすべてCardの定めに従い、あなたの承認を待つか、拒否されます。</li>
 			} else {
 				<li><strong>読み書きするもの：</strong>tafの仕事に必要なものです。Gmailでは、返信が必要なメッセージを見つけるためにメッセージとスレッドを読み、下書きを書きます。メールを送信するのはtafのCardが許す場合に限られます。Google CalendarとGoogle Sheetsでは、tafが管理するカレンダーの予定、またはtafが最新に保つスプレッドシートを読み、それらを変更するのはtafのCardが許す場合に限られます。
 					if googleListed("Google Tasks") {
 						Google Tasksでは、tafが管理するタスクリストを読み、タスクの追加、完了、移動、削除を行うのはtafのCardが許す場合に限られます。
 					}
-					Cardの上限を超えるものはすべてあなたの承認を待ちます。</li>
+					Cardの上限を超えるものはすべてCardの定めに従い、あなたの承認を待つか、拒否されます。</li>
 			}
 			<li><strong>目的：</strong>そのtafのためにあなたが設定した仕事を行うため、およびtafがどのGoogleアカウントに接続されているかをあなたに示すためだけです。示すのはそのメールアドレスで、あなたが接続を解除するまで接続とともに保持されます。</li>
 			if len(googleManaged()) > 0 || len(googleInHouse("ja")) > 0 {

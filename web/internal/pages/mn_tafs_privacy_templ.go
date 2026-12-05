@@ -215,7 +215,7 @@ func tafsPrivacyGoogleMN() templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("mn")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Юу уншиж, бичдэг:</strong> taf-ын ажилд хэрэгтэй зүйл: шинэчилж байдаг хүснэгтүүд, эсвэл тэр хариуцдаг хуанлийн үйл явдлууд. Taf-ын Card зөвшөөрсөн газарт л тэдгээрийг өөрчилдөг бөгөөд Card-ийн хязгаараас хэтэрсэн бүхэн таны зөвшөөрлийг хүлээнэ.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Юу уншиж, бичдэг:</strong> taf-ын ажилд хэрэгтэй зүйл: шинэчилж байдаг хүснэгтүүд, эсвэл тэр хариуцдаг хуанлийн үйл явдлууд. Taf-ын Card зөвшөөрсөн газарт л тэдгээрийг өөрчилдөг бөгөөд Card-ийн хязгаараас хэтэрсэн бүхэн Card-д заасны дагуу таны зөвшөөрлийг хүлээх эсвэл татгалзагдана.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -230,7 +230,7 @@ func tafsPrivacyGoogleMN() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Card-ийн хязгаараас хэтэрсэн бүхэн таны зөвшөөрлийг хүлээнэ.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Card-ийн хязгаараас хэтэрсэн бүхэн Card-д заасны дагуу таны зөвшөөрлийг хүлээх эсвэл татгалзагдана.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

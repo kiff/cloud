@@ -214,7 +214,7 @@ func tafsPrivacyGoogleIT() templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("it")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Cosa legge e scrive:</strong> ciò che il lavoro del taf richiede: i fogli di lavoro che tiene aggiornati, o gli eventi dei calendari di cui si occupa. Li modifica solo dove la Card del taf lo consente, e tutto ciò che supera i limiti della Card aspetta la tua approvazione.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Cosa legge e scrive:</strong> ciò che il lavoro del taf richiede: i fogli di lavoro che tiene aggiornati, o gli eventi dei calendari di cui si occupa. Li modifica solo dove la Card del taf lo consente, e tutto ciò che supera i limiti della Card aspetta la tua approvazione o viene rifiutato, come dice la Card.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -229,7 +229,7 @@ func tafsPrivacyGoogleIT() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Tutto ciò che supera i limiti della Card aspetta la tua approvazione.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Tutto ciò che supera i limiti della Card aspetta la tua approvazione o viene rifiutato, come dice la Card.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

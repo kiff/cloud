@@ -215,7 +215,7 @@ func tafsPrivacyGoogleMK() templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("mk")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Што чита и пишува:</strong> она што го бара задачата на taf: табелите што ги одржува ажурни, или настаните во календарите за кои се грижи. Ги менува само таму каде што Card-от на taf го дозволува, а сѐ над ограничувањата на Card-от чека на вашето одобрение.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Што чита и пишува:</strong> она што го бара задачата на taf: табелите што ги одржува ажурни, или настаните во календарите за кои се грижи. Ги менува само таму каде што Card-от на taf го дозволува, а сѐ над ограничувањата на Card-от чека на вашето одобрение или се одбива, како што одредува Card-от.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -230,7 +230,7 @@ func tafsPrivacyGoogleMK() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Сѐ над ограничувањата на Card-от чека на вашето одобрение.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Сѐ над ограничувањата на Card-от чека на вашето одобрение или се одбива, како што одредува Card-от.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

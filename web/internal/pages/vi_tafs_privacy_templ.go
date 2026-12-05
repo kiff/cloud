@@ -215,7 +215,7 @@ func tafsPrivacyGoogleVI() templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("vi")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Nó đọc và ghi gì:</strong> những gì công việc của taf cần: các bảng tính nó giữ cập nhật, hoặc các sự kiện trên các lịch nó trông coi. Nó chỉ thay đổi chúng ở nơi Card của taf cho phép, và bất cứ điều gì vượt giới hạn của Card đều chờ sự phê duyệt của bạn.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Nó đọc và ghi gì:</strong> những gì công việc của taf cần: các bảng tính nó giữ cập nhật, hoặc các sự kiện trên các lịch nó trông coi. Nó chỉ thay đổi chúng ở nơi Card của taf cho phép, và bất cứ điều gì vượt giới hạn của Card đều chờ sự phê duyệt của bạn hoặc bị từ chối, theo quy định của Card.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -230,7 +230,7 @@ func tafsPrivacyGoogleVI() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Bất cứ điều gì vượt giới hạn của Card đều chờ sự phê duyệt của bạn.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Bất cứ điều gì vượt giới hạn của Card đều chờ sự phê duyệt của bạn hoặc bị từ chối, theo quy định của Card.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

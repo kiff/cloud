@@ -122,13 +122,13 @@ templ tafsPrivacyGooglePL() {
 		}
 		<ul>
 			if len(googleManaged()) == 0 && len(googleInHouse("pl")) > 0 {
-				<li><strong>Co odczytuje i zapisuje:</strong> to, czego potrzebuje zadanie tafa: arkusze, które aktualizuje, albo wydarzenia w kalendarzach, którymi się zajmuje. Zmienia je tylko tam, gdzie pozwala na to Card tafa, a wszystko ponad limity Card czeka na Twoje zatwierdzenie.</li>
+				<li><strong>Co odczytuje i zapisuje:</strong> to, czego potrzebuje zadanie tafa: arkusze, które aktualizuje, albo wydarzenia w kalendarzach, którymi się zajmuje. Zmienia je tylko tam, gdzie pozwala na to Card tafa, a wszystko ponad limity Card czeka na Twoje zatwierdzenie albo jest odrzucane, tak jak stanowi Card.</li>
 			} else {
 				<li><strong>Co odczytuje i zapisuje:</strong> to, czego potrzebuje zadanie tafa. W Twoim Gmailu czyta Twoje wiadomości i wątki, żeby znaleźć te, które wymagają odpowiedzi, i pisze wersje robocze; wysyła pocztę tylko tam, gdzie pozwala na to Card tafa. W Google Calendar i Google Sheets odczytuje wydarzenia w kalendarzach, którymi się zajmuje, albo arkusze, które aktualizuje, i zmienia je tylko tam, gdzie pozwala na to Card tafa.
 					if googleListed("Google Tasks") {
 						W Google Tasks odczytuje listy zadań, którymi się zajmuje, a dodaje, oznacza jako wykonane, przenosi lub usuwa zadania tylko tam, gdzie pozwala na to Card tafa.
 					}
-					Wszystko ponad limity Card czeka na Twoje zatwierdzenie.</li>
+					Wszystko ponad limity Card czeka na Twoje zatwierdzenie albo jest odrzucane, tak jak stanowi Card.</li>
 			}
 			<li><strong>Po co:</strong> wyłącznie po to, by wykonać zadanie ustawione przez Ciebie dla tego tafa, i by pokazać Ci, z którym kontem Google jest połączony: jego adres e-mail, przechowywany razem z połączeniem, dopóki go nie odłączysz.</li>
 			if len(googleManaged()) > 0 || len(googleInHouse("pl")) > 0 {

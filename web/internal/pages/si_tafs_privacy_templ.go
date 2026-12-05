@@ -215,7 +215,7 @@ func tafsPrivacyGoogleSI() templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("si")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>එය කියවන සහ ලියන දේ:</strong> taf හි කාර්යයට අවශ්\u200dය දේ: එය යාවත්කාලීනව තබන පැතුරුම්පත්, හෝ එය බලා ගන්නා දිනදර්ශනවල සිදුවීම්. එය ඒවා වෙනස් කරන්නේ taf හි Card එක ඉඩ දෙන තැන පමණි, සහ Card හි සීමා ඉක්මවන ඕනෑම දෙයක් ඔබේ අනුමැතිය සඳහා රැඳී සිටී.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>එය කියවන සහ ලියන දේ:</strong> taf හි කාර්යයට අවශ්\u200dය දේ: එය යාවත්කාලීනව තබන පැතුරුම්පත්, හෝ එය බලා ගන්නා දිනදර්ශනවල සිදුවීම්. එය ඒවා වෙනස් කරන්නේ taf හි Card එක ඉඩ දෙන තැන පමණි, සහ Card හි සීමා ඉක්මවන ඕනෑම දෙයක් Card එකේ සඳහන් පරිදි ඔබේ අනුමැතිය සඳහා රැඳී සිටී හෝ ප්\u200dරතික්ෂේප කෙරේ.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -230,7 +230,7 @@ func tafsPrivacyGoogleSI() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Card හි සීමා ඉක්මවන ඕනෑම දෙයක් ඔබේ අනුමැතිය සඳහා රැඳී සිටී.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Card හි සීමා ඉක්මවන ඕනෑම දෙයක් Card එකේ සඳහන් පරිදි ඔබේ අනුමැතිය සඳහා රැඳී සිටී හෝ ප්\u200dරතික්ෂේප කෙරේ.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

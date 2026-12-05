@@ -123,13 +123,13 @@ templ tafsPrivacyGoogleKO() {
 		}
 		<ul>
 			if len(googleManaged()) == 0 && len(googleInHouse("ko")) > 0 {
-				<li><strong>읽고 쓰는 것:</strong> taf의 일에 필요한 것, 즉 taf가 최신 상태로 유지하는 스프레드시트 또는 taf가 관리하는 캘린더의 일정입니다. taf의 Card가 허용하는 경우에만 이를 변경하며, Card의 한도를 넘는 것은 이용자의 승인을 기다립니다.</li>
+				<li><strong>읽고 쓰는 것:</strong> taf의 일에 필요한 것, 즉 taf가 최신 상태로 유지하는 스프레드시트 또는 taf가 관리하는 캘린더의 일정입니다. taf의 Card가 허용하는 경우에만 이를 변경하며, Card의 한도를 넘는 것은 Card에 정한 대로 이용자의 승인을 기다리거나 거부됩니다.</li>
 			} else {
 				<li><strong>읽고 쓰는 것:</strong> taf의 일에 필요한 것입니다. Gmail에서는 답장이 필요한 메일을 찾기 위해 메일과 스레드를 읽고 초안을 작성하며, taf의 Card가 허용하는 경우에만 메일을 보냅니다. Google Calendar와 Google Sheets에서는 taf가 관리하는 캘린더의 일정 또는 taf가 최신 상태로 유지하는 스프레드시트를 읽고, taf의 Card가 허용하는 경우에만 이를 변경합니다.
 					if googleListed("Google Tasks") {
 						Google Tasks에서는 taf가 관리하는 할 일 목록을 읽고, taf의 Card가 허용하는 경우에만 할 일을 추가, 완료, 이동 또는 삭제합니다.
 					}
-					Card의 한도를 넘는 것은 이용자의 승인을 기다립니다.</li>
+					Card의 한도를 넘는 것은 Card에 정한 대로 이용자의 승인을 기다리거나 거부됩니다.</li>
 			}
 			<li><strong>목적:</strong> 이용자가 그 taf에게 설정한 일을 하기 위해서, 그리고 taf가 어느 Google 계정에 연결되어 있는지 이용자에게 보여 주기 위해서만 사용합니다. 그 계정의 이메일 주소는 이용자가 연결을 해제할 때까지 연결과 함께 보관합니다.</li>
 			if len(googleManaged()) > 0 || len(googleInHouse("ko")) > 0 {

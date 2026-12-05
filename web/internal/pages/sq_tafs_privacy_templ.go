@@ -215,7 +215,7 @@ func tafsPrivacyGoogleSQ() templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("sq")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Çfarë lexon dhe shkruan:</strong> atë që i duhet punës së taf-it: fletët e llogaritjes që i mban të përditësuara, ose ngjarjet në kalendarët që kujdeset. I ndryshon vetëm ku e lejon Card-i i taf-it, dhe çdo gjë mbi kufijtë e Card-it pret miratimin tuaj.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Çfarë lexon dhe shkruan:</strong> atë që i duhet punës së taf-it: fletët e llogaritjes që i mban të përditësuara, ose ngjarjet në kalendarët që kujdeset. I ndryshon vetëm ku e lejon Card-i i taf-it, dhe çdo gjë mbi kufijtë e Card-it pret miratimin tuaj ose refuzohet, siç e cakton Card-i.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -230,7 +230,7 @@ func tafsPrivacyGoogleSQ() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Çdo gjë mbi kufijtë e Card-it pret miratimin tuaj.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Çdo gjë mbi kufijtë e Card-it pret miratimin tuaj ose refuzohet, siç e cakton Card-i.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

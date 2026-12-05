@@ -123,13 +123,13 @@ templ tafsPrivacyGoogleTR() {
 		}
 		<ul>
 			if len(googleManaged()) == 0 && len(googleInHouse("tr")) > 0 {
-				<li><strong>Neleri okur ve yazar:</strong> taf'ın işinin gerektirdiklerini: güncel tuttuğu e-tabloları veya baktığı takvimlerdeki etkinlikleri. Bunları yalnızca taf'ın Card'ının izin verdiği yerde değiştirir ve Card'ın sınırlarını aşan her şey onayınızı bekler.</li>
+				<li><strong>Neleri okur ve yazar:</strong> taf'ın işinin gerektirdiklerini: güncel tuttuğu e-tabloları veya baktığı takvimlerdeki etkinlikleri. Bunları yalnızca taf'ın Card'ının izin verdiği yerde değiştirir ve Card'ın sınırlarını aşan her şey Card'da belirtildiği gibi onayınızı bekler veya reddedilir.</li>
 			} else {
 				<li><strong>Neleri okur ve yazar:</strong> taf'ın işinin gerektirdiklerini. Gmail'inizde, yanıt gerektirenleri bulmak için iletilerinizi ve konuşmalarınızı okur ve taslaklar yazar; yalnızca taf'ın Card'ının izin verdiği yerde e-posta gönderir. Google Calendar'da ve Google Sheets'te baktığı takvimlerdeki etkinlikleri veya güncel tuttuğu e-tabloları okur ve yalnızca taf'ın Card'ının izin verdiği yerde değiştirir.
 					if googleListed("Google Tasks") {
 						Google Tasks'te baktığı görev listelerini okur ve görevleri yalnızca taf'ın Card'ının izin verdiği yerde ekler, tamamlar, taşır veya siler.
 					}
-					Card'ın sınırlarını aşan her şey onayınızı bekler.</li>
+					Card'ın sınırlarını aşan her şey Card'da belirtildiği gibi onayınızı bekler veya reddedilir.</li>
 			}
 			<li><strong>Neden:</strong> yalnızca o taf için kurduğunuz işi yapmak ve bağlı olduğu Google hesabını size göstermek için: bağlantıyla birlikte, siz bağlantıyı kesene kadar tutulan e-posta adresi.</li>
 			if len(googleManaged()) > 0 || len(googleInHouse("tr")) > 0 {

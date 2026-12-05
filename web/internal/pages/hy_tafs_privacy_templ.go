@@ -215,7 +215,7 @@ func tafsPrivacyGoogleHY() templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("hy")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Ինչ է կարդում և գրում՝</strong> ինչ պետք է taf-ի աշխատանքին. աղյուսակները, որոնք թարմ է պահում, կամ օրացույցների իրադարձությունները, որոնց հետևում է։ Փոխում է դրանք միայն այնտեղ, որտեղ taf-ի Card-ը թույլ է տալիս, և ցանկացած բան Card-ի սահմաններից դուրս սպասում է ձեր հաստատմանը։</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Ինչ է կարդում և գրում՝</strong> ինչ պետք է taf-ի աշխատանքին. աղյուսակները, որոնք թարմ է պահում, կամ օրացույցների իրադարձությունները, որոնց հետևում է։ Փոխում է դրանք միայն այնտեղ, որտեղ taf-ի Card-ը թույլ է տալիս, և ցանկացած բան Card-ի սահմաններից դուրս սպասում է ձեր հաստատմանը կամ մերժվում է, ինչպես սահմանում է Card-ը։</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -230,7 +230,7 @@ func tafsPrivacyGoogleHY() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Card-ի սահմանաչափերից դուրս ցանկացած բան սպասում է ձեր հաստատմանը։</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Card-ի սահմանաչափերից դուրս ցանկացած բան սպասում է ձեր հաստատմանը կամ մերժվում է, ինչպես սահմանում է Card-ը։</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

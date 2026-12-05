@@ -218,7 +218,7 @@ func tafsPrivacyGoogleLT() templ.Component {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("lt")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Ką jis skaito ir rašo:</strong> tai, ko reikia taf darbui: skaičiuokles, kurias jis atnaujina, ar įvykius kalendoriuose, kuriuos jis tvarko. Jis juos keičia tik tada, kai tai leidžia taf Card, o viskas, kas viršija Card ribas, laukia jūsų patvirtinimo.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Ką jis skaito ir rašo:</strong> tai, ko reikia taf darbui: skaičiuokles, kurias jis atnaujina, ar įvykius kalendoriuose, kuriuos jis tvarko. Jis juos keičia tik tada, kai tai leidžia taf Card, o viskas, kas viršija Card ribas, laukia jūsų patvirtinimo arba yra atmetama, kaip nurodo Card.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -233,7 +233,7 @@ func tafsPrivacyGoogleLT() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Viskas, kas viršija Card ribas, laukia jūsų patvirtinimo.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Viskas, kas viršija Card ribas, laukia jūsų patvirtinimo arba yra atmetama, kaip nurodo Card.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
