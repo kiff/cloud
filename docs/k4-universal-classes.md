@@ -35,14 +35,17 @@ the rest.
 6. **Unknown is closed:** a tool nothing above classes (no annotation, a name with no known verb) is `irreversible`, closed on
    the Card until the owner opens it. Today the same tool is a `write`, which is open.
    - **Named tools never fall to unknown.** The hosted browser's tools are named by their exact vendor names
-     (`browseWrites`, `browseReads`). The platform's own tools on the account's control server are named only there, on
-     the connection's control mark (`controlReads`, `controlWrites`):
-     - 7 reads with the read-only mark (`tafs_state`, `taf_run`, `taf_check`, `taf_estimate`, `taf_offering`, `web_read`,
+     (`browseWrites`, `browseReads`). The platform's own tools are named only on a control-marked tool on one of the
+     platform's own control hosts (`KIFF_CONTROL_HOSTS`; none set, none is named), since a person can mark any
+     verify-mode server of theirs as control (`controlReads`, `controlWrites`):
+     - 6 reads with the read-only mark (`tafs_state`, `taf_run`, `taf_check`, `taf_estimate`, `taf_offering`,
        `app_look`);
-     - 13 writes (`taf_task`, `run_stop`, `taf_pause`, `taf_door_api`, `taf_results`, `taf_dial`, `version_try`,
-       `version_install`, `taf_labels`, `mission_create`, `mission`, `business_context`, `app_act`).
+     - 11 writes (`taf_task`, `run_stop`, `taf_pause`, `taf_door_api`, `taf_dial`, `version_try`, `taf_labels`,
+       `mission_create`, `mission`, `business_context`, `app_act`).
 
-     None sends outside, moves money or deletes. The same names at a vendor, and the door tools (`door_answer_`,
+     None sends outside, moves money or deletes. `web_read` (its URL can carry the run's context to the host it names),
+     `taf_results` (where results go) and `version_install` (what runs unattended later) aren't named: they stay
+     `irreversible`, and their Cards open it. The same names at a vendor, and the door tools (`door_answer_`,
      `door_send_`), keep the rules' class. The money mark and a destructive hint still raise a named tool.
 
 **No tool classes lower than today's tables under this rule.** Each of these is a test:
