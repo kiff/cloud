@@ -1,11 +1,13 @@
 package kiffapi
 
 import (
+	"bytes"
 	"context"
 	"crypto/ed25519"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -58,5 +60,25 @@ func TestTheGatewaySignsItsDecideAndTrialCalls(t *testing.T) {
 	}
 	if !seen[gatewaysig.RouteDecide] || !seen[gatewaysig.RouteTrial] || len(seen) != 3 {
 		t.Fatalf("requests: %v", seen)
+	}
+}
+
+// A call's arguments reach the API as the agent sent them, <, > and &
+// unescaped, so the API's body cap (8 MiB) has room for any call the gateway
+// takes (1 MiB): only U+2028 and U+2029 still take six bytes for three.
+func TestTheGatewaySendsArgumentsUnescaped(t *testing.T) {
+	var got []byte
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		got, _ = io.ReadAll(r.Body)
+		_, _ = w.Write([]byte(`{"outcome":"allowed"}`))
+	}))
+	defer srv.Close()
+	c := New(srv.URL, srv.Client())
+	note := strings.Repeat("<>&", 1<<18)
+	if _, err := c.Decide(context.Background(), "key", Proposal{ID: "tc-1", ActionName: "send_note", Parameters: map[string]any{"note": note}}); err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Contains(got, []byte(note)) || bytes.Contains(got, []byte(`\u003c`)) || len(got) > len(note)+4<<10 || bytes.HasSuffix(got, []byte("\n")) {
+		t.Fatalf("the body is %d bytes for a %d-byte note, escaped or with a trailing newline", len(got), len(note))
 	}
 }

@@ -262,11 +262,11 @@ templ dpaConfidentialityES() {
 	<section id="confidentiality">
 		<h2>9. Confidencialidad</h2>
 		<p>
-			Kiff Agents OÜ garantiza que el personal con acceso a los
-			Datos Personales está sujeto a obligaciones de
-			confidencialidad por escrito o a una obligación legal de
-			confidencialidad adecuada. El acceso se concede según el
-			principio de mínimo privilegio y queda registrado.
+			Kiff Agents OÜ garantiza que el personal autorizado a
+			acceder a los Datos Personales está sujeto a obligaciones
+			de confidencialidad por escrito o a una obligación legal
+			de confidencialidad adecuada, y que el acceso se limita a
+			quienes lo necesitan para su función.
 		</p>
 	</section>
 }
@@ -578,27 +578,27 @@ templ dpaAnnex2ES() {
 				<tbody>
 					<tr>
 						<td>Seudonimización y cifrado</td>
-						<td>TLS 1.2+ en tránsito. Cifrado en reposo con los valores por defecto del proveedor de la base de datos gestionada. Claves de firma por inquilino guardadas en un servicio de claves gestionado. Está previsto guardar los correos como hash en reposo.</td>
+						<td>Los Datos Personales se cifran en tránsito y en reposo. Las claves de firma se guardan en un servicio de claves gestionado.</td>
 					</tr>
 					<tr>
 						<td>Confidencialidad</td>
-						<td>Aislamiento entre inquilinos en la capa de base de datos (un esquema de Postgres por inquilino con el <code>search_path</code> fijado). Acceso según el principio de mínimo privilegio, inicio de sesión único para el personal y acuerdos de confidencialidad para todo el personal.</td>
+						<td>Los datos de cada cliente se mantienen separados de los de los demás clientes. El acceso a los Datos Personales se limita a las personas autorizadas que lo necesitan para su función y a los sistemas que prestan el Servicio. El acceso administrativo a la consola requiere una autenticación reforzada.</td>
 					</tr>
 					<tr>
 						<td>Integridad</td>
-						<td>Cadena de auditoría de solo adición en el framework. Hashes de resumen con evidencia de manipulación publicados en un rastro público verificable.</td>
+						<td>Las acciones realizadas a través del Servicio se conservan en un registro con evidencia de manipulación.</td>
 					</tr>
 					<tr>
 						<td>Disponibilidad y resiliencia</td>
-						<td>Computación y base de datos gestionadas en <code>eu-west-1</code> (Irlanda). Comprobaciones de estado. Notas operativas en <a href="/es/security#incident">/es/security#incident</a>.</td>
+						<td>El Servicio funciona en infraestructura gestionada en la Unión Europea, con su disponibilidad supervisada.</td>
 					</tr>
 					<tr>
 						<td>Restablecimiento del acceso</td>
-						<td>Procedimiento documentado de respuesta a incidentes, solo para uso interno.</td>
+						<td>Se hacen copias de seguridad con regularidad de los Datos Personales guardados en las bases de datos del Servicio, y pueden restaurarse tras un incidente. Las Violaciones de la Seguridad de los Datos Personales se notifican al Responsable según lo dispuesto en la sección 13.</td>
 					</tr>
 					<tr>
 						<td>Verificación de la eficacia</td>
-						<td>Pruebas unitarias y de integración, que se ejecutan antes de cada versión; revisión de seguridad periódica.</td>
+						<td>Los cambios se prueban antes de cada versión, y estas medidas se revisan con regularidad.</td>
 					</tr>
 				</tbody>
 			</table>

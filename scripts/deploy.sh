@@ -86,7 +86,7 @@ PROOF_GITHUB_TOKEN_ARN="${PROOF_GITHUB_TOKEN_ARN:-}"
 DB_SECRET_ARN="${DB_SECRET_ARN:-}"
 # KIFF's one secret: a JSON of named values (clerk_secret_key, session_secret, anchor_private_key,
 # web_demo_key, resend_api_key, stripe_webhook_secret, stripe_secret_key, clerk_webhook_secret,
-# gateway_keys, permit_key, permit_published, planque_event_secret, proof_state_tokens,
+# gateway_keys, permit_key, permit_published, planque_event_secret, control_transport_secret, proof_state_tokens,
 # proof_github_token, google_play_service_account, signin_code_key, gateway_call_key,
 # gateway_call_verify), by its full ARN. Set: every value is read from it,
 # once: each field must be a non-empty string, a required name it lacks stops the deploy, and an
@@ -316,6 +316,10 @@ if [ "$KIFF_CLASS_LOG" != "on" ]; then KIFF_CLASS_LOG=""; fi
 # planque's list last.
 KIFF_SIGN_PINS="${KIFF_SIGN_PINS:-}"
 if [ "$KIFF_SIGN_PINS" = "-" ]; then KIFF_SIGN_PINS=""; fi
+# KIFF_CONTROL_TRANSPORT_ORIGINS: the control server's origins (https://<tafs cloud's API host>), comma-separated,
+# that get the control transport (control_transport_secret) on a verify-mode call. "-" or unset: none.
+KIFF_CONTROL_TRANSPORT_ORIGINS="${KIFF_CONTROL_TRANSPORT_ORIGINS:-}"
+if [ "$KIFF_CONTROL_TRANSPORT_ORIGINS" = "-" ]; then KIFF_CONTROL_TRANSPORT_ORIGINS=""; fi
 # Optional, K4's universal classes, which every account is on: the accounts' switch times, each "tenant@<RFC 3339
 # switch time>" (comma-separated; "-" or unset: none). A Card signed before its account's time carries over an opening
 # "unknown is closed" alone took away; an account with no time carries nothing over. The api reads it.
@@ -610,6 +614,7 @@ KIFF_PROOF_TEST_KEYS="${KIFF_PROOF_TEST_KEYS}"
 KIFF_PROOF_SHORT_SESSION_TENANTS="${KIFF_PROOF_SHORT_SESSION_TENANTS}"
 KIFF_CLASS_LOG="${KIFF_CLASS_LOG}"
 KIFF_SIGN_PINS="${KIFF_SIGN_PINS}"
+KIFF_CONTROL_TRANSPORT_ORIGINS="${KIFF_CONTROL_TRANSPORT_ORIGINS}"
 KIFF_K4_UNIVERSAL="${KIFF_K4_UNIVERSAL}"
 KIFF_PURCHASES="${KIFF_PURCHASES}"
 KIFF_PURCHASES_LIVE="${KIFF_PURCHASES_LIVE}"
@@ -673,72 +678,9 @@ web_actual=\$(sha256sum "\$tmp/kiff-web" | awk '{print \$1}')
 gateway_actual=\$(sha256sum "\$tmp/kiff-gateway" | awk '{print \$1}')
 [[ "\$gateway_actual" == "\$EXPECTED_GATEWAY_SHA" ]] || { log "kiff-gateway sha mismatch (got \$gateway_actual want \$EXPECTED_GATEWAY_SHA)"; exit 14; }
 
-# Keep the release that's serving, if no earlier deploy kept it (the first deploy that
-# keeps releases): scripts/rollback.sh goes back to it. Later deploys keep their own at the end.
-serving=\$(cat /etc/kiff/deployed-git-sha 2>/dev/null || true)
-if [[ -n "\$serving" && "\$serving" != "\$GIT_SHA" && ! -d "/opt/kiff/releases/\$serving" && -x /opt/kiff/bin/kiff-api && -x /opt/kiff/bin/kiff-web && -x /opt/kiff/bin/kiff-gateway ]]; then
-  install -d -m 0755 "/opt/kiff/releases/\$serving"
-  for b in kiff-api kiff-web kiff-gateway; do install -m 0755 -o root -g root "/opt/kiff/bin/\$b" "/opt/kiff/releases/\$serving/\$b"; done
-  (cd "/opt/kiff/releases/\$serving" && sha256sum kiff-api kiff-web kiff-gateway > SHA256SUMS)
-  log "kept the serving release \$serving for rollback"
-fi
-
-# 3. Install binaries + caddyfile + units.
-# The API executable is installed only after the gateway readiness gate.
-install -m 0755 -o root -g root "\$tmp/kiff-web" /opt/kiff/bin/kiff-web
-install -m 0755 -o root -g root "\$tmp/kiff-gateway" /opt/kiff/bin/kiff-gateway
-install -m 0644 -o root -g root "\$tmp/kiff-gateway@.service" /etc/systemd/system/kiff-gateway@.service
-install -m 0755 -o root -g root "\$tmp/healthz-probe.sh" /opt/kiff/bin/healthz-probe.sh
-install -m 0755 -o root -g root "\$tmp/refresh-db-credentials.sh" /opt/kiff/bin/refresh-db-credentials.sh
-# Amazon's RDS CA bundle for the region: every database URL below
-# uses verify-full, so the services check the database's certificate and
-# host name against it. It's public, so 0644: the units' dynamic users
-# read it.
-install -m 0644 -o root -g root "\$tmp/rds-ca.pem" /etc/kiff/rds-ca.pem
-install -m 0755 -o root -g root "\$tmp/swap-slot.sh" /opt/kiff/bin/swap-slot.sh
-install -m 0644 -o root -g root "\$tmp/kiff-api@.service" /etc/systemd/system/kiff-api@.service
-# The units log to /var/log/kiff, rotated here.
-install -m 0644 -o root -g root "\$tmp/logrotate-kiff" /etc/logrotate.d/kiff
-install -m 0644 -o root -g root "\$tmp/kiff-web@.service" /etc/systemd/system/kiff-web@.service
-install -m 0644 -o root -g root "\$tmp/kiff-healthz.service" /etc/systemd/system/kiff-healthz.service
-install -m 0644 -o root -g root "\$tmp/kiff-healthz.timer"   /etc/systemd/system/kiff-healthz.timer
-install -m 0644 -o root -g root "\$tmp/kiff-db-credential-refresh.service" /etc/systemd/system/kiff-db-credential-refresh.service
-install -m 0644 -o root -g root "\$tmp/kiff-db-credential-refresh.timer" /etc/systemd/system/kiff-db-credential-refresh.timer
-
-# 3b. The IP-to-country table the region checks read (api's and web's internal/region):
-# DB-IP's free country file (CC BY 4.0, attributed on the privacy page), one a
-# month. A month already here isn't fetched again. A fetch that fails, a file
-# that doesn't look whole, or one whose size moves more than a tenth from the
-# last good one (the file has no checksum) keeps the last good one; with none
-# at all the deploy stops, since neither the API nor the web starts without it.
-install -d -m 0755 -o root -g root /opt/kiff/geo
-geo_month=\$(date -u +%Y-%m)
-geo_file=/opt/kiff/geo/country-\$geo_month.csv.gz
-if [ ! -s "\$geo_file" ]; then
-	geo_last=\$(ls -1 /opt/kiff/geo/country-*.csv.gz 2>/dev/null | sort | tail -1 || true)
-	geo_lines=0
-	if curl -fsSL --max-time 120 -o "\$tmp/country.csv.gz" "https://download.db-ip.com/free/dbip-country-lite-\$geo_month.csv.gz" \
-		&& gzip -t "\$tmp/country.csv.gz"; then
-		geo_lines=\$(gzip -dc "\$tmp/country.csv.gz" | wc -l | tr -d " ")
-	fi
-	geo_prev=0
-	[ -z "\$geo_last" ] || geo_prev=\$(gzip -dc "\$geo_last" | wc -l | tr -d " ")
-	if [ "\$geo_lines" -lt 100000 ]; then
-		log "region table: \$geo_month couldn't be fetched whole; keeping the last one"
-	elif [ "\$geo_prev" -gt 0 ] && [ \$(( (geo_lines > geo_prev ? geo_lines - geo_prev : geo_prev - geo_lines) * 10 )) -gt "\$geo_prev" ]; then
-		log "region table: \$geo_month has \$geo_lines ranges, last good \$geo_prev; more than a tenth apart, keeping the last one"
-	else
-		install -m 0644 -o root -g root "\$tmp/country.csv.gz" "\$geo_file"
-		log "region table: \$geo_month fetched (\$geo_lines ranges)"
-	fi
-fi
-geo_current=\$(ls -1 /opt/kiff/geo/country-*.csv.gz 2>/dev/null | sort | tail -1 || true)
-[ -n "\$geo_current" ] || { log "region table: none on the box; the API and the web need one"; exit 5; }
-ln -sfn "\$geo_current" /opt/kiff/geo/country.csv.gz
-# Keep the last three months.
-ls -1 /opt/kiff/geo/country-*.csv.gz | sort | head -n -3 | xargs -r rm -f
-
-# 4. Resolve secrets from Secrets Manager (server-side, never logged).
+# 3. Resolve secrets from Secrets Manager (server-side, never logged). This comes before any
+# binary, unit or file is installed: a secret that's missing or can't be read stops the deploy
+# here, and the release that's serving stays as it was, on disk too.
 # A secret that may be unset (the permit keys, Resend, Stripe): only a secret
 # that does not exist means "unset", and the box's log says so. Any other
 # error (throttling, a missing IAM grant) stops the deploy, so a feature is
@@ -822,14 +764,22 @@ gateway_keys=\$(secret_value gateway_keys "\$GATEWAY_KEYS_SECRET" required)
 # The gateway's call key (KIFF_GATEWAY_SIGNING_KEY) and its public half for the API
 # (KIFF_GATEWAY_VERIFY_KEYS): only in the one secret, as gateway_call_key and gateway_call_verify
 # ("kiff-gateway new-call-key -id=<id>" prints both). The API decides a call in the gateway's
-# domain only as the gateway signed it, so without them no gateway call is decided: the deploy
-# stops here, before anything is changed.
+# domain only as the gateway signed it, and the new gateway won't start without its key: so the
+# deploy stops here, before a new binary is on the box.
 if [ -z "\$kiff_bundle" ]; then
 	echo "the gateway's call key is read from KIFF's one secret only; refusing to deploy" >&2
 	exit 6
 fi
 gateway_call_key=\$(secret_value gateway_call_key "" required)
 gateway_call_verify=\$(secret_value gateway_call_verify "" required)
+# The two halves must be one pair, or the API refuses every call the new gateway signs: the new
+# gateway (its checksum checked above) signs a call and verifies it with the API's keys, both
+# given through the environment. It prints the key's id, never a value.
+chmod 0700 "\$tmp/kiff-gateway"
+KIFF_GATEWAY_SIGNING_KEY="\$gateway_call_key" KIFF_GATEWAY_VERIFY_KEYS="\$gateway_call_verify" "\$tmp/kiff-gateway" check-call-key || {
+	echo "the gateway's call key check failed (above): the pair doesn't match, or the new gateway didn't run; refusing to deploy" >&2
+	exit 6
+}
 permit_key=""
 if [ -n "\$PERMIT_KEY_SECRET" ] || [ -n "\$kiff_bundle" ]; then permit_key=\$(secret_value permit_key "\$PERMIT_KEY_SECRET" optional); fi
 permit_published=""
@@ -860,6 +810,12 @@ planque_event_secret=""
 if [ -n "\$PLANQUE_EVENT_SECRET_ARN" ] || [ -n "\$kiff_bundle" ]; then
 	planque_event_secret=\$(secret_value planque_event_secret "\$PLANQUE_EVENT_SECRET_ARN" optional)
 fi
+# The secret tafs cloud's control server shares with the gateway alone (control_transport_secret,
+# in KIFF's one secret only): sent on its tools' verify-mode calls. Absent: none is sent.
+control_transport_secret=""
+if [ -n "\$kiff_bundle" ]; then
+	control_transport_secret=\$(secret_value control_transport_secret "" optional)
+fi
 proof_state_tokens=""
 if [ -n "\$PROOF_STATE_TOKENS_ARN" ] || [ -n "\$kiff_bundle" ]; then
 	proof_state_tokens=\$(secret_value proof_state_tokens "\$PROOF_STATE_TOKENS_ARN" optional)
@@ -876,6 +832,71 @@ if [ -n "\$KIFF_GOOGLE_PACKAGE_NAME" ] && { [ -n "\$GOOGLE_PLAY_SERVICE_ACCOUNT_
 	google_play_sa=\$(secret_value google_play_service_account "\$GOOGLE_PLAY_SERVICE_ACCOUNT_SECRET" optional)
 	google_play_sa_b64=\$(printf '%s' "\$google_play_sa" | base64 -w0)
 fi
+
+# Keep the release that's serving, if no earlier deploy kept it (the first deploy that
+# keeps releases): scripts/rollback.sh goes back to it. Later deploys keep their own at the end.
+serving=\$(cat /etc/kiff/deployed-git-sha 2>/dev/null || true)
+if [[ -n "\$serving" && "\$serving" != "\$GIT_SHA" && ! -d "/opt/kiff/releases/\$serving" && -x /opt/kiff/bin/kiff-api && -x /opt/kiff/bin/kiff-web && -x /opt/kiff/bin/kiff-gateway ]]; then
+  install -d -m 0755 "/opt/kiff/releases/\$serving"
+  for b in kiff-api kiff-web kiff-gateway; do install -m 0755 -o root -g root "/opt/kiff/bin/\$b" "/opt/kiff/releases/\$serving/\$b"; done
+  (cd "/opt/kiff/releases/\$serving" && sha256sum kiff-api kiff-web kiff-gateway > SHA256SUMS)
+  log "kept the serving release \$serving for rollback"
+fi
+
+# 4. Install binaries + caddyfile + units.
+# The API executable is installed only after the gateway readiness gate.
+install -m 0755 -o root -g root "\$tmp/kiff-web" /opt/kiff/bin/kiff-web
+install -m 0755 -o root -g root "\$tmp/kiff-gateway" /opt/kiff/bin/kiff-gateway
+install -m 0644 -o root -g root "\$tmp/kiff-gateway@.service" /etc/systemd/system/kiff-gateway@.service
+install -m 0755 -o root -g root "\$tmp/healthz-probe.sh" /opt/kiff/bin/healthz-probe.sh
+install -m 0755 -o root -g root "\$tmp/refresh-db-credentials.sh" /opt/kiff/bin/refresh-db-credentials.sh
+# Amazon's RDS CA bundle for the region: every database URL below
+# uses verify-full, so the services check the database's certificate and
+# host name against it. It's public, so 0644: the units' dynamic users
+# read it.
+install -m 0644 -o root -g root "\$tmp/rds-ca.pem" /etc/kiff/rds-ca.pem
+install -m 0755 -o root -g root "\$tmp/swap-slot.sh" /opt/kiff/bin/swap-slot.sh
+install -m 0644 -o root -g root "\$tmp/kiff-api@.service" /etc/systemd/system/kiff-api@.service
+# The units log to /var/log/kiff, rotated here.
+install -m 0644 -o root -g root "\$tmp/logrotate-kiff" /etc/logrotate.d/kiff
+install -m 0644 -o root -g root "\$tmp/kiff-web@.service" /etc/systemd/system/kiff-web@.service
+install -m 0644 -o root -g root "\$tmp/kiff-healthz.service" /etc/systemd/system/kiff-healthz.service
+install -m 0644 -o root -g root "\$tmp/kiff-healthz.timer"   /etc/systemd/system/kiff-healthz.timer
+install -m 0644 -o root -g root "\$tmp/kiff-db-credential-refresh.service" /etc/systemd/system/kiff-db-credential-refresh.service
+install -m 0644 -o root -g root "\$tmp/kiff-db-credential-refresh.timer" /etc/systemd/system/kiff-db-credential-refresh.timer
+
+# 4b. The IP-to-country table the region checks read (api's and web's internal/region):
+# DB-IP's free country file (CC BY 4.0, attributed on the privacy page), one a
+# month. A month already here isn't fetched again. A fetch that fails, a file
+# that doesn't look whole, or one whose size moves more than a tenth from the
+# last good one (the file has no checksum) keeps the last good one; with none
+# at all the deploy stops, since neither the API nor the web starts without it.
+install -d -m 0755 -o root -g root /opt/kiff/geo
+geo_month=\$(date -u +%Y-%m)
+geo_file=/opt/kiff/geo/country-\$geo_month.csv.gz
+if [ ! -s "\$geo_file" ]; then
+	geo_last=\$(ls -1 /opt/kiff/geo/country-*.csv.gz 2>/dev/null | sort | tail -1 || true)
+	geo_lines=0
+	if curl -fsSL --max-time 120 -o "\$tmp/country.csv.gz" "https://download.db-ip.com/free/dbip-country-lite-\$geo_month.csv.gz" \
+		&& gzip -t "\$tmp/country.csv.gz"; then
+		geo_lines=\$(gzip -dc "\$tmp/country.csv.gz" | wc -l | tr -d " ")
+	fi
+	geo_prev=0
+	[ -z "\$geo_last" ] || geo_prev=\$(gzip -dc "\$geo_last" | wc -l | tr -d " ")
+	if [ "\$geo_lines" -lt 100000 ]; then
+		log "region table: \$geo_month couldn't be fetched whole; keeping the last one"
+	elif [ "\$geo_prev" -gt 0 ] && [ \$(( (geo_lines > geo_prev ? geo_lines - geo_prev : geo_prev - geo_lines) * 10 )) -gt "\$geo_prev" ]; then
+		log "region table: \$geo_month has \$geo_lines ranges, last good \$geo_prev; more than a tenth apart, keeping the last one"
+	else
+		install -m 0644 -o root -g root "\$tmp/country.csv.gz" "\$geo_file"
+		log "region table: \$geo_month fetched (\$geo_lines ranges)"
+	fi
+fi
+geo_current=\$(ls -1 /opt/kiff/geo/country-*.csv.gz 2>/dev/null | sort | tail -1 || true)
+[ -n "\$geo_current" ] || { log "region table: none on the box; the API and the web need one"; exit 5; }
+ln -sfn "\$geo_current" /opt/kiff/geo/country.csv.gz
+# Keep the last three months.
+ls -1 /opt/kiff/geo/country-*.csv.gz | sort | head -n -3 | xargs -r rm -f
 
 # 5. Write env files. Mode 0640 root-only.
 umask 0137
@@ -1010,8 +1031,10 @@ KIFF_LOG_FORMAT=\${KIFF_LOG_FORMAT}
 KIFF_PLANQUE_URLS=\${KIFF_PLANQUE_URLS}
 KIFF_CONTROL_HOSTS=\${KIFF_CONTROL_HOSTS}
 KIFF_PLANQUE_EVENT_SECRET=\${planque_event_secret}
+KIFF_CONTROL_TRANSPORT_SECRET=\${control_transport_secret}
 KIFF_CLASS_LOG=\${KIFF_CLASS_LOG}
 KIFF_SIGN_PINS=\${KIFF_SIGN_PINS}
+KIFF_CONTROL_TRANSPORT_ORIGINS=\${KIFF_CONTROL_TRANSPORT_ORIGINS}
 KIFF_PURCHASES=\${KIFF_PURCHASES}
 KIFF_PURCHASES_LIVE=\${KIFF_PURCHASES_LIVE}
 KIFF_PURCHASES_TENANTS=\${KIFF_PURCHASES_TENANTS}

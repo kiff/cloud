@@ -259,11 +259,11 @@ templ dpaConfidentialityIT() {
 	<section id="confidentiality">
 		<h2>9. Riservatezza</h2>
 		<p>
-			Kiff Agents OÜ garantisce che le persone con accesso ai Dati
-			personali siano vincolate da obblighi di riservatezza
-			scritti o soggette a un adeguato obbligo legale di
-			riservatezza. L'accesso è concesso secondo il principio del
-			privilegio minimo ed è registrato.
+			Kiff Agents OÜ garantisce che le persone autorizzate ad
+			accedere ai Dati personali siano vincolate da obblighi di
+			riservatezza scritti o soggette a un adeguato obbligo
+			legale di riservatezza, e che l'accesso sia limitato a chi
+			ne ha bisogno per il proprio ruolo.
 		</p>
 	</section>
 }
@@ -571,27 +571,27 @@ templ dpaAnnex2IT() {
 				<tbody>
 					<tr>
 						<td>Pseudonimizzazione e cifratura</td>
-						<td>TLS 1.2+ in transito. Cifratura a riposo con le impostazioni predefinite del fornitore del database gestito. Chiavi di firma per tenant custodite in un servizio gestito di gestione delle chiavi. È previsto l'hashing a riposo delle email.</td>
+						<td>I Dati personali sono cifrati in transito e a riposo. Le chiavi di firma sono custodite in un servizio gestito di gestione delle chiavi.</td>
 					</tr>
 					<tr>
 						<td>Riservatezza</td>
-						<td>Isolamento dei tenant a livello di database (uno schema Postgres per tenant, con <code>search_path</code> fissato). Accesso secondo il privilegio minimo, single sign-on per il personale, accordi di riservatezza (NDA) per tutto il personale.</td>
+						<td>I dati di ciascun cliente sono tenuti separati da quelli degli altri clienti. L'accesso ai Dati personali è limitato alle persone autorizzate che ne hanno bisogno per il proprio ruolo e ai sistemi che fanno funzionare il Servizio. L'accesso amministrativo alla console richiede un'autenticazione forte.</td>
 					</tr>
 					<tr>
 						<td>Integrità</td>
-						<td>Catena di audit in sola aggiunta a livello di framework. Hash di riepilogo a evidenza di manomissione pubblicati su una traccia pubblica verificabile.</td>
+						<td>Le azioni svolte tramite il Servizio sono conservate in un registro a evidenza di manomissione.</td>
 					</tr>
 					<tr>
 						<td>Disponibilità e resilienza</td>
-						<td>Calcolo e database gestiti in <code>eu-west-1</code> (Irlanda). Controlli di stato. Note operative in <a href="/it/security#incident">/security#incident</a>.</td>
+						<td>Il Servizio funziona su un'infrastruttura gestita nell'Unione europea, con disponibilità monitorata.</td>
 					</tr>
 					<tr>
 						<td>Ripristino dell'accesso</td>
-						<td>Runbook documentato di risposta agli incidenti, solo per uso interno.</td>
+						<td>I Dati personali conservati nei database del Servizio sono sottoposti a backup regolari e possono essere ripristinati dopo un incidente. Le Violazioni dei dati personali sono notificate al Titolare come previsto dalla sezione 13.</td>
 					</tr>
 					<tr>
 						<td>Verifica dell'efficacia</td>
-						<td>Test unitari e di integrazione, eseguiti prima di ogni rilascio; revisione periodica della sicurezza.</td>
+						<td>Le modifiche sono testate prima di ogni rilascio e queste misure sono riesaminate regolarmente.</td>
 					</tr>
 				</tbody>
 			</table>

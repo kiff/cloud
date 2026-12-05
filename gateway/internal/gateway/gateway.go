@@ -178,6 +178,25 @@ const PermitHeader = "KIFF-Permit"
 // planque puts it on the Chrome's step, and the extension checks it.
 const SealedReleaseHeader = "KIFF-Sealed-Release"
 
+// ControlTransportHeader carries, on every request to the account's own
+// control server (tafs cloud: Coach's tools, a door's send), the secret that
+// server shares with the gateway alone, as a relay's transport credential
+// does: a permit alone, taken from a decide, doesn't reach it. The gateway's
+// HTTP client puts it on requests to the origins its config names, and only
+// there (mcp.WithOriginHeader); a tool call goes with it only for a Control
+// row (forControl). It's never logged.
+const ControlTransportHeader = "KIFF-Control-Transport"
+
+// forControl withholds the control transport from t's call unless t is the
+// account's control server's own (a Control row): a row someone else connected
+// at that origin, decided on its own class, never carries it.
+func forControl(ctx context.Context, t Tool) context.Context {
+	if t.Control {
+		return ctx
+	}
+	return mcp.WithoutOriginHeader(ctx)
+}
+
 // needsPermit reports whether the tool runs only with an execution permit.
 func (t Tool) needsPermit() bool { return t.Mode == ModeVerify || t.Mode == ModeRelay }
 
@@ -338,6 +357,10 @@ type Gateway struct {
 	Forward       Forwarder
 	// Credentials is nil when no tool has a stored credential.
 	Credentials Credentials
+	// ControlTransport is the secret the gateway's client sends the control
+	// server (ControlTransportHeader): kept here so a tool's answer or error
+	// that echoes it is redacted like a stored credential.
+	ControlTransport string
 	// AppURL absolutizes Needs you links (https://app.kiff.dev).
 	AppURL string
 	// ForwardTimeout bounds one call to a tool.
@@ -1303,12 +1326,12 @@ func (a *agent) forward(ctx context.Context, t Tool, in invocation.Invocation, f
 	if len(d.SealedRelease) > 0 {
 		fctx = mcp.WithCallHeader(fctx, SealedReleaseHeader, base64.RawURLEncoding.EncodeToString(d.SealedRelease))
 	}
-	res, err := a.g.Forward.CallTool(fctx, t.UpstreamURL, credential, t.UpstreamTool, body)
+	res, err := a.g.Forward.CallTool(forControl(fctx, t), t.UpstreamURL, credential, t.UpstreamTool, body)
 	cancel()
 	// Whatever is logged from here carries no credential.
 	logged := err
 	if err != nil {
-		logged = errors.New(secret.Redact(err.Error(), credential))
+		logged = errors.New(secret.Redact(secret.Redact(err.Error(), credential), a.g.ControlTransport))
 	}
 	var ce *mcp.CallError
 	var rpc *mcp.RPCError
@@ -1317,7 +1340,7 @@ func (a *agent) forward(ctx context.Context, t Tool, in invocation.Invocation, f
 		// The tool's answer is stored and replayed to the agent; a tool
 		// that echoes its credential must not hand it to either, and it
 		// cannot speak for KIFF in the dev.kiff/ _meta namespace.
-		answered := withoutKIFFMeta(secret.RedactJSON(res, credential))
+		answered := withoutKIFFMeta(secret.RedactJSON(res, credential, a.g.ControlTransport))
 		// What KIFF keeps (and replays) has no image in it; the agent gets
 		// this answer's images once, below.
 		stored, media := keptWithoutMedia(answered)

@@ -19,6 +19,7 @@ import (
 	"crypto/ecdsa"
 	"crypto/rand"
 	"crypto/sha256"
+	"crypto/subtle"
 	"crypto/x509"
 	"encoding/base64"
 	"encoding/json"
@@ -412,6 +413,7 @@ func main() {
 	checkoutKey := flag.String("checkout-key", "", "P-256 key (PKCS#8, base64url) browse_pay signs checkout blocks with")
 	tenant := flag.String("tenant", "", "the account browse_pay's blocks are for")
 	checkoutV2 := flag.Bool("checkout-v2", false, "sign planque/checkout/v2 blocks (the ref v1 still signs v1)")
+	control := flag.String("control-transport", "", "the control transport (KIFF-Control-Transport) callers must present, as tafs cloud's control server does; empty accepts none")
 	extra := flag.String("tools", "", "a JSON file of more tools to list ([{name, inputSchema, readOnlyHint}]); a call to one answers ok")
 	flag.Parse()
 	h := &refunds{tenant: *tenant, v2: *checkoutV2, run: strconv.FormatInt(time.Now().UnixNano(), 36)}
@@ -486,6 +488,10 @@ func main() {
 			if *token != "" && r.Header.Get("Authorization") != "Bearer "+*token {
 				log.Printf("refused a caller without the token")
 				return nil, errors.New("bad token")
+			}
+			if *control != "" && subtle.ConstantTimeCompare([]byte(r.Header.Get("KIFF-Control-Transport")), []byte(*control)) != 1 {
+				log.Printf("refused a caller without the control transport")
+				return nil, errors.New("no control transport")
 			}
 			return call{refunds: h, describe: r.Header.Get("KIFF-Checkout-Describe")}, nil
 		}}, *token)))

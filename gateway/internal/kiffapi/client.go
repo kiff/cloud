@@ -231,12 +231,26 @@ type Proposal struct {
 	BrowserBlock json.RawMessage `json:"browser_block,omitempty"`
 }
 
+// encode is body as JSON, with <, > and & written as they are: json.Marshal
+// writes each as six bytes (\u003c), so a call's arguments could reach the
+// API several times larger than the agent sent them. The API decodes JSON, so
+// either spelling reads the same.
+func encode(body any) ([]byte, error) {
+	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
+	enc.SetEscapeHTML(false)
+	if err := enc.Encode(body); err != nil {
+		return nil, err
+	}
+	return bytes.TrimSuffix(buf.Bytes(), []byte("\n")), nil
+}
+
 func (c *Client) do(ctx context.Context, key, method, path string, body any) (int, []byte, error) {
 	var r io.Reader
 	var b []byte
 	if body != nil {
 		var err error
-		if b, err = json.Marshal(body); err != nil {
+		if b, err = encode(body); err != nil {
 			return 0, nil, err
 		}
 		r = bytes.NewReader(b)

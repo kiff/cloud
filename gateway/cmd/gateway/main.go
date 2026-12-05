@@ -6,6 +6,9 @@
 //	gateway new-key -id=<id>     print a new credential key entry, id:base64
 //	gateway new-call-key -id=<id> print a new call-signing key, and its public
 //	                             half for the API
+//	gateway check-call-key       check that KIFF_GATEWAY_SIGNING_KEY's public half
+//	                             is in KIFF_GATEWAY_VERIFY_KEYS (the deploy runs it
+//	                             before it installs anything); prints no key
 //	gateway rotate-credentials   re-encrypt every stored credential with the
 //	                             current (first) key
 //
@@ -37,6 +40,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"os"
 	"os/signal"
 	"runtime/debug"
@@ -149,6 +153,15 @@ func run(args []string) error {
 		fmt.Println("KIFF_GATEWAY_VERIFY_KEYS=" + k.Public().String())
 		return nil
 	}
+	if len(args) > 0 && args[0] == "check-call-key" {
+		// Both halves come in through the environment, never argv.
+		kid, err := checkCallKey(os.Getenv("KIFF_GATEWAY_SIGNING_KEY"), os.Getenv("KIFF_GATEWAY_VERIFY_KEYS"), time.Now())
+		if err != nil {
+			return err
+		}
+		fmt.Println("the gateway's call key " + kid + " verifies with the API's keys")
+		return nil
+	}
 	keys, err := secret.ParseKeyring(os.Getenv("KIFF_GATEWAY_CREDENTIAL_KEYS"))
 	if err != nil {
 		return fmt.Errorf("KIFF_GATEWAY_CREDENTIAL_KEYS: %w", err)
@@ -200,7 +213,13 @@ func run(args []string) error {
 	if policy.AllowPrivate {
 		logger.Warn("gateway: KIFF_GATEWAY_ALLOW_PRIVATE_TOOLS is set; tools may use http and private addresses")
 	}
-	remote := &mcp.Client{HTTP: policy.Client(30 * time.Second), Version: version}
+	// KIFF_CONTROL_TRANSPORT_SECRET: the secret the account's control server
+	// (tafs cloud) shares with the gateway alone, sent on every request to
+	// the origins KIFF_CONTROL_TRANSPORT_ORIGINS names (comma-separated
+	// https://host[:port]) and nowhere else. Either unset, none is sent.
+	controlTransport := os.Getenv("KIFF_CONTROL_TRANSPORT_SECRET")
+	remote := &mcp.Client{HTTP: mcp.WithOriginHeader(policy.Client(30*time.Second),
+		originSet(os.Getenv("KIFF_CONTROL_TRANSPORT_ORIGINS")), gateway.ControlTransportHeader, controlTransport), Version: version}
 	// The API decides a call in the gateway's domain only as the gateway
 	// signed it (gatewaysig): without the key, no call would be decided.
 	callKey, err := gatewaysig.ParseKey(os.Getenv("KIFF_GATEWAY_SIGNING_KEY"))
@@ -242,16 +261,18 @@ func run(args []string) error {
 		Store:           store,
 		// Refunds with a case block go through thune (refund.go); the
 		// watch reads only as an agent, when one touches the account.
-		Thune:          refunds,
-		Watch:          &thune.Watcher{Store: refunds, Calls: gateway.ThuneCalls{Store: store}, Logger: logger},
-		Forward:        remote,
-		Credentials:    conns,
-		AppURL:         os.Getenv("KIFF_APP_BASE_URL"),
-		ForwardTimeout: 30 * time.Second,
-		Logger:         logger,
-		Clients:        gateway.PostgresClients{Pool: pool},
-		Operations:     gateway.PostgresCatalog{Pool: pool},
-		ChatClients:    gateway.ParseChatClients(envOr("KIFF_GATEWAY_CHAT_CLIENTS", gateway.DefaultChatClients)),
+		Thune:       refunds,
+		Watch:       &thune.Watcher{Store: refunds, Calls: gateway.ThuneCalls{Store: store}, Logger: logger},
+		Forward:     remote,
+		Credentials: conns,
+		// A tool that echoes the control transport is redacted as for a credential.
+		ControlTransport: controlTransport,
+		AppURL:           os.Getenv("KIFF_APP_BASE_URL"),
+		ForwardTimeout:   30 * time.Second,
+		Logger:           logger,
+		Clients:          gateway.PostgresClients{Pool: pool},
+		Operations:       gateway.PostgresCatalog{Pool: pool},
+		ChatClients:      gateway.ParseChatClients(envOr("KIFF_GATEWAY_CHAT_CLIENTS", gateway.DefaultChatClients)),
 		// OAuth discovery; "off" disables it.
 		Resource: envOr("KIFF_GATEWAY_RESOURCE", "https://mcp.kiff.dev/mcp"),
 		Issuer:   envOr("KIFF_OAUTH_ISSUER", "https://api.kiff.dev"),
@@ -346,6 +367,18 @@ func robots(w http.ResponseWriter, _ *http.Request) {
 	fmt.Fprint(w, "User-agent: *\nDisallow: /\n")
 }
 
+// originSet is a comma-separated list of origins (scheme://host[:port]) as
+// the set OriginHeader compares (mcp.Origin); empty for "".
+func originSet(s string) map[string]bool {
+	out := map[string]bool{}
+	for _, h := range strings.Split(s, ",") {
+		if u, err := url.Parse(strings.TrimRight(strings.TrimSpace(h), "/")); err == nil && u.Host != "" {
+			out[mcp.Origin(u.Scheme, u.Host)] = true
+		}
+	}
+	return out
+}
+
 // tenantSet is a comma-separated list of tenant ids as a set; empty for "".
 func tenantSet(s string) map[string]bool {
 	out := map[string]bool{}
@@ -389,4 +422,25 @@ func purchaseTenants(list string) map[string]bool {
 		}
 	}
 	return t
+}
+
+// checkCallKey signs a call with the signing key and verifies it with the
+// API's keys, as the API will: a pair that doesn't match would deploy a
+// gateway whose every call the API refuses. It returns the key's id; no
+// error names a key's value.
+func checkCallKey(signing, verify string, now time.Time) (string, error) {
+	k, err := gatewaysig.ParseKey(signing)
+	if err != nil {
+		return "", fmt.Errorf("KIFF_GATEWAY_SIGNING_KEY: %w", err)
+	}
+	pubs, err := gatewaysig.ParsePublicKeys(verify)
+	if err != nil {
+		return "", fmt.Errorf("KIFF_GATEWAY_VERIFY_KEYS: %w", err)
+	}
+	body := []byte(`{"check":"call-key"}`)
+	const cred = "Bearer check-call-key"
+	if err := gatewaysig.Verify(k.Sign(gatewaysig.RouteDecide, cred, body, now), gatewaysig.RouteDecide, cred, body, pubs, now); err != nil {
+		return "", fmt.Errorf("the gateway's call key %s doesn't verify with KIFF_GATEWAY_VERIFY_KEYS: the API would refuse every gateway call", k.ID)
+	}
+	return k.ID, nil
 }
