@@ -78,6 +78,13 @@ type Call struct {
 	// drive tools on the account's own control server (allowedWait). A run
 	// pauses on this, never on the tool's own structured content.
 	Wait *Wait `json:"wait,omitempty"`
+	// ConnectionRefusal is the connection's own code for a call it refused
+	// before sending anything (connectionRefusal): only on a forwarded call
+	// of a planque connection's tool for this account.
+	// It is the gateway's to write, as everything at MetaKey is, so an
+	// agent's runtime goes by it and never by a tool's structured content,
+	// which a sealed or verify tool's vendor writes as it likes.
+	ConnectionRefusal string `json:"connection_refusal,omitempty"`
 }
 
 // Wait is the vendor's event a sent call waits for, as the connection
@@ -339,7 +346,8 @@ func utc(t *time.Time) *time.Time {
 // callOf is the Call for an invocation's recorded state.
 func callOf(in invocation.Invocation) Call {
 	c := Call{State: string(in.State), Invocation: in.Key, OperationID: in.OperationID,
-		Reasons: in.Reasons, ExceptionID: in.ExceptionID, ReviewURL: in.ReviewURL, HoldExpiresAt: utc(in.HoldExpiresAt)}
+		Reasons: in.Reasons, ExceptionID: in.ExceptionID, ReviewURL: in.ReviewURL, HoldExpiresAt: utc(in.HoldExpiresAt),
+		ConnectionRefusal: in.ConnectionRefusal}
 	switch in.State {
 	case invocation.StateHeld:
 		c.Sent, c.Retry, c.RetryAfterS, c.Why = "no", "same_call", retryHeld, heldWhy(in)
@@ -510,13 +518,15 @@ func toolError(res json.RawMessage) string {
 // connectionRefusal is the connection's code when res is an error the
 // connection itself raised before sending anything: isError, and
 // structuredContent {"refused_by": "connection", "sent": false, "code": …}
-// (planque does this). Only a relay tool's result is read so: there the
-// answer comes from the customer's relay, while any other tool's answer is
-// the vendor's own and can't speak for a connection. "" for anything
-// else, a vendor's own error included. The code is kept only when it
-// reads as one: lower case letters and underscores, at most 40.
-func connectionRefusal(t Tool, res json.RawMessage) string {
-	if t.Mode != ModeRelay || toolError(res) == "" {
+// (planque does this). Only a planque connection's tool for this account is
+// read so (connectionGrant): planque writes refused_by itself and strips it
+// from any vendor's answer. Relay mode alone isn't planque: an owner may set
+// it on any server they connect, whose answer is the vendor's own and can't
+// speak for a connection. "" for anything else, a vendor's own error
+// included. The code is kept only when it reads as one: lower case letters
+// and underscores, at most 40.
+func connectionRefusal(t Tool, relays []string, tenant string, res json.RawMessage) string {
+	if connectionGrant(t, relays, tenant) == "" || toolError(res) == "" {
 		return ""
 	}
 	var r struct {

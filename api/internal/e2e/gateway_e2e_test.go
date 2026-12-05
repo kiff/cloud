@@ -806,3 +806,149 @@ func TestTheBrowserToolsAreClassedByNameSealedAndRelayed(t *testing.T) {
 		t.Fatalf("a drafted profile's opens_pages: %d %v", code, out)
 	}
 }
+
+// A connection's own refusal of a call, before anything was sent, is named by
+// KIFF in the call's state (connection_refusal) only on a planque
+// connection's tool for this account. The same answer from a sealed tool, or
+// from a relay-mode server that isn't planque, is its vendor's own, so it
+// names nothing: a vendor can't pass its refusal off as the connection's.
+// Every call goes through the gateway, the API's permit gate (the relayed
+// ones) and its decision, on this code.
+func TestAConnectionsRefusalIsNamedOnlyOnPlanquesTool(t *testing.T) {
+	if os.Getenv("KIFF_E2E") != "1" {
+		t.Skip("set KIFF_E2E=1 (and KIFF_TEST_POSTGRES_URL) to run the end-to-end test")
+	}
+	dbURL := testdb.URL(t)
+	if dbURL == "" {
+		t.Skip("set " + testdb.EnvVar)
+	}
+	ctx := context.Background()
+	root, _ := filepath.Abs("../../..")
+	bins := t.TempDir()
+	apiBin := build(t, bins, filepath.Join(root, "api"), "cmd/api")
+	gwBin := build(t, bins, filepath.Join(root, "gateway"), "cmd/gateway")
+	toolBin := build(t, bins, filepath.Join(root, "gateway"), "cmd/testtool")
+
+	pool, tenantID := newTenant(t, ctx, dbURL)
+	owner := "e2e-owner-" + strings.ToLower(tenantID)
+	direct, relay := freeAddr(t), freeAddr(t)
+	start(t, toolBin, nil, "http://"+direct+"/calls", "-addr", direct)
+	start(t, toolBin, nil, "http://"+relay+"/calls", "-addr", relay)
+	relayURL := "http://" + relay + "/v1/relay"
+
+	apiAddr, gwAddr := freeAddr(t), freeAddr(t)
+	start(t, apiBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_AUTH_PROVIDER=stub", "KIFF_STUB_SUBJECTS=" + owner, "KIFF_DEMO_TENANT_ID=" + tenantID,
+		"KIFF_GATEWAY_VERIFY_KEYS=" + gatewayCallKey.Public().String(), "KIFF_PERMIT_SIGNING_KEY=e2e-1:" + seed(), "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_LOG_FORMAT=text"}, "http://"+apiAddr+"/healthz", "-addr", apiAddr)
+	gwKeys := "e2e:" + base64.StdEncoding.EncodeToString(func() []byte { b := make([]byte, 32); _, _ = rand.Read(b); return b }())
+	start(t, gwBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_GATEWAY_SIGNING_KEY=" + gatewayCallSeed, "KIFF_GATEWAY_CREDENTIAL_KEYS=" + gwKeys, "KIFF_API_URL=http://" + apiAddr,
+		"KIFF_GATEWAY_ALLOW_PRIVATE_TOOLS=true", "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_SIGN_PINS=" + tenantID, "KIFF_LOG_FORMAT=text"}, "http://"+gwAddr+"/healthz", "-addr", gwAddr)
+	api, gw := "http://"+apiAddr, "http://"+gwAddr
+
+	key := func(body map[string]any) string {
+		code, out := call(t, http.MethodPost, api+"/v1/keys", owner, body)
+		if code != http.StatusCreated && code != http.StatusOK {
+			t.Fatalf("mint key %v: %d %v", body, code, out)
+		}
+		return out["plaintext"].(string)
+	}
+	ownerKey := key(map[string]any{"label": "owner", "roles": []string{"admin"}})
+	connector := key(map[string]any{"label": "relay", "roles": []string{"connector"}})
+	agentKey := key(map[string]any{"label": "agent", "agent_id": "agt_cr", "roles": []string{"gateway_agent"}})
+
+	// The same tool, whose every answer says the connection refused it: once sealed (the owner's own route), once on
+	// the customer's relay.
+	if code, out := call(t, http.MethodPost, gw+"/v1/connections", ownerKey, map[string]any{"name": "refuses_direct", "url": "http://" + direct + "/",
+		"tool": "connection_refuses", "read_only": true}); code != http.StatusCreated {
+		t.Fatalf("connect the sealed tool: %d %v", code, out)
+	}
+	// planque's tool for this account (<planque>/mcp/<account>/<grant>), and the same server's answer in relay mode at
+	// an address that names no grant: relay mode alone isn't planque's.
+	grantURL := relayURL + "/mcp/" + tenantID + "/grt_e2e"
+	for name, url := range map[string]string{"refuses_relay": grantURL, "refuses_other": relayURL} {
+		if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, map[string]any{"name": name, "url": url, "tool": "connection_refuses",
+			"read_only": true, "mode": "relay", "audience": url, "idempotency_argument": "idempotency_key", "app": "e2e"}); code != http.StatusCreated {
+			t.Fatalf("connect %s: %d %v", name, code, out)
+		}
+	}
+	opens := []map[string]any{{"class": "irreversible"}}
+	card := map[string]any{"id": "card-cr", "subject": "agt_cr", "domain": "gateway",
+		"grants":     []map[string]any{{"action": "refuses_direct", "opens": opens}, {"action": "refuses_relay", "opens": opens}, {"action": "refuses_other", "opens": opens}},
+		"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
+	if code, out := call(t, http.MethodPost, api+"/v1/me/mandates", owner, card); code != http.StatusCreated && code != http.StatusOK {
+		t.Fatalf("issue the Card: %d %v", code, out)
+	}
+
+	send := func(name string, args map[string]any) map[string]any {
+		t.Helper()
+		code, out := call(t, http.MethodPost, gw+"/mcp", agentKey, map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+			"params": map[string]any{"name": name, "arguments": args}})
+		res, _ := out["result"].(map[string]any)
+		if code != http.StatusOK || res == nil {
+			t.Fatalf("%s: %d %v", name, code, out)
+		}
+		return res
+	}
+	// An unreviewed tool's call is held for its owner, who approves it once; the same operation is then sent.
+	callTool := func(name string, args map[string]any) map[string]any {
+		t.Helper()
+		if meta, _ := send(name, args)["_meta"].(map[string]any); fmt.Sprint(meta["dev.kiff/call"].(map[string]any)["state"]) != "held" {
+			t.Fatalf("%s, before its owner's approval: %v", name, meta)
+		}
+		req, _ := http.NewRequest(http.MethodGet, api+"/v1/me/card-exceptions?status=held", nil)
+		req.Header.Set("Authorization", "Bearer "+owner)
+		r, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var page struct {
+			Exceptions []struct {
+				ID     string `json:"id"`
+				Action string `json:"action"`
+			} `json:"exceptions"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&page)
+		r.Body.Close()
+		if len(page.Exceptions) != 1 || page.Exceptions[0].Action != name {
+			t.Fatalf("%s's hold: %+v", name, page.Exceptions)
+		}
+		if code, out := call(t, http.MethodPost, api+"/v1/me/card-exceptions/"+page.Exceptions[0].ID+"/approve-once", owner, map[string]any{}); code != http.StatusOK {
+			t.Fatalf("approve %s: %d %v", name, code, out)
+		}
+		res := send(name, args)
+		if isErr, _ := res["isError"].(bool); !isErr {
+			t.Fatalf("%s wasn't an error: %v", name, res)
+		}
+		meta, _ := res["_meta"].(map[string]any)
+		state, _ := meta["dev.kiff/call"].(map[string]any)
+		if state["state"] != "forwarded" || state["sent"] != "yes" {
+			t.Fatalf("%s didn't reach its tool: %v", name, res)
+		}
+		return state
+	}
+	if state := callTool("refuses_relay", map[string]any{"order": "o-1", "idempotency_key": "op-cr-1"}); state["connection_refusal"] != "waits_for_approval" {
+		t.Fatalf("the relay's call: %v", state)
+	}
+	if state := callTool("refuses_direct", map[string]any{"order": "o-2"}); state["connection_refusal"] != nil {
+		t.Fatalf("the sealed call named the vendor's words as the connection's: %v", state)
+	}
+	if state := callTool("refuses_other", map[string]any{"order": "o-3", "idempotency_key": "op-cr-3"}); state["connection_refusal"] != nil {
+		t.Fatalf("a relay-mode call off planque's grant named its words as the connection's: %v", state)
+	}
+	// Both relayed calls went through the permit gate: a permit minted for each, for its own audience.
+	rows, err := pool.Query(ctx, `SELECT audience FROM cloud_meta.permit_bindings WHERE tenant_id = $1 AND tool = 'connection_refuses' AND permit_jti IS NOT NULL ORDER BY created_at`, tenantID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var audiences []string
+	for rows.Next() {
+		var a string
+		if err := rows.Scan(&a); err != nil {
+			t.Fatal(err)
+		}
+		audiences = append(audiences, a)
+	}
+	rows.Close()
+	if len(audiences) != 2 || audiences[0] != grantURL || audiences[1] != relayURL {
+		t.Fatalf("the relayed calls' permits: %v", audiences)
+	}
+}

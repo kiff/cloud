@@ -172,12 +172,17 @@ func TestWithCallKeepsTheToolsValues(t *testing.T) {
 
 // A refusal the connection raised before sending carries its code
 // (planque's structuredContent); a vendor's own error, a success, a
-// claim that doesn't say sent false, or the same claim from a tool KIFF
-// reaches directly (the vendor's own server) carries none.
+// claim that doesn't say sent false, or the same claim from a tool that
+// isn't a planque connection's for this account carries none: a tool KIFF
+// reaches directly (the vendor's own server), or one in relay mode on a
+// server that isn't planque, or planque's for another account.
 func TestConnectionRefusal(t *testing.T) {
 	refused := func(structured string) json.RawMessage {
 		return json.RawMessage(`{"content":[{"type":"text","text":"Refused by planque: no."}],"isError":true,"structuredContent":` + structured + `}`)
 	}
+	relays := []string{"https://planque.example"}
+	onPlanque := func(url string) Tool { return Tool{Mode: ModeRelay, UpstreamURL: url, Audience: url} }
+	planque := onPlanque("https://planque.example/mcp/t1/grt_1")
 	for name, tc := range map[string]struct {
 		res  json.RawMessage
 		want string
@@ -193,14 +198,24 @@ func TestConnectionRefusal(t *testing.T) {
 		"vendor's error":  {json.RawMessage(`{"content":[{"type":"text","text":"card declined"}],"isError":true}`), ""},
 		"structured junk": {refused(`"halted"`), ""},
 	} {
-		if got := connectionRefusal(Tool{Mode: ModeRelay}, tc.res); got != tc.want {
+		if got := connectionRefusal(planque, relays, "t1", tc.res); got != tc.want {
 			t.Errorf("%s: %q, want %q", name, got, tc.want)
 		}
 	}
 	claim := refused(`{"refused_by":"connection","code":"halted","sent":false}`)
 	for _, mode := range []string{ModeSealed, ModeVerify, ""} {
-		if got := connectionRefusal(Tool{Mode: mode}, claim); got != "" {
+		if got := connectionRefusal(Tool{Mode: mode, UpstreamURL: planque.UpstreamURL, Audience: planque.Audience}, relays, "t1", claim); got != "" {
 			t.Errorf("mode %q: %q, want the vendor's claim ignored", mode, got)
+		}
+	}
+	for name, tool := range map[string]Tool{
+		"relay mode on another server":      onPlanque("https://mcp.vendor.example/mcp/t1/grt_1"),
+		"planque, another account's grant":  onPlanque("https://planque.example/mcp/t2/grt_1"),
+		"planque, an audience of its own":   {Mode: ModeRelay, UpstreamURL: planque.UpstreamURL, Audience: "https://planque.example"},
+		"planque, but no grant in its path": onPlanque("https://planque.example/mcp/t1"),
+	} {
+		if got := connectionRefusal(tool, relays, "t1", claim); got != "" {
+			t.Errorf("%s: %q, want the claim ignored", name, got)
 		}
 	}
 }

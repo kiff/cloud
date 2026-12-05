@@ -1535,8 +1535,9 @@ func TestCallOutcomeIsLogged(t *testing.T) {
 		var buf bytes.Buffer
 		r.gw.Logger = slog.New(slog.NewJSONHandler(&buf, nil))
 		relay := refundTool
-		relay.Mode, relay.Audience = gateway.ModeRelay, "https://relay.example.com"
-		r.gw.Catalog = catalog{relay}
+		relay.Mode, relay.UpstreamURL = gateway.ModeRelay, "https://planque.example/mcp/t1/grt_1"
+		relay.Audience = relay.UpstreamURL
+		r.gw.Catalog, r.gw.Relays = catalog{relay}, []string{"https://planque.example"}
 		r.gw.Credentials = creds{"t1/issue_refund": "relay-transport"}
 		r.tool.answer = json.RawMessage(`{"content":[{"type":"text","text":"Refused by planque: this connection is halted. Nothing was sent."}],"isError":true,` +
 			`"structuredContent":{"refused_by":"connection","code":"halted","sent":false}}`)

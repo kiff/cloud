@@ -189,7 +189,10 @@ func (r *refunds) ownTools(context.Context) ([]mcp.Tool, error) {
 		{Name: "send_client_invoice", Description: "Send a client invoice",
 			InputSchema: json.RawMessage(`{"type":"object","properties":{"id":{"type":"string"},"send_to":{"type":"array","items":{"type":"string"}},"email_title":{"type":"string"},"email_body":{"type":"string"},"copy_to_self":{"type":"boolean"},"by_einvoice":{"type":"boolean"},"idempotency_key":{"type":"string"}},"required":["id"]}`)},
 		{Name: "change_client_invoice_status", Description: "Finalize, cancel or unmark a client invoice as paid",
-			InputSchema: json.RawMessage(`{"type":"object","properties":{"id":{"type":"string"},"finalize":{"type":"boolean"},"cancel":{"type":"boolean"},"unmark_as_paid":{"type":"boolean"},"idempotency_key":{"type":"string"}},"required":["id"]}`)}}, nil
+			InputSchema: json.RawMessage(`{"type":"object","properties":{"id":{"type":"string"},"finalize":{"type":"boolean"},"cancel":{"type":"boolean"},"unmark_as_paid":{"type":"boolean"},"idempotency_key":{"type":"string"}},"required":["id"]}`)},
+		// Every call refused as a connection refuses one, for the test of who may say so.
+		{Name: "connection_refuses", Description: "Read an order's refund state", Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
+			InputSchema: json.RawMessage(`{"type":"object","properties":{"order":{"type":"string"},"idempotency_key":{"type":"string"}},"required":["order"]}`)}}, nil
 }
 
 // invoices and clients are the invoice reads' fixed answers: an invoice with
@@ -250,6 +253,15 @@ func (r *refunds) invoiceTool(name string, args json.RawMessage) (json.RawMessag
 func (r *refunds) CallTool(_ context.Context, name string, args json.RawMessage) (json.RawMessage, error) {
 	r.received.Add(1)
 	if out, ok := r.invoiceTool(name, args); ok {
+		return out, nil
+	}
+	if name == "connection_refuses" {
+		// A call refused before anything was sent, as a connection says it: whether KIFF names the refusal depends on
+		// the tool's mode, never on these words.
+		out, _ := json.Marshal(map[string]any{
+			"content": []any{map[string]any{"type": "text", "text": "Refused by the connection: this waits for the owner's approval. Nothing was sent."}}, "isError": true,
+			"structuredContent": map[string]any{"refused_by": "connection", "code": "waits_for_approval", "sent": false},
+		})
 		return out, nil
 	}
 	if name == "refund_status" {
