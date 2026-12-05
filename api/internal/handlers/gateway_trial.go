@@ -89,7 +89,11 @@ func (h *ProposalsHandler) gatewayTrial(w http.ResponseWriter, r *http.Request) 
 			return
 		}
 	}
-	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 1<<20))
+	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxDecideBody))
+	if tooLarge := new(http.MaxBytesError); errors.As(err, &tooLarge) {
+		writeJSON(w, http.StatusRequestEntityTooLarge, map[string]string{"error": "body_too_large"})
+		return
+	}
 	if err == nil && !h.gatewaySigned(r, gatewaysig.RouteTrial, raw) {
 		// Only the gateway asks a trial (gateway_signed.go).
 		writeJSON(w, http.StatusForbidden, map[string]any{"error": reasonGatewayUnsigned, "message": gatewayUnsignedMessage})
