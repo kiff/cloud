@@ -87,12 +87,16 @@ func (h *OpsHandler) restore(w http.ResponseWriter, r *http.Request) {
 			if via, _ := t.Metadata[tenant.MetadataKeyDeletedVia].(string); via == tenant.DeletedViaApp {
 				return errOpsAppDeletion
 			}
-			if intent, _ := t.Metadata["delete_intent"].(string); intent != "" {
+			if intent, _ := t.Metadata[tenant.MetadataKeyDeleteIntent].(string); intent != "" {
 				return errOpsAppDeletion
 			}
 			ends, _ := t.Metadata[tenant.MetadataKeyGraceWindowEnds].(string)
 			if at, err := time.Parse(time.RFC3339, ends); err != nil || !time.Now().Before(at) {
 				return errOpsGraceOver
+			}
+			// The sweep began erasing it at tafs cloud and planque: some of it may already be gone.
+			if erasing, _ := t.Metadata[tenant.MetadataKeyErasingAt].(string); erasing != "" {
+				return errOpsErasing
 			}
 			return nil
 		})
@@ -105,6 +109,8 @@ var (
 	errOpsAppDeletion = errors.New("deleted from the tafs app, which can't be undone: its chats and connections are already erased")
 	// errOpsGraceOver: past its grace window, or with none recorded.
 	errOpsGraceOver = errors.New("the grace window has ended; the deletion can't be undone")
+	// errOpsErasing: the sweep began erasing it at tafs cloud and planque.
+	errOpsErasing = errors.New("the account is being erased; the deletion can't be undone")
 )
 
 // setStatus is the shared suspend/unsuspend body: load, precondition,

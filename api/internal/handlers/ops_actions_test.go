@@ -188,7 +188,8 @@ func TestOps_MutationRoutesUnmountedWithoutControlPlane(t *testing.T) {
 
 // A pending deletion made from the dashboard comes back within its grace
 // window, audited. One the tafs app made never does (its chats and
-// connections are already erased), and nor does one past its window.
+// connections are already erased), nor does one past its window, nor one
+// the sweep began erasing.
 func TestOps_Restore_OnlyAWebDeletionWithinItsWindow(t *testing.T) {
 	t.Parallel()
 	future := time.Now().Add(24 * time.Hour).UTC().Format(time.RFC3339)
@@ -202,6 +203,8 @@ func TestOps_Restore_OnlyAWebDeletionWithinItsWindow(t *testing.T) {
 		{"from the app", map[string]string{tenant.MetadataKeyDeletedVia: tenant.DeletedViaApp, tenant.MetadataKeyGraceWindowEnds: future}, http.StatusConflict},
 		{"an app intent, before deleted_via", map[string]string{"delete_intent": "tafs.delete-account.v2", tenant.MetadataKeyGraceWindowEnds: future}, http.StatusConflict},
 		{"past its window", map[string]string{tenant.MetadataKeyDeletedVia: tenant.DeletedViaWeb, tenant.MetadataKeyGraceWindowEnds: past}, http.StatusConflict},
+		// The sweep began erasing it at tafs cloud and planque: never restored (design: account deletion, test 6).
+		{"being erased", map[string]string{tenant.MetadataKeyDeletedVia: tenant.DeletedViaWeb, tenant.MetadataKeyGraceWindowEnds: future, tenant.MetadataKeyErasingAt: past}, http.StatusConflict},
 	} {
 		mux, tenants, audit, _, id := opsControlFixture(t)
 		ctx := context.Background()
