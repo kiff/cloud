@@ -251,6 +251,9 @@ jobs:
       # K4's universal classes (the universal classes contract): the accounts on them, each "tenant@<RFC 3339 switch
       # time>" (unset or "-": none). Optional: unset changes nothing.
       KIFF_K4_UNIVERSAL: ${{ secrets.KIFF_K4_UNIVERSAL }}
+      # The control server's https origins that get the control transport (control_transport_secret, in KIFF's
+      # one secret) on its tools' verify-mode calls, comma-separated (unset or "-": none). Optional: unset changes nothing.
+      KIFF_CONTROL_TRANSPORT_ORIGINS: ${{ vars.KIFF_CONTROL_TRANSPORT_ORIGINS }}
       # Purchases (Thune): off unless KIFF_PURCHASES=on. KIFF_PURCHASES_TENANTS (a secret: it names accounts) names
       # the accounts they're on for, or "all" (live phase only); deploy.sh refuses purchases on without it, in either
       # phase. The issuing endpoints' secrets and the accounts' issuing accounts are fields of KIFF's one secret.
