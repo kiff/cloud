@@ -44,6 +44,16 @@ type SweepSummary struct {
 // A failed scrub is counted and the sweep goes on; it is tried again on the
 // next sweep, since the tenant is still deleted_pending.
 func SweepExpired(ctx context.Context, store Store, prov Deprovisioner, now time.Time, dryRun bool, audit func(SweepEntry)) (SweepSummary, error) {
+	return SweepExpiredAt(ctx, store, prov, nil, now, dryRun, audit)
+}
+
+// SweepExpiredAt is SweepExpired that, for an account deleted from the
+// dashboard (not the app), first erases it at each receiver (tafs cloud, then
+// planque), and scrubs KIFF only once every receiver has: KIFF goes last, so
+// the authority to ask the others lasts until the end. From the first try the
+// account is erasing (MetadataKeyErasingAt) and can no longer be restored. A
+// receiver that fails leaves it erasing, tried again on the next sweep.
+func SweepExpiredAt(ctx context.Context, store Store, prov Deprovisioner, receivers []DeletionReceiver, now time.Time, dryRun bool, audit func(SweepEntry)) (SweepSummary, error) {
 	pending, err := store.List(ctx, ListFilter{Status: StatusDeletedPending})
 	if err != nil {
 		return SweepSummary{}, fmt.Errorf("list deleted_pending tenants: %w", err)
@@ -73,7 +83,14 @@ func SweepExpired(ctx context.Context, store Store, prov Deprovisioner, now time
 		case dryRun:
 			e.Outcome = "dry-run"
 		default:
-			if err := prov.Deprovision(ctx, t.ID); err != nil {
+			var err error
+			if len(receivers) > 0 && !AppDeletion(t) {
+				err = eraseAtReceivers(ctx, store, t, receivers, now)
+			}
+			if err == nil {
+				err = prov.Deprovision(ctx, t.ID)
+			}
+			if err != nil {
 				e.Outcome = "error"
 				e.Error = err.Error()
 				summary.Failed++

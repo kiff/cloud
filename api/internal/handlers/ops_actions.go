@@ -76,7 +76,15 @@ func (h *OpsHandler) unsuspend(w http.ResponseWriter, r *http.Request) {
 // the app's "can't be undone". The keys stay revoked; the owner makes new
 // ones. Its hard delete never runs once it's active again.
 func (h *OpsHandler) restore(w http.ResponseWriter, r *http.Request) {
-	h.setStatus(w, r, tenant.StatusActive, operatoraudit.ActionRestore,
+	if h.restoreStatus(w, r) && h.deletionKick != nil {
+		h.deletionKick(r.PathValue("id"))
+	}
+}
+
+// restoreStatus is restore's status change: true once the account is
+// active again, so its resumes go out at once.
+func (h *OpsHandler) restoreStatus(w http.ResponseWriter, r *http.Request) bool {
+	return h.setStatus(w, r, tenant.StatusActive, operatoraudit.ActionRestore,
 		func(t tenant.Tenant) error {
 			if t.Status == tenant.StatusActive {
 				return errOpsNoop
@@ -87,12 +95,16 @@ func (h *OpsHandler) restore(w http.ResponseWriter, r *http.Request) {
 			if via, _ := t.Metadata[tenant.MetadataKeyDeletedVia].(string); via == tenant.DeletedViaApp {
 				return errOpsAppDeletion
 			}
-			if intent, _ := t.Metadata["delete_intent"].(string); intent != "" {
+			if intent, _ := t.Metadata[tenant.MetadataKeyDeleteIntent].(string); intent != "" {
 				return errOpsAppDeletion
 			}
 			ends, _ := t.Metadata[tenant.MetadataKeyGraceWindowEnds].(string)
 			if at, err := time.Parse(time.RFC3339, ends); err != nil || !time.Now().Before(at) {
 				return errOpsGraceOver
+			}
+			// The sweep began erasing it at tafs cloud and planque: some of it may already be gone.
+			if erasing, _ := t.Metadata[tenant.MetadataKeyErasingAt].(string); erasing != "" {
+				return errOpsErasing
 			}
 			return nil
 		})
@@ -105,13 +117,15 @@ var (
 	errOpsAppDeletion = errors.New("deleted from the tafs app, which can't be undone: its chats and connections are already erased")
 	// errOpsGraceOver: past its grace window, or with none recorded.
 	errOpsGraceOver = errors.New("the grace window has ended; the deletion can't be undone")
+	// errOpsErasing: the sweep began erasing it at tafs cloud and planque.
+	errOpsErasing = errors.New("the account is being erased; the deletion can't be undone")
 )
 
 // setStatus is the shared suspend/unsuspend body: load, precondition,
 // flip status, evict cache, audit. Audit is written only after the
 // status change succeeds, so the trail never claims an action that did
 // not happen.
-func (h *OpsHandler) setStatus(w http.ResponseWriter, r *http.Request, target tenant.Status, action string, precondition func(tenant.Tenant) error) {
+func (h *OpsHandler) setStatus(w http.ResponseWriter, r *http.Request, target tenant.Status, action string, precondition func(tenant.Tenant) error) (changed bool) {
 	ctx := r.Context()
 	id := r.PathValue("id")
 	op := auth.MustIdentity(ctx).Subject
@@ -166,6 +180,7 @@ func (h *OpsHandler) setStatus(w http.ResponseWriter, r *http.Request, target te
 		h.resetter.ResetTenant(t.ID)
 	}
 
+	changed = true
 	writeJSON(w, http.StatusOK, map[string]string{
 		"id":     t.ID,
 		"status": string(target),
@@ -176,6 +191,7 @@ func (h *OpsHandler) setStatus(w http.ResponseWriter, r *http.Request, target te
 	// off only after the 200 is written. The state change + audit have
 	// already committed; a notification failure never affects them.
 	h.notifyOwner(t.ID, action)
+	return changed
 }
 
 // notifyOwner sends the customer suspend/unsuspend email best-effort.

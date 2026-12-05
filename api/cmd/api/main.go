@@ -64,6 +64,7 @@ import (
 	"github.com/kiff/cloud/api/internal/callabout"
 	"github.com/kiff/cloud/api/internal/cardwarnings"
 	"github.com/kiff/cloud/api/internal/codesignin"
+	"github.com/kiff/cloud/api/internal/deletionsteps"
 	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/executors"
 	"github.com/kiff/cloud/api/internal/guard"
@@ -395,6 +396,14 @@ const (
 	envPermitIssuer        = "KIFF_PERMIT_ISSUER"   // default https://api.kiff.dev
 	envPermitLifetime      = "KIFF_PERMIT_LIFETIME" // default 60s, at most 300s
 
+	// An account deleted from the dashboard is halted, resumed on a restore,
+	// and erased after its grace window at tafs cloud and planque too
+	// (design/account-deletion.md). Each is the route its steps go to, the
+	// step's name appended: tafs cloud's https://cloud.tafs.kiff.dev/v1/kiff-deletion,
+	// planque's <base>/v1/accounts/{tenant}/kiff-deletion. Unset sends nothing.
+	envDeletionTafsURL    = "KIFF_DELETION_TAFS_URL"
+	envDeletionPlanqueURL = "KIFF_DELETION_PLANQUE_URL"
+
 	// The keys the gateway's calls are verified with, "kid:base64url(pub),…"
 	// (gatewaysig): the one it signs with, and during a rotation the next or
 	// the last. Unset refuses every call in the gateway's domain.
@@ -668,7 +677,8 @@ func run() error {
 	if err := startPrune(ctx, pool, logger); err != nil {
 		return err
 	}
-	startSweepExpired(ctx, pool, logger)
+	kicks := newDeletionKicks()
+	startSweepExpired(ctx, pool, deletionReceivers(permitIssuer, logger), kicks, logger)
 
 	// Agent records. Same pattern: Postgres when there is a
 	// pool, in memory otherwise.
@@ -1389,6 +1399,7 @@ func run() error {
 	broker := stream.NewBroker()
 
 	handler := newRouter(routerDeps{
+		deletionKicks:            kicks,
 		provider:                 provider,
 		apiKeyStore:              apiKeyStore,
 		agentDrafts:              agentDrafts,
@@ -1527,6 +1538,10 @@ func run() error {
 // this as a struct lets the integration test in main_test.go build
 // a router from fakes without dragging in the full run() signature.
 type routerDeps struct {
+	// deletionKicks asks for an account's deletion steps at once: a
+	// dashboard delete sends its halts, an ops restore its resumes, without
+	// waiting for the next tick.
+	deletionKicks  deletionKicks
 	attentionStore *attention.Store
 	provider       auth.Provider
 	apiKeyStore    auth.APIKeyStore
@@ -1712,6 +1727,11 @@ func newRouter(deps routerDeps) http.Handler {
 	// the execution-permits design: the permit verification keys, public by design.
 	if deps.permitIssuer != nil {
 		mux.Handle("GET "+permit.JWKSPath, deps.permitIssuer.JWKSHandler())
+		// A dashboard deletion's receivers read the account's state with KIFF's own step for it.
+		if deps.tenantStore != nil {
+			mux.Handle("GET "+handlers.DeletionStepsPath, handlers.DeletionSteps{Tenants: deps.tenantStore, Iss: deps.permitIssuer.Iss,
+				Keys: append([]permit.PublicKey{deps.permitIssuer.Key.Public()}, deps.permitIssuer.Others...)})
+		}
 	}
 
 	// Device-authorization surface (the CLI-auth design, `kiff auth login`). The
@@ -1999,7 +2019,8 @@ func newRouter(deps routerDeps) http.Handler {
 		// Self-serve data-subject-rights surface:
 		// GET /v1/me/export. apiKeyStore / receiptStore may be nil
 		// in a stripped smoke run; the bundle omits those sections.
-		accountHandler := handlers.NewAccountHandler(deps.tenantStore, deps.apiKeyStore, deps.receiptStore).WithStepUp(deps.stepUp).WithSessions(deps.devSessionStore)
+		accountHandler := handlers.NewAccountHandler(deps.tenantStore, deps.apiKeyStore, deps.receiptStore).WithStepUp(deps.stepUp).WithSessions(deps.devSessionStore).
+			WithDeletionKick(deps.deletionKicks.Kick)
 		// The Data Act's export: the account's Cards with their versions, and
 		// every decision in its Record.
 		if deps.mandateStore != nil {
@@ -2569,6 +2590,7 @@ func newRouter(deps routerDeps) http.Handler {
 		opsRuns = deps.meter
 	}
 	opsOpts = append(opsOpts, handlers.WithOpsAccounts(deps.apiKeyStore, opsRuns))
+	opsOpts = append(opsOpts, handlers.WithOpsDeletionKick(deps.deletionKicks.Kick))
 	// The kill switches: operators list and flip them (audited), and every
 	// signed-in caller reads them (GET /v1/switches).
 	if sw != nil && deps.operatorAudit != nil {
@@ -3799,10 +3821,11 @@ const sweepEvery = 24 * time.Hour
 // their exp (auth.PairingKeptAfterExpiry), and logs the devices dry run
 // (auth.DeviceCleanupDryRun): counts of unused and likely superseded devices,
 // ending none.
-func startSweepExpired(ctx context.Context, pool *pgxpool.Pool, logger *slog.Logger) {
+func startSweepExpired(ctx context.Context, pool *pgxpool.Pool, receivers []tenant.DeletionReceiver, kicks deletionKicks, logger *slog.Logger) {
 	if pool == nil {
 		return
 	}
+	startDeletionSteps(ctx, pool, receivers, kicks, logger)
 	store := tenant.NewPostgresStore(pool)
 	prov := tenant.NewProvisioner(pool, store)
 	devices := auth.NewPostgresDeviceStore(pool)
@@ -3821,7 +3844,7 @@ func startSweepExpired(ctx context.Context, pool *pgxpool.Pool, logger *slog.Log
 			}
 			wait = sweepEvery
 			onceAcross(ctx, pool, "kiff.sweep-expired", logger, func() {
-				sweepExpiredOnce(ctx, store, prov, time.Now().UTC(), logger)
+				sweepExpiredOnce(ctx, store, prov, receivers, time.Now().UTC(), logger)
 			})
 			// Unclaimed pairings, and pairing refusals, a day past their exp, on every account: nothing reads
 			// them then. A claimed one stays (auth.PairingKeptAfterExpiry).
@@ -4147,10 +4170,15 @@ func splitList(s string) []string {
 // scrubs or prunes runs once, not once per host. Another host holding it, or
 // the lock unreadable, skips this run; the job's next run tries again.
 func onceAcross(ctx context.Context, pool *pgxpool.Pool, name string, logger *slog.Logger, fn func()) {
+	tryOnceAcross(ctx, pool, name, logger, fn)
+}
+
+// tryOnceAcross is onceAcross, saying whether fn ran.
+func tryOnceAcross(ctx context.Context, pool *pgxpool.Pool, name string, logger *slog.Logger, fn func()) (ran bool) {
 	conn, err := pool.Acquire(ctx)
 	if err != nil {
 		logger.Warn("background job: no database connection", slog.String("job", name), slog.String("err", err.Error()))
-		return
+		return false
 	}
 	defer conn.Release()
 	var got bool
@@ -4170,11 +4198,12 @@ func onceAcross(ctx context.Context, pool *pgxpool.Pool, name string, logger *sl
 		}
 	}()
 	fn()
+	return true
 }
 
 // sweepExpiredOnce runs one sweep and logs what it did.
-func sweepExpiredOnce(ctx context.Context, store tenant.Store, prov tenant.Deprovisioner, now time.Time, logger *slog.Logger) tenant.SweepSummary {
-	got, err := tenant.SweepExpired(ctx, store, prov, now, false, func(e tenant.SweepEntry) {
+func sweepExpiredOnce(ctx context.Context, store tenant.Store, prov tenant.Deprovisioner, receivers []tenant.DeletionReceiver, now time.Time, logger *slog.Logger) tenant.SweepSummary {
+	got, err := tenant.SweepExpiredAt(ctx, store, prov, receivers, now, false, func(e tenant.SweepEntry) {
 		attrs := []any{slog.String("tenant", e.TenantID), slog.String("outcome", e.Outcome), slog.String("grace_window_ends", e.GraceWindowEnds)}
 		if e.Outcome == "scrubbed" {
 			if e.Error != "" {
@@ -4190,6 +4219,118 @@ func sweepExpiredOnce(ctx context.Context, store tenant.Store, prov tenant.Depro
 		logger.Error("sweep: failed", slog.String("err", err.Error()))
 	}
 	return got
+}
+
+// deletionStepsEvery is how often the steps a dashboard deletion owes tafs
+// cloud and planque are sent: a halt right after the delete, a resume right
+// after a restore, or at worst this long after.
+const deletionStepsEvery = 5 * time.Minute
+
+// deletionReceivers are the services a dashboard deletion's steps go to, in
+// the order the sweep erases them: tafs cloud, then planque. None without the
+// permit key, which signs each step.
+func deletionReceivers(issuer *permit.Issuer, logger *slog.Logger) []tenant.DeletionReceiver {
+	var out []tenant.DeletionReceiver
+	for _, r := range []struct{ name, env string }{{"tafs", envDeletionTafsURL}, {"planque", envDeletionPlanqueURL}} {
+		url := strings.TrimRight(strings.TrimSpace(os.Getenv(r.env)), "/")
+		if url == "" {
+			continue
+		}
+		if issuer == nil {
+			logger.Warn("deletion steps: off without the permit key", slog.String("receiver", r.name))
+			return nil
+		}
+		out = append(out, deletionsteps.Receiver{ReceiverName: r.name, URL: url, Key: &issuer.Key, Iss: issuer.Iss})
+	}
+	return out
+}
+
+// deletionKicks carries an account whose deletion steps are owed now: the
+// dashboard delete's halt, or the ops restore's resume, sent right after
+// either commits. A full channel drops the kick: the reconcile sends it.
+type deletionKicks chan string
+
+func newDeletionKicks() deletionKicks { return make(deletionKicks, 64) }
+
+// Kick asks for tenantID's steps now, without waiting.
+func (k deletionKicks) Kick(tenantID string) {
+	if k == nil {
+		return
+	}
+	select {
+	case k <- tenantID:
+	default:
+	}
+}
+
+// deletionKickWait is how long a kick waits for another host's reconcile to
+// let go of the lock before leaving the account to the next one.
+const deletionKickWait = 30 * time.Second
+
+// startDeletionSteps sends the halts and resumes the dashboard's deletions
+// and restores owe tafs cloud and planque (tenant.ReconcileDeletionSteps):
+// one account at once when the delete or the restore kicks it, and every
+// account each deletionStepsEvery as the retry, on one API at a time. Each
+// step sent is logged with its account and receiver; a failed one is sent
+// again at the next reconcile.
+func startDeletionSteps(ctx context.Context, pool *pgxpool.Pool, receivers []tenant.DeletionReceiver, kicks deletionKicks, logger *slog.Logger) {
+	if len(receivers) == 0 {
+		go func() { // nothing to send: drain, so a kick never waits
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-kicks:
+				}
+			}
+		}()
+		return
+	}
+	store := tenant.NewPostgresStore(pool)
+	note := func(id, receiver, step string, err error) {
+		attrs := []any{slog.String("tenant", id), slog.String("receiver", receiver), slog.String("step", step)}
+		if err != nil {
+			logger.Error("deletion steps: a step failed; it's sent again", append(attrs, slog.String("err", err.Error()))...)
+			return
+		}
+		logger.Info("deletion steps: sent", attrs...)
+	}
+	go func() {
+		t := time.NewTicker(deletionStepsEvery)
+		defer t.Stop()
+		all := func() {
+			onceAcross(ctx, pool, "kiff.deletion-steps", logger, func() {
+				if _, err := tenant.ReconcileDeletionSteps(ctx, store, receivers, time.Now().UTC(), note); err != nil {
+					logger.Error("deletion steps: failed", slog.String("err", err.Error()))
+				}
+			})
+		}
+		all()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-t.C:
+				all()
+			case id := <-kicks:
+				// Under the same lock as the reconcile, waiting briefly for another host's to end.
+				ran := false
+				for deadline := time.Now().Add(deletionKickWait); !ran && time.Now().Before(deadline) && ctx.Err() == nil; {
+					ran = tryOnceAcross(ctx, pool, "kiff.deletion-steps", logger, func() {
+						if _, err := tenant.ReconcileDeletionStepsFor(ctx, store, receivers, id, time.Now().UTC(), note); err != nil {
+							logger.Error("deletion steps: failed", slog.String("tenant", id), slog.String("err", err.Error()))
+						}
+					})
+					if !ran {
+						select {
+						case <-ctx.Done():
+						case <-time.After(time.Second):
+						}
+					}
+				}
+			}
+		}
+	}()
 }
 
 // startPrune prunes the accounts in envPruneTenants every hour, the first

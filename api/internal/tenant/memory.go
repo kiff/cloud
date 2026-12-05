@@ -92,6 +92,14 @@ func (s *MemoryStore) List(_ context.Context, filter ListFilter) ([]Tenant, erro
 		if filter.Status != "" && t.Status != filter.Status {
 			continue
 		}
+		if filter.ID != "" && t.ID != filter.ID {
+			continue
+		}
+		if filter.HasMetadata != "" {
+			if _, ok := t.Metadata[filter.HasMetadata]; !ok {
+				continue
+			}
+		}
 		out = append(out, t)
 	}
 	return out, nil
@@ -232,6 +240,24 @@ func (s *MemoryStore) NullRedactionSalt(_ context.Context, id string) error {
 		return ErrNotFound
 	}
 	t.RedactionSalt = nil
+	s.byID[id] = t
+	return nil
+}
+
+// StampErasing implements ErasingStamper.
+func (s *MemoryStore) StampErasing(_ context.Context, id string, at time.Time) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	t, ok := s.byID[id]
+	if !ok || t.Status != StatusDeletedPending {
+		return ErrStatusChanged
+	}
+	m := make(map[string]any, len(t.Metadata)+1)
+	for k, v := range t.Metadata {
+		m[k] = v
+	}
+	m[MetadataKeyErasingAt] = at.UTC().Format(time.RFC3339)
+	t.Metadata = m
 	s.byID[id] = t
 	return nil
 }

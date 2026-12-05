@@ -44,13 +44,15 @@ var ErrStatusChanged = errors.New("tenant status changed since it was read")
 
 // SetStatusFromQ is SetStatusQ guarded on the status the caller read:
 // it changes nothing, and answers ErrStatusChanged, when the tenant has
-// moved on since (a restore racing the hard-delete sweep, say).
+// moved on since (a restore racing the hard-delete sweep, say), or once the
+// sweep has begun erasing it (StampErasing: whichever commits first wins).
 func SetStatusFromQ(ctx context.Context, q Querier, id string, from, status Status, provisionedAt *time.Time) error {
 	const stmt = `
 		UPDATE ` + MetaSchema + `.tenants
 		SET status = $1,
 		    provisioned_at = COALESCE($2, provisioned_at)
 		WHERE id = $3 AND status = $4
+		  AND NOT (COALESCE(NULLIF(metadata, 'null'::jsonb), '{}'::jsonb) ? '` + MetadataKeyErasingAt + `')
 	`
 	tag, err := q.Exec(ctx, stmt, string(status), provisionedAt, id, string(from))
 	if err != nil {

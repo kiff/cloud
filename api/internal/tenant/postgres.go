@@ -127,9 +127,21 @@ func (s *PostgresStore) List(ctx context.Context, filter ListFilter) ([]Tenant, 
 		SELECT id, slug, display_name, status, created_at, provisioned_at, metadata, redaction_salt
 		FROM ` + MetaSchema + `.tenants
 	`
+	var where []string
 	if filter.Status != "" {
-		stmt += " WHERE status = $1"
 		args = append(args, string(filter.Status))
+		where = append(where, fmt.Sprintf("status = $%d", len(args)))
+	}
+	if filter.ID != "" {
+		args = append(args, filter.ID)
+		where = append(where, fmt.Sprintf("id = $%d", len(args)))
+	}
+	if filter.HasMetadata != "" {
+		args = append(args, filter.HasMetadata)
+		where = append(where, fmt.Sprintf("COALESCE(NULLIF(metadata, 'null'::jsonb), '{}'::jsonb) ? $%d", len(args)))
+	}
+	if len(where) > 0 {
+		stmt += " WHERE " + strings.Join(where, " AND ")
 	}
 	stmt += " ORDER BY created_at"
 
@@ -365,4 +377,23 @@ func isUniqueViolation(err error, constraint string) bool {
 		return namer.ConstraintName() == constraint
 	}
 	return constraint == "" || true
+}
+
+// StampErasing implements ErasingStamper: erasing_at is set only while the
+// account is still deleted_pending, in the one UPDATE, so it serializes with
+// the restore's (SetStatusFromQ refuses an account being erased).
+func (s *PostgresStore) StampErasing(ctx context.Context, id string, at time.Time) error {
+	const stmt = `
+		UPDATE ` + MetaSchema + `.tenants
+		SET metadata = jsonb_set(COALESCE(NULLIF(metadata, 'null'::jsonb), '{}'::jsonb), '{` + MetadataKeyErasingAt + `}', to_jsonb($1::text))
+		WHERE id = $2 AND status = $3
+	`
+	tag, err := s.pool.Exec(ctx, stmt, at.UTC().Format(time.RFC3339), id, string(StatusDeletedPending))
+	if err != nil {
+		return fmt.Errorf("stamp erasing_at: %w", err)
+	}
+	if tag.RowsAffected() == 0 {
+		return ErrStatusChanged
+	}
+	return nil
 }

@@ -188,7 +188,8 @@ func TestOps_MutationRoutesUnmountedWithoutControlPlane(t *testing.T) {
 
 // A pending deletion made from the dashboard comes back within its grace
 // window, audited. One the tafs app made never does (its chats and
-// connections are already erased), and nor does one past its window.
+// connections are already erased), nor does one past its window, nor one
+// the sweep began erasing.
 func TestOps_Restore_OnlyAWebDeletionWithinItsWindow(t *testing.T) {
 	t.Parallel()
 	future := time.Now().Add(24 * time.Hour).UTC().Format(time.RFC3339)
@@ -202,6 +203,8 @@ func TestOps_Restore_OnlyAWebDeletionWithinItsWindow(t *testing.T) {
 		{"from the app", map[string]string{tenant.MetadataKeyDeletedVia: tenant.DeletedViaApp, tenant.MetadataKeyGraceWindowEnds: future}, http.StatusConflict},
 		{"an app intent, before deleted_via", map[string]string{"delete_intent": "tafs.delete-account.v2", tenant.MetadataKeyGraceWindowEnds: future}, http.StatusConflict},
 		{"past its window", map[string]string{tenant.MetadataKeyDeletedVia: tenant.DeletedViaWeb, tenant.MetadataKeyGraceWindowEnds: past}, http.StatusConflict},
+		// The sweep began erasing it at tafs cloud and planque: never restored (design: account deletion, test 6).
+		{"being erased", map[string]string{tenant.MetadataKeyDeletedVia: tenant.DeletedViaWeb, tenant.MetadataKeyGraceWindowEnds: future, tenant.MetadataKeyErasingAt: past}, http.StatusConflict},
 	} {
 		mux, tenants, audit, _, id := opsControlFixture(t)
 		ctx := context.Background()
@@ -252,5 +255,47 @@ func TestOps_StatusChangeIsGuardedOnTheStatusRead(t *testing.T) {
 	}
 	if entries, _ := audit.List(ctx, id, 10); len(entries) != 0 {
 		t.Errorf("audit rows %d, want 0", len(entries))
+	}
+}
+
+// A restore that lands asks for its resumes at once; one refused, or a
+// suspend, asks for nothing.
+func TestOps_Restore_KicksItsResumes(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	future := time.Now().Add(24 * time.Hour).UTC().Format(time.RFC3339)
+	tenants := tenant.NewMemoryStore()
+	var kicked []string
+	h := NewOpsHandler([]string{opsSubject}, tenants, usage.NewMemoryStore(), receipt.NewMemoryStore(),
+		nil, nil, nil, WithOpsControlPlane(operatoraudit.NewMemoryStore(), &recordingResetter{}),
+		WithOpsDeletionKick(func(id string) { kicked = append(kicked, id) }))
+	mux := http.NewServeMux()
+	h.Register(mux)
+	deleted := func(via string) string {
+		id := tenant.NewID()
+		if err := tenants.Create(ctx, tenant.Tenant{ID: id, Slug: "s" + id, Status: tenant.StatusActive}); err != nil {
+			t.Fatal(err)
+		}
+		if err := tenants.SetStatus(ctx, id, tenant.StatusDeletedPending, nil); err != nil {
+			t.Fatal(err)
+		}
+		for k, v := range map[string]string{tenant.MetadataKeyDeletedVia: via, tenant.MetadataKeyGraceWindowEnds: future} {
+			if err := tenants.SetMetadata(ctx, id, k, v); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return id
+	}
+	web, app := deleted(tenant.DeletedViaWeb), deleted(tenant.DeletedViaApp)
+	if rec := doOpsPost(mux, "/v1/ops/tenants/"+app+"/restore", opsSubject, `{"reason":"owner asked by email"}`); rec.Code != http.StatusConflict || len(kicked) != 0 {
+		t.Fatalf("refused restore: %d, kicked %v", rec.Code, kicked)
+	}
+	if rec := doOpsPost(mux, "/v1/ops/tenants/"+web+"/restore", opsSubject, `{"reason":"owner asked by email"}`); rec.Code != http.StatusOK || len(kicked) != 1 || kicked[0] != web {
+		t.Fatalf("restore: %d %s, kicked %v", rec.Code, rec.Body.String(), kicked)
+	}
+	// Restored already: a no-op, no second kick.
+	doOpsPost(mux, "/v1/ops/tenants/"+web+"/restore", opsSubject, `{"reason":"owner asked by email"}`)
+	if rec := doOpsPost(mux, "/v1/ops/tenants/"+web+"/suspend", opsSubject, `{"reason":"abuse: runaway spend"}`); rec.Code != http.StatusOK || len(kicked) != 1 {
+		t.Fatalf("suspend: %d, kicked %v", rec.Code, kicked)
 	}
 }

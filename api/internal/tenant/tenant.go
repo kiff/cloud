@@ -296,6 +296,10 @@ type Store interface {
 // ListFilter constrains a List call. Empty fields are ignored.
 type ListFilter struct {
 	Status Status
+	// ID, when set, is the one account to list (none when it doesn't exist).
+	ID string
+	// HasMetadata, when set, lists only accounts whose metadata has this key.
+	HasMetadata string
 }
 
 // NewID generates a fresh tenant id (ULID, lowercased). Uses the
