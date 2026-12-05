@@ -46,7 +46,7 @@ templ dpaHeadIT() {
 		<h1>Accordo sul trattamento dei dati (DPA)</h1>
 		<p class="legal-meta">
 			<strong>Versione del modello:</strong> v0.1.
-			<strong>Ultimo aggiornamento:</strong> 28 novembre 2026.
+			<strong>Ultimo aggiornamento:</strong> 5 dicembre 2026.
 		</p>
 		<p class="legal-disclaimer">
 			Questo è un <em>modello</em> pubblicato, non un contratto
@@ -132,8 +132,7 @@ templ dpaSubjectMatterIT() {
 			questo DPA fino all'ultimo tra (a) la cessazione delle
 			Condizioni di servizio sottostanti e (b) l'eliminazione di
 			tutti i Dati di audit secondo il §16. Le disposizioni che
-			per loro natura sopravvivono alla cessazione (audit,
-			manleva, legge applicabile) sopravvivono.
+			per loro natura sopravvivono alla cessazione (audit, legge applicabile) sopravvivono.
 		</p>
 	</section>
 }
@@ -231,7 +230,7 @@ templ dpaInstructionsIT() {
 			Le istruzioni che escono da questo ambito richiedono un
 			accordo scritto. Se Kiff Agents OÜ ritiene che un'istruzione
 			sia contraria al GDPR o a un'altra legge applicabile sulla
-			protezione dei dati, ne informerà il Titolare.
+			protezione dei dati, ne informerà immediatamente il Titolare.
 		</p>
 	</section>
 }
@@ -464,7 +463,7 @@ templ dpaReturnDeletionIT() {
 			35 giorni dalla sua cancellazione; servono solo a
 			ripristinare un archivio dopo un guasto. I log dei
 			servizi, che possono nominare l'account, vengono
-			cancellati entro 30 giorni. Kiff Agents OÜ può conservare Dati personali
+			cancellati entro 30 giorni, e i log di accesso del server web, che contengono indirizzi IP, entro 90 giorni. Kiff Agents OÜ può conservare Dati personali
 			quando la conservazione è richiesta dal diritto dell'UE o di
 			uno Stato membro (per esempio, la legge estone sulla
 			contabilità, §12).
@@ -658,10 +657,16 @@ templ dpaAnnex3IT() {
 						<td>All'interno dell'UE; Data Privacy Framework UE–USA / SCC come soluzione di riserva</td>
 					</tr>
 					<tr>
-						<td>Apple Inc.</td>
-						<td>Solo per tafs: consegna gli avvisi di chiamata trattenuta ai dispositivi registrati (Apple Push Notification service). Un avviso non contiene dettagli della richiesta</td>
+						<td>Apple Distribution International Ltd. / Apple Inc.</td>
+						<td>Solo per tafs: notifiche push ai dispositivi registrati nell'app tafs (Apple Push Notification service): le chiamate trattenute, i messaggi di una porta e un'app che ha disconnesso un taf. Il token push del dispositivo e il testo dell'avviso: quale taf e, nell'avviso di una porta, il nome o l'indirizzo email di chi ha scritto. Nessun importo e nessun dettaglio della richiesta</td>
 						<td>Stati Uniti</td>
 						<td>SCC</td>
+					</tr>
+					<tr>
+						<td>Google LLC / Google Ireland Limited</td>
+						<td>L'app tafs su Android: le notifiche push ai dispositivi registrati per gli avvisi (Firebase Cloud Messaging) e gli acquisti tramite la fatturazione di Google Play. Il token push del dispositivo e il testo dell'avviso: quale taf e, nell'avviso di una porta, il nome o l'indirizzo email di chi ha scritto, senza importi né dettagli della richiesta; per un acquisto, cosa è stato comprato, l'id casuale dell'account, il token dell'acquisto e l'id dell'ordine</td>
+						<td>Stati Uniti</td>
+						<td>Data Privacy Framework UE–USA / SCC come soluzione di riserva</td>
 					</tr>
 					<tr>
 						<td>Resend, Inc.</td>
@@ -757,7 +762,7 @@ templ dpaAnnex4IT() {
 						<td>Dispositivi per gli avvisi</td>
 						<td>Il servizio di tafs (AWS, eu-west-1)</td>
 						<td>Il token push di ogni dispositivo registrato e la persona che l'ha registrato</td>
-						<td>Finché quella persona non esce, il dispositivo non viene rimosso, o Apple non segnala che il token non esiste più</td>
+						<td>Finché quella persona non esce, il dispositivo non viene rimosso, o Apple o Google non segnalano che il token non esiste più</td>
 					</tr>
 					<tr>
 						<td>Il token o la chiave di un collegamento in planque</td>
@@ -814,7 +819,7 @@ templ dpaAnnex4IT() {
 
 		<p class="legal-footnote">
 			<strong>Versione del documento:</strong> modello v0.1.<br/>
-			<strong>Ultimo aggiornamento:</strong> 28 novembre 2026.
+			<strong>Ultimo aggiornamento:</strong> 5 dicembre 2026.
 		</p>
 	</section>
 }

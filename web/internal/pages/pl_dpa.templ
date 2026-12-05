@@ -46,7 +46,7 @@ templ dpaHeadPL() {
 		<h1>Umowa powierzenia przetwarzania danych (DPA)</h1>
 		<p class="legal-meta">
 			<strong>Wersja wzoru:</strong> v0.1.
-			<strong>Ostatnia aktualizacja:</strong> 28 listopada 2026.
+			<strong>Ostatnia aktualizacja:</strong> 5 grudnia 2026.
 		</p>
 		<p class="legal-disclaimer">
 			To jest opublikowany <em>wzór</em>, a nie podpisana umowa.
@@ -133,8 +133,7 @@ templ dpaSubjectMatterPL() {
 			(a) rozwiązania Warunków korzystania z usługi, na których
 			się ona opiera, albo (b) usunięcia wszystkich Danych
 			Audytowych zgodnie z §16. Postanowienia, które ze swej
-			natury obowiązują po rozwiązaniu umowy (audyt, zwolnienie
-			z odpowiedzialności, prawo właściwe), pozostają w mocy.
+			natury obowiązują po rozwiązaniu umowy (audyt, prawo właściwe), pozostają w mocy.
 		</p>
 	</section>
 }
@@ -233,8 +232,7 @@ templ dpaInstructionsPL() {
 			Polecenia wykraczające poza ten zakres wymagają pisemnego
 			porozumienia. Jeśli Kiff Agents OÜ uzna, że polecenie jest
 			sprzeczne z RODO lub innymi mającymi zastosowanie
-			przepisami o ochronie danych, zawiadomi o tym
-			Administratora.
+			przepisami o ochronie danych, niezwłocznie zawiadomi o tym Administratora.
 		</p>
 	</section>
 }
@@ -472,7 +470,7 @@ templ dpaReturnDeletionPL() {
 			czasie, więc usunięty rekord znika z nich w ciągu 35 dni
 			od usunięcia; służą one wyłącznie do odtworzenia magazynu
 			po awarii. Logi usług, które mogą wskazywać konto, są
-			usuwane w ciągu 30 dni. Kiff Agents OÜ może zachować Dane Osobowe,
+			usuwane w ciągu 30 dni, a logi dostępu serwera WWW, zawierające adresy IP, w ciągu 90 dni. Kiff Agents OÜ może zachować Dane Osobowe,
 			gdy ich przechowywanie nakazuje prawo UE lub państwa
 			członkowskiego (na przykład estońska ustawa
 			o rachunkowości, §12).
@@ -666,10 +664,16 @@ templ dpaAnnex3PL() {
 						<td>W obrębie UE; Ramy ochrony danych UE–USA / SCC jako rozwiązanie zapasowe</td>
 					</tr>
 					<tr>
-						<td>Apple Inc.</td>
-						<td>Tylko tafs: dostarcza alerty o oczekujących wywołaniach na zarejestrowane urządzenia (Apple Push Notification service). Alert nie zawiera szczegółów prośby</td>
+						<td>Apple Distribution International Ltd. / Apple Inc.</td>
+						<td>Tylko tafs: powiadomienia push na urządzenia zarejestrowane w aplikacji tafs (Apple Push Notification service): oczekujące wywołania, wiadomości drzwi i aplikacja, która wylogowała tafa. Token push urządzenia i tekst alertu: który taf, a w alercie drzwi imię i nazwisko lub adres e-mail osoby, która napisała. Bez kwot i szczegółów prośby</td>
 						<td>Stany Zjednoczone</td>
 						<td>SCC</td>
+					</tr>
+					<tr>
+						<td>Google LLC / Google Ireland Limited</td>
+						<td>Aplikacja tafs na Androidzie: powiadomienia push na urządzenia zarejestrowane do alertów (Firebase Cloud Messaging) oraz zakupy przez rozliczenia Google Play. Token push urządzenia i tekst alertu: który taf, a w alercie drzwi imię i nazwisko lub adres e-mail osoby, która napisała, bez kwot i szczegółów prośby; przy zakupie: co kupiono, losowy identyfikator konta, token zakupu i identyfikator zamówienia</td>
+						<td>Stany Zjednoczone</td>
+						<td>Ramy ochrony danych UE–USA / SCC jako rozwiązanie zapasowe</td>
 					</tr>
 					<tr>
 						<td>Resend, Inc.</td>
@@ -766,7 +770,7 @@ templ dpaAnnex4PL() {
 						<td>Urządzenia do alertów</td>
 						<td>Własna usługa tafs (AWS, eu-west-1)</td>
 						<td>Token push każdego zarejestrowanego urządzenia i osoba, która je zarejestrowała</td>
-						<td>Dopóki ta osoba się nie wyloguje, urządzenie nie zostanie usunięte albo Apple nie zgłosi, że token przestał istnieć</td>
+						<td>Dopóki ta osoba się nie wyloguje, urządzenie nie zostanie usunięte albo Apple lub Google nie zgłosi, że token przestał istnieć</td>
 					</tr>
 					<tr>
 						<td>Token lub klucz połączenia w planque</td>
@@ -823,7 +827,7 @@ templ dpaAnnex4PL() {
 
 		<p class="legal-footnote">
 			<strong>Wersja dokumentu:</strong> wzór v0.1.<br/>
-			<strong>Ostatnia aktualizacja:</strong> 28 listopada 2026.
+			<strong>Ostatnia aktualizacja:</strong> 5 grudnia 2026.
 		</p>
 	</section>
 }

@@ -46,7 +46,7 @@ templ dpaHeadDE() {
 		<h1>Auftragsverarbeitungsvertrag</h1>
 		<p class="legal-meta">
 			<strong>Version der Vorlage:</strong> v0.1.
-			<strong>Zuletzt aktualisiert:</strong> 28. November 2026.
+			<strong>Zuletzt aktualisiert:</strong> 5. Dezember 2026.
 		</p>
 		<p class="legal-disclaimer">
 			Dies ist eine veröffentlichte <em>Vorlage</em>, kein
@@ -134,8 +134,7 @@ templ dpaSubjectMatterDE() {
 			(a) der Beendigung der zugrunde liegenden
 			Nutzungsbedingungen oder (b) der Löschung aller Audit-Daten
 			nach § 16. Bestimmungen, die ihrer Natur nach die
-			Beendigung überdauern (Audit, Freistellung, anwendbares
-			Recht), gelten weiter.
+			Beendigung überdauern (Audit, anwendbares Recht), gelten weiter.
 		</p>
 	</section>
 }
@@ -237,8 +236,7 @@ templ dpaInstructionsDE() {
 			Weisungen außerhalb dieses Rahmens brauchen eine
 			schriftliche Vereinbarung. Hält Kiff Agents OÜ eine Weisung
 			für einen Verstoß gegen die DSGVO oder ein anderes
-			geltendes Datenschutzgesetz, teilt sie das dem
-			Verantwortlichen mit.
+			geltendes Datenschutzgesetz, teilt sie das dem Verantwortlichen unverzüglich mit.
 		</p>
 	</section>
 }
@@ -482,7 +480,7 @@ templ dpaReturnDeletionDE() {
 			Löschung aus ihnen verschwunden. Sie dienen nur dazu,
 			einen Speicher nach einem Ausfall wiederherzustellen.
 			Dienstlogs, die das Konto nennen können, werden innerhalb
-			von 30 Tagen gelöscht. Kiff Agents OÜ kann personenbezogene
+			von 30 Tagen gelöscht, die Zugriffslogs des Webservers, die IP-Adressen enthalten, innerhalb von 90 Tagen. Kiff Agents OÜ kann personenbezogene
 			Daten aufbewahren, wo das Recht der EU oder eines
 			Mitgliedstaats die Speicherung verlangt (zum Beispiel § 12
 			des estnischen Rechnungslegungsgesetzes).
@@ -676,10 +674,16 @@ templ dpaAnnex3DE() {
 						<td>Innerhalb der EU; EU-US-Datenschutzrahmen / ersatzweise SCC</td>
 					</tr>
 					<tr>
-						<td>Apple Inc.</td>
-						<td>Nur tafs: stellt Benachrichtigungen über zurückgehaltene Aufrufe an registrierte Geräte zu (Apple Push Notification service). Eine Benachrichtigung enthält keine Details der Anfrage</td>
+						<td>Apple Distribution International Ltd. / Apple Inc.</td>
+						<td>Nur tafs: Push-Benachrichtigungen an Geräte, die in der tafs-App registriert sind (Apple Push Notification service): zurückgehaltene Aufrufe, die Nachrichten einer Tür und eine App, die einen taf abgemeldet hat. Das Push-Token des Geräts und der Text der Benachrichtigung: welcher taf, und bei der Benachrichtigung einer Tür der Name oder die E-Mail-Adresse der Person, die geschrieben hat. Keine Beträge und keine Details der Anfrage</td>
 						<td>Vereinigte Staaten</td>
 						<td>SCC</td>
+					</tr>
+					<tr>
+						<td>Google LLC / Google Ireland Limited</td>
+						<td>Die tafs-App auf Android: Push-Benachrichtigungen an Geräte, die für Benachrichtigungen registriert sind (Firebase Cloud Messaging), und Käufe über die Abrechnung von Google Play. Das Push-Token des Geräts und der Text der Benachrichtigung: welcher taf, und bei der Benachrichtigung einer Tür der Name oder die E-Mail-Adresse der Person, die geschrieben hat, ohne Beträge und ohne Details der Anfrage; bei einem Kauf: was gekauft wurde, die zufällige ID des Kontos, das Token des Kaufs und die Bestell-ID</td>
+						<td>Vereinigte Staaten</td>
+						<td>EU-US-Datenschutzrahmen / ersatzweise SCC</td>
 					</tr>
 					<tr>
 						<td>Resend, Inc.</td>
@@ -776,7 +780,7 @@ templ dpaAnnex4DE() {
 						<td>Geräte für Benachrichtigungen</td>
 						<td>Der eigene Dienst von tafs (AWS, eu-west-1)</td>
 						<td>Das Push-Token jedes registrierten Geräts und die Person, die es registriert hat</td>
-						<td>Bis sich diese Person abmeldet, das Gerät entfernt wird oder Apple meldet, dass es das Token nicht mehr gibt</td>
+						<td>Bis sich diese Person abmeldet, das Gerät entfernt wird oder Apple oder Google meldet, dass es das Token nicht mehr gibt</td>
 					</tr>
 					<tr>
 						<td>Das Token oder der Schlüssel einer Verbindung in planque</td>
@@ -833,7 +837,7 @@ templ dpaAnnex4DE() {
 
 		<p class="legal-footnote">
 			<strong>Dokumentversion:</strong> v0.1 Vorlage.<br/>
-			<strong>Zuletzt aktualisiert:</strong> 28. November 2026.
+			<strong>Zuletzt aktualisiert:</strong> 5. Dezember 2026.
 		</p>
 	</section>
 }

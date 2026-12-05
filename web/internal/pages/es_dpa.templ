@@ -46,7 +46,7 @@ templ dpaHeadES() {
 		<h1>Acuerdo de tratamiento de datos (DPA)</h1>
 		<p class="legal-meta">
 			<strong>Versión de la plantilla:</strong> v0.1.
-			<strong>Última actualización:</strong> 28 de noviembre de 2026.
+			<strong>Última actualización:</strong> 5 de diciembre de 2026.
 		</p>
 		<p class="legal-disclaimer">
 			Esta es una <em>plantilla</em> publicada, no un contrato
@@ -133,8 +133,7 @@ templ dpaSubjectMatterES() {
 			terminación de las Condiciones del servicio subyacentes, o
 			(b) el borrado de todos los Datos de Auditoría conforme al
 			§16. Las disposiciones que por su naturaleza siguen
-			vigentes tras la terminación (auditoría, indemnización, ley
-			aplicable) siguen vigentes.
+			vigentes tras la terminación (auditoría, ley aplicable) siguen vigentes.
 		</p>
 	</section>
 }
@@ -234,7 +233,7 @@ templ dpaInstructionsES() {
 			Las instrucciones que quedan fuera de ese alcance requieren
 			un acuerdo por escrito. Si Kiff Agents OÜ considera que una
 			instrucción es contraria al RGPD o a otra ley de protección
-			de datos aplicable, se lo notificará al Responsable.
+			de datos aplicable, informará inmediatamente al Responsable.
 		</p>
 	</section>
 }
@@ -471,7 +470,7 @@ templ dpaReturnDeletionES() {
 			borrado desaparece de ellas en un plazo de 35 días desde
 			su borrado; solo se usan para restaurar un almacén tras un
 			fallo. Los logs del servicio, que pueden nombrar la
-			cuenta, se borran en un plazo de 30 días. Kiff Agents OÜ puede conservar
+			cuenta, se borran en un plazo de 30 días, y los logs de acceso del servidor web, que incluyen direcciones IP, en un plazo de 90 días. Kiff Agents OÜ puede conservar
 			Datos Personales cuando el Derecho de la UE o de un Estado
 			miembro exija conservarlos (por ejemplo, la Ley de
 			Contabilidad de Estonia, §12).
@@ -666,10 +665,16 @@ templ dpaAnnex3ES() {
 						<td>Dentro de la UE; Marco de Privacidad de Datos UE-EE. UU. / CCT como alternativa</td>
 					</tr>
 					<tr>
-						<td>Apple Inc.</td>
-						<td>Solo tafs: entrega las alertas de llamadas retenidas a los dispositivos registrados (Apple Push Notification service). Una alerta no lleva detalles de la solicitud</td>
+						<td>Apple Distribution International Ltd. / Apple Inc.</td>
+						<td>Solo tafs: notificaciones push a los dispositivos registrados en la app de tafs (Apple Push Notification service): las llamadas retenidas, los mensajes de una puerta y una app que cerró la sesión de un taf. El token push del dispositivo y el texto de la alerta: qué taf y, en la alerta de una puerta, el nombre o la dirección de correo de quien escribió. Sin importes ni detalles de la solicitud</td>
 						<td>Estados Unidos</td>
 						<td>CCT</td>
+					</tr>
+					<tr>
+						<td>Google LLC / Google Ireland Limited</td>
+						<td>La app de tafs en Android: notificaciones push a los dispositivos registrados para recibir alertas (Firebase Cloud Messaging) y compras a través de la facturación de Google Play. El token push del dispositivo y el texto de la alerta: qué taf y, en la alerta de una puerta, el nombre o la dirección de correo de quien escribió, sin importes ni detalles de la solicitud; para una compra, qué se compró, el identificador aleatorio de la cuenta, el token de la compra y el identificador del pedido</td>
+						<td>Estados Unidos</td>
+						<td>Marco de Privacidad de Datos UE-EE. UU. / CCT como alternativa</td>
 					</tr>
 					<tr>
 						<td>Resend, Inc.</td>
@@ -766,7 +771,7 @@ templ dpaAnnex4ES() {
 						<td>Los dispositivos para las alertas</td>
 						<td>El servicio propio de tafs (AWS, eu-west-1)</td>
 						<td>El token push de cada dispositivo registrado y la persona que lo registró</td>
-						<td>Hasta que esa persona cierra sesión, se quita el dispositivo o Apple informa de que el token ya no existe</td>
+						<td>Hasta que esa persona cierra sesión, se quita el dispositivo o Apple o Google informan de que el token ya no existe</td>
 					</tr>
 					<tr>
 						<td>El token o la clave de una conexión en planque</td>
@@ -823,7 +828,7 @@ templ dpaAnnex4ES() {
 
 		<p class="legal-footnote">
 			<strong>Versión del documento:</strong> plantilla v0.1.<br/>
-			<strong>Última actualización:</strong> 28 de noviembre de 2026.
+			<strong>Última actualización:</strong> 5 de diciembre de 2026.
 		</p>
 	</section>
 }

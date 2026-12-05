@@ -86,7 +86,7 @@ templ dpaHead() {
 		<h1>Data Processing Agreement</h1>
 		<p class="legal-meta">
 			<strong>Template version:</strong> v0.1.
-			<strong>Last updated:</strong> 28 November 2026.
+			<strong>Last updated:</strong> 5 December 2026.
 		</p>
 		<p class="legal-disclaimer">
 			This is a published <em>template</em>, not a signed
@@ -170,8 +170,7 @@ templ dpaSubjectMatter() {
 			this DPA until the later of (a) termination of the
 			underlying Terms of Service, or (b) deletion of all
 			Audit Data per §16. Provisions that by their nature
-			survive termination (audit, indemnification, governing
-			law) survive.
+			survive termination (audit, governing law) survive.
 		</p>
 	</section>
 }
@@ -267,7 +266,7 @@ templ dpaInstructions() {
 			Instructions outside that scope require written
 			agreement. If Kiff Agents OÜ considers an instruction
 			contrary to the GDPR or another applicable
-			data-protection law, it will notify the Controller.
+			data-protection law, it will immediately inform the Controller.
 		</p>
 	</section>
 }
@@ -495,7 +494,7 @@ templ dpaReturnDeletion() {
 			for 35 days, so a deleted record is gone from them within
 			35 days of its deletion; they are used only to restore a
 			store after a failure. Service logs, which can name the
-			account, are deleted within 30 days. Kiff Agents OÜ may
+			account, are deleted within 30 days, and the web server's access logs, which include IP addresses, within 90 days. Kiff Agents OÜ may
 			retain Personal Data where storage is required by EU or
 			member-state law (for example, Estonian Accounting Act
 			§12).
@@ -687,10 +686,16 @@ templ dpaAnnex3() {
 						<td>Within the EU; EU–US Data Privacy Framework / SCCs as fallback</td>
 					</tr>
 					<tr>
-						<td>Apple Inc.</td>
-						<td>tafs only: delivers held-call alerts to registered devices (Apple Push Notification service). An alert carries no request details</td>
+						<td>Apple Distribution International Ltd. / Apple Inc.</td>
+						<td>tafs only: push notifications to devices registered in the tafs app (Apple Push Notification service): held calls, a door's messages, and a tool that signed a taf out. The device's push token and the alert's text: which taf, and in a door's alert the name or email address of who wrote in. No amounts or request details</td>
 						<td>United States</td>
 						<td>SCCs</td>
+					</tr>
+					<tr>
+						<td>Google LLC / Google Ireland Limited</td>
+						<td>The tafs app on Android: push notifications to devices registered for alerts (Firebase Cloud Messaging), and purchases through Google Play's billing. The device's push token and the alert's text: which taf, and in a door's alert the name or email address of who wrote in, with no amounts or request details; for a purchase, what was bought, the account's random id, the purchase's token and order id</td>
+						<td>United States</td>
+						<td>EU–US Data Privacy Framework / SCCs as fallback</td>
 					</tr>
 					<tr>
 						<td>Resend, Inc.</td>
@@ -786,7 +791,7 @@ templ dpaAnnex4() {
 						<td>Devices for alerts</td>
 						<td>tafs's own service (AWS, eu-west-1)</td>
 						<td>Each registered device's push token and the person who registered it</td>
-						<td>Until that person signs out, the device is removed, or Apple reports the token gone</td>
+						<td>Until that person signs out, the device is removed, or Apple or Google reports the token gone</td>
 					</tr>
 					<tr>
 						<td>A connection's token or key in planque</td>
@@ -842,7 +847,7 @@ templ dpaAnnex4() {
 
 		<p class="legal-footnote">
 			<strong>Document version:</strong> v0.1 template.<br/>
-			<strong>Last updated:</strong> 28 November 2026.
+			<strong>Last updated:</strong> 5 December 2026.
 		</p>
 	</section>
 }
