@@ -43,8 +43,12 @@ type callClass struct {
 }
 
 // takeClass takes the class parameters out of a gateway call's parameters,
-// leaving the caller's map as it was, and says the call's class.
-func takeClass(spec domain.Spec, prop kiffproposal.ActionProposal) (callClass, kiffproposal.ActionProposal) {
+// leaving the caller's map as it was, and says the call's class: only in
+// the gateway's domain, and only for a call whose body KIFF verified as the
+// gateway's own (withGatewaySigned). Anywhere else they're taken out and
+// read as nothing, so a call is never counted as reviewed on a path that
+// skipped the gateway's signature.
+func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionProposal) (callClass, kiffproposal.ActionProposal) {
 	c, okClass := prop.Parameters[GatewayClassParam]
 	a, okArgs := prop.Parameters[GatewayClassArgsParam]
 	by, okBy := prop.Parameters[GatewayClassByParam]
@@ -59,7 +63,7 @@ func takeClass(spec domain.Spec, prop kiffproposal.ActionProposal) (callClass, k
 		}
 	}
 	prop.Parameters = params
-	if spec.Domain != gatewayDomain {
+	if spec.Domain != gatewayDomain || !gatewaySignedFrom(ctx) {
 		return callClass{}, prop
 	}
 	out := callClass{}

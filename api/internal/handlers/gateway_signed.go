@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"context"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -38,6 +39,22 @@ func (h *ProposalsHandler) gatewaySigned(r *http.Request, route string, body []b
 		h.logger.WarnContext(r.Context(), "proposals: a gateway call's signature isn't valid", slog.String("route", route))
 	}
 	return err == nil
+}
+
+// gatewaySignedKey marks a request whose body KIFF verified as the
+// gateway's own (gatewaySigned), on the route it was checked for.
+type gatewaySignedKey struct{}
+
+// withGatewaySigned marks ctx as carrying a call the gateway signed: only
+// then are the facts it adds about the call read (takeClass).
+func withGatewaySigned(ctx context.Context) context.Context {
+	return context.WithValue(ctx, gatewaySignedKey{}, true)
+}
+
+// gatewaySignedFrom says whether ctx carries a call the gateway signed.
+func gatewaySignedFrom(ctx context.Context) bool {
+	signed, _ := ctx.Value(gatewaySignedKey{}).(bool)
+	return signed
 }
 
 // maxDecideBody is the largest body decide and trial read. The gateway takes
