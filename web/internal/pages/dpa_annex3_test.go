@@ -28,7 +28,8 @@ func subprocessorCells(t *testing.T, file, id string) (string, string) {
 // both (runtime/src/cloud/apns.ts and fcm.ts), and both drop a token their service reports gone,
 // as Annex 4 says. Google Play's billing stays out of the table, with a note: under Google Play's
 // Developer Distribution Agreement Google is the merchant of record for those purchases, under
-// Google's Controller-Controller Data Protection Terms, so it isn't a Sub-processor.
+// Google's Controller-Controller Data Protection Terms, so it isn't a Sub-processor. /subprocessors
+// says the same: its Google row is push only, and Play billing is under "Who is not on the list".
 func TestDPAAnnex3PushRowsMatchSubprocessors(t *testing.T) {
 	files, err := filepath.Glob("*dpa.templ")
 	if err != nil {
@@ -57,19 +58,32 @@ func TestDPAAnnex3PushRowsMatchSubprocessors(t *testing.T) {
 		if _, rest, _ := strings.Cut(applePurpose, ": "); !strings.Contains(s, rest) {
 			t.Errorf("%s: Apple's row lacks the alerts %s lists: %q", f, sub, rest)
 		}
-		_, googleData := subprocessorCells(t, sub, "google")
-		push, purchase, _ := strings.Cut(googleData, ";")
+		googlePurpose, push := subprocessorCells(t, sub, "google")
 		google := regexp.MustCompile(`<td>Google LLC / Google Ireland Limited</td>\s*<td>([^<]*)</td>`).FindStringSubmatch(s)
 		if google == nil {
 			t.Fatalf("%s: no Google row", f)
 		}
-		for _, want := range []string{"Firebase Cloud Messaging", strings.TrimSpace(push)} {
+		for _, want := range []string{"Firebase Cloud Messaging", push} {
 			if !strings.Contains(google[1], want) {
 				t.Errorf("%s: Google's row lacks %q", f, want)
 			}
 		}
-		if strings.Contains(google[1], strings.TrimSpace(purchase)) {
-			t.Errorf("%s: Google's row still lists Play purchases as sub-processing", f)
+		// Play billing isn't a Sub-processor on either page: /subprocessors' Google row is push
+		// only, and its "Who is not on the list" names Play billing with the same reason.
+		for _, row := range []string{google[1], googlePurpose, push} {
+			if strings.Contains(row, "Google Play") || strings.Contains(row, ";") {
+				t.Errorf("%s: a Google row still lists Play purchases as sub-processing: %q", f, row)
+			}
+		}
+		subBytes, err := os.ReadFile(sub)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, notListed, _ := strings.Cut(string(subBytes), `id="not-listed"`)
+		for _, want := range []string{"Google Play", "Developer Distribution Agreement", "Controller-Controller Data Protection Terms"} {
+			if !strings.Contains(notListed, want) {
+				t.Errorf("%s: \"Who is not on the list\" lacks %q (Play billing)", sub, want)
+			}
 		}
 		if !strings.Contains(s, appleData) {
 			t.Errorf("%s: Annex 3 lacks what %s says Apple gets: %q", f, sub, appleData)
