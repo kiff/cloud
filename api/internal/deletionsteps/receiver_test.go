@@ -50,3 +50,24 @@ func TestReceiverStep(t *testing.T) {
 		t.Fatal("a 503 counted as done")
 	}
 }
+
+// An account id is one path segment, escaped: it can never reach another
+// route of the receiver's, nor another account's.
+func TestReceiverStepEscapesTheAccount(t *testing.T) {
+	now := time.Date(2026, 12, 5, 15, 0, 0, 0, time.UTC)
+	_, priv, _ := ed25519.GenerateKey(rand.Reader)
+	key := permit.Key{ID: "k1", Priv: priv}
+	var raw string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		raw = r.URL.EscapedPath()
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer srv.Close()
+	r := deletionsteps.Receiver{ReceiverName: "planque", URL: srv.URL + "/v1/accounts/{tenant}/kiff-deletion", Key: &key, Iss: "https://api.kiff.dev", Now: func() time.Time { return now }}
+	if err := r.Step(context.Background(), "ten_1/../ten_2", permit.StepHalt); err != nil {
+		t.Fatal(err)
+	}
+	if raw != "/v1/accounts/ten_1%2F..%2Ften_2/kiff-deletion/halt" {
+		t.Fatalf("path %s", raw)
+	}
+}

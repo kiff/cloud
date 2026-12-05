@@ -41,6 +41,16 @@ type AccountHandler struct {
 	// Act's exportable data: the customer's own input and what came of it).
 	cards ExportCards
 	calls proposals.CallsReader
+	// deletionKick sends a dashboard deletion's halts to tafs cloud and
+	// planque at once, not at the next reconcile; nil: the reconcile alone.
+	deletionKick func(tenantID string)
+}
+
+// WithDeletionKick sends a dashboard deletion's steps at once, right after
+// it commits (the reconcile stays the retry).
+func (h *AccountHandler) WithDeletionKick(kick func(tenantID string)) *AccountHandler {
+	h.deletionKick = kick
+	return h
 }
 
 // ExportCards reads the account's Cards and each one's versions.
@@ -411,6 +421,10 @@ func (h *AccountHandler) delete(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
 		return
+	}
+	// The account stops at tafs cloud and planque now, not at the next reconcile. The app's own deletion has its path.
+	if via == tenant.DeletedViaWeb && h.deletionKick != nil {
+		h.deletionKick(id.Tenant)
 	}
 	writeJSON(w, http.StatusAccepted, resp)
 }

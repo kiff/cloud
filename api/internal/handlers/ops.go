@@ -68,6 +68,9 @@ type OpsHandler struct {
 	// (App Review's, the Play test accounts): the only ones Reset store
 	// billing may reset.
 	storeTestAccounts map[string]bool
+	// deletionKick sends a restored account's resume to tafs cloud and
+	// planque at once, not at the next reconcile; nil: the reconcile alone.
+	deletionKick func(tenantID string)
 	// bonus records the bonus credits an operator grants, as a pack of
 	// credits that never expires; nil leaves the route unmounted.
 	bonus packs.CreditLedger
@@ -158,6 +161,12 @@ func WithOpsControlPlane(audit operatoraudit.Store, resetter RuntimeResetter) Op
 		h.audit = audit
 		h.resetter = resetter
 	}
+}
+
+// WithOpsDeletionKick sends a restore's deletion steps at once (the
+// reconcile stays the retry).
+func WithOpsDeletionKick(kick func(tenantID string)) OpsOption {
+	return func(h *OpsHandler) { h.deletionKick = kick }
 }
 
 // WithOpsBonusCredits lets an operator grant an account bonus credits,

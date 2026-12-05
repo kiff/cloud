@@ -285,3 +285,38 @@ func TestDelete_RecordsWhereItCameFrom(t *testing.T) {
 		}
 	}
 }
+
+// A dashboard deletion asks for its halts at once; the phone's deletion has
+// its own path and kicks nothing.
+func TestDelete_KicksTheDashboardDeletionsHalts(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name string
+		id   auth.Identity
+		want int
+	}{
+		{"the dashboard", auth.Identity{Method: auth.MethodAPIKey, APIKey: true, Roles: []string{"admin"}}, 1},
+		{"the phone", auth.Identity{Method: auth.MethodDeveloper, Roles: []string{"admin"}, DeviceKey: []byte{1}}, 0},
+	} {
+		tenants := tenant.NewMemoryStore()
+		tnt := tenant.Tenant{ID: tenant.NewID(), Slug: "tenant-kick", Status: tenant.StatusActive}
+		if err := tenants.Create(context.Background(), tnt); err != nil {
+			t.Fatal(err)
+		}
+		var kicked []string
+		h := handlers.NewAccountHandler(tenants, auth.NewMemoryAPIKeyStore(), receipt.NewMemoryStore()).
+			WithDeletionKick(func(id string) { kicked = append(kicked, id) })
+		inner := http.NewServeMux()
+		h.Register(inner)
+		id := tc.id
+		id.Tenant, id.Subject = tnt.ID, "principal-kick"
+		rec := httptest.NewRecorder()
+		withFakeIdentity(inner, id).ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/v1/me/delete", nil))
+		if rec.Code != http.StatusAccepted {
+			t.Fatalf("%s: status %d, body %s", tc.name, rec.Code, rec.Body.String())
+		}
+		if len(kicked) != tc.want || (tc.want == 1 && kicked[0] != tnt.ID) {
+			t.Errorf("%s: kicked %v, want %d for %s", tc.name, kicked, tc.want, tnt.ID)
+		}
+	}
+}

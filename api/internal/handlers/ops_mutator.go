@@ -70,6 +70,8 @@ func (m *memOpsMutator) SetTenantStatus(ctx context.Context, tenantID string, fr
 		return err
 	} else if t.Status != from {
 		return tenant.ErrStatusChanged
+	} else if erasing, _ := t.Metadata[tenant.MetadataKeyErasingAt].(string); erasing != "" {
+		return tenant.ErrStatusChanged
 	}
 	// Audit-first: if the audit write fails, state is not touched.
 	if err := m.audit.Record(ctx, e); err != nil {

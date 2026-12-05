@@ -17,6 +17,10 @@ const (
 	// MetadataKeyDeletionHalts records, per receiver, when it took the
 	// deletion's halt (receiver → RFC 3339): what a restore resumes.
 	MetadataKeyDeletionHalts = "deletion_halts"
+	// MetadataKeyDeletionHaltsSent records, per receiver, when a halt was
+	// first sent, before its answer came: a halt that landed but whose 2xx
+	// KIFF never got (a timeout) is resumed all the same on a restore.
+	MetadataKeyDeletionHaltsSent = "deletion_halts_sent"
 	// MetadataKeyErasingAt is when the sweep began erasing the account
 	// at the receivers: from then on a restore is refused.
 	MetadataKeyErasingAt = "erasing_at"
@@ -86,8 +90,13 @@ func DeletionStateOf(t Tenant) DeletionState {
 
 // deletionHalts is t's record of the receivers that took its halt.
 func deletionHalts(t Tenant) map[string]string {
+	return stepRecord(t, MetadataKeyDeletionHalts)
+}
+
+// stepRecord is t's receiver → RFC 3339 record under key.
+func stepRecord(t Tenant, key string) map[string]string {
 	out := map[string]string{}
-	switch m := t.Metadata[MetadataKeyDeletionHalts].(type) {
+	switch m := t.Metadata[key].(type) {
 	case map[string]any:
 		for k, v := range m {
 			if s, ok := v.(string); ok {
@@ -115,80 +124,146 @@ type ReconcileSummary struct {
 // a halt, for every account restored since. A step that fails stays owed and
 // is sent again next time: the account is stopped in KIFF meanwhile, its keys
 // revoked. With no receivers it does nothing. note, when not nil, is told each
-// step sent and whether it failed.
+// step sent and whether it failed. It's the retry: the delete and the restore
+// send their account's steps at once (ReconcileDeletionStepsFor).
 func ReconcileDeletionSteps(ctx context.Context, store Store, receivers []DeletionReceiver, now time.Time,
 	note func(tenantID, receiver, step string, err error)) (ReconcileSummary, error) {
 	var sum ReconcileSummary
 	if len(receivers) == 0 {
 		return sum, nil
 	}
-	tell := func(id, r, step string, err error) {
-		if note != nil {
-			note(id, r, step, err)
-		}
-	}
 	pending, err := store.List(ctx, ListFilter{Status: StatusDeletedPending})
 	if err != nil {
 		return sum, fmt.Errorf("list deleted_pending tenants: %w", err)
 	}
 	for _, t := range pending {
-		if AppDeletion(t) {
-			continue
-		}
-		if erasing, _ := t.Metadata[MetadataKeyErasingAt].(string); erasing != "" {
-			continue
-		}
-		halts, changed := deletionHalts(t), false
-		for _, r := range receivers {
-			if _, ok := halts[r.Name()]; ok {
-				continue
-			}
-			err := r.Step(ctx, t.ID, "halt")
-			tell(t.ID, r.Name(), "halt", err)
-			if err != nil {
-				sum.Failed++
-				continue
-			}
-			halts[r.Name()], changed = now.UTC().Format(time.RFC3339), true
-			sum.Halted++
-		}
-		if changed {
-			if err := store.SetMetadata(ctx, t.ID, MetadataKeyDeletionHalts, halts); err != nil {
-				return sum, fmt.Errorf("record halts: %w", err)
-			}
+		if err := haltAtReceivers(ctx, store, t, receivers, now, note, &sum); err != nil {
+			return sum, err
 		}
 	}
-	active, err := store.List(ctx, ListFilter{Status: StatusActive})
+	// Only the accounts that still carry a halt: not every active account.
+	halted, err := store.List(ctx, ListFilter{Status: StatusActive, HasMetadata: MetadataKeyDeletionHaltsSent})
 	if err != nil {
-		return sum, fmt.Errorf("list active tenants: %w", err)
+		return sum, fmt.Errorf("list restored tenants: %w", err)
 	}
-	for _, t := range active {
-		halts := deletionHalts(t)
-		if len(halts) == 0 {
-			continue
-		}
-		for _, r := range receivers {
-			if _, ok := halts[r.Name()]; !ok {
-				continue
-			}
-			err := r.Step(ctx, t.ID, "resume")
-			tell(t.ID, r.Name(), "resume", err)
-			if err != nil {
-				sum.Failed++
-				continue
-			}
-			delete(halts, r.Name())
-			sum.Resumed++
-		}
-		var value any = halts
-		if len(halts) == 0 {
-			value = nil
-		}
-		if err := store.SetMetadata(ctx, t.ID, MetadataKeyDeletionHalts, value); err != nil {
-			return sum, fmt.Errorf("record resumes: %w", err)
+	for _, t := range halted {
+		if err := resumeAtReceivers(ctx, store, t, receivers, note, &sum); err != nil {
+			return sum, err
 		}
 	}
 	return sum, nil
+}
+
+// ReconcileDeletionStepsFor sends tenantID's owed steps now: the delete's
+// halt, or the restore's resume, right after either commits, so the account
+// stops at tafs cloud and planque at once and not at the next reconcile. What
+// fails here stays owed, and ReconcileDeletionSteps sends it again.
+func ReconcileDeletionStepsFor(ctx context.Context, store Store, receivers []DeletionReceiver, tenantID string, now time.Time,
+	note func(tenantID, receiver, step string, err error)) (ReconcileSummary, error) {
+	var sum ReconcileSummary
+	if len(receivers) == 0 {
+		return sum, nil
+	}
+	ts, err := store.List(ctx, ListFilter{ID: tenantID})
+	if err != nil {
+		return sum, fmt.Errorf("read tenant: %w", err)
+	}
+	for _, t := range ts {
+		switch t.Status {
+		case StatusDeletedPending:
+			err = haltAtReceivers(ctx, store, t, receivers, now, note, &sum)
+		case StatusActive:
+			err = resumeAtReceivers(ctx, store, t, receivers, note, &sum)
+		}
+		if err != nil {
+			return sum, err
+		}
+	}
+	return sum, nil
+}
+
+// haltAtReceivers sends a halt to each receiver that hasn't taken t's, when t
+// was deleted from the dashboard and isn't being erased yet.
+func haltAtReceivers(ctx context.Context, store Store, t Tenant, receivers []DeletionReceiver, now time.Time,
+	note func(tenantID, receiver, step string, err error), sum *ReconcileSummary) error {
+	if AppDeletion(t) {
+		return nil
+	}
+	if erasing, _ := t.Metadata[MetadataKeyErasingAt].(string); erasing != "" {
+		return nil
+	}
+	halts, changed := deletionHalts(t), false
+	sent := stepRecord(t, MetadataKeyDeletionHaltsSent)
+	for _, r := range receivers {
+		if _, ok := halts[r.Name()]; ok {
+			continue
+		}
+		// Recorded before it's sent, so a restore resumes it even if its answer never comes back.
+		if _, ok := sent[r.Name()]; !ok {
+			sent[r.Name()] = now.UTC().Format(time.RFC3339)
+			if err := store.SetMetadata(ctx, t.ID, MetadataKeyDeletionHaltsSent, sent); err != nil {
+				return fmt.Errorf("record halt sent: %w", err)
+			}
+		}
+		err := r.Step(ctx, t.ID, "halt")
+		if note != nil {
+			note(t.ID, r.Name(), "halt", err)
+		}
+		if err != nil {
+			sum.Failed++
+			continue
+		}
+		halts[r.Name()], changed = now.UTC().Format(time.RFC3339), true
+		sum.Halted++
+	}
+	if changed {
+		if err := store.SetMetadata(ctx, t.ID, MetadataKeyDeletionHalts, halts); err != nil {
+			return fmt.Errorf("record halts: %w", err)
+		}
+	}
+	return nil
+}
+
+// resumeAtReceivers sends a resume to each receiver that took t's halt.
+func resumeAtReceivers(ctx context.Context, store Store, t Tenant, receivers []DeletionReceiver,
+	note func(tenantID, receiver, step string, err error), sum *ReconcileSummary) error {
+	// Every receiver a halt was ever sent to, whether or not its answer came back: a resume of one that never
+	// halted is answered 200 all the same.
+	halts, sent := deletionHalts(t), stepRecord(t, MetadataKeyDeletionHaltsSent)
+	for k, v := range halts {
+		if _, ok := sent[k]; !ok {
+			sent[k] = v
+		}
+	}
+	if len(sent) == 0 {
+		return nil
+	}
+	for _, r := range receivers {
+		if _, ok := sent[r.Name()]; !ok {
+			continue
+		}
+		err := r.Step(ctx, t.ID, "resume")
+		if note != nil {
+			note(t.ID, r.Name(), "resume", err)
+		}
+		if err != nil {
+			sum.Failed++
+			continue
+		}
+		delete(halts, r.Name())
+		delete(sent, r.Name())
+		sum.Resumed++
+	}
+	for key, m := range map[string]map[string]string{MetadataKeyDeletionHalts: halts, MetadataKeyDeletionHaltsSent: sent} {
+		var value any = m
+		if len(m) == 0 {
+			value = nil
+		}
+		if err := store.SetMetadata(ctx, t.ID, key, value); err != nil {
+			return fmt.Errorf("record resumes: %w", err)
+		}
+	}
+	return nil
 }
 
 // eraseAtReceivers marks t erasing, then asks each receiver in order to erase
@@ -196,7 +271,9 @@ func ReconcileDeletionSteps(ctx context.Context, store Store, receivers []Deleti
 // each receiver goes on from where it was.
 func eraseAtReceivers(ctx context.Context, store Store, t Tenant, receivers []DeletionReceiver, now time.Time) error {
 	if erasing, _ := t.Metadata[MetadataKeyErasingAt].(string); erasing == "" {
-		if err := store.SetMetadata(ctx, t.ID, MetadataKeyErasingAt, now.UTC().Format(time.RFC3339)); err != nil {
+		// Only while it's still deleted_pending, in the same statement: a
+		// restore that commits first wins, and nothing is erased.
+		if err := stampErasing(ctx, store, t.ID, now); err != nil {
 			return fmt.Errorf("stamp erasing_at: %w", err)
 		}
 	}
@@ -207,3 +284,21 @@ func eraseAtReceivers(ctx context.Context, store Store, t Tenant, receivers []De
 	}
 	return nil
 }
+
+// ErasingStamper stamps erasing_at on an account only while it is still
+// deleted_pending, in one step, so a restore and the sweep can't both win.
+// ErrStatusChanged when it has moved on.
+type ErasingStamper interface {
+	StampErasing(ctx context.Context, id string, at time.Time) error
+}
+
+func stampErasing(ctx context.Context, store Store, id string, now time.Time) error {
+	if s, ok := store.(ErasingStamper); ok {
+		return s.StampErasing(ctx, id, now)
+	}
+	return ErrNoErasingStamp
+}
+
+// ErrNoErasingStamp: the store can't stamp erasing_at conditionally, so the
+// sweep erases nothing at the receivers.
+var ErrNoErasingStamp = errors.New("tenant: the store can't stamp erasing_at on a deleted_pending account alone")

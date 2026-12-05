@@ -174,3 +174,84 @@ func TestDeletionStateOf(t *testing.T) {
 		}
 	}
 }
+
+// A halt that was sent but never answered may have landed: a restore resumes
+// at that receiver too, and the records go once every resume is answered.
+func TestARestoreResumesWhereAHaltWasSentUnanswered(t *testing.T) {
+	ctx := context.Background()
+	now := time.Date(2026, 12, 5, 15, 0, 0, 0, time.UTC)
+	s := tenant.NewMemoryStore()
+	var log []string
+	tafs := &receiver{name: "tafs", log: &log, fail: map[string]bool{}}
+	planque := &receiver{name: "planque", log: &log, fail: map[string]bool{"halt": true}}
+	rs := []tenant.DeletionReceiver{tafs, planque}
+	web := deleted(t, s, tenant.DeletedViaWeb, now.AddDate(0, 0, 30))
+	if _, err := tenant.ReconcileDeletionStepsFor(ctx, s, rs, web, now, nil); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.SetStatus(ctx, web, tenant.StatusActive, nil); err != nil {
+		t.Fatal(err)
+	}
+	log = nil
+	sum, err := tenant.ReconcileDeletionStepsFor(ctx, s, rs, web, now, nil)
+	if err != nil || sum.Resumed != 2 || !slices.Equal(log, []string{"tafs resume " + web, "planque resume " + web}) {
+		t.Fatalf("resume: %+v %v %v (planque's unanswered halt is resumed too)", sum, err, log)
+	}
+	got, _ := s.Get(ctx, web)
+	for _, k := range []string{tenant.MetadataKeyDeletionHalts, tenant.MetadataKeyDeletionHaltsSent} {
+		if _, ok := got.Metadata[k]; ok {
+			t.Fatalf("%s kept after every resume was answered: %v", k, got.Metadata)
+		}
+	}
+	// Restored, nothing owed: the reconcile lists it no more.
+	log = nil
+	if _, _ = tenant.ReconcileDeletionSteps(ctx, s, rs, now, nil); len(log) != 0 {
+		t.Fatalf("resumed twice: %v", log)
+	}
+}
+
+// The delete's and the restore's own kick sends that account's steps alone.
+func TestReconcileDeletionStepsForOneAccount(t *testing.T) {
+	ctx := context.Background()
+	now := time.Date(2026, 12, 5, 15, 0, 0, 0, time.UTC)
+	s := tenant.NewMemoryStore()
+	var log []string
+	rs := []tenant.DeletionReceiver{&receiver{name: "tafs", log: &log, fail: map[string]bool{}}}
+	one := deleted(t, s, tenant.DeletedViaWeb, now.AddDate(0, 0, 30))
+	other := deleted(t, s, tenant.DeletedViaWeb, now.AddDate(0, 0, 30))
+	if sum, err := tenant.ReconcileDeletionStepsFor(ctx, s, rs, one, now, nil); err != nil || sum.Halted != 1 || !slices.Equal(log, []string{"tafs halt " + one}) {
+		t.Fatalf("kick: %+v %v %v (only %s, never %s)", sum, err, log, one, other)
+	}
+	// An account no one has: nothing.
+	log = nil
+	if sum, err := tenant.ReconcileDeletionStepsFor(ctx, s, rs, "t_none", now, nil); err != nil || sum != (tenant.ReconcileSummary{}) || len(log) != 0 {
+		t.Fatalf("unknown: %+v %v %v", sum, err, log)
+	}
+}
+
+// The sweep's erasing stamp holds only on an account still deleted_pending: a
+// restore that landed first wins, and the stamp is refused.
+func TestStampErasingOnlyWhileDeletedPending(t *testing.T) {
+	ctx := context.Background()
+	now := time.Date(2026, 12, 5, 15, 0, 0, 0, time.UTC)
+	s := tenant.NewMemoryStore()
+	id := deleted(t, s, tenant.DeletedViaWeb, now.AddDate(0, 0, -1))
+	if err := s.SetStatus(ctx, id, tenant.StatusActive, nil); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.StampErasing(ctx, id, now); !errors.Is(err, tenant.ErrStatusChanged) {
+		t.Fatalf("stamp after a restore: %v, want ErrStatusChanged", err)
+	}
+	got, _ := s.Get(ctx, id)
+	if _, ok := got.Metadata[tenant.MetadataKeyErasingAt]; ok {
+		t.Fatalf("stamped a restored account: %v", got.Metadata)
+	}
+	id2 := deleted(t, s, tenant.DeletedViaWeb, now.AddDate(0, 0, -1))
+	if err := s.StampErasing(ctx, id2, now); err != nil {
+		t.Fatal(err)
+	}
+	got, _ = s.Get(ctx, id2)
+	if v, _ := got.Metadata[tenant.MetadataKeyErasingAt].(string); v != now.Format(time.RFC3339) {
+		t.Fatalf("erasing_at %q", v)
+	}
+}

@@ -76,7 +76,15 @@ func (h *OpsHandler) unsuspend(w http.ResponseWriter, r *http.Request) {
 // the app's "can't be undone". The keys stay revoked; the owner makes new
 // ones. Its hard delete never runs once it's active again.
 func (h *OpsHandler) restore(w http.ResponseWriter, r *http.Request) {
-	h.setStatus(w, r, tenant.StatusActive, operatoraudit.ActionRestore,
+	if h.restoreStatus(w, r) && h.deletionKick != nil {
+		h.deletionKick(r.PathValue("id"))
+	}
+}
+
+// restoreStatus is restore's status change: true once the account is
+// active again, so its resumes go out at once.
+func (h *OpsHandler) restoreStatus(w http.ResponseWriter, r *http.Request) bool {
+	return h.setStatus(w, r, tenant.StatusActive, operatoraudit.ActionRestore,
 		func(t tenant.Tenant) error {
 			if t.Status == tenant.StatusActive {
 				return errOpsNoop
@@ -117,7 +125,7 @@ var (
 // flip status, evict cache, audit. Audit is written only after the
 // status change succeeds, so the trail never claims an action that did
 // not happen.
-func (h *OpsHandler) setStatus(w http.ResponseWriter, r *http.Request, target tenant.Status, action string, precondition func(tenant.Tenant) error) {
+func (h *OpsHandler) setStatus(w http.ResponseWriter, r *http.Request, target tenant.Status, action string, precondition func(tenant.Tenant) error) (changed bool) {
 	ctx := r.Context()
 	id := r.PathValue("id")
 	op := auth.MustIdentity(ctx).Subject
@@ -172,6 +180,7 @@ func (h *OpsHandler) setStatus(w http.ResponseWriter, r *http.Request, target te
 		h.resetter.ResetTenant(t.ID)
 	}
 
+	changed = true
 	writeJSON(w, http.StatusOK, map[string]string{
 		"id":     t.ID,
 		"status": string(target),
@@ -182,6 +191,7 @@ func (h *OpsHandler) setStatus(w http.ResponseWriter, r *http.Request, target te
 	// off only after the 200 is written. The state change + audit have
 	// already committed; a notification failure never affects them.
 	h.notifyOwner(t.ID, action)
+	return changed
 }
 
 // notifyOwner sends the customer suspend/unsuspend email best-effort.

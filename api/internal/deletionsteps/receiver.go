@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
@@ -40,7 +41,7 @@ func (r Receiver) Step(ctx context.Context, tenantID, step string) error {
 	if r.Now != nil {
 		now = r.Now
 	}
-	aud := strings.ReplaceAll(r.URL, "{tenant}", tenantID)
+	aud := strings.ReplaceAll(r.URL, "{tenant}", url.PathEscape(tenantID))
 	tok, err := r.Key.SignDeletionStep(r.Iss, aud, tenantID, step, now())
 	if err != nil {
 		return fmt.Errorf("sign %s: %w", step, err)

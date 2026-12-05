@@ -257,3 +257,45 @@ func TestOps_StatusChangeIsGuardedOnTheStatusRead(t *testing.T) {
 		t.Errorf("audit rows %d, want 0", len(entries))
 	}
 }
+
+// A restore that lands asks for its resumes at once; one refused, or a
+// suspend, asks for nothing.
+func TestOps_Restore_KicksItsResumes(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	future := time.Now().Add(24 * time.Hour).UTC().Format(time.RFC3339)
+	tenants := tenant.NewMemoryStore()
+	var kicked []string
+	h := NewOpsHandler([]string{opsSubject}, tenants, usage.NewMemoryStore(), receipt.NewMemoryStore(),
+		nil, nil, nil, WithOpsControlPlane(operatoraudit.NewMemoryStore(), &recordingResetter{}),
+		WithOpsDeletionKick(func(id string) { kicked = append(kicked, id) }))
+	mux := http.NewServeMux()
+	h.Register(mux)
+	deleted := func(via string) string {
+		id := tenant.NewID()
+		if err := tenants.Create(ctx, tenant.Tenant{ID: id, Slug: "s" + id, Status: tenant.StatusActive}); err != nil {
+			t.Fatal(err)
+		}
+		if err := tenants.SetStatus(ctx, id, tenant.StatusDeletedPending, nil); err != nil {
+			t.Fatal(err)
+		}
+		for k, v := range map[string]string{tenant.MetadataKeyDeletedVia: via, tenant.MetadataKeyGraceWindowEnds: future} {
+			if err := tenants.SetMetadata(ctx, id, k, v); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return id
+	}
+	web, app := deleted(tenant.DeletedViaWeb), deleted(tenant.DeletedViaApp)
+	if rec := doOpsPost(mux, "/v1/ops/tenants/"+app+"/restore", opsSubject, `{"reason":"owner asked by email"}`); rec.Code != http.StatusConflict || len(kicked) != 0 {
+		t.Fatalf("refused restore: %d, kicked %v", rec.Code, kicked)
+	}
+	if rec := doOpsPost(mux, "/v1/ops/tenants/"+web+"/restore", opsSubject, `{"reason":"owner asked by email"}`); rec.Code != http.StatusOK || len(kicked) != 1 || kicked[0] != web {
+		t.Fatalf("restore: %d %s, kicked %v", rec.Code, rec.Body.String(), kicked)
+	}
+	// Restored already: a no-op, no second kick.
+	doOpsPost(mux, "/v1/ops/tenants/"+web+"/restore", opsSubject, `{"reason":"owner asked by email"}`)
+	if rec := doOpsPost(mux, "/v1/ops/tenants/"+web+"/suspend", opsSubject, `{"reason":"abuse: runaway spend"}`); rec.Code != http.StatusOK || len(kicked) != 1 {
+		t.Fatalf("suspend: %d, kicked %v", rec.Code, kicked)
+	}
+}
