@@ -770,6 +770,14 @@ if [ -z "\$kiff_bundle" ]; then
 fi
 gateway_call_key=\$(secret_value gateway_call_key "" required)
 gateway_call_verify=\$(secret_value gateway_call_verify "" required)
+# The two halves must be one pair, or the API refuses every call the new gateway signs: the new
+# gateway (its checksum checked above) signs a call and verifies it with the API's keys, both
+# given through the environment. It prints the key's id, never a value.
+chmod 0700 "\$tmp/kiff-gateway"
+KIFF_GATEWAY_SIGNING_KEY="\$gateway_call_key" KIFF_GATEWAY_VERIFY_KEYS="\$gateway_call_verify" "\$tmp/kiff-gateway" check-call-key || {
+	echo "the gateway's call key check failed (above): the pair doesn't match, or the new gateway didn't run; refusing to deploy" >&2
+	exit 6
+}
 permit_key=""
 if [ -n "\$PERMIT_KEY_SECRET" ] || [ -n "\$kiff_bundle" ]; then permit_key=\$(secret_value permit_key "\$PERMIT_KEY_SECRET" optional); fi
 permit_published=""
