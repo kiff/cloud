@@ -1,9 +1,11 @@
 package handlers
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"strings"
 	"time"
@@ -11,6 +13,8 @@ import (
 	kiffaction "github.com/kiff/kiff/pkg/kiff/action"
 	kiffactor "github.com/kiff/kiff/pkg/kiff/actor"
 	kiffproposal "github.com/kiff/kiff/pkg/kiff/proposal"
+
+	"github.com/kiff/cloud/contract/gatewaysig"
 
 	"github.com/kiff/cloud/api/internal/agentdrafts"
 	"github.com/kiff/cloud/api/internal/auth"
@@ -85,8 +89,17 @@ func (h *ProposalsHandler) gatewayTrial(w http.ResponseWriter, r *http.Request) 
 			return
 		}
 	}
+	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 1<<20))
+	if err == nil && !h.gatewaySigned(r, gatewaysig.RouteTrial, raw) {
+		// Only the gateway asks a trial (gateway_signed.go).
+		writeJSON(w, http.StatusForbidden, map[string]any{"error": reasonGatewayUnsigned, "message": gatewayUnsignedMessage})
+		return
+	}
 	var req gatewayTrialRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&req); err != nil || strings.TrimSpace(req.ActionName) == "" {
+	if err == nil {
+		err = json.NewDecoder(bytes.NewReader(raw)).Decode(&req)
+	}
+	if err != nil || strings.TrimSpace(req.ActionName) == "" {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "a trial call needs action_name, parameters and draft"})
 		return
 	}

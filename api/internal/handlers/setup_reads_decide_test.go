@@ -69,7 +69,7 @@ func TestSetupReadsOnlyWhatItsCardAllows(t *testing.T) {
 	}
 	rt := cloudruntime.New(cloudruntime.NewMemoryResolver(tenants, src, executors.DefaultRegistry()))
 	store := mandate.NewMemoryStore()
-	h := handlers.NewProposalsHandler(rt, handlers.WithProposalsMandates(mandate.NewAuthorizer(store, nil, nil)))
+	h := handlers.NewProposalsHandler(rt, handlers.WithProposalsMandates(mandate.NewAuthorizer(store, nil, nil)), gatewaySigned())
 	mux := http.NewServeMux()
 	h.Register(mux)
 	setup := auth.Identity{Tenant: tnt.ID, Subject: "key-s", Method: auth.MethodAPIKey, APIKey: true,
@@ -154,7 +154,7 @@ func TestSetupActsOnTheControlServerOnlyOnItsCard(t *testing.T) {
 	}
 	rt := cloudruntime.New(cloudruntime.NewMemoryResolver(tenants, src, executors.DefaultRegistry()))
 	store := mandate.NewMemoryStore()
-	h := handlers.NewProposalsHandler(rt, handlers.WithProposalsMandates(mandate.NewAuthorizer(store, nil, nil)))
+	h := handlers.NewProposalsHandler(rt, handlers.WithProposalsMandates(mandate.NewAuthorizer(store, nil, nil)), gatewaySigned())
 	mux := http.NewServeMux()
 	h.Register(mux)
 	setup := auth.Identity{Tenant: tnt.ID, Subject: "key-s", Method: auth.MethodAPIKey, APIKey: true,

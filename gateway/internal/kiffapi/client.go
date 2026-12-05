@@ -1,6 +1,8 @@
 // Package kiffapi is the gateway's client for apps/api. Every call is
 // made with the agent's own key, so apps/api applies that key's tenant,
-// agent binding and roles exactly as for any other caller.
+// agent binding and roles exactly as for any other caller. Its decide and
+// trial calls are also signed with the gateway's own key (SignWith), so the
+// API reads what the gateway adds to a call only from the gateway.
 package kiffapi
 
 import (
@@ -16,6 +18,7 @@ import (
 	"time"
 
 	"github.com/kiff/cloud/contract"
+	"github.com/kiff/cloud/contract/gatewaysig"
 
 	"github.com/kiff/cloud/gateway/internal/requestlog"
 )
@@ -24,7 +27,15 @@ import (
 type Client struct {
 	base string
 	http *http.Client
+	sign *gatewaysig.Key
+	now  func() time.Time
 }
+
+// SignWith makes the client sign its decide and trial calls with k
+// (gatewaysig): the API reads the facts the gateway adds to a call (its
+// class, its owner's ask, its unit) only from a body the gateway signed, and
+// refuses a gateway call that isn't.
+func (c *Client) SignWith(k gatewaysig.Key) { c.sign = &k }
 
 // New returns a client for the API at base (e.g. http://127.0.0.1:8080).
 func New(base string, hc *http.Client) *Client {
@@ -222,9 +233,10 @@ type Proposal struct {
 
 func (c *Client) do(ctx context.Context, key, method, path string, body any) (int, []byte, error) {
 	var r io.Reader
+	var b []byte
 	if body != nil {
-		b, err := json.Marshal(body)
-		if err != nil {
+		var err error
+		if b, err = json.Marshal(body); err != nil {
 			return 0, nil, err
 		}
 		r = bytes.NewReader(b)
@@ -235,6 +247,14 @@ func (c *Client) do(ctx context.Context, key, method, path string, body any) (in
 	}
 	req.Header.Set("Authorization", "Bearer "+key)
 	req.Header.Set("Content-Type", "application/json")
+	// Signed over the credential it is sent with (gatewaysig).
+	if route := method + " " + path; c.sign != nil && (route == gatewaysig.RouteDecide || route == gatewaysig.RouteTrial) {
+		now := time.Now
+		if c.now != nil {
+			now = c.now
+		}
+		req.Header.Set(gatewaysig.Header, c.sign.Sign(route, req.Header.Get("Authorization"), b, now()))
+	}
 	if id := requestlog.ID(ctx); id != "" {
 		req.Header.Set(requestlog.Header, id)
 	}
