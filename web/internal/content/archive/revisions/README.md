@@ -6,7 +6,7 @@ is pinned in `../pinned.go`. Verification checks every declared file and
 rejects extra files or duplicate declarations.
 
 To capture a new revision, start from a clean checkout of the deployed
-commit (no tracked, untracked or ignored changes). From `apps/web`:
+commit (no tracked, untracked or ignored changes). From `web`:
 
 ```sh
 go build -buildvcs=true -o /tmp/kiff-archive-docs ./cmd/archive-docs
