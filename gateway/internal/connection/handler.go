@@ -39,7 +39,7 @@ type API interface {
 	CheckProfileApproval(ctx context.Context, key string, profile, approval json.RawMessage) (kiffapi.ProfileApproval, error)
 	// PreviewDraft words an agent draft against a contract a batch would
 	// apply, storing nothing (batch preview).
-	PreviewDraft(ctx context.Context, key string, draft json.RawMessage, contract string, titles map[string]string) (int, []byte, error)
+	PreviewDraft(ctx context.Context, key string, draft json.RawMessage, contract string, titles map[string]string, classes map[string]kiffapi.ToolClass) (int, []byte, error)
 }
 
 // Lister lists a remote server's tools.

@@ -3,10 +3,14 @@ package handlers
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"log/slog"
+	"maps"
 	"net/http"
 	"slices"
+	"strings"
 
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
@@ -22,14 +26,23 @@ type GatewayToolClasses interface {
 // grants them under. None when they can't be read: a draft then opens
 // nothing, and its tool's gated calls are refused until the owner opens them.
 func (h *MandatesHandler) toolClasses(r *http.Request, tenantID string) map[string]tooloutcome.ToolClass {
-	tc, ok := h.titles.(GatewayToolClasses)
-	if !ok || h.titles == nil {
-		return nil
+	var m map[string]tooloutcome.ToolClass
+	if tc, ok := h.titles.(GatewayToolClasses); ok && h.titles != nil {
+		stored, err := tc.ToolClasses(r.Context(), tenantID)
+		if err != nil {
+			h.logger.WarnContext(r.Context(), "drafts: tool classes unreadable", slog.String("tenant", tenantID), slog.String("err", err.Error()))
+			return nil
+		}
+		m = stored
 	}
-	m, err := tc.ToolClasses(r.Context(), tenantID)
-	if err != nil {
-		h.logger.WarnContext(r.Context(), "drafts: tool classes unreadable", slog.String("tenant", tenantID), slog.String("err", err.Error()))
-		return nil
+	// A batch's preview: its tools' classes, as connecting them would store
+	// them, over the stored ones (a tool the batch replaces gets its new one).
+	if o := overlayOf(r); o != nil && len(o.classes) > 0 {
+		m = maps.Clone(m)
+		if m == nil {
+			m = map[string]tooloutcome.ToolClass{}
+		}
+		maps.Copy(m, o.classes)
 	}
 	return m
 }
@@ -104,4 +117,65 @@ func (h *MandatesHandler) fillOpenings(r *http.Request, tenantID string, raw []j
 		out[i] = filled
 	}
 	return out, 0, ""
+}
+
+// openingsDigest is what fillOpenings filled into before to make after:
+// each filled grant's Card id, action and openings (class, argument,
+// value), in the body's own order, hashed. The preview answers it, and a
+// submit that confirms carries it back in its signed body
+// (agentDraftBody.OpeningsDigest), so the openings confirmed are the ones
+// the owner read. Nothing filled is the digest of nothing, never absent.
+func openingsDigest(before, after []json.RawMessage) string {
+	var b strings.Builder
+	for i := range after {
+		if i >= len(before) || bytes.Equal(before[i], after[i]) {
+			continue
+		}
+		var was, now mandateBody
+		if json.Unmarshal(before[i], &was) != nil || json.Unmarshal(after[i], &now) != nil {
+			continue
+		}
+		for j, g := range now.Grants {
+			if len(g.Opens) == 0 || (j < len(was.Grants) && len(was.Grants[j].Opens) > 0) {
+				continue
+			}
+			for _, o := range g.Opens {
+				b.WriteString(now.ID + "\x00" + g.Action + "\x00" + o.Class + "\x00" + o.Argument + "\x00" + o.Value + "\n")
+			}
+		}
+	}
+	sum := sha256.Sum256([]byte(b.String()))
+	return "sha256:" + hex.EncodeToString(sum[:])
+}
+
+// openingsWant is what a submit said of the openings it read: the digest
+// its body carries, and whether it must carry one (it confirms, so no one
+// reads the draft again before it's in force).
+type openingsWant struct {
+	digest   string
+	required bool
+}
+
+type openingsWantKey struct{}
+
+func withOpeningsWant(r *http.Request, w openingsWant) *http.Request {
+	return r.WithContext(context.WithValue(r.Context(), openingsWantKey{}, w))
+}
+
+// errReadAgain is newDraft's answer when the openings KIFF fills aren't the
+// ones the submit read (openingsDigest).
+const errReadAgain = "read_again"
+
+// openingsRead says whether the openings filled (got) are the ones the
+// submit read: its digest equal when it carries one, and, when it must
+// carry one, carried unless nothing was filled.
+func openingsRead(r *http.Request, got string) bool {
+	w, ok := r.Context().Value(openingsWantKey{}).(openingsWant)
+	if !ok {
+		return true
+	}
+	if w.digest != "" {
+		return w.digest == got
+	}
+	return !w.required || got == openingsDigest(nil, nil)
 }

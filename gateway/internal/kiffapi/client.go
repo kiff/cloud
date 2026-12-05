@@ -699,7 +699,7 @@ func (c *Client) ApplyDomain(ctx context.Context, key, domain, yaml string) erro
 // contract, the gateway contract a batch would apply, with the batch's
 // tool titles: apps/api's answer, as it gave it, and its status. Nothing is
 // stored (POST /v1/connections/batch/preview).
-func (c *Client) PreviewDraft(ctx context.Context, key string, draft json.RawMessage, contract string, titles map[string]string) (int, []byte, error) {
+func (c *Client) PreviewDraft(ctx context.Context, key string, draft json.RawMessage, contract string, titles map[string]string, classes map[string]ToolClass) (int, []byte, error) {
 	var body map[string]any
 	if err := json.Unmarshal(draft, &body); err != nil || body == nil {
 		return 0, nil, errors.New("kiffapi: the draft is a JSON object")
@@ -708,7 +708,19 @@ func (c *Client) PreviewDraft(ctx context.Context, key string, draft json.RawMes
 	if len(titles) > 0 {
 		body["titles"] = titles
 	}
+	if len(classes) > 0 {
+		body["classes"] = classes
+	}
 	return c.do(ctx, key, http.MethodPost, "/v1/me/agent-drafts/preview", body)
+}
+
+// ToolClass is a tool's class as a batch's preview sends it (the batch's
+// tools, as connecting them would store them): KIFF fills a draft's
+// openings from it. Opens is the stored class_opens, as it is.
+type ToolClass struct {
+	Class       string          `json:"class"`
+	Opens       json.RawMessage `json:"opens,omitempty"`
+	Conditioned bool            `json:"conditioned,omitempty"`
 }
 
 type rawResp struct {

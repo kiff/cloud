@@ -100,6 +100,10 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
 - **A draft's openings** (`draftOpenings`), on every account: KIFF fills `irreversible` for a granted tool its table
   classes so, as the draft is made or previewed, and each is a line the owner reads before the fingerprint. It never
   fills `delete` or `money`: those open only when the grant names them itself, as the owner asked (28 Nov ruling).
+  What's shown is what's signed: the preview answers the openings it filled as `openings_digest`, and a submit that
+  confirms carries it in its signed body. KIFF fills again and refuses with `read_again` when they differ, or when the
+  digest is missing and something would be filled. A batch's preview (a first start) fills with the classes the batch's
+  tools will be stored with, which the gateway sends, so the submit after the batch fills the same.
 
 ### Worked examples
 

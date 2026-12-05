@@ -81,9 +81,10 @@ type fakePreview struct {
 	draft    map[string]any
 	contract string
 	titles   map[string]string
+	classes  map[string]kiffapi.ToolClass
 }
 
-func (f *fakeAPI) PreviewDraft(_ context.Context, key string, draft json.RawMessage, contract string, titles map[string]string) (int, []byte, error) {
+func (f *fakeAPI) PreviewDraft(_ context.Context, key string, draft json.RawMessage, contract string, titles map[string]string, classes map[string]kiffapi.ToolClass) (int, []byte, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if f.previewDown {
@@ -93,7 +94,7 @@ func (f *fakeAPI) PreviewDraft(_ context.Context, key string, draft json.RawMess
 	if err := json.Unmarshal(draft, &d); err != nil {
 		return 0, nil, err
 	}
-	f.previews = append(f.previews, fakePreview{key: key, draft: d, contract: contract, titles: titles})
+	f.previews = append(f.previews, fakePreview{key: key, draft: d, contract: contract, titles: titles, classes: classes})
 	return http.StatusOK, []byte(`{"agent_id":"setup","card_title":"Coach","cards":[],"contract_digest":"d1"}`), nil
 }
 
