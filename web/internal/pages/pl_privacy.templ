@@ -435,7 +435,7 @@ templ privacyRetentionPL() {
 				kasowane w ciągu 30 dni. Po usunięciu w witrynie
 				przechowujemy dane konta przez 30-dniowy okres karencji,
 				na wypadek gdyby właściciel chciał je odzyskać,
-				a potem codzienne czyszczenie KIFF kasuje to, co KIFF dla niego przechowuje. Jego czaty, notatki i połączenia w tafs oraz ich logowania nie są jeszcze kasowane po usunięciu w sieci; ten krok jest w budowie.
+				a potem codzienne czyszczenie KIFF kasuje to, co KIFF dla niego przechowuje. Jego tafs zatrzymują się od razu, a jego połączenia są od razu wylogowywane. Przywrócenie w ciągu 30 dni przywraca jego tafs, a każde połączenie wymaga ponownego logowania. Po 30 dniach kasowane są także jego czaty, notatki i połączenia w tafs.
 			</li>
 			<li>
 				<strong>Rekordy kluczy API</strong> — do usunięcia
@@ -454,8 +454,7 @@ templ privacyRetentionPL() {
 			<li>
 				<strong>Logi usług</strong> — to, co usługi KIFF
 				i planque zapisują podczas działania: błędy i żądania,
-				które mogą wskazywać konto, osobę lub agenta. 30 dni,
-				potem usuwane.
+				które mogą wskazywać konto, osobę lub agenta. Do 30 dni, potem usuwane.
 			</li>
 			<li>
 				<strong>Kopie zapasowe</strong> — kopia zapasowa bazy

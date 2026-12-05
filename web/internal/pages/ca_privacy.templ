@@ -235,7 +235,7 @@ templ privacyRetentionCA() {
 		</p>
 		<ul>
 			<li>
-				<strong>Metadades del compte i de l'inici de sessió</strong> — fins que s'elimina el compte. A l'aplicació tafs, un propietari l'elimina a Compte → <em>Elimina el compte</em>. Un compte creat al web s'elimina a Settings → Data &amp; deletion → <em>Delete account</em>, o escrivint a <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>; un correu es respon dins del termini d'un mes de l'article 12(3) de l'RGPD. En tots dos casos, les claus del compte deixen de funcionar a l'instant. Eliminat a l'aplicació tafs, no es pot desfer: els seus xats, notes i connexions de tafs s'esborren a l'instant, i el que KIFF conserva s'esborra en 30 dies. Eliminat al web, en conservem les dades durant un termini de gràcia de 30 dies, per si el propietari les vol recuperar, i després la neteja diària de KIFF esborra el que KIFF en guarda. Els xats, les notes i les connexions de tafs del compte, i els seus inicis de sessió, encara no s'esborren després d'una eliminació al web; aquest pas s'està construint.
+				<strong>Metadades del compte i de l'inici de sessió</strong> — fins que s'elimina el compte. A l'aplicació tafs, un propietari l'elimina a Compte → <em>Elimina el compte</em>. Un compte creat al web s'elimina a Settings → Data &amp; deletion → <em>Delete account</em>, o escrivint a <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>; un correu es respon dins del termini d'un mes de l'article 12(3) de l'RGPD. En tots dos casos, les claus del compte deixen de funcionar a l'instant. Eliminat a l'aplicació tafs, no es pot desfer: els seus xats, notes i connexions de tafs s'esborren a l'instant, i el que KIFF conserva s'esborra en 30 dies. Eliminat al web, en conservem les dades durant un termini de gràcia de 30 dies, per si el propietari les vol recuperar, i després la neteja diària de KIFF esborra el que KIFF en guarda. Els tafs del compte s'aturen de seguida i es tanca la sessió de les seves connexions de seguida. Una restauració dins dels 30 dies en recupera els tafs, i cada connexió necessita un nou inici de sessió. Passats els 30 dies, també s'esborren els xats, les notes i les connexions de tafs del compte.
 			</li>
 			<li>
 				<strong>Registres de claus d'API</strong> — fins que s'elimina el compte, també després que una clau sigui revocada. Una clau que pertany a una connexió d'inici de sessió d'agent s'elimina amb aquesta connexió, 30 dies després que acabi.
@@ -247,7 +247,7 @@ templ privacyRetentionCA() {
 				<strong>Registres d'accés del servidor intermediari invers</strong> — fins a 90 dies, i després s'agreguen o s'eliminen.
 			</li>
 			<li>
-				<strong>Registres del servei</strong> — el que els serveis de KIFF i planque registren mentre s'executen: errors, i sol·licituds, que poden anomenar un compte, una persona o un agent. 30 dies, i després s'eliminen.
+				<strong>Registres del servei</strong> — el que els serveis de KIFF i planque registren mentre s'executen: errors, i sol·licituds, que poden anomenar un compte, una persona o un agent. Fins a 30 dies, i després s'eliminen.
 			</li>
 			<li>
 				<strong>Còpies de seguretat</strong> — la base de dades de KIFF se'n fa una còpia de seguretat diària, xifrada, i cada còpia es conserva 7 dies, de manera que un registre eliminat n'ha desaparegut en 7 dies. Els emmagatzematges de tafs i planque conserven còpies xifrades en un moment concret durant 35 dies, utilitzades només per restaurar un emmagatzematge després d'una fallada, de manera que un registre eliminat n'ha desaparegut en 35 dies.

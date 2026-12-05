@@ -109,7 +109,7 @@ templ SecurityBodyNL() {
 				</div>
 				<div class="security-row">
 					<dt>Logs</dt>
-					<dd>Hoe lang logs worden bewaard: de toegangslogs van de webserver, met IP-adressen, 90 dagen; het servicejournaal van KIFF 30 dagen; de monitoringlogs van KIFF 7 dagen; de logs van de tafs-dienst en van planque 30 dagen.</dd>
+					<dd>Hoe lang logs worden bewaard: de toegangslogs van de webserver, met IP-adressen, 90 dagen; het servicejournaal van KIFF tot 30 dagen; de monitoringlogs van KIFF 7 dagen; de logs van de tafs-dienst en van planque 30 dagen.</dd>
 				</div>
 			</dl>
 			</details>
@@ -140,7 +140,7 @@ templ SecurityBodyNL() {
 			<p>De samenvatting legt de onderliggende records vast zonder ze te onthullen; de records zelf verlaten de database van de cloud nooit.</p>
 			<h3 id="deletion">Gegevens die we verwijderen bij het verwijderen van een tenant</h3>
 			<p>Een verzoek om een tenant te verwijderen wist het Postgres-schema van de tenant, de auditrecords, de API-sleutels en de verwijzingen naar ondertekeningssleutels.</p>
-			<p>Een account dat op het web is gemaakt, wordt verwijderd via Settings → Data &amp; deletion → <em>Delete account</em>, of door te mailen naar <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>; een e-mail beantwoorden we binnen de termijn van één maand van artikel 12, lid 3, van de AVG. Bij verwijderen op het web bewaren we de gegevens nog een respijtperiode van 30 dagen, voor het geval de eigenaar het account terug wil, en daarna wist de dagelijkse opschoning van KIFF wat KIFF ervan bewaart. De tafs-chats, notities en koppelingen ervan, met hun aanmeldingen, worden na verwijdering op het web nog niet gewist; die stap wordt gebouwd.</p>
+			<p>Een account dat op het web is gemaakt, wordt verwijderd via Settings → Data &amp; deletion → <em>Delete account</em>, of door te mailen naar <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>; een e-mail beantwoorden we binnen de termijn van één maand van artikel 12, lid 3, van de AVG. Bij verwijderen op het web bewaren we de gegevens nog een respijtperiode van 30 dagen, voor het geval de eigenaar het account terug wil, en daarna wist de dagelijkse opschoning van KIFF wat KIFF ervan bewaart. De tafs ervan stoppen meteen en de koppelingen ervan worden meteen afgemeld. Een herstel binnen de 30 dagen brengt de tafs terug, en elke koppeling heeft een nieuwe aanmelding nodig. Na de 30 dagen worden ook de tafs-chats, notities en koppelingen ervan gewist.</p>
 			<h3 id="people-data">Gegevens over de mensen die inloggen</h3>
 			<p>Als een gebruiker inlogt, slaat de cloud het authenticatiesubject van de upstream-provider op en het e-mailadres waarmee is ingelogd.</p>
 			<h3 id="terminology">Gepseudonimiseerd, niet geanonimiseerd</h3>

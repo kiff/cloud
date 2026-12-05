@@ -108,7 +108,7 @@ templ SecurityBodyPT() {
 				</div>
 				<div class="security-row">
 					<dt>Registos</dt>
-					<dd>Durante quanto tempo os registos são guardados: os registos de acesso do servidor web, que incluem endereços IP, 90 dias; o diário de serviço do KIFF, 30 dias; os registos de monitorização do KIFF, 7 dias; os registos do serviço tafs e do planque, 30 dias.</dd>
+					<dd>Durante quanto tempo os registos são guardados: os registos de acesso do servidor web, que incluem endereços IP, 90 dias; o diário de serviço do KIFF, até 30 dias; os registos de monitorização do KIFF, 7 dias; os registos do serviço tafs e do planque, 30 dias.</dd>
 				</div>
 			</dl>
 			</details>
@@ -139,7 +139,7 @@ templ SecurityBodyPT() {
 			<p>O resumo compromete-se com os registos subjacentes sem os revelar; os registos em si nunca saem da base de dados da cloud.</p>
 			<h3 id="deletion">Dados que eliminamos quando um tenant é eliminado</h3>
 			<p>Um pedido de eliminação de um tenant apaga o esquema Postgres do tenant, os registos de auditoria, as chaves de API e as referências às chaves de assinatura.</p>
-			<p>Uma conta criada na web é eliminada em Settings → Data &amp; deletion → <em>Delete account</em>, ou mediante um email para <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>; um email é respondido dentro do prazo de um mês do artigo 12.º, n.º 3, do RGPD. Se for eliminada na web, guardamos os seus dados durante um período de tolerância de 30 dias, para o caso de o proprietário a querer de volta, e depois a limpeza diária do KIFF apaga o que o KIFF guarda para ela. Os seus chats, notas e ligações do tafs, e os respetivos inícios de sessão, ainda não são apagados após uma eliminação na web; esse passo está a ser construído.</p>
+			<p>Uma conta criada na web é eliminada em Settings → Data &amp; deletion → <em>Delete account</em>, ou mediante um email para <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>; um email é respondido dentro do prazo de um mês do artigo 12.º, n.º 3, do RGPD. Se for eliminada na web, guardamos os seus dados durante um período de tolerância de 30 dias, para o caso de o proprietário a querer de volta, e depois a limpeza diária do KIFF apaga o que o KIFF guarda para ela. Os seus tafs param de imediato e as suas ligações terminam a sessão de imediato. Um restauro dentro dos 30 dias traz os seus tafs de volta, e cada ligação precisa de um novo início de sessão. Passados os 30 dias, os seus chats, notas e ligações do tafs também são apagados.</p>
 			<h3 id="people-data">Dados sobre as pessoas que iniciam sessão</h3>
 			<p>Quando um utilizador inicia sessão, a cloud guarda o identificador de autenticação do fornecedor a montante e o endereço de email usado para iniciar sessão.</p>
 			<h3 id="terminology">Pseudonimizados, não anonimizados</h3>

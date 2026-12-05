@@ -235,7 +235,7 @@ templ privacyRetentionTR() {
 		</p>
 		<ul>
 			<li>
-				<strong>Hesap ve giriş meta verileri</strong> — hesap silinene kadar. tafs uygulamasında sahibi bunu Hesap → <em>Hesabı sil</em> yolundan siler. Web'de oluşturulan bir hesap Settings → Data &amp; deletion → <em>Delete account</em> bölümünden ya da <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a> adresine e-posta gönderilerek silinir; e-postaya GDPR madde 12(3)'ün bir aylık süresi içinde yanıt verilir. Her iki durumda da hesabın anahtarları hemen durur. tafs uygulamasında silinirse geri alınamaz: tafs sohbetleri, notları ve bağlantıları hemen silinir ve KIFF'in tuttukları 30 gün içinde silinir. Web'de silinirse, sahibi geri isterse diye verilerini 30 günlük bir ek süre boyunca tutarız, sonra KIFF'in günlük temizliği KIFF'in onun için sakladıklarını siler. Web'de silindikten sonra tafs sohbetleri, notları, bağlantıları ve bunların oturum açma bilgileri henüz silinmez; bu adım geliştiriliyor.
+				<strong>Hesap ve giriş meta verileri</strong> — hesap silinene kadar. tafs uygulamasında sahibi bunu Hesap → <em>Hesabı sil</em> yolundan siler. Web'de oluşturulan bir hesap Settings → Data &amp; deletion → <em>Delete account</em> bölümünden ya da <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a> adresine e-posta gönderilerek silinir; e-postaya GDPR madde 12(3)'ün bir aylık süresi içinde yanıt verilir. Her iki durumda da hesabın anahtarları hemen durur. tafs uygulamasında silinirse geri alınamaz: tafs sohbetleri, notları ve bağlantıları hemen silinir ve KIFF'in tuttukları 30 gün içinde silinir. Web'de silinirse, sahibi geri isterse diye verilerini 30 günlük bir ek süre boyunca tutarız, sonra KIFF'in günlük temizliği KIFF'in onun için sakladıklarını siler. Web'de silindikten sonra tafları hemen durur ve bağlantılarının oturumu hemen kapatılır. 30 gün içinde geri yükleme taflarını geri getirir ve her bağlantı için yeniden oturum açmak gerekir. 30 günün sonunda tafs sohbetleri, notları ve bağlantıları da silinir.
 			</li>
 			<li>
 				<strong>API anahtarı kayıtları</strong> — hesap silinene kadar, bir anahtar iptal edildikten sonra da. Bir ajan giriş bağlantısına ait bir anahtar, bağlantı sona erdikten 30 gün sonra o bağlantıyla birlikte silinir.
@@ -247,7 +247,7 @@ templ privacyRetentionTR() {
 				<strong>Ters proxy erişim günlükleri</strong> — 90 güne kadar, sonra toplulaştırılır veya silinir.
 			</li>
 			<li>
-				<strong>Hizmet günlükleri</strong> — KIFF'in hizmetlerinin ve planque'in çalışırken kaydettikleri: hatalar ve bir hesabı, bir kişiyi veya bir ajanı adlandırabilen istekler. 30 gün, sonra silinir.
+				<strong>Hizmet günlükleri</strong> — KIFF'in hizmetlerinin ve planque'in çalışırken kaydettikleri: hatalar ve bir hesabı, bir kişiyi veya bir ajanı adlandırabilen istekler. En fazla 30 gün, sonra silinir.
 			</li>
 			<li>
 				<strong>Yedekler</strong> — KIFF'in veritabanı günlük olarak, şifreli yedeklenir ve her yedek 7 gün saklanır; böylece silinen bir kayıt 7 gün içinde onlardan kalkar. tafs ve planque'in depoları, şifreli belirli an kopyalarını 35 gün tutar ve bunlar yalnızca bir arızadan sonra bir depoyu geri yüklemek için kullanılır; böylece silinen bir kayıt 35 gün içinde onlardan kalkar.

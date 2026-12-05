@@ -425,7 +425,7 @@ templ privacyRetentionIT() {
 				che KIFF conserva viene cancellato entro 30 giorni. Se
 				viene eliminato sul web, conserviamo i suoi dati per un
 				periodo di tolleranza di 30 giorni, nel caso il
-				proprietario li rivoglia, poi la pulizia quotidiana di KIFF cancella ciò che KIFF conserva per esso. Le sue chat, note e connessioni di tafs, con i loro accessi, non vengono ancora cancellate dopo un'eliminazione sul web; questo passaggio è in costruzione.
+				proprietario li rivoglia, poi la pulizia quotidiana di KIFF cancella ciò che KIFF conserva per esso. I suoi tafs si fermano subito e le sue connessioni vengono disconnesse subito. Un ripristino entro i 30 giorni riporta i suoi tafs, e ogni connessione richiede un nuovo accesso. Dopo i 30 giorni, vengono cancellate anche le sue chat, note e connessioni di tafs.
 			</li>
 			<li>
 				<strong>Registrazioni delle chiavi API</strong> — fino
@@ -446,7 +446,7 @@ templ privacyRetentionIT() {
 				<strong>Log dei servizi</strong> — ciò che i servizi di
 				KIFF e planque registrano mentre funzionano: gli errori
 				e le richieste, che possono nominare un account, una
-				persona o un agente. 30 giorni, poi eliminati.
+				persona o un agente. Fino a 30 giorni, poi eliminati.
 			</li>
 			<li>
 				<strong>Backup</strong> — il database di KIFF viene

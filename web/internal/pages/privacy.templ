@@ -441,7 +441,7 @@ templ privacyRetention() {
 				notes and connections are erased at once, and what
 				KIFF keeps is erased within 30 days. Deleted on the
 				web, we keep its data for a grace window of 30 days,
-				in case the owner wants it back; then KIFF's daily sweep erases what KIFF keeps for it. Its tafs chats, notes, connections and their sign-ins aren't yet erased after a web deletion; that step is being built.
+				in case the owner wants it back; then KIFF's daily sweep erases what KIFF keeps for it. Its tafs stop at once and its connections are signed out at once. A restore within the 30 days brings its tafs back, and each connection needs a new sign-in. After the 30 days, its tafs chats, notes and connections are erased too.
 			</li>
 			<li>
 				<strong>API key records</strong> — until account
@@ -460,8 +460,7 @@ templ privacyRetention() {
 			<li>
 				<strong>Service logs</strong> — what KIFF's services
 				and planque record as they run: errors, and requests,
-				which can name an account, a person or an agent. 30
-				days, then deleted.
+				which can name an account, a person or an agent. Up to 30 days, then deleted.
 			</li>
 			<li>
 				<strong>Backups</strong> — KIFF's database is backed

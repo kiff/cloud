@@ -426,7 +426,7 @@ templ privacyRetentionPT() {
 				apagado no prazo de 30 dias. Se for eliminada na web,
 				guardamos os seus dados durante um período de tolerância de 30
 				dias, para o caso de o proprietário a querer de volta,
-				e depois a limpeza diária do KIFF apaga o que o KIFF guarda para ela. Os seus chats, notas e ligações do tafs, e os respetivos inícios de sessão, ainda não são apagados após uma eliminação na web; esse passo está a ser construído.
+				e depois a limpeza diária do KIFF apaga o que o KIFF guarda para ela. Os seus tafs param de imediato e as suas ligações terminam a sessão de imediato. Um restauro dentro dos 30 dias traz os seus tafs de volta, e cada ligação precisa de um novo início de sessão. Passados os 30 dias, os seus chats, notas e ligações do tafs também são apagados.
 			</li>
 			<li>
 				<strong>Registos de chaves de API</strong> — até à
@@ -447,8 +447,7 @@ templ privacyRetentionPT() {
 				<strong>Registos dos serviços</strong> — o que os
 				serviços do KIFF e o planque registam enquanto correm:
 				erros e pedidos, que podem indicar uma conta, uma
-				pessoa ou um agente. 30
-				dias, depois eliminados.
+				pessoa ou um agente. Até 30 dias, depois eliminados.
 			</li>
 			<li>
 				<strong>Cópias de segurança</strong> — é feita

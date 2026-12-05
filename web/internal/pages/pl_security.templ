@@ -108,7 +108,7 @@ templ SecurityBodyPL() {
 				</div>
 				<div class="security-row">
 					<dt>Logi</dt>
-					<dd>Jak długo przechowujemy logi: logi dostępu serwera WWW, zawierające adresy IP, 90 dni; dziennik usługi KIFF 30 dni; logi monitorowania KIFF 7 dni; logi usługi tafs i planque 30 dni.</dd>
+					<dd>Jak długo przechowujemy logi: logi dostępu serwera WWW, zawierające adresy IP, 90 dni; dziennik usługi KIFF do 30 dni; logi monitorowania KIFF 7 dni; logi usługi tafs i planque 30 dni.</dd>
 				</div>
 			</dl>
 			</details>
@@ -139,7 +139,7 @@ templ SecurityBodyPL() {
 			<p>Skrót kryptograficznie wiąże rekordy, na których się opiera, ale ich nie ujawnia; same rekordy nigdy nie opuszczają bazy danych chmury.</p>
 			<h3 id="deletion">Dane, które usuwamy przy usunięciu tenanta</h3>
 			<p>Żądanie usunięcia tenanta czyści jego schemat Postgres, rekordy audytowe, klucze API i odwołania do klucza podpisującego.</p>
-			<p>Konto założone w witrynie jest usuwane w Settings → Data &amp; deletion → <em>Delete account</em> albo po wiadomości e-mail na adres <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>; na e-mail odpowiadamy w miesięcznym terminie z art. 12 ust. 3 RODO. Po usunięciu w witrynie przechowujemy dane konta przez 30-dniowy okres karencji, na wypadek gdyby właściciel chciał je odzyskać, a potem codzienne czyszczenie KIFF kasuje to, co KIFF dla niego przechowuje. Jego czaty, notatki i połączenia w tafs oraz ich logowania nie są jeszcze kasowane po usunięciu w sieci; ten krok jest w budowie.</p>
+			<p>Konto założone w witrynie jest usuwane w Settings → Data &amp; deletion → <em>Delete account</em> albo po wiadomości e-mail na adres <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>; na e-mail odpowiadamy w miesięcznym terminie z art. 12 ust. 3 RODO. Po usunięciu w witrynie przechowujemy dane konta przez 30-dniowy okres karencji, na wypadek gdyby właściciel chciał je odzyskać, a potem codzienne czyszczenie KIFF kasuje to, co KIFF dla niego przechowuje. Jego tafs zatrzymują się od razu, a jego połączenia są od razu wylogowywane. Przywrócenie w ciągu 30 dni przywraca jego tafs, a każde połączenie wymaga ponownego logowania. Po 30 dniach kasowane są także jego czaty, notatki i połączenia w tafs.</p>
 			<h3 id="people-data">Dane o osobach, które się logują</h3>
 			<p>Gdy użytkownik się loguje, chmura zapisuje identyfikator podmiotu z zewnętrznego systemu uwierzytelniania i adres e-mail użyty do logowania.</p>
 			<h3 id="terminology">Pseudonimizacja, nie anonimizacja</h3>

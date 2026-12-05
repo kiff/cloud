@@ -426,7 +426,7 @@ templ privacyRetentionPTBR() {
 				excluído em até 30 dias. Se for excluída na web,
 				guardamos os seus dados por um período de carência de 30
 				dias, caso o proprietário a queira de volta,
-				e depois a limpeza diária do KIFF exclui o que o KIFF guarda dela. Os chats, notas e conexões do tafs dela, e os logins dessas conexões, ainda não são excluídos após uma exclusão na web; essa etapa está sendo construída.
+				e depois a limpeza diária do KIFF exclui o que o KIFF guarda dela. Os tafs dela param na hora e as conexões dela são desconectadas na hora. Uma restauração dentro dos 30 dias traz os tafs dela de volta, e cada conexão precisa de um novo login. Depois dos 30 dias, os chats, notas e conexões do tafs dela também são excluídos.
 			</li>
 			<li>
 				<strong>Registros de chaves de API</strong> — até a
@@ -447,8 +447,7 @@ templ privacyRetentionPTBR() {
 				<strong>Logs dos serviços</strong> — o que os
 				serviços do KIFF e o planque registram enquanto rodam:
 				erros e solicitações, que podem indicar uma conta, uma
-				pessoa ou um agente. 30
-				dias, depois excluídos.
+				pessoa ou um agente. Até 30 dias, depois excluídos.
 			</li>
 			<li>
 				<strong>Backups</strong> — é feito
