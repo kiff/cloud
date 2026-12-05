@@ -3,7 +3,7 @@
 //
 // Build from a clean checkout of the deployed commit:
 //
-//	cd apps/web && go build -buildvcs=true -o /tmp/kiff-archive-docs ./cmd/archive-docs
+//	cd web && go build -buildvcs=true -o /tmp/kiff-archive-docs ./cmd/archive-docs
 //	/tmp/kiff-archive-docs -commit "$(git rev-parse HEAD)"
 //
 // It renders every /docs page and the /security body from this checkout,

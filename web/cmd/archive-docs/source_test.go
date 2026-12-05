@@ -10,7 +10,7 @@ import (
 
 func TestCaptureSourceProvenance(t *testing.T) {
 	root := t.TempDir()
-	web := filepath.Join(root, "apps", "web")
+	web := filepath.Join(root, "web")
 	if err := os.MkdirAll(web, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -88,7 +88,7 @@ func TestCaptureSourceProvenance(t *testing.T) {
 
 func TestCaptureImageMatchesCommit(t *testing.T) {
 	root := t.TempDir()
-	image := filepath.Join(root, "apps/web/internal/assets/static/img/test.jpg")
+	image := filepath.Join(root, "web/internal/assets/static/img/test.jpg")
 	if err := os.MkdirAll(filepath.Dir(image), 0o755); err != nil {
 		t.Fatal(err)
 	}

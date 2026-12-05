@@ -41,8 +41,8 @@ func validateSourceAt(dir, commit string, settings []debug.BuildSetting) error {
 	if err != nil {
 		return err
 	}
-	if strings.TrimSpace(string(prefix)) != "apps/web/" {
-		return fmt.Errorf("run archive-docs from apps/web in the source checkout")
+	if strings.TrimSpace(string(prefix)) != "web/" {
+		return fmt.Errorf("run archive-docs from web in the source checkout")
 	}
 	head, err := gitOutput(dir, "rev-parse", "HEAD")
 	if err != nil {
@@ -66,7 +66,7 @@ func captureImage(dir, commit, src, filename string) ([]byte, error) {
 	if err != nil {
 		return nil, fmt.Errorf("image %s: %w", src, err)
 	}
-	want, err := gitOutput(dir, "show", commit+":apps/web/internal/assets/"+strings.TrimPrefix(src, "/"))
+	want, err := gitOutput(dir, "show", commit+":web/internal/assets/"+strings.TrimPrefix(src, "/"))
 	if err != nil {
 		return nil, err
 	}
