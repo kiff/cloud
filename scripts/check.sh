@@ -249,6 +249,22 @@ fi
 rm -f "$probe"
 public_text || failed+=("public text")
 
+# The logs the host ships keep what /security and /privacy say they keep (7 days in CloudWatch): every entry of the
+# agent's config names it, since the agent sets a group's retention from each entry, so one without it, or with
+# another number, would leave the group to whatever was set by hand.
+printf '==> %s\n' "log retention"
+if ! python3 - "$out/scripts/cloudwatch-agent.json" <<'PY'
+import json, sys
+entries = json.load(open(sys.argv[1]))["logs"]["logs_collected"]["files"]["collect_list"]
+bad = [e.get("file_path", "?") for e in entries if e.get("retention_in_days") != 7]
+if not entries or bad:
+    print("cloudwatch-agent.json: every log entry needs retention_in_days 7:", ", ".join(bad) or "none listed")
+    sys.exit(1)
+PY
+then
+	failed+=("log retention")
+fi
+
 if [[ ${#failed[@]} -gt 0 ]]; then
 	printf '\nFAILED:\n'
 	printf '  %s\n' "${failed[@]}"
