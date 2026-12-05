@@ -12,6 +12,11 @@ func TestCheckProductionPosture(t *testing.T) {
 	}{
 		{map[string]string{envDeployEnv: "production", envAuthProvider: "clerk", envRegionTable: "/opt/kiff/geo/country.csv.gz"}, ""},
 		{map[string]string{envDeployEnv: "production", envAuthProvider: "clerk"}, "requires KIFF_REGION_TABLE"},
+		{map[string]string{envDeployEnv: "production", envAuthProvider: "clerk", envRegionTable: "/opt/kiff/geo/country.csv.gz", envCookieSecure: "true"}, ""},
+		{map[string]string{envDeployEnv: "production", envAuthProvider: "clerk", envRegionTable: "/opt/kiff/geo/country.csv.gz", envCookieSecure: "false"}, "session cookie to be Secure"},
+		{map[string]string{envDeployEnv: "production", envAuthProvider: "clerk", envRegionTable: "/opt/kiff/geo/country.csv.gz", envCookieSecure: " Off "}, "session cookie to be Secure"},
+		{map[string]string{envDeployEnv: "production", envAuthProvider: "clerk", envRegionTable: "/opt/kiff/geo/country.csv.gz", envCookieSecure: "0"}, "session cookie to be Secure"},
+		{map[string]string{envAuthProvider: "stub", envCookieSecure: "false"}, ""},
 		{map[string]string{envDeployEnv: "production", envAuthProvider: "stub"}, "requires KIFF_AUTH_PROVIDER=clerk"},
 		{map[string]string{envDeployEnv: "production"}, "requires KIFF_AUTH_PROVIDER=clerk"},
 		{map[string]string{envAuthProvider: "stub"}, ""},

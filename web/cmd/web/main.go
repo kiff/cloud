@@ -25,12 +25,12 @@
 //	KIFF_COOKIE_SECURE   "true" to flag the session cookie Secure.
 //	                     Default true; set "false" only for local
 //	                     plain-HTTP dev.
-//	KIFF_COOKIE_DOMAIN   Domain attribute for the session cookie.
-//	                     Set to ".kiff.dev" in production so one
-//	                     session spans the apex (kiff.dev) and the
-//	                     dashboard host (app.kiff.dev), which both
-//	                     proxy to this binary. Empty (default) =
-//	                     host-only cookie, correct for local dev.
+//	KIFF_COOKIE_DOMAIN   The parent domain (".kiff.dev" in
+//	                     production) a signed-in hint is set for,
+//	                     so the apex's nav can say Your account.
+//	                     The session cookie itself is always
+//	                     host-only (__Host- over HTTPS). Empty
+//	                     (default) = no hint, correct for local dev.
 package main
 
 import (
@@ -91,16 +91,12 @@ const (
 	// connect an agent; empty → https://mcp.kiff.dev/mcp.
 	envPublicGatewayURL = "KIFF_PUBLIC_GATEWAY_URL"
 
-	// envCookieDomain sets the session cookie's Domain attribute.
-	// Empty (default) scopes the cookie to the exact host that
-	// issued it. In production the marketing apex (kiff.dev) and
-	// the dashboard host (app.kiff.dev) both proxy to this same
-	// binary, so a host-only cookie minted on one host is not sent
-	// to the other — the user signs in on kiff.dev, gets bounced
-	// to /sign-in on app.kiff.dev, and loops through Clerk forever.
-	// Set this to ".kiff.dev" in production so one session spans
-	// the apex + all app subdomains. Leave empty for local dev
-	// (localhost is single-host).
+	// envCookieDomain is the parent domain (".kiff.dev") the
+	// signed-in hint is set for, so the marketing apex's nav can
+	// offer Your account. The session cookie is always host-only:
+	// sign-in, sign-out and everything gated stay on the app host
+	// (envAppHost), so the app host is the only one that needs it.
+	// Leave empty for local dev (localhost is single-host).
 	envCookieDomain = "KIFF_COOKIE_DOMAIN"
 
 	// envAppHost is the canonical host the authenticated surface

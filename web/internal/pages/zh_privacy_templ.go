@@ -153,7 +153,7 @@ func privacyHeadZH() templ.Component {
 			templ_7745c5c3_Var3 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">隱私權政策 · v0.1</p><h1>隱私權政策</h1><p class=\"legal-meta\"><strong>最後更新：</strong>2026 年十二月 4 日。<strong>生效日期：</strong>2026 年五月 24 日。</p><p class=\"legal-disclaimer\">本政策說明 KIFF Cloud 如何在網站、儀表板、API 及適用於 iPhone、iPad、Android 與電腦的 tafs 應用程式上處理個人資料。問題請洽：<a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>。</p></header>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<header class=\"legal-head\"><p class=\"legal-badge\">隱私權政策 · v0.1</p><h1>隱私權政策</h1><p class=\"legal-meta\"><strong>最後更新：</strong>2026 年十二月 5 日。<strong>生效日期：</strong>2026 年五月 24 日。</p><p class=\"legal-disclaimer\">本政策說明 KIFF Cloud 如何在網站、儀表板、API 及適用於 iPhone、iPad、Android 與電腦的 tafs 應用程式上處理個人資料。問題請洽：<a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>。</p></header>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -482,7 +482,7 @@ func privacyCookiesZH() templ.Component {
 			templ_7745c5c3_Var16 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<section id=\"cookies\"><h2>10. Cookie</h2><p>我們設定三個 cookie，全都是絕對必要的、第一方的、僅透過 HTTPS 送出，且頁面上的指令碼無法讀取。依歐盟 ePrivacy 規則，它們不需要同意；我們列出它們讓您知道它們的存在。<a href=\"/cookies\">Cookie 政策</a> （英文）有詳細說明。</p><ul><li><strong><code>kiff_session</code></strong> — 讓您保持登入。一個帶有您的登入 ID、電子郵件與姓名，以及儀表板為您使用之憑證的簽章工作階段 cookie。為 <code>.kiff.dev</code> 設定。持續 24 小時，或直到您登出。</li><li><strong><code>kiff_flash</code></strong> — 把一次性訊息帶到下一頁，例如「您的金鑰已建立」。已簽章；新金鑰永不在其中。為 <code>.kiff.dev</code> 設定。下一頁讀取後刪除，最長 5 分鐘。</li><li><strong><code>kiff_cb_attempts</code></strong> — 計算登入頁重新載入的次數，以停止循環的登入。只送到該頁。持續 5 分鐘，並在登入開始或成功時清除。</li></ul><p>我們不使用分析 cookie、廣告 cookie 或任何第三方追蹤器。若我們日後新增，會依 ePrivacy 與 EDPB 2023 年關於追蹤技術的指引，在設定 cookie 之前顯示同意橫幅。</p><p>若您透過 Clerk（我們的驗證次處理者）登入，Clerk 也會在其自己的前端網域（<code>clerk.kiff.dev</code>）設定 cookie。這些 cookie 是 Clerk 在其登入流程中辨識您所必需，除我們的政策外也受 Clerk 隱私權政策規範。詳情見次處理者清單。</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<section id=\"cookies\"><h2>10. Cookie</h2><p>我們設定六個 cookie，全都是絕對必要的、第一方的、僅透過 HTTPS 送出，且頁面上的指令碼無法讀取。依歐盟 ePrivacy 規則，它們不需要同意；我們列出它們讓您知道它們的存在。<a href=\"/cookies\">Cookie 政策</a> （英文）有詳細說明。</p><ul><li><strong><code>__Host-kiff_session</code></strong> — 讓您保持登入。一個帶有您的登入 ID、電子郵件與姓名，以及儀表板為您使用之憑證的簽章工作階段 cookie。僅為 <code>app.kiff.dev</code> 設定。持續 24 小時，或直到您登出。</li><li><strong><code>kiff_signed_in</code></strong> — 告訴 kiff.dev 的其他頁面您已登入，讓選單能顯示您的帳戶。它只記載您的登入何時結束：沒有 ID、電子郵件或憑證，也無法用來以您的身分行事。為 <code>.kiff.dev</code> 設定。隨您的登入一同結束，並在您登出時刪除。</li><li><strong><code>kiff_flash</code></strong> — 把一次性訊息帶到下一頁，例如「您的金鑰已建立」。已簽章；新金鑰永不在其中。僅為 <code>app.kiff.dev</code> 設定。下一頁讀取後刪除，最長 5 分鐘。</li><li><strong><code>kiff_cb_attempts</code></strong> — 計算登入頁重新載入的次數，以停止循環的登入。只送到該頁。持續 5 分鐘，並在登入開始或成功時清除。</li><li><strong><code>kiff_app_signin</code></strong> 與 <strong><code>kiff_app_signin_held</code></strong> — 僅在 tafs 應用程式透過您的瀏覽器為您登入時使用：它們帶有該登入請求的 ID 與時間，經過簽章，且只會傳送到 <code>app.kiff.dev</code> 上的應用程式登入頁面。它們持續 10 分鐘；請求得到回覆時，第一個會被刪除。</li></ul><p>我們不使用分析 cookie、廣告 cookie 或任何第三方追蹤器。若我們日後新增，會依 ePrivacy 與 EDPB 2023 年關於追蹤技術的指引，在設定 cookie 之前顯示同意橫幅。</p><p>若您透過 Clerk（我們的驗證次處理者）登入，Clerk 也會在其自己的前端網域（<code>clerk.kiff.dev</code>）設定 cookie。這些 cookie 是 Clerk 在其登入流程中辨識您所必需，除我們的政策外也受 Clerk 隱私權政策規範。詳情見次處理者清單。</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -627,7 +627,7 @@ func privacyContactZH() templ.Component {
 			templ_7745c5c3_Var21 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. 聯絡我們</h2><p>隱私問題與權利請求：<a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>。</p><p>寄給 Kiff Agents OÜ 的正式法律通知：<a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>，或郵寄至 Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estonia。</p><p>申訴的主要監管機關：<a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">愛沙尼亞資料保護監察局（Andmekaitse Inspektsioon）</a>。</p><hr><p class=\"legal-footnote\"><strong>文件版本：</strong>v0.1。<br><strong>最後更新：</strong>2026 年十二月 4 日。</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<section id=\"contact\"><h2>15. 聯絡我們</h2><p>隱私問題與權利請求：<a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>。</p><p>寄給 Kiff Agents OÜ 的正式法律通知：<a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>，或郵寄至 Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estonia。</p><p>申訴的主要監管機關：<a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">愛沙尼亞資料保護監察局（Andmekaitse Inspektsioon）</a>。</p><hr><p class=\"legal-footnote\"><strong>文件版本：</strong>v0.1。<br><strong>最後更新：</strong>2026 年十二月 5 日。</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

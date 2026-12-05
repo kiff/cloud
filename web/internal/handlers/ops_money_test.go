@@ -73,6 +73,7 @@ func TestOpsMoney_SendsTheSignedBodyAndApprovalAsTheyAre(t *testing.T) {
 		{"bonus", "/v1/ops/tenants/ten-abc/bonus", `{"credits":500,"reason":"a tester's top-up"}`},
 		{"discount", "/v1/ops/tenants/ten-abc/discount", `{"rate":20,"covers":"both","ends_on":"2027-06-30","why":"nonprofit","reason":"r"}`},
 		{"discount/end", "/v1/ops/tenants/ten-abc/discount/end", `{"discount":"disc_1",  "reason":"spaced as signed"}`},
+		{"plan", "/v1/ops/tenants/ten-abc/plan", `{"plan":"team","reason":"upgraded to a paid pilot"}`},
 	} {
 		api.mu.Lock()
 		api.writes = nil
@@ -126,12 +127,58 @@ func TestOpsMoney_RefusalsSendNothingAndSaySo(t *testing.T) {
 			t.Errorf("%d: %q, want %s", answer.code, rec.Header().Get("Location"), want)
 		}
 	}
-	// The old bonus route is gone: a form without the passkey step can't
-	// reach the API.
-	api := &moneyAPI{}
-	rec := opsPost(t, newOpsSupportMux(t, api.start(t), mgr), mgr, "/ops/tenants/ten-abc/bonus", url.Values{"credits": {"500"}, "reason": {"r"}})
-	if rec.Code == http.StatusSeeOther || len(api.writes) != 0 {
-		t.Fatalf("old route: %d %q", rec.Code, api.writes)
+	// The old routes are gone: a form without the passkey step can't reach
+	// the API.
+	for path, form := range map[string]url.Values{
+		"/ops/tenants/ten-abc/bonus":               {"credits": {"500"}, "reason": {"r"}},
+		"/ops/tenants/ten-abc/plan":                {"plan": {"team"}, "reason": {"r"}},
+		"/ops/tenants/ten-abc/store-billing/reset": {"confirm": {"ten-abc"}, "reason": {"r"}},
+	} {
+		api := &moneyAPI{}
+		rec := opsPost(t, newOpsSupportMux(t, api.start(t), mgr), mgr, path, form)
+		if rec.Code == http.StatusSeeOther || rec.Code == http.StatusOK || len(api.writes) != 0 {
+			t.Fatalf("old route %s: %d %q", path, rec.Code, api.writes)
+		}
+	}
+}
+
+// Reset store billing is a money write too: the signed body and the approval
+// go to the API as they came, and the page shows the account read back.
+// Without an approval nothing is sent, and the page says why.
+func TestOpsMoney_StoreResetSendsTheApprovalAndShowsTheReadBack(t *testing.T) {
+	t.Parallel()
+	mgr := newOnboardingTestSessionManager(t)
+	body := `{"confirm":"ten-abc","reason":"App Review's account after the TestFlight Solo"}`
+	api := &moneyAPI{answer: http.StatusOK, answered: `{"id":"ten-abc","plan":"","trial":"not_started","apple_reset":true,"reset_at":"2026-12-05T00:20:00Z"}`}
+	rec := opsPost(t, newOpsSupportMux(t, api.start(t), mgr), mgr, "/ops/tenants/ten-abc/money/store-billing/reset", url.Values{
+		"body": {body}, "passkey": {"t=2026-12-04T18:00:00Z,a=e30"}, "confirm": {"not this"},
+	})
+	if rec.Code != http.StatusOK || strings.Contains(rec.Body.String(), "Nothing was reset") {
+		t.Fatalf("reset: %d %s", rec.Code, rec.Body.String())
+	}
+	api.mu.Lock()
+	got := append([]string(nil), api.writes...)
+	api.mu.Unlock()
+	if want := "/v1/ops/tenants/ten-abc/store-billing/reset " + body + " t=2026-12-04T18:00:00Z,a=e30"; len(got) != 1 || got[0] != want {
+		t.Fatalf("the API got %q, want %q", got, want)
+	}
+
+	for name, c := range map[string]struct {
+		form   url.Values
+		answer int
+		said   string
+	}{
+		"no approval":      {url.Values{"confirm": {"ten-abc"}, "reason": {"r"}}, 0, "it needs an approval with your own passkey"},
+		"approval refused": {url.Values{"body": {body}, "passkey": {"t=x,a=e30"}}, http.StatusForbidden, "it needs a fresh approval with your own passkey"},
+	} {
+		api := &moneyAPI{answer: c.answer, answered: `{"error":"passkey_required","message":"m"}`}
+		rec := opsPost(t, newOpsSupportMux(t, api.start(t), mgr), mgr, "/ops/tenants/ten-abc/money/store-billing/reset", c.form)
+		if !strings.Contains(rec.Body.String(), "Nothing was reset") || !strings.Contains(rec.Body.String(), c.said) {
+			t.Errorf("%s: %d %s", name, rec.Code, rec.Body.String())
+		}
+		if name == "no approval" && len(api.writes) != 0 {
+			t.Errorf("no approval: sent %q", api.writes)
+		}
 	}
 }
 
@@ -151,6 +198,12 @@ func TestOpsMoney_TheTenantPageOffersWhatCanBeApproved(t *testing.T) {
 		`data-api-path="/v1/ops/tenants/ten-abc/bonus"`,
 		`data-operator-tenant="ten-op"`,
 		`data-body="credits:int,reason"`,
+		`action="/ops/tenants/ten-abc/money/plan"`,
+		`data-api-path="/v1/ops/tenants/ten-abc/plan"`,
+		`data-body="plan,reason"`,
+		`action="/ops/tenants/ten-abc/money/store-billing/reset"`,
+		`data-api-path="/v1/ops/tenants/ten-abc/store-billing/reset"`,
+		`data-body="confirm,reason"`,
 	} {
 		if !strings.Contains(body, want) {
 			t.Fatalf("missing %q", want)
@@ -190,7 +243,11 @@ func TestOpsMoney_TheTenantPageOffersWhatCanBeApproved(t *testing.T) {
 	}
 
 	body = page(&moneyAPI{rate: `{"discount":null}`}, "/ops/tenants/ten-abc")
-	if strings.Contains(body, "data-kiff-money") || !strings.Contains(body, "Your own account can't be read") {
+	if strings.Contains(body, "data-kiff-money") || !strings.Contains(body, "Your own account can't be read") ||
+		!strings.Contains(body, "The plan can't be changed here now.") || !strings.Contains(body, "Store billing can't be reset here now.") {
 		t.Fatal("no operator account: money forms offered")
+	}
+	if strings.Contains(body, `name="plan"`) || strings.Contains(body, `name="confirm"`) {
+		t.Fatal("no operator account: the plan or reset form is still there")
 	}
 }

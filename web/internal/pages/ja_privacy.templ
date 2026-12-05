@@ -38,7 +38,7 @@ templ privacyHeadJA() {
 		<p class="legal-badge">プライバシーポリシー · v0.1</p>
 		<h1>プライバシーポリシー</h1>
 		<p class="legal-meta">
-			<strong>最終更新日：</strong>2026年12月4日
+			<strong>最終更新日：</strong>2026年12月5日
 			<strong>発効日：</strong>2026年5月24日
 		</p>
 		<p class="legal-disclaimer">
@@ -561,7 +561,7 @@ templ privacyCookiesJA() {
 	<section id="cookies">
 		<h2>10. Cookie</h2>
 		<p>
-			私たちは三つのCookieを設定します。いずれも厳密に必要なファースト
+			私たちは六つのCookieを設定します。いずれも厳密に必要なファースト
 			パーティのCookieで、HTTPSでのみ送信され、ページ上のスクリプトからは
 			読み取れません。EUのeプライバシー規則のもとでは同意は不要ですが、
 			存在を知っていただくために記載しています。詳細は
@@ -569,17 +569,19 @@ templ privacyCookiesJA() {
 		</p>
 		<ul>
 			<li>
-				<strong><code>kiff_session</code></strong> — サインインした状態を
+				<strong><code>__Host-kiff_session</code></strong> — サインインした状態を
 				保ちます。あなたのサインインID、メールアドレス、名前、および
 				ダッシュボードがあなたのために使う認証情報を含む、署名された
-				セッションCookieです。<code>.kiff.dev</code>に対して設定されます。
+				セッションCookieです。<code>app.kiff.dev</code>に対してのみ設定されます。
 				有効期間は24時間、またはあなたがサインアウトするまでです。
+			</li>
+			<li>
+				<strong><code>kiff_signed_in</code></strong> — サインインしていることをkiff.devのほかのページに伝え、メニューにあなたのアカウントを表示できるようにします。含まれるのはサインインが終わる時刻だけで、ID、メールアドレス、認証情報は含まれず、あなたとして操作するためには使えません。<code>.kiff.dev</code>に対して設定されます。サインインの終了とともに期限が切れ、サインアウトすると削除されます。
 			</li>
 			<li>
 				<strong><code>kiff_flash</code></strong> — 「キーが作成されました」の
 				ような一度限りのメッセージを次のページに運びます。署名されており、
-				新しいキーが含まれることはありません。<code>.kiff.dev</code>に
-				対して設定されます。次のページが読み取ったときに削除され、長くとも
+				新しいキーが含まれることはありません。<code>app.kiff.dev</code>に対してのみ設定されます。次のページが読み取ったときに削除され、長くとも
 				5分で削除されます。
 			</li>
 			<li>
@@ -587,6 +589,9 @@ templ privacyCookiesJA() {
 				再読み込みされた回数を数え、ループするサインインを止めます。
 				そのページにのみ送信されます。有効期間は5
 				分で、サインインが開始または成功したときに消去されます。
+			</li>
+			<li>
+				<strong><code>kiff_app_signin</code></strong>と<strong><code>kiff_app_signin_held</code></strong> — tafsアプリがブラウザ経由であなたをサインインさせるときにだけ使われます。そのサインイン要求のIDと時刻を署名付きで含み、<code>app.kiff.dev</code>のアプリ用サインインページにだけ送信されます。有効期間は10分で、最初のものは要求に応答した時点で削除されます。
 			</li>
 		</ul>
 		<p>
@@ -691,7 +696,7 @@ templ privacyContactJA() {
 
 		<p class="legal-footnote">
 			<strong>文書のバージョン：</strong>v0.1。<br/>
-			<strong>最終更新日：</strong>2026年12月4日
+			<strong>最終更新日：</strong>2026年12月5日
 		</p>
 	</section>
 }

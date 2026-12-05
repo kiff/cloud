@@ -36,7 +36,7 @@ templ privacyHeadRO() {
 		<p class="legal-badge">Politica de confidențialitate · v0.1</p>
 		<h1>Politica de confidențialitate</h1>
 		<p class="legal-meta">
-			<strong>Ultima actualizare:</strong> 4 decembrie 2026.
+			<strong>Ultima actualizare:</strong> 5 decembrie 2026.
 			<strong>Data intrării în vigoare:</strong> 24 mai 2026.
 		</p>
 		<p class="legal-disclaimer">
@@ -637,7 +637,7 @@ templ privacyCookiesRO() {
 	<section id="cookies">
 		<h2>10. Cookie-uri</h2>
 		<p>
-			Setăm trei cookie-uri, toate strict necesare, proprii,
+			Setăm șase cookie-uri, toate strict necesare, proprii,
 			trimise numai prin HTTPS și care nu pot fi citite de
 			scripturile din pagină. Conform normelor UE privind
 			confidențialitatea comunicațiilor electronice, nu necesită
@@ -646,18 +646,21 @@ templ privacyCookiesRO() {
 		</p>
 		<ul>
 			<li>
-				<strong><code>kiff_session</code></strong> — vă menține
+				<strong><code>__Host-kiff_session</code></strong> — vă menține
 				autentificat. Un cookie de sesiune semnat care conține
 				ID-ul autentificării, adresa de e-mail și numele
 				dumneavoastră, precum și credențiala pe care panoul de
-				control o folosește pentru dumneavoastră. Setat pentru <code>.kiff.dev</code>.
+				control o folosește pentru dumneavoastră. Setat numai pentru <code>app.kiff.dev</code>.
 				Durează 24 de ore sau până vă deconectați.
+			</li>
+			<li>
+				<strong><code>kiff_signed_in</code></strong> — le spune celorlalte pagini kiff.dev că sunteți autentificat, ca meniul să vă poată arăta contul. Conține doar momentul în care se încheie autentificarea dumneavoastră: niciun ID, nicio adresă de e-mail sau credențială, și nu poate fi folosit pentru a acționa în numele dumneavoastră. Setat pentru <code>.kiff.dev</code>. Expiră odată cu autentificarea și este șters când vă deconectați.
 			</li>
 			<li>
 				<strong><code>kiff_flash</code></strong> — transmite un
 				mesaj unic către pagina următoare, de exemplu „cheia
 				dumneavoastră a fost creată”. Semnat; o cheie nouă nu se
-				află niciodată în el. Setat pentru <code>.kiff.dev</code>.
+				află niciodată în el. Setat numai pentru <code>app.kiff.dev</code>.
 				Șters când pagina următoare îl citește și după cel mult 5 minute.
 			</li>
 			<li>
@@ -666,6 +669,9 @@ templ privacyCookiesRO() {
 				încât o autentificare care intră în buclă să fie oprită.
 				Trimis numai către acea pagină. Durează 5
 				minute și este șters când o autentificare începe sau reușește.
+			</li>
+			<li>
+				<strong><code>kiff_app_signin</code></strong> și <strong><code>kiff_app_signin_held</code></strong> — folosite numai când aplicația tafs vă autentifică prin browser: conțin ID-ul și ora acelei cereri de autentificare, semnate, și sunt trimise numai către pagina de autentificare a aplicației de pe <code>app.kiff.dev</code>. Durează 10 minute; primul este șters când cererea primește răspuns.
 			</li>
 		</ul>
 		<p>
@@ -787,7 +793,7 @@ templ privacyContactRO() {
 
 		<p class="legal-footnote">
 			<strong>Versiunea documentului:</strong> v0.1.<br/>
-			<strong>Ultima actualizare:</strong> 4 decembrie 2026.
+			<strong>Ultima actualizare:</strong> 5 decembrie 2026.
 		</p>
 	</section>
 }

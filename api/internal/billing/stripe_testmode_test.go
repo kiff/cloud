@@ -19,10 +19,16 @@
 //
 // Either way, an answer that says livemode: true stops the run.
 //
+// STRIPE_TEST_VERSION (a version such as 2025-03-31.basil) sends every
+// request at that Stripe API version, so a run can match the version live
+// KIFF is on; a request that names its own version keeps it. Unset, the CLI
+// sends its own version and a key the account's default.
+//
 // Each check makes its own test clock, customer, products and prices, tagged
 // with the run's id, and removes them at the end (deleting the clock removes
 // its customers and their subscriptions). What a check prints is its step
-// and Stripe's error code, never an id, an amount or a key: the log may be
+// and Stripe's error code and message (refusal), never an id, an amount or a
+// key: the log may be
 // public.
 package billing
 
@@ -51,12 +57,16 @@ const metaTestRun = "kiff_stripetest"
 // sending anything.
 func testMode(t *testing.T) *Stripe {
 	t.Helper()
+	version := strings.TrimSpace(os.Getenv("STRIPE_TEST_VERSION"))
+	if version != "" && !stripeVersion.MatchString(version) {
+		t.Fatal("STRIPE_TEST_VERSION isn't a Stripe API version: nothing was sent")
+	}
 	if os.Getenv("STRIPE_TEST_VIA") == "cli" {
 		if _, err := exec.LookPath("stripe"); err != nil {
 			t.Fatal("STRIPE_TEST_VIA=cli, but there's no stripe CLI on PATH")
 		}
 		// The client's key is a placeholder: the CLI sends its own.
-		return NewStripe("sk_test_held_by_the_cli", WithHTTPClient(&http.Client{Timeout: 3 * time.Minute, Transport: testModeOnly{cli{}}}))
+		return NewStripe("sk_test_held_by_the_cli", WithHTTPClient(&http.Client{Timeout: 3 * time.Minute, Transport: testModeOnly{next: cli{}, version: version}}))
 	}
 	key := strings.TrimSpace(os.Getenv("STRIPE_TEST_KEY"))
 	if key == "" {
@@ -65,7 +75,7 @@ func testMode(t *testing.T) *Stripe {
 	if !strings.HasPrefix(key, "sk_test_") && !strings.HasPrefix(key, "rk_test_") {
 		t.Fatal("STRIPE_TEST_KEY isn't a test-mode key: nothing was sent")
 	}
-	return NewStripe(key, WithHTTPClient(&http.Client{Timeout: 60 * time.Second, Transport: testModeOnly{http.DefaultTransport}}))
+	return NewStripe(key, WithHTTPClient(&http.Client{Timeout: 60 * time.Second, Transport: testModeOnly{next: http.DefaultTransport, version: version}}))
 }
 
 // liveSeen is set by the first answer that says livemode: true; every
@@ -74,11 +84,22 @@ var liveSeen atomic.Bool
 
 // testModeOnly refuses to send once an answer said livemode: true, and
 // turns such an answer into an error.
-type testModeOnly struct{ next http.RoundTripper }
+// With a version, a request that names none is sent at it.
+type testModeOnly struct {
+	next    http.RoundTripper
+	version string
+}
+
+// stripeVersion is a Stripe API version's shape: a date, then its release.
+var stripeVersion = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}(\.[a-z]+)?$`)
 
 func (m testModeOnly) RoundTrip(req *http.Request) (*http.Response, error) {
 	if liveSeen.Load() {
 		return nil, errors.New("an earlier answer was live mode: nothing more is sent")
+	}
+	if m.version != "" && req.Header.Get("Stripe-Version") == "" {
+		req = req.Clone(req.Context())
+		req.Header.Set("Stripe-Version", m.version)
 	}
 	resp, err := m.next.RoundTrip(req)
 	if err != nil {
@@ -98,7 +119,7 @@ func (m testModeOnly) RoundTrip(req *http.Request) (*http.Response, error) {
 }
 
 // cli sends a request through the Stripe CLI as it's signed in: the same
-// method, path, form and idempotency key, never --live. Its answer comes
+// method, path, form, idempotency key and API version, never --live. Its answer comes
 // back as Stripe's: 200 with the object, or the error with a status from
 // its type.
 type cli struct{}
@@ -125,6 +146,9 @@ func (cli) RoundTrip(req *http.Request) (*http.Response, error) {
 	}
 	if k := req.Header.Get("Idempotency-Key"); k != "" {
 		args = append(args, "--idempotency", k)
+	}
+	if v := req.Header.Get("Stripe-Version"); v != "" {
+		args = append(args, "--stripe-version", v)
 	}
 	keys := make([]string, 0, len(form))
 	for k := range form {
@@ -172,30 +196,15 @@ func (cli) RoundTrip(req *http.Request) (*http.Response, error) {
 	}, nil
 }
 
-// must stops the check at step on err, naming Stripe's code and status only.
+// must stops the check at step on err, naming Stripe's status, code and
+// message, with no Stripe id, request path or email address (refusal).
 func must(t *testing.T, step string, err error) {
 	t.Helper()
 	if err == nil {
 		return
 	}
-	var se *StripeError
-	if errors.As(err, &se) {
-		t.Fatalf("%s: Stripe refused it (status %d, code %q)", step, se.Status, se.Code)
-	}
-	t.Fatalf("%s: %v", step, redacted(err))
+	t.Fatal(refusal(step, err))
 }
-
-// redacted is err's text without Stripe ids or request paths, so a
-// transport error can't print one.
-func redacted(err error) string {
-	s := stripeURL.ReplaceAllString(err.Error(), "(a Stripe request)")
-	return stripeID.ReplaceAllString(s, "${1}_…")
-}
-
-var (
-	stripeURL = regexp.MustCompile(`(?:https://api\.stripe\.com)?/v1/[^\s"]*`)
-	stripeID  = regexp.MustCompile(`\b([a-z]{2,8})_[A-Za-z0-9]{8,}`)
-)
 
 // world is one check's own Stripe objects.
 type world struct {

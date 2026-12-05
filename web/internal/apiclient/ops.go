@@ -359,14 +359,6 @@ func (c *Client) OpsAlertActionBearer(ctx context.Context, bearer, id, action, n
 	return err
 }
 
-// OpsChangePlanBearer sets a tenant's plan (audited on the API side).
-func (c *Client) OpsChangePlanBearer(ctx context.Context, bearer, tenantID, plan, reason string) error {
-	path := "/v1/ops/tenants/" + url.PathEscape(tenantID) + "/plan"
-	body := `{"plan":` + jsonString(plan) + `,"reason":` + jsonString(reason) + `}`
-	_, err := c.do(ctx, bearer, http.MethodPost, path, strings.NewReader(body))
-	return err
-}
-
 // OpsStoreReset is an account's billing as the API reads it back after
 // Reset store billing.
 type OpsStoreReset struct {
@@ -393,23 +385,6 @@ type OpsStoreReset struct {
 type OpsStorePacksSetAside struct {
 	Packs   int   `json:"packs"`
 	Credits int64 `json:"credits"`
-}
-
-// OpsResetStoreBillingBearer puts a review or test account back to no plan
-// after a store purchase: confirm is the account's id typed back, reason is
-// required; audited on the API side. It answers the account read back.
-func (c *Client) OpsResetStoreBillingBearer(ctx context.Context, bearer, tenantID, confirm, reason string) (*OpsStoreReset, error) {
-	path := "/v1/ops/tenants/" + url.PathEscape(tenantID) + "/store-billing/reset"
-	body := `{"confirm":` + jsonString(confirm) + `,"reason":` + jsonString(reason) + `}`
-	raw, err := c.do(ctx, bearer, http.MethodPost, path, strings.NewReader(body))
-	if err != nil {
-		return nil, err
-	}
-	var out OpsStoreReset
-	if err := json.Unmarshal(raw, &out); err != nil {
-		return nil, fmt.Errorf("apiclient: decode store billing reset: %w", err)
-	}
-	return &out, nil
 }
 
 // OpsSetLabelBearer sets the operators' label on a tenant ("" for none);

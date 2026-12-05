@@ -72,6 +72,11 @@ type Schedule struct {
 	EndBehavior string            `json:"end_behavior"`
 	Metadata    map[string]string `json:"metadata"`
 	Phases      []SchedulePhase   `json:"phases"`
+	// CurrentPhase is the phase in force now, none before the schedule starts.
+	CurrentPhase *struct {
+		StartDate int64 `json:"start_date"`
+		EndDate   int64 `json:"end_date"`
+	} `json:"current_phase"`
 }
 
 // SchedulePhase is one phase of a schedule: from when to when, on which
@@ -87,6 +92,10 @@ type SchedulePhase struct {
 	// coupon, or a promotion code. A schedule made from a subscription
 	// carries the subscription's.
 	Discounts []PhaseDiscount `json:"discounts"`
+	// AutomaticTax is whether Stripe works out the phase's tax.
+	AutomaticTax struct {
+		Enabled bool `json:"enabled"`
+	} `json:"automatic_tax"`
 }
 
 // PhaseDiscount is one discount on a schedule's phase; one of its fields is
@@ -157,6 +166,12 @@ func (s *Stripe) ChangeTierNow(ctx context.Context, c TierChange) (TierChanged, 
 	return res, nil
 }
 
+// ScheduleVersion is the Stripe API version the schedule's phases are set
+// at. A phase's length is its duration from 2025-07-30.basil on, and the
+// older iterations is refused from 2025-09-30.clover on, so neither works at
+// every version an account can default to: this call names its own.
+const ScheduleVersion = "2025-09-30.clover"
+
 // ChangeTierAtPeriodEnd puts the change on a subscription schedule: this
 // tier until the period ends, then the new one, after which the schedule
 // lets the subscription go on by itself (end_behavior=release). Nothing is
@@ -191,8 +206,10 @@ func (s *Stripe) ChangeTierAtPeriodEnd(ctx context.Context, c TierChange, schedu
 		"phases[0][start_date]":            {strconv.FormatInt(now.StartDate, 10)},
 		"phases[0][end_date]":              {strconv.FormatInt(now.EndDate, 10)},
 		"phases[0][proration_behavior]":    {"none"},
-		"phases[1][iterations]":            {"1"},
-		"phases[1][proration_behavior]":    {"none"},
+		// One month: every tier price is monthly (ResolveTierPrices).
+		"phases[1][duration][interval]":       {"month"},
+		"phases[1][duration][interval_count]": {"1"},
+		"phases[1][proration_behavior]":       {"none"},
 		// VAT as every checkout has it (automatic_tax), set on both phases
 		// rather than left to what a phase inherits.
 		"phases[0][automatic_tax][enabled]": {"true"},
@@ -218,50 +235,58 @@ func (s *Stripe) ChangeTierAtPeriodEnd(ctx context.Context, c TierChange, schedu
 	// new tier's in place of the Solo item's.
 	replaced := false
 	for i, it := range now.Items {
-		q := strconv.Itoa(max(it.Quantity, 1))
-		form.Set(fmt.Sprintf("phases[0][items][%d][price]", i), it.Price)
-		form.Set(fmt.Sprintf("phases[0][items][%d][quantity]", i), q)
+		setPhaseItem(form, 0, i, it.Price, it.Quantity)
 		next := it.Price
 		if it.Price == c.Item.Price.ID {
 			next, replaced = c.PriceID, true
 		}
-		form.Set(fmt.Sprintf("phases[1][items][%d][price]", i), next)
-		form.Set(fmt.Sprintf("phases[1][items][%d][quantity]", i), q)
+		setPhaseItem(form, 1, i, next, it.Quantity)
 	}
 	if !replaced {
 		return TierChanged{}, fmt.Errorf("stripe: schedule %q doesn't hold the subscription's solo price", sc.ID)
 	}
-	if err := s.callKeyed(ctx, http.MethodPost, "/v1/subscription_schedules/"+url.PathEscape(sc.ID), form, &sc, c.Key+"-phases"); err != nil {
+	if err := s.callAt(ctx, http.MethodPost, "/v1/subscription_schedules/"+url.PathEscape(sc.ID), form, &sc, c.Key+"-phases", ScheduleVersion); err != nil {
 		return TierChanged{}, err
 	}
 	return TierChanged{From: time.Unix(now.EndDate, 0).UTC()}, nil
 }
 
-// phaseDiscounts is the phase's discounts, then each of the subscription's
-// that the phase doesn't name, once each; entries with nothing set are left
-// out.
+// phaseDiscounts is the phase's discounts as the schedule lists them, once
+// each; entries with nothing set are left out. A schedule made from the
+// subscription lists the subscription's own discounts there (by coupon or by
+// id), so the subscription's list is added only when the phase lists none:
+// added beside them, one coupon would be on the phase twice, which Stripe
+// refuses.
 func phaseDiscounts(phase []PhaseDiscount, subscription []string) []PhaseDiscount {
 	var out []PhaseDiscount
-	seen := map[string]bool{}
+	seen := map[PhaseDiscount]bool{}
 	for _, d := range phase {
-		if d.Discount == "" && d.Coupon == "" && d.PromotionCode == "" {
+		if (d == PhaseDiscount{}) || seen[d] {
 			continue
 		}
-		if d.Discount != "" {
-			if seen[d.Discount] {
-				continue
-			}
-			seen[d.Discount] = true
-		}
+		seen[d] = true
 		out = append(out, d)
 	}
+	if len(out) > 0 {
+		return out
+	}
 	for _, id := range subscription {
-		if id != "" && !seen[id] {
-			seen[id] = true
-			out = append(out, PhaseDiscount{Discount: id})
+		if d := (PhaseDiscount{Discount: id}); id != "" && !seen[d] {
+			seen[d] = true
+			out = append(out, d)
 		}
 	}
 	return out
+}
+
+// setPhaseItem sets phase p's item i: its price, and its quantity when the
+// schedule has one. A metered price has none (Stripe reads it as 0) and
+// refuses one being set.
+func setPhaseItem(form url.Values, p, i int, price string, quantity int) {
+	form.Set(fmt.Sprintf("phases[%d][items][%d][price]", p, i), price)
+	if quantity > 0 {
+		form.Set(fmt.Sprintf("phases[%d][items][%d][quantity]", p, i), strconv.Itoa(quantity))
+	}
 }
 
 // KeepTier releases a tier change KIFF scheduled (Schedule.KIFFs): the

@@ -69,22 +69,94 @@ func (s *Stripe) DeleteDiscountCoupon(ctx context.Context, couponID string) erro
 
 // ApplyDiscount puts a rate's coupon on the account's subscription, keyed
 // by the rate, from its next invoice; nothing is prorated or invoiced now.
+// The coupon becomes the subscription's only discount. While a schedule
+// governs the subscription (a tier change waiting for the period's end), it's
+// set on the schedule's phases instead, the one now and those after it, so the
+// next phase keeps it (setScheduleDiscounts).
 func (s *Stripe) ApplyDiscount(ctx context.Context, subscriptionID string, d Discount) error {
 	if subscriptionID == "" || d.CouponID == "" {
 		return errors.New("stripe: applying a rate needs the subscription and the coupon")
 	}
+	key := "kiff-discount-" + d.ID + "-apply"
+	if done, err := s.setScheduleDiscounts(ctx, subscriptionID, []PhaseDiscount{{Coupon: d.CouponID}}, key); done || err != nil {
+		return err
+	}
 	form := url.Values{"discounts[0][coupon]": {d.CouponID}, "proration_behavior": {"none"}}
-	return s.callKeyed(ctx, http.MethodPost, "/v1/subscriptions/"+url.PathEscape(subscriptionID), form, nil, "kiff-discount-"+d.ID+"-apply")
+	return s.callKeyed(ctx, http.MethodPost, "/v1/subscriptions/"+url.PathEscape(subscriptionID), form, nil, key)
 }
 
 // RemoveDiscount takes every discount off the subscription, keyed by the
-// rate it ends: the next invoice is at full price.
+// rate it ends: the next invoice is at full price. While a schedule governs
+// the subscription, it takes them off the schedule's phases, the one now and
+// those after it, so the next phase doesn't put the rate back.
 func (s *Stripe) RemoveDiscount(ctx context.Context, subscriptionID string, d Discount) error {
 	if subscriptionID == "" {
 		return errors.New("stripe: removing a rate needs the subscription")
 	}
+	key := "kiff-discount-" + d.ID + "-remove"
+	if done, err := s.setScheduleDiscounts(ctx, subscriptionID, nil, key); done || err != nil {
+		return err
+	}
 	form := url.Values{"discounts": {""}, "proration_behavior": {"none"}}
-	return s.callKeyed(ctx, http.MethodPost, "/v1/subscriptions/"+url.PathEscape(subscriptionID), form, nil, "kiff-discount-"+d.ID+"-remove")
+	return s.callKeyed(ctx, http.MethodPost, "/v1/subscriptions/"+url.PathEscape(subscriptionID), form, nil, key)
+}
+
+// setScheduleDiscounts sets discounts on every phase of the schedule that
+// governs the subscription, from the one in force now on (none: no
+// discount), and says done. With no schedule, or one that no longer governs
+// it, it does nothing and says not done: the subscription itself is written.
+// Only a schedule KIFF made (a tier change) or a bare one is written. Each
+// phase is sent back as the schedule has it (dates, prices, quantities, tax),
+// with nothing prorated, at ScheduleVersion; keyed by key. Any other live
+// schedule may carry phase settings KIFF doesn't send back, which a write
+// would reset, so it's ErrScheduleNotKIFFs and nothing is written, neither
+// the schedule nor the subscription.
+func (s *Stripe) setScheduleDiscounts(ctx context.Context, subscriptionID string, discounts []PhaseDiscount, key string) (done bool, err error) {
+	sub, err := s.Subscription(ctx, subscriptionID)
+	if err != nil || sub.Schedule == "" {
+		return false, err
+	}
+	sc, err := s.SubscriptionSchedule(ctx, sub.Schedule)
+	if err != nil || !sc.Live() {
+		return false, err
+	}
+	if !sc.KIFFs() && !sc.Bare() {
+		return true, ErrScheduleNotKIFFs
+	}
+	var from int64
+	if sc.CurrentPhase != nil {
+		from = sc.CurrentPhase.StartDate
+	}
+	form := url.Values{"proration_behavior": {"none"}}
+	n := 0
+	for _, ph := range sc.Phases {
+		if ph.StartDate < from || len(ph.Items) == 0 {
+			continue
+		}
+		pre := fmt.Sprintf("phases[%d]", n)
+		if n == 0 {
+			form.Set(pre+"[start_date]", strconv.FormatInt(ph.StartDate, 10))
+		}
+		if ph.EndDate != 0 {
+			form.Set(pre+"[end_date]", strconv.FormatInt(ph.EndDate, 10))
+		}
+		form.Set(pre+"[proration_behavior]", "none")
+		form.Set(pre+"[automatic_tax][enabled]", strconv.FormatBool(ph.AutomaticTax.Enabled))
+		for i, it := range ph.Items {
+			setPhaseItem(form, n, i, it.Price, it.Quantity)
+		}
+		if len(discounts) == 0 {
+			form.Set(pre+"[discounts]", "")
+		}
+		for i, d := range discounts {
+			form.Set(fmt.Sprintf("%s[discounts][%d][coupon]", pre, i), d.Coupon)
+		}
+		n++
+	}
+	if n == 0 {
+		return false, fmt.Errorf("stripe: schedule %q has no phase from now on", sc.ID)
+	}
+	return true, s.callAt(ctx, http.MethodPost, "/v1/subscription_schedules/"+url.PathEscape(sc.ID), form, nil, key+"-schedule", ScheduleVersion)
 }
 
 // CoveredPrice is one price a rate covers, as Stripe has it now: its id,

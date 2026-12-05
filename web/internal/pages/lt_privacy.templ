@@ -40,7 +40,7 @@ templ privacyHeadLT() {
 		<p class="legal-badge">Privatumo politika · v0.1</p>
 		<h1>Privatumo politika</h1>
 		<p class="legal-meta">
-			<strong>Paskutinį kartą atnaujinta:</strong> 2026 m. gruodžio 4 d.
+			<strong>Paskutinį kartą atnaujinta:</strong> 2026 m. gruodžio 5 d.
 			<strong>Įsigaliojimo data:</strong> 2026 m. gegužės 24 d.
 		</p>
 		<p class="legal-disclaimer">
@@ -623,7 +623,7 @@ templ privacyCookiesLT() {
 	<section id="cookies">
 		<h2>10. Slapukai</h2>
 		<p>
-			Nustatome tris slapukus, visi jie būtinai reikalingi,
+			Nustatome šešis slapukus, visi jie būtinai reikalingi,
 			pirmosios šalies, siunčiami tik per HTTPS ir neperskaitomi
 			puslapio scenarijų. Pagal ES e. privatumo taisykles jiems
 			nereikia sutikimo; juos išvardijame, kad žinotumėte, jog
@@ -632,18 +632,21 @@ templ privacyCookiesLT() {
 		</p>
 		<ul>
 			<li>
-				<strong><code>kiff_session</code></strong> — palaiko jūsų
+				<strong><code>__Host-kiff_session</code></strong> — palaiko jūsų
 				prisijungimą. Pasirašytas sesijos slapukas su jūsų
 				prisijungimo identifikatoriumi, el. paštu ir vardu, taip
 				pat prisijungimo duomenimis, kuriuos valdymo skydelis
-				naudoja jūsų vardu. Nustatomas <code>.kiff.dev</code>.
+				naudoja jūsų vardu. Nustatomas tik <code>app.kiff.dev</code>.
 				Galioja 24 valandas arba kol atsijungiate.
+			</li>
+			<li>
+				<strong><code>kiff_signed_in</code></strong> — praneša kitiems kiff.dev puslapiams, kad esate prisijungę, kad meniu galėtų rodyti jūsų paskyrą. Jame yra tik tai, kada baigiasi jūsų prisijungimas: jokio identifikatoriaus, el. pašto ar prisijungimo duomenų, ir jo negalima panaudoti veikti jūsų vardu. Nustatomas <code>.kiff.dev</code>. Baigiasi kartu su jūsų prisijungimu ir ištrinamas, kai atsijungiate.
 			</li>
 			<li>
 				<strong><code>kiff_flash</code></strong> — perduoda
 				vienkartinį pranešimą kitam puslapiui, pavyzdžiui, „jūsų
 				raktas sukurtas“. Pasirašytas; naujo rakto jame niekada
-				nėra. Nustatomas <code>.kiff.dev</code>. Ištrinamas, kai
+				nėra. Nustatomas tik <code>app.kiff.dev</code>. Ištrinamas, kai
 				kitas puslapis jį perskaito, ir galioja ne ilgiau kaip 5
 				minutes.
 			</li>
@@ -653,6 +656,9 @@ templ privacyCookiesLT() {
 				kad būtų sustabdytas užsiciklinęs prisijungimas.
 				Siunčiamas tik į tą puslapį. Galioja 5 minutes ir
 				išvalomas, kai prisijungimas prasideda arba pavyksta.
+			</li>
+			<li>
+				<strong><code>kiff_app_signin</code></strong> ir <strong><code>kiff_app_signin_held</code></strong> — naudojami tik tada, kai programėlė tafs jus prijungia per naršyklę: juose yra tos prisijungimo užklausos identifikatorius ir laikas, pasirašyti, ir jie siunčiami tik į programėlės prisijungimo puslapį <code>app.kiff.dev</code>. Galioja 10 minučių; pirmasis ištrinamas, kai į užklausą atsakoma.
 			</li>
 		</ul>
 		<p>
@@ -768,7 +774,7 @@ templ privacyContactLT() {
 
 		<p class="legal-footnote">
 			<strong>Dokumento versija:</strong> v0.1.<br/>
-			<strong>Paskutinį kartą atnaujinta:</strong> 2026 m. gruodžio 4 d.
+			<strong>Paskutinį kartą atnaujinta:</strong> 2026 m. gruodžio 5 d.
 		</p>
 	</section>
 }

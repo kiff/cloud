@@ -39,7 +39,7 @@ func opsFailFixture(t *testing.T) (*http.ServeMux, *tenant.MemoryStore, *operato
 	alerts := operatoralerts.NewMemoryStore()
 	resetter := &recordingResetter{}
 	h := NewOpsHandler([]string{opsSubject}, tenants, usage.NewMemoryStore(), receipt.NewMemoryStore(),
-		nil, nil, nil, WithOpsControlPlane(failingAudit{}, resetter), WithOpsAlertQueue(alerts))
+		nil, nil, nil, WithOpsControlPlane(failingAudit{}, resetter), WithOpsAlertQueue(alerts), testMoneyOps(t).option())
 	mux := http.NewServeMux()
 	h.Register(mux)
 	return mux, tenants, alerts, resetter, id
@@ -83,7 +83,7 @@ func TestOps_PlanChange_AuditFailureLeavesPlanUnchanged(t *testing.T) {
 	t.Parallel()
 	mux, tenants, _, _, id := opsFailFixture(t)
 
-	rec := doOpsPost(mux, "/v1/ops/tenants/"+id+"/plan", opsSubject, `{"plan":"team","reason":"x"}`)
+	rec := testMoneyOps(t).post(t, mux, "/v1/ops/tenants/"+id+"/plan", `{"plan":"team","reason":"x"}`)
 	if rec.Code != http.StatusInternalServerError {
 		t.Fatalf("want 500 on audit failure, got %d", rec.Code)
 	}

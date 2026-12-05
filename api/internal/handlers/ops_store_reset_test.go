@@ -37,7 +37,7 @@ func storeResetFixture(t *testing.T, testAccount bool) (*http.ServeMux, *tenant.
 		named = []string{" ", id}
 	}
 	h := NewOpsHandler([]string{opsSubject}, tenants, usage.NewMemoryStore(), receipt.NewMemoryStore(),
-		nil, nil, nil, WithOpsControlPlane(audit, resetter), WithOpsStoreTestAccounts(named...))
+		nil, nil, nil, WithOpsControlPlane(audit, resetter), WithOpsStoreTestAccounts(named...), testMoneyOps(t).option())
 	mux := http.NewServeMux()
 	h.Register(mux)
 	return mux, tenants, audit, resetter, id
@@ -73,7 +73,7 @@ func TestOps_ResetStoreBilling(t *testing.T) {
 		"another account": `{"confirm":"` + tenant.NewID() + `","reason":"App Review"}`,
 		"no reason":       `{"confirm":"` + id + `"}`,
 	} {
-		if rec := doOpsPost(mux, path, opsSubject, body); rec.Code != http.StatusBadRequest {
+		if rec := testMoneyOps(t).post(t, mux, path, body); rec.Code != http.StatusBadRequest {
 			t.Fatalf("%s: %d %s", name, rec.Code, rec.Body.String())
 		}
 	}
@@ -87,7 +87,7 @@ func TestOps_ResetStoreBilling(t *testing.T) {
 		t.Fatalf("a refused reset was audited: %+v", entries)
 	}
 
-	rec := doOpsPost(mux, path, opsSubject, `{"confirm":"`+id+`","reason":"App Review account back to no plan after the TestFlight Solo"}`)
+	rec := testMoneyOps(t).post(t, mux, path, `{"confirm":"`+id+`","reason":"App Review account back to no plan after the TestFlight Solo"}`)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("reset: %d %s", rec.Code, rec.Body.String())
 	}
@@ -138,7 +138,7 @@ func TestOps_ResetStoreBillingRefusesOtherBilling(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		if rec := doOpsPost(mux, "/v1/ops/tenants/"+id+"/store-billing/reset", opsSubject, `{"confirm":"`+id+`","reason":"x"}`); rec.Code != http.StatusConflict {
+		if rec := testMoneyOps(t).post(t, mux, "/v1/ops/tenants/"+id+"/store-billing/reset", `{"confirm":"`+id+`","reason":"x"}`); rec.Code != http.StatusConflict {
 			t.Fatalf("%s: %d %s", name, rec.Code, rec.Body.String())
 		}
 		if entries, _ := audit.List(ctx, id, 10); len(entries) != 0 {
@@ -159,7 +159,7 @@ func TestOps_ResetStoreBillingOnlyResetsStoreTestAccounts(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	rec := doOpsPost(mux, "/v1/ops/tenants/"+id+"/store-billing/reset", opsSubject, `{"confirm":"`+id+`","reason":"x"}`)
+	rec := testMoneyOps(t).post(t, mux, "/v1/ops/tenants/"+id+"/store-billing/reset", `{"confirm":"`+id+`","reason":"x"}`)
 	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "store test account") {
 		t.Fatalf("a paying customer's account: %d %s", rec.Code, rec.Body.String())
 	}
@@ -247,10 +247,10 @@ func TestAStoreBillingResetSetsAsideTheStorePacks(t *testing.T) {
 	}
 	audit := operatoraudit.NewMemoryStore()
 	h := NewOpsHandler([]string{opsSubject}, r.tenants, usage.NewMemoryStore(), receipt.NewMemoryStore(), nil, nil, nil,
-		WithOpsControlPlane(audit, &recordingResetter{}), WithOpsStoreTestAccounts(r.id), WithOpsBonusCredits(r.packs))
+		WithOpsControlPlane(audit, &recordingResetter{}), WithOpsStoreTestAccounts(r.id), WithOpsBonusCredits(r.packs), testMoneyOps(t).option())
 	mux := http.NewServeMux()
 	h.Register(mux)
-	rec := doOpsPost(mux, "/v1/ops/tenants/"+r.id+"/store-billing/reset", opsSubject, `{"confirm":"`+r.id+`","reason":"App Review"}`)
+	rec := testMoneyOps(t).post(t, mux, "/v1/ops/tenants/"+r.id+"/store-billing/reset", `{"confirm":"`+r.id+`","reason":"App Review"}`)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("reset: %d %s", rec.Code, rec.Body.String())
 	}
@@ -302,10 +302,10 @@ func TestARefusedStoreBillingResetLeavesThePacks(t *testing.T) {
 	resetter := &recordingResetter{}
 	// The store test accounts are another account's, not this one's.
 	h := NewOpsHandler([]string{opsSubject}, r.tenants, usage.NewMemoryStore(), receipt.NewMemoryStore(), nil, nil, nil,
-		WithOpsControlPlane(audit, resetter), WithOpsStoreTestAccounts(tenant.NewID()), WithOpsBonusCredits(r.packs))
+		WithOpsControlPlane(audit, resetter), WithOpsStoreTestAccounts(tenant.NewID()), WithOpsBonusCredits(r.packs), testMoneyOps(t).option())
 	mux := http.NewServeMux()
 	h.Register(mux)
-	rec := doOpsPost(mux, "/v1/ops/tenants/"+r.id+"/store-billing/reset", opsSubject, `{"confirm":"`+r.id+`","reason":"App Review"}`)
+	rec := testMoneyOps(t).post(t, mux, "/v1/ops/tenants/"+r.id+"/store-billing/reset", `{"confirm":"`+r.id+`","reason":"App Review"}`)
 	if rec.Code != http.StatusConflict {
 		t.Fatalf("a reset of a paying account: %d %s", rec.Code, rec.Body.String())
 	}

@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/kiff/cloud/api/internal/auth"
+	"github.com/kiff/cloud/api/internal/operatoraudit"
 	"github.com/kiff/cloud/api/internal/personlang"
 	"github.com/kiff/cloud/api/internal/support"
 	"github.com/kiff/cloud/api/internal/tenant"
@@ -109,6 +110,14 @@ func (h *OpsHandler) supportReply(w http.ResponseWriter, r *http.Request) {
 		Body:          body,
 		CreatedAt:     time.Now().UTC(),
 	}
+	// The audit entry first: a reply reaches the customer, so none goes out
+	// without its entry. It names the ticket and the reply, never its words.
+	if err := h.audit.Record(r.Context(), operatoraudit.Entry{OperatorSubject: opSubject, Action: operatoraudit.ActionSupportReply,
+		TargetTenantID: t.TenantID, Reason: "reply to ticket " + t.ID, Metadata: map[string]any{"ticket": t.ID, "message": m.ID, "chars": len([]rune(body))}}); err != nil {
+		h.logger.ErrorContext(r.Context(), "ops support: reply audit failed", slog.String("err", err.Error()))
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "the audit entry failed; nothing was sent"})
+		return
+	}
 	if err := h.support.AddMessage(r.Context(), m); err != nil {
 		h.logger.ErrorContext(r.Context(), "ops support: add reply failed", slog.String("err", err.Error()))
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "reply failed"})
@@ -140,6 +149,28 @@ func (h *OpsHandler) supportStatus(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "unknown status"})
 		return
 	}
+	t, err := h.support.GetByID(r.Context(), id)
+	if err != nil {
+		if errors.Is(err, support.ErrNotFound) {
+			writeJSON(w, http.StatusNotFound, map[string]string{"error": "ticket not found"})
+			return
+		}
+		h.logger.ErrorContext(r.Context(), "ops support: status lookup failed", slog.String("err", err.Error()))
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "set status failed"})
+		return
+	}
+	opSubject := ""
+	if idn, err := auth.IdentityFrom(r.Context()); err == nil {
+		opSubject = idn.Subject
+	}
+	// The audit entry first: no status change without one.
+	if err := h.audit.Record(r.Context(), operatoraudit.Entry{OperatorSubject: opSubject, Action: operatoraudit.ActionSupportStatus,
+		TargetTenantID: t.TenantID, Reason: "ticket " + t.ID + ": " + string(t.Status) + " to " + string(status),
+		Metadata: map[string]any{"ticket": t.ID, "from": string(t.Status), "to": string(status)}}); err != nil {
+		h.logger.ErrorContext(r.Context(), "ops support: status audit failed", slog.String("err", err.Error()))
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "the audit entry failed; the status is unchanged"})
+		return
+	}
 	if err := h.support.SetStatus(r.Context(), id, status); err != nil {
 		if errors.Is(err, support.ErrNotFound) {
 			writeJSON(w, http.StatusNotFound, map[string]string{"error": "ticket not found"})
@@ -154,9 +185,7 @@ func (h *OpsHandler) supportStatus(w http.ResponseWriter, r *http.Request) {
 	// in_progress) are internal triage and stay quiet. Best-effort:
 	// reload the ticket for the author email; skip silently if gone.
 	if status == support.StatusClosed {
-		if t, err := h.support.GetByID(r.Context(), id); err == nil {
-			h.notifySupportUpdate(t)
-		}
+		h.notifySupportUpdate(t)
 	}
 	writeJSON(w, http.StatusOK, map[string]string{"id": id, "status": string(status)})
 }

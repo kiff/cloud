@@ -53,6 +53,11 @@ const (
 	ActionDiscountSet    = "tenant.discount_set"
 	ActionDiscountEnd    = "tenant.discount_end"
 	ActionDiscountUndone = "tenant.discount_undone"
+	// A support ticket: an operator's reply (it emails the submitter a link)
+	// and a status set by hand. The entry names the ticket, never the reply's
+	// words.
+	ActionSupportReply  = "support.reply"
+	ActionSupportStatus = "support.status"
 )
 
 // Entry is one operator action. Immutable once written.

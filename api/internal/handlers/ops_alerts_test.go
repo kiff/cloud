@@ -35,7 +35,7 @@ func opsFullFixture(t *testing.T) (*http.ServeMux, *operatoralerts.MemoryStore, 
 	audit := operatoraudit.NewMemoryStore()
 	alerts := operatoralerts.NewMemoryStore()
 	h := NewOpsHandler([]string{opsSubject}, tenants, usageStore, receipt.NewMemoryStore(), nil, nil, nil,
-		WithOpsControlPlane(audit, &recordingResetter{}), WithOpsAlertQueue(alerts))
+		WithOpsControlPlane(audit, &recordingResetter{}), WithOpsAlertQueue(alerts), testMoneyOps(t).option())
 	mux := http.NewServeMux()
 	h.Register(mux)
 	return mux, alerts, audit, id
@@ -90,7 +90,7 @@ func TestOps_ChangePlan(t *testing.T) {
 	t.Parallel()
 	mux, _, audit, id := opsFullFixture(t)
 
-	rec := doOpsPost(mux, "/v1/ops/tenants/"+id+"/plan", opsSubject, `{"plan":"team","reason":"upgrade"}`)
+	rec := testMoneyOps(t).post(t, mux, "/v1/ops/tenants/"+id+"/plan", `{"plan":"team","reason":"upgrade"}`)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("plan change: got %d body=%s", rec.Code, rec.Body.String())
 	}
@@ -107,7 +107,7 @@ func TestOps_ChangePlan(t *testing.T) {
 
 	// Unknown plan → 400, no audit. ("enterprise" is now a valid
 	// canonical plan, so use a genuinely bogus value.)
-	rec = doOpsPost(mux, "/v1/ops/tenants/"+id+"/plan", opsSubject, `{"plan":"enterprise_unlimited"}`)
+	rec = testMoneyOps(t).post(t, mux, "/v1/ops/tenants/"+id+"/plan", `{"plan":"enterprise_unlimited"}`)
 	if rec.Code != http.StatusBadRequest {
 		t.Fatalf("unknown plan: got %d, want 400", rec.Code)
 	}

@@ -36,7 +36,7 @@ templ privacyHeadCS() {
 		<p class="legal-badge">Zásady ochrany osobních údajů · v0.1</p>
 		<h1>Zásady ochrany osobních údajů</h1>
 		<p class="legal-meta">
-			<strong>Poslední aktualizace:</strong> 4. prosince 2026.
+			<strong>Poslední aktualizace:</strong> 5. prosince 2026.
 			<strong>Datum účinnosti:</strong> 24. května 2026.
 		</p>
 		<p class="legal-disclaimer">
@@ -604,7 +604,7 @@ templ privacyCookiesCS() {
 	<section id="cookies">
 		<h2>10. Cookies</h2>
 		<p>
-			Nastavujeme tři cookies, všechny nezbytně nutné, vlastní,
+			Nastavujeme šest cookies, všechny nezbytně nutné, vlastní,
 			posílané pouze přes HTTPS a nečitelné pro skripty na stránce.
 			Podle pravidel EU pro ePrivacy nevyžadují souhlas;
 			uvádíme je, abyste o nich věděli. Podrobnosti obsahují
@@ -612,17 +612,20 @@ templ privacyCookiesCS() {
 		</p>
 		<ul>
 			<li>
-				<strong><code>kiff_session</code></strong> — udržuje vás
+				<strong><code>__Host-kiff_session</code></strong> — udržuje vás
 				přihlášené. Podepsaná relační cookie nesoucí ID vašeho
 				přihlášení, e-mail a jméno a přístupový údaj, který
-				za vás používá ovládací panel. Nastavená pro <code>.kiff.dev</code>.
+				za vás používá ovládací panel. Nastavená jen pro <code>app.kiff.dev</code>.
 				Platí 24 hodin nebo do odhlášení.
+			</li>
+			<li>
+				<strong><code>kiff_signed_in</code></strong> — dává ostatním stránkám kiff.dev vědět, že jste přihlášeni, aby nabídka mohla ukázat váš účet. Obsahuje jen to, kdy vaše přihlášení končí: žádné ID, e-mail ani přístupový údaj, a nelze ji použít k jednání za vás. Nastavená pro <code>.kiff.dev</code>. Končí s vaším přihlášením a smaže se, když se odhlásíte.
 			</li>
 			<li>
 				<strong><code>kiff_flash</code></strong> — přenáší
 				jednorázovou zprávu na další stránku, například „váš klíč
 				byl vytvořen“. Podepsaná; nový klíč v ní nikdy není.
-				Nastavená pro <code>.kiff.dev</code>. Smaže se, když ji
+				Nastavená jen pro <code>app.kiff.dev</code>. Smaže se, když ji
 				další stránka přečte, a nejpozději po 5 minutách.
 			</li>
 			<li>
@@ -631,6 +634,9 @@ templ privacyCookiesCS() {
 				přihlášení, které se zacyklí, zastavilo. Posílá se pouze
 				na tuto stránku. Platí 5
 				minut a vymaže se, když přihlášení začne nebo uspěje.
+			</li>
+			<li>
+				<strong><code>kiff_app_signin</code></strong> a <strong><code>kiff_app_signin_held</code></strong> — používají se jen tehdy, když vás aplikace tafs přihlašuje přes prohlížeč: nesou ID a čas té žádosti o přihlášení, podepsané, a posílají se jen na přihlašovací stránku aplikace na <code>app.kiff.dev</code>. Platí 10 minut; první se smaže, jakmile je žádost vyřízena.
 			</li>
 		</ul>
 		<p>
@@ -747,7 +753,7 @@ templ privacyContactCS() {
 
 		<p class="legal-footnote">
 			<strong>Verze dokumentu:</strong> v0.1.<br/>
-			<strong>Poslední aktualizace:</strong> 4. prosince 2026.
+			<strong>Poslední aktualizace:</strong> 5. prosince 2026.
 		</p>
 	</section>
 }

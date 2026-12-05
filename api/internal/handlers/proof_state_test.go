@@ -198,6 +198,44 @@ func TestTheTestPhoneAnswersOnlyOnATestTenant(t *testing.T) {
 	}
 }
 
+// Behind the gate, which turns any device's session away first, an override refuses the test phone's key on its
+// own: 403 proof_test_key, with nothing saved and nothing audited.
+func TestTheTestPhoneCantOverrideBehindTheGate(t *testing.T) {
+	_, der, keys := testPhone(t)
+	for _, releaseAnyway := range []bool{false, true} {
+		rig := newOpsProofsRig(t, nil, releaseAnyway, WithOpsProofTestKeys(keys))
+		rig.seed(t, "gmail", "fail", "fail", "fail")
+		tomorrow := rig.now.Add(24 * time.Hour).Format(time.RFC3339)
+		for action, override := range map[string]http.HandlerFunc{
+			"hold": rig.h.proofHold, "release": rig.h.proofRelease, "clear": rig.h.proofClear,
+		} {
+			for _, key := range []string{"device", "approval"} {
+				id := auth.Identity{Subject: opsSubject, Method: auth.MethodSession}
+				if key == "device" {
+					id.DeviceKey = der
+				} else {
+					id.DeviceKey, id.ApprovalKey = []byte("another device key"), der
+				}
+				req := httptest.NewRequest(http.MethodPost, "/v1/ops/proofs/apps/gmail/"+action,
+					strings.NewReader(`{"reason":"x","until":"`+tomorrow+`","owner_approval":"owner's yes"}`))
+				req.SetPathValue("app", "gmail")
+				req = req.WithContext(auth.WithIdentity(req.Context(), id))
+				w := httptest.NewRecorder()
+				override(w, req)
+				if w.Code != http.StatusForbidden || !strings.Contains(w.Body.String(), "proof_test_key") {
+					t.Errorf("%s with the test %s key (release anyway %v): %d %s", action, key, releaseAnyway, w.Code, w.Body)
+				}
+			}
+		}
+		if o, _ := rig.store.Overrides(context.Background()); len(o) != 0 {
+			t.Fatalf("the test key saved an override: %+v", o)
+		}
+		if a, _ := rig.audit.List(context.Background(), "", 10); len(a) != 0 {
+			t.Fatalf("the test key reached the audit: %+v", a)
+		}
+	}
+}
+
 func TestTheTestPhoneCantOverride(t *testing.T) {
 	_, der, keys := testPhone(t)
 	for _, releaseAnyway := range []bool{false, true} {

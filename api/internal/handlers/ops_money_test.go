@@ -14,6 +14,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -30,6 +31,7 @@ type opsKey struct {
 	count   uint32
 	store   *auth.MemoryPasskeyStore
 	used    *auth.MemorySignedRequests
+	mu      sync.Mutex
 }
 
 func newOpsKey(t *testing.T) *opsKey {
@@ -47,6 +49,30 @@ func newOpsKey(t *testing.T) *opsKey {
 	return o
 }
 
+// moneyOps is one money operator per top-level test, shared by its fixture
+// and its posts (a plan change, a store billing reset): pass its option to
+// the handler, and post with its post. Each test has its own key, so tests
+// running in parallel never sign out of order under one sign count.
+var moneyOps struct {
+	mu   sync.Mutex
+	keys map[string]*opsKey
+}
+
+func testMoneyOps(t *testing.T) *opsKey {
+	name, _, _ := strings.Cut(t.Name(), "/")
+	moneyOps.mu.Lock()
+	defer moneyOps.mu.Unlock()
+	if moneyOps.keys == nil {
+		moneyOps.keys = map[string]*opsKey{}
+	}
+	if k := moneyOps.keys[name]; k != nil {
+		return k
+	}
+	k := newOpsKey(t)
+	moneyOps.keys[name] = k
+	return k
+}
+
 // option is the money gate for this operator.
 func (o *opsKey) option() OpsOption { return WithOpsMoney([]string{o.subject}, o.store, o.used) }
 
@@ -60,8 +86,11 @@ func (o *opsKey) header(t *testing.T, method, uri string, body []byte, at time.T
 	e := base64.RawURLEncoding.EncodeToString
 	client, _ := json.Marshal(map[string]any{"type": "webauthn.get", "challenge": e(digest[:]), "origin": origin, "crossOrigin": false})
 	rp := sha256.Sum256([]byte("kiff.dev"))
+	o.mu.Lock()
 	o.count++
-	authData := binary.BigEndian.AppendUint32(append(append([]byte(nil), rp[:]...), 0x05), o.count)
+	count := o.count
+	o.mu.Unlock()
+	authData := binary.BigEndian.AppendUint32(append(append([]byte(nil), rp[:]...), 0x05), count)
 	ch := sha256.Sum256(client)
 	signed := sha256.Sum256(append(append([]byte(nil), authData...), ch[:]...))
 	sig, err := ecdsa.SignASN1(rand.Reader, o.key, signed[:])
