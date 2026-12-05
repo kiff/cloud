@@ -48,7 +48,7 @@ templ dpaHeadNL() {
 		<h1>Verwerkersovereenkomst</h1>
 		<p class="legal-meta">
 			<strong>Versie van het sjabloon:</strong> v0.1.
-			<strong>Laatst bijgewerkt:</strong> 28 november 2026.
+			<strong>Laatst bijgewerkt:</strong> 5 december 2026.
 		</p>
 		<p class="legal-disclaimer">
 			Dit is een gepubliceerd <em>sjabloon</em>, geen getekend
@@ -140,7 +140,7 @@ templ dpaSubjectMatterNL() {
 			van alle Auditgegevens volgens §16, afhankelijk van wat
 			later is.
 			Bepalingen die naar hun aard na beëindiging blijven
-			gelden (audit, vrijwaring, toepasselijk recht), blijven
+			gelden (audit, toepasselijk recht), blijven
 			gelden.
 		</p>
 	</section>
@@ -250,9 +250,7 @@ templ dpaInstructionsNL() {
 			Voor instructies buiten dat bereik is een schriftelijke
 			afspraak nodig. Als Kiff Agents OÜ een instructie in
 			strijd acht met de AVG of met andere geldende wetgeving
-			over gegevensbescherming, zal het de
-			Verwerkingsverantwoordelijke daarvan op de hoogte
-			stellen.
+			over gegevensbescherming, zal het de Verwerkingsverantwoordelijke daarvan onmiddellijk op de hoogte stellen.
 		</p>
 	</section>
 }
@@ -506,7 +504,7 @@ templ dpaReturnDeletionNL() {
 			binnen 35 dagen na de verwijdering uit verdwenen; ze
 			dienen alleen om een opslag na een storing te herstellen.
 			Servicelogs, die het account kunnen noemen, worden binnen
-			30 dagen verwijderd. Kiff Agents OÜ mag
+			30 dagen verwijderd, en de toegangslogs van de webserver, met IP-adressen, binnen 90 dagen. Kiff Agents OÜ mag
 			Persoonsgegevens bewaren waar het recht van de EU of van
 			een lidstaat opslag vereist (bijvoorbeeld de Estse
 			boekhoudwet §12).
@@ -703,10 +701,16 @@ templ dpaAnnex3NL() {
 						<td>Binnen de EU; EU-VS Data Privacy Framework / SCC's als terugvaloptie</td>
 					</tr>
 					<tr>
-						<td>Apple Inc.</td>
-						<td>Alleen tafs: bezorgt meldingen over vastgehouden aanroepen op geregistreerde apparaten (Apple Push Notification service). Een melding bevat geen details van het verzoek</td>
+						<td>Apple Distribution International Ltd. / Apple Inc.</td>
+						<td>Alleen tafs: pushmeldingen naar apparaten die in de tafs-app zijn geregistreerd (Apple Push Notification service): meldingen over het werk van een taf, zoals vastgehouden aanroepen, de berichten van een deur, een app die een taf heeft uitgelogd of een terugbetaling om na te kijken, en over het tegoed van het account. Het pushtoken van het apparaat en de tekst van de melding: welk taf, en bij de melding van een deur de naam of het e-mailadres van wie er schreef. Geen bedragen of details van het verzoek</td>
 						<td>Verenigde Staten</td>
 						<td>SCC's</td>
+					</tr>
+					<tr>
+						<td>Google LLC / Google Ireland Limited</td>
+						<td>Alleen tafs: pushmeldingen naar apparaten die in de tafs-app op Android voor meldingen zijn geregistreerd (Firebase Cloud Messaging). Het pushtoken van het apparaat en de tekst van de melding: welk taf, en bij de melding van een deur de naam of het e-mailadres van wie er schreef, zonder bedragen of details van het verzoek</td>
+						<td>Verenigde Staten</td>
+						<td>EU-VS Data Privacy Framework / SCC's als terugvaloptie</td>
 					</tr>
 					<tr>
 						<td>Resend, Inc.</td>
@@ -729,6 +733,9 @@ templ dpaAnnex3NL() {
 				</tbody>
 			</table>
 		</div>
+		<p>
+			De facturering van Google Play, voor aankopen in de tafs-app op Android, staat niet in deze tabel: volgens de Developer Distribution Agreement van Google Play is Google de merchant of record voor die aankopen, en op hun gegevens zijn de Controller-Controller Data Protection Terms van Google van toepassing.
+		</p>
 		<p>
 			Het openbare, verifieerbare spoor is geen Subverwerker:
 			het ontvangt alleen samenvattende hashes en geen
@@ -804,7 +811,7 @@ templ dpaAnnex4NL() {
 						<td>Apparaten voor meldingen</td>
 						<td>De eigen dienst van tafs (AWS, eu-west-1)</td>
 						<td>Het pushtoken van elk geregistreerd apparaat en de persoon die het heeft geregistreerd</td>
-						<td>Tot die persoon uitlogt, het apparaat wordt verwijderd, of Apple meldt dat het token weg is</td>
+						<td>Tot die persoon uitlogt, het apparaat wordt verwijderd, of Apple of Google meldt dat het token weg is</td>
 					</tr>
 					<tr>
 						<td>Het token of de sleutel van een koppeling in planque</td>
@@ -861,7 +868,7 @@ templ dpaAnnex4NL() {
 
 		<p class="legal-footnote">
 			<strong>Documentversie:</strong> sjabloon v0.1.<br/>
-			<strong>Laatst bijgewerkt:</strong> 28 november 2026.
+			<strong>Laatst bijgewerkt:</strong> 5 december 2026.
 		</p>
 	</section>
 }
