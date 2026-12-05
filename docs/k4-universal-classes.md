@@ -14,6 +14,12 @@ and no MCP tool declares the scope it needs. planque keeps `read_only` (the vend
 must agree with) and `destructive_hint` (only when `true`). So the names carry most of the weight, and unknown-is-closed does
 the rest.
 
+**The name classed** is the tool's own name at its vendor (`vendor_tool`). A managed app's tool registered before its
+connector sent the provider's slug carries the connector's alias there (`connector_` and 32 hex characters, the first 16
+bytes of SHA-256 over the toolkit, a newline and the slug): it is classed by its name only when that name, hashed the same
+way with the connection's app or the name's first word as the toolkit, gives back that exact alias. Any other name leaves
+the alias, unknown and closed. Nothing stored changes.
+
 1. **The vendor's MCP annotations**, as planque relays them:
    - `destructiveHint: true` raises to at least `irreversible` (`delete` for a delete verb), as today;
    - `readOnlyHint: true` (planque's `read_only`) is one signal toward `read`, never enough alone (step 4).

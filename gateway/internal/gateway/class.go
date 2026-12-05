@@ -1,10 +1,14 @@
 package gateway
 
 import (
+	"crypto/sha256"
 	"embed"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"maps"
+	"regexp"
 	"slices"
 	"strings"
 	"sync"
@@ -460,11 +464,64 @@ func (t Tool) pinnedOperation() string {
 func (t Tool) classedName() string {
 	switch {
 	case t.VendorTool != "":
+		if slug := t.aliasedSlug(); slug != "" {
+			return slug
+		}
 		return t.VendorTool
 	case t.UpstreamTool != "":
 		return t.UpstreamTool
 	}
 	return t.Name
+}
+
+// connectorAlias is the name a connector registers a managed app's tool
+// under when the provider's own name doesn't fit a gateway tool name:
+// "connector_" and the first 16 bytes of SHA-256 over the toolkit, a
+// newline and the provider's tool slug, in hex. Connections registered
+// before the connector sent the slug itself carry it as their vendor tool.
+var connectorAlias = regexp.MustCompile(`^connector_[0-9a-f]{32}$`)
+
+// aliasedLogged holds the app and slug of each tool aliasedSlug has said it
+// classes by its provider's name, so it says so once per process.
+var aliasedLogged sync.Map
+
+// aliasedSlug is the provider's own tool name behind a connector's alias, when
+// the tool's name is that exact slug: the name, hashed with the toolkit as
+// the alias was, gives back the alias. Nobody can pick a name that hashes to
+// another tool's alias, so a name only ever stands for the tool the alias
+// does. The toolkit is the connection's app, or the slug's first word, as a
+// provider's slugs start with their toolkit (OUTLOOK_QUERY_EMAILS). "" when
+// the vendor tool isn't an alias or no name hashes to it: the alias is then
+// classed as it is, unknown and closed.
+func (t Tool) aliasedSlug() string {
+	if !connectorAlias.MatchString(t.VendorTool) {
+		return ""
+	}
+	for _, name := range []string{t.UpstreamTool, t.Name} {
+		for _, slug := range []string{name, strings.ToUpper(name)} {
+			if slug == "" {
+				continue
+			}
+			kits := []string{strings.ToLower(t.App)}
+			if first, _, ok := strings.Cut(slug, "_"); ok {
+				kits = append(kits, strings.ToLower(first))
+			}
+			for _, kit := range kits {
+				if kit == "" {
+					continue
+				}
+				sum := sha256.Sum256([]byte(kit + "\n" + slug))
+				if "connector_"+hex.EncodeToString(sum[:16]) == t.VendorTool {
+					if _, seen := aliasedLogged.LoadOrStore(t.App+"\x00"+slug, true); !seen {
+						slog.Info("gateway: a tool under its connector's alias is classed by its provider's name",
+							slog.String("app", t.App), slog.String("tool", slug))
+					}
+					return slug
+				}
+			}
+		}
+	}
+	return ""
 }
 
 // ClassArgsParam carries a call's values for the arguments an opening can
