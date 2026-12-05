@@ -168,12 +168,7 @@ templ termsTafsHU() {
 			Önmagától semmit sem kapcsol össze. Ön az eszköz saját
 			szolgáltatójánál jelentkezik be (például a Stripe-nál), és
 			a készülékén hagy jóvá minden kapcsolatot, az eszközöket,
-			amelyeket egy taf használhat, és a Cardjait. A bejelentkezés
-			tokenjét a planque, a kapcsolódási szolgáltatásunk tárolja.
-			Titkosítva van, csak egy olyan hívás végrehajtására
-			használjuk, amelyről a KIFF döntött, és soha nem kapja meg
-			egy taf. Egy eszköz leválasztása visszavonja a tokent
-			a szolgáltatónál, és törli azt.
+			amelyeket egy taf használhat, és a Cardjait. Olyan alkalmazás esetén, amelybe a planque maga jelentkezik be, például a Stripe esetén, vagy az Ön által megadott kulcs esetén a planque titkosítva őrzi meg ezt a tokent vagy kulcsot az Ön vállalata számára. Kezelt kapcsolat esetén a bejelentkezést a Composio, a planque-kal együttműködő kapcsolatszolgáltatás őrzi, a planque pedig csak a kapcsolat nyilvántartását és az Ön által jóváhagyott eszközöket őrzi meg. Mindkét esetben a bejelentkezést csak olyan hívás végrehajtására használjuk, amelyről a KIFF döntött, és soha nem kapja meg egy taf. Egy eszköz leválasztása leállítja a használatát; a bejelentkezést ezután visszavonjuk a szolgáltatónál, ahol a szolgáltató ezt lehetővé teszi, és töröljük, ahogy adatvédelmi szabályzatunk leírja.
 		</p>
 		<p>
 			<strong>A Cardjai az Ön utasításai.</strong> Egy taf

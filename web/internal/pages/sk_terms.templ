@@ -162,11 +162,7 @@ templ termsTafsSK() {
 			nepripája. Prihlasujete sa u vlastného poskytovateľa
 			nástroja (napríklad Stripe) a na svojom zariadení schvaľujete
 			každé pripojenie, nástroje, ktoré taf smie používať, a jeho
-			Cards. Token z tohto prihlásenia uchováva planque, naša
-			služba na pripojenie. Je šifrovaný, používa sa iba na
-			uskutočnenie volania, o ktorom KIFF rozhodol, a nikdy sa
-			neodovzdáva tafu. Odpojením nástroja sa token
-			u poskytovateľa odvolá a vymaže.
+			Cards. Pri aplikácii, do ktorej sa planque prihlasuje sám, napríklad Stripe, alebo pri kľúči, ktorý poskytnete, uchováva planque tento token alebo kľúč pre vašu spoločnosť v šifrovanej podobe. Pri spravovanom pripojení uchováva prihlásenie Composio, služba na pripojenia, s ktorou planque spolupracuje, a planque uchováva len záznam o pripojení a nástroje, ktoré ste schválili. V oboch prípadoch sa prihlásenie používa iba na uskutočnenie volania, o ktorom KIFF rozhodol, a nikdy sa neodovzdáva tafu. Odpojením nástroja sa jeho používanie ukončí; prihlásenie sa potom u poskytovateľa odvolá, ak to poskytovateľ umožňuje, a vymaže, ako opisujú naše zásady ochrany súkromia.
 		</p>
 		<p>
 			<strong>Vaše Cards sú vaše pokyny.</strong> Taf

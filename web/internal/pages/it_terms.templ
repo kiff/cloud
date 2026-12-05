@@ -163,11 +163,7 @@ templ termsTafsIT() {
 			taf per un lavoro. Da solo non collega nulla. Accedi presso
 			il fornitore dell'app stessa (per esempio Stripe), e
 			approvi sul tuo dispositivo ogni collegamento, gli strumenti
-			che un taf può usare e le sue Card. Il token di
-			quell'accesso è custodito da planque, il nostro servizio di
-			collegamento. È cifrato, usato solo per fare una chiamata
-			che KIFF ha deciso, e mai dato a un taf. Scollegare
-			un'app revoca il token presso il fornitore e lo elimina.
+			che un taf può usare e le sue Card. Per un'app a cui planque accede da sé, come Stripe, o per una chiave che dai tu, planque custodisce quel token o quella chiave per la tua azienda, cifrati. Per un collegamento gestito, Composio, il servizio di collegamento con cui planque lavora, custodisce l'accesso, e planque conserva solo la registrazione del collegamento e gli strumenti che hai approvato. In entrambi i casi, l'accesso è usato solo per fare una chiamata che KIFF ha deciso, e mai dato a un taf. Scollegare un'app ne interrompe l'uso; l'accesso viene poi revocato presso il fornitore, dove il fornitore lo consente, ed eliminato, come descrive la nostra informativa sulla privacy.
 		</p>
 		<p>
 			<strong>Le tue Card sono le tue istruzioni.</strong> Un taf

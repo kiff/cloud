@@ -171,12 +171,7 @@ templ termsTafsDE() {
 			verbindet nichts von sich aus. Du meldest dich beim eigenen
 			Anbieter der App an (zum Beispiel Stripe), und du
 			genehmigst auf deinem Gerät jede Verbindung, die Tools, die
-			ein taf nutzen darf, und seine Cards. Das Token aus dieser
-			Anmeldung bewahrt planque auf, unser Verbindungsdienst. Es
-			ist verschlüsselt, wird nur genutzt, um einen Aufruf
-			auszuführen, über den KIFF entschieden hat, und wird nie
-			einem taf gegeben. Wenn du eine App trennst, wird das Token
-			beim Anbieter widerrufen und gelöscht.
+			ein taf nutzen darf, und seine Cards. Bei einer App, bei der sich planque selbst anmeldet, etwa Stripe, oder bei einem Schlüssel, den du angibst, bewahrt planque dieses Token oder diesen Schlüssel für dein Unternehmen verschlüsselt auf. Bei einer verwalteten Verbindung verwahrt Composio, der Verbindungsdienst, mit dem planque arbeitet, die Anmeldung, und planque bewahrt nur die Aufzeichnung der Verbindung und die von dir genehmigten Tools auf. In beiden Fällen wird die Anmeldung nur genutzt, um einen Aufruf auszuführen, über den KIFF entschieden hat, und nie einem taf gegeben. Wenn du eine App trennst, wird sie nicht mehr genutzt; die Anmeldung wird dann beim Anbieter widerrufen, wo der Anbieter das zulässt, und gelöscht, wie unsere Datenschutzerklärung beschreibt.
 		</p>
 		<p>
 			<strong>Deine Cards sind deine Anweisungen.</strong> Ein taf

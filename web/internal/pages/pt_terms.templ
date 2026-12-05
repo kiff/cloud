@@ -164,12 +164,7 @@ templ termsTafsPT() {
 			trabalho. Não liga nada por si só. Você inicia sessão no
 			próprio fornecedor da app (por exemplo, a Stripe)
 			e aprova no seu dispositivo cada ligação, as ferramentas
-			que um taf pode usar e os Cards dele. O token desse
-			início de sessão é guardado pelo planque, o nosso serviço
-			de ligações. É encriptado, usado apenas para fazer uma
-			chamada que o KIFF decidiu, e nunca é dado a um taf.
-			Desligar uma app revoga o token no fornecedor e
-			elimina-o.
+			que um taf pode usar e os Cards dele. Numa app em que o planque inicia sessão por si próprio, como o Stripe, ou com uma chave que você dá, o planque guarda esse token ou essa chave para a sua empresa, encriptados. Numa ligação gerida, a Composio, o serviço de ligações com que o planque trabalha, guarda o início de sessão, e o planque guarda apenas o registo da ligação e as ferramentas que aprovou. Em ambos os casos, o início de sessão é usado apenas para fazer uma chamada que o KIFF decidiu, e nunca é dado a um taf. Desligar uma app termina a sua utilização; o início de sessão é depois revogado no fornecedor, quando o fornecedor o permite, e eliminado, como descreve a nossa política de privacidade.
 		</p>
 		<p>
 			<strong>Os seus Cards são as suas instruções.</strong> Um taf

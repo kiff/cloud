@@ -160,11 +160,7 @@ templ termsTafsHR() {
 			postaviti taf za zadatak. Sam ništa ne povezuje.
 			Prijavljujete se kod vlastitog pružatelja alata (primjerice
 			Stripe) i na svom uređaju odobravate svaku vezu, alate koje
-			taf smije koristiti i njegove Cardove. Token iz te prijave
-			čuva planque, naša usluga za povezivanje. Šifriran je,
-			koristi se samo za upućivanje poziva o kojem je KIFF
-			odlučio i nikada se ne daje tafu. Prekidanje veze s alatom
-			opoziva token kod pružatelja i briše ga.
+			taf smije koristiti i njegove Cardove. Za aplikaciju u koju se planque prijavljuje sam, kao što je Stripe, ili za ključ koji date, planque čuva taj token ili ključ za vaše poduzeće, šifrirano. Za upravljanu vezu prijavu čuva Composio, usluga za povezivanje s kojom planque radi, a planque čuva samo zapis veze i alate koje ste odobrili. U oba slučaja prijava se koristi samo za upućivanje poziva o kojem je KIFF odlučio i nikada se ne daje tafu. Prekidanje veze s alatom zaustavlja njegovu upotrebu; prijava se zatim opoziva kod pružatelja, gdje pružatelj to dopušta, i briše, kako opisuju naša pravila o privatnosti.
 		</p>
 		<p>
 			<strong>Vaši Cardovi su vaše upute.</strong> Taf

@@ -169,11 +169,7 @@ templ termsTafsRO() {
 			propriu al instrumentului (de exemplu Stripe) și aprobați
 			pe dispozitivul dumneavoastră fiecare conexiune,
 			instrumentele pe care un taf le poate folosi și Cardurile
-			sale. Tokenul obținut din acea autentificare este păstrat de
-			planque, serviciul nostru de conectare. Este criptat,
-			folosit numai pentru a efectua un apel decis de KIFF și nu
-			este dat niciodată unui taf. Deconectarea unui instrument
-			revocă tokenul la furnizor și îl șterge.
+			sale. Pentru o aplicație în care planque se autentifică el însuși, cum ar fi Stripe, sau pentru o cheie pe care o furnizați, planque păstrează acel token sau acea cheie pentru compania dumneavoastră, criptat. Pentru o conexiune gestionată, Composio, serviciul de conectare cu care lucrează planque, păstrează autentificarea, iar planque păstrează numai înregistrarea conexiunii și instrumentele pe care le-ați aprobat. În ambele cazuri, autentificarea este folosită numai pentru a efectua un apel decis de KIFF și nu este dată niciodată unui taf. Deconectarea unui instrument îi oprește folosirea; autentificarea este apoi revocată la furnizor, acolo unde furnizorul permite acest lucru, și ștearsă, așa cum descrie politica noastră de confidențialitate.
 		</p>
 		<p>
 			<strong>Cardurile dumneavoastră sunt instrucțiunile dumneavoastră.</strong> Un taf

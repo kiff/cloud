@@ -165,12 +165,7 @@ templ termsTafsPTBR() {
 			trabalho. Ele não conecta nada sozinho. Você faz login no
 			próprio fornecedor do app (por exemplo, a Stripe)
 			e aprova no seu dispositivo cada conexão, as ferramentas
-			que um taf pode usar e os Cards dele. O token desse
-			login é guardado pelo planque, o nosso serviço
-			de conexões. Ele é criptografado, usado apenas para fazer uma
-			chamada que o KIFF decidiu, e nunca é entregue a um taf.
-			Desconectar um app revoga o token no fornecedor e
-			o exclui.
+			que um taf pode usar e os Cards dele. Em um app em que o planque faz o login sozinho, como o Stripe, ou com uma chave que você fornece, o planque guarda esse token ou essa chave para a sua empresa, criptografados. Em uma conexão gerenciada, a Composio, o serviço de conexões com que o planque trabalha, guarda o login, e o planque guarda apenas o registro da conexão e as ferramentas que você aprovou. Nos dois casos, o login é usado apenas para fazer uma chamada que o KIFF decidiu, e nunca é entregue a um taf. Desconectar um app encerra o seu uso; o login é depois revogado no fornecedor, quando o fornecedor permite, e excluído, como descreve a nossa política de privacidade.
 		</p>
 		<p>
 			<strong>Os seus Cards são as suas instruções.</strong> Um taf

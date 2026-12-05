@@ -165,11 +165,7 @@ templ termsTafsES() {
 			tarea. No conecta nada por sí solo. Inicias sesión en el
 			propio proveedor de la app (por ejemplo, Stripe), y
 			apruebas en tu dispositivo cada conexión, las herramientas
-			que un taf puede usar y sus Cards. El token de ese inicio
-			de sesión lo guarda planque, nuestro servicio de conexión.
-			Está cifrado, se usa solo para hacer una llamada que KIFF
-			ha decidido, y nunca se da a un taf. Al desconectar una
-			app, el token se revoca en el proveedor y se borra.
+			que un taf puede usar y sus Cards. En una app en la que planque inicia sesión por sí mismo, como Stripe, o con una clave que das tú, planque guarda ese token o esa clave para tu empresa, cifrados. En una conexión gestionada, Composio, el servicio de conexiones con el que trabaja planque, guarda el inicio de sesión, y planque guarda solo el registro de la conexión y las herramientas que aprobaste. En ambos casos, el inicio de sesión se usa solo para hacer una llamada que KIFF ha decidido, y nunca se da a un taf. Al desconectar una app, deja de usarse; el inicio de sesión se revoca después en el proveedor, cuando el proveedor lo permite, y se borra, como describe nuestra política de privacidad.
 		</p>
 		<p>
 			<strong>Tus Cards son tus instrucciones.</strong> Un taf
