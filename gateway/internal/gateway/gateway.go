@@ -1347,7 +1347,7 @@ func (a *agent) forward(ctx context.Context, t Tool, in invocation.Invocation, f
 		te := toolError(stored)
 		// Read from the answer itself, so what the kept copy leaves out
 		// never decides them.
-		noEffect, refusal := terminalNoEffect(t, in, answered), connectionRefusal(t, answered)
+		noEffect, refusal := terminalNoEffect(t, in, answered), connectionRefusal(t, a.g.Relays, a.me.TenantID, answered)
 		// The vendor's error, with nothing proving no effect and not the
 		// connection's own refusal: looked for at the vendor first.
 		if te != "" && len(noEffect) == 0 && refusal == "" && a.checks(t) {

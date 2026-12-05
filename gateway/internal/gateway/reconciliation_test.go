@@ -305,8 +305,9 @@ func TestAConnectionRefusalGivesTheCallsDrawBack(t *testing.T) {
 			r := newRig(t)
 			a := &reconciliationAPI{fakeAPI: r.api}
 			relay := refundTool
-			relay.Mode, relay.Audience = gateway.ModeRelay, "https://relay.example.com"
-			r.gw.API, r.gw.Catalog = a, catalog{relay}
+			relay.Mode, relay.UpstreamURL = gateway.ModeRelay, "https://planque.example/mcp/t1/grt_1"
+			relay.Audience = relay.UpstreamURL
+			r.gw.API, r.gw.Catalog, r.gw.Relays = a, catalog{relay}, []string{"https://planque.example"}
 			r.gw.Credentials = creds{"t1/issue_refund": "relay-transport"}
 			r.tool.answer = tc.answer
 			got := r.call(t, "agent-key", amount(500, "op-refused"))
