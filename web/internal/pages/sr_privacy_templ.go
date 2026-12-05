@@ -511,7 +511,7 @@ func privacySecuritySR() templ.Component {
 			templ_7745c5c3_Var17 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<section id=\"security\"><h2>11. Bezbednost</h2><p>Naše tehničke i organizacione mere bezbednosti dokumentovane su na <a href=\"/security\">/security</a> (na engleskom). Obuhvataju izolaciju zakupaca na sloju baze podataka, TLS 1.2+ u prenosu, šifrovanje u mirovanju podrazumevanim podešavanjima upravljanog provajdera i kontrole pristupa zasnovane na principu najmanjih privilegija.</p><p>Pogođene kupce obaveštavamo o povredi podataka o ličnosti bez nepotrebnog odlaganja i u roku od 72 sata od potvrde, u skladu sa članom 33 GDPR-a. Obaveštenje obuhvata prirodu povrede, kategorije i približan broj lica i zapisa na koje se odnosi, verovatne posledice i preduzete ili predložene mere.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<section id=\"security\"><h2>11. Bezbednost</h2><p>Naše tehničke i organizacione mere bezbednosti dokumentovane su na <a href=\"/security\">/security</a> (na engleskom). Obuhvataju izolaciju zakupaca na sloju baze podataka, TLS 1.2+ u prenosu, šifrovanje u mirovanju podrazumevanim podešavanjima upravljanog provajdera i kontrole pristupa zasnovane na principu najmanjih privilegija.</p><p>Pogođene kupce obaveštavamo o povredi podataka o ličnosti bez nepotrebnog odlaganja i u roku od 72 sata otkako saznamo za nju, u skladu sa članom 33 GDPR-a. Obaveštenje obuhvata prirodu povrede, kategorije i približan broj lica i zapisa na koje se odnosi, verovatne posledice i preduzete ili predložene mere.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

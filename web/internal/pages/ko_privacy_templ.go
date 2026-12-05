@@ -512,7 +512,7 @@ func privacySecurityKO() templ.Component {
 			templ_7745c5c3_Var17 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<section id=\"security\"><h2>11. 보안</h2><p>당사의 기술적·관리적 보안 조치는 <a href=\"/security\">/security</a>(영어)에 문서화되어 있습니다. 여기에는 데이터베이스 계층에서의 테넌트 격리, 전송 중 TLS 1.2 이상, 관리형 제공업체의 기본 설정을 통한 저장 시 암호화, 그리고 최소 권한 원칙에 기반한 접근 통제가 포함됩니다.</p><p>당사는 GDPR 제33조에 따라 개인정보 침해를 부당한 지체 없이, 확인 후 72시간 이내에 영향을 받는 고객에게 통지합니다. 통지에는 침해의 성격, 관련된 정보주체와 기록의 범주 및 대략적인 수, 발생 가능한 결과, 그리고 취했거나 제안하는 조치가 포함됩니다.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<section id=\"security\"><h2>11. 보안</h2><p>당사의 기술적·관리적 보안 조치는 <a href=\"/security\">/security</a>(영어)에 문서화되어 있습니다. 여기에는 데이터베이스 계층에서의 테넌트 격리, 전송 중 TLS 1.2 이상, 관리형 제공업체의 기본 설정을 통한 저장 시 암호화, 그리고 최소 권한 원칙에 기반한 접근 통제가 포함됩니다.</p><p>당사는 GDPR 제33조에 따라 개인정보 침해를 부당한 지체 없이, 인지한 후 72시간 이내에 영향을 받는 고객에게 통지합니다. 통지에는 침해의 성격, 관련된 정보주체와 기록의 범주 및 대략적인 수, 발생 가능한 결과, 그리고 취했거나 제안하는 조치가 포함됩니다.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

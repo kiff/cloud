@@ -510,7 +510,7 @@ func privacySecurityHR() templ.Component {
 			templ_7745c5c3_Var17 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<section id=\"security\"><h2>11. Sigurnost</h2><p>Naše tehničke i organizacijske sigurnosne mjere opisane su na <a href=\"/security\">/security</a> (na engleskom). One uključuju izolaciju zakupaca na razini baze podataka, TLS 1.2+ u prijenosu, šifriranje u mirovanju putem zadanih postavki upravljanog pružatelja i kontrolu pristupa prema načelu najmanjih ovlasti.</p><p>O povredi osobnih podataka pogođene klijente obavještavamo bez nepotrebnog odgađanja i u roku od 72 sata od potvrde, u skladu s člankom 33. GDPR-a. Obavijest sadrži prirodu povrede, kategorije i približan broj dotičnih ispitanika i zapisa, vjerojatne posljedice te poduzete ili predložene mjere.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<section id=\"security\"><h2>11. Sigurnost</h2><p>Naše tehničke i organizacijske sigurnosne mjere opisane su na <a href=\"/security\">/security</a> (na engleskom). One uključuju izolaciju zakupaca na razini baze podataka, TLS 1.2+ u prijenosu, šifriranje u mirovanju putem zadanih postavki upravljanog pružatelja i kontrolu pristupa prema načelu najmanjih ovlasti.</p><p>O povredi osobnih podataka pogođene klijente obavještavamo bez nepotrebnog odgađanja i u roku od 72 sata otkako za nju saznamo, u skladu s člankom 33. GDPR-a. Obavijest sadrži prirodu povrede, kategorije i približan broj dotičnih ispitanika i zapisa, vjerojatne posljedice te poduzete ili predložene mjere.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
