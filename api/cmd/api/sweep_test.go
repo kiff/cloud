@@ -61,7 +61,7 @@ func TestSweepExpiredErasesWhatThePolicyPromises(t *testing.T) {
 	}
 	prov := &sweepProv{store: store, fail: broken}
 	var logs bytes.Buffer
-	got := sweepExpiredOnce(ctx, store, prov, now, slog.New(slog.NewTextHandler(&logs, nil)))
+	got := sweepExpiredOnce(ctx, store, prov, nil, now, slog.New(slog.NewTextHandler(&logs, nil)))
 
 	if got.Scrubbed != 1 || got.Failed != 1 || got.Skipped != 1 {
 		t.Fatalf("summary: %+v", got)
