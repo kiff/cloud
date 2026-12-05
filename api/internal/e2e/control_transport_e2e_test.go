@@ -76,7 +76,11 @@ func TestTheControlTransportReachesOnlyTheControlServer(t *testing.T) {
 	}
 	// The control server's own row, and a row someone connected at the same
 	// origin without control: listing it carries the transport, its calls don't.
-	connect(ownerKey, "refund_control", "http://"+control+"/", true)
+	// The control server's rows are connected by a person, as the phone does.
+	connect(owner, "refund_control", "http://"+control+"/", true)
+	// A door-style row: the control server's other MCP path (a taf's door
+	// tools), connected as the control server's own, gets the transport too.
+	connect(owner, "door_send_ct", "http://"+control+"/v1/doors/mcp", true)
 	connect(ownerKey, "refund_beside", "http://"+control+"/", false)
 	// A server at another origin that asks for the transport never gets it:
 	// it can't even be listed, so it's never connected.
@@ -86,7 +90,7 @@ func TestTheControlTransportReachesOnlyTheControlServer(t *testing.T) {
 	}
 	connect(connector, "refund_relay", relayURL, false)
 	card := map[string]any{"id": "card-ct", "subject": "agt_ct", "domain": "gateway",
-		"grants":     []map[string]any{{"action": "refund_control"}, {"action": "refund_beside"}, {"action": "refund_relay"}},
+		"grants":     []map[string]any{{"action": "refund_control"}, {"action": "refund_beside"}, {"action": "refund_relay"}, {"action": "door_send_ct"}},
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
 	if code, out := call(t, http.MethodPost, api+"/v1/me/mandates", owner, card); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card: %d %v", code, out)
@@ -109,6 +113,9 @@ func TestTheControlTransportReachesOnlyTheControlServer(t *testing.T) {
 	if ok, text := callTool("refund_control", "op-ct-control"); !ok || !strings.Contains(text, "Refund #") {
 		t.Fatalf("the control server's call: %v %s", ok, text)
 	}
+	if ok, text := callTool("door_send_ct", "op-ct-door"); !ok || !strings.Contains(text, "Refund #") {
+		t.Fatalf("the door-style row's call: %v %s", ok, text)
+	}
 	if ok, text := callTool("refund_relay", "op-ct-relay"); !ok || !strings.Contains(text, "Refund #") {
 		t.Fatalf("the relay's call: %v %s", ok, text)
 	}
@@ -116,16 +123,16 @@ func TestTheControlTransportReachesOnlyTheControlServer(t *testing.T) {
 		t.Fatalf("a row that isn't the control server's own got through, or was told the transport: %v %s", ok, text)
 	}
 	// Each went through the permit gate with its own audience.
-	for _, aud := range []string{"http://" + control + "/", relayURL} {
+	for _, aud := range []string{"http://" + control + "/", "http://" + control + "/v1/doors/mcp", relayURL} {
 		var minted bool
 		if err := pool.QueryRow(ctx, `SELECT permit_jti IS NOT NULL FROM cloud_meta.permit_bindings WHERE tenant_id = $1 AND audience = $2`, tenantID, aud).Scan(&minted); err != nil || !minted {
 			t.Fatalf("the permit for %s: %v %v", aud, minted, err)
 		}
 	}
-	// What reached each tool: the control server and the relay one call each
-	// (the row beside the control server's was refused at its door), the
-	// other origin none.
-	for addr, want := range map[string]int{control: 1, relay: 1, other: 0} {
+	// What reached each tool: the control server two calls (its own row and
+	// the door-style row), the relay one (the row beside the control server's
+	// was refused at its door), the other origin none.
+	for addr, want := range map[string]int{control: 2, relay: 1, other: 0} {
 		var calls struct{ Calls int }
 		resp, err := http.Get("http://" + addr + "/calls")
 		if err != nil {
