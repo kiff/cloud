@@ -34,7 +34,7 @@ func TestAHeldMailSendShowsTheMessageAsItWillLeave(t *testing.T) {
 		"cc":                []string{},
 		"bcc":               nil,
 		"subject":           "Re: 10 a.m.",
-		"body":              "Written by an AI agent on behalf of Studio Example.\n\nHi Lucía,\r\nI'm running about ten minutes late.\n\n‮See you soon",
+		"body":              "Written by an AI agent on behalf of Studio Example.\n\nHi Lucía,\r\nI'm running about ten minutes late.\n\n\u202eSee you soon",
 		"is_html":           false,
 		"include_signature": true,
 		"user_id":           "me",
