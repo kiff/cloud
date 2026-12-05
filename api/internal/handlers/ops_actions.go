@@ -122,7 +122,7 @@ func (h *OpsHandler) setStatus(w http.ResponseWriter, r *http.Request, target te
 			http.NotFound(w, r)
 			return
 		}
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		h.opsFailed(w, r, "", err, nil)
 		return
 	}
 	if perr := precondition(t); perr != nil {
@@ -155,11 +155,7 @@ func (h *OpsHandler) setStatus(w http.ResponseWriter, r *http.Request, target te
 			writeJSON(w, http.StatusConflict, map[string]string{"error": "the account changed while this ran; read it again", "id": t.ID})
 			return
 		}
-		writeJSON(w, http.StatusInternalServerError, map[string]string{
-			"error":  "mutation failed; tenant unchanged: " + err.Error(),
-			"id":     t.ID,
-			"status": string(t.Status),
-		})
+		h.opsFailed(w, r, "mutation failed; tenant unchanged", err, map[string]string{"id": t.ID, "status": string(t.Status)})
 		return
 	}
 	// Evict the cached runtime AFTER the change commits so the status
@@ -234,7 +230,7 @@ func (h *OpsHandler) auditLog(w http.ResponseWriter, r *http.Request) {
 	tenantID := strings.TrimSpace(r.URL.Query().Get("tenant"))
 	entries, err := h.audit.List(r.Context(), tenantID, 200)
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		h.opsFailed(w, r, "", err, nil)
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"entries": entries})
@@ -272,19 +268,23 @@ var opsAssignablePlans = map[string]struct{}{
 func (h *OpsHandler) changePlan(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	id := r.PathValue("id")
+	// A money write: what the account pays and may use changes, so it's a
+	// money operator's, approved with their passkey, as a bonus is.
+	raw, ok := h.moneyWrite(w, r)
+	if !ok {
+		return
+	}
 	op := auth.MustIdentity(ctx).Subject
 
 	var body opsPlanRequest
-	if r.Body != nil {
-		_ = json.NewDecoder(r.Body).Decode(&body)
-	}
-	if r.FormValue("plan") != "" { // tolerate form posts from the console
-		body.Plan = r.FormValue("plan")
-		body.Reason = r.FormValue("reason")
-	}
+	_ = json.Unmarshal(raw, &body)
 	plan := strings.TrimSpace(body.Plan)
 	if _, ok := opsAssignablePlans[plan]; !ok {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "unknown or non-assignable plan: " + plan})
+		return
+	}
+	if strings.TrimSpace(body.Reason) == "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "a reason is required: it goes in the audit log"})
 		return
 	}
 
@@ -294,7 +294,7 @@ func (h *OpsHandler) changePlan(w http.ResponseWriter, r *http.Request) {
 			http.NotFound(w, r)
 			return
 		}
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		h.opsFailed(w, r, "", err, nil)
 		return
 	}
 	from := string(tenant.PlanFor(t).Plan)
@@ -308,9 +308,7 @@ func (h *OpsHandler) changePlan(w http.ResponseWriter, r *http.Request) {
 		Reason: strings.TrimSpace(body.Reason), Metadata: map[string]any{"from": from, "to": plan},
 	}
 	if err := h.mutator.SetTenantPlan(ctx, t.ID, plan, entry); err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{
-			"error": "mutation failed; plan unchanged: " + err.Error(), "id": t.ID, "plan": from,
-		})
+		h.opsFailed(w, r, "mutation failed; plan unchanged", err, map[string]string{"id": t.ID, "plan": from})
 		return
 	}
 	if h.resetter != nil {
@@ -359,7 +357,7 @@ func (h *OpsHandler) grantBonus(w http.ResponseWriter, r *http.Request) {
 			http.NotFound(w, r)
 			return
 		}
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		h.opsFailed(w, r, "", err, nil)
 		return
 	}
 	var b [12]byte
@@ -368,7 +366,7 @@ func (h *OpsHandler) grantBonus(w http.ResponseWriter, r *http.Request) {
 	p, _, err := h.bonus.RecordCredits(ctx, packs.CreditGrant{TenantID: t.ID, Pack: "bonus", Credits: body.Credits, Kind: packs.KindBonus,
 		Source: packs.SourceKIFF, SourceTxn: txn, At: h.now().UTC()})
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "the bonus could not be recorded: " + err.Error()})
+		h.opsFailed(w, r, "the bonus could not be recorded", err, nil)
 		return
 	}
 	entry := operatoraudit.Entry{
@@ -380,7 +378,7 @@ func (h *OpsHandler) grantBonus(w http.ResponseWriter, r *http.Request) {
 			h.logger.ErrorContext(ctx, "ops: bonus kept without its audit entry", slog.String("tenant", t.ID), slog.String("pack", p.ID),
 				slog.String("err", rerr.Error()))
 		}
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "the audit entry failed; the bonus was taken back: " + err.Error()})
+		h.opsFailed(w, r, "the audit entry failed; the bonus was taken back", err, nil)
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"id": t.ID, "pack": p.ID, "credits": p.Credits})
@@ -469,12 +467,16 @@ func storeResetOf(t tenant.Tenant) storeResetView {
 func (h *OpsHandler) resetStoreBilling(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	id := r.PathValue("id")
+	// A money write: the account's plan and billing go back to none, so it's
+	// a money operator's, approved with their passkey.
+	raw, ok := h.moneyWrite(w, r)
+	if !ok {
+		return
+	}
 	op := auth.MustIdentity(ctx).Subject
 
 	var body opsStoreResetRequest
-	if r.Body != nil {
-		_ = json.NewDecoder(r.Body).Decode(&body)
-	}
+	_ = json.Unmarshal(raw, &body)
 	body.Confirm, body.Reason = strings.TrimSpace(body.Confirm), strings.TrimSpace(body.Reason)
 	switch {
 	case body.Confirm != id:
@@ -490,7 +492,7 @@ func (h *OpsHandler) resetStoreBilling(w http.ResponseWriter, r *http.Request) {
 			http.NotFound(w, r)
 			return
 		}
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		h.opsFailed(w, r, "", err, nil)
 		return
 	}
 	if !h.storeTestAccounts[t.ID] {
@@ -517,7 +519,7 @@ func (h *OpsHandler) resetStoreBilling(w http.ResponseWriter, r *http.Request) {
 	}
 	aside, err := h.mutator.ResetStoreBilling(ctx, t.ID, set, now, entry)
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "mutation failed; nothing was reset: " + err.Error(), "id": t.ID})
+		h.opsFailed(w, r, "mutation failed; nothing was reset", err, map[string]string{"id": t.ID})
 		return
 	}
 	if h.resetter != nil {
@@ -525,7 +527,7 @@ func (h *OpsHandler) resetStoreBilling(w http.ResponseWriter, r *http.Request) {
 	}
 	after, err := h.tenants.Get(ctx, t.ID)
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "reset, but the account couldn't be read back: " + err.Error(), "id": t.ID})
+		h.opsFailed(w, r, "reset, but the account couldn't be read back", err, map[string]string{"id": t.ID})
 		return
 	}
 	v := storeResetOf(after)

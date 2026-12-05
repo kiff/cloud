@@ -36,7 +36,7 @@ templ privacyHeadSL() {
 		<p class="legal-badge">Pravilnik o zasebnosti · v0.1</p>
 		<h1>Pravilnik o zasebnosti</h1>
 		<p class="legal-meta">
-			<strong>Zadnja posodobitev:</strong> 4. decembra 2026.
+			<strong>Zadnja posodobitev:</strong> 5. decembra 2026.
 			<strong>Datum začetka veljavnosti:</strong> 24. maja 2026.
 		</p>
 		<p class="legal-disclaimer">
@@ -608,7 +608,7 @@ templ privacyCookiesSL() {
 	<section id="cookies">
 		<h2>10. Piškotki</h2>
 		<p>
-			Nastavljamo tri piškotke, vse nujno potrebne, lastne,
+			Nastavljamo šest piškotkov, vse nujno potrebne, lastne,
 			poslane samo prek HTTPS in neberljive za skripte na strani.
 			Po pravilih EU o e-zasebnosti ne zahtevajo privolitve;
 			navajamo jih, da veste zanje. Podrobnosti vsebuje
@@ -616,17 +616,20 @@ templ privacyCookiesSL() {
 		</p>
 		<ul>
 			<li>
-				<strong><code>kiff_session</code></strong> — ohranja vas
+				<strong><code>__Host-kiff_session</code></strong> — ohranja vas
 				prijavljene. Podpisan piškotek seje, ki nosi ID vaše
 				prijave, e-poštni naslov in ime ter poverilnico, ki jo
-				za vas uporablja nadzorna plošča. Nastavljen za <code>.kiff.dev</code>.
+				za vas uporablja nadzorna plošča. Nastavljen samo za <code>app.kiff.dev</code>.
 				Traja 24 ur ali do odjave.
+			</li>
+			<li>
+				<strong><code>kiff_signed_in</code></strong> — drugim stranem kiff.dev sporoča, da ste prijavljeni, da lahko meni prikaže vaš račun. Vsebuje samo, kdaj se vaša prijava izteče: nobenega ID-ja, e-poštnega naslova ali poverilnice, in z njim ni mogoče delovati v vašem imenu. Nastavljen za <code>.kiff.dev</code>. Izteče se z vašo prijavo in se izbriše, ko se odjavite.
 			</li>
 			<li>
 				<strong><code>kiff_flash</code></strong> — prenese
 				enkratno sporočilo na naslednjo stran, na primer »vaš ključ
 				je bil ustvarjen«. Podpisan; nov ključ ni nikoli v njem.
-				Nastavljen za <code>.kiff.dev</code>. Izbriše se, ko ga
+				Nastavljen samo za <code>app.kiff.dev</code>. Izbriše se, ko ga
 				naslednja stran prebere, in najpozneje po 5 minutah.
 			</li>
 			<li>
@@ -635,6 +638,9 @@ templ privacyCookiesSL() {
 				prijava, ki se zacikla, ustavi. Pošlje se samo tej strani.
 				Traja 5
 				minut in se izbriše, ko se prijava začne ali uspe.
+			</li>
+			<li>
+				<strong><code>kiff_app_signin</code></strong> in <strong><code>kiff_app_signin_held</code></strong> — uporabljata se le, ko vas aplikacija tafs prijavi prek brskalnika: nosita ID in čas te zahteve za prijavo, podpisana, in se pošiljata le na stran za prijavo aplikacije na <code>app.kiff.dev</code>. Trajata 10 minut; prvi se izbriše, ko je na zahtevo odgovorjeno.
 			</li>
 		</ul>
 		<p>
@@ -750,7 +756,7 @@ templ privacyContactSL() {
 
 		<p class="legal-footnote">
 			<strong>Različica dokumenta:</strong> v0.1.<br/>
-			<strong>Zadnja posodobitev:</strong> 4. decembra 2026.
+			<strong>Zadnja posodobitev:</strong> 5. decembra 2026.
 		</p>
 	</section>
 }

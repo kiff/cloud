@@ -37,7 +37,7 @@ templ privacyHeadSR() {
 		<p class="legal-badge">Politika privatnosti · v0.1</p>
 		<h1>Politika privatnosti</h1>
 		<p class="legal-meta">
-			<strong>Poslednje ažuriranje:</strong> 4. decembar 2026. <strong>Datum stupanja na snagu:</strong> 24. maj 2026.
+			<strong>Poslednje ažuriranje:</strong> 5. decembar 2026. <strong>Datum stupanja na snagu:</strong> 24. maj 2026.
 		</p>
 		<p class="legal-disclaimer">
 			Ova politika objašnjava kako KIFF Cloud obrađuje podatke o ličnosti na veb-sajtu, kontrolnoj tabli, API-ju i u aplikaciji tafs za iPhone, iPad, Android i računare. Pitanja: <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>.
@@ -332,17 +332,23 @@ templ privacyCookiesSR() {
 	<section id="cookies">
 		<h2>10. Kolačići</h2>
 		<p>
-			Postavljamo tri kolačića, svi su strogo neophodni, od prve strane, šalju se samo preko HTTPS-a i skripte na stranici ih ne mogu čitati. Prema EU pravilima o e-privatnosti ne zahtevaju pristanak; navodimo ih da biste znali da postoje. <a href="/cookies">Politika kolačića</a> (na engleskom) ima pojedinosti.
+			Postavljamo šest kolačića, svi su strogo neophodni, od prve strane, šalju se samo preko HTTPS-a i skripte na stranici ih ne mogu čitati. Prema EU pravilima o e-privatnosti ne zahtevaju pristanak; navodimo ih da biste znali da postoje. <a href="/cookies">Politika kolačića</a> (na engleskom) ima pojedinosti.
 		</p>
 		<ul>
 			<li>
-				<strong><code>kiff_session</code></strong> — održava vas prijavljenim. Potpisani kolačić sesije koji nosi vaš id prijave, e-poštu i ime, kao i akreditiv koji kontrolna tabla koristi za vas. Postavlja se za <code>.kiff.dev</code>. Traje 24 sata ili dok se ne odjavite.
+				<strong><code>__Host-kiff_session</code></strong> — održava vas prijavljenim. Potpisani kolačić sesije koji nosi vaš id prijave, e-poštu i ime, kao i akreditiv koji kontrolna tabla koristi za vas. Postavlja se samo za <code>app.kiff.dev</code>. Traje 24 sata ili dok se ne odjavite.
 			</li>
 			<li>
-				<strong><code>kiff_flash</code></strong> — nosi jednokratnu poruku na sledeću stranicu, kao što je „vaš ključ je napravljen“. Potpisan; novi ključ nikada nije u njemu. Postavlja se za <code>.kiff.dev</code>. Briše se kada ga sledeća stranica pročita, a najduže posle 5 minuta.
+				<strong><code>kiff_signed_in</code></strong> — javlja ostalim stranicama kiff.dev da ste prijavljeni, kako bi meni mogao da prikaže vaš nalog. Sadrži samo kada vaša prijava ističe: nikakav id, e-poštu ni akreditiv, i ne može se koristiti da se deluje u vaše ime. Postavlja se za <code>.kiff.dev</code>. Ističe sa vašom prijavom i briše se kada se odjavite.
+			</li>
+			<li>
+				<strong><code>kiff_flash</code></strong> — nosi jednokratnu poruku na sledeću stranicu, kao što je „vaš ključ je napravljen“. Potpisan; novi ključ nikada nije u njemu. Postavlja se samo za <code>app.kiff.dev</code>. Briše se kada ga sledeća stranica pročita, a najduže posle 5 minuta.
 			</li>
 			<li>
 				<strong><code>kiff_cb_attempts</code></strong> — broji koliko puta se stranica za prijavu ponovo učitala, kako bi se zaustavila prijava koja se vrti u krug. Šalje se samo toj stranici. Traje 5 minuta i briše se kada prijava počne ili uspe.
+			</li>
+			<li>
+				<strong><code>kiff_app_signin</code></strong> i <strong><code>kiff_app_signin_held</code></strong> — koriste se samo kada vas aplikacija tafs prijavljuje preko pregledača: nose id i vreme tog zahteva za prijavu, potpisane, i šalju se samo na stranicu za prijavu aplikacije na <code>app.kiff.dev</code>. Traju 10 minuta; prvi se briše kada se na zahtev odgovori.
 			</li>
 		</ul>
 		<p>
@@ -412,7 +418,7 @@ templ privacyContactSR() {
 		<hr/>
 
 		<p class="legal-footnote">
-			<strong>Verzija dokumenta:</strong> v0.1.<br/> <strong>Poslednje ažuriranje:</strong> 4. decembar 2026.
+			<strong>Verzija dokumenta:</strong> v0.1.<br/> <strong>Poslednje ažuriranje:</strong> 5. decembar 2026.
 		</p>
 	</section>
 }

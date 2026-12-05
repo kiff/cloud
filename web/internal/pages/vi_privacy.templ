@@ -37,7 +37,7 @@ templ privacyHeadVI() {
 		<p class="legal-badge">Chính sách quyền riêng tư · v0.1</p>
 		<h1>Chính sách quyền riêng tư</h1>
 		<p class="legal-meta">
-			<strong>Cập nhật lần cuối:</strong> 4 tháng mười hai năm 2026. <strong>Ngày có hiệu lực:</strong> 24 tháng Năm năm 2026.
+			<strong>Cập nhật lần cuối:</strong> 5 tháng mười hai năm 2026. <strong>Ngày có hiệu lực:</strong> 24 tháng Năm năm 2026.
 		</p>
 		<p class="legal-disclaimer">
 			Chính sách này giải thích cách KIFF Cloud xử lý dữ liệu cá nhân trên trang web, bảng điều khiển, API và ứng dụng tafs trên iPhone, iPad, Android và máy tính. Câu hỏi: <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>.
@@ -332,17 +332,23 @@ templ privacyCookiesVI() {
 	<section id="cookies">
 		<h2>10. Cookie</h2>
 		<p>
-			Chúng tôi đặt ba cookie, tất cả đều hoàn toàn cần thiết, của bên thứ nhất, chỉ gửi qua HTTPS và các tập lệnh trên trang không đọc được. Theo quy định ePrivacy của EU, chúng không cần sự đồng ý; chúng tôi liệt kê để bạn biết chúng tồn tại. <a href="/cookies">Chính sách cookie</a> (bằng tiếng Anh) có chi tiết.
+			Chúng tôi đặt sáu cookie, tất cả đều hoàn toàn cần thiết, của bên thứ nhất, chỉ gửi qua HTTPS và các tập lệnh trên trang không đọc được. Theo quy định ePrivacy của EU, chúng không cần sự đồng ý; chúng tôi liệt kê để bạn biết chúng tồn tại. <a href="/cookies">Chính sách cookie</a> (bằng tiếng Anh) có chi tiết.
 		</p>
 		<ul>
 			<li>
-				<strong><code>kiff_session</code></strong> — giữ bạn đăng nhập. Một cookie phiên có chữ ký mang mã đăng nhập, email và tên của bạn, và thông tin xác thực bảng điều khiển dùng cho bạn. Được đặt cho <code>.kiff.dev</code>. Kéo dài 24 giờ, hoặc cho đến khi bạn đăng xuất.
+				<strong><code>__Host-kiff_session</code></strong> — giữ bạn đăng nhập. Một cookie phiên có chữ ký mang mã đăng nhập, email và tên của bạn, và thông tin xác thực bảng điều khiển dùng cho bạn. Chỉ được đặt cho <code>app.kiff.dev</code>. Kéo dài 24 giờ, hoặc cho đến khi bạn đăng xuất.
 			</li>
 			<li>
-				<strong><code>kiff_flash</code></strong> — mang một thông báo dùng một lần đến trang kế tiếp, như “khóa của bạn đã được tạo”. Có chữ ký; khóa mới không bao giờ nằm trong đó. Được đặt cho <code>.kiff.dev</code>. Bị xóa khi trang kế tiếp đọc nó, và tối đa 5 phút.
+				<strong><code>kiff_signed_in</code></strong> — cho các trang khác của kiff.dev biết bạn đang đăng nhập, để menu có thể hiển thị tài khoản của bạn. Nó chỉ chứa thời điểm phiên đăng nhập của bạn kết thúc: không có mã, email hay thông tin xác thực, và không thể dùng nó để hành động thay bạn. Được đặt cho <code>.kiff.dev</code>. Hết hạn cùng phiên đăng nhập của bạn, và bị xóa khi bạn đăng xuất.
+			</li>
+			<li>
+				<strong><code>kiff_flash</code></strong> — mang một thông báo dùng một lần đến trang kế tiếp, như “khóa của bạn đã được tạo”. Có chữ ký; khóa mới không bao giờ nằm trong đó. Chỉ được đặt cho <code>app.kiff.dev</code>. Bị xóa khi trang kế tiếp đọc nó, và tối đa 5 phút.
 			</li>
 			<li>
 				<strong><code>kiff_cb_attempts</code></strong> — đếm số lần trang đăng nhập đã tải lại, để một lần đăng nhập bị lặp sẽ bị dừng. Chỉ gửi đến trang đó. Kéo dài 5 phút, và bị xóa khi một lần đăng nhập bắt đầu hoặc thành công.
+			</li>
+			<li>
+				<strong><code>kiff_app_signin</code></strong> và <strong><code>kiff_app_signin_held</code></strong> — chỉ được dùng khi ứng dụng tafs đăng nhập cho bạn qua trình duyệt: chúng chứa mã và thời điểm của yêu cầu đăng nhập đó, có chữ ký, và chỉ được gửi tới trang đăng nhập của ứng dụng trên <code>app.kiff.dev</code>. Kéo dài 10 phút; cookie đầu tiên bị xóa khi yêu cầu được trả lời.
 			</li>
 		</ul>
 		<p>
@@ -412,7 +418,7 @@ templ privacyContactVI() {
 		<hr/>
 
 		<p class="legal-footnote">
-			<strong>Phiên bản tài liệu:</strong> v0.1.<br/> <strong>Cập nhật lần cuối:</strong> 4 tháng mười hai năm 2026.
+			<strong>Phiên bản tài liệu:</strong> v0.1.<br/> <strong>Cập nhật lần cuối:</strong> 5 tháng mười hai năm 2026.
 		</p>
 	</section>
 }

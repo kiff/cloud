@@ -238,7 +238,6 @@ func (m *Manager) IssueFlash(w http.ResponseWriter, f Flash) error {
 		Name:     FlashCookieName,
 		Value:    enc,
 		Path:     "/",
-		Domain:   m.cookieDomain,
 		Expires:  m.now().Add(5 * time.Minute),
 		HttpOnly: true,
 		Secure:   m.cookieSecure,
@@ -279,16 +278,11 @@ func (m *Manager) ReadFlash(w http.ResponseWriter, r *http.Request) (*Flash, boo
 			w.Header().Set("Cache-Control", "no-store")
 		}
 	}
-	// Clear the cookie immediately so the banner is one-shot.
-	http.SetCookie(w, &http.Cookie{
-		Name:     FlashCookieName,
-		Value:    "",
-		Path:     "/",
-		Domain:   m.cookieDomain,
-		MaxAge:   -1,
-		HttpOnly: true,
-		Secure:   m.cookieSecure,
-		SameSite: http.SameSiteLaxMode,
-	})
+	// Clear the cookie immediately so the banner is one-shot: the
+	// host's own, and one an earlier deploy set for the parent domain.
+	m.clearNamed(w, FlashCookieName, "")
+	if m.cookieDomain != "" {
+		m.clearNamed(w, FlashCookieName, m.cookieDomain)
+	}
 	return &f, true
 }

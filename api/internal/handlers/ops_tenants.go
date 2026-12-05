@@ -52,7 +52,7 @@ func (h *OpsHandler) tenantsList(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	tenants, err := h.tenants.List(ctx, tenant.ListFilter{})
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		h.opsFailed(w, r, "", err, nil)
 		return
 	}
 
@@ -60,7 +60,7 @@ func (h *OpsHandler) tenantsList(w http.ResponseWriter, r *http.Request) {
 	// indexed by tenant, avoids an N+1 over the usage store.
 	counters, err := h.usage.Snapshot(ctx, usage.Filter{})
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		h.opsFailed(w, r, "", err, nil)
 		return
 	}
 	lastActivity := map[string]time.Time{}
@@ -75,7 +75,7 @@ func (h *OpsHandler) tenantsList(w http.ResponseWriter, r *http.Request) {
 		now := h.now().UTC()
 		days, err := h.runs.RunDays(ctx, "", now.Add(-opsRunWindow), now)
 		if err != nil {
-			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+			h.opsFailed(w, r, "", err, nil)
 			return
 		}
 		for _, d := range days {
@@ -135,7 +135,7 @@ func (h *OpsHandler) tenantDetail(w http.ResponseWriter, r *http.Request) {
 			http.NotFound(w, r)
 			return
 		}
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		h.opsFailed(w, r, "", err, nil)
 		return
 	}
 
@@ -153,7 +153,7 @@ func (h *OpsHandler) tenantDetail(w http.ResponseWriter, r *http.Request) {
 	if h.keys != nil {
 		keys, err := h.opsKeys(ctx, t.ID)
 		if err != nil {
-			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+			h.opsFailed(w, r, "", err, nil)
 			return
 		}
 		detail.Keys = keys
@@ -162,7 +162,7 @@ func (h *OpsHandler) tenantDetail(w http.ResponseWriter, r *http.Request) {
 		now := h.now().UTC()
 		days, err := h.runs.RunDays(ctx, t.ID, now.Add(-opsRunWindow), now)
 		if err != nil {
-			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+			h.opsFailed(w, r, "", err, nil)
 			return
 		}
 		detail.Tenant.addRuns(days)

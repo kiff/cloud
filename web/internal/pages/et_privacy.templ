@@ -38,7 +38,7 @@ templ privacyHeadET() {
 		<p class="legal-badge">Privaatsuspoliitika · v0.1</p>
 		<h1>Privaatsuspoliitika</h1>
 		<p class="legal-meta">
-			<strong>Viimati uuendatud:</strong> 4. detsember 2026.
+			<strong>Viimati uuendatud:</strong> 5. detsember 2026.
 			<strong>Jõustumise kuupäev:</strong> 24. mai 2026.
 		</p>
 		<p class="legal-disclaimer">
@@ -598,7 +598,7 @@ templ privacyCookiesET() {
 	<section id="cookies">
 		<h2>10. Küpsised</h2>
 		<p>
-			Määrame kolm küpsist, mis kõik on rangelt vajalikud, esimese
+			Määrame kuus küpsist, mis kõik on rangelt vajalikud, esimese
 			osapoole küpsised, saadetakse ainult HTTPS-i kaudu ja lehe
 			skriptid ei saa neid lugeda. ELi e-privaatsuse reeglite
 			kohaselt ei nõua need nõusolekut; loetleme need, et teaksite
@@ -607,18 +607,20 @@ templ privacyCookiesET() {
 		</p>
 		<ul>
 			<li>
-				<strong><code>kiff_session</code></strong> — hoiab teid
+				<strong><code>__Host-kiff_session</code></strong> — hoiab teid
 				sisselogituna. Allkirjastatud seansiküpsis, mis sisaldab
 				teie sisselogimise tunnust, e-posti aadressi ja nime ning
-				mandaati, mida töölaud teie jaoks kasutab. Määratud
-				domeenile <code>.kiff.dev</code>. Kehtib 24 tundi või kuni
+				mandaati, mida töölaud teie jaoks kasutab. Määratud ainult domeenile <code>app.kiff.dev</code>. Kehtib 24 tundi või kuni
 				välja logite.
+			</li>
+			<li>
+				<strong><code>kiff_signed_in</code></strong> — annab kiff.dev teistele lehtedele teada, et olete sisse logitud, et menüü saaks näidata teie kontot. Sisaldab ainult seda, millal teie sisselogimine lõpeb: ei tunnust, e-posti aadressi ega mandaati, ja seda ei saa kasutada teie nimel tegutsemiseks. Määratud domeenile <code>.kiff.dev</code>. Lõpeb koos teie sisselogimisega ja kustutatakse, kui välja logite.
 			</li>
 			<li>
 				<strong><code>kiff_flash</code></strong> — kannab
 				järgmisele lehele ühekordset sõnumit, näiteks „teie võti on
 				loodud“. Allkirjastatud; uut võtit selles kunagi ei ole.
-				Määratud domeenile <code>.kiff.dev</code>. Kustutatakse,
+				Määratud ainult domeenile <code>app.kiff.dev</code>. Kustutatakse,
 				kui järgmine leht selle loeb, ja kõige hiljem 5 minuti
 				pärast.
 			</li>
@@ -628,6 +630,9 @@ templ privacyCookiesET() {
 				sisselogimine peatada. Saadetakse ainult sellele lehele.
 				Kehtib 5 minutit ja kustutatakse, kui sisselogimine algab
 				või õnnestub.
+			</li>
+			<li>
+				<strong><code>kiff_app_signin</code></strong> ja <strong><code>kiff_app_signin_held</code></strong> — kasutatakse ainult siis, kui rakendus tafs logib teid sisse teie brauseri kaudu: need sisaldavad selle sisselogimistaotluse tunnust ja aega, allkirjastatult, ning saadetakse ainult rakenduse sisselogimislehele domeenil <code>app.kiff.dev</code>. Kehtivad 10 minutit; esimene kustutatakse, kui taotlusele on vastatud.
 			</li>
 		</ul>
 		<p>
@@ -743,7 +748,7 @@ templ privacyContactET() {
 
 		<p class="legal-footnote">
 			<strong>Dokumendi versioon:</strong> v0.1.<br/>
-			<strong>Viimati uuendatud:</strong> 4. detsember 2026.
+			<strong>Viimati uuendatud:</strong> 5. detsember 2026.
 		</p>
 	</section>
 }

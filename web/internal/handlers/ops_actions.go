@@ -6,7 +6,6 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
-	"strings"
 
 	"github.com/kiff/cloud/web/internal/apiclient"
 	"github.com/kiff/cloud/web/internal/pages"
@@ -77,14 +76,6 @@ func (h *OpsHandler) auditLog(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	_ = pages.OpsAudit(entries, chrome).Render(r.Context(), w)
-}
-
-func (h *OpsHandler) changePlan(w http.ResponseWriter, r *http.Request) {
-	id := r.PathValue("id")
-	if bearer, ok := h.guardMutation(w, r); ok {
-		_ = h.api.OpsChangePlanBearer(r.Context(), bearer, id, r.FormValue("plan"), r.FormValue("reason"))
-	}
-	http.Redirect(w, r, "/ops/tenants/"+id, http.StatusSeeOther)
 }
 
 // setLabel sets the operators' label on the tenant (display only). A
@@ -181,22 +172,32 @@ func (h *OpsHandler) alerts(w http.ResponseWriter, r *http.Request) {
 }
 
 // resetStoreBilling puts a review or test account back to no plan after a
-// store purchase (App Review's account after a TestFlight Solo), then shows
-// the account read back from the API, or why nothing changed.
+// store purchase (App Review's account after a TestFlight Solo), as a money
+// write the operator approved with their passkey, then shows the account
+// read back from the API, or why nothing changed.
 func (h *OpsHandler) resetStoreBilling(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 	bearer, ok := h.guardMutation(w, r)
 	if !ok {
 		if h.api == nil {
-			http.Redirect(w, r, "/ops/tenants/"+id, http.StatusSeeOther)
+			http.Redirect(w, r, "/ops/tenants/"+url.PathEscape(id), http.StatusSeeOther)
 		}
 		return
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	v, err := h.api.OpsResetStoreBillingBearer(r.Context(), bearer, id, strings.TrimSpace(r.FormValue("confirm")), r.FormValue("reason"))
+	body, assertion := []byte(r.FormValue("body")), r.FormValue("passkey")
+	if assertion == "" || len(body) == 0 || len(body) > 4<<10 || !json.Valid(body) {
+		_ = pages.OpsStoreResetResult(id, nil, "it needs an approval with your own passkey.", h.chrome(r)).Render(r.Context(), w)
+		return
+	}
+	v, err := h.api.OpsStoreResetMoneyBearer(r.Context(), bearer, id, body, assertion)
 	if err != nil {
 		h.logger.WarnContext(r.Context(), "ops console: store billing reset failed", slog.String("tenant", id), slog.String("err", err.Error()))
-		_ = pages.OpsStoreResetResult(id, nil, err.Error(), h.chrome(r)).Render(r.Context(), w)
+		why := apiRefusal(err)
+		if errors.Is(err, apiclient.ErrPasskeyRequired) {
+			why = "it needs a fresh approval with your own passkey for your KIFF account, and you must be a money operator."
+		}
+		_ = pages.OpsStoreResetResult(id, nil, why, h.chrome(r)).Render(r.Context(), w)
 		return
 	}
 	_ = pages.OpsStoreResetResult(id, v, "", h.chrome(r)).Render(r.Context(), w)
@@ -215,4 +216,16 @@ func (h *OpsHandler) guardMutation(w http.ResponseWriter, r *http.Request) (stri
 		return "", false
 	}
 	return bearer, true
+}
+
+// apiRefusal is what an operator's page says when a write through the API failed: the API's own sentence (a refusal,
+// or a fixed sentence with a request id), never the request or a transport error, which stay in the log.
+func apiRefusal(err error) string {
+	var se *apiclient.StatusError
+	if errors.As(err, &se) {
+		if m := se.Message(); m != "" {
+			return m
+		}
+	}
+	return "the API didn't answer as expected; read the account again before you retry"
 }

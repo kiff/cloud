@@ -37,7 +37,7 @@ templ privacyHeadSQ() {
 		<p class="legal-badge">Politika e privatësisë · v0.1</p>
 		<h1>Politika e privatësisë</h1>
 		<p class="legal-meta">
-			<strong>Përditësuar së fundi:</strong> 4 dhjetor 2026. <strong>Data e hyrjes në fuqi:</strong> 24 maj 2026.
+			<strong>Përditësuar së fundi:</strong> 5 dhjetor 2026. <strong>Data e hyrjes në fuqi:</strong> 24 maj 2026.
 		</p>
 		<p class="legal-disclaimer">
 			Kjo politikë shpjegon se si KIFF Cloud përpunon të dhënat personale në faqen e internetit, panelin, API-n dhe aplikacionin tafs për iPhone, iPad, Android dhe kompjuterë. Pyetje: <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>.
@@ -332,17 +332,23 @@ templ privacyCookiesSQ() {
 	<section id="cookies">
 		<h2>10. Cookie-t</h2>
 		<p>
-			Vendosim tri cookie, të gjitha rreptësisht të domosdoshme, të palës së parë, të dërguara vetëm përmes HTTPS dhe të palexueshme nga skriptet në faqe. Sipas rregullave të ePrivacy të BE-së nuk kërkojnë pëlqim; i listojmë që të dini se ekzistojnë. <a href="/cookies">Politika e cookie-ve</a> (në anglisht) ka detajet.
+			Vendosim gjashtë cookie, të gjitha rreptësisht të domosdoshme, të palës së parë, të dërguara vetëm përmes HTTPS dhe të palexueshme nga skriptet në faqe. Sipas rregullave të ePrivacy të BE-së nuk kërkojnë pëlqim; i listojmë që të dini se ekzistojnë. <a href="/cookies">Politika e cookie-ve</a> (në anglisht) ka detajet.
 		</p>
 		<ul>
 			<li>
-				<strong><code>kiff_session</code></strong> — ju mban të hyrë. Një cookie sesioni i nënshkruar që mban id-në tuaj të hyrjes, emailin dhe emrin, dhe kredencialin që paneli përdor për ju. Vendoset për <code>.kiff.dev</code>. Zgjat 24 orë, ose derisa të dilni.
+				<strong><code>__Host-kiff_session</code></strong> — ju mban të hyrë. Një cookie sesioni i nënshkruar që mban id-në tuaj të hyrjes, emailin dhe emrin, dhe kredencialin që paneli përdor për ju. Vendoset vetëm për <code>app.kiff.dev</code>. Zgjat 24 orë, ose derisa të dilni.
 			</li>
 			<li>
-				<strong><code>kiff_flash</code></strong> — bart një mesazh njëpërdorimsh te faqja tjetër, si „çelësi juaj u krijua“. I nënshkruar; një çelës i ri nuk është kurrë në të. Vendoset për <code>.kiff.dev</code>. Fshihet kur faqja tjetër e lexon, dhe më së shumti pas 5 minutash.
+				<strong><code>kiff_signed_in</code></strong> — u tregon faqeve të tjera të kiff.dev se jeni të hyrë, që menyja të mund të shfaqë llogarinë tuaj. Mban vetëm kur mbaron hyrja juaj: asnjë id, email apo kredencial, dhe nuk mund të përdoret për të vepruar në emrin tuaj. Vendoset për <code>.kiff.dev</code>. Mbaron bashkë me hyrjen tuaj dhe fshihet kur dilni.
+			</li>
+			<li>
+				<strong><code>kiff_flash</code></strong> — bart një mesazh njëpërdorimsh te faqja tjetër, si „çelësi juaj u krijua“. I nënshkruar; një çelës i ri nuk është kurrë në të. Vendoset vetëm për <code>app.kiff.dev</code>. Fshihet kur faqja tjetër e lexon, dhe më së shumti pas 5 minutash.
 			</li>
 			<li>
 				<strong><code>kiff_cb_attempts</code></strong> — numëron sa herë është ringarkuar faqja e hyrjes, që një hyrje që bën rrotull të ndalohet. Dërgohet vetëm te ajo faqe. Zgjat 5 minuta dhe pastrohet kur një hyrje fillon ose ia del.
+			</li>
+			<li>
+				<strong><code>kiff_app_signin</code></strong> dhe <strong><code>kiff_app_signin_held</code></strong> — përdoren vetëm kur aplikacioni tafs ju fut përmes shfletuesit: mbajnë id-në dhe orën e asaj kërkese hyrjeje, të nënshkruara, dhe dërgohen vetëm te faqja e hyrjes së aplikacionit në <code>app.kiff.dev</code>. Zgjasin 10 minuta; i pari fshihet kur kërkesa merr përgjigje.
 			</li>
 		</ul>
 		<p>
@@ -412,7 +418,7 @@ templ privacyContactSQ() {
 		<hr/>
 
 		<p class="legal-footnote">
-			<strong>Versioni i dokumentit:</strong> v0.1.<br/> <strong>Përditësuar së fundi:</strong> 4 dhjetor 2026.
+			<strong>Versioni i dokumentit:</strong> v0.1.<br/> <strong>Përditësuar së fundi:</strong> 5 dhjetor 2026.
 		</p>
 	</section>
 }

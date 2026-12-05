@@ -192,7 +192,7 @@ func (h *OpsHandler) setLabel(w http.ResponseWriter, r *http.Request) {
 			http.NotFound(w, r)
 			return
 		}
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		h.opsFailed(w, r, "", err, nil)
 		return
 	}
 	from := opsLabel(t)
@@ -205,9 +205,7 @@ func (h *OpsHandler) setLabel(w http.ResponseWriter, r *http.Request) {
 		Reason: strings.TrimSpace(body.Reason), Metadata: map[string]any{"from": from, "to": label},
 	}
 	if err := h.mutator.SetTenantLabel(ctx, t.ID, label, entry); err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{
-			"error": "mutation failed; label unchanged: " + err.Error(), "id": t.ID, "label": from,
-		})
+		h.opsFailed(w, r, "mutation failed; label unchanged", err, map[string]string{"id": t.ID, "label": from})
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]string{"id": t.ID, "label": label, "from": from})
@@ -246,12 +244,12 @@ func (h *OpsHandler) consumption(w http.ResponseWriter, r *http.Request) {
 	from := to.Add(-opsRunWindow)
 	days, err := h.runs.RunDays(ctx, "", from, to)
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		h.opsFailed(w, r, "", err, nil)
 		return
 	}
 	tenants, err := h.tenants.List(ctx, tenant.ListFilter{})
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		h.opsFailed(w, r, "", err, nil)
 		return
 	}
 	byID := make(map[string]tenant.Tenant, len(tenants))

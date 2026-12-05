@@ -561,16 +561,46 @@ func (c *Client) do(ctx context.Context, bearer, method, path string, body io.Re
 		return nil, ErrUnauthorized
 	case resp.StatusCode == http.StatusNotFound:
 		return nil, ErrReceiptNotFound // reuse for 404 across read resources
-	case resp.StatusCode == http.StatusConflict:
-		return nil, fmt.Errorf("%w: %s %s: %s", ErrConflict,
-			method, path, strings.TrimSpace(string(respBody)))
-	case resp.StatusCode == http.StatusForbidden:
-		return nil, fmt.Errorf("%w: %s %s: %s", ErrForbidden,
-			method, path, strings.TrimSpace(string(respBody)))
 	default:
-		return nil, fmt.Errorf("apiclient: %s %s unexpected status %d: %s",
-			method, path, resp.StatusCode, strings.TrimSpace(string(respBody)))
+		return nil, &StatusError{Status: resp.StatusCode, Method: method, Path: path, Body: strings.TrimSpace(string(respBody))}
 	}
+}
+
+// StatusError is an answer from the API other than a 2xx, a 401 or a 404: its status, the request and the answer's
+// body. A 409 is an ErrConflict and a 403 an ErrForbidden, for errors.Is.
+type StatusError struct {
+	Status       int
+	Method, Path string
+	Body         string
+}
+
+func (e *StatusError) Error() string {
+	if kind := e.Unwrap(); kind != nil {
+		return fmt.Sprintf("%v: %s %s: %s", kind, e.Method, e.Path, e.Body)
+	}
+	return fmt.Sprintf("apiclient: %s %s unexpected status %d: %s", e.Method, e.Path, e.Status, e.Body)
+}
+
+// Unwrap is ErrConflict for a 409, ErrForbidden for a 403, else nil.
+func (e *StatusError) Unwrap() error {
+	switch e.Status {
+	case http.StatusConflict:
+		return ErrConflict
+	case http.StatusForbidden:
+		return ErrForbidden
+	}
+	return nil
+}
+
+// Message is the "error" sentence of the API's JSON answer, or "" when it has none.
+func (e *StatusError) Message() string {
+	var body struct {
+		Error string `json:"error"`
+	}
+	if json.Unmarshal([]byte(e.Body), &body) != nil {
+		return ""
+	}
+	return strings.TrimSpace(body.Error)
 }
 
 func (c *Client) doRaw(ctx context.Context, bearer, method, path string, body io.Reader) (*http.Response, error) {

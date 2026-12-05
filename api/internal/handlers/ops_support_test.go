@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/kiff/cloud/api/internal/operatoraudit"
 	"github.com/kiff/cloud/api/internal/owneremail"
 	"github.com/kiff/cloud/api/internal/receipt"
 	"github.com/kiff/cloud/api/internal/support"
@@ -43,7 +44,7 @@ func opsSupportFixture(t *testing.T) (*http.ServeMux, *support.MemoryStore, stri
 	}
 
 	h := NewOpsHandler([]string{opsSubject}, tenant.NewMemoryStore(), usage.NewMemoryStore(), receipt.NewMemoryStore(),
-		nil, nil, nil, WithOpsSupport(store, ""))
+		nil, nil, nil, WithOpsSupport(store, ""), WithOpsControlPlane(operatoraudit.NewMemoryStore(), &recordingResetter{}))
 	if h == nil {
 		t.Fatal("nil handler")
 	}
@@ -268,7 +269,8 @@ func opsSupportNotifyFixture(t *testing.T, authorEmail string) (*http.ServeMux, 
 	h := NewOpsHandler([]string{opsSubject}, tenant.NewMemoryStore(), usage.NewMemoryStore(), receipt.NewMemoryStore(),
 		nil, nil, nil,
 		WithOpsSupport(store, "https://app.kiff.dev"),
-		WithOpsNotifications(resolver, notifier, nil))
+		WithOpsNotifications(resolver, notifier, nil),
+		WithOpsControlPlane(operatoraudit.NewMemoryStore(), &recordingResetter{}))
 	h.dispatch = func(f func()) { f() } // synchronous
 	mux := http.NewServeMux()
 	h.Register(mux)

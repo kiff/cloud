@@ -36,7 +36,7 @@ templ privacyHeadIT() {
 		<p class="legal-badge">Informativa sulla privacy · v0.1</p>
 		<h1>Informativa sulla privacy</h1>
 		<p class="legal-meta">
-			<strong>Ultimo aggiornamento:</strong> 4 dicembre 2026.
+			<strong>Ultimo aggiornamento:</strong> 5 dicembre 2026.
 			<strong>Data di entrata in vigore:</strong> 24 maggio 2026.
 		</p>
 		<p class="legal-disclaimer">
@@ -635,7 +635,7 @@ templ privacyCookiesIT() {
 	<section id="cookies">
 		<h2>10. Cookie</h2>
 		<p>
-			Impostiamo tre cookie, tutti strettamente necessari, di
+			Impostiamo sei cookie, tutti strettamente necessari, di
 			prima parte, inviati solo tramite HTTPS e non leggibili
 			dagli script della pagina. Secondo le norme ePrivacy dell'UE
 			non richiedono consenso; li elenchiamo perché tu sappia che
@@ -644,17 +644,19 @@ templ privacyCookiesIT() {
 		</p>
 		<ul>
 			<li>
-				<strong><code>kiff_session</code></strong> — mantiene attivo
+				<strong><code>__Host-kiff_session</code></strong> — mantiene attivo
 				il tuo accesso. Un cookie di sessione firmato che contiene il
 				tuo id di accesso, l'email e il nome, e la credenziale
-				che la dashboard usa per te. Impostato per
-				<code>.kiff.dev</code>. Dura 24 ore, o finché non esci.
+				che la dashboard usa per te. Impostato solo per <code>app.kiff.dev</code>. Dura 24 ore, o finché non esci.
+			</li>
+			<li>
+				<strong><code>kiff_signed_in</code></strong> — dice alle altre pagine di kiff.dev che hai effettuato l'accesso, così il menu può mostrare il tuo account. Contiene solo quando scade il tuo accesso: nessun id, email o credenziale, e non può essere usato per agire al tuo posto. Impostato per <code>.kiff.dev</code>. Scade con il tuo accesso e viene eliminato quando esci.
 			</li>
 			<li>
 				<strong><code>kiff_flash</code></strong> — porta un
 				messaggio una tantum alla pagina successiva, come «la tua
 				chiave è stata creata». Firmato; una nuova chiave non vi
-				compare mai. Impostato per <code>.kiff.dev</code>.
+				compare mai. Impostato solo per <code>app.kiff.dev</code>.
 				Eliminato quando la pagina successiva lo legge, e al
 				massimo dopo 5 minuti.
 			</li>
@@ -664,6 +666,9 @@ templ privacyCookiesIT() {
 				un accesso che gira a vuoto viene fermato. Viene inviato
 				solo a quella pagina. Dura 5 minuti, e viene cancellato
 				quando un accesso inizia o riesce.
+			</li>
+			<li>
+				<strong><code>kiff_app_signin</code></strong> e <strong><code>kiff_app_signin_held</code></strong> — usati solo quando l'app tafs ti fa accedere tramite il browser: contengono l'id e l'ora di quella richiesta di accesso, firmati, e sono inviati solo alla pagina di accesso dell'app su <code>app.kiff.dev</code>. Durano 10 minuti; il primo viene eliminato quando la richiesta riceve risposta.
 			</li>
 		</ul>
 		<p>
@@ -781,7 +786,7 @@ templ privacyContactIT() {
 
 		<p class="legal-footnote">
 			<strong>Versione del documento:</strong> v0.1.<br/>
-			<strong>Ultimo aggiornamento:</strong> 4 dicembre 2026.
+			<strong>Ultimo aggiornamento:</strong> 5 dicembre 2026.
 		</p>
 	</section>
 }

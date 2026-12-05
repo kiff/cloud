@@ -37,7 +37,7 @@ templ privacyHeadCA() {
 		<p class="legal-badge">Política de privadesa · v0.1</p>
 		<h1>Política de privadesa</h1>
 		<p class="legal-meta">
-			<strong>Darrera actualització:</strong> 4 de desembre de 2026. <strong>Data d'entrada en vigor:</strong> 24 de maig de 2026.
+			<strong>Darrera actualització:</strong> 5 de desembre de 2026. <strong>Data d'entrada en vigor:</strong> 24 de maig de 2026.
 		</p>
 		<p class="legal-disclaimer">
 			Aquesta política explica com tracta KIFF Cloud les dades personals al lloc web, el tauler de control, l'API i l'aplicació tafs per a iPhone, iPad, Android i ordinadors. Consultes: <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>.
@@ -332,17 +332,23 @@ templ privacyCookiesCA() {
 	<section id="cookies">
 		<h2>10. Cookies</h2>
 		<p>
-			Establim tres cookies, totes estrictament necessàries, pròpies, enviades només per HTTPS i il·legibles per als scripts de la pàgina. Segons les normes ePrivacy de la UE no requereixen consentiment; les enumerem perquè sapigueu que existeixen. La <a href="/cookies">política de cookies</a> (en anglès) en dona els detalls.
+			Establim sis cookies, totes estrictament necessàries, pròpies, enviades només per HTTPS i il·legibles per als scripts de la pàgina. Segons les normes ePrivacy de la UE no requereixen consentiment; les enumerem perquè sapigueu que existeixen. La <a href="/cookies">política de cookies</a> (en anglès) en dona els detalls.
 		</p>
 		<ul>
 			<li>
-				<strong><code>kiff_session</code></strong> — us manté amb la sessió iniciada. Una cookie de sessió signada que porta el vostre identificador d'inici de sessió, correu electrònic i nom, i la credencial que el tauler de control utilitza per a vós. Establerta per a <code>.kiff.dev</code>. Dura 24 hores, o fins que tanqueu la sessió.
+				<strong><code>__Host-kiff_session</code></strong> — us manté amb la sessió iniciada. Una cookie de sessió signada que porta el vostre identificador d'inici de sessió, correu electrònic i nom, i la credencial que el tauler de control utilitza per a vós. Establerta només per a <code>app.kiff.dev</code>. Dura 24 hores, o fins que tanqueu la sessió.
 			</li>
 			<li>
-				<strong><code>kiff_flash</code></strong> — porta un missatge d'un sol ús a la pàgina següent, com ara «la vostra clau s'ha creat». Signada; una clau nova mai no hi és. Establerta per a <code>.kiff.dev</code>. S'elimina quan la pàgina següent la llegeix, i com a màxim a 5 minuts.
+				<strong><code>kiff_signed_in</code></strong> — indica a les altres pàgines de kiff.dev que teniu la sessió iniciada, perquè el menú pugui mostrar el vostre compte. Només conté quan acaba la vostra sessió: cap identificador, correu electrònic ni credencial, i no es pot fer servir per actuar en nom vostre. Establerta per a <code>.kiff.dev</code>. Acaba amb la vostra sessió, i s'elimina quan la tanqueu.
+			</li>
+			<li>
+				<strong><code>kiff_flash</code></strong> — porta un missatge d'un sol ús a la pàgina següent, com ara «la vostra clau s'ha creat». Signada; una clau nova mai no hi és. Establerta només per a <code>app.kiff.dev</code>. S'elimina quan la pàgina següent la llegeix, i com a màxim a 5 minuts.
 			</li>
 			<li>
 				<strong><code>kiff_cb_attempts</code></strong> — compta quantes vegades s'ha tornat a carregar la pàgina d'inici de sessió, de manera que s'aturi un inici de sessió que fa bucle. S'envia només a aquella pàgina. Dura 5 minuts, i s'esborra quan comença o té èxit un inici de sessió.
+			</li>
+			<li>
+				<strong><code>kiff_app_signin</code></strong> i <strong><code>kiff_app_signin_held</code></strong> — només s'utilitzen quan l'app tafs us inicia la sessió a través del navegador: porten l'identificador i l'hora d'aquella sol·licitud d'inici de sessió, signats, i només s'envien a la pàgina d'inici de sessió de l'app a <code>app.kiff.dev</code>. Duren 10 minuts; la primera s'elimina quan es respon la sol·licitud.
 			</li>
 		</ul>
 		<p>
@@ -412,7 +418,7 @@ templ privacyContactCA() {
 		<hr/>
 
 		<p class="legal-footnote">
-			<strong>Versió del document:</strong> v0.1.<br/> <strong>Darrera actualització:</strong> 4 de desembre de 2026.
+			<strong>Versió del document:</strong> v0.1.<br/> <strong>Darrera actualització:</strong> 5 de desembre de 2026.
 		</p>
 	</section>
 }

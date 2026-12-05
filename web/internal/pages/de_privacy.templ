@@ -36,7 +36,7 @@ templ privacyHeadDE() {
 		<p class="legal-badge">Datenschutzerklärung · v0.1</p>
 		<h1>Datenschutzerklärung</h1>
 		<p class="legal-meta">
-			<strong>Zuletzt aktualisiert:</strong> 4. Dezember 2026.
+			<strong>Zuletzt aktualisiert:</strong> 5. Dezember 2026.
 			<strong>Gültig ab:</strong> 24. Mai 2026.
 		</p>
 		<p class="legal-disclaimer">
@@ -660,7 +660,7 @@ templ privacyCookiesDE() {
 	<section id="cookies">
 		<h2>10. Cookies</h2>
 		<p>
-			Wir setzen drei Cookies, alle unbedingt erforderlich,
+			Wir setzen sechs Cookies, alle unbedingt erforderlich,
 			Erstanbieter-Cookies, nur über HTTPS gesendet und für
 			Skripte auf der Seite nicht lesbar. Nach den
 			ePrivacy-Regeln der EU brauchen sie keine Einwilligung; wir
@@ -670,19 +670,21 @@ templ privacyCookiesDE() {
 		</p>
 		<ul>
 			<li>
-				<strong><code>kiff_session</code></strong> — hält dich
+				<strong><code>__Host-kiff_session</code></strong> — hält dich
 				angemeldet. Ein signiertes Sitzungs-Cookie mit deiner
 				Anmelde-ID, deiner E-Mail-Adresse und deinem Namen und
 				den Zugangsdaten, die das Dashboard für dich nutzt.
-				Gesetzt für <code>.kiff.dev</code>. Es bleibt 24
+				Nur für <code>app.kiff.dev</code> gesetzt. Es bleibt 24
 				Stunden oder bis du dich abmeldest.
+			</li>
+			<li>
+				<strong><code>kiff_signed_in</code></strong> — sagt den anderen Seiten von kiff.dev, dass du angemeldet bist, damit das Menü dein Konto zeigen kann. Es enthält nur, wann deine Anmeldung endet: keine ID, keine E-Mail-Adresse, keine Zugangsdaten, und niemand kann damit in deinem Namen handeln. Gesetzt für <code>.kiff.dev</code>. Es endet mit deiner Anmeldung und wird gelöscht, wenn du dich abmeldest.
 			</li>
 			<li>
 				<strong><code>kiff_flash</code></strong> — trägt eine
 				einmalige Nachricht zur nächsten Seite, etwa „dein
 				Schlüssel wurde erstellt“. Signiert; ein neuer
-				Schlüssel steht nie darin. Gesetzt für
-				<code>.kiff.dev</code>. Gelöscht, sobald die nächste
+				Schlüssel steht nie darin. Nur für <code>app.kiff.dev</code> gesetzt. Gelöscht, sobald die nächste
 				Seite es liest, spätestens nach 5 Minuten.
 			</li>
 			<li>
@@ -692,6 +694,9 @@ templ privacyCookiesDE() {
 				nur an diese Seite gesendet. Es bleibt 5 Minuten und
 				wird gelöscht, wenn eine Anmeldung beginnt oder
 				gelingt.
+			</li>
+			<li>
+				<strong><code>kiff_app_signin</code></strong> und <strong><code>kiff_app_signin_held</code></strong> — nur genutzt, wenn die tafs-App dich über deinen Browser anmeldet: Sie enthalten die ID und die Uhrzeit dieser Anmeldeanfrage, signiert, und werden nur an die App-Anmeldeseite auf <code>app.kiff.dev</code> gesendet. Sie bleiben 10 Minuten; das erste wird gelöscht, sobald die Anfrage beantwortet ist.
 			</li>
 		</ul>
 		<p>
@@ -816,7 +821,7 @@ templ privacyContactDE() {
 
 		<p class="legal-footnote">
 			<strong>Dokumentversion:</strong> v0.1.<br/>
-			<strong>Zuletzt aktualisiert:</strong> 4. Dezember 2026.
+			<strong>Zuletzt aktualisiert:</strong> 5. Dezember 2026.
 		</p>
 	</section>
 }

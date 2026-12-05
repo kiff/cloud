@@ -314,6 +314,7 @@ func TestThreeErrorRunsRaiseAnOperatorAlert(t *testing.T) {
 
 // opsProofsFixture is the ops console with the proofs mounted.
 type opsProofsRig struct {
+	h     *OpsHandler
 	mux   *http.ServeMux
 	store *proofs.MemoryStore
 	audit *operatoraudit.MemoryStore
@@ -338,7 +339,7 @@ func newOpsProofsRig(t *testing.T, events proofs.EventSource, releaseAnyway bool
 		func(h *OpsHandler) { h.now = func() time.Time { return rig.now } }}, extra...)
 	h := NewOpsHandler([]string{opsSubject}, tenant.NewMemoryStore(), usage.NewMemoryStore(), receipt.NewMemoryStore(),
 		proposals.NewMemoryReader(), posture.NewMemoryReader(), alert.NewMemoryDeliveryStore(), opts...)
-	rig.mux = http.NewServeMux()
+	rig.h, rig.mux = h, http.NewServeMux()
 	h.Register(rig.mux)
 	return rig
 }
