@@ -14,7 +14,7 @@ func TestTheDeployCarriesEachDeletionReceiverToTheAPI(t *testing.T) {
 	read := func(path string) string {
 		b, err := os.ReadFile(path)
 		if err != nil {
-			t.Skipf("%s is not here: %v", path, err)
+			t.Fatalf("%s: %v", path, err)
 		}
 		return string(b)
 	}
