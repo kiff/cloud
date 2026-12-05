@@ -21,9 +21,10 @@ the rest.
    - delete verbs give `delete`;
    - send, share, export, forward, finalize, void, cancel, approve, sign, mark and the rest give `irreversible`;
    - a read verb (`get_`, `list_`, `search_`, `read_`, `show_`) is one signal toward `read`;
-   - `query_` is a read verb only beside `readOnlyHint` (it also names GraphQL endpoints that write), and only when no
-     other word in the name raises the class (`query_and_send` stays `irreversible`): without the hint it is no verb at
-     all, so the tool stays unknown and closed (step 6), never a `write`.
+   - `query_` is a read verb only beside `readOnlyHint` (it also names GraphQL endpoints that write), and only for a tool
+     that would otherwise be unknown (step 6) with no word after `query_` that starts a verb any rule knows: it turns
+     that one case into `read` and lowers nothing else (`query_delete_rows` keeps `delete`, `query_and_update_rows` stays
+     unknown and closed). Without the hint it is no verb at all.
 3. **The nouns in the tool's name**, generic and never per vendor, each raising whatever the verb, on any tool that isn't
    a read by step 4 (a two-signal read stays a read whatever its name says: `list_cards` lists cards and moves no money,
    as today):

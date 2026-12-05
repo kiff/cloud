@@ -34,6 +34,12 @@ func TestTheUniversalClasses(t *testing.T) {
 		{"query_and_send", true, ClassIrreversible, ""},
 		{"query_payments", true, ClassMoney, ""},
 		{"query_users", true, ClassIrreversible, ""},
+		// Another verb after query_ keeps the class main gives, never a read.
+		{"query_delete_rows", true, ClassDelete, ""},
+		{"query_and_update_rows", true, ClassIrreversible, ClassByUnknown},
+		{"query_then_create_x", true, ClassIrreversible, ClassByUnknown},
+		{"query_and_delete", true, ClassIrreversible, ClassByUnknown},
+		{"OUTLOOK_QUERY_DELETE_ROWS", true, ClassIrreversible, ClassByUnknown},
 		// readOnlyHint never lowers alone, and never lowers money.
 		{"create_payment", true, ClassMoney, ""},
 		{"refresh_balance", true, ClassIrreversible, ClassByUnknown},
