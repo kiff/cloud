@@ -327,6 +327,10 @@ KIFF_DELETION_TAFS_URL="${KIFF_DELETION_TAFS_URL:-}"
 if [ "$KIFF_DELETION_TAFS_URL" = "-" ]; then KIFF_DELETION_TAFS_URL=""; fi
 KIFF_DELETION_PLANQUE_URL="${KIFF_DELETION_PLANQUE_URL:-}"
 if [ "$KIFF_DELETION_PLANQUE_URL" = "-" ]; then KIFF_DELETION_PLANQUE_URL=""; fi
+# The steps are signed halt and erase orders: only https, so a mistyped variable fails here, not on the wire.
+for v in KIFF_DELETION_TAFS_URL KIFF_DELETION_PLANQUE_URL; do
+  case "${!v}" in ''|https://?*) ;; *) fail "$v must be an https:// URL (or \"-\" or unset)" ;; esac
+done
 # Optional, K4's universal classes, which every account is on: the accounts' switch times, each "tenant@<RFC 3339
 # switch time>" (comma-separated; "-" or unset: none). A Card signed before its account's time carries over an opening
 # "unknown is closed" alone took away; an account with no time carries nothing over. The api reads it.
