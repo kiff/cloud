@@ -41,8 +41,9 @@ func (h *ProposalsHandler) gatewaySigned(r *http.Request, route string, body []b
 }
 
 // maxDecideBody is the largest body decide and trial read. The gateway takes
-// an agent's request of up to 1 MiB and sends its arguments on, re-encoded:
-// Go's encoder writes <, > and & as \u003c and the like, so the same
-// arguments can come out several times larger. 4 MiB leaves that room and
-// still bounds what one request holds in memory.
-const maxDecideBody = 4 << 20
+// an agent's request of up to 1 MiB (its MCP endpoint reads no more) and
+// sends the arguments on, re-encoded: Go's encoder writes <, > and & as
+// \u003c and the like, six bytes for one, so the gateway's own body can be
+// up to about 6 MiB. 8 MiB leaves that room and still bounds what one
+// request holds in memory.
+const maxDecideBody = 8 << 20

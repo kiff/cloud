@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -243,7 +244,7 @@ func TestADirectDecideInAnotherDomainGetsNoGatewayPermit(t *testing.T) {
 	}
 }
 
-// Invariant: decide and trial read at most maxDecideBody (4 MiB) of a body,
+// Invariant: decide and trial read at most maxDecideBody (8 MiB) of a body,
 // signed or not: past it, the call is refused as too large before a byte of
 // it is parsed or its signature checked, and nothing is drawn or permitted.
 // The cap leaves room for the gateway's own largest body: an agent's 1 MiB
@@ -259,18 +260,24 @@ func TestADecideBodyPastTheCapIsRefusedUnread(t *testing.T) {
 	agent := gatewayKey("refund-agent", "")
 	h := r.serve(agent)
 
-	// The gateway's largest: a 1 MiB argument of characters its encoder
-	// writes six bytes for, still under the cap, and decided.
-	body, _ := json.Marshal(map[string]any{"id": "tc-wide", "entity_id": "tc-wide", "entity_type": "ToolCall", "action_name": "refund_payment",
-		"actor_id": "refund-agent", "parameters": map[string]any{"amount": 100, handlers.GatewayClassParam: "write", "note": strings.Repeat("<", 600<<10)}})
-	if len(body) < 3<<20 {
-		t.Fatalf("the wide body is %d bytes, want it past 3 MiB", len(body))
-	}
-	if rec := post(h, "/v1/proposals/decide", body, signed(gatewaysig.RouteDecide, body)); rec.Code == http.StatusRequestEntityTooLarge || bytes.Contains(rec.Body.Bytes(), []byte("body_too_large")) {
-		t.Fatalf("the gateway's widest body was refused as too large: %d %s", rec.Code, rec.Body.String())
+	// Wider than the gateway can send: a 1 MiB argument (its MCP endpoint
+	// reads no more for the whole request) of characters its encoder writes
+	// six bytes for, still under the cap, and decided.
+	// U+2028 is the one character the gateway's encoder still escapes (six
+	// bytes for three); an older gateway, during a rollout, escapes < too.
+	for i, note := range []string{strings.Repeat("<", 1<<20), strings.Repeat("\u2028", 1<<20/3)} {
+		call := fmt.Sprintf("tc-wide-%d", i)
+		body, _ := json.Marshal(map[string]any{"id": call, "entity_id": call, "entity_type": "ToolCall", "action_name": "refund_payment",
+			"actor_id": "refund-agent", "parameters": map[string]any{"amount": 100, handlers.GatewayClassParam: "write", "note": note}})
+		if len(body) < 2<<20 {
+			t.Fatalf("wide body %d is %d bytes, want it past 2 MiB", i, len(body))
+		}
+		if rec := post(h, "/v1/proposals/decide", body, signed(gatewaysig.RouteDecide, body)); rec.Code == http.StatusRequestEntityTooLarge || bytes.Contains(rec.Body.Bytes(), []byte("body_too_large")) {
+			t.Fatalf("wide body %d (%d bytes) was refused as too large: %d %s", i, len(body), rec.Code, rec.Body.String())
+		}
 	}
 
-	big := []byte(`{"id":"tc-big","parameters":{"note":"` + strings.Repeat("a", 4<<20) + `"}}`)
+	big := []byte(`{"id":"tc-big","parameters":{"note":"` + strings.Repeat("a", 8<<20) + `"}}`)
 	for name, header := range map[string]string{"unsigned": "", "signed": signed(gatewaysig.RouteDecide, big)} {
 		rec := post(h, "/v1/proposals/decide", big, header)
 		var d decideResult
