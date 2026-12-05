@@ -23,6 +23,6 @@ func gatewaySigned() handlers.ProposalsOption {
 // or a trial.
 func signAsGateway(req *http.Request, body []byte) {
 	if route := req.Method + " " + req.URL.Path; route == gatewaysig.RouteDecide || route == gatewaysig.RouteTrial {
-		req.Header.Set(gatewaysig.Header, testGatewayKey.Sign(route, body, time.Now()))
+		req.Header.Set(gatewaysig.Header, testGatewayKey.Sign(route, req.Header.Get("Authorization"), body, time.Now()))
 	}
 }

@@ -33,7 +33,7 @@ func WithProposalsGatewayKeys(keys []gatewaysig.PublicKey) ProposalsOption {
 
 // gatewaySigned says whether body, sent to route, is the gateway's own.
 func (h *ProposalsHandler) gatewaySigned(r *http.Request, route string, body []byte) bool {
-	err := gatewaysig.Verify(r.Header.Get(gatewaysig.Header), route, body, h.gatewayKeys, h.now())
+	err := gatewaysig.Verify(r.Header.Get(gatewaysig.Header), route, r.Header.Get("Authorization"), body, h.gatewayKeys, h.now())
 	if err != nil && !errors.Is(err, gatewaysig.ErrUnsigned) {
 		h.logger.WarnContext(r.Context(), "proposals: a gateway call's signature isn't valid", slog.String("route", route))
 	}

@@ -72,7 +72,7 @@ func (r sentTrialRig) refundCall(t *testing.T, agent auth.Identity, call, class 
 }
 
 func signed(route string, body []byte) string {
-	return testGatewayKey.Sign(route, body, time.Now())
+	return testGatewayKey.Sign(route, "", body, time.Now())
 }
 
 // Invariant: a call in the gateway's domain is decided only as the gateway
@@ -185,5 +185,59 @@ func TestACallInAnotherDomainNeedsNoGatewaySignature(t *testing.T) {
 	rec := post(h, "/v1/proposals/decide", body, "")
 	if rec.Code != http.StatusOK || !bytes.Contains(rec.Body.Bytes(), []byte(`"outcome":"allowed"`)) {
 		t.Fatalf("a direct decide in the account's own domain: %d %s", rec.Code, rec.Body.String())
+	}
+}
+
+// Invariant: a signature binds the body to the credential it was sent
+// with: a body the gateway signed for one agent's call, sent under another
+// credential, is refused.
+// Category: authority
+// Attack: a signed body captured from one call is replayed, within its five minutes, under another credential
+// Refused: gateway_signature
+func TestAGatewaySignatureIsForTheCredentialItWasSentWith(t *testing.T) {
+	t.Parallel()
+	account := tenant.NewID()
+	r := newSentTrialRigFor(t, account, handlers.WithProposalsK4Tenants(account),
+		handlers.WithProposalsPermits(gatewayIssuer(t)), handlers.WithProposalsLocker(&memLocker{}))
+	agent := gatewayKey("refund-agent", "")
+	h := r.serve(agent)
+	send := func(call, signedFor, sentWith string) *httptest.ResponseRecorder {
+		body := r.refundCall(t, agent, call, "write")
+		req := httptest.NewRequest(http.MethodPost, "/v1/proposals/decide", bytes.NewReader(body))
+		req.Header.Set("Authorization", sentWith)
+		req.Header.Set(gatewaysig.Header, testGatewayKey.Sign(gatewaysig.RouteDecide, signedFor, body, time.Now()))
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		return rec
+	}
+	rec := send("tc-other-cred", "Bearer key-a", "Bearer key-b")
+	if rec.Code != http.StatusForbidden || !bytes.Contains(rec.Body.Bytes(), []byte(`"gateway_signature"`)) {
+		t.Fatalf("another credential: %d %s", rec.Code, rec.Body.String())
+	}
+	rec = send("tc-same-cred", "Bearer key-a", "Bearer key-a")
+	if rec.Code != http.StatusOK || !bytes.Contains(rec.Body.Bytes(), []byte(`"outcome":"allowed"`)) {
+		t.Fatalf("its own credential: %d %s", rec.Code, rec.Body.String())
+	}
+}
+
+// Invariant: the gateway's verify-mode permit is reached only from the
+// gateway's domain: a direct decide in the account's own domain, naming the
+// gateway tool's action or the domain's own, gets no permit for it.
+// Category: authority
+// Attack: an agent skips the gateway's domain, decides in the account's default domain where no signature is needed, and asks for the gateway tool's permit
+// Refused: invalid, permit_not_configured: no permit is issued (permit targets are keyed by domain)
+func TestADirectDecideInAnotherDomainGetsNoGatewayPermit(t *testing.T) {
+	t.Parallel()
+	h := permitRig(t, gatewayIssuer(t), &heldCards{})
+	for _, action := range []string{"refund_payment", "REFUND_ORDER"} {
+		body, _ := json.Marshal(map[string]any{"id": "p-" + action, "entity_id": "o1", "entity_type": "Order", "action_name": action,
+			"actor_id": "refund-agent", "parameters": map[string]any{"amount": 100, "amount_cents": 100, handlers.GatewayClassParam: "write"},
+			"permit": map[string]any{"arguments": map[string]any{"amount": 100}}})
+		rec := post(h, "/v1/proposals/decide", body, "")
+		var d decideResult
+		_ = json.Unmarshal(rec.Body.Bytes(), &d)
+		if d.Permit != "" || d.Outcome != "invalid" || len(d.Reasons) != 1 || d.Reasons[0] != "permit_not_configured" {
+			t.Fatalf("%s in the account's own domain: %d %s", action, rec.Code, rec.Body.String())
+		}
 	}
 }

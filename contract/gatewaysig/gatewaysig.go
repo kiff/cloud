@@ -9,9 +9,12 @@
 // reads those facts only from a body the gateway signed, and refuses a
 // gateway call that isn't signed.
 //
-// What is signed: the API route, the time it was signed, and the body's
-// SHA-256, nothing parsed. The body reaches the API byte for byte, so no
-// canonical form is needed on either side.
+// What is signed: the API route, the time it was signed, the SHA-256 of the
+// credential the call is sent with (its Authorization header), and the
+// body's SHA-256, nothing parsed. The body and the header reach the API byte
+// for byte, so no canonical form is needed on either side. The credential
+// binds the signature to the caller it was made for: a signed body sent
+// under another credential doesn't verify.
 package gatewaysig
 
 import (
@@ -96,22 +99,24 @@ func (p PublicKey) String() string {
 	return p.ID + ":" + base64.RawURLEncoding.EncodeToString(p.Pub)
 }
 
-// Sign is the Header value for body sent to route at now.
-func (k Key) Sign(route string, body []byte, now time.Time) string {
+// Sign is the Header value for body sent to route at now, with the
+// Authorization header credential.
+func (k Key) Sign(route, credential string, body []byte, now time.Time) string {
 	t := now.Unix()
-	sig := ed25519.Sign(k.Priv, message(route, t, body))
+	sig := ed25519.Sign(k.Priv, message(route, t, credential, body))
 	return "kid=" + k.ID + ",t=" + strconv.FormatInt(t, 10) + ",sig=" + base64.RawURLEncoding.EncodeToString(sig)
 }
 
 // ErrUnsigned: the request carries no signature.
 var ErrUnsigned = errors.New("gatewaysig: not signed")
 
-// ErrInvalid: the signature isn't one of keys' over this body and route,
-// or it is too old or ahead of now.
+// ErrInvalid: the signature isn't one of keys' over this body, route and
+// credential, or it is too old or ahead of now.
 var ErrInvalid = errors.New("gatewaysig: signature not valid")
 
-// Verify checks header (the Header value) over body sent to route.
-func Verify(header, route string, body []byte, keys []PublicKey, now time.Time) error {
+// Verify checks header (the Header value) over body sent to route with the
+// Authorization header credential.
+func Verify(header, route, credential string, body []byte, keys []PublicKey, now time.Time) error {
 	header = strings.TrimSpace(header)
 	if header == "" {
 		return ErrUnsigned
@@ -145,7 +150,7 @@ func Verify(header, route string, body []byte, keys []PublicKey, now time.Time) 
 	if err != nil || len(raw) != ed25519.SignatureSize {
 		return ErrInvalid
 	}
-	msg := message(route, t, body)
+	msg := message(route, t, credential, body)
 	for _, k := range keys {
 		if k.ID == kid && ed25519.Verify(k.Pub, msg, raw) {
 			return nil
@@ -154,9 +159,11 @@ func Verify(header, route string, body []byte, keys []PublicKey, now time.Time) 
 	return ErrInvalid
 }
 
-func message(route string, t int64, body []byte) []byte {
+func message(route string, t int64, credential string, body []byte) []byte {
+	cred := sha256.Sum256([]byte(credential))
 	sum := sha256.Sum256(body)
-	return []byte("kiff-gateway-call/v1\n" + route + "\n" + strconv.FormatInt(t, 10) + "\n" + hex.EncodeToString(sum[:]))
+	return []byte("kiff-gateway-call/v1\n" + route + "\n" + strconv.FormatInt(t, 10) + "\n" +
+		hex.EncodeToString(cred[:]) + "\n" + hex.EncodeToString(sum[:]))
 }
 
 func validKID(id string) bool {

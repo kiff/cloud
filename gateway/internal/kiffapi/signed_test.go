@@ -25,7 +25,7 @@ func TestTheGatewaySignsItsDecideAndTrialCalls(t *testing.T) {
 		h := r.Header.Get(gatewaysig.Header)
 		switch route {
 		case gatewaysig.RouteDecide, gatewaysig.RouteTrial:
-			if err := gatewaysig.Verify(h, route, body, keys, time.Now()); err != nil {
+			if err := gatewaysig.Verify(h, route, r.Header.Get("Authorization"), body, keys, time.Now()); err != nil {
 				t.Errorf("%s: %v", route, err)
 			}
 		default:

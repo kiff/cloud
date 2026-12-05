@@ -245,15 +245,16 @@ func (c *Client) do(ctx context.Context, key, method, path string, body any) (in
 	if err != nil {
 		return 0, nil, err
 	}
+	req.Header.Set("Authorization", "Bearer "+key)
+	req.Header.Set("Content-Type", "application/json")
+	// Signed over the credential it is sent with (gatewaysig).
 	if route := method + " " + path; c.sign != nil && (route == gatewaysig.RouteDecide || route == gatewaysig.RouteTrial) {
 		now := time.Now
 		if c.now != nil {
 			now = c.now
 		}
-		req.Header.Set(gatewaysig.Header, c.sign.Sign(route, b, now()))
+		req.Header.Set(gatewaysig.Header, c.sign.Sign(route, req.Header.Get("Authorization"), b, now()))
 	}
-	req.Header.Set("Authorization", "Bearer "+key)
-	req.Header.Set("Content-Type", "application/json")
 	if id := requestlog.ID(ctx); id != "" {
 		req.Header.Set(requestlog.Header, id)
 	}
