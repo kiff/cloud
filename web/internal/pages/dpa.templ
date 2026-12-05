@@ -295,11 +295,11 @@ templ dpaConfidentiality() {
 	<section id="confidentiality">
 		<h2>9. Confidentiality</h2>
 		<p>
-			Kiff Agents OÜ ensures that personnel with access to
+			Kiff Agents OÜ ensures that personnel authorised to access
 			Personal Data are bound by written confidentiality
 			obligations or are under an appropriate statutory
-			obligation of confidentiality. Access is granted on a
-			least-privilege basis and is logged.
+			obligation of confidentiality, and that access is limited
+			to those who need it for their role.
 		</p>
 	</section>
 }
@@ -600,27 +600,27 @@ templ dpaAnnex2() {
 				<tbody>
 					<tr>
 						<td>Pseudonymisation and encryption</td>
-						<td>TLS 1.2+ in transit. Encryption at rest via the managed-database provider's defaults. Per-tenant signing keys held in a managed key service. Email-at-rest hashing planned.</td>
+						<td>Personal Data is encrypted in transit and at rest. Signing keys are held in a managed key service.</td>
 					</tr>
 					<tr>
 						<td>Confidentiality</td>
-						<td>Tenant isolation at the database layer (per-tenant Postgres schema with pinned <code>search_path</code>). Least-privilege access, single sign-on for personnel, NDAs for all staff.</td>
+						<td>Each customer's data is kept separate from other customers' data. Access to Personal Data is limited to authorised people who need it for their role, and to the systems that run the Service. Administrative console access requires strong authentication.</td>
 					</tr>
 					<tr>
 						<td>Integrity</td>
-						<td>Append-only audit chain at the framework level. Tamper-evident summary hashes published to a public verifiable trail.</td>
+						<td>Actions taken through the Service are kept in a tamper-evident record.</td>
 					</tr>
 					<tr>
 						<td>Availability and resilience</td>
-						<td>Managed compute and database in <code>eu-west-1</code> (Ireland). Health checks. Operator notes at <a href="/security#incident">/security#incident</a>.</td>
+						<td>The Service runs on managed infrastructure in the European Union, monitored for availability.</td>
 					</tr>
 					<tr>
 						<td>Restoration of access</td>
-						<td>Documented incident-response runbook, internal-only.</td>
+						<td>Personal Data is backed up regularly and can be restored after an incident. Personal Data Breaches are notified to the Controller as Section 13 sets out.</td>
 					</tr>
 					<tr>
 						<td>Testing of effectiveness</td>
-						<td>Unit and integration tests, run before every release; periodic security review.</td>
+						<td>Changes are tested before every release, and these measures are reviewed regularly.</td>
 					</tr>
 				</tbody>
 			</table>

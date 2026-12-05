@@ -266,12 +266,12 @@ templ dpaConfidentialityDE() {
 	<section id="confidentiality">
 		<h2>9. Vertraulichkeit</h2>
 		<p>
-			Kiff Agents OÜ stellt sicher, dass Personen mit Zugriff auf
-			personenbezogene Daten schriftlichen
-			Vertraulichkeitspflichten oder einer angemessenen
-			gesetzlichen Verschwiegenheitspflicht unterliegen. Zugriff
-			wird nach dem Prinzip der geringsten Rechte gewährt und
-			protokolliert.
+			Kiff Agents OÜ stellt sicher, dass Personen, die zum
+			Zugriff auf personenbezogene Daten befugt sind,
+			schriftlichen Vertraulichkeitspflichten oder einer
+			angemessenen gesetzlichen Verschwiegenheitspflicht
+			unterliegen und dass der Zugriff auf diejenigen beschränkt
+			ist, die ihn für ihre Aufgabe benötigen.
 		</p>
 	</section>
 }
@@ -588,27 +588,27 @@ templ dpaAnnex2DE() {
 				<tbody>
 					<tr>
 						<td>Pseudonymisierung und Verschlüsselung</td>
-						<td>TLS 1.2+ bei der Übertragung. Verschlüsselung im Ruhezustand mit den Standardeinstellungen des Anbieters der verwalteten Datenbank. Signaturschlüssel je Mandant in einem verwalteten Schlüsseldienst. Hashen der E-Mail-Adressen im Ruhezustand geplant.</td>
+						<td>Personenbezogene Daten werden bei der Übertragung und im Ruhezustand verschlüsselt. Signaturschlüssel werden in einem verwalteten Schlüsseldienst aufbewahrt.</td>
 					</tr>
 					<tr>
 						<td>Vertraulichkeit</td>
-						<td>Mandantentrennung auf der Ebene der Datenbank (ein Postgres-Schema je Mandant mit festgelegtem <code>search_path</code>). Zugriff nach dem Prinzip der geringsten Rechte, Single Sign-on für das Personal, Vertraulichkeitsvereinbarungen für alle Beschäftigten.</td>
+						<td>Die Daten jedes Kunden werden von den Daten anderer Kunden getrennt gehalten. Der Zugriff auf personenbezogene Daten ist auf befugte Personen, die ihn für ihre Aufgabe benötigen, und auf die Systeme beschränkt, die den Dienst betreiben. Administrativer Zugriff auf die Konsole erfordert eine starke Authentifizierung.</td>
 					</tr>
 					<tr>
 						<td>Integrität</td>
-						<td>Eine Audit-Kette auf der Ebene des Frameworks, an die nur angehängt wird. Zusammenfassende Hashes, an denen Manipulationen erkennbar sind, veröffentlicht in einem öffentlichen, nachprüfbaren Pfad.</td>
+						<td>Über den Dienst ausgeführte Aktionen werden in einem Protokoll festgehalten, an dem Manipulationen erkennbar sind.</td>
 					</tr>
 					<tr>
 						<td>Verfügbarkeit und Belastbarkeit</td>
-						<td>Verwaltete Rechenleistung und Datenbank in <code>eu-west-1</code> (Irland). Health-Checks. Hinweise zum Betrieb unter <a href="/de/security#incident">/security#incident</a>.</td>
+						<td>Der Dienst läuft auf verwalteter Infrastruktur in der Europäischen Union, deren Verfügbarkeit überwacht wird.</td>
 					</tr>
 					<tr>
 						<td>Wiederherstellung des Zugangs</td>
-						<td>Dokumentiertes Runbook für die Reaktion auf Vorfälle, nur intern.</td>
+						<td>Personenbezogene Daten werden regelmäßig gesichert und können nach einem Vorfall wiederhergestellt werden. Verletzungen des Schutzes personenbezogener Daten werden dem Verantwortlichen gemäß Abschnitt 13 gemeldet.</td>
 					</tr>
 					<tr>
 						<td>Prüfung der Wirksamkeit</td>
-						<td>Unit- und Integrationstests, vor jedem Release ausgeführt; regelmäßige Sicherheitsprüfung.</td>
+						<td>Änderungen werden vor jedem Release getestet, und diese Maßnahmen werden regelmäßig überprüft.</td>
 					</tr>
 				</tbody>
 			</table>

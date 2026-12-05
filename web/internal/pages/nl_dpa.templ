@@ -280,12 +280,11 @@ templ dpaConfidentialityNL() {
 	<section id="confidentiality">
 		<h2>9. Vertrouwelijkheid</h2>
 		<p>
-			Kiff Agents OÜ waarborgt dat personeel met toegang tot
-			Persoonsgegevens gebonden is aan schriftelijke
+			Kiff Agents OÜ waarborgt dat personeel dat bevoegd is om
+			Persoonsgegevens in te zien gebonden is aan schriftelijke
 			geheimhoudingsverplichtingen of aan een passende
-			wettelijke geheimhoudingsplicht. Toegang wordt verleend
-			volgens het principe van de minste rechten en wordt
-			gelogd.
+			wettelijke geheimhoudingsplicht, en dat toegang beperkt is
+			tot wie die voor zijn taak nodig heeft.
 		</p>
 	</section>
 }
@@ -617,27 +616,27 @@ templ dpaAnnex2NL() {
 				<tbody>
 					<tr>
 						<td>Pseudonimisering en versleuteling</td>
-						<td>TLS 1.2+ onderweg. Versleuteling in rust met de standaardinstellingen van de aanbieder van de beheerde database. Ondertekeningssleutels per tenant, bewaard in een beheerde sleuteldienst. Het hashen van e-mailadressen in rust is gepland.</td>
+						<td>Persoonsgegevens worden onderweg en in rust versleuteld. Ondertekeningssleutels worden bewaard in een beheerde sleuteldienst.</td>
 					</tr>
 					<tr>
 						<td>Vertrouwelijkheid</td>
-						<td>Isolatie van tenants op de databaselaag (een Postgres-schema per tenant met een vastgelegd <code>search_path</code>). Toegang volgens het principe van de minste rechten, single sign-on voor personeel, geheimhoudingsovereenkomsten voor alle medewerkers.</td>
+						<td>De gegevens van elke klant worden gescheiden gehouden van die van andere klanten. Toegang tot Persoonsgegevens is beperkt tot bevoegde personen die die voor hun taak nodig hebben, en tot de systemen die de Dienst draaien. Beheertoegang tot de console vereist sterke authenticatie.</td>
 					</tr>
 					<tr>
 						<td>Integriteit</td>
-						<td>Een auditketen waaraan alleen kan worden toegevoegd, op het niveau van het framework. Samenvattende hashes waaraan manipulatie te zien is, gepubliceerd in een openbaar, verifieerbaar spoor.</td>
+						<td>Handelingen via de Dienst worden bewaard in een register waaraan manipulatie te zien is.</td>
 					</tr>
 					<tr>
 						<td>Beschikbaarheid en veerkracht</td>
-						<td>Beheerde rekenkracht en database in <code>eu-west-1</code> (Ierland). Healthchecks. Notities voor operators op <a href="/nl/security#incident">/security#incident</a>.</td>
+						<td>De Dienst draait op beheerde infrastructuur in de Europese Unie, waarvan de beschikbaarheid wordt bewaakt.</td>
 					</tr>
 					<tr>
 						<td>Herstel van toegang</td>
-						<td>Gedocumenteerd draaiboek voor de reactie op incidenten, alleen intern.</td>
+						<td>Van Persoonsgegevens wordt regelmatig een back-up gemaakt, en ze kunnen na een incident worden hersteld. Inbreuken in verband met Persoonsgegevens worden aan de Verwerkingsverantwoordelijke gemeld zoals paragraaf 13 bepaalt.</td>
 					</tr>
 					<tr>
 						<td>Testen van de doeltreffendheid</td>
-						<td>Unit- en integratietests, gedraaid vóór elke release; periodieke beveiligingsbeoordeling.</td>
+						<td>Wijzigingen worden vóór elke release getest, en deze maatregelen worden regelmatig herzien.</td>
 					</tr>
 				</tbody>
 			</table>
