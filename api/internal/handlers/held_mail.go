@@ -59,7 +59,7 @@ var mailTools = map[string]mailTool{
 // drawn:
 //
 //	{to: [...], cc: [...], bcc: [...], from, subject, body, format: "text"|"html",
-//	 attachments: [{name, size}], signature: true, reply: true, draft: true}
+//	 attachments: [{name, mimetype, s3key, size}], signature: true, reply: true, draft: true}
 //
 // Addresses read as the string the vendor gets (cardwords.Escaped), so a
 // look-alike letter is shown escaped. The subject and the body keep their
@@ -87,11 +87,18 @@ func heldMail(tool string, args json.RawMessage) map[string]any {
 	for _, k := range []string{"kiff_operation_id", "kiff_reason", "kiff_about"} {
 		named[k] = true
 	}
+	// Every other argument is checked whatever it holds: a quiet one must
+	// hold its listed value (save_to_sent_items: false is a mail that never
+	// shows in Sent), and one this file doesn't name must be absent or null.
 	for k, raw := range m {
-		if named[k] || empty(raw) {
+		if named[k] {
 			continue
 		}
-		if want, isQuiet := spec.quiet[k]; !isQuiet || argumentText(raw) != want {
+		want, isQuiet := spec.quiet[k]
+		switch {
+		case isQuiet && argumentText(raw) == want:
+		case !isQuiet && strings.TrimSpace(string(raw)) == "null":
+		default:
 			return nil
 		}
 	}
@@ -216,8 +223,14 @@ func addresses(m map[string]json.RawMessage, keys []string) ([]string, bool) {
 	return out, true
 }
 
-// attachments is one file or a list of them, each with its name, and its
-// size when the call says it. A file without a name can't be drawn.
+// attachmentFields are the fields of a file in a mail call, as the call
+// writes them: name is the call's own label for the file, never read from
+// it; s3key is the file the mail app actually attaches.
+var attachmentFields = map[string]bool{"name": true, "mimetype": true, "s3key": true, "size": true}
+
+// attachments is one file or a list of them, each drawn with every field the
+// call gives, as written. A file without a name or a reference, or with a
+// field not listed above, can't be drawn.
 func attachments(raw json.RawMessage) ([]map[string]any, bool) {
 	var list []json.RawMessage
 	if json.Unmarshal(raw, &list) != nil {
@@ -225,16 +238,32 @@ func attachments(raw json.RawMessage) ([]map[string]any, bool) {
 	}
 	out := []map[string]any{}
 	for _, item := range list {
-		var f struct {
-			Name string          `json:"name"`
-			Size json.RawMessage `json:"size"`
-		}
-		if json.Unmarshal(item, &f) != nil || strings.TrimSpace(f.Name) == "" {
+		var f map[string]json.RawMessage
+		if json.Unmarshal(item, &f) != nil {
 			return nil, false
 		}
-		file := map[string]any{"name": visible(f.Name)}
-		if !empty(f.Size) {
-			file["size"] = argumentText(f.Size)
+		file := map[string]any{}
+		for k, v := range f {
+			if !attachmentFields[k] {
+				return nil, false
+			}
+			if empty(v) && k != "size" {
+				continue
+			}
+			if k == "size" {
+				if !empty(v) {
+					file[k] = argumentText(v)
+				}
+				continue
+			}
+			s, ok := text(v)
+			if !ok {
+				return nil, false
+			}
+			file[k] = visible(s)
+		}
+		if file["name"] == nil || file["s3key"] == nil {
+			return nil, false
 		}
 		out = append(out, file)
 	}

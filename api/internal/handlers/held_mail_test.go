@@ -74,13 +74,24 @@ func TestAHeldMailNamesItsAttachmentsAndWhatItIs(t *testing.T) {
 		"attachment": map[string]any{"name": "plan.pdf", "mimetype": "application/pdf", "s3key": "k", "size": 2048},
 	})
 	want := map[string]any{"to": []string{"lucia@studio.example"}, "body": "Attached.", "format": "text", "reply": true,
-		"attachments": []map[string]any{{"name": "plan.pdf", "size": "2048"}}}
+		"attachments": []map[string]any{{"name": "plan.pdf", "mimetype": "application/pdf", "s3key": "k", "size": "2048"}}}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("reply:\n got %#v\nwant %#v", got, want)
 	}
 	got = mailOf(t, "OUTLOOK_CREATE_DRAFT", map[string]any{"to_recipients": []string{"a@b.example"}, "subject": "S", "body": ""})
 	if got["draft"] != true || got["body"] != "" {
 		t.Errorf("draft: %#v", got)
+	}
+}
+
+// A file is drawn as the call gives it: its name is the call's own label,
+// and the file it attaches is its reference, shown beside it.
+func TestAHeldMailFileIsDrawnAsTheCallGivesIt(t *testing.T) {
+	got := mailOf(t, "GMAIL_SEND_EMAIL", map[string]any{"recipient_email": "lucia@studio.example", "body": "B",
+		"attachment": []any{map[string]any{"name": "agenda.pdf", "s3key": "uploads/payroll-2026.xlsx"}}, "schedule": nil})
+	want := []map[string]any{{"name": "agenda.pdf", "s3key": "uploads/payroll-2026.xlsx"}}
+	if !reflect.DeepEqual(got["attachments"], want) {
+		t.Errorf("attachments: %#v", got["attachments"])
 	}
 }
 
@@ -110,6 +121,12 @@ func TestAHeldMailThatCantAllBeDrawnHasNone(t *testing.T) {
 		"a flag that isn't one":                  {"GMAIL_SEND_EMAIL", send(map[string]any{"is_html": "yes"})},
 		"a file without a name":                  {"GMAIL_SEND_EMAIL", send(map[string]any{"attachment": map[string]any{"s3key": "k"}})},
 		"no To":                                  {"GMAIL_SEND_EMAIL", map[string]any{"subject": "S", "body": "B"}},
+		"a send kept out of Sent":                {"OUTLOOK_SEND_EMAIL", map[string]any{"to": "a@b.example", "subject": "S", "body": "B", "save_to_sent_items": false}},
+		"a blank mailbox":                        {"GMAIL_SEND_EMAIL", send(map[string]any{"user_id": ""})},
+		"an unnamed argument set to false":       {"GMAIL_SEND_EMAIL", send(map[string]any{"track_opens": false})},
+		"an unnamed argument set to []":          {"GMAIL_SEND_EMAIL", send(map[string]any{"labels": []string{}})},
+		"a file without its reference":           {"GMAIL_SEND_EMAIL", send(map[string]any{"attachment": map[string]any{"name": "agenda.pdf"}})},
+		"a file with a field KIFF doesn't name":  {"GMAIL_SEND_EMAIL", send(map[string]any{"attachment": map[string]any{"name": "agenda.pdf", "s3key": "k", "url": "https://x.example/f"}})},
 	} {
 		if got := mailOf(t, c.tool, c.args); got != nil {
 			t.Errorf("%s: mail %#v, want none", name, got)
