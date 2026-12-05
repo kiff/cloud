@@ -243,6 +243,10 @@ func (t *Tx) Insert(ctx context.Context, c Connection, credential string) error 
 	// with the profile, which writes it again (RecordTenantClasses).
 	ct := toolOf(c)
 	ct.VendorTool, ct.App, ct.DestructiveHint, ct.FixedArgs = c.VendorTool, c.App, c.DestructiveHint, c.FixedArgs
+	// Its URL too: the platform's own tools are named only on its control
+	// hosts (gateway.SetControlHosts), so the class stored is the one a call
+	// gets.
+	ct.UpstreamURL = c.URL
 	ct.Universal = gateway.UniversalFor(t.tenantID)
 	rec := ct.ClassRecord()
 	tag, err := t.tx.Exec(ctx, `
