@@ -16,7 +16,8 @@ import (
 //
 // Deletion: the dashboard's own Delete account exists (Settings → Data & deletion), so deletion
 // is out of the roadmap and described in the deletion section with the same words as /privacy:
-// the 30-day grace window, then the daily sweep for KIFF's side, and tafs's side not yet erased.
+// the 30-day grace window, then the daily sweep for KIFF's side, and what it does at tafs cloud and
+// planque (TestSecurityDeletionWordsMatchPrivacy).
 func TestSecurityKeyAndDeletionAsTheyAreToday(t *testing.T) {
 	files, err := filepath.Glob("*security.templ")
 	if err != nil {

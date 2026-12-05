@@ -441,7 +441,7 @@ templ privacyRetentionFR() {
 				KIFF conserve est effacé sous 30 jours. S'il est supprimé
 				sur le web, nous gardons ses données pendant un délai de grâce
 				de 30 jours, au cas où le propriétaire voudrait le
-				récupérer, puis le nettoyage quotidien de KIFF efface ce que KIFF conserve pour lui. Ses chats, notes et connexions tafs, et les identifiants de ces connexions, ne sont pas encore effacés après une suppression sur le web ; cette étape est en cours de construction.
+				récupérer, puis le nettoyage quotidien de KIFF efface ce que KIFF conserve pour lui. Ses tafs s'arrêtent aussitôt et ses connexions sont déconnectées aussitôt. Pour le récupérer dans les 30 jours, le propriétaire écrit à <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a> depuis l'adresse du compte ; ses tafs reviennent, et chaque connexion doit être reconnectée. Après les 30 jours, ses chats, notes et connexions tafs sont effacés eux aussi.
 			</li>
 			<li>
 				<strong>Enregistrements de clés d'API</strong> —
@@ -463,8 +463,7 @@ templ privacyRetentionFR() {
 				<strong>Journaux de service</strong> — ce que les
 				services de KIFF et planque enregistrent en
 				fonctionnant : les erreurs, et les requêtes, qui peuvent
-				nommer un compte, une personne ou un agent. 30 jours,
-				puis supprimés.
+				nommer un compte, une personne ou un agent. Jusqu'à 30 jours, puis supprimés.
 			</li>
 			<li>
 				<strong>Sauvegardes</strong> — la base de données de

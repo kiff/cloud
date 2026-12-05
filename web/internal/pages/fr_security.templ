@@ -108,7 +108,7 @@ templ SecurityBodyFR() {
 				</div>
 				<div class="security-row">
 					<dt>Journaux</dt>
-					<dd>Durée de conservation des journaux : les journaux d'accès du serveur web, qui contiennent des adresses IP, 90 jours ; le journal de service de KIFF, 30 jours ; les journaux de supervision de KIFF, 7 jours ; les journaux du service tafs et de planque, 30 jours.</dd>
+					<dd>Durée de conservation des journaux : les journaux d'accès du serveur web, qui contiennent des adresses IP, 90 jours ; le journal de service de KIFF, jusqu'à 30 jours ; les journaux de supervision de KIFF, 7 jours ; les journaux du service tafs et de planque, 30 jours.</dd>
 				</div>
 			</dl>
 			</details>
@@ -139,7 +139,7 @@ templ SecurityBodyFR() {
 			<p>La synthèse engage les enregistrements sous-jacents sans les révéler ; les enregistrements eux-mêmes ne quittent jamais la base de données du cloud.</p>
 			<h3 id="deletion">Les données que nous supprimons à la suppression d'un locataire</h3>
 			<p>Une demande de suppression d'un locataire efface son schéma Postgres, ses enregistrements d'audit, ses clés d'API et ses références de clés de signature.</p>
-			<p>Un compte créé sur le web est supprimé dans Settings → Data &amp; deletion → <em>Delete account</em>, ou en écrivant à <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a> ; un e-mail reçoit une réponse dans le délai d'un mois de l'article 12, paragraphe 3, du RGPD. S'il est supprimé sur le web, nous gardons ses données pendant un délai de grâce de 30 jours, au cas où le propriétaire voudrait le récupérer, puis le nettoyage quotidien de KIFF efface ce que KIFF conserve pour lui. Ses chats, notes et connexions tafs, et les identifiants de ces connexions, ne sont pas encore effacés après une suppression sur le web ; cette étape est en cours de construction.</p>
+			<p>Un compte créé sur le web est supprimé dans Settings → Data &amp; deletion → <em>Delete account</em>, ou en écrivant à <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a> ; un e-mail reçoit une réponse dans le délai d'un mois de l'article 12, paragraphe 3, du RGPD. S'il est supprimé sur le web, nous gardons ses données pendant un délai de grâce de 30 jours, au cas où le propriétaire voudrait le récupérer, puis le nettoyage quotidien de KIFF efface ce que KIFF conserve pour lui. Ses tafs s'arrêtent aussitôt et ses connexions sont déconnectées aussitôt. Pour le récupérer dans les 30 jours, le propriétaire écrit à <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a> depuis l'adresse du compte ; ses tafs reviennent, et chaque connexion doit être reconnectée. Après les 30 jours, ses chats, notes et connexions tafs sont effacés eux aussi.</p>
 			<h3 id="people-data">Les données sur les personnes qui se connectent</h3>
 			<p>Quand un utilisateur se connecte, le cloud stocke l'identifiant d'authentification fourni en amont et l'adresse e-mail utilisée pour se connecter.</p>
 			<h3 id="terminology">Pseudonymisé, pas anonymisé</h3>

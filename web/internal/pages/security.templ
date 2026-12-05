@@ -116,7 +116,7 @@ templ SecurityBody() {
 				</div>
 				<div class="security-row">
 					<dt>Logs</dt>
-					<dd>How long logs are kept: the web server's access logs, which include IP addresses, 90 days; KIFF's service journal, 30 days; KIFF's monitoring logs, 7 days; the tafs service's and planque's logs, 30 days.</dd>
+					<dd>How long logs are kept: the web server's access logs, which include IP addresses, 90 days; KIFF's service journal, up to 30 days; KIFF's monitoring logs, 7 days; the tafs service's and planque's logs, 30 days.</dd>
 				</div>
 			</dl>
 			</details>
@@ -147,7 +147,7 @@ templ SecurityBody() {
 			<p>The summary commits to the underlying records without revealing them; the records themselves never leave the cloud's database.</p>
 			<h3 id="deletion">Data we delete on tenant deletion</h3>
 			<p>A tenant deletion request scrubs the tenant's Postgres schema, audit records, API keys, and signing-key references.</p>
-			<p>An account made on the web is deleted in Settings → Data &amp; deletion → <em>Delete account</em>, or by emailing <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>; an email is answered within the GDPR Article 12(3) one-month window. Deleted on the web, we keep its data for a grace window of 30 days, in case the owner wants it back; then KIFF's daily sweep erases what KIFF keeps for it. Its tafs chats, notes, connections and their sign-ins aren't yet erased after a web deletion; that step is being built.</p>
+			<p>An account made on the web is deleted in Settings → Data &amp; deletion → <em>Delete account</em>, or by emailing <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>; an email is answered within the GDPR Article 12(3) one-month window. Deleted on the web, we keep its data for a grace window of 30 days, in case the owner wants it back; then KIFF's daily sweep erases what KIFF keeps for it. Its tafs stop at once and its connections are signed out at once. To get it back within the 30 days, the owner emails <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a> from the account's address; its tafs come back, and each connection needs a new sign-in. After the 30 days, its tafs chats, notes and connections are erased too.</p>
 			<h3 id="people-data">Data about the people who sign in</h3>
 			<p>When a user signs in, the cloud stores the upstream authentication subject and the email address used to sign in.</p>
 			<h3 id="terminology">Pseudonymized, not anonymized</h3>
