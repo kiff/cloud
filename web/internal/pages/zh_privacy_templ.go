@@ -511,7 +511,7 @@ func privacySecurityZH() templ.Component {
 			templ_7745c5c3_Var17 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<section id=\"security\"><h2>11. 安全</h2><p>我們的技術與組織安全措施記載於 <a href=\"/security\">/security</a> （英文）。包括資料庫層的租戶隔離、傳輸中的 TLS 1.2+、依受管理供應商預設的靜態加密，以及基於最小權限原則的存取控制。</p><p>我們依 GDPR 第 33 條，不無故延遲並於知悉後 72 小時內，通知受影響的客戶個人資料外洩。通知包含外洩的性質、所涉資料主體與記錄的類別及大約數量、可能的後果，以及已採取或擬採取的措施。</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<section id=\"security\"><h2>11. 安全</h2><p>我們的技術與組織安全措施記載於 <a href=\"/security\">/security</a> （英文）。包括資料庫層的租戶隔離、傳輸中的 TLS 1.2+、依受管理供應商預設的靜態加密，以及基於最小權限原則的存取控制。</p><p>我們依 GDPR 第 33 條，不無故延遲並於知悉後 72 小時內，通知受影響的客戶個人資料外洩。通知包含外洩的性質、所涉資料主體與記錄的類別及大約數量、可能的後果，以及已採取或擬採取的措施。</p><p>對於由我們自行決定的資料，例如帳戶與登入資訊，除非外洩不太可能對任何人造成風險，我們也會於 72 小時內通知<a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">愛沙尼亞資料保護監察局</a>（GDPR 第 33 條）；若對當事人的風險很高，我們會不無故延遲地告知受影響的當事人（GDPR 第 34 條）。</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
