@@ -24,6 +24,9 @@ import (
 //     has one KIFF can name;
 //   - reason_text: "$45 is over the $40 limit for one call", or the
 //     breach's own words when its amount isn't in one unit;
+//   - mail {to, cc, bcc, from, subject, body, format, attachments, ...}: a
+//     held mail send in its parts, only when all of it can be drawn
+//     (held_mail.go);
 //   - details: every argument written out in full, as tafs'
 //     contracts/held-arguments.json says (a plain value on its line, a list's
 //     items and an object's fields below it, indented), but the amount and
@@ -71,6 +74,13 @@ func withHeldWords(v map[string]any, e mandate.Exception, appBaseURL string, w *
 		}
 	}
 	v["details"] = heldDetails(args, e.Request.Parameters, units, scoped)
+	tool := vendor
+	if tool == "" {
+		tool = e.Action
+	}
+	if mail := heldMail(tool, args); mail != nil {
+		v["mail"] = mail
+	}
 	if e.Request.TafAbout != "" {
 		v["taf_about"] = e.Request.TafAbout
 	}

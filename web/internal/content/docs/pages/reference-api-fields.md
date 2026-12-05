@@ -32,6 +32,8 @@ draft; a Card last issued directly has none.
 - `amount` (`{minor, unit, scale}`) and `amount_text` ("$45");
 - `reason_text`: why it's held ("$45 is over the $40 limit for one call");
 - `details`: every argument written out in full, never shortened: a plain value on its line (`charge: ch_1`), a list's items (`1`, `2`, ...) and an object's fields below its name, two spaces deeper each level, keys sorted. A line break in a value is a space. A held browser call's steps are listed one by one;
+- `mail`: a held mail send in its parts, from the call's own arguments, so the card shows the message as it will leave:
+  `to`, and when the call has them `cc`, `bcc`, `from` and `subject` (one line); `body` (its line breaks kept; any disclosure line is part of it); `format` (`text`, or `html`, shown as written and never rendered); `attachments` (`[{name, size}]`, `size` only when the call gives one); and the flags `signature` (the mailbox's signature is added below), `reply` (it answers a thread) and `draft` (it saves a draft and sends nothing). Addresses read as the string the mail app gets, with a look-alike letter escaped (`\u0435`). `mail` is there only when all of the call can be drawn: a mail tool KIFF knows, a To, and no argument it doesn't name. Otherwise show `details` and `reason_text`;
 - `expires_at`, `answer_url` and `owner_answer`;
 - `taf_about` and `taf_reason`: the agent's own words. Label them as the
   agent's, never in place of KIFF's text;
