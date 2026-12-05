@@ -3,8 +3,8 @@ package gateway
 import "testing"
 
 // A Card's count answers an irreversible call only where its class rests on
-// review (the PM's option 1 on cloud#409): its app's reviewed table, or the
-// platform's own tools on its own control host. An irreversible call by a
+// review: its app's reviewed table, or the platform's own tools on its own
+// control host. An irreversible call by a
 // rule's verb or by "unknown is closed", on a route no one reviewed, carries
 // no mark: it may be money moved under another verb, so it asks each time.
 // An agent can't set the mark.
