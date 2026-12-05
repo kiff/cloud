@@ -197,11 +197,10 @@ type ProposalsHandler struct {
 	// held call's alert says whether it moves money and whether it may wait
 	// (alert.Hold.MoneyOut, alert.Hold.CanWait); nil leaves both out.
 	toolProfiles GatewayToolProfiles
-	// k4 are the accounts whose calls are decided by their class (K4).
-	k4 map[string]bool
-	// k4Universal are the accounts on the universal classes, each with its
-	// switch time (KIFF_K4_UNIVERSAL): what a Card signed before it carries
-	// over (mandate.CarriedOver).
+	// k4Universal is each account's switch time to the universal classes
+	// (KIFF_K4_UNIVERSAL): what a Card signed before it carries over
+	// (mandate.CarriedOver). Every account is on K4 and the universal
+	// classes; an account with no switch time carries nothing over.
 	k4Universal map[string]time.Time
 	// purchases reads purchase cases, so issue_card's permit is signed
 	// only for the exact case KIFF approved and is executing. Nil: no
@@ -329,26 +328,12 @@ func WithProposalsHalts(s halts.Store) ProposalsOption {
 	return func(h *ProposalsHandler) { h.halts = s }
 }
 
-// WithProposalsK4Tenants names the accounts whose calls are decided by their
-// class (K4, KIFF_K4_TENANTS): test accounts first. Blank entries name none.
-func WithProposalsK4Tenants(ids ...string) ProposalsOption {
-	return func(h *ProposalsHandler) {
-		for _, id := range ids {
-			if id = strings.TrimSpace(id); id != "" {
-				if h.k4 == nil {
-					h.k4 = map[string]bool{}
-				}
-				h.k4[id] = true
-			}
-		}
-	}
-}
-
-// WithProposalsK4Universal names the accounts on K4's universal classes
-// (KIFF_K4_UNIVERSAL), each "tenant@<RFC 3339 switch time>". An entry with
-// no time, or one that doesn't read, carries nothing over: the account's
-// classes still come from the gateway, and every Card opens its classes by
-// name.
+// WithProposalsK4Universal gives accounts their switch time to K4's
+// universal classes (KIFF_K4_UNIVERSAL), each "tenant@<RFC 3339 switch
+// time>". Every account is on the universal classes; the time only says
+// which of its Cards carry an opening over (mandate.CarriedOver). An
+// account with no entry, or one whose time doesn't read, carries nothing
+// over: every Card opens its classes by name.
 func WithProposalsK4Universal(entries ...string) ProposalsOption {
 	return func(h *ProposalsHandler) {
 		for _, e := range entries {

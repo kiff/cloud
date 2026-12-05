@@ -396,6 +396,7 @@ func (a *Authorizer) decide(ctx context.Context, tx CardTx, ms []Mandate, tenant
 		return d, nil
 	}
 
+	req = CardsAnswer(ms, req, now)
 	d, err := Evaluate(ms, req, usage, now)
 	if err != nil {
 		return Decision{}, err

@@ -221,9 +221,23 @@ func TestARelayCallAndASealedCallReachTheirTools(t *testing.T) {
 		"mode": "verify", "audience": relayURL, "idempotency_argument": "idempotency_key", "vendor_pins": pins}); code != http.StatusCreated {
 		t.Fatalf("connect the relay's fresh tool: %d %v", code, out)
 	}
-	// A Card for the agent granting them.
+	// Money moved under a verb that isn't money's, on the owner's own route: irreversible by its verb (send_), and
+	// reviewed by no one.
+	if code, out := call(t, http.MethodPost, gw+"/v1/connections", ownerKey, map[string]any{"name": "send_funds", "url": "http://" + direct + "/", "tool": "send_funds"}); code != http.StatusCreated {
+		t.Fatalf("connect send_funds: %d %v", code, out)
+	}
+	// A Card for the agent granting them. K4 decides every account's calls by
+	// their class: the quote is irreversible (no verb any rule knows), send_funds
+	// is irreversible by its verb, and the refunds move money, so the Card opens
+	// each. A Card's count answers only an irreversible call whose class rests
+	// on review (its app's reviewed table, or the platform's own control host):
+	// the quote and send_funds were reviewed by no one, so each of their calls
+	// asks its owner, whatever the Card counts, as a money call does.
+	money := []map[string]any{{"class": "money"}}
+	irreversible := []map[string]any{{"class": "irreversible"}}
 	card := map[string]any{"id": "card-e2e", "subject": "agt_e2e", "domain": "gateway",
-		"grants":     []map[string]any{{"action": "quote_direct"}, {"action": "refund_relay"}, {"action": "refund_fresh"}},
+		"grants": []map[string]any{{"action": "quote_direct", "opens": irreversible}, {"action": "send_funds", "opens": irreversible},
+			{"action": "refund_relay", "opens": money}, {"action": "refund_fresh", "opens": money}},
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
 	if code, out := call(t, http.MethodPost, api+"/v1/me/mandates", owner, card); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card: %d %v", code, out)
@@ -243,10 +257,39 @@ func TestARelayCallAndASealedCallReachTheirTools(t *testing.T) {
 		isErr, _ := res["isError"].(bool)
 		return !isErr, strings.Join(texts, " | ")
 	}
-	if ok, text := callTool("quote_direct", map[string]any{"order": "o-1", "amount_eur": 5}); !ok || !strings.Contains(text, "Quote #") {
+	// A refund is held for its owner, who approves it once; the same
+	// operation is then sent.
+	approved := func(name string, args map[string]any) (bool, string) {
+		t.Helper()
+		if ok, text := callTool(name, args); ok || !strings.HasPrefix(text, "HELD:") {
+			t.Fatalf("%s, before its owner's approval: %v %s", name, ok, text)
+		}
+		req, _ := http.NewRequest(http.MethodGet, api+"/v1/me/card-exceptions?status=held", nil)
+		req.Header.Set("Authorization", "Bearer "+owner)
+		r, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var page struct {
+			Exceptions []struct {
+				ID     string `json:"id"`
+				Action string `json:"action"`
+			} `json:"exceptions"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&page)
+		r.Body.Close()
+		if len(page.Exceptions) != 1 || page.Exceptions[0].Action != name {
+			t.Fatalf("%s's hold: %+v", name, page.Exceptions)
+		}
+		if code, out := call(t, http.MethodPost, api+"/v1/me/card-exceptions/"+page.Exceptions[0].ID+"/approve-once", owner, map[string]any{}); code != http.StatusOK {
+			t.Fatalf("approve %s: %d %v", name, code, out)
+		}
+		return callTool(name, args)
+	}
+	if ok, text := approved("quote_direct", map[string]any{"order": "o-1", "amount_eur": 5}); !ok || !strings.Contains(text, "Quote #") {
 		t.Fatalf("the sealed call: %v %s", ok, text)
 	}
-	if ok, text := callTool("refund_relay", map[string]any{"order": "o-2", "amount_eur": 5, "idempotency_key": "op-e2e-1"}); !ok || !strings.Contains(text, "Refund #") {
+	if ok, text := approved("refund_relay", map[string]any{"order": "o-2", "amount_eur": 5, "idempotency_key": "op-e2e-1"}); !ok || !strings.Contains(text, "Refund #") {
 		t.Fatalf("the relay's call: %v %s", ok, text)
 	}
 	// The relay's call went through the permit gate: one permit minted, for
@@ -281,14 +324,21 @@ func TestARelayCallAndASealedCallReachTheirTools(t *testing.T) {
 	if code, out := call(t, http.MethodPatch, gw+"/v1/connections/quote_direct", connector, map[string]any{"app": "", "destructive_hint": false, "vendor_pins": []any{}}); code != http.StatusForbidden {
 		t.Fatalf("the relay patching the owner's tool: %d %v", code, out)
 	}
-	if ok, text := callTool("refund_relay", map[string]any{"order": "o-3", "amount_eur": 5, "idempotency_key": "op-e2e-patched"}); !ok || !strings.Contains(text, "Refund #") {
+	if ok, text := approved("refund_relay", map[string]any{"order": "o-3", "amount_eur": 5, "idempotency_key": "op-e2e-patched"}); !ok || !strings.Contains(text, "Refund #") {
 		t.Fatalf("the patched tool's call: %v %s", ok, text)
 	}
-	if ok, text := callTool("refund_fresh", map[string]any{"order": "o-4", "amount_eur": 5, "idempotency_key": "op-e2e-fresh"}); !ok || !strings.Contains(text, "Refund #") {
+	if ok, text := approved("refund_fresh", map[string]any{"order": "o-4", "amount_eur": 5, "idempotency_key": "op-e2e-fresh"}); !ok || !strings.Contains(text, "Refund #") {
 		t.Fatalf("the fresh tool's call: %v %s", ok, text)
 	}
-	if ok, text := callTool("quote_direct", map[string]any{"order": "o-5", "amount_eur": 5}); !ok || !strings.Contains(text, "Quote #") {
+	if ok, text := approved("quote_direct", map[string]any{"order": "o-5", "amount_eur": 5}); !ok || !strings.Contains(text, "Quote #") {
 		t.Fatalf("the sealed call after the patch: %v %s", ok, text)
+	}
+	// send_funds, opened and counted by the Card (100 a day): held for its owner on each call all the same, and
+	// sent only once approved. Nothing reaches the tool before.
+	for _, order := range []string{"o-6", "o-7"} {
+		if ok, text := approved("send_funds", map[string]any{"order": order, "amount_eur": 5000}); !ok || !strings.Contains(text, "Sent #") {
+			t.Fatalf("send_funds %s: %v %s", order, ok, text)
+		}
 	}
 	// The relay calls' bindings, in the order the calls were made: before the patch, patched, fresh.
 	rows, err := pool.Query(ctx, `SELECT pins FROM cloud_meta.permit_bindings WHERE tenant_id = $1 ORDER BY created_at`, tenantID)
@@ -341,7 +391,7 @@ func TestAClosedCategoryIsRefusedAsClosedAndNothingIsSent(t *testing.T) {
 
 	apiAddr, gwAddr := freeAddr(t), freeAddr(t)
 	start(t, apiBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_AUTH_PROVIDER=stub", "KIFF_STUB_SUBJECTS=" + owner, "KIFF_DEMO_TENANT_ID=" + tenantID,
-		"KIFF_GATEWAY_VERIFY_KEYS=" + gatewayCallKey.Public().String(), "KIFF_PERMIT_SIGNING_KEY=e2e-1:" + seed(), "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_K4_TENANTS=" + tenantID, "KIFF_LOG_FORMAT=text"}, "http://"+apiAddr+"/healthz", "-addr", apiAddr)
+		"KIFF_GATEWAY_VERIFY_KEYS=" + gatewayCallKey.Public().String(), "KIFF_PERMIT_SIGNING_KEY=e2e-1:" + seed(), "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_LOG_FORMAT=text"}, "http://"+apiAddr+"/healthz", "-addr", apiAddr)
 	gwKeys := "e2e:" + base64.StdEncoding.EncodeToString(func() []byte { b := make([]byte, 32); _, _ = rand.Read(b); return b }())
 	start(t, gwBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_GATEWAY_SIGNING_KEY=" + gatewayCallSeed, "KIFF_GATEWAY_CREDENTIAL_KEYS=" + gwKeys, "KIFF_API_URL=http://" + apiAddr,
 		"KIFF_GATEWAY_ALLOW_PRIVATE_TOOLS=true", "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_LOG_FORMAT=text"}, "http://"+gwAddr+"/healthz", "-addr", gwAddr)
@@ -480,7 +530,7 @@ func TestTheUniversalClassesCarryOverOnlyUnknownToolsOnCardsSignedBefore(t *test
 	switchAt := time.Now().Add(20 * time.Second).UTC()
 	apiAddr, gwAddr := freeAddr(t), freeAddr(t)
 	start(t, apiBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_AUTH_PROVIDER=stub", "KIFF_STUB_SUBJECTS=" + owner, "KIFF_DEMO_TENANT_ID=" + tenantID,
-		"KIFF_GATEWAY_VERIFY_KEYS=" + gatewayCallKey.Public().String(), "KIFF_PERMIT_SIGNING_KEY=e2e-1:" + seed(), "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_K4_TENANTS=" + tenantID,
+		"KIFF_GATEWAY_VERIFY_KEYS=" + gatewayCallKey.Public().String(), "KIFF_PERMIT_SIGNING_KEY=e2e-1:" + seed(), "KIFF_PLANQUE_URLS=" + relayURL,
 		"KIFF_K4_UNIVERSAL=" + tenantID + "@" + switchAt.Format(time.RFC3339), "KIFF_LOG_FORMAT=text"}, "http://"+apiAddr+"/healthz", "-addr", apiAddr)
 	gwKeys := "e2e:" + base64.StdEncoding.EncodeToString(func() []byte { b := make([]byte, 32); _, _ = rand.Read(b); return b }())
 	start(t, gwBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_GATEWAY_SIGNING_KEY=" + gatewayCallSeed, "KIFF_GATEWAY_CREDENTIAL_KEYS=" + gwKeys, "KIFF_API_URL=http://" + apiAddr,
@@ -611,7 +661,7 @@ func TestTheBrowserToolsAreClassedByNameSealedAndRelayed(t *testing.T) {
 	switchAt := time.Now().Add(-time.Hour).UTC()
 	apiAddr, gwAddr := freeAddr(t), freeAddr(t)
 	start(t, apiBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_AUTH_PROVIDER=stub", "KIFF_STUB_SUBJECTS=" + owner, "KIFF_DEMO_TENANT_ID=" + tenantID,
-		"KIFF_GATEWAY_VERIFY_KEYS=" + gatewayCallKey.Public().String(), "KIFF_PERMIT_SIGNING_KEY=e2e-1:" + seed(), "KIFF_PLANQUE_URLS=" + relayURL, "KIFF_K4_TENANTS=" + tenantID,
+		"KIFF_GATEWAY_VERIFY_KEYS=" + gatewayCallKey.Public().String(), "KIFF_PERMIT_SIGNING_KEY=e2e-1:" + seed(), "KIFF_PLANQUE_URLS=" + relayURL,
 		"KIFF_K4_UNIVERSAL=" + tenantID + "@" + switchAt.Format(time.RFC3339), "KIFF_LOG_FORMAT=text"}, "http://"+apiAddr+"/healthz", "-addr", apiAddr)
 	gwKeys := "e2e:" + base64.StdEncoding.EncodeToString(func() []byte { b := make([]byte, 32); _, _ = rand.Read(b); return b }())
 	start(t, gwBin, []string{"KIFF_DATABASE_URL=" + dbURL, "KIFF_GATEWAY_SIGNING_KEY=" + gatewayCallSeed, "KIFF_GATEWAY_CREDENTIAL_KEYS=" + gwKeys, "KIFF_API_URL=http://" + apiAddr,

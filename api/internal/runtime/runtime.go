@@ -31,6 +31,11 @@ type TenantRuntime struct {
 	mu       sync.RWMutex
 	cache    map[string]Resolved
 	resolver Resolver
+	// gen counts each tenant's resets. A resolve that began before a
+	// reset may have read the domain as it was: it answers its own
+	// caller, but it is never cached, or the cache would keep the old
+	// domain after the change that reset it.
+	gen map[string]uint64
 }
 
 // Resolved is one materialized tenant domain: the framework runtime
@@ -77,6 +82,7 @@ func New(r Resolver) *TenantRuntime {
 	return &TenantRuntime{
 		cache:    make(map[string]Resolved),
 		resolver: r,
+		gen:      make(map[string]uint64),
 	}
 }
 
@@ -146,6 +152,7 @@ func (t *TenantRuntime) resolvedForDomain(ctx context.Context, tenantID, domainI
 		t.mu.RUnlock()
 		return res, nil
 	}
+	gen := t.gen[tenantID]
 	t.mu.RUnlock()
 
 	res, err := t.resolver.Resolve(ctx, tenantID, domainID)
@@ -155,6 +162,11 @@ func (t *TenantRuntime) resolvedForDomain(ctx context.Context, tenantID, domainI
 
 	t.mu.Lock()
 	defer t.mu.Unlock()
+	if t.gen[tenantID] != gen {
+		// The tenant was reset while this resolved: what it read may be
+		// the domain from before the change.
+		return res, nil
+	}
 	if existing, ok := t.cache[key]; ok {
 		// Lost the race to another goroutine; use the cached value.
 		return existing, nil
@@ -186,6 +198,7 @@ func (t *TenantRuntime) ResetTenant(tenantID string) {
 	prefix := tenantID + "\x00"
 	t.mu.Lock()
 	defer t.mu.Unlock()
+	t.gen[tenantID]++
 	for key := range t.cache {
 		if strings.HasPrefix(key, prefix) {
 			delete(t.cache, key)

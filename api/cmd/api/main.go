@@ -205,13 +205,11 @@ const (
 	// else, unset included, is off: refused unless KIFF_GOOGLE_TEST_TENANTS
 	// lists the account.
 	envGoogleSandboxAny = "KIFF_GOOGLE_SANDBOX_ANY"
-	// envK4Tenants is the comma-separated accounts whose vendor calls KIFF
-	// decides by their class (K4): irreversible,
-	// delete and money refused until a Card opens them, and every money call
-	// held for its owner. Test accounts only until K4's step 7; unset, none.
-	envK4Tenants = "KIFF_K4_TENANTS"
-	// envK4Universal names the accounts on K4's universal classes, each
-	// "tenant@<RFC 3339 switch time>" (the universal classes contract).
+	// envK4Universal gives accounts their switch time to K4's universal
+	// classes, each "tenant@<RFC 3339 switch time>" (the universal classes
+	// contract): a Card signed before it carries over an opening "unknown is
+	// closed" alone took away. K4 and the universal classes are on for every
+	// account; one with no entry carries nothing over.
 	envK4Universal = "KIFF_K4_UNIVERSAL"
 
 	// envPurchases turns purchases on (Thune): "on", or off.
@@ -2310,12 +2308,10 @@ func newRouter(deps routerDeps) http.Handler {
 				propOpts = append(propOpts, handlers.WithProposalsSwitches(switchReader))
 			}
 		}
-		// K4: the accounts whose calls are decided by their class, test
-		// accounts first (KIFF_K4_TENANTS, comma-separated; unset, none).
-		propOpts = append(propOpts, handlers.WithProposalsK4Tenants(strings.Split(os.Getenv(envK4Tenants), ",")...))
-		// The universal classes' switch times: a Card signed before its
-		// account's carries an opening over only for a tool "unknown is
-		// closed" alone made irreversible.
+		// K4 decides every account's calls by their class. The universal
+		// classes' switch times: a Card signed before its account's carries
+		// an opening over only for a tool "unknown is closed" alone made
+		// irreversible.
 		propOpts = append(propOpts, handlers.WithProposalsK4Universal(strings.Split(os.Getenv(envK4Universal), ",")...))
 		proposalsHandler = handlers.NewProposalsHandler(deps.tenantRuntime, propOpts...)
 		proposalsHandler.Register(authed)
@@ -2454,13 +2450,6 @@ func newRouter(deps routerDeps) http.Handler {
 			handlers.WithMandatesCardChangeNotice(members.NoticeCardChange),
 			handlers.WithMandatesToolOutcomes(toolOutcomes(deps)),
 			handlers.WithMandatesToolTitles(gatewayTitles(deps)),
-			// K4: a draft is given its tools' openings only once every app
-			// draws them (KIFF_DRAFT_OPENINGS=1).
-			// KIFF_DRAFT_OPENINGS: the accounts whose Card drafts get their
-			// tools' openings (K4), comma-separated, test accounts first;
-			// "1" alone, every account (as before). Unset, none.
-			handlers.WithMandatesDraftOpenings(os.Getenv("KIFF_DRAFT_OPENINGS") == "1"),
-			handlers.WithMandatesDraftOpeningsTenants(strings.Split(os.Getenv("KIFF_DRAFT_OPENINGS"), ",")...),
 			handlers.WithMandatesProofTestKeys(deps.proofTestKeys, deps.proofTestTenants),
 			handlers.WithMandatesPermitTargets(deps.permitTargets),
 			handlers.WithMandatesAlerts(deps.alertNotifier),

@@ -33,6 +33,7 @@ func TrialAgent(subject string) (string, bool) { return strings.CutSuffix(subjec
 // Card set to refuse is that Card's refusal, as in Authorize, where refuse
 // takes precedence.
 func Trial(ms []Mandate, req Request, usage Usage, now time.Time) (Decision, error) {
+	req = CardsAnswer(ms, req, now)
 	d, err := Evaluate(ms, req, usage, now)
 	if err != nil {
 		return d, err

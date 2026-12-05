@@ -55,10 +55,14 @@ type ClassedTool struct {
 	// argument (stripe_api_write's PostInvoicesInvoiceVoid): it is classed
 	// too, and only raises, since the tool's own name says nothing of it.
 	Operation string
-	// Universal: the account is on the universal classes
-	// (KIFF_K4_UNIVERSAL, the universal classes contract): the generic money
-	// and access nouns raise, and a tool no rule classes is irreversible.
+	// Universal: the account is on the universal classes (every account
+	// is; the universal classes contract): the generic money and access
+	// nouns raise, and a tool no rule classes is irreversible.
 	Universal bool
+	// Control: the tool is on the account's own control server (the
+	// connection's control mark), the only place the platform's own tools
+	// are named (controlReads, controlWrites).
+	Control bool
 }
 
 // ClassByUnknown is why a call is irreversible when only the universal
@@ -71,26 +75,20 @@ const ClassByUnknown = "unknown"
 // GatewayClassByParam), beside ClassParam. Absent for every other call.
 const ClassByParam = "kiff_class_by"
 
-// universalTenants are the accounts on the universal classes
-// (KIFF_K4_UNIVERSAL), set once at start.
-var universalTenants atomic.Pointer[map[string]bool]
+// ClassReviewedParam tells KIFF (apps/api GatewayClassReviewedParam) that
+// an irreversible call's class rests on review (Tool.classReviewed): its
+// app's reviewed table names it irreversible, or it's one of the platform's
+// own tools on its own control host. Only then may a Card's count answer it
+// (mandate.CardsAnswer). Absent for every other call: an irreversible call by
+// a rule's verb or by "unknown is closed" can be money moved under another
+// verb on a route no one reviewed (a custom connector's send_funds), so it
+// asks its owner each time.
+const ClassReviewedParam = "kiff_class_reviewed"
 
-// SetUniversalTenants sets the accounts on the universal classes.
-func SetUniversalTenants(tenants map[string]bool) {
-	m := make(map[string]bool, len(tenants))
-	for k, v := range tenants {
-		if v {
-			m[k] = true
-		}
-	}
-	universalTenants.Store(&m)
-}
-
-// UniversalFor says whether an account is on the universal classes.
-func UniversalFor(tenant string) bool {
-	m := universalTenants.Load()
-	return m != nil && (*m)[tenant]
-}
+// UniversalFor says whether an account is on the universal classes: every
+// account is. Its switch time, which only says what an older Card carries
+// over, is KIFF's (apps/api, KIFF_K4_UNIVERSAL).
+func UniversalFor(string) bool { return true }
 
 // Classify is the tool's class: the worse of what the rules give and what a
 // reviewed table for its app says (classes/<app>.json). Neither can lower the
@@ -165,7 +163,7 @@ func ruleClassBy(t ClassedTool) (Class, bool) {
 	// Unknown is closed (universal classes, step 6): a write whose name has
 	// no verb any rule knows, and nothing else raised it, is irreversible.
 	unknown := false
-	if t.Universal && c == ClassWrite && classRank[op] <= classRank[ClassWrite] && !hasPrefix(decisive, allVerbs(true)) && !slices.Contains(browseWrites, decisive) && !slices.Contains(browseReads, decisive) {
+	if t.Universal && c == ClassWrite && classRank[op] <= classRank[ClassWrite] && !hasPrefix(decisive, allVerbs(true)) && !slices.Contains(browseWrites, decisive) && !slices.Contains(browseReads, decisive) && !controlNamed(t) {
 		c, unknown = ClassIrreversible, true
 	}
 	return worse(c, op), unknown
@@ -179,7 +177,7 @@ func nameClass(t ClassedTool, n string) Class {
 	// else its name says: list_cards lists cards and moves no money.
 	// A tool its vendor marks destructive is never a read, whatever its
 	// other hint says.
-	if t.ReadOnly && !t.Destructive && (hasPrefix(n, readVerbs) || (t.Universal && hasPrefix(n, universalReadVerbs)) || slices.Contains(browseReads, n)) {
+	if t.ReadOnly && !t.Destructive && (hasPrefix(n, readVerbs) || (t.Universal && hasPrefix(n, universalReadVerbs)) || slices.Contains(browseReads, n) || (t.Control && slices.Contains(controlReads, n))) {
 		return ClassRead
 	}
 	c := ClassWrite
@@ -243,7 +241,7 @@ var (
 	irreversibleWords = []string{"_status", "finaliz", "finalis", "credit_note", "reminder", "membership", "_invite", "_share", "_void", "uncollectible", "_send", "_export", "_forward"}
 	moneyWords        = []string{"transfer", "payment", "payout", "refund", "charge", "card", "pay_", "_pay", "withdraw", "deposit", "money_request"}
 
-	// The universal classes (KIFF_K4_UNIVERSAL), generic and never per
+	// The universal classes (every account's), generic and never per
 	// vendor: nouns that only raise, show_ as one more read verb (a read
 	// still needs the read-only mark too), and the write verbs a name needs
 	// to stay a write rather than be unknown and closed.
@@ -273,6 +271,59 @@ var browseWrites = []string{"browse_open", "browse_read", "browse_checkout", "br
 // page and sends nothing to a site. A read with planque's read_only mark, as any read is; a write without it, never
 // unknown and closed.
 var browseReads = []string{"browse_hand_result"}
+
+// The platform's own tools on the account's control server, by their exact names, named only there (ClassedTool.Control):
+// each acts inside the platform, on the owner's own agents, and none sends anything outside, moves money or deletes. A
+// taf's own writes outside still go through that taf's own Cards. Named, none falls to irreversible as unknown on the
+// universal classes. The door tools (door_answer_ and door_send_ plus a taf's id) send to people outside: they're
+// not named here and keep their class, and their Cards open it.
+//
+// The reads: the account's tafs, versions and open runs (tafs_state); one run (taf_run); what's wrong with a taf
+// (taf_check); what a taf will likely use (taf_estimate); the plans on sale (taf_offering); the app on the person's
+// device during a drive (app_look). A read with the read-only mark, as any read is; a write without it, never unknown
+// and closed.
+var controlReads = []string{"tafs_state", "taf_run", "taf_check", "taf_estimate", "taf_offering", "app_look"}
+
+// The writes: a task or message for a taf, which then acts under its own Cards (taf_task); stopping a run, whose held
+// calls are withdrawn and which only ever sends less (run_stop); pausing or resuming a schedule (taf_pause); drafting
+// a door, which makes nothing (taf_door_api); drafting a version, which runs nothing (taf_dial); trying one, which
+// sends nothing (version_try); labels (taf_labels); missions (mission_create, mission); what the tafs know of the
+// business (business_context); taps, typing and scrolling in the app during a drive, where the app refuses any touch
+// that confirms (app_act).
+//
+// Never named, so irreversible: web_read, whose URL goes to a host the call names and can carry the run's context in
+// its path and query; taf_results, which sets where results go; version_install, which changes what runs unattended
+// later. Their Cards open irreversible, with a count.
+var controlWrites = []string{"taf_task", "run_stop", "taf_pause", "taf_door_api", "taf_dial", "version_try", "taf_labels",
+	"mission_create", "mission", "business_context", "app_act"}
+
+// controlHosts are the platform's own control servers (KIFF_CONTROL_HOSTS, URLs), set once at start. The control mark
+// alone isn't the platform's: a person can mark any verify-mode server of theirs as control, so the platform's own tools
+// are named only on a control-marked tool on one of these hosts. None set: none is named.
+var controlHosts atomic.Pointer[[]string]
+
+// SetControlHosts sets the platform's own control servers' URLs (blank entries name none).
+func SetControlHosts(urls []string) {
+	var hs []string
+	for _, u := range urls {
+		if u = strings.TrimSpace(u); u != "" {
+			hs = append(hs, u)
+		}
+	}
+	controlHosts.Store(&hs)
+}
+
+// onControlHost says whether a tool's URL is on one of the platform's own control servers' hosts.
+func onControlHost(raw string) bool {
+	hs := controlHosts.Load()
+	return hs != nil && onRelayHost(raw, *hs)
+}
+
+// controlNamed says whether t is one of the platform's own tools, named on the account's control server.
+func controlNamed(t ClassedTool) bool {
+	n := strings.ToLower(t.Name)
+	return t.Control && (slices.Contains(controlReads, n) || slices.Contains(controlWrites, n))
+}
 
 func hasPrefix(s string, ps []string) bool {
 	for _, p := range ps {
@@ -316,7 +367,24 @@ func (t Tool) Class() Class {
 
 // ClassBy is the tool's class and why (ClassifyBy).
 func (t Tool) ClassBy() (Class, string) {
-	return ClassifyBy(ClassedTool{App: t.App, Name: t.classedName(), ReadOnly: t.ReadOnly, Money: t.Money, Destructive: t.DestructiveHint, Operation: t.pinnedOperation(), Universal: t.Universal})
+	return ClassifyBy(ClassedTool{App: t.App, Name: t.classedName(), ReadOnly: t.ReadOnly, Money: t.Money, Destructive: t.DestructiveHint, Operation: t.pinnedOperation(), Universal: t.Universal, Control: t.Control && onControlHost(t.UpstreamURL)})
+}
+
+// classReviewed says whether a call of class c is irreversible on review:
+// its app's reviewed table says irreversible for the tool (a rule that
+// raised a table's write doesn't count), or the tool is the platform's own,
+// on its own control host, where every tool is the platform's and none moves
+// money (web_read, taf_results and version_install, irreversible as unknown,
+// included). A person's own server marked control is no control host.
+func (t Tool) classReviewed(c Class) bool {
+	if c != ClassIrreversible {
+		return false
+	}
+	if t.Control && onControlHost(t.UpstreamURL) {
+		return true
+	}
+	tc, ok := tableClass(t.App, t.classedName())
+	return ok && tc == ClassIrreversible
 }
 
 // Conditioned says whether its app's reviewed table has a condition that can

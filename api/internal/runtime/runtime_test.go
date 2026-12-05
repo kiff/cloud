@@ -200,3 +200,57 @@ func TestForDomainSharesRuntimeForDefaultDomain(t *testing.T) {
 		}
 	}
 }
+
+// blockingResolver answers its first Resolve only once release is
+// closed, so a reset can happen while that resolve is in flight.
+type blockingResolver struct {
+	calls   atomic.Int64
+	started chan struct{}
+	release chan struct{}
+}
+
+func (b *blockingResolver) Resolve(_ context.Context, _ string, _ string) (Resolved, error) {
+	if b.calls.Add(1) == 1 {
+		close(b.started)
+		<-b.release
+	}
+	return Resolved{Runtime: &kiffruntime.Runtime{}}, nil
+}
+
+// A resolve that began before a reset (a sweep reading the domain just
+// before an update) must not be cached once the reset has run: the next
+// caller reads the domain again, as it is after the change.
+func TestResetDuringResolveIsNotCachedStale(t *testing.T) {
+	t.Parallel()
+
+	r := &blockingResolver{started: make(chan struct{}), release: make(chan struct{})}
+	tr := New(r)
+
+	done := make(chan *kiffruntime.Runtime)
+	go func() {
+		rt, err := tr.For(context.Background(), "tenant-r")
+		if err != nil {
+			t.Errorf("in-flight resolve: %v", err)
+		}
+		done <- rt
+	}()
+	<-r.started
+	tr.ResetTenant("tenant-r")
+	close(r.release)
+	before := <-done
+
+	after, err := tr.For(context.Background(), "tenant-r")
+	if err != nil {
+		t.Fatalf("after the reset: %v", err)
+	}
+	if after == before {
+		t.Fatal("the runtime resolved before the reset was cached and served after it")
+	}
+	if got := r.calls.Load(); got != 2 {
+		t.Fatalf("resolver calls: got %d, want 2", got)
+	}
+	again, _ := tr.For(context.Background(), "tenant-r")
+	if again != after {
+		t.Fatal("the runtime resolved after the reset was not cached")
+	}
+}
