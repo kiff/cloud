@@ -71,6 +71,52 @@ jobs:
           KIFF_E2E: "1"
           KIFF_TEST_POSTGRES_URL: postgres://postgres:test@localhost:5432/postgres?sslmode=disable
 
+  # Dead code, reported and never failing: the functions and methods no test or binary reaches
+  # (golang.org/x/tools/cmd/deadcode, pinned, tests included), listed in the run's summary for each
+  # module. A finding is for a person to read: some are kept on purpose (schema accessors for tests
+  # and the CLI), so nothing here blocks a merge.
+  dead-code:
+    name: dead code (${{ matrix.app }}, report)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [contract, api, gateway, web]
+    defaults:
+      run:
+        working-directory: ${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: ${{ matrix.app }}/go.mod
+          cache-dependency-path: ${{ matrix.app }}/go.sum
+      # The tool needs Go 1.26; a module on 1.25 (contract) fetches that toolchain for the tool alone.
+      - run: go install golang.org/x/tools/cmd/deadcode@v0.53.0
+        env:
+          GOTOOLCHAIN: auto
+      - name: report
+        env:
+          APP: ${{ matrix.app }}
+        run: |
+          out=$(mktemp)
+          if ! "$(go env GOPATH)/bin/deadcode" -test ./... > "$out" 2>&1; then
+            echo "deadcode didn't finish; nothing is reported for $APP" >> "$GITHUB_STEP_SUMMARY"
+            cat "$out"
+            exit 0
+          fi
+          n=$(grep -c . "$out" || true)
+          {
+            echo "### Dead code in $APP: $n"
+            if [ "$n" -gt 0 ]; then echo '```'; cat "$out"; echo '```'; fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          cat "$out"
+
   # The connection contract: a case KIFF accepted on main that this change refuses or removes fails, unless the pull
   # request names it ("Contract narrows: <id>, …"); such a change ships as two shapes for one release.
   contract-narrowing:
