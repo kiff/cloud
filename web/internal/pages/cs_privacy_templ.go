@@ -510,7 +510,7 @@ func privacySecurityCS() templ.Component {
 			templ_7745c5c3_Var17 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<section id=\"security\"><h2>11. Bezpečnost</h2><p>Naše technická a organizační bezpečnostní opatření jsou popsána na <a href=\"/security\">/security</a> (anglicky). Patří mezi ně oddělení tenantů na úrovni databáze, TLS 1.2+ při přenosu, šifrování při uložení pomocí výchozího nastavení spravovaného poskytovatele a řízení přístupu podle principu nejnižších oprávnění.</p><p>O porušení zabezpečení osobních údajů informujeme dotčené zákazníky bez zbytečného odkladu a do 72 hodin od jeho potvrzení, v souladu s článkem 33 GDPR. Oznámení obsahuje povahu porušení, kategorie a přibližný počet dotčených subjektů údajů a záznamů, pravděpodobné důsledky a přijatá nebo navrhovaná opatření.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<section id=\"security\"><h2>11. Bezpečnost</h2><p>Naše technická a organizační bezpečnostní opatření jsou popsána na <a href=\"/security\">/security</a> (anglicky). Patří mezi ně oddělení tenantů na úrovni databáze, TLS 1.2+ při přenosu, šifrování při uložení pomocí výchozího nastavení spravovaného poskytovatele a řízení přístupu podle principu nejnižších oprávnění.</p><p>O porušení zabezpečení osobních údajů informujeme dotčené zákazníky bez zbytečného odkladu a do 72 hodin od okamžiku, kdy se o něm dozvíme, v souladu s článkem 33 GDPR. Oznámení obsahuje povahu porušení, kategorie a přibližný počet dotčených subjektů údajů a záznamů, pravděpodobné důsledky a přijatá nebo navrhovaná opatření.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

@@ -512,7 +512,7 @@ func privacySecurityJA() templ.Component {
 			templ_7745c5c3_Var17 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<section id=\"security\"><h2>11. セキュリティ</h2><p>私たちの技術的および組織的なセキュリティ対策は <a href=\"/security\">/security</a>（英語）に記載しています。これには、 データベース層でのテナント分離、通信時のTLS 1.2+、 マネージドプロバイダーの既定による保存時の暗号化、および最小権限の 原則に基づくアクセス制御が含まれます。</p><p>個人データ侵害が発生した場合、私たちはGDPR第33条に沿って、 影響を受ける顧客に不当な遅滞なく、かつ確認から72時間以内に通知します。 通知には、侵害の性質、関係するデータ主体および記録の種類とおおよその数、 想定される結果、および講じた措置または講じる予定の措置が含まれます。</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<section id=\"security\"><h2>11. セキュリティ</h2><p>私たちの技術的および組織的なセキュリティ対策は <a href=\"/security\">/security</a>（英語）に記載しています。これには、 データベース層でのテナント分離、通信時のTLS 1.2+、 マネージドプロバイダーの既定による保存時の暗号化、および最小権限の 原則に基づくアクセス制御が含まれます。</p><p>個人データ侵害が発生した場合、私たちはGDPR第33条に沿って、 影響を受ける顧客に不当な遅滞なく、かつその発生を認識してから72時間以内に通知します。 通知には、侵害の性質、関係するデータ主体および記録の種類とおおよその数、 想定される結果、および講じた措置または講じる予定の措置が含まれます。</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

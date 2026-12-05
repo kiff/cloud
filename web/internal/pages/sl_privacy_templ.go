@@ -510,7 +510,7 @@ func privacySecuritySL() templ.Component {
 			templ_7745c5c3_Var17 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<section id=\"security\"><h2>11. Varnost</h2><p>Naši tehnični in organizacijski varnostni ukrepi so opisani na <a href=\"/security\">/security</a> (v angleščini). Vključujejo ločevanje najemnikov na ravni zbirke podatkov, TLS 1.2+ med prenosom, šifriranje v mirovanju s privzetimi nastavitvami upravljanega ponudnika in nadzor dostopa po načelu najmanjših pooblastil.</p><p>O kršitvi varnosti osebnih podatkov prizadete stranke obvestimo brez nepotrebnega odlašanja in v 72 urah od potrditve, v skladu s členom 33 GDPR. Obvestilo vključuje naravo kršitve, vrste in približno število zadevnih posameznikov in zapisov, verjetne posledice ter sprejete ali predlagane ukrepe.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<section id=\"security\"><h2>11. Varnost</h2><p>Naši tehnični in organizacijski varnostni ukrepi so opisani na <a href=\"/security\">/security</a> (v angleščini). Vključujejo ločevanje najemnikov na ravni zbirke podatkov, TLS 1.2+ med prenosom, šifriranje v mirovanju s privzetimi nastavitvami upravljanega ponudnika in nadzor dostopa po načelu najmanjših pooblastil.</p><p>O kršitvi varnosti osebnih podatkov prizadete stranke obvestimo brez nepotrebnega odlašanja in v 72 urah od trenutka, ko zanjo izvemo, v skladu s členom 33 GDPR. Obvestilo vključuje naravo kršitve, vrste in približno število zadevnih posameznikov in zapisov, verjetne posledice ter sprejete ali predlagane ukrepe.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

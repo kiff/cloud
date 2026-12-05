@@ -535,7 +535,7 @@ func privacySecurity() templ.Component {
 			templ_7745c5c3_Var17 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<section id=\"security\"><h2>11. Security</h2><p>Our technical and organisational security measures are documented at <a href=\"/security\">/security</a>. They include tenant isolation at the database layer, TLS 1.2+ in transit, encryption at rest via the managed provider's defaults, and access controls based on the principle of least privilege.</p><p>We notify affected customers of a personal data breach without undue delay and within 72 hours of confirmation, consistent with Article 33 GDPR. Notice includes the nature of the breach, categories and approximate numbers of data subjects and records concerned, the likely consequences, and the measures taken or proposed.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<section id=\"security\"><h2>11. Security</h2><p>Our technical and organisational security measures are documented at <a href=\"/security\">/security</a>. They include tenant isolation at the database layer, TLS 1.2+ in transit, encryption at rest via the managed provider's defaults, and access controls based on the principle of least privilege.</p><p>We notify affected customers of a personal data breach without undue delay and within 72 hours of becoming aware of it, consistent with Article 33 GDPR. Notice includes the nature of the breach, categories and approximate numbers of data subjects and records concerned, the likely consequences, and the measures taken or proposed.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
