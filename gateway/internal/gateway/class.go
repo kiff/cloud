@@ -164,6 +164,12 @@ func ruleClassBy(t ClassedTool) (Class, bool) {
 	// no verb any rule knows, and nothing else raised it, is irreversible.
 	unknown := false
 	if t.Universal && c == ClassWrite && classRank[op] <= classRank[ClassWrite] && !hasPrefix(decisive, allVerbs(true)) && !slices.Contains(browseWrites, decisive) && !slices.Contains(browseReads, decisive) && !controlNamed(t) {
+		// A marked read verb (query_) on a tool planque marks read-only, with
+		// no other verb after it, is a read instead: the one case it changes,
+		// so no other class is ever lowered by it.
+		if t.ReadOnly && !t.Destructive && op == ClassRead && markedRead(strings.ToLower(name)) {
+			return ClassRead, false
+		}
 		c, unknown = ClassIrreversible, true
 	}
 	return worse(c, op), unknown
@@ -218,6 +224,37 @@ func allVerbs(universal bool) []string {
 	return out
 }
 
+// markedRead says whether name, or name without its app's name
+// (OUTLOOK_QUERY_EMAILS), starts with a marked read verb and no word after it
+// starts a verb any rule knows: query_emails, never query_delete_rows or
+// query_and_update_rows.
+func markedRead(name string) bool {
+	names := []string{name}
+	if i := strings.IndexByte(name, '_'); i > 0 {
+		names = append(names, name[i+1:])
+	}
+	for _, n := range names {
+		for _, v := range markedReadVerbs {
+			rest, ok := strings.CutPrefix(n, v)
+			if !ok || rest == "" {
+				continue
+			}
+			words := strings.Split(rest, "_")
+			known := false
+			for i := range words {
+				if hasPrefix(strings.Join(words[i:], "_")+"_", allVerbs(true)) {
+					known = true
+					break
+				}
+			}
+			if !known {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 // snake writes a CamelCase operation id as words joined by underscores:
 // PostInvoicesInvoiceVoid is post_invoices_invoice_void.
 func snake(op string) string {
@@ -248,7 +285,12 @@ var (
 	universalMoneyNouns = []string{"debit", "sepa", "beneficiar", "payment_link", "invoice_pay"}
 	accessNouns         = []string{"membership", "member", "team", "role", "permission", "invite", "user", "bank_account", "api_key", "webhook", "oauth"}
 	universalReadVerbs  = []string{"show_"}
-	writeVerbs          = []string{"create_", "update_", "add_", "set_", "move_", "upload_", "attach_", "edit_", "modify_", "patch_", "change_", "rename_",
+	// markedReadVerbs are read verbs only for a tool planque marks read-only
+	// and only when no other verb follows (markedRead): query_ queries a
+	// mailbox or a table, and also names GraphQL endpoints that write.
+	// Without the mark it is no verb, so the tool stays unknown and closed.
+	markedReadVerbs = []string{"query_"}
+	writeVerbs      = []string{"create_", "update_", "add_", "set_", "move_", "upload_", "attach_", "edit_", "modify_", "patch_", "change_", "rename_",
 		"assign_", "unassign_", "copy_", "duplicate_", "restore_", "insert_", "append_", "replace_", "save_", "write_", "draft_", "upsert_",
 		"tag_", "untag_", "label_", "unlabel_", "link_", "unlink_", "archive_", "unarchive_", "import_", "convert_", "generate_"}
 )

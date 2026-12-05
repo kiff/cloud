@@ -20,7 +20,11 @@ the rest.
 2. **The verbs in the tool's name**, as today (`class.go`):
    - delete verbs give `delete`;
    - send, share, export, forward, finalize, void, cancel, approve, sign, mark and the rest give `irreversible`;
-   - a read verb (`get_`, `list_`, `search_`, `read_`, `show_`) is one signal toward `read`.
+   - a read verb (`get_`, `list_`, `search_`, `read_`, `show_`) is one signal toward `read`;
+   - `query_` is a read verb only beside `readOnlyHint` (it also names GraphQL endpoints that write), and only for a tool
+     that would otherwise be unknown (step 6) with no word after `query_` that starts a verb any rule knows: it turns
+     that one case into `read` and lowers nothing else (`query_delete_rows` keeps `delete`, `query_and_update_rows` stays
+     unknown and closed). Without the hint it is no verb at all.
 3. **The nouns in the tool's name**, generic and never per vendor, each raising whatever the verb, on any tool that isn't
    a read by step 4 (a two-signal read stays a read whatever its name says: `list_cards` lists cards and moves no money,
    as today):
@@ -132,6 +136,7 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
 | Stripe | `list_customers` | readOnlyHint, verb `list_` | `read` |
 | Composio | `GMAIL_SEND_EMAIL` | app prefix dropped, verb `send_` | `irreversible` |
 | Composio | `GMAIL_LIST_THREADS` | readOnlyHint, verb `list_` after the prefix | `read` |
+| Composio | `OUTLOOK_QUERY_EMAILS` | readOnlyHint, verb `query_` after the prefix | `read` (two agree); without the hint, `irreversible`, closed |
 | Composio | `NOTION_DO_THING` (made up) | no annotation, no known verb or noun | `irreversible`, closed |
 
 **Qonto's 32 granted scopes:** a grant's scopes say what the sign-in allows as a whole, not what each tool needs, so they
