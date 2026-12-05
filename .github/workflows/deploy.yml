@@ -239,6 +239,9 @@ jobs:
       # switch time, each "tenant@<RFC 3339 switch time>": a Card signed before it carries over an opening "unknown is
       # closed" alone took away. Unset or "-": no account carries anything over.
       KIFF_K4_UNIVERSAL: ${{ secrets.KIFF_K4_UNIVERSAL }}
+      # K4: the platform's own control servers (URLs, comma-separated). Only there are its own tools named with
+      # their class; unset, none is, and each is irreversible as unknown.
+      KIFF_CONTROL_HOSTS: ${{ vars.KIFF_CONTROL_HOSTS }}
       # Purchases (Thune): off unless KIFF_PURCHASES=on. KIFF_PURCHASES_TENANTS (a secret: it names accounts) names
       # the accounts they're on for, or "all" (live phase only); deploy.sh refuses purchases on without it, in either
       # phase. The issuing endpoints' secrets and the accounts' issuing accounts are fields of KIFF's one secret.

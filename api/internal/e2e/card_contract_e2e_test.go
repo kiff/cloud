@@ -242,7 +242,9 @@ func TestTheCardContract(t *testing.T) {
 
 	// A generic path's amount sits inside the call (amount_path, no amount_argument): KIFF settles the argument from the
 	// path at registration, so the Card's sum(amount) limits read the call's real amount, never 0. Issued and called
-	// through the gateway: a charge under the Card's €50 a call reaches the tool, one over it doesn't.
+	// through the gateway: a charge under the Card's €50 a call reaches the tool once its owner approves it, one over it
+	// is held on the per-call limit. A charge moves money: the Card opens money for it (K4, every account), and every
+	// money call asks its owner, so the €10 is held on that ask alone, never on the limit.
 	t.Run("generic_path_amount_binds", func(t *testing.T) {
 		var gp map[string]any
 		for _, c := range cards {
@@ -254,6 +256,9 @@ func TestTheCardContract(t *testing.T) {
 			t.Fatal("no generic_path_tool case")
 		}
 		gp["id"] = "card-generic-path-issued"
+		for _, g := range gp["grants"].([]any) {
+			g.(map[string]any)["opens"] = []map[string]any{{"class": "money"}}
+		}
 		if code, out := call(t, http.MethodPost, api+"/v1/me/mandates", owner, gp); code != http.StatusCreated && code != http.StatusOK {
 			t.Fatalf("issue the Card: %d %v", code, out)
 		}
@@ -274,8 +279,40 @@ func TestTheCardContract(t *testing.T) {
 			sent, _ := kiff["sent"].(string)
 			return sent, string(raw)
 		}
+		if sent, text := charge(1000, "op-under"); sent == "yes" || !strings.Contains(text, "HELD:") || strings.Contains(text, "limit for one call") {
+			t.Fatalf("€10 under the Card's €50 a call, before its owner's approval: sent %q: %s", sent, text)
+		}
+		req, _ := http.NewRequest(http.MethodGet, api+"/v1/me/card-exceptions?status=held", nil)
+		req.Header.Set("Authorization", "Bearer "+owner)
+		r, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var page struct {
+			Exceptions []struct {
+				ID     string `json:"id"`
+				Action string `json:"action"`
+			} `json:"exceptions"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&page)
+		r.Body.Close()
+		var hold string
+		for _, e := range page.Exceptions {
+			if e.Action == "example_create_charge" {
+				if hold != "" {
+					t.Fatalf("two holds for the charge: %+v", page.Exceptions)
+				}
+				hold = e.ID
+			}
+		}
+		if hold == "" {
+			t.Fatalf("no hold for the €10: %+v", page.Exceptions)
+		}
+		if code, out := call(t, http.MethodPost, api+"/v1/me/card-exceptions/"+hold+"/approve-once", owner, map[string]any{}); code != http.StatusOK {
+			t.Fatalf("approve the €10: %d %v", code, out)
+		}
 		if sent, text := charge(1000, "op-under"); sent != "yes" {
-			t.Fatalf("€10 under the Card's €50 a call wasn't sent: %s", text)
+			t.Fatalf("€10 under the Card's €50 a call, approved, wasn't sent: %s", text)
 		}
 		// Held for the owner on the call's own amount, read from inside the call: the per-call limit is what stopped it.
 		if sent, text := charge(9999, "op-over"); sent == "yes" || !strings.Contains(text, "99.99 EUR is above the 50.00 EUR limit for one call") {

@@ -206,9 +206,14 @@ func TestARelayCallAndASealedCallReachTheirTools(t *testing.T) {
 		"mode": "verify", "audience": relayURL, "idempotency_argument": "idempotency_key", "vendor_pins": pins}); code != http.StatusCreated {
 		t.Fatalf("connect the relay's fresh tool: %d %v", code, out)
 	}
-	// A Card for the agent granting them.
+	// A Card for the agent granting them. K4 decides every account's calls by
+	// their class: the quote is irreversible (no verb any rule knows) and the
+	// refunds move money, so the Card opens each. The quote runs within the
+	// Card's count; a money call asks its owner each time (approved below).
+	money := []map[string]any{{"class": "money"}}
 	card := map[string]any{"id": "card-e2e", "subject": "agt_e2e", "domain": "gateway",
-		"grants":     []map[string]any{{"action": "quote_direct"}, {"action": "refund_relay"}, {"action": "refund_fresh"}},
+		"grants": []map[string]any{{"action": "quote_direct", "opens": []map[string]any{{"class": "irreversible"}}},
+			{"action": "refund_relay", "opens": money}, {"action": "refund_fresh", "opens": money}},
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
 	if code, out := call(t, http.MethodPost, api+"/v1/me/mandates", owner, card); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card: %d %v", code, out)
@@ -228,10 +233,39 @@ func TestARelayCallAndASealedCallReachTheirTools(t *testing.T) {
 		isErr, _ := res["isError"].(bool)
 		return !isErr, strings.Join(texts, " | ")
 	}
+	// A refund is held for its owner, who approves it once; the same
+	// operation is then sent.
+	approved := func(name string, args map[string]any) (bool, string) {
+		t.Helper()
+		if ok, text := callTool(name, args); ok || !strings.HasPrefix(text, "HELD:") {
+			t.Fatalf("%s, before its owner's approval: %v %s", name, ok, text)
+		}
+		req, _ := http.NewRequest(http.MethodGet, api+"/v1/me/card-exceptions?status=held", nil)
+		req.Header.Set("Authorization", "Bearer "+owner)
+		r, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var page struct {
+			Exceptions []struct {
+				ID     string `json:"id"`
+				Action string `json:"action"`
+			} `json:"exceptions"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&page)
+		r.Body.Close()
+		if len(page.Exceptions) != 1 || page.Exceptions[0].Action != name {
+			t.Fatalf("%s's hold: %+v", name, page.Exceptions)
+		}
+		if code, out := call(t, http.MethodPost, api+"/v1/me/card-exceptions/"+page.Exceptions[0].ID+"/approve-once", owner, map[string]any{}); code != http.StatusOK {
+			t.Fatalf("approve %s: %d %v", name, code, out)
+		}
+		return callTool(name, args)
+	}
 	if ok, text := callTool("quote_direct", map[string]any{"order": "o-1", "amount_eur": 5}); !ok || !strings.Contains(text, "Quote #") {
 		t.Fatalf("the sealed call: %v %s", ok, text)
 	}
-	if ok, text := callTool("refund_relay", map[string]any{"order": "o-2", "amount_eur": 5, "idempotency_key": "op-e2e-1"}); !ok || !strings.Contains(text, "Refund #") {
+	if ok, text := approved("refund_relay", map[string]any{"order": "o-2", "amount_eur": 5, "idempotency_key": "op-e2e-1"}); !ok || !strings.Contains(text, "Refund #") {
 		t.Fatalf("the relay's call: %v %s", ok, text)
 	}
 	// The relay's call went through the permit gate: one permit minted, for
@@ -266,10 +300,10 @@ func TestARelayCallAndASealedCallReachTheirTools(t *testing.T) {
 	if code, out := call(t, http.MethodPatch, gw+"/v1/connections/quote_direct", connector, map[string]any{"app": "", "destructive_hint": false, "vendor_pins": []any{}}); code != http.StatusForbidden {
 		t.Fatalf("the relay patching the owner's tool: %d %v", code, out)
 	}
-	if ok, text := callTool("refund_relay", map[string]any{"order": "o-3", "amount_eur": 5, "idempotency_key": "op-e2e-patched"}); !ok || !strings.Contains(text, "Refund #") {
+	if ok, text := approved("refund_relay", map[string]any{"order": "o-3", "amount_eur": 5, "idempotency_key": "op-e2e-patched"}); !ok || !strings.Contains(text, "Refund #") {
 		t.Fatalf("the patched tool's call: %v %s", ok, text)
 	}
-	if ok, text := callTool("refund_fresh", map[string]any{"order": "o-4", "amount_eur": 5, "idempotency_key": "op-e2e-fresh"}); !ok || !strings.Contains(text, "Refund #") {
+	if ok, text := approved("refund_fresh", map[string]any{"order": "o-4", "amount_eur": 5, "idempotency_key": "op-e2e-fresh"}); !ok || !strings.Contains(text, "Refund #") {
 		t.Fatalf("the fresh tool's call: %v %s", ok, text)
 	}
 	if ok, text := callTool("quote_direct", map[string]any{"order": "o-5", "amount_eur": 5}); !ok || !strings.Contains(text, "Quote #") {

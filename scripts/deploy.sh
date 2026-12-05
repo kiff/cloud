@@ -256,6 +256,9 @@ KIFF_OPS_SUBJECTS="${KIFF_OPS_SUBJECTS:-}"
 # owner's halt. Comma-separated. Override via
 # .env.deploy / env.
 KIFF_PLANQUE_URLS="${KIFF_PLANQUE_URLS-https://planque.kiff.dev}"
+# Optional, K4: the platform's own control servers (URLs, comma-separated; unset: none). Only on these hosts are its own
+# tools named with their class; elsewhere a tool with the same name is classed as any vendor's.
+KIFF_CONTROL_HOSTS="${KIFF_CONTROL_HOSTS:-}"
 # The apps allowed to make and use kiff.dev's passkeys (the desktop client
 # contract, §2.6). Apple's: "<Team ID>.<bundle ID>", comma separated, served in
 # /.well-known/apple-app-site-association. Android's: "<package>=<signing
@@ -586,6 +589,7 @@ KIFF_ANCHOR_CONTRACT="${KIFF_ANCHOR_CONTRACT}"
 KIFF_ANCHOR_INTERVAL="${KIFF_ANCHOR_INTERVAL}"
 KIFF_OPS_SUBJECTS="${KIFF_OPS_SUBJECTS}"
 KIFF_PLANQUE_URLS="${KIFF_PLANQUE_URLS}"
+KIFF_CONTROL_HOSTS="${KIFF_CONTROL_HOSTS}"
 KIFF_APPLE_APP_IDS="${KIFF_APPLE_APP_IDS}"
 KIFF_ANDROID_APPS="${KIFF_ANDROID_APPS}"
 KIFF_APPS_PROVED="${KIFF_APPS_PROVED}"
@@ -990,6 +994,7 @@ KIFF_API_URL=http://127.0.0.1:9080
 KIFF_APP_BASE_URL=https://\${KIFF_APP_HOST}
 KIFF_LOG_FORMAT=\${KIFF_LOG_FORMAT}
 KIFF_PLANQUE_URLS=\${KIFF_PLANQUE_URLS}
+KIFF_CONTROL_HOSTS=\${KIFF_CONTROL_HOSTS}
 KIFF_PLANQUE_EVENT_SECRET=\${planque_event_secret}
 KIFF_CLASS_LOG=\${KIFF_CLASS_LOG}
 KIFF_SIGN_PINS=\${KIFF_SIGN_PINS}

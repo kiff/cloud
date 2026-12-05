@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"unicode"
 )
 
@@ -268,20 +269,45 @@ var browseReads = []string{"browse_hand_result"}
 // not named here and keep their class, and their Cards open it.
 //
 // The reads: the account's tafs, versions and open runs (tafs_state); one run (taf_run); what's wrong with a taf
-// (taf_check); what a taf will likely use (taf_estimate); the plans on sale (taf_offering); a public page, GET only
-// (web_read); the app on the person's device during a drive (app_look). A read with the read-only mark, as any read
-// is; a write without it, never unknown and closed.
-var controlReads = []string{"tafs_state", "taf_run", "taf_check", "taf_estimate", "taf_offering", "web_read", "app_look"}
+// (taf_check); what a taf will likely use (taf_estimate); the plans on sale (taf_offering); the app on the person's
+// device during a drive (app_look). A read with the read-only mark, as any read is; a write without it, never unknown
+// and closed.
+var controlReads = []string{"tafs_state", "taf_run", "taf_check", "taf_estimate", "taf_offering", "app_look"}
 
 // The writes: a task or message for a taf, which then acts under its own Cards (taf_task); stopping a run, whose held
 // calls are withdrawn and which only ever sends less (run_stop); pausing or resuming a schedule (taf_pause); drafting
-// a door, which makes nothing (taf_door_api); where a taf's results go (taf_results); drafting a version, which runs
-// nothing (taf_dial); trying one, which sends nothing (version_try); installing one, and an earlier one can be
-// installed again (version_install); labels (taf_labels); missions (mission_create, mission); what the tafs know of
-// the business (business_context); taps, typing and scrolling in the app during a drive, where the app refuses any
-// touch that confirms (app_act).
-var controlWrites = []string{"taf_task", "run_stop", "taf_pause", "taf_door_api", "taf_results", "taf_dial", "version_try",
-	"version_install", "taf_labels", "mission_create", "mission", "business_context", "app_act"}
+// a door, which makes nothing (taf_door_api); drafting a version, which runs nothing (taf_dial); trying one, which
+// sends nothing (version_try); labels (taf_labels); missions (mission_create, mission); what the tafs know of the
+// business (business_context); taps, typing and scrolling in the app during a drive, where the app refuses any touch
+// that confirms (app_act).
+//
+// Never named, so irreversible: web_read, whose URL goes to a host the call names and can carry the run's context in
+// its path and query; taf_results, which sets where results go; version_install, which changes what runs unattended
+// later. Their Cards open irreversible, with a count.
+var controlWrites = []string{"taf_task", "run_stop", "taf_pause", "taf_door_api", "taf_dial", "version_try", "taf_labels",
+	"mission_create", "mission", "business_context", "app_act"}
+
+// controlHosts are the platform's own control servers (KIFF_CONTROL_HOSTS, URLs), set once at start. The control mark
+// alone isn't the platform's: a person can mark any verify-mode server of theirs as control, so the platform's own tools
+// are named only on a control-marked tool on one of these hosts. None set: none is named.
+var controlHosts atomic.Pointer[[]string]
+
+// SetControlHosts sets the platform's own control servers' URLs (blank entries name none).
+func SetControlHosts(urls []string) {
+	var hs []string
+	for _, u := range urls {
+		if u = strings.TrimSpace(u); u != "" {
+			hs = append(hs, u)
+		}
+	}
+	controlHosts.Store(&hs)
+}
+
+// onControlHost says whether a tool's URL is on one of the platform's own control servers' hosts.
+func onControlHost(raw string) bool {
+	hs := controlHosts.Load()
+	return hs != nil && onRelayHost(raw, *hs)
+}
 
 // controlNamed says whether t is one of the platform's own tools, named on the account's control server.
 func controlNamed(t ClassedTool) bool {
@@ -331,7 +357,7 @@ func (t Tool) Class() Class {
 
 // ClassBy is the tool's class and why (ClassifyBy).
 func (t Tool) ClassBy() (Class, string) {
-	return ClassifyBy(ClassedTool{App: t.App, Name: t.classedName(), ReadOnly: t.ReadOnly, Money: t.Money, Destructive: t.DestructiveHint, Operation: t.pinnedOperation(), Universal: t.Universal, Control: t.Control})
+	return ClassifyBy(ClassedTool{App: t.App, Name: t.classedName(), ReadOnly: t.ReadOnly, Money: t.Money, Destructive: t.DestructiveHint, Operation: t.pinnedOperation(), Universal: t.Universal, Control: t.Control && onControlHost(t.UpstreamURL)})
 }
 
 // Conditioned says whether its app's reviewed table has a condition that can
