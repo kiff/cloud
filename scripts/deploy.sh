@@ -320,6 +320,13 @@ if [ "$KIFF_SIGN_PINS" = "-" ]; then KIFF_SIGN_PINS=""; fi
 # that get the control transport (control_transport_secret) on a verify-mode call. "-" or unset: none.
 KIFF_CONTROL_TRANSPORT_ORIGINS="${KIFF_CONTROL_TRANSPORT_ORIGINS:-}"
 if [ "$KIFF_CONTROL_TRANSPORT_ORIGINS" = "-" ]; then KIFF_CONTROL_TRANSPORT_ORIGINS=""; fi
+# KIFF_DELETION_TAFS_URL, KIFF_DELETION_PLANQUE_URL: where a dashboard deletion's signed steps (halt, resume,
+# erase) go: tafs cloud's route (https://<tafs cloud's API host>/v1/kiff-deletion) and planque's, with {tenant}
+# replaced by the account. Each one set is a receiver; "-" or unset: none, and no step is sent.
+KIFF_DELETION_TAFS_URL="${KIFF_DELETION_TAFS_URL:-}"
+if [ "$KIFF_DELETION_TAFS_URL" = "-" ]; then KIFF_DELETION_TAFS_URL=""; fi
+KIFF_DELETION_PLANQUE_URL="${KIFF_DELETION_PLANQUE_URL:-}"
+if [ "$KIFF_DELETION_PLANQUE_URL" = "-" ]; then KIFF_DELETION_PLANQUE_URL=""; fi
 # Optional, K4's universal classes, which every account is on: the accounts' switch times, each "tenant@<RFC 3339
 # switch time>" (comma-separated; "-" or unset: none). A Card signed before its account's time carries over an opening
 # "unknown is closed" alone took away; an account with no time carries nothing over. The api reads it.
@@ -615,6 +622,8 @@ KIFF_PROOF_SHORT_SESSION_TENANTS="${KIFF_PROOF_SHORT_SESSION_TENANTS}"
 KIFF_CLASS_LOG="${KIFF_CLASS_LOG}"
 KIFF_SIGN_PINS="${KIFF_SIGN_PINS}"
 KIFF_CONTROL_TRANSPORT_ORIGINS="${KIFF_CONTROL_TRANSPORT_ORIGINS}"
+KIFF_DELETION_TAFS_URL="${KIFF_DELETION_TAFS_URL}"
+KIFF_DELETION_PLANQUE_URL="${KIFF_DELETION_PLANQUE_URL}"
 KIFF_K4_UNIVERSAL="${KIFF_K4_UNIVERSAL}"
 KIFF_PURCHASES="${KIFF_PURCHASES}"
 KIFF_PURCHASES_LIVE="${KIFF_PURCHASES_LIVE}"
@@ -961,6 +970,8 @@ KIFF_PROOF_TEST_TENANTS=\${KIFF_PROOF_TEST_TENANTS}
 KIFF_PROOF_TEST_KEYS=\${KIFF_PROOF_TEST_KEYS}
 KIFF_PROOF_SHORT_SESSION_TENANTS=\${KIFF_PROOF_SHORT_SESSION_TENANTS}
 KIFF_K4_UNIVERSAL=\${KIFF_K4_UNIVERSAL}
+KIFF_DELETION_TAFS_URL=\${KIFF_DELETION_TAFS_URL}
+KIFF_DELETION_PLANQUE_URL=\${KIFF_DELETION_PLANQUE_URL}
 KIFF_PROOF_RUNNER_VERSIONS=\${KIFF_PROOF_RUNNER_VERSIONS}
 KIFF_PROOF_RELEASE_ANYWAY=\${KIFF_PROOF_RELEASE_ANYWAY}
 KIFF_PROOF_STATE_TOKENS=\${proof_state_tokens}
