@@ -8,8 +8,8 @@ import (
 )
 
 // /tafs/privacy says what a door's case keeps, in every language. The Doors item and the
-// retention list each name both kinds of door: one at a KIFF address, and the owner's own Gmail
-// or Outlook mailbox, whose replies and drafts stay in that mailbox. The AI section says that a
+// retention list each give its 30 days and the newest 100 cases per taf (cases.ts CASES_KEPT),
+// and name no Gmail or Outlook mailbox case, which isn't built. The AI section says that a
 // reply a taf sends on its own, within its Card, carries a line saying an AI assistant sent it.
 func TestTafsPrivacyDoorCases(t *testing.T) {
 	files, err := filepath.Glob("*tafs_privacy.templ")
@@ -42,9 +42,14 @@ func TestTafsPrivacyDoorCases(t *testing.T) {
 		doors := s[strings.LastIndex(s[:i], "<li>"):i]
 		ret := section(s, `<section id="retention">`)
 		for name, part := range map[string]string{"Doors item": doors, "retention list": ret} {
-			for _, want := range []string{"KIFF", "Gmail", "Outlook", "30"} {
+			for _, want := range []string{"30", "100"} {
 				if !strings.Contains(part, want) {
 					t.Errorf("%s: the %s lacks %q", f, name, want)
+				}
+			}
+			for _, not := range []string{"Gmail", "Outlook"} {
+				if strings.Contains(part, not) {
+					t.Errorf("%s: the %s names a %s mailbox case, which isn't built", f, name, not)
 				}
 			}
 		}
