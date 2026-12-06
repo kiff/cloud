@@ -22,22 +22,21 @@ type BillingChangeMail struct {
 	members MembersLister
 	emails  EmailLookup
 	mail    notify.MembershipNotifier
-	appURL  string
 	logger  *slog.Logger
 	// after is called once a change's emails are sent (tests).
 	after func()
 }
 
 // NewBillingChangeMail emails the account's billing managers: members lists them, emails finds their addresses (and
-// the address of who made the change), mail sends, and appURL is kiff.dev's, for the Plan & usage link.
-func NewBillingChangeMail(members MembersLister, emails EmailLookup, mail notify.MembershipNotifier, appURL string, logger *slog.Logger) *BillingChangeMail {
+// the address of who made the change), and mail sends.
+func NewBillingChangeMail(members MembersLister, emails EmailLookup, mail notify.MembershipNotifier, logger *slog.Logger) *BillingChangeMail {
 	if members == nil || emails == nil || mail == nil {
 		return nil
 	}
 	if logger == nil {
 		logger = slog.Default()
 	}
-	return &BillingChangeMail{members: members, emails: emails, mail: mail, appURL: strings.TrimRight(appURL, "/"), logger: logger}
+	return &BillingChangeMail{members: members, emails: emails, mail: mail, logger: logger}
 }
 
 // tell sends c's emails in the background, once its record is stored. t is the account as it is after the change.
@@ -84,7 +83,7 @@ func (m *BillingChangeMail) send(ctx context.Context, t tenant.Tenant, c tenant.
 		if err != nil || strings.TrimSpace(to) == "" {
 			continue
 		}
-		n := m.notice(t, c, who, personlang.Of(t, p.Subject))
+		n := m.notice(t, c, who, personlang.Of(t, p.Subject), p.Subject == c.By)
 		if err := m.mail.AccountNotice(ctx, to, n); err != nil {
 			m.logger.WarnContext(ctx, "billing change: email failed", slog.String("tenant", t.ID), slog.String("err", err.Error()))
 		}
@@ -93,29 +92,46 @@ func (m *BillingChangeMail) send(ctx context.Context, t tenant.Tenant, c tenant.
 
 // notice is c's email in the reader's language: who made the change (their address, else "a member"), what changed,
 // from where, what the reader can do if they didn't expect it, and why they get it. The device's name is the person's
-// own text and goes in as it is.
-func (m *BillingChangeMail) notice(t tenant.Tenant, c tenant.BillingChange, who string, lang words.Lang) notify.AccountNotice {
+// own text and the address is theirs too: each has its direction marks and controls taken out (a name ending in U+202E
+// would reverse the amounts after it for the other admins) and goes in isolated, so it keeps its own direction inside a
+// right-to-left line and reorders nothing around it. own is the copy of the one who made it, who isn't told to ask
+// themselves about a raise.
+func (m *BillingChangeMail) notice(t tenant.Tenant, c tenant.BillingChange, who string, lang words.Lang, own bool) notify.AccountNotice {
 	b := words.OfBillingChange(lang)
 	w := words.Of(b.Lang)
-	if who == "" {
+	if who = isolatedText(who); who == "" {
 		who = words.OfNotice(b.Lang).AMember
 	}
+	via := isolatedText(c.Via)
 	eur := func(cents int64) string { return cardwords.Money(cents, "EUR", 2, w) }
 	n := notify.AccountNotice{Lang: b.Lang}
 	switch c.Kind {
 	case tenant.BillingChangeSpendLimit:
 		n.Subject = b.RaiseSubject()
-		n.Body = b.Raise(who, eur(c.From), eur(c.To), c.Via) + " " + b.RaiseNotExpected(who) + " " + b.Why()
+		n.Body = b.Raise(who, eur(c.From), eur(c.To), via) + " "
+		if !own {
+			n.Body += b.RaiseNotExpected(who) + " "
+		}
+		n.Body += b.Why()
 	case tenant.BillingChangeVoiceIntoLimit:
 		limit := tenant.SpendLimitCents(t)
 		if limit <= 0 {
 			limit = meter.SpendLimitStepCents
 		}
 		n.Subject = b.VoiceSubject()
-		n.Body = b.Voice(who, eur(limit), c.Via) + " " + b.VoiceNotExpected() + " " + b.Why()
-		if m.appURL != "" {
-			n.URL, n.LinkLabel = m.appURL+"/dashboard/settings", b.PlanUsage()
-		}
+		// No button: Plan & usage on kiff.dev has no voice switch yet, so the way back is the app's, where it was
+		// turned on.
+		n.Body = b.Voice(who, eur(limit), via) + " " + b.VoiceNotExpected() + " " + b.Why()
 	}
 	return n
+}
+
+// isolatedText is a person's own text for a sentence: without direction marks or controls, its spaces as one, between
+// FSI and PDI; empty when nothing is left.
+func isolatedText(s string) string {
+	s = strings.Join(strings.Fields(visible(s)), " ")
+	if s == "" {
+		return ""
+	}
+	return "\u2068" + s + "\u2069"
 }

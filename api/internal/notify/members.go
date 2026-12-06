@@ -35,8 +35,6 @@ type AccountNotice struct {
 	Subject string
 	Body    string
 	URL     string
-	// LinkLabel is the link's button, in Lang; empty, the People page's.
-	LinkLabel string
 	// Lang is the language Subject and Body are in, for the link's words;
 	// English when empty.
 	Lang words.Lang
@@ -90,11 +88,7 @@ func (r *ResendNotifier) AccountNotice(ctx context.Context, to string, n Account
 	text, m := n.Body, mail{Lang: n.Lang, Lead: n.Body}
 	if n.URL != "" {
 		text += " " + n.URL
-		label := n.LinkLabel
-		if strings.TrimSpace(label) == "" {
-			label = words.Of(n.Lang).PeopleLink
-		}
-		m.Buttons = []mailButton{{Label: label, URL: n.URL}}
+		m.Buttons = []mailButton{{Label: words.Of(n.Lang).PeopleLink, URL: n.URL}}
 	}
 	return r.sendMail(ctx, to, n.Subject, text, "", m)
 }

@@ -76,8 +76,5 @@ func (b BillingChange) Voice(who, limit, via string) string {
 // may (each manages billing).
 func (b BillingChange) VoiceNotExpected() string { return b.lines["BillingVoiceNotExpected"] }
 
-// PlanUsage is the name of the page the voice email links to, as its button.
-func (b BillingChange) PlanUsage() string { return b.lines["BillingPlanUsage"] }
-
 // Why is why the reader gets it: they manage billing on the account.
 func (b BillingChange) Why() string { return b.lines["BillingWhy"] }

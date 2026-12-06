@@ -64,7 +64,7 @@ var billingBook = emailBook{"alice": "alice@example.test", "bob": "bob@example.t
 func newChangeMail(t *testing.T) (*BillingChangeMail, *changeMailSeen, chan struct{}) {
 	t.Helper()
 	seen := &changeMailSeen{sent: map[string][]notify.AccountNotice{}}
-	m := NewBillingChangeMail(billingPeople, billingBook, seen, "https://app.kiff.dev/", slog.Default())
+	m := NewBillingChangeMail(billingPeople, billingBook, seen, slog.Default())
 	done := make(chan struct{}, 8)
 	m.after = func() { done <- struct{}{} }
 	return m, seen, done
@@ -101,15 +101,16 @@ func TestARaiseIsEmailedToEveryoneWhoManagesBilling(t *testing.T) {
 	}
 	en, fr := words.Of(words.EN), words.Of(words.FR)
 	a := sent["alice@example.test"][0]
-	want := "alice@example.test raised the monthly spend limit from " + cardwords.Money(step, "EUR", 2, en) + " to " +
-		cardwords.Money(2*step, "EUR", 2, en) + ", from Alice's Pixel. If you didn't expect this, ask alice@example.test about it. " +
-		"You get this because you manage billing on this account."
-	if a.Lang != words.EN || a.Subject != "The tafs spend limit was raised" || a.Body != want || a.URL != "" || a.LinkLabel != "" {
+	// Alice raised it: her own copy doesn't tell her to ask herself. The address and the device are isolated.
+	want := iso("alice@example.test") + " raised the monthly spend limit from " + cardwords.Money(step, "EUR", 2, en) + " to " +
+		cardwords.Money(2*step, "EUR", 2, en) + ", from " + iso("Alice's Pixel") + ". You get this because you manage billing on this account."
+	if a.Lang != words.EN || a.Subject != "The tafs spend limit was raised" || a.Body != want || a.URL != "" {
 		t.Fatalf("alice's: %+v\nwant %q", a, want)
 	}
 	b := sent["bob@example.test"][0]
-	wantFR := "alice@example.test a relevé le plafond de dépenses mensuel de " + cardwords.Money(step, "EUR", 2, fr) + " à " +
-		cardwords.Money(2*step, "EUR", 2, fr) + ", depuis Alice's Pixel."
+	wantFR := iso("alice@example.test") + " a relevé le plafond de dépenses mensuel de " + cardwords.Money(step, "EUR", 2, fr) + " à " +
+		cardwords.Money(2*step, "EUR", 2, fr) + ", depuis " + iso("Alice's Pixel") + ". Si vous ne vous y attendiez pas, demandez à " +
+		iso("alice@example.test") + " ce qu'il en est."
 	if b.Lang != words.FR || b.Subject != "Le plafond de dépenses de tafs a été relevé" || !strings.HasPrefix(b.Body, wantFR) {
 		t.Fatalf("bob's: %+v\nwant %q…", b, wantFR)
 	}
@@ -118,14 +119,14 @@ func TestARaiseIsEmailedToEveryoneWhoManagesBilling(t *testing.T) {
 		t.Fatalf("a raise from the web: %d %s", rr.Code, rr.Body.String())
 	}
 	waitMail(t, done)
-	if got := seen.all()["alice@example.test"]; len(got) != 2 || !strings.HasPrefix(got[1].Body, "alice@example.test raised") ||
+	if got := seen.all()["alice@example.test"]; len(got) != 2 || !strings.HasPrefix(got[1].Body, iso("alice@example.test")+" raised") ||
 		!strings.Contains(got[1].Body, ", from the web.") {
 		t.Fatalf("the web raise: %+v", got)
 	}
 }
 
-// Voice let into the limit is emailed, with the limit it may use and a link to Plan & usage, where every reader can
-// turn it back off. Turning it off, or on when it's on, sends nothing.
+// Voice let into the limit is emailed, with the limit it may use and that it can be turned off in the app's Plan & usage
+// (kiff.dev has no voice switch yet, so there's no button). Turning it off, or on when it's on, sends nothing.
 func TestVoiceLetIntoTheLimitIsEmailed(t *testing.T) {
 	r := newUsageRig(t, map[string]any{tenant.MetadataKeyPlan: "team", tenant.MetadataKeySpendLimitCents: float64(15000)})
 	m, seen, done := newChangeMail(t)
@@ -143,11 +144,10 @@ func TestVoiceLetIntoTheLimitIsEmailed(t *testing.T) {
 		t.Fatalf("who got it: %+v", sent)
 	}
 	a := sent["alice@example.test"][0]
-	want := "alice@example.test let voice calls use the monthly spend limit of " + cardwords.Money(15000, "EUR", 2, words.Of(words.EN)) +
-		" once the credits run out, from the web. If you didn't expect this, you can change it back in Plan & usage. " +
+	want := iso("alice@example.test") + " let voice calls use the monthly spend limit of " + cardwords.Money(15000, "EUR", 2, words.Of(words.EN)) +
+		" once the credits run out, from the web. If you didn't expect this, you can turn it off in tafs, in Plan & usage. " +
 		"You get this because you manage billing on this account."
-	if a.Subject != "Voice calls can now use the tafs spend limit" || a.Body != want ||
-		a.URL != "https://app.kiff.dev/dashboard/settings" || a.LinkLabel != "Plan & usage" {
+	if a.Subject != "Voice calls can now use the tafs spend limit" || a.Body != want || a.URL != "" {
 		t.Fatalf("alice's: %+v\nwant %q", a, want)
 	}
 	for _, step := range []struct{ method, body string }{
@@ -187,9 +187,34 @@ func TestWhichBillingChangesAreEmailed(t *testing.T) {
 		}
 	}
 	// Without someone to send it, nothing is made and nothing is sent.
-	if NewBillingChangeMail(nil, billingBook, &changeMailSeen{}, "", nil) != nil {
+	if NewBillingChangeMail(nil, billingBook, &changeMailSeen{}, nil) != nil {
 		t.Fatal("a mailer without members")
 	}
 	var none *BillingChangeMail
 	none.tell(tenant.Tenant{}, tenant.BillingChange{Kind: tenant.BillingChangeVoiceIntoLimit, From: 0, To: 1})
+}
+
+func iso(s string) string { return "\u2068" + s + "\u2069" }
+
+// A device's name and an address are the people's own text: direction marks and controls are taken out, so a name
+// ending in U+202E can't reverse the amounts after it, and each goes in isolated, so in Arabic a Latin name keeps its
+// own direction and the full stop stays after it.
+func TestABillingChangeEmailIsolatesWhatPeopleNamed(t *testing.T) {
+	m, _, _ := newChangeMail(t)
+	acme := tenant.Tenant{ID: "t1", Metadata: map[string]any{}}
+	raise := tenant.BillingChange{Kind: tenant.BillingChangeSpendLimit, By: "alice", Via: "Pixel 8 (work)\u202e\n\u2066", From: 5000, To: 10000}
+	n := m.notice(acme, raise, "bob@example.test\u200f", words.EN, false)
+	if strings.ContainsAny(n.Body, "\u202e\u2066\u200f\n") || !strings.Contains(n.Body, ", from "+iso("Pixel 8 (work)")+".") ||
+		!strings.HasPrefix(n.Body, iso("bob@example.test")+" raised") || !strings.Contains(n.Body, "ask "+iso("bob@example.test")+" about it.") {
+		t.Fatalf("%q", n.Body)
+	}
+	ar := m.notice(acme, raise, "bob@example.test", words.Lang("ar"), false)
+	if ar.Lang != words.Lang("ar") || !strings.Contains(ar.Body, "، من "+iso("Pixel 8 (work)")+".") {
+		t.Fatalf("ar: %+v", ar)
+	}
+	// Nothing left of a name is no name: the web line, and "a member" for no address.
+	web := m.notice(acme, tenant.BillingChange{Kind: tenant.BillingChangeSpendLimit, Via: " \u202e ", From: 5000, To: 10000}, "\u200e", words.EN, false)
+	if !strings.HasPrefix(web.Body, "A member raised") || !strings.Contains(web.Body, ", from the web.") {
+		t.Fatalf("%q", web.Body)
+	}
 }
