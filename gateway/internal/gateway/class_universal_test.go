@@ -240,7 +240,9 @@ func TestAToolUnderItsConnectorsAliasIsClassedByTheSlugTheAliasHashes(t *testing
 		by   string
 	}{
 		{"its slug, its app", Tool{Name: "OUTLOOK_QUERY_EMAILS", UpstreamTool: "OUTLOOK_QUERY_EMAILS", VendorTool: query, App: "outlook", ReadOnly: true, Universal: true}, ClassRead, ""},
-		{"its slug, an app named otherwise", Tool{Name: "OUTLOOK_QUERY_EMAILS", UpstreamTool: "OUTLOOK_QUERY_EMAILS", VendorTool: query, App: "microsoft-outlook", ReadOnly: true, Universal: true}, ClassRead, ""},
+		{"its slug, no app named", Tool{Name: "OUTLOOK_QUERY_EMAILS", UpstreamTool: "OUTLOOK_QUERY_EMAILS", VendorTool: query, ReadOnly: true, Universal: true}, ClassRead, ""},
+		{"its slug, an app named otherwise", Tool{Name: "OUTLOOK_QUERY_EMAILS", UpstreamTool: "OUTLOOK_QUERY_EMAILS", VendorTool: query, App: "microsoft-outlook", ReadOnly: true, Universal: true}, ClassIrreversible, ClassByUnknown},
+		{"another app's slug on this app", Tool{Name: "GMAIL_FETCH_EMAILS", UpstreamTool: "GMAIL_FETCH_EMAILS", VendorTool: alias("gmail", "GMAIL_FETCH_EMAILS"), App: "outlook", ReadOnly: true, Universal: true}, ClassIrreversible, ClassByUnknown},
 		{"its slug in lower case", Tool{Name: "outlook_get_message", UpstreamTool: "outlook_get_message", VendorTool: alias("outlook", "OUTLOOK_GET_MESSAGE"), App: "outlook", ReadOnly: true, Universal: true}, ClassRead, ""},
 		{"a second registration's suffix", Tool{Name: "OUTLOOK_QUERY_EMAILS_5vjs", UpstreamTool: "OUTLOOK_QUERY_EMAILS_5vjs", VendorTool: query, App: "outlook", ReadOnly: true, Universal: true}, ClassRead, ""},
 		{"a suffix on a send's alias", Tool{Name: "OUTLOOK_SEND_EMAIL_5vjs", UpstreamTool: "OUTLOOK_SEND_EMAIL_5vjs", VendorTool: send, App: "outlook", Universal: true}, ClassIrreversible, "verb"},

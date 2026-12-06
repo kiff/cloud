@@ -489,8 +489,9 @@ var aliasedLogged sync.Map
 // the tool's name is that exact slug: the name, hashed with the toolkit as
 // the alias was, gives back the alias. Nobody can pick a name that hashes to
 // another tool's alias, so a name only ever stands for the tool the alias
-// does. The toolkit is the connection's app, or the slug's first word, as a
-// provider's slugs start with their toolkit (OUTLOOK_QUERY_EMAILS). "" when
+// does. The toolkit is the connection's app, or, for a connection that names
+// none, the slug's first word, as a provider's slugs start with their
+// toolkit (OUTLOOK_QUERY_EMAILS). "" when
 // the vendor tool isn't an alias or no name hashes to it: the alias is then
 // classed as it is, unknown and closed. Only a hash that matches counts, so
 // every form of the name tried is only a guess the hash then proves.
@@ -512,22 +513,23 @@ func (t Tool) aliasedSlug() string {
 			if slug == "" {
 				continue
 			}
-			kits := []string{strings.ToLower(t.App)}
-			if first, _, ok := strings.Cut(slug, "_"); ok {
-				kits = append(kits, strings.ToLower(first))
+			// The toolkit is the connection's app; the slug's first word only for
+			// a connection that names no app, so the app's own table is the one
+			// read for whatever the alias proves.
+			kit := strings.ToLower(t.App)
+			if first, _, ok := strings.Cut(slug, "_"); ok && kit == "" {
+				kit = strings.ToLower(first)
 			}
-			for _, kit := range kits {
-				if kit == "" {
-					continue
+			if kit == "" {
+				continue
+			}
+			sum := sha256.Sum256([]byte(kit + "\n" + slug))
+			if "connector_"+hex.EncodeToString(sum[:16]) == t.VendorTool {
+				if _, seen := aliasedLogged.LoadOrStore(t.App+"\x00"+slug, true); !seen {
+					slog.Info("gateway: a tool under its connector's alias is classed by its provider's name",
+						slog.String("app", t.App), slog.String("tool", slug))
 				}
-				sum := sha256.Sum256([]byte(kit + "\n" + slug))
-				if "connector_"+hex.EncodeToString(sum[:16]) == t.VendorTool {
-					if _, seen := aliasedLogged.LoadOrStore(t.App+"\x00"+slug, true); !seen {
-						slog.Info("gateway: a tool under its connector's alias is classed by its provider's name",
-							slog.String("app", t.App), slog.String("tool", slug))
-					}
-					return slug
-				}
+				return slug
 			}
 		}
 	}

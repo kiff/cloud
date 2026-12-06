@@ -17,7 +17,7 @@ the rest.
 **The name classed** is the tool's own name at its vendor (`vendor_tool`). A managed app's tool registered before its
 connector sent the provider's slug carries the connector's alias there (`connector_` and 32 hex characters, the first 16
 bytes of SHA-256 over the toolkit, a newline and the slug): it is classed by its name only when that name, hashed the same
-way with the connection's app or the name's first word as the toolkit, gives back that exact alias. Any other name leaves
+way with the connection's app as the toolkit (the name's first word only when the connection names no app), gives back that exact alias. Any other name leaves
 the alias, unknown and closed. Nothing stored changes.
 
 1. **The vendor's MCP annotations**, as planque relays them:
