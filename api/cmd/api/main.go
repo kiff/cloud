@@ -2457,6 +2457,8 @@ func newRouter(deps routerDeps) http.Handler {
 		if deps.agentStore != nil {
 			credits.WithAgentNames(deps.agentStore)
 		}
+		// A change to the voice setting records the period's spend past the credits, as a raise does.
+		meterUsage.WithBalance(credits.BalanceNow)
 		credits.Register(authed)
 		// A voice call's hold, made with its session from these credits, and
 		// its open, check and settle, whose credential is the hold's key.

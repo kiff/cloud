@@ -890,6 +890,8 @@ var DefaultRules = map[string]membership.Capability{
 	"PUT /v1/me/usage/limit":    membership.CapBilling,
 	"PUT /v1/me/usage/voice":    membership.CapBilling,
 	"DELETE /v1/me/usage/voice": membership.CapBilling,
+	// Who raised the spend limit or turned voice past the credits, and on which device.
+	"GET /v1/me/billing/changes": membership.CapBilling,
 	// The period's credits by day, taf and Coach: an export is billing's.
 	"GET /v1/me/usage/credits/days": membership.CapBilling,
 	"POST /v1/me/billing/checkout":  membership.CapBilling,

@@ -242,6 +242,18 @@ A call reads the setting when it starts, so a change applies from the next
 call. `GET /v1/me/usage` answers `voice_into_limit {"on", "at"}` on
 Company, and `by`, who changed it, to people who manage billing. Any other plan answers `409 no_spend_limit`.
 
+**Who let the account spend more.** Each raise of the spend limit (`PUT
+/v1/me/usage/limit`) and each turn of this setting is recorded with it, in
+one step: a change is never stored without its record. `GET
+/v1/me/billing/changes` lists the last 50, newest first, to people who
+manage billing. Each has `id`, `kind` (`spend_limit` or
+`voice_into_limit`), `at`, `by` (the person's id; the app names them from
+the account's members), `via` (the name of the device it came from, absent
+from the web), `from_cents` and `to_cents` for the limit (a limit never set
+reads as the €50 it stands for) or `from_on` and `to_on` for the setting,
+`period_start`, and `beyond_cents`: what that period had already spent past
+the included credits. The records go when the account is deleted.
+
 Only the hold's key reaches its routes, as `Authorization: Bearer <key>`.
 The path's id must be that key's hold. A session of any kind answers `401
 voice_hold_key_required`, and another hold's id or key answers `404

@@ -68,10 +68,12 @@ var PeopleCountedSince = time.Date(2026, 10, 27, 14, 37, 0, 0, time.UTC)
 type MeterUsageHandler struct {
 	tenants tenant.Store
 	// voice, the period's included voice seconds used; nil: not listed.
-	voice  VoiceIncludedRead
-	meter  MeterReader
-	titles GatewayToolTitles // optional; each counted task's tool title, as the Record shows it
-	names  UsageAgentNames   // optional; each agent's name, from its record
+	voice VoiceIncludedRead
+	// balance, the account's balance for a billing change's record (WithBalance).
+	balance BalanceNow
+	meter   MeterReader
+	titles  GatewayToolTitles // optional; each counted task's tool title, as the Record shows it
+	names   UsageAgentNames   // optional; each agent's name, from its record
 	// packs, the pack tasks; catalog, the pack table. Nil: no packs.
 	packs   packs.Ledger
 	catalog packs.Catalog
@@ -600,6 +602,13 @@ type VoiceIncludedRead interface {
 }
 
 // WithVoice adds the voice seconds the plan still includes to the usage.
+// WithBalance reads the account's balance for the record of a change to what it may spend (the credits
+// handler's BalanceNow); without it, a change records its period's start and nothing spent.
+func (h *MeterUsageHandler) WithBalance(b BalanceNow) *MeterUsageHandler {
+	h.balance = b
+	return h
+}
+
 func (h *MeterUsageHandler) WithVoice(v VoiceIncludedRead) *MeterUsageHandler {
 	h.voice = v
 	return h
@@ -1047,6 +1056,14 @@ func (h *MeterUsageHandler) voiceIntoLimitOff(w http.ResponseWriter, r *http.Req
 	h.setVoiceIntoLimit(w, r, false)
 }
 
+// onOff is a setting as a billing change records it: 1 on, 0 off.
+func onOff(on bool) int64 {
+	if on {
+		return 1
+	}
+	return 0
+}
+
 func (h *MeterUsageHandler) setVoiceIntoLimit(w http.ResponseWriter, r *http.Request, on bool) {
 	id, t, ok := h.account(w, r)
 	if !ok {
@@ -1062,7 +1079,15 @@ func (h *MeterUsageHandler) setVoiceIntoLimit(w http.ResponseWriter, r *http.Req
 	}
 	was := tenant.VoiceIntoLimitOf(t).On
 	now := h.now().UTC()
-	if err := h.tenants.SetMetadata(r.Context(), t.ID, tenant.MetadataKeyVoiceIntoLimit, tenant.VoiceIntoLimitValue(on, id.Subject, now)); err != nil {
+	// The change's record, written with it: who turned it, on which device, in which period, and what that period
+	// had spent past the included credits.
+	rec, err := billingChange(r.Context(), h.balance, id, t, tenant.BillingChangeVoiceIntoLimit, onOff(was), onOff(on), now)
+	if err != nil {
+		h.logger.ErrorContext(r.Context(), "usage: voice into limit's balance read failed", slog.String("tenant", t.ID), slog.String("err", err.Error()))
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "could not record it"})
+		return
+	}
+	if err := h.tenants.SetMetadataRecorded(r.Context(), t.ID, tenant.MetadataKeyVoiceIntoLimit, tenant.VoiceIntoLimitValue(on, id.Subject, now), rec); err != nil {
 		h.logger.ErrorContext(r.Context(), "usage: set voice into limit failed", slog.String("tenant", t.ID), slog.String("err", err.Error()))
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "could not record it"})
 		return
