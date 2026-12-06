@@ -563,8 +563,8 @@ type usageResponse struct {
 	VoiceIncludedLeft *int64     `json:"voice_included_left,omitempty"`
 	VoicePeriodEnds   *time.Time `json:"voice_period_ends,omitempty"`
 	// VoiceIntoLimit is Company's setting that lets voice calls go past the
-	// pooled credits, up to the spend limit, and who last changed it, when.
-	// Absent on any other plan.
+	// pooled credits, up to the spend limit, and when it last changed (who,
+	// for someone who manages billing). Absent on any other plan.
 	VoiceIntoLimit *voiceIntoLimitView `json:"voice_into_limit,omitempty"`
 }
 
@@ -575,12 +575,17 @@ type voiceIntoLimitView struct {
 	At *time.Time `json:"at,omitempty"`
 }
 
-func viewOfVoiceIntoLimit(t tenant.Tenant) *voiceIntoLimitView {
+// viewOfVoiceIntoLimit is the setting as id reads it: who changed it only
+// for someone who manages billing, as they may change it too.
+func viewOfVoiceIntoLimit(id auth.Identity, t tenant.Tenant) *voiceIntoLimitView {
 	if kind, _ := meter.KindOf(t); kind != meter.BalanceCompany {
 		return nil
 	}
 	s := tenant.VoiceIntoLimitOf(t)
-	v := &voiceIntoLimitView{On: s.On, By: s.By}
+	v := &voiceIntoLimitView{On: s.On}
+	if mayAddTasks(id) {
+		v.By = s.By
+	}
 	if !s.At.IsZero() {
 		at := s.At.UTC()
 		v.At = &at
@@ -687,7 +692,7 @@ func (h *MeterUsageHandler) usage(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	resp.VoiceIntoLimit = viewOfVoiceIntoLimit(t)
+	resp.VoiceIntoLimit = viewOfVoiceIntoLimit(id, t)
 	h.addPlans(r.Context(), r.Header.Get("Accept-Language"), t, h.now(), &resp)
 	inertTasks(&resp)
 	writeJSON(w, http.StatusOK, resp)

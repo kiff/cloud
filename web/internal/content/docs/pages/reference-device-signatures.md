@@ -239,8 +239,8 @@ credits, up to the spend limit. It's for people who manage billing, and
 it's signed (section 4). `DELETE /v1/me/usage/voice` stops them at the
 credits again, which is the default. It needs billing, but no signature.
 A call reads the setting when it starts, so a change applies from the next
-call. `GET /v1/me/usage` answers `voice_into_limit {"on", "by", "at"}` on
-Company. Any other plan answers `409 no_spend_limit`.
+call. `GET /v1/me/usage` answers `voice_into_limit {"on", "at"}` on
+Company, and `by`, who changed it, to people who manage billing. Any other plan answers `409 no_spend_limit`.
 
 Only the hold's key reaches its routes, as `Authorization: Bearer <key>`.
 The path's id must be that key's hold. A session of any kind answers `401

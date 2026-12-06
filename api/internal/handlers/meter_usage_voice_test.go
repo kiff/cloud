@@ -89,6 +89,12 @@ func TestCompanyVoiceIntoTheSpendLimit(t *testing.T) {
 	if got := voice(); got["on"] != false || got["at"] != "2026-10-22T13:00:00Z" {
 		t.Fatalf("after off: %v", got)
 	}
+	// Someone who reads the usage but doesn't manage billing sees whether
+	// it's on and since when, not who changed it.
+	editor := auth.Identity{Subject: "luis", Tenant: r.id, MemberRole: membership.RoleEditor, Roles: membership.IdentityRoles(membership.RoleEditor)}
+	if rr := serve(r.mux, editor, http.MethodGet, "/v1/me/usage", "", nil); rr.Code != http.StatusOK || strings.Contains(rr.Body.String(), `"by"`) || !strings.Contains(rr.Body.String(), `"voice_into_limit":{"on":false,"at":`) {
+		t.Fatalf("an editor's read: %d %s", rr.Code, rr.Body.String())
+	}
 }
 
 // Only {"into_limit": true} turns it on; only billing changes it, never an
