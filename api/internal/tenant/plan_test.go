@@ -290,3 +290,25 @@ func TestTrialStatusAndRuns(t *testing.T) {
 		})
 	}
 }
+
+// The voice setting reads as on only from an object whose "on" is true:
+// absent, a bare true, a string or a broken value read as off.
+func TestTheVoiceIntoLimitSettingIsOffOnDoubt(t *testing.T) {
+	at := time.Date(2026, 12, 6, 13, 0, 0, 0, time.UTC)
+	for name, v := range map[string]any{
+		"absent": nil, "a bare true": true, "a string": "true", "on as a string": map[string]any{"on": "true"},
+		"on as a number": map[string]any{"on": 1.0}, "no on": map[string]any{"by": "alice"}, "off": tenant.VoiceIntoLimitValue(false, "alice", at),
+	} {
+		tn := tenant.Tenant{Metadata: map[string]any{}}
+		if v != nil {
+			tn.Metadata[tenant.MetadataKeyVoiceIntoLimit] = v
+		}
+		if tenant.VoiceIntoLimitOf(tn).On {
+			t.Errorf("%s reads as on", name)
+		}
+	}
+	got := tenant.VoiceIntoLimitOf(tenant.Tenant{Metadata: map[string]any{tenant.MetadataKeyVoiceIntoLimit: tenant.VoiceIntoLimitValue(true, "alice", at)}})
+	if got != (tenant.VoiceIntoLimit{On: true, By: "alice", At: at}) {
+		t.Errorf("on: %+v", got)
+	}
+}

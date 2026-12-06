@@ -13,6 +13,7 @@ import (
 	"github.com/oklog/ulid/v2"
 
 	"github.com/kiff/cloud/api/internal/meter"
+	"github.com/kiff/cloud/api/internal/tenant"
 )
 
 // A voice call's hold (meter.VoiceHold), made with its voice session:
@@ -67,15 +68,22 @@ type VoiceHoldGrant struct {
 }
 
 // errVoiceRefused carries a refused hold's cap out of the session's
-// transaction, which it rolls back.
-type errVoiceRefused struct{ cap meter.VoiceCap }
+// transaction, which it rolls back; limit says a Company call with voice
+// into the spend limit on found the limit reached, not only the credits
+// used.
+type errVoiceRefused struct {
+	cap   meter.VoiceCap
+	limit bool
+}
 
 func (e errVoiceRefused) Error() string { return "voice hold refused: " + e.cap.Why }
 
 // Hold makes the call's hold in tx, the voice session's own: under the
 // account's voice lock, from its balance (open holds' credits counted) and
 // the period's included seconds (open holds' counted), the included seconds
-// first and credits for the rest. A refusal is an errVoiceRefused, and
+// first and credits for the rest: on Company, past the pooled credits up to
+// the spend limit only while the account's voice_into_limit is on, read
+// once here. A refusal is an errVoiceRefused, and
 // rolls the session back with it.
 func (v *VoiceMeter) Hold(ctx context.Context, tx pgx.Tx, ask VoiceHoldAsk, now time.Time) (VoiceHoldGrant, error) {
 	if err := v.holds.LockVoice(ctx, tx, ask.Tenant); err != nil {
@@ -93,9 +101,10 @@ func (v *VoiceMeter) Hold(ctx context.Context, tx pgx.Tx, ask VoiceHoldAsk, now 
 	if err != nil {
 		return VoiceHoldGrant{}, err
 	}
-	c := meter.CapVoice(meter.VoiceCapIn{Kind: b.Kind, Tier: b.Tier, Want: ask.Want, IncludedUsed: used, CreditsLeft: b.Left})
+	intoLimit := tenant.VoiceIntoLimitOf(t).On
+	c := meter.CapVoice(meter.VoiceCapIn{Kind: b.Kind, Tier: b.Tier, Want: ask.Want, IncludedUsed: used, CreditsLeft: meter.VoiceCreditsLeft(b, intoLimit)})
 	if c.Why != "" {
-		return VoiceHoldGrant{Cap: c}, errVoiceRefused{c}
+		return VoiceHoldGrant{Cap: c}, errVoiceRefused{cap: c, limit: intoLimit && b.Kind == meter.BalanceCompany}
 	}
 	key, hash, err := meter.NewVoiceKey()
 	if err != nil {

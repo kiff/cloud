@@ -211,7 +211,10 @@ request may carry `max_seconds`, the longest the service lets the call last
 (the day's minutes left); the hold caps it at 10 minutes and at what the
 account has left. It takes the plan's included voice seconds for the period
 first: 600 on Solo, 1,800 on Solo Plus and 7,200 on Solo Max, none on
-Company. Credits cover the rest, at 20 a minute. The answer's `hold`
+Company. Credits cover the rest, at 20 a minute. On Company, a call uses
+the pooled credits and stops where they end, unless the account's billing
+admin has let calls go past them (below). Then it can go on up to the
+monthly spend limit, never past it. The answer's `hold`
 carries:
 
 - `id`, and `key`, given only here. Keep `key` with the call and never show
@@ -227,7 +230,17 @@ carries:
 
 A call that couldn't last a minute (or `max_seconds`, when that's less)
 answers `402 voice_credits`, or `402 no_plan`, and makes neither a hold nor
-a session.
+a session. A Company account whose calls go past the credits answers `402
+company_limit` once the spend limit is reached.
+
+**Company: calls past the credits.** `PUT /v1/me/usage/voice
+{"into_limit": true}` lets a Company account's calls go past the pooled
+credits, up to the spend limit. It's for people who manage billing, and
+it's signed (section 4). `DELETE /v1/me/usage/voice` stops them at the
+credits again, which is the default. It needs billing, but no signature.
+A call reads the setting when it starts, so a change applies from the next
+call. `GET /v1/me/usage` answers `voice_into_limit {"on", "by", "at"}` on
+Company. Any other plan answers `409 no_spend_limit`.
 
 Only the hold's key reaches its routes, as `Authorization: Bearer <key>`.
 The path's id must be that key's hold. A session of any kind answers `401

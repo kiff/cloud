@@ -310,3 +310,50 @@ func TestTwoVoiceCallsNeverHoldMoreThanIsLeft(t *testing.T) {
 		t.Fatalf("the two calls hold %v credits of the 100 left: %v / %v", held, outs[0], outs[1])
 	}
 }
+
+// With voice into the spend limit on, two Company calls at once share what's
+// left before the limit and never hold past it; off, the same account's
+// calls stop where the pooled credits ended.
+func TestTwoVoiceCallsIntoTheSpendLimitNeverHoldPastIt(t *testing.T) {
+	team := map[string]any{tenant.MetadataKeyPlan: "team", tenant.MetadataKeySeats: float64(1), tenant.MetadataKeyBillingSource: "stripe"}
+	off := newHoldRig(t, team, 1)
+	off.used(meter.CompanyCreditsPerSeat)
+	if code, out := off.mint(0, 600); code != http.StatusPaymentRequired || out["error"] != meter.WhyVoiceCredits {
+		t.Fatalf("off, the pooled credits used: %d %v", code, out)
+	}
+
+	team[tenant.MetadataKeyVoiceIntoLimit] = tenant.VoiceIntoLimitValue(true, "alice", time.Now())
+	r := newHoldRig(t, team, 2)
+	// 300 credits before the default limit: €50 past the pooled 500.
+	r.used(meter.CompanyCreditsPerSeat + meter.SpendLimitStepCents/meter.CentsPerCredit - 300)
+	var wg sync.WaitGroup
+	codes := make([]int, 2)
+	outs := make([]map[string]any, 2)
+	for i := range 2 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			codes[i], outs[i] = r.mint(i, 600)
+		}()
+	}
+	wg.Wait()
+	var held float64
+	for i := range 2 {
+		if codes[i] != http.StatusCreated {
+			t.Fatalf("call %d: %d %v", i, codes[i], outs[i])
+		}
+		_, _, hold := holdOf(t, outs[i])
+		held += hold["held_credits"].(float64)
+	}
+	if held != 300 {
+		t.Fatalf("the two calls hold %v credits of the 300 before the limit: %v / %v", held, outs[0], outs[1])
+	}
+
+	// On, with runs already past the limit: refused with the limit's own
+	// code, so the app says the limit, not the credits.
+	past := newHoldRig(t, team, 1)
+	past.used(meter.CompanyCreditsPerSeat + meter.SpendLimitStepCents/meter.CentsPerCredit + 40)
+	if code, out := past.mint(0, 600); code != http.StatusPaymentRequired || out["error"] != meter.WhyCompanyLimit {
+		t.Fatalf("on, past the limit: %d %v", code, out)
+	}
+}
