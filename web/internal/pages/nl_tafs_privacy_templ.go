@@ -123,20 +123,20 @@ func TafsPrivacyNL() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "</li><li><strong>Het werk van je tafs:</strong> de runs, chats, rapporten en geheugennotities van elk taf en de bestanden die het aflevert, die we als verwerker bewaren. Iedereen in je account kan de bestanden zien die je tafs afleveren.</li><li><strong>Deuren:</strong> als je een deur opent zodat mensen een taf kunnen schrijven via e-mail, Slack of Telegram, bewaart de tafs-dienst elke afzender die je koppelt, met zijn e-mailadres, Slack-lid-ID of Telegram-gebruikers-ID (een telefoonnummer bij een WhatsApp-deur) en de naam die je hem geeft, tot je de deur of het taf verwijdert. Een bericht van iemand die je niet hebt gekoppeld wacht op je als klop, met wie het schreef en wat erin staat, tot 30 dagen na de laatste. Het bericht van een gekoppelde afzender gaat in de chat van het taf en wordt bewaard zoals de rest van de chat. Slack en Telegram bezorgen de berichten onder hun eigen voorwaarden. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "</li><li><strong>Het werk van je tafs:</strong> de runs, chats, rapporten en geheugennotities van elk taf en de bestanden die het aflevert, die we als verwerker bewaren. Iedereen in je account kan de bestanden zien die je tafs afleveren.</li><li><strong>Deuren:</strong> als je een deur opent zodat mensen een taf kunnen schrijven via e-mail, Slack of Telegram, bewaart de tafs-dienst elke afzender die je koppelt, met zijn e-mailadres, Slack-lid-ID of Telegram-gebruikers-ID (een telefoonnummer bij een WhatsApp-deur) en de naam die je hem geeft, tot je de deur of het taf verwijdert. Een bericht van iemand die je niet hebt gekoppeld wacht op je als klop, met wie het schreef en wat erin staat, tot 30 dagen na de laatste. Het bericht van een gekoppelde afzender gaat in de chat van het taf en wordt bewaard zoals de rest van de chat. Slack en Telegram bezorgen de berichten onder hun eigen voorwaarden. Bij een deur met een KIFF-adres bewaart de tafs-dienst versleuteld: het voorstel van het taf voor elk bericht met de reden in één regel, elk antwoord dat het als concept schreef, wat je koos, en elk antwoord dat via de deur is verstuurd zoals het verstuurd is (aan wie, het onderwerp en de tekst), 30 dagen na het laatste bericht van het gesprek. Een concept dat je weggooit, wordt met de rest verwijderd en nooit apart bewaard. Een klop bewaart ook de namen van de bijlagen, nooit de bestanden. In je eigen Gmail- of Outlook-mailbox blijven antwoorden en concepten in de mappen voor verzonden berichten en concepten van die mailbox: de tafs-dienst bewaart versleuteld alleen de verwijzing en de status van elke mail, het voorstel van het taf met de reden en wat je koos, 30 dagen na het laatste bericht van het gesprek, en de app leest de mails uit je mailbox als je het gesprek opent. Een concept dat je in de app weggooit, blijft in je concepten tot je het daar verwijdert. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var8 string
 			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(doorMailWords("nl"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 50, Col: 690}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 50, Col: 1669}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "</li><li><strong>Aankopen:</strong> Solo en creditpakketten worden verkocht door Apple via de App Store, of door Google via de facturering van Google Play. Zij vertellen ons wat er is gekocht, voor welk KIFF-account (een willekeurige id), wanneer, en hun transactie- of orderreferenties. Ze geven ons niet je Apple ID of Google-account, naam, e-mailadres of kaart.</li></ul><p>De app heeft geen trackers voor analyse of advertenties.</p></section><section id=\"ai\"><h2>5. De AI in tafs</h2><p>tafs gebruikt de AI Claude van Anthropic voor Coach en je tafs. Anthropic, of een van de cloudaanbieders op onze pagina met subverwerkers, draait die voor ons. Die pagina zegt welke, en waar. De app vraagt het je voordat er iets naartoe gaat.</p><ul><li>Wat ernaartoe gaat: wat je aan Coach en je tafs schrijft, de bestanden die je bijvoegt, wat je gekoppelde apps een taf teruggeven terwijl het werkt, en wat er op je scherm staat terwijl Coach je in de app helpt.</li><li>Uit Chrome: de voorste pagina, als je Coach schrijft in het zijpaneel van de extensie, zodra je Coach daar pagina's laat lezen. Ook als je daar een taf schrijft, op een van zijn eigen sites.</li><li>Wat nooit wordt verzonden: de wachtwoorden en sleutels die je gekoppelde apps gebruiken, of je vingerafdruk.</li><li>Het bedrijf dat hem draait, gebruikt het om te antwoorden en verwijdert het binnen 30 dagen, tenzij het wordt gemarkeerd als in strijd met zijn gebruiksregels of de wet vereist dat het bewaard blijft.</li><li>Er wordt niets verzonden voordat je het toestaat. Je kunt het intrekken bij Account.</li></ul><p>Als je je toestemming intrekt, antwoorden Coach en je tafs je niet meer, en wordt een taf waarvan de runs op jouw toestemming rusten, gepauzeerd. tafs bewaart van elke toestemming die je geeft of intrekt een registratie, met wanneer en welke versie van de tekst, 10 jaar vanaf de laatste wijziging, om te laten zien waarmee je hebt ingestemd; als je je account verwijdert, wordt die eerder gewist. Het <a href=\"/nl/privacy#ai-in-tafs\">privacybeleid van KIFF</a> geeft de details.</p></section>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "</li><li><strong>Aankopen:</strong> Solo en creditpakketten worden verkocht door Apple via de App Store, of door Google via de facturering van Google Play. Zij vertellen ons wat er is gekocht, voor welk KIFF-account (een willekeurige id), wanneer, en hun transactie- of orderreferenties. Ze geven ons niet je Apple ID of Google-account, naam, e-mailadres of kaart.</li></ul><p>De app heeft geen trackers voor analyse of advertenties.</p></section><section id=\"ai\"><h2>5. De AI in tafs</h2><p>tafs gebruikt de AI Claude van Anthropic voor Coach en je tafs. Anthropic, of een van de cloudaanbieders op onze pagina met subverwerkers, draait die voor ons. Die pagina zegt welke, en waar. De app vraagt het je voordat er iets naartoe gaat.</p><ul><li>Wat ernaartoe gaat: wat je aan Coach en je tafs schrijft, de bestanden die je bijvoegt, wat je gekoppelde apps een taf teruggeven terwijl het werkt, en wat er op je scherm staat terwijl Coach je in de app helpt.</li><li>Uit Chrome: de voorste pagina, als je Coach schrijft in het zijpaneel van de extensie, zodra je Coach daar pagina's laat lezen. Ook als je daar een taf schrijft, op een van zijn eigen sites.</li><li>Wat nooit wordt verzonden: de wachtwoorden en sleutels die je gekoppelde apps gebruiken, of je vingerafdruk.</li><li>Het bedrijf dat hem draait, gebruikt het om te antwoorden en verwijdert het binnen 30 dagen, tenzij het wordt gemarkeerd als in strijd met zijn gebruiksregels of de wet vereist dat het bewaard blijft.</li><li>Er wordt niets verzonden voordat je het toestaat. Je kunt het intrekken bij Account.</li></ul><p>Als je je toestemming intrekt, antwoorden Coach en je tafs je niet meer, en wordt een taf waarvan de runs op jouw toestemming rusten, gepauzeerd. tafs bewaart van elke toestemming die je geeft of intrekt een registratie, met wanneer en welke versie van de tekst, 10 jaar vanaf de laatste wijziging, om te laten zien waarmee je hebt ingestemd; als je je account verwijdert, wordt die eerder gewist. Het <a href=\"/nl/privacy#ai-in-tafs\">privacybeleid van KIFF</a> geeft de details.</p><p>Een antwoord dat een taf zelf verstuurt, waar zijn Card dat toestaat, eindigt met een regel die zegt dat een AI-assistent het namens jou heeft verstuurd. Een antwoord dat je zelf verstuurt, ook een dat het taf als concept schreef, heeft die regel niet.</p></section>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -151,13 +151,13 @@ func TafsPrivacyNL() templ.Component {
 			var templ_7745c5c3_Var9 string
 			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("nl"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 85, Col: 332}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 86, Col: 332}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, " Het logboek van de goedkeuringen ervan: tot het account eindigt.</li><li>Het pushtoken van een apparaat: tot je uitlogt uit de app, het apparaat verwijdert, of Apple of Google meldt dat het token weg is. De publieke sleutel, de naam, het platform en de datums van een apparaat: zolang je het gebruikt; zodra je het uitlogt, wordt het als verwijderd gemarkeerd en bewaard tot het account wordt verwijderd, zodat KIFF een laat antwoord ervan kan weigeren en kan tonen welk apparaat een eerder antwoord heeft ondertekend. De publieke sleutel, de id en de naam van een passkey: zoals die van het apparaat ervan. De sessie van een computer: maximaal 90 dagen, of tot je uitlogt.</li><li>Je account: tot het wordt verwijderd. Servicelogs: 30 dagen. De opslag van tafs en die van planque bewaren versleutelde point-in-time-kopieën gedurende 35 dagen, die alleen worden gebruikt om een opslag na een storing te herstellen.</li></ul><p>Al het andere staat in het <a href=\"/nl/privacy#retention\">onderdeel Bewaartermijnen van KIFF</a>.</p></section><section id=\"lawful-bases\"><h2>9. Rechtsgronden</h2><p>Uitvoering van een overeenkomst, om je account en je tafs te laten werken. Gerechtvaardigde belangen, voor beveiliging, fraudepreventie en het opsporen van misbruik. Toestemming, voor de AI in tafs (<a href=\"#ai\">sectie 5</a>). Wettelijke verplichting, voor de belastingadministratie. Het <a href=\"/nl/privacy#lawful-bases\">privacybeleid van KIFF</a> geeft de details.</p></section><section id=\"rights\"><h2>10. Je rechten</h2><p>Op grond van de AVG kun je vragen om inzage in je gegevens, rectificatie, wissing, beperking of een overdraagbare kopie, bezwaar maken tegen verwerking op grond van gerechtvaardigde belangen, en je toestemming intrekken. Mail naar <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; we antwoorden zonder onnodige vertraging en uiterlijk binnen één maand; voor een ingewikkeld verzoek hebben we soms twee maanden extra nodig, en dat laten we je binnen de eerste maand weten. In de app downloadt Account → Mijn chats exporteren je eigen chats en notities.</p><p>Om je tafs-account te verwijderen, open je de app, ga je naar Account en tik je op <em>Account verwijderen</em>, en bevestig je. Dat kan niet ongedaan worden gemaakt. Het <a href=\"/nl/privacy#delete-account\">privacybeleid van KIFF</a> zegt wat er wordt verwijderd en wanneer, en hoe je het per e-mail vraagt.</p><p>Je kunt een klacht indienen bij de <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Estse Inspectie voor gegevensbescherming (Andmekaitse Inspektsioon)</a>, of bij de toezichthoudende autoriteit waar je woont.</p><p><strong>Jouw land.</strong> In sommige landen vraagt de wet meer dan dit beleid zegt. Wat daar bijkomt, staat in het Engels en in de taal van het land op <a href=\"/privacy/countries\">Jouw land</a>.</p></section><section id=\"more\"><h2>11. Beveiliging, kinderen en wijzigingen</h2><p>Onze beveiligingsmaatregelen staan op <a href=\"/nl/security\">/security</a>. tafs is niet op kinderen gericht, en we verzamelen niet bewust persoonsgegevens van kinderen onder de 16. We wijzigen dit beleid zoals het <a href=\"/nl/privacy#changes\">privacybeleid van KIFF</a> dat voor zichzelf bepaalt.</p></section><section id=\"contact\"><h2>12. Contact</h2><p>Vragen en verzoeken over privacy: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Formele juridische kennisgevingen: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. De eigen voorwaarden van de app staan op <a href=\"/nl/tafs/terms\">/tafs/terms</a>.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, " Het logboek van de goedkeuringen ervan: tot het account eindigt.</li><li>Het pushtoken van een apparaat: tot je uitlogt uit de app, het apparaat verwijdert, of Apple of Google meldt dat het token weg is. De publieke sleutel, de naam, het platform en de datums van een apparaat: zolang je het gebruikt; zodra je het uitlogt, wordt het als verwijderd gemarkeerd en bewaard tot het account wordt verwijderd, zodat KIFF een laat antwoord ervan kan weigeren en kan tonen welk apparaat een eerder antwoord heeft ondertekend. De publieke sleutel, de id en de naam van een passkey: zoals die van het apparaat ervan. De sessie van een computer: maximaal 90 dagen, of tot je uitlogt.</li><li>Je account: tot het wordt verwijderd. Servicelogs: 30 dagen. De opslag van tafs en die van planque bewaren versleutelde point-in-time-kopieën gedurende 35 dagen, die alleen worden gebruikt om een opslag na een storing te herstellen.</li><li>De zaken van een deur: 30 dagen na het laatste bericht van het gesprek. Bij een deur met een KIFF-adres gaat het om de voorstellen van het taf, zijn concepten, je keuzes en de verstuurde antwoorden; bij je eigen Gmail- of Outlook-mailbox om de verwijzing en de status van elke mail, de voorstellen en je keuzes.</li></ul><p>Al het andere staat in het <a href=\"/nl/privacy#retention\">onderdeel Bewaartermijnen van KIFF</a>.</p></section><section id=\"lawful-bases\"><h2>9. Rechtsgronden</h2><p>Uitvoering van een overeenkomst, om je account en je tafs te laten werken. Gerechtvaardigde belangen, voor beveiliging, fraudepreventie en het opsporen van misbruik. Toestemming, voor de AI in tafs (<a href=\"#ai\">sectie 5</a>). Wettelijke verplichting, voor de belastingadministratie. Het <a href=\"/nl/privacy#lawful-bases\">privacybeleid van KIFF</a> geeft de details.</p></section><section id=\"rights\"><h2>10. Je rechten</h2><p>Op grond van de AVG kun je vragen om inzage in je gegevens, rectificatie, wissing, beperking of een overdraagbare kopie, bezwaar maken tegen verwerking op grond van gerechtvaardigde belangen, en je toestemming intrekken. Mail naar <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; we antwoorden zonder onnodige vertraging en uiterlijk binnen één maand; voor een ingewikkeld verzoek hebben we soms twee maanden extra nodig, en dat laten we je binnen de eerste maand weten. In de app downloadt Account → Mijn chats exporteren je eigen chats en notities.</p><p>Om je tafs-account te verwijderen, open je de app, ga je naar Account en tik je op <em>Account verwijderen</em>, en bevestig je. Dat kan niet ongedaan worden gemaakt. Het <a href=\"/nl/privacy#delete-account\">privacybeleid van KIFF</a> zegt wat er wordt verwijderd en wanneer, en hoe je het per e-mail vraagt.</p><p>Je kunt een klacht indienen bij de <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Estse Inspectie voor gegevensbescherming (Andmekaitse Inspektsioon)</a>, of bij de toezichthoudende autoriteit waar je woont.</p><p><strong>Jouw land.</strong> In sommige landen vraagt de wet meer dan dit beleid zegt. Wat daar bijkomt, staat in het Engels en in de taal van het land op <a href=\"/privacy/countries\">Jouw land</a>.</p></section><section id=\"more\"><h2>11. Beveiliging, kinderen en wijzigingen</h2><p>Onze beveiligingsmaatregelen staan op <a href=\"/nl/security\">/security</a>. tafs is niet op kinderen gericht, en we verzamelen niet bewust persoonsgegevens van kinderen onder de 16. We wijzigen dit beleid zoals het <a href=\"/nl/privacy#changes\">privacybeleid van KIFF</a> dat voor zichzelf bepaalt.</p></section><section id=\"contact\"><h2>12. Contact</h2><p>Vragen en verzoeken over privacy: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Formele juridische kennisgevingen: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. De eigen voorwaarden van de app staan op <a href=\"/nl/tafs/terms\">/tafs/terms</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -252,7 +252,7 @@ func tafsPrivacyGoogleNL() templ.Component {
 				var templ_7745c5c3_Var11 string
 				templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 141, Col: 121}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 143, Col: 121}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 				if templ_7745c5c3_Err != nil {
@@ -271,7 +271,7 @@ func tafsPrivacyGoogleNL() templ.Component {
 				var templ_7745c5c3_Var12 string
 				templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 144, Col: 109}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 146, Col: 109}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
 				if templ_7745c5c3_Err != nil {
@@ -290,7 +290,7 @@ func tafsPrivacyGoogleNL() templ.Component {
 				var templ_7745c5c3_Var13 string
 				templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 148, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 150, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 				if templ_7745c5c3_Err != nil {
@@ -299,7 +299,7 @@ func tafsPrivacyGoogleNL() templ.Component {
 				var templ_7745c5c3_Var14 string
 				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("nl"))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 148, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 150, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 				if templ_7745c5c3_Err != nil {
@@ -308,7 +308,7 @@ func tafsPrivacyGoogleNL() templ.Component {
 				var templ_7745c5c3_Var15 string
 				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("nl").Line)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 148, Col: 75}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 150, Col: 75}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 				if templ_7745c5c3_Err != nil {
@@ -321,7 +321,7 @@ func tafsPrivacyGoogleNL() templ.Component {
 				var templ_7745c5c3_Var16 string
 				templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("nl").AsksFor)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 149, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 151, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 				if templ_7745c5c3_Err != nil {
@@ -339,7 +339,7 @@ func tafsPrivacyGoogleNL() templ.Component {
 					var templ_7745c5c3_Var17 string
 					templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 152, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 154, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
 					if templ_7745c5c3_Err != nil {
@@ -352,7 +352,7 @@ func tafsPrivacyGoogleNL() templ.Component {
 					var templ_7745c5c3_Var18 string
 					templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 152, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 154, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 					if templ_7745c5c3_Err != nil {
@@ -431,7 +431,7 @@ func tafsPrivacyGoogleNL() templ.Component {
 				var templ_7745c5c3_Var19 string
 				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 187, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 189, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
@@ -449,7 +449,7 @@ func tafsPrivacyGoogleNL() templ.Component {
 					var templ_7745c5c3_Var20 string
 					templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 190, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 192, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 					if templ_7745c5c3_Err != nil {
@@ -462,7 +462,7 @@ func tafsPrivacyGoogleNL() templ.Component {
 					var templ_7745c5c3_Var21 string
 					templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 190, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/nl_tafs_privacy.templ`, Line: 192, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
 					if templ_7745c5c3_Err != nil {

@@ -124,20 +124,20 @@ func TafsPrivacyET() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "</li><li><strong>Teie tafide töö:</strong> iga tafi käivitused, vestlused, aruanded, mälumärkmed ja failid, mida need väljastavad, mida hoiame volitatud töötlejana. Kõik teie konto inimesed näevad faile, mida teie tafid väljastavad.</li><li><strong>Uksed:</strong> kui avate ukse, et inimesed saaksid tafile kirjutada e-posti, Slacki või Telegrami kaudu, hoiab tafsi teenus iga seotud saatjat tema e-posti aadressi, Slacki liikme ID või Telegrami kasutaja ID järgi (WhatsAppi ukse puhul telefoninumbri järgi) koos nimega, mille talle annate, kuni eemaldate ukse või tafi. Sõnum kelleltki, keda te pole sidunud, ootab teid koputusena, koos sellega, kes selle kirjutas ja mida see ütleb, kuni 30 päeva pärast viimast. Seotud saatja sõnum läheb tafi vestlusesse ja seda hoitakse nagu ülejäänud vestlust. Slack ja Telegram edastavad sõnumeid oma tingimustel. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "</li><li><strong>Teie tafide töö:</strong> iga tafi käivitused, vestlused, aruanded, mälumärkmed ja failid, mida need väljastavad, mida hoiame volitatud töötlejana. Kõik teie konto inimesed näevad faile, mida teie tafid väljastavad.</li><li><strong>Uksed:</strong> kui avate ukse, et inimesed saaksid tafile kirjutada e-posti, Slacki või Telegrami kaudu, hoiab tafsi teenus iga seotud saatjat tema e-posti aadressi, Slacki liikme ID või Telegrami kasutaja ID järgi (WhatsAppi ukse puhul telefoninumbri järgi) koos nimega, mille talle annate, kuni eemaldate ukse või tafi. Sõnum kelleltki, keda te pole sidunud, ootab teid koputusena, koos sellega, kes selle kirjutas ja mida see ütleb, kuni 30 päeva pärast viimast. Seotud saatja sõnum läheb tafi vestlusesse ja seda hoitakse nagu ülejäänud vestlust. Slack ja Telegram edastavad sõnumeid oma tingimustel. KIFF-i aadressiga ukse puhul hoiab tafsi teenus krüpteeritult tafi ettepanekut iga sõnumi kohta koos selle üherealise põhjusega, iga vastust, mille ta mustandina koostas, teie valikut ja iga ukse kaudu saadetud vastust sellisena, nagu see saadeti (kellele, selle teema ja tekst), 30 päeva pärast vestluse viimast sõnumit. Mustand, mille te ära viskate, kustutatakse koos ülejäänuga ega hoita kunagi eraldi. Koputus hoiab ka oma manuste nimesid, mitte kunagi faile. Teie enda Gmaili või Outlooki postkastis jäävad vastused ja mustandid selle postkasti saadetud kirjade ja mustandite kaustadesse: tafsi teenus hoiab krüpteeritult ainult iga kirja viidet ja olekut, tafi ettepanekut koos põhjusega ja teie valikut, 30 päeva pärast vestluse viimast sõnumit, ning rakendus loeb kirjad teie postkastist, kui te vestluse avate. Mustand, mille te rakenduses ära viskate, jääb teie mustanditesse, kuni te selle seal kustutate. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var8 string
 			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(doorMailWords("et"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 51, Col: 659}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 51, Col: 1599}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "</li><li><strong>Ostud:</strong> Solot ja krediidipakette müüb Apple App Store'i kaudu või Google Google Play arveldusega. Nad teatavad meile, mida osteti, millise KIFFi konto jaoks (juhuslik tunnus), millal, ning tehingu või tellimuse viited. Nad ei anna meile teie Apple ID-d ega Google'i kontot, nime, e-posti aadressi ega kaarti.</li></ul><p>Rakenduses pole analüütika- ega reklaamijälgijaid.</p></section><section id=\"ai\"><h2>5. AI tafsis</h2><p>tafs kasutab Coachi ja teie tafide jaoks Anthropicu AI-d Claude. Seda käitab meie jaoks Anthropic või mõni meie alltöötlejate lehel nimetatud pilveteenuse pakkuja. See leht ütleb, kes ja kus. Rakendus küsib teilt enne, kui sinna midagi saadetakse.</p><ul><li>Mida sinna saadetakse: see, mida kirjutate Coachile ja oma tafidele, teie lisatud failid, see, mida teie ühendatud rakendused tafile töö ajal tagastavad, ja see, mis on teie ekraanil, kui Coach teid rakenduses aitab.</li><li>Chrome'ist: eesolev leht, kui kirjutad Coachile laienduse külgpaneelil, kui olete lubanud Coachil seal lehti lugeda. Ka siis, kui kirjutate seal tafile mõnel tema enda saidil.</li><li>Mida ei saadeta kunagi: paroole ja võtmeid, mida teie ühendatud rakendused kasutavad, ega teie sõrmejälge.</li><li>Ettevõte, kes seda käitab, kasutab seda vastamiseks ja kustutab selle 30 päeva jooksul, välja arvatud juhul, kui see märgitakse tema kasutusreeglite rikkumiseks või seadus nõuab selle säilitamist.</li><li>Midagi ei saadeta enne, kui te selle lubate. Nõusoleku saate tagasi võtta vaates Konto.</li></ul><p>Kui nõusoleku tagasi võtate, lõpetavad Coach ja teie tafid teile vastamise ning taf, mille käivitused põhinevad teie nõusolekul, läheb pausile. tafs hoiab iga antud või tagasi võetud nõusoleku kohta kirjet, millal ja millise sõnastuse versiooni kohta, 10 aastat viimasest muudatusest, et näidata, millega nõustusite; konto kustutamine kustutab selle varem. Üksikasjad on <a href=\"/et/privacy#ai-in-tafs\">KIFFi privaatsuspoliitikas</a>.</p></section>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "</li><li><strong>Ostud:</strong> Solot ja krediidipakette müüb Apple App Store'i kaudu või Google Google Play arveldusega. Nad teatavad meile, mida osteti, millise KIFFi konto jaoks (juhuslik tunnus), millal, ning tehingu või tellimuse viited. Nad ei anna meile teie Apple ID-d ega Google'i kontot, nime, e-posti aadressi ega kaarti.</li></ul><p>Rakenduses pole analüütika- ega reklaamijälgijaid.</p></section><section id=\"ai\"><h2>5. AI tafsis</h2><p>tafs kasutab Coachi ja teie tafide jaoks Anthropicu AI-d Claude. Seda käitab meie jaoks Anthropic või mõni meie alltöötlejate lehel nimetatud pilveteenuse pakkuja. See leht ütleb, kes ja kus. Rakendus küsib teilt enne, kui sinna midagi saadetakse.</p><ul><li>Mida sinna saadetakse: see, mida kirjutate Coachile ja oma tafidele, teie lisatud failid, see, mida teie ühendatud rakendused tafile töö ajal tagastavad, ja see, mis on teie ekraanil, kui Coach teid rakenduses aitab.</li><li>Chrome'ist: eesolev leht, kui kirjutad Coachile laienduse külgpaneelil, kui olete lubanud Coachil seal lehti lugeda. Ka siis, kui kirjutate seal tafile mõnel tema enda saidil.</li><li>Mida ei saadeta kunagi: paroole ja võtmeid, mida teie ühendatud rakendused kasutavad, ega teie sõrmejälge.</li><li>Ettevõte, kes seda käitab, kasutab seda vastamiseks ja kustutab selle 30 päeva jooksul, välja arvatud juhul, kui see märgitakse tema kasutusreeglite rikkumiseks või seadus nõuab selle säilitamist.</li><li>Midagi ei saadeta enne, kui te selle lubate. Nõusoleku saate tagasi võtta vaates Konto.</li></ul><p>Kui nõusoleku tagasi võtate, lõpetavad Coach ja teie tafid teile vastamise ning taf, mille käivitused põhinevad teie nõusolekul, läheb pausile. tafs hoiab iga antud või tagasi võetud nõusoleku kohta kirjet, millal ja millise sõnastuse versiooni kohta, 10 aastat viimasest muudatusest, et näidata, millega nõustusite; konto kustutamine kustutab selle varem. Üksikasjad on <a href=\"/et/privacy#ai-in-tafs\">KIFFi privaatsuspoliitikas</a>.</p><p>Vastus, mille taf saadab ise, kus tema Card seda lubab, lõpeb reaga, mis ütleb, et selle saatis teie eest tehisintellektil põhinev assistent. Vastusel, mille saadate ise, isegi kui taf selle mustandina koostas, seda rida pole.</p></section>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -152,13 +152,13 @@ func TafsPrivacyET() templ.Component {
 			var templ_7745c5c3_Var9 string
 			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("et"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 86, Col: 315}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 87, Col: 315}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, " Selle kinnituste kirje: kuni konto lõpeb.</li><li>Seadme tõukemärk: kuni logite rakendusest välja, eemaldate seadme või Apple või Google teatab, et märki enam pole. Seadme avalik võti, nimi, platvorm ja kuupäevad: kuni seda kasutate; kui selle välja logite, märgitakse see eemaldatuks ja seda hoitakse kuni konto kustutamiseni, et KIFF saaks keelduda selle hilisest vastusest ja näidata, milline seade allkirjastas varasema. Pääsuvõtme avalik võti, tunnus ja nimi: nagu selle seadmel. Arvuti seanss: kuni 90 päeva või kuni välja logite.</li><li>Teie konto: kuni see kustutatakse. Teenuse logid: 30 päeva. tafsi ja planque'i salvestused hoiavad krüpteeritud ajahetke koopiaid 35 päeva ja neid kasutatakse ainult salvestuse taastamiseks pärast tõrget.</li></ul><p>Kõik muu on <a href=\"/et/privacy#retention\">KIFFi säilitamise jaotises</a>.</p></section><section id=\"lawful-bases\"><h2>9. Õiguslikud alused</h2><p>Lepingu täitmine, et pidada teie kontot ja teie tafe. Õigustatud huvid, turvalisuse, pettuste ennetamise ja kuritarvituste avastamise jaoks. Nõusolek, AI jaoks tafsis (<a href=\"#ai\">jaotis 5</a>). Juriidiline kohustus, maksuarvestuse jaoks. Üksikasjad on <a href=\"/et/privacy#lawful-bases\">KIFFi privaatsuspoliitikas</a>.</p></section><section id=\"rights\"><h2>10. Teie õigused</h2><p>GDPR-i alusel võite taotleda juurdepääsu oma andmetele, nende parandamist, kustutamist, töötlemise piiramist või ülekantavat koopiat, esitada vastuväite õigustatud huvidel põhinevale töötlemisele ja võtta nõusoleku tagasi. Kirjutage aadressil <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; vastame põhjendamatu viivituseta ja hiljemalt ühe kuu jooksul; keerulise taotluse korral võime vajada veel kaks kuud ja teatame sellest esimese kuu jooksul. Rakenduses laadib Konto → Ekspordi minu vestlused alla teie enda vestlused ja märkmed.</p><p>tafsi konto kustutamiseks avage rakendus, minge vaatesse Konto ja puudutage valikut <em>Kustuta konto</em>, seejärel kinnitage. Seda ei saa tagasi võtta. <a href=\"/et/privacy#delete-account\">KIFFi privaatsuspoliitika</a> ütleb, mida ja millal kustutatakse ning kuidas seda e-posti teel taotleda.</p><p>Võite esitada kaebuse <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Andmekaitse Inspektsioonile</a> või oma elukoha järelevalveasutusele.</p><p><strong>Teie riik.</strong> Mõne riigi seadused nõuavad rohkem, kui selles poliitikas on öeldud. Mida need lisavad, inglise keeles ja riigi keeles, on lehel <a href=\"/privacy/countries\">Teie riik</a>.</p></section><section id=\"more\"><h2>11. Turvalisus, lapsed ja muudatused</h2><p>Meie turvameetmed on lehel <a href=\"/security\">/security</a> (inglise keeles). tafs ei ole suunatud lastele ja me ei kogu teadlikult alla 16-aastaste laste isikuandmeid. Muudame seda poliitikat nii, nagu <a href=\"/et/privacy#changes\">KIFFi privaatsuspoliitika</a> ütleb enda kohta.</p></section><section id=\"contact\"><h2>12. Kontakt</h2><p>Privaatsusküsimused ja taotlused: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Ametlikud õiguslikud teated: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Rakenduse enda tingimused on lehel <a href=\"/et/tafs/terms\">/tafs/terms</a>.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, " Selle kinnituste kirje: kuni konto lõpeb.</li><li>Seadme tõukemärk: kuni logite rakendusest välja, eemaldate seadme või Apple või Google teatab, et märki enam pole. Seadme avalik võti, nimi, platvorm ja kuupäevad: kuni seda kasutate; kui selle välja logite, märgitakse see eemaldatuks ja seda hoitakse kuni konto kustutamiseni, et KIFF saaks keelduda selle hilisest vastusest ja näidata, milline seade allkirjastas varasema. Pääsuvõtme avalik võti, tunnus ja nimi: nagu selle seadmel. Arvuti seanss: kuni 90 päeva või kuni välja logite.</li><li>Teie konto: kuni see kustutatakse. Teenuse logid: 30 päeva. tafsi ja planque'i salvestused hoiavad krüpteeritud ajahetke koopiaid 35 päeva ja neid kasutatakse ainult salvestuse taastamiseks pärast tõrget.</li><li>Ukse juhtumid: 30 päeva pärast vestluse viimast sõnumit. KIFF-i aadressiga ukse puhul hõlmab see tafi ettepanekuid, tema mustandeid, teie valikuid ja saadetud vastuseid; teie enda Gmaili või Outlooki postkasti puhul iga kirja viidet ja olekut, ettepanekuid ja teie valikuid.</li></ul><p>Kõik muu on <a href=\"/et/privacy#retention\">KIFFi säilitamise jaotises</a>.</p></section><section id=\"lawful-bases\"><h2>9. Õiguslikud alused</h2><p>Lepingu täitmine, et pidada teie kontot ja teie tafe. Õigustatud huvid, turvalisuse, pettuste ennetamise ja kuritarvituste avastamise jaoks. Nõusolek, AI jaoks tafsis (<a href=\"#ai\">jaotis 5</a>). Juriidiline kohustus, maksuarvestuse jaoks. Üksikasjad on <a href=\"/et/privacy#lawful-bases\">KIFFi privaatsuspoliitikas</a>.</p></section><section id=\"rights\"><h2>10. Teie õigused</h2><p>GDPR-i alusel võite taotleda juurdepääsu oma andmetele, nende parandamist, kustutamist, töötlemise piiramist või ülekantavat koopiat, esitada vastuväite õigustatud huvidel põhinevale töötlemisele ja võtta nõusoleku tagasi. Kirjutage aadressil <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; vastame põhjendamatu viivituseta ja hiljemalt ühe kuu jooksul; keerulise taotluse korral võime vajada veel kaks kuud ja teatame sellest esimese kuu jooksul. Rakenduses laadib Konto → Ekspordi minu vestlused alla teie enda vestlused ja märkmed.</p><p>tafsi konto kustutamiseks avage rakendus, minge vaatesse Konto ja puudutage valikut <em>Kustuta konto</em>, seejärel kinnitage. Seda ei saa tagasi võtta. <a href=\"/et/privacy#delete-account\">KIFFi privaatsuspoliitika</a> ütleb, mida ja millal kustutatakse ning kuidas seda e-posti teel taotleda.</p><p>Võite esitada kaebuse <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Andmekaitse Inspektsioonile</a> või oma elukoha järelevalveasutusele.</p><p><strong>Teie riik.</strong> Mõne riigi seadused nõuavad rohkem, kui selles poliitikas on öeldud. Mida need lisavad, inglise keeles ja riigi keeles, on lehel <a href=\"/privacy/countries\">Teie riik</a>.</p></section><section id=\"more\"><h2>11. Turvalisus, lapsed ja muudatused</h2><p>Meie turvameetmed on lehel <a href=\"/security\">/security</a> (inglise keeles). tafs ei ole suunatud lastele ja me ei kogu teadlikult alla 16-aastaste laste isikuandmeid. Muudame seda poliitikat nii, nagu <a href=\"/et/privacy#changes\">KIFFi privaatsuspoliitika</a> ütleb enda kohta.</p></section><section id=\"contact\"><h2>12. Kontakt</h2><p>Privaatsusküsimused ja taotlused: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Ametlikud õiguslikud teated: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Rakenduse enda tingimused on lehel <a href=\"/et/tafs/terms\">/tafs/terms</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -252,7 +252,7 @@ func tafsPrivacyGoogleET() templ.Component {
 				var templ_7745c5c3_Var11 string
 				templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 141, Col: 155}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 143, Col: 155}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 				if templ_7745c5c3_Err != nil {
@@ -271,7 +271,7 @@ func tafsPrivacyGoogleET() templ.Component {
 				var templ_7745c5c3_Var12 string
 				templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 144, Col: 121}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 146, Col: 121}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
 				if templ_7745c5c3_Err != nil {
@@ -290,7 +290,7 @@ func tafsPrivacyGoogleET() templ.Component {
 				var templ_7745c5c3_Var13 string
 				templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 148, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 150, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 				if templ_7745c5c3_Err != nil {
@@ -299,7 +299,7 @@ func tafsPrivacyGoogleET() templ.Component {
 				var templ_7745c5c3_Var14 string
 				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("et"))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 148, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 150, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 				if templ_7745c5c3_Err != nil {
@@ -308,7 +308,7 @@ func tafsPrivacyGoogleET() templ.Component {
 				var templ_7745c5c3_Var15 string
 				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("et").Line)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 148, Col: 75}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 150, Col: 75}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 				if templ_7745c5c3_Err != nil {
@@ -321,7 +321,7 @@ func tafsPrivacyGoogleET() templ.Component {
 				var templ_7745c5c3_Var16 string
 				templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("et").AsksFor)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 149, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 151, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 				if templ_7745c5c3_Err != nil {
@@ -339,7 +339,7 @@ func tafsPrivacyGoogleET() templ.Component {
 					var templ_7745c5c3_Var17 string
 					templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 152, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 154, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
 					if templ_7745c5c3_Err != nil {
@@ -352,7 +352,7 @@ func tafsPrivacyGoogleET() templ.Component {
 					var templ_7745c5c3_Var18 string
 					templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 152, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 154, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 					if templ_7745c5c3_Err != nil {
@@ -431,7 +431,7 @@ func tafsPrivacyGoogleET() templ.Component {
 				var templ_7745c5c3_Var19 string
 				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 187, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 189, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
@@ -449,7 +449,7 @@ func tafsPrivacyGoogleET() templ.Component {
 					var templ_7745c5c3_Var20 string
 					templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 190, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 192, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 					if templ_7745c5c3_Err != nil {
@@ -462,7 +462,7 @@ func tafsPrivacyGoogleET() templ.Component {
 					var templ_7745c5c3_Var21 string
 					templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 190, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 192, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
 					if templ_7745c5c3_Err != nil {
