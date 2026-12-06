@@ -51,6 +51,9 @@ import (
 // fast-follows before multi-instance.
 type DeviceAuthHandler struct {
 	sessions auth.DeveloperSessionStore
+	// voiceHolds makes a voice session's call hold (WithVoiceHolds); nil,
+	// a call holds nothing.
+	voiceHolds *VoiceMeter
 	// devices keeps the approval devices. Nil: a phone's key stays
 	// on its session alone, as before.
 	devices auth.DeviceStore

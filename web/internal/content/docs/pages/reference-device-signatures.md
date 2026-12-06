@@ -204,6 +204,60 @@ anything but a device's session answers `403 device_session_required`; a
 missing or malformed `taf` or `agent` answers `400 invalid_taf`; and a
 session with less than a minute left answers `401 session_ended`.
 
+### The call's hold
+
+The session comes with the call's hold, made with it in one step. The
+request may carry `max_seconds`, the longest the service lets the call last
+(the day's minutes left); the hold caps it at 10 minutes and at what the
+account has left. It takes the plan's included voice seconds for the period
+first: 600 on Solo, 1,800 on Solo Plus and 7,200 on Solo Max, none on
+Company. Credits cover the rest, at 20 a minute. The answer's `hold`
+carries:
+
+- `id`, and `key`, given only here. Keep `key` with the call and never show
+  it to the person's device: it's the hold's only credential, and KIFF
+  keeps only its hash.
+- `max_seconds`, the most the call may last, and `included_seconds`, how
+  much of that comes from the included seconds.
+- `held_credits`, held for the rest. The balance counts them as used until
+  the call settles.
+- `included_seconds_left` and `period_ends`, the period's included seconds
+  before this call and when they renew.
+- `credits_per_minute`.
+
+A call that couldn't last a minute (or `max_seconds`, when that's less)
+answers `402 voice_credits`, or `402 no_plan`, and makes neither a hold nor
+a session.
+
+Only the hold's key reaches its routes, as `Authorization: Bearer <key>`.
+The path's id must be that key's hold. A session of any kind answers `401
+voice_hold_key_required`, and another hold's id or key answers `404
+voice_hold_not_found`.
+
+- `POST /v1/voice/holds/{id}/open`: the call has started. Its clock starts
+  here.
+- `POST /v1/voice/holds/{id}/check {"seconds"}`: the call's count so far.
+  It's kept within the cap and the time since the call opened. Before the
+  open it answers `409 voice_hold_not_open`.
+- `POST /v1/voice/holds/{id}/settle {"seconds"}`: the call has ended.
+  - It settles once; sending it again answers the same settle.
+  - The unused included seconds go back to the period the call opened in.
+  - The paid seconds become one counted run, `voice:<id>`, using 20 credits
+    a minute rounded up once per call, and it counts in that same period.
+  - A check after the settle answers `409 voice_hold_settled`.
+
+A hold that hears nothing for 90 seconds is settled for the account:
+
+- at 0 if its call never opened;
+- at 30 seconds if no check reached it;
+- otherwise at its last count plus 15 seconds.
+
+It's never settled past the time since the call opened, or past the cap.
+Each call's seconds are deleted 30 days after it's settled, and a period's
+count of included seconds 62 days after the period starts. `GET
+/v1/me/usage` answers `voice_included_left` and `voice_period_ends` for
+the current period.
+
 ## Your devices
 
 `GET /v1/me/devices` lists them, each with its `kind` and a

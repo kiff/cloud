@@ -130,3 +130,20 @@ func TestAllow(t *testing.T) {
 		})
 	}
 }
+
+// Open voice calls' held credits aren't left to use, on Solo or Company,
+// and a run waits once they take the rest; Company's bill counts only what
+// was used.
+func TestHeldVoiceCreditsArentLeft(t *testing.T) {
+	solo := ComputeBalance(BalanceIn{Kind: BalanceSolo, Used: 300, Held: 150})
+	if *solo.Left != 50 || solo.Held != 150 || solo.Used != 300 || solo.Waiting() {
+		t.Fatalf("Solo: %+v left %d", solo, *solo.Left)
+	}
+	if b := ComputeBalance(BalanceIn{Kind: BalanceSolo, Used: 300, Held: 200}); !b.Waiting() || *b.Left != 0 {
+		t.Fatalf("Solo, all held or used: %+v", b)
+	}
+	co := ComputeBalance(BalanceIn{Kind: BalanceCompany, Seats: 1, Used: 400, Held: 200})
+	if *co.Left != 0 || co.Beyond != 0 || co.BeyondCents != 0 || co.Waiting() {
+		t.Fatalf("Company: %+v left %d", co, *co.Left)
+	}
+}
