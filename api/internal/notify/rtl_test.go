@@ -50,6 +50,10 @@ func TestARightToLeftEmailIsMarkedWhereWebmailKeepsIt(t *testing.T) {
 					t.Errorf("%s %s: no %q", l, name, want)
 				}
 			}
+			// The logo's and the buttons' gaps sit on the side the words read toward.
+			if strings.Contains(page, "margin:0 8px 0 0") || strings.Contains(page, "margin:0 8px 8px 0") {
+				t.Errorf("%s %s: a gap on the left-to-right side", l, name)
+			}
 			if strings.Count(page, `dir="rtl"`) < 4 {
 				t.Errorf("%s %s: the direction is on fewer than the html, body and two tables", l, name)
 			}
