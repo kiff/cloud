@@ -46,6 +46,9 @@ templ TafsPrivacyZH() {
 						<li><strong>{ hostedBrowserWords("zh").Label }</strong> { hostedBrowserWords("zh").Text }</li>
 					}
 					<li><strong>{ bankDataWords("zh").Label }</strong> { bankDataWords("zh").Text }</li>
+					if VoiceForCustomers {
+						<li><strong>{ voiceWords("zh").Label }</strong> { voiceWords("zh").Text }</li>
+					}
 					<li><strong>您的 taf 的工作：</strong>每個 taf 的執行、對話、報告、記憶備註及其交付的檔案，以處理者身分保存。您帳戶中的每個人都能看到您的 taf 交付的檔案。</li>
 					<li><strong>門：</strong> 當您開啟一道門，讓別人能透過電子郵件、Slack 或 Telegram 寫信給 taf 時，tafs 服務會保存您配對的每位寄件者，包括其電子郵件地址、Slack 成員 ID 或 Telegram 使用者 ID（WhatsApp 門則為電話號碼），以及您為其取的名稱，直到您移除該門或該 taf。您尚未配對者的訊息會以敲門的形式等您處理，包含寫信者與內容，最多保存至最近一次敲門後 30 天。已配對寄件者的訊息會進入 taf 的對話，並與對話的其他部分一樣保存。Slack 與 Telegram 依其各自的條款傳遞訊息。{ doorMailWords("zh") }</li>
 					<li><strong>購買：</strong>Solo 與額度包由 Apple 透過 App Store 販售，或由 Google 透過 Google Play 計費販售。它們告訴我們買了什麼、為哪個 KIFF 帳戶（一個隨機 ID）、何時，以及其交易或訂單參考編號。它們不會給我們您的 Apple ID 或 Google 帳戶、姓名、電子郵件地址或信用卡。</li>
@@ -69,6 +72,9 @@ templ TafsPrivacyZH() {
 				<h2>7. 還有誰收到資料</h2>
 				<p>我們不出售您的個人資料，也不為廣告而分享。</p>
 				<p>就 tafs 而言，我們使用這些公司：Amazon Web Services（託管，包括 tafs 的儲存與 planque 的連線）、Clerk（KIFF 帳戶登入）、Anthropic（AI 模型，由 Anthropic、Amazon Web Services、Google Cloud 或 Microsoft Azure 運行）、Composio（受管理連線的登入，以及 planque 要求它進行的呼叫）、Apple（推播通知）、Google（Android 上的推播通知，以及 Google Play 計費），以及 Amazon SES（taf 的電子郵件門；傳送給 KIFF 團隊的回報回答）。官方現行清單，連同各家接觸什麼及在何處，見 <a href="/subprocessors">/subprocessors</a> （英文）。</p>
+				if VoiceForCustomers {
+					<p>{ voiceWords("zh").Sharing }</p>
+				}
 				<p>其中一些位於歐洲經濟區以外，主要在美國。<a href="/zh/privacy#transfers">KIFF 隱私權政策</a>說明這些傳輸如何受到保障。</p>
 				<p><strong>您所在的國家。</strong>部分國家的法律要求的比本政策所述更多。它們補充的內容，以英文及該國語言，載於<a href="/privacy/countries">您所在的國家</a> （英文）。</p>
 			</section>

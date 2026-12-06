@@ -87,59 +87,72 @@ func TafsTermsTR() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, " ile başlar; süreleri dolmaz. Bir taf'ın her çalıştırması, kullandığı yapay zekâ için kredi harcar. Coach ve taf kurulumu, Coach'un adil kullanımı dahilinde dahildir. Bunlar euro bölgesinin büyük bölümündeki fiyatlardır; fiyat, App Store veya Google Play hesabınızın ülkesine bağlıdır. Başka yerlerde App Store veya Google Play, o ülkenin kurallarının gerektirdiği şekilde yerel vergiyle veya vergisiz olarak fiyatı kendi para biriminizde gösterir ve ödediğiniz fiyat odur. Güncel fiyatlar <a href=\"/pricing\">fiyat sayfasındadır</a> (İngilizce); tafs aynı zamanda KIFF'in Company planının bir parçasıdır.</p><p>Ayda ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, " ile başlar; süreleri dolmaz. Bir taf'ın her çalıştırması, kullandığı yapay zekâ için kredi harcar.")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var6 string
-			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTR.number(TafsSoloPlusCredits))
+			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(voiceTermsWords("tr"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_terms.templ`, Line: 45, Col: 52}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_terms.templ`, Line: 44, Col: 573}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " kredi ile ayda ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " Coach ve taf kurulumu, Coach'un adil kullanımı dahilinde dahildir. Bunlar euro bölgesinin büyük bölümündeki fiyatlardır; fiyat, App Store veya Google Play hesabınızın ülkesine bağlıdır. Başka yerlerde App Store veya Google Play, o ülkenin kurallarının gerektirdiği şekilde yerel vergiyle veya vergisiz olarak fiyatı kendi para biriminizde gösterir ve ödediğiniz fiyat odur. Güncel fiyatlar <a href=\"/pricing\">fiyat sayfasındadır</a> (İngilizce); tafs aynı zamanda KIFF'in Company planının bir parçasıdır.</p><p>Ayda ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var7 string
-			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTR.money(TafsSoloPlusCents))
+			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTR.number(TafsSoloPlusCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_terms.templ`, Line: 45, Col: 107}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_terms.templ`, Line: 45, Col: 52}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " olan Solo Plus ve ayda ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " kredi ile ayda ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var8 string
-			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTR.number(TafsSoloMaxCredits))
+			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTR.money(TafsSoloPlusCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_terms.templ`, Line: 45, Col: 172}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_terms.templ`, Line: 45, Col: 107}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, " kredi ile ayda ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, " olan Solo Plus ve ayda ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var9 string
-			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTR.money(TafsSoloMaxCents))
+			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTR.number(TafsSoloMaxCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_terms.templ`, Line: 45, Col: 226}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_terms.templ`, Line: 45, Col: 172}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " olan Solo Max, daha fazla kredili Solo'dur ve aynı şekilde satılır. Ayrıca kiff.dev'de de satılır; orada KIFF bunları KDV dahil faturalandırır, Solo ve kredi paketleri de öyle. kiff.dev'de Solo, Solo Plus ve Solo Max arasındaki değişiklik mevcut abonelik içinde yapılır. Üst plana geçiş ödendiğinde, normalde hemen, geçerli olur ve o gün yeni planın bir ayı için, mevcut planın kullanılmayan kısmı düşülerek ücretlendirilir; yeni planın aylık kredileri mevcut planın kalan kredilerinin yerini alır ve plan bundan sonra her ay o gün yenilenir. Alt plana geçiş bir sonraki yenilemede geçerli olur ve o zamana kadar bunun için hiçbir ücret alınmaz. Bir aya dahil olan krediler ay sonunda sona erer; paketlerin süresi hiç dolmaz.</p><p>Deneme süresi yoktur. Uygulamada satın alınan Solo, ödeme, yenileme ve geri ödemeye ilişkin ilgili mağazanın koşulları uyarınca Apple veya Google Play aboneliklerinizde yönetilir ve iptal edilir. Bir plan, ödediğiniz dönemin sonuna kadar sürer. AB'de veya Kore Cumhuriyeti'nde tüketiciyseniz, satın almadan sonraki 14 gün içinde cayabilirsiniz. kiff.dev'de satın alınan bir kredi paketi, talep üzerine satın alımdan sonraki 14 gün içinde kalan kredileri için iade edilir; kullanılmış krediler iade edilmez. Ayrıntılar <a href=\"/tr/terms#fees\">KIFF Şartları, §8</a> bölümündedir.</p></section><section id=\"liability\"><h2>7. Sorumluluk</h2><p>tafs, KIFF Şartları'ndaki (§10) garantiler dışında “olduğu gibi” ve “mevcut olduğu şekilde” sunulur. Yasanın izin verdiği ölçüde hiçbir taraf dolaylı veya sonuç olarak doğan zararlardan sorumlu değildir ve her tarafın toplam sorumluluğu <a href=\"/tr/terms#liability\">KIFF Şartları, §12</a> bölümünde belirtildiği gibi sınırlıdır. Hiçbir şey, yasanın sınırlanmasına izin vermediği sorumluluğu sınırlamaz.</p></section><section id=\"termination\"><h2>8. Sona erme</h2><p>Her an durdurabilirsiniz: hesabınızı uygulamada Hesap → <em>Hesabı sil</em> yolundan silin. Önce sohbetlerinizi Hesap → Sohbetlerimi dışa aktar yolundan dışa aktarın. Bildirimden sonra otuz gün içinde giderilmeyen esaslı bir ihlal nedeniyle veya Kabul Edilebilir Kullanım ihlalinde derhal kullanımınızı sonlandırabiliriz. Ayrılma ve verilerinizi yanınızda götürme haklarınız <a href=\"/tr/terms#term\">KIFF Şartları, §9</a> bölümündedir.</p></section><section id=\"governing-law\"><h2>9. Değişiklikler ve uygulanacak hukuk</h2><p>Bu koşulları, KIFF Şartları'nın kendileri için öngördüğü şekilde (§16) değiştiririz. Bu koşullar Estonya Cumhuriyeti hukukuna tabidir ve uyuşmazlıklar Tallinn'deki Harju İlçe Mahkemesi'ne gider. Başka bir AB üye devletinde tüketiciyseniz, ülkenizin emredici tüketici koruma kuralları yine de uygulanır.</p></section><section id=\"contact\"><h2>10. İletişim</h2><p>Sözleşmeye ilişkin sorular: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Uygulama yardımı: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Gizlilik: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; tafs'ın kişisel verileri nasıl işlediği şurada anlatılır: <a href=\"/tr/tafs/privacy\">tafs Gizlilik Politikası</a>.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " kredi ile ayda ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var10 string
+			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTR.money(TafsSoloMaxCents))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_terms.templ`, Line: 45, Col: 226}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, " olan Solo Max, daha fazla kredili Solo'dur ve aynı şekilde satılır. Ayrıca kiff.dev'de de satılır; orada KIFF bunları KDV dahil faturalandırır, Solo ve kredi paketleri de öyle. kiff.dev'de Solo, Solo Plus ve Solo Max arasındaki değişiklik mevcut abonelik içinde yapılır. Üst plana geçiş ödendiğinde, normalde hemen, geçerli olur ve o gün yeni planın bir ayı için, mevcut planın kullanılmayan kısmı düşülerek ücretlendirilir; yeni planın aylık kredileri mevcut planın kalan kredilerinin yerini alır ve plan bundan sonra her ay o gün yenilenir. Alt plana geçiş bir sonraki yenilemede geçerli olur ve o zamana kadar bunun için hiçbir ücret alınmaz. Bir aya dahil olan krediler ay sonunda sona erer; paketlerin süresi hiç dolmaz.</p><p>Deneme süresi yoktur. Uygulamada satın alınan Solo, ödeme, yenileme ve geri ödemeye ilişkin ilgili mağazanın koşulları uyarınca Apple veya Google Play aboneliklerinizde yönetilir ve iptal edilir. Bir plan, ödediğiniz dönemin sonuna kadar sürer. AB'de veya Kore Cumhuriyeti'nde tüketiciyseniz, satın almadan sonraki 14 gün içinde cayabilirsiniz. kiff.dev'de satın alınan bir kredi paketi, talep üzerine satın alımdan sonraki 14 gün içinde kalan kredileri için iade edilir; kullanılmış krediler iade edilmez. Ayrıntılar <a href=\"/tr/terms#fees\">KIFF Şartları, §8</a> bölümündedir.</p></section><section id=\"liability\"><h2>7. Sorumluluk</h2><p>tafs, KIFF Şartları'ndaki (§10) garantiler dışında “olduğu gibi” ve “mevcut olduğu şekilde” sunulur. Yasanın izin verdiği ölçüde hiçbir taraf dolaylı veya sonuç olarak doğan zararlardan sorumlu değildir ve her tarafın toplam sorumluluğu <a href=\"/tr/terms#liability\">KIFF Şartları, §12</a> bölümünde belirtildiği gibi sınırlıdır. Hiçbir şey, yasanın sınırlanmasına izin vermediği sorumluluğu sınırlamaz.</p></section><section id=\"termination\"><h2>8. Sona erme</h2><p>Her an durdurabilirsiniz: hesabınızı uygulamada Hesap → <em>Hesabı sil</em> yolundan silin. Önce sohbetlerinizi Hesap → Sohbetlerimi dışa aktar yolundan dışa aktarın. Bildirimden sonra otuz gün içinde giderilmeyen esaslı bir ihlal nedeniyle veya Kabul Edilebilir Kullanım ihlalinde derhal kullanımınızı sonlandırabiliriz. Ayrılma ve verilerinizi yanınızda götürme haklarınız <a href=\"/tr/terms#term\">KIFF Şartları, §9</a> bölümündedir.</p></section><section id=\"governing-law\"><h2>9. Değişiklikler ve uygulanacak hukuk</h2><p>Bu koşulları, KIFF Şartları'nın kendileri için öngördüğü şekilde (§16) değiştiririz. Bu koşullar Estonya Cumhuriyeti hukukuna tabidir ve uyuşmazlıklar Tallinn'deki Harju İlçe Mahkemesi'ne gider. Başka bir AB üye devletinde tüketiciyseniz, ülkenizin emredici tüketici koruma kuralları yine de uygulanır.</p></section><section id=\"contact\"><h2>10. İletişim</h2><p>Sözleşmeye ilişkin sorular: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Uygulama yardımı: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Gizlilik: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; tafs'ın kişisel verileri nasıl işlediği şurada anlatılır: <a href=\"/tr/tafs/privacy\">tafs Gizlilik Politikası</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

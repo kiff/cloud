@@ -46,6 +46,9 @@ templ TafsPrivacyID() {
 						<li><strong>{ hostedBrowserWords("id").Label }</strong> { hostedBrowserWords("id").Text }</li>
 					}
 					<li><strong>{ bankDataWords("id").Label }</strong> { bankDataWords("id").Text }</li>
+					if VoiceForCustomers {
+						<li><strong>{ voiceWords("id").Label }</strong> { voiceWords("id").Text }</li>
+					}
 					<li><strong>Pekerjaan taf Anda:</strong> proses, percakapan, laporan, catatan memori setiap taf dan berkas yang diserahkannya, disimpan sebagai prosesor. Siapa pun di akun Anda dapat melihat berkas yang diserahkan taf Anda.</li>
 					<li><strong>Pintu:</strong> saat Anda membuka pintu agar orang bisa menulis ke taf lewat email, Slack, atau Telegram, layanan tafs menyimpan setiap pengirim yang Anda pasangkan, dengan alamat email, ID anggota Slack, atau ID pengguna Telegram mereka (nomor telepon untuk pintu WhatsApp), beserta nama yang Anda berikan, sampai Anda menghapus pintu atau taf. Pesan dari orang yang belum Anda pasangkan menunggu Anda sebagai ketukan, berisi siapa yang menulisnya dan apa isinya, hingga 30 hari setelah ketukan terakhir. Pesan dari pengirim yang dipasangkan masuk ke chat taf dan disimpan seperti bagian chat lainnya. Slack dan Telegram mengantarkan pesan dengan ketentuan mereka sendiri. { doorMailWords("id") }</li>
 					<li><strong>Pembelian:</strong> Solo dan paket kredit dijual oleh Apple melalui App Store, atau oleh Google melalui penagihan Google Play. Mereka memberi tahu kami apa yang dibeli, untuk akun KIFF mana (ID acak), kapan, dan referensi transaksi atau pesanannya. Mereka tidak memberi kami Apple ID atau akun Google, nama, alamat email, atau kartu Anda.</li>
@@ -69,6 +72,9 @@ templ TafsPrivacyID() {
 				<h2>7. Siapa lagi yang menerima data</h2>
 				<p>Kami tidak menjual data pribadi Anda, dan tidak membagikannya untuk periklanan.</p>
 				<p>Untuk tafs, kami memakai perusahaan-perusahaan ini: Amazon Web Services (hosting, termasuk penyimpanan tafs dan koneksi planque), Clerk (login untuk akun KIFF), Anthropic (model AI, dijalankan oleh Anthropic, Amazon Web Services, Google Cloud, atau Microsoft Azure), Composio (login koneksi terkelola, dan panggilan yang diminta planque untuk dilakukannya), Apple (notifikasi push), Google (notifikasi push di Android, dan penagihan Google Play), dan Amazon SES (pintu email sebuah taf; jawaban yang dilaporkan, yang dikirim ke tim KIFF). Daftar resmi terkini, dengan apa yang disentuh masing-masing dan di mana, ada di <a href="/subprocessors">/subprocessors</a> (dalam bahasa Inggris).</p>
+				if VoiceForCustomers {
+					<p>{ voiceWords("id").Sharing }</p>
+				}
 				<p>Sebagian dari mereka berada di luar Wilayah Ekonomi Eropa, terutama di Amerika Serikat. <a href="/id/privacy#transfers">Kebijakan Privasi KIFF</a> menjelaskan bagaimana transfer itu diamankan.</p>
 				<p><strong>Negara Anda.</strong> Hukum sebagian negara meminta lebih dari yang dikatakan kebijakan ini. Apa yang mereka tambahkan, dalam bahasa Inggris dan dalam bahasa negara itu, ada di <a href="/privacy/countries">Negara Anda</a> (dalam bahasa Inggris).</p>
 			</section>

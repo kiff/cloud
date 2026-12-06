@@ -87,59 +87,72 @@ func TafsTermsLO() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "; ພວກມັນບໍ່ໝົດອາຍຸ. ການເຮັດວຽກແຕ່ລະຄັ້ງຂອງ taf ໃຊ້ເຄຣດິດສຳລັບ AI ທີ່ມັນໃຊ້. Coach, ແລະ ການຕັ້ງ taf, ລວມຢູ່ໃນການນຳໃຊ້ທີ່ສົມເຫດສົມຜົນຂອງ Coach. ນີ້ແມ່ນລາຄາໃນສ່ວນຫຼາຍຂອງເຂດເງິນເອີໂຣ; ລາຄາຂຶ້ນກັບປະເທດຂອງບັນຊີ App Store ຫຼື Google Play ຂອງທ່ານ. ບ່ອນອື່ນ, App Store ຫຼື Google Play ສະແດງລາຄາເປັນສະກຸນເງິນຂອງທ່ານ, ມີ ຫຼື ບໍ່ມີພາສີທ້ອງຖິ່ນຕາມກົດຂອງປະເທດນັ້ນ, ແລະ ນັ້ນແມ່ນລາຄາທີ່ທ່ານຈ່າຍ. ລາຄາປັດຈຸບັນຢູ່ <a href=\"/pricing\">ໜ້າລາຄາ</a> (ເປັນພາສາອັງກິດ); tafs ຍັງເປັນສ່ວນໜຶ່ງຂອງແຜນ Company ຂອງ KIFF.</p><p>Solo Plus ລາຄາ ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "; ພວກມັນບໍ່ໝົດອາຍຸ. ການເຮັດວຽກແຕ່ລະຄັ້ງຂອງ taf ໃຊ້ເຄຣດິດສຳລັບ AI ທີ່ມັນໃຊ້.")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var6 string
-			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostLO.money(TafsSoloPlusCents))
+			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(voiceTermsWords("lo"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lo_tafs_terms.templ`, Line: 45, Col: 67}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lo_tafs_terms.templ`, Line: 44, Col: 907}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " ຕໍ່ເດືອນ ພ້ອມ ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " Coach, ແລະ ການຕັ້ງ taf, ລວມຢູ່ໃນການນຳໃຊ້ທີ່ສົມເຫດສົມຜົນຂອງ Coach. ນີ້ແມ່ນລາຄາໃນສ່ວນຫຼາຍຂອງເຂດເງິນເອີໂຣ; ລາຄາຂຶ້ນກັບປະເທດຂອງບັນຊີ App Store ຫຼື Google Play ຂອງທ່ານ. ບ່ອນອື່ນ, App Store ຫຼື Google Play ສະແດງລາຄາເປັນສະກຸນເງິນຂອງທ່ານ, ມີ ຫຼື ບໍ່ມີພາສີທ້ອງຖິ່ນຕາມກົດຂອງປະເທດນັ້ນ, ແລະ ນັ້ນແມ່ນລາຄາທີ່ທ່ານຈ່າຍ. ລາຄາປັດຈຸບັນຢູ່ <a href=\"/pricing\">ໜ້າລາຄາ</a> (ເປັນພາສາອັງກິດ); tafs ຍັງເປັນສ່ວນໜຶ່ງຂອງແຜນ Company ຂອງ KIFF.</p><p>Solo Plus ລາຄາ ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var7 string
-			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostLO.number(TafsSoloPlusCredits))
+			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostLO.money(TafsSoloPlusCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lo_tafs_terms.templ`, Line: 45, Col: 148}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lo_tafs_terms.templ`, Line: 45, Col: 67}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " ເຄຣດິດຕໍ່ເດືອນ, ແລະ Solo Max ລາຄາ ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " ຕໍ່ເດືອນ ພ້ອມ ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var8 string
-			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostLO.money(TafsSoloMaxCents))
+			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostLO.number(TafsSoloPlusCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lo_tafs_terms.templ`, Line: 45, Col: 263}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lo_tafs_terms.templ`, Line: 45, Col: 148}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, " ຕໍ່ເດືອນ ພ້ອມ ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, " ເຄຣດິດຕໍ່ເດືອນ, ແລະ Solo Max ລາຄາ ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var9 string
-			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostLO.number(TafsSoloMaxCredits))
+			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostLO.money(TafsSoloMaxCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lo_tafs_terms.templ`, Line: 45, Col: 343}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lo_tafs_terms.templ`, Line: 45, Col: 263}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " ເຄຣດິດ, ແມ່ນ Solo ທີ່ມີເຄຣດິດຫຼາຍກວ່າ, ຂາຍແບບດຽວກັນ. ພວກມັນຍັງຂາຍຢູ່ kiff.dev, ບ່ອນທີ່ KIFF ເກັບເງິນລວມ VAT, ຄືກັນກັບ Solo ແລະ ແພັກເຄຣດິດ. ຢູ່ kiff.dev, ການປ່ຽນລະຫວ່າງ Solo, Solo Plus ແລະ Solo Max ເຮັດພາຍໃນການສະໝັກສະມາຊິກປັດຈຸບັນ. ການປ່ຽນຂຶ້ນມີຜົນເມື່ອຈ່າຍແລ້ວ, ປົກກະຕິແມ່ນທັນທີ, ແລະເກັບເງິນໃນມື້ນັ້ນສຳລັບໜຶ່ງເດືອນຂອງແຜນໃໝ່, ຫັກສ່ວນທີ່ຍັງບໍ່ໄດ້ໃຊ້ຂອງແຜນປັດຈຸບັນອອກ; ເຄຣດິດລາຍເດືອນຂອງແຜນໃໝ່ຈະແທນເຄຣດິດທີ່ເຫຼືອຂອງແຜນປັດຈຸບັນ, ແລະຫຼັງຈາກນັ້ນແຜນຈະຕໍ່ອາຍຸໃນມື້ນັ້ນທຸກເດືອນ. ການປ່ຽນລົງມີຜົນໃນການຕໍ່ອາຍຸຄັ້ງຕໍ່ໄປ, ແລະບໍ່ມີການເກັບເງິນໃດໆສຳລັບມັນກ່ອນນັ້ນ. ເຄຣດິດທີ່ລວມໃນເດືອນໜຶ່ງໝົດອາຍຸໃນທ້າຍເດືອນ; ແພັກບໍ່ມີວັນໝົດອາຍຸ.</p><p>ບໍ່ມີການທົດລອງ. Solo ທີ່ຊື້ໃນແອັບຖືກຈັດການ ແລະ ຍົກເລີກໃນການສະໝັກ Apple ຫຼື Google Play ຂອງທ່ານ, ຕາມເງື່ອນໄຂຂອງຮ້ານນັ້ນສຳລັບການຊຳລະ, ການຕໍ່ອາຍຸ ແລະ ການຄືນເງິນ. ແຜນດຳເນີນໄປຈົນສິ້ນສຸດໄລຍະທີ່ທ່ານຈ່າຍ. ຖ້າທ່ານເປັນຜູ້ບໍລິໂພກໃນສະຫະພາບເອີຣົບ ຫຼື ສາທາລະນະລັດເກົາຫຼີ, ທ່ານອາດຖອນຕົວພາຍໃນ 14 ວັນຫຼັງຈາກການຊື້. ແພັກເຄຣດິດທີ່ຊື້ໃນ kiff.dev ຈະຖືກຄືນເງິນຕາມຄຳຮ້ອງພາຍໃນ 14 ວັນຫຼັງຈາກການຊື້, ສຳລັບເຄຣດິດທີ່ເຫຼືອ; ເຄຣດິດທີ່ໃຊ້ແລ້ວບໍ່ຖືກຄືນເງິນ. <a href=\"/lo/terms#fees\">ເງື່ອນໄຂຂອງ KIFF, §8</a> ມີລາຍລະອຽດ.</p></section><section id=\"liability\"><h2>7. ຄວາມຮັບຜິດຊອບ</h2><p>tafs ຖືກໃຫ້ \"ຕາມສະພາບທີ່ເປັນ\" ແລະ \"ຕາມທີ່ມີ\", ຍົກເວັ້ນການຮັບປະກັນໃນເງື່ອນໄຂຂອງ KIFF (§10). ຕາມທີ່ກົດໝາຍອະນຸຍາດ, ທັງສອງຝ່າຍບໍ່ຮັບຜິດຊອບຕໍ່ຄວາມເສຍຫາຍທາງອ້ອມ ຫຼື ຜົນສືບເນື່ອງ, ແລະ ຄວາມຮັບຜິດຊອບລວມຂອງແຕ່ລະຝ່າຍຖືກຈຳກັດຕາມທີ່ <a href=\"/lo/terms#liability\">ເງື່ອນໄຂຂອງ KIFF, §12</a> ກ່າວ. ບໍ່ມີຫຍັງຈຳກັດຄວາມຮັບຜິດຊອບທີ່ກົດໝາຍບໍ່ອະນຸຍາດໃຫ້ຈຳກັດ.</p></section><section id=\"termination\"><h2>8. ການສິ້ນສຸດ</h2><p>ທ່ານຢຸດໄດ້ທຸກເວລາ: ລຶບບັນຊີຂອງທ່ານໃນແອັບ, ໃນ ບັນຊີ → <em>ລຶບບັນຊີ</em>. ສົ່ງອອກການສົນທະນາຂອງທ່ານກ່ອນ, ຈາກ ບັນຊີ → ສົ່ງອອກການສົນທະນາຂອງຂ້ອຍ. ພວກເຮົາອາດຢຸດການນຳໃຊ້ຂອງທ່ານສຳລັບການລະເມີດສຳຄັນທີ່ບໍ່ໄດ້ແກ້ໄຂພາຍໃນສາມສິບວັນຫຼັງຈາກແຈ້ງ, ຫຼື ທັນທີສຳລັບການລະເມີດການນຳໃຊ້ທີ່ອະນຸຍາດ. ສິດຂອງທ່ານທີ່ຈະອອກ ແລະ ເອົາຂໍ້ມູນຂອງທ່ານໄປນຳ ຢູ່ໃນ <a href=\"/lo/terms#term\">ເງື່ອນໄຂຂອງ KIFF, §9</a>.</p></section><section id=\"governing-law\"><h2>9. ການປ່ຽນແປງ ແລະ ກົດໝາຍທີ່ໃຊ້ບັງຄັບ</h2><p>ພວກເຮົາປ່ຽນເງື່ອນໄຂເຫຼົ່ານີ້ຕາມທີ່ເງື່ອນໄຂຂອງ KIFF ກ່າວສຳລັບຕົວເອງ (§16). ພວກມັນຢູ່ພາຍໃຕ້ກົດໝາຍຂອງສາທາລະນະລັດເອສໂຕເນຍ, ແລະ ຂໍ້ຂັດແຍ້ງໄປສານເຂດ Harju ໃນ Tallinn. ຖ້າທ່ານເປັນຜູ້ບໍລິໂພກໃນລັດສະມາຊິກ EU ອື່ນ, ກົດຄຸ້ມຄອງຜູ້ບໍລິໂພກທີ່ບັງຄັບຂອງປະເທດບ້ານເກີດຂອງທ່ານຍັງໃຊ້ຢູ່.</p></section><section id=\"contact\"><h2>10. ຕິດຕໍ່</h2><p>ຄຳຖາມກ່ຽວກັບສັນຍາ: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. ຄວາມຊ່ວຍເຫຼືອກ່ຽວກັບແອັບ: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. ຄວາມເປັນສ່ວນຕົວ: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, ແລະ ວິທີທີ່ tafs ຈັດການຂໍ້ມູນສ່ວນຕົວຢູ່ໃນ <a href=\"/lo/tafs/privacy\">ນະໂຍບາຍຄວາມເປັນສ່ວນຕົວຂອງ tafs</a>.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " ຕໍ່ເດືອນ ພ້ອມ ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var10 string
+			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostLO.number(TafsSoloMaxCredits))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lo_tafs_terms.templ`, Line: 45, Col: 343}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, " ເຄຣດິດ, ແມ່ນ Solo ທີ່ມີເຄຣດິດຫຼາຍກວ່າ, ຂາຍແບບດຽວກັນ. ພວກມັນຍັງຂາຍຢູ່ kiff.dev, ບ່ອນທີ່ KIFF ເກັບເງິນລວມ VAT, ຄືກັນກັບ Solo ແລະ ແພັກເຄຣດິດ. ຢູ່ kiff.dev, ການປ່ຽນລະຫວ່າງ Solo, Solo Plus ແລະ Solo Max ເຮັດພາຍໃນການສະໝັກສະມາຊິກປັດຈຸບັນ. ການປ່ຽນຂຶ້ນມີຜົນເມື່ອຈ່າຍແລ້ວ, ປົກກະຕິແມ່ນທັນທີ, ແລະເກັບເງິນໃນມື້ນັ້ນສຳລັບໜຶ່ງເດືອນຂອງແຜນໃໝ່, ຫັກສ່ວນທີ່ຍັງບໍ່ໄດ້ໃຊ້ຂອງແຜນປັດຈຸບັນອອກ; ເຄຣດິດລາຍເດືອນຂອງແຜນໃໝ່ຈະແທນເຄຣດິດທີ່ເຫຼືອຂອງແຜນປັດຈຸບັນ, ແລະຫຼັງຈາກນັ້ນແຜນຈະຕໍ່ອາຍຸໃນມື້ນັ້ນທຸກເດືອນ. ການປ່ຽນລົງມີຜົນໃນການຕໍ່ອາຍຸຄັ້ງຕໍ່ໄປ, ແລະບໍ່ມີການເກັບເງິນໃດໆສຳລັບມັນກ່ອນນັ້ນ. ເຄຣດິດທີ່ລວມໃນເດືອນໜຶ່ງໝົດອາຍຸໃນທ້າຍເດືອນ; ແພັກບໍ່ມີວັນໝົດອາຍຸ.</p><p>ບໍ່ມີການທົດລອງ. Solo ທີ່ຊື້ໃນແອັບຖືກຈັດການ ແລະ ຍົກເລີກໃນການສະໝັກ Apple ຫຼື Google Play ຂອງທ່ານ, ຕາມເງື່ອນໄຂຂອງຮ້ານນັ້ນສຳລັບການຊຳລະ, ການຕໍ່ອາຍຸ ແລະ ການຄືນເງິນ. ແຜນດຳເນີນໄປຈົນສິ້ນສຸດໄລຍະທີ່ທ່ານຈ່າຍ. ຖ້າທ່ານເປັນຜູ້ບໍລິໂພກໃນສະຫະພາບເອີຣົບ ຫຼື ສາທາລະນະລັດເກົາຫຼີ, ທ່ານອາດຖອນຕົວພາຍໃນ 14 ວັນຫຼັງຈາກການຊື້. ແພັກເຄຣດິດທີ່ຊື້ໃນ kiff.dev ຈະຖືກຄືນເງິນຕາມຄຳຮ້ອງພາຍໃນ 14 ວັນຫຼັງຈາກການຊື້, ສຳລັບເຄຣດິດທີ່ເຫຼືອ; ເຄຣດິດທີ່ໃຊ້ແລ້ວບໍ່ຖືກຄືນເງິນ. <a href=\"/lo/terms#fees\">ເງື່ອນໄຂຂອງ KIFF, §8</a> ມີລາຍລະອຽດ.</p></section><section id=\"liability\"><h2>7. ຄວາມຮັບຜິດຊອບ</h2><p>tafs ຖືກໃຫ້ \"ຕາມສະພາບທີ່ເປັນ\" ແລະ \"ຕາມທີ່ມີ\", ຍົກເວັ້ນການຮັບປະກັນໃນເງື່ອນໄຂຂອງ KIFF (§10). ຕາມທີ່ກົດໝາຍອະນຸຍາດ, ທັງສອງຝ່າຍບໍ່ຮັບຜິດຊອບຕໍ່ຄວາມເສຍຫາຍທາງອ້ອມ ຫຼື ຜົນສືບເນື່ອງ, ແລະ ຄວາມຮັບຜິດຊອບລວມຂອງແຕ່ລະຝ່າຍຖືກຈຳກັດຕາມທີ່ <a href=\"/lo/terms#liability\">ເງື່ອນໄຂຂອງ KIFF, §12</a> ກ່າວ. ບໍ່ມີຫຍັງຈຳກັດຄວາມຮັບຜິດຊອບທີ່ກົດໝາຍບໍ່ອະນຸຍາດໃຫ້ຈຳກັດ.</p></section><section id=\"termination\"><h2>8. ການສິ້ນສຸດ</h2><p>ທ່ານຢຸດໄດ້ທຸກເວລາ: ລຶບບັນຊີຂອງທ່ານໃນແອັບ, ໃນ ບັນຊີ → <em>ລຶບບັນຊີ</em>. ສົ່ງອອກການສົນທະນາຂອງທ່ານກ່ອນ, ຈາກ ບັນຊີ → ສົ່ງອອກການສົນທະນາຂອງຂ້ອຍ. ພວກເຮົາອາດຢຸດການນຳໃຊ້ຂອງທ່ານສຳລັບການລະເມີດສຳຄັນທີ່ບໍ່ໄດ້ແກ້ໄຂພາຍໃນສາມສິບວັນຫຼັງຈາກແຈ້ງ, ຫຼື ທັນທີສຳລັບການລະເມີດການນຳໃຊ້ທີ່ອະນຸຍາດ. ສິດຂອງທ່ານທີ່ຈະອອກ ແລະ ເອົາຂໍ້ມູນຂອງທ່ານໄປນຳ ຢູ່ໃນ <a href=\"/lo/terms#term\">ເງື່ອນໄຂຂອງ KIFF, §9</a>.</p></section><section id=\"governing-law\"><h2>9. ການປ່ຽນແປງ ແລະ ກົດໝາຍທີ່ໃຊ້ບັງຄັບ</h2><p>ພວກເຮົາປ່ຽນເງື່ອນໄຂເຫຼົ່ານີ້ຕາມທີ່ເງື່ອນໄຂຂອງ KIFF ກ່າວສຳລັບຕົວເອງ (§16). ພວກມັນຢູ່ພາຍໃຕ້ກົດໝາຍຂອງສາທາລະນະລັດເອສໂຕເນຍ, ແລະ ຂໍ້ຂັດແຍ້ງໄປສານເຂດ Harju ໃນ Tallinn. ຖ້າທ່ານເປັນຜູ້ບໍລິໂພກໃນລັດສະມາຊິກ EU ອື່ນ, ກົດຄຸ້ມຄອງຜູ້ບໍລິໂພກທີ່ບັງຄັບຂອງປະເທດບ້ານເກີດຂອງທ່ານຍັງໃຊ້ຢູ່.</p></section><section id=\"contact\"><h2>10. ຕິດຕໍ່</h2><p>ຄຳຖາມກ່ຽວກັບສັນຍາ: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. ຄວາມຊ່ວຍເຫຼືອກ່ຽວກັບແອັບ: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. ຄວາມເປັນສ່ວນຕົວ: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, ແລະ ວິທີທີ່ tafs ຈັດການຂໍ້ມູນສ່ວນຕົວຢູ່ໃນ <a href=\"/lo/tafs/privacy\">ນະໂຍບາຍຄວາມເປັນສ່ວນຕົວຂອງ tafs</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

@@ -48,6 +48,9 @@ templ TafsPrivacy() {
 						<li><strong>{ hostedBrowserWords("en").Label }</strong> { hostedBrowserWords("en").Text }</li>
 					}
 					<li><strong>{ bankDataWords("en").Label }</strong> { bankDataWords("en").Text }</li>
+					if VoiceForCustomers {
+						<li><strong>{ voiceWords("en").Label }</strong> { voiceWords("en").Text }</li>
+					}
 					<li><strong>Your tafs' work:</strong> each taf's runs, chats, reports, memory notes and the files they deliver, held as processor. Everyone on your account can see the files your tafs deliver.</li>
 					<li><strong>Doors:</strong> when you open a door so people can write to a taf by email, Slack or Telegram, the tafs service keeps each sender you pair, by their email address, Slack member ID or Telegram user ID (a phone number for a WhatsApp door), with the name you give them, until you remove the door or the taf. A message from someone you haven't paired waits for you as a knock, with who wrote it and what it says, for up to 30 days after the latest one. A paired sender's message goes into the taf's chat and is kept like the rest of the chat. Slack and Telegram carry the messages under their own terms. { doorMailWords("en") }</li>
 					<li><strong>Purchases:</strong> Solo and packs of credits are sold by Apple through the App Store, or by Google through Google Play's billing. They tell us what was bought, for which KIFF account (a random id), when, and their transaction or order references. They don't give us your Apple ID or Google account, name, email address or card.</li>
@@ -71,6 +74,9 @@ templ TafsPrivacy() {
 				<h2>7. Who else receives data</h2>
 				<p>We don't sell your personal data, and we don't share it for advertising.</p>
 				<p>For tafs, we use these companies: Amazon Web Services (hosting, including tafs's store and planque's connections), Clerk (sign-in for KIFF accounts), Anthropic (the AI model, run by Anthropic, Amazon Web Services, Google Cloud or Microsoft Azure), Composio (the sign-ins of managed connections, and the calls planque asks it to make), Apple (push alerts), Google (push alerts on Android, and Google Play's billing), and Amazon SES (a taf's email door; reported answers, sent to KIFF's team). The official, current list, with what each one touches and where, is on <a href="/subprocessors">/subprocessors</a>.</p>
+				if VoiceForCustomers {
+					<p>{ voiceWords("en").Sharing }</p>
+				}
 				<p>Some of them are outside the European Economic Area, mostly in the United States. <a href="/privacy#transfers">KIFF's Privacy Policy</a> says how those transfers are safeguarded.</p>
 				<p><strong>Your country.</strong> Some countries' laws ask for more than this policy says. What they add, in English and in the country's language, is on <a href="/privacy/countries">Your country</a>.</p>
 			</section>

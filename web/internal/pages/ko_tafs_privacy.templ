@@ -47,6 +47,9 @@ templ TafsPrivacyKO() {
 						<li><strong>{ hostedBrowserWords("ko").Label }</strong> { hostedBrowserWords("ko").Text }</li>
 					}
 					<li><strong>{ bankDataWords("ko").Label }</strong> { bankDataWords("ko").Text }</li>
+					if VoiceForCustomers {
+						<li><strong>{ voiceWords("ko").Label }</strong> { voiceWords("ko").Text }</li>
+					}
 					<li><strong>taf의 작업:</strong> 각 taf의 실행, 채팅, 보고서, 메모, 그리고 taf가 전달하는 파일로, 프로세서로서 보관합니다. 계정의 모든 구성원은 taf가 전달하는 파일을 볼 수 있습니다.</li>
 					<li><strong>창구:</strong> 사람들이 이메일, Slack, Telegram으로 taf에 연락할 수 있도록 창구를 열면, tafs 서비스는 내가 연결한 발신자마다 이메일 주소, Slack 멤버 ID 또는 Telegram 사용자 ID(WhatsApp 창구라면 전화번호)와 내가 붙인 이름을 창구나 taf를 삭제할 때까지 보관합니다. 연결하지 않은 사람의 메시지는 보낸 사람과 내용과 함께 노크로 나를 기다리며, 마지막 노크 후 최대 30일간 보관됩니다. 연결한 발신자의 메시지는 taf의 채팅에 들어가 채팅의 나머지 부분처럼 보관됩니다. Slack과 Telegram은 각자의 약관에 따라 메시지를 전달합니다. { doorMailWords("ko") }</li>
 					<li><strong>구매:</strong> Solo와 크레딧 팩은 App Store를 통해 Apple이, 또는 Google Play 결제를 통해 Google이 판매합니다. 이들은 무엇이 구매되었는지, 어느 KIFF 계정(무작위 ID)을 위한 것인지, 언제 구매되었는지, 그리고 거래 또는 주문 참조 번호를 당사에 알려 줍니다. 이들은 이용자의 Apple ID나 Google 계정, 이름, 이메일 주소 또는 카드를 당사에 제공하지 않습니다.</li>
@@ -70,6 +73,9 @@ templ TafsPrivacyKO() {
 				<h2>7. 데이터를 받는 다른 자</h2>
 				<p>당사는 이용자의 개인정보를 판매하지 않으며, 광고를 위해 공유하지 않습니다.</p>
 				<p>tafs를 위해 당사는 다음 회사를 이용합니다. Amazon Web Services(tafs의 저장소와 planque의 연결을 포함한 호스팅), Clerk(KIFF 계정 로그인), Anthropic(AI 모델, Anthropic, Amazon Web Services, Google Cloud 또는 Microsoft Azure가 실행), Composio(관리형 연결의 로그인 정보, 그리고 planque가 요청하는 호출), Apple(푸시 알림), Google(Android의 푸시 알림과 Google Play 결제), Amazon SES (taf의 이메일 창구; KIFF 팀에 전달되는 신고된 답변). 각 회사가 무엇을 다루고 어디에서 처리하는지를 포함한 공식적인 최신 목록은 <a href="/subprocessors">/subprocessors</a>(영어)에 있습니다.</p>
+				if VoiceForCustomers {
+					<p>{ voiceWords("ko").Sharing }</p>
+				}
 				<p>이 중 일부는 유럽경제지역 밖, 주로 미국에 있습니다. 그러한 이전이 어떻게 보호되는지는 <a href="/ko/privacy#transfers">KIFF 개인정보처리방침</a>에 있습니다.</p>
 				<p><strong>이용자의 국가.</strong> 일부 국가의 법은 이 방침이 정한 것보다 더 많은 사항을 요구합니다. 각 국가의 법이 추가하는 사항은 영어와 그 국가의 언어로 <a href="/privacy/countries">이용자의 국가</a>에 있습니다.</p>
 			</section>

@@ -47,6 +47,9 @@ templ TafsPrivacyTK() {
 						<li><strong>{ hostedBrowserWords("tk").Label }</strong> { hostedBrowserWords("tk").Text }</li>
 					}
 					<li><strong>{ bankDataWords("tk").Label }</strong> { bankDataWords("tk").Text }</li>
+					if VoiceForCustomers {
+						<li><strong>{ voiceWords("tk").Label }</strong> { voiceWords("tk").Text }</li>
+					}
 					<li><strong>Siziň taf-laryňyzyň işi:</strong> her taf-yň işlemeleri, söhbetdeşlikleri, hasabatlary, ýat belliklerini we olaryň eltip berýän faýllaryny, işleýji hökmünde saklanýar. Hasabyňyzdaky her bir adam taf-laryňyzyň eltip berýän faýllaryny görüp bilýär.</li>
 					<li><strong>Gapylar:</strong> adamlar taf-a e-poçta, Slack ýa-da Telegram arkaly ýazyp biler ýaly gapy açanyňyzda, tafs hyzmaty goşalan her bir iberijiňizi onuň e-poçta salgysy, Slack agza ID-si ýa-da Telegram ulanyjy ID-si bilen (WhatsApp gapysy üçin telefon belgisi bilen) we oňa beren adyňyz bilen, gapyny ýa-da taf-y aýyrýançaňyz saklaýar. Goşalamadyk adamyňyzyň haty kakyş hökmünde, kimiň ýazandygy we näme diýýändigi bilen, iň soňkusyndan soň 30 güne çenli size garaşýar. Goşalan iberijiniň haty taf-yň söhbetdeşligine girýär we söhbetdeşligiň galan bölegi ýaly saklanýar. Slack we Telegram hatlary öz şertleri boýunça eltýär. { doorMailWords("tk") }</li>
 					<li><strong>Satyn almalar:</strong> Solo we kredit paketlerini Apple App Store arkaly ýa-da Google Play-iň töleg ulgamy arkaly satýar. Olar bize nämäniň satyn alnandygyny, haýsy KIFF hasaby üçin (tötänleýin id), haçan, we olaryň geleşik ýa-da sargyt salgylanmalaryny habar berýär. Olar bize Apple ID-ňizi ýa-da Google hasabyňyzy, adyňyzy, email salgyňyzy ýa-da kartyňyzy bermeýär.</li>
@@ -70,6 +73,9 @@ templ TafsPrivacyTK() {
 				<h2>7. Maglumatlary ýene kim alýar</h2>
 				<p>Biz şahsy maglumatlaryňyzy satmaýarys we mahabat üçin paýlaşmaýarys.</p>
 				<p>tafs üçin biz şu kompaniýalary ulanýarys: Amazon Web Services (hosting, şol sanda tafs-yň saklaýjysy we planque-yň birikmeleri), Clerk (KIFF hasaplary üçin giriş), Anthropic (AI modeli, Anthropic, Amazon Web Services, Google Cloud ýa-da Microsoft Azure tarapyndan işledilýär), Composio (dolandyrylýan birikmeleriň girişleri we planque-yň ondan haýyş edýän çagyryşlary), Apple (push duýduryşlary), Google (Android-de push duýduryşlary we Google Play-iň töleg ulgamy) we Amazon SES (taf-yň email gapysy; KIFF toparyna iberilýän habar berlen jogaplar). Resmi, häzirki sanaw, her biriniň degýän zady we ýeri bilen, <a href="/subprocessors">/subprocessors</a> sahypasynda (iňlis dilinde) bar.</p>
+				if VoiceForCustomers {
+					<p>{ voiceWords("tk").Sharing }</p>
+				}
 				<p>Olaryň käbiri Ýewropa Ykdysady Zolagyndan daşarda, köplenç Amerikanyň Birleşen Ştatlarynda. Şol geçirmeleriň nähili goralýandygyny <a href="/tk/privacy#transfers">KIFF-iň Gizlinlik syýasaty</a> aýdýar.</p>
 				<p><strong>Siziň ýurduňyz.</strong> Käbir ýurtlaryň kanunlary bu syýasatyň aýdýanyndan köpüsini talap edýär. Olaryň goşýan zatlary, iňlis dilinde we ýurduň dilinde, <a href="/privacy/countries">Siziň ýurduňyz</a> (iňlis dilinde) sahypasynda bar.</p>
 			</section>

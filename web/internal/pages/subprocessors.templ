@@ -31,7 +31,7 @@ templ subprocessorsHead() {
 		<p class="legal-badge">Subprocessors · v0.1</p>
 		<h1>Subprocessors</h1>
 		<p class="legal-meta">
-			<strong>Last updated:</strong> 5 December 2026.
+			<strong>Last updated:</strong> 6 December 2026.
 		</p>
 		<p class="legal-disclaimer">
 			The companies Kiff Agents OÜ uses to run KIFF Cloud and
@@ -138,6 +138,12 @@ templ subprocessorsList() {
 						<td>What's sent to it: the same as in Anthropic's row, and only while it's the provider in use. Microsoft runs the endpoint; Anthropic processes what's sent, under Anthropic's own terms, as in Anthropic's row</td>
 						<td>European Union: an Azure-hosted deployment in the EU data zone only</td>
 					</tr>
+					<tr id="azure-speech">
+						<td>Microsoft Azure (speech)</td>
+						<td>Voice in tafs: understanding what a person says to their taf and speaking the taf's answers back, through Microsoft's speech service and an OpenAI speech model Microsoft runs. It also hosts tafs voice's relay, which passes the audio on and keeps none of it. Only for people who turned voice on. tafs only</td>
+						<td>What the microphone hears from the tap until the person stops, and the taf's answers and its finished results, with codes and keys hidden. No recording is kept by tafs. Microsoft keeps none of it, except a part its automatic checks flag as possible misuse, kept for review by its people in Europe</td>
+						<td>European Union: an EU Data Zone deployment in Sweden; Microsoft may process it in any EU Member State</td>
+					</tr>
 				</tbody>
 			</table>
 		</div>
@@ -188,7 +194,7 @@ templ subprocessorsChanges() {
 
 		<p class="legal-footnote">
 			<strong>Document version:</strong> v0.1.<br/>
-			<strong>Last updated:</strong> 5 December 2026.
+			<strong>Last updated:</strong> 6 December 2026.
 		</p>
 	</section>
 }

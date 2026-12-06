@@ -88,59 +88,72 @@ func TafsTermsJA() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "からで、有効期限はありません。tafの実行ごとに、その実行で使ったAIの分のクレジットを消費します。Coachと、tafの設定は、Coachの公正利用の範囲内で料金に含まれます。これらはユーロ圏の大半の国での価格で、価格はApp StoreまたはGoogle Playのアカウントの国によって決まります。その他の地域では、App StoreまたはGoogle Playがあなたの通貨での価格を、その国の規則に従って現地の税込みまたは税抜きで表示し、その価格があなたの支払う価格です。現在の価格は<a href=\"/pricing\">料金ページ</a>（英語）に掲載しています。tafsはKIFFのCompanyプランにも含まれます。</p><p>月額")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "からで、有効期限はありません。tafの実行ごとに、その実行で使ったAIの分のクレジットを消費します。")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var6 string
-			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostJA.money(TafsSoloPlusCents))
+			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(voiceTermsWords("ja"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ja_tafs_terms.templ`, Line: 46, Col: 50}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ja_tafs_terms.templ`, Line: 45, Col: 644}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "で毎月")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "Coachと、tafの設定は、Coachの公正利用の範囲内で料金に含まれます。これらはユーロ圏の大半の国での価格で、価格はApp StoreまたはGoogle Playのアカウントの国によって決まります。その他の地域では、App StoreまたはGoogle Playがあなたの通貨での価格を、その国の規則に従って現地の税込みまたは税抜きで表示し、その価格があなたの支払う価格です。現在の価格は<a href=\"/pricing\">料金ページ</a>（英語）に掲載しています。tafsはKIFFのCompanyプランにも含まれます。</p><p>月額")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var7 string
-			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostJA.number(TafsSoloPlusCredits))
+			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostJA.money(TafsSoloPlusCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ja_tafs_terms.templ`, Line: 46, Col: 101}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ja_tafs_terms.templ`, Line: 46, Col: 50}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "クレジットのSolo Plusと、月額")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "で毎月")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var8 string
-			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostJA.money(TafsSoloMaxCents))
+			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostJA.number(TafsSoloPlusCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ja_tafs_terms.templ`, Line: 46, Col: 178}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ja_tafs_terms.templ`, Line: 46, Col: 101}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "で毎月")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "クレジットのSolo Plusと、月額")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var9 string
-			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostJA.number(TafsSoloMaxCredits))
+			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostJA.money(TafsSoloMaxCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ja_tafs_terms.templ`, Line: 46, Col: 228}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ja_tafs_terms.templ`, Line: 46, Col: 178}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "クレジットのSolo Maxは、クレジットを増やしたSoloで、同じ方法で販売されます。kiff.devでも販売され、KIFFがVAT込みで請求します。Soloとクレジットパックも同様です。kiff.devでは、Solo、Solo Plus、Solo Maxの間の変更は現在のサブスクリプションのまま行います。上位プランへの変更は支払いが完了した時点で、通常はすぐに適用され、その日に新しいプランの一か月分から現在のプランの未使用分を差し引いた額が請求されます。新しいプランの毎月のクレジットが現在のプランの残りのクレジットに置き換わり、以後プランは毎月その日に更新されます。下位プランへの変更は次回の更新時に適用され、それまでこの変更について請求されることはありません。その月に含まれるクレジットは月末に失効します。パックは失効しません。</p><p>無料トライアルはありません。アプリ内で購入したSoloは、AppleまたはGoogle Playのサブスクリプションで、そのストアの支払い、更新、返金に関する規約に従って管理および解約します。プランは、支払った期間の終わりまで継続します。あなたがEUまたは大韓民国の消費者である場合、購入から14日以内であれば撤回できます。kiff.devで購入したクレジットパックは、購入から14日以内であれば、ご請求により残っているクレジット分を返金します。すでに使ったクレジットは返金されません。詳細は<a href=\"/ja/terms#fees\">KIFFの利用規約、§8</a>にあります。</p></section><section id=\"liability\"><h2>7. 責任</h2><p>tafsは、KIFFの利用規約の保証（§10）を除き、「現状のまま」かつ「提供可能な範囲で」提供されます。法律が許す範囲で、いずれの当事者も間接損害または結果的損害について責任を負わず、各当事者の責任の総額は<a href=\"/ja/terms#liability\">KIFFの利用規約、§12</a>の定めるとおりに制限されます。法律が制限を認めない責任は、何によっても制限されません。</p></section><section id=\"termination\"><h2>8. 終了</h2><p>あなたはいつでも利用をやめることができます。アプリのアカウント → <em>アカウントを削除</em>でアカウントを削除してください。その前に、アカウント → チャットをエクスポートでチャットをエクスポートしてください。重大な違反が通知から三十日以内に是正されない場合、または適正利用の違反があった場合は直ちに、私たちはあなたの利用を終了することがあります。退会してデータを持ち出すあなたの権利は、<a href=\"/ja/terms#term\">KIFFの利用規約、§9</a>にあります。</p></section><section id=\"governing-law\"><h2>9. 変更と準拠法</h2><p>私たちは、KIFFの利用規約がそれ自体について定める方法（§16）で、この規約を変更します。この規約はエストニア共和国の法律に準拠し、紛争はタリンのハリュ郡裁判所で扱われます。あなたが他のEU加盟国の消費者である場合、あなたの居住国の強行的な消費者保護規定は引き続き適用されます。</p></section><section id=\"contact\"><h2>10. お問い合わせ</h2><p>契約に関するご質問：<a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>。アプリについてのサポート：<a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>。プライバシー：<a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>。tafsによる個人データの取り扱いは<a href=\"/ja/tafs/privacy\">tafsプライバシーポリシー</a>に記載しています。</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "で毎月")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var10 string
+			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostJA.number(TafsSoloMaxCredits))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ja_tafs_terms.templ`, Line: 46, Col: 228}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "クレジットのSolo Maxは、クレジットを増やしたSoloで、同じ方法で販売されます。kiff.devでも販売され、KIFFがVAT込みで請求します。Soloとクレジットパックも同様です。kiff.devでは、Solo、Solo Plus、Solo Maxの間の変更は現在のサブスクリプションのまま行います。上位プランへの変更は支払いが完了した時点で、通常はすぐに適用され、その日に新しいプランの一か月分から現在のプランの未使用分を差し引いた額が請求されます。新しいプランの毎月のクレジットが現在のプランの残りのクレジットに置き換わり、以後プランは毎月その日に更新されます。下位プランへの変更は次回の更新時に適用され、それまでこの変更について請求されることはありません。その月に含まれるクレジットは月末に失効します。パックは失効しません。</p><p>無料トライアルはありません。アプリ内で購入したSoloは、AppleまたはGoogle Playのサブスクリプションで、そのストアの支払い、更新、返金に関する規約に従って管理および解約します。プランは、支払った期間の終わりまで継続します。あなたがEUまたは大韓民国の消費者である場合、購入から14日以内であれば撤回できます。kiff.devで購入したクレジットパックは、購入から14日以内であれば、ご請求により残っているクレジット分を返金します。すでに使ったクレジットは返金されません。詳細は<a href=\"/ja/terms#fees\">KIFFの利用規約、§8</a>にあります。</p></section><section id=\"liability\"><h2>7. 責任</h2><p>tafsは、KIFFの利用規約の保証（§10）を除き、「現状のまま」かつ「提供可能な範囲で」提供されます。法律が許す範囲で、いずれの当事者も間接損害または結果的損害について責任を負わず、各当事者の責任の総額は<a href=\"/ja/terms#liability\">KIFFの利用規約、§12</a>の定めるとおりに制限されます。法律が制限を認めない責任は、何によっても制限されません。</p></section><section id=\"termination\"><h2>8. 終了</h2><p>あなたはいつでも利用をやめることができます。アプリのアカウント → <em>アカウントを削除</em>でアカウントを削除してください。その前に、アカウント → チャットをエクスポートでチャットをエクスポートしてください。重大な違反が通知から三十日以内に是正されない場合、または適正利用の違反があった場合は直ちに、私たちはあなたの利用を終了することがあります。退会してデータを持ち出すあなたの権利は、<a href=\"/ja/terms#term\">KIFFの利用規約、§9</a>にあります。</p></section><section id=\"governing-law\"><h2>9. 変更と準拠法</h2><p>私たちは、KIFFの利用規約がそれ自体について定める方法（§16）で、この規約を変更します。この規約はエストニア共和国の法律に準拠し、紛争はタリンのハリュ郡裁判所で扱われます。あなたが他のEU加盟国の消費者である場合、あなたの居住国の強行的な消費者保護規定は引き続き適用されます。</p></section><section id=\"contact\"><h2>10. お問い合わせ</h2><p>契約に関するご質問：<a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>。アプリについてのサポート：<a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>。プライバシー：<a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>。tafsによる個人データの取り扱いは<a href=\"/ja/tafs/privacy\">tafsプライバシーポリシー</a>に記載しています。</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
