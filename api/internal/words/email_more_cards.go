@@ -30,7 +30,7 @@ var emailCardsMore = map[string]EmailLines{
 		"Ordinal":                   "other={0}",
 		"OutsideCard":               "خارج الـ Card",
 		"OverActionLimit":           "فوق حد الـ Card للإجراء الواحد",
-		"OverCalls":                 "فوق حده البالغ {0} من الاستدعاءات: سيكون هذا رقم {1}",
+		"OverCalls":                 "فوق حدها البالغ {0} من الاستدعاءات: سيكون هذا رقم {1}",
 		"OverCardTotal":             "فوق إجمالي الـ Card",
 		"OverForOneCall":            "{0} يتجاوز حد {1} للاستدعاء الواحد",
 		"OverTheTotal":              "{0} سيتجاوز إجمالي {1}",
