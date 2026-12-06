@@ -787,6 +787,7 @@ type mintedSession struct {
 	created      string // a device this sign-in made, undone if it doesn't finish
 	relabel      func() // a new name for a device the key already has, once it finishes
 	alsoApproves bool   // a second phone that enrolled its approval key: the person is told
+	rekeyed      bool   // a known device that approves with another approval key now: told as a re-link
 	label        string
 	shownMode    string // the approval mode the device is told
 }
@@ -806,7 +807,7 @@ func (h *DeviceAuthHandler) mintSession(w http.ResponseWriter, r *http.Request, 
 	// to its approval key, or view-only (no approval key: a computer that
 	// approves with a passkey, until passkey approvals; a phone without
 	// one). Only sessions from before approval modes keep "".
-	mode, alsoApproves := "", false
+	mode, alsoApproves, rekeyed := "", false, false
 	if deviceKey != nil {
 		mode = auth.ApprovalModeView
 	}
@@ -823,7 +824,16 @@ func (h *DeviceAuthHandler) mintSession(w http.ResponseWriter, r *http.Request, 
 		// computer pairs, and a passkey or software key never enrols here.
 		switch {
 		case has && phoneEnrols(platform, approvalKey, passkey, keyStore):
-			alsoApproves = true
+			// The email says another device already approves: one with
+			// another key. The phone's own row, active or just removed,
+			// is never that device.
+			other, oerr := h.devices.HasOtherApprovalDevice(r.Context(), id.Tenant, id.Subject, now.Add(-auth.ApprovalDeviceKept), deviceKey)
+			if oerr != nil {
+				h.logger.ErrorContext(r.Context(), "device approve: read approval devices failed", slog.String("err", oerr.Error()))
+				writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "could not read the devices"})
+				return mintedSession{}, false
+			}
+			alsoApproves = other
 		case has:
 			approvalKey, mode = nil, auth.ApprovalModeView
 		}
@@ -899,6 +909,21 @@ func (h *DeviceAuthHandler) mintSession(w http.ResponseWriter, r *http.Request, 
 		case created != "":
 		case err == nil:
 			sess.DeviceID = existing.ID
+			// The same device key that already approved, signing in again, is no
+			// new approver: that email goes only for a device this sign-in made,
+			// or one that holds an approval key for the first time. If it now
+			// brings another approval key than its last session held, it's told
+			// as a re-link, as a signed re-link is: sign-in is never the quiet way.
+			if existing.HasApprovalKey {
+				alsoApproves = false
+				if approvalKey != nil {
+					last, lerr := h.sessions.LastApprovalKey(r.Context(), existing.ID)
+					if lerr != nil {
+						h.logger.WarnContext(r.Context(), "device approve: read the device's last approval key failed", slog.String("device", existing.ID), slog.String("err", lerr.Error()))
+					}
+					rekeyed = lerr != nil || !bytes.Equal(last, approvalKey)
+				}
+			}
 			// Kept before the session, so a sign-in that fails after it errs
 			// toward the device counting as one that approves.
 			if approvalKey != nil {
@@ -948,7 +973,7 @@ func (h *DeviceAuthHandler) mintSession(w http.ResponseWriter, r *http.Request, 
 	if deviceKey != nil {
 		shown = auth.ShownApprovalMode(sess.ApprovalMode, approvalKey != nil, keyStore)
 	}
-	return mintedSession{token: gen.Plaintext, sess: sess, created: created, relabel: relabel, alsoApproves: alsoApproves, label: label, shownMode: shown}, true
+	return mintedSession{token: gen.Plaintext, sess: sess, created: created, relabel: relabel, alsoApproves: alsoApproves, rekeyed: rekeyed, label: label, shownMode: shown}, true
 }
 
 // undoMint revokes a minted session, and the device it made, when the sign-in
@@ -959,14 +984,18 @@ func (h *DeviceAuthHandler) undoMint(r *http.Request, m mintedSession, now time.
 }
 
 // finishMint does what follows a sign-in that finished: the device's new name,
-// tafs told, and the email when a second phone now approves.
+// tafs told, and the email when a second phone now approves or a known one
+// approves with another key.
 func (h *DeviceAuthHandler) finishMint(r *http.Request, id auth.Identity, m mintedSession) {
 	if m.relabel != nil {
 		m.relabel()
 	}
 	h.throughTafs(r.Context(), id)
-	if m.alsoApproves {
+	switch {
+	case m.alsoApproves:
 		h.newApproverNotice(r.Context(), id.Tenant, id.Subject, m.label)
+	case m.rekeyed:
+		h.relinkNotice(r.Context(), id.Tenant, id.Subject, m.label)
 	}
 }
 

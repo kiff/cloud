@@ -429,6 +429,22 @@ func (s *PostgresDeveloperSessionStore) ApprovalKeysInTenant(ctx context.Context
 	return keys, rows.Err()
 }
 
+func (s *PostgresDeveloperSessionStore) LastApprovalKey(ctx context.Context, deviceID string) ([]byte, error) {
+	if deviceID == "" {
+		return nil, nil
+	}
+	var key []byte
+	err := s.pool.QueryRow(ctx, `SELECT approval_public_key FROM cloud_meta.developer_sessions
+WHERE device_id = $1 AND approval_public_key IS NOT NULL ORDER BY created_at DESC, id DESC LIMIT 1`, deviceID).Scan(&key)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("read a device's last approval key: %w", err)
+	}
+	return key, nil
+}
+
 func (s *PostgresDeveloperSessionStore) RevokeForDevice(ctx context.Context, deviceID string, at time.Time) error {
 	if deviceID == "" {
 		return nil

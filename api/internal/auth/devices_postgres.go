@@ -158,6 +158,16 @@ WHERE tenant_id = $1 AND subject = $2 AND has_approval_key AND (revoked_at IS NU
 	return has, nil
 }
 
+func (s *PostgresDeviceStore) HasOtherApprovalDevice(ctx context.Context, tenant, subject string, since time.Time, key []byte) (bool, error) {
+	var has bool
+	err := s.pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM cloud_meta.approval_devices
+WHERE tenant_id = $1 AND subject = $2 AND has_approval_key AND (revoked_at IS NULL OR revoked_at >= $3) AND NOT (public_key = $4 AND revoked_at IS NULL))`, tenant, subject, since.UTC(), key).Scan(&has)
+	if err != nil {
+		return false, fmt.Errorf("read approval devices: %w", err)
+	}
+	return has, nil
+}
+
 func (s *PostgresDeviceStore) FindByKey(ctx context.Context, tenant, subject string, key []byte) (ApprovalDevice, error) {
 	d, err := scanDevice(s.pool.QueryRow(ctx, `SELECT `+sqlDeviceColumns+` FROM cloud_meta.approval_devices
 WHERE tenant_id = $1 AND subject = $2 AND public_key = $3 AND revoked_at IS NULL ORDER BY created_at LIMIT 1`, tenant, subject, key))
