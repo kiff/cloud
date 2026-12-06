@@ -93,7 +93,8 @@ func TestARaiseOfTheSpendLimitIsRecorded(t *testing.T) {
 }
 
 // Turning Company's voice calls past the credits on, signed on a phone, is recorded with the phone's name and the
-// period's spend past the included credits; turning it off is recorded too. A refusal records nothing.
+// period's spend past the included credits; turning it off is recorded too. A refusal records nothing, and so does
+// turning it to what it already is.
 func TestTheVoiceSettingIsRecorded(t *testing.T) {
 	r := newUsageRig(t, map[string]any{tenant.MetadataKeyPlan: "team"})
 	r.mux = http.NewServeMux()
@@ -116,9 +117,21 @@ func TestTheVoiceSettingIsRecorded(t *testing.T) {
 	if rr := serve(policed, phone, http.MethodPut, "/v1/me/usage/voice", on, sig); rr.Code != http.StatusOK {
 		t.Fatalf("on, signed: %d %s", rr.Code, rr.Body.String())
 	}
-	r.now = r.now.Add(time.Hour)
+	// On again, signed afresh: it's on already, so nothing changes and nothing is recorded.
+	r.now = r.now.Add(30 * time.Minute)
+	again := map[string]string{auth.DeviceSignatureHeader: p.signedRequest(r.id, http.MethodPut, "/v1/me/usage/voice", on, time.Now().Add(time.Second))}
+	if rr := serve(policed, phone, http.MethodPut, "/v1/me/usage/voice", on, again); rr.Code != http.StatusOK || !strings.Contains(rr.Body.String(), `"on":true,"by":"alice","at":"2026-10-22T12:00:00Z"`) {
+		t.Fatalf("on when on: %d %s", rr.Code, rr.Body.String())
+	}
+	if cs, _ := r.tenants.BillingChanges(context.Background(), r.id, 0); len(cs) != 1 {
+		t.Fatalf("on when on recorded: %+v", cs)
+	}
+	r.now = r.now.Add(30 * time.Minute)
 	if rr := serve(policed, phone, http.MethodDelete, "/v1/me/usage/voice", "", nil); rr.Code != http.StatusOK {
 		t.Fatalf("off: %d %s", rr.Code, rr.Body.String())
+	}
+	if rr := serve(policed, phone, http.MethodDelete, "/v1/me/usage/voice", "", nil); rr.Code != http.StatusOK || !strings.Contains(rr.Body.String(), `"on":false`) {
+		t.Fatalf("off when off: %d %s", rr.Code, rr.Body.String())
 	}
 	cs, err := r.tenants.BillingChanges(context.Background(), r.id, 0)
 	if err != nil || len(cs) != 2 {

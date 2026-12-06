@@ -251,8 +251,12 @@ manage billing. Each has `id`, `kind` (`spend_limit` or
 the account's members), `via` (the name of the device it came from, absent
 from the web), `from_cents` and `to_cents` for the limit (a limit never set
 reads as the €50 it stands for) or `from_on` and `to_on` for the setting,
-`period_start`, and `beyond_cents`: what that period had already spent past
-the included credits. The records go when the account is deleted.
+`period_start`, and `beyond_cents`: what that period had been billed past
+the included credits when the change was made (open calls' held credits
+aren't billed yet, so they aren't in it). Turning the setting to what it
+already is changes nothing and records nothing. `via` is a name a person
+gave their device: draw it as plain text, isolated from the text around it.
+The records go when the account is deleted.
 
 Only the hold's key reaches its routes, as `Authorization: Bearer <key>`.
 The path's id must be that key's hold. A session of any kind answers `401

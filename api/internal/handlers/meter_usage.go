@@ -1078,6 +1078,12 @@ func (h *MeterUsageHandler) setVoiceIntoLimit(w http.ResponseWriter, r *http.Req
 		return
 	}
 	was := tenant.VoiceIntoLimitOf(t).On
+	// Turning it to what it is changes nothing: nothing is stored, no record is made, and who set it last and when
+	// stay as they were.
+	if was == on {
+		writeJSON(w, http.StatusOK, viewOfVoiceIntoLimit(id, t))
+		return
+	}
 	now := h.now().UTC()
 	// The change's record, written with it: who turned it, on which device, in which period, and what that period
 	// had spent past the included credits.
