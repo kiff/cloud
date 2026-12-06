@@ -191,7 +191,10 @@ That session:
   `/v1/me/card-exceptions` and `/v1/me/agent-drafts` list nothing else,
   and another agent's draft answers `404`;
 - asks for a run grant that ends when it does, never later; once it has
-  ended, `POST /v1/me/run-grants` answers `401 session_ended`.
+  ended, `POST /v1/me/run-grants` answers `401 session_ended`. A grant it
+  asked for before a sign-out isn't ended by the sign-out: it lasts until
+  the voice session's own end, 11 minutes at most, and each use still
+  checks that the person may use the agent.
 
 `GET /v1/me` answers `session_purpose: "voice"`, `session_taf` and
 `session_agent` for it. A person has one call at a time: asking from
