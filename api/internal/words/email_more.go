@@ -437,6 +437,10 @@ var (
 	moreWords = map[string]*Words{}
 )
 
+// arabicComma are the languages written with the Arabic comma: Arabic, Persian,
+// Urdu, Pashto and Dhivehi. Hebrew writes ",".
+var arabicComma = map[string]bool{"ar": true, "fa": true, "ur": true, "ps": true, "dv": true}
+
 // emailWordsFor is English with lang's email lines laid over it, when lang has all of the core: an entry with a
 // core line missing is read as none, so an email is never half in a language and half in English.
 func emailWordsFor(lang Lang) (*Words, bool) {
@@ -459,6 +463,7 @@ func emailWordsFor(lang Lang) (*Words, bool) {
 		}
 	}
 	setEmailLines(&w, string(lang), use)
+	w.ArabicComma = arabicComma[string(lang)]
 	moreWords[string(lang)] = &w
 	return &w, true
 }
