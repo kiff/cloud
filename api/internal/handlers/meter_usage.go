@@ -68,10 +68,12 @@ var PeopleCountedSince = time.Date(2026, 10, 27, 14, 37, 0, 0, time.UTC)
 type MeterUsageHandler struct {
 	tenants tenant.Store
 	// voice, the period's included voice seconds used; nil: not listed.
-	voice  VoiceIncludedRead
-	meter  MeterReader
-	titles GatewayToolTitles // optional; each counted task's tool title, as the Record shows it
-	names  UsageAgentNames   // optional; each agent's name, from its record
+	voice VoiceIncludedRead
+	// balance, the account's balance for a billing change's record (WithBalance).
+	balance BalanceNow
+	meter   MeterReader
+	titles  GatewayToolTitles // optional; each counted task's tool title, as the Record shows it
+	names   UsageAgentNames   // optional; each agent's name, from its record
 	// packs, the pack tasks; catalog, the pack table. Nil: no packs.
 	packs   packs.Ledger
 	catalog packs.Catalog
@@ -600,6 +602,13 @@ type VoiceIncludedRead interface {
 }
 
 // WithVoice adds the voice seconds the plan still includes to the usage.
+// WithBalance reads the account's balance for the record of a change to what it may spend (the credits
+// handler's BalanceNow); without it, a change records its period's start and nothing spent.
+func (h *MeterUsageHandler) WithBalance(b BalanceNow) *MeterUsageHandler {
+	h.balance = b
+	return h
+}
+
 func (h *MeterUsageHandler) WithVoice(v VoiceIncludedRead) *MeterUsageHandler {
 	h.voice = v
 	return h
@@ -1060,15 +1069,33 @@ func (h *MeterUsageHandler) setVoiceIntoLimit(w http.ResponseWriter, r *http.Req
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "no_spend_limit", "message": "Only a Company plan has a spend limit."})
 		return
 	}
-	was := tenant.VoiceIntoLimitOf(t).On
 	now := h.now().UTC()
-	if err := h.tenants.SetMetadata(r.Context(), t.ID, tenant.MetadataKeyVoiceIntoLimit, tenant.VoiceIntoLimitValue(on, id.Subject, now)); err != nil {
+	// The change's record: who turned it, on which device, in which period, and what that period had spent past the
+	// included credits. The store decides under the write's own lock whether it changes, so an off is never answered
+	// without being stored, and writes the record with it, from what it was then.
+	rec, err := billingChange(r.Context(), h.balance, id, t, tenant.BillingChangeVoiceIntoLimit, 0, 0, now)
+	if err != nil {
+		h.logger.ErrorContext(r.Context(), "usage: voice into limit's balance read failed", slog.String("tenant", t.ID), slog.String("err", err.Error()))
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "could not record it"})
+		return
+	}
+	changed, err := h.tenants.TurnVoiceIntoLimit(r.Context(), t.ID, on, rec)
+	if err != nil {
 		h.logger.ErrorContext(r.Context(), "usage: set voice into limit failed", slog.String("tenant", t.ID), slog.String("err", err.Error()))
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "could not record it"})
 		return
 	}
-	h.logger.InfoContext(r.Context(), "credits: voice into limit", slog.String("tenant", t.ID), slog.String("by", id.Subject),
-		slog.Bool("from", was), slog.Bool("to", on))
+	if !changed {
+		// It already was: nothing is stored or recorded, and who set it last and when stay as they were.
+		if cur, err := h.tenants.Get(r.Context(), t.ID); err == nil {
+			t = cur
+		}
+		v := viewOfVoiceIntoLimit(id, t)
+		v.On = on
+		writeJSON(w, http.StatusOK, v)
+		return
+	}
+	h.logger.InfoContext(r.Context(), "credits: voice into limit", slog.String("tenant", t.ID), slog.String("by", id.Subject), slog.Bool("to", on))
 	writeJSON(w, http.StatusOK, voiceIntoLimitView{On: on, By: id.Subject, At: &now})
 }
 

@@ -101,6 +101,9 @@ var cloudMetaErased = []string{
 	"task_pack_requests",
 	// Which run each pack of credits paid for.
 	"credit_pack_draws",
+	// Who raised the spend limit or turned voice past the credits, and on
+	// which device: the account's own record of what it let itself spend.
+	"billing_changes",
 }
 
 // cloudMetaErasedThroughParent are keyed by their parent, not the

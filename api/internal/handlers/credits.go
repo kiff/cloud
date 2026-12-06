@@ -121,6 +121,7 @@ func (h *CreditsHandler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET /v1/me/usage/credits/runs", h.runs)
 	mux.HandleFunc("GET /v1/me/usage/credits/days", h.creditDays)
 	mux.HandleFunc("PUT /v1/me/usage/limit", h.raise)
+	mux.HandleFunc("GET /v1/me/billing/changes", h.billingChanges)
 }
 
 // runUsage is a run's usage report, as its runtime sends it.

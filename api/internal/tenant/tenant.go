@@ -269,8 +269,22 @@ type Store interface {
 	// (MetadataKeySpendLimitCents) to to, in one step, only while it is
 	// from; one with none reads as unset. ErrLimitChanged when it isn't
 	// from, so two raises from the same limit add one step, and
-	// ErrNotFound when the tenant id does not exist.
-	RaiseSpendLimit(ctx context.Context, id string, from, to, unset int64) error
+	// ErrNotFound when the tenant id does not exist. rec, the raise's
+	// record (BillingChange), is written with it in one step: a raise is
+	// never stored without it.
+	RaiseSpendLimit(ctx context.Context, id string, from, to, unset int64, rec BillingChange) error
+
+	// TurnVoiceIntoLimit turns Company's voice-past-the-credits setting
+	// (MetadataKeyVoiceIntoLimit) to on, as rec.By at rec.At, deciding under
+	// the write's own lock whether it changes: false, with nothing written,
+	// when it already is on (or off). When it changes, its record is written
+	// in the same step, from what it was then. ErrNotFound when the tenant
+	// id does not exist.
+	TurnVoiceIntoLimit(ctx context.Context, id string, on bool, rec BillingChange) (bool, error)
+
+	// BillingChanges lists the account's billing changes, newest first, at
+	// most limit (and at most BillingChangesListed).
+	BillingChanges(ctx context.Context, id string, limit int) ([]BillingChange, error)
 
 	// MarkCreditsWarned records, once, that the account was warned at pct
 	// of what the period that starts at period has: false when it already

@@ -14,13 +14,16 @@ type MemoryStore struct {
 	mu     sync.RWMutex
 	byID   map[string]Tenant
 	bySlug map[string]string // slug -> id
+	// changes are each account's billing changes, oldest first.
+	changes map[string][]BillingChange
 }
 
 // NewMemoryStore returns an empty in-memory store.
 func NewMemoryStore() *MemoryStore {
 	return &MemoryStore{
-		byID:   map[string]Tenant{},
-		bySlug: map[string]string{},
+		byID:    map[string]Tenant{},
+		bySlug:  map[string]string{},
+		changes: map[string][]BillingChange{},
 	}
 }
 
@@ -123,7 +126,10 @@ func (s *MemoryStore) SetStatus(_ context.Context, id string, status Status, pro
 }
 
 // RaiseSpendLimit implements Store.
-func (s *MemoryStore) RaiseSpendLimit(_ context.Context, id string, from, to, unset int64) error {
+func (s *MemoryStore) RaiseSpendLimit(_ context.Context, id string, from, to, unset int64, rec BillingChange) error {
+	if err := rec.valid(); err != nil {
+		return err
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	t, ok := s.byID[id]
@@ -147,7 +153,34 @@ func (s *MemoryStore) RaiseSpendLimit(_ context.Context, id string, from, to, un
 	}
 	t.Metadata[MetadataKeySpendLimitCents] = float64(to)
 	s.byID[id] = t
+	s.changes[id] = append(s.changes[id], rec.stamped(id))
 	return nil
+}
+
+// TurnVoiceIntoLimit implements Store.
+func (s *MemoryStore) TurnVoiceIntoLimit(_ context.Context, id string, on bool, rec BillingChange) (bool, error) {
+	rec.Kind = BillingChangeVoiceIntoLimit
+	if err := rec.valid(); err != nil {
+		return false, err
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	t, ok := s.byID[id]
+	if !ok {
+		return false, ErrNotFound
+	}
+	was := VoiceIntoLimitOf(t).On
+	if was == on {
+		return false, nil
+	}
+	if t.Metadata == nil {
+		t.Metadata = map[string]any{}
+	}
+	t.Metadata[MetadataKeyVoiceIntoLimit] = VoiceIntoLimitValue(on, rec.By, rec.At)
+	s.byID[id] = t
+	rec.Kind, rec.From, rec.To = BillingChangeVoiceIntoLimit, onOff(was), onOff(on)
+	s.changes[id] = append(s.changes[id], rec.stamped(id))
+	return true, nil
 }
 
 // MarkCreditsWarned implements Store.

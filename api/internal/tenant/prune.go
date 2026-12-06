@@ -223,6 +223,7 @@ var cloudMetaKeptOnPrune = map[string]string{
 	"task_pack_draws":                "billing: what each pack paid for; goes with its pack",
 	"credit_packs":                   "billing: the packs of credits bought, which never expire",
 	"credit_pack_draws":              "billing: which run each pack of credits paid for; goes with its pack",
+	"billing_changes":                "billing: who raised the spend limit or turned voice past the credits, kept like the invoices; goes with the account",
 	"task_pack_takebacks":            "billing: a payment taken back before its pack was recorded; no tenant column, pruned after 30 days by the ledger",
 	"credit_pack_share_takebacks":    "billing: a payment partly refunded before its pack of credits was recorded; no tenant column, pruned after 30 days by the ledger",
 	"billing_usage_events":           "billing",

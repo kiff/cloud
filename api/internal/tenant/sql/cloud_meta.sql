@@ -34,3 +34,24 @@ CREATE INDEX IF NOT EXISTS tenants_status_idx
 -- PostgresStore.Create generates one server-side when the field is empty.
 ALTER TABLE cloud_meta.tenants
     ADD COLUMN IF NOT EXISTS redaction_salt BYTEA NULL;
+
+-- What an account let itself spend, and who: each raise of the spend limit
+-- and each turn of the voice setting (tenant.BillingChange), written in the
+-- same transaction as the change. by_subject is a person's subject, never an
+-- address; via is the device's or passkey's own name, '' from the web. Erased
+-- with the account.
+CREATE TABLE IF NOT EXISTS cloud_meta.billing_changes (
+    id            TEXT        PRIMARY KEY,
+    tenant_id     TEXT        NOT NULL REFERENCES cloud_meta.tenants(id) ON DELETE CASCADE,
+    at            TIMESTAMPTZ NOT NULL,
+    by_subject    TEXT        NOT NULL,
+    via           TEXT        NOT NULL DEFAULT '',
+    kind          TEXT        NOT NULL,
+    from_value    BIGINT      NOT NULL,
+    to_value      BIGINT      NOT NULL,
+    period_start  TIMESTAMPTZ NOT NULL,
+    beyond_cents  BIGINT      NOT NULL DEFAULT 0
+);
+
+CREATE INDEX IF NOT EXISTS billing_changes_tenant_at_idx
+    ON cloud_meta.billing_changes (tenant_id, at DESC);

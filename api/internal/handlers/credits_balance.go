@@ -346,7 +346,15 @@ func (h *CreditsHandler) raise(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusConflict, map[string]any{"error": "limit_ceiling", "message": "The spend limit can't go higher from the app. Contact KIFF to raise it further.", "limit_cents": cur})
 		return
 	}
-	switch err := h.tenants.RaiseSpendLimit(r.Context(), t.ID, cur, next, meter.SpendLimitStepCents); {
+	// The raise's record, with the period it's made in and what that period had spent past the included credits:
+	// written with the raise, so a raise is never stored without it.
+	rec, err := billingChange(r.Context(), h.BalanceNow, id, t, tenant.BillingChangeSpendLimit, cur, next, h.now().UTC())
+	if err != nil {
+		h.logger.ErrorContext(r.Context(), "credits: raise's balance read failed", slog.String("tenant", t.ID), slog.String("err", err.Error()))
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "could not raise it"})
+		return
+	}
+	switch err := h.tenants.RaiseSpendLimit(r.Context(), t.ID, cur, next, meter.SpendLimitStepCents, rec); {
 	case errors.Is(err, tenant.ErrLimitChanged):
 		writeJSON(w, http.StatusConflict, map[string]any{"error": "limit_changed", "message": "The spend limit changed meanwhile. Read it again."})
 		return
