@@ -9,7 +9,8 @@ import (
 )
 
 // Every email in a right-to-left language says so on its body and its tables, not only on <html>, which webmail
-// drops; and a date and a place in Arabic, Persian and Urdu take the Arabic comma, never a Latin one.
+// drops; KIFF in the subject and the zone's city are isolated; and a date and a place in Arabic, Persian and Urdu take
+// the Arabic comma, never a Latin one.
 func TestARightToLeftEmailIsMarkedWhereWebmailKeepsIt(t *testing.T) {
 	at := time.Date(2026, 12, 6, 11, 18, 0, 0, time.UTC)
 	paris, _ := time.LoadLocation("Europe/Paris")
@@ -51,6 +52,16 @@ func TestARightToLeftEmailIsMarkedWhereWebmailKeepsIt(t *testing.T) {
 			}
 			if strings.Count(page, `dir="rtl"`) < 4 {
 				t.Errorf("%s %s: the direction is on fewer than the html, body and two tables", l, name)
+			}
+		}
+		// The subject and the zone's city keep their Latin names isolated.
+		ndSubject, _, _, _ := renderNewDevice(nd)
+		if strings.Contains(pages["new device"], `lang="`+l+`"`) {
+			if !strings.Contains(ndSubject, "\u2068KIFF\u2069") {
+				t.Errorf("%s new device: KIFF isn't isolated in the subject %q", l, ndSubject)
+			}
+			if !strings.Contains(ndText, "\u2068Paris\u2069") {
+				t.Errorf("%s new device: the zone's city isn't isolated:\n%s", l, ndText)
 			}
 		}
 		if l == "he" || !strings.Contains(pages["new device"], `lang="`+l+`"`) {

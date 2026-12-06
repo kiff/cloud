@@ -66,19 +66,27 @@ type newDeviceView struct {
 
 // zoneName names a time zone for the person: "Paris time" for
 // Europe/Paris, its own name for one without a city ("UTC").
-func zoneName(w *words.Words, loc *time.Location) string {
+func zoneName(w *words.Words, loc *time.Location, isolate bool) string {
+	// The city or the zone stays as its database spells it, Latin: isolated
+	// inside right-to-left words, so it doesn't move them.
+	latin := func(s string) string {
+		if isolate {
+			return isolated(s)
+		}
+		return s
+	}
 	if loc == nil {
-		return "UTC"
+		return latin("UTC")
 	}
 	name := loc.String()
 	i := strings.LastIndex(name, "/")
 	if i < 0 || strings.HasPrefix(name, "Etc/") {
 		if name == "" || name == "Local" {
-			return "UTC"
+			return latin("UTC")
 		}
-		return strings.TrimPrefix(name, "Etc/")
+		return latin(strings.TrimPrefix(name, "Etc/"))
 	}
-	return w.NewDeviceZone(strings.ReplaceAll(name[i+1:], "_", " "))
+	return w.NewDeviceZone(latin(strings.ReplaceAll(name[i+1:], "_", " ")))
 }
 
 // country is the provider's country: a code named in the language, any
@@ -129,7 +137,7 @@ func newNewDeviceView(d NewDevice) newDeviceView {
 	if d.Password {
 		v.NotYou = w.NewDeviceNotYou
 	}
-	v.Rows = append(v.Rows, newDeviceRow{Label: w.NewDeviceWhen, Value: w.DateTimeIn(d.At, d.Zone) + " (" + zoneName(w, d.Zone) + ")"})
+	v.Rows = append(v.Rows, newDeviceRow{Label: w.NewDeviceWhen, Value: w.DateTimeIn(d.At, d.Zone) + " (" + zoneName(w, d.Zone, rtl(d.Lang)) + ")"})
 	device, browser := strings.TrimSpace(d.Device), strings.TrimSpace(d.Browser)
 	switch {
 	case device != "" && browser != "":
@@ -201,7 +209,7 @@ func renderNewDevice(d NewDevice) (subject, text, html string, err error) {
 	if err != nil {
 		return "", "", "", err
 	}
-	return v.Subject, t.String(), page, nil
+	return subjectIn(v.Subject, d.Lang), t.String(), page, nil
 }
 
 // NewDeviceSignedIn sends the new-device email.

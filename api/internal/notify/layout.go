@@ -53,6 +53,22 @@ type mail struct {
 	Small   []string
 }
 
+// isolated is s between FSI and PDI, so a Latin name keeps its own direction
+// inside a right-to-left line, in a subject or plain text where no tag can.
+func isolated(s string) string { return "\u2068" + s + "\u2069" }
+
+// subjectIn is a subject as sent in lang: in a right-to-left language, KIFF and
+// tafs by KIFF are isolated, so they don't move the words around them.
+func subjectIn(subject string, lang words.Lang) string {
+	if !rtl(lang) {
+		return subject
+	}
+	const held = "\x00"
+	s := strings.ReplaceAll(subject, TafsByKIFF, held)
+	s = strings.ReplaceAll(s, "KIFF", isolated("KIFF"))
+	return strings.ReplaceAll(s, held, isolated(TafsByKIFF))
+}
+
 // rtl is true for the languages that read right to left.
 func rtl(l words.Lang) bool {
 	switch string(l) {
