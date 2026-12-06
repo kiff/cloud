@@ -190,13 +190,14 @@ func (p *Postgres) CheckVoiceHold(ctx context.Context, id string, keyHash []byte
 }
 
 // SettleVoiceHold settles the hold at the relay's last count, seconds, at
-// now: once. A hold settled already is returned as it was.
+// now: once, and never below a count a check already took, as a check never
+// lowers it. A hold settled already is returned as it was.
 func (p *Postgres) SettleVoiceHold(ctx context.Context, id string, keyHash []byte, seconds int64, now time.Time) (VoiceHold, error) {
 	return p.withHold(ctx, id, keyHash, func(tx pgx.Tx, h *VoiceHold) error {
 		if h.Settled != nil {
 			return nil
 		}
-		return settleVoice(ctx, tx, h, h.Counted(seconds, now), now)
+		return settleVoice(ctx, tx, h, max(h.LastSeconds, h.Counted(seconds, now)), now)
 	})
 }
 
@@ -260,7 +261,8 @@ func minTime(a, b time.Time) time.Time {
 // SweepVoiceHolds settles the holds no check has reached for VoiceStale at
 // now (or, with none, since they were made or opened), each at
 // SweptSeconds: a call whose relay or tafs cloud went away. It returns how
-// many it settled.
+// many it settled. A hold it can't settle doesn't stop the others: its error
+// is returned with theirs once all were tried.
 func (p *Postgres) SweepVoiceHolds(ctx context.Context, now time.Time) (int, error) {
 	rows, err := p.pool.Query(ctx, `SELECT id FROM cloud_meta.voice_holds
 		 WHERE settled_at IS NULL AND COALESCE(last_check_at, opened_at, made_at) < $1
@@ -273,13 +275,15 @@ func (p *Postgres) SweepVoiceHolds(ctx context.Context, now time.Time) (int, err
 		return 0, fmt.Errorf("meter: stale voice holds: %w", err)
 	}
 	n := 0
+	var errs []error
 	for _, id := range ids {
 		if err := p.sweepOne(ctx, id, now); err != nil {
-			return n, err
+			errs = append(errs, err)
+			continue
 		}
 		n++
 	}
-	return n, nil
+	return n, errors.Join(errs...)
 }
 
 func (p *Postgres) sweepOne(ctx context.Context, id string, now time.Time) error {

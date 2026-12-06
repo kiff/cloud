@@ -339,3 +339,27 @@ func TestVoiceRecordsArePruned(t *testing.T) {
 		t.Fatal("the current period's count was pruned")
 	}
 }
+
+// A settle never counts below what a check already took: a call checked at
+// 300 s and then settled at 0 (an end whose count was lost) settles at 300 s.
+func TestAVoiceCallSettlesNoLowerThanItsLastCheck(t *testing.T) {
+	r := newVoiceRig(t)
+	t0 := time.Date(2026, 12, 6, 12, 0, 0, 0, time.UTC)
+	if _, err := r.pool.Exec(r.ctx, `INSERT INTO cloud_meta.voice_included VALUES ($1, $2, 600)`, r.tenant, r.from); err != nil {
+		t.Fatal(err)
+	}
+	h, key := r.hold(t0, 1000)
+	if _, err := r.p.OpenVoiceHold(r.ctx, h.ID, key, t0); err != nil {
+		t.Fatal(err)
+	}
+	if v, err := r.p.CheckVoiceHold(r.ctx, h.ID, key, 300, t0.Add(300*time.Second)); err != nil || v.LastSeconds != 300 {
+		t.Fatalf("check at 300: %+v %v", v, err)
+	}
+	v, err := r.p.SettleVoiceHold(r.ctx, h.ID, key, 0, t0.Add(310*time.Second))
+	if err != nil || v.Seconds != 300 || v.Credits != 100 {
+		t.Fatalf("settled at 0 after a check at 300: %+v %v", v, err)
+	}
+	if c, _, n := r.run(h.ID); c != 100 || n != 1 {
+		t.Fatalf("its run: %d credits, %d rows", c, n)
+	}
+}
