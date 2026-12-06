@@ -50,6 +50,17 @@ type DeveloperSession struct {
 	// approval key; ApprovalModeView, never; "" for a session from before
 	// approval modes, which approves as it always has.
 	ApprovalMode string
+	// Purpose is SessionPurposeVoice for a voice call's session, and ""
+	// for every other session.
+	Purpose string
+	// TafID is the taf a voice session was asked for, and AgentID that
+	// taf's agent at KIFF, the only agent it may ask a run grant for or read
+	// the halt of; both "" otherwise.
+	TafID   string
+	AgentID string
+	// ParentID is the session a voice session was asked for on: it ends
+	// when its parent does. "" for a session with no parent.
+	ParentID string
 }
 
 // A session's approval modes (DeveloperSession.ApprovalMode).
@@ -92,6 +103,9 @@ var (
 	// ErrApprovalKeySet is a second approval key for a session that has
 	// one: replacing it means signing in again (kiff/tafs#233).
 	ErrApprovalKeySet = errors.New("auth: this session already has an approval key")
+	// ErrVoiceSessionOpen is a voice session asked for while the person
+	// has a live one from another session (one call at a time).
+	ErrVoiceSessionOpen = errors.New("auth: a voice call is already open")
 )
 
 // DeveloperSessionStore is the persistence boundary for developer
@@ -134,6 +148,18 @@ type DeveloperSessionStore interface {
 	// RevokeAllForTenant revokes every active session for a tenant
 	// (tenant soft-delete). Idempotent.
 	RevokeAllForTenant(ctx context.Context, tenant string, at time.Time) error
+
+	// GetByID looks up a session by id, with the same errors as GetByHash.
+	// A voice session's check reads its parent with it on every use.
+	GetByID(ctx context.Context, id string, now time.Time) (DeveloperSession, error)
+
+	// InsertVoiceSession persists a voice session, one call at a time, in
+	// one step: it first ends the person's voice sessions that can't be
+	// live any more (past their expiry, asked on a session that has ended)
+	// and the one asked on the same session (a call started again from the
+	// same device replaces it), then inserts. ErrVoiceSessionOpen when
+	// another of the person's sessions holds a live one.
+	InsertVoiceSession(ctx context.Context, sess DeveloperSession, now time.Time) error
 
 	// RevokeForDevice revokes every active session a device signed in, as
 	// removing the device does: a revoked device leaves no session that
@@ -215,6 +241,57 @@ func (s *MemoryDeveloperSessionStore) GetByHash(_ context.Context, hash [32]byte
 	return sess, nil
 }
 
+func (s *MemoryDeveloperSessionStore) GetByID(_ context.Context, id string, now time.Time) (DeveloperSession, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	sess, ok := s.byID[id]
+	if !ok {
+		return DeveloperSession{}, ErrDevSessionNotFound
+	}
+	if sess.IsRevoked() {
+		return sess, ErrDevSessionRevoked
+	}
+	if sess.IsExpired(now) {
+		return sess, ErrDevSessionExpired
+	}
+	return sess, nil
+}
+
+func (s *MemoryDeveloperSessionStore) InsertVoiceSession(ctx context.Context, sess DeveloperSession, now time.Time) error {
+	if sess.Purpose != SessionPurposeVoice || sess.ParentID == "" {
+		return errors.New("auth: a voice session needs its purpose and parent")
+	}
+	s.mu.Lock()
+	for id, v := range s.byID {
+		if v.Purpose != SessionPurposeVoice || v.Tenant != sess.Tenant || v.Subject != sess.Subject || v.RevokedAt != nil {
+			continue
+		}
+		parent, ok := s.byID[v.ParentID]
+		if v.IsExpired(now) || v.ParentID == sess.ParentID || !ok || parent.IsRevoked() || parent.IsExpired(now) {
+			t := now.UTC()
+			v.RevokedAt = &t
+			s.byID[id] = v
+			continue
+		}
+		s.mu.Unlock()
+		return ErrVoiceSessionOpen
+	}
+	s.mu.Unlock()
+	return s.Insert(ctx, sess)
+}
+
+// revokeChildren revokes the live sessions asked for on parent (its voice
+// sessions). The caller holds the lock.
+func (s *MemoryDeveloperSessionStore) revokeChildren(parent string, at time.Time) {
+	for id, sess := range s.byID {
+		if sess.ParentID == parent && sess.RevokedAt == nil {
+			t := at
+			sess.RevokedAt = &t
+			s.byID[id] = sess
+		}
+	}
+}
+
 func (s *MemoryDeveloperSessionStore) Touch(_ context.Context, id string, at time.Time) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -235,10 +312,11 @@ func (s *MemoryDeveloperSessionStore) Revoke(_ context.Context, id string, at ti
 	if !ok {
 		return ErrDevSessionNotFound
 	}
+	at = at.UTC()
+	s.revokeChildren(id, at)
 	if sess.RevokedAt != nil {
 		return nil
 	}
-	at = at.UTC()
 	sess.RevokedAt = &at
 	s.byID[id] = sess
 	return nil
@@ -252,10 +330,11 @@ func (s *MemoryDeveloperSessionStore) RevokeByHash(_ context.Context, hash [32]b
 		return ErrDevSessionNotFound
 	}
 	sess := s.byID[id]
+	at = at.UTC()
+	s.revokeChildren(id, at)
 	if sess.RevokedAt != nil {
 		return nil
 	}
-	at = at.UTC()
 	sess.RevokedAt = &at
 	s.byID[id] = sess
 	return nil
@@ -307,7 +386,7 @@ func (s *MemoryDeveloperSessionStore) ReplaceApprovalKey(_ context.Context, id s
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	sess, ok := s.byID[id]
-	if !ok || sess.IsRevoked() || sess.IsExpired(now) {
+	if !ok || sess.IsRevoked() || sess.IsExpired(now) || sess.Purpose == SessionPurposeVoice {
 		return nil, ErrDevSessionNotFound
 	}
 	old := sess.ApprovalPublicKey
@@ -320,7 +399,7 @@ func (s *MemoryDeveloperSessionStore) SetApprovalKey(_ context.Context, id strin
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	sess, ok := s.byID[id]
-	if !ok || sess.IsRevoked() || sess.IsExpired(now) {
+	if !ok || sess.IsRevoked() || sess.IsExpired(now) || sess.Purpose == SessionPurposeVoice {
 		return DeveloperSession{}, ErrDevSessionNotFound
 	}
 	if len(sess.ApprovalPublicKey) > 0 {

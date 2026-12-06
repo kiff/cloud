@@ -314,3 +314,95 @@ func addDeviceSession(t *testing.T, store *auth.PostgresDeveloperSessionStore, t
 		}
 	}
 }
+
+// A voice call's session keeps its purpose, taf, agent and parent; a revoke
+// of its parent, by id or by hash, ends it in the same statement; it never
+// takes an approval key; and a person has one call at a time, enforced by
+// the store, a call started again from the same session replacing the last.
+func TestPostgresDeveloperSessionStore_VoiceSession(t *testing.T) {
+	pool := requirePostgres(t)
+	if err := auth.ApplyDeveloperSessionsSchema(context.Background(), pool); err != nil {
+		t.Fatalf("ApplyDeveloperSessionsSchema: %v", err)
+	}
+	truncateDevSessions(t, pool)
+	tenantID := tenant.NewID()
+	seedTenant(t, pool, tenantID)
+	store := auth.NewPostgresDeveloperSessionStore(pool)
+	ctx := context.Background()
+	now := time.Now().UTC().Truncate(time.Second)
+
+	session := func(id string) auth.GeneratedDevSession {
+		t.Helper()
+		gen, _ := auth.NewDevSessionToken()
+		if err := store.Insert(ctx, auth.DeveloperSession{ID: id, Subject: "human-1", Tenant: tenantID, TokenHash: gen.Hash, CreatedAt: now, ExpiresAt: now.Add(24 * time.Hour)}); err != nil {
+			t.Fatalf("insert %s: %v", id, err)
+		}
+		return gen
+	}
+	voice := func(id, parent string, at time.Time) (auth.GeneratedDevSession, error) {
+		gen, _ := auth.NewDevSessionToken()
+		return gen, store.InsertVoiceSession(ctx, auth.DeveloperSession{ID: id, Subject: "human-1", Tenant: tenantID, Label: auth.VoiceSessionLabel,
+			TokenHash: gen.Hash, CreatedAt: at, ExpiresAt: at.Add(auth.VoiceSessionTTL), ApprovalMode: auth.ApprovalModeView,
+			Purpose: auth.SessionPurposeVoice, TafID: "taf_outlook", AgentID: "agt_outlook", ParentID: parent}, at)
+	}
+	revoked := func(id string) bool {
+		s, err := store.GetByID(ctx, id, now)
+		return errors.Is(err, auth.ErrDevSessionRevoked) && s.IsRevoked()
+	}
+	phone := session("phone-" + tenantID)
+	session("laptop-" + tenantID)
+	v1, err := voice("v1-"+tenantID, "phone-"+tenantID, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := store.GetByHash(ctx, v1.Hash, now)
+	if err != nil || got.Purpose != auth.SessionPurposeVoice || got.TafID != "taf_outlook" || got.AgentID != "agt_outlook" || got.ParentID != "phone-"+tenantID {
+		t.Fatalf("voice session read back: %v %+v", err, got)
+	}
+	if p, err := store.GetByHash(ctx, phone.Hash, now); err != nil || p.Purpose != "" || p.TafID != "" || p.AgentID != "" || p.ParentID != "" {
+		t.Errorf("the phone's session read back: %v %+v", err, p)
+	}
+	if _, err := store.SetApprovalKey(ctx, "v1-"+tenantID, []byte{1}, now); !errors.Is(err, auth.ErrDevSessionNotFound) {
+		t.Errorf("SetApprovalKey on a voice session: %v", err)
+	}
+	if _, err := store.ReplaceApprovalKey(ctx, "v1-"+tenantID, []byte{1}, now); !errors.Is(err, auth.ErrDevSessionNotFound) {
+		t.Errorf("ReplaceApprovalKey on a voice session: %v", err)
+	}
+
+	// One call at a time: another session can't open a second.
+	if _, err := voice("v2-"+tenantID, "laptop-"+tenantID, now); !errors.Is(err, auth.ErrVoiceSessionOpen) {
+		t.Errorf("a second call from another session: %v", err)
+	}
+	// The same session starting again replaces it.
+	if _, err := voice("v3-"+tenantID, "phone-"+tenantID, now); err != nil || !revoked("v1-"+tenantID) {
+		t.Errorf("a call started again from the same session: %v (old ended %v)", err, revoked("v1-"+tenantID))
+	}
+	// A call past its expiry no longer holds the line.
+	v4, err := voice("v4-"+tenantID, "laptop-"+tenantID, now.Add(auth.VoiceSessionTTL))
+	if err != nil {
+		t.Errorf("a call after the last one's expiry: %v", err)
+	}
+
+	// The parent's sign-out (by hash) ends the call's session.
+	laptopRow, _ := store.GetByID(ctx, "laptop-"+tenantID, now)
+	if err := store.RevokeByHash(ctx, laptopRow.TokenHash, now); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.GetByHash(ctx, v4.Hash, now); !errors.Is(err, auth.ErrDevSessionRevoked) {
+		t.Errorf("voice session after its parent's sign-out: %v", err)
+	}
+	// Revoking a parent by id does the same.
+	v5, err := voice("v5-"+tenantID, "phone-"+tenantID, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := store.Revoke(ctx, "phone-"+tenantID, now); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.GetByHash(ctx, v5.Hash, now); !errors.Is(err, auth.ErrDevSessionRevoked) {
+		t.Errorf("voice session after its parent's revoke: %v", err)
+	}
+	if _, err := store.GetByID(ctx, "nope-"+tenantID, now); !errors.Is(err, auth.ErrDevSessionNotFound) {
+		t.Errorf("GetByID unknown: %v", err)
+	}
+}

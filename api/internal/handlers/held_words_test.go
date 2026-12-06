@@ -329,3 +329,54 @@ func TestAHeldRecipientReadsAsTheStringKIFFMatched(t *testing.T) {
 		t.Errorf("details: %q", details)
 	}
 }
+
+// A voice call's session lists only its own taf's agent's Cards and holds.
+func TestVoiceSessionListsOnlyItsAgentsCardsAndHolds(t *testing.T) {
+	at := time.Date(2026, 10, 29, 8, 0, 0, 0, time.UTC)
+	sum := mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents"}
+	store := mandate.NewMemoryStore()
+	store.SetClock(func() time.Time { return at })
+	expires := at.Add(10 * time.Minute)
+	for _, agent := range []string{"claude", "rae"} {
+		if err := store.Issue(context.Background(), mandate.Mandate{ID: "mdt-" + agent, TenantID: "t1", Subject: agent,
+			Grants: []mandate.Grant{{Action: "refund", PerAction: []mandate.PerActionLimit{{Quantity: sum, Max: 4000}}}}}, "tester"); err != nil {
+			t.Fatalf("seed card: %v", err)
+		}
+		if err := store.SaveException(context.Background(), mandate.Exception{
+			ID: "exc-" + agent, TenantID: "t1", Subject: agent, ProposalID: "p-" + agent, Action: "refund", EntityID: "R-1", CreatedAt: at, ExpiresAt: &expires,
+			Request: mandate.Request{Domain: "shop-us", Parameters: map[string]int64{"amount_cents": 4500}}, Status: mandate.ExceptionHeld,
+			Breaches: []mandate.Breach{{MandateID: "mdt-" + agent, Outcome: mandate.OutcomePerActionExceeded, Quantity: sum, Limit: 4000, Draw: 4500}},
+		}); err != nil {
+			t.Fatalf("seed hold: %v", err)
+		}
+	}
+	h := NewMandatesHandler(store, unitDomains{yaml: map[string]string{"shop-us": unitDomainYAML("shop-us", "USD", 2)}},
+		WithMandatesClock(func() time.Time { return at }))
+	mux := http.NewServeMux()
+	h.Register(mux)
+	ids := func(id auth.Identity, path, key string) []string {
+		t.Helper()
+		rr := do(t, mux, id, http.MethodGet, path, nil)
+		var out map[string][]map[string]any
+		if err := json.Unmarshal(rr.Body.Bytes(), &out); err != nil || rr.Code != http.StatusOK {
+			t.Fatalf("%s: %d %s", path, rr.Code, rr.Body.String())
+		}
+		var got []string
+		for _, v := range out[key] {
+			got = append(got, fmt.Sprint(v["id"]))
+		}
+		slices.Sort(got)
+		return got
+	}
+	call := owner()
+	call.SessionPurpose, call.SessionTaf, call.SessionAgent = auth.SessionPurposeVoice, "taf_claude", "claude"
+	if got := ids(call, "/v1/me/mandates", "mandates"); !slices.Equal(got, []string{"mdt-claude"}) {
+		t.Errorf("a voice session's Cards: %v", got)
+	}
+	if got := ids(call, "/v1/me/card-exceptions", "exceptions"); !slices.Equal(got, []string{"exc-claude"}) {
+		t.Errorf("a voice session's holds: %v", got)
+	}
+	if got := ids(owner(), "/v1/me/card-exceptions", "exceptions"); !slices.Equal(got, []string{"exc-claude", "exc-rae"}) {
+		t.Errorf("the owner's own session's holds: %v", got)
+	}
+}

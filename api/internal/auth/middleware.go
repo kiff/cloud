@@ -130,6 +130,10 @@ func (m *Middleware) Wrap(next http.Handler) http.Handler {
 			connectorForbidden(w)
 			return
 		}
+		if id.IsVoice() && !VoiceRouteAllowed(r, id) {
+			voiceForbidden(w)
+			return
+		}
 
 		// Enrich Identity.Wallet from WalletStore so
 		// the resolver's display-name annotation and downstream
@@ -274,6 +278,10 @@ func (m *Middleware) WrapPerson(next http.Handler) http.Handler {
 			oauthForbidden(w)
 			return
 		}
+		if id.IsVoice() && !VoiceRouteAllowed(r, id) {
+			voiceForbidden(w)
+			return
+		}
 		if id.APIKey {
 			writeJSON(w, http.StatusForbidden, map[string]string{"error": "people_only",
 				"message": "this route is for a person's session, not a key"})
@@ -366,6 +374,20 @@ func (m *Middleware) verifyDevSession(ctx context.Context, raw string) (Identity
 		Method:       MethodDeveloper,
 		ApprovalKey:  sess.ApprovalPublicKey,
 		ApprovalMode: sess.ApprovalMode,
+	}
+	if sess.Purpose != "" {
+		parent, err := m.checkVoiceSession(ctx, sess)
+		if err != nil {
+			return Identity{}, err
+		}
+		// It ends when its parent would: a test key's shorter lifetime too.
+		if m.keys.SessionOutlived(parent.Tenant, parent.CreatedAt, m.clock(), parent.DevicePublicKey, parent.ApprovalPublicKey) {
+			return Identity{}, ErrDevSessionExpired
+		}
+		// A voice session approves nothing, whatever its record says.
+		id.SessionPurpose, id.SessionTaf, id.SessionAgent = sess.Purpose, sess.TafID, sess.AgentID
+		id.SessionExpiresAt = sess.ExpiresAt
+		id.ApprovalKey, id.ApprovalMode = nil, ApprovalModeView
 	}
 	if sess.DeviceID != "" {
 		// The device decides: its key signs, and once it's removed

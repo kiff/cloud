@@ -162,6 +162,48 @@ It answers `authorization_pending`, `slow_down`, `expired_token` or
 `invalid_proof`, then, once, a session bound to the keys the phone
 approved, with its `device_id`.
 
+## 10. A voice call's session
+
+A voice call acts with a session of its own. While the person starts a
+call, the service running it sends `POST /v1/me/sessions/voice
+{"taf", "agent"}` with the person's device session, and gets `201
+{"access_token", "token_type", "session_id", "expires_in", "expires_at",
+"taf", "agent"}`.
+
+That session:
+
+- is view-only: nothing it signs approves, and it never takes an approval
+  key;
+- lives 11 minutes at most, and never longer than the session it was asked
+  on;
+- ends with that session: a sign-out, a removed device or a revoked session
+  ends it at its next use;
+- reaches only these routes, and answers `403 voice_session_scope` on every
+  other, asking for another voice session included:
+  - `GET /v1/me`, `/v1/me/access`, `/v1/me/agents`, `/v1/me/mandates`,
+    `/v1/me/card-exceptions`, `/v1/me/did-this-happen`,
+    `/v1/me/agent-drafts` and `/v1/me/agent-drafts/{id}`,
+    `/v1/me/usage/credits/runs` and `/v1/halt`;
+  - `GET /v1/agents/{agent}/halt` and `POST /v1/me/run-grants`, for its
+    own `agent` only;
+  - `POST /v1/auth/device/logout`, for itself only, never with `all`.
+- reads its own `agent`'s Cards, holds and drafts only: `/v1/me/mandates`,
+  `/v1/me/card-exceptions` and `/v1/me/agent-drafts` list nothing else,
+  and another agent's draft answers `404`;
+- asks for a run grant that ends when it does, never later; once it has
+  ended, `POST /v1/me/run-grants` answers `401 session_ended`. A grant it
+  asked for before a sign-out isn't ended by the sign-out: it lasts until
+  the voice session's own end, 11 minutes at most, and each use still
+  checks that the person may use the agent.
+
+`GET /v1/me` answers `session_purpose: "voice"`, `session_taf` and
+`session_agent` for it. A person has one call at a time: asking from
+another device while one is live answers `409 voice_session_open`, and
+asking again from the same device ends the earlier one. A request on
+anything but a device's session answers `403 device_session_required`; a
+missing or malformed `taf` or `agent` answers `400 invalid_taf`; and a
+session with less than a minute left answers `401 session_ended`.
+
 ## Your devices
 
 `GET /v1/me/devices` lists them, each with its `kind` and a

@@ -998,6 +998,10 @@ func (h *MandatesHandler) setHolders(w http.ResponseWriter, r *http.Request) {
 // only the Cards its agent holds, alone or shared; a person and
 // an account key read every Card in the account.
 func visibleTo(id auth.Identity, m mandate.Mandate) bool {
+	// A voice call's session sees only its own taf's agent's Cards.
+	if id.IsVoice() {
+		return m.HeldBy(id.SessionAgent)
+	}
 	return id.AgentID == "" || m.HeldBy(id.AgentID)
 }
 

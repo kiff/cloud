@@ -102,6 +102,11 @@ func (g *RunGrants) mint(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	agent := strings.TrimSpace(req.Agent)
+	// A voice call's session asks only for its own taf's agent.
+	if id.IsVoice() && agent != id.SessionAgent {
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "voice_session_scope", "detail": "a voice call's session asks only for its own taf's agent"})
+		return
+	}
 	live, err := g.Access.liveAgent(r.Context(), tenantID, agent)
 	if err != nil {
 		g.fail(w, r, err)
@@ -120,7 +125,17 @@ func (g *RunGrants) mint(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusForbidden, map[string]string{"error": "no_access", "need": "use"})
 		return
 	}
-	tok, rg, err := g.Key.SignRunGrant(g.Iss, tenantID, agent, id.Subject, g.now())
+	// A voice call's session is held off the person's device, by the call's
+	// relay, so the grant it asks for ends with it, never a week later.
+	var until time.Time
+	if id.IsVoice() {
+		if id.SessionExpiresAt.IsZero() || !id.SessionExpiresAt.After(g.now()) {
+			writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "session_ended", "detail": "this voice call's session has ended"})
+			return
+		}
+		until = id.SessionExpiresAt
+	}
+	tok, rg, err := g.Key.SignRunGrantUntil(g.Iss, tenantID, agent, id.Subject, g.now(), until)
 	if err != nil {
 		g.fail(w, r, err)
 		return

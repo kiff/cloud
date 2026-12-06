@@ -250,6 +250,13 @@ type MeResponse struct {
 	// (auth.ShownApprovalMode): view, key, passkey or device_key. Empty for
 	// other callers.
 	ApprovalMode string `json:"approval_mode,omitempty"`
+	// SessionPurpose is "voice" for a voice call's session
+	// (POST /v1/me/sessions/voice), and SessionTaf and SessionAgent the taf
+	// it was asked for and its agent, from KIFF's record of the session; all
+	// absent otherwise.
+	SessionPurpose string `json:"session_purpose,omitempty"`
+	SessionTaf     string `json:"session_taf,omitempty"`
+	SessionAgent   string `json:"session_agent,omitempty"`
 	// DeviceID and DevicePlatform are the device a device's session
 	// belongs to and its platform (ios, ipados, macos, android, windows,
 	// linux, or chrome for the browser extension), from KIFF's record of
@@ -396,6 +403,9 @@ func (h *MeHandler) get(w http.ResponseWriter, r *http.Request) {
 		// gateway, let it read but not change the account.
 		DeviceSession:      len(id.DeviceKey) > 0,
 		ApprovalMode:       id.ShownApprovalMode(),
+		SessionPurpose:     id.SessionPurpose,
+		SessionTaf:         id.SessionTaf,
+		SessionAgent:       id.SessionAgent,
 		DeviceID:           deviceID,
 		DevicePlatform:     platform,
 		SeparationOfDuties: sod,

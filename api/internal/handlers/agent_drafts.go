@@ -799,6 +799,10 @@ func (h *MandatesHandler) getDraft(w http.ResponseWriter, r *http.Request) {
 	if err == nil && id.APIKey && id.AgentID != "" && d.AgentID != id.AgentID {
 		err = agentdrafts.ErrNotFound
 	}
+	// A voice call's session reads only its own taf's agent's drafts.
+	if err == nil && id.IsVoice() && d.AgentID != id.SessionAgent {
+		err = agentdrafts.ErrNotFound
+	}
 	if err != nil {
 		writeDraftError(w, err)
 		return
@@ -829,6 +833,10 @@ func (h *MandatesHandler) waitingDrafts(w http.ResponseWriter, r *http.Request) 
 	actionsByDomain := map[string][]domain.ActionSpec{} // one read per domain for the whole list
 	titles := h.toolTitles(r, tenantID)
 	for _, d := range ds {
+		// A voice call's session lists only its own taf's agent's drafts.
+		if id.IsVoice() && d.AgentID != id.SessionAgent {
+			continue
+		}
 		out = append(out, h.draftViewFor(r, tenantID, d, actionsByDomain, titles))
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"drafts": out})
