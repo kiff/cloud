@@ -314,3 +314,79 @@ func addDeviceSession(t *testing.T, store *auth.PostgresDeveloperSessionStore, t
 		}
 	}
 }
+
+// A voice call's session keeps its purpose, taf and parent; a revoke of its
+// parent, by id or by hash, ends it in the same statement; it never takes an
+// approval key; and a person has at most one live.
+func TestPostgresDeveloperSessionStore_VoiceSession(t *testing.T) {
+	pool := requirePostgres(t)
+	if err := auth.ApplyDeveloperSessionsSchema(context.Background(), pool); err != nil {
+		t.Fatalf("ApplyDeveloperSessionsSchema: %v", err)
+	}
+	truncateDevSessions(t, pool)
+	tenantID := tenant.NewID()
+	seedTenant(t, pool, tenantID)
+	store := auth.NewPostgresDeveloperSessionStore(pool)
+	ctx := context.Background()
+	now := time.Now().UTC().Truncate(time.Second)
+
+	insert := func(id, parent string) auth.GeneratedDevSession {
+		t.Helper()
+		gen, _ := auth.NewDevSessionToken()
+		s := auth.DeveloperSession{ID: id, Subject: "human-1", Tenant: tenantID, TokenHash: gen.Hash, CreatedAt: now, ExpiresAt: now.Add(24 * time.Hour)}
+		if parent != "" {
+			s.Label, s.ExpiresAt, s.ApprovalMode = auth.VoiceSessionLabel, now.Add(auth.VoiceSessionTTL), auth.ApprovalModeView
+			s.Purpose, s.TafID, s.ParentID = auth.SessionPurposeVoice, "taf_outlook", parent
+		}
+		if err := store.Insert(ctx, s); err != nil {
+			t.Fatalf("insert %s: %v", id, err)
+		}
+		return gen
+	}
+	phone := insert("phone-"+tenantID, "")
+	voice := insert("voice-"+tenantID, "phone-"+tenantID)
+
+	got, err := store.GetByID(ctx, "voice-"+tenantID, now)
+	if err != nil || got.Purpose != auth.SessionPurposeVoice || got.TafID != "taf_outlook" || got.ParentID != "phone-"+tenantID {
+		t.Fatalf("voice session read back: %v %+v", err, got)
+	}
+	if p, err := store.GetByHash(ctx, phone.Hash, now); err != nil || p.Purpose != "" || p.TafID != "" || p.ParentID != "" {
+		t.Errorf("the phone's session read back: %v %+v", err, p)
+	}
+	if live, open, err := store.LiveVoiceSession(ctx, tenantID, "human-1", now); err != nil || !open || live.ID != "voice-"+tenantID {
+		t.Errorf("the live call: %v %v %q", err, open, live.ID)
+	}
+	if _, open, _ := store.LiveVoiceSession(ctx, tenantID, "human-1", now.Add(auth.VoiceSessionTTL)); open {
+		t.Error("a call past its 11 minutes reads as open")
+	}
+	if _, err := store.SetApprovalKey(ctx, "voice-"+tenantID, []byte{1}, now); !errors.Is(err, auth.ErrDevSessionNotFound) {
+		t.Errorf("SetApprovalKey on a voice session: %v", err)
+	}
+	if _, err := store.ReplaceApprovalKey(ctx, "voice-"+tenantID, []byte{1}, now); !errors.Is(err, auth.ErrDevSessionNotFound) {
+		t.Errorf("ReplaceApprovalKey on a voice session: %v", err)
+	}
+
+	// The parent's sign-out (by hash) ends the call's session.
+	if err := store.RevokeByHash(ctx, phone.Hash, now); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.GetByHash(ctx, voice.Hash, now); !errors.Is(err, auth.ErrDevSessionRevoked) {
+		t.Errorf("voice session after its parent's sign-out: %v", err)
+	}
+	if _, open, _ := store.LiveVoiceSession(ctx, tenantID, "human-1", now); open {
+		t.Error("an ended call reads as open")
+	}
+
+	// Revoking a parent by id does the same.
+	insert("phone2-"+tenantID, "")
+	voice2 := insert("voice2-"+tenantID, "phone2-"+tenantID)
+	if err := store.Revoke(ctx, "phone2-"+tenantID, now); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.GetByHash(ctx, voice2.Hash, now); !errors.Is(err, auth.ErrDevSessionRevoked) {
+		t.Errorf("voice session after its parent's revoke: %v", err)
+	}
+	if _, err := store.GetByID(ctx, "nope-"+tenantID, now); !errors.Is(err, auth.ErrDevSessionNotFound) {
+		t.Errorf("GetByID unknown: %v", err)
+	}
+}

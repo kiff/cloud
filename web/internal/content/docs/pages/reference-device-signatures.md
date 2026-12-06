@@ -162,6 +162,34 @@ It answers `authorization_pending`, `slow_down`, `expired_token` or
 `invalid_proof`, then, once, a session bound to the keys the phone
 approved, with its `device_id`.
 
+## 10. A voice call's session
+
+A voice call acts with a session of its own. While the person starts a
+call, the service running it sends `POST /v1/me/sessions/voice
+{"taf"}` with the person's device session, and gets `201
+{"access_token", "token_type", "session_id", "expires_in", "expires_at",
+"taf"}`.
+
+That session:
+
+- is view-only: nothing it signs approves, and it never takes an approval
+  key;
+- lives 11 minutes at most, and never longer than the session it was asked
+  on;
+- ends with that session: a sign-out, a removed device or a revoked session
+  ends it at its next use;
+- reaches only `GET /v1/me` and the reads a spoken message needs (the Cards,
+  held calls, drafts, the run credits and the halts, and a run grant), plus its
+  own sign-out, `POST /v1/auth/device/logout` without `all`. Every other
+  route answers `403 voice_session_scope`, and so does asking for another
+  voice session with it.
+
+`GET /v1/me` answers `session_purpose: "voice"` and `session_taf` for it.
+A person has one live voice session at a time: a second request answers
+`409 voice_session_open`. A request on anything but a device's session
+answers `403 device_session_required`, and a missing or malformed `taf`
+answers `400 invalid_taf`.
+
 ## Your devices
 
 `GET /v1/me/devices` lists them, each with its `kind` and a

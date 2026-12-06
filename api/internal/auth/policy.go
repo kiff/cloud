@@ -369,6 +369,10 @@ var PhoneSessionRules = []string{
 	// Reporting a payment halts its taf, so it is one tap like a halt.
 	"POST /v1/receipts/{trace_id}/report",
 	"POST /v1/auth/device/logout",
+	// A voice call's session (voice_session.go): view-only, reaching only
+	// reads this list already gives the phone, so it adds nothing to what
+	// the phone's own token can do.
+	"POST /v1/me/sessions/voice",
 }
 
 // KeyScope says which runtime keys may use a route in RuntimeKeyRules.
@@ -727,6 +731,7 @@ var DefaultRules = map[string]membership.Capability{
 	// A person's own things.
 	"POST /v1/auth/device/approve":           membership.CapPersonal,
 	"POST /v1/auth/device/logout":            membership.CapPersonal,
+	"POST /v1/me/sessions/voice":             membership.CapPersonal,
 	"POST /v1/me/device/approval-key":        membership.CapPersonal,
 	"POST /v1/me/device/relink":              membership.CapPersonal,
 	"POST /v1/me/window":                     membership.CapPersonal,

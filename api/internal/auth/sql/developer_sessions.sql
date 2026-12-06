@@ -83,3 +83,23 @@ ALTER TABLE cloud_meta.developer_sessions
 ALTER TABLE cloud_meta.developer_sessions
     ADD COLUMN IF NOT EXISTS approval_mode TEXT NOT NULL DEFAULT ''
         CHECK (approval_mode IN ('', 'key', 'view', 'passkey'));
+
+-- A voice call's session (auth.SessionPurposeVoice): 'voice', with the taf it
+-- was asked for and the session it was asked on (its parent, which it ends
+-- with); '' for every other session. A voice session never takes an
+-- approval key.
+ALTER TABLE cloud_meta.developer_sessions
+    ADD COLUMN IF NOT EXISTS purpose TEXT NOT NULL DEFAULT ''
+        CHECK (purpose IN ('', 'voice'));
+ALTER TABLE cloud_meta.developer_sessions
+    ADD COLUMN IF NOT EXISTS taf_id TEXT NULL;
+ALTER TABLE cloud_meta.developer_sessions
+    ADD COLUMN IF NOT EXISTS parent_id TEXT NULL;
+
+-- A revoke ends the parent's voice sessions in the same statement.
+CREATE INDEX IF NOT EXISTS developer_sessions_parent_idx
+    ON cloud_meta.developer_sessions (parent_id) WHERE parent_id IS NOT NULL;
+
+-- One live voice session per person: the check at the mint reads this.
+CREATE INDEX IF NOT EXISTS developer_sessions_voice_idx
+    ON cloud_meta.developer_sessions (tenant_id, subject) WHERE purpose = 'voice' AND revoked_at IS NULL;

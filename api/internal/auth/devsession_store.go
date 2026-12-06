@@ -50,6 +50,14 @@ type DeveloperSession struct {
 	// approval key; ApprovalModeView, never; "" for a session from before
 	// approval modes, which approves as it always has.
 	ApprovalMode string
+	// Purpose is SessionPurposeVoice for a voice call's session, and ""
+	// for every other session.
+	Purpose string
+	// TafID is the taf a voice session was asked for; "" otherwise.
+	TafID string
+	// ParentID is the session a voice session was asked for on: it ends
+	// when its parent does. "" for a session with no parent.
+	ParentID string
 }
 
 // A session's approval modes (DeveloperSession.ApprovalMode).
@@ -135,6 +143,14 @@ type DeveloperSessionStore interface {
 	// (tenant soft-delete). Idempotent.
 	RevokeAllForTenant(ctx context.Context, tenant string, at time.Time) error
 
+	// GetByID looks up a session by id, with the same errors as GetByHash.
+	// A voice session's check reads its parent with it on every use.
+	GetByID(ctx context.Context, id string, now time.Time) (DeveloperSession, error)
+
+	// LiveVoiceSession returns the subject's voice session that is neither
+	// revoked nor expired, if any (one call at a time).
+	LiveVoiceSession(ctx context.Context, tenant, subject string, now time.Time) (DeveloperSession, bool, error)
+
 	// RevokeForDevice revokes every active session a device signed in, as
 	// removing the device does: a revoked device leaves no session that
 	// still reads as live. Idempotent.
@@ -215,6 +231,45 @@ func (s *MemoryDeveloperSessionStore) GetByHash(_ context.Context, hash [32]byte
 	return sess, nil
 }
 
+func (s *MemoryDeveloperSessionStore) GetByID(_ context.Context, id string, now time.Time) (DeveloperSession, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	sess, ok := s.byID[id]
+	if !ok {
+		return DeveloperSession{}, ErrDevSessionNotFound
+	}
+	if sess.IsRevoked() {
+		return sess, ErrDevSessionRevoked
+	}
+	if sess.IsExpired(now) {
+		return sess, ErrDevSessionExpired
+	}
+	return sess, nil
+}
+
+func (s *MemoryDeveloperSessionStore) LiveVoiceSession(_ context.Context, tenant, subject string, now time.Time) (DeveloperSession, bool, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	for _, sess := range s.byID {
+		if sess.Purpose == SessionPurposeVoice && sess.Tenant == tenant && sess.Subject == subject && !sess.IsRevoked() && !sess.IsExpired(now) {
+			return sess, true, nil
+		}
+	}
+	return DeveloperSession{}, false, nil
+}
+
+// revokeChildren revokes the live sessions asked for on parent (its voice
+// sessions). The caller holds the lock.
+func (s *MemoryDeveloperSessionStore) revokeChildren(parent string, at time.Time) {
+	for id, sess := range s.byID {
+		if sess.ParentID == parent && sess.RevokedAt == nil {
+			t := at
+			sess.RevokedAt = &t
+			s.byID[id] = sess
+		}
+	}
+}
+
 func (s *MemoryDeveloperSessionStore) Touch(_ context.Context, id string, at time.Time) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -235,10 +290,11 @@ func (s *MemoryDeveloperSessionStore) Revoke(_ context.Context, id string, at ti
 	if !ok {
 		return ErrDevSessionNotFound
 	}
+	at = at.UTC()
+	s.revokeChildren(id, at)
 	if sess.RevokedAt != nil {
 		return nil
 	}
-	at = at.UTC()
 	sess.RevokedAt = &at
 	s.byID[id] = sess
 	return nil
@@ -252,10 +308,11 @@ func (s *MemoryDeveloperSessionStore) RevokeByHash(_ context.Context, hash [32]b
 		return ErrDevSessionNotFound
 	}
 	sess := s.byID[id]
+	at = at.UTC()
+	s.revokeChildren(id, at)
 	if sess.RevokedAt != nil {
 		return nil
 	}
-	at = at.UTC()
 	sess.RevokedAt = &at
 	s.byID[id] = sess
 	return nil
@@ -307,7 +364,7 @@ func (s *MemoryDeveloperSessionStore) ReplaceApprovalKey(_ context.Context, id s
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	sess, ok := s.byID[id]
-	if !ok || sess.IsRevoked() || sess.IsExpired(now) {
+	if !ok || sess.IsRevoked() || sess.IsExpired(now) || sess.Purpose == SessionPurposeVoice {
 		return nil, ErrDevSessionNotFound
 	}
 	old := sess.ApprovalPublicKey
@@ -320,7 +377,7 @@ func (s *MemoryDeveloperSessionStore) SetApprovalKey(_ context.Context, id strin
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	sess, ok := s.byID[id]
-	if !ok || sess.IsRevoked() || sess.IsExpired(now) {
+	if !ok || sess.IsRevoked() || sess.IsExpired(now) || sess.Purpose == SessionPurposeVoice {
 		return DeveloperSession{}, ErrDevSessionNotFound
 	}
 	if len(sess.ApprovalPublicKey) > 0 {
