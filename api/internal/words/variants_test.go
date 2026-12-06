@@ -74,7 +74,7 @@ func TestAVariantsLinesAreEmailLinesWithTheirParts(t *testing.T) {
 			if strings.Join(placeholders(v), " ") != strings.Join(placeholders(en), " ") {
 				t.Errorf("%s %s: parts %v, English has %v", tag, k, placeholders(v), placeholders(en))
 			}
-			if p := lineValueProblem(k, v); p != "" {
+			if p := lineValueProblem(k, v, EmailLinesEnglish()[k]); p != "" {
 				t.Errorf("%s %s: %s", tag, k, p)
 			}
 		}

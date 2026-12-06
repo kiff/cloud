@@ -322,7 +322,7 @@ func shout(tag, k, v string) string {
 	if v == "true" || v == "false" || k == "Money.Thousands" || k == "Money.Gap" {
 		return v
 	}
-	if k == "CallCount" || k == "Ordinal" {
+	if _, forms := parseForms(v); forms { // a line of forms (CallCount, Ordinal, a count or an empty part) keeps its cases
 		parts := strings.Split(v, "|")
 		for i, p := range parts {
 			cat, text, _ := strings.Cut(p, "=")

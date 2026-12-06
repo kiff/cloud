@@ -206,10 +206,10 @@ func TestMoneyLinesRoundTripAndAreChecked(t *testing.T) {
 			t.Errorf("%+v came back %+v", m, w.Money)
 		}
 	}
-	if lineValueProblem("Money.Thousands", ",") == "" || lineValueProblem("Money.Gap", " ") == "" {
+	if lineValueProblem("Money.Thousands", ",", "") == "" || lineValueProblem("Money.Gap", " ", "") == "" {
 		t.Errorf("a separator is its name, not itself")
 	}
-	if lineValueProblem("Money.CurrencyAfter", "yes") == "" || lineValueProblem("DecimalComma", "") == "" {
+	if lineValueProblem("Money.CurrencyAfter", "yes", "") == "" || lineValueProblem("DecimalComma", "", "") == "" {
 		t.Errorf("a flag is true or false")
 	}
 }
