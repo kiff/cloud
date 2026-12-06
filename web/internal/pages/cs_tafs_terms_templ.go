@@ -88,59 +88,72 @@ func TafsTermsCS() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "; jejich platnost nevyprší. Každý běh tafu spotřebuje kredity za AI, kterou použil. Coach a nastavování tafů jsou zahrnuty v rámci přiměřeného užívání Coache. Toto jsou ceny ve většině eurozóny; cena závisí na zemi vašeho účtu v App Storu nebo na Google Play. Jinde App Store nebo Google Play zobrazí cenu ve vaší měně, s místní daní nebo bez ní, jak vyžadují předpisy dané země, a to je cena, kterou zaplatíte. Aktuální ceny jsou na <a href=\"/pricing\">stránce s ceníkem</a> (anglicky); tafs je také součástí tarifu Company od KIFF.</p><p>Solo Plus za ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "; jejich platnost nevyprší. Každý běh tafu spotřebuje kredity za AI, kterou použil.")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var6 string
-			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostCS.money(TafsSoloPlusCents))
+			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(voiceTermsWords("cs"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_terms.templ`, Line: 46, Col: 57}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_terms.templ`, Line: 45, Col: 558}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " měsíčně s ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " Coach a nastavování tafů jsou zahrnuty v rámci přiměřeného užívání Coache. Toto jsou ceny ve většině eurozóny; cena závisí na zemi vašeho účtu v App Storu nebo na Google Play. Jinde App Store nebo Google Play zobrazí cenu ve vaší měně, s místní daní nebo bez ní, jak vyžadují předpisy dané země, a to je cena, kterou zaplatíte. Aktuální ceny jsou na <a href=\"/pricing\">stránce s ceníkem</a> (anglicky); tafs je také součástí tarifu Company od KIFF.</p><p>Solo Plus za ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var7 string
-			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostCS.number(TafsSoloPlusCredits))
+			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostCS.money(TafsSoloPlusCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_terms.templ`, Line: 46, Col: 114}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_terms.templ`, Line: 46, Col: 57}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " kredity měsíčně a Solo Max za ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " měsíčně s ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var8 string
-			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostCS.money(TafsSoloMaxCents))
+			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostCS.number(TafsSoloPlusCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_terms.templ`, Line: 46, Col: 187}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_terms.templ`, Line: 46, Col: 114}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, " měsíčně s ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, " kredity měsíčně a Solo Max za ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var9 string
-			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostCS.number(TafsSoloMaxCredits))
+			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostCS.money(TafsSoloMaxCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_terms.templ`, Line: 46, Col: 243}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_terms.templ`, Line: 46, Col: 187}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " kredity jsou Solo s více kredity, prodávané stejně. Prodávají se také na kiff.dev, kde je KIFF účtuje včetně DPH, stejně jako Solo a balíčky kreditů. Na kiff.dev se změna mezi Solo, Solo Plus a Solo Max provádí v rámci stávajícího předplatného. Přechod na vyšší tarif platí po zaplacení, obvykle hned, a týž den se účtuje měsíc nového tarifu, snížený o nevyužitou část současného; měsíční kredity nového tarifu nahradí zbývající kredity současného tarifu a tarif se poté obnovuje každý měsíc v tento den. Přechod na nižší tarif platí při příštím obnovení a do té doby se za něj nic neúčtuje. Kredity zahrnuté v měsíci koncem měsíce propadají; balíčky nepropadají nikdy.</p><p>Zkušební období neexistuje. Solo zakoupené v aplikaci se spravuje a ruší ve vašich předplatných Apple nebo Google Play, podle podmínek daného obchodu pro platby, obnovování a vracení peněz. Tarif trvá do konce období, za které jste zaplatili. Jste-li spotřebitelem v EU nebo v Korejské republice, můžete od nákupu odstoupit do 14 dnů. Balíček kreditů koupený na kiff.dev se na žádost vrací do 14 dnů od nákupu, za kredity, které v něm zbývají; již spotřebované kredity se nevracejí. Podrobnosti obsahuje <a href=\"/cs/terms#fees\">§ 8 Podmínek KIFF</a>.</p></section><section id=\"liability\"><h2>7. Odpovědnost</h2><p>tafs se poskytuje „tak, jak je“ a „tak, jak je dostupný“, s výjimkou záruk uvedených v Podmínkách KIFF (§ 10). V rozsahu, který zákon připouští, neodpovídá žádná ze stran za nepřímé ani následné škody a celková odpovědnost každé ze stran je omezena tak, jak stanoví <a href=\"/cs/terms#liability\">§ 12 Podmínek KIFF</a>. Nic neomezuje odpovědnost, jejíž omezení zákon nepřipouští.</p></section><section id=\"termination\"><h2>8. Ukončení</h2><p>Můžete kdykoli skončit: smažte svůj účet v aplikaci, v části Účet → <em>Smazat účet</em>. Předtím si exportujte své chaty, v části Účet → Exportovat moje chaty. Vaše užívání můžeme ukončit při podstatném porušení, které nebude napraveno do třiceti dnů od oznámení, nebo okamžitě při porušení Zásad přijatelného užívání. Vaše práva odejít a vzít si svá data s sebou upravuje <a href=\"/cs/terms#term\">§ 9 Podmínek KIFF</a>.</p></section><section id=\"governing-law\"><h2>9. Změny a rozhodné právo</h2><p>Tyto podmínky měníme způsobem, který Podmínky KIFF stanoví pro své vlastní změny (§ 16). Řídí se právem Estonské republiky a spory rozhoduje Okresní soud Harju v Tallinnu. Jste-li spotřebitelem v jiném členském státě EU, kogentní pravidla ochrany spotřebitele vaší domovské země se nadále uplatní.</p></section><section id=\"contact\"><h2>10. Kontakt</h2><p>Smluvní dotazy: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Pomoc s aplikací: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Ochrana soukromí: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; jak tafs nakládá s osobními údaji, popisují <a href=\"/cs/tafs/privacy\">Zásady ochrany osobních údajů tafs</a>.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " měsíčně s ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var10 string
+			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostCS.number(TafsSoloMaxCredits))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_terms.templ`, Line: 46, Col: 243}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, " kredity jsou Solo s více kredity, prodávané stejně. Prodávají se také na kiff.dev, kde je KIFF účtuje včetně DPH, stejně jako Solo a balíčky kreditů. Na kiff.dev se změna mezi Solo, Solo Plus a Solo Max provádí v rámci stávajícího předplatného. Přechod na vyšší tarif platí po zaplacení, obvykle hned, a týž den se účtuje měsíc nového tarifu, snížený o nevyužitou část současného; měsíční kredity nového tarifu nahradí zbývající kredity současného tarifu a tarif se poté obnovuje každý měsíc v tento den. Přechod na nižší tarif platí při příštím obnovení a do té doby se za něj nic neúčtuje. Kredity zahrnuté v měsíci koncem měsíce propadají; balíčky nepropadají nikdy.</p><p>Zkušební období neexistuje. Solo zakoupené v aplikaci se spravuje a ruší ve vašich předplatných Apple nebo Google Play, podle podmínek daného obchodu pro platby, obnovování a vracení peněz. Tarif trvá do konce období, za které jste zaplatili. Jste-li spotřebitelem v EU nebo v Korejské republice, můžete od nákupu odstoupit do 14 dnů. Balíček kreditů koupený na kiff.dev se na žádost vrací do 14 dnů od nákupu, za kredity, které v něm zbývají; již spotřebované kredity se nevracejí. Podrobnosti obsahuje <a href=\"/cs/terms#fees\">§ 8 Podmínek KIFF</a>.</p></section><section id=\"liability\"><h2>7. Odpovědnost</h2><p>tafs se poskytuje „tak, jak je“ a „tak, jak je dostupný“, s výjimkou záruk uvedených v Podmínkách KIFF (§ 10). V rozsahu, který zákon připouští, neodpovídá žádná ze stran za nepřímé ani následné škody a celková odpovědnost každé ze stran je omezena tak, jak stanoví <a href=\"/cs/terms#liability\">§ 12 Podmínek KIFF</a>. Nic neomezuje odpovědnost, jejíž omezení zákon nepřipouští.</p></section><section id=\"termination\"><h2>8. Ukončení</h2><p>Můžete kdykoli skončit: smažte svůj účet v aplikaci, v části Účet → <em>Smazat účet</em>. Předtím si exportujte své chaty, v části Účet → Exportovat moje chaty. Vaše užívání můžeme ukončit při podstatném porušení, které nebude napraveno do třiceti dnů od oznámení, nebo okamžitě při porušení Zásad přijatelného užívání. Vaše práva odejít a vzít si svá data s sebou upravuje <a href=\"/cs/terms#term\">§ 9 Podmínek KIFF</a>.</p></section><section id=\"governing-law\"><h2>9. Změny a rozhodné právo</h2><p>Tyto podmínky měníme způsobem, který Podmínky KIFF stanoví pro své vlastní změny (§ 16). Řídí se právem Estonské republiky a spory rozhoduje Okresní soud Harju v Tallinnu. Jste-li spotřebitelem v jiném členském státě EU, kogentní pravidla ochrany spotřebitele vaší domovské země se nadále uplatní.</p></section><section id=\"contact\"><h2>10. Kontakt</h2><p>Smluvní dotazy: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Pomoc s aplikací: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Ochrana soukromí: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; jak tafs nakládá s osobními údaji, popisují <a href=\"/cs/tafs/privacy\">Zásady ochrany osobních údajů tafs</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

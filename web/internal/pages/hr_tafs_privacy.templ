@@ -47,6 +47,9 @@ templ TafsPrivacyHR() {
 						<li><strong>{ hostedBrowserWords("hr").Label }</strong> { hostedBrowserWords("hr").Text }</li>
 					}
 					<li><strong>{ bankDataWords("hr").Label }</strong> { bankDataWords("hr").Text }</li>
+					if VoiceForCustomers {
+						<li><strong>{ voiceWords("hr").Label }</strong> { voiceWords("hr").Text }</li>
+					}
 					<li><strong>Rad vaših tafova:</strong> izvođenja, razgovori, izvješća i bilješke u memoriji svakog tafa te datoteke koje isporučuju, koje čuvamo kao izvršitelj obrade. Svi na vašem računu mogu vidjeti datoteke koje vaši tafovi isporučuju.</li>
 					<li><strong>Vrata:</strong> kad otvorite vrata kako bi vam ljudi mogli pisati tafu e-poštom, Slackom ili Telegramom, usluga tafs čuva svakog pošiljatelja kojeg uparite, prema njegovoj adresi e-pošte, ID-u člana na Slacku ili ID-u korisnika na Telegramu (broju telefona za vrata na WhatsAppu), s imenom koje mu date, dok ne uklonite vrata ili taf. Poruka nekoga koga niste uparili čeka vas kao kucanje, s tim tko ju je napisao i što kaže, do 30 dana nakon posljednjeg. Poruka uparenog pošiljatelja ide u razgovor tafa i čuva se kao ostatak razgovora. Slack i Telegram prenose poruke prema vlastitim uvjetima. Za vrata s adresom KIFF usluga tafs čuva, šifrirano, prijedlog tafa za svaku poruku s razlogom u jednom retku, svaki odgovor koji je pripremio kao skicu, vaš izbor i svaki odgovor poslan kroz vrata onakav kakav je poslan (kome, njegov predmet i tekst), 30 dana nakon posljednje poruke razgovora. Skica koju odbacite briše se s ostatkom i nikad se ne čuva zasebno. Kucanje čuva i nazive svojih privitaka, nikad datoteke. U vašem vlastitom sandučiću Gmail ili Outlook odgovori i skice ostaju u mapama poslanih poruka i skica tog sandučića: usluga tafs čuva, šifrirano, samo poveznicu i status svake poruke, prijedlog tafa s razlogom i vaš izbor, 30 dana nakon posljednje poruke razgovora, a aplikacija čita poruke iz vašeg sandučića kad otvorite razgovor. Skica koju odbacite u aplikaciji ostaje u vašim skicama dok je ondje ne izbrišete. { doorMailWords("hr") }</li>
 					<li><strong>Kupnje:</strong> Solo i pakete kredita prodaje Apple putem App Storea ili Google putem naplate Google Playa. Oni nam javljaju što je kupljeno, za koji KIFF račun (nasumični ID), kada te reference svoje transakcije ili narudžbe. Ne daju nam vaš Apple ID ni Google račun, ime, adresu e-pošte ni karticu.</li>
@@ -71,6 +74,9 @@ templ TafsPrivacyHR() {
 				<h2>7. Tko još prima podatke</h2>
 				<p>Ne prodajemo vaše osobne podatke i ne dijelimo ih radi oglašavanja.</p>
 				<p>Za tafs upotrebljavamo ova poduzeća: Amazon Web Services (smještaj na poslužiteljima, uključujući tafsovu pohranu i veze servisa planque), Clerk (prijava za KIFF račune), Anthropic (AI model, koji pokreće Anthropic, Amazon Web Services, Google Cloud ili Microsoft Azure), Composio (prijave upravljanih veza i pozivi koje planque od njega traži), Apple (push obavijesti), Google (push obavijesti na Androidu i naplata Google Playa) i Amazon SES (vrata e-pošte tafa; prijavljeni odgovori, koji idu timu KIFF-a). Službeni, aktualni popis, s onim čemu svako od njih pristupa i gdje, nalazi se na stranici <a href="/subprocessors">/subprocessors</a> (na engleskom).</p>
+				if VoiceForCustomers {
+					<p>{ voiceWords("hr").Sharing }</p>
+				}
 				<p>Neka od njih nalaze se izvan Europskog gospodarskog prostora, uglavnom u Sjedinjenim Američkim Državama. <a href="/hr/privacy#transfers">KIFF-ova Politika privatnosti</a> navodi kako su ti prijenosi zaštićeni.</p>
 				<p><strong>Vaša država.</strong> Zakoni nekih država traže više nego što navodi ova politika. Ono što dodaju, na engleskom i na jeziku te države, nalazi se na stranici <a href="/privacy/countries">Vaša država</a>.</p>
 			</section>

@@ -87,59 +87,72 @@ func TafsTermsSQ() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "; nuk skadojnë. Çdo ekzekutim i një taf-i përdor kredite për AI-n që përdori. Coach, dhe ngritja e taf-eve, përfshihen brenda përdorimit të drejtë të Coach. Këto janë çmimet në pjesën më të madhe të zonës së euros; çmimi varet nga vendi i llogarisë suaj në App Store ose Google Play. Gjetkë, App Store ose Google Play tregon çmimin në monedhën tuaj, me ose pa taksën lokale siç kërkojnë rregullat e atij vendi, dhe ai është çmimi që paguani. Çmimet aktuale janë në <a href=\"/pricing\">faqen e çmimeve</a> (në anglisht); tafs është edhe pjesë e planit Company të KIFF.</p><p>Solo Plus, me ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "; nuk skadojnë. Çdo ekzekutim i një taf-i përdor kredite për AI-n që përdori.")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var6 string
-			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostSQ.money(TafsSoloPlusCents))
+			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(voiceTermsWords("sq"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_terms.templ`, Line: 45, Col: 58}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_terms.templ`, Line: 44, Col: 538}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " në muaj me ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " Coach, dhe ngritja e taf-eve, përfshihen brenda përdorimit të drejtë të Coach. Këto janë çmimet në pjesën më të madhe të zonës së euros; çmimi varet nga vendi i llogarisë suaj në App Store ose Google Play. Gjetkë, App Store ose Google Play tregon çmimin në monedhën tuaj, me ose pa taksën lokale siç kërkojnë rregullat e atij vendi, dhe ai është çmimi që paguani. Çmimet aktuale janë në <a href=\"/pricing\">faqen e çmimeve</a> (në anglisht); tafs është edhe pjesë e planit Company të KIFF.</p><p>Solo Plus, me ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var7 string
-			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostSQ.number(TafsSoloPlusCredits))
+			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostSQ.money(TafsSoloPlusCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_terms.templ`, Line: 45, Col: 113}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_terms.templ`, Line: 45, Col: 58}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " kredite në muaj, dhe Solo Max, me ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " në muaj me ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var8 string
-			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostSQ.money(TafsSoloMaxCents))
+			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostSQ.number(TafsSoloPlusCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_terms.templ`, Line: 45, Col: 187}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_terms.templ`, Line: 45, Col: 113}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, " në muaj me ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, " kredite në muaj, dhe Solo Max, me ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var9 string
-			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostSQ.number(TafsSoloMaxCredits))
+			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostSQ.money(TafsSoloMaxCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_terms.templ`, Line: 45, Col: 241}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_terms.templ`, Line: 45, Col: 187}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " kredite, janë Solo me më shumë kredite, që shiten në të njëjtën mënyrë. Ato shiten edhe në kiff.dev, ku KIFF i faturon me TVSH të përfshirë, ashtu si edhe Solo dhe paketat e krediteve. Në kiff.dev, ndryshimi mes Solo, Solo Plus dhe Solo Max bëhet brenda abonimit ekzistues. Kalimi në një plan më të lartë hyn në fuqi pasi paguhet, zakonisht menjëherë, dhe faturohet atë ditë për një muaj të planit të ri, minus pjesën e papërdorur të planit aktual; kreditet mujore të planit të ri zëvendësojnë ato që kanë mbetur nga plani aktual, dhe plani pastaj rinovohet në atë ditë çdo muaj. Kalimi në një plan më të ulët hyn në fuqi në rinovimin e radhës, dhe deri atëherë nuk faturohet asgjë për të. Kreditet e përfshira në një muaj skadojnë në fund të muajit; paketat nuk skadojnë kurrë.</p><p>Nuk ka provë. Solo i blerë në aplikacion menaxhohet dhe anulohet në abonimet tuaja Apple ose Google Play, sipas kushteve të atij dyqani për pagesën, rinovimin dhe rimbursimet. Një plan vazhdon deri në fund të periudhës që keni paguar. Nëse jeni konsumator në BE ose në Republikën e Koresë, mund të tërhiqeni brenda 14 ditëve nga blerja. Një paketë kreditesh e blerë në kiff.dev rimbursohet me kërkesë brenda 14 ditëve nga blerja, për kreditet që i kanë mbetur; kreditet e përdorura tashmë nuk rimbursohen. <a href=\"/sq/terms#fees\">Kushtet e KIFF, §8</a> ka detajet.</p></section><section id=\"liability\"><h2>7. Përgjegjësia</h2><p>tafs ofrohet „siç është“ dhe „siç disponohet“, me përjashtim të garancive në Kushtet e KIFF (§10). Në masën që e lejon ligji, asnjëra palë nuk është përgjegjëse për dëme indirekte ose pasojë, dhe përgjegjësia totale e secilës palë kufizohet siç thonë <a href=\"/sq/terms#liability\">Kushtet e KIFF, §12</a>. Asgjë nuk kufizon përgjegjësinë që ligji nuk lejon ta kufizojë.</p></section><section id=\"termination\"><h2>8. Përfundimi</h2><p>Mund të ndaleni në çdo kohë: fshini llogarinë tuaj në aplikacion, te Llogari → <em>Fshi llogarinë</em>. Eksportoni bisedat tuaja së pari, nga Llogari → Eksporto bisedat e mia. Mund ta përfundojmë përdorimin tuaj për një shkelje thelbësore të pakorrigjuar brenda tridhjetë ditësh nga njoftimi, ose menjëherë për një shkelje të Përdorimit të Pranueshëm. Të drejtat tuaja për të ikur dhe për të marrë të dhënat tuaja me vete janë te <a href=\"/sq/terms#term\">Kushtet e KIFF, §9</a>.</p></section><section id=\"governing-law\"><h2>9. Ndryshimet dhe ligji i zbatueshëm</h2><p>Këto kushte i ndryshojmë ashtu siç thonë Kushtet e KIFF për të vetat (§16). Rregullohen nga ligjet e Republikës së Estonisë, dhe mosmarrëveshjet shkojnë në Gjykatën e Qarkut Harju në Talin. Nëse jeni konsumator në një shtet tjetër anëtar të BE-së, rregullat e detyrueshme të mbrojtjes së konsumatorit të vendit tuaj vazhdojnë të zbatohen.</p></section><section id=\"contact\"><h2>10. Kontakti</h2><p>Pyetje kontraktore: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Ndihmë me aplikacionin: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Privatësia: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, dhe si i trajton tafs të dhënat personale është te <a href=\"/sq/tafs/privacy\">Politika e privatësisë së tafs</a>.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " në muaj me ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var10 string
+			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostSQ.number(TafsSoloMaxCredits))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_terms.templ`, Line: 45, Col: 241}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, " kredite, janë Solo me më shumë kredite, që shiten në të njëjtën mënyrë. Ato shiten edhe në kiff.dev, ku KIFF i faturon me TVSH të përfshirë, ashtu si edhe Solo dhe paketat e krediteve. Në kiff.dev, ndryshimi mes Solo, Solo Plus dhe Solo Max bëhet brenda abonimit ekzistues. Kalimi në një plan më të lartë hyn në fuqi pasi paguhet, zakonisht menjëherë, dhe faturohet atë ditë për një muaj të planit të ri, minus pjesën e papërdorur të planit aktual; kreditet mujore të planit të ri zëvendësojnë ato që kanë mbetur nga plani aktual, dhe plani pastaj rinovohet në atë ditë çdo muaj. Kalimi në një plan më të ulët hyn në fuqi në rinovimin e radhës, dhe deri atëherë nuk faturohet asgjë për të. Kreditet e përfshira në një muaj skadojnë në fund të muajit; paketat nuk skadojnë kurrë.</p><p>Nuk ka provë. Solo i blerë në aplikacion menaxhohet dhe anulohet në abonimet tuaja Apple ose Google Play, sipas kushteve të atij dyqani për pagesën, rinovimin dhe rimbursimet. Një plan vazhdon deri në fund të periudhës që keni paguar. Nëse jeni konsumator në BE ose në Republikën e Koresë, mund të tërhiqeni brenda 14 ditëve nga blerja. Një paketë kreditesh e blerë në kiff.dev rimbursohet me kërkesë brenda 14 ditëve nga blerja, për kreditet që i kanë mbetur; kreditet e përdorura tashmë nuk rimbursohen. <a href=\"/sq/terms#fees\">Kushtet e KIFF, §8</a> ka detajet.</p></section><section id=\"liability\"><h2>7. Përgjegjësia</h2><p>tafs ofrohet „siç është“ dhe „siç disponohet“, me përjashtim të garancive në Kushtet e KIFF (§10). Në masën që e lejon ligji, asnjëra palë nuk është përgjegjëse për dëme indirekte ose pasojë, dhe përgjegjësia totale e secilës palë kufizohet siç thonë <a href=\"/sq/terms#liability\">Kushtet e KIFF, §12</a>. Asgjë nuk kufizon përgjegjësinë që ligji nuk lejon ta kufizojë.</p></section><section id=\"termination\"><h2>8. Përfundimi</h2><p>Mund të ndaleni në çdo kohë: fshini llogarinë tuaj në aplikacion, te Llogari → <em>Fshi llogarinë</em>. Eksportoni bisedat tuaja së pari, nga Llogari → Eksporto bisedat e mia. Mund ta përfundojmë përdorimin tuaj për një shkelje thelbësore të pakorrigjuar brenda tridhjetë ditësh nga njoftimi, ose menjëherë për një shkelje të Përdorimit të Pranueshëm. Të drejtat tuaja për të ikur dhe për të marrë të dhënat tuaja me vete janë te <a href=\"/sq/terms#term\">Kushtet e KIFF, §9</a>.</p></section><section id=\"governing-law\"><h2>9. Ndryshimet dhe ligji i zbatueshëm</h2><p>Këto kushte i ndryshojmë ashtu siç thonë Kushtet e KIFF për të vetat (§16). Rregullohen nga ligjet e Republikës së Estonisë, dhe mosmarrëveshjet shkojnë në Gjykatën e Qarkut Harju në Talin. Nëse jeni konsumator në një shtet tjetër anëtar të BE-së, rregullat e detyrueshme të mbrojtjes së konsumatorit të vendit tuaj vazhdojnë të zbatohen.</p></section><section id=\"contact\"><h2>10. Kontakti</h2><p>Pyetje kontraktore: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Ndihmë me aplikacionin: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Privatësia: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, dhe si i trajton tafs të dhënat personale është te <a href=\"/sq/tafs/privacy\">Politika e privatësisë së tafs</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

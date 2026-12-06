@@ -59,6 +59,10 @@ func ownerAskReasonIn(b map[string]any, lang string) string {
 	return wordsIn(lang).OwnerAskText(code, v)
 }
 
+// reasonClassUnknown is the gateway's own reason (gateway.ReasonClassUnknown), kept with its call's reasons: a tool
+// no rule classes was refused as over a Card's total, where raising the total wouldn't let it through.
+const reasonClassUnknown = "class_unknown"
+
 // callReasons are the reason codes KIFF has words for, why a call wasn't
 // sent in the Record (kiff/tafs#138): "mandate_" and a Card's outcome
 // (mandate.Outcome*), or one of KIFF's own. Their words are in
@@ -87,6 +91,7 @@ var callReasons = []string{
 	reasonHalted,
 	reasonHaltUnavailable,
 	reasonPurchasesPaused,
+	reasonClassUnknown,
 }
 
 // callReasonIn is why a call wasn't sent, in lang: the first of its

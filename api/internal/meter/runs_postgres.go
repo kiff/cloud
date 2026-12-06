@@ -135,6 +135,9 @@ func (p *Postgres) RunTotals(ctx context.Context, tenantID string, from, to time
 	for _, a := range byAgent {
 		t.ByAgent = append(t.ByAgent, *a)
 	}
+	if t.Held, err = p.heldCredits(ctx, tenantID, from, to); err != nil {
+		return RunTotals{}, err
+	}
 	sort.Slice(t.ByAgent, func(i, j int) bool {
 		a, b := t.ByAgent[i], t.ByAgent[j]
 		if a.Credits != b.Credits {

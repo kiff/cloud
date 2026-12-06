@@ -47,12 +47,12 @@ func NewPostgresDeveloperSessionStore(pool *pgxpool.Pool) *PostgresDeveloperSess
 }
 
 const sqlInsertDevSession = `
-INSERT INTO cloud_meta.developer_sessions (id, tenant_id, subject, label, token_hash, created_at, expires_at, device_public_key, device_id, approval_public_key, approval_mode)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NULLIF($9, ''), $10, $11)
+INSERT INTO cloud_meta.developer_sessions (id, tenant_id, subject, label, token_hash, created_at, expires_at, device_public_key, device_id, approval_public_key, approval_mode, purpose, taf_id, agent_id, parent_id)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NULLIF($9, ''), $10, $11, $12, NULLIF($13, ''), NULLIF($14, ''), NULLIF($15, ''))
 `
 
 const sqlSelectDevSessionByHash = `
-SELECT id, tenant_id, subject, label, token_hash, created_at, expires_at, last_seen_at, revoked_at, device_public_key, COALESCE(device_id, ''), approval_public_key, approval_mode
+SELECT id, tenant_id, subject, label, token_hash, created_at, expires_at, last_seen_at, revoked_at, device_public_key, COALESCE(device_id, ''), approval_public_key, approval_mode, purpose, COALESCE(taf_id, ''), COALESCE(agent_id, ''), COALESCE(parent_id, '')
 FROM cloud_meta.developer_sessions
 WHERE token_hash = $1
 `
@@ -61,16 +61,30 @@ const sqlTouchDevSession = `
 UPDATE cloud_meta.developer_sessions SET last_seen_at = $2 WHERE id = $1
 `
 
+// A session's revoke ends the sessions asked for on it (its voice sessions)
+// in the same statement.
 const sqlRevokeDevSession = `
-UPDATE cloud_meta.developer_sessions SET revoked_at = $2 WHERE id = $1 AND revoked_at IS NULL
+UPDATE cloud_meta.developer_sessions SET revoked_at = $2 WHERE (id = $1 OR parent_id = $1) AND revoked_at IS NULL
 `
 
 const sqlRevokeDevSessionByHash = `
-UPDATE cloud_meta.developer_sessions SET revoked_at = $2 WHERE token_hash = $1 AND revoked_at IS NULL
+UPDATE cloud_meta.developer_sessions SET revoked_at = $2
+WHERE (token_hash = $1 OR parent_id = (SELECT id FROM cloud_meta.developer_sessions WHERE token_hash = $1)) AND revoked_at IS NULL
+`
+
+// sqlEndStaleVoiceSessions ends the person's voice sessions that can't be
+// live any more, and the one asked on the same session ($3), before a new
+// one is inserted.
+const sqlEndStaleVoiceSessions = `
+UPDATE cloud_meta.developer_sessions v SET revoked_at = $4
+WHERE v.tenant_id = $1 AND v.subject = $2 AND v.purpose = 'voice' AND v.revoked_at IS NULL
+  AND (v.expires_at <= $4 OR v.parent_id = $3 OR NOT EXISTS (
+    SELECT 1 FROM cloud_meta.developer_sessions p
+    WHERE p.id = v.parent_id AND p.revoked_at IS NULL AND p.expires_at > $4))
 `
 
 const sqlListActiveDevSessions = `
-SELECT id, tenant_id, subject, label, token_hash, created_at, expires_at, last_seen_at, revoked_at, device_public_key, COALESCE(device_id, ''), approval_public_key, approval_mode
+SELECT id, tenant_id, subject, label, token_hash, created_at, expires_at, last_seen_at, revoked_at, device_public_key, COALESCE(device_id, ''), approval_public_key, approval_mode, purpose, COALESCE(taf_id, ''), COALESCE(agent_id, ''), COALESCE(parent_id, '')
 FROM cloud_meta.developer_sessions
 WHERE subject = $1 AND revoked_at IS NULL AND expires_at > $2
 ORDER BY created_at DESC
@@ -83,7 +97,7 @@ ORDER BY created_at DESC
 const sqlSetApprovalKey = `
 UPDATE cloud_meta.developer_sessions SET approval_public_key = $2,
     approval_mode = CASE WHEN approval_mode = 'view' THEN 'key' ELSE approval_mode END
-WHERE id = $1 AND approval_public_key IS NULL AND revoked_at IS NULL AND expires_at > $3
+WHERE id = $1 AND approval_public_key IS NULL AND revoked_at IS NULL AND expires_at > $3 AND purpose = ''
 `
 
 // sqlReplaceApprovalKey swaps the key and returns the old one, read under
@@ -91,12 +105,12 @@ WHERE id = $1 AND approval_public_key IS NULL AND revoked_at IS NULL AND expires
 const sqlReplaceApprovalKey = `
 UPDATE cloud_meta.developer_sessions s SET approval_public_key = $2
 FROM (SELECT id, approval_public_key AS old FROM cloud_meta.developer_sessions WHERE id = $1 FOR UPDATE) o
-WHERE s.id = o.id AND s.revoked_at IS NULL AND s.expires_at > $3
+WHERE s.id = o.id AND s.revoked_at IS NULL AND s.expires_at > $3 AND s.purpose = ''
 RETURNING o.old
 `
 
 const sqlSelectDevSessionByID = `
-SELECT id, tenant_id, subject, label, token_hash, created_at, expires_at, last_seen_at, revoked_at, device_public_key, COALESCE(device_id, ''), approval_public_key, approval_mode
+SELECT id, tenant_id, subject, label, token_hash, created_at, expires_at, last_seen_at, revoked_at, device_public_key, COALESCE(device_id, ''), approval_public_key, approval_mode, purpose, COALESCE(taf_id, ''), COALESCE(agent_id, ''), COALESCE(parent_id, '')
 FROM cloud_meta.developer_sessions
 WHERE id = $1
 `
@@ -122,6 +136,7 @@ func (s *PostgresDeveloperSessionStore) Insert(ctx context.Context, sess Develop
 	_, err := s.pool.Exec(ctx, sqlInsertDevSession,
 		sess.ID, sess.Tenant, sess.Subject, sess.Label, hex.EncodeToString(sess.TokenHash[:]), sess.CreatedAt.UTC(), sess.ExpiresAt.UTC(),
 		deviceKeyColumn(sess.DevicePublicKey), sess.DeviceID, deviceKeyColumn(sess.ApprovalPublicKey), sess.ApprovalMode,
+		sess.Purpose, sess.TafID, sess.AgentID, sess.ParentID,
 	)
 	if err != nil {
 		var pgErr *pgconn.PgError
@@ -149,6 +164,72 @@ func (s *PostgresDeveloperSessionStore) GetByHash(ctx context.Context, hash [32]
 		return sess, ErrDevSessionExpired
 	}
 	return sess, nil
+}
+
+func (s *PostgresDeveloperSessionStore) GetByID(ctx context.Context, id string, now time.Time) (DeveloperSession, error) {
+	sess, err := scanDevSession(s.pool.QueryRow(ctx, sqlSelectDevSessionByID, id))
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return DeveloperSession{}, ErrDevSessionNotFound
+		}
+		return DeveloperSession{}, err
+	}
+	if sess.IsRevoked() {
+		return sess, ErrDevSessionRevoked
+	}
+	if sess.IsExpired(now) {
+		return sess, ErrDevSessionExpired
+	}
+	return sess, nil
+}
+
+func (s *PostgresDeveloperSessionStore) InsertVoiceSession(ctx context.Context, sess DeveloperSession, now time.Time) error {
+	return s.InsertVoiceSessionWithin(ctx, sess, now, nil)
+}
+
+// InsertVoiceSessionWithin is InsertVoiceSession, with within run in the
+// same transaction once the session is inserted: the call's hold. An error
+// from within inserts nothing, and is returned as it is.
+func (s *PostgresDeveloperSessionStore) InsertVoiceSessionWithin(ctx context.Context, sess DeveloperSession, now time.Time, within func(context.Context, pgx.Tx) error) error {
+	if sess.Purpose != SessionPurposeVoice || sess.ParentID == "" {
+		return errors.New("auth: a voice session needs its purpose and parent")
+	}
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return fmt.Errorf("begin voice session: %w", err)
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	if _, err := tx.Exec(ctx, sqlEndStaleVoiceSessions, sess.Tenant, sess.Subject, sess.ParentID, now.UTC()); err != nil {
+		return fmt.Errorf("end stale voice sessions: %w", err)
+	}
+	_, err = tx.Exec(ctx, sqlInsertDevSession,
+		sess.ID, sess.Tenant, sess.Subject, sess.Label, hex.EncodeToString(sess.TokenHash[:]), sess.CreatedAt.UTC(), sess.ExpiresAt.UTC(),
+		deviceKeyColumn(sess.DevicePublicKey), sess.DeviceID, deviceKeyColumn(sess.ApprovalPublicKey), sess.ApprovalMode,
+		sess.Purpose, sess.TafID, sess.AgentID, sess.ParentID,
+	)
+	if err != nil {
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.Code == "23505" && pgErr.ConstraintName == "developer_sessions_voice_open_key" {
+			return ErrVoiceSessionOpen
+		}
+		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+			return fmt.Errorf("%w: id=%q", ErrDevSessionDuplicate, sess.ID)
+		}
+		return fmt.Errorf("insert voice session: %w", err)
+	}
+	if within != nil {
+		if err := within(ctx, tx); err != nil {
+			return err
+		}
+	}
+	if err := tx.Commit(ctx); err != nil {
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.Code == "23505" && pgErr.ConstraintName == "developer_sessions_voice_open_key" {
+			return ErrVoiceSessionOpen
+		}
+		return fmt.Errorf("commit voice session: %w", err)
+	}
+	return nil
 }
 
 func (s *PostgresDeveloperSessionStore) Touch(ctx context.Context, id string, at time.Time) error {
@@ -242,7 +323,7 @@ func scanDevSession(row devSessionRowScanner) (DeveloperSession, error) {
 		lastSeen *time.Time
 		revoked  *time.Time
 	)
-	if err := row.Scan(&sess.ID, &sess.Tenant, &sess.Subject, &sess.Label, &hashHex, &sess.CreatedAt, &sess.ExpiresAt, &lastSeen, &revoked, &sess.DevicePublicKey, &sess.DeviceID, &sess.ApprovalPublicKey, &sess.ApprovalMode); err != nil {
+	if err := row.Scan(&sess.ID, &sess.Tenant, &sess.Subject, &sess.Label, &hashHex, &sess.CreatedAt, &sess.ExpiresAt, &lastSeen, &revoked, &sess.DevicePublicKey, &sess.DeviceID, &sess.ApprovalPublicKey, &sess.ApprovalMode, &sess.Purpose, &sess.TafID, &sess.AgentID, &sess.ParentID); err != nil {
 		return DeveloperSession{}, err
 	}
 	hashBytes, err := hex.DecodeString(strings.TrimSpace(hashHex))
@@ -296,7 +377,7 @@ func (s *PostgresDeveloperSessionStore) SetApprovalKey(ctx context.Context, id s
 	if tag.RowsAffected() == 1 {
 		return sess, nil
 	}
-	if sess.IsRevoked() || sess.IsExpired(now) {
+	if sess.IsRevoked() || sess.IsExpired(now) || sess.Purpose == SessionPurposeVoice {
 		return DeveloperSession{}, ErrDevSessionNotFound
 	}
 	return sess, ErrApprovalKeySet

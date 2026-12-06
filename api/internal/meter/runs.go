@@ -131,6 +131,9 @@ type RunTotals struct {
 	// Over is Solo's free overshoot: credits the period's runs used past
 	// its balance, which nothing pays for.
 	Over int64
+	// Held are the credits open voice calls that opened in the period hold:
+	// the balance counts them as used until each call settles.
+	Held int64
 }
 
 // UnsettledRun is a counted run whose credits aren't yet taken from the

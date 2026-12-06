@@ -87,59 +87,72 @@ func TafsTermsTA() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, " இல் தொடங்குகின்றன; அவை காலாவதியாகாது. ஒரு taf இன் ஒவ்வொரு ஓட்டமும் அது பயன்படுத்திய AI க்காக கிரெடிட்களைப் பயன்படுத்துகிறது. Coach, மற்றும் tafs ஐ அமைப்பது, Coach இன் நியாயமான பயன்பாட்டுக்குள் அடங்கும். இவை யூரோ பகுதியின் பெரும்பாலான இடங்களில் உள்ள விலைகள்; விலை உங்கள் App Store அல்லது Google Play கணக்கின் நாட்டைப் பொறுத்தது. மற்ற இடங்களில், App Store அல்லது Google Play அந்த நாட்டின் விதிகளுக்கேற்ப உள்ளூர் வரியுடன் அல்லது இல்லாமல் உங்கள் நாணயத்தில் விலையைக் காட்டுகிறது, அதுவே நீங்கள் செலுத்தும் விலை. தற்போதைய விலைகள் <a href=\"/pricing\">விலைப் பக்கத்தில்</a> (ஆங்கிலத்தில்) உள்ளன; tafs KIFF இன் Company திட்டத்தின் ஒரு பகுதியும் ஆகும்.</p><p>மாதத்துக்கு ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, " இல் தொடங்குகின்றன; அவை காலாவதியாகாது. ஒரு taf இன் ஒவ்வொரு ஓட்டமும் அது பயன்படுத்திய AI க்காக கிரெடிட்களைப் பயன்படுத்துகிறது.")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var6 string
-			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTA.number(TafsSoloPlusCredits))
+			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(voiceTermsWords("ta"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ta_tafs_terms.templ`, Line: 45, Col: 81}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ta_tafs_terms.templ`, Line: 44, Col: 1147}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " கிரெடிட்களுடன் மாதத்துக்கு ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " Coach, மற்றும் tafs ஐ அமைப்பது, Coach இன் நியாயமான பயன்பாட்டுக்குள் அடங்கும். இவை யூரோ பகுதியின் பெரும்பாலான இடங்களில் உள்ள விலைகள்; விலை உங்கள் App Store அல்லது Google Play கணக்கின் நாட்டைப் பொறுத்தது. மற்ற இடங்களில், App Store அல்லது Google Play அந்த நாட்டின் விதிகளுக்கேற்ப உள்ளூர் வரியுடன் அல்லது இல்லாமல் உங்கள் நாணயத்தில் விலையைக் காட்டுகிறது, அதுவே நீங்கள் செலுத்தும் விலை. தற்போதைய விலைகள் <a href=\"/pricing\">விலைப் பக்கத்தில்</a> (ஆங்கிலத்தில்) உள்ளன; tafs KIFF இன் Company திட்டத்தின் ஒரு பகுதியும் ஆகும்.</p><p>மாதத்துக்கு ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var7 string
-			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTA.money(TafsSoloPlusCents))
+			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTA.number(TafsSoloPlusCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ta_tafs_terms.templ`, Line: 45, Col: 198}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ta_tafs_terms.templ`, Line: 45, Col: 81}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " விலையிலான Solo Plus, மாதத்துக்கு ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " கிரெடிட்களுடன் மாதத்துக்கு ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var8 string
-			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTA.number(TafsSoloMaxCredits))
+			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTA.money(TafsSoloPlusCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ta_tafs_terms.templ`, Line: 45, Col: 313}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ta_tafs_terms.templ`, Line: 45, Col: 198}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, " கிரெடிட்களுடன் மாதத்துக்கு ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, " விலையிலான Solo Plus, மாதத்துக்கு ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var9 string
-			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTA.money(TafsSoloMaxCents))
+			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTA.number(TafsSoloMaxCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ta_tafs_terms.templ`, Line: 45, Col: 429}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ta_tafs_terms.templ`, Line: 45, Col: 313}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " விலையிலான Solo Max ஆகியவை அதிக கிரெடிட்கள் கொண்ட Solo; அதே வழியில் விற்கப்படுகின்றன. இவை kiff.dev-இலும் விற்கப்படுகின்றன; அங்கு KIFF VAT உட்பட கட்டணம் வசூலிக்கிறது, Solo மற்றும் கிரெடிட் தொகுப்புகளும் அப்படியே. kiff.dev-இல், Solo, Solo Plus, Solo Max இடையிலான மாற்றம் தற்போதைய சந்தாவுக்குள்ளேயே செய்யப்படுகிறது. மேல் திட்டத்துக்கு மாறுவது பணம் செலுத்தியதும், வழக்கமாக உடனே, நடைமுறைக்கு வரும்; அன்றே புதிய திட்டத்தின் ஒரு மாதத்துக்கு, தற்போதைய திட்டத்தின் பயன்படுத்தாத பகுதியைக் கழித்து, கட்டணம் வசூலிக்கப்படும்; புதிய திட்டத்தின் மாதாந்திர கிரெடிட்கள் தற்போதைய திட்டத்தில் மீதமுள்ள கிரெடிட்களுக்குப் பதிலாக வரும், பின்னர் திட்டம் ஒவ்வொரு மாதமும் அந்த நாளில் புதுப்பிக்கப்படும். கீழ் திட்டத்துக்கு மாறுவது அடுத்த புதுப்பித்தலில் நடைமுறைக்கு வரும், அதற்கு முன் அதற்காக எதுவும் வசூலிக்கப்படாது. ஒரு மாதத்தில் சேர்க்கப்பட்ட கிரெடிட்கள் மாத இறுதியில் காலாவதியாகும்; பேக்குகள் ஒருபோதும் காலாவதியாகாது.</p><p>சோதனைக் காலம் இல்லை. செயலியில் வாங்கிய Solo, கட்டணம், புதுப்பித்தல் மற்றும் பணத்திரும்பல் குறித்த அந்தக் கடையின் விதிமுறைகளின் கீழ், உங்கள் Apple அல்லது Google Play சந்தாக்களில் நிர்வகிக்கப்பட்டு ரத்து செய்யப்படுகிறது. ஒரு திட்டம் நீங்கள் செலுத்திய காலம் முடியும் வரை இயங்கும். நீங்கள் EU அல்லது கொரியக் குடியரசில் ஒரு நுகர்வோர் என்றால், வாங்கிய 14 நாட்களுக்குள் விலகலாம். kiff.dev இல் வாங்கிய கிரெடிட் தொகுப்பு, கோரிக்கையின் பேரில் வாங்கிய 14 நாட்களுக்குள் அதில் மீதமுள்ள கிரெடிட்களுக்குத் திருப்பித் தரப்படும்; ஏற்கெனவே பயன்படுத்திய கிரெடிட்கள் திருப்பித் தரப்படாது. விவரங்கள் <a href=\"/ta/terms#fees\">KIFF இன் விதிமுறைகளில், §8</a> இல் உள்ளன.</p></section><section id=\"liability\"><h2>7. பொறுப்பு</h2><p>KIFF இன் விதிமுறைகளில் உள்ள உத்தரவாதங்களைத் தவிர (§10), tafs \"உள்ளபடியே\" மற்றும் \"கிடைக்கும்படியே\" வழங்கப்படுகிறது. சட்டம் அனுமதிக்கும் அளவுக்கு, எந்தத் தரப்பும் மறைமுக அல்லது விளைவு சார்ந்த இழப்புகளுக்குப் பொறுப்பல்ல, ஒவ்வொரு தரப்பின் மொத்தப் பொறுப்பும் <a href=\"/ta/terms#liability\">KIFF இன் விதிமுறைகள், §12</a> கூறுவதுபோல் வரையறுக்கப்படுகிறது. சட்டம் வரையறுக்க அனுமதிக்காத பொறுப்பை எதுவும் வரையறுக்காது.</p></section><section id=\"termination\"><h2>8. முடிவு</h2><p>நீங்கள் எப்போது வேண்டுமானாலும் நிறுத்தலாம்: செயலியில் கணக்கு → <em>கணக்கை நீக்கு</em> இல் உங்கள் கணக்கை நீக்கவும். முதலில் கணக்கு → என் உரையாடல்களை ஏற்றுமதி செய் இலிருந்து உங்கள் உரையாடல்களை ஏற்றுமதி செய்யுங்கள். அறிவிப்புக்குப் பிறகு முப்பது நாட்களுக்குள் சரிசெய்யப்படாத கடுமையான மீறலுக்காக, அல்லது ஏற்கத்தக்க பயன்பாட்டு மீறலுக்காக உடனடியாக, நாங்கள் உங்கள் பயன்பாட்டை முடிக்கலாம். விலகுவதற்கும் உங்கள் தரவை எடுத்துச் செல்வதற்குமான உங்கள் உரிமைகள் <a href=\"/ta/terms#term\">KIFF இன் விதிமுறைகளில், §9</a> இல் உள்ளன.</p></section><section id=\"governing-law\"><h2>9. மாற்றங்களும் ஆளும் சட்டமும்</h2><p>KIFF இன் விதிமுறைகள் தங்களுக்குக் கூறுவது போலவே (§16) இந்த விதிமுறைகளை நாங்கள் மாற்றுகிறோம். அவை எஸ்தோனியக் குடியரசின் சட்டங்களால் நிர்வகிக்கப்படுகின்றன, தகராறுகள் Tallinn இல் உள்ள Harju மாவட்ட நீதிமன்றத்துக்குச் செல்கின்றன. நீங்கள் வேறொரு EU உறுப்பு நாட்டில் நுகர்வோர் என்றால், உங்கள் சொந்த நாட்டின் கட்டாய நுகர்வோர் பாதுகாப்பு விதிகள் தொடர்ந்து பொருந்தும்.</p></section><section id=\"contact\"><h2>10. தொடர்புகொள்ள</h2><p>ஒப்பந்தம் தொடர்பான கேள்விகள்: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. செயலிக்கான உதவி: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. தனியுரிமை: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, மற்றும் tafs தனிப்பட்ட தரவை எவ்வாறு கையாளுகிறது என்பது <a href=\"/ta/tafs/privacy\">tafs தனியுரிமைக் கொள்கையில்</a> உள்ளது.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " கிரெடிட்களுடன் மாதத்துக்கு ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var10 string
+			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostTA.money(TafsSoloMaxCents))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ta_tafs_terms.templ`, Line: 45, Col: 429}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, " விலையிலான Solo Max ஆகியவை அதிக கிரெடிட்கள் கொண்ட Solo; அதே வழியில் விற்கப்படுகின்றன. இவை kiff.dev-இலும் விற்கப்படுகின்றன; அங்கு KIFF VAT உட்பட கட்டணம் வசூலிக்கிறது, Solo மற்றும் கிரெடிட் தொகுப்புகளும் அப்படியே. kiff.dev-இல், Solo, Solo Plus, Solo Max இடையிலான மாற்றம் தற்போதைய சந்தாவுக்குள்ளேயே செய்யப்படுகிறது. மேல் திட்டத்துக்கு மாறுவது பணம் செலுத்தியதும், வழக்கமாக உடனே, நடைமுறைக்கு வரும்; அன்றே புதிய திட்டத்தின் ஒரு மாதத்துக்கு, தற்போதைய திட்டத்தின் பயன்படுத்தாத பகுதியைக் கழித்து, கட்டணம் வசூலிக்கப்படும்; புதிய திட்டத்தின் மாதாந்திர கிரெடிட்கள் தற்போதைய திட்டத்தில் மீதமுள்ள கிரெடிட்களுக்குப் பதிலாக வரும், பின்னர் திட்டம் ஒவ்வொரு மாதமும் அந்த நாளில் புதுப்பிக்கப்படும். கீழ் திட்டத்துக்கு மாறுவது அடுத்த புதுப்பித்தலில் நடைமுறைக்கு வரும், அதற்கு முன் அதற்காக எதுவும் வசூலிக்கப்படாது. ஒரு மாதத்தில் சேர்க்கப்பட்ட கிரெடிட்கள் மாத இறுதியில் காலாவதியாகும்; பேக்குகள் ஒருபோதும் காலாவதியாகாது.</p><p>சோதனைக் காலம் இல்லை. செயலியில் வாங்கிய Solo, கட்டணம், புதுப்பித்தல் மற்றும் பணத்திரும்பல் குறித்த அந்தக் கடையின் விதிமுறைகளின் கீழ், உங்கள் Apple அல்லது Google Play சந்தாக்களில் நிர்வகிக்கப்பட்டு ரத்து செய்யப்படுகிறது. ஒரு திட்டம் நீங்கள் செலுத்திய காலம் முடியும் வரை இயங்கும். நீங்கள் EU அல்லது கொரியக் குடியரசில் ஒரு நுகர்வோர் என்றால், வாங்கிய 14 நாட்களுக்குள் விலகலாம். kiff.dev இல் வாங்கிய கிரெடிட் தொகுப்பு, கோரிக்கையின் பேரில் வாங்கிய 14 நாட்களுக்குள் அதில் மீதமுள்ள கிரெடிட்களுக்குத் திருப்பித் தரப்படும்; ஏற்கெனவே பயன்படுத்திய கிரெடிட்கள் திருப்பித் தரப்படாது. விவரங்கள் <a href=\"/ta/terms#fees\">KIFF இன் விதிமுறைகளில், §8</a> இல் உள்ளன.</p></section><section id=\"liability\"><h2>7. பொறுப்பு</h2><p>KIFF இன் விதிமுறைகளில் உள்ள உத்தரவாதங்களைத் தவிர (§10), tafs \"உள்ளபடியே\" மற்றும் \"கிடைக்கும்படியே\" வழங்கப்படுகிறது. சட்டம் அனுமதிக்கும் அளவுக்கு, எந்தத் தரப்பும் மறைமுக அல்லது விளைவு சார்ந்த இழப்புகளுக்குப் பொறுப்பல்ல, ஒவ்வொரு தரப்பின் மொத்தப் பொறுப்பும் <a href=\"/ta/terms#liability\">KIFF இன் விதிமுறைகள், §12</a> கூறுவதுபோல் வரையறுக்கப்படுகிறது. சட்டம் வரையறுக்க அனுமதிக்காத பொறுப்பை எதுவும் வரையறுக்காது.</p></section><section id=\"termination\"><h2>8. முடிவு</h2><p>நீங்கள் எப்போது வேண்டுமானாலும் நிறுத்தலாம்: செயலியில் கணக்கு → <em>கணக்கை நீக்கு</em> இல் உங்கள் கணக்கை நீக்கவும். முதலில் கணக்கு → என் உரையாடல்களை ஏற்றுமதி செய் இலிருந்து உங்கள் உரையாடல்களை ஏற்றுமதி செய்யுங்கள். அறிவிப்புக்குப் பிறகு முப்பது நாட்களுக்குள் சரிசெய்யப்படாத கடுமையான மீறலுக்காக, அல்லது ஏற்கத்தக்க பயன்பாட்டு மீறலுக்காக உடனடியாக, நாங்கள் உங்கள் பயன்பாட்டை முடிக்கலாம். விலகுவதற்கும் உங்கள் தரவை எடுத்துச் செல்வதற்குமான உங்கள் உரிமைகள் <a href=\"/ta/terms#term\">KIFF இன் விதிமுறைகளில், §9</a> இல் உள்ளன.</p></section><section id=\"governing-law\"><h2>9. மாற்றங்களும் ஆளும் சட்டமும்</h2><p>KIFF இன் விதிமுறைகள் தங்களுக்குக் கூறுவது போலவே (§16) இந்த விதிமுறைகளை நாங்கள் மாற்றுகிறோம். அவை எஸ்தோனியக் குடியரசின் சட்டங்களால் நிர்வகிக்கப்படுகின்றன, தகராறுகள் Tallinn இல் உள்ள Harju மாவட்ட நீதிமன்றத்துக்குச் செல்கின்றன. நீங்கள் வேறொரு EU உறுப்பு நாட்டில் நுகர்வோர் என்றால், உங்கள் சொந்த நாட்டின் கட்டாய நுகர்வோர் பாதுகாப்பு விதிகள் தொடர்ந்து பொருந்தும்.</p></section><section id=\"contact\"><h2>10. தொடர்புகொள்ள</h2><p>ஒப்பந்தம் தொடர்பான கேள்விகள்: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. செயலிக்கான உதவி: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. தனியுரிமை: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, மற்றும் tafs தனிப்பட்ட தரவை எவ்வாறு கையாளுகிறது என்பது <a href=\"/ta/tafs/privacy\">tafs தனியுரிமைக் கொள்கையில்</a> உள்ளது.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

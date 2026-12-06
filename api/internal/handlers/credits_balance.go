@@ -183,7 +183,7 @@ func (h *CreditsHandler) balanceOf(ctx context.Context, t tenant.Tenant, cur *me
 			}
 			cur = &tot
 		}
-		in.Used, in.Over = cur.Credits, cur.Over
+		in.Used, in.Over, in.Held = cur.Credits, cur.Over, cur.Held
 	}
 	if kind == meter.BalanceSolo && h.packs != nil {
 		var err error

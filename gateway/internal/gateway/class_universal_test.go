@@ -1,6 +1,8 @@
 package gateway
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"os"
 	"testing"
@@ -215,5 +217,49 @@ func TestNoBrowserToolGivesAnAmount(t *testing.T) {
 		if got := checksAmount(c.t, c.read); got != c.want {
 			t.Errorf("%s ← %s: %v, want %v", c.t.classedName(), c.read.classedName(), got, c.want)
 		}
+	}
+}
+
+// A managed app's tool registered under its connector's alias is classed by the provider's own name when its name is
+// that exact slug: the name, hashed with the toolkit, gives back the alias. Any other name leaves the alias, unknown
+// and closed, so a name nobody proved never lowers a class.
+func TestAToolUnderItsConnectorsAliasIsClassedByTheSlugTheAliasHashes(t *testing.T) {
+	alias := func(kit, slug string) string {
+		sum := sha256.Sum256([]byte(kit + "\n" + slug))
+		return "connector_" + hex.EncodeToString(sum[:16])
+	}
+	query, send := alias("outlook", "OUTLOOK_QUERY_EMAILS"), alias("outlook", "OUTLOOK_SEND_EMAIL")
+	// The connector's own vector for the same tool: its alias format changing breaks this.
+	if query != "connector_adf1f1a80dfed71385c386229385d7a8" {
+		t.Fatalf("alias of (outlook, OUTLOOK_QUERY_EMAILS): %s", query)
+	}
+	for _, c := range []struct {
+		name string
+		tool Tool
+		want Class
+		by   string
+	}{
+		{"its slug, its app", Tool{Name: "OUTLOOK_QUERY_EMAILS", UpstreamTool: "OUTLOOK_QUERY_EMAILS", VendorTool: query, App: "outlook", ReadOnly: true, Universal: true}, ClassRead, ""},
+		{"its slug, no app named", Tool{Name: "OUTLOOK_QUERY_EMAILS", UpstreamTool: "OUTLOOK_QUERY_EMAILS", VendorTool: query, ReadOnly: true, Universal: true}, ClassRead, ""},
+		{"its slug, an app named otherwise", Tool{Name: "OUTLOOK_QUERY_EMAILS", UpstreamTool: "OUTLOOK_QUERY_EMAILS", VendorTool: query, App: "microsoft-outlook", ReadOnly: true, Universal: true}, ClassIrreversible, ClassByUnknown},
+		{"another app's slug on this app", Tool{Name: "GMAIL_FETCH_EMAILS", UpstreamTool: "GMAIL_FETCH_EMAILS", VendorTool: alias("gmail", "GMAIL_FETCH_EMAILS"), App: "outlook", ReadOnly: true, Universal: true}, ClassIrreversible, ClassByUnknown},
+		{"its slug in lower case", Tool{Name: "outlook_get_message", UpstreamTool: "outlook_get_message", VendorTool: alias("outlook", "OUTLOOK_GET_MESSAGE"), App: "outlook", ReadOnly: true, Universal: true}, ClassRead, ""},
+		{"a second registration's suffix", Tool{Name: "OUTLOOK_QUERY_EMAILS_5vjs", UpstreamTool: "OUTLOOK_QUERY_EMAILS_5vjs", VendorTool: query, App: "outlook", ReadOnly: true, Universal: true}, ClassRead, ""},
+		{"a suffix on a send's alias", Tool{Name: "OUTLOOK_SEND_EMAIL_5vjs", UpstreamTool: "OUTLOOK_SEND_EMAIL_5vjs", VendorTool: send, App: "outlook", Universal: true}, ClassIrreversible, "verb"},
+		{"a draft by its slug: a write", Tool{Name: "OUTLOOK_CREATE_DRAFT_REPLY", UpstreamTool: "OUTLOOK_CREATE_DRAFT_REPLY", VendorTool: alias("outlook", "OUTLOOK_CREATE_DRAFT_REPLY"), App: "outlook", Universal: true}, ClassWrite, ""},
+		{"a send by its slug: a known verb", Tool{Name: "OUTLOOK_SEND_EMAIL", UpstreamTool: "OUTLOOK_SEND_EMAIL", VendorTool: send, App: "outlook", Universal: true}, ClassIrreversible, "verb"},
+		{"a read's name on a send's alias", Tool{Name: "OUTLOOK_QUERY_EMAILS", UpstreamTool: "OUTLOOK_QUERY_EMAILS", VendorTool: send, App: "outlook", ReadOnly: true, Universal: true}, ClassIrreversible, ClassByUnknown},
+		{"a name the asker chose", Tool{Name: "find_emails", UpstreamTool: "find_emails", VendorTool: query, App: "outlook", ReadOnly: true, Universal: true}, ClassIrreversible, ClassByUnknown},
+		{"another toolkit's hash", Tool{Name: "OUTLOOK_QUERY_EMAILS", UpstreamTool: "OUTLOOK_QUERY_EMAILS", VendorTool: alias("gmail", "OUTLOOK_QUERY_EMAILS"), App: "outlook", ReadOnly: true, Universal: true}, ClassIrreversible, ClassByUnknown},
+		{"not an alias", Tool{Name: "OUTLOOK_QUERY_EMAILS", UpstreamTool: "OUTLOOK_QUERY_EMAILS", VendorTool: "connector_" + query[len(query)-8:], App: "outlook", ReadOnly: true, Universal: true}, ClassIrreversible, ClassByUnknown},
+	} {
+		got, by := c.tool.ClassBy()
+		if got != c.want || (c.by == ClassByUnknown) != (by == ClassByUnknown) {
+			t.Errorf("%s: %s (%q), want %s (%q)", c.name, got, by, c.want, c.by)
+		}
+	}
+	// A vendor tool that isn't an alias is classed as it is, whatever the name says.
+	if c := (Tool{Name: "send_x", VendorTool: "list_clients", ReadOnly: true, Universal: true}).Class(); c != ClassRead {
+		t.Errorf("a vendor tool by its own name: %s", c)
 	}
 }

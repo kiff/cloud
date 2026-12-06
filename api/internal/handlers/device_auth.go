@@ -51,6 +51,9 @@ import (
 // fast-follows before multi-instance.
 type DeviceAuthHandler struct {
 	sessions auth.DeveloperSessionStore
+	// voiceHolds makes a voice session's call hold (WithVoiceHolds); nil,
+	// a call holds nothing.
+	voiceHolds *VoiceMeter
 	// devices keeps the approval devices. Nil: a phone's key stays
 	// on its session alone, as before.
 	devices auth.DeviceStore
@@ -336,6 +339,7 @@ func (h *DeviceAuthHandler) RegisterAuthenticated(mux *http.ServeMux) {
 	mux.HandleFunc("DELETE /v1/me/devices/{id}", h.deleteDevice)
 	mux.HandleFunc("POST /v1/me/device/approval-key", h.approvalKey)
 	mux.HandleFunc("POST /v1/me/device/relink", h.relink)
+	mux.HandleFunc("POST /v1/me/sessions/voice", h.voiceSession)
 	if h.passkeys != nil {
 		mux.HandleFunc("POST /v1/me/passkeys", h.registerPasskey)
 		mux.HandleFunc("GET /v1/me/passkeys", h.listPasskeys)
@@ -1126,6 +1130,11 @@ func (h *DeviceAuthHandler) logout(w http.ResponseWriter, r *http.Request) {
 	// one presented. Used by `kiff auth logout --all`.
 	if wantsAll(r) {
 		id, _ := auth.IdentityFrom(r.Context())
+		// A voice call's session signs out only itself.
+		if id.IsVoice() {
+			voiceRefusal(w, http.StatusForbidden, "voice_session_scope", "a voice call's session signs out only itself")
+			return
+		}
 		if strings.TrimSpace(id.Subject) == "" {
 			w.WriteHeader(http.StatusNoContent)
 			return

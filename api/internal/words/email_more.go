@@ -102,6 +102,8 @@ const (
 func init() {
 	emailLineNames = append(emailLineNames, noticeLineNames...)
 	emailLineNames = append(emailLineNames, cardLineNames...)
+	emailLineNames = append(emailLineNames, cardMoreLineNames...)
+	emailLineNames = append(emailLineNames, activityLineNames...)
 }
 
 // lineGroup is the group a line belongs to: its Words field name decides it.
@@ -116,6 +118,12 @@ func lineGroup(key string) string {
 		if n == name {
 			return groupCards
 		}
+	}
+	if hasName(cardMoreLineNames, name) {
+		return groupCardLines
+	}
+	if hasName(activityLineNames, name) {
+		return groupActivity
 	}
 	return groupCore
 }
@@ -180,8 +188,8 @@ func pluralCategoriesOf(lang string, ordinal bool) []string {
 	return out
 }
 
-// EmailPluralProblems says which plural forms a language's CallCount and Ordinal lines lack: a form for each category
-// a whole number can have in it. A missing one is not an error at run time ("other" reads), but it is a wrong
+// EmailPluralProblems says which plural forms a language's CallCount and Ordinal lines, and its count lines written as
+// forms, lack: a form for each category a whole number can have in it. A missing one is not an error at run time ("other" reads), but it is a wrong
 // sentence ("2 call"), so the translated lines are checked.
 func EmailPluralProblems(lang string, lines EmailLines) []string {
 	var out []string
@@ -203,6 +211,22 @@ func EmailPluralProblems(lang string, lines EmailLines) []string {
 		for c, text := range forms {
 			if strings.Join(placeholders(text), " ") != "{0}" {
 				out = append(out, name+" form "+c+" must have {0} once as its number")
+			}
+		}
+	}
+	// A line of the cardlines and activity groups that takes a count and is written as forms needs them too.
+	for name, line := range lines {
+		f := reflect.ValueOf(en).FieldByName(name)
+		if !formsGroups[lineGroup(name)] || f.Kind() != reflect.Func || countPart(f.Type()) < 0 {
+			continue
+		}
+		forms, ok := parseForms(line)
+		if !ok {
+			continue // formsProblem says when it must be forms
+		}
+		for _, c := range pluralCategoriesOf(lang, false) {
+			if _, has := forms[c]; !has {
+				out = append(out, name+" has no form for "+c+" in "+lang)
 			}
 		}
 	}
@@ -229,9 +253,11 @@ func moneyClash(lines EmailLines) string {
 }
 
 // lineValueProblem is what is wrong with one line's value besides its parts, "" when nothing.
-func lineValueProblem(name, got string) string {
+func lineValueProblem(name, got, english string) string {
 	_, isPlural := pluralLines[name]
 	switch {
+	case formsGroups[lineGroup(name)]:
+		return formsProblem(name, got, english)
 	case name == "Months" && len(strings.Split(got, "|")) != 12:
 		return "Months is not twelve names joined by |"
 	case isPlural:
@@ -268,7 +294,7 @@ func groupComplete(lines EmailLines, group string) bool {
 		if !ok || strings.TrimSpace(got) == "" || strings.Join(placeholders(got), " ") != strings.Join(placeholders(en), " ") {
 			return false
 		}
-		if lineValueProblem(k, got) != "" {
+		if lineValueProblem(k, got, en) != "" {
 			return false
 		}
 	}
@@ -287,6 +313,9 @@ func EmailGroupComplete(lang Lang, group string) bool {
 	lines, ok := EmailMore[string(lang)]
 	if !ok || !groupComplete(lines, groupCore) {
 		return false
+	}
+	if group == groupCardLines && !groupComplete(lines, groupCards) {
+		return false // its amounts and counts are written with the cards' lines
 	}
 	return group == groupCore || groupComplete(lines, group)
 }
@@ -361,6 +390,9 @@ func EmailLinesEnglish() EmailLines {
 				line = strings.ReplaceAll(line, en.Count(n), fmt.Sprintf("{%d}", i))
 				line = strings.ReplaceAll(line, m, fmt.Sprintf("{%d}", i))
 			}
+			if formsGroups[lineGroup(n)] {
+				line = englishForms(f, line)
+			}
 			out[n] = line
 		}
 	}
@@ -415,7 +447,7 @@ func EmailLinesProblems(lines EmailLines) []string {
 		case strings.Join(placeholders(got), " ") != strings.Join(placeholders(en), " "):
 			out = append(out, fmt.Sprintf("%s has parts %v, English %v", name, placeholders(got), placeholders(en)))
 		default:
-			if p := lineValueProblem(name, got); p != "" {
+			if p := lineValueProblem(name, got, en); p != "" {
 				out = append(out, p)
 			}
 		}
@@ -437,6 +469,10 @@ var (
 	moreWords = map[string]*Words{}
 )
 
+// arabicComma are the languages written with the Arabic comma: Arabic, Persian,
+// Urdu, Pashto and Dhivehi. Hebrew writes ",".
+var arabicComma = map[string]bool{"ar": true, "fa": true, "ur": true, "ps": true, "dv": true}
+
 // emailWordsFor is English with lang's email lines laid over it, when lang has all of the core: an entry with a
 // core line missing is read as none, so an email is never half in a language and half in English.
 func emailWordsFor(lang Lang) (*Words, bool) {
@@ -452,13 +488,16 @@ func emailWordsFor(lang Lang) (*Words, bool) {
 	w := en // a copy: English's own lines stay English
 	// Each group is laid over only when it is whole: the notices' sentences need the core as well.
 	use := EmailLines{}
-	whole := map[string]bool{groupCore: true, groupNotices: groupComplete(lines, groupNotices), groupCards: groupComplete(lines, groupCards)}
+	whole := map[string]bool{groupCore: true, groupNotices: groupComplete(lines, groupNotices), groupCards: groupComplete(lines, groupCards),
+		groupActivity: groupComplete(lines, groupActivity)}
+	whole[groupCardLines] = whole[groupCards] && groupComplete(lines, groupCardLines)
 	for k, v := range lines {
 		if whole[lineGroup(k)] {
 			use[k] = v
 		}
 	}
 	setEmailLines(&w, string(lang), use)
+	w.ArabicComma = arabicComma[string(lang)]
 	moreWords[string(lang)] = &w
 	return &w, true
 }
@@ -552,6 +591,10 @@ func setEmailLines(w *Words, lang string, lines EmailLines) {
 		case reflect.Func:
 			v, ok := lines[n]
 			if !ok {
+				continue
+			}
+			if forms, ok := parseForms(v); ok && formsGroups[lineGroup(n)] {
+				f.Set(formsFunc(lang, f.Type(), forms, w.Count))
 				continue
 			}
 			if ordinal, isPlural := pluralLines[n]; isPlural {

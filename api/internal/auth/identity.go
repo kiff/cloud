@@ -171,6 +171,17 @@ type Identity struct {
 	// records, never from the request.
 	ApprovalMode string `json:"-"`
 	KeyStore     string `json:"-"`
+
+	// SessionPurpose is the developer session's purpose (SessionPurposeVoice
+	// for a voice call's session, "" otherwise), and SessionTaf and
+	// SessionAgent the taf a voice session was asked for and its agent.
+	// Resolved from the session record, never from the request.
+	SessionPurpose string `json:"-"`
+	SessionTaf     string `json:"-"`
+	SessionAgent   string `json:"-"`
+	// SessionExpiresAt is when a voice session ends (zero otherwise): what
+	// it asks for, such as a run grant, ends with it.
+	SessionExpiresAt time.Time `json:"-"`
 }
 
 // ViewOnly reports whether nothing the session signs approves: a view-only
@@ -178,7 +189,7 @@ type Identity struct {
 // §1.1, §2.6) and that paired no security key of its own. It reads, refuses,
 // answers hand-offs and signs out.
 func (id Identity) ViewOnly() bool {
-	return id.ApprovalMode == ApprovalModeView || id.KeyStore == KeyStoreSoftware && id.ApprovalMode != ApprovalModePasskey
+	return id.IsVoice() || id.ApprovalMode == ApprovalModeView || id.KeyStore == KeyStoreSoftware && id.ApprovalMode != ApprovalModePasskey
 }
 
 // SoftwareKeyPasskey reports whether the session's device key is in software

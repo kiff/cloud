@@ -386,6 +386,10 @@ func (h *MandatesHandler) listExceptions(w http.ResponseWriter, r *http.Request)
 		if !scope.Hold(e.Subject, e.Request.AskedBy) {
 			continue
 		}
+		// A voice call's session reads only its own taf's agent's holds.
+		if id.IsVoice() && e.Subject != id.SessionAgent {
+			continue
+		}
 		p, err := mandate.ReadException(r.Context(), h.store, e, now)
 		if err != nil && !clientLeft(r, err) {
 			h.logger.WarnContext(r.Context(), "card exception projection unavailable", slog.String("exception", e.ID), slog.String("err", err.Error()))

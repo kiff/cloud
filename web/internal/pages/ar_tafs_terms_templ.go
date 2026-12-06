@@ -87,59 +87,72 @@ func TafsTermsAR() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "؛ ولا تنتهي صلاحيتها. ويستهلك كل تشغيل لـ taf رصيدًا مقابل الذكاء الاصطناعي الذي استخدمه. ويدخل Coach وإعداد taf ضمن الاستخدام العادل لـ Coach. هذه هي الأسعار في معظم منطقة اليورو، إذ يعتمد السعر على بلد حسابك في App Store أو Google Play. وفي أماكن أخرى يعرض App Store أو Google Play السعر بعملتك، مع الضريبة المحلية أو بدونها بحسب قواعد ذلك البلد، وهذا هو السعر الذي تدفعه. والأسعار الحالية في <a href=\"/pricing\">صفحة الأسعار</a> (بالإنجليزية)؛ كما أن tafs جزء من خطة Company من KIFF.</p><p>Solo Plus بسعر ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "؛ ولا تنتهي صلاحيتها. ويستهلك كل تشغيل لـ taf رصيدًا مقابل الذكاء الاصطناعي الذي استخدمه.")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var6 string
-			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostAR.money(TafsSoloPlusCents))
+			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(voiceTermsWords("ar"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ar_tafs_terms.templ`, Line: 45, Col: 63}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ar_tafs_terms.templ`, Line: 44, Col: 741}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " في الشهر مع ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " ويدخل Coach وإعداد taf ضمن الاستخدام العادل لـ Coach. هذه هي الأسعار في معظم منطقة اليورو، إذ يعتمد السعر على بلد حسابك في App Store أو Google Play. وفي أماكن أخرى يعرض App Store أو Google Play السعر بعملتك، مع الضريبة المحلية أو بدونها بحسب قواعد ذلك البلد، وهذا هو السعر الذي تدفعه. والأسعار الحالية في <a href=\"/pricing\">صفحة الأسعار</a> (بالإنجليزية)؛ كما أن tafs جزء من خطة Company من KIFF.</p><p>Solo Plus بسعر ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var7 string
-			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostAR.number(TafsSoloPlusCredits))
+			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostAR.money(TafsSoloPlusCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ar_tafs_terms.templ`, Line: 45, Col: 127}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ar_tafs_terms.templ`, Line: 45, Col: 63}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " رصيد في الشهر، وSolo Max بسعر ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " في الشهر مع ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var8 string
-			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostAR.money(TafsSoloMaxCents))
+			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostAR.number(TafsSoloPlusCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ar_tafs_terms.templ`, Line: 45, Col: 213}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ar_tafs_terms.templ`, Line: 45, Col: 127}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, " في الشهر مع ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, " رصيد في الشهر، وSolo Max بسعر ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var9 string
-			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostAR.number(TafsSoloMaxCredits))
+			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostAR.money(TafsSoloMaxCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ar_tafs_terms.templ`, Line: 45, Col: 276}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ar_tafs_terms.templ`, Line: 45, Col: 213}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "، هما Solo مع أرصدة أكثر، ويُباعان بالطريقة نفسها. وتُباع أيضًا على kiff.dev، حيث تُصدر KIFF فواتيرها شاملةً ضريبة القيمة المضافة، وكذلك Solo وحزم الرصيد. على kiff.dev، يتم التغيير بين Solo وSolo Plus وSolo Max ضمن الاشتراك الحالي. الانتقال إلى خطة أعلى يسري بمجرد دفعه، عادةً فورًا، ويُحصَّل في اليوم نفسه ثمن شهر من الخطة الجديدة، مخصومًا منه الجزء غير المستخدم من الخطة الحالية؛ وتحلّ الأرصدة الشهرية للخطة الجديدة محلّ ما تبقّى من أرصدة الخطة الحالية، ثم تتجدد الخطة في ذلك اليوم من كل شهر. والانتقال إلى خطة أدنى يسري عند التجديد التالي، ولا يُحصَّل عنه شيء قبل ذلك. تنتهي الأرصدة المشمولة في الشهر بنهاية الشهر، أما الحزم فلا تنتهي أبدًا.</p><p>لا توجد فترة تجريبية. ويُدار Solo المشترى داخل التطبيق ويُلغى في اشتراكاتك في Apple أو Google Play، بموجب شروط ذلك المتجر بشأن الدفع والتجديد والاسترداد. وتستمر الخطة حتى نهاية الفترة التي دفعتَ عنها. وإذا كنت مستهلكًا في الاتحاد الأوروبي أو في جمهورية كوريا، يجوز لك الانسحاب خلال 14 يومًا من الشراء. وتُرَدّ قيمة حزمة الرصيد المشتراة على kiff.dev عند الطلب خلال 14 يومًا من شرائها، عن الرصيد المتبقي فيها؛ ولا تُرَدّ قيمة الرصيد المستخدَم. وتتضمن <a href=\"/ar/terms#fees\">شروط KIFF، §8</a> التفاصيل.</p></section><section id=\"liability\"><h2>7. المسؤولية</h2><p>يُقدَّم tafs «كما هو» و«حسب التوافر»، باستثناء الضمانات الواردة في شروط KIFF (§10). وبالقدر الذي يسمح به القانون، لا يتحمل أي طرف المسؤولية عن الأضرار غير المباشرة أو التبعية، ويُحدَّد إجمالي مسؤولية كل طرف على النحو المبيّن في <a href=\"/ar/terms#liability\">شروط KIFF، §12</a>. ولا شيء يحدّ من مسؤولية لا يسمح القانون بتحديدها.</p></section><section id=\"termination\"><h2>8. الإنهاء</h2><p>يمكنك التوقف في أي وقت: احذف حسابك في التطبيق، من الحساب ← <em>حذف الحساب</em>. وصدّر محادثاتك أولًا، من الحساب ← تصدير محادثاتي. ويجوز لنا إنهاء استخدامك بسبب إخلال جوهري لم يُصحَّح خلال ثلاثين يومًا من الإشعار، أو فورًا بسبب مخالفة الاستخدام المقبول. وحقوقك في المغادرة وأخذ بياناتك معك مبيّنة في <a href=\"/ar/terms#term\">شروط KIFF، §9</a>.</p></section><section id=\"governing-law\"><h2>9. التغييرات والقانون الواجب التطبيق</h2><p>نغيّر هذه الشروط بالطريقة التي تنص عليها شروط KIFF لنفسها (§16). وتخضع لقوانين جمهورية إستونيا، وتُحال النزاعات إلى محكمة مقاطعة هارجو في تالين. وإذا كنت مستهلكًا في دولة أخرى عضو في الاتحاد الأوروبي، فتظل قواعد حماية المستهلك الإلزامية في بلدك سارية.</p></section><section id=\"contact\"><h2>10. التواصل</h2><p>الأسئلة التعاقدية: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. المساعدة في التطبيق: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. الخصوصية: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>؛ وكيفية تعامل tafs مع البيانات الشخصية موضحة في <a href=\"/ar/tafs/privacy\">سياسة خصوصية tafs</a>.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " في الشهر مع ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var10 string
+			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostAR.number(TafsSoloMaxCredits))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ar_tafs_terms.templ`, Line: 45, Col: 276}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "، هما Solo مع أرصدة أكثر، ويُباعان بالطريقة نفسها. وتُباع أيضًا على kiff.dev، حيث تُصدر KIFF فواتيرها شاملةً ضريبة القيمة المضافة، وكذلك Solo وحزم الرصيد. على kiff.dev، يتم التغيير بين Solo وSolo Plus وSolo Max ضمن الاشتراك الحالي. الانتقال إلى خطة أعلى يسري بمجرد دفعه، عادةً فورًا، ويُحصَّل في اليوم نفسه ثمن شهر من الخطة الجديدة، مخصومًا منه الجزء غير المستخدم من الخطة الحالية؛ وتحلّ الأرصدة الشهرية للخطة الجديدة محلّ ما تبقّى من أرصدة الخطة الحالية، ثم تتجدد الخطة في ذلك اليوم من كل شهر. والانتقال إلى خطة أدنى يسري عند التجديد التالي، ولا يُحصَّل عنه شيء قبل ذلك. تنتهي الأرصدة المشمولة في الشهر بنهاية الشهر، أما الحزم فلا تنتهي أبدًا.</p><p>لا توجد فترة تجريبية. ويُدار Solo المشترى داخل التطبيق ويُلغى في اشتراكاتك في Apple أو Google Play، بموجب شروط ذلك المتجر بشأن الدفع والتجديد والاسترداد. وتستمر الخطة حتى نهاية الفترة التي دفعتَ عنها. وإذا كنت مستهلكًا في الاتحاد الأوروبي أو في جمهورية كوريا، يجوز لك الانسحاب خلال 14 يومًا من الشراء. وتُرَدّ قيمة حزمة الرصيد المشتراة على kiff.dev عند الطلب خلال 14 يومًا من شرائها، عن الرصيد المتبقي فيها؛ ولا تُرَدّ قيمة الرصيد المستخدَم. وتتضمن <a href=\"/ar/terms#fees\">شروط KIFF، §8</a> التفاصيل.</p></section><section id=\"liability\"><h2>7. المسؤولية</h2><p>يُقدَّم tafs «كما هو» و«حسب التوافر»، باستثناء الضمانات الواردة في شروط KIFF (§10). وبالقدر الذي يسمح به القانون، لا يتحمل أي طرف المسؤولية عن الأضرار غير المباشرة أو التبعية، ويُحدَّد إجمالي مسؤولية كل طرف على النحو المبيّن في <a href=\"/ar/terms#liability\">شروط KIFF، §12</a>. ولا شيء يحدّ من مسؤولية لا يسمح القانون بتحديدها.</p></section><section id=\"termination\"><h2>8. الإنهاء</h2><p>يمكنك التوقف في أي وقت: احذف حسابك في التطبيق، من الحساب ← <em>حذف الحساب</em>. وصدّر محادثاتك أولًا، من الحساب ← تصدير محادثاتي. ويجوز لنا إنهاء استخدامك بسبب إخلال جوهري لم يُصحَّح خلال ثلاثين يومًا من الإشعار، أو فورًا بسبب مخالفة الاستخدام المقبول. وحقوقك في المغادرة وأخذ بياناتك معك مبيّنة في <a href=\"/ar/terms#term\">شروط KIFF، §9</a>.</p></section><section id=\"governing-law\"><h2>9. التغييرات والقانون الواجب التطبيق</h2><p>نغيّر هذه الشروط بالطريقة التي تنص عليها شروط KIFF لنفسها (§16). وتخضع لقوانين جمهورية إستونيا، وتُحال النزاعات إلى محكمة مقاطعة هارجو في تالين. وإذا كنت مستهلكًا في دولة أخرى عضو في الاتحاد الأوروبي، فتظل قواعد حماية المستهلك الإلزامية في بلدك سارية.</p></section><section id=\"contact\"><h2>10. التواصل</h2><p>الأسئلة التعاقدية: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. المساعدة في التطبيق: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. الخصوصية: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>؛ وكيفية تعامل tafs مع البيانات الشخصية موضحة في <a href=\"/ar/tafs/privacy\">سياسة خصوصية tafs</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

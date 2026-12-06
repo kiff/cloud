@@ -47,6 +47,9 @@ templ TafsPrivacySK() {
 						<li><strong>{ hostedBrowserWords("sk").Label }</strong> { hostedBrowserWords("sk").Text }</li>
 					}
 					<li><strong>{ bankDataWords("sk").Label }</strong> { bankDataWords("sk").Text }</li>
+					if VoiceForCustomers {
+						<li><strong>{ voiceWords("sk").Label }</strong> { voiceWords("sk").Text }</li>
+					}
 					<li><strong>Práca vašich tafov:</strong> behy, chaty, hlásenia a poznámky v pamäti každého tafu a súbory, ktoré odovzdávajú, uchovávané ako sprostredkovateľ. Súbory, ktoré vaše tafy odovzdajú, vidia všetci vo vašom účte.</li>
 					<li><strong>Dvere:</strong> keď otvoríte dvere, aby ľudia mohli tafu písať e-mailom, cez Slack alebo Telegram, služba tafs uchováva každého odosielateľa, ktorého spárujete, podľa jeho e-mailovej adresy, ID člena v Slacku alebo ID používateľa v Telegrame (pri dverách cez WhatsApp telefónne číslo), s menom, ktoré mu dáte, kým dvere alebo taf neodstránite. Správa od niekoho, koho ste nespárovali, na vás čaká ako klopanie, s tým, kto ju napísal a čo hovorí, až 30 dní po poslednom. Správa spárovaného odosielateľa ide do chatu tafu a uchováva sa ako zvyšok chatu. Slack a Telegram prenášajú správy podľa svojich vlastných podmienok. Pri dverách s adresou KIFF služba tafs uchováva zašifrovane návrh tafu ku každej správe s jednoriadkovým dôvodom, každú odpoveď, ktorú pripravil ako koncept, vašu voľbu a každú odpoveď odoslanú cez dvere tak, ako bola odoslaná (komu, jej predmet a text), počas 30 dní od poslednej správy konverzácie. Koncept, ktorý zahodíte, sa vymaže so zvyškom a nikdy sa neuchováva osobitne. Klopanie uchováva aj názvy svojich príloh, nikdy súbory. Vo vašej vlastnej schránke Gmail alebo Outlook zostávajú odpovede a koncepty v priečinkoch odoslanej pošty a konceptov tejto schránky: služba tafs uchováva zašifrovane len odkaz a stav každého e-mailu, návrh tafu s dôvodom a vašu voľbu, počas 30 dní od poslednej správy konverzácie, a aplikácia číta e-maily z vašej schránky, keď konverzáciu otvoríte. Koncept, ktorý v aplikácii zahodíte, zostane vo vašich konceptoch, kým ho tam nevymažete. { doorMailWords("sk") }</li>
 					<li><strong>Nákupy:</strong> Solo a balíky kreditov predáva Apple cez App Store alebo Google cez fakturáciu Google Play. Oznamujú nám, čo bolo zakúpené, pre ktorý účet KIFF (náhodné id), kedy a referenčné čísla transakcie alebo objednávky. Neposkytujú nám vaše Apple ID ani účet Google, meno, e-mailovú adresu ani kartu.</li>
@@ -71,6 +74,9 @@ templ TafsPrivacySK() {
 				<h2>7. Kto ďalší dostáva údaje</h2>
 				<p>Vaše osobné údaje nepredávame a neposkytujeme ich na reklamné účely.</p>
 				<p>Pre tafs využívame tieto spoločnosti: Amazon Web Services (hosting vrátane úložiska tafs a pripojení planque), Clerk (prihlasovanie do účtov KIFF), Anthropic (model AI, prevádzkovaný spoločnosťou Anthropic, Amazon Web Services, Google Cloud alebo Microsoft Azure), Composio (prihlásenia spravovaných pripojení a volania, o ktoré ho planque požiada), Apple (push upozornenia), Google (push upozornenia v Androide a fakturácia Google Play) a Amazon SES (e-mailové dvere tafu; nahlásené odpovede, ktoré idú tímu KIFF). Oficiálny aktuálny zoznam s tým, čoho sa každá z nich týka a kde, je na stránke <a href="/subprocessors">/subprocessors</a> (v angličtine).</p>
+				if VoiceForCustomers {
+					<p>{ voiceWords("sk").Sharing }</p>
+				}
 				<p>Niektoré z nich sa nachádzajú mimo Európskeho hospodárskeho priestoru, väčšinou v Spojených štátoch. <a href="/sk/privacy#transfers">Zásady ochrany súkromia KIFF</a> uvádzajú, ako sú tieto prenosy zabezpečené.</p>
 				<p><strong>Vaša krajina.</strong> Zákony niektorých krajín požadujú viac, než uvádzajú tieto zásady. Čo dopĺňajú, v angličtine a v jazyku danej krajiny, je na stránke <a href="/privacy/countries">Vaša krajina</a>.</p>
 			</section>

@@ -46,6 +46,9 @@ templ TafsPrivacyAZ() {
 						<li><strong>{ hostedBrowserWords("az").Label }</strong> { hostedBrowserWords("az").Text }</li>
 					}
 					<li><strong>{ bankDataWords("az").Label }</strong> { bankDataWords("az").Text }</li>
+					if VoiceForCustomers {
+						<li><strong>{ voiceWords("az").Label }</strong> { voiceWords("az").Text }</li>
+					}
 					<li><strong>Taf-larınızın işi:</strong> hər taf-ın icraları, söhbətləri, hesabatları, yaddaş qeydləri və təqdim etdiyi fayllar, emal edən kimi saxlanılır. Hesabınızdakı hər kəs taf-larınızın təqdim etdiyi faylları görə bilər.</li>
 					<li><strong>Qapılar:</strong> insanların taf-a e-poçt, Slack və ya Telegram ilə yaza bilməsi üçün qapı açdığınızda, tafs xidməti cütləşdirdiyiniz hər göndərəni e-poçt ünvanı, Slack üzv ID-si və ya Telegram istifadəçi ID-si ilə (WhatsApp qapısı üçün telefon nömrəsi ilə) və ona verdiyiniz adla, qapını və ya taf-ı silənə qədər saxlayır. Cütləşdirmədiyiniz birinin mesajı döymə kimi, kimin yazdığı və nə yazdığı ilə, sonuncu döymədən sonra 30 günə qədər sizi gözləyir. Cütləşdirilmiş göndərənin mesajı taf-ın söhbətinə düşür və söhbətin qalan hissəsi kimi saxlanılır. Slack və Telegram mesajları öz şərtləri ilə daşıyır. KIFF ünvanlı qapıda tafs xidməti hər mesaj üçün taf-ın təklifini bir sətirlik səbəbi ilə, qaralama kimi yazdığı hər cavabı, seçiminizi və qapıdan göndərilən hər cavabı göndərildiyi kimi (kimə getdiyi, mövzusu və mətni) şifrələnmiş şəkildə, yazışmanın son mesajından sonra 30 gün saxlayır. Atdığınız qaralama qalanı ilə birlikdə silinir, heç vaxt ayrıca saxlanmır. Döymə öz qoşmalarının adlarını da saxlayır, faylları heç vaxt. Öz Gmail və ya Outlook poçt qutunuzda cavablar və qaralamalar həmin qutunun göndərilənlər və qaralamalar qovluqlarında qalır: tafs xidməti şifrələnmiş şəkildə yalnız hər məktubun istinadını və statusunu, taf-ın təklifini səbəbi ilə və seçiminizi, yazışmanın son mesajından sonra 30 gün saxlayır, tətbiq isə yazışmanı açdığınızda məktubları poçt qutunuzdan oxuyur. Tətbiqdə atdığınız qaralama siz onu orada silənə qədər qaralamalarınızda qalır. { doorMailWords("az") }</li>
 					<li><strong>Alışlar:</strong> Solo və kredit paketləri Apple tərəfindən App Store vasitəsilə, ya da Google tərəfindən Google Play-in faktura sistemi vasitəsilə satılır. Onlar bizə nə alındığını, hansı KIFF hesabı üçün (təsadüfi id), nə vaxt və əməliyyat və ya sifariş istinadlarını bildirirlər. Bizə Apple ID-nizi və ya Google hesabınızı, adınızı, e-poçt ünvanınızı və ya kartınızı vermirlər.</li>
@@ -70,6 +73,9 @@ templ TafsPrivacyAZ() {
 				<h2>7. Başqa kim məlumat alır</h2>
 				<p>Şəxsi məlumatlarınızı satmırıq və reklam üçün paylaşmırıq.</p>
 				<p>tafs üçün bu şirkətlərdən istifadə edirik: Amazon Web Services (hostinq, o cümlədən tafs-ın anbarı və planque-in əlaqələri), Clerk (KIFF hesabları üçün giriş), Anthropic (AI modeli, Anthropic, Amazon Web Services, Google Cloud və ya Microsoft Azure tərəfindən işlədilir), Composio (idarə olunan əlaqələrin girişləri və planque-in ondan etməsini xahiş etdiyi zənglər), Apple (push bildirişləri), Google (Android-də push bildirişləri və Google Play-in fakturası) və Amazon SES (taf-ın e-poçt qapısı; KIFF komandasına göndərilən bildirilmiş cavablar). Rəsmi, cari siyahı, hər birinin nəyə toxunduğu və harada ilə birlikdə, <a href="/subprocessors">/subprocessors</a> (ingiliscə) ünvanındadır.</p>
+				if VoiceForCustomers {
+					<p>{ voiceWords("az").Sharing }</p>
+				}
 				<p>Onlardan bəziləri Avropa İqtisadi Zonasından kənardadır, əsasən Birləşmiş Ştatlarda. <a href="/az/privacy#transfers">KIFF-in Məxfilik Siyasəti</a> həmin ötürmələrin necə qorunduğunu deyir.</p>
 				<p><strong>Ölkəniz.</strong> Bəzi ölkələrin qanunları bu siyasətin dediyindən çoxunu tələb edir. Onların əlavə etdikləri, ingilis dilində və ölkənin dilində, <a href="/privacy/countries">Ölkəniz</a> (ingiliscə) səhifəsindədir.</p>
 			</section>

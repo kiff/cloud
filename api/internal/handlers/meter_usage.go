@@ -60,14 +60,18 @@ var PeopleCountedSince = time.Date(2026, 10, 27, 14, 37, 0, 0, time.UTC)
 //	GET /v1/me/usage/tasks           each counted task, by its Record id; ?agent=<id> for one taf's
 //	PUT /v1/me/usage/ceiling         retired (410): tasks past the included ones come from packs
 //	PUT /v1/me/usage/ai              one more go-on past the AI fair-use bound, this period; signed
+//	PUT /v1/me/usage/voice           Company: voice calls may go past the pooled credits, up to the spend limit; signed
+//	DELETE /v1/me/usage/voice        Company: they stop where the pooled credits end (the default)
 //	GET /v1/me/usage/people          what each person's and each group's runs counted
 //
 // Counts only, never money: prices are the stores' (Stripe, App Store).
 type MeterUsageHandler struct {
 	tenants tenant.Store
-	meter   MeterReader
-	titles  GatewayToolTitles // optional; each counted task's tool title, as the Record shows it
-	names   UsageAgentNames   // optional; each agent's name, from its record
+	// voice, the period's included voice seconds used; nil: not listed.
+	voice  VoiceIncludedRead
+	meter  MeterReader
+	titles GatewayToolTitles // optional; each counted task's tool title, as the Record shows it
+	names  UsageAgentNames   // optional; each agent's name, from its record
 	// packs, the pack tasks; catalog, the pack table. Nil: no packs.
 	packs   packs.Ledger
 	catalog packs.Catalog
@@ -261,6 +265,8 @@ func (h *MeterUsageHandler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET /v1/me/usage/tasks", h.tasks)
 	mux.HandleFunc("PUT /v1/me/usage/ceiling", h.setCeiling)
 	mux.HandleFunc("PUT /v1/me/usage/ai", h.setAIGoOn)
+	mux.HandleFunc("PUT /v1/me/usage/voice", h.voiceIntoLimitOn)
+	mux.HandleFunc("DELETE /v1/me/usage/voice", h.voiceIntoLimitOff)
 	mux.HandleFunc("GET /v1/me/usage/people", h.people)
 }
 
@@ -550,6 +556,70 @@ type usageResponse struct {
 	// Requests are the members' requests for packs: every open one for
 	// someone who may add tasks, the caller's own this period otherwise.
 	Requests []packs.Request `json:"requests"`
+	// VoiceIncludedLeft are the voice seconds the plan still includes this
+	// period, open calls' held ones taken off, and VoicePeriodEnds when
+	// they're renewed: the call screens read them. Absent outside the
+	// current period, or where no meter is set up.
+	VoiceIncludedLeft *int64     `json:"voice_included_left,omitempty"`
+	VoicePeriodEnds   *time.Time `json:"voice_period_ends,omitempty"`
+	// VoiceIntoLimit is Company's setting that lets voice calls go past the
+	// pooled credits, up to the spend limit, and when it last changed (who,
+	// for someone who manages billing). Absent on any other plan.
+	VoiceIntoLimit *voiceIntoLimitView `json:"voice_into_limit,omitempty"`
+}
+
+// voiceIntoLimitView is the setting as the usage and its routes answer it.
+type voiceIntoLimitView struct {
+	On bool       `json:"on"`
+	By string     `json:"by,omitempty"`
+	At *time.Time `json:"at,omitempty"`
+}
+
+// viewOfVoiceIntoLimit is the setting as id reads it: who changed it only
+// for someone who manages billing, as they may change it too.
+func viewOfVoiceIntoLimit(id auth.Identity, t tenant.Tenant) *voiceIntoLimitView {
+	if kind, _ := meter.KindOf(t); kind != meter.BalanceCompany {
+		return nil
+	}
+	s := tenant.VoiceIntoLimitOf(t)
+	v := &voiceIntoLimitView{On: s.On}
+	if mayAddTasks(id) {
+		v.By = s.By
+	}
+	if !s.At.IsZero() {
+		at := s.At.UTC()
+		v.At = &at
+	}
+	return v
+}
+
+// VoiceIncludedRead is the period's included voice seconds used or held
+// (meter.Postgres.VoiceIncludedUsed).
+type VoiceIncludedRead interface {
+	VoiceIncludedUsed(ctx context.Context, tenantID string, periodStart time.Time) (int64, error)
+}
+
+// WithVoice adds the voice seconds the plan still includes to the usage.
+func (h *MeterUsageHandler) WithVoice(v VoiceIncludedRead) *MeterUsageHandler {
+	h.voice = v
+	return h
+}
+
+// addVoice sets resp's included voice seconds left, for the current
+// period [from, to).
+func (h *MeterUsageHandler) addVoice(ctx context.Context, t tenant.Tenant, from, to time.Time, resp *usageResponse) error {
+	if h.voice == nil {
+		return nil
+	}
+	kind, _ := meter.KindOf(t)
+	used, err := h.voice.VoiceIncludedUsed(ctx, t.ID, from)
+	if err != nil {
+		return err
+	}
+	left := max(meter.VoiceIncludedSeconds(kind, tenant.SoloTierIn(t, to))-used, 0)
+	ends := to.UTC()
+	resp.VoiceIncludedLeft, resp.VoicePeriodEnds = &left, &ends
+	return nil
 }
 
 // account reads the caller's account, writing the refusal when it can't.
@@ -615,6 +685,14 @@ func (h *MeterUsageHandler) usage(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "usage unavailable"})
 		return
 	}
+	if current {
+		if err := h.addVoice(r.Context(), t, from, to, &resp); err != nil {
+			h.logger.ErrorContext(r.Context(), "usage: voice", slog.String("err", err.Error()))
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "usage unavailable"})
+			return
+		}
+	}
+	resp.VoiceIntoLimit = viewOfVoiceIntoLimit(id, t)
 	h.addPlans(r.Context(), r.Header.Get("Accept-Language"), t, h.now(), &resp)
 	inertTasks(&resp)
 	writeJSON(w, http.StatusOK, resp)
@@ -941,6 +1019,57 @@ func decodeTaskCursor(s string) (*meter.TaskPage, error) {
 func (h *MeterUsageHandler) setCeiling(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusGone, map[string]string{"error": "ceiling_retired",
 		"message": "There is no ceiling to set. When the tasks run out, add a pack."})
+}
+
+// voiceIntoLimitOn lets a Company account's voice calls go past its pooled
+// credits, up to the spend limit: a call can then spend money, so it's the
+// billing admin's act, signed (PhoneSignedRules), a replay refused. Only
+// {"into_limit": true}. A call reads it when it starts, so a call already
+// running keeps the cap it started with.
+func (h *MeterUsageHandler) voiceIntoLimitOn(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		IntoLimit *bool `json:"into_limit"`
+	}
+	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&body); err != nil || body.IntoLimit == nil || !*body.IntoLimit {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": `send {"into_limit": true}; DELETE turns it off`})
+		return
+	}
+	h.setVoiceIntoLimit(w, r, true)
+}
+
+// voiceIntoLimitOff stops a Company account's voice calls where its pooled
+// credits end, as when it was never on. It only lowers what can be spent,
+// so it needs billing, not a signature. A call already running keeps the
+// cap it started with, its credits held; the next call reads it off.
+func (h *MeterUsageHandler) voiceIntoLimitOff(w http.ResponseWriter, r *http.Request) {
+	h.setVoiceIntoLimit(w, r, false)
+}
+
+func (h *MeterUsageHandler) setVoiceIntoLimit(w http.ResponseWriter, r *http.Request, on bool) {
+	id, t, ok := h.account(w, r)
+	if !ok {
+		return
+	}
+	if !mayAddTasks(id) {
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "voice past the credits is the account's billing admin's"})
+		return
+	}
+	if kind, _ := meter.KindOf(t); kind != meter.BalanceCompany {
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "no_spend_limit", "message": "Only a Company plan has a spend limit."})
+		return
+	}
+	was := tenant.VoiceIntoLimitOf(t).On
+	now := h.now().UTC()
+	if err := h.tenants.SetMetadata(r.Context(), t.ID, tenant.MetadataKeyVoiceIntoLimit, tenant.VoiceIntoLimitValue(on, id.Subject, now)); err != nil {
+		h.logger.ErrorContext(r.Context(), "usage: set voice into limit failed", slog.String("tenant", t.ID), slog.String("err", err.Error()))
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "could not record it"})
+		return
+	}
+	h.logger.InfoContext(r.Context(), "credits: voice into limit", slog.String("tenant", t.ID), slog.String("by", id.Subject),
+		slog.Bool("from", was), slog.Bool("to", on))
+	writeJSON(w, http.StatusOK, voiceIntoLimitView{On: on, By: id.Subject, At: &now})
 }
 
 // setAIGoOn adds one go-on past the AI fair-use bound for the current

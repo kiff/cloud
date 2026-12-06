@@ -47,6 +47,9 @@ templ TafsPrivacyLV() {
 						<li><strong>{ hostedBrowserWords("lv").Label }</strong> { hostedBrowserWords("lv").Text }</li>
 					}
 					<li><strong>{ bankDataWords("lv").Label }</strong> { bankDataWords("lv").Text }</li>
+					if VoiceForCustomers {
+						<li><strong>{ voiceWords("lv").Label }</strong> { voiceWords("lv").Text }</li>
+					}
 					<li><strong>Jūsu taf darbs:</strong> katra taf palaišanas, sarunas, ziņojumi, atmiņas piezīmes un faili, ko tie piegādā, ko mēs glabājam kā apstrādātājs. Ikviens jūsu kontā redz failus, ko piegādā jūsu taf.</li>
 					<li><strong>Durvis:</strong> kad atverat durvis, lai cilvēki varētu rakstīt taf pa e-pastu, Slack vai Telegram, tafs pakalpojums glabā katru sapāroto sūtītāju pēc viņa e-pasta adreses, Slack dalībnieka ID vai Telegram lietotāja ID (WhatsApp durvīm — tālruņa numura) ar vārdu, ko jūs viņam piešķirat, līdz noņemat durvis vai taf. Ziņa no kāda, ko neesat sapārojis, gaida jūs kā klauvējiens, ar to, kurš to uzrakstīja un ko tā saka, līdz 30 dienām pēc pēdējā. Sapārota sūtītāja ziņa nonāk taf sarunā un tiek glabāta tāpat kā pārējā saruna. Slack un Telegram pārsūta ziņas saskaņā ar saviem noteikumiem. Durvīm ar KIFF adresi tafs pakalpojums šifrētā veidā glabā taf priekšlikumu katrai ziņai ar tā vienas rindas iemeslu, katru atbildi, ko tas sagatavoja kā melnrakstu, jūsu izvēli un katru caur durvīm nosūtīto atbildi tādu, kāda tā tika nosūtīta (kam, tās tēmu un tekstu), 30 dienas pēc sarunas pēdējās ziņas. Melnraksts, ko izmetat, tiek dzēsts kopā ar pārējo un nekad netiek glabāts atsevišķi. Klauvējiens glabā arī savu pielikumu nosaukumus, nekad failus. Jūsu pašu Gmail vai Outlook pastkastē atbildes un melnraksti paliek šīs pastkastes nosūtīto vēstuļu un melnrakstu mapēs: tafs pakalpojums šifrētā veidā glabā tikai katras vēstules atsauci un statusu, taf priekšlikumu ar tā iemeslu un jūsu izvēli, 30 dienas pēc sarunas pēdējās ziņas, un lietotne nolasa vēstules no jūsu pastkastes, kad atverat sarunu. Melnraksts, ko izmetat lietotnē, paliek jūsu melnrakstos, līdz to tur izdzēšat. { doorMailWords("lv") }</li>
 					<li><strong>Pirkumi:</strong> Solo un kredītu paketes pārdod Apple caur App Store vai Google caur Google Play norēķinu sistēmu. Tie mums paziņo, kas tika nopirkts, kuram KIFF kontam (nejaušs identifikators), kad, un darījuma vai pasūtījuma atsauces. Tie mums nesniedz jūsu Apple ID vai Google kontu, vārdu, e-pasta adresi vai karti.</li>
@@ -71,6 +74,9 @@ templ TafsPrivacyLV() {
 				<h2>7. Kas vēl saņem datus</h2>
 				<p>Mēs nepārdodam jūsu personas datus un nekopīgojam tos reklāmas nolūkos.</p>
 				<p>tafs vajadzībām mēs izmantojam šos uzņēmumus: Amazon Web Services (mitināšana, tostarp tafs krātuve un planque savienojumi), Clerk (KIFF kontu pierakstīšanās), Anthropic (AI modelis, ko darbina Anthropic, Amazon Web Services, Google Cloud vai Microsoft Azure), Composio (pārvaldīto savienojumu pierakstīšanās un izsaukumi, ko planque lūdz tam veikt), Apple (push paziņojumi), Google (push paziņojumi Android ierīcēs un Google Play norēķinu sistēma) un Amazon SES (taf e-pasta durvis; ziņotās atbildes, kas tiek nosūtītas KIFF komandai). Oficiālais, aktuālais saraksts ar to, ko katrs skar un kur, ir lapā <a href="/subprocessors">/subprocessors</a> (angliski).</p>
+				if VoiceForCustomers {
+					<p>{ voiceWords("lv").Sharing }</p>
+				}
 				<p>Daži no tiem atrodas ārpus Eiropas Ekonomikas zonas, galvenokārt Amerikas Savienotajās Valstīs. <a href="/lv/privacy#transfers">KIFF privātuma politika</a> apraksta, kā šī nosūtīšana tiek aizsargāta.</p>
 				<p><strong>Jūsu valsts.</strong> Dažu valstu tiesību akti prasa vairāk, nekā teikts šajā politikā. Ko tie papildina, angļu valodā un attiecīgās valsts valodā, ir lapā <a href="/privacy/countries">Jūsu valsts</a>.</p>
 			</section>

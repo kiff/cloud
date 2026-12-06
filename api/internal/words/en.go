@@ -78,6 +78,7 @@ var en = Words{
 		"amount_unverified":                "KIFF couldn't read its amount.",
 		"halted":                           "You had halted it.",
 		"halt_unavailable":                 "KIFF couldn't check whether it was halted.",
+		"class_unknown":                    "KIFF doesn't know this tool yet, so each call needs your approval, and this Card refuses instead of asking. Raising a limit won't change that.",
 	},
 	Categories: map[string]string{
 		"send_invoices": "Send invoices: tafs prepares each invoice. You approve each one before it's finalised and sent by email to its client.",

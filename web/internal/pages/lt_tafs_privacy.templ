@@ -49,6 +49,9 @@ templ TafsPrivacyLT() {
 						<li><strong>{ hostedBrowserWords("lt").Label }</strong> { hostedBrowserWords("lt").Text }</li>
 					}
 					<li><strong>{ bankDataWords("lt").Label }</strong> { bankDataWords("lt").Text }</li>
+					if VoiceForCustomers {
+						<li><strong>{ voiceWords("lt").Label }</strong> { voiceWords("lt").Text }</li>
+					}
 					<li><strong>Jūsų taf darbas:</strong> kiekvieno taf paleidimai, pokalbiai, ataskaitos, atminties pastabos ir jų pateikiami failai, kuriuos saugome kaip duomenų tvarkytojas. Visi jūsų paskyros nariai mato failus, kuriuos pateikia jūsų taf.</li>
 					<li><strong>Durys:</strong> kai atidarote duris, kad žmonės galėtų rašyti taf el. paštu, per Slack ar Telegram, tafs paslauga saugo kiekvieną susietą siuntėją pagal jo el. pašto adresą, Slack nario ID ar Telegram naudotojo ID (WhatsApp durims – telefono numerį) su jūsų jam suteiktu vardu, kol pašalinsite duris ar taf. Žinutė nuo to, kurio nesusiejote, laukia jūsų kaip beldimas, su tuo, kas ją parašė ir ką ji sako, iki 30 dienų po paskutinio. Susieto siuntėjo žinutė patenka į taf pokalbį ir saugoma kaip likusi pokalbio dalis. Slack ir Telegram perduoda žinutes pagal savo sąlygas. Durims su KIFF adresu tafs paslauga šifruotai saugo taf pasiūlymą kiekvienai žinutei su vienos eilutės priežastimi, kiekvieną atsakymą, kurį jis parengė kaip juodraštį, jūsų pasirinkimą ir kiekvieną pro duris išsiųstą atsakymą tokį, koks jis buvo išsiųstas (kam, jo temą ir tekstą), 30 dienų po paskutinės pokalbio žinutės. Juodraštis, kurį atmetate, ištrinamas kartu su kitais ir niekada nesaugomas atskirai. Beldimas taip pat saugo savo priedų pavadinimus, niekada failų. Jūsų pačių Gmail ar Outlook pašto dėžutėje atsakymai ir juodraščiai lieka tos dėžutės išsiųstų laiškų ir juodraščių aplankuose: tafs paslauga šifruotai saugo tik kiekvieno laiško nuorodą ir būseną, taf pasiūlymą su priežastimi ir jūsų pasirinkimą, 30 dienų po paskutinės pokalbio žinutės, o programėlė laiškus nuskaito iš jūsų dėžutės, kai atidarote pokalbį. Juodraštis, kurį atmetate programėlėje, lieka jūsų juodraščiuose, kol ten jį ištrinsite. { doorMailWords("lt") }</li>
 					<li><strong>Pirkimai:</strong> Solo ir kreditų paketus parduoda Apple per App Store arba Google per Google Play atsiskaitymą. Jie mums praneša, kas buvo nupirkta, kuriai KIFF paskyrai (atsitiktinis identifikatorius), kada, ir sandorio ar užsakymo nuorodas. Jie mums nepateikia jūsų Apple ID ar Google paskyros, vardo, el. pašto adreso ar kortelės.</li>
@@ -73,6 +76,9 @@ templ TafsPrivacyLT() {
 				<h2>7. Kas dar gauna duomenis</h2>
 				<p>Mes neparduodame jūsų asmens duomenų ir nesidalijame jais reklamos tikslais.</p>
 				<p>tafs reikmėms naudojame šias įmones: Amazon Web Services (prieglobos paslaugos, įskaitant tafs saugyklą ir planque ryšius), Clerk (KIFF paskyrų prisijungimas), Anthropic (AI modelis, kurį vykdo Anthropic, Amazon Web Services, Google Cloud arba Microsoft Azure), Composio (valdomų ryšių prisijungimai ir užklausos, kurias planque prašo jos atlikti), Apple (push pranešimai), Google (push pranešimai Android įrenginiuose ir Google Play atsiskaitymas) ir Amazon SES (taf el. pašto durys; pranešti atsakymai, siunčiami KIFF komandai). Oficialus, dabartinis sąrašas, nurodantis, ką kiekviena jų paliečia ir kur, pateikiamas puslapyje <a href="/subprocessors">/subprocessors</a> (anglų kalba).</p>
+				if VoiceForCustomers {
+					<p>{ voiceWords("lt").Sharing }</p>
+				}
 				<p>Kai kurios iš jų yra už Europos ekonominės erdvės ribų, daugiausia Jungtinėse Amerikos Valstijose. <a href="/lt/privacy#transfers">KIFF privatumo politikoje</a> nurodyta, kaip šie perdavimai apsaugomi.</p>
 				<p><strong>Jūsų šalis.</strong> Kai kurių šalių įstatymai reikalauja daugiau, nei nurodyta šioje politikoje. Ką jie papildomai nustato, anglų kalba ir tos šalies kalba, rasite puslapyje <a href="/privacy/countries">Jūsų šalis</a>.</p>
 			</section>

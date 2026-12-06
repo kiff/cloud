@@ -88,59 +88,72 @@ func TafsTermsET() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "; need ei aegu. Iga tafi käivitus kasutab krediite selle AI eest, mida see kasutas. Coach ja tafide seadistamine sisalduvad Coachi mõistliku kasutuse piires. Need on hinnad suuremas osas euroalast; hind sõltub teie App Store'i või Google Play konto riigist. Mujal näitab App Store või Google Play hinda teie valuutas, kohaliku maksuga või ilma, nagu selle riigi reeglid nõuavad, ja see on hind, mille te maksate. Kehtivad hinnad on <a href=\"/pricing\">hinnalehel</a> (inglise keeles); tafs on ka osa KIFFi Company paketist.</p><p>Solo Plus hinnaga ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "; need ei aegu. Iga tafi käivitus kasutab krediite selle AI eest, mida see kasutas.")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var6 string
-			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostET.money(TafsSoloPlusCents))
+			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(voiceTermsWords("et"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_terms.templ`, Line: 46, Col: 62}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_terms.templ`, Line: 45, Col: 513}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " kuus ja ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " Coach ja tafide seadistamine sisalduvad Coachi mõistliku kasutuse piires. Need on hinnad suuremas osas euroalast; hind sõltub teie App Store'i või Google Play konto riigist. Mujal näitab App Store või Google Play hinda teie valuutas, kohaliku maksuga või ilma, nagu selle riigi reeglid nõuavad, ja see on hind, mille te maksate. Kehtivad hinnad on <a href=\"/pricing\">hinnalehel</a> (inglise keeles); tafs on ka osa KIFFi Company paketist.</p><p>Solo Plus hinnaga ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var7 string
-			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostET.number(TafsSoloPlusCredits))
+			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostET.money(TafsSoloPlusCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_terms.templ`, Line: 46, Col: 113}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_terms.templ`, Line: 46, Col: 62}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " krediidiga kuus ning Solo Max hinnaga ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " kuus ja ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var8 string
-			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostET.money(TafsSoloMaxCents))
+			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostET.number(TafsSoloPlusCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_terms.templ`, Line: 46, Col: 190}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_terms.templ`, Line: 46, Col: 113}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, " kuus ja ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, " krediidiga kuus ning Solo Max hinnaga ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var9 string
-			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostET.number(TafsSoloMaxCredits))
+			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostET.money(TafsSoloMaxCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_terms.templ`, Line: 46, Col: 240}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_terms.templ`, Line: 46, Col: 190}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " krediidiga on rohkemate krediitidega Solo, mida müüakse samamoodi. Neid müüakse ka kiff.dev-is, kus KIFF esitab arve koos käibemaksuga, nagu ka Solot ja krediidipakette. kiff.dev-is vahetatakse Solo, Solo Plus ja Solo Max vahel olemasoleva tellimuse sees. Kõrgemale paketile minek jõustub, kui see on makstud, tavaliselt kohe, ja samal päeval võetakse tasu uue paketi ühe kuu eest, millest arvatakse maha praeguse paketi kasutamata osa; uue paketi kuukrediidid asendavad praeguse paketi järelejäänud krediidid ning pakett uueneb edaspidi igal kuul sel kuupäeval. Madalamale paketile minek jõustub järgmisel uuendamisel ja enne seda ei võeta selle eest midagi. Kuu sisse kuuluvad krediidid aeguvad kuu lõpus; paketid ei aegu kunagi.</p><p>Prooviperioodi ei ole. Rakenduses ostetud Solot hallatakse ja tühistatakse teie Apple'i või Google Play tellimustes, selle poe makse-, uuendamis- ja tagasimaksetingimuste alusel. Pakett kehtib makstud perioodi lõpuni. Kui olete ELi või Korea Vabariigi tarbija, võite ostust taganeda 14 päeva jooksul. kiff.dev-is ostetud krediidipaketi eest makstakse soovi korral raha tagasi 14 päeva jooksul pärast ostu, selles järelejäänud krediitide eest; juba kasutatud krediitide eest raha ei tagastata. Üksikasjad on <a href=\"/et/terms#fees\">KIFFi tingimuste punktis 8</a>.</p></section><section id=\"liability\"><h2>7. Vastutus</h2><p>tafsi pakutakse „nagu on“ ja „nagu saadaval“, välja arvatud KIFFi tingimustes (punkt 10) toodud garantiid. Seadusega lubatud ulatuses ei vastuta kumbki pool kaudse ega järgneva kahju eest ning kummagi poole kogu vastutus on piiratud nii, nagu ütleb <a href=\"/et/terms#liability\">KIFFi tingimuste punkt 12</a>. Miski ei piira vastutust, mida seadus ei luba piirata.</p></section><section id=\"termination\"><h2>8. Lõpetamine</h2><p>Võite igal ajal lõpetada: kustutage oma konto rakenduses, vaates Konto → <em>Kustuta konto</em>. Eksportige enne oma vestlused, vaates Konto → Ekspordi minu vestlused. Võime teie kasutuse lõpetada olulise rikkumise korral, mida ei ole kõrvaldatud kolmekümne päeva jooksul pärast teatamist, või kohe lubatud kasutuse rikkumise korral. Teie õigused lahkuda ja oma andmed kaasa võtta on <a href=\"/et/terms#term\">KIFFi tingimuste punktis 9</a>.</p></section><section id=\"governing-law\"><h2>9. Muudatused ja kohaldatav õigus</h2><p>Muudame neid tingimusi nii, nagu KIFFi tingimused ütlevad nende enda kohta (punkt 16). Neile kohaldatakse Eesti Vabariigi õigust ja vaidlused lahendab Harju Maakohus Tallinnas. Kui olete tarbija mõnes teises ELi liikmesriigis, kehtivad endiselt teie koduriigi kohustuslikud tarbijakaitse-eeskirjad.</p></section><section id=\"contact\"><h2>10. Kontakt</h2><p>Lepingulised küsimused: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Abi rakendusega: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Privaatsus: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; kuidas tafs isikuandmeid töötleb, on kirjas <a href=\"/et/tafs/privacy\">tafsi privaatsuspoliitikas</a>.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " kuus ja ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var10 string
+			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostET.number(TafsSoloMaxCredits))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_terms.templ`, Line: 46, Col: 240}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, " krediidiga on rohkemate krediitidega Solo, mida müüakse samamoodi. Neid müüakse ka kiff.dev-is, kus KIFF esitab arve koos käibemaksuga, nagu ka Solot ja krediidipakette. kiff.dev-is vahetatakse Solo, Solo Plus ja Solo Max vahel olemasoleva tellimuse sees. Kõrgemale paketile minek jõustub, kui see on makstud, tavaliselt kohe, ja samal päeval võetakse tasu uue paketi ühe kuu eest, millest arvatakse maha praeguse paketi kasutamata osa; uue paketi kuukrediidid asendavad praeguse paketi järelejäänud krediidid ning pakett uueneb edaspidi igal kuul sel kuupäeval. Madalamale paketile minek jõustub järgmisel uuendamisel ja enne seda ei võeta selle eest midagi. Kuu sisse kuuluvad krediidid aeguvad kuu lõpus; paketid ei aegu kunagi.</p><p>Prooviperioodi ei ole. Rakenduses ostetud Solot hallatakse ja tühistatakse teie Apple'i või Google Play tellimustes, selle poe makse-, uuendamis- ja tagasimaksetingimuste alusel. Pakett kehtib makstud perioodi lõpuni. Kui olete ELi või Korea Vabariigi tarbija, võite ostust taganeda 14 päeva jooksul. kiff.dev-is ostetud krediidipaketi eest makstakse soovi korral raha tagasi 14 päeva jooksul pärast ostu, selles järelejäänud krediitide eest; juba kasutatud krediitide eest raha ei tagastata. Üksikasjad on <a href=\"/et/terms#fees\">KIFFi tingimuste punktis 8</a>.</p></section><section id=\"liability\"><h2>7. Vastutus</h2><p>tafsi pakutakse „nagu on“ ja „nagu saadaval“, välja arvatud KIFFi tingimustes (punkt 10) toodud garantiid. Seadusega lubatud ulatuses ei vastuta kumbki pool kaudse ega järgneva kahju eest ning kummagi poole kogu vastutus on piiratud nii, nagu ütleb <a href=\"/et/terms#liability\">KIFFi tingimuste punkt 12</a>. Miski ei piira vastutust, mida seadus ei luba piirata.</p></section><section id=\"termination\"><h2>8. Lõpetamine</h2><p>Võite igal ajal lõpetada: kustutage oma konto rakenduses, vaates Konto → <em>Kustuta konto</em>. Eksportige enne oma vestlused, vaates Konto → Ekspordi minu vestlused. Võime teie kasutuse lõpetada olulise rikkumise korral, mida ei ole kõrvaldatud kolmekümne päeva jooksul pärast teatamist, või kohe lubatud kasutuse rikkumise korral. Teie õigused lahkuda ja oma andmed kaasa võtta on <a href=\"/et/terms#term\">KIFFi tingimuste punktis 9</a>.</p></section><section id=\"governing-law\"><h2>9. Muudatused ja kohaldatav õigus</h2><p>Muudame neid tingimusi nii, nagu KIFFi tingimused ütlevad nende enda kohta (punkt 16). Neile kohaldatakse Eesti Vabariigi õigust ja vaidlused lahendab Harju Maakohus Tallinnas. Kui olete tarbija mõnes teises ELi liikmesriigis, kehtivad endiselt teie koduriigi kohustuslikud tarbijakaitse-eeskirjad.</p></section><section id=\"contact\"><h2>10. Kontakt</h2><p>Lepingulised küsimused: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Abi rakendusega: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Privaatsus: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; kuidas tafs isikuandmeid töötleb, on kirjas <a href=\"/et/tafs/privacy\">tafsi privaatsuspoliitikas</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

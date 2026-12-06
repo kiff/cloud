@@ -212,6 +212,10 @@ var PhoneSignedRules = []string{
 	"DELETE /v1/me/passkeys/{id}",
 	// Going on past the AI fair-use bound lets the tafs spend more.
 	"PUT /v1/me/usage/ai",
+	// Letting a Company account's voice calls go past its credits, up to the
+	// spend limit, lets them spend more. Turning it off is one tap,
+	// unsigned (PhoneSessionRules).
+	"PUT /v1/me/usage/voice",
 	// Raising the spend limit lets the tafs spend more: the signature
 	// covers the body, which names the limit it raises from.
 	"PUT /v1/me/usage/limit",
@@ -362,6 +366,9 @@ var PhoneSessionRules = []string{
 	// is signed (PhoneSignedRules); reading shows halting or halted.
 	"POST /v1/agents/{id}/halt",
 	"POST /v1/halt",
+	// Stopping voice calls at the credits only lowers what they can spend:
+	// one tap. Letting them go on is signed (PhoneSignedRules).
+	"DELETE /v1/me/usage/voice",
 	"POST /v1/agents/{id}/resume",
 	"POST /v1/resume",
 	"GET /v1/agents/{id}/halt",
@@ -369,6 +376,10 @@ var PhoneSessionRules = []string{
 	// Reporting a payment halts its taf, so it is one tap like a halt.
 	"POST /v1/receipts/{trace_id}/report",
 	"POST /v1/auth/device/logout",
+	// A voice call's session (voice_session.go): view-only, reaching only
+	// reads this list already gives the phone, so it adds nothing to what
+	// the phone's own token can do.
+	"POST /v1/me/sessions/voice",
 }
 
 // KeyScope says which runtime keys may use a route in RuntimeKeyRules.
@@ -727,6 +738,7 @@ var DefaultRules = map[string]membership.Capability{
 	// A person's own things.
 	"POST /v1/auth/device/approve":           membership.CapPersonal,
 	"POST /v1/auth/device/logout":            membership.CapPersonal,
+	"POST /v1/me/sessions/voice":             membership.CapPersonal,
 	"POST /v1/me/device/approval-key":        membership.CapPersonal,
 	"POST /v1/me/device/relink":              membership.CapPersonal,
 	"POST /v1/me/window":                     membership.CapPersonal,
@@ -872,10 +884,12 @@ var DefaultRules = map[string]membership.Capability{
 	"POST /v1/guard/observations":       membership.CapToolsConnect,
 
 	// Account-wide settings, billing, export, deletion.
-	"PUT /v1/me/account-kind":  membership.CapAccountSettings,
-	"PUT /v1/me/usage/ceiling": membership.CapBilling,
-	"PUT /v1/me/usage/ai":      membership.CapBilling,
-	"PUT /v1/me/usage/limit":   membership.CapBilling,
+	"PUT /v1/me/account-kind":   membership.CapAccountSettings,
+	"PUT /v1/me/usage/ceiling":  membership.CapBilling,
+	"PUT /v1/me/usage/ai":       membership.CapBilling,
+	"PUT /v1/me/usage/limit":    membership.CapBilling,
+	"PUT /v1/me/usage/voice":    membership.CapBilling,
+	"DELETE /v1/me/usage/voice": membership.CapBilling,
 	// The period's credits by day, taf and Coach: an export is billing's.
 	"GET /v1/me/usage/credits/days": membership.CapBilling,
 	"POST /v1/me/billing/checkout":  membership.CapBilling,
@@ -937,6 +951,11 @@ var DefaultRules = map[string]membership.Capability{
 	// outside the session mux and the handler reads no identity: this entry
 	// only names it for the route checks, it authorizes nothing.
 	"POST /v1/account-deletions/finish": membership.CapRead,
+	// These public routes authenticate only a voice call's hold key, which
+	// tafs cloud keeps; no session reaches them.
+	"POST /v1/voice/holds/{id}/open":    membership.CapRead,
+	"POST /v1/voice/holds/{id}/check":   membership.CapRead,
+	"POST /v1/voice/holds/{id}/settle":  membership.CapRead,
 	"POST /v1/account-deletions/status": membership.CapRead,
 
 	// People and policy.

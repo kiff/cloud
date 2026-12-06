@@ -131,7 +131,7 @@ func (r *ResendNotifier) sendMail(ctx context.Context, to, subject, text, key st
 	if err != nil {
 		return err
 	}
-	return r.sendHTMLWithKey(ctx, to, subject, text, page, key)
+	return r.sendHTMLWithKey(ctx, to, subjectIn(subject, m.Lang), text, page, key)
 }
 
 // sendHTML POSTs one email with an explicit HTML body (for messages

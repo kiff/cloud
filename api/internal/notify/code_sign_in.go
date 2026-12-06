@@ -86,7 +86,7 @@ func renderSignInCode(code string, lang words.Lang, a CodeAsked) (subject, text,
 	v := codeView{Subject: e.CodeSubject, Intro: e.CodeIntro, Code: code, Valid: e.CodeValid, NeverShare: e.CodeNeverShare,
 		NotYou: e.CodeNotYou, Why: e.CodeWhy, Rows: askedRows(w, e, lang, a)}
 	text, html, err = renderCode(v, lang)
-	return v.Subject, text, html, err
+	return subjectIn(v.Subject, lang), text, html, err
 }
 
 // renderSignInCodeOff is "signing in with a code isn't on", and how to turn
@@ -96,7 +96,7 @@ func renderSignInCodeOff(lang words.Lang, a CodeAsked) (subject, text, html stri
 	v := codeView{Subject: e.CodeOffSubject, Intro: e.CodeOffIntro + " " + e.CodeOffHow, NotYou: e.CodeOffNotYou, Why: e.CodeWhy,
 		Rows: askedRows(w, e, lang, a)}
 	text, html, err = renderCode(v, lang)
-	return v.Subject, text, html, err
+	return subjectIn(v.Subject, lang), text, html, err
 }
 
 // renderSignInCodeChanged is the notice that the setting was turned on or
@@ -109,7 +109,7 @@ func renderSignInCodeChanged(on bool, lang words.Lang, at time.Time) (subject, t
 	}
 	v.Rows = askedRows(w, e, lang, CodeAsked{At: at})
 	text, html, err = renderCode(v, lang)
-	return v.Subject, text, html, err
+	return subjectIn(v.Subject, lang), text, html, err
 }
 
 // SignInCode sends a code.

@@ -91,6 +91,10 @@ var cloudMetaErased = []string{
 	"call_requesters",
 	// Each run of a taf or of Coach that used AI, and its credits.
 	"billable_runs",
+	// Each voice call's hold (its seconds), and the periods' counts of
+	// included voice seconds.
+	"voice_holds",
+	"voice_included",
 	// Which task each pack paid for, and the members' requests for packs
 	// or a raise (their reasons and the answers' notes).
 	"task_pack_draws",
