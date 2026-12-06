@@ -50,7 +50,7 @@ func (r *voiceRig) voice(id string, edit func(*DeveloperSession)) GeneratedDevSe
 	gen, _ := NewDevSessionToken()
 	s := DeveloperSession{ID: id, Subject: "human-1", Tenant: "tenant-9", Label: VoiceSessionLabel, TokenHash: gen.Hash,
 		CreatedAt: r.now, ExpiresAt: r.now.Add(VoiceSessionTTL), DeviceID: r.phone.ID, ApprovalMode: ApprovalModeView,
-		Purpose: SessionPurposeVoice, TafID: "taf_outlook", ParentID: "sess-phone"}
+		Purpose: SessionPurposeVoice, TafID: "taf_outlook", AgentID: "agt_outlook", ParentID: "sess-phone"}
 	if edit != nil {
 		edit(&s)
 	}
@@ -106,8 +106,10 @@ func TestVoiceSessionReachesOnlyItsRoutes(t *testing.T) {
 		{"GET", "/v1/me/mandates?include=use", true},
 		{"GET", "/v1/me/card-exceptions?status=held", true},
 		{"GET", "/v1/me/agent-drafts/drf_1", true},
-		{"GET", "/v1/agents/agt_1/halt", true},
+		{"GET", "/v1/agents/agt_outlook/halt", true},
+		{"GET", "/v1/agents/agt_other/halt", false},
 		{"POST", "/v1/auth/device/logout", true},
+		{"POST", "/v1/auth/device/logout?all=false", true},
 		{"POST", "/v1/auth/device/logout?all=true", false},
 		{"POST", "/v1/me/sessions/voice", false},
 		{"GET", "/v1/me/devices", false},
@@ -186,11 +188,12 @@ func TestVoiceSessionEndsWithItsParent(t *testing.T) {
 			t.Errorf("a voice session on another person's session: %d", code)
 		}
 	})
-	t.Run("no parent, or longer than a call", func(t *testing.T) {
+	t.Run("no parent, no agent, or longer than a call", func(t *testing.T) {
 		r := newVoiceRig(t)
 		orphan := r.voice("sess-orphan", func(s *DeveloperSession) { s.ParentID = "" })
+		agentless := r.voice("sess-agentless", func(s *DeveloperSession) { s.AgentID = "" })
 		long := r.voice("sess-long", func(s *DeveloperSession) { s.ExpiresAt = r.now.Add(time.Hour) })
-		for name, tok := range map[string]GeneratedDevSession{"orphan": orphan, "long": long} {
+		for name, tok := range map[string]GeneratedDevSession{"orphan": orphan, "agentless": agentless, "long": long} {
 			if code := ok(r, tok); code != http.StatusUnauthorized {
 				t.Errorf("%s: %d", name, code)
 			}
@@ -210,21 +213,41 @@ func TestVoiceSessionTakesNoApprovalKey(t *testing.T) {
 	}
 }
 
-func TestLiveVoiceSession(t *testing.T) {
+func TestInsertVoiceSessionOneCallAtATime(t *testing.T) {
 	t.Parallel()
 	r := newVoiceRig(t)
-	if _, open, _ := r.sessions.LiveVoiceSession(r.ctx, "tenant-9", "human-1", r.now); open {
-		t.Fatal("no call yet, but one is open")
+	other, _ := NewDevSessionToken()
+	if err := r.sessions.Insert(r.ctx, DeveloperSession{ID: "sess-laptop", Subject: "human-1", Tenant: "tenant-9", TokenHash: other.Hash,
+		CreatedAt: r.now, ExpiresAt: r.now.Add(time.Hour)}); err != nil {
+		t.Fatal(err)
 	}
-	r.voice("sess-voice", nil)
-	if s, open, _ := r.sessions.LiveVoiceSession(r.ctx, "tenant-9", "human-1", r.now); !open || s.ID != "sess-voice" {
-		t.Errorf("the open call: %v %q", open, s.ID)
+	voice := func(id, parent string, at time.Time) error {
+		gen, _ := NewDevSessionToken()
+		return r.sessions.InsertVoiceSession(r.ctx, DeveloperSession{ID: id, Subject: "human-1", Tenant: "tenant-9", TokenHash: gen.Hash,
+			CreatedAt: at, ExpiresAt: at.Add(VoiceSessionTTL), ApprovalMode: ApprovalModeView, Purpose: SessionPurposeVoice,
+			TafID: "taf_outlook", AgentID: "agt_outlook", ParentID: parent}, at)
 	}
-	if _, open, _ := r.sessions.LiveVoiceSession(r.ctx, "tenant-9", "human-1", r.now.Add(VoiceSessionTTL)); open {
-		t.Error("a call past its 11 minutes still reads as open")
+	revoked := func(id string) bool { s, _ := r.sessions.GetByID(r.ctx, id, r.now); return s.IsRevoked() }
+	if err := voice("v1", "sess-phone", r.now); err != nil {
+		t.Fatal(err)
 	}
-	_ = r.sessions.Revoke(r.ctx, "sess-voice", r.now)
-	if _, open, _ := r.sessions.LiveVoiceSession(r.ctx, "tenant-9", "human-1", r.now); open {
-		t.Error("an ended call still reads as open")
+	// Another device can't open a second call while this one lives.
+	if err := voice("v2", "sess-laptop", r.now); !errors.Is(err, ErrVoiceSessionOpen) {
+		t.Errorf("a second call from another device: %v", err)
+	}
+	// The same device starting again replaces it (a crashed call doesn't lock it out).
+	if err := voice("v3", "sess-phone", r.now); err != nil || !revoked("v1") {
+		t.Errorf("a call started again from the same device: %v, old ended %v", err, revoked("v1"))
+	}
+	// A call past its 11 minutes no longer holds the line.
+	if err := voice("v4", "sess-laptop", r.now.Add(VoiceSessionTTL)); err != nil || !revoked("v3") {
+		t.Errorf("a call after the last one's expiry: %v", err)
+	}
+	// Nor does one whose parent has ended.
+	if err := r.sessions.Revoke(r.ctx, "sess-laptop", r.now); err != nil {
+		t.Fatal(err)
+	}
+	if err := voice("v5", "sess-phone", r.now); err != nil {
+		t.Errorf("a call after the other device's sign-out: %v", err)
 	}
 }

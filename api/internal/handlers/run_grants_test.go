@@ -246,6 +246,16 @@ func TestRunGrantRoutes(t *testing.T) {
 	if code, _ := post(agentKey, "/v1/me/run-grants", map[string]string{"agent": "refund-agent"}); code != http.StatusForbidden {
 		t.Errorf("a key minted a person's grant: %d", code)
 	}
+	// A voice call's session asks only for its own taf's agent.
+	call := ana
+	call.SessionPurpose, call.SessionTaf, call.SessionAgent = auth.SessionPurposeVoice, "taf_refunds", "refund-agent"
+	if code, out := post(call, "/v1/me/run-grants", map[string]string{"agent": "refund-agent"}); code != http.StatusOK || out["subject"] != "ana" {
+		t.Errorf("a voice session's grant for its own agent: %d %v", code, out)
+	}
+	call.SessionAgent = "other-agent"
+	if code, out := post(call, "/v1/me/run-grants", map[string]string{"agent": "refund-agent"}); code != http.StatusForbidden || out["error"] != "voice_session_scope" {
+		t.Errorf("a voice session's grant for another agent: %d %v", code, out)
+	}
 }
 
 // forged is a grant with the first character of its signature changed.

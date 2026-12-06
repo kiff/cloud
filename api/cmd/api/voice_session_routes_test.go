@@ -29,11 +29,13 @@ func TestVoiceSessionReachesOnlyTheListedRoutes(t *testing.T) {
 		"POST /v1/auth/device/logout",
 	}
 	param := regexp.MustCompile(`\{[^}]+\}`)
+	// The session's own agent is "x", the name every path parameter gets below.
+	id := auth.Identity{SessionPurpose: auth.SessionPurposeVoice, SessionAgent: "x"}
 	var reached []string
 	for _, route := range registeredRoutes(t) {
 		method, p, _ := cutRoute(route)
 		path := param.ReplaceAllString(p, "x")
-		if auth.VoiceRouteAllowed(httptest.NewRequest(method, path, nil)) {
+		if auth.VoiceRouteAllowed(httptest.NewRequest(method, path, nil), id) {
 			reached = append(reached, param.ReplaceAllStringFunc(route, func(string) string { return "{}" }))
 		}
 	}
@@ -48,8 +50,11 @@ func TestVoiceSessionReachesOnlyTheListedRoutes(t *testing.T) {
 	if got, exp := norm(reached), norm(want); !slices.Equal(got, exp) {
 		t.Errorf("a voice session reaches %v\nwant exactly %v", got, exp)
 	}
-	if auth.VoiceRouteAllowed(httptest.NewRequest("POST", "/v1/auth/device/logout?all=true", nil)) {
+	if auth.VoiceRouteAllowed(httptest.NewRequest("POST", "/v1/auth/device/logout?all=true", nil), id) {
 		t.Error("a voice session may sign out everywhere")
+	}
+	if auth.VoiceRouteAllowed(httptest.NewRequest("GET", "/v1/agents/y/halt", nil), id) {
+		t.Error("a voice session reads another agent's halt")
 	}
 }
 

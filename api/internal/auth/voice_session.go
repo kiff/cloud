@@ -12,7 +12,7 @@ import (
 
 // A voice session is the credential a voice call acts with: a short-lived
 // developer session that tafs cloud asks for on the person's own session
-// (its parent) while they start a call, for one taf. It is view-only, so
+// (its parent) while they start a call, for one taf and its agent. It is view-only, so
 // nothing it signs approves, and it reaches only the reads a spoken send
 // needs, plus its own sign-out. It lives as long as a call can, and ends with
 // its parent: a sign-out, a removed device or a revoked parent ends it at its
@@ -48,8 +48,9 @@ var voiceRoutes = []string{
 	"GET /v1/me/card-exceptions",
 	"GET /v1/me/did-this-happen",
 	"GET /v1/me/agent-drafts",
-	// The run grant a send's run carries (a read: it names the person and
-	// the agent, and each of the run's calls checks their access again).
+	// The run grant a send's run carries: it names the person and the
+	// agent, and each of the run's calls checks their access again. The
+	// handler holds a voice session's grant to its own taf's agent.
 	"POST /v1/me/run-grants",
 	"GET /v1/me/usage/credits/runs",
 	"GET /v1/halt",
@@ -58,10 +59,12 @@ var voiceRoutes = []string{
 	"POST /v1/auth/device/logout",
 }
 
-// VoiceRouteAllowed reports whether r may be served to a voice session.
-func VoiceRouteAllowed(r *http.Request) bool {
+// VoiceRouteAllowed reports whether r may be served to the voice session id.
+// Of the account's agents it reads the halt of only its taf's; the run-grant
+// handler holds its grant to that agent too.
+func VoiceRouteAllowed(r *http.Request, id Identity) bool {
 	path := strings.TrimRight(r.URL.Path, "/")
-	if r.Method == http.MethodPost && path == "/v1/auth/device/logout" && r.URL.Query().Has("all") {
+	if r.Method == http.MethodPost && path == "/v1/auth/device/logout" && strings.EqualFold(strings.TrimSpace(r.URL.Query().Get("all")), "true") {
 		return false
 	}
 	if r.Method == http.MethodGet {
@@ -69,7 +72,7 @@ func VoiceRouteAllowed(r *http.Request) bool {
 			return true
 		}
 		if rest, ok := strings.CutPrefix(path, "/v1/agents/"); ok {
-			if agent, ok := strings.CutSuffix(rest, "/halt"); ok && agent != "" && !strings.Contains(agent, "/") {
+			if agent, ok := strings.CutSuffix(rest, "/halt"); ok && agent != "" && agent == id.SessionAgent {
 				return true
 			}
 		}
@@ -90,19 +93,19 @@ func voiceForbidden(w http.ResponseWriter) {
 // and the session must be a voice session within its lifetime. A sign-out,
 // a removed device or a revoked parent ends it here at once, whatever a
 // revoke's cascade did.
-func (m *Middleware) checkVoiceSession(ctx context.Context, sess DeveloperSession) error {
-	if sess.Purpose != SessionPurposeVoice || sess.ParentID == "" || sess.ExpiresAt.Sub(sess.CreatedAt) > VoiceSessionTTL {
-		return ErrDevSessionRevoked
+func (m *Middleware) checkVoiceSession(ctx context.Context, sess DeveloperSession) (DeveloperSession, error) {
+	if sess.Purpose != SessionPurposeVoice || sess.ParentID == "" || sess.AgentID == "" || sess.ExpiresAt.Sub(sess.CreatedAt) > VoiceSessionTTL {
+		return DeveloperSession{}, ErrDevSessionRevoked
 	}
 	parent, err := m.devSessions.GetByID(ctx, sess.ParentID, m.clock())
 	switch {
 	case errors.Is(err, ErrDevSessionNotFound), errors.Is(err, ErrDevSessionRevoked), errors.Is(err, ErrDevSessionExpired):
-		return ErrDevSessionRevoked
+		return DeveloperSession{}, ErrDevSessionRevoked
 	case err != nil:
-		return errors.Join(ErrResolverUnavailable, err)
+		return DeveloperSession{}, errors.Join(ErrResolverUnavailable, err)
 	}
 	if parent.Purpose != "" || parent.Tenant != sess.Tenant || parent.Subject != sess.Subject || parent.DeviceID != sess.DeviceID {
-		return ErrDevSessionRevoked
+		return DeveloperSession{}, ErrDevSessionRevoked
 	}
-	return nil
+	return parent, nil
 }

@@ -130,7 +130,7 @@ func (m *Middleware) Wrap(next http.Handler) http.Handler {
 			connectorForbidden(w)
 			return
 		}
-		if id.IsVoice() && !VoiceRouteAllowed(r) {
+		if id.IsVoice() && !VoiceRouteAllowed(r, id) {
 			voiceForbidden(w)
 			return
 		}
@@ -278,7 +278,7 @@ func (m *Middleware) WrapPerson(next http.Handler) http.Handler {
 			oauthForbidden(w)
 			return
 		}
-		if id.IsVoice() && !VoiceRouteAllowed(r) {
+		if id.IsVoice() && !VoiceRouteAllowed(r, id) {
 			voiceForbidden(w)
 			return
 		}
@@ -376,11 +376,17 @@ func (m *Middleware) verifyDevSession(ctx context.Context, raw string) (Identity
 		ApprovalMode: sess.ApprovalMode,
 	}
 	if sess.Purpose != "" {
-		if err := m.checkVoiceSession(ctx, sess); err != nil {
+		parent, err := m.checkVoiceSession(ctx, sess)
+		if err != nil {
 			return Identity{}, err
 		}
+		// It ends when its parent would: a test key's shorter lifetime too.
+		if m.keys.SessionOutlived(parent.Tenant, parent.CreatedAt, m.clock(), parent.DevicePublicKey, parent.ApprovalPublicKey) {
+			return Identity{}, ErrDevSessionExpired
+		}
 		// A voice session approves nothing, whatever its record says.
-		id.SessionPurpose, id.SessionTaf, id.ApprovalKey, id.ApprovalMode = sess.Purpose, sess.TafID, nil, ApprovalModeView
+		id.SessionPurpose, id.SessionTaf, id.SessionAgent = sess.Purpose, sess.TafID, sess.AgentID
+		id.ApprovalKey, id.ApprovalMode = nil, ApprovalModeView
 	}
 	if sess.DeviceID != "" {
 		// The device decides: its key signs, and once it's removed

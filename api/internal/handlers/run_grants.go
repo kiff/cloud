@@ -102,6 +102,11 @@ func (g *RunGrants) mint(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	agent := strings.TrimSpace(req.Agent)
+	// A voice call's session asks only for its own taf's agent.
+	if id.IsVoice() && agent != id.SessionAgent {
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "voice_session_scope", "detail": "a voice call's session asks only for its own taf's agent"})
+		return
+	}
 	live, err := g.Access.liveAgent(r.Context(), tenantID, agent)
 	if err != nil {
 		g.fail(w, r, err)

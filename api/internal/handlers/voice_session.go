@@ -15,17 +15,24 @@ import (
 
 // A voice call's session (auth.SessionPurposeVoice):
 //
-//	POST /v1/me/sessions/voice {taf}   a short-lived, view-only session for one call
+//	POST /v1/me/sessions/voice {taf, agent}   a short-lived, view-only session for one call
 //
 // tafs cloud asks for it with the person's own session while they start a
 // call from their phone or computer, and hands it to the call. It reaches
 // only the reads a spoken send needs (auth.VoiceRouteAllowed), approves
 // nothing, lives at most auth.VoiceSessionTTL and no longer than the session
-// it was asked on, and ends with that session. A person has one at a time.
+// it was asked on, and ends with that session. Of the account's agents, it
+// asks a run grant for and reads the halt of only the taf's own. A person
+// has one at a time.
 
 type voiceSessionRequest struct {
-	Taf string `json:"taf"`
+	Taf   string `json:"taf"`
+	Agent string `json:"agent"`
 }
+
+// voiceMinLeft is the least a voice session's parent must have left: a call
+// that couldn't last a minute isn't started.
+const voiceMinLeft = time.Minute
 
 type voiceSessionResponse struct {
 	AccessToken string    `json:"access_token"`
@@ -34,6 +41,7 @@ type voiceSessionResponse struct {
 	ExpiresIn   int       `json:"expires_in"`
 	ExpiresAt   time.Time `json:"expires_at"`
 	Taf         string    `json:"taf"`
+	Agent       string    `json:"agent"`
 }
 
 func voiceRefusal(w http.ResponseWriter, status int, code, message string) {
@@ -73,27 +81,27 @@ func (h *DeviceAuthHandler) voiceSession(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	var req voiceSessionRequest
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&req); err != nil || !auth.ValidVoiceTaf(req.Taf) {
-		voiceRefusal(w, http.StatusBadRequest, "invalid_taf", "name the taf the call is with")
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&req); err != nil || !auth.ValidVoiceTaf(req.Taf) || !auth.ValidVoiceTaf(req.Agent) {
+		voiceRefusal(w, http.StatusBadRequest, "invalid_taf", "name the taf the call is with and its agent")
 		return
 	}
-	switch _, open, err := h.sessions.LiveVoiceSession(r.Context(), parent.Tenant, parent.Subject, now); {
-	case err != nil:
-		h.logger.ErrorContext(r.Context(), "voice session: read open call failed", slog.String("err", err.Error()))
-		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "try_again"})
-		return
-	case open:
-		voiceRefusal(w, http.StatusConflict, "voice_session_open", "a voice call is already open; end it first")
+	// It lives no longer than its parent, a test key's shorter lifetime
+	// included.
+	expires := now.Add(auth.VoiceSessionTTL)
+	for _, end := range []time.Time{parent.ExpiresAt,
+		parent.CreatedAt.Add(h.keys.SessionLifetime(h.sessionTTL, parent.Tenant, parent.DevicePublicKey, parent.ApprovalPublicKey))} {
+		if end.Before(expires) {
+			expires = end
+		}
+	}
+	if expires.Sub(now) < voiceMinLeft {
+		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "session_ended"})
 		return
 	}
 	gen, err := auth.NewDevSessionToken()
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "could not mint a session"})
 		return
-	}
-	expires := now.Add(auth.VoiceSessionTTL)
-	if parent.ExpiresAt.Before(expires) {
-		expires = parent.ExpiresAt
 	}
 	sess := auth.DeveloperSession{
 		ID:           ulid.MustNew(ulid.Timestamp(now), ulid.DefaultEntropy()).String(),
@@ -107,9 +115,14 @@ func (h *DeviceAuthHandler) voiceSession(w http.ResponseWriter, r *http.Request)
 		ApprovalMode: auth.ApprovalModeView,
 		Purpose:      auth.SessionPurposeVoice,
 		TafID:        req.Taf,
+		AgentID:      req.Agent,
 		ParentID:     parent.ID,
 	}
-	if err := h.sessions.Insert(r.Context(), sess); err != nil {
+	if err := h.sessions.InsertVoiceSession(r.Context(), sess, now); err != nil {
+		if errors.Is(err, auth.ErrVoiceSessionOpen) {
+			voiceRefusal(w, http.StatusConflict, "voice_session_open", "a voice call is already open on another device; end it first")
+			return
+		}
 		if errors.Is(err, auth.ErrTestTenantKey) {
 			writeTestTenantKey(w, err)
 			return
@@ -119,5 +132,5 @@ func (h *DeviceAuthHandler) voiceSession(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	writeJSON(w, http.StatusCreated, voiceSessionResponse{AccessToken: gen.Plaintext, TokenType: "Bearer", SessionID: sess.ID,
-		ExpiresIn: int(expires.Sub(now).Seconds()), ExpiresAt: expires.UTC(), Taf: req.Taf})
+		ExpiresIn: int(expires.Sub(now).Seconds()), ExpiresAt: expires.UTC(), Taf: req.Taf, Agent: req.Agent})
 }

@@ -173,11 +173,12 @@ type Identity struct {
 	KeyStore     string `json:"-"`
 
 	// SessionPurpose is the developer session's purpose (SessionPurposeVoice
-	// for a voice call's session, "" otherwise), and SessionTaf the taf a
-	// voice session was asked for. Resolved from the session record, never
-	// from the request.
+	// for a voice call's session, "" otherwise), and SessionTaf and
+	// SessionAgent the taf a voice session was asked for and its agent.
+	// Resolved from the session record, never from the request.
 	SessionPurpose string `json:"-"`
 	SessionTaf     string `json:"-"`
+	SessionAgent   string `json:"-"`
 }
 
 // ViewOnly reports whether nothing the session signs approves: a view-only
