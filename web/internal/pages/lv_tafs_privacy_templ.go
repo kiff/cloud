@@ -56,7 +56,7 @@ func TafsPrivacyLV() templ.Component {
 			var templ_7745c5c3_Var3 string
 			templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(macSecurityKey("lv"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 36, Col: 440}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `lv_tafs_privacy.templ`, Line: 36, Col: 440}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 			if templ_7745c5c3_Err != nil {
@@ -74,7 +74,7 @@ func TafsPrivacyLV() templ.Component {
 				var templ_7745c5c3_Var4 string
 				templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(hostedBrowserWords("lv").Label)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 47, Col: 50}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `lv_tafs_privacy.templ`, Line: 47, Col: 50}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 				if templ_7745c5c3_Err != nil {
@@ -87,7 +87,7 @@ func TafsPrivacyLV() templ.Component {
 				var templ_7745c5c3_Var5 string
 				templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(hostedBrowserWords("lv").Text)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 47, Col: 93}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `lv_tafs_privacy.templ`, Line: 47, Col: 93}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 				if templ_7745c5c3_Err != nil {
@@ -105,7 +105,7 @@ func TafsPrivacyLV() templ.Component {
 			var templ_7745c5c3_Var6 string
 			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("lv").Label)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 49, Col: 44}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `lv_tafs_privacy.templ`, Line: 49, Col: 44}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 			if templ_7745c5c3_Err != nil {
@@ -118,7 +118,7 @@ func TafsPrivacyLV() templ.Component {
 			var templ_7745c5c3_Var7 string
 			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("lv").Text)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 49, Col: 82}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `lv_tafs_privacy.templ`, Line: 49, Col: 82}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 			if templ_7745c5c3_Err != nil {
@@ -136,7 +136,7 @@ func TafsPrivacyLV() templ.Component {
 				var templ_7745c5c3_Var8 string
 				templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("lv").Label)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 51, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `lv_tafs_privacy.templ`, Line: 51, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 				if templ_7745c5c3_Err != nil {
@@ -149,7 +149,7 @@ func TafsPrivacyLV() templ.Component {
 				var templ_7745c5c3_Var9 string
 				templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("lv").Text)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 51, Col: 77}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `lv_tafs_privacy.templ`, Line: 51, Col: 77}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 				if templ_7745c5c3_Err != nil {
@@ -160,20 +160,20 @@ func TafsPrivacyLV() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<li><strong>Jūsu taf darbs:</strong> katra taf palaišanas, sarunas, ziņojumi, atmiņas piezīmes un faili, ko tie piegādā, ko mēs glabājam kā apstrādātājs. Ikviens jūsu kontā redz failus, ko piegādā jūsu taf.</li><li><strong>Durvis:</strong> kad atverat durvis, lai cilvēki varētu rakstīt taf pa e-pastu, Slack vai Telegram, tafs pakalpojums glabā katru sapāroto sūtītāju pēc viņa e-pasta adreses, Slack dalībnieka ID vai Telegram lietotāja ID (WhatsApp durvīm — tālruņa numura) ar vārdu, ko jūs viņam piešķirat, līdz noņemat durvis vai taf. Ziņa no kāda, ko neesat sapārojis, gaida jūs kā klauvējiens, ar to, kurš to uzrakstīja un ko tā saka, līdz 30 dienām pēc pēdējā. Sapārota sūtītāja ziņa nonāk taf sarunā un tiek glabāta tāpat kā pārējā saruna. Slack un Telegram pārsūta ziņas saskaņā ar saviem noteikumiem. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<li><strong>Jūsu taf darbs:</strong> katra taf palaišanas, sarunas, ziņojumi, atmiņas piezīmes un faili, ko tie piegādā, ko mēs glabājam kā apstrādātājs. Ikviens jūsu kontā redz failus, ko piegādā jūsu taf.</li><li><strong>Durvis:</strong> kad atverat durvis, lai cilvēki varētu rakstīt taf pa e-pastu, Slack vai Telegram, tafs pakalpojums glabā katru sapāroto sūtītāju pēc viņa e-pasta adreses, Slack dalībnieka ID vai Telegram lietotāja ID (WhatsApp durvīm — tālruņa numura) ar vārdu, ko jūs viņam piešķirat, līdz noņemat durvis vai taf. Ziņa no kāda, ko neesat sapārojis, gaida jūs kā klauvējiens, ar to, kurš to uzrakstīja un ko tā saka, līdz 30 dienām pēc pēdējā. Sapārota sūtītāja ziņa nonāk taf sarunā un tiek glabāta tāpat kā pārējā saruna. Slack un Telegram pārsūta ziņas saskaņā ar saviem noteikumiem. Par katru sarunu caur durvīm tafs pakalpojums glabā gadījumu: kas rakstīja un viņa vārds, temats, katras ziņas teksts ar tās pielikumu nosaukumiem (nekad pašus failus) un vai durvis apliecināja, kas to uzrakstīja, katra caur durvīm nosūtītā atbilde tāda, kāda tā tika nosūtīta (kam, tās temats un teksts un vai to nosūtīja taf vai jūs), taf pēdējais priekšlikums ar tā vienas rindas pamatojumu un vai jūs gadījumu aizvērāt vai arhivējāt. Gadījumi tiek glabāti šifrēti, tāpat kā pārējā tafs pakalpojuma krātuve, nevis ar atsevišķu atslēgu katram kontam. Gadījums tiek glabāts 30 dienas pēc tā pēdējām izmaiņām, un taf glabā ne vairāk kā savus 100 jaunākos gadījumus. Taf sagatavota atbilde, kas gaida jūsu nosūtīšanu, tiek glabāta ar tās tekstu 30 dienas, atsevišķi no gadījuma. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var10 string
 			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(doorMailWords("lv"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 54, Col: 684}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `lv_tafs_privacy.templ`, Line: 54, Col: 1532}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</li><li><strong>Pirkumi:</strong> Solo un kredītu paketes pārdod Apple caur App Store vai Google caur Google Play norēķinu sistēmu. Tie mums paziņo, kas tika nopirkts, kuram KIFF kontam (nejaušs identifikators), kad, un darījuma vai pasūtījuma atsauces. Tie mums nesniedz jūsu Apple ID vai Google kontu, vārdu, e-pasta adresi vai karti.</li></ul><p>Lietotnē nav analītikas vai reklāmas izsekotāju.</p></section><section id=\"ai\"><h2>5. AI tafs</h2><p>tafs izmanto Anthropic AI Claude Coach un jūsu taf vajadzībām. Mūsu vietā to darbina Anthropic vai kāds no mākoņpakalpojumu sniedzējiem mūsu apakšapstrādātāju lapā. Šajā lapā norādīts, kurš un kur. Lietotne jums jautā, pirms tam kaut kas tiek nosūtīts.</p><ul><li>Kas tam tiek nosūtīts: tas, ko rakstāt Coach un saviem taf, faili, ko pievienojat, tas, ko jūsu pievienotās lietotnes atgriež taf tā darba laikā, un tas, kas ir jūsu ekrānā, kamēr Coach jums palīdz lietotnē.</li><li>No Chrome: priekšējā lapa, kad raksti Coach paplašinājuma sānu panelī, kad esi atļāvis Coach tur lasīt lapas. Arī tad, kad tur rakstāt taf kādā no tā paša vietnēm.</li><li>Kas netiek nosūtīts nekad: paroles un atslēgas, ko izmanto jūsu pievienotās lietotnes, kā arī jūsu pirksta nospiedums.</li><li>Uzņēmums, kas to darbina, to izmanto, lai atbildētu, un izdzēš 30 dienu laikā, ja vien tas netiek atzīmēts kā tā lietošanas noteikumu pārkāpums vai likums neprasa to glabāt.</li><li>Nekas netiek nosūtīts, kamēr to neatļaujat. Piekrišanu varat atsaukt sadaļā Konts.</li></ul><p>Kad atsaucat piekrišanu, Coach un jūsu taf pārtrauc jums atbildēt, un taf, kura palaišanas balstās uz jūsu piekrišanu, tiek iepauzēts. tafs glabā ierakstu par katru piekrišanu, ko dodat vai atsaucat, ar laiku un tās teksta versiju, 10 gadus no pēdējām izmaiņām, lai parādītu, kam piekritāt; konta dzēšana to izdzēš ātrāk. Sīkāka informācija ir <a href=\"/lv/privacy#ai-in-tafs\">KIFF privātuma politikā</a>.</p></section>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</li><li><strong>Pirkumi:</strong> Solo un kredītu paketes pārdod Apple caur App Store vai Google caur Google Play norēķinu sistēmu. Tie mums paziņo, kas tika nopirkts, kuram KIFF kontam (nejaušs identifikators), kad, un darījuma vai pasūtījuma atsauces. Tie mums nesniedz jūsu Apple ID vai Google kontu, vārdu, e-pasta adresi vai karti.</li></ul><p>Lietotnē nav analītikas vai reklāmas izsekotāju.</p></section><section id=\"ai\"><h2>5. AI tafs</h2><p>tafs izmanto Anthropic AI Claude Coach un jūsu taf vajadzībām. Mūsu vietā to darbina Anthropic vai kāds no mākoņpakalpojumu sniedzējiem mūsu apakšapstrādātāju lapā. Šajā lapā norādīts, kurš un kur. Lietotne jums jautā, pirms tam kaut kas tiek nosūtīts.</p><ul><li>Kas tam tiek nosūtīts: tas, ko rakstāt Coach un saviem taf, faili, ko pievienojat, tas, ko jūsu pievienotās lietotnes atgriež taf tā darba laikā, un tas, kas ir jūsu ekrānā, kamēr Coach jums palīdz lietotnē.</li><li>No Chrome: priekšējā lapa, kad raksti Coach paplašinājuma sānu panelī, kad esi atļāvis Coach tur lasīt lapas. Arī tad, kad tur rakstāt taf kādā no tā paša vietnēm.</li><li>Kas netiek nosūtīts nekad: paroles un atslēgas, ko izmanto jūsu pievienotās lietotnes, kā arī jūsu pirksta nospiedums.</li><li>Uzņēmums, kas to darbina, to izmanto, lai atbildētu, un izdzēš 30 dienu laikā, ja vien tas netiek atzīmēts kā tā lietošanas noteikumu pārkāpums vai likums neprasa to glabāt.</li><li>Nekas netiek nosūtīts, kamēr to neatļaujat. Piekrišanu varat atsaukt sadaļā Konts.</li></ul><p>Kad atsaucat piekrišanu, Coach un jūsu taf pārtrauc jums atbildēt, un taf, kura palaišanas balstās uz jūsu piekrišanu, tiek iepauzēts. tafs glabā ierakstu par katru piekrišanu, ko dodat vai atsaucat, ar laiku un tās teksta versiju, 10 gadus no pēdējām izmaiņām, lai parādītu, kam piekritāt; konta dzēšana to izdzēš ātrāk. Sīkāka informācija ir <a href=\"/lv/privacy#ai-in-tafs\">KIFF privātuma politikā</a>.</p><p>Atbilde, ko taf nosūta pats caur durvīm, kur to atļauj tā Card, sākas ar rindu, ka to uzrakstījis mākslīgā intelekta aģents. Atbildei, ko nosūtāt paši, pat ja taf to sagatavoja kā melnrakstu, tās nav.</p></section>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -193,7 +193,7 @@ func TafsPrivacyLV() templ.Component {
 				var templ_7745c5c3_Var11 string
 				templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("lv").Sharing)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 77, Col: 34}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `lv_tafs_privacy.templ`, Line: 78, Col: 34}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 				if templ_7745c5c3_Err != nil {
@@ -211,13 +211,13 @@ func TafsPrivacyLV() templ.Component {
 			var templ_7745c5c3_Var12 string
 			templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("lv"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 92, Col: 315}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `lv_tafs_privacy.templ`, Line: 93, Col: 315}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, " Tā apstiprinājumu ieraksts: līdz konta beigām.</li><li>Ierīces push žetons: līdz izrakstāties no lietotnes, noņemat ierīci vai Apple vai Google paziņo, ka žetona vairs nav. Ierīces publiskā atslēga, nosaukums, platforma un datumi: kamēr to izmantojat; kad to izrakstāt, tā tiek atzīmēta kā noņemta un glabāta līdz konta dzēšanai, lai KIFF varētu noraidīt tās novēlotu atbildi un parādīt, kura ierīce parakstīja agrāku. Piekļuves atslēgas publiskā atslēga, identifikators un nosaukums: kā tās ierīcei. Datora sesija: līdz 90 dienām vai līdz izrakstāties.</li><li>Jūsu konts: līdz tas tiek dzēsts. Pakalpojuma žurnāli: 30 dienas. tafs un planque krātuves glabā šifrētas laika punkta kopijas 35 dienas, ko izmanto tikai krātuves atjaunošanai pēc kļūmes.</li></ul><p>Viss pārējais ir <a href=\"/lv/privacy#retention\">KIFF glabāšanas sadaļā</a>.</p></section><section id=\"lawful-bases\"><h2>9. Tiesiskais pamats</h2><p>Līguma izpilde, lai uzturētu jūsu kontu un jūsu taf. Leģitīmās intereses — drošībai, krāpšanas novēršanai un ļaunprātīgas izmantošanas atklāšanai. Piekrišana — AI tafs (<a href=\"#ai\">5. sadaļa</a>). Juridisks pienākums — nodokļu uzskaitei. Sīkāka informācija ir <a href=\"/lv/privacy#lawful-bases\">KIFF privātuma politikā</a>.</p></section><section id=\"rights\"><h2>10. Jūsu tiesības</h2><p>Saskaņā ar VDAR jūs varat pieprasīt piekļuvi saviem datiem, to labošanu, dzēšanu, apstrādes ierobežošanu vai pārnesamu kopiju, iebilst pret apstrādi, kas balstīta uz leģitīmām interesēm, un atsaukt piekrišanu. Rakstiet uz <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; mēs atbildam bez nepamatotas kavēšanās un ne vēlāk kā viena mēneša laikā; sarežģītam pieprasījumam var būt vajadzīgi vēl divi mēneši, un par to mēs paziņojam pirmā mēneša laikā. Lietotnē Konts → Eksportēt manas sarunas lejupielādē jūsu pašu sarunas un piezīmes.</p><p>Lai dzēstu savu tafs kontu, atveriet lietotni, dodieties uz Konts un pieskarieties <em>Dzēst kontu</em>, pēc tam apstipriniet. Dzēšana ir neatgriezeniska. <a href=\"/lv/privacy#delete-account\">KIFF privātuma politika</a> apraksta, kas un kad tiek dzēsts un kā to pieprasīt pa e-pastu.</p><p>Jūs varat iesniegt sūdzību <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Igaunijas Datu aizsardzības inspekcijai (Andmekaitse Inspektsioon)</a> vai savas dzīvesvietas uzraudzības iestādei.</p><p><strong>Jūsu valsts.</strong> Dažu valstu tiesību akti prasa vairāk, nekā teikts šajā politikā. Ko tie papildina, angļu valodā un attiecīgās valsts valodā, ir lapā <a href=\"/privacy/countries\">Jūsu valsts</a>.</p></section><section id=\"more\"><h2>11. Drošība, bērni un izmaiņas</h2><p>Mūsu drošības pasākumi ir lapā <a href=\"/security\">/security</a> (angliski). tafs nav paredzēts bērniem, un mēs apzināti nevācam personas datus no bērniem, kas jaunāki par 16 gadiem. Mēs mainām šo politiku tā, kā <a href=\"/lv/privacy#changes\">KIFF privātuma politika</a> to nosaka attiecībā uz sevi.</p></section><section id=\"contact\"><h2>12. Kontakti</h2><p>Privātuma jautājumi un pieprasījumi: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Oficiāli juridiski paziņojumi: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Lietotnes pašas noteikumi ir lapā <a href=\"/lv/tafs/terms\">/tafs/terms</a>.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, " Tā apstiprinājumu ieraksts: līdz konta beigām.</li><li>Ierīces push žetons: līdz izrakstāties no lietotnes, noņemat ierīci vai Apple vai Google paziņo, ka žetona vairs nav. Ierīces publiskā atslēga, nosaukums, platforma un datumi: kamēr to izmantojat; kad to izrakstāt, tā tiek atzīmēta kā noņemta un glabāta līdz konta dzēšanai, lai KIFF varētu noraidīt tās novēlotu atbildi un parādīt, kura ierīce parakstīja agrāku. Piekļuves atslēgas publiskā atslēga, identifikators un nosaukums: kā tās ierīcei. Datora sesija: līdz 90 dienām vai līdz izrakstāties.</li><li>Jūsu konts: līdz tas tiek dzēsts. Pakalpojuma žurnāli: 30 dienas. tafs un planque krātuves glabā šifrētas laika punkta kopijas 35 dienas, ko izmanto tikai krātuves atjaunošanai pēc kļūmes.</li><li>Durvju gadījumi: 30 dienas pēc gadījuma pēdējām izmaiņām un ne vairāk kā 100 jaunākie katram taf. Jūsu datu kopija, ko pieprasāt, ietver to taf gadījumus, kurus jūs pārvaldāt.</li></ul><p>Viss pārējais ir <a href=\"/lv/privacy#retention\">KIFF glabāšanas sadaļā</a>.</p></section><section id=\"lawful-bases\"><h2>9. Tiesiskais pamats</h2><p>Līguma izpilde, lai uzturētu jūsu kontu un jūsu taf. Leģitīmās intereses — drošībai, krāpšanas novēršanai un ļaunprātīgas izmantošanas atklāšanai. Piekrišana — AI tafs (<a href=\"#ai\">5. sadaļa</a>). Juridisks pienākums — nodokļu uzskaitei. Sīkāka informācija ir <a href=\"/lv/privacy#lawful-bases\">KIFF privātuma politikā</a>.</p></section><section id=\"rights\"><h2>10. Jūsu tiesības</h2><p>Saskaņā ar VDAR jūs varat pieprasīt piekļuvi saviem datiem, to labošanu, dzēšanu, apstrādes ierobežošanu vai pārnesamu kopiju, iebilst pret apstrādi, kas balstīta uz leģitīmām interesēm, un atsaukt piekrišanu. Rakstiet uz <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; mēs atbildam bez nepamatotas kavēšanās un ne vēlāk kā viena mēneša laikā; sarežģītam pieprasījumam var būt vajadzīgi vēl divi mēneši, un par to mēs paziņojam pirmā mēneša laikā. Lietotnē Konts → Eksportēt manas sarunas lejupielādē jūsu pašu sarunas un piezīmes.</p><p>Lai dzēstu savu tafs kontu, atveriet lietotni, dodieties uz Konts un pieskarieties <em>Dzēst kontu</em>, pēc tam apstipriniet. Dzēšana ir neatgriezeniska. <a href=\"/lv/privacy#delete-account\">KIFF privātuma politika</a> apraksta, kas un kad tiek dzēsts un kā to pieprasīt pa e-pastu.</p><p>Jūs varat iesniegt sūdzību <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Igaunijas Datu aizsardzības inspekcijai (Andmekaitse Inspektsioon)</a> vai savas dzīvesvietas uzraudzības iestādei.</p><p><strong>Jūsu valsts.</strong> Dažu valstu tiesību akti prasa vairāk, nekā teikts šajā politikā. Ko tie papildina, angļu valodā un attiecīgās valsts valodā, ir lapā <a href=\"/privacy/countries\">Jūsu valsts</a>.</p></section><section id=\"more\"><h2>11. Drošība, bērni un izmaiņas</h2><p>Mūsu drošības pasākumi ir lapā <a href=\"/security\">/security</a> (angliski). tafs nav paredzēts bērniem, un mēs apzināti nevācam personas datus no bērniem, kas jaunāki par 16 gadiem. Mēs mainām šo politiku tā, kā <a href=\"/lv/privacy#changes\">KIFF privātuma politika</a> to nosaka attiecībā uz sevi.</p></section><section id=\"contact\"><h2>12. Kontakti</h2><p>Privātuma jautājumi un pieprasījumi: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Oficiāli juridiski paziņojumi: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Lietotnes pašas noteikumi ir lapā <a href=\"/lv/tafs/terms\">/tafs/terms</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -311,7 +311,7 @@ func tafsPrivacyGoogleLV() templ.Component {
 				var templ_7745c5c3_Var14 string
 				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 147, Col: 153}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `lv_tafs_privacy.templ`, Line: 149, Col: 153}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 				if templ_7745c5c3_Err != nil {
@@ -330,7 +330,7 @@ func tafsPrivacyGoogleLV() templ.Component {
 				var templ_7745c5c3_Var15 string
 				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 150, Col: 112}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `lv_tafs_privacy.templ`, Line: 152, Col: 112}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 				if templ_7745c5c3_Err != nil {
@@ -349,7 +349,7 @@ func tafsPrivacyGoogleLV() templ.Component {
 				var templ_7745c5c3_Var16 string
 				templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 154, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `lv_tafs_privacy.templ`, Line: 156, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 				if templ_7745c5c3_Err != nil {
@@ -358,7 +358,7 @@ func tafsPrivacyGoogleLV() templ.Component {
 				var templ_7745c5c3_Var17 string
 				templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("lv"))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 154, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `lv_tafs_privacy.templ`, Line: 156, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
 				if templ_7745c5c3_Err != nil {
@@ -367,7 +367,7 @@ func tafsPrivacyGoogleLV() templ.Component {
 				var templ_7745c5c3_Var18 string
 				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("lv").Line)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 154, Col: 75}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `lv_tafs_privacy.templ`, Line: 156, Col: 75}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 				if templ_7745c5c3_Err != nil {
@@ -380,7 +380,7 @@ func tafsPrivacyGoogleLV() templ.Component {
 				var templ_7745c5c3_Var19 string
 				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("lv").AsksFor)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 155, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `lv_tafs_privacy.templ`, Line: 157, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
@@ -398,7 +398,7 @@ func tafsPrivacyGoogleLV() templ.Component {
 					var templ_7745c5c3_Var20 string
 					templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 158, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `lv_tafs_privacy.templ`, Line: 160, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 					if templ_7745c5c3_Err != nil {
@@ -411,7 +411,7 @@ func tafsPrivacyGoogleLV() templ.Component {
 					var templ_7745c5c3_Var21 string
 					templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 158, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `lv_tafs_privacy.templ`, Line: 160, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
 					if templ_7745c5c3_Err != nil {
@@ -490,7 +490,7 @@ func tafsPrivacyGoogleLV() templ.Component {
 				var templ_7745c5c3_Var22 string
 				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 193, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `lv_tafs_privacy.templ`, Line: 195, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 				if templ_7745c5c3_Err != nil {
@@ -508,7 +508,7 @@ func tafsPrivacyGoogleLV() templ.Component {
 					var templ_7745c5c3_Var23 string
 					templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 196, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `lv_tafs_privacy.templ`, Line: 198, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 					if templ_7745c5c3_Err != nil {
@@ -521,7 +521,7 @@ func tafsPrivacyGoogleLV() templ.Component {
 					var templ_7745c5c3_Var24 string
 					templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 196, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `lv_tafs_privacy.templ`, Line: 198, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 					if templ_7745c5c3_Err != nil {

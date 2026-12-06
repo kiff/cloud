@@ -55,7 +55,7 @@ func TafsPrivacyTR() templ.Component {
 			var templ_7745c5c3_Var3 string
 			templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(macSecurityKey("tr"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 35, Col: 488}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tr_tafs_privacy.templ`, Line: 35, Col: 488}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 			if templ_7745c5c3_Err != nil {
@@ -73,7 +73,7 @@ func TafsPrivacyTR() templ.Component {
 				var templ_7745c5c3_Var4 string
 				templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(hostedBrowserWords("tr").Label)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 46, Col: 50}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tr_tafs_privacy.templ`, Line: 46, Col: 50}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 				if templ_7745c5c3_Err != nil {
@@ -86,7 +86,7 @@ func TafsPrivacyTR() templ.Component {
 				var templ_7745c5c3_Var5 string
 				templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(hostedBrowserWords("tr").Text)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 46, Col: 93}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tr_tafs_privacy.templ`, Line: 46, Col: 93}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 				if templ_7745c5c3_Err != nil {
@@ -104,7 +104,7 @@ func TafsPrivacyTR() templ.Component {
 			var templ_7745c5c3_Var6 string
 			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("tr").Label)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 48, Col: 44}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tr_tafs_privacy.templ`, Line: 48, Col: 44}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 			if templ_7745c5c3_Err != nil {
@@ -117,7 +117,7 @@ func TafsPrivacyTR() templ.Component {
 			var templ_7745c5c3_Var7 string
 			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("tr").Text)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 48, Col: 82}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tr_tafs_privacy.templ`, Line: 48, Col: 82}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 			if templ_7745c5c3_Err != nil {
@@ -135,7 +135,7 @@ func TafsPrivacyTR() templ.Component {
 				var templ_7745c5c3_Var8 string
 				templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("tr").Label)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 50, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tr_tafs_privacy.templ`, Line: 50, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 				if templ_7745c5c3_Err != nil {
@@ -148,7 +148,7 @@ func TafsPrivacyTR() templ.Component {
 				var templ_7745c5c3_Var9 string
 				templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("tr").Text)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 50, Col: 77}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tr_tafs_privacy.templ`, Line: 50, Col: 77}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 				if templ_7745c5c3_Err != nil {
@@ -159,20 +159,20 @@ func TafsPrivacyTR() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<li><strong>taf'larınızın işi:</strong> her taf'ın çalıştırmaları, sohbetleri, raporları, hafıza notları ve teslim ettiği dosyalar, veri işleyen olarak tutulur. Hesabınızdaki herkes taf'larınızın teslim ettiği dosyaları görebilir.</li><li><strong>Kapılar:</strong> insanların bir taf'a e-posta, Slack veya Telegram ile yazabilmesi için bir kapı açtığınızda, tafs hizmeti eşleştirdiğiniz her göndereni e-posta adresi, Slack üye kimliği veya Telegram kullanıcı kimliğiyle (bir WhatsApp kapısı için telefon numarasıyla) ve ona verdiğiniz adla, kapıyı veya taf'ı kaldırana kadar saklar. Eşleştirmediğiniz birinin mesajı, kimin yazdığı ve ne dediğiyle birlikte bir çalma olarak, sonuncusundan sonra 30 güne kadar sizi bekler. Eşleştirilmiş bir göndericinin mesajı taf'ın sohbetine girer ve sohbetin geri kalanı gibi saklanır. Slack ve Telegram mesajları kendi koşullarıyla taşır. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<li><strong>taf'larınızın işi:</strong> her taf'ın çalıştırmaları, sohbetleri, raporları, hafıza notları ve teslim ettiği dosyalar, veri işleyen olarak tutulur. Hesabınızdaki herkes taf'larınızın teslim ettiği dosyaları görebilir.</li><li><strong>Kapılar:</strong> insanların bir taf'a e-posta, Slack veya Telegram ile yazabilmesi için bir kapı açtığınızda, tafs hizmeti eşleştirdiğiniz her göndereni e-posta adresi, Slack üye kimliği veya Telegram kullanıcı kimliğiyle (bir WhatsApp kapısı için telefon numarasıyla) ve ona verdiğiniz adla, kapıyı veya taf'ı kaldırana kadar saklar. Eşleştirmediğiniz birinin mesajı, kimin yazdığı ve ne dediğiyle birlikte bir çalma olarak, sonuncusundan sonra 30 güne kadar sizi bekler. Eşleştirilmiş bir göndericinin mesajı taf'ın sohbetine girer ve sohbetin geri kalanı gibi saklanır. Slack ve Telegram mesajları kendi koşullarıyla taşır. tafs hizmeti, bir kapı üzerinden yapılan her yazışma için bir vaka saklar: kimin yazdığı ve adı, konu, her mesajın metni ve eklerinin adları (dosyaların kendisi asla) ile kimin yazdığını kapının doğrulayıp doğrulamadığı, kapıdan gönderilen her yanıt gönderildiği haliyle (kime gittiği, konusu ve metni, ve onu taf'ın mı yoksa sizin mi gönderdiğiniz), taf'ın son önerisi ve tek satırlık gerekçesi, ve vakayı kapatıp kapatmadığınız ya da arşivleyip arşivlemediğiniz. Vakalar, tafs hizmetinin deposunun geri kalanı gibi şifreli saklanır; her hesap için ayrı bir anahtarla değil. Bir vaka son değişikliğinden sonra 30 gün saklanır ve bir taf en fazla en yeni 100 vakasını saklar. taf'ın hazırladığı ve göndermenizi bekleyen bir yanıt, metniyle birlikte 30 gün, vakadan ayrı olarak saklanır. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var10 string
 			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(doorMailWords("tr"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 53, Col: 716}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tr_tafs_privacy.templ`, Line: 53, Col: 1575}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</li><li><strong>Satın almalar:</strong> Solo ve kredi paketleri Apple tarafından App Store üzerinden veya Google tarafından Google Play faturalandırması üzerinden satılır. Bize ne satın alındığını, hangi KIFF hesabı için (rastgele bir kimlik), ne zaman ve işlem veya sipariş referanslarını bildirirler. Bize Apple Kimliğinizi veya Google hesabınızı, adınızı, e-posta adresinizi ya da kartınızı vermezler.</li></ul><p>Uygulamada analiz veya reklam izleyicileri yoktur.</p></section><section id=\"ai\"><h2>5. tafs'taki yapay zekâ</h2><p>tafs, Coach ve taf'larınız için Anthropic'in Claude yapay zekâsını kullanır. Claude'u bizim için Anthropic veya alt işleyenler sayfamızdaki bulut sağlayıcılarından biri çalıştırır. O sayfa hangisi olduğunu ve nerede çalıştığını söyler. Ona herhangi bir şey gitmeden önce uygulama size sorar.</p><ul><li>Ona gönderilenler: Coach'a ve taf'larınıza yazdıklarınız, eklediğiniz dosyalar, bağladığınız uygulamaların bir taf çalışırken ona döndürdükleri ve Coach uygulamada size yardım ederken ekranınızda olanlar.</li><li>Chrome'dan: uzantının yan panelinde Coach'a yazdığınızda öndeki sayfa, orada Coach'un sayfaları okumasına izin verdikten sonra. Orada kendi sitelerinden birindeki bir taf'a yazdığınızda da.</li><li>Asla gönderilmeyenler: bağladığınız uygulamaların kullandığı parolalar ve anahtarlar veya parmak iziniz.</li><li>Onu çalıştıran şirket bunu yanıt vermek için kullanır ve 30 gün içinde siler; şirketin kullanım kurallarını ihlal ettiği işaretlenirse veya yasa saklanmasını gerektirirse bu geçerli değildir.</li><li>Siz izin verene kadar hiçbir şey gönderilmez. Hesap bölümünden izninizi geri çekebilirsiniz.</li></ul><p>İzninizi geri çektiğinizde Coach ve taf'larınız size yanıt vermeyi bırakır ve çalıştırmaları onayınıza dayanan bir taf duraklar. tafs, neyi kabul ettiğinizi göstermek için verdiğiniz veya geri çektiğiniz her onayın kaydını, ne zaman ve metninin hangi sürümüyle olduğunu, son değişikliğinden itibaren 10 yıl tutar; hesabınızı silmek bunu daha erken siler. Ayrıntılar <a href=\"/tr/privacy#ai-in-tafs\">KIFF Gizlilik Politikası</a> bölümündedir.</p></section>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</li><li><strong>Satın almalar:</strong> Solo ve kredi paketleri Apple tarafından App Store üzerinden veya Google tarafından Google Play faturalandırması üzerinden satılır. Bize ne satın alındığını, hangi KIFF hesabı için (rastgele bir kimlik), ne zaman ve işlem veya sipariş referanslarını bildirirler. Bize Apple Kimliğinizi veya Google hesabınızı, adınızı, e-posta adresinizi ya da kartınızı vermezler.</li></ul><p>Uygulamada analiz veya reklam izleyicileri yoktur.</p></section><section id=\"ai\"><h2>5. tafs'taki yapay zekâ</h2><p>tafs, Coach ve taf'larınız için Anthropic'in Claude yapay zekâsını kullanır. Claude'u bizim için Anthropic veya alt işleyenler sayfamızdaki bulut sağlayıcılarından biri çalıştırır. O sayfa hangisi olduğunu ve nerede çalıştığını söyler. Ona herhangi bir şey gitmeden önce uygulama size sorar.</p><ul><li>Ona gönderilenler: Coach'a ve taf'larınıza yazdıklarınız, eklediğiniz dosyalar, bağladığınız uygulamaların bir taf çalışırken ona döndürdükleri ve Coach uygulamada size yardım ederken ekranınızda olanlar.</li><li>Chrome'dan: uzantının yan panelinde Coach'a yazdığınızda öndeki sayfa, orada Coach'un sayfaları okumasına izin verdikten sonra. Orada kendi sitelerinden birindeki bir taf'a yazdığınızda da.</li><li>Asla gönderilmeyenler: bağladığınız uygulamaların kullandığı parolalar ve anahtarlar veya parmak iziniz.</li><li>Onu çalıştıran şirket bunu yanıt vermek için kullanır ve 30 gün içinde siler; şirketin kullanım kurallarını ihlal ettiği işaretlenirse veya yasa saklanmasını gerektirirse bu geçerli değildir.</li><li>Siz izin verene kadar hiçbir şey gönderilmez. Hesap bölümünden izninizi geri çekebilirsiniz.</li></ul><p>İzninizi geri çektiğinizde Coach ve taf'larınız size yanıt vermeyi bırakır ve çalıştırmaları onayınıza dayanan bir taf duraklar. tafs, neyi kabul ettiğinizi göstermek için verdiğiniz veya geri çektiğiniz her onayın kaydını, ne zaman ve metninin hangi sürümüyle olduğunu, son değişikliğinden itibaren 10 yıl tutar; hesabınızı silmek bunu daha erken siler. Ayrıntılar <a href=\"/tr/privacy#ai-in-tafs\">KIFF Gizlilik Politikası</a> bölümündedir.</p><p>Bir taf'ın bir kapıdan kendi başına gönderdiği bir yanıt, Card'ının izin verdiği yerde, onu bir yapay zekâ ajanının yazdığını söyleyen bir satırla başlar. Kendiniz gönderdiğiniz bir yanıtta, taslağını taf yazmış olsa bile, bu satır olmaz.</p></section>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -192,7 +192,7 @@ func TafsPrivacyTR() templ.Component {
 				var templ_7745c5c3_Var11 string
 				templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("tr").Sharing)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 76, Col: 34}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tr_tafs_privacy.templ`, Line: 77, Col: 34}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 				if templ_7745c5c3_Err != nil {
@@ -210,13 +210,13 @@ func TafsPrivacyTR() templ.Component {
 			var templ_7745c5c3_Var12 string
 			templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("tr"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 91, Col: 324}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tr_tafs_privacy.templ`, Line: 92, Col: 324}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, " Onaylarının kaydı: hesap sona erene kadar.</li><li>Bir cihazın anlık bildirim jetonu: uygulamadan çıkış yapana, cihazı kaldırana veya Apple ya da Google jetonun gittiğini bildirene kadar. Bir cihazın açık anahtarı, adı, platformu ve tarihleri: onu kullandığınız sürece; çıkış yaptırdığınızda kaldırılmış olarak işaretlenir ve hesap silinene kadar tutulur; böylece KIFF ondan gelen geç bir yanıtı reddedebilir ve daha önceki bir yanıtı hangi cihazın imzaladığını gösterebilir. Bir geçiş anahtarının açık anahtarı, kimliği ve adı: cihazınınki gibi. Bir bilgisayarın oturumu: en fazla 90 gün veya siz çıkış yapana kadar.</li><li>Hesabınız: silinene kadar. Hizmet günlükleri: 30 gün. tafs ve planque'in depoları, şifreli belirli an kopyalarını 35 gün tutar ve bunlar yalnızca bir arızadan sonra bir depoyu geri yüklemek için kullanılır.</li></ul><p>Geri kalan her şey <a href=\"/tr/privacy#retention\">KIFF'in Saklama bölümündedir</a>.</p></section><section id=\"lawful-bases\"><h2>9. Hukuki dayanaklar</h2><p>Hesabınızı ve taf'larınızı işletmek için sözleşmenin ifası. Güvenlik, dolandırıcılığın önlenmesi ve kötüye kullanımın tespiti için meşru menfaatler. tafs'taki yapay zekâ için açık rıza (<a href=\"#ai\">bölüm 5</a>). Vergi kayıtları için hukuki yükümlülük. Ayrıntılar <a href=\"/tr/privacy#lawful-bases\">KIFF Gizlilik Politikası</a> bölümündedir.</p></section><section id=\"rights\"><h2>10. Haklarınız</h2><p>GDPR uyarınca verilerinize erişim, düzeltme, silme, kısıtlama veya taşınabilir bir kopya talep edebilir, meşru menfaatlere dayanan işlemeye itiraz edebilir ve rızanızı geri çekebilirsiniz. <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a> adresine e-posta gönderin; gereksiz gecikme olmadan ve en geç bir ay içinde yanıt veririz; karmaşık bir talep için iki ay daha gerekebilir ve bunu size ilk ay içinde bildiririz. Uygulamada Hesap → Sohbetlerimi dışa aktar, kendi sohbetlerinizi ve notlarınızı indirir.</p><p>tafs hesabınızı silmek için uygulamayı açın, Hesap'a gidin ve <em>Hesabı sil</em>'e dokunun, sonra onaylayın. Geri alınamaz. Nelerin ne zaman silindiğini ve e-postayla nasıl talep edeceğinizi <a href=\"/tr/privacy#delete-account\">KIFF Gizlilik Politikası</a> anlatır.</p><p><a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Estonya Veri Koruma Müfettişliği'ne (Andmekaitse Inspektsioon)</a> veya yaşadığınız yerdeki denetim otoritesine şikâyette bulunabilirsiniz.</p><p><strong>Ülkeniz.</strong> Bazı ülkelerin yasaları bu politikanın söylediğinden fazlasını ister. Bunların eklediklerini, İngilizce ve ülkenin dilinde, <a href=\"/privacy/countries\">Ülkeniz</a> (İngilizce) sayfasında bulabilirsiniz.</p></section><section id=\"more\"><h2>11. Güvenlik, çocuklar ve değişiklikler</h2><p>Güvenlik önlemlerimiz <a href=\"/security\">/security</a> (İngilizce) sayfasındadır. tafs çocuklara yönelik değildir ve 16 yaşın altındaki çocuklardan bilerek kişisel veri toplamayız. Bu politikayı, <a href=\"/tr/privacy#changes\">KIFF Gizlilik Politikası</a>'nın kendisi için söylediği şekilde değiştiririz.</p></section><section id=\"contact\"><h2>12. İletişim</h2><p>Gizlilik soruları ve talepleri: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Resmî hukuki bildirimler: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Uygulamanın kendi koşulları şurada: <a href=\"/tr/tafs/terms\">/tafs/terms</a>.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, " Onaylarının kaydı: hesap sona erene kadar.</li><li>Bir cihazın anlık bildirim jetonu: uygulamadan çıkış yapana, cihazı kaldırana veya Apple ya da Google jetonun gittiğini bildirene kadar. Bir cihazın açık anahtarı, adı, platformu ve tarihleri: onu kullandığınız sürece; çıkış yaptırdığınızda kaldırılmış olarak işaretlenir ve hesap silinene kadar tutulur; böylece KIFF ondan gelen geç bir yanıtı reddedebilir ve daha önceki bir yanıtı hangi cihazın imzaladığını gösterebilir. Bir geçiş anahtarının açık anahtarı, kimliği ve adı: cihazınınki gibi. Bir bilgisayarın oturumu: en fazla 90 gün veya siz çıkış yapana kadar.</li><li>Hesabınız: silinene kadar. Hizmet günlükleri: 30 gün. tafs ve planque'in depoları, şifreli belirli an kopyalarını 35 gün tutar ve bunlar yalnızca bir arızadan sonra bir depoyu geri yüklemek için kullanılır.</li><li>Bir kapının vakaları: vakanın son değişikliğinden sonra 30 gün, ve taf başına en fazla en yeni 100 vaka. İstediğiniz verilerinizin bir kopyası, yönettiğiniz taf'ların vakalarını da içerir.</li></ul><p>Geri kalan her şey <a href=\"/tr/privacy#retention\">KIFF'in Saklama bölümündedir</a>.</p></section><section id=\"lawful-bases\"><h2>9. Hukuki dayanaklar</h2><p>Hesabınızı ve taf'larınızı işletmek için sözleşmenin ifası. Güvenlik, dolandırıcılığın önlenmesi ve kötüye kullanımın tespiti için meşru menfaatler. tafs'taki yapay zekâ için açık rıza (<a href=\"#ai\">bölüm 5</a>). Vergi kayıtları için hukuki yükümlülük. Ayrıntılar <a href=\"/tr/privacy#lawful-bases\">KIFF Gizlilik Politikası</a> bölümündedir.</p></section><section id=\"rights\"><h2>10. Haklarınız</h2><p>GDPR uyarınca verilerinize erişim, düzeltme, silme, kısıtlama veya taşınabilir bir kopya talep edebilir, meşru menfaatlere dayanan işlemeye itiraz edebilir ve rızanızı geri çekebilirsiniz. <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a> adresine e-posta gönderin; gereksiz gecikme olmadan ve en geç bir ay içinde yanıt veririz; karmaşık bir talep için iki ay daha gerekebilir ve bunu size ilk ay içinde bildiririz. Uygulamada Hesap → Sohbetlerimi dışa aktar, kendi sohbetlerinizi ve notlarınızı indirir.</p><p>tafs hesabınızı silmek için uygulamayı açın, Hesap'a gidin ve <em>Hesabı sil</em>'e dokunun, sonra onaylayın. Geri alınamaz. Nelerin ne zaman silindiğini ve e-postayla nasıl talep edeceğinizi <a href=\"/tr/privacy#delete-account\">KIFF Gizlilik Politikası</a> anlatır.</p><p><a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Estonya Veri Koruma Müfettişliği'ne (Andmekaitse Inspektsioon)</a> veya yaşadığınız yerdeki denetim otoritesine şikâyette bulunabilirsiniz.</p><p><strong>Ülkeniz.</strong> Bazı ülkelerin yasaları bu politikanın söylediğinden fazlasını ister. Bunların eklediklerini, İngilizce ve ülkenin dilinde, <a href=\"/privacy/countries\">Ülkeniz</a> (İngilizce) sayfasında bulabilirsiniz.</p></section><section id=\"more\"><h2>11. Güvenlik, çocuklar ve değişiklikler</h2><p>Güvenlik önlemlerimiz <a href=\"/security\">/security</a> (İngilizce) sayfasındadır. tafs çocuklara yönelik değildir ve 16 yaşın altındaki çocuklardan bilerek kişisel veri toplamayız. Bu politikayı, <a href=\"/tr/privacy#changes\">KIFF Gizlilik Politikası</a>'nın kendisi için söylediği şekilde değiştiririz.</p></section><section id=\"contact\"><h2>12. İletişim</h2><p>Gizlilik soruları ve talepleri: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Resmî hukuki bildirimler: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Uygulamanın kendi koşulları şurada: <a href=\"/tr/tafs/terms\">/tafs/terms</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -311,7 +311,7 @@ func tafsPrivacyGoogleTR() templ.Component {
 				var templ_7745c5c3_Var14 string
 				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 147, Col: 149}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tr_tafs_privacy.templ`, Line: 149, Col: 149}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 				if templ_7745c5c3_Err != nil {
@@ -330,7 +330,7 @@ func tafsPrivacyGoogleTR() templ.Component {
 				var templ_7745c5c3_Var15 string
 				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 150, Col: 119}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tr_tafs_privacy.templ`, Line: 152, Col: 119}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 				if templ_7745c5c3_Err != nil {
@@ -349,7 +349,7 @@ func tafsPrivacyGoogleTR() templ.Component {
 				var templ_7745c5c3_Var16 string
 				templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 154, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tr_tafs_privacy.templ`, Line: 156, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 				if templ_7745c5c3_Err != nil {
@@ -358,7 +358,7 @@ func tafsPrivacyGoogleTR() templ.Component {
 				var templ_7745c5c3_Var17 string
 				templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("tr"))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 154, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tr_tafs_privacy.templ`, Line: 156, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
 				if templ_7745c5c3_Err != nil {
@@ -367,7 +367,7 @@ func tafsPrivacyGoogleTR() templ.Component {
 				var templ_7745c5c3_Var18 string
 				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("tr").Line)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 154, Col: 75}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tr_tafs_privacy.templ`, Line: 156, Col: 75}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 				if templ_7745c5c3_Err != nil {
@@ -380,7 +380,7 @@ func tafsPrivacyGoogleTR() templ.Component {
 				var templ_7745c5c3_Var19 string
 				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("tr").AsksFor)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 155, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tr_tafs_privacy.templ`, Line: 157, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
@@ -398,7 +398,7 @@ func tafsPrivacyGoogleTR() templ.Component {
 					var templ_7745c5c3_Var20 string
 					templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 158, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `tr_tafs_privacy.templ`, Line: 160, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 					if templ_7745c5c3_Err != nil {
@@ -411,7 +411,7 @@ func tafsPrivacyGoogleTR() templ.Component {
 					var templ_7745c5c3_Var21 string
 					templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 158, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `tr_tafs_privacy.templ`, Line: 160, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
 					if templ_7745c5c3_Err != nil {
@@ -490,7 +490,7 @@ func tafsPrivacyGoogleTR() templ.Component {
 				var templ_7745c5c3_Var22 string
 				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 193, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tr_tafs_privacy.templ`, Line: 195, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 				if templ_7745c5c3_Err != nil {
@@ -508,7 +508,7 @@ func tafsPrivacyGoogleTR() templ.Component {
 					var templ_7745c5c3_Var23 string
 					templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 196, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `tr_tafs_privacy.templ`, Line: 198, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 					if templ_7745c5c3_Err != nil {
@@ -521,7 +521,7 @@ func tafsPrivacyGoogleTR() templ.Component {
 					var templ_7745c5c3_Var24 string
 					templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tr_tafs_privacy.templ`, Line: 196, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `tr_tafs_privacy.templ`, Line: 198, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 					if templ_7745c5c3_Err != nil {

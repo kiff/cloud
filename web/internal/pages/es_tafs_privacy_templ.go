@@ -55,7 +55,7 @@ func TafsPrivacyES() templ.Component {
 			var templ_7745c5c3_Var3 string
 			templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(macSecurityKey("es"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/es_tafs_privacy.templ`, Line: 35, Col: 457}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `es_tafs_privacy.templ`, Line: 35, Col: 457}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 			if templ_7745c5c3_Err != nil {
@@ -73,7 +73,7 @@ func TafsPrivacyES() templ.Component {
 				var templ_7745c5c3_Var4 string
 				templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(hostedBrowserWords("es").Label)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/es_tafs_privacy.templ`, Line: 46, Col: 50}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `es_tafs_privacy.templ`, Line: 46, Col: 50}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 				if templ_7745c5c3_Err != nil {
@@ -86,7 +86,7 @@ func TafsPrivacyES() templ.Component {
 				var templ_7745c5c3_Var5 string
 				templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(hostedBrowserWords("es").Text)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/es_tafs_privacy.templ`, Line: 46, Col: 93}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `es_tafs_privacy.templ`, Line: 46, Col: 93}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 				if templ_7745c5c3_Err != nil {
@@ -104,7 +104,7 @@ func TafsPrivacyES() templ.Component {
 			var templ_7745c5c3_Var6 string
 			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("es").Label)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/es_tafs_privacy.templ`, Line: 48, Col: 44}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `es_tafs_privacy.templ`, Line: 48, Col: 44}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 			if templ_7745c5c3_Err != nil {
@@ -117,7 +117,7 @@ func TafsPrivacyES() templ.Component {
 			var templ_7745c5c3_Var7 string
 			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("es").Text)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/es_tafs_privacy.templ`, Line: 48, Col: 82}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `es_tafs_privacy.templ`, Line: 48, Col: 82}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 			if templ_7745c5c3_Err != nil {
@@ -135,7 +135,7 @@ func TafsPrivacyES() templ.Component {
 				var templ_7745c5c3_Var8 string
 				templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("es").Label)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/es_tafs_privacy.templ`, Line: 50, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `es_tafs_privacy.templ`, Line: 50, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 				if templ_7745c5c3_Err != nil {
@@ -148,7 +148,7 @@ func TafsPrivacyES() templ.Component {
 				var templ_7745c5c3_Var9 string
 				templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("es").Text)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/es_tafs_privacy.templ`, Line: 50, Col: 77}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `es_tafs_privacy.templ`, Line: 50, Col: 77}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 				if templ_7745c5c3_Err != nil {
@@ -159,20 +159,20 @@ func TafsPrivacyES() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<li><strong>El trabajo de tus tafs:</strong> las ejecuciones, los chats, los informes y las notas de memoria de cada taf y los archivos que entrega, que guardamos como encargado del tratamiento. Todos los miembros de tu cuenta pueden ver los archivos que entregan tus tafs.</li><li><strong>Puertas:</strong> cuando abres una puerta para que la gente pueda escribir a un taf por correo, Slack o Telegram, el servicio tafs guarda cada remitente que vinculas, por su dirección de correo, su ID de miembro de Slack o su ID de usuario de Telegram (un número de teléfono en una puerta de WhatsApp), con el nombre que le des, hasta que elimines la puerta o el taf. Un mensaje de alguien que no has vinculado te espera como llamada, con quién lo escribió y qué dice, hasta 30 días después de la última. El mensaje de un remitente vinculado entra en el chat del taf y se guarda como el resto del chat. Slack y Telegram transportan los mensajes según sus propias condiciones. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<li><strong>El trabajo de tus tafs:</strong> las ejecuciones, los chats, los informes y las notas de memoria de cada taf y los archivos que entrega, que guardamos como encargado del tratamiento. Todos los miembros de tu cuenta pueden ver los archivos que entregan tus tafs.</li><li><strong>Puertas:</strong> cuando abres una puerta para que la gente pueda escribir a un taf por correo, Slack o Telegram, el servicio tafs guarda cada remitente que vinculas, por su dirección de correo, su ID de miembro de Slack o su ID de usuario de Telegram (un número de teléfono en una puerta de WhatsApp), con el nombre que le des, hasta que elimines la puerta o el taf. Un mensaje de alguien que no has vinculado te espera como llamada, con quién lo escribió y qué dice, hasta 30 días después de la última. El mensaje de un remitente vinculado entra en el chat del taf y se guarda como el resto del chat. Slack y Telegram transportan los mensajes según sus propias condiciones. Por cada conversación a través de una puerta, el servicio tafs guarda un caso: quién escribió y su nombre, el asunto, el texto de cada mensaje con los nombres de sus adjuntos (nunca los archivos) y si la puerta comprobó quién lo escribió, cada respuesta enviada por la puerta tal como se envió (a quién, su asunto y su texto, y si la envió el taf o tú), la última propuesta del taf con su motivo en una línea, y si cerraste o archivaste el caso. Los casos se guardan cifrados, como el resto del almacén del servicio tafs, no con una clave propia para cada cuenta. Un caso se guarda 30 días después de su último cambio, y un taf guarda como mucho sus 100 casos más recientes. Una respuesta redactada por el taf que espera a que la envíes se guarda con su texto durante 30 días, aparte del caso. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var10 string
 			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(doorMailWords("es"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/es_tafs_privacy.templ`, Line: 53, Col: 724}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `es_tafs_privacy.templ`, Line: 53, Col: 1538}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</li><li><strong>Compras:</strong> Solo y los paquetes de créditos los vende Apple a través del App Store, o Google a través de la facturación de Google Play. Nos dicen qué se compró, para qué cuenta de KIFF (un identificador aleatorio), cuándo, y sus referencias de transacción o de pedido. No nos dan tu Apple ID ni tu cuenta de Google, tu nombre, tu dirección de correo ni tu tarjeta.</li></ul><p>La app no tiene rastreadores de analítica ni de publicidad.</p></section><section id=\"ai\"><h2>5. La IA en tafs</h2><p>tafs usa la IA Claude de Anthropic para Coach y tus tafs. Anthropic, o uno de los proveedores de nube de nuestra página de subencargados, la ejecuta para nosotros. Esa página dice cuál y dónde. La app te pregunta antes de que nada vaya a ella.</p><ul><li>Lo que se le envía: lo que escribes a Coach y a tus tafs, los archivos que adjuntas, lo que tus apps conectadas devuelven a un taf mientras trabaja y lo que hay en tu pantalla mientras Coach te ayuda en la app.</li><li>Desde Chrome: la página que tienes delante, cuando escribes a Coach en el panel lateral de la extensión, una vez que hayas dejado que Coach lea páginas allí. También cuando escribes allí a un taf, en uno de sus propios sitios.</li><li>Lo que nunca se envía: las contraseñas y claves que usan tus apps conectadas, ni tu huella.</li><li>La empresa que la ejecuta lo usa para responder y lo borra en un plazo de 30 días, salvo que se marque como contrario a sus normas de uso o que la ley exija conservarlo.</li><li>No se envía nada hasta que lo permitas. Puedes retirarlo en Cuenta.</li></ul><p>Cuando lo retiras, Coach y tus tafs dejan de responderte, y un taf cuyas ejecuciones dependen de tu consentimiento se pausa. tafs guarda un registro de cada consentimiento que das o retiras, con cuándo y a qué versión de su texto, durante 10 años desde su último cambio, para mostrar lo que aceptaste; si eliminas tu cuenta, se borra antes. La <a href=\"/es/privacy#ai-in-tafs\">Política de privacidad de KIFF</a> contiene los detalles.</p></section>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</li><li><strong>Compras:</strong> Solo y los paquetes de créditos los vende Apple a través del App Store, o Google a través de la facturación de Google Play. Nos dicen qué se compró, para qué cuenta de KIFF (un identificador aleatorio), cuándo, y sus referencias de transacción o de pedido. No nos dan tu Apple ID ni tu cuenta de Google, tu nombre, tu dirección de correo ni tu tarjeta.</li></ul><p>La app no tiene rastreadores de analítica ni de publicidad.</p></section><section id=\"ai\"><h2>5. La IA en tafs</h2><p>tafs usa la IA Claude de Anthropic para Coach y tus tafs. Anthropic, o uno de los proveedores de nube de nuestra página de subencargados, la ejecuta para nosotros. Esa página dice cuál y dónde. La app te pregunta antes de que nada vaya a ella.</p><ul><li>Lo que se le envía: lo que escribes a Coach y a tus tafs, los archivos que adjuntas, lo que tus apps conectadas devuelven a un taf mientras trabaja y lo que hay en tu pantalla mientras Coach te ayuda en la app.</li><li>Desde Chrome: la página que tienes delante, cuando escribes a Coach en el panel lateral de la extensión, una vez que hayas dejado que Coach lea páginas allí. También cuando escribes allí a un taf, en uno de sus propios sitios.</li><li>Lo que nunca se envía: las contraseñas y claves que usan tus apps conectadas, ni tu huella.</li><li>La empresa que la ejecuta lo usa para responder y lo borra en un plazo de 30 días, salvo que se marque como contrario a sus normas de uso o que la ley exija conservarlo.</li><li>No se envía nada hasta que lo permitas. Puedes retirarlo en Cuenta.</li></ul><p>Cuando lo retiras, Coach y tus tafs dejan de responderte, y un taf cuyas ejecuciones dependen de tu consentimiento se pausa. tafs guarda un registro de cada consentimiento que das o retiras, con cuándo y a qué versión de su texto, durante 10 años desde su último cambio, para mostrar lo que aceptaste; si eliminas tu cuenta, se borra antes. La <a href=\"/es/privacy#ai-in-tafs\">Política de privacidad de KIFF</a> contiene los detalles.</p><p>Una respuesta que un taf envía por su cuenta a través de una puerta, donde su Card lo permite, empieza con una línea que dice que la escribió un agente de IA. Una respuesta que envías tú, aunque la haya redactado el taf, no la lleva.</p></section>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -192,7 +192,7 @@ func TafsPrivacyES() templ.Component {
 				var templ_7745c5c3_Var11 string
 				templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("es").Sharing)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/es_tafs_privacy.templ`, Line: 76, Col: 34}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `es_tafs_privacy.templ`, Line: 77, Col: 34}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 				if templ_7745c5c3_Err != nil {
@@ -210,13 +210,13 @@ func TafsPrivacyES() templ.Component {
 			var templ_7745c5c3_Var12 string
 			templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("es"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/es_tafs_privacy.templ`, Line: 91, Col: 320}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `es_tafs_privacy.templ`, Line: 92, Col: 320}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, " El registro de sus aprobaciones: hasta que la cuenta termina.</li><li>El token push de un dispositivo: hasta que cierras sesión en la app, quitas el dispositivo, o Apple o Google informan de que el token ya no existe. La clave pública, el nombre, la plataforma y las fechas de un dispositivo: mientras lo usas; una vez que cierras su sesión, se marca como quitado y se guarda hasta que se elimina la cuenta, para que KIFF pueda rechazar una respuesta tardía suya y mostrar qué dispositivo firmó una anterior. La clave pública, el identificador y el nombre de una llave de acceso: como los de su dispositivo. La sesión de un ordenador: un máximo de 90 días, o hasta que cierras sesión.</li><li>Tu cuenta: hasta que se elimina. Logs del servicio: 30 días. Los almacenes de tafs y planque guardan durante 35 días copias cifradas para la recuperación a un momento dado, que solo se usan para restaurar un almacén tras un fallo.</li></ul><p>Todo lo demás está en la <a href=\"/es/privacy#retention\">sección de conservación de KIFF</a>.</p></section><section id=\"lawful-bases\"><h2>9. Bases jurídicas</h2><p>Ejecución de un contrato, para gestionar tu cuenta y tus tafs. Interés legítimo, para la seguridad, la prevención del fraude y la detección de abusos. Consentimiento, para la IA en tafs (<a href=\"#ai\">sección 5</a>). Obligación legal, para los registros fiscales. La <a href=\"/es/privacy#lawful-bases\">Política de privacidad de KIFF</a> contiene los detalles.</p></section><section id=\"rights\"><h2>10. Tus derechos</h2><p>Conforme al RGPD puedes pedir el acceso a tus datos, su rectificación, su supresión, la limitación de su tratamiento o una copia portable, oponerte al tratamiento basado en el interés legítimo y retirar el consentimiento. Escribe a <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; respondemos sin dilación indebida y, como máximo, en el plazo de un mes; en una solicitud compleja podemos necesitar dos meses más, y te lo decimos dentro del primer mes. En la app, Cuenta → Exportar mis chats descarga tus propios chats y notas.</p><p>Para eliminar tu cuenta de tafs, abre la app, ve a Cuenta y toca <em>Eliminar cuenta</em>, y después confirma. No se puede deshacer. La <a href=\"/es/privacy#delete-account\">Política de privacidad de KIFF</a> dice qué se elimina y cuándo, y cómo pedirlo por correo electrónico.</p><p>Puedes presentar una reclamación ante la <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Inspección de Protección de Datos de Estonia (Andmekaitse Inspektsioon)</a>, o ante la autoridad de control del lugar donde vives.</p><p><strong>Tu país.</strong> En algunos países, la ley pide más de lo que dice esta política. Lo que añade está, en inglés y en el idioma del país, en <a href=\"/privacy/countries\">Tu país</a>.</p></section><section id=\"more\"><h2>11. Seguridad, menores y cambios</h2><p>Nuestras medidas de seguridad están en <a href=\"/es/security\">/es/security</a>. tafs no está dirigido a menores, y no recogemos a sabiendas datos personales de menores de 16 años. Modificamos esta política del modo en que la <a href=\"/es/privacy#changes\">Política de privacidad de KIFF</a> dice para la suya.</p></section><section id=\"contact\"><h2>12. Contacto</h2><p>Preguntas y solicitudes sobre privacidad: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Notificaciones legales formales: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Los términos propios de la app están en <a href=\"/es/tafs/terms\">/es/tafs/terms</a>.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, " El registro de sus aprobaciones: hasta que la cuenta termina.</li><li>El token push de un dispositivo: hasta que cierras sesión en la app, quitas el dispositivo, o Apple o Google informan de que el token ya no existe. La clave pública, el nombre, la plataforma y las fechas de un dispositivo: mientras lo usas; una vez que cierras su sesión, se marca como quitado y se guarda hasta que se elimina la cuenta, para que KIFF pueda rechazar una respuesta tardía suya y mostrar qué dispositivo firmó una anterior. La clave pública, el identificador y el nombre de una llave de acceso: como los de su dispositivo. La sesión de un ordenador: un máximo de 90 días, o hasta que cierras sesión.</li><li>Tu cuenta: hasta que se elimina. Logs del servicio: 30 días. Los almacenes de tafs y planque guardan durante 35 días copias cifradas para la recuperación a un momento dado, que solo se usan para restaurar un almacén tras un fallo.</li><li>Los casos de una puerta: 30 días después del último cambio del caso, y como mucho los 100 más recientes por taf. Una copia de tus datos que pidas incluye los casos de los tafs que gestionas.</li></ul><p>Todo lo demás está en la <a href=\"/es/privacy#retention\">sección de conservación de KIFF</a>.</p></section><section id=\"lawful-bases\"><h2>9. Bases jurídicas</h2><p>Ejecución de un contrato, para gestionar tu cuenta y tus tafs. Interés legítimo, para la seguridad, la prevención del fraude y la detección de abusos. Consentimiento, para la IA en tafs (<a href=\"#ai\">sección 5</a>). Obligación legal, para los registros fiscales. La <a href=\"/es/privacy#lawful-bases\">Política de privacidad de KIFF</a> contiene los detalles.</p></section><section id=\"rights\"><h2>10. Tus derechos</h2><p>Conforme al RGPD puedes pedir el acceso a tus datos, su rectificación, su supresión, la limitación de su tratamiento o una copia portable, oponerte al tratamiento basado en el interés legítimo y retirar el consentimiento. Escribe a <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; respondemos sin dilación indebida y, como máximo, en el plazo de un mes; en una solicitud compleja podemos necesitar dos meses más, y te lo decimos dentro del primer mes. En la app, Cuenta → Exportar mis chats descarga tus propios chats y notas.</p><p>Para eliminar tu cuenta de tafs, abre la app, ve a Cuenta y toca <em>Eliminar cuenta</em>, y después confirma. No se puede deshacer. La <a href=\"/es/privacy#delete-account\">Política de privacidad de KIFF</a> dice qué se elimina y cuándo, y cómo pedirlo por correo electrónico.</p><p>Puedes presentar una reclamación ante la <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Inspección de Protección de Datos de Estonia (Andmekaitse Inspektsioon)</a>, o ante la autoridad de control del lugar donde vives.</p><p><strong>Tu país.</strong> En algunos países, la ley pide más de lo que dice esta política. Lo que añade está, en inglés y en el idioma del país, en <a href=\"/privacy/countries\">Tu país</a>.</p></section><section id=\"more\"><h2>11. Seguridad, menores y cambios</h2><p>Nuestras medidas de seguridad están en <a href=\"/es/security\">/es/security</a>. tafs no está dirigido a menores, y no recogemos a sabiendas datos personales de menores de 16 años. Modificamos esta política del modo en que la <a href=\"/es/privacy#changes\">Política de privacidad de KIFF</a> dice para la suya.</p></section><section id=\"contact\"><h2>12. Contacto</h2><p>Preguntas y solicitudes sobre privacidad: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Notificaciones legales formales: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Los términos propios de la app están en <a href=\"/es/tafs/terms\">/es/tafs/terms</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -310,7 +310,7 @@ func tafsPrivacyGoogleES() templ.Component {
 				var templ_7745c5c3_Var14 string
 				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/es_tafs_privacy.templ`, Line: 146, Col: 151}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `es_tafs_privacy.templ`, Line: 148, Col: 151}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 				if templ_7745c5c3_Err != nil {
@@ -329,7 +329,7 @@ func tafsPrivacyGoogleES() templ.Component {
 				var templ_7745c5c3_Var15 string
 				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/es_tafs_privacy.templ`, Line: 149, Col: 139}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `es_tafs_privacy.templ`, Line: 151, Col: 139}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 				if templ_7745c5c3_Err != nil {
@@ -348,7 +348,7 @@ func tafsPrivacyGoogleES() templ.Component {
 				var templ_7745c5c3_Var16 string
 				templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/es_tafs_privacy.templ`, Line: 153, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `es_tafs_privacy.templ`, Line: 155, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 				if templ_7745c5c3_Err != nil {
@@ -357,7 +357,7 @@ func tafsPrivacyGoogleES() templ.Component {
 				var templ_7745c5c3_Var17 string
 				templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("es"))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/es_tafs_privacy.templ`, Line: 153, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `es_tafs_privacy.templ`, Line: 155, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
 				if templ_7745c5c3_Err != nil {
@@ -366,7 +366,7 @@ func tafsPrivacyGoogleES() templ.Component {
 				var templ_7745c5c3_Var18 string
 				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("es").Line)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/es_tafs_privacy.templ`, Line: 153, Col: 75}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `es_tafs_privacy.templ`, Line: 155, Col: 75}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 				if templ_7745c5c3_Err != nil {
@@ -379,7 +379,7 @@ func tafsPrivacyGoogleES() templ.Component {
 				var templ_7745c5c3_Var19 string
 				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("es").AsksFor)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/es_tafs_privacy.templ`, Line: 154, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `es_tafs_privacy.templ`, Line: 156, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
@@ -397,7 +397,7 @@ func tafsPrivacyGoogleES() templ.Component {
 					var templ_7745c5c3_Var20 string
 					templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/es_tafs_privacy.templ`, Line: 157, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `es_tafs_privacy.templ`, Line: 159, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 					if templ_7745c5c3_Err != nil {
@@ -410,7 +410,7 @@ func tafsPrivacyGoogleES() templ.Component {
 					var templ_7745c5c3_Var21 string
 					templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/es_tafs_privacy.templ`, Line: 157, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `es_tafs_privacy.templ`, Line: 159, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
 					if templ_7745c5c3_Err != nil {
@@ -489,7 +489,7 @@ func tafsPrivacyGoogleES() templ.Component {
 				var templ_7745c5c3_Var22 string
 				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/es_tafs_privacy.templ`, Line: 192, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `es_tafs_privacy.templ`, Line: 194, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 				if templ_7745c5c3_Err != nil {
@@ -507,7 +507,7 @@ func tafsPrivacyGoogleES() templ.Component {
 					var templ_7745c5c3_Var23 string
 					templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/es_tafs_privacy.templ`, Line: 195, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `es_tafs_privacy.templ`, Line: 197, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 					if templ_7745c5c3_Err != nil {
@@ -520,7 +520,7 @@ func tafsPrivacyGoogleES() templ.Component {
 					var templ_7745c5c3_Var24 string
 					templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/es_tafs_privacy.templ`, Line: 195, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `es_tafs_privacy.templ`, Line: 197, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 					if templ_7745c5c3_Err != nil {
