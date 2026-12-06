@@ -54,6 +54,13 @@ func TestARightToLeftEmailIsMarkedWhereWebmailKeepsIt(t *testing.T) {
 				t.Errorf("%s %s: the direction is on fewer than the html, body and two tables", l, name)
 			}
 		}
+		// The rows' values keep their own direction, and the code reads left to right.
+		if strings.Contains(pages["new device"], `lang="`+l+`"`) && !strings.Contains(pages["new device"], "<bdi>") {
+			t.Errorf("%s new device: the rows' values aren't isolated", l)
+		}
+		if strings.Contains(pages["code"], `lang="`+l+`"`) && !strings.Contains(pages["code"], `<td dir="ltr"`) {
+			t.Errorf("%s code: the code isn't left to right", l)
+		}
 		// The subject and the zone's city keep their Latin names isolated.
 		ndSubject, _, _, _ := renderNewDevice(nd)
 		if strings.Contains(pages["new device"], `lang="`+l+`"`) {
