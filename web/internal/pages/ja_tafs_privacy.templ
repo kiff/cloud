@@ -47,6 +47,9 @@ templ TafsPrivacyJA() {
 						<li><strong>{ hostedBrowserWords("ja").Label }</strong> { hostedBrowserWords("ja").Text }</li>
 					}
 					<li><strong>{ bankDataWords("ja").Label }</strong> { bankDataWords("ja").Text }</li>
+					if VoiceForCustomers {
+						<li><strong>{ voiceWords("ja").Label }</strong> { voiceWords("ja").Text }</li>
+					}
 					<li><strong>あなたのtafの仕事：</strong>各tafの実行、チャット、レポート、メモ、tafが届けるファイルで、処理者として保持します。tafが届けるファイルは、あなたのアカウントの全員が見ることができます。</li>
 					<li><strong>窓口：</strong> メール、Slack、Telegramでtafに連絡できるよう窓口を開くと、tafsサービスは、あなたが登録した送信者ごとに、そのメールアドレス、SlackのメンバーID、TelegramのユーザーID（WhatsAppの窓口なら電話番号）とあなたが付けた名前を、窓口かtafを削除するまで保持します。登録していない人からのメッセージは、差出人と内容とともにノックとしてあなたを待ち、最後のノックから最大30日間保持されます。登録した送信者のメッセージはtafのチャットに入り、チャットのほかの部分と同じように保持されます。SlackとTelegramは、それぞれの規約に基づいてメッセージを届けます。{ doorMailWords("ja") }</li>
 					<li><strong>購入：</strong>Soloとクレジットパックは、App Storeを通じてAppleが、またはGoogle Playの課金を通じてGoogleが販売します。AppleまたはGoogleは、何が、どのKIFFアカウント（ランダムなID）のために、いつ購入されたか、および取引または注文の参照番号を私たちに伝えます。あなたのApple IDやGoogleアカウント、氏名、メールアドレス、カードを私たちに渡すことはありません。</li>
@@ -70,6 +73,9 @@ templ TafsPrivacyJA() {
 				<h2>7. データを受け取る他の者</h2>
 				<p>私たちはあなたの個人データを販売せず、広告のために共有することもありません。</p>
 				<p>tafsのために、私たちは次の会社を利用しています。Amazon Web Services（ホスティング。tafsのストアとplanqueの接続を含みます）、Clerk（KIFFアカウントのサインイン）、Anthropic（AIモデル、Anthropic、Amazon Web Services、Google Cloud、Microsoft Azureのいずれかが運用）、Composio（管理された接続のサインイン、およびplanqueが依頼する呼び出し）、Apple（プッシュ通知）、Google（Androidでのプッシュ通知、およびGoogle Playの課金）、Amazon SES（tafのメール窓口；KIFF のチームに送られる、報告された回答）。それぞれが何に、どこで関わるかを含む公式の最新リストは、<a href="/subprocessors">/subprocessors</a>（英語）にあります。</p>
+				if VoiceForCustomers {
+					<p>{ voiceWords("ja").Sharing }</p>
+				}
 				<p>その一部は欧州経済領域の外、主に米国にあります。それらの移転がどのように保護されているかは、<a href="/ja/privacy#transfers">KIFFのプライバシーポリシー</a>に記載しています。</p>
 				<p><strong>あなたの国。</strong>国によっては、法律がこのポリシーの記載以上のことを求めています。その追加事項は、英語とその国の言語で<a href="/privacy/countries">あなたの国</a>に掲載しています。</p>
 			</section>

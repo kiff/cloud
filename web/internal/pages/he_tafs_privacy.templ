@@ -46,6 +46,9 @@ templ TafsPrivacyHE() {
 						<li><strong>{ hostedBrowserWords("he").Label }</strong> { hostedBrowserWords("he").Text }</li>
 					}
 					<li><strong>{ bankDataWords("he").Label }</strong> { bankDataWords("he").Text }</li>
+					if VoiceForCustomers {
+						<li><strong>{ voiceWords("he").Label }</strong> { voiceWords("he").Text }</li>
+					}
 					<li><strong>העבודה של ה-tafs שלכם:</strong> ההרצות, השיחות, הדוחות, הערות הזיכרון והקבצים שמוסרים כל ה-tafs, מוחזקים כמעבד. כל מי שבחשבון שלכם יכול לראות את הקבצים שה-tafs שלכם מוסרים.</li>
 					<li><strong>דלתות:</strong> כשאתם פותחים דלת כדי שאנשים יוכלו לכתוב ל-taf באימייל, ב-Slack או ב-Telegram, שירות tafs שומר כל שולח שאתם מצמדים, לפי כתובת האימייל שלו, מזהה החבר שלו ב-Slack או מזהה המשתמש שלו ב-Telegram (מספר טלפון לדלת WhatsApp), עם השם שאתם נותנים לו, עד שתסירו את הדלת או את ה-taf. הודעה ממישהו שלא הצמדתם ממתינה לכם כדפיקה, עם מי כתב אותה ומה היא אומרת, עד 30 ימים אחרי האחרונה. הודעה של שולח מוצמד נכנסת לשיחה של ה-taf ונשמרת כמו שאר השיחה. Slack ו-Telegram מעבירים את ההודעות לפי התנאים שלהם. { doorMailWords("he") }</li>
 					<li><strong>רכישות:</strong> Solo וחבילות קרדיטים נמכרות בידי Apple דרך App Store, או בידי Google דרך החיוב של Google Play. הן מודיעות לנו מה נקנה, עבור איזה חשבון KIFF (מזהה אקראי), מתי, ואת מזהי העסקה או ההזמנה שלהן. הן אינן מוסרות לנו את ה-Apple ID או חשבון Google, השם, כתובת הדוא"ל או הכרטיס שלכם.</li>
@@ -69,6 +72,9 @@ templ TafsPrivacyHE() {
 				<h2>7. מי עוד מקבל מידע</h2>
 				<p>איננו מוכרים את המידע האישי שלכם, ואיננו משתפים אותו לצורכי פרסום.</p>
 				<p>עבור tafs אנו משתמשים בחברות האלה: Amazon Web Services (אחסון, כולל המאגר של tafs והחיבורים של planque), Clerk (התחברות לחשבונות KIFF), Anthropic (מודל הבינה המלאכותית, מופעל על ידי Anthropic, Amazon Web Services, Google Cloud או Microsoft Azure), Composio (ההתחברויות של חיבורים מנוהלים, והקריאות ש-planque מבקשת ממנה לבצע), Apple (התראות push), Google (התראות push ב-Android, והחיוב של Google Play), ו-Amazon SES (דלת הדוא"ל של taf; תשובות שדווחו, שנשלחות לצוות של KIFF). הרשימה הרשמית והעדכנית, עם מה שכל אחת נוגעת בו ואיפה, נמצאת ב-<a href="/subprocessors">/subprocessors</a> (באנגלית).</p>
+				if VoiceForCustomers {
+					<p>{ voiceWords("he").Sharing }</p>
+				}
 				<p>חלקן נמצאות מחוץ לאזור הכלכלי האירופי, בעיקר בארצות הברית. <a href="/he/privacy#transfers">מדיניות הפרטיות של KIFF</a> אומרת כיצד ההעברות האלה מוגנות.</p>
 				<p><strong>המדינה שלכם.</strong> חוקים של מדינות מסוימות דורשים יותר ממה שהמדיניות הזו אומרת. מה שהם מוסיפים, באנגלית ובשפת המדינה, נמצא ב<a href="/privacy/countries">המדינה שלכם</a> (באנגלית).</p>
 			</section>

@@ -123,20 +123,56 @@ func TafsPrivacySQ() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "</li><li><strong>Puna e taf-eve tuaja:</strong> ekzekutimet, bisedat, raportet, shënimet e kujtesës të çdo taf-i dhe skedarët që dorëzojnë, të mbajtur si përpunues. Të gjithë në llogarinë tuaj mund t'i shohin skedarët që dorëzojnë taf-et tuaja.</li><li><strong>Portat:</strong> kur hapni një portë që njerëzit t'i shkruajnë një taf-i me email, Slack ose Telegram, shërbimi tafs ruan çdo dërgues që çiftoni, sipas adresës së tij të emailit, ID-së së anëtarit në Slack ose ID-së së përdoruesit në Telegram (një numër telefoni për një portë WhatsApp), me emrin që i jepni, derisa të hiqni portën ose taf-in. Një mesazh nga dikush që nuk e keni çiftuar ju pret si trokitje, me atë që e shkroi dhe çfarë thotë, deri në 30 ditë pas së fundit. Mesazhi i një dërguesi të çiftuar hyn në bisedën e taf-it dhe ruhet si pjesa tjetër e bisedës. Slack dhe Telegram i bartin mesazhet sipas kushteve të tyre. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var8 string
-			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(doorMailWords("sq"))
-			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 50, Col: 720}
+			if VoiceForCustomers {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<li><strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var8 string
+				templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("sq").Label)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 50, Col: 42}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "</strong> ")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var9 string
+				templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("sq").Text)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 50, Col: 77}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<li><strong>Puna e taf-eve tuaja:</strong> ekzekutimet, bisedat, raportet, shënimet e kujtesës të çdo taf-i dhe skedarët që dorëzojnë, të mbajtur si përpunues. Të gjithë në llogarinë tuaj mund t'i shohin skedarët që dorëzojnë taf-et tuaja.</li><li><strong>Portat:</strong> kur hapni një portë që njerëzit t'i shkruajnë një taf-i me email, Slack ose Telegram, shërbimi tafs ruan çdo dërgues që çiftoni, sipas adresës së tij të emailit, ID-së së anëtarit në Slack ose ID-së së përdoruesit në Telegram (një numër telefoni për një portë WhatsApp), me emrin që i jepni, derisa të hiqni portën ose taf-in. Një mesazh nga dikush që nuk e keni çiftuar ju pret si trokitje, me atë që e shkroi dhe çfarë thotë, deri në 30 ditë pas së fundit. Mesazhi i një dërguesi të çiftuar hyn në bisedën e taf-it dhe ruhet si pjesa tjetër e bisedës. Slack dhe Telegram i bartin mesazhet sipas kushteve të tyre. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "</li><li><strong>Blerjet:</strong> Solo dhe paketat e krediteve shiten nga Apple përmes App Store, ose nga Google përmes faturimit të Google Play. Na tregojnë çfarë u bë, për cilën llogari KIFF (një id e rastësishme), kur, dhe referencat e transaksionit ose të porosisë. Nuk na japin Apple ID-në ose llogarinë, emrin, adresën e emailit ose kartën tuaj Google.</li></ul><p>Aplikacioni nuk ka gjurmues analitike ose reklamash.</p></section><section id=\"ai\"><h2>5. AI në tafs</h2><p>tafs përdor AI-në Claude të Anthropic për Coach dhe taf-et tuaja. E ekzekuton për ne Anthropic ose një nga ofruesit e cloud-it në faqen tonë të nënpërpunuesve. Ajo faqe tregon cili dhe ku. Aplikacioni ju pyet para se diçka t'i dërgohet.</p><ul><li>Çfarë i dërgohet: ajo që i shkruani Coach dhe taf-eve tuaja, skedarët që bashkëngjitni, ajo që aplikacionet tuaja të lidhura i kthejnë një taf-i ndërsa punon dhe ajo që është në ekranin tuaj ndërsa Coach ju ndihmon në aplikacion.</li><li>Nga Chrome: faqja përpara, kur i shkruani Coach në panelin anësor të shtesës, pasi t'i lejoni Coach të lexojë faqe atje. Edhe kur i shkruani atje një taf-i, në një nga sajtet e tij.</li><li>Çfarë nuk dërgohet kurrë: fjalëkalimet dhe çelësat që përdorin aplikacionet tuaja të lidhura, ose gjurma e gishtit tuaj.</li><li>Kompania që e ekzekuton e përdor për t'u përgjigjur dhe e fshin brenda 30 ditëve, përveç rasteve kur shënohet si shkelje e rregullave të saj të përdorimit ose kur ligji kërkon ruajtjen.</li><li>Asgjë nuk dërgohet derisa ta lejoni. Mund ta tërhiqni në Llogari.</li></ul><p>Kur e tërhiqni, Coach dhe taf-et tuaja ndalojnë së ju përgjigjuri, dhe një taf, ekzekutimet e të cilit mbështeten te pëlqimi juaj, pezullohet. tafs mban një regjistrim për çdo pëlqim që jepni ose tërhiqni, me kohën dhe versionin e tekstit të tij, për 10 vjet nga ndryshimi i fundit, për të treguar se për çfarë ramë dakord; fshirja e llogarisë e fshin më herët. <a href=\"/sq/privacy#ai-in-tafs\">Politika e privatësisë e KIFF</a> ka detajet.</p></section>")
+			var templ_7745c5c3_Var10 string
+			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(doorMailWords("sq"))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 53, Col: 720}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</li><li><strong>Blerjet:</strong> Solo dhe paketat e krediteve shiten nga Apple përmes App Store, ose nga Google përmes faturimit të Google Play. Na tregojnë çfarë u bë, për cilën llogari KIFF (një id e rastësishme), kur, dhe referencat e transaksionit ose të porosisë. Nuk na japin Apple ID-në ose llogarinë, emrin, adresën e emailit ose kartën tuaj Google.</li></ul><p>Aplikacioni nuk ka gjurmues analitike ose reklamash.</p></section><section id=\"ai\"><h2>5. AI në tafs</h2><p>tafs përdor AI-në Claude të Anthropic për Coach dhe taf-et tuaja. E ekzekuton për ne Anthropic ose një nga ofruesit e cloud-it në faqen tonë të nënpërpunuesve. Ajo faqe tregon cili dhe ku. Aplikacioni ju pyet para se diçka t'i dërgohet.</p><ul><li>Çfarë i dërgohet: ajo që i shkruani Coach dhe taf-eve tuaja, skedarët që bashkëngjitni, ajo që aplikacionet tuaja të lidhura i kthejnë një taf-i ndërsa punon dhe ajo që është në ekranin tuaj ndërsa Coach ju ndihmon në aplikacion.</li><li>Nga Chrome: faqja përpara, kur i shkruani Coach në panelin anësor të shtesës, pasi t'i lejoni Coach të lexojë faqe atje. Edhe kur i shkruani atje një taf-i, në një nga sajtet e tij.</li><li>Çfarë nuk dërgohet kurrë: fjalëkalimet dhe çelësat që përdorin aplikacionet tuaja të lidhura, ose gjurma e gishtit tuaj.</li><li>Kompania që e ekzekuton e përdor për t'u përgjigjur dhe e fshin brenda 30 ditëve, përveç rasteve kur shënohet si shkelje e rregullave të saj të përdorimit ose kur ligji kërkon ruajtjen.</li><li>Asgjë nuk dërgohet derisa ta lejoni. Mund ta tërhiqni në Llogari.</li></ul><p>Kur e tërhiqni, Coach dhe taf-et tuaja ndalojnë së ju përgjigjuri, dhe një taf, ekzekutimet e të cilit mbështeten te pëlqimi juaj, pezullohet. tafs mban një regjistrim për çdo pëlqim që jepni ose tërhiqni, me kohën dhe versionin e tekstit të tij, për 10 vjet nga ndryshimi i fundit, për të treguar se për çfarë ramë dakord; fshirja e llogarisë e fshin më herët. <a href=\"/sq/privacy#ai-in-tafs\">Politika e privatësisë e KIFF</a> ka detajet.</p></section>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -144,20 +180,43 @@ func TafsPrivacySQ() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "<section id=\"sharing\"><h2>7. Kush tjetër merr të dhëna</h2><p>Nuk i shesim të dhënat tuaja personale dhe nuk i ndajmë për reklamim.</p><p>Për tafs, përdorim këto kompani: Amazon Web Services (pritja, përfshirë depon e tafs dhe lidhjet e planque), Clerk (hyrja për llogaritë KIFF), Anthropic (modeli AI, që e ekzekuton Anthropic, Amazon Web Services, Google Cloud ose Microsoft Azure), Composio (hyrjet e lidhjeve të menaxhuara dhe thirrjet që planque i kërkon të bëjë), Apple (njoftimet push), Google (njoftimet push në Android dhe faturimi i Google Play) dhe Amazon SES (dera e emailit e një taf-i; përgjigjet e raportuara, që i dërgohen ekipit të KIFF). Lista zyrtare, aktuale, me atë që prek secila dhe ku, është te <a href=\"/subprocessors\">/subprocessors</a> (në anglisht).</p><p>Disa prej tyre janë jashtë Hapësirës Ekonomike Evropiane, kryesisht në Shtetet e Bashkuara. <a href=\"/sq/privacy#transfers\">Politika e privatësisë e KIFF</a> thotë si mbrohen ata transferime.</p><p><strong>Vendi juaj.</strong> Ligjet e disa vendeve kërkojnë më shumë se ç'thotë kjo politikë. Ajo që shtojnë, në anglisht dhe në gjuhën e vendit, është te <a href=\"/privacy/countries\">Vendi juaj</a> (në anglisht).</p></section><section id=\"retention\"><h2>8. Sa e ruajmë</h2><ul><li>Ajo që mjetet tuaja i kthejnë një taf-i: vetëm derisa të mbarojë ekzekutimi. Në një bisedë, ajo që është vetëm lexuar mbahet e enkriptuar për mesazhet e saj të ardhshme, përdoret derisa biseda të jetë e papunuar një orë dhe më së shumti katër orë pas leximit, pastaj fshihet automatikisht, brenda disa ditëve.</li><li>Ekzekutimet dhe bisedat e një taf-i, me përmbledhjen e një bisede: 30 ditë. Shënimet e kujtesës të tij: derisa taf-i të hiqet. Mund ta fshini më herët një bisedë tuajën me Coach: mesazhet e saj dhe skedarët që shtuat fshihen menjëherë, ndërsa regjistrimi që çdo ekzekutim i saj ndodhi, kur dhe sa kushtoi mbetet për ato 30 ditë. Nëse raportoni një përgjigje, KIFF e mban atë përgjigje, arsyen dhe shënimin tuaj për 180 ditë, ose derisa ta fshini atë bisedë ose llogarinë tuaj. KIFF ia dërgon ato edhe me email ekipit që lexon raportimet, ku ai email ruhet si posta e mbështetjes së KIFF.</li><li>Shënimet e shkurtra të Coach për përgjigjen e tij të ardhshme, si pse një lidhje nuk u bë dot në një bisedë, ose që një Card u miratua: derisa ajo përgjigje t'i marrë, më së shumti 7 ditë; pas kësaj, si pjesë e asaj bisede, për aq kohë sa ruhet biseda. Një kopje mbahet 24 orë që një mesazh i ridërguar të marrë të njëjtin shënim. Shënimi i një bisede përdoret vetëm në atë bisedë.</li><li>Skedarët që bashkëngjitni në një bisedë: me mesazhin ku janë bashkëngjitur, 30 ditë, ose më herët nëse biseda hiqet, dhe në çdo rast brenda 38 ditëve. Një skedar që asnjë mesazh nuk e përdor hiqet rreth një orë pasi ta ngarkoni. Fshirja e llogarisë suaj i fshin.</li><li>Skedarët që dorëzojnë taf-et tuaja: 30 ditë nga koha kur i krijoi ekzekutimi, pastaj fshihen automatikisht brenda një dite. Kushdo në llogarinë tuaj mund ta fshijë një më herët me Fshi tani: vetë skedari shkon menjëherë, pa kopje të mbajtur; emri, madhësia dhe taf-i e ekzekutimi që e krijuan mund të mbeten në kopjet e enkriptuara në një çast të caktuar të depos së tafs deri në 35 ditë, të përdorura vetëm për ta rikthyer pas një dështimi. Heqja e një taf-i ose fshirja e llogarisë suaj fshin skedarët e tij. Ndarja e një skedari dërgon vetë skedarin, dhe kopja që ndani qëndron me aplikacionin ku e ndatë. Për të shkarkuar një skedar, bëjmë një lidhje për një anëtar të hyrë të llogarisë suaj që ndalon së punuari pas një minute; nuk bëjmë asnjë lidhje tjetër për të.</li><li>Ajo që një mjet ktheu, në regjistrimin e planque të çdo thirrjeje: 24 orë. Pas kësaj, regjistrimi mban vetëm nëse thirrja u dërgua, kështu që nuk dërgohet kurrë dy herë.</li><li>Për një lidhje të menaxhuar, Composio, që bën thirrjen, mund të ruajë gjithashtu hyrjen e saj dhe përgjigjen e shërbimit në regjistrat e vet deri në një vit, në Shtetet e Bashkuara.</li><li>Tokeni ose çelësi i një lidhjeje në planque, ose hyrja e një lidhjeje të menaxhuar te Composio: derisa ta shkëputni. Nëse një tjetër lidhje e juaja mund ta përdorë të njëjtën llogari te ai furnitor, mbahet, e papërdorur, derisa të shkëputet edhe ajo, pastaj revokohet. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "<section id=\"sharing\"><h2>7. Kush tjetër merr të dhëna</h2><p>Nuk i shesim të dhënat tuaja personale dhe nuk i ndajmë për reklamim.</p><p>Për tafs, përdorim këto kompani: Amazon Web Services (pritja, përfshirë depon e tafs dhe lidhjet e planque), Clerk (hyrja për llogaritë KIFF), Anthropic (modeli AI, që e ekzekuton Anthropic, Amazon Web Services, Google Cloud ose Microsoft Azure), Composio (hyrjet e lidhjeve të menaxhuara dhe thirrjet që planque i kërkon të bëjë), Apple (njoftimet push), Google (njoftimet push në Android dhe faturimi i Google Play) dhe Amazon SES (dera e emailit e një taf-i; përgjigjet e raportuara, që i dërgohen ekipit të KIFF). Lista zyrtare, aktuale, me atë që prek secila dhe ku, është te <a href=\"/subprocessors\">/subprocessors</a> (në anglisht).</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var9 string
-			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("sq"))
-			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 85, Col: 319}
+			if VoiceForCustomers {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "<p>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var11 string
+				templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("sq").Sharing)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 76, Col: 34}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "</p>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<p>Disa prej tyre janë jashtë Hapësirës Ekonomike Evropiane, kryesisht në Shtetet e Bashkuara. <a href=\"/sq/privacy#transfers\">Politika e privatësisë e KIFF</a> thotë si mbrohen ata transferime.</p><p><strong>Vendi juaj.</strong> Ligjet e disa vendeve kërkojnë më shumë se ç'thotë kjo politikë. Ajo që shtojnë, në anglisht dhe në gjuhën e vendit, është te <a href=\"/privacy/countries\">Vendi juaj</a> (në anglisht).</p></section><section id=\"retention\"><h2>8. Sa e ruajmë</h2><ul><li>Ajo që mjetet tuaja i kthejnë një taf-i: vetëm derisa të mbarojë ekzekutimi. Në një bisedë, ajo që është vetëm lexuar mbahet e enkriptuar për mesazhet e saj të ardhshme, përdoret derisa biseda të jetë e papunuar një orë dhe më së shumti katër orë pas leximit, pastaj fshihet automatikisht, brenda disa ditëve.</li><li>Ekzekutimet dhe bisedat e një taf-i, me përmbledhjen e një bisede: 30 ditë. Shënimet e kujtesës të tij: derisa taf-i të hiqet. Mund ta fshini më herët një bisedë tuajën me Coach: mesazhet e saj dhe skedarët që shtuat fshihen menjëherë, ndërsa regjistrimi që çdo ekzekutim i saj ndodhi, kur dhe sa kushtoi mbetet për ato 30 ditë. Nëse raportoni një përgjigje, KIFF e mban atë përgjigje, arsyen dhe shënimin tuaj për 180 ditë, ose derisa ta fshini atë bisedë ose llogarinë tuaj. KIFF ia dërgon ato edhe me email ekipit që lexon raportimet, ku ai email ruhet si posta e mbështetjes së KIFF.</li><li>Shënimet e shkurtra të Coach për përgjigjen e tij të ardhshme, si pse një lidhje nuk u bë dot në një bisedë, ose që një Card u miratua: derisa ajo përgjigje t'i marrë, më së shumti 7 ditë; pas kësaj, si pjesë e asaj bisede, për aq kohë sa ruhet biseda. Një kopje mbahet 24 orë që një mesazh i ridërguar të marrë të njëjtin shënim. Shënimi i një bisede përdoret vetëm në atë bisedë.</li><li>Skedarët që bashkëngjitni në një bisedë: me mesazhin ku janë bashkëngjitur, 30 ditë, ose më herët nëse biseda hiqet, dhe në çdo rast brenda 38 ditëve. Një skedar që asnjë mesazh nuk e përdor hiqet rreth një orë pasi ta ngarkoni. Fshirja e llogarisë suaj i fshin.</li><li>Skedarët që dorëzojnë taf-et tuaja: 30 ditë nga koha kur i krijoi ekzekutimi, pastaj fshihen automatikisht brenda një dite. Kushdo në llogarinë tuaj mund ta fshijë një më herët me Fshi tani: vetë skedari shkon menjëherë, pa kopje të mbajtur; emri, madhësia dhe taf-i e ekzekutimi që e krijuan mund të mbeten në kopjet e enkriptuara në një çast të caktuar të depos së tafs deri në 35 ditë, të përdorura vetëm për ta rikthyer pas një dështimi. Heqja e një taf-i ose fshirja e llogarisë suaj fshin skedarët e tij. Ndarja e një skedari dërgon vetë skedarin, dhe kopja që ndani qëndron me aplikacionin ku e ndatë. Për të shkarkuar një skedar, bëjmë një lidhje për një anëtar të hyrë të llogarisë suaj që ndalon së punuari pas një minute; nuk bëjmë asnjë lidhje tjetër për të.</li><li>Ajo që një mjet ktheu, në regjistrimin e planque të çdo thirrjeje: 24 orë. Pas kësaj, regjistrimi mban vetëm nëse thirrja u dërgua, kështu që nuk dërgohet kurrë dy herë.</li><li>Për një lidhje të menaxhuar, Composio, që bën thirrjen, mund të ruajë gjithashtu hyrjen e saj dhe përgjigjen e shërbimit në regjistrat e vet deri në një vit, në Shtetet e Bashkuara.</li><li>Tokeni ose çelësi i një lidhjeje në planque, ose hyrja e një lidhjeje të menaxhuar te Composio: derisa ta shkëputni. Nëse një tjetër lidhje e juaja mund ta përdorë të njëjtën llogari te ai furnitor, mbahet, e papërdorur, derisa të shkëputet edhe ajo, pastaj revokohet. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, " Regjistrimi i miratimeve të saj: derisa llogaria të mbarojë.</li><li>Push token-i i një pajisjeje: derisa të dilni nga aplikacioni, ta hiqni pajisjen, ose Apple apo Google të raportojë që tokeni nuk ekziston më. Çelësi publik, emri, platforma dhe datat e një pajisjeje: sa kohë e përdorni; pasi e dilni, shënohet si e hequr dhe mbahet deri në fshirjen e llogarisë, që KIFF të mund të refuzojë një përgjigje të vonuar prej saj dhe të tregojë cila pajisje nënshkroi një më të hershme. Çelësi publik, id dhe emri i një passkey-t: si të pajisjes së tij. Sesioni i një kompjuteri: deri në 90 ditë, ose derisa të dilni.</li><li>Llogaria juaj: derisa të fshihet. Regjistrat e shërbimit: 30 ditë. Depot e tafs dhe planque mbajnë kopje të enkriptuara në një çast të caktuar për 35 ditë, të përdorura vetëm për rikthimin e një depoje pas një dështimi.</li></ul><p>Gjithçka tjetër është te <a href=\"/sq/privacy#retention\">seksioni i Ruajtjes i KIFF</a>.</p></section><section id=\"lawful-bases\"><h2>9. Bazat ligjore</h2><p>Ekzekutimi i një kontrate, për të drejtuar llogarinë tuaj dhe taf-et tuaja. Interesat legjitime, për siguri, parandalim të mashtrimit dhe zbulim të abuzimit. Pëlqimi, për AI në tafs (<a href=\"#ai\">seksioni 5</a>). Detyrimi ligjor, për regjistrat tatimorë. <a href=\"/sq/privacy#lawful-bases\">Politika e privatësisë e KIFF</a> ka detajet.</p></section><section id=\"rights\"><h2>10. Të drejtat tuaja</h2><p>Sipas GDPR-së mund të kërkoni qasje në të dhënat tuaja, korrigjimin, fshirjen, kufizimin ose një kopje të bartshme, të kundërshtoni përpunimin e bazuar në interesa legjitime dhe të tërhiqni pëlqimin. Dërgoni email te <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; përgjigjemi pa vonesë të panevojshme dhe jo më vonë se brenda një muaji; për një kërkesë të ndërlikuar mund të na duhen edhe dy muaj, dhe jua themi brenda muajit të parë. Në aplikacion, Llogari → Eksporto bisedat e mia shkarkon bisedat dhe shënimet tuaja.</p><p>Për të fshirë llogarinë tuaj tafs, hapni aplikacionin, shkoni te Llogari dhe prekni <em>Fshi llogarinë</em>, pastaj konfirmoni. Nuk mund të zhbëhet. <a href=\"/sq/privacy#delete-account\">Politika e privatësisë e KIFF</a> thotë çfarë fshihet dhe kur, dhe si të kërkoni me email.</p><p>Mund të ankoheni te <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Inspektorati Estonez i Mbrojtjes së të Dhënave (Andmekaitse Inspektsioon)</a>, ose te autoriteti mbikëqyrës ku jetoni.</p><p><strong>Vendi juaj.</strong> Ligjet e disa vendeve kërkojnë më shumë se ç'thotë kjo politikë. Ajo që shtojnë, në anglisht dhe në gjuhën e vendit, është te <a href=\"/privacy/countries\">Vendi juaj</a> (në anglisht).</p></section><section id=\"more\"><h2>11. Siguria, fëmijët dhe ndryshimet</h2><p>Masat tona të sigurisë janë te <a href=\"/security\">/security</a> (në anglisht). tafs nuk u drejtohet fëmijëve, dhe nuk mbledhim me dijeni të dhëna personale nga fëmijë nën 16 vjeç. E ndryshojmë këtë politikë ashtu siç thotë <a href=\"/sq/privacy#changes\">Politika e privatësisë e KIFF</a> për të vetën.</p></section><section id=\"contact\"><h2>12. Kontakti</h2><p>Pyetje dhe kërkesa për privatësinë: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Njoftime formale ligjore: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Kushtet e vetë aplikacionit janë te <a href=\"/sq/tafs/terms\">/tafs/terms</a>.</p></section></article>")
+			var templ_7745c5c3_Var12 string
+			templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("sq"))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 91, Col: 319}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, " Regjistrimi i miratimeve të saj: derisa llogaria të mbarojë.</li><li>Push token-i i një pajisjeje: derisa të dilni nga aplikacioni, ta hiqni pajisjen, ose Apple apo Google të raportojë që tokeni nuk ekziston më. Çelësi publik, emri, platforma dhe datat e një pajisjeje: sa kohë e përdorni; pasi e dilni, shënohet si e hequr dhe mbahet deri në fshirjen e llogarisë, që KIFF të mund të refuzojë një përgjigje të vonuar prej saj dhe të tregojë cila pajisje nënshkroi një më të hershme. Çelësi publik, id dhe emri i një passkey-t: si të pajisjes së tij. Sesioni i një kompjuteri: deri në 90 ditë, ose derisa të dilni.</li><li>Llogaria juaj: derisa të fshihet. Regjistrat e shërbimit: 30 ditë. Depot e tafs dhe planque mbajnë kopje të enkriptuara në një çast të caktuar për 35 ditë, të përdorura vetëm për rikthimin e një depoje pas një dështimi.</li></ul><p>Gjithçka tjetër është te <a href=\"/sq/privacy#retention\">seksioni i Ruajtjes i KIFF</a>.</p></section><section id=\"lawful-bases\"><h2>9. Bazat ligjore</h2><p>Ekzekutimi i një kontrate, për të drejtuar llogarinë tuaj dhe taf-et tuaja. Interesat legjitime, për siguri, parandalim të mashtrimit dhe zbulim të abuzimit. Pëlqimi, për AI në tafs (<a href=\"#ai\">seksioni 5</a>). Detyrimi ligjor, për regjistrat tatimorë. <a href=\"/sq/privacy#lawful-bases\">Politika e privatësisë e KIFF</a> ka detajet.</p></section><section id=\"rights\"><h2>10. Të drejtat tuaja</h2><p>Sipas GDPR-së mund të kërkoni qasje në të dhënat tuaja, korrigjimin, fshirjen, kufizimin ose një kopje të bartshme, të kundërshtoni përpunimin e bazuar në interesa legjitime dhe të tërhiqni pëlqimin. Dërgoni email te <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; përgjigjemi pa vonesë të panevojshme dhe jo më vonë se brenda një muaji; për një kërkesë të ndërlikuar mund të na duhen edhe dy muaj, dhe jua themi brenda muajit të parë. Në aplikacion, Llogari → Eksporto bisedat e mia shkarkon bisedat dhe shënimet tuaja.</p><p>Për të fshirë llogarinë tuaj tafs, hapni aplikacionin, shkoni te Llogari dhe prekni <em>Fshi llogarinë</em>, pastaj konfirmoni. Nuk mund të zhbëhet. <a href=\"/sq/privacy#delete-account\">Politika e privatësisë e KIFF</a> thotë çfarë fshihet dhe kur, dhe si të kërkoni me email.</p><p>Mund të ankoheni te <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Inspektorati Estonez i Mbrojtjes së të Dhënave (Andmekaitse Inspektsioon)</a>, ose te autoriteti mbikëqyrës ku jetoni.</p><p><strong>Vendi juaj.</strong> Ligjet e disa vendeve kërkojnë më shumë se ç'thotë kjo politikë. Ajo që shtojnë, në anglisht dhe në gjuhën e vendit, është te <a href=\"/privacy/countries\">Vendi juaj</a> (në anglisht).</p></section><section id=\"more\"><h2>11. Siguria, fëmijët dhe ndryshimet</h2><p>Masat tona të sigurisë janë te <a href=\"/security\">/security</a> (në anglisht). tafs nuk u drejtohet fëmijëve, dhe nuk mbledhim me dijeni të dhëna personale nga fëmijë nën 16 vjeç. E ndryshojmë këtë politikë ashtu siç thotë <a href=\"/sq/privacy#changes\">Politika e privatësisë e KIFF</a> për të vetën.</p></section><section id=\"contact\"><h2>12. Kontakti</h2><p>Pyetje dhe kërkesa për privatësinë: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Njoftime formale ligjore: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Kushtet e vetë aplikacionit janë te <a href=\"/sq/tafs/terms\">/tafs/terms</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -190,347 +249,347 @@ func tafsPrivacyGoogleSQ() templ.Component {
 			}()
 		}
 		ctx = templ.InitializeContext(ctx)
-		templ_7745c5c3_Var10 := templ.GetChildren(ctx)
-		if templ_7745c5c3_Var10 == nil {
-			templ_7745c5c3_Var10 = templ.NopComponent
+		templ_7745c5c3_Var13 := templ.GetChildren(ctx)
+		if templ_7745c5c3_Var13 == nil {
+			templ_7745c5c3_Var13 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<section id=\"google\"><h2>6. Të dhënat e përdoruesit nga Google</h2>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "<section id=\"google\"><h2>6. Të dhënat e përdoruesit nga Google</h2>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("sq")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "<p>Kur e kërkoni, tafs lidh një taf me llogarinë tuaj Google, për shembull me Google Sheets ose Google Calendar që përdor puna e tij, te Lidh aplikacionet në aplikacion. Ky seksion thotë çfarë bën tafs me të dhënat që merr nga Google.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "<p>Kur e kërkoni, tafs lidh një taf me llogarinë tuaj Google, për shembull me Google Sheets ose Google Calendar që përdor puna e tij, te Lidh aplikacionet në aplikacion. Ky seksion thotë çfarë bën tafs me të dhënat që merr nga Google.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "<p>Kur e kërkoni, tafs lidh një taf me llogarinë tuaj Google, për shembull me Gmail-in tuaj, ose me Google Calendar ose Google Sheets që përdor puna e tij, te Lidh aplikacionet në aplikacion. Ky seksion thotë çfarë bën tafs me të dhënat që merr nga Google.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<p>Kur e kërkoni, tafs lidh një taf me llogarinë tuaj Google, për shembull me Gmail-in tuaj, ose me Google Calendar ose Google Sheets që përdor puna e tij, te Lidh aplikacionet në aplikacion. Ky seksion thotë çfarë bën tafs me të dhënat që merr nga Google.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "<ul>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "<ul>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("sq")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Çfarë lexon dhe shkruan:</strong> atë që i duhet punës së taf-it: fletët e llogaritjes që i mban të përditësuara, ose ngjarjet në kalendarët që kujdeset. I ndryshon vetëm ku e lejon Card-i i taf-it, dhe çdo gjë mbi kufijtë e Card-it pret miratimin tuaj ose refuzohet, siç e cakton Card-i.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "<li><strong>Çfarë lexon dhe shkruan:</strong> atë që i duhet punës së taf-it: fletët e llogaritjes që i mban të përditësuara, ose ngjarjet në kalendarët që kujdeset. I ndryshon vetëm ku e lejon Card-i i taf-it, dhe çdo gjë mbi kufijtë e Card-it pret miratimin tuaj ose refuzohet, siç e cakton Card-i.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<li><strong>Çfarë lexon dhe shkruan:</strong> atë që i duhet punës së taf-it. Në Gmail-in tuaj, lexon mesazhet dhe fijet tuaja për të gjetur ato që kanë nevojë për përgjigje, dhe shkruan drafte; dërgon postë vetëm ku e lejon Card-i i taf-it. Në Google Calendar dhe Google Sheets, lexon ngjarjet në kalendarët që kujdeset, ose fletët e llogaritjes që i mban të përditësuara, dhe i ndryshon vetëm ku e lejon Card-i i taf-it. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<li><strong>Çfarë lexon dhe shkruan:</strong> atë që i duhet punës së taf-it. Në Gmail-in tuaj, lexon mesazhet dhe fijet tuaja për të gjetur ato që kanë nevojë për përgjigje, dhe shkruan drafte; dërgon postë vetëm ku e lejon Card-i i taf-it. Në Google Calendar dhe Google Sheets, lexon ngjarjet në kalendarët që kujdeset, ose fletët e llogaritjes që i mban të përditësuara, dhe i ndryshon vetëm ku e lejon Card-i i taf-it. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if googleListed("Google Tasks") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "Në Google Tasks, lexon listat e detyrave që kujdeset dhe shton, përfundon, zhvendos ose fshin detyra vetëm ku e lejon Card-i i taf-it. ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "Në Google Tasks, lexon listat e detyrave që kujdeset dhe shton, përfundon, zhvendos ose fshin detyra vetëm ku e lejon Card-i i taf-it. ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Çdo gjë mbi kufijtë e Card-it pret miratimin tuaj ose refuzohet, siç e cakton Card-i.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "Çdo gjë mbi kufijtë e Card-it pret miratimin tuaj ose refuzohet, siç e cakton Card-i.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "<li><strong>Pse:</strong> vetëm për të bërë punën që keni ngritur për atë taf, dhe për t'ju treguar me cilën llogari Google është lidhur: adresën e saj të emailit, të mbajtur me lidhjen derisa ta shkëputni.</li>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "<li><strong>Pse:</strong> vetëm për të bërë punën që keni ngritur për atë taf, dhe për t'ju treguar me cilën llogari Google është lidhur: adresën e saj të emailit, të mbajtur me lidhjen derisa ta shkëputni.</li>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) > 0 || len(googleInHouse("sq")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<li><strong>Si lidhet çdo aplikacion Google:</strong><ul>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "<li><strong>Si lidhet çdo aplikacion Google:</strong><ul>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if len(googleManaged()) > 0 {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "<li>Përmes partnerit tonë të hyrjes, të listuar te <a href=\"/subprocessors\">/subprocessors</a> (në anglisht): ")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var11 string
-				templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 141, Col: 148}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, ".</li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			if len(googleInHouse("sq")) > 0 {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<li>Përmes hyrjes së vet Google të tafs, pa asnjë kompani tjetër në mes: ")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var12 string
-				templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 144, Col: 117}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, ".</li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			for _, a := range googlePending("sq") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "<li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var13 string
-				templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 148, Col: 16}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "<li>Përmes partnerit tonë të hyrjes, të listuar te <a href=\"/subprocessors\">/subprocessors</a> (në anglisht): ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var14 string
-				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("sq"))
+				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 148, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 147, Col: 148}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var15 string
-				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("sq").Line)
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, ".</li>")
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 148, Col: 75}
+					return templ_7745c5c3_Err
+				}
+			}
+			if len(googleInHouse("sq")) > 0 {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "<li>Përmes hyrjes së vet Google të tafs, pa asnjë kompani tjetër në mes: ")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var15 string
+				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 150, Col: 117}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, " ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, ".</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			for _, a := range googlePending("sq") {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "<li>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var16 string
-				templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("sq").AsksFor)
+				templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 149, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 154, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "<ul>")
+				var templ_7745c5c3_Var17 string
+				templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("sq"))
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 154, Col: 42}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				for _, s := range a.Scopes {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "<li><code>")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					var templ_7745c5c3_Var17 string
-					templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 152, Col: 26}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "</code>: ")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					var templ_7745c5c3_Var18 string
-					templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 152, Col: 45}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "</li>")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
+				var templ_7745c5c3_Var18 string
+				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("sq").Line)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 154, Col: 75}
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "</ul></li>")
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "</ul>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if googleBoth() {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "Një aplikacion i emërtuar në të dyja lidhet në një mënyrë ose tjetrën, sipas llogarisë suaj. Faqja e vet e hyrjes e Google tregon cilën po lejoni.")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		}
-		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, "<li><strong>Çfarë lejoni:</strong> hyni në faqen e vet të Google dhe zgjidhni çfarë të lejoni.<ul><li><strong>Përmes partnerit tonë të hyrjes:</strong> tafs kërkon vetëm qasjen që u duhet mjeteve të taf-it. Nëse ajo qasje më e ngushtë nuk është e mundur, kërkon qasjen e zakonshme të aplikacionit, dhe e thotë para se të hyni. Nëse qasja e zakonshme do të përfshinte të dhëna personale që taf-i nuk i përdor, tafs nuk lidhet.</li><li><strong>Përmes hyrjes së vet Google të tafs:</strong> hyrja kërkon të gjithë qasjen e listuar më poshtë për atë aplikacion njëherësh, edhe kur taf-i vetëm lexon.</li></ul></li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		} else if len(googleInHouse("sq")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "<li><strong>Çfarë lejoni:</strong> hyni në faqen e vet të Google dhe zgjidhni çfarë të lejoni. Hyrja kërkon të gjithë qasjen e listuar më poshtë për atë aplikacion njëherësh, edhe kur taf-i vetëm lexon.</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, "<li><strong>Çfarë lejoni:</strong> hyni në faqen e vet të Google dhe zgjidhni çfarë të lejoni. tafs kërkon vetëm qasjen që u duhet mjeteve të taf-it. Nëse ajo qasje më e ngushtë nuk është e mundur, kërkon qasjen e zakonshme të aplikacionit, dhe e thotë para se të hyni. Nëse qasja e zakonshme do të përfshinte të dhëna personale që taf-i nuk i përdor, tafs nuk lidhet.</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "<li><strong>Si e përdor një taf:</strong> një taf përdor vetëm mjetet e miratuara në Card-in e tij. Çdo thirrje kontrollohet kundrejt një lejeje për atë mjet të saktë dhe ata argumente para se të dërgohet diçka, dhe një thirrje jashtë qasjes që dhatë refuzohet. Cilat veprime kërkojnë miratimin tuaj çdo herë caktohet në Card.</li>")
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		if len(googleInHouse("sq")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, "<li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if googleBoth() {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "<strong>Qasja që kërkon hyrja e vet Google e tafs:</strong>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			} else {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "<strong>Qasja që kërkon tafs:</strong>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "<ul>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			for _, a := range googleInHouse("sq") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "<li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, " ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var19 string
-				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
+				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("sq").AsksFor)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 187, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 155, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "<ul>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<ul>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				for _, s := range a.Scopes {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, "<li><code>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, "<li><code>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var20 string
 					templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 190, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 158, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "</code>: ")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "</code>: ")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var21 string
 					templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 190, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 158, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, "</li>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, "</li>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "</ul></li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "</ul></li>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "</ul>Sado që lejon një hyrje, taf-i përdor vetëm mjetet në Card-in e tij.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, "</ul>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if googleBoth() {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "Një aplikacion i emërtuar në të dyja lidhet në një mënyrë ose tjetrën, sipas llogarisë suaj. Faqja e vet e hyrjes e Google tregon cilën po lejoni.")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
 		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "<li><strong>Kush e mban hyrjen tuaj:</strong><ul><li><strong>Përmes partnerit tonë të hyrjes:</strong> hyrja juaj Google mbahet nga partneri ynë i hyrjes, i listuar te <a href=\"/subprocessors\">/subprocessors</a> (në anglisht), dhe nuk i jepet kurrë një taf-i ose planque. As taf-i as tafs nuk e shohin fjalëkalimin tuaj ose tokenat tuaj Google. Një tjetër taf i juaji që ka nevojë për të njëjtën qasje e ripërdor hyrjen, dhe çdo taf përdor vetëm mjetet që i keni miratuar.</li><li><strong>Përmes hyrjes së vet Google të tafs:</strong> planque, shërbimi i vet i lidhjes i tafs, e mban tokenin tuaj Google për kompaninë tuaj, të enkriptuar me AWS KMS në Bashkimin Evropian (Irlandë), dhe e përdor vetëm për të bërë një thirrje që e lejon Card-i i taf-it. Nuk i jepet kurrë një taf-i, dhe as taf-i as modeli AI nuk e shohin fjalëkalimin tuaj ose tokenat tuaj Google. Një tjetër taf i juaji që ka nevojë për të njëjtën qasje e ripërdor hyrjen, dhe çdo taf përdor vetëm mjetet që i keni miratuar.</li></ul></li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "<li><strong>Çfarë lejoni:</strong> hyni në faqen e vet të Google dhe zgjidhni çfarë të lejoni.<ul><li><strong>Përmes partnerit tonë të hyrjes:</strong> tafs kërkon vetëm qasjen që u duhet mjeteve të taf-it. Nëse ajo qasje më e ngushtë nuk është e mundur, kërkon qasjen e zakonshme të aplikacionit, dhe e thotë para se të hyni. Nëse qasja e zakonshme do të përfshinte të dhëna personale që taf-i nuk i përdor, tafs nuk lidhet.</li><li><strong>Përmes hyrjes së vet Google të tafs:</strong> hyrja kërkon të gjithë qasjen e listuar më poshtë për atë aplikacion njëherësh, edhe kur taf-i vetëm lexon.</li></ul></li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else if len(googleInHouse("sq")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "<li><strong>Kush e mban hyrjen tuaj:</strong> planque, shërbimi i vet i lidhjes i tafs, e mban tokenin tuaj Google për kompaninë tuaj, të enkriptuar me AWS KMS në Bashkimin Evropian (Irlandë), dhe e përdor vetëm për të bërë një thirrje që e lejon Card-i i taf-it. Nuk i jepet kurrë një taf-i, dhe as taf-i as modeli AI nuk e shohin fjalëkalimin tuaj ose tokenat tuaj Google. Një tjetër taf i juaji që ka nevojë për të njëjtën qasje e ripërdor hyrjen, dhe çdo taf përdor vetëm mjetet që i keni miratuar.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "<li><strong>Çfarë lejoni:</strong> hyni në faqen e vet të Google dhe zgjidhni çfarë të lejoni. Hyrja kërkon të gjithë qasjen e listuar më poshtë për atë aplikacion njëherësh, edhe kur taf-i vetëm lexon.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "<li><strong>Kush e mban hyrjen tuaj:</strong> hyrja juaj Google mbahet nga partneri ynë i hyrjes, i listuar te <a href=\"/subprocessors\">/subprocessors</a> (në anglisht), dhe nuk i jepet kurrë një taf-i ose planque. As taf-i as tafs nuk e shohin fjalëkalimin tuaj ose tokenat tuaj Google. Një tjetër taf i juaji që ka nevojë për të njëjtën qasje e ripërdor hyrjen, dhe çdo taf përdor vetëm mjetet që i keni miratuar.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "<li><strong>Çfarë lejoni:</strong> hyni në faqen e vet të Google dhe zgjidhni çfarë të lejoni. tafs kërkon vetëm qasjen që u duhet mjeteve të taf-it. Nëse ajo qasje më e ngushtë nuk është e mundur, kërkon qasjen e zakonshme të aplikacionit, dhe e thotë para se të hyni. Nëse qasja e zakonshme do të përfshinte të dhëna personale që taf-i nuk i përdor, tafs nuk lidhet.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, "<li><strong>Si e përdor një taf:</strong> një taf përdor vetëm mjetet e miratuara në Card-in e tij. Çdo thirrje kontrollohet kundrejt një lejeje për atë mjet të saktë dhe ata argumente para se të dërgohet diçka, dhe një thirrje jashtë qasjes që dhatë refuzohet. Cilat veprime kërkojnë miratimin tuaj çdo herë caktohet në Card.</li>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		if len(googleInHouse("sq")) > 0 {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "<li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if googleBoth() {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, "<strong>Qasja që kërkon hyrja e vet Google e tafs:</strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			} else {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "<strong>Qasja që kërkon tafs:</strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "<ul>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			for _, a := range googleInHouse("sq") {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var22 string
+				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 193, Col: 16}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "<ul>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				for _, s := range a.Scopes {
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "<li><code>")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					var templ_7745c5c3_Var23 string
+					templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
+					if templ_7745c5c3_Err != nil {
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 196, Col: 26}
+					}
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "</code>: ")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					var templ_7745c5c3_Var24 string
+					templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
+					if templ_7745c5c3_Err != nil {
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 196, Col: 45}
+					}
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "</li>")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "</ul></li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, "</ul>Sado që lejon një hyrje, taf-i përdor vetëm mjetet në Card-in e tij.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
 		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "<li><strong>Kush tjetër e merr:</strong> ajo që një taf lexon nga Google shkon te modeli AI që ekzekuton taf-in, vetëm pasi ta lejoni (shihni <a href=\"#ai\">AI në tafs</a>), që e ruan deri në 30 ditë sipas kushteve të ofruesit të tij.<ul><li><strong>Përmes partnerit tonë të hyrjes:</strong> kalon edhe përmes partnerit tonë të hyrjes, që bën çdo thirrje.</li><li><strong>Përmes hyrjes së vet Google të tafs:</strong> planque thërret vetë Google, pra asnjë kompani tjetër nuk bën thirrjen ose nuk mban hyrjen tuaj.</li></ul>Të dyja janë të listuara te <a href=\"/subprocessors\">/subprocessors</a> (në anglisht).</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "<li><strong>Kush e mban hyrjen tuaj:</strong><ul><li><strong>Përmes partnerit tonë të hyrjes:</strong> hyrja juaj Google mbahet nga partneri ynë i hyrjes, i listuar te <a href=\"/subprocessors\">/subprocessors</a> (në anglisht), dhe nuk i jepet kurrë një taf-i ose planque. As taf-i as tafs nuk e shohin fjalëkalimin tuaj ose tokenat tuaj Google. Një tjetër taf i juaji që ka nevojë për të njëjtën qasje e ripërdor hyrjen, dhe çdo taf përdor vetëm mjetet që i keni miratuar.</li><li><strong>Përmes hyrjes së vet Google të tafs:</strong> planque, shërbimi i vet i lidhjes i tafs, e mban tokenin tuaj Google për kompaninë tuaj, të enkriptuar me AWS KMS në Bashkimin Evropian (Irlandë), dhe e përdor vetëm për të bërë një thirrje që e lejon Card-i i taf-it. Nuk i jepet kurrë një taf-i, dhe as taf-i as modeli AI nuk e shohin fjalëkalimin tuaj ose tokenat tuaj Google. Një tjetër taf i juaji që ka nevojë për të njëjtën qasje e ripërdor hyrjen, dhe çdo taf përdor vetëm mjetet që i keni miratuar.</li></ul></li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else if len(googleInHouse("sq")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "<li><strong>Kush tjetër e merr:</strong> ajo që një taf lexon nga Google shkon te modeli AI që ekzekuton taf-in, vetëm pasi ta lejoni (shihni <a href=\"#ai\">AI në tafs</a>), që e ruan deri në 30 ditë sipas kushteve të ofruesit të tij. planque thërret vetë Google, pra asnjë kompani tjetër nuk bën thirrjen ose nuk mban hyrjen tuaj. Ofruesi i modelit AI është i listuar te <a href=\"/subprocessors\">/subprocessors</a> (në anglisht).</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 59, "<li><strong>Kush e mban hyrjen tuaj:</strong> planque, shërbimi i vet i lidhjes i tafs, e mban tokenin tuaj Google për kompaninë tuaj, të enkriptuar me AWS KMS në Bashkimin Evropian (Irlandë), dhe e përdor vetëm për të bërë një thirrje që e lejon Card-i i taf-it. Nuk i jepet kurrë një taf-i, dhe as taf-i as modeli AI nuk e shohin fjalëkalimin tuaj ose tokenat tuaj Google. Një tjetër taf i juaji që ka nevojë për të njëjtën qasje e ripërdor hyrjen, dhe çdo taf përdor vetëm mjetet që i keni miratuar.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "<li><strong>Kush tjetër e merr:</strong> ajo që një taf lexon nga Google shkon te modeli AI që ekzekuton taf-in, vetëm pasi ta lejoni (shihni <a href=\"#ai\">AI në tafs</a>), që e ruan deri në 30 ditë sipas kushteve të ofruesit të tij. Kalon edhe përmes partnerit tonë të hyrjes, që bën çdo thirrje. Të dyja janë të listuara te <a href=\"/subprocessors\">/subprocessors</a> (në anglisht).</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "<li><strong>Kush e mban hyrjen tuaj:</strong> hyrja juaj Google mbahet nga partneri ynë i hyrjes, i listuar te <a href=\"/subprocessors\">/subprocessors</a> (në anglisht), dhe nuk i jepet kurrë një taf-i ose planque. As taf-i as tafs nuk e shohin fjalëkalimin tuaj ose tokenat tuaj Google. Një tjetër taf i juaji që ka nevojë për të njëjtën qasje e ripërdor hyrjen, dhe çdo taf përdor vetëm mjetet që i keni miratuar.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, "<li><strong>Trajnimi i AI:</strong> të dhënat e përdoruesit nga Google nuk përdoren për të trajnuar modele AI.</li><li><strong>Imazhet:</strong> tafs nuk krijon ose redakton imazhe ose video: AI-ja e tij shkruan tekst. Nuk i përdor kurrë API-të e Google ose të dhënat e përdoruesit nga Google për të krijuar, redaktuar ose ndarë imazhe intime të dikujt pa pëlqimin e tij (NCII), ose çdo imazh tjetër të një personi.</li>")
+		if googleBoth() {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "<li><strong>Kush tjetër e merr:</strong> ajo që një taf lexon nga Google shkon te modeli AI që ekzekuton taf-in, vetëm pasi ta lejoni (shihni <a href=\"#ai\">AI në tafs</a>), që e ruan deri në 30 ditë sipas kushteve të ofruesit të tij.<ul><li><strong>Përmes partnerit tonë të hyrjes:</strong> kalon edhe përmes partnerit tonë të hyrjes, që bën çdo thirrje.</li><li><strong>Përmes hyrjes së vet Google të tafs:</strong> planque thërret vetë Google, pra asnjë kompani tjetër nuk bën thirrjen ose nuk mban hyrjen tuaj.</li></ul>Të dyja janë të listuara te <a href=\"/subprocessors\">/subprocessors</a> (në anglisht).</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		} else if len(googleInHouse("sq")) > 0 {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 62, "<li><strong>Kush tjetër e merr:</strong> ajo që një taf lexon nga Google shkon te modeli AI që ekzekuton taf-in, vetëm pasi ta lejoni (shihni <a href=\"#ai\">AI në tafs</a>), që e ruan deri në 30 ditë sipas kushteve të ofruesit të tij. planque thërret vetë Google, pra asnjë kompani tjetër nuk bën thirrjen ose nuk mban hyrjen tuaj. Ofruesi i modelit AI është i listuar te <a href=\"/subprocessors\">/subprocessors</a> (në anglisht).</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		} else {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "<li><strong>Kush tjetër e merr:</strong> ajo që një taf lexon nga Google shkon te modeli AI që ekzekuton taf-in, vetëm pasi ta lejoni (shihni <a href=\"#ai\">AI në tafs</a>), që e ruan deri në 30 ditë sipas kushteve të ofruesit të tij. Kalon edhe përmes partnerit tonë të hyrjes, që bën çdo thirrje. Të dyja janë të listuara te <a href=\"/subprocessors\">/subprocessors</a> (në anglisht).</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 64, "<li><strong>Trajnimi i AI:</strong> të dhënat e përdoruesit nga Google nuk përdoren për të trajnuar modele AI.</li><li><strong>Imazhet:</strong> tafs nuk krijon ose redakton imazhe ose video: AI-ja e tij shkruan tekst. Nuk i përdor kurrë API-të e Google ose të dhënat e përdoruesit nga Google për të krijuar, redaktuar ose ndarë imazhe intime të dikujt pa pëlqimin e tij (NCII), ose çdo imazh tjetër të një personi.</li>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("sq")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "<li><strong>Sa gjatë, dhe ku:</strong> fletët tuaja të llogaritjes dhe ngjarjet qëndrojnë në llogarinë tuaj Google. Në depon e vet të tafs, ajo që kthen një mjet mbahet vetëm derisa të mbarojë ekzekutimi i taf-it. planque, që e kalon çdo thirrje më tej, mban atë që kthen Google për 24 orë, kështu që një thirrje e përsëritur merr të njëjtën përgjigje dhe nuk dërgohet kurrë dy herë; pas kësaj mban vetëm nëse thirrja u dërgua. Në një bisedë, ajo që u lexua vetëm mbahet e enkriptuar, përdoret derisa biseda të jetë e papunuar një orë dhe më së shumti katër orë pas leximit, pastaj fshihet automatikisht, brenda disa ditëve. Regjistrimi i një ekzekutimi dhe biseda e tij mbahen 30 ditë, dhe shënimet e një taf-i derisa ta hiqni taf-in (shihni <a href=\"#retention\">Sa e ruajmë</a>).</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "<li><strong>Sa gjatë, dhe ku:</strong> fletët tuaja të llogaritjes dhe ngjarjet qëndrojnë në llogarinë tuaj Google. Në depon e vet të tafs, ajo që kthen një mjet mbahet vetëm derisa të mbarojë ekzekutimi i taf-it. planque, që e kalon çdo thirrje më tej, mban atë që kthen Google për 24 orë, kështu që një thirrje e përsëritur merr të njëjtën përgjigje dhe nuk dërgohet kurrë dy herë; pas kësaj mban vetëm nëse thirrja u dërgua. Në një bisedë, ajo që u lexua vetëm mbahet e enkriptuar, përdoret derisa biseda të jetë e papunuar një orë dhe më së shumti katër orë pas leximit, pastaj fshihet automatikisht, brenda disa ditëve. Regjistrimi i një ekzekutimi dhe biseda e tij mbahen 30 ditë, dhe shënimet e një taf-i derisa ta hiqni taf-in (shihni <a href=\"#retention\">Sa e ruajmë</a>).</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 59, "<li><strong>Sa gjatë, dhe ku:</strong> draftet, ngjarjet dhe fletët tuaja të llogaritjes qëndrojnë në llogarinë tuaj Google. Në depon e vet të tafs, ajo që kthen një mjet mbahet vetëm derisa të mbarojë ekzekutimi i taf-it. planque, që e kalon çdo thirrje më tej, mban atë që kthen Google për 24 orë, kështu që një thirrje e përsëritur merr të njëjtën përgjigje dhe nuk dërgohet kurrë dy herë; pas kësaj mban vetëm nëse thirrja u dërgua. Në një bisedë, ajo që u lexua vetëm mbahet e enkriptuar, përdoret derisa biseda të jetë e papunuar një orë dhe më së shumti katër orë pas leximit, pastaj fshihet automatikisht, brenda disa ditëve. Regjistrimi i një ekzekutimi dhe biseda e tij mbahen 30 ditë, dhe shënimet e një taf-i derisa ta hiqni taf-in (shihni <a href=\"#retention\">Sa e ruajmë</a>). Partneri ynë i hyrjes, që bën çdo thirrje, mund të ruajë gjithashtu atë që u dërgua dhe atë që ktheu Google në regjistrat e vet deri në një vit, në Shtetet e Bashkuara.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 66, "<li><strong>Sa gjatë, dhe ku:</strong> draftet, ngjarjet dhe fletët tuaja të llogaritjes qëndrojnë në llogarinë tuaj Google. Në depon e vet të tafs, ajo që kthen një mjet mbahet vetëm derisa të mbarojë ekzekutimi i taf-it. planque, që e kalon çdo thirrje më tej, mban atë që kthen Google për 24 orë, kështu që një thirrje e përsëritur merr të njëjtën përgjigje dhe nuk dërgohet kurrë dy herë; pas kësaj mban vetëm nëse thirrja u dërgua. Në një bisedë, ajo që u lexua vetëm mbahet e enkriptuar, përdoret derisa biseda të jetë e papunuar një orë dhe më së shumti katër orë pas leximit, pastaj fshihet automatikisht, brenda disa ditëve. Regjistrimi i një ekzekutimi dhe biseda e tij mbahen 30 ditë, dhe shënimet e një taf-i derisa ta hiqni taf-in (shihni <a href=\"#retention\">Sa e ruajmë</a>). Partneri ynë i hyrjes, që bën çdo thirrje, mund të ruajë gjithashtu atë që u dërgua dhe atë që ktheu Google në regjistrat e vet deri në një vit, në Shtetet e Bashkuara.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "<li><strong>Ndalimi:</strong><ul><li>Shkëputni Google në aplikacion, te Lidh aplikacionet ose te skeda Card e taf-it. Mjetet e tij Google ndalojnë menjëherë, dhe tafs i kërkon Google të revokojë hyrjen menjëherë; kjo mund të plotësohet pak më vonë.</li><li>Hiqni një taf, dhe lidhjet e tij mbarojnë me të. Një hyrje Google që një tjetër taf i juaji ende e përdor qëndron derisa të largohet i fundit.</li><li>Hiqni qasjen e tafs në çdo kohë në Llogarinë tuaj Google, te <a href=\"https://myaccount.google.com/permissions\">myaccount.google.com/permissions</a>. Taf-et tuaja ndalojnë së arrituri Google, dhe aplikacioni ju tregon se lidhja Google është e dalë.</li><li>Fshini llogarinë tuaj: taf-et, bisedat, shënimet, skedarët dhe lidhjet e saj fshihen menjëherë, dhe nga kopjet e tyre në një çast të caktuar brenda 35 ditëve, dhe tokenat e saj Google revokohen ku e lejon Google.</li></ul></li></ul><p lang=\"en\">tafs's use and transfer to any other app of information received from Google APIs will adhere to <a href=\"https://developers.google.com/terms/api-services-user-data-policy\">Google API Services User Data Policy</a>, including the Limited Use requirements.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 67, "<li><strong>Ndalimi:</strong><ul><li>Shkëputni Google në aplikacion, te Lidh aplikacionet ose te skeda Card e taf-it. Mjetet e tij Google ndalojnë menjëherë, dhe tafs i kërkon Google të revokojë hyrjen menjëherë; kjo mund të plotësohet pak më vonë.</li><li>Hiqni një taf, dhe lidhjet e tij mbarojnë me të. Një hyrje Google që një tjetër taf i juaji ende e përdor qëndron derisa të largohet i fundit.</li><li>Hiqni qasjen e tafs në çdo kohë në Llogarinë tuaj Google, te <a href=\"https://myaccount.google.com/permissions\">myaccount.google.com/permissions</a>. Taf-et tuaja ndalojnë së arrituri Google, dhe aplikacioni ju tregon se lidhja Google është e dalë.</li><li>Fshini llogarinë tuaj: taf-et, bisedat, shënimet, skedarët dhe lidhjet e saj fshihen menjëherë, dhe nga kopjet e tyre në një çast të caktuar brenda 35 ditëve, dhe tokenat e saj Google revokohen ku e lejon Google.</li></ul></li></ul><p lang=\"en\">tafs's use and transfer to any other app of information received from Google APIs will adhere to <a href=\"https://developers.google.com/terms/api-services-user-data-policy\">Google API Services User Data Policy</a>, including the Limited Use requirements.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

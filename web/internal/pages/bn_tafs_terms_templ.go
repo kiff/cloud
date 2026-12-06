@@ -87,59 +87,72 @@ func TafsTermsBN() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, " থেকে; এগুলোর মেয়াদ শেষ হয় না। taf-এর প্রতিটি রান যে AI ব্যবহার করেছে তার জন্য ক্রেডিট ব্যবহার করে। Coach এবং taf সাজানো Coach-এর ন্যায্য ব্যবহারের মধ্যে অন্তর্ভুক্ত। এগুলো ইউরো অঞ্চলের বেশিরভাগ জায়গার দাম; দাম আপনার App Store বা Google Play অ্যাকাউন্টের দেশের ওপর নির্ভর করে। অন্য কোথাও App Store বা Google Play আপনার মুদ্রায় দাম দেখায়, সেই দেশের নিয়ম যেমন চায় তেমন স্থানীয় কর সহ বা ছাড়া, এবং সেটিই আপনি দেন। বর্তমান দাম <a href=\"/pricing\">দামের পৃষ্ঠায়</a> (ইংরেজিতে); tafs KIFF-এর Company প্ল্যানেরও অংশ।</p><p>মাসে ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, " থেকে; এগুলোর মেয়াদ শেষ হয় না। taf-এর প্রতিটি রান যে AI ব্যবহার করেছে তার জন্য ক্রেডিট ব্যবহার করে।")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var6 string
-			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostBN.number(TafsSoloPlusCredits))
+			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(voiceTermsWords("bn"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/bn_tafs_terms.templ`, Line: 45, Col: 60}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/bn_tafs_terms.templ`, Line: 44, Col: 922}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " ক্রেডিটসহ মাসে ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " Coach এবং taf সাজানো Coach-এর ন্যায্য ব্যবহারের মধ্যে অন্তর্ভুক্ত। এগুলো ইউরো অঞ্চলের বেশিরভাগ জায়গার দাম; দাম আপনার App Store বা Google Play অ্যাকাউন্টের দেশের ওপর নির্ভর করে। অন্য কোথাও App Store বা Google Play আপনার মুদ্রায় দাম দেখায়, সেই দেশের নিয়ম যেমন চায় তেমন স্থানীয় কর সহ বা ছাড়া, এবং সেটিই আপনি দেন। বর্তমান দাম <a href=\"/pricing\">দামের পৃষ্ঠায়</a> (ইংরেজিতে); tafs KIFF-এর Company প্ল্যানেরও অংশ।</p><p>মাসে ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var7 string
-			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostBN.money(TafsSoloPlusCents))
+			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostBN.number(TafsSoloPlusCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/bn_tafs_terms.templ`, Line: 45, Col: 141}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/bn_tafs_terms.templ`, Line: 45, Col: 60}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "-এর Solo Plus, আর মাসে ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " ক্রেডিটসহ মাসে ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var8 string
-			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostBN.number(TafsSoloMaxCredits))
+			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostBN.money(TafsSoloPlusCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/bn_tafs_terms.templ`, Line: 45, Col: 221}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/bn_tafs_terms.templ`, Line: 45, Col: 141}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, " ক্রেডিটসহ মাসে ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "-এর Solo Plus, আর মাসে ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var9 string
-			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostBN.money(TafsSoloMaxCents))
+			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostBN.number(TafsSoloMaxCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/bn_tafs_terms.templ`, Line: 45, Col: 301}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/bn_tafs_terms.templ`, Line: 45, Col: 221}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "-এর Solo Max হলো বেশি ক্রেডিটসহ Solo, একইভাবে বিক্রি। এগুলো kiff.dev-এও বিক্রি হয়, যেখানে KIFF ভ্যাট সহ বিল করে, Solo ও ক্রেডিট প্যাকও তেমনই। kiff.dev-এ Solo, Solo Plus ও Solo Max-এর মধ্যে পরিবর্তন বর্তমান সাবস্ক্রিপশনের মধ্যেই করা হয়। উপরের প্ল্যানে যাওয়া পেমেন্ট হলে কার্যকর হয়, সাধারণত সঙ্গে সঙ্গে, এবং সেদিনই নতুন প্ল্যানের এক মাসের জন্য চার্জ করা হয়, বর্তমান প্ল্যানের অব্যবহৃত অংশ বাদ দিয়ে; নতুন প্ল্যানের মাসিক ক্রেডিট বর্তমান প্ল্যানের বাকি ক্রেডিটের জায়গা নেয়, আর তারপর প্ল্যানটি প্রতি মাসে সেই দিনে নবায়ন হয়। নিচের প্ল্যানে যাওয়া পরের নবায়নে কার্যকর হয়, আর তার আগে এর জন্য কিছুই চার্জ করা হয় না। মাসের অন্তর্ভুক্ত ক্রেডিট মাস শেষে শেষ হয়; প্যাকের মেয়াদ কখনো শেষ হয় না।</p><p>কোনো ট্রায়াল নেই। অ্যাপে কেনা Solo আপনার Apple বা Google Play সাবস্ক্রিপশনে পরিচালিত ও বাতিল হয়, অর্থপ্রদান, নবায়ন ও ফেরতের জন্য সেই স্টোরের শর্তে। একটি প্ল্যান আপনার দেওয়া সময়কালের শেষ পর্যন্ত চলে। আপনি ইইউ-তে বা কোরিয়া প্রজাতন্ত্রে ভোক্তা হলে কেনার 14 দিনের মধ্যে প্রত্যাহার করতে পারেন। kiff.dev-এ কেনা ক্রেডিট প্যাকের অর্থ অনুরোধে কেনার 14 দিনের মধ্যে তার বাকি ক্রেডিটের জন্য ফেরত দেওয়া হয়; ইতিমধ্যে ব্যবহৃত ক্রেডিটের অর্থ ফেরত দেওয়া হয় না। বিস্তারিত <a href=\"/bn/terms#fees\">KIFF-এর শর্ত, §8</a>-তে।</p></section><section id=\"liability\"><h2>7. দায়</h2><p>KIFF-এর শর্তের (§10) ওয়ারেন্টি বাদে tafs „যেমন আছে“ এবং „যেমন পাওয়া যায়“ ভিত্তিতে দেওয়া হয়। আইন যতটুকু অনুমতি দেয়, কোনো পক্ষই পরোক্ষ বা ফলস্বরূপ ক্ষতির জন্য দায়ী নয়, এবং প্রতিটি পক্ষের মোট দায় <a href=\"/bn/terms#liability\">KIFF-এর শর্ত, §12</a> যেমন বলে তেমন সীমিত। আইন যে দায় সীমিত করতে দেয় না তা কিছুই সীমিত করে না।</p></section><section id=\"termination\"><h2>8. সমাপ্তি</h2><p>আপনি যেকোনো সময় থামাতে পারেন: অ্যাপে আপনার অ্যাকাউন্ট মুছুন, Account → <em>Delete account</em>-এ। আগে আপনার চ্যাট রপ্তানি করুন, Account → Export my chats থেকে। নোটিশের ত্রিশ দিনের মধ্যে শোধরানো হয়নি এমন মৌলিক লঙ্ঘনে, বা গ্রহণযোগ্য ব্যবহার লঙ্ঘনে সঙ্গে সঙ্গে, আমরা আপনার ব্যবহার শেষ করতে পারি। চলে যাওয়া ও আপনার তথ্য সঙ্গে নেওয়ার আপনার অধিকার <a href=\"/bn/terms#term\">KIFF-এর শর্ত, §9</a>-তে।</p></section><section id=\"governing-law\"><h2>9. পরিবর্তন ও প্রযোজ্য আইন</h2><p>আমরা এই শর্ত সেভাবে বদলাই যেভাবে KIFF-এর শর্ত নিজেদের জন্য বলে (§16)। এগুলো এস্তোনিয়া প্রজাতন্ত্রের আইন দ্বারা নিয়ন্ত্রিত, এবং বিরোধ তালিনের Harju County Court-এ যায়। আপনি অন্য ইইউ সদস্য রাষ্ট্রের ভোক্তা হলে আপনার নিজ দেশের বাধ্যতামূলক ভোক্তা-সুরক্ষা নিয়ম তবুও প্রযোজ্য।</p></section><section id=\"contact\"><h2>10. যোগাযোগ</h2><p>চুক্তিগত প্রশ্ন: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>। অ্যাপে সাহায্য: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>। গোপনীয়তা: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, এবং tafs কীভাবে ব্যক্তিগত তথ্য সামলায় তা <a href=\"/bn/tafs/privacy\">tafs গোপনীয়তা নীতি</a>-তে।</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " ক্রেডিটসহ মাসে ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var10 string
+			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(tafsCostBN.money(TafsSoloMaxCents))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/bn_tafs_terms.templ`, Line: 45, Col: 301}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "-এর Solo Max হলো বেশি ক্রেডিটসহ Solo, একইভাবে বিক্রি। এগুলো kiff.dev-এও বিক্রি হয়, যেখানে KIFF ভ্যাট সহ বিল করে, Solo ও ক্রেডিট প্যাকও তেমনই। kiff.dev-এ Solo, Solo Plus ও Solo Max-এর মধ্যে পরিবর্তন বর্তমান সাবস্ক্রিপশনের মধ্যেই করা হয়। উপরের প্ল্যানে যাওয়া পেমেন্ট হলে কার্যকর হয়, সাধারণত সঙ্গে সঙ্গে, এবং সেদিনই নতুন প্ল্যানের এক মাসের জন্য চার্জ করা হয়, বর্তমান প্ল্যানের অব্যবহৃত অংশ বাদ দিয়ে; নতুন প্ল্যানের মাসিক ক্রেডিট বর্তমান প্ল্যানের বাকি ক্রেডিটের জায়গা নেয়, আর তারপর প্ল্যানটি প্রতি মাসে সেই দিনে নবায়ন হয়। নিচের প্ল্যানে যাওয়া পরের নবায়নে কার্যকর হয়, আর তার আগে এর জন্য কিছুই চার্জ করা হয় না। মাসের অন্তর্ভুক্ত ক্রেডিট মাস শেষে শেষ হয়; প্যাকের মেয়াদ কখনো শেষ হয় না।</p><p>কোনো ট্রায়াল নেই। অ্যাপে কেনা Solo আপনার Apple বা Google Play সাবস্ক্রিপশনে পরিচালিত ও বাতিল হয়, অর্থপ্রদান, নবায়ন ও ফেরতের জন্য সেই স্টোরের শর্তে। একটি প্ল্যান আপনার দেওয়া সময়কালের শেষ পর্যন্ত চলে। আপনি ইইউ-তে বা কোরিয়া প্রজাতন্ত্রে ভোক্তা হলে কেনার 14 দিনের মধ্যে প্রত্যাহার করতে পারেন। kiff.dev-এ কেনা ক্রেডিট প্যাকের অর্থ অনুরোধে কেনার 14 দিনের মধ্যে তার বাকি ক্রেডিটের জন্য ফেরত দেওয়া হয়; ইতিমধ্যে ব্যবহৃত ক্রেডিটের অর্থ ফেরত দেওয়া হয় না। বিস্তারিত <a href=\"/bn/terms#fees\">KIFF-এর শর্ত, §8</a>-তে।</p></section><section id=\"liability\"><h2>7. দায়</h2><p>KIFF-এর শর্তের (§10) ওয়ারেন্টি বাদে tafs „যেমন আছে“ এবং „যেমন পাওয়া যায়“ ভিত্তিতে দেওয়া হয়। আইন যতটুকু অনুমতি দেয়, কোনো পক্ষই পরোক্ষ বা ফলস্বরূপ ক্ষতির জন্য দায়ী নয়, এবং প্রতিটি পক্ষের মোট দায় <a href=\"/bn/terms#liability\">KIFF-এর শর্ত, §12</a> যেমন বলে তেমন সীমিত। আইন যে দায় সীমিত করতে দেয় না তা কিছুই সীমিত করে না।</p></section><section id=\"termination\"><h2>8. সমাপ্তি</h2><p>আপনি যেকোনো সময় থামাতে পারেন: অ্যাপে আপনার অ্যাকাউন্ট মুছুন, Account → <em>Delete account</em>-এ। আগে আপনার চ্যাট রপ্তানি করুন, Account → Export my chats থেকে। নোটিশের ত্রিশ দিনের মধ্যে শোধরানো হয়নি এমন মৌলিক লঙ্ঘনে, বা গ্রহণযোগ্য ব্যবহার লঙ্ঘনে সঙ্গে সঙ্গে, আমরা আপনার ব্যবহার শেষ করতে পারি। চলে যাওয়া ও আপনার তথ্য সঙ্গে নেওয়ার আপনার অধিকার <a href=\"/bn/terms#term\">KIFF-এর শর্ত, §9</a>-তে।</p></section><section id=\"governing-law\"><h2>9. পরিবর্তন ও প্রযোজ্য আইন</h2><p>আমরা এই শর্ত সেভাবে বদলাই যেভাবে KIFF-এর শর্ত নিজেদের জন্য বলে (§16)। এগুলো এস্তোনিয়া প্রজাতন্ত্রের আইন দ্বারা নিয়ন্ত্রিত, এবং বিরোধ তালিনের Harju County Court-এ যায়। আপনি অন্য ইইউ সদস্য রাষ্ট্রের ভোক্তা হলে আপনার নিজ দেশের বাধ্যতামূলক ভোক্তা-সুরক্ষা নিয়ম তবুও প্রযোজ্য।</p></section><section id=\"contact\"><h2>10. যোগাযোগ</h2><p>চুক্তিগত প্রশ্ন: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>। অ্যাপে সাহায্য: <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>। গোপনীয়তা: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>, এবং tafs কীভাবে ব্যক্তিগত তথ্য সামলায় তা <a href=\"/bn/tafs/privacy\">tafs গোপনীয়তা নীতি</a>-তে।</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

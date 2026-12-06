@@ -47,6 +47,9 @@ templ TafsPrivacySL() {
 						<li><strong>{ hostedBrowserWords("sl").Label }</strong> { hostedBrowserWords("sl").Text }</li>
 					}
 					<li><strong>{ bankDataWords("sl").Label }</strong> { bankDataWords("sl").Text }</li>
+					if VoiceForCustomers {
+						<li><strong>{ voiceWords("sl").Label }</strong> { voiceWords("sl").Text }</li>
+					}
 					<li><strong>Delo vaših tafov:</strong> zagoni, klepeti, poročila in zapiski v spominu vsakega tafa ter datoteke, ki jih dostavijo, ki jih hranimo kot obdelovalec. Datoteke, ki jih dostavijo vaši tafi, lahko vidijo vsi v vašem računu.</li>
 					<li><strong>Vrata:</strong> ko odprete vrata, da lahko ljudje tafu pišejo po e-pošti, Slacku ali Telegramu, storitev tafs hrani vsakega pošiljatelja, ki ga seznanite, po njegovem e-poštnem naslovu, ID-ju člana v Slacku ali ID-ju uporabnika v Telegramu (za vrata WhatsApp po telefonski številki), z imenom, ki mu ga daste, dokler vrat ali tafa ne odstranite. Sporočilo nekoga, ki ga niste seznanili, vas čaka kot trkanje, s tem, kdo ga je napisal in kaj pravi, do 30 dni po zadnjem. Sporočilo seznanjenega pošiljatelja gre v klepet tafa in se hrani kot preostali klepet. Slack in Telegram prenašata sporočila po svojih pogojih. { doorMailWords("sl") }</li>
 					<li><strong>Nakupi:</strong> Solo in pakete kreditov prodaja Apple prek App Store ali Google prek obračunavanja Google Play. Sporočita nam, kaj je bilo kupljeno, za kateri račun KIFF (naključni ID), kdaj, ter sklice svoje transakcije ali naročila. Ne sporočita nam vašega Apple ID-ja ali računa Google, imena, e-poštnega naslova ali kartice.</li>
@@ -70,6 +73,9 @@ templ TafsPrivacySL() {
 				<h2>7. Kdo še prejme podatke</h2>
 				<p>Vaših osebnih podatkov ne prodajamo in jih ne delimo za oglaševanje.</p>
 				<p>Za tafs uporabljamo ta podjetja: Amazon Web Services (gostovanje, vključno s shrambo tafs in povezavami planque), Clerk (prijava za račune KIFF), Anthropic (model AI, ki ga poganja Anthropic, Amazon Web Services, Google Cloud ali Microsoft Azure), Composio (prijave upravljanih povezav in klici, za katere ga prosi planque), Apple (potisna opozorila), Google (potisna opozorila v Androidu in obračunavanje Google Play) in Amazon SES (e-poštna vrata tafa; prijavljeni odgovori, ki gredo ekipi KIFF). Uradni, aktualni seznam, s tem, česa se posamezno podjetje dotika in kje, je na <a href="/subprocessors">/subprocessors</a> (v angleščini).</p>
+				if VoiceForCustomers {
+					<p>{ voiceWords("sl").Sharing }</p>
+				}
 				<p>Nekatera od njih so zunaj Evropskega gospodarskega prostora, večinoma v Združenih državah. <a href="/sl/privacy#transfers">Pravilnik o zasebnosti KIFF</a> pove, kako so ti prenosi zavarovani.</p>
 				<p><strong>Vaša država.</strong> Zakoni nekaterih držav zahtevajo več, kot pove ta pravilnik. Kaj dodajajo, v angleščini in v jeziku države, je na strani <a href="/privacy/countries">Vaša država</a>.</p>
 			</section>

@@ -124,20 +124,56 @@ func TafsPrivacyLV() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "</li><li><strong>Jūsu taf darbs:</strong> katra taf palaišanas, sarunas, ziņojumi, atmiņas piezīmes un faili, ko tie piegādā, ko mēs glabājam kā apstrādātājs. Ikviens jūsu kontā redz failus, ko piegādā jūsu taf.</li><li><strong>Durvis:</strong> kad atverat durvis, lai cilvēki varētu rakstīt taf pa e-pastu, Slack vai Telegram, tafs pakalpojums glabā katru sapāroto sūtītāju pēc viņa e-pasta adreses, Slack dalībnieka ID vai Telegram lietotāja ID (WhatsApp durvīm — tālruņa numura) ar vārdu, ko jūs viņam piešķirat, līdz noņemat durvis vai taf. Ziņa no kāda, ko neesat sapārojis, gaida jūs kā klauvējiens, ar to, kurš to uzrakstīja un ko tā saka, līdz 30 dienām pēc pēdējā. Sapārota sūtītāja ziņa nonāk taf sarunā un tiek glabāta tāpat kā pārējā saruna. Slack un Telegram pārsūta ziņas saskaņā ar saviem noteikumiem. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var8 string
-			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(doorMailWords("lv"))
-			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 51, Col: 684}
+			if VoiceForCustomers {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<li><strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var8 string
+				templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("lv").Label)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 51, Col: 42}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "</strong> ")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var9 string
+				templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("lv").Text)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 51, Col: 77}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<li><strong>Jūsu taf darbs:</strong> katra taf palaišanas, sarunas, ziņojumi, atmiņas piezīmes un faili, ko tie piegādā, ko mēs glabājam kā apstrādātājs. Ikviens jūsu kontā redz failus, ko piegādā jūsu taf.</li><li><strong>Durvis:</strong> kad atverat durvis, lai cilvēki varētu rakstīt taf pa e-pastu, Slack vai Telegram, tafs pakalpojums glabā katru sapāroto sūtītāju pēc viņa e-pasta adreses, Slack dalībnieka ID vai Telegram lietotāja ID (WhatsApp durvīm — tālruņa numura) ar vārdu, ko jūs viņam piešķirat, līdz noņemat durvis vai taf. Ziņa no kāda, ko neesat sapārojis, gaida jūs kā klauvējiens, ar to, kurš to uzrakstīja un ko tā saka, līdz 30 dienām pēc pēdējā. Sapārota sūtītāja ziņa nonāk taf sarunā un tiek glabāta tāpat kā pārējā saruna. Slack un Telegram pārsūta ziņas saskaņā ar saviem noteikumiem. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "</li><li><strong>Pirkumi:</strong> Solo un kredītu paketes pārdod Apple caur App Store vai Google caur Google Play norēķinu sistēmu. Tie mums paziņo, kas tika nopirkts, kuram KIFF kontam (nejaušs identifikators), kad, un darījuma vai pasūtījuma atsauces. Tie mums nesniedz jūsu Apple ID vai Google kontu, vārdu, e-pasta adresi vai karti.</li></ul><p>Lietotnē nav analītikas vai reklāmas izsekotāju.</p></section><section id=\"ai\"><h2>5. AI tafs</h2><p>tafs izmanto Anthropic AI Claude Coach un jūsu taf vajadzībām. Mūsu vietā to darbina Anthropic vai kāds no mākoņpakalpojumu sniedzējiem mūsu apakšapstrādātāju lapā. Šajā lapā norādīts, kurš un kur. Lietotne jums jautā, pirms tam kaut kas tiek nosūtīts.</p><ul><li>Kas tam tiek nosūtīts: tas, ko rakstāt Coach un saviem taf, faili, ko pievienojat, tas, ko jūsu pievienotās lietotnes atgriež taf tā darba laikā, un tas, kas ir jūsu ekrānā, kamēr Coach jums palīdz lietotnē.</li><li>No Chrome: priekšējā lapa, kad raksti Coach paplašinājuma sānu panelī, kad esi atļāvis Coach tur lasīt lapas. Arī tad, kad tur rakstāt taf kādā no tā paša vietnēm.</li><li>Kas netiek nosūtīts nekad: paroles un atslēgas, ko izmanto jūsu pievienotās lietotnes, kā arī jūsu pirksta nospiedums.</li><li>Uzņēmums, kas to darbina, to izmanto, lai atbildētu, un izdzēš 30 dienu laikā, ja vien tas netiek atzīmēts kā tā lietošanas noteikumu pārkāpums vai likums neprasa to glabāt.</li><li>Nekas netiek nosūtīts, kamēr to neatļaujat. Piekrišanu varat atsaukt sadaļā Konts.</li></ul><p>Kad atsaucat piekrišanu, Coach un jūsu taf pārtrauc jums atbildēt, un taf, kura palaišanas balstās uz jūsu piekrišanu, tiek iepauzēts. tafs glabā ierakstu par katru piekrišanu, ko dodat vai atsaucat, ar laiku un tās teksta versiju, 10 gadus no pēdējām izmaiņām, lai parādītu, kam piekritāt; konta dzēšana to izdzēš ātrāk. Sīkāka informācija ir <a href=\"/lv/privacy#ai-in-tafs\">KIFF privātuma politikā</a>.</p></section>")
+			var templ_7745c5c3_Var10 string
+			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(doorMailWords("lv"))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 54, Col: 684}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</li><li><strong>Pirkumi:</strong> Solo un kredītu paketes pārdod Apple caur App Store vai Google caur Google Play norēķinu sistēmu. Tie mums paziņo, kas tika nopirkts, kuram KIFF kontam (nejaušs identifikators), kad, un darījuma vai pasūtījuma atsauces. Tie mums nesniedz jūsu Apple ID vai Google kontu, vārdu, e-pasta adresi vai karti.</li></ul><p>Lietotnē nav analītikas vai reklāmas izsekotāju.</p></section><section id=\"ai\"><h2>5. AI tafs</h2><p>tafs izmanto Anthropic AI Claude Coach un jūsu taf vajadzībām. Mūsu vietā to darbina Anthropic vai kāds no mākoņpakalpojumu sniedzējiem mūsu apakšapstrādātāju lapā. Šajā lapā norādīts, kurš un kur. Lietotne jums jautā, pirms tam kaut kas tiek nosūtīts.</p><ul><li>Kas tam tiek nosūtīts: tas, ko rakstāt Coach un saviem taf, faili, ko pievienojat, tas, ko jūsu pievienotās lietotnes atgriež taf tā darba laikā, un tas, kas ir jūsu ekrānā, kamēr Coach jums palīdz lietotnē.</li><li>No Chrome: priekšējā lapa, kad raksti Coach paplašinājuma sānu panelī, kad esi atļāvis Coach tur lasīt lapas. Arī tad, kad tur rakstāt taf kādā no tā paša vietnēm.</li><li>Kas netiek nosūtīts nekad: paroles un atslēgas, ko izmanto jūsu pievienotās lietotnes, kā arī jūsu pirksta nospiedums.</li><li>Uzņēmums, kas to darbina, to izmanto, lai atbildētu, un izdzēš 30 dienu laikā, ja vien tas netiek atzīmēts kā tā lietošanas noteikumu pārkāpums vai likums neprasa to glabāt.</li><li>Nekas netiek nosūtīts, kamēr to neatļaujat. Piekrišanu varat atsaukt sadaļā Konts.</li></ul><p>Kad atsaucat piekrišanu, Coach un jūsu taf pārtrauc jums atbildēt, un taf, kura palaišanas balstās uz jūsu piekrišanu, tiek iepauzēts. tafs glabā ierakstu par katru piekrišanu, ko dodat vai atsaucat, ar laiku un tās teksta versiju, 10 gadus no pēdējām izmaiņām, lai parādītu, kam piekritāt; konta dzēšana to izdzēš ātrāk. Sīkāka informācija ir <a href=\"/lv/privacy#ai-in-tafs\">KIFF privātuma politikā</a>.</p></section>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -145,20 +181,43 @@ func TafsPrivacyLV() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "<section id=\"sharing\"><h2>7. Kas vēl saņem datus</h2><p>Mēs nepārdodam jūsu personas datus un nekopīgojam tos reklāmas nolūkos.</p><p>tafs vajadzībām mēs izmantojam šos uzņēmumus: Amazon Web Services (mitināšana, tostarp tafs krātuve un planque savienojumi), Clerk (KIFF kontu pierakstīšanās), Anthropic (AI modelis, ko darbina Anthropic, Amazon Web Services, Google Cloud vai Microsoft Azure), Composio (pārvaldīto savienojumu pierakstīšanās un izsaukumi, ko planque lūdz tam veikt), Apple (push paziņojumi), Google (push paziņojumi Android ierīcēs un Google Play norēķinu sistēma) un Amazon SES (taf e-pasta durvis; ziņotās atbildes, kas tiek nosūtītas KIFF komandai). Oficiālais, aktuālais saraksts ar to, ko katrs skar un kur, ir lapā <a href=\"/subprocessors\">/subprocessors</a> (angliski).</p><p>Daži no tiem atrodas ārpus Eiropas Ekonomikas zonas, galvenokārt Amerikas Savienotajās Valstīs. <a href=\"/lv/privacy#transfers\">KIFF privātuma politika</a> apraksta, kā šī nosūtīšana tiek aizsargāta.</p><p><strong>Jūsu valsts.</strong> Dažu valstu tiesību akti prasa vairāk, nekā teikts šajā politikā. Ko tie papildina, angļu valodā un attiecīgās valsts valodā, ir lapā <a href=\"/privacy/countries\">Jūsu valsts</a>.</p></section><section id=\"retention\"><h2>8. Cik ilgi mēs tos glabājam</h2><ul><li>Tas, ko jūsu rīki atgriež taf: tikai līdz palaišanas beigām. Sarunā tas, ko tas tikai nolasīja, tiek glabāts šifrēts tās nākamajām ziņām, izmantots, līdz saruna ir bijusi neaktīva stundu un ne ilgāk kā četras stundas pēc nolasīšanas, un pēc tam automātiski dzēsts dažu dienu laikā.</li><li>taf palaišanas un sarunas ar sarunas kopsavilkumu: 30 dienas. Tā atmiņas piezīmes: līdz taf tiek noņemts. Savu sarunu ar Coach varat izdzēst arī ātrāk: tās ziņas un jūsu pievienotie faili tiek dzēsti uzreiz, bet ieraksts par to, ka katra tās palaišana notika, kad un cik tā maksāja, paliek šīs 30 dienas. Ja ziņo par atbildi, KIFF glabā šo atbildi, tavu iemeslu un piezīmi 180 dienas vai līdz tu izdzēs šo tērzēšanu vai savu kontu. KIFF tos arī nosūta pa e-pastu komandai, kas lasa ziņojumus, un šo e-pastu glabā tāpat kā KIFF atbalsta pastu.</li><li>Coach īsās piezīmes nākamajai atbildei, piemēram, kāpēc sarunā neizdevās izveidot savienojumu vai ka Card tika apstiprināta: līdz šī atbilde tās paņem, ne ilgāk kā 7 dienas; pēc tam kā daļa no šīs sarunas, tik ilgi, cik tiek glabāta saruna. Kopija tiek glabāta 24 stundas, lai atkārtoti nosūtīta ziņa saņemtu to pašu piezīmi. Sarunas piezīme tiek izmantota tikai šajā sarunā.</li><li>Faili, ko pievienojat sarunā: kopā ar ziņu, kurai tie pievienoti, 30 dienas vai mazāk, ja saruna tiek noņemta, un jebkurā gadījumā 38 dienu laikā. Fails, ko neizmanto neviena ziņa, tiek noņemts aptuveni stundu pēc augšupielādes. Konta dzēšana tos dzēš.</li><li>Faili, ko piegādā jūsu taf: 30 dienas no brīža, kad palaišana tos izveidoja, pēc tam tie tiek automātiski dzēsti dienas laikā. Ikviens jūsu kontā var failu dzēst agrāk ar Dzēst tūlīt: pats fails pazūd nekavējoties, kopija netiek saglabāta; tā nosaukums, izmērs un taf un palaišana, kas to izveidoja, var palikt tafs krātuves šifrētajās laika punkta kopijās līdz 35 dienām, ko izmanto tikai atjaunošanai pēc kļūmes. taf noņemšana vai konta dzēšana dzēš tā failus. Faila kopīgošana nosūta pašu failu, un kopīgotā kopija paliek lietotnē, ar kuru to kopīgojāt. Lai lejupielādētu failu, mēs izveidojam saiti jūsu konta pierakstītam dalībniekam, kas pārstāj darboties pēc vienas minūtes; citu saiti uz to mēs neveidojam.</li><li>Tas, ko atgrieza rīks, planque ierakstā par katru izsaukumu: 24 stundas. Pēc tam ieraksts glabā tikai to, vai izsaukums tika nosūtīts, lai tas nekad netiktu nosūtīts divreiz.</li><li>Pārvaldītam savienojumam Composio, kas veic izsaukumu, var arī glabāt tā ievadi un pakalpojuma atbildi savos žurnālos līdz vienam gadam, Amerikas Savienotajās Valstīs.</li><li>Savienojuma žetons vai atslēga planque vai pārvaldīta savienojuma pierakstīšanās Composio: līdz to atvienojat. Ja cits jūsu savienojums var izmantot to pašu kontu pie šī piegādātāja, tas tiek glabāts, neizmantots, līdz arī tas tiek atvienots, un pēc tam atsaukts. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "<section id=\"sharing\"><h2>7. Kas vēl saņem datus</h2><p>Mēs nepārdodam jūsu personas datus un nekopīgojam tos reklāmas nolūkos.</p><p>tafs vajadzībām mēs izmantojam šos uzņēmumus: Amazon Web Services (mitināšana, tostarp tafs krātuve un planque savienojumi), Clerk (KIFF kontu pierakstīšanās), Anthropic (AI modelis, ko darbina Anthropic, Amazon Web Services, Google Cloud vai Microsoft Azure), Composio (pārvaldīto savienojumu pierakstīšanās un izsaukumi, ko planque lūdz tam veikt), Apple (push paziņojumi), Google (push paziņojumi Android ierīcēs un Google Play norēķinu sistēma) un Amazon SES (taf e-pasta durvis; ziņotās atbildes, kas tiek nosūtītas KIFF komandai). Oficiālais, aktuālais saraksts ar to, ko katrs skar un kur, ir lapā <a href=\"/subprocessors\">/subprocessors</a> (angliski).</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var9 string
-			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("lv"))
-			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 86, Col: 315}
+			if VoiceForCustomers {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "<p>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var11 string
+				templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("lv").Sharing)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 77, Col: 34}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "</p>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<p>Daži no tiem atrodas ārpus Eiropas Ekonomikas zonas, galvenokārt Amerikas Savienotajās Valstīs. <a href=\"/lv/privacy#transfers\">KIFF privātuma politika</a> apraksta, kā šī nosūtīšana tiek aizsargāta.</p><p><strong>Jūsu valsts.</strong> Dažu valstu tiesību akti prasa vairāk, nekā teikts šajā politikā. Ko tie papildina, angļu valodā un attiecīgās valsts valodā, ir lapā <a href=\"/privacy/countries\">Jūsu valsts</a>.</p></section><section id=\"retention\"><h2>8. Cik ilgi mēs tos glabājam</h2><ul><li>Tas, ko jūsu rīki atgriež taf: tikai līdz palaišanas beigām. Sarunā tas, ko tas tikai nolasīja, tiek glabāts šifrēts tās nākamajām ziņām, izmantots, līdz saruna ir bijusi neaktīva stundu un ne ilgāk kā četras stundas pēc nolasīšanas, un pēc tam automātiski dzēsts dažu dienu laikā.</li><li>taf palaišanas un sarunas ar sarunas kopsavilkumu: 30 dienas. Tā atmiņas piezīmes: līdz taf tiek noņemts. Savu sarunu ar Coach varat izdzēst arī ātrāk: tās ziņas un jūsu pievienotie faili tiek dzēsti uzreiz, bet ieraksts par to, ka katra tās palaišana notika, kad un cik tā maksāja, paliek šīs 30 dienas. Ja ziņo par atbildi, KIFF glabā šo atbildi, tavu iemeslu un piezīmi 180 dienas vai līdz tu izdzēs šo tērzēšanu vai savu kontu. KIFF tos arī nosūta pa e-pastu komandai, kas lasa ziņojumus, un šo e-pastu glabā tāpat kā KIFF atbalsta pastu.</li><li>Coach īsās piezīmes nākamajai atbildei, piemēram, kāpēc sarunā neizdevās izveidot savienojumu vai ka Card tika apstiprināta: līdz šī atbilde tās paņem, ne ilgāk kā 7 dienas; pēc tam kā daļa no šīs sarunas, tik ilgi, cik tiek glabāta saruna. Kopija tiek glabāta 24 stundas, lai atkārtoti nosūtīta ziņa saņemtu to pašu piezīmi. Sarunas piezīme tiek izmantota tikai šajā sarunā.</li><li>Faili, ko pievienojat sarunā: kopā ar ziņu, kurai tie pievienoti, 30 dienas vai mazāk, ja saruna tiek noņemta, un jebkurā gadījumā 38 dienu laikā. Fails, ko neizmanto neviena ziņa, tiek noņemts aptuveni stundu pēc augšupielādes. Konta dzēšana tos dzēš.</li><li>Faili, ko piegādā jūsu taf: 30 dienas no brīža, kad palaišana tos izveidoja, pēc tam tie tiek automātiski dzēsti dienas laikā. Ikviens jūsu kontā var failu dzēst agrāk ar Dzēst tūlīt: pats fails pazūd nekavējoties, kopija netiek saglabāta; tā nosaukums, izmērs un taf un palaišana, kas to izveidoja, var palikt tafs krātuves šifrētajās laika punkta kopijās līdz 35 dienām, ko izmanto tikai atjaunošanai pēc kļūmes. taf noņemšana vai konta dzēšana dzēš tā failus. Faila kopīgošana nosūta pašu failu, un kopīgotā kopija paliek lietotnē, ar kuru to kopīgojāt. Lai lejupielādētu failu, mēs izveidojam saiti jūsu konta pierakstītam dalībniekam, kas pārstāj darboties pēc vienas minūtes; citu saiti uz to mēs neveidojam.</li><li>Tas, ko atgrieza rīks, planque ierakstā par katru izsaukumu: 24 stundas. Pēc tam ieraksts glabā tikai to, vai izsaukums tika nosūtīts, lai tas nekad netiktu nosūtīts divreiz.</li><li>Pārvaldītam savienojumam Composio, kas veic izsaukumu, var arī glabāt tā ievadi un pakalpojuma atbildi savos žurnālos līdz vienam gadam, Amerikas Savienotajās Valstīs.</li><li>Savienojuma žetons vai atslēga planque vai pārvaldīta savienojuma pierakstīšanās Composio: līdz to atvienojat. Ja cits jūsu savienojums var izmantot to pašu kontu pie šī piegādātāja, tas tiek glabāts, neizmantots, līdz arī tas tiek atvienots, un pēc tam atsaukts. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, " Tā apstiprinājumu ieraksts: līdz konta beigām.</li><li>Ierīces push žetons: līdz izrakstāties no lietotnes, noņemat ierīci vai Apple vai Google paziņo, ka žetona vairs nav. Ierīces publiskā atslēga, nosaukums, platforma un datumi: kamēr to izmantojat; kad to izrakstāt, tā tiek atzīmēta kā noņemta un glabāta līdz konta dzēšanai, lai KIFF varētu noraidīt tās novēlotu atbildi un parādīt, kura ierīce parakstīja agrāku. Piekļuves atslēgas publiskā atslēga, identifikators un nosaukums: kā tās ierīcei. Datora sesija: līdz 90 dienām vai līdz izrakstāties.</li><li>Jūsu konts: līdz tas tiek dzēsts. Pakalpojuma žurnāli: 30 dienas. tafs un planque krātuves glabā šifrētas laika punkta kopijas 35 dienas, ko izmanto tikai krātuves atjaunošanai pēc kļūmes.</li></ul><p>Viss pārējais ir <a href=\"/lv/privacy#retention\">KIFF glabāšanas sadaļā</a>.</p></section><section id=\"lawful-bases\"><h2>9. Tiesiskais pamats</h2><p>Līguma izpilde, lai uzturētu jūsu kontu un jūsu taf. Leģitīmās intereses — drošībai, krāpšanas novēršanai un ļaunprātīgas izmantošanas atklāšanai. Piekrišana — AI tafs (<a href=\"#ai\">5. sadaļa</a>). Juridisks pienākums — nodokļu uzskaitei. Sīkāka informācija ir <a href=\"/lv/privacy#lawful-bases\">KIFF privātuma politikā</a>.</p></section><section id=\"rights\"><h2>10. Jūsu tiesības</h2><p>Saskaņā ar VDAR jūs varat pieprasīt piekļuvi saviem datiem, to labošanu, dzēšanu, apstrādes ierobežošanu vai pārnesamu kopiju, iebilst pret apstrādi, kas balstīta uz leģitīmām interesēm, un atsaukt piekrišanu. Rakstiet uz <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; mēs atbildam bez nepamatotas kavēšanās un ne vēlāk kā viena mēneša laikā; sarežģītam pieprasījumam var būt vajadzīgi vēl divi mēneši, un par to mēs paziņojam pirmā mēneša laikā. Lietotnē Konts → Eksportēt manas sarunas lejupielādē jūsu pašu sarunas un piezīmes.</p><p>Lai dzēstu savu tafs kontu, atveriet lietotni, dodieties uz Konts un pieskarieties <em>Dzēst kontu</em>, pēc tam apstipriniet. Dzēšana ir neatgriezeniska. <a href=\"/lv/privacy#delete-account\">KIFF privātuma politika</a> apraksta, kas un kad tiek dzēsts un kā to pieprasīt pa e-pastu.</p><p>Jūs varat iesniegt sūdzību <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Igaunijas Datu aizsardzības inspekcijai (Andmekaitse Inspektsioon)</a> vai savas dzīvesvietas uzraudzības iestādei.</p><p><strong>Jūsu valsts.</strong> Dažu valstu tiesību akti prasa vairāk, nekā teikts šajā politikā. Ko tie papildina, angļu valodā un attiecīgās valsts valodā, ir lapā <a href=\"/privacy/countries\">Jūsu valsts</a>.</p></section><section id=\"more\"><h2>11. Drošība, bērni un izmaiņas</h2><p>Mūsu drošības pasākumi ir lapā <a href=\"/security\">/security</a> (angliski). tafs nav paredzēts bērniem, un mēs apzināti nevācam personas datus no bērniem, kas jaunāki par 16 gadiem. Mēs mainām šo politiku tā, kā <a href=\"/lv/privacy#changes\">KIFF privātuma politika</a> to nosaka attiecībā uz sevi.</p></section><section id=\"contact\"><h2>12. Kontakti</h2><p>Privātuma jautājumi un pieprasījumi: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Oficiāli juridiski paziņojumi: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Lietotnes pašas noteikumi ir lapā <a href=\"/lv/tafs/terms\">/tafs/terms</a>.</p></section></article>")
+			var templ_7745c5c3_Var12 string
+			templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("lv"))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 92, Col: 315}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, " Tā apstiprinājumu ieraksts: līdz konta beigām.</li><li>Ierīces push žetons: līdz izrakstāties no lietotnes, noņemat ierīci vai Apple vai Google paziņo, ka žetona vairs nav. Ierīces publiskā atslēga, nosaukums, platforma un datumi: kamēr to izmantojat; kad to izrakstāt, tā tiek atzīmēta kā noņemta un glabāta līdz konta dzēšanai, lai KIFF varētu noraidīt tās novēlotu atbildi un parādīt, kura ierīce parakstīja agrāku. Piekļuves atslēgas publiskā atslēga, identifikators un nosaukums: kā tās ierīcei. Datora sesija: līdz 90 dienām vai līdz izrakstāties.</li><li>Jūsu konts: līdz tas tiek dzēsts. Pakalpojuma žurnāli: 30 dienas. tafs un planque krātuves glabā šifrētas laika punkta kopijas 35 dienas, ko izmanto tikai krātuves atjaunošanai pēc kļūmes.</li></ul><p>Viss pārējais ir <a href=\"/lv/privacy#retention\">KIFF glabāšanas sadaļā</a>.</p></section><section id=\"lawful-bases\"><h2>9. Tiesiskais pamats</h2><p>Līguma izpilde, lai uzturētu jūsu kontu un jūsu taf. Leģitīmās intereses — drošībai, krāpšanas novēršanai un ļaunprātīgas izmantošanas atklāšanai. Piekrišana — AI tafs (<a href=\"#ai\">5. sadaļa</a>). Juridisks pienākums — nodokļu uzskaitei. Sīkāka informācija ir <a href=\"/lv/privacy#lawful-bases\">KIFF privātuma politikā</a>.</p></section><section id=\"rights\"><h2>10. Jūsu tiesības</h2><p>Saskaņā ar VDAR jūs varat pieprasīt piekļuvi saviem datiem, to labošanu, dzēšanu, apstrādes ierobežošanu vai pārnesamu kopiju, iebilst pret apstrādi, kas balstīta uz leģitīmām interesēm, un atsaukt piekrišanu. Rakstiet uz <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; mēs atbildam bez nepamatotas kavēšanās un ne vēlāk kā viena mēneša laikā; sarežģītam pieprasījumam var būt vajadzīgi vēl divi mēneši, un par to mēs paziņojam pirmā mēneša laikā. Lietotnē Konts → Eksportēt manas sarunas lejupielādē jūsu pašu sarunas un piezīmes.</p><p>Lai dzēstu savu tafs kontu, atveriet lietotni, dodieties uz Konts un pieskarieties <em>Dzēst kontu</em>, pēc tam apstipriniet. Dzēšana ir neatgriezeniska. <a href=\"/lv/privacy#delete-account\">KIFF privātuma politika</a> apraksta, kas un kad tiek dzēsts un kā to pieprasīt pa e-pastu.</p><p>Jūs varat iesniegt sūdzību <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Igaunijas Datu aizsardzības inspekcijai (Andmekaitse Inspektsioon)</a> vai savas dzīvesvietas uzraudzības iestādei.</p><p><strong>Jūsu valsts.</strong> Dažu valstu tiesību akti prasa vairāk, nekā teikts šajā politikā. Ko tie papildina, angļu valodā un attiecīgās valsts valodā, ir lapā <a href=\"/privacy/countries\">Jūsu valsts</a>.</p></section><section id=\"more\"><h2>11. Drošība, bērni un izmaiņas</h2><p>Mūsu drošības pasākumi ir lapā <a href=\"/security\">/security</a> (angliski). tafs nav paredzēts bērniem, un mēs apzināti nevācam personas datus no bērniem, kas jaunāki par 16 gadiem. Mēs mainām šo politiku tā, kā <a href=\"/lv/privacy#changes\">KIFF privātuma politika</a> to nosaka attiecībā uz sevi.</p></section><section id=\"contact\"><h2>12. Kontakti</h2><p>Privātuma jautājumi un pieprasījumi: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Oficiāli juridiski paziņojumi: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Lietotnes pašas noteikumi ir lapā <a href=\"/lv/tafs/terms\">/tafs/terms</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -190,347 +249,347 @@ func tafsPrivacyGoogleLV() templ.Component {
 			}()
 		}
 		ctx = templ.InitializeContext(ctx)
-		templ_7745c5c3_Var10 := templ.GetChildren(ctx)
-		if templ_7745c5c3_Var10 == nil {
-			templ_7745c5c3_Var10 = templ.NopComponent
+		templ_7745c5c3_Var13 := templ.GetChildren(ctx)
+		if templ_7745c5c3_Var13 == nil {
+			templ_7745c5c3_Var13 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<section id=\"google\"><h2>6. Google lietotāju dati</h2>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "<section id=\"google\"><h2>6. Google lietotāju dati</h2>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("lv")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "<p>Kad to lūdzat, tafs lietotnes sadaļā Pievienot lietotnes savieno taf ar jūsu Google kontu, piemēram, ar Google Sheets vai Google Calendar, ko izmanto tā darbs. Šajā sadaļā aprakstīts, ko tafs dara ar datiem, ko saņem no Google.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "<p>Kad to lūdzat, tafs lietotnes sadaļā Pievienot lietotnes savieno taf ar jūsu Google kontu, piemēram, ar Google Sheets vai Google Calendar, ko izmanto tā darbs. Šajā sadaļā aprakstīts, ko tafs dara ar datiem, ko saņem no Google.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "<p>Kad to lūdzat, tafs lietotnes sadaļā Pievienot lietotnes savieno taf ar jūsu Google kontu, piemēram, ar jūsu Gmail vai ar Google Calendar vai Google Sheets, ko izmanto tā darbs. Šajā sadaļā aprakstīts, ko tafs dara ar datiem, ko saņem no Google.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<p>Kad to lūdzat, tafs lietotnes sadaļā Pievienot lietotnes savieno taf ar jūsu Google kontu, piemēram, ar jūsu Gmail vai ar Google Calendar vai Google Sheets, ko izmanto tā darbs. Šajā sadaļā aprakstīts, ko tafs dara ar datiem, ko saņem no Google.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "<ul>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "<ul>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("lv")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, "<li><strong>Ko tas lasa un raksta:</strong> to, kas vajadzīgs taf darbam: izklājlapas, ko tas uztur aktuālas, vai notikumus kalendāros, ko tas pārvalda. Tas tos maina tikai tad, ja to atļauj taf Card, un viss, kas pārsniedz Card limitus, gaida jūsu apstiprinājumu vai tiek noraidīts, kā nosaka Card.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "<li><strong>Ko tas lasa un raksta:</strong> to, kas vajadzīgs taf darbam: izklājlapas, ko tas uztur aktuālas, vai notikumus kalendāros, ko tas pārvalda. Tas tos maina tikai tad, ja to atļauj taf Card, un viss, kas pārsniedz Card limitus, gaida jūsu apstiprinājumu vai tiek noraidīts, kā nosaka Card.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<li><strong>Ko tas lasa un raksta:</strong> to, kas vajadzīgs taf darbam. Jūsu Gmail tas lasa jūsu ziņas un pavedienus, lai atrastu tās, uz kurām jāatbild, un raksta melnrakstus; e-pastu tas sūta tikai tad, ja to atļauj taf Card. Google Calendar un Google Sheets tas lasa notikumus kalendāros, ko tas pārvalda, vai izklājlapas, ko tas uztur aktuālas, un maina tās tikai tad, ja to atļauj taf Card. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<li><strong>Ko tas lasa un raksta:</strong> to, kas vajadzīgs taf darbam. Jūsu Gmail tas lasa jūsu ziņas un pavedienus, lai atrastu tās, uz kurām jāatbild, un raksta melnrakstus; e-pastu tas sūta tikai tad, ja to atļauj taf Card. Google Calendar un Google Sheets tas lasa notikumus kalendāros, ko tas pārvalda, vai izklājlapas, ko tas uztur aktuālas, un maina tās tikai tad, ja to atļauj taf Card. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if googleListed("Google Tasks") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, "Google Tasks tas lasa uzdevumu sarakstus, ko tas pārvalda, un pievieno, pabeidz, pārvieto vai dzēš uzdevumus tikai tad, ja to atļauj taf Card. ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "Google Tasks tas lasa uzdevumu sarakstus, ko tas pārvalda, un pievieno, pabeidz, pārvieto vai dzēš uzdevumus tikai tad, ja to atļauj taf Card. ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "Viss, kas pārsniedz Card limitus, gaida jūsu apstiprinājumu vai tiek noraidīts, kā nosaka Card.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "Viss, kas pārsniedz Card limitus, gaida jūsu apstiprinājumu vai tiek noraidīts, kā nosaka Card.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "<li><strong>Kāpēc:</strong> tikai lai veiktu darbu, ko iestatījāt šim taf, un lai parādītu jums, ar kuru Google kontu tas ir savienots: tā e-pasta adresi, ko glabā kopā ar savienojumu, līdz to atvienojat.</li>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "<li><strong>Kāpēc:</strong> tikai lai veiktu darbu, ko iestatījāt šim taf, un lai parādītu jums, ar kuru Google kontu tas ir savienots: tā e-pasta adresi, ko glabā kopā ar savienojumu, līdz to atvienojat.</li>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) > 0 || len(googleInHouse("lv")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<li><strong>Kā savienojas katra Google lietotne:</strong><ul>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "<li><strong>Kā savienojas katra Google lietotne:</strong><ul>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if len(googleManaged()) > 0 {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "<li>Caur mūsu pierakstīšanās partneri, kas norādīts lapā <a href=\"/subprocessors\">/subprocessors</a> (angliski): ")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var11 string
-				templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 141, Col: 153}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, ".</li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			if len(googleInHouse("lv")) > 0 {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<li>Caur paša tafs Google pierakstīšanos, bez cita uzņēmuma starpā: ")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var12 string
-				templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 144, Col: 112}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, ".</li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			for _, a := range googlePending("lv") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "<li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var13 string
-				templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 148, Col: 16}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "<li>Caur mūsu pierakstīšanās partneri, kas norādīts lapā <a href=\"/subprocessors\">/subprocessors</a> (angliski): ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var14 string
-				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("lv"))
+				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 148, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 147, Col: 153}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var15 string
-				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("lv").Line)
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, ".</li>")
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 148, Col: 75}
+					return templ_7745c5c3_Err
+				}
+			}
+			if len(googleInHouse("lv")) > 0 {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "<li>Caur paša tafs Google pierakstīšanos, bez cita uzņēmuma starpā: ")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var15 string
+				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 150, Col: 112}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, " ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, ".</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			for _, a := range googlePending("lv") {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "<li>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var16 string
-				templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("lv").AsksFor)
+				templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 149, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 154, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "<ul>")
+				var templ_7745c5c3_Var17 string
+				templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("lv"))
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 154, Col: 42}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				for _, s := range a.Scopes {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "<li><code>")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					var templ_7745c5c3_Var17 string
-					templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 152, Col: 26}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "</code>: ")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					var templ_7745c5c3_Var18 string
-					templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 152, Col: 45}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "</li>")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
+				var templ_7745c5c3_Var18 string
+				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("lv").Line)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 154, Col: 75}
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "</ul></li>")
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "</ul>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if googleBoth() {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "Lietotne, kas nosaukta abās vietās, savienojas vienā vai otrā veidā atkarībā no jūsu konta. Pašas Google pierakstīšanās lapa rāda, kuru veidu jūs atļaujat.")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		}
-		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, "<li><strong>Ko jūs atļaujat:</strong> jūs pierakstāties pašas Google lapā un izvēlaties, ko atļaut.<ul><li><strong>Caur mūsu pierakstīšanās partneri:</strong> tafs lūdz tikai to piekļuvi, kas vajadzīga taf rīkiem. Ja šāda šaurāka piekļuve nav iespējama, tas lūdz lietotnes parasto piekļuvi un pasaka to pirms pierakstīšanās. Ja parastā piekļuve ietvertu personas datus, ko taf neizmanto, tafs nesavienojas.</li><li><strong>Caur paša tafs Google pierakstīšanos:</strong> pierakstīšanās vienlaikus lūdz visu tālāk šai lietotnei norādīto piekļuvi, pat ja taf tikai lasa.</li></ul></li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		} else if len(googleInHouse("lv")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "<li><strong>Ko jūs atļaujat:</strong> jūs pierakstāties pašas Google lapā un izvēlaties, ko atļaut. Pierakstīšanās vienlaikus lūdz visu tālāk šai lietotnei norādīto piekļuvi, pat ja taf tikai lasa.</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, "<li><strong>Ko jūs atļaujat:</strong> jūs pierakstāties pašas Google lapā un izvēlaties, ko atļaut. tafs lūdz tikai to piekļuvi, kas vajadzīga taf rīkiem. Ja šāda šaurāka piekļuve nav iespējama, tas lūdz lietotnes parasto piekļuvi un pasaka to pirms pierakstīšanās. Ja parastā piekļuve ietvertu personas datus, ko taf neizmanto, tafs nesavienojas.</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "<li><strong>Kā taf to izmanto:</strong> taf izmanto tikai rīkus, kas apstiprināti tā Card. Katrs izsaukums pirms jebkādas nosūtīšanas tiek pārbaudīts pret atļauju tieši šim rīkam un šiem argumentiem, un izsaukums ārpus jūsu dotās piekļuves tiek atteikts. Kuras darbības katru reizi prasa jūsu apstiprinājumu, nosaka Card.</li>")
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		if len(googleInHouse("lv")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, "<li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if googleBoth() {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "<strong>Piekļuve, ko lūdz paša tafs Google pierakstīšanās:</strong>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			} else {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "<strong>Piekļuve, ko lūdz tafs:</strong>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "<ul>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			for _, a := range googleInHouse("lv") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "<li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, " ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var19 string
-				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
+				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("lv").AsksFor)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 187, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 155, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "<ul>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<ul>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				for _, s := range a.Scopes {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, "<li><code>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, "<li><code>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var20 string
 					templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 190, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 158, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "</code>: ")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "</code>: ")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var21 string
 					templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 190, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 158, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, "</li>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, "</li>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "</ul></li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "</ul></li>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "</ul>Lai cik daudz atļautu pierakstīšanās, taf izmanto tikai rīkus, kas ir tā Card.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, "</ul>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if googleBoth() {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "Lietotne, kas nosaukta abās vietās, savienojas vienā vai otrā veidā atkarībā no jūsu konta. Pašas Google pierakstīšanās lapa rāda, kuru veidu jūs atļaujat.")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
 		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "<li><strong>Kas glabā jūsu pierakstīšanos:</strong><ul><li><strong>Caur mūsu pierakstīšanās partneri:</strong> jūsu Google pierakstīšanos glabā mūsu pierakstīšanās partneris, kas norādīts lapā <a href=\"/subprocessors\">/subprocessors</a> (angliski), un tā nekad netiek dota taf vai planque. Ne taf, ne tafs neredz jūsu paroli vai jūsu Google žetonus. Cits jūsu taf, kam vajadzīga tāda pati piekļuve, atkārtoti izmanto pierakstīšanos, un katrs taf izmanto tikai rīkus, ko tam apstiprinājāt.</li><li><strong>Caur paša tafs Google pierakstīšanos:</strong> planque, paša tafs savienojumu pakalpojums, glabā jūsu Google žetonu jūsu uzņēmumam, šifrētu ar AWS KMS Eiropas Savienībā (Īrijā), un izmanto to tikai izsaukumam, ko atļauj taf Card. Tas nekad netiek dots taf, un ne taf, ne AI modelis neredz jūsu paroli vai jūsu Google žetonus. Cits jūsu taf, kam vajadzīga tāda pati piekļuve, atkārtoti izmanto pierakstīšanos, un katrs taf izmanto tikai rīkus, ko tam apstiprinājāt.</li></ul></li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "<li><strong>Ko jūs atļaujat:</strong> jūs pierakstāties pašas Google lapā un izvēlaties, ko atļaut.<ul><li><strong>Caur mūsu pierakstīšanās partneri:</strong> tafs lūdz tikai to piekļuvi, kas vajadzīga taf rīkiem. Ja šāda šaurāka piekļuve nav iespējama, tas lūdz lietotnes parasto piekļuvi un pasaka to pirms pierakstīšanās. Ja parastā piekļuve ietvertu personas datus, ko taf neizmanto, tafs nesavienojas.</li><li><strong>Caur paša tafs Google pierakstīšanos:</strong> pierakstīšanās vienlaikus lūdz visu tālāk šai lietotnei norādīto piekļuvi, pat ja taf tikai lasa.</li></ul></li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else if len(googleInHouse("lv")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "<li><strong>Kas glabā jūsu pierakstīšanos:</strong> planque, paša tafs savienojumu pakalpojums, glabā jūsu Google žetonu jūsu uzņēmumam, šifrētu ar AWS KMS Eiropas Savienībā (Īrijā), un izmanto to tikai izsaukumam, ko atļauj taf Card. Tas nekad netiek dots taf, un ne taf, ne AI modelis neredz jūsu paroli vai jūsu Google žetonus. Cits jūsu taf, kam vajadzīga tāda pati piekļuve, atkārtoti izmanto pierakstīšanos, un katrs taf izmanto tikai rīkus, ko tam apstiprinājāt.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "<li><strong>Ko jūs atļaujat:</strong> jūs pierakstāties pašas Google lapā un izvēlaties, ko atļaut. Pierakstīšanās vienlaikus lūdz visu tālāk šai lietotnei norādīto piekļuvi, pat ja taf tikai lasa.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "<li><strong>Kas glabā jūsu pierakstīšanos:</strong> jūsu Google pierakstīšanos glabā mūsu pierakstīšanās partneris, kas norādīts lapā <a href=\"/subprocessors\">/subprocessors</a> (angliski), un tā nekad netiek dota taf vai planque. Ne taf, ne tafs neredz jūsu paroli vai jūsu Google žetonus. Cits jūsu taf, kam vajadzīga tāda pati piekļuve, atkārtoti izmanto pierakstīšanos, un katrs taf izmanto tikai rīkus, ko tam apstiprinājāt.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "<li><strong>Ko jūs atļaujat:</strong> jūs pierakstāties pašas Google lapā un izvēlaties, ko atļaut. tafs lūdz tikai to piekļuvi, kas vajadzīga taf rīkiem. Ja šāda šaurāka piekļuve nav iespējama, tas lūdz lietotnes parasto piekļuvi un pasaka to pirms pierakstīšanās. Ja parastā piekļuve ietvertu personas datus, ko taf neizmanto, tafs nesavienojas.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, "<li><strong>Kā taf to izmanto:</strong> taf izmanto tikai rīkus, kas apstiprināti tā Card. Katrs izsaukums pirms jebkādas nosūtīšanas tiek pārbaudīts pret atļauju tieši šim rīkam un šiem argumentiem, un izsaukums ārpus jūsu dotās piekļuves tiek atteikts. Kuras darbības katru reizi prasa jūsu apstiprinājumu, nosaka Card.</li>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		if len(googleInHouse("lv")) > 0 {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "<li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if googleBoth() {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, "<strong>Piekļuve, ko lūdz paša tafs Google pierakstīšanās:</strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			} else {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "<strong>Piekļuve, ko lūdz tafs:</strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "<ul>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			for _, a := range googleInHouse("lv") {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var22 string
+				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 193, Col: 16}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "<ul>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				for _, s := range a.Scopes {
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "<li><code>")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					var templ_7745c5c3_Var23 string
+					templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
+					if templ_7745c5c3_Err != nil {
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 196, Col: 26}
+					}
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "</code>: ")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					var templ_7745c5c3_Var24 string
+					templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
+					if templ_7745c5c3_Err != nil {
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lv_tafs_privacy.templ`, Line: 196, Col: 45}
+					}
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "</li>")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "</ul></li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, "</ul>Lai cik daudz atļautu pierakstīšanās, taf izmanto tikai rīkus, kas ir tā Card.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
 		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "<li><strong>Kas vēl tos saņem:</strong> tas, ko taf nolasa no Google, nonāk pie AI modeļa, kas darbina taf, tikai pēc tam, kad to atļaujat (sk. <a href=\"#ai\">AI tafs</a>), un tas to glabā līdz 30 dienām saskaņā ar sava nodrošinātāja noteikumiem.<ul><li><strong>Caur mūsu pierakstīšanās partneri:</strong> tie iet arī caur mūsu pierakstīšanās partneri, kas veic katru izsaukumu.</li><li><strong>Caur paša tafs Google pierakstīšanos:</strong> planque izsauc Google pats, tāpēc neviens cits uzņēmums neveic izsaukumu un neglabā jūsu pierakstīšanos.</li></ul>Abi ir norādīti lapā <a href=\"/subprocessors\">/subprocessors</a> (angliski).</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "<li><strong>Kas glabā jūsu pierakstīšanos:</strong><ul><li><strong>Caur mūsu pierakstīšanās partneri:</strong> jūsu Google pierakstīšanos glabā mūsu pierakstīšanās partneris, kas norādīts lapā <a href=\"/subprocessors\">/subprocessors</a> (angliski), un tā nekad netiek dota taf vai planque. Ne taf, ne tafs neredz jūsu paroli vai jūsu Google žetonus. Cits jūsu taf, kam vajadzīga tāda pati piekļuve, atkārtoti izmanto pierakstīšanos, un katrs taf izmanto tikai rīkus, ko tam apstiprinājāt.</li><li><strong>Caur paša tafs Google pierakstīšanos:</strong> planque, paša tafs savienojumu pakalpojums, glabā jūsu Google žetonu jūsu uzņēmumam, šifrētu ar AWS KMS Eiropas Savienībā (Īrijā), un izmanto to tikai izsaukumam, ko atļauj taf Card. Tas nekad netiek dots taf, un ne taf, ne AI modelis neredz jūsu paroli vai jūsu Google žetonus. Cits jūsu taf, kam vajadzīga tāda pati piekļuve, atkārtoti izmanto pierakstīšanos, un katrs taf izmanto tikai rīkus, ko tam apstiprinājāt.</li></ul></li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else if len(googleInHouse("lv")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "<li><strong>Kas vēl tos saņem:</strong> tas, ko taf nolasa no Google, nonāk pie AI modeļa, kas darbina taf, tikai pēc tam, kad to atļaujat (sk. <a href=\"#ai\">AI tafs</a>), un tas to glabā līdz 30 dienām saskaņā ar sava nodrošinātāja noteikumiem. planque izsauc Google pats, tāpēc neviens cits uzņēmums neveic izsaukumu un neglabā jūsu pierakstīšanos. AI modeļa nodrošinātājs ir norādīts lapā <a href=\"/subprocessors\">/subprocessors</a> (angliski).</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 59, "<li><strong>Kas glabā jūsu pierakstīšanos:</strong> planque, paša tafs savienojumu pakalpojums, glabā jūsu Google žetonu jūsu uzņēmumam, šifrētu ar AWS KMS Eiropas Savienībā (Īrijā), un izmanto to tikai izsaukumam, ko atļauj taf Card. Tas nekad netiek dots taf, un ne taf, ne AI modelis neredz jūsu paroli vai jūsu Google žetonus. Cits jūsu taf, kam vajadzīga tāda pati piekļuve, atkārtoti izmanto pierakstīšanos, un katrs taf izmanto tikai rīkus, ko tam apstiprinājāt.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "<li><strong>Kas vēl tos saņem:</strong> tas, ko taf nolasa no Google, nonāk pie AI modeļa, kas darbina taf, tikai pēc tam, kad to atļaujat (sk. <a href=\"#ai\">AI tafs</a>), un tas to glabā līdz 30 dienām saskaņā ar sava nodrošinātāja noteikumiem. Tie iet arī caur mūsu pierakstīšanās partneri, kas veic katru izsaukumu. Abi ir norādīti lapā <a href=\"/subprocessors\">/subprocessors</a> (angliski).</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "<li><strong>Kas glabā jūsu pierakstīšanos:</strong> jūsu Google pierakstīšanos glabā mūsu pierakstīšanās partneris, kas norādīts lapā <a href=\"/subprocessors\">/subprocessors</a> (angliski), un tā nekad netiek dota taf vai planque. Ne taf, ne tafs neredz jūsu paroli vai jūsu Google žetonus. Cits jūsu taf, kam vajadzīga tāda pati piekļuve, atkārtoti izmanto pierakstīšanos, un katrs taf izmanto tikai rīkus, ko tam apstiprinājāt.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, "<li><strong>AI apmācība:</strong> Google lietotāju dati netiek izmantoti AI modeļu apmācībai.</li><li><strong>Attēli:</strong> tafs neveido un nerediģē attēlus vai video: tā AI raksta tekstu. Tas nekad neizmanto Google API vai Google lietotāju datus, lai izveidotu, rediģētu vai kopīgotu kāda intīmus attēlus (intīmi attēli bez piekrišanas, NCII) vai jebkuru citu personas attēlu.</li>")
+		if googleBoth() {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "<li><strong>Kas vēl tos saņem:</strong> tas, ko taf nolasa no Google, nonāk pie AI modeļa, kas darbina taf, tikai pēc tam, kad to atļaujat (sk. <a href=\"#ai\">AI tafs</a>), un tas to glabā līdz 30 dienām saskaņā ar sava nodrošinātāja noteikumiem.<ul><li><strong>Caur mūsu pierakstīšanās partneri:</strong> tie iet arī caur mūsu pierakstīšanās partneri, kas veic katru izsaukumu.</li><li><strong>Caur paša tafs Google pierakstīšanos:</strong> planque izsauc Google pats, tāpēc neviens cits uzņēmums neveic izsaukumu un neglabā jūsu pierakstīšanos.</li></ul>Abi ir norādīti lapā <a href=\"/subprocessors\">/subprocessors</a> (angliski).</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		} else if len(googleInHouse("lv")) > 0 {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 62, "<li><strong>Kas vēl tos saņem:</strong> tas, ko taf nolasa no Google, nonāk pie AI modeļa, kas darbina taf, tikai pēc tam, kad to atļaujat (sk. <a href=\"#ai\">AI tafs</a>), un tas to glabā līdz 30 dienām saskaņā ar sava nodrošinātāja noteikumiem. planque izsauc Google pats, tāpēc neviens cits uzņēmums neveic izsaukumu un neglabā jūsu pierakstīšanos. AI modeļa nodrošinātājs ir norādīts lapā <a href=\"/subprocessors\">/subprocessors</a> (angliski).</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		} else {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "<li><strong>Kas vēl tos saņem:</strong> tas, ko taf nolasa no Google, nonāk pie AI modeļa, kas darbina taf, tikai pēc tam, kad to atļaujat (sk. <a href=\"#ai\">AI tafs</a>), un tas to glabā līdz 30 dienām saskaņā ar sava nodrošinātāja noteikumiem. Tie iet arī caur mūsu pierakstīšanās partneri, kas veic katru izsaukumu. Abi ir norādīti lapā <a href=\"/subprocessors\">/subprocessors</a> (angliski).</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 64, "<li><strong>AI apmācība:</strong> Google lietotāju dati netiek izmantoti AI modeļu apmācībai.</li><li><strong>Attēli:</strong> tafs neveido un nerediģē attēlus vai video: tā AI raksta tekstu. Tas nekad neizmanto Google API vai Google lietotāju datus, lai izveidotu, rediģētu vai kopīgotu kāda intīmus attēlus (intīmi attēli bez piekrišanas, NCII) vai jebkuru citu personas attēlu.</li>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("lv")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "<li><strong>Cik ilgi un kur:</strong> jūsu izklājlapas un notikumi paliek jūsu Google kontā. Paša tafs krātuvē tas, ko atgriež rīks, tiek glabāts tikai līdz taf palaišanas beigām. planque, kas nodod tālāk katru izsaukumu, glabā to, ko atgriež Google, 24 stundas, lai atkārtots izsaukums saņemtu to pašu atbildi un nekad netiktu nosūtīts divreiz; pēc tam tas glabā tikai to, vai izsaukums tika nosūtīts. Sarunā tas, kas tikai nolasīts, tiek glabāts šifrēts, izmantots, līdz saruna ir bijusi neaktīva stundu un ne ilgāk kā četras stundas pēc nolasīšanas, un pēc tam automātiski dzēsts dažu dienu laikā. Palaišanas ieraksts un tās saruna tiek glabāti 30 dienas, un taf piezīmes — līdz noņemat taf (sk. <a href=\"#retention\">Cik ilgi mēs tos glabājam</a>).</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "<li><strong>Cik ilgi un kur:</strong> jūsu izklājlapas un notikumi paliek jūsu Google kontā. Paša tafs krātuvē tas, ko atgriež rīks, tiek glabāts tikai līdz taf palaišanas beigām. planque, kas nodod tālāk katru izsaukumu, glabā to, ko atgriež Google, 24 stundas, lai atkārtots izsaukums saņemtu to pašu atbildi un nekad netiktu nosūtīts divreiz; pēc tam tas glabā tikai to, vai izsaukums tika nosūtīts. Sarunā tas, kas tikai nolasīts, tiek glabāts šifrēts, izmantots, līdz saruna ir bijusi neaktīva stundu un ne ilgāk kā četras stundas pēc nolasīšanas, un pēc tam automātiski dzēsts dažu dienu laikā. Palaišanas ieraksts un tās saruna tiek glabāti 30 dienas, un taf piezīmes — līdz noņemat taf (sk. <a href=\"#retention\">Cik ilgi mēs tos glabājam</a>).</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 59, "<li><strong>Cik ilgi un kur:</strong> jūsu melnraksti, notikumi un izklājlapas paliek jūsu Google kontā. Paša tafs krātuvē tas, ko atgriež rīks, tiek glabāts tikai līdz taf palaišanas beigām. planque, kas nodod tālāk katru izsaukumu, glabā to, ko atgriež Google, 24 stundas, lai atkārtots izsaukums saņemtu to pašu atbildi un nekad netiktu nosūtīts divreiz; pēc tam tas glabā tikai to, vai izsaukums tika nosūtīts. Sarunā tas, kas tikai nolasīts, tiek glabāts šifrēts, izmantots, līdz saruna ir bijusi neaktīva stundu un ne ilgāk kā četras stundas pēc nolasīšanas, un pēc tam automātiski dzēsts dažu dienu laikā. Palaišanas ieraksts un tās saruna tiek glabāti 30 dienas, un taf piezīmes — līdz noņemat taf (sk. <a href=\"#retention\">Cik ilgi mēs tos glabājam</a>). Mūsu pierakstīšanās partneris, kas veic katru izsaukumu, var arī glabāt nosūtīto un Google atgriezto savos žurnālos līdz vienam gadam, Amerikas Savienotajās Valstīs.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 66, "<li><strong>Cik ilgi un kur:</strong> jūsu melnraksti, notikumi un izklājlapas paliek jūsu Google kontā. Paša tafs krātuvē tas, ko atgriež rīks, tiek glabāts tikai līdz taf palaišanas beigām. planque, kas nodod tālāk katru izsaukumu, glabā to, ko atgriež Google, 24 stundas, lai atkārtots izsaukums saņemtu to pašu atbildi un nekad netiktu nosūtīts divreiz; pēc tam tas glabā tikai to, vai izsaukums tika nosūtīts. Sarunā tas, kas tikai nolasīts, tiek glabāts šifrēts, izmantots, līdz saruna ir bijusi neaktīva stundu un ne ilgāk kā četras stundas pēc nolasīšanas, un pēc tam automātiski dzēsts dažu dienu laikā. Palaišanas ieraksts un tās saruna tiek glabāti 30 dienas, un taf piezīmes — līdz noņemat taf (sk. <a href=\"#retention\">Cik ilgi mēs tos glabājam</a>). Mūsu pierakstīšanās partneris, kas veic katru izsaukumu, var arī glabāt nosūtīto un Google atgriezto savos žurnālos līdz vienam gadam, Amerikas Savienotajās Valstīs.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "<li><strong>Kā to apturēt:</strong><ul><li>Atvienojiet Google lietotnē, sadaļā Pievienot lietotnes vai taf Card cilnē. Tā Google rīki apstājas nekavējoties, un tafs lūdz Google nekavējoties atsaukt pierakstīšanos; tas var tikt pabeigts nedaudz vēlāk.</li><li>Noņemiet taf, un tā savienojumi beidzas kopā ar to. Google pierakstīšanās, ko vēl izmanto kāds cits jūsu taf, paliek, līdz tiek noņemts pēdējais.</li><li>Noņemiet tafs piekļuvi jebkurā laikā savā Google kontā vietnē <a href=\"https://myaccount.google.com/permissions\">myaccount.google.com/permissions</a>. Jūsu taf vairs nepiekļūst Google, un lietotne jums paziņo, ka Google savienojums ir izrakstīts.</li><li>Dzēsiet savu kontu: tā taf, sarunas, piezīmes, faili un savienojumi tiek dzēsti nekavējoties, un no to laika punkta kopijām 35 dienu laikā, un tā Google žetoni tiek atsaukti, kur to atļauj Google.</li></ul></li></ul><p lang=\"en\">tafs's use and transfer to any other app of information received from Google APIs will adhere to <a href=\"https://developers.google.com/terms/api-services-user-data-policy\">Google API Services User Data Policy</a>, including the Limited Use requirements.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 67, "<li><strong>Kā to apturēt:</strong><ul><li>Atvienojiet Google lietotnē, sadaļā Pievienot lietotnes vai taf Card cilnē. Tā Google rīki apstājas nekavējoties, un tafs lūdz Google nekavējoties atsaukt pierakstīšanos; tas var tikt pabeigts nedaudz vēlāk.</li><li>Noņemiet taf, un tā savienojumi beidzas kopā ar to. Google pierakstīšanās, ko vēl izmanto kāds cits jūsu taf, paliek, līdz tiek noņemts pēdējais.</li><li>Noņemiet tafs piekļuvi jebkurā laikā savā Google kontā vietnē <a href=\"https://myaccount.google.com/permissions\">myaccount.google.com/permissions</a>. Jūsu taf vairs nepiekļūst Google, un lietotne jums paziņo, ka Google savienojums ir izrakstīts.</li><li>Dzēsiet savu kontu: tā taf, sarunas, piezīmes, faili un savienojumi tiek dzēsti nekavējoties, un no to laika punkta kopijām 35 dienu laikā, un tā Google žetoni tiek atsaukti, kur to atļauj Google.</li></ul></li></ul><p lang=\"en\">tafs's use and transfer to any other app of information received from Google APIs will adhere to <a href=\"https://developers.google.com/terms/api-services-user-data-policy\">Google API Services User Data Policy</a>, including the Limited Use requirements.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

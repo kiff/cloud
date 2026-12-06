@@ -47,6 +47,9 @@ templ TafsPrivacyCS() {
 						<li><strong>{ hostedBrowserWords("cs").Label }</strong> { hostedBrowserWords("cs").Text }</li>
 					}
 					<li><strong>{ bankDataWords("cs").Label }</strong> { bankDataWords("cs").Text }</li>
+					if VoiceForCustomers {
+						<li><strong>{ voiceWords("cs").Label }</strong> { voiceWords("cs").Text }</li>
+					}
 					<li><strong>Práce vašich tafů:</strong> běhy, chaty, hlášení a poznámky v paměti každého tafu a soubory, které doručí, uchovávané námi jako zpracovatelem. Soubory, které vaše tafy doručí, vidí všichni ve vašem účtu.</li>
 					<li><strong>Dveře:</strong> když otevřete dveře, aby lidé mohli tafu psát e-mailem, přes Slack nebo Telegram, služba tafs uchovává každého odesílatele, kterého spárujete, podle jeho e-mailové adresy, ID člena ve Slacku nebo ID uživatele v Telegramu (u dveří přes WhatsApp telefonní číslo), se jménem, které mu dáte, dokud dveře nebo taf neodstraníte. Zpráva od někoho, koho jste nespárovali, na vás čeká jako klepání, s tím, kdo ji napsal a co říká, až 30 dní po posledním. Zpráva spárovaného odesílatele jde do chatu tafu a uchovává se jako zbytek chatu. Slack a Telegram přenášejí zprávy podle svých vlastních podmínek. { doorMailWords("cs") }</li>
 					<li><strong>Nákupy:</strong> Solo a balíčky kreditů prodává Apple prostřednictvím App Store, nebo Google prostřednictvím fakturace Google Play. Sdělují nám, co bylo zakoupeno, pro který účet KIFF (náhodné id), kdy, a referenční údaje jejich transakce nebo objednávky. Nesdělují nám vaše Apple ID ani účet Google, jméno, e-mailovou adresu ani kartu.</li>
@@ -70,6 +73,9 @@ templ TafsPrivacyCS() {
 				<h2>7. Kdo další údaje dostává</h2>
 				<p>Vaše osobní údaje neprodáváme a nesdílíme je pro reklamní účely.</p>
 				<p>Pro tafs využíváme tyto společnosti: Amazon Web Services (hosting, včetně úložiště tafs a připojení planque), Clerk (přihlašování k účtům KIFF), Anthropic (AI model, provozovaný společností Anthropic, Amazon Web Services, Google Cloud nebo Microsoft Azure), Composio (přihlášení spravovaných připojení a volání, o jejichž provedení jej planque požádá), Apple (push upozornění), Google (push upozornění v Androidu a fakturace Google Play) a Amazon SES (e-mailové dveře tafu; nahlášené odpovědi, které jdou týmu KIFF). Oficiální aktuální seznam, včetně toho, s čím která z nich přichází do styku a kde, je na <a href="/subprocessors">/subprocessors</a> (anglicky).</p>
+				if VoiceForCustomers {
+					<p>{ voiceWords("cs").Sharing }</p>
+				}
 				<p>Některé z nich se nacházejí mimo Evropský hospodářský prostor, převážně ve Spojených státech. <a href="/cs/privacy#transfers">Zásady ochrany osobních údajů KIFF</a> uvádějí, jak jsou tato předání zajištěna.</p>
 				<p><strong>Vaše země.</strong> Právní předpisy některých zemí vyžadují více, než uvádějí tyto zásady. Co doplňují, v angličtině a v jazyce dané země, najdete na stránce <a href="/privacy/countries">Vaše země</a>.</p>
 			</section>

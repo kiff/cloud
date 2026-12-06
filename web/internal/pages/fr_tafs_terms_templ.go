@@ -86,59 +86,72 @@ func TafsTermsFR() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, " ; ils n'expirent pas. Chaque exécution d'un taf utilise des crédits pour l'IA qu'elle a utilisée. Coach et la configuration de tafs sont inclus, dans les limites d'un usage raisonnable de Coach. Ce sont les prix de la plupart des pays de la zone euro ; le prix dépend du pays de votre compte App Store ou Google Play. Ailleurs, l'App Store ou Google Play affiche le prix dans votre devise, taxes locales comprises ou non selon les règles de votre pays, et c'est ce prix que vous payez. Les prix en vigueur sont sur la <a href=\"/pricing\">page des tarifs</a> (en anglais) ; tafs fait aussi partie du forfait Company de KIFF.</p><p>Solo Plus, à ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, " ; ils n'expirent pas. Chaque exécution d'un taf utilise des crédits pour l'IA qu'elle a utilisée.")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var6 string
-			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(tafsFR.Cost.money(TafsSoloPlusCents))
+			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(voiceTermsWords("fr"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/fr_tafs_terms.templ`, Line: 44, Col: 59}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/fr_tafs_terms.templ`, Line: 43, Col: 563}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " par mois avec ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " Coach et la configuration de tafs sont inclus, dans les limites d'un usage raisonnable de Coach. Ce sont les prix de la plupart des pays de la zone euro ; le prix dépend du pays de votre compte App Store ou Google Play. Ailleurs, l'App Store ou Google Play affiche le prix dans votre devise, taxes locales comprises ou non selon les règles de votre pays, et c'est ce prix que vous payez. Les prix en vigueur sont sur la <a href=\"/pricing\">page des tarifs</a> (en anglais) ; tafs fait aussi partie du forfait Company de KIFF.</p><p>Solo Plus, à ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var7 string
-			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsFR.Cost.number(TafsSoloPlusCredits))
+			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(tafsFR.Cost.money(TafsSoloPlusCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/fr_tafs_terms.templ`, Line: 44, Col: 117}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/fr_tafs_terms.templ`, Line: 44, Col: 59}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " crédits par mois, et Solo Max, à ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " par mois avec ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var8 string
-			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsFR.Cost.money(TafsSoloMaxCents))
+			templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(tafsFR.Cost.number(TafsSoloPlusCredits))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/fr_tafs_terms.templ`, Line: 44, Col: 192}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/fr_tafs_terms.templ`, Line: 44, Col: 117}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, " par mois avec ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, " crédits par mois, et Solo Max, à ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var9 string
-			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsFR.Cost.number(TafsSoloMaxCredits))
+			templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(tafsFR.Cost.money(TafsSoloMaxCents))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/fr_tafs_terms.templ`, Line: 44, Col: 249}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/fr_tafs_terms.templ`, Line: 44, Col: 192}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, ", sont Solo avec plus de crédits, vendus de la même façon. Ils sont aussi vendus sur kiff.dev, où KIFF les facture TVA comprise, tout comme Solo et les packs de crédits. Sur kiff.dev, le passage entre Solo, Solo Plus et Solo Max se fait dans l'abonnement en cours. Passer à un forfait supérieur prend effet une fois le paiement reçu, normalement immédiatement, et est facturé le jour même pour un mois du nouveau forfait, moins la part non utilisée du forfait en cours ; les crédits mensuels du nouveau forfait remplacent ce qui reste de ceux du forfait en cours, et le forfait se renouvelle ensuite à cette date chaque mois. Passer à un forfait inférieur prend effet au prochain renouvellement, et rien n'est facturé pour ce changement d'ici là. Les crédits inclus d'un mois expirent à la fin du mois ; les packs n'expirent jamais.</p><p>Il n'y a pas de période d'essai. Solo acheté dans l'app se gère et se résilie dans vos abonnements Apple ou Google Play, selon les conditions de cette boutique pour le paiement, le renouvellement et les remboursements. Un forfait court jusqu'à la fin de la période que vous avez payée. Si vous êtes un consommateur dans l'UE ou en République de Corée, vous pouvez vous rétracter dans les 14 jours suivant l'achat. Un pack de crédits acheté sur kiff.dev est remboursé sur demande dans les 14 jours suivant son achat, pour les crédits qui lui restent ; les crédits déjà utilisés ne sont pas remboursés. Les <a href=\"/fr/terms#fees\">conditions d'utilisation de KIFF, § 8</a>, en donnent le détail.</p></section><section id=\"liability\"><h2>7. Responsabilité</h2><p>À l'exception des garanties prévues par les conditions de KIFF (§ 10), tafs est fourni « en l'état » et « selon disponibilité ». Dans toute la mesure permise par la loi, aucune partie n'est responsable des dommages indirects ou consécutifs, et la responsabilité totale de chaque partie est limitée comme le prévoient les <a href=\"/fr/terms#liability\">conditions d'utilisation de KIFF, § 12</a>. Rien ne limite une responsabilité que la loi ne permet pas de limiter.</p></section><section id=\"termination\"><h2>8. Fin</h2><p>Vous pouvez arrêter à tout moment : supprimez votre compte dans l'app, dans Compte → <em>Supprimer le compte</em>. Exportez d'abord vos chats, depuis Compte → Exporter mes chats. Nous pouvons mettre fin à votre utilisation en cas de manquement substantiel auquel il n'est pas remédié dans les trente jours suivant une notification, ou immédiatement en cas de violation de la politique d'utilisation acceptable. Vos droits de partir et d'emporter vos données figurent dans les <a href=\"/fr/terms#term\">conditions d'utilisation de KIFF, § 9</a>.</p></section><section id=\"governing-law\"><h2>9. Modifications et droit applicable</h2><p>Nous modifions ces conditions de la manière dont les conditions de KIFF le prévoient pour elles-mêmes (§ 16). Elles sont régies par le droit de la République d'Estonie, et les litiges relèvent du tribunal du comté de Harju, à Tallinn. Si vous êtes un consommateur résidant dans un autre État membre de l'UE, les règles impératives de protection des consommateurs de votre pays de résidence continuent de s'appliquer.</p></section><section id=\"contact\"><h2>10. Contact</h2><p>Questions contractuelles : <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Aide avec l'app : <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Confidentialité : <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a> ; la façon dont tafs traite les données personnelles est décrite dans la <a href=\"/fr/tafs/privacy\">politique de confidentialité de tafs</a>.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, " par mois avec ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var10 string
+			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(tafsFR.Cost.number(TafsSoloMaxCredits))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/fr_tafs_terms.templ`, Line: 44, Col: 249}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, ", sont Solo avec plus de crédits, vendus de la même façon. Ils sont aussi vendus sur kiff.dev, où KIFF les facture TVA comprise, tout comme Solo et les packs de crédits. Sur kiff.dev, le passage entre Solo, Solo Plus et Solo Max se fait dans l'abonnement en cours. Passer à un forfait supérieur prend effet une fois le paiement reçu, normalement immédiatement, et est facturé le jour même pour un mois du nouveau forfait, moins la part non utilisée du forfait en cours ; les crédits mensuels du nouveau forfait remplacent ce qui reste de ceux du forfait en cours, et le forfait se renouvelle ensuite à cette date chaque mois. Passer à un forfait inférieur prend effet au prochain renouvellement, et rien n'est facturé pour ce changement d'ici là. Les crédits inclus d'un mois expirent à la fin du mois ; les packs n'expirent jamais.</p><p>Il n'y a pas de période d'essai. Solo acheté dans l'app se gère et se résilie dans vos abonnements Apple ou Google Play, selon les conditions de cette boutique pour le paiement, le renouvellement et les remboursements. Un forfait court jusqu'à la fin de la période que vous avez payée. Si vous êtes un consommateur dans l'UE ou en République de Corée, vous pouvez vous rétracter dans les 14 jours suivant l'achat. Un pack de crédits acheté sur kiff.dev est remboursé sur demande dans les 14 jours suivant son achat, pour les crédits qui lui restent ; les crédits déjà utilisés ne sont pas remboursés. Les <a href=\"/fr/terms#fees\">conditions d'utilisation de KIFF, § 8</a>, en donnent le détail.</p></section><section id=\"liability\"><h2>7. Responsabilité</h2><p>À l'exception des garanties prévues par les conditions de KIFF (§ 10), tafs est fourni « en l'état » et « selon disponibilité ». Dans toute la mesure permise par la loi, aucune partie n'est responsable des dommages indirects ou consécutifs, et la responsabilité totale de chaque partie est limitée comme le prévoient les <a href=\"/fr/terms#liability\">conditions d'utilisation de KIFF, § 12</a>. Rien ne limite une responsabilité que la loi ne permet pas de limiter.</p></section><section id=\"termination\"><h2>8. Fin</h2><p>Vous pouvez arrêter à tout moment : supprimez votre compte dans l'app, dans Compte → <em>Supprimer le compte</em>. Exportez d'abord vos chats, depuis Compte → Exporter mes chats. Nous pouvons mettre fin à votre utilisation en cas de manquement substantiel auquel il n'est pas remédié dans les trente jours suivant une notification, ou immédiatement en cas de violation de la politique d'utilisation acceptable. Vos droits de partir et d'emporter vos données figurent dans les <a href=\"/fr/terms#term\">conditions d'utilisation de KIFF, § 9</a>.</p></section><section id=\"governing-law\"><h2>9. Modifications et droit applicable</h2><p>Nous modifions ces conditions de la manière dont les conditions de KIFF le prévoient pour elles-mêmes (§ 16). Elles sont régies par le droit de la République d'Estonie, et les litiges relèvent du tribunal du comté de Harju, à Tallinn. Si vous êtes un consommateur résidant dans un autre État membre de l'UE, les règles impératives de protection des consommateurs de votre pays de résidence continuent de s'appliquer.</p></section><section id=\"contact\"><h2>10. Contact</h2><p>Questions contractuelles : <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Aide avec l'app : <a href=\"mailto:support@kiff.dev\">support@kiff.dev</a>. Confidentialité : <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a> ; la façon dont tafs traite les données personnelles est décrite dans la <a href=\"/fr/tafs/privacy\">politique de confidentialité de tafs</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

@@ -25,7 +25,7 @@ templ subprocessorsHeadFR() {
 		<p class="legal-badge">Sous-traitants ultérieurs · v0.1</p>
 		<h1>Sous-traitants ultérieurs</h1>
 		<p class="legal-meta">
-			<strong>Dernière mise à jour :</strong> 5 décembre 2026.
+			<strong>Dernière mise à jour :</strong> 6 décembre 2026.
 		</p>
 		<p class="legal-disclaimer">
 			Les sociétés auxquelles Kiff Agents OÜ fait appel pour
@@ -133,6 +133,12 @@ templ subprocessorsListFR() {
 						<td>Ce qui lui est envoyé : comme dans la ligne d'Anthropic, et seulement tant qu'il est le fournisseur utilisé. Microsoft gère le point de terminaison ; Anthropic traite ce qui est envoyé, selon ses propres conditions, comme dans la ligne d'Anthropic</td>
 						<td>Union européenne : uniquement un déploiement hébergé sur Azure dans la zone de données UE</td>
 					</tr>
+					<tr id="azure-speech">
+						<td>Microsoft Azure (voix)</td>
+						<td>La voix dans tafs : comprendre ce qu'une personne dit à son taf et lui lire à voix haute les réponses du taf, via le service vocal de Microsoft et un modèle vocal d'OpenAI exploité par Microsoft. Il héberge aussi le relais de tafs voice, qui transmet l'audio et n'en garde rien. Seulement pour les personnes qui ont activé la voix. tafs uniquement</td>
+						<td>Ce que le micro entend, de l'appui jusqu'à ce que la personne s'arrête, et les réponses du taf et ses résultats terminés, avec les codes et les clés masqués. tafs ne garde aucun enregistrement. Microsoft n'en garde rien, sauf une partie que ses contrôles automatiques signalent comme un abus possible, gardée pour être examinée par ses équipes en Europe</td>
+						<td>Union européenne : un déploiement dans la zone de données UE en Suède ; Microsoft peut le traiter dans tout État membre de l'UE</td>
+					</tr>
 				</tbody>
 			</table>
 		</div>
@@ -187,7 +193,7 @@ templ subprocessorsChangesFR() {
 
 		<p class="legal-footnote">
 			<strong>Version du document :</strong> v0.1.<br/>
-			<strong>Dernière mise à jour :</strong> 5 décembre 2026.
+			<strong>Dernière mise à jour :</strong> 6 décembre 2026.
 		</p>
 	</section>
 }
