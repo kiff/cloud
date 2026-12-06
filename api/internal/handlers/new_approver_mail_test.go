@@ -110,6 +110,15 @@ func TestTheRemovedPhonesOwnKeysComingBackSendTheMail(t *testing.T) {
 	if got := mails(notices); len(got) != 1 || !strings.Contains(got[0], "Pixel can approve on KIFF now") {
 		t.Fatalf("the removed phone's own keys coming back: %v", got)
 	}
+	// It came back as a new device: a new id, live, and the removed one stays
+	// removed, so its 30 days and its earlier sessions are never revived.
+	back, err := r.devices.FindByKey(context.Background(), "t_ana", "user_ana", []byte(lost.der))
+	if err != nil || back.ID == d.ID || back.IsRevoked() {
+		t.Fatalf("the removed phone back: %+v %v, want a new device beside %s", back, err, d.ID)
+	}
+	if old, err := r.devices.Get(context.Background(), d.ID); err != nil || !old.IsRevoked() {
+		t.Fatalf("the removed device after its keys came back: %+v %v", old, err)
+	}
 }
 
 func TestAKnownDeviceWithAnotherApprovalKeyIsToldAsARelink(t *testing.T) {
