@@ -159,20 +159,20 @@ func TafsPrivacyZH() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<li><strong>您的 taf 的工作：</strong>每個 taf 的執行、對話、報告、記憶備註及其交付的檔案，以處理者身分保存。您帳戶中的每個人都能看到您的 taf 交付的檔案。</li><li><strong>門：</strong> 當您開啟一道門，讓別人能透過電子郵件、Slack 或 Telegram 寫信給 taf 時，tafs 服務會保存您配對的每位寄件者，包括其電子郵件地址、Slack 成員 ID 或 Telegram 使用者 ID（WhatsApp 門則為電話號碼），以及您為其取的名稱，直到您移除該門或該 taf。您尚未配對者的訊息會以敲門的形式等您處理，包含寫信者與內容，最多保存至最近一次敲門後 30 天。已配對寄件者的訊息會進入 taf 的對話，並與對話的其他部分一樣保存。Slack 與 Telegram 依其各自的條款傳遞訊息。對於每段透過門進行的對話，tafs 服務會保存一個案件：寫信者及其名稱、主旨、每則訊息的內文與其附件的檔名（絕不保存檔案本身）、門是否證實了寫信者的身分、每封透過門寄出的回覆（照寄出時的樣子保存，包括寄給誰、主旨與內文，以及是 taf 還是您寄出的）、taf 最近一次的提議與其一行理由，以及您是否已結案或封存該案件。案件與 tafs 服務的其他儲存資料一樣加密保存，而非以每個帳戶各自的金鑰加密。案件會保存至最後一次變更後 30 天，每個 taf 最多保存最新的 100 個案件。")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<li><strong>您的 taf 的工作：</strong>每個 taf 的執行、對話、報告、記憶備註及其交付的檔案，以處理者身分保存。您帳戶中的每個人都能看到您的 taf 交付的檔案。</li><li><strong>門：</strong> 當您開啟一道門，讓別人能透過電子郵件、Slack 或 Telegram 寫信給 taf 時，tafs 服務會保存您配對的每位寄件者，包括其電子郵件地址、Slack 成員 ID 或 Telegram 使用者 ID（WhatsApp 門則為電話號碼），以及您為其取的名稱，直到您移除該門或該 taf。您尚未配對者的訊息會以敲門的形式等您處理，包含寫信者與內容，最多保存至最近一次敲門後 30 天。已配對寄件者的訊息會進入 taf 的對話，並與對話的其他部分一樣保存。Slack 與 Telegram 依其各自的條款傳遞訊息。對於每段透過門進行的對話，tafs 服務會保存一個案件：寫信者及其名稱、主旨、每則訊息的內文與其附件的檔名（絕不保存檔案本身）、門是否證實了寫信者的身分、每封透過門寄出的回覆（照寄出時的樣子保存，包括寄給誰、主旨與內文，以及是 taf 還是您寄出的）、taf 最近一次的提議與其一行理由，以及您是否已結案或封存該案件。案件與 tafs 服務的其他儲存資料一樣加密保存，而非以每個帳戶各自的金鑰加密。案件會保存至最後一次變更後 30 天，每個 taf 最多保存最新的 100 個案件。taf 擬好、等待您寄出的回覆，會連同內文另行保存 30 天，與案件分開。")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var10 string
 			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(doorMailWords("zh"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `zh_tafs_privacy.templ`, Line: 53, Col: 1315}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `zh_tafs_privacy.templ`, Line: 53, Col: 1410}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</li><li><strong>購買：</strong>Solo 與額度包由 Apple 透過 App Store 販售，或由 Google 透過 Google Play 計費販售。它們告訴我們買了什麼、為哪個 KIFF 帳戶（一個隨機 ID）、何時，以及其交易或訂單參考編號。它們不會給我們您的 Apple ID 或 Google 帳戶、姓名、電子郵件地址或信用卡。</li></ul><p>應用程式沒有分析或廣告追蹤器。</p></section><section id=\"ai\"><h2>5. tafs 中的 AI</h2><p>tafs 為 Coach 與您的 taf 使用 Anthropic 的 Claude AI。Claude 由 Anthropic 或我們子處理者頁面上列出的其中一家雲端供應商為我們運行。該頁面說明是哪一家，以及在哪裡。在任何內容送往 AI 之前，應用程式會先詢問您。</p><ul><li>送往它的內容：您寫給 Coach 與您的 taf 的內容、您附加的檔案、您連接的應用程式在 taf 工作時回傳給它的內容，以及 Coach 在應用程式中協助您時螢幕上的內容。</li><li>來自 Chrome：您在擴充功能的側邊欄寫訊息給 Coach 時，最前方的頁面（需先在該處允許 Coach 讀取頁面）。您在那裡寫給在其網站上的 taf 時也是如此。</li><li>永不送出的內容：您連接的應用程式所使用的密碼與金鑰，或您的指紋。</li><li>運行它的公司用它來回答，並在 30 天內刪除，除非被標示為違反該公司的使用規則，或法律要求保留。</li><li>在您允許之前不會送出任何內容。您可以在「帳戶」中撤回。</li></ul><p>當您撤回時，Coach 與您的 taf 會停止回覆您，而其執行依賴您同意的 taf 會暫停。為了證明您同意了什麼，tafs 會保留您給予或撤回的每項同意的紀錄（時間與其文字的版本），自最後一次變更起保留 10 年；刪除帳號會更早刪除這些紀錄。<a href=\"/zh/privacy#ai-in-tafs\">KIFF 隱私權政策</a>有詳細說明。</p><p>taf 在其 Card 允許的範圍內透過門自行寄出的回覆，開頭會有一行說明是 AI 助理代您寄出的。您自己寄出的回覆，即使是 taf 擬的草稿，也不會有這一行。</p></section>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</li><li><strong>購買：</strong>Solo 與額度包由 Apple 透過 App Store 販售，或由 Google 透過 Google Play 計費販售。它們告訴我們買了什麼、為哪個 KIFF 帳戶（一個隨機 ID）、何時，以及其交易或訂單參考編號。它們不會給我們您的 Apple ID 或 Google 帳戶、姓名、電子郵件地址或信用卡。</li></ul><p>應用程式沒有分析或廣告追蹤器。</p></section><section id=\"ai\"><h2>5. tafs 中的 AI</h2><p>tafs 為 Coach 與您的 taf 使用 Anthropic 的 Claude AI。Claude 由 Anthropic 或我們子處理者頁面上列出的其中一家雲端供應商為我們運行。該頁面說明是哪一家，以及在哪裡。在任何內容送往 AI 之前，應用程式會先詢問您。</p><ul><li>送往它的內容：您寫給 Coach 與您的 taf 的內容、您附加的檔案、您連接的應用程式在 taf 工作時回傳給它的內容，以及 Coach 在應用程式中協助您時螢幕上的內容。</li><li>來自 Chrome：您在擴充功能的側邊欄寫訊息給 Coach 時，最前方的頁面（需先在該處允許 Coach 讀取頁面）。您在那裡寫給在其網站上的 taf 時也是如此。</li><li>永不送出的內容：您連接的應用程式所使用的密碼與金鑰，或您的指紋。</li><li>運行它的公司用它來回答，並在 30 天內刪除，除非被標示為違反該公司的使用規則，或法律要求保留。</li><li>在您允許之前不會送出任何內容。您可以在「帳戶」中撤回。</li></ul><p>當您撤回時，Coach 與您的 taf 會停止回覆您，而其執行依賴您同意的 taf 會暫停。為了證明您同意了什麼，tafs 會保留您給予或撤回的每項同意的紀錄（時間與其文字的版本），自最後一次變更起保留 10 年；刪除帳號會更早刪除這些紀錄。<a href=\"/zh/privacy#ai-in-tafs\">KIFF 隱私權政策</a>有詳細說明。</p><p>taf 在其 Card 允許的範圍內透過門自行寄出的回覆，開頭會有一行說明是由 AI 代理撰寫的。您自己寄出的回覆，即使是 taf 擬的草稿，也不會有這一行。</p></section>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
