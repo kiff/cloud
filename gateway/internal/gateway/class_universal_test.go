@@ -229,6 +229,10 @@ func TestAToolUnderItsConnectorsAliasIsClassedByTheSlugTheAliasHashes(t *testing
 		return "connector_" + hex.EncodeToString(sum[:16])
 	}
 	query, send := alias("outlook", "OUTLOOK_QUERY_EMAILS"), alias("outlook", "OUTLOOK_SEND_EMAIL")
+	// The connector's own vector for the same tool: its alias format changing breaks this.
+	if query != "connector_adf1f1a80dfed71385c386229385d7a8" {
+		t.Fatalf("alias of (outlook, OUTLOOK_QUERY_EMAILS): %s", query)
+	}
 	for _, c := range []struct {
 		name string
 		tool Tool
@@ -238,6 +242,9 @@ func TestAToolUnderItsConnectorsAliasIsClassedByTheSlugTheAliasHashes(t *testing
 		{"its slug, its app", Tool{Name: "OUTLOOK_QUERY_EMAILS", UpstreamTool: "OUTLOOK_QUERY_EMAILS", VendorTool: query, App: "outlook", ReadOnly: true, Universal: true}, ClassRead, ""},
 		{"its slug, an app named otherwise", Tool{Name: "OUTLOOK_QUERY_EMAILS", UpstreamTool: "OUTLOOK_QUERY_EMAILS", VendorTool: query, App: "microsoft-outlook", ReadOnly: true, Universal: true}, ClassRead, ""},
 		{"its slug in lower case", Tool{Name: "outlook_get_message", UpstreamTool: "outlook_get_message", VendorTool: alias("outlook", "OUTLOOK_GET_MESSAGE"), App: "outlook", ReadOnly: true, Universal: true}, ClassRead, ""},
+		{"a second registration's suffix", Tool{Name: "OUTLOOK_QUERY_EMAILS_5vjs", UpstreamTool: "OUTLOOK_QUERY_EMAILS_5vjs", VendorTool: query, App: "outlook", ReadOnly: true, Universal: true}, ClassRead, ""},
+		{"a suffix on a send's alias", Tool{Name: "OUTLOOK_SEND_EMAIL_5vjs", UpstreamTool: "OUTLOOK_SEND_EMAIL_5vjs", VendorTool: send, App: "outlook", Universal: true}, ClassIrreversible, "verb"},
+		{"a draft by its slug: a write", Tool{Name: "OUTLOOK_CREATE_DRAFT_REPLY", UpstreamTool: "OUTLOOK_CREATE_DRAFT_REPLY", VendorTool: alias("outlook", "OUTLOOK_CREATE_DRAFT_REPLY"), App: "outlook", Universal: true}, ClassWrite, ""},
 		{"a send by its slug: a known verb", Tool{Name: "OUTLOOK_SEND_EMAIL", UpstreamTool: "OUTLOOK_SEND_EMAIL", VendorTool: send, App: "outlook", Universal: true}, ClassIrreversible, "verb"},
 		{"a read's name on a send's alias", Tool{Name: "OUTLOOK_QUERY_EMAILS", UpstreamTool: "OUTLOOK_QUERY_EMAILS", VendorTool: send, App: "outlook", ReadOnly: true, Universal: true}, ClassIrreversible, ClassByUnknown},
 		{"a name the asker chose", Tool{Name: "find_emails", UpstreamTool: "find_emails", VendorTool: query, App: "outlook", ReadOnly: true, Universal: true}, ClassIrreversible, ClassByUnknown},

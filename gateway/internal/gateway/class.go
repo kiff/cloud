@@ -492,12 +492,22 @@ var aliasedLogged sync.Map
 // does. The toolkit is the connection's app, or the slug's first word, as a
 // provider's slugs start with their toolkit (OUTLOOK_QUERY_EMAILS). "" when
 // the vendor tool isn't an alias or no name hashes to it: the alias is then
-// classed as it is, unknown and closed.
+// classed as it is, unknown and closed. Only a hash that matches counts, so
+// every form of the name tried is only a guess the hash then proves.
 func (t Tool) aliasedSlug() string {
 	if !connectorAlias.MatchString(t.VendorTool) {
 		return ""
 	}
+	var names []string
 	for _, name := range []string{t.UpstreamTool, t.Name} {
+		names = append(names, name)
+		// A second registration of the same tool carries a suffix of its own
+		// (OUTLOOK_QUERY_EMAILS_5vjs): the name without it is tried too.
+		if i := strings.LastIndex(name, "_"); i > 0 {
+			names = append(names, name[:i])
+		}
+	}
+	for _, name := range names {
 		for _, slug := range []string{name, strings.ToUpper(name)} {
 			if slug == "" {
 				continue
