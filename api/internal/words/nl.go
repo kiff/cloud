@@ -81,6 +81,7 @@ var nl = Words{
 		"amount_unverified":                "KIFF kon het bedrag niet lezen.",
 		"halted":                           "Je had het stilgezet.",
 		"halt_unavailable":                 "KIFF kon niet controleren of het was stilgezet.",
+		"class_unknown":                    "KIFF kent deze tool nog niet: elke aanroep vraagt je goedkeuring, en deze Card weigert in plaats van te vragen. Een limiet verhogen verandert daar niets aan.",
 	},
 	Categories: map[string]string{
 		"send_invoices": "Facturen versturen: tafs maakt elke factuur klaar. Jij keurt elke factuur goed voordat hij definitief wordt gemaakt en per e-mail naar de klant gaat.",

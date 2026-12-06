@@ -81,6 +81,7 @@ var es = Words{
 		"amount_unverified":                "KIFF no pudo leer su importe.",
 		"halted":                           "Lo habías bloqueado.",
 		"halt_unavailable":                 "KIFF no pudo comprobar si estaba bloqueado.",
+		"class_unknown":                    "KIFF aún no conoce esta herramienta: cada llamada necesita tu aprobación, y esta Card la rechaza en lugar de preguntar. Subir un límite no lo cambiará.",
 	},
 	Categories: map[string]string{
 		"send_invoices": "Enviar facturas: tafs prepara cada factura. Tú apruebas cada una antes de que se finalice y se envíe por correo a su cliente.",

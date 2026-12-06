@@ -232,10 +232,14 @@ func TestARefusalOfAToolKIFFCantClassNeverAsksToRaiseTheLimit(t *testing.T) {
 	r.gw.Catalog = catalog{unknown}
 	r.api.refuse[11] = kiffapi.Decision{Outcome: "blocked", Reasons: []string{"mandate_limit_reached"}}
 	got := r.call(t, "agent-key", amount(11, "op-unknown"))
-	for _, s := range []string{"blocked: class_unknown, mandate_limit_reached", "KIFF can't tell yet what this tool does", "Raising a Card limit won't change this"} {
+	for _, s := range []string{"blocked: class_unknown, mandate_limit_reached", "KIFF can't tell yet what this tool does", "Raising or widening the Card won't help"} {
 		if !strings.Contains(got.text, s) {
 			t.Errorf("text lacks %q: %q", s, got.text)
 		}
+	}
+	// A reader that keeps only the first line's first 160 characters (a run's reason line) still reads that the limit isn't it.
+	if first := []rune(strings.SplitN(got.text, "\n", 2)[0]); len(first) < 160 || !strings.Contains(string(first[:160]), "won't help") {
+		t.Errorf("the first 160 characters miss it: %q", got.text)
 	}
 	if strings.Contains(got.text, "raise the limit") {
 		t.Errorf("asks to raise the limit: %q", got.text)
@@ -247,5 +251,29 @@ func TestARefusalOfAToolKIFFCantClassNeverAsksToRaiseTheLimit(t *testing.T) {
 	known := r.call(t, "agent-key", amount(12, "op-known"))
 	if !strings.Contains(known.text, "raise the limit") || strings.Contains(known.text, "class_unknown") {
 		t.Errorf("a classed tool's limit: %q", known.text)
+	}
+
+	// A reviewed call (the platform's own tool on its control host, under a name no rule lists) runs within a counted
+	// opening, so when the count is spent the limit is real, raising it helps, and its own words stay.
+	t.Cleanup(func() { gateway.SetControlHosts(nil) })
+	gateway.SetControlHosts([]string{"http://tool.test"})
+	control := unknown
+	control.Control = true
+	r.gw.Catalog = catalog{control}
+	r.api.refuse[13] = kiffapi.Decision{Outcome: "blocked", Reasons: []string{"mandate_limit_reached"}}
+	counted := r.call(t, "agent-key", amount(13, "op-control"))
+	if !strings.Contains(counted.text, "raise the limit") || strings.Contains(counted.text, "class_unknown") {
+		t.Errorf("a reviewed call's limit: %q", counted.text)
+	}
+	r.api.mu.Lock()
+	marked := 0
+	for _, p := range r.api.params {
+		if p[gateway.ClassByParam] == gateway.ClassByUnknown && p[gateway.ClassReviewedParam] == true {
+			marked++
+		}
+	}
+	r.api.mu.Unlock()
+	if marked != 1 {
+		t.Errorf("calls sent as unknown and reviewed: %d, want the control call's alone", marked)
 	}
 }

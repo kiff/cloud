@@ -242,7 +242,9 @@ const (
 	// KIFF had classed it irreversible only because no rule knows the tool
 	// (ClassByUnknown), so it asked its owner each time on a Card that
 	// refuses instead. It comes first, so its next step is the one said: no
-	// Card limit, raised or not, would let it through.
+	// Card limit, raised or not, would let it through. The step leads with
+	// that, so a reader that keeps only the first line's start keeps it.
+	// Not for a reviewed call, whose counted opening makes its limit real.
 	ReasonClassUnknown = "class_unknown"
 )
 
@@ -273,7 +275,7 @@ var nextSteps = map[string]struct {
 	text  string
 	retry string
 }{
-	ReasonClassUnknown:    {"KIFF can't tell yet what this tool does, so it treats it as one that can't be undone: each call needs the owner's approval, and this Card refuses instead of asking. Raising a Card limit won't change this. Nothing was sent. Don't retry, and don't ask the owner to raise or widen the Card: tell them KIFF doesn't know this tool yet.", "none"},
+	ReasonClassUnknown:    {"Raising or widening the Card won't help: KIFF can't tell yet what this tool does, so it treats it as one that can't be undone, each call needs the owner's approval, and this Card refuses instead of asking. Don't retry, and don't ask the owner to raise or widen the Card: tell them KIFF doesn't know this tool yet.", "none"},
 	"no_mandate_issued":   {"No Card covers this tool for this agent. Ask the account owner to issue one, then call again with a new " + OperationArg + ".", "new_call"},
 	"mandate_not_covered": {"The agent's Card does not cover this call. Ask the account owner to change the Card, then call again with a new " + OperationArg + ".", "new_call"},
 	// K4: the Card covers the tool, but this kind of call (irreversible, money or delete) starts closed until the

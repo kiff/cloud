@@ -1240,8 +1240,10 @@ func (a *agent) decided(ctx context.Context, t Tool, in invocation.Invocation, p
 		reasons := d.Reasons
 		// A call KIFF classed irreversible only because no rule knows the tool asks its owner each time, and a Card that
 		// refuses past its totals refuses it as over a total: raising the limit wouldn't let it through, so the refusal
-		// says why instead. Any other reason (not covered, closed, halted) is said as it is.
-		if by, _ := params[ClassByParam].(string); by == ClassByUnknown && slices.Contains(reasons, "mandate_limit_reached") {
+		// says why instead. A reviewed call (a control host's) runs within a counted opening, so its limit is a real one
+		// and keeps its own words, as does any other reason (not covered, closed, halted).
+		by, _ := params[ClassByParam].(string)
+		if reviewed, _ := params[ClassReviewedParam].(bool); by == ClassByUnknown && !reviewed && slices.Contains(reasons, "mandate_limit_reached") {
 			reasons = append([]string{ReasonClassUnknown}, reasons...)
 		}
 		return a.finish(ctx, in.Key, from, invocation.StateRefused, invocation.Update{
