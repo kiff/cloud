@@ -70,10 +70,12 @@ type VoiceHoldGrant struct {
 // errVoiceRefused carries a refused hold's cap out of the session's
 // transaction, which it rolls back; limit says a Company call with voice
 // into the spend limit on found the limit reached, not only the credits
-// used.
+// used; company says the account's plan is Company's, whose voice a billing
+// admin can let into the spend limit.
 type errVoiceRefused struct {
-	cap   meter.VoiceCap
-	limit bool
+	cap     meter.VoiceCap
+	limit   bool
+	company bool
 }
 
 func (e errVoiceRefused) Error() string { return "voice hold refused: " + e.cap.Why }
@@ -104,7 +106,7 @@ func (v *VoiceMeter) Hold(ctx context.Context, tx pgx.Tx, ask VoiceHoldAsk, now 
 	intoLimit := tenant.VoiceIntoLimitOf(t).On
 	c := meter.CapVoice(meter.VoiceCapIn{Kind: b.Kind, Tier: b.Tier, Want: ask.Want, IncludedUsed: used, CreditsLeft: meter.VoiceCreditsLeft(b, intoLimit)})
 	if c.Why != "" {
-		return VoiceHoldGrant{Cap: c}, errVoiceRefused{cap: c, limit: intoLimit && b.Kind == meter.BalanceCompany}
+		return VoiceHoldGrant{Cap: c}, errVoiceRefused{cap: c, limit: intoLimit && b.Kind == meter.BalanceCompany, company: b.Kind == meter.BalanceCompany}
 	}
 	key, hash, err := meter.NewVoiceKey()
 	if err != nil {

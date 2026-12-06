@@ -248,6 +248,10 @@ func TestAVoiceCallNeedsAMinute(t *testing.T) {
 	if code != http.StatusPaymentRequired || out["error"] != meter.WhyVoiceCredits || out["hold"] != nil || out["access_token"] != nil {
 		t.Fatalf("19 credits: %d %v", code, out)
 	}
+	// Not Company's plan: no spend limit to let voice into, so none is named.
+	if _, named := out["spend_limit"]; named {
+		t.Fatalf("a Solo account's refusal names a spend limit: %v", out)
+	}
 	var after int
 	_ = r.pool.QueryRow(r.ctx, `SELECT count(*) FROM cloud_meta.voice_holds WHERE tenant_id = $1`, r.tenantID).Scan(&after)
 	if after != holds {
@@ -318,7 +322,7 @@ func TestTwoVoiceCallsIntoTheSpendLimitNeverHoldPastIt(t *testing.T) {
 	team := map[string]any{tenant.MetadataKeyPlan: "team", tenant.MetadataKeySeats: float64(1), tenant.MetadataKeyBillingSource: "stripe"}
 	off := newHoldRig(t, team, 1)
 	off.used(meter.CompanyCreditsPerSeat)
-	if code, out := off.mint(0, 600); code != http.StatusPaymentRequired || out["error"] != meter.WhyVoiceCredits {
+	if code, out := off.mint(0, 600); code != http.StatusPaymentRequired || out["error"] != meter.WhyVoiceCredits || out["spend_limit"] != true {
 		t.Fatalf("off, the pooled credits used: %d %v", code, out)
 	}
 

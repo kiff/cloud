@@ -196,6 +196,15 @@ func (h *DeviceAuthHandler) voiceSession(w http.ResponseWriter, r *http.Request)
 				voiceRefusal(w, http.StatusPaymentRequired, meter.WhyCompanyLimit, "the company's monthly spend limit is reached")
 				return
 			}
+			// On Company's plan the credits ran out with voice into the spend
+			// limit off (on, it's company_limit above): spend_limit says a
+			// billing admin can let calls go on, so the app's words say who,
+			// and never promise a setting another plan doesn't have.
+			if refused.company {
+				writeJSON(w, http.StatusPaymentRequired, map[string]any{"error": meter.WhyVoiceCredits,
+					"message": "not enough included minutes or credits left for a minute's call", "spend_limit": true})
+				return
+			}
 			voiceRefusal(w, http.StatusPaymentRequired, meter.WhyVoiceCredits, "not enough included minutes or credits left for a minute's call")
 			return
 		}

@@ -230,8 +230,12 @@ carries:
 
 A call that couldn't last a minute (or `max_seconds`, when that's less)
 answers `402 voice_credits`, or `402 no_plan`, and makes neither a hold nor
-a session. A Company account whose calls go past the credits answers `402
-company_limit` once the spend limit is reached.
+a session. On a Company plan, `voice_credits` also carries `"spend_limit":
+true`: the calls stopped at the pooled credits, and someone who manages billing
+can let them go on to the spend limit (below). Other plans have no spend
+limit, so their `voice_credits` doesn't carry it. A Company account whose calls
+go past the credits answers `402 company_limit` once the spend limit is
+reached.
 
 **Company: calls past the credits.** `PUT /v1/me/usage/voice
 {"into_limit": true}` lets a Company account's calls go past the pooled
