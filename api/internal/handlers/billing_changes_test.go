@@ -150,3 +150,48 @@ func TestTheVoiceSettingIsRecorded(t *testing.T) {
 		t.Fatalf("off as read: %+v", v)
 	}
 }
+
+// staleRead answers the account read a request starts with from before a
+// turn committed, as a request racing that turn would see it.
+type staleRead struct {
+	tenant.Store
+	then tenant.Tenant
+}
+
+func (s staleRead) Get(ctx context.Context, id string) (tenant.Tenant, error) {
+	if id == s.then.ID {
+		return s.then, nil
+	}
+	return s.Store.Get(ctx, id)
+}
+
+// An off whose account read was taken before an on committed still turns it
+// off, and records it from on: whether it changes is decided under the
+// write's own lock, not from the read the request started with.
+func TestAnOffRacingAnOnStillTurnsItOff(t *testing.T) {
+	r := newUsageRig(t, map[string]any{tenant.MetadataKeyPlan: "team"})
+	ctx := context.Background()
+	before, err := r.tenants.Get(ctx, r.id)
+	if err != nil || tenant.VoiceIntoLimitOf(before).On {
+		t.Fatalf("the account before: %+v %v", before, err)
+	}
+	on := tenant.BillingChange{At: r.now, By: "bob", PeriodStart: r.now}
+	if changed, err := r.tenants.TurnVoiceIntoLimit(ctx, r.id, true, on); err != nil || !changed {
+		t.Fatalf("the racing on: %v %v", changed, err)
+	}
+	r.mux = http.NewServeMux()
+	NewMeterUsageHandler(staleRead{Store: r.tenants, then: before}, r.meter, slog.Default()).WithClock(func() time.Time { return r.now }).
+		WithBalance(func(context.Context, tenant.Tenant) (meter.Balance, time.Time, error) {
+			return meter.Balance{}, time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC), nil
+		}).Register(r.mux)
+	if rr := serve(r.mux, r.admin(), http.MethodDelete, "/v1/me/usage/voice", "", nil); rr.Code != http.StatusOK || !strings.Contains(rr.Body.String(), `"on":false`) {
+		t.Fatalf("off: %d %s", rr.Code, rr.Body.String())
+	}
+	if got, _ := r.tenants.Get(ctx, r.id); tenant.VoiceIntoLimitOf(got).On {
+		t.Fatal("off was answered but the voice setting is still on")
+	}
+	cs, err := r.tenants.BillingChanges(ctx, r.id, 0)
+	if err != nil || len(cs) != 2 || cs[0].By != "alice" || cs[0].From != 1 || cs[0].To != 0 {
+		t.Fatalf("the records: %+v %v", cs, err)
+	}
+}

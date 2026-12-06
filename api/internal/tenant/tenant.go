@@ -274,10 +274,13 @@ type Store interface {
 	// never stored without it.
 	RaiseSpendLimit(ctx context.Context, id string, from, to, unset int64, rec BillingChange) error
 
-	// SetMetadataRecorded is SetMetadata for a setting that changes what
-	// the account may spend, with its record (BillingChange) written in the
-	// same step. value may not be nil.
-	SetMetadataRecorded(ctx context.Context, id, key string, value any, rec BillingChange) error
+	// TurnVoiceIntoLimit turns Company's voice-past-the-credits setting
+	// (MetadataKeyVoiceIntoLimit) to on, as rec.By at rec.At, deciding under
+	// the write's own lock whether it changes: false, with nothing written,
+	// when it already is on (or off). When it changes, its record is written
+	// in the same step, from what it was then. ErrNotFound when the tenant
+	// id does not exist.
+	TurnVoiceIntoLimit(ctx context.Context, id string, on bool, rec BillingChange) (bool, error)
 
 	// BillingChanges lists the account's billing changes, newest first, at
 	// most limit (and at most BillingChangesListed).

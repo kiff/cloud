@@ -85,24 +85,37 @@ func testRaiseSpendLimit(t *testing.T, store tenant.Store) {
 		t.Fatalf("the record: %+v", c)
 	}
 
-	// The voice setting, with its record; without one it isn't set.
-	on := tenant.BillingChange{At: time.Now(), By: "user_ben", Kind: tenant.BillingChangeVoiceIntoLimit, From: 0, To: 1, PeriodStart: time.Now()}
-	if err := store.SetMetadataRecorded(ctx, tt.ID, tenant.MetadataKeyVoiceIntoLimit, tenant.VoiceIntoLimitValue(true, "user_ben", time.Now()), tenant.BillingChange{}); !errors.Is(err, tenant.ErrNoBillingChange) {
+	// The voice setting, with its record; without one it isn't set. A turn
+	// to where it already is changes and records nothing.
+	on := tenant.BillingChange{At: time.Now(), By: "user_ben", PeriodStart: time.Now()}
+	if _, err := store.TurnVoiceIntoLimit(ctx, tt.ID, true, tenant.BillingChange{}); !errors.Is(err, tenant.ErrNoBillingChange) {
 		t.Fatalf("the voice setting without its record: %v", err)
 	}
 	if got, _ := store.Get(ctx, tt.ID); tenant.VoiceIntoLimitOf(got).On {
 		t.Fatal("the voice setting was set without its record")
 	}
-	if err := store.SetMetadataRecorded(ctx, tt.ID, tenant.MetadataKeyVoiceIntoLimit, tenant.VoiceIntoLimitValue(true, "user_ben", time.Now()), on); err != nil {
-		t.Fatal(err)
+	if changed, err := store.TurnVoiceIntoLimit(ctx, tt.ID, true, on); err != nil || !changed {
+		t.Fatalf("turning it on: %v %v", changed, err)
 	}
 	if got, _ := store.Get(ctx, tt.ID); !tenant.VoiceIntoLimitOf(got).On {
 		t.Fatal("the voice setting isn't on")
 	}
-	if cs, _ := store.BillingChanges(ctx, tt.ID, 0); len(cs) != 3 || cs[0].Kind != tenant.BillingChangeVoiceIntoLimit || cs[0].By != "user_ben" || cs[0].Via != "" || cs[0].To != 1 {
+	if cs, _ := store.BillingChanges(ctx, tt.ID, 0); len(cs) != 3 || cs[0].Kind != tenant.BillingChangeVoiceIntoLimit || cs[0].By != "user_ben" || cs[0].Via != "" || cs[0].From != 0 || cs[0].To != 1 {
 		t.Fatalf("the voice setting's record: %+v", cs)
 	}
-	if err := store.SetMetadataRecorded(ctx, tenant.NewID(), tenant.MetadataKeyVoiceIntoLimit, true, on); !errors.Is(err, tenant.ErrNotFound) {
+	if changed, err := store.TurnVoiceIntoLimit(ctx, tt.ID, true, on); err != nil || changed {
+		t.Fatalf("turning it on again: %v %v", changed, err)
+	}
+	if cs, _ := store.BillingChanges(ctx, tt.ID, 0); len(cs) != 3 {
+		t.Fatalf("a turn to where it was was recorded: %+v", cs)
+	}
+	if changed, err := store.TurnVoiceIntoLimit(ctx, tt.ID, false, on); err != nil || !changed {
+		t.Fatalf("turning it off: %v %v", changed, err)
+	}
+	if cs, _ := store.BillingChanges(ctx, tt.ID, 0); len(cs) != 4 || cs[0].From != 1 || cs[0].To != 0 {
+		t.Fatalf("turning it off's record: %+v", cs)
+	}
+	if _, err := store.TurnVoiceIntoLimit(ctx, tenant.NewID(), true, on); !errors.Is(err, tenant.ErrNotFound) {
 		t.Fatalf("an unknown account's setting: %v", err)
 	}
 	if cs, _ := store.BillingChanges(ctx, tt.ID, 1); len(cs) != 1 {

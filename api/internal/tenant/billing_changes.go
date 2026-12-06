@@ -50,6 +50,14 @@ func (c BillingChange) valid() error {
 	return nil
 }
 
+// onOff is a setting as a billing change records it: 1 on, 0 off.
+func onOff(on bool) int64 {
+	if on {
+		return 1
+	}
+	return 0
+}
+
 // stamped is c for the account id, with an id of its own.
 func (c BillingChange) stamped(id string) BillingChange {
 	c.Tenant, c.At, c.PeriodStart = id, c.At.UTC(), c.PeriodStart.UTC()

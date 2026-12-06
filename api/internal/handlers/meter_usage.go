@@ -1056,14 +1056,6 @@ func (h *MeterUsageHandler) voiceIntoLimitOff(w http.ResponseWriter, r *http.Req
 	h.setVoiceIntoLimit(w, r, false)
 }
 
-// onOff is a setting as a billing change records it: 1 on, 0 off.
-func onOff(on bool) int64 {
-	if on {
-		return 1
-	}
-	return 0
-}
-
 func (h *MeterUsageHandler) setVoiceIntoLimit(w http.ResponseWriter, r *http.Request, on bool) {
 	id, t, ok := h.account(w, r)
 	if !ok {
@@ -1077,29 +1069,33 @@ func (h *MeterUsageHandler) setVoiceIntoLimit(w http.ResponseWriter, r *http.Req
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "no_spend_limit", "message": "Only a Company plan has a spend limit."})
 		return
 	}
-	was := tenant.VoiceIntoLimitOf(t).On
-	// Turning it to what it is changes nothing: nothing is stored, no record is made, and who set it last and when
-	// stay as they were.
-	if was == on {
-		writeJSON(w, http.StatusOK, viewOfVoiceIntoLimit(id, t))
-		return
-	}
 	now := h.now().UTC()
-	// The change's record, written with it: who turned it, on which device, in which period, and what that period
-	// had spent past the included credits.
-	rec, err := billingChange(r.Context(), h.balance, id, t, tenant.BillingChangeVoiceIntoLimit, onOff(was), onOff(on), now)
+	// The change's record: who turned it, on which device, in which period, and what that period had spent past the
+	// included credits. The store decides under the write's own lock whether it changes, so an off is never answered
+	// without being stored, and writes the record with it, from what it was then.
+	rec, err := billingChange(r.Context(), h.balance, id, t, tenant.BillingChangeVoiceIntoLimit, 0, 0, now)
 	if err != nil {
 		h.logger.ErrorContext(r.Context(), "usage: voice into limit's balance read failed", slog.String("tenant", t.ID), slog.String("err", err.Error()))
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "could not record it"})
 		return
 	}
-	if err := h.tenants.SetMetadataRecorded(r.Context(), t.ID, tenant.MetadataKeyVoiceIntoLimit, tenant.VoiceIntoLimitValue(on, id.Subject, now), rec); err != nil {
+	changed, err := h.tenants.TurnVoiceIntoLimit(r.Context(), t.ID, on, rec)
+	if err != nil {
 		h.logger.ErrorContext(r.Context(), "usage: set voice into limit failed", slog.String("tenant", t.ID), slog.String("err", err.Error()))
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "could not record it"})
 		return
 	}
-	h.logger.InfoContext(r.Context(), "credits: voice into limit", slog.String("tenant", t.ID), slog.String("by", id.Subject),
-		slog.Bool("from", was), slog.Bool("to", on))
+	if !changed {
+		// It already was: nothing is stored or recorded, and who set it last and when stay as they were.
+		if cur, err := h.tenants.Get(r.Context(), t.ID); err == nil {
+			t = cur
+		}
+		v := viewOfVoiceIntoLimit(id, t)
+		v.On = on
+		writeJSON(w, http.StatusOK, v)
+		return
+	}
+	h.logger.InfoContext(r.Context(), "credits: voice into limit", slog.String("tenant", t.ID), slog.String("by", id.Subject), slog.Bool("to", on))
 	writeJSON(w, http.StatusOK, voiceIntoLimitView{On: on, By: id.Subject, At: &now})
 }
 

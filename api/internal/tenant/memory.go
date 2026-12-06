@@ -157,18 +157,30 @@ func (s *MemoryStore) RaiseSpendLimit(_ context.Context, id string, from, to, un
 	return nil
 }
 
-// SetMetadataRecorded implements Store.
-func (s *MemoryStore) SetMetadataRecorded(ctx context.Context, id, key string, value any, rec BillingChange) error {
+// TurnVoiceIntoLimit implements Store.
+func (s *MemoryStore) TurnVoiceIntoLimit(_ context.Context, id string, on bool, rec BillingChange) (bool, error) {
+	rec.Kind = BillingChangeVoiceIntoLimit
 	if err := rec.valid(); err != nil {
-		return err
-	}
-	if err := s.SetMetadata(ctx, id, key, value); err != nil {
-		return err
+		return false, err
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	t, ok := s.byID[id]
+	if !ok {
+		return false, ErrNotFound
+	}
+	was := VoiceIntoLimitOf(t).On
+	if was == on {
+		return false, nil
+	}
+	if t.Metadata == nil {
+		t.Metadata = map[string]any{}
+	}
+	t.Metadata[MetadataKeyVoiceIntoLimit] = VoiceIntoLimitValue(on, rec.By, rec.At)
+	s.byID[id] = t
+	rec.Kind, rec.From, rec.To = BillingChangeVoiceIntoLimit, onOff(was), onOff(on)
 	s.changes[id] = append(s.changes[id], rec.stamped(id))
-	return nil
+	return true, nil
 }
 
 // MarkCreditsWarned implements Store.
