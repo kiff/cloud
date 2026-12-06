@@ -86,11 +86,13 @@ type layoutView struct {
 }
 
 // layout draws m as the HTML part of an email: tables and inline styles, no
-// script, no web font, one column that fits a phone.
+// script, no web font, one column that fits a phone. The direction and language
+// are on the body and its tables too, not only on <html>: webmail such as Gmail
+// drops the <html> and <body> tags, and a right-to-left mail would read left to right.
 var layout = htmltemplate.Must(htmltemplate.New("layout").Parse(`<!doctype html><html lang="{{.LangTag}}" dir="{{.Dir}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>{{.Title}}</title></head>
-<body style="margin:0;padding:0">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="padding:24px 16px;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.5;color:#1a1a1a;text-align:{{.Align}}">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px">
+<body dir="{{.Dir}}" lang="{{.LangTag}}" style="margin:0;padding:0">
+<table role="presentation" dir="{{.Dir}}" lang="{{.LangTag}}" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td dir="{{.Dir}}" style="padding:24px 16px;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.5;color:#1a1a1a;text-align:{{.Align}}">
+<table role="presentation" dir="{{.Dir}}" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px">
 <tr><td style="padding:0 0 14px;border-bottom:3px solid {{.Amber}};text-align:{{.Align}}">{{range .Logos}}<img src="{{.}}" alt="" width="28" height="28" style="vertical-align:middle;margin:0 8px 0 0">{{end}}<strong style="vertical-align:middle;font-size:17px">{{.Brand}}</strong></td></tr>
 <tr><td style="padding:16px 0 0"></td></tr>
 <tr><td style="padding:0 0 12px;text-align:{{.Align}}">{{if .LeadHTML}}{{.LeadHTML}}{{else}}{{.Lead}}{{end}}</td></tr>{{if .Code}}

@@ -115,7 +115,7 @@ func (d NewDevice) place() string {
 			parts = append(parts, p)
 		}
 	}
-	return strings.Join(parts, ", ")
+	return strings.Join(parts, words.Of(d.Lang).Comma())
 }
 
 func newNewDeviceView(d NewDevice) newDeviceView {

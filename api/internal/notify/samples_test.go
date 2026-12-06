@@ -29,23 +29,34 @@ func TestWriteEmailSamples(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	// text writes a mail's subject and plain text beside its HTML.
+	text := func(name, subject, body string) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(dir, name+".txt"), []byte(subject+"\n\n"+body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
 	at := time.Date(2026, 11, 10, 20, 34, 0, 0, time.UTC)
 	asked := CodeAsked{At: at, Browser: "Chrome", Country: "FR"}
-	for _, lang := range []words.Lang{words.EN, words.FR, "ar"} {
+	for _, lang := range sampleLangs {
 		l := string(lang)
-		_, _, h, err := renderSignInCode("483 920", lang, asked)
+		sub, txt, h, err := renderSignInCode("483 920", lang, asked)
 		write(l+"-code", h, err)
-		_, _, h, err = renderSignInCodeOff(lang, asked)
+		text(l+"-code", sub, txt)
+		sub, txt, h, err = renderSignInCodeOff(lang, asked)
 		write(l+"-code-off", h, err)
-		_, _, h, err = renderSignInCodeChanged(false, lang, at)
+		text(l+"-code-off", sub, txt)
+		sub, txt, h, err = renderSignInCodeChanged(false, lang, at)
 		write(l+"-code-changed", h, err)
+		text(l+"-code-changed", sub, txt)
 	}
-	for _, lang := range []words.Lang{words.EN, words.FR} {
+	for _, lang := range sampleLangs {
 		l := string(lang)
 		nd := sampleNewDevice(t)
 		nd.Lang = lang
-		_, _, h, err := renderNewDevice(nd)
+		sub, txt, h, err := renderNewDevice(nd)
 		write(l+"-new-device", h, err)
+		text(l+"-new-device", sub, txt)
 		held := heldForTest()
 		held.Lang = lang
 		held.Agent = "Refund bot"
@@ -55,19 +66,28 @@ func TestWriteEmailSamples(t *testing.T) {
 		} else {
 			held.ActionWords, held.AmountText, held.Reason = "Refund a payment", "€47.00", "€47.00 is over the €40.00 limit for one call"
 		}
-		_, _, h, err = renderHeld(held)
+		sub, txt, h, err = renderHeld(held)
 		write(l+"-held", h, err)
-		_, _, h2 := renderInvite(MemberInvite{Account: "Acme", Role: "admin", InvitedBy: "", AcceptURL: "https://app.kiff.dev/invite/abc", ExpiresAt: at.Add(72 * time.Hour), Lang: lang})
+		text(l+"-held", sub, txt)
+		sub, txt, h2 := renderInvite(MemberInvite{Account: "Acme", Role: "admin", InvitedBy: "", AcceptURL: "https://app.kiff.dev/invite/abc", ExpiresAt: at.Add(72 * time.Hour), Lang: lang})
 		write(l+"-invite", h2, nil)
+		text(l+"-invite", sub, txt)
 	}
-	e := words.AccountEmailFor(words.EN)
-	for name, m := range map[string]mail{
-		"en-suspended":   {Lang: words.EN, Title: e.SuspendedSubject, Lead: e.SuspendedBody},
-		"en-unsuspended": {Lang: words.EN, Title: e.UnsuspendedSubject, Lead: e.UnsuspendedBody},
-		"en-support": {Lang: words.EN, Title: e.SupportSubject, Lead: e.SupportBody,
-			Buttons: []mailButton{{Label: e.SupportView, URL: "https://app.kiff.dev/dashboard/support/tkt_1"}}},
-	} {
-		h, err := renderLayout(m)
-		write(name, h, err)
+	for _, lang := range sampleLangs {
+		l := string(lang)
+		e := words.AccountEmailFor(lang)
+		for name, m := range map[string]mail{
+			"-suspended":   {Lang: lang, Title: e.SuspendedSubject, Lead: e.SuspendedBody},
+			"-unsuspended": {Lang: lang, Title: e.UnsuspendedSubject, Lead: e.UnsuspendedBody},
+			"-support": {Lang: lang, Title: e.SupportSubject, Lead: e.SupportBody,
+				Buttons: []mailButton{{Label: e.SupportView, URL: "https://app.kiff.dev/dashboard/support/tkt_1"}}},
+		} {
+			h, err := renderLayout(m)
+			write(l+name, h, err)
+		}
 	}
 }
+
+// sampleLangs are the languages the samples are written in: English as the
+// reference, French, and the right-to-left languages.
+var sampleLangs = []words.Lang{words.EN, words.FR, "ar", "he", "ur", "fa"}

@@ -1,0 +1,63 @@
+package notify
+
+import (
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/kiff/cloud/api/internal/words"
+)
+
+// Every email in a right-to-left language says so on its body and its tables, not only on <html>, which webmail
+// drops; and a date and a place in Arabic, Persian and Urdu take the Arabic comma, never a Latin one.
+func TestARightToLeftEmailIsMarkedWhereWebmailKeepsIt(t *testing.T) {
+	at := time.Date(2026, 12, 6, 11, 18, 0, 0, time.UTC)
+	paris, _ := time.LoadLocation("Europe/Paris")
+	for _, lang := range []words.Lang{"ar", "he", "ur", "fa"} {
+		l := string(lang)
+		pages := map[string]string{}
+		_, _, h, err := renderSignInCode("483 920", lang, CodeAsked{At: at, Browser: "Chrome", Country: "FR"})
+		pages["code"] = h
+		if err != nil {
+			t.Fatal(err)
+		}
+		nd := sampleNewDevice(t)
+		nd.Lang, nd.At, nd.Zone, nd.City, nd.Country = lang, at, paris, "Haguenau", "FR"
+		_, ndText, h, err := renderNewDevice(nd)
+		if err != nil {
+			t.Fatal(err)
+		}
+		pages["new device"] = h
+		held := heldForTest()
+		held.Lang = lang
+		_, _, h, err = renderHeld(held)
+		if err != nil {
+			t.Fatal(err)
+		}
+		pages["held"] = h
+		_, _, pages["invite"] = renderInvite(MemberInvite{Account: "Acme", Role: "admin", AcceptURL: "https://app.kiff.dev/invite/abc", ExpiresAt: at.Add(72 * time.Hour), Lang: lang})
+		e := words.AccountEmailFor(lang)
+		if pages["suspended"], err = renderLayout(mail{Lang: lang, Title: e.SuspendedSubject, Lead: e.SuspendedBody}); err != nil {
+			t.Fatal(err)
+		}
+		for name, page := range pages {
+			if !strings.Contains(page, `lang="`+l+`"`) {
+				continue // not in this language yet: laid out in the language its words are in
+			}
+			for _, want := range []string{`<body dir="rtl" lang="` + l + `"`, `<table role="presentation" dir="rtl" lang="` + l + `"`, `max-width:560px`} {
+				if !strings.Contains(page, want) {
+					t.Errorf("%s %s: no %q", l, name, want)
+				}
+			}
+			if strings.Count(page, `dir="rtl"`) < 4 {
+				t.Errorf("%s %s: the direction is on fewer than the html, body and two tables", l, name)
+			}
+		}
+		if l == "he" || !strings.Contains(pages["new device"], `lang="`+l+`"`) {
+			continue // Hebrew writes ","; a language without the email's lines yet gets English's
+		}
+		if !strings.Contains(ndText, "2026، ") || !strings.Contains(ndText, "Haguenau، ") {
+			t.Errorf("%s new device: a Latin comma in the date or the place:\n%s", l, ndText)
+		}
+	}
+}

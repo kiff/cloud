@@ -185,6 +185,10 @@ type Words struct {
 	// DecimalComma: amounts are written 150,00 rather than 150.00.
 	DecimalComma bool
 
+	// ArabicComma: the language writes the Arabic comma ("،") where English
+	// writes ",", in a date and between the parts of a place.
+	ArabicComma bool
+
 	// The approval window, as the API answers it: what the next tap
 	// asks for.
 	WindowNextApproval     string
@@ -500,7 +504,16 @@ func (w *Words) DateTimeIn(t time.Time, loc *time.Location) string {
 	if w.DayDot {
 		d += "."
 	}
-	return d + " " + w.Months[t.Month()-1] + " " + strconv.Itoa(t.Year()) + ", " + t.Format("15:04")
+	return d + " " + w.Months[t.Month()-1] + " " + strconv.Itoa(t.Year()) + w.Comma() + t.Format("15:04")
+}
+
+// Comma is the language's comma with its space: "، " where it writes the
+// Arabic comma, ", " otherwise.
+func (w *Words) Comma() string {
+	if w.ArabicComma {
+		return "، "
+	}
+	return ", "
 }
 
 // WarningReason is a Card warning's reason: its kind ("spent",
