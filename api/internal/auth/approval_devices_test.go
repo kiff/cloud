@@ -75,6 +75,30 @@ func checkApprovalDevices(t *testing.T, store auth.DeviceStore, tenantID, otherT
 	if err := store.MarkApprovalKey(ctx, "dev_nope"); err == nil {
 		t.Fatal("marked an unknown device")
 	}
+
+	// Another device leaves out every row with the signing-in key: a phone is
+	// never its own other device, active or just removed.
+	other := func(subject string, key []byte) bool {
+		t.Helper()
+		ok, err := store.HasOtherApprovalDevice(ctx, tenantID, subject, since, key)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return ok
+	}
+	only := insert(tenantID, "human-5", true)
+	if other("human-5", only.PublicKey) {
+		t.Fatal("the only device is its own other device")
+	}
+	if !other("human-5", p256(t)) {
+		t.Fatal("a new key doesn't see the device that approves")
+	}
+	if err := store.Revoke(ctx, only.ID, now.Add(-24*time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	if other("human-5", only.PublicKey) || !other("human-5", p256(t)) {
+		t.Fatal("a device removed yesterday: wrong for its own key or another")
+	}
 }
 
 func TestMemoryHasApprovalDevice(t *testing.T) {

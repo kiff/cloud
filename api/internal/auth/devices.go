@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"bytes"
 	"context"
 	"crypto/rand"
 	"encoding/base32"
@@ -121,6 +122,10 @@ type DeviceStore interface {
 	// device that holds an approval key: an active one, or one removed at or
 	// after since (now less ApprovalDeviceKept).
 	HasApprovalDevice(ctx context.Context, tenant, subject string, since time.Time) (bool, error)
+	// HasOtherApprovalDevice is HasApprovalDevice leaving out every device
+	// with this key: whether a device other than the one signing in
+	// approves, so a phone is never its own "another device".
+	HasOtherApprovalDevice(ctx context.Context, tenant, subject string, since time.Time, key []byte) (bool, error)
 }
 
 // MemoryDeviceStore is the in-memory DeviceStore for tests and dev.
@@ -253,6 +258,17 @@ func (s *MemoryDeviceStore) HasApprovalDevice(_ context.Context, tenant, subject
 	defer s.mu.RUnlock()
 	for _, d := range s.byID {
 		if d.Tenant == tenant && d.Subject == subject && d.HasApprovalKey && (d.RevokedAt == nil || !d.RevokedAt.Before(since)) {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
+func (s *MemoryDeviceStore) HasOtherApprovalDevice(_ context.Context, tenant, subject string, since time.Time, key []byte) (bool, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	for _, d := range s.byID {
+		if d.Tenant == tenant && d.Subject == subject && d.HasApprovalKey && (d.RevokedAt == nil || !d.RevokedAt.Before(since)) && !bytes.Equal(d.PublicKey, key) {
 			return true, nil
 		}
 	}

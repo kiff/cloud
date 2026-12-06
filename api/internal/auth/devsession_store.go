@@ -178,6 +178,10 @@ type DeveloperSessionStore interface {
 	// key (empty when there was none); an unknown, revoked or expired
 	// session is ErrDevSessionNotFound.
 	ReplaceApprovalKey(ctx context.Context, id string, key []byte, now time.Time) ([]byte, error)
+	// LastApprovalKey returns the approval key of the device's newest
+	// session that held one, revoked or not: what the device approved with
+	// last. Nil when none of its sessions held one.
+	LastApprovalKey(ctx context.Context, deviceID string) ([]byte, error)
 }
 
 // MemoryDeveloperSessionStore is the in-memory implementation for
@@ -448,6 +452,28 @@ func (s *MemoryDeveloperSessionStore) ApprovalKeysInTenant(_ context.Context, te
 		}
 	}
 	return keys, nil
+}
+
+func (s *MemoryDeveloperSessionStore) LastApprovalKey(_ context.Context, deviceID string) ([]byte, error) {
+	if deviceID == "" {
+		return nil, nil
+	}
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	var last *DeveloperSession
+	for _, sess := range s.byID {
+		if sess.DeviceID != deviceID || len(sess.ApprovalPublicKey) == 0 {
+			continue
+		}
+		if last == nil || sess.CreatedAt.After(last.CreatedAt) || (sess.CreatedAt.Equal(last.CreatedAt) && sess.ID > last.ID) {
+			sess := sess
+			last = &sess
+		}
+	}
+	if last == nil {
+		return nil, nil
+	}
+	return append([]byte(nil), last.ApprovalPublicKey...), nil
 }
 
 func (s *MemoryDeveloperSessionStore) RevokeForDevice(_ context.Context, deviceID string, at time.Time) error {
