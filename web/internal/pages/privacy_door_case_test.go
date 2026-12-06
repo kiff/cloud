@@ -54,8 +54,10 @@ func TestTafsPrivacyDoorCases(t *testing.T) {
 			}
 		}
 		ai := section(s, `<section id="ai">`)
-		if !strings.Contains(ai, "Card") {
-			t.Errorf("%s: the AI section should say a reply sent within a Card carries the AI line", f)
+		for _, want := range []string{"Slack", "Telegram", "Solo"} {
+			if !strings.Contains(ai, want) {
+				t.Errorf("%s: the AI section should name %s for the AI line's bot posts and whose behalf", f, want)
+			}
 		}
 	}
 	if n != 49 {
