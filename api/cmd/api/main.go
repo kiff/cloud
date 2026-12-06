@@ -2459,6 +2459,12 @@ func newRouter(deps routerDeps) http.Handler {
 		}
 		// A change to the voice setting records the period's spend past the credits, as a raise does.
 		meterUsage.WithBalance(credits.BalanceNow)
+		// A raise of the spend limit, or voice let into it, is emailed to everyone who manages billing on the account.
+		if mn, ok := deps.customerNotifier.(notify.MembershipNotifier); ok && deps.customerNotifier != nil && deps.ownerEmail != nil && deps.memberStore != nil {
+			changeMail := handlers.NewBillingChangeMail(deps.memberStore, owneremail.NewClerkEmailLookup(), mn, deps.appBaseURL, deps.logger)
+			credits.WithBillingChangeMail(changeMail)
+			meterUsage.WithBillingChangeMail(changeMail)
+		}
 		credits.Register(authed)
 		// A voice call's hold, made with its session from these credits, and
 		// its open, check and settle, whose credential is the hold's key.

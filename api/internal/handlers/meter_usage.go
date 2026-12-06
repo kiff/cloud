@@ -71,9 +71,11 @@ type MeterUsageHandler struct {
 	voice VoiceIncludedRead
 	// balance, the account's balance for a billing change's record (WithBalance).
 	balance BalanceNow
-	meter   MeterReader
-	titles  GatewayToolTitles // optional; each counted task's tool title, as the Record shows it
-	names   UsageAgentNames   // optional; each agent's name, from its record
+	// changeMail emails the account's billing managers voice let into the limit (WithBillingChangeMail); nil: none.
+	changeMail *BillingChangeMail
+	meter      MeterReader
+	titles     GatewayToolTitles // optional; each counted task's tool title, as the Record shows it
+	names      UsageAgentNames   // optional; each agent's name, from its record
 	// packs, the pack tasks; catalog, the pack table. Nil: no packs.
 	packs   packs.Ledger
 	catalog packs.Catalog
@@ -601,7 +603,13 @@ type VoiceIncludedRead interface {
 	VoiceIncludedUsed(ctx context.Context, tenantID string, periodStart time.Time) (int64, error)
 }
 
-// WithVoice adds the voice seconds the plan still includes to the usage.
+// WithBillingChangeMail emails everyone who manages billing on the account when voice calls are let into its spend
+// limit.
+func (h *MeterUsageHandler) WithBillingChangeMail(m *BillingChangeMail) *MeterUsageHandler {
+	h.changeMail = m
+	return h
+}
+
 // WithBalance reads the account's balance for the record of a change to what it may spend (the credits
 // handler's BalanceNow); without it, a change records its period's start and nothing spent.
 func (h *MeterUsageHandler) WithBalance(b BalanceNow) *MeterUsageHandler {
@@ -609,6 +617,7 @@ func (h *MeterUsageHandler) WithBalance(b BalanceNow) *MeterUsageHandler {
 	return h
 }
 
+// WithVoice adds the voice seconds the plan still includes to the usage.
 func (h *MeterUsageHandler) WithVoice(v VoiceIncludedRead) *MeterUsageHandler {
 	h.voice = v
 	return h
@@ -1096,6 +1105,11 @@ func (h *MeterUsageHandler) setVoiceIntoLimit(w http.ResponseWriter, r *http.Req
 		return
 	}
 	h.logger.InfoContext(r.Context(), "credits: voice into limit", slog.String("tenant", t.ID), slog.String("by", id.Subject), slog.Bool("to", on))
+	rec.Kind, rec.From, rec.To = tenant.BillingChangeVoiceIntoLimit, 1, 0
+	if on {
+		rec.From, rec.To = 0, 1
+	}
+	h.changeMail.tell(t, rec)
 	writeJSON(w, http.StatusOK, voiceIntoLimitView{On: on, By: id.Subject, At: &now})
 }
 
