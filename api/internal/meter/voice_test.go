@@ -164,3 +164,50 @@ func TestAVoiceHoldsKey(t *testing.T) {
 		}
 	}
 }
+
+// A Company call's credits: the pooled ones left while the setting is off;
+// with it on, also those before the spend limit (the default where none is
+// set), less what runs used and open calls hold. Nothing below 0, so runs
+// past the limit, or a limit lowered under what's used, refuse the call.
+// Solo never reads the setting.
+func TestAVoiceCallsCreditsPastThePooledOnes(t *testing.T) {
+	company := func(seats int, used, held, limitCents int64) meter.Balance {
+		return meter.ComputeBalance(meter.BalanceIn{Kind: meter.BalanceCompany, Seats: seats, Used: used, Held: held, LimitCents: limitCents})
+	}
+	for _, c := range []struct {
+		name       string
+		b          meter.Balance
+		into, want int64
+	}{
+		{"off, the pooled credits", company(2, 400, 0, 0), 0, 600},
+		{"on, the pooled ones and the default limit's", company(2, 400, 0, 0), 1, 600 + 5000},
+		{"on, a raised limit", company(1, 500, 0, 10000), 1, 10000},
+		{"on, open calls hold some", company(1, 500, 200, 0), 1, 4800},
+		{"off, the pooled credits used", company(1, 700, 0, 0), 0, 0},
+		{"on, runs went past the limit", company(1, 6000, 0, 0), 1, 0},
+		{"on, the limit lowered under what's used and held", company(1, 3000, 900, 2000), 1, 0},
+	} {
+		got := meter.VoiceCreditsLeft(c.b, c.into == 1)
+		if got == nil || *got != c.want {
+			t.Errorf("%s: %v, want %d", c.name, got, c.want)
+		}
+	}
+	solo := meter.ComputeBalance(meter.BalanceIn{Kind: meter.BalanceSolo, Used: 100})
+	if got := meter.VoiceCreditsLeft(solo, true); got != solo.Left {
+		t.Errorf("Solo read the setting: %v, want %v", got, solo.Left)
+	}
+	if got := meter.VoiceCreditsLeft(meter.ComputeBalance(meter.BalanceIn{Kind: meter.BalanceUnbounded}), true); got != nil {
+		t.Errorf("an agreement: %v", *got)
+	}
+	// What a call does with it: on, past the pooled credits, a full ten
+	// minutes; off, refused; on with 19 credits before the limit, refused.
+	if c := meter.CapVoice(meter.VoiceCapIn{Kind: meter.BalanceCompany, CreditsLeft: meter.VoiceCreditsLeft(company(1, 500, 0, 0), true)}); c.MaxSeconds != 600 || c.HeldCredits != 200 {
+		t.Errorf("on, past the pooled credits: %+v", c)
+	}
+	if c := meter.CapVoice(meter.VoiceCapIn{Kind: meter.BalanceCompany, CreditsLeft: meter.VoiceCreditsLeft(company(1, 500, 0, 0), false)}); c.Why != meter.WhyVoiceCredits {
+		t.Errorf("off, the pooled credits used: %+v", c)
+	}
+	if c := meter.CapVoice(meter.VoiceCapIn{Kind: meter.BalanceCompany, CreditsLeft: meter.VoiceCreditsLeft(company(1, 5481, 0, 0), true)}); c.Why != meter.WhyVoiceCredits {
+		t.Errorf("on, 19 credits before the limit: %+v", c)
+	}
+}

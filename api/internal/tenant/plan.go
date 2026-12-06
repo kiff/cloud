@@ -137,6 +137,42 @@ func SpendLimitCents(t Tenant) int64 {
 	return int64(metaInt(t.Metadata, MetadataKeySpendLimitCents))
 }
 
+// MetadataKeyVoiceIntoLimit is a Company account's setting that lets its
+// voice calls go past the pooled credits, up to the spend limit:
+// {"on": bool, "by": <subject>, "at": <RFC 3339>}. Only PUT and DELETE
+// /v1/me/usage/voice write it, with by and at from the signed-in caller and
+// the server's clock. Absent, it's off.
+const MetadataKeyVoiceIntoLimit = "voice_into_limit"
+
+// VoiceIntoLimit is the setting as stored: who last changed it, and when.
+type VoiceIntoLimit struct {
+	On bool
+	By string
+	At time.Time
+}
+
+// VoiceIntoLimitOf is t's setting. Anything but an object whose "on" is
+// the boolean true reads as off, so a setting that can't be read never
+// lets a call spend more.
+func VoiceIntoLimitOf(t Tenant) VoiceIntoLimit {
+	m, ok := t.Metadata[MetadataKeyVoiceIntoLimit].(map[string]any)
+	if !ok {
+		return VoiceIntoLimit{}
+	}
+	v := VoiceIntoLimit{}
+	v.On, _ = m["on"].(bool)
+	v.By, _ = m["by"].(string)
+	if at, ok := m["at"].(string); ok {
+		v.At, _ = time.Parse(time.RFC3339, at)
+	}
+	return v
+}
+
+// VoiceIntoLimitValue is the metadata value that records the setting.
+func VoiceIntoLimitValue(on bool, by string, at time.Time) map[string]any {
+	return map[string]any{"on": on, "by": by, "at": at.UTC().Format(time.RFC3339)}
+}
+
 // Per person, on Solo and Team (pooled on Team).
 const (
 	tasksPerSeat   = 20

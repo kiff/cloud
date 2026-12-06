@@ -48,6 +48,9 @@ const (
 const (
 	WhyVoiceCredits = "voice_credits"
 	WhyVoiceNoPlan  = "no_plan"
+	// WhyCompanyLimit is WhyVoiceCredits on a Company account whose calls go
+	// past its credits: the monthly spend limit is reached.
+	WhyCompanyLimit = "company_limit"
 )
 
 // VoiceIncludedSeconds are the included seconds a period on kind's plan,
@@ -132,6 +135,20 @@ func CapVoice(in VoiceCapIn) VoiceCap {
 	}
 	c.HeldCredits = VoiceCredits(paid)
 	return c
+}
+
+// VoiceCreditsLeft are the credits a call's paid seconds may use from b:
+// what's left of the balance; on Company with intoLimit set, also the
+// credits before the spend limit (b.LimitCents, the default where none is
+// set), less what runs used and open calls hold. It's the same line the
+// runs' limit_reached is, rounded down and never below 0, so a limit
+// lowered past what's used, or runs that went past it, leave nothing.
+func VoiceCreditsLeft(b Balance, intoLimit bool) *int64 {
+	if b.Kind != BalanceCompany || !intoLimit {
+		return b.Left
+	}
+	left := max(b.Included+b.LimitCents/CentsPerCredit-(b.Used+b.Held), 0)
+	return &left
 }
 
 // VoiceHold is one call's hold, made with its voice session.

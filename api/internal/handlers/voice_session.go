@@ -189,6 +189,13 @@ func (h *DeviceAuthHandler) voiceSession(w http.ResponseWriter, r *http.Request)
 				voiceRefusal(w, http.StatusPaymentRequired, meter.WhyVoiceNoPlan, "a voice call needs a plan")
 				return
 			}
+			// A Company account whose calls go past its credits has its own
+			// code at the spend limit, so the app says what lets the calls go
+			// on: raising the limit, not letting calls past the credits.
+			if refused.limit {
+				voiceRefusal(w, http.StatusPaymentRequired, meter.WhyCompanyLimit, "the company's monthly spend limit is reached")
+				return
+			}
 			voiceRefusal(w, http.StatusPaymentRequired, meter.WhyVoiceCredits, "not enough included minutes or credits left for a minute's call")
 			return
 		}
