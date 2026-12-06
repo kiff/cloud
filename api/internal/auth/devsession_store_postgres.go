@@ -184,6 +184,13 @@ func (s *PostgresDeveloperSessionStore) GetByID(ctx context.Context, id string, 
 }
 
 func (s *PostgresDeveloperSessionStore) InsertVoiceSession(ctx context.Context, sess DeveloperSession, now time.Time) error {
+	return s.InsertVoiceSessionWithin(ctx, sess, now, nil)
+}
+
+// InsertVoiceSessionWithin is InsertVoiceSession, with within run in the
+// same transaction once the session is inserted: the call's hold. An error
+// from within inserts nothing, and is returned as it is.
+func (s *PostgresDeveloperSessionStore) InsertVoiceSessionWithin(ctx context.Context, sess DeveloperSession, now time.Time, within func(context.Context, pgx.Tx) error) error {
 	if sess.Purpose != SessionPurposeVoice || sess.ParentID == "" {
 		return errors.New("auth: a voice session needs its purpose and parent")
 	}
@@ -209,6 +216,11 @@ func (s *PostgresDeveloperSessionStore) InsertVoiceSession(ctx context.Context, 
 			return fmt.Errorf("%w: id=%q", ErrDevSessionDuplicate, sess.ID)
 		}
 		return fmt.Errorf("insert voice session: %w", err)
+	}
+	if within != nil {
+		if err := within(ctx, tx); err != nil {
+			return err
+		}
 	}
 	if err := tx.Commit(ctx); err != nil {
 		var pgErr *pgconn.PgError

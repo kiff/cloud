@@ -74,6 +74,9 @@ type BalanceIn struct {
 	// settled in the period: credits runs used past the balance, which
 	// nothing pays for.
 	Used, Over int64
+	// Held are the credits open voice calls hold: used, for what's left,
+	// until each settles.
+	Held int64
 	// PacksDrawn are the pack credits drawn for the period's runs, and
 	// PacksLeft those left on the account's packs now (Solo).
 	PacksDrawn, PacksLeft int64
@@ -118,6 +121,9 @@ type Balance struct {
 	// Included are the period's included credits; Used its counted ones.
 	Included int64 `json:"included"`
 	Used     int64 `json:"used"`
+	// Held are the credits open voice calls hold: not used yet, but not
+	// left either.
+	Held int64 `json:"held"`
 	// Left is what's left to use: on Solo the included and pack credits,
 	// on Company the included ones. Nil where nothing bounds it.
 	Left *int64 `json:"left"`
@@ -140,7 +146,7 @@ func (b Balance) Waiting() bool { return b.State == StateWaiting }
 
 // ComputeBalance works out the balance from in.
 func ComputeBalance(in BalanceIn) Balance {
-	b := Balance{Kind: in.Kind, State: StateOK, Used: max(in.Used, 0), Seats: in.Seats}
+	b := Balance{Kind: in.Kind, State: StateOK, Used: max(in.Used, 0), Held: max(in.Held, 0), Seats: in.Seats}
 	switch in.Kind {
 	case BalanceUnbounded:
 	case BalanceSolo:
@@ -151,7 +157,7 @@ func ComputeBalance(in BalanceIn) Balance {
 		// a run's credits past the balance are the free overshoot, which
 		// nothing pays for, so they don't take a pack bought later.
 		has := b.Included + b.PacksDrawn + b.PacksLeft
-		took := b.Used - b.Over
+		took := b.Used - b.Over + b.Held
 		left := max(has-took, 0)
 		b.Left = &left
 		b.setMeter(took, has, WhyUsedUp)
@@ -161,17 +167,20 @@ func ComputeBalance(in BalanceIn) Balance {
 		if b.LimitCents <= 0 {
 			b.LimitCents = SpendLimitStepCents
 		}
-		left := max(b.Included-b.Used, 0)
+		// Open calls' held credits count as used for what's left and the
+		// limit; what's billed is only what runs used.
+		used := b.Used + b.Held
+		left := max(b.Included-used, 0)
 		b.Left = &left
 		b.Beyond = max(b.Used-b.Included, 0)
 		b.BeyondCents = b.Beyond * CentsPerCredit
-		if b.Beyond == 0 {
+		if used <= b.Included {
 			// The included credits: a bar, never a warning.
-			pct := percent(b.Used, b.Included)
+			pct := percent(used, b.Included)
 			b.MeterPct = &pct
 			break
 		}
-		b.setMeter(b.BeyondCents, b.LimitCents, WhyLimit)
+		b.setMeter((used-b.Included)*CentsPerCredit, b.LimitCents, WhyLimit)
 	default:
 		b.Kind = BalanceNone
 		b.State, b.Why = StateWaiting, WhyNoPlan

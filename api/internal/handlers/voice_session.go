@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"log/slog"
@@ -8,9 +9,11 @@ import (
 	"strings"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/oklog/ulid/v2"
 
 	"github.com/kiff/cloud/api/internal/auth"
+	"github.com/kiff/cloud/api/internal/meter"
 )
 
 // A voice call's session (auth.SessionPurposeVoice):
@@ -24,10 +27,51 @@ import (
 // it was asked on, and ends with that session. Of the account's agents, it
 // asks a run grant for and reads the halt of only the taf's own. A person
 // has one at a time.
+//
+// With the meter set up (WithVoiceHolds), the session comes with the call's
+// hold, made in the same transaction: the most the call may last
+// (max_seconds, asked no longer than tafs's own rules allow), the included
+// seconds of it and the credits held for the rest, and the hold's key,
+// answered here once. A call that couldn't last a minute is a 402
+// (voice_credits, or no_plan) and makes neither.
 
 type voiceSessionRequest struct {
 	Taf   string `json:"taf"`
 	Agent string `json:"agent"`
+	// MaxSeconds is the longest tafs's own rules let the call last (the
+	// day's minutes left); 0 or absent, the longest a call lasts.
+	MaxSeconds int64 `json:"max_seconds,omitempty"`
+}
+
+// voiceSessionTx is a session store that runs the call's hold in the voice
+// session's own transaction.
+type voiceSessionTx interface {
+	InsertVoiceSessionWithin(ctx context.Context, sess auth.DeveloperSession, now time.Time, within func(context.Context, pgx.Tx) error) error
+}
+
+// WithVoiceHolds makes each voice session's call hold from the account's
+// credits and included seconds (VoiceMeter).
+func (h *DeviceAuthHandler) WithVoiceHolds(v *VoiceMeter) *DeviceAuthHandler {
+	h.voiceHolds = v
+	return h
+}
+
+// voiceHoldAnswer is the hold, as the voice session's answer carries it:
+// to tafs cloud, which keeps the key and gives the app none of it.
+type voiceHoldAnswer struct {
+	ID  string `json:"id"`
+	Key string `json:"key"`
+	// MaxSeconds is the most the call may last; IncludedSeconds of it come
+	// from the period's included seconds, and HeldCredits are held for the
+	// rest.
+	MaxSeconds      int64 `json:"max_seconds"`
+	IncludedSeconds int64 `json:"included_seconds"`
+	HeldCredits     int64 `json:"held_credits"`
+	// IncludedLeft are the period's included seconds left before the call,
+	// and PeriodEnds when they're renewed.
+	IncludedLeft     int64     `json:"included_seconds_left"`
+	PeriodEnds       time.Time `json:"period_ends"`
+	CreditsPerMinute int64     `json:"credits_per_minute"`
 }
 
 // voiceMinLeft is the least a voice session's parent must have left: a call
@@ -42,6 +86,8 @@ type voiceSessionResponse struct {
 	ExpiresAt   time.Time `json:"expires_at"`
 	Taf         string    `json:"taf"`
 	Agent       string    `json:"agent"`
+	// Hold is the call's hold; absent where no meter is set up.
+	Hold *voiceHoldAnswer `json:"hold,omitempty"`
 }
 
 func voiceRefusal(w http.ResponseWriter, status int, code, message string) {
@@ -118,7 +164,34 @@ func (h *DeviceAuthHandler) voiceSession(w http.ResponseWriter, r *http.Request)
 		AgentID:      req.Agent,
 		ParentID:     parent.ID,
 	}
-	if err := h.sessions.InsertVoiceSession(r.Context(), sess, now); err != nil {
+	var grant VoiceHoldGrant
+	insert := func() error { return h.sessions.InsertVoiceSession(r.Context(), sess, now) }
+	if h.voiceHolds != nil {
+		store, ok := h.sessions.(voiceSessionTx)
+		if !ok {
+			h.logger.ErrorContext(r.Context(), "voice session: the session store can't hold a call")
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "could not hold the call"})
+			return
+		}
+		insert = func() error {
+			return store.InsertVoiceSessionWithin(r.Context(), sess, now, func(ctx context.Context, tx pgx.Tx) error {
+				var err error
+				grant, err = h.voiceHolds.Hold(ctx, tx, VoiceHoldAsk{Tenant: sess.Tenant, Taf: req.Taf, Agent: req.Agent,
+					Subject: sess.Subject, Session: sess.ID, Want: max(req.MaxSeconds, 0)}, now)
+				return err
+			})
+		}
+	}
+	if err := insert(); err != nil {
+		var refused errVoiceRefused
+		if errors.As(err, &refused) {
+			if refused.cap.Why == meter.WhyVoiceNoPlan {
+				voiceRefusal(w, http.StatusPaymentRequired, meter.WhyVoiceNoPlan, "a voice call needs a plan")
+				return
+			}
+			voiceRefusal(w, http.StatusPaymentRequired, meter.WhyVoiceCredits, "not enough included minutes or credits left for a minute's call")
+			return
+		}
 		if errors.Is(err, auth.ErrVoiceSessionOpen) {
 			voiceRefusal(w, http.StatusConflict, "voice_session_open", "a voice call is already open on another device; end it first")
 			return
@@ -131,6 +204,13 @@ func (h *DeviceAuthHandler) voiceSession(w http.ResponseWriter, r *http.Request)
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "could not persist the session"})
 		return
 	}
-	writeJSON(w, http.StatusCreated, voiceSessionResponse{AccessToken: gen.Plaintext, TokenType: "Bearer", SessionID: sess.ID,
-		ExpiresIn: int(expires.Sub(now).Seconds()), ExpiresAt: expires.UTC(), Taf: req.Taf, Agent: req.Agent})
+	resp := voiceSessionResponse{AccessToken: gen.Plaintext, TokenType: "Bearer", SessionID: sess.ID,
+		ExpiresIn: int(expires.Sub(now).Seconds()), ExpiresAt: expires.UTC(), Taf: req.Taf, Agent: req.Agent}
+	if grant.Key != "" {
+		g := grant.Hold
+		resp.Hold = &voiceHoldAnswer{ID: g.ID, Key: grant.Key, MaxSeconds: g.MaxSeconds, IncludedSeconds: g.IncludedSeconds,
+			HeldCredits: g.HeldCredits, IncludedLeft: grant.Cap.IncludedLeft, PeriodEnds: g.PeriodEnd,
+			CreditsPerMinute: meter.VoiceCreditsPerMinute}
+	}
+	writeJSON(w, http.StatusCreated, resp)
 }

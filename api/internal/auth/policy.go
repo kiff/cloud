@@ -942,6 +942,11 @@ var DefaultRules = map[string]membership.Capability{
 	// outside the session mux and the handler reads no identity: this entry
 	// only names it for the route checks, it authorizes nothing.
 	"POST /v1/account-deletions/finish": membership.CapRead,
+	// These public routes authenticate only a voice call's hold key, which
+	// tafs cloud keeps; no session reaches them.
+	"POST /v1/voice/holds/{id}/open":    membership.CapRead,
+	"POST /v1/voice/holds/{id}/check":   membership.CapRead,
+	"POST /v1/voice/holds/{id}/settle":  membership.CapRead,
 	"POST /v1/account-deletions/status": membership.CapRead,
 
 	// People and policy.

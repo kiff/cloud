@@ -65,9 +65,11 @@ var PeopleCountedSince = time.Date(2026, 10, 27, 14, 37, 0, 0, time.UTC)
 // Counts only, never money: prices are the stores' (Stripe, App Store).
 type MeterUsageHandler struct {
 	tenants tenant.Store
-	meter   MeterReader
-	titles  GatewayToolTitles // optional; each counted task's tool title, as the Record shows it
-	names   UsageAgentNames   // optional; each agent's name, from its record
+	// voice, the period's included voice seconds used; nil: not listed.
+	voice  VoiceIncludedRead
+	meter  MeterReader
+	titles GatewayToolTitles // optional; each counted task's tool title, as the Record shows it
+	names  UsageAgentNames   // optional; each agent's name, from its record
 	// packs, the pack tasks; catalog, the pack table. Nil: no packs.
 	packs   packs.Ledger
 	catalog packs.Catalog
@@ -550,6 +552,41 @@ type usageResponse struct {
 	// Requests are the members' requests for packs: every open one for
 	// someone who may add tasks, the caller's own this period otherwise.
 	Requests []packs.Request `json:"requests"`
+	// VoiceIncludedLeft are the voice seconds the plan still includes this
+	// period, open calls' held ones taken off, and VoicePeriodEnds when
+	// they're renewed: the call screens read them. Absent outside the
+	// current period, or where no meter is set up.
+	VoiceIncludedLeft *int64     `json:"voice_included_left,omitempty"`
+	VoicePeriodEnds   *time.Time `json:"voice_period_ends,omitempty"`
+}
+
+// VoiceIncludedRead is the period's included voice seconds used or held
+// (meter.Postgres.VoiceIncludedUsed).
+type VoiceIncludedRead interface {
+	VoiceIncludedUsed(ctx context.Context, tenantID string, periodStart time.Time) (int64, error)
+}
+
+// WithVoice adds the voice seconds the plan still includes to the usage.
+func (h *MeterUsageHandler) WithVoice(v VoiceIncludedRead) *MeterUsageHandler {
+	h.voice = v
+	return h
+}
+
+// addVoice sets resp's included voice seconds left, for the current
+// period [from, to).
+func (h *MeterUsageHandler) addVoice(ctx context.Context, t tenant.Tenant, from, to time.Time, resp *usageResponse) error {
+	if h.voice == nil {
+		return nil
+	}
+	kind, _ := meter.KindOf(t)
+	used, err := h.voice.VoiceIncludedUsed(ctx, t.ID, from)
+	if err != nil {
+		return err
+	}
+	left := max(meter.VoiceIncludedSeconds(kind, tenant.SoloTierIn(t, to))-used, 0)
+	ends := to.UTC()
+	resp.VoiceIncludedLeft, resp.VoicePeriodEnds = &left, &ends
+	return nil
 }
 
 // account reads the caller's account, writing the refusal when it can't.
@@ -614,6 +651,13 @@ func (h *MeterUsageHandler) usage(w http.ResponseWriter, r *http.Request) {
 		h.logger.ErrorContext(r.Context(), "usage: packs failed", slog.String("tenant", t.ID), slog.String("err", err.Error()))
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "usage unavailable"})
 		return
+	}
+	if current {
+		if err := h.addVoice(r.Context(), t, from, to, &resp); err != nil {
+			h.logger.ErrorContext(r.Context(), "usage: voice", slog.String("err", err.Error()))
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "usage unavailable"})
+			return
+		}
 	}
 	h.addPlans(r.Context(), r.Header.Get("Accept-Language"), t, h.now(), &resp)
 	inertTasks(&resp)

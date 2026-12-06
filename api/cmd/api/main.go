@@ -722,6 +722,9 @@ func run() error {
 		}
 		meterStore = meter.NewPostgres(pool)
 		go meter.Run(ctx, meterStore, meterSyncEvery, logger)
+		// A voice call whose relay or tafs cloud went away is settled at
+		// what its checks showed (meter.VoiceHold.SweptSeconds).
+		go handlers.SweepVoiceHolds(ctx, meterStore, 30*time.Second, logger)
 	}
 
 	// Task packs: the one-time top-ups of tafs tasks, their ledger and the
@@ -2424,6 +2427,9 @@ func newRouter(deps routerDeps) http.Handler {
 		if deps.memberStore != nil {
 			meterUsage.WithPeople(deps.memberStore)
 		}
+		if deps.meter != nil {
+			meterUsage.WithVoice(deps.meter)
+		}
 		meterUsage.Register(authed)
 		// What each channel sells this account now, in the reader's language (GET /v1/offering): the plan screens
 		// of the apps on the phones, the iPad and the desktop.
@@ -2452,6 +2458,14 @@ func newRouter(deps routerDeps) http.Handler {
 			credits.WithAgentNames(deps.agentStore)
 		}
 		credits.Register(authed)
+		// A voice call's hold, made with its session from these credits, and
+		// its open, check and settle, whose credential is the hold's key.
+		if deps.meter != nil {
+			if deviceAuth != nil {
+				deviceAuth.WithVoiceHolds(handlers.NewVoiceMeter(credits, deps.meter))
+			}
+			handlers.NewVoiceHoldsHandler(deps.meter, deps.logger).RegisterPublic(mux)
+		}
 		// What each channel sells the account now, as GET /v1/offering
 		// answers it, for Coach: the permit KIFF issued for Coach's tool
 		// call is the credential, as for its credits read.

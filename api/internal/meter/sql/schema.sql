@@ -88,3 +88,41 @@ ALTER TABLE cloud_meta.billable_runs ADD COLUMN IF NOT EXISTS over_credits BIGIN
 
 CREATE INDEX IF NOT EXISTS billable_runs_unsettled
     ON cloud_meta.billable_runs (tenant_id, ended_at) WHERE counted AND settled_at IS NULL;
+
+-- One row per voice call's hold, made with the call's voice session: the
+-- most the call may last, the included seconds of it and the credits held
+-- for the rest. Only the relay's counts reach it, through tafs cloud with
+-- the hold's key, of which only the hash is kept. Settled once; the paid
+-- part is then a billable_runs row, voice:<id>. A settled hold is deleted
+-- 30 days after its settle.
+CREATE TABLE IF NOT EXISTS cloud_meta.voice_holds (
+    id               TEXT        PRIMARY KEY,
+    tenant_id        TEXT        NOT NULL REFERENCES cloud_meta.tenants(id) ON DELETE CASCADE,
+    taf              TEXT        NOT NULL, -- the call's taf in tafs
+    agent_id         TEXT        NOT NULL, -- its KIFF agent
+    subject          TEXT        NOT NULL, -- the person
+    session_id       TEXT        NOT NULL, -- the call's voice session
+    key_hash         BYTEA       NOT NULL UNIQUE, -- SHA-256 of the hold's key
+    period_start     TIMESTAMPTZ NOT NULL, -- the period it opened in
+    period_end       TIMESTAMPTZ NOT NULL,
+    made_at          TIMESTAMPTZ NOT NULL,
+    opened_at        TIMESTAMPTZ NULL,     -- when tafs cloud redeemed its call
+    max_seconds      BIGINT      NOT NULL,
+    included_seconds BIGINT      NOT NULL, -- of max_seconds, held from the period's included ones
+    held_credits     BIGINT      NOT NULL, -- held for the rest
+    last_seconds     BIGINT      NOT NULL DEFAULT 0,
+    last_check_at    TIMESTAMPTZ NULL,
+    settled_at       TIMESTAMPTZ NULL,
+    seconds          BIGINT      NOT NULL DEFAULT 0, -- what the call used, once settled
+    credits          BIGINT      NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS voice_holds_open ON cloud_meta.voice_holds (tenant_id) WHERE settled_at IS NULL;
+
+-- Each account's included voice seconds used in a period, open calls' held
+-- ones included: no call in it. Deleted 62 days after the period starts.
+CREATE TABLE IF NOT EXISTS cloud_meta.voice_included (
+    tenant_id    TEXT        NOT NULL REFERENCES cloud_meta.tenants(id) ON DELETE CASCADE,
+    period_start TIMESTAMPTZ NOT NULL,
+    used_seconds BIGINT      NOT NULL DEFAULT 0,
+    PRIMARY KEY (tenant_id, period_start)
+);
