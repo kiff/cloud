@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"strings"
 	"testing"
 	"time"
@@ -98,6 +99,36 @@ func checkApprovalDevices(t *testing.T, store auth.DeviceStore, tenantID, otherT
 	}
 	if !other("human-5", only.PublicKey) || !other("human-5", p256(t)) {
 		t.Fatal("a device removed yesterday: not another device for its own key coming back, or for a new one")
+	}
+
+	// A removed device signing in again is a new device: the lookups that make
+	// a sign-in "the same device" read live rows only, so the removed one is
+	// never found, and its key can be kept again under a new id.
+	if _, err := store.FindByKey(ctx, tenantID, "human-5", only.PublicKey); !errors.Is(err, auth.ErrDeviceNotFound) {
+		t.Fatalf("a removed device found by its key: %v", err)
+	}
+	if _, err := store.FindByKeyInTenant(ctx, tenantID, only.PublicKey); !errors.Is(err, auth.ErrDeviceNotFound) {
+		t.Fatalf("a removed device found by its key on the account: %v", err)
+	}
+	back := auth.ApprovalDevice{ID: auth.NewDeviceID(), Tenant: tenantID, Subject: "human-5", Name: "phone", Platform: "ios",
+		PublicKey: only.PublicKey, HasApprovalKey: true, CreatedAt: now}
+	if err := store.Insert(ctx, back); err != nil {
+		t.Fatalf("the removed device's key kept again: %v", err)
+	}
+	if found, err := store.FindByKey(ctx, tenantID, "human-5", only.PublicKey); err != nil || found.ID != back.ID || found.IsRevoked() {
+		t.Fatalf("the key back: %+v %v, want the new device %s", found, err, back.ID)
+	}
+	if found, err := store.FindByKeyInTenant(ctx, tenantID, only.PublicKey); err != nil || found.ID != back.ID {
+		t.Fatalf("the key back, on the account: %+v %v", found, err)
+	}
+	if old, err := store.Get(ctx, only.ID); err != nil || !old.IsRevoked() {
+		t.Fatalf("the removed device after its key came back: %+v %v", old, err)
+	}
+	// While it's live, the same key is that device: no second one.
+	dup := back
+	dup.ID = auth.NewDeviceID()
+	if err := store.Insert(ctx, dup); !errors.Is(err, auth.ErrDeviceDuplicate) {
+		t.Fatalf("a second live device with the same key: %v", err)
 	}
 }
 
