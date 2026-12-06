@@ -122,9 +122,10 @@ type DeviceStore interface {
 	// device that holds an approval key: an active one, or one removed at or
 	// after since (now less ApprovalDeviceKept).
 	HasApprovalDevice(ctx context.Context, tenant, subject string, since time.Time) (bool, error)
-	// HasOtherApprovalDevice is HasApprovalDevice leaving out every device
-	// with this key: whether a device other than the one signing in
-	// approves, so a phone is never its own "another device".
+	// HasOtherApprovalDevice is HasApprovalDevice leaving out the live
+	// device with this key: whether a device other than the one signing in
+	// approves, so a phone is never its own "another device". A removed
+	// device with this key still counts: its key coming back is told.
 	HasOtherApprovalDevice(ctx context.Context, tenant, subject string, since time.Time, key []byte) (bool, error)
 }
 
@@ -268,7 +269,7 @@ func (s *MemoryDeviceStore) HasOtherApprovalDevice(_ context.Context, tenant, su
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	for _, d := range s.byID {
-		if d.Tenant == tenant && d.Subject == subject && d.HasApprovalKey && (d.RevokedAt == nil || !d.RevokedAt.Before(since)) && !bytes.Equal(d.PublicKey, key) {
+		if d.Tenant == tenant && d.Subject == subject && d.HasApprovalKey && (d.RevokedAt == nil || !d.RevokedAt.Before(since)) && !(d.RevokedAt == nil && bytes.Equal(d.PublicKey, key)) {
 			return true, nil
 		}
 	}

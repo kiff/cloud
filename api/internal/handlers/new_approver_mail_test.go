@@ -93,6 +93,25 @@ func TestANewKeyAfterTheOnlyPhoneWasRemovedStillSendsTheMail(t *testing.T) {
 	}
 }
 
+func TestTheRemovedPhonesOwnKeysComingBackSendTheMail(t *testing.T) {
+	// Someone holding the lost phone the owner removed, and the password,
+	// signs in with that phone's own keys: a removed device, back, is told.
+	r, notices := newMailRig(t)
+	lost := mailPhoneOf(t)
+	r.signIn(t, lost, "Pixel")
+	d, err := r.devices.FindByKey(context.Background(), "t_ana", "user_ana", []byte(lost.der))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := r.devices.Revoke(context.Background(), d.ID, r.now); err != nil {
+		t.Fatal(err)
+	}
+	r.signIn(t, lost, "Pixel")
+	if got := mails(notices); len(got) != 1 || !strings.Contains(got[0], "Pixel can approve on KIFF now") {
+		t.Fatalf("the removed phone's own keys coming back: %v", got)
+	}
+}
+
 func TestAKnownDeviceWithAnotherApprovalKeyIsToldAsARelink(t *testing.T) {
 	// Android drops the approval key when a fingerprint is added; sign-in
 	// then brings the same device key with a new approval key. That's told,

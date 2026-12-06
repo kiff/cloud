@@ -76,8 +76,8 @@ func checkApprovalDevices(t *testing.T, store auth.DeviceStore, tenantID, otherT
 		t.Fatal("marked an unknown device")
 	}
 
-	// Another device leaves out every row with the signing-in key: a phone is
-	// never its own other device, active or just removed.
+	// Another device leaves out the live row with the signing-in key: a phone
+	// is never its own other device, but a removed one coming back is.
 	other := func(subject string, key []byte) bool {
 		t.Helper()
 		ok, err := store.HasOtherApprovalDevice(ctx, tenantID, subject, since, key)
@@ -96,8 +96,8 @@ func checkApprovalDevices(t *testing.T, store auth.DeviceStore, tenantID, otherT
 	if err := store.Revoke(ctx, only.ID, now.Add(-24*time.Hour)); err != nil {
 		t.Fatal(err)
 	}
-	if other("human-5", only.PublicKey) || !other("human-5", p256(t)) {
-		t.Fatal("a device removed yesterday: wrong for its own key or another")
+	if !other("human-5", only.PublicKey) || !other("human-5", p256(t)) {
+		t.Fatal("a device removed yesterday: not another device for its own key coming back, or for a new one")
 	}
 }
 
