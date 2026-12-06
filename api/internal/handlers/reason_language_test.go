@@ -53,6 +53,10 @@ func TestEveryCallReasonHasWordsInEveryLanguage(t *testing.T) {
 	if callReasonIn("refused", []string{"unknown", reasonHalted}, "de") != "Du hattest es angehalten." {
 		t.Error("the first reason with words, in German")
 	}
+	// A tool no rule classes, refused as over a total, says the limit isn't it: its reason comes first.
+	if got := callReasonIn("blocked", []string{reasonClassUnknown, "mandate_limit_reached"}, "en"); !strings.Contains(got, "Raising a limit won't change that") {
+		t.Errorf("an unknown tool over a total: %q", got)
+	}
 	// K4's closed category reads as closed until the owner opens it, never as a Card that doesn't cover it.
 	if got := callReasonIn("blocked", []string{"mandate_category_closed"}, "en"); got != "It's closed on your Card until you open it." {
 		t.Errorf("a closed category: %q", got)
