@@ -34,7 +34,18 @@ type RunGrant struct {
 // SignRunGrant returns a run grant, from iss at now, for sub to use agent
 // of tenant.
 func (k Key) SignRunGrant(iss, tenant, agent, sub string, now time.Time) (string, RunGrant, error) {
-	g := RunGrant{Iss: iss, Iat: now.Unix(), Exp: now.Add(RunGrantLifetime).Unix(), Jti: NewJTI(), Tenant: tenant, Agent: agent, Sub: sub}
+	return k.SignRunGrantUntil(iss, tenant, agent, sub, now, time.Time{})
+}
+
+// SignRunGrantUntil is SignRunGrant for a grant that ends no later than
+// until (when it isn't zero): the grant a short-lived session asks for ends
+// with that session.
+func (k Key) SignRunGrantUntil(iss, tenant, agent, sub string, now, until time.Time) (string, RunGrant, error) {
+	exp := now.Add(RunGrantLifetime)
+	if !until.IsZero() && until.Before(exp) {
+		exp = until
+	}
+	g := RunGrant{Iss: iss, Iat: now.Unix(), Exp: exp.Unix(), Jti: NewJTI(), Tenant: tenant, Agent: agent, Sub: sub}
 	tok, err := k.sign(RunGrantType, g)
 	return tok, g, err
 }

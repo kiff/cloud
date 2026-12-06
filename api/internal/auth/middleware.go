@@ -386,6 +386,7 @@ func (m *Middleware) verifyDevSession(ctx context.Context, raw string) (Identity
 		}
 		// A voice session approves nothing, whatever its record says.
 		id.SessionPurpose, id.SessionTaf, id.SessionAgent = sess.Purpose, sess.TafID, sess.AgentID
+		id.SessionExpiresAt = sess.ExpiresAt
 		id.ApprovalKey, id.ApprovalMode = nil, ApprovalModeView
 	}
 	if sess.DeviceID != "" {

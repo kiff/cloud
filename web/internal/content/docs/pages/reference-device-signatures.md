@@ -187,6 +187,11 @@ That session:
   - `GET /v1/agents/{agent}/halt` and `POST /v1/me/run-grants`, for its
     own `agent` only;
   - `POST /v1/auth/device/logout`, for itself only, never with `all`.
+- reads its own `agent`'s Cards, holds and drafts only: `/v1/me/mandates`,
+  `/v1/me/card-exceptions` and `/v1/me/agent-drafts` list nothing else,
+  and another agent's draft answers `404`;
+- asks for a run grant that ends when it does, never later; once it has
+  ended, `POST /v1/me/run-grants` answers `401 session_ended`.
 
 `GET /v1/me` answers `session_purpose: "voice"`, `session_taf` and
 `session_agent` for it. A person has one call at a time: asking from

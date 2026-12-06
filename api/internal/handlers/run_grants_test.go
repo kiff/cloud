@@ -249,8 +249,28 @@ func TestRunGrantRoutes(t *testing.T) {
 	// A voice call's session asks only for its own taf's agent.
 	call := ana
 	call.SessionPurpose, call.SessionTaf, call.SessionAgent = auth.SessionPurposeVoice, "taf_refunds", "refund-agent"
-	if code, out := post(call, "/v1/me/run-grants", map[string]string{"agent": "refund-agent"}); code != http.StatusOK || out["subject"] != "ana" {
-		t.Errorf("a voice session's grant for its own agent: %d %v", code, out)
+	call.SessionExpiresAt = time.Now().Add(10 * time.Minute).Truncate(time.Second)
+	code, out = post(call, "/v1/me/run-grants", map[string]string{"agent": "refund-agent"})
+	if code != http.StatusOK || out["subject"] != "ana" {
+		t.Fatalf("a voice session's grant for its own agent: %d %v", code, out)
+	}
+	// It ends with the voice session, never a week later.
+	if exp, err := time.Parse(time.RFC3339, out["expires_at"].(string)); err != nil || exp.After(call.SessionExpiresAt) {
+		t.Errorf("a voice session's grant outlives it: %v (session ends %v) %v", out["expires_at"], call.SessionExpiresAt, err)
+	}
+	rg, err := permit.VerifyRunGrant(out["grant"].(string), []permit.PublicKey{r.key.Public()}, call.SessionExpiresAt)
+	if err == nil {
+		t.Errorf("a voice session's grant verifies when the session ends: exp %d", rg.Exp)
+	}
+	// A voice session past its end, or with no end on record, gets none.
+	ended := call
+	ended.SessionExpiresAt = time.Now().Add(-time.Second)
+	if code, out := post(ended, "/v1/me/run-grants", map[string]string{"agent": "refund-agent"}); code != http.StatusUnauthorized || out["error"] != "session_ended" {
+		t.Errorf("an ended voice session's grant: %d %v", code, out)
+	}
+	ended.SessionExpiresAt = time.Time{}
+	if code, out := post(ended, "/v1/me/run-grants", map[string]string{"agent": "refund-agent"}); code != http.StatusUnauthorized {
+		t.Errorf("a voice session with no end's grant: %d %v", code, out)
 	}
 	call.SessionAgent = "other-agent"
 	if code, out := post(call, "/v1/me/run-grants", map[string]string{"agent": "refund-agent"}); code != http.StatusForbidden || out["error"] != "voice_session_scope" {

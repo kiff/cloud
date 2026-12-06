@@ -179,6 +179,9 @@ type Identity struct {
 	SessionPurpose string `json:"-"`
 	SessionTaf     string `json:"-"`
 	SessionAgent   string `json:"-"`
+	// SessionExpiresAt is when a voice session ends (zero otherwise): what
+	// it asks for, such as a run grant, ends with it.
+	SessionExpiresAt time.Time `json:"-"`
 }
 
 // ViewOnly reports whether nothing the session signs approves: a view-only

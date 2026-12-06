@@ -37,8 +37,9 @@ func ValidVoiceTaf(taf string) bool { return voiceTaf.MatchString(taf) }
 
 // voiceRoutes are the only routes a voice session reaches: who it is, the
 // reads tafs cloud makes on the person's behalf while it takes a spoken
-// send, stops a run or reads the taf's conversation, results and held
-// records, and its own sign-out. Everything else is refused, so a route
+// send, reads whether the taf's agent is stopped, or reads the taf's
+// conversation, results and held records, and its own sign-out. It never
+// stops or starts an agent itself. Everything else is refused, so a route
 // added later is closed to a voice session until it's listed here.
 var voiceRoutes = []string{
 	"GET /v1/me",
@@ -50,7 +51,8 @@ var voiceRoutes = []string{
 	"GET /v1/me/agent-drafts",
 	// The run grant a send's run carries: it names the person and the
 	// agent, and each of the run's calls checks their access again. The
-	// handler holds a voice session's grant to its own taf's agent.
+	// handler holds a voice session's grant to its own taf's agent, and
+	// it ends when the voice session does.
 	"POST /v1/me/run-grants",
 	"GET /v1/me/usage/credits/runs",
 	"GET /v1/halt",

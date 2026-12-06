@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/kiff/cloud/api/internal/agentdrafts"
+	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/mandate"
 )
@@ -196,6 +197,43 @@ func TestAgentKeyReadsOnlyItsOwnDrafts(t *testing.T) {
 	}
 	if rr := do(t, r.mux, agentKey("bo", ""), http.MethodGet, path, nil); rr.Code != http.StatusNotFound {
 		t.Fatalf("bo reads rae's draft: %d", rr.Code)
+	}
+}
+
+// A voice call's session reads and lists only its own taf's agent's drafts.
+func TestVoiceSessionReadsOnlyItsAgentsDrafts(t *testing.T) {
+	r := newDraftRig(t)
+	r.startRae()
+	_, d := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "rae", "cards": []any{cardMax("rae-refund", "rae", 30000)}})
+	path := "/v1/me/agent-drafts/" + d["id"].(string)
+	call := admin()
+	call.SessionPurpose, call.SessionTaf, call.SessionAgent = auth.SessionPurposeVoice, "taf_rae", "rae"
+	if rr := do(t, r.mux, call, http.MethodGet, path, nil); rr.Code != http.StatusOK {
+		t.Fatalf("a voice session reads its agent's draft: %d", rr.Code)
+	}
+	listed := func(id auth.Identity) int {
+		rr := do(t, r.mux, id, http.MethodGet, "/v1/me/agent-drafts", nil)
+		if rr.Code != http.StatusOK {
+			t.Fatalf("list: %d %s", rr.Code, rr.Body.String())
+		}
+		var out struct {
+			Drafts []map[string]any `json:"drafts"`
+		}
+		_ = json.Unmarshal(rr.Body.Bytes(), &out)
+		return len(out.Drafts)
+	}
+	if n := listed(call); n != 1 {
+		t.Fatalf("a voice session lists its agent's drafts: %d", n)
+	}
+	call.SessionAgent = "bo"
+	if rr := do(t, r.mux, call, http.MethodGet, path, nil); rr.Code != http.StatusNotFound {
+		t.Fatalf("a voice session for bo reads rae's draft: %d", rr.Code)
+	}
+	if n := listed(call); n != 0 {
+		t.Fatalf("a voice session for bo lists rae's drafts: %d", n)
+	}
+	if n := listed(admin()); n != 1 {
+		t.Fatalf("the person's own session lists every draft: %d", n)
 	}
 }
 
