@@ -221,3 +221,31 @@ func TestRetryAfterResultPurged(t *testing.T) {
 		t.Fatalf("tool calls = %d", r.tool.count())
 	}
 }
+
+// A call KIFF classed irreversible only because no rule knows its tool asks its owner each time, so a Card that refuses
+// past its totals refuses it as over one: the refusal says why, and never asks the owner to raise the limit, which
+// wouldn't let it through. A tool KIFF classes keeps the limit's own words.
+func TestARefusalOfAToolKIFFCantClassNeverAsksToRaiseTheLimit(t *testing.T) {
+	r := newRig(t)
+	unknown := refundTool
+	unknown.UpstreamTool, unknown.Universal = "do_thing", true
+	r.gw.Catalog = catalog{unknown}
+	r.api.refuse[11] = kiffapi.Decision{Outcome: "blocked", Reasons: []string{"mandate_limit_reached"}}
+	got := r.call(t, "agent-key", amount(11, "op-unknown"))
+	for _, s := range []string{"blocked: class_unknown, mandate_limit_reached", "KIFF can't tell yet what this tool does", "Raising a Card limit won't change this"} {
+		if !strings.Contains(got.text, s) {
+			t.Errorf("text lacks %q: %q", s, got.text)
+		}
+	}
+	if strings.Contains(got.text, "raise the limit") {
+		t.Errorf("asks to raise the limit: %q", got.text)
+	}
+	want(t, "unknown class", got, map[string]any{"state": "refused", "retry": "none", "reasons": []string{gateway.ReasonClassUnknown, "mandate_limit_reached"}})
+
+	r.gw.Catalog = catalog{refundTool}
+	r.api.refuse[12] = kiffapi.Decision{Outcome: "blocked", Reasons: []string{"mandate_limit_reached"}}
+	known := r.call(t, "agent-key", amount(12, "op-known"))
+	if !strings.Contains(known.text, "raise the limit") || strings.Contains(known.text, "class_unknown") {
+		t.Errorf("a classed tool's limit: %q", known.text)
+	}
+}
