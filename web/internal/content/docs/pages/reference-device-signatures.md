@@ -258,6 +258,13 @@ already is changes nothing and records nothing. `via` is a name a person
 gave their device: draw it as plain text, isolated from the text around it.
 The records go when the account is deleted.
 
+A raise of the limit, or the setting turned on, is also emailed to each of
+the account's admins, the one who made it included, in their own language:
+who made it, from which device or the web, and what changed. The raise's
+email says to ask that person if it wasn't expected (nothing lowers the
+limit); the setting's says any admin can turn it back off in Plan & usage
+in the app. Turning it off sends nothing.
+
 Only the hold's key reaches its routes, as `Authorization: Bearer <key>`.
 The path's id must be that key's hold. A session of any kind answers `401
 voice_hold_key_required`, and another hold's id or key answers `404

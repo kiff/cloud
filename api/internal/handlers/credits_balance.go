@@ -365,6 +365,7 @@ func (h *CreditsHandler) raise(w http.ResponseWriter, r *http.Request) {
 	}
 	h.logger.InfoContext(r.Context(), "credits: spend limit raised", slog.String("tenant", t.ID), slog.String("by", id.Subject),
 		slog.Int64("from_cents", cur), slog.Int64("to_cents", next))
+	h.changeMail.tell(t, rec)
 	if h.requests != nil {
 		now := h.now().UTC()
 		answered, err := h.requests.ApproveRaises(r.Context(), t.ID, id.Subject, now)
