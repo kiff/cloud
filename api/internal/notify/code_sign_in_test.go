@@ -16,7 +16,8 @@ func TestTheCodeEmailsSpeakTheMoreLanguages(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", tag, err)
 		}
-		if subject != e.CodeSubject {
+		// Its own subject, with KIFF isolated in a right-to-left language.
+		if subject != subjectIn(e.CodeSubject, l) {
 			t.Errorf("%s: subject %q, want %q", tag, subject, e.CodeSubject)
 		}
 		for _, line := range []string{e.CodeIntro, e.CodeNeverShare, e.CodeNotYou} {
@@ -28,7 +29,7 @@ func TestTheCodeEmailsSpeakTheMoreLanguages(t *testing.T) {
 			t.Errorf("%s: the code is not in the HTML", tag)
 		}
 		off, _, _, err := renderSignInCodeChanged(true, l, at)
-		if err != nil || off != e.CodeTurnedOnSubject {
+		if err != nil || off != subjectIn(e.CodeTurnedOnSubject, l) {
 			t.Errorf("%s: turned-on subject %q (%v)", tag, off, err)
 		}
 	}

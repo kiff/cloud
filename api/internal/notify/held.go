@@ -123,7 +123,7 @@ func newHeldView(h HeldAction) heldView {
 	}
 	if !h.ExpiresAt.IsZero() {
 		// When the hold stops waiting, in the account's zone and named.
-		v.Expires = w.HeldExpires(w.DateTimeIn(h.ExpiresAt, h.Zone) + " (" + zoneName(w, h.Zone) + ")")
+		v.Expires = w.HeldExpires(w.DateTimeIn(h.ExpiresAt, h.Zone) + " (" + zoneName(w, h.Zone, rtl(h.Lang)) + ")")
 	}
 	var steps []string
 	for _, s := range h.NextSteps {
@@ -199,7 +199,7 @@ func renderHeld(h HeldAction) (subject, text, html string, err error) {
 	if err != nil {
 		return "", "", "", err
 	}
-	return subject, t.String(), page, nil
+	return subjectIn(subject, h.Lang), t.String(), page, nil
 }
 
 // ActionHeld implements Notifier.

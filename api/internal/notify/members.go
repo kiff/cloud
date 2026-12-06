@@ -71,7 +71,7 @@ func renderInvite(inv MemberInvite) (subject, text, htmlBody string) {
 	htmlBody, _ = renderLayout(mail{Lang: inv.Lang, Title: subject, Lead: intro,
 		Buttons: []mailButton{{Label: w.InviteButton, URL: inv.AcceptURL}},
 		Small:   []string{strings.TrimSpace(expiry + " " + w.InviteIgnore)}})
-	return subject, text, htmlBody
+	return subjectIn(subject, inv.Lang), text, htmlBody
 }
 
 // MemberInvited implements MembershipNotifier.
