@@ -1,0 +1,300 @@
+{
+  "about": "What a shown name is (KIFF's tenant.ParseShownName, kiff/cloud; tafs cloud's shownNameOf, runtime/src/cloud/kiff.ts): the value trimmed of white space at either end, then 1 to 80 characters and at most 195 UTF-8 bytes (WRITES_FOR_MAX_BYTES), with no control, line or paragraph separator, format character or default-ignorable character, other than the zero-width joiner and non-joiner and the variation selectors, and at least one letter, number, symbol or punctuation that isn't the Braille blank. shown is the name as kept, or null where it's refused. Left out, because the two readers differ there today: U+0085 at either end (KIFF trims it, tafs cloud refuses it), U+FEFF at either end (tafs cloud trims it, KIFF refuses it), and characters assigned after Unicode 15.0 (each reader goes by its own Unicode version). KIFF is the stricter in each, so a name KIFF keeps is one tafs cloud reads the same.",
+  "cases": [
+    {
+      "id": "a company name",
+      "in": "Kiff Trading",
+      "shown": "Kiff Trading"
+    },
+    {
+      "id": "a person's name",
+      "in": "Ana Lopez",
+      "shown": "Ana Lopez"
+    },
+    {
+      "id": "spaces at either end are trimmed",
+      "in": "  Ana Lopez   ",
+      "shown": "Ana Lopez"
+    },
+    {
+      "id": "a tab and a line feed at either end are trimmed",
+      "in": "\tAna Lopez\n",
+      "shown": "Ana Lopez"
+    },
+    {
+      "id": "a no-break space and an ideographic space at the ends are trimmed",
+      "in": "\u00a0Ana\u3000",
+      "shown": "Ana"
+    },
+    {
+      "id": "a no-break space inside is kept",
+      "in": "Ana\u00a0Lopez",
+      "shown": "Ana\u00a0Lopez"
+    },
+    {
+      "id": "empty",
+      "in": "",
+      "shown": null
+    },
+    {
+      "id": "only spaces",
+      "in": "   ",
+      "shown": null
+    },
+    {
+      "id": "80 characters",
+      "in": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "shown": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "id": "81 characters",
+      "in": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "shown": null
+    },
+    {
+      "id": "80 characters once the spaces around them are trimmed",
+      "in": " aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa ",
+      "shown": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "id": "80 two-byte characters (160 bytes)",
+      "in": "\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9",
+      "shown": "\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9"
+    },
+    {
+      "id": "65 three-byte characters: 195 bytes, the most",
+      "in": "\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d",
+      "shown": "\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d"
+    },
+    {
+      "id": "66 three-byte characters: 198 bytes, past the cap",
+      "in": "\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d\u4e2d",
+      "shown": null
+    },
+    {
+      "id": "48 four-byte characters (192 bytes)",
+      "in": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00",
+      "shown": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00"
+    },
+    {
+      "id": "49 four-byte characters (196 bytes)",
+      "in": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00",
+      "shown": null
+    },
+    {
+      "id": "Arabic",
+      "in": "\u0634\u0631\u0643\u0629 \u0643\u064a\u0641",
+      "shown": "\u0634\u0631\u0643\u0629 \u0643\u064a\u0641"
+    },
+    {
+      "id": "Hebrew",
+      "in": "\u05d3\u05e0\u05d4 \u05dc\u05d5\u05d9",
+      "shown": "\u05d3\u05e0\u05d4 \u05dc\u05d5\u05d9"
+    },
+    {
+      "id": "a symbol alone",
+      "in": "$",
+      "shown": "$"
+    },
+    {
+      "id": "punctuation alone",
+      "in": "-",
+      "shown": "-"
+    },
+    {
+      "id": "a line feed inside",
+      "in": "Ana\nLopez",
+      "shown": null
+    },
+    {
+      "id": "a NUL",
+      "in": "Ana\u0000",
+      "shown": null
+    },
+    {
+      "id": "DEL",
+      "in": "Ana\u007f",
+      "shown": null
+    },
+    {
+      "id": "a C1 control inside",
+      "in": "Ana\u0085Lopez",
+      "shown": null
+    },
+    {
+      "id": "a line separator",
+      "in": "Ana\u2028Lopez",
+      "shown": null
+    },
+    {
+      "id": "a paragraph separator",
+      "in": "Ana\u2029Lopez",
+      "shown": null
+    },
+    {
+      "id": "a zero-width space",
+      "in": "Ana\u200bLopez",
+      "shown": null
+    },
+    {
+      "id": "a soft hyphen",
+      "in": "Ana\u00adLopez",
+      "shown": null
+    },
+    {
+      "id": "a right-to-left override",
+      "in": "Ana\u202eLopez",
+      "shown": null
+    },
+    {
+      "id": "a left-to-right isolate",
+      "in": "\u2066Ana\u2069 Lopez",
+      "shown": null
+    },
+    {
+      "id": "a zero-width no-break space inside",
+      "in": "Ana\ufeffLopez",
+      "shown": null
+    },
+    {
+      "id": "the Mongolian vowel separator",
+      "in": "Ana\u180eLopez",
+      "shown": null
+    },
+    {
+      "id": "the Arabic number sign, a format character that isn't default-ignorable",
+      "in": "\u060012",
+      "shown": null
+    },
+    {
+      "id": "an interlinear annotation anchor, the same",
+      "in": "Ana\ufff9Lopez",
+      "shown": null
+    },
+    {
+      "id": "the Kaithi number sign, the same, past the first plane",
+      "in": "Ana\ud804\udcbdLopez",
+      "shown": null
+    },
+    {
+      "id": "a tag character",
+      "in": "Ana\udb40\udc41",
+      "shown": null
+    },
+    {
+      "id": "the Hangul filler (default ignorable, though a letter)",
+      "in": "\u3164",
+      "shown": null
+    },
+    {
+      "id": "the Hangul filler inside",
+      "in": "Ana\u3164Lopez",
+      "shown": null
+    },
+    {
+      "id": "the Hangul choseong filler",
+      "in": "\u115f",
+      "shown": null
+    },
+    {
+      "id": "an Arabic letter mark",
+      "in": "Ana\u061cLopez",
+      "shown": null
+    },
+    {
+      "id": "a word joiner",
+      "in": "Ana\u2060Lopez",
+      "shown": null
+    },
+    {
+      "id": "the combining grapheme joiner",
+      "in": "Ana\u034fLopez",
+      "shown": null
+    },
+    {
+      "id": "the halfwidth Hangul filler",
+      "in": "Ana\uffa0Lopez",
+      "shown": null
+    },
+    {
+      "id": "a Khmer inherent vowel",
+      "in": "Ana\u17b4Lopez",
+      "shown": null
+    },
+    {
+      "id": "a Khmer inherent vowel, the other",
+      "in": "Ana\u17b5Lopez",
+      "shown": null
+    },
+    {
+      "id": "an unassigned specials code point",
+      "in": "Ana\ufff0Lopez",
+      "shown": null
+    },
+    {
+      "id": "the first tag code point",
+      "in": "Ana\udb40\udc00Lopez",
+      "shown": null
+    },
+    {
+      "id": "the last code point of the tag plane's ignorables",
+      "in": "Ana\udb43\udfffLopez",
+      "shown": null
+    },
+    {
+      "id": "a zero-width joiner inside an emoji sequence is kept",
+      "in": "\ud83d\udc69\u200d\ud83d\udcbb",
+      "shown": "\ud83d\udc69\u200d\ud83d\udcbb"
+    },
+    {
+      "id": "a zero-width non-joiner inside a Persian word is kept",
+      "in": "\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645",
+      "shown": "\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645"
+    },
+    {
+      "id": "a variation selector after a symbol is kept",
+      "in": "\u263a\ufe0f",
+      "shown": "\u263a\ufe0f"
+    },
+    {
+      "id": "a combining mark after a letter is kept",
+      "in": "Rene\u0301",
+      "shown": "Rene\u0301"
+    },
+    {
+      "id": "only a zero-width joiner",
+      "in": "\u200d",
+      "shown": null
+    },
+    {
+      "id": "only a variation selector",
+      "in": "\ufe0f",
+      "shown": null
+    },
+    {
+      "id": "only a combining mark",
+      "in": "\u0301",
+      "shown": null
+    },
+    {
+      "id": "only the Braille blank, which draws nothing",
+      "in": "\u2800",
+      "shown": null
+    },
+    {
+      "id": "the Braille blank between letters is kept",
+      "in": "a\u2800b",
+      "shown": "a\u2800b"
+    },
+    {
+      "id": "a CJK compatibility ideograph with its variation selector is kept",
+      "in": "\u845b\udb40\udd00",
+      "shown": "\u845b\udb40\udd00"
+    },
+    {
+      "id": "a virama, a zero-width joiner and a letter are kept",
+      "in": "\u0915\u094d\u200d\u0937",
+      "shown": "\u0915\u094d\u200d\u0937"
+    }
+  ]
+}
