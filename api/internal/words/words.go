@@ -247,6 +247,10 @@ type Words struct {
 	// ("3. Nov."): DayMonth and DateTime write dates with them.
 	Months [12]string
 	DayDot bool
+	// YearFirst is how a date with its year is written where the language
+	// writes the year first ("{y}年{m}{d}日"); its zero value writes day,
+	// month, year (DateTime).
+	YearFirst DatePattern
 
 	// "Did this happen?": the three answers and what each means, and what
 	// the owner reads after a No.
@@ -528,9 +532,18 @@ func (w *Words) DayMonth(day int, month time.Month, clock string) string {
 	return d + " " + w.Months[month-1] + " " + clock
 }
 
-// DateTime is t in UTC with its year: "2 Jan 2006 15:04 UTC".
+// DatePattern is a date's order with its year, {y}, {m} (a Months word) and
+// {d} in it; the zero value is day, month, year.
+type DatePattern struct{ pattern string }
+
+// DateTime is t in UTC with its year: "2 Jan 2006 15:04 UTC", or the
+// language's own order where it writes the year first ("2006年1月2日 15:04 UTC").
 func (w *Words) DateTime(t time.Time) string {
 	t = t.UTC()
+	if p := w.YearFirst.pattern; p != "" {
+		return strings.NewReplacer("{y}", strconv.Itoa(t.Year()), "{m}", w.Months[t.Month()-1], "{d}", strconv.Itoa(t.Day())).Replace(p) +
+			" " + t.Format("15:04") + " UTC"
+	}
 	d := strconv.Itoa(t.Day())
 	if w.DayDot {
 		d += "."

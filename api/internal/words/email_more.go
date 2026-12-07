@@ -477,6 +477,19 @@ var (
 // Urdu, Pashto and Dhivehi. Hebrew writes ",".
 var arabicComma = map[string]bool{"ar": true, "fa": true, "ur": true, "ps": true, "dv": true}
 
+// yearFirstDate is how a language that writes the year first writes a date
+// with its year (DateTime): {y} the year, {m} the language's month word
+// (Months), {d} the day. A language not here writes day, month, year.
+var yearFirstDate = map[string]string{
+	"ja": "{y}年{m}{d}日",
+	"zh": "{y}年{m}{d}日",
+	"ko": "{y}년 {m} {d}일",
+	"hu": "{y}. {m}. {d}.",
+	"lt": "{y} m. {m}. {d} d.",
+	"lv": "{y}. gada {d}. {m}.",
+	"mn": "{y} оны {m}ын {d}",
+}
+
 // emailWordsFor is English with lang's email lines laid over it, when lang has all of the core: an entry with a
 // core line missing is read as none, so an email is never half in a language and half in English.
 func emailWordsFor(lang Lang) (*Words, bool) {
@@ -502,6 +515,7 @@ func emailWordsFor(lang Lang) (*Words, bool) {
 	}
 	setEmailLines(&w, string(lang), use)
 	w.ArabicComma = arabicComma[string(lang)]
+	w.YearFirst = DatePattern{yearFirstDate[string(lang)]}
 	moreWords[string(lang)] = &w
 	return &w, true
 }

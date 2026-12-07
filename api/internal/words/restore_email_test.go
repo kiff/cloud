@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/kiff/cloud/api/internal/tenant"
 )
@@ -77,6 +78,22 @@ func TestEveryAccountEmailLanguageHasTheRestoreEmails(t *testing.T) {
 		}
 		if !strings.Contains(e.LinkSubject, days) {
 			t.Errorf("%s: LinkSubject doesn't say the %s days: %q", code, days, e.LinkSubject)
+		}
+	}
+}
+
+// A language that writes the year first writes the restore email's date that
+// way: "2027年1月6日", never "6 1月 2027". Plant: a language's pattern
+// removed fails.
+func TestADateWithItsYearIsInTheLanguagesOrder(t *testing.T) {
+	at := time.Date(2027, 1, 6, 10, 0, 0, 0, time.UTC)
+	for l, want := range map[Lang]string{
+		"ja": "2027年1月6日 10:00 UTC", "zh": "2027年1月6日 10:00 UTC", "ko": "2027년 1월 6일 10:00 UTC",
+		"hu": "2027. jan. 6. 10:00 UTC", "lt": "2027 m. saus. 6 d. 10:00 UTC", "lv": "2027. gada 6. janv. 10:00 UTC",
+		"mn": "2027 оны 1-р сарын 6 10:00 UTC", EN: "6 Jan 2027 10:00 UTC", DE: "6. Jan. 2027 10:00 UTC",
+	} {
+		if got := Of(l).DateTime(at); got != want {
+			t.Errorf("%s: %q, want %q", l, got, want)
 		}
 	}
 }
