@@ -117,6 +117,13 @@ const CreditsWarning = "credits_warning"
 // receives it only when it lists it.
 const ConnectionSignedOut = "connection_signed_out"
 
+// SessionEnded is sent when a session a device signed in has ended: signed
+// out, its device removed, the person or the account removed, or past its
+// expiry. The app backend then stops sending that session's phone the
+// account's alerts. Like ConnectionSignedOut, a target receives it only
+// when it lists it.
+const SessionEnded = "session_ended"
+
 // RefundNotice is sent when a refund KIFF sent failed or was cancelled at
 // the processor (its Card's room came back), when a charge KIFF refunded
 // was also refunded outside KIFF, or when a refund the owner said didn't
@@ -146,10 +153,10 @@ type Handoff struct {
 // PhoneOutcomesAdded are the outcomes added since phones first registered
 // their targets: at start, KIFF gives them to targets an earlier app
 // registered at an app backend, since a phone registers its target once.
-var PhoneOutcomesAdded = []string{PackRequested, PackRequestAnswered, ConnectionSignedOut, CreditsWarning, RefundNotice, HandoffAnswered}
+var PhoneOutcomesAdded = []string{PackRequested, PackRequestAnswered, ConnectionSignedOut, CreditsWarning, RefundNotice, HandoffAnswered, SessionEnded}
 
 // optIn are the outcomes a target receives only when it lists them.
-var optIn = []string{HoldAnswered, PackRequested, PackRequestAnswered, ConnectionSignedOut, CreditsWarning, RefundNotice, HandoffAnswered}
+var optIn = []string{HoldAnswered, PackRequested, PackRequestAnswered, ConnectionSignedOut, CreditsWarning, RefundNotice, HandoffAnswered, SessionEnded}
 
 // Connection is the connection an alert is about, on connection_signed_out:
 // planque's grant, the agent it serves, the vendor by its name for people,
@@ -161,6 +168,14 @@ type Connection struct {
 	Vendor      string    `json:"vendor"`
 	Reason      string    `json:"reason"`
 	SignedOutAt time.Time `json:"signed_out_at"`
+}
+
+// Session is the session an alert is about, on session_ended: the record's
+// id, as /v1/me gives it to the session itself, and the person it signed
+// in. Never its token or the token's hash.
+type Session struct {
+	ID      string `json:"id"`
+	Subject string `json:"subject"`
 }
 
 // Event is the decision essentials an alert carries. No request
@@ -189,7 +204,9 @@ type Event struct {
 	// connection_signed_out.
 	Connection *Connection
 	// Handoff is the hand-off that closed, on handoff_answered.
-	Handoff   *Handoff
+	Handoff *Handoff
+	// Session is the session that ended, on session_ended.
+	Session   *Session
 	DecidedAt time.Time
 	// EventID identifies the event across targets and retries, so a
 	// receiver can drop a duplicate. Set by the dispatcher when empty.
@@ -282,6 +299,13 @@ type Store interface {
 // Dispatcher implementation schedules delivery on its own context.
 type Notifier interface {
 	Notify(ev Event)
+}
+
+// Deliverer sends an event before it returns. Its error says the event
+// reached neither a target that takes it nor the retry queue, so the
+// caller can send it again later.
+type Deliverer interface {
+	Deliver(ev Event) error
 }
 
 // MemoryStore is the in-process Store for tests and no-Postgres runs.
