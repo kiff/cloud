@@ -80,6 +80,11 @@ func init() {
 		NewApproverBody: func(phone string) string {
 			return phone + " can approve on KIFF now, with its fingerprint or face. You approved it in your browser just now, while another device of yours already approves. If that wasn't you, remove the device in KIFF and change your password."
 		},
+		ReplacedSubject: func(phone, old string) string { return phone + " replaced " + old + " on KIFF" },
+		ReplacedBody: func(phone, old string) string {
+			return phone + " can approve on KIFF now, with its fingerprint or face, in place of " + old + ", which was removed. You approved it in your browser just now. If that wasn't you, remove " + phone + " in KIFF, change your password, and add your own phone again."
+		},
+		OldPhoneAdded: func(old, date string) string { return old + " (added " + date + ")" },
 
 		PackAskSubject:  "A request for a tafs pack",
 		PackAskBody:     func(who, pack string) string { return who + " asks for a pack: " + pack + "." },

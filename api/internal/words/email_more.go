@@ -50,7 +50,7 @@ var emailLineNames = []string{
 // layout: a new approver, a relinked phone, a pack or a raise asked for, who joined, a Card changed, separation of duties
 // off. They are a second group of the table: a language may have the first (the emails drawn here) and not yet this one.
 var noticeLineNames = []string{
-	"NewApproverSubject", "NewApproverBody", "YourPhone", "RelinkSubject", "RelinkBody", "AMember", "AskReason",
+	"NewApproverSubject", "NewApproverBody", "ReplacedSubject", "ReplacedBody", "OldPhoneAdded", "YourPhone", "RelinkSubject", "RelinkBody", "AMember", "AskReason",
 	"PackAskSubject", "PackAskBody", "PackAskHow", "RaiseAskSubject", "RaiseAskBody", "RaiseAskHow",
 	"AuthoritySubject", "AuthorityChanged", "AuthorityInvited", "CardChangeSubject", "CardChangeBody", "CardChangeCards",
 	"JoinedSubject", "JoinedSelf", "JoinedOther", "JoinedUnknown", "NoticeWhy", "SoDOffSubject", "SoDOffBody",

@@ -79,6 +79,11 @@ func init() {
 		NewApproverBody: func(phone string) string {
 			return phone + " ya puede aprobar en KIFF, con la huella o la cara. Lo aprobaste en tu navegador hace un momento, mientras otro de tus dispositivos ya aprueba. Si no fuiste tú, elimina el dispositivo en KIFF y cambia tu contraseña."
 		},
+		ReplacedSubject: func(phone, old string) string { return phone + " sustituyó a " + old + " en KIFF" },
+		ReplacedBody: func(phone, old string) string {
+			return phone + " ya puede aprobar en KIFF, con la huella o la cara, en lugar de " + old + ", que se eliminó. Lo aprobaste en tu navegador hace un momento. Si no fuiste tú, elimina " + phone + " en KIFF, cambia tu contraseña y vuelve a añadir tu propio teléfono."
+		},
+		OldPhoneAdded: func(old, date string) string { return old + " (añadido el " + date + ")" },
 
 		PackAskSubject:  "Una solicitud de paquete de créditos de tafs",
 		PackAskBody:     func(who, pack string) string { return who + " pide un paquete de créditos: " + pack + "." },
