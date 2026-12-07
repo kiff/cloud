@@ -26,6 +26,9 @@ func TestQuotedValuesCarryNoDirectionMarks(t *testing.T) {
 		"LRI U+2066": 0x2066, "RLI U+2067": 0x2067, "FSI U+2068": 0x2068, "PDI U+2069": 0x2069,
 		"NUL": 0x00, "LF": 0x0A, "CR": 0x0D, "DEL": 0x7F, "NEL U+0085": 0x85,
 		"LS U+2028": 0x2028, "PS U+2029": 0x2029,
+		"ZWSP U+200B": 0x200B, "BOM U+FEFF": 0xFEFF, "WJ U+2060": 0x2060, "SHY U+00AD": 0x00AD,
+		"MVS U+180E": 0x180E, "INVISIBLE TIMES U+2062": 0x2062, "HANGUL FILLER U+3164": 0x3164,
+		"TAG LATIN A U+E0041": 0xE0041, "LANGUAGE TAG U+E0001": 0xE0001, "CANCEL TAG U+E007F": 0xE007F,
 	}
 	fields := map[string]struct {
 		set  func(p map[string]any, v string)
@@ -54,7 +57,7 @@ func TestQuotedValuesCarryNoDirectionMarks(t *testing.T) {
 					if err == nil {
 						t.Fatalf("%s holding %s was accepted", name, mark)
 					}
-					if !strings.Contains(err.Error(), f.want) || !strings.Contains(err.Error(), "direction mark or a control character") {
+					if !strings.Contains(err.Error(), f.want) || !strings.Contains(err.Error(), "a direction mark, a control or an invisible character") {
 						t.Fatalf("%s holding %s: refused as %q, want it to name %q", name, mark, err, f.want)
 					}
 				})
@@ -63,14 +66,14 @@ func TestQuotedValuesCarryNoDirectionMarks(t *testing.T) {
 	}
 }
 
-// Right-to-left names, and the joiners some scripts write with, are text,
-// not marks: they're kept.
+// Right-to-left names, the joiners some scripts and emoji are written with,
+// and a variation selector are text, not marks: they're kept.
 func TestRightToLeftNamesAreKept(t *testing.T) {
 	raw, err := os.ReadFile("testdata/valid/stripe-refunds.json")
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, v := range []string{"سترايب", "סטרייפ", "می‌خواهم", "Stripe (EU)"} {
+	for _, v := range []string{"سترايب", "סטרייפ", "می" + string(rune(0x200C)) + "خواهم", "Stripe (EU)", string([]rune{0x1F469, 0x200D, 0x1F4BB}), "Caf" + string(rune(0xE9)) + " " + string([]rune{0x2615, 0xFE0F})} {
 		_, err := Parse(withValues(t, raw, func(p map[string]any) {
 			p["vendor"] = v
 			opAt(p, 2)["title"] = v
