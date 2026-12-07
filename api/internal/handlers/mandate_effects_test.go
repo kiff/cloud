@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -116,7 +117,12 @@ func TestExtraRoomRequiresManagementAndDefaultsToThisWindow(t *testing.T) {
 			t.Fatal(rr.Code, rr.Body.String())
 		}
 	}
-	if rr := do(t, mux, owner(), http.MethodPost, path, body); rr.Code != http.StatusOK {
+	// Extra room widens the Card: from a session with no device it's
+	// refused, and the phone's approval key gives it.
+	if rr := do(t, mux, owner(), http.MethodPost, path, body); rr.Code != http.StatusForbidden || !strings.Contains(rr.Body.String(), "critical_key_required") {
+		t.Fatal(rr.Code, rr.Body.String())
+	}
+	if rr := doApproved(t, mux, owner(), http.MethodPost, path, body); rr.Code != http.StatusOK {
 		t.Fatal(rr.Code, rr.Body.String())
 	}
 	ms, err := s.ForSubject(context.Background(), "t1", "agent-a")
@@ -127,8 +133,8 @@ func TestExtraRoomRequiresManagementAndDefaultsToThisWindow(t *testing.T) {
 	if a.Limit != 10 || len(a.ExtraRoom) != 1 || a.ExtraRoom[0].Duration != mandate.RoomThisWindow || a.ExtraRoom[0].By != "alice" || a.ExtraRoom[0].ExpiresAt.Hour() != 0 {
 		t.Fatal(a)
 	}
-	// A transport retry cannot issue a second grant or prolong the first.
-	if rr := do(t, mux, owner(), http.MethodPost, path, body); rr.Code != http.StatusOK {
+	// A transport retry, signed as the first was, cannot issue a second grant or prolong the first.
+	if rr := doApproved(t, mux, owner(), http.MethodPost, path, body); rr.Code != http.StatusOK {
 		t.Fatal(rr.Code, rr.Body.String())
 	}
 	revs, _ := s.Revisions(context.Background(), "t1", "room")

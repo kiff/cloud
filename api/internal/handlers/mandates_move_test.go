@@ -29,7 +29,13 @@ func TestMoveGivesTheCardToANewHolder(t *testing.T) {
 	mux, store := mandatesServer(t, owner())
 	seedCard(t, store, nil)
 
-	rr := do(t, mux, owner(), http.MethodPost, "/v1/me/mandates/card-1/move", map[string]string{"subject": "agent://b"})
+	// A new holder widens the Card: from a session with no device it's
+	// refused, and the phone's approval key moves it.
+	if rr := do(t, mux, owner(), http.MethodPost, "/v1/me/mandates/card-1/move", map[string]string{"subject": "agent://b"}); rr.Code != http.StatusForbidden ||
+		!strings.Contains(rr.Body.String(), "critical_key_required") {
+		t.Fatalf("move with no device = %d %s", rr.Code, rr.Body.String())
+	}
+	rr := doApproved(t, mux, owner(), http.MethodPost, "/v1/me/mandates/card-1/move", map[string]string{"subject": "agent://b"})
 	if rr.Code != http.StatusOK {
 		t.Fatalf("move = %d %s", rr.Code, rr.Body.String())
 	}
