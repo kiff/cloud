@@ -352,6 +352,10 @@ func TestDidThisHappenWords(t *testing.T) {
 		if got := whenWords(at, now, madrid, langES); got != tc.es {
 			t.Fatalf("%s es: %q", tc.at, got)
 		}
+		// A language with no "today" of its own yet reads the whole line in English, not a month in it beside "today".
+		if got := whenWords(at, now, madrid, "ja"); got != tc.want {
+			t.Fatalf("%s ja: %q, want %q", tc.at, got, tc.want)
+		}
 	}
 	for _, tc := range []struct {
 		c    tooloutcome.Unproven
