@@ -17,7 +17,8 @@ func TestTheAccessLogKeepsNoRestoreToken(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	conf := string(raw)
+	// Comments are dropped first: a commented-out filter is no filter, though its text is still there.
+	conf := withoutComments(string(raw))
 	const field = "request>uri regexp "
 	for _, host := range []string{"app.kiff.dev", "kiff.dev"} {
 		block := siteBlock(t, conf, host)
@@ -76,4 +77,20 @@ func siteBlock(t *testing.T, conf, host string) string {
 		t.Fatalf("the %s block doesn't close", host)
 	}
 	return rest[:end]
+}
+
+// withoutComments drops the Caddyfile's comments: from a # that starts a
+// token (at a line's start or after whitespace) to the line's end. A # inside
+// a token, as in the pattern's [^?#], is kept.
+func withoutComments(conf string) string {
+	lines := strings.Split(conf, "\n")
+	for i, line := range lines {
+		for j := 0; j < len(line); j++ {
+			if line[j] == '#' && (j == 0 || line[j-1] == ' ' || line[j-1] == '\t') {
+				lines[i] = line[:j]
+				break
+			}
+		}
+	}
+	return strings.Join(lines, "\n")
 }
