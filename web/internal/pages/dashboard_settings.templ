@@ -455,7 +455,7 @@ templ settingsAccountName(me *apiclient.Me) {
 templ settingsShownName(me *apiclient.Me) {
 	<section class="dash-card st-kind" aria-labelledby="shown-name-h">
 		<h2 id="shown-name-h">Name your tafs write for</h2>
-		<p class="dash-note">Each message your tafs send starts by saying an AI agent wrote it on behalf of this name, so everyone they write to sees it. Left empty, they use your company’s name, or no name.</p>
+		<p class="dash-note">Each message your tafs send starts by saying an AI agent wrote it on behalf of this name, so everyone they write to sees it. A taf you’ve given its own company uses that instead. Left empty, they use your company’s name, or no name.</p>
 		if me.Can("account.settings") {
 			<form method="post" action="/dashboard/shown-name" class="st-setting-form">
 				<label for="shown-name">Name</label>
