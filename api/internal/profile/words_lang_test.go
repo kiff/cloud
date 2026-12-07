@@ -217,10 +217,10 @@ func TestTheBrowsersOwnWordsAreTheOwners(t *testing.T) {
 	}
 }
 
-// browserTools are the browser's seven tools, each with a title of KIFF's own.
-var browserTools = []string{"browse_open", "browse_read", "browse_checkout", "browse_act", "browse_pay", "browse_hand", "browse_hand_result"}
+// browserTools are the browser's ten tools, as planque's browser.go lists them, each with a title of KIFF's own.
+var browserTools = []string{"browse_open", "browse_read", "browse_checkout", "browse_act", "browse_pay", "browse_hand", "browse_hand_result", "browse_find", "browse_view", "browse_look"}
 
-// TestEveryBrowserToolReadsItsOwnTitle: a browser profile with all seven tools, each titled with a planted word, reads
+// TestEveryBrowserToolReadsItsOwnTitle: a browser profile with all ten tools, each titled with a planted word, reads
 // each tool's own title in every language: none is empty, none is another tool's, and none is the profile's planted one.
 func TestEveryBrowserToolReadsItsOwnTitle(t *testing.T) {
 	raw, err := os.ReadFile("testdata/valid/browser-checkout.json")
@@ -302,7 +302,7 @@ func TestABrowserToolNamedByItsGrantReadsItsOwnTitle(t *testing.T) {
 	cases := map[string]string{ // the grant's name → the browser tool it stands for, "" for none
 		"browse_open_4vxj": "browse_open", "browse_read_a1b2": "browse_read", "browse_open_4vxj2": "browse_open",
 		"browse_open_4vxj_4vxj3": "browse_open", "browse_hand_k9zz": "browse_hand", "browse_hand_result_k9zz": "browse_hand_result",
-		"browse_openx": "", "browse_open_pag": "", "browse_open_": "", "browse_open_4VXJ": "", "browse_hand_results_k9zz": "",
+		"browse_openx": "", "browse_open_pag": "", "browse_open_": "", "browse_open_4VXJ": "", "browse_hand_results_k9zz": "", "browse_find_q1w2": "browse_find", "browse_look_q1w2": "browse_look",
 	}
 	open := p.Operations[0]
 	p.Operations = nil
