@@ -106,7 +106,7 @@ func (rig *restoreRig) deleteFromDashboard(t *testing.T) string {
 	if rec.Code != http.StatusAccepted {
 		t.Fatalf("delete: %d %s", rec.Code, rec.Body.String())
 	}
-	<-rig.kicks // the deletion's halt
+	waitFor(t, rig.kicks, "deletion halt") // the deletion's halt
 	link := waitFor(t, rig.mails.linked, "restore link")
 	token, ok := strings.CutPrefix(link, "https://kiff.dev/account/restore/")
 	if !ok || token == "" {
@@ -165,7 +165,7 @@ func TestRestoreLinkRestoresOnce(t *testing.T) {
 	if _, ok := got.Metadata[tenant.MetadataKeyRestoreLink]; ok {
 		t.Fatal("the link's hash outlived its use")
 	}
-	if id := <-rig.kicks; id != rig.id {
+	if id := waitFor(t, rig.kicks, "restore resume"); id != rig.id {
 		t.Fatalf("resumed %s", id)
 	}
 	if to := waitFor(t, rig.mails.restored, "restored"); to != restoreOwner {
@@ -256,5 +256,47 @@ func TestAppDeletionMakesNoRestoreLink(t *testing.T) {
 	case l := <-rig.mails.linked:
 		t.Fatalf("an app deletion emailed a link: %s", l)
 	case <-time.After(100 * time.Millisecond):
+	}
+}
+
+// A link belongs to the deletion that sent it: once the account is back by
+// another way and deleted again with restore emails off, the first email's
+// link restores nothing, and KIFF keeps no hash for it.
+func TestRestoreLinkDoesNotOutliveItsDeletion(t *testing.T) {
+	rig := newRestoreRig(t)
+	ctx := context.Background()
+	token := rig.deleteFromDashboard(t)
+
+	// Back by another way (an operator's restore), the link left unused.
+	if err := rig.tenants.SetStatus(ctx, rig.id, tenant.StatusActive, nil); err != nil {
+		t.Fatal(err)
+	}
+
+	// Deleted again from the dashboard, by a KIFF with restore emails off.
+	noMail := handlers.NewAccountHandler(rig.tenants, auth.NewMemoryAPIKeyStore(), receipt.NewMemoryStore())
+	inner := http.NewServeMux()
+	noMail.Register(inner)
+	authed := withFakeIdentity(inner, auth.Identity{Tenant: rig.id, Subject: "principal-restore", Method: auth.MethodAPIKey,
+		APIKey: true, Roles: []string{"admin"}})
+	rec := httptest.NewRecorder()
+	authed.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/v1/me/delete", nil))
+	if rec.Code != http.StatusAccepted {
+		t.Fatalf("second delete: %d %s", rec.Code, rec.Body.String())
+	}
+	got, _ := rig.tenants.Get(ctx, rig.id)
+	if got.Status != tenant.StatusDeletedPending {
+		t.Fatalf("status %s after the second delete", got.Status)
+	}
+	if _, ok := got.Metadata[tenant.MetadataKeyRestoreLink]; ok {
+		t.Fatal("the first deletion's hash outlived it")
+	}
+
+	old := rig.restore(token)
+	if old.Code != http.StatusGone || !strings.Contains(old.Body.String(), "link_not_valid") {
+		t.Fatalf("the first email's link: %d %s", old.Code, old.Body.String())
+	}
+	got, _ = rig.tenants.Get(ctx, rig.id)
+	if got.Status != tenant.StatusDeletedPending {
+		t.Fatalf("the old link restored the second deletion: %s", got.Status)
 	}
 }
