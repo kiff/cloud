@@ -61,11 +61,15 @@ func TestRestoreLinkEmailCarriesTheLinkAndTheDay(t *testing.T) {
 	}
 }
 
-// A language with no restore lines yet reads English, and the page says
-// it's English, so its direction matches its words.
+// A language with no restore lines reads English, and the page says it's
+// English, so its direction matches its words: Persian, written right to
+// left, has none.
 func TestRestoreEmailInALanguageWithoutLinesIsEnglish(t *testing.T) {
+	if _, ok := words.RestoreEmails["fa"]; ok {
+		t.Fatal("Persian has restore lines now: pick a language without them")
+	}
 	n, got := restoreResend(t)
-	if err := n.AccountRestored(context.Background(), "owner@example.com", words.Lang("ar")); err != nil {
+	if err := n.AccountRestored(context.Background(), "owner@example.com", words.Lang("fa")); err != nil {
 		t.Fatal(err)
 	}
 	if got.Subject != words.RestoreEmailFor(words.EN).RestoredSubject {
@@ -73,5 +77,35 @@ func TestRestoreEmailInALanguageWithoutLinesIsEnglish(t *testing.T) {
 	}
 	if strings.Contains(got.HTML, `dir="rtl"`) {
 		t.Error("English words drawn right to left")
+	}
+}
+
+// The link email says the hour the link stops in its own language's words,
+// as the page does: each language with restore lines gives words.Of(lang)'s
+// date and hour, never English's where the two differ.
+func TestRestoreLinkEmailSaysTheHourInItsOwnLanguage(t *testing.T) {
+	until := time.Date(2027, 1, 6, 10, 0, 0, 0, time.UTC)
+	english := words.Of(words.EN).DateTime(until)
+	checked := 0
+	for l := range words.RestoreEmails {
+		lang := words.Lang(l)
+		if lang == words.EN {
+			continue
+		}
+		n, got := restoreResend(t)
+		if err := n.RestoreLink(context.Background(), "owner@example.com", RestoreLink{URL: "https://kiff.dev/account/restore/x", Until: until, Lang: lang}); err != nil {
+			t.Fatal(err)
+		}
+		own := words.Of(lang).DateTime(until)
+		if !strings.Contains(got.Text, own) {
+			t.Errorf("%s: the text doesn't say %q: %q", l, own, got.Text)
+		}
+		if own != english && strings.Contains(got.Text, english) {
+			t.Errorf("%s: the text says the English hour %q", l, english)
+		}
+		checked++
+	}
+	if checked == 0 {
+		t.Fatal("no language besides English has restore lines to check")
 	}
 }

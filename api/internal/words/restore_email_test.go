@@ -61,3 +61,22 @@ func TestRestoreEmailSaysTheGracePeriodAndNoRoute(t *testing.T) {
 		t.Errorf("LinkBody %q names the dashboard; a key's deletion sends it too", en.LinkBody)
 	}
 }
+
+// Every language KIFF's other account emails are written in has the restore
+// emails too, so a deleted account's owner reads what stopped, the day its
+// data is erased and how to restore it in the language the rest of their
+// mail is in, never English alone. And each keeps the grace period's days in
+// its subject, as the English does.
+func TestEveryAccountEmailLanguageHasTheRestoreEmails(t *testing.T) {
+	days := fmt.Sprintf("%d", tenant.GracePeriodDays)
+	for code := range accountEmailMore {
+		e, ok := RestoreEmails[code]
+		if !ok {
+			t.Errorf("%s: account emails are written in it, the restore emails aren't", code)
+			continue
+		}
+		if !strings.Contains(e.LinkSubject, days) {
+			t.Errorf("%s: LinkSubject doesn't say the %s days: %q", code, days, e.LinkSubject)
+		}
+	}
+}

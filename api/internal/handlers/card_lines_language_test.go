@@ -95,3 +95,43 @@ func TestPendingUseInALanguage(t *testing.T) {
 		t.Errorf("nl = %q", got)
 	}
 }
+
+// A Card in force is worded in the language of the app that reads it, as a
+// draft's is: /v1/me/mandates gives each line in the request's
+// Accept-Language, so an Arabic phone never reads "20 calls a day".
+// Plant: withInForceLines given English words fails this.
+func TestACardInForceIsWordedInTheReadersLanguage(t *testing.T) {
+	at := time.Date(2026, 10, 31, 0, 0, 0, 0, time.UTC)
+	store := mandate.NewMemoryStore()
+	store.SetClock(func() time.Time { return at })
+	if err := store.Issue(context.Background(), mandate.Mandate{ID: "mdt-l", TenantID: "t1", Subject: "claude",
+		Grants:     []mandate.Grant{{Action: "refund"}},
+		Aggregates: []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 20, Window: mandate.WindowCalendarDay}}}, "tester"); err != nil {
+		t.Fatal(err)
+	}
+	h := NewMandatesHandler(store, unitDomains{yaml: map[string]string{}}, WithMandatesClock(func() time.Time { return at }))
+	mux := http.NewServeMux()
+	h.Register(mux)
+	lines := func(v map[string]any) []string {
+		var out []string
+		raw, _ := v["lines"].([]any)
+		for _, l := range raw {
+			out = append(out, l.(string))
+		}
+		return out
+	}
+	for _, c := range []struct{ header, want string }{
+		{"ar, en;q=0.9", "20 استدعاءً في اليوم"},
+		{"de-DE, en;q=0.5", "20 Aufrufe pro Tag"},
+		{"en", "20 calls a day"},
+	} {
+		list := getIn(t, mux, owner(), "/v1/me/mandates", c.header)["mandates"].([]any)
+		if len(list) != 1 {
+			t.Fatalf("%s: %d Cards", c.header, len(list))
+		}
+		got := lines(list[0].(map[string]any))
+		if !slices.Contains(got, c.want) {
+			t.Errorf("%s: the list's lines %q don't say %q", c.header, got, c.want)
+		}
+	}
+}
