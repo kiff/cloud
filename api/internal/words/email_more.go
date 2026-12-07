@@ -478,7 +478,8 @@ var (
 var arabicComma = map[string]bool{"ar": true, "fa": true, "ur": true, "ps": true, "dv": true}
 
 // yearFirstDate is how a language that writes the year first writes a date
-// (DateTime, DateTimeIn, DayMonth): {y} the year, {m} the language's month
+// (DateTime, DateTimeIn, DayMonth), as CLDR orders it (cldr_year_first.go,
+// pinned by TestYearFirstIsCLDRs): {y} the year, {m} the language's month
 // word (Months), {d} the day; first with the year, then without it. A
 // language not here writes day, month, year.
 var yearFirstDate = map[string]DatePattern{
@@ -489,6 +490,8 @@ var yearFirstDate = map[string]DatePattern{
 	"lt": {"{y} m. {m}. {d} d.", "{m}. {d} d."},
 	"lv": {"{y}. gada {d}. {m}.", "{d}. {m}."},
 	"mn": {"{y} оны {m}ын {d}", "{m}ын {d}"},
+	"ne": {"{y} {m} {d}", "{m} {d}"},
+	"si": {"{y} {m} {d}", "{m} {d}"},
 }
 
 // emailWordsFor is English with lang's email lines laid over it, when lang has all of the core: an entry with a
