@@ -67,7 +67,7 @@ func ParseRestoreLink(token string) (tenantID string, ok bool) {
 }
 
 // LinkRestorer restores an account by its link, in one write: only while it
-// is deleted_pending, deleted from the dashboard, not being erased,
+// is deleted_pending, deleted from the dashboard or a key, not being erased,
 // inside its grace window, and holding exactly hash; and it takes the hash
 // away as it makes the account active. ErrRestoreRefused otherwise, with
 // nothing changed.
