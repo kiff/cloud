@@ -17,10 +17,12 @@ const MaxShownNameLen = 80
 
 // MaxShownNameBytes is the longest shown name in UTF-8 bytes: the most a
 // taf's AI line can quote in every language and still fit the 300 bytes
-// kiff/agents takes (kiff/tafs WRITES_FOR_MAX_BYTES). 80 characters fit
-// unless many take four bytes (emoji, rare CJK); a longer name would make
-// the line name no one, so it's refused here, where the owner can see why.
-const MaxShownNameBytes = 261
+// kiff/agents takes (kiff/tafs WRITES_FOR_MAX_BYTES, 195: 300 less its
+// longest line's own words). 80 Latin, Greek, Cyrillic, Arabic or Hebrew
+// characters fit; a name in Chinese, Japanese, Korean, Thai or an Indian
+// script fits 65, and emoji take four bytes each. tafs drops a longer name,
+// so it's refused here, where the owner can see why.
+const MaxShownNameBytes = 195
 
 // ParseShownName trims a shown name and accepts it if it has 1 to 80
 // characters, at most MaxShownNameBytes bytes, and nothing a reader can't see. It's quoted at the top of
