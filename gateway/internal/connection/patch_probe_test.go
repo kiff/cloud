@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -51,6 +52,18 @@ func (l *listing) ListTools(context.Context) ([]mcp.Tool, error) {
 
 func (*listing) CallTool(context.Context, string, json.RawMessage) (json.RawMessage, error) {
 	return mcp.TextResult("ok", false), nil
+}
+
+// failingLister answers every listing with err, noting whether the probe
+// came with a deadline.
+type failingLister struct {
+	err     error
+	bounded bool
+}
+
+func (f *failingLister) ListTools(ctx context.Context, _, _ string) ([]mcp.RemoteTool, error) {
+	_, f.bounded = ctx.Deadline()
+	return nil, f.err
 }
 
 // A relay that pins an argument it didn't list when it registered the tool
@@ -148,9 +161,28 @@ func TestARelayFixesAnArgumentOnlyAsItsServerListsItNow(t *testing.T) {
 	l.name = "read_all"
 	l.mu.Unlock()
 	refused("the tool isn't listed", http.StatusUnprocessableEntity)
+	if status, body := patch(op); status != http.StatusUnprocessableEntity || !strings.Contains(body, "has no tool named read; it lists: read_all") {
+		t.Fatalf("the 422 names what's listed: %d %s", status, body)
+	}
 	l.mu.Lock()
 	l.name = ""
 	l.mu.Unlock()
+	// A listing KIFF couldn't finish, as its client answers one: a timeout,
+	// or more pages than it reads. Each is a 502, with the probe bounded by
+	// a deadline, nothing kept and no row.
+	real := r.h.Remote
+	for what, err := range map[string]error{
+		"the listing timed out":  fmt.Errorf("tools/list: %w", context.DeadlineExceeded),
+		"too many listing pages": errors.New("the tool server lists more pages of tools than KIFF reads"),
+	} {
+		fake := &failingLister{err: err}
+		r.h.Remote = fake
+		refused(what, http.StatusBadGateway)
+		if !fake.bounded {
+			t.Fatalf("%s: the probe had no deadline", what)
+		}
+	}
+	r.h.Remote = real
 	// The tool changes between the probe and the change: its upstream tool,
 	// its credential (the listing was another credential's view) or its
 	// URL. Nothing is kept, and each is put back after.

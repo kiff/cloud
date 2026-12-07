@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"strings"
 
 	"github.com/kiff/cloud/contract"
 
@@ -290,12 +291,18 @@ func (h *Handler) seeRelayTool(ctx context.Context, c caller, name string) (*rel
 	if err != nil {
 		return nil, secret.Redact("KIFF checks fixed_arguments against the tool as its server lists it, and couldn't list the tools: "+err.Error(), cred), errProbeFailed
 	}
+	names := make([]string, 0, len(tools))
 	for i := range tools {
 		if tools[i].Name == conn.UpstreamTool {
 			return &relaySight{url: conn.URL, tool: conn.UpstreamTool, sealed: sealed, schema: tools[i].InputSchema}, "", nil
 		}
+		names = append(names, tools[i].Name)
 	}
-	return nil, "KIFF checks fixed_arguments against the tool as its server lists it, and the server lists no tool named " + conn.UpstreamTool, errNotListed
+	if len(names) > 20 {
+		names = append(names[:20], "…")
+	}
+	return nil, "KIFF checks fixed_arguments against the tool as its server lists it, and couldn't: the server has no tool named " +
+		conn.UpstreamTool + "; it lists: " + strings.Join(names, ", "), errNotListed
 }
 
 // canonicalFixed is a tool's stored fixed arguments with their keys
