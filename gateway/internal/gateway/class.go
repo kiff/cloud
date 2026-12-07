@@ -288,9 +288,13 @@ func pinnedRead(t ClassedTool, decisive string) bool {
 	if !t.ReadOnly || t.Destructive || t.Money || t.Control {
 		return false
 	}
-	// No pin, or a bare verb (Get), has no read verb with its underscore.
+	// No pin, or a bare verb (Get), has no read verb with its underscore;
+	// a verb with only underscores after it (Get_, Get__) names nothing read.
 	op := snake(t.Operation)
 	if !hasPrefix(op, readVerbs) {
+		return false
+	}
+	if _, rest, _ := strings.Cut(op, "_"); strings.Trim(rest, "_") == "" {
 		return false
 	}
 	// Classed on the universal classes without the read-only mark, the
