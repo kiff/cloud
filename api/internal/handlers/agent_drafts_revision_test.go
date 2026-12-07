@@ -91,7 +91,7 @@ func TestAgentDraftRevisesTheAgentsCards(t *testing.T) {
 		t.Fatal("a draft changed the Cards before an owner confirmed it")
 	}
 	id := d["id"].(string)
-	if rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+id+"/confirm", map[string]string{"version": d["version"].(string)}); rr.Code != http.StatusOK {
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+id+"/confirm", map[string]string{"version": d["version"].(string)}); rr.Code != http.StatusOK {
 		t.Fatalf("confirm: %d %s", rr.Code, rr.Body.String())
 	}
 	if r.perActionMax("rae-refund") != 30000 || !r.cardActive("rae-read") || !r.cardActive("rae-refund") {
@@ -120,10 +120,10 @@ func TestAgentDraftRevisionOfAChangedCardIsRefused(t *testing.T) {
 	r := newDraftRig(t)
 	r.startRae()
 	_, d := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "rae", "cards": []any{cardMax("rae-refund", "rae", 30000)}})
-	if rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", cardMax("rae-refund", "rae", 5000)); rr.Code != http.StatusOK && rr.Code != http.StatusCreated {
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", cardMax("rae-refund", "rae", 5000)); rr.Code != http.StatusOK && rr.Code != http.StatusCreated {
 		t.Fatalf("the owner's own change: %d %s", rr.Code, rr.Body.String())
 	}
-	rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+d["id"].(string)+"/confirm", map[string]string{"version": d["version"].(string)})
+	rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+d["id"].(string)+"/confirm", map[string]string{"version": d["version"].(string)})
 	if rr.Code != http.StatusConflict || r.perActionMax("rae-refund") != 5000 {
 		t.Fatalf("confirm over a changed Card: %d %s, max %d", rr.Code, rr.Body.String(), r.perActionMax("rae-refund"))
 	}
@@ -263,7 +263,7 @@ func TestAgentDraftRevisionLosesARaceWithoutOverwriting(t *testing.T) {
 			t.Error(err)
 		}
 	}
-	rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+d["id"].(string)+"/confirm", map[string]string{"version": d["version"].(string)})
+	rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+d["id"].(string)+"/confirm", map[string]string{"version": d["version"].(string)})
 	if rr.Code != http.StatusConflict {
 		t.Fatalf("confirm that lost the race: %d %s", rr.Code, rr.Body.String())
 	}
@@ -444,7 +444,7 @@ func TestAgentCardDuringATrialIsTheDrafts(t *testing.T) {
 	}
 
 	// A restore retires rae-read: a trial of going back reads without it.
-	if rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+d["id"].(string)+"/confirm", map[string]string{"version": d["version"].(string)}); rr.Code != http.StatusOK {
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+d["id"].(string)+"/confirm", map[string]string{"version": d["version"].(string)}); rr.Code != http.StatusOK {
 		t.Fatalf("confirm: %d %s", rr.Code, rr.Body.String())
 	}
 	rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/restore", map[string]any{"agent_id": "rae",
@@ -512,10 +512,10 @@ func TestAgentDraftRedraftsAStaleRevision(t *testing.T) {
 	r := newDraftRig(t)
 	r.startRae()
 	_, d := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "rae", "cards": []any{cardMax("rae-refund", "rae", 30000)}})
-	if rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", cardMax("rae-refund", "rae", 5000)); rr.Code != http.StatusOK && rr.Code != http.StatusCreated {
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", cardMax("rae-refund", "rae", 5000)); rr.Code != http.StatusOK && rr.Code != http.StatusCreated {
 		t.Fatalf("the owner's own change: %d", rr.Code)
 	}
-	if rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+d["id"].(string)+"/confirm", map[string]string{"version": d["version"].(string)}); rr.Code != http.StatusConflict {
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+d["id"].(string)+"/confirm", map[string]string{"version": d["version"].(string)}); rr.Code != http.StatusConflict {
 		t.Fatalf("a stale draft confirmed: %d", rr.Code)
 	}
 	rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+d["id"].(string)+"/redraft", nil)
@@ -524,7 +524,7 @@ func TestAgentDraftRedraftsAStaleRevision(t *testing.T) {
 	if rr.Code != http.StatusCreated || again["status"] != "draft" || again["id"] == d["id"] {
 		t.Fatalf("redraft: %d %v", rr.Code, again)
 	}
-	if rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+again["id"].(string)+"/confirm", map[string]string{"version": again["version"].(string)}); rr.Code != http.StatusOK {
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+again["id"].(string)+"/confirm", map[string]string{"version": again["version"].(string)}); rr.Code != http.StatusOK {
 		t.Fatalf("confirm the redraft: %d %s", rr.Code, rr.Body.String())
 	}
 	if r.perActionMax("rae-refund") != 30000 {

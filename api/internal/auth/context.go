@@ -60,7 +60,12 @@ type SignedWith struct {
 // fingerprint or face.
 func (s SignedWith) Critical() bool { return s.Key == KeyCritical }
 
-func withDeviceSigned(ctx context.Context, with SignedWith) context.Context {
+// WithSignedWith returns a derived context carrying how a request was
+// signed. The route policy calls it once it has verified the request's
+// signature; a handler's test calls it to stand for that verified signature.
+// No other code calls it (TestOnlyTheRoutePolicySaysARequestIsSigned): a
+// handler reads it, never sets it.
+func WithSignedWith(ctx context.Context, with SignedWith) context.Context {
 	return context.WithValue(ctx, deviceSignedCtxKey{}, with)
 }
 

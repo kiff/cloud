@@ -612,7 +612,7 @@ func (p *RoutePolicy) Wrap(next http.Handler) http.Handler {
 				return
 			}
 			if signed {
-				r = r.WithContext(withDeviceSigned(r.Context(), with))
+				r = r.WithContext(WithSignedWith(r.Context(), with))
 			}
 		}
 		if err == nil && id.ReadOnlyAccountKey() {

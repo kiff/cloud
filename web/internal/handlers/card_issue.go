@@ -13,7 +13,19 @@ import (
 	"github.com/kiff/cloud/web/internal/apiclient"
 	"github.com/kiff/cloud/web/internal/pages"
 	"github.com/kiff/cloud/web/internal/session"
+	"github.com/kiff/cloud/web/internal/words"
 )
+
+// refusal is what a Card form says for the cloud's refusal of a Card: its
+// own sentence, or, for a change that widens a Card, which only the phone's
+// approval key signs, the line that sends the person to the phone, in their
+// language. A browser's session narrows a Card or keeps it as it is.
+func refusal(r *http.Request, e *apiclient.MandateRejectedError) string {
+	if e.Code == apiclient.CodeCriticalKeyRequired {
+		return words.CardPhone(words.UpgradeFromHeader(r.Header.Get("Accept-Language")))
+	}
+	return e.Message
+}
 
 // cardNew renders the issuance form.
 //
@@ -279,7 +291,7 @@ func (h *DashboardHandler) issueMandate(w http.ResponseWriter, r *http.Request) 
 		var rejected *apiclient.MandateRejectedError
 		if errors.As(err, &rejected) {
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			view.Rejected = rejected.Message
+			view.Rejected = refusal(r, rejected)
 			h.renderCardForm(w, r, s, view)
 			return
 		}

@@ -100,7 +100,7 @@ func (h *DashboardHandler) shareCard(w http.ResponseWriter, r *http.Request) {
 		}
 		var rejected *apiclient.MandateRejectedError
 		if errors.As(err, &rejected) {
-			fail("The holders were not changed: " + rejected.Message)
+			fail("The holders were not changed: " + refusal(r, rejected))
 			return
 		}
 		h.logger.WarnContext(r.Context(), "cards: set holders failed", slog.String("mandate", id), slog.String("err", err.Error()))

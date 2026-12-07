@@ -23,6 +23,8 @@ type cardAPI struct {
 	issued []map[string]any
 	cards  []map[string]any
 	reject string
+	// rejectStatus is the refusal's status, 400 when unset.
+	rejectStatus int
 }
 
 func (a *cardAPI) serve(w http.ResponseWriter, r *http.Request) {
@@ -40,7 +42,11 @@ func (a *cardAPI) serve(w http.ResponseWriter, r *http.Request) {
 		var body map[string]any
 		_ = json.NewDecoder(r.Body).Decode(&body)
 		if a.reject != "" {
-			writeJSONForTest(w, http.StatusBadRequest, map[string]any{"error": a.reject})
+			status := a.rejectStatus
+			if status == 0 {
+				status = http.StatusBadRequest
+			}
+			writeJSONForTest(w, status, map[string]any{"error": a.reject})
 			return
 		}
 		a.issued = append(a.issued, body)
