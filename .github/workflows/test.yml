@@ -56,6 +56,21 @@ jobs:
           go-version-file: ${{ matrix.app }}/go.mod
           cache-dependency-path: ${{ matrix.app }}/go.sum
       - run: go vet ./...
+      # Every page's _templ.go is what templ generates from its .templ now, at
+      # the version web/go.mod pins: a .templ edited without regenerating passes
+      # every test, since the tests run the Go. Generated from web/, as the
+      # FileName paths in the committed files are.
+      - if: matrix.app == 'web'
+        name: templ generate changes nothing
+        run: |
+          set -euo pipefail
+          go run "github.com/a-h/templ/cmd/templ@$(go list -m -f '{{.Version}}' github.com/a-h/templ)" generate
+          if [ -n "$(git status --porcelain -- .)" ]; then
+            echo "::error::a .templ file and its _templ.go differ: run templ generate in web/ and commit the result"
+            git status --short -- .
+            git diff --stat -- .
+            exit 1
+          fi
       - run: ${{ matrix.test }}
       # Every module under -race with Postgres: the one place the tests run in CI
       # (scripts/check.sh vets and builds the published tree, and leaves the tests here).
