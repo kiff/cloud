@@ -121,3 +121,16 @@ func TestADateInTheReadersZoneIsInTheLanguagesOrder(t *testing.T) {
 		}
 	}
 }
+
+// The plan-change line's date keeps the language's order too: lv's downgrade
+// reads "2027. gada 6. janv.", as its emails do, never "6. janv. 2027". And a
+// day-first language keeps day first. Plant: monthsDate ignoring YearFirst
+// fails.
+func TestAPlanChangeDateIsInTheLanguagesOrder(t *testing.T) {
+	at := time.Date(2027, 1, 6, 10, 0, 0, 0, time.UTC)
+	for tag, want := range map[string]string{"lv": "2027. gada 6. janv.", "mk": "6 јан 2027", "ja": "2027年1月6日"} {
+		if got := PlanWordsFor(tag).Downgrade("Pro", at); !strings.Contains(got, want) {
+			t.Errorf("%s: %q, want it to say %q", tag, got, want)
+		}
+	}
+}
