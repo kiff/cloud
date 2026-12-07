@@ -21,7 +21,8 @@ import (
 // classes, through the gateway, permitGate and decide: a relay's call (permit
 // mode) and a sealed one each reach their tool under a Card that grants them.
 // The same tool with no pin, or pinned to a write, stays unknown and closed,
-// and an agent can't set the pinned operation.
+// and an agent can't set the pinned operation; the tool left unpinned is
+// pinned in place by the key that registered it, and is a read from then on.
 func TestAPinnedReadIsAReadAndAnUnpinnedOneStaysClosed(t *testing.T) {
 	if os.Getenv("KIFF_E2E") != "1" {
 		t.Skip("set KIFF_E2E=1 (and KIFF_TEST_POSTGRES_URL) to run the end-to-end test")
@@ -171,5 +172,40 @@ func TestAPinnedReadIsAReadAndAnUnpinnedOneStaysClosed(t *testing.T) {
 	}
 	if received(relay) != 1 {
 		t.Fatalf("the relayed pinned read didn't reach its tool: %d", received(relay))
+	}
+
+	// The unpinned tool, registered before its relay pinned it, is pinned in
+	// place by the key that registered it (PATCH, fixed_arguments): add-only,
+	// and from then on it's a read, under the Card that already grants it.
+	patch := func(key string, fixed string) (int, map[string]any) {
+		return call(t, http.MethodPatch, gw+"/v1/connections/read_unpinned", key, map[string]any{"app": "stripe", "destructive_hint": false,
+			"vendor_pins": []any{}, "fixed_arguments": json.RawMessage(fixed)})
+	}
+	if code, out := patch(ownerKey, `{"stripe_api_operation_id":"GetInvoices"}`); code != http.StatusForbidden {
+		t.Fatalf("another key pinned the relay's tool: %d %v", code, out)
+	}
+	if code, out := patch(connector, `{"parameters":"x"}`); code != http.StatusBadRequest {
+		t.Fatalf("a pin on an argument that isn't a string: %d %v", code, out)
+	}
+	if code, out := patch(connector, `{"stripe_api_operation_id":"GetInvoices"}`); code != http.StatusNoContent {
+		t.Fatalf("the relay's pin: %d %v", code, out)
+	}
+	if code, out := patch(connector, `{"stripe_api_operation_id":"PostCustomers"}`); code != http.StatusConflict {
+		t.Fatalf("a pin changed after: %d %v", code, out)
+	}
+	if code, out := patch(connector, `{}`); code != http.StatusConflict {
+		t.Fatalf("a pin taken away: %d %v", code, out)
+	}
+	if ok, text := callTool("read_unpinned", map[string]any{"stripe_api_operation_id": "PostCustomers", "parameters": map[string]any{}}); ok || !strings.Contains(text, "stripe_api_operation_id is set by KIFF") {
+		t.Fatalf("an agent set the operation pinned in place: %v %s", ok, text)
+	}
+	if received(relay) != 1 {
+		t.Fatal("a refused call reached its tool")
+	}
+	if ok, text := callTool("read_unpinned", map[string]any{"parameters": map[string]any{"limit": 3}}); !ok || strings.Contains(text, "mandate_category_closed") {
+		t.Fatalf("the read pinned in place: %v %s", ok, text)
+	}
+	if received(relay) != 2 {
+		t.Fatalf("the read pinned in place didn't reach its tool: %d", received(relay))
 	}
 }

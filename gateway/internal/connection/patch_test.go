@@ -2,6 +2,7 @@ package connection_test
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"github.com/kiff/cloud/gateway/internal/gateway"
 	"net/http"
@@ -119,4 +120,126 @@ func TestARelayPatchesItsOwnToolWithoutLoweringItsClass(t *testing.T) {
 		t.Fatalf("after a failed re-record: %q %s %v %v", class, opens, conditioned, err)
 	}
 	r.h.RecordClasses = nil
+}
+
+// A relay may give fixed arguments to a tool it registered without any, in
+// place (a narrowed tool registered before its relay pinned it): only the
+// key that registered it, only top-level string arguments the tool's schema
+// lists that KIFF doesn't govern, add-only, and each change recorded with
+// the class before and after.
+func TestARelayGivesFixedArgumentsOnceAndNeverChangesThem(t *testing.T) {
+	r := newRig(t, dev)
+	ctx := context.Background()
+	relay := openToolServer(t)
+	r.h.RelayURLs = []string{relay.URL + "/v1/relay"}
+	// Registered before the relay pinned anything: the refund tool's schema
+	// lists order, total and idem as strings, amount_eur an integer and note
+	// a number.
+	conn := map[string]any{"name": "refund_one", "url": relay.URL, "tool": "refund", "vendor_tool": "refund", "mode": "verify",
+		"audience": "https://planque.example/v1/relay", "idempotency_argument": "idem"}
+	if status, body := r.do(t, "connector-a", http.MethodPost, "/v1/connections", conn); status != http.StatusCreated {
+		t.Fatalf("connect: %d %s", status, body)
+	}
+	// The same tool with total as the resource KIFF reads.
+	conn["name"], conn["resource_argument"] = "refund_two", "total"
+	if status, body := r.do(t, "connector-a", http.MethodPost, "/v1/connections", conn); status != http.StatusCreated {
+		t.Fatalf("connect: %d %s", status, body)
+	}
+	patch := func(key string, fixed any) (int, string) {
+		body := map[string]any{"app": "", "destructive_hint": false, "vendor_pins": []any{}}
+		if fixed != nil {
+			body["fixed_arguments"] = fixed
+		}
+		return r.do(t, key, http.MethodPatch, "/v1/connections/refund_one", body)
+	}
+	fixedOf := func() string {
+		var raw []byte
+		if err := r.store.Pool.QueryRow(ctx, `SELECT fixed_args FROM gateway.tools WHERE tenant_id = 'tenant-a' AND name = 'refund_one'`).Scan(&raw); err != nil {
+			t.Fatal(err)
+		}
+		return string(raw)
+	}
+	records := func() int {
+		var n int
+		if err := r.store.Pool.QueryRow(ctx, `SELECT count(*) FROM gateway.tool_patches WHERE tenant_id = 'tenant-a' AND name = 'refund_one'`).Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		return n
+	}
+	order := map[string]any{"order": "ord_1"}
+
+	// 1. Only the key that registered it.
+	for _, key := range []string{"connector-a2", "agent-a", "owner-a"} {
+		if status, body := patch(key, order); status != http.StatusForbidden {
+			t.Fatalf("%s: %d %s", key, status, body)
+		}
+	}
+	// 3. Only a top-level string argument the schema lists, given a string,
+	// never one KIFF reads or sets a governed value in.
+	for what, fixed := range map[string]any{
+		"not in the schema":        map[string]any{"customer": "cus_1"},
+		"nested":                   map[string]any{"order.id": "ord_1"},
+		"an integer argument":      map[string]any{"amount_eur": "5"},
+		"a number argument":        map[string]any{"note": "1"},
+		"a value that's no string": map[string]any{"order": 5},
+		"the idempotency argument": map[string]any{"idem": "k"},
+		"KIFF's operation":         map[string]any{"kiff_operation_id": "op"},
+		"one good, one bad":        map[string]any{"order": "ord_1", "customer": "cus_1"},
+		"not an object":            []any{"order"},
+	} {
+		if status, body := patch("connector-a", fixed); status != http.StatusBadRequest {
+			t.Fatalf("%s: %d %s", what, status, body)
+		}
+	}
+	if status, body := r.do(t, "connector-a", http.MethodPatch, "/v1/connections/refund_two",
+		map[string]any{"app": "", "destructive_hint": false, "vendor_pins": []any{}, "fixed_arguments": map[string]any{"total": "t"}}); status != http.StatusBadRequest {
+		t.Fatalf("the resource argument: %d %s", status, body)
+	}
+	if got := fixedOf(); got != "" || records() != 0 {
+		t.Fatalf("refused, yet kept: %q, %d records", got, records())
+	}
+
+	// Given to the tool with none: kept, and recorded with its class.
+	if status, body := patch("connector-a", order); status != http.StatusNoContent {
+		t.Fatalf("give: %d %s", status, body)
+	}
+	if got := fixedOf(); got != `{"order": "ord_1"}` {
+		t.Fatalf("kept %q", got)
+	}
+	// 4. Recorded beside the tool, the fixed arguments and the class before
+	// and after, and the class record written again.
+	var old, next map[string]any
+	if err := r.store.Pool.QueryRow(ctx, `SELECT old, new FROM gateway.tool_patches WHERE tenant_id = 'tenant-a' AND name = 'refund_one'`).Scan(&old, &next); err != nil {
+		t.Fatal(err)
+	}
+	if _, has := old["fixed_arguments"]; has || next["fixed_arguments"].(map[string]any)["order"] != "ord_1" || old["class"] == nil || next["class"] == nil {
+		t.Fatalf("recorded old %v, new %v", old, next)
+	}
+	var class string
+	if err := r.store.Pool.QueryRow(ctx, `SELECT class FROM gateway.tools WHERE tenant_id = 'tenant-a' AND name = 'refund_one'`).Scan(&class); err != nil || class != next["class"] {
+		t.Fatalf("the class record %q, recorded %v: %v", class, next["class"], err)
+	}
+	// The same arguments again change nothing and record nothing, in any key order.
+	if status, body := patch("connector-a", map[string]any{"order": "ord_1"}); status != http.StatusNoContent || records() != 1 {
+		t.Fatalf("again: %d %s, %d records", status, body, records())
+	}
+	// 2. Add-only: never changed, widened or taken away once kept.
+	for what, fixed := range map[string]any{
+		"changed":          map[string]any{"order": "ord_2"},
+		"widened":          map[string]any{"order": "ord_1", "total": "t"},
+		"taken away, {}":   map[string]any{},
+		"taken away, null": json.RawMessage("null"),
+	} {
+		if status, body := patch("connector-a", fixed); status != http.StatusConflict {
+			t.Fatalf("%s: %d %s", what, status, body)
+		}
+	}
+	// Left out, they're kept as they are while the rest changes.
+	if status, body := r.do(t, "connector-a", http.MethodPatch, "/v1/connections/refund_one",
+		map[string]any{"app": "", "destructive_hint": true, "vendor_pins": []any{}}); status != http.StatusNoContent {
+		t.Fatalf("the hint, fixed arguments left out: %d %s", status, body)
+	}
+	if got := fixedOf(); got != `{"order": "ord_1"}` || records() != 2 {
+		t.Fatalf("after a change that left them out: %q, %d records", got, records())
+	}
 }
