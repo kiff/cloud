@@ -704,6 +704,13 @@ func (h *DeviceAuthHandler) approve(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if p.relinkSession != "" {
+		if strings.TrimSpace(req.Replaces) != "" {
+			// A re-link is the same phone with a new key: it replaces nothing, and says so rather than ignore the pick.
+			h.mu.Unlock()
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "replace_refused",
+				"detail": "a phone approving again with a new key replaces no device; nothing was approved"})
+			return
+		}
 		h.approveRelink(w, r, id, p, now)
 		return
 	}

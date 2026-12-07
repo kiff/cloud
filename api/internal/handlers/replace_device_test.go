@@ -4,12 +4,15 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
+	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/handlers"
 )
 
@@ -128,5 +131,60 @@ func TestAPhoneReplacesTheOnePickedAfterItsSignIn(t *testing.T) {
 	notices.mu.Unlock()
 	if plain(last.Subject) != "Galaxy replaced Galaxy (added 19 Oct) on KIFF" {
 		t.Fatalf("two phones of one name: %q", plain(last.Subject))
+	}
+}
+
+// failingMint is a device store whose read of "has an approving device" fails when asked to: the mint of a new phone's
+// session fails there, after the pick was offered and checked.
+type failingMint struct {
+	*auth.MemoryDeviceStore
+	fail *atomic.Bool
+}
+
+func (f failingMint) HasApprovalDevice(ctx context.Context, tenant, subject string, since time.Time) (bool, error) {
+	if f.fail.Load() {
+		return false, errors.New("store down")
+	}
+	return f.MemoryDeviceStore.HasApprovalDevice(ctx, tenant, subject, since)
+}
+
+// The old phone is removed only once the new one's sign-in is minted: a sign-in that fails after the pick leaves it as
+// it was, still approving. A re-link (the same phone, a new key) replaces nothing, and a pick with it approves nothing.
+func TestASignInThatFailsAfterThePickLeavesTheOldPhone(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	fail := &atomic.Bool{}
+	devices := auth.NewMemoryDeviceStore()
+	rig, _ := devicesRig(t, "tenant-1", "user-abc", handlers.WithDeviceStore(failingMint{devices, fail}))
+	keyed := func(name string) map[string]string {
+		_, k := newKey(t)
+		_, a := newKey(t)
+		return map[string]string{"public_key": k, "approval_public_key": a, "device_name": name, "platform": "android", "kind": "android_phone"}
+	}
+	old := signIn(t, rig, keyed("Pixel"))
+	rig.advance(time.Minute)
+	b, _ := json.Marshal(keyed("OPPO"))
+	rec := httptest.NewRecorder()
+	rig.pub.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/v1/auth/device/start", bytes.NewReader(b)))
+	var started struct {
+		UserCode string `json:"user_code"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &started); err != nil || rec.Code != http.StatusOK {
+		t.Fatalf("start: %d %s", rec.Code, rec.Body.String())
+	}
+	fail.Store(true)
+	body, _ := json.Marshal(map[string]string{"user_code": started.UserCode, "replaces": old.DeviceID})
+	rec = httptest.NewRecorder()
+	req := httptest.NewRequest(http.MethodPost, "/v1/auth/device/approve", bytes.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	rig.authed.ServeHTTP(rec, req)
+	if rec.Code == http.StatusOK {
+		t.Fatalf("the sign-in didn't fail: %s", rec.Body.String())
+	}
+	if d, err := devices.Get(ctx, old.DeviceID); err != nil || d.IsRevoked() {
+		t.Fatalf("a sign-in that failed removed the old phone: %+v %v", d, err)
+	}
+	if _, err := rig.sessions.GetByHash(ctx, old.TokenHash, rig.now); err != nil {
+		t.Fatalf("a sign-in that failed ended the old phone's session: %v", err)
 	}
 }
