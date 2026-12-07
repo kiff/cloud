@@ -44,8 +44,8 @@ func TestDeviceApprove_AsksWhichPhoneItReplacesAndKeepsThemAllByDefault(t *testi
 	rec := httptest.NewRecorder()
 	mux.ServeHTTP(rec, req)
 	page := rec.Body.String()
-	for _, want := range []string{"Does this phone replace one of these?", "Yes, it replaces ⁨Pixel⁩", "Added 2026-12-03 · last used 2026-12-06",
-		`name="replaces" value="dev_pixel"`, "No, keep them all", "Once this one is approved, ⁨Pixel⁩ is removed"} {
+	for _, want := range []string{"Does this phone replace one of these?", "Yes, it replaces \u2068Pixel\u2069", "Added 2026-12-03 · last used 2026-12-06",
+		`name="replaces" value="dev_pixel"`, "No, keep them all", "Once this one is approved, \u2068Pixel\u2069 is removed"} {
 		if !strings.Contains(page, want) {
 			t.Errorf("the page lacks %q", want)
 		}

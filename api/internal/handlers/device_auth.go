@@ -1077,7 +1077,7 @@ func (h *DeviceAuthHandler) newApproverNotice(ctx context.Context, tenantID, sub
 }
 
 // replacedNotice tells the person a new phone approves in place of the one they chose to replace, which was removed.
-// Best-effort, as newApproverNotice: the mail still goes for every new key (qa-kiff's ruling), worded as a replacement.
+// Best-effort, as newApproverNotice: the mail still goes for every new approval key, worded as a replacement.
 func (h *DeviceAuthHandler) replacedNotice(ctx context.Context, tenantID, subject, name, old string, oldAdded time.Time) {
 	if h.emails == nil || h.notices == nil {
 		return

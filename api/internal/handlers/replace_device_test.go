@@ -60,7 +60,7 @@ func TestAPhoneReplacesTheOnePickedAfterItsSignIn(t *testing.T) {
 		rig.authed.ServeHTTP(rec, req)
 		return rec
 	}
-	plain := func(s string) string { return strings.NewReplacer("⁨", "", "⁩", "").Replace(s) }
+	plain := func(s string) string { return strings.NewReplacer("\u2068", "", "\u2069", "").Replace(s) }
 
 	// The lookup offers the old phone alone: not the iPad (another class), not the new phone itself.
 	deviceCode, userCode := start(keyed("OPPO", "android", "android_phone"))
