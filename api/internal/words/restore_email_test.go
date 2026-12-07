@@ -97,3 +97,27 @@ func TestADateWithItsYearIsInTheLanguagesOrder(t *testing.T) {
 		}
 	}
 }
+
+// The account emails' hour in the reader's zone (DateTimeIn) and the phone's
+// day-and-month line (DayMonth) keep the same order: "2027年1月6日、19:00" and
+// "1월 6일 10:00", never the day before the month. Plant: a language's pattern
+// removed fails both.
+func TestADateInTheReadersZoneIsInTheLanguagesOrder(t *testing.T) {
+	at := time.Date(2027, 1, 6, 10, 0, 0, 0, time.UTC)
+	tokyo := time.FixedZone("JST", 9*3600)
+	for l, want := range map[Lang]string{
+		"ja": "2027年1月6日" + Of("ja").Comma() + "19:00", "ko": "2027년 1월 6일" + Of("ko").Comma() + "19:00",
+		"hu": "2027. jan. 6." + Of("hu").Comma() + "19:00", "lv": "2027. gada 6. janv." + Of("lv").Comma() + "19:00",
+	} {
+		if got := Of(l).DateTimeIn(at, tokyo); got != want {
+			t.Errorf("DateTimeIn %s: %q, want %q", l, got, want)
+		}
+	}
+	for l, want := range map[Lang]string{
+		"ja": "1月6日 10:00", "zh": "1月6日 10:00", "ko": "1월 6일 10:00", "lt": "saus. 6 d. 10:00", "mn": "1-р сарын 6 10:00",
+	} {
+		if got := Of(l).DayMonth(6, time.January, "10:00"); got != want {
+			t.Errorf("DayMonth %s: %q, want %q", l, got, want)
+		}
+	}
+}
