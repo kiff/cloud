@@ -43,7 +43,7 @@ func (h *MeHandler) setShownName(w http.ResponseWriter, r *http.Request) {
 	if strings.TrimSpace(*body.Name) != "" {
 		n, valid := tenant.ParseShownName(*body.Name)
 		if !valid {
-			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "the name needs 1 to 80 characters, on one line, with no hidden characters"})
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "the name needs 1 to 80 characters and at most 261 bytes in UTF-8, on one line, with no hidden characters"})
 			return
 		}
 		value, name = n, n
