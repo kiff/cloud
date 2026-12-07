@@ -26,7 +26,7 @@ type RestoreEmail struct {
 
 var restoreEmailEN = RestoreEmail{
 	LinkSubject: "Your KIFF account is deleted. You can restore it for 30 days",
-	LinkBody: "Your KIFF account was deleted from the dashboard. Its tafs have stopped, its connections are signed out and its keys no longer work. " +
+	LinkBody: "Your KIFF account was deleted. Its tafs have stopped, its connections are signed out and its keys no longer work. " +
 		"We keep its data until {until}, then erase it.",
 	LinkOnce:        "To restore it before then, use the button below. It works once, and only until then. Its tafs come back, and each connection needs a new sign-in.",
 	LinkButton:      "Restore my account",
