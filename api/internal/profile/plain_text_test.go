@@ -85,6 +85,35 @@ func TestRightToLeftNamesAreKept(t *testing.T) {
 	}
 }
 
+// A value with nothing a reader sees is refused, though each of its
+// characters may be kept inside a name: joiners alone, a variation selector
+// alone, combining marks alone, the Braille blank.
+func TestQuotedValuesHaveSomethingVisible(t *testing.T) {
+	raw, err := os.ReadFile("testdata/valid/stripe-refunds.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	blanks := map[string]string{
+		"ZWJ":            string(rune(0x200D)),
+		"ZWNJ":           string(rune(0x200C)),
+		"VS16":           string(rune(0xFE0F)),
+		"combining only": string([]rune{0x0301, 0x0301, 0x0301}),
+		"Braille blank":  string(rune(0x2800)),
+	}
+	fields := map[string]func(p map[string]any, v string){
+		"vendor":        func(p map[string]any, v string) { p["vendor"] = v },
+		"title":         func(p map[string]any, v string) { opAt(p, 2)["title"] = v },
+		"resource.noun": func(p map[string]any, v string) { opAt(p, 2)["resource"].(map[string]any)["noun"] = v },
+	}
+	for name, set := range fields {
+		for blank, v := range blanks {
+			if _, err := Parse(withValues(t, raw, func(p map[string]any) { set(p, v) })); err == nil {
+				t.Errorf("%s made of %s alone was accepted", name, blank)
+			}
+		}
+	}
+}
+
 func opAt(p map[string]any, i int) map[string]any {
 	return p["operations"].([]any)[i].(map[string]any)
 }
