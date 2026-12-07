@@ -650,6 +650,9 @@ func (h *DeviceAuthHandler) approve(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		UserCode string `json:"user_code"`
 		Label    string `json:"label"`
+		// Replaces is one of the person's own approving phones (or tablets) this one replaces, as the browser's
+		// approval offered it ("Replace this one"): removed once this sign-in is minted, never before.
+		Replaces string `json:"replaces"`
 	}
 	if r.Body != nil && r.ContentLength != 0 {
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
@@ -726,6 +729,27 @@ func (h *DeviceAuthHandler) approve(w http.ResponseWriter, r *http.Request) {
 		h.mu.Unlock()
 		h.rekeep(r.Context(), p)
 	}()
+	// The device it replaces: one the lookup offered (replaceable), checked again here, before anything is claimed or
+	// minted. Anything else approves nothing.
+	var replaced *auth.ApprovalDevice
+	if strings.TrimSpace(req.Replaces) != "" {
+		offered, err := h.replaceable(r.Context(), id.Tenant, id.Subject, deviceKey, deviceName, platform, approvalKey, kind, keyStore, passkey)
+		if err != nil {
+			h.logger.ErrorContext(r.Context(), "device approve: read the devices it may replace failed", slog.String("err", err.Error()))
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "could not read the devices"})
+			return
+		}
+		for i := range offered {
+			if offered[i].ID == strings.TrimSpace(req.Replaces) {
+				replaced = &offered[i]
+			}
+		}
+		if replaced == nil {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "replace_refused",
+				"detail": "replaces names none of your phones or tablets this sign-in can replace; nothing was approved"})
+			return
+		}
+	}
 	if h.waiting != nil {
 		won, err := h.waiting.Claim(r.Context(), hash, now)
 		if err != nil {
@@ -775,6 +799,14 @@ func (h *DeviceAuthHandler) approve(w http.ResponseWriter, r *http.Request) {
 	}
 
 	h.clearApproveFails(id.Subject)
+	if replaced != nil {
+		// Only now, with the new phone's session minted and kept: the old one goes as Devices' Remove takes it.
+		h.revokeDevice(r, replaced.ID, now)
+		m.replaced, m.replacedAdded = strings.TrimSpace(replaced.Name), replaced.CreatedAt
+		if m.replaced == "" {
+			m.replaced = "-"
+		}
+	}
 	h.finishMint(r, id, m)
 	writeJSON(w, http.StatusOK, map[string]string{"status": "approved", "user_code": userCode})
 }
@@ -782,14 +814,16 @@ func (h *DeviceAuthHandler) approve(w http.ResponseWriter, r *http.Request) {
 // mintedSession is a device's session, minted and kept: what both the device
 // flow's approve and the apps' token hand on once it's theirs.
 type mintedSession struct {
-	token        string // the plaintext, handed to the device once
-	sess         auth.DeveloperSession
-	created      string // a device this sign-in made, undone if it doesn't finish
-	relabel      func() // a new name for a device the key already has, once it finishes
-	alsoApproves bool   // a second phone that enrolled its approval key: the person is told
-	rekeyed      bool   // a known device that approves with another approval key now: told as a re-link
-	label        string
-	shownMode    string // the approval mode the device is told
+	token         string // the plaintext, handed to the device once
+	sess          auth.DeveloperSession
+	created       string    // a device this sign-in made, undone if it doesn't finish
+	relabel       func()    // a new name for a device the key already has, once it finishes
+	alsoApproves  bool      // a second phone that enrolled its approval key: the person is told
+	rekeyed       bool      // a known device that approves with another approval key now: told as a re-link
+	replaced      string    // the name of the phone this one replaced ("Replace this one"): the mail says so
+	replacedAdded time.Time // when that phone was added: the mail tells two phones of one name apart by it
+	label         string
+	shownMode     string // the approval mode the device is told
 }
 
 // mintSession mints a device's session for id, as the device flow's approve
@@ -992,6 +1026,8 @@ func (h *DeviceAuthHandler) finishMint(r *http.Request, id auth.Identity, m mint
 	}
 	h.throughTafs(r.Context(), id)
 	switch {
+	case m.replaced != "":
+		h.replacedNotice(r.Context(), id.Tenant, id.Subject, m.label, m.replaced, m.replacedAdded)
 	case m.alsoApproves:
 		h.newApproverNotice(r.Context(), id.Tenant, id.Subject, m.label)
 	case m.rekeyed:
@@ -1038,6 +1074,76 @@ func (h *DeviceAuthHandler) newApproverNotice(ctx context.Context, tenantID, sub
 	if err := h.notices.AccountNotice(context.WithoutCancel(ctx), to, n); err != nil {
 		h.logger.WarnContext(ctx, "device approve: new-approver notice failed", slog.String("err", err.Error()))
 	}
+}
+
+// replacedNotice tells the person a new phone approves in place of the one they chose to replace, which was removed.
+// Best-effort, as newApproverNotice: the mail still goes for every new key (qa-kiff's ruling), worded as a replacement.
+func (h *DeviceAuthHandler) replacedNotice(ctx context.Context, tenantID, subject, name, old string, oldAdded time.Time) {
+	if h.emails == nil || h.notices == nil {
+		return
+	}
+	to, err := h.emails.EmailForSubject(ctx, subject)
+	if err != nil || strings.TrimSpace(to) == "" {
+		h.logger.WarnContext(ctx, "device approve: no address for the replaced notice", slog.String("subject", subject))
+		return
+	}
+	lang := words.EN
+	if h.tenants != nil {
+		if t, err := h.tenants.Get(ctx, tenantID); err == nil {
+			lang = personlang.Of(t, subject)
+		}
+	}
+	w := words.OfNotice(lang)
+	phone := strings.TrimSpace(name)
+	if phone == "" {
+		phone = w.YourPhone
+	}
+	// Two phones of one name (a reinstall keeps it): the removed one is told by the day it was added, "Pixel 8 (added 3 Dec)".
+	if strings.EqualFold(phone, old) && !oldAdded.IsZero() {
+		old = w.OldPhoneAdded(old, strings.TrimSpace(w.DayMonth(oldAdded.Day(), oldAdded.Month(), "")))
+	}
+	isolate := func(s string) string { return "\u2068" + s + "\u2069" }
+	n := notify.AccountNotice{Subject: w.ReplacedSubject(isolate(phone), isolate(old)), Body: w.ReplacedBody(isolate(phone), isolate(old)), Lang: lang}
+	if err := h.notices.AccountNotice(context.WithoutCancel(ctx), to, n); err != nil {
+		h.logger.WarnContext(ctx, "device approve: replaced notice failed", slog.String("err", err.Error()))
+	}
+}
+
+// replaceClass is what a device can replace: a phone a phone, a tablet a tablet, across iOS and Android (a person
+// changes phones). Any other kind replaces nothing.
+func replaceClass(kind string) string {
+	switch kind {
+	case auth.DeviceIPhone, auth.DeviceAndroidPhone:
+		return "phone"
+	case auth.DeviceIPad, auth.DeviceAndroidTablet:
+		return "tablet"
+	}
+	return ""
+}
+
+// replaceable lists the person's own approving devices on this account that a phone or tablet signing in may replace
+// ("Replace this one"): active, holding an approval key, of the same class, and never the signing device itself. None
+// for a sign-in that doesn't enrol its approval key here (phoneEnrols), nor for another kind.
+func (h *DeviceAuthHandler) replaceable(ctx context.Context, tenant, subject string, deviceKey []byte, deviceName, platform string,
+	approvalKey []byte, kind, keyStore string, passkey bool) ([]auth.ApprovalDevice, error) {
+	if h.devices == nil || len(deviceKey) == 0 || !phoneEnrols(platform, approvalKey, passkey, keyStore) {
+		return nil, nil
+	}
+	class := replaceClass(auth.DeviceKindOf(kind, deviceName))
+	if class == "" {
+		return nil, nil
+	}
+	list, err := h.devices.ListActive(ctx, tenant, subject)
+	if err != nil {
+		return nil, err
+	}
+	out := []auth.ApprovalDevice{}
+	for _, d := range list {
+		if d.HasApprovalKey && !bytes.Equal(d.PublicKey, deviceKey) && replaceClass(auth.DeviceKindOf(d.Kind, d.Name)) == class {
+			out = append(out, d)
+		}
+	}
+	return out, nil
 }
 
 // firstKeyAllowed reports whether a view-only session may register its own
@@ -1521,14 +1627,40 @@ func (h *DeviceAuthHandler) pendingInfo(w http.ResponseWriter, r *http.Request) 
 	if len(p.deviceKey) > 0 {
 		out["key_fingerprint"] = auth.DeviceKeyFingerprint(p.deviceKey)
 	}
-	if p.relinkSession != "" {
+	relink := p.relinkSession != ""
+	if relink {
 		// A phone already signed in, asking to approve again with a new key:
 		// the page says which, and that it should be in the person's hands.
 		out["relink"] = true
 		out["approval_key_fingerprint"] = auth.DeviceKeyFingerprint(p.approvalKey)
 		out["tenant"] = p.tenant
 	}
+	deviceKey, deviceName, platform, approvalKey, kind, keyStore, passkey := p.deviceKey, p.deviceName, p.platform, p.approvalKey, p.kind, p.keyStore, p.passkey
 	h.mu.Unlock()
+	// The phones (or tablets) this one may replace ("Replace this one"), each with its name by its kind in the reader's
+	// language: the page asks, and keeps them all unless the person picks one. Never for a re-link.
+	if !relink {
+		offered, err := h.replaceable(r.Context(), id.Tenant, id.Subject, deviceKey, deviceName, platform, approvalKey, kind, keyStore, passkey)
+		if err != nil {
+			h.logger.WarnContext(r.Context(), "device lookup: read the devices it may replace failed", slog.String("err", err.Error()))
+		} else if len(offered) > 0 {
+			lang := words.Of(words.Lang(replyLanguage(r)))
+			list := make([]map[string]any, 0, len(offered))
+			for _, d := range offered {
+				k := auth.DeviceKindOf(d.Kind, d.Name)
+				v := map[string]any{"id": d.ID, "name": d.Name, "kind": k, "created_at": d.CreatedAt}
+				if dn := lang.DeviceName(k, d.Name); dn != "" {
+					v["display_name"] = dn
+				}
+				if d.LastUsedAt != nil {
+					v["last_used_at"] = *d.LastUsedAt
+				}
+				list = append(list, v)
+			}
+			out["replaceable"] = list
+			out["replaceable_class"] = replaceClass(auth.DeviceKindOf(kind, deviceName))
+		}
+	}
 	// Whether approving would pass the recent sign-in check, so the
 	// page signs the person in again before it offers Approve, not after.
 	// Approve checks it again; this only says it.
