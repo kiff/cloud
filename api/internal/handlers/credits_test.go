@@ -101,6 +101,8 @@ type creditsRig struct {
 	switches *switches.Reader
 	// tiersOn is the solo_tiers switch; off unless a test turns it on.
 	tiersOn bool
+	// h is the handler, for a test that adds to it.
+	h *CreditsHandler
 }
 
 // newCreditsRig is an account on Solo.
@@ -126,7 +128,7 @@ func newCreditsRigOn(t *testing.T, meta map[string]any) *creditsRig {
 	if err != nil {
 		t.Fatal(err)
 	}
-	NewCreditsHandler(r.tenants, r.ledger, slog.Default()).WithClock(func() time.Time { return r.now }).WithAgentNames(names).
+	r.h = NewCreditsHandler(r.tenants, r.ledger, slog.Default()).WithClock(func() time.Time { return r.now }).WithAgentNames(names).
 		WithCreditPacks(r.packs).WithCatalog(catalog).WithRequests(r.packs, r.alerts).
 		WithWebPrices(billing.TierPrices{"price_solo": tenant.TierSolo, "price_plus": tenant.TierPlus, "price_max": tenant.TierMax},
 			billing.PackPrices{"price_c_web": "c-web"}).
@@ -136,7 +138,8 @@ func newCreditsRigOn(t *testing.T, meta map[string]any) *creditsRig {
 				return r.switches.On(ctx, name)
 			}
 			return !r.unsold[name]
-		}).Register(r.mux)
+		})
+	r.h.Register(r.mux)
 	return r
 }
 

@@ -194,12 +194,21 @@ func (s *PostgresStore) AddAIGoOn(ctx context.Context, id string, period time.Ti
 }
 
 // RaiseSpendLimit implements Store: one conditional UPDATE, so of two
-// raises from the same limit only one applies.
-func (s *PostgresStore) RaiseSpendLimit(ctx context.Context, id string, from, to, unset int64) error {
+// raises from the same limit only one applies, and its record in the same
+// transaction.
+func (s *PostgresStore) RaiseSpendLimit(ctx context.Context, id string, from, to, unset int64, rec BillingChange) error {
 	if strings.TrimSpace(id) == "" {
 		return ErrNotFound
 	}
-	tag, err := s.pool.Exec(ctx, `
+	if err := rec.valid(); err != nil {
+		return err
+	}
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return fmt.Errorf("raise spend limit: %w", err)
+	}
+	defer tx.Rollback(ctx)
+	tag, err := tx.Exec(ctx, `
 		UPDATE `+MetaSchema+`.tenants
 		SET metadata = COALESCE(NULLIF(metadata, 'null'::jsonb), '{}'::jsonb) || jsonb_build_object($1::text, $3::bigint)
 		WHERE id = $4 AND COALESCE((metadata->>$1)::bigint, $5::bigint) = $2::bigint`,
@@ -208,12 +217,73 @@ func (s *PostgresStore) RaiseSpendLimit(ctx context.Context, id string, from, to
 		return fmt.Errorf("raise spend limit: %w", err)
 	}
 	if tag.RowsAffected() == 1 {
+		if err := insertBillingChange(ctx, tx, rec.stamped(id)); err != nil {
+			return err
+		}
+		if err := tx.Commit(ctx); err != nil {
+			return fmt.Errorf("raise spend limit: %w", err)
+		}
 		return nil
 	}
+	_ = tx.Rollback(ctx)
 	if _, err := s.Get(ctx, id); err != nil {
 		return err
 	}
 	return ErrLimitChanged
+}
+
+// TurnVoiceIntoLimit implements Store: the account's row locked, the setting
+// read under the lock, and the setting and its record written only when it
+// changes, in one transaction.
+func (s *PostgresStore) TurnVoiceIntoLimit(ctx context.Context, id string, on bool, rec BillingChange) (bool, error) {
+	if strings.TrimSpace(id) == "" {
+		return false, ErrNotFound
+	}
+	rec.Kind = BillingChangeVoiceIntoLimit
+	if err := rec.valid(); err != nil {
+		return false, err
+	}
+	tx, err := s.pool.Begin(ctx)
+	if err != nil {
+		return false, fmt.Errorf("turn voice into limit: %w", err)
+	}
+	defer tx.Rollback(ctx)
+	var raw []byte
+	err = tx.QueryRow(ctx, `
+		SELECT COALESCE(NULLIF(metadata, 'null'::jsonb), '{}'::jsonb)->$1
+		FROM `+MetaSchema+`.tenants WHERE id = $2 FOR UPDATE`, MetadataKeyVoiceIntoLimit, id).Scan(&raw)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return false, ErrNotFound
+	}
+	if err != nil {
+		return false, fmt.Errorf("turn voice into limit: %w", err)
+	}
+	var stored any
+	if len(raw) > 0 {
+		_ = json.Unmarshal(raw, &stored)
+	}
+	was := VoiceIntoLimitOf(Tenant{Metadata: map[string]any{MetadataKeyVoiceIntoLimit: stored}}).On
+	if was == on {
+		return false, nil
+	}
+	encoded, err := json.Marshal(VoiceIntoLimitValue(on, rec.By, rec.At))
+	if err != nil {
+		return false, fmt.Errorf("encode metadata value: %w", err)
+	}
+	if _, err := tx.Exec(ctx, `
+		UPDATE `+MetaSchema+`.tenants
+		SET metadata = COALESCE(NULLIF(metadata, 'null'::jsonb), '{}'::jsonb) || jsonb_build_object($1::text, $2::jsonb)
+		WHERE id = $3`, MetadataKeyVoiceIntoLimit, string(encoded), id); err != nil {
+		return false, fmt.Errorf("turn voice into limit: %w", err)
+	}
+	rec.Kind, rec.From, rec.To = BillingChangeVoiceIntoLimit, onOff(was), onOff(on)
+	if err := insertBillingChange(ctx, tx, rec.stamped(id)); err != nil {
+		return false, err
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return false, fmt.Errorf("turn voice into limit: %w", err)
+	}
+	return true, nil
 }
 
 // MarkCreditsWarned implements Store: one conditional UPDATE, so a

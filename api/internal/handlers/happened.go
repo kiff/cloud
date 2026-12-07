@@ -151,6 +151,11 @@ func whenWords(at, now time.Time, loc *time.Location, lang string) string {
 	yesterday := now.AddDate(0, 0, -1)
 	yy, ym, yd := yesterday.Date()
 	in := wordsIn(lang)
+	if in.Today == wordsIn(langEN).Today {
+		// A language with the emails' lines and not yet "today" and "yesterday" (ja, ar): the whole line in
+		// English, never "today 09:14" beside a month in the language.
+		in = wordsIn(langEN)
+	}
 	switch {
 	case ay == ny && am == nm && ad == nd:
 		return in.Today + " " + clock

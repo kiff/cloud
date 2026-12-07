@@ -406,3 +406,67 @@ func TestPostgresDeveloperSessionStore_VoiceSession(t *testing.T) {
 		t.Errorf("GetByID unknown: %v", err)
 	}
 }
+
+// A device's last approval key is its newest session's that held one, revoked
+// or not: what sign-in compares a known device's new approval key with.
+func checkLastApprovalKey(t *testing.T, store auth.DeveloperSessionStore, devices auth.DeviceStore, tenantID string) {
+	t.Helper()
+	ctx := context.Background()
+	now := time.Now().UTC().Truncate(time.Second)
+	device := func() string {
+		t.Helper()
+		d := auth.ApprovalDevice{ID: auth.NewDeviceID(), Tenant: tenantID, Subject: "human-1", Name: "phone", Platform: "android",
+			PublicKey: p256(t), HasApprovalKey: true, CreatedAt: now}
+		if err := devices.Insert(ctx, d); err != nil {
+			t.Fatal(err)
+		}
+		return d.ID
+	}
+	insert := func(id, device string, approval []byte, at time.Time) {
+		t.Helper()
+		gen, _ := auth.NewDevSessionToken()
+		if err := store.Insert(ctx, auth.DeveloperSession{ID: id + "-" + tenantID, Subject: "human-1", Tenant: tenantID, TokenHash: gen.Hash,
+			CreatedAt: at, ExpiresAt: at.Add(time.Hour), DevicePublicKey: []byte{1}, DeviceID: device, ApprovalPublicKey: approval}); err != nil {
+			t.Fatalf("insert %s: %v", id, err)
+		}
+	}
+	last := func(device string) []byte {
+		t.Helper()
+		k, err := store.LastApprovalKey(ctx, device)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return k
+	}
+	if k := last(device()); k != nil {
+		t.Fatalf("a device with no sessions: %x", k)
+	}
+	dev := device()
+	insert("s1", dev, []byte{2}, now.Add(-2*time.Hour))
+	insert("s2", dev, []byte{3}, now.Add(-time.Hour))
+	insert("s3", dev, nil, now)
+	insert("s4", device(), []byte{9}, now)
+	if err := store.Revoke(ctx, "s2-"+tenantID, now); err != nil {
+		t.Fatal(err)
+	}
+	if k := last(dev); string(k) != "\x03" {
+		t.Fatalf("the newest session that held one, revoked: %x", k)
+	}
+}
+
+func TestMemoryLastApprovalKey(t *testing.T) {
+	checkLastApprovalKey(t, auth.NewMemoryDeveloperSessionStore(), auth.NewMemoryDeviceStore(), "tenant-mem")
+}
+
+func TestPostgresLastApprovalKey(t *testing.T) {
+	pool := requirePostgres(t)
+	if err := auth.ApplyDeveloperSessionsSchema(context.Background(), pool); err != nil {
+		t.Fatalf("ApplyDeveloperSessionsSchema: %v", err)
+	}
+	if err := auth.ApplyDevicesSchema(context.Background(), pool); err != nil {
+		t.Fatal(err)
+	}
+	tenantID := tenant.NewID()
+	seedTenant(t, pool, tenantID)
+	checkLastApprovalKey(t, auth.NewPostgresDeveloperSessionStore(pool), auth.NewPostgresDeviceStore(pool), tenantID)
+}

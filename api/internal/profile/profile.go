@@ -14,6 +14,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"unicode"
 
 	"github.com/kiff/cloud/api/internal/currency"
 	"github.com/kiff/cloud/api/internal/permit"
@@ -324,6 +325,19 @@ func Parse(raw []byte) (Profile, error) {
 	return p, p.Validate()
 }
 
+// plainText is whether s, a value the Card's words quote (vendor, title,
+// noun), holds no direction mark (U+061C, U+200E, U+200F, U+202A-U+202E,
+// U+2066-U+2069), no control character and no line or paragraph separator.
+// The owner signs the words' digest, which covers such a mark, while their
+// app draws the line it reorders: a value could move the words around it.
+// Refused, not dropped, so the profile's digest and its words stay its own.
+func plainText(s string) bool {
+	return !strings.ContainsFunc(s, func(r rune) bool {
+		return unicode.Is(unicode.Bidi_Control, r) || unicode.IsControl(r) ||
+			unicode.Is(unicode.Zl, r) || unicode.Is(unicode.Zp, r)
+	})
+}
+
 // Validate checks the profile's shape and the floor rules a profile
 // itself can break. Every message names the operation and field.
 func (p Profile) Validate() error {
@@ -332,6 +346,9 @@ func (p Profile) Validate() error {
 	}
 	if strings.TrimSpace(p.Vendor) == "" || len(p.Vendor) > 80 {
 		return errors.New("profile: vendor is the vendor's name, 1 to 80 characters")
+	}
+	if !plainText(p.Vendor) {
+		return errors.New("profile: vendor carries a direction mark or a control character")
 	}
 	switch p.Transport {
 	case "mcp", "rest":
@@ -390,6 +407,9 @@ func (p Profile) validateOp(o Operation, byTool map[string]Operation) error {
 	if strings.TrimSpace(o.Title) == "" || len(o.Title) > 80 {
 		return errors.New("title says what it does, 1 to 80 characters")
 	}
+	if !plainText(o.Title) {
+		return errors.New("title carries a direction mark or a control character")
+	}
 	if o.Claim != "" && (!claimKind.MatchString(o.Claim) || o.Resource == nil) {
 		return errors.New("claim is a lowercase kind of action (letters and _, up to 32) on an operation with a resource")
 	}
@@ -427,6 +447,9 @@ func (p Profile) validateOp(o Operation, byTool map[string]Operation) error {
 		}
 		if strings.TrimSpace(r.Noun) == "" || len(r.Noun) > 40 {
 			return errors.New("resource.noun says what it is, 1 to 40 characters")
+		}
+		if !plainText(r.Noun) {
+			return errors.New("resource.noun carries a direction mark or a control character")
 		}
 		if r.Outside != nil && o.Effect != EffectSends && o.Effect != EffectDraft {
 			return errors.New("resource.outside is only for a sends operation, or a draft (none_until_approved) that reaches people outside once sent")

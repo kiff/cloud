@@ -73,6 +73,8 @@ type CreditsHandler struct {
 	// sold says a sold.<item>.<channel> switch is on (WithSold); nil: nothing
 	// is offered on the web.
 	sold func(ctx context.Context, name string) bool
+	// changeMail emails the account's billing managers a raise (WithBillingChangeMail); nil: no email.
+	changeMail *BillingChangeMail
 }
 
 // NewCreditsHandler reads and keeps runs through ledger.
@@ -86,6 +88,12 @@ func NewCreditsHandler(tenants tenant.Store, ledger RunLedger, logger *slog.Logg
 // WithOwnUse keeps a person's reading of runs to their own and those of the
 // agents they manage, as the tasks list does.
 func (h *CreditsHandler) WithOwnUse(o *OwnUse) *CreditsHandler { h.ownUse = o; return h }
+
+// WithBillingChangeMail emails everyone who manages billing on the account when its spend limit is raised.
+func (h *CreditsHandler) WithBillingChangeMail(m *BillingChangeMail) *CreditsHandler {
+	h.changeMail = m
+	return h
+}
 
 // WithCreditDays serves the period's credits a day at a time
 // (GET /v1/me/usage/credits/days) from d; nil: not served.
@@ -121,6 +129,7 @@ func (h *CreditsHandler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET /v1/me/usage/credits/runs", h.runs)
 	mux.HandleFunc("GET /v1/me/usage/credits/days", h.creditDays)
 	mux.HandleFunc("PUT /v1/me/usage/limit", h.raise)
+	mux.HandleFunc("GET /v1/me/billing/changes", h.billingChanges)
 }
 
 // runUsage is a run's usage report, as its runtime sends it.

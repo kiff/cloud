@@ -7,11 +7,13 @@ import (
 	"github.com/kiff/cloud/api/internal/words"
 )
 
-// A person's lines in their language (kiff/tafs#75, and the eight of
+// A person's lines in their language (kiff/tafs#75, and
 // kiff/tafs/docs/languages.md). The phone sends its app's languages in
 // Accept-Language; KIFF writes the lines it can compose (a held call's
 // reason, why a call wasn't sent, the approval window, "did this happen")
-// in the best of the eight (internal/words), else English. Any reason KIFF
+// in the best language it has lines in (internal/words: the eight, a
+// variant, or a language with the emails' lines), else English; a line
+// that language doesn't have yet reads English. Any reason KIFF
 // can't compose stays as KIFF wrote it, in English. Receipts are never
 // translated: their words are signed.
 
@@ -21,10 +23,10 @@ const (
 )
 
 // replyLanguage is the language KIFF writes a person's lines in: the
-// Accept-Language tag with the highest q whose primary language is one of
-// the eight, the earlier one on a tie. English when none is.
+// Accept-Language tag with the highest q that KIFF has lines in, the
+// earlier one on a tie (words.LinesFromHeader). English when none is.
 func replyLanguage(r *http.Request) string {
-	return string(words.FromHeader(r.Header.Get("Accept-Language")))
+	return string(words.LinesFromHeader(r.Header.Get("Accept-Language")))
 }
 
 // wordsIn is lang's words.

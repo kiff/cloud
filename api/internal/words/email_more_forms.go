@@ -15,7 +15,12 @@ import (
 const (
 	groupCardLines = "cardlines"
 	groupActivity  = "activity"
+	// groupWindow is the approval window's four lines, as the API answers it (what the next tap asks for), which needs
+	// only the core. WindowNoneMinutes takes a count, so it may be forms.
+	groupWindow = "window"
 )
+
+var windowLineNames = []string{"WindowNextApproval", "WindowAgainUnderMinute", "WindowNoneNextMinute", "WindowNoneMinutes"}
 
 var cardMoreLineNames, activityLineNames = fieldNames(Cards{}, cardLineNames), fieldNames(Activity{}, nil)
 
@@ -47,7 +52,7 @@ func hasName(list []string, s string) bool {
 // as CallCount's), "empty" is read when the last part is "", and "other" is every other case. English's lines are
 // forms exactly where English's own function writes one of those cases differently (englishForms), and a language's
 // line is then forms too, with "empty" where English has it.
-var formsGroups = map[string]bool{groupCardLines: true, groupActivity: true}
+var formsGroups = map[string]bool{groupCardLines: true, groupActivity: true, groupWindow: true}
 
 // formOrder is the order a line's forms are written in.
 var formOrder = []string{"empty", "zero", "one", "two", "few", "many", "other"}

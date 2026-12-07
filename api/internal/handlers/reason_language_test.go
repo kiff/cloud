@@ -14,21 +14,27 @@ import (
 	"github.com/kiff/cloud/api/internal/words"
 )
 
-// kiff/tafs#75 and the eight languages: the phone sends its app's
-// languages, and KIFF writes a person's lines in the best one it writes.
+// kiff/tafs#75 and the app's languages: the phone sends its app's
+// languages, and KIFF writes a person's lines in the best one it has lines
+// in, the eight or the more (an Arabic phone's Card lines read Arabic).
 func TestReplyLanguage(t *testing.T) {
 	for header, want := range map[string]string{
 		"":                              langEN,
 		"es-CO, fr-FR;q=0.9, en;q=0.8":  langES,
 		"fr-FR, en;q=0.9, es;q=0.8":     "fr",
 		"de":                            "de",
-		"ja, zh":                        langEN,
+		"ja, zh":                        "ja",
+		"tlh, ar-EG;q=0.8, en;q=0.5":    "ar",
+		"sr-Latn":                       "sr",
+		"zh-Hant-TW":                    "zh",
+		"tlh, xx-YY":                    langEN,
 		"en-US, es;q=0.5":               langEN,
 		"es;q=0, en;q=0.4":              langEN,
 		"ES-mx":                         langES,
 		"es;q=oops, en":                 langEN,
 		"en;q=0.7, es;q=0.7, fr;q=0.9":  "fr",
-		"pt-BR, es-419;q=0.6, en;q=0.5": "pt",
+		"pt-BR, es-419;q=0.6, en;q=0.5": "pt-BR",
+		"pt-PT":                         "pt",
 	} {
 		r := httptest.NewRequest(http.MethodGet, "/", nil)
 		if header != "" {
@@ -163,5 +169,19 @@ func TestHeldReasonsFollowAcceptLanguage(t *testing.T) {
 		if reason, lang := get(path, ""); reason != "150.00 EUR is above the 100.00 EUR limit for one call" || lang != "en" {
 			t.Errorf("%s with no header: %q (%s)", path, reason, lang)
 		}
+	}
+}
+
+// A phone in Arabic reads its Card's count and the approval window in Arabic, not English: the lines come from the
+// request's Accept-Language, as every other line of the person's.
+func TestArabicPhoneReadsArabicCardAndWindowLines(t *testing.T) {
+	r := httptest.NewRequest(http.MethodGet, "/", nil)
+	r.Header.Set("Accept-Language", "ar")
+	lang := replyLanguage(r)
+	if got := wordsIn(lang).Cards.CallCount(20); got == words.Of(words.EN).Cards.CallCount(20) || !strings.Contains(got, "استدعاء") {
+		t.Errorf("the count of calls in Arabic: %q", got)
+	}
+	if got := windowWords(nil, time.Now(), lang); got == words.Of(words.EN).WindowNextApproval || !strings.Contains(got, "بصمة") {
+		t.Errorf("the window in Arabic: %q", got)
 	}
 }

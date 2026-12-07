@@ -36,7 +36,9 @@ func TestAccountDeleted_SaysWhenTheGraceWindowEnds(t *testing.T) {
 		t.Fatalf("status %d, want 200", rec.Code)
 	}
 	body := rec.Body.String()
-	for _, want := range []string{"deletion is requested", "28 November 2026", "mailto:privacy@kiff.dev"} {
+	// What stopped at once and what a restore gives back, as /privacy says it.
+	for _, want := range []string{"deletion is requested", "28 November 2026", "mailto:privacy@kiff.dev",
+		"its tafs have stopped, its connections are signed out", "each connection needs a new sign-in"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("page should say %q", want)
 		}
