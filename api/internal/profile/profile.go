@@ -326,15 +326,22 @@ func Parse(raw []byte) (Profile, error) {
 }
 
 // plainText is whether s, a value the Card's words quote (vendor, title,
-// noun), holds no direction mark (U+061C, U+200E, U+200F, U+202A-U+202E,
-// U+2066-U+2069), no control character and no line or paragraph separator.
-// The owner signs the words' digest, which covers such a mark, while their
-// app draws the line it reorders: a value could move the words around it.
+// noun), holds only characters a reader sees: no control character, no
+// line or paragraph separator, and no format or other invisible character
+// (Unicode's Cf, which holds every direction mark, a zero-width space, a
+// BOM and the tag characters; and Other_Default_Ignorable_Code_Point, such
+// as the Hangul fillers). The two joiners (Join_Control) are kept, as some
+// scripts and emoji are written with them. The owner signs the words'
+// digest, which covers such a character, while their app draws the line
+// it reorders or hides: a value could move or hide the words around it.
 // Refused, not dropped, so the profile's digest and its words stay its own.
 func plainText(s string) bool {
 	return !strings.ContainsFunc(s, func(r rune) bool {
-		return unicode.Is(unicode.Bidi_Control, r) || unicode.IsControl(r) ||
-			unicode.Is(unicode.Zl, r) || unicode.Is(unicode.Zp, r)
+		if unicode.Is(unicode.Join_Control, r) {
+			return false
+		}
+		return unicode.IsControl(r) || unicode.Is(unicode.Zl, r) || unicode.Is(unicode.Zp, r) ||
+			unicode.Is(unicode.Cf, r) || unicode.Is(unicode.Other_Default_Ignorable_Code_Point, r)
 	})
 }
 
@@ -348,7 +355,7 @@ func (p Profile) Validate() error {
 		return errors.New("profile: vendor is the vendor's name, 1 to 80 characters")
 	}
 	if !plainText(p.Vendor) {
-		return errors.New("profile: vendor carries a direction mark or a control character")
+		return errors.New("profile: vendor carries a direction mark, a control or an invisible character")
 	}
 	switch p.Transport {
 	case "mcp", "rest":
@@ -408,7 +415,7 @@ func (p Profile) validateOp(o Operation, byTool map[string]Operation) error {
 		return errors.New("title says what it does, 1 to 80 characters")
 	}
 	if !plainText(o.Title) {
-		return errors.New("title carries a direction mark or a control character")
+		return errors.New("title carries a direction mark, a control or an invisible character")
 	}
 	if o.Claim != "" && (!claimKind.MatchString(o.Claim) || o.Resource == nil) {
 		return errors.New("claim is a lowercase kind of action (letters and _, up to 32) on an operation with a resource")
@@ -449,7 +456,7 @@ func (p Profile) validateOp(o Operation, byTool map[string]Operation) error {
 			return errors.New("resource.noun says what it is, 1 to 40 characters")
 		}
 		if !plainText(r.Noun) {
-			return errors.New("resource.noun carries a direction mark or a control character")
+			return errors.New("resource.noun carries a direction mark, a control or an invisible character")
 		}
 		if r.Outside != nil && o.Effect != EffectSends && o.Effect != EffectDraft {
 			return errors.New("resource.outside is only for a sends operation, or a draft (none_until_approved) that reaches people outside once sent")
