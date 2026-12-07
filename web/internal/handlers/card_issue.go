@@ -35,6 +35,13 @@ func phoneLine(r *http.Request) string {
 	return "\u2068" + words.CardPhone(words.UpgradeFromHeader(r.Header.Get("Accept-Language"))) + "\u2069"
 }
 
+// roomPhoneLine is the extra-room form's line for the same refusal: the apps
+// give extra room only as the answer to a call the Card holds, so it says
+// that instead of sending the person to the app to make it. Isolated too.
+func roomPhoneLine(r *http.Request) string {
+	return "\u2068" + words.CardRoomPhone(words.UpgradeFromHeader(r.Header.Get("Accept-Language"))) + "\u2069"
+}
+
 // refusedAs is prefix and the cloud's refusal, or the phone line alone: it
 // says itself that the web can't approve the change, and an English prefix
 // in front of the reader's language would mix the two in one sentence.
