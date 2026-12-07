@@ -9,7 +9,9 @@ import (
 
 // /tafs/privacy says what a door's case keeps, in every language. The Doors item and the
 // retention list each give its 30 days and the newest 100 cases per taf (cases.ts CASES_KEPT),
-// and name no Gmail or Outlook mailbox case, which isn't built. The AI section says that a
+// and each says again, with the 100 a second time, that a case with a reply waiting for the
+// owner's Send is kept past them (cases.ts mayDrop). They name no Gmail or Outlook mailbox
+// case, which isn't built. The AI section says that a
 // reply a taf sends on its own, within its Card, carries a line saying an AI assistant sent it.
 func TestTafsPrivacyDoorCases(t *testing.T) {
 	files, err := filepath.Glob("*tafs_privacy.templ")
@@ -46,6 +48,9 @@ func TestTafsPrivacyDoorCases(t *testing.T) {
 				if !strings.Contains(part, want) {
 					t.Errorf("%s: the %s lacks %q", f, name, want)
 				}
+			}
+			if strings.Count(part, "100") < 2 {
+				t.Errorf("%s: the %s should say a case with a reply waiting for the Send is kept past the newest 100", f, name)
 			}
 			for _, not := range []string{"Gmail", "Outlook"} {
 				if strings.Contains(part, not) {
