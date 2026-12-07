@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/cardwords"
@@ -365,45 +366,70 @@ func criticallySigned(r *http.Request) bool {
 // widensInPlace refuses, with critical_key_required, a change made to a
 // Card in place (who holds it, a move, extra room) that widens it, unless
 // the phone's approval key signed it. holders, when not nil, are who holds
-// the Card after the change, read as a reissue of the Card in force
-// (mandate.Widens: a holder it didn't have before widens). room is extra
-// room on a limit, which always widens. It answers true when the change
-// may go on; a Card not in force widens nothing here, and the store
-// answers for it.
-func (h *MandatesHandler) widensInPlace(w http.ResponseWriter, r *http.Request, tenantID, cardID string, holders []string, room bool) bool {
+// the Card after the change, read as a reissue of the Card (mandate.Widens:
+// a holder it didn't have before widens). room is extra room on a limit,
+// which always widens.
+//
+// It answers whether the change may go on and, for a holders change the
+// approval key didn't sign, the holders it read: the caller passes them to
+// the store as the expected list, so the store, under the Card's lock,
+// refuses the write if they changed after this check (a holder removed
+// between the check and the write can't come back unsigned). A Card that
+// has ended (revoked, or past its end) widens nothing here, and the store
+// gives its own answer; a Card that isn't found reads as no holders, which
+// no Card has.
+func (h *MandatesHandler) widensInPlace(w http.ResponseWriter, r *http.Request, tenantID, cardID string, holders []string, room bool) ([]string, bool) {
 	if criticallySigned(r) {
-		return true
+		return nil, true
+	}
+	cards, err := h.store.List(r.Context(), tenantID)
+	if err != nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the Card in force could not be read"})
+		return nil, false
+	}
+	var card *mandate.Mandate
+	for i := range cards {
+		if cards[i].ID == cardID {
+			card = &cards[i]
+		}
+	}
+	if card == nil {
+		if room {
+			writeJSON(w, http.StatusNotFound, map[string]string{"error": "no such Card"})
+			return nil, false
+		}
+		return []string{}, true
+	}
+	read := card.HolderList()
+	if cardEnded(*card, h.now()) {
+		return read, true
 	}
 	var ws []cardWidening
 	if room {
 		ws = append(ws, cardWidening{Card: cardID, Widening: mandate.Widening{Kind: "aggregate", Words: "Gives a limit extra room"}})
 	}
 	if len(holders) > 0 {
-		inForce, err := h.store.List(r.Context(), tenantID)
+		next := *card
+		next.Holders = append([]string(nil), holders...)
+		next.Subject = holders[0]
+		more, err := h.widensInForce(r, tenantID, []mandate.Mandate{next})
 		if err != nil {
 			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the Card in force could not be read"})
-			return false
+			return nil, false
 		}
-		for _, m := range inForce {
-			if m.ID != cardID || m.RevokedAt != nil {
-				continue
-			}
-			next := m
-			next.Holders = append([]string(nil), holders...)
-			next.Subject = holders[0]
-			more, err := h.widensInForce(r, tenantID, []mandate.Mandate{next})
-			if err != nil {
-				writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the Card in force could not be read"})
-				return false
-			}
-			ws = append(ws, more...)
-		}
+		ws = append(ws, more...)
 	}
 	if len(ws) > 0 {
 		criticalKeyRequired(w, ws)
-		return false
+		return nil, false
 	}
-	return true
+	return read, true
+}
+
+// cardEnded reports whether a Card can no longer be in force: revoked, or
+// past its end. A Card not yet valid hasn't ended, and is checked.
+func cardEnded(m mandate.Mandate, now time.Time) bool {
+	return m.RevokedAt != nil || (!m.ValidUntil.IsZero() && !now.Before(m.ValidUntil))
 }
 
 // windowSigned reports whether the request was signed with the device key

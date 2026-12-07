@@ -63,9 +63,6 @@ func (h *MandatesHandler) grantRoom(w http.ResponseWriter, r *http.Request) {
 	if !h.mayChangeCard(w, r, id, tenant, r.PathValue("id")) {
 		return
 	}
-	if !h.widensInPlace(w, r, tenant, r.PathValue("id"), nil, true) {
-		return
-	}
 	var body struct {
 		ID           string               `json:"revision_id"`
 		Quantity     string               `json:"quantity"`
@@ -83,6 +80,9 @@ func (h *MandatesHandler) grantRoom(w http.ResponseWriter, r *http.Request) {
 	s, ok := h.store.(mandate.RoomStore)
 	if !ok {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "extra room unavailable"})
+		return
+	}
+	if _, ok := h.widensInPlace(w, r, tenant, r.PathValue("id"), nil, true); !ok {
 		return
 	}
 	m, err := s.GrantRoom(r.Context(), tenant, r.PathValue("id"), mandate.RoomRequest{ID: body.ID, Quantity: body.Quantity, Window: body.Window, Measure: body.Measure, Amount: body.Amount, Duration: body.Duration, Until: body.Until, WindowEnd: body.WindowEnd, ExpectedBase: body.ExpectedBase}, issuerOf(id), h.now())
