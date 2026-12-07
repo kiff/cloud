@@ -2,6 +2,8 @@ package contract
 
 import (
 	"encoding/json"
+	"strconv"
+	"strings"
 	"testing"
 )
 
@@ -27,4 +29,29 @@ func TestCheckRelayFixedCanonicalForm(t *testing.T) {
 	if _, msg := CheckRelayFixed(json.RawMessage(`{"b":"x"}`), schema, "b.amount"); msg == "" {
 		t.Error("an argument a governed path is nested in was fixed")
 	}
+	// At most MaxFixedArgs arguments, in at most MaxFixedArgsBytes.
+	props, many := map[string]any{}, map[string]string{}
+	for i := 0; i <= MaxFixedArgs; i++ {
+		k := "p" + strconv.Itoa(i)
+		props[k] = map[string]string{"type": "string"}
+		many[k] = "v"
+	}
+	wide, _ := json.Marshal(map[string]any{"type": "object", "properties": props})
+	tooMany, _ := json.Marshal(many)
+	if _, msg := CheckRelayFixed(tooMany, wide); !strings.Contains(msg, "at most") {
+		t.Errorf("%d arguments: %q", len(many), msg)
+	}
+	delete(many, "p0")
+	if _, msg := CheckRelayFixed(mustJSON(many), wide); msg != "" {
+		t.Errorf("%d arguments refused: %q", len(many), msg)
+	}
+	long := mustJSON(map[string]string{"b": strings.Repeat("x", MaxFixedArgsBytes)})
+	if _, msg := CheckRelayFixed(long, schema); msg != "fixed_arguments is too long" {
+		t.Errorf("%d bytes: %q", len(long), msg)
+	}
+}
+
+func mustJSON(v any) json.RawMessage {
+	b, _ := json.Marshal(v)
+	return b
 }

@@ -234,6 +234,15 @@ func TestARelayGivesFixedArgumentsOnceAndNeverChangesThem(t *testing.T) {
 			t.Fatalf("%s: %d %s", what, status, body)
 		}
 	}
+	// Fixed arguments kept in a form KIFF can't read as an object count as
+	// fixed all the same: never replaced.
+	if _, err := r.store.Pool.Exec(ctx, `UPDATE gateway.tools SET fixed_args = '["order"]' WHERE tenant_id = 'tenant-a' AND name = 'refund_two'`); err != nil {
+		t.Fatal(err)
+	}
+	if status, body := r.do(t, "connector-a", http.MethodPatch, "/v1/connections/refund_two",
+		map[string]any{"app": "", "destructive_hint": false, "vendor_pins": []any{}, "fixed_arguments": map[string]any{"order": "ord_1"}}); status != http.StatusConflict {
+		t.Fatalf("over fixed arguments kept unreadable: %d %s", status, body)
+	}
 	// Left out, they're kept as they are while the rest changes.
 	if status, body := r.do(t, "connector-a", http.MethodPatch, "/v1/connections/refund_one",
 		map[string]any{"app": "", "destructive_hint": true, "vendor_pins": []any{}}); status != http.StatusNoContent {
