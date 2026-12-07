@@ -38,7 +38,7 @@ func TestAPinnedReadIsAReadAndAnUnpinnedOneStaysClosed(t *testing.T) {
 	gwBin := build(t, bins, filepath.Join(root, "gateway"), "cmd/gateway")
 	toolBin := build(t, bins, filepath.Join(root, "gateway"), "cmd/testtool")
 
-	_, tenantID := newTenant(t, ctx, dbURL)
+	pool, tenantID := newTenant(t, ctx, dbURL)
 	owner := "e2e-owner-" + strings.ToLower(tenantID)
 	direct, relay := freeAddr(t), freeAddr(t)
 	// Stripe's read tool, as its server lists it: read-only, the operation an argument.
@@ -189,6 +189,12 @@ func TestAPinnedReadIsAReadAndAnUnpinnedOneStaysClosed(t *testing.T) {
 	}
 	if code, out := patch(connector, `{"stripe_api_operation_id":"GetInvoices"}`); code != http.StatusNoContent {
 		t.Fatalf("the relay's pin: %d %v", code, out)
+	}
+	// The change is kept beside the tool with the class it moved: from closed (unknown, so irreversible) to read.
+	var moved string
+	if err := pool.QueryRow(ctx, `SELECT (old->>'class') || ' -> ' || (new->>'class') FROM gateway.tool_patches WHERE tenant_id = $1 AND name = 'read_unpinned'`, tenantID).Scan(&moved); err != nil ||
+		moved != "irreversible -> read" {
+		t.Fatalf("the recorded class move: %q %v", moved, err)
 	}
 	if code, out := patch(connector, `{"stripe_api_operation_id":"PostCustomers"}`); code != http.StatusConflict {
 		t.Fatalf("a pin changed after: %d %v", code, out)
