@@ -860,6 +860,9 @@ func (h *MandatesHandler) move(w http.ResponseWriter, r *http.Request) {
 	if !h.mayChangeCard(w, r, id, tenantID, r.PathValue("id"), to) {
 		return
 	}
+	if !h.widensInPlace(w, r, tenantID, r.PathValue("id"), []string{to}, false) {
+		return
+	}
 	mandateID := r.PathValue("id")
 	now := h.now()
 	// The store reads and writes the Card in one transaction holding its
@@ -967,6 +970,9 @@ func (h *MandatesHandler) setHolders(w http.ResponseWriter, r *http.Request) {
 		holders = append(holders, s)
 	}
 	if !h.mayChangeCard(w, r, id, tenantID, r.PathValue("id"), holders...) {
+		return
+	}
+	if !h.widensInPlace(w, r, tenantID, r.PathValue("id"), holders, false) {
 		return
 	}
 	mandateID := r.PathValue("id")

@@ -362,6 +362,50 @@ func criticallySigned(r *http.Request) bool {
 	return err == nil && with.Key == auth.KeyDevice && with.Window == "" && len(id.DeviceKey) > 0 && !id.HeldToApprovalKey()
 }
 
+// widensInPlace refuses, with critical_key_required, a change made to a
+// Card in place (who holds it, a move, extra room) that widens it, unless
+// the phone's approval key signed it. holders, when not nil, are who holds
+// the Card after the change, read as a reissue of the Card in force
+// (mandate.Widens: a holder it didn't have before widens). room is extra
+// room on a limit, which always widens. It answers true when the change
+// may go on; a Card not in force widens nothing here, and the store
+// answers for it.
+func (h *MandatesHandler) widensInPlace(w http.ResponseWriter, r *http.Request, tenantID, cardID string, holders []string, room bool) bool {
+	if criticallySigned(r) {
+		return true
+	}
+	var ws []cardWidening
+	if room {
+		ws = append(ws, cardWidening{Card: cardID, Widening: mandate.Widening{Kind: "aggregate", Words: "Gives a limit extra room"}})
+	}
+	if len(holders) > 0 {
+		inForce, err := h.store.List(r.Context(), tenantID)
+		if err != nil {
+			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the Card in force could not be read"})
+			return false
+		}
+		for _, m := range inForce {
+			if m.ID != cardID || m.RevokedAt != nil {
+				continue
+			}
+			next := m
+			next.Holders = append([]string(nil), holders...)
+			next.Subject = holders[0]
+			more, err := h.widensInForce(r, tenantID, []mandate.Mandate{next})
+			if err != nil {
+				writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the Card in force could not be read"})
+				return false
+			}
+			ws = append(ws, more...)
+		}
+	}
+	if len(ws) > 0 {
+		criticalKeyRequired(w, ws)
+		return false
+	}
+	return true
+}
+
 // windowSigned reports whether the request was signed with the device key
 // inside an approval window: a routine signature, which a widening refuses.
 func windowSigned(r *http.Request) bool {

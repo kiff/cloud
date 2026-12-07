@@ -63,6 +63,9 @@ func (h *MandatesHandler) grantRoom(w http.ResponseWriter, r *http.Request) {
 	if !h.mayChangeCard(w, r, id, tenant, r.PathValue("id")) {
 		return
 	}
+	if !h.widensInPlace(w, r, tenant, r.PathValue("id"), nil, true) {
+		return
+	}
 	var body struct {
 		ID           string               `json:"revision_id"`
 		Quantity     string               `json:"quantity"`
