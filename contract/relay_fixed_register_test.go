@@ -65,7 +65,7 @@ func TestARelaysFixedArgumentsAreNeverWiderThanRegistrations(t *testing.T) {
 		if reg.ResourcePath != "" {
 			topResource = ""
 		}
-		regMsg := checkFixed(&reg, schemaPropNames(schema), topAmount, topResource)
+		regMsg := checkFixed(&reg, schema, schemaPropNames(schema), topAmount, topResource)
 
 		got, msg := CheckRelayFixed(raw, schema, r.IdempotencyArg, r.AmountArg, r.ResourceArg, r.AmountPath, r.ResourcePath)
 		if msg != "" {

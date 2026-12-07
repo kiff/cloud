@@ -68,6 +68,10 @@ When one server tool does many actions, connect one as its own tool with
 }
 ```
 
+A fixed argument must be a top-level argument the server lists. If the
+server lists it with one value (a `const`, or an `enum` of one value), the
+fixed value must be that one.
+
 A call without the amount is refused. Paths don't work on `verify`
 connections. If the call's currency isn't fixed, add a `unit_lookup`; if
 the call doesn't carry its amount, an `amount_lookup`. Each names one of
