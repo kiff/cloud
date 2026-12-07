@@ -572,3 +572,8 @@ a.consent-page:hover {
   border-color: var(--fg);
   font-weight: 600;
 }
+
+/* "Replace this one" on the device approval: each device's dates under it, and what approving does to it only once it's picked. */
+.replace-device .replace-when { display: block; font-size: .875em; opacity: .75; }
+.replace-device .replace-removes { display: none; font-size: .875em; color: #B35500; margin-top: 4px; }
+.replace-device input:checked ~ .replace-removes { display: block; }
