@@ -174,6 +174,12 @@ func ruleClassBy(t ClassedTool) (Class, bool) {
 		if t.ReadOnly && !t.Destructive && op == ClassRead && markedRead(strings.ToLower(name)) {
 			return ClassRead, false
 		}
+		// A pinned read on a tool planque marks read-only is a read instead
+		// (pinnedRead): the one other case step 6 opens, and only here, where
+		// the class rests on "unknown" alone.
+		if pinnedRead(t, decisive) {
+			return ClassRead, false
+		}
 		c, unknown = ClassIrreversible, true
 	}
 	return worse(c, op), unknown
@@ -257,6 +263,73 @@ func markedRead(name string) bool {
 		}
 	}
 	return false
+}
+
+// nameWriteWords are words that, anywhere in a verbless name, say the tool
+// may write or run something (stripe_api_write, api_execute): such a name is
+// never opened by a pinned read, even if it is marked read-only by mistake.
+var nameWriteWords = []string{"write", "post", "put", "patch", "create", "update", "execute", "run", "call"}
+
+// pinnedRead says whether a verbless tool is a read by the operation its
+// fixed arguments pin (stripe_api_read pinned to GetInvoices): the operation
+// is never the agent's (withFixed refuses an agent setting it, and the permit
+// binds it). It holds only when all of these do:
+//   - an operation is pinned (t.Operation, from the fixed arguments only);
+//   - the operation is a read on its own words: it starts with a read verb,
+//     no later word starts any verb a rule knows, and no irreversible,
+//     delete, money or access word is in it (classed without the read-only
+//     mark, so get_..._void or get_payouts never passes);
+//   - the tool is planque's read-only and its vendor doesn't mark it
+//     destructive;
+//   - the tool's name has no write word in it (nameWriteWords, or any verb
+//     a rule knows);
+//   - the tool isn't on the control server.
+func pinnedRead(t ClassedTool, decisive string) bool {
+	if t.Operation == "" || !t.ReadOnly || t.Destructive || t.Money || t.Control {
+		return false
+	}
+	op := snake(t.Operation)
+	if !hasPrefix(op, readVerbs) || nameClass(ClassedTool{Universal: true}, op) != ClassWrite {
+		return false
+	}
+	if containsAny(op, irreversibleWords) || containsAny(op, moneyWords) || containsAny(op, universalMoneyNouns) || containsAny(op, accessNouns) {
+		return false
+	}
+	_, rest, _ := strings.Cut(op, "_")
+	if rest == "" || hasLaterVerb(rest) {
+		return false
+	}
+	for _, n := range []string{decisive, strings.ToLower(t.Name)} {
+		for _, w := range strings.Split(n, "_") {
+			if w == "" {
+				continue
+			}
+			if slices.Contains(nameWriteWords, w) || hasPrefix(w+"_", writeLikeVerbs()) {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// hasLaterVerb says whether any word of rest starts a verb a rule knows:
+// get_invoices_and_void, list_x_delete_y.
+func hasLaterVerb(rest string) bool {
+	words := strings.Split(rest, "_")
+	for i := range words {
+		if hasPrefix(strings.Join(words[i:], "_")+"_", allVerbs(true)) {
+			return true
+		}
+	}
+	return false
+}
+
+// writeLikeVerbs are every verb a rule knows but the read verbs: a word in a
+// tool's name that is one of them says the tool may change things.
+func writeLikeVerbs() []string {
+	out := append([]string{}, irreversibleVerbs...)
+	out = append(out, deleteVerbs...)
+	return append(out, writeVerbs...)
 }
 
 // snake writes a CamelCase operation id as words joined by underscores:
