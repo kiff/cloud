@@ -10,10 +10,12 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"strings"
 
 	"github.com/kiff/cloud/contract"
 
 	"github.com/kiff/cloud/gateway/internal/gateway"
+	"github.com/kiff/cloud/gateway/internal/secret"
 )
 
 // RelayFields are the fields a vendor relay owns on a tool it registered
@@ -43,6 +45,8 @@ var (
 	errFixedKept    = errors.New("connection: the tool's fixed arguments are kept as they are")
 	errFixedBad     = errors.New("connection: fixed arguments the tool can't take")
 	errMovedWhile   = errors.New("connection: the tool changed while KIFF checked its fixed arguments")
+	errProbeFailed  = errors.New("connection: KIFF couldn't list the relay's tools")
+	errNotListed    = errors.New("connection: the relay doesn't list the tool")
 )
 
 // patchRelay brings a relay's tool up to what the relay registers today
@@ -185,6 +189,16 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 	case errors.Is(err, errFixedBad):
 		writeErr(w, http.StatusBadRequest, why)
 		return
+	case errors.Is(err, errProbeFailed):
+		// The relay couldn't be read: nothing was decided, so it may try again.
+		writeErr(w, http.StatusBadGateway, why)
+		return
+	case errors.Is(err, errNotListed):
+		// The relay doesn't list the tool at the URL it was registered
+		// with: no fixed arguments can be checked for it, final for this
+		// tool as it's registered.
+		writeErr(w, http.StatusUnprocessableEntity, why)
+		return
 	case errors.Is(err, errMovedWhile):
 		writeErr(w, http.StatusConflict, "the tool changed while KIFF checked its fixed arguments, so nothing changed; send them again")
 		return
@@ -247,8 +261,9 @@ func fixedGiven(raw json.RawMessage) bool {
 // URL, credential and upstream name, the same tools/list read registration
 // makes. Only the key that registered it, and only a relay's tool, ever
 // sends KIFF's probe. A tool that already has fixed arguments isn't probed:
-// they're compared with what's kept. A probe that fails, or a listing
-// without the tool, refuses the change; there is no fallback.
+// they're compared with what's kept. A probe that fails (502: try again), or
+// a listing without the tool (422: final for it as registered), refuses the
+// change; there is no fallback.
 func (h *Handler) seeRelayTool(ctx context.Context, c caller, name string) (*relaySight, string, error) {
 	conn, err := h.Store.Get(ctx, c.me.TenantID, name)
 	if err != nil {
@@ -269,11 +284,25 @@ func (h *Handler) seeRelayTool(ctx context.Context, c caller, name string) (*rel
 	}
 	probeCtx, cancel := context.WithTimeout(ctx, probeLimit)
 	defer cancel()
-	remote, msg := h.probe(probeCtx, conn.URL, cred, conn.UpstreamTool)
-	if remote == nil {
-		return nil, "KIFF checks fixed_arguments against the tool as its server lists it, and couldn't: " + msg, errFixedBad
+	// Two refusals a relay can tell apart: KIFF couldn't read the listing
+	// (try again later), or the listing doesn't hold the tool (final for
+	// this tool, as listed at its stored URL).
+	tools, err := h.listTools(probeCtx, conn.URL, cred)
+	if err != nil {
+		return nil, secret.Redact("KIFF checks fixed_arguments against the tool as its server lists it, and couldn't list the tools: "+err.Error(), cred), errProbeFailed
 	}
-	return &relaySight{url: conn.URL, tool: conn.UpstreamTool, sealed: sealed, schema: remote.InputSchema}, "", nil
+	names := make([]string, 0, len(tools))
+	for i := range tools {
+		if tools[i].Name == conn.UpstreamTool {
+			return &relaySight{url: conn.URL, tool: conn.UpstreamTool, sealed: sealed, schema: tools[i].InputSchema}, "", nil
+		}
+		names = append(names, tools[i].Name)
+	}
+	if len(names) > 20 {
+		names = append(names[:20], "…")
+	}
+	return nil, "KIFF checks fixed_arguments against the tool as its server lists it, and couldn't: the server has no tool named " +
+		conn.UpstreamTool + "; it lists: " + strings.Join(names, ", "), errNotListed
 }
 
 // canonicalFixed is a tool's stored fixed arguments with their keys

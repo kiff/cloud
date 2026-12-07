@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -23,6 +24,7 @@ type listing struct {
 	fail   bool
 	onList func()
 	lists  int
+	name   string // the name it lists its tool under; "read" when empty
 }
 
 func (l *listing) set(schema string, fail bool) {
@@ -33,20 +35,35 @@ func (l *listing) set(schema string, fail bool) {
 
 func (l *listing) ListTools(context.Context) ([]mcp.Tool, error) {
 	l.mu.Lock()
-	schema, fail, onList := l.schema, l.fail, l.onList
+	schema, fail, onList, name := l.schema, l.fail, l.onList, l.name
 	l.lists++
 	l.mu.Unlock()
+	if name == "" {
+		name = "read"
+	}
 	if onList != nil {
 		onList()
 	}
 	if fail {
 		return nil, errors.New("listing down")
 	}
-	return []mcp.Tool{{Name: "read", Description: "Read one list", InputSchema: json.RawMessage(schema)}}, nil
+	return []mcp.Tool{{Name: name, Description: "Read one list", InputSchema: json.RawMessage(schema)}}, nil
 }
 
 func (*listing) CallTool(context.Context, string, json.RawMessage) (json.RawMessage, error) {
 	return mcp.TextResult("ok", false), nil
+}
+
+// failingLister answers every listing with err, noting whether the probe
+// came with a deadline.
+type failingLister struct {
+	err     error
+	bounded bool
+}
+
+func (f *failingLister) ListTools(ctx context.Context, _, _ string) ([]mcp.RemoteTool, error) {
+	_, f.bounded = ctx.Deadline()
+	return nil, f.err
 }
 
 // A relay that pins an argument it didn't list when it registered the tool
@@ -134,9 +151,38 @@ func TestARelayFixesAnArgumentOnlyAsItsServerListsItNow(t *testing.T) {
 		refused(what, http.StatusBadRequest)
 	}
 	// The probe fails, or the server no longer lists the tool: refused,
-	// never checked against the stored schema instead.
+	// never checked against the stored schema instead. KIFF couldn't read
+	// the listing is a 502, so the relay may try again; a listing without
+	// the tool is a 422, final for the tool as it's registered.
 	l.set(listed(`{"type":"string","const":"GetInvoices"}`), true)
-	refused("the probe fails", http.StatusBadRequest)
+	refused("the probe fails", http.StatusBadGateway)
+	l.set(listed(`{"type":"string","const":"GetInvoices"}`), false)
+	l.mu.Lock()
+	l.name = "read_all"
+	l.mu.Unlock()
+	refused("the tool isn't listed", http.StatusUnprocessableEntity)
+	if status, body := patch(op); status != http.StatusUnprocessableEntity || !strings.Contains(body, "has no tool named read; it lists: read_all") {
+		t.Fatalf("the 422 names what's listed: %d %s", status, body)
+	}
+	l.mu.Lock()
+	l.name = ""
+	l.mu.Unlock()
+	// A listing KIFF couldn't finish, as its client answers one: a timeout,
+	// or more pages than it reads. Each is a 502, with the probe bounded by
+	// a deadline, nothing kept and no row.
+	real := r.h.Remote
+	for what, err := range map[string]error{
+		"the listing timed out":  fmt.Errorf("tools/list: %w", context.DeadlineExceeded),
+		"too many listing pages": errors.New("the tool server lists more pages of tools than KIFF reads"),
+	} {
+		fake := &failingLister{err: err}
+		r.h.Remote = fake
+		refused(what, http.StatusBadGateway)
+		if !fake.bounded {
+			t.Fatalf("%s: the probe had no deadline", what)
+		}
+	}
+	r.h.Remote = real
 	// The tool changes between the probe and the change: its upstream tool,
 	// its credential (the listing was another credential's view) or its
 	// URL. Nothing is kept, and each is put back after.
