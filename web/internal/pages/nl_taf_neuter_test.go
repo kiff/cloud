@@ -14,17 +14,17 @@ import (
 // "de nieuwe taf", "elke taf", "dezelfde taf", "de goed werkende taf", "de door Coach gemaakte taf");
 // no -e adjective after an indefinite one ("een nieuwe taf", "één slimme taf", "een eigen nieuwe taf";
 // "het nieuwe taf" and "een nieuw taf" are right); and no "die" as its relative pronoun ("taf die",
-// "taf, die"). An ordinal or superlative ("een tweede taf", "een laatste taf") and an adjective that
+// "taf, die", nor "welke"). An ordinal or superlative ("een tweede taf", "een laatste taf") and an adjective that
 // never changes ("een oranje taf") keep their -e, so they're right after "een" too.
 // The text is read as a reader sees it: markup out, and a no-break space is a space.
 var (
-	nlToken    = regexp.MustCompile(`[\p{L}\p{N}-]+|[^\s\p{L}\p{N}-]`)
+	nlToken    = regexp.MustCompile(`(?i)zo['’]n\b|[\p{L}\p{N}-]+|[^\s\p{L}\p{N}-]`)
 	nlWord     = regexp.MustCompile(`^[\p{L}\p{N}-]+$`)
 	nlTag      = regexp.MustCompile(`<[^<>]*>`)
 	nlSpace    = strings.NewReplacer("&nbsp;", " ", "&#160;", " ", "\u00a0", " ", "\u202f", " ", "\u2007", " ")
-	nlRelative = regexp.MustCompile(`(?i)\btaf,?\s+die\b`)
+	nlRelative = regexp.MustCompile(`(?i)\btaf,?\s+(?:die|welke)\b`)
 	nlDeWords  = map[string]bool{"de": true, "elke": true, "iedere": true, "deze": true, "die": true, "welke": true, "dezelfde": true, "diezelfde": true}
-	nlIndef    = map[string]bool{"een": true, "één": true, "elk": true, "ieder": true, "geen": true, "welk": true, "enig": true}
+	nlIndef    = map[string]bool{"een": true, "één": true, "elk": true, "ieder": true, "geen": true, "welk": true, "enig": true, "zo'n": true, "zo’n": true}
 	// A possessive or "je" after "die" starts a new phrase ("wat die je taf geeft" isn't an article).
 	nlNotAdjective = map[string]bool{"je": true, "jouw": true, "zijn": true, "haar": true, "hun": true, "ons": true, "onze": true, "uw": true, "mijn": true, "het": true, "een": true, "elk": true, "geen": true}
 	// Words that end a noun phrase, so a taf after them isn't the article's ("de app en je taf").
@@ -92,10 +92,10 @@ func TestDutchTafCheckKnowsRightFromWrong(t *testing.T) {
 		"de taf", "De taf stopt", "elke taf", "iedere taf", "deze taf", "die taf", "welke taf",
 		"dezelfde taf", "de nieuwe taf", "elke andere taf", "een nieuwe taf", "een andere taf",
 		"elk nieuwe taf", "een enkele taf", "een taf die werkt", "het taf, die werkt",
-		// qa-review's seven (test hour 3) and legal-i18n's two, which the first check let through.
+		// Cases the first check let through: an adjective, markup or a no-break space after the article.
 		"één nieuwe taf", "een slimme taf", "een kleine taf", "een eigen nieuwe taf", "de goed werkende taf",
 		"de <strong>taf</strong>", "de\u00a0taf", "de&nbsp;taf", "een actieve gekoppelde taf", "de door Coach gemaakte taf",
-		"geen enkele taf", "Elke andere taf",
+		"geen enkele taf", "Elke andere taf", "zo'n nieuwe taf", "Zo’n nieuwe taf", "een taf welke werkt",
 	} {
 		if len(nlTafAsDeWord(wrong)) == 0 {
 			t.Errorf("%q passes, but writes a taf as a de-word", wrong)
@@ -108,6 +108,7 @@ func TestDutchTafCheckKnowsRightFromWrong(t *testing.T) {
 		"de tafs", "elke tafs-app", "Stappen die geen taf noemen",
 		"een tweede taf", "een laatste taf", "een oranje taf", "één taf", "een eigen taf", "geen enkel taf",
 		"de app en je taf", "de stap voor elk taf", "de <strong>tafs</strong>", "je nieuwe taf", "wat die je nieuwe taf geeft",
+		"zo'n nieuw taf", "zo’n taf", "een taf waarvan je de naam kent",
 	} {
 		if got := nlTafAsDeWord(right); len(got) > 0 {
 			t.Errorf("%q fails on %q, but is right", right, got)
