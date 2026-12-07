@@ -38,6 +38,20 @@ func TestRestoreLinkToken(t *testing.T) {
 	if _, _, err := tenant.NewRestoreLink(""); err == nil {
 		t.Error("a link for no account")
 	}
+	// An id with a dot would make a token that reads back as another
+	// account: fails when NewRestoreLink stops refusing one.
+	if _, _, err := tenant.NewRestoreLink("a.b"); err == nil {
+		t.Error("a link for an id with a dot")
+	}
+	// An account id in a token is at most 64 bytes: fails when ParseRestoreLink
+	// stops capping its length.
+	secret := strings.SplitN(a, ".", 2)[1]
+	if _, ok := tenant.ParseRestoreLink(strings.Repeat("a", 64) + "." + secret); !ok {
+		t.Error("refused a 64-byte account id")
+	}
+	if _, ok := tenant.ParseRestoreLink(strings.Repeat("a", 65) + "." + secret); ok {
+		t.Error("read a 65-byte account id")
+	}
 }
 
 // RestoreByLink against each store: it restores once, only with the
@@ -126,4 +140,33 @@ func testRestoreByLink(t *testing.T, s linkStore) {
 	id, token = deletedWith(tenant.DeletedViaOperator, nil)
 	refused("by an operator", id, token)
 	refused("no such account", tenant.NewID(), token)
+
+	// The app's intent refuses by its presence, empty or not, in both stores:
+	// fails when the memory store's own intent check is dropped (AppDeletion
+	// reads only a non-empty one).
+	id, token = deletedWith(tenant.DeletedViaWeb, map[string]any{tenant.MetadataKeyDeleteIntent: ""})
+	refused("carrying an empty intent", id, token)
+
+	// An empty hash never matches an empty one kept: fails when Postgres's
+	// hash == "" refusal, or the memory store's kept != "", is dropped.
+	id, _ = deletedWith(tenant.DeletedViaWeb, map[string]any{tenant.MetadataKeyRestoreLink: ""})
+	if err := s.RestoreByLink(ctx, id, "", now); !errors.Is(err, tenant.ErrRestoreRefused) {
+		t.Errorf("an empty hash against an empty kept one: %v, want refused", err)
+	}
+
+	// Only a deleted_pending account: a link never lifts a suspension or
+	// brings back an erased account. Fails when the status check is dropped
+	// (Postgres's status = $3, the memory store's StatusDeletedPending).
+	for _, st := range []tenant.Status{tenant.StatusSuspended, tenant.StatusDeleted, tenant.StatusActive} {
+		id, token = deletedWith(tenant.DeletedViaWeb, nil)
+		if err := s.SetStatus(ctx, id, st, nil); err != nil {
+			t.Fatal(err)
+		}
+		if err := s.RestoreByLink(ctx, id, tenant.RestoreLinkHash(token), now); !errors.Is(err, tenant.ErrRestoreRefused) {
+			t.Errorf("a %s account holding its hash: %v, want refused", st, err)
+		}
+		if got, _ := s.Get(ctx, id); got.Status != st {
+			t.Errorf("a %s account's link made it %s", st, got.Status)
+		}
+	}
 }
