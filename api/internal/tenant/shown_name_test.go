@@ -1,0 +1,58 @@
+package tenant_test
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/kiff/cloud/api/internal/tenant"
+)
+
+func TestParseShownName(t *testing.T) {
+	ok := map[string]string{
+		"  Maria Lopez ":        "Maria Lopez",
+		"Stripe (EU)":           "Stripe (EU)",
+		"מריה לופז":             "מריה לופז",
+		"ماريا لوبيز":           "ماريا لوبيز",
+		"می‌خواهم":              "می‌خواهم", // a Persian word keeps its zero-width non-joiner
+		strings.Repeat("a", 80): strings.Repeat("a", 80),
+	}
+	for in, want := range ok {
+		if got, valid := tenant.ParseShownName(in); !valid || got != want {
+			t.Errorf("ParseShownName(%q) = %q, %v; want %q", in, got, valid, want)
+		}
+	}
+	// Listed by code point, not taken from the code.
+	marks := []rune{0x061C, 0x200E, 0x200F, 0x202A, 0x202B, 0x202C, 0x202D, 0x202E,
+		0x2066, 0x2067, 0x2068, 0x2069, 0x2028, 0x2029, 0x0000, 0x0009, 0x000A, 0x001B, 0x007F, 0x0085}
+	for _, m := range marks {
+		for _, v := range []string{string(m) + "Maria", "Ma" + string(m) + "ria", "Maria" + string(m)} {
+			// A space-like mark at either end is trimmed off, never kept;
+			// anywhere it would be kept, the name is refused.
+			if got, valid := tenant.ParseShownName(v); valid && strings.ContainsRune(got, m) {
+				t.Errorf("ParseShownName with U+%04X = %q, kept", m, got)
+			}
+		}
+		if got, valid := tenant.ParseShownName("Ma" + string(m) + "ria"); valid {
+			t.Errorf("ParseShownName with U+%04X inside = %q, accepted", m, got)
+		}
+	}
+	for _, v := range []string{"", "   ", strings.Repeat("a", 81), "\xff"} {
+		if _, valid := tenant.ParseShownName(v); valid {
+			t.Errorf("ParseShownName(%q) accepted", v)
+		}
+	}
+}
+
+func TestShownNameFor(t *testing.T) {
+	if got := tenant.ShownNameFor(tenant.Tenant{}); got != "" {
+		t.Errorf("no metadata: %q", got)
+	}
+	tt := tenant.Tenant{Metadata: map[string]any{tenant.MetadataKeyShownName: "Maria Lopez"}}
+	if got := tenant.ShownNameFor(tt); got != "Maria Lopez" {
+		t.Errorf("set: %q", got)
+	}
+	tt.Metadata[tenant.MetadataKeyShownName] = "Maria‮Lopez"
+	if got := tenant.ShownNameFor(tt); got != "" {
+		t.Errorf("a kept value that no longer parses is served: %q", got)
+	}
+}

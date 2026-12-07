@@ -1,0 +1,44 @@
+package tenant
+
+import (
+	"strings"
+	"unicode"
+	"unicode/utf8"
+)
+
+// MetadataKeyShownName is the name the account's tafs write on behalf of,
+// set by its owner or an admin: on a Solo account, often the person's own
+// name or a trading name. Absent, a Solo taf names no one (an account's
+// display name can hold an email address, which never goes to strangers).
+const MetadataKeyShownName = "shown_name"
+
+// MaxShownNameLen is the longest shown name, in characters.
+const MaxShownNameLen = 80
+
+// ParseShownName trims a shown name and accepts it if it has 1 to 80
+// characters, no control character, no direction mark and no line or
+// paragraph separator. It's quoted at the top of messages to people
+// outside the account, so a mark that reorders the line around it is
+// refused, not cleaned: what the owner typed is what is sent.
+func ParseShownName(value string) (string, bool) {
+	value = strings.TrimSpace(value)
+	if value == "" || !utf8.ValidString(value) || utf8.RuneCountInString(value) > MaxShownNameLen {
+		return "", false
+	}
+	for _, r := range value {
+		if unicode.IsControl(r) || unicode.Is(unicode.Bidi_Control, r) || r == ' ' || r == ' ' {
+			return "", false
+		}
+	}
+	return value, true
+}
+
+// ShownNameFor is the account's shown name, or "" when none is set or the
+// one kept no longer parses.
+func ShownNameFor(t Tenant) string {
+	v, _ := t.Metadata[MetadataKeyShownName].(string)
+	if n, ok := ParseShownName(v); ok {
+		return n
+	}
+	return ""
+}

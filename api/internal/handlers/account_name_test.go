@@ -152,3 +152,89 @@ type nopProvisioner struct{}
 
 func (nopProvisioner) Provision(context.Context, string) error   { return nil }
 func (nopProvisioner) Deprovision(context.Context, string) error { return nil }
+
+func TestShownNamePermissionsValidationAndMe(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		id     auth.Identity
+		before string
+		body   string
+		status int
+		want   string
+	}{
+		{"owner sets", owner(), "", `{"name":"  Maria Lopez  "}`, 200, "Maria Lopez"},
+		{"admin sets", auth.Identity{Tenant: "t1", Roles: []string{"admin"}}, "", `{"name":"Lopez Trading"}`, 200, "Lopez Trading"},
+		{"owner clears", owner(), "Maria Lopez", `{"name":""}`, 200, ""},
+		{"owner clears with spaces", owner(), "Maria Lopez", `{"name":"   "}`, 200, ""},
+		{"viewer", auth.Identity{Tenant: "t1", MemberRole: "viewer"}, "Maria Lopez", `{"name":"Other"}`, 403, "Maria Lopez"},
+		{"runtime key", runtimeKey(), "Maria Lopez", `{"name":"Other"}`, 403, "Maria Lopez"},
+		{"agent-bound admin", auth.Identity{Tenant: "t1", AgentID: "agent", MemberRole: "admin", Roles: []string{"admin"}}, "Maria Lopez", `{"name":"Other"}`, 403, "Maria Lopez"},
+		{"no name field", owner(), "Maria Lopez", `{}`, 400, "Maria Lopez"},
+		{"too long", owner(), "", `{"name":"` + strings.Repeat("a", 81) + `"}`, 400, ""},
+		{"two lines", owner(), "", `{"name":"Maria\nLopez"}`, 400, ""},
+		{"direction mark", owner(), "", `{"name":"Maria‮Lopez"}`, 400, ""},
+		{"isolate", owner(), "", `{"name":"Maria⁦Lopez"}`, 400, ""},
+		{"unknown field", owner(), "", `{"name":"Maria","account":"x"}`, 400, ""},
+		{"unauthenticated", auth.Identity{}, "", `{"name":"Maria"}`, 401, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx := context.Background()
+			store := tenant.NewMemoryStore()
+			tenantID, otherID := tenant.NewID(), tenant.NewID()
+			if tc.id.Tenant != "" {
+				tc.id.Tenant = tenantID
+			}
+			for _, id := range []string{tenantID, otherID} {
+				// The display name is an email, as a first sign-in's can be: it
+				// is never served as the shown name.
+				tt := tenant.Tenant{ID: id, Slug: "s-" + id, DisplayName: "someone@example.com", Status: tenant.StatusActive,
+					Metadata: map[string]any{}}
+				if tc.before != "" {
+					tt.Metadata[tenant.MetadataKeyShownName] = tc.before
+				}
+				if err := store.Create(ctx, tt); err != nil {
+					t.Fatal(err)
+				}
+			}
+			mux := http.NewServeMux()
+			NewMeHandler(store).Register(mux)
+			r := httptest.NewRequest(http.MethodPut, "/v1/me/shown-name", strings.NewReader(tc.body))
+			r = r.WithContext(auth.WithIdentity(r.Context(), tc.id))
+			rr := httptest.NewRecorder()
+			mux.ServeHTTP(rr, r)
+			if rr.Code != tc.status {
+				t.Fatalf("status %d: %s", rr.Code, rr.Body.String())
+			}
+			a, _ := store.Get(ctx, tenantID)
+			b, _ := store.Get(ctx, otherID)
+			if got := tenant.ShownNameFor(a); got != tc.want {
+				t.Fatalf("shown name %q, want %q", got, tc.want)
+			}
+			if got := tenant.ShownNameFor(b); got != tc.before {
+				t.Fatalf("changed another account: %q", got)
+			}
+			if tc.status == 200 && tc.want == "" {
+				if _, kept := a.Metadata[tenant.MetadataKeyShownName]; kept {
+					t.Fatal("a cleared name is still kept")
+				}
+			}
+			if tc.id.Tenant == "" {
+				return
+			}
+			// /v1/me serves what is kept, and nothing when nothing is.
+			me := httptest.NewRequest(http.MethodGet, "/v1/me", nil)
+			me = me.WithContext(auth.WithIdentity(me.Context(), tc.id))
+			mr := httptest.NewRecorder()
+			mux.ServeHTTP(mr, me)
+			var body map[string]any
+			_ = json.Unmarshal(mr.Body.Bytes(), &body)
+			got, has := body["shown_name"]
+			if tc.want == "" && has {
+				t.Fatalf("/v1/me serves shown_name %v with none set", got)
+			}
+			if tc.want != "" && got != tc.want {
+				t.Fatalf("/v1/me shown_name %v, want %q", got, tc.want)
+			}
+		})
+	}
+}
