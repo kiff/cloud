@@ -63,4 +63,14 @@ func TestTafsPrivacyDoorCases(t *testing.T) {
 	if n != 49 {
 		t.Fatalf("got %d tafs privacy files, want 49", n)
 	}
+	// The AI line names the taf's company, then the name the account chose to
+	// show, then the account's company name: a shown name such as a trading
+	// name replaces the company name, on any account.
+	en, err := os.ReadFile("tafs_privacy.templ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(en), "the taf's company where one is set, otherwise the name you choose to show, otherwise your account's company name.") {
+		t.Error("tafs_privacy.templ: the AI line's order should be the taf's company, the shown name, then the account's company name")
+	}
 }
