@@ -193,6 +193,14 @@ func TestARelinkReplacesTheApprovalKeyOnlyWhenItsPersonApproves(t *testing.T) {
 		if rec := r.browser(who[0], who[1], http.MethodPost, "/v1/auth/device/approve", map[string]string{"user_code": userCode}); rec.Code != http.StatusNotFound {
 			t.Errorf("approved by %v: %d %s", who, rec.Code, rec.Body.String())
 		}
+		// A pick ("Replace this one") tells them nothing more: still unknown, never the pick's own refusal.
+		if rec := r.browser(who[0], who[1], http.MethodPost, "/v1/auth/device/approve", map[string]string{"user_code": userCode, "replaces": "dev_x"}); rec.Code != http.StatusNotFound {
+			t.Errorf("approved by %v with a pick: %d %s", who, rec.Code, rec.Body.String())
+		}
+	}
+	// Its own person with a pick: refused, nothing approved; a re-link replaces no device.
+	if rec := r.browser("tenant-1", "user-abc", http.MethodPost, "/v1/auth/device/approve", map[string]string{"user_code": userCode, "replaces": "dev_x"}); rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "replace_refused") {
+		t.Errorf("its own person with a pick: %d %s", rec.Code, rec.Body.String())
 	}
 	if !bytes.Equal(r.approvalKey(), r.oldDER) {
 		t.Fatal("someone else's approval changed the key")

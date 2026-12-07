@@ -65,6 +65,28 @@ func TestAPhoneReplacesTheOnePickedAfterItsSignIn(t *testing.T) {
 	}
 	plain := func(s string) string { return strings.NewReplacer("\u2068", "", "\u2069", "").Replace(s) }
 
+	// Never offered: the signing device itself (the old phone's own key, signing in again), nor anything to a sign-in that
+	// doesn't enrol an approval key here (a phone with none).
+	sameKey := keyed("Pixel", "android", "android_phone")
+	rig.advance(time.Minute)
+	same := signIn(t, rig, sameKey)
+	rig.advance(time.Minute)
+	_, again := start(map[string]string{"public_key": sameKey["public_key"], "approval_public_key": sameKey["approval_public_key"], "device_name": "Pixel", "platform": "android", "kind": "android_phone"})
+	for _, o := range func() []any { v, _ := lookup(again)["replaceable"].([]any); return v }() {
+		if o.(map[string]any)["id"] == same.DeviceID {
+			t.Fatalf("the signing device was offered to replace itself: %v", o)
+		}
+	}
+	_, k := newKey(t)
+	_, keyless := start(map[string]string{"public_key": k, "device_name": "Galaxy", "platform": "android", "kind": "android_phone"})
+	if got := lookup(keyless)["replaceable"]; got != nil {
+		t.Fatalf("a sign-in with no approval key was offered %v", got)
+	}
+	// Those two sign-ins, and the extra Pixel row, aren't what the rest checks: start again from the old phone alone.
+	if err := devices.Revoke(ctx, same.DeviceID, rig.now); err != nil && same.DeviceID != old.DeviceID {
+		t.Fatal(err)
+	}
+
 	// The lookup offers the old phone alone: not the iPad (another class), not the new phone itself.
 	deviceCode, userCode := start(keyed("OPPO", "android", "android_phone"))
 	got := lookup(userCode)
