@@ -4,6 +4,7 @@ import (
 	"errors"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/kiff/cloud/api/internal/mandate"
 )
@@ -126,5 +127,49 @@ func TestACardOpensOnlyAGatedClass(t *testing.T) {
 	}
 	if err := mandate.ValidateOpensForTest("REFUND_INVOICE", []mandate.Opening{{Class: "money"}, {Class: "irreversible", Argument: "status", Value: "finalize"}}); err != nil {
 		t.Errorf("good openings: %v", err)
+	}
+}
+
+// A browser's fill and click (browse_act) is irreversible on the universal
+// classes because no rule knows its verb, and it is never opened by a draft
+// on its own (draftOpenings skips a class "unknown is closed" alone made).
+// So a Card that grants it and counts its calls refuses the first one until
+// its grant opens irreversible; opened, it reaches the Card's own limits,
+// and opening it opens no money and no delete.
+// Category: authority
+// Attack: a Card grants a browser's fill and click by name with a day's count, and the taf fills a form though the grant never opened irreversible calls
+// Refused: category_closed, before anything is counted, until the grant opens irreversible; opened, the Card's count decides, and money and delete stay closed
+func TestK4BrowseActRefusedUntilItsGrantOpensIrreversible(t *testing.T) {
+	card := func(limit int64, onExceed string, opens []mandate.Opening) mandate.Mandate {
+		return mandate.Mandate{
+			ID: "mdt-act", TenantID: "t1", Subject: "agent://browser", Domain: "billing", Environment: "prod",
+			Grants:     []mandate.Grant{{Action: "browse_act_4vxj", Opens: opens}},
+			Aggregates: []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: limit, Window: mandate.WindowCalendarDay}},
+			OnExceed:   onExceed,
+			ValidFrom:  base.Add(-24 * time.Hour), ValidUntil: base.Add(24 * time.Hour),
+		}
+	}
+	fill := func(class string) mandate.Request {
+		return mandate.Request{Subject: "agent://browser", Domain: "billing", Environment: "prod", Action: "browse_act_4vxj",
+			K4: true, Class: class, ClassBy: mandate.ClassByUnknown}
+	}
+	irreversible := []mandate.Opening{{Class: "irreversible"}}
+	// The Card as first drafted: 60 fills a day, nothing opened.
+	if d, _ := mandate.Evaluate([]mandate.Mandate{card(60, mandate.OnExceedRefuse, nil)}, fill("irreversible"), used(0), base); d.Outcome != mandate.OutcomeCategoryClosed {
+		t.Errorf("60 a day, not opened: %+v", d)
+	}
+	// Opened: the Card's count decides.
+	if d, _ := mandate.Evaluate([]mandate.Mandate{card(60, mandate.OnExceedRefuse, irreversible)}, fill("irreversible"), used(0), base); !d.Allowed() {
+		t.Errorf("60 a day, opened: %+v", d)
+	}
+	// Opened on a Card that asks for every call: past its count of 0, not closed.
+	if d, _ := mandate.Evaluate([]mandate.Mandate{card(0, mandate.OnExceedOwner, irreversible)}, fill("irreversible"), used(0), base); d.Outcome == mandate.OutcomeCategoryClosed || d.Allowed() {
+		t.Errorf("every call asks, opened: %+v", d)
+	}
+	// Opening irreversible opens neither money nor delete on it.
+	for _, class := range []string{"money", "delete"} {
+		if d, _ := mandate.Evaluate([]mandate.Mandate{card(60, mandate.OnExceedRefuse, irreversible)}, fill(class), used(0), base); d.Outcome != mandate.OutcomeCategoryClosed {
+			t.Errorf("%s with irreversible opened: %+v", class, d)
+		}
 	}
 }
