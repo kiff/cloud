@@ -237,7 +237,7 @@ func TestExtraRoomFromTheWebSendsThePersonToAHeldCall(t *testing.T) {
 		h.ServeHTTP(rec, req)
 		body := html.UnescapeString(rec.Body.String())
 		picked := words.UpgradeFromHeader(lang)
-		want := "⁨" + words.CardRoomPhone(picked) + "⁩"
+		want := "\u2068" + words.CardRoomPhone(picked) + "\u2069"
 		if !strings.Contains(body, want) || strings.Contains(body, words.CardPhone(picked)) || strings.Contains(body, "critical_key_required") || strings.Contains(body, "not added") {
 			t.Errorf("%s: %d, want the extra-room phone line %q alone; got %s", lang, rec.Code, want, body)
 		}
