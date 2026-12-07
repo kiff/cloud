@@ -285,3 +285,52 @@ func TestRightToLeftComesFromTheLanguagesOwnWords(t *testing.T) {
 		t.Error("a language with no phrase set is left to right")
 	}
 }
+
+// TestABrowserToolNamedByItsGrantReadsItsOwnTitle: planque names a grant's tool in KIFF with a key after it
+// (browse_open_4vxj, and a number when the name was taken), and the Card's words name that tool. Each such name
+// still reads the browser tool's own title in every language; a name that only starts like one, or another
+// vendor's, keeps the profile's title.
+func TestABrowserToolNamedByItsGrantReadsItsOwnTitle(t *testing.T) {
+	raw, err := os.ReadFile("testdata/valid/browser-checkout.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := Parse(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := map[string]string{ // the grant's name → the browser tool it stands for, "" for none
+		"browse_open_4vxj": "browse_open", "browse_read_a1b2": "browse_read", "browse_open_4vxj2": "browse_open",
+		"browse_open_4vxj_4vxj3": "browse_open", "browse_hand_k9zz": "browse_hand", "browse_hand_result_k9zz": "browse_hand_result",
+		"browse_openx": "", "browse_open_pag": "", "browse_open_": "", "browse_open_4VXJ": "", "browse_hand_results_k9zz": "",
+	}
+	open := p.Operations[0]
+	p.Operations = nil
+	for name := range cases {
+		o := open
+		o.Tool, o.Title = name, "Planted title"
+		p.Operations = append(p.Operations, o)
+	}
+	for _, lang := range languages() {
+		w, ok := RenderVersion(p, WordsVersion2, lang)
+		if !ok {
+			t.Fatalf("%s: not rendered", lang)
+		}
+		ph := phrases[lang]
+		for _, l := range w.Lines {
+			stands, ok := cases[l.Op]
+			if !ok {
+				continue
+			}
+			if stands == "" {
+				if !strings.Contains(l.Text, "Planted title") {
+					t.Errorf("%s: %s isn't a browser tool, yet reads %q", lang, l.Op, l.Text)
+				}
+				continue
+			}
+			if want := isolated(lang, ph.browserTitle(stands)); !strings.Contains(l.Text, want) || strings.Contains(l.Text, "Planted title") {
+				t.Errorf("%s: %s reads %q, want %s's title %q", lang, l.Op, l.Text, stands, want)
+			}
+		}
+	}
+}

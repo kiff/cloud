@@ -3,6 +3,7 @@ package profile
 import (
 	"encoding/json"
 	"fmt"
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -253,9 +254,11 @@ func WordsDigest(w Words) (string, error) {
 const BrowserEntry = "browser"
 
 // browserTitle is the browser tool's title in ph's language, or "" for a
-// tool it has no title for (the profile's own title stays).
+// tool it has no title for (the profile's own title stays). tool is the
+// name the grant gave it in KIFF: planque's tool with a key after it, such
+// as browse_open_4vxj (browserStem).
 func (ph Phrases) browserTitle(tool string) string {
-	switch tool {
+	switch browserStem(tool) {
 	case "browse_open":
 		return ph.TitleOpen
 	case "browse_read":
@@ -272,6 +275,30 @@ func (ph Phrases) browserTitle(tool string) string {
 		return ph.TitleHandResult
 	}
 	return ""
+}
+
+// grantKey is the key planque puts after a tool's name in a grant: "_",
+// four lowercase letters or digits of the grant's id, and a number when the
+// name was taken. A name renamed twice carries two.
+var grantKey = regexp.MustCompile(`^(_[a-z0-9]{4}[0-9]*)+$`)
+
+// browserStem is the browser tool a grant's tool name stands for: the name
+// itself when it is one of the browser's own, else the longest of them
+// followed only by grant keys, else the name unchanged.
+func browserStem(tool string) string {
+	stem := ""
+	for _, own := range []string{"browse_open", "browse_read", "browse_checkout", "browse_act", "browse_pay", "browse_hand", "browse_hand_result"} {
+		if tool == own {
+			return own
+		}
+		if rest, ok := strings.CutPrefix(tool, own); ok && grantKey.MatchString(rest) && len(own) > len(stem) {
+			stem = own
+		}
+	}
+	if stem == "" {
+		return tool
+	}
+	return stem
 }
 
 // rightToLeft reports a language whose own words are written right to left:
