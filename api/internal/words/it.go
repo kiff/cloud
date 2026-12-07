@@ -14,6 +14,7 @@ var it = Words{
 	Today:     "oggi",
 	Yesterday: "ieri",
 	Months:    [12]string{"gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"},
+	FirstDay:  DayWord{"1°"},
 
 	HappenedYes:           "Sì, è andata a buon fine",
 	HappenedYesDetail:     "Resta conteggiata sulla Card.",

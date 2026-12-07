@@ -14,6 +14,7 @@ var fr = Words{
 	Today:     "aujourd'hui",
 	Yesterday: "hier",
 	Months:    [12]string{"janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."},
+	FirstDay:  DayWord{"1er"},
 
 	HappenedYes:           "Oui, c'est passé",
 	HappenedYesDetail:     "Cela reste compté sur la Card.",
