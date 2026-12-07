@@ -24,9 +24,22 @@ import (
 // whole inside the English page.
 func refusal(r *http.Request, e *apiclient.MandateRejectedError) string {
 	if e.Code == apiclient.CodeCriticalKeyRequired {
-		return "\u2068" + words.CardPhone(words.UpgradeFromHeader(r.Header.Get("Accept-Language"))) + "\u2069"
+		return phoneLine(r)
 	}
 	return e.Message
+}
+
+// phoneLine is the line that sends the person to the phone for a change
+// only the phone's approval key signs, in their language, isolated.
+func phoneLine(r *http.Request) string {
+	return "\u2068" + words.CardPhone(words.UpgradeFromHeader(r.Header.Get("Accept-Language"))) + "\u2069"
+}
+
+// roomPhoneLine is the extra-room form's line for the same refusal: the apps
+// give extra room only as the answer to a call the Card holds, so it says
+// that instead of sending the person to the app to make it. Isolated too.
+func roomPhoneLine(r *http.Request) string {
+	return "\u2068" + words.CardRoomPhone(words.UpgradeFromHeader(r.Header.Get("Accept-Language"))) + "\u2069"
 }
 
 // refusedAs is prefix and the cloud's refusal, or the phone line alone: it
@@ -349,11 +362,15 @@ func (h *DashboardHandler) moveMandate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := h.api.MoveMandateBearer(r.Context(), bearer, id, to); err != nil {
-		h.logger.WarnContext(r.Context(), "dashboard: move mandate failed",
-			slog.String("mandate", id), slog.String("err", err.Error()))
-		_ = h.sessions.IssueFlash(w, session.Flash{
-			Kind: session.FlashError, Message: "could not move that card: " + err.Error(),
-		})
+		message := "could not move that card: " + err.Error()
+		if apiclient.CriticalKeyRequired(err) {
+			// A holder the Card didn't have widens it: the phone moves it.
+			message = phoneLine(r)
+		} else {
+			h.logger.WarnContext(r.Context(), "dashboard: move mandate failed",
+				slog.String("mandate", id), slog.String("err", err.Error()))
+		}
+		_ = h.sessions.IssueFlash(w, session.Flash{Kind: session.FlashError, Message: message})
 		http.Redirect(w, r, target, http.StatusSeeOther)
 		return
 	}

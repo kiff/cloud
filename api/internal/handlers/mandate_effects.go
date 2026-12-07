@@ -82,6 +82,9 @@ func (h *MandatesHandler) grantRoom(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "extra room unavailable"})
 		return
 	}
+	if _, ok := h.widensInPlace(w, r, tenant, r.PathValue("id"), nil, true); !ok {
+		return
+	}
 	m, err := s.GrantRoom(r.Context(), tenant, r.PathValue("id"), mandate.RoomRequest{ID: body.ID, Quantity: body.Quantity, Window: body.Window, Measure: body.Measure, Amount: body.Amount, Duration: body.Duration, Until: body.Until, WindowEnd: body.WindowEnd, ExpectedBase: body.ExpectedBase}, issuerOf(id), h.now())
 	switch {
 	case errors.Is(err, mandate.ErrNotFound):
