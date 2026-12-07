@@ -2,6 +2,7 @@ package handlers_test
 
 import (
 	"encoding/json"
+	"html"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -14,6 +15,7 @@ import (
 	"github.com/kiff/cloud/web/internal/components"
 	"github.com/kiff/cloud/web/internal/handlers"
 	"github.com/kiff/cloud/web/internal/session"
+	"github.com/kiff/cloud/web/internal/words"
 )
 
 func TestExtraRoomPreviewConfirmationKeepsWindowAndManagementAuthority(t *testing.T) {
@@ -183,4 +185,61 @@ func mustZone(t *testing.T, name string) *time.Location {
 		t.Fatal(err)
 	}
 	return loc
+}
+
+// Extra room widens the Card, so a browser's session gets critical_key_required
+// and nothing is written. The form then says, in the reader's language and
+// isolated, that the tafs app gives extra room for a call the Card holds: the
+// apps offer it only there, so it isn't the other Card forms' "make it in the
+// app" line.
+func TestExtraRoomFromTheWebSendsThePersonToAHeldCall(t *testing.T) {
+	t.Parallel()
+	end := time.Now().UTC().Add(45 * time.Minute).Truncate(time.Second)
+	api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/v1/me/mandates/card-room/statement":
+			writeJSONForTest(w, 200, apiclient.MandateStatement{
+				Mandate: apiclient.Mandate{ID: "card-room", Subject: "refund-agent"},
+				Limits:  []apiclient.MandateLimit{{Quantity: "sum(amount_cents)", Measure: "effects", Window: "rolling_1h", Status: "ok", BaseLimit: 50000, Limit: 50000, Unit: "EUR", Scale: 2, RoomWindowEnd: end}},
+			})
+		case "/v1/me/mandates/card-room/extra-room":
+			writeJSONForTest(w, http.StatusForbidden, map[string]string{"error": "critical_key_required"})
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer api.Close()
+	client, err := apiclient.NewSessionAwareWithTransport(api.URL, 0, api.Client().Transport)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mgr := newTestSessionManager(t)
+	dash := handlers.NewDashboardHandler(client, mgr, handlers.StaticBearerSource(), nil)
+	mux := http.NewServeMux()
+	dash.Register(mux)
+	h := handlers.RequireSession(mgr)(mux)
+	issued := httptest.NewRecorder()
+	if err := mgr.Issue(issued, session.Session{Subject: "alice", Bearer: "owner-session", Email: "a@example.com", ExpiresAt: time.Now().Add(time.Hour)}); err != nil {
+		t.Fatal(err)
+	}
+	cookie := issued.Result().Cookies()[0]
+	preview := postForm(h, cookie, "/cards/card-room/extra-room/preview", url.Values{"amount": {"10"}, "limit": {"sum(amount_cents)|rolling_1h|effects"}})
+	form := url.Values{}
+	for _, match := range regexp.MustCompile(`<input type="hidden" name="([^"]+)" value="([^"]*)"`).FindAllStringSubmatch(preview.Body.String(), -1) {
+		form.Set(match[1], match[2])
+	}
+	for _, lang := range []string{"fr-FR,fr;q=0.9", "ar", "en"} {
+		req := httptest.NewRequest(http.MethodPost, "/cards/card-room/extra-room", strings.NewReader(form.Encode()))
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		req.Header.Set("Accept-Language", lang)
+		req.AddCookie(cookie)
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		body := html.UnescapeString(rec.Body.String())
+		picked := words.UpgradeFromHeader(lang)
+		want := "⁨" + words.CardRoomPhone(picked) + "⁩"
+		if !strings.Contains(body, want) || strings.Contains(body, words.CardPhone(picked)) || strings.Contains(body, "critical_key_required") || strings.Contains(body, "not added") {
+			t.Errorf("%s: %d, want the extra-room phone line %q alone; got %s", lang, rec.Code, want, body)
+		}
+	}
 }
