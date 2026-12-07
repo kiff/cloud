@@ -137,21 +137,29 @@ func TestARelayFixesAnArgumentOnlyAsItsServerListsItNow(t *testing.T) {
 	// never checked against the stored schema instead.
 	l.set(listed(`{"type":"string","const":"GetInvoices"}`), true)
 	refused("the probe fails", http.StatusBadRequest)
-	// The tool changes between the probe and the change: nothing is kept.
+	// The tool changes between the probe and the change: its upstream tool,
+	// its credential (the listing was another credential's view) or its
+	// URL. Nothing is kept, and each is put back after.
 	l.set(listed(`{"type":"string","const":"GetInvoices"}`), false)
-	l.mu.Lock()
-	l.onList = func() {
-		if _, err := r.store.Pool.Exec(ctx, `UPDATE gateway.tools SET upstream_tool = 'read_all' WHERE tenant_id = 'tenant-a' AND name = 'list_invoices'`); err != nil {
-			t.Error(err)
+	for what, change := range map[string][2]string{
+		"upstream tool moved while probed": {`upstream_tool = 'read_all'`, `upstream_tool = 'read'`},
+		"credential replaced while probed": {`credential = '\x0102'::bytea`, `credential = NULL`},
+		"URL moved while probed":           {`upstream_url = upstream_url || '/moved'`, `upstream_url = '` + relay.URL + `'`},
+	} {
+		l.mu.Lock()
+		l.onList = func() {
+			if _, err := r.store.Pool.Exec(ctx, `UPDATE gateway.tools SET `+change[0]+` WHERE tenant_id = 'tenant-a' AND name = 'list_invoices'`); err != nil {
+				t.Error(err)
+			}
 		}
-	}
-	l.mu.Unlock()
-	refused("moved while probed", http.StatusConflict)
-	l.mu.Lock()
-	l.onList = nil
-	l.mu.Unlock()
-	if _, err := r.store.Pool.Exec(ctx, `UPDATE gateway.tools SET upstream_tool = 'read' WHERE tenant_id = 'tenant-a' AND name = 'list_invoices'`); err != nil {
-		t.Fatal(err)
+		l.mu.Unlock()
+		refused(what, http.StatusConflict)
+		l.mu.Lock()
+		l.onList = nil
+		l.mu.Unlock()
+		if _, err := r.store.Pool.Exec(ctx, `UPDATE gateway.tools SET `+change[1]+` WHERE tenant_id = 'tenant-a' AND name = 'list_invoices'`); err != nil {
+			t.Fatal(err)
+		}
 	}
 	// Where KIFF reads or sets a governed value stays refused, listed or not.
 	if status, body := patch(map[string]any{"idem": "k"}); status != http.StatusBadRequest {
