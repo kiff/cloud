@@ -103,6 +103,51 @@ func FromHeader(header string) Lang {
 	return best
 }
 
+// LinesFromHeader is the language KIFF writes a person's lines in when it can write them beyond the eight, from their
+// Accept-Language: the tag with the highest q that Of has lines in (one of the eight, a regional variant such as
+// "pt-BR", or a language with the emails' core lines, EmailMore), the earlier one on a tie. English when none is. Of
+// reads each line in that language where it has the line's group, else in English, so a line is never half of each.
+func LinesFromHeader(header string) Lang {
+	best, bestQ := EN, 0.0
+	for i, part := range strings.Split(header, ",") {
+		if i >= 20 {
+			break
+		}
+		tag, params, _ := strings.Cut(strings.TrimSpace(part), ";")
+		q := 1.0
+		if v, ok := strings.CutPrefix(strings.TrimSpace(params), "q="); ok {
+			f, err := strconv.ParseFloat(v, 64)
+			if err != nil || f > 1 {
+				continue
+			}
+			q = f
+		}
+		if q <= bestQ {
+			continue
+		}
+		if l, ok := linesLang(tag); ok {
+			best, bestQ = l, q
+		}
+	}
+	return best
+}
+
+// linesLang is a tag as a Lang Of has lines in, false when it has none.
+func linesLang(tag string) (Lang, bool) {
+	if v, ok := variantOf(tag); ok {
+		return v, true
+	}
+	primary, _, _ := strings.Cut(strings.ToLower(strings.TrimSpace(tag)), "-")
+	primary, _, _ = strings.Cut(primary, "_")
+	if l, ok := known(primary); ok {
+		return l, true
+	}
+	if _, ok := emailWordsFor(Lang(primary)); ok {
+		return Lang(primary), true
+	}
+	return "", false
+}
+
 // ReceiptStepsFor is a receipt's step words for a reader's Accept-Language:
 // the tag with the highest q whose primary language KIFF has step words in,
 // the eight or ReceiptStepsMore's ("ca-ES" reads Catalan, "zh-Hant" the

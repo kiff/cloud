@@ -68,6 +68,7 @@ templ DashboardSettings(v DashboardView) {
 						@settingsAccountCard(v)
 						if v.Me != nil {
 							@settingsAccountName(v.Me)
+							@settingsShownName(v.Me)
 							@settingsTimeZone(v.Me)
 							@settingsHeldCallsCard(v.Me.ChatApprovals)
 						}
@@ -444,6 +445,27 @@ templ settingsAccountName(me *apiclient.Me) {
 			</form>
 		} else {
 			<p>{ me.DisplayName } · Only an account owner or admin can change this.</p>
+		}
+	</section>
+}
+
+// settingsShownName is the name the account's tafs write on behalf of:
+// each message they send starts by saying an AI agent wrote it for this
+// name. Left empty, they use the company's name, or no name.
+templ settingsShownName(me *apiclient.Me) {
+	<section class="dash-card st-kind" aria-labelledby="shown-name-h">
+		<h2 id="shown-name-h">Name your tafs write for</h2>
+		<p class="dash-note">Each message your tafs send starts by saying an AI agent wrote it on behalf of this name, so everyone they write to sees it. Left empty, they use your company’s name, or no name.</p>
+		if me.Can("account.settings") {
+			<form method="post" action="/dashboard/shown-name" class="st-setting-form">
+				<label for="shown-name">Name</label>
+				<input id="shown-name" name="name" class="dash-input" maxlength="80" autocomplete="name" value={ me.ShownName }/>
+				<button type="submit" class="btn btn-secondary">Save name</button>
+			</form>
+		} else if me.ShownName != "" {
+			<p>{ me.ShownName } · Only an account owner or admin can change this.</p>
+		} else {
+			<p>No name set · Only an account owner or admin can change this.</p>
 		}
 	</section>
 }
