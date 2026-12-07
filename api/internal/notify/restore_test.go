@@ -49,8 +49,8 @@ func TestRestoreLinkEmailCarriesTheLinkAndTheDay(t *testing.T) {
 		if !strings.Contains(s, link) {
 			t.Errorf("%s has no link", part)
 		}
-		if !strings.Contains(s, "6 January 2027") {
-			t.Errorf("%s has no last day", part)
+		if !strings.Contains(s, "6 Jan 2027 10:00 UTC") {
+			t.Errorf("%s doesn't say the day and hour the link stops", part)
 		}
 		if strings.Contains(s, "{until}") {
 			t.Errorf("%s left the placeholder in", part)

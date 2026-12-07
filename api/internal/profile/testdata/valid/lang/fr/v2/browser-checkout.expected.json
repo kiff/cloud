@@ -7,49 +7,49 @@
       {
         "op": "browse_open",
         "kind": "does",
-        "text": "Open a page : lit depuis shop.example, ne modifie rien."
+        "text": "Ouvrir une page : lit depuis shop.example, ne modifie rien."
       },
       {
         "op": "browse_checkout",
         "kind": "does",
-        "text": "Read a checkout : lit depuis shop.example, ne modifie rien."
+        "text": "Lire une commande : lit depuis shop.example, ne modifie rien."
       },
       {
         "op": "browse_pay",
         "kind": "does",
-        "text": "Pay a checkout : fait circuler de l'argent via shop.example. Verse ou débite."
+        "text": "Payer une commande : fait circuler de l'argent via shop.example. Verse ou débite."
       },
       {
         "op": "browse_pay",
         "kind": "does",
-        "text": "Pay a checkout : chaque appel attend votre approbation, quoi qu'une Card autorise."
+        "text": "Payer une commande : chaque appel attend votre approbation, quoi qu'une Card autorise."
       },
       {
         "op": "browse_pay",
         "kind": "scope",
-        "text": "Pay a checkout : le « Uniquement pour » d'une Card peut nommer ce sur quoi il agit (page)."
+        "text": "Payer une commande : le « Uniquement pour » d'une Card peut nommer ce sur quoi il agit (page)."
       },
       {
         "op": "browse_pay",
         "kind": "counts",
-        "text": "Pay a checkout : compté en EUR, d'après le montant indiqué par shop.example, lu comme un nombre décimal jusqu'à 2 décimales."
+        "text": "Payer une commande : compté en EUR, d'après le montant indiqué par shop.example, lu comme un nombre décimal jusqu'à 2 décimales."
       },
       {
         "op": "browse_pay",
         "kind": "missing",
-        "text": "Pay a checkout : shop.example n'indique pas ce qui a été utilisé, donc KIFF compte ce que le taf a demandé."
+        "text": "Payer une commande : shop.example n'indique pas ce qui a été utilisé, donc KIFF compte ce que le taf a demandé."
       },
       {
         "op": "browse_pay",
         "kind": "missing",
-        "text": "Pay a checkout : si la réponse de shop.example se perd, vous confirmez si l'opération est passée ; d'ici là, elle reste comptée."
+        "text": "Payer une commande : si la réponse de shop.example se perd, vous confirmez si l'opération est passée ; d'ici là, elle reste comptée."
       },
       {
         "op": "browse_pay",
         "kind": "probation",
-        "text": "Pay a checkout : pas essayé avec un compte de test, donc vous confirmez ses 3 premiers résultats."
+        "text": "Payer une commande : pas essayé avec un compte de test, donc vous confirmez ses 3 premiers résultats."
       }
     ]
   },
-  "words_sha256": "19ea6ca65d58c17249df1dd4704601e63a826bc7be22303a957febca98c6c8f7"
+  "words_sha256": "ea3c3c3d9465ea8b16f47fa77aeba69d5a187994fff8b31da97eab69d4bdb321"
 }

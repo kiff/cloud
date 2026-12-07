@@ -83,7 +83,11 @@ func restorableByLink(t Tenant, hash string, now time.Time) bool {
 	if via, _ := t.Metadata[MetadataKeyDeletedVia].(string); via != DeletedViaWeb {
 		return false
 	}
-	if erasing, _ := t.Metadata[MetadataKeyErasingAt].(string); erasing != "" {
+	// The key's presence refuses, empty or not, as Postgres's NOT (metadata ? key).
+	if _, intent := t.Metadata[MetadataKeyDeleteIntent]; intent {
+		return false
+	}
+	if _, erasing := t.Metadata[MetadataKeyErasingAt]; erasing {
 		return false
 	}
 	ends, _ := t.Metadata[MetadataKeyGraceWindowEnds].(string)

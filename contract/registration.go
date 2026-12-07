@@ -77,10 +77,17 @@ type Registration struct {
 // relay owns on a tool it registered, its app, the vendor's destructive_hint
 // and what the relay pins in the vendor's body. A relay's PATCH says all
 // three, every time, so nothing is "unchanged by omission".
+//
+// FixedArgs is the one field it may leave out: the arguments KIFF always
+// sends and the agent can't set, for a tool registered before its relay
+// pinned any. They narrow the tool, so they're add-only: given to a tool
+// with none, each a top-level string argument its schema lists, and never
+// changed or taken away after. Left out, the tool's are kept as they are.
 type RelayUpdate struct {
-	App             *string `json:"app"`
-	DestructiveHint *bool   `json:"destructive_hint"`
-	VendorPins      *[]Pin  `json:"vendor_pins"`
+	App             *string         `json:"app"`
+	DestructiveHint *bool           `json:"destructive_hint"`
+	VendorPins      *[]Pin          `json:"vendor_pins"`
+	FixedArgs       json.RawMessage `json:"fixed_arguments,omitempty"`
 }
 
 // Custody modes.

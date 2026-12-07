@@ -182,6 +182,7 @@ func (h *DashboardHandler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("POST /dashboard/account-kind", h.setAccountKind)
 	mux.HandleFunc("POST /dashboard/time-zone", h.setTimeZone)
 	mux.HandleFunc("POST /dashboard/account-name", h.setAccountName)
+	mux.HandleFunc("POST /dashboard/shown-name", h.setShownName)
 	mux.HandleFunc("POST /dashboard/chat-approvals", h.setChatApprovals)
 	mux.HandleFunc("GET /cards/new", h.cardNew)
 	mux.HandleFunc("GET /cards/{id}", h.cardDetail)

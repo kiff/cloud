@@ -426,13 +426,12 @@ func (h *AccountHandler) delete(w http.ResponseWriter, r *http.Request) {
 	}
 	// A dashboard deletion can be undone inside its window, by the link the
 	// owner is emailed: its hash is kept first, so the link works as soon as
-	// the deletion commits. Nothing is deleted when it can't be kept.
-	link := ""
-	if via == tenant.DeletedViaWeb {
-		if link, err = h.newRestoreLink(r.Context(), id.Tenant); err != nil {
-			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "the deletion could not start; try again"})
-			return
-		}
+	// the deletion commits. Any other deletion drops a hash an earlier one
+	// left. Nothing is deleted when either write fails.
+	link, err := h.newRestoreLink(r.Context(), id.Tenant, via == tenant.DeletedViaWeb)
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "the deletion could not start; try again"})
+		return
 	}
 	resp, err := softDeleteTenant(r.Context(), h.tenants, h.keys, id.Tenant, via)
 	if err != nil {

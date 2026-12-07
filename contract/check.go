@@ -153,6 +153,57 @@ func CheckRelayUpdate(u RelayUpdate) (int, string) {
 	return 0, ""
 }
 
+// CheckRelayFixed reads a relay's fixed_arguments (RelayUpdate.FixedArgs)
+// against the tool's input schema: a JSON object of at most MaxFixedArgs
+// arguments, each a top-level property the schema lists as a string, given
+// a string, and none of reserved (where KIFF reads or sets a governed
+// value: the idempotency, amount and resource arguments) or OperationArg.
+// It returns the arguments in a canonical form (keys sorted), nil for null
+// or {}, and "" or why they're refused. Whether they may be kept (the tool
+// has none yet) is the handler's.
+func CheckRelayFixed(raw, schema json.RawMessage, reserved ...string) (json.RawMessage, string) {
+	trimmed := strings.TrimSpace(string(raw))
+	if trimmed == "" || trimmed == "null" {
+		return nil, ""
+	}
+	if len(trimmed) > MaxFixedArgsBytes {
+		return nil, "fixed_arguments is too long"
+	}
+	var fixed map[string]json.RawMessage
+	if json.Unmarshal([]byte(trimmed), &fixed) != nil {
+		return nil, "fixed_arguments must be a JSON object of argument names and string values"
+	}
+	if len(fixed) == 0 {
+		return nil, ""
+	}
+	if len(fixed) > MaxFixedArgs {
+		return nil, "fixed_arguments can fix at most " + strconv.Itoa(MaxFixedArgs) + " arguments"
+	}
+	kept := map[string]bool{OperationArg: true}
+	for _, n := range reserved {
+		if n = firstSegment(n); n != "" {
+			kept[n] = true
+		}
+	}
+	props := SchemaProps(schema)
+	out := make(map[string]string, len(fixed))
+	for k, v := range fixed {
+		if !slices.Contains(props[k], "string") {
+			return nil, "fixed_arguments: " + k + " is not a top-level string argument of the tool"
+		}
+		if kept[k] {
+			return nil, "fixed_arguments: " + k + " is where KIFF reads or sets a governed value; it cannot be fixed"
+		}
+		var s *string // null decodes to no string, without an error
+		if json.Unmarshal(v, &s) != nil || s == nil {
+			return nil, "fixed_arguments: " + k + " must be given a string"
+		}
+		out[k] = *s
+	}
+	b, _ := json.Marshal(out)
+	return b, ""
+}
+
 // Tool is a remote tool as the probe lists it.
 type Tool struct {
 	Name         string          `json:"name"`

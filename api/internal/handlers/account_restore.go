@@ -84,11 +84,13 @@ func (m *restoreMail) send(what, tenantID string, f func(ctx context.Context, to
 }
 
 // newRestoreLink keeps a new restore link's hash on the account, before the
-// deletion commits, so the link works from the moment it does: "" and no
-// error when restore emails are off.
-func (h *AccountHandler) newRestoreLink(ctx context.Context, tenantID string) (string, error) {
-	if h.restore == nil {
-		return "", nil
+// deletion commits, so the link works from the moment it does. When restore
+// emails are off, or linkable is false (a deletion no link may undo), it
+// drops any hash an earlier deletion left instead, and returns "": an old
+// link never restores a later deletion.
+func (h *AccountHandler) newRestoreLink(ctx context.Context, tenantID string, linkable bool) (string, error) {
+	if h.restore == nil || !linkable {
+		return "", h.tenants.SetMetadata(ctx, tenantID, tenant.MetadataKeyRestoreLink, nil)
 	}
 	token, hash, err := tenant.NewRestoreLink(tenantID)
 	if err != nil {

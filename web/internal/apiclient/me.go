@@ -23,7 +23,10 @@ type Me struct {
 	TenantID    string `json:"tenant_id"`
 	TenantSlug  string `json:"tenant_slug"`
 	DisplayName string `json:"tenant_display_name,omitempty"`
-	APIKey      bool   `json:"api_key"`
+	// ShownName is the name the account's tafs write on behalf of; empty
+	// when none is set.
+	ShownName string `json:"shown_name,omitempty"`
+	APIKey    bool   `json:"api_key"`
 	// Roles is the authenticated identity's role set, populated
 	// by the apps/api auth middleware (Clerk org role in
 	// production, KIFF_STUB_SUBJECTS seed in stub mode). The
@@ -213,6 +216,14 @@ func (c *Client) SetTimeZoneBearer(ctx context.Context, bearer, zone string) err
 func (c *Client) SetAccountNameBearer(ctx context.Context, bearer, name string) error {
 	payload, _ := json.Marshal(map[string]string{"name": name})
 	_, err := c.do(ctx, bearer, http.MethodPut, "/v1/me/account-name", bytes.NewReader(payload))
+	return err
+}
+
+// SetShownNameBearer sets the name the account's tafs write on behalf of;
+// an empty name clears it.
+func (c *Client) SetShownNameBearer(ctx context.Context, bearer, name string) error {
+	payload, _ := json.Marshal(map[string]string{"name": name})
+	_, err := c.do(ctx, bearer, http.MethodPut, "/v1/me/shown-name", bytes.NewReader(payload))
 	return err
 }
 

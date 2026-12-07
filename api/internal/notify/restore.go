@@ -31,7 +31,8 @@ type RestoreLink struct {
 func (r *ResendNotifier) RestoreLink(ctx context.Context, to string, l RestoreLink) error {
 	lang := words.RestoreEmailLang(l.Lang)
 	e := words.RestoreEmailFor(lang)
-	body := e.RestoreLinkBody(l.Until.UTC().Format("2 January 2006"))
+	// The window ends at the deletion's own time of day, so the hour is said too, in the language's own month names.
+	body := e.RestoreLinkBody(words.Of(lang).DateTime(l.Until))
 	text := body + "\n\n" + e.LinkOnce + "\n" + l.URL + "\n\n" + e.LinkNotYou
 	return r.sendMail(ctx, to, e.LinkSubject, text, "", mail{Lang: lang, Lead: body,
 		Paras: []string{e.LinkOnce}, Buttons: []mailButton{{Label: e.LinkButton, URL: l.URL}}, Small: []string{e.LinkNotYou}})
