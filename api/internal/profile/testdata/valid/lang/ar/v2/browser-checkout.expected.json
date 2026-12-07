@@ -1,0 +1,55 @@
+{
+  "profile_sha256": "4cec26e8658bc9f09e0c975357d2f4f05d406ee583043cc6d2d3886cef8d7b89",
+  "words": {
+    "v": "kiff.words.v2",
+    "lang": "ar",
+    "lines": [
+      {
+        "op": "browse_open",
+        "kind": "does",
+        "text": "⁨فتح صفحة⁩: يقرأ من ⁨shop.example⁩، ولا يغيّر شيئًا."
+      },
+      {
+        "op": "browse_checkout",
+        "kind": "does",
+        "text": "⁨قراءة صفحة الطلب⁩: يقرأ من ⁨shop.example⁩، ولا يغيّر شيئًا."
+      },
+      {
+        "op": "browse_pay",
+        "kind": "does",
+        "text": "⁨دفع طلب⁩: ينقل الأموال عبر ⁨shop.example⁩. يدفع أو يحصّل."
+      },
+      {
+        "op": "browse_pay",
+        "kind": "does",
+        "text": "⁨دفع طلب⁩: كل استدعاء ينتظر موافقتك، أيًّا كان ما تسمح به Card."
+      },
+      {
+        "op": "browse_pay",
+        "kind": "scope",
+        "text": "⁨دفع طلب⁩: يمكن لحقل «فقط لـ» في Card أن يحدّد ما يعمل عليه (⁨صفحة⁩)."
+      },
+      {
+        "op": "browse_pay",
+        "kind": "counts",
+        "text": "⁨دفع طلب⁩: يُحتسب بـ ⁨EUR⁩، وفق المبلغ الذي يذكره ⁨shop.example⁩، ويُقرأ رقمًا عشريًا بحد أقصى 2 منازل عشرية."
+      },
+      {
+        "op": "browse_pay",
+        "kind": "missing",
+        "text": "⁨دفع طلب⁩: لا يذكر ⁨shop.example⁩ ما استخدمه، لذا يحتسب KIFF ما طلبه الـ taf."
+      },
+      {
+        "op": "browse_pay",
+        "kind": "missing",
+        "text": "⁨دفع طلب⁩: إذا ضاع الرد من ⁨shop.example⁩، فأنت من يؤكد ما إذا كان قد تم؛ وحتى ذلك الحين يبقى محتسبًا."
+      },
+      {
+        "op": "browse_pay",
+        "kind": "probation",
+        "text": "⁨دفع طلب⁩: لم يُجرَّب بحساب اختبار، لذا تؤكد أول 3 نتائج له."
+      }
+    ]
+  },
+  "words_sha256": "1ab520b26067dc107872a7faeed695e7a37a91d19543c8a1bc094d21e0b82c1b"
+}

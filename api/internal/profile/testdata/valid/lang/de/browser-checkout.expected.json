@@ -7,47 +7,47 @@
       {
         "op": "browse_open",
         "kind": "does",
-        "text": "Open a page: liest aus shop.example, ändert nichts."
+        "text": "Eine Seite öffnen: liest aus shop.example, ändert nichts."
       },
       {
         "op": "browse_checkout",
         "kind": "does",
-        "text": "Read a checkout: liest aus shop.example, ändert nichts."
+        "text": "Einen Checkout lesen: liest aus shop.example, ändert nichts."
       },
       {
         "op": "browse_pay",
         "kind": "does",
-        "text": "Pay a checkout: bewegt Geld über shop.example. Es zahlt aus oder belastet."
+        "text": "Einen Checkout bezahlen: bewegt Geld über shop.example. Es zahlt aus oder belastet."
       },
       {
         "op": "browse_pay",
         "kind": "does",
-        "text": "Pay a checkout: jeder Aufruf wartet auf deine Genehmigung, egal was eine Card erlaubt."
+        "text": "Einen Checkout bezahlen: jeder Aufruf wartet auf deine Genehmigung, egal was eine Card erlaubt."
       },
       {
         "op": "browse_pay",
         "kind": "scope",
-        "text": "Pay a checkout: „Nur für“ in einer Card kann benennen, worauf es wirkt (page)."
+        "text": "Einen Checkout bezahlen: „Nur für“ in einer Card kann benennen, worauf es wirkt (Seite)."
       },
       {
         "op": "browse_pay",
         "kind": "counts",
-        "text": "Pay a checkout: gezählt in EUR, nach dem Betrag, den shop.example angibt, gelesen als Dezimalzahl mit bis zu 2 Nachkommastellen."
+        "text": "Einen Checkout bezahlen: gezählt in EUR, nach dem Betrag, den shop.example angibt, gelesen als Dezimalzahl mit bis zu 2 Nachkommastellen."
       },
       {
         "op": "browse_pay",
         "kind": "missing",
-        "text": "Pay a checkout: shop.example meldet nicht zurück, was es verbraucht hat, also zählt KIFF, was der taf angefragt hat."
+        "text": "Einen Checkout bezahlen: shop.example meldet nicht zurück, was es verbraucht hat, also zählt KIFF, was der taf angefragt hat."
       },
       {
         "op": "browse_pay",
         "kind": "missing",
-        "text": "Pay a checkout: geht eine Antwort verloren, kann KIFF nicht prüfen, ob es geschah, also bleibt es gezählt, bis du es sagst."
+        "text": "Einen Checkout bezahlen: geht eine Antwort verloren, kann KIFF nicht prüfen, ob es geschah, also bleibt es gezählt, bis du es sagst."
       },
       {
         "op": "browse_pay",
         "kind": "probation",
-        "text": "Pay a checkout: nicht mit einem Testkonto ausprobiert, also bestätigst du seine ersten 3 Ergebnisse."
+        "text": "Einen Checkout bezahlen: nicht mit einem Testkonto ausprobiert, also bestätigst du seine ersten 3 Ergebnisse."
       },
       {
         "kind": "unpinned",
@@ -55,5 +55,5 @@
       }
     ]
   },
-  "words_sha256": "e725a237d427719fd6e00d3b025192143a977bc24cf6ab18f9b991c5442cbdbc"
+  "words_sha256": "6b41caa762358640b37541d4ee1bc66405eb7fa604c213cefaef8b15ab4cc81b"
 }

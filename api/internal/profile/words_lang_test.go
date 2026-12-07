@@ -134,6 +134,7 @@ func TestLanguageGoldens(t *testing.T) {
 	for _, c := range []struct{ lang, name string }{
 		{"fr", "stripe-refunds"}, {"de", "stripe-refunds"},
 		{"fr", "browser-checkout"}, {"de", "browser-checkout"},
+		{"ar", "browser-checkout"},
 	} {
 		raw, err := os.ReadFile("testdata/valid/" + c.name + ".json")
 		if err != nil {
@@ -179,5 +180,108 @@ func TestLanguageGoldens(t *testing.T) {
 				t.Fatalf("%s changed:\n%s", golden, out)
 			}
 		}
+	}
+}
+
+// TestTheBrowsersOwnWordsAreTheOwners: the browser's tools are KIFF's own,
+// so their titles and its "page" are in the owner's language, never the
+// profile's English; in a language written right to left every profile
+// value sits between U+2068 and U+2069, so a Latin one can't turn the line
+// left to right; and English carries no such marks.
+func TestTheBrowsersOwnWordsAreTheOwners(t *testing.T) {
+	raw, err := os.ReadFile("testdata/valid/browser-checkout.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := Parse(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, lang := range languages() {
+		w, ok := RenderVersion(p, WordsVersion2, lang)
+		if !ok {
+			t.Fatalf("%s: not rendered", lang)
+		}
+		for _, l := range w.Lines {
+			if lang != "" && lang != English && (strings.Contains(l.Text, "Open a page") || strings.Contains(l.Text, "Pay a checkout") || (phrases[lang].NounPage != "page" && strings.Contains(l.Text, "(page)"))) {
+				t.Errorf("%s: the browser's English: %q", lang, l.Text)
+			}
+			marked := strings.ContainsAny(l.Text, "\u2068\u2069")
+			if rightToLeft(lang) && l.Op != "" && !strings.HasPrefix(l.Text, "\u2068") {
+				t.Errorf("%s: a tool's line doesn't start isolated: %q", lang, l.Text)
+			}
+			if !rightToLeft(lang) && marked {
+				t.Errorf("%s: isolation marks in a left-to-right language: %q", lang, l.Text)
+			}
+		}
+	}
+}
+
+// browserTools are the browser's seven tools, each with a title of KIFF's own.
+var browserTools = []string{"browse_open", "browse_read", "browse_checkout", "browse_act", "browse_pay", "browse_hand", "browse_hand_result"}
+
+// TestEveryBrowserToolReadsItsOwnTitle: a browser profile with all seven tools, each titled with a planted word, reads
+// each tool's own title in every language: none is empty, none is another tool's, and none is the profile's planted one.
+func TestEveryBrowserToolReadsItsOwnTitle(t *testing.T) {
+	raw, err := os.ReadFile("testdata/valid/browser-checkout.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := Parse(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	open := p.Operations[0] // browse_open, a read
+	p.Operations = nil
+	for _, tool := range browserTools {
+		o := open
+		o.Tool, o.Title = tool, "Planted title"
+		p.Operations = append(p.Operations, o)
+	}
+	for _, lang := range languages() {
+		w, ok := RenderVersion(p, WordsVersion2, lang)
+		if !ok {
+			t.Fatalf("%s: not rendered", lang)
+		}
+		ph, seen := phrases[lang], map[string]string{}
+		for _, tool := range browserTools {
+			title := ph.browserTitle(tool)
+			if title == "" {
+				t.Errorf("%s: %s has no title", lang, tool)
+				continue
+			}
+			if other, dup := seen[title]; dup {
+				t.Errorf("%s: %s and %s are both titled %q", lang, other, tool, title)
+			}
+			seen[title] = tool
+			found := false
+			for _, l := range w.Lines {
+				if l.Op != tool {
+					continue
+				}
+				found = true
+				if !strings.Contains(l.Text, isolated(lang, title)) || strings.Contains(l.Text, "Planted title") {
+					t.Errorf("%s: %s reads %q, want its title %q", lang, tool, l.Text, title)
+				}
+			}
+			if !found {
+				t.Errorf("%s: no line for %s", lang, tool)
+			}
+		}
+	}
+}
+
+// TestRightToLeftComesFromTheLanguagesOwnWords: a language's direction is its phrase set's, by Unicode bidi class:
+// the four right-to-left sets read right to left, every other set left to right, and a language with no set is
+// left to right (its words are English's).
+func TestRightToLeftComesFromTheLanguagesOwnWords(t *testing.T) {
+	want := map[string]bool{"ar": true, "he": true, "ur": true, "dv": true}
+	for _, lang := range languages() {
+		if rightToLeft(lang) != want[lang] {
+			t.Errorf("%s: right to left %v, want %v", lang, rightToLeft(lang), want[lang])
+		}
+	}
+	if rightToLeft("xx") {
+		t.Error("a language with no phrase set is left to right")
 	}
 }
