@@ -247,6 +247,10 @@ type Words struct {
 	// ("3. Nov."): DayMonth and DateTime write dates with them.
 	Months [12]string
 	DayDot bool
+	// YearFirst is how a date with its year is written where the language
+	// writes the year first ("{y}年{m}{d}日"); its zero value writes day,
+	// month, year (DateTime).
+	YearFirst DatePattern
 
 	// "Did this happen?": the three answers and what each means, and what
 	// the owner reads after a No.
@@ -521,6 +525,9 @@ type Membership struct {
 
 // DayMonth is a day of another date with its time: "3 Nov 09:14".
 func (w *Words) DayMonth(day int, month time.Month, clock string) string {
+	if d := w.YearFirst.date(time.Date(2000, month, day, 0, 0, 0, 0, time.UTC), w.Months, false); d != "" {
+		return d + " " + clock
+	}
 	d := strconv.Itoa(day)
 	if w.DayDot {
 		d += "."
@@ -528,9 +535,30 @@ func (w *Words) DayMonth(day int, month time.Month, clock string) string {
 	return d + " " + w.Months[month-1] + " " + clock
 }
 
-// DateTime is t in UTC with its year: "2 Jan 2006 15:04 UTC".
+// DatePattern is a date's order where the language writes the year first:
+// with its year and without, {y}, {m} (a Months word) and {d} in them. The
+// zero value is day, month, year.
+type DatePattern struct{ withYear, noYear string }
+
+// date is t's date in p's order, "" for the zero pattern.
+func (p DatePattern) date(t time.Time, months [12]string, year bool) string {
+	pat := p.noYear
+	if year {
+		pat = p.withYear
+	}
+	if pat == "" {
+		return ""
+	}
+	return strings.NewReplacer("{y}", strconv.Itoa(t.Year()), "{m}", months[t.Month()-1], "{d}", strconv.Itoa(t.Day())).Replace(pat)
+}
+
+// DateTime is t in UTC with its year: "2 Jan 2006 15:04 UTC", or the
+// language's own order where it writes the year first ("2006年1月2日 15:04 UTC").
 func (w *Words) DateTime(t time.Time) string {
 	t = t.UTC()
+	if d := w.YearFirst.date(t, w.Months, true); d != "" {
+		return d + " " + t.Format("15:04") + " UTC"
+	}
 	d := strconv.Itoa(t.Day())
 	if w.DayDot {
 		d += "."
@@ -545,6 +573,9 @@ func (w *Words) DateTimeIn(t time.Time, loc *time.Location) string {
 		loc = time.UTC
 	}
 	t = t.In(loc)
+	if d := w.YearFirst.date(t, w.Months, true); d != "" {
+		return d + w.Comma() + t.Format("15:04")
+	}
 	d := strconv.Itoa(t.Day())
 	if w.DayDot {
 		d += "."

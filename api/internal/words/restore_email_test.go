@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/kiff/cloud/api/internal/tenant"
 )
@@ -59,5 +60,77 @@ func TestRestoreEmailSaysTheGracePeriodAndNoRoute(t *testing.T) {
 	}
 	if strings.Contains(en.LinkBody, "dashboard") {
 		t.Errorf("LinkBody %q names the dashboard; a key's deletion sends it too", en.LinkBody)
+	}
+}
+
+// Every language KIFF's other account emails are written in has the restore
+// emails too, so a deleted account's owner reads what stopped, the day its
+// data is erased and how to restore it in the language the rest of their
+// mail is in, never English alone. And each keeps the grace period's days in
+// its subject, as the English does.
+func TestEveryAccountEmailLanguageHasTheRestoreEmails(t *testing.T) {
+	days := fmt.Sprintf("%d", tenant.GracePeriodDays)
+	for code := range accountEmailMore {
+		e, ok := RestoreEmails[code]
+		if !ok {
+			t.Errorf("%s: account emails are written in it, the restore emails aren't", code)
+			continue
+		}
+		if !strings.Contains(e.LinkSubject, days) {
+			t.Errorf("%s: LinkSubject doesn't say the %s days: %q", code, days, e.LinkSubject)
+		}
+	}
+}
+
+// A language that writes the year first writes the restore email's date that
+// way: "2027年1月6日", never "6 1月 2027". Plant: a language's pattern
+// removed fails.
+func TestADateWithItsYearIsInTheLanguagesOrder(t *testing.T) {
+	at := time.Date(2027, 1, 6, 10, 0, 0, 0, time.UTC)
+	for l, want := range map[Lang]string{
+		"ja": "2027年1月6日 10:00 UTC", "zh": "2027年1月6日 10:00 UTC", "ko": "2027년 1월 6일 10:00 UTC",
+		"hu": "2027. jan. 6. 10:00 UTC", "lt": "2027 m. saus. 6 d. 10:00 UTC", "lv": "2027. gada 6. janv. 10:00 UTC",
+		"mn": "2027 оны 1-р сарын 6 10:00 UTC", EN: "6 Jan 2027 10:00 UTC", DE: "6. Jan. 2027 10:00 UTC",
+	} {
+		if got := Of(l).DateTime(at); got != want {
+			t.Errorf("%s: %q, want %q", l, got, want)
+		}
+	}
+}
+
+// The account emails' hour in the reader's zone (DateTimeIn) and the phone's
+// day-and-month line (DayMonth) keep the same order: "2027年1月6日、19:00" and
+// "1월 6일 10:00", never the day before the month. Plant: a language's pattern
+// removed fails both.
+func TestADateInTheReadersZoneIsInTheLanguagesOrder(t *testing.T) {
+	at := time.Date(2027, 1, 6, 10, 0, 0, 0, time.UTC)
+	tokyo := time.FixedZone("JST", 9*3600)
+	for l, want := range map[Lang]string{
+		"ja": "2027年1月6日" + Of("ja").Comma() + "19:00", "ko": "2027년 1월 6일" + Of("ko").Comma() + "19:00",
+		"hu": "2027. jan. 6." + Of("hu").Comma() + "19:00", "lv": "2027. gada 6. janv." + Of("lv").Comma() + "19:00",
+	} {
+		if got := Of(l).DateTimeIn(at, tokyo); got != want {
+			t.Errorf("DateTimeIn %s: %q, want %q", l, got, want)
+		}
+	}
+	for l, want := range map[Lang]string{
+		"ja": "1月6日 10:00", "zh": "1月6日 10:00", "ko": "1월 6일 10:00", "lt": "saus. 6 d. 10:00", "mn": "1-р сарын 6 10:00",
+	} {
+		if got := Of(l).DayMonth(6, time.January, "10:00"); got != want {
+			t.Errorf("DayMonth %s: %q, want %q", l, got, want)
+		}
+	}
+}
+
+// The plan-change line's date keeps the language's order too: lv's downgrade
+// reads "2027. gada 6. janv.", as its emails do, never "6. janv. 2027". And a
+// day-first language keeps day first. Plant: monthsDate ignoring YearFirst
+// fails.
+func TestAPlanChangeDateIsInTheLanguagesOrder(t *testing.T) {
+	at := time.Date(2027, 1, 6, 10, 0, 0, 0, time.UTC)
+	for tag, want := range map[string]string{"lv": "2027. gada 6. janv.", "mk": "6 јан 2027", "ja": "2027年1月6日"} {
+		if got := PlanWordsFor(tag).Downgrade("Pro", at); !strings.Contains(got, want) {
+			t.Errorf("%s: %q, want it to say %q", tag, got, want)
+		}
 	}
 }
