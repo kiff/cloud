@@ -71,11 +71,7 @@ func monthsDate(l Lang) func(time.Time) string {
 		if d := w.YearFirst.date(t, w.Months, true); d != "" {
 			return d
 		}
-		d := strconv.Itoa(t.Day())
-		if w.DayDot {
-			d += "."
-		}
-		return d + " " + w.Months[t.Month()-1] + " " + strconv.Itoa(t.Year())
+		return w.Day(t.Day()) + " " + w.Months[t.Month()-1] + " " + strconv.Itoa(t.Year())
 	}
 }
 

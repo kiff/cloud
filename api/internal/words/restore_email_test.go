@@ -134,3 +134,56 @@ func TestAPlanChangeDateIsInTheLanguagesOrder(t *testing.T) {
 		}
 	}
 }
+
+// The first of a month and the words before a date read as each language
+// writes them: French "1er", Italian "1°", German "bis zum", and Italian and
+// Catalan say "the day" before a date, so no article needs eliding before
+// 1, 8 or 11 ("al 8", "el 11"). Plant: fr's FirstDay removed fails.
+func TestTheFirstOfAMonthAndWhatComesBeforeADate(t *testing.T) {
+	at := time.Date(2027, 1, 1, 10, 0, 0, 0, time.UTC)
+	for l, want := range map[Lang]string{"fr": "jusqu’au 1er janv. 2027", "it": "fino al giorno 1° gen 2027", "de": "bis zum 1. Jan. 2027", "ca": "fins al dia 1 gen 2027"} {
+		if got := RestoreEmailFor(l).RestoreLinkBody(Of(l).DateTime(at)); !strings.Contains(got, want) {
+			t.Errorf("%s: %q, want it to say %q", l, got, want)
+		}
+	}
+	for tag, want := range map[string]string{"fr": "le 1er janv. 2027", "it": "il 1° gen 2027", "ca": "el dia 1 gen 2027"} {
+		if got := PlanWordsFor(tag).Downgrade("Pro", at); !strings.Contains(got, want) {
+			t.Errorf("plan %s: %q, want it to say %q", tag, got, want)
+		}
+	}
+	if got := Of("fr").DateTime(at.AddDate(0, 0, 1)); got != "2 janv. 2027 10:00 UTC" {
+		t.Errorf("fr's second of the month: %q", got)
+	}
+}
+
+// Which languages write a date's year first is CLDR's, not a hand list: every
+// language KIFF writes dates in has its row in cldr_year_first.go (generated
+// by scripts/cldr_year_first.mjs from ICU), and writes the year first exactly
+// where that row says so. A language added later without its row, or without
+// its pattern where CLDR puts the year first, fails. Plant: ne's pattern
+// removed fails.
+func TestYearFirstIsCLDRs(t *testing.T) {
+	at := time.Date(2027, 1, 2, 10, 0, 0, 0, time.UTC)
+	langs := map[string]bool{}
+	for l := range catalogs {
+		langs[string(l)] = true
+	}
+	for l := range accountEmailMore {
+		langs[l] = true
+	}
+	for l := range langs {
+		first, ok := cldrYearFirst[l]
+		if !ok {
+			t.Errorf("%s: no row in cldr_year_first.go; run scripts/cldr_year_first.mjs with it", l)
+			continue
+		}
+		w := Of(Lang(l))
+		if l != string(EN) && w == catalogs[EN] {
+			continue // no words of its own yet (dz): its emails are English
+		}
+		got := w.DateTime(at)
+		if (w.YearFirst.withYear != "") != first || strings.HasPrefix(got, "2027") != first {
+			t.Errorf("%s: %q; CLDR writes the year first: %v", l, got, first)
+		}
+	}
+}
