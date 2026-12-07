@@ -39,7 +39,7 @@ var planLangsMore = map[string]planLang{
 	"ca": {sep: ".", minGroup: 4, line: "{n} crèdits al mes",
 		noRoll:  "Els crèdits mensuals no utilitzats caduquen a final de mes. Els paquets no caduquen mai.",
 		upgrade: "Els teus nous crèdits mensuals comencen ara.",
-		down:    "Passaràs a {name} a la propera renovació, el {date}. Fins llavors conserves els crèdits actuals.",
+		down:    "Passaràs a {name} a la propera renovació, el dia {date}. Fins llavors conserves els crèdits actuals.",
 		google:  "El teu pla el factura Google Play. Canvia'l a l'app tafs d'Android.",
 		apple:   "El teu pla el factura l'App Store. Canvia'l a l'app tafs del teu iPhone o iPad.",
 		date:    monthsDate("ca")},

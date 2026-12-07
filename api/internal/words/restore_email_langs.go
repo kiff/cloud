@@ -52,7 +52,7 @@ var restoreEmailLangs = map[string]RestoreEmail{
 	},
 	"ca": {
 		LinkSubject:     "El teu compte de KIFF s’ha eliminat. El pots restaurar durant 30 dies",
-		LinkBody:        "El teu compte de KIFF s’ha eliminat. Els seus tafs s’han aturat, les seves connexions han tancat la sessió i les seves claus ja no funcionen. En guardem les dades fins al {until} i després les esborrem.",
+		LinkBody:        "El teu compte de KIFF s’ha eliminat. Els seus tafs s’han aturat, les seves connexions han tancat la sessió i les seves claus ja no funcionen. En guardem les dades fins al dia {until} i després les esborrem.",
 		LinkOnce:        "Per restaurar-lo abans, fes servir el botó de sota. Funciona una sola vegada, i només fins aleshores. Els tafs tornen, i cada connexió ha d’iniciar la sessió de nou.",
 		LinkButton:      "Restaura el meu compte",
 		LinkNotYou:      "Si no l’has eliminat tu, restaura’l, inicia la sessió i comprova qui el pot gestionar.",
@@ -72,7 +72,7 @@ var restoreEmailLangs = map[string]RestoreEmail{
 	},
 	"de": {
 		LinkSubject:     "Ihr KIFF-Konto ist gelöscht. Sie können es 30 Tage lang wiederherstellen",
-		LinkBody:        "Ihr KIFF-Konto wurde gelöscht. Seine tafs sind gestoppt, seine Verbindungen abgemeldet und seine Schlüssel funktionieren nicht mehr. Wir bewahren seine Daten bis {until} auf und löschen sie dann.",
+		LinkBody:        "Ihr KIFF-Konto wurde gelöscht. Seine tafs sind gestoppt, seine Verbindungen abgemeldet und seine Schlüssel funktionieren nicht mehr. Wir bewahren seine Daten bis zum {until} auf und löschen sie dann.",
 		LinkOnce:        "Um es vorher wiederherzustellen, nutzen Sie die Schaltfläche unten. Sie funktioniert einmal und nur bis dahin. Seine tafs kommen zurück, und jede Verbindung muss neu angemeldet werden.",
 		LinkButton:      "Mein Konto wiederherstellen",
 		LinkNotYou:      "Wenn Sie es nicht gelöscht haben, stellen Sie es wieder her, melden Sie sich dann an und prüfen Sie, wer es verwalten kann.",
@@ -202,7 +202,7 @@ var restoreEmailLangs = map[string]RestoreEmail{
 	},
 	"it": {
 		LinkSubject:     "Il tuo account KIFF è stato eliminato. Puoi ripristinarlo per 30 giorni",
-		LinkBody:        "Il tuo account KIFF è stato eliminato. I suoi tafs si sono fermati, i suoi collegamenti sono stati disconnessi e le sue chiavi non funzionano più. Conserviamo i suoi dati fino al {until}, poi li cancelliamo.",
+		LinkBody:        "Il tuo account KIFF è stato eliminato. I suoi tafs si sono fermati, i suoi collegamenti sono stati disconnessi e le sue chiavi non funzionano più. Conserviamo i suoi dati fino al giorno {until}, poi li cancelliamo.",
 		LinkOnce:        "Per ripristinarlo prima di allora, usa il pulsante qui sotto. Funziona una sola volta, e solo fino a quella data. I suoi tafs tornano, e ogni collegamento richiede un nuovo accesso.",
 		LinkButton:      "Ripristina il mio account",
 		LinkNotYou:      "Se non l’hai eliminato tu, ripristinalo, poi accedi e controlla chi può gestirlo.",

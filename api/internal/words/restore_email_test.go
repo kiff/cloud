@@ -134,3 +134,24 @@ func TestAPlanChangeDateIsInTheLanguagesOrder(t *testing.T) {
 		}
 	}
 }
+
+// The first of a month and the words before a date read as each language
+// writes them: French "1er", Italian "1°", German "bis zum", and Italian and
+// Catalan say "the day" before a date, so no article needs eliding before
+// 1, 8 or 11 ("al 8", "el 11"). Plant: fr's FirstDay removed fails.
+func TestTheFirstOfAMonthAndWhatComesBeforeADate(t *testing.T) {
+	at := time.Date(2027, 1, 1, 10, 0, 0, 0, time.UTC)
+	for l, want := range map[Lang]string{"fr": "jusqu’au 1er janv. 2027", "it": "fino al giorno 1° gen 2027", "de": "bis zum 1. Jan. 2027", "ca": "fins al dia 1 gen 2027"} {
+		if got := RestoreEmailFor(l).RestoreLinkBody(Of(l).DateTime(at)); !strings.Contains(got, want) {
+			t.Errorf("%s: %q, want it to say %q", l, got, want)
+		}
+	}
+	for tag, want := range map[string]string{"fr": "le 1er janv. 2027", "it": "il 1° gen 2027", "ca": "el dia 1 gen 2027"} {
+		if got := PlanWordsFor(tag).Downgrade("Pro", at); !strings.Contains(got, want) {
+			t.Errorf("plan %s: %q, want it to say %q", tag, got, want)
+		}
+	}
+	if got := Of("fr").DateTime(at.AddDate(0, 0, 1)); got != "2 janv. 2027 10:00 UTC" {
+		t.Errorf("fr's second of the month: %q", got)
+	}
+}

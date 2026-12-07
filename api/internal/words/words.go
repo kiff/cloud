@@ -251,6 +251,9 @@ type Words struct {
 	// writes the year first ("{y}年{m}{d}日"); its zero value writes day,
 	// month, year (DateTime).
 	YearFirst DatePattern
+	// FirstDay is how the first of a month is written where the language
+	// gives it an ordinal ("1er" in French); its zero value writes "1".
+	FirstDay DayWord
 
 	// "Did this happen?": the three answers and what each means, and what
 	// the owner reads after a No.
@@ -528,11 +531,24 @@ func (w *Words) DayMonth(day int, month time.Month, clock string) string {
 	if d := w.YearFirst.date(time.Date(2000, month, day, 0, 0, 0, 0, time.UTC), w.Months, false); d != "" {
 		return d + " " + clock
 	}
+	return w.Day(day) + " " + w.Months[month-1] + " " + clock
+}
+
+// DayWord is how a language writes one day of the month, "" for the number.
+type DayWord struct{ word string }
+
+// Day is a day of the month as the language writes it: the number, the
+// first of the month's ordinal where it has one (FirstDay), and the day's
+// dot (DayDot): "3", "1er", "3.".
+func (w *Words) Day(day int) string {
 	d := strconv.Itoa(day)
+	if day == 1 && w.FirstDay.word != "" {
+		d = w.FirstDay.word
+	}
 	if w.DayDot {
 		d += "."
 	}
-	return d + " " + w.Months[month-1] + " " + clock
+	return d
 }
 
 // DatePattern is a date's order where the language writes the year first:
@@ -559,10 +575,7 @@ func (w *Words) DateTime(t time.Time) string {
 	if d := w.YearFirst.date(t, w.Months, true); d != "" {
 		return d + " " + t.Format("15:04") + " UTC"
 	}
-	d := strconv.Itoa(t.Day())
-	if w.DayDot {
-		d += "."
-	}
+	d := w.Day(t.Day())
 	return d + " " + w.Months[t.Month()-1] + " " + strconv.Itoa(t.Year()) + " " + t.Format("15:04") + " UTC"
 }
 
@@ -576,10 +589,7 @@ func (w *Words) DateTimeIn(t time.Time, loc *time.Location) string {
 	if d := w.YearFirst.date(t, w.Months, true); d != "" {
 		return d + w.Comma() + t.Format("15:04")
 	}
-	d := strconv.Itoa(t.Day())
-	if w.DayDot {
-		d += "."
-	}
+	d := w.Day(t.Day())
 	return d + " " + w.Months[t.Month()-1] + " " + strconv.Itoa(t.Year()) + w.Comma() + t.Format("15:04")
 }
 
