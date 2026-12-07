@@ -115,7 +115,7 @@ func (h *DashboardHandler) cardOnlyFor(w http.ResponseWriter, r *http.Request) {
 	if _, err := h.api.IssueMandateBearer(r.Context(), bearer, req); err != nil {
 		var rejected *apiclient.MandateRejectedError
 		if errors.As(err, &rejected) {
-			fail("The Card was not changed: " + refusal(r, rejected))
+			fail(refusedAs(r, "The Card was not changed: ", rejected))
 			return
 		}
 		h.logger.WarnContext(r.Context(), "cards: only-for failed", slog.String("card", id), slog.String("err", err.Error()))

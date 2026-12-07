@@ -36,11 +36,14 @@ func TestAWideningCardFormSendsThePersonToThePhone(t *testing.T) {
 		{"the Cards form", "fr-FR,fr;q=0.9", "/cards", url.Values{"subject": {"refund-agent"}, "domain": {"refunds"}, "actions": {"ISSUE_REFUND"},
 			"quantity_kind": {"count"}, "limit": {"9"}, "window": {"calendar_day"}}},
 		{"a tool's Card form", "en", "/tools/issue_refund/card", url.Values{"agent": {"refund-agent"}, "calls": {"9"}, "window": {"calendar_day"}, "on_exceed": {"refuse"}}},
+		{"a tool's Card form", "ar", "/tools/issue_refund/card", url.Values{"agent": {"refund-agent"}, "calls": {"9"}, "window": {"calendar_day"}, "on_exceed": {"refuse"}}},
 	} {
 		rec := post(tc.path, tc.lang, tc.values)
 		body := html.UnescapeString(rec.Body.String())
-		want := words.CardPhone(words.UpgradeFromHeader(tc.lang))
-		if !strings.Contains(body, want) || strings.Contains(body, "critical_key_required") {
+		// The line stands alone, isolated, with no English sentence glued in
+		// front of it.
+		want := "\u2068" + words.CardPhone(words.UpgradeFromHeader(tc.lang)) + "\u2069"
+		if !strings.Contains(body, want) || strings.Contains(body, "critical_key_required") || strings.Contains(body, ": "+want) {
 			t.Errorf("%s in %s: %d, want the phone line %q and no code; got %s", tc.form, tc.lang, rec.Code, want, body)
 		}
 	}

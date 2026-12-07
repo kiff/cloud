@@ -160,7 +160,7 @@ func (h *DashboardHandler) issueToolCard(w http.ResponseWriter, r *http.Request)
 	if err != nil {
 		var rejected *apiclient.MandateRejectedError
 		if errors.As(err, &rejected) {
-			refuse("The Card was not issued: " + refusal(r, rejected))
+			refuse(refusedAs(r, "The Card was not issued: ", rejected))
 			return
 		}
 		h.logger.WarnContext(r.Context(), "tool card: issue failed", slog.String("mandate", req.ID), slog.String("err", err.Error()))
