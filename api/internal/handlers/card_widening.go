@@ -343,12 +343,23 @@ func (h *MandatesHandler) widensInForceOf(ctx context.Context, tenantID string, 
 
 // criticallySigned reports whether the phone's approval key signed the
 // request, behind its fingerprint or face (or a passkey's assertion, or one
-// signature over two requests): the one signature a widening takes. A tap
-// inside a window, the device key alone and a request no device signed at
-// all (a session or key with no device) are not.
+// signature over two requests): the one signature a widening takes. A
+// phone's session from before approval modes holds no approval key and
+// approves with its device key, as it always has (auth.HeldToApprovalKey),
+// so its device key's signature, outside any window, is its approval. A tap
+// inside a window, the device key of a session that has an approval key, and
+// a request no device signed at all (a session or key with no device) are
+// not.
 func criticallySigned(r *http.Request) bool {
 	with, signed := auth.SignedWithFrom(r.Context())
-	return signed && with.Critical()
+	if !signed {
+		return false
+	}
+	if with.Critical() {
+		return true
+	}
+	id, err := auth.IdentityFrom(r.Context())
+	return err == nil && with.Key == auth.KeyDevice && with.Window == "" && len(id.DeviceKey) > 0 && !id.HeldToApprovalKey()
 }
 
 // windowSigned reports whether the request was signed with the device key

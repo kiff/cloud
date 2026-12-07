@@ -96,7 +96,7 @@ func TestTheControlTransportReachesOnlyTheControlServer(t *testing.T) {
 		"grants": []map[string]any{{"action": "refund_control", "opens": money}, {"action": "refund_beside", "opens": money},
 			{"action": "refund_relay", "opens": money}, {"action": "door_send_ct", "opens": money}},
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
-	if code, out := call(t, http.MethodPost, api+"/v1/me/mandates", owner, card); code != http.StatusCreated && code != http.StatusOK {
+	if code, out := issueCard(t, api, owner, tenantID, card); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card: %d %v", code, out)
 	}
 

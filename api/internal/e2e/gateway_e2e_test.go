@@ -239,7 +239,7 @@ func TestARelayCallAndASealedCallReachTheirTools(t *testing.T) {
 		"grants": []map[string]any{{"action": "quote_direct", "opens": irreversible}, {"action": "send_funds", "opens": irreversible},
 			{"action": "refund_relay", "opens": money}, {"action": "refund_fresh", "opens": money}},
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
-	if code, out := call(t, http.MethodPost, api+"/v1/me/mandates", owner, card); code != http.StatusCreated && code != http.StatusOK {
+	if code, out := issueCard(t, api, owner, tenantID, card); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card: %d %v", code, out)
 	}
 
@@ -416,7 +416,7 @@ func TestAClosedCategoryIsRefusedAsClosedAndNothingIsSent(t *testing.T) {
 	card := map[string]any{"id": "card-k4", "subject": "agt_k4", "domain": "gateway",
 		"grants":     []map[string]any{{"action": "refund_closed"}},
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
-	if code, out := call(t, http.MethodPost, api+"/v1/me/mandates", owner, card); code != http.StatusCreated && code != http.StatusOK {
+	if code, out := issueCard(t, api, owner, tenantID, card); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card: %d %v", code, out)
 	}
 
@@ -564,7 +564,7 @@ func TestTheUniversalClassesCarryOverOnlyUnknownToolsOnCardsSignedBefore(t *test
 		"grants":     []map[string]any{{"action": "quote_direct"}, {"action": "reconcile_relay"}, {"action": "beneficiary_relay"}},
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
 	issue := func() {
-		if code, out := call(t, http.MethodPost, api+"/v1/me/mandates", owner, card); code != http.StatusCreated && code != http.StatusOK {
+		if code, out := issueCard(t, api, owner, tenantID, card); code != http.StatusCreated && code != http.StatusOK {
 			t.Fatalf("issue the Card: %d %v", code, out)
 		}
 	}
@@ -711,7 +711,7 @@ func TestTheBrowserToolsAreClassedByNameSealedAndRelayed(t *testing.T) {
 	}
 	card := map[string]any{"id": "card-b", "subject": "agt_b", "domain": "gateway", "grants": grants,
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
-	if code, out := call(t, http.MethodPost, api+"/v1/me/mandates", owner, card); code != http.StatusCreated && code != http.StatusOK {
+	if code, out := issueCard(t, api, owner, tenantID, card); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card: %d %v", code, out)
 	}
 
@@ -874,7 +874,7 @@ func TestAConnectionsRefusalIsNamedOnlyOnPlanquesTool(t *testing.T) {
 	card := map[string]any{"id": "card-cr", "subject": "agt_cr", "domain": "gateway",
 		"grants":     []map[string]any{{"action": "refuses_direct", "opens": opens}, {"action": "refuses_relay", "opens": opens}, {"action": "refuses_other", "opens": opens}},
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
-	if code, out := call(t, http.MethodPost, api+"/v1/me/mandates", owner, card); code != http.StatusCreated && code != http.StatusOK {
+	if code, out := issueCard(t, api, owner, tenantID, card); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card: %d %v", code, out)
 	}
 

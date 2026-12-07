@@ -90,7 +90,7 @@ func TestTheCallsClassIsReadOnlyFromACallTheGatewaySigned(t *testing.T) {
 		t.Fatalf("connect web_read: %d %v", code, out)
 	}
 	// The gateway Card: opens irreversible, with a count of 2 a day.
-	if code, out := call(t, http.MethodPost, api+"/v1/me/mandates", owner, map[string]any{"id": "card-cls-gw", "subject": "agt_cls", "domain": "gateway",
+	if code, out := issueCard(t, api, owner, tenantID, map[string]any{"id": "card-cls-gw", "subject": "agt_cls", "domain": "gateway",
 		"grants":     []map[string]any{{"action": "web_read", "opens": []map[string]any{{"class": "irreversible"}}}},
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 2, "window": "calendar_day"}}}); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the gateway Card: %d %v", code, out)
@@ -118,7 +118,7 @@ func TestTheCallsClassIsReadOnlyFromACallTheGatewaySigned(t *testing.T) {
 	if code, b := raw(http.MethodPost, api+"/v1/me/domains", bytes.Replace(yml, []byte("domain: gateway"), []byte("domain: "+ownDomain), 1)); code != http.StatusCreated {
 		t.Fatalf("add the account's own domain: %d %s", code, b)
 	}
-	if code, out := call(t, http.MethodPost, api+"/v1/me/mandates", owner, map[string]any{"id": "card-cls-own", "subject": "agt_cls", "domain": ownDomain,
+	if code, out := issueCard(t, api, owner, tenantID, map[string]any{"id": "card-cls-own", "subject": "agt_cls", "domain": ownDomain,
 		"grants":     []map[string]any{{"action": "web_read"}},
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the own-domain Card: %d %v", code, out)
