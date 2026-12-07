@@ -80,3 +80,30 @@ func TestShownNameFor(t *testing.T) {
 		t.Errorf("a kept value that no longer parses is served: %q", got)
 	}
 }
+
+// A shown name is quoted in a taf's AI line, which must fit kiff/agents' 300
+// bytes in every language: so it has at most MaxShownNameBytes (195) bytes
+// as well as 80 characters. 80 two-byte characters fit, 65 three-byte ones
+// do and 66 don't, and a name kept before the cap reads as none, so the line
+// goes on to the company rather than naming no one.
+func TestShownNameFitsATafsLineInBytes(t *testing.T) {
+	emoji := "\U0001F600" // four bytes
+	for in, valid := range map[string]bool{
+		strings.Repeat("ж", 80):            true,  // 160 bytes
+		strings.Repeat("ماريا", 16):        true,  // 80 characters, 160 bytes
+		strings.Repeat("名", 65):            true,  // 195
+		strings.Repeat("名", 66):            false, // 198
+		strings.Repeat("ह", 80):            false, // 240
+		strings.Repeat(emoji, 48) + "abc":  true,  // 195
+		strings.Repeat(emoji, 48) + "abcd": false, // 196
+		strings.Repeat(emoji, 80):          false, // 320
+		strings.Repeat("\U00020000", 49):   false, // CJK Extension B, 196
+	} {
+		if _, ok := tenant.ParseShownName(in); ok != valid {
+			t.Errorf("ParseShownName(%d bytes, %d characters) = %v, want %v", len(in), len([]rune(in)), ok, valid)
+		}
+	}
+	if got := tenant.ShownNameFor(tenant.Tenant{Metadata: map[string]any{tenant.MetadataKeyShownName: strings.Repeat("名", 80)}}); got != "" {
+		t.Errorf("a kept name past the cap reads %q, want none", got)
+	}
+}

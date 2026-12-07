@@ -15,13 +15,22 @@ const MetadataKeyShownName = "shown_name"
 // MaxShownNameLen is the longest shown name, in characters.
 const MaxShownNameLen = 80
 
+// MaxShownNameBytes is the longest shown name in UTF-8 bytes: the most a
+// taf's AI line can quote in every language and still fit the 300 bytes
+// kiff/agents takes (kiff/tafs WRITES_FOR_MAX_BYTES, 195: 300 less its
+// longest line's own words). 80 Latin, Greek, Cyrillic, Arabic or Hebrew
+// characters fit; a name in Chinese, Japanese, Korean, Thai or an Indian
+// script fits 65, and emoji take four bytes each. tafs drops a longer name,
+// so it's refused here, where the owner can see why.
+const MaxShownNameBytes = 195
+
 // ParseShownName trims a shown name and accepts it if it has 1 to 80
-// characters and nothing a reader can't see. It's quoted at the top of
+// characters, at most MaxShownNameBytes bytes, and nothing a reader can't see. It's quoted at the top of
 // messages to people outside the account, so a hidden character is
 // refused, not cleaned: what the owner typed is what is sent.
 func ParseShownName(value string) (string, bool) {
 	value = strings.TrimSpace(value)
-	if value == "" || !utf8.ValidString(value) || utf8.RuneCountInString(value) > MaxShownNameLen {
+	if value == "" || !utf8.ValidString(value) || utf8.RuneCountInString(value) > MaxShownNameLen || len(value) > MaxShownNameBytes {
 		return "", false
 	}
 	seen := false
