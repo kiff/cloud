@@ -53,7 +53,7 @@ templ DashboardSettings(v DashboardView) {
 						}
 					case "data":
 						@settingsExportCard()
-						if v.Me != nil {
+						if v.Me != nil && v.Me.Can("account.delete") {
 							@settingsDangerCard(v)
 						}
 					case "notifications":
@@ -392,12 +392,15 @@ templ settingsPacksCard(v DashboardView) {
 	}
 }
 
+// settingsDangerCard deletes the account, shown only to whoever may (account.delete).
+// It says what stops at once and what a restore brings back, in /privacy's words.
 templ settingsDangerCard(v DashboardView) {
 	<article class="dash-card dash-danger-card">
 		<div class="dash-card-heading">
 			<div>
 				<h2>Danger zone</h2>
-				<p class="dash-note">Delete account after a 30-day grace window.</p>
+				<p class="dash-note">Deleting the account stops it at once: its tafs stop, its connections are signed out and its keys stop working. We keep its data for 30 days, in case you want it back, then erase it.</p>
+				<p class="dash-note">To get it back within the 30 days, email <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a> from the account's address. Its tafs come back, and each connection needs a new sign-in.</p>
 			</div>
 		</div>
 		<form method="post" action="/dashboard/account/delete" class="dash-delete-form">
