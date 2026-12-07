@@ -159,14 +159,14 @@ func TafsPrivacyKM() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<li><strong>ការងាររបស់ taf របស់អ្នក៖</strong> ការដំណើរការ ការជជែក របាយការណ៍ កំណត់ត្រាអង្គចងចាំរបស់ taf នីមួយៗ និងឯកសារដែលពួកវាបញ្ជូន ដែលរក្សាទុកក្នុងនាមអ្នកដំណើរការទិន្នន័យ។ អ្នករាល់គ្នាលើគណនីរបស់អ្នកអាចមើលឯកសារដែល taf របស់អ្នកបញ្ជូន។</li><li><strong>ទ្វារ៖</strong> នៅពេលអ្នកបើកទ្វារដើម្បីឱ្យមនុស្សអាចសរសេរទៅ taf តាមអ៊ីមែល Slack ឬ Telegram សេវា tafs រក្សាទុកអ្នកផ្ញើម្នាក់ៗដែលអ្នកផ្គូផ្គង តាមអាសយដ្ឋានអ៊ីមែល លេខសម្គាល់សមាជិក Slack ឬលេខសម្គាល់អ្នកប្រើ Telegram របស់គេ (លេខទូរសព្ទសម្រាប់ទ្វារ WhatsApp) ជាមួយឈ្មោះដែលអ្នកដាក់ឱ្យ រហូតដល់អ្នកលុបទ្វារ ឬ taf ចេញ។ សារពីអ្នកដែលអ្នកមិនបានផ្គូផ្គង រង់ចាំអ្នកជាការគោះ ជាមួយអ្នកសរសេរ និងខ្លឹមសារ រហូតដល់ 30 ថ្ងៃបន្ទាប់ពីការគោះចុងក្រោយ។ សាររបស់អ្នកផ្ញើដែលបានផ្គូផ្គង ចូលទៅក្នុងការជជែករបស់ taf ហើយត្រូវរក្សាទុកដូចផ្នែកផ្សេងទៀតនៃការជជែក។ Slack និង Telegram ដឹកជញ្ជូនសារតាមលក្ខខណ្ឌផ្ទាល់ខ្លួនរបស់ពួកគេ។ ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<li><strong>ការងាររបស់ taf របស់អ្នក៖</strong> ការដំណើរការ ការជជែក របាយការណ៍ កំណត់ត្រាអង្គចងចាំរបស់ taf នីមួយៗ និងឯកសារដែលពួកវាបញ្ជូន ដែលរក្សាទុកក្នុងនាមអ្នកដំណើរការទិន្នន័យ។ អ្នករាល់គ្នាលើគណនីរបស់អ្នកអាចមើលឯកសារដែល taf របស់អ្នកបញ្ជូន។</li><li id=\"items\"><strong>ធាតុរបស់ taf របស់អ្នក៖</strong> អ្វីដែល taf បង្កើត និងរក្សាឱ្យទាន់សម័យសម្រាប់អ្នក ដូចជាការទិញ ករណី លទ្ធផល ឬឯកសារ ដែលរក្សាទុកក្នុងនាមអ្នកដំណើរការទិន្នន័យ។ អ្នកដែលគ្រប់គ្រង taf មើលឃើញធាតុទាំងអស់របស់វា។ អ្នកផ្សេងទៀតដែលអាចមើលទំព័ររបស់ taf មើលឃើញធាតុមួយ លុះត្រាតែរាល់ពេលដែលធាតុនោះត្រូវបានសរសេរ taf មិនបានអានអ្វីក្រៅពីទិន្នន័យនៃគណនីរបស់អ្នកផ្ទាល់ ហើយធាតុនោះមិនដកស្រង់សម្ដីអ្នកផ្សេងណាម្នាក់។</li><li><strong>ទ្វារ៖</strong> នៅពេលអ្នកបើកទ្វារដើម្បីឱ្យមនុស្សអាចសរសេរទៅ taf តាមអ៊ីមែល Slack ឬ Telegram សេវា tafs រក្សាទុកអ្នកផ្ញើម្នាក់ៗដែលអ្នកផ្គូផ្គង តាមអាសយដ្ឋានអ៊ីមែល លេខសម្គាល់សមាជិក Slack ឬលេខសម្គាល់អ្នកប្រើ Telegram របស់គេ (លេខទូរសព្ទសម្រាប់ទ្វារ WhatsApp) ជាមួយឈ្មោះដែលអ្នកដាក់ឱ្យ រហូតដល់អ្នកលុបទ្វារ ឬ taf ចេញ។ សារពីអ្នកដែលអ្នកមិនបានផ្គូផ្គង រង់ចាំអ្នកជាការគោះ ជាមួយអ្នកសរសេរ និងខ្លឹមសារ រហូតដល់ 30 ថ្ងៃបន្ទាប់ពីការគោះចុងក្រោយ។ សាររបស់អ្នកផ្ញើដែលបានផ្គូផ្គង ចូលទៅក្នុងការជជែករបស់ taf ហើយត្រូវរក្សាទុកដូចផ្នែកផ្សេងទៀតនៃការជជែក។ Slack និង Telegram ដឹកជញ្ជូនសារតាមលក្ខខណ្ឌផ្ទាល់ខ្លួនរបស់ពួកគេ។ ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var10 string
 			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(doorMailWords("km"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/km_tafs_privacy.templ`, Line: 53, Col: 1577}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/km_tafs_privacy.templ`, Line: 54, Col: 1577}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 			if templ_7745c5c3_Err != nil {
@@ -192,7 +192,7 @@ func TafsPrivacyKM() templ.Component {
 				var templ_7745c5c3_Var11 string
 				templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("km").Sharing)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/km_tafs_privacy.templ`, Line: 76, Col: 34}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/km_tafs_privacy.templ`, Line: 77, Col: 34}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 				if templ_7745c5c3_Err != nil {
@@ -203,14 +203,14 @@ func TafsPrivacyKM() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<p>ខ្លះស្ថិតនៅក្រៅតំបន់សេដ្ឋកិច្ចអឺរ៉ុប ភាគច្រើននៅសហរដ្ឋអាមេរិក។ <a href=\"/km/privacy#transfers\">គោលការណ៍ឯកជនភាពរបស់ KIFF</a> ប្រាប់ពីរបៀបដែលការផ្ទេរទាំងនោះត្រូវបានការពារ។</p><p><strong>ប្រទេសរបស់អ្នក។</strong> ច្បាប់របស់ប្រទេសមួយចំនួនសុំច្រើនជាងអ្វីដែលគោលការណ៍នេះចែង។ អ្វីដែលពួកគេបន្ថែម ជាភាសាអង់គ្លេស និងជាភាសារបស់ប្រទេស មាននៅ <a href=\"/privacy/countries\">ប្រទេសរបស់អ្នក</a> (ជាភាសាអង់គ្លេស)។</p></section><section id=\"retention\"><h2>8. យើងរក្សាវាបានយូរប៉ុណ្ណា</h2><ul><li>អ្វីដែលឧបករណ៍របស់អ្នកបញ្ជូនត្រឡប់ទៅ taf៖ តែរហូតដល់ការដំណើរការបញ្ចប់។ នៅក្នុងការជជែក អ្វីដែលវាបានអានតែប៉ុណ្ណោះត្រូវបានរក្សាទុកដោយអ៊ិនគ្រីបសម្រាប់សារបន្ទាប់របស់វា ប្រើរហូតដល់ការជជែកអសកម្មមួយម៉ោង និងយ៉ាងយូរបួនម៉ោងបន្ទាប់ពីការអាន បន្ទាប់មកលុបដោយស្វ័យប្រវត្តិ ក្នុងរយៈពេលពីរបីថ្ងៃ។</li><li>ការដំណើរការ និងការជជែករបស់ taf ជាមួយសេចក្តីសង្ខេបនៃការជជែក៖ 30 ថ្ងៃ។ កំណត់ត្រាអង្គចងចាំរបស់វា៖ រហូតដល់ taf ត្រូវបានលុបចេញ។ អ្នកអាចលុបការជជែករបស់អ្នកផ្ទាល់ ជាមួយ Coach មុនពេលនោះបាន៖ សាររបស់វា និងឯកសារដែលអ្នកបានបន្ថែមត្រូវបានលុបភ្លាមៗ ខណៈកំណត់ត្រាថាការដំណើរការនីមួយៗបានកើតឡើង ពេលណា និងតម្លៃប៉ុន្មាន នៅតែមានរយៈពេល 30 ថ្ងៃនោះ។</li><li>កំណត់ត្រាខ្លីរបស់ Coach សម្រាប់ចម្លើយបន្ទាប់របស់វា ដូចជាហេតុអ្វីបានជាការតភ្ជាប់មិនអាចធ្វើបាននៅក្នុងការជជែក ឬថា Card ត្រូវបានអនុម័ត៖ រហូតដល់ចម្លើយនោះយកវា យ៉ាងយូរ 7 ថ្ងៃ បន្ទាប់មកជាផ្នែកនៃការជជែកនោះ ដរាបណាការជជែកត្រូវបានរក្សា។ ច្បាប់ចម្លងត្រូវបានរក្សា 24 ម៉ោង ដើម្បីឱ្យសារដែលផ្ញើឡើងវិញទទួលបានកំណត់ត្រាដូចគ្នា។ កំណត់ត្រារបស់ការជជែកត្រូវបានប្រើតែនៅក្នុងការជជែកនោះ។</li><li>ឯកសារដែលអ្នកភ្ជាប់ក្នុងការជជែក៖ ជាមួយសារដែលវាត្រូវបានភ្ជាប់ 30 ថ្ងៃ ឬលឿនជាងនេះប្រសិនបើការជជែកត្រូវបានលុប ហើយក្នុងករណីណាក៏ដោយក្នុងរយៈពេល 38 ថ្ងៃ។ ឯកសារដែលគ្មានសារណាប្រើត្រូវបានលុបប្រហែលមួយម៉ោងបន្ទាប់ពីអ្នកផ្ទុកឡើង។ ការលុបគណនីរបស់អ្នកលុបវា។</li><li>ឯកសារដែល taf របស់អ្នកបញ្ជូន៖ 30 ថ្ងៃចាប់ពីពេលដែលការដំណើរការបង្កើតវា បន្ទាប់មកលុបដោយស្វ័យប្រវត្តិក្នុងរយៈពេលមួយថ្ងៃ។ អ្នករាល់គ្នាលើគណនីរបស់អ្នកអាចលុបមួយលឿនជាងនេះដោយ លុបឥឡូវនេះ៖ ឯកសារខ្លួនវាបាត់ភ្លាមៗ ដោយគ្មានការរក្សាច្បាប់ចម្លង ឈ្មោះ ទំហំ និង taf និងការដំណើរការដែលបង្កើតវាអាចនៅក្នុងច្បាប់ចម្លងអ៊ិនគ្រីបនៅពេលជាក់លាក់នៃកន្លែងផ្ទុករបស់ tafs រហូតដល់ 35 ថ្ងៃ ប្រើតែដើម្បីស្តារវាបន្ទាប់ពីការបរាជ័យ។ ការលុប taf ឬការលុបគណនីរបស់អ្នកលុបឯកសាររបស់វា។ ការចែករំលែកឯកសារផ្ញើឯកសារខ្លួនវា ហើយច្បាប់ចម្លងដែលអ្នកចែករំលែកនៅជាមួយកម្មវិធីដែលអ្នកបានចែករំលែកទៅ។ ដើម្បីទាញយកឯកសារ យើងបង្កើតតំណសម្រាប់សមាជិកដែលបានចូលនៃគណនីរបស់អ្នក ដែលឈប់ដំណើរការបន្ទាប់ពីមួយនាទី យើងមិនបង្កើតតំណផ្សេងទៀតទៅវាទេ។</li><li>អ្វីដែលឧបករណ៍មួយបានបញ្ជូនត្រឡប់ ក្នុងកំណត់ត្រារបស់ planque នៃការហៅនីមួយៗ៖ 24 ម៉ោង។ បន្ទាប់ពីនោះ កំណត់ត្រារក្សាតែថាតើការហៅត្រូវបានផ្ញើឬទេ ដូច្នេះវាមិនដែលត្រូវបានផ្ញើពីរដងទេ។</li><li>សម្រាប់ការតភ្ជាប់ដែលបានគ្រប់គ្រង Composio ដែលធ្វើការហៅ ក៏អាចរក្សាទុកការបញ្ចូលរបស់វា និងចម្លើយរបស់សេវាកម្មនៅក្នុងកំណត់ហេតុរបស់ខ្លួនរហូតដល់មួយឆ្នាំ នៅសហរដ្ឋអាមេរិក។</li><li>token ឬសោនៃការតភ្ជាប់ក្នុង planque ឬការចូលនៃការតភ្ជាប់ដែលគ្រប់គ្រងនៅ Composio៖ រហូតដល់អ្នកផ្តាច់វា។ ប្រសិនបើការតភ្ជាប់ផ្សេងទៀតរបស់អ្នកអាចប្រើគណនីដូចគ្នានៅអ្នកលក់នោះ វាត្រូវបានរក្សា មិនប្រើ រហូតដល់ការតភ្ជាប់នោះត្រូវបានផ្តាច់ដែរ បន្ទាប់មកដកហូត។ ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<p>ខ្លះស្ថិតនៅក្រៅតំបន់សេដ្ឋកិច្ចអឺរ៉ុប ភាគច្រើននៅសហរដ្ឋអាមេរិក។ <a href=\"/km/privacy#transfers\">គោលការណ៍ឯកជនភាពរបស់ KIFF</a> ប្រាប់ពីរបៀបដែលការផ្ទេរទាំងនោះត្រូវបានការពារ។</p><p><strong>ប្រទេសរបស់អ្នក។</strong> ច្បាប់របស់ប្រទេសមួយចំនួនសុំច្រើនជាងអ្វីដែលគោលការណ៍នេះចែង។ អ្វីដែលពួកគេបន្ថែម ជាភាសាអង់គ្លេស និងជាភាសារបស់ប្រទេស មាននៅ <a href=\"/privacy/countries\">ប្រទេសរបស់អ្នក</a> (ជាភាសាអង់គ្លេស)។</p></section><section id=\"retention\"><h2>8. យើងរក្សាវាបានយូរប៉ុណ្ណា</h2><ul><li>អ្វីដែលឧបករណ៍របស់អ្នកបញ្ជូនត្រឡប់ទៅ taf៖ តែរហូតដល់ការដំណើរការបញ្ចប់។ នៅក្នុងការជជែក អ្វីដែលវាបានអានតែប៉ុណ្ណោះត្រូវបានរក្សាទុកដោយអ៊ិនគ្រីបសម្រាប់សារបន្ទាប់របស់វា ប្រើរហូតដល់ការជជែកអសកម្មមួយម៉ោង និងយ៉ាងយូរបួនម៉ោងបន្ទាប់ពីការអាន បន្ទាប់មកលុបដោយស្វ័យប្រវត្តិ ក្នុងរយៈពេលពីរបីថ្ងៃ។</li><li>ការដំណើរការ និងការជជែករបស់ taf ជាមួយសេចក្តីសង្ខេបនៃការជជែក៖ 30 ថ្ងៃ។ កំណត់ត្រាអង្គចងចាំរបស់វា៖ រហូតដល់ taf ត្រូវបានលុបចេញ។ អ្នកអាចលុបការជជែករបស់អ្នកផ្ទាល់ ជាមួយ Coach មុនពេលនោះបាន៖ សាររបស់វា និងឯកសារដែលអ្នកបានបន្ថែមត្រូវបានលុបភ្លាមៗ ខណៈកំណត់ត្រាថាការដំណើរការនីមួយៗបានកើតឡើង ពេលណា និងតម្លៃប៉ុន្មាន នៅតែមានរយៈពេល 30 ថ្ងៃនោះ។</li><li>កំណត់ត្រាខ្លីរបស់ Coach សម្រាប់ចម្លើយបន្ទាប់របស់វា ដូចជាហេតុអ្វីបានជាការតភ្ជាប់មិនអាចធ្វើបាននៅក្នុងការជជែក ឬថា Card ត្រូវបានអនុម័ត៖ រហូតដល់ចម្លើយនោះយកវា យ៉ាងយូរ 7 ថ្ងៃ បន្ទាប់មកជាផ្នែកនៃការជជែកនោះ ដរាបណាការជជែកត្រូវបានរក្សា។ ច្បាប់ចម្លងត្រូវបានរក្សា 24 ម៉ោង ដើម្បីឱ្យសារដែលផ្ញើឡើងវិញទទួលបានកំណត់ត្រាដូចគ្នា។ កំណត់ត្រារបស់ការជជែកត្រូវបានប្រើតែនៅក្នុងការជជែកនោះ។</li><li>ឯកសារដែលអ្នកភ្ជាប់ក្នុងការជជែក៖ ជាមួយសារដែលវាត្រូវបានភ្ជាប់ 30 ថ្ងៃ ឬលឿនជាងនេះប្រសិនបើការជជែកត្រូវបានលុប ហើយក្នុងករណីណាក៏ដោយក្នុងរយៈពេល 38 ថ្ងៃ។ ឯកសារដែលគ្មានសារណាប្រើត្រូវបានលុបប្រហែលមួយម៉ោងបន្ទាប់ពីអ្នកផ្ទុកឡើង។ ការលុបគណនីរបស់អ្នកលុបវា។</li><li>ឯកសារដែល taf របស់អ្នកបញ្ជូន៖ 30 ថ្ងៃចាប់ពីពេលដែលការដំណើរការបង្កើតវា បន្ទាប់មកលុបដោយស្វ័យប្រវត្តិក្នុងរយៈពេលមួយថ្ងៃ។ អ្នករាល់គ្នាលើគណនីរបស់អ្នកអាចលុបមួយលឿនជាងនេះដោយ លុបឥឡូវនេះ៖ ឯកសារខ្លួនវាបាត់ភ្លាមៗ ដោយគ្មានការរក្សាច្បាប់ចម្លង ឈ្មោះ ទំហំ និង taf និងការដំណើរការដែលបង្កើតវាអាចនៅក្នុងច្បាប់ចម្លងអ៊ិនគ្រីបនៅពេលជាក់លាក់នៃកន្លែងផ្ទុករបស់ tafs រហូតដល់ 35 ថ្ងៃ ប្រើតែដើម្បីស្តារវាបន្ទាប់ពីការបរាជ័យ។ ការលុប taf ឬការលុបគណនីរបស់អ្នកលុបឯកសាររបស់វា។ ការចែករំលែកឯកសារផ្ញើឯកសារខ្លួនវា ហើយច្បាប់ចម្លងដែលអ្នកចែករំលែកនៅជាមួយកម្មវិធីដែលអ្នកបានចែករំលែកទៅ។ ដើម្បីទាញយកឯកសារ យើងបង្កើតតំណសម្រាប់សមាជិកដែលបានចូលនៃគណនីរបស់អ្នក ដែលឈប់ដំណើរការបន្ទាប់ពីមួយនាទី យើងមិនបង្កើតតំណផ្សេងទៀតទៅវាទេ។</li><li id=\"items-kept\">ធាតុរបស់ taf៖ 30 ថ្ងៃបន្ទាប់ពីការផ្លាស់ប្ដូរចុងក្រោយរបស់វា ធាតុនីមួយៗជាមួយកំណែចុងក្រោយ 10 របស់វា បន្ទាប់មកលុបដោយស្វ័យប្រវត្តិក្នុងរយៈពេលពីរបីថ្ងៃ។ ការលុប taf ឬការលុបគណនីរបស់អ្នកលុបវាមុននោះ។ ធាតុដែលបានលុបអាចនៅក្នុងច្បាប់ចម្លងអ៊ិនគ្រីបនៅពេលជាក់លាក់នៃកន្លែងផ្ទុករបស់ tafs រហូតដល់ 35 ថ្ងៃ ប្រើតែដើម្បីស្តារវាបន្ទាប់ពីការបរាជ័យ។ ច្បាប់ចម្លងទិន្នន័យរបស់អ្នកដែលអ្នកស្នើសុំ រួមបញ្ចូលធាតុដែលអ្នកអាចមើលឃើញ។</li><li>អ្វីដែលឧបករណ៍មួយបានបញ្ជូនត្រឡប់ ក្នុងកំណត់ត្រារបស់ planque នៃការហៅនីមួយៗ៖ 24 ម៉ោង។ បន្ទាប់ពីនោះ កំណត់ត្រារក្សាតែថាតើការហៅត្រូវបានផ្ញើឬទេ ដូច្នេះវាមិនដែលត្រូវបានផ្ញើពីរដងទេ។</li><li>សម្រាប់ការតភ្ជាប់ដែលបានគ្រប់គ្រង Composio ដែលធ្វើការហៅ ក៏អាចរក្សាទុកការបញ្ចូលរបស់វា និងចម្លើយរបស់សេវាកម្មនៅក្នុងកំណត់ហេតុរបស់ខ្លួនរហូតដល់មួយឆ្នាំ នៅសហរដ្ឋអាមេរិក។</li><li>token ឬសោនៃការតភ្ជាប់ក្នុង planque ឬការចូលនៃការតភ្ជាប់ដែលគ្រប់គ្រងនៅ Composio៖ រហូតដល់អ្នកផ្តាច់វា។ ប្រសិនបើការតភ្ជាប់ផ្សេងទៀតរបស់អ្នកអាចប្រើគណនីដូចគ្នានៅអ្នកលក់នោះ វាត្រូវបានរក្សា មិនប្រើ រហូតដល់ការតភ្ជាប់នោះត្រូវបានផ្តាច់ដែរ បន្ទាប់មកដកហូត។ ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var12 string
 			templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("km"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/km_tafs_privacy.templ`, Line: 91, Col: 699}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/km_tafs_privacy.templ`, Line: 93, Col: 699}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
 			if templ_7745c5c3_Err != nil {
@@ -311,7 +311,7 @@ func tafsPrivacyGoogleKM() templ.Component {
 				var templ_7745c5c3_Var14 string
 				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/km_tafs_privacy.templ`, Line: 147, Col: 228}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/km_tafs_privacy.templ`, Line: 149, Col: 228}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 				if templ_7745c5c3_Err != nil {
@@ -330,7 +330,7 @@ func tafsPrivacyGoogleKM() templ.Component {
 				var templ_7745c5c3_Var15 string
 				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/km_tafs_privacy.templ`, Line: 150, Col: 214}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/km_tafs_privacy.templ`, Line: 152, Col: 214}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 				if templ_7745c5c3_Err != nil {
@@ -349,7 +349,7 @@ func tafsPrivacyGoogleKM() templ.Component {
 				var templ_7745c5c3_Var16 string
 				templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/km_tafs_privacy.templ`, Line: 154, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/km_tafs_privacy.templ`, Line: 156, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 				if templ_7745c5c3_Err != nil {
@@ -358,7 +358,7 @@ func tafsPrivacyGoogleKM() templ.Component {
 				var templ_7745c5c3_Var17 string
 				templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("km"))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/km_tafs_privacy.templ`, Line: 154, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/km_tafs_privacy.templ`, Line: 156, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
 				if templ_7745c5c3_Err != nil {
@@ -367,7 +367,7 @@ func tafsPrivacyGoogleKM() templ.Component {
 				var templ_7745c5c3_Var18 string
 				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("km").Line)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/km_tafs_privacy.templ`, Line: 154, Col: 75}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/km_tafs_privacy.templ`, Line: 156, Col: 75}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 				if templ_7745c5c3_Err != nil {
@@ -380,7 +380,7 @@ func tafsPrivacyGoogleKM() templ.Component {
 				var templ_7745c5c3_Var19 string
 				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("km").AsksFor)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/km_tafs_privacy.templ`, Line: 155, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/km_tafs_privacy.templ`, Line: 157, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
@@ -398,7 +398,7 @@ func tafsPrivacyGoogleKM() templ.Component {
 					var templ_7745c5c3_Var20 string
 					templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/km_tafs_privacy.templ`, Line: 158, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/km_tafs_privacy.templ`, Line: 160, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 					if templ_7745c5c3_Err != nil {
@@ -411,7 +411,7 @@ func tafsPrivacyGoogleKM() templ.Component {
 					var templ_7745c5c3_Var21 string
 					templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/km_tafs_privacy.templ`, Line: 158, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/km_tafs_privacy.templ`, Line: 160, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
 					if templ_7745c5c3_Err != nil {
@@ -490,7 +490,7 @@ func tafsPrivacyGoogleKM() templ.Component {
 				var templ_7745c5c3_Var22 string
 				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/km_tafs_privacy.templ`, Line: 193, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/km_tafs_privacy.templ`, Line: 195, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 				if templ_7745c5c3_Err != nil {
@@ -508,7 +508,7 @@ func tafsPrivacyGoogleKM() templ.Component {
 					var templ_7745c5c3_Var23 string
 					templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/km_tafs_privacy.templ`, Line: 196, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/km_tafs_privacy.templ`, Line: 198, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 					if templ_7745c5c3_Err != nil {
@@ -521,7 +521,7 @@ func tafsPrivacyGoogleKM() templ.Component {
 					var templ_7745c5c3_Var24 string
 					templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/km_tafs_privacy.templ`, Line: 196, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/km_tafs_privacy.templ`, Line: 198, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 					if templ_7745c5c3_Err != nil {

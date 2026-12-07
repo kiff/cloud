@@ -159,14 +159,14 @@ func TafsPrivacyDE() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<li><strong>Die Arbeit deiner tafs:</strong> die Läufe, Chats, Berichte und Gedächtnisnotizen jedes tafs und die Dateien, die er liefert, als Auftragsverarbeiter aufbewahrt. Alle in deinem Konto können die Dateien sehen, die deine tafs liefern.</li><li><strong>Türen:</strong> wenn du eine Tür öffnest, damit Leute einem taf per E-Mail, Slack oder Telegram schreiben können, bewahrt der tafs-Dienst jeden Absender auf, den du koppelst, mit seiner E-Mail-Adresse, Slack-Mitglieds-ID oder Telegram-Nutzer-ID (bei einer WhatsApp-Tür einer Telefonnummer) und dem Namen, den du ihm gibst, bis du die Tür oder den taf entfernst. Eine Nachricht von jemandem, den du nicht gekoppelt hast, wartet als Klopfen auf dich, mit Absender und Inhalt, bis zu 30 Tage nach dem letzten. Die Nachricht eines gekoppelten Absenders geht in den Chat des tafs und wird wie der Rest des Chats aufbewahrt. Slack und Telegram übermitteln die Nachrichten nach ihren eigenen Bedingungen. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<li><strong>Die Arbeit deiner tafs:</strong> die Läufe, Chats, Berichte und Gedächtnisnotizen jedes tafs und die Dateien, die er liefert, als Auftragsverarbeiter aufbewahrt. Alle in deinem Konto können die Dateien sehen, die deine tafs liefern.</li><li id=\"items\"><strong>Die Elemente deiner tafs:</strong> was ein taf für dich anlegt und aktuell hält, etwa einen Kauf, einen Fall, ein Ergebnis oder eine Datei, als Auftragsverarbeiter aufbewahrt. Wer einen taf verwaltet, sieht alle seine Elemente. Alle anderen, die die Seite des tafs sehen können, sehen ein Element nur, wenn der taf jedes Mal, als es geschrieben wurde, nur die Daten deines eigenen Kontos gelesen hat und das Element niemand anderen zitiert.</li><li><strong>Türen:</strong> wenn du eine Tür öffnest, damit Leute einem taf per E-Mail, Slack oder Telegram schreiben können, bewahrt der tafs-Dienst jeden Absender auf, den du koppelst, mit seiner E-Mail-Adresse, Slack-Mitglieds-ID oder Telegram-Nutzer-ID (bei einer WhatsApp-Tür einer Telefonnummer) und dem Namen, den du ihm gibst, bis du die Tür oder den taf entfernst. Eine Nachricht von jemandem, den du nicht gekoppelt hast, wartet als Klopfen auf dich, mit Absender und Inhalt, bis zu 30 Tage nach dem letzten. Die Nachricht eines gekoppelten Absenders geht in den Chat des tafs und wird wie der Rest des Chats aufbewahrt. Slack und Telegram übermitteln die Nachrichten nach ihren eigenen Bedingungen. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var10 string
 			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(doorMailWords("de"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/de_tafs_privacy.templ`, Line: 53, Col: 743}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/de_tafs_privacy.templ`, Line: 54, Col: 743}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 			if templ_7745c5c3_Err != nil {
@@ -192,7 +192,7 @@ func TafsPrivacyDE() templ.Component {
 				var templ_7745c5c3_Var11 string
 				templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("de").Sharing)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/de_tafs_privacy.templ`, Line: 76, Col: 34}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/de_tafs_privacy.templ`, Line: 77, Col: 34}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 				if templ_7745c5c3_Err != nil {
@@ -203,14 +203,14 @@ func TafsPrivacyDE() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<p>Einige von ihnen befinden sich außerhalb des Europäischen Wirtschaftsraums, vor allem in den Vereinigten Staaten. <a href=\"/de/privacy#transfers\">KIFFs Datenschutzerklärung</a> sagt, wie diese Übermittlungen abgesichert sind.</p><p><strong>Dein Land.</strong> In manchen Ländern verlangt das Gesetz mehr, als diese Richtlinie sagt. Was dort hinzukommt, steht auf Englisch und in der Landessprache unter <a href=\"/privacy/countries\">Dein Land</a>.</p></section><section id=\"retention\"><h2>8. Wie lange wir sie aufbewahren</h2><ul><li>Was deine Tools einem taf zurückgeben: nur bis der Lauf endet. In einem Chat wird das, was er nur gelesen hat, verschlüsselt für seine nächsten Nachrichten aufbewahrt, genutzt, bis der Chat eine Stunde lang ruht, höchstens aber vier Stunden nach dem Lesen, dann automatisch gelöscht, innerhalb weniger Tage.</li><li>Die Läufe und Chats eines tafs, mit der Zusammenfassung eines Chats: 30 Tage. Seine Gedächtnisnotizen: bis der taf entfernt wird. Einen deiner eigenen Chats mit Coach kannst du früher löschen: Seine Nachrichten und die Dateien, die du hinzugefügt hast, werden sofort gelöscht, während der Eintrag, dass jeder seiner Läufe stattfand, wann und was er gekostet hat, diese 30 Tage bleibt. Wenn du eine Antwort meldest, behält KIFF diese Antwort, deinen Grund und deine Notiz 180 Tage oder bis du diesen Chat oder dein Konto löschst. KIFF schickt sie außerdem per E-Mail an das Team, das Meldungen liest, wo diese E-Mail wie die Support-Post von KIFF aufbewahrt wird.</li><li>Kurze Notizen von Coach für seine nächste Antwort, etwa warum in einem Chat eine Verbindung nicht zustande kam oder dass eine Card genehmigt wurde: bis diese Antwort sie aufnimmt, höchstens 7 Tage; danach als Teil dieses Chats, so lange der Chat aufbewahrt wird. Eine Kopie bleibt 24 Stunden, damit eine erneut gesendete Nachricht dieselbe Notiz erhält. Die Notiz eines Chats wird nur in diesem Chat genutzt.</li><li>Dateien, die du in einem Chat anhängst: mit der Nachricht, an der sie hängen, 30 Tage, oder früher, wenn der Chat entfernt wird, und auf jeden Fall innerhalb von 38 Tagen. Eine Datei, die keine Nachricht nutzt, wird etwa eine Stunde nach dem Hochladen entfernt. Wenn du dein Konto löschst, werden sie gelöscht.</li><li>Dateien, die deine tafs liefern: 30 Tage ab dem Lauf, der sie erstellt hat, dann innerhalb eines Tages automatisch gelöscht. Alle in deinem Konto können eine Datei mit „Jetzt löschen“ früher löschen: Die Datei selbst ist sofort weg, ohne dass eine Kopie bleibt; ihr Name, ihre Größe sowie der taf und der Lauf, die sie erstellt haben, können bis zu 35 Tage in den verschlüsselten Point-in-Time-Kopien des Speichers von tafs bleiben, die nur dazu dienen, ihn nach einem Ausfall wiederherzustellen. Wenn ein taf entfernt oder dein Konto gelöscht wird, werden seine Dateien gelöscht. Beim Teilen einer Datei wird die Datei selbst gesendet, und die geteilte Kopie bleibt bei der App, mit der du sie geteilt hast. Zum Herunterladen erstellen wir für ein angemeldetes Mitglied deines Kontos einen Link, der nach einer Minute nicht mehr funktioniert; einen anderen Link dazu erstellen wir nicht.</li><li>Was ein Tool zurückgegeben hat, in planques Aufzeichnung jedes Aufrufs: 24 Stunden. Danach hält die Aufzeichnung nur noch fest, ob der Aufruf gesendet wurde, damit er nie zweimal gesendet wird.</li><li>Bei einer verwalteten Verbindung kann Composio, das den Aufruf ausführt, auch seine Eingabe und die Antwort des Dienstes bis zu einem Jahr in seinen Protokollen aufbewahren, in den Vereinigten Staaten.</li><li>Das Token oder der Schlüssel einer Verbindung in planque oder die Anmeldung einer verwalteten Verbindung bei Composio: bis du sie trennst. Kann eine andere deiner Verbindungen dasselbe Konto bei diesem Anbieter nutzen, bleibt sie ungenutzt bestehen, bis auch diese getrennt ist, und wird dann widerrufen. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<p>Einige von ihnen befinden sich außerhalb des Europäischen Wirtschaftsraums, vor allem in den Vereinigten Staaten. <a href=\"/de/privacy#transfers\">KIFFs Datenschutzerklärung</a> sagt, wie diese Übermittlungen abgesichert sind.</p><p><strong>Dein Land.</strong> In manchen Ländern verlangt das Gesetz mehr, als diese Richtlinie sagt. Was dort hinzukommt, steht auf Englisch und in der Landessprache unter <a href=\"/privacy/countries\">Dein Land</a>.</p></section><section id=\"retention\"><h2>8. Wie lange wir sie aufbewahren</h2><ul><li>Was deine Tools einem taf zurückgeben: nur bis der Lauf endet. In einem Chat wird das, was er nur gelesen hat, verschlüsselt für seine nächsten Nachrichten aufbewahrt, genutzt, bis der Chat eine Stunde lang ruht, höchstens aber vier Stunden nach dem Lesen, dann automatisch gelöscht, innerhalb weniger Tage.</li><li>Die Läufe und Chats eines tafs, mit der Zusammenfassung eines Chats: 30 Tage. Seine Gedächtnisnotizen: bis der taf entfernt wird. Einen deiner eigenen Chats mit Coach kannst du früher löschen: Seine Nachrichten und die Dateien, die du hinzugefügt hast, werden sofort gelöscht, während der Eintrag, dass jeder seiner Läufe stattfand, wann und was er gekostet hat, diese 30 Tage bleibt. Wenn du eine Antwort meldest, behält KIFF diese Antwort, deinen Grund und deine Notiz 180 Tage oder bis du diesen Chat oder dein Konto löschst. KIFF schickt sie außerdem per E-Mail an das Team, das Meldungen liest, wo diese E-Mail wie die Support-Post von KIFF aufbewahrt wird.</li><li>Kurze Notizen von Coach für seine nächste Antwort, etwa warum in einem Chat eine Verbindung nicht zustande kam oder dass eine Card genehmigt wurde: bis diese Antwort sie aufnimmt, höchstens 7 Tage; danach als Teil dieses Chats, so lange der Chat aufbewahrt wird. Eine Kopie bleibt 24 Stunden, damit eine erneut gesendete Nachricht dieselbe Notiz erhält. Die Notiz eines Chats wird nur in diesem Chat genutzt.</li><li>Dateien, die du in einem Chat anhängst: mit der Nachricht, an der sie hängen, 30 Tage, oder früher, wenn der Chat entfernt wird, und auf jeden Fall innerhalb von 38 Tagen. Eine Datei, die keine Nachricht nutzt, wird etwa eine Stunde nach dem Hochladen entfernt. Wenn du dein Konto löschst, werden sie gelöscht.</li><li>Dateien, die deine tafs liefern: 30 Tage ab dem Lauf, der sie erstellt hat, dann innerhalb eines Tages automatisch gelöscht. Alle in deinem Konto können eine Datei mit „Jetzt löschen“ früher löschen: Die Datei selbst ist sofort weg, ohne dass eine Kopie bleibt; ihr Name, ihre Größe sowie der taf und der Lauf, die sie erstellt haben, können bis zu 35 Tage in den verschlüsselten Point-in-Time-Kopien des Speichers von tafs bleiben, die nur dazu dienen, ihn nach einem Ausfall wiederherzustellen. Wenn ein taf entfernt oder dein Konto gelöscht wird, werden seine Dateien gelöscht. Beim Teilen einer Datei wird die Datei selbst gesendet, und die geteilte Kopie bleibt bei der App, mit der du sie geteilt hast. Zum Herunterladen erstellen wir für ein angemeldetes Mitglied deines Kontos einen Link, der nach einer Minute nicht mehr funktioniert; einen anderen Link dazu erstellen wir nicht.</li><li id=\"items-kept\">Die Elemente eines tafs: 30 Tage nach ihrer letzten Änderung, jedes mit seinen letzten 10 Versionen, dann innerhalb weniger Tage automatisch gelöscht. Wenn der taf entfernt oder dein Konto gelöscht wird, werden sie früher gelöscht. Ein gelöschtes Element kann bis zu 35 Tage in den verschlüsselten Point-in-Time-Kopien des Speichers von tafs bleiben, die nur dazu dienen, es nach einem Ausfall wiederherzustellen. Eine Kopie deiner Daten, die du anforderst, enthält die Elemente, die du sehen kannst.</li><li>Was ein Tool zurückgegeben hat, in planques Aufzeichnung jedes Aufrufs: 24 Stunden. Danach hält die Aufzeichnung nur noch fest, ob der Aufruf gesendet wurde, damit er nie zweimal gesendet wird.</li><li>Bei einer verwalteten Verbindung kann Composio, das den Aufruf ausführt, auch seine Eingabe und die Antwort des Dienstes bis zu einem Jahr in seinen Protokollen aufbewahren, in den Vereinigten Staaten.</li><li>Das Token oder der Schlüssel einer Verbindung in planque oder die Anmeldung einer verwalteten Verbindung bei Composio: bis du sie trennst. Kann eine andere deiner Verbindungen dasselbe Konto bei diesem Anbieter nutzen, bleibt sie ungenutzt bestehen, bis auch diese getrennt ist, und wird dann widerrufen. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var12 string
 			templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("de"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/de_tafs_privacy.templ`, Line: 91, Col: 338}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/de_tafs_privacy.templ`, Line: 93, Col: 338}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
 			if templ_7745c5c3_Err != nil {
@@ -310,7 +310,7 @@ func tafsPrivacyGoogleDE() templ.Component {
 				var templ_7745c5c3_Var14 string
 				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/de_tafs_privacy.templ`, Line: 146, Col: 141}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/de_tafs_privacy.templ`, Line: 148, Col: 141}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 				if templ_7745c5c3_Err != nil {
@@ -329,7 +329,7 @@ func tafsPrivacyGoogleDE() templ.Component {
 				var templ_7745c5c3_Var15 string
 				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/de_tafs_privacy.templ`, Line: 149, Col: 127}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/de_tafs_privacy.templ`, Line: 151, Col: 127}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 				if templ_7745c5c3_Err != nil {
@@ -348,7 +348,7 @@ func tafsPrivacyGoogleDE() templ.Component {
 				var templ_7745c5c3_Var16 string
 				templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/de_tafs_privacy.templ`, Line: 153, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/de_tafs_privacy.templ`, Line: 155, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 				if templ_7745c5c3_Err != nil {
@@ -357,7 +357,7 @@ func tafsPrivacyGoogleDE() templ.Component {
 				var templ_7745c5c3_Var17 string
 				templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("de"))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/de_tafs_privacy.templ`, Line: 153, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/de_tafs_privacy.templ`, Line: 155, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
 				if templ_7745c5c3_Err != nil {
@@ -366,7 +366,7 @@ func tafsPrivacyGoogleDE() templ.Component {
 				var templ_7745c5c3_Var18 string
 				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("de").Line)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/de_tafs_privacy.templ`, Line: 153, Col: 75}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/de_tafs_privacy.templ`, Line: 155, Col: 75}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 				if templ_7745c5c3_Err != nil {
@@ -379,7 +379,7 @@ func tafsPrivacyGoogleDE() templ.Component {
 				var templ_7745c5c3_Var19 string
 				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("de").AsksFor)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/de_tafs_privacy.templ`, Line: 154, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/de_tafs_privacy.templ`, Line: 156, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
@@ -397,7 +397,7 @@ func tafsPrivacyGoogleDE() templ.Component {
 					var templ_7745c5c3_Var20 string
 					templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/de_tafs_privacy.templ`, Line: 157, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/de_tafs_privacy.templ`, Line: 159, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 					if templ_7745c5c3_Err != nil {
@@ -410,7 +410,7 @@ func tafsPrivacyGoogleDE() templ.Component {
 					var templ_7745c5c3_Var21 string
 					templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/de_tafs_privacy.templ`, Line: 157, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/de_tafs_privacy.templ`, Line: 159, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
 					if templ_7745c5c3_Err != nil {
@@ -489,7 +489,7 @@ func tafsPrivacyGoogleDE() templ.Component {
 				var templ_7745c5c3_Var22 string
 				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/de_tafs_privacy.templ`, Line: 192, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/de_tafs_privacy.templ`, Line: 194, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 				if templ_7745c5c3_Err != nil {
@@ -507,7 +507,7 @@ func tafsPrivacyGoogleDE() templ.Component {
 					var templ_7745c5c3_Var23 string
 					templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/de_tafs_privacy.templ`, Line: 195, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/de_tafs_privacy.templ`, Line: 197, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 					if templ_7745c5c3_Err != nil {
@@ -520,7 +520,7 @@ func tafsPrivacyGoogleDE() templ.Component {
 					var templ_7745c5c3_Var24 string
 					templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/de_tafs_privacy.templ`, Line: 195, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/de_tafs_privacy.templ`, Line: 197, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 					if templ_7745c5c3_Err != nil {
