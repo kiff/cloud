@@ -107,3 +107,22 @@ CREATE INDEX IF NOT EXISTS developer_sessions_parent_idx
 -- the person's voice sessions past their expiry or whose parent has ended.
 CREATE UNIQUE INDEX IF NOT EXISTS developer_sessions_voice_open_key
     ON cloud_meta.developer_sessions (tenant_id, subject) WHERE purpose = 'voice' AND revoked_at IS NULL;
+
+-- When KIFF last told the account's app backend that this session ended
+-- (alert.SessionEnded), so the phone it signed in stops getting the
+-- account's alerts. A session whose end (revoked, or past its expiry, the
+-- earlier of the two) is after this mark hasn't been told yet. The sessions
+-- already here when the column came count as told up to then: no app
+-- backend could have recorded a session before /v1/me gave its id, so an
+-- end before then has no one to tell. New sessions start with none.
+ALTER TABLE cloud_meta.developer_sessions
+    ADD COLUMN IF NOT EXISTS end_told_at TIMESTAMPTZ NULL DEFAULT now();
+ALTER TABLE cloud_meta.developer_sessions
+    ALTER COLUMN end_told_at SET DEFAULT NULL;
+
+-- The sessions a device signed in whose end isn't told yet, by their end:
+-- the pass reads only those that have ended.
+CREATE INDEX IF NOT EXISTS developer_sessions_end_untold_idx
+    ON cloud_meta.developer_sessions ((LEAST(COALESCE(revoked_at, 'infinity'::timestamptz), expires_at)))
+    WHERE purpose = '' AND (device_id IS NOT NULL OR device_public_key IS NOT NULL)
+      AND (end_told_at IS NULL OR end_told_at < LEAST(COALESCE(revoked_at, 'infinity'::timestamptz), expires_at));

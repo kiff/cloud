@@ -849,6 +849,15 @@ func run() error {
 	if expirer, ok := mandateStore.(mandate.HoldExpirer); ok {
 		go handlers.SweepExpiredHolds(ctx, expirer, alertDispatcher, time.Minute, logger)
 	}
+	// A session a device signed in that has ended, however it ended, is
+	// told to the account's app backend, so its phone stops getting alerts.
+	if ends, ok := devSessionStore.(auth.SessionEnds); ok {
+		run := func(f func()) { f() }
+		if pool != nil {
+			run = func(f func()) { onceAcross(ctx, pool, "kiff.session-ends", logger, f) }
+		}
+		go handlers.SweepSessionEnds(ctx, ends, alertDispatcher, time.Minute, run, logger)
+	}
 	// Hand-offs nobody answered close as no_answer, their runtime is told,
 	// and every hand-off gets its receipts.
 	handoffSweeper := &handoff.Sweeper{Store: handoffs, Receipts: receiptStore, Alerts: alertDispatcher, Logger: logger}

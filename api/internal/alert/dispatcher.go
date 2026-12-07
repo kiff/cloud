@@ -52,6 +52,7 @@ type webhookPayload struct {
 	Request       *PackRequest `json:"request,omitempty"`
 	Connection    *Connection  `json:"connection,omitempty"`
 	Handoff       *Handoff     `json:"handoff,omitempty"`
+	Session       *Session     `json:"session,omitempty"`
 	DecidedAt     time.Time    `json:"decided_at"`
 	EventID       string       `json:"event_id"`
 }
@@ -291,6 +292,10 @@ func (d *Dispatcher) buildPayload(ev Event) webhookPayload {
 		h := *ev.Handoff
 		p.Handoff = &h
 	}
+	if ev.Session != nil {
+		s := *ev.Session
+		p.Session = &s
+	}
 	switch ev.Outcome {
 	case HoldAnswered:
 		p.Type = "kiff.hold.answered"
@@ -300,6 +305,8 @@ func (d *Dispatcher) buildPayload(ev Event) webhookPayload {
 		p.Type = "kiff.connection.signed_out"
 	case HandoffAnswered:
 		p.Type = "kiff.handoff.answered"
+	case SessionEnded:
+		p.Type = "kiff.session.ended"
 	}
 	return p
 }

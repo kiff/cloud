@@ -190,6 +190,8 @@ type MemoryDeveloperSessionStore struct {
 	mu     sync.RWMutex
 	byID   map[string]DeveloperSession
 	byHash map[[32]byte]string
+	// endTold is when each session's end was last told (SessionEnds).
+	endTold map[string]time.Time
 }
 
 // NewMemoryDeveloperSessionStore returns an empty store.
