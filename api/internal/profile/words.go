@@ -6,6 +6,8 @@ import (
 	"strconv"
 	"strings"
 
+	"golang.org/x/text/unicode/bidi"
+
 	"github.com/kiff/cloud/api/internal/permit"
 )
 
@@ -272,9 +274,25 @@ func (ph Phrases) browserTitle(tool string) string {
 	return ""
 }
 
-// rightToLeft are the languages written right to left that KIFF renders
-// words in.
-var rightToLeft = map[string]bool{"ar": true, "he": true, "ur": true, "dv": true}
+// rightToLeft reports a language whose own words are written right to left:
+// the first strong character of its phrase set, by its Unicode bidi class, so a
+// new set in a right-to-left script is isolated with no list to keep.
+func rightToLeft(lang string) bool {
+	ph, ok := phrases[lang]
+	if !ok {
+		return false
+	}
+	for _, r := range ph.TitleOpen {
+		p, _ := bidi.LookupRune(r)
+		switch p.Class() {
+		case bidi.L:
+			return false
+		case bidi.R, bidi.AL:
+			return true
+		}
+	}
+	return false
+}
 
 // isolated is a profile value as lang's line carries it: in a language
 // written right to left, between U+2068 and U+2069 (first strong isolate,
@@ -283,7 +301,7 @@ var rightToLeft = map[string]bool{"ar": true, "he": true, "ur": true, "dv": true
 // full stop around it. Every other language, English included, gets the
 // value as it is.
 func isolated(lang, s string) string {
-	if !rightToLeft[lang] || s == "" {
+	if !rightToLeft(lang) || s == "" {
 		return s
 	}
 	return "\u2068" + s + "\u2069"

@@ -8,7 +8,6 @@ import (
 	"sort"
 	"strings"
 	"testing"
-	"unicode"
 )
 
 // validProfiles is every valid vector in testdata, by file name.
@@ -207,11 +206,11 @@ func TestTheBrowsersOwnWordsAreTheOwners(t *testing.T) {
 			if lang != "" && lang != English && (strings.Contains(l.Text, "Open a page") || strings.Contains(l.Text, "Pay a checkout") || (phrases[lang].NounPage != "page" && strings.Contains(l.Text, "(page)"))) {
 				t.Errorf("%s: the browser's English: %q", lang, l.Text)
 			}
-			marked := strings.ContainsAny(l.Text, "⁨⁩")
-			if rightToLeft[lang] && l.Op != "" && !strings.HasPrefix(l.Text, "⁨") {
+			marked := strings.ContainsAny(l.Text, "\u2068\u2069")
+			if rightToLeft(lang) && l.Op != "" && !strings.HasPrefix(l.Text, "\u2068") {
 				t.Errorf("%s: a tool's line doesn't start isolated: %q", lang, l.Text)
 			}
-			if !rightToLeft[lang] && marked {
+			if !rightToLeft(lang) && marked {
 				t.Errorf("%s: isolation marks in a left-to-right language: %q", lang, l.Text)
 			}
 		}
@@ -272,19 +271,17 @@ func TestEveryBrowserToolReadsItsOwnTitle(t *testing.T) {
 	}
 }
 
-// TestRightToLeftIsEveryRightToLeftLanguage: rightToLeft names exactly the languages whose words are written in a
-// right-to-left script, so a new one (fa, ps) can't render a Latin value unisolated.
-func TestRightToLeftIsEveryRightToLeftLanguage(t *testing.T) {
+// TestRightToLeftComesFromTheLanguagesOwnWords: a language's direction is its phrase set's, by Unicode bidi class:
+// the four right-to-left sets read right to left, every other set left to right, and a language with no set is
+// left to right (its words are English's).
+func TestRightToLeftComesFromTheLanguagesOwnWords(t *testing.T) {
+	want := map[string]bool{"ar": true, "he": true, "ur": true, "dv": true}
 	for _, lang := range languages() {
-		rtl := false
-		for _, r := range phrases[lang].TitleOpen {
-			if unicode.IsLetter(r) {
-				rtl = unicode.In(r, unicode.Arabic, unicode.Hebrew, unicode.Thaana, unicode.Syriac, unicode.Nko, unicode.Adlam)
-				break
-			}
+		if rightToLeft(lang) != want[lang] {
+			t.Errorf("%s: right to left %v, want %v", lang, rightToLeft(lang), want[lang])
 		}
-		if rtl != rightToLeft[lang] {
-			t.Errorf("%s: written right to left %v, rightToLeft says %v", lang, rtl, rightToLeft[lang])
-		}
+	}
+	if rightToLeft("xx") {
+		t.Error("a language with no phrase set is left to right")
 	}
 }
