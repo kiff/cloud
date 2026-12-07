@@ -36,6 +36,10 @@ func TestEveryRestoreEmailLanguageHasEveryLine(t *testing.T) {
 	for code, e := range RestoreEmails {
 		check(code, e)
 	}
+	// What stopped at once, as the delete card, /account/deleted and the restore page say it.
+	if got := restoreEmailEN.RestoreLinkBody("2 January 2027"); !strings.Contains(got, "its connections are signed out") {
+		t.Errorf("the link email should say the connections are signed out: %q", got)
+	}
 	if got := restoreEmailEN.RestoreLinkBody("2 January 2027"); !strings.Contains(got, "until 2 January 2027,") || strings.Contains(got, "{") {
 		t.Fatalf("the date isn't in the body: %q", got)
 	}

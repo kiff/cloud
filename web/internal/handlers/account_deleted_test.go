@@ -37,8 +37,9 @@ func TestAccountDeleted_SaysWhenTheGraceWindowEnds(t *testing.T) {
 	}
 	body := rec.Body.String()
 	// What stopped at once and what a restore gives back, as /privacy says it.
-	for _, want := range []string{"deletion is requested", "28 November 2026", "mailto:privacy@kiff.dev",
-		"its tafs have stopped, its connections are signed out", "each connection needs a new sign-in"} {
+	for _, want := range []string{"deletion is requested", "28 November 2026", "the link we've emailed to the account's address",
+		"It works once", "its tafs have stopped, its connections are signed out", "each connection needs a new sign-in",
+		"its keys don't come back", "mailto:privacy@kiff.dev"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("page should say %q", want)
 		}

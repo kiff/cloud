@@ -90,7 +90,7 @@ func AccountRestore(state AccountRestoreState, action string) templ.Component {
 					return templ_7745c5c3_Err
 				}
 			default:
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "<h1>Restore your account</h1><p>Your KIFF account's deletion was requested. Restore it to bring back its tafs, Cards and history. Each connection will need a new sign-in.</p><p>Restoring doesn't sign you in. You sign in afterwards, as before.</p><form method=\"post\" action=\"")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "<h1>Restore your account</h1><p>Your KIFF account's deletion was requested. Restore it to bring back its tafs, Cards and history. Each connection will need a new sign-in, and its keys don't come back: you make new ones after you sign in.</p><p>Restoring doesn't sign you in. You sign in afterwards, as before.</p><form method=\"post\" action=\"")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

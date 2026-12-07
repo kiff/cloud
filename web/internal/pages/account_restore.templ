@@ -40,7 +40,7 @@ templ AccountRestore(state AccountRestoreState, action string) {
 						</form>
 					default:
 						<h1>Restore your account</h1>
-						<p>Your KIFF account's deletion was requested. Restore it to bring back its tafs, Cards and history. Each connection will need a new sign-in.</p>
+						<p>Your KIFF account's deletion was requested. Restore it to bring back its tafs, Cards and history. Each connection will need a new sign-in, and its keys don't come back: you make new ones after you sign in.</p>
 						<p>Restoring doesn't sign you in. You sign in afterwards, as before.</p>
 						<form method="post" action={ templ.SafeURL(action) }>
 							<button type="submit" class="btn btn-primary">Restore my account</button>
