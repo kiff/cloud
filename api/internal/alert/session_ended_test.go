@@ -2,6 +2,7 @@ package alert_test
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 
@@ -44,5 +45,41 @@ func TestPostgresStore_OlderPhoneTargetsGetSessionEnded(t *testing.T) {
 	got, _ := store.ListTargets(c, tt.ID)
 	if len(got) != 1 || !got[0].Matches("", alert.SessionEnded) {
 		t.Fatalf("the older target doesn't take session_ended: %+v", got)
+	}
+}
+
+// unreadableTargets is a target store that can't be read.
+type unreadableTargets struct{ *alert.MemoryStore }
+
+func (unreadableTargets) ListTargets(context.Context, string) ([]alert.Target, error) {
+	return nil, errors.New("database unavailable")
+}
+
+// Deliver says when an event reached neither a target that takes it nor the
+// retry queue, so a caller that marks what it sent can send it again.
+func TestDeliverSaysWhenAnEventWasntHandedOn(t *testing.T) {
+	t.Parallel()
+	ev := alert.Event{TenantID: "T", EntityID: "sess_1", EntityType: "session", Outcome: alert.SessionEnded,
+		EventID: "session-ended:sess_1", Session: &alert.Session{ID: "sess_1", Subject: "ana"}}
+	targets := alert.NewMemoryStore()
+	_ = targets.CreateTarget(context.Background(), alert.Target{ID: "t-phone", TenantID: "T", URL: "https://h/phone",
+		Outcomes: []string{alert.SessionEnded}, Enabled: true})
+	down := &flakySink{fail: -1, err: errors.New("connection refused")}
+
+	if err := alert.NewDispatcher(unreadableTargets{targets}, &flakySink{}).Deliver(ev); err == nil {
+		t.Error("targets that can't be read: delivered")
+	}
+	if err := alert.NewDispatcher(targets, down).Deliver(ev); err == nil {
+		t.Error("a failed send with no retry queue: delivered")
+	}
+	retries := alert.NewMemoryRetryStore(targets)
+	if err := alert.NewDispatcher(targets, down, alert.WithRetries(retries)).Deliver(ev); err != nil {
+		t.Errorf("a failed send queued to be sent again: %v", err)
+	}
+	if err := alert.NewDispatcher(targets, &flakySink{}).Deliver(ev); err != nil {
+		t.Errorf("a send that went through: %v", err)
+	}
+	if err := alert.NewDispatcher(alert.NewMemoryStore(), down).Deliver(ev); err != nil {
+		t.Errorf("an account with no target that takes it: %v", err)
 	}
 }

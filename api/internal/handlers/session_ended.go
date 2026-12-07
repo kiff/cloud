@@ -22,7 +22,7 @@ const sessionEndsPerPass = 500
 
 // SweepSessionEnds tells the ended sessions every interval. run runs each
 // pass, on one host at a time where there are several.
-func SweepSessionEnds(ctx context.Context, ends auth.SessionEnds, alerts alert.Notifier, every time.Duration, run func(func()), logger *slog.Logger) {
+func SweepSessionEnds(ctx context.Context, ends auth.SessionEnds, alerts alert.Deliverer, every time.Duration, run func(func()), logger *slog.Logger) {
 	t := time.NewTicker(every)
 	defer t.Stop()
 	for {
@@ -35,11 +35,12 @@ func SweepSessionEnds(ctx context.Context, ends auth.SessionEnds, alerts alert.N
 	}
 }
 
-// TellSessionEnds is one pass: it alerts each session that has ended as of
-// now and isn't told yet, then marks them told. A pass stopped between the
-// two sends the same events again, with the same event ids: the receiver
-// removes nothing more the second time.
-func TellSessionEnds(ctx context.Context, ends auth.SessionEnds, alerts alert.Notifier, now time.Time, logger *slog.Logger) int {
+// TellSessionEnds is one pass: it sends each session that has ended as of
+// now and isn't told yet its alert, then marks told those whose alert reached
+// every target that takes it, or the retry queue. One that didn't is sent in
+// a later pass, and so is every one of a pass stopped before its mark, with
+// the same event ids: the receiver removes nothing more the second time.
+func TellSessionEnds(ctx context.Context, ends auth.SessionEnds, alerts alert.Deliverer, now time.Time, logger *slog.Logger) int {
 	if alerts == nil {
 		return 0
 	}
@@ -50,16 +51,21 @@ func TellSessionEnds(ctx context.Context, ends auth.SessionEnds, alerts alert.No
 	}
 	ids := make([]string, 0, len(ss))
 	for _, s := range ss {
-		alerts.Notify(alert.Event{TenantID: s.Tenant, EntityID: s.ID, EntityType: "session",
+		err := alerts.Deliver(alert.Event{TenantID: s.Tenant, EntityID: s.ID, EntityType: "session",
 			Outcome: alert.SessionEnded, DecidedAt: s.EndedAt().UTC(), EventID: "session-ended:" + s.ID,
 			Session: &alert.Session{ID: s.ID, Subject: s.Subject}})
+		if err != nil {
+			logger.Warn("sessions: an ended session's alert wasn't sent; the next pass sends it", slog.String("err", err.Error()))
+			continue
+		}
 		ids = append(ids, s.ID)
+	}
+	if len(ids) == 0 {
+		return 0
 	}
 	if err := ends.MarkEndsTold(ctx, ids, now); err != nil {
 		logger.Warn("sessions: marking the ended sessions told failed", slog.String("err", err.Error()))
 	}
-	if len(ss) > 0 {
-		logger.Info("sessions: told the ended sessions", slog.Int("ended", len(ss)))
-	}
-	return len(ss)
+	logger.Info("sessions: told the ended sessions", slog.Int("ended", len(ids)), slog.Int("left", len(ss)-len(ids)))
+	return len(ids)
 }

@@ -851,7 +851,7 @@ func run() error {
 	}
 	// A session a device signed in that has ended, however it ended, is
 	// told to the account's app backend, so its phone stops getting alerts.
-	if ends, ok := devSessionStore.(auth.SessionEnds); ok {
+	if ends, ok := devSessionStore.(auth.SessionEnds); ok && alertDispatcher != nil {
 		run := func(f func()) { f() }
 		if pool != nil {
 			run = func(f func()) { onceAcross(ctx, pool, "kiff.session-ends", logger, f) }

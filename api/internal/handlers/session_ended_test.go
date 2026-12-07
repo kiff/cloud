@@ -14,16 +14,22 @@ import (
 	"github.com/kiff/cloud/api/internal/handlers"
 )
 
-// sessionAlerts records the alerts it was given.
+// sessionAlerts records the alerts it was given. While down is set, it
+// sends nothing and says so.
 type sessionAlerts struct {
 	mu     sync.Mutex
+	down   bool
 	events []alert.Event
 }
 
-func (n *sessionAlerts) Notify(ev alert.Event) {
+func (n *sessionAlerts) Deliver(ev alert.Event) error {
 	n.mu.Lock()
 	defer n.mu.Unlock()
+	if n.down {
+		return errors.New("targets unavailable")
+	}
 	n.events = append(n.events, ev)
+	return nil
 }
 
 // unmarkable tells its sessions' ends but can't mark them told.
@@ -72,7 +78,12 @@ func TestTellSessionEndsSendsEachEndOnce(t *testing.T) {
 		t.Fatalf("unmarked, the end is sent again with the same event id: %+v", again.events)
 	}
 
-	alerts := &sessionAlerts{}
+	// An alert that wasn't sent isn't marked told: the next pass sends it.
+	alerts := &sessionAlerts{down: true}
+	if n := handlers.TellSessionEnds(ctx, store, alerts, now, logger); n != 0 {
+		t.Fatalf("with its alert not sent, %d were marked told", n)
+	}
+	alerts.down = false
 	if n := handlers.TellSessionEnds(ctx, store, alerts, now, logger); n != 1 {
 		t.Fatalf("told %d, want 1", n)
 	}

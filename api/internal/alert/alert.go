@@ -301,6 +301,13 @@ type Notifier interface {
 	Notify(ev Event)
 }
 
+// Deliverer sends an event before it returns. Its error says the event
+// reached neither a target that takes it nor the retry queue, so the
+// caller can send it again later.
+type Deliverer interface {
+	Deliver(ev Event) error
+}
+
 // MemoryStore is the in-process Store for tests and no-Postgres runs.
 type MemoryStore struct {
 	mu      sync.RWMutex
