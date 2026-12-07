@@ -53,6 +53,13 @@ func TestParseShownName(t *testing.T) {
 			t.Errorf("ParseShownName(%q) = %q, %v; want it kept", v, got, valid)
 		}
 	}
+	// Nothing visible on its own: only a joiner, a non-joiner, a variation
+	// selector, combining marks, or the Braille blank.
+	for _, v := range []string{"\u200D", "\u200C", "\uFE0F", "\u0301\u0301\u0301", "\u2800", "\u2800\u200D"} {
+		if got, valid := tenant.ParseShownName(v); valid {
+			t.Errorf("ParseShownName(%q) = %q, accepted with nothing visible", v, got)
+		}
+	}
 	for _, v := range []string{"", "   ", strings.Repeat("a", 81), "\xff"} {
 		if _, valid := tenant.ParseShownName(v); valid {
 			t.Errorf("ParseShownName(%q) accepted", v)

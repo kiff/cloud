@@ -24,12 +24,25 @@ func ParseShownName(value string) (string, bool) {
 	if value == "" || !utf8.ValidString(value) || utf8.RuneCountInString(value) > MaxShownNameLen {
 		return "", false
 	}
+	seen := false
 	for _, r := range value {
 		if hiddenRune(r) {
 			return "", false
 		}
+		seen = seen || visibleRune(r)
+	}
+	// Joiners, selectors and combining marks are kept inside a name, but a
+	// name made only of them is a blank one.
+	if !seen {
+		return "", false
 	}
 	return value, true
+}
+
+// visibleRune is a character that shows on its own: a letter, number,
+// symbol or punctuation, other than the Braille blank, which draws nothing.
+func visibleRune(r rune) bool {
+	return unicode.In(r, unicode.L, unicode.N, unicode.S, unicode.P) && r != '\u2800'
 }
 
 // hiddenRune is a character a person reading the name can't see, from
