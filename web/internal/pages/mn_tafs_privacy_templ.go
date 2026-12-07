@@ -159,14 +159,14 @@ func TafsPrivacyMN() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<li><strong>Таны taf-уудын ажил:</strong> taf бүрийн ажиллалт, чат, тайлан, санах ойн тэмдэглэл болон тэдний хүргэсэн файлууд, боловсруулагчийн хувиар хадгалагддаг. Таны бүртгэл дэх хүн бүр таны taf-уудын хүргэсэн файлыг харж болно.</li><li><strong>Хаалганууд:</strong> хүмүүс taf руу и-мэйл, Slack эсвэл Telegram-аар бичих боломжтой болгохын тулд хаалга нээхэд tafs үйлчилгээ таны хослуулсан илгээгч бүрийг түүний и-мэйл хаяг, Slack гишүүний ID эсвэл Telegram хэрэглэгчийн ID-гаар (WhatsApp хаалганы хувьд утасны дугаараар), таны өгсөн нэрийн хамт, хаалга эсвэл taf-г устгах хүртэл хадгална. Таны хослуулаагүй хүний мессеж хэн бичсэн, юу гэснийх нь хамт тогшилт болж, сүүлчийнхээс хойш 30 хүртэл хоног таныг хүлээнэ. Хослуулсан илгээгчийн мессеж taf-ын чатад орж, чатын бусад хэсгийн адил хадгалагдана. Slack болон Telegram мессежийг өөрсдийн нөхцөлөөр дамжуулна. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<li><strong>Таны taf-уудын ажил:</strong> taf бүрийн ажиллалт, чат, тайлан, санах ойн тэмдэглэл болон тэдний хүргэсэн файлууд, боловсруулагчийн хувиар хадгалагддаг. Таны бүртгэл дэх хүн бүр таны taf-уудын хүргэсэн файлыг харж болно.</li><li id=\"items\"><strong>Таны taf-уудын зүйлс:</strong> taf таны төлөө үүсгэж, шинэчилж байдаг зүйл, тухайлбал худалдан авалт, хэрэг, үр дүн эсвэл файл, боловсруулагчийн хувиар хадгалагддаг. Taf-ыг удирддаг хүмүүс түүний бүх зүйлийг хардаг. Taf-ын хуудсыг харж чадах бусад хэн ч гэсэн тухайн зүйлийг бичигдэх бүрд taf зөвхөн таны өөрийн бүртгэлийн өгөгдлийг уншсан бөгөөд тухайн зүйл өөр хэнийг ч иш татаагүй тохиолдолд л харна.</li><li><strong>Хаалганууд:</strong> хүмүүс taf руу и-мэйл, Slack эсвэл Telegram-аар бичих боломжтой болгохын тулд хаалга нээхэд tafs үйлчилгээ таны хослуулсан илгээгч бүрийг түүний и-мэйл хаяг, Slack гишүүний ID эсвэл Telegram хэрэглэгчийн ID-гаар (WhatsApp хаалганы хувьд утасны дугаараар), таны өгсөн нэрийн хамт, хаалга эсвэл taf-г устгах хүртэл хадгална. Таны хослуулаагүй хүний мессеж хэн бичсэн, юу гэснийх нь хамт тогшилт болж, сүүлчийнхээс хойш 30 хүртэл хоног таныг хүлээнэ. Хослуулсан илгээгчийн мессеж taf-ын чатад орж, чатын бусад хэсгийн адил хадгалагдана. Slack болон Telegram мессежийг өөрсдийн нөхцөлөөр дамжуулна. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var10 string
 			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(doorMailWords("mn"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/mn_tafs_privacy.templ`, Line: 53, Col: 1093}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/mn_tafs_privacy.templ`, Line: 54, Col: 1093}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 			if templ_7745c5c3_Err != nil {
@@ -192,7 +192,7 @@ func TafsPrivacyMN() templ.Component {
 				var templ_7745c5c3_Var11 string
 				templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("mn").Sharing)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/mn_tafs_privacy.templ`, Line: 76, Col: 34}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/mn_tafs_privacy.templ`, Line: 77, Col: 34}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 				if templ_7745c5c3_Err != nil {
@@ -203,14 +203,14 @@ func TafsPrivacyMN() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<p>Тэдний зарим нь Европын эдийн засгийн бүсээс гадна, голдуу АНУ-д байдаг. Тэдгээр шилжүүлгийг хэрхэн хамгаалдгийг <a href=\"/mn/privacy#transfers\">KIFF-ийн Нууцлалын бодлого</a> хэлнэ.</p><p><strong>Таны улс.</strong> Зарим улсын хууль энэ бодлогоос илүү зүйл шаарддаг. Тэдний нэмсэн зүйлийг англиар болон тухайн улсын хэлээр <a href=\"/privacy/countries\">Таны улс</a> (англиар) хуудаснаас үзнэ үү.</p></section><section id=\"retention\"><h2>8. Хэр удаан хадгалдаг</h2><ul><li>Таны хэрэгслүүд taf-д буцаасан зүйл: зөвхөн ажиллалт дуустал. Чатад зөвхөн уншсан зүйлийг дараагийн мессежүүдэд зориулан шифрлэж хадгалах бөгөөд чат нэг цаг идэвхгүй болтол, уншсанаас хойш хамгийн ихдээ дөрвөн цаг ашиглаад дараа нь хэдэн хоногийн дотор автоматаар устгана.</li><li>Taf-ын ажиллалт, чат, чатын хураангуйгийн хамт: 30 хоног. Түүний санах ойн тэмдэглэл: taf устгагдтал. Та Coach-тай хийсэн өөрийн чатыг түүнээс өмнө устгаж болно: түүний мессеж болон таны нэмсэн файлууд шууд устгагдах бөгөөд түүний ажиллалт бүр болсон, хэзээ, ямар өртөгтэй болсон тухай бүртгэл тэр 30 хоногийн турш үлдэнэ.</li><li>Coach-ийн дараагийн хариултад зориулсан товч тэмдэглэл, жишээлбэл чатад холболт яагаад хийгдэж чадаагүй, эсвэл Card зөвшөөрөгдсөн: тэр хариулт тэдгээрийг авах хүртэл, хамгийн ихдээ 7 хоног; дараа нь тэр чатын нэг хэсэг болгон чатыг хадгалах хугацаанд. Дахин илгээсэн мессеж ижил тэмдэглэл авахын тулд хуулбарыг 24 цаг хадгална. Чатын тэмдэглэлийг зөвхөн тэр чатад ашиглана.</li><li>Чатад хавсаргасан файлууд: хавсаргасан мессежийн хамт 30 хоног, эсвэл чат устгагдвал түүнээс өмнө, ямар ч тохиолдолд 38 хоногийн дотор. Ямар ч мессеж ашигладаггүй файлыг таныг байршуулснаас хойш ойролцоогоор нэг цагийн дараа устгана. Бүртгэлээ устгах нь тэдгээрийг устгана.</li><li>Таны taf-уудын хүргэсэн файлууд: ажиллалт тэдгээрийг үүсгэснээс хойш 30 хоног, дараа нь нэг өдрийн дотор автоматаар устгана. Таны бүртгэл дэх хэн ч түүнийг Одоо устгах-аар эрт устгаж болно: файл нь тэр дор нь алга болж, хуулбар хадгалагдахгүй; түүний нэр, хэмжээ, үүсгэсэн taf болон ажиллалт tafs-ийн хадгалалтын шифрлэгдсэн цаг хугацааны хуулбарт 35 хоног хүртэл үлдэж болох бөгөөд зөвхөн доголдлын дараа сэргээхэд ашиглагдана. Taf устгах эсвэл бүртгэлээ устгах нь түүний файлуудыг устгана. Файл хуваалцах нь файлыг өөрийг нь илгээдэг бөгөөд таны хуваалцсан хуулбар таны хуваалцсан аппад үлдэнэ. Файл татахын тулд бид таны бүртгэлийн нэвтэрсэн гишүүнд нэг минутын дараа ажиллахаа болих холбоос үүсгэдэг; түүнд өөр холбоос үүсгэдэггүй.</li><li>Хэрэгслийн буцаасан зүйл, planque-ийн дуудлага бүрийн бүртгэлд: 24 цаг. Үүний дараа бүртгэл зөвхөн дуудлага илгээгдсэн эсэхийг хадгалах бөгөөд ингэснээр хэзээ ч хоёр удаа илгээгдэхгүй.</li><li>Удирддаг холболтын хувьд дуудлагыг хийдэг Composio нь түүний оролт болон үйлчилгээний хариуг өөрийн бүртгэлд нэг хүртэл жил, АНУ-д хадгалж болно.</li><li>planque дахь холболтын токен эсвэл түлхүүр, эсвэл Composio дахь удирдагдсан холболтын нэвтрэлт: та салгах хүртэл. Хэрэв таны өөр холболт тэр үйлчилгээ үзүүлэгч дэх ижил бүртгэлийг ашиглаж болох бол энэ нь ашиглагдалгүй, тэр нь бас салгагдтал хадгалагдаж, дараа нь хүчингүй болгогдоно. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<p>Тэдний зарим нь Европын эдийн засгийн бүсээс гадна, голдуу АНУ-д байдаг. Тэдгээр шилжүүлгийг хэрхэн хамгаалдгийг <a href=\"/mn/privacy#transfers\">KIFF-ийн Нууцлалын бодлого</a> хэлнэ.</p><p><strong>Таны улс.</strong> Зарим улсын хууль энэ бодлогоос илүү зүйл шаарддаг. Тэдний нэмсэн зүйлийг англиар болон тухайн улсын хэлээр <a href=\"/privacy/countries\">Таны улс</a> (англиар) хуудаснаас үзнэ үү.</p></section><section id=\"retention\"><h2>8. Хэр удаан хадгалдаг</h2><ul><li>Таны хэрэгслүүд taf-д буцаасан зүйл: зөвхөн ажиллалт дуустал. Чатад зөвхөн уншсан зүйлийг дараагийн мессежүүдэд зориулан шифрлэж хадгалах бөгөөд чат нэг цаг идэвхгүй болтол, уншсанаас хойш хамгийн ихдээ дөрвөн цаг ашиглаад дараа нь хэдэн хоногийн дотор автоматаар устгана.</li><li>Taf-ын ажиллалт, чат, чатын хураангуйгийн хамт: 30 хоног. Түүний санах ойн тэмдэглэл: taf устгагдтал. Та Coach-тай хийсэн өөрийн чатыг түүнээс өмнө устгаж болно: түүний мессеж болон таны нэмсэн файлууд шууд устгагдах бөгөөд түүний ажиллалт бүр болсон, хэзээ, ямар өртөгтэй болсон тухай бүртгэл тэр 30 хоногийн турш үлдэнэ.</li><li>Coach-ийн дараагийн хариултад зориулсан товч тэмдэглэл, жишээлбэл чатад холболт яагаад хийгдэж чадаагүй, эсвэл Card зөвшөөрөгдсөн: тэр хариулт тэдгээрийг авах хүртэл, хамгийн ихдээ 7 хоног; дараа нь тэр чатын нэг хэсэг болгон чатыг хадгалах хугацаанд. Дахин илгээсэн мессеж ижил тэмдэглэл авахын тулд хуулбарыг 24 цаг хадгална. Чатын тэмдэглэлийг зөвхөн тэр чатад ашиглана.</li><li>Чатад хавсаргасан файлууд: хавсаргасан мессежийн хамт 30 хоног, эсвэл чат устгагдвал түүнээс өмнө, ямар ч тохиолдолд 38 хоногийн дотор. Ямар ч мессеж ашигладаггүй файлыг таныг байршуулснаас хойш ойролцоогоор нэг цагийн дараа устгана. Бүртгэлээ устгах нь тэдгээрийг устгана.</li><li>Таны taf-уудын хүргэсэн файлууд: ажиллалт тэдгээрийг үүсгэснээс хойш 30 хоног, дараа нь нэг өдрийн дотор автоматаар устгана. Таны бүртгэл дэх хэн ч түүнийг Одоо устгах-аар эрт устгаж болно: файл нь тэр дор нь алга болж, хуулбар хадгалагдахгүй; түүний нэр, хэмжээ, үүсгэсэн taf болон ажиллалт tafs-ийн хадгалалтын шифрлэгдсэн цаг хугацааны хуулбарт 35 хоног хүртэл үлдэж болох бөгөөд зөвхөн доголдлын дараа сэргээхэд ашиглагдана. Taf устгах эсвэл бүртгэлээ устгах нь түүний файлуудыг устгана. Файл хуваалцах нь файлыг өөрийг нь илгээдэг бөгөөд таны хуваалцсан хуулбар таны хуваалцсан аппад үлдэнэ. Файл татахын тулд бид таны бүртгэлийн нэвтэрсэн гишүүнд нэг минутын дараа ажиллахаа болих холбоос үүсгэдэг; түүнд өөр холбоос үүсгэдэггүй.</li><li id=\"items-kept\">Taf-ын зүйлс: сүүлийн өөрчлөлтөөс хойш 30 хоног, тус бүр сүүлийн 10 хувилбартайгаа, дараа нь хэдхэн хоногийн дотор автоматаар устгагдана. Taf устгах эсвэл бүртгэлээ устгах нь тэдгээрийг эрт устгана. Устгасан зүйл tafs-ийн хадгалалтын шифрлэгдсэн цаг хугацааны хуулбарт 35 хоног хүртэл үлдэж болох бөгөөд зөвхөн доголдлын дараа сэргээхэд ашиглагдана. «Миний чатыг экспортлох» нь таны харж болох зүйлсийг агуулна.</li><li>Хэрэгслийн буцаасан зүйл, planque-ийн дуудлага бүрийн бүртгэлд: 24 цаг. Үүний дараа бүртгэл зөвхөн дуудлага илгээгдсэн эсэхийг хадгалах бөгөөд ингэснээр хэзээ ч хоёр удаа илгээгдэхгүй.</li><li>Удирддаг холболтын хувьд дуудлагыг хийдэг Composio нь түүний оролт болон үйлчилгээний хариуг өөрийн бүртгэлд нэг хүртэл жил, АНУ-д хадгалж болно.</li><li>planque дахь холболтын токен эсвэл түлхүүр, эсвэл Composio дахь удирдагдсан холболтын нэвтрэлт: та салгах хүртэл. Хэрэв таны өөр холболт тэр үйлчилгээ үзүүлэгч дэх ижил бүртгэлийг ашиглаж болох бол энэ нь ашиглагдалгүй, тэр нь бас салгагдтал хадгалагдаж, дараа нь хүчингүй болгогдоно. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var12 string
 			templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("mn"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/mn_tafs_privacy.templ`, Line: 91, Col: 541}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/mn_tafs_privacy.templ`, Line: 93, Col: 541}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
 			if templ_7745c5c3_Err != nil {
@@ -311,7 +311,7 @@ func tafsPrivacyGoogleMN() templ.Component {
 				var templ_7745c5c3_Var14 string
 				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/mn_tafs_privacy.templ`, Line: 147, Col: 193}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/mn_tafs_privacy.templ`, Line: 149, Col: 193}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 				if templ_7745c5c3_Err != nil {
@@ -330,7 +330,7 @@ func tafsPrivacyGoogleMN() templ.Component {
 				var templ_7745c5c3_Var15 string
 				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/mn_tafs_privacy.templ`, Line: 150, Col: 149}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/mn_tafs_privacy.templ`, Line: 152, Col: 149}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 				if templ_7745c5c3_Err != nil {
@@ -349,7 +349,7 @@ func tafsPrivacyGoogleMN() templ.Component {
 				var templ_7745c5c3_Var16 string
 				templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/mn_tafs_privacy.templ`, Line: 154, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/mn_tafs_privacy.templ`, Line: 156, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 				if templ_7745c5c3_Err != nil {
@@ -358,7 +358,7 @@ func tafsPrivacyGoogleMN() templ.Component {
 				var templ_7745c5c3_Var17 string
 				templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("mn"))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/mn_tafs_privacy.templ`, Line: 154, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/mn_tafs_privacy.templ`, Line: 156, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
 				if templ_7745c5c3_Err != nil {
@@ -367,7 +367,7 @@ func tafsPrivacyGoogleMN() templ.Component {
 				var templ_7745c5c3_Var18 string
 				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("mn").Line)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/mn_tafs_privacy.templ`, Line: 154, Col: 75}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/mn_tafs_privacy.templ`, Line: 156, Col: 75}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 				if templ_7745c5c3_Err != nil {
@@ -380,7 +380,7 @@ func tafsPrivacyGoogleMN() templ.Component {
 				var templ_7745c5c3_Var19 string
 				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("mn").AsksFor)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/mn_tafs_privacy.templ`, Line: 155, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/mn_tafs_privacy.templ`, Line: 157, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
@@ -398,7 +398,7 @@ func tafsPrivacyGoogleMN() templ.Component {
 					var templ_7745c5c3_Var20 string
 					templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/mn_tafs_privacy.templ`, Line: 158, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/mn_tafs_privacy.templ`, Line: 160, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 					if templ_7745c5c3_Err != nil {
@@ -411,7 +411,7 @@ func tafsPrivacyGoogleMN() templ.Component {
 					var templ_7745c5c3_Var21 string
 					templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/mn_tafs_privacy.templ`, Line: 158, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/mn_tafs_privacy.templ`, Line: 160, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
 					if templ_7745c5c3_Err != nil {
@@ -490,7 +490,7 @@ func tafsPrivacyGoogleMN() templ.Component {
 				var templ_7745c5c3_Var22 string
 				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/mn_tafs_privacy.templ`, Line: 193, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/mn_tafs_privacy.templ`, Line: 195, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 				if templ_7745c5c3_Err != nil {
@@ -508,7 +508,7 @@ func tafsPrivacyGoogleMN() templ.Component {
 					var templ_7745c5c3_Var23 string
 					templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/mn_tafs_privacy.templ`, Line: 196, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/mn_tafs_privacy.templ`, Line: 198, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 					if templ_7745c5c3_Err != nil {
@@ -521,7 +521,7 @@ func tafsPrivacyGoogleMN() templ.Component {
 					var templ_7745c5c3_Var24 string
 					templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/mn_tafs_privacy.templ`, Line: 196, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/mn_tafs_privacy.templ`, Line: 198, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 					if templ_7745c5c3_Err != nil {

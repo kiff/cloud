@@ -160,14 +160,14 @@ func TafsPrivacyET() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<li><strong>Teie tafide töö:</strong> iga tafi käivitused, vestlused, aruanded, mälumärkmed ja failid, mida need väljastavad, mida hoiame volitatud töötlejana. Kõik teie konto inimesed näevad faile, mida teie tafid väljastavad.</li><li><strong>Uksed:</strong> kui avate ukse, et inimesed saaksid tafile kirjutada e-posti, Slacki või Telegrami kaudu, hoiab tafsi teenus iga seotud saatjat tema e-posti aadressi, Slacki liikme ID või Telegrami kasutaja ID järgi (WhatsAppi ukse puhul telefoninumbri järgi) koos nimega, mille talle annate, kuni eemaldate ukse või tafi. Sõnum kelleltki, keda te pole sidunud, ootab teid koputusena, koos sellega, kes selle kirjutas ja mida see ütleb, kuni 30 päeva pärast viimast. Seotud saatja sõnum läheb tafi vestlusesse ja seda hoitakse nagu ülejäänud vestlust. Slack ja Telegram edastavad sõnumeid oma tingimustel. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<li><strong>Teie tafide töö:</strong> iga tafi käivitused, vestlused, aruanded, mälumärkmed ja failid, mida need väljastavad, mida hoiame volitatud töötlejana. Kõik teie konto inimesed näevad faile, mida teie tafid väljastavad.</li><li id=\"items\"><strong>Teie tafide kirjed:</strong> see, mida taf teie jaoks loob ja ajakohasena hoiab, näiteks ost, juhtum, tulemus või fail, mida hoiame volitatud töötlejana. Tafi haldajad näevad kõiki selle kirjeid. Igaüks teine, kes näeb tafi lehte, näeb kirjet ainult siis, kui taf luges iga kord, kui kirje kirjutati, ainult teie enda konto andmeid ja kirje ei tsiteeri kedagi teist.</li><li><strong>Uksed:</strong> kui avate ukse, et inimesed saaksid tafile kirjutada e-posti, Slacki või Telegrami kaudu, hoiab tafsi teenus iga seotud saatjat tema e-posti aadressi, Slacki liikme ID või Telegrami kasutaja ID järgi (WhatsAppi ukse puhul telefoninumbri järgi) koos nimega, mille talle annate, kuni eemaldate ukse või tafi. Sõnum kelleltki, keda te pole sidunud, ootab teid koputusena, koos sellega, kes selle kirjutas ja mida see ütleb, kuni 30 päeva pärast viimast. Seotud saatja sõnum läheb tafi vestlusesse ja seda hoitakse nagu ülejäänud vestlust. Slack ja Telegram edastavad sõnumeid oma tingimustel. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var10 string
 			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(doorMailWords("et"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 54, Col: 659}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 55, Col: 659}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 			if templ_7745c5c3_Err != nil {
@@ -193,7 +193,7 @@ func TafsPrivacyET() templ.Component {
 				var templ_7745c5c3_Var11 string
 				templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("et").Sharing)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 77, Col: 34}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 78, Col: 34}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 				if templ_7745c5c3_Err != nil {
@@ -204,14 +204,14 @@ func TafsPrivacyET() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<p>Mõned neist asuvad väljaspool Euroopa Majanduspiirkonda, peamiselt Ameerika Ühendriikides. <a href=\"/et/privacy#transfers\">KIFFi privaatsuspoliitika</a> ütleb, kuidas neid edastusi kaitstakse.</p><p><strong>Teie riik.</strong> Mõne riigi seadused nõuavad rohkem, kui selles poliitikas on öeldud. Mida need lisavad, inglise keeles ja riigi keeles, on lehel <a href=\"/privacy/countries\">Teie riik</a>.</p></section><section id=\"retention\"><h2>8. Kui kaua me neid hoiame</h2><ul><li>See, mida teie tööriistad tafile tagastavad: ainult käivituse lõpuni. Vestluses hoitakse ainult loetut krüpteeritult järgmiste sõnumite jaoks, seda kasutatakse, kuni vestlus on olnud tund aega jõude, ja kõige rohkem neli tundi pärast lugemist, seejärel kustutatakse see automaatselt mõne päeva jooksul.</li><li>Tafi käivitused ja vestlused koos vestluse kokkuvõttega: 30 päeva. Selle mälumärkmed: kuni taf eemaldatakse. Oma vestluse Coachiga võite kustutada ka varem: selle sõnumid ja lisatud failid kustutatakse kohe, kuid kirje selle kohta, et iga selle käivitus toimus, millal ja kui palju see maksis, jääb neiks 30 päevaks. Kui teatad vastusest, hoiab KIFF seda vastust, sinu põhjust ja märkust 180 päeva või kuni sa selle vestluse või oma konto kustutad. KIFF saadab need ka e-postiga meeskonnale, kes teateid loeb, ja seda kirja hoitakse nagu KIFF-i tugipostkasti kirju.</li><li>Coachi lühikesed märkmed järgmise vastuse jaoks, näiteks miks ühendust ei õnnestunud vestluses luua või et Card kinnitati: kuni see vastus need võtab, kõige rohkem 7 päeva; pärast seda selle vestluse osana nii kaua, kui vestlust hoitakse. Koopiat hoitakse 24 tundi, et uuesti saadetud sõnum saaks sama märkme. Vestluse märget kasutatakse ainult selles vestluses.</li><li>Failid, mille vestlusesse lisate: koos sõnumiga, millele need on lisatud, 30 päeva või varem, kui vestlus eemaldatakse, ja igal juhul 38 päeva jooksul. Fail, mida ükski sõnum ei kasuta, eemaldatakse umbes tund pärast üleslaadimist. Konto kustutamine kustutab need.</li><li>Failid, mida teie tafid väljastavad: 30 päeva alates sellest, kui käivitus need lõi, seejärel kustutatakse need automaatselt päeva jooksul. Igaüks teie kontol saab faili varem kustutada valikuga Kustuta kohe: fail ise kaob kohe ja koopiat ei jää; selle nimi, suurus ning taf ja käivitus, mis selle lõi, võivad jääda tafsi salvestuse krüpteeritud ajahetke koopiatesse kuni 35 päevaks ja neid kasutatakse ainult selle taastamiseks pärast tõrget. Tafi eemaldamine või konto kustutamine kustutab selle failid. Faili jagamine saadab faili enda ja jagatud koopia jääb rakendusse, kuhu selle jagasite. Faili allalaadimiseks loome teie konto sisselogitud liikmele lingi, mis lakkab töötamast ühe minuti pärast; muud linki sellele me ei loo.</li><li>See, mida tööriist tagastas, planque'i kirjes iga päringu kohta: 24 tundi. Pärast seda hoiab kirje ainult teavet, kas päring saadeti, et seda ei saadetaks kunagi kaks korda.</li><li>Hallatud ühenduse puhul võib päringu tegev Composio hoida ka selle sisendit ja teenuse vastust oma logides kuni ühe aasta, Ameerika Ühendriikides.</li><li>Ühenduse märk või võti planque'is või hallatud ühenduse sisselogimine Composios: kuni ühenduse katkestate. Kui mõni teine teie ühendus võib kasutada sama kontot selle tarnija juures, hoitakse seda kasutamata, kuni ka see ühendus katkestatakse, ja seejärel tühistatakse. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<p>Mõned neist asuvad väljaspool Euroopa Majanduspiirkonda, peamiselt Ameerika Ühendriikides. <a href=\"/et/privacy#transfers\">KIFFi privaatsuspoliitika</a> ütleb, kuidas neid edastusi kaitstakse.</p><p><strong>Teie riik.</strong> Mõne riigi seadused nõuavad rohkem, kui selles poliitikas on öeldud. Mida need lisavad, inglise keeles ja riigi keeles, on lehel <a href=\"/privacy/countries\">Teie riik</a>.</p></section><section id=\"retention\"><h2>8. Kui kaua me neid hoiame</h2><ul><li>See, mida teie tööriistad tafile tagastavad: ainult käivituse lõpuni. Vestluses hoitakse ainult loetut krüpteeritult järgmiste sõnumite jaoks, seda kasutatakse, kuni vestlus on olnud tund aega jõude, ja kõige rohkem neli tundi pärast lugemist, seejärel kustutatakse see automaatselt mõne päeva jooksul.</li><li>Tafi käivitused ja vestlused koos vestluse kokkuvõttega: 30 päeva. Selle mälumärkmed: kuni taf eemaldatakse. Oma vestluse Coachiga võite kustutada ka varem: selle sõnumid ja lisatud failid kustutatakse kohe, kuid kirje selle kohta, et iga selle käivitus toimus, millal ja kui palju see maksis, jääb neiks 30 päevaks. Kui teatad vastusest, hoiab KIFF seda vastust, sinu põhjust ja märkust 180 päeva või kuni sa selle vestluse või oma konto kustutad. KIFF saadab need ka e-postiga meeskonnale, kes teateid loeb, ja seda kirja hoitakse nagu KIFF-i tugipostkasti kirju.</li><li>Coachi lühikesed märkmed järgmise vastuse jaoks, näiteks miks ühendust ei õnnestunud vestluses luua või et Card kinnitati: kuni see vastus need võtab, kõige rohkem 7 päeva; pärast seda selle vestluse osana nii kaua, kui vestlust hoitakse. Koopiat hoitakse 24 tundi, et uuesti saadetud sõnum saaks sama märkme. Vestluse märget kasutatakse ainult selles vestluses.</li><li>Failid, mille vestlusesse lisate: koos sõnumiga, millele need on lisatud, 30 päeva või varem, kui vestlus eemaldatakse, ja igal juhul 38 päeva jooksul. Fail, mida ükski sõnum ei kasuta, eemaldatakse umbes tund pärast üleslaadimist. Konto kustutamine kustutab need.</li><li>Failid, mida teie tafid väljastavad: 30 päeva alates sellest, kui käivitus need lõi, seejärel kustutatakse need automaatselt päeva jooksul. Igaüks teie kontol saab faili varem kustutada valikuga Kustuta kohe: fail ise kaob kohe ja koopiat ei jää; selle nimi, suurus ning taf ja käivitus, mis selle lõi, võivad jääda tafsi salvestuse krüpteeritud ajahetke koopiatesse kuni 35 päevaks ja neid kasutatakse ainult selle taastamiseks pärast tõrget. Tafi eemaldamine või konto kustutamine kustutab selle failid. Faili jagamine saadab faili enda ja jagatud koopia jääb rakendusse, kuhu selle jagasite. Faili allalaadimiseks loome teie konto sisselogitud liikmele lingi, mis lakkab töötamast ühe minuti pärast; muud linki sellele me ei loo.</li><li id=\"items-kept\">Tafi kirjed: 30 päeva pärast nende viimast muudatust, igaüks koos oma viimase 10 versiooniga, seejärel kustutatakse need automaatselt mõne päeva jooksul. Tafi eemaldamine või konto kustutamine kustutab need varem. Kustutatud kirje võib jääda tafsi salvestuse krüpteeritud ajahetke koopiatesse kuni 35 päevaks ja neid kasutatakse ainult selle taastamiseks pärast tõrget. „Ekspordi minu vestlused“ sisaldab kirjeid, mida näete.</li><li>See, mida tööriist tagastas, planque'i kirjes iga päringu kohta: 24 tundi. Pärast seda hoiab kirje ainult teavet, kas päring saadeti, et seda ei saadetaks kunagi kaks korda.</li><li>Hallatud ühenduse puhul võib päringu tegev Composio hoida ka selle sisendit ja teenuse vastust oma logides kuni ühe aasta, Ameerika Ühendriikides.</li><li>Ühenduse märk või võti planque'is või hallatud ühenduse sisselogimine Composios: kuni ühenduse katkestate. Kui mõni teine teie ühendus võib kasutada sama kontot selle tarnija juures, hoitakse seda kasutamata, kuni ka see ühendus katkestatakse, ja seejärel tühistatakse. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var12 string
 			templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("et"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 92, Col: 315}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 94, Col: 315}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
 			if templ_7745c5c3_Err != nil {
@@ -311,7 +311,7 @@ func tafsPrivacyGoogleET() templ.Component {
 				var templ_7745c5c3_Var14 string
 				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 147, Col: 155}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 149, Col: 155}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 				if templ_7745c5c3_Err != nil {
@@ -330,7 +330,7 @@ func tafsPrivacyGoogleET() templ.Component {
 				var templ_7745c5c3_Var15 string
 				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 150, Col: 121}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 152, Col: 121}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 				if templ_7745c5c3_Err != nil {
@@ -349,7 +349,7 @@ func tafsPrivacyGoogleET() templ.Component {
 				var templ_7745c5c3_Var16 string
 				templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 154, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 156, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 				if templ_7745c5c3_Err != nil {
@@ -358,7 +358,7 @@ func tafsPrivacyGoogleET() templ.Component {
 				var templ_7745c5c3_Var17 string
 				templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("et"))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 154, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 156, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
 				if templ_7745c5c3_Err != nil {
@@ -367,7 +367,7 @@ func tafsPrivacyGoogleET() templ.Component {
 				var templ_7745c5c3_Var18 string
 				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("et").Line)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 154, Col: 75}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 156, Col: 75}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 				if templ_7745c5c3_Err != nil {
@@ -380,7 +380,7 @@ func tafsPrivacyGoogleET() templ.Component {
 				var templ_7745c5c3_Var19 string
 				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("et").AsksFor)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 155, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 157, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
@@ -398,7 +398,7 @@ func tafsPrivacyGoogleET() templ.Component {
 					var templ_7745c5c3_Var20 string
 					templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 158, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 160, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 					if templ_7745c5c3_Err != nil {
@@ -411,7 +411,7 @@ func tafsPrivacyGoogleET() templ.Component {
 					var templ_7745c5c3_Var21 string
 					templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 158, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 160, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
 					if templ_7745c5c3_Err != nil {
@@ -490,7 +490,7 @@ func tafsPrivacyGoogleET() templ.Component {
 				var templ_7745c5c3_Var22 string
 				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 193, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 195, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 				if templ_7745c5c3_Err != nil {
@@ -508,7 +508,7 @@ func tafsPrivacyGoogleET() templ.Component {
 					var templ_7745c5c3_Var23 string
 					templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 196, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 198, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 					if templ_7745c5c3_Err != nil {
@@ -521,7 +521,7 @@ func tafsPrivacyGoogleET() templ.Component {
 					var templ_7745c5c3_Var24 string
 					templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 196, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/et_tafs_privacy.templ`, Line: 198, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 					if templ_7745c5c3_Err != nil {
