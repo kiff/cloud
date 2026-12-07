@@ -29,7 +29,7 @@ func TestTafsPrivacyNamesWhatATafsItemsKeep(t *testing.T) {
 		"30 days after their last change, each with its last 10 versions",
 		"Removing the taf or deleting your account deletes them sooner.",
 		"for up to 35 days, used only to restore it after a failure",
-		"Export my chats includes the items you can see.",
+		"A copy of your data that you ask for includes the items you can see.",
 	} {
 		if !strings.Contains(s, want) {
 			t.Errorf("/tafs/privacy lacks %q", want)
