@@ -3,6 +3,7 @@ package handlers_test
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -208,5 +209,89 @@ func TestASignInThatFailsAfterThePickLeavesTheOldPhone(t *testing.T) {
 	}
 	if _, err := rig.sessions.GetByHash(ctx, old.TokenHash, rig.now); err != nil {
 		t.Fatalf("a sign-in that failed ended the old phone's session: %v", err)
+	}
+}
+
+// Only a phone that approves is offered: one signed in without an approval key (it only views) is never offered for
+// "Replace this one", whatever its kind.
+func TestAPhoneThatDoesntApproveIsNeverOfferedToReplace(t *testing.T) {
+	t.Parallel()
+	rig, _ := devicesRig(t, "tenant-1", "user-abc")
+	_, k := newKey(t)
+	viewer := signIn(t, rig, map[string]string{"public_key": k, "device_name": "Pixel", "platform": "android", "kind": "android_phone"})
+	rig.advance(time.Minute)
+	_, k2 := newKey(t)
+	_, a2 := newKey(t)
+	approver := signIn(t, rig, map[string]string{"public_key": k2, "approval_public_key": a2, "device_name": "Galaxy", "platform": "android", "kind": "android_phone"})
+	rig.advance(time.Minute)
+	if viewer.DeviceID == "" || approver.DeviceID == "" {
+		t.Fatalf("both sign-ins should be devices: %q %q", viewer.DeviceID, approver.DeviceID)
+	}
+
+	_, k3 := newKey(t)
+	_, a3 := newKey(t)
+	b, _ := json.Marshal(map[string]string{"public_key": k3, "approval_public_key": a3, "device_name": "OPPO", "platform": "android", "kind": "android_phone"})
+	rec := httptest.NewRecorder()
+	rig.pub.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/v1/auth/device/start", bytes.NewReader(b)))
+	var started struct {
+		UserCode string `json:"user_code"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &started); err != nil || rec.Code != http.StatusOK {
+		t.Fatalf("start: %d %s", rec.Code, rec.Body.String())
+	}
+	rec = httptest.NewRecorder()
+	rig.authed.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/v1/auth/device/pending?user_code="+started.UserCode, nil))
+	var got map[string]any
+	_ = json.Unmarshal(rec.Body.Bytes(), &got)
+	offered, _ := got["replaceable"].([]any)
+	if len(offered) != 1 || offered[0].(map[string]any)["id"] != approver.DeviceID {
+		t.Fatalf("offered %v, want the approving phone alone (never the one that only views, %s)", offered, viewer.DeviceID)
+	}
+	// And picking it anyway approves nothing.
+	body, _ := json.Marshal(map[string]string{"user_code": started.UserCode, "replaces": viewer.DeviceID})
+	rec = httptest.NewRecorder()
+	req := httptest.NewRequest(http.MethodPost, "/v1/auth/device/approve", bytes.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	rig.authed.ServeHTTP(rec, req)
+	if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "replace_refused") {
+		t.Fatalf("a pick of the phone that only views: %d %s", rec.Code, rec.Body.String())
+	}
+}
+
+// A re-link (the same phone asking to approve again with a new key) is never offered anything to replace, even with
+// other approving phones of the same class on the account: it adds no device.
+func TestARelinkIsOfferedNothingToReplace(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	r := &relinkRig{t: t, sessions: auth.NewMemoryDeveloperSessionStore(), now: time.Now().UTC(), notices: &fakeNotices{}}
+	r.deviceKey, r.deviceDER = p256(t)
+	_, r.oldDER = p256(t)
+	devices := auth.NewMemoryDeviceStore()
+	for i, der := range [][]byte{r.deviceDER, func() []byte { _, d := p256(t); return d }()} {
+		if err := devices.Insert(ctx, auth.ApprovalDevice{ID: auth.NewDeviceID(), Tenant: "tenant-1", Subject: "user-abc", Name: []string{"Pixel", "Galaxy"}[i],
+			Platform: "android", Kind: auth.DeviceAndroidPhone, PublicKey: der, HasApprovalKey: true, CreatedAt: r.now}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := r.sessions.Insert(ctx, auth.DeveloperSession{ID: "sess-phone", Subject: "user-abc", Tenant: "tenant-1",
+		TokenHash: sha256.Sum256([]byte("tok")), CreatedAt: r.now, ExpiresAt: r.now.Add(time.Hour),
+		DevicePublicKey: r.deviceDER, ApprovalPublicKey: r.oldDER}); err != nil {
+		t.Fatal(err)
+	}
+	h := handlers.NewDeviceAuthHandler(r.sessions, handlers.WithDeviceStore(devices), handlers.WithDeviceClock(func() time.Time { return r.now }))
+	r.inner, r.public = http.NewServeMux(), http.NewServeMux()
+	h.RegisterAuthenticated(r.inner)
+	h.RegisterPublic(r.public)
+	r.phone = withFakeIdentity(auth.DefaultRoutePolicy().Wrap(r.inner), auth.Identity{Subject: "user-abc", Tenant: "tenant-1",
+		Method: auth.MethodDeveloper, Roles: []string{"tenant_owner"}, DeviceKey: r.deviceDER, DeviceSessionID: "sess-phone"})
+
+	newKey, newDER := p256(t)
+	_, userCode := r.started(newDER, newKey)
+	rec := r.browser("tenant-1", "user-abc", http.MethodGet, "/v1/auth/device/pending?user_code="+userCode, nil)
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"relink":true`) {
+		t.Fatalf("pending: %d %s", rec.Code, rec.Body.String())
+	}
+	if strings.Contains(rec.Body.String(), "replaceable") {
+		t.Fatalf("a re-link was offered phones to replace: %s", rec.Body.String())
 	}
 }
