@@ -467,3 +467,33 @@ func (s *PostgresStore) StampErasing(ctx context.Context, id string, at time.Tim
 	}
 	return nil
 }
+
+// RestoreByLink implements LinkRestorer in one UPDATE: the status, the
+// deletion's origin, the erase, the window and the link's hash are all
+// checked under the row's lock, and the hash goes with the status change,
+// so two clicks at once restore once and the sweep's erasing stamp and a
+// restore never both win (StampErasing needs deleted_pending).
+func (s *PostgresStore) RestoreByLink(ctx context.Context, id, hash string, now time.Time) error {
+	const stmt = `
+		UPDATE ` + MetaSchema + `.tenants
+		SET status = $1,
+		    metadata = COALESCE(NULLIF(metadata, 'null'::jsonb), '{}'::jsonb) - '` + MetadataKeyRestoreLink + `'
+		WHERE id = $2 AND status = $3
+		  AND metadata->>'` + MetadataKeyRestoreLink + `' = $4
+		  AND metadata->>'` + MetadataKeyDeletedVia + `' = $5
+		  AND NOT (metadata ? '` + MetadataKeyErasingAt + `')
+		  AND NOT (metadata ? '` + MetadataKeyDeleteIntent + `')
+		  AND (metadata->>'` + MetadataKeyGraceWindowEnds + `')::timestamptz > $6
+	`
+	if hash == "" {
+		return ErrRestoreRefused
+	}
+	tag, err := s.pool.Exec(ctx, stmt, string(StatusActive), id, string(StatusDeletedPending), hash, DeletedViaWeb, now.UTC())
+	if err != nil {
+		return fmt.Errorf("restore by link: %w", err)
+	}
+	if tag.RowsAffected() == 0 {
+		return ErrRestoreRefused
+	}
+	return nil
+}

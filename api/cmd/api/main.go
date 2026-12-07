@@ -2023,7 +2023,12 @@ func newRouter(deps routerDeps) http.Handler {
 		// GET /v1/me/export. apiKeyStore / receiptStore may be nil
 		// in a stripped smoke run; the bundle omits those sections.
 		accountHandler := handlers.NewAccountHandler(deps.tenantStore, deps.apiKeyStore, deps.receiptStore).WithStepUp(deps.stepUp).WithSessions(deps.devSessionStore).
-			WithDeletionKick(deps.deletionKicks.Kick)
+			WithDeletionKick(deps.deletionKicks.Kick).WithRuntimeReset(deps.runtimeResetter)
+		// A dashboard deletion emails its owner a link that restores it inside the
+		// grace window, and the restore emails them that it's done.
+		if rn, ok := deps.customerNotifier.(notify.RestoreNotifier); ok && deps.customerNotifier != nil && deps.ownerEmail != nil {
+			accountHandler.WithRestoreEmail(deps.ownerEmail, rn, deps.appBaseURL, deps.logger)
+		}
 		// The Data Act's export: the account's Cards with their versions, and
 		// every decision in its Record.
 		if deps.mandateStore != nil {

@@ -332,6 +332,13 @@ func run() error {
 	mountPricing(mux, offer)
 	mux.Handle("GET /privacy", handlers.Privacy())
 	mux.Handle("GET /account/deleted", handlers.AccountDeleted(sessions))
+	// The page a dashboard deletion's emailed link opens: GET shows a button,
+	// its POST restores the account inside the grace window. Its POST is
+	// same-origin only through serverHandler's SameOriginOnly, like every
+	// route on this mux.
+	restorePage := handlers.AccountRestore(sessionAPIClient, logger)
+	mux.Handle("GET /account/restore/{token}", restorePage)
+	mux.Handle("POST /account/restore/{token}", restorePage)
 	mux.Handle("GET /terms", handlers.Terms())
 	mux.Handle("GET /legal/dpa", handlers.DPA())
 	mux.Handle("GET /legal/sla", handlers.SLA())
