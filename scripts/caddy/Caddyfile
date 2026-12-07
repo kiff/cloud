@@ -160,7 +160,14 @@ app.kiff.dev {
 			# 90 days (privacy#retention): Caddy's default, pinned.
 			roll_keep_for 2160h
 		}
-		format json
+		# A restore link's token is its only credential, and it's in the
+		# page's path: the log keeps the path without it.
+		format filter {
+			wrap json
+			fields {
+				request>uri regexp ^/account/restore/[^?#]* /account/restore/redacted
+			}
+		}
 	}
 
 	reverse_proxy 127.0.0.1:8081 127.0.0.1:8091 {
@@ -188,7 +195,14 @@ kiff.dev {
 			# 90 days (privacy#retention): Caddy's default, pinned.
 			roll_keep_for 2160h
 		}
-		format json
+		# A restore link's token is its only credential, and it's in the
+		# page's path: the log keeps the path without it.
+		format filter {
+			wrap json
+			fields {
+				request>uri regexp ^/account/restore/[^?#]* /account/restore/redacted
+			}
+		}
 	}
 
 	reverse_proxy 127.0.0.1:8081 127.0.0.1:8091 {

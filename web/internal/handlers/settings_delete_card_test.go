@@ -17,12 +17,17 @@ func TestSettings_DeleteCardOnlyForWhoMayDelete(t *testing.T) {
 	for _, want := range []string{
 		`<h2>Danger zone</h2>`,
 		"its tafs stop, its connections are signed out and its keys stop working",
-		"mailto:privacy@kiff.dev",
+		"use the link we email to the account's address",
+		"It works once",
 		"each connection needs a new sign-in",
+		"its keys don't come back",
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("the delete card should say %q", want)
 		}
+	}
+	if strings.Contains(body, "mailto:privacy@kiff.dev") {
+		t.Error("the delete card still sends a restore to privacy@kiff.dev: the emailed link restores it")
 	}
 	if strings.Contains(body, "after a 30-day grace window") {
 		t.Error("the delete card still reads as if nothing happens for 30 days")

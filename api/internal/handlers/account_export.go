@@ -44,6 +44,11 @@ type AccountHandler struct {
 	// deletionKick sends a dashboard deletion's halts to tafs cloud and
 	// planque at once, not at the next reconcile; nil: the reconcile alone.
 	deletionKick func(tenantID string)
+	// restore emails a dashboard deletion's restore link, and the restore's
+	// confirmation; nil: neither (WithRestoreEmail).
+	restore *restoreMail
+	// resetter evicts a restored account's cached runtime; nil: none.
+	resetter RuntimeResetter
 }
 
 // WithDeletionKick sends a dashboard deletion's steps at once, right after
@@ -80,10 +85,12 @@ func (h *AccountHandler) WithSessions(s auth.DeveloperSessionStore) *AccountHand
 }
 
 // RegisterPublic mounts what needs no session: finishing a deletion the
-// account accepted, whose signature is its authority.
+// account accepted, whose signature is its authority, and restoring one by
+// its emailed link, whose token is its authority.
 func (h *AccountHandler) RegisterPublic(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/account-deletions/finish", h.finishDeletion)
 	mux.HandleFunc("POST /v1/account-deletions/status", h.deletionStatus)
+	mux.HandleFunc("POST /v1/account-deletions/restore", h.restoreByLink)
 }
 
 func (h *AccountHandler) WithStepUp(s *auth.StepUp) *AccountHandler {
@@ -417,6 +424,15 @@ func (h *AccountHandler) delete(w http.ResponseWriter, r *http.Request) {
 	if len(id.DeviceKey) > 0 || auth.DeviceSigned(r.Context()) {
 		via = tenant.DeletedViaApp
 	}
+	// A dashboard deletion can be undone inside its window, by the link the
+	// owner is emailed: its hash is kept first, so the link works as soon as
+	// the deletion commits. Any other deletion drops a hash an earlier one
+	// left. Nothing is deleted when either write fails.
+	link, err := h.newRestoreLink(r.Context(), id.Tenant, via == tenant.DeletedViaWeb)
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "the deletion could not start; try again"})
+		return
+	}
 	resp, err := softDeleteTenant(r.Context(), h.tenants, h.keys, id.Tenant, via)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
@@ -425,6 +441,9 @@ func (h *AccountHandler) delete(w http.ResponseWriter, r *http.Request) {
 	// The account stops at tafs cloud and planque now, not at the next reconcile. The app's own deletion has its path.
 	if via == tenant.DeletedViaWeb && h.deletionKick != nil {
 		h.deletionKick(id.Tenant)
+	}
+	if until, perr := time.Parse(time.RFC3339, resp.GraceWindowEnds); perr == nil {
+		h.sendRestoreLink(id.Tenant, link, until)
 	}
 	writeJSON(w, http.StatusAccepted, resp)
 }

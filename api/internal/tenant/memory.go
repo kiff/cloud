@@ -294,3 +294,23 @@ func (s *MemoryStore) StampErasing(_ context.Context, id string, at time.Time) e
 	s.byID[id] = t
 	return nil
 }
+
+// RestoreByLink implements LinkRestorer.
+func (s *MemoryStore) RestoreByLink(_ context.Context, id, hash string, now time.Time) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	t, ok := s.byID[id]
+	if !ok || !restorableByLink(t, hash, now) {
+		return ErrRestoreRefused
+	}
+	m := make(map[string]any, len(t.Metadata))
+	for k, v := range t.Metadata {
+		if k != MetadataKeyRestoreLink {
+			m[k] = v
+		}
+	}
+	t.Metadata = m
+	t.Status = StatusActive
+	s.byID[id] = t
+	return nil
+}

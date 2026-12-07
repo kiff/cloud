@@ -1,0 +1,52 @@
+package pages
+
+import "github.com/kiff/cloud/web/internal/components"
+
+// The page a restore link opens, and what it says once its button is used.
+type AccountRestoreState int
+
+const (
+	// AccountRestoreAsk: the link was opened; nothing is restored until
+	// the button is used.
+	AccountRestoreAsk AccountRestoreState = iota
+	// AccountRestoreDone: the account is restored.
+	AccountRestoreDone
+	// AccountRestoreNotValid: the link restores nothing.
+	AccountRestoreNotValid
+	// AccountRestoreFailed: KIFF couldn't answer; the link still works.
+	AccountRestoreFailed
+)
+
+// AccountRestore is the restore page. action is where its button posts: the
+// page's own path, the link's token in it.
+templ AccountRestore(state AccountRestoreState, action string) {
+	@components.LayoutSite("KIFF — restore your account", "", "css/prose.css", "css/whitepaper.css") {
+		<article class="whitepaper">
+			<div class="whitepaper-body prose">
+				switch state {
+					case AccountRestoreDone:
+						<h1>Your account is restored</h1>
+						<p>Sign in to use it again. Its tafs are back. Each connection needs a new sign-in, and new keys need to be made.</p>
+						<p><a href="/sign-in">Sign in</a></p>
+					case AccountRestoreNotValid:
+						<h1>This link can't restore an account</h1>
+						<p>It was used already, or its time is over. An account is kept for 30 days after its deletion, then erased.</p>
+						<p>If you need help, email <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>.</p>
+					case AccountRestoreFailed:
+						<h1>Your account couldn't be restored just now</h1>
+						<p>Nothing changed, and the link still works. Try again in a few minutes.</p>
+						<form method="post" action={ templ.SafeURL(action) }>
+							<button type="submit" class="btn btn-primary">Try again</button>
+						</form>
+					default:
+						<h1>Restore your account</h1>
+						<p>Your KIFF account's deletion was requested. Restore it to bring back its tafs, Cards and history. Each connection will need a new sign-in, and its keys don't come back: you make new ones after you sign in.</p>
+						<p>Restoring doesn't sign you in. You sign in afterwards, as before.</p>
+						<form method="post" action={ templ.SafeURL(action) }>
+							<button type="submit" class="btn btn-primary">Restore my account</button>
+						</form>
+				}
+			</div>
+		</article>
+	}
+}
