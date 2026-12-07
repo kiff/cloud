@@ -285,18 +285,21 @@ var nameWriteWords = []string{"write", "post", "put", "patch", "create", "update
 //     a rule knows);
 //   - the tool isn't on the control server.
 func pinnedRead(t ClassedTool, decisive string) bool {
-	if t.Operation == "" || !t.ReadOnly || t.Destructive || t.Money || t.Control {
+	if !t.ReadOnly || t.Destructive || t.Money || t.Control {
 		return false
 	}
+	// No pin, or a bare verb (Get), has no read verb with its underscore.
 	op := snake(t.Operation)
-	if !hasPrefix(op, readVerbs) || nameClass(ClassedTool{Universal: true}, op) != ClassWrite {
+	if !hasPrefix(op, readVerbs) {
 		return false
 	}
-	if containsAny(op, irreversibleWords) || containsAny(op, moneyWords) || containsAny(op, universalMoneyNouns) || containsAny(op, accessNouns) {
+	// Classed on the universal classes without the read-only mark, the
+	// operation is a plain write only when no irreversible, delete, money or
+	// access word is in it (get_invoices_invoice_void, get_payouts).
+	if nameClass(ClassedTool{Universal: true}, op) != ClassWrite {
 		return false
 	}
-	_, rest, _ := strings.Cut(op, "_")
-	if rest == "" || hasLaterVerb(rest) {
+	if _, rest, _ := strings.Cut(op, "_"); hasLaterVerb(rest) {
 		return false
 	}
 	for _, n := range []string{decisive, strings.ToLower(t.Name)} {

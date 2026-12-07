@@ -84,3 +84,40 @@ func TestAnAgentCannotSetThePinnedOperation(t *testing.T) {
 		t.Fatalf("got %v, %v: want the pinned operation sent", sent, err)
 	}
 }
+
+// pinnedRead holds each of its conditions on its own, not only through step
+// 6's other gates: from the one case that opens, each change of one fact
+// closes it.
+func TestPinnedReadHoldsEachConditionOnItsOwn(t *testing.T) {
+	open := ClassedTool{App: "stripe", Name: "stripe_api_read", Operation: "GetInvoices", ReadOnly: true, Universal: true}
+	if !pinnedRead(open, "api_read") {
+		t.Fatal("the open case doesn't open")
+	}
+	for why, change := range map[string]func(*ClassedTool, *string){
+		"no pin":                     func(c *ClassedTool, _ *string) { c.Operation = "" },
+		"not read-only":              func(c *ClassedTool, _ *string) { c.ReadOnly = false },
+		"destructive":                func(c *ClassedTool, _ *string) { c.Destructive = true },
+		"money mark":                 func(c *ClassedTool, _ *string) { c.Money = true },
+		"control server":             func(c *ClassedTool, _ *string) { c.Control = true },
+		"not a read verb":            func(c *ClassedTool, _ *string) { c.Operation = "PostInvoices" },
+		"a bare read verb":           func(c *ClassedTool, _ *string) { c.Operation = "Get" },
+		"an irreversible verb after": func(c *ClassedTool, _ *string) { c.Operation = "GetInvoicesSendAll" },
+		"an irreversible word":       func(c *ClassedTool, _ *string) { c.Operation = "GetInvoicesInvoiceVoid" },
+		"a delete verb after":        func(c *ClassedTool, _ *string) { c.Operation = "ListInvoicesDeleteOld" },
+		"a write verb after":         func(c *ClassedTool, _ *string) { c.Operation = "GetInvoicesUpdateLines" },
+		"a money word":               func(c *ClassedTool, _ *string) { c.Operation = "GetPayouts" },
+		"a universal money noun":     func(c *ClassedTool, _ *string) { c.Operation = "GetSepaMandates" },
+		"an access noun":             func(c *ClassedTool, _ *string) { c.Operation = "GetWebhookEndpoints" },
+		"a write word in the name":   func(_ *ClassedTool, d *string) { *d = "api_write" },
+		"a write verb in the name":   func(_ *ClassedTool, d *string) { *d = "api_update" },
+		"a write word in the tool":   func(c *ClassedTool, _ *string) { c.Name = "stripe_api_read_post" },
+		"a delete verb in the tool":  func(c *ClassedTool, _ *string) { c.Name = "stripe_delete_read" },
+		"an irreversible verb, tool": func(c *ClassedTool, _ *string) { c.Name = "stripe_send_read" },
+	} {
+		c, d := open, "api_read"
+		change(&c, &d)
+		if pinnedRead(c, d) {
+			t.Errorf("%s: opened %+v (%s)", why, c, d)
+		}
+	}
+}
