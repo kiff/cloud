@@ -36,6 +36,23 @@ func TestParseShownName(t *testing.T) {
 			t.Errorf("ParseShownName with U+%04X inside = %q, accepted", m, got)
 		}
 	}
+	// One of each hidden class, by code point: zero-width space, BOM, word
+	// joiner, soft hyphen, Mongolian vowel separator, the deprecated format
+	// controls, interlinear annotation, tag characters, Hangul fillers and
+	// the combining grapheme joiner.
+	hidden := []rune{0x200B, 0xFEFF, 0x2060, 0x00AD, 0x180E, 0x206A, 0x206F, 0xFFF9, 0xFFFB,
+		0xE0001, 0xE0041, 0xE007F, 0x115F, 0x3164, 0xFFA0, 0x034F}
+	for _, h := range hidden {
+		if got, valid := tenant.ParseShownName("Acme" + string(h) + "Ltd"); valid {
+			t.Errorf("ParseShownName with U+%04X = %q, accepted", h, got)
+		}
+	}
+	// What scripts and emoji need stays: the joiners and variation selectors.
+	for _, v := range []string{"\u0915\u094D\u200D\u0937", "\U0001F469\u200D\U0001F4BB", "\u2764\uFE0F", "\u845B\U000E0100"} {
+		if got, valid := tenant.ParseShownName(v); !valid || got != v {
+			t.Errorf("ParseShownName(%q) = %q, %v; want it kept", v, got, valid)
+		}
+	}
 	for _, v := range []string{"", "   ", strings.Repeat("a", 81), "\xff"} {
 		if _, valid := tenant.ParseShownName(v); valid {
 			t.Errorf("ParseShownName(%q) accepted", v)

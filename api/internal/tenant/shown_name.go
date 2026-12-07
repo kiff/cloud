@@ -16,9 +16,8 @@ const MetadataKeyShownName = "shown_name"
 const MaxShownNameLen = 80
 
 // ParseShownName trims a shown name and accepts it if it has 1 to 80
-// characters, no control character, no direction mark and no line or
-// paragraph separator. It's quoted at the top of messages to people
-// outside the account, so a mark that reorders the line around it is
+// characters and nothing a reader can't see. It's quoted at the top of
+// messages to people outside the account, so a hidden character is
 // refused, not cleaned: what the owner typed is what is sent.
 func ParseShownName(value string) (string, bool) {
 	value = strings.TrimSpace(value)
@@ -26,11 +25,23 @@ func ParseShownName(value string) (string, bool) {
 		return "", false
 	}
 	for _, r := range value {
-		if unicode.IsControl(r) || unicode.Is(unicode.Bidi_Control, r) || r == '\u2028' || r == '\u2029' {
+		if hiddenRune(r) {
 			return "", false
 		}
 	}
 	return value, true
+}
+
+// hiddenRune is a character a person reading the name can't see, from
+// Unicode's own properties: a control, a line or paragraph separator, a
+// format character (direction marks, zero-width spaces, tag characters)
+// other than the joiners scripts and emoji need, or another default
+// ignorable code point (the Hangul fillers). The zero-width non-joiner and
+// joiner and the variation selectors are kept.
+func hiddenRune(r rune) bool {
+	return unicode.IsControl(r) || r == '\u2028' || r == '\u2029' ||
+		(unicode.Is(unicode.Cf, r) && !unicode.Is(unicode.Join_Control, r)) ||
+		unicode.Is(unicode.Other_Default_Ignorable_Code_Point, r)
 }
 
 // ShownNameFor is the account's shown name, or "" when none is set or the

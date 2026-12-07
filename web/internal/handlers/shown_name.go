@@ -45,7 +45,7 @@ func (h *DashboardHandler) setShownName(w http.ResponseWriter, r *http.Request) 
 		http.Redirect(w, r, "/sign-in", http.StatusFound)
 		return
 	case err != nil:
-		fail("The name could not be saved. Use up to 80 characters, on one line.")
+		fail("The name could not be saved. Use up to 80 characters, on one line, with no hidden characters such as direction marks.")
 		return
 	}
 	_ = h.sessions.IssueFlash(w, session.Flash{Kind: session.FlashNotificationSaved, Message: "Name saved."})
