@@ -7,11 +7,11 @@ import (
 	"testing"
 )
 
-// tafs Privacy no longer names mail among the sites tafs treats apart, in every language: tafs
-// doesn't recognise a mail site, so Coach reads the page in front on one and a taf may take its
-// picture. Two sentences named it: the page-in-front exception for a message to Coach, and the
-// list tafs recognises sites by. Each row holds, for both sentences, the words with mail, which
-// must be gone, and the words without it, which must be there.
+// tafs Privacy no longer names mail or health among the sites tafs treats apart, in every
+// language: tafs recognises neither, so Coach reads the page in front on one and a taf may take
+// its picture. Two sentences named them: the page-in-front exception for a message to Coach, and
+// the list tafs recognises sites by. Each row holds, for both sentences, the words with mail and
+// the later words with health only; both must be gone (the owner's list replaced them).
 var privacyNoMailSites = map[string][4]string{
 	"":     {"bank, payment, mail or health site", "bank, payment or health site", "payment, mail, health and government", "payment, health and government"},
 	"ar":   {"أو الدفع أو البريد أو الصحة", "أو الدفع أو الصحة", "والمدفوعات والبريد والصحة", "والمدفوعات والصحة"},
@@ -88,8 +88,8 @@ func TestTafsPrivacyNamesNoMailSites(t *testing.T) {
 			if strings.Contains(page, row[i]) {
 				t.Errorf("%s: still names mail sites: %q", f, row[i])
 			}
-			if !strings.Contains(page, row[i+1]) {
-				t.Errorf("%s: lost the sentence's words without mail: %q", f, row[i+1])
+			if strings.Contains(page, row[i+1]) {
+				t.Errorf("%s: still names health sites: %q", f, row[i+1])
 			}
 		}
 	}
