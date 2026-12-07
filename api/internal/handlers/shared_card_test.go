@@ -71,7 +71,12 @@ func TestSharedCardAPI(t *testing.T) {
 		if as == "runtime" {
 			id = runtimeKey()
 		}
-		return do(t, mux, id, http.MethodPut, "/v1/me/mandates/team/holders", map[string]any{"subjects": subjects, "expected": current})
+		body := map[string]any{"subjects": subjects, "expected": current}
+		if as == "phone" {
+			// The owner's phone, signed with its approval key.
+			return doApproved(t, mux, id, http.MethodPut, "/v1/me/mandates/team/holders", body)
+		}
+		return do(t, mux, id, http.MethodPut, "/v1/me/mandates/team/holders", body)
 	}
 	// a review: the list the change was made from is required, and
 	// a stale one is refused.
@@ -93,7 +98,12 @@ func TestSharedCardAPI(t *testing.T) {
 	if rr := put("owner"); rr.Code != http.StatusBadRequest {
 		t.Errorf("empty: %d", rr.Code)
 	}
-	if rr := put("owner", "agent-a", "agent-b", "agent-c"); rr.Code != http.StatusOK || subjectsOf(rr.Body.String()) != "agent-a,agent-b,agent-c" {
+	// Another holder widens the Card: from a session with no device it's
+	// refused, and the phone's approval key adds it.
+	if rr := put("owner", "agent-a", "agent-b", "agent-c"); rr.Code != http.StatusForbidden || !strings.Contains(rr.Body.String(), "critical_key_required") {
+		t.Fatalf("add a holder with no device: %d %s", rr.Code, rr.Body.String())
+	}
+	if rr := put("phone", "agent-a", "agent-b", "agent-c"); rr.Code != http.StatusOK || subjectsOf(rr.Body.String()) != "agent-a,agent-b,agent-c" {
 		t.Fatalf("add a holder: %d %s", rr.Code, rr.Body.String())
 	}
 

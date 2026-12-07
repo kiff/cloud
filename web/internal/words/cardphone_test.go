@@ -39,7 +39,7 @@ func TestPortugueseCardIsMasculineOnTheWeb(t *testing.T) {
 	// %v writes every line of a language's struct, slices and maps included.
 	var lines []string
 	for _, tag := range []string{"pt", "pt-BR"} {
-		lines = append(lines, cardPhone[tag], fmt.Sprintf("%v", coach[tag]), fmt.Sprintf("%v", upgrade[tag]), fmt.Sprintf("%v", buying[tag]))
+		lines = append(lines, cardPhone[tag], cardRoomPhone[tag], fmt.Sprintf("%v", coach[tag]), fmt.Sprintf("%v", upgrade[tag]), fmt.Sprintf("%v", buying[tag]))
 	}
 	for _, s := range lines {
 		if m := feminine.FindString(s); m != "" {

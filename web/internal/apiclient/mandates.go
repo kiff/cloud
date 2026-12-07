@@ -315,6 +315,24 @@ type MandateRejectedError struct {
 // (words.CardPhone).
 const CodeCriticalKeyRequired = "critical_key_required"
 
+// CriticalKeyRequired reports whether err is the cloud's refusal of a change
+// that widens a Card (CodeCriticalKeyRequired), from any Card route: a
+// MandateRejectedError's code, or a StatusError's 403 answer that names it.
+func CriticalKeyRequired(err error) bool {
+	var rejected *MandateRejectedError
+	if errors.As(err, &rejected) {
+		return rejected.Code == CodeCriticalKeyRequired
+	}
+	var status *StatusError
+	if errors.As(err, &status) && status.Status == http.StatusForbidden {
+		var e struct {
+			Error string `json:"error"`
+		}
+		return json.Unmarshal([]byte(status.Body), &e) == nil && e.Error == CodeCriticalKeyRequired
+	}
+	return false
+}
+
 func (e *MandateRejectedError) Error() string { return e.Message }
 
 // IssueMandateRequest is the body of POST /v1/me/mandates.
@@ -478,7 +496,11 @@ func (c *Client) SetHoldersBearer(ctx context.Context, bearer, id string, holder
 		if strings.TrimSpace(e.Error) == "" {
 			e.Error = fmt.Sprintf("the holders were not changed (status %d)", resp.StatusCode)
 		}
-		return nil, &MandateRejectedError{StatusCode: resp.StatusCode, Message: e.Error}
+		rejected := &MandateRejectedError{StatusCode: resp.StatusCode, Message: e.Error}
+		if e.Error == CodeCriticalKeyRequired {
+			rejected.Code = CodeCriticalKeyRequired
+		}
+		return nil, rejected
 	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		return nil, fmt.Errorf("apiclient: PUT holders unexpected status %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
