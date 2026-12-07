@@ -55,6 +55,13 @@ func (unreadableTargets) ListTargets(context.Context, string) ([]alert.Target, e
 	return nil, errors.New("database unavailable")
 }
 
+// refusingRetries is a retry queue that refuses every retry.
+type refusingRetries struct{ *alert.MemoryRetryStore }
+
+func (refusingRetries) ScheduleRetry(context.Context, alert.Retry) error {
+	return errors.New("database unavailable")
+}
+
 // Deliver says when an event reached neither a target that takes it nor the
 // retry queue, so a caller that marks what it sent can send it again.
 func TestDeliverSaysWhenAnEventWasntHandedOn(t *testing.T) {
@@ -75,6 +82,9 @@ func TestDeliverSaysWhenAnEventWasntHandedOn(t *testing.T) {
 	retries := alert.NewMemoryRetryStore(targets)
 	if err := alert.NewDispatcher(targets, down, alert.WithRetries(retries)).Deliver(ev); err != nil {
 		t.Errorf("a failed send queued to be sent again: %v", err)
+	}
+	if err := alert.NewDispatcher(targets, down, alert.WithRetries(refusingRetries{retries})).Deliver(ev); err == nil {
+		t.Error("a failed send the retry queue refused: delivered")
 	}
 	if err := alert.NewDispatcher(targets, &flakySink{}).Deliver(ev); err != nil {
 		t.Errorf("a send that went through: %v", err)
