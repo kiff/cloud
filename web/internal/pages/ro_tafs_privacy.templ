@@ -94,6 +94,9 @@ templ TafsPrivacyRO() {
 					<li>Tokenul sau cheia unei conexiuni în planque ori autentificarea unei conexiuni gestionate la Composio: până când deconectați conexiunea. Dacă o altă conexiune a dumneavoastră poate utiliza același cont la acel furnizor, acestea sunt păstrate, neutilizate, până când este deconectată și aceasta, apoi sunt revocate. { revokeNoteWords("ro") } Înregistrarea aprobărilor sale: până la încetarea contului.</li>
 					<li>Tokenul push al unui dispozitiv: până când vă deconectați din aplicație, eliminați dispozitivul sau Apple ori Google raportează că tokenul nu mai există. Cheia publică, numele, platforma și datele unui dispozitiv: cât timp îl utilizați; după ce îl deconectați, este marcat ca eliminat și păstrat până la ștergerea contului, astfel încât KIFF să poată refuza un răspuns întârziat de pe acesta și să poată arăta ce dispozitiv a semnat un răspuns anterior. Cheia publică, identificatorul și numele unei chei de acces: la fel ca cele ale dispozitivului său. Sesiunea unui computer: cel mult 90 de zile sau până când vă deconectați.</li>
 					<li>Contul dumneavoastră: până la ștergerea acestuia. Jurnalele serviciului: 30 de zile. Spațiile de stocare ale tafs și planque păstrează copii criptate pentru recuperarea la un moment dat timp de 35 de zile, utilizate numai pentru a restaura un spațiu de stocare după o defecțiune.</li>
+					if DataExportShown {
+						<li>{ dataExportWords("ro").Kept }</li>
+					}
 				</ul>
 				<p>Toate celelalte informații se găsesc în <a href="/ro/privacy#retention">secțiunea privind păstrarea datelor din politica KIFF</a>.</p>
 			</section>
@@ -103,7 +106,7 @@ templ TafsPrivacyRO() {
 			</section>
 			<section id="rights">
 				<h2>10. Drepturile dumneavoastră</h2>
-				<p>În temeiul RGPD, puteți solicita accesul la datele dumneavoastră, rectificarea, ștergerea, restricționarea prelucrării acestora sau o copie portabilă, vă puteți opune prelucrării bazate pe interese legitime și vă puteți retrage consimțământul. Scrieți la <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>; răspundem fără întârzieri nejustificate și cel târziu în termen de o lună; pentru o cerere complexă ne pot trebui încă două luni și vă anunțăm în prima lună. În aplicație, Cont → Exportați conversațiile mele descarcă propriile dumneavoastră conversații și note.</p>
+				<p>În temeiul RGPD, puteți solicita accesul la datele dumneavoastră, rectificarea, ștergerea, restricționarea prelucrării acestora sau o copie portabilă, vă puteți opune prelucrării bazate pe interese legitime și vă puteți retrage consimțământul. Scrieți la <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>; răspundem fără întârzieri nejustificate și cel târziu în termen de o lună; pentru o cerere complexă ne pot trebui încă două luni și vă anunțăm în prima lună. { dataExportRights("ro") }</p>
 				<p>Pentru a vă șterge contul tafs, deschideți aplicația, accesați Cont și atingeți <em>Ștergeți contul</em>, apoi confirmați. Operațiunea nu poate fi anulată. <a href="/ro/privacy#delete-account">Politica de confidențialitate KIFF</a> precizează ce se șterge și când, precum și cum puteți solicita acest lucru prin e-mail.</p>
 				<p>Puteți depune o plângere la <a href="https://www.aki.ee/en" target="_blank" rel="noopener">Inspectoratul Estonian pentru Protecția Datelor (Andmekaitse Inspektsioon)</a> sau la autoritatea de supraveghere din țara în care locuiți.</p>
 				<p><strong>Țara dumneavoastră.</strong> Legile unor țări cer mai mult decât prevede această politică. Ceea ce adaugă acestea, în limba engleză și în limba țării respective, se găsește pe pagina <a href="/privacy/countries">Țara dumneavoastră</a>.</p>

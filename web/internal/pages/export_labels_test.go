@@ -70,7 +70,8 @@ var (
 
 // exportPageText is a page's text as a reader sees it: every file of the page
 // (the Terms of a few languages continue in <lang>_terms_more.templ), with
-// markup and entities resolved and runs of white space made one space.
+// markup and entities resolved and runs of white space made one space. For
+// tafs_privacy it adds the sentence data_export.go puts in the page.
 func exportPageText(t *testing.T, prefix, page string) string {
 	t.Helper()
 	name := page
@@ -92,6 +93,15 @@ func exportPageText(t *testing.T, prefix, page string) string {
 		}
 		b.Write(src)
 		b.WriteByte(' ')
+	}
+	if page == "tafs_privacy" {
+		// The rights paragraph's last sentence comes from data_export.go:
+		// today's while data_export.json is off.
+		code := prefix
+		if code == "ptbr" {
+			code = "pt-br"
+		}
+		b.WriteString(dataExportRights(code))
 	}
 	return exportSpace.ReplaceAllString(html.UnescapeString(exportTag.ReplaceAllString(b.String(), "")), " ")
 }

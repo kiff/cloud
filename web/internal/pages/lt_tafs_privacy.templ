@@ -96,6 +96,9 @@ templ TafsPrivacyLT() {
 					<li>Ryšio žetonas ar raktas planque arba valdomo ryšio prisijungimas Composio: kol jį atjungiate. Jei kitas jūsų ryšys gali naudoti tą pačią paskyrą pas tą teikėją, jis saugomas nenaudojamas, kol atjungiamas ir tas ryšys, o tada atšaukiamas. { revokeNoteWords("lt") } Jo patvirtinimų įrašas: kol baigiasi paskyra.</li>
 					<li>Įrenginio push žetonas: kol atsijungiate nuo programėlės, pašalinate įrenginį arba Apple ar Google praneša, kad žetono nebėra. Įrenginio viešasis raktas, pavadinimas, platforma ir datos: kol jį naudojate; jį atjungus, jis pažymimas kaip pašalintas ir saugomas iki paskyros ištrynimo, kad KIFF galėtų atmesti jo pavėluotą atsakymą ir parodyti, kuris įrenginys pasirašė ankstesnį. Prieigos rakto viešasis raktas, identifikatorius ir pavadinimas: kaip jo įrenginio. Kompiuterio sesija: iki 90 dienų arba kol atsijungiate.</li>
 					<li>Jūsų paskyra: kol ji ištrinama. Paslaugos žurnalai: 30 dienų. tafs ir planque saugyklos saugo šifruotas laiko momento kopijas 35 dienas; jos naudojamos tik saugyklai atkurti po gedimo.</li>
+					if DataExportShown {
+						<li>{ dataExportWords("lt").Kept }</li>
+					}
 				</ul>
 				<p>Visa kita – <a href="/lt/privacy#retention">KIFF saugojimo skyriuje</a>.</p>
 			</section>
@@ -105,7 +108,7 @@ templ TafsPrivacyLT() {
 			</section>
 			<section id="rights">
 				<h2>10. Jūsų teisės</h2>
-				<p>Pagal BDAR galite prašyti susipažinti su savo duomenimis, juos ištaisyti, ištrinti, apriboti jų tvarkymą ar gauti perkeliamą kopiją, nesutikti su tvarkymu, grindžiamu teisėtais interesais, ir atšaukti sutikimą. Rašykite <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>; atsakome nepagrįstai nedelsdami ir ne vėliau kaip per vieną mėnesį; dėl sudėtingo prašymo mums gali prireikti dar dviejų mėnesių, ir apie tai pranešame per pirmąjį mėnesį. Programėlėje „Paskyra“ → „Eksportuoti mano pokalbius“ atsisiunčia jūsų pačių pokalbius ir pastabas.</p>
+				<p>Pagal BDAR galite prašyti susipažinti su savo duomenimis, juos ištaisyti, ištrinti, apriboti jų tvarkymą ar gauti perkeliamą kopiją, nesutikti su tvarkymu, grindžiamu teisėtais interesais, ir atšaukti sutikimą. Rašykite <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>; atsakome nepagrįstai nedelsdami ir ne vėliau kaip per vieną mėnesį; dėl sudėtingo prašymo mums gali prireikti dar dviejų mėnesių, ir apie tai pranešame per pirmąjį mėnesį. { dataExportRights("lt") }</p>
 				<p>Norėdami ištrinti savo tafs paskyrą, atidarykite programėlę, eikite į „Paskyra“ ir palieskite <em>Ištrinti paskyrą</em>, tada patvirtinkite. To negalima atšaukti. <a href="/lt/privacy#delete-account">KIFF privatumo politikoje</a> nurodyta, kas ir kada ištrinama ir kaip to paprašyti el. paštu.</p>
 				<p>Galite pateikti skundą <a href="https://www.aki.ee/en" target="_blank" rel="noopener">Estijos duomenų apsaugos inspekcijai (Andmekaitse Inspektsioon)</a> arba savo gyvenamosios vietos priežiūros institucijai.</p>
 				<p><strong>Jūsų šalis.</strong> Kai kurių šalių įstatymai reikalauja daugiau, nei nurodyta šioje politikoje. Ką jie papildomai nustato, anglų kalba ir tos šalies kalba, rasite puslapyje <a href="/privacy/countries">Jūsų šalis</a>.</p>
