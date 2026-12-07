@@ -12,8 +12,8 @@ var watchNL = watchWords{
 	Does: watchSection{
 		Head: "1. Wat het doet",
 		Items: []string{
-			"**Wacht op jou:** hoeveel vastgehouden aanroepen op je wachten, en elke zoals je telefoon hem toont: de taf, wat hij wil, het bedrag en waarom.",
-			"**Je tafs:** de status van elke taf op één regel.",
+			"**Wacht op jou:** hoeveel vastgehouden aanroepen op je wachten, en elke zoals je telefoon hem toont: het taf, wat het wil, het bedrag en waarom.",
+			"**Je tafs:** de status van elk taf op één regel.",
 			"**Weigeren** van een vastgehouden aanroep, **Nu stilzetten** voor één taf, of **Alles nu stilzetten**, wat het horloge je nog een keer laat bevestigen.",
 			"**Coach vragen** met je stem.",
 			"**Een tegel** met hoeveel er op je wachten.",
@@ -50,7 +50,7 @@ var watchNL = watchWords{
 		Head: "5. Als je horloge vergrendeld is",
 		Items: []string{
 			"De tegel toont alleen “tafs”, en een melding alleen “Een taf wacht op jou”. Wear OS vergrendelt je horloge als je het van je pols haalt.",
-			"Ontgrendeld toont een melding wat die van je telefoon toont: welke taf en wat hij wil, wat een bedrag, een verkoper of een persoon kan noemen.",
+			"Ontgrendeld toont een melding wat die van je telefoon toont: welk taf en wat het wil, wat een bedrag, een verkoper of een persoon kan noemen.",
 			"Op een Apple Watch zijn de meldingen die van je iPhone, dus bepaalt de voorvertoningsinstelling van je iPhone wat ze tonen. Met verborgen voorvertoningen, de instelling van de iPhone als hij vergrendeld is tenzij je die wijzigt, toont een melding alleen “Een taf wacht op jou”.",
 		},
 	},

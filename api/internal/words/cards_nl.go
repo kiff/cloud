@@ -58,7 +58,7 @@ func init() {
 		},
 
 		CardOf:            func(label string) string { return "Card van " + label },
-		TafCard:           "De Card van de taf",
+		TafCard:           "De Card van het taf",
 		OpensMoney:        "Mag geld verplaatsen",
 		OpensDelete:       "Mag verwijderen",
 		OpensIrreversible: "Mag doen wat niet ongedaan kan worden",

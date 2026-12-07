@@ -56,7 +56,7 @@ func TafsPrivacyEL() templ.Component {
 			var templ_7745c5c3_Var3 string
 			templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(macSecurityKey("el"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `el_tafs_privacy.templ`, Line: 36, Col: 768}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/el_tafs_privacy.templ`, Line: 36, Col: 768}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 			if templ_7745c5c3_Err != nil {
@@ -74,7 +74,7 @@ func TafsPrivacyEL() templ.Component {
 				var templ_7745c5c3_Var4 string
 				templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(hostedBrowserWords("el").Label)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `el_tafs_privacy.templ`, Line: 47, Col: 50}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/el_tafs_privacy.templ`, Line: 47, Col: 50}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 				if templ_7745c5c3_Err != nil {
@@ -87,7 +87,7 @@ func TafsPrivacyEL() templ.Component {
 				var templ_7745c5c3_Var5 string
 				templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(hostedBrowserWords("el").Text)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `el_tafs_privacy.templ`, Line: 47, Col: 93}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/el_tafs_privacy.templ`, Line: 47, Col: 93}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 				if templ_7745c5c3_Err != nil {
@@ -105,7 +105,7 @@ func TafsPrivacyEL() templ.Component {
 			var templ_7745c5c3_Var6 string
 			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("el").Label)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `el_tafs_privacy.templ`, Line: 49, Col: 44}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/el_tafs_privacy.templ`, Line: 49, Col: 44}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 			if templ_7745c5c3_Err != nil {
@@ -118,7 +118,7 @@ func TafsPrivacyEL() templ.Component {
 			var templ_7745c5c3_Var7 string
 			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("el").Text)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `el_tafs_privacy.templ`, Line: 49, Col: 82}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/el_tafs_privacy.templ`, Line: 49, Col: 82}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 			if templ_7745c5c3_Err != nil {
@@ -136,7 +136,7 @@ func TafsPrivacyEL() templ.Component {
 				var templ_7745c5c3_Var8 string
 				templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("el").Label)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `el_tafs_privacy.templ`, Line: 51, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/el_tafs_privacy.templ`, Line: 51, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 				if templ_7745c5c3_Err != nil {
@@ -149,7 +149,7 @@ func TafsPrivacyEL() templ.Component {
 				var templ_7745c5c3_Var9 string
 				templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("el").Text)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `el_tafs_privacy.templ`, Line: 51, Col: 77}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/el_tafs_privacy.templ`, Line: 51, Col: 77}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 				if templ_7745c5c3_Err != nil {
@@ -160,14 +160,14 @@ func TafsPrivacyEL() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<li><strong>Η εργασία των tafs σας:</strong> οι εκτελέσεις, οι συνομιλίες, οι αναφορές και οι σημειώσεις μνήμης κάθε taf και τα αρχεία που παραδίδουν, που τα διατηρούμε ως εκτελούντες την επεξεργασία. Όλοι στον λογαριασμό σας βλέπουν τα αρχεία που παραδίδουν τα tafs σας.</li><li><strong>Πόρτες:</strong> όταν ανοίγετε μια πόρτα ώστε να μπορούν οι άλλοι να γράφουν σε ένα taf μέσω email, Slack ή Telegram, η υπηρεσία tafs κρατά κάθε αποστολέα που συνδέετε, με τη διεύθυνση email του, το ID μέλους του στο Slack ή το ID χρήστη του στο Telegram (έναν αριθμό τηλεφώνου για μια πόρτα WhatsApp), με το όνομα που του δίνετε, μέχρι να αφαιρέσετε την πόρτα ή το taf. Ένα μήνυμα από κάποιον που δεν έχετε συνδέσει σας περιμένει ως χτύπημα, με το ποιος το έγραψε και τι λέει, για έως 30 ημέρες μετά το τελευταίο. Το μήνυμα ενός συνδεδεμένου αποστολέα μπαίνει στη συνομιλία του taf και φυλάσσεται όπως η υπόλοιπη συνομιλία. Το Slack και το Telegram μεταφέρουν τα μηνύματα με τους δικούς τους όρους. Για κάθε συζήτηση μέσω μιας πόρτας, η υπηρεσία tafs κρατά μια υπόθεση: ποιος έγραψε και το όνομά του, το θέμα, το κείμενο κάθε μηνύματος με τα ονόματα των συνημμένων του (ποτέ τα αρχεία) και αν η πόρτα επιβεβαίωσε ποιος το έγραψε, κάθε απάντηση που στάλθηκε μέσω της πόρτας όπως στάλθηκε (σε ποιον, το θέμα και το κείμενό της, και αν την έστειλε το taf ή εσείς), την τελευταία πρόταση του taf με τον λόγο της σε μία γραμμή, και αν κλείσατε ή αρχειοθετήσατε την υπόθεση. Οι υποθέσεις αποθηκεύονται κρυπτογραφημένες, όπως η υπόλοιπη αποθήκευση της υπηρεσίας tafs, όχι με δικό τους κλειδί για κάθε λογαριασμό. Μια υπόθεση κρατιέται 30 ημέρες μετά την τελευταία της αλλαγή, και ένα taf κρατά το πολύ τις 100 πιο πρόσφατες υποθέσεις του. Μια υπόθεση με απάντηση που περιμένει να τη στείλετε κρατιέται ακόμη και πέρα από τις 100 πιο πρόσφατες. Μια απάντηση που συνέταξε το taf και περιμένει να τη στείλετε κρατιέται με το κείμενό της για 30 ημέρες, χωριστά από την υπόθεση. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<li><strong>Η εργασία των tafs σας:</strong> οι εκτελέσεις, οι συνομιλίες, οι αναφορές και οι σημειώσεις μνήμης κάθε taf και τα αρχεία που παραδίδουν, που τα διατηρούμε ως εκτελούντες την επεξεργασία. Όλοι στον λογαριασμό σας βλέπουν τα αρχεία που παραδίδουν τα tafs σας.</li><li id=\"items\"><strong>Τα στοιχεία των tafs σας:</strong> ό,τι φτιάχνει ένα taf και κρατά ενημερωμένο για εσάς, όπως μια αγορά, μια υπόθεση, ένα αποτέλεσμα ή ένα αρχείο, που τα διατηρούμε ως εκτελούντες την επεξεργασία. Όσοι διαχειρίζονται ένα taf βλέπουν όλα τα στοιχεία του. Οποιοσδήποτε άλλος μπορεί να δει τη σελίδα του taf βλέπει ένα στοιχείο μόνο αν, κάθε φορά που γράφτηκε, το taf δεν διάβαζε τίποτα άλλο από τα δεδομένα του δικού σας λογαριασμού, και το στοιχείο δεν παραθέτει κανέναν άλλον.</li><li><strong>Πόρτες:</strong> όταν ανοίγετε μια πόρτα ώστε να μπορούν οι άλλοι να γράφουν σε ένα taf μέσω email, Slack ή Telegram, η υπηρεσία tafs κρατά κάθε αποστολέα που συνδέετε, με τη διεύθυνση email του, το ID μέλους του στο Slack ή το ID χρήστη του στο Telegram (έναν αριθμό τηλεφώνου για μια πόρτα WhatsApp), με το όνομα που του δίνετε, μέχρι να αφαιρέσετε την πόρτα ή το taf. Ένα μήνυμα από κάποιον που δεν έχετε συνδέσει σας περιμένει ως χτύπημα, με το ποιος το έγραψε και τι λέει, για έως 30 ημέρες μετά το τελευταίο. Το μήνυμα ενός συνδεδεμένου αποστολέα μπαίνει στη συνομιλία του taf και φυλάσσεται όπως η υπόλοιπη συνομιλία. Το Slack και το Telegram μεταφέρουν τα μηνύματα με τους δικούς τους όρους. Για κάθε συζήτηση μέσω μιας πόρτας, η υπηρεσία tafs κρατά μια υπόθεση: ποιος έγραψε και το όνομά του, το θέμα, το κείμενο κάθε μηνύματος με τα ονόματα των συνημμένων του (ποτέ τα αρχεία) και αν η πόρτα επιβεβαίωσε ποιος το έγραψε, κάθε απάντηση που στάλθηκε μέσω της πόρτας όπως στάλθηκε (σε ποιον, το θέμα και το κείμενό της, και αν την έστειλε το taf ή εσείς), την τελευταία πρόταση του taf με τον λόγο της σε μία γραμμή, και αν κλείσατε ή αρχειοθετήσατε την υπόθεση. Οι υποθέσεις αποθηκεύονται κρυπτογραφημένες, όπως η υπόλοιπη αποθήκευση της υπηρεσίας tafs, όχι με δικό τους κλειδί για κάθε λογαριασμό. Μια υπόθεση κρατιέται 30 ημέρες μετά την τελευταία της αλλαγή, και ένα taf κρατά το πολύ τις 100 πιο πρόσφατες υποθέσεις του. Μια υπόθεση με απάντηση που περιμένει να τη στείλετε κρατιέται ακόμη και πέρα από τις 100 πιο πρόσφατες. Μια απάντηση που συνέταξε το taf και περιμένει να τη στείλετε κρατιέται με το κείμενό της για 30 ημέρες, χωριστά από την υπόθεση. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var10 string
 			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(doorMailWords("el"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `el_tafs_privacy.templ`, Line: 54, Col: 2932}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/el_tafs_privacy.templ`, Line: 55, Col: 2932}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 			if templ_7745c5c3_Err != nil {
@@ -193,7 +193,7 @@ func TafsPrivacyEL() templ.Component {
 				var templ_7745c5c3_Var11 string
 				templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("el").Sharing)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `el_tafs_privacy.templ`, Line: 78, Col: 34}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/el_tafs_privacy.templ`, Line: 79, Col: 34}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 				if templ_7745c5c3_Err != nil {
@@ -204,14 +204,14 @@ func TafsPrivacyEL() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<p>Ορισμένες από αυτές βρίσκονται εκτός του Ευρωπαϊκού Οικονομικού Χώρου, κυρίως στις Ηνωμένες Πολιτείες. Η <a href=\"/el/privacy#transfers\">Πολιτική Απορρήτου της KIFF</a> λέει πώς διασφαλίζονται αυτές οι διαβιβάσεις.</p><p><strong>Η χώρα σας.</strong> Οι νόμοι ορισμένων χωρών ζητούν περισσότερα από όσα λέει η πολιτική αυτή. Όσα προσθέτουν, στα αγγλικά και στη γλώσσα της χώρας, βρίσκονται στη σελίδα <a href=\"/privacy/countries\">Η χώρα σας</a>.</p></section><section id=\"retention\"><h2>8. Για πόσο τα κρατάμε</h2><ul><li>Ό,τι επιστρέφουν τα εργαλεία σας σε ένα taf: μόνο μέχρι να τελειώσει η εκτέλεση. Σε μια συνομιλία, ό,τι μόνο διάβασε κρατιέται κρυπτογραφημένο για τα επόμενα μηνύματά του, χρησιμοποιείται μέχρι η συνομιλία να μείνει ανενεργή μία ώρα και το πολύ τέσσερις ώρες μετά την ανάγνωση, και στη συνέχεια διαγράφεται αυτόματα, μέσα σε λίγες ημέρες.</li><li>Οι εκτελέσεις και οι συνομιλίες ενός taf, με τη σύνοψη μιας συνομιλίας: 30 ημέρες. Οι σημειώσεις μνήμης του: μέχρι να αφαιρεθεί το taf. Μπορείτε να διαγράψετε νωρίτερα μια δική σας συνομιλία με τον Coach: τα μηνύματά της και τα αρχεία που προσθέσατε διαγράφονται αμέσως, ενώ η καταγραφή ότι έγινε κάθε εκτέλεσή της, πότε και πόσο κόστισε μένει για αυτές τις 30 ημέρες. Αν αναφέρετε μια απάντηση, η KIFF κρατά αυτή την απάντηση, τον λόγο και τη σημείωσή σας για 180 ημέρες ή μέχρι να διαγράψετε αυτή τη συνομιλία ή τον λογαριασμό σας. Η KIFF τα στέλνει επίσης με email στην ομάδα που διαβάζει τις αναφορές, όπου το email αυτό φυλάσσεται όπως η αλληλογραφία υποστήριξης της KIFF.</li><li>Οι σύντομες σημειώσεις του Coach για την επόμενη απάντησή του, όπως γιατί δεν μπόρεσε να γίνει μια σύνδεση σε μια συνομιλία ή ότι εγκρίθηκε μια Card: μέχρι να τις πάρει εκείνη η απάντηση, το πολύ 7 ημέρες· μετά από αυτό, ως μέρος εκείνης της συνομιλίας, για όσο κρατιέται η συνομιλία. Ένα αντίγραφο κρατιέται 24 ώρες ώστε ένα μήνυμα που στέλνεται ξανά να πάρει την ίδια σημείωση. Η σημείωση μιας συνομιλίας χρησιμοποιείται μόνο σε εκείνη τη συνομιλία.</li><li>Αρχεία που επισυνάπτετε σε μια συνομιλία: μαζί με το μήνυμα στο οποίο επισυνάπτονται, 30 ημέρες, ή νωρίτερα αν αφαιρεθεί η συνομιλία, και σε κάθε περίπτωση εντός 38 ημερών. Ένα αρχείο που δεν χρησιμοποιεί κανένα μήνυμα αφαιρείται περίπου μία ώρα αφού το ανεβάσετε. Η διαγραφή του λογαριασμού σας τα διαγράφει.</li><li>Αρχεία που παραδίδουν τα tafs σας: 30 ημέρες από τη στιγμή που τα δημιούργησε η εκτέλεση, και στη συνέχεια διαγράφονται αυτόματα μέσα σε μία ημέρα. Οποιοσδήποτε στον λογαριασμό σας μπορεί να διαγράψει ένα νωρίτερα με τη Διαγραφή τώρα: το ίδιο το αρχείο χάνεται αμέσως, χωρίς να κρατηθεί αντίγραφο· το όνομα και το μέγεθός του και το taf και η εκτέλεση που το δημιούργησαν μπορεί να μείνουν στα κρυπτογραφημένα αντίγραφα χρονικού σημείου του χώρου αποθήκευσης του tafs για έως 35 ημέρες, που χρησιμοποιούνται μόνο για την επαναφορά του μετά από βλάβη. Η αφαίρεση ενός taf ή η διαγραφή του λογαριασμού σας διαγράφει τα αρχεία του. Η κοινοποίηση ενός αρχείου στέλνει το ίδιο το αρχείο, και το αντίγραφο που κοινοποιείτε μένει στην εφαρμογή στην οποία το κοινοποιήσατε. Για να κατεβάσετε ένα αρχείο, δημιουργούμε έναν σύνδεσμο για ένα συνδεδεμένο μέλος του λογαριασμού σας που παύει να λειτουργεί μετά από ένα λεπτό· δεν δημιουργούμε κανέναν άλλο σύνδεσμο προς αυτό.</li><li>Ό,τι επέστρεψε ένα εργαλείο, στην εγγραφή του planque για κάθε κλήση: 24 ώρες. Μετά από αυτό, η εγγραφή κρατά μόνο αν η κλήση στάλθηκε, ώστε να μη σταλεί ποτέ δύο φορές.</li><li>Σε μια διαχειριζόμενη σύνδεση, η Composio, που κάνει την κλήση, μπορεί επίσης να κρατά την είσοδό της και την απάντηση της υπηρεσίας στα αρχεία καταγραφής της έως έναν χρόνο, στις Ηνωμένες Πολιτείες.</li><li>Το token ή το κλειδί μιας σύνδεσης στο planque, ή τα στοιχεία σύνδεσης μιας διαχειριζόμενης σύνδεσης στη Composio: μέχρι να την αποσυνδέσετε. Αν μια άλλη σύνδεσή σας μπορεί να χρησιμοποιεί τον ίδιο λογαριασμό σε αυτόν τον πάροχο, κρατιέται, χωρίς να χρησιμοποιείται, μέχρι να αποσυνδεθεί κι εκείνη, και στη συνέχεια ανακαλείται. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<p>Ορισμένες από αυτές βρίσκονται εκτός του Ευρωπαϊκού Οικονομικού Χώρου, κυρίως στις Ηνωμένες Πολιτείες. Η <a href=\"/el/privacy#transfers\">Πολιτική Απορρήτου της KIFF</a> λέει πώς διασφαλίζονται αυτές οι διαβιβάσεις.</p><p><strong>Η χώρα σας.</strong> Οι νόμοι ορισμένων χωρών ζητούν περισσότερα από όσα λέει η πολιτική αυτή. Όσα προσθέτουν, στα αγγλικά και στη γλώσσα της χώρας, βρίσκονται στη σελίδα <a href=\"/privacy/countries\">Η χώρα σας</a>.</p></section><section id=\"retention\"><h2>8. Για πόσο τα κρατάμε</h2><ul><li>Ό,τι επιστρέφουν τα εργαλεία σας σε ένα taf: μόνο μέχρι να τελειώσει η εκτέλεση. Σε μια συνομιλία, ό,τι μόνο διάβασε κρατιέται κρυπτογραφημένο για τα επόμενα μηνύματά του, χρησιμοποιείται μέχρι η συνομιλία να μείνει ανενεργή μία ώρα και το πολύ τέσσερις ώρες μετά την ανάγνωση, και στη συνέχεια διαγράφεται αυτόματα, μέσα σε λίγες ημέρες.</li><li>Οι εκτελέσεις και οι συνομιλίες ενός taf, με τη σύνοψη μιας συνομιλίας: 30 ημέρες. Οι σημειώσεις μνήμης του: μέχρι να αφαιρεθεί το taf. Μπορείτε να διαγράψετε νωρίτερα μια δική σας συνομιλία με τον Coach: τα μηνύματά της και τα αρχεία που προσθέσατε διαγράφονται αμέσως, ενώ η καταγραφή ότι έγινε κάθε εκτέλεσή της, πότε και πόσο κόστισε μένει για αυτές τις 30 ημέρες. Αν αναφέρετε μια απάντηση, η KIFF κρατά αυτή την απάντηση, τον λόγο και τη σημείωσή σας για 180 ημέρες ή μέχρι να διαγράψετε αυτή τη συνομιλία ή τον λογαριασμό σας. Η KIFF τα στέλνει επίσης με email στην ομάδα που διαβάζει τις αναφορές, όπου το email αυτό φυλάσσεται όπως η αλληλογραφία υποστήριξης της KIFF.</li><li>Οι σύντομες σημειώσεις του Coach για την επόμενη απάντησή του, όπως γιατί δεν μπόρεσε να γίνει μια σύνδεση σε μια συνομιλία ή ότι εγκρίθηκε μια Card: μέχρι να τις πάρει εκείνη η απάντηση, το πολύ 7 ημέρες· μετά από αυτό, ως μέρος εκείνης της συνομιλίας, για όσο κρατιέται η συνομιλία. Ένα αντίγραφο κρατιέται 24 ώρες ώστε ένα μήνυμα που στέλνεται ξανά να πάρει την ίδια σημείωση. Η σημείωση μιας συνομιλίας χρησιμοποιείται μόνο σε εκείνη τη συνομιλία.</li><li>Αρχεία που επισυνάπτετε σε μια συνομιλία: μαζί με το μήνυμα στο οποίο επισυνάπτονται, 30 ημέρες, ή νωρίτερα αν αφαιρεθεί η συνομιλία, και σε κάθε περίπτωση εντός 38 ημερών. Ένα αρχείο που δεν χρησιμοποιεί κανένα μήνυμα αφαιρείται περίπου μία ώρα αφού το ανεβάσετε. Η διαγραφή του λογαριασμού σας τα διαγράφει.</li><li>Αρχεία που παραδίδουν τα tafs σας: 30 ημέρες από τη στιγμή που τα δημιούργησε η εκτέλεση, και στη συνέχεια διαγράφονται αυτόματα μέσα σε μία ημέρα. Οποιοσδήποτε στον λογαριασμό σας μπορεί να διαγράψει ένα νωρίτερα με τη Διαγραφή τώρα: το ίδιο το αρχείο χάνεται αμέσως, χωρίς να κρατηθεί αντίγραφο· το όνομα και το μέγεθός του και το taf και η εκτέλεση που το δημιούργησαν μπορεί να μείνουν στα κρυπτογραφημένα αντίγραφα χρονικού σημείου του χώρου αποθήκευσης του tafs για έως 35 ημέρες, που χρησιμοποιούνται μόνο για την επαναφορά του μετά από βλάβη. Η αφαίρεση ενός taf ή η διαγραφή του λογαριασμού σας διαγράφει τα αρχεία του. Η κοινοποίηση ενός αρχείου στέλνει το ίδιο το αρχείο, και το αντίγραφο που κοινοποιείτε μένει στην εφαρμογή στην οποία το κοινοποιήσατε. Για να κατεβάσετε ένα αρχείο, δημιουργούμε έναν σύνδεσμο για ένα συνδεδεμένο μέλος του λογαριασμού σας που παύει να λειτουργεί μετά από ένα λεπτό· δεν δημιουργούμε κανέναν άλλο σύνδεσμο προς αυτό.</li><li id=\"items-kept\">Τα στοιχεία ενός taf: 30 ημέρες μετά την τελευταία τους αλλαγή, το καθένα με τις τελευταίες 10 εκδόσεις του, και στη συνέχεια διαγράφονται αυτόματα μέσα σε λίγες ημέρες. Η αφαίρεση του taf ή η διαγραφή του λογαριασμού σας τα διαγράφει νωρίτερα. Ένα διαγραμμένο στοιχείο μπορεί να μείνει στα κρυπτογραφημένα αντίγραφα χρονικού σημείου του χώρου αποθήκευσης του tafs για έως 35 ημέρες, που χρησιμοποιούνται μόνο για την επαναφορά του μετά από βλάβη. Ένα αντίγραφο των δεδομένων σας που ζητάτε περιλαμβάνει τα στοιχεία που μπορείτε να δείτε.</li><li>Ό,τι επέστρεψε ένα εργαλείο, στην εγγραφή του planque για κάθε κλήση: 24 ώρες. Μετά από αυτό, η εγγραφή κρατά μόνο αν η κλήση στάλθηκε, ώστε να μη σταλεί ποτέ δύο φορές.</li><li>Σε μια διαχειριζόμενη σύνδεση, η Composio, που κάνει την κλήση, μπορεί επίσης να κρατά την είσοδό της και την απάντηση της υπηρεσίας στα αρχεία καταγραφής της έως έναν χρόνο, στις Ηνωμένες Πολιτείες.</li><li>Το token ή το κλειδί μιας σύνδεσης στο planque, ή τα στοιχεία σύνδεσης μιας διαχειριζόμενης σύνδεσης στη Composio: μέχρι να την αποσυνδέσετε. Αν μια άλλη σύνδεσή σας μπορεί να χρησιμοποιεί τον ίδιο λογαριασμό σε αυτόν τον πάροχο, κρατιέται, χωρίς να χρησιμοποιείται, μέχρι να αποσυνδεθεί κι εκείνη, και στη συνέχεια ανακαλείται. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var12 string
 			templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("el"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `el_tafs_privacy.templ`, Line: 93, Col: 612}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/el_tafs_privacy.templ`, Line: 95, Col: 612}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
 			if templ_7745c5c3_Err != nil {
@@ -311,7 +311,7 @@ func tafsPrivacyGoogleEL() templ.Component {
 				var templ_7745c5c3_Var14 string
 				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `el_tafs_privacy.templ`, Line: 149, Col: 201}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/el_tafs_privacy.templ`, Line: 151, Col: 201}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 				if templ_7745c5c3_Err != nil {
@@ -330,7 +330,7 @@ func tafsPrivacyGoogleEL() templ.Component {
 				var templ_7745c5c3_Var15 string
 				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `el_tafs_privacy.templ`, Line: 152, Col: 178}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/el_tafs_privacy.templ`, Line: 154, Col: 178}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 				if templ_7745c5c3_Err != nil {
@@ -349,7 +349,7 @@ func tafsPrivacyGoogleEL() templ.Component {
 				var templ_7745c5c3_Var16 string
 				templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `el_tafs_privacy.templ`, Line: 156, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/el_tafs_privacy.templ`, Line: 158, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 				if templ_7745c5c3_Err != nil {
@@ -358,7 +358,7 @@ func tafsPrivacyGoogleEL() templ.Component {
 				var templ_7745c5c3_Var17 string
 				templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("el"))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `el_tafs_privacy.templ`, Line: 156, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/el_tafs_privacy.templ`, Line: 158, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
 				if templ_7745c5c3_Err != nil {
@@ -367,7 +367,7 @@ func tafsPrivacyGoogleEL() templ.Component {
 				var templ_7745c5c3_Var18 string
 				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("el").Line)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `el_tafs_privacy.templ`, Line: 156, Col: 75}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/el_tafs_privacy.templ`, Line: 158, Col: 75}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 				if templ_7745c5c3_Err != nil {
@@ -380,7 +380,7 @@ func tafsPrivacyGoogleEL() templ.Component {
 				var templ_7745c5c3_Var19 string
 				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("el").AsksFor)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `el_tafs_privacy.templ`, Line: 157, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/el_tafs_privacy.templ`, Line: 159, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
@@ -398,7 +398,7 @@ func tafsPrivacyGoogleEL() templ.Component {
 					var templ_7745c5c3_Var20 string
 					templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `el_tafs_privacy.templ`, Line: 160, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/el_tafs_privacy.templ`, Line: 162, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 					if templ_7745c5c3_Err != nil {
@@ -411,7 +411,7 @@ func tafsPrivacyGoogleEL() templ.Component {
 					var templ_7745c5c3_Var21 string
 					templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `el_tafs_privacy.templ`, Line: 160, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/el_tafs_privacy.templ`, Line: 162, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
 					if templ_7745c5c3_Err != nil {
@@ -490,7 +490,7 @@ func tafsPrivacyGoogleEL() templ.Component {
 				var templ_7745c5c3_Var22 string
 				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `el_tafs_privacy.templ`, Line: 195, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/el_tafs_privacy.templ`, Line: 197, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 				if templ_7745c5c3_Err != nil {
@@ -508,7 +508,7 @@ func tafsPrivacyGoogleEL() templ.Component {
 					var templ_7745c5c3_Var23 string
 					templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `el_tafs_privacy.templ`, Line: 198, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/el_tafs_privacy.templ`, Line: 200, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 					if templ_7745c5c3_Err != nil {
@@ -521,7 +521,7 @@ func tafsPrivacyGoogleEL() templ.Component {
 					var templ_7745c5c3_Var24 string
 					templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `el_tafs_privacy.templ`, Line: 198, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/el_tafs_privacy.templ`, Line: 200, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 					if templ_7745c5c3_Err != nil {

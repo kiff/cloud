@@ -55,7 +55,7 @@ func TafsPrivacyPTBR() templ.Component {
 			var templ_7745c5c3_Var3 string
 			templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(macSecurityKey("pt-br"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ptbr_tafs_privacy.templ`, Line: 35, Col: 470}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ptbr_tafs_privacy.templ`, Line: 35, Col: 470}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 			if templ_7745c5c3_Err != nil {
@@ -73,7 +73,7 @@ func TafsPrivacyPTBR() templ.Component {
 				var templ_7745c5c3_Var4 string
 				templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(hostedBrowserWords("pt-br").Label)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ptbr_tafs_privacy.templ`, Line: 46, Col: 53}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ptbr_tafs_privacy.templ`, Line: 46, Col: 53}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 				if templ_7745c5c3_Err != nil {
@@ -86,7 +86,7 @@ func TafsPrivacyPTBR() templ.Component {
 				var templ_7745c5c3_Var5 string
 				templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(hostedBrowserWords("pt-br").Text)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ptbr_tafs_privacy.templ`, Line: 46, Col: 99}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ptbr_tafs_privacy.templ`, Line: 46, Col: 99}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 				if templ_7745c5c3_Err != nil {
@@ -104,7 +104,7 @@ func TafsPrivacyPTBR() templ.Component {
 			var templ_7745c5c3_Var6 string
 			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("pt-br").Label)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ptbr_tafs_privacy.templ`, Line: 48, Col: 47}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ptbr_tafs_privacy.templ`, Line: 48, Col: 47}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 			if templ_7745c5c3_Err != nil {
@@ -117,7 +117,7 @@ func TafsPrivacyPTBR() templ.Component {
 			var templ_7745c5c3_Var7 string
 			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("pt-br").Text)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ptbr_tafs_privacy.templ`, Line: 48, Col: 88}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ptbr_tafs_privacy.templ`, Line: 48, Col: 88}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 			if templ_7745c5c3_Err != nil {
@@ -135,7 +135,7 @@ func TafsPrivacyPTBR() templ.Component {
 				var templ_7745c5c3_Var8 string
 				templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("pt-br").Label)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ptbr_tafs_privacy.templ`, Line: 50, Col: 45}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ptbr_tafs_privacy.templ`, Line: 50, Col: 45}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 				if templ_7745c5c3_Err != nil {
@@ -148,7 +148,7 @@ func TafsPrivacyPTBR() templ.Component {
 				var templ_7745c5c3_Var9 string
 				templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("pt-br").Text)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ptbr_tafs_privacy.templ`, Line: 50, Col: 83}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ptbr_tafs_privacy.templ`, Line: 50, Col: 83}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 				if templ_7745c5c3_Err != nil {
@@ -159,14 +159,14 @@ func TafsPrivacyPTBR() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<li><strong>O trabalho dos seus tafs:</strong> as execuções, os chats, os relatórios e as notas de memória de cada taf e os arquivos que ele entrega, guardados como operador. Todos os membros da sua conta podem ver os arquivos entregues pelos seus tafs.</li><li><strong>Portas:</strong> quando você abre uma porta para que as pessoas possam escrever para um taf por e-mail, Slack ou Telegram, o serviço tafs guarda cada remetente que você parear, pelo endereço de e-mail, ID de membro do Slack ou ID de usuário do Telegram (um número de telefone em uma porta do WhatsApp), com o nome que você der, até você remover a porta ou o taf. Uma mensagem de alguém que você não pareou fica esperando você como pedido de contato, com quem escreveu e o que diz, por até 30 dias depois do último. A mensagem de um remetente pareado entra no chat do taf e é guardada como o resto do chat. O Slack e o Telegram transportam as mensagens segundo as próprias condições. Para cada conversa por uma porta, o serviço tafs guarda um caso: quem escreveu e o nome dessa pessoa, o assunto, o texto de cada mensagem com os nomes dos anexos (nunca os arquivos) e se a porta comprovou quem a escreveu, cada resposta enviada pela porta como foi enviada (para quem, o assunto e o texto, e se quem enviou foi o taf ou você), a última proposta do taf com o motivo em uma linha, e se você fechou ou arquivou o caso. Os casos são guardados criptografados, como o resto do armazenamento do serviço tafs, e não com uma chave própria para cada conta. Um caso é guardado por 30 dias depois da última alteração, e um taf guarda no máximo os 100 casos mais recentes. Um caso com uma resposta que espera você enviar é guardado mesmo fora dos 100 mais recentes. Uma resposta redigida pelo taf que espera você enviar é guardada com o texto por 30 dias, separada do caso. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<li><strong>O trabalho dos seus tafs:</strong> as execuções, os chats, os relatórios e as notas de memória de cada taf e os arquivos que ele entrega, guardados como operador. Todos os membros da sua conta podem ver os arquivos entregues pelos seus tafs.</li><li id=\"items\"><strong>Os itens dos seus tafs:</strong> o que um taf cria e mantém atualizado para você, como uma compra, um caso, um resultado ou um arquivo, guardados como operador. Quem gerencia um taf vê todos os itens dele. Qualquer outra pessoa que possa ver a página do taf só vê um item se, cada vez que ele foi escrito, o taf não lia nada além dos dados da sua própria conta, e o item não cita mais ninguém.</li><li><strong>Portas:</strong> quando você abre uma porta para que as pessoas possam escrever para um taf por e-mail, Slack ou Telegram, o serviço tafs guarda cada remetente que você parear, pelo endereço de e-mail, ID de membro do Slack ou ID de usuário do Telegram (um número de telefone em uma porta do WhatsApp), com o nome que você der, até você remover a porta ou o taf. Uma mensagem de alguém que você não pareou fica esperando você como pedido de contato, com quem escreveu e o que diz, por até 30 dias depois do último. A mensagem de um remetente pareado entra no chat do taf e é guardada como o resto do chat. O Slack e o Telegram transportam as mensagens segundo as próprias condições. Para cada conversa por uma porta, o serviço tafs guarda um caso: quem escreveu e o nome dessa pessoa, o assunto, o texto de cada mensagem com os nomes dos anexos (nunca os arquivos) e se a porta comprovou quem a escreveu, cada resposta enviada pela porta como foi enviada (para quem, o assunto e o texto, e se quem enviou foi o taf ou você), a última proposta do taf com o motivo em uma linha, e se você fechou ou arquivou o caso. Os casos são guardados criptografados, como o resto do armazenamento do serviço tafs, e não com uma chave própria para cada conta. Um caso é guardado por 30 dias depois da última alteração, e um taf guarda no máximo os 100 casos mais recentes. Um caso com uma resposta que espera você enviar é guardado mesmo fora dos 100 mais recentes. Uma resposta redigida pelo taf que espera você enviar é guardada com o texto por 30 dias, separada do caso. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var10 string
 			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(doorMailWords("pt-br"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ptbr_tafs_privacy.templ`, Line: 53, Col: 1636}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ptbr_tafs_privacy.templ`, Line: 54, Col: 1636}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 			if templ_7745c5c3_Err != nil {
@@ -192,7 +192,7 @@ func TafsPrivacyPTBR() templ.Component {
 				var templ_7745c5c3_Var11 string
 				templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("pt-br").Sharing)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ptbr_tafs_privacy.templ`, Line: 77, Col: 37}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ptbr_tafs_privacy.templ`, Line: 78, Col: 37}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 				if templ_7745c5c3_Err != nil {
@@ -203,14 +203,14 @@ func TafsPrivacyPTBR() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<p>Algumas delas estão fora do Espaço Econômico Europeu, principalmente nos Estados Unidos. A <a href=\"/pt-br/privacy#transfers\">Política de Privacidade do KIFF</a> diz como essas transferências são protegidas.</p><p><strong>O seu país.</strong> Em alguns países, a lei exige mais do que esta política diz. O que ela acrescenta está, em inglês e no idioma do país, em <a href=\"/privacy/countries\">O seu país</a>.</p></section><section id=\"retention\"><h2>8. Por quanto tempo os guardamos</h2><ul><li>O que as suas ferramentas devolvem a um taf: só até a execução terminar. Em um chat, o que ele apenas leu é guardado, criptografado, para as mensagens seguintes, usado até o chat ficar uma hora inativo e, no máximo, quatro horas após a leitura, e depois excluído automaticamente, em alguns dias.</li><li>As execuções e os chats de um taf, com o resumo de cada chat: 30 dias. As notas de memória dele: até o taf ser removido. Você pode excluir antes um chat seu com o Coach: as mensagens e os arquivos que você adicionou são excluídos na hora, enquanto o registro de que cada uma das execuções aconteceu, quando e quanto custou fica durante esses 30 dias. Se você denunciar uma resposta, a KIFF guarda essa resposta, o seu motivo e a sua nota por 180 dias, ou até você excluir esse chat ou a sua conta. A KIFF também envia isso por email à equipe que lê as denúncias, onde esse email é guardado como o email de suporte da KIFF.</li><li>As notas curtas do Coach para a sua próxima resposta, por exemplo porque não foi possível fazer uma conexão em um chat, ou porque um Card foi aprovado: até essa resposta recolhê-las, no máximo 7 dias; depois, como parte desse chat, enquanto o chat for guardado. Uma cópia fica 24 horas para que uma mensagem reenviada receba a mesma nota. A nota de um chat só é usada nesse chat.</li><li>Os arquivos que você anexa em um chat: com a mensagem a que estão anexados, 30 dias, ou menos se o chat for removido, e em todo caso em até 38 dias. Um arquivo que nenhuma mensagem usa é removido cerca de uma hora depois do envio. Excluir a sua conta exclui esses arquivos.</li><li>Arquivos entregues pelos seus tafs: 30 dias a partir da execução que os criou, depois excluídos automaticamente em até um dia. Qualquer membro da sua conta pode excluir um antes com «Excluir agora»: o próprio arquivo some na hora, sem ficar nenhuma cópia; o nome, o tamanho e o taf e a execução que o criaram podem ficar até 35 dias nas cópias criptografadas de recuperação pontual do armazenamento do tafs, usadas apenas para restaurá-lo após uma falha. Remover um taf ou excluir a sua conta exclui os arquivos dele. Compartilhar um arquivo envia o próprio arquivo, e a cópia compartilhada fica no app com que você a compartilhou. Para baixar um arquivo, criamos para um membro da sua conta conectado um link que deixa de funcionar depois de um minuto; não criamos nenhum outro link para ele.</li><li>O que uma ferramenta devolveu, no registro do planque de cada chamada: 24 horas. Depois disso, o registro guarda apenas se a chamada foi enviada, para que ela nunca seja enviada duas vezes.</li><li>Em uma conexão gerenciada, a Composio, que faz a chamada, também pode guardar a entrada e a resposta do serviço em seus logs por até um ano, nos Estados Unidos.</li><li>O token ou a chave de uma conexão no planque, ou o login de uma conexão gerenciada na Composio: até você desconectá-la. Se outra das suas conexões puder usar a mesma conta nesse fornecedor, ele é guardado, sem ser usado, até você desconectar também essa, e depois revogado. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<p>Algumas delas estão fora do Espaço Econômico Europeu, principalmente nos Estados Unidos. A <a href=\"/pt-br/privacy#transfers\">Política de Privacidade do KIFF</a> diz como essas transferências são protegidas.</p><p><strong>O seu país.</strong> Em alguns países, a lei exige mais do que esta política diz. O que ela acrescenta está, em inglês e no idioma do país, em <a href=\"/privacy/countries\">O seu país</a>.</p></section><section id=\"retention\"><h2>8. Por quanto tempo os guardamos</h2><ul><li>O que as suas ferramentas devolvem a um taf: só até a execução terminar. Em um chat, o que ele apenas leu é guardado, criptografado, para as mensagens seguintes, usado até o chat ficar uma hora inativo e, no máximo, quatro horas após a leitura, e depois excluído automaticamente, em alguns dias.</li><li>As execuções e os chats de um taf, com o resumo de cada chat: 30 dias. As notas de memória dele: até o taf ser removido. Você pode excluir antes um chat seu com o Coach: as mensagens e os arquivos que você adicionou são excluídos na hora, enquanto o registro de que cada uma das execuções aconteceu, quando e quanto custou fica durante esses 30 dias. Se você denunciar uma resposta, a KIFF guarda essa resposta, o seu motivo e a sua nota por 180 dias, ou até você excluir esse chat ou a sua conta. A KIFF também envia isso por email à equipe que lê as denúncias, onde esse email é guardado como o email de suporte da KIFF.</li><li>As notas curtas do Coach para a sua próxima resposta, por exemplo porque não foi possível fazer uma conexão em um chat, ou porque um Card foi aprovado: até essa resposta recolhê-las, no máximo 7 dias; depois, como parte desse chat, enquanto o chat for guardado. Uma cópia fica 24 horas para que uma mensagem reenviada receba a mesma nota. A nota de um chat só é usada nesse chat.</li><li>Os arquivos que você anexa em um chat: com a mensagem a que estão anexados, 30 dias, ou menos se o chat for removido, e em todo caso em até 38 dias. Um arquivo que nenhuma mensagem usa é removido cerca de uma hora depois do envio. Excluir a sua conta exclui esses arquivos.</li><li>Arquivos entregues pelos seus tafs: 30 dias a partir da execução que os criou, depois excluídos automaticamente em até um dia. Qualquer membro da sua conta pode excluir um antes com «Excluir agora»: o próprio arquivo some na hora, sem ficar nenhuma cópia; o nome, o tamanho e o taf e a execução que o criaram podem ficar até 35 dias nas cópias criptografadas de recuperação pontual do armazenamento do tafs, usadas apenas para restaurá-lo após uma falha. Remover um taf ou excluir a sua conta exclui os arquivos dele. Compartilhar um arquivo envia o próprio arquivo, e a cópia compartilhada fica no app com que você a compartilhou. Para baixar um arquivo, criamos para um membro da sua conta conectado um link que deixa de funcionar depois de um minuto; não criamos nenhum outro link para ele.</li><li id=\"items-kept\">Os itens de um taf: 30 dias após a última alteração, cada um com suas 10 últimas versões, depois excluídos automaticamente em poucos dias. Remover o taf ou excluir a sua conta os exclui antes. Um item excluído pode ficar até 35 dias nas cópias criptografadas de recuperação pontual do armazenamento do tafs, usadas apenas para restaurá-lo após uma falha. Uma cópia dos seus dados que você pedir inclui os itens que você pode ver.</li><li>O que uma ferramenta devolveu, no registro do planque de cada chamada: 24 horas. Depois disso, o registro guarda apenas se a chamada foi enviada, para que ela nunca seja enviada duas vezes.</li><li>Em uma conexão gerenciada, a Composio, que faz a chamada, também pode guardar a entrada e a resposta do serviço em seus logs por até um ano, nos Estados Unidos.</li><li>O token ou a chave de uma conexão no planque, ou o login de uma conexão gerenciada na Composio: até você desconectá-la. Se outra das suas conexões puder usar a mesma conta nesse fornecedor, ele é guardado, sem ser usado, até você desconectar também essa, e depois revogado. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var12 string
 			templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("pt-br"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ptbr_tafs_privacy.templ`, Line: 92, Col: 319}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ptbr_tafs_privacy.templ`, Line: 94, Col: 319}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
 			if templ_7745c5c3_Err != nil {
@@ -310,7 +310,7 @@ func tafsPrivacyGooglePTBR() templ.Component {
 				var templ_7745c5c3_Var14 string
 				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ptbr_tafs_privacy.templ`, Line: 148, Col: 132}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ptbr_tafs_privacy.templ`, Line: 150, Col: 132}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 				if templ_7745c5c3_Err != nil {
@@ -329,7 +329,7 @@ func tafsPrivacyGooglePTBR() templ.Component {
 				var templ_7745c5c3_Var15 string
 				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ptbr_tafs_privacy.templ`, Line: 151, Col: 116}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ptbr_tafs_privacy.templ`, Line: 153, Col: 116}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 				if templ_7745c5c3_Err != nil {
@@ -348,7 +348,7 @@ func tafsPrivacyGooglePTBR() templ.Component {
 				var templ_7745c5c3_Var16 string
 				templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ptbr_tafs_privacy.templ`, Line: 155, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ptbr_tafs_privacy.templ`, Line: 157, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 				if templ_7745c5c3_Err != nil {
@@ -357,7 +357,7 @@ func tafsPrivacyGooglePTBR() templ.Component {
 				var templ_7745c5c3_Var17 string
 				templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("pt-br"))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ptbr_tafs_privacy.templ`, Line: 155, Col: 45}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ptbr_tafs_privacy.templ`, Line: 157, Col: 45}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
 				if templ_7745c5c3_Err != nil {
@@ -366,7 +366,7 @@ func tafsPrivacyGooglePTBR() templ.Component {
 				var templ_7745c5c3_Var18 string
 				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("pt-br").Line)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ptbr_tafs_privacy.templ`, Line: 155, Col: 81}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ptbr_tafs_privacy.templ`, Line: 157, Col: 81}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 				if templ_7745c5c3_Err != nil {
@@ -379,7 +379,7 @@ func tafsPrivacyGooglePTBR() templ.Component {
 				var templ_7745c5c3_Var19 string
 				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("pt-br").AsksFor)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ptbr_tafs_privacy.templ`, Line: 156, Col: 45}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ptbr_tafs_privacy.templ`, Line: 158, Col: 45}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
@@ -397,7 +397,7 @@ func tafsPrivacyGooglePTBR() templ.Component {
 					var templ_7745c5c3_Var20 string
 					templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `ptbr_tafs_privacy.templ`, Line: 159, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ptbr_tafs_privacy.templ`, Line: 161, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 					if templ_7745c5c3_Err != nil {
@@ -410,7 +410,7 @@ func tafsPrivacyGooglePTBR() templ.Component {
 					var templ_7745c5c3_Var21 string
 					templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `ptbr_tafs_privacy.templ`, Line: 159, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ptbr_tafs_privacy.templ`, Line: 161, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
 					if templ_7745c5c3_Err != nil {
@@ -489,7 +489,7 @@ func tafsPrivacyGooglePTBR() templ.Component {
 				var templ_7745c5c3_Var22 string
 				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ptbr_tafs_privacy.templ`, Line: 194, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ptbr_tafs_privacy.templ`, Line: 196, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 				if templ_7745c5c3_Err != nil {
@@ -507,7 +507,7 @@ func tafsPrivacyGooglePTBR() templ.Component {
 					var templ_7745c5c3_Var23 string
 					templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `ptbr_tafs_privacy.templ`, Line: 197, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ptbr_tafs_privacy.templ`, Line: 199, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 					if templ_7745c5c3_Err != nil {
@@ -520,7 +520,7 @@ func tafsPrivacyGooglePTBR() templ.Component {
 					var templ_7745c5c3_Var24 string
 					templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `ptbr_tafs_privacy.templ`, Line: 197, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ptbr_tafs_privacy.templ`, Line: 199, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 					if templ_7745c5c3_Err != nil {

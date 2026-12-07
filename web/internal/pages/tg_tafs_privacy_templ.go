@@ -55,7 +55,7 @@ func TafsPrivacyTG() templ.Component {
 			var templ_7745c5c3_Var3 string
 			templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(macSecurityKey("tg"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tg_tafs_privacy.templ`, Line: 35, Col: 756}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 35, Col: 756}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 			if templ_7745c5c3_Err != nil {
@@ -73,7 +73,7 @@ func TafsPrivacyTG() templ.Component {
 				var templ_7745c5c3_Var4 string
 				templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(hostedBrowserWords("tg").Label)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tg_tafs_privacy.templ`, Line: 46, Col: 50}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 46, Col: 50}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 				if templ_7745c5c3_Err != nil {
@@ -86,7 +86,7 @@ func TafsPrivacyTG() templ.Component {
 				var templ_7745c5c3_Var5 string
 				templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(hostedBrowserWords("tg").Text)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tg_tafs_privacy.templ`, Line: 46, Col: 93}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 46, Col: 93}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 				if templ_7745c5c3_Err != nil {
@@ -104,7 +104,7 @@ func TafsPrivacyTG() templ.Component {
 			var templ_7745c5c3_Var6 string
 			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("tg").Label)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tg_tafs_privacy.templ`, Line: 48, Col: 44}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 48, Col: 44}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 			if templ_7745c5c3_Err != nil {
@@ -117,7 +117,7 @@ func TafsPrivacyTG() templ.Component {
 			var templ_7745c5c3_Var7 string
 			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("tg").Text)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tg_tafs_privacy.templ`, Line: 48, Col: 82}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 48, Col: 82}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 			if templ_7745c5c3_Err != nil {
@@ -135,7 +135,7 @@ func TafsPrivacyTG() templ.Component {
 				var templ_7745c5c3_Var8 string
 				templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("tg").Label)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tg_tafs_privacy.templ`, Line: 50, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 50, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 				if templ_7745c5c3_Err != nil {
@@ -148,7 +148,7 @@ func TafsPrivacyTG() templ.Component {
 				var templ_7745c5c3_Var9 string
 				templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("tg").Text)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tg_tafs_privacy.templ`, Line: 50, Col: 77}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 50, Col: 77}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 				if templ_7745c5c3_Err != nil {
@@ -159,14 +159,14 @@ func TafsPrivacyTG() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<li><strong>Кори taf-ҳои шумо:</strong> иҷроҳо, сӯҳбатҳо, ҳисоботҳо, ёддоштҳои хотира ва файлҳое, ки ҳар як taf месупорад, ҳамчун коркардкунанда нигоҳ дошта мешаванд. Ҳар касе дар ҳисоби шумо метавонад файлҳоеро, ки taf-ҳои шумо месупоранд, бубинад.</li><li><strong>Дарҳо:</strong> вақте ки шумо дар мекушоед, то одамон ба taf тавассути почтаи электронӣ, Slack ё Telegram нависанд, хизматрасонии tafs ҳар фиристандаеро, ки шумо пайваст мекунед, бо суроғаи почтаи электронӣ, ID-и аъзои Slack ё ID-и корбари Telegram-и ӯ (барои дари WhatsApp рақами телефон) ва номе, ки шумо медиҳед, то он даме ки шумо дар ё taf-ро нест кунед, нигоҳ медорад. Паёми касе, ки шумо пайваст накардаед, ҳамчун тақ-тақ, бо он ки кӣ навишт ва чӣ мегӯяд, то 30 рӯз пас аз охиринаш шуморо интизор мешавад. Паёми фиристандаи пайвастшуда ба сӯҳбати taf медарояд ва мисли қисми дигари сӯҳбат нигоҳ дошта мешавад. Slack ва Telegram паёмҳоро тибқи шартҳои худ мерасонанд. Барои ҳар гуфтугӯ тавассути дар хизматрасонии tafs парвандае нигоҳ медорад: кӣ навишт ва номи ӯ, мавзӯъ, матни ҳар паём бо номҳои замимаҳояш (ҳеҷ гоҳ худи файлҳо) ва оё дар тасдиқ кард, ки онро кӣ навиштааст, ҳар ҷавобе, ки тавассути дар фиристода шуд, ҳамон тавре ки фиристода шуд (ба кӣ рафт, мавзӯъ ва суханони он, ва оё онро taf фиристод ё шумо), охирин пешниҳоди taf бо сабаби якхатаи он, ва оё шумо парвандаро бастед ё бойгонӣ кардед. Парвандаҳо мисли боқимондаи анбори хизматрасонии tafs рамзгузоришуда нигоҳ дошта мешаванд, на бо калиди алоҳида барои ҳар ҳисоб. Парванда 30 рӯз пас аз охирин тағйироти худ нигоҳ дошта мешавад ва як taf ҳадди аксар 100 парвандаи навтарини худро нигоҳ медорад. Парвандае, ки ҷавобаш фиристодани шуморо интизор аст, берун аз 100-и навтарин ҳам нигоҳ дошта мешавад. Ҷавобе, ки taf тартиб додааст ва фиристодани шуморо интизор аст, бо матнаш 30 рӯз, ҷудо аз парванда нигоҳ дошта мешавад. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<li><strong>Кори taf-ҳои шумо:</strong> иҷроҳо, сӯҳбатҳо, ҳисоботҳо, ёддоштҳои хотира ва файлҳое, ки ҳар як taf месупорад, ҳамчун коркардкунанда нигоҳ дошта мешаванд. Ҳар касе дар ҳисоби шумо метавонад файлҳоеро, ки taf-ҳои шумо месупоранд, бубинад.</li><li id=\"items\"><strong>Унсурҳои taf-ҳои шумо:</strong> он чи taf барои шумо месозад ва нав нигоҳ медорад, масалан харид, парванда, натиҷа ё файл, ҳамчун коркардкунанда нигоҳ дошта мешаванд. Онҳое, ки taf-ро идора мекунанд, ҳамаи унсурҳои онро мебинанд. Ҳар каси дигаре, ки саҳифаи taf-ро дида метавонад, унсурро танҳо дар он сурат мебинад, ки ҳар дафъае, ки он навишта шуд, taf ба ҷуз маълумоти ҳисоби худи шумо чизе нахонда бошад ва унсур аз касе дигар иқтибос наоварад.</li><li><strong>Дарҳо:</strong> вақте ки шумо дар мекушоед, то одамон ба taf тавассути почтаи электронӣ, Slack ё Telegram нависанд, хизматрасонии tafs ҳар фиристандаеро, ки шумо пайваст мекунед, бо суроғаи почтаи электронӣ, ID-и аъзои Slack ё ID-и корбари Telegram-и ӯ (барои дари WhatsApp рақами телефон) ва номе, ки шумо медиҳед, то он даме ки шумо дар ё taf-ро нест кунед, нигоҳ медорад. Паёми касе, ки шумо пайваст накардаед, ҳамчун тақ-тақ, бо он ки кӣ навишт ва чӣ мегӯяд, то 30 рӯз пас аз охиринаш шуморо интизор мешавад. Паёми фиристандаи пайвастшуда ба сӯҳбати taf медарояд ва мисли қисми дигари сӯҳбат нигоҳ дошта мешавад. Slack ва Telegram паёмҳоро тибқи шартҳои худ мерасонанд. Барои ҳар гуфтугӯ тавассути дар хизматрасонии tafs парвандае нигоҳ медорад: кӣ навишт ва номи ӯ, мавзӯъ, матни ҳар паём бо номҳои замимаҳояш (ҳеҷ гоҳ худи файлҳо) ва оё дар тасдиқ кард, ки онро кӣ навиштааст, ҳар ҷавобе, ки тавассути дар фиристода шуд, ҳамон тавре ки фиристода шуд (ба кӣ рафт, мавзӯъ ва суханони он, ва оё онро taf фиристод ё шумо), охирин пешниҳоди taf бо сабаби якхатаи он, ва оё шумо парвандаро бастед ё бойгонӣ кардед. Парвандаҳо мисли боқимондаи анбори хизматрасонии tafs рамзгузоришуда нигоҳ дошта мешаванд, на бо калиди алоҳида барои ҳар ҳисоб. Парванда 30 рӯз пас аз охирин тағйироти худ нигоҳ дошта мешавад ва як taf ҳадди аксар 100 парвандаи навтарини худро нигоҳ медорад. Парвандае, ки ҷавобаш фиристодани шуморо интизор аст, берун аз 100-и навтарин ҳам нигоҳ дошта мешавад. Ҷавобе, ки taf тартиб додааст ва фиристодани шуморо интизор аст, бо матнаш 30 рӯз, ҷудо аз парванда нигоҳ дошта мешавад. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var10 string
 			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(doorMailWords("tg"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tg_tafs_privacy.templ`, Line: 53, Col: 2822}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 54, Col: 2822}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 			if templ_7745c5c3_Err != nil {
@@ -192,7 +192,7 @@ func TafsPrivacyTG() templ.Component {
 				var templ_7745c5c3_Var11 string
 				templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("tg").Sharing)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tg_tafs_privacy.templ`, Line: 77, Col: 34}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 78, Col: 34}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 				if templ_7745c5c3_Err != nil {
@@ -203,14 +203,14 @@ func TafsPrivacyTG() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<p>Баъзе аз онҳо берун аз Минтақаи иқтисодии Аврупо, асосан дар Иёлоти Муттаҳида ҳастанд. <a href=\"/tg/privacy#transfers\">Сиёсати махфияти KIFF</a> мегӯяд, ки ин интиқолҳо чӣ гуна ҳифз карда мешаванд.</p><p><strong>Кишвари шумо.</strong> Қонунҳои баъзе кишварҳо аз он чӣ ин сиёсат мегӯяд, бештар талаб мекунанд. Он чиро, ки онҳо илова мекунанд, ба забони англисӣ ва ба забони кишвар, дар <a href=\"/privacy/countries\">Кишвари шумо</a> (бо забони англисӣ) ёфтан мумкин аст.</p></section><section id=\"retention\"><h2>8. То кай мо онро нигоҳ медорем</h2><ul><li>Он чиро, ки абзорҳои шумо ба taf бармегардонанд: танҳо то поёни иҷро. Дар сӯҳбат он чи танҳо хонда шуд, барои паёмҳои баъдии он рамзгузоришуда нигоҳ дошта мешавад, то яксоат ғайрифаъол мондани сӯҳбат ва ҳадди аксар то чор соат пас аз хондан истифода мешавад, баъд дар давоми чанд рӯз худкор нест карда мешавад.</li><li>Иҷроҳо ва сӯҳбатҳои taf, бо хулосаи сӯҳбат: 30 рӯз. Ёддоштҳои хотираи он: то хориҷ шудани taf. Шумо метавонед сӯҳбати худро бо Coach пештар нест кунед: паёмҳои он ва файлҳое, ки илова кардаед, дарҳол нест мешаванд, аммо сабти он ки ҳар иҷрои он рух дод, кай ва чанд арзиш дошт, дар давоми он 30 рӯз мемонад.</li><li>Ёддоштҳои кӯтоҳи Coach барои ҷавоби навбатии он, масалан чаро дар сӯҳбат пайвастшавӣ анҷом дода нашуд, ё ин ки Card тасдиқ шуд: то он даме, ки он ҷавоб онҳоро мегирад, ҳадди аксар 7 рӯз; пас аз он, ҳамчун қисми он сӯҳбат, то он даме ки сӯҳбат нигоҳ дошта мешавад. Нусха 24 соат нигоҳ дошта мешавад, то паёми дубора фиристодашуда ҳамон ёддоштро гирад. Ёддошти сӯҳбат танҳо дар ҳамон сӯҳбат истифода мешавад.</li><li>Файлҳое, ки шумо дар сӯҳбат замима мекунед: бо паёме, ки онҳо ба он замима шудаанд, 30 рӯз, ё барвақттар агар сӯҳбат хориҷ шавад, ва ба ҳар ҳол дар давоми 38 рӯз. Файле, ки ҳеҷ паём истифода намебарад, тақрибан як соат пас аз боркунии шумо хориҷ карда мешавад. Нест кардани ҳисоби шумо онҳоро нест мекунад.</li><li>Файлҳое, ки taf-ҳои шумо месупоранд: 30 рӯз аз замоне, ки иҷро онҳоро сохт, баъд дар давоми як рӯз худкор нест карда мешаванд. Ҳар касе дар ҳисоби шумо метавонад якеро барвақттар бо Ҳозир нест кунед нест кунад: худи файл фавран нест мешавад, нусха нигоҳ дошта намешавад; номи он, ҳаҷм ва taf ва иҷрое, ки онро сохтааст, метавонанд дар нусхаҳои нуқтаи-вақти рамзгузоришудаи захираи tafs то 35 рӯз бимонанд, ки танҳо барои барқарор кардани он пас аз вайроншавӣ истифода мешаванд. Хориҷ кардани taf ё нест кардани ҳисоби шумо файлҳои онро нест мекунад. Мубодилаи файл худи файлро мефиристад, ва нусхае, ки шумо мубодила кардед, дар назди барномаи мубодилашуда мемонад. Барои боргирии файл мо барои узви воридшудаи ҳисоби шумо пайванде месозем, ки пас аз як дақиқа кор карданро бас мекунад; мо пайванди дигаре ба он намесозем.</li><li>Он чиро, ки абзор бозгардонд, дар сабти planque-и ҳар занг: 24 соат. Пас аз он сабт танҳо нигоҳ медорад, ки занг фиристода шуд ё не, то он ҳаргиз ду маротиба фиристода нашавад.</li><li>Дар пайвасти идорашаванда Composio, ки зангро анҷом медиҳад, метавонад инчунин вуруди он ва ҷавоби хизматро дар сабтҳои худ то як сол, дар Иёлоти Муттаҳида нигоҳ дорад.</li><li>Token ё калиди пайвастшавӣ дар planque, ё воридшавии пайвастшавии идорашаванда дар Composio: то қатъ кардани пайвасти шумо. Агар пайвастшавии дигари шумо метавонад ҳамон ҳисобро дар назди он фурӯшанда истифода барад, он бе истифода нигоҳ дошта мешавад, то он низ қатъ шавад, баъд бекор карда мешавад. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<p>Баъзе аз онҳо берун аз Минтақаи иқтисодии Аврупо, асосан дар Иёлоти Муттаҳида ҳастанд. <a href=\"/tg/privacy#transfers\">Сиёсати махфияти KIFF</a> мегӯяд, ки ин интиқолҳо чӣ гуна ҳифз карда мешаванд.</p><p><strong>Кишвари шумо.</strong> Қонунҳои баъзе кишварҳо аз он чӣ ин сиёсат мегӯяд, бештар талаб мекунанд. Он чиро, ки онҳо илова мекунанд, ба забони англисӣ ва ба забони кишвар, дар <a href=\"/privacy/countries\">Кишвари шумо</a> (бо забони англисӣ) ёфтан мумкин аст.</p></section><section id=\"retention\"><h2>8. То кай мо онро нигоҳ медорем</h2><ul><li>Он чиро, ки абзорҳои шумо ба taf бармегардонанд: танҳо то поёни иҷро. Дар сӯҳбат он чи танҳо хонда шуд, барои паёмҳои баъдии он рамзгузоришуда нигоҳ дошта мешавад, то яксоат ғайрифаъол мондани сӯҳбат ва ҳадди аксар то чор соат пас аз хондан истифода мешавад, баъд дар давоми чанд рӯз худкор нест карда мешавад.</li><li>Иҷроҳо ва сӯҳбатҳои taf, бо хулосаи сӯҳбат: 30 рӯз. Ёддоштҳои хотираи он: то хориҷ шудани taf. Шумо метавонед сӯҳбати худро бо Coach пештар нест кунед: паёмҳои он ва файлҳое, ки илова кардаед, дарҳол нест мешаванд, аммо сабти он ки ҳар иҷрои он рух дод, кай ва чанд арзиш дошт, дар давоми он 30 рӯз мемонад.</li><li>Ёддоштҳои кӯтоҳи Coach барои ҷавоби навбатии он, масалан чаро дар сӯҳбат пайвастшавӣ анҷом дода нашуд, ё ин ки Card тасдиқ шуд: то он даме, ки он ҷавоб онҳоро мегирад, ҳадди аксар 7 рӯз; пас аз он, ҳамчун қисми он сӯҳбат, то он даме ки сӯҳбат нигоҳ дошта мешавад. Нусха 24 соат нигоҳ дошта мешавад, то паёми дубора фиристодашуда ҳамон ёддоштро гирад. Ёддошти сӯҳбат танҳо дар ҳамон сӯҳбат истифода мешавад.</li><li>Файлҳое, ки шумо дар сӯҳбат замима мекунед: бо паёме, ки онҳо ба он замима шудаанд, 30 рӯз, ё барвақттар агар сӯҳбат хориҷ шавад, ва ба ҳар ҳол дар давоми 38 рӯз. Файле, ки ҳеҷ паём истифода намебарад, тақрибан як соат пас аз боркунии шумо хориҷ карда мешавад. Нест кардани ҳисоби шумо онҳоро нест мекунад.</li><li>Файлҳое, ки taf-ҳои шумо месупоранд: 30 рӯз аз замоне, ки иҷро онҳоро сохт, баъд дар давоми як рӯз худкор нест карда мешаванд. Ҳар касе дар ҳисоби шумо метавонад якеро барвақттар бо Ҳозир нест кунед нест кунад: худи файл фавран нест мешавад, нусха нигоҳ дошта намешавад; номи он, ҳаҷм ва taf ва иҷрое, ки онро сохтааст, метавонанд дар нусхаҳои нуқтаи-вақти рамзгузоришудаи захираи tafs то 35 рӯз бимонанд, ки танҳо барои барқарор кардани он пас аз вайроншавӣ истифода мешаванд. Хориҷ кардани taf ё нест кардани ҳисоби шумо файлҳои онро нест мекунад. Мубодилаи файл худи файлро мефиристад, ва нусхае, ки шумо мубодила кардед, дар назди барномаи мубодилашуда мемонад. Барои боргирии файл мо барои узви воридшудаи ҳисоби шумо пайванде месозем, ки пас аз як дақиқа кор карданро бас мекунад; мо пайванди дигаре ба он намесозем.</li><li id=\"items-kept\">Унсурҳои taf: 30 рӯз пас аз охирин тағйири онҳо, ҳар кадом бо 10 версияи охирини худ, баъд дар давоми чанд рӯз худкор нест карда мешаванд. Хориҷ кардани taf ё нест кардани ҳисоби шумо онҳоро барвақттар нест мекунад. Унсури несткардашуда метавонад дар нусхаҳои нуқтаи-вақти рамзгузоришудаи захираи tafs то 35 рӯз бимонад, ки танҳо барои барқарор кардани он пас аз вайроншавӣ истифода мешаванд. Нусхаи маълумоти шумо, ки талаб мекунед, унсурҳоеро, ки шумо дида метавонед, дар бар мегирад.</li><li>Он чиро, ки абзор бозгардонд, дар сабти planque-и ҳар занг: 24 соат. Пас аз он сабт танҳо нигоҳ медорад, ки занг фиристода шуд ё не, то он ҳаргиз ду маротиба фиристода нашавад.</li><li>Дар пайвасти идорашаванда Composio, ки зангро анҷом медиҳад, метавонад инчунин вуруди он ва ҷавоби хизматро дар сабтҳои худ то як сол, дар Иёлоти Муттаҳида нигоҳ дорад.</li><li>Token ё калиди пайвастшавӣ дар planque, ё воридшавии пайвастшавии идорашаванда дар Composio: то қатъ кардани пайвасти шумо. Агар пайвастшавии дигари шумо метавонад ҳамон ҳисобро дар назди он фурӯшанда истифода барад, он бе истифода нигоҳ дошта мешавад, то он низ қатъ шавад, баъд бекор карда мешавад. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var12 string
 			templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("tg"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tg_tafs_privacy.templ`, Line: 92, Col: 562}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 94, Col: 562}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
 			if templ_7745c5c3_Err != nil {
@@ -311,7 +311,7 @@ func tafsPrivacyGoogleTG() templ.Component {
 				var templ_7745c5c3_Var14 string
 				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tg_tafs_privacy.templ`, Line: 149, Col: 216}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 151, Col: 216}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 				if templ_7745c5c3_Err != nil {
@@ -330,7 +330,7 @@ func tafsPrivacyGoogleTG() templ.Component {
 				var templ_7745c5c3_Var15 string
 				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tg_tafs_privacy.templ`, Line: 152, Col: 163}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 154, Col: 163}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 				if templ_7745c5c3_Err != nil {
@@ -349,7 +349,7 @@ func tafsPrivacyGoogleTG() templ.Component {
 				var templ_7745c5c3_Var16 string
 				templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tg_tafs_privacy.templ`, Line: 156, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 158, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 				if templ_7745c5c3_Err != nil {
@@ -358,7 +358,7 @@ func tafsPrivacyGoogleTG() templ.Component {
 				var templ_7745c5c3_Var17 string
 				templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("tg"))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tg_tafs_privacy.templ`, Line: 156, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 158, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
 				if templ_7745c5c3_Err != nil {
@@ -367,7 +367,7 @@ func tafsPrivacyGoogleTG() templ.Component {
 				var templ_7745c5c3_Var18 string
 				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("tg").Line)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tg_tafs_privacy.templ`, Line: 156, Col: 75}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 158, Col: 75}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 				if templ_7745c5c3_Err != nil {
@@ -380,7 +380,7 @@ func tafsPrivacyGoogleTG() templ.Component {
 				var templ_7745c5c3_Var19 string
 				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("tg").AsksFor)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tg_tafs_privacy.templ`, Line: 157, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 159, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
@@ -398,7 +398,7 @@ func tafsPrivacyGoogleTG() templ.Component {
 					var templ_7745c5c3_Var20 string
 					templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `tg_tafs_privacy.templ`, Line: 160, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 162, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 					if templ_7745c5c3_Err != nil {
@@ -411,7 +411,7 @@ func tafsPrivacyGoogleTG() templ.Component {
 					var templ_7745c5c3_Var21 string
 					templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `tg_tafs_privacy.templ`, Line: 160, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 162, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
 					if templ_7745c5c3_Err != nil {
@@ -490,7 +490,7 @@ func tafsPrivacyGoogleTG() templ.Component {
 				var templ_7745c5c3_Var22 string
 				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tg_tafs_privacy.templ`, Line: 195, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 197, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 				if templ_7745c5c3_Err != nil {
@@ -508,7 +508,7 @@ func tafsPrivacyGoogleTG() templ.Component {
 					var templ_7745c5c3_Var23 string
 					templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `tg_tafs_privacy.templ`, Line: 198, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 200, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 					if templ_7745c5c3_Err != nil {
@@ -521,7 +521,7 @@ func tafsPrivacyGoogleTG() templ.Component {
 					var templ_7745c5c3_Var24 string
 					templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `tg_tafs_privacy.templ`, Line: 198, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 200, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 					if templ_7745c5c3_Err != nil {
