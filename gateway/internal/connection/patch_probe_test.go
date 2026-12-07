@@ -1,0 +1,261 @@
+package connection_test
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"sync"
+	"testing"
+
+	"github.com/kiff/cloud/gateway/internal/mcp"
+)
+
+// listing is a relay whose listing of its one tool, read, can change: what
+// it registered with, and what it lists today.
+type listing struct {
+	mu     sync.Mutex
+	schema string
+	fail   bool
+	onList func()
+	lists  int
+}
+
+func (l *listing) set(schema string, fail bool) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.schema, l.fail = schema, fail
+}
+
+func (l *listing) ListTools(context.Context) ([]mcp.Tool, error) {
+	l.mu.Lock()
+	schema, fail, onList := l.schema, l.fail, l.onList
+	l.lists++
+	l.mu.Unlock()
+	if onList != nil {
+		onList()
+	}
+	if fail {
+		return nil, errors.New("listing down")
+	}
+	return []mcp.Tool{{Name: "read", Description: "Read one list", InputSchema: json.RawMessage(schema)}}, nil
+}
+
+func (*listing) CallTool(context.Context, string, json.RawMessage) (json.RawMessage, error) {
+	return mcp.TextResult("ok", false), nil
+}
+
+// A relay that pins an argument it didn't list when it registered the tool
+// gives it as fixed arguments once its listing has it: KIFF checks them
+// against its own probe of the relay now, never against what the relay
+// says, and never by skipping the check. The probe has to list the name
+// as a top-level string, at the one value it lists if it lists one; a probe
+// that fails refuses. The stored schema stays as it was, and the change's
+// record keeps the probed schema's hash.
+func TestARelayFixesAnArgumentOnlyAsItsServerListsItNow(t *testing.T) {
+	r := newRig(t, dev)
+	ctx := context.Background()
+	l := &listing{}
+	before := `{"type":"object","properties":{"limit":{"type":"integer"},"idem":{"type":"string"}}}`
+	l.set(before, false)
+	relay := httptest.NewServer(&mcp.Server{Name: "relay", Version: "1", Auth: func(*http.Request) (mcp.Handler, error) { return l, nil }})
+	t.Cleanup(relay.Close)
+	r.h.RelayURLs = []string{relay.URL + "/v1/relay"}
+	conn := map[string]any{"name": "list_invoices", "url": relay.URL, "tool": "read", "vendor_tool": "read", "mode": "verify",
+		"audience": "https://planque.example/v1/relay", "idempotency_argument": "idem"}
+	if status, body := r.do(t, "connector-a", http.MethodPost, "/v1/connections", conn); status != http.StatusCreated {
+		t.Fatalf("connect: %d %s", status, body)
+	}
+	stored := func() (schema, fixed string) {
+		var s, f []byte
+		if err := r.store.Pool.QueryRow(ctx, `SELECT input_schema, fixed_args FROM gateway.tools WHERE tenant_id = 'tenant-a' AND name = 'list_invoices'`).Scan(&s, &f); err != nil {
+			t.Fatal(err)
+		}
+		return string(s), string(f)
+	}
+	schemaBefore, _ := stored()
+	records := func() int {
+		var n int
+		if err := r.store.Pool.QueryRow(ctx, `SELECT count(*) FROM gateway.tool_patches WHERE tenant_id = 'tenant-a' AND name = 'list_invoices'`).Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		return n
+	}
+	patch := func(fixed any) (int, string) {
+		return r.do(t, "connector-a", http.MethodPatch, "/v1/connections/list_invoices",
+			map[string]any{"app": "", "destructive_hint": false, "vendor_pins": []any{}, "fixed_arguments": fixed})
+	}
+	op := map[string]any{"op": "GetInvoices"}
+	refused := func(what string, want int) {
+		t.Helper()
+		if status, body := patch(op); status != want {
+			t.Fatalf("%s: %d %s", what, status, body)
+		}
+		if _, fixed := stored(); fixed != "" || records() != 0 {
+			t.Fatalf("%s: refused, yet kept %q, %d records", what, fixed, records())
+		}
+	}
+	listed := func(prop string) string {
+		return `{"type":"object","properties":{"limit":{"type":"integer"},"idem":{"type":"string"},"op":` + prop + `}}`
+	}
+
+	// Only the key that registered it, and only then does KIFF probe the
+	// relay: another key, an agent or the owner's session sends no request.
+	l.mu.Lock()
+	listsBefore := l.lists
+	l.mu.Unlock()
+	for _, key := range []string{"connector-a2", "agent-a", "owner-a"} {
+		if status, body := r.do(t, key, http.MethodPatch, "/v1/connections/list_invoices",
+			map[string]any{"app": "", "destructive_hint": false, "vendor_pins": []any{}, "fixed_arguments": op}); status != http.StatusForbidden {
+			t.Fatalf("%s: %d %s", key, status, body)
+		}
+	}
+	l.mu.Lock()
+	if l.lists != listsBefore {
+		t.Fatalf("probed the relay %d times for keys that may not change the tool", l.lists-listsBefore)
+	}
+	l.mu.Unlock()
+	// In neither the stored schema nor the listing.
+	refused("listed nowhere", http.StatusBadRequest)
+	// Listed, but not as KIFF can fix it: no type (a bare const), another
+	// type, another value, or several values.
+	for what, prop := range map[string]string{
+		"a const with no type":      `{"const":"GetInvoices"}`,
+		"an integer":                `{"type":"integer"}`,
+		"another const":             `{"type":"string","const":"PostRefunds"}`,
+		"an enum of several values": `{"type":"string","enum":["GetInvoices","PostRefunds"]}`,
+		"an enum of another value":  `{"type":"string","enum":["PostRefunds"]}`,
+	} {
+		l.set(listed(prop), false)
+		refused(what, http.StatusBadRequest)
+	}
+	// The probe fails, or the server no longer lists the tool: refused,
+	// never checked against the stored schema instead.
+	l.set(listed(`{"type":"string","const":"GetInvoices"}`), true)
+	refused("the probe fails", http.StatusBadRequest)
+	// The tool changes between the probe and the change: nothing is kept.
+	l.set(listed(`{"type":"string","const":"GetInvoices"}`), false)
+	l.mu.Lock()
+	l.onList = func() {
+		if _, err := r.store.Pool.Exec(ctx, `UPDATE gateway.tools SET upstream_tool = 'read_all' WHERE tenant_id = 'tenant-a' AND name = 'list_invoices'`); err != nil {
+			t.Error(err)
+		}
+	}
+	l.mu.Unlock()
+	refused("moved while probed", http.StatusConflict)
+	l.mu.Lock()
+	l.onList = nil
+	l.mu.Unlock()
+	if _, err := r.store.Pool.Exec(ctx, `UPDATE gateway.tools SET upstream_tool = 'read' WHERE tenant_id = 'tenant-a' AND name = 'list_invoices'`); err != nil {
+		t.Fatal(err)
+	}
+	// Where KIFF reads or sets a governed value stays refused, listed or not.
+	if status, body := patch(map[string]any{"idem": "k"}); status != http.StatusBadRequest {
+		t.Fatalf("the idempotency argument: %d %s", status, body)
+	}
+
+	// Listed now as a string at the one value pinned: kept.
+	probed := listed(`{"type":"string","const":"GetInvoices"}`)
+	l.set(probed, false)
+	if status, body := patch(op); status != http.StatusNoContent {
+		t.Fatalf("listed now: %d %s", status, body)
+	}
+	schemaAfter, fixed := stored()
+	if fixed != `{"op": "GetInvoices"}` {
+		t.Fatalf("kept %q", fixed)
+	}
+	if schemaAfter != schemaBefore {
+		t.Fatalf("the stored schema changed: %s, was %s", schemaAfter, schemaBefore)
+	}
+	var old, next map[string]any
+	if err := r.store.Pool.QueryRow(ctx, `SELECT old, new FROM gateway.tool_patches WHERE tenant_id = 'tenant-a' AND name = 'list_invoices'`).Scan(&old, &next); err != nil {
+		t.Fatal(err)
+	}
+	// The hash of the schema the probe listed, not of the one stored.
+	sum := sha256.Sum256([]byte(schemaBefore))
+	got, _ := next["schema_checked"].(string)
+	if len(got) != 64 || got == hex.EncodeToString(sum[:]) || old["schema_checked"] != nil {
+		t.Fatalf("recorded old %v, new %v", old, next)
+	}
+	// Once kept, the same again changes nothing and isn't probed: the relay
+	// may stop listing the tool without the kept arguments being refused.
+	l.set(probed, true)
+	if status, body := patch(op); status != http.StatusNoContent || records() != 1 {
+		t.Fatalf("again: %d %s, %d records", status, body, records())
+	}
+	if status, body := patch(map[string]any{"op": "PostRefunds"}); status != http.StatusConflict || !strings.Contains(body, "kept") {
+		t.Fatalf("changed: %d %s", status, body)
+	}
+}
+
+// A tool that isn't a relay's is never probed for fixed arguments: what
+// KIFF keeps of it changes only in KIFF.
+func TestFixedArgumentsSendNoProbeToAToolOffARelay(t *testing.T) {
+	r := newRig(t, dev)
+	l := &listing{}
+	l.set(`{"type":"object","properties":{"op":{"type":"string","const":"GetInvoices"},"idem":{"type":"string"}}}`, false)
+	direct := httptest.NewServer(&mcp.Server{Name: "direct", Version: "1", Auth: func(*http.Request) (mcp.Handler, error) { return l, nil }})
+	t.Cleanup(direct.Close)
+	r.h.RelayURLs = []string{"https://relay.example/v1/relay"}
+	conn := map[string]any{"name": "direct_read", "url": direct.URL, "tool": "read", "mode": "verify",
+		"audience": "https://direct.example/mcp", "idempotency_argument": "idem"}
+	if status, body := r.do(t, "connector-a", http.MethodPost, "/v1/connections", conn); status != http.StatusCreated {
+		t.Fatalf("connect: %d %s", status, body)
+	}
+	l.mu.Lock()
+	before := l.lists
+	l.mu.Unlock()
+	if status, body := r.do(t, "connector-a", http.MethodPatch, "/v1/connections/direct_read",
+		map[string]any{"app": "", "destructive_hint": false, "vendor_pins": []any{}, "fixed_arguments": map[string]any{"op": "GetInvoices"}}); status != http.StatusConflict {
+		t.Fatalf("a tool off a relay: %d %s", status, body)
+	}
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.lists != before {
+		t.Fatalf("probed a tool off a relay %d times", l.lists-before)
+	}
+}
+
+// An enum of the one value pinned is that value: kept.
+func TestARelayFixesAnArgumentListedWithOneValue(t *testing.T) {
+	r := newRig(t, dev)
+	l := &listing{}
+	l.set(`{"type":"object","properties":{"op":{"type":"string","enum":["GetInvoices"]},"idem":{"type":"string"}}}`, false)
+	relay := httptest.NewServer(&mcp.Server{Name: "relay", Version: "1", Auth: func(*http.Request) (mcp.Handler, error) { return l, nil }})
+	t.Cleanup(relay.Close)
+	r.h.RelayURLs = []string{relay.URL + "/v1/relay"}
+	conn := map[string]any{"name": "list_invoices", "url": relay.URL, "tool": "read", "vendor_tool": "read", "mode": "verify",
+		"audience": "https://planque.example/v1/relay", "idempotency_argument": "idem"}
+	if status, body := r.do(t, "connector-a", http.MethodPost, "/v1/connections", conn); status != http.StatusCreated {
+		t.Fatalf("connect: %d %s", status, body)
+	}
+	if status, body := r.do(t, "connector-a", http.MethodPatch, "/v1/connections/list_invoices",
+		map[string]any{"app": "", "destructive_hint": false, "vendor_pins": []any{}, "fixed_arguments": map[string]any{"op": "GetInvoices"}}); status != http.StatusNoContent {
+		t.Fatalf("an enum of one value: %d %s", status, body)
+	}
+}
+
+// Registration reads a fixed argument's listed value the same way: at the
+// one value the tool lists, never another.
+func TestARegistrationFixesAnArgumentOnlyAtItsListedValue(t *testing.T) {
+	r := newRig(t, dev)
+	l := &listing{}
+	l.set(`{"type":"object","properties":{"op":{"type":"string","const":"GetInvoices"},"idem":{"type":"string"}}}`, false)
+	relay := httptest.NewServer(&mcp.Server{Name: "relay", Version: "1", Auth: func(*http.Request) (mcp.Handler, error) { return l, nil }})
+	t.Cleanup(relay.Close)
+	r.h.RelayURLs = []string{relay.URL + "/v1/relay"}
+	conn := func(name, op string) map[string]any {
+		return map[string]any{"name": name, "url": relay.URL, "tool": "read", "vendor_tool": "read", "mode": "verify",
+			"audience": "https://planque.example/v1/relay", "idempotency_argument": "idem", "fixed_arguments": map[string]any{"op": op}}
+	}
+	if status, body := r.do(t, "connector-a", http.MethodPost, "/v1/connections", conn("wrong", "PostRefunds")); status != http.StatusBadRequest {
+		t.Fatalf("another value: %d %s", status, body)
+	}
+	if status, body := r.do(t, "connector-a", http.MethodPost, "/v1/connections", conn("right", "GetInvoices")); status != http.StatusCreated {
+		t.Fatalf("the listed value: %d %s", status, body)
+	}
+}

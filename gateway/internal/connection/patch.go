@@ -1,7 +1,10 @@
 package connection
 
 import (
+	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -24,6 +27,10 @@ type relayState struct {
 	// FixedArgs are the tool's fixed arguments, kept beside the change only
 	// when the relay sent them.
 	FixedArgs json.RawMessage `json:"fixed_arguments,omitempty"`
+	// SchemaChecked is the SHA-256 of the input schema KIFF's own probe of
+	// the relay listed when it gave the tool fixed arguments, kept on the
+	// change's new side only. The stored schema isn't replaced by it.
+	SchemaChecked string `json:"schema_checked,omitempty"`
 	// Class is the tool's class with these fields, as its record has it
 	// before the profile's money mark: the change's record says what it
 	// moved.
@@ -35,6 +42,7 @@ var (
 	errLowers       = errors.New("connection: the change would lower the tool's class")
 	errFixedKept    = errors.New("connection: the tool's fixed arguments are kept as they are")
 	errFixedBad     = errors.New("connection: fixed arguments the tool can't take")
+	errMovedWhile   = errors.New("connection: the tool changed while KIFF checked its fixed arguments")
 )
 
 // patchRelay brings a relay's tool up to what the relay registers today
@@ -64,66 +72,99 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 	var old, next relayState
 	var why, vendor string
 	var changed bool
-	err := h.Store.Change(r.Context(), c.me.TenantID, func(tx *Tx) error {
-		conn, err := tx.Get(r.Context(), name)
-		if err != nil {
-			return err
-		}
-		// The credential that registered it, never a person's session or
-		// another key; and only a relay's tool, by its stored URL.
-		if c.me.CredentialID == "" || conn.CreatedBy != c.me.CredentialID {
-			return errNotYours
-		}
-		if !h.onRelay(conn.URL) {
-			return errNotRelayTool
-		}
-		old = relayState{App: conn.App, DestructiveHint: conn.DestructiveHint, VendorPins: conn.VendorPins}
-		next = relayState{App: appSlug(*req.App), DestructiveHint: *req.DestructiveHint, VendorPins: *req.VendorPins}
-		fixedChanged := false
-		if req.FixedArgs != nil {
-			// Only what the tool's schema lists as a top-level string, never
-			// where KIFF reads or sets a governed value; and add-only.
-			want, msg := contract.CheckRelayFixed(req.FixedArgs, conn.InputSchema,
-				conn.IdempotencyArg, conn.AmountArg, conn.ResourceArg, conn.AmountPath, conn.ResourcePath)
-			if msg != "" {
-				why = msg
-				return errFixedBad
+	// Fixed arguments given to a tool with none are checked against the
+	// tool as KIFF's own probe of the relay lists it now, not the schema
+	// stored when it was registered (a relay may list the argument it pins
+	// only since). The probe runs first, outside the account's lock.
+	var seen *relaySight
+	var err error
+	if fixedGiven(req.FixedArgs) {
+		seen, why, err = h.seeRelayTool(r.Context(), c, name)
+	}
+	if err == nil {
+		err = h.Store.Change(r.Context(), c.me.TenantID, func(tx *Tx) error {
+			conn, err := tx.Get(r.Context(), name)
+			if err != nil {
+				return err
 			}
-			have := canonicalFixed(conn.FixedArgs)
+			// The credential that registered it, never a person's session or
+			// another key; and only a relay's tool, by its stored URL.
+			if c.me.CredentialID == "" || conn.CreatedBy != c.me.CredentialID {
+				return errNotYours
+			}
+			if !h.onRelay(conn.URL) {
+				return errNotRelayTool
+			}
+			old = relayState{App: conn.App, DestructiveHint: conn.DestructiveHint, VendorPins: conn.VendorPins}
+			next = relayState{App: appSlug(*req.App), DestructiveHint: *req.DestructiveHint, VendorPins: *req.VendorPins}
+			fixedChanged := false
+			if req.FixedArgs != nil {
+				have := canonicalFixed(conn.FixedArgs)
+				if have != nil {
+					// Add-only: the same again changes nothing; anything else
+					// (changed, widened, taken away) is refused. They were
+					// checked when they were kept.
+					if string(canonicalFixed(req.FixedArgs)) != string(have) {
+						return errFixedKept
+					}
+					old.FixedArgs, next.FixedArgs = have, have
+				} else {
+					// Only what the tool's schema lists as a top-level string, at
+					// the one value it lists if it lists one, never where KIFF
+					// reads or sets a governed value. The schema is the probe's,
+					// for the tool as it was probed: the same URL, upstream tool
+					// and credential, still with no fixed arguments.
+					schema := conn.InputSchema
+					if fixedGiven(req.FixedArgs) {
+						sealed, err := tx.sealedCredential(r.Context(), name)
+						if err != nil {
+							return err
+						}
+						if seen == nil || conn.URL != seen.url || conn.UpstreamTool != seen.tool || !bytes.Equal(sealed, seen.sealed) {
+							return errMovedWhile
+						}
+						schema = seen.schema
+					}
+					want, msg := contract.CheckRelayFixed(req.FixedArgs, schema,
+						conn.IdempotencyArg, conn.AmountArg, conn.ResourceArg, conn.AmountPath, conn.ResourcePath)
+					if msg != "" {
+						why = msg
+						return errFixedBad
+					}
+					if want != nil {
+						fixedChanged = true
+						sum := sha256.Sum256(schema)
+						next.SchemaChecked = hex.EncodeToString(sum[:])
+					}
+					old.FixedArgs, next.FixedArgs = nil, want
+				}
+			}
+			vendor = conn.VendorTool
+			if vendor == "" {
+				vendor = conn.UpstreamTool
+			}
 			switch {
-			case string(have) == string(want):
-			case have != nil:
-				return errFixedKept
-			default:
-				fixedChanged = true
+			case next.App != old.App && (old.App != "" || !gateway.TableNames(next.App, vendor)):
+				why = fmt.Sprintf("app %q to %q", old.App, next.App)
+				return errLowers
+			case old.DestructiveHint && !next.DestructiveHint:
+				why = "destructive_hint true to false"
+				return errLowers
 			}
-			old.FixedArgs, next.FixedArgs = have, want
-		}
-		vendor = conn.VendorTool
-		if vendor == "" {
-			vendor = conn.UpstreamTool
-		}
-		switch {
-		case next.App != old.App && (old.App != "" || !gateway.TableNames(next.App, vendor)):
-			why = fmt.Sprintf("app %q to %q", old.App, next.App)
-			return errLowers
-		case old.DestructiveHint && !next.DestructiveHint:
-			why = "destructive_hint true to false"
-			return errLowers
-		}
-		if old.App == next.App && old.DestructiveHint == next.DestructiveHint && samePins(old.VendorPins, next.VendorPins) && !fixedChanged {
-			return nil
-		}
-		after := conn
-		after.App, after.DestructiveHint, after.VendorPins = next.App, next.DestructiveHint, next.VendorPins
-		if fixedChanged {
-			after.FixedArgs = next.FixedArgs
-		}
-		old.Class = classOf(conn, c.me.TenantID).Class
-		next.Class = classOf(after, c.me.TenantID).Class
-		changed = true
-		return tx.SetRelay(r.Context(), name, next, old, c.me.CredentialID)
-	}, h.applier(r.Context(), c))
+			if old.App == next.App && old.DestructiveHint == next.DestructiveHint && samePins(old.VendorPins, next.VendorPins) && !fixedChanged {
+				return nil
+			}
+			after := conn
+			after.App, after.DestructiveHint, after.VendorPins = next.App, next.DestructiveHint, next.VendorPins
+			if fixedChanged {
+				after.FixedArgs = next.FixedArgs
+			}
+			old.Class = classOf(conn, c.me.TenantID).Class
+			next.Class = classOf(after, c.me.TenantID).Class
+			changed = true
+			return tx.SetRelay(r.Context(), name, next, old, c.me.CredentialID)
+		}, h.applier(r.Context(), c))
+	}
 	switch {
 	case errors.Is(err, ErrNotFound):
 		writeErr(w, http.StatusNotFound, "no tool named "+name+" is connected")
@@ -143,6 +184,9 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 		return
 	case errors.Is(err, errFixedBad):
 		writeErr(w, http.StatusBadRequest, why)
+		return
+	case errors.Is(err, errMovedWhile):
+		writeErr(w, http.StatusConflict, "the tool changed while KIFF checked its fixed arguments, so nothing changed; send them again")
 		return
 	case errors.Is(err, errFixedKept):
 		writeErr(w, http.StatusConflict, "this tool's fixed arguments are kept as they are: they may be given to a tool with none, never changed or taken away")
@@ -180,6 +224,56 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 	}
 	h.log(r, "relay fields updated", c, name)
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// relaySight is a relay's tool as KIFF saw it before it gave it fixed
+// arguments: where it was and with which sealed credential, and the input
+// schema KIFF's own probe of it listed then.
+type relaySight struct {
+	url, tool string
+	sealed    []byte
+	schema    json.RawMessage
+}
+
+// fixedGiven reports whether raw is fixed arguments to give: a JSON object
+// with at least one argument.
+func fixedGiven(raw json.RawMessage) bool {
+	var m map[string]json.RawMessage
+	return json.Unmarshal(raw, &m) == nil && len(m) > 0
+}
+
+// seeRelayTool probes the relay for the tool the caller would give fixed
+// arguments, before the change takes the account's lock: the tool's stored
+// URL, credential and upstream name, the same tools/list read registration
+// makes. Only the key that registered it, and only a relay's tool, ever
+// sends KIFF's probe. A tool that already has fixed arguments isn't probed:
+// they're compared with what's kept. A probe that fails, or a listing
+// without the tool, refuses the change; there is no fallback.
+func (h *Handler) seeRelayTool(ctx context.Context, c caller, name string) (*relaySight, string, error) {
+	conn, err := h.Store.Get(ctx, c.me.TenantID, name)
+	if err != nil {
+		return nil, "", err
+	}
+	if c.me.CredentialID == "" || conn.CreatedBy != c.me.CredentialID {
+		return nil, "", errNotYours
+	}
+	if !h.onRelay(conn.URL) {
+		return nil, "", errNotRelayTool
+	}
+	if canonicalFixed(conn.FixedArgs) != nil {
+		return nil, "", nil
+	}
+	cred, sealed, err := h.Store.openCredential(ctx, c.me.TenantID, name)
+	if err != nil {
+		return nil, "", err
+	}
+	probeCtx, cancel := context.WithTimeout(ctx, probeLimit)
+	defer cancel()
+	remote, msg := h.probe(probeCtx, conn.URL, cred, conn.UpstreamTool)
+	if remote == nil {
+		return nil, "KIFF checks fixed_arguments against the tool as its server lists it, and couldn't: " + msg, errFixedBad
+	}
+	return &relaySight{url: conn.URL, tool: conn.UpstreamTool, sealed: sealed, schema: remote.InputSchema}, "", nil
 }
 
 // canonicalFixed is a tool's stored fixed arguments with their keys
