@@ -45,6 +45,9 @@ type Phrases struct {
 	TitlePay                string
 	TitleHand               string
 	TitleHandResult         string
+	// NounPage is the browser's own scope noun, a web page, in the dictionary
+	// form Scope's parentheses take.
+	NounPage string
 }
 
 // phrases holds every language KIFF renders a card in, by BCP 47 tag.
@@ -87,6 +90,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Pay a checkout",
 		TitleHand:               "Hand you a step in the page",
 		TitleHandResult:         "Read your answer to a handed step",
+		NounPage:                "page",
 	},
 	"ar": {
 		Reads:                   "%[1]s: يقرأ من %[2]s، ولا يغيّر شيئًا.",
@@ -126,6 +130,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "دفع طلب",
 		TitleHand:               "تسليمك خطوة في الصفحة",
 		TitleHandResult:         "قراءة ردّك على خطوة سُلّمت إليك",
+		NounPage:                "صفحة",
 	},
 	"az": {
 		Reads:                   "%[1]s: %[2]s-dən oxuyur, heç nəyi dəyişmir.",
@@ -165,6 +170,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Sifarişi ödəmək",
 		TitleHand:               "Səhifədə sizə bir addım vermək",
 		TitleHandResult:         "Verilən addıma cavabınızı oxumaq",
+		NounPage:                "səhifə",
 	},
 	"bg": {
 		Reads:                   "%[1]s: чете от %[2]s, не променя нищо.",
@@ -204,6 +210,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Плащане на поръчка",
 		TitleHand:               "Предаване на стъпка от страницата на вас",
 		TitleHandResult:         "Четене на отговора ви на предадена стъпка",
+		NounPage:                "страница",
 	},
 	"bn": {
 		Reads:                   "%[1]s: %[2]s থেকে পড়ে, কিছুই বদলায় না।",
@@ -243,6 +250,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "একটি অর্ডারের মূল্য পরিশোধ করা",
 		TitleHand:               "পৃষ্ঠায় আপনাকে একটি ধাপ দেওয়া",
 		TitleHandResult:         "দেওয়া ধাপে আপনার উত্তর পড়া",
+		NounPage:                "পৃষ্ঠা",
 	},
 	"ca": {
 		Reads:                   "%[1]s: llegeix de %[2]s, no canvia res.",
@@ -282,6 +290,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Pagar una comanda",
 		TitleHand:               "Passar-te un pas a la pàgina",
 		TitleHandResult:         "Llegir la teva resposta a un pas que se t'ha passat",
+		NounPage:                "pàgina",
 	},
 	"cs": {
 		Reads:                   "%[1]s: čte z %[2]s, nic nemění.",
@@ -321,6 +330,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Zaplatit objednávku",
 		TitleHand:               "Předat vám krok na stránce",
 		TitleHandResult:         "Přečíst vaši odpověď na předaný krok",
+		NounPage:                "stránka",
 	},
 	"de": {
 		Reads:                   "%[1]s: liest aus %[2]s, ändert nichts.",
@@ -360,6 +370,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Einen Checkout bezahlen",
 		TitleHand:               "Dir einen Schritt auf der Seite übergeben",
 		TitleHandResult:         "Deine Antwort auf einen übergebenen Schritt lesen",
+		NounPage:                "Seite",
 	},
 	"dv": {
 		Reads:                   "%[1]s: %[2]s އިން ކިޔުން، އެއްވެސް އެއްޗެއް ނުބަދަލުކުރެވޭ.",
@@ -399,6 +410,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "އޯޑަރެއްގެ ފައިސާ ދެއްކުން",
 		TitleHand:               "ޞަފްޙާގައި ތިޔަބައިމީހާއަށް ފިޔަވަޅެއް ހަވާލުކުރުން",
 		TitleHandResult:         "ހަވާލުކުރި ފިޔަވަޅަށް ތިޔަބައިމީހާ ދިން ޖަވާބު ކިޔުން",
+		NounPage:                "ޞަފްޙާ",
 	},
 	"dz": {
 		Reads:                   "%[1]s: %[2]s ནང་ལས་ལྷགཔ་ཨིན། ག་ནི་ཡང་མི་བསྒྱུར།",
@@ -438,6 +450,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "བཙོང་བསྒྲིགས་ཅིག་གི་དངུལ་སྤྲོད།",
 		TitleHand:               "ཤོག་ངོས་ནང་ཁྱེད་ལུ་གོ་རིམ་ཅིག་སྤྲོད།",
 		TitleHandResult:         "སྤྲོད་མི་གོ་རིམ་ལུ་ཁྱེད་ཀྱི་ལན་ལྷག",
+		NounPage:                "ཤོག་ངོས",
 	},
 	"el": {
 		Reads:                   "%[1]s: διαβάζει από %[2]s, δεν αλλάζει τίποτα.",
@@ -477,6 +490,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Πληρωμή παραγγελίας",
 		TitleHand:               "Παράδοση ενός βήματος της σελίδας σε σένα",
 		TitleHandResult:         "Ανάγνωση της απάντησής σου σε βήμα που σου δόθηκε",
+		NounPage:                "σελίδα",
 	},
 	"es": {
 		Reads:                   "%[1]s: lee de %[2]s, no cambia nada.",
@@ -516,6 +530,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Pagar un pedido",
 		TitleHand:               "Pasarte un paso en la página",
 		TitleHandResult:         "Leer tu respuesta a un paso que se te pasó",
+		NounPage:                "página",
 	},
 	"et": {
 		Reads:                   "%[1]s: loeb teenusest %[2]s, ei muuda midagi.",
@@ -555,6 +570,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Maksa tellimuse eest",
 		TitleHand:               "Anna sulle lehel üks samm",
 		TitleHandResult:         "Loe oma vastust sulle antud sammule",
+		NounPage:                "leht",
 	},
 	"fr": {
 		Reads:                   "%[1]s : lit depuis %[2]s, ne modifie rien.",
@@ -594,6 +610,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Payer une commande",
 		TitleHand:               "Vous confier une étape dans la page",
 		TitleHandResult:         "Lire votre réponse à une étape confiée",
+		NounPage:                "page",
 	},
 	"he": {
 		Reads:                   "%[1]s: קורא מ-%[2]s, לא משנה דבר.",
@@ -633,6 +650,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "תשלום הזמנה",
 		TitleHand:               "העברת צעד בדף אליך",
 		TitleHandResult:         "קריאת התשובה שלך לצעד שהועבר",
+		NounPage:                "דף",
 	},
 	"hi": {
 		Reads:                   "%[1]s: %[2]s से पढ़ता है, कुछ नहीं बदलता।",
@@ -672,6 +690,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "ऑर्डर का भुगतान करें",
 		TitleHand:               "पेज का एक चरण आपको सौंपें",
 		TitleHandResult:         "सौंपे गए चरण पर आपका जवाब पढ़ें",
+		NounPage:                "पेज",
 	},
 	"hr": {
 		Reads:                   "%[1]s: čita iz %[2]s, ništa ne mijenja.",
@@ -711,6 +730,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Platiti narudžbu",
 		TitleHand:               "Predati vam korak na stranici",
 		TitleHandResult:         "Pročitati vaš odgovor na predani korak",
+		NounPage:                "stranica",
 	},
 	"hu": {
 		Reads:                   "%[1]s: olvas innen: %[2]s, nem módosít semmit.",
@@ -750,6 +770,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Rendelés kifizetése",
 		TitleHand:               "Egy lépés átadása neked az oldalon",
 		TitleHandResult:         "A válaszod olvasása egy átadott lépésre",
+		NounPage:                "oldal",
 	},
 	"hy": {
 		Reads:                   "%[1]s: կարդում է %[2]s-ից, ոչինչ չի փոխում։",
@@ -789,6 +810,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Վճարել պատվերը",
 		TitleHand:               "Ձեզ փոխանցել մի քայլ էջում",
 		TitleHandResult:         "Կարդալ ձեր պատասխանը փոխանցված քայլին",
+		NounPage:                "էջ",
 	},
 	"id": {
 		Reads:                   "%[1]s: membaca dari %[2]s, tidak mengubah apa pun.",
@@ -828,6 +850,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Bayar pesanan",
 		TitleHand:               "Serahkan satu langkah di halaman kepada Anda",
 		TitleHandResult:         "Baca jawaban Anda atas langkah yang diserahkan",
+		NounPage:                "halaman",
 	},
 	"it": {
 		Reads:                   "%[1]s: legge da %[2]s, non cambia nulla.",
@@ -867,6 +890,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Pagare un checkout",
 		TitleHand:               "Passarti un passaggio nella pagina",
 		TitleHandResult:         "Leggere la tua risposta a un passaggio passato a te",
+		NounPage:                "pagina",
 	},
 	"ja": {
 		Reads:                   "%[1]s：%[2]s から読み取ります。何も変更しません。",
@@ -906,6 +930,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "注文の支払いをする",
 		TitleHand:               "ページの手順をあなたに渡す",
 		TitleHandResult:         "渡した手順へのあなたの回答を読む",
+		NounPage:                "ページ",
 	},
 	"ka": {
 		Reads:                   "%[1]s: კითხულობს %[2]s-დან, არაფერს ცვლის.",
@@ -945,6 +970,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "შეკვეთის გადახდა",
 		TitleHand:               "გვერდზე ნაბიჯის თქვენთვის გადაცემა",
 		TitleHandResult:         "გადაცემულ ნაბიჯზე თქვენი პასუხის წაკითხვა",
+		NounPage:                "გვერდი",
 	},
 	"km": {
 		Reads:                   "%[1]s: អានពី %[2]s មិនផ្លាស់ប្តូរអ្វីទេ។",
@@ -984,6 +1010,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "ទូទាត់ការបញ្ជាទិញ",
 		TitleHand:               "ប្រគល់ជំហានមួយក្នុងទំព័រឱ្យអ្នក",
 		TitleHandResult:         "អានចម្លើយរបស់អ្នកចំពោះជំហានដែលបានប្រគល់",
+		NounPage:                "ទំព័រ",
 	},
 	"ko": {
 		Reads:                   "%[1]s: %[2]s에서 읽으며, 아무것도 바꾸지 않습니다.",
@@ -1023,6 +1050,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "주문 결제하기",
 		TitleHand:               "페이지의 한 단계를 나에게 맡기기",
 		TitleHandResult:         "맡긴 단계에 대한 내 답변 읽기",
+		NounPage:                "페이지",
 	},
 	"lo": {
 		Reads:                   "%[1]s: ອ່ານຈາກ %[2]s ບໍ່ປ່ຽນແປງຫຍັງ.",
@@ -1062,6 +1090,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "ຈ່າຍຄຳສັ່ງຊື້",
 		TitleHand:               "ມອບຂັ້ນຕອນໜຶ່ງໃນໜ້າໃຫ້ທ່ານ",
 		TitleHandResult:         "ອ່ານຄຳຕອບຂອງທ່ານຕໍ່ຂັ້ນຕອນທີ່ມອບໃຫ້",
+		NounPage:                "ໜ້າ",
 	},
 	"lt": {
 		Reads:                   "%[1]s: skaito iš %[2]s, nieko nekeičia.",
@@ -1101,6 +1130,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Apmokėti užsakymą",
 		TitleHand:               "Perduoti jums žingsnį puslapyje",
 		TitleHandResult:         "Perskaityti jūsų atsakymą į perduotą žingsnį",
+		NounPage:                "puslapis",
 	},
 	"lv": {
 		Reads:                   "%[1]s: lasa no %[2]s, neko nemaina.",
@@ -1140,6 +1170,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Apmaksāt pasūtījumu",
 		TitleHand:               "Nodot tev soli lapā",
 		TitleHandResult:         "Izlasīt tavu atbildi uz nodoto soli",
+		NounPage:                "lapa",
 	},
 	"mk": {
 		Reads:                   "%[1]s: чита од %[2]s, ништо не менува.",
@@ -1179,6 +1210,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Плати нарачка",
 		TitleHand:               "Предај ти чекор на страницата",
 		TitleHandResult:         "Прочитај го твојот одговор на предаден чекор",
+		NounPage:                "страница",
 	},
 	"mn": {
 		Reads:                   "%[1]s: %[2]s-аас уншина, юу ч өөрчлөхгүй.",
@@ -1218,6 +1250,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Захиалгын төлбөр төлөх",
 		TitleHand:               "Хуудсан дахь алхмыг танд шилжүүлэх",
 		TitleHandResult:         "Шилжүүлсэн алхамд өгсөн таны хариуг унших",
+		NounPage:                "хуудас",
 	},
 	"ne": {
 		Reads:                   "%[1]s: %[2]s बाट पढ्छ, केही परिवर्तन गर्दैन।",
@@ -1257,6 +1290,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "अर्डरको भुक्तानी गर्ने",
 		TitleHand:               "पृष्ठमा तपाईंलाई एउटा चरण सुम्पने",
 		TitleHandResult:         "सुम्पिएको चरणमा तपाईंको जवाफ पढ्ने",
+		NounPage:                "पृष्ठ",
 	},
 	"nl": {
 		Reads:                   "%[1]s: leest uit %[2]s, wijzigt niets.",
@@ -1296,6 +1330,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Een checkout betalen",
 		TitleHand:               "Je een stap op de pagina overdragen",
 		TitleHandResult:         "Je antwoord op een overgedragen stap lezen",
+		NounPage:                "pagina",
 	},
 	"pl": {
 		Reads:                   "%[1]s: czyta z %[2]s, niczego nie zmienia.",
@@ -1335,6 +1370,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Zapłać za zamówienie",
 		TitleHand:               "Przekaż Ci krok na stronie",
 		TitleHandResult:         "Przeczytaj Twoją odpowiedź na przekazany krok",
+		NounPage:                "strona",
 	},
 	"pt": {
 		Reads:                   "%[1]s: lê de %[2]s, não altera nada.",
@@ -1374,6 +1410,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Pagar um checkout",
 		TitleHand:               "Passar-lhe um passo na página",
 		TitleHandResult:         "Ler a sua resposta a um passo que lhe foi passado",
+		NounPage:                "página",
 	},
 	"pt-BR": {
 		Reads:                   "%[1]s: lê de %[2]s, não altera nada.",
@@ -1413,6 +1450,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Pagar um checkout",
 		TitleHand:               "Passar a você uma etapa na página",
 		TitleHandResult:         "Ler a sua resposta a uma etapa passada a você",
+		NounPage:                "página",
 	},
 	"ro": {
 		Reads:                   "%[1]s: citește din %[2]s, nu schimbă nimic.",
@@ -1452,6 +1490,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Plătește o comandă",
 		TitleHand:               "Vă predă un pas din pagină",
 		TitleHandResult:         "Citește răspunsul dvs. la un pas predat",
+		NounPage:                "pagină",
 	},
 	"si": {
 		Reads:                   "%[1]s: %[2]s වෙතින් කියවයි, කිසිවක් වෙනස් නොකරයි.",
@@ -1491,6 +1530,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "ඇණවුමක් ගෙවන්න",
 		TitleHand:               "පිටුවේ පියවරක් ඔබට භාර දෙන්න",
 		TitleHandResult:         "භාර දුන් පියවරට ඔබේ පිළිතුර කියවන්න",
+		NounPage:                "පිටුව",
 	},
 	"sk": {
 		Reads:                   "%[1]s: číta z %[2]s, nič nemení.",
@@ -1530,6 +1570,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Zaplatiť objednávku",
 		TitleHand:               "Odovzdať vám krok na stránke",
 		TitleHandResult:         "Prečítať vašu odpoveď na odovzdaný krok",
+		NounPage:                "stránka",
 	},
 	"sl": {
 		Reads:                   "%[1]s: bere iz %[2]s, ničesar ne spremeni.",
@@ -1569,6 +1610,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Plačaj naročilo",
 		TitleHand:               "Predaj vam korak na strani",
 		TitleHandResult:         "Preberi vaš odgovor na predani korak",
+		NounPage:                "stran",
 	},
 	"sq": {
 		Reads:                   "%[1]s: lexon nga %[2]s, nuk ndryshon asgjë.",
@@ -1608,6 +1650,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Paguaj një porosi",
 		TitleHand:               "T'ju kalojë një hap në faqe",
 		TitleHandResult:         "Lexo përgjigjen tuaj për një hap të kaluar",
+		NounPage:                "faqe",
 	},
 	"sr-Latn": {
 		Reads:                   "%[1]s: čita iz %[2]s, ništa ne menja.",
@@ -1647,6 +1690,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Plati porudžbinu",
 		TitleHand:               "Predaj vam korak na stranici",
 		TitleHandResult:         "Pročitaj vaš odgovor na predati korak",
+		NounPage:                "stranica",
 	},
 	"ta": {
 		Reads:                   "%[1]s: %[2]s இலிருந்து படிக்கும், எதையும் மாற்றாது.",
@@ -1686,6 +1730,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "ஆர்டருக்குப் பணம் செலுத்துதல்",
 		TitleHand:               "பக்கத்தில் ஒரு படியை உங்களிடம் ஒப்படைத்தல்",
 		TitleHandResult:         "ஒப்படைத்த படிக்கு உங்கள் பதிலைப் படித்தல்",
+		NounPage:                "பக்கம்",
 	},
 	"tg": {
 		Reads:                   "%[1]s: аз %[2]s мехонад, ҳеҷ чизро тағйир намедиҳад.",
@@ -1725,6 +1770,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Пардохти фармоиш",
 		TitleHand:               "Ба шумо супоридани як қадам дар саҳифа",
 		TitleHandResult:         "Хондани ҷавоби шумо ба қадами супоридашуда",
+		NounPage:                "саҳифа",
 	},
 	"th": {
 		Reads:                   "%[1]s: อ่านจาก %[2]s ไม่เปลี่ยนแปลงอะไร",
@@ -1764,6 +1810,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "ชำระเงินคำสั่งซื้อ",
 		TitleHand:               "ส่งต่อขั้นตอนในหน้าเว็บให้คุณ",
 		TitleHandResult:         "อ่านคำตอบของคุณต่อขั้นตอนที่ส่งต่อ",
+		NounPage:                "หน้าเว็บ",
 	},
 	"tk": {
 		Reads:                   "%[1]s: %[2]s-dan okaýar, hiç zady üýtgetmeýär.",
@@ -1803,6 +1850,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Sargydy tölä",
 		TitleHand:               "Sahypadaky bir ädimi size tabşyr",
 		TitleHandResult:         "Tabşyrylan ädime jogabyňyzy oka",
+		NounPage:                "sahypa",
 	},
 	"tr": {
 		Reads:                   "%[1]s: %[2]s üzerinden okur, hiçbir şeyi değiştirmez.",
@@ -1842,6 +1890,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Bir siparişi öde",
 		TitleHand:               "Sayfadaki bir adımı size bırak",
 		TitleHandResult:         "Size bırakılan adıma yanıtınızı oku",
+		NounPage:                "sayfa",
 	},
 	"ur": {
 		Reads:                   "%[1]s: %[2]s سے پڑھتا ہے، کچھ نہیں بدلتا۔",
@@ -1881,6 +1930,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "آرڈر کی ادائیگی کریں",
 		TitleHand:               "صفحے کا ایک مرحلہ آپ کو سونپیں",
 		TitleHandResult:         "سونپے گئے مرحلے پر آپ کا جواب پڑھیں",
+		NounPage:                "صفحہ",
 	},
 	"vi": {
 		Reads:                   "%[1]s: đọc từ %[2]s, không thay đổi gì.",
@@ -1920,6 +1970,7 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Thanh toán đơn hàng",
 		TitleHand:               "Giao cho bạn một bước trong trang",
 		TitleHandResult:         "Đọc câu trả lời của bạn cho bước đã giao",
+		NounPage:                "trang",
 	},
 	"zh-Hant": {
 		Reads:                   "%[1]s：從 %[2]s 讀取，不變更任何內容。",
@@ -1959,5 +2010,6 @@ var phrases = map[string]Phrases{
 		TitlePay:                "支付訂單",
 		TitleHand:               "把網頁中的一個步驟交給您",
 		TitleHandResult:         "閱讀您對交付步驟的回覆",
+		NounPage:                "網頁",
 	},
 }

@@ -110,9 +110,16 @@ func renderLang(p Profile, version, lang string) Words {
 	add := func(op, kind, format string, args ...any) {
 		w.Lines = append(w.Lines, Line{Op: op, Kind: kind, Text: fmt.Sprintf(format, args...)})
 	}
-	v := p.Vendor
+	browser := strings.HasPrefix(p.CatalogEntry, BrowserEntry+"@")
+	v := isolated(lang, p.Vendor)
 	for _, o := range p.Operations {
 		t := o.Title
+		if browser {
+			if own := ph.browserTitle(o.Tool); own != "" {
+				t = own
+			}
+		}
+		t = isolated(lang, t)
 		switch {
 		case o.Kind == "read":
 			add(o.Tool, KindDoes, ph.Reads, t, v)
@@ -147,7 +154,11 @@ func renderLang(p Profile, version, lang string) Words {
 			continue
 		}
 		if r := o.Resource; r != nil {
-			add(o.Tool, KindScope, ph.Scope, t, r.Noun)
+			noun := r.Noun
+			if browser && noun == "page" {
+				noun = ph.NounPage
+			}
+			add(o.Tool, KindScope, ph.Scope, t, isolated(lang, noun))
 		}
 		if a := o.Amount; a != nil {
 			if a.From == "checkout_block" {
@@ -230,4 +241,48 @@ func WordsDigest(w Words) (string, error) {
 		return "", err
 	}
 	return permit.ArgsSHA256(b)
+}
+
+// BrowserEntry is the reviewed catalog entry of the browser planque runs
+// (catalog_entry "browser@<revision>"): its tools' titles and its scope
+// noun are KIFF's own words, so they're said in the owner's language.
+const BrowserEntry = "browser"
+
+// browserTitle is the browser tool's title in ph's language, or "" for a
+// tool it has no title for (the profile's own title stays).
+func (ph Phrases) browserTitle(tool string) string {
+	switch tool {
+	case "browse_open":
+		return ph.TitleOpen
+	case "browse_read":
+		return ph.TitleRead
+	case "browse_checkout":
+		return ph.TitleCheckout
+	case "browse_act":
+		return ph.TitleAct
+	case "browse_pay":
+		return ph.TitlePay
+	case "browse_hand":
+		return ph.TitleHand
+	case "browse_hand_result":
+		return ph.TitleHandResult
+	}
+	return ""
+}
+
+// rightToLeft are the languages written right to left that KIFF renders
+// words in.
+var rightToLeft = map[string]bool{"ar": true, "he": true, "ur": true, "dv": true}
+
+// isolated is a profile value as lang's line carries it: in a language
+// written right to left, between U+2068 and U+2069 (first strong isolate,
+// pop directional isolate), so a Latin title, vendor or noun keeps its own
+// direction and can't turn the line left to right or move the words and
+// full stop around it. Every other language, English included, gets the
+// value as it is.
+func isolated(lang, s string) string {
+	if !rightToLeft[lang] || s == "" {
+		return s
+	}
+	return "\u2068" + s + "\u2069"
 }

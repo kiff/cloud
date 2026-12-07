@@ -134,6 +134,7 @@ func TestLanguageGoldens(t *testing.T) {
 	for _, c := range []struct{ lang, name string }{
 		{"fr", "stripe-refunds"}, {"de", "stripe-refunds"},
 		{"fr", "browser-checkout"}, {"de", "browser-checkout"},
+		{"ar", "browser-checkout"},
 	} {
 		raw, err := os.ReadFile("testdata/valid/" + c.name + ".json")
 		if err != nil {
@@ -177,6 +178,40 @@ func TestLanguageGoldens(t *testing.T) {
 			}
 			if string(want) != string(out) {
 				t.Fatalf("%s changed:\n%s", golden, out)
+			}
+		}
+	}
+}
+
+// TestTheBrowsersOwnWordsAreTheOwners: the browser's tools are KIFF's own,
+// so their titles and its "page" are in the owner's language, never the
+// profile's English; in a language written right to left every profile
+// value sits between U+2068 and U+2069, so a Latin one can't turn the line
+// left to right; and English carries no such marks.
+func TestTheBrowsersOwnWordsAreTheOwners(t *testing.T) {
+	raw, err := os.ReadFile("testdata/valid/browser-checkout.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := Parse(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, lang := range languages() {
+		w, ok := RenderVersion(p, WordsVersion2, lang)
+		if !ok {
+			t.Fatalf("%s: not rendered", lang)
+		}
+		for _, l := range w.Lines {
+			if lang != "" && lang != English && (strings.Contains(l.Text, "Open a page") || strings.Contains(l.Text, "Pay a checkout") || (phrases[lang].NounPage != "page" && strings.Contains(l.Text, "(page)"))) {
+				t.Errorf("%s: the browser's English: %q", lang, l.Text)
+			}
+			marked := strings.ContainsAny(l.Text, "⁨⁩")
+			if rightToLeft[lang] && l.Op != "" && !strings.HasPrefix(l.Text, "⁨") {
+				t.Errorf("%s: a tool's line doesn't start isolated: %q", lang, l.Text)
+			}
+			if !rightToLeft[lang] && marked {
+				t.Errorf("%s: isolation marks in a left-to-right language: %q", lang, l.Text)
 			}
 		}
 	}
