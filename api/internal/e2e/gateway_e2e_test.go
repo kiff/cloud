@@ -20,6 +20,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -31,14 +32,34 @@ import (
 	"github.com/kiff/cloud/api/internal/testdb"
 )
 
+// handedOut holds every address freeAddr has given in this test binary.
+var (
+	handedOutMu sync.Mutex
+	handedOut   = map[string]bool{}
+)
+
+// freeAddr gives a local address nothing listens on yet, and never the same
+// one twice in a run. The port is free when it's chosen, but it's closed again
+// before the binary binds it, so the system can offer it once more: two calls
+// in a row could otherwise give the API and the gateway one port.
 func freeAddr(t *testing.T) string {
 	t.Helper()
-	l, err := net.Listen("tcp", "127.0.0.1:0")
-	if err != nil {
-		t.Fatal(err)
+	handedOutMu.Lock()
+	defer handedOutMu.Unlock()
+	for range 100 {
+		l, err := net.Listen("tcp", "127.0.0.1:0")
+		if err != nil {
+			t.Fatal(err)
+		}
+		addr := l.Addr().String()
+		l.Close()
+		if !handedOut[addr] {
+			handedOut[addr] = true
+			return addr
+		}
 	}
-	defer l.Close()
-	return l.Addr().String()
+	t.Fatal("no new free port after 100 tries")
+	return ""
 }
 
 // build builds one of the repository's commands into dir.
