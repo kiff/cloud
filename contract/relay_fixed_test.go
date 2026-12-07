@@ -25,6 +25,12 @@ func TestCheckRelayFixedCanonicalForm(t *testing.T) {
 			t.Errorf("%s accepted: %s", raw, got)
 		}
 	}
+	// The operation id is never fixed, even when the tool's schema lists it
+	// as a string (above, the schema doesn't, so another rule refuses it).
+	withOp := json.RawMessage(`{"type":"object","properties":{"kiff_operation_id":{"type":"string"},"b":{"type":"string"}}}`)
+	if got, msg := CheckRelayFixed(json.RawMessage(`{"kiff_operation_id":"x"}`), withOp); msg == "" {
+		t.Errorf("the operation id was fixed: %s", got)
+	}
 	// Reserved paths count by their top-level argument.
 	if _, msg := CheckRelayFixed(json.RawMessage(`{"b":"x"}`), schema, "b.amount"); msg == "" {
 		t.Error("an argument a governed path is nested in was fixed")
