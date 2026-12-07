@@ -8,11 +8,11 @@ import (
 	"testing"
 )
 
-// Dutch writes "het taf": a taf is neuter, as tafs's glossary has it (docs/languages.md, the Dutch
-// row) and as tafs's own Dutch lines do. So no de-word article before a taf, with or without an
-// adjective between them ("de taf", "de nieuwe taf", "elke taf", "dezelfde taf"); no -e adjective
-// after an indefinite one ("een nieuwe taf", "elk andere taf"; "het nieuwe taf" is right); and no
-// "die" as its relative pronoun ("taf die", "taf, die").
+// Dutch writes "het taf": a taf is neuter, as tafs's glossary and tafs's own Dutch lines have it.
+// So no de-word article before a taf, with or without an adjective between them ("de taf",
+// "de nieuwe taf", "elke taf", "dezelfde taf"); no -e adjective after an indefinite one
+// ("een nieuwe taf", "elk andere taf"; "het nieuwe taf" is right); and no "die" as its relative
+// pronoun ("taf die", "taf, die").
 var (
 	nlDeArticle = regexp.MustCompile(`(?i)\b(de|elke|iedere|deze|die|welke|dezelfde|diezelfde)\s+(?:([\p{L}-]+)\s+)?taf\b`)
 	nlIndefAdj  = regexp.MustCompile(`(?i)\b(een|elk|ieder|geen|welk|enig)\s+(nieuwe|andere|enkele|eerste|volgende|vorige|actieve|gekoppelde)\s+taf\b`)
