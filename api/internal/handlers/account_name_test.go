@@ -176,6 +176,13 @@ func TestShownNamePermissionsValidationAndMe(t *testing.T) {
 		{"isolate", owner(), "", `{"name":"Maria\u2066Lopez"}`, 400, ""},
 		{"unknown field", owner(), "", `{"name":"Maria","account":"x"}`, 400, ""},
 		{"unauthenticated", auth.Identity{}, "", `{"name":"Maria"}`, 401, ""},
+		// One JSON object and nothing after it: fails when the handler stops
+		// reading past the first object (the trailing-data check removed).
+		{"two objects", owner(), "", `{"name":"Maria"}{"name":"Other"}`, 400, ""},
+		{"text after the object", owner(), "", `{"name":"Maria"} x`, 400, ""},
+		// At most 4 KiB of body, whatever it holds: fails when the body cap is
+		// raised or dropped.
+		{"over 4 KiB", owner(), "", `{"name":"Maria"` + strings.Repeat(" ", 4096) + `}`, 400, ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			ctx := context.Background()
@@ -212,6 +219,14 @@ func TestShownNamePermissionsValidationAndMe(t *testing.T) {
 			}
 			if got := tenant.ShownNameFor(b); got != tc.before {
 				t.Fatalf("changed another account: %q", got)
+			}
+			// What is kept is the parsed name itself, trimmed, not the body's
+			// string: fails when the handler keeps *body.Name in place of the
+			// name ParseShownName returns.
+			if tc.status == 200 && tc.want != "" {
+				if kept, _ := a.Metadata[tenant.MetadataKeyShownName].(string); kept != tc.want {
+					t.Fatalf("kept %q, want %q", kept, tc.want)
+				}
 			}
 			if tc.status == 200 && tc.want == "" {
 				if _, kept := a.Metadata[tenant.MetadataKeyShownName]; kept {
