@@ -139,7 +139,7 @@ func TestACardThatBuysIsRefusedWhereCardsThatBuyArentOffered(t *testing.T) {
 		}
 		inert["id"] = "shop-buys-" + strings.ReplaceAll(why, "_", "-")
 		inert["subject"] = "agt_inert_" + why // another agent's each: one Card that buys per agent
-		if rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", inert); rr.Code != http.StatusCreated {
+		if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", inert); rr.Code != http.StatusCreated {
 			t.Fatalf("%s: %d %s", why, rr.Code, rr.Body.String())
 		}
 	}
@@ -169,7 +169,7 @@ func TestASecondCardThatBuysIsRefusedUnlessItRevisesTheFirst(t *testing.T) {
 		}
 		return c
 	}
-	if rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", buying("shop-buys", 3)); rr.Code != http.StatusCreated {
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", buying("shop-buys", 3)); rr.Code != http.StatusCreated {
 		t.Fatalf("issue: %d %s", rr.Code, rr.Body.String())
 	}
 	submit := func(cards ...any) (int, string) {
@@ -202,7 +202,7 @@ func TestASecondCardThatBuysIsRefusedUnlessItRevisesTheFirst(t *testing.T) {
 		!strings.Contains(rr.Body.String(), "this agent already has a Card that buys (shop-buys): one Card buys for an agent, so change that one under its own id, or revoke it first, never add a second") {
 		t.Fatalf("a second Card that buys, issued directly: %d %s", rr.Code, rr.Body.String())
 	}
-	if rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", buying("shop-buys", 6)); rr.Code != http.StatusCreated && rr.Code != http.StatusOK {
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", buying("shop-buys", 6)); rr.Code != http.StatusCreated && rr.Code != http.StatusOK {
 		t.Fatalf("the Card that buys, reissued under its id: %d %s", rr.Code, rr.Body.String())
 	}
 	// An agent with no Card in force: two new Cards that buy in one draft are two too.
@@ -233,7 +233,7 @@ func TestACardInForceCarriesItsLinesWithItsPurchaseRule(t *testing.T) {
 		`"aggregates":[{"quantity":"count","limit":10000,"window":"calendar_day"}]}`), &card); err != nil {
 		t.Fatal(err)
 	}
-	if rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", card); rr.Code != http.StatusCreated {
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", card); rr.Code != http.StatusCreated {
 		t.Fatalf("issue: %d %s", rr.Code, rr.Body.String())
 	}
 	rr := do(t, r.mux, admin(), http.MethodGet, "/v1/me/mandates", nil)

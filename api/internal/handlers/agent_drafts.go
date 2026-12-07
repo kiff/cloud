@@ -490,6 +490,18 @@ func (h *MandatesHandler) submitDraft(w http.ResponseWriter, r *http.Request, id
 		writeJSON(w, status, map[string]string{"error": msg})
 		return
 	}
+	// Submitted by one who may confirm, a draft is confirmed at once, unless
+	// it widens a Card in force and the approval key didn't sign the submit:
+	// then it waits, as a draft does, for the owner to confirm it with the
+	// fingerprint where they see its terms (the widening rule).
+	if confirm && !criticallySigned(r) {
+		ws, _, status, msg := h.draftWidens(r, tenantID, d.ID, false, "")
+		if status != 0 {
+			writeJSON(w, status, draftError(msg))
+			return
+		}
+		confirm = len(ws) == 0
+	}
 	if confirm {
 		var status int
 		var msg string
@@ -871,11 +883,13 @@ func (h *MandatesHandler) confirmDraftRoute(w http.ResponseWriter, r *http.Reque
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "a hold is answered only with a plain confirm, by its id and accounting_version: a trial installs nothing"})
 		return
 	}
-	// Inside an approval window (kiff/tafs#494), a draft is confirmed with a
-	// tap only if it is for the taf whose step opened the window
-	// (window_scope) and widens no Card in force (the widening rule).
-	if windowSigned(r) {
-		ws, out, status, msg := h.draftWidens(r, tenantID, r.PathValue("id"), windowAgent(r))
+	// A draft that widens a Card in force is confirmed only with the approval
+	// key, behind the fingerprint (the widening rule): never with a tap inside
+	// an approval window (kiff/tafs#494), the device key alone, or a session
+	// or key with no device. A tap also confirms only a draft for the taf
+	// whose step opened the window (window_scope).
+	if !criticallySigned(r) {
+		ws, out, status, msg := h.draftWidens(r, tenantID, r.PathValue("id"), windowSigned(r), windowAgent(r))
 		if status != 0 {
 			writeJSON(w, status, draftError(msg))
 			return
@@ -1149,15 +1163,15 @@ const cardRevisedMsg = "the agent's Cards changed since this draft was made; dra
 
 // draftError is a refused confirmation's body. One refused because a Card
 // changed also says reason card_revised, so a client needn't match the text.
-// draftWidens is how a draft's Cards widen the Cards in force, and whether
-// the draft is for a taf other than agent, the one whose step opened the
-// approval window it was confirmed in (outsideWindow).
-func (h *MandatesHandler) draftWidens(r *http.Request, tenantID, draftID, agent string) ([]cardWidening, bool, int, string) {
+// draftWidens is how a draft's Cards widen the Cards in force. Confirmed in
+// an approval window (window), it also says whether the draft is for a taf
+// other than agent, the one whose step opened that window (outsideWindow).
+func (h *MandatesHandler) draftWidens(r *http.Request, tenantID, draftID string, window bool, agent string) ([]cardWidening, bool, int, string) {
 	d, err := h.drafts.Get(r.Context(), tenantID, draftID)
 	if err != nil {
 		return nil, false, draftStatus(err), draftMessage(err)
 	}
-	if agent == "" || d.AgentID != agent {
+	if window && (agent == "" || d.AgentID != agent) {
 		return nil, true, 0, ""
 	}
 	var raw []json.RawMessage
@@ -1166,12 +1180,14 @@ func (h *MandatesHandler) draftWidens(r *http.Request, tenantID, draftID, agent 
 	if status != 0 {
 		return nil, false, status, "the draft could not be confirmed: " + msg
 	}
-	out, err := h.outsideWindow(r.Context(), tenantID, agent, plan.cards)
-	if err != nil {
-		return nil, false, http.StatusServiceUnavailable, "the Cards in force couldn't be read; try again"
-	}
-	if out {
-		return nil, true, 0, ""
+	if window {
+		out, err := h.outsideWindow(r.Context(), tenantID, agent, plan.cards)
+		if err != nil {
+			return nil, false, http.StatusServiceUnavailable, "the Cards in force couldn't be read; try again"
+		}
+		if out {
+			return nil, true, 0, ""
+		}
 	}
 	ws, err := h.widensInForce(r, tenantID, plan.cards)
 	if err != nil {

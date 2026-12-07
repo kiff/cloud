@@ -83,7 +83,7 @@ func TestCardTimeZoneAccountDefaultAndReissue(t *testing.T) {
 	body := map[string]any{"id": "new", "subject": "agent://a", "grants": []map[string]any{{"action": "AUTO_REFUND"}}, "aggregates": []map[string]any{{"quantity": "count", "limit": 10, "window": "calendar_day"}}}
 	issue := func(want string) {
 		t.Helper()
-		rr := do(t, mux, identity, http.MethodPost, "/v1/me/mandates", body)
+		rr := doApproved(t, mux, identity, http.MethodPost, "/v1/me/mandates", body)
 		if rr.Code != 201 && rr.Code != 200 {
 			t.Fatalf("issue: %d %s", rr.Code, rr.Body.String())
 		}

@@ -306,7 +306,7 @@ var coach = map[string]Coach{
 		StampsTitle:         "Espera sempre por si",
 		StampsLead:          "Em todos os modos, incluindo Admin. Não pode ser desligado.",
 		Stamps: [7]string{
-			"Dinheiro e Cards: uma Card, os seus limites, qualquer pagamento ou compra.",
+			"Dinheiro e Cards: um Card, os seus limites, qualquer pagamento ou compra.",
 			"A primeira vez que um taf envia algo a alguém fora da sua conta, e a primeira vez para cada novo endereço, canal ou domínio.",
 			"Eliminações: um taf, uma versão, uma ligação ou dados.",
 			"Um novo início de sessão, palavra-passe ou código, que escreve sempre o próprio, e criar ou alterar a chave de uma porta.",
