@@ -1,8 +1,11 @@
 package words
 
 import (
+	"fmt"
 	"strings"
 	"testing"
+
+	"github.com/kiff/cloud/api/internal/tenant"
 )
 
 // Every language written for the restore emails has every line, says
@@ -36,7 +39,25 @@ func TestEveryRestoreEmailLanguageHasEveryLine(t *testing.T) {
 	for code, e := range RestoreEmails {
 		check(code, e)
 	}
+	// What stopped at once, as the delete card, /account/deleted and the restore page say it.
+	if got := restoreEmailEN.RestoreLinkBody("2 January 2027"); !strings.Contains(got, "its connections are signed out") {
+		t.Errorf("the link email should say the connections are signed out: %q", got)
+	}
 	if got := restoreEmailEN.RestoreLinkBody("2 January 2027"); !strings.Contains(got, "until 2 January 2027,") || strings.Contains(got, "{") {
 		t.Fatalf("the date isn't in the body: %q", got)
+	}
+}
+
+// The deletion email's subject and body say how long the account can be
+// restored as the store keeps it: the subject's days are the grace period's,
+// and the body doesn't say the deletion came from the dashboard, since a
+// deletion with an API key sends the same email.
+func TestRestoreEmailSaysTheGracePeriodAndNoRoute(t *testing.T) {
+	en := RestoreEmailFor(EN)
+	if want := fmt.Sprintf("for %d days", tenant.GracePeriodDays); !strings.Contains(en.LinkSubject, want) {
+		t.Errorf("LinkSubject %q should say %q", en.LinkSubject, want)
+	}
+	if strings.Contains(en.LinkBody, "dashboard") {
+		t.Errorf("LinkBody %q names the dashboard; a key's deletion sends it too", en.LinkBody)
 	}
 }

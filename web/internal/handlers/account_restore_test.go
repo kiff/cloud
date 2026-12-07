@@ -46,6 +46,10 @@ func TestRestorePageOpeningTheLinkRestoresNothing(t *testing.T) {
 	if !strings.Contains(body, `method="post"`) || !strings.Contains(body, `action="/account/restore/01jtenant.c2VjcmV0"`) {
 		t.Fatalf("no button posting back: %s", body)
 	}
+	// Before the button: what comes back, and that the keys don't.
+	if !strings.Contains(body, "its keys don't come back") || !strings.Contains(body, "Each connection will need a new sign-in") {
+		t.Errorf("the page should say, before its button, that each connection needs a new sign-in and the keys don't come back")
+	}
 	for k, v := range map[string]string{"Referrer-Policy": "no-referrer", "Cache-Control": "no-store", "X-Robots-Tag": "noindex"} {
 		if got := rec.Header().Get(k); got != v {
 			t.Errorf("%s = %q, want %q", k, got, v)

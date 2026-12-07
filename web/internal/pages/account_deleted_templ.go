@@ -46,7 +46,7 @@ func AccountDeleted(ends string) templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<article class=\"whitepaper\"><div class=\"whitepaper-body prose\"><h1>Your account's deletion is requested</h1><p>The workspace is suspended: its tafs have stopped, its connections are signed out and its keys have stopped working. You've been signed out.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<article class=\"whitepaper\"><div class=\"whitepaper-body prose\"><h1>Your account's deletion is requested</h1><p>The account is suspended: its tafs have stopped, its connections are signed out and its keys have stopped working. You've been signed out.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -58,7 +58,7 @@ func AccountDeleted(ends string) templ.Component {
 				var templ_7745c5c3_Var3 string
 				templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(ends)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/account_deleted.templ`, Line: 15, Col: 45}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `account_deleted.templ`, Line: 15, Col: 45}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 				if templ_7745c5c3_Err != nil {
@@ -74,7 +74,7 @@ func AccountDeleted(ends string) templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "<p>To restore it before then, email <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a> from the account's email address. Its tafs come back, and each connection needs a new sign-in.</p><ul><li><a href=\"/privacy#retention\">What we keep, and for how long</a></li><li><a href=\"/\">The KIFF home page</a></li></ul></div></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "<p>To restore it before then, use the link we've emailed to the account's address. It works once. Its tafs come back; each connection needs a new sign-in, and its keys don't come back, so new ones need to be made.</p><p>No email? Check your spam folder, or email <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a> from the account's address.</p><ul><li><a href=\"/privacy#retention\">What we keep, and for how long</a></li><li><a href=\"/\">The KIFF home page</a></li></ul></div></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

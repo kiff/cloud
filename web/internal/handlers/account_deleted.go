@@ -30,7 +30,7 @@ func AccountDeleted(sessions *session.Manager) http.Handler {
 		}
 		ends := ""
 		if t, err := time.Parse(time.RFC3339, f.Message); err == nil {
-			ends = t.UTC().Format("2 January 2006")
+			ends = t.UTC().Format("2 January 2006 at 15:04 UTC") // the link stops at the deletion's own time of day
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Header().Set("X-Robots-Tag", "noindex")
