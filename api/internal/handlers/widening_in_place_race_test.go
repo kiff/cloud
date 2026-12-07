@@ -1,13 +1,17 @@
 package handlers
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"net/http"
+	"net/http/httptest"
 	"reflect"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/mandate"
 )
 
@@ -108,8 +112,8 @@ func TestANarrowingFromStaleHoldersIsRefused(t *testing.T) {
 
 // The widening check doesn't stand in for the store's own answers: extra
 // room on a Card that doesn't exist is 404 and a body it can't read is 400,
-// and a move of a Card past its end is the store's 409, never
-// critical_key_required for a change the phone couldn't make either.
+// and a change to a Card past its end or not yet valid is the store's 409,
+// never critical_key_required for a change the phone couldn't make either.
 func TestAChangeThatCannotHappenIsNotSentToThePhone(t *testing.T) {
 	t.Parallel()
 	room := map[string]any{"revision_id": "room-1", "quantity": "count", "window": "calendar_day", "measure": "attempts", "amount": 90}
@@ -124,6 +128,11 @@ func TestAChangeThatCannotHappenIsNotSentToThePhone(t *testing.T) {
 		{"another holder on a Card past its end", http.MethodPut, "/v1/me/mandates/ended/holders",
 			map[string]any{"subjects": []string{"agent-a", "agent-c"}, "expected": []string{"agent-a"}}, http.StatusConflict},
 		{"a move of no Card", http.MethodPost, "/v1/me/mandates/nope/move", map[string]string{"subject": "agent-c"}, http.StatusNotFound},
+		{"extra room on a Card past its end", http.MethodPost, "/v1/me/mandates/ended/extra-room", room, http.StatusConflict},
+		{"another holder on a Card not yet valid", http.MethodPut, "/v1/me/mandates/later/holders",
+			map[string]any{"subjects": []string{"agent-a", "agent-c"}, "expected": []string{"agent-a"}}, http.StatusConflict},
+		{"a move of a Card not yet valid", http.MethodPost, "/v1/me/mandates/later/move", map[string]string{"subject": "agent-c"}, http.StatusConflict},
+		{"extra room on a Card not yet valid", http.MethodPost, "/v1/me/mandates/later/extra-room", room, http.StatusConflict},
 	} {
 		t.Run(tc.label, func(t *testing.T) {
 			t.Parallel()
@@ -133,7 +142,11 @@ func TestAChangeThatCannotHappenIsNotSentToThePhone(t *testing.T) {
 				{TenantID: "t1", ID: "team", Subject: "agent-a", Grants: []mandate.Grant{{Action: "refund"}},
 					Aggregates: []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 10, Window: mandate.WindowCalendarDay}}},
 				{TenantID: "t1", ID: "ended", Subject: "agent-a", Grants: []mandate.Grant{{Action: "refund"}},
+					Aggregates: []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 10, Window: mandate.WindowCalendarDay}},
 					ValidUntil: time.Date(2026, 9, 12, 10, 0, 0, 0, time.UTC)},
+				{TenantID: "t1", ID: "later", Subject: "agent-a", Grants: []mandate.Grant{{Action: "refund"}},
+					Aggregates: []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 10, Window: mandate.WindowCalendarDay}},
+					ValidFrom:  time.Date(2026, 9, 13, 0, 0, 0, 0, time.UTC)},
 			} {
 				if err := store.Issue(ctx, m, "owner"); err != nil {
 					t.Fatal(err)
@@ -142,6 +155,90 @@ func TestAChangeThatCannotHappenIsNotSentToThePhone(t *testing.T) {
 			rr := do(t, mux, owner(), tc.method, tc.path, tc.body)
 			if rr.Code != tc.status || strings.Contains(rr.Body.String(), "critical_key_required") {
 				t.Fatalf("with no device: %d %s, want %d", rr.Code, rr.Body.String(), tc.status)
+			}
+		})
+	}
+}
+
+// A Card past its end when the check reads it, renewed (signed) before the
+// write, isn't changed with no approval key: the check answers a Card not in
+// force itself, as the store would, so the renewal can't let an unsigned
+// widening through.
+func TestACardRenewedBetweenTheCheckAndTheWriteIsRefused(t *testing.T) {
+	t.Parallel()
+	room := map[string]any{"revision_id": "room-1", "quantity": "count", "window": "calendar_day", "measure": "attempts", "amount": 90}
+	for _, tc := range []struct {
+		label, method, path string
+		body                any
+	}{
+		{"another holder", http.MethodPut, "/v1/me/mandates/ended/holders", map[string]any{"subjects": []string{"agent-a", "agent-c"}, "expected": []string{"agent-a"}}},
+		{"a move to a new agent", http.MethodPost, "/v1/me/mandates/ended/move", map[string]string{"subject": "agent-c"}},
+		{"extra room", http.MethodPost, "/v1/me/mandates/ended/extra-room", room},
+	} {
+		t.Run(tc.label, func(t *testing.T) {
+			t.Parallel()
+			mux, store := staleServer(t)
+			ctx := context.Background()
+			card := mandate.Mandate{TenantID: "t1", ID: "ended", Subject: "agent-a", Grants: []mandate.Grant{{Action: "refund"}},
+				Aggregates: []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 10, Window: mandate.WindowCalendarDay}},
+				ValidUntil: time.Date(2026, 9, 12, 10, 0, 0, 0, time.UTC)}
+			if err := store.Issue(ctx, card, "owner"); err != nil {
+				t.Fatal(err)
+			}
+			store.before, _ = store.MemoryStore.List(ctx, "t1")
+			card.ValidUntil = time.Date(2026, 12, 31, 0, 0, 0, 0, time.UTC)
+			if err := store.Issue(ctx, card, "owner"); err != nil {
+				t.Fatal(err)
+			}
+			renewed, _ := store.MemoryStore.List(ctx, "t1")
+			rr := do(t, mux, owner(), tc.method, tc.path, tc.body)
+			if rr.Code != http.StatusConflict {
+				t.Fatalf("with no device, a Card renewed after the check: %d %s, want 409", rr.Code, rr.Body.String())
+			}
+			if after, _ := store.MemoryStore.List(ctx, "t1"); !reflect.DeepEqual(renewed, after) {
+				t.Fatalf("the renewed Card was widened with no approval key:\nbefore %+v\nafter  %+v", renewed, after)
+			}
+		})
+	}
+}
+
+// A tap inside an approval window is routine, even from an old phone session
+// whose device key otherwise approves: it widens no Card in place.
+func TestAWindowTapWidensNoCardInPlace(t *testing.T) {
+	t.Parallel()
+	room := map[string]any{"revision_id": "room-1", "quantity": "count", "window": "calendar_day", "measure": "attempts", "amount": 90}
+	for _, tc := range []struct {
+		label, method, path string
+		body                any
+	}{
+		{"another holder", http.MethodPut, "/v1/me/mandates/team/holders", map[string]any{"subjects": []string{"agent-a", "agent-c"}, "expected": []string{"agent-a"}}},
+		{"a move to a new agent", http.MethodPost, "/v1/me/mandates/team/move", map[string]string{"subject": "agent-c"}},
+		{"extra room", http.MethodPost, "/v1/me/mandates/team/extra-room", room},
+	} {
+		t.Run(tc.label, func(t *testing.T) {
+			t.Parallel()
+			phone := owner()
+			phone.DeviceKey, phone.DeviceSessionID = []byte{1}, "sess-old-phone"
+			mux, store := mandatesServer(t, phone)
+			ctx := context.Background()
+			if err := store.Issue(ctx, mandate.Mandate{TenantID: "t1", ID: "team", Subject: "agent-a", Grants: []mandate.Grant{{Action: "refund"}},
+				Aggregates: []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 10, Window: mandate.WindowCalendarDay}}}, "owner"); err != nil {
+				t.Fatal(err)
+			}
+			before, _ := store.List(ctx, "t1")
+			var buf bytes.Buffer
+			if err := json.NewEncoder(&buf).Encode(tc.body); err != nil {
+				t.Fatal(err)
+			}
+			req := httptest.NewRequest(tc.method, tc.path, &buf)
+			req = req.WithContext(auth.WithSignedWith(auth.WithIdentity(req.Context(), phone), auth.SignedWith{Key: auth.KeyDevice, Window: "win-1"}))
+			rr := httptest.NewRecorder()
+			mux.ServeHTTP(rr, req)
+			if rr.Code != http.StatusForbidden || !strings.Contains(rr.Body.String(), "critical_key_required") {
+				t.Fatalf("a window tap: %d %s, want 403 critical_key_required", rr.Code, rr.Body.String())
+			}
+			if after, _ := store.List(ctx, "t1"); !reflect.DeepEqual(before, after) {
+				t.Fatalf("a window tap widened the Card:\nbefore %+v\nafter  %+v", before, after)
 			}
 		})
 	}

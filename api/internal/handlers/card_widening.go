@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"net/http"
 	"strings"
-	"time"
 
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/cardwords"
@@ -374,10 +373,11 @@ func criticallySigned(r *http.Request) bool {
 // approval key didn't sign, the holders it read: the caller passes them to
 // the store as the expected list, so the store, under the Card's lock,
 // refuses the write if they changed after this check (a holder removed
-// between the check and the write can't come back unsigned). A Card that
-// has ended (revoked, or past its end) widens nothing here, and the store
-// gives its own answer; a Card that isn't found reads as no holders, which
-// no Card has.
+// between the check and the write can't come back unsigned). A Card not in
+// force (revoked, past its end, or not yet valid, as the store reads it) is
+// refused here with the store's own answer, 409: passed on, a signed renewal
+// between the check and the write would let the change go on unsigned. A
+// Card that isn't found reads as no holders, which no Card has.
 func (h *MandatesHandler) widensInPlace(w http.ResponseWriter, r *http.Request, tenantID, cardID string, holders []string, room bool) ([]string, bool) {
 	if criticallySigned(r) {
 		return nil, true
@@ -401,8 +401,9 @@ func (h *MandatesHandler) widensInPlace(w http.ResponseWriter, r *http.Request, 
 		return []string{}, true
 	}
 	read := card.HolderList()
-	if cardEnded(*card, h.now()) {
-		return read, true
+	if !card.Active(h.now()) {
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "this card is revoked or outside its validity window; issue a new card instead"})
+		return nil, false
 	}
 	var ws []cardWidening
 	if room {
@@ -424,12 +425,6 @@ func (h *MandatesHandler) widensInPlace(w http.ResponseWriter, r *http.Request, 
 		return nil, false
 	}
 	return read, true
-}
-
-// cardEnded reports whether a Card can no longer be in force: revoked, or
-// past its end. A Card not yet valid hasn't ended, and is checked.
-func cardEnded(m mandate.Mandate, now time.Time) bool {
-	return m.RevokedAt != nil || (!m.ValidUntil.IsZero() && !now.Before(m.ValidUntil))
 }
 
 // windowSigned reports whether the request was signed with the device key
