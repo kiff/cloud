@@ -45,6 +45,9 @@ func TestTheWindowIsInEveryAppLanguage(t *testing.T) {
 			}
 		}
 		for _, n := range []int{2, 3, 5, 11, 21, 102} {
+			if l == "ar" && n == 2 {
+				continue // the dual says two in its noun (الدقيقتين), not as a number
+			}
 			if got := w.WindowNoneMinutes(n); !strings.Contains(got, w.Count(int64(n))) {
 				t.Errorf("%s: WindowNoneMinutes(%d) has no count: %q", l, n, got)
 			}
@@ -68,6 +71,7 @@ func TestTheWindowTakesTheLanguagesForm(t *testing.T) {
 		{"sl", 2, "Naslednji 2 minuti brez prstnega odtisa ali obraza"},
 		{"ro", 20, "Fără amprentă sau față în următoarele 20 de minute"},
 		{"ar", 5, "دون بصمة إصبع أو وجه خلال 5 دقائق"},
+		{"ar", 2, "دون بصمة إصبع أو وجه خلال الدقيقتين القادمتين"},
 	} {
 		if got := Of(Lang(c.lang)).WindowNoneMinutes(c.n); got != c.want {
 			t.Errorf("%s %d: %q, want %q", c.lang, c.n, got, c.want)
