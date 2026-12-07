@@ -8,6 +8,7 @@ import (
 	"sort"
 	"strings"
 	"testing"
+	"unicode"
 )
 
 // validProfiles is every valid vector in testdata, by file name.
@@ -213,6 +214,77 @@ func TestTheBrowsersOwnWordsAreTheOwners(t *testing.T) {
 			if !rightToLeft[lang] && marked {
 				t.Errorf("%s: isolation marks in a left-to-right language: %q", lang, l.Text)
 			}
+		}
+	}
+}
+
+// browserTools are the browser's seven tools, each with a title of KIFF's own.
+var browserTools = []string{"browse_open", "browse_read", "browse_checkout", "browse_act", "browse_pay", "browse_hand", "browse_hand_result"}
+
+// TestEveryBrowserToolReadsItsOwnTitle: a browser profile with all seven tools, each titled with a planted word, reads
+// each tool's own title in every language: none is empty, none is another tool's, and none is the profile's planted one.
+func TestEveryBrowserToolReadsItsOwnTitle(t *testing.T) {
+	raw, err := os.ReadFile("testdata/valid/browser-checkout.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := Parse(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	open := p.Operations[0] // browse_open, a read
+	p.Operations = nil
+	for _, tool := range browserTools {
+		o := open
+		o.Tool, o.Title = tool, "Planted title"
+		p.Operations = append(p.Operations, o)
+	}
+	for _, lang := range languages() {
+		w, ok := RenderVersion(p, WordsVersion2, lang)
+		if !ok {
+			t.Fatalf("%s: not rendered", lang)
+		}
+		ph, seen := phrases[lang], map[string]string{}
+		for _, tool := range browserTools {
+			title := ph.browserTitle(tool)
+			if title == "" {
+				t.Errorf("%s: %s has no title", lang, tool)
+				continue
+			}
+			if other, dup := seen[title]; dup {
+				t.Errorf("%s: %s and %s are both titled %q", lang, other, tool, title)
+			}
+			seen[title] = tool
+			found := false
+			for _, l := range w.Lines {
+				if l.Op != tool {
+					continue
+				}
+				found = true
+				if !strings.Contains(l.Text, isolated(lang, title)) || strings.Contains(l.Text, "Planted title") {
+					t.Errorf("%s: %s reads %q, want its title %q", lang, tool, l.Text, title)
+				}
+			}
+			if !found {
+				t.Errorf("%s: no line for %s", lang, tool)
+			}
+		}
+	}
+}
+
+// TestRightToLeftIsEveryRightToLeftLanguage: rightToLeft names exactly the languages whose words are written in a
+// right-to-left script, so a new one (fa, ps) can't render a Latin value unisolated.
+func TestRightToLeftIsEveryRightToLeftLanguage(t *testing.T) {
+	for _, lang := range languages() {
+		rtl := false
+		for _, r := range phrases[lang].TitleOpen {
+			if unicode.IsLetter(r) {
+				rtl = unicode.In(r, unicode.Arabic, unicode.Hebrew, unicode.Thaana, unicode.Syriac, unicode.Nko, unicode.Adlam)
+				break
+			}
+		}
+		if rtl != rightToLeft[lang] {
+			t.Errorf("%s: written right to left %v, rightToLeft says %v", lang, rtl, rightToLeft[lang])
 		}
 	}
 }

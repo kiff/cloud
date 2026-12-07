@@ -161,10 +161,12 @@ func renderLang(p Profile, version, lang string) Words {
 			add(o.Tool, KindScope, ph.Scope, t, isolated(lang, noun))
 		}
 		if a := o.Amount; a != nil {
+			unit := *a
+			unit.Unit = isolated(lang, a.Unit)
 			if a.From == "checkout_block" {
-				add(o.Tool, KindCounts, ph.CountsFromCheckout, t, a.Unit)
+				add(o.Tool, KindCounts, ph.CountsFromCheckout, t, unit.Unit)
 			} else {
-				add(o.Tool, KindCounts, ph.Counts, t, counted(ph, *a, v))
+				add(o.Tool, KindCounts, ph.Counts, t, counted(ph, unit, v))
 			}
 		}
 		if vr := o.VerifyRead; vr != nil {

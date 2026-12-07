@@ -32,7 +32,7 @@
       {
         "op": "browse_pay",
         "kind": "counts",
-        "text": "⁨دفع طلب⁩: يُحتسب بـ EUR، وفق المبلغ الذي يذكره ⁨shop.example⁩، ويُقرأ رقمًا عشريًا بحد أقصى 2 منازل عشرية."
+        "text": "⁨دفع طلب⁩: يُحتسب بـ ⁨EUR⁩، وفق المبلغ الذي يذكره ⁨shop.example⁩، ويُقرأ رقمًا عشريًا بحد أقصى 2 منازل عشرية."
       },
       {
         "op": "browse_pay",
@@ -51,5 +51,5 @@
       }
     ]
   },
-  "words_sha256": "1a4c791a3fdd61ae60f6ec46dc468cd28eb6a99b5ef4800f1dc5868e5a48cdd7"
+  "words_sha256": "1ab520b26067dc107872a7faeed695e7a37a91d19543c8a1bc094d21e0b82c1b"
 }
