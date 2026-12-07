@@ -44,9 +44,10 @@ func TestTheWindowIsInEveryAppLanguage(t *testing.T) {
 				t.Errorf("%s: %s reads %q", l, name, got)
 			}
 		}
+		forms, isForms := parseForms(EmailMore[l]["WindowNoneMinutes"])
 		for _, n := range []int{2, 3, 5, 11, 21, 102} {
-			if l == "ar" && n == 2 {
-				continue // the dual says two in its noun (الدقيقتين), not as a number
+			if form, ok := forms["two"]; isForms && ok && pluralCategory(l, int64(n), false) == "two" && !strings.Contains(form, "{0}") {
+				continue // a dual may say two in its noun, as Arabic's الدقيقتين does; every other form shows the count
 			}
 			if got := w.WindowNoneMinutes(n); !strings.Contains(got, w.Count(int64(n))) {
 				t.Errorf("%s: WindowNoneMinutes(%d) has no count: %q", l, n, got)
