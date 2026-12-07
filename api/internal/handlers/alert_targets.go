@@ -60,7 +60,10 @@ func (h *AlertTargetsHandler) WithPhoneURLs(urls []string) *AlertTargetsHandler 
 var phoneOutcomes = []string{"owner_required", alert.HoldAnswered, alert.PackRequested, alert.PackRequestAnswered, alert.ConnectionSignedOut, alert.RefundNotice,
 	// A step a taf handed its owner closed: the app backend hands it to the
 	// taf's runtime, which continues the run waiting on it.
-	alert.HandoffAnswered}
+	alert.HandoffAnswered,
+	// A session a device signed in has ended: the app backend stops sending
+	// that phone the account's alerts.
+	alert.SessionEnded}
 
 // Register attaches the routes.
 func (h *AlertTargetsHandler) Register(mux *http.ServeMux) {
@@ -100,6 +103,8 @@ var knownOutcomes = map[string]bool{
 	// agent's runtime, to continue the run waiting on it; only to targets
 	// that list it.
 	alert.HandoffAnswered: true,
+	// A session a device signed in has ended; only to targets that list it.
+	alert.SessionEnded: true,
 }
 
 type createAlertTargetRequest struct {
@@ -173,7 +178,7 @@ func (h *AlertTargetsHandler) phoneTarget(req *createAlertTargetRequest) (int, m
 	}
 	for _, o := range req.Outcomes {
 		if !slices.Contains(phoneOutcomes, o) {
-			return http.StatusBadRequest, map[string]string{"error": "from a phone, a target receives only owner_required, hold_answered, pack_requested, pack_request_answered, connection_signed_out, refund_notice and handoff_answered"}
+			return http.StatusBadRequest, map[string]string{"error": "from a phone, a target receives only owner_required, hold_answered, pack_requested, pack_request_answered, connection_signed_out, refund_notice, handoff_answered and session_ended"}
 		}
 	}
 	return 0, nil

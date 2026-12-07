@@ -1779,9 +1779,13 @@ func (h *DeviceAuthHandler) deleteDevice(w http.ResponseWriter, r *http.Request)
 				h.logger.WarnContext(r.Context(), "remove device: unclaimed pairings kept", slog.String("device", d.ID), slog.String("err", err.Error()))
 			}
 		}
+		// Its sessions no longer verify, since the device is revoked. One whose
+		// revoke fails here is told ended to the app backend only at its expiry.
 		for _, s := range sessions {
 			if s.DeviceID == d.ID {
-				_ = h.sessions.Revoke(r.Context(), s.ID, now)
+				if err := h.sessions.Revoke(r.Context(), s.ID, now); err != nil {
+					h.logger.WarnContext(r.Context(), "remove device: a session's revoke failed", slog.String("device", d.ID), slog.String("err", err.Error()))
+				}
 			}
 		}
 		w.WriteHeader(http.StatusNoContent)

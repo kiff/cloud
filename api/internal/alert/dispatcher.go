@@ -52,6 +52,7 @@ type webhookPayload struct {
 	Request       *PackRequest `json:"request,omitempty"`
 	Connection    *Connection  `json:"connection,omitempty"`
 	Handoff       *Handoff     `json:"handoff,omitempty"`
+	Session       *Session     `json:"session,omitempty"`
 	DecidedAt     time.Time    `json:"decided_at"`
 	EventID       string       `json:"event_id"`
 }
@@ -127,12 +128,21 @@ func NewDispatcher(store Store, sink Sink, opts ...Option) *Dispatcher {
 // Notify implements Notifier. Schedules delivery and returns
 // immediately — it never blocks the caller (the decide path).
 func (d *Dispatcher) Notify(ev Event) {
-	go d.deliver(ev)
+	go func() { _ = d.deliver(ev) }()
+}
+
+// Deliver implements Deliverer: the same fan-out as Notify, before it
+// returns.
+func (d *Dispatcher) Deliver(ev Event) error {
+	return d.deliver(ev)
 }
 
 // deliver runs the fan-out on a detached, timeout-bounded context.
-// Best-effort: every failure is logged, none propagates.
-func (d *Dispatcher) deliver(ev Event) {
+// Every failure is logged. Its error says the event reached neither a
+// target that takes it nor the retry queue: the targets couldn't be
+// read, the payload couldn't be built, or a failed send couldn't be
+// queued to be sent again.
+func (d *Dispatcher) deliver(ev Event) error {
 	ctx, cancel := context.WithTimeout(context.Background(), d.timeout)
 	defer cancel()
 
@@ -142,7 +152,7 @@ func (d *Dispatcher) deliver(ev Event) {
 			slog.String("tenant", ev.TenantID),
 			slog.String("err", err.Error()),
 		)
-		return
+		return fmt.Errorf("alert: list targets: %w", err)
 	}
 
 	if ev.EventID == "" {
@@ -155,8 +165,10 @@ func (d *Dispatcher) deliver(ev Event) {
 			slog.String("tenant", ev.TenantID),
 			slog.String("err", err.Error()),
 		)
-		return
+		return fmt.Errorf("alert: marshal payload: %w", err)
 	}
+
+	var undelivered error
 
 	for _, t := range targets {
 		if !t.Matches(ev.Action, ev.Outcome) {
@@ -189,16 +201,20 @@ func (d *Dispatcher) deliver(ev Event) {
 				slog.String("err", err.Error()),
 			)
 			d.recordDelivery(ctx, ev, t, DeliveryFailed, err.Error())
-			d.scheduleRetry(ev, t, body, err)
+			if qerr := d.scheduleRetry(ev, t, body, err); qerr != nil {
+				undelivered = errors.Join(undelivered, fmt.Errorf("alert: target %s: %w", t.ID, qerr))
+			}
 		}
 	}
+	return undelivered
 }
 
 // scheduleRetry queues a failed delivery to be sent again, on its
-// own short context like the delivery record.
-func (d *Dispatcher) scheduleRetry(ev Event, t Target, body []byte, sendErr error) {
+// own short context like the delivery record. Its error says the
+// delivery isn't queued: there's no retry queue, or queuing failed.
+func (d *Dispatcher) scheduleRetry(ev Event, t Target, body []byte, sendErr error) error {
 	if d.retries == nil {
-		return
+		return sendErr
 	}
 	now := d.now()
 	ctx, cancel := context.WithTimeout(context.Background(), deliveryRecordTimeout)
@@ -209,7 +225,9 @@ func (d *Dispatcher) scheduleRetry(ev Event, t Target, body []byte, sendErr erro
 	if err := d.retries.ScheduleRetry(ctx, r); err != nil {
 		d.logger.WarnContext(ctx, "alert: schedule retry failed",
 			slog.String("tenant", ev.TenantID), slog.String("target", t.ID), slog.String("err", err.Error()))
+		return err
 	}
+	return nil
 }
 
 // recordDelivery persists one delivery attempt. Best-effort: a failed
@@ -291,6 +309,10 @@ func (d *Dispatcher) buildPayload(ev Event) webhookPayload {
 		h := *ev.Handoff
 		p.Handoff = &h
 	}
+	if ev.Session != nil {
+		s := *ev.Session
+		p.Session = &s
+	}
 	switch ev.Outcome {
 	case HoldAnswered:
 		p.Type = "kiff.hold.answered"
@@ -300,6 +322,8 @@ func (d *Dispatcher) buildPayload(ev Event) webhookPayload {
 		p.Type = "kiff.connection.signed_out"
 	case HandoffAnswered:
 		p.Type = "kiff.handoff.answered"
+	case SessionEnded:
+		p.Type = "kiff.session.ended"
 	}
 	return p
 }

@@ -1,5 +1,5 @@
 {
- "from": "kiff/tafs 1e09b443f2ad657931f6c664c07835a8f7232e7b runtime/src/cloud/words",
+ "from": "kiff/tafs bf77265767d53720d27de7756b38c9d7e4c5328d runtime/src/cloud/words",
  "lines": {
   "ar": [
    "يستخدم tafs ذكاء Claude الاصطناعي من Anthropic لـ Coach وللـ tafs الخاصة بك.",
@@ -47,13 +47,13 @@
    "No s'envia res fins que no ho permetis. Pots retirar-ho a Compte."
   ],
   "cs": [
-   "tafs používá AI Claude od společnosti Anthropic pro Coache a tvoje tafy.",
+   "tafs používá AI Claude od společnosti Anthropic pro Coache a vaše tafy.",
    "Provozuje ji pro nás Anthropic nebo některý z cloudových poskytovatelů na naší stránce subdodavatelů. Ta stránka uvádí kdo a kde.",
-   "Coach a tvoje tafy jsou AI agenti: to, co píšou, generuje AI a může to být chybné. Zpráva, kterou taf pošle mimo tvou firmu, říká, že ji napsal AI agent.",
-   "Co se jí posílá: co píšeš Coachovi a svým tafům, soubory, které přiložíš, co tvoje připojené aplikace vrátí tafu při práci, a co máš na obrazovce, když ti Coach pomáhá v aplikaci, a také obrázky webů, které taf nebo Coach otevře za tebe.",
-   "Co se neposílá nikdy: hesla, kódy a klíče, které používají tvoje připojené aplikace a weby, čísla karet a bezpečnostní kódy zadané na webu, ani tvůj otisk prstu. Na obrázku jsou tato pole zakrytá, jinak se nepořídí, a stránka, kde se platí, se nikdy nezachytí.",
+   "Coach a vaše tafy jsou AI agenti: to, co píšou, generuje AI a může to být chybné. Zpráva, kterou taf pošle mimo vaši firmu, říká, že ji napsal AI agent.",
+   "Co se jí posílá: co píšete Coachovi a svým tafům, soubory, které přiložíte, co vaše připojené aplikace vrátí tafu při práci, a co máte na obrazovce, když vám Coach pomáhá v aplikaci, a také obrázky webů, které taf nebo Coach otevře za vás.",
+   "Co se neposílá nikdy: hesla, kódy a klíče, které používají vaše připojené aplikace a weby, čísla karet a bezpečnostní kódy zadané na webu, ani váš otisk prstu. Na obrázku jsou tato pole zakrytá, jinak se nepořídí, a stránka, kde se platí, se nikdy nezachytí.",
    "Ten, kdo ji provozuje, to používá k odpovědi a smaže to do 30 dní, pokud to není označeno jako porušení jeho pravidel používání nebo pokud uchování nevyžaduje zákon.",
-   "Nic se neposílá, dokud to nepovolíš. Souhlas můžeš odvolat v části Účet."
+   "Nic se neposílá, dokud to nepovolíte. Souhlas můžete odvolat v části Účet."
   ],
   "de": [
    "tafs nutzt die KI Claude von Anthropic, um Coach und deine tafs auszuführen.",
@@ -218,13 +218,13 @@
    "ບໍ່ມີຫຍັງຖືກສົ່ງຈົນກວ່າທ່ານຈະອະນຸຍາດ. ທ່ານຖອນໄດ້ໃນບັນຊີ."
   ],
   "lt": [
-   "tafs naudoja Anthropic Claude dirbtinį intelektą Coach ir tavo taf.",
+   "tafs naudoja Anthropic Claude dirbtinį intelektą Coach ir jūsų taf.",
    "Mums jį vykdo Anthropic arba vienas iš debesijos paslaugų teikėjų, nurodytų mūsų subtvarkytojų puslapyje. Tame puslapyje nurodyta, kuris ir kur.",
-   "Coach ir tavo taf yra DI agentai: tai, ką jie rašo, sukuria dirbtinis intelektas ir tai gali būti klaidinga. Žinutėje, kurią taf išsiunčia už tavo įmonės ribų, nurodoma, kad ją parašė DI agentas.",
-   "Kas jam siunčiama: ką rašai Coach ir savo taf, pridėti failai, ką tavo prijungtos programos grąžina taf jam dirbant, ir kas yra tavo ekrane, kai Coach tau padeda programoje, taip pat svetainių, kurias taf ar Coach atidaro tau, vaizdai.",
-   "Kas niekada nesiunčiama: slaptažodžiai, kodai ir raktai, kuriuos naudoja tavo prijungtos programos ir svetainės, svetainėje įvesti kortelių numeriai ir saugos kodai, arba tavo pirštų atspaudas. Vaizde šie laukai uždengti, kitaip vaizdas nedaromas, o puslapis, kuriame mokama, niekada nefiksuojamas.",
+   "Coach ir jūsų taf yra DI agentai: tai, ką jie rašo, sukuria dirbtinis intelektas ir tai gali būti klaidinga. Žinutėje, kurią taf išsiunčia už jūsų įmonės ribų, nurodoma, kad ją parašė DI agentas.",
+   "Kas jam siunčiama: ką rašote Coach ir savo taf, pridėti failai, ką jūsų prijungtos programos grąžina taf jam dirbant, ir kas yra jūsų ekrane, kai Coach jums padeda programoje, taip pat svetainių, kurias taf ar Coach atidaro jums, vaizdai.",
+   "Kas niekada nesiunčiama: slaptažodžiai, kodai ir raktai, kuriuos naudoja jūsų prijungtos programos ir svetainės, svetainėje įvesti kortelių numeriai ir saugos kodai, arba jūsų pirštų atspaudas. Vaizde šie laukai uždengti, kitaip vaizdas nedaromas, o puslapis, kuriame mokama, niekada nefiksuojamas.",
    "Įmonė, kuri jį vykdo, tai naudoja atsakymui ir ištrina per 30 dienų, nebent tai pažymima kaip jos naudojimo taisyklių pažeidimas arba saugoti reikalauja įstatymas.",
-   "Nieko nesiunčiama, kol neleisi. Gali atšaukti skiltyje Paskyra."
+   "Nieko nesiunčiama, kol neleisite. Galite atšaukti skiltyje Paskyra."
   ],
   "lv": [
    "tafs izmanto Anthropic Claude mākslīgo intelektu Coach un taviem taf.",
@@ -299,22 +299,22 @@
    "Nu se trimite nimic până nu permiteți. Puteți retrage permisiunea în Cont."
   ],
   "sk": [
-   "tafs používa AI Claude od spoločnosti Anthropic pre Coacha a tvoje tafy.",
+   "tafs používa AI Claude od spoločnosti Anthropic pre Coacha a vaše tafy.",
    "Prevádzkuje ju pre nás Anthropic alebo niektorý z poskytovateľov cloudu na našej stránke subdodávateľov. Tá stránka uvádza ktorý a kde.",
-   "Coach a tvoje tafy sú AI agenti: to, čo píšu, generuje AI a môže to byť chybné. Správa, ktorú taf pošle mimo tvojej firmy, hovorí, že ju napísal AI agent.",
-   "Čo sa jej posiela: čo píšeš Coachovi a svojim tafom, súbory, ktoré priložíš, čo tvoje pripojené aplikácie vrátia tafu pri práci, a čo máš na obrazovke, keď ti Coach pomáha v aplikácii, ako aj obrázky webov, ktoré taf alebo Coach otvorí za teba.",
-   "Čo sa neposiela nikdy: heslá, kódy a kľúče, ktoré používajú tvoje pripojené aplikácie a weby, čísla kariet a bezpečnostné kódy zadané na webe, ani tvoj odtlačok prsta. Na obrázku sú tieto polia zakryté, inak sa nezhotoví, a stránka, kde sa platí, sa nikdy nezachytí.",
+   "Coach a vaše tafy sú AI agenti: to, čo píšu, generuje AI a môže to byť chybné. Správa, ktorú taf pošle mimo vašej firmy, hovorí, že ju napísal AI agent.",
+   "Čo sa jej posiela: čo píšete Coachovi a svojim tafom, súbory, ktoré priložíte, čo vaše pripojené aplikácie vrátia tafu pri práci, a čo máte na obrazovke, keď vám Coach pomáha v aplikácii, ako aj obrázky webov, ktoré taf alebo Coach otvorí za vás.",
+   "Čo sa neposiela nikdy: heslá, kódy a kľúče, ktoré používajú vaše pripojené aplikácie a weby, čísla kariet a bezpečnostné kódy zadané na webe, ani váš odtlačok prsta. Na obrázku sú tieto polia zakryté, inak sa nezhotoví, a stránka, kde sa platí, sa nikdy nezachytí.",
    "Ten, kto ju prevádzkuje, to používa na odpoveď a vymaže to do 30 dní, pokiaľ to nie je označené ako porušenie jeho pravidiel používania alebo uchovanie nevyžaduje zákon.",
-   "Nič sa neposiela, kým to nepovolíš. Súhlas môžeš odvolať v časti Účet."
+   "Nič sa neposiela, kým to nepovolíte. Súhlas môžete odvolať v časti Účet."
   ],
   "sl": [
-   "tafs uporablja Anthropicov UI Claude za Coacha in tvoje tafe.",
+   "tafs uporablja Anthropicov UI Claude za Coacha in vaše tafe.",
    "Za nas ga poganja Anthropic ali eden od ponudnikov oblaka na naši strani s podobdelovalci. Ta stran pove, kateri in kje.",
-   "Coach in tvoji tafi so UI agenti: kar pišejo, ustvari UI in je lahko napačno. Sporočilo, ki ga taf pošlje zunaj tvojega podjetja, pove, da ga je napisal UI agent.",
-   "Kaj se pošlje: kar pišeš Coachu in svojim tafom, priložene datoteke, kar tvoje povezane aplikacije vrnejo tafu med delom, in kar je na tvojem zaslonu, ko ti Coach pomaga v aplikaciji, pa tudi slike spletnih strani, ki jih taf ali Coach odpre zate.",
-   "Kaj se ne pošlje nikoli: gesla, kode in ključi, ki jih uporabljajo tvoje povezane aplikacije in spletne strani, številke kartic in varnostne kode, vnesene na spletni strani, ali tvoj prstni odtis. Na sliki so ta polja prekrita, sicer slika ni narejena, stran, na kateri se plačuje, pa ni nikoli posneta.",
+   "Coach in vaši tafi so UI agenti: kar pišejo, ustvari UI in je lahko napačno. Sporočilo, ki ga taf pošlje zunaj vašega podjetja, pove, da ga je napisal UI agent.",
+   "Kaj se pošlje: kar pišete Coachu in svojim tafom, priložene datoteke, kar vaše povezane aplikacije vrnejo tafu med delom, in kar je na vašem zaslonu, ko vam Coach pomaga v aplikaciji, pa tudi slike spletnih strani, ki jih taf ali Coach odpre za vas.",
+   "Kaj se ne pošlje nikoli: gesla, kode in ključi, ki jih uporabljajo vaše povezane aplikacije in spletne strani, številke kartic in varnostne kode, vnesene na spletni strani, ali vaš prstni odtis. Na sliki so ta polja prekrita, sicer slika ni narejena, stran, na kateri se plačuje, pa ni nikoli posneta.",
    "Podjetje, ki ga poganja, to uporabi za odgovor in izbriše v 30 dneh, razen če je označeno kot kršitev njegovih pravil uporabe ali zakon zahteva hrambo.",
-   "Nič se ne pošlje, dokler tega ne dovoliš. Dovoljenje lahko prekličeš v razdelku Račun."
+   "Nič se ne pošlje, dokler tega ne dovolite. Dovoljenje lahko prekličete v razdelku Račun."
   ],
   "sq": [
    "tafs përdor AI-në Claude të Anthropic për Coach dhe taf-et tuaja.",

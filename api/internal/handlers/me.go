@@ -273,6 +273,13 @@ type MeResponse struct {
 	// platform falls back to its closed default. Empty for other callers.
 	DeviceID       string `json:"device_id,omitempty"`
 	DevicePlatform string `json:"device_platform,omitempty"`
+	// SessionID is the id of KIFF's record of this very session, for a
+	// session a device signed in (never a voice call's): the app backend
+	// records it with the phone's alerts, and stops them when KIFF's signed
+	// session_ended names it. It is the record's id, never the token or the
+	// token's hash, and only the session itself reads it. Empty for other
+	// callers.
+	SessionID string `json:"session_id,omitempty"`
 	// SeparationOfDuties is the account's policy, for a person: with it
 	// on, only approvers answer held calls (Capabilities says already
 	// whether this person may). Absent for keys, or when it can't be read.
@@ -414,6 +421,7 @@ func (h *MeHandler) get(w http.ResponseWriter, r *http.Request) {
 		SessionAgent:       id.SessionAgent,
 		DeviceID:           deviceID,
 		DevicePlatform:     platform,
+		SessionID:          ownSessionID(id),
 		SeparationOfDuties: sod,
 		// Plan + limit so the dashboard can render plan state
 		// without a second round-trip. See struct doc.
@@ -621,4 +629,13 @@ func (h *MeHandler) device(ctx context.Context, id auth.Identity) (string, strin
 		return "", ""
 	}
 	return d.ID, d.Platform
+}
+
+// ownSessionID is the caller's own session record id, for a session a device
+// signed in that isn't a voice call's; "" for any other caller.
+func ownSessionID(id auth.Identity) string {
+	if id.Method != auth.MethodDeveloper || id.SessionPurpose != "" {
+		return ""
+	}
+	return id.DeviceSessionID
 }
