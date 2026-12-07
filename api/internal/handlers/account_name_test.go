@@ -172,8 +172,8 @@ func TestShownNamePermissionsValidationAndMe(t *testing.T) {
 		{"no name field", owner(), "Maria Lopez", `{}`, 400, "Maria Lopez"},
 		{"too long", owner(), "", `{"name":"` + strings.Repeat("a", 81) + `"}`, 400, ""},
 		{"two lines", owner(), "", `{"name":"Maria\nLopez"}`, 400, ""},
-		{"direction mark", owner(), "", `{"name":"Maria‮Lopez"}`, 400, ""},
-		{"isolate", owner(), "", `{"name":"Maria⁦Lopez"}`, 400, ""},
+		{"direction mark", owner(), "", `{"name":"Maria\u202eLopez"}`, 400, ""},
+		{"isolate", owner(), "", `{"name":"Maria\u2066Lopez"}`, 400, ""},
 		{"unknown field", owner(), "", `{"name":"Maria","account":"x"}`, 400, ""},
 		{"unauthenticated", auth.Identity{}, "", `{"name":"Maria"}`, 401, ""},
 	} {

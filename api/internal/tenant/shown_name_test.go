@@ -13,7 +13,7 @@ func TestParseShownName(t *testing.T) {
 		"Stripe (EU)":           "Stripe (EU)",
 		"מריה לופז":             "מריה לופז",
 		"ماريا لوبيز":           "ماريا لوبيز",
-		"می‌خواهم":              "می‌خواهم", // a Persian word keeps its zero-width non-joiner
+		"می\u200cخواهم":         "می\u200cخواهم", // a Persian word keeps its zero-width non-joiner
 		strings.Repeat("a", 80): strings.Repeat("a", 80),
 	}
 	for in, want := range ok {
@@ -51,7 +51,7 @@ func TestShownNameFor(t *testing.T) {
 	if got := tenant.ShownNameFor(tt); got != "Maria Lopez" {
 		t.Errorf("set: %q", got)
 	}
-	tt.Metadata[tenant.MetadataKeyShownName] = "Maria‮Lopez"
+	tt.Metadata[tenant.MetadataKeyShownName] = "Maria\u202eLopez"
 	if got := tenant.ShownNameFor(tt); got != "" {
 		t.Errorf("a kept value that no longer parses is served: %q", got)
 	}
