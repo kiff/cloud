@@ -907,6 +907,7 @@ var DefaultRules = map[string]membership.Capability{
 	"POST /v1/me/pack-requests/{id}/decline":       membership.CapBilling,
 	"PUT /v1/me/time-zone":                         membership.CapAccountSettings,
 	"PUT /v1/me/account-name":                      membership.CapAccountSettings,
+	"PUT /v1/me/shown-name":                        membership.CapAccountSettings,
 	"PUT /v1/me/chat-approvals":                    membership.CapAccountSettings,
 	"PUT /v1/me/notification-prefs":                membership.CapAccountSettings,
 	"POST /v1/me/alert-targets":                    membership.CapAccountSettings,
