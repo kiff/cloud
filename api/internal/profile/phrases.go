@@ -45,6 +45,9 @@ type Phrases struct {
 	TitlePay                string
 	TitleHand               string
 	TitleHandResult         string
+	TitleFind               string
+	TitleView               string
+	TitleLook               string
 	// NounPage is the browser's own scope noun, a web page, in the dictionary
 	// form Scope's parentheses take.
 	NounPage string
@@ -90,6 +93,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Pay a checkout",
 		TitleHand:               "Hand you a step in the page",
 		TitleHandResult:         "Read your answer to a handed step",
+		TitleFind:               "Find on a page",
+		TitleView:               "Sort, filter and page lists",
+		TitleLook:               "See a page as shown",
 		NounPage:                "page",
 	},
 	"ar": {
@@ -130,6 +136,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "دفع طلب",
 		TitleHand:               "تسليمك خطوة في الصفحة",
 		TitleHandResult:         "قراءة ردّك على خطوة سُلّمت إليك",
+		TitleFind:               "البحث في صفحة",
+		TitleView:               "فرز القوائم وتصفيتها والتنقل بين صفحاتها",
+		TitleLook:               "رؤية صفحة كما تظهر",
 		NounPage:                "صفحة",
 	},
 	"az": {
@@ -170,6 +179,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Sifarişi ödəmək",
 		TitleHand:               "Səhifədə sizə bir addım vermək",
 		TitleHandResult:         "Verilən addıma cavabınızı oxumaq",
+		TitleFind:               "Səhifədə tapmaq",
+		TitleView:               "Siyahıları sıralamaq, süzmək və səhifələmək",
+		TitleLook:               "Səhifəni göründüyü kimi görmək",
 		NounPage:                "səhifə",
 	},
 	"bg": {
@@ -210,6 +222,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Плащане на поръчка",
 		TitleHand:               "Предаване на стъпка от страницата на вас",
 		TitleHandResult:         "Четене на отговора ви на предадена стъпка",
+		TitleFind:               "Търсене в страница",
+		TitleView:               "Сортиране, филтриране и прелистване на списъци",
+		TitleLook:               "Преглед на страница, както изглежда",
 		NounPage:                "страница",
 	},
 	"bn": {
@@ -250,6 +265,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "একটি অর্ডারের মূল্য পরিশোধ করা",
 		TitleHand:               "পৃষ্ঠায় আপনাকে একটি ধাপ দেওয়া",
 		TitleHandResult:         "দেওয়া ধাপে আপনার উত্তর পড়া",
+		TitleFind:               "পৃষ্ঠায় খোঁজা",
+		TitleView:               "তালিকা সাজানো, ফিল্টার করা ও পাতা বদলানো",
+		TitleLook:               "পৃষ্ঠা যেমন দেখায় তেমন দেখা",
 		NounPage:                "পৃষ্ঠা",
 	},
 	"ca": {
@@ -290,6 +308,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Pagar una comanda",
 		TitleHand:               "Passar-te un pas a la pàgina",
 		TitleHandResult:         "Llegir la teva resposta a un pas que se t'ha passat",
+		TitleFind:               "Cercar en una pàgina",
+		TitleView:               "Ordenar, filtrar i paginar llistes",
+		TitleLook:               "Veure una pàgina tal com es mostra",
 		NounPage:                "pàgina",
 	},
 	"cs": {
@@ -330,6 +351,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Zaplatit objednávku",
 		TitleHand:               "Předat vám krok na stránce",
 		TitleHandResult:         "Přečíst vaši odpověď na předaný krok",
+		TitleFind:               "Hledat na stránce",
+		TitleView:               "Řadit, filtrovat a stránkovat seznamy",
+		TitleLook:               "Vidět stránku, jak se zobrazuje",
 		NounPage:                "stránka",
 	},
 	"de": {
@@ -370,6 +394,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Einen Checkout bezahlen",
 		TitleHand:               "Dir einen Schritt auf der Seite übergeben",
 		TitleHandResult:         "Deine Antwort auf einen übergebenen Schritt lesen",
+		TitleFind:               "Auf einer Seite suchen",
+		TitleView:               "Listen sortieren, filtern und blättern",
+		TitleLook:               "Eine Seite so sehen, wie sie angezeigt wird",
 		NounPage:                "Seite",
 	},
 	"dv": {
@@ -410,6 +437,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "އޯޑަރެއްގެ ފައިސާ ދެއްކުން",
 		TitleHand:               "ޞަފްޙާގައި ތިޔަބައިމީހާއަށް ފިޔަވަޅެއް ހަވާލުކުރުން",
 		TitleHandResult:         "ހަވާލުކުރި ފިޔަވަޅަށް ތިޔަބައިމީހާ ދިން ޖަވާބު ކިޔުން",
+		TitleFind:               "ޞަފްޙާއެއްގައި ހޯދުން",
+		TitleView:               "ލިސްޓުތައް ތަރުތީބުކުރުމާއި ފިލްޓަރުކުރުމާއި ޞަފްޙާ ބަދަލުކުރުން",
+		TitleLook:               "ޞަފްޙާއެއް ފެންނަ ގޮތަށް ބެލުން",
 		NounPage:                "ޞަފްޙާ",
 	},
 	"dz": {
@@ -450,6 +480,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "བཙོང་བསྒྲིགས་ཅིག་གི་དངུལ་སྤྲོད།",
 		TitleHand:               "ཤོག་ངོས་ནང་ཁྱེད་ལུ་གོ་རིམ་ཅིག་སྤྲོད།",
 		TitleHandResult:         "སྤྲོད་མི་གོ་རིམ་ལུ་ཁྱེད་ཀྱི་ལན་ལྷག",
+		TitleFind:               "ཤོག་ངོས་ནང་འཚོལ།",
+		TitleView:               "ཐོ་ཡིག་རིམ་སྒྲིག་དང་ཚགས་ ཤོག་ངོས་སོར།",
+		TitleLook:               "ཤོག་ངོས་མཐོང་དོ་བཟུམ་སྦེ་བལྟ།",
 		NounPage:                "ཤོག་ངོས",
 	},
 	"el": {
@@ -490,6 +523,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Πληρωμή παραγγελίας",
 		TitleHand:               "Παράδοση ενός βήματος της σελίδας σε σένα",
 		TitleHandResult:         "Ανάγνωση της απάντησής σου σε βήμα που σου δόθηκε",
+		TitleFind:               "Εύρεση σε σελίδα",
+		TitleView:               "Ταξινόμηση, φιλτράρισμα και σελιδοποίηση λιστών",
+		TitleLook:               "Προβολή σελίδας όπως εμφανίζεται",
 		NounPage:                "σελίδα",
 	},
 	"es": {
@@ -530,6 +566,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Pagar un pedido",
 		TitleHand:               "Pasarte un paso en la página",
 		TitleHandResult:         "Leer tu respuesta a un paso que se te pasó",
+		TitleFind:               "Buscar en una página",
+		TitleView:               "Ordenar, filtrar y paginar listas",
+		TitleLook:               "Ver una página tal como se muestra",
 		NounPage:                "página",
 	},
 	"et": {
@@ -570,6 +609,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Maksa tellimuse eest",
 		TitleHand:               "Anna sulle lehel üks samm",
 		TitleHandResult:         "Loe oma vastust sulle antud sammule",
+		TitleFind:               "Leia lehelt",
+		TitleView:               "Sordi, filtreeri ja lehitse loendeid",
+		TitleLook:               "Vaata lehte nii, nagu see paistab",
 		NounPage:                "leht",
 	},
 	"fr": {
@@ -610,6 +652,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Payer une commande",
 		TitleHand:               "Vous confier une étape dans la page",
 		TitleHandResult:         "Lire votre réponse à une étape confiée",
+		TitleFind:               "Chercher dans une page",
+		TitleView:               "Trier, filtrer et parcourir des listes",
+		TitleLook:               "Voir une page telle qu’elle s’affiche",
 		NounPage:                "page",
 	},
 	"he": {
@@ -650,6 +695,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "תשלום הזמנה",
 		TitleHand:               "העברת צעד בדף אליך",
 		TitleHandResult:         "קריאת התשובה שלך לצעד שהועבר",
+		TitleFind:               "חיפוש בדף",
+		TitleView:               "מיון, סינון ודפדוף ברשימות",
+		TitleLook:               "צפייה בדף כפי שהוא מוצג",
 		NounPage:                "דף",
 	},
 	"hi": {
@@ -690,6 +738,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "ऑर्डर का भुगतान करें",
 		TitleHand:               "पेज का एक चरण आपको सौंपें",
 		TitleHandResult:         "सौंपे गए चरण पर आपका जवाब पढ़ें",
+		TitleFind:               "पेज पर खोजें",
+		TitleView:               "सूचियाँ क्रमबद्ध और फ़िल्टर करें, पन्ने बदलें",
+		TitleLook:               "पेज जैसा दिखता है, वैसा देखें",
 		NounPage:                "पेज",
 	},
 	"hr": {
@@ -730,6 +781,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Platiti narudžbu",
 		TitleHand:               "Predati vam korak na stranici",
 		TitleHandResult:         "Pročitati vaš odgovor na predani korak",
+		TitleFind:               "Pronaći na stranici",
+		TitleView:               "Razvrstati, filtrirati i listati popise",
+		TitleLook:               "Vidjeti stranicu kako se prikazuje",
 		NounPage:                "stranica",
 	},
 	"hu": {
@@ -770,6 +824,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Rendelés kifizetése",
 		TitleHand:               "Egy lépés átadása neked az oldalon",
 		TitleHandResult:         "A válaszod olvasása egy átadott lépésre",
+		TitleFind:               "Keresés egy oldalon",
+		TitleView:               "Listák rendezése, szűrése és lapozása",
+		TitleLook:               "Oldal megtekintése úgy, ahogy megjelenik",
 		NounPage:                "oldal",
 	},
 	"hy": {
@@ -810,6 +867,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Վճարել պատվերը",
 		TitleHand:               "Ձեզ փոխանցել մի քայլ էջում",
 		TitleHandResult:         "Կարդալ ձեր պատասխանը փոխանցված քայլին",
+		TitleFind:               "Էջում գտնել",
+		TitleView:               "Ցուցակները դասավորել, զտել և թերթել",
+		TitleLook:               "Տեսնել էջն այնպես, ինչպես ցուցադրվում է",
 		NounPage:                "էջ",
 	},
 	"id": {
@@ -850,6 +910,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Bayar pesanan",
 		TitleHand:               "Serahkan satu langkah di halaman kepada Anda",
 		TitleHandResult:         "Baca jawaban Anda atas langkah yang diserahkan",
+		TitleFind:               "Cari di halaman",
+		TitleView:               "Urutkan, saring, dan pindah halaman daftar",
+		TitleLook:               "Lihat halaman seperti yang ditampilkan",
 		NounPage:                "halaman",
 	},
 	"it": {
@@ -890,6 +953,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Pagare un checkout",
 		TitleHand:               "Passarti un passaggio nella pagina",
 		TitleHandResult:         "Leggere la tua risposta a un passaggio passato a te",
+		TitleFind:               "Cercare in una pagina",
+		TitleView:               "Ordinare, filtrare e sfogliare elenchi",
+		TitleLook:               "Vedere una pagina così come appare",
 		NounPage:                "pagina",
 	},
 	"ja": {
@@ -930,6 +996,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "注文の支払いをする",
 		TitleHand:               "ページの手順をあなたに渡す",
 		TitleHandResult:         "渡した手順へのあなたの回答を読む",
+		TitleFind:               "ページ内を検索する",
+		TitleView:               "一覧を並べ替え・絞り込み・ページ送りする",
+		TitleLook:               "ページを表示どおりに見る",
 		NounPage:                "ページ",
 	},
 	"ka": {
@@ -970,6 +1039,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "შეკვეთის გადახდა",
 		TitleHand:               "გვერდზე ნაბიჯის თქვენთვის გადაცემა",
 		TitleHandResult:         "გადაცემულ ნაბიჯზე თქვენი პასუხის წაკითხვა",
+		TitleFind:               "გვერდზე პოვნა",
+		TitleView:               "სიების დალაგება, გაფილტვრა და გადაფურცვლა",
+		TitleLook:               "გვერდის ნახვა ისე, როგორც ჩანს",
 		NounPage:                "გვერდი",
 	},
 	"km": {
@@ -1010,6 +1082,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "ទូទាត់ការបញ្ជាទិញ",
 		TitleHand:               "ប្រគល់ជំហានមួយក្នុងទំព័រឱ្យអ្នក",
 		TitleHandResult:         "អានចម្លើយរបស់អ្នកចំពោះជំហានដែលបានប្រគល់",
+		TitleFind:               "ស្វែងរកក្នុងទំព័រ",
+		TitleView:               "តម្រៀប ត្រង និងប្ដូរទំព័របញ្ជី",
+		TitleLook:               "មើលទំព័រដូចដែលវាបង្ហាញ",
 		NounPage:                "ទំព័រ",
 	},
 	"ko": {
@@ -1050,6 +1125,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "주문 결제하기",
 		TitleHand:               "페이지의 한 단계를 나에게 맡기기",
 		TitleHandResult:         "맡긴 단계에 대한 내 답변 읽기",
+		TitleFind:               "페이지에서 찾기",
+		TitleView:               "목록 정렬, 필터, 페이지 넘기기",
+		TitleLook:               "페이지를 보이는 그대로 보기",
 		NounPage:                "페이지",
 	},
 	"lo": {
@@ -1090,6 +1168,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "ຈ່າຍຄຳສັ່ງຊື້",
 		TitleHand:               "ມອບຂັ້ນຕອນໜຶ່ງໃນໜ້າໃຫ້ທ່ານ",
 		TitleHandResult:         "ອ່ານຄຳຕອບຂອງທ່ານຕໍ່ຂັ້ນຕອນທີ່ມອບໃຫ້",
+		TitleFind:               "ຊອກຫາໃນໜ້າ",
+		TitleView:               "ຈັດລຽງ, ກັ່ນຕອງ ແລະ ປ່ຽນໜ້າລາຍການ",
+		TitleLook:               "ເບິ່ງໜ້າຕາມທີ່ສະແດງ",
 		NounPage:                "ໜ້າ",
 	},
 	"lt": {
@@ -1130,6 +1211,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Apmokėti užsakymą",
 		TitleHand:               "Perduoti jums žingsnį puslapyje",
 		TitleHandResult:         "Perskaityti jūsų atsakymą į perduotą žingsnį",
+		TitleFind:               "Rasti puslapyje",
+		TitleView:               "Rikiuoti, filtruoti ir versti sąrašus",
+		TitleLook:               "Matyti puslapį taip, kaip jis rodomas",
 		NounPage:                "puslapis",
 	},
 	"lv": {
@@ -1170,6 +1254,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Apmaksāt pasūtījumu",
 		TitleHand:               "Nodot tev soli lapā",
 		TitleHandResult:         "Izlasīt tavu atbildi uz nodoto soli",
+		TitleFind:               "Atrast lapā",
+		TitleView:               "Kārtot, filtrēt un pāršķirt sarakstus",
+		TitleLook:               "Redzēt lapu tādu, kā tā tiek rādīta",
 		NounPage:                "lapa",
 	},
 	"mk": {
@@ -1210,6 +1297,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Плати нарачка",
 		TitleHand:               "Предај ти чекор на страницата",
 		TitleHandResult:         "Прочитај го твојот одговор на предаден чекор",
+		TitleFind:               "Најди на страница",
+		TitleView:               "Подреди, филтрирај и листај списоци",
+		TitleLook:               "Види страница како што се прикажува",
 		NounPage:                "страница",
 	},
 	"mn": {
@@ -1250,6 +1340,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Захиалгын төлбөр төлөх",
 		TitleHand:               "Хуудсан дахь алхмыг танд шилжүүлэх",
 		TitleHandResult:         "Шилжүүлсэн алхамд өгсөн таны хариуг унших",
+		TitleFind:               "Хуудаснаас хайх",
+		TitleView:               "Жагсаалтыг эрэмбэлэх, шүүх, хуудаслах",
+		TitleLook:               "Хуудсыг харагдаж буйгаар нь харах",
 		NounPage:                "хуудас",
 	},
 	"ne": {
@@ -1290,6 +1383,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "अर्डरको भुक्तानी गर्ने",
 		TitleHand:               "पृष्ठमा तपाईंलाई एउटा चरण सुम्पने",
 		TitleHandResult:         "सुम्पिएको चरणमा तपाईंको जवाफ पढ्ने",
+		TitleFind:               "पृष्ठमा खोज्ने",
+		TitleView:               "सूचीहरू क्रमबद्ध र फिल्टर गर्ने, पृष्ठ बदल्ने",
+		TitleLook:               "पृष्ठ देखिएजस्तै हेर्ने",
 		NounPage:                "पृष्ठ",
 	},
 	"nl": {
@@ -1330,6 +1426,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Een checkout betalen",
 		TitleHand:               "Je een stap op de pagina overdragen",
 		TitleHandResult:         "Je antwoord op een overgedragen stap lezen",
+		TitleFind:               "Op een pagina zoeken",
+		TitleView:               "Lijsten sorteren, filteren en doorbladeren",
+		TitleLook:               "Een pagina zien zoals die wordt getoond",
 		NounPage:                "pagina",
 	},
 	"pl": {
@@ -1370,6 +1469,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Zapłać za zamówienie",
 		TitleHand:               "Przekaż Ci krok na stronie",
 		TitleHandResult:         "Przeczytaj Twoją odpowiedź na przekazany krok",
+		TitleFind:               "Znajdź na stronie",
+		TitleView:               "Sortuj, filtruj i przewijaj listy",
+		TitleLook:               "Zobacz stronę tak, jak jest wyświetlana",
 		NounPage:                "strona",
 	},
 	"pt": {
@@ -1410,6 +1512,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Pagar um checkout",
 		TitleHand:               "Passar-lhe um passo na página",
 		TitleHandResult:         "Ler a sua resposta a um passo que lhe foi passado",
+		TitleFind:               "Procurar numa página",
+		TitleView:               "Ordenar, filtrar e paginar listas",
+		TitleLook:               "Ver uma página tal como é mostrada",
 		NounPage:                "página",
 	},
 	"pt-BR": {
@@ -1450,6 +1555,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Pagar um checkout",
 		TitleHand:               "Passar a você uma etapa na página",
 		TitleHandResult:         "Ler a sua resposta a uma etapa passada a você",
+		TitleFind:               "Procurar em uma página",
+		TitleView:               "Ordenar, filtrar e paginar listas",
+		TitleLook:               "Ver uma página como ela é exibida",
 		NounPage:                "página",
 	},
 	"ro": {
@@ -1490,6 +1598,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Plătește o comandă",
 		TitleHand:               "Vă predă un pas din pagină",
 		TitleHandResult:         "Citește răspunsul dvs. la un pas predat",
+		TitleFind:               "Caută într-o pagină",
+		TitleView:               "Sortează, filtrează și răsfoiește liste",
+		TitleLook:               "Vezi o pagină așa cum e afișată",
 		NounPage:                "pagină",
 	},
 	"si": {
@@ -1530,6 +1641,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "ඇණවුමක් ගෙවන්න",
 		TitleHand:               "පිටුවේ පියවරක් ඔබට භාර දෙන්න",
 		TitleHandResult:         "භාර දුන් පියවරට ඔබේ පිළිතුර කියවන්න",
+		TitleFind:               "පිටුවක සොයන්න",
+		TitleView:               "ලැයිස්තු පෙළගස්වන්න, පෙරන්න සහ පිටු මාරු කරන්න",
+		TitleLook:               "පිටුවක් පෙන්වන ආකාරයටම බලන්න",
 		NounPage:                "පිටුව",
 	},
 	"sk": {
@@ -1570,6 +1684,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Zaplatiť objednávku",
 		TitleHand:               "Odovzdať vám krok na stránke",
 		TitleHandResult:         "Prečítať vašu odpoveď na odovzdaný krok",
+		TitleFind:               "Nájsť na stránke",
+		TitleView:               "Zoradiť, filtrovať a listovať zoznamy",
+		TitleLook:               "Vidieť stránku tak, ako sa zobrazuje",
 		NounPage:                "stránka",
 	},
 	"sl": {
@@ -1610,6 +1727,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Plačaj naročilo",
 		TitleHand:               "Predaj vam korak na strani",
 		TitleHandResult:         "Preberi vaš odgovor na predani korak",
+		TitleFind:               "Najdi na strani",
+		TitleView:               "Razvrsti, filtriraj in listaj sezname",
+		TitleLook:               "Poglej stran, kot je prikazana",
 		NounPage:                "stran",
 	},
 	"sq": {
@@ -1650,6 +1770,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Paguaj një porosi",
 		TitleHand:               "T'ju kalojë një hap në faqe",
 		TitleHandResult:         "Lexo përgjigjen tuaj për një hap të kaluar",
+		TitleFind:               "Gjej në një faqe",
+		TitleView:               "Rendit, filtro dhe shfleto lista",
+		TitleLook:               "Shiko një faqe siç shfaqet",
 		NounPage:                "faqe",
 	},
 	"sr-Latn": {
@@ -1690,6 +1813,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Plati porudžbinu",
 		TitleHand:               "Predaj vam korak na stranici",
 		TitleHandResult:         "Pročitaj vaš odgovor na predati korak",
+		TitleFind:               "Pronađi na stranici",
+		TitleView:               "Sortiraj, filtriraj i listaj spiskove",
+		TitleLook:               "Vidi stranicu kako se prikazuje",
 		NounPage:                "stranica",
 	},
 	"ta": {
@@ -1730,6 +1856,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "ஆர்டருக்குப் பணம் செலுத்துதல்",
 		TitleHand:               "பக்கத்தில் ஒரு படியை உங்களிடம் ஒப்படைத்தல்",
 		TitleHandResult:         "ஒப்படைத்த படிக்கு உங்கள் பதிலைப் படித்தல்",
+		TitleFind:               "பக்கத்தில் தேடுதல்",
+		TitleView:               "பட்டியல்களை வரிசைப்படுத்தல், வடிகட்டல், பக்கம் மாற்றுதல்",
+		TitleLook:               "பக்கத்தைக் காட்டப்படுவது போலவே பார்த்தல்",
 		NounPage:                "பக்கம்",
 	},
 	"tg": {
@@ -1770,6 +1899,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Пардохти фармоиш",
 		TitleHand:               "Ба шумо супоридани як қадам дар саҳифа",
 		TitleHandResult:         "Хондани ҷавоби шумо ба қадами супоридашуда",
+		TitleFind:               "Ёфтан дар саҳифа",
+		TitleView:               "Мураттаб, филтр ва варақ задани рӯйхатҳо",
+		TitleLook:               "Дидани саҳифа ончунон ки намоиш дода мешавад",
 		NounPage:                "саҳифа",
 	},
 	"th": {
@@ -1810,6 +1942,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "ชำระเงินคำสั่งซื้อ",
 		TitleHand:               "ส่งต่อขั้นตอนในหน้าเว็บให้คุณ",
 		TitleHandResult:         "อ่านคำตอบของคุณต่อขั้นตอนที่ส่งต่อ",
+		TitleFind:               "ค้นหาในหน้าเว็บ",
+		TitleView:               "เรียง กรอง และเปลี่ยนหน้ารายการ",
+		TitleLook:               "ดูหน้าเว็บตามที่แสดง",
 		NounPage:                "หน้าเว็บ",
 	},
 	"tk": {
@@ -1850,6 +1985,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Sargydy tölä",
 		TitleHand:               "Sahypadaky bir ädimi size tabşyr",
 		TitleHandResult:         "Tabşyrylan ädime jogabyňyzy oka",
+		TitleFind:               "Sahypada tap",
+		TitleView:               "Sanawlary tertiple, süz we sahypala",
+		TitleLook:               "Sahypany görkezilişi ýaly gör",
 		NounPage:                "sahypa",
 	},
 	"tr": {
@@ -1890,6 +2028,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Bir siparişi öde",
 		TitleHand:               "Sayfadaki bir adımı size bırak",
 		TitleHandResult:         "Size bırakılan adıma yanıtınızı oku",
+		TitleFind:               "Bir sayfada bul",
+		TitleView:               "Listeleri sırala, filtrele ve sayfala",
+		TitleLook:               "Bir sayfayı göründüğü gibi gör",
 		NounPage:                "sayfa",
 	},
 	"ur": {
@@ -1930,6 +2071,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "آرڈر کی ادائیگی کریں",
 		TitleHand:               "صفحے کا ایک مرحلہ آپ کو سونپیں",
 		TitleHandResult:         "سونپے گئے مرحلے پر آپ کا جواب پڑھیں",
+		TitleFind:               "صفحے پر تلاش کریں",
+		TitleView:               "فہرستیں ترتیب دیں، فلٹر کریں اور صفحے بدلیں",
+		TitleLook:               "صفحہ ویسا ہی دیکھیں جیسا دکھایا جاتا ہے",
 		NounPage:                "صفحہ",
 	},
 	"vi": {
@@ -1970,6 +2114,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "Thanh toán đơn hàng",
 		TitleHand:               "Giao cho bạn một bước trong trang",
 		TitleHandResult:         "Đọc câu trả lời của bạn cho bước đã giao",
+		TitleFind:               "Tìm trên một trang",
+		TitleView:               "Sắp xếp, lọc và chuyển trang danh sách",
+		TitleLook:               "Xem một trang như khi hiển thị",
 		NounPage:                "trang",
 	},
 	"zh-Hant": {
@@ -2010,6 +2157,9 @@ var phrases = map[string]Phrases{
 		TitlePay:                "支付訂單",
 		TitleHand:               "把網頁中的一個步驟交給您",
 		TitleHandResult:         "閱讀您對交付步驟的回覆",
+		TitleFind:               "在網頁中尋找",
+		TitleView:               "排序、篩選和翻頁清單",
+		TitleLook:               "依顯示樣貌查看網頁",
 		NounPage:                "網頁",
 	},
 }

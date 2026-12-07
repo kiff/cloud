@@ -68,6 +68,7 @@ templ DashboardSettings(v DashboardView) {
 						@settingsAccountCard(v)
 						if v.Me != nil {
 							@settingsAccountName(v.Me)
+							@settingsShownName(v.Me)
 							@settingsTimeZone(v.Me)
 							@settingsHeldCallsCard(v.Me.ChatApprovals)
 						}
@@ -400,7 +401,7 @@ templ settingsDangerCard(v DashboardView) {
 			<div>
 				<h2>Danger zone</h2>
 				<p class="dash-note">Deleting the account stops it at once: its tafs stop, its connections are signed out and its keys stop working. We keep its data for 30 days, in case you want it back, then erase it.</p>
-				<p class="dash-note">To get it back within the 30 days, email <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a> from the account's address. Its tafs come back, and each connection needs a new sign-in.</p>
+				<p class="dash-note">To get it back within the 30 days, use the link we email to the account's address when it's deleted. It works once. Its tafs come back; each connection needs a new sign-in, and its keys don't come back, so new ones need to be made.</p>
 			</div>
 		</div>
 		<form method="post" action="/dashboard/account/delete" class="dash-delete-form">
@@ -444,6 +445,28 @@ templ settingsAccountName(me *apiclient.Me) {
 			</form>
 		} else {
 			<p>{ me.DisplayName } · Only an account owner or admin can change this.</p>
+		}
+	</section>
+}
+
+// settingsShownName is the name the account's tafs write on behalf of:
+// each message they send starts by saying an AI agent wrote it for this
+// name. Left empty, they use the company's name, or no name. tafs reads a
+// change at its next Home read or Coach chat, so that's when it reaches them.
+templ settingsShownName(me *apiclient.Me) {
+	<section class="dash-card st-kind" aria-labelledby="shown-name-h">
+		<h2 id="shown-name-h">Name your tafs write for</h2>
+		<p class="dash-note">Each message your tafs send starts by saying an AI agent wrote it on behalf of this name, so everyone they write to sees it. A taf you’ve given its own company uses that instead. Left empty, they use your company’s name, or no name. A change reaches your tafs the next time tafs is opened.</p>
+		if me.Can("account.settings") {
+			<form method="post" action="/dashboard/shown-name" class="st-setting-form">
+				<label for="shown-name">Name</label>
+				<input id="shown-name" name="name" class="dash-input" maxlength="80" autocomplete="name" value={ me.ShownName }/>
+				<button type="submit" class="btn btn-secondary">Save name</button>
+			</form>
+		} else if me.ShownName != "" {
+			<p>{ me.ShownName } · Only an account owner or admin can change this.</p>
+		} else {
+			<p>No name set · Only an account owner or admin can change this.</p>
 		}
 	</section>
 }

@@ -62,16 +62,16 @@ func (p planLang) words() PlanWords {
 }
 
 // monthsDate writes a date as KIFF's emails do in that language: "2 Jan 2027", with
-// the day's dot where the language has one. The date is the one the caller passes,
+// the day's dot where the language has one, or year first where the language
+// writes it so (YearFirst). The date is the one the caller passes,
 // in the zone the caller chose.
 func monthsDate(l Lang) func(time.Time) string {
 	return func(t time.Time) string {
 		w := Of(l)
-		d := strconv.Itoa(t.Day())
-		if w.DayDot {
-			d += "."
+		if d := w.YearFirst.date(t, w.Months, true); d != "" {
+			return d
 		}
-		return d + " " + w.Months[t.Month()-1] + " " + strconv.Itoa(t.Year())
+		return w.Day(t.Day()) + " " + w.Months[t.Month()-1] + " " + strconv.Itoa(t.Year())
 	}
 }
 

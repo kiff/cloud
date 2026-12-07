@@ -195,6 +195,36 @@ func (s *Store) Credential(ctx context.Context, tenantID, name string) (string, 
 	return s.Keys.Open(tenantID, name, keyID, sealed)
 }
 
+// openCredential is the tool's credential, opened, and the sealed bytes it
+// was opened from, read once, so a change can check under the account's
+// lock that the credential is still the one used; "" and nil for a tool
+// that keeps none (verify mode).
+func (s *Store) openCredential(ctx context.Context, tenantID, name string) (string, []byte, error) {
+	var keyID string
+	var sealed []byte
+	err := s.Pool.QueryRow(ctx, `SELECT credential_key_id, credential FROM gateway.tools WHERE tenant_id = $1 AND name = $2`,
+		tenantID, name).Scan(&keyID, &sealed)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", nil, ErrNotFound
+	}
+	if err != nil || sealed == nil {
+		return "", nil, err
+	}
+	cred, err := s.Keys.Open(tenantID, name, keyID, sealed)
+	return cred, sealed, err
+}
+
+// sealedCredential is the tool's sealed credential as the change sees it,
+// nil when it keeps none.
+func (t *Tx) sealedCredential(ctx context.Context, name string) ([]byte, error) {
+	var sealed []byte
+	err := t.tx.QueryRow(ctx, `SELECT credential FROM gateway.tools WHERE tenant_id = $1 AND name = $2`, t.tenantID, name).Scan(&sealed)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, ErrNotFound
+	}
+	return sealed, err
+}
+
 // Tx is a change to an account's connections in progress.
 type Tx struct {
 	tx       pgx.Tx

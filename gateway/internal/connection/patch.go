@@ -1,7 +1,10 @@
 package connection
 
 import (
+	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -21,11 +24,25 @@ type relayState struct {
 	App             string              `json:"app"`
 	DestructiveHint bool                `json:"destructive_hint"`
 	VendorPins      []gateway.VendorPin `json:"vendor_pins"`
+	// FixedArgs are the tool's fixed arguments, kept beside the change only
+	// when the relay sent them.
+	FixedArgs json.RawMessage `json:"fixed_arguments,omitempty"`
+	// SchemaChecked is the SHA-256 of the input schema KIFF's own probe of
+	// the relay listed when it gave the tool fixed arguments, kept on the
+	// change's new side only. The stored schema isn't replaced by it.
+	SchemaChecked string `json:"schema_checked,omitempty"`
+	// Class is the tool's class with these fields, as its record has it
+	// before the profile's money mark: the change's record says what it
+	// moved.
+	Class string `json:"class,omitempty"`
 }
 
 var (
 	errNotRelayTool = errors.New("connection: not a relay's tool")
 	errLowers       = errors.New("connection: the change would lower the tool's class")
+	errFixedKept    = errors.New("connection: the tool's fixed arguments are kept as they are")
+	errFixedBad     = errors.New("connection: fixed arguments the tool can't take")
+	errMovedWhile   = errors.New("connection: the tool changed while KIFF checked its fixed arguments")
 )
 
 // patchRelay brings a relay's tool up to what the relay registers today
@@ -36,13 +53,15 @@ var (
 // only one whose reviewed table names the tool, and never changed after;
 // the destructive_hint may only be set. A pin may be added, changed or
 // removed (a removal is logged), and every PATCH is recorded beside the
-// tool, old and new values, with no call's contents.
+// tool, old and new values and the class each gives, with no call's
+// contents. Fixed arguments, which narrow the tool, are add-only: given to a
+// tool with none (contract.CheckRelayFixed), never changed or taken away.
 func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 	var req RelayFields
 	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&req); err != nil {
-		writeErr(w, http.StatusBadRequest, "send {\"app\", \"destructive_hint\", \"vendor_pins\"}, all three and nothing else")
+		writeErr(w, http.StatusBadRequest, "send {\"app\", \"destructive_hint\", \"vendor_pins\"}, all three, and fixed_arguments or nothing else")
 		return
 	}
 	if status, msg := contract.CheckRelayUpdate(req); status != 0 {
@@ -53,39 +72,99 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 	var old, next relayState
 	var why, vendor string
 	var changed bool
-	err := h.Store.Change(r.Context(), c.me.TenantID, func(tx *Tx) error {
-		conn, err := tx.Get(r.Context(), name)
-		if err != nil {
-			return err
-		}
-		// The credential that registered it, never a person's session or
-		// another key; and only a relay's tool, by its stored URL.
-		if c.me.CredentialID == "" || conn.CreatedBy != c.me.CredentialID {
-			return errNotYours
-		}
-		if !h.onRelay(conn.URL) {
-			return errNotRelayTool
-		}
-		old = relayState{App: conn.App, DestructiveHint: conn.DestructiveHint, VendorPins: conn.VendorPins}
-		next = relayState{App: appSlug(*req.App), DestructiveHint: *req.DestructiveHint, VendorPins: *req.VendorPins}
-		vendor = conn.VendorTool
-		if vendor == "" {
-			vendor = conn.UpstreamTool
-		}
-		switch {
-		case next.App != old.App && (old.App != "" || !gateway.TableNames(next.App, vendor)):
-			why = fmt.Sprintf("app %q to %q", old.App, next.App)
-			return errLowers
-		case old.DestructiveHint && !next.DestructiveHint:
-			why = "destructive_hint true to false"
-			return errLowers
-		}
-		if old.App == next.App && old.DestructiveHint == next.DestructiveHint && samePins(old.VendorPins, next.VendorPins) {
-			return nil
-		}
-		changed = true
-		return tx.SetRelay(r.Context(), name, next, old, c.me.CredentialID)
-	}, h.applier(r.Context(), c))
+	// Fixed arguments given to a tool with none are checked against the
+	// tool as KIFF's own probe of the relay lists it now, not the schema
+	// stored when it was registered (a relay may list the argument it pins
+	// only since). The probe runs first, outside the account's lock.
+	var seen *relaySight
+	var err error
+	if fixedGiven(req.FixedArgs) {
+		seen, why, err = h.seeRelayTool(r.Context(), c, name)
+	}
+	if err == nil {
+		err = h.Store.Change(r.Context(), c.me.TenantID, func(tx *Tx) error {
+			conn, err := tx.Get(r.Context(), name)
+			if err != nil {
+				return err
+			}
+			// The credential that registered it, never a person's session or
+			// another key; and only a relay's tool, by its stored URL.
+			if c.me.CredentialID == "" || conn.CreatedBy != c.me.CredentialID {
+				return errNotYours
+			}
+			if !h.onRelay(conn.URL) {
+				return errNotRelayTool
+			}
+			old = relayState{App: conn.App, DestructiveHint: conn.DestructiveHint, VendorPins: conn.VendorPins}
+			next = relayState{App: appSlug(*req.App), DestructiveHint: *req.DestructiveHint, VendorPins: *req.VendorPins}
+			fixedChanged := false
+			if req.FixedArgs != nil {
+				have := canonicalFixed(conn.FixedArgs)
+				if have != nil {
+					// Add-only: the same again changes nothing; anything else
+					// (changed, widened, taken away) is refused. They were
+					// checked when they were kept.
+					if string(canonicalFixed(req.FixedArgs)) != string(have) {
+						return errFixedKept
+					}
+					old.FixedArgs, next.FixedArgs = have, have
+				} else {
+					// Only what the tool's schema lists as a top-level string, at
+					// the one value it lists if it lists one, never where KIFF
+					// reads or sets a governed value. The schema is the probe's,
+					// for the tool as it was probed: the same URL, upstream tool
+					// and credential, still with no fixed arguments.
+					schema := conn.InputSchema
+					if fixedGiven(req.FixedArgs) {
+						sealed, err := tx.sealedCredential(r.Context(), name)
+						if err != nil {
+							return err
+						}
+						if seen == nil || conn.URL != seen.url || conn.UpstreamTool != seen.tool || !bytes.Equal(sealed, seen.sealed) {
+							return errMovedWhile
+						}
+						schema = seen.schema
+					}
+					want, msg := contract.CheckRelayFixed(req.FixedArgs, schema,
+						conn.IdempotencyArg, conn.AmountArg, conn.ResourceArg, conn.AmountPath, conn.ResourcePath)
+					if msg != "" {
+						why = msg
+						return errFixedBad
+					}
+					if want != nil {
+						fixedChanged = true
+						sum := sha256.Sum256(schema)
+						next.SchemaChecked = hex.EncodeToString(sum[:])
+					}
+					old.FixedArgs, next.FixedArgs = nil, want
+				}
+			}
+			vendor = conn.VendorTool
+			if vendor == "" {
+				vendor = conn.UpstreamTool
+			}
+			switch {
+			case next.App != old.App && (old.App != "" || !gateway.TableNames(next.App, vendor)):
+				why = fmt.Sprintf("app %q to %q", old.App, next.App)
+				return errLowers
+			case old.DestructiveHint && !next.DestructiveHint:
+				why = "destructive_hint true to false"
+				return errLowers
+			}
+			if old.App == next.App && old.DestructiveHint == next.DestructiveHint && samePins(old.VendorPins, next.VendorPins) && !fixedChanged {
+				return nil
+			}
+			after := conn
+			after.App, after.DestructiveHint, after.VendorPins = next.App, next.DestructiveHint, next.VendorPins
+			if fixedChanged {
+				after.FixedArgs = next.FixedArgs
+			}
+			old.Class = classOf(conn, c.me.TenantID).Class
+			next.Class = classOf(after, c.me.TenantID).Class
+			changed = true
+			return tx.SetRelay(r.Context(), name, next, old, c.me.CredentialID)
+		}, h.applier(r.Context(), c))
+	}
 	switch {
 	case errors.Is(err, ErrNotFound):
 		writeErr(w, http.StatusNotFound, "no tool named "+name+" is connected")
@@ -103,6 +182,15 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 		}
 		writeErr(w, http.StatusConflict, "this change would lower the tool's class ("+why+"), so nothing changed")
 		return
+	case errors.Is(err, errFixedBad):
+		writeErr(w, http.StatusBadRequest, why)
+		return
+	case errors.Is(err, errMovedWhile):
+		writeErr(w, http.StatusConflict, "the tool changed while KIFF checked its fixed arguments, so nothing changed; send them again")
+		return
+	case errors.Is(err, errFixedKept):
+		writeErr(w, http.StatusConflict, "this tool's fixed arguments are kept as they are: they may be given to a tool with none, never changed or taken away")
+		return
 	}
 	var ce contractError
 	if errors.As(err, &ce) {
@@ -119,13 +207,9 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 				slog.String("tenant", c.me.TenantID), slog.String("tool", name), slog.String("path", p))
 		}
 	}
-	if h.ClassLog && h.Logger != nil {
-		before := gateway.Tool{Name: name, VendorTool: vendor, App: old.App, DestructiveHint: old.DestructiveHint}.Class()
-		after := gateway.Tool{Name: name, VendorTool: vendor, App: next.App, DestructiveHint: next.DestructiveHint}.Class()
-		if before != after {
-			h.Logger.InfoContext(r.Context(), "connections: a relay's change moved a tool's class",
-				slog.String("tenant", c.me.TenantID), slog.String("tool", name), slog.String("from", string(before)), slog.String("to", string(after)))
-		}
+	if changed && h.ClassLog && h.Logger != nil && old.Class != next.Class {
+		h.Logger.InfoContext(r.Context(), "connections: a relay's change moved a tool's class",
+			slog.String("tenant", c.me.TenantID), slog.String("tool", name), slog.String("from", old.Class), slog.String("to", next.Class))
 	}
 	// The tool's class follows what the relay said of it (its app's reviewed
 	// table, its hint, its pins): SetRelay cleared its record with the
@@ -140,6 +224,74 @@ func (h *Handler) patchRelay(w http.ResponseWriter, r *http.Request, c caller) {
 	}
 	h.log(r, "relay fields updated", c, name)
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// relaySight is a relay's tool as KIFF saw it before it gave it fixed
+// arguments: where it was and with which sealed credential, and the input
+// schema KIFF's own probe of it listed then.
+type relaySight struct {
+	url, tool string
+	sealed    []byte
+	schema    json.RawMessage
+}
+
+// fixedGiven reports whether raw is fixed arguments to give: a JSON object
+// with at least one argument.
+func fixedGiven(raw json.RawMessage) bool {
+	var m map[string]json.RawMessage
+	return json.Unmarshal(raw, &m) == nil && len(m) > 0
+}
+
+// seeRelayTool probes the relay for the tool the caller would give fixed
+// arguments, before the change takes the account's lock: the tool's stored
+// URL, credential and upstream name, the same tools/list read registration
+// makes. Only the key that registered it, and only a relay's tool, ever
+// sends KIFF's probe. A tool that already has fixed arguments isn't probed:
+// they're compared with what's kept. A probe that fails, or a listing
+// without the tool, refuses the change; there is no fallback.
+func (h *Handler) seeRelayTool(ctx context.Context, c caller, name string) (*relaySight, string, error) {
+	conn, err := h.Store.Get(ctx, c.me.TenantID, name)
+	if err != nil {
+		return nil, "", err
+	}
+	if c.me.CredentialID == "" || conn.CreatedBy != c.me.CredentialID {
+		return nil, "", errNotYours
+	}
+	if !h.onRelay(conn.URL) {
+		return nil, "", errNotRelayTool
+	}
+	if canonicalFixed(conn.FixedArgs) != nil {
+		return nil, "", nil
+	}
+	cred, sealed, err := h.Store.openCredential(ctx, c.me.TenantID, name)
+	if err != nil {
+		return nil, "", err
+	}
+	probeCtx, cancel := context.WithTimeout(ctx, probeLimit)
+	defer cancel()
+	remote, msg := h.probe(probeCtx, conn.URL, cred, conn.UpstreamTool)
+	if remote == nil {
+		return nil, "KIFF checks fixed_arguments against the tool as its server lists it, and couldn't: " + msg, errFixedBad
+	}
+	return &relaySight{url: conn.URL, tool: conn.UpstreamTool, sealed: sealed, schema: remote.InputSchema}, "", nil
+}
+
+// canonicalFixed is a tool's stored fixed arguments with their keys
+// sorted, nil when there are none, so what a relay sends compares with them.
+func canonicalFixed(raw json.RawMessage) json.RawMessage {
+	if len(raw) == 0 || string(raw) == "null" {
+		return nil
+	}
+	var m map[string]any
+	if json.Unmarshal(raw, &m) != nil {
+		// Kept but unreadable: never nil, so it counts as fixed.
+		return raw
+	}
+	if len(m) == 0 {
+		return nil
+	}
+	b, _ := json.Marshal(m)
+	return b
 }
 
 func samePins(a, b []gateway.VendorPin) bool {
@@ -174,9 +326,11 @@ func (t *Tx) SetRelay(ctx context.Context, name string, next, old relayState, ke
 	// nothing for, so a re-record that fails, or a draft made before it,
 	// never opens what the old fields gave (a relay can make a tool
 	// conditioned, which gets no opening).
-	tag, err := t.tx.Exec(ctx, `UPDATE gateway.tools SET app = $3, destructive_hint = $4, vendor_pins = $5, updated_at = now(),
+	// Fixed arguments are written only when the relay sent them; COALESCE
+	// keeps the tool's own otherwise (the handler never sends a removal).
+	tag, err := t.tx.Exec(ctx, `UPDATE gateway.tools SET app = $3, destructive_hint = $4, vendor_pins = $5, fixed_args = COALESCE($6, fixed_args), updated_at = now(),
 			class = '', class_opens = NULL, class_conditioned = false, class_unknown = false
-		WHERE tenant_id = $1 AND name = $2`, t.tenantID, name, next.App, next.DestructiveHint, pinsJSON(next.VendorPins))
+		WHERE tenant_id = $1 AND name = $2`, t.tenantID, name, next.App, next.DestructiveHint, pinsJSON(next.VendorPins), nullJSON(next.FixedArgs))
 	if err != nil {
 		return err
 	}

@@ -3,6 +3,7 @@ package contract
 import (
 	"encoding/json"
 	"net/http"
+	"reflect"
 	"slices"
 	"strconv"
 	"strings"
@@ -153,6 +154,60 @@ func CheckRelayUpdate(u RelayUpdate) (int, string) {
 	return 0, ""
 }
 
+// CheckRelayFixed reads a relay's fixed_arguments (RelayUpdate.FixedArgs)
+// against the tool's input schema: a JSON object of at most MaxFixedArgs
+// arguments, each a top-level property the schema lists as a string, given
+// a string, and none of reserved (where KIFF reads or sets a governed
+// value: the idempotency, amount and resource arguments) or OperationArg.
+// It returns the arguments in a canonical form (keys sorted), nil for null
+// or {}, and "" or why they're refused. Whether they may be kept (the tool
+// has none yet) is the handler's.
+func CheckRelayFixed(raw, schema json.RawMessage, reserved ...string) (json.RawMessage, string) {
+	trimmed := strings.TrimSpace(string(raw))
+	if trimmed == "" || trimmed == "null" {
+		return nil, ""
+	}
+	if len(trimmed) > MaxFixedArgsBytes {
+		return nil, "fixed_arguments is too long"
+	}
+	var fixed map[string]json.RawMessage
+	if json.Unmarshal([]byte(trimmed), &fixed) != nil {
+		return nil, "fixed_arguments must be a JSON object of argument names and string values"
+	}
+	if len(fixed) == 0 {
+		return nil, ""
+	}
+	if len(fixed) > MaxFixedArgs {
+		return nil, "fixed_arguments can fix at most " + strconv.Itoa(MaxFixedArgs) + " arguments"
+	}
+	kept := map[string]bool{OperationArg: true}
+	for _, n := range reserved {
+		if n = firstSegment(n); n != "" {
+			kept[n] = true
+		}
+	}
+	props := SchemaProps(schema)
+	out := make(map[string]string, len(fixed))
+	for k, v := range fixed {
+		if !slices.Contains(props[k], "string") {
+			return nil, "fixed_arguments: " + k + " is not a top-level string argument of the tool"
+		}
+		if kept[k] {
+			return nil, "fixed_arguments: " + k + " is where KIFF reads or sets a governed value; it cannot be fixed"
+		}
+		var s *string // null decodes to no string, without an error
+		if json.Unmarshal(v, &s) != nil || s == nil {
+			return nil, "fixed_arguments: " + k + " must be given a string"
+		}
+		if msg := fixedValueRefusal(schema, k, v); msg != "" {
+			return nil, msg
+		}
+		out[k] = *s
+	}
+	b, _ := json.Marshal(out)
+	return b, ""
+}
+
 // Tool is a remote tool as the probe lists it.
 type Tool struct {
 	Name         string          `json:"name"`
@@ -216,6 +271,42 @@ func SchemaProps(schema json.RawMessage) map[string][]string {
 		}
 	}
 	return out
+}
+
+// fixedValueRefusal says why value can't be fixed for the schema's
+// top-level property name, "" when it can. Where the schema says the one
+// value the argument takes (a const, or an enum of one value), a fixed
+// argument must be that value; an argument that lists several values, or
+// another, can't be fixed: KIFF classes the call by what it fixes, so what
+// it fixes must be what the tool's own schema says the argument is.
+func fixedValueRefusal(schema json.RawMessage, name string, value json.RawMessage) string {
+	var s struct {
+		Properties map[string]struct {
+			Const json.RawMessage   `json:"const"`
+			Enum  []json.RawMessage `json:"enum"`
+		} `json:"properties"`
+	}
+	_ = json.Unmarshal(schema, &s)
+	p, ok := s.Properties[name]
+	if !ok {
+		return ""
+	}
+	if len(p.Const) > 0 && !sameJSON(p.Const, value) {
+		return "fixed_arguments: " + name + " is listed with one value, " + string(p.Const) + "; it can be fixed only to that value"
+	}
+	if p.Enum != nil && (len(p.Enum) != 1 || !sameJSON(p.Enum[0], value)) {
+		return "fixed_arguments: " + name + " is listed with its own values; only an argument whose one listed value is the one given can be fixed"
+	}
+	return ""
+}
+
+// sameJSON reports whether a and b are the same JSON value.
+func sameJSON(a, b json.RawMessage) bool {
+	var x, y any
+	if json.Unmarshal(a, &x) != nil || json.Unmarshal(b, &y) != nil {
+		return false
+	}
+	return reflect.DeepEqual(x, y)
 }
 
 // schemaPropNames lists every property of the tool's schema, typed or not.
@@ -362,10 +453,10 @@ func CheckGoverned(schema json.RawMessage, r *Registration) string {
 	} else if r.ResourceArg != "" && (r.ResourceArg == r.AmountArg || r.ResourceArg == r.IdempotencyArg || r.ResourceArg == OperationArg) {
 		return "resource_argument must differ from amount_argument, idempotency_argument and " + OperationArg
 	}
-	return checkFixed(r, names, topAmount, topResource)
+	return checkFixed(r, schema, names, topAmount, topResource)
 }
 
-func checkFixed(r *Registration, names map[string]bool, topAmount, topResource string) string {
+func checkFixed(r *Registration, schema json.RawMessage, names map[string]bool, topAmount, topResource string) string {
 	raw := strings.TrimSpace(string(r.FixedArgs))
 	if raw == "" || raw == "null" {
 		r.FixedArgs = nil
@@ -397,6 +488,9 @@ func checkFixed(r *Registration, names map[string]bool, topAmount, topResource s
 		}
 		if reserved[k] {
 			return "fixed_arguments: " + k + " is where KIFF reads or sets a governed value; it cannot be fixed"
+		}
+		if msg := fixedValueRefusal(schema, k, fixed[k]); msg != "" {
+			return msg
 		}
 	}
 	r.FixedArgs = json.RawMessage(raw)

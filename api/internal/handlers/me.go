@@ -139,6 +139,7 @@ func (h *MeHandler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("PUT /v1/me/account-kind", h.setAccountKind)
 	mux.HandleFunc("PUT /v1/me/time-zone", h.setTimeZone)
 	mux.HandleFunc("PUT /v1/me/account-name", h.setAccountName)
+	mux.HandleFunc("PUT /v1/me/shown-name", h.setShownName)
 	mux.HandleFunc("PUT /v1/me/chat-approvals", h.setChatApprovals)
 }
 
@@ -215,14 +216,18 @@ func (h *MeHandler) setAccountKind(w http.ResponseWriter, r *http.Request) {
 // minimal; clients (the dashboard, future SDKs) should treat
 // unknown fields as forward-compatible additions.
 type MeResponse struct {
-	TimeZone    string   `json:"time_zone"`
-	Subject     string   `json:"subject"`
-	Email       string   `json:"email,omitempty"`
-	TenantID    string   `json:"tenant_id"`
-	TenantSlug  string   `json:"tenant_slug"`
-	DisplayName string   `json:"tenant_display_name,omitempty"`
-	APIKey      bool     `json:"api_key"`
-	Roles       []string `json:"roles,omitempty"`
+	TimeZone    string `json:"time_zone"`
+	Subject     string `json:"subject"`
+	Email       string `json:"email,omitempty"`
+	TenantID    string `json:"tenant_id"`
+	TenantSlug  string `json:"tenant_slug"`
+	DisplayName string `json:"tenant_display_name,omitempty"`
+	// ShownName is the name the account's tafs write on behalf of, set by
+	// its owner or an admin (PUT /v1/me/shown-name); absent when none is
+	// set. Never filled from the display name, which can hold an email.
+	ShownName string   `json:"shown_name,omitempty"`
+	APIKey    bool     `json:"api_key"`
+	Roles     []string `json:"roles,omitempty"`
 	// AgentID is the agent the authenticating key is bound to, so a
 	// caller holding only that key (the KIFF gateway, the cards-for-any-agent design) can name
 	// the agent in the proposals it sends. Empty for unbound keys and
@@ -387,6 +392,7 @@ func (h *MeHandler) get(w http.ResponseWriter, r *http.Request) {
 		TenantID:    t.ID,
 		TenantSlug:  t.Slug,
 		DisplayName: h.accountName(r.Context(), t, id.Subject, email),
+		ShownName:   tenant.ShownNameFor(t),
 		APIKey:      id.APIKey,
 		// Roles are surfaced so the dashboard's onboarding mint
 		// can request a key that matches the caller's authority.

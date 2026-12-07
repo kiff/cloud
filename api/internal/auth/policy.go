@@ -907,6 +907,7 @@ var DefaultRules = map[string]membership.Capability{
 	"POST /v1/me/pack-requests/{id}/decline":       membership.CapBilling,
 	"PUT /v1/me/time-zone":                         membership.CapAccountSettings,
 	"PUT /v1/me/account-name":                      membership.CapAccountSettings,
+	"PUT /v1/me/shown-name":                        membership.CapAccountSettings,
 	"PUT /v1/me/chat-approvals":                    membership.CapAccountSettings,
 	"PUT /v1/me/notification-prefs":                membership.CapAccountSettings,
 	"POST /v1/me/alert-targets":                    membership.CapAccountSettings,
@@ -959,6 +960,10 @@ var DefaultRules = map[string]membership.Capability{
 	"POST /v1/voice/holds/{id}/check":   membership.CapRead,
 	"POST /v1/voice/holds/{id}/settle":  membership.CapRead,
 	"POST /v1/account-deletions/status": membership.CapRead,
+	// This public route authenticates only the token in a dashboard
+	// deletion's emailed restore link; no session reaches it, and it makes
+	// none.
+	"POST /v1/account-deletions/restore": membership.CapRead,
 
 	// People and policy.
 	"POST /v1/tenant/invites":                      membership.CapMembersManage,
