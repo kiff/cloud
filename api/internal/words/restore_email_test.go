@@ -155,3 +155,35 @@ func TestTheFirstOfAMonthAndWhatComesBeforeADate(t *testing.T) {
 		t.Errorf("fr's second of the month: %q", got)
 	}
 }
+
+// Which languages write a date's year first is CLDR's, not a hand list: every
+// language KIFF writes dates in has its row in cldr_year_first.go (generated
+// by scripts/cldr_year_first.mjs from ICU), and writes the year first exactly
+// where that row says so. A language added later without its row, or without
+// its pattern where CLDR puts the year first, fails. Plant: ne's pattern
+// removed fails.
+func TestYearFirstIsCLDRs(t *testing.T) {
+	at := time.Date(2027, 1, 2, 10, 0, 0, 0, time.UTC)
+	langs := map[string]bool{}
+	for l := range catalogs {
+		langs[string(l)] = true
+	}
+	for l := range accountEmailMore {
+		langs[l] = true
+	}
+	for l := range langs {
+		first, ok := cldrYearFirst[l]
+		if !ok {
+			t.Errorf("%s: no row in cldr_year_first.go; run scripts/cldr_year_first.mjs with it", l)
+			continue
+		}
+		w := Of(Lang(l))
+		if l != string(EN) && w == catalogs[EN] {
+			continue // no words of its own yet (dz): its emails are English
+		}
+		got := w.DateTime(at)
+		if (w.YearFirst.withYear != "") != first || strings.HasPrefix(got, "2027") != first {
+			t.Errorf("%s: %q; CLDR writes the year first: %v", l, got, first)
+		}
+	}
+}
