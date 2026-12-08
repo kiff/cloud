@@ -152,6 +152,11 @@ func (h Handler) fetch(ctx context.Context, account string, req request) (out []
 	if h.Pace == nil {
 		return h.Fetcher.Fetch(ctx, req.ImageURL, hosts)
 	}
+	// An address the rules refuse spends none of the shop's or the
+	// account's pace.
+	if err := h.Fetcher.Check(req.ImageURL, hosts); err != nil {
+		return nil, err
+	}
 	done, outcome := h.Pace.Admit(account, req.Shop)
 	if outcome != "" {
 		return nil, refused(outcome)

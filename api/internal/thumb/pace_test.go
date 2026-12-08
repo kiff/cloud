@@ -239,3 +239,33 @@ func TestHandlerFreesTheShopOnPanic(t *testing.T) {
 		t.Fatalf("the shop's place is still held: %s", out)
 	}
 }
+
+// A shop that doesn't answer within the fetcher's own time is busy
+// (the fetcher's own timeout, not the caller's).
+func TestSlowShopIsBusy(t *testing.T) {
+	srv := serve(t, func(w http.ResponseWriter, r *http.Request) {
+		select {
+		case <-r.Context().Done():
+		case <-time.After(2 * time.Second):
+		}
+	})
+	f := New(WithAllowPrivate(), WithTimeout(100*time.Millisecond))
+	pointAt(f, srv)
+	_, err := f.Fetch(context.Background(), "http://shop.test/a.png", []string{"shop.test"})
+	if r, ok := err.(*Refused); !ok || r.Reason != ReasonShopBusy {
+		t.Fatalf("a shop that doesn't answer in time: %v", err)
+	}
+}
+
+// An address the rules refuse spends no pace.
+func TestRefusedAddressSpendsNoPace(t *testing.T) {
+	h := handlerFor(t, nil, io.Discard)
+	c := &fakeClock{t: time.Unix(1_800_000_000, 0)}
+	h.Pace = testPace(c)
+	for i := 0; i < 3*DefaultShopBurst; i++ {
+		if _, err := h.fetch(context.Background(), "t_a", request{Shop: "shop", ImageURL: "http://other.test/a.png"}); err == nil {
+			t.Fatal("fetched off the shop")
+		}
+	}
+	admitted(t, h.Pace, "t_a", "shop")(nil)
+}

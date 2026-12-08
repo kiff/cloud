@@ -96,6 +96,7 @@ type Fetcher struct {
 	// allowPrivate is the local-development and test escape hatch: plain
 	// http and private addresses. Always false in production.
 	allowPrivate bool
+	timeout      time.Duration
 	// dial is the guarded dialer; a test wraps it to point a shop's name at
 	// its own server, still through the guard.
 	dial func(ctx context.Context, network, addr string) (net.Conn, error)
@@ -113,21 +114,24 @@ func WithLimits(side int, maxBytes int64, maxPixels int) Option {
 	return func(f *Fetcher) { f.side, f.maxBytes, f.maxPixels = side, maxBytes, maxPixels }
 }
 
+// WithTimeout sets how long a shop has to answer (tests).
+func WithTimeout(d time.Duration) Option { return func(f *Fetcher) { f.timeout = d } }
+
 // New builds a Fetcher with its own guarded client.
 func New(opts ...Option) *Fetcher {
-	f := &Fetcher{side: DefaultSide, maxBytes: DefaultMaxBytes, maxPixels: DefaultMaxPixels}
+	f := &Fetcher{side: DefaultSide, maxBytes: DefaultMaxBytes, maxPixels: DefaultMaxPixels, timeout: DefaultTimeout}
 	for _, o := range opts {
 		o(f)
 	}
-	dialer := &net.Dialer{Timeout: DefaultTimeout, Control: f.dialControl}
+	dialer := &net.Dialer{Timeout: f.timeout, Control: f.dialControl}
 	f.dial = dialer.DialContext
 	f.client = &http.Client{
-		Timeout: DefaultTimeout,
+		Timeout: f.timeout,
 		Transport: &http.Transport{
 			Proxy:                  nil, // a proxy would dial for us, past the address check
 			DialContext:            func(ctx context.Context, network, addr string) (net.Conn, error) { return f.dial(ctx, network, addr) },
-			TLSHandshakeTimeout:    DefaultTimeout,
-			ResponseHeaderTimeout:  DefaultTimeout,
+			TLSHandshakeTimeout:    f.timeout,
+			ResponseHeaderTimeout:  f.timeout,
 			MaxResponseHeaderBytes: 64 << 10,
 			DisableKeepAlives:      true,
 			ForceAttemptHTTP2:      true,
@@ -290,6 +294,17 @@ func Host(raw string) string {
 		return ""
 	}
 	return u.Hostname()
+}
+
+// Check is Fetch's address check alone: a URL it refuses would be refused
+// by Fetch without any request.
+func (f *Fetcher) Check(imageURL string, shopHosts []string) error {
+	hosts, err := ShopHosts(shopHosts)
+	if err != nil {
+		return err
+	}
+	_, err = f.checkURL(imageURL, hosts)
+	return err
 }
 
 // Fetch gets the picture at imageURL from one of the shop's hosts and
