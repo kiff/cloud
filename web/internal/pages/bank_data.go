@@ -49,7 +49,7 @@ var bankDataText = map[string]bankDataItem{
 	"lo":    {"ທະນາຄານຂອງທ່ານ:", "ການເຊື່ອມຕໍ່ທະນາຄານ ຍັງບໍ່ທັນເປີດໃຫ້ລູກຄ້າ. ກ່ອນເປີດ, ຂໍ້ນີ້ຈະບອກຢ່າງຊັດເຈນວ່າ taf ສາມາດອ່ານຫຍັງໄດ້ຢູ່ທີ່ນັ້ນ, ແລະຈົນກວ່າຈະຮອດເວລານັ້ນ ຈະບໍ່ມີການອ່ານຫຍັງຈາກທະນາຄານຂອງລູກຄ້າຄົນໃດເລີຍ."},
 	"lt":    {"Jūsų bankas:", "banko prijungimas klientams dar neatvertas. Prieš jį atveriant, šis punktas tiksliai nurodys, ką taf ten gali skaityti, o iki tol iš jokio kliento banko nieko neskaitoma."},
 	"lv":    {"Jūsu banka:", "bankas pievienošana klientiem vēl nav atvērta. Pirms tā tiks atvērta, šis punkts precīzi pateiks, ko taf tur var lasīt, un līdz tam no neviena klienta bankas nekas netiek lasīts."},
-	"mk":    {"Вашата банка:", "поврзувањето банка сè уште не е отворено за клиентите. Пред да се отвори, оваа точка точно ќе каже што може taf да чита таму, а дотогаш ништо не се чита од банката на ниеден клиент."},
+	"mk":    {"Вашата банка:", "поврзувањето банка сѐ уште не е отворено за клиентите. Пред да се отвори, оваа точка точно ќе каже што може taf да чита таму, а дотогаш ништо не се чита од банката на ниеден клиент."},
 	"mn":    {"Таны банк:", "банк холбох нь харилцагчдад хараахан нээгдээгүй байна. Нээгдэхээс өмнө taf тэндээс юу уншиж болохыг энэ зүйлд яг тодорхой хэлнэ, тэр болтол ямар ч харилцагчийн банкнаас юу ч уншихгүй."},
 	"ne":    {"तपाईंको बैंक:", "बैंक जोड्ने सुविधा अझै ग्राहकहरूका लागि खुला छैन। खुल्नुअघि यो बुँदाले taf ले त्यहाँ के पढ्न सक्छ भनेर ठ्याक्कै बताउनेछ, र त्यतिन्जेल कुनै पनि ग्राहकको बैंकबाट केही पनि पढिँदैन।"},
 	"ro":    {"Banca ta:", "conectarea unei bănci nu este încă deschisă clienților. Înainte să se deschidă, acest punct va spune exact ce poate citi acolo un taf, iar până atunci nu se citește nimic din banca niciunui client."},
