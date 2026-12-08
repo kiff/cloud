@@ -85,6 +85,8 @@ func TestTheUniversalClasses(t *testing.T) {
 		{"browse_view", false, ClassWrite, ""},
 		{"browse_look", true, ClassWrite, ""},
 		{"browse_look", false, ClassWrite, ""},
+		{"browse_product", true, ClassWrite, ""},
+		{"browse_product", false, ClassWrite, ""},
 		{"browse_hand", true, ClassWrite, ""},
 		{"browse_hand", false, ClassWrite, ""},
 		{"browse_hand_result", true, ClassRead, ""},
