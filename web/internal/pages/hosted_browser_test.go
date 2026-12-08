@@ -20,7 +20,7 @@ func TestHostedBrowserIsOffForCustomersAsShipped(t *testing.T) {
 }
 
 func TestHostedBrowserFlagRefusesAnythingElse(t *testing.T) {
-	for _, bad := range []string{`{}`, `{"customers": "yes"}`, `{"customers": false}`, `{"customers": false, "pictures": false, "downloads": false}`, `{"customers": false, "pictures": false, "downloads": false, "health": false}`, `true`, ``} {
+	for _, bad := range []string{`{}`, `{"customers": "yes"}`, `{"customers": false}`, `{"customers": false, "pictures": false, "downloads": false}`, `{"customers": false, "pictures": false, "downloads": false, "health": false}`, `{"customers": false, "pictures": false, "downloads": false, "health": false, "pay": false}`, `{"customers": false, "pictures": false, "shots": "no", "downloads": false, "health": false, "pay": false}`, `true`, ``} {
 		func() {
 			defer func() {
 				if recover() == nil {
@@ -123,7 +123,7 @@ func TestEveryNoScreenshotSentenceIsInItsParagraph(t *testing.T) {
 // As shipped every feature switch is off, and the paragraph is today's, word
 // for word.
 func TestBrowserSwitchesAreOffAsShippedAndChangeNothing(t *testing.T) {
-	if hostedBrowserSwitches.Pictures || hostedBrowserSwitches.Downloads || hostedBrowserSwitches.Health || hostedBrowserSwitches.Pay {
+	if hostedBrowserSwitches.Pictures || hostedBrowserSwitches.Shots || hostedBrowserSwitches.Downloads || hostedBrowserSwitches.Health || hostedBrowserSwitches.Pay {
 		t.Errorf("hosted_browser.json switches a feature on: %+v; each waits for its words in every language and the owner's yes", hostedBrowserSwitches)
 	}
 	for lang, w := range hostedBrowserText {
@@ -141,6 +141,9 @@ func TestEveryBrowserSwitchOnHasItsWords(t *testing.T) {
 		need := map[string]string{}
 		if hostedBrowserSwitches.Pictures {
 			need["pictures"], need["kept"] = on.Pictures, on.Kept
+		}
+		if hostedBrowserSwitches.Shots {
+			need["shots"] = on.Shots
 		}
 		if hostedBrowserSwitches.Downloads {
 			need["downloads"], need["kept"] = on.Downloads, on.Kept
@@ -164,7 +167,7 @@ func TestEveryBrowserSwitchOnHasItsWords(t *testing.T) {
 func TestBrowserSwitchesSwapOnlyTheirSentence(t *testing.T) {
 	saved := hostedBrowserOn["en"]
 	defer func() { hostedBrowserOn["en"] = saved }()
-	hostedBrowserOn["en"] = hostedBrowserOnItem{Pictures: "P.", Downloads: "D.", Kept: "K.", Health: "H."}
+	hostedBrowserOn["en"] = hostedBrowserOnItem{Pictures: "P.", Shots: "S.", Downloads: "D.", Kept: "K.", Health: "H."}
 	base := hostedBrowserText["en"].Text
 	ns := hostedBrowserNoScreenshot["en"]
 	for _, c := range []struct {
@@ -175,6 +178,9 @@ func TestBrowserSwitchesSwapOnlyTheirSentence(t *testing.T) {
 		{browserSwitches{Downloads: true}, ns + " D. K."},
 		{browserSwitches{Health: true}, ns + " H."},
 		{browserSwitches{Pictures: true, Downloads: true, Health: true}, "P. D. K. H."},
+		{browserSwitches{Shots: true}, "S."},
+		{browserSwitches{Shots: true, Downloads: true}, "S. D. K."},
+		{browserSwitches{Pictures: true, Shots: true}, "P. S. K."},
 	} {
 		if got := withBrowserSwitches(base, "en", c.sw); got != strings.Replace(base, ns, c.want, 1) {
 			t.Errorf("%+v: got %q", c.sw, got)
@@ -224,6 +230,58 @@ func TestEveryHostedBrowserParagraphSaysWhatIsMasked(t *testing.T) {
 	for lang, w := range hostedBrowserText {
 		if strings.Count(w.Text, "IBAN") != 1 {
 			t.Errorf("%s: the hosted paragraph names IBAN %d times, want 1", lang, strings.Count(w.Text, "IBAN"))
+		}
+	}
+}
+
+// The covered step pictures (planque's PLANQUE_HOSTED_SCREENSHOTS, a switch of
+// its own beside evidence) have their sentence in every language, so shots can
+// turn true with no page saying it in English alone. Each names the 30 days,
+// stays apart from the evidence sentence, and leaves the no-screenshot
+// sentence out once it's on.
+func TestEveryLanguageHasTheStepPicturesSentence(t *testing.T) {
+	for lang, w := range hostedBrowserText {
+		on := hostedBrowserOn[lang]
+		if on.Shots == "" {
+			t.Errorf("%s: no step pictures sentence", lang)
+			continue
+		}
+		if !strings.Contains(on.Shots, "30") {
+			t.Errorf("%s: the step pictures sentence doesn't say 30 days", lang)
+		}
+		if on.Shots == on.Pictures {
+			t.Errorf("%s: the step pictures sentence is the evidence sentence", lang)
+		}
+		got := withBrowserSwitches(w.Text, lang, browserSwitches{Shots: true})
+		if strings.Contains(got, hostedBrowserNoScreenshot[lang]) || strings.Count(got, on.Shots) != 1 {
+			t.Errorf("%s: with shots on, the paragraph doesn't swap the no-screenshot sentence for the step pictures one", lang)
+		}
+	}
+}
+
+// The English step pictures sentence says what planque's hosted_shots.go does,
+// and nothing it doesn't: covered, none of a sensitive site, only on an
+// approved grant with pictures consent, never to the AI, 30 days.
+func TestStepPicturesEnglishSaysWhatIsTrue(t *testing.T) {
+	s := hostedBrowserOn["en"].Shots
+	for _, want := range []string{
+		"one picture of the page as that step left it",
+		"password fields and other sites' frames covered",
+		"none of a page that takes a payment or shows a code field or a secret",
+		"nor of a finance, adult or piracy site or a password manager",
+		"only for a connection you approved with its pictures sentence",
+		"only while your account's AI consent covers pictures",
+		"shown under that step in the taf's Activity",
+		"never sent to our AI provider",
+		"deleted after 30 days",
+	} {
+		if !strings.Contains(s, want) {
+			t.Errorf("the English step pictures sentence lacks %q", want)
+		}
+	}
+	for _, never := range []string{"Record", "address", "last four"} {
+		if strings.Contains(s, never) {
+			t.Errorf("the English step pictures sentence says %q, which is the evidence pictures', not these", never)
 		}
 	}
 }
