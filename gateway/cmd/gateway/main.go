@@ -253,6 +253,9 @@ func run(args []string) error {
 		// KIFF_SIGN_PINS: the comma-separated accounts whose permits carry
 		// their relay tools' vendor pins. Unset, none.
 		SignPins: tenantSet(os.Getenv("KIFF_SIGN_PINS")),
+		// KIFF_BROWSE_ACT_STEPS=on: planque's browse_act calls are classed by
+		// their steps (a call none of whose steps submits is a write). Off by default.
+		BrowseActSteps: os.Getenv("KIFF_BROWSE_ACT_STEPS") == "on",
 		// KIFF_PURCHASES=on: a relay's pay is described first, so KIFF opens
 		// its purchase's case from planque's signed checkout (pay_describe.go),
 		// for the accounts purchasesOn says.

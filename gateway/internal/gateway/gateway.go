@@ -98,6 +98,12 @@ type Tool struct {
 	// PinsSigned: the tenant is on SignPins, so the permit signs
 	// VendorPins (Gateway.tools sets it).
 	PinsSigned bool
+	// StepsClassed: a browse_act call is classed by its steps
+	// (browseActStepsClass). Set only with Gateway.BrowseActSteps on, and
+	// only for a planque relay grant's own tool, on one of the relays this
+	// KIFF runs beside, for this account (connectionGrant): a tool of that
+	// name on any other server keeps its rules' class.
+	StepsClassed bool
 	// Universal: the tenant is on the universal classes (every account
 	// is), so its class follows that rule (the catalog sets it).
 	Universal bool
@@ -341,6 +347,12 @@ type Gateway struct {
 	// SignPins are the tenants whose permits carry their relay tools'
 	// vendor pins (KIFF_SIGN_PINS). Off the list, a permit has none.
 	SignPins map[string]bool
+	// BrowseActSteps classes planque's browse_act calls by their steps
+	// (KIFF_BROWSE_ACT_STEPS=on): a call none of whose steps submits is a
+	// write. Off until the send fence runs on every act in both browsers and
+	// the page marks refused-word controls and personal fields as submitting
+	// (the browser risk table's row 4).
+	BrowseActSteps bool
 	// Purchases: a relay's pay is described first, so KIFF opens its
 	// purchase's case from planque's signed checkout (KIFF_PURCHASES=on).
 	Purchases bool

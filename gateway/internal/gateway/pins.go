@@ -47,11 +47,14 @@ func DecodeVendorPins(b []byte) ([]VendorPin, error) {
 // when the tenant is on SignPins: its permits carry its vendor pins.
 func (g *Gateway) tools(ctx context.Context, tenantID string) ([]Tool, error) {
 	tools, err := g.Catalog.Tools(ctx, tenantID)
-	if err != nil || !g.SignPins[tenantID] {
+	if err != nil {
 		return tools, err
 	}
 	for i := range tools {
-		tools[i].PinsSigned = len(tools[i].VendorPins) > 0
+		tools[i].StepsClassed = g.BrowseActSteps && connectionGrant(tools[i], g.Relays, tenantID) != ""
+		if g.SignPins[tenantID] {
+			tools[i].PinsSigned = len(tools[i].VendorPins) > 0
+		}
 	}
 	return tools, nil
 }
