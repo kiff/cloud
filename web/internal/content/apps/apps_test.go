@@ -30,11 +30,11 @@ func TestValidateRefusesBadEntries(t *testing.T) {
 	}
 }
 
-// The apps that connect by key in the live matrix, less Qonto: it connects, but it isn't offered to customers at
-// launch, so the site lists it as coming (held).
+// The apps that connect by key in the live matrix, less Qonto: it connects, but KIFF isn't pursuing it, so the
+// site doesn't list it.
 func TestTheLiveMatrixWorks(t *testing.T) {
-	if q, ok := ByID("qonto"); !ok || q.Works() || q.Status != StatusComing || !q.Held {
-		t.Errorf("qonto: want held and coming, got %+v (found %v)", q, ok)
+	if q, ok := ByID("qonto"); ok {
+		t.Errorf("qonto: listed as %+v, want it off the list", q)
 	}
 	for _, id := range []string{"stripe", "shippo", "intercom", "zendesk", "pipedrive", "github"} {
 		a, ok := ByID(id)
@@ -47,11 +47,11 @@ func TestTheLiveMatrixWorks(t *testing.T) {
 	}
 }
 
-// The list names the connect matrix's 20 apps plus LinkedIn, and the five with no
+// The list names the connect matrix's 20 apps less Qonto, plus LinkedIn, and the five with no
 // readable description and no sign-in proved, and Harvest, are not yet, with no method.
 func TestTheListMatchesTheMatrix(t *testing.T) {
-	if n := len(All()); n != 21 {
-		t.Errorf("%d apps, want the matrix's 20 and LinkedIn", n)
+	if n := len(All()); n != 20 {
+		t.Errorf("%d apps, want the matrix's 20 less Qonto, and LinkedIn", n)
 	}
 	for _, id := range []string{"gorgias", "freshdesk", "quickbooks", "zoho-books", "moneybird", "harvest"} {
 		a, ok := ByID(id)
