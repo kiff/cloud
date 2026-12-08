@@ -44,7 +44,7 @@ type App struct {
 	Connects string `json:"connects,omitempty"`
 	Status   string `json:"status"`
 	// Held: connecting it works, but it isn't offered to customers yet, so it
-	// stays coming even with planque's proof (Qonto at launch). Only a coming
+	// stays coming even with planque's proof. Only a coming
 	// app can be held.
 	Held bool `json:"held,omitempty"`
 }
