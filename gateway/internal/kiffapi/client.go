@@ -468,6 +468,9 @@ type CardGrant struct {
 	PerActionMax []PerActionMax `json:"per_action_max,omitempty"`
 	// Resources limits the grant to named resources.
 	Resources *CardResources `json:"resources,omitempty"`
+	// Closed are the classes KIFF refuses on this grant's tool until the
+	// owner opens them on the Card (K4): irreversible, delete or money.
+	Closed []string `json:"closed,omitempty"`
 }
 
 // CardResources is a grant's resource scope: the calls it covers name
