@@ -104,6 +104,10 @@ type Tool struct {
 	// KIFF runs beside, for this account (connectionGrant): a tool of that
 	// name on any other server keeps its rules' class.
 	StepsClassed bool
+	// GetSearch: with StepsClassed, a browse_act call's last step may be a
+	// same-site GET search (getSearchStep). Set only with
+	// Gateway.BrowseGetSearch on.
+	GetSearch bool
 	// Universal: the tenant is on the universal classes (every account
 	// is), so its class follows that rule (the catalog sets it).
 	Universal bool
@@ -353,6 +357,11 @@ type Gateway struct {
 	// the page marks refused-word controls and personal fields as submitting
 	// (the browser risk table's row 4).
 	BrowseActSteps bool
+	// BrowseGetSearch lets a browse_act call classed by its steps end in a
+	// same-site GET search (KIFF_BROWSE_GET_SEARCH=on, the risk table's row
+	// 5). Off until both browsers send a submitting step's form mark and
+	// check it against the request the page makes.
+	BrowseGetSearch bool
 	// Purchases: a relay's pay is described first, so KIFF opens its
 	// purchase's case from planque's signed checkout (KIFF_PURCHASES=on).
 	Purchases bool

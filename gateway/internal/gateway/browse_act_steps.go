@@ -1,5 +1,10 @@
 package gateway
 
+import (
+	"net/url"
+	"strings"
+)
+
 // browseActTool is planque's fill-and-click tool, by its exact vendor name.
 const browseActTool = "browse_act"
 
@@ -40,18 +45,94 @@ var browseActStepKeys = map[string][]string{
 // page marking refused-word controls and personal fields as submitting
 // (the browser risk table, row 4): until those are live, its switch
 // (KIFF_BROWSE_ACT_STEPS) stays off.
-func browseActStepsClass(callArgs map[string]any) Class {
+//
+// With getSearch (the risk table's row 5, its own switch), the call's last
+// step may also be a search: see getSearchStep.
+func browseActStepsClass(callArgs map[string]any, getSearch bool) Class {
 	steps, ok := callArgs["steps"].([]any)
 	if !ok || len(steps) == 0 || len(steps) > browseActMaxSteps {
 		return ClassIrreversible
 	}
-	for _, raw := range steps {
+	for i, raw := range steps {
 		step, ok := raw.(map[string]any)
-		if !ok || stepSubmits(step) {
+		if !ok {
+			return ClassIrreversible
+		}
+		if getSearch && i == len(steps)-1 && getSearchStep(step, callArgs["url"]) {
+			continue
+		}
+		if stepSubmits(step) {
 			return ClassIrreversible
 		}
 	}
 	return ClassWrite
+}
+
+// getSearchStep says whether step is a same-site GET search, the risk
+// table's row 5: a press of Enter or a click, marked submitting, that
+// carries the form the page submits, as the driver read it at submit and
+// checks against the request the page then makes (it sends nothing if the
+// method or host differs, and refuses the mark on a form with a personal,
+// password, card or code field). KIFF reads only the mark, so each part of
+// it fails closed:
+//   - the step has exactly its kind's keys plus form, and submits is true;
+//   - form is exactly {method, action}; method is "get" (a POST or a
+//     dialog submit stays irreversible);
+//   - action is an absolute https address with no query, fragment, user or
+//     port, and its host is exactly the host of the call's own url, itself
+//     https (a site's third-party search host asks: kept to the exact host,
+//     never its registrable domain).
+//
+// Only the last step may be one: the page the search opens is a new read,
+// and a step after it would act on a page nobody read.
+func getSearchStep(step map[string]any, callURL any) bool {
+	kind := ""
+	switch {
+	case step["press"] != nil && step["click"] == nil:
+		kind = "press"
+		if step["key"] != "Enter" {
+			return false
+		}
+	case step["click"] != nil && step["press"] == nil:
+		kind = "click"
+	default:
+		return false
+	}
+	for k := range step {
+		if k != "form" && !contains(browseActStepKeys[kind], k) {
+			return false
+		}
+	}
+	if step["submits"] != true {
+		return false
+	}
+	form, ok := step["form"].(map[string]any)
+	if !ok || len(form) != 2 || form["method"] != "get" {
+		return false
+	}
+	action, ok := form["action"].(string)
+	if !ok {
+		return false
+	}
+	page, ok := callURL.(string)
+	if !ok {
+		return false
+	}
+	a, err := url.Parse(action)
+	if err != nil || !plainHTTPS(a) || a.RawQuery != "" || a.ForceQuery || a.Fragment != "" || strings.Contains(action, "#") {
+		return false
+	}
+	p, err := url.Parse(page)
+	if err != nil || !plainHTTPS(p) {
+		return false
+	}
+	return strings.EqualFold(a.Hostname(), p.Hostname())
+}
+
+// plainHTTPS: an absolute https address on a named host, with no user and
+// no port.
+func plainHTTPS(u *url.URL) bool {
+	return u.Scheme == "https" && u.Host != "" && u.User == nil && u.Port() == "" && u.Opaque == ""
 }
 
 // stepSubmits says whether one step may submit, read as browseActStepsClass

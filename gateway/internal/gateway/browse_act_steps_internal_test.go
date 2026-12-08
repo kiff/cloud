@@ -48,11 +48,14 @@ func TestABrowseActCallIsAWriteOnlyWhenNoStepSubmits(t *testing.T) {
 		{"21 steps", `[` + repeatStep(21) + `]`, ClassIrreversible},
 		{"20 steps", `[` + repeatStep(20) + `]`, ClassWrite},
 	} {
-		if got := browseActStepsClass(stepsArgs(t, c.steps)); got != c.want {
-			t.Errorf("%s: %s, want %s", c.name, got, c.want)
+		// Row 5's switch changes none of these: none carries a form mark.
+		for _, getSearch := range []bool{false, true} {
+			if got := browseActStepsClass(stepsArgs(t, c.steps), getSearch); got != c.want {
+				t.Errorf("%s (get search %v): %s, want %s", c.name, getSearch, got, c.want)
+			}
 		}
 	}
-	if got := browseActStepsClass(map[string]any{"url": "https://shop.example/"}); got != ClassIrreversible {
+	if got := browseActStepsClass(map[string]any{"url": "https://shop.example/"}, true); got != ClassIrreversible {
 		t.Errorf("no steps argument: %s", got)
 	}
 }
@@ -90,6 +93,21 @@ func TestOnlyPlanquesBrowseActWithTheSwitchOnIsClassedByItsSteps(t *testing.T) {
 	if c, _, by := other.CallClassBy(fill); c != ClassIrreversible || by != ClassByUnknown {
 		t.Errorf("browse_act elsewhere, or the switch off: %s %q", c, by)
 	}
+	search := stepsArgs(t, `[{"fill":"r1","label":"Search","value":"x"},{"press":"r1","key":"Enter","label":"Search","submits":true,"form":{"method":"get","action":"https://shop.example/search"}}]`)
+	if c, _, by := planque.CallClassBy(search); c != ClassIrreversible || by != ClassByUnknown {
+		t.Errorf("a search, get search off: %s %q", c, by)
+	}
+	searching := planque
+	searching.GetSearch = true
+	if c, _, by := searching.CallClassBy(search); c != ClassWrite || by != "" {
+		t.Errorf("a search, get search on: %s %q", c, by)
+	}
+	if c, _, by := searching.CallClassBy(submit); c != ClassIrreversible || by != ClassByUnknown {
+		t.Errorf("a submit, get search on: %s %q", c, by)
+	}
+	if r := searching.ClassRecord(); r.Class != string(ClassIrreversible) || !r.Unknown {
+		t.Errorf("the recorded class, get search on: %+v", r)
+	}
 	named := planque
 	named.UpstreamTool = "browse_act_plus"
 	if c, _, _ := named.CallClassBy(fill); c != ClassIrreversible {
@@ -125,6 +143,18 @@ func TestStepsClassedOnlyForThisAccountsPlanqueGrantWithTheSwitchOn(t *testing.T
 		if err != nil || len(tools) != 1 || tools[0].StepsClassed != c.want {
 			t.Errorf("%s: %v %v", c.name, tools, err)
 		}
+		// Row 5's switch goes only where the steps switch does, and only when on.
+		for _, search := range []bool{false, true} {
+			g := &Gateway{Relays: []string{relay}, BrowseActSteps: c.on, BrowseGetSearch: search, Catalog: catalogOf{c.tool}}
+			tools, err := g.tools(t.Context(), "t_1")
+			if err != nil || len(tools) != 1 || tools[0].GetSearch != (c.want && search) {
+				t.Errorf("%s, get search %v: %v %v", c.name, search, tools, err)
+			}
+		}
+	}
+	g := &Gateway{Relays: []string{relay}, BrowseGetSearch: true, Catalog: catalogOf{onGrant}}
+	if tools, err := g.tools(t.Context(), "t_1"); err != nil || tools[0].GetSearch || tools[0].StepsClassed {
+		t.Errorf("get search on alone: %v %v", tools, err)
 	}
 }
 
@@ -132,4 +162,66 @@ type catalogOf []Tool
 
 func (c catalogOf) Tools(context.Context, string) ([]Tool, error) {
 	return append([]Tool(nil), c...), nil
+}
+
+// With row 5's switch, a call whose last step is a same-site GET search is a
+// write; every part of the form mark fails closed, and without the switch
+// the mark is an unknown key, so the call stays irreversible.
+func TestASameSiteGetSearchIsAWriteOnlyWithItsSwitchAndItsExactMark(t *testing.T) {
+	const fill = `{"fill":"r1","label":"Search","value":"usb-c cable"},`
+	enter := func(form string) string {
+		return `[` + fill + `{"press":"r1","key":"Enter","label":"Search","submits":true,"form":` + form + `}]`
+	}
+	get := `{"method":"get","action":"https://shop.example/search"}`
+	for _, c := range []struct {
+		name, steps string
+		want        Class
+	}{
+		{"Enter in the box, a GET to the same host", enter(get), ClassWrite},
+		{"the search button, a GET to the same host", `[` + fill + `{"click":"r5","label":"Search","submits":true,"form":` + get + `}]`, ClassWrite},
+		{"the host in capitals", enter(`{"method":"get","action":"https://SHOP.example/search"}`), ClassWrite},
+		{"a POST", enter(`{"method":"post","action":"https://shop.example/search"}`), ClassIrreversible},
+		{"a dialog", enter(`{"method":"dialog","action":"https://shop.example/search"}`), ClassIrreversible},
+		{"GET in capitals (the driver lower-cases it)", enter(`{"method":"GET","action":"https://shop.example/search"}`), ClassIrreversible},
+		{"another host", enter(`{"method":"get","action":"https://search.example/q"}`), ClassIrreversible},
+		{"a subdomain", enter(`{"method":"get","action":"https://search.shop.example/q"}`), ClassIrreversible},
+		{"a parent domain", enter(`{"method":"get","action":"https://example/q"}`), ClassIrreversible},
+		{"http", enter(`{"method":"get","action":"http://shop.example/search"}`), ClassIrreversible},
+		{"a port", enter(`{"method":"get","action":"https://shop.example:8443/search"}`), ClassIrreversible},
+		{"a user", enter(`{"method":"get","action":"https://u@shop.example/search"}`), ClassIrreversible},
+		{"a query", enter(`{"method":"get","action":"https://shop.example/search?q=x"}`), ClassIrreversible},
+		{"an empty query", enter(`{"method":"get","action":"https://shop.example/search?"}`), ClassIrreversible},
+		{"a fragment", enter(`{"method":"get","action":"https://shop.example/search#top"}`), ClassIrreversible},
+		{"a relative action", enter(`{"method":"get","action":"/search"}`), ClassIrreversible},
+		{"no action", enter(`{"method":"get"}`), ClassIrreversible},
+		{"an extra key in the form", enter(`{"method":"get","action":"https://shop.example/search","fields":"q"}`), ClassIrreversible},
+		{"a form that isn't an object", enter(`"get"`), ClassIrreversible},
+		{"no form", `[` + fill + `{"press":"r1","key":"Enter","label":"Search","submits":true}]`, ClassIrreversible},
+		{"submits left out", `[` + fill + `{"press":"r1","key":"Enter","label":"Search","form":` + get + `}]`, ClassIrreversible},
+		{"another key than Enter", `[` + fill + `{"press":"r1","key":"Space","label":"Search","submits":true,"form":` + get + `}]`, ClassIrreversible},
+		{"a fill that submits, with a form", `[{"fill":"r1","label":"Email","value":"x","submits":true,"form":` + get + `}]`, ClassIrreversible},
+		{"an unknown key beside the form", `[` + fill + `{"press":"r1","key":"Enter","label":"Search","submits":true,"to":"x","form":` + get + `}]`, ClassIrreversible},
+		{"the search, then another step", `[` + fill + `{"press":"r1","key":"Enter","label":"Search","submits":true,"form":` + get + `},{"scroll":"down"}]`, ClassIrreversible},
+		{"two searches", `[{"press":"r1","key":"Enter","label":"Search","submits":true,"form":` + get + `},{"press":"r1","key":"Enter","label":"Search","submits":true,"form":` + get + `}]`, ClassIrreversible},
+		{"a submitting click before the search", `[{"click":"r9","label":"Send","submits":true},{"press":"r1","key":"Enter","label":"Search","submits":true,"form":` + get + `}]`, ClassIrreversible},
+	} {
+		if got := browseActStepsClass(stepsArgs(t, c.steps), true); got != c.want {
+			t.Errorf("%s: %s, want %s", c.name, got, c.want)
+		}
+		if got := browseActStepsClass(stepsArgs(t, c.steps), false); got != ClassIrreversible {
+			t.Errorf("%s, switch off: %s, want irreversible", c.name, got)
+		}
+	}
+	for _, page := range []string{"http://shop.example/", "https://other.example/", "shop.example", ""} {
+		args := stepsArgs(t, enter(get))
+		args["url"] = page
+		if got := browseActStepsClass(args, true); got != ClassIrreversible {
+			t.Errorf("the call's url %q: %s, want irreversible", page, got)
+		}
+	}
+	args := stepsArgs(t, enter(get))
+	delete(args, "url")
+	if got := browseActStepsClass(args, true); got != ClassIrreversible {
+		t.Errorf("no url: %s", got)
+	}
 }

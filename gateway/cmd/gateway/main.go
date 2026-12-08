@@ -256,6 +256,9 @@ func run(args []string) error {
 		// KIFF_BROWSE_ACT_STEPS=on: planque's browse_act calls are classed by
 		// their steps (a call none of whose steps submits is a write). Off by default.
 		BrowseActSteps: os.Getenv("KIFF_BROWSE_ACT_STEPS") == "on",
+		// KIFF_BROWSE_GET_SEARCH=on: with the steps switch, a call may end in a
+		// same-site GET search (the risk table's row 5). Off by default.
+		BrowseGetSearch: os.Getenv("KIFF_BROWSE_GET_SEARCH") == "on",
 		// KIFF_PURCHASES=on: a relay's pay is described first, so KIFF opens
 		// its purchase's case from planque's signed checkout (pay_describe.go),
 		// for the accounts purchasesOn says.

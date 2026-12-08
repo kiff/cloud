@@ -843,9 +843,10 @@ func (t Tool) CallClass(callArgs map[string]any) (Class, map[string]string) {
 func (t Tool) CallClassBy(callArgs map[string]any) (Class, map[string]string, string) {
 	c, by := t.ClassBy()
 	// planque's browse_act, irreversible only as unknown: a call none of
-	// whose steps submits anything is a write (browseActStepsClass).
+	// whose steps submits anything, or whose last is a same-site GET search
+	// (GetSearch), is a write (browseActStepsClass).
 	if c == ClassIrreversible && by == ClassByUnknown && t.StepsClassed && t.classedName() == browseActTool &&
-		browseActStepsClass(callArgs) == ClassWrite {
+		browseActStepsClass(callArgs, t.GetSearch) == ClassWrite {
 		return ClassWrite, nil, ""
 	}
 	tt, ok := tableEntry(t.App, t.classedName())

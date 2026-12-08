@@ -56,6 +56,7 @@ func (g *Gateway) tools(ctx context.Context, tenantID string) ([]Tool, error) {
 	tools = slices.Clone(tools)
 	for i := range tools {
 		tools[i].StepsClassed = g.BrowseActSteps && connectionGrant(tools[i], g.Relays, tenantID) != ""
+		tools[i].GetSearch = tools[i].StepsClassed && g.BrowseGetSearch
 		if g.SignPins[tenantID] {
 			tools[i].PinsSigned = len(tools[i].VendorPins) > 0
 		}
