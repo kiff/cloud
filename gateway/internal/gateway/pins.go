@@ -3,6 +3,7 @@ package gateway
 import (
 	"context"
 	"encoding/json"
+	"slices"
 	"strings"
 
 	"github.com/kiff/cloud/contract"
@@ -44,12 +45,15 @@ func DecodeVendorPins(b []byte) ([]VendorPin, error) {
 }
 
 // tools is the tenant's tools from the catalog, each marked PinsSigned
-// when the tenant is on SignPins: its permits carry its vendor pins.
+// when the tenant is on SignPins (its permits carry its vendor pins) and
+// StepsClassed when its browse_act is classed by its steps. The marks go on
+// a copy: a catalog may hand every call the same slice.
 func (g *Gateway) tools(ctx context.Context, tenantID string) ([]Tool, error) {
 	tools, err := g.Catalog.Tools(ctx, tenantID)
 	if err != nil {
 		return tools, err
 	}
+	tools = slices.Clone(tools)
 	for i := range tools {
 		tools[i].StepsClassed = g.BrowseActSteps && connectionGrant(tools[i], g.Relays, tenantID) != ""
 		if g.SignPins[tenantID] {
