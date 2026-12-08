@@ -1136,7 +1136,10 @@ func (h *MandatesHandler) claimDraft(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, status, map[string]string{"error": msg})
 	}
 	// Setup holds one key: a claim for Setup once it has a live key mints none, whichever path its secret came by.
-	// The store's InsertOnlyKey holds the check and the insert as one step below, so two claims at once mint one key.
+	// Nor does a claim for a Setup draft made before Setup's last key, revoked or not: the device key alone makes
+	// Setup's drafts until its first key, so a draft older than a key may have had no approval, and a revoke must
+	// not let it mint a new key. The store's InsertOnlyKey holds both checks and the insert as one step below, so
+	// two claims at once mint one key.
 	setupClaimed := func() {
 		undo(http.StatusConflict, "Setup already has a key, and it acts under this draft's Cards: nothing to claim")
 	}
@@ -1180,10 +1183,13 @@ func (h *MandatesHandler) claimDraft(w http.ResponseWriter, r *http.Request) {
 			undo(http.StatusServiceUnavailable, "Setup's keys could not be read; try again")
 			return
 		}
-		insert = ks.InsertOnlyKey
+		insert = func(ctx context.Context, rec auth.APIKeyRecord) error { return ks.InsertOnlyKey(ctx, rec, d.CreatedAt) }
 	}
 	if err := insert(r.Context(), rec); errors.Is(err, auth.ErrAgentHasKey) {
 		setupClaimed()
+		return
+	} else if errors.Is(err, auth.ErrAgentKeySince) {
+		undo(http.StatusConflict, "Setup was given a key after this draft was made, so it mints none: make a new draft")
 		return
 	} else if err != nil {
 		undo(http.StatusInternalServerError, "mint key failed")

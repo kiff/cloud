@@ -29,6 +29,7 @@ func TestPostgresInsertOnlyKeyInsertsOneLiveKeyPerAgent(t *testing.T) {
 	if live, ever, err := store.AgentKeys(ctx, tenantID, auth.SetupAgentID); err != nil || live || ever {
 		t.Fatalf("before any key: live %v, ever %v, %v", live, ever, err)
 	}
+	before := time.Now().UTC().Add(-time.Second)
 
 	// Many rounds, each a fresh agent, so a check and an insert that were not one step would be caught between.
 	const rounds, n = 40, 16
@@ -46,7 +47,7 @@ func TestPostgresInsertOnlyKeyInsertsOneLiveKeyPerAgent(t *testing.T) {
 			go func() {
 				defer wg.Done()
 				<-start
-				errs[i] = store.InsertOnlyKey(ctx, rec(i, agent))
+				errs[i] = store.InsertOnlyKey(ctx, rec(i, agent), time.Time{})
 			}()
 		}
 		close(start)
@@ -71,7 +72,7 @@ func TestPostgresInsertOnlyKeyInsertsOneLiveKeyPerAgent(t *testing.T) {
 		t.Fatalf("after the insert: live %v, ever %v, %v", live, ever, err)
 	}
 	// Another agent is its own.
-	if err := store.InsertOnlyKey(ctx, rec(0, "nora")); err != nil {
+	if err := store.InsertOnlyKey(ctx, rec(0, "nora"), time.Time{}); err != nil {
 		t.Fatalf("another agent's key: %v", err)
 	}
 	// Revoked: no live key, but one was held, and another may be inserted.
@@ -81,7 +82,12 @@ func TestPostgresInsertOnlyKeyInsertsOneLiveKeyPerAgent(t *testing.T) {
 	if live, ever, err := store.AgentKeys(ctx, tenantID, auth.SetupAgentID); err != nil || live || !ever {
 		t.Fatalf("after the revoke: live %v, ever %v, %v", live, ever, err)
 	}
-	if err := store.InsertOnlyKey(ctx, rec(n, auth.SetupAgentID)); err != nil {
-		t.Fatalf("a key after the revoke: %v", err)
+	// A draft made before the revoked key: the key given since voids it.
+	if err := store.InsertOnlyKey(ctx, rec(n, auth.SetupAgentID), before); !errors.Is(err, auth.ErrAgentKeySince) {
+		t.Fatalf("a key for a draft made before the last key: %v", err)
+	}
+	// A draft made after it mints.
+	if err := store.InsertOnlyKey(ctx, rec(n, auth.SetupAgentID), time.Now().UTC()); err != nil {
+		t.Fatalf("a key for a draft made after the revoke: %v", err)
 	}
 }

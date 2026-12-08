@@ -201,6 +201,7 @@ func TestARevokedSetupKeyNeedsAnApprovalForAnother(t *testing.T) {
 	if err := r.keys.Revoke(t.Context(), got["key_id"].(string), time.Now()); err != nil {
 		t.Fatal(err)
 	}
+	r.now = r.now.Add(time.Minute)
 	coach["label"] = "Coach, again" // another request, not the first replayed
 	if code, d := phoneSubmit(t, srv, phone, deviceKey, coach); code != http.StatusForbidden || d["error"] != "critical_key_required" {
 		t.Fatalf("Setup's no_tools draft after its key was revoked, on the device key: %d %v", code, d)
@@ -260,6 +261,44 @@ func TestParallelSetupClaimsMintOneKey(t *testing.T) {
 	keys, _ := r.keys.ListActive(t.Context(), "t1")
 	if ok != 1 || !live || len(keys) != 1 {
 		t.Fatalf("parallel claims: %d minted, %d live keys (codes %v)", ok, len(keys), codes)
+	}
+}
+
+// A Setup draft the device key made before Setup's first key mints nothing once Setup has been given a key, even
+// after that key is revoked: the device key's drafts are claimed while Setup has never held a key, or not at all.
+// Category: authority
+// Attack: code holding the device key makes two Setup drafts, claims one, revokes its key, and claims the other for a
+// new key with no fingerprint
+func TestADeviceKeySetupDraftIsVoidOnceSetupHasHeldAKey(t *testing.T) {
+	r := newDraftRig(t)
+	srv := auth.DefaultRoutePolicy().Wrap(r.mux)
+	deviceKey, deviceDER := phoneKey(t)
+	_, approvalDER := phoneKey(t)
+	phone := auth.Identity{Subject: "alice", Tenant: "t1", Method: auth.MethodDeveloper, MemberRole: membership.RoleAdmin,
+		Roles: membership.IdentityRoles(membership.RoleAdmin), DeviceKey: deviceDER, DeviceSessionID: "sess-phone", ApprovalKey: approvalDER}
+	var ids, secrets []string
+	for _, label := range []string{"Coach", "Coach, kept"} {
+		code, d := phoneSubmit(t, srv, phone, deviceKey, map[string]any{"agent_id": auth.SetupAgentID, "label": label, "no_tools": true})
+		if code != http.StatusCreated {
+			t.Fatalf("Setup's device-key draft %q: %d %v", label, code, d)
+		}
+		ids, secrets = append(ids, d["id"].(string)), append(secrets, d["claim_secret"].(string))
+	}
+	r.now = r.now.Add(time.Minute)
+	code, got := r.claim(ids[0], secrets[0])
+	if code != http.StatusOK {
+		t.Fatalf("the first claim: %d %v", code, got)
+	}
+	if err := r.keys.Revoke(t.Context(), got["key_id"].(string), r.now); err != nil {
+		t.Fatal(err)
+	}
+	r.now = r.now.Add(time.Minute)
+	code, got = r.claim(ids[1], secrets[1])
+	if code != http.StatusConflict || !strings.Contains(got["error"].(string), "after this draft was made") {
+		t.Fatalf("the kept draft's claim after the revoke: %d %v", code, got)
+	}
+	if live, _, _ := r.keys.AgentKeys(t.Context(), "t1", auth.SetupAgentID); live {
+		t.Fatal("a Setup key was minted from a draft made before Setup's last key")
 	}
 }
 
