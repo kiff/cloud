@@ -5,8 +5,8 @@ import "fmt"
 // The held purchase's sheet in this language.
 func init() {
 	pl.PurchaseHold = PurchaseHold{
-		HoldBuyFrom:   func(shop string) string { return fmt.Sprintf("Zakup w sklepie %s", shop) },
-		HoldPrompt:    func(shop, total string) string { return fmt.Sprintf("Zakup w sklepie %s · %s", shop, total) },
+		HoldBuyFrom:   func(shop string) string { return fmt.Sprintf("Kup w sklepie %s", shop) },
+		HoldPrompt:    func(shop, total string) string { return fmt.Sprintf("Kup w sklepie %s · %s", shop, total) },
 		HoldTotalNote: "Z wysyłką i VAT, tak jak pokazuje strona płatności",
 		HoldShowMore:  "Pokaż więcej",
 		HoldShowLess:  "Pokaż mniej",
