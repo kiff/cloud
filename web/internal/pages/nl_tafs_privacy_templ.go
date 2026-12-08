@@ -159,16 +159,25 @@ func TafsPrivacyNL() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<li><strong>Het werk van je tafs:</strong> de runs, chats, rapporten en geheugennotities van elk taf en de bestanden die het aflevert, die we als verwerker bewaren. Iedereen in je account kan de bestanden zien die je tafs afleveren.</li><li id=\"items\"><strong>De onderdelen van je tafs:</strong> wat een taf voor je maakt en bijhoudt, zoals een aankoop, een zaak, een resultaat of een bestand, die we als verwerker bewaren. Wie een taf beheert, ziet al zijn onderdelen. Ieder ander die de pagina van het taf kan zien, ziet een onderdeel alleen als het taf elke keer dat het onderdeel werd geschreven niets anders las dan de gegevens van je eigen account, en het onderdeel niemand anders citeert.</li><li><strong>Deuren:</strong> als je een deur opent zodat mensen een taf kunnen schrijven via e-mail, Slack of Telegram, bewaart de tafs-dienst elke afzender die je koppelt, met zijn e-mailadres, Slack-lid-ID of Telegram-gebruikers-ID (een telefoonnummer bij een WhatsApp-deur) en de naam die je hem geeft, tot je de deur of het taf verwijdert. Een bericht van iemand die je niet hebt gekoppeld wacht op je als klop, met wie het schreef en wat erin staat, tot 30 dagen na de laatste. Het bericht van een gekoppelde afzender gaat in de chat van het taf en wordt bewaard zoals de rest van de chat. Slack en Telegram bezorgen de berichten onder hun eigen voorwaarden. Voor elk gesprek via een deur bewaart de tafs-dienst een zaak: wie schreef en diens naam, het onderwerp, de tekst van elk bericht met de namen van de bijlagen (nooit de bestanden) en of de deur heeft bewezen wie het schreef, elk antwoord dat via de deur is verstuurd zoals het is verstuurd (naar wie, het onderwerp en de tekst, en of het taf of jij het verstuurde), het laatste voorstel van het taf met de reden in één regel, en of je de zaak hebt gesloten of gearchiveerd. Zaken worden versleuteld opgeslagen, zoals de rest van de opslag van de tafs-dienst, niet met een eigen sleutel per account. Een zaak wordt 30 dagen na de laatste wijziging bewaard, en een taf bewaart hoogstens zijn 100 nieuwste zaken. Een zaak met een antwoord dat op jouw Versturen wacht, wordt ook buiten de 100 nieuwste bewaard. Een antwoord dat het taf opstelde en dat op jouw Versturen wacht, wordt met de tekst 30 dagen bewaard, los van de zaak. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<li><strong>Het werk van je tafs:</strong> de runs, chats, rapporten en geheugennotities van elk taf en de bestanden die het aflevert, die we als verwerker bewaren. Iedereen in je account kan de bestanden zien die je tafs afleveren.</li><li id=\"items\"><strong>De onderdelen van je tafs:</strong> wat een taf voor je maakt en bijhoudt, zoals een aankoop, een zaak, een resultaat of een bestand, die we als verwerker bewaren. Wie een taf beheert, ziet al zijn onderdelen. Ieder ander die de pagina van het taf kan zien, ziet een onderdeel alleen als het taf elke keer dat het onderdeel werd geschreven niets anders las dan de gegevens van je eigen account, en het onderdeel niemand anders citeert.</li><li><strong>Deuren:</strong> als je een deur opent zodat mensen een taf kunnen schrijven via e-mail, Slack of Telegram, bewaart de tafs-dienst elke afzender die je koppelt, met zijn e-mailadres, Slack-lid-ID of Telegram-gebruikers-ID (een telefoonnummer bij een WhatsApp-deur) en de naam die je hem geeft, tot je de deur of het taf verwijdert. Een bericht van iemand die je niet hebt gekoppeld wacht op je als klop, met wie het schreef en wat erin staat, tot 30 dagen na de laatste. Het bericht van een gekoppelde afzender gaat in de chat van het taf en wordt bewaard zoals de rest van de chat. Slack en Telegram bezorgen de berichten onder hun eigen voorwaarden. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var10 string
-			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(doorMailWords("nl"))
+			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesText("nl"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `nl_tafs_privacy.templ`, Line: 54, Col: 1619}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `nl_tafs_privacy.templ`, Line: 54, Col: 690}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var11 string
+			templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(doorMailWords("nl"))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `nl_tafs_privacy.templ`, Line: 54, Col: 713}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -189,12 +198,12 @@ func TafsPrivacyNL() templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var11 string
-				templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("nl").Sharing)
+				var templ_7745c5c3_Var12 string
+				templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("nl").Sharing)
 				if templ_7745c5c3_Err != nil {
 					return templ.Error{Err: templ_7745c5c3_Err, FileName: `nl_tafs_privacy.templ`, Line: 78, Col: 34}
 				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -207,30 +216,30 @@ func TafsPrivacyNL() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var12 string
-			templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("nl"))
+			var templ_7745c5c3_Var13 string
+			templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("nl"))
 			if templ_7745c5c3_Err != nil {
 				return templ.Error{Err: templ_7745c5c3_Err, FileName: `nl_tafs_privacy.templ`, Line: 94, Col: 332}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, " Het logboek van de goedkeuringen ervan: tot het account eindigt.</li><li>Het pushtoken van een apparaat: tot je uitlogt uit de app, het apparaat verwijdert, of Apple of Google meldt dat het token weg is. De publieke sleutel, de naam, het platform en de datums van een apparaat: zolang je het gebruikt; zodra je het uitlogt, wordt het als verwijderd gemarkeerd en bewaard tot het account wordt verwijderd, zodat KIFF een laat antwoord ervan kan weigeren en kan tonen welk apparaat een eerder antwoord heeft ondertekend. De publieke sleutel, de id en de naam van een passkey: zoals die van het apparaat ervan. De sessie van een computer: maximaal 90 dagen, of tot je uitlogt.</li><li>Je account: tot het wordt verwijderd. Servicelogs: 30 dagen. De opslag van tafs en die van planque bewaren versleutelde point-in-time-kopieën gedurende 35 dagen, die alleen worden gebruikt om een opslag na een storing te herstellen.</li><li>De zaken van een deur: 30 dagen na de laatste wijziging van de zaak, en hoogstens de 100 nieuwste per taf. Een zaak met een antwoord dat op jouw Versturen wacht, wordt ook buiten de 100 nieuwste bewaard. Een kopie van je gegevens die je opvraagt, bevat de zaken van de tafs die je beheert.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, " Het logboek van de goedkeuringen ervan: tot het account eindigt.</li><li>Het pushtoken van een apparaat: tot je uitlogt uit de app, het apparaat verwijdert, of Apple of Google meldt dat het token weg is. De publieke sleutel, de naam, het platform en de datums van een apparaat: zolang je het gebruikt; zodra je het uitlogt, wordt het als verwijderd gemarkeerd en bewaard tot het account wordt verwijderd, zodat KIFF een laat antwoord ervan kan weigeren en kan tonen welk apparaat een eerder antwoord heeft ondertekend. De publieke sleutel, de id en de naam van een passkey: zoals die van het apparaat ervan. De sessie van een computer: maximaal 90 dagen, of tot je uitlogt.</li><li>Je account: tot het wordt verwijderd. Servicelogs: 30 dagen. De opslag van tafs en die van planque bewaren versleutelde point-in-time-kopieën gedurende 35 dagen, die alleen worden gebruikt om een opslag na een storing te herstellen.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			if DataExportShown {
+			if DoorCasesShown {
 				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "<li>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var13 string
-				templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("nl").Kept)
+				var templ_7745c5c3_Var14 string
+				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesWords("nl").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `nl_tafs_privacy.templ`, Line: 99, Col: 38}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `nl_tafs_privacy.templ`, Line: 98, Col: 37}
 				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -239,20 +248,39 @@ func TafsPrivacyNL() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "</ul><p>Al het andere staat in het <a href=\"/nl/privacy#retention\">onderdeel Bewaartermijnen van KIFF</a>.</p></section><section id=\"lawful-bases\"><h2>9. Rechtsgronden</h2><p>Uitvoering van een overeenkomst, om je account en je tafs te laten werken. Gerechtvaardigde belangen, voor beveiliging, fraudepreventie en het opsporen van misbruik. Toestemming, voor de AI in tafs (<a href=\"#ai\">sectie 5</a>). Wettelijke verplichting, voor de belastingadministratie. Het <a href=\"/nl/privacy#lawful-bases\">privacybeleid van KIFF</a> geeft de details.</p></section><section id=\"rights\"><h2>10. Je rechten</h2><p>Op grond van de AVG kun je vragen om inzage in je gegevens, rectificatie, wissing, beperking of een overdraagbare kopie, bezwaar maken tegen verwerking op grond van gerechtvaardigde belangen, en je toestemming intrekken. Mail naar <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; we antwoorden zonder onnodige vertraging en uiterlijk binnen één maand; voor een ingewikkeld verzoek hebben we soms twee maanden extra nodig, en dat laten we je binnen de eerste maand weten. ")
+			if DataExportShown {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var15 string
+				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("nl").Kept)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `nl_tafs_privacy.templ`, Line: 101, Col: 38}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "</ul><p>Al het andere staat in het <a href=\"/nl/privacy#retention\">onderdeel Bewaartermijnen van KIFF</a>.</p></section><section id=\"lawful-bases\"><h2>9. Rechtsgronden</h2><p>Uitvoering van een overeenkomst, om je account en je tafs te laten werken. Gerechtvaardigde belangen, voor beveiliging, fraudepreventie en het opsporen van misbruik. Toestemming, voor de AI in tafs (<a href=\"#ai\">sectie 5</a>). Wettelijke verplichting, voor de belastingadministratie. Het <a href=\"/nl/privacy#lawful-bases\">privacybeleid van KIFF</a> geeft de details.</p></section><section id=\"rights\"><h2>10. Je rechten</h2><p>Op grond van de AVG kun je vragen om inzage in je gegevens, rectificatie, wissing, beperking of een overdraagbare kopie, bezwaar maken tegen verwerking op grond van gerechtvaardigde belangen, en je toestemming intrekken. Mail naar <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; we antwoorden zonder onnodige vertraging en uiterlijk binnen één maand; voor een ingewikkeld verzoek hebben we soms twee maanden extra nodig, en dat laten we je binnen de eerste maand weten. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var14 string
-			templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("nl"))
+			var templ_7745c5c3_Var16 string
+			templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("nl"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `nl_tafs_privacy.templ`, Line: 110, Col: 511}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `nl_tafs_privacy.templ`, Line: 112, Col: 511}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</p><p>Om je tafs-account te verwijderen, open je de app, ga je naar Account en tik je op <em>Account verwijderen</em>, en bevestig je. Dat kan niet ongedaan worden gemaakt. Het <a href=\"/nl/privacy#delete-account\">privacybeleid van KIFF</a> zegt wat er wordt verwijderd en wanneer, en hoe je het per e-mail vraagt.</p><p>Je kunt een klacht indienen bij de <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Estse Inspectie voor gegevensbescherming (Andmekaitse Inspektsioon)</a>, of bij de toezichthoudende autoriteit waar je woont.</p><p><strong>Jouw land.</strong> In sommige landen vraagt de wet meer dan dit beleid zegt. Wat daar bijkomt, staat in het Engels en in de taal van het land op <a href=\"/privacy/countries\">Jouw land</a>.</p></section><section id=\"more\"><h2>11. Beveiliging, kinderen en wijzigingen</h2><p>Onze beveiligingsmaatregelen staan op <a href=\"/nl/security\">/security</a>. tafs is niet op kinderen gericht, en we verzamelen niet bewust persoonsgegevens van kinderen onder de 16. We wijzigen dit beleid zoals het <a href=\"/nl/privacy#changes\">privacybeleid van KIFF</a> dat voor zichzelf bepaalt.</p></section><section id=\"contact\"><h2>12. Contact</h2><p>Vragen en verzoeken over privacy: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Formele juridische kennisgevingen: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. De eigen voorwaarden van de app staan op <a href=\"/nl/tafs/terms\">/tafs/terms</a>.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "</p><p>Om je tafs-account te verwijderen, open je de app, ga je naar Account en tik je op <em>Account verwijderen</em>, en bevestig je. Dat kan niet ongedaan worden gemaakt. Het <a href=\"/nl/privacy#delete-account\">privacybeleid van KIFF</a> zegt wat er wordt verwijderd en wanneer, en hoe je het per e-mail vraagt.</p><p>Je kunt een klacht indienen bij de <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Estse Inspectie voor gegevensbescherming (Andmekaitse Inspektsioon)</a>, of bij de toezichthoudende autoriteit waar je woont.</p><p><strong>Jouw land.</strong> In sommige landen vraagt de wet meer dan dit beleid zegt. Wat daar bijkomt, staat in het Engels en in de taal van het land op <a href=\"/privacy/countries\">Jouw land</a>.</p></section><section id=\"more\"><h2>11. Beveiliging, kinderen en wijzigingen</h2><p>Onze beveiligingsmaatregelen staan op <a href=\"/nl/security\">/security</a>. tafs is niet op kinderen gericht, en we verzamelen niet bewust persoonsgegevens van kinderen onder de 16. We wijzigen dit beleid zoals het <a href=\"/nl/privacy#changes\">privacybeleid van KIFF</a> dat voor zichzelf bepaalt.</p></section><section id=\"contact\"><h2>12. Contact</h2><p>Vragen en verzoeken over privacy: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Formele juridische kennisgevingen: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. De eigen voorwaarden van de app staan op <a href=\"/nl/tafs/terms\">/tafs/terms</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -285,90 +313,71 @@ func tafsPrivacyGoogleNL() templ.Component {
 			}()
 		}
 		ctx = templ.InitializeContext(ctx)
-		templ_7745c5c3_Var15 := templ.GetChildren(ctx)
-		if templ_7745c5c3_Var15 == nil {
-			templ_7745c5c3_Var15 = templ.NopComponent
+		templ_7745c5c3_Var17 := templ.GetChildren(ctx)
+		if templ_7745c5c3_Var17 == nil {
+			templ_7745c5c3_Var17 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "<section id=\"google\"><h2>6. Google-gebruikersgegevens</h2>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "<section id=\"google\"><h2>6. Google-gebruikersgegevens</h2>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("nl")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<p>Als je erom vraagt, koppelt tafs een taf aan je Google-account, bijvoorbeeld aan de Google Sheets of de Google Calendar die de taak gebruikt, bij Apps koppelen in de app. Deze sectie zegt wat tafs doet met de gegevens die het van Google ontvangt.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "<p>Als je erom vraagt, koppelt tafs een taf aan je Google-account, bijvoorbeeld aan de Google Sheets of de Google Calendar die de taak gebruikt, bij Apps koppelen in de app. Deze sectie zegt wat tafs doet met de gegevens die het van Google ontvangt.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "<p>Als je erom vraagt, koppelt tafs een taf aan je Google-account, bijvoorbeeld aan je Gmail, of aan de Google Calendar of de Google Sheets die de taak gebruikt, bij Apps koppelen in de app. Deze sectie zegt wat tafs doet met de gegevens die het van Google ontvangt.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "<p>Als je erom vraagt, koppelt tafs een taf aan je Google-account, bijvoorbeeld aan je Gmail, of aan de Google Calendar of de Google Sheets die de taak gebruikt, bij Apps koppelen in de app. Deze sectie zegt wat tafs doet met de gegevens die het van Google ontvangt.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "<ul>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "<ul>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("nl")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "<li><strong>Wat het leest en schrijft:</strong> wat de taak van het taf nodig heeft: de spreadsheets die het bijhoudt, of de afspraken in de agenda's waar het voor zorgt. Het wijzigt ze alleen waar de Card van het taf dat toestaat, en alles boven de limieten van de Card wacht op je goedkeuring of wordt geweigerd, zoals de Card zegt.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "<li><strong>Wat het leest en schrijft:</strong> wat de taak van het taf nodig heeft: de spreadsheets die het bijhoudt, of de afspraken in de agenda's waar het voor zorgt. Het wijzigt ze alleen waar de Card van het taf dat toestaat, en alles boven de limieten van de Card wacht op je goedkeuring of wordt geweigerd, zoals de Card zegt.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "<li><strong>Wat het leest en schrijft:</strong> wat de taak van het taf nodig heeft. In je Gmail leest het je berichten en threads om die te vinden die een antwoord nodig hebben, en schrijft het concepten; het verstuurt alleen mail waar de Card van het taf dat toestaat. In Google Calendar en Google Sheets leest het de afspraken in de agenda's waar het voor zorgt, of de spreadsheets die het bijhoudt, en wijzigt het ze alleen waar de Card van het taf dat toestaat. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "<li><strong>Wat het leest en schrijft:</strong> wat de taak van het taf nodig heeft. In je Gmail leest het je berichten en threads om die te vinden die een antwoord nodig hebben, en schrijft het concepten; het verstuurt alleen mail waar de Card van het taf dat toestaat. In Google Calendar en Google Sheets leest het de afspraken in de agenda's waar het voor zorgt, of de spreadsheets die het bijhoudt, en wijzigt het ze alleen waar de Card van het taf dat toestaat. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if googleListed("Google Tasks") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "In Google Tasks leest het de takenlijsten waar het voor zorgt; taken toevoegen, afvinken, verplaatsen of verwijderen doet het alleen waar de Card van het taf dat toestaat. ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "In Google Tasks leest het de takenlijsten waar het voor zorgt; taken toevoegen, afvinken, verplaatsen of verwijderen doet het alleen waar de Card van het taf dat toestaat. ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "Alles boven de limieten van de Card wacht op je goedkeuring of wordt geweigerd, zoals de Card zegt.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "Alles boven de limieten van de Card wacht op je goedkeuring of wordt geweigerd, zoals de Card zegt.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "<li><strong>Waarom:</strong> alleen om de taak te doen die je voor dat taf hebt ingesteld, en om je te laten zien aan welk Google-account het gekoppeld is: het e-mailadres daarvan, dat bij de koppeling blijft tot je die verbreekt.</li>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "<li><strong>Waarom:</strong> alleen om de taak te doen die je voor dat taf hebt ingesteld, en om je te laten zien aan welk Google-account het gekoppeld is: het e-mailadres daarvan, dat bij de koppeling blijft tot je die verbreekt.</li>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) > 0 || len(googleInHouse("nl")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "<li><strong>Hoe elke Google-app koppelt:</strong><ul>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "<li><strong>Hoe elke Google-app koppelt:</strong><ul>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if len(googleManaged()) > 0 {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "<li>Via onze inlogpartner, die op <a href=\"/nl/subprocessors\">/subprocessors</a> staat: ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<li>Via onze inlogpartner, die op <a href=\"/nl/subprocessors\">/subprocessors</a> staat: ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var16 string
-				templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
+				var templ_7745c5c3_Var18 string
+				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `nl_tafs_privacy.templ`, Line: 154, Col: 121}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `nl_tafs_privacy.templ`, Line: 156, Col: 121}
 				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, ".</li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			if len(googleInHouse("nl")) > 0 {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<li>Via de eigen Google-login van tafs, zonder ander bedrijf ertussen: ")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var17 string
-				templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `nl_tafs_privacy.templ`, Line: 157, Col: 109}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -377,255 +386,274 @@ func tafsPrivacyGoogleNL() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			for _, a := range googlePending("nl") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "<li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var18 string
-				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `nl_tafs_privacy.templ`, Line: 161, Col: 16}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
+			if len(googleInHouse("nl")) > 0 {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "<li>Via de eigen Google-login van tafs, zonder ander bedrijf ertussen: ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var19 string
-				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("nl"))
+				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `nl_tafs_privacy.templ`, Line: 161, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `nl_tafs_privacy.templ`, Line: 159, Col: 109}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var20 string
-				templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("nl").Line)
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, ".</li>")
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `nl_tafs_privacy.templ`, Line: 161, Col: 75}
+					return templ_7745c5c3_Err
+				}
+			}
+			for _, a := range googlePending("nl") {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var20 string
+				templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `nl_tafs_privacy.templ`, Line: 163, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, " ")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
 				var templ_7745c5c3_Var21 string
-				templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("nl").AsksFor)
+				templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("nl"))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `nl_tafs_privacy.templ`, Line: 162, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `nl_tafs_privacy.templ`, Line: 163, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "<ul>")
+				var templ_7745c5c3_Var22 string
+				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("nl").Line)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `nl_tafs_privacy.templ`, Line: 163, Col: 75}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, " ")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var23 string
+				templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("nl").AsksFor)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `nl_tafs_privacy.templ`, Line: 164, Col: 42}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "<ul>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				for _, s := range a.Scopes {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, "<li><code>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "<li><code>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					var templ_7745c5c3_Var22 string
-					templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
+					var templ_7745c5c3_Var24 string
+					templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `nl_tafs_privacy.templ`, Line: 165, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `nl_tafs_privacy.templ`, Line: 167, Col: 26}
 					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "</code>: ")
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					var templ_7745c5c3_Var23 string
-					templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `nl_tafs_privacy.templ`, Line: 165, Col: 45}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "</li>")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "</ul></li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "</ul>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if googleBoth() {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "Een app die onder allebei staat, koppelt op de ene of de andere manier, afhankelijk van je account. De inlogpagina van Google zelf laat zien aan welke je toegang geeft.")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, "</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		}
-		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "<li><strong>Wat je toestaat:</strong> je logt in op de eigen pagina van Google en kiest wat je toestaat.<ul><li><strong>Via onze inlogpartner:</strong> tafs vraagt alleen om de toegang die de tools van het taf nodig hebben. Als die beperktere toegang niet mogelijk is, vraagt het om de gebruikelijke toegang van de app, en zegt het dat voordat je inlogt. Als de gebruikelijke toegang persoonsgegevens zou omvatten die het taf niet gebruikt, koppelt tafs niet.</li><li><strong>Via de eigen Google-login van tafs:</strong> de login vraagt alle hieronder vermelde toegang voor die app tegelijk, ook als het taf alleen leest.</li></ul></li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		} else if len(googleInHouse("nl")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, "<li><strong>Wat je toestaat:</strong> je logt in op de eigen pagina van Google en kiest wat je toestaat. De login vraagt alle hieronder vermelde toegang voor die app tegelijk, ook als het taf alleen leest.</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "<li><strong>Wat je toestaat:</strong> je logt in op de eigen pagina van Google en kiest wat je toestaat. tafs vraagt alleen om de toegang die de tools van het taf nodig hebben. Als die beperktere toegang niet mogelijk is, vraagt het om de gebruikelijke toegang van de app, en zegt het dat voordat je inlogt. Als de gebruikelijke toegang persoonsgegevens zou omvatten die het taf niet gebruikt, koppelt tafs niet.</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "<li><strong>Hoe een taf ze gebruikt:</strong> een taf gebruikt alleen de tools die op zijn Card zijn goedgekeurd. Elke aanroep wordt getoetst aan een machtiging voor precies die tool en die argumenten voordat er iets wordt verzonden, en een aanroep buiten de toegang die je hebt gegeven, wordt geweigerd. Welke handelingen elke keer om je goedkeuring vragen, staat op de Card.</li>")
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		if len(googleInHouse("nl")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "<li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if googleBoth() {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "<strong>De toegang die de eigen Google-login van tafs vraagt:</strong>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			} else {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "<strong>De toegang die tafs vraagt:</strong>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "<ul>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			for _, a := range googleInHouse("nl") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "<li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var24 string
-				templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `nl_tafs_privacy.templ`, Line: 200, Col: 16}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "<ul>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				for _, s := range a.Scopes {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, "<li><code>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "</code>: ")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var25 string
-					templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
+					templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `nl_tafs_privacy.templ`, Line: 203, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `nl_tafs_privacy.templ`, Line: 167, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "</code>: ")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					var templ_7745c5c3_Var26 string
-					templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `nl_tafs_privacy.templ`, Line: 203, Col: 45}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 59, "</li>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "</li>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "</ul></li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "</ul></li>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "</ul>Hoeveel een login ook toestaat, het taf gebruikt alleen de tools op zijn Card.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, "</ul>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if googleBoth() {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "Een app die onder allebei staat, koppelt op de ene of de andere manier, afhankelijk van je account. De inlogpagina van Google zelf laat zien aan welke je toegang geeft.")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, "</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
 		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 62, "<li><strong>Wie je login bewaart:</strong><ul><li><strong>Via onze inlogpartner:</strong> je Google-login wordt bewaard door onze inlogpartner, die op <a href=\"/nl/subprocessors\">/subprocessors</a> staat, en nooit aan een taf of aan planque gegeven. Het taf noch tafs ziet je wachtwoord of je Google-tokens. Een ander taf van je dat dezelfde toegang nodig heeft, hergebruikt de login, en elk taf gebruikt alleen de tools die je ervoor hebt goedgekeurd.</li><li><strong>Via de eigen Google-login van tafs:</strong> planque, de eigen koppelingsdienst van tafs, bewaart je Google-token voor je bedrijf, versleuteld met AWS KMS in de Europese Unie (Ierland), en gebruikt het alleen voor een aanroep die de Card van het taf toestaat. Het wordt nooit aan een taf gegeven, en het taf noch het AI-model ziet je wachtwoord of je Google-tokens. Een ander taf van je dat dezelfde toegang nodig heeft, hergebruikt de login, en elk taf gebruikt alleen de tools die je ervoor hebt goedgekeurd.</li></ul></li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "<li><strong>Wat je toestaat:</strong> je logt in op de eigen pagina van Google en kiest wat je toestaat.<ul><li><strong>Via onze inlogpartner:</strong> tafs vraagt alleen om de toegang die de tools van het taf nodig hebben. Als die beperktere toegang niet mogelijk is, vraagt het om de gebruikelijke toegang van de app, en zegt het dat voordat je inlogt. Als de gebruikelijke toegang persoonsgegevens zou omvatten die het taf niet gebruikt, koppelt tafs niet.</li><li><strong>Via de eigen Google-login van tafs:</strong> de login vraagt alle hieronder vermelde toegang voor die app tegelijk, ook als het taf alleen leest.</li></ul></li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else if len(googleInHouse("nl")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "<li><strong>Wie je login bewaart:</strong> planque, de eigen koppelingsdienst van tafs, bewaart je Google-token voor je bedrijf, versleuteld met AWS KMS in de Europese Unie (Ierland), en gebruikt het alleen voor een aanroep die de Card van het taf toestaat. Het wordt nooit aan een taf gegeven, en het taf noch het AI-model ziet je wachtwoord of je Google-tokens. Een ander taf van je dat dezelfde toegang nodig heeft, hergebruikt de login, en elk taf gebruikt alleen de tools die je ervoor hebt goedgekeurd.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "<li><strong>Wat je toestaat:</strong> je logt in op de eigen pagina van Google en kiest wat je toestaat. De login vraagt alle hieronder vermelde toegang voor die app tegelijk, ook als het taf alleen leest.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 64, "<li><strong>Wie je login bewaart:</strong> je Google-login wordt bewaard door onze inlogpartner, die op <a href=\"/nl/subprocessors\">/subprocessors</a> staat, en nooit aan een taf of aan planque gegeven. Het taf noch tafs ziet je wachtwoord of je Google-tokens. Een ander taf van je dat dezelfde toegang nodig heeft, hergebruikt de login, en elk taf gebruikt alleen de tools die je ervoor hebt goedgekeurd.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "<li><strong>Wat je toestaat:</strong> je logt in op de eigen pagina van Google en kiest wat je toestaat. tafs vraagt alleen om de toegang die de tools van het taf nodig hebben. Als die beperktere toegang niet mogelijk is, vraagt het om de gebruikelijke toegang van de app, en zegt het dat voordat je inlogt. Als de gebruikelijke toegang persoonsgegevens zou omvatten die het taf niet gebruikt, koppelt tafs niet.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "<li><strong>Hoe een taf ze gebruikt:</strong> een taf gebruikt alleen de tools die op zijn Card zijn goedgekeurd. Elke aanroep wordt getoetst aan een machtiging voor precies die tool en die argumenten voordat er iets wordt verzonden, en een aanroep buiten de toegang die je hebt gegeven, wordt geweigerd. Welke handelingen elke keer om je goedkeuring vragen, staat op de Card.</li>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		if len(googleInHouse("nl")) > 0 {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "<li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if googleBoth() {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "<strong>De toegang die de eigen Google-login van tafs vraagt:</strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			} else {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "<strong>De toegang die tafs vraagt:</strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "<ul>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			for _, a := range googleInHouse("nl") {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var26 string
+				templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `nl_tafs_privacy.templ`, Line: 202, Col: 16}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "<ul>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				for _, s := range a.Scopes {
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 59, "<li><code>")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					var templ_7745c5c3_Var27 string
+					templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
+					if templ_7745c5c3_Err != nil {
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `nl_tafs_privacy.templ`, Line: 205, Col: 26}
+					}
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "</code>: ")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					var templ_7745c5c3_Var28 string
+					templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
+					if templ_7745c5c3_Err != nil {
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `nl_tafs_privacy.templ`, Line: 205, Col: 45}
+					}
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var28))
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "</li>")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 62, "</ul></li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "</ul>Hoeveel een login ook toestaat, het taf gebruikt alleen de tools op zijn Card.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
 		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "<li><strong>Wie ze nog meer ontvangt:</strong> wat een taf van Google leest, gaat naar het AI-model dat het taf laat werken, alleen zodra je dat toestaat (zie <a href=\"#ai\">De AI in tafs</a>), en dat bewaart het tot 30 dagen volgens de voorwaarden van zijn aanbieder.<ul><li><strong>Via onze inlogpartner:</strong> het gaat ook via onze inlogpartner, die elke aanroep doet.</li><li><strong>Via de eigen Google-login van tafs:</strong> planque roept Google zelf aan, dus geen ander bedrijf doet de aanroep of bewaart je login.</li></ul>Beide staan op <a href=\"/nl/subprocessors\">/subprocessors</a>.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 64, "<li><strong>Wie je login bewaart:</strong><ul><li><strong>Via onze inlogpartner:</strong> je Google-login wordt bewaard door onze inlogpartner, die op <a href=\"/nl/subprocessors\">/subprocessors</a> staat, en nooit aan een taf of aan planque gegeven. Het taf noch tafs ziet je wachtwoord of je Google-tokens. Een ander taf van je dat dezelfde toegang nodig heeft, hergebruikt de login, en elk taf gebruikt alleen de tools die je ervoor hebt goedgekeurd.</li><li><strong>Via de eigen Google-login van tafs:</strong> planque, de eigen koppelingsdienst van tafs, bewaart je Google-token voor je bedrijf, versleuteld met AWS KMS in de Europese Unie (Ierland), en gebruikt het alleen voor een aanroep die de Card van het taf toestaat. Het wordt nooit aan een taf gegeven, en het taf noch het AI-model ziet je wachtwoord of je Google-tokens. Een ander taf van je dat dezelfde toegang nodig heeft, hergebruikt de login, en elk taf gebruikt alleen de tools die je ervoor hebt goedgekeurd.</li></ul></li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else if len(googleInHouse("nl")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 66, "<li><strong>Wie ze nog meer ontvangt:</strong> wat een taf van Google leest, gaat naar het AI-model dat het taf laat werken, alleen zodra je dat toestaat (zie <a href=\"#ai\">De AI in tafs</a>), en dat bewaart het tot 30 dagen volgens de voorwaarden van zijn aanbieder. planque roept Google zelf aan, dus geen ander bedrijf doet de aanroep of bewaart je login. De aanbieder van het AI-model staat op <a href=\"/nl/subprocessors\">/subprocessors</a>.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "<li><strong>Wie je login bewaart:</strong> planque, de eigen koppelingsdienst van tafs, bewaart je Google-token voor je bedrijf, versleuteld met AWS KMS in de Europese Unie (Ierland), en gebruikt het alleen voor een aanroep die de Card van het taf toestaat. Het wordt nooit aan een taf gegeven, en het taf noch het AI-model ziet je wachtwoord of je Google-tokens. Een ander taf van je dat dezelfde toegang nodig heeft, hergebruikt de login, en elk taf gebruikt alleen de tools die je ervoor hebt goedgekeurd.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 67, "<li><strong>Wie ze nog meer ontvangt:</strong> wat een taf van Google leest, gaat naar het AI-model dat het taf laat werken, alleen zodra je dat toestaat (zie <a href=\"#ai\">De AI in tafs</a>), en dat bewaart het tot 30 dagen volgens de voorwaarden van zijn aanbieder. Het gaat ook via onze inlogpartner, die elke aanroep doet. Beide staan op <a href=\"/nl/subprocessors\">/subprocessors</a>.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 66, "<li><strong>Wie je login bewaart:</strong> je Google-login wordt bewaard door onze inlogpartner, die op <a href=\"/nl/subprocessors\">/subprocessors</a> staat, en nooit aan een taf of aan planque gegeven. Het taf noch tafs ziet je wachtwoord of je Google-tokens. Een ander taf van je dat dezelfde toegang nodig heeft, hergebruikt de login, en elk taf gebruikt alleen de tools die je ervoor hebt goedgekeurd.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 68, "<li><strong>AI-training:</strong> Google-gebruikersgegevens worden niet gebruikt om AI-modellen te trainen.</li><li><strong>Afbeeldingen:</strong> tafs maakt en bewerkt geen afbeeldingen of video's: zijn AI schrijft tekst. Het gebruikt Google-API's of Google-gebruikersgegevens nooit om intieme beelden van iemand te maken, te bewerken of te delen (intieme beelden zonder toestemming, NCII), of welke andere afbeelding van een persoon ook.</li>")
+		if googleBoth() {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 67, "<li><strong>Wie ze nog meer ontvangt:</strong> wat een taf van Google leest, gaat naar het AI-model dat het taf laat werken, alleen zodra je dat toestaat (zie <a href=\"#ai\">De AI in tafs</a>), en dat bewaart het tot 30 dagen volgens de voorwaarden van zijn aanbieder.<ul><li><strong>Via onze inlogpartner:</strong> het gaat ook via onze inlogpartner, die elke aanroep doet.</li><li><strong>Via de eigen Google-login van tafs:</strong> planque roept Google zelf aan, dus geen ander bedrijf doet de aanroep of bewaart je login.</li></ul>Beide staan op <a href=\"/nl/subprocessors\">/subprocessors</a>.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		} else if len(googleInHouse("nl")) > 0 {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 68, "<li><strong>Wie ze nog meer ontvangt:</strong> wat een taf van Google leest, gaat naar het AI-model dat het taf laat werken, alleen zodra je dat toestaat (zie <a href=\"#ai\">De AI in tafs</a>), en dat bewaart het tot 30 dagen volgens de voorwaarden van zijn aanbieder. planque roept Google zelf aan, dus geen ander bedrijf doet de aanroep of bewaart je login. De aanbieder van het AI-model staat op <a href=\"/nl/subprocessors\">/subprocessors</a>.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		} else {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 69, "<li><strong>Wie ze nog meer ontvangt:</strong> wat een taf van Google leest, gaat naar het AI-model dat het taf laat werken, alleen zodra je dat toestaat (zie <a href=\"#ai\">De AI in tafs</a>), en dat bewaart het tot 30 dagen volgens de voorwaarden van zijn aanbieder. Het gaat ook via onze inlogpartner, die elke aanroep doet. Beide staan op <a href=\"/nl/subprocessors\">/subprocessors</a>.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 70, "<li><strong>AI-training:</strong> Google-gebruikersgegevens worden niet gebruikt om AI-modellen te trainen.</li><li><strong>Afbeeldingen:</strong> tafs maakt en bewerkt geen afbeeldingen of video's: zijn AI schrijft tekst. Het gebruikt Google-API's of Google-gebruikersgegevens nooit om intieme beelden van iemand te maken, te bewerken of te delen (intieme beelden zonder toestemming, NCII), of welke andere afbeelding van een persoon ook.</li>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("nl")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 69, "<li><strong>Hoe lang, en waar:</strong> je spreadsheets en afspraken blijven in je Google-account. In de eigen opslag van tafs wordt wat een tool teruggeeft alleen bewaard tot de run van het taf eindigt. planque, dat elke aanroep doorgeeft, bewaart wat Google teruggeeft 24 uur, zodat een herhaalde aanroep hetzelfde antwoord krijgt en nooit twee keer wordt verzonden; daarna bewaart het alleen of de aanroep is verzonden. In een chat wordt wat alleen is gelezen versleuteld bewaard, gebruikt tot de chat een uur stil heeft gelegen en hoogstens vier uur na het lezen, en daarna automatisch verwijderd, binnen een paar dagen. Het record van een run en de chat ervan worden 30 dagen bewaard, en de notities van een taf tot je het taf verwijdert (zie <a href=\"#retention\">Hoe lang we het bewaren</a>).</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 71, "<li><strong>Hoe lang, en waar:</strong> je spreadsheets en afspraken blijven in je Google-account. In de eigen opslag van tafs wordt wat een tool teruggeeft alleen bewaard tot de run van het taf eindigt. planque, dat elke aanroep doorgeeft, bewaart wat Google teruggeeft 24 uur, zodat een herhaalde aanroep hetzelfde antwoord krijgt en nooit twee keer wordt verzonden; daarna bewaart het alleen of de aanroep is verzonden. In een chat wordt wat alleen is gelezen versleuteld bewaard, gebruikt tot de chat een uur stil heeft gelegen en hoogstens vier uur na het lezen, en daarna automatisch verwijderd, binnen een paar dagen. Het record van een run en de chat ervan worden 30 dagen bewaard, en de notities van een taf tot je het taf verwijdert (zie <a href=\"#retention\">Hoe lang we het bewaren</a>).</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 70, "<li><strong>Hoe lang, en waar:</strong> je concepten, afspraken en spreadsheets blijven in je Google-account. In de eigen opslag van tafs wordt wat een tool teruggeeft alleen bewaard tot de run van het taf eindigt. planque, dat elke aanroep doorgeeft, bewaart wat Google teruggeeft 24 uur, zodat een herhaalde aanroep hetzelfde antwoord krijgt en nooit twee keer wordt verzonden; daarna bewaart het alleen of de aanroep is verzonden. In een chat wordt wat alleen is gelezen versleuteld bewaard, gebruikt tot de chat een uur stil heeft gelegen en hoogstens vier uur na het lezen, en daarna automatisch verwijderd, binnen een paar dagen. Het record van een run en de chat ervan worden 30 dagen bewaard, en de notities van een taf tot je het taf verwijdert (zie <a href=\"#retention\">Hoe lang we het bewaren</a>). Onze inlogpartner, die elke aanroep doet, kan ook wat verstuurd is en wat Google teruggaf tot een jaar in zijn logboeken bewaren, in de Verenigde Staten.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 72, "<li><strong>Hoe lang, en waar:</strong> je concepten, afspraken en spreadsheets blijven in je Google-account. In de eigen opslag van tafs wordt wat een tool teruggeeft alleen bewaard tot de run van het taf eindigt. planque, dat elke aanroep doorgeeft, bewaart wat Google teruggeeft 24 uur, zodat een herhaalde aanroep hetzelfde antwoord krijgt en nooit twee keer wordt verzonden; daarna bewaart het alleen of de aanroep is verzonden. In een chat wordt wat alleen is gelezen versleuteld bewaard, gebruikt tot de chat een uur stil heeft gelegen en hoogstens vier uur na het lezen, en daarna automatisch verwijderd, binnen een paar dagen. Het record van een run en de chat ervan worden 30 dagen bewaard, en de notities van een taf tot je het taf verwijdert (zie <a href=\"#retention\">Hoe lang we het bewaren</a>). Onze inlogpartner, die elke aanroep doet, kan ook wat verstuurd is en wat Google teruggaf tot een jaar in zijn logboeken bewaren, in de Verenigde Staten.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 71, "<li><strong>Stoppen:</strong><ul><li>Ontkoppel Google in de app, bij Apps koppelen of op het tabblad Card van het taf. De Google-tools ervan stoppen meteen, en tafs vraagt Google de login meteen in te trekken; dat kan iets later voltooid zijn.</li><li>Verwijder een taf, en zijn koppelingen eindigen mee. Een Google-login die een ander taf van je nog gebruikt, blijft tot het laatste verdwijnt.</li><li>Trek de toegang van tafs op elk moment in in je Google-account, op <a href=\"https://myaccount.google.com/permissions\">myaccount.google.com/permissions</a>. Je tafs bereiken Google niet meer, en de app laat je weten dat de koppeling met Google is verbroken.</li><li>Verwijder je account: de tafs, chats, notities, bestanden en koppelingen ervan worden meteen gewist, en uit hun point-in-time-kopieën binnen 35 dagen, en de Google-tokens ervan worden ingetrokken waar Google dat toestaat.</li></ul></li></ul><p lang=\"en\">tafs's use and transfer to any other app of information received from Google APIs will adhere to <a href=\"https://developers.google.com/terms/api-services-user-data-policy\">Google API Services User Data Policy</a>, including the Limited Use requirements.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 73, "<li><strong>Stoppen:</strong><ul><li>Ontkoppel Google in de app, bij Apps koppelen of op het tabblad Card van het taf. De Google-tools ervan stoppen meteen, en tafs vraagt Google de login meteen in te trekken; dat kan iets later voltooid zijn.</li><li>Verwijder een taf, en zijn koppelingen eindigen mee. Een Google-login die een ander taf van je nog gebruikt, blijft tot het laatste verdwijnt.</li><li>Trek de toegang van tafs op elk moment in in je Google-account, op <a href=\"https://myaccount.google.com/permissions\">myaccount.google.com/permissions</a>. Je tafs bereiken Google niet meer, en de app laat je weten dat de koppeling met Google is verbroken.</li><li>Verwijder je account: de tafs, chats, notities, bestanden en koppelingen ervan worden meteen gewist, en uit hun point-in-time-kopieën binnen 35 dagen, en de Google-tokens ervan worden ingetrokken waar Google dat toestaat.</li></ul></li></ul><p lang=\"en\">tafs's use and transfer to any other app of information received from Google APIs will adhere to <a href=\"https://developers.google.com/terms/api-services-user-data-policy\">Google API Services User Data Policy</a>, including the Limited Use requirements.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

@@ -160,16 +160,25 @@ func TafsPrivacyTK() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<li><strong>Siziň taf-laryňyzyň işi:</strong> her taf-yň işlemeleri, söhbetdeşlikleri, hasabatlary, ýat belliklerini we olaryň eltip berýän faýllaryny, işleýji hökmünde saklanýar. Hasabyňyzdaky her bir adam taf-laryňyzyň eltip berýän faýllaryny görüp bilýär.</li><li id=\"items\"><strong>Siziň taf-laryňyzyň elementleri:</strong> taf-yň siziň üçin döredýän we täzelenen saklaýan zatlary, meselem, satyn alyş, iş, netije ýa-da faýl, işleýji hökmünde saklanýar. Taf-y dolandyrýanlar onuň ähli elementlerini görýär. Taf-yň sahypasyny görüp bilýän başga islendik adam elementi diňe şeýle ýagdaýda görýär: element her gezek ýazylanda taf diňe öz hasabyňyzyň maglumatlaryny okan bolsa we element başga hiç kimden sitata getirmeýän bolsa.</li><li><strong>Gapylar:</strong> adamlar taf-a e-poçta, Slack ýa-da Telegram arkaly ýazyp biler ýaly gapy açanyňyzda, tafs hyzmaty goşalan her bir iberijiňizi onuň e-poçta salgysy, Slack agza ID-si ýa-da Telegram ulanyjy ID-si bilen (WhatsApp gapysy üçin telefon belgisi bilen) we oňa beren adyňyz bilen, gapyny ýa-da taf-y aýyrýançaňyz saklaýar. Goşalamadyk adamyňyzyň haty kakyş hökmünde, kimiň ýazandygy we näme diýýändigi bilen, iň soňkusyndan soň 30 güne çenli size garaşýar. Goşalan iberijiniň haty taf-yň söhbetdeşligine girýär we söhbetdeşligiň galan bölegi ýaly saklanýar. Slack we Telegram hatlary öz şertleri boýunça eltýär. Gapy arkaly geçýän her ýazyşma üçin tafs hyzmaty bir iş saklaýar: kimiň ýazandygy we onuň ady, tema, her hatyň teksti we onuň goşundylarynyň atlary (faýllaryň özi hiç haçan däl) hem-de gapynyň ony kimiň ýazandygyny tassyklap-tassyklamandygy, gapy arkaly iberilen her jogap iberilişi ýaly (kime gidendigi, temasy we teksti, hem-de ony taf-yň ýa-da siziň iberendigiňiz), taf-yň soňky teklibi we onuň bir setirlik sebäbi, hem-de işi ýapyp-ýapmandygyňyz ýa-da arhiwläp-arhiwlemändigiňiz. Işler tafs hyzmatynyň ammarynyň galan bölegi ýaly şifrlenip saklanýar, her hasap üçin aýratyn açar bilen däl. Iş soňky üýtgeşmesinden soň 30 gün saklanýar we taf iň köp iň täze 100 işini saklaýar. Ibermegiňize garaşýan jogaby bolan iş iň täze 100-den daşarda hem saklanýar. Taf-yň taýýarlan we iberməgiňize garaşýan jogaby teksti bilen 30 gün, işden aýry saklanýar. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<li><strong>Siziň taf-laryňyzyň işi:</strong> her taf-yň işlemeleri, söhbetdeşlikleri, hasabatlary, ýat belliklerini we olaryň eltip berýän faýllaryny, işleýji hökmünde saklanýar. Hasabyňyzdaky her bir adam taf-laryňyzyň eltip berýän faýllaryny görüp bilýär.</li><li id=\"items\"><strong>Siziň taf-laryňyzyň elementleri:</strong> taf-yň siziň üçin döredýän we täzelenen saklaýan zatlary, meselem, satyn alyş, iş, netije ýa-da faýl, işleýji hökmünde saklanýar. Taf-y dolandyrýanlar onuň ähli elementlerini görýär. Taf-yň sahypasyny görüp bilýän başga islendik adam elementi diňe şeýle ýagdaýda görýär: element her gezek ýazylanda taf diňe öz hasabyňyzyň maglumatlaryny okan bolsa we element başga hiç kimden sitata getirmeýän bolsa.</li><li><strong>Gapylar:</strong> adamlar taf-a e-poçta, Slack ýa-da Telegram arkaly ýazyp biler ýaly gapy açanyňyzda, tafs hyzmaty goşalan her bir iberijiňizi onuň e-poçta salgysy, Slack agza ID-si ýa-da Telegram ulanyjy ID-si bilen (WhatsApp gapysy üçin telefon belgisi bilen) we oňa beren adyňyz bilen, gapyny ýa-da taf-y aýyrýançaňyz saklaýar. Goşalamadyk adamyňyzyň haty kakyş hökmünde, kimiň ýazandygy we näme diýýändigi bilen, iň soňkusyndan soň 30 güne çenli size garaşýar. Goşalan iberijiniň haty taf-yň söhbetdeşligine girýär we söhbetdeşligiň galan bölegi ýaly saklanýar. Slack we Telegram hatlary öz şertleri boýunça eltýär. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var10 string
-			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(doorMailWords("tk"))
+			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesText("tk"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_privacy.templ`, Line: 55, Col: 1656}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_privacy.templ`, Line: 55, Col: 718}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var11 string
+			templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(doorMailWords("tk"))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_privacy.templ`, Line: 55, Col: 741}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -190,12 +199,12 @@ func TafsPrivacyTK() templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var11 string
-				templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("tk").Sharing)
+				var templ_7745c5c3_Var12 string
+				templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("tk").Sharing)
 				if templ_7745c5c3_Err != nil {
 					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_privacy.templ`, Line: 79, Col: 34}
 				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -208,30 +217,30 @@ func TafsPrivacyTK() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var12 string
-			templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("tk"))
+			var templ_7745c5c3_Var13 string
+			templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("tk"))
 			if templ_7745c5c3_Err != nil {
 				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_privacy.templ`, Line: 95, Col: 308}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, " Onuň tassyklamalarynyň ýazgysy: hasap gutarýança.</li><li>Enjamyň push belgisi: siz programmadan çykýança, enjamy aýyrýança ýa-da Apple ýa-da Google belgäniň ýok bolandygyny habar berýänçä. Enjamyň ýaýradylýan açary, ady, platformasy we seneleri: ulanýan wagtyňyz; çykaranyňyzdan soň ol aýrylan diýlip bellenýär we hasap pozulýança saklanýar, şonuň üçin KIFF ondan gijä galan jogaby ret edip, ozalky birini haýsy enjamyň gol çekendigini görkezip bilýär. Passkey-iň ýaýradylýan açary, id-si we ady: enjamyňky ýaly. Kompýuteriň sessiýasy: 90 güne çenli ýa-da siz çykýança.</li><li>Hasabyňyz: ol pozulýança. Hyzmat žurnallary: 30 gün. tafs we planque saklaýjylary şifrlenen wagt nokatlaýyn nusgalary 35 gün saklaýar, diňe saklaýjyny ýalňyşlykdan soň dikeltmek üçin ulanylýar.</li><li>Gapynyň işleri: işiň soňky üýtgeşmesinden soň 30 gün we her taf üçin iň köp iň täze 100 iş. Ibermegiňize garaşýan jogaby bolan iş iň täze 100-den daşarda hem saklanýar. Soraýan maglumatlaryňyzyň nusgasy dolandyrýan taf-laryňyzyň işlerini hem öz içine alýar.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, " Onuň tassyklamalarynyň ýazgysy: hasap gutarýança.</li><li>Enjamyň push belgisi: siz programmadan çykýança, enjamy aýyrýança ýa-da Apple ýa-da Google belgäniň ýok bolandygyny habar berýänçä. Enjamyň ýaýradylýan açary, ady, platformasy we seneleri: ulanýan wagtyňyz; çykaranyňyzdan soň ol aýrylan diýlip bellenýär we hasap pozulýança saklanýar, şonuň üçin KIFF ondan gijä galan jogaby ret edip, ozalky birini haýsy enjamyň gol çekendigini görkezip bilýär. Passkey-iň ýaýradylýan açary, id-si we ady: enjamyňky ýaly. Kompýuteriň sessiýasy: 90 güne çenli ýa-da siz çykýança.</li><li>Hasabyňyz: ol pozulýança. Hyzmat žurnallary: 30 gün. tafs we planque saklaýjylary şifrlenen wagt nokatlaýyn nusgalary 35 gün saklaýar, diňe saklaýjyny ýalňyşlykdan soň dikeltmek üçin ulanylýar.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			if DataExportShown {
+			if DoorCasesShown {
 				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "<li>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var13 string
-				templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("tk").Kept)
+				var templ_7745c5c3_Var14 string
+				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesWords("tk").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_privacy.templ`, Line: 100, Col: 38}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_privacy.templ`, Line: 99, Col: 37}
 				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -240,20 +249,39 @@ func TafsPrivacyTK() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "</ul><p>Galan hemme zat <a href=\"/tk/privacy#retention\">KIFF-iň Saklamak bölüminde</a> bar.</p></section><section id=\"lawful-bases\"><h2>9. Kanuny esaslar</h2><p>Şertnamany ýerine ýetirmek, hasabyňyzy we taf-laryňyzy işletmek üçin. Kanuny bähbitler, howpsuzlyk, galplyga garşy göreşmek we hyýanatçylygy anyklamak üçin. Razylyk, tafs-daky AI üçin (<a href=\"#ai\">5-nji bölüm</a>). Kanuny borç, salgyt ýazgylary üçin. Jikme-jiklikler <a href=\"/tk/privacy#lawful-bases\">KIFF-iň Gizlinlik syýasatynda</a> bar.</p></section><section id=\"rights\"><h2>10. Siziň hukuklaryňyz</h2><p>GDPR boýunça siz maglumatlaryňyza elýeterlilik, olaryň düzedilmegini, pozulmagyny, çäklendirilmegini ýa-da göçürilip bilinýän nusgasyny haýyş edip, kanuny bähbitlere esaslanýan işlemä garşy çykyp we razylygy yzyna alyp bilersiňiz. <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a> salgysyna ýazyň; biz esassyz gijikdirmezden we iň giç bir aýyň içinde jogap berýäris; çylşyrymly haýyş üçin ýene iki aý gerek bolup biler, we muny size birinji aýyň içinde aýdýarys. ")
+			if DataExportShown {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var15 string
+				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("tk").Kept)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_privacy.templ`, Line: 102, Col: 38}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "</ul><p>Galan hemme zat <a href=\"/tk/privacy#retention\">KIFF-iň Saklamak bölüminde</a> bar.</p></section><section id=\"lawful-bases\"><h2>9. Kanuny esaslar</h2><p>Şertnamany ýerine ýetirmek, hasabyňyzy we taf-laryňyzy işletmek üçin. Kanuny bähbitler, howpsuzlyk, galplyga garşy göreşmek we hyýanatçylygy anyklamak üçin. Razylyk, tafs-daky AI üçin (<a href=\"#ai\">5-nji bölüm</a>). Kanuny borç, salgyt ýazgylary üçin. Jikme-jiklikler <a href=\"/tk/privacy#lawful-bases\">KIFF-iň Gizlinlik syýasatynda</a> bar.</p></section><section id=\"rights\"><h2>10. Siziň hukuklaryňyz</h2><p>GDPR boýunça siz maglumatlaryňyza elýeterlilik, olaryň düzedilmegini, pozulmagyny, çäklendirilmegini ýa-da göçürilip bilinýän nusgasyny haýyş edip, kanuny bähbitlere esaslanýan işlemä garşy çykyp we razylygy yzyna alyp bilersiňiz. <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a> salgysyna ýazyň; biz esassyz gijikdirmezden we iň giç bir aýyň içinde jogap berýäris; çylşyrymly haýyş üçin ýene iki aý gerek bolup biler, we muny size birinji aýyň içinde aýdýarys. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var14 string
-			templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("tk"))
+			var templ_7745c5c3_Var16 string
+			templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("tk"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_privacy.templ`, Line: 111, Col: 544}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_privacy.templ`, Line: 113, Col: 544}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</p><p>tafs hasabyňyzy pozmak üçin programmany açyň, Hasap bölümine giriň we <em>Hasaby pozmak</em> düwmesine basyň, soňra tassyklaň. Muny yzyna gaýtaryp bolmaýar. Nämäniň haçan pozulýandygyny we email arkaly nädip haýyş etmelidigini <a href=\"/tk/privacy#delete-account\">KIFF-iň Gizlinlik syýasaty</a> aýdýar.</p><p>Siz <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Estoniýanyň Maglumatlary goramak inspeksiýasyna (Andmekaitse Inspektsioon)</a> ýa-da ýaşaýan ýeriňizdäki gözegçilik edaralaryna arz edip bilersiňiz.</p><p><strong>Siziň ýurduňyz.</strong> Käbir ýurtlaryň kanunlary bu syýasatyň aýdýanyndan köpüsini talap edýär. Olaryň goşýan zatlary, iňlis dilinde we ýurduň dilinde, <a href=\"/privacy/countries\">Siziň ýurduňyz</a> (iňlis dilinde) sahypasynda bar.</p></section><section id=\"more\"><h2>11. Howpsuzlyk, çagalar we üýtgetmeler</h2><p>Biziň howpsuzlyk çärelerimiz <a href=\"/security\">/security</a> sahypasynda (iňlis dilinde) bar. tafs çagalara gönükdirilmedik, we biz 16 ýaşdan kiçi çagalardan şahsy maglumatlary bilkastlaýyn ýygnamaýarys. Biz bu syýasaty <a href=\"/tk/privacy#changes\">KIFF-iň Gizlinlik syýasatynyň</a> öz üçin aýdyşy ýaly üýtgedýäris.</p></section><section id=\"contact\"><h2>12. Habarlaşmak</h2><p>Gizlinlik soraglary we haýyşlary: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Resmi hukuk habarnamalary: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Programmanyň öz şertleri <a href=\"/tk/tafs/terms\">/tafs/terms</a> sahypasynda.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "</p><p>tafs hasabyňyzy pozmak üçin programmany açyň, Hasap bölümine giriň we <em>Hasaby pozmak</em> düwmesine basyň, soňra tassyklaň. Muny yzyna gaýtaryp bolmaýar. Nämäniň haçan pozulýandygyny we email arkaly nädip haýyş etmelidigini <a href=\"/tk/privacy#delete-account\">KIFF-iň Gizlinlik syýasaty</a> aýdýar.</p><p>Siz <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Estoniýanyň Maglumatlary goramak inspeksiýasyna (Andmekaitse Inspektsioon)</a> ýa-da ýaşaýan ýeriňizdäki gözegçilik edaralaryna arz edip bilersiňiz.</p><p><strong>Siziň ýurduňyz.</strong> Käbir ýurtlaryň kanunlary bu syýasatyň aýdýanyndan köpüsini talap edýär. Olaryň goşýan zatlary, iňlis dilinde we ýurduň dilinde, <a href=\"/privacy/countries\">Siziň ýurduňyz</a> (iňlis dilinde) sahypasynda bar.</p></section><section id=\"more\"><h2>11. Howpsuzlyk, çagalar we üýtgetmeler</h2><p>Biziň howpsuzlyk çärelerimiz <a href=\"/security\">/security</a> sahypasynda (iňlis dilinde) bar. tafs çagalara gönükdirilmedik, we biz 16 ýaşdan kiçi çagalardan şahsy maglumatlary bilkastlaýyn ýygnamaýarys. Biz bu syýasaty <a href=\"/tk/privacy#changes\">KIFF-iň Gizlinlik syýasatynyň</a> öz üçin aýdyşy ýaly üýtgedýäris.</p></section><section id=\"contact\"><h2>12. Habarlaşmak</h2><p>Gizlinlik soraglary we haýyşlary: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Resmi hukuk habarnamalary: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Programmanyň öz şertleri <a href=\"/tk/tafs/terms\">/tafs/terms</a> sahypasynda.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -286,90 +314,71 @@ func tafsPrivacyGoogleTK() templ.Component {
 			}()
 		}
 		ctx = templ.InitializeContext(ctx)
-		templ_7745c5c3_Var15 := templ.GetChildren(ctx)
-		if templ_7745c5c3_Var15 == nil {
-			templ_7745c5c3_Var15 = templ.NopComponent
+		templ_7745c5c3_Var17 := templ.GetChildren(ctx)
+		if templ_7745c5c3_Var17 == nil {
+			templ_7745c5c3_Var17 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "<section id=\"google\"><h2>6. Google ulanyjy maglumatlary</h2>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "<section id=\"google\"><h2>6. Google ulanyjy maglumatlary</h2>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("tk")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<p>Siz haýyş edeniňizde, tafs taf-y Google hasabyňyza, meselem onuň işiniň ulanýan Google Sheets ýa-da Google Calendar-yna, programmanyň Connect apps bölüminde birikdirýär. Bu bölüm tafs-yň Google-dan alýan maglumatlary bilen näme edýändigini aýdýar.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "<p>Siz haýyş edeniňizde, tafs taf-y Google hasabyňyza, meselem onuň işiniň ulanýan Google Sheets ýa-da Google Calendar-yna, programmanyň Connect apps bölüminde birikdirýär. Bu bölüm tafs-yň Google-dan alýan maglumatlary bilen näme edýändigini aýdýar.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "<p>Siz haýyş edeniňizde, tafs taf-y Google hasabyňyza, meselem Gmail-iňize ýa-da onuň işiniň ulanýan Google Calendar ýa-da Google Sheets-ine, programmanyň Connect apps bölüminde birikdirýär. Bu bölüm tafs-yň Google-dan alýan maglumatlary bilen näme edýändigini aýdýar.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "<p>Siz haýyş edeniňizde, tafs taf-y Google hasabyňyza, meselem Gmail-iňize ýa-da onuň işiniň ulanýan Google Calendar ýa-da Google Sheets-ine, programmanyň Connect apps bölüminde birikdirýär. Bu bölüm tafs-yň Google-dan alýan maglumatlary bilen näme edýändigini aýdýar.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "<ul>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "<ul>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("tk")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "<li><strong>Ol näme okaýar we ýazýar:</strong> taf-yň işiniň talap edýän zatlaryny: täzelenen saklaýan hasaplaýyş jedwellerini ýa-da seredýän senenamalarynyň wakalaryny. Ol olary diňe taf-yň Card-y rugsat berýän ýerinde üýtgedýär, Card-yň çäklerinden geçýän zatlar bolsa Card-da aýdylyşy ýaly, siziň tassyklamaňyza garaşýar ýa-da ret edilýär.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "<li><strong>Ol näme okaýar we ýazýar:</strong> taf-yň işiniň talap edýän zatlaryny: täzelenen saklaýan hasaplaýyş jedwellerini ýa-da seredýän senenamalarynyň wakalaryny. Ol olary diňe taf-yň Card-y rugsat berýän ýerinde üýtgedýär, Card-yň çäklerinden geçýän zatlar bolsa Card-da aýdylyşy ýaly, siziň tassyklamaňyza garaşýar ýa-da ret edilýär.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "<li><strong>Ol näme okaýar we ýazýar:</strong> taf-yň işiniň talap edýän zatlaryny. Gmail-iňizde jogap talap edýänleri tapmak üçin habarlaryňyzy we ýazgylaryňyzy okaýar we garalamalary ýazýar; ol poçtany diňe taf-yň Card-y rugsat berýän ýerinde iberýär. Google Calendar we Google Sheets-de ol seredýän senenamalarynyň wakalaryny ýa-da täzelenen saklaýan hasaplaýyş jedwellerini okaýar we olary diňe taf-yň Card-y rugsat berýän ýerinde üýtgedýär. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "<li><strong>Ol näme okaýar we ýazýar:</strong> taf-yň işiniň talap edýän zatlaryny. Gmail-iňizde jogap talap edýänleri tapmak üçin habarlaryňyzy we ýazgylaryňyzy okaýar we garalamalary ýazýar; ol poçtany diňe taf-yň Card-y rugsat berýän ýerinde iberýär. Google Calendar we Google Sheets-de ol seredýän senenamalarynyň wakalaryny ýa-da täzelenen saklaýan hasaplaýyş jedwellerini okaýar we olary diňe taf-yň Card-y rugsat berýän ýerinde üýtgedýär. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if googleListed("Google Tasks") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "Google Tasks-da ol seredýän wezipe sanawlaryny okaýar we wezipeleri diňe taf-yň Card-y rugsat berýän ýerinde goşýar, tamamlaýar, süýşürýär ýa-da pozýar. ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "Google Tasks-da ol seredýän wezipe sanawlaryny okaýar we wezipeleri diňe taf-yň Card-y rugsat berýän ýerinde goşýar, tamamlaýar, süýşürýär ýa-da pozýar. ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "Card-yň çäklerinden geçýän zatlar Card-da aýdylyşy ýaly, siziň tassyklamaňyza garaşýar ýa-da ret edilýär.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "Card-yň çäklerinden geçýän zatlar Card-da aýdylyşy ýaly, siziň tassyklamaňyza garaşýar ýa-da ret edilýär.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "<li><strong>Näme üçin:</strong> diňe şol taf üçin gurnan işiňizi ýerine ýetirmek we size onuň haýsy Google hasabyna birikdirilendigini görkezmek üçin: birikme bilen siz aýyrýançaňyz saklanýan email salgysy.</li>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "<li><strong>Näme üçin:</strong> diňe şol taf üçin gurnan işiňizi ýerine ýetirmek we size onuň haýsy Google hasabyna birikdirilendigini görkezmek üçin: birikme bilen siz aýyrýançaňyz saklanýan email salgysy.</li>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) > 0 || len(googleInHouse("tk")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "<li><strong>Her Google programmasy nähili birigýär:</strong><ul>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "<li><strong>Her Google programmasy nähili birigýär:</strong><ul>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if len(googleManaged()) > 0 {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "<li>Biziň giriş hyzmatdaşymyz arkaly, ol <a href=\"/subprocessors\">/subprocessors</a> sahypasynda (iňlis dilinde) sanalýar: ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<li>Biziň giriş hyzmatdaşymyz arkaly, ol <a href=\"/subprocessors\">/subprocessors</a> sahypasynda (iňlis dilinde) sanalýar: ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var16 string
-				templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
+				var templ_7745c5c3_Var18 string
+				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_privacy.templ`, Line: 155, Col: 161}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_privacy.templ`, Line: 157, Col: 161}
 				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, ".</li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			if len(googleInHouse("tk")) > 0 {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<li>tafs-yň öz Google girişi arkaly, aradaky başga kompaniýa bolmazdan: ")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var17 string
-				templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_privacy.templ`, Line: 158, Col: 115}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -378,255 +387,274 @@ func tafsPrivacyGoogleTK() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			for _, a := range googlePending("tk") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "<li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var18 string
-				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_privacy.templ`, Line: 162, Col: 16}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
+			if len(googleInHouse("tk")) > 0 {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "<li>tafs-yň öz Google girişi arkaly, aradaky başga kompaniýa bolmazdan: ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var19 string
-				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("tk"))
+				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_privacy.templ`, Line: 162, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_privacy.templ`, Line: 160, Col: 115}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var20 string
-				templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("tk").Line)
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, ".</li>")
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_privacy.templ`, Line: 162, Col: 75}
+					return templ_7745c5c3_Err
+				}
+			}
+			for _, a := range googlePending("tk") {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var20 string
+				templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_privacy.templ`, Line: 164, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, " ")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
 				var templ_7745c5c3_Var21 string
-				templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("tk").AsksFor)
+				templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("tk"))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_privacy.templ`, Line: 163, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_privacy.templ`, Line: 164, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "<ul>")
+				var templ_7745c5c3_Var22 string
+				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("tk").Line)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_privacy.templ`, Line: 164, Col: 75}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, " ")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var23 string
+				templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("tk").AsksFor)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_privacy.templ`, Line: 165, Col: 42}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "<ul>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				for _, s := range a.Scopes {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, "<li><code>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "<li><code>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					var templ_7745c5c3_Var22 string
-					templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
+					var templ_7745c5c3_Var24 string
+					templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_privacy.templ`, Line: 166, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_privacy.templ`, Line: 168, Col: 26}
 					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "</code>: ")
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					var templ_7745c5c3_Var23 string
-					templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_privacy.templ`, Line: 166, Col: 45}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "</li>")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "</ul></li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "</ul>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if googleBoth() {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "Iki ýerde hem atlandyrylan programma hasabyňyza baglylykda ýa-da bir usulda, ýa-da beýleki usulda birigýär. Google-yň öz giriş sahypasy haýsyna rugsat berýändigiňizi görkezýär.")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, "</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		}
-		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "<li><strong>Siz näme rugsat berýärsiňiz:</strong> siz Google-yň öz sahypasynda girýärsiňiz we nämä rugsat berýändigiňizi saýlaýarsyňyz.<ul><li><strong>Giriş hyzmatdaşymyz arkaly:</strong> tafs diňe taf-yň gurallarynyň talap edýän elýeterliligini soraýar. Eger şol has dar elýeterlilik mümkin bolmasa, ol programmanyň adaty elýeterligini soraýar we girmezden öň muny aýdýar. Eger adaty elýeterlilik taf-yň ulanmaýan şahsy maglumatlaryny öz içine alsa, tafs birikdirmeýär.</li><li><strong>tafs-yň öz Google girişi arkaly:</strong> giriş, taf diňe okasa-da, şol programma üçin aşakda sanalan ähli elýeterliligi birden soraýar.</li></ul></li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		} else if len(googleInHouse("tk")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, "<li><strong>Siz näme rugsat berýärsiňiz:</strong> siz Google-yň öz sahypasynda girýärsiňiz we nämä rugsat berýändigiňizi saýlaýarsyňyz. Giriş, taf diňe okasa-da, şol programma üçin aşakda sanalan ähli elýeterliligi birden soraýar.</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "<li><strong>Siz näme rugsat berýärsiňiz:</strong> siz Google-yň öz sahypasynda girýärsiňiz we nämä rugsat berýändigiňizi saýlaýarsyňyz. tafs diňe taf-yň gurallarynyň talap edýän elýeterliligini soraýar. Eger şol has dar elýeterlilik mümkin bolmasa, ol programmanyň adaty elýeterligini soraýar we girmezden öň muny aýdýar. Eger adaty elýeterlilik taf-yň ulanmaýan şahsy maglumatlaryny öz içine alsa, tafs birikdirmeýär.</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "<li><strong>taf muny nähili ulanýar:</strong> taf diňe öz Card-ynda tassyklanan gurallary ulanýar. Her çagyryş hiç zat iberilmezden öň şol takyk gural we şol argumentler üçin rugsatnama bilen barlanýar, we beren elýeterliligiňizden daşardaky çagyryş ret edilýär. Haýsy hereketleriň her gezek tassyklamaňyzy soraýandygy Card-da belleýär.</li>")
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		if len(googleInHouse("tk")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "<li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if googleBoth() {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "<strong>tafs-yň öz Google girişiniň soraýan elýeterligi:</strong>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			} else {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "<strong>tafs-yň soraýan elýeterligi:</strong>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "<ul>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			for _, a := range googleInHouse("tk") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "<li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var24 string
-				templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_privacy.templ`, Line: 201, Col: 16}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "<ul>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				for _, s := range a.Scopes {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, "<li><code>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "</code>: ")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var25 string
-					templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
+					templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_privacy.templ`, Line: 204, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_privacy.templ`, Line: 168, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "</code>: ")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					var templ_7745c5c3_Var26 string
-					templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_privacy.templ`, Line: 204, Col: 45}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 59, "</li>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "</li>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "</ul></li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "</ul></li>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "</ul>Giriş näçe rugsat berse-de, taf diňe öz Card-ynda bolan gurallary ulanýar.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, "</ul>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if googleBoth() {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "Iki ýerde hem atlandyrylan programma hasabyňyza baglylykda ýa-da bir usulda, ýa-da beýleki usulda birigýär. Google-yň öz giriş sahypasy haýsyna rugsat berýändigiňizi görkezýär.")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, "</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
 		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 62, "<li><strong>Girişiňizi kim saklaýar:</strong><ul><li><strong>Giriş hyzmatdaşymyz arkaly:</strong> siziň Google girişiňizi biziň giriş hyzmatdaşymyz saklaýar, ol <a href=\"/subprocessors\">/subprocessors</a> sahypasynda (iňlis dilinde) sanalýar, we ol hiç haçan taf-a ýa-da planque-a berilmeýär. Ne taf, ne-de tafs paroluňyzy ýa-da Google belgileriňizi görmeýär. Şol bir elýeterlilige mätäç beýleki taf-yňyz girişi gaýtadan ulanýar, we her taf diňe onuň üçin tassyklan gurallaryňyzy ulanýar.</li><li><strong>tafs-yň öz Google girişi arkaly:</strong> tafs-yň öz birikme hyzmaty planque Google belgiňizi kompaniýaňyz üçin, Ýewropa Bileleşiginde (Irlandiýa) AWS KMS bilen şifrlenen görnüşde saklaýar we ony diňe taf-yň Card-y rugsat berýän çagyryşy etmek üçin ulanýar. Ol hiç haçan taf-a berilmeýär, we ne taf, ne-de AI modeli paroluňyzy ýa-da Google belgileriňizi görmeýär. Şol bir elýeterlilige mätäç beýleki taf-yňyz girişi gaýtadan ulanýar, we her taf diňe onuň üçin tassyklan gurallaryňyzy ulanýar.</li></ul></li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "<li><strong>Siz näme rugsat berýärsiňiz:</strong> siz Google-yň öz sahypasynda girýärsiňiz we nämä rugsat berýändigiňizi saýlaýarsyňyz.<ul><li><strong>Giriş hyzmatdaşymyz arkaly:</strong> tafs diňe taf-yň gurallarynyň talap edýän elýeterliligini soraýar. Eger şol has dar elýeterlilik mümkin bolmasa, ol programmanyň adaty elýeterligini soraýar we girmezden öň muny aýdýar. Eger adaty elýeterlilik taf-yň ulanmaýan şahsy maglumatlaryny öz içine alsa, tafs birikdirmeýär.</li><li><strong>tafs-yň öz Google girişi arkaly:</strong> giriş, taf diňe okasa-da, şol programma üçin aşakda sanalan ähli elýeterliligi birden soraýar.</li></ul></li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else if len(googleInHouse("tk")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "<li><strong>Girişiňizi kim saklaýar:</strong> tafs-yň öz birikme hyzmaty planque Google belgiňizi kompaniýaňyz üçin, Ýewropa Bileleşiginde (Irlandiýa) AWS KMS bilen şifrlenen görnüşde saklaýar we ony diňe taf-yň Card-y rugsat berýän çagyryşy etmek üçin ulanýar. Ol hiç haçan taf-a berilmeýär, we ne taf, ne-de AI modeli paroluňyzy ýa-da Google belgileriňizi görmeýär. Şol bir elýeterlilige mätäç beýleki taf-yňyz girişi gaýtadan ulanýar, we her taf diňe onuň üçin tassyklan gurallaryňyzy ulanýar.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "<li><strong>Siz näme rugsat berýärsiňiz:</strong> siz Google-yň öz sahypasynda girýärsiňiz we nämä rugsat berýändigiňizi saýlaýarsyňyz. Giriş, taf diňe okasa-da, şol programma üçin aşakda sanalan ähli elýeterliligi birden soraýar.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 64, "<li><strong>Girişiňizi kim saklaýar:</strong> siziň Google girişiňizi biziň giriş hyzmatdaşymyz saklaýar, ol <a href=\"/subprocessors\">/subprocessors</a> sahypasynda (iňlis dilinde) sanalýar, we ol hiç haçan taf-a ýa-da planque-a berilmeýär. Ne taf, ne-de tafs paroluňyzy ýa-da Google belgileriňizi görmeýär. Şol bir elýeterlilige mätäç beýleki taf-yňyz girişi gaýtadan ulanýar, we her taf diňe onuň üçin tassyklan gurallaryňyzy ulanýar.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "<li><strong>Siz näme rugsat berýärsiňiz:</strong> siz Google-yň öz sahypasynda girýärsiňiz we nämä rugsat berýändigiňizi saýlaýarsyňyz. tafs diňe taf-yň gurallarynyň talap edýän elýeterliligini soraýar. Eger şol has dar elýeterlilik mümkin bolmasa, ol programmanyň adaty elýeterligini soraýar we girmezden öň muny aýdýar. Eger adaty elýeterlilik taf-yň ulanmaýan şahsy maglumatlaryny öz içine alsa, tafs birikdirmeýär.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "<li><strong>taf muny nähili ulanýar:</strong> taf diňe öz Card-ynda tassyklanan gurallary ulanýar. Her çagyryş hiç zat iberilmezden öň şol takyk gural we şol argumentler üçin rugsatnama bilen barlanýar, we beren elýeterliligiňizden daşardaky çagyryş ret edilýär. Haýsy hereketleriň her gezek tassyklamaňyzy soraýandygy Card-da belleýär.</li>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		if len(googleInHouse("tk")) > 0 {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "<li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if googleBoth() {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "<strong>tafs-yň öz Google girişiniň soraýan elýeterligi:</strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			} else {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "<strong>tafs-yň soraýan elýeterligi:</strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "<ul>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			for _, a := range googleInHouse("tk") {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var26 string
+				templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_privacy.templ`, Line: 203, Col: 16}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "<ul>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				for _, s := range a.Scopes {
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 59, "<li><code>")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					var templ_7745c5c3_Var27 string
+					templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
+					if templ_7745c5c3_Err != nil {
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_privacy.templ`, Line: 206, Col: 26}
+					}
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "</code>: ")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					var templ_7745c5c3_Var28 string
+					templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
+					if templ_7745c5c3_Err != nil {
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `tk_tafs_privacy.templ`, Line: 206, Col: 45}
+					}
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var28))
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "</li>")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 62, "</ul></li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "</ul>Giriş näçe rugsat berse-de, taf diňe öz Card-ynda bolan gurallary ulanýar.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
 		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "<li><strong>Ony ýene kim alýar:</strong> taf-yň Google-dan okaýan zady, diňe siz rugsat berenizden soň (seret: <a href=\"#ai\">tafs-daky AI</a>), taf-y işledýän AI modeline gidýär, ol ony öz üpjün edijisiniň şertlerine görä 30 güne çenli saklaýar.<ul><li><strong>Giriş hyzmatdaşymyz arkaly:</strong> ol şeýle hem her çagyryşy edýän giriş hyzmatdaşymyzdan geçýär.</li><li><strong>tafs-yň öz Google girişi arkaly:</strong> planque Google-y özi çagyrýar, şonuň üçin başga hiç bir kompaniýa çagyryşy etmeýär ýa-da girişiňizi saklamaýar.</li></ul>Ikisi hem <a href=\"/subprocessors\">/subprocessors</a> sahypasynda (iňlis dilinde) sanalýar.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 64, "<li><strong>Girişiňizi kim saklaýar:</strong><ul><li><strong>Giriş hyzmatdaşymyz arkaly:</strong> siziň Google girişiňizi biziň giriş hyzmatdaşymyz saklaýar, ol <a href=\"/subprocessors\">/subprocessors</a> sahypasynda (iňlis dilinde) sanalýar, we ol hiç haçan taf-a ýa-da planque-a berilmeýär. Ne taf, ne-de tafs paroluňyzy ýa-da Google belgileriňizi görmeýär. Şol bir elýeterlilige mätäç beýleki taf-yňyz girişi gaýtadan ulanýar, we her taf diňe onuň üçin tassyklan gurallaryňyzy ulanýar.</li><li><strong>tafs-yň öz Google girişi arkaly:</strong> tafs-yň öz birikme hyzmaty planque Google belgiňizi kompaniýaňyz üçin, Ýewropa Bileleşiginde (Irlandiýa) AWS KMS bilen şifrlenen görnüşde saklaýar we ony diňe taf-yň Card-y rugsat berýän çagyryşy etmek üçin ulanýar. Ol hiç haçan taf-a berilmeýär, we ne taf, ne-de AI modeli paroluňyzy ýa-da Google belgileriňizi görmeýär. Şol bir elýeterlilige mätäç beýleki taf-yňyz girişi gaýtadan ulanýar, we her taf diňe onuň üçin tassyklan gurallaryňyzy ulanýar.</li></ul></li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else if len(googleInHouse("tk")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 66, "<li><strong>Ony ýene kim alýar:</strong> taf-yň Google-dan okaýan zady, diňe siz rugsat berenizden soň (seret: <a href=\"#ai\">tafs-daky AI</a>), taf-y işledýän AI modeline gidýär, ol ony öz üpjün edijisiniň şertlerine görä 30 güne çenli saklaýar. planque Google-y özi çagyrýar, şonuň üçin başga hiç bir kompaniýa çagyryşy etmeýär ýa-da girişiňizi saklamaýar. AI modeliniň üpjün edijisi <a href=\"/subprocessors\">/subprocessors</a> sahypasynda (iňlis dilinde) sanalýar.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "<li><strong>Girişiňizi kim saklaýar:</strong> tafs-yň öz birikme hyzmaty planque Google belgiňizi kompaniýaňyz üçin, Ýewropa Bileleşiginde (Irlandiýa) AWS KMS bilen şifrlenen görnüşde saklaýar we ony diňe taf-yň Card-y rugsat berýän çagyryşy etmek üçin ulanýar. Ol hiç haçan taf-a berilmeýär, we ne taf, ne-de AI modeli paroluňyzy ýa-da Google belgileriňizi görmeýär. Şol bir elýeterlilige mätäç beýleki taf-yňyz girişi gaýtadan ulanýar, we her taf diňe onuň üçin tassyklan gurallaryňyzy ulanýar.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 67, "<li><strong>Ony ýene kim alýar:</strong> taf-yň Google-dan okaýan zady, diňe siz rugsat berenizden soň (seret: <a href=\"#ai\">tafs-daky AI</a>), taf-y işledýän AI modeline gidýär, ol ony öz üpjün edijisiniň şertlerine görä 30 güne çenli saklaýar. Ol şeýle hem her çagyryşy edýän giriş hyzmatdaşymyzdan geçýär. Ikisi hem <a href=\"/subprocessors\">/subprocessors</a> sahypasynda (iňlis dilinde) sanalýar.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 66, "<li><strong>Girişiňizi kim saklaýar:</strong> siziň Google girişiňizi biziň giriş hyzmatdaşymyz saklaýar, ol <a href=\"/subprocessors\">/subprocessors</a> sahypasynda (iňlis dilinde) sanalýar, we ol hiç haçan taf-a ýa-da planque-a berilmeýär. Ne taf, ne-de tafs paroluňyzy ýa-da Google belgileriňizi görmeýär. Şol bir elýeterlilige mätäç beýleki taf-yňyz girişi gaýtadan ulanýar, we her taf diňe onuň üçin tassyklan gurallaryňyzy ulanýar.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 68, "<li><strong>AI-y öwretmek:</strong> Google ulanyjy maglumatlary AI modellerini öwretmek üçin ulanylmaýar.</li><li><strong>Suratlar:</strong> tafs surat ýa-da wideo döretmeýär ýa-da redaktirlemeýär: onuň AI-sy tekst ýazýar. Ol hiç haçan Google API-lerini ýa-da Google ulanyjy maglumatlaryny islendik adamyň ýakyn suratlaryny (razylyksyz ýakyn suratlar, NCII) ýa-da adamyň başga bir suratyny döretmek, redaktirlemek ýa-da paýlaşmak üçin ulanmaýar.</li>")
+		if googleBoth() {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 67, "<li><strong>Ony ýene kim alýar:</strong> taf-yň Google-dan okaýan zady, diňe siz rugsat berenizden soň (seret: <a href=\"#ai\">tafs-daky AI</a>), taf-y işledýän AI modeline gidýär, ol ony öz üpjün edijisiniň şertlerine görä 30 güne çenli saklaýar.<ul><li><strong>Giriş hyzmatdaşymyz arkaly:</strong> ol şeýle hem her çagyryşy edýän giriş hyzmatdaşymyzdan geçýär.</li><li><strong>tafs-yň öz Google girişi arkaly:</strong> planque Google-y özi çagyrýar, şonuň üçin başga hiç bir kompaniýa çagyryşy etmeýär ýa-da girişiňizi saklamaýar.</li></ul>Ikisi hem <a href=\"/subprocessors\">/subprocessors</a> sahypasynda (iňlis dilinde) sanalýar.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		} else if len(googleInHouse("tk")) > 0 {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 68, "<li><strong>Ony ýene kim alýar:</strong> taf-yň Google-dan okaýan zady, diňe siz rugsat berenizden soň (seret: <a href=\"#ai\">tafs-daky AI</a>), taf-y işledýän AI modeline gidýär, ol ony öz üpjün edijisiniň şertlerine görä 30 güne çenli saklaýar. planque Google-y özi çagyrýar, şonuň üçin başga hiç bir kompaniýa çagyryşy etmeýär ýa-da girişiňizi saklamaýar. AI modeliniň üpjün edijisi <a href=\"/subprocessors\">/subprocessors</a> sahypasynda (iňlis dilinde) sanalýar.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		} else {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 69, "<li><strong>Ony ýene kim alýar:</strong> taf-yň Google-dan okaýan zady, diňe siz rugsat berenizden soň (seret: <a href=\"#ai\">tafs-daky AI</a>), taf-y işledýän AI modeline gidýär, ol ony öz üpjün edijisiniň şertlerine görä 30 güne çenli saklaýar. Ol şeýle hem her çagyryşy edýän giriş hyzmatdaşymyzdan geçýär. Ikisi hem <a href=\"/subprocessors\">/subprocessors</a> sahypasynda (iňlis dilinde) sanalýar.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 70, "<li><strong>AI-y öwretmek:</strong> Google ulanyjy maglumatlary AI modellerini öwretmek üçin ulanylmaýar.</li><li><strong>Suratlar:</strong> tafs surat ýa-da wideo döretmeýär ýa-da redaktirlemeýär: onuň AI-sy tekst ýazýar. Ol hiç haçan Google API-lerini ýa-da Google ulanyjy maglumatlaryny islendik adamyň ýakyn suratlaryny (razylyksyz ýakyn suratlar, NCII) ýa-da adamyň başga bir suratyny döretmek, redaktirlemek ýa-da paýlaşmak üçin ulanmaýar.</li>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("tk")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 69, "<li><strong>Näçe wagt we nirede:</strong> hasaplaýyş jedwelleriňiz we wakalaryňyz Google hasabyňyzda galýar. tafs-yň öz saklaýjysynda guralyň gaýtaran zady diňe taf-yň işlemesi gutarýança saklanýar. Her çagyryşy geçirýän planque Google-yň gaýtaran zadyny 24 sagat saklaýar, şonuň üçin gaýtalanan çagyryş şol bir jogaby alýar we hiç haçan iki gezek iberilmeýär; ondan soň ol diňe çagyryşyň iberilendigini saklaýar. Söhbetdeşlikde diňe okalan zat şifrlenen görnüşde saklanýar, söhbetdeşlik bir sagat hereketsiz bolýança we okalandan soň iň köp dört sagada çenli ulanylýar, soňra bolsa birnäçe günüň içinde awtomatiki pozulýar. Işlemäniň ýazgysy we onuň söhbetdeşligi 30 gün saklanýar, taf-yň bellikleri bolsa siz taf-y aýyrýançaňyz (seret: <a href=\"#retention\">Ony näçe wagt saklaýarys</a>).</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 71, "<li><strong>Näçe wagt we nirede:</strong> hasaplaýyş jedwelleriňiz we wakalaryňyz Google hasabyňyzda galýar. tafs-yň öz saklaýjysynda guralyň gaýtaran zady diňe taf-yň işlemesi gutarýança saklanýar. Her çagyryşy geçirýän planque Google-yň gaýtaran zadyny 24 sagat saklaýar, şonuň üçin gaýtalanan çagyryş şol bir jogaby alýar we hiç haçan iki gezek iberilmeýär; ondan soň ol diňe çagyryşyň iberilendigini saklaýar. Söhbetdeşlikde diňe okalan zat şifrlenen görnüşde saklanýar, söhbetdeşlik bir sagat hereketsiz bolýança we okalandan soň iň köp dört sagada çenli ulanylýar, soňra bolsa birnäçe günüň içinde awtomatiki pozulýar. Işlemäniň ýazgysy we onuň söhbetdeşligi 30 gün saklanýar, taf-yň bellikleri bolsa siz taf-y aýyrýançaňyz (seret: <a href=\"#retention\">Ony näçe wagt saklaýarys</a>).</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 70, "<li><strong>Näçe wagt we nirede:</strong> garalamalaryňyz, wakalaryňyz we hasaplaýyş jedwelleriňiz Google hasabyňyzda galýar. tafs-yň öz saklaýjysynda guralyň gaýtaran zady diňe taf-yň işlemesi gutarýança saklanýar. Her çagyryşy geçirýän planque Google-yň gaýtaran zadyny 24 sagat saklaýar, şonuň üçin gaýtalanan çagyryş şol bir jogaby alýar we hiç haçan iki gezek iberilmeýär; ondan soň ol diňe çagyryşyň iberilendigini saklaýar. Söhbetdeşlikde diňe okalan zat şifrlenen görnüşde saklanýar, söhbetdeşlik bir sagat hereketsiz bolýança we okalandan soň iň köp dört sagada çenli ulanylýar, soňra bolsa birnäçe günüň içinde awtomatiki pozulýar. Işlemäniň ýazgysy we onuň söhbetdeşligi 30 gün saklanýar, taf-yň bellikleri bolsa siz taf-y aýyrýançaňyz (seret: <a href=\"#retention\">Ony näçe wagt saklaýarys</a>). Her çagyryşy edýän giriş hyzmatdaşymyz hem iberileni we Google-yň gaýtaranyny öz žurnallarynda bir ýyla çenli, Amerikanyň Birleşen Ştatlarynda saklap biler.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 72, "<li><strong>Näçe wagt we nirede:</strong> garalamalaryňyz, wakalaryňyz we hasaplaýyş jedwelleriňiz Google hasabyňyzda galýar. tafs-yň öz saklaýjysynda guralyň gaýtaran zady diňe taf-yň işlemesi gutarýança saklanýar. Her çagyryşy geçirýän planque Google-yň gaýtaran zadyny 24 sagat saklaýar, şonuň üçin gaýtalanan çagyryş şol bir jogaby alýar we hiç haçan iki gezek iberilmeýär; ondan soň ol diňe çagyryşyň iberilendigini saklaýar. Söhbetdeşlikde diňe okalan zat şifrlenen görnüşde saklanýar, söhbetdeşlik bir sagat hereketsiz bolýança we okalandan soň iň köp dört sagada çenli ulanylýar, soňra bolsa birnäçe günüň içinde awtomatiki pozulýar. Işlemäniň ýazgysy we onuň söhbetdeşligi 30 gün saklanýar, taf-yň bellikleri bolsa siz taf-y aýyrýançaňyz (seret: <a href=\"#retention\">Ony näçe wagt saklaýarys</a>). Her çagyryşy edýän giriş hyzmatdaşymyz hem iberileni we Google-yň gaýtaranyny öz žurnallarynda bir ýyla çenli, Amerikanyň Birleşen Ştatlarynda saklap biler.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 71, "<li><strong>Ony togtatmak:</strong><ul><li>Programmada Connect apps bölüminde ýa-da taf-yň Card goýmasynda Google-y aýyryň. Onuň Google gurallary derrew togtaýar, we tafs Google-dan girişi derrew ýatyrmagy haýyş edýär; bu birneme soň tamamlanyp biler.</li><li>taf-y aýyryň, onuň birikmeleri onuň bilen gutarýar. Başga taf-yňyzyň henizem ulanýan Google girişi iň soňky taf gidýänçä galýar.</li><li>tafs-yň elýeterligini islendik wagt Google Account-yňyzda aýyryp bilersiňiz, <a href=\"https://myaccount.google.com/permissions\">myaccount.google.com/permissions</a> salgysynda. taf-laryňyz Google-a ýetmegini bes edýär, we programma size Google birikmesiniň çykarylandygyny aýdýar.</li><li>Hasabyňyzy pozuň: onuň taf-lary, söhbetdeşlikleri, bellikleri, faýllary we birikmeleri derrew, we wagt nokatlaýyn nusgalaryndan 35 gün içinde pozulýar, we onuň Google belgileri Google rugsat berýän ýerinde ýatyrylýar.</li></ul></li></ul><p lang=\"en\">tafs's use and transfer to any other app of information received from Google APIs will adhere to <a href=\"https://developers.google.com/terms/api-services-user-data-policy\">Google API Services User Data Policy</a>, including the Limited Use requirements.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 73, "<li><strong>Ony togtatmak:</strong><ul><li>Programmada Connect apps bölüminde ýa-da taf-yň Card goýmasynda Google-y aýyryň. Onuň Google gurallary derrew togtaýar, we tafs Google-dan girişi derrew ýatyrmagy haýyş edýär; bu birneme soň tamamlanyp biler.</li><li>taf-y aýyryň, onuň birikmeleri onuň bilen gutarýar. Başga taf-yňyzyň henizem ulanýan Google girişi iň soňky taf gidýänçä galýar.</li><li>tafs-yň elýeterligini islendik wagt Google Account-yňyzda aýyryp bilersiňiz, <a href=\"https://myaccount.google.com/permissions\">myaccount.google.com/permissions</a> salgysynda. taf-laryňyz Google-a ýetmegini bes edýär, we programma size Google birikmesiniň çykarylandygyny aýdýar.</li><li>Hasabyňyzy pozuň: onuň taf-lary, söhbetdeşlikleri, bellikleri, faýllary we birikmeleri derrew, we wagt nokatlaýyn nusgalaryndan 35 gün içinde pozulýar, we onuň Google belgileri Google rugsat berýän ýerinde ýatyrylýar.</li></ul></li></ul><p lang=\"en\">tafs's use and transfer to any other app of information received from Google APIs will adhere to <a href=\"https://developers.google.com/terms/api-services-user-data-policy\">Google API Services User Data Policy</a>, including the Limited Use requirements.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

@@ -159,16 +159,25 @@ func TafsPrivacyKA() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<li><strong>თქვენი taf-ების სამუშაო:</strong> თითოეული taf-ის გაშვებები, საუბრები, ანგარიშები, მეხსიერების ჩანაწერები და ფაილები, რომლებსაც აწვდის, ინახება დამმუშავებლის რანგით. თქვენი ანგარიშის ყველას შეუძლია თქვენი taf-ების მიერ მიწოდებული ფაილების ნახვა.</li><li id=\"items\"><strong>თქვენი taf-ების ელემენტები:</strong> ის, რასაც taf ქმნის და განახლებულს ინახავს თქვენთვის, მაგალითად შესყიდვა, საქმე, შედეგი ან ფაილი, ინახება დამმუშავებლის რანგით. ვინც taf-ს მართავს, ხედავს მის ყველა ელემენტს. ნებისმიერი სხვა, ვისაც შეუძლია taf-ის გვერდის ნახვა, ელემენტს ხედავს მხოლოდ იმ შემთხვევაში, თუ ყოველ ჯერზე, როცა ის ჩაიწერა, taf კითხულობდა მხოლოდ თქვენი საკუთარი ანგარიშის მონაცემებს და ელემენტი არავის სხვას არ ციტირებს.</li><li><strong>კარები:</strong> როცა კარს ხსნით, რომ ხალხმა taf-ს ელფოსტით, Slack-ით ან Telegram-ით მისწეროს, tafs სერვისი ინახავს თქვენ მიერ დაწყვილებულ თითოეულ გამგზავნს მისი ელფოსტის მისამართით, Slack-ის წევრის ID-ით ან Telegram-ის მომხმარებლის ID-ით (WhatsApp-ის კარისთვის ტელეფონის ნომრით), თქვენ მიერ დარქმეული სახელით, სანამ კარს ან taf-ს არ წაშლით. იმის შეტყობინება, ვინც არ დაგიწყვილებიათ, გელოდებათ როგორც კაკუნი, ვინ დაწერა და რას ამბობს, ბოლოს შემდეგ 30 დღემდე. დაწყვილებული გამგზავნის შეტყობინება შედის taf-ის საუბარში და ინახება ისე, როგორც საუბრის დანარჩენი ნაწილი. Slack და Telegram შეტყობინებებს საკუთარი პირობებით გადასცემენ. კარის გავლით ყოველი მიმოწერისთვის tafs სერვისი ინახავს საქმეს: ვინ დაწერა და მისი სახელი, თემა, თითოეული შეტყობინების ტექსტი მისი დანართების სახელებით (არასდროს თავად ფაილები) და დაადასტურა თუ არა კარმა, ვინ დაწერა, კარის გავლით გაგზავნილი თითოეული პასუხი ისე, როგორც გაიგზავნა (ვის, მისი თემა და ტექსტი, და გაგზავნა თუ არა ის taf-მა თუ თქვენ), taf-ის ბოლო წინადადება მისი ერთხაზიანი მიზეზით, და დახურეთ თუ დაარქივეთ საქმე. საქმეები ინახება დაშიფრული, ისევე როგორც tafs სერვისის საცავის დანარჩენი ნაწილი, და არა ცალკე გასაღებით თითოეული ანგარიშისთვის. საქმე ინახება მისი ბოლო ცვლილებიდან 30 დღის განმავლობაში, და taf ინახავს მაქსიმუმ თავის 100 უახლეს საქმეს. საქმე, რომელშიც პასუხი თქვენს გაგზავნას ელოდება, ინახება 100 უახლესის მიღმაც. taf-ის მომზადებული პასუხი, რომელიც თქვენს გაგზავნას ელოდება, ინახება თავისი ტექსტით 30 დღე, საქმისგან ცალკე. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "<li><strong>თქვენი taf-ების სამუშაო:</strong> თითოეული taf-ის გაშვებები, საუბრები, ანგარიშები, მეხსიერების ჩანაწერები და ფაილები, რომლებსაც აწვდის, ინახება დამმუშავებლის რანგით. თქვენი ანგარიშის ყველას შეუძლია თქვენი taf-ების მიერ მიწოდებული ფაილების ნახვა.</li><li id=\"items\"><strong>თქვენი taf-ების ელემენტები:</strong> ის, რასაც taf ქმნის და განახლებულს ინახავს თქვენთვის, მაგალითად შესყიდვა, საქმე, შედეგი ან ფაილი, ინახება დამმუშავებლის რანგით. ვინც taf-ს მართავს, ხედავს მის ყველა ელემენტს. ნებისმიერი სხვა, ვისაც შეუძლია taf-ის გვერდის ნახვა, ელემენტს ხედავს მხოლოდ იმ შემთხვევაში, თუ ყოველ ჯერზე, როცა ის ჩაიწერა, taf კითხულობდა მხოლოდ თქვენი საკუთარი ანგარიშის მონაცემებს და ელემენტი არავის სხვას არ ციტირებს.</li><li><strong>კარები:</strong> როცა კარს ხსნით, რომ ხალხმა taf-ს ელფოსტით, Slack-ით ან Telegram-ით მისწეროს, tafs სერვისი ინახავს თქვენ მიერ დაწყვილებულ თითოეულ გამგზავნს მისი ელფოსტის მისამართით, Slack-ის წევრის ID-ით ან Telegram-ის მომხმარებლის ID-ით (WhatsApp-ის კარისთვის ტელეფონის ნომრით), თქვენ მიერ დარქმეული სახელით, სანამ კარს ან taf-ს არ წაშლით. იმის შეტყობინება, ვინც არ დაგიწყვილებიათ, გელოდებათ როგორც კაკუნი, ვინ დაწერა და რას ამბობს, ბოლოს შემდეგ 30 დღემდე. დაწყვილებული გამგზავნის შეტყობინება შედის taf-ის საუბარში და ინახება ისე, როგორც საუბრის დანარჩენი ნაწილი. Slack და Telegram შეტყობინებებს საკუთარი პირობებით გადასცემენ. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var10 string
-			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(doorMailWords("ka"))
+			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesText("ka"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_privacy.templ`, Line: 54, Col: 3739}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_privacy.templ`, Line: 54, Col: 1557}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var11 string
+			templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(doorMailWords("ka"))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_privacy.templ`, Line: 54, Col: 1580}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -189,12 +198,12 @@ func TafsPrivacyKA() templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var11 string
-				templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("ka").Sharing)
+				var templ_7745c5c3_Var12 string
+				templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("ka").Sharing)
 				if templ_7745c5c3_Err != nil {
 					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_privacy.templ`, Line: 78, Col: 34}
 				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -207,30 +216,30 @@ func TafsPrivacyKA() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var12 string
-			templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("ka"))
+			var templ_7745c5c3_Var13 string
+			templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("ka"))
 			if templ_7745c5c3_Err != nil {
 				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_privacy.templ`, Line: 94, Col: 640}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, " მისი დადასტურებების ჩანაწერი: ანგარიშის დასრულებამდე.</li><li>მოწყობილობის push token-ი: აპიდან გასვლამდე, მოწყობილობის ამოღებამდე ან სანამ Apple ან Google არ შეატყობინებს, რომ token-ი აღარ არსებობს. მოწყობილობის საჯარო გასაღები, სახელი, პლატფორმა და თარიღები: სანამ იყენებთ; გამოსვლის შემდეგ აღინიშნება ამოღებულად და ინახება ანგარიშის წაშლამდე, რათა KIFF-მა შეძლოს მისგან დაგვიანებული პასუხის უარყოფა და აჩვენოს, რომელმა მოწყობილობამ მოაწერა ხელი უფრო ადრინდელს. passkey-ის საჯარო გასაღები, id და სახელი: როგორც მისი მოწყობილობისა. კომპიუტერის სესია: 90 დღემდე ან სანამ არ გახვალთ.</li><li>თქვენი ანგარიში: წაშლამდე. სერვისის ჟურნალები: 30 დღე. tafs-ისა და planque-ის საცავები ინახავენ დაშიფრულ მომენტალურ ასლებს 35 დღით, რომლებიც გამოიყენება მხოლოდ საცავის ჩავარდნის შემდეგ აღსადგენად.</li><li>კარის საქმეები: საქმის ბოლო ცვლილებიდან 30 დღე და მაქსიმუმ 100 უახლესი თითო taf-ზე. საქმე, რომელშიც პასუხი თქვენს გაგზავნას ელოდება, ინახება 100 უახლესის მიღმაც. თქვენი მონაცემების ასლი, რომელსაც მოითხოვთ, მოიცავს იმ taf-ების საქმეებს, რომლებსაც თქვენ მართავთ.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, " მისი დადასტურებების ჩანაწერი: ანგარიშის დასრულებამდე.</li><li>მოწყობილობის push token-ი: აპიდან გასვლამდე, მოწყობილობის ამოღებამდე ან სანამ Apple ან Google არ შეატყობინებს, რომ token-ი აღარ არსებობს. მოწყობილობის საჯარო გასაღები, სახელი, პლატფორმა და თარიღები: სანამ იყენებთ; გამოსვლის შემდეგ აღინიშნება ამოღებულად და ინახება ანგარიშის წაშლამდე, რათა KIFF-მა შეძლოს მისგან დაგვიანებული პასუხის უარყოფა და აჩვენოს, რომელმა მოწყობილობამ მოაწერა ხელი უფრო ადრინდელს. passkey-ის საჯარო გასაღები, id და სახელი: როგორც მისი მოწყობილობისა. კომპიუტერის სესია: 90 დღემდე ან სანამ არ გახვალთ.</li><li>თქვენი ანგარიში: წაშლამდე. სერვისის ჟურნალები: 30 დღე. tafs-ისა და planque-ის საცავები ინახავენ დაშიფრულ მომენტალურ ასლებს 35 დღით, რომლებიც გამოიყენება მხოლოდ საცავის ჩავარდნის შემდეგ აღსადგენად.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			if DataExportShown {
+			if DoorCasesShown {
 				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "<li>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var13 string
-				templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("ka").Kept)
+				var templ_7745c5c3_Var14 string
+				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesWords("ka").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_privacy.templ`, Line: 99, Col: 38}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_privacy.templ`, Line: 98, Col: 37}
 				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -239,20 +248,39 @@ func TafsPrivacyKA() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "</ul><p>ყველაფერი დანარჩენი არის <a href=\"/ka/privacy#retention\">KIFF-ის შენახვის განყოფილებაში</a>.</p></section><section id=\"lawful-bases\"><h2>9. სამართლებრივი საფუძვლები</h2><p>ხელშეკრულების შესრულება, თქვენი ანგარიშისა და თქვენი taf-ების მართვისთვის. ლეგიტიმური ინტერესები, უსაფრთხოების, თაღლითობის პრევენციისა და ბოროტად გამოყენების აღმოჩენისთვის. თანხმობა, AI-სთვის tafs-ში (<a href=\"#ai\">მუხლი 5</a>). კანონისმიერი ვალდებულება, საგადასახადო ჩანაწერებისთვის. <a href=\"/ka/privacy#lawful-bases\">KIFF-ის კონფიდენციალურობის პოლიტიკა</a> დეტალებს შეიცავს.</p></section><section id=\"rights\"><h2>10. თქვენი უფლებები</h2><p>GDPR-ის მიხედვით შეგიძლიათ მოითხოვოთ წვდომა თქვენს მონაცემებზე, მათი შესწორება, წაშლა, შეზღუდვა ან გადატანადი ასლი, შეეწინააღმდეგოთ ლეგიტიმურ ინტერესებზე დაფუძნებულ დამუშავებას და გააუქმოთ თანხმობა. გამოგვიგზავნეთ ელფოსტა მისამართზე <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; ვპასუხობთ უსაფუძვლო დაყოვნების გარეშე და არაუგვიანეს ერთი თვისა; რთული მოთხოვნისთვის შეიძლება კიდევ ორი თვე დაგვჭირდეს და ამას პირველი თვის განმავლობაში გაცნობებთ. ")
+			if DataExportShown {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var15 string
+				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("ka").Kept)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_privacy.templ`, Line: 101, Col: 38}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "</ul><p>ყველაფერი დანარჩენი არის <a href=\"/ka/privacy#retention\">KIFF-ის შენახვის განყოფილებაში</a>.</p></section><section id=\"lawful-bases\"><h2>9. სამართლებრივი საფუძვლები</h2><p>ხელშეკრულების შესრულება, თქვენი ანგარიშისა და თქვენი taf-ების მართვისთვის. ლეგიტიმური ინტერესები, უსაფრთხოების, თაღლითობის პრევენციისა და ბოროტად გამოყენების აღმოჩენისთვის. თანხმობა, AI-სთვის tafs-ში (<a href=\"#ai\">მუხლი 5</a>). კანონისმიერი ვალდებულება, საგადასახადო ჩანაწერებისთვის. <a href=\"/ka/privacy#lawful-bases\">KIFF-ის კონფიდენციალურობის პოლიტიკა</a> დეტალებს შეიცავს.</p></section><section id=\"rights\"><h2>10. თქვენი უფლებები</h2><p>GDPR-ის მიხედვით შეგიძლიათ მოითხოვოთ წვდომა თქვენს მონაცემებზე, მათი შესწორება, წაშლა, შეზღუდვა ან გადატანადი ასლი, შეეწინააღმდეგოთ ლეგიტიმურ ინტერესებზე დაფუძნებულ დამუშავებას და გააუქმოთ თანხმობა. გამოგვიგზავნეთ ელფოსტა მისამართზე <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; ვპასუხობთ უსაფუძვლო დაყოვნების გარეშე და არაუგვიანეს ერთი თვისა; რთული მოთხოვნისთვის შეიძლება კიდევ ორი თვე დაგვჭირდეს და ამას პირველი თვის განმავლობაში გაცნობებთ. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var14 string
-			templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("ka"))
+			var templ_7745c5c3_Var16 string
+			templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("ka"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_privacy.templ`, Line: 110, Col: 1162}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_privacy.templ`, Line: 112, Col: 1162}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</p><p>თქვენი tafs ანგარიშის წასაშლელად გახსენით აპი, გადადით ანგარიშზე და შეეხეთ <em>ანგარიშის წაშლა</em>, შემდეგ დაადასტურეთ. ვერ გაუქმდება. <a href=\"/ka/privacy#delete-account\">KIFF-ის კონფიდენციალურობის პოლიტიკა</a> ამბობს, რა იშლება და როდის, და როგორ მოითხოვოთ ელფოსტით.</p><p>შეგიძლიათ იჩივლოთ <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">ესტონეთის მონაცემთა დაცვის ინსპექციაში (Andmekaitse Inspektsioon)</a> ან ზედამხედველ ორგანოში, სადაც ცხოვრობთ.</p><p><strong>თქვენი ქვეყანა.</strong> ზოგიერთი ქვეყნის კანონები ამ პოლიტიკაზე მეტს ითხოვს. რასაც ისინი ამატებენ, ინგლისურად და ქვეყნის ენაზე, არის გვერდზე <a href=\"/privacy/countries\">თქვენი ქვეყანა</a> (ინგლისურად).</p></section><section id=\"more\"><h2>11. უსაფრთხოება, ბავშვები და ცვლილებები</h2><p>ჩვენი უსაფრთხოების ზომები არის მისამართზე <a href=\"/security\">/security</a> (ინგლისურად). tafs ბავშვებისთვის არ არის განკუთვნილი, და შეგნებულად არ ვაგროვებთ პერსონალურ მონაცემებს 16 წლამდე ბავშვებისგან. ამ პოლიტიკას ვცვლით ისე, როგორც <a href=\"/ka/privacy#changes\">KIFF-ის კონფიდენციალურობის პოლიტიკა</a> ამბობს საკუთარისთვის.</p></section><section id=\"contact\"><h2>12. კონტაქტი</h2><p>კითხვები და მოთხოვნები კონფიდენციალურობაზე: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. ოფიციალური სამართლებრივი შეტყობინებები: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. აპის საკუთარი პირობები არის მისამართზე <a href=\"/ka/tafs/terms\">/tafs/terms</a>.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "</p><p>თქვენი tafs ანგარიშის წასაშლელად გახსენით აპი, გადადით ანგარიშზე და შეეხეთ <em>ანგარიშის წაშლა</em>, შემდეგ დაადასტურეთ. ვერ გაუქმდება. <a href=\"/ka/privacy#delete-account\">KIFF-ის კონფიდენციალურობის პოლიტიკა</a> ამბობს, რა იშლება და როდის, და როგორ მოითხოვოთ ელფოსტით.</p><p>შეგიძლიათ იჩივლოთ <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">ესტონეთის მონაცემთა დაცვის ინსპექციაში (Andmekaitse Inspektsioon)</a> ან ზედამხედველ ორგანოში, სადაც ცხოვრობთ.</p><p><strong>თქვენი ქვეყანა.</strong> ზოგიერთი ქვეყნის კანონები ამ პოლიტიკაზე მეტს ითხოვს. რასაც ისინი ამატებენ, ინგლისურად და ქვეყნის ენაზე, არის გვერდზე <a href=\"/privacy/countries\">თქვენი ქვეყანა</a> (ინგლისურად).</p></section><section id=\"more\"><h2>11. უსაფრთხოება, ბავშვები და ცვლილებები</h2><p>ჩვენი უსაფრთხოების ზომები არის მისამართზე <a href=\"/security\">/security</a> (ინგლისურად). tafs ბავშვებისთვის არ არის განკუთვნილი, და შეგნებულად არ ვაგროვებთ პერსონალურ მონაცემებს 16 წლამდე ბავშვებისგან. ამ პოლიტიკას ვცვლით ისე, როგორც <a href=\"/ka/privacy#changes\">KIFF-ის კონფიდენციალურობის პოლიტიკა</a> ამბობს საკუთარისთვის.</p></section><section id=\"contact\"><h2>12. კონტაქტი</h2><p>კითხვები და მოთხოვნები კონფიდენციალურობაზე: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. ოფიციალური სამართლებრივი შეტყობინებები: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. აპის საკუთარი პირობები არის მისამართზე <a href=\"/ka/tafs/terms\">/tafs/terms</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -285,90 +313,71 @@ func tafsPrivacyGoogleKA() templ.Component {
 			}()
 		}
 		ctx = templ.InitializeContext(ctx)
-		templ_7745c5c3_Var15 := templ.GetChildren(ctx)
-		if templ_7745c5c3_Var15 == nil {
-			templ_7745c5c3_Var15 = templ.NopComponent
+		templ_7745c5c3_Var17 := templ.GetChildren(ctx)
+		if templ_7745c5c3_Var17 == nil {
+			templ_7745c5c3_Var17 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "<section id=\"google\"><h2>6. Google-ის მომხმარებლის მონაცემები</h2>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "<section id=\"google\"><h2>6. Google-ის მომხმარებლის მონაცემები</h2>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("ka")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<p>როცა ამას ითხოვთ, tafs აკავშირებს taf-ს თქვენს Google ანგარიშთან, მაგალითად Google Sheets-თან ან Google Calendar-თან, რომელსაც მისი სამუშაო იყენებს, აპის „აპების დაკავშირება“ განყოფილებაში. ეს განყოფილება ამბობს, რას აკეთებს tafs იმ მონაცემებით, რომლებსაც Google-ისგან იღებს.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "<p>როცა ამას ითხოვთ, tafs აკავშირებს taf-ს თქვენს Google ანგარიშთან, მაგალითად Google Sheets-თან ან Google Calendar-თან, რომელსაც მისი სამუშაო იყენებს, აპის „აპების დაკავშირება“ განყოფილებაში. ეს განყოფილება ამბობს, რას აკეთებს tafs იმ მონაცემებით, რომლებსაც Google-ისგან იღებს.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "<p>როცა ამას ითხოვთ, tafs აკავშირებს taf-ს თქვენს Google ანგარიშთან, მაგალითად თქვენს Gmail-თან, ან Google Calendar-თან ან Google Sheets-თან, რომელსაც მისი სამუშაო იყენებს, აპის „აპების დაკავშირება“ განყოფილებაში. ეს განყოფილება ამბობს, რას აკეთებს tafs იმ მონაცემებით, რომლებსაც Google-ისგან იღებს.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "<p>როცა ამას ითხოვთ, tafs აკავშირებს taf-ს თქვენს Google ანგარიშთან, მაგალითად თქვენს Gmail-თან, ან Google Calendar-თან ან Google Sheets-თან, რომელსაც მისი სამუშაო იყენებს, აპის „აპების დაკავშირება“ განყოფილებაში. ეს განყოფილება ამბობს, რას აკეთებს tafs იმ მონაცემებით, რომლებსაც Google-ისგან იღებს.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "<ul>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "<ul>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("ka")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "<li><strong>რას კითხულობს და წერს:</strong> რაც taf-ის სამუშაოს სჭირდება: ცხრილები, რომლებსაც განახლებულად ინახავს, ან მოვლენები კალენდრებში, რომლებზეც ზრუნავს. ცვლის მხოლოდ იქ, სადაც taf-ის Card უშვებს, და ყველაფერი Card-ის ლიმიტებს მიღმა ელოდება თქვენს დამტკიცებას ან უარიყოფა, როგორც Card ადგენს.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "<li><strong>რას კითხულობს და წერს:</strong> რაც taf-ის სამუშაოს სჭირდება: ცხრილები, რომლებსაც განახლებულად ინახავს, ან მოვლენები კალენდრებში, რომლებზეც ზრუნავს. ცვლის მხოლოდ იქ, სადაც taf-ის Card უშვებს, და ყველაფერი Card-ის ლიმიტებს მიღმა ელოდება თქვენს დამტკიცებას ან უარიყოფა, როგორც Card ადგენს.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "<li><strong>რას კითხულობს და წერს:</strong> რაც taf-ის სამუშაოს სჭირდება. თქვენს Gmail-ში კითხულობს თქვენს შეტყობინებებსა და ჯაჭვებს, რათა იპოვოს ისინი, რომლებსაც პასუხი სჭირდება, და წერს მონახაზებს; ფოსტას აგზავნის მხოლოდ იქ, სადაც taf-ის Card უშვებს. Google Calendar-სა და Google Sheets-ში კითხულობს მოვლენებს კალენდრებში, რომლებზეც ზრუნავს, ან ცხრილებს, რომლებსაც განახლებულად ინახავს, და ცვლის მხოლოდ იქ, სადაც taf-ის Card უშვებს. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "<li><strong>რას კითხულობს და წერს:</strong> რაც taf-ის სამუშაოს სჭირდება. თქვენს Gmail-ში კითხულობს თქვენს შეტყობინებებსა და ჯაჭვებს, რათა იპოვოს ისინი, რომლებსაც პასუხი სჭირდება, და წერს მონახაზებს; ფოსტას აგზავნის მხოლოდ იქ, სადაც taf-ის Card უშვებს. Google Calendar-სა და Google Sheets-ში კითხულობს მოვლენებს კალენდრებში, რომლებზეც ზრუნავს, ან ცხრილებს, რომლებსაც განახლებულად ინახავს, და ცვლის მხოლოდ იქ, სადაც taf-ის Card უშვებს. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if googleListed("Google Tasks") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "Google Tasks-ში კითხულობს ამოცანების სიებს, რომლებზეც ზრუნავს, და ამატებს, ასრულებს, გადააქვს ან შლის ამოცანებს მხოლოდ იქ, სადაც taf-ის Card უშვებს. ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "Google Tasks-ში კითხულობს ამოცანების სიებს, რომლებზეც ზრუნავს, და ამატებს, ასრულებს, გადააქვს ან შლის ამოცანებს მხოლოდ იქ, სადაც taf-ის Card უშვებს. ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "ყველაფერი Card-ის ლიმიტებს მიღმა ელოდება თქვენს დამტკიცებას ან უარიყოფა, როგორც Card ადგენს.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "ყველაფერი Card-ის ლიმიტებს მიღმა ელოდება თქვენს დამტკიცებას ან უარიყოფა, როგორც Card ადგენს.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "<li><strong>რატომ:</strong> მხოლოდ იმ სამუშაოს შესასრულებლად, რომელიც ამ taf-ისთვის დააყენეთ, და იმის საჩვენებლად, რომელ Google ანგარიშთანაა დაკავშირებული: მისი ელფოსტის მისამართი, რომელიც კავშირთან ერთად ინახება, სანამ არ გათიშავთ.</li>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "<li><strong>რატომ:</strong> მხოლოდ იმ სამუშაოს შესასრულებლად, რომელიც ამ taf-ისთვის დააყენეთ, და იმის საჩვენებლად, რომელ Google ანგარიშთანაა დაკავშირებული: მისი ელფოსტის მისამართი, რომელიც კავშირთან ერთად ინახება, სანამ არ გათიშავთ.</li>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) > 0 || len(googleInHouse("ka")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "<li><strong>როგორ უკავშირდება თითოეული Google აპი:</strong><ul>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "<li><strong>როგორ უკავშირდება თითოეული Google აპი:</strong><ul>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if len(googleManaged()) > 0 {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "<li>ჩვენი შესვლის პარტნიორის გავლით, ჩამოთვლილი მისამართზე <a href=\"/subprocessors\">/subprocessors</a> (ინგლისურად): ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<li>ჩვენი შესვლის პარტნიორის გავლით, ჩამოთვლილი მისამართზე <a href=\"/subprocessors\">/subprocessors</a> (ინგლისურად): ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var16 string
-				templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
+				var templ_7745c5c3_Var18 string
+				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_privacy.templ`, Line: 154, Col: 266}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_privacy.templ`, Line: 156, Col: 266}
 				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, ".</li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			if len(googleInHouse("ka")) > 0 {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<li>tafs-ის საკუთარი Google შესვლის გავლით, სხვა კომპანიის გარეშე შუაში: ")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var17 string
-				templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_privacy.templ`, Line: 157, Col: 205}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -377,255 +386,274 @@ func tafsPrivacyGoogleKA() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			for _, a := range googlePending("ka") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "<li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var18 string
-				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_privacy.templ`, Line: 161, Col: 16}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
+			if len(googleInHouse("ka")) > 0 {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "<li>tafs-ის საკუთარი Google შესვლის გავლით, სხვა კომპანიის გარეშე შუაში: ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var19 string
-				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("ka"))
+				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_privacy.templ`, Line: 161, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_privacy.templ`, Line: 159, Col: 205}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var20 string
-				templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("ka").Line)
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, ".</li>")
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_privacy.templ`, Line: 161, Col: 75}
+					return templ_7745c5c3_Err
+				}
+			}
+			for _, a := range googlePending("ka") {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var20 string
+				templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_privacy.templ`, Line: 163, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, " ")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
 				var templ_7745c5c3_Var21 string
-				templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("ka").AsksFor)
+				templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("ka"))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_privacy.templ`, Line: 162, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_privacy.templ`, Line: 163, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "<ul>")
+				var templ_7745c5c3_Var22 string
+				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("ka").Line)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_privacy.templ`, Line: 163, Col: 75}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, " ")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var23 string
+				templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("ka").AsksFor)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_privacy.templ`, Line: 164, Col: 42}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "<ul>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				for _, s := range a.Scopes {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, "<li><code>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "<li><code>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					var templ_7745c5c3_Var22 string
-					templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
+					var templ_7745c5c3_Var24 string
+					templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_privacy.templ`, Line: 165, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_privacy.templ`, Line: 167, Col: 26}
 					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "</code>: ")
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					var templ_7745c5c3_Var23 string
-					templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_privacy.templ`, Line: 165, Col: 45}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "</li>")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "</ul></li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "</ul>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if googleBoth() {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "აპი, რომელიც ორივეშია დასახელებული, ერთი ან მეორე გზით უკავშირდება, თქვენი ანგარიშის მიხედვით. Google-ის საკუთარი შესვლის გვერდი გაჩვენებთ, რომელს ანიჭებთ ნებას.")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, "</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		}
-		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "<li><strong>რას ანიჭებთ ნებას:</strong> შედიხართ Google-ის საკუთარ გვერდზე და ირჩევთ, რა დაუშვათ.<ul><li><strong>ჩვენი შესვლის პარტნიორის გავლით:</strong> tafs ითხოვს მხოლოდ იმ წვდომას, რაც taf-ის ინსტრუმენტებს სჭირდება. თუ ეს უფრო ვიწრო წვდომა შეუძლებელია, ითხოვს აპის ჩვეულებრივ წვდომას და ამას გეუბნებათ შესვლამდე. თუ ჩვეულებრივი წვდომა მოიცავდა პერსონალურ მონაცემებს, რომლებსაც taf არ იყენებს, tafs არ უკავშირდება.</li><li><strong>tafs-ის საკუთარი Google შესვლის გავლით:</strong> შესვლა ითხოვს ქვემოთ ჩამოთვლილ ყველა წვდომას ამ აპისთვის ერთდროულად, მაშინაც კი, როცა taf მხოლოდ კითხულობს.</li></ul></li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		} else if len(googleInHouse("ka")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, "<li><strong>რას ანიჭებთ ნებას:</strong> შედიხართ Google-ის საკუთარ გვერდზე და ირჩევთ, რა დაუშვათ. შესვლა ითხოვს ქვემოთ ჩამოთვლილ ყველა წვდომას ამ აპისთვის ერთდროულად, მაშინაც კი, როცა taf მხოლოდ კითხულობს.</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "<li><strong>რას ანიჭებთ ნებას:</strong> შედიხართ Google-ის საკუთარ გვერდზე და ირჩევთ, რა დაუშვათ. tafs ითხოვს მხოლოდ იმ წვდომას, რაც taf-ის ინსტრუმენტებს სჭირდება. თუ ეს უფრო ვიწრო წვდომა შეუძლებელია, ითხოვს აპის ჩვეულებრივ წვდომას და ამას გეუბნებათ შესვლამდე. თუ ჩვეულებრივი წვდომა მოიცავდა პერსონალურ მონაცემებს, რომლებსაც taf არ იყენებს, tafs არ უკავშირდება.</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "<li><strong>როგორ იყენებს მას taf:</strong> taf იყენებს მხოლოდ მის Card-ზე დამტკიცებულ ინსტრუმენტებს. ყოველი გამოძახება გაგზავნამდე მოწმდება ნებართვის მიმართ ზუსტად ამ ინსტრუმენტისა და ამ არგუმენტებისთვის, და გამოძახება თქვენ მიერ მიცემული წვდომის გარეთ უარყოფილია. რომელი მოქმედებები ითხოვს თქვენს დამტკიცებას ყოველ ჯერზე, Card-ზეა განსაზღვრული.</li>")
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		if len(googleInHouse("ka")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "<li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if googleBoth() {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "<strong>წვდომა, რომელსაც tafs-ის საკუთარი Google შესვლა ითხოვს:</strong>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			} else {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "<strong>წვდომა, რომელსაც tafs ითხოვს:</strong>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "<ul>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			for _, a := range googleInHouse("ka") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "<li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var24 string
-				templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_privacy.templ`, Line: 200, Col: 16}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "<ul>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				for _, s := range a.Scopes {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, "<li><code>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "</code>: ")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var25 string
-					templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
+					templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_privacy.templ`, Line: 203, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_privacy.templ`, Line: 167, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "</code>: ")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					var templ_7745c5c3_Var26 string
-					templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_privacy.templ`, Line: 203, Col: 45}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 59, "</li>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "</li>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "</ul></li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "</ul></li>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "</ul>რამდენსაც არ უნდა უშვებდეს შესვლა, taf იყენებს მხოლოდ თავისი Card-ის ინსტრუმენტებს.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, "</ul>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if googleBoth() {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "აპი, რომელიც ორივეშია დასახელებული, ერთი ან მეორე გზით უკავშირდება, თქვენი ანგარიშის მიხედვით. Google-ის საკუთარი შესვლის გვერდი გაჩვენებთ, რომელს ანიჭებთ ნებას.")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, "</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
 		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 62, "<li><strong>ვინ ინახავს თქვენს შესვლას:</strong><ul><li><strong>ჩვენი შესვლის პარტნიორის გავლით:</strong> თქვენს Google შესვლას ინახავს ჩვენი შესვლის პარტნიორი, ჩამოთვლილი მისამართზე <a href=\"/subprocessors\">/subprocessors</a> (ინგლისურად), და არასოდეს ეძლევა taf-ს ან planque-ს. არც taf-ი და არც tafs ხედავს თქვენს პაროლს ან Google ტოკენებს. თქვენი სხვა taf, რომელსაც იგივე წვდომა სჭირდება, ხელახლა იყენებს შესვლას, და თითოეული taf იყენებს მხოლოდ იმ ინსტრუმენტებს, რომლებიც მისთვის დაამტკიცეთ.</li><li><strong>tafs-ის საკუთარი Google შესვლის გავლით:</strong> planque, tafs-ის საკუთარი კავშირის სერვისი, ინახავს თქვენს Google ტოკენს თქვენი კომპანიისთვის, დაშიფრულად AWS KMS-ით ევროკავშირში (ირლანდია), და იყენებს მხოლოდ იმ გამოძახების განსახორციელებლად, რომელსაც taf-ის Card უშვებს. ის არასოდეს ეძლევა taf-ს, და არც taf-ი და არც AI მოდელი ხედავს თქვენს პაროლს ან Google ტოკენებს. თქვენი სხვა taf, რომელსაც იგივე წვდომა სჭირდება, ხელახლა იყენებს შესვლას, და თითოეული taf იყენებს მხოლოდ იმ ინსტრუმენტებს, რომლებიც მისთვის დაამტკიცეთ.</li></ul></li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "<li><strong>რას ანიჭებთ ნებას:</strong> შედიხართ Google-ის საკუთარ გვერდზე და ირჩევთ, რა დაუშვათ.<ul><li><strong>ჩვენი შესვლის პარტნიორის გავლით:</strong> tafs ითხოვს მხოლოდ იმ წვდომას, რაც taf-ის ინსტრუმენტებს სჭირდება. თუ ეს უფრო ვიწრო წვდომა შეუძლებელია, ითხოვს აპის ჩვეულებრივ წვდომას და ამას გეუბნებათ შესვლამდე. თუ ჩვეულებრივი წვდომა მოიცავდა პერსონალურ მონაცემებს, რომლებსაც taf არ იყენებს, tafs არ უკავშირდება.</li><li><strong>tafs-ის საკუთარი Google შესვლის გავლით:</strong> შესვლა ითხოვს ქვემოთ ჩამოთვლილ ყველა წვდომას ამ აპისთვის ერთდროულად, მაშინაც კი, როცა taf მხოლოდ კითხულობს.</li></ul></li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else if len(googleInHouse("ka")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "<li><strong>ვინ ინახავს თქვენს შესვლას:</strong> planque, tafs-ის საკუთარი კავშირის სერვისი, ინახავს თქვენს Google ტოკენს თქვენი კომპანიისთვის, დაშიფრულად AWS KMS-ით ევროკავშირში (ირლანდია), და იყენებს მხოლოდ იმ გამოძახების განსახორციელებლად, რომელსაც taf-ის Card უშვებს. ის არასოდეს ეძლევა taf-ს, და არც taf-ი და არც AI მოდელი ხედავს თქვენს პაროლს ან Google ტოკენებს. თქვენი სხვა taf, რომელსაც იგივე წვდომა სჭირდება, ხელახლა იყენებს შესვლას, და თითოეული taf იყენებს მხოლოდ იმ ინსტრუმენტებს, რომლებიც მისთვის დაამტკიცეთ.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "<li><strong>რას ანიჭებთ ნებას:</strong> შედიხართ Google-ის საკუთარ გვერდზე და ირჩევთ, რა დაუშვათ. შესვლა ითხოვს ქვემოთ ჩამოთვლილ ყველა წვდომას ამ აპისთვის ერთდროულად, მაშინაც კი, როცა taf მხოლოდ კითხულობს.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 64, "<li><strong>ვინ ინახავს თქვენს შესვლას:</strong> თქვენს Google შესვლას ინახავს ჩვენი შესვლის პარტნიორი, ჩამოთვლილი მისამართზე <a href=\"/subprocessors\">/subprocessors</a> (ინგლისურად), და არასოდეს ეძლევა taf-ს ან planque-ს. არც taf-ი და არც tafs ხედავს თქვენს პაროლს ან Google ტოკენებს. თქვენი სხვა taf, რომელსაც იგივე წვდომა სჭირდება, ხელახლა იყენებს შესვლას, და თითოეული taf იყენებს მხოლოდ იმ ინსტრუმენტებს, რომლებიც მისთვის დაამტკიცეთ.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "<li><strong>რას ანიჭებთ ნებას:</strong> შედიხართ Google-ის საკუთარ გვერდზე და ირჩევთ, რა დაუშვათ. tafs ითხოვს მხოლოდ იმ წვდომას, რაც taf-ის ინსტრუმენტებს სჭირდება. თუ ეს უფრო ვიწრო წვდომა შეუძლებელია, ითხოვს აპის ჩვეულებრივ წვდომას და ამას გეუბნებათ შესვლამდე. თუ ჩვეულებრივი წვდომა მოიცავდა პერსონალურ მონაცემებს, რომლებსაც taf არ იყენებს, tafs არ უკავშირდება.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "<li><strong>როგორ იყენებს მას taf:</strong> taf იყენებს მხოლოდ მის Card-ზე დამტკიცებულ ინსტრუმენტებს. ყოველი გამოძახება გაგზავნამდე მოწმდება ნებართვის მიმართ ზუსტად ამ ინსტრუმენტისა და ამ არგუმენტებისთვის, და გამოძახება თქვენ მიერ მიცემული წვდომის გარეთ უარყოფილია. რომელი მოქმედებები ითხოვს თქვენს დამტკიცებას ყოველ ჯერზე, Card-ზეა განსაზღვრული.</li>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		if len(googleInHouse("ka")) > 0 {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "<li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if googleBoth() {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "<strong>წვდომა, რომელსაც tafs-ის საკუთარი Google შესვლა ითხოვს:</strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			} else {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "<strong>წვდომა, რომელსაც tafs ითხოვს:</strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "<ul>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			for _, a := range googleInHouse("ka") {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var26 string
+				templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_privacy.templ`, Line: 202, Col: 16}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "<ul>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				for _, s := range a.Scopes {
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 59, "<li><code>")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					var templ_7745c5c3_Var27 string
+					templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
+					if templ_7745c5c3_Err != nil {
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_privacy.templ`, Line: 205, Col: 26}
+					}
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "</code>: ")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					var templ_7745c5c3_Var28 string
+					templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
+					if templ_7745c5c3_Err != nil {
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `ka_tafs_privacy.templ`, Line: 205, Col: 45}
+					}
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var28))
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "</li>")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 62, "</ul></li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "</ul>რამდენსაც არ უნდა უშვებდეს შესვლა, taf იყენებს მხოლოდ თავისი Card-ის ინსტრუმენტებს.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
 		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "<li><strong>ვინ სხვა იღებს მას:</strong> რასაც taf Google-იდან კითხულობს, მიდის AI მოდელზე, რომელიც taf-ს უშვებს, მხოლოდ მას შემდეგ, რაც ნებას დართავთ (იხილეთ <a href=\"#ai\">AI tafs-ში</a>), რომელიც მას ინახავს 30 დღემდე მისი პროვაიდერის პირობებით.<ul><li><strong>ჩვენი შესვლის პარტნიორის გავლით:</strong> ის ასევე გადის ჩვენს შესვლის პარტნიორში, რომელიც ყოველ გამოძახებას აკეთებს.</li><li><strong>tafs-ის საკუთარი Google შესვლის გავლით:</strong> planque თავად ურეკავს Google-ს, ამიტომ სხვა კომპანია არ აკეთებს გამოძახებას და არც ინახავს თქვენს შესვლას.</li></ul>ორივე ჩამოთვლილია მისამართზე <a href=\"/subprocessors\">/subprocessors</a> (ინგლისურად).</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 64, "<li><strong>ვინ ინახავს თქვენს შესვლას:</strong><ul><li><strong>ჩვენი შესვლის პარტნიორის გავლით:</strong> თქვენს Google შესვლას ინახავს ჩვენი შესვლის პარტნიორი, ჩამოთვლილი მისამართზე <a href=\"/subprocessors\">/subprocessors</a> (ინგლისურად), და არასოდეს ეძლევა taf-ს ან planque-ს. არც taf-ი და არც tafs ხედავს თქვენს პაროლს ან Google ტოკენებს. თქვენი სხვა taf, რომელსაც იგივე წვდომა სჭირდება, ხელახლა იყენებს შესვლას, და თითოეული taf იყენებს მხოლოდ იმ ინსტრუმენტებს, რომლებიც მისთვის დაამტკიცეთ.</li><li><strong>tafs-ის საკუთარი Google შესვლის გავლით:</strong> planque, tafs-ის საკუთარი კავშირის სერვისი, ინახავს თქვენს Google ტოკენს თქვენი კომპანიისთვის, დაშიფრულად AWS KMS-ით ევროკავშირში (ირლანდია), და იყენებს მხოლოდ იმ გამოძახების განსახორციელებლად, რომელსაც taf-ის Card უშვებს. ის არასოდეს ეძლევა taf-ს, და არც taf-ი და არც AI მოდელი ხედავს თქვენს პაროლს ან Google ტოკენებს. თქვენი სხვა taf, რომელსაც იგივე წვდომა სჭირდება, ხელახლა იყენებს შესვლას, და თითოეული taf იყენებს მხოლოდ იმ ინსტრუმენტებს, რომლებიც მისთვის დაამტკიცეთ.</li></ul></li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else if len(googleInHouse("ka")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 66, "<li><strong>ვინ სხვა იღებს მას:</strong> რასაც taf Google-იდან კითხულობს, მიდის AI მოდელზე, რომელიც taf-ს უშვებს, მხოლოდ მას შემდეგ, რაც ნებას დართავთ (იხილეთ <a href=\"#ai\">AI tafs-ში</a>), რომელიც მას ინახავს 30 დღემდე მისი პროვაიდერის პირობებით. planque თავად ურეკავს Google-ს, ამიტომ სხვა კომპანია არ აკეთებს გამოძახებას და არც ინახავს თქვენს შესვლას. AI მოდელის პროვაიდერი ჩამოთვლილია მისამართზე <a href=\"/subprocessors\">/subprocessors</a> (ინგლისურად).</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "<li><strong>ვინ ინახავს თქვენს შესვლას:</strong> planque, tafs-ის საკუთარი კავშირის სერვისი, ინახავს თქვენს Google ტოკენს თქვენი კომპანიისთვის, დაშიფრულად AWS KMS-ით ევროკავშირში (ირლანდია), და იყენებს მხოლოდ იმ გამოძახების განსახორციელებლად, რომელსაც taf-ის Card უშვებს. ის არასოდეს ეძლევა taf-ს, და არც taf-ი და არც AI მოდელი ხედავს თქვენს პაროლს ან Google ტოკენებს. თქვენი სხვა taf, რომელსაც იგივე წვდომა სჭირდება, ხელახლა იყენებს შესვლას, და თითოეული taf იყენებს მხოლოდ იმ ინსტრუმენტებს, რომლებიც მისთვის დაამტკიცეთ.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 67, "<li><strong>ვინ სხვა იღებს მას:</strong> რასაც taf Google-იდან კითხულობს, მიდის AI მოდელზე, რომელიც taf-ს უშვებს, მხოლოდ მას შემდეგ, რაც ნებას დართავთ (იხილეთ <a href=\"#ai\">AI tafs-ში</a>), რომელიც მას ინახავს 30 დღემდე მისი პროვაიდერის პირობებით. ის ასევე გადის ჩვენს შესვლის პარტნიორში, რომელიც ყოველ გამოძახებას აკეთებს. ორივე ჩამოთვლილია მისამართზე <a href=\"/subprocessors\">/subprocessors</a> (ინგლისურად).</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 66, "<li><strong>ვინ ინახავს თქვენს შესვლას:</strong> თქვენს Google შესვლას ინახავს ჩვენი შესვლის პარტნიორი, ჩამოთვლილი მისამართზე <a href=\"/subprocessors\">/subprocessors</a> (ინგლისურად), და არასოდეს ეძლევა taf-ს ან planque-ს. არც taf-ი და არც tafs ხედავს თქვენს პაროლს ან Google ტოკენებს. თქვენი სხვა taf, რომელსაც იგივე წვდომა სჭირდება, ხელახლა იყენებს შესვლას, და თითოეული taf იყენებს მხოლოდ იმ ინსტრუმენტებს, რომლებიც მისთვის დაამტკიცეთ.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 68, "<li><strong>AI ტრენინგი:</strong> Google-ის მომხმარებლის მონაცემები არ გამოიყენება AI მოდელების გასავარჯიშებლად.</li><li><strong>სურათები:</strong> tafs არ ქმნის და არ ამუშავებს სურათებს ან ვიდეოს: მისი AI წერს ტექსტს. ის არასოდეს იყენებს Google API-ებს ან Google-ის მომხმარებლის მონაცემებს ვინმეს ინტიმური სურათების თანხმობის გარეშე შესაქმნელად, დასარედაქტირებლად ან გასაზიარებლად (NCII) ან პირის რომელიმე სხვა სურათისთვის.</li>")
+		if googleBoth() {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 67, "<li><strong>ვინ სხვა იღებს მას:</strong> რასაც taf Google-იდან კითხულობს, მიდის AI მოდელზე, რომელიც taf-ს უშვებს, მხოლოდ მას შემდეგ, რაც ნებას დართავთ (იხილეთ <a href=\"#ai\">AI tafs-ში</a>), რომელიც მას ინახავს 30 დღემდე მისი პროვაიდერის პირობებით.<ul><li><strong>ჩვენი შესვლის პარტნიორის გავლით:</strong> ის ასევე გადის ჩვენს შესვლის პარტნიორში, რომელიც ყოველ გამოძახებას აკეთებს.</li><li><strong>tafs-ის საკუთარი Google შესვლის გავლით:</strong> planque თავად ურეკავს Google-ს, ამიტომ სხვა კომპანია არ აკეთებს გამოძახებას და არც ინახავს თქვენს შესვლას.</li></ul>ორივე ჩამოთვლილია მისამართზე <a href=\"/subprocessors\">/subprocessors</a> (ინგლისურად).</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		} else if len(googleInHouse("ka")) > 0 {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 68, "<li><strong>ვინ სხვა იღებს მას:</strong> რასაც taf Google-იდან კითხულობს, მიდის AI მოდელზე, რომელიც taf-ს უშვებს, მხოლოდ მას შემდეგ, რაც ნებას დართავთ (იხილეთ <a href=\"#ai\">AI tafs-ში</a>), რომელიც მას ინახავს 30 დღემდე მისი პროვაიდერის პირობებით. planque თავად ურეკავს Google-ს, ამიტომ სხვა კომპანია არ აკეთებს გამოძახებას და არც ინახავს თქვენს შესვლას. AI მოდელის პროვაიდერი ჩამოთვლილია მისამართზე <a href=\"/subprocessors\">/subprocessors</a> (ინგლისურად).</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		} else {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 69, "<li><strong>ვინ სხვა იღებს მას:</strong> რასაც taf Google-იდან კითხულობს, მიდის AI მოდელზე, რომელიც taf-ს უშვებს, მხოლოდ მას შემდეგ, რაც ნებას დართავთ (იხილეთ <a href=\"#ai\">AI tafs-ში</a>), რომელიც მას ინახავს 30 დღემდე მისი პროვაიდერის პირობებით. ის ასევე გადის ჩვენს შესვლის პარტნიორში, რომელიც ყოველ გამოძახებას აკეთებს. ორივე ჩამოთვლილია მისამართზე <a href=\"/subprocessors\">/subprocessors</a> (ინგლისურად).</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 70, "<li><strong>AI ტრენინგი:</strong> Google-ის მომხმარებლის მონაცემები არ გამოიყენება AI მოდელების გასავარჯიშებლად.</li><li><strong>სურათები:</strong> tafs არ ქმნის და არ ამუშავებს სურათებს ან ვიდეოს: მისი AI წერს ტექსტს. ის არასოდეს იყენებს Google API-ებს ან Google-ის მომხმარებლის მონაცემებს ვინმეს ინტიმური სურათების თანხმობის გარეშე შესაქმნელად, დასარედაქტირებლად ან გასაზიარებლად (NCII) ან პირის რომელიმე სხვა სურათისთვის.</li>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("ka")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 69, "<li><strong>რამდენ ხანს და სად:</strong> თქვენი ცხრილები და მოვლენები თქვენს Google ანგარიშში რჩება. tafs-ის საკუთარ საცავში, რასაც ინსტრუმენტი აბრუნებს, ინახება მხოლოდ taf-ის გაშვების დასრულებამდე. planque, რომელიც ყოველ გამოძახებას გადასცემს, ინახავს იმას, რასაც Google აბრუნებს, 24 საათით, ამიტომ განმეორებული გამოძახება იგივე პასუხს იღებს და არასოდეს იგზავნება ორჯერ; ამის შემდეგ ინახავს მხოლოდ იმას, გაიგზავნა თუ არა გამოძახება. საუბარში, რაც მხოლოდ წაიკითხა, ინახება დაშიფრულად, გამოიყენება სანამ საუბარი ერთ საათს უმოქმედოდ არ იქნება და წაკითხვიდან მაქსიმუმ ოთხი საათით, შემდეგ ავტომატურად იშლება, რამდენიმე დღეში. გაშვების ჩანაწერი და მისი საუბარი 30 დღე ინახება, ხოლო taf-ის ჩანაწერები taf-ის ამოღებამდე (იხილეთ <a href=\"#retention\">რამდენ ხანს ვინახავთ</a>).</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 71, "<li><strong>რამდენ ხანს და სად:</strong> თქვენი ცხრილები და მოვლენები თქვენს Google ანგარიშში რჩება. tafs-ის საკუთარ საცავში, რასაც ინსტრუმენტი აბრუნებს, ინახება მხოლოდ taf-ის გაშვების დასრულებამდე. planque, რომელიც ყოველ გამოძახებას გადასცემს, ინახავს იმას, რასაც Google აბრუნებს, 24 საათით, ამიტომ განმეორებული გამოძახება იგივე პასუხს იღებს და არასოდეს იგზავნება ორჯერ; ამის შემდეგ ინახავს მხოლოდ იმას, გაიგზავნა თუ არა გამოძახება. საუბარში, რაც მხოლოდ წაიკითხა, ინახება დაშიფრულად, გამოიყენება სანამ საუბარი ერთ საათს უმოქმედოდ არ იქნება და წაკითხვიდან მაქსიმუმ ოთხი საათით, შემდეგ ავტომატურად იშლება, რამდენიმე დღეში. გაშვების ჩანაწერი და მისი საუბარი 30 დღე ინახება, ხოლო taf-ის ჩანაწერები taf-ის ამოღებამდე (იხილეთ <a href=\"#retention\">რამდენ ხანს ვინახავთ</a>).</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 70, "<li><strong>რამდენ ხანს და სად:</strong> თქვენი მონახაზები, მოვლენები და ცხრილები თქვენს Google ანგარიშში რჩება. tafs-ის საკუთარ საცავში, რასაც ინსტრუმენტი აბრუნებს, ინახება მხოლოდ taf-ის გაშვების დასრულებამდე. planque, რომელიც ყოველ გამოძახებას გადასცემს, ინახავს იმას, რასაც Google აბრუნებს, 24 საათით, ამიტომ განმეორებული გამოძახება იგივე პასუხს იღებს და არასოდეს იგზავნება ორჯერ; ამის შემდეგ ინახავს მხოლოდ იმას, გაიგზავნა თუ არა გამოძახება. საუბარში, რაც მხოლოდ წაიკითხა, ინახება დაშიფრულად, გამოიყენება სანამ საუბარი ერთ საათს უმოქმედოდ არ იქნება და წაკითხვიდან მაქსიმუმ ოთხი საათით, შემდეგ ავტომატურად იშლება, რამდენიმე დღეში. გაშვების ჩანაწერი და მისი საუბარი 30 დღე ინახება, ხოლო taf-ის ჩანაწერები taf-ის ამოღებამდე (იხილეთ <a href=\"#retention\">რამდენ ხანს ვინახავთ</a>). ჩვენმა შესვლის პარტნიორმა, რომელიც ყოველ გამოძახებას აკეთებს, შესაძლოა ასევე შეინახოს გაგზავნილი და Google-ის დაბრუნებული თავის ჟურნალებში ერთ წლამდე, შეერთებულ შტატებში.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 72, "<li><strong>რამდენ ხანს და სად:</strong> თქვენი მონახაზები, მოვლენები და ცხრილები თქვენს Google ანგარიშში რჩება. tafs-ის საკუთარ საცავში, რასაც ინსტრუმენტი აბრუნებს, ინახება მხოლოდ taf-ის გაშვების დასრულებამდე. planque, რომელიც ყოველ გამოძახებას გადასცემს, ინახავს იმას, რასაც Google აბრუნებს, 24 საათით, ამიტომ განმეორებული გამოძახება იგივე პასუხს იღებს და არასოდეს იგზავნება ორჯერ; ამის შემდეგ ინახავს მხოლოდ იმას, გაიგზავნა თუ არა გამოძახება. საუბარში, რაც მხოლოდ წაიკითხა, ინახება დაშიფრულად, გამოიყენება სანამ საუბარი ერთ საათს უმოქმედოდ არ იქნება და წაკითხვიდან მაქსიმუმ ოთხი საათით, შემდეგ ავტომატურად იშლება, რამდენიმე დღეში. გაშვების ჩანაწერი და მისი საუბარი 30 დღე ინახება, ხოლო taf-ის ჩანაწერები taf-ის ამოღებამდე (იხილეთ <a href=\"#retention\">რამდენ ხანს ვინახავთ</a>). ჩვენმა შესვლის პარტნიორმა, რომელიც ყოველ გამოძახებას აკეთებს, შესაძლოა ასევე შეინახოს გაგზავნილი და Google-ის დაბრუნებული თავის ჟურნალებში ერთ წლამდე, შეერთებულ შტატებში.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 71, "<li><strong>შეჩერება:</strong><ul><li>გათიშეთ Google აპში, აპების დაკავშირებაში ან taf-ის Card ჩანართზე. მისი Google ინსტრუმენტები მაშინვე ჩერდება, და tafs სთხოვს Google-ს, მაშინვე გააუქმოს შესვლა; ეს შეიძლება ცოტა მოგვიანებით დასრულდეს.</li><li>ამოიღეთ taf და მისი კავშირები მასთან ერთად მთავრდება. Google შესვლა, რომელსაც თქვენი სხვა taf ჯერ კიდევ იყენებს, რჩება, სანამ ბოლო არ წავა.</li><li>ამოიღეთ tafs-ის წვდომა ნებისმიერ დროს თქვენს Google ანგარიშში, მისამართზე <a href=\"https://myaccount.google.com/permissions\">myaccount.google.com/permissions</a>. თქვენი taf-ები Google-ს აღარ აღწევენ, და აპი გეუბნებათ, რომ Google კავშირი გამოსულია.</li><li>წაშალეთ თქვენი ანგარიში: მისი taf-ები, საუბრები, ჩანაწერები, ფაილები და კავშირები მაშინვე იშლება, ხოლო მათი მომენტალური ასლებიდან 35 დღეში, და მისი Google ტოკენები უქმდება, სადაც Google უშვებს.</li></ul></li></ul><p lang=\"en\">tafs's use and transfer to any other app of information received from Google APIs will adhere to <a href=\"https://developers.google.com/terms/api-services-user-data-policy\">Google API Services User Data Policy</a>, including the Limited Use requirements.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 73, "<li><strong>შეჩერება:</strong><ul><li>გათიშეთ Google აპში, აპების დაკავშირებაში ან taf-ის Card ჩანართზე. მისი Google ინსტრუმენტები მაშინვე ჩერდება, და tafs სთხოვს Google-ს, მაშინვე გააუქმოს შესვლა; ეს შეიძლება ცოტა მოგვიანებით დასრულდეს.</li><li>ამოიღეთ taf და მისი კავშირები მასთან ერთად მთავრდება. Google შესვლა, რომელსაც თქვენი სხვა taf ჯერ კიდევ იყენებს, რჩება, სანამ ბოლო არ წავა.</li><li>ამოიღეთ tafs-ის წვდომა ნებისმიერ დროს თქვენს Google ანგარიშში, მისამართზე <a href=\"https://myaccount.google.com/permissions\">myaccount.google.com/permissions</a>. თქვენი taf-ები Google-ს აღარ აღწევენ, და აპი გეუბნებათ, რომ Google კავშირი გამოსულია.</li><li>წაშალეთ თქვენი ანგარიში: მისი taf-ები, საუბრები, ჩანაწერები, ფაილები და კავშირები მაშინვე იშლება, ხოლო მათი მომენტალური ასლებიდან 35 დღეში, და მისი Google ტოკენები უქმდება, სადაც Google უშვებს.</li></ul></li></ul><p lang=\"en\">tafs's use and transfer to any other app of information received from Google APIs will adhere to <a href=\"https://developers.google.com/terms/api-services-user-data-policy\">Google API Services User Data Policy</a>, including the Limited Use requirements.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

@@ -1,10 +1,15 @@
 package pages
 
 import (
+	"bytes"
+	"context"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
+
+	"github.com/a-h/templ"
 )
 
 // /tafs/privacy says what a door's case keeps, in every language. The Doors item and the
@@ -37,13 +42,21 @@ func TestTafsPrivacyDoorCases(t *testing.T) {
 			t.Fatal(err)
 		}
 		s := string(b)
-		i := strings.Index(s, "{ doorMailWords(")
-		if i < 0 {
+		m := regexp.MustCompile(`\{ doorMailWords\("([a-z-]+)"\) \}`).FindStringSubmatch(s)
+		if m == nil {
 			t.Fatalf("%s: no doorMailWords", f)
 		}
-		doors := s[strings.LastIndex(s[:i], "<li>"):i]
-		ret := section(s, `<section id="retention">`)
-		for name, part := range map[string]string{"Doors item": doors, "retention list": ret} {
+		lang := m[1]
+		w, ok := doorCasesLines[lang]
+		if !ok {
+			t.Fatalf("%s: no door case lines for %q", f, lang)
+		}
+		for _, call := range []string{`{ doorCasesText("` + lang + `") }{ doorMailWords("` + lang + `") }`, `{ doorCasesWords("` + lang + `").Kept }`} {
+			if !strings.Contains(s, call) {
+				t.Errorf("%s: lacks %s", f, call)
+			}
+		}
+		for name, part := range map[string]string{"Doors item": w.Case, "retention list": w.Kept} {
 			for _, want := range []string{"30", "100"} {
 				if !strings.Contains(part, want) {
 					t.Errorf("%s: the %s lacks %q", f, name, want)
@@ -77,5 +90,64 @@ func TestTafsPrivacyDoorCases(t *testing.T) {
 	}
 	if !strings.Contains(string(en), "the taf's company where one is set, otherwise the name you choose to show, otherwise your account's company name.") {
 		t.Error("tafs_privacy.templ: the AI line's order should be the taf's company, the shown name, then the account's company name")
+	}
+}
+
+// No door keeps a case until DOORS_KEEP_CASES is set, after the owner signs
+// the doors' impact assessment. door_cases.json flips first, not before that.
+func TestDoorCasesIsOffAsShipped(t *testing.T) {
+	if mustDoorCases(doorCasesJSON) {
+		t.Error(`door_cases.json says shown: true; keep it false until doors keep cases`)
+	}
+}
+
+func TestDoorCasesSwitchRefusesAnythingElse(t *testing.T) {
+	for _, bad := range []string{`{}`, `{"shown": "yes"}`, `{"shown": false, "extra": 1}`, `true`, ``} {
+		func() {
+			defer func() {
+				if recover() == nil {
+					t.Errorf("%q was accepted", bad)
+				}
+			}()
+			mustDoorCases([]byte(bad))
+		}()
+	}
+}
+
+func TestDoorCasesShowOnlyWhenOn(t *testing.T) {
+	saved := DoorCasesShown
+	defer func() { DoorCasesShown = saved }()
+	for _, p := range []struct {
+		lang, before string
+		page         templ.Component
+	}{
+		{"en", "Slack and Telegram carry the messages under their own terms. ", TafsPrivacy()},
+		{"ja", "", TafsPrivacyJA()},
+	} {
+		render := func() string {
+			var b bytes.Buffer
+			if err := p.page.Render(context.Background(), &b); err != nil {
+				t.Fatal(err)
+			}
+			return strings.ReplaceAll(b.String(), "&#39;", "'")
+		}
+		w := doorCasesLines[p.lang]
+		mail := strings.ReplaceAll(doorMailWords(p.lang), "&#39;", "'")
+		DoorCasesShown = false
+		off := render()
+		if strings.Contains(off, w.Case) || strings.Contains(off, w.Kept) {
+			t.Errorf("%s: the page says what a case keeps while doors keep none", p.lang)
+		}
+		if !strings.Contains(off, p.before+mail) {
+			t.Errorf("%s: with the switch off, the Doors item doesn't read as before", p.lang)
+		}
+		DoorCasesShown = true
+		on := render()
+		if !strings.Contains(on, p.before+w.Case+mail) {
+			t.Errorf("%s: with the switch on, the case sentences aren't before the mail door's", p.lang)
+		}
+		if !strings.Contains(on, "<li>"+w.Kept+"</li>") {
+			t.Errorf("%s: with the switch on, the retention list lacks the cases item", p.lang)
+		}
 	}
 }
