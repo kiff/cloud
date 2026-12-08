@@ -63,6 +63,10 @@ func TestEveryCallReasonHasWordsInEveryLanguage(t *testing.T) {
 	if got := callReasonIn("blocked", []string{reasonClassUnknown, "mandate_limit_reached"}, "en"); !strings.Contains(got, "Raising a limit won't change that") {
 		t.Errorf("an unknown tool over a total: %q", got)
 	}
+	// A tool a rule's verb classes irreversible (close_dispute) on no reviewed route says the same: the limit isn't it.
+	if got := callReasonIn("blocked", []string{reasonClassAsksOwner, "mandate_limit_reached"}, "en"); !strings.Contains(got, "Raising a limit won't change that") || !strings.Contains(got, "can't be undone") {
+		t.Errorf("an irreversible tool over a total: %q", got)
+	}
 	// K4's closed category reads as closed until the owner opens it, never as a Card that doesn't cover it.
 	if got := callReasonIn("blocked", []string{"mandate_category_closed"}, "en"); got != "It's closed on your Card until you open it." {
 		t.Errorf("a closed category: %q", got)

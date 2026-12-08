@@ -84,6 +84,7 @@ var pt = Words{
 		"halted":                           "Tinha-a bloqueado.",
 		"halt_unavailable":                 "O KIFF não conseguiu verificar se estava bloqueada.",
 		"class_unknown":                    "O KIFF ainda não conhece esta ferramenta: cada chamada precisa da sua aprovação, e este Card recusa em vez de perguntar. Aumentar um limite não muda isso.",
+		"class_asks_owner":                 "O KIFF trata esta ferramenta como irreversível: cada chamada precisa da sua aprovação, e este Card recusa em vez de perguntar. Aumentar um limite não muda isso.",
 	},
 	Categories: map[string]string{
 		"send_invoices": "Enviar faturas: o tafs prepara cada fatura. Aprova cada uma antes de ser finalizada e enviada por e-mail ao respetivo cliente.",

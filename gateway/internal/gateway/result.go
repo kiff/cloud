@@ -246,6 +246,13 @@ const (
 	// that, so a reader that keeps only the first line's start keeps it.
 	// Not for a reviewed call, whose counted opening makes its limit real.
 	ReasonClassUnknown = "class_unknown"
+	// ReasonClassAsksOwner: the call was refused as over a Card's total,
+	// and a rule's verb (close_, void_, send_…) had classed it irreversible
+	// on a route no reviewed table names, so it asked its owner each time on
+	// a Card that refuses instead. Like ReasonClassUnknown it comes first,
+	// and no Card limit, raised or not, would let it through. Not for a
+	// reviewed call, whose counted opening makes its limit real.
+	ReasonClassAsksOwner = "class_asks_owner"
 )
 
 // sameRevision reports whether two profile revisions are the same, nil
@@ -276,6 +283,7 @@ var nextSteps = map[string]struct {
 	retry string
 }{
 	ReasonClassUnknown:    {"Raising or widening the Card won't help: KIFF can't tell yet what this tool does, so it treats it as one that can't be undone, each call needs the owner's approval, and this Card refuses instead of asking. Don't retry, and don't ask the owner to raise or widen the Card: tell them KIFF doesn't know this tool yet.", "none"},
+	ReasonClassAsksOwner:  {"Raising or widening the Card won't help: KIFF treats this tool as one that can't be undone, so each call needs the owner's approval, and this Card refuses instead of asking. Don't retry, and don't ask the owner to raise or widen the Card: tell them each call of this tool needs their approval, and their Card refuses rather than asks them.", "none"},
 	"no_mandate_issued":   {"No Card covers this tool for this agent. Ask the account owner to issue one, then call again with a new " + OperationArg + ".", "new_call"},
 	"mandate_not_covered": {"The agent's Card does not cover this call. Ask the account owner to change the Card, then call again with a new " + OperationArg + ".", "new_call"},
 	// K4: the Card covers the tool, but this kind of call (irreversible, money or delete) starts closed until the

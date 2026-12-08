@@ -65,6 +65,11 @@ func ownerAskReasonIn(b map[string]any, lang string) string {
 // no rule classes was refused as over a Card's total, where raising the total wouldn't let it through.
 const reasonClassUnknown = "class_unknown"
 
+// reasonClassAsksOwner is the gateway's own reason (gateway.ReasonClassAsksOwner): a tool a rule's verb classes
+// irreversible, on no reviewed route, asks its owner each call, so it was refused as over a Card's total where raising
+// the total wouldn't let it through.
+const reasonClassAsksOwner = "class_asks_owner"
+
 // callReasons are the reason codes KIFF has words for, why a call wasn't
 // sent in the Record (kiff/tafs#138): "mandate_" and a Card's outcome
 // (mandate.Outcome*), or one of KIFF's own. Their words are in
@@ -94,6 +99,7 @@ var callReasons = []string{
 	reasonHaltUnavailable,
 	reasonPurchasesPaused,
 	reasonClassUnknown,
+	reasonClassAsksOwner,
 }
 
 // callReasonIn is why a call wasn't sent, in lang: the first of its

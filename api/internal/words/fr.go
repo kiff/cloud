@@ -83,6 +83,7 @@ var fr = Words{
 		"halted":                           "Vous l'aviez bloqué.",
 		"halt_unavailable":                 "KIFF n'a pas pu vérifier s'il était bloqué.",
 		"class_unknown":                    "KIFF ne connaît pas encore cet outil : chaque appel demande votre approbation, et cette Card refuse au lieu de demander. Relever une limite n'y changera rien.",
+		"class_asks_owner":                 "KIFF traite cet outil comme irréversible : chaque appel demande votre approbation, et cette Card refuse au lieu de demander. Relever une limite n'y changera rien.",
 	},
 	Categories: map[string]string{
 		"send_invoices": "Envoyer des factures : tafs prépare chaque facture. Vous approuvez chacune avant qu'elle soit finalisée et envoyée par e-mail à son client.",

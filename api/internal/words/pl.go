@@ -87,6 +87,7 @@ var pl = Words{
 		"halted":                           "Było zablokowane przez Ciebie.",
 		"halt_unavailable":                 "KIFF nie mógł sprawdzić, czy było zablokowane.",
 		"class_unknown":                    "KIFF jeszcze nie zna tego narzędzia: każde wywołanie wymaga Twojego zatwierdzenia, a ta Card odrzuca zamiast pytać. Podniesienie limitu tego nie zmieni.",
+		"class_asks_owner":                 "KIFF traktuje to narzędzie jako nieodwracalne: każde wywołanie wymaga Twojego zatwierdzenia, a ta Card odrzuca zamiast pytać. Podniesienie limitu tego nie zmieni.",
 	},
 	Categories: map[string]string{
 		"send_invoices": "Wysyłanie faktur: tafs przygotowuje każdą fakturę. Zatwierdzasz każdą, zanim zostanie wystawiona i wysłana e-mailem do klienta.",
