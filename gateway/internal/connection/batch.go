@@ -21,8 +21,11 @@ import (
 	"github.com/kiff/cloud/gateway/internal/mcp"
 )
 
-// maxBatch is the most connections one batch makes: Coach's seven, with room.
-const maxBatch = 20
+// maxBatch is the most connections one batch makes: a new account's first
+// batch is Coach's 20 tools and a taf's 4 item tools, 24, with room. Every
+// one is the account's control server's (checkBatch), and each is checked
+// as one alone.
+const maxBatch = 32
 
 type batchRequest struct {
 	Connections []batchConnection `json:"connections"`

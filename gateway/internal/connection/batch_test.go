@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -292,5 +293,48 @@ func TestComputerConnectsCoachsToolsWithItsPasskey(t *testing.T) {
 	// The same assertion again: already used, 409, to approve it again.
 	if status, body := post(map[string]string{kiffapi.PasskeyAssertionHeader: pair}); status != http.StatusConflict {
 		t.Fatalf("the passkey pair replayed: %d %s", status, body)
+	}
+}
+
+// A new account's first batch is Coach's 20 tools and the 4 item tools, 24 in
+// one signed request: KIFF connects them all. One past the cap is refused
+// whole, and nothing of it is connected.
+func TestANewAccountsFirstBatchFitsInOne(t *testing.T) {
+	r := newRig(t, dev)
+	open := openToolServer(t)
+	batch := func(n int, prefix string) map[string]any {
+		conns := make([]any, n)
+		for i := range conns {
+			conns[i] = map[string]any{"name": prefix + strconv.Itoa(i), "url": open.URL, "tool": "refund", "mode": "verify", "read_only": i%2 == 0,
+				"audience": "https://tafs.example/mcp", "idempotency_argument": "idem", "control": true}
+		}
+		return map[string]any{"connections": conns}
+	}
+	post := func(b any) (int, string) {
+		t.Helper()
+		payload, _ := json.Marshal(b)
+		req, _ := http.NewRequest(http.MethodPost, r.srv.URL+"/v1/connections/batch", bytes.NewReader(payload))
+		req.Header.Set("Authorization", "Bearer phone-a")
+		req.Header.Set(kiffapi.DeviceSignatureHeader, "t=ok")
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		var buf bytes.Buffer
+		_, _ = buf.ReadFrom(resp.Body)
+		return resp.StatusCode, buf.String()
+	}
+	if status, body := post(batch(24, "coach_")); status != http.StatusCreated {
+		t.Fatalf("24 tools in one batch: %d %s", status, body)
+	}
+	if conns, _ := r.store.List(context.Background(), "tenant-a"); len(conns) != 24 {
+		t.Fatalf("connected %d, want 24", len(conns))
+	}
+	if status, body := post(batch(33, "more_")); status != http.StatusBadRequest || !strings.Contains(body, "between 1 and 32") {
+		t.Fatalf("33 tools in one batch: %d %s", status, body)
+	}
+	if conns, _ := r.store.List(context.Background(), "tenant-a"); len(conns) != 24 {
+		t.Fatalf("a refused batch changed the tools: %d", len(conns))
 	}
 }
