@@ -973,6 +973,50 @@
    }
   },
   {
+   "id": "browse_product",
+   "kind": "browser_names",
+   "caller": "connector",
+   "tools": [
+    {
+     "name": "browse_product_h1",
+     "inputSchema": {
+      "type": "object",
+      "properties": {
+       "url": {
+        "type": "string"
+       },
+       "planque_op": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "url"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "name": "browse_product_h1",
+    "url": "{server}",
+    "tool": "browse_product_h1",
+    "idempotency_argument": "planque_op",
+    "read_only": false,
+    "mode": "relay",
+    "audience": "{server}",
+    "credential": "transport-example-0001",
+    "vendor_tool": "browse_product",
+    "resource_argument": "url"
+   },
+   "want": {
+    "status": 201,
+    "classes": {
+     "browse_product_h1": {
+      "class": "write"
+     }
+    }
+   }
+  },
+  {
    "id": "chrome_relay",
    "kind": "chrome_relay",
    "caller": "connector",

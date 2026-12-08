@@ -279,6 +279,8 @@ func (ph Phrases) browserTitle(tool string) string {
 		return ph.TitleView
 	case "browse_look":
 		return ph.TitleLook
+	case "browse_product":
+		return ph.TitleProduct
 	}
 	return ""
 }
@@ -293,7 +295,7 @@ var grantKey = regexp.MustCompile(`^(_[a-z0-9]{4}[0-9]*)+$`)
 // followed only by grant keys, else the name unchanged.
 func browserStem(tool string) string {
 	stem := ""
-	for _, own := range []string{"browse_open", "browse_read", "browse_checkout", "browse_act", "browse_pay", "browse_hand", "browse_hand_result", "browse_find", "browse_view", "browse_look"} {
+	for _, own := range []string{"browse_open", "browse_read", "browse_checkout", "browse_act", "browse_pay", "browse_hand", "browse_hand_result", "browse_find", "browse_view", "browse_look", "browse_product"} {
 		if tool == own {
 			return own
 		}

@@ -48,6 +48,7 @@ type Phrases struct {
 	TitleFind               string
 	TitleView               string
 	TitleLook               string
+	TitleProduct            string
 	// NounPage is the browser's own scope noun, a web page, in the dictionary
 	// form Scope's parentheses take.
 	NounPage string
@@ -96,6 +97,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "Find on a page",
 		TitleView:               "Sort, filter and page lists",
 		TitleLook:               "See a page as shown",
+		TitleProduct:            "Read a product page",
 		NounPage:                "page",
 	},
 	"ar": {
@@ -139,6 +141,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "البحث في صفحة",
 		TitleView:               "فرز القوائم وتصفيتها والتنقل بين صفحاتها",
 		TitleLook:               "رؤية صفحة كما تظهر",
+		TitleProduct:            "قراءة صفحة منتج",
 		NounPage:                "صفحة",
 	},
 	"az": {
@@ -182,6 +185,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "Səhifədə tapmaq",
 		TitleView:               "Siyahıları sıralamaq, süzmək və səhifələmək",
 		TitleLook:               "Səhifəni göründüyü kimi görmək",
+		TitleProduct:            "Məhsul səhifəsini oxumaq",
 		NounPage:                "səhifə",
 	},
 	"bg": {
@@ -225,6 +229,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "Търсене в страница",
 		TitleView:               "Сортиране, филтриране и прелистване на списъци",
 		TitleLook:               "Преглед на страница, както изглежда",
+		TitleProduct:            "Четене на продуктова страница",
 		NounPage:                "страница",
 	},
 	"bn": {
@@ -268,6 +273,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "পৃষ্ঠায় খোঁজা",
 		TitleView:               "তালিকা সাজানো, ফিল্টার করা ও পাতা বদলানো",
 		TitleLook:               "পৃষ্ঠা যেমন দেখায় তেমন দেখা",
+		TitleProduct:            "একটি পণ্যের পাতা পড়া",
 		NounPage:                "পৃষ্ঠা",
 	},
 	"ca": {
@@ -311,6 +317,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "Cercar en una pàgina",
 		TitleView:               "Ordenar, filtrar i paginar llistes",
 		TitleLook:               "Veure una pàgina tal com es mostra",
+		TitleProduct:            "Llegir una pàgina de producte",
 		NounPage:                "pàgina",
 	},
 	"cs": {
@@ -354,6 +361,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "Hledat na stránce",
 		TitleView:               "Řadit, filtrovat a stránkovat seznamy",
 		TitleLook:               "Vidět stránku, jak se zobrazuje",
+		TitleProduct:            "Přečíst stránku produktu",
 		NounPage:                "stránka",
 	},
 	"de": {
@@ -397,6 +405,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "Auf einer Seite suchen",
 		TitleView:               "Listen sortieren, filtern und blättern",
 		TitleLook:               "Eine Seite so sehen, wie sie angezeigt wird",
+		TitleProduct:            "Eine Produktseite lesen",
 		NounPage:                "Seite",
 	},
 	"dv": {
@@ -440,6 +449,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "ޞަފްޙާއެއްގައި ހޯދުން",
 		TitleView:               "ލިސްޓުތައް ތަރުތީބުކުރުމާއި ފިލްޓަރުކުރުމާއި ޞަފްޙާ ބަދަލުކުރުން",
 		TitleLook:               "ޞަފްޙާއެއް ފެންނަ ގޮތަށް ބެލުން",
+		TitleProduct:            "ޕްރޮޑަކްޓެއްގެ ޞަފްޙާ ކިޔުން",
 		NounPage:                "ޞަފްޙާ",
 	},
 	"dz": {
@@ -483,6 +493,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "ཤོག་ངོས་ནང་འཚོལ།",
 		TitleView:               "ཐོ་ཡིག་རིམ་སྒྲིག་དང་ཚགས་ ཤོག་ངོས་སོར།",
 		TitleLook:               "ཤོག་ངོས་མཐོང་དོ་བཟུམ་སྦེ་བལྟ།",
+		TitleProduct:            "ཐོན་རྫས་ཀྱི་ཤོག་ངོས་ཅིག་ལྷག",
 		NounPage:                "ཤོག་ངོས",
 	},
 	"el": {
@@ -526,6 +537,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "Εύρεση σε σελίδα",
 		TitleView:               "Ταξινόμηση, φιλτράρισμα και σελιδοποίηση λιστών",
 		TitleLook:               "Προβολή σελίδας όπως εμφανίζεται",
+		TitleProduct:            "Ανάγνωση σελίδας προϊόντος",
 		NounPage:                "σελίδα",
 	},
 	"es": {
@@ -569,6 +581,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "Buscar en una página",
 		TitleView:               "Ordenar, filtrar y paginar listas",
 		TitleLook:               "Ver una página tal como se muestra",
+		TitleProduct:            "Leer una página de producto",
 		NounPage:                "página",
 	},
 	"et": {
@@ -612,6 +625,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "Leia lehelt",
 		TitleView:               "Sordi, filtreeri ja lehitse loendeid",
 		TitleLook:               "Vaata lehte nii, nagu see paistab",
+		TitleProduct:            "Loe tooteleht",
 		NounPage:                "leht",
 	},
 	"fr": {
@@ -655,6 +669,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "Chercher dans une page",
 		TitleView:               "Trier, filtrer et parcourir des listes",
 		TitleLook:               "Voir une page telle qu’elle s’affiche",
+		TitleProduct:            "Lire une page produit",
 		NounPage:                "page",
 	},
 	"he": {
@@ -698,6 +713,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "חיפוש בדף",
 		TitleView:               "מיון, סינון ודפדוף ברשימות",
 		TitleLook:               "צפייה בדף כפי שהוא מוצג",
+		TitleProduct:            "קריאת דף מוצר",
 		NounPage:                "דף",
 	},
 	"hi": {
@@ -741,6 +757,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "पेज पर खोजें",
 		TitleView:               "सूचियाँ क्रमबद्ध और फ़िल्टर करें, पन्ने बदलें",
 		TitleLook:               "पेज जैसा दिखता है, वैसा देखें",
+		TitleProduct:            "किसी उत्पाद का पेज पढ़ना",
 		NounPage:                "पेज",
 	},
 	"hr": {
@@ -784,6 +801,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "Pronaći na stranici",
 		TitleView:               "Razvrstati, filtrirati i listati popise",
 		TitleLook:               "Vidjeti stranicu kako se prikazuje",
+		TitleProduct:            "Pročitati stranicu proizvoda",
 		NounPage:                "stranica",
 	},
 	"hu": {
@@ -827,6 +845,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "Keresés egy oldalon",
 		TitleView:               "Listák rendezése, szűrése és lapozása",
 		TitleLook:               "Oldal megtekintése úgy, ahogy megjelenik",
+		TitleProduct:            "Termékoldal olvasása",
 		NounPage:                "oldal",
 	},
 	"hy": {
@@ -870,6 +889,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "Էջում գտնել",
 		TitleView:               "Ցուցակները դասավորել, զտել և թերթել",
 		TitleLook:               "Տեսնել էջն այնպես, ինչպես ցուցադրվում է",
+		TitleProduct:            "Ապրանքի էջ կարդալ",
 		NounPage:                "էջ",
 	},
 	"id": {
@@ -913,6 +933,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "Cari di halaman",
 		TitleView:               "Urutkan, saring, dan pindah halaman daftar",
 		TitleLook:               "Lihat halaman seperti yang ditampilkan",
+		TitleProduct:            "Baca halaman produk",
 		NounPage:                "halaman",
 	},
 	"it": {
@@ -956,6 +977,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "Cercare in una pagina",
 		TitleView:               "Ordinare, filtrare e sfogliare elenchi",
 		TitleLook:               "Vedere una pagina così come appare",
+		TitleProduct:            "Leggere una pagina prodotto",
 		NounPage:                "pagina",
 	},
 	"ja": {
@@ -999,6 +1021,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "ページ内を検索する",
 		TitleView:               "一覧を並べ替え・絞り込み・ページ送りする",
 		TitleLook:               "ページを表示どおりに見る",
+		TitleProduct:            "商品ページを読む",
 		NounPage:                "ページ",
 	},
 	"ka": {
@@ -1042,6 +1065,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "გვერდზე პოვნა",
 		TitleView:               "სიების დალაგება, გაფილტვრა და გადაფურცვლა",
 		TitleLook:               "გვერდის ნახვა ისე, როგორც ჩანს",
+		TitleProduct:            "პროდუქტის გვერდის წაკითხვა",
 		NounPage:                "გვერდი",
 	},
 	"km": {
@@ -1085,6 +1109,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "ស្វែងរកក្នុងទំព័រ",
 		TitleView:               "តម្រៀប ត្រង និងប្ដូរទំព័របញ្ជី",
 		TitleLook:               "មើលទំព័រដូចដែលវាបង្ហាញ",
+		TitleProduct:            "អានទំព័រផលិតផល",
 		NounPage:                "ទំព័រ",
 	},
 	"ko": {
@@ -1128,6 +1153,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "페이지에서 찾기",
 		TitleView:               "목록 정렬, 필터, 페이지 넘기기",
 		TitleLook:               "페이지를 보이는 그대로 보기",
+		TitleProduct:            "상품 페이지 읽기",
 		NounPage:                "페이지",
 	},
 	"lo": {
@@ -1171,6 +1197,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "ຊອກຫາໃນໜ້າ",
 		TitleView:               "ຈັດລຽງ, ກັ່ນຕອງ ແລະ ປ່ຽນໜ້າລາຍການ",
 		TitleLook:               "ເບິ່ງໜ້າຕາມທີ່ສະແດງ",
+		TitleProduct:            "ອ່ານໜ້າສິນຄ້າ",
 		NounPage:                "ໜ້າ",
 	},
 	"lt": {
@@ -1214,6 +1241,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "Rasti puslapyje",
 		TitleView:               "Rikiuoti, filtruoti ir versti sąrašus",
 		TitleLook:               "Matyti puslapį taip, kaip jis rodomas",
+		TitleProduct:            "Perskaityti produkto puslapį",
 		NounPage:                "puslapis",
 	},
 	"lv": {
@@ -1257,6 +1285,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "Atrast lapā",
 		TitleView:               "Kārtot, filtrēt un pāršķirt sarakstus",
 		TitleLook:               "Redzēt lapu tādu, kā tā tiek rādīta",
+		TitleProduct:            "Izlasīt produkta lapu",
 		NounPage:                "lapa",
 	},
 	"mk": {
@@ -1300,6 +1329,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "Најди на страница",
 		TitleView:               "Подреди, филтрирај и листај списоци",
 		TitleLook:               "Види страница како што се прикажува",
+		TitleProduct:            "Прочитај страница за производ",
 		NounPage:                "страница",
 	},
 	"mn": {
@@ -1343,6 +1373,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "Хуудаснаас хайх",
 		TitleView:               "Жагсаалтыг эрэмбэлэх, шүүх, хуудаслах",
 		TitleLook:               "Хуудсыг харагдаж буйгаар нь харах",
+		TitleProduct:            "Барааны хуудас унших",
 		NounPage:                "хуудас",
 	},
 	"ne": {
@@ -1386,6 +1417,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "पृष्ठमा खोज्ने",
 		TitleView:               "सूचीहरू क्रमबद्ध र फिल्टर गर्ने, पृष्ठ बदल्ने",
 		TitleLook:               "पृष्ठ देखिएजस्तै हेर्ने",
+		TitleProduct:            "उत्पादन पृष्ठ पढ्ने",
 		NounPage:                "पृष्ठ",
 	},
 	"nl": {
@@ -1429,6 +1461,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "Op een pagina zoeken",
 		TitleView:               "Lijsten sorteren, filteren en doorbladeren",
 		TitleLook:               "Een pagina zien zoals die wordt getoond",
+		TitleProduct:            "Een productpagina lezen",
 		NounPage:                "pagina",
 	},
 	"pl": {
@@ -1472,6 +1505,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "Znajdź na stronie",
 		TitleView:               "Sortuj, filtruj i przewijaj listy",
 		TitleLook:               "Zobacz stronę tak, jak jest wyświetlana",
+		TitleProduct:            "Przeczytaj stronę produktu",
 		NounPage:                "strona",
 	},
 	"pt": {
@@ -1515,6 +1549,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "Procurar numa página",
 		TitleView:               "Ordenar, filtrar e paginar listas",
 		TitleLook:               "Ver uma página tal como é mostrada",
+		TitleProduct:            "Ler uma página de produto",
 		NounPage:                "página",
 	},
 	"pt-BR": {
@@ -1558,6 +1593,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "Procurar em uma página",
 		TitleView:               "Ordenar, filtrar e paginar listas",
 		TitleLook:               "Ver uma página como ela é exibida",
+		TitleProduct:            "Ler uma página de produto",
 		NounPage:                "página",
 	},
 	"ro": {
@@ -1601,6 +1637,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "Caută într-o pagină",
 		TitleView:               "Sortează, filtrează și răsfoiește liste",
 		TitleLook:               "Vezi o pagină așa cum e afișată",
+		TitleProduct:            "Citește o pagină de produs",
 		NounPage:                "pagină",
 	},
 	"si": {
@@ -1644,6 +1681,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "පිටුවක සොයන්න",
 		TitleView:               "ලැයිස්තු පෙළගස්වන්න, පෙරන්න සහ පිටු මාරු කරන්න",
 		TitleLook:               "පිටුවක් පෙන්වන ආකාරයටම බලන්න",
+		TitleProduct:            "නිෂ්පාදන පිටුවක් කියවන්න",
 		NounPage:                "පිටුව",
 	},
 	"sk": {
@@ -1687,6 +1725,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "Nájsť na stránke",
 		TitleView:               "Zoradiť, filtrovať a listovať zoznamy",
 		TitleLook:               "Vidieť stránku tak, ako sa zobrazuje",
+		TitleProduct:            "Prečítať stránku produktu",
 		NounPage:                "stránka",
 	},
 	"sl": {
@@ -1730,6 +1769,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "Najdi na strani",
 		TitleView:               "Razvrsti, filtriraj in listaj sezname",
 		TitleLook:               "Poglej stran, kot je prikazana",
+		TitleProduct:            "Preberi stran izdelka",
 		NounPage:                "stran",
 	},
 	"sq": {
@@ -1773,6 +1813,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "Gjej në një faqe",
 		TitleView:               "Rendit, filtro dhe shfleto lista",
 		TitleLook:               "Shiko një faqe siç shfaqet",
+		TitleProduct:            "Lexo një faqe produkti",
 		NounPage:                "faqe",
 	},
 	"sr-Latn": {
@@ -1816,6 +1857,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "Pronađi na stranici",
 		TitleView:               "Sortiraj, filtriraj i listaj spiskove",
 		TitleLook:               "Vidi stranicu kako se prikazuje",
+		TitleProduct:            "Pročitaj stranicu proizvoda",
 		NounPage:                "stranica",
 	},
 	"ta": {
@@ -1859,6 +1901,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "பக்கத்தில் தேடுதல்",
 		TitleView:               "பட்டியல்களை வரிசைப்படுத்தல், வடிகட்டல், பக்கம் மாற்றுதல்",
 		TitleLook:               "பக்கத்தைக் காட்டப்படுவது போலவே பார்த்தல்",
+		TitleProduct:            "தயாரிப்புப் பக்கத்தைப் படித்தல்",
 		NounPage:                "பக்கம்",
 	},
 	"tg": {
@@ -1902,6 +1945,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "Ёфтан дар саҳифа",
 		TitleView:               "Мураттаб, филтр ва варақ задани рӯйхатҳо",
 		TitleLook:               "Дидани саҳифа ончунон ки намоиш дода мешавад",
+		TitleProduct:            "Хондани саҳифаи маҳсулот",
 		NounPage:                "саҳифа",
 	},
 	"th": {
@@ -1945,6 +1989,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "ค้นหาในหน้าเว็บ",
 		TitleView:               "เรียง กรอง และเปลี่ยนหน้ารายการ",
 		TitleLook:               "ดูหน้าเว็บตามที่แสดง",
+		TitleProduct:            "อ่านหน้าสินค้า",
 		NounPage:                "หน้าเว็บ",
 	},
 	"tk": {
@@ -1988,6 +2033,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "Sahypada tap",
 		TitleView:               "Sanawlary tertiple, süz we sahypala",
 		TitleLook:               "Sahypany görkezilişi ýaly gör",
+		TitleProduct:            "Haryt sahypasyny okamak",
 		NounPage:                "sahypa",
 	},
 	"tr": {
@@ -2031,6 +2077,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "Bir sayfada bul",
 		TitleView:               "Listeleri sırala, filtrele ve sayfala",
 		TitleLook:               "Bir sayfayı göründüğü gibi gör",
+		TitleProduct:            "Bir ürün sayfasını oku",
 		NounPage:                "sayfa",
 	},
 	"ur": {
@@ -2074,6 +2121,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "صفحے پر تلاش کریں",
 		TitleView:               "فہرستیں ترتیب دیں، فلٹر کریں اور صفحے بدلیں",
 		TitleLook:               "صفحہ ویسا ہی دیکھیں جیسا دکھایا جاتا ہے",
+		TitleProduct:            "کسی پروڈکٹ کا صفحہ پڑھنا",
 		NounPage:                "صفحہ",
 	},
 	"vi": {
@@ -2117,6 +2165,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "Tìm trên một trang",
 		TitleView:               "Sắp xếp, lọc và chuyển trang danh sách",
 		TitleLook:               "Xem một trang như khi hiển thị",
+		TitleProduct:            "Đọc trang sản phẩm",
 		NounPage:                "trang",
 	},
 	"zh-Hant": {
@@ -2160,6 +2209,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "在網頁中尋找",
 		TitleView:               "排序、篩選和翻頁清單",
 		TitleLook:               "依顯示樣貌查看網頁",
+		TitleProduct:            "閱讀商品頁面",
 		NounPage:                "網頁",
 	},
 }
