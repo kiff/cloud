@@ -95,6 +95,9 @@ templ TafsPrivacyPT() {
 					<li>O token push de um dispositivo: até terminar a sessão na app, remover o dispositivo ou a Apple ou a Google comunicarem que o token deixou de existir. A chave pública, o nome, a plataforma e as datas de um dispositivo: enquanto o usa; depois de terminar a sessão desse dispositivo, é marcado como removido e guardado até a conta ser eliminada, para que o KIFF possa recusar uma resposta tardia dele e mostrar que dispositivo assinou uma resposta anterior. A chave pública, o ID e o nome de uma chave de acesso: tal como os do seu dispositivo. A sessão de um computador: até 90 dias, ou até terminar a sessão.</li>
 					<li>A sua conta: até ser eliminada. Registos dos serviços: 30 dias. Os armazenamentos do tafs e do planque guardam durante 35 dias cópias encriptadas de recuperação para um ponto no tempo, usadas apenas para restaurar um armazenamento após uma falha.</li>
 					<li>Os casos de uma porta: 30 dias após a última alteração do caso, e no máximo os 100 mais recentes por taf. Um caso com uma resposta que aguarda o seu envio é guardado mesmo fora dos 100 mais recentes. Uma cópia dos seus dados que peça inclui os casos dos tafs que gere.</li>
+					if DataExportShown {
+						<li>{ dataExportWords("pt").Kept }</li>
+					}
 				</ul>
 				<p>Tudo o resto está na <a href="/pt/privacy#retention">secção de Conservação do KIFF</a>.</p>
 			</section>
@@ -104,7 +107,7 @@ templ TafsPrivacyPT() {
 			</section>
 			<section id="rights">
 				<h2>10. Os seus direitos</h2>
-				<p>Ao abrigo do RGPD, pode pedir o acesso aos seus dados, a sua retificação, o seu apagamento, a limitação do tratamento ou uma cópia portável, opor-se ao tratamento baseado em interesses legítimos e retirar o consentimento. Envie um email para <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>; respondemos sem demora injustificada e, no máximo, no prazo de um mês; num pedido complexo podemos precisar de mais dois meses, e dizemos-lhe isso dentro do primeiro mês. Na app, Conta → Exportar os meus chats transfere os seus próprios chats e notas.</p>
+				<p>Ao abrigo do RGPD, pode pedir o acesso aos seus dados, a sua retificação, o seu apagamento, a limitação do tratamento ou uma cópia portável, opor-se ao tratamento baseado em interesses legítimos e retirar o consentimento. Envie um email para <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>; respondemos sem demora injustificada e, no máximo, no prazo de um mês; num pedido complexo podemos precisar de mais dois meses, e dizemos-lhe isso dentro do primeiro mês. { dataExportRights("pt") }</p>
 				<p>Para eliminar a sua conta tafs, abra a app, vá a Conta e toque em <em>Eliminar conta</em>, e depois confirme. Não pode ser desfeito. A <a href="/pt/privacy#delete-account">Política de Privacidade do KIFF</a> diz o que é eliminado e quando, e como o pedir por email.</p>
 				<p>Pode apresentar uma reclamação à <a href="https://www.aki.ee/en" target="_blank" rel="noopener">Inspeção de Proteção de Dados da Estónia (Andmekaitse Inspektsioon)</a>, ou à autoridade de controlo do local onde vive.</p>
 				<p><strong>O seu país.</strong> Em alguns países, a lei pede mais do que esta política diz. O que acrescenta está, em inglês e na língua do país, em <a href="/privacy/countries">O seu país</a>.</p>

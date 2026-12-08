@@ -11,6 +11,8 @@ import (
 	"net/url"
 	"strings"
 	"time"
+
+	"github.com/kiff/cloud/web/internal/words"
 )
 
 // Mandate is a bounded grant of authority to one or more agents, its
@@ -299,6 +301,36 @@ func (c *Client) MandateStatementBearer(ctx context.Context, bearer, mandateID s
 type MandateRejectedError struct {
 	StatusCode int
 	Message    string
+	// Code is the cloud's error code: critical_key_required for a change
+	// that widens a Card, which only the phone's approval key signs.
+	Code string
+}
+
+// CodeCriticalKeyRequired is the cloud's refusal of a change that widens a
+// Card (an opening, a higher limit, a new grant, a Card beside one in
+// force) from a session the phone's approval key didn't sign. A browser's
+// session never is: it narrows a Card or keeps it as it is, and a widening
+// is finished on the phone, behind the fingerprint or face. Message is then
+// the English line; a form says it in its reader's language
+// (words.CardPhone).
+const CodeCriticalKeyRequired = "critical_key_required"
+
+// CriticalKeyRequired reports whether err is the cloud's refusal of a change
+// that widens a Card (CodeCriticalKeyRequired), from any Card route: a
+// MandateRejectedError's code, or a StatusError's 403 answer that names it.
+func CriticalKeyRequired(err error) bool {
+	var rejected *MandateRejectedError
+	if errors.As(err, &rejected) {
+		return rejected.Code == CodeCriticalKeyRequired
+	}
+	var status *StatusError
+	if errors.As(err, &status) && status.Status == http.StatusForbidden {
+		var e struct {
+			Error string `json:"error"`
+		}
+		return json.Unmarshal([]byte(status.Body), &e) == nil && e.Error == CodeCriticalKeyRequired
+	}
+	return false
 }
 
 func (e *MandateRejectedError) Error() string { return e.Message }
@@ -357,6 +389,9 @@ func (c *Client) IssueMandateBearer(ctx context.Context, bearer string, req Issu
 		var msg string
 		if err := json.Unmarshal(body, &e); err == nil {
 			msg = strings.TrimSpace(e.Error)
+		}
+		if msg == CodeCriticalKeyRequired {
+			return nil, &MandateRejectedError{StatusCode: resp.StatusCode, Code: msg, Message: words.CardPhone("en")}
 		}
 		if msg == "" {
 			msg = fmt.Sprintf("the limit was refused (status %d)", resp.StatusCode)
@@ -461,7 +496,11 @@ func (c *Client) SetHoldersBearer(ctx context.Context, bearer, id string, holder
 		if strings.TrimSpace(e.Error) == "" {
 			e.Error = fmt.Sprintf("the holders were not changed (status %d)", resp.StatusCode)
 		}
-		return nil, &MandateRejectedError{StatusCode: resp.StatusCode, Message: e.Error}
+		rejected := &MandateRejectedError{StatusCode: resp.StatusCode, Message: e.Error}
+		if e.Error == CodeCriticalKeyRequired {
+			rejected.Code = CodeCriticalKeyRequired
+		}
+		return nil, rejected
 	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		return nil, fmt.Errorf("apiclient: PUT holders unexpected status %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))

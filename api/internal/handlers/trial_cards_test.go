@@ -31,7 +31,7 @@ func (r *draftRig) raeV2() (string, string) {
 
 func (r *draftRig) tryDraft(id, version string) (int, map[string]any) {
 	r.t.Helper()
-	rr := do(r.t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+id+"/confirm", map[string]any{"version": version, "as": "trial"})
+	rr := doApproved(r.t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+id+"/confirm", map[string]any{"version": version, "as": "trial"})
 	var out map[string]any
 	_ = json.Unmarshal(rr.Body.Bytes(), &out)
 	return rr.Code, out
@@ -245,7 +245,7 @@ func TestTrialInstallEndsIt(t *testing.T) {
 	r.startRae()
 	id, v := r.raeV2()
 	r.tryDraft(id, v)
-	rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+id+"/confirm", map[string]any{"version": v})
+	rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts/"+id+"/confirm", map[string]any{"version": v})
 	var d map[string]any
 	_ = json.Unmarshal(rr.Body.Bytes(), &d)
 	trial, _ := d["trial"].(map[string]any)

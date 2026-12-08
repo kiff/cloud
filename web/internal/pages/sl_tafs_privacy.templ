@@ -96,6 +96,9 @@ templ TafsPrivacySL() {
 					<li>Potisni žeton naprave: dokler se ne odjavite iz aplikacije, ne odstranite naprave ali Apple ali Google ne sporoči, da žetona ni več. Javni ključ, ime, platforma in datumi naprave: dokler jo uporabljate; ko jo odjavite, se označi kot odstranjena in hrani do izbrisa računa, da lahko KIFF zavrne njen pozni odgovor in pokaže, katera naprava je podpisala prejšnjega. Javni ključ, ID in ime ključa za dostop: kot podatki njegove naprave. Seja računalnika: največ 90 dni ali do odjave.</li>
 					<li>Vaš račun: dokler ni izbrisan. Dnevniki storitev: 30 dni. Shrambi tafs in planque hranita šifrirane kopije na določeno točko v času 35 dni, ki se uporabljajo samo za obnovitev shrambe po okvari.</li>
 					<li>Primeri vrat: 30 dni po zadnji spremembi primera in največ 100 najnovejših na taf. Primer z odgovorom, ki čaka, da ga pošljete, se hrani tudi zunaj 100 najnovejših. Kopija vaših podatkov, ki jo zahtevate, vključuje primere tafov, ki jih upravljate.</li>
+					if DataExportShown {
+						<li>{ dataExportWords("sl").Kept }</li>
+					}
 				</ul>
 				<p>Vse drugo je v <a href="/sl/privacy#retention">razdelku o hrambi v pravilniku KIFF</a>.</p>
 			</section>
@@ -105,7 +108,7 @@ templ TafsPrivacySL() {
 			</section>
 			<section id="rights">
 				<h2>10. Vaše pravice</h2>
-				<p>V skladu z GDPR lahko zahtevate dostop do svojih podatkov, njihov popravek, izbris, omejitev ali prenosljivo kopijo, ugovarjate obdelavi na podlagi zakonitih interesov in prekličete privolitev. Pišite na <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>; odgovorimo brez nepotrebnega odlašanja in najpozneje v enem mesecu; za zapleteno zahtevo lahko potrebujemo še dva meseca, o čemer vas obvestimo v prvem mesecu. V aplikaciji Račun → Izvozi moje klepete prenese vaše lastne klepete in zapiske.</p>
+				<p>V skladu z GDPR lahko zahtevate dostop do svojih podatkov, njihov popravek, izbris, omejitev ali prenosljivo kopijo, ugovarjate obdelavi na podlagi zakonitih interesov in prekličete privolitev. Pišite na <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>; odgovorimo brez nepotrebnega odlašanja in najpozneje v enem mesecu; za zapleteno zahtevo lahko potrebujemo še dva meseca, o čemer vas obvestimo v prvem mesecu. { dataExportRights("sl") }</p>
 				<p>Za izbris računa tafs odprite aplikacijo, pojdite v Račun in tapnite <em>Izbriši račun</em>, nato potrdite. Tega ni mogoče razveljaviti. <a href="/sl/privacy#delete-account">Pravilnik o zasebnosti KIFF</a> pove, kaj se izbriše in kdaj ter kako to zahtevate po e-pošti.</p>
 				<p>Pritožbo lahko vložite pri <a href="https://www.aki.ee/en" target="_blank" rel="noopener">estonskem inšpektoratu za varstvo podatkov (Andmekaitse Inspektsioon)</a> ali pri nadzornem organu v kraju, kjer živite.</p>
 				<p><strong>Vaša država.</strong> Zakoni nekaterih držav zahtevajo več, kot pove ta pravilnik. Kaj dodajajo, v angleščini in v jeziku države, je na strani <a href="/privacy/countries">Vaša država</a>.</p>

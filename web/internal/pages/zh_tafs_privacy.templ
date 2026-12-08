@@ -95,6 +95,9 @@ templ TafsPrivacyZH() {
 					<li>裝置的推播權杖：直到您從應用程式登出、移除裝置，或 Apple 或 Google 回報該權杖已失效。裝置的公開金鑰、名稱、平台與日期：在您使用它期間；您將它登出後，標記為已移除並保存到帳戶被刪除，讓 KIFF 能拒絕來自它的遲到回覆，並顯示是哪個裝置簽署了先前的回覆。通行金鑰的公開金鑰、ID 與名稱：同其裝置。電腦的工作階段：最長 90 天，或直到您登出。</li>
 					<li>您的帳戶：直到被刪除。服務日誌：30 天。tafs 與 planque 的儲存空間保存加密的時間點副本 35 天，僅用於故障後還原儲存空間。</li>
 					<li>門的案件：案件最後一次變更後 30 天，每個 taf 最多保存最新的 100 個。有回覆等待您寄出的案件，即使不在最新的 100 個之內，也會保存。您要求取得的資料副本包含您所管理之 taf 的案件。</li>
+					if DataExportShown {
+						<li>{ dataExportWords("zh").Kept }</li>
+					}
 				</ul>
 				<p>其餘一切見 <a href="/zh/privacy#retention">KIFF 的保存期間一節</a>。</p>
 			</section>
@@ -104,7 +107,7 @@ templ TafsPrivacyZH() {
 			</section>
 			<section id="rights">
 				<h2>10. 您的權利</h2>
-				<p>依 GDPR，您可要求存取您的資料、更正、刪除、限制處理或取得可攜式副本，反對基於正當利益的處理，並撤回同意。請寄電子郵件至 <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>；我們會及時回覆，最遲在一個月內；若請求較為複雜，可能需要再延長兩個月，我們會在第一個月內告知您。在應用程式中，「帳號」→「匯出我的對話」會下載您自己的對話與備註。</p>
+				<p>依 GDPR，您可要求存取您的資料、更正、刪除、限制處理或取得可攜式副本，反對基於正當利益的處理，並撤回同意。請寄電子郵件至 <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>；我們會及時回覆，最遲在一個月內；若請求較為複雜，可能需要再延長兩個月，我們會在第一個月內告知您。{ dataExportRights("zh") }</p>
 				<p>若要刪除您的 tafs 帳戶，請開啟應用程式，前往「帳號」並點選 <em>刪除帳號</em>，然後確認。無法復原。<a href="/zh/privacy#delete-account">KIFF 隱私權政策</a>說明刪除什麼與何時刪除，以及如何以電子郵件提出要求。</p>
 				<p>您可向<a href="https://www.aki.ee/en" target="_blank" rel="noopener">愛沙尼亞資料保護監察局（Andmekaitse Inspektsioon）</a>，或您居住地的監管機關申訴。</p>
 				<p><strong>您所在的國家。</strong>部分國家的法律要求的比本政策所述更多。它們補充的內容，以英文及該國語言，載於<a href="/privacy/countries">您所在的國家</a> （英文）。</p>

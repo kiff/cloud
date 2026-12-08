@@ -96,6 +96,9 @@ templ TafsPrivacyTK() {
 					<li>Enjamyň push belgisi: siz programmadan çykýança, enjamy aýyrýança ýa-da Apple ýa-da Google belgäniň ýok bolandygyny habar berýänçä. Enjamyň ýaýradylýan açary, ady, platformasy we seneleri: ulanýan wagtyňyz; çykaranyňyzdan soň ol aýrylan diýlip bellenýär we hasap pozulýança saklanýar, şonuň üçin KIFF ondan gijä galan jogaby ret edip, ozalky birini haýsy enjamyň gol çekendigini görkezip bilýär. Passkey-iň ýaýradylýan açary, id-si we ady: enjamyňky ýaly. Kompýuteriň sessiýasy: 90 güne çenli ýa-da siz çykýança.</li>
 					<li>Hasabyňyz: ol pozulýança. Hyzmat žurnallary: 30 gün. tafs we planque saklaýjylary şifrlenen wagt nokatlaýyn nusgalary 35 gün saklaýar, diňe saklaýjyny ýalňyşlykdan soň dikeltmek üçin ulanylýar.</li>
 					<li>Gapynyň işleri: işiň soňky üýtgeşmesinden soň 30 gün we her taf üçin iň köp iň täze 100 iş. Ibermegiňize garaşýan jogaby bolan iş iň täze 100-den daşarda hem saklanýar. Soraýan maglumatlaryňyzyň nusgasy dolandyrýan taf-laryňyzyň işlerini hem öz içine alýar.</li>
+					if DataExportShown {
+						<li>{ dataExportWords("tk").Kept }</li>
+					}
 				</ul>
 				<p>Galan hemme zat <a href="/tk/privacy#retention">KIFF-iň Saklamak bölüminde</a> bar.</p>
 			</section>
@@ -105,7 +108,7 @@ templ TafsPrivacyTK() {
 			</section>
 			<section id="rights">
 				<h2>10. Siziň hukuklaryňyz</h2>
-				<p>GDPR boýunça siz maglumatlaryňyza elýeterlilik, olaryň düzedilmegini, pozulmagyny, çäklendirilmegini ýa-da göçürilip bilinýän nusgasyny haýyş edip, kanuny bähbitlere esaslanýan işlemä garşy çykyp we razylygy yzyna alyp bilersiňiz. <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a> salgysyna ýazyň; biz esassyz gijikdirmezden we iň giç bir aýyň içinde jogap berýäris; çylşyrymly haýyş üçin ýene iki aý gerek bolup biler, we muny size birinji aýyň içinde aýdýarys. Programmada Hasap → Söhbetdeşliklerimi eksport etmek siziň öz söhbetdeşliklerinizi we bellikleriňizi ýükleýär.</p>
+				<p>GDPR boýunça siz maglumatlaryňyza elýeterlilik, olaryň düzedilmegini, pozulmagyny, çäklendirilmegini ýa-da göçürilip bilinýän nusgasyny haýyş edip, kanuny bähbitlere esaslanýan işlemä garşy çykyp we razylygy yzyna alyp bilersiňiz. <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a> salgysyna ýazyň; biz esassyz gijikdirmezden we iň giç bir aýyň içinde jogap berýäris; çylşyrymly haýyş üçin ýene iki aý gerek bolup biler, we muny size birinji aýyň içinde aýdýarys. { dataExportRights("tk") }</p>
 				<p>tafs hasabyňyzy pozmak üçin programmany açyň, Hasap bölümine giriň we <em>Hasaby pozmak</em> düwmesine basyň, soňra tassyklaň. Muny yzyna gaýtaryp bolmaýar. Nämäniň haçan pozulýandygyny we email arkaly nädip haýyş etmelidigini <a href="/tk/privacy#delete-account">KIFF-iň Gizlinlik syýasaty</a> aýdýar.</p>
 				<p>Siz <a href="https://www.aki.ee/en" target="_blank" rel="noopener">Estoniýanyň Maglumatlary goramak inspeksiýasyna (Andmekaitse Inspektsioon)</a> ýa-da ýaşaýan ýeriňizdäki gözegçilik edaralaryna arz edip bilersiňiz.</p>
 				<p><strong>Siziň ýurduňyz.</strong> Käbir ýurtlaryň kanunlary bu syýasatyň aýdýanyndan köpüsini talap edýär. Olaryň goşýan zatlary, iňlis dilinde we ýurduň dilinde, <a href="/privacy/countries">Siziň ýurduňyz</a> (iňlis dilinde) sahypasynda bar.</p>

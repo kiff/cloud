@@ -41,6 +41,12 @@ var device = map[string]Device{
 		NoticeCheck:    "Check the device and its key below, then approve.",
 		NoticeChoose:   "Choose one of your accounts, then approve.",
 
+		ReplaceAskPhone:  "Does this phone replace one of these?",
+		ReplaceAskTablet: "Does this tablet replace one of these?",
+		ReplaceYesF:      "Yes, it replaces %s", ReplaceWhenF: "Added %s · last used %s",
+		ReplaceKeep:     "No, keep them all",
+		ReplaceRemovesF: "Once this one is approved, %s is removed: its sign-ins end, and it can no longer approve.",
+
 		RoleName: map[string]string{"admin": "Admin", "editor": "Editor", "approver": "Approver", "viewer": "Viewer"},
 	},
 	"de": {
@@ -79,6 +85,12 @@ var device = map[string]Device{
 		ErrTestAccount: "Dies ist ein Testkonto, und der Schlüssel dieses Geräts gehört nicht zu seinen Testschlüsseln. Es wurde nichts genehmigt.",
 		NoticeCheck:    "Prüfe das Gerät und seinen Schlüssel unten, dann genehmige.",
 		NoticeChoose:   "Wähle eines deiner Konten, dann genehmige.",
+
+		ReplaceAskPhone:  "Ersetzt dieses Telefon eines von diesen?",
+		ReplaceAskTablet: "Ersetzt dieses Tablet eines von diesen?",
+		ReplaceYesF:      "Ja, es ersetzt %s", ReplaceWhenF: "Hinzugefügt %s · zuletzt verwendet %s",
+		ReplaceKeep:     "Nein, alle behalten",
+		ReplaceRemovesF: "Sobald dieses genehmigt ist, wird %s entfernt: Seine Anmeldungen enden, und es kann nicht mehr genehmigen.",
 
 		RoleName: map[string]string{"admin": "Admin", "editor": "Bearbeiter", "approver": "Genehmiger", "viewer": "Betrachter"},
 	},
@@ -119,6 +131,12 @@ var device = map[string]Device{
 		NoticeCheck:    "Vérifiez l'appareil et sa clé ci-dessous, puis approuvez.",
 		NoticeChoose:   "Choisissez l'un de vos comptes, puis approuvez.",
 
+		ReplaceAskPhone:  "Ce téléphone remplace-t-il l'un de ceux-ci ?",
+		ReplaceAskTablet: "Cette tablette remplace-t-elle l'un de ceux-ci ?",
+		ReplaceYesF:      "Oui, en remplacement de %s", ReplaceWhenF: "Ajouté : %s · dernière utilisation : %s",
+		ReplaceKeep:     "Non, tout garder",
+		ReplaceRemovesF: "Dès que celui-ci est approuvé, %s est retiré : ses connexions prennent fin et il ne peut plus approuver.",
+
 		RoleName: map[string]string{"admin": "administrateur", "editor": "éditeur", "approver": "approbateur", "viewer": "lecteur"},
 	},
 	"es": {
@@ -157,6 +175,12 @@ var device = map[string]Device{
 		ErrTestAccount: "esta es una cuenta de prueba y la clave de este dispositivo no es una de sus claves de prueba. No se aprobó nada.",
 		NoticeCheck:    "Comprueba el dispositivo y su clave abajo y luego aprueba.",
 		NoticeChoose:   "Elige una de tus cuentas y luego aprueba.",
+
+		ReplaceAskPhone:  "¿Este teléfono sustituye a uno de estos?",
+		ReplaceAskTablet: "¿Esta tableta sustituye a uno de estos?",
+		ReplaceYesF:      "Sí, sustituye a %s", ReplaceWhenF: "Añadido %s · último uso %s",
+		ReplaceKeep:     "No, conservarlos todos",
+		ReplaceRemovesF: "En cuanto se apruebe este, se quita %s: se cierran sus sesiones y ya no puede aprobar.",
 
 		RoleName: map[string]string{"admin": "administrador", "editor": "editor", "approver": "aprobador", "viewer": "lector"},
 	},
@@ -197,6 +221,12 @@ var device = map[string]Device{
 		NoticeCheck:    "Controlla il dispositivo e la sua chiave qui sotto, poi approva.",
 		NoticeChoose:   "Scegli uno dei tuoi account, poi approva.",
 
+		ReplaceAskPhone:  "Questo telefono sostituisce uno di questi?",
+		ReplaceAskTablet: "Questo tablet sostituisce uno di questi?",
+		ReplaceYesF:      "Sì, sostituisce %s", ReplaceWhenF: "Aggiunto %s · ultimo uso %s",
+		ReplaceKeep:     "No, tienili tutti",
+		ReplaceRemovesF: "Appena questo viene approvato, %s viene rimosso: i suoi accessi terminano e non può più approvare.",
+
 		RoleName: map[string]string{"admin": "amministratore", "editor": "editor", "approver": "approvatore", "viewer": "visualizzatore"},
 	},
 	"pt": {
@@ -235,6 +265,12 @@ var device = map[string]Device{
 		ErrTestAccount: "esta é uma conta de teste, e a chave deste dispositivo não é uma das suas chaves de teste. Nada foi aprovado.",
 		NoticeCheck:    "Confirme o dispositivo e a respetiva chave abaixo e depois aprove.",
 		NoticeChoose:   "Escolha uma das suas contas e depois aprove.",
+
+		ReplaceAskPhone:  "Este telefone substitui um destes?",
+		ReplaceAskTablet: "Este tablet substitui um destes?",
+		ReplaceYesF:      "Sim, substitui %s", ReplaceWhenF: "Adicionado %s · última utilização %s",
+		ReplaceKeep:     "Não, manter todos",
+		ReplaceRemovesF: "Assim que este for aprovado, %s é removido: as suas sessões terminam e deixa de poder aprovar.",
 
 		RoleName: map[string]string{"admin": "administrador", "editor": "editor", "approver": "aprovador", "viewer": "leitor"},
 	},
@@ -275,6 +311,12 @@ var device = map[string]Device{
 		NoticeCheck:    "Controleer het apparaat en zijn sleutel hieronder en keur dan goed.",
 		NoticeChoose:   "Kies een van je accounts en keur dan goed.",
 
+		ReplaceAskPhone:  "Vervangt deze telefoon een van deze?",
+		ReplaceAskTablet: "Vervangt deze tablet een van deze?",
+		ReplaceYesF:      "Ja, ter vervanging van %s", ReplaceWhenF: "Toegevoegd %s · laatst gebruikt %s",
+		ReplaceKeep:     "Nee, ze allemaal houden",
+		ReplaceRemovesF: "Zodra dit apparaat is goedgekeurd, wordt %s verwijderd: de aanmeldingen ervan stoppen en het kan niet meer goedkeuren.",
+
 		RoleName: map[string]string{"admin": "beheerder", "editor": "bewerker", "approver": "goedkeurder", "viewer": "kijker"},
 	},
 	"pl": {
@@ -313,6 +355,12 @@ var device = map[string]Device{
 		ErrTestAccount: "to jest konto testowe, a klucz tego urządzenia nie należy do jego kluczy testowych. Nic nie zostało zatwierdzone.",
 		NoticeCheck:    "Sprawdź urządzenie i jego klucz poniżej, a potem zatwierdź.",
 		NoticeChoose:   "Wybierz jedno ze swoich kont, a potem zatwierdź.",
+
+		ReplaceAskPhone:  "Czy ten telefon zastępuje jedno z tych urządzeń?",
+		ReplaceAskTablet: "Czy ten tablet zastępuje jedno z tych urządzeń?",
+		ReplaceYesF:      "Tak, zastępuje: %s", ReplaceWhenF: "Dodano %s · ostatnio używane %s",
+		ReplaceKeep:     "Nie, zachowaj wszystkie",
+		ReplaceRemovesF: "Gdy zatwierdzisz to urządzenie, %s zostanie usunięte: jego logowania się zakończą i nie będzie mogło już zatwierdzać.",
 
 		RoleName: map[string]string{"admin": "administrator", "editor": "edytor", "approver": "zatwierdzający", "viewer": "przeglądający"},
 	},

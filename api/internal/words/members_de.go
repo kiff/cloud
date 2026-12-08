@@ -81,6 +81,11 @@ func init() {
 		NewApproverBody: func(phone string) string {
 			return phone + " kann jetzt auf KIFF genehmigen, mit Fingerabdruck oder Gesicht. Du hast es gerade in deinem Browser genehmigt, während schon ein anderes Gerät von dir genehmigt. Wenn du das nicht warst, entferne das Gerät in KIFF und ändere dein Passwort."
 		},
+		ReplacedSubject: func(phone, old string) string { return phone + " hat " + old + " auf KIFF ersetzt" },
+		ReplacedBody: func(phone, old string) string {
+			return phone + " kann jetzt auf KIFF genehmigen, mit Fingerabdruck oder Gesicht, anstelle von " + old + ", das entfernt wurde. Du hast es gerade in deinem Browser genehmigt. Wenn du das nicht warst, entferne " + phone + " in KIFF, ändere dein Passwort und füge dein eigenes Handy wieder hinzu."
+		},
+		OldPhoneAdded: func(old, date string) string { return old + " (hinzugefügt am " + date + ")" },
 
 		PackAskSubject:  "Eine Anfrage nach einem Credit-Paket für tafs",
 		PackAskBody:     func(who, pack string) string { return who + " bittet um ein Credit-Paket: " + pack + "." },

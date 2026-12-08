@@ -154,7 +154,7 @@ func TestTheCardContract(t *testing.T) {
 				t.Fatalf("no %s case", id)
 			}
 			c["id"] = c["id"].(string) + "-issued"
-			if code, out := call(t, http.MethodPost, api+"/v1/me/mandates", owner, c); code != http.StatusCreated && code != http.StatusOK {
+			if code, out := issueCard(t, api, owner, tenantID, c); code != http.StatusCreated && code != http.StatusOK {
 				t.Fatalf("issue %s: %d %v", id, code, out)
 			}
 		}
@@ -273,7 +273,7 @@ func TestTheCardContract(t *testing.T) {
 		for _, g := range gp["grants"].([]any) {
 			g.(map[string]any)["opens"] = []map[string]any{{"class": "money"}}
 		}
-		if code, out := call(t, http.MethodPost, api+"/v1/me/mandates", owner, gp); code != http.StatusCreated && code != http.StatusOK {
+		if code, out := issueCard(t, api, owner, tenantID, gp); code != http.StatusCreated && code != http.StatusOK {
 			t.Fatalf("issue the Card: %d %v", code, out)
 		}
 		agentKey := key(map[string]any{"label": "agent", "agent_id": gp["subject"], "roles": []string{"gateway_agent"}})

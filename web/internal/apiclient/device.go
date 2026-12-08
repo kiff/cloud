@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"time"
 )
 
 // ErrDeviceCodeUnknown is returned by ApproveDeviceBearer when the
@@ -60,6 +61,13 @@ var ErrDeviceCodeApproved = errors.New("apiclient: device code already approved"
 //   - 403 reauth_required → ErrReauthRequired (sign in again first).
 //   - other non-2xx → a wrapping error with the body snippet.
 func (c *Client) ApproveDeviceBearer(ctx context.Context, bearer, userCode, label string) error {
+	return c.ApproveDeviceReplacing(ctx, bearer, userCode, label, "")
+}
+
+// ApproveDeviceReplacing is ApproveDeviceBearer with the device it replaces,
+// as the page offered it ("" for none): the API removes that one only once
+// this sign-in is minted. 400 replace_refused → ErrReplaceRefused.
+func (c *Client) ApproveDeviceReplacing(ctx context.Context, bearer, userCode, label, replaces string) error {
 	if c == nil {
 		return errors.New("apiclient: nil client")
 	}
@@ -69,7 +77,11 @@ func (c *Client) ApproveDeviceBearer(ctx context.Context, bearer, userCode, labe
 	if strings.TrimSpace(userCode) == "" {
 		return errors.New("apiclient: empty user_code")
 	}
-	payload, err := json.Marshal(map[string]string{"user_code": userCode, "label": label})
+	body := map[string]string{"user_code": userCode, "label": label}
+	if strings.TrimSpace(replaces) != "" {
+		body["replaces"] = strings.TrimSpace(replaces)
+	}
+	payload, err := json.Marshal(body)
 	if err != nil {
 		return fmt.Errorf("apiclient: marshal approve body: %w", err)
 	}
@@ -108,6 +120,8 @@ func (c *Client) ApproveDeviceBearer(ctx context.Context, bearer, userCode, labe
 				return ErrProofTestKey
 			case resp.StatusCode == http.StatusConflict && refusal.Error == "test_tenant_key":
 				return ErrTestTenantKey
+			case resp.StatusCode == http.StatusBadRequest && refusal.Error == "replace_refused":
+				return ErrReplaceRefused
 			}
 		}
 		return fmt.Errorf("apiclient: device approve unexpected status %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
@@ -128,7 +142,26 @@ type DevicePending struct {
 	// RecentSignIn: approving now would pass the API's recent sign-in
 	// check. Nil from an API that doesn't say: approve finds out.
 	RecentSignIn *bool `json:"recent_sign_in"`
+	// Replaceable are the person's own approving phones (or tablets) this one
+	// may replace ("Replace this one"), and ReplaceableClass which ("phone",
+	// "tablet"). None from an API that doesn't offer it.
+	Replaceable      []ReplaceableDevice `json:"replaceable"`
+	ReplaceableClass string              `json:"replaceable_class"`
 }
+
+// ReplaceableDevice is one device the API offers to replace, as it names it.
+type ReplaceableDevice struct {
+	ID          string     `json:"id"`
+	Name        string     `json:"name"`
+	DisplayName string     `json:"display_name"`
+	Kind        string     `json:"kind"`
+	CreatedAt   time.Time  `json:"created_at"`
+	LastUsedAt  *time.Time `json:"last_used_at"`
+}
+
+// ErrReplaceRefused is the API's 400 replace_refused: the device picked to
+// replace isn't one it offers. Nothing was approved.
+var ErrReplaceRefused = errors.New("apiclient: the device to replace isn't one this sign-in may replace")
 
 // DevicePendingBearer looks up a pending device sign-in by its user code.
 // ErrDeviceCodeUnknown when the code is unknown or expired, and

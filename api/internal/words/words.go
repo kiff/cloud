@@ -515,6 +515,14 @@ type Membership struct {
 	// person had an approval device.
 	NewApproverSubject func(phone string) string
 	NewApproverBody    func(phone string) string
+	// A phone enrolled from the browser that replaces one the person
+	// chose, which was removed in the same step. old is the removed
+	// phone's name, or OldPhoneAdded's when both carry the same name.
+	ReplacedSubject func(phone, old string) string
+	ReplacedBody    func(phone, old string) string
+	// The removed phone's name with the day it was added, for when the
+	// new phone carries the same name: "Pixel 8 (added 3 Dec)".
+	OldPhoneAdded func(old, date string) string
 	// A member's request for a pack or a higher spend limit, to the
 	// account's billing admins.
 	PackAskSubject  string

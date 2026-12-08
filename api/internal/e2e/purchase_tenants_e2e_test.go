@@ -82,7 +82,7 @@ func TestAPayFromAnAccountPurchasesArentOnForIsHeld(t *testing.T) {
 				"grants": []map[string]any{{"action": "pay_relay", "opens": []map[string]any{{"class": "money"}}, "purchase": map[string]any{"mode": "within_limits", "currency": "EUR",
 					"per_purchase": 5000, "per_day": 20000, "purchases_per_hour": 3, "purchases_per_day": 10, "deliver_to": map[string]any{"name": "E2E", "line1": "1 rue Test", "postal_code": "75001", "city": "Paris", "country": "FR"}, "categories": []string{"stationery_stores_office_and_school_supply_stores"}}}},
 				"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
-			if code, out := call(t, http.MethodPost, api+"/v1/me/mandates", owner, card); code != http.StatusCreated && code != http.StatusOK {
+			if code, out := issueCard(t, api, owner, tenantID, card); code != http.StatusCreated && code != http.StatusOK {
 				t.Fatalf("issue the Card: %d %v", code, out)
 			}
 

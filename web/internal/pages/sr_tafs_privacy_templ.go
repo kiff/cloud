@@ -55,7 +55,7 @@ func TafsPrivacySR() templ.Component {
 			var templ_7745c5c3_Var3 string
 			templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(macSecurityKey("sr"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 35, Col: 456}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `sr_tafs_privacy.templ`, Line: 35, Col: 456}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
 			if templ_7745c5c3_Err != nil {
@@ -73,7 +73,7 @@ func TafsPrivacySR() templ.Component {
 				var templ_7745c5c3_Var4 string
 				templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(hostedBrowserWords("sr").Label)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 46, Col: 50}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `sr_tafs_privacy.templ`, Line: 46, Col: 50}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 				if templ_7745c5c3_Err != nil {
@@ -86,7 +86,7 @@ func TafsPrivacySR() templ.Component {
 				var templ_7745c5c3_Var5 string
 				templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(hostedBrowserWords("sr").Text)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 46, Col: 93}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `sr_tafs_privacy.templ`, Line: 46, Col: 93}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
 				if templ_7745c5c3_Err != nil {
@@ -104,7 +104,7 @@ func TafsPrivacySR() templ.Component {
 			var templ_7745c5c3_Var6 string
 			templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("sr").Label)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 48, Col: 44}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `sr_tafs_privacy.templ`, Line: 48, Col: 44}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
 			if templ_7745c5c3_Err != nil {
@@ -117,7 +117,7 @@ func TafsPrivacySR() templ.Component {
 			var templ_7745c5c3_Var7 string
 			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("sr").Text)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 48, Col: 82}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `sr_tafs_privacy.templ`, Line: 48, Col: 82}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 			if templ_7745c5c3_Err != nil {
@@ -135,7 +135,7 @@ func TafsPrivacySR() templ.Component {
 				var templ_7745c5c3_Var8 string
 				templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("sr").Label)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 50, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `sr_tafs_privacy.templ`, Line: 50, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 				if templ_7745c5c3_Err != nil {
@@ -148,7 +148,7 @@ func TafsPrivacySR() templ.Component {
 				var templ_7745c5c3_Var9 string
 				templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("sr").Text)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 50, Col: 77}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `sr_tafs_privacy.templ`, Line: 50, Col: 77}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 				if templ_7745c5c3_Err != nil {
@@ -166,7 +166,7 @@ func TafsPrivacySR() templ.Component {
 			var templ_7745c5c3_Var10 string
 			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(doorMailWords("sr"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 54, Col: 1495}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `sr_tafs_privacy.templ`, Line: 54, Col: 1495}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 			if templ_7745c5c3_Err != nil {
@@ -192,7 +192,7 @@ func TafsPrivacySR() templ.Component {
 				var templ_7745c5c3_Var11 string
 				templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("sr").Sharing)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 78, Col: 34}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `sr_tafs_privacy.templ`, Line: 78, Col: 34}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 				if templ_7745c5c3_Err != nil {
@@ -210,13 +210,49 @@ func TafsPrivacySR() templ.Component {
 			var templ_7745c5c3_Var12 string
 			templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("sr"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 94, Col: 269}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `sr_tafs_privacy.templ`, Line: 94, Col: 269}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, " Zapis njenih odobrenja: do kraja naloga.</li><li>Push token uređaja: do odjave iz aplikacije, uklanjanja uređaja ili dok Apple ili Google ne prijavi da token više ne postoji. Javni ključ uređaja, ime, platforma i datumi: dok ga koristite; pošto ga odjavite, označava se kao uklonjen i čuva do brisanja naloga, kako bi KIFF mogao da odbije zakasneli odgovor sa njega i da pokaže koji je uređaj potpisao raniji. Javni ključ passkey-a, id i ime: kao oni njegovog uređaja. Sesija računara: do 90 dana ili dok se ne odjavite.</li><li>Vaš nalog: dok se ne obriše. Zapisi usluge: 30 dana. Skladišta tafs-a i planque-a čuvaju šifrovane kopije u određenom trenutku 35 dana, koje se koriste samo za obnovu skladišta posle kvara.</li><li>Slučajevi vrata: 30 dana posle poslednje promene slučaja i najviše 100 najnovijih po tafu. Slučaj sa odgovorom koji čeka da ga pošaljete čuva se i izvan 100 najnovijih. Kopija vaših podataka koju zatražite uključuje slučajeve tafova kojima upravljate.</li></ul><p>Sve ostalo je u <a href=\"/sr/privacy#retention\">KIFF-ovom odeljku o čuvanju podataka</a>.</p></section><section id=\"lawful-bases\"><h2>9. Pravni osnovi</h2><p>Izvršenje ugovora, za vođenje vašeg naloga i vaših tafs-a. Legitimni interesi, za bezbednost, sprečavanje prevara i otkrivanje zloupotrebe. Pristanak, za AI u tafs (<a href=\"#ai\">odeljak 5</a>). Zakonska obaveza, za poreske evidencije. <a href=\"/sr/privacy#lawful-bases\">KIFF-ova Politika privatnosti</a> ima pojedinosti.</p></section><section id=\"rights\"><h2>10. Vaša prava</h2><p>Prema GDPR-u možete tražiti pristup svojim podacima, njihovu ispravku, brisanje, ograničenje ili prenosivu kopiju, uložiti prigovor na obradu zasnovanu na legitimnim interesima i povući pristanak. Pišite na <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; odgovaramo bez nepotrebnog odlaganja, a najkasnije u roku od mesec dana; za složen zahtev možda će nam trebati još dva meseca i o tome vas obaveštavamo u prvom mesecu. U aplikaciji, Nalog → Izvezi moje razgovore preuzima vaše sopstvene razgovore i beleške.</p><p>Da biste obrisali svoj tafs nalog, otvorite aplikaciju, idite na Nalog i dodirnite <em>Obriši nalog</em>, a zatim potvrdite. Ne može se poništiti. <a href=\"/sr/privacy#delete-account\">KIFF-ova Politika privatnosti</a> kaže šta se briše i kada, i kako da tražite e-poštom.</p><p>Možete podneti pritužbu <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Estonskom inspektoratu za zaštitu podataka (Andmekaitse Inspektsioon)</a> ili nadzornom organu tamo gde živite.</p><p><strong>Vaša zemlja.</strong> Zakoni nekih zemalja traže više nego što ova politika kaže. Ono što dodaju, na engleskom i na jeziku te zemlje, nalazi se na <a href=\"/privacy/countries\">Vaša zemlja</a> (na engleskom).</p></section><section id=\"more\"><h2>11. Bezbednost, deca i izmene</h2><p>Naše mere bezbednosti su na <a href=\"/security\">/security</a> (na engleskom). tafs nije namenjen deci i svesno ne prikupljamo podatke o ličnosti dece mlađe od 16 godina. Ovu politiku menjamo na način na koji <a href=\"/sr/privacy#changes\">KIFF-ova Politika privatnosti</a> kaže za sopstvenu.</p></section><section id=\"contact\"><h2>12. Kontakt</h2><p>Pitanja i zahtevi o privatnosti: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Zvanična pravna obaveštenja: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Sopstveni uslovi aplikacije su na <a href=\"/sr/tafs/terms\">/tafs/terms</a>.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, " Zapis njenih odobrenja: do kraja naloga.</li><li>Push token uređaja: do odjave iz aplikacije, uklanjanja uređaja ili dok Apple ili Google ne prijavi da token više ne postoji. Javni ključ uređaja, ime, platforma i datumi: dok ga koristite; pošto ga odjavite, označava se kao uklonjen i čuva do brisanja naloga, kako bi KIFF mogao da odbije zakasneli odgovor sa njega i da pokaže koji je uređaj potpisao raniji. Javni ključ passkey-a, id i ime: kao oni njegovog uređaja. Sesija računara: do 90 dana ili dok se ne odjavite.</li><li>Vaš nalog: dok se ne obriše. Zapisi usluge: 30 dana. Skladišta tafs-a i planque-a čuvaju šifrovane kopije u određenom trenutku 35 dana, koje se koriste samo za obnovu skladišta posle kvara.</li><li>Slučajevi vrata: 30 dana posle poslednje promene slučaja i najviše 100 najnovijih po tafu. Slučaj sa odgovorom koji čeka da ga pošaljete čuva se i izvan 100 najnovijih. Kopija vaših podataka koju zatražite uključuje slučajeve tafova kojima upravljate.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if DataExportShown {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var13 string
+				templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("sr").Kept)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `sr_tafs_privacy.templ`, Line: 99, Col: 38}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "</ul><p>Sve ostalo je u <a href=\"/sr/privacy#retention\">KIFF-ovom odeljku o čuvanju podataka</a>.</p></section><section id=\"lawful-bases\"><h2>9. Pravni osnovi</h2><p>Izvršenje ugovora, za vođenje vašeg naloga i vaših tafs-a. Legitimni interesi, za bezbednost, sprečavanje prevara i otkrivanje zloupotrebe. Pristanak, za AI u tafs (<a href=\"#ai\">odeljak 5</a>). Zakonska obaveza, za poreske evidencije. <a href=\"/sr/privacy#lawful-bases\">KIFF-ova Politika privatnosti</a> ima pojedinosti.</p></section><section id=\"rights\"><h2>10. Vaša prava</h2><p>Prema GDPR-u možete tražiti pristup svojim podacima, njihovu ispravku, brisanje, ograničenje ili prenosivu kopiju, uložiti prigovor na obradu zasnovanu na legitimnim interesima i povući pristanak. Pišite na <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>; odgovaramo bez nepotrebnog odlaganja, a najkasnije u roku od mesec dana; za složen zahtev možda će nam trebati još dva meseca i o tome vas obaveštavamo u prvom mesecu. ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var14 string
+			templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("sr"))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `sr_tafs_privacy.templ`, Line: 110, Col: 473}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</p><p>Da biste obrisali svoj tafs nalog, otvorite aplikaciju, idite na Nalog i dodirnite <em>Obriši nalog</em>, a zatim potvrdite. Ne može se poništiti. <a href=\"/sr/privacy#delete-account\">KIFF-ova Politika privatnosti</a> kaže šta se briše i kada, i kako da tražite e-poštom.</p><p>Možete podneti pritužbu <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Estonskom inspektoratu za zaštitu podataka (Andmekaitse Inspektsioon)</a> ili nadzornom organu tamo gde živite.</p><p><strong>Vaša zemlja.</strong> Zakoni nekih zemalja traže više nego što ova politika kaže. Ono što dodaju, na engleskom i na jeziku te zemlje, nalazi se na <a href=\"/privacy/countries\">Vaša zemlja</a> (na engleskom).</p></section><section id=\"more\"><h2>11. Bezbednost, deca i izmene</h2><p>Naše mere bezbednosti su na <a href=\"/security\">/security</a> (na engleskom). tafs nije namenjen deci i svesno ne prikupljamo podatke o ličnosti dece mlađe od 16 godina. Ovu politiku menjamo na način na koji <a href=\"/sr/privacy#changes\">KIFF-ova Politika privatnosti</a> kaže za sopstvenu.</p></section><section id=\"contact\"><h2>12. Kontakt</h2><p>Pitanja i zahtevi o privatnosti: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Zvanična pravna obaveštenja: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Sopstveni uslovi aplikacije su na <a href=\"/sr/tafs/terms\">/tafs/terms</a>.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -249,347 +285,347 @@ func tafsPrivacyGoogleSR() templ.Component {
 			}()
 		}
 		ctx = templ.InitializeContext(ctx)
-		templ_7745c5c3_Var13 := templ.GetChildren(ctx)
-		if templ_7745c5c3_Var13 == nil {
-			templ_7745c5c3_Var13 = templ.NopComponent
+		templ_7745c5c3_Var15 := templ.GetChildren(ctx)
+		if templ_7745c5c3_Var15 == nil {
+			templ_7745c5c3_Var15 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "<section id=\"google\"><h2>6. Google korisnički podaci</h2>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "<section id=\"google\"><h2>6. Google korisnički podaci</h2>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("sr")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, "<p>Kada to tražite, tafs povezuje taf sa vašim Google nalogom, na primer sa Google Sheets ili Google Calendar koje koristi njegov posao, u Povežite aplikacije u aplikaciji. Ovaj odeljak kaže šta tafs radi sa podacima koje prima od Google-a.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<p>Kada to tražite, tafs povezuje taf sa vašim Google nalogom, na primer sa Google Sheets ili Google Calendar koje koristi njegov posao, u Povežite aplikacije u aplikaciji. Ovaj odeljak kaže šta tafs radi sa podacima koje prima od Google-a.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<p>Kada to tražite, tafs povezuje taf sa vašim Google nalogom, na primer sa vašim Gmail-om ili sa Google Calendar ili Google Sheets koje koristi njegov posao, u Povežite aplikacije u aplikaciji. Ovaj odeljak kaže šta tafs radi sa podacima koje prima od Google-a.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "<p>Kada to tražite, tafs povezuje taf sa vašim Google nalogom, na primer sa vašim Gmail-om ili sa Google Calendar ili Google Sheets koje koristi njegov posao, u Povežite aplikacije u aplikaciji. Ovaj odeljak kaže šta tafs radi sa podacima koje prima od Google-a.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "<ul>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "<ul>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("sr")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "<li><strong>Šta čita i piše:</strong> ono što je potrebno poslu taf-a: tabele koje ažurira ili događaje u kalendarima o kojima se stara. Menja ih samo gde Card taf-a to dozvoljava, a sve preko ograničenja Card-a čeka vaše odobrenje ili se odbija, kako Card određuje.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "<li><strong>Šta čita i piše:</strong> ono što je potrebno poslu taf-a: tabele koje ažurira ili događaje u kalendarima o kojima se stara. Menja ih samo gde Card taf-a to dozvoljava, a sve preko ograničenja Card-a čeka vaše odobrenje ili se odbija, kako Card određuje.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<li><strong>Šta čita i piše:</strong> ono što je potrebno poslu taf-a. U vašem Gmail-u čita vaše poruke i niti da pronađe one na koje treba odgovoriti i piše nacrte; šalje poštu samo gde Card taf-a to dozvoljava. U Google Calendar i Google Sheets čita događaje u kalendarima o kojima se stara ili tabele koje ažurira i menja ih samo gde Card taf-a to dozvoljava. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "<li><strong>Šta čita i piše:</strong> ono što je potrebno poslu taf-a. U vašem Gmail-u čita vaše poruke i niti da pronađe one na koje treba odgovoriti i piše nacrte; šalje poštu samo gde Card taf-a to dozvoljava. U Google Calendar i Google Sheets čita događaje u kalendarima o kojima se stara ili tabele koje ažurira i menja ih samo gde Card taf-a to dozvoljava. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if googleListed("Google Tasks") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "U Google Tasks čita liste zadataka o kojima se stara i dodaje, dovršava, premešta ili briše zadatke samo gde Card taf-a to dozvoljava. ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "U Google Tasks čita liste zadataka o kojima se stara i dodaje, dovršava, premešta ili briše zadatke samo gde Card taf-a to dozvoljava. ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "Sve preko ograničenja Card-a čeka vaše odobrenje ili se odbija, kako Card određuje.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "Sve preko ograničenja Card-a čeka vaše odobrenje ili se odbija, kako Card određuje.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "<li><strong>Zašto:</strong> samo da uradi posao koji ste podesili za taj taf i da vam pokaže sa kojim Google nalogom je povezan: njegovu adresu e-pošte, koja se čuva uz vezu dok je ne prekinete.</li>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "<li><strong>Zašto:</strong> samo da uradi posao koji ste podesili za taj taf i da vam pokaže sa kojim Google nalogom je povezan: njegovu adresu e-pošte, koja se čuva uz vezu dok je ne prekinete.</li>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) > 0 || len(googleInHouse("sr")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "<li><strong>Kako se svaka Google aplikacija povezuje:</strong><ul>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "<li><strong>Kako se svaka Google aplikacija povezuje:</strong><ul>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if len(googleManaged()) > 0 {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "<li>Preko našeg partnera za prijavu, navedenog na <a href=\"/subprocessors\">/subprocessors</a> (na engleskom): ")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var14 string
-				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 151, Col: 144}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, ".</li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			if len(googleInHouse("sr")) > 0 {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "<li>Preko sopstvene Google prijave tafs-a, bez druge kompanije između: ")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var15 string
-				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 154, Col: 110}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, ".</li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			for _, a := range googlePending("sr") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "<li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "<li>Preko našeg partnera za prijavu, navedenog na <a href=\"/subprocessors\">/subprocessors</a> (na engleskom): ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var16 string
-				templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
+				templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 158, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `sr_tafs_privacy.templ`, Line: 154, Col: 144}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var17 string
-				templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("sr"))
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, ".</li>")
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 158, Col: 42}
+					return templ_7745c5c3_Err
+				}
+			}
+			if len(googleInHouse("sr")) > 0 {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<li>Preko sopstvene Google prijave tafs-a, bez druge kompanije između: ")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var17 string
+				templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `sr_tafs_privacy.templ`, Line: 157, Col: 110}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var18 string
-				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("sr").Line)
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, ".</li>")
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 158, Col: 75}
+					return templ_7745c5c3_Err
+				}
+			}
+			for _, a := range googlePending("sr") {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var18 string
+				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `sr_tafs_privacy.templ`, Line: 161, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, " ")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
 				var templ_7745c5c3_Var19 string
-				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("sr").AsksFor)
+				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("sr"))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 159, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `sr_tafs_privacy.templ`, Line: 161, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<ul>")
+				var templ_7745c5c3_Var20 string
+				templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("sr").Line)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `sr_tafs_privacy.templ`, Line: 161, Col: 75}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, " ")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var21 string
+				templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("sr").AsksFor)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `sr_tafs_privacy.templ`, Line: 162, Col: 42}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "<ul>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				for _, s := range a.Scopes {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 36, "<li><code>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, "<li><code>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					var templ_7745c5c3_Var20 string
-					templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
+					var templ_7745c5c3_Var22 string
+					templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 162, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `sr_tafs_privacy.templ`, Line: 165, Col: 26}
 					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "</code>: ")
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					var templ_7745c5c3_Var21 string
-					templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 162, Col: 45}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, "</li>")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "</ul></li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, "</ul>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if googleBoth() {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "Aplikacija navedena u oba slučaja povezuje se na jedan ili drugi način, zavisno od vašeg naloga. Google-ova sopstvena stranica za prijavu pokazuje koji dozvoljavate.")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		}
-		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "<li><strong>Šta dozvoljavate:</strong> prijavljujete se na Google-ovoj sopstvenoj stranici i birate šta ćete dozvoliti.<ul><li><strong>Preko našeg partnera za prijavu:</strong> tafs traži samo pristup koji su potrebni alatima taf-a. Ako taj uži pristup nije moguć, traži uobičajeni pristup aplikacije i kaže to pre nego što se prijavite. Ako bi uobičajeni pristup obuhvatao podatke o ličnosti koje taf ne koristi, tafs se ne povezuje.</li><li><strong>Preko sopstvene Google prijave tafs-a:</strong> prijava traži sav pristup naveden ispod za tu aplikaciju odjednom, čak i kada taf samo čita.</li></ul></li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		} else if len(googleInHouse("sr")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "<li><strong>Šta dozvoljavate:</strong> prijavljujete se na Google-ovoj sopstvenoj stranici i birate šta ćete dozvoliti. Prijava traži sav pristup naveden ispod za tu aplikaciju odjednom, čak i kada taf samo čita.</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "<li><strong>Šta dozvoljavate:</strong> prijavljujete se na Google-ovoj sopstvenoj stranici i birate šta ćete dozvoliti. tafs traži samo pristup koji su potrebni alatima taf-a. Ako taj uži pristup nije moguć, traži uobičajeni pristup aplikacije i kaže to pre nego što se prijavite. Ako bi uobičajeni pristup obuhvatao podatke o ličnosti koje taf ne koristi, tafs se ne povezuje.</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, "<li><strong>Kako ga taf koristi:</strong> taf koristi samo alate odobrene na njegovom Card-u. Svaki poziv se pre slanja proverava prema dozvoli za tačno taj alat i te argumente, a poziv izvan pristupa koji ste dali se odbija. Koje radnje svaki put traže vaše odobrenje podešava se na Card-u.</li>")
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		if len(googleInHouse("sr")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "<li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if googleBoth() {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, "<strong>Pristup koji traži sopstvena Google prijava tafs-a:</strong>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			} else {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "<strong>Pristup koji traži tafs:</strong>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "<ul>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			for _, a := range googleInHouse("sr") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "<li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var22 string
-				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 197, Col: 16}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "<ul>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				for _, s := range a.Scopes {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "<li><code>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "</code>: ")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var23 string
-					templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
+					templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 200, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `sr_tafs_privacy.templ`, Line: 165, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "</code>: ")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					var templ_7745c5c3_Var24 string
-					templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sr_tafs_privacy.templ`, Line: 200, Col: 45}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "</li>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "</li>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "</ul></li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "</ul></li>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, "</ul>Koliko god prijava dozvoljavala, taf koristi samo alate sa svog Card-a.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "</ul>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if googleBoth() {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "Aplikacija navedena u oba slučaja povezuje se na jedan ili drugi način, zavisno od vašeg naloga. Google-ova sopstvena stranica za prijavu pokazuje koji dozvoljavate.")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, "</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
 		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "<li><strong>Ko čuva vašu prijavu:</strong><ul><li><strong>Preko našeg partnera za prijavu:</strong> vašu Google prijavu čuva naš partner za prijavu, naveden na <a href=\"/subprocessors\">/subprocessors</a> (na engleskom), i nikada se ne daje taf-u ni planque-u. Ni taf ni tafs ne vide vašu lozinku ni vaše Google tokene. Drugi vaš taf kome je potreban isti pristup ponovo koristi prijavu, a svaki taf koristi samo alate koje ste mu odobrili.</li><li><strong>Preko sopstvene Google prijave tafs-a:</strong> planque, sopstvena usluga povezivanja tafs-a, čuva vaš Google token za vašu kompaniju, šifrovan pomoću AWS KMS u Evropskoj uniji (Irska), i koristi ga samo da uputi poziv koji Card taf-a dozvoljava. Nikada se ne daje taf-u, a ni taf ni AI model ne vide vašu lozinku ni vaše Google tokene. Drugi vaš taf kome je potreban isti pristup ponovo koristi prijavu, a svaki taf koristi samo alate koje ste mu odobrili.</li></ul></li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "<li><strong>Šta dozvoljavate:</strong> prijavljujete se na Google-ovoj sopstvenoj stranici i birate šta ćete dozvoliti.<ul><li><strong>Preko našeg partnera za prijavu:</strong> tafs traži samo pristup koji su potrebni alatima taf-a. Ako taj uži pristup nije moguć, traži uobičajeni pristup aplikacije i kaže to pre nego što se prijavite. Ako bi uobičajeni pristup obuhvatao podatke o ličnosti koje taf ne koristi, tafs se ne povezuje.</li><li><strong>Preko sopstvene Google prijave tafs-a:</strong> prijava traži sav pristup naveden ispod za tu aplikaciju odjednom, čak i kada taf samo čita.</li></ul></li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else if len(googleInHouse("sr")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 59, "<li><strong>Ko čuva vašu prijavu:</strong> planque, sopstvena usluga povezivanja tafs-a, čuva vaš Google token za vašu kompaniju, šifrovan pomoću AWS KMS u Evropskoj uniji (Irska), i koristi ga samo da uputi poziv koji Card taf-a dozvoljava. Nikada se ne daje taf-u, a ni taf ni AI model ne vide vašu lozinku ni vaše Google tokene. Drugi vaš taf kome je potreban isti pristup ponovo koristi prijavu, a svaki taf koristi samo alate koje ste mu odobrili.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, "<li><strong>Šta dozvoljavate:</strong> prijavljujete se na Google-ovoj sopstvenoj stranici i birate šta ćete dozvoliti. Prijava traži sav pristup naveden ispod za tu aplikaciju odjednom, čak i kada taf samo čita.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "<li><strong>Ko čuva vašu prijavu:</strong> vašu Google prijavu čuva naš partner za prijavu, naveden na <a href=\"/subprocessors\">/subprocessors</a> (na engleskom), i nikada se ne daje taf-u ni planque-u. Ni taf ni tafs ne vide vašu lozinku ni vaše Google tokene. Drugi vaš taf kome je potreban isti pristup ponovo koristi prijavu, a svaki taf koristi samo alate koje ste mu odobrili.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "<li><strong>Šta dozvoljavate:</strong> prijavljujete se na Google-ovoj sopstvenoj stranici i birate šta ćete dozvoliti. tafs traži samo pristup koji su potrebni alatima taf-a. Ako taj uži pristup nije moguć, traži uobičajeni pristup aplikacije i kaže to pre nego što se prijavite. Ako bi uobičajeni pristup obuhvatao podatke o ličnosti koje taf ne koristi, tafs se ne povezuje.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "<li><strong>Kako ga taf koristi:</strong> taf koristi samo alate odobrene na njegovom Card-u. Svaki poziv se pre slanja proverava prema dozvoli za tačno taj alat i te argumente, a poziv izvan pristupa koji ste dali se odbija. Koje radnje svaki put traže vaše odobrenje podešava se na Card-u.</li>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		if len(googleInHouse("sr")) > 0 {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "<li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if googleBoth() {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "<strong>Pristup koji traži sopstvena Google prijava tafs-a:</strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			} else {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "<strong>Pristup koji traži tafs:</strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "<ul>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			for _, a := range googleInHouse("sr") {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var24 string
+				templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `sr_tafs_privacy.templ`, Line: 200, Col: 16}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "<ul>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				for _, s := range a.Scopes {
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, "<li><code>")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					var templ_7745c5c3_Var25 string
+					templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
+					if templ_7745c5c3_Err != nil {
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `sr_tafs_privacy.templ`, Line: 203, Col: 26}
+					}
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "</code>: ")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					var templ_7745c5c3_Var26 string
+					templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
+					if templ_7745c5c3_Err != nil {
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `sr_tafs_privacy.templ`, Line: 203, Col: 45}
+					}
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 59, "</li>")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "</ul></li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "</ul>Koliko god prijava dozvoljavala, taf koristi samo alate sa svog Card-a.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
 		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "<li><strong>Ko još to prima:</strong> ono što taf pročita od Google-a ide AI modelu koji pokreće taf, tek kada dozvolite (pogledajte <a href=\"#ai\">AI u tafs</a>), a on to čuva do 30 dana po uslovima svog provajdera.<ul><li><strong>Preko našeg partnera za prijavu:</strong> prolazi i kroz našeg partnera za prijavu, koji upućuje svaki poziv.</li><li><strong>Preko sopstvene Google prijave tafs-a:</strong> planque sam poziva Google, pa nijedna druga kompanija ne upućuje poziv niti drži vašu prijavu.</li></ul>Oba su navedena na <a href=\"/subprocessors\">/subprocessors</a> (na engleskom).</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 62, "<li><strong>Ko čuva vašu prijavu:</strong><ul><li><strong>Preko našeg partnera za prijavu:</strong> vašu Google prijavu čuva naš partner za prijavu, naveden na <a href=\"/subprocessors\">/subprocessors</a> (na engleskom), i nikada se ne daje taf-u ni planque-u. Ni taf ni tafs ne vide vašu lozinku ni vaše Google tokene. Drugi vaš taf kome je potreban isti pristup ponovo koristi prijavu, a svaki taf koristi samo alate koje ste mu odobrili.</li><li><strong>Preko sopstvene Google prijave tafs-a:</strong> planque, sopstvena usluga povezivanja tafs-a, čuva vaš Google token za vašu kompaniju, šifrovan pomoću AWS KMS u Evropskoj uniji (Irska), i koristi ga samo da uputi poziv koji Card taf-a dozvoljava. Nikada se ne daje taf-u, a ni taf ni AI model ne vide vašu lozinku ni vaše Google tokene. Drugi vaš taf kome je potreban isti pristup ponovo koristi prijavu, a svaki taf koristi samo alate koje ste mu odobrili.</li></ul></li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else if len(googleInHouse("sr")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 62, "<li><strong>Ko još to prima:</strong> ono što taf pročita od Google-a ide AI modelu koji pokreće taf, tek kada dozvolite (pogledajte <a href=\"#ai\">AI u tafs</a>), a on to čuva do 30 dana po uslovima svog provajdera. planque sam poziva Google, pa nijedna druga kompanija ne upućuje poziv niti drži vašu prijavu. Provajder AI modela naveden je na <a href=\"/subprocessors\">/subprocessors</a> (na engleskom).</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "<li><strong>Ko čuva vašu prijavu:</strong> planque, sopstvena usluga povezivanja tafs-a, čuva vaš Google token za vašu kompaniju, šifrovan pomoću AWS KMS u Evropskoj uniji (Irska), i koristi ga samo da uputi poziv koji Card taf-a dozvoljava. Nikada se ne daje taf-u, a ni taf ni AI model ne vide vašu lozinku ni vaše Google tokene. Drugi vaš taf kome je potreban isti pristup ponovo koristi prijavu, a svaki taf koristi samo alate koje ste mu odobrili.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "<li><strong>Ko još to prima:</strong> ono što taf pročita od Google-a ide AI modelu koji pokreće taf, tek kada dozvolite (pogledajte <a href=\"#ai\">AI u tafs</a>), a on to čuva do 30 dana po uslovima svog provajdera. Prolazi i kroz našeg partnera za prijavu, koji upućuje svaki poziv. Oba su navedena na <a href=\"/subprocessors\">/subprocessors</a> (na engleskom).</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 64, "<li><strong>Ko čuva vašu prijavu:</strong> vašu Google prijavu čuva naš partner za prijavu, naveden na <a href=\"/subprocessors\">/subprocessors</a> (na engleskom), i nikada se ne daje taf-u ni planque-u. Ni taf ni tafs ne vide vašu lozinku ni vaše Google tokene. Drugi vaš taf kome je potreban isti pristup ponovo koristi prijavu, a svaki taf koristi samo alate koje ste mu odobrili.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 64, "<li><strong>AI obuka:</strong> Google korisnički podaci se ne koriste za obuku AI modela.</li><li><strong>Slike:</strong> tafs ne pravi niti uređuje slike ili video: njegov AI piše tekst. Nikada ne koristi Google API-je ni Google korisničke podatke da napravi, uredi ili podeli intimne slike bilo koga bez njegovog pristanka (NCII) ili bilo koju drugu sliku osobe.</li>")
+		if googleBoth() {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "<li><strong>Ko još to prima:</strong> ono što taf pročita od Google-a ide AI modelu koji pokreće taf, tek kada dozvolite (pogledajte <a href=\"#ai\">AI u tafs</a>), a on to čuva do 30 dana po uslovima svog provajdera.<ul><li><strong>Preko našeg partnera za prijavu:</strong> prolazi i kroz našeg partnera za prijavu, koji upućuje svaki poziv.</li><li><strong>Preko sopstvene Google prijave tafs-a:</strong> planque sam poziva Google, pa nijedna druga kompanija ne upućuje poziv niti drži vašu prijavu.</li></ul>Oba su navedena na <a href=\"/subprocessors\">/subprocessors</a> (na engleskom).</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		} else if len(googleInHouse("sr")) > 0 {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 66, "<li><strong>Ko još to prima:</strong> ono što taf pročita od Google-a ide AI modelu koji pokreće taf, tek kada dozvolite (pogledajte <a href=\"#ai\">AI u tafs</a>), a on to čuva do 30 dana po uslovima svog provajdera. planque sam poziva Google, pa nijedna druga kompanija ne upućuje poziv niti drži vašu prijavu. Provajder AI modela naveden je na <a href=\"/subprocessors\">/subprocessors</a> (na engleskom).</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		} else {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 67, "<li><strong>Ko još to prima:</strong> ono što taf pročita od Google-a ide AI modelu koji pokreće taf, tek kada dozvolite (pogledajte <a href=\"#ai\">AI u tafs</a>), a on to čuva do 30 dana po uslovima svog provajdera. Prolazi i kroz našeg partnera za prijavu, koji upućuje svaki poziv. Oba su navedena na <a href=\"/subprocessors\">/subprocessors</a> (na engleskom).</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 68, "<li><strong>AI obuka:</strong> Google korisnički podaci se ne koriste za obuku AI modela.</li><li><strong>Slike:</strong> tafs ne pravi niti uređuje slike ili video: njegov AI piše tekst. Nikada ne koristi Google API-je ni Google korisničke podatke da napravi, uredi ili podeli intimne slike bilo koga bez njegovog pristanka (NCII) ili bilo koju drugu sliku osobe.</li>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("sr")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "<li><strong>Koliko dugo i gde:</strong> vaše tabele i događaji ostaju u vašem Google nalogu. U sopstvenom skladištu tafs-a, ono što alat vrati čuva se samo do kraja izvršavanja taf-a. planque, koji prosleđuje svaki poziv, čuva ono što Google vrati 24 sata, pa ponovljeni poziv dobija isti odgovor i nikada se ne šalje dvaput; posle toga čuva samo da li je poziv poslat. U razgovoru, ono što je samo pročitano čuva se šifrovano, koristi se dok razgovor nije mirovao sat vremena i najviše četiri sata posle čitanja, a zatim se automatski briše, u roku od nekoliko dana. Zapis izvršavanja i njegov razgovor čuvaju se 30 dana, a beleške taf-a dok ne uklonite taf (pogledajte <a href=\"#retention\">Koliko dugo ga čuvamo</a>).</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 69, "<li><strong>Koliko dugo i gde:</strong> vaše tabele i događaji ostaju u vašem Google nalogu. U sopstvenom skladištu tafs-a, ono što alat vrati čuva se samo do kraja izvršavanja taf-a. planque, koji prosleđuje svaki poziv, čuva ono što Google vrati 24 sata, pa ponovljeni poziv dobija isti odgovor i nikada se ne šalje dvaput; posle toga čuva samo da li je poziv poslat. U razgovoru, ono što je samo pročitano čuva se šifrovano, koristi se dok razgovor nije mirovao sat vremena i najviše četiri sata posle čitanja, a zatim se automatski briše, u roku od nekoliko dana. Zapis izvršavanja i njegov razgovor čuvaju se 30 dana, a beleške taf-a dok ne uklonite taf (pogledajte <a href=\"#retention\">Koliko dugo ga čuvamo</a>).</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 66, "<li><strong>Koliko dugo i gde:</strong> vaši nacrti, događaji i tabele ostaju u vašem Google nalogu. U sopstvenom skladištu tafs-a, ono što alat vrati čuva se samo do kraja izvršavanja taf-a. planque, koji prosleđuje svaki poziv, čuva ono što Google vrati 24 sata, pa ponovljeni poziv dobija isti odgovor i nikada se ne šalje dvaput; posle toga čuva samo da li je poziv poslat. U razgovoru, ono što je samo pročitano čuva se šifrovano, koristi se dok razgovor nije mirovao sat vremena i najviše četiri sata posle čitanja, a zatim se automatski briše, u roku od nekoliko dana. Zapis izvršavanja i njegov razgovor čuvaju se 30 dana, a beleške taf-a dok ne uklonite taf (pogledajte <a href=\"#retention\">Koliko dugo ga čuvamo</a>). Naš partner za prijavu, koji upućuje svaki poziv, može čuvati i ono što je poslato i ono što je Google vratio u svojim zapisima do godinu dana, u Sjedinjenim Državama.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 70, "<li><strong>Koliko dugo i gde:</strong> vaši nacrti, događaji i tabele ostaju u vašem Google nalogu. U sopstvenom skladištu tafs-a, ono što alat vrati čuva se samo do kraja izvršavanja taf-a. planque, koji prosleđuje svaki poziv, čuva ono što Google vrati 24 sata, pa ponovljeni poziv dobija isti odgovor i nikada se ne šalje dvaput; posle toga čuva samo da li je poziv poslat. U razgovoru, ono što je samo pročitano čuva se šifrovano, koristi se dok razgovor nije mirovao sat vremena i najviše četiri sata posle čitanja, a zatim se automatski briše, u roku od nekoliko dana. Zapis izvršavanja i njegov razgovor čuvaju se 30 dana, a beleške taf-a dok ne uklonite taf (pogledajte <a href=\"#retention\">Koliko dugo ga čuvamo</a>). Naš partner za prijavu, koji upućuje svaki poziv, može čuvati i ono što je poslato i ono što je Google vratio u svojim zapisima do godinu dana, u Sjedinjenim Državama.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 67, "<li><strong>Zaustavljanje:</strong><ul><li>Prekinite vezu sa Google-om u aplikaciji, u Povežite aplikacije ili na kartici Card taf-a. Njegovi Google alati staju odmah, a tafs traži od Google-a da odmah opozove prijavu; to se može završiti malo kasnije.</li><li>Uklonite taf i njegove veze se završavaju sa njim. Google prijava koju još koristi neki drugi vaš taf ostaje dok ne ode poslednji.</li><li>Uklonite tafs-ov pristup u bilo kom trenutku u svom Google nalogu, na <a href=\"https://myaccount.google.com/permissions\">myaccount.google.com/permissions</a>. Vaši tafs prestaju da dopiru do Google-a, a aplikacija vam kaže da je Google veza odjavljena.</li><li>Obrišite svoj nalog: njegovi tafs, razgovori, beleške, datoteke i veze brišu se odmah, a iz kopija u određenom trenutku u roku od 35 dana, a njegovi Google tokeni se opozivaju gde Google dozvoljava.</li></ul></li></ul><p lang=\"en\">tafs's use and transfer to any other app of information received from Google APIs will adhere to <a href=\"https://developers.google.com/terms/api-services-user-data-policy\">Google API Services User Data Policy</a>, including the Limited Use requirements.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 71, "<li><strong>Zaustavljanje:</strong><ul><li>Prekinite vezu sa Google-om u aplikaciji, u Povežite aplikacije ili na kartici Card taf-a. Njegovi Google alati staju odmah, a tafs traži od Google-a da odmah opozove prijavu; to se može završiti malo kasnije.</li><li>Uklonite taf i njegove veze se završavaju sa njim. Google prijava koju još koristi neki drugi vaš taf ostaje dok ne ode poslednji.</li><li>Uklonite tafs-ov pristup u bilo kom trenutku u svom Google nalogu, na <a href=\"https://myaccount.google.com/permissions\">myaccount.google.com/permissions</a>. Vaši tafs prestaju da dopiru do Google-a, a aplikacija vam kaže da je Google veza odjavljena.</li><li>Obrišite svoj nalog: njegovi tafs, razgovori, beleške, datoteke i veze brišu se odmah, a iz kopija u određenom trenutku u roku od 35 dana, a njegovi Google tokeni se opozivaju gde Google dozvoljava.</li></ul></li></ul><p lang=\"en\">tafs's use and transfer to any other app of information received from Google APIs will adhere to <a href=\"https://developers.google.com/terms/api-services-user-data-policy\">Google API Services User Data Policy</a>, including the Limited Use requirements.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

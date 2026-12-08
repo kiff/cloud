@@ -48,6 +48,25 @@ func do(t *testing.T, mux *http.ServeMux, id auth.Identity, method, path string,
 	return rr
 }
 
+// doApproved is do signed with the phone's approval key, behind the
+// fingerprint, as the route policy finds it once verified: the one signature
+// a change that widens a Card takes. do alone stands for a session or key
+// with no device, which widens nothing.
+func doApproved(t *testing.T, mux *http.ServeMux, id auth.Identity, method, path string, body any) *httptest.ResponseRecorder {
+	t.Helper()
+	var buf bytes.Buffer
+	if body != nil {
+		if err := json.NewEncoder(&buf).Encode(body); err != nil {
+			t.Fatalf("encode: %v", err)
+		}
+	}
+	req := httptest.NewRequest(method, path, &buf)
+	ctx := auth.WithSignedWith(auth.WithIdentity(req.Context(), id), auth.SignedWith{Key: auth.KeyCritical})
+	rr := httptest.NewRecorder()
+	mux.ServeHTTP(rr, req.WithContext(ctx))
+	return rr
+}
+
 func runtimeKey() auth.Identity {
 	return auth.Identity{Subject: "svc-agent", Tenant: "t1", Method: auth.MethodAPIKey, APIKey: true, Roles: []string{"ops_agent"}}
 }

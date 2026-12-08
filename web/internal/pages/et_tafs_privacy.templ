@@ -96,6 +96,9 @@ templ TafsPrivacyET() {
 					<li>Seadme tõukemärk: kuni logite rakendusest välja, eemaldate seadme või Apple või Google teatab, et märki enam pole. Seadme avalik võti, nimi, platvorm ja kuupäevad: kuni seda kasutate; kui selle välja logite, märgitakse see eemaldatuks ja seda hoitakse kuni konto kustutamiseni, et KIFF saaks keelduda selle hilisest vastusest ja näidata, milline seade allkirjastas varasema. Pääsuvõtme avalik võti, tunnus ja nimi: nagu selle seadmel. Arvuti seanss: kuni 90 päeva või kuni välja logite.</li>
 					<li>Teie konto: kuni see kustutatakse. Teenuse logid: 30 päeva. tafsi ja planque'i salvestused hoiavad krüpteeritud ajahetke koopiaid 35 päeva ja neid kasutatakse ainult salvestuse taastamiseks pärast tõrget.</li>
 					<li>Ukse juhtumid: 30 päeva pärast juhtumi viimast muudatust ja kõige rohkem 100 uusimat tafi kohta. Juhtumit, mille vastus ootab teie saatmist, hoitakse ka väljaspool 100 uusimat. Teie andmete koopia, mida küsite, sisaldab teie hallatavate tafide juhtumeid.</li>
+					if DataExportShown {
+						<li>{ dataExportWords("et").Kept }</li>
+					}
 				</ul>
 				<p>Kõik muu on <a href="/et/privacy#retention">KIFFi säilitamise jaotises</a>.</p>
 			</section>
@@ -105,7 +108,7 @@ templ TafsPrivacyET() {
 			</section>
 			<section id="rights">
 				<h2>10. Teie õigused</h2>
-				<p>GDPR-i alusel võite taotleda juurdepääsu oma andmetele, nende parandamist, kustutamist, töötlemise piiramist või ülekantavat koopiat, esitada vastuväite õigustatud huvidel põhinevale töötlemisele ja võtta nõusoleku tagasi. Kirjutage aadressil <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>; vastame põhjendamatu viivituseta ja hiljemalt ühe kuu jooksul; keerulise taotluse korral võime vajada veel kaks kuud ja teatame sellest esimese kuu jooksul. Rakenduses laadib Konto → Ekspordi minu vestlused alla teie enda vestlused ja märkmed.</p>
+				<p>GDPR-i alusel võite taotleda juurdepääsu oma andmetele, nende parandamist, kustutamist, töötlemise piiramist või ülekantavat koopiat, esitada vastuväite õigustatud huvidel põhinevale töötlemisele ja võtta nõusoleku tagasi. Kirjutage aadressil <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>; vastame põhjendamatu viivituseta ja hiljemalt ühe kuu jooksul; keerulise taotluse korral võime vajada veel kaks kuud ja teatame sellest esimese kuu jooksul. { dataExportRights("et") }</p>
 				<p>tafsi konto kustutamiseks avage rakendus, minge vaatesse Konto ja puudutage valikut <em>Kustuta konto</em>, seejärel kinnitage. Seda ei saa tagasi võtta. <a href="/et/privacy#delete-account">KIFFi privaatsuspoliitika</a> ütleb, mida ja millal kustutatakse ning kuidas seda e-posti teel taotleda.</p>
 				<p>Võite esitada kaebuse <a href="https://www.aki.ee/en" target="_blank" rel="noopener">Andmekaitse Inspektsioonile</a> või oma elukoha järelevalveasutusele.</p>
 				<p><strong>Teie riik.</strong> Mõne riigi seadused nõuavad rohkem, kui selles poliitikas on öeldud. Mida need lisavad, inglise keeles ja riigi keeles, on lehel <a href="/privacy/countries">Teie riik</a>.</p>

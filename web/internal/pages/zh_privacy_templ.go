@@ -276,7 +276,7 @@ func privacyCategoriesZH() templ.Component {
 		var templ_7745c5c3_Var8 string
 		templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(macSecurityKey("zh"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_privacy.templ`, Line: 135, Col: 825}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `zh_privacy.templ`, Line: 135, Col: 825}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
 		if templ_7745c5c3_Err != nil {
@@ -289,7 +289,7 @@ func privacyCategoriesZH() templ.Component {
 		var templ_7745c5c3_Var9 string
 		templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("zh").Label)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_privacy.templ`, Line: 143, Col: 42}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `zh_privacy.templ`, Line: 143, Col: 42}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 		if templ_7745c5c3_Err != nil {
@@ -302,7 +302,7 @@ func privacyCategoriesZH() templ.Component {
 		var templ_7745c5c3_Var10 string
 		templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(bankDataWords("zh").Text)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_privacy.templ`, Line: 143, Col: 80}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `zh_privacy.templ`, Line: 143, Col: 80}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 		if templ_7745c5c3_Err != nil {
@@ -337,7 +337,7 @@ func privacyLawfulBasesZH() templ.Component {
 			templ_7745c5c3_Var11 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<section id=\"lawful-bases\"><h2>5. 處理的合法依據</h2><p>依 GDPR 第 6 條，我們依據下列合法依據：</p><ul><li><strong>履行契約</strong>（第 6(1)(b) 條）— 用於建立帳戶、驗證、代表您運行執行環境、計費（啟用時）及核心服務介面。</li><li><strong>正當利益</strong>（第 6(1)(f) 條）— 用於安全、防止詐欺、偵測濫用、營運遙測及保護服務。我們權衡自身利益與您的權利，並會應要求告知該權衡測試的結果。</li><li><strong>同意</strong>（第 6(1)(a) 條）— 用於 tafs 應用程式中的 AI：送往執行 Coach 與您的 taf 的 AI 模型的內容，如<a href=\"#ai-in-tafs\">下文</a>所述。在您允許之前不會送出任何內容，您可在「帳號」中撤回。在使用任何分析 cookie、選擇性行銷通訊，或實質擴大我們使用您資料的新處理之前，我們也會徵求同意。我們不進行分析、廣告或非必要的追蹤。</li><li><strong>法律義務</strong>（第 6(1)(c) 條）— 用於稅務記錄（愛沙尼亞會計法 §12，7 年）、回應合法的主管機關要求，以及適用時反洗錢規則所要求的保存。</li></ul><h3 id=\"ai-in-tafs\">tafs 應用程式中的 AI</h3><p>在任何內容送往 AI 之前，tafs 應用程式會以這些文字詢問您：</p><ul><li>tafs 為 Coach 與您的 taf 使用 Anthropic 的 Claude AI。Claude 由 Anthropic 或我們子處理者頁面上列出的其中一家雲端供應商為我們運行。該頁面說明是哪一家，以及在哪裡。</li><li>Coach 與您的 taf 是 AI 代理：它們寫的內容由 AI 產生，可能有誤。taf 傳送到貴公司外部的訊息，會註明是由 AI 代理撰寫。</li><li>傳送給它的內容：您寫給 Coach 與您的 taf 的內容、您附加的檔案、您已連接的應用程式在 taf 工作時回傳給它的內容，以及 Coach 在應用程式中協助您時您螢幕上的內容。</li><li>絕不會傳送的內容：您已連接的應用程式所使用的密碼與金鑰，或您的指紋。</li><li>運行它的公司用它來回答，並在 30 天內刪除，除非被標示為違反該公司的使用規則，或法律要求保留。</li><li>在您允許之前不會傳送任何東西。您可以在「帳號」中撤回。</li></ul><p>當下無人在場而執行的 taf（依其排程，或有東西進來時），依賴建立或接手它之人的同意，否則依賴首位管理帳戶 taf 並允許它的人的同意。</p><p><strong>當您撤回時，</strong>Coach 與您的 taf 會停止回覆您。其執行依賴您同意的 taf 會暫停：其排程停止，進來的內容等候。待再次給予同意，或管理帳戶 taf 的某人以自己的同意接手後，它才繼續。撤回不會改變先前已送出的內容。</p><p>Anthropic 列於 <a href=\"/subprocessors\">/subprocessors</a> （英文），連同其處理地點及何時可能將資料保存更久。</p><h3 id=\"taf-buys\">當 taf 為您購買時</h3><p>為了替您購買，taf 會使用您帳戶的<strong>購買設定檔</strong>：購買者的姓名與電子郵件（以及電話，若您有新增）、配送地址、發票資料（公司的名稱、地址與加值稅號碼），以及收據與發票的寄送去處。只有管理帳戶帳務的人才能查看或變更它。taf 從設定檔中只會取得您簽署的 Card 所給予的內容。</p><ul><li><strong>商店</strong>會收到其結帳流程所需的資料：購買者的姓名、電子郵件、電話（若您有新增）與配送地址、發票資料，以及付款。此後，商店所收到的資料適用商店自己的隱私權政策。</li><li>建立一次性卡片或代碼的<strong>支付服務提供者</strong>會收到金額、商店與該筆購買的參考編號。您的卡號留在您的銀行、錢包或卡片帳戶中。KIFF 絕不會收到它。</li><li><strong>KIFF</strong> 會保存每筆付款的已簽署收據：買了什麼、在哪家商店、多少錢、依據哪個 Card，以及由誰核准。收據的保存方式與 KIFF 的其他收據相同（<a href=\"#retention\">保存期間</a>）。</li><li><strong>設定檔</strong>會保存到您變更它或刪除帳戶為止。taf 為您歸檔的文件（收據或發票）會送到設定檔指定的地方。</li></ul><p>我們使用這些資料來完成您要求 taf 做的事（GDPR 第 6(1)(b) 條，契約），並保存收據以證明做了什麼及核准了什麼（第 6(1)(c) 及 (f) 條）。</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<section id=\"lawful-bases\"><h2>5. 處理的合法依據</h2><p>依 GDPR 第 6 條，我們依據下列合法依據：</p><ul><li><strong>履行契約</strong>（第 6(1)(b) 條）— 用於建立帳戶、驗證、代表您運行執行環境、計費（啟用時）及核心服務介面。</li><li><strong>正當利益</strong>（第 6(1)(f) 條）— 用於安全、防止詐欺、偵測濫用、營運遙測及保護服務。我們權衡自身利益與您的權利，並會應要求告知該權衡測試的結果。</li><li><strong>同意</strong>（第 6(1)(a) 條）— 用於 tafs 應用程式中的 AI：送往執行 Coach 與您的 taf 的 AI 模型的內容，如<a href=\"#ai-in-tafs\">下文</a>所述。在您允許之前不會送出任何內容，您可在「帳號」中撤回。在使用任何分析 cookie、選擇性行銷通訊，或實質擴大我們使用您資料的新處理之前，我們也會徵求同意。我們不進行分析、廣告或非必要的追蹤。</li><li><strong>法律義務</strong>（第 6(1)(c) 條）— 用於稅務記錄（愛沙尼亞會計法 §12，7 年）、回應合法的主管機關要求，以及適用時反洗錢規則所要求的保存。</li></ul><h3 id=\"ai-in-tafs\">tafs 應用程式中的 AI</h3><p>在任何內容送往 AI 之前，tafs 應用程式會以這些文字詢問您：</p><ul><li>tafs 為 Coach 與您的 taf 使用 Anthropic 的 Claude AI。Claude 由 Anthropic 或我們子處理者頁面上列出的其中一家雲端供應商為我們運行。該頁面說明是哪一家，以及在哪裡。</li><li>Coach 與您的 taf 是 AI 代理：它們寫的內容由 AI 產生，可能有誤。taf 傳送到貴公司外部的訊息，會註明是由 AI 代理撰寫。</li><li>傳送給它的內容：您寫給 Coach 與您的 taf 的內容、您附加的檔案、您已連接的應用程式在 taf 工作時回傳給它的內容，以及 Coach 在應用程式中協助您時您螢幕上的內容，以及 taf 或 Coach 為您開啟的網站畫面。</li><li>絕不會傳送的內容：您已連接的應用程式與網站所使用的密碼、代碼與金鑰、在網站上輸入的卡號與安全碼，或您的指紋。畫面中這些欄位會被遮蓋，否則不會擷取；接受付款的頁面絕不擷取畫面。</li><li>運行它的公司用它來回答，並在 30 天內刪除，除非被標示為違反該公司的使用規則，或法律要求保留。</li><li>在您允許之前不會傳送任何東西。您可以在「帳號」中撤回。</li></ul><p>當下無人在場而執行的 taf（依其排程，或有東西進來時），依賴建立或接手它之人的同意，否則依賴首位管理帳戶 taf 並允許它的人的同意。</p><p><strong>當您撤回時，</strong>Coach 與您的 taf 會停止回覆您。其執行依賴您同意的 taf 會暫停：其排程停止，進來的內容等候。待再次給予同意，或管理帳戶 taf 的某人以自己的同意接手後，它才繼續。撤回不會改變先前已送出的內容。</p><p>Anthropic 列於 <a href=\"/subprocessors\">/subprocessors</a> （英文），連同其處理地點及何時可能將資料保存更久。</p><h3 id=\"taf-buys\">當 taf 為您購買時</h3><p>為了替您購買，taf 會使用您帳戶的<strong>購買設定檔</strong>：購買者的姓名與電子郵件（以及電話，若您有新增）、配送地址、發票資料（公司的名稱、地址與加值稅號碼），以及收據與發票的寄送去處。只有管理帳戶帳務的人才能查看或變更它。taf 從設定檔中只會取得您簽署的 Card 所給予的內容。</p><ul><li><strong>商店</strong>會收到其結帳流程所需的資料：購買者的姓名、電子郵件、電話（若您有新增）與配送地址、發票資料，以及付款。此後，商店所收到的資料適用商店自己的隱私權政策。</li><li>建立一次性卡片或代碼的<strong>支付服務提供者</strong>會收到金額、商店與該筆購買的參考編號。您的卡號留在您的銀行、錢包或卡片帳戶中。KIFF 絕不會收到它。</li><li><strong>KIFF</strong> 會保存每筆付款的已簽署收據：買了什麼、在哪家商店、多少錢、依據哪個 Card，以及由誰核准。收據的保存方式與 KIFF 的其他收據相同（<a href=\"#retention\">保存期間</a>）。</li><li><strong>設定檔</strong>會保存到您變更它或刪除帳戶為止。taf 為您歸檔的文件（收據或發票）會送到設定檔指定的地方。</li></ul><p>我們使用這些資料來完成您要求 taf 做的事（GDPR 第 6(1)(b) 條，契約），並保存收據以證明做了什麼及核准了什麼（第 6(1)(c) 及 (f) 條）。</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

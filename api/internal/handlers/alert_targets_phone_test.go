@@ -97,7 +97,7 @@ func TestPhoneRegistersOnlyItsAppsHeldCallTarget(t *testing.T) {
 		if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
 			t.Fatal(err)
 		}
-		if !slices.Equal(got.Outcomes, []string{"owner_required", alert.HoldAnswered, alert.PackRequested, alert.PackRequestAnswered, alert.ConnectionSignedOut, alert.RefundNotice, alert.HandoffAnswered}) || !strings.HasPrefix(got.Secret, "whsec_") {
+		if !slices.Equal(got.Outcomes, []string{"owner_required", alert.HoldAnswered, alert.PackRequested, alert.PackRequestAnswered, alert.ConnectionSignedOut, alert.RefundNotice, alert.HandoffAnswered, alert.SessionEnded}) || !strings.HasPrefix(got.Secret, "whsec_") {
 			t.Fatalf("registered %+v", got)
 		}
 		return got.ID, got.Secret
@@ -169,8 +169,14 @@ func TestPhoneRegistrationsAtOnceLeaveOneTarget(t *testing.T) {
 			ids <- got.ID
 		}()
 	}
-	<-store.arrived
-	<-store.arrived
+	// A registration refused before the store would leave this waiting: fail instead.
+	for range 2 {
+		select {
+		case <-store.arrived:
+		case <-time.After(10 * time.Second):
+			t.Fatal("two registrations didn't both reach the store")
+		}
+	}
 	close(store.release)
 	a, b := <-ids, <-ids
 	if a == "" || b == "" {

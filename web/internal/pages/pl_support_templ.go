@@ -342,7 +342,7 @@ func supportComputerPL() templ.Component {
 		var templ_7745c5c3_Var11 string
 		templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(macSecurityKey("pl"))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/pl_support.templ`, Line: 134, Col: 268}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `pl_support.templ`, Line: 134, Col: 268}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 		if templ_7745c5c3_Err != nil {

@@ -95,6 +95,9 @@ templ TafsPrivacyDE() {
 					<li>Das Push-Token eines Geräts: bis du dich von der App abmeldest, das Gerät entfernst oder Apple oder Google meldet, dass es das Token nicht mehr gibt. Der öffentliche Schlüssel, der Name, die Plattform und die Datumsangaben eines Geräts: solange du es nutzt; sobald du es abmeldest, wird es als entfernt markiert und aufbewahrt, bis das Konto gelöscht wird, damit KIFF eine verspätete Antwort von ihm ablehnen und zeigen kann, welches Gerät eine frühere signiert hat. Der öffentliche Schlüssel, die ID und der Name eines Passkeys: wie die seines Geräts. Die Sitzung eines Computers: bis zu 90 Tage oder bis du dich abmeldest.</li>
 					<li>Dein Konto: bis es gelöscht wird. Dienstlogs: 30 Tage. Die Speicher von tafs und planque halten verschlüsselte Point-in-Time-Kopien 35 Tage lang vor, die nur dazu dienen, einen Speicher nach einem Ausfall wiederherzustellen.</li>
 					<li>Die Fälle einer Tür: 30 Tage nach der letzten Änderung des Falls, und höchstens die 100 neuesten pro taf. Ein Fall mit einer Antwort, die auf dein Senden wartet, wird auch über die 100 neuesten hinaus aufbewahrt. Eine Kopie deiner Daten, die du anforderst, enthält die Fälle der tafs, die du verwaltest.</li>
+					if DataExportShown {
+						<li>{ dataExportWords("de").Kept }</li>
+					}
 				</ul>
 				<p>Alles Weitere steht in <a href="/de/privacy#retention">KIFFs Abschnitt zur Aufbewahrung</a>.</p>
 			</section>
@@ -104,7 +107,7 @@ templ TafsPrivacyDE() {
 			</section>
 			<section id="rights">
 				<h2>10. Deine Rechte</h2>
-				<p>Nach der DSGVO kannst du Auskunft über deine Daten verlangen, ihre Berichtigung, Löschung, Einschränkung oder eine übertragbare Kopie, der Verarbeitung widersprechen, die auf berechtigten Interessen beruht, und eine Einwilligung widerrufen. Schreib an <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>; wir antworten unverzüglich und spätestens innerhalb eines Monats; bei einer komplexen Anfrage können wir zwei weitere Monate brauchen und sagen dir das innerhalb des ersten Monats. In der App lädt Konto → Meine Chats exportieren deine eigenen Chats und Notizen herunter.</p>
+				<p>Nach der DSGVO kannst du Auskunft über deine Daten verlangen, ihre Berichtigung, Löschung, Einschränkung oder eine übertragbare Kopie, der Verarbeitung widersprechen, die auf berechtigten Interessen beruht, und eine Einwilligung widerrufen. Schreib an <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>; wir antworten unverzüglich und spätestens innerhalb eines Monats; bei einer komplexen Anfrage können wir zwei weitere Monate brauchen und sagen dir das innerhalb des ersten Monats. { dataExportRights("de") }</p>
 				<p>Um dein tafs-Konto zu löschen, öffne die App, geh zu Konto und tippe auf <em>Konto löschen</em>, dann bestätige. Das lässt sich nicht rückgängig machen. <a href="/de/privacy#delete-account">KIFFs Datenschutzerklärung</a> sagt, was gelöscht wird und wann, und wie du es per E-Mail verlangen kannst.</p>
 				<p>Du kannst dich bei der <a href="https://www.aki.ee/en" target="_blank" rel="noopener">Estnischen Datenschutzinspektion (Andmekaitse Inspektsioon)</a> beschweren oder bei der Aufsichtsbehörde dort, wo du lebst.</p>
 				<p><strong>Dein Land.</strong> In manchen Ländern verlangt das Gesetz mehr, als diese Richtlinie sagt. Was dort hinzukommt, steht auf Englisch und in der Landessprache unter <a href="/privacy/countries">Dein Land</a>.</p>

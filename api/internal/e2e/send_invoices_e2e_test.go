@@ -99,7 +99,7 @@ func TestSendingAnInvoiceIsHeldWithWhatLeavesAndRefusedOffFile(t *testing.T) {
 	issue := func(open bool) {
 		card := map[string]any{"id": "card-inv", "subject": "agt_inv", "domain": "gateway", "grants": grants(open),
 			"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
-		if code, out := call(t, http.MethodPost, api+"/v1/me/mandates", owner, card); code != http.StatusCreated && code != http.StatusOK {
+		if code, out := issueCard(t, api, owner, tenantID, card); code != http.StatusCreated && code != http.StatusOK {
 			t.Fatalf("issue the Card (open %v): %d %v", open, code, out)
 		}
 	}
@@ -348,7 +348,7 @@ func TestSendingAnInvoiceIsHeldWithWhatLeavesAndRefusedOffFile(t *testing.T) {
 	gs = append(gs, map[string]any{"action": "upd_r"})
 	card := map[string]any{"id": "card-inv", "subject": "agt_inv", "domain": "gateway", "grants": gs,
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
-	if code, out := call(t, http.MethodPost, api+"/v1/me/mandates", owner, card); code != http.StatusCreated && code != http.StatusOK {
+	if code, out := issueCard(t, api, owner, tenantID, card); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card with update_client: %d %v", code, out)
 	}
 	if ok, text := callTool("send_r", map[string]any{"id": "inv-beta", "send_to": []any{"pay@beta.example"}}); ok || !strings.Contains(text, "invoice_client_writable_by_agent") {

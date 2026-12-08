@@ -77,7 +77,7 @@ func TestAPayOverItsCardIsRefusedInEveryMode(t *testing.T) {
 			card := map[string]any{"id": "card-e2e-over", "subject": "agt_e2e", "domain": "gateway",
 				"grants":     []map[string]any{{"action": "pay_relay", "opens": []map[string]any{{"class": "money"}}, "purchase": rule}},
 				"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
-			if code, out := call(t, http.MethodPost, api+"/v1/me/mandates", owner, card); code != http.StatusCreated && code != http.StatusOK {
+			if code, out := issueCard(t, api, owner, tenantID, card); code != http.StatusCreated && code != http.StatusOK {
 				t.Fatalf("issue the Card: %d %v", code, out)
 			}
 			code, out := call(t, http.MethodPost, gw+"/mcp", agentKey, map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/call",

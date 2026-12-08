@@ -112,7 +112,7 @@ func (h *DashboardHandler) issueTaskCard(w http.ResponseWriter, r *http.Request)
 	if err != nil {
 		var rejected *apiclient.MandateRejectedError
 		if errors.As(err, &rejected) {
-			refuse(rejected.Message)
+			refuse(refusal(r, rejected))
 			return
 		}
 		h.logger.WarnContext(r.Context(), "task card: issue failed", slog.String("mandate", id), slog.String("err", err.Error()))

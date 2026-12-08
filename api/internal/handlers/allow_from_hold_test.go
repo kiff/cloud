@@ -34,7 +34,7 @@ func TestAllowFromHoldDraftsTheNarrowestChangeAndReplays(t *testing.T) {
 	ex := held("p-big", 32000)
 	post := func(path string, body any) (int, map[string]any) {
 		t.Helper()
-		rr := do(t, r.mux, admin(), http.MethodPost, path, body)
+		rr := doApproved(t, r.mux, admin(), http.MethodPost, path, body)
 		var out map[string]any
 		_ = json.Unmarshal(rr.Body.Bytes(), &out)
 		return rr.Code, out

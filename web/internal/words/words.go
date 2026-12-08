@@ -46,6 +46,14 @@ type Device struct {
 	ErrTestKey, ErrTestAccount string
 	NoticeCheck, NoticeChoose  string
 
+	// A phone or tablet that may replace one the person already has: the question, one answer per
+	// device (ReplaceYesF: its name; ReplaceWhenF: the day it was added, the day it was last used),
+	// the default answer, and what approving does to the one chosen (ReplaceRemovesF: its name).
+	// The caller isolates each name, which may run the other way.
+	ReplaceAskPhone, ReplaceAskTablet string
+	ReplaceYesF, ReplaceWhenF         string
+	ReplaceKeep, ReplaceRemovesF      string
+
 	// RoleName is an account role's name ("approver"), as apps/api says it.
 	RoleName map[string]string
 }
@@ -53,6 +61,11 @@ type Device struct {
 func (d Device) RelinkDone(device string) string  { return fmt.Sprintf(d.RelinkDoneF, device) }
 func (d Device) RelinkTitle(device string) string { return fmt.Sprintf(d.RelinkTitleF, device) }
 func (d Device) RelinkOnly(device string) string  { return fmt.Sprintf(d.RelinkOnlyF, device) }
+func (d Device) ReplaceYes(device string) string  { return fmt.Sprintf(d.ReplaceYesF, device) }
+func (d Device) ReplaceWhen(added, used string) string {
+	return fmt.Sprintf(d.ReplaceWhenF, added, used)
+}
+func (d Device) ReplaceRemoves(device string) string { return fmt.Sprintf(d.ReplaceRemovesF, device) }
 func (d Device) ApprovedNamed(device string) string {
 	return fmt.Sprintf(d.ApprovedNamedF, device)
 }

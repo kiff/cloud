@@ -81,6 +81,11 @@ func init() {
 		NewApproverBody: func(phone string) string {
 			return phone + " kan nu goedkeuren op KIFF, met vingerafdruk of gezicht. Je hebt het net in je browser goedgekeurd, terwijl een ander apparaat van je al goedkeurt. Was jij dat niet? Verwijder het apparaat in KIFF en wijzig je wachtwoord."
 		},
+		ReplacedSubject: func(phone, old string) string { return phone + " heeft " + old + " vervangen op KIFF" },
+		ReplacedBody: func(phone, old string) string {
+			return phone + " kan nu goedkeuren op KIFF, met vingerafdruk of gezicht, in plaats van " + old + ", dat is verwijderd. Je hebt het net in je browser goedgekeurd. Was jij dat niet? Verwijder " + phone + " in KIFF, wijzig je wachtwoord en voeg je eigen telefoon opnieuw toe."
+		},
+		OldPhoneAdded: func(old, date string) string { return old + " (toegevoegd op " + date + ")" },
 
 		PackAskSubject:  "Een verzoek om een creditpakket voor tafs",
 		PackAskBody:     func(who, pack string) string { return who + " vraagt om een creditpakket: " + pack + "." },

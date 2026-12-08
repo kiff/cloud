@@ -95,6 +95,9 @@ templ TafsPrivacyID() {
 					<li>Token push sebuah perangkat: sampai Anda keluar dari aplikasi, menghapus perangkat, atau Apple atau Google melaporkan token itu hilang. Kunci publik, nama, platform, dan tanggal sebuah perangkat: selama Anda memakainya; setelah Anda mengeluarkannya, ia ditandai dihapus dan disimpan sampai akun dihapus, agar KIFF dapat menolak jawaban terlambat darinya dan menunjukkan perangkat mana yang menandatangani jawaban sebelumnya. Kunci publik, ID, dan nama sebuah passkey: seperti milik perangkatnya. Sesi sebuah komputer: hingga 90 hari, atau sampai Anda keluar.</li>
 					<li>Akun Anda: sampai dihapus. Log layanan: 30 hari. Penyimpanan tafs dan planque menyimpan salinan titik-waktu terenkripsi selama 35 hari, hanya dipakai untuk memulihkan penyimpanan setelah kegagalan.</li>
 					<li>Kasus sebuah pintu: 30 hari setelah perubahan terakhir kasus, dan paling banyak 100 yang terbaru per taf. Kasus dengan balasan yang menunggu Anda kirim tetap disimpan walau di luar 100 kasus terbaru. Salinan data Anda yang Anda minta mencakup kasus dari taf yang Anda kelola.</li>
+					if DataExportShown {
+						<li>{ dataExportWords("id").Kept }</li>
+					}
 				</ul>
 				<p>Semua yang lain ada di <a href="/id/privacy#retention">bagian Retensi KIFF</a>.</p>
 			</section>
@@ -104,7 +107,7 @@ templ TafsPrivacyID() {
 			</section>
 			<section id="rights">
 				<h2>10. Hak Anda</h2>
-				<p>Berdasarkan GDPR, Anda dapat meminta akses ke data Anda, koreksi, penghapusan, pembatasan, atau salinan yang dapat dipindahkan, menolak pemrosesan berdasarkan kepentingan yang sah, dan menarik persetujuan. Kirim email ke <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>; kami menanggapi tanpa penundaan yang tidak semestinya dan paling lambat dalam satu bulan; untuk permintaan yang rumit kami mungkin perlu dua bulan lagi, dan kami memberi tahu Anda dalam bulan pertama. Di aplikasi, Akun → Ekspor obrolan saya mengunduh percakapan dan catatan Anda sendiri.</p>
+				<p>Berdasarkan GDPR, Anda dapat meminta akses ke data Anda, koreksi, penghapusan, pembatasan, atau salinan yang dapat dipindahkan, menolak pemrosesan berdasarkan kepentingan yang sah, dan menarik persetujuan. Kirim email ke <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>; kami menanggapi tanpa penundaan yang tidak semestinya dan paling lambat dalam satu bulan; untuk permintaan yang rumit kami mungkin perlu dua bulan lagi, dan kami memberi tahu Anda dalam bulan pertama. { dataExportRights("id") }</p>
 				<p>Untuk menghapus akun tafs Anda, buka aplikasi, masuk ke Akun dan ketuk <em>Hapus akun</em>, lalu konfirmasi. Tindakan ini tidak dapat dibatalkan. <a href="/id/privacy#delete-account">Kebijakan Privasi KIFF</a> menjelaskan apa yang dihapus dan kapan, dan cara meminta lewat email.</p>
 				<p>Anda dapat mengajukan keluhan kepada <a href="https://www.aki.ee/en" target="_blank" rel="noopener">Inspektorat Perlindungan Data Estonia (Andmekaitse Inspektsioon)</a>, atau kepada otoritas pengawas di tempat Anda tinggal.</p>
 				<p><strong>Negara Anda.</strong> Hukum sebagian negara meminta lebih dari yang dikatakan kebijakan ini. Apa yang mereka tambahkan, dalam bahasa Inggris dan dalam bahasa negara itu, ada di <a href="/privacy/countries">Negara Anda</a> (dalam bahasa Inggris).</p>
