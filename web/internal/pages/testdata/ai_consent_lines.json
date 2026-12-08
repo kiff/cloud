@@ -1,5 +1,5 @@
 {
- "from": "kiff/tafs bf77265767d53720d27de7756b38c9d7e4c5328d runtime/src/cloud/words",
+ "from": "kiff/tafs 1a88b98d15f40fa738ec150b61d88a892c9f37cc runtime/src/cloud/words",
  "lines": {
   "ar": [
    "يستخدم tafs ذكاء Claude الاصطناعي من Anthropic لـ Coach وللـ tafs الخاصة بك.",
