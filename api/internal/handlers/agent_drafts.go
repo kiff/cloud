@@ -379,6 +379,15 @@ func (h *MandatesHandler) createDraft(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "label is at most 100 characters"})
 		return
 	}
+	// A phone's submit is an approval by its body (auth.PhoneApprovalByBodyRules): with Cards it issues them, so
+	// it counts only with an approval (the approval key's signature, or the passkey's assertion). With no_tools it
+	// issues nothing, so the device key's signature makes it: Coach can exist before its Cards, and the fingerprint
+	// comes with its first Card.
+	if _, signed := auth.SignedWithFrom(r.Context()); signed && !body.NoTools && !criticallySigned(r) {
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "critical_key_required",
+			"message": "a draft with Cards gives a taf authority: sign it with the phone's approval key, behind its fingerprint"})
+		return
+	}
 	if body.ContractDigest != "" && body.ContractDigest != h.contractDigest(r, tenantID) {
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "contract_changed",
 			"message": "the account's tools changed since these Cards were worded; read them again"})
@@ -511,7 +520,7 @@ func (h *MandatesHandler) submitDraft(w http.ResponseWriter, r *http.Request, id
 		}
 	}
 	v := h.draftViewFor(r, tenantID, d, nil, h.toolTitles(r, tenantID))
-	if !d.Revision {
+	if !d.Revision && secret != "" {
 		v["claim_secret"] = secret // shown once, to whoever submitted it
 	}
 	writeJSON(w, http.StatusCreated, v)
@@ -539,6 +548,17 @@ func (h *MandatesHandler) newDraft(r *http.Request, id auth.Identity, tenantID, 
 	cards, _ := json.Marshal(raw)
 	now := h.now()
 	secret, hash := agentdrafts.NewClaimSecret()
+	// Setup's key acts under every Card Setup holds, so a draft for Setup once it has a live key mints nothing:
+	// no claim secret is made, and the stored hash matches no secret.
+	if agentID == auth.SetupAgentID {
+		has, err := h.setupKeyLive(r.Context(), tenantID)
+		if err != nil {
+			return agentdrafts.D{}, "", http.StatusServiceUnavailable, "Setup's keys could not be read; try again"
+		}
+		if has {
+			secret, hash = "", ""
+		}
+	}
 	retiring := make([]string, len(plan.retires))
 	for i, rv := range plan.retires {
 		retiring[i] = rv.ID
@@ -1107,6 +1127,18 @@ func (h *MandatesHandler) claimDraft(w http.ResponseWriter, r *http.Request) {
 		_ = h.drafts.Unclaim(r.Context(), d.TenantID, d.ID)
 		writeJSON(w, status, map[string]string{"error": msg})
 	}
+	// Setup holds one key: a claim for Setup once it has a live key mints none, whichever path its secret came by.
+	if setupDraft(d) {
+		has, err := h.setupKeyLive(r.Context(), d.TenantID)
+		switch {
+		case err != nil:
+			undo(http.StatusServiceUnavailable, "Setup's keys could not be read; try again")
+			return
+		case has:
+			undo(http.StatusConflict, "Setup already has a key, and it acts under this draft's Cards: nothing to claim")
+			return
+		}
+	}
 	// A person who confirmed must still hold a role that gives keys. A key
 	// that confirmed is checked by its own revocation: a revoked key could
 	// not have confirmed, and the minted key is bound to the agent alone.
@@ -1147,6 +1179,20 @@ func (h *MandatesHandler) claimDraft(w http.ResponseWriter, r *http.Request) {
 	_ = h.drafts.SetKey(r.Context(), d.TenantID, d.ID, rec.ID)
 	writeJSON(w, http.StatusOK, map[string]any{"agent_id": d.AgentID, "key_id": rec.ID, "plaintext": gen.Plaintext,
 		"card_ids": d.CardIDs, "roles": rec.Roles})
+}
+
+// setupKeyLive says whether the account's Setup (SetupAgentID) holds a key that isn't revoked.
+func (h *MandatesHandler) setupKeyLive(ctx context.Context, tenantID string) (bool, error) {
+	keys, err := h.draftKeys.ListActive(ctx, tenantID)
+	if err != nil {
+		return false, err
+	}
+	for _, k := range keys {
+		if k.AgentID == auth.SetupAgentID {
+			return true, nil
+		}
+	}
+	return false, nil
 }
 
 // setupDraft says d is Setup's (Coach's): its agent is SetupAgentID, the id every app gives Setup in its drafts. A

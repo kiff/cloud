@@ -75,7 +75,9 @@ func TestWhatGrantsAuthorityNeedsTheApprovalKey(t *testing.T) {
 	}
 
 	now := time.Now()
-	granting := []string{"/v1/me/mandates", "/v1/me/agent-drafts", "/v1/me/agent-drafts/d1/confirm", "/v1/me/mandates/m1/extra-room",
+	// A draft's submit grants authority by its body, so the draft handler asks for the approval key there
+	// (TestOnlyANoToolsDraftIsSubmittedWithTheDeviceKey); the policy takes either key.
+	granting := []string{"/v1/me/mandates", "/v1/me/agent-drafts/d1/confirm", "/v1/me/mandates/m1/extra-room",
 		"/v1/resume", "/v1/agents/rae/resume"}
 	for i, path := range granting {
 		at := now.Add(time.Duration(i) * time.Second)

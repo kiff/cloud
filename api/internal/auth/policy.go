@@ -42,6 +42,10 @@ type RoutePolicy struct {
 	// granted, the writes a phone's session makes once each with a live
 	// device grant (DeviceGrantRoutes).
 	granted *http.ServeMux
+	// byBody, the signed routes that grant authority by their body
+	// (PhoneApprovalByBodyRules): the device key or an approval counts here,
+	// and the handler asks for the approval when the body grants authority.
+	byBody *http.ServeMux
 	// approvalSoon, the signed routes moving to PhoneApprovalRules
 	// (PhoneApprovalSoonRules): either the device key or an approval counts.
 	approvalSoon *http.ServeMux
@@ -79,7 +83,7 @@ var PhoneApprovalRules = []string{
 	"POST /v1/me/did-this-happen/{proposal}",
 	"POST /v1/me/mandates",
 	"POST /v1/me/mandates/{id}/extra-room",
-	"POST /v1/me/agent-drafts",
+	// A draft's submit is an approval by its body (PhoneApprovalByBodyRules).
 	"POST /v1/me/agent-drafts/{id}/confirm",
 	"POST /v1/agents/{id}/resume",
 	"POST /v1/resume",
@@ -92,6 +96,18 @@ var PhoneApprovalRules = []string{
 	// A passkey approves: registering or removing one is an approval.
 	"POST /v1/me/passkeys",
 	"DELETE /v1/me/passkeys/{id}",
+}
+
+// PhoneApprovalByBodyRules are signed routes that grant authority by what
+// their body asks: the policy takes the device key's signature or an
+// approval (the approval key's, or the passkey's assertion), and the handler
+// refuses with critical_key_required a request whose body grants authority
+// without an approval. A draft's submit with Cards issues them, so it needs
+// the approval; one with no_tools issues nothing and mints a key that holds
+// no Card (kiff/agents#91), so Coach can exist before its Cards and the
+// fingerprint comes with its first Card. A view-only session makes neither.
+var PhoneApprovalByBodyRules = []string{
+	"POST /v1/me/agent-drafts",
 }
 
 // PhoneApprovalSoonRules are signed routes moving to PhoneApprovalRules. Until
@@ -699,6 +715,10 @@ func DefaultRoutePolicy() *RoutePolicy {
 	for _, pattern := range PhoneApprovalRules {
 		p.approval.Handle(pattern, http.NotFoundHandler())
 	}
+	p.byBody = http.NewServeMux()
+	for _, pattern := range PhoneApprovalByBodyRules {
+		p.byBody.Handle(pattern, http.NotFoundHandler())
+	}
 	p.approvalSoon = http.NewServeMux()
 	for _, pattern := range PhoneApprovalSoonRules {
 		p.approvalSoon.Handle(pattern, http.NotFoundHandler())
@@ -1003,7 +1023,7 @@ func (p *RoutePolicy) phoneAllowed(w http.ResponseWriter, r *http.Request, id Id
 			// window's tap, or one signature over two requests), whatever key
 			// made it.
 			header := r.Header.Get(DeviceSignatureHeader)
-			if id.ViewOnly() && (p.approvalRoute(r) || signatureWindowNamed(header) || SignedTogether(header)) {
+			if id.ViewOnly() && (p.approvalRoute(r) || p.byBodyRoute(r) || signatureWindowNamed(header) || SignedTogether(header)) {
 				writeJSON(w, http.StatusForbidden, ViewOnlyRefusal())
 				return SignedWith{}, true, false
 			}
@@ -1021,10 +1041,11 @@ func (p *RoutePolicy) phoneAllowed(w http.ResponseWriter, r *http.Request, id Id
 				with, ok := p.verifyPasskey(w, r, id)
 				return with, true, ok
 			}
-			// A route moving to the approval routes: an approval counts already
-			// (the passkey's assertion, or the approval key's signature), and the
-			// device key still does.
-			if p.approvalSoonRoute(r) {
+			// A route moving to the approval routes, or one that grants authority by
+			// its body: an approval counts (the passkey's assertion, or the approval
+			// key's signature), and so does the device key. For a route by its body,
+			// the handler then asks for the approval when the body grants authority.
+			if p.approvalSoonRoute(r) || p.byBodyRoute(r) {
 				if id.ApprovalMode == ApprovalModePasskey && r.Header.Get(PasskeyAssertionHeader) != "" {
 					with, ok := p.verifyPasskey(w, r, id)
 					return with, true, ok
@@ -1091,6 +1112,16 @@ func (p *RoutePolicy) approvalRoute(r *http.Request) bool {
 		return false
 	}
 	_, pattern := p.approval.Handler(r)
+	return pattern != ""
+}
+
+// byBodyRoute reports whether the request's route grants authority by its
+// body (PhoneApprovalByBodyRules).
+func (p *RoutePolicy) byBodyRoute(r *http.Request) bool {
+	if p.byBody == nil {
+		return false
+	}
+	_, pattern := p.byBody.Handler(r)
 	return pattern != ""
 }
 
