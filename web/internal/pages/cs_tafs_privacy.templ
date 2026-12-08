@@ -52,7 +52,7 @@ templ TafsPrivacyCS() {
 					}
 					<li><strong>Práce vašich tafů:</strong> běhy, chaty, hlášení a poznámky v paměti každého tafu a soubory, které doručí, uchovávané námi jako zpracovatelem. Soubory, které vaše tafy doručí, vidí všichni ve vašem účtu.</li>
 					<li id="items"><strong>Položky vašich tafů:</strong> to, co taf vytváří a udržuje pro vás aktuální, například nákup, případ, výsledek nebo soubor, uchovávané námi jako zpracovatelem. Lidé, kteří taf spravují, vidí všechny jeho položky. Kdokoli další, kdo vidí stránku tafu, vidí položku jen tehdy, když taf pokaždé, kdy byla zapsána, četl pouze data vašeho vlastního účtu, a položka necituje nikoho dalšího.</li>
-					<li><strong>Dveře:</strong> když otevřete dveře, aby lidé mohli tafu psát e-mailem, přes Slack nebo Telegram, služba tafs uchovává každého odesílatele, kterého spárujete, podle jeho e-mailové adresy, ID člena ve Slacku nebo ID uživatele v Telegramu (u dveří přes WhatsApp telefonní číslo), se jménem, které mu dáte, dokud dveře nebo taf neodstraníte. Zpráva od někoho, koho jste nespárovali, na vás čeká jako klepání, s tím, kdo ji napsal a co říká, až 30 dní po posledním. Zpráva spárovaného odesílatele jde do chatu tafu a uchovává se jako zbytek chatu. Slack a Telegram přenášejí zprávy podle svých vlastních podmínek. { doorMailWords("cs") }</li>
+					<li><strong>Dveře:</strong> když otevřete dveře, aby lidé mohli tafu psát e-mailem, přes Slack nebo Telegram, služba tafs uchovává každého odesílatele, kterého spárujete, podle jeho e-mailové adresy, ID člena ve Slacku nebo ID uživatele v Telegramu (u dveří přes WhatsApp telefonní číslo), se jménem, které mu dáte, dokud dveře nebo taf neodstraníte. Zpráva od někoho, koho jste nespárovali, na vás čeká jako klepání, s tím, kdo ji napsal a co říká, až 30 dní po posledním. Zpráva spárovaného odesílatele jde do chatu tafu a uchovává se jako zbytek chatu. Slack a Telegram přenášejí zprávy podle svých vlastních podmínek. { doorCasesText("cs") }{ doorMailWords("cs") }</li>
 					<li><strong>Nákupy:</strong> Solo a balíčky kreditů prodává Apple prostřednictvím App Store, nebo Google prostřednictvím fakturace Google Play. Sdělují nám, co bylo zakoupeno, pro který účet KIFF (náhodné id), kdy, a referenční údaje jejich transakce nebo objednávky. Nesdělují nám vaše Apple ID ani účet Google, jméno, e-mailovou adresu ani kartu.</li>
 				</ul>
 				<p>Aplikace neobsahuje žádné analytické ani reklamní sledovací nástroje.</p>
@@ -68,6 +68,7 @@ templ TafsPrivacyCS() {
 					<li>Nic se neodešle, dokud to nepovolíte. Souhlas můžete odvolat v části Účet.</li>
 				</ul>
 				<p>Když souhlas odvoláte, Coach a vaše tafy vám přestanou odpovídat a taf, jehož běhy se opírají o váš souhlas, se pozastaví. tafs uchovává záznam o každém souhlasu, který udělíte nebo odvoláte, s datem a verzí jeho znění, po dobu 10 let od poslední změny, aby doložil, s čím jste souhlasili; smazáním účtu se smaže dříve. Podrobnosti obsahují <a href="/cs/privacy#ai-in-tafs">Zásady ochrany osobních údajů KIFF</a>.</p>
+				<p>Odpověď, kterou taf odešle sám přes dveře, a každý příspěvek jeho bota ve Slacku nebo Telegramu začínají řádkem, že je napsal agent umělé inteligence, a jménem koho: firma tafu, pokud je nastavena, jinak jméno, které zvolíte k zobrazení, a jinak název firmy vašeho účtu. Pokud není nastaveno nic z toho, jako u Solo, dokud jméno nezvolíte, řádek nikoho nejmenuje. Odpověď, kterou odešlete sami, i když ji taf připravil jako koncept, ho nemá.</p>
 			</section>
 			@tafsPrivacyGoogleCS()
 			<section id="sharing">
@@ -94,6 +95,9 @@ templ TafsPrivacyCS() {
 					<li>Token nebo klíč připojení v planque nebo přihlášení spravovaného připojení u Composio: dokud připojení neodpojíte. Pokud může stejný účet u daného dodavatele používat jiné z vašich připojení, uchovává se nepoužívaný, dokud není odpojeno i to, a poté se odvolá. { revokeNoteWords("cs") } Záznam o jeho schváleních: do zániku účtu.</li>
 					<li>Push token zařízení: dokud se z aplikace neodhlásíte, neodeberete zařízení nebo Apple či Google neoznámí, že token zanikl. Veřejný klíč, název, platforma a data zařízení: po dobu, kdy zařízení používáte; jakmile jej odhlásíte, označí se jako odebrané a uchovává se až do smazání účtu, aby KIFF mohl odmítnout jeho opožděnou odpověď a ukázat, které zařízení podepsalo dřívější odpověď. Veřejný klíč, id a název přístupového klíče: stejně jako u jeho zařízení. Relace na počítači: až 90 dní, nebo dokud se neodhlásíte.</li>
 					<li>Váš účet: dokud není smazán. Protokoly služby: 30 dní. Úložiště tafs a planque uchovávají šifrované kopie k určitému okamžiku po dobu 35 dní, používané pouze k obnovení úložiště po selhání.</li>
+					if DoorCasesShown {
+						<li>{ doorCasesWords("cs").Kept }</li>
+					}
 					if DataExportShown {
 						<li>{ dataExportWords("cs").Kept }</li>
 					}

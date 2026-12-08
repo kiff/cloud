@@ -51,7 +51,7 @@ templ TafsPrivacyPTBR() {
 					}
 					<li><strong>O trabalho dos seus tafs:</strong> as execuções, os chats, os relatórios e as notas de memória de cada taf e os arquivos que ele entrega, guardados como operador. Todos os membros da sua conta podem ver os arquivos entregues pelos seus tafs.</li>
 					<li id="items"><strong>Os itens dos seus tafs:</strong> o que um taf cria e mantém atualizado para você, como uma compra, um caso, um resultado ou um arquivo, guardados como operador. Quem gerencia um taf vê todos os itens dele. Qualquer outra pessoa que possa ver a página do taf só vê um item se, cada vez que ele foi escrito, o taf não lia nada além dos dados da sua própria conta, e o item não cita mais ninguém.</li>
-					<li><strong>Portas:</strong> quando você abre uma porta para que as pessoas possam escrever para um taf por e-mail, Slack ou Telegram, o serviço tafs guarda cada remetente que você parear, pelo endereço de e-mail, ID de membro do Slack ou ID de usuário do Telegram (um número de telefone em uma porta do WhatsApp), com o nome que você der, até você remover a porta ou o taf. Uma mensagem de alguém que você não pareou fica esperando você como pedido de contato, com quem escreveu e o que diz, por até 30 dias depois do último. A mensagem de um remetente pareado entra no chat do taf e é guardada como o resto do chat. O Slack e o Telegram transportam as mensagens segundo as próprias condições. { doorMailWords("pt-br") }</li>
+					<li><strong>Portas:</strong> quando você abre uma porta para que as pessoas possam escrever para um taf por e-mail, Slack ou Telegram, o serviço tafs guarda cada remetente que você parear, pelo endereço de e-mail, ID de membro do Slack ou ID de usuário do Telegram (um número de telefone em uma porta do WhatsApp), com o nome que você der, até você remover a porta ou o taf. Uma mensagem de alguém que você não pareou fica esperando você como pedido de contato, com quem escreveu e o que diz, por até 30 dias depois do último. A mensagem de um remetente pareado entra no chat do taf e é guardada como o resto do chat. O Slack e o Telegram transportam as mensagens segundo as próprias condições. { doorCasesText("pt-br") }{ doorMailWords("pt-br") }</li>
 					<li><strong>Compras:</strong> o Solo e os pacotes de créditos são vendidos pela Apple na App Store, ou pelo Google pelo faturamento do Google Play. Eles nos informam o que foi comprado, para qual conta KIFF (um ID aleatório), quando, e as referências da transação ou do pedido. Não nos dão o seu ID Apple ou a sua conta Google, nome, endereço de e-mail nem cartão.</li>
 				</ul>
 				<p>O app não tem rastreadores de análise nem de publicidade.</p>
@@ -67,6 +67,7 @@ templ TafsPrivacyPTBR() {
 					<li>Nada é enviado até você permitir. Você pode retirar a autorização em Conta.</li>
 				</ul>
 				<p>Quando você retira a autorização, o Coach e os seus tafs deixam de responder, e um taf cujas execuções dependem do seu consentimento fica pausado. O tafs guarda um registro de cada consentimento que você dá ou retira, com a data e a versão do texto, por 10 anos a partir da última alteração, para mostrar o que você aceitou; excluir sua conta o apaga antes. A <a href="/pt-br/privacy#ai-in-tafs">Política de Privacidade do KIFF</a> traz os detalhes.</p>
+				<p>Uma resposta que um taf envia sozinho por uma porta, e cada post do bot dele no Slack ou no Telegram, começam com uma linha dizendo que foram escritos por um agente de IA e em nome de quem: a empresa do taf, se houver uma definida, senão o nome que você escolher mostrar, senão o nome da empresa da sua conta. Se nenhum estiver definido, como no Solo enquanto você não escolher um nome, a linha não cita ninguém. Uma resposta que você mesmo envia, mesmo redigida pelo taf, não tem essa linha.</p>
 			</section>
 			@tafsPrivacyGooglePTBR()
 			<section id="sharing">
@@ -93,6 +94,9 @@ templ TafsPrivacyPTBR() {
 					<li>O token ou a chave de uma conexão no planque, ou o login de uma conexão gerenciada na Composio: até você desconectá-la. Se outra das suas conexões puder usar a mesma conta nesse fornecedor, ele é guardado, sem ser usado, até você desconectar também essa, e depois revogado. { revokeNoteWords("pt-br") } O registro das suas aprovações: até a conta terminar.</li>
 					<li>O token push de um dispositivo: até você encerrar a sessão no app, remover o dispositivo ou a Apple ou o Google informarem que o token deixou de existir. A chave pública, o nome, a plataforma e as datas de um dispositivo: enquanto você o usa; depois de você encerrar a sessão desse dispositivo, ele é marcado como removido e guardado até a conta ser excluída, para que o KIFF possa recusar uma resposta atrasada dele e mostrar qual dispositivo assinou uma resposta anterior. A chave pública, o ID e o nome de uma chave de acesso: como os do seu dispositivo. A sessão de um computador: até 90 dias, ou até você encerrar a sessão.</li>
 					<li>A sua conta: até ser excluída. Registros dos serviços: 30 dias. Os armazenamentos do tafs e do planque guardam por 35 dias cópias criptografadas de recuperação pontual, usadas apenas para restaurar um armazenamento após uma falha.</li>
+					if DoorCasesShown {
+						<li>{ doorCasesWords("pt-br").Kept }</li>
+					}
 					if DataExportShown {
 						<li>{ dataExportWords("pt-br").Kept }</li>
 					}

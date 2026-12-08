@@ -51,7 +51,7 @@ templ TafsPrivacyPL() {
 					}
 					<li><strong>Praca Twoich tafów:</strong> uruchomienia, czaty, raporty i notatki pamięci każdego tafa oraz pliki, które dostarcza, przechowywane jako podmiot przetwarzający. Wszyscy członkowie Twojego konta widzą pliki dostarczane przez Twoje tafy.</li>
 					<li id="items"><strong>Elementy Twoich tafów:</strong> to, co taf tworzy i aktualizuje dla Ciebie, na przykład zakup, sprawa, wynik lub plik, przechowywane jako podmiot przetwarzający. Osoby, które zarządzają tafem, widzą wszystkie jego elementy. Każda inna osoba, która widzi stronę tafa, widzi element tylko wtedy, gdy za każdym razem, gdy był zapisywany, taf czytał wyłącznie dane Twojego własnego konta, a element nie cytuje nikogo innego.</li>
-					<li><strong>Drzwi:</strong> gdy otwierasz drzwi, aby ludzie mogli pisać do tafa e-mailem, przez Slack lub Telegram, usługa tafs przechowuje każdego sparowanego nadawcę według jego adresu e-mail, identyfikatora członka Slacka lub identyfikatora użytkownika Telegrama (numeru telefonu w przypadku drzwi WhatsApp), z nadaną mu przez Ciebie nazwą, dopóki nie usuniesz drzwi lub tafa. Wiadomość od kogoś, kogo nie sparowałeś, czeka na Ciebie jako pukanie, z tym, kto ją napisał i co zawiera, do 30 dni po ostatnim. Wiadomość sparowanego nadawcy trafia do czatu tafa i jest przechowywana jak reszta czatu. Slack i Telegram przekazują wiadomości na własnych warunkach. { doorMailWords("pl") }</li>
+					<li><strong>Drzwi:</strong> gdy otwierasz drzwi, aby ludzie mogli pisać do tafa e-mailem, przez Slack lub Telegram, usługa tafs przechowuje każdego sparowanego nadawcę według jego adresu e-mail, identyfikatora członka Slacka lub identyfikatora użytkownika Telegrama (numeru telefonu w przypadku drzwi WhatsApp), z nadaną mu przez Ciebie nazwą, dopóki nie usuniesz drzwi lub tafa. Wiadomość od kogoś, kogo nie sparowałeś, czeka na Ciebie jako pukanie, z tym, kto ją napisał i co zawiera, do 30 dni po ostatnim. Wiadomość sparowanego nadawcy trafia do czatu tafa i jest przechowywana jak reszta czatu. Slack i Telegram przekazują wiadomości na własnych warunkach. { doorCasesText("pl") }{ doorMailWords("pl") }</li>
 					<li><strong>Zakupy:</strong> Solo i pakiety kredytów sprzedaje Apple przez App Store albo Google przez rozliczenia Google Play. Przekazują nam, co kupiono, dla którego konta KIFF (losowy identyfikator), kiedy, oraz swoje identyfikatory transakcji lub zamówienia. Nie przekazują nam Twojego Apple ID ani konta Google, imienia i nazwiska, adresu e-mail ani karty.</li>
 				</ul>
 				<p>Aplikacja nie ma żadnych trackerów analitycznych ani reklamowych.</p>
@@ -67,6 +67,7 @@ templ TafsPrivacyPL() {
 					<li>Nic nie jest wysyłane, dopóki na to nie zezwolisz. Możesz to wycofać w Koncie.</li>
 				</ul>
 				<p>Gdy wycofasz zgodę, Coach i Twoje tafy przestają Ci odpowiadać, a taf, którego uruchomienia opierają się na Twojej zgodzie, zostaje wstrzymany. tafs przechowuje zapis każdej zgody, której udzielasz lub którą wycofujesz, wraz z datą i wersją jej treści, przez 10 lat od ostatniej zmiany, aby wykazać, na co się zgodziłeś; usunięcie konta usuwa go wcześniej. Szczegóły zawiera <a href="/pl/privacy#ai-in-tafs">Polityka prywatności KIFF</a>.</p>
+				<p>Odpowiedź, którą taf wysyła sam przez drzwi, i każdy wpis jego bota w Slacku lub Telegramie zaczynają się wierszem mówiącym, że napisał je agent AI, i w czyim imieniu: firma tafa, jeśli jest ustawiona, w przeciwnym razie nazwa, którą wybierzesz do wyświetlania, a jeśli jej nie ma, nazwa firmy z twojego konta. Jeśli żadna nie jest ustawiona, jak w Solo, dopóki nie wybierzesz nazwy, wiersz nikogo nie wymienia. Odpowiedź, którą wysyłasz sam, nawet napisana przez tafa jako wersja robocza, go nie ma.</p>
 			</section>
 			@tafsPrivacyGooglePL()
 			<section id="sharing">
@@ -93,6 +94,9 @@ templ TafsPrivacyPL() {
 					<li>Token lub klucz połączenia w planque albo logowanie połączenia zarządzanego w Composio: dopóki go nie rozłączysz. Jeśli inne Twoje połączenie może korzystać z tego samego konta u tego dostawcy, jest ono przechowywane, nieużywane, dopóki nie rozłączysz również tamtego, a potem unieważniane. { revokeNoteWords("pl") } Zapis jego zatwierdzeń: do zamknięcia konta.</li>
 					<li>Token push urządzenia: dopóki nie wylogujesz się z aplikacji, nie usuniesz urządzenia albo dopóki Apple lub Google nie zgłosi, że token przestał istnieć. Klucz publiczny, nazwa, platforma i daty urządzenia: dopóki go używasz; gdy je wylogujesz, zostaje oznaczone jako usunięte i jest przechowywane do usunięcia konta, aby KIFF mógł odrzucić spóźnioną odpowiedź z niego i pokazać, które urządzenie podpisało wcześniejszą. Klucz publiczny, identyfikator i nazwa klucza dostępu: tak jak dane jego urządzenia. Sesja na komputerze: najwyżej 90 dni albo do wylogowania.</li>
 					<li>Twoje konto: do jego usunięcia. Logi usług: 30 dni. Magazyny tafs i planque przechowują przez 35 dni szyfrowane kopie do odtwarzania do punktu w czasie, używane wyłącznie do odtworzenia magazynu po awarii.</li>
+					if DoorCasesShown {
+						<li>{ doorCasesWords("pl").Kept }</li>
+					}
 					if DataExportShown {
 						<li>{ dataExportWords("pl").Kept }</li>
 					}

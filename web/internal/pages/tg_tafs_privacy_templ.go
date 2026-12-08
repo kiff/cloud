@@ -164,7 +164,7 @@ func TafsPrivacyTG() templ.Component {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var10 string
-			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(doorMailWords("tg"))
+			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesText("tg"))
 			if templ_7745c5c3_Err != nil {
 				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 54, Col: 1179}
 			}
@@ -172,7 +172,16 @@ func TafsPrivacyTG() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</li><li><strong>Харидҳо:</strong> Solo ва бастаҳои кредитро Apple тавассути App Store ё Google тавассути ҳисобкунии Google Play мефурӯшад. Онҳо ба мо мегӯянд, ки чӣ харида шуд, барои кадом ҳисоби KIFF (id-и тасодуфӣ), кай, ва истинодҳои муомила ё фармоиши онҳо. Онҳо Apple ID ё ҳисоби Google, ном, суроғаи почтаи электронӣ ё корти шуморо ба мо намедиҳанд.</li></ul><p>Барнома ҳеҷ таҳлилгар ё пайгиркунандаи таблиғотӣ надорад.</p></section><section id=\"ai\"><h2>5. AI дар tafs</h2><p>tafs барои Coach ва taf-ҳои шумо Claude AI-и Anthropic-ро истифода мебарад. Онро барои мо Anthropic ё яке аз провайдерҳои абрии саҳифаи зеркоркардкунандагони мо кор мефармояд. Он саҳифа мегӯяд, ки кадом ва дар куҷо. Барнома пеш аз он ки чизе ба он равад, аз шумо мепурсад.</p><ul><li>Ба он чӣ фиристода мешавад: он чиро, ки шумо ба Coach ва taf-ҳои худ менависед, файлҳое, ки замима мекунед, он чиро, ки барномаҳои пайвастшудаи шумо ҳангоми кор кардани taf ба он бармегардонанд, ва он чиро, ки дар экрани шумост, ҳангоме ки Coach дар барнома ба шумо кӯмак мекунад.</li><li>Аз Chrome: саҳифаи пеш, вақте ки дар панели паҳлӯии васеъшавӣ ба Coach менависед, баъд аз он ки ба Coach иҷозат додед, ки дар он ҷо саҳифаҳоро хонад. Инчунин вақте ки шумо он ҷо ба taf дар яке аз сайтҳои худаш менависед.</li><li>Ҳаргиз фиристода намешавад: гузарвожаҳо ва калидҳое, ки барномаҳои пайвастшудаи шумо истифода мебаранд, ё изи ангушти шумо.</li><li>Ширкате, ки онро кор мефармояд, онро барои ҷавоб истифода мебарад ва дар давоми 30 рӯз нест мекунад, магар ин ки он ҳамчун вайрон кардани қоидаҳои истифодаи он ширкат қайд шуда бошад ё қонун нигоҳ доштанашро талаб кунад.</li><li>То иҷозати шумо чизе фиристода намешавад. Шумо метавонед дар Ҳисоб бозпас гиред.</li></ul><p>Вақте ки шумо бозпас мегиред, Coach ва taf-ҳои шумо посух додан ба шуморо қатъ мекунанд, ва taf, ки иҷроҳояш ба розигии шумо такя мекунанд, мутаваққиф мешавад. tafs сабти ҳар розигиро, ки шумо медиҳед ё бозмегиред, бо вақт ва версияи матни он, аз охирин тағйир 10 сол нигоҳ медорад, то нишон диҳад, ки шумо ба чӣ розӣ шудаед; нест кардани ҳисобатон онро пештар нест мекунад. Тафсилот дар <a href=\"/tg/privacy#ai-in-tafs\">Сиёсати махфияти KIFF</a> оварда шудааст.</p></section>")
+			var templ_7745c5c3_Var11 string
+			templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(doorMailWords("tg"))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 54, Col: 1202}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</li><li><strong>Харидҳо:</strong> Solo ва бастаҳои кредитро Apple тавассути App Store ё Google тавассути ҳисобкунии Google Play мефурӯшад. Онҳо ба мо мегӯянд, ки чӣ харида шуд, барои кадом ҳисоби KIFF (id-и тасодуфӣ), кай, ва истинодҳои муомила ё фармоиши онҳо. Онҳо Apple ID ё ҳисоби Google, ном, суроғаи почтаи электронӣ ё корти шуморо ба мо намедиҳанд.</li></ul><p>Барнома ҳеҷ таҳлилгар ё пайгиркунандаи таблиғотӣ надорад.</p></section><section id=\"ai\"><h2>5. AI дар tafs</h2><p>tafs барои Coach ва taf-ҳои шумо Claude AI-и Anthropic-ро истифода мебарад. Онро барои мо Anthropic ё яке аз провайдерҳои абрии саҳифаи зеркоркардкунандагони мо кор мефармояд. Он саҳифа мегӯяд, ки кадом ва дар куҷо. Барнома пеш аз он ки чизе ба он равад, аз шумо мепурсад.</p><ul><li>Ба он чӣ фиристода мешавад: он чиро, ки шумо ба Coach ва taf-ҳои худ менависед, файлҳое, ки замима мекунед, он чиро, ки барномаҳои пайвастшудаи шумо ҳангоми кор кардани taf ба он бармегардонанд, ва он чиро, ки дар экрани шумост, ҳангоме ки Coach дар барнома ба шумо кӯмак мекунад.</li><li>Аз Chrome: саҳифаи пеш, вақте ки дар панели паҳлӯии васеъшавӣ ба Coach менависед, баъд аз он ки ба Coach иҷозат додед, ки дар он ҷо саҳифаҳоро хонад. Инчунин вақте ки шумо он ҷо ба taf дар яке аз сайтҳои худаш менависед.</li><li>Ҳаргиз фиристода намешавад: гузарвожаҳо ва калидҳое, ки барномаҳои пайвастшудаи шумо истифода мебаранд, ё изи ангушти шумо.</li><li>Ширкате, ки онро кор мефармояд, онро барои ҷавоб истифода мебарад ва дар давоми 30 рӯз нест мекунад, магар ин ки он ҳамчун вайрон кардани қоидаҳои истифодаи он ширкат қайд шуда бошад ё қонун нигоҳ доштанашро талаб кунад.</li><li>То иҷозати шумо чизе фиристода намешавад. Шумо метавонед дар Ҳисоб бозпас гиред.</li></ul><p>Вақте ки шумо бозпас мегиред, Coach ва taf-ҳои шумо посух додан ба шуморо қатъ мекунанд, ва taf, ки иҷроҳояш ба розигии шумо такя мекунанд, мутаваққиф мешавад. tafs сабти ҳар розигиро, ки шумо медиҳед ё бозмегиред, бо вақт ва версияи матни он, аз охирин тағйир 10 сол нигоҳ медорад, то нишон диҳад, ки шумо ба чӣ розӣ шудаед; нест кардани ҳисобатон онро пештар нест мекунад. Тафсилот дар <a href=\"/tg/privacy#ai-in-tafs\">Сиёсати махфияти KIFF</a> оварда шудааст.</p><p>Ҷавобе, ки taf худ тавассути дар мефиристад, ва ҳар нашри боти Slack ё Telegram-и он бо сатре оғоз меёбанд, ки мегӯяд онҳоро агенти AI навиштааст ва аз номи кӣ: ширкати taf, агар муқаррар шуда бошад, вагарна номе, ки шумо барои намоиш интихоб мекунед, ва агар он ҳам набошад, номи ширкати ҳисоби шумо. Агар ҳеҷ кадоме аз инҳо муқаррар нашуда бошад, мисли Solo то он даме ки ном интихоб накардаед, сатр касеро ном намебарад. Ҷавобе, ки шумо худатон мефиристед, ҳатто агар taf онро тартиб дода бошад, чунин сатр надорад.</p></section>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -189,12 +198,12 @@ func TafsPrivacyTG() templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var11 string
-				templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("tg").Sharing)
+				var templ_7745c5c3_Var12 string
+				templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("tg").Sharing)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 77, Col: 34}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 78, Col: 34}
 				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -207,12 +216,12 @@ func TafsPrivacyTG() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var12 string
-			templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("tg"))
+			var templ_7745c5c3_Var13 string
+			templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("tg"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 93, Col: 562}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 94, Col: 562}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -220,17 +229,17 @@ func TafsPrivacyTG() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			if DataExportShown {
+			if DoorCasesShown {
 				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "<li>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var13 string
-				templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("tg").Kept)
+				var templ_7745c5c3_Var14 string
+				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesWords("tg").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 97, Col: 38}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 98, Col: 37}
 				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -239,20 +248,39 @@ func TafsPrivacyTG() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "</ul><p>Ҳама чизи дигар дар <a href=\"/tg/privacy#retention\">қисми Нигоҳдории KIFF</a> оварда шудааст.</p></section><section id=\"lawful-bases\"><h2>9. Асосҳои қонунӣ</h2><p>Иҷрои шартнома, барои пешбурди ҳисоб ва taf-ҳои шумо. Манфиатҳои қонунӣ, барои амният, пешгирии қаллобӣ ва ошкор кардани сӯиистифода. Розигӣ, барои AI дар tafs (<a href=\"#ai\">қисми 5</a>). Ӯҳдадории қонунӣ, барои сабтҳои андоз. Тафсилот дар <a href=\"/tg/privacy#lawful-bases\">Сиёсати махфияти KIFF</a> оварда шудааст.</p></section><section id=\"rights\"><h2>10. Ҳуқуқҳои шумо</h2><p>Тибқи GDPR шумо метавонед дастрасӣ ба маълумоти худ, ислоҳ, нест кардан, маҳдуд кардан ё нусхаи интиқолшаванда талаб кунед, ба коркарди ба манфиатҳои қонунӣ асосёфта эътироз кунед ва розигиро бозпас гиред. Ба <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a> нома фиристед; мо бе таъхири беасос ва дертаринаш дар давоми як моҳ ҷавоб медиҳем; барои дархости мураккаб метавонад боз ду моҳ лозим шавад ва мо инро дар моҳи аввал ба шумо хабар медиҳем. ")
+			if DataExportShown {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var15 string
+				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("tg").Kept)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 101, Col: 38}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "</ul><p>Ҳама чизи дигар дар <a href=\"/tg/privacy#retention\">қисми Нигоҳдории KIFF</a> оварда шудааст.</p></section><section id=\"lawful-bases\"><h2>9. Асосҳои қонунӣ</h2><p>Иҷрои шартнома, барои пешбурди ҳисоб ва taf-ҳои шумо. Манфиатҳои қонунӣ, барои амният, пешгирии қаллобӣ ва ошкор кардани сӯиистифода. Розигӣ, барои AI дар tafs (<a href=\"#ai\">қисми 5</a>). Ӯҳдадории қонунӣ, барои сабтҳои андоз. Тафсилот дар <a href=\"/tg/privacy#lawful-bases\">Сиёсати махфияти KIFF</a> оварда шудааст.</p></section><section id=\"rights\"><h2>10. Ҳуқуқҳои шумо</h2><p>Тибқи GDPR шумо метавонед дастрасӣ ба маълумоти худ, ислоҳ, нест кардан, маҳдуд кардан ё нусхаи интиқолшаванда талаб кунед, ба коркарди ба манфиатҳои қонунӣ асосёфта эътироз кунед ва розигиро бозпас гиред. Ба <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a> нома фиристед; мо бе таъхири беасос ва дертаринаш дар давоми як моҳ ҷавоб медиҳем; барои дархости мураккаб метавонад боз ду моҳ лозим шавад ва мо инро дар моҳи аввал ба шумо хабар медиҳем. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var14 string
-			templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("tg"))
+			var templ_7745c5c3_Var16 string
+			templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("tg"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 108, Col: 806}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 112, Col: 806}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</p><p>Барои нест кардани ҳисоби tafs-и худ, барномаро кушоед, ба Ҳисоб гузаред ва <em>Ҳисобро нест кунед</em>-ро пахш кунед, баъд тасдиқ кунед. Онро бозгардонидан мумкин нест. <a href=\"/tg/privacy#delete-account\">Сиёсати махфияти KIFF</a> мегӯяд, ки чӣ ва кай нест карда мешавад ва чӣ гуна тавассути почтаи электронӣ дархост кардан мумкин аст.</p><p>Шумо метавонед ба <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Нозироти ҳифзи маълумоти Эстония (Andmekaitse Inspektsioon)</a> ё ба мақоми назоратӣ дар ҷои зисти худ шикоят кунед.</p><p><strong>Кишвари шумо.</strong> Қонунҳои баъзе кишварҳо аз он чӣ ин сиёсат мегӯяд, бештар талаб мекунанд. Он чиро, ки онҳо илова мекунанд, ба забони англисӣ ва ба забони кишвар, дар <a href=\"/privacy/countries\">Кишвари шумо</a> (бо забони англисӣ) ёфтан мумкин аст.</p></section><section id=\"more\"><h2>11. Амният, кӯдакон ва тағйирот</h2><p>Чораҳои амнияти мо дар <a href=\"/security\">/security</a> (бо забони англисӣ) оварда шудаанд. tafs ба кӯдакон нигаронида нашудааст ва мо маълумоти шахсиро аз кӯдаконе, ки аз 16 сол хурданд, огоҳона ҷамъ намекунем. Мо ин сиёсатро ҳамон тавр тағйир медиҳем, ки <a href=\"/tg/privacy#changes\">Сиёсати махфияти KIFF</a> барои худаш мегӯяд.</p></section><section id=\"contact\"><h2>12. Тамос</h2><p>Саволҳо ва дархостҳо оид ба махфият: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Огоҳиҳои расмии ҳуқуқӣ: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Шартҳои худи барнома дар <a href=\"/tg/tafs/terms\">/tafs/terms</a> мебошанд.</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "</p><p>Барои нест кардани ҳисоби tafs-и худ, барномаро кушоед, ба Ҳисоб гузаред ва <em>Ҳисобро нест кунед</em>-ро пахш кунед, баъд тасдиқ кунед. Онро бозгардонидан мумкин нест. <a href=\"/tg/privacy#delete-account\">Сиёсати махфияти KIFF</a> мегӯяд, ки чӣ ва кай нест карда мешавад ва чӣ гуна тавассути почтаи электронӣ дархост кардан мумкин аст.</p><p>Шумо метавонед ба <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">Нозироти ҳифзи маълумоти Эстония (Andmekaitse Inspektsioon)</a> ё ба мақоми назоратӣ дар ҷои зисти худ шикоят кунед.</p><p><strong>Кишвари шумо.</strong> Қонунҳои баъзе кишварҳо аз он чӣ ин сиёсат мегӯяд, бештар талаб мекунанд. Он чиро, ки онҳо илова мекунанд, ба забони англисӣ ва ба забони кишвар, дар <a href=\"/privacy/countries\">Кишвари шумо</a> (бо забони англисӣ) ёфтан мумкин аст.</p></section><section id=\"more\"><h2>11. Амният, кӯдакон ва тағйирот</h2><p>Чораҳои амнияти мо дар <a href=\"/security\">/security</a> (бо забони англисӣ) оварда шудаанд. tafs ба кӯдакон нигаронида нашудааст ва мо маълумоти шахсиро аз кӯдаконе, ки аз 16 сол хурданд, огоҳона ҷамъ намекунем. Мо ин сиёсатро ҳамон тавр тағйир медиҳем, ки <a href=\"/tg/privacy#changes\">Сиёсати махфияти KIFF</a> барои худаш мегӯяд.</p></section><section id=\"contact\"><h2>12. Тамос</h2><p>Саволҳо ва дархостҳо оид ба махфият: <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. Огоҳиҳои расмии ҳуқуқӣ: <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. Шартҳои худи барнома дар <a href=\"/tg/tafs/terms\">/tafs/terms</a> мебошанд.</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -285,90 +313,71 @@ func tafsPrivacyGoogleTG() templ.Component {
 			}()
 		}
 		ctx = templ.InitializeContext(ctx)
-		templ_7745c5c3_Var15 := templ.GetChildren(ctx)
-		if templ_7745c5c3_Var15 == nil {
-			templ_7745c5c3_Var15 = templ.NopComponent
+		templ_7745c5c3_Var17 := templ.GetChildren(ctx)
+		if templ_7745c5c3_Var17 == nil {
+			templ_7745c5c3_Var17 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "<section id=\"google\"><h2>6. Маълумоти корбарии Google</h2>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "<section id=\"google\"><h2>6. Маълумоти корбарии Google</h2>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("tg")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<p>Вақте ки шумо хоҳиш мекунед, tafs taf-ро ба ҳисоби Google-и шумо, масалан ба Google Sheets ё Google Calendar, ки кори он истифода мебарад, дар Пайвастани барномаҳои барнома пайваст мекунад. Ин қисм мегӯяд, ки tafs бо маълумоте, ки аз Google мегирад, чӣ кор мекунад.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "<p>Вақте ки шумо хоҳиш мекунед, tafs taf-ро ба ҳисоби Google-и шумо, масалан ба Google Sheets ё Google Calendar, ки кори он истифода мебарад, дар Пайвастани барномаҳои барнома пайваст мекунад. Ин қисм мегӯяд, ки tafs бо маълумоте, ки аз Google мегирад, чӣ кор мекунад.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "<p>Вақте ки шумо хоҳиш мекунед, tafs taf-ро ба ҳисоби Google-и шумо, масалан ба Gmail-и шумо, ё ба Google Calendar ё Google Sheets, ки кори он истифода мебарад, дар Пайвастани барномаҳои барнома пайваст мекунад. Ин қисм мегӯяд, ки tafs бо маълумоте, ки аз Google мегирад, чӣ кор мекунад.</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "<p>Вақте ки шумо хоҳиш мекунед, tafs taf-ро ба ҳисоби Google-и шумо, масалан ба Gmail-и шумо, ё ба Google Calendar ё Google Sheets, ки кори он истифода мебарад, дар Пайвастани барномаҳои барнома пайваст мекунад. Ин қисм мегӯяд, ки tafs бо маълумоте, ки аз Google мегирад, чӣ кор мекунад.</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "<ul>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "<ul>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("tg")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "<li><strong>Он чиро мехонад ва менависад:</strong> он чиро, ки кори taf талаб мекунад: ҷадвалҳое, ки онро навсозишуда нигоҳ медорад, ё рӯйдодҳо дар тақвимҳое, ки онҳоро сарпарастӣ мекунад. Он онҳоро танҳо дар ҷое тағйир медиҳад, ки Card-и taf иҷозат медиҳад, ва ҳар чизе, ки аз ҳудуди Card гузарад, мувофиқи Card интизори тасдиқи шумо мемонад ё рад карда мешавад.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "<li><strong>Он чиро мехонад ва менависад:</strong> он чиро, ки кори taf талаб мекунад: ҷадвалҳое, ки онро навсозишуда нигоҳ медорад, ё рӯйдодҳо дар тақвимҳое, ки онҳоро сарпарастӣ мекунад. Он онҳоро танҳо дар ҷое тағйир медиҳад, ки Card-и taf иҷозат медиҳад, ва ҳар чизе, ки аз ҳудуди Card гузарад, мувофиқи Card интизори тасдиқи шумо мемонад ё рад карда мешавад.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "<li><strong>Он чиро мехонад ва менависад:</strong> он чиро, ки кори taf талаб мекунад. Дар Gmail-и шумо он паёмҳо ва риштаҳои шуморо мехонад, то онҳоеро, ки посух лозим доранд, ёбад, ва пешнавис менависад; он почта танҳо дар ҷое мефиристад, ки Card-и taf иҷозат медиҳад. Дар Google Calendar ва Google Sheets он рӯйдодҳоро дар тақвимҳое, ки онҳоро сарпарастӣ мекунад, ё ҷадвалҳоеро, ки навсозишуда нигоҳ медорад, мехонад ва онҳоро танҳо дар ҷое тағйир медиҳад, ки Card-и taf иҷозат медиҳад. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "<li><strong>Он чиро мехонад ва менависад:</strong> он чиро, ки кори taf талаб мекунад. Дар Gmail-и шумо он паёмҳо ва риштаҳои шуморо мехонад, то онҳоеро, ки посух лозим доранд, ёбад, ва пешнавис менависад; он почта танҳо дар ҷое мефиристад, ки Card-и taf иҷозат медиҳад. Дар Google Calendar ва Google Sheets он рӯйдодҳоро дар тақвимҳое, ки онҳоро сарпарастӣ мекунад, ё ҷадвалҳоеро, ки навсозишуда нигоҳ медорад, мехонад ва онҳоро танҳо дар ҷое тағйир медиҳад, ки Card-и taf иҷозат медиҳад. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if googleListed("Google Tasks") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "Дар Google Tasks он рӯйхатҳои вазифаҳоеро, ки сарпарастӣ мекунад, мехонад ва вазифаҳоро танҳо дар ҷое илова мекунад, анҷом медиҳад, интиқол медиҳад ё нест мекунад, ки Card-и taf иҷозат медиҳад. ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "Дар Google Tasks он рӯйхатҳои вазифаҳоеро, ки сарпарастӣ мекунад, мехонад ва вазифаҳоро танҳо дар ҷое илова мекунад, анҷом медиҳад, интиқол медиҳад ё нест мекунад, ки Card-и taf иҷозат медиҳад. ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "Ҳар чизе, ки аз ҳудуди Card гузарад, мувофиқи Card интизори тасдиқи шумо мемонад ё рад карда мешавад.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "Ҳар чизе, ки аз ҳудуди Card гузарад, мувофиқи Card интизори тасдиқи шумо мемонад ё рад карда мешавад.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "<li><strong>Барои чӣ:</strong> танҳо барои иҷрои кореро, ки шумо барои он taf танзим кардаед, ва барои он ки ба шумо нишон диҳад, ки он ба кадом ҳисоби Google пайваст аст: суроғаи почтаи электронии он, ки то қатъ кардани пайванди шумо бо пайвастшавӣ нигоҳ дошта мешавад.</li>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "<li><strong>Барои чӣ:</strong> танҳо барои иҷрои кореро, ки шумо барои он taf танзим кардаед, ва барои он ки ба шумо нишон диҳад, ки он ба кадом ҳисоби Google пайваст аст: суроғаи почтаи электронии он, ки то қатъ кардани пайванди шумо бо пайвастшавӣ нигоҳ дошта мешавад.</li>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) > 0 || len(googleInHouse("tg")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "<li><strong>Ҳар як барномаи Google чӣ гуна пайваст мешавад:</strong><ul>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "<li><strong>Ҳар як барномаи Google чӣ гуна пайваст мешавад:</strong><ul>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if len(googleManaged()) > 0 {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "<li>Тавассути шарики воридшавии мо, ки дар <a href=\"/subprocessors\">/subprocessors</a> (бо забони англисӣ) номбар шудааст: ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<li>Тавассути шарики воридшавии мо, ки дар <a href=\"/subprocessors\">/subprocessors</a> (бо забони англисӣ) номбар шудааст: ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var16 string
-				templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
+				var templ_7745c5c3_Var18 string
+				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 152, Col: 216}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 156, Col: 216}
 				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, ".</li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			if len(googleInHouse("tg")) > 0 {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<li>Тавассути воридшавии Google-и худи tafs, бидуни ширкати дигар дар байн: ")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var17 string
-				templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 155, Col: 163}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -377,255 +386,274 @@ func tafsPrivacyGoogleTG() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			for _, a := range googlePending("tg") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "<li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var18 string
-				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 159, Col: 16}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
+			if len(googleInHouse("tg")) > 0 {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "<li>Тавассути воридшавии Google-и худи tafs, бидуни ширкати дигар дар байн: ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var19 string
-				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("tg"))
+				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 159, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 159, Col: 163}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var20 string
-				templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("tg").Line)
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, ".</li>")
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 159, Col: 75}
+					return templ_7745c5c3_Err
+				}
+			}
+			for _, a := range googlePending("tg") {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var20 string
+				templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 163, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, " ")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
 				var templ_7745c5c3_Var21 string
-				templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("tg").AsksFor)
+				templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("tg"))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 160, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 163, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "<ul>")
+				var templ_7745c5c3_Var22 string
+				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("tg").Line)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 163, Col: 75}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, " ")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var23 string
+				templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("tg").AsksFor)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 164, Col: 42}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "<ul>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				for _, s := range a.Scopes {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, "<li><code>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "<li><code>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					var templ_7745c5c3_Var22 string
-					templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
+					var templ_7745c5c3_Var24 string
+					templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 163, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 167, Col: 26}
 					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "</code>: ")
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					var templ_7745c5c3_Var23 string
-					templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 163, Col: 45}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "</li>")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "</ul></li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "</ul>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if googleBoth() {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "Барномае, ки дар ҳар дуи онҳо номбар шудааст, вобаста ба ҳисоби шумо ба як роҳ ё роҳи дигар пайваст мешавад. Саҳифаи воридшавии худи Google нишон медиҳад, ки шумо чиро иҷозат медиҳед.")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, "</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		}
-		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "<li><strong>Он чи шумо иҷозат медиҳед:</strong> шумо дар саҳифаи худи Google ворид мешавед ва интихоб мекунед, ки чиро иҷозат диҳед.<ul><li><strong>Тавассути шарики воридшавии мо:</strong> tafs танҳо дастрасии лозимаи абзорҳои taf-ро талаб мекунад. Агар он дастрасии танг имконнопазир бошад, он дастрасии маъмулии барномаро талаб мекунад ва пеш аз воридшавии шумо инро мегӯяд. Агар дастрасии маъмулӣ маълумоти шахсиеро дар бар гирад, ки taf истифода намебарад, tafs пайваст намекунад.</li><li><strong>Тавассути воридшавии Google-и худи tafs:</strong> воридшавӣ ҳамаи дастрасиҳои дар зер барои он барнома номбаршударо якбора талаб мекунад, ҳатто агар taf танҳо мехонад.</li></ul></li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		} else if len(googleInHouse("tg")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, "<li><strong>Он чи шумо иҷозат медиҳед:</strong> шумо дар саҳифаи худи Google ворид мешавед ва интихоб мекунед, ки чиро иҷозат диҳед. Воридшавӣ ҳамаи дастрасиҳои дар зер барои он барнома номбаршударо якбора талаб мекунад, ҳатто агар taf танҳо мехонад.</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "<li><strong>Он чи шумо иҷозат медиҳед:</strong> шумо дар саҳифаи худи Google ворид мешавед ва интихоб мекунед, ки чиро иҷозат диҳед. tafs танҳо дастрасии лозимаи абзорҳои taf-ро талаб мекунад. Агар он дастрасии танг имконнопазир бошад, он дастрасии маъмулии барномаро талаб мекунад ва пеш аз воридшавии шумо инро мегӯяд. Агар дастрасии маъмулӣ маълумоти шахсиеро дар бар гирад, ки taf истифода намебарад, tafs пайваст намекунад.</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "<li><strong>taf онро чӣ гуна истифода мебарад:</strong> taf танҳо абзорҳои дар Card-и худ тасдиқшударо истифода мебарад. Ҳар занг пеш аз фиристодани чизе бо иҷозатномаи он абзори дақиқ ва он аргументҳо санҷида мешавад, ва занге, ки берун аз дастрасии додаи шумо аст, рад карда мешавад. Кадом амалҳо ҳар дафъа тасдиқи шуморо мепурсанд, дар Card муқаррар шудааст.</li>")
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		if len(googleInHouse("tg")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "<li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if googleBoth() {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "<strong>Дастрасие, ки воридшавии Google-и худи tafs талаб мекунад:</strong>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			} else {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "<strong>Дастрасие, ки tafs талаб мекунад:</strong>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "<ul>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			for _, a := range googleInHouse("tg") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "<li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var24 string
-				templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 198, Col: 16}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "<ul>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				for _, s := range a.Scopes {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, "<li><code>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "</code>: ")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var25 string
-					templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
+					templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 201, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 167, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "</code>: ")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					var templ_7745c5c3_Var26 string
-					templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 201, Col: 45}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 59, "</li>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "</li>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "</ul></li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "</ul></li>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "</ul>Воридшавӣ ҳар қадар иҷозат диҳад ҳам, taf танҳо абзорҳои дар Card-и худро истифода мебарад.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, "</ul>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if googleBoth() {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "Барномае, ки дар ҳар дуи онҳо номбар шудааст, вобаста ба ҳисоби шумо ба як роҳ ё роҳи дигар пайваст мешавад. Саҳифаи воридшавии худи Google нишон медиҳад, ки шумо чиро иҷозат медиҳед.")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, "</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
 		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 62, "<li><strong>Воридшавии шуморо кӣ нигоҳ медорад:</strong><ul><li><strong>Тавассути шарики воридшавии мо:</strong> воридшавии Google-и шуморо шарики воридшавии мо, ки дар <a href=\"/subprocessors\">/subprocessors</a> (бо забони англисӣ) номбар шудааст, нигоҳ медорад ва он ҳаргиз ба taf ё planque дода намешавад. На taf ва на tafs гузарвожа ё token-ҳои Google-и шуморо намебинанд. taf-и дигари шумо, ки ҳамон дастрасиро лозим дорад, воридшавиро аз нав истифода мебарад ва ҳар як taf танҳо абзорҳоеро истифода мебарад, ки шумо барои он тасдиқ кардаед.</li><li><strong>Тавассути воридшавии Google-и худи tafs:</strong> planque, хизмати пайвасткунии худи tafs, token-и Google-и шуморо барои ширкати шумо бо AWS KMS дар Иттиҳоди Аврупо (Ирландия) рамзгузоришуда нигоҳ медорад ва онро танҳо барои анҷом додани занге истифода мебарад, ки Card-и taf иҷозат медиҳад. Он ҳаргиз ба taf дода намешавад, ва на taf ва на модели AI гузарвожа ё token-ҳои Google-и шуморо намебинанд. taf-и дигари шумо, ки ҳамон дастрасиро лозим дорад, воридшавиро аз нав истифода мебарад ва ҳар як taf танҳо абзорҳоеро истифода мебарад, ки шумо барои он тасдиқ кардаед.</li></ul></li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "<li><strong>Он чи шумо иҷозат медиҳед:</strong> шумо дар саҳифаи худи Google ворид мешавед ва интихоб мекунед, ки чиро иҷозат диҳед.<ul><li><strong>Тавассути шарики воридшавии мо:</strong> tafs танҳо дастрасии лозимаи абзорҳои taf-ро талаб мекунад. Агар он дастрасии танг имконнопазир бошад, он дастрасии маъмулии барномаро талаб мекунад ва пеш аз воридшавии шумо инро мегӯяд. Агар дастрасии маъмулӣ маълумоти шахсиеро дар бар гирад, ки taf истифода намебарад, tafs пайваст намекунад.</li><li><strong>Тавассути воридшавии Google-и худи tafs:</strong> воридшавӣ ҳамаи дастрасиҳои дар зер барои он барнома номбаршударо якбора талаб мекунад, ҳатто агар taf танҳо мехонад.</li></ul></li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else if len(googleInHouse("tg")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "<li><strong>Воридшавии шуморо кӣ нигоҳ медорад:</strong> planque, хизмати пайвасткунии худи tafs, token-и Google-и шуморо барои ширкати шумо бо AWS KMS дар Иттиҳоди Аврупо (Ирландия) рамзгузоришуда нигоҳ медорад ва онро танҳо барои анҷом додани занге истифода мебарад, ки Card-и taf иҷозат медиҳад. Он ҳаргиз ба taf дода намешавад, ва на taf ва на модели AI гузарвожа ё token-ҳои Google-и шуморо намебинанд. taf-и дигари шумо, ки ҳамон дастрасиро лозим дорад, воридшавиро аз нав истифода мебарад ва ҳар як taf танҳо абзорҳоеро истифода мебарад, ки шумо барои он тасдиқ кардаед.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "<li><strong>Он чи шумо иҷозат медиҳед:</strong> шумо дар саҳифаи худи Google ворид мешавед ва интихоб мекунед, ки чиро иҷозат диҳед. Воридшавӣ ҳамаи дастрасиҳои дар зер барои он барнома номбаршударо якбора талаб мекунад, ҳатто агар taf танҳо мехонад.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 64, "<li><strong>Воридшавии шуморо кӣ нигоҳ медорад:</strong> воридшавии Google-и шуморо шарики воридшавии мо, ки дар <a href=\"/subprocessors\">/subprocessors</a> (бо забони англисӣ) номбар шудааст, нигоҳ медорад ва он ҳаргиз ба taf ё planque дода намешавад. На taf ва на tafs гузарвожа ё token-ҳои Google-и шуморо намебинанд. taf-и дигари шумо, ки ҳамон дастрасиро лозим дорад, воридшавиро аз нав истифода мебарад ва ҳар як taf танҳо абзорҳоеро истифода мебарад, ки шумо барои он тасдиқ кардаед.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "<li><strong>Он чи шумо иҷозат медиҳед:</strong> шумо дар саҳифаи худи Google ворид мешавед ва интихоб мекунед, ки чиро иҷозат диҳед. tafs танҳо дастрасии лозимаи абзорҳои taf-ро талаб мекунад. Агар он дастрасии танг имконнопазир бошад, он дастрасии маъмулии барномаро талаб мекунад ва пеш аз воридшавии шумо инро мегӯяд. Агар дастрасии маъмулӣ маълумоти шахсиеро дар бар гирад, ки taf истифода намебарад, tafs пайваст намекунад.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "<li><strong>taf онро чӣ гуна истифода мебарад:</strong> taf танҳо абзорҳои дар Card-и худ тасдиқшударо истифода мебарад. Ҳар занг пеш аз фиристодани чизе бо иҷозатномаи он абзори дақиқ ва он аргументҳо санҷида мешавад, ва занге, ки берун аз дастрасии додаи шумо аст, рад карда мешавад. Кадом амалҳо ҳар дафъа тасдиқи шуморо мепурсанд, дар Card муқаррар шудааст.</li>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		if len(googleInHouse("tg")) > 0 {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "<li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if googleBoth() {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "<strong>Дастрасие, ки воридшавии Google-и худи tafs талаб мекунад:</strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			} else {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "<strong>Дастрасие, ки tafs талаб мекунад:</strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "<ul>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			for _, a := range googleInHouse("tg") {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var26 string
+				templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 202, Col: 16}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "<ul>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				for _, s := range a.Scopes {
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 59, "<li><code>")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					var templ_7745c5c3_Var27 string
+					templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
+					if templ_7745c5c3_Err != nil {
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 205, Col: 26}
+					}
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "</code>: ")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					var templ_7745c5c3_Var28 string
+					templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
+					if templ_7745c5c3_Err != nil {
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tg_tafs_privacy.templ`, Line: 205, Col: 45}
+					}
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var28))
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "</li>")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 62, "</ul></li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "</ul>Воридшавӣ ҳар қадар иҷозат диҳад ҳам, taf танҳо абзорҳои дар Card-и худро истифода мебарад.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
 		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "<li><strong>Дигарон онро кӣ мегиранд:</strong> он чи taf аз Google мехонад, ба модели AI, ки taf-ро иҷро мекунад, меравад, танҳо пас аз иҷозати шумо (нигаред ба <a href=\"#ai\">AI дар tafs</a>), ки онро то 30 рӯз тибқи шартҳои таъминкунандаи худ нигоҳ медорад.<ul><li><strong>Тавассути шарики воридшавии мо:</strong> он инчунин аз шарики воридшавии мо мегузарад, ки ҳар занг-ро анҷом медиҳад.</li><li><strong>Тавассути воридшавии Google-и худи tafs:</strong> planque худаш Google-ро занг мезанад, бинобар ин ягон ширкати дигар занг намезанад ва воридшавии шуморо нигоҳ намедорад.</li></ul>Ҳарду дар <a href=\"/subprocessors\">/subprocessors</a> (бо забони англисӣ) номбар шудаанд.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 64, "<li><strong>Воридшавии шуморо кӣ нигоҳ медорад:</strong><ul><li><strong>Тавассути шарики воридшавии мо:</strong> воридшавии Google-и шуморо шарики воридшавии мо, ки дар <a href=\"/subprocessors\">/subprocessors</a> (бо забони англисӣ) номбар шудааст, нигоҳ медорад ва он ҳаргиз ба taf ё planque дода намешавад. На taf ва на tafs гузарвожа ё token-ҳои Google-и шуморо намебинанд. taf-и дигари шумо, ки ҳамон дастрасиро лозим дорад, воридшавиро аз нав истифода мебарад ва ҳар як taf танҳо абзорҳоеро истифода мебарад, ки шумо барои он тасдиқ кардаед.</li><li><strong>Тавассути воридшавии Google-и худи tafs:</strong> planque, хизмати пайвасткунии худи tafs, token-и Google-и шуморо барои ширкати шумо бо AWS KMS дар Иттиҳоди Аврупо (Ирландия) рамзгузоришуда нигоҳ медорад ва онро танҳо барои анҷом додани занге истифода мебарад, ки Card-и taf иҷозат медиҳад. Он ҳаргиз ба taf дода намешавад, ва на taf ва на модели AI гузарвожа ё token-ҳои Google-и шуморо намебинанд. taf-и дигари шумо, ки ҳамон дастрасиро лозим дорад, воридшавиро аз нав истифода мебарад ва ҳар як taf танҳо абзорҳоеро истифода мебарад, ки шумо барои он тасдиқ кардаед.</li></ul></li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else if len(googleInHouse("tg")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 66, "<li><strong>Дигарон онро кӣ мегиранд:</strong> он чи taf аз Google мехонад, ба модели AI, ки taf-ро иҷро мекунад, меравад, танҳо пас аз иҷозати шумо (нигаред ба <a href=\"#ai\">AI дар tafs</a>), ки онро то 30 рӯз тибқи шартҳои таъминкунандаи худ нигоҳ медорад. planque худаш Google-ро занг мезанад, бинобар ин ягон ширкати дигар занг намезанад ва воридшавии шуморо нигоҳ намедорад. Таъминкунандаи модели AI дар <a href=\"/subprocessors\">/subprocessors</a> (бо забони англисӣ) номбар шудааст.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "<li><strong>Воридшавии шуморо кӣ нигоҳ медорад:</strong> planque, хизмати пайвасткунии худи tafs, token-и Google-и шуморо барои ширкати шумо бо AWS KMS дар Иттиҳоди Аврупо (Ирландия) рамзгузоришуда нигоҳ медорад ва онро танҳо барои анҷом додани занге истифода мебарад, ки Card-и taf иҷозат медиҳад. Он ҳаргиз ба taf дода намешавад, ва на taf ва на модели AI гузарвожа ё token-ҳои Google-и шуморо намебинанд. taf-и дигари шумо, ки ҳамон дастрасиро лозим дорад, воридшавиро аз нав истифода мебарад ва ҳар як taf танҳо абзорҳоеро истифода мебарад, ки шумо барои он тасдиқ кардаед.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 67, "<li><strong>Дигарон онро кӣ мегиранд:</strong> он чи taf аз Google мехонад, ба модели AI, ки taf-ро иҷро мекунад, меравад, танҳо пас аз иҷозати шумо (нигаред ба <a href=\"#ai\">AI дар tafs</a>), ки онро то 30 рӯз тибқи шартҳои таъминкунандаи худ нигоҳ медорад. Он инчунин аз шарики воридшавии мо мегузарад, ки ҳар занг-ро анҷом медиҳад. Ҳарду дар <a href=\"/subprocessors\">/subprocessors</a> (бо забони англисӣ) номбар шудаанд.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 66, "<li><strong>Воридшавии шуморо кӣ нигоҳ медорад:</strong> воридшавии Google-и шуморо шарики воридшавии мо, ки дар <a href=\"/subprocessors\">/subprocessors</a> (бо забони англисӣ) номбар шудааст, нигоҳ медорад ва он ҳаргиз ба taf ё planque дода намешавад. На taf ва на tafs гузарвожа ё token-ҳои Google-и шуморо намебинанд. taf-и дигари шумо, ки ҳамон дастрасиро лозим дорад, воридшавиро аз нав истифода мебарад ва ҳар як taf танҳо абзорҳоеро истифода мебарад, ки шумо барои он тасдиқ кардаед.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 68, "<li><strong>Омӯзиши AI:</strong> маълумоти корбарии Google барои омӯзонидани моделҳои AI истифода намешавад.</li><li><strong>Тасвирҳо:</strong> tafs тасвир ё видеоро намесозад ва таҳрир намекунад: AI-и он матн менависад. Он ҳаргиз Google API ё маълумоти корбарии Google-ро барои сохтан, таҳрир кардан ё мубодила кардани тасвирҳои хусусии касе (тасвирҳои хусусии бидуни розигӣ, NCII) ё ягон тасвири дигари шахс истифода намебарад.</li>")
+		if googleBoth() {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 67, "<li><strong>Дигарон онро кӣ мегиранд:</strong> он чи taf аз Google мехонад, ба модели AI, ки taf-ро иҷро мекунад, меравад, танҳо пас аз иҷозати шумо (нигаред ба <a href=\"#ai\">AI дар tafs</a>), ки онро то 30 рӯз тибқи шартҳои таъминкунандаи худ нигоҳ медорад.<ul><li><strong>Тавассути шарики воридшавии мо:</strong> он инчунин аз шарики воридшавии мо мегузарад, ки ҳар занг-ро анҷом медиҳад.</li><li><strong>Тавассути воридшавии Google-и худи tafs:</strong> planque худаш Google-ро занг мезанад, бинобар ин ягон ширкати дигар занг намезанад ва воридшавии шуморо нигоҳ намедорад.</li></ul>Ҳарду дар <a href=\"/subprocessors\">/subprocessors</a> (бо забони англисӣ) номбар шудаанд.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		} else if len(googleInHouse("tg")) > 0 {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 68, "<li><strong>Дигарон онро кӣ мегиранд:</strong> он чи taf аз Google мехонад, ба модели AI, ки taf-ро иҷро мекунад, меравад, танҳо пас аз иҷозати шумо (нигаред ба <a href=\"#ai\">AI дар tafs</a>), ки онро то 30 рӯз тибқи шартҳои таъминкунандаи худ нигоҳ медорад. planque худаш Google-ро занг мезанад, бинобар ин ягон ширкати дигар занг намезанад ва воридшавии шуморо нигоҳ намедорад. Таъминкунандаи модели AI дар <a href=\"/subprocessors\">/subprocessors</a> (бо забони англисӣ) номбар шудааст.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		} else {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 69, "<li><strong>Дигарон онро кӣ мегиранд:</strong> он чи taf аз Google мехонад, ба модели AI, ки taf-ро иҷро мекунад, меравад, танҳо пас аз иҷозати шумо (нигаред ба <a href=\"#ai\">AI дар tafs</a>), ки онро то 30 рӯз тибқи шартҳои таъминкунандаи худ нигоҳ медорад. Он инчунин аз шарики воридшавии мо мегузарад, ки ҳар занг-ро анҷом медиҳад. Ҳарду дар <a href=\"/subprocessors\">/subprocessors</a> (бо забони англисӣ) номбар шудаанд.</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 70, "<li><strong>Омӯзиши AI:</strong> маълумоти корбарии Google барои омӯзонидани моделҳои AI истифода намешавад.</li><li><strong>Тасвирҳо:</strong> tafs тасвир ё видеоро намесозад ва таҳрир намекунад: AI-и он матн менависад. Он ҳаргиз Google API ё маълумоти корбарии Google-ро барои сохтан, таҳрир кардан ё мубодила кардани тасвирҳои хусусии касе (тасвирҳои хусусии бидуни розигӣ, NCII) ё ягон тасвири дигари шахс истифода намебарад.</li>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("tg")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 69, "<li><strong>То кай ва дар куҷо:</strong> ҷадвалҳо ва рӯйдодҳои шумо дар ҳисоби Google-и шумо мемонанд. Дар захираи худи tafs он чи абзор бармегардонад, танҳо то поёни иҷрои taf нигоҳ дошта мешавад. planque, ки ҳар занг-ро мегузаронад, он чиро, ки Google бармегардонад, 24 соат нигоҳ медорад, то занги такрорӣ ҳамон ҷавобро гирад ва ҳаргиз ду маротиба фиристода нашавад; баъд аз он танҳо нигоҳ медорад, ки занг фиристода шуд ё не. Дар сӯҳбат он чи танҳо хонда шуд, рамзгузоришуда нигоҳ дошта мешавад, то яксоат ғайрифаъол мондани сӯҳбат ва ҳадди аксар то чор соат пас аз хондан истифода мешавад, баъд дар давоми чанд рӯз худкор нест карда мешавад. Сабти иҷро ва сӯҳбати он 30 рӯз нигоҳ дошта мешавад, ва ёддоштҳои taf то хориҷ кардани taf аз ҷониби шумо (нигаред ба <a href=\"#retention\">То кай мо онро нигоҳ медорем</a>).</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 71, "<li><strong>То кай ва дар куҷо:</strong> ҷадвалҳо ва рӯйдодҳои шумо дар ҳисоби Google-и шумо мемонанд. Дар захираи худи tafs он чи абзор бармегардонад, танҳо то поёни иҷрои taf нигоҳ дошта мешавад. planque, ки ҳар занг-ро мегузаронад, он чиро, ки Google бармегардонад, 24 соат нигоҳ медорад, то занги такрорӣ ҳамон ҷавобро гирад ва ҳаргиз ду маротиба фиристода нашавад; баъд аз он танҳо нигоҳ медорад, ки занг фиристода шуд ё не. Дар сӯҳбат он чи танҳо хонда шуд, рамзгузоришуда нигоҳ дошта мешавад, то яксоат ғайрифаъол мондани сӯҳбат ва ҳадди аксар то чор соат пас аз хондан истифода мешавад, баъд дар давоми чанд рӯз худкор нест карда мешавад. Сабти иҷро ва сӯҳбати он 30 рӯз нигоҳ дошта мешавад, ва ёддоштҳои taf то хориҷ кардани taf аз ҷониби шумо (нигаред ба <a href=\"#retention\">То кай мо онро нигоҳ медорем</a>).</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 70, "<li><strong>То кай ва дар куҷо:</strong> пешнависҳо, рӯйдодҳо ва ҷадвалҳои шумо дар ҳисоби Google-и шумо мемонанд. Дар захираи худи tafs он чи абзор бармегардонад, танҳо то поёни иҷрои taf нигоҳ дошта мешавад. planque, ки ҳар занг-ро мегузаронад, он чиро, ки Google бармегардонад, 24 соат нигоҳ медорад, то занги такрорӣ ҳамон ҷавобро гирад ва ҳаргиз ду маротиба фиристода нашавад; баъд аз он танҳо нигоҳ медорад, ки занг фиристода шуд ё не. Дар сӯҳбат он чи танҳо хонда шуд, рамзгузоришуда нигоҳ дошта мешавад, то яксоат ғайрифаъол мондани сӯҳбат ва ҳадди аксар то чор соат пас аз хондан истифода мешавад, баъд дар давоми чанд рӯз худкор нест карда мешавад. Сабти иҷро ва сӯҳбати он 30 рӯз нигоҳ дошта мешавад, ва ёддоштҳои taf то хориҷ кардани taf аз ҷониби шумо (нигаред ба <a href=\"#retention\">То кай мо онро нигоҳ медорем</a>). Шарики воридшавии мо, ки ҳар зангро анҷом медиҳад, метавонад инчунин фиристодашуда ва бозгардонидаи Google-ро дар сабтҳои худ то як сол, дар Иёлоти Муттаҳида нигоҳ дорад.</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 72, "<li><strong>То кай ва дар куҷо:</strong> пешнависҳо, рӯйдодҳо ва ҷадвалҳои шумо дар ҳисоби Google-и шумо мемонанд. Дар захираи худи tafs он чи абзор бармегардонад, танҳо то поёни иҷрои taf нигоҳ дошта мешавад. planque, ки ҳар занг-ро мегузаронад, он чиро, ки Google бармегардонад, 24 соат нигоҳ медорад, то занги такрорӣ ҳамон ҷавобро гирад ва ҳаргиз ду маротиба фиристода нашавад; баъд аз он танҳо нигоҳ медорад, ки занг фиристода шуд ё не. Дар сӯҳбат он чи танҳо хонда шуд, рамзгузоришуда нигоҳ дошта мешавад, то яксоат ғайрифаъол мондани сӯҳбат ва ҳадди аксар то чор соат пас аз хондан истифода мешавад, баъд дар давоми чанд рӯз худкор нест карда мешавад. Сабти иҷро ва сӯҳбати он 30 рӯз нигоҳ дошта мешавад, ва ёддоштҳои taf то хориҷ кардани taf аз ҷониби шумо (нигаред ба <a href=\"#retention\">То кай мо онро нигоҳ медорем</a>). Шарики воридшавии мо, ки ҳар зангро анҷом медиҳад, метавонад инчунин фиристодашуда ва бозгардонидаи Google-ро дар сабтҳои худ то як сол, дар Иёлоти Муттаҳида нигоҳ дорад.</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 71, "<li><strong>Қатъ кардани он:</strong><ul><li>Google-ро дар барнома, дар Пайвастани барномаҳо ё дар варақаи Card-и taf ҷудо кунед. Абзорҳои Google-и он фавран қатъ мешаванд, ва tafs аз Google мехоҳад, ки воридшавиро фавран бекор кунад; ин метавонад каме баъдтар анҷом ёбад.</li><li>taf-ро хориҷ кунед, ва пайвастшавиҳои он бо он ба охир мерасанд. Воридшавии Google, ки taf-и дигари шумо ҳанӯз истифода мебарад, то рафтани охиринаш мемонад.</li><li>Дастрасии tafs-ро ҳар вақт дар ҳисоби Google-и худ, дар <a href=\"https://myaccount.google.com/permissions\">myaccount.google.com/permissions</a> хориҷ кунед. taf-ҳои шумо аз расидан ба Google боз меистанд, ва барнома ба шумо мегӯяд, ки пайвастшавии Google баромад кардааст.</li><li>Ҳисоби худро нест кунед: taf-ҳо, сӯҳбатҳо, ёддоштҳо, файлҳо ва пайвастшавиҳои он фавран нест карда мешаванд, ва аз нусхаҳои нуқтаи-вақти онҳо дар давоми 35 рӯз, ва token-ҳои Google-и он дар ҷое, ки Google иҷозат медиҳад, бекор карда мешаванд.</li></ul></li></ul><p lang=\"en\">tafs's use and transfer to any other app of information received from Google APIs will adhere to <a href=\"https://developers.google.com/terms/api-services-user-data-policy\">Google API Services User Data Policy</a>, including the Limited Use requirements.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 73, "<li><strong>Қатъ кардани он:</strong><ul><li>Google-ро дар барнома, дар Пайвастани барномаҳо ё дар варақаи Card-и taf ҷудо кунед. Абзорҳои Google-и он фавран қатъ мешаванд, ва tafs аз Google мехоҳад, ки воридшавиро фавран бекор кунад; ин метавонад каме баъдтар анҷом ёбад.</li><li>taf-ро хориҷ кунед, ва пайвастшавиҳои он бо он ба охир мерасанд. Воридшавии Google, ки taf-и дигари шумо ҳанӯз истифода мебарад, то рафтани охиринаш мемонад.</li><li>Дастрасии tafs-ро ҳар вақт дар ҳисоби Google-и худ, дар <a href=\"https://myaccount.google.com/permissions\">myaccount.google.com/permissions</a> хориҷ кунед. taf-ҳои шумо аз расидан ба Google боз меистанд, ва барнома ба шумо мегӯяд, ки пайвастшавии Google баромад кардааст.</li><li>Ҳисоби худро нест кунед: taf-ҳо, сӯҳбатҳо, ёддоштҳо, файлҳо ва пайвастшавиҳои он фавран нест карда мешаванд, ва аз нусхаҳои нуқтаи-вақти онҳо дар давоми 35 рӯз, ва token-ҳои Google-и он дар ҷое, ки Google иҷозат медиҳад, бекор карда мешаванд.</li></ul></li></ul><p lang=\"en\">tafs's use and transfer to any other app of information received from Google APIs will adhere to <a href=\"https://developers.google.com/terms/api-services-user-data-policy\">Google API Services User Data Policy</a>, including the Limited Use requirements.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

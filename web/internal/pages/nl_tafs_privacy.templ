@@ -51,7 +51,7 @@ templ TafsPrivacyNL() {
 					}
 					<li><strong>Het werk van je tafs:</strong> de runs, chats, rapporten en geheugennotities van elk taf en de bestanden die het aflevert, die we als verwerker bewaren. Iedereen in je account kan de bestanden zien die je tafs afleveren.</li>
 					<li id="items"><strong>De onderdelen van je tafs:</strong> wat een taf voor je maakt en bijhoudt, zoals een aankoop, een zaak, een resultaat of een bestand, die we als verwerker bewaren. Wie een taf beheert, ziet al zijn onderdelen. Ieder ander die de pagina van het taf kan zien, ziet een onderdeel alleen als het taf elke keer dat het onderdeel werd geschreven niets anders las dan de gegevens van je eigen account, en het onderdeel niemand anders citeert.</li>
-					<li><strong>Deuren:</strong> als je een deur opent zodat mensen een taf kunnen schrijven via e-mail, Slack of Telegram, bewaart de tafs-dienst elke afzender die je koppelt, met zijn e-mailadres, Slack-lid-ID of Telegram-gebruikers-ID (een telefoonnummer bij een WhatsApp-deur) en de naam die je hem geeft, tot je de deur of het taf verwijdert. Een bericht van iemand die je niet hebt gekoppeld wacht op je als klop, met wie het schreef en wat erin staat, tot 30 dagen na de laatste. Het bericht van een gekoppelde afzender gaat in de chat van het taf en wordt bewaard zoals de rest van de chat. Slack en Telegram bezorgen de berichten onder hun eigen voorwaarden. { doorMailWords("nl") }</li>
+					<li><strong>Deuren:</strong> als je een deur opent zodat mensen een taf kunnen schrijven via e-mail, Slack of Telegram, bewaart de tafs-dienst elke afzender die je koppelt, met zijn e-mailadres, Slack-lid-ID of Telegram-gebruikers-ID (een telefoonnummer bij een WhatsApp-deur) en de naam die je hem geeft, tot je de deur of het taf verwijdert. Een bericht van iemand die je niet hebt gekoppeld wacht op je als klop, met wie het schreef en wat erin staat, tot 30 dagen na de laatste. Het bericht van een gekoppelde afzender gaat in de chat van het taf en wordt bewaard zoals de rest van de chat. Slack en Telegram bezorgen de berichten onder hun eigen voorwaarden. { doorCasesText("nl") }{ doorMailWords("nl") }</li>
 					<li><strong>Aankopen:</strong> Solo en creditpakketten worden verkocht door Apple via de App Store, of door Google via de facturering van Google Play. Zij vertellen ons wat er is gekocht, voor welk KIFF-account (een willekeurige id), wanneer, en hun transactie- of orderreferenties. Ze geven ons niet je Apple ID of Google-account, naam, e-mailadres of kaart.</li>
 				</ul>
 				<p>De app heeft geen trackers voor analyse of advertenties.</p>
@@ -67,6 +67,7 @@ templ TafsPrivacyNL() {
 					<li>Er wordt niets verzonden voordat je het toestaat. Je kunt het intrekken bij Account.</li>
 				</ul>
 				<p>Als je je toestemming intrekt, antwoorden Coach en je tafs je niet meer, en wordt een taf waarvan de runs op jouw toestemming rusten, gepauzeerd. tafs bewaart van elke toestemming die je geeft of intrekt een registratie, met wanneer en welke versie van de tekst, 10 jaar vanaf de laatste wijziging, om te laten zien waarmee je hebt ingestemd; als je je account verwijdert, wordt die eerder gewist. Het <a href="/nl/privacy#ai-in-tafs">privacybeleid van KIFF</a> geeft de details.</p>
+				<p>Een antwoord dat een taf zelf via een deur verstuurt, en elk bericht dat zijn Slack- of Telegram-bot plaatst, begint met een regel die zegt dat een AI-agent het schreef en namens wie: het bedrijf van het taf, als dat is ingesteld, anders de naam die je kiest om te tonen, anders de bedrijfsnaam van je account. Is geen van deze ingesteld, zoals bij Solo zolang je geen naam kiest, dan noemt de regel niemand. Een antwoord dat je zelf verstuurt, ook een dat het taf als concept schreef, heeft die regel niet.</p>
 			</section>
 			@tafsPrivacyGoogleNL()
 			<section id="sharing">
@@ -93,6 +94,9 @@ templ TafsPrivacyNL() {
 					<li>Het token of de sleutel van een koppeling in planque, of de login van een beheerde koppeling bij Composio: tot je die ontkoppelt. Als een andere koppeling van je hetzelfde account bij die leverancier kan gebruiken, blijft die, ongebruikt, bewaard tot je ook die ontkoppelt, en wordt dan ingetrokken. { revokeNoteWords("nl") } Het logboek van de goedkeuringen ervan: tot het account eindigt.</li>
 					<li>Het pushtoken van een apparaat: tot je uitlogt uit de app, het apparaat verwijdert, of Apple of Google meldt dat het token weg is. De publieke sleutel, de naam, het platform en de datums van een apparaat: zolang je het gebruikt; zodra je het uitlogt, wordt het als verwijderd gemarkeerd en bewaard tot het account wordt verwijderd, zodat KIFF een laat antwoord ervan kan weigeren en kan tonen welk apparaat een eerder antwoord heeft ondertekend. De publieke sleutel, de id en de naam van een passkey: zoals die van het apparaat ervan. De sessie van een computer: maximaal 90 dagen, of tot je uitlogt.</li>
 					<li>Je account: tot het wordt verwijderd. Servicelogs: 30 dagen. De opslag van tafs en die van planque bewaren versleutelde point-in-time-kopieën gedurende 35 dagen, die alleen worden gebruikt om een opslag na een storing te herstellen.</li>
+					if DoorCasesShown {
+						<li>{ doorCasesWords("nl").Kept }</li>
+					}
 					if DataExportShown {
 						<li>{ dataExportWords("nl").Kept }</li>
 					}
