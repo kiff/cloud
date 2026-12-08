@@ -273,7 +273,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "পৃষ্ঠায় খোঁজা",
 		TitleView:               "তালিকা সাজানো, ফিল্টার করা ও পাতা বদলানো",
 		TitleLook:               "পৃষ্ঠা যেমন দেখায় তেমন দেখা",
-		TitleProduct:            "একটি পণ্যের পাতা পড়া",
+		TitleProduct:            "একটি পণ্যের পৃষ্ঠা পড়া",
 		NounPage:                "পৃষ্ঠা",
 	},
 	"ca": {
@@ -625,7 +625,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "Leia lehelt",
 		TitleView:               "Sordi, filtreeri ja lehitse loendeid",
 		TitleLook:               "Vaata lehte nii, nagu see paistab",
-		TitleProduct:            "Loe tooteleht",
+		TitleProduct:            "Loe tootelehte",
 		NounPage:                "leht",
 	},
 	"fr": {
@@ -757,7 +757,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "पेज पर खोजें",
 		TitleView:               "सूचियाँ क्रमबद्ध और फ़िल्टर करें, पन्ने बदलें",
 		TitleLook:               "पेज जैसा दिखता है, वैसा देखें",
-		TitleProduct:            "किसी उत्पाद का पेज पढ़ना",
+		TitleProduct:            "किसी उत्पाद का पेज पढ़ें",
 		NounPage:                "पेज",
 	},
 	"hr": {
@@ -2033,7 +2033,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "Sahypada tap",
 		TitleView:               "Sanawlary tertiple, süz we sahypala",
 		TitleLook:               "Sahypany görkezilişi ýaly gör",
-		TitleProduct:            "Haryt sahypasyny okamak",
+		TitleProduct:            "Haryt sahypasyny oka",
 		NounPage:                "sahypa",
 	},
 	"tr": {
@@ -2121,7 +2121,7 @@ var phrases = map[string]Phrases{
 		TitleFind:               "صفحے پر تلاش کریں",
 		TitleView:               "فہرستیں ترتیب دیں، فلٹر کریں اور صفحے بدلیں",
 		TitleLook:               "صفحہ ویسا ہی دیکھیں جیسا دکھایا جاتا ہے",
-		TitleProduct:            "کسی پروڈکٹ کا صفحہ پڑھنا",
+		TitleProduct:            "کسی پروڈکٹ کا صفحہ پڑھیں",
 		NounPage:                "صفحہ",
 	},
 	"vi": {
