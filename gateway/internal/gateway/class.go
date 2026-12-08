@@ -386,11 +386,12 @@ var (
 // browse_find finds elements on the page it opens; browse_view sorts, filters or pages a list, or follows a link on the
 // sites, and sends nothing typed (the structured read): both open the page first, so both are writes too.
 // browse_hand puts a step in front of the person on the page: a write too. browse_look opens the page and answers a
-// picture of it with its secret fields covered: it opens the page first, so a write too. Named,
+// picture of it with its secret fields covered: it opens the page first, so a write too. browse_product opens the page
+// and answers its structured product facts: it opens the page first, so a write too. Named,
 // none falls to irreversible as unknown on the universal classes. browse_act and browse_pay keep the rules' class (a
 // write, unknown on the universal classes; money by _pay). Exact names only: another app's longer name that starts
 // the same way is no browser tool.
-var browseWrites = []string{"browse_open", "browse_read", "browse_checkout", "browse_find", "browse_view", "browse_hand", "browse_look"}
+var browseWrites = []string{"browse_open", "browse_read", "browse_checkout", "browse_find", "browse_view", "browse_hand", "browse_look", "browse_product"}
 
 // The browser tools that are reads, by their exact vendor names: browse_hand_result gives back the connection server's
 // stored answer to a step handed to the person (the page as it was captured then), and opens no browser, loads no
