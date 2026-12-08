@@ -85,6 +85,7 @@ var de = Words{
 		"halted":                           "Du hattest es angehalten.",
 		"halt_unavailable":                 "KIFF konnte nicht prüfen, ob es angehalten war.",
 		"class_unknown":                    "KIFF kennt dieses Tool noch nicht: Jeder Aufruf braucht deine Genehmigung, und diese Card lehnt ab, statt zu fragen. Ein höheres Limit ändert daran nichts.",
+		"class_asks_owner":                 "KIFF behandelt dieses Tool als nicht rückgängig zu machen: Jeder Aufruf braucht deine Genehmigung, und diese Card lehnt ab, statt zu fragen. Ein höheres Limit ändert daran nichts.",
 	},
 	Categories: map[string]string{
 		"send_invoices": "Rechnungen senden: tafs bereitet jede Rechnung vor. Du genehmigst jede, bevor sie fertiggestellt und per E-Mail an ihren Kunden gesendet wird.",
