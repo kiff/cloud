@@ -486,6 +486,10 @@ var RuntimeKeyRules = map[string]KeyScope{
 
 	// Acting: decisions, events, and the entities a runtime works on.
 	"POST /v1/proposals/decide": AnyRuntimeKey,
+	// A product's picture for the purchase companion's cards, fetched by
+	// KIFF from a shop on KIFF's shop list and never kept (internal/thumb);
+	// tafs cloud passes it through to the app.
+	"POST /v1/commerce/thumb": AnyRuntimeKey,
 	// What a person may do with an agent: the runtime that runs
 	// it asks before a person's run, and at each turn, with the agent's own
 	// key. The handler refuses another agent's.
@@ -836,8 +840,10 @@ var DefaultRules = map[string]membership.Capability{
 	"DELETE /v1/agents/{id}/grants":            membership.CapCardsManage,
 	// The permission answer: a person asks about themselves (the handler
 	// checks), a runtime about whoever its run is for.
-	"POST /v1/agents/{id}/access":    membership.CapRead,
-	"POST /v1/me/access":             membership.CapRead,
+	"POST /v1/agents/{id}/access": membership.CapRead,
+	"POST /v1/me/access":          membership.CapRead,
+	// A key's route only: the handler refuses a person (internal/thumb).
+	"POST /v1/commerce/thumb":        membership.CapRead,
 	"POST /v1/me/run-grants":         membership.CapRead,
 	"POST /v1/me/run-grants/resolve": membership.CapRead,
 	// Reading another person's work: the handler checks the reader
