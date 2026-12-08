@@ -40,6 +40,10 @@ import (
 // would make every limit advisory — the same escalation the decide path
 // refuses when a caller decorates the actor on a request body.
 type MandatesHandler struct {
+	// k4Universal is each account's switch time to K4's universal classes
+	// (KIFF_K4_UNIVERSAL), as the decision reads it: an agent's Card read
+	// says which grants K4 still refuses (withClosed).
+	k4Universal map[string]time.Time
 	// purchaseHolds reads the purchase case a hold was opened for, so the
 	// owner's answer signs that case's purchase line. Nil: no purchases.
 	purchaseHolds purchaseHolds
@@ -1447,6 +1451,9 @@ func (h *MandatesHandler) agentCard(w http.ResponseWriter, r *http.Request) {
 	cards := make([]map[string]any, 0)
 	// Tool titles once for every Card: a missing currency names its tool by them.
 	var titles map[string]string
+	// The tools' recorded classes once for every Card (K4): each grant says
+	// which class KIFF refuses on its tool until the owner opens it.
+	var classes map[string]tooloutcome.ToolClass
 	for _, m := range ms {
 		if !m.Active(now) || m.ArchivedAt != nil || !m.HeldBy(holder) {
 			continue
@@ -1473,8 +1480,16 @@ func (h *MandatesHandler) agentCard(w http.ResponseWriter, r *http.Request) {
 			titles = h.toolTitles(r, tenantID)
 		}
 		withUnitGaps(lines, actions, m, titles)
+		if classes == nil {
+			classes = h.toolClasses(r, tenantID)
+			if classes == nil {
+				classes = map[string]tooloutcome.ToolClass{}
+			}
+		}
+		grants := grantsView(m.Grants)
+		withClosed(grants, m, classes, h.k4Universal[tenantID])
 		card := map[string]any{
-			"id": m.ID, "grants": grantsView(m.Grants), "limits": lines,
+			"id": m.ID, "grants": grants, "limits": lines,
 			"on_exceed": policyView(m.OnExceed), "location": m.Location,
 		}
 		if m.Environment != "" {

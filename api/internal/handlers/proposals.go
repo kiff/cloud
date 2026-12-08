@@ -336,19 +336,11 @@ func WithProposalsHalts(s halts.Store) ProposalsOption {
 // over: every Card opens its classes by name.
 func WithProposalsK4Universal(entries ...string) ProposalsOption {
 	return func(h *ProposalsHandler) {
-		for _, e := range entries {
-			id, at, ok := strings.Cut(strings.TrimSpace(e), "@")
-			if !ok || strings.TrimSpace(id) == "" {
-				continue
-			}
-			t, err := time.Parse(time.RFC3339, strings.TrimSpace(at))
-			if err != nil {
-				continue
-			}
+		for id, t := range k4UniversalTimes(entries) {
 			if h.k4Universal == nil {
 				h.k4Universal = map[string]time.Time{}
 			}
-			h.k4Universal[strings.TrimSpace(id)] = t.UTC()
+			h.k4Universal[id] = t
 		}
 	}
 }

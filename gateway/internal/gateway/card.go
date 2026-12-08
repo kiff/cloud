@@ -191,9 +191,17 @@ func cardLine(card kiffapi.AgentCard, t Tool, live bool) string {
 		// spent" it told an agent the tool was used up, so it never proposed
 		// the call and the owner was never asked (kiff/tafs#2226).
 		held := 0
+		var closed []string
 		for _, g := range c.Grants {
 			if !strings.EqualFold(g.Action, t.Name) {
 				continue
+			}
+			// A class K4 refuses here first: the tool is on the Card, but
+			// none of these calls runs until the owner opens it, so the agent
+			// asks the owner to open it rather than calling (or telling the
+			// person the Card allows it).
+			for _, cl := range g.Closed {
+				closed = append(closed, "its "+cl+" calls are closed on this Card until the owner opens them: KIFF refuses each one, so ask the owner to open "+cl+" calls on this Card first")
 			}
 			if r := g.Resources; r != nil {
 				limits = append(limits, "only for "+r.Parameter+" "+resourceList(r.Values))
@@ -292,6 +300,9 @@ func cardLine(card kiffapi.AgentCard, t Tool, live bool) string {
 			s += ")"
 		}
 		s += " covers this tool"
+		if len(closed) > 0 {
+			s += " (" + strings.Join(closed, "; ") + ")"
+		}
 		if len(limits) > 0 {
 			s += ": " + strings.Join(limits, "; ")
 		}

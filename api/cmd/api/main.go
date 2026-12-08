@@ -2507,6 +2507,7 @@ func newRouter(deps routerDeps) http.Handler {
 			handlers.WithMandatesCardChangeNotice(members.NoticeCardChange),
 			handlers.WithMandatesToolOutcomes(toolOutcomes(deps)),
 			handlers.WithMandatesToolTitles(gatewayTitles(deps)),
+			handlers.WithMandatesK4Universal(strings.Split(os.Getenv(envK4Universal), ",")...),
 			handlers.WithMandatesProofTestKeys(deps.proofTestKeys, deps.proofTestTenants),
 			handlers.WithMandatesPermitTargets(deps.permitTargets),
 			handlers.WithMandatesAlerts(deps.alertNotifier),
