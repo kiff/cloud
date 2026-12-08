@@ -34,8 +34,8 @@ func (r APIKeyRecord) UnusedConnectorExpired(now time.Time) bool {
 // connectorRoutes are the only routes a connector key reaches: who it is,
 // the two writes the gateway makes with the caller's key when a
 // connection changes (the gateway contract and its permit targets), the
-// check of a person's device signature, the owner's halt, and Setup's read
-// Card on the owner's approval. The handlers keep those writes to the
+// check of a person's device signature, the owner's halt, KIFF's kill
+// switches, and Setup's read Card on the owner's approval. The handlers keep those writes to the
 // gateway's own domain.
 var connectorRoutes = []string{
 	"GET /v1/me",
@@ -50,6 +50,10 @@ var connectorRoutes = []string{
 	"POST /v1/devices/by-key",
 	// planque reads the owner's halt before every send.
 	"GET /v1/halt",
+	// planque reads KIFF's kill switches (hosted_browser) before its hosted
+	// browser opens, resumes or acts; the read has no write, and a refused
+	// read pauses every hosted session.
+	"GET /v1/switches",
 	// planque asks for Setup's read Card, with the owner's signed approval
 	// of the connection (kiff/tafs#138).
 	"POST /v1/me/setup-reads",

@@ -12,7 +12,9 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/mandate"
@@ -99,6 +101,81 @@ func TestOperatorsFlipSwitchesAuditedAndKeysCant(t *testing.T) {
 	}
 	if w := call(http.MethodPost, "/v1/switches", `{"purchases": false}`, op); w.Code != http.StatusMethodNotAllowed && w.Code != http.StatusNotFound {
 		t.Fatalf("a write on the read path: %d", w.Code)
+	}
+}
+
+// planque reads KIFF's switches with the account's connector key, through
+// the real auth middleware and route policy: the read answers 200 with each
+// switch, and the key still changes none (the read path has no write, and
+// the operators' console refuses it). Refused, the read would count
+// hosted_browser off and pause every hosted session.
+// Category: authority
+// Attack: planque's connector key turns a switch on or off, or its switches read is refused and the hosted browser pauses for every account
+func TestAConnectorKeyReadsTheSwitchesAndChangesNone(t *testing.T) {
+	ctx := context.Background()
+	sw := &switches.MemoryStore{}
+	if err := sw.Set(ctx, switches.Switch{Name: "hosted_browser", On: false, Reason: "a test pause", ChangedBy: opsSubject, ChangedAt: time.Now()}); err != nil {
+		t.Fatal(err)
+	}
+	audit := operatoraudit.NewMemoryStore()
+	ops := NewOpsHandler([]string{opsSubject}, tenant.NewMemoryStore(), usage.NewMemoryStore(), receipt.NewMemoryStore(), nil, nil, nil,
+		WithOpsControlPlane(audit, nil), WithOpsSwitches(sw))
+	mux := http.NewServeMux()
+	ops.Register(mux)
+	Switches{Store: sw}.Register(mux)
+
+	keys := auth.NewMemoryAPIKeyStore()
+	gen, err := auth.NewAPIKey("acme", time.Time{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := keys.Insert(ctx, auth.APIKeyRecord{ID: "key-connector", Tenant: "acme", Subject: "owner", KeyHash: gen.Hash,
+		Roles: []string{auth.RoleConnector}, CreatedAt: time.Now()}); err != nil {
+		t.Fatal(err)
+	}
+	srv := auth.NewMiddleware(auth.NewStubProvider(auth.NewMapResolver()), keys, auth.NewMapResolver()).
+		Wrap(auth.DefaultRoutePolicy().Wrap(mux))
+	call := func(method, path, body string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(method, path, strings.NewReader(body))
+		req.Header.Set("Authorization", "Bearer "+gen.Plaintext)
+		req.Header.Set("Content-Type", "application/json")
+		w := httptest.NewRecorder()
+		srv.ServeHTTP(w, req)
+		return w
+	}
+
+	w := call(http.MethodGet, "/v1/switches", "")
+	var read struct {
+		Switches map[string]bool `json:"switches"`
+	}
+	if w.Code != http.StatusOK || json.Unmarshal(w.Body.Bytes(), &read) != nil {
+		t.Fatalf("a connector key's read: %d %s", w.Code, w.Body)
+	}
+	if on, named := read.Switches["hosted_browser"]; !named || on {
+		t.Fatalf("hosted_browser read %v (named %v), want off as set: %s", on, named, w.Body)
+	}
+	if on, named := read.Switches["purchases"]; !named || !on {
+		t.Fatalf("purchases read %v (named %v), want on by default: %s", on, named, w.Body)
+	}
+
+	for _, c := range []struct{ method, path, body string }{
+		{http.MethodPost, "/v1/switches", `{"hosted_browser": true}`},
+		{http.MethodPut, "/v1/switches", `{"hosted_browser": true}`},
+		{http.MethodPost, "/v1/ops/switches/hosted_browser", `{"on": true, "reason": "back on"}`},
+		{http.MethodGet, "/v1/ops/switches", ""},
+	} {
+		if w := call(c.method, c.path, c.body); w.Code != http.StatusForbidden || !strings.Contains(w.Body.String(), "connector_key_forbidden") {
+			t.Errorf("%s %s: %d %s, want 403 connector_key_forbidden", c.method, c.path, w.Code, w.Body)
+		}
+	}
+	all, _ := sw.All(ctx)
+	for _, s := range all {
+		if s.Name == "hosted_browser" && s.On {
+			t.Fatal("a connector key turned hosted_browser on")
+		}
+	}
+	if entries, _ := audit.List(ctx, "", 10); len(entries) != 0 {
+		t.Fatalf("audited changes after a connector key's calls: %d", len(entries))
 	}
 }
 
