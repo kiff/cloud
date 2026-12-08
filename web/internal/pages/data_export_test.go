@@ -83,7 +83,7 @@ func TestDataExportEnglishSaysWhatIsTrue(t *testing.T) {
 			t.Errorf("the English rights line lacks %q", want)
 		}
 	}
-	for _, want := range []string{"the file and the record of your request", "24 hours from when you asked", "then deleted"} {
+	for _, want := range []string{"the file and the record of your request", "24 hours from when you asked", "then deleted automatically, within a few days"} {
 		if !strings.Contains(w.Kept, want) {
 			t.Errorf("the English kept item lacks %q", want)
 		}
