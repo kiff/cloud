@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"strings"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 )
 
 // A proof test tenant (KIFF_PROOF_TEST_TENANTS) is a test account only while
@@ -169,6 +171,25 @@ func (s guardedSessions) Insert(ctx context.Context, sess DeveloperSession) erro
 		}
 	}
 	return s.DeveloperSessionStore.Insert(ctx, sess)
+}
+
+// InsertVoiceSessionWithin passes through, checked as Insert is, so a guarded
+// store still makes a call's hold in the voice session's own transaction.
+// Without it the wrapper hid the method: every voice session was refused with
+// "the session store can't hold a call", whatever the account.
+func (s guardedSessions) InsertVoiceSessionWithin(ctx context.Context, sess DeveloperSession, now time.Time, within func(context.Context, pgx.Tx) error) error {
+	store, ok := s.DeveloperSessionStore.(interface {
+		InsertVoiceSessionWithin(ctx context.Context, sess DeveloperSession, now time.Time, within func(context.Context, pgx.Tx) error) error
+	})
+	if !ok {
+		return errors.New("auth: the session store can't hold a call")
+	}
+	for _, k := range [][]byte{sess.DevicePublicKey, sess.ApprovalPublicKey} {
+		if err := s.g.Check(ctx, sess.Tenant, k); err != nil {
+			return err
+		}
+	}
+	return store.InsertVoiceSessionWithin(ctx, sess, now, within)
 }
 
 func (s guardedSessions) checkSession(ctx context.Context, id string, key []byte) error {
