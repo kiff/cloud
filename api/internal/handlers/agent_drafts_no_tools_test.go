@@ -12,7 +12,9 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"slices"
+	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -71,6 +73,16 @@ func TestOnlyANoToolsDraftIsSubmittedWithTheDeviceKey(t *testing.T) {
 	approvalKey, approvalDER := phoneKey(t)
 	phone := auth.Identity{Subject: "alice", Tenant: "t1", Method: auth.MethodDeveloper, MemberRole: membership.RoleAdmin,
 		Roles: membership.IdentityRoles(membership.RoleAdmin), DeviceKey: deviceDER, DeviceSessionID: "sess-phone", ApprovalKey: approvalDER}
+
+	// A taf's no_tools draft gives it a key, so it needs the approval, before Setup has a key as after: the device
+	// key is refused and nothing is drafted.
+	nora := map[string]any{"agent_id": "nora", "label": "Nora", "no_tools": true}
+	if code, d := phoneSubmit(t, srv, phone, deviceKey, nora); code != http.StatusForbidden || d["error"] != "critical_key_required" {
+		t.Fatalf("a taf's no_tools draft signed by the device key: %d %v", code, d)
+	}
+	if code, d := phoneSubmit(t, srv, phone, approvalKey, nora); code != http.StatusCreated || d["claim_secret"] == nil {
+		t.Fatalf("a taf's no_tools draft signed by the approval key: %d %v", code, d)
+	}
 
 	// Coach's agent, before its Cards: the device key alone.
 	code, d := phoneSubmit(t, srv, phone, deviceKey, map[string]any{"agent_id": auth.SetupAgentID, "label": "Coach", "no_tools": true})
@@ -163,6 +175,91 @@ func TestSetupsClaimMintsOneKey(t *testing.T) {
 	}
 	if code, _ := r.claim(second["id"].(string), s2); code != http.StatusConflict {
 		t.Fatalf("the second claim, again: %d", code)
+	}
+}
+
+// Setup's first key is the only one the device key makes: once Setup has held one, even revoked, another needs the
+// approval, and the approval's draft answers a claim secret again.
+// Category: authority
+// Attack: code holding the device key revokes Coach's key, then mints itself a new one with no fingerprint
+func TestARevokedSetupKeyNeedsAnApprovalForAnother(t *testing.T) {
+	r := newDraftRig(t)
+	srv := auth.DefaultRoutePolicy().Wrap(r.mux)
+	deviceKey, deviceDER := phoneKey(t)
+	approvalKey, approvalDER := phoneKey(t)
+	phone := auth.Identity{Subject: "alice", Tenant: "t1", Method: auth.MethodDeveloper, MemberRole: membership.RoleAdmin,
+		Roles: membership.IdentityRoles(membership.RoleAdmin), DeviceKey: deviceDER, DeviceSessionID: "sess-phone", ApprovalKey: approvalDER}
+	coach := map[string]any{"agent_id": auth.SetupAgentID, "label": "Coach", "no_tools": true}
+	code, d := phoneSubmit(t, srv, phone, deviceKey, coach)
+	if code != http.StatusCreated {
+		t.Fatalf("Setup's first no_tools draft: %d %v", code, d)
+	}
+	code, got := r.claim(d["id"].(string), d["claim_secret"].(string))
+	if code != http.StatusOK {
+		t.Fatalf("Setup's first claim: %d %v", code, got)
+	}
+	if err := r.keys.Revoke(t.Context(), got["key_id"].(string), time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	coach["label"] = "Coach, again" // another request, not the first replayed
+	if code, d := phoneSubmit(t, srv, phone, deviceKey, coach); code != http.StatusForbidden || d["error"] != "critical_key_required" {
+		t.Fatalf("Setup's no_tools draft after its key was revoked, on the device key: %d %v", code, d)
+	}
+	code, d = phoneSubmit(t, srv, phone, approvalKey, coach)
+	secret, _ := d["claim_secret"].(string)
+	if code != http.StatusCreated || secret == "" {
+		t.Fatalf("Setup's no_tools draft after its key was revoked, on the approval key: %d %v", code, d)
+	}
+	if code, got := r.claim(d["id"].(string), secret); code != http.StatusOK {
+		t.Fatalf("Setup's claim after the approval: %d %v", code, got)
+	}
+}
+
+// Two claims for Setup at once, each with its own draft's secret, mint one key: the check and the insert are one
+// step in the key store, and the other claim answers 409 and is undone.
+// Category: authority
+// Attack: two claim secrets sent together both pass the live-key read and mint two Coach keys
+func TestParallelSetupClaimsMintOneKey(t *testing.T) {
+	const n = 8
+	r := newDraftRig(t)
+	ids, secrets := make([]string, n), make([]string, n)
+	for i := range n {
+		_, d := r.submit(admin(), map[string]any{"agent_id": auth.SetupAgentID, "label": "Coach " + strconv.Itoa(i), "no_tools": true})
+		ids[i], secrets[i] = d["id"].(string), d["claim_secret"].(string)
+		if secrets[i] == "" {
+			t.Fatalf("draft %d: no claim secret: %v", i, d)
+		}
+	}
+	codes := make([]int, n)
+	var wg sync.WaitGroup
+	start := make(chan struct{})
+	for i := range n {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			<-start
+			codes[i], _ = r.claim(ids[i], secrets[i])
+		}()
+	}
+	close(start)
+	wg.Wait()
+	ok := 0
+	for i, c := range codes {
+		switch c {
+		case http.StatusOK:
+			ok++
+		case http.StatusConflict:
+		default:
+			t.Fatalf("claim %d: %d", i, c)
+		}
+	}
+	live, _, err := r.keys.AgentKeys(t.Context(), "t1", auth.SetupAgentID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	keys, _ := r.keys.ListActive(t.Context(), "t1")
+	if ok != 1 || !live || len(keys) != 1 {
+		t.Fatalf("parallel claims: %d minted, %d live keys (codes %v)", ok, len(keys), codes)
 	}
 }
 
