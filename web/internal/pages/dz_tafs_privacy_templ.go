@@ -164,7 +164,7 @@ func TafsPrivacyDZ() templ.Component {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var10 string
-			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(doorMailWords("dz"))
+			templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesText("dz"))
 			if templ_7745c5c3_Err != nil {
 				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_privacy.templ`, Line: 54, Col: 2149}
 			}
@@ -172,7 +172,16 @@ func TafsPrivacyDZ() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</li><li><strong>ཉོ་སྤྱོད།</strong> Solo དང་ཀེ་རེ་ཌིཊ་ཚོགས་པ་ཚུ་ App Store བརྒྱུད་དེ་ Apple གིས་ ཡང་ན་ Google Play གི་འཛིན་འགྱོ་བརྒྱུད་དེ་ Google གིས་ཚོང་འབདཝ་ཨིན། དེ་ཚུ་གིས་ང་བཅས་ལུ་ཅི་ཉོ་བ་ KIFF རྩིས་ཐོ་གང་གི་དོན་ལུ་ (ལམ་སང་ id ཅིག) དང་ ག་དུས་ དེ་ཚུའི་ཚོང་འབྲེལ་ཡང་ན་བཀོད་ཐོའི་ལོ་ཚུ་སླབ་ཨིན། དེ་ཚུ་གིས་ང་བཅས་ལུ་ཁྱོད་ཀྱི་ Apple ID ཡང་ན་ Google རྩིས་ཐོ། མིང་། གློག་འཕྲིན་ཁ་བྱང་ཡང་ན་ཀཱརཌ་མི་བྱིན།</li></ul><p>ཨེཔ་ལུ་དཔྱད་བརྟག་ཡང་ན་ཁྱབ་བསྒྲགས་རྗེས་འདེད་མེད།</p></section><section id=\"ai\"><h2>5. tafs ནང་ AI</h2><p>tafs གིས་ Coach དང་ཁྱོད་ཀྱི་ taf ཚུ་གི་དོན་ལུ་ Anthropic གི་ Claude AI ལག་ལེན་འཐབ། Anthropic ཡང་ན་ ང་བཅས་ཀྱི་ འོག་ལས་སྣོན་པ་ཚུ་གི་ཤོག་ལེབ་ནང་ཡོད་མི་ ནམ་མཁའི་ཞབས་ཏོག་བྱིན་མི་ཅིག་གིས་ ང་བཅས་ཀྱི་དོན་ལུ་ལག་ལེན་འཐབ་ཨིན། ག་འདི་ཨིན་ན་དང་ ག་ཏེ་ཨིན་ན་ ཤོག་ལེབ་དེ་ནང་བཀོད་དེ་ཡོད། ཨེཔ་གིས་ཁྱོད་ལུ་ཅི་ཡང་དེ་ལུ་མ་འགྱོ་བའི་ཧེ་མར་འདྲི།</p><ul><li>དེ་ལུ་གཏོང་མི། ཁྱོད་ཀྱིས་ Coach དང་ཁྱོད་ཀྱི་ taf ཚུ་ལུ་འབྲི་མི། ཁྱོད་ཀྱིས་སྦྲགས་མི་ཡིག་ཆ། ཁྱོད་ཀྱི་མཐུད་མི་ཨེཔ་ཚུ་གིས་ taf ལཱ་འབད་བའི་སྐབས་དེ་ལུ་ལོག་སྤྲོད་མི། དང་ Coach གིས་ཨེཔ་ནང་ཁྱོད་ལུ་རོགས་རམ་འབད་པའི་སྐབས་ཁྱོད་ཀྱི་འཆར་ངོས་ཐོག་ཡོད་མི།</li><li>Chrome ལས་: ཁ་སྣོན་གྱི་ཟུར་པང་ནང་ Coach ལུ་འབྲི་བའི་སྐབས་ མདུན་གྱི་ཤོག་ངོས (ཁྱོད་ཀྱིས་ Coach ལུ་ཤོག་ངོས་ལྷག་ནིའི་གནང་བ་བྱིན་ཚར་བའི་ཤུལ་ལས)། དེ་ཁ་ལས་ རང་གི་དྲ་ཚིགས་ཅིག་གུ་ཡོད་མི་ taf ཅིག་ལུ་ འབྲི་བའི་སྐབས་ཡང་ཨིན།</li><li>ནམ་ཡང་མི་གཏོང་མི། ཁྱོད་ཀྱི་མཐུད་མི་ཨེཔ་ཚུ་གིས་ལག་ལེན་འཐབ་པའི་གསང་ཚིག་དང་ལྡེ་མིག་ཚུ་ ཡང་ན་ཁྱོད་ཀྱི་མཛུབ་རྟགས།</li><li>དེ་ལག་ལེན་འཐབ་མི་ལས་ཁང་གིས་ ལན་སླབ་ནིའི་དོན་ལུ་ལག་ལེན་འཐབ་སྟེ་ ཉིན་གྲངས་ 30 ནང་བཏོན་གཏངམ་ཨིན། ལས་ཁང་དེའི་ལག་ལེན་གྱི་སྒྲིག་གཞི་བཤིག་མི་སྦེ་ རྟགས་བཀལ་བ་ཅིན་ ཡང་ན་ ཁྲིམས་ཀྱིས་བཞག་དགོཔ་བཟོ་བ་ཅིན་མ་གཏོགས།</li><li>ཁྱོད་ཀྱིས་ཆོག་ཐམ་མ་བྱིན་ཚུན་ཅི་ཡང་མི་གཏོང་། ཁྱོད་ཀྱིས་རྩིས་ཐོ་ནང་ཕྱིར་ལེན་འབད་ཚུགས།</li></ul><p>ཁྱོད་ཀྱིས་ཕྱིར་ལེན་འབད་པའི་སྐབས་ Coach དང་ཁྱོད་ཀྱི་ taf ཚུ་གིས་ཁྱོད་ལུ་ལན་འདེབས་མཚམས་འཇོག་ཨིནམ་དང་ གཡོག་ཚུ་ཁྱོད་ཀྱི་མོས་མཐུན་ལུ་བརྟེན་མི་ taf ཅིག་མཚམས་འཇོག་འབདཝ་ཨིན། ཁྱོད་ཀྱིས་ག་ཅི་ལུ་མོས་མཐུན་འབད་ཡི་ག་སྟོན་ནིའི་དོན་ལུ་ tafs གིས་ ཁྱོད་ཀྱིས་བྱིན་པའམ་ཕྱིར་འབུད་འབད་མི་ མོས་མཐུན་རེ་རེའི་ཐོ་ ནམ་ཨིན་ན་དང་ ཚིག་གི་ཐོན་རིམ་ག་ཅི་ཨིན་ན་དང་གཅིག་ཁར་ མཇུག་གི་བསྒྱུར་བཅོས་ལས་ལོ་ 10 བཞགཔ་ཨིན། ཁྱོད་ཀྱི་རྩིས་ཐོ་བཏོན་གཏང་པ་ཅིན་ དེ་ཧེ་མ་ར་བཏོན་གཏངམ་ཨིན། ཁ་གསལ་ <a href=\"/dz/privacy#ai-in-tafs\">KIFF གི་སྒེར་གསང་སྲིད་བྱུས།</a> ནང་ཡོད།</p></section>")
+			var templ_7745c5c3_Var11 string
+			templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(doorMailWords("dz"))
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_privacy.templ`, Line: 54, Col: 2172}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</li><li><strong>ཉོ་སྤྱོད།</strong> Solo དང་ཀེ་རེ་ཌིཊ་ཚོགས་པ་ཚུ་ App Store བརྒྱུད་དེ་ Apple གིས་ ཡང་ན་ Google Play གི་འཛིན་འགྱོ་བརྒྱུད་དེ་ Google གིས་ཚོང་འབདཝ་ཨིན། དེ་ཚུ་གིས་ང་བཅས་ལུ་ཅི་ཉོ་བ་ KIFF རྩིས་ཐོ་གང་གི་དོན་ལུ་ (ལམ་སང་ id ཅིག) དང་ ག་དུས་ དེ་ཚུའི་ཚོང་འབྲེལ་ཡང་ན་བཀོད་ཐོའི་ལོ་ཚུ་སླབ་ཨིན། དེ་ཚུ་གིས་ང་བཅས་ལུ་ཁྱོད་ཀྱི་ Apple ID ཡང་ན་ Google རྩིས་ཐོ། མིང་། གློག་འཕྲིན་ཁ་བྱང་ཡང་ན་ཀཱརཌ་མི་བྱིན།</li></ul><p>ཨེཔ་ལུ་དཔྱད་བརྟག་ཡང་ན་ཁྱབ་བསྒྲགས་རྗེས་འདེད་མེད།</p></section><section id=\"ai\"><h2>5. tafs ནང་ AI</h2><p>tafs གིས་ Coach དང་ཁྱོད་ཀྱི་ taf ཚུ་གི་དོན་ལུ་ Anthropic གི་ Claude AI ལག་ལེན་འཐབ། Anthropic ཡང་ན་ ང་བཅས་ཀྱི་ འོག་ལས་སྣོན་པ་ཚུ་གི་ཤོག་ལེབ་ནང་ཡོད་མི་ ནམ་མཁའི་ཞབས་ཏོག་བྱིན་མི་ཅིག་གིས་ ང་བཅས་ཀྱི་དོན་ལུ་ལག་ལེན་འཐབ་ཨིན། ག་འདི་ཨིན་ན་དང་ ག་ཏེ་ཨིན་ན་ ཤོག་ལེབ་དེ་ནང་བཀོད་དེ་ཡོད། ཨེཔ་གིས་ཁྱོད་ལུ་ཅི་ཡང་དེ་ལུ་མ་འགྱོ་བའི་ཧེ་མར་འདྲི།</p><ul><li>དེ་ལུ་གཏོང་མི། ཁྱོད་ཀྱིས་ Coach དང་ཁྱོད་ཀྱི་ taf ཚུ་ལུ་འབྲི་མི། ཁྱོད་ཀྱིས་སྦྲགས་མི་ཡིག་ཆ། ཁྱོད་ཀྱི་མཐུད་མི་ཨེཔ་ཚུ་གིས་ taf ལཱ་འབད་བའི་སྐབས་དེ་ལུ་ལོག་སྤྲོད་མི། དང་ Coach གིས་ཨེཔ་ནང་ཁྱོད་ལུ་རོགས་རམ་འབད་པའི་སྐབས་ཁྱོད་ཀྱི་འཆར་ངོས་ཐོག་ཡོད་མི།</li><li>Chrome ལས་: ཁ་སྣོན་གྱི་ཟུར་པང་ནང་ Coach ལུ་འབྲི་བའི་སྐབས་ མདུན་གྱི་ཤོག་ངོས (ཁྱོད་ཀྱིས་ Coach ལུ་ཤོག་ངོས་ལྷག་ནིའི་གནང་བ་བྱིན་ཚར་བའི་ཤུལ་ལས)། དེ་ཁ་ལས་ རང་གི་དྲ་ཚིགས་ཅིག་གུ་ཡོད་མི་ taf ཅིག་ལུ་ འབྲི་བའི་སྐབས་ཡང་ཨིན།</li><li>ནམ་ཡང་མི་གཏོང་མི། ཁྱོད་ཀྱི་མཐུད་མི་ཨེཔ་ཚུ་གིས་ལག་ལེན་འཐབ་པའི་གསང་ཚིག་དང་ལྡེ་མིག་ཚུ་ ཡང་ན་ཁྱོད་ཀྱི་མཛུབ་རྟགས།</li><li>དེ་ལག་ལེན་འཐབ་མི་ལས་ཁང་གིས་ ལན་སླབ་ནིའི་དོན་ལུ་ལག་ལེན་འཐབ་སྟེ་ ཉིན་གྲངས་ 30 ནང་བཏོན་གཏངམ་ཨིན། ལས་ཁང་དེའི་ལག་ལེན་གྱི་སྒྲིག་གཞི་བཤིག་མི་སྦེ་ རྟགས་བཀལ་བ་ཅིན་ ཡང་ན་ ཁྲིམས་ཀྱིས་བཞག་དགོཔ་བཟོ་བ་ཅིན་མ་གཏོགས།</li><li>ཁྱོད་ཀྱིས་ཆོག་ཐམ་མ་བྱིན་ཚུན་ཅི་ཡང་མི་གཏོང་། ཁྱོད་ཀྱིས་རྩིས་ཐོ་ནང་ཕྱིར་ལེན་འབད་ཚུགས།</li></ul><p>ཁྱོད་ཀྱིས་ཕྱིར་ལེན་འབད་པའི་སྐབས་ Coach དང་ཁྱོད་ཀྱི་ taf ཚུ་གིས་ཁྱོད་ལུ་ལན་འདེབས་མཚམས་འཇོག་ཨིནམ་དང་ གཡོག་ཚུ་ཁྱོད་ཀྱི་མོས་མཐུན་ལུ་བརྟེན་མི་ taf ཅིག་མཚམས་འཇོག་འབདཝ་ཨིན། ཁྱོད་ཀྱིས་ག་ཅི་ལུ་མོས་མཐུན་འབད་ཡི་ག་སྟོན་ནིའི་དོན་ལུ་ tafs གིས་ ཁྱོད་ཀྱིས་བྱིན་པའམ་ཕྱིར་འབུད་འབད་མི་ མོས་མཐུན་རེ་རེའི་ཐོ་ ནམ་ཨིན་ན་དང་ ཚིག་གི་ཐོན་རིམ་ག་ཅི་ཨིན་ན་དང་གཅིག་ཁར་ མཇུག་གི་བསྒྱུར་བཅོས་ལས་ལོ་ 10 བཞགཔ་ཨིན། ཁྱོད་ཀྱི་རྩིས་ཐོ་བཏོན་གཏང་པ་ཅིན་ དེ་ཧེ་མ་ར་བཏོན་གཏངམ་ཨིན། ཁ་གསལ་ <a href=\"/dz/privacy#ai-in-tafs\">KIFF གི་སྒེར་གསང་སྲིད་བྱུས།</a> ནང་ཡོད།</p><p>taf ཅིག་གིས་ སྒོ་བརྒྱུད་དེ་ རང་བཞིན་གྱིས་ བཏང་མི་ལན་དང་ དེ་གི་ Slack ཡང་ན་ Telegram བོཊི་གིས་ བཀོད་མི་ བཀོད་ཡིག་རེ་རེ་ AI ངོ་ཚབ་ཅིག་གིས་ བྲིས་ཡི་ དང་ ག་གི་ཚབ་ལུ་ཨིན་ན་ཟེར་ ཐིག་ཐྲན་ཅིག་གིས་ འགོ་བཙུགས་འོང་། taf ལུ་ ཚོང་སྡེ་ གཞི་སྒྲིག་འབད་དེ་ཡོད་པ་ཅིན་ ཚོང་སྡེ་དེ་ མེད་པ་ཅིན་ ཁྱོད་ཀྱིས་ སྟོན་ནི་ལུ་ གདམ་ཁ་རྐྱབ་མི་མིང་ དེ་ཡང་ མེད་པ་ཅིན་ ཁྱོད་ཀྱི་རྩིས་ཐོ་གི་ ཚོང་སྡེའི་མིང་། དེ་ཚུ་ ག་ཅི་ཡང་ གཞི་སྒྲིག་མ་འབད་བ་ཅིན་ Solo ནང་ མིང་ཅིག་ གདམ་ཁ་མ་རྐྱབ་པའི་ཧེ་མ་བཟུམ་ ཐིག་ཐྲན་དེ་གིས་ མི་ག་གི་མིང་ཡང་ མི་སྟོན། ཁྱོད་རང་གིས་ བཏང་མི་ལན་ནང་ taf གིས་ ཟིན་བྲིས་འབད་རུང་ ཐིག་ཐྲན་དེ་ མི་འོང་།</p></section>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -189,12 +198,12 @@ func TafsPrivacyDZ() templ.Component {
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var11 string
-				templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("dz").Sharing)
+				var templ_7745c5c3_Var12 string
+				templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("dz").Sharing)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_privacy.templ`, Line: 77, Col: 34}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_privacy.templ`, Line: 78, Col: 34}
 				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -207,12 +216,12 @@ func TafsPrivacyDZ() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var12 string
-			templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("dz"))
+			var templ_7745c5c3_Var13 string
+			templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("dz"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_privacy.templ`, Line: 93, Col: 756}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_privacy.templ`, Line: 94, Col: 756}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -220,17 +229,17 @@ func TafsPrivacyDZ() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			if DataExportShown {
+			if DoorCasesShown {
 				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, "<li>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var13 string
-				templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("dz").Kept)
+				var templ_7745c5c3_Var14 string
+				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesWords("dz").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_privacy.templ`, Line: 97, Col: 38}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_privacy.templ`, Line: 98, Col: 37}
 				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -239,20 +248,39 @@ func TafsPrivacyDZ() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "</ul><p>གཞན་ཆ་མཉམ་ <a href=\"/dz/privacy#retention\">KIFF གི་བསྐྱངས་ཚུལ་ཆ་ཤས།</a> ནང་ཡོད།</p></section><section id=\"lawful-bases\"><h2>9. ཁྲིམས་ལུགས་ཀྱི་གཞི།</h2><p>གན་རྒྱ་ལག་ལེན། ཁྱོད་ཀྱི་རྩིས་ཐོ་དང་ཁྱོད་ཀྱི་ taf ཚུ་འཁོར་ནི་ལུ། ཁྲིམས་ལུགས་ཀྱི་ཕན་ཐོགས། ཉེན་སྲུང་། གཤགས་འཚུབ་བཀག་ནི་དང་ལག་ལེན་ལོག་འཐབ་ཐོབ་ནི་ལུ། མོས་མཐུན། tafs ནང་ AI གི་དོན་ལུ་ (<a href=\"#ai\">ཆ་ཤས་ 5།</a>)། ཁྲིམས་ལུགས་ཀྱི་ཁུར། ཁྲལ་གྱི་ཐོ་བཀོད་ལུ། ཁ་གསལ་ <a href=\"/dz/privacy#lawful-bases\">KIFF གི་སྒེར་གསང་སྲིད་བྱུས།</a> ནང་ཡོད།</p></section><section id=\"rights\"><h2>10. ཁྱོད་ཀྱི་དབང་ཚད།</h2><p>GDPR གི་འོག་ལུ་ ཁྱོད་ཀྱིས་ཁྱོད་ཀྱི་གནས་ཚུལ་འཛུལ་སྤྱོད། དེ་ཡང་དག་བཟོ། བསུབ། ཚད་བཀག་ ཡང་ན་འཁྱེར་འགྱོ་ཚུགས་པའི་འདྲ་བཤུས་ཞུ་ཚུགས། ཁྲིམས་ལུགས་ཀྱི་ཕན་ཐོགས་ལུ་གཞི་བཞག་པའི་ལག་ལེན་ལུ་འགོག་ཚུགས། དང་མོས་མཐུན་ཕྱིར་ལེན་འབད་ཚུགས། <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a> ལུ་གློག་འཕྲིན་གཏང་། ང་བཅས་ཀྱིས་ དགོས་མེད་ཀྱི་ཕྱི་འགྱངས་མེད་པར་ ཟླ་བ་གཅིག་གི་ནང་ལན་འདེབས་འབད། ཞུ་བ་རྙོག་དྲགས་ཅན་ཅིག་ལུ་ ཟླ་བ་གཉིས་ཁ་སྐོང་དགོཔ་འོང་ཚེ་ ཟླ་བ་དང་པའི་ནང་ཁྱོད་ལུ་སླབ་འོང་། ")
+			if DataExportShown {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 21, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var15 string
+				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("dz").Kept)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_privacy.templ`, Line: 101, Col: 38}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "</ul><p>གཞན་ཆ་མཉམ་ <a href=\"/dz/privacy#retention\">KIFF གི་བསྐྱངས་ཚུལ་ཆ་ཤས།</a> ནང་ཡོད།</p></section><section id=\"lawful-bases\"><h2>9. ཁྲིམས་ལུགས་ཀྱི་གཞི།</h2><p>གན་རྒྱ་ལག་ལེན། ཁྱོད་ཀྱི་རྩིས་ཐོ་དང་ཁྱོད་ཀྱི་ taf ཚུ་འཁོར་ནི་ལུ། ཁྲིམས་ལུགས་ཀྱི་ཕན་ཐོགས། ཉེན་སྲུང་། གཤགས་འཚུབ་བཀག་ནི་དང་ལག་ལེན་ལོག་འཐབ་ཐོབ་ནི་ལུ། མོས་མཐུན། tafs ནང་ AI གི་དོན་ལུ་ (<a href=\"#ai\">ཆ་ཤས་ 5།</a>)། ཁྲིམས་ལུགས་ཀྱི་ཁུར། ཁྲལ་གྱི་ཐོ་བཀོད་ལུ། ཁ་གསལ་ <a href=\"/dz/privacy#lawful-bases\">KIFF གི་སྒེར་གསང་སྲིད་བྱུས།</a> ནང་ཡོད།</p></section><section id=\"rights\"><h2>10. ཁྱོད་ཀྱི་དབང་ཚད།</h2><p>GDPR གི་འོག་ལུ་ ཁྱོད་ཀྱིས་ཁྱོད་ཀྱི་གནས་ཚུལ་འཛུལ་སྤྱོད། དེ་ཡང་དག་བཟོ། བསུབ། ཚད་བཀག་ ཡང་ན་འཁྱེར་འགྱོ་ཚུགས་པའི་འདྲ་བཤུས་ཞུ་ཚུགས། ཁྲིམས་ལུགས་ཀྱི་ཕན་ཐོགས་ལུ་གཞི་བཞག་པའི་ལག་ལེན་ལུ་འགོག་ཚུགས། དང་མོས་མཐུན་ཕྱིར་ལེན་འབད་ཚུགས། <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a> ལུ་གློག་འཕྲིན་གཏང་། ང་བཅས་ཀྱིས་ དགོས་མེད་ཀྱི་ཕྱི་འགྱངས་མེད་པར་ ཟླ་བ་གཅིག་གི་ནང་ལན་འདེབས་འབད། ཞུ་བ་རྙོག་དྲགས་ཅན་ཅིག་ལུ་ ཟླ་བ་གཉིས་ཁ་སྐོང་དགོཔ་འོང་ཚེ་ ཟླ་བ་དང་པའི་ནང་ཁྱོད་ལུ་སླབ་འོང་། ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			var templ_7745c5c3_Var14 string
-			templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("dz"))
+			var templ_7745c5c3_Var16 string
+			templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("dz"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_privacy.templ`, Line: 108, Col: 1240}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_privacy.templ`, Line: 112, Col: 1240}
 			}
-			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "</p><p>ཁྱོད་ཀྱི་ tafs རྩིས་ཐོ་བསུབ་ནི་ལུ་ ཨེཔ་ཁ་ཕྱེ་ཞིནམ་ལས་ རྩིས་ཐོ་ལུ་འགྱོ་ <em>རྩིས་ཐོ་བསུབ</em> ལུ་མཛུབ་བཙུགས་ཞིནམ་ལས་ ངེས་གཏན་བཟོ། དེ་ལོག་སྟེ་མི་ཚུགས། ཅི་དང་ག་དུས་བསུབ་ཨིན་ན་དང་ གློག་འཕྲིན་གྱིས་ག་དེ་སྦེ་ཞུ་ཨིན་ན་འདི་ <a href=\"/dz/privacy#delete-account\">KIFF གི་སྒེར་གསང་སྲིད་བྱུས།</a> གིས་སླབ།</p><p>ཁྱོད་ཀྱིས་ <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">ཨེསྟོ་ནི་ཡ་གནས་ཚུལ་སྲུང་སྐྱོབ་ཞིབ་འཇུག་ལྷན་ཁག (Andmekaitse Inspektsioon)</a> ལུ་ ཡང་ན་ཁྱོད་སྡོད་ས་ཀྱི་ལྟ་རྟོག་སྡེ་ཚན་ལུ་སྙན་ཞུ་འབད་ཚུགས།</p><p><strong>ཁྱོད་ཀྱི་རྒྱལ་ཁབ།</strong> རྒྱལ་ཁབ་ལ་ལོ་ཅིག་གི་ཁྲིམས་གིས་སྲིད་བྱུས་འདི་གིས་སླབ་མི་ལས་ལྷག་པའི་དགོས་མཁོ་བཀོད། དེ་ཚུ་གིས་བསྣན་མི་ ཨིང་ཁ་དང་རྒྱལ་ཁབ་ཀྱི་སྐད་ཡིག་ནང་ <a href=\"/privacy/countries\">ཁྱོད་ཀྱི་རྒྱལ་ཁབ།</a> (ཨིང་ཁའི་ནང་) ནང་ཡོད།</p></section><section id=\"more\"><h2>11. ཉེན་སྲུང་། བུ་ཆུང་དང་འགྱུར་བ།</h2><p>ང་བཅས་ཀྱི་ཉེན་སྲུང་ཐབས་ལམ་ཚུ་ <a href=\"/security\">/security</a> (ཨིང་ཁའི་ནང་) ནང་ཡོད། tafs འདི་བུ་ཆུང་ཚུ་ལུ་དམིགས་བསལ་མེན་པས་ ང་བཅས་ཀྱིས་ལོ་ 16 གི་འོག་གི་བུ་ཆུང་ལས་སྒེར་གྱི་གནས་ཚུལ་ཤེས་བཞིན་དུ་མི་བསྡུ། <a href=\"/dz/privacy#changes\">KIFF གི་སྒེར་གསང་སྲིད་བྱུས།</a> གིས་རང་གི་སྲིད་བྱུས་ལུ་སླབ་མི་བཟུམ་སྦེ་ང་བཅས་ཀྱིས་སྲིད་བྱུས་འདི་བསྒྱུར།</p></section><section id=\"contact\"><h2>12. འབྲེལ་བ།</h2><p>སྒེར་གསང་གི་དྲི་བ་དང་ཞུ་བ། <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. ཁྲིམས་ལུགས་ཀྱི་གཞུང་འབྲེལ་བརྡ་དོན། <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. ཨེཔ་རང་གི་ཆ་རྐྱེན་ཚུ་ <a href=\"/dz/tafs/terms\">/tafs/terms</a> ནང་ཡོད།</p></section></article>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "</p><p>ཁྱོད་ཀྱི་ tafs རྩིས་ཐོ་བསུབ་ནི་ལུ་ ཨེཔ་ཁ་ཕྱེ་ཞིནམ་ལས་ རྩིས་ཐོ་ལུ་འགྱོ་ <em>རྩིས་ཐོ་བསུབ</em> ལུ་མཛུབ་བཙུགས་ཞིནམ་ལས་ ངེས་གཏན་བཟོ། དེ་ལོག་སྟེ་མི་ཚུགས། ཅི་དང་ག་དུས་བསུབ་ཨིན་ན་དང་ གློག་འཕྲིན་གྱིས་ག་དེ་སྦེ་ཞུ་ཨིན་ན་འདི་ <a href=\"/dz/privacy#delete-account\">KIFF གི་སྒེར་གསང་སྲིད་བྱུས།</a> གིས་སླབ།</p><p>ཁྱོད་ཀྱིས་ <a href=\"https://www.aki.ee/en\" target=\"_blank\" rel=\"noopener\">ཨེསྟོ་ནི་ཡ་གནས་ཚུལ་སྲུང་སྐྱོབ་ཞིབ་འཇུག་ལྷན་ཁག (Andmekaitse Inspektsioon)</a> ལུ་ ཡང་ན་ཁྱོད་སྡོད་ས་ཀྱི་ལྟ་རྟོག་སྡེ་ཚན་ལུ་སྙན་ཞུ་འབད་ཚུགས།</p><p><strong>ཁྱོད་ཀྱི་རྒྱལ་ཁབ།</strong> རྒྱལ་ཁབ་ལ་ལོ་ཅིག་གི་ཁྲིམས་གིས་སྲིད་བྱུས་འདི་གིས་སླབ་མི་ལས་ལྷག་པའི་དགོས་མཁོ་བཀོད། དེ་ཚུ་གིས་བསྣན་མི་ ཨིང་ཁ་དང་རྒྱལ་ཁབ་ཀྱི་སྐད་ཡིག་ནང་ <a href=\"/privacy/countries\">ཁྱོད་ཀྱི་རྒྱལ་ཁབ།</a> (ཨིང་ཁའི་ནང་) ནང་ཡོད།</p></section><section id=\"more\"><h2>11. ཉེན་སྲུང་། བུ་ཆུང་དང་འགྱུར་བ།</h2><p>ང་བཅས་ཀྱི་ཉེན་སྲུང་ཐབས་ལམ་ཚུ་ <a href=\"/security\">/security</a> (ཨིང་ཁའི་ནང་) ནང་ཡོད། tafs འདི་བུ་ཆུང་ཚུ་ལུ་དམིགས་བསལ་མེན་པས་ ང་བཅས་ཀྱིས་ལོ་ 16 གི་འོག་གི་བུ་ཆུང་ལས་སྒེར་གྱི་གནས་ཚུལ་ཤེས་བཞིན་དུ་མི་བསྡུ། <a href=\"/dz/privacy#changes\">KIFF གི་སྒེར་གསང་སྲིད་བྱུས།</a> གིས་རང་གི་སྲིད་བྱུས་ལུ་སླབ་མི་བཟུམ་སྦེ་ང་བཅས་ཀྱིས་སྲིད་བྱུས་འདི་བསྒྱུར།</p></section><section id=\"contact\"><h2>12. འབྲེལ་བ།</h2><p>སྒེར་གསང་གི་དྲི་བ་དང་ཞུ་བ། <a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>. ཁྲིམས་ལུགས་ཀྱི་གཞུང་འབྲེལ་བརྡ་དོན། <a href=\"mailto:legal@kiff.dev\">legal@kiff.dev</a>. ཨེཔ་རང་གི་ཆ་རྐྱེན་ཚུ་ <a href=\"/dz/tafs/terms\">/tafs/terms</a> ནང་ཡོད།</p></section></article>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -285,90 +313,71 @@ func tafsPrivacyGoogleDZ() templ.Component {
 			}()
 		}
 		ctx = templ.InitializeContext(ctx)
-		templ_7745c5c3_Var15 := templ.GetChildren(ctx)
-		if templ_7745c5c3_Var15 == nil {
-			templ_7745c5c3_Var15 = templ.NopComponent
+		templ_7745c5c3_Var17 := templ.GetChildren(ctx)
+		if templ_7745c5c3_Var17 == nil {
+			templ_7745c5c3_Var17 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 23, "<section id=\"google\"><h2>6. Google ལག་ལེན་པའི་གནས་ཚུལ།</h2>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "<section id=\"google\"><h2>6. Google ལག་ལེན་པའི་གནས་ཚུལ།</h2>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("dz")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 24, "<p>ཁྱོད་ཀྱིས་ཞུ་བའི་སྐབས་ tafs གིས་ taf ཅིག་ཁྱོད་ཀྱི་ Google རྩིས་ཐོ་ལུ་ དཔེར་ན་དེའི་ལས་ཀ་གིས་ལག་ལེན་འཐབ་མི་ Google Sheets ཡང་ན་ Google Calendar ལུ་ ཨེཔ་གི་ཨེཔ་མཐུད་ནང་མཐུདཔ་ཨིན། ཆ་ཤས་འདི་གིས་ tafs གིས་ Google ལས་འཐོབ་མི་གནས་ཚུལ་ལུ་ཅི་འབདཝ་ཨིན་ན་སླབ།</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "<p>ཁྱོད་ཀྱིས་ཞུ་བའི་སྐབས་ tafs གིས་ taf ཅིག་ཁྱོད་ཀྱི་ Google རྩིས་ཐོ་ལུ་ དཔེར་ན་དེའི་ལས་ཀ་གིས་ལག་ལེན་འཐབ་མི་ Google Sheets ཡང་ན་ Google Calendar ལུ་ ཨེཔ་གི་ཨེཔ་མཐུད་ནང་མཐུདཔ་ཨིན། ཆ་ཤས་འདི་གིས་ tafs གིས་ Google ལས་འཐོབ་མི་གནས་ཚུལ་ལུ་ཅི་འབདཝ་ཨིན་ན་སླབ།</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 25, "<p>ཁྱོད་ཀྱིས་ཞུ་བའི་སྐབས་ tafs གིས་ taf ཅིག་ཁྱོད་ཀྱི་ Google རྩིས་ཐོ་ལུ་ དཔེར་ན་ཁྱོད་ཀྱི་ Gmail ལུ་ ཡང་ན་དེའི་ལས་ཀ་གིས་ལག་ལེན་འཐབ་མི་ Google Calendar ཡང་ན་ Google Sheets ལུ་ ཨེཔ་གི་ཨེཔ་མཐུད་ནང་མཐུདཔ་ཨིན། ཆ་ཤས་འདི་གིས་ tafs གིས་ Google ལས་འཐོབ་མི་གནས་ཚུལ་ལུ་ཅི་འབདཝ་ཨིན་ན་སླབ།</p>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "<p>ཁྱོད་ཀྱིས་ཞུ་བའི་སྐབས་ tafs གིས་ taf ཅིག་ཁྱོད་ཀྱི་ Google རྩིས་ཐོ་ལུ་ དཔེར་ན་ཁྱོད་ཀྱི་ Gmail ལུ་ ཡང་ན་དེའི་ལས་ཀ་གིས་ལག་ལེན་འཐབ་མི་ Google Calendar ཡང་ན་ Google Sheets ལུ་ ཨེཔ་གི་ཨེཔ་མཐུད་ནང་མཐུདཔ་ཨིན། ཆ་ཤས་འདི་གིས་ tafs གིས་ Google ལས་འཐོབ་མི་གནས་ཚུལ་ལུ་ཅི་འབདཝ་ཨིན་ན་སླབ།</p>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 26, "<ul>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "<ul>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("dz")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, "<li><strong>དེ་གིས་ཅི་ལྷག་ཅི་འབྲི།</strong> taf གི་ལས་ཀ་གིས་དགོ་མི། དེ་གིས་གསར་བཅོས་འབད་བཞག་མི་ཐིག་ཤོག་དང་ དེ་གིས་ལྟ་རྟོག་འབད་མི་ལོ་ཐོ་ཚུ་ནང་གི་བྱུང་རིམ། དེ་གིས་དེ་ཚུ་བསྒྱུར་ནི་ taf གི་ Card གིས་གནང་མི་གནས་ཚུལ་ནང་རྐྱངམ་གཅིག་ཨིནམ་དང་ Card གི་ཚད་འཛིན་ལས་འདས་མི་གང་ཡང་Card གིས་སྟོན་དོ་བཟུམ་ ཁྱོད་ཀྱི་ཆ་འཇོག་ལུ་སྒུགཔ་ཨིན་ ཡང་ན་ བཀག་ཆ་འབདཝ་ཨིན།</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "<li><strong>དེ་གིས་ཅི་ལྷག་ཅི་འབྲི།</strong> taf གི་ལས་ཀ་གིས་དགོ་མི། དེ་གིས་གསར་བཅོས་འབད་བཞག་མི་ཐིག་ཤོག་དང་ དེ་གིས་ལྟ་རྟོག་འབད་མི་ལོ་ཐོ་ཚུ་ནང་གི་བྱུང་རིམ། དེ་གིས་དེ་ཚུ་བསྒྱུར་ནི་ taf གི་ Card གིས་གནང་མི་གནས་ཚུལ་ནང་རྐྱངམ་གཅིག་ཨིནམ་དང་ Card གི་ཚད་འཛིན་ལས་འདས་མི་གང་ཡང་Card གིས་སྟོན་དོ་བཟུམ་ ཁྱོད་ཀྱི་ཆ་འཇོག་ལུ་སྒུགཔ་ཨིན་ ཡང་ན་ བཀག་ཆ་འབདཝ་ཨིན།</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, "<li><strong>དེ་གིས་ཅི་ལྷག་ཅི་འབྲི།</strong> taf གི་ལས་ཀ་གིས་དགོ་མི། ཁྱོད་ཀྱི་ Gmail ནང་ ལན་དགོ་མི་ཚུ་འཚོལ་ནི་ལུ་དེ་གིས་ཁྱོད་ཀྱི་འཕྲིན་ཡིག་དང་སྐད་རྒྱུན་ཚུ་ལྷག་ཞིནམ་ལས་ སྒྲིག་བྲིས་ཚུ་འབྲི། དེ་གིས་གློག་འཕྲིན་གཏང་ནི་ taf གི་ Card གིས་གནང་མི་གནས་ཚུལ་ནང་རྐྱངམ་གཅིག་ཨིན། Google Calendar དང་ Google Sheets ནང་ དེ་གིས་ལྟ་རྟོག་འབད་མི་ལོ་ཐོ་ཚུ་ནང་གི་བྱུང་རིམ་ ཡང་ན་གསར་བཅོས་འབད་བཞག་མི་ཐིག་ཤོག་ཚུ་ལྷག་ཞིནམ་ལས་ དེ་ཚུ་བསྒྱུར་ནི་ taf གི་ Card གིས་གནང་མི་གནས་ཚུལ་ནང་རྐྱངམ་གཅིག་ཨིན། ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "<li><strong>དེ་གིས་ཅི་ལྷག་ཅི་འབྲི།</strong> taf གི་ལས་ཀ་གིས་དགོ་མི། ཁྱོད་ཀྱི་ Gmail ནང་ ལན་དགོ་མི་ཚུ་འཚོལ་ནི་ལུ་དེ་གིས་ཁྱོད་ཀྱི་འཕྲིན་ཡིག་དང་སྐད་རྒྱུན་ཚུ་ལྷག་ཞིནམ་ལས་ སྒྲིག་བྲིས་ཚུ་འབྲི། དེ་གིས་གློག་འཕྲིན་གཏང་ནི་ taf གི་ Card གིས་གནང་མི་གནས་ཚུལ་ནང་རྐྱངམ་གཅིག་ཨིན། Google Calendar དང་ Google Sheets ནང་ དེ་གིས་ལྟ་རྟོག་འབད་མི་ལོ་ཐོ་ཚུ་ནང་གི་བྱུང་རིམ་ ཡང་ན་གསར་བཅོས་འབད་བཞག་མི་ཐིག་ཤོག་ཚུ་ལྷག་ཞིནམ་ལས་ དེ་ཚུ་བསྒྱུར་ནི་ taf གི་ Card གིས་གནང་མི་གནས་ཚུལ་ནང་རྐྱངམ་གཅིག་ཨིན། ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if googleListed("Google Tasks") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, "Google Tasks ནང་ དེ་གིས་ལྟ་རྟོག་འབད་མི་ལས་ཀའི་ཐོ་ཡིག་ལྷག་ཞིནམ་ལས་ ལས་ཀ་ཚུ་བསྣན་ཡང་ན་མཇུག་བསྡུ་ཡང་ན་སྤོ་ཡང་ན་བསུབ་ནི་ taf གི་ Card གིས་གནང་མི་གནས་ཚུལ་ནང་རྐྱངམ་གཅིག་ཨིན། ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "Google Tasks ནང་ དེ་གིས་ལྟ་རྟོག་འབད་མི་ལས་ཀའི་ཐོ་ཡིག་ལྷག་ཞིནམ་ལས་ ལས་ཀ་ཚུ་བསྣན་ཡང་ན་མཇུག་བསྡུ་ཡང་ན་སྤོ་ཡང་ན་བསུབ་ནི་ taf གི་ Card གིས་གནང་མི་གནས་ཚུལ་ནང་རྐྱངམ་གཅིག་ཨིན། ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 30, "Card གི་ཚད་འཛིན་ལས་འདས་མི་གང་ཡང་Card གིས་སྟོན་དོ་བཟུམ་ ཁྱོད་ཀྱི་ཆ་འཇོག་ལུ་སྒུགཔ་ཨིན་ ཡང་ན་ བཀག་ཆ་འབདཝ་ཨིན།</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "Card གི་ཚད་འཛིན་ལས་འདས་མི་གང་ཡང་Card གིས་སྟོན་དོ་བཟུམ་ ཁྱོད་ཀྱི་ཆ་འཇོག་ལུ་སྒུགཔ་ཨིན་ ཡང་ན་ བཀག་ཆ་འབདཝ་ཨིན།</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 31, "<li><strong>ཅིའི་ཕྱིར།</strong> taf དེའི་དོན་ལུ་ཁྱོད་ཀྱིས་གཞི་སྒྲིག་འབད་མི་ལས་ཀ་འབད་ནི་དང་ དེ་ Google རྩིས་ཐོ་གང་ལུ་མཐུདཔ་ཨིན་ན་ཁྱོད་ལུ་སྟོན་ནི་ལུ་རྐྱངམ་གཅིག། དེའི་གློག་འཕྲིན་ཁ་བྱང་ ཁྱོད་ཀྱིས་མཐུད་མཚམས་བཅད་ཚུན་མཐུད་མཚམས་དང་གཅིག་ཁར་བཞག།</li>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "<li><strong>ཅིའི་ཕྱིར།</strong> taf དེའི་དོན་ལུ་ཁྱོད་ཀྱིས་གཞི་སྒྲིག་འབད་མི་ལས་ཀ་འབད་ནི་དང་ དེ་ Google རྩིས་ཐོ་གང་ལུ་མཐུདཔ་ཨིན་ན་ཁྱོད་ལུ་སྟོན་ནི་ལུ་རྐྱངམ་གཅིག། དེའི་གློག་འཕྲིན་ཁ་བྱང་ ཁྱོད་ཀྱིས་མཐུད་མཚམས་བཅད་ཚུན་མཐུད་མཚམས་དང་གཅིག་ཁར་བཞག།</li>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) > 0 || len(googleInHouse("dz")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "<li><strong>Google ཨེཔ་རེ་རེ་ག་དེ་སྦེ་མཐུདཔ་ཨིན་ན།</strong><ul>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, "<li><strong>Google ཨེཔ་རེ་རེ་ག་དེ་སྦེ་མཐུདཔ་ཨིན་ན།</strong><ul>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			if len(googleManaged()) > 0 {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 33, "<li>ང་བཅས་ཀྱི་ནང་འཛུལ་ཕྱོགས་མཐུན་མི་བརྒྱུད་དེ། <a href=\"/subprocessors\">/subprocessors</a> (ཨིང་ཁའི་ནང་) ནང་ཐོ་བཀོད་འབད་མི: ")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<li>ང་བཅས་ཀྱི་ནང་འཛུལ་ཕྱོགས་མཐུན་མི་བརྒྱུད་དེ། <a href=\"/subprocessors\">/subprocessors</a> (ཨིང་ཁའི་ནང་) ནང་ཐོ་བཀོད་འབད་མི: ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var16 string
-				templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
+				var templ_7745c5c3_Var18 string
+				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_privacy.templ`, Line: 152, Col: 297}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_privacy.templ`, Line: 156, Col: 297}
 				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 34, ".</li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			if len(googleInHouse("dz")) > 0 {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 35, "<li>tafs རང་གི་ Google ནང་འཛུལ་བརྒྱུད་དེ། བར་ན་ལས་ཁུངས་གཞན་མེད་པར: ")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var17 string
-				templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_privacy.templ`, Line: 155, Col: 199}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -377,255 +386,274 @@ func tafsPrivacyGoogleDZ() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			for _, a := range googlePending("dz") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "<li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var18 string
-				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_privacy.templ`, Line: 159, Col: 16}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
+			if len(googleInHouse("dz")) > 0 {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 37, "<li>tafs རང་གི་ Google ནང་འཛུལ་བརྒྱུད་དེ། བར་ན་ལས་ཁུངས་གཞན་མེད་པར: ")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				var templ_7745c5c3_Var19 string
-				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("dz"))
+				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_privacy.templ`, Line: 159, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_privacy.templ`, Line: 159, Col: 199}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				var templ_7745c5c3_Var20 string
-				templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("dz").Line)
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, ".</li>")
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_privacy.templ`, Line: 159, Col: 75}
+					return templ_7745c5c3_Err
+				}
+			}
+			for _, a := range googlePending("dz") {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var20 string
+				templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_privacy.templ`, Line: 163, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 38, " ")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
 				var templ_7745c5c3_Var21 string
-				templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("dz").AsksFor)
+				templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("dz"))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_privacy.templ`, Line: 160, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_privacy.templ`, Line: 163, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 39, "<ul>")
+				var templ_7745c5c3_Var22 string
+				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("dz").Line)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_privacy.templ`, Line: 163, Col: 75}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, " ")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var23 string
+				templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("dz").AsksFor)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_privacy.templ`, Line: 164, Col: 42}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "<ul>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 				for _, s := range a.Scopes {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 40, "<li><code>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "<li><code>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					var templ_7745c5c3_Var22 string
-					templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
+					var templ_7745c5c3_Var24 string
+					templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_privacy.templ`, Line: 163, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_privacy.templ`, Line: 167, Col: 26}
 					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 41, "</code>: ")
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					var templ_7745c5c3_Var23 string
-					templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_privacy.templ`, Line: 163, Col: 45}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 42, "</li>")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "</ul></li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "</ul>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if googleBoth() {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "གཉིས་ཀྱི་ནང་མིང་བཀོད་པའི་ཨེཔ་ཅིག་ཁྱོད་ཀྱི་རྩིས་ཐོ་ལུ་བརྟེན་ཏེ་ཐབས་ལམ་གཅིག་ཡང་ན་གཞན་ཅིག་གིས་མཐུདཔ་ཨིན། Google རང་གི་ནང་འཛུལ་ཤོག་ལེབ་གིས་ཁྱོད་ཀྱིས་ཅི་ལུ་ཆོག་ཐམ་བྱིན་དོ་ཡོདཔ་སྟོན།")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, "</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		}
-		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "<li><strong>ཁྱོད་ཀྱིས་ཆོག་ཐམ་བྱིན་མི།</strong> ཁྱོད་ཀྱིས་ Google རང་གི་ཤོག་ལེབ་ནང་ནང་འཛུལ་འབད་ཞིནམ་ལས་ཆོག་ཐམ་བྱིན་ནི་ཅི་ཨིན་ན་སེལ་འཐུ་འབདཝ་ཨིན།<ul><li><strong>ང་བཅས་ཀྱི་ནང་འཛུལ་ཕྱོགས་མཐུན་མི་བརྒྱུད་དེ།</strong> tafs གིས་ taf གི་ལག་ཆ་ཚུ་གིས་དགོ་མི་འཛུལ་སྒོ་རྐྱངམ་གཅིག་ཞུ། འཛུལ་སྒོ་ཕྲ་མོ་དེ་མི་འབད་བཏུབ་པ་ཅིན་ ཨེཔ་གི་རྒྱུན་ལྡན་འཛུལ་སྒོ་ཞུཝ་ཨིནམ་དང་ ཁྱོད་ཀྱིས་ནང་འཛུལ་མ་འབད་བའི་ཧེ་མར་དེ་སླབ། རྒྱུན་ལྡན་འཛུལ་སྒོ་ནང་ taf གིས་ལག་ལེན་མི་འཐབ་པའི་སྒེར་གྱི་གནས་ཚུལ་ཚུད་པ་ཅིན་ tafs གིས་མི་མཐུད།</li><li><strong>tafs རང་གི་ Google ནང་འཛུལ་བརྒྱུད་དེ།</strong> ནང་འཛུལ་གྱིས་ཨེཔ་དེའི་དོན་ལུ་འོག་ལུ་ཐོ་བཀོད་འབད་མི་འཛུལ་སྒོ་ཆ་མཉམ་དུས་གཅིག་ལུ་ཞུ། taf གིས་ཀློགས་རྐྱངམ་གཅིག་འབད་རུང་།</li></ul></li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		} else if len(googleInHouse("dz")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, "<li><strong>ཁྱོད་ཀྱིས་ཆོག་ཐམ་བྱིན་མི།</strong> ཁྱོད་ཀྱིས་ Google རང་གི་ཤོག་ལེབ་ནང་ནང་འཛུལ་འབད་ཞིནམ་ལས་ཆོག་ཐམ་བྱིན་ནི་ཅི་ཨིན་ན་སེལ་འཐུ་འབདཝ་ཨིན། ནང་འཛུལ་གྱིས་ཨེཔ་དེའི་དོན་ལུ་འོག་ལུ་ཐོ་བཀོད་འབད་མི་འཛུལ་སྒོ་ཆ་མཉམ་དུས་གཅིག་ལུ་ཞུ། taf གིས་ཀློགས་རྐྱངམ་གཅིག་འབད་རུང་།</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "<li><strong>ཁྱོད་ཀྱིས་ཆོག་ཐམ་བྱིན་མི།</strong> ཁྱོད་ཀྱིས་ Google རང་གི་ཤོག་ལེབ་ནང་ནང་འཛུལ་འབད་ཞིནམ་ལས་ཆོག་ཐམ་བྱིན་ནི་ཅི་ཨིན་ན་སེལ་འཐུ་འབདཝ་ཨིན། tafs གིས་ taf གི་ལག་ཆ་ཚུ་གིས་དགོ་མི་འཛུལ་སྒོ་རྐྱངམ་གཅིག་ཞུ། འཛུལ་སྒོ་ཕྲ་མོ་དེ་མི་འབད་བཏུབ་པ་ཅིན་ ཨེཔ་གི་རྒྱུན་ལྡན་འཛུལ་སྒོ་ཞུཝ་ཨིནམ་དང་ ཁྱོད་ཀྱིས་ནང་འཛུལ་མ་འབད་བའི་ཧེ་མར་དེ་སླབ། རྒྱུན་ལྡན་འཛུལ་སྒོ་ནང་ taf གིས་ལག་ལེན་མི་འཐབ་པའི་སྒེར་གྱི་གནས་ཚུལ་ཚུད་པ་ཅིན་ tafs གིས་མི་མཐུད།</li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "<li><strong>taf གིས་དེ་ག་དེ་སྦེ་ལག་ལེན་འཐབ་ཨིན་ན།</strong> taf གིས་དེའི་ Card ནང་ཆ་འཇོག་འབད་མི་ལག་ཆ་ཚུ་རྐྱངམ་གཅིག་ལག་ལེན་འཐབ། ཅི་ཡང་མ་གཏང་བའི་ཧེ་མར་ཁ་པར་རེ་རེ་ལག་ཆ་དེ་དང་རྩོད་རྒྱུན་དེ་ཚུའི་ཆོག་ཐམ་ཅིག་དང་མཉམ་བརྟག་ཞིབ་འབདཝ་ཨིནམ་དང་ ཁྱོད་ཀྱིས་བྱིན་མི་འཛུལ་སྒོ་ལས་ཕྱིར་ཡོད་པའི་ཁ་པར་ཅིག་ངོས་ལེན་མི་འབད། བྱ་བ་གང་ཐེངས་རེ་རེ་ཁྱོད་ཀྱི་ཆ་འཇོག་འདྲི་ཨིན་ན་འདི་ Card ནང་གཞི་སྒྲིག་འབད་ཡོད།</li>")
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		if len(googleInHouse("dz")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "<li>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			if googleBoth() {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "<strong>tafs རང་གི་ Google ནང་འཛུལ་གྱིས་ཞུ་མི་འཛུལ་སྒོ།</strong>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			} else {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "<strong>tafs གིས་ཞུ་མི་འཛུལ་སྒོ།</strong>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "<ul>")
-			if templ_7745c5c3_Err != nil {
-				return templ_7745c5c3_Err
-			}
-			for _, a := range googleInHouse("dz") {
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "<li>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				var templ_7745c5c3_Var24 string
-				templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
-				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_privacy.templ`, Line: 198, Col: 16}
-				}
-				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "<ul>")
-				if templ_7745c5c3_Err != nil {
-					return templ_7745c5c3_Err
-				}
-				for _, s := range a.Scopes {
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, "<li><code>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 43, "</code>: ")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 					var templ_7745c5c3_Var25 string
-					templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
+					templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_privacy.templ`, Line: 201, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_privacy.templ`, Line: 167, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "</code>: ")
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					var templ_7745c5c3_Var26 string
-					templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
-					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_privacy.templ`, Line: 201, Col: 45}
-					}
-					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
-					if templ_7745c5c3_Err != nil {
-						return templ_7745c5c3_Err
-					}
-					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 59, "</li>")
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 44, "</li>")
 					if templ_7745c5c3_Err != nil {
 						return templ_7745c5c3_Err
 					}
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "</ul></li>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 45, "</ul></li>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "</ul>ནང་འཛུལ་གྱིས་ཅི་ཚད་ཆོག་ཐམ་བྱིན་རུང་ taf གིས་དེའི་ Card གི་ནང་ལག་ཆ་ཚུ་རྐྱངམ་གཅིག་ལག་ལེན་འཐབ།</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 46, "</ul>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if googleBoth() {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 47, "གཉིས་ཀྱི་ནང་མིང་བཀོད་པའི་ཨེཔ་ཅིག་ཁྱོད་ཀྱི་རྩིས་ཐོ་ལུ་བརྟེན་ཏེ་ཐབས་ལམ་གཅིག་ཡང་ན་གཞན་ཅིག་གིས་མཐུདཔ་ཨིན། Google རང་གི་ནང་འཛུལ་ཤོག་ལེབ་གིས་ཁྱོད་ཀྱིས་ཅི་ལུ་ཆོག་ཐམ་བྱིན་དོ་ཡོདཔ་སྟོན།")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 48, "</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
 		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 62, "<li><strong>ཁྱོད་ཀྱི་ནང་འཛུལ་སུ་གིས་བཞག་ཨིན་ན།</strong><ul><li><strong>ང་བཅས་ཀྱི་ནང་འཛུལ་ཕྱོགས་མཐུན་མི་བརྒྱུད་དེ།</strong> ཁྱོད་ཀྱི་ Google ནང་འཛུལ་འདི་ <a href=\"/subprocessors\">/subprocessors</a> (ཨིང་ཁའི་ནང་) ནང་ཐོ་བཀོད་འབད་མི་ང་བཅས་ཀྱི་ནང་འཛུལ་ཕྱོགས་མཐུན་མི་གིས་བཞགཔ་ཨིནམ་དང་ ནམ་ཡང་ taf ཡང་ན་ planque ལུ་མི་བྱིན། taf དང་ tafs གཉིས་ཀྱིས་ཁྱོད་ཀྱི་གསང་ཚིག་ཡང་ན་ Google token ཚུ་མི་མཐོང་། འཛུལ་སྒོ་གཅིག་པ་དགོ་མི་ཁྱོད་ཀྱི་ taf གཞན་ཅིག་གིས་ནང་འཛུལ་དེ་བསྐྱར་ལག་ལེན་འཐབ་ཨིནམ་དང་ taf རེ་རེ་གིས་ཁྱོད་ཀྱིས་དེ་ལུ་ཆ་འཇོག་འབད་མི་ལག་ཆ་ཚུ་རྐྱངམ་གཅིག་ལག་ལེན་འཐབ།</li><li><strong>tafs རང་གི་ Google ནང་འཛུལ་བརྒྱུད་དེ།</strong> tafs རང་གི་མཐུད་མཚམས་ཞབས་ཏོག་ planque གིས་ཁྱོད་ཀྱི་ Google token འདི་ཁྱོད་ཀྱི་ལས་ཁུངས་ལུ་ ཡུ་རོབ་མཐུན་ཚོགས་ (ཨཱ་ཡར་ལེནཌ) ནང་ AWS KMS དང་གཅིག་ཁར་གསང་བསྡམས་ཏེ་བཞག་ཨིནམ་དང་ taf གི་ Card གིས་གནང་མི་ཁ་པར་ཅིག་འབད་ནི་ལུ་རྐྱངམ་གཅིག་ལག་ལེན་འཐབ། ནམ་ཡང་ taf ལུ་མི་བྱིན། taf དང་ AI ཟུར་དཔེ་གཉིས་ཀྱིས་ཁྱོད་ཀྱི་གསང་ཚིག་ཡང་ན་ Google token ཚུ་མི་མཐོང་། འཛུལ་སྒོ་གཅིག་པ་དགོ་མི་ཁྱོད་ཀྱི་ taf གཞན་ཅིག་གིས་ནང་འཛུལ་དེ་བསྐྱར་ལག་ལེན་འཐབ་ཨིནམ་དང་ taf རེ་རེ་གིས་ཁྱོད་ཀྱིས་དེ་ལུ་ཆ་འཇོག་འབད་མི་ལག་ཆ་ཚུ་རྐྱངམ་གཅིག་ལག་ལེན་འཐབ།</li></ul></li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "<li><strong>ཁྱོད་ཀྱིས་ཆོག་ཐམ་བྱིན་མི།</strong> ཁྱོད་ཀྱིས་ Google རང་གི་ཤོག་ལེབ་ནང་ནང་འཛུལ་འབད་ཞིནམ་ལས་ཆོག་ཐམ་བྱིན་ནི་ཅི་ཨིན་ན་སེལ་འཐུ་འབདཝ་ཨིན།<ul><li><strong>ང་བཅས་ཀྱི་ནང་འཛུལ་ཕྱོགས་མཐུན་མི་བརྒྱུད་དེ།</strong> tafs གིས་ taf གི་ལག་ཆ་ཚུ་གིས་དགོ་མི་འཛུལ་སྒོ་རྐྱངམ་གཅིག་ཞུ། འཛུལ་སྒོ་ཕྲ་མོ་དེ་མི་འབད་བཏུབ་པ་ཅིན་ ཨེཔ་གི་རྒྱུན་ལྡན་འཛུལ་སྒོ་ཞུཝ་ཨིནམ་དང་ ཁྱོད་ཀྱིས་ནང་འཛུལ་མ་འབད་བའི་ཧེ་མར་དེ་སླབ། རྒྱུན་ལྡན་འཛུལ་སྒོ་ནང་ taf གིས་ལག་ལེན་མི་འཐབ་པའི་སྒེར་གྱི་གནས་ཚུལ་ཚུད་པ་ཅིན་ tafs གིས་མི་མཐུད།</li><li><strong>tafs རང་གི་ Google ནང་འཛུལ་བརྒྱུད་དེ།</strong> ནང་འཛུལ་གྱིས་ཨེཔ་དེའི་དོན་ལུ་འོག་ལུ་ཐོ་བཀོད་འབད་མི་འཛུལ་སྒོ་ཆ་མཉམ་དུས་གཅིག་ལུ་ཞུ། taf གིས་ཀློགས་རྐྱངམ་གཅིག་འབད་རུང་།</li></ul></li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else if len(googleInHouse("dz")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "<li><strong>ཁྱོད་ཀྱི་ནང་འཛུལ་སུ་གིས་བཞག་ཨིན་ན།</strong> tafs རང་གི་མཐུད་མཚམས་ཞབས་ཏོག་ planque གིས་ཁྱོད་ཀྱི་ Google token འདི་ཁྱོད་ཀྱི་ལས་ཁུངས་ལུ་ ཡུ་རོབ་མཐུན་ཚོགས་ (ཨཱ་ཡར་ལེནཌ) ནང་ AWS KMS དང་གཅིག་ཁར་གསང་བསྡམས་ཏེ་བཞག་ཨིནམ་དང་ taf གི་ Card གིས་གནང་མི་ཁ་པར་ཅིག་འབད་ནི་ལུ་རྐྱངམ་གཅིག་ལག་ལེན་འཐབ། ནམ་ཡང་ taf ལུ་མི་བྱིན། taf དང་ AI ཟུར་དཔེ་གཉིས་ཀྱིས་ཁྱོད་ཀྱི་གསང་ཚིག་ཡང་ན་ Google token ཚུ་མི་མཐོང་། འཛུལ་སྒོ་གཅིག་པ་དགོ་མི་ཁྱོད་ཀྱི་ taf གཞན་ཅིག་གིས་ནང་འཛུལ་དེ་བསྐྱར་ལག་ལེན་འཐབ་ཨིནམ་དང་ taf རེ་རེ་གིས་ཁྱོད་ཀྱིས་དེ་ལུ་ཆ་འཇོག་འབད་མི་ལག་ཆ་ཚུ་རྐྱངམ་གཅིག་ལག་ལེན་འཐབ།</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 50, "<li><strong>ཁྱོད་ཀྱིས་ཆོག་ཐམ་བྱིན་མི།</strong> ཁྱོད་ཀྱིས་ Google རང་གི་ཤོག་ལེབ་ནང་ནང་འཛུལ་འབད་ཞིནམ་ལས་ཆོག་ཐམ་བྱིན་ནི་ཅི་ཨིན་ན་སེལ་འཐུ་འབདཝ་ཨིན། ནང་འཛུལ་གྱིས་ཨེཔ་དེའི་དོན་ལུ་འོག་ལུ་ཐོ་བཀོད་འབད་མི་འཛུལ་སྒོ་ཆ་མཉམ་དུས་གཅིག་ལུ་ཞུ། taf གིས་ཀློགས་རྐྱངམ་གཅིག་འབད་རུང་།</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 64, "<li><strong>ཁྱོད་ཀྱི་ནང་འཛུལ་སུ་གིས་བཞག་ཨིན་ན།</strong> ཁྱོད་ཀྱི་ Google ནང་འཛུལ་འདི་ <a href=\"/subprocessors\">/subprocessors</a> (ཨིང་ཁའི་ནང་) ནང་ཐོ་བཀོད་འབད་མི་ང་བཅས་ཀྱི་ནང་འཛུལ་ཕྱོགས་མཐུན་མི་གིས་བཞགཔ་ཨིནམ་དང་ ནམ་ཡང་ taf ཡང་ན་ planque ལུ་མི་བྱིན། taf དང་ tafs གཉིས་ཀྱིས་ཁྱོད་ཀྱི་གསང་ཚིག་ཡང་ན་ Google token ཚུ་མི་མཐོང་། འཛུལ་སྒོ་གཅིག་པ་དགོ་མི་ཁྱོད་ཀྱི་ taf གཞན་ཅིག་གིས་ནང་འཛུལ་དེ་བསྐྱར་ལག་ལེན་འཐབ་ཨིནམ་དང་ taf རེ་རེ་གིས་ཁྱོད་ཀྱིས་དེ་ལུ་ཆ་འཇོག་འབད་མི་ལག་ཆ་ཚུ་རྐྱངམ་གཅིག་ལག་ལེན་འཐབ།</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 51, "<li><strong>ཁྱོད་ཀྱིས་ཆོག་ཐམ་བྱིན་མི།</strong> ཁྱོད་ཀྱིས་ Google རང་གི་ཤོག་ལེབ་ནང་ནང་འཛུལ་འབད་ཞིནམ་ལས་ཆོག་ཐམ་བྱིན་ནི་ཅི་ཨིན་ན་སེལ་འཐུ་འབདཝ་ཨིན། tafs གིས་ taf གི་ལག་ཆ་ཚུ་གིས་དགོ་མི་འཛུལ་སྒོ་རྐྱངམ་གཅིག་ཞུ། འཛུལ་སྒོ་ཕྲ་མོ་དེ་མི་འབད་བཏུབ་པ་ཅིན་ ཨེཔ་གི་རྒྱུན་ལྡན་འཛུལ་སྒོ་ཞུཝ་ཨིནམ་དང་ ཁྱོད་ཀྱིས་ནང་འཛུལ་མ་འབད་བའི་ཧེ་མར་དེ་སླབ། རྒྱུན་ལྡན་འཛུལ་སྒོ་ནང་ taf གིས་ལག་ལེན་མི་འཐབ་པའི་སྒེར་གྱི་གནས་ཚུལ་ཚུད་པ་ཅིན་ tafs གིས་མི་མཐུད།</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 52, "<li><strong>taf གིས་དེ་ག་དེ་སྦེ་ལག་ལེན་འཐབ་ཨིན་ན།</strong> taf གིས་དེའི་ Card ནང་ཆ་འཇོག་འབད་མི་ལག་ཆ་ཚུ་རྐྱངམ་གཅིག་ལག་ལེན་འཐབ། ཅི་ཡང་མ་གཏང་བའི་ཧེ་མར་ཁ་པར་རེ་རེ་ལག་ཆ་དེ་དང་རྩོད་རྒྱུན་དེ་ཚུའི་ཆོག་ཐམ་ཅིག་དང་མཉམ་བརྟག་ཞིབ་འབདཝ་ཨིནམ་དང་ ཁྱོད་ཀྱིས་བྱིན་མི་འཛུལ་སྒོ་ལས་ཕྱིར་ཡོད་པའི་ཁ་པར་ཅིག་ངོས་ལེན་མི་འབད། བྱ་བ་གང་ཐེངས་རེ་རེ་ཁྱོད་ཀྱི་ཆ་འཇོག་འདྲི་ཨིན་ན་འདི་ Card ནང་གཞི་སྒྲིག་འབད་ཡོད།</li>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		if len(googleInHouse("dz")) > 0 {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 53, "<li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if googleBoth() {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 54, "<strong>tafs རང་གི་ Google ནང་འཛུལ་གྱིས་ཞུ་མི་འཛུལ་སྒོ།</strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			} else {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 55, "<strong>tafs གིས་ཞུ་མི་འཛུལ་སྒོ།</strong>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 56, "<ul>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			for _, a := range googleInHouse("dz") {
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 57, "<li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				var templ_7745c5c3_Var26 string
+				templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
+				if templ_7745c5c3_Err != nil {
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_privacy.templ`, Line: 202, Col: 16}
+				}
+				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 58, "<ul>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+				for _, s := range a.Scopes {
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 59, "<li><code>")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					var templ_7745c5c3_Var27 string
+					templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
+					if templ_7745c5c3_Err != nil {
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_privacy.templ`, Line: 205, Col: 26}
+					}
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 60, "</code>: ")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					var templ_7745c5c3_Var28 string
+					templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
+					if templ_7745c5c3_Err != nil {
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/dz_tafs_privacy.templ`, Line: 205, Col: 45}
+					}
+					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var28))
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+					templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 61, "</li>")
+					if templ_7745c5c3_Err != nil {
+						return templ_7745c5c3_Err
+					}
+				}
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 62, "</ul></li>")
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 63, "</ul>ནང་འཛུལ་གྱིས་ཅི་ཚད་ཆོག་ཐམ་བྱིན་རུང་ taf གིས་དེའི་ Card གི་ནང་ལག་ཆ་ཚུ་རྐྱངམ་གཅིག་ལག་ལེན་འཐབ།</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
 		if googleBoth() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "<li><strong>གཞན་སུ་གིས་ཐོབ་ཨིན་ན།</strong> taf གིས་ Google ལས་ལྷག་མི་ taf འཁོར་བཞག་མི་ AI ཟུར་དཔེ་ལུ་འགྱོ། ཁྱོད་ཀྱིས་ཆོག་ཐམ་བྱིན་པའི་ཤུལ་ལས་རྐྱངམ་གཅིག་ (<a href=\"#ai\">tafs ནང་ AI</a> ལུ་བལྟ)། དེ་གིས་དེའི་བྱིན་མིའི་ཆ་རྐྱེན་འོག་ཉིནམ་ 30 ཚུན་བཞག།<ul><li><strong>ང་བཅས་ཀྱི་ནང་འཛུལ་ཕྱོགས་མཐུན་མི་བརྒྱུད་དེ།</strong> དེ་གིས་ཁ་པར་རེ་རེ་འབད་མི་ང་བཅས་ཀྱི་ནང་འཛུལ་ཕྱོགས་མཐུན་མི་བརྒྱུད་ཀྱང་འགྱོ།</li><li><strong>tafs རང་གི་ Google ནང་འཛུལ་བརྒྱུད་དེ།</strong> planque གིས་ Google ལུ་རང་ཁ་པར་འབདཝ་ལས་ ལས་ཁུངས་གཞན་གིས་ཁ་པར་མི་འབད་ཡང་ན་ཁྱོད་ཀྱི་ནང་འཛུལ་མི་བཞག།</li></ul>གཉིས་ཆ་ར་ <a href=\"/subprocessors\">/subprocessors</a> (ཨིང་ཁའི་ནང་) ནང་ཐོ་བཀོད་འབད་ཡོད།</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 64, "<li><strong>ཁྱོད་ཀྱི་ནང་འཛུལ་སུ་གིས་བཞག་ཨིན་ན།</strong><ul><li><strong>ང་བཅས་ཀྱི་ནང་འཛུལ་ཕྱོགས་མཐུན་མི་བརྒྱུད་དེ།</strong> ཁྱོད་ཀྱི་ Google ནང་འཛུལ་འདི་ <a href=\"/subprocessors\">/subprocessors</a> (ཨིང་ཁའི་ནང་) ནང་ཐོ་བཀོད་འབད་མི་ང་བཅས་ཀྱི་ནང་འཛུལ་ཕྱོགས་མཐུན་མི་གིས་བཞགཔ་ཨིནམ་དང་ ནམ་ཡང་ taf ཡང་ན་ planque ལུ་མི་བྱིན། taf དང་ tafs གཉིས་ཀྱིས་ཁྱོད་ཀྱི་གསང་ཚིག་ཡང་ན་ Google token ཚུ་མི་མཐོང་། འཛུལ་སྒོ་གཅིག་པ་དགོ་མི་ཁྱོད་ཀྱི་ taf གཞན་ཅིག་གིས་ནང་འཛུལ་དེ་བསྐྱར་ལག་ལེན་འཐབ་ཨིནམ་དང་ taf རེ་རེ་གིས་ཁྱོད་ཀྱིས་དེ་ལུ་ཆ་འཇོག་འབད་མི་ལག་ཆ་ཚུ་རྐྱངམ་གཅིག་ལག་ལེན་འཐབ།</li><li><strong>tafs རང་གི་ Google ནང་འཛུལ་བརྒྱུད་དེ།</strong> tafs རང་གི་མཐུད་མཚམས་ཞབས་ཏོག་ planque གིས་ཁྱོད་ཀྱི་ Google token འདི་ཁྱོད་ཀྱི་ལས་ཁུངས་ལུ་ ཡུ་རོབ་མཐུན་ཚོགས་ (ཨཱ་ཡར་ལེནཌ) ནང་ AWS KMS དང་གཅིག་ཁར་གསང་བསྡམས་ཏེ་བཞག་ཨིནམ་དང་ taf གི་ Card གིས་གནང་མི་ཁ་པར་ཅིག་འབད་ནི་ལུ་རྐྱངམ་གཅིག་ལག་ལེན་འཐབ། ནམ་ཡང་ taf ལུ་མི་བྱིན། taf དང་ AI ཟུར་དཔེ་གཉིས་ཀྱིས་ཁྱོད་ཀྱི་གསང་ཚིག་ཡང་ན་ Google token ཚུ་མི་མཐོང་། འཛུལ་སྒོ་གཅིག་པ་དགོ་མི་ཁྱོད་ཀྱི་ taf གཞན་ཅིག་གིས་ནང་འཛུལ་དེ་བསྐྱར་ལག་ལེན་འཐབ་ཨིནམ་དང་ taf རེ་རེ་གིས་ཁྱོད་ཀྱིས་དེ་ལུ་ཆ་འཇོག་འབད་མི་ལག་ཆ་ཚུ་རྐྱངམ་གཅིག་ལག་ལེན་འཐབ།</li></ul></li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else if len(googleInHouse("dz")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 66, "<li><strong>གཞན་སུ་གིས་ཐོབ་ཨིན་ན།</strong> taf གིས་ Google ལས་ལྷག་མི་ taf འཁོར་བཞག་མི་ AI ཟུར་དཔེ་ལུ་འགྱོ། ཁྱོད་ཀྱིས་ཆོག་ཐམ་བྱིན་པའི་ཤུལ་ལས་རྐྱངམ་གཅིག་ (<a href=\"#ai\">tafs ནང་ AI</a> ལུ་བལྟ)། དེ་གིས་དེའི་བྱིན་མིའི་ཆ་རྐྱེན་འོག་ཉིནམ་ 30 ཚུན་བཞག། planque གིས་ Google ལུ་རང་ཁ་པར་འབདཝ་ལས་ ལས་ཁུངས་གཞན་གིས་ཁ་པར་མི་འབད་ཡང་ན་ཁྱོད་ཀྱི་ནང་འཛུལ་མི་བཞག། AI ཟུར་དཔེའི་བྱིན་མི་ <a href=\"/subprocessors\">/subprocessors</a> (ཨིང་ཁའི་ནང་) ནང་ཐོ་བཀོད་འབད་ཡོད།</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 65, "<li><strong>ཁྱོད་ཀྱི་ནང་འཛུལ་སུ་གིས་བཞག་ཨིན་ན།</strong> tafs རང་གི་མཐུད་མཚམས་ཞབས་ཏོག་ planque གིས་ཁྱོད་ཀྱི་ Google token འདི་ཁྱོད་ཀྱི་ལས་ཁུངས་ལུ་ ཡུ་རོབ་མཐུན་ཚོགས་ (ཨཱ་ཡར་ལེནཌ) ནང་ AWS KMS དང་གཅིག་ཁར་གསང་བསྡམས་ཏེ་བཞག་ཨིནམ་དང་ taf གི་ Card གིས་གནང་མི་ཁ་པར་ཅིག་འབད་ནི་ལུ་རྐྱངམ་གཅིག་ལག་ལེན་འཐབ། ནམ་ཡང་ taf ལུ་མི་བྱིན། taf དང་ AI ཟུར་དཔེ་གཉིས་ཀྱིས་ཁྱོད་ཀྱི་གསང་ཚིག་ཡང་ན་ Google token ཚུ་མི་མཐོང་། འཛུལ་སྒོ་གཅིག་པ་དགོ་མི་ཁྱོད་ཀྱི་ taf གཞན་ཅིག་གིས་ནང་འཛུལ་དེ་བསྐྱར་ལག་ལེན་འཐབ་ཨིནམ་དང་ taf རེ་རེ་གིས་ཁྱོད་ཀྱིས་དེ་ལུ་ཆ་འཇོག་འབད་མི་ལག་ཆ་ཚུ་རྐྱངམ་གཅིག་ལག་ལེན་འཐབ།</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 67, "<li><strong>གཞན་སུ་གིས་ཐོབ་ཨིན་ན།</strong> taf གིས་ Google ལས་ལྷག་མི་ taf འཁོར་བཞག་མི་ AI ཟུར་དཔེ་ལུ་འགྱོ། ཁྱོད་ཀྱིས་ཆོག་ཐམ་བྱིན་པའི་ཤུལ་ལས་རྐྱངམ་གཅིག་ (<a href=\"#ai\">tafs ནང་ AI</a> ལུ་བལྟ)། དེ་གིས་དེའི་བྱིན་མིའི་ཆ་རྐྱེན་འོག་ཉིནམ་ 30 ཚུན་བཞག། དེ་གིས་ཁ་པར་རེ་རེ་འབད་མི་ང་བཅས་ཀྱི་ནང་འཛུལ་ཕྱོགས་མཐུན་མི་བརྒྱུད་ཀྱང་འགྱོ། གཉིས་ཆ་ར་ <a href=\"/subprocessors\">/subprocessors</a> (ཨིང་ཁའི་ནང་) ནང་ཐོ་བཀོད་འབད་ཡོད།</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 66, "<li><strong>ཁྱོད་ཀྱི་ནང་འཛུལ་སུ་གིས་བཞག་ཨིན་ན།</strong> ཁྱོད་ཀྱི་ Google ནང་འཛུལ་འདི་ <a href=\"/subprocessors\">/subprocessors</a> (ཨིང་ཁའི་ནང་) ནང་ཐོ་བཀོད་འབད་མི་ང་བཅས་ཀྱི་ནང་འཛུལ་ཕྱོགས་མཐུན་མི་གིས་བཞགཔ་ཨིནམ་དང་ ནམ་ཡང་ taf ཡང་ན་ planque ལུ་མི་བྱིན། taf དང་ tafs གཉིས་ཀྱིས་ཁྱོད་ཀྱི་གསང་ཚིག་ཡང་ན་ Google token ཚུ་མི་མཐོང་། འཛུལ་སྒོ་གཅིག་པ་དགོ་མི་ཁྱོད་ཀྱི་ taf གཞན་ཅིག་གིས་ནང་འཛུལ་དེ་བསྐྱར་ལག་ལེན་འཐབ་ཨིནམ་དང་ taf རེ་རེ་གིས་ཁྱོད་ཀྱིས་དེ་ལུ་ཆ་འཇོག་འབད་མི་ལག་ཆ་ཚུ་རྐྱངམ་གཅིག་ལག་ལེན་འཐབ།</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 68, "<li><strong>AI སློབ་སྦྱོང་།</strong> Google ལག་ལེན་པའི་གནས་ཚུལ་འདི་ AI ཟུར་དཔེ་སློབ་སྦྱོང་འབད་ནི་ལུ་ལག་ལེན་མི་འཐབ།</li><li><strong>པར་རིས།</strong> tafs གིས་པར་རིས་ཡང་ན་བརྙན་ཟློས་མི་བཟོ་ཡང་ན་མི་ཞུན་དག་འབད། དེའི་ AI གིས་ཚིག་ཡིག་འབྲིསཔ་ཨིན། དེ་གིས་ནམ་ཡང་ Google API ཡང་ན་ Google ལག་ལེན་པའི་གནས་ཚུལ་ལག་ལེན་འཐབ་ཞིནམ་ལས་ སུ་གི་ཡང་སྒེར་གྱི་པར་རིས་ (མོས་མཐུན་མེད་པའི་སྒེར་གྱི་པར་རིས། NCII) ཡང་ན་མི་ཅིག་གི་པར་རིས་གཞན་གང་ཡང་བཟོ་ནི་དང་ཞུན་དག་འབད་ནི་ བརྗེ་སོར་འབད་ནི་མི་འབད།</li>")
+		if googleBoth() {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 67, "<li><strong>གཞན་སུ་གིས་ཐོབ་ཨིན་ན།</strong> taf གིས་ Google ལས་ལྷག་མི་ taf འཁོར་བཞག་མི་ AI ཟུར་དཔེ་ལུ་འགྱོ། ཁྱོད་ཀྱིས་ཆོག་ཐམ་བྱིན་པའི་ཤུལ་ལས་རྐྱངམ་གཅིག་ (<a href=\"#ai\">tafs ནང་ AI</a> ལུ་བལྟ)། དེ་གིས་དེའི་བྱིན་མིའི་ཆ་རྐྱེན་འོག་ཉིནམ་ 30 ཚུན་བཞག།<ul><li><strong>ང་བཅས་ཀྱི་ནང་འཛུལ་ཕྱོགས་མཐུན་མི་བརྒྱུད་དེ།</strong> དེ་གིས་ཁ་པར་རེ་རེ་འབད་མི་ང་བཅས་ཀྱི་ནང་འཛུལ་ཕྱོགས་མཐུན་མི་བརྒྱུད་ཀྱང་འགྱོ།</li><li><strong>tafs རང་གི་ Google ནང་འཛུལ་བརྒྱུད་དེ།</strong> planque གིས་ Google ལུ་རང་ཁ་པར་འབདཝ་ལས་ ལས་ཁུངས་གཞན་གིས་ཁ་པར་མི་འབད་ཡང་ན་ཁྱོད་ཀྱི་ནང་འཛུལ་མི་བཞག།</li></ul>གཉིས་ཆ་ར་ <a href=\"/subprocessors\">/subprocessors</a> (ཨིང་ཁའི་ནང་) ནང་ཐོ་བཀོད་འབད་ཡོད།</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		} else if len(googleInHouse("dz")) > 0 {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 68, "<li><strong>གཞན་སུ་གིས་ཐོབ་ཨིན་ན།</strong> taf གིས་ Google ལས་ལྷག་མི་ taf འཁོར་བཞག་མི་ AI ཟུར་དཔེ་ལུ་འགྱོ། ཁྱོད་ཀྱིས་ཆོག་ཐམ་བྱིན་པའི་ཤུལ་ལས་རྐྱངམ་གཅིག་ (<a href=\"#ai\">tafs ནང་ AI</a> ལུ་བལྟ)། དེ་གིས་དེའི་བྱིན་མིའི་ཆ་རྐྱེན་འོག་ཉིནམ་ 30 ཚུན་བཞག། planque གིས་ Google ལུ་རང་ཁ་པར་འབདཝ་ལས་ ལས་ཁུངས་གཞན་གིས་ཁ་པར་མི་འབད་ཡང་ན་ཁྱོད་ཀྱི་ནང་འཛུལ་མི་བཞག། AI ཟུར་དཔེའི་བྱིན་མི་ <a href=\"/subprocessors\">/subprocessors</a> (ཨིང་ཁའི་ནང་) ནང་ཐོ་བཀོད་འབད་ཡོད།</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		} else {
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 69, "<li><strong>གཞན་སུ་གིས་ཐོབ་ཨིན་ན།</strong> taf གིས་ Google ལས་ལྷག་མི་ taf འཁོར་བཞག་མི་ AI ཟུར་དཔེ་ལུ་འགྱོ། ཁྱོད་ཀྱིས་ཆོག་ཐམ་བྱིན་པའི་ཤུལ་ལས་རྐྱངམ་གཅིག་ (<a href=\"#ai\">tafs ནང་ AI</a> ལུ་བལྟ)། དེ་གིས་དེའི་བྱིན་མིའི་ཆ་རྐྱེན་འོག་ཉིནམ་ 30 ཚུན་བཞག། དེ་གིས་ཁ་པར་རེ་རེ་འབད་མི་ང་བཅས་ཀྱི་ནང་འཛུལ་ཕྱོགས་མཐུན་མི་བརྒྱུད་ཀྱང་འགྱོ། གཉིས་ཆ་ར་ <a href=\"/subprocessors\">/subprocessors</a> (ཨིང་ཁའི་ནང་) ནང་ཐོ་བཀོད་འབད་ཡོད།</li>")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 70, "<li><strong>AI སློབ་སྦྱོང་།</strong> Google ལག་ལེན་པའི་གནས་ཚུལ་འདི་ AI ཟུར་དཔེ་སློབ་སྦྱོང་འབད་ནི་ལུ་ལག་ལེན་མི་འཐབ།</li><li><strong>པར་རིས།</strong> tafs གིས་པར་རིས་ཡང་ན་བརྙན་ཟློས་མི་བཟོ་ཡང་ན་མི་ཞུན་དག་འབད། དེའི་ AI གིས་ཚིག་ཡིག་འབྲིསཔ་ཨིན། དེ་གིས་ནམ་ཡང་ Google API ཡང་ན་ Google ལག་ལེན་པའི་གནས་ཚུལ་ལག་ལེན་འཐབ་ཞིནམ་ལས་ སུ་གི་ཡང་སྒེར་གྱི་པར་རིས་ (མོས་མཐུན་མེད་པའི་སྒེར་གྱི་པར་རིས། NCII) ཡང་ན་མི་ཅིག་གི་པར་རིས་གཞན་གང་ཡང་བཟོ་ནི་དང་ཞུན་དག་འབད་ནི་ བརྗེ་སོར་འབད་ནི་མི་འབད།</li>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if len(googleManaged()) == 0 && len(googleInHouse("dz")) > 0 {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 69, "<li><strong>ག་ཚུན་ཚོད་དང་ག་ཅིག་ནང་།</strong> ཁྱོད་ཀྱི་ཐིག་ཤོག་དང་བྱུང་རིམ་ཚུ་ཁྱོད་ཀྱི་ Google རྩིས་ཐོ་ནང་གནས། tafs རང་གི་མཛོད་ནང་ ལག་ཆ་གིས་ལོག་སྤྲོད་མི་ taf གི་གཡོག་མཇུག་མ་བསྡུ་ཚུན་རྐྱངམ་གཅིག་བཞག། ཁ་པར་རེ་རེ་འདི་བརྒྱུད་སྤྲོད་མི་ planque གིས་ Google གིས་ལོག་སྤྲོད་མི་ཆུ་ཚོད་ 24 བཞག་ཨིནམ་ལས་ ཁ་པར་བསྐྱར་འབད་པའི་ལན་གཅིག་པ་ཐོབ་ཞིནམ་ལས་ནམ་ཡང་གཉིས་ཐེངས་མི་གཏོང་། དེའི་ཤུལ་ལས་ཁ་པར་གཏང་ཡོདཔ་ཨིན་ན་རྐྱངམ་གཅིག་བཞག། གྲོས་ཚོགས་ནང་ ལྷག་མི་རྐྱངམ་གཅིག་གསང་བསྡམས་ཏེ་བཞག་ཨིནམ་དང་ གྲོས་ཚོགས་ཆུ་ཚོད་གཅིག་ཁྲོད་མཚམས་འཇོག་ཚུན་དང་ལྷག་ཞིནམ་ལས་ཆུ་ཚོད་བཞི་ཚུན་ལག་ལེན་འཐབ་ཞིནམ་ལས་ ཉིནམ་ལ་ལོ་ཅིག་ནང་རང་བཞིན་གྱིས་བསུབ། གཡོག་གི་ཐོ་བཀོད་དང་དེའི་གྲོས་ཚོགས་ཉིནམ་ 30 བཞག། taf ཅིག་གི་དྲན་ཐོ་ཚུ་ཁྱོད་ཀྱིས་ taf རྩ་བསྐྲད་འབད་ཚུན (<a href=\"#retention\">ང་བཅས་ཀྱིས་དེ་ག་ཚུན་ཚོད་བཞག་ཨིན་ན།</a> ལུ་བལྟ)།</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 71, "<li><strong>ག་ཚུན་ཚོད་དང་ག་ཅིག་ནང་།</strong> ཁྱོད་ཀྱི་ཐིག་ཤོག་དང་བྱུང་རིམ་ཚུ་ཁྱོད་ཀྱི་ Google རྩིས་ཐོ་ནང་གནས། tafs རང་གི་མཛོད་ནང་ ལག་ཆ་གིས་ལོག་སྤྲོད་མི་ taf གི་གཡོག་མཇུག་མ་བསྡུ་ཚུན་རྐྱངམ་གཅིག་བཞག། ཁ་པར་རེ་རེ་འདི་བརྒྱུད་སྤྲོད་མི་ planque གིས་ Google གིས་ལོག་སྤྲོད་མི་ཆུ་ཚོད་ 24 བཞག་ཨིནམ་ལས་ ཁ་པར་བསྐྱར་འབད་པའི་ལན་གཅིག་པ་ཐོབ་ཞིནམ་ལས་ནམ་ཡང་གཉིས་ཐེངས་མི་གཏོང་། དེའི་ཤུལ་ལས་ཁ་པར་གཏང་ཡོདཔ་ཨིན་ན་རྐྱངམ་གཅིག་བཞག། གྲོས་ཚོགས་ནང་ ལྷག་མི་རྐྱངམ་གཅིག་གསང་བསྡམས་ཏེ་བཞག་ཨིནམ་དང་ གྲོས་ཚོགས་ཆུ་ཚོད་གཅིག་ཁྲོད་མཚམས་འཇོག་ཚུན་དང་ལྷག་ཞིནམ་ལས་ཆུ་ཚོད་བཞི་ཚུན་ལག་ལེན་འཐབ་ཞིནམ་ལས་ ཉིནམ་ལ་ལོ་ཅིག་ནང་རང་བཞིན་གྱིས་བསུབ། གཡོག་གི་ཐོ་བཀོད་དང་དེའི་གྲོས་ཚོགས་ཉིནམ་ 30 བཞག། taf ཅིག་གི་དྲན་ཐོ་ཚུ་ཁྱོད་ཀྱིས་ taf རྩ་བསྐྲད་འབད་ཚུན (<a href=\"#retention\">ང་བཅས་ཀྱིས་དེ་ག་ཚུན་ཚོད་བཞག་ཨིན་ན།</a> ལུ་བལྟ)།</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 70, "<li><strong>ག་ཚུན་ཚོད་དང་ག་ཅིག་ནང་།</strong> ཁྱོད་ཀྱི་སྒྲིག་བྲིས་དང་བྱུང་རིམ། ཐིག་ཤོག་ཚུ་ཁྱོད་ཀྱི་ Google རྩིས་ཐོ་ནང་གནས། tafs རང་གི་མཛོད་ནང་ ལག་ཆ་གིས་ལོག་སྤྲོད་མི་ taf གི་གཡོག་མཇུག་མ་བསྡུ་ཚུན་རྐྱངམ་གཅིག་བཞག། ཁ་པར་རེ་རེ་འདི་བརྒྱུད་སྤྲོད་མི་ planque གིས་ Google གིས་ལོག་སྤྲོད་མི་ཆུ་ཚོད་ 24 བཞག་ཨིནམ་ལས་ ཁ་པར་བསྐྱར་འབད་པའི་ལན་གཅིག་པ་ཐོབ་ཞིནམ་ལས་ནམ་ཡང་གཉིས་ཐེངས་མི་གཏོང་། དེའི་ཤུལ་ལས་ཁ་པར་གཏང་ཡོདཔ་ཨིན་ན་རྐྱངམ་གཅིག་བཞག། གྲོས་ཚོགས་ནང་ ལྷག་མི་རྐྱངམ་གཅིག་གསང་བསྡམས་ཏེ་བཞག་ཨིནམ་དང་ གྲོས་ཚོགས་ཆུ་ཚོད་གཅིག་ཁྲོད་མཚམས་འཇོག་ཚུན་དང་ལྷག་ཞིནམ་ལས་ཆུ་ཚོད་བཞི་ཚུན་ལག་ལེན་འཐབ་ཞིནམ་ལས་ ཉིནམ་ལ་ལོ་ཅིག་ནང་རང་བཞིན་གྱིས་བསུབ། གཡོག་གི་ཐོ་བཀོད་དང་དེའི་གྲོས་ཚོགས་ཉིནམ་ 30 བཞག། taf ཅིག་གི་དྲན་ཐོ་ཚུ་ཁྱོད་ཀྱིས་ taf རྩ་བསྐྲད་འབད་ཚུན (<a href=\"#retention\">ང་བཅས་ཀྱིས་དེ་ག་ཚུན་ཚོད་བཞག་ཨིན་ན།</a> ལུ་བལྟ)། ཁ་པར་རེ་རེ་འབད་མི་ང་བཅས་ཀྱི་ནང་འཛུལ་ཕྱོགས་མཐུན་མ་གིས་ཡང་ གཏང་མི་དང་ Google གིས་སླར་ལོག་འབད་མི་ཚུ་ རང་གི་ཐོ་བཀོད་ནང་ ལོ་གཅིག་ཚུན་ ཨ་མི་རི་ཀ་ནང་ བཞག་སྲིད།</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 72, "<li><strong>ག་ཚུན་ཚོད་དང་ག་ཅིག་ནང་།</strong> ཁྱོད་ཀྱི་སྒྲིག་བྲིས་དང་བྱུང་རིམ། ཐིག་ཤོག་ཚུ་ཁྱོད་ཀྱི་ Google རྩིས་ཐོ་ནང་གནས། tafs རང་གི་མཛོད་ནང་ ལག་ཆ་གིས་ལོག་སྤྲོད་མི་ taf གི་གཡོག་མཇུག་མ་བསྡུ་ཚུན་རྐྱངམ་གཅིག་བཞག། ཁ་པར་རེ་རེ་འདི་བརྒྱུད་སྤྲོད་མི་ planque གིས་ Google གིས་ལོག་སྤྲོད་མི་ཆུ་ཚོད་ 24 བཞག་ཨིནམ་ལས་ ཁ་པར་བསྐྱར་འབད་པའི་ལན་གཅིག་པ་ཐོབ་ཞིནམ་ལས་ནམ་ཡང་གཉིས་ཐེངས་མི་གཏོང་། དེའི་ཤུལ་ལས་ཁ་པར་གཏང་ཡོདཔ་ཨིན་ན་རྐྱངམ་གཅིག་བཞག། གྲོས་ཚོགས་ནང་ ལྷག་མི་རྐྱངམ་གཅིག་གསང་བསྡམས་ཏེ་བཞག་ཨིནམ་དང་ གྲོས་ཚོགས་ཆུ་ཚོད་གཅིག་ཁྲོད་མཚམས་འཇོག་ཚུན་དང་ལྷག་ཞིནམ་ལས་ཆུ་ཚོད་བཞི་ཚུན་ལག་ལེན་འཐབ་ཞིནམ་ལས་ ཉིནམ་ལ་ལོ་ཅིག་ནང་རང་བཞིན་གྱིས་བསུབ། གཡོག་གི་ཐོ་བཀོད་དང་དེའི་གྲོས་ཚོགས་ཉིནམ་ 30 བཞག། taf ཅིག་གི་དྲན་ཐོ་ཚུ་ཁྱོད་ཀྱིས་ taf རྩ་བསྐྲད་འབད་ཚུན (<a href=\"#retention\">ང་བཅས་ཀྱིས་དེ་ག་ཚུན་ཚོད་བཞག་ཨིན་ན།</a> ལུ་བལྟ)། ཁ་པར་རེ་རེ་འབད་མི་ང་བཅས་ཀྱི་ནང་འཛུལ་ཕྱོགས་མཐུན་མ་གིས་ཡང་ གཏང་མི་དང་ Google གིས་སླར་ལོག་འབད་མི་ཚུ་ རང་གི་ཐོ་བཀོད་ནང་ ལོ་གཅིག་ཚུན་ ཨ་མི་རི་ཀ་ནང་ བཞག་སྲིད།</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 71, "<li><strong>དེ་མཚམས་འཇོག་ནི།</strong><ul><li>ཨེཔ་ནང་ ཨེཔ་མཐུད་ནང་ ཡང་ན་ taf གི་ Card ཤོག་ལེབ་ནང་ Google མཐུད་མཚམས་བཅད། དེའི་ Google ལག་ཆ་ཚུ་འཕྲལ་དུ་མཚམས་འཇོག་ཨིནམ་དང་ tafs གིས་ Google ལུ་ནང་འཛུལ་འཕྲལ་དུ་ཆ་མེད་བཟོ་ནི་ལུ་ཞུ། དེ་ཅུང་ཏོ་འགོར་ཏེ་མཇུག་བསྡུ་ཚུགས།</li><li>taf ཅིག་རྩ་བསྐྲད་འབད། དེའི་མཐུད་མཚམས་ཚུ་དེ་དང་གཅིག་ཁར་མཇུག་བསྡུ། ཁྱོད་ཀྱི་ taf གཞན་ཅིག་གིས་ད་ལྟོ་ལག་ལེན་འཐབ་མི་ Google ནང་འཛུལ་འདི་མཇུག་མ་ཚུན་གནས།</li><li>ཁྱོད་ཀྱི་ Google རྩིས་ཐོ་ནང་ <a href=\"https://myaccount.google.com/permissions\">myaccount.google.com/permissions</a> ལུ་དུས་ཚོད་ག་ཅི་ལུ་ཡང་ tafs གི་འཛུལ་སྒོ་བཏོན་ཚུགས། ཁྱོད་ཀྱི་ taf ཚུ་ Google ལུ་འཐོབ་མཚམས་འཇོག་ཨིནམ་དང་ ཨེཔ་གིས་ Google མཐུད་མཚམས་ཕྱིར་འཐོན་སོང་ཟེར་ཁྱོད་ལུ་སླབ།</li><li>ཁྱོད་ཀྱི་རྩིས་ཐོ་བསུབ། དེའི་ taf ཚུ་དང་གྲོས་ཚོགས། དྲན་ཐོ། ཡིག་ཆ་དང་མཐུད་མཚམས་ཚུ་འཕྲལ་དུ་བསུབ་ཨིནམ་དང་ དེ་ཚུའི་དུས་ཚོད་ཀྱི་འདྲ་བཤུས་ནང་ལས་ཉིནམ་ 35 གི་ནང་། དེའི་ Google token ཚུ་ Google གིས་གནང་མི་ཁར་ཆ་མེད་བཟོ།</li></ul></li></ul><p lang=\"en\">tafs's use and transfer to any other app of information received from Google APIs will adhere to <a href=\"https://developers.google.com/terms/api-services-user-data-policy\">Google API Services User Data Policy</a>, including the Limited Use requirements.</p></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 73, "<li><strong>དེ་མཚམས་འཇོག་ནི།</strong><ul><li>ཨེཔ་ནང་ ཨེཔ་མཐུད་ནང་ ཡང་ན་ taf གི་ Card ཤོག་ལེབ་ནང་ Google མཐུད་མཚམས་བཅད། དེའི་ Google ལག་ཆ་ཚུ་འཕྲལ་དུ་མཚམས་འཇོག་ཨིནམ་དང་ tafs གིས་ Google ལུ་ནང་འཛུལ་འཕྲལ་དུ་ཆ་མེད་བཟོ་ནི་ལུ་ཞུ། དེ་ཅུང་ཏོ་འགོར་ཏེ་མཇུག་བསྡུ་ཚུགས།</li><li>taf ཅིག་རྩ་བསྐྲད་འབད། དེའི་མཐུད་མཚམས་ཚུ་དེ་དང་གཅིག་ཁར་མཇུག་བསྡུ། ཁྱོད་ཀྱི་ taf གཞན་ཅིག་གིས་ད་ལྟོ་ལག་ལེན་འཐབ་མི་ Google ནང་འཛུལ་འདི་མཇུག་མ་ཚུན་གནས།</li><li>ཁྱོད་ཀྱི་ Google རྩིས་ཐོ་ནང་ <a href=\"https://myaccount.google.com/permissions\">myaccount.google.com/permissions</a> ལུ་དུས་ཚོད་ག་ཅི་ལུ་ཡང་ tafs གི་འཛུལ་སྒོ་བཏོན་ཚུགས། ཁྱོད་ཀྱི་ taf ཚུ་ Google ལུ་འཐོབ་མཚམས་འཇོག་ཨིནམ་དང་ ཨེཔ་གིས་ Google མཐུད་མཚམས་ཕྱིར་འཐོན་སོང་ཟེར་ཁྱོད་ལུ་སླབ།</li><li>ཁྱོད་ཀྱི་རྩིས་ཐོ་བསུབ། དེའི་ taf ཚུ་དང་གྲོས་ཚོགས། དྲན་ཐོ། ཡིག་ཆ་དང་མཐུད་མཚམས་ཚུ་འཕྲལ་དུ་བསུབ་ཨིནམ་དང་ དེ་ཚུའི་དུས་ཚོད་ཀྱི་འདྲ་བཤུས་ནང་ལས་ཉིནམ་ 35 གི་ནང་། དེའི་ Google token ཚུ་ Google གིས་གནང་མི་ཁར་ཆ་མེད་བཟོ།</li></ul></li></ul><p lang=\"en\">tafs's use and transfer to any other app of information received from Google APIs will adhere to <a href=\"https://developers.google.com/terms/api-services-user-data-policy\">Google API Services User Data Policy</a>, including the Limited Use requirements.</p></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

@@ -54,7 +54,7 @@ templ TafsPrivacyLT() {
 					}
 					<li><strong>Jūsų taf darbas:</strong> kiekvieno taf paleidimai, pokalbiai, ataskaitos, atminties pastabos ir jų pateikiami failai, kuriuos saugome kaip duomenų tvarkytojas. Visi jūsų paskyros nariai mato failus, kuriuos pateikia jūsų taf.</li>
 					<li id="items"><strong>Jūsų taf elementai:</strong> tai, ką taf sukuria ir nuolat atnaujina jums, pavyzdžiui, pirkinys, byla, rezultatas ar failas, kuriuos saugome kaip duomenų tvarkytojas. Žmonės, kurie valdo taf, mato visus jo elementus. Bet kas kitas, kas gali matyti taf puslapį, elementą mato tik tada, jei kaskart, kai elementas buvo įrašytas, taf skaitė tik jūsų pačių paskyros duomenis ir elementas necituoja nė vieno kito.</li>
-					<li><strong>Durys:</strong> kai atidarote duris, kad žmonės galėtų rašyti taf el. paštu, per Slack ar Telegram, tafs paslauga saugo kiekvieną susietą siuntėją pagal jo el. pašto adresą, Slack nario ID ar Telegram naudotojo ID (WhatsApp durims – telefono numerį) su jūsų jam suteiktu vardu, kol pašalinsite duris ar taf. Žinutė nuo to, kurio nesusiejote, laukia jūsų kaip beldimas, su tuo, kas ją parašė ir ką ji sako, iki 30 dienų po paskutinio. Susieto siuntėjo žinutė patenka į taf pokalbį ir saugoma kaip likusi pokalbio dalis. Slack ir Telegram perduoda žinutes pagal savo sąlygas. { doorMailWords("lt") }</li>
+					<li><strong>Durys:</strong> kai atidarote duris, kad žmonės galėtų rašyti taf el. paštu, per Slack ar Telegram, tafs paslauga saugo kiekvieną susietą siuntėją pagal jo el. pašto adresą, Slack nario ID ar Telegram naudotojo ID (WhatsApp durims – telefono numerį) su jūsų jam suteiktu vardu, kol pašalinsite duris ar taf. Žinutė nuo to, kurio nesusiejote, laukia jūsų kaip beldimas, su tuo, kas ją parašė ir ką ji sako, iki 30 dienų po paskutinio. Susieto siuntėjo žinutė patenka į taf pokalbį ir saugoma kaip likusi pokalbio dalis. Slack ir Telegram perduoda žinutes pagal savo sąlygas. { doorCasesText("lt") }{ doorMailWords("lt") }</li>
 					<li><strong>Pirkimai:</strong> Solo ir kreditų paketus parduoda Apple per App Store arba Google per Google Play atsiskaitymą. Jie mums praneša, kas buvo nupirkta, kuriai KIFF paskyrai (atsitiktinis identifikatorius), kada, ir sandorio ar užsakymo nuorodas. Jie mums nepateikia jūsų Apple ID ar Google paskyros, vardo, el. pašto adreso ar kortelės.</li>
 				</ul>
 				<p>Programėlėje nėra analitikos ar reklamos sekiklių.</p>
@@ -70,6 +70,7 @@ templ TafsPrivacyLT() {
 					<li>Niekas nesiunčiama, kol to neleidžiate. Sutikimą galite atšaukti skiltyje „Paskyra“.</li>
 				</ul>
 				<p>Atšaukus sutikimą, Coach ir jūsų taf nustoja jums atsakinėti, o taf, kurio paleidimai grindžiami jūsų sutikimu, pristabdomas. tafs saugo kiekvieno jūsų duoto ar atšaukto sutikimo įrašą, su laiku ir jo teksto versija, 10 metų nuo paskutinio pakeitimo, kad parodytų, su kuo sutikote; ištrynus paskyrą jis ištrinamas anksčiau. Išsamiau – <a href="/lt/privacy#ai-in-tafs">KIFF privatumo politikoje</a>.</p>
+				<p>Atsakymas, kurį taf išsiunčia pats per duris, ir kiekvienas jo Slack ar Telegram roboto įrašas prasideda eilute, kad jį parašė dirbtinio intelekto agentas, ir kieno vardu: taf įmonė, jei ji nustatyta, kitaip vardas, kurį pasirenkate rodyti, o kitaip jūsų paskyros įmonės pavadinimas. Jei nė vienas jų nenustatytas, kaip naudojant Solo, kol nepasirenkate vardo, eilutėje niekas neįvardijamas. Atsakymas, kurį išsiunčiate patys, net jei taf jį parengė kaip juodraštį, jos neturi.</p>
 			</section>
 			@tafsPrivacyGoogleLT()
 			<section id="sharing">
@@ -96,6 +97,9 @@ templ TafsPrivacyLT() {
 					<li>Ryšio žetonas ar raktas planque arba valdomo ryšio prisijungimas Composio: kol jį atjungiate. Jei kitas jūsų ryšys gali naudoti tą pačią paskyrą pas tą teikėją, jis saugomas nenaudojamas, kol atjungiamas ir tas ryšys, o tada atšaukiamas. { revokeNoteWords("lt") } Jo patvirtinimų įrašas: kol baigiasi paskyra.</li>
 					<li>Įrenginio push žetonas: kol atsijungiate nuo programėlės, pašalinate įrenginį arba Apple ar Google praneša, kad žetono nebėra. Įrenginio viešasis raktas, pavadinimas, platforma ir datos: kol jį naudojate; jį atjungus, jis pažymimas kaip pašalintas ir saugomas iki paskyros ištrynimo, kad KIFF galėtų atmesti jo pavėluotą atsakymą ir parodyti, kuris įrenginys pasirašė ankstesnį. Prieigos rakto viešasis raktas, identifikatorius ir pavadinimas: kaip jo įrenginio. Kompiuterio sesija: iki 90 dienų arba kol atsijungiate.</li>
 					<li>Jūsų paskyra: kol ji ištrinama. Paslaugos žurnalai: 30 dienų. tafs ir planque saugyklos saugo šifruotas laiko momento kopijas 35 dienas; jos naudojamos tik saugyklai atkurti po gedimo.</li>
+					if DoorCasesShown {
+						<li>{ doorCasesWords("lt").Kept }</li>
+					}
 					if DataExportShown {
 						<li>{ dataExportWords("lt").Kept }</li>
 					}
