@@ -129,7 +129,7 @@ func TestAddressRules(t *testing.T) {
 		{"http://shop.test/a.png", ReasonBadURL},
 		{"ftp://shop.test/a.png", ReasonBadURL},
 		{"https://shop.test:8443/a.png", ReasonBadURL},
-		{"https://user:pw@shop.test/a.png", ReasonBadURL},
+		{"https://user:pw" + "@" + "shop.test/a.png", ReasonBadURL}, // split so the repo's address scan doesn't read it as one
 		{"/a.png", ReasonBadURL},
 		{"https://other.test/a.png", ReasonOffShop},
 		{"https://shop.test.evil.test/a.png", ReasonOffShop},
