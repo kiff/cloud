@@ -277,3 +277,34 @@ func TestARefusalOfAToolKIFFCantClassNeverAsksToRaiseTheLimit(t *testing.T) {
 		t.Errorf("calls sent as unknown and reviewed: %d, want the control call's alone", marked)
 	}
 }
+
+// A call a rule's verb classed irreversible (close_dispute) on a route no reviewed table names asks its owner each time,
+// so a Card that refuses past its totals refuses it as over one: the refusal names that ask, and never asks the owner to
+// raise the limit, which wouldn't let it through.
+func TestARefusalOfAnUnreviewedIrreversibleCallNeverAsksToRaiseTheLimit(t *testing.T) {
+	r := newRig(t)
+	closeDispute := refundTool
+	closeDispute.UpstreamTool, closeDispute.Universal = "close_dispute", true
+	r.gw.Catalog = catalog{closeDispute}
+	r.api.refuse[21] = kiffapi.Decision{Outcome: "blocked", Reasons: []string{"mandate_limit_reached"}}
+	got := r.call(t, "agent-key", amount(21, "op-close"))
+	for _, s := range []string{"blocked: class_asks_owner, mandate_limit_reached", "can't be undone", "Raising or widening the Card won't help"} {
+		if !strings.Contains(got.text, s) {
+			t.Errorf("text lacks %q: %q", s, got.text)
+		}
+	}
+	if first := []rune(strings.SplitN(got.text, "\n", 2)[0]); len(first) < 160 || !strings.Contains(string(first[:160]), "won't help") {
+		t.Errorf("the first 160 characters miss it: %q", got.text)
+	}
+	if strings.Contains(got.text, "raise the limit") || strings.Contains(got.text, "class_unknown") {
+		t.Errorf("asks to raise the limit, or calls it unknown: %q", got.text)
+	}
+	want(t, "irreversible by its verb", got, map[string]any{"state": "refused", "retry": "none", "reasons": []string{gateway.ReasonClassAsksOwner, "mandate_limit_reached"}})
+
+	// Another reason (not covered) keeps its own words.
+	r.api.refuse[22] = kiffapi.Decision{Outcome: "blocked", Reasons: []string{"mandate_not_covered"}}
+	other := r.call(t, "agent-key", amount(22, "op-close-other"))
+	if strings.Contains(other.text, "class_asks_owner") {
+		t.Errorf("another reason: %q", other.text)
+	}
+}

@@ -1242,9 +1242,17 @@ func (a *agent) decided(ctx context.Context, t Tool, in invocation.Invocation, p
 		// refuses past its totals refuses it as over a total: raising the limit wouldn't let it through, so the refusal
 		// says why instead. A reviewed call (a control host's) runs within a counted opening, so its limit is a real one
 		// and keeps its own words, as does any other reason (not covered, closed, halted).
+		// The same holds for a call a rule's verb classed irreversible (close_dispute) on no reviewed route: it too asks its
+		// owner each time, so its refusal names that ask and never reads as a spent limit.
 		by, _ := params[ClassByParam].(string)
-		if reviewed, _ := params[ClassReviewedParam].(bool); by == ClassByUnknown && !reviewed && slices.Contains(reasons, "mandate_limit_reached") {
-			reasons = append([]string{ReasonClassUnknown}, reasons...)
+		class, _ := params[ClassParam].(string)
+		if reviewed, _ := params[ClassReviewedParam].(bool); !reviewed && slices.Contains(reasons, "mandate_limit_reached") {
+			switch {
+			case by == ClassByUnknown:
+				reasons = append([]string{ReasonClassUnknown}, reasons...)
+			case class == string(ClassIrreversible):
+				reasons = append([]string{ReasonClassAsksOwner}, reasons...)
+			}
 		}
 		return a.finish(ctx, in.Key, from, invocation.StateRefused, invocation.Update{
 			Message: refusalMessage(d.Outcome, reasons, d.Message), Reasons: reasons}, nil)

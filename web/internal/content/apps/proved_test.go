@@ -62,7 +62,7 @@ const today = `{"proved": {
 
 // With planque's proofs the list is the same as apps.json today: the proofs
 // and the hand-kept statuses agree, so switching it on changes no page. Qonto
-// is proved but held, so it stays coming either way.
+// is proved but not listed (KIFF isn't pursuing it), so it's the one unlisted.
 func TestTodaysProofsGiveTodaysList(t *testing.T) {
 	restore(t)
 	srv, _ := planque(t, 200, body(today))
@@ -73,8 +73,8 @@ func TestTodaysProofsGiveTodaysList(t *testing.T) {
 	if !equal(before, All()) {
 		t.Errorf("today's proofs changed the list:\nbefore %v\nafter  %v", before, All())
 	}
-	if len(Unlisted()) != 0 {
-		t.Errorf("unlisted %v, want none", Unlisted())
+	if u := Unlisted(); len(u) != 1 || u[0] != "qonto" {
+		t.Errorf("unlisted %v, want qonto alone", u)
 	}
 }
 
@@ -125,8 +125,8 @@ func TestAnUnprovedWorkingAppIsComing(t *testing.T) {
 	if n := len(Working()); n != 1 {
 		t.Errorf("%d work, want only stripe", n)
 	}
-	if n := len(All()); n != 21 {
-		t.Errorf("%d apps, want apps.json's 21: none added", n)
+	if n := len(All()); n != 20 {
+		t.Errorf("%d apps, want apps.json's 20: none added", n)
 	}
 	if u := Unlisted(); len(u) != 1 || u[0] != "notion" {
 		t.Errorf("unlisted %v, want [notion]", u)
@@ -231,15 +231,12 @@ func TestFoldMatchesPlanquesKeys(t *testing.T) {
 
 // A held app stays coming with a proof, and isn't reported as unlisted.
 func TestAHeldAppStaysComingWithAProof(t *testing.T) {
-	restore(t)
-	srv, _ := planque(t, 200, body(`{"proved": {"qonto": {"at": "2026-11-13", "how": "key"}, "stripe": {"at": "2026-11-13", "how": "key"}}}`))
-	if err := (&ProvedSource{Base: srv.URL}).Read(context.Background()); err != nil {
-		t.Fatal(err)
+	base := []App{{ID: "held-app", Name: "Held app", Connects: ConnectsKey, Status: StatusComing, Held: true}}
+	out, rest := withProofs(base, map[string]Proof{fold("held-app"): {At: "2026-11-13", How: "key"}})
+	if len(out) != 1 || out[0].Works() || out[0].Status != StatusComing {
+		t.Errorf("a held app: want coming with a proof, got %+v", out)
 	}
-	if q, ok := ByID("qonto"); !ok || q.Works() || q.Status != StatusComing {
-		t.Errorf("qonto: want coming while held, got %+v", q)
-	}
-	if len(Unlisted()) != 0 {
-		t.Errorf("unlisted %v, want none", Unlisted())
+	if len(rest) != 0 {
+		t.Errorf("unlisted %v, want none", rest)
 	}
 }

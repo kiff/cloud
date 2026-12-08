@@ -9,9 +9,9 @@ import (
 	"testing"
 )
 
-// Every language says it in its own words, naming Qonto (as each language inflects it) and the taf, with a label
-// and text of its own: no language falls back to English. Connecting a bank isn't open to customers, so no language
-// lists what a taf would read there (no IBAN), nor planque's or KIFF's part in it, until it opens.
+// Every language says it in its own words, naming the taf, with a label and text of its own: no language falls back
+// to English. Connecting a bank isn't open to customers, so no language names a bank, nor lists what a taf would read
+// there (no IBAN), nor planque's or KIFF's part in it, until it opens.
 func TestBankDataIsSaidInEveryLanguage(t *testing.T) {
 	en := bankDataText["en"]
 	files, err := filepath.Glob("*privacy.templ")
@@ -35,7 +35,7 @@ func TestBankDataIsSaidInEveryLanguage(t *testing.T) {
 			t.Errorf("%s: no bank data words for %s", f, lang)
 			continue
 		}
-		if w.Label == "" || !strings.Contains(w.Text, "Qont") || !strings.Contains(w.Text, "taf") || strings.Contains(w.Text, "IBAN") || strings.Contains(w.Text, "planque") {
+		if w.Label == "" || strings.Contains(w.Text, "Qont") || !strings.Contains(w.Text, "taf") || strings.Contains(w.Text, "IBAN") || strings.Contains(w.Text, "planque") {
 			t.Errorf("%s: %q %q", lang, w.Label, w.Text)
 		}
 		if lang != "en" && (w.Label == en.Label || w.Text == en.Text) {
