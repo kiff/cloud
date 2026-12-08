@@ -94,6 +94,9 @@ templ TafsPrivacyHU() {
 					<li>Egy kapcsolat tokenje vagy kulcsa a planque-ban, illetve egy kezelt kapcsolat bejelentkezése a Composiónál: amíg meg nem szünteti a kapcsolatot. Ha egy másik kapcsolata is használhatja ugyanazt a fiókot az adott szolgáltatónál, használaton kívül megőrizzük, amíg azt a kapcsolatot is meg nem szüntetik, majd visszavonjuk. { revokeNoteWords("hu") } A jóváhagyásainak nyilvántartása: a fiók megszűnéséig.</li>
 					<li>Egy készülék push-tokenje: amíg ki nem jelentkezik az alkalmazásból, el nem távolítja a készüléket, vagy az Apple vagy a Google nem jelzi, hogy a token megszűnt. Egy készülék nyilvános kulcsa, neve, platformja és dátumai: amíg használja; miután kijelentkeztette, eltávolítottként jelöljük meg, és a fiók törléséig megőrizzük, hogy a KIFF elutasíthassa a tőle érkező késői választ, és meg tudja mutatni, melyik készülék írt alá egy korábbit. Egy jelkulcs nyilvános kulcsa, azonosítója és neve: ugyanaddig, mint a készülékéé. Egy számítógép munkamenete: legfeljebb 90 napig, vagy amíg ki nem jelentkezik.</li>
 					<li>Az Ön fiókja: a törléséig. Szolgáltatási naplók: 30 nap. A tafs és a planque adattárai 35 napig őriznek titkosított, időponthoz kötött másolatokat, amelyeket kizárólag egy adattár hiba utáni helyreállítására használunk.</li>
+					if DataExportShown {
+						<li>{ dataExportWords("hu").Kept }</li>
+					}
 				</ul>
 				<p>Minden más <a href="/hu/privacy#retention">a KIFF tájékoztatójának Adatmegőrzés című szakaszában</a> található.</p>
 			</section>
@@ -103,7 +106,7 @@ templ TafsPrivacyHU() {
 			</section>
 			<section id="rights">
 				<h2>10. Az Ön jogai</h2>
-				<p>A GDPR alapján kérheti az adataihoz való hozzáférést, azok helyesbítését, törlését, kezelésük korlátozását vagy hordozható másolatukat, tiltakozhat a jogos érdeken alapuló adatkezelés ellen, és visszavonhatja hozzájárulását. Írjon a <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a> címre; indokolatlan késedelem nélkül, legkésőbb egy hónapon belül válaszolunk; összetett kérésnél további két hónapra lehet szükségünk, és ezt az első hónapban jelezzük. Az alkalmazásban a Fiók → Csevegéseim exportálása menüpont letölti a saját csevegéseit és jegyzeteit.</p>
+				<p>A GDPR alapján kérheti az adataihoz való hozzáférést, azok helyesbítését, törlését, kezelésük korlátozását vagy hordozható másolatukat, tiltakozhat a jogos érdeken alapuló adatkezelés ellen, és visszavonhatja hozzájárulását. Írjon a <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a> címre; indokolatlan késedelem nélkül, legkésőbb egy hónapon belül válaszolunk; összetett kérésnél további két hónapra lehet szükségünk, és ezt az első hónapban jelezzük. { dataExportRights("hu") }</p>
 				<p>A tafs-fiókja törléséhez nyissa meg az alkalmazást, lépjen a Fiók menüpontra, koppintson a <em>Fiók törlése</em> lehetőségre, majd erősítse meg. Ez nem vonható vissza. Hogy mi és mikor törlődik, valamint hogyan kérheti ezt e-mailben, azt <a href="/hu/privacy#delete-account">a KIFF Adatvédelmi tájékoztatója</a> ismerteti.</p>
 				<p>Panaszt tehet az <a href="https://www.aki.ee/en" target="_blank" rel="noopener">Észt Adatvédelmi Felügyeletnél (Andmekaitse Inspektsioon)</a> vagy a lakóhelye szerinti felügyeleti hatóságnál.</p>
 				<p><strong>Az Ön országa.</strong> Egyes országok jogszabályai többet kívánnak meg annál, amit ez a tájékoztató tartalmaz. Hogy mit tesznek hozzá, angolul és az adott ország nyelvén <a href="/privacy/countries">Az Ön országa</a> oldalon olvasható.</p>

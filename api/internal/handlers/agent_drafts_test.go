@@ -62,7 +62,7 @@ func card(id, subject string) map[string]any {
 
 func (r *draftRig) submit(id auth.Identity, body any) (int, map[string]any) {
 	r.t.Helper()
-	rr := do(r.t, r.mux, id, http.MethodPost, "/v1/me/agent-drafts", body)
+	rr := doApproved(r.t, r.mux, id, http.MethodPost, "/v1/me/agent-drafts", body)
 	var out map[string]any
 	_ = json.Unmarshal(rr.Body.Bytes(), &out)
 	return rr.Code, out

@@ -65,12 +65,12 @@ func listedTitles(t *testing.T, mux *http.ServeMux) map[string]*string {
 // back with the Card, and absent when none was given.
 func TestCardTitleIsIssuedAndListed(t *testing.T) {
 	mux, _ := titleServer(t)
-	if rr := do(t, mux, owner(), http.MethodPost, "/v1/me/mandates", titleCard("named", "  Refunds on Stripe ")); rr.Code != http.StatusCreated {
+	if rr := doApproved(t, mux, owner(), http.MethodPost, "/v1/me/mandates", titleCard("named", "  Refunds on Stripe ")); rr.Code != http.StatusCreated {
 		t.Fatalf("issue status = %d body=%s", rr.Code, rr.Body.String())
 	} else if !strings.Contains(rr.Body.String(), `"title":"Refunds on Stripe"`) {
 		t.Errorf("issue answer lacks the trimmed title: %s", rr.Body.String())
 	}
-	if rr := do(t, mux, owner(), http.MethodPost, "/v1/me/mandates", titleCard("plain", "")); rr.Code != http.StatusCreated {
+	if rr := doApproved(t, mux, owner(), http.MethodPost, "/v1/me/mandates", titleCard("plain", "")); rr.Code != http.StatusCreated {
 		t.Fatalf("issue status = %d body=%s", rr.Code, rr.Body.String())
 	}
 	got := listedTitles(t, mux)

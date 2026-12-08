@@ -161,11 +161,19 @@ func (h *DeviceAuthHandler) relink(w http.ResponseWriter, r *http.Request) {
 // with h.mu held and p pending; it releases the lock. Only the session's
 // own person, signed in on the same account, may approve it: to anyone
 // else the code is unknown, and the miss counts toward their rate cap.
-func (h *DeviceAuthHandler) approveRelink(w http.ResponseWriter, r *http.Request, id auth.Identity, p *pendingAuth, now time.Time) {
+func (h *DeviceAuthHandler) approveRelink(w http.ResponseWriter, r *http.Request, id auth.Identity, p *pendingAuth, now time.Time, replaces string) {
 	if p.subject != id.Subject || p.tenant != id.Tenant {
 		h.mu.Unlock()
 		h.recordApproveFail(id.Subject, now)
 		writeJSON(w, http.StatusNotFound, map[string]string{"error": "unknown or expired code"})
+		return
+	}
+	// A re-link is the same phone with a new key: it replaces nothing. Its own person is told so, with nothing approved,
+	// only after the owner check above, so to anyone else the code stays unknown.
+	if replaces != "" {
+		h.mu.Unlock()
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "replace_refused",
+			"detail": "a phone approving again with a new key replaces no device; nothing was approved"})
 		return
 	}
 	if p.status != "pending" {

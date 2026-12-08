@@ -20,6 +20,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -31,14 +32,34 @@ import (
 	"github.com/kiff/cloud/api/internal/testdb"
 )
 
+// handedOut holds every address freeAddr has given in this test binary.
+var (
+	handedOutMu sync.Mutex
+	handedOut   = map[string]bool{}
+)
+
+// freeAddr gives a local address nothing listens on yet, and never the same
+// one twice in a run. The port is free when it's chosen, but it's closed again
+// before the binary binds it, so the system can offer it once more: two calls
+// in a row could otherwise give the API and the gateway one port.
 func freeAddr(t *testing.T) string {
 	t.Helper()
-	l, err := net.Listen("tcp", "127.0.0.1:0")
-	if err != nil {
-		t.Fatal(err)
+	handedOutMu.Lock()
+	defer handedOutMu.Unlock()
+	for range 100 {
+		l, err := net.Listen("tcp", "127.0.0.1:0")
+		if err != nil {
+			t.Fatal(err)
+		}
+		addr := l.Addr().String()
+		l.Close()
+		if !handedOut[addr] {
+			handedOut[addr] = true
+			return addr
+		}
 	}
-	defer l.Close()
-	return l.Addr().String()
+	t.Fatal("no new free port after 100 tries")
+	return ""
 }
 
 // build builds one of the repository's commands into dir.
@@ -239,7 +260,7 @@ func TestARelayCallAndASealedCallReachTheirTools(t *testing.T) {
 		"grants": []map[string]any{{"action": "quote_direct", "opens": irreversible}, {"action": "send_funds", "opens": irreversible},
 			{"action": "refund_relay", "opens": money}, {"action": "refund_fresh", "opens": money}},
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
-	if code, out := call(t, http.MethodPost, api+"/v1/me/mandates", owner, card); code != http.StatusCreated && code != http.StatusOK {
+	if code, out := issueCard(t, api, owner, tenantID, card); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card: %d %v", code, out)
 	}
 
@@ -416,7 +437,7 @@ func TestAClosedCategoryIsRefusedAsClosedAndNothingIsSent(t *testing.T) {
 	card := map[string]any{"id": "card-k4", "subject": "agt_k4", "domain": "gateway",
 		"grants":     []map[string]any{{"action": "refund_closed"}},
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
-	if code, out := call(t, http.MethodPost, api+"/v1/me/mandates", owner, card); code != http.StatusCreated && code != http.StatusOK {
+	if code, out := issueCard(t, api, owner, tenantID, card); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card: %d %v", code, out)
 	}
 
@@ -564,7 +585,7 @@ func TestTheUniversalClassesCarryOverOnlyUnknownToolsOnCardsSignedBefore(t *test
 		"grants":     []map[string]any{{"action": "quote_direct"}, {"action": "reconcile_relay"}, {"action": "beneficiary_relay"}},
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
 	issue := func() {
-		if code, out := call(t, http.MethodPost, api+"/v1/me/mandates", owner, card); code != http.StatusCreated && code != http.StatusOK {
+		if code, out := issueCard(t, api, owner, tenantID, card); code != http.StatusCreated && code != http.StatusOK {
 			t.Fatalf("issue the Card: %d %v", code, out)
 		}
 	}
@@ -711,7 +732,7 @@ func TestTheBrowserToolsAreClassedByNameSealedAndRelayed(t *testing.T) {
 	}
 	card := map[string]any{"id": "card-b", "subject": "agt_b", "domain": "gateway", "grants": grants,
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
-	if code, out := call(t, http.MethodPost, api+"/v1/me/mandates", owner, card); code != http.StatusCreated && code != http.StatusOK {
+	if code, out := issueCard(t, api, owner, tenantID, card); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card: %d %v", code, out)
 	}
 
@@ -874,7 +895,7 @@ func TestAConnectionsRefusalIsNamedOnlyOnPlanquesTool(t *testing.T) {
 	card := map[string]any{"id": "card-cr", "subject": "agt_cr", "domain": "gateway",
 		"grants":     []map[string]any{{"action": "refuses_direct", "opens": opens}, {"action": "refuses_relay", "opens": opens}, {"action": "refuses_other", "opens": opens}},
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
-	if code, out := call(t, http.MethodPost, api+"/v1/me/mandates", owner, card); code != http.StatusCreated && code != http.StatusOK {
+	if code, out := issueCard(t, api, owner, tenantID, card); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card: %d %v", code, out)
 	}
 

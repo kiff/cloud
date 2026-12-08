@@ -177,3 +177,43 @@ func TestDispatcherConnectionSignedOutPayload(t *testing.T) {
 		t.Errorf("payload %s", sink.bodies[0])
 	}
 }
+
+// session_ended goes only to a target that lists it, in the shape the app
+// backend reads: the account, the outcome, a stable event id, and the
+// session's record id and person. Nothing in it is a token or a hash.
+func TestDispatcherSessionEndedPayload(t *testing.T) {
+	t.Parallel()
+	store := alert.NewMemoryStore()
+	_ = store.CreateTarget(ctx(), alert.Target{ID: "t-all", TenantID: "T", URL: "https://h/all", Enabled: true})
+	_ = store.CreateTarget(ctx(), alert.Target{ID: "t-phone", TenantID: "T", URL: "https://h/phone",
+		Outcomes: []string{"owner_required", alert.SessionEnded}, Enabled: true})
+	sink := newCaptureSink(2)
+	d := alert.NewDispatcher(store, sink)
+	at := time.Date(2026, 12, 7, 21, 0, 0, 0, time.UTC)
+	d.Notify(alert.Event{TenantID: "T", EntityID: "sess_1", EntityType: "session", Outcome: alert.SessionEnded, DecidedAt: at,
+		EventID: "session-ended:sess_1", Session: &alert.Session{ID: "sess_1", Subject: "user_ana"}})
+	sink.waitFor(t, 1)
+	time.Sleep(100 * time.Millisecond)
+	sink.mu.Lock()
+	defer sink.mu.Unlock()
+	if len(sink.sent) != 1 || sink.sent[0].ID != "t-phone" {
+		t.Fatalf("session_ended went to %+v", sink.sent)
+	}
+	var p struct {
+		Type     string        `json:"type"`
+		TenantID string        `json:"tenant_id"`
+		EventID  string        `json:"event_id"`
+		Outcome  string        `json:"outcome"`
+		Session  alert.Session `json:"session"`
+	}
+	if err := json.Unmarshal(sink.bodies[0], &p); err != nil {
+		t.Fatal(err)
+	}
+	if p.Type != "kiff.session.ended" || p.TenantID != "T" || p.EventID != "session-ended:sess_1" || p.Outcome != "session_ended" ||
+		p.Session != (alert.Session{ID: "sess_1", Subject: "user_ana"}) {
+		t.Errorf("payload %s", sink.bodies[0])
+	}
+	if b := strings.ToLower(string(sink.bodies[0])); strings.Contains(b, "hash") || strings.Contains(b, "token") {
+		t.Errorf("session_ended carries a token or a hash: %s", sink.bodies[0])
+	}
+}

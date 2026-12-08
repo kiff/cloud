@@ -654,18 +654,22 @@ func (h *MandatesHandler) issue(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	// Inside an approval window (kiff/tafs#494), a tap issues or reissues
-	// Cards only for the taf whose step opened the window (window_scope),
-	// and a reissue only if it widens nothing (the widening rule).
-	if windowSigned(r) {
-		out, err := h.outsideWindow(r.Context(), tenantID, windowAgent(r), []mandate.Mandate{m})
-		if err != nil {
-			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the Cards in force couldn't be read; try again"})
-			return
-		}
-		if out {
-			windowScope(w, windowAgent(r))
-			return
+	// Anything that widens is signed with the approval key, behind the
+	// fingerprint (the widening rule): a tap inside an approval window
+	// (kiff/tafs#494), the device key alone, and a session or key with no
+	// device issue or reissue a Card only if it widens nothing. A tap also
+	// speaks only for the taf whose step opened the window (window_scope).
+	if !criticallySigned(r) {
+		if windowSigned(r) {
+			out, err := h.outsideWindow(r.Context(), tenantID, windowAgent(r), []mandate.Mandate{m})
+			if err != nil {
+				writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the Cards in force couldn't be read; try again"})
+				return
+			}
+			if out {
+				windowScope(w, windowAgent(r))
+				return
+			}
 		}
 		ws, err := h.widensInForce(r, tenantID, []mandate.Mandate{m})
 		if err != nil {
@@ -856,12 +860,27 @@ func (h *MandatesHandler) move(w http.ResponseWriter, r *http.Request) {
 	if !h.mayChangeCard(w, r, id, tenantID, r.PathValue("id"), to) {
 		return
 	}
+	read, ok := h.widensInPlace(w, r, tenantID, r.PathValue("id"), []string{to}, false)
+	if !ok {
+		return
+	}
 	mandateID := r.PathValue("id")
 	now := h.now()
 	// The store reads and writes the Card in one transaction holding its
-	// lock, so the checks below cannot go stale before the write.
-	moved, err := h.store.Move(r.Context(), tenantID, mandateID, to, issuerOf(id), now)
+	// lock, so the checks below cannot go stale before the write. A move
+	// checked without the approval key goes on only from the holders that
+	// check read.
+	var moved mandate.Mandate
+	var err error
+	if read != nil {
+		moved, err = h.store.SetHolders(r.Context(), tenantID, mandateID, []string{to}, read, issuerOf(id), now)
+	} else {
+		moved, err = h.store.Move(r.Context(), tenantID, mandateID, to, issuerOf(id), now)
+	}
 	switch {
+	case errors.Is(err, mandate.ErrHoldersChanged):
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "the card's holders changed while it was being moved; read the card again"})
+		return
 	case errors.Is(err, mandate.ErrNotFound):
 		writeJSON(w, http.StatusNotFound, map[string]string{"error": "no such mandate"})
 		return
@@ -963,6 +982,19 @@ func (h *MandatesHandler) setHolders(w http.ResponseWriter, r *http.Request) {
 		holders = append(holders, s)
 	}
 	if !h.mayChangeCard(w, r, id, tenantID, r.PathValue("id"), holders...) {
+		return
+	}
+	read, ok := h.widensInPlace(w, r, tenantID, r.PathValue("id"), holders, false)
+	if !ok {
+		return
+	}
+	// A change checked without the approval key goes on only from the
+	// holders that check read. The person's expected list, which the store
+	// compares under the Card's lock, must be that list, so a holder taken
+	// off after the check can't come back. (A Card that wasn't found reads
+	// as no holders, and the store answers 404.)
+	if len(read) > 0 && !slices.Equal(read, expected) {
+		writeJSON(w, http.StatusPreconditionFailed, map[string]string{"error": "the card's holders changed since they were read; read the card again and make the change from its current holders"})
 		return
 	}
 	mandateID := r.PathValue("id")

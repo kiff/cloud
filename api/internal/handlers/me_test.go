@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"reflect"
+	"strings"
 	"testing"
 	"time"
 
@@ -487,5 +488,56 @@ func TestMe_ListsTheCardExceptionsAsCodesAndFacts(t *testing.T) {
 		if !reflect.DeepEqual(got, c.want) {
 			t.Errorf("%s: %#v, want %#v", name, got, c.want)
 		}
+	}
+}
+
+// /v1/me gives a session a device signed in the id of KIFF's record of it,
+// so the app backend can stop that phone's alerts when the session ends. It
+// is never given to a voice call's session, a browser or a key, and nothing
+// in /v1/me is the token or its hash.
+func TestMe_GivesADevicesSessionItsOwnIDAndNoHash(t *testing.T) {
+	t.Parallel()
+	rig := newMeRig(t, nil)
+	inner := http.NewServeMux()
+	handlers.NewMeHandler(tenantStoreWith(t, rig.tenant)).Register(inner)
+	phone := auth.Identity{Tenant: rig.tenantID, Subject: "p", Method: auth.MethodDeveloper, DeviceKey: []byte{0x30}, DeviceSessionID: "sess_01PHONE"}
+	voice := phone
+	voice.SessionPurpose, voice.SessionTaf, voice.SessionAgent = auth.SessionPurposeVoice, "taf-1", "agent-1"
+	for name, c := range map[string]struct {
+		id   auth.Identity
+		want string
+	}{
+		"a phone's session":        {phone, "sess_01PHONE"},
+		"a voice call's session":   {voice, ""},
+		"a session with no device": {auth.Identity{Tenant: rig.tenantID, Subject: "p", Method: auth.MethodDeveloper}, ""},
+		"a browser":                {auth.Identity{Tenant: rig.tenantID, Subject: "p", Method: auth.MethodSession, DeviceSessionID: "sess_01PHONE"}, ""},
+		"a key":                    {auth.Identity{Tenant: rig.tenantID, Subject: "svc", Method: auth.MethodAPIKey, APIKey: true, DeviceSessionID: "sess_01PHONE"}, ""},
+	} {
+		rec := httptest.NewRecorder()
+		withFakeIdentity(inner, c.id).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/v1/me", nil))
+		var got map[string]any
+		if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil || rec.Code != http.StatusOK {
+			t.Fatalf("%s: %d %s", name, rec.Code, rec.Body.String())
+		}
+		if id, _ := got["session_id"].(string); id != c.want {
+			t.Errorf("%s: session_id=%q, want %q", name, id, c.want)
+		}
+		var walk func(path string, v any)
+		walk = func(path string, v any) {
+			switch v := v.(type) {
+			case map[string]any:
+				for k, x := range v {
+					if strings.Contains(strings.ToLower(k), "hash") {
+						t.Errorf("%s: /v1/me carries %s.%s", name, path, k)
+					}
+					walk(path+"."+k, x)
+				}
+			case []any:
+				for _, x := range v {
+					walk(path, x)
+				}
+			}
+		}
+		walk("", got)
 	}
 }

@@ -3,10 +3,12 @@ package handlers
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"net/url"
 	"strings"
+	"time"
 
 	"github.com/kiff/cloud/web/internal/apiclient"
 	"github.com/kiff/cloud/web/internal/components"
@@ -99,6 +101,9 @@ func (h *DeviceApproveHandler) review(w http.ResponseWriter, r *http.Request, s 
 		if p.Relink {
 			// A re-link stays on the phone's own account: no choosing.
 			view.Relink, view.ApprovalKeyFingerprint, view.Tenant = true, p.ApprovalKeyFingerprint, p.Tenant
+		} else if len(p.Replaceable) > 0 {
+			// "Replace this one": the phones (or tablets) of theirs this one may replace, as the API offers them.
+			replaceChoices(view, p)
 		}
 	case errors.Is(err, apiclient.ErrUnauthorized):
 		h.sessions.Clear(w)
@@ -184,9 +189,26 @@ func (h *DeviceApproveHandler) approve(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, back, http.StatusFound)
 		return
 	}
-	switch err := h.api.ApproveDeviceBearer(ctx, bearer, userCode, "cli"); {
+	// The device it replaces, only one the review offered: anything else approves nothing here, and the API checks again.
+	replaces := strings.TrimSpace(r.PostFormValue("replaces"))
+	view.Replaces = replaces
+	if replaces != "" {
+		offered := false
+		for _, c := range view.ReplaceChoices {
+			offered = offered || c.ID == replaces
+		}
+		if !offered {
+			view.Notice, view.Replaces = view.W.NoticeCheck, ""
+			render(ctx)
+			return
+		}
+	}
+	switch err := h.api.ApproveDeviceReplacing(ctx, bearer, userCode, "cli", replaces); {
 	case err == nil:
 		view.Approved = true
+	case errors.Is(err, apiclient.ErrReplaceRefused):
+		// The phone picked can't be replaced any more (removed meanwhile): nothing approved, the review shown again.
+		view.Notice, view.Replaces = view.W.NoticeCheck, ""
 	case errors.Is(err, apiclient.ErrUnauthorized):
 		h.sessions.Clear(w)
 		http.Redirect(w, r, back, http.StatusFound)
@@ -215,6 +237,32 @@ func (h *DeviceApproveHandler) approve(w http.ResponseWriter, r *http.Request) {
 		view.ErrMsg = view.W.ErrApprove
 	}
 	render(r.Context())
+}
+
+// replaceChoices fills the view's "Replace this one" question from the API's
+// offer: each device by its name in the reader's language (else its own),
+// isolated for a right-to-left page, and its dates written year first, which
+// reads the same in every language.
+func replaceChoices(view *pages.DeviceApproveView, p apiclient.DevicePending) {
+	view.ReplaceAsk = view.W.ReplaceAskPhone
+	if p.ReplaceableClass == "tablet" {
+		view.ReplaceAsk = view.W.ReplaceAskTablet
+	}
+	day := func(t *time.Time) string {
+		if t == nil || t.IsZero() {
+			return "—"
+		}
+		return t.UTC().Format("2006-01-02")
+	}
+	for _, d := range p.Replaceable {
+		name := d.DisplayName
+		if name == "" {
+			name = d.Name
+		}
+		created := d.CreatedAt
+		view.ReplaceChoices = append(view.ReplaceChoices, pages.ReplaceChoice{ID: d.ID, Name: "\u2068" + name + "\u2069",
+			When: fmt.Sprintf(view.W.ReplaceWhenF, day(&created), day(d.LastUsedAt))})
+	}
 }
 
 // deviceReauthURL signs the person in again and brings them back to the

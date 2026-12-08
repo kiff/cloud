@@ -94,6 +94,9 @@ templ TafsPrivacyHR() {
 					<li>Token ili ključ veze u servisu planque ili prijava upravljane veze u usluzi Composio: dok ne prekinete vezu. Ako bi druga vaša veza mogla upotrebljavati isti račun kod tog pružatelja, čuva se, neupotrijebljen, dok se i ta veza ne prekine, a zatim se opoziva. { revokeNoteWords("hr") } Zapis njezinih odobrenja: dok račun ne prestane postojati.</li>
 					<li>Token uređaja za push obavijesti: dok se ne odjavite iz aplikacije, ne uklonite uređaj ili dok Apple ili Google ne jave da token više ne postoji. Javni ključ, naziv, platforma i datumi uređaja: dok ga upotrebljavate; nakon što ga odjavite, označava se kao uklonjen i čuva se do brisanja računa, kako bi KIFF mogao odbiti njegov zakašnjeli odgovor i pokazati koji je uređaj potpisao neki raniji. Javni ključ, ID i naziv pristupnog ključa: kao i podaci njegova uređaja. Sesija na računalu: do 90 dana ili dok se ne odjavite.</li>
 					<li>Vaš račun: dok se ne izbriše. Zapisnici usluge: 30 dana. Pohrane tafsa i servisa planque čuvaju šifrirane kopije stanja u određenom trenutku 35 dana, a one se upotrebljavaju samo za vraćanje pohrane nakon kvara.</li>
+					if DataExportShown {
+						<li>{ dataExportWords("hr").Kept }</li>
+					}
 				</ul>
 				<p>Sve ostalo nalazi se u <a href="/hr/privacy#retention">KIFF-ovu odjeljku o čuvanju</a>.</p>
 			</section>
@@ -103,7 +106,7 @@ templ TafsPrivacyHR() {
 			</section>
 			<section id="rights">
 				<h2>10. Vaša prava</h2>
-				<p>Prema GDPR-u možete zatražiti pristup svojim podacima, njihov ispravak, brisanje, ograničenje obrade ili prenosivu kopiju, uložiti prigovor na obradu koja se temelji na legitimnim interesima i povući privolu. Pišite na <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>; odgovaramo bez nepotrebnog odgađanja, a najkasnije u roku od jednog mjeseca; za složen zahtjev možda će nam trebati još dva mjeseca i o tome vas obavještavamo u prvom mjesecu. U aplikaciji opcija Račun → Izvezi moje razgovore preuzima vaše vlastite razgovore i bilješke.</p>
+				<p>Prema GDPR-u možete zatražiti pristup svojim podacima, njihov ispravak, brisanje, ograničenje obrade ili prenosivu kopiju, uložiti prigovor na obradu koja se temelji na legitimnim interesima i povući privolu. Pišite na <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>; odgovaramo bez nepotrebnog odgađanja, a najkasnije u roku od jednog mjeseca; za složen zahtjev možda će nam trebati još dva mjeseca i o tome vas obavještavamo u prvom mjesecu. { dataExportRights("hr") }</p>
 				<p>Da biste izbrisali svoj račun za tafs, otvorite aplikaciju, idite na Račun i dodirnite <em>Izbrišite račun</em>, a zatim potvrdite. To se ne može poništiti. <a href="/hr/privacy#delete-account">KIFF-ova Politika privatnosti</a> navodi što se briše i kada te kako to zatražiti e-poštom.</p>
 				<p>Pritužbu možete podnijeti <a href="https://www.aki.ee/en" target="_blank" rel="noopener">Estonskom inspektoratu za zaštitu podataka (Andmekaitse Inspektsioon)</a> ili nadzornom tijelu u mjestu u kojem živite.</p>
 				<p><strong>Vaša država.</strong> Zakoni nekih država traže više nego što navodi ova politika. Ono što dodaju, na engleskom i na jeziku te države, nalazi se na stranici <a href="/privacy/countries">Vaša država</a>.</p>

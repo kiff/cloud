@@ -13,7 +13,44 @@ import (
 	"github.com/kiff/cloud/web/internal/apiclient"
 	"github.com/kiff/cloud/web/internal/pages"
 	"github.com/kiff/cloud/web/internal/session"
+	"github.com/kiff/cloud/web/internal/words"
 )
+
+// refusal is what a Card form says for the cloud's refusal of a Card: its
+// own sentence, or, for a change that widens a Card, which only the phone's
+// approval key signs, the line that sends the person to the phone, in their
+// language. A browser's session narrows a Card or keeps it as it is. The
+// line is isolated (U+2068 to U+2069), so a right-to-left language reads
+// whole inside the English page.
+func refusal(r *http.Request, e *apiclient.MandateRejectedError) string {
+	if e.Code == apiclient.CodeCriticalKeyRequired {
+		return phoneLine(r)
+	}
+	return e.Message
+}
+
+// phoneLine is the line that sends the person to the phone for a change
+// only the phone's approval key signs, in their language, isolated.
+func phoneLine(r *http.Request) string {
+	return "\u2068" + words.CardPhone(words.UpgradeFromHeader(r.Header.Get("Accept-Language"))) + "\u2069"
+}
+
+// roomPhoneLine is the extra-room form's line for the same refusal: the apps
+// give extra room only as the answer to a call the Card holds, so it says
+// that instead of sending the person to the app to make it. Isolated too.
+func roomPhoneLine(r *http.Request) string {
+	return "\u2068" + words.CardRoomPhone(words.UpgradeFromHeader(r.Header.Get("Accept-Language"))) + "\u2069"
+}
+
+// refusedAs is prefix and the cloud's refusal, or the phone line alone: it
+// says itself that the web can't approve the change, and an English prefix
+// in front of the reader's language would mix the two in one sentence.
+func refusedAs(r *http.Request, prefix string, e *apiclient.MandateRejectedError) string {
+	if e.Code == apiclient.CodeCriticalKeyRequired {
+		return refusal(r, e)
+	}
+	return prefix + e.Message
+}
 
 // cardNew renders the issuance form.
 //
@@ -279,7 +316,7 @@ func (h *DashboardHandler) issueMandate(w http.ResponseWriter, r *http.Request) 
 		var rejected *apiclient.MandateRejectedError
 		if errors.As(err, &rejected) {
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			view.Rejected = rejected.Message
+			view.Rejected = refusal(r, rejected)
 			h.renderCardForm(w, r, s, view)
 			return
 		}
@@ -325,11 +362,15 @@ func (h *DashboardHandler) moveMandate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := h.api.MoveMandateBearer(r.Context(), bearer, id, to); err != nil {
-		h.logger.WarnContext(r.Context(), "dashboard: move mandate failed",
-			slog.String("mandate", id), slog.String("err", err.Error()))
-		_ = h.sessions.IssueFlash(w, session.Flash{
-			Kind: session.FlashError, Message: "could not move that card: " + err.Error(),
-		})
+		message := "could not move that card: " + err.Error()
+		if apiclient.CriticalKeyRequired(err) {
+			// A holder the Card didn't have widens it: the phone moves it.
+			message = phoneLine(r)
+		} else {
+			h.logger.WarnContext(r.Context(), "dashboard: move mandate failed",
+				slog.String("mandate", id), slog.String("err", err.Error()))
+		}
+		_ = h.sessions.IssueFlash(w, session.Flash{Kind: session.FlashError, Message: message})
 		http.Redirect(w, r, target, http.StatusSeeOther)
 		return
 	}

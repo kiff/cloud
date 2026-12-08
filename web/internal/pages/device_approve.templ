@@ -1,6 +1,7 @@
 package pages
 
 import (
+	"fmt"
 	"github.com/kiff/cloud/web/internal/components"
 	"github.com/kiff/cloud/web/internal/words"
 )
@@ -53,7 +54,23 @@ type DeviceApproveView struct {
 	Lang     string
 	W        words.Device
 	FromTafs bool
+	// "Replace this one": the person's own approving phones (or tablets) this
+	// one may replace, as the API offers them, the question for its kind, and
+	// the one picked. "" keeps them all, the default. Never for a re-link.
+	ReplaceAsk     string
+	ReplaceChoices []ReplaceChoice
+	Replaces       string
 }
+
+// ReplaceChoice is one device this sign-in may replace: its id, its name
+// (isolated, for a right-to-left page) and when it was added and last used.
+type ReplaceChoice struct{ ID, Name, When string }
+
+// replaceYes is "Yes, it replaces {name}".
+func (v DeviceApproveView) replaceYes(c ReplaceChoice) string { return fmt.Sprintf(v.W.ReplaceYesF, c.Name) }
+
+// replaceRemoves is what approving does to a picked device.
+func (v DeviceApproveView) replaceRemoves(c ReplaceChoice) string { return fmt.Sprintf(v.W.ReplaceRemovesF, c.Name) }
 
 // back is this screen's own path in its language, for its links and forms.
 func (v DeviceApproveView) back(path string) string { return components.KeepLang(path, v.Lang) }
@@ -184,6 +201,23 @@ templ DeviceApprove(v DeviceApproveView) {
 									<span class="consent-agent">{ o.Label } · { v.W.Role(o.Role) }</span>
 								</label>
 							}
+						</fieldset>
+					}
+					if len(v.ReplaceChoices) > 0 {
+						<fieldset class="consent-form replace-device">
+							<legend class="consent-group-label">{ v.ReplaceAsk }</legend>
+							for _, c := range v.ReplaceChoices {
+								<label class="consent-option">
+									<input type="radio" name="replaces" value={ c.ID } checked?={ v.Replaces == c.ID }/>
+									<span class="consent-agent">{ v.replaceYes(c) }</span>
+									<span class="replace-when">{ c.When }</span>
+									<span class="replace-removes">{ v.replaceRemoves(c) }</span>
+								</label>
+							}
+							<label class="consent-option">
+								<input type="radio" name="replaces" value="" checked?={ v.Replaces == "" }/>
+								<span class="consent-agent">{ v.W.ReplaceKeep }</span>
+							</label>
 						</fieldset>
 					}
 					<button type="submit">{ v.W.ApproveDevice }</button>

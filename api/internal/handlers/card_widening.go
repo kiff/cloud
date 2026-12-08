@@ -341,6 +341,92 @@ func (h *MandatesHandler) widensInForceOf(ctx context.Context, tenantID string, 
 	return out, nil
 }
 
+// criticallySigned reports whether the phone's approval key signed the
+// request, behind its fingerprint or face (or a passkey's assertion, or one
+// signature over two requests): the one signature a widening takes. A
+// phone's session from before approval modes holds no approval key and
+// approves with its device key, as it always has (auth.HeldToApprovalKey),
+// so its device key's signature, outside any window, is its approval. A tap
+// inside a window, the device key of a session that has an approval key, and
+// a request no device signed at all (a session or key with no device) are
+// not.
+func criticallySigned(r *http.Request) bool {
+	with, signed := auth.SignedWithFrom(r.Context())
+	if !signed {
+		return false
+	}
+	if with.Critical() {
+		return true
+	}
+	id, err := auth.IdentityFrom(r.Context())
+	return err == nil && with.Key == auth.KeyDevice && with.Window == "" && len(id.DeviceKey) > 0 && !id.HeldToApprovalKey()
+}
+
+// widensInPlace refuses, with critical_key_required, a change made to a
+// Card in place (who holds it, a move, extra room) that widens it, unless
+// the phone's approval key signed it. holders, when not nil, are who holds
+// the Card after the change, read as a reissue of the Card (mandate.Widens:
+// a holder it didn't have before widens). room is extra room on a limit,
+// which always widens.
+//
+// It answers whether the change may go on and, for a holders change the
+// approval key didn't sign, the holders it read: the caller passes them to
+// the store as the expected list, so the store, under the Card's lock,
+// refuses the write if they changed after this check (a holder removed
+// between the check and the write can't come back unsigned). A Card not in
+// force (revoked, past its end, or not yet valid, as the store reads it) is
+// refused here with the store's own answer, 409: passed on, a signed renewal
+// between the check and the write would let the change go on unsigned. A
+// Card that isn't found reads as no holders, which no Card has.
+func (h *MandatesHandler) widensInPlace(w http.ResponseWriter, r *http.Request, tenantID, cardID string, holders []string, room bool) ([]string, bool) {
+	if criticallySigned(r) {
+		return nil, true
+	}
+	cards, err := h.store.List(r.Context(), tenantID)
+	if err != nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the Card in force could not be read"})
+		return nil, false
+	}
+	var card *mandate.Mandate
+	for i := range cards {
+		if cards[i].ID == cardID {
+			card = &cards[i]
+		}
+	}
+	if card == nil {
+		if room {
+			writeJSON(w, http.StatusNotFound, map[string]string{"error": "no such Card"})
+			return nil, false
+		}
+		return []string{}, true
+	}
+	read := card.HolderList()
+	if !card.Active(h.now()) {
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "this card is revoked or outside its validity window; issue a new card instead"})
+		return nil, false
+	}
+	var ws []cardWidening
+	if room {
+		ws = append(ws, cardWidening{Card: cardID, Widening: mandate.Widening{Kind: "aggregate", Words: "Gives a limit extra room"}})
+	}
+	if len(holders) > 0 {
+		next := *card
+		next.Holders = append([]string(nil), holders...)
+		next.Subject = holders[0]
+		more, err := h.widensInForce(r, tenantID, []mandate.Mandate{next})
+		if err != nil {
+			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the Card in force could not be read"})
+			return nil, false
+		}
+		ws = append(ws, more...)
+	}
+	if len(ws) > 0 {
+		criticalKeyRequired(w, ws)
+		return nil, false
+	}
+	return read, true
+}
+
 // windowSigned reports whether the request was signed with the device key
 // inside an approval window: a routine signature, which a widening refuses.
 func windowSigned(r *http.Request) bool {
@@ -409,9 +495,10 @@ func windowScope(w http.ResponseWriter, agent string) {
 	writeJSON(w, http.StatusForbidden, map[string]any{"error": "critical_key_required", "reason": "window_scope", "detail": detail})
 }
 
-// criticalKeyRequired answers a window-signed change that widens a Card in
-// force: nothing changes, and the words say each way it widens, so the
-// app can say why it asks for the fingerprint.
+// criticalKeyRequired answers a change that widens a Card in force and that
+// the approval key didn't sign (a window's tap, the device key alone, or no
+// device at all): nothing changes, and the words say each way it widens, so
+// the app can say why it asks for the fingerprint.
 func criticalKeyRequired(w http.ResponseWriter, ws []cardWidening) {
 	writeJSON(w, http.StatusForbidden, map[string]any{"error": "critical_key_required",
 		"detail": "this widens a Card in force: sign it with the phone's approval key, behind its fingerprint or face",

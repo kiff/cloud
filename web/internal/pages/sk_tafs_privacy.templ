@@ -94,6 +94,9 @@ templ TafsPrivacySK() {
 					<li>Token alebo kľúč pripojenia v planque, alebo prihlásenie spravovaného pripojenia v Composio: kým ho neodpojíte. Ak môže rovnaký účet u tohto dodávateľa používať iné z vašich pripojení, uchováva sa nepoužívaný, kým sa neodpojí aj to, a potom sa zruší. { revokeNoteWords("sk") } Záznam o jeho schváleniach: do zániku účtu.</li>
 					<li>Push token zariadenia: kým sa z aplikácie neodhlásite, neodstránite zariadenie alebo Apple či Google neoznámi, že token už neexistuje. Verejný kľúč, názov, platforma a dátumy zariadenia: kým ho používate; keď ho odhlásite, označí sa ako odstránené a uchováva sa, kým sa účet neodstráni, aby KIFF mohol odmietnuť jeho oneskorenú odpoveď a ukázať, ktoré zariadenie podpísalo skoršiu. Verejný kľúč, id a názov prístupového kľúča: ako pri jeho zariadení. Relácia v počítači: najviac 90 dní alebo kým sa neodhlásite.</li>
 					<li>Váš účet: kým sa neodstráni. Servisné logy: 30 dní. Úložiská tafs a planque uchovávajú šifrované kópie k určitému bodu v čase 35 dní, ktoré sa používajú len na obnovenie úložiska po poruche.</li>
+					if DataExportShown {
+						<li>{ dataExportWords("sk").Kept }</li>
+					}
 				</ul>
 				<p>Všetko ostatné je v <a href="/sk/privacy#retention">časti KIFF o uchovávaní</a>.</p>
 			</section>
@@ -103,7 +106,7 @@ templ TafsPrivacySK() {
 			</section>
 			<section id="rights">
 				<h2>10. Vaše práva</h2>
-				<p>Podľa GDPR môžete požiadať o prístup k svojim údajom, ich opravu, vymazanie, obmedzenie spracúvania alebo prenosnú kópiu, namietať proti spracúvaniu založenému na oprávnených záujmoch a odvolať súhlas. Napíšte na <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>; odpovieme bez zbytočného odkladu, najneskôr do jedného mesiaca; pri zložitej žiadosti môžeme potrebovať ešte dva mesiace a dáme vám vedieť v prvom mesiaci. V aplikácii si cez Účet → Exportovať moje chaty stiahnete svoje vlastné chaty a poznámky.</p>
+				<p>Podľa GDPR môžete požiadať o prístup k svojim údajom, ich opravu, vymazanie, obmedzenie spracúvania alebo prenosnú kópiu, namietať proti spracúvaniu založenému na oprávnených záujmoch a odvolať súhlas. Napíšte na <a href="mailto:privacy@kiff.dev">privacy@kiff.dev</a>; odpovieme bez zbytočného odkladu, najneskôr do jedného mesiaca; pri zložitej žiadosti môžeme potrebovať ešte dva mesiace a dáme vám vedieť v prvom mesiaci. { dataExportRights("sk") }</p>
 				<p>Ak chcete odstrániť svoj účet tafs, otvorte aplikáciu, prejdite do časti Účet, ťuknite na <em>Odstrániť účet</em> a potom potvrďte. Nedá sa to vrátiť späť. <a href="/sk/privacy#delete-account">Zásady ochrany súkromia KIFF</a> uvádzajú, čo sa odstráni a kedy a ako o to požiadať e-mailom.</p>
 				<p>Sťažnosť môžete podať <a href="https://www.aki.ee/en" target="_blank" rel="noopener">Estónskemu inšpektorátu ochrany údajov (Andmekaitse Inspektsioon)</a> alebo dozornému orgánu v mieste vášho bydliska.</p>
 				<p><strong>Vaša krajina.</strong> Zákony niektorých krajín požadujú viac, než uvádzajú tieto zásady. Čo dopĺňajú, v angličtine a v jazyku danej krajiny, je na stránke <a href="/privacy/countries">Vaša krajina</a>.</p>

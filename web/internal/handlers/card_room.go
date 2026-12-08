@@ -137,6 +137,12 @@ func (h *DashboardHandler) cardRoom(w http.ResponseWriter, r *http.Request) {
 	}
 	req := apiclient.ExtraRoomRequest{ID: r.PostFormValue("revision_id"), Quantity: r.PostFormValue("quantity"), Window: r.PostFormValue("window"), Measure: r.PostFormValue("measure"), Amount: amount, Duration: duration, Until: until, WindowEnd: windowEnd, ExpectedBase: &base}
 	if _, err := h.api.GrantExtraRoomBearer(r.Context(), bearer, st.Mandate.ID, req); err != nil {
+		if apiclient.CriticalKeyRequired(err) {
+			// Extra room widens the Card: the phone gives it, as the answer
+			// to a call the Card holds.
+			fail(roomPhoneLine(r))
+			return
+		}
 		fail("The extra room was not added: " + err.Error())
 		return
 	}
