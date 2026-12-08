@@ -2641,7 +2641,7 @@ func newRouter(deps routerDeps) http.Handler {
 	if shops, err := thumb.ParseShops(os.Getenv("KIFF_COMMERCE_SHOPS")); err != nil {
 		deps.logger.Error("commerce thumbs off: KIFF_COMMERCE_SHOPS doesn't read", "err", err)
 	} else if len(shops) > 0 {
-		thumb.Handler{Fetcher: thumb.New(), Shops: shops, Logger: deps.logger}.Register(authed)
+		thumb.Handler{Fetcher: thumb.New(), Shops: shops, Pace: thumb.NewPace(), Logger: deps.logger}.Register(authed)
 		deps.logger.Info("commerce thumbs on", "shops", shops.IDs())
 	}
 	// The integration proofs' monitoring page and replay. The events'

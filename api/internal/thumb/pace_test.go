@@ -1,0 +1,200 @@
+package thumb
+
+import (
+	"bytes"
+	"context"
+	"fmt"
+	"net/http"
+	"strings"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	"log/slog"
+)
+
+type fakeClock struct{ t time.Time }
+
+func (c *fakeClock) now() time.Time       { return c.t }
+func (c *fakeClock) step(d time.Duration) { c.t = c.t.Add(d) }
+func testPace(c *fakeClock) *Pace         { p := NewPace(); p.now = c.now; return p }
+func admitted(t *testing.T, p *Pace, account, shop string) func(error) {
+	t.Helper()
+	done, out := p.Admit(account, shop)
+	if out != "" {
+		t.Fatalf("%s/%s turned away: %s", account, shop, out)
+	}
+	return done
+}
+
+func TestPaceShopRateAndRefill(t *testing.T) {
+	c := &fakeClock{t: time.Unix(1_800_000_000, 0)}
+	p := testPace(c)
+	p.ShopInFlight = 100
+	for i := 0; i < DefaultShopBurst; i++ {
+		admitted(t, p, "t_a", "otto")(nil)
+	}
+	if _, out := p.Admit("t_a", "otto"); out != OutcomeShopPaced {
+		t.Fatalf("past the burst: %q", out)
+	}
+	// Another shop has its own bucket.
+	admitted(t, p, "t_a", "johnlewis")(nil)
+	// A quarter second refills one fetch at 4 a second.
+	c.step(250 * time.Millisecond)
+	admitted(t, p, "t_a", "otto")(nil)
+	if _, out := p.Admit("t_a", "otto"); out != OutcomeShopPaced {
+		t.Fatalf("after one refill: %q", out)
+	}
+}
+
+func TestPaceShopInFlight(t *testing.T) {
+	c := &fakeClock{t: time.Unix(1_800_000_000, 0)}
+	p := testPace(c)
+	var open []func(error)
+	for i := 0; i < DefaultShopInFlight; i++ {
+		open = append(open, admitted(t, p, "t_a", "otto"))
+	}
+	if _, out := p.Admit("t_a", "otto"); out != OutcomeShopPaced {
+		t.Fatalf("past the in-flight cap: %q", out)
+	}
+	open[0](nil)
+	open[0](nil) // a second call is a no-op
+	admitted(t, p, "t_a", "otto")
+	if _, out := p.Admit("t_a", "otto"); out != OutcomeShopPaced {
+		t.Fatalf("done twice freed two: %q", out)
+	}
+}
+
+func TestPaceAccountRate(t *testing.T) {
+	c := &fakeClock{t: time.Unix(1_800_000_000, 0)}
+	p := testPace(c)
+	// Spread over many shops so no shop's own cap is reached.
+	for i := 0; i < DefaultAccountBurst; i++ {
+		admitted(t, p, "t_a", fmt.Sprintf("shop%d", i))(nil)
+	}
+	if _, out := p.Admit("t_a", "shop-new"); out != OutcomeAccountPaced {
+		t.Fatalf("past the account burst: %q", out)
+	}
+	// Another account isn't slowed by this one.
+	admitted(t, p, "t_b", "shop-new")(nil)
+}
+
+func TestPaceBacksOffABusyShop(t *testing.T) {
+	c := &fakeClock{t: time.Unix(1_800_000_000, 0)}
+	p := testPace(c)
+	busy := &Refused{Reason: ReasonShopBusy}
+
+	admitted(t, p, "t_a", "otto")(busy)
+	if _, out := p.Admit("t_a", "otto"); out != OutcomeShopPaused {
+		t.Fatalf("right after a busy answer: %q", out)
+	}
+	admitted(t, p, "t_a", "johnlewis")(nil) // only that shop pauses
+	c.step(DefaultBackOff - time.Second)
+	if _, out := p.Admit("t_a", "otto"); out != OutcomeShopPaused {
+		t.Fatalf("before the back-off ends: %q", out)
+	}
+	c.step(time.Second)
+	// Still busy: the next pause is twice as long.
+	admitted(t, p, "t_a", "otto")(busy)
+	c.step(2*DefaultBackOff - time.Second)
+	if _, out := p.Admit("t_a", "otto"); out != OutcomeShopPaused {
+		t.Fatalf("the doubled back-off: %q", out)
+	}
+	c.step(time.Second)
+	// It answers: the next busy answer starts over at the first pause.
+	admitted(t, p, "t_a", "otto")(nil)
+	admitted(t, p, "t_a", "otto")(busy)
+	c.step(DefaultBackOff)
+	admitted(t, p, "t_a", "otto")(nil)
+
+	// A longer Retry-After is honoured, up to the cap.
+	admitted(t, p, "t_a", "otto")(&Refused{Reason: ReasonShopBusy, RetryAfter: 5 * time.Minute})
+	c.step(4 * time.Minute)
+	if _, out := p.Admit("t_a", "otto"); out != OutcomeShopPaused {
+		t.Fatalf("within Retry-After: %q", out)
+	}
+	c.step(time.Minute)
+	admitted(t, p, "t_a", "otto")(&Refused{Reason: ReasonShopBusy, RetryAfter: time.Hour})
+	c.step(DefaultMaxBackOff)
+	admitted(t, p, "t_a", "otto")(nil)
+
+	// Any other refusal isn't the shop being busy.
+	admitted(t, p, "t_a", "otto")(&Refused{Reason: ReasonFetchFailed})
+	admitted(t, p, "t_a", "otto")(nil)
+}
+
+func TestFetchNamesABusyShop(t *testing.T) {
+	srv := serve(t, func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/429":
+			w.Header().Set("Retry-After", "7")
+			w.WriteHeader(http.StatusTooManyRequests)
+		case "/503":
+			w.Header().Set("Retry-After", "Wed, 21 Oct 2026 07:28:00 GMT")
+			w.WriteHeader(http.StatusServiceUnavailable)
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	})
+	f := New(WithAllowPrivate())
+	pointAt(f, srv)
+	for path, want := range map[string]Refused{
+		"/429": {ReasonShopBusy, 7 * time.Second},
+		"/503": {ReasonShopBusy, 0},
+		"/404": {ReasonFetchFailed, 0},
+	} {
+		_, err := f.Fetch(context.Background(), "http://shop.test"+path, []string{"shop.test"})
+		r, ok := err.(*Refused)
+		if !ok || *r != want {
+			t.Errorf("%s: %v, want %+v", path, err, want)
+		}
+	}
+	if !timedOut(context.DeadlineExceeded) || timedOut(context.Canceled) || timedOut(fmt.Errorf("x: %w", context.Canceled)) {
+		t.Error("timedOut")
+	}
+	for in, want := range map[string]time.Duration{"7": 7 * time.Second, " 30 ": 30 * time.Second, "0": 0, "-3": 0, "soon": 0, "99999": time.Hour} {
+		if got := retryAfter(in); got != want {
+			t.Errorf("retryAfter(%q) = %v, want %v", in, got, want)
+		}
+	}
+}
+
+// Through the handler: a shop that answers 429 isn't asked again during the
+// pause, and the caller gets the same answer as any refusal.
+func TestHandlerPausesABusyShop(t *testing.T) {
+	var hits atomic.Int32
+	srv := serve(t, func(w http.ResponseWriter, r *http.Request) {
+		hits.Add(1)
+		w.WriteHeader(http.StatusTooManyRequests)
+	})
+	var logs bytes.Buffer
+	h := handlerFor(t, srv, &logs)
+	c := &fakeClock{t: time.Unix(1_800_000_000, 0)}
+	h.Pace = testPace(c)
+	h.Logger = slog.New(slog.NewTextHandler(&logs, nil))
+	body := `{"shop":"shop","image_url":"http://shop.test/a.png"}`
+	var answers []string
+	for i := 0; i < 5; i++ {
+		w := post(h, key, body)
+		if w.Code != http.StatusUnprocessableEntity {
+			t.Fatalf("%d", w.Code)
+		}
+		answers = append(answers, w.Body.String())
+	}
+	if hits.Load() != 1 {
+		t.Fatalf("the shop was asked %d times during its pause", hits.Load())
+	}
+	for _, a := range answers {
+		if a != answers[0] {
+			t.Fatalf("answers differ: %q", answers)
+		}
+	}
+	if l := logs.String(); !strings.Contains(l, "outcome=shop_busy") || strings.Count(l, "outcome=shop_paused") != 4 {
+		t.Fatalf("log:\n%s", l)
+	}
+	c.step(DefaultBackOff)
+	post(h, key, body)
+	if hits.Load() != 2 {
+		t.Fatalf("not asked again after the pause: %d", hits.Load())
+	}
+}

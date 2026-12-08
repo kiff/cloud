@@ -82,9 +82,13 @@ func (s Shops) IDs() []string {
 // "https://…"} → the picture as a small JPEG, or 422 {"error":
 // "no_picture"}. The answer never says why, so it can't be used to probe a
 // host; the reason goes to KIFF's log with the host alone.
+//
+// Pace, when set, bounds the fetches per shop and per account (pace.go). A
+// fetch it turns away answers the same 422.
 type Handler struct {
 	Fetcher *Fetcher
 	Shops   Shops
+	Pace    *Pace
 	Logger  *slog.Logger
 }
 
@@ -116,7 +120,7 @@ func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	start := time.Now()
-	out, err := h.fetch(r.Context(), req)
+	out, err := h.fetch(r.Context(), id.Tenant, req)
 	outcome := "ok"
 	if err != nil {
 		outcome = "error"
@@ -140,12 +144,21 @@ func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	_, _ = w.Write(out)
 }
 
-func (h Handler) fetch(ctx context.Context, req request) ([]byte, error) {
+func (h Handler) fetch(ctx context.Context, account string, req request) ([]byte, error) {
 	hosts, ok := h.Shops[req.Shop]
 	if !ok {
 		return nil, refused("not_on_shop_list")
 	}
-	return h.Fetcher.Fetch(ctx, req.ImageURL, hosts)
+	if h.Pace == nil {
+		return h.Fetcher.Fetch(ctx, req.ImageURL, hosts)
+	}
+	done, outcome := h.Pace.Admit(account, req.Shop)
+	if outcome != "" {
+		return nil, refused(outcome)
+	}
+	out, err := h.Fetcher.Fetch(ctx, req.ImageURL, hosts)
+	done(err)
+	return out, err
 }
 
 func writeError(w http.ResponseWriter, status int, code string) {

@@ -41,6 +41,7 @@ import (
 	"net/http"
 	"net/netip"
 	"net/url"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -56,14 +57,19 @@ const (
 	ReasonOffShop      = "not_shop_host"   // the host isn't one of the shop's
 	ReasonBlocked      = "blocked_address" // the host is, or resolves to, a private or reserved address
 	ReasonFetchFailed  = "fetch_failed"    // no answer, a redirect, or not a 200
+	ReasonShopBusy     = "shop_busy"       // the shop answered 429 or 503, or didn't answer in time
 	ReasonTooBig       = "too_big"         // more bytes or pixels than allowed
 	ReasonNotAPicture  = "not_a_picture"   // the bytes aren't a JPEG, PNG, GIF or WebP
 	ReasonUnreadable   = "unreadable"      // the picture's bytes don't decode
 	ReasonBadShopHosts = "bad_shop_hosts"  // no shop host, or one that isn't a plain host name
 )
 
-// Refused is a picture KIFF won't fetch or pass on.
-type Refused struct{ Reason string }
+// Refused is a picture KIFF won't fetch or pass on. RetryAfter is set only
+// with ReasonShopBusy, from the shop's Retry-After when it gave one.
+type Refused struct {
+	Reason     string
+	RetryAfter time.Duration
+}
 
 func (r *Refused) Error() string { return "thumb: refused: " + r.Reason }
 
@@ -309,9 +315,15 @@ func (f *Fetcher) Fetch(ctx context.Context, imageURL string, shopHosts []string
 		if errors.Is(err, errBlocked) {
 			return nil, refused(ReasonBlocked)
 		}
+		if timedOut(err) {
+			return nil, &Refused{Reason: ReasonShopBusy}
+		}
 		return nil, refused(ReasonFetchFailed)
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode == http.StatusTooManyRequests || resp.StatusCode == http.StatusServiceUnavailable {
+		return nil, &Refused{Reason: ReasonShopBusy, RetryAfter: retryAfter(resp.Header.Get("Retry-After"))}
+	}
 	if resp.StatusCode != http.StatusOK {
 		return nil, refused(ReasonFetchFailed)
 	}
@@ -329,6 +341,29 @@ func (f *Fetcher) Fetch(ctx context.Context, imageURL string, shopHosts []string
 		return nil, refused(ReasonTooBig)
 	}
 	return f.reencode(body)
+}
+
+// timedOut is a shop that didn't answer in time; the caller's own
+// cancellation isn't the shop's.
+func timedOut(err error) bool {
+	if errors.Is(err, context.Canceled) {
+		return false
+	}
+	var ne net.Error
+	return errors.Is(err, context.DeadlineExceeded) || errors.As(err, &ne) && ne.Timeout()
+}
+
+// retryAfter reads a Retry-After in seconds; a date or anything else is 0,
+// and the pacer's own back-off applies.
+func retryAfter(v string) time.Duration {
+	n, err := strconv.Atoi(strings.TrimSpace(v))
+	if err != nil || n <= 0 {
+		return 0
+	}
+	if n > 3600 {
+		n = 3600
+	}
+	return time.Duration(n) * time.Second
 }
 
 // Kind names the raster the bytes are by their own signature, or "".
