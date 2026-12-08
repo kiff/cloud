@@ -368,6 +368,12 @@ func TestEnvironmentProxyIsNotUsed(t *testing.T) {
 	if proxied.Load() != 0 {
 		t.Fatal("the environment's proxy was used")
 	}
+	// Go reads the proxy settings once per process, so the request above can
+	// pass even with a proxy configured: the transport itself must have none.
+	tr, ok := New().client.Transport.(*http.Transport)
+	if !ok || tr.Proxy != nil {
+		t.Fatal("the transport takes a proxy")
+	}
 }
 
 // WebP frames through Fetch: a small canvas with a huge frame inside, and
