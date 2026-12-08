@@ -132,7 +132,7 @@ func TestTheApprovalIsInTheEULanguagesBeyondTheEight(t *testing.T) {
 	cs := ApprovalWith(Row{Case: c, Digest: digest}, ApprovalExtra{Lang: lang, CardName: "Kancelář"}).Words
 	if lang != "cs" || cs.Title != "Koupit v obchodě Papeterie Lumière" || cs.Prompt != "Koupit v obchodě Papeterie Lumière · €84.20" ||
 		cs.NothingUntil != "Nic se nekoupí, dokud neklepnete na Schválit." || cs.Card != "V rámci vaší Card „Kancelář“." ||
-		cs.Charges[0].Name != "Doprava" {
+		cs.Charges[0].Name != "Doprava" || cs.PriceRule != "Může se zvýšit nejvýš o €2.00 (doprava)." {
 		t.Fatalf("Czech (%s): %+v", lang, cs)
 	}
 	if cs.Total != en.Total || cs.Delivery != en.Delivery || cs.Subtitle != en.Subtitle || !reflect.DeepEqual(cs.Lines, en.Lines) {

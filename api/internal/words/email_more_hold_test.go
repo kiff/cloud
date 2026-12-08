@@ -85,3 +85,39 @@ func TestASheetIsWholeOrEnglish(t *testing.T) {
 		t.Error("English is unchanged")
 	}
 }
+
+// The Card's terms (cardlines) are whole in each of holdLangs too, so a Card that buys reads its purchase rule in the
+// language its order sheet is in, and a count reads its own form.
+func TestTheCardsTermsAreInEachEULanguage(t *testing.T) {
+	en := Of(EN)
+	for _, l := range holdLangs {
+		if !EmailGroupComplete(Lang(l), groupCardLines) {
+			t.Errorf("%s: the Card's terms aren't whole", l)
+			continue
+		}
+		if p := EmailPluralProblems(l, EmailMore[l]); len(p) > 0 {
+			t.Errorf("%s: %v", l, p)
+		}
+		w := Of(Lang(l))
+		for n, pair := range map[string][2]string{
+			"BuysWithin": {w.BuysWithin, en.BuysWithin}, "BuysAsks": {w.BuysAsks, en.BuysAsks}, "TafCard": {w.TafCard, en.TafCard},
+			"PerPurchase": {w.PerPurchase("€50.00"), en.PerPurchase("€50.00")}, "PriceUpTo": {w.PriceUpTo("€2.00", "x"), en.PriceUpTo("€2.00", "x")},
+			"PriceReasons.shipping": {w.PriceReasons["shipping"], en.PriceReasons["shipping"]}, "PriceReasons.tax": {w.PriceReasons["tax"], en.PriceReasons["tax"]},
+			"ShopKinds.book_stores": {w.ShopKinds["book_stores"], en.ShopKinds["book_stores"]}, "TypedNotChecked": {w.TypedNotChecked, en.TypedNotChecked},
+		} {
+			if pair[0] == pair[1] || strings.TrimSpace(pair[0]) == "" || strings.ContainsAny(pair[0], "{}") {
+				t.Errorf("%s: %s reads %q", l, n, pair[0])
+			}
+		}
+		for _, n := range []int64{1, 2, 3, 5, 11, 21, 102} {
+			for name, got := range map[string]string{"PurchasesADay": w.PurchasesADay(n), "PurchasesAnHour": w.PurchasesAnHour(n), "SafetyCeiling": w.SafetyCeiling(n)} {
+				if !strings.Contains(got, w.Count(n)) || strings.ContainsAny(got, "{}|=") {
+					t.Errorf("%s: %s(%d) reads %q", l, name, n, got)
+				}
+			}
+			if got := w.PendingAmount("€9.00", int(n)); !strings.Contains(got, "€9.00") || !strings.Contains(got, w.Count(n)) {
+				t.Errorf("%s: PendingAmount(%d) reads %q", l, n, got)
+			}
+		}
+	}
+}
