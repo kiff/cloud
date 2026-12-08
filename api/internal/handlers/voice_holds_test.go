@@ -111,7 +111,10 @@ func newHoldRig(t *testing.T, meta map[string]any, people int) *holdRig {
 		auth.WithDeveloperSessions(r.sessions), auth.WithDevices(devices))
 	credits := handlers.NewCreditsHandler(tenants, r.meter, slog.Default()).WithClock(clock)
 	mux := http.NewServeMux()
-	handlers.NewDeviceAuthHandler(txSessions{r.sessions, pool}, handlers.WithDeviceStore(devices), handlers.WithDeviceClock(clock)).
+	// Wired as production wires it (cmd/api main.go): the session store behind
+	// the test-tenant guard, so a voice session is made through the guarded store.
+	guarded := auth.GuardSessions(txSessions{r.sessions, pool}, testKeysGuard("tenant-test"))
+	handlers.NewDeviceAuthHandler(guarded, handlers.WithDeviceStore(devices), handlers.WithDeviceClock(clock)).
 		WithVoiceHolds(handlers.NewVoiceMeter(credits, r.meter)).RegisterAuthenticated(mux)
 	r.authed = mw.Wrap(mux)
 	public := http.NewServeMux()

@@ -11,6 +11,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 )
 
 // A proof test key, and a person's own phone key: P-256 SPKI DER, as the stores take them.
@@ -174,5 +176,61 @@ func TestASessionOnATestTenantTakesOnlyTestKeys(t *testing.T) {
 	blind := GuardSessions(struct{ DeveloperSessionStore }{inner}, guardFor("tnt_eval"))
 	if _, err := blind.SetApprovalKey(ctx, "sess-real", testKey, now); err == nil {
 		t.Fatal("a store that can't say the account took the key")
+	}
+}
+
+// withinStore is a session store that runs a call's hold in its insert, as
+// the Postgres store does, and records that it ran.
+type withinStore struct {
+	*MemoryDeveloperSessionStore
+	ran *bool
+}
+
+func (s withinStore) InsertVoiceSessionWithin(ctx context.Context, sess DeveloperSession, now time.Time, within func(context.Context, pgx.Tx) error) error {
+	if within != nil {
+		if err := within(ctx, nil); err != nil {
+			return err
+		}
+	}
+	*s.ran = true
+	return s.InsertVoiceSession(ctx, sess, now)
+}
+
+// The guard production puts on the session store keeps the store's
+// transactional voice insert: the voice session handler finds it on the
+// guarded store and the call's hold runs inside it. A store without it still
+// says so, and a voice session that carries a key isn't let past the guard.
+func TestAGuardedSessionStoreStillHoldsACall(t *testing.T) {
+	ctx := context.Background()
+	now := time.Date(2026, 12, 8, 16, 30, 0, 0, time.UTC)
+	ran := false
+	sessions := GuardSessions(withinStore{NewMemoryDeveloperSessionStore(), &ran}, guardFor("tnt_eval"))
+	tx, ok := sessions.(interface {
+		InsertVoiceSessionWithin(ctx context.Context, sess DeveloperSession, now time.Time, within func(context.Context, pgx.Tx) error) error
+	})
+	if !ok {
+		t.Fatal("the guarded store hides the voice insert that holds a call")
+	}
+	held := false
+	call := DeveloperSession{ID: "sess-voice", Tenant: "tnt_real", Subject: "user_maria", TokenHash: [32]byte{3}, CreatedAt: now,
+		ExpiresAt: now.Add(10 * time.Minute), Label: VoiceSessionLabel, Purpose: SessionPurposeVoice, ParentID: "sess-phone"}
+	if err := tx.InsertVoiceSessionWithin(ctx, call, now, func(context.Context, pgx.Tx) error { held = true; return nil }); err != nil || !held || !ran {
+		t.Fatalf("a call on the guarded store: err %v, held %v, inserted %v", err, held, ran)
+	}
+	refused := errors.New("no minutes")
+	call.ID, call.TokenHash = "sess-voice-2", [32]byte{4}
+	if err := tx.InsertVoiceSessionWithin(ctx, call, now, func(context.Context, pgx.Tx) error { return refused }); !errors.Is(err, refused) {
+		t.Fatalf("the hold's refusal comes back as it is: %v", err)
+	}
+	keyed := call
+	keyed.ID, keyed.TokenHash, keyed.Tenant, keyed.DevicePublicKey = "sess-voice-3", [32]byte{5}, "tnt_eval", otherKey
+	if err := tx.InsertVoiceSessionWithin(ctx, keyed, now, nil); !errors.Is(err, ErrTestTenantKey) {
+		t.Fatalf("a key that isn't a test key, on a test tenant: %v", err)
+	}
+	blind := GuardSessions(struct{ DeveloperSessionStore }{NewMemoryDeveloperSessionStore()}, guardFor("tnt_eval")).(interface {
+		InsertVoiceSessionWithin(ctx context.Context, sess DeveloperSession, now time.Time, within func(context.Context, pgx.Tx) error) error
+	})
+	if err := blind.InsertVoiceSessionWithin(ctx, call, now, nil); err == nil {
+		t.Fatal("a store with no voice insert said it held the call")
 	}
 }
