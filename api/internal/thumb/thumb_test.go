@@ -267,7 +267,7 @@ func TestBlockedRanges(t *testing.T) {
 	}{
 		{"127.0.0.1", true}, {"10.1.2.3", true}, {"172.16.0.1", true}, {"192.168.1.1", true},
 		{"169.254.169.254", true}, {"100.64.0.1", true}, {"::1", true}, {"fd00::1", true},
-		{"::ffff:127.0.0.1", true}, {"2002:7f00:1::1", true}, {"fec0::1", true}, {"0.0.0.0", true}, {"8.8.8.8", false}, {"2a00:1450::1", false},
+		{"::ffff:127.0.0.1", true}, {"2002:7f00:1::1", true}, {"fec0::1", true}, {"2001:0:7f00::1", true}, {"0.0.0.0", true}, {"8.8.8.8", false}, {"2a00:1450::1", false},
 	} {
 		if got := Blocked(mustAddr(t, c.ip)); got != c.blocked {
 			t.Errorf("%s: blocked %v, want %v", c.ip, got, c.blocked)
@@ -321,5 +321,93 @@ func TestWebPFrames(t *testing.T) {
 	}
 	if r := reason(webpFrames(riff(chunk("VP8 ", []byte{1, 2})), DefaultMaxPixels)); r != ReasonUnreadable {
 		t.Fatalf("a cut frame: %q", r)
+	}
+}
+
+// The dial guard on its own: every address a connection reaches, port
+// included, as production holds it.
+func TestDialControl(t *testing.T) {
+	f := New()
+	for _, c := range []struct {
+		addr string
+		ok   bool
+	}{
+		{"93.184.216.34:443", true},
+		{"[2a00:1450::1]:443", true},
+		{"93.184.216.34:80", false},
+		{"127.0.0.1:443", false},
+		{"10.0.0.1:443", false},
+		{"169.254.169.254:443", false},
+		{"[::1]:443", false},
+		{"[::ffff:10.0.0.1]:443", false},
+		{"[2002:a00:1::1]:443", false},
+		{"[2001:0:a00::1]:443", false},
+		{"not an address", false},
+	} {
+		err := f.dialControl("tcp", c.addr, nil)
+		if (err == nil) != c.ok {
+			t.Errorf("%s: err %v, want ok %v", c.addr, err, c.ok)
+		}
+	}
+}
+
+// A proxy in the environment is never used: the fetch dials the shop
+// itself, through the guard.
+func TestEnvironmentProxyIsNotUsed(t *testing.T) {
+	var proxied atomic.Int32
+	proxy := serve(t, func(w http.ResponseWriter, r *http.Request) { proxied.Add(1); w.Write(pngOf(t, 10, 10)) })
+	t.Setenv("HTTP_PROXY", proxy.URL)
+	t.Setenv("HTTPS_PROXY", proxy.URL)
+	t.Setenv("NO_PROXY", "")
+	srv := serve(t, func(w http.ResponseWriter, r *http.Request) { w.Write(pngOf(t, 20, 20)) })
+	f := New(WithAllowPrivate())
+	pointAt(f, srv)
+	if _, err := f.Fetch(context.Background(), "http://shop.test/a.png", []string{"shop.test"}); err != nil {
+		t.Fatal(err)
+	}
+	if proxied.Load() != 0 {
+		t.Fatal("the environment's proxy was used")
+	}
+}
+
+// WebP frames through Fetch: a small canvas with a huge frame inside, and
+// an animation, are refused on the way in, not only by the helper.
+func TestWebPThroughFetch(t *testing.T) {
+	chunk := func(id string, data []byte) []byte {
+		n := len(data)
+		out := append([]byte(id), byte(n), byte(n>>8), byte(n>>16), byte(n>>24))
+		out = append(out, data...)
+		if n%2 == 1 {
+			out = append(out, 0)
+		}
+		return out
+	}
+	riff := func(chunks ...[]byte) []byte {
+		body := []byte("WEBP")
+		for _, c := range chunks {
+			body = append(body, c...)
+		}
+		n := len(body)
+		return append([]byte{'R', 'I', 'F', 'F', byte(n), byte(n >> 8), byte(n >> 16), byte(n >> 24)}, body...)
+	}
+	// A 10x10 canvas (width-1 and height-1 as 24-bit values).
+	vp8x := chunk("VP8X", []byte{0, 0, 0, 0, 9, 0, 0, 9, 0, 0})
+	huge := chunk("VP8 ", []byte{0, 0, 0, 0x9d, 0x01, 0x2a, 0x80, 0x3e, 0x80, 0x3e}) // 16000x16000
+	for name, c := range map[string]struct {
+		body []byte
+		want string
+	}{
+		"a huge frame in a small canvas": {riff(vp8x, huge), ReasonTooBig},
+		"an animation":                   {riff(vp8x, chunk("ANIM", make([]byte, 6)), chunk("VP8 ", []byte{0, 0, 0, 0x9d, 0x01, 0x2a, 10, 0, 10, 0})), ReasonNotAPicture},
+	} {
+		t.Run(name, func(t *testing.T) {
+			srv := serve(t, func(w http.ResponseWriter, r *http.Request) { w.Write(c.body) })
+			f := New(WithAllowPrivate())
+			pointAt(f, srv)
+			_, err := f.Fetch(context.Background(), "http://shop.test/a.webp", []string{"shop.test"})
+			if reason(err) != c.want {
+				t.Fatalf("got %q, want %q", reason(err), c.want)
+			}
+		})
 	}
 }

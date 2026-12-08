@@ -143,6 +143,8 @@ var blockedPrefixes = func() []netip.Prefix {
 		"fc00::/7", "fe80::/10", "ff00::/8",
 		// 6to4 can carry a private IPv4 address; site-local is deprecated but still private.
 		"2002::/16", "fec0::/10",
+		// Teredo carries an IPv4 address too.
+		"2001::/32",
 	} {
 		out = append(out, netip.MustParsePrefix(p))
 	}
