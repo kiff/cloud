@@ -5,6 +5,7 @@ import (
 	"os"
 	"reflect"
 	"sort"
+	"strings"
 	"testing"
 
 	"github.com/kiff/cloud/api/internal/words"
@@ -119,5 +120,37 @@ func TestTheApprovalIsInTheReadersLanguage(t *testing.T) {
 	vat.Price.TaxIncluded = false
 	if got := ApprovalWith(Row{Case: vat, Digest: digest}, ApprovalExtra{Lang: "pl"}).Words.Charges; got[len(got)-1].Name != "+ podatek VAT" {
 		t.Fatalf("Polish VAT on top: %+v", got)
+	}
+}
+
+// A phone in one of the EU languages beyond the eight gets the whole sheet in it, chosen from its Accept-Language as
+// the held call's reply is, with the shop's name, the amounts and the address as they are.
+func TestTheApprovalIsInTheEULanguagesBeyondTheEight(t *testing.T) {
+	c, digest := contractCase(t)
+	en := ApprovalOf(Row{Case: c, Digest: digest}).Words
+	lang := words.LinesFromHeader("cs-CZ,cs;q=0.9,en;q=0.5")
+	cs := ApprovalWith(Row{Case: c, Digest: digest}, ApprovalExtra{Lang: lang, CardName: "Kancelář"}).Words
+	if lang != "cs" || cs.Title != "Koupit v obchodě Papeterie Lumière" || cs.Prompt != "Koupit v obchodě Papeterie Lumière · €84.20" ||
+		cs.NothingUntil != "Nic se nekoupí, dokud neklepnete na Schválit." || cs.Card != "V rámci vaší Card „Kancelář“." ||
+		cs.Charges[0].Name != "Doprava" {
+		t.Fatalf("Czech (%s): %+v", lang, cs)
+	}
+	if cs.Total != en.Total || cs.Delivery != en.Delivery || cs.Subtitle != en.Subtitle || !reflect.DeepEqual(cs.Lines, en.Lines) {
+		t.Fatalf("names, amounts or the address changed with the language: %+v vs %+v", cs, en)
+	}
+	for _, l := range []string{"bg", "ca", "el", "et", "hr", "hu", "lt", "lv", "ro", "sk", "sl"} {
+		w := ApprovalWith(Row{Case: c, Digest: digest}, ApprovalExtra{Lang: words.LinesFromHeader(l), CardName: "X", Statement: "Y"}).Words
+		for name, pair := range map[string][2]string{
+			"title": {w.Title, en.Title}, "prompt": {w.Prompt, en.Prompt}, "grant": {w.Grant, en.Grant}, "buys now": {w.BuysNow, en.BuysNow},
+			"nothing until": {w.NothingUntil, en.NothingUntil}, "reason": {w.Reason, en.Reason}, "bought for": {w.BoughtFor, en.BoughtFor},
+			"statement": {w.Statement, en.Statement}, "shipping": {w.Charges[0].Name, en.Charges[0].Name},
+		} {
+			if pair[0] == pair[1] {
+				t.Errorf("%s: %s is still in English: %q", l, name, pair[0])
+			}
+		}
+		if !strings.Contains(w.Title, "Papeterie Lumière") || !strings.Contains(w.Prompt, "€84.20") {
+			t.Errorf("%s: the shop or the total is lost: %q, %q", l, w.Title, w.Prompt)
+		}
 	}
 }

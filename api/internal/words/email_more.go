@@ -105,6 +105,7 @@ func init() {
 	emailLineNames = append(emailLineNames, cardMoreLineNames...)
 	emailLineNames = append(emailLineNames, activityLineNames...)
 	emailLineNames = append(emailLineNames, windowLineNames...)
+	emailLineNames = append(emailLineNames, holdLineNames...)
 }
 
 // lineGroup is the group a line belongs to: its Words field name decides it.
@@ -128,6 +129,9 @@ func lineGroup(key string) string {
 	}
 	if hasName(windowLineNames, name) {
 		return groupWindow
+	}
+	if hasName(holdLineNames, name) {
+		return groupHold
 	}
 	return groupCore
 }
@@ -510,7 +514,8 @@ func emailWordsFor(lang Lang) (*Words, bool) {
 	// Each group is laid over only when it is whole: the notices' sentences need the core as well.
 	use := EmailLines{}
 	whole := map[string]bool{groupCore: true, groupNotices: groupComplete(lines, groupNotices), groupCards: groupComplete(lines, groupCards),
-		groupActivity: groupComplete(lines, groupActivity), groupWindow: groupComplete(lines, groupWindow)}
+		groupActivity: groupComplete(lines, groupActivity), groupWindow: groupComplete(lines, groupWindow),
+		groupHold: groupComplete(lines, groupHold)}
 	whole[groupCardLines] = whole[groupCards] && groupComplete(lines, groupCardLines)
 	for k, v := range lines {
 		if whole[lineGroup(k)] {
