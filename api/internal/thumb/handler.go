@@ -144,7 +144,7 @@ func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	_, _ = w.Write(out)
 }
 
-func (h Handler) fetch(ctx context.Context, account string, req request) ([]byte, error) {
+func (h Handler) fetch(ctx context.Context, account string, req request) (out []byte, err error) {
 	hosts, ok := h.Shops[req.Shop]
 	if !ok {
 		return nil, refused("not_on_shop_list")
@@ -156,9 +156,10 @@ func (h Handler) fetch(ctx context.Context, account string, req request) ([]byte
 	if outcome != "" {
 		return nil, refused(outcome)
 	}
-	out, err := h.Fetcher.Fetch(ctx, req.ImageURL, hosts)
-	done(err)
-	return out, err
+	// Deferred, so a panic in the decoder (which net/http recovers) still
+	// frees the shop's in-flight place.
+	defer func() { done(err) }()
+	return h.Fetcher.Fetch(ctx, req.ImageURL, hosts)
 }
 
 func writeError(w http.ResponseWriter, status int, code string) {

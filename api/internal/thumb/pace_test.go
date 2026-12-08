@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"io"
 	"net/http"
 	"strings"
 	"sync/atomic"
@@ -149,7 +150,8 @@ func TestFetchNamesABusyShop(t *testing.T) {
 			t.Errorf("%s: %v, want %+v", path, err, want)
 		}
 	}
-	if !timedOut(context.DeadlineExceeded) || timedOut(context.Canceled) || timedOut(fmt.Errorf("x: %w", context.Canceled)) {
+	bg := context.Background()
+	if !timedOut(bg, context.DeadlineExceeded) || timedOut(bg, context.Canceled) || timedOut(bg, fmt.Errorf("x: %w", context.Canceled)) {
 		t.Error("timedOut")
 	}
 	for in, want := range map[string]time.Duration{"7": 7 * time.Second, " 30 ": 30 * time.Second, "0": 0, "-3": 0, "soon": 0, "99999": time.Hour} {
@@ -196,5 +198,44 @@ func TestHandlerPausesABusyShop(t *testing.T) {
 	post(h, key, body)
 	if hits.Load() != 2 {
 		t.Fatalf("not asked again after the pause: %d", hits.Load())
+	}
+}
+
+// A caller that gives up, by cancelling or by its own deadline, isn't the
+// shop being busy: the shop isn't paused for everyone because of one caller.
+func TestCallerGivingUpIsNotABusyShop(t *testing.T) {
+	srv := serve(t, func(w http.ResponseWriter, r *http.Request) { <-r.Context().Done() })
+	f := New(WithAllowPrivate())
+	pointAt(f, srv)
+	cancelled, cancel := context.WithCancel(context.Background())
+	time.AfterFunc(50*time.Millisecond, cancel)
+	deadline, stop := context.WithTimeout(context.Background(), 50*time.Millisecond)
+	defer stop()
+	for name, ctx := range map[string]context.Context{"cancelled": cancelled, "the caller's deadline": deadline} {
+		_, err := f.Fetch(ctx, "http://shop.test/a.png", []string{"shop.test"})
+		if r, ok := err.(*Refused); !ok || r.Reason != ReasonFetchFailed {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+}
+
+// A panic during the fetch still frees the shop's in-flight place.
+func TestHandlerFreesTheShopOnPanic(t *testing.T) {
+	h := handlerFor(t, nil, io.Discard)
+	c := &fakeClock{t: time.Unix(1_800_000_000, 0)}
+	h.Pace = testPace(c)
+	h.Pace.ShopInFlight = 1
+	// No client: the fetch panics on the caller's goroutine, as a decoder would.
+	h.Fetcher = &Fetcher{allowPrivate: true}
+	panicked := false
+	func() {
+		defer func() { panicked = recover() != nil }()
+		h.fetch(context.Background(), "t_a", request{Shop: "shop", ImageURL: "http://shop.test/a.png"})
+	}()
+	if !panicked {
+		t.Fatal("no panic")
+	}
+	if _, out := h.Pace.Admit("t_a", "shop"); out != "" {
+		t.Fatalf("the shop's place is still held: %s", out)
 	}
 }

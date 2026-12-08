@@ -315,7 +315,7 @@ func (f *Fetcher) Fetch(ctx context.Context, imageURL string, shopHosts []string
 		if errors.Is(err, errBlocked) {
 			return nil, refused(ReasonBlocked)
 		}
-		if timedOut(err) {
+		if timedOut(ctx, err) {
 			return nil, &Refused{Reason: ReasonShopBusy}
 		}
 		return nil, refused(ReasonFetchFailed)
@@ -343,10 +343,11 @@ func (f *Fetcher) Fetch(ctx context.Context, imageURL string, shopHosts []string
 	return f.reencode(body)
 }
 
-// timedOut is a shop that didn't answer in time; the caller's own
-// cancellation isn't the shop's.
-func timedOut(err error) bool {
-	if errors.Is(err, context.Canceled) {
+// timedOut is a shop that didn't answer in time. When the caller's own
+// context has ended (cancelled, or its own deadline passed), it's the
+// caller giving up, not the shop being busy, and no shop is paused for it.
+func timedOut(ctx context.Context, err error) bool {
+	if ctx.Err() != nil || errors.Is(err, context.Canceled) {
 		return false
 	}
 	var ne net.Error
