@@ -267,7 +267,7 @@ func TestBlockedRanges(t *testing.T) {
 	}{
 		{"127.0.0.1", true}, {"10.1.2.3", true}, {"172.16.0.1", true}, {"192.168.1.1", true},
 		{"169.254.169.254", true}, {"100.64.0.1", true}, {"::1", true}, {"fd00::1", true},
-		{"::ffff:127.0.0.1", true}, {"0.0.0.0", true}, {"8.8.8.8", false}, {"2a00:1450::1", false},
+		{"::ffff:127.0.0.1", true}, {"2002:7f00:1::1", true}, {"fec0::1", true}, {"0.0.0.0", true}, {"8.8.8.8", false}, {"2a00:1450::1", false},
 	} {
 		if got := Blocked(mustAddr(t, c.ip)); got != c.blocked {
 			t.Errorf("%s: blocked %v, want %v", c.ip, got, c.blocked)

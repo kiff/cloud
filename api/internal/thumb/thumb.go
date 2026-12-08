@@ -141,6 +141,8 @@ var blockedPrefixes = func() []netip.Prefix {
 		"198.51.100.0/24", "203.0.113.0/24", "224.0.0.0/4", "240.0.0.0/4",
 		"::/128", "::1/128", "64:ff9b::/96", "64:ff9b:1::/48", "100::/64", "2001:db8::/32",
 		"fc00::/7", "fe80::/10", "ff00::/8",
+		// 6to4 can carry a private IPv4 address; site-local is deprecated but still private.
+		"2002::/16", "fec0::/10",
 	} {
 		out = append(out, netip.MustParsePrefix(p))
 	}
