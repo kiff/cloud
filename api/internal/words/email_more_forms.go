@@ -18,11 +18,17 @@ const (
 	// groupWindow is the approval window's four lines, as the API answers it (what the next tap asks for), which needs
 	// only the core. WindowNoneMinutes takes a count, so it may be forms.
 	groupWindow = "window"
+	// groupHold is a held purchase's sheet (PurchaseHold: the order screen the person approves, and the delivery
+	// address's lines), which needs only the core. Its names are every field of PurchaseHold, so a line added to the
+	// sheet is a line of its group without a list to keep, and a language has it whole or reads it all in English.
+	groupHold = "hold"
 )
 
 var windowLineNames = []string{"WindowNextApproval", "WindowAgainUnderMinute", "WindowNoneNextMinute", "WindowNoneMinutes"}
 
 var cardMoreLineNames, activityLineNames = fieldNames(Cards{}, cardLineNames), fieldNames(Activity{}, nil)
+
+var holdLineNames = fieldNames(PurchaseHold{}, nil)
 
 // fieldNames are the exported fields of a struct, in order, less the names in skip.
 func fieldNames(v any, skip []string) []string {

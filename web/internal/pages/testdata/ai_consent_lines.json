@@ -1,11 +1,11 @@
 {
- "from": "kiff/tafs bf77265767d53720d27de7756b38c9d7e4c5328d runtime/src/cloud/words",
+ "from": "kiff/tafs 1a88b98d15f40fa738ec150b61d88a892c9f37cc runtime/src/cloud/words",
  "lines": {
   "ar": [
    "يستخدم tafs ذكاء Claude الاصطناعي من Anthropic لـ Coach وللـ tafs الخاصة بك.",
    "تشغّله لنا Anthropic، أو أحد مزوّدي الخدمات السحابية المذكورين في صفحة المعالجين الفرعيين لدينا. تذكر تلك الصفحة أيّهم، وأين.",
    "Coach والـ tafs الخاصة بك وكلاء ذكاء اصطناعي: ما يكتبونه يولّده الذكاء الاصطناعي وقد يكون خاطئًا. الرسالة التي يرسلها taf خارج شركتك تذكر أن وكيل ذكاء اصطناعي كتبها.",
-   "ما يُرسل إليه: ما تكتبه إلى Coach وإلى الـ tafs الخاصة بك، والملفات التي ترفقها، وما تعيده تطبيقاتك المتصلة إلى taf أثناء عمله، وما يظهر على شاشتك أثناء مساعدة Coach لك في التطبيق، وصور المواقع الإلكترونية التي يفتحها لك taf أو Coach.",
+   "ما يُرسل إليه: ما تكتبه إلى Coach وإلى الـ tafs الخاصة بك، والملفات التي ترفقها، وما تعيده تطبيقاتك المتصلة إلى taf أثناء عمله، وما يظهر على شاشتك أثناء مساعدة Coach لك في التطبيق، ونصوص المواقع الإلكترونية التي يفتحها لك taf أو Coach وصورها.",
    "ما لا يُرسل أبدًا: كلمات المرور والرموز والمفاتيح التي تستخدمها تطبيقاتك المتصلة والمواقع الإلكترونية، وأرقام البطاقات ورموز الأمان المُدخلة في موقع إلكتروني، أو بصمتك. في الصورة تُغطّى هذه الحقول، وإلا فلا تُلتقط، ولا تُلتقط أبدًا صورة صفحة تتلقى دفعًا.",
    "أيًّا كانت الشركة التي تشغّله، فهي تستخدمه للرد وتحذفه خلال 30 يومًا، ما لم يُبلَّغ عنه لمخالفته قواعد الاستخدام لدى تلك الشركة أو يُلزم القانون بالاحتفاظ به.",
    "لا يُرسل أي شيء حتى تسمح بذلك. يمكنك سحب موافقتك في الحساب."
@@ -14,7 +14,7 @@
    "tafs Coach və taf-larınız üçün Anthropic-in Claude AI-ından istifadə edir.",
    "Onu bizim üçün Anthropic və ya subprosessorlar səhifəmizdəki bulud provayderlərindən biri işlədir. O səhifə hansı olduğunu və harada olduğunu göstərir.",
    "Coach və taf-larınız AI agentləridir: yazdıqları AI tərəfindən yaradılır və səhv ola bilər. Taf-ın şirkətinizdən kənara göndərdiyi mesaj onun AI agenti tərəfindən yazıldığını bildirir.",
-   "Ona nə göndərilir: Coach-a və taf-larınıza yazdıqlarınız, əlavə etdiyiniz fayllar, qoşulmuş tətbiqlərinizin taf-a işləyərkən qaytardıqları və Coach tətbiqdə sizə kömək edərkən ekranınızda olanlar, həmçinin taf və ya Coach-un sizin üçün açdığı veb-saytların şəkilləri.",
+   "Ona nə göndərilir: Coach-a və taf-larınıza yazdıqlarınız, əlavə etdiyiniz fayllar, qoşulmuş tətbiqlərinizin taf-a işləyərkən qaytardıqları və Coach tətbiqdə sizə kömək edərkən ekranınızda olanlar, həmçinin taf və ya Coach-un sizin üçün açdığı veb-saytların mətni və şəkilləri.",
    "Heç vaxt nə göndərilmir: qoşulmuş tətbiqlərinizin və veb-saytların istifadə etdiyi parollar, kodlar və açarlar, veb-sayta daxil edilən kart nömrələri və təhlükəsizlik kodları və ya barmaq iziniz. Şəkildə bu sahələr örtülür, əks halda şəkil çəkilmir, ödəniş alınan səhifənin isə heç vaxt şəkli çəkilmir.",
    "Onu işlədən şirkət ondan cavab vermək üçün istifadə edir və 30 gün ərzində silir, istifadə qaydalarını pozduğu qeyd olunmadıqca və ya qanun saxlanmasını tələb etmədikcə.",
    "İcazə verməyincə heç nə göndərilmir. Hesabda geri götürə bilərsiniz."
@@ -23,7 +23,7 @@
    "tafs използва ИИ Claude на Anthropic за Coach и вашите taf.",
    "Anthropic или някой от облачните доставчици на страницата ни с подизпълнители го изпълнява за нас. Тази страница казва кой и къде.",
    "Coach и вашите taf са ИИ агенти: написаното от тях е генерирано от ИИ и може да е грешно. Съобщение, което taf изпраща извън вашата фирма, казва, че е написано от ИИ агент.",
-   "Какво му се изпраща: каквото пишете на Coach и на вашите taf, прикачените файлове, каквото вашите свързани приложения връщат на taf докато работи, и каквото е на екрана ви, докато Coach ви помага в приложението, както и снимки на уебсайтове, които taf или Coach отваря за вас.",
+   "Какво му се изпраща: каквото пишете на Coach и на вашите taf, прикачените файлове, каквото вашите свързани приложения връщат на taf докато работи, и каквото е на екрана ви, докато Coach ви помага в приложението, както и текст и снимки на уебсайтове, които taf или Coach отваря за вас.",
    "Какво никога не се изпраща: паролите, кодовете и ключовете, които ползват вашите свързани приложения и уебсайтовете, номерата на карти и кодовете за сигурност, въведени в уебсайт, или отпечатъкът ви. На снимката тези полета са покрити, иначе снимка не се прави, а страница, на която се плаща, никога не се снима.",
    "Компанията, която го изпълнява, го ползва, за да отговори, и го изтрива до 30 дни, освен ако не е отбелязано като нарушаващо правилата ѝ за ползване или законът не изисква да се пази.",
    "Нищо не се изпраща, докато не разрешите. Можете да оттеглите разрешението в Акаунт."
@@ -32,7 +32,7 @@
    "tafs Coach ও আপনার taf-এর জন্য Anthropic-এর Claude AI ব্যবহার করে।",
    "Anthropic, অথবা আমাদের সাবপ্রসেসর পেজে থাকা কোনো ক্লাউড প্রোভাইডার, এটি আমাদের জন্য চালায়। কোনটি এবং কোথায়, সেটি ওই পেজে লেখা আছে।",
    "Coach ও আপনার taf হলো AI এজেন্ট: তারা যা লেখে তা AI দিয়ে তৈরি এবং ভুল হতে পারে। একটি taf আপনার কোম্পানির বাইরে যে বার্তা পাঠায় তা জানায় যে একটি AI এজেন্ট লিখেছে।",
-   "এতে কী পাঠানো হয়: আপনি Coach ও আপনার taf-কে যা লেখেন, যে ফাইল সংযুক্ত করেন, আপনার সংযুক্ত অ্যাপ কাজ চলাকালীন taf-কে যা ফেরত দেয়, এবং Coach অ্যাপে আপনাকে সাহায্য করার সময় আপনার স্ক্রিনে যা থাকে, এবং কোনো taf বা Coach আপনার জন্য যে ওয়েবসাইট খোলে তার ছবি।",
+   "এতে কী পাঠানো হয়: আপনি Coach ও আপনার taf-কে যা লেখেন, যে ফাইল সংযুক্ত করেন, আপনার সংযুক্ত অ্যাপ কাজ চলাকালীন taf-কে যা ফেরত দেয়, এবং Coach অ্যাপে আপনাকে সাহায্য করার সময় আপনার স্ক্রিনে যা থাকে, এবং কোনো taf বা Coach আপনার জন্য যে ওয়েবসাইট খোলে তার লেখা ও ছবি।",
    "কী কখনো পাঠানো হয় না: আপনার সংযুক্ত অ্যাপ ও ওয়েবসাইট যে পাসওয়ার্ড, কোড ও কী ব্যবহার করে, ওয়েবসাইটে লেখা কার্ড নম্বর ও নিরাপত্তা কোড, বা আপনার আঙুলের ছাপ। ছবিতে এই ঘরগুলো ঢাকা থাকে, নইলে ছবি তোলা হয় না, আর যে পেজে টাকা নেওয়া হয় তার ছবি কখনো তোলা হয় না।",
    "যে কোম্পানি এটি চালায় সেটি উত্তর দিতে এটি ব্যবহার করে এবং 30 দিনের মধ্যে মুছে ফেলে, যদি না এটিকে সেই কোম্পানির ব্যবহারের নিয়ম ভাঙা হিসেবে চিহ্নিত করা হয় বা আইন তা রাখতে বলে।",
    "আপনি অনুমতি না দেওয়া পর্যন্ত কিছু পাঠানো হয় না। অ্যাকাউন্টে আপনি প্রত্যাহার করতে পারেন।"
@@ -41,7 +41,7 @@
    "tafs fa servir la IA Claude d'Anthropic per a Coach i els teus taf.",
    "Anthropic, o un dels proveïdors de núvol de la nostra pàgina de subencarregats del tractament, la fa funcionar per a nosaltres. Aquesta pàgina diu quin i on.",
    "Coach i els teus taf són agents d'IA: el que escriuen ho genera una IA i pot ser erroni. Un missatge que un taf envia fora de la teva empresa diu que l'ha escrit un agent d'IA.",
-   "Què s'hi envia: el que escrius a Coach i als teus taf, els fitxers que adjuntes, el que les teves apps connectades retornen a un taf mentre treballa i el que hi ha a la pantalla mentre Coach t'ajuda a l'app, així com imatges dels llocs web que un taf o Coach obre per a tu.",
+   "Què s'hi envia: el que escrius a Coach i als teus taf, els fitxers que adjuntes, el que les teves apps connectades retornen a un taf mentre treballa i el que hi ha a la pantalla mentre Coach t'ajuda a l'app, així com el text i les imatges dels llocs web que un taf o Coach obre per a tu.",
    "Què no s'envia mai: les contrasenyes, codis i claus que fan servir les teves apps connectades i els llocs web, els números de targeta i codis de seguretat que s'escriuen en un lloc web, ni la teva empremta digital. En una imatge aquests camps queden tapats, o no es fa, i una pàgina on es paga no es fotografia mai.",
    "L'empresa que la faci funcionar fa servir el que s'hi envia per respondre i ho esborra en un termini de 30 dies, tret que es marqui com a infracció de les normes d'ús d'aquesta empresa o que la llei n'exigeixi la conservació.",
    "No s'envia res fins que no ho permetis. Pots retirar-ho a Compte."
@@ -50,7 +50,7 @@
    "tafs používá AI Claude od společnosti Anthropic pro Coache a vaše tafy.",
    "Provozuje ji pro nás Anthropic nebo některý z cloudových poskytovatelů na naší stránce subdodavatelů. Ta stránka uvádí kdo a kde.",
    "Coach a vaše tafy jsou AI agenti: to, co píšou, generuje AI a může to být chybné. Zpráva, kterou taf pošle mimo vaši firmu, říká, že ji napsal AI agent.",
-   "Co se jí posílá: co píšete Coachovi a svým tafům, soubory, které přiložíte, co vaše připojené aplikace vrátí tafu při práci, a co máte na obrazovce, když vám Coach pomáhá v aplikaci, a také obrázky webů, které taf nebo Coach otevře za vás.",
+   "Co se jí posílá: co píšete Coachovi a svým tafům, soubory, které přiložíte, co vaše připojené aplikace vrátí tafu při práci, a co máte na obrazovce, když vám Coach pomáhá v aplikaci, a také text a obrázky webů, které taf nebo Coach otevře za vás.",
    "Co se neposílá nikdy: hesla, kódy a klíče, které používají vaše připojené aplikace a weby, čísla karet a bezpečnostní kódy zadané na webu, ani váš otisk prstu. Na obrázku jsou tato pole zakrytá, jinak se nepořídí, a stránka, kde se platí, se nikdy nezachytí.",
    "Ten, kdo ji provozuje, to používá k odpovědi a smaže to do 30 dní, pokud to není označeno jako porušení jeho pravidel používání nebo pokud uchování nevyžaduje zákon.",
    "Nic se neposílá, dokud to nepovolíte. Souhlas můžete odvolat v části Účet."
@@ -59,7 +59,7 @@
    "tafs nutzt die KI Claude von Anthropic, um Coach und deine tafs auszuführen.",
    "Anthropic oder einer der Cloud-Anbieter auf unserer Seite der Unterauftragsverarbeiter betreibt sie für uns. Diese Seite sagt, wer und wo.",
    "Coach und deine tafs sind KI-Agenten: Was sie schreiben, erzeugt eine KI, und es kann falsch sein. Eine Nachricht, die ein taf außerhalb deines Unternehmens sendet, sagt, dass ein KI-Agent sie geschrieben hat.",
-   "Was gesendet wird: was du Coach und deinen tafs schreibst, die Dateien, die du anhängst, was deine verbundenen Apps einem taf bei der Arbeit zurückgeben, und was auf deinem Bildschirm ist, während Coach dir in der App hilft, sowie Bilder von Websites, die ein taf oder Coach für dich öffnet.",
+   "Was gesendet wird: was du Coach und deinen tafs schreibst, die Dateien, die du anhängst, was deine verbundenen Apps einem taf bei der Arbeit zurückgeben, und was auf deinem Bildschirm ist, während Coach dir in der App hilft, sowie Text und Bilder von Websites, die ein taf oder Coach für dich öffnet.",
    "Was nie gesendet wird: die Passwörter, Codes und Schlüssel deiner verbundenen Apps und Websites, auf einer Website eingegebene Kartennummern und Sicherheitscodes oder dein Fingerabdruck. Auf einem Bild sind diese Felder abgedeckt, sonst wird keins gemacht, und eine Seite, auf der bezahlt wird, wird nie abgebildet.",
    "Das Unternehmen, das sie betreibt, nutzt es, um zu antworten, und löscht es innerhalb von 30 Tagen, außer es wird als Verstoß gegen seine Nutzungsregeln markiert oder das Gesetz verlangt, es aufzubewahren.",
    "Nichts wird gesendet, bevor du es erlaubst. Du kannst es unter Konto widerrufen."
@@ -68,7 +68,7 @@
    "Το tafs χρησιμοποιεί την Claude AI της Anthropic για τον Coach και τα tafs σου.",
    "Την εκτελεί για εμάς η Anthropic ή ένας από τους παρόχους cloud της σελίδας μας με τους υπεργολάβους επεξεργασίας. Η σελίδα αυτή λέει ποιος και πού.",
    "Ο Coach και τα tafs σου είναι πράκτορες AI: ό,τι γράφουν το παράγει AI και μπορεί να είναι λάθος. Ένα μήνυμα που στέλνει ένα taf εκτός της εταιρείας σου λέει ότι το έγραψε ένας πράκτορας AI.",
-   "Τι της στέλνεται: ό,τι γράφεις στον Coach και στα tafs σου, τα αρχεία που επισυνάπτεις, ό,τι επιστρέφουν οι συνδεδεμένες εφαρμογές σου σε ένα taf ενώ δουλεύει και ό,τι υπάρχει στην οθόνη σου όσο ο Coach σε βοηθά στην εφαρμογή, καθώς και εικόνες ιστοσελίδων που ανοίγει για σένα ένα taf ή ο Coach.",
+   "Τι της στέλνεται: ό,τι γράφεις στον Coach και στα tafs σου, τα αρχεία που επισυνάπτεις, ό,τι επιστρέφουν οι συνδεδεμένες εφαρμογές σου σε ένα taf ενώ δουλεύει και ό,τι υπάρχει στην οθόνη σου όσο ο Coach σε βοηθά στην εφαρμογή, καθώς και κείμενο και εικόνες ιστοσελίδων που ανοίγει για σένα ένα taf ή ο Coach.",
    "Τι δεν στέλνεται ποτέ: οι κωδικοί πρόσβασης, οι κωδικοί και τα κλειδιά που χρησιμοποιούν οι συνδεδεμένες εφαρμογές σου και οι ιστότοποι, οι αριθμοί καρτών και οι κωδικοί ασφαλείας που πληκτρολογούνται σε έναν ιστότοπο ή το δακτυλικό σου αποτύπωμα. Σε μια εικόνα αυτά τα πεδία καλύπτονται, αλλιώς δεν τραβιέται, και μια σελίδα πληρωμής δεν απεικονίζεται ποτέ.",
    "Όποια εταιρεία την εκτελεί χρησιμοποιεί όσα της στέλνονται για να απαντήσει και τα διαγράφει μέσα σε 30 ημέρες, εκτός αν επισημανθούν ως παραβίαση των κανόνων χρήσης αυτής της εταιρείας ή αν ο νόμος απαιτεί να διατηρηθούν.",
    "Τίποτα δεν στέλνεται μέχρι να το επιτρέψεις. Μπορείς να το ανακαλέσεις στον Λογαριασμό."
@@ -77,7 +77,7 @@
    "tafs uses Anthropic's Claude AI for Coach and your tafs.",
    "Anthropic, or one of the cloud providers on our subprocessors page, runs it for us. That page says which, and where.",
    "Coach and your tafs are AI agents: what they write is generated by AI and can be wrong. A message a taf sends outside your company says it was written by an AI agent.",
-   "What's sent to it: what you write to Coach and your tafs, the files you attach, what your connected apps return to a taf while it works, what's on your screen while Coach helps you in the app, and pictures of websites a taf or Coach opens for you.",
+   "What's sent to it: what you write to Coach and your tafs, the files you attach, what your connected apps return to a taf while it works, what's on your screen while Coach helps you in the app, and the text and pictures of websites a taf or Coach opens for you.",
    "What's never sent: the passwords, codes and keys your connected apps and websites use, the card numbers and security codes typed into a website, or your fingerprint. A picture has those fields covered, or isn't taken, and a page that takes a payment is never pictured.",
    "Whichever company runs it uses it to answer and deletes it within 30 days, unless it's flagged as breaking that company's usage rules or the law requires keeping it.",
    "Nothing is sent until you allow it. You can withdraw in Account."
@@ -86,7 +86,7 @@
    "tafs usa la IA Claude de Anthropic para hacer funcionar Coach y tus tafs.",
    "Anthropic, o uno de los proveedores de nube de nuestra página de subencargados, la ejecuta para nosotros. Esa página dice cuál y dónde.",
    "Coach y tus tafs son agentes de IA: lo que escriben lo genera una IA y puede contener errores. Un mensaje que un taf envía fuera de tu empresa dice que lo escribió un agente de IA.",
-   "Lo que se le envía: lo que escribes a Coach y a tus tafs, los archivos que adjuntas, lo que tus apps conectadas devuelven a un taf mientras trabaja y lo que hay en tu pantalla mientras Coach te ayuda en la app, además de imágenes de los sitios web que un taf o Coach abre por ti.",
+   "Lo que se le envía: lo que escribes a Coach y a tus tafs, los archivos que adjuntas, lo que tus apps conectadas devuelven a un taf mientras trabaja y lo que hay en tu pantalla mientras Coach te ayuda en la app, además del texto y las imágenes de los sitios web que un taf o Coach abre por ti.",
    "Lo que nunca se envía: las contraseñas, códigos y claves que usan tus apps conectadas y los sitios web, los números de tarjeta y códigos de seguridad que se escriben en un sitio web, ni tu huella. En una imagen esos campos van tapados, o no se toma, y una página en la que se paga nunca se toma en imagen.",
    "La empresa que la ejecuta lo usa para responder y lo borra en un plazo de 30 días, salvo que se marque como contrario a sus normas de uso o que la ley exija conservarlo.",
    "No se envía nada hasta que lo permitas. Puedes retirarlo en Cuenta."
@@ -95,7 +95,7 @@
    "tafs kasutab Coachi ja sinu tafide jaoks Anthropicu Claude'i tehisintellekti.",
    "Seda käitab meie jaoks Anthropic või mõni meie alltöötlejate lehel nimetatud pilveteenuse pakkuja. See leht ütleb, kes ja kus.",
    "Coach ja sinu tafid on tehisintellekti agendid: see, mida nad kirjutavad, on tehisintellekti loodud ja võib olla vale. Sõnum, mille taf saadab väljapoole sinu ettevõtet, ütleb, et selle kirjutas tehisintellekti agent.",
-   "Mis sellele saadetakse: see, mida kirjutad Coachile ja oma tafidele, manustatud failid, see, mida sinu ühendatud rakendused tafile töö ajal tagastavad, ja see, mis on sinu ekraanil, kui Coach aitab sind rakenduses, samuti pilte veebilehtedest, mille taf või Coach sinu jaoks avab.",
+   "Mis sellele saadetakse: see, mida kirjutad Coachile ja oma tafidele, manustatud failid, see, mida sinu ühendatud rakendused tafile töö ajal tagastavad, ja see, mis on sinu ekraanil, kui Coach aitab sind rakenduses, samuti teksti ja pilte veebilehtedest, mille taf või Coach sinu jaoks avab.",
    "Mida ei saadeta kunagi: paroole, koode ja võtmeid, mida sinu ühendatud rakendused ja veebilehed kasutavad, veebilehele sisestatud kaardinumbreid ja turvakoode ega sinu sõrmejälge. Pildil on need väljad kaetud, muidu pilti ei tehta, ja lehest, kus makstakse, pilti kunagi ei tehta.",
    "Ettevõte, kes seda käitab, kasutab seda vastamiseks ja kustutab selle 30 päeva jooksul, välja arvatud juhul, kui see märgitakse tema kasutusreeglite rikkumiseks või seadus nõuab selle säilitamist.",
    "Midagi ei saadeta, enne kui sa selle lubad. Saad loa tagasi võtta jaotises Konto."
@@ -104,7 +104,7 @@
    "tafs utilise l'IA Claude d'Anthropic pour faire fonctionner Coach et vos tafs.",
    "Anthropic, ou l'un des fournisseurs cloud de notre page des sous-traitants, l'exécute pour nous. Cette page indique lequel, et où.",
    "Coach et vos tafs sont des agents d'IA : ce qu'ils écrivent est généré par une IA et peut être faux. Un message qu'un taf envoie hors de votre entreprise indique qu'il a été rédigé par un agent d'IA.",
-   "Ce qui lui est envoyé : ce que vous écrivez à Coach et à vos tafs, les fichiers que vous joignez, ce que vos apps connectées renvoient à un taf pendant qu'il travaille, et ce qui est à l'écran quand Coach vous aide dans l'app, ainsi que des images des sites web qu'un taf ou Coach ouvre pour vous.",
+   "Ce qui lui est envoyé : ce que vous écrivez à Coach et à vos tafs, les fichiers que vous joignez, ce que vos apps connectées renvoient à un taf pendant qu'il travaille, et ce qui est à l'écran quand Coach vous aide dans l'app, ainsi que le texte et des images des sites web qu'un taf ou Coach ouvre pour vous.",
    "Ce qui n'est jamais envoyé : les mots de passe, codes et clés qu'utilisent vos apps connectées et les sites web, les numéros de carte et codes de sécurité saisis sur un site web, ni votre empreinte. Sur une image, ces champs sont masqués, sinon elle n'est pas prise, et une page de paiement n'est jamais prise en image.",
    "L'entreprise qui l'exécute s'en sert pour répondre et le supprime sous 30 jours, sauf s'il est signalé comme contraire à ses règles d'utilisation ou si la loi impose de le conserver.",
    "Rien n'est envoyé tant que vous ne l'autorisez pas. Vous pouvez retirer votre accord dans Compte."
@@ -113,7 +113,7 @@
    "tafs משתמש ב-AI של Anthropic בשם Claude עבור Coach וה-tafs שלך.",
    "Anthropic, או אחד מספקי הענן שבדף מעבדי המשנה שלנו, מפעיל אותו בשבילנו. הדף הזה אומר מי, והיכן.",
    "Coach וה-tafs שלך הם סוכני AI: מה שהם כותבים נוצר על ידי AI ועלול להיות שגוי. הודעה ש-taf שולח מחוץ לחברה שלך אומרת שהיא נכתבה על ידי סוכן AI.",
-   "מה נשלח אליו: מה שכותבים ל-Coach ול-tafs שלך, הקבצים שמצרפים, מה שהאפליקציות המחוברות שלך מחזירות ל-taf בזמן שהוא עובד, ומה שעל המסך שלך בזמן ש-Coach עוזר לך באפליקציה, ותמונות של אתרים ש-taf או Coach פותחים בשבילך.",
+   "מה נשלח אליו: מה שכותבים ל-Coach ול-tafs שלך, הקבצים שמצרפים, מה שהאפליקציות המחוברות שלך מחזירות ל-taf בזמן שהוא עובד, ומה שעל המסך שלך בזמן ש-Coach עוזר לך באפליקציה, והטקסט והתמונות של אתרים ש-taf או Coach פותחים בשבילך.",
    "מה אף פעם לא נשלח: הסיסמאות, הקודים והמפתחות שהאפליקציות המחוברות שלך והאתרים משתמשים בהם, מספרי כרטיסים וקודי אבטחה שמוקלדים באתר, או טביעת האצבע שלך. בתמונה השדות האלה מכוסים, אחרת היא לא מצולמת, ודף שגובה תשלום אף פעם לא מצולם.",
    "החברה שמפעילה אותו, תהיה אשר תהיה, משתמשת בו כדי לענות ומוחקת אותו תוך 30 יום, אלא אם הוא סומן כמפר את כללי השימוש של אותה חברה או שהחוק מחייב לשמור אותו.",
    "שום דבר לא נשלח עד שמאשרים זאת. אפשר לבטל בחשבון."
@@ -122,7 +122,7 @@
    "tafs, Coach और आपके tafs के लिए Anthropic के Claude AI का उपयोग करता है।",
    "इसे हमारे लिए Anthropic या हमारे सबप्रोसेसर पेज पर दिए क्लाउड प्रदाताओं में से कोई एक चलाता है। वह पेज बताता है कि कौन और कहाँ।",
    "Coach और आपके tafs AI एजेंट हैं: वे जो लिखते हैं वह AI से बना होता है और गलत हो सकता है। taf आपकी कंपनी के बाहर जो संदेश भेजता है, उसमें बताया जाता है कि उसे एक AI एजेंट ने लिखा है।",
-   "उसे क्या भेजा जाता है: आप Coach और अपने tafs को जो लिखते हैं, आपकी जोड़ी फ़ाइलें, काम करते समय आपके जुड़े ऐप्स taf को जो लौटाते हैं, और ऐप में Coach आपकी मदद करते समय आपकी स्क्रीन पर क्या है, और उन वेबसाइटों की तस्वीरें जो कोई taf या Coach आपके लिए खोलता है।",
+   "उसे क्या भेजा जाता है: आप Coach और अपने tafs को जो लिखते हैं, आपकी जोड़ी फ़ाइलें, काम करते समय आपके जुड़े ऐप्स taf को जो लौटाते हैं, और ऐप में Coach आपकी मदद करते समय आपकी स्क्रीन पर क्या है, और उन वेबसाइटों का टेक्स्ट और तस्वीरें जो कोई taf या Coach आपके लिए खोलता है।",
    "जो कभी नहीं भेजा जाता: आपके जुड़े ऐप्स और वेबसाइटों के उपयोग किए पासवर्ड, कोड और कुंजियाँ, किसी वेबसाइट पर डाले गए कार्ड नंबर और सुरक्षा कोड, या आपका फ़िंगरप्रिंट। तस्वीर में ये फ़ील्ड ढके होते हैं, वरना तस्वीर नहीं ली जाती, और भुगतान लेने वाले पेज की तस्वीर कभी नहीं ली जाती।",
    "इसे चलाने वाली कंपनी इसका उपयोग जवाब देने के लिए करती है और इसे 30 दिनों के भीतर मिटा देती है, जब तक कि इसे उस कंपनी के उपयोग नियमों के उल्लंघन के रूप में चिह्नित न किया जाए या कानून इसे रखने को न कहे।",
    "आपके अनुमति देने तक कुछ नहीं भेजा जाता। आप खाता में वापस ले सकते हैं।"
@@ -131,7 +131,7 @@
    "tafs koristi Anthropicov UI Claude za Coacha i vaše tafove.",
    "Za nas ga pokreće Anthropic ili jedan od pružatelja usluga u oblaku s naše stranice podizvršitelja. Ta stranica navodi koji i gdje.",
    "Coach i vaši tafovi su UI agenti: ono što pišu generira UI i može biti pogrešno. Poruka koju taf pošalje izvan vaše tvrtke kaže da ju je napisao UI agent.",
-   "Što mu se šalje: ono što pišete Coachu i svojim tafovima, priložene datoteke, ono što vaše povezane aplikacije vrate tafu dok radi i ono što je na vašem zaslonu dok vam Coach pomaže u aplikaciji, kao i slike web-stranica koje taf ili Coach otvori za vas.",
+   "Što mu se šalje: ono što pišete Coachu i svojim tafovima, priložene datoteke, ono što vaše povezane aplikacije vrate tafu dok radi i ono što je na vašem zaslonu dok vam Coach pomaže u aplikaciji, kao i tekst i slike web-stranica koje taf ili Coach otvori za vas.",
    "Što se nikad ne šalje: zaporke, kodovi i ključevi koje koriste vaše povezane aplikacije i web-stranice, brojevi kartica i sigurnosni kodovi upisani na web-stranici ili vaš otisak prsta. Na slici su ta polja prekrivena, inače se slika ne snima, a stranica na kojoj se plaća nikad se ne snima.",
    "Tvrtka koja ga pokreće koristi ga za odgovaranje i briše ga u roku od 30 dana, osim ako je označen kao kršenje njezinih pravila korištenja ili zakon nalaže da se čuva.",
    "Ništa se ne šalje dok ne dopustite. Dopuštenje možete povući u Računu."
@@ -140,7 +140,7 @@
    "A tafs az Anthropic Claude MI-jét használja a Coachhoz és a tafjaidhoz.",
    "Nekünk az Anthropic vagy az alvállalkozói oldalunkon felsorolt felhőszolgáltatók egyike futtatja. Az az oldal megmondja, melyik és hol.",
    "A Coach és a tafjaid MI-ügynökök: amit írnak, azt MI generálja, és téves lehet. Az az üzenet, amelyet egy taf a céged körén kívülre küld, jelzi, hogy MI-ügynök írta.",
-   "Mit küld el: amit a Coachnak és a tafjaidnak írsz, a csatolt fájlokat, amit a csatlakoztatott alkalmazásaid visszaadnak egy tafnak munka közben, és ami a képernyődön van, amikor a Coach segít az alkalmazásban, valamint képeket a weboldalakról, amelyeket egy taf vagy a Coach megnyit neked.",
+   "Mit küld el: amit a Coachnak és a tafjaidnak írsz, a csatolt fájlokat, amit a csatlakoztatott alkalmazásaid visszaadnak egy tafnak munka közben, és ami a képernyődön van, amikor a Coach segít az alkalmazásban, valamint szöveget és képeket a weboldalakról, amelyeket egy taf vagy a Coach megnyit neked.",
    "Mit nem küld el soha: a csatlakoztatott alkalmazásaid és a weboldalak jelszavait, kódjait és kulcsait, a weboldalon beírt kártyaszámokat és biztonsági kódokat, sem az ujjlenyomatodat. A képen ezek a mezők le vannak takarva, különben nem készül kép, és fizetési oldalról soha nem készül kép.",
    "Az a cég, amely futtatja, a válaszadáshoz használja, és 30 napon belül törli, kivéve, ha a használati szabályai megsértéseként jelölik meg, vagy a törvény előírja a megőrzését.",
    "Semmi sem kerül elküldésre, amíg nem engedélyezed. A Fiók részben visszavonhatod."
@@ -149,7 +149,7 @@
    "tafs-ը օգտագործում է Anthropic-ի Claude AI-ն Coach-ի և ձեր taf-երի համար։",
    "Այն մեզ համար գործարկում է Anthropic-ը կամ մեր ենթամշակողների էջում նշված ամպային մատակարարներից մեկը։ Այդ էջում նշված է՝ որը և որտեղ։",
    "Coach-ը և ձեր taf-երը AI գործակալներ են. այն, ինչ գրում են, ստեղծվում է AI-ի կողմից և կարող է սխալ լինել։ Հաղորդագրությունը, որը taf-ը ուղարկում է ձեր ընկերությունից դուրս, ասում է, որ գրվել է AI գործակալի կողմից։",
-   "Ինչ է ուղարկվում՝ այն, ինչ գրում եք Coach-ին և ձեր taf-երին, ֆայլերը, որոնք կցում եք, այն, ինչ ձեր միացված հավելվածները վերադարձնում են taf-ին, երբ աշխատում է, և այն, ինչ ձեր էկրանին է, մինչ Coach-ը օգնում է ձեզ հավելվածում, ինչպես նաև կայքերի պատկերները, որոնք taf-ը կամ Coach-ը բացում է ձեզ համար։",
+   "Ինչ է ուղարկվում՝ այն, ինչ գրում եք Coach-ին և ձեր taf-երին, ֆայլերը, որոնք կցում եք, այն, ինչ ձեր միացված հավելվածները վերադարձնում են taf-ին, երբ աշխատում է, և այն, ինչ ձեր էկրանին է, մինչ Coach-ը օգնում է ձեզ հավելվածում, ինչպես նաև կայքերի տեքստը և պատկերները, որոնք taf-ը կամ Coach-ը բացում է ձեզ համար։",
    "Ինչ երբեք չի ուղարկվում՝ գաղտնաբառերը, կոդերն ու բանալիները, որոնք օգտագործում են ձեր միացված հավելվածներն ու կայքերը, կայքում մուտքագրված քարտերի համարներն ու անվտանգության կոդերը, կամ ձեր մատնահետքը։ Պատկերում այդ դաշտերը ծածկված են, այլապես պատկեր չի արվում, իսկ վճարում ընդունող էջի պատկեր երբեք չի արվում։",
    "Այն գործարկող ընկերությունն այն օգտագործում է պատասխանելու համար և ջնջում է 30 օրվա ընթացքում, եթե այն նշված չէ որպես իր օգտագործման կանոնների խախտում, կամ օրենքը չի պահանջում այն պահել։",
    "Ոչինչ չի ուղարկվում, մինչև չթույլատրեք։ Կարող եք հետ վերցնել Հաշվում։"
@@ -158,7 +158,7 @@
    "tafs menggunakan AI Claude dari Anthropic untuk Coach dan taf Anda.",
    "Anthropic, atau salah satu penyedia cloud di halaman subprosesor kami, menjalankannya untuk kami. Halaman itu menyebutkan yang mana, dan di mana.",
    "Coach dan taf Anda adalah agen AI: apa yang mereka tulis dihasilkan oleh AI dan bisa salah. Pesan yang dikirim sebuah taf ke luar perusahaan Anda menyebutkan bahwa pesan itu ditulis oleh agen AI.",
-   "Yang dikirim ke sana: apa yang Anda tulis ke Coach dan taf Anda, berkas yang Anda lampirkan, apa yang dikembalikan aplikasi terhubung Anda ke sebuah taf saat bekerja, dan apa yang ada di layar Anda saat Coach membantu Anda di aplikasi, serta gambar situs web yang dibuka taf atau Coach untuk Anda.",
+   "Yang dikirim ke sana: apa yang Anda tulis ke Coach dan taf Anda, berkas yang Anda lampirkan, apa yang dikembalikan aplikasi terhubung Anda ke sebuah taf saat bekerja, dan apa yang ada di layar Anda saat Coach membantu Anda di aplikasi, serta teks dan gambar situs web yang dibuka taf atau Coach untuk Anda.",
    "Yang tidak pernah dikirim: kata sandi, kode, dan kunci yang dipakai aplikasi terhubung Anda dan situs web, nomor kartu dan kode keamanan yang diketik di situs web, atau sidik jari Anda. Dalam gambar, kolom itu ditutupi, atau gambar tidak diambil, dan halaman yang menerima pembayaran tidak pernah diambil gambarnya.",
    "Perusahaan yang menjalankannya menggunakannya untuk menjawab dan menghapusnya dalam 30 hari, kecuali ditandai melanggar aturan penggunaan perusahaan itu atau hukum mewajibkan penyimpanannya.",
    "Tidak ada yang dikirim sampai Anda mengizinkan. Anda bisa menariknya di Akun."
@@ -167,7 +167,7 @@
    "tafs usa l'IA Claude di Anthropic per far funzionare Coach e i tuoi taf.",
    "Anthropic, o uno dei fornitori cloud della nostra pagina dei sub-responsabili, la esegue per noi. Quella pagina dice quale, e dove.",
    "Coach e i tuoi taf sono agenti di IA: ciò che scrivono è generato da un'IA e può essere sbagliato. Un messaggio che un taf invia fuori dalla tua azienda dice che l'ha scritto un agente di IA.",
-   "Cosa le viene inviato: ciò che scrivi a Coach e ai tuoi taf, i file che alleghi, ciò che le tue app collegate restituiscono a un taf mentre lavora e ciò che è sul tuo schermo mentre Coach ti aiuta nell'app, oltre alle immagini dei siti web che un taf o Coach apre per te.",
+   "Cosa le viene inviato: ciò che scrivi a Coach e ai tuoi taf, i file che alleghi, ciò che le tue app collegate restituiscono a un taf mentre lavora e ciò che è sul tuo schermo mentre Coach ti aiuta nell'app, oltre al testo e alle immagini dei siti web che un taf o Coach apre per te.",
    "Cosa non viene mai inviato: le password, i codici e le chiavi usati dalle tue app collegate e dai siti web, i numeri di carta e i codici di sicurezza digitati su un sito web, né la tua impronta. In un'immagine quei campi sono coperti, altrimenti non viene scattata, e una pagina in cui si paga non viene mai ripresa.",
    "L'azienda che la esegue lo usa per rispondere e lo cancella entro 30 giorni, a meno che non sia segnalato come contrario alle sue regole d'uso o la legge ne imponga la conservazione.",
    "Non viene inviato nulla finché non lo consenti. Puoi revocarlo in Account."
@@ -176,7 +176,7 @@
    "tafsは、CoachとあなたのtafsにAnthropicのClaude AIを使用しています。",
    "Claudeは、Anthropicまたは当社のサブプロセッサーのページに記載されたクラウド事業者のいずれかが当社のために動かしています。どの事業者か、どこで動かすかはそのページに記載しています。",
    "CoachとあなたのtafsはAIエージェントです：書く内容はAIによって生成され、誤っている場合があります。tafが会社の外に送るメッセージには、AIエージェントが書いたことが記載されます。",
-   "送信されるもの：Coachとあなたのtafsに書いた内容、添付したファイル、tafの作業中に接続済みのアプリがtafに返す内容、Coachがアプリ内であなたを手伝っている間に画面に表示されている内容、そしてtafやCoachがあなたのために開いたウェブサイトの画像。",
+   "送信されるもの：Coachとあなたのtafsに書いた内容、添付したファイル、tafの作業中に接続済みのアプリがtafに返す内容、Coachがアプリ内であなたを手伝っている間に画面に表示されている内容、そしてtafやCoachがあなたのために開いたウェブサイトのテキストと画像。",
    "送信されないもの：接続済みのアプリやウェブサイトが使用するパスワード、コード、キー、ウェブサイトに入力したカード番号とセキュリティコード、および指紋。画像ではそれらの欄は隠され、隠せない場合は撮影されません。支払いを受け付けるページは撮影されません。",
    "Claudeを動かす会社はこれを回答のために使用し、30日以内に削除します。ただし、その会社の利用規則に違反するとして検知された場合や、法律で保管が求められる場合を除きます。",
    "許可するまで何も送信されません。「アカウント」で撤回できます。"
@@ -185,7 +185,7 @@
    "tafs იყენებს Anthropic-ის Claude AI-ს Coach-ისა და თქვენი taf-ებისთვის.",
    "მას ჩვენთვის Anthropic ან ჩვენს ქვედამმუშავებლების გვერდზე ჩამოთვლილი ღრუბლოვანი პროვაიდერებიდან ერთ-ერთი მართავს. იმ გვერდზე წერია, რომელი და სად.",
    "Coach და თქვენი taf-ები არიან AI აგენტები: რასაც წერენ, AI-ით გენერირდება და შეიძლება არასწორი იყოს. შეტყობინება, რომელსაც taf თქვენი კომპანიის გარეთ აგზავნის, ამბობს, რომ დაწერილია AI აგენტის მიერ.",
-   "რა იგზავნება: რასაც Coach-სა და თქვენს taf-ებს წერთ, ფაილები, რომლებსაც ურთავთ, რასაც თქვენი დაკავშირებული აპები taf-ს უბრუნებენ, სანამ ის მუშაობს, და რაც თქვენს ეკრანზეა, სანამ Coach აპში გეხმარებათ, ასევე ვებსაიტების სურათები, რომლებსაც taf ან Coach თქვენთვის ხსნის.",
+   "რა იგზავნება: რასაც Coach-სა და თქვენს taf-ებს წერთ, ფაილები, რომლებსაც ურთავთ, რასაც თქვენი დაკავშირებული აპები taf-ს უბრუნებენ, სანამ ის მუშაობს, და რაც თქვენს ეკრანზეა, სანამ Coach აპში გეხმარებათ, ასევე ვებსაიტების ტექსტი და სურათები, რომლებსაც taf ან Coach თქვენთვის ხსნის.",
    "რა არასოდეს იგზავნება: პაროლები, კოდები და გასაღებები, რომლებსაც თქვენი დაკავშირებული აპები და ვებსაიტები იყენებენ, ვებსაიტზე აკრეფილი ბარათის ნომრები და უსაფრთხოების კოდები, ან თქვენი თითის ანაბეჭდი. სურათზე ეს ველები დაფარულია, თორემ სურათი არ იღება, და გადახდის გვერდის სურათი არასოდეს იღება.",
    "კომპანია, რომელიც მას მართავს, იყენებს მას პასუხისთვის და შლის 30 დღის განმავლობაში, თუ ის არ არის მონიშნული მისი გამოყენების წესების დარღვევად ან კანონი არ მოითხოვს მის შენახვას.",
    "არაფერი იგზავნება, სანამ ნებას არ დართავთ. თანხმობის გაუქმება შეგიძლიათ ანგარიშში."
@@ -194,7 +194,7 @@
    "tafs ប្រើ Claude AI របស់ Anthropic សម្រាប់ Coach និង taf របស់អ្នក។",
    "Anthropic ឬអ្នកផ្តល់សេវាពពកមួយនៅលើទំព័រអ្នកដំណើរការរងរបស់យើង ដំណើរការវាឱ្យយើង។ ទំព័រនោះប្រាប់ថាជាអ្នកណា និងនៅកន្លែងណា។",
    "Coach និង taf របស់អ្នកជាភ្នាក់ងារ AI៖ អ្វីដែលពួកគេសរសេរត្រូវបានបង្កើតដោយ AI ហើយអាចមានកំហុស។ សារដែល taf ផ្ញើទៅក្រៅក្រុមហ៊ុនរបស់អ្នក បញ្ជាក់ថាវាត្រូវបានសរសេរដោយភ្នាក់ងារ AI។",
-   "អ្វីដែលត្រូវបានផ្ញើទៅវា៖ អ្វីដែលអ្នកសរសេរទៅ Coach និង taf របស់អ្នក ឯកសារដែលអ្នកភ្ជាប់ អ្វីដែលកម្មវិធីដែលបានភ្ជាប់របស់អ្នកបញ្ជូនត្រឡប់ទៅ taf ខណៈវាធ្វើការ និងអ្វីដែលនៅលើអេក្រង់របស់អ្នកខណៈ Coach ជួយអ្នកក្នុងកម្មវិធី។ និងរូបភាពនៃគេហទំព័រដែល taf ឬ Coach បើកឱ្យអ្នក",
+   "អ្វីដែលត្រូវបានផ្ញើទៅវា៖ អ្វីដែលអ្នកសរសេរទៅ Coach និង taf របស់អ្នក ឯកសារដែលអ្នកភ្ជាប់ អ្វីដែលកម្មវិធីដែលបានភ្ជាប់របស់អ្នកបញ្ជូនត្រឡប់ទៅ taf ខណៈវាធ្វើការ និងអ្វីដែលនៅលើអេក្រង់របស់អ្នកខណៈ Coach ជួយអ្នកក្នុងកម្មវិធី។ និងអត្ថបទ និងរូបភាពនៃគេហទំព័រដែល taf ឬ Coach បើកឱ្យអ្នក",
    "អ្វីដែលមិនដែលត្រូវបានផ្ញើ៖ ពាក្យសម្ងាត់ លេខកូដ និងសោដែលកម្មវិធីដែលបានភ្ជាប់របស់អ្នក និងគេហទំព័រប្រើ លេខកាត និងលេខកូដសុវត្ថិភាពដែលបានវាយបញ្ចូលក្នុងគេហទំព័រ ឬស្នាមម្រាមដៃរបស់អ្នក។ នៅក្នុងរូបភាព វាលទាំងនោះត្រូវបានគ្រប ឬមិនថតទាល់តែសោះ ហើយទំព័រដែលទទួលការបង់ប្រាក់មិនដែលត្រូវបានថតឡើយ។",
    "ក្រុមហ៊ុនដែលដំណើរការវា ប្រើវាដើម្បីឆ្លើយ ហើយលុបវាក្នុងរយៈពេល 30 ថ្ងៃ លុះត្រាតែវាត្រូវបានសម្គាល់ថាបំពានច្បាប់ប្រើប្រាស់របស់ក្រុមហ៊ុននោះ ឬច្បាប់តម្រូវឱ្យរក្សាទុក។",
    "គ្មានអ្វីត្រូវបានផ្ញើទេរហូតដល់អ្នកអនុញ្ញាត។ អ្នកអាចដកយកមកវិញនៅក្នុងគណនី។"
@@ -203,7 +203,7 @@
    "tafs는 Coach와 내 tafs에 Anthropic의 Claude AI를 사용합니다.",
    "Claude는 Anthropic 또는 저희 하위 처리자 페이지에 있는 클라우드 제공업체 중 하나가 저희를 위해 실행합니다. 어느 곳이 어디서 실행하는지는 그 페이지에 나와 있습니다.",
    "Coach와 내 tafs는 AI 에이전트입니다. 이들이 쓰는 내용은 AI가 생성하며 틀릴 수 있습니다. taf가 내 회사 밖으로 보내는 메시지에는 AI 에이전트가 작성했다고 밝힙니다.",
-   "AI에 보내는 것: 내가 Coach와 내 tafs에 쓰는 내용, 내가 첨부하는 파일, taf가 작업하는 동안 연결된 앱이 taf에 돌려주는 내용, Coach가 앱에서 나를 돕는 동안 내 화면에 있는 내용, 그리고 taf나 Coach가 나를 위해 여는 웹사이트의 이미지.",
+   "AI에 보내는 것: 내가 Coach와 내 tafs에 쓰는 내용, 내가 첨부하는 파일, taf가 작업하는 동안 연결된 앱이 taf에 돌려주는 내용, Coach가 앱에서 나를 돕는 동안 내 화면에 있는 내용, 그리고 taf나 Coach가 나를 위해 여는 웹사이트의 텍스트와 이미지.",
    "절대 보내지 않는 것: 연결된 앱과 웹사이트가 사용하는 비밀번호, 코드, 키, 웹사이트에 입력한 카드 번호와 보안 코드, 내 지문. 이미지에서는 그 칸들이 가려지며, 가릴 수 없으면 찍지 않고, 결제를 받는 페이지는 절대 찍지 않습니다.",
    "Claude를 실행하는 회사는 이를 답변하는 데 사용하고 30일 이내에 삭제합니다. 다만 그 회사의 이용 규칙 위반으로 표시되었거나 법률상 보관해야 하는 경우는 예외입니다.",
    "내가 허용하기 전에는 아무것도 보내지 않습니다. 계정에서 철회할 수 있습니다."
@@ -212,7 +212,7 @@
    "tafs ໃຊ້ Claude AI ຂອງ Anthropic ສຳລັບ Coach ແລະ taf ຂອງທ່ານ.",
    "Anthropic ຫຼື ຜູ້ໃຫ້ບໍລິການຄລາວໃດໜຶ່ງໃນໜ້າຜູ້ປະມວນຜົນຍ່ອຍຂອງພວກເຮົາ ດຳເນີນງານມັນໃຫ້ພວກເຮົາ. ໜ້ານັ້ນບອກວ່າແມ່ນໃຜ ແລະ ຢູ່ໃສ.",
    "Coach ແລະ taf ຂອງທ່ານເປັນຕົວແທນ AI: ສິ່ງທີ່ພວກມັນຂຽນຖືກສ້າງໂດຍ AI ແລະ ອາດຜິດພາດ. ຂໍ້ຄວາມທີ່ taf ສົ່ງນອກບໍລິສັດຂອງທ່ານບອກວ່າຕົວແທນ AI ເປັນຜູ້ຂຽນ.",
-   "ສິ່ງທີ່ສົ່ງໄປຫາມັນ: ສິ່ງທີ່ທ່ານຂຽນຫາ Coach ແລະ taf ຂອງທ່ານ, ໄຟລ໌ທີ່ທ່ານແນບ, ສິ່ງທີ່ແອັບທີ່ເຊື່ອມຕໍ່ຂອງທ່ານສົ່ງຄືນໃຫ້ taf ໃນຂະນະທີ່ມັນເຮັດວຽກ, ແລະ ສິ່ງທີ່ຢູ່ໃນໜ້າຈໍຂອງທ່ານໃນຂະນະທີ່ Coach ຊ່ວຍທ່ານໃນແອັບ, ແລະ ຮູບພາບຂອງເວັບໄຊທີ່ taf ຫຼື Coach ເປີດໃຫ້ທ່ານ.",
+   "ສິ່ງທີ່ສົ່ງໄປຫາມັນ: ສິ່ງທີ່ທ່ານຂຽນຫາ Coach ແລະ taf ຂອງທ່ານ, ໄຟລ໌ທີ່ທ່ານແນບ, ສິ່ງທີ່ແອັບທີ່ເຊື່ອມຕໍ່ຂອງທ່ານສົ່ງຄືນໃຫ້ taf ໃນຂະນະທີ່ມັນເຮັດວຽກ, ແລະ ສິ່ງທີ່ຢູ່ໃນໜ້າຈໍຂອງທ່ານໃນຂະນະທີ່ Coach ຊ່ວຍທ່ານໃນແອັບ, ແລະ ຂໍ້ຄວາມ ແລະ ຮູບພາບຂອງເວັບໄຊທີ່ taf ຫຼື Coach ເປີດໃຫ້ທ່ານ.",
    "ສິ່ງທີ່ບໍ່ເຄີຍສົ່ງ: ລະຫັດຜ່ານ, ລະຫັດ ແລະ ກຸນແຈທີ່ແອັບທີ່ເຊື່ອມຕໍ່ຂອງທ່ານ ແລະ ເວັບໄຊໃຊ້, ເລກບັດ ແລະ ລະຫັດຄວາມປອດໄພທີ່ພິມໃສ່ເວັບໄຊ, ຫຼື ລາຍນິ້ວມືຂອງທ່ານ. ໃນຮູບພາບ ຊ່ອງເຫຼົ່ານັ້ນຖືກປິດໄວ້, ບໍ່ດັ່ງນັ້ນຈະບໍ່ຖ່າຍ, ແລະ ໜ້າທີ່ຮັບການຊຳລະເງິນບໍ່ເຄີຍຖືກຖ່າຍ.",
    "ບໍລິສັດທີ່ດຳເນີນງານມັນ ໃຊ້ມັນເພື່ອຕອບ ແລະ ລຶບພາຍໃນ 30 ມື້, ເວັ້ນເສຍແຕ່ຖືກໝາຍວ່າລະເມີດກົດການນຳໃຊ້ຂອງບໍລິສັດນັ້ນ ຫຼື ກົດໝາຍກຳນົດໃຫ້ເກັບໄວ້.",
    "ບໍ່ມີຫຍັງຖືກສົ່ງຈົນກວ່າທ່ານຈະອະນຸຍາດ. ທ່ານຖອນໄດ້ໃນບັນຊີ."
@@ -221,7 +221,7 @@
    "tafs naudoja Anthropic Claude dirbtinį intelektą Coach ir jūsų taf.",
    "Mums jį vykdo Anthropic arba vienas iš debesijos paslaugų teikėjų, nurodytų mūsų subtvarkytojų puslapyje. Tame puslapyje nurodyta, kuris ir kur.",
    "Coach ir jūsų taf yra DI agentai: tai, ką jie rašo, sukuria dirbtinis intelektas ir tai gali būti klaidinga. Žinutėje, kurią taf išsiunčia už jūsų įmonės ribų, nurodoma, kad ją parašė DI agentas.",
-   "Kas jam siunčiama: ką rašote Coach ir savo taf, pridėti failai, ką jūsų prijungtos programos grąžina taf jam dirbant, ir kas yra jūsų ekrane, kai Coach jums padeda programoje, taip pat svetainių, kurias taf ar Coach atidaro jums, vaizdai.",
+   "Kas jam siunčiama: ką rašote Coach ir savo taf, pridėti failai, ką jūsų prijungtos programos grąžina taf jam dirbant, ir kas yra jūsų ekrane, kai Coach jums padeda programoje, taip pat svetainių, kurias taf ar Coach atidaro jums, tekstas ir vaizdai.",
    "Kas niekada nesiunčiama: slaptažodžiai, kodai ir raktai, kuriuos naudoja jūsų prijungtos programos ir svetainės, svetainėje įvesti kortelių numeriai ir saugos kodai, arba jūsų pirštų atspaudas. Vaizde šie laukai uždengti, kitaip vaizdas nedaromas, o puslapis, kuriame mokama, niekada nefiksuojamas.",
    "Įmonė, kuri jį vykdo, tai naudoja atsakymui ir ištrina per 30 dienų, nebent tai pažymima kaip jos naudojimo taisyklių pažeidimas arba saugoti reikalauja įstatymas.",
    "Nieko nesiunčiama, kol neleisite. Galite atšaukti skiltyje Paskyra."
@@ -230,7 +230,7 @@
    "tafs izmanto Anthropic Claude mākslīgo intelektu Coach un taviem taf.",
    "Mūsu vietā to darbina Anthropic vai kāds no mākoņpakalpojumu sniedzējiem mūsu apakšapstrādātāju lapā. Šajā lapā norādīts, kurš un kur.",
    "Coach un tavi taf ir MI aģenti: to rakstīto ģenerē mākslīgais intelekts, un tas var būt nepareizs. Ziņā, ko taf nosūta ārpus tava uzņēmuma, ir norādīts, ka to uzrakstījis MI aģents.",
-   "Kas tam tiek sūtīts: ko tu raksti Coach un saviem taf, pievienotie faili, ko tavas pievienotās lietotnes atgriež taf tā darba laikā, un kas ir tavā ekrānā, kamēr Coach tev palīdz lietotnē, kā arī attēli ar tīmekļa vietnēm, ko taf vai Coach tev atver.",
+   "Kas tam tiek sūtīts: ko tu raksti Coach un saviem taf, pievienotie faili, ko tavas pievienotās lietotnes atgriež taf tā darba laikā, un kas ir tavā ekrānā, kamēr Coach tev palīdz lietotnē, kā arī to tīmekļa vietņu teksts un attēli, ko taf vai Coach tev atver.",
    "Kas netiek sūtīts nekad: paroles, kodi un atslēgas, ko izmanto tavas pievienotās lietotnes un tīmekļa vietnes, tīmekļa vietnē ievadīti karšu numuri un drošības kodi, vai tavs pirkstu nospiedums. Attēlā šie lauki ir aizsegti, citādi attēls netiek uzņemts, un lapa, kurā maksā, nekad netiek attēlota.",
    "Uzņēmums, kas to darbina, to izmanto, lai atbildētu, un izdzēš 30 dienu laikā, ja vien tas netiek atzīmēts kā tā lietošanas noteikumu pārkāpums vai likums neprasa to glabāt.",
    "Nekas netiek sūtīts, kamēr tu to neatļauj. Atļauju vari atsaukt sadaļā Konts."
@@ -239,7 +239,7 @@
    "tafs ја користи вештачката интелигенција Claude на Anthropic за Coach и твоите tafови.",
    "За нас ја извршува Anthropic или еден од давателите на облак услуги од нашата страница со подобработувачи. Таа страница кажува кој и каде.",
    "Coach и твоите tafови се агенти со вештачка интелигенција: она што го пишуваат го создава вештачка интелигенција и може да е погрешно. Порака што taf ја испраќа надвор од твојата компанија кажува дека ја напишал агент со вештачка интелигенција.",
-   "Што ѝ се испраќа: она што му го пишуваш на Coach и на твоите tafови, датотеките што ги прикачуваш, она што твоите поврзани апликации му го враќаат на taf додека работи, и она што е на твојот екран додека Coach ти помага во апликацијата, како и слики од веб-страници што taf или Coach ги отвора за тебе.",
+   "Што ѝ се испраќа: она што му го пишуваш на Coach и на твоите tafови, датотеките што ги прикачуваш, она што твоите поврзани апликации му го враќаат на taf додека работи, и она што е на твојот екран додека Coach ти помага во апликацијата, како и текст и слики од веб-страници што taf или Coach ги отвора за тебе.",
    "Што никогаш не се испраќа: лозинките, кодовите и клучевите што ги користат твоите поврзани апликации и веб-страниците, броевите на картички и безбедносните кодови внесени на веб-страница, ниту твојот отпечаток од прст. На сликата тие полиња се покриени, инаку слика не се прави, а страница на која се плаќа никогаш не се снима.",
    "Компанијата што ја извршува го користи испратеното за да одговори и го брише во рок од 30 дена, освен ако не е означено како прекршување на правилата за користење на таа компанија или законот бара да се чува.",
    "Ништо не се испраќа додека не дозволиш. Дозволата можеш да ја повлечеш во Сметка."
@@ -248,7 +248,7 @@
    "tafs нь Coach болон таны taf-уудад Anthropic-ийн Claude AI-г ашигладаг.",
    "Үүнийг бидний өмнөөс Anthropic эсвэл манай туслан боловсруулагчдын хуудсанд байгаа үүлэн үйлчилгээ үзүүлэгчдийн аль нэг нь ажиллуулдаг. Аль нь, хаана болохыг тэр хуудас хэлдэг.",
    "Coach болон таны taf-ууд бол AI агентууд: тэдний бичсэнийг AI үүсгэдэг бөгөөд алдаатай байж болно. Taf таны компаниас гадуур илгээсэн мессеж AI агент бичсэн гэдгийг хэлнэ.",
-   "Түүнд юу илгээгддэг: та Coach болон taf-уудадаа бичсэн зүйл, хавсаргасан файлууд, таны холбосон аппууд taf-д ажиллаж байх үед буцаасан зүйл, мөн Coach танд аппад тусалж байх үед таны дэлгэц дээр байгаа зүйл, мөн taf эсвэл Coach таны өмнөөс нээсэн вэбсайтуудын зураг.",
+   "Түүнд юу илгээгддэг: та Coach болон taf-уудадаа бичсэн зүйл, хавсаргасан файлууд, таны холбосон аппууд taf-д ажиллаж байх үед буцаасан зүйл, мөн Coach танд аппад тусалж байх үед таны дэлгэц дээр байгаа зүйл, мөн taf эсвэл Coach таны өмнөөс нээсэн вэбсайтуудын текст болон зураг.",
    "Юу хэзээ ч илгээгддэггүй: таны холбосон аппууд болон вэбсайтуудын ашигладаг нууц үг, код, түлхүүр, вэбсайтад оруулсан картын дугаар ба аюулгүйн код, мөн таны хурууны хээ. Зурагт эдгээр талбарыг далдалдаг, эс бөгөөс зураг авахгүй, төлбөр авдаг хуудасны зургийг хэзээ ч авахгүй.",
    "Үүнийг ажиллуулж буй компани хариулахад ашиглаж, 30 хоногийн дотор устгадаг; хэрэв тэр компанийн ашиглалтын дүрмийг зөрчсөн гэж тэмдэглэгдсэн эсвэл хууль хадгалахыг шаардсан бол хамаарахгүй.",
    "Та зөвшөөрөх хүртэл юу ч илгээгддэггүй. Та Бүртгэл хэсэгт татгалзаж болно."
@@ -257,7 +257,7 @@
    "tafs ले Coach र तपाईंका taf हरूका लागि Anthropic को Claude AI प्रयोग गर्छ।",
    "यसलाई हाम्रा लागि Anthropic वा हाम्रो सबप्रोसेसर पेजमा भएका क्लाउड प्रदायकमध्ये कुनै एकले चलाउँछ। कुन र कहाँ भन्ने त्यो पेजले बताउँछ।",
    "Coach र तपाईंका taf हरू AI एजेन्ट हुन्: तिनले लेखेको कुरा AI ले बनाएको हुन्छ र गलत हुन सक्छ। Taf ले तपाईंको कम्पनीबाहिर पठाएको सन्देशले AI एजेन्टले लेखेको भनेर बताउँछ।",
-   "त्यसलाई के पठाइन्छ: तपाईंले Coach र आफ्ना taf हरूलाई लेख्नुभएको कुरा, तपाईंले जोड्ने फाइलहरू, तपाईंका जोडिएका एपले taf लाई काम गर्दा फर्काउने कुरा, र Coach ले तपाईंलाई एपमा मद्दत गर्दा तपाईंको स्क्रिनमा के छ, र कुनै taf वा Coach ले तपाईंका लागि खोल्ने वेबसाइटका तस्बिरहरू।",
+   "त्यसलाई के पठाइन्छ: तपाईंले Coach र आफ्ना taf हरूलाई लेख्नुभएको कुरा, तपाईंले जोड्ने फाइलहरू, तपाईंका जोडिएका एपले taf लाई काम गर्दा फर्काउने कुरा, र Coach ले तपाईंलाई एपमा मद्दत गर्दा तपाईंको स्क्रिनमा के छ, र कुनै taf वा Coach ले तपाईंका लागि खोल्ने वेबसाइटका पाठ र तस्बिरहरू।",
    "के कहिल्यै पठाइँदैन: तपाईंका जोडिएका एप र वेबसाइटहरूले प्रयोग गर्ने पासवर्ड, कोड र कुञ्जी, वेबसाइटमा टाइप गरिएका कार्ड नम्बर र सुरक्षा कोड, वा तपाईंको औँठाछाप। तस्बिरमा ती फिल्डहरू छोपिन्छन्, नत्र तस्बिर लिइँदैन, र भुक्तानी लिने पेजको तस्बिर कहिल्यै लिइँदैन।",
    "यसलाई चलाउने कम्पनीले यसलाई जवाफ दिन प्रयोग गर्छ र 30 दिनभित्र मेटाउँछ, यदि त्यो कम्पनीको प्रयोग नियम उल्लङ्घन गरेको भनी चिन्ह लगाइएको छैन वा कानूनले राख्न आवश्यक बनाएको छैन भने।",
    "तपाईंले अनुमति नदिँदासम्म केही पठाइँदैन। तपाईं खातामा फिर्ता लिन सक्नुहुन्छ।"
@@ -266,7 +266,7 @@
    "tafs gebruikt de AI Claude van Anthropic om Coach en je tafs te laten werken.",
    "Anthropic, of een van de cloudaanbieders op onze pagina met subverwerkers, draait die voor ons. Die pagina zegt welke, en waar.",
    "Coach en je tafs zijn AI-agents: wat ze schrijven, wordt door AI gemaakt en kan fout zijn. Een bericht dat een taf buiten je bedrijf stuurt, zegt dat een AI-agent het heeft geschreven.",
-   "Wat ernaartoe gaat: wat je aan Coach en je tafs schrijft, de bestanden die je bijvoegt, wat je gekoppelde apps een taf teruggeven terwijl hij werkt, en wat er op je scherm staat terwijl Coach je in de app helpt, en afbeeldingen van websites die een taf of Coach voor je opent.",
+   "Wat ernaartoe gaat: wat je aan Coach en je tafs schrijft, de bestanden die je bijvoegt, wat je gekoppelde apps een taf teruggeven terwijl hij werkt, en wat er op je scherm staat terwijl Coach je in de app helpt, en de tekst en afbeeldingen van websites die een taf of Coach voor je opent.",
    "Wat nooit wordt verzonden: de wachtwoorden, codes en sleutels die je gekoppelde apps en websites gebruiken, kaartnummers en beveiligingscodes die op een website worden ingetypt, of je vingerafdruk. Op een afbeelding zijn die velden afgedekt, anders wordt er geen gemaakt, en een pagina waarop betaald wordt, wordt nooit afgebeeld.",
    "Het bedrijf dat hem draait, gebruikt het om te antwoorden en verwijdert het binnen 30 dagen, tenzij het wordt gemarkeerd als in strijd met zijn gebruiksregels of de wet vereist dat het bewaard blijft.",
    "Er wordt niets verzonden voordat je het toestaat. Je kunt het intrekken bij Account."
@@ -275,7 +275,7 @@
    "tafs używa AI Claude firmy Anthropic, by działały Coach i Twoje tafy.",
    "Uruchamia ją dla nas Anthropic lub jeden z dostawców chmury z naszej strony podmiotów przetwarzających. Ta strona mówi, który i gdzie.",
    "Coach i Twoje tafy to agenci AI: to, co piszą, generuje AI i może zawierać błędy. Wiadomość, którą taf wysyła poza Twoją firmę, informuje, że napisał ją agent AI.",
-   "Co jest wysyłane: to, co piszesz do Coacha i Twoich tafów, załączone pliki, to, co Twoje połączone aplikacje zwracają tafowi podczas pracy, oraz to, co jest na Twoim ekranie, gdy Coach pomaga Ci w aplikacji, a także obrazy stron internetowych, które taf lub Coach otwiera dla Ciebie.",
+   "Co jest wysyłane: to, co piszesz do Coacha i Twoich tafów, załączone pliki, to, co Twoje połączone aplikacje zwracają tafowi podczas pracy, oraz to, co jest na Twoim ekranie, gdy Coach pomaga Ci w aplikacji, a także tekst i obrazy stron internetowych, które taf lub Coach otwiera dla Ciebie.",
    "Czego nigdy się nie wysyła: haseł, kodów i kluczy używanych przez Twoje połączone aplikacje i strony internetowe, numerów kart i kodów zabezpieczających wpisywanych na stronie internetowej ani odcisku palca. Na obrazie te pola są zakryte, inaczej obraz nie powstaje, a strona, na której się płaci, nigdy nie jest pokazywana na obrazie.",
    "Firma, która ją uruchamia, używa tego, by odpowiedzieć, i usuwa to w ciągu 30 dni, chyba że zostanie to oznaczone jako naruszenie jej zasad użytkowania lub prawo wymaga przechowania.",
    "Nic nie jest wysyłane, dopóki na to nie zezwolisz. Możesz to wycofać w Koncie."
@@ -284,7 +284,7 @@
    "O tafs usa a IA Claude da Anthropic para fazer funcionar o Coach e os seus tafs.",
    "A Anthropic, ou um dos fornecedores de nuvem da nossa página de subcontratantes, executa-a para nós. Essa página diz qual, e onde.",
    "O Coach e os seus tafs são agentes de IA: o que escrevem é gerado por IA e pode estar errado. Uma mensagem que um taf envia para fora da sua empresa diz que foi escrita por um agente de IA.",
-   "O que lhe é enviado: o que escreve ao Coach e aos seus tafs, os ficheiros que anexa, o que as suas apps ligadas devolvem a um taf enquanto trabalha e o que está no seu ecrã enquanto o Coach o ajuda na app, bem como imagens dos sites que um taf ou o Coach abre por si.",
+   "O que lhe é enviado: o que escreve ao Coach e aos seus tafs, os ficheiros que anexa, o que as suas apps ligadas devolvem a um taf enquanto trabalha e o que está no seu ecrã enquanto o Coach o ajuda na app, bem como o texto e as imagens dos sites que um taf ou o Coach abre por si.",
    "O que nunca é enviado: as palavras-passe, códigos e chaves que as suas apps ligadas e os sites usam, os números de cartão e códigos de segurança escritos num site, nem a sua impressão digital. Numa imagem esses campos ficam tapados, ou ela não é tirada, e uma página onde se paga nunca é captada.",
    "A empresa que a executa usa-o para responder e apaga-o no prazo de 30 dias, salvo se for assinalado como contrário às suas regras de utilização ou se a lei exigir que seja guardado.",
    "Nada é enviado até que o permita. Pode retirar a autorização em Conta."
@@ -293,7 +293,7 @@
    "tafs folosește IA Claude de la Anthropic pentru Coach și tafurile dvs.",
    "Anthropic sau unul dintre furnizorii de cloud de pe pagina noastră de subprocesatori o rulează pentru noi. Pagina aceea spune care și unde.",
    "Coach și tafurile dvs. sunt agenți IA: ce scriu este generat de IA și poate fi greșit. Un mesaj pe care un taf îl trimite în afara companiei dvs. spune că a fost scris de un agent IA.",
-   "Ce i se trimite: ce scrieți către Coach și tafurile dvs., fișierele atașate, ce returnează aplicațiile conectate către un taf cât lucrează și ce este pe ecranul dvs. cât Coach vă ajută în aplicație, precum și imagini ale site-urilor pe care un taf sau Coach le deschide pentru dvs.",
+   "Ce i se trimite: ce scrieți către Coach și tafurile dvs., fișierele atașate, ce returnează aplicațiile conectate către un taf cât lucrează și ce este pe ecranul dvs. cât Coach vă ajută în aplicație, precum și textul și imaginile site-urilor pe care un taf sau Coach le deschide pentru dvs.",
    "Ce nu se trimite niciodată: parolele, codurile și cheile pe care le folosesc aplicațiile conectate și site-urile, numerele de card și codurile de securitate introduse pe un site, sau amprenta dvs. Într-o imagine aceste câmpuri sunt acoperite, altfel nu se face, iar o pagină pe care se plătește nu e niciodată fotografiată.",
    "Compania care o rulează o folosește ca să răspundă și o șterge în 30 de zile, cu excepția cazului în care e semnalată ca încălcând regulile ei de utilizare sau legea cere păstrarea.",
    "Nu se trimite nimic până nu permiteți. Puteți retrage permisiunea în Cont."
@@ -302,7 +302,7 @@
    "tafs používa AI Claude od spoločnosti Anthropic pre Coacha a vaše tafy.",
    "Prevádzkuje ju pre nás Anthropic alebo niektorý z poskytovateľov cloudu na našej stránke subdodávateľov. Tá stránka uvádza ktorý a kde.",
    "Coach a vaše tafy sú AI agenti: to, čo píšu, generuje AI a môže to byť chybné. Správa, ktorú taf pošle mimo vašej firmy, hovorí, že ju napísal AI agent.",
-   "Čo sa jej posiela: čo píšete Coachovi a svojim tafom, súbory, ktoré priložíte, čo vaše pripojené aplikácie vrátia tafu pri práci, a čo máte na obrazovke, keď vám Coach pomáha v aplikácii, ako aj obrázky webov, ktoré taf alebo Coach otvorí za vás.",
+   "Čo sa jej posiela: čo píšete Coachovi a svojim tafom, súbory, ktoré priložíte, čo vaše pripojené aplikácie vrátia tafu pri práci, a čo máte na obrazovke, keď vám Coach pomáha v aplikácii, ako aj text a obrázky webov, ktoré taf alebo Coach otvorí za vás.",
    "Čo sa neposiela nikdy: heslá, kódy a kľúče, ktoré používajú vaše pripojené aplikácie a weby, čísla kariet a bezpečnostné kódy zadané na webe, ani váš odtlačok prsta. Na obrázku sú tieto polia zakryté, inak sa nezhotoví, a stránka, kde sa platí, sa nikdy nezachytí.",
    "Ten, kto ju prevádzkuje, to používa na odpoveď a vymaže to do 30 dní, pokiaľ to nie je označené ako porušenie jeho pravidiel používania alebo uchovanie nevyžaduje zákon.",
    "Nič sa neposiela, kým to nepovolíte. Súhlas môžete odvolať v časti Účet."
@@ -311,7 +311,7 @@
    "tafs uporablja Anthropicov UI Claude za Coacha in vaše tafe.",
    "Za nas ga poganja Anthropic ali eden od ponudnikov oblaka na naši strani s podobdelovalci. Ta stran pove, kateri in kje.",
    "Coach in vaši tafi so UI agenti: kar pišejo, ustvari UI in je lahko napačno. Sporočilo, ki ga taf pošlje zunaj vašega podjetja, pove, da ga je napisal UI agent.",
-   "Kaj se pošlje: kar pišete Coachu in svojim tafom, priložene datoteke, kar vaše povezane aplikacije vrnejo tafu med delom, in kar je na vašem zaslonu, ko vam Coach pomaga v aplikaciji, pa tudi slike spletnih strani, ki jih taf ali Coach odpre za vas.",
+   "Kaj se pošlje: kar pišete Coachu in svojim tafom, priložene datoteke, kar vaše povezane aplikacije vrnejo tafu med delom, in kar je na vašem zaslonu, ko vam Coach pomaga v aplikaciji, pa tudi besedilo in slike spletnih strani, ki jih taf ali Coach odpre za vas.",
    "Kaj se ne pošlje nikoli: gesla, kode in ključi, ki jih uporabljajo vaše povezane aplikacije in spletne strani, številke kartic in varnostne kode, vnesene na spletni strani, ali vaš prstni odtis. Na sliki so ta polja prekrita, sicer slika ni narejena, stran, na kateri se plačuje, pa ni nikoli posneta.",
    "Podjetje, ki ga poganja, to uporabi za odgovor in izbriše v 30 dneh, razen če je označeno kot kršitev njegovih pravil uporabe ali zakon zahteva hrambo.",
    "Nič se ne pošlje, dokler tega ne dovolite. Dovoljenje lahko prekličete v razdelku Račun."
@@ -320,7 +320,7 @@
    "tafs përdor AI-në Claude të Anthropic për Coach dhe taf-et tuaja.",
    "E ekzekuton për ne Anthropic ose një nga ofruesit e cloud-it në faqen tonë të nënpërpunuesve. Ajo faqe tregon cili dhe ku.",
    "Coach dhe taf-et tuaja janë agjentë AI: ajo që shkruajnë gjenerohet nga AI dhe mund të jetë e gabuar. Një mesazh që një taf dërgon jashtë kompanisë suaj thotë se është shkruar nga një agjent AI.",
-   "Çfarë i dërgohet: ajo që i shkruani Coach dhe taf-eve tuaja, skedarët që bashkëngjitni, ajo që aplikacionet tuaja të lidhura i kthejnë një taf-i ndërsa punon dhe ajo që është në ekranin tuaj ndërsa Coach ju ndihmon në aplikacion, si dhe pamje të faqeve të internetit që një taf ose Coach hap për ju.",
+   "Çfarë i dërgohet: ajo që i shkruani Coach dhe taf-eve tuaja, skedarët që bashkëngjitni, ajo që aplikacionet tuaja të lidhura i kthejnë një taf-i ndërsa punon dhe ajo që është në ekranin tuaj ndërsa Coach ju ndihmon në aplikacion, si dhe tekstin dhe pamjet e faqeve të internetit që një taf ose Coach hap për ju.",
    "Çfarë nuk dërgohet kurrë: fjalëkalimet, kodet dhe çelësat që përdorin aplikacionet tuaja të lidhura dhe faqet e internetit, numrat e kartave dhe kodet e sigurisë të shkruara në një faqe interneti, ose gjurma e gishtit tuaj. Në pamje këto fusha mbulohen, përndryshe pamja nuk merret, dhe një faqe ku paguhet nuk merret kurrë në pamje.",
    "Kompania që e ekzekuton e përdor për t'u përgjigjur dhe e fshin brenda 30 ditëve, përveç rasteve kur shënohet si shkelje e rregullave të saj të përdorimit ose kur ligji kërkon ruajtjen.",
    "Asgjë nuk dërgohet derisa ta lejoni. Mund ta tërhiqni në Llogari."
@@ -329,7 +329,7 @@
    "tafs koristi Anthropic-ov Claude AI za Coach i vaše tafs.",
    "Za nas ga pokreće Anthropic ili jedan od dobavljača usluga u oblaku sa naše stranice podobrađivača. Ta stranica navodi koji i gde.",
    "Coach i vaši tafs su AI agenti: ono što pišu generiše AI i može biti pogrešno. Poruka koju taf pošalje izvan vaše kompanije kaže da ju je napisao AI agent.",
-   "Šta se šalje: ono što pišete Coach-u i svojim tafs, datoteke koje priložite, ono što vaše povezane aplikacije vrate taf-u dok radi i ono što je na vašem ekranu dok vam Coach pomaže u aplikaciji, kao i slike veb-sajtova koje taf ili Coach otvori za vas.",
+   "Šta se šalje: ono što pišete Coach-u i svojim tafs, datoteke koje priložite, ono što vaše povezane aplikacije vrate taf-u dok radi i ono što je na vašem ekranu dok vam Coach pomaže u aplikaciji, kao i tekst i slike veb-sajtova koje taf ili Coach otvori za vas.",
    "Šta se nikada ne šalje: lozinke, kodovi i ključevi koje koriste vaše povezane aplikacije i veb-sajtovi, brojevi kartica i sigurnosni kodovi uneti na veb-sajtu ili vaš otisak prsta. Na slici su ta polja pokrivena, inače se slika ne pravi, a stranica na kojoj se plaća nikada se ne snima.",
    "Kompanija koja ga pokreće koristi ga za odgovor i briše ga u roku od 30 dana, osim ako nije označen kao kršenje njenih pravila korišćenja ili zakon zahteva da se čuva.",
    "Ništa se ne šalje dok ne dozvolite. Možete da povučete pristanak u Nalogu."
@@ -338,7 +338,7 @@
    "tafs ใช้ AI Claude ของ Anthropic สำหรับ Coach และ taf ของคุณ",
    "Anthropic หรือผู้ให้บริการคลาวด์รายหนึ่งในหน้าผู้ประมวลผลย่อยของเราเป็นผู้รัน Claude ให้เรา หน้านั้นบอกว่าเป็นรายใดและที่ใด",
    "Coach และ taf ของคุณเป็นเอเจนต์ AI: สิ่งที่พวกมันเขียนสร้างโดย AI และอาจผิดได้ ข้อความที่ taf ส่งออกนอกบริษัทของคุณจะระบุว่าเขียนโดยเอเจนต์ AI",
-   "สิ่งที่ส่งไป: สิ่งที่คุณเขียนถึง Coach และ taf ของคุณ ไฟล์ที่คุณแนบ สิ่งที่แอปที่เชื่อมต่อของคุณส่งกลับให้ taf ขณะทำงาน และสิ่งที่อยู่บนหน้าจอของคุณขณะที่ Coach ช่วยคุณในแอป และภาพของเว็บไซต์ที่ taf หรือ Coach เปิดให้คุณ",
+   "สิ่งที่ส่งไป: สิ่งที่คุณเขียนถึง Coach และ taf ของคุณ ไฟล์ที่คุณแนบ สิ่งที่แอปที่เชื่อมต่อของคุณส่งกลับให้ taf ขณะทำงาน และสิ่งที่อยู่บนหน้าจอของคุณขณะที่ Coach ช่วยคุณในแอป และข้อความและภาพของเว็บไซต์ที่ taf หรือ Coach เปิดให้คุณ",
    "สิ่งที่ไม่ส่งเลย: รหัสผ่าน รหัส และกุญแจที่แอปที่เชื่อมต่อของคุณและเว็บไซต์ใช้ หมายเลขบัตรและรหัสความปลอดภัยที่พิมพ์ลงในเว็บไซต์ หรือลายนิ้วมือของคุณ ในภาพ ช่องเหล่านั้นจะถูกปิดไว้ มิฉะนั้นจะไม่ถ่ายภาพ และไม่ถ่ายภาพหน้าที่รับชำระเงินเลย",
    "บริษัทที่รัน Claude ใช้มันเพื่อตอบ และลบภายใน 30 วัน เว้นแต่ถูกระบุว่าละเมิดกฎการใช้งานของบริษัทนั้น หรือกฎหมายกำหนดให้เก็บไว้",
    "ไม่มีอะไรถูกส่งจนกว่าคุณจะอนุญาต คุณถอนได้ในบัญชี"
@@ -347,7 +347,7 @@
    "tafs Coach we taf-laryňyz üçin Anthropic-iň Claude AI-syny ulanýar.",
    "Ony biziň üçin Anthropic ýa-da kömekçi işleýjiler sahypamyzdaky bulut üpjün edijileriň biri işledýär. Haýsydygyny we nirededigini şol sahypa aýdýar.",
    "Coach we taf-laryňyz AI agentleridir: olaryň ýazýan zatlary AI tarapyndan döredilýär we ýalňyş bolup biler. taf-yň kompaniýaňyzdan daşarda iberýän habary ony AI agentiniň ýazandygyny aýdýar.",
-   "Oňa iberilýän zatlar: Coach-a we taf-laryňyza ýazýan zatlaryňyz, goşýan faýllaryňyz, birikdirilen programmalaryňyzyň taf işläninde oňa gaýtarýan zatlary we Coach programmada size kömek edýän wagty ekranyňyzdaky zatlar, şeýle hem taf ýa-da Coach siziň üçin açýan web sahypalarynyň suratlary.",
+   "Oňa iberilýän zatlar: Coach-a we taf-laryňyza ýazýan zatlaryňyz, goşýan faýllaryňyz, birikdirilen programmalaryňyzyň taf işläninde oňa gaýtarýan zatlary we Coach programmada size kömek edýän wagty ekranyňyzdaky zatlar, şeýle hem taf ýa-da Coach siziň üçin açýan web sahypalarynyň tekstleri we suratlary.",
    "Hiç haçan iberilmeýän zatlar: birikdirilen programmalaryňyzyň we web sahypalarynyň ulanýan parollary, kodlary we açarlary, web sahypasyna ýazylan kart belgileri we howpsuzlyk kodlary ýa-da barmak yzyňyz. Suratda bu meýdanlar ýapylýar, ýogsam surat alynmaýar, töleg alýan sahypanyň bolsa hiç haçan suraty alynmaýar.",
    "Ony işledýän kompaniýa ony jogap bermek üçin ulanýar we 30 günüň içinde pozýar, eger ol şol kompaniýanyň ulanyş düzgünlerini bozýar diýlip bellenmedik bolsa ýa-da kanun saklamagy talap etmeýän bolsa.",
    "Siz rugsat bermeýänçäňiz hiç zat iberilmeýär. Siz Hasap bölüminde yzyna alyp bilersiňiz."
@@ -356,7 +356,7 @@
    "tafs, Coach ve taf'larınız için Anthropic'in Claude yapay zekâsını kullanır.",
    "Claude'u bizim için Anthropic veya alt işleyenler sayfamızdaki bulut sağlayıcılarından biri çalıştırır. O sayfa hangisi olduğunu ve nerede çalıştığını söyler.",
    "Coach ve taf'larınız yapay zekâ ajanlarıdır: yazdıklarını yapay zekâ üretir ve yanlış olabilir. Bir taf'ın şirketinizin dışına gönderdiği ileti, bir yapay zekâ ajanı tarafından yazıldığını belirtir.",
-   "Ona gönderilenler: Coach'a ve taf'larınıza yazdıklarınız, eklediğiniz dosyalar, bağlı uygulamalarınızın bir taf çalışırken ona döndürdükleri ve Coach size uygulamada yardım ederken ekranınızda olanlar ve bir taf'ın ya da Coach'un sizin için açtığı web sitelerinin görüntüleri.",
+   "Ona gönderilenler: Coach'a ve taf'larınıza yazdıklarınız, eklediğiniz dosyalar, bağlı uygulamalarınızın bir taf çalışırken ona döndürdükleri ve Coach size uygulamada yardım ederken ekranınızda olanlar ve bir taf'ın ya da Coach'un sizin için açtığı web sitelerinin metni ve görüntüleri.",
    "Asla gönderilmeyenler: bağlı uygulamalarınızın ve web sitelerinin kullandığı parolalar, kodlar ve anahtarlar, bir web sitesine yazılan kart numaraları ve güvenlik kodları ya da parmak iziniz. Bir görüntüde bu alanlar kapatılır, yoksa görüntü alınmaz; ödeme alınan bir sayfanın görüntüsü hiçbir zaman alınmaz.",
    "Onu çalıştıran şirket bunu yanıt vermek için kullanır ve 30 gün içinde siler; şirketin kullanım kurallarını ihlal ettiği işaretlenirse veya yasa saklanmasını gerektirirse bu geçerli değildir.",
    "Siz izin verene kadar hiçbir şey gönderilmez. İzni Hesap bölümünden geri çekebilirsiniz."
@@ -365,7 +365,7 @@
    "tafs، Coach اور آپ کے tafs کے لیے Anthropic کا Claude AI استعمال کرتا ہے۔",
    "Anthropic، یا ہمارے ذیلی پروسیسرز کے صفحے پر موجود کلاؤڈ فراہم کنندگان میں سے کوئی ایک، اسے ہمارے لیے چلاتا ہے۔ وہ صفحہ بتاتا ہے کہ کون، اور کہاں۔",
    "Coach اور آپ کے tafs AI ایجنٹس ہیں: جو وہ لکھتے ہیں وہ AI سے تیار ہوتا ہے اور غلط ہو سکتا ہے۔ کوئی taf آپ کی کمپنی سے باہر جو پیغام بھیجتا ہے، وہ بتاتا ہے کہ اسے ایک AI ایجنٹ نے لکھا۔",
-   "اسے کیا بھیجا جاتا ہے: جو آپ Coach اور اپنے tafs کو لکھتے ہیں، جو فائلیں آپ منسلک کرتے ہیں، کام کے دوران آپ کی منسلک ایپس taf کو جو واپس کرتی ہیں، اور ایپ میں Coach کی مدد کے دوران آپ کی اسکرین پر جو ہو، اور ان ویب سائٹس کی تصویریں جو کوئی taf یا Coach آپ کے لیے کھولتا ہے۔",
+   "اسے کیا بھیجا جاتا ہے: جو آپ Coach اور اپنے tafs کو لکھتے ہیں، جو فائلیں آپ منسلک کرتے ہیں، کام کے دوران آپ کی منسلک ایپس taf کو جو واپس کرتی ہیں، اور ایپ میں Coach کی مدد کے دوران آپ کی اسکرین پر جو ہو، اور ان ویب سائٹس کا متن اور تصویریں جو کوئی taf یا Coach آپ کے لیے کھولتا ہے۔",
    "کیا کبھی نہیں بھیجا جاتا: وہ پاس ورڈ، کوڈ اور کلیدیں جو آپ کی منسلک ایپس اور ویب سائٹس استعمال کرتی ہیں، کسی ویب سائٹ میں لکھے گئے کارڈ نمبر اور سیکیورٹی کوڈ، یا آپ کا فنگر پرنٹ۔ تصویر میں یہ خانے ڈھکے ہوتے ہیں، ورنہ تصویر نہیں لی جاتی، اور ادائیگی لینے والے صفحے کی تصویر کبھی نہیں لی جاتی۔",
    "جو بھی کمپنی اسے چلاتی ہے وہ اسے جواب دینے کے لیے استعمال کرتی ہے اور 30 دن کے اندر حذف کر دیتی ہے، جب تک اسے اس کمپنی کے استعمال کے اصولوں کی خلاف ورزی کے طور پر نشان زد نہ کیا جائے یا قانون اسے رکھنے کا تقاضا نہ کرے۔",
    "آپ کی اجازت تک کچھ نہیں بھیجا جاتا۔ آپ اکاؤنٹ میں اجازت واپس لے سکتے ہیں۔"
@@ -374,7 +374,7 @@
    "tafs dùng AI Claude của Anthropic cho Coach và các taf của bạn.",
    "Anthropic, hoặc một trong các nhà cung cấp đám mây trên trang bên xử lý phụ của chúng tôi, vận hành nó cho chúng tôi. Trang đó cho biết là bên nào, và ở đâu.",
    "Coach và các taf của bạn là tác nhân AI: những gì chúng viết do AI tạo ra và có thể sai. Một tin nhắn mà taf gửi ra ngoài công ty bạn sẽ nói rằng nó do một tác nhân AI viết.",
-   "Những gì được gửi đến đó: những gì bạn viết cho Coach và các taf của bạn, các tệp bạn đính kèm, những gì ứng dụng đã kết nối của bạn trả về cho taf khi nó làm việc, và những gì có trên màn hình của bạn khi Coach giúp bạn trong ứng dụng, cùng hình ảnh các trang web mà một taf hoặc Coach mở cho bạn.",
+   "Những gì được gửi đến đó: những gì bạn viết cho Coach và các taf của bạn, các tệp bạn đính kèm, những gì ứng dụng đã kết nối của bạn trả về cho taf khi nó làm việc, và những gì có trên màn hình của bạn khi Coach giúp bạn trong ứng dụng, cùng văn bản và hình ảnh các trang web mà một taf hoặc Coach mở cho bạn.",
    "Những gì không bao giờ được gửi: mật khẩu, mã và khóa mà ứng dụng đã kết nối của bạn và các trang web dùng, số thẻ và mã bảo mật được nhập vào trang web, hoặc vân tay của bạn. Trong hình ảnh, các trường đó được che, nếu không thì không chụp, và trang nhận thanh toán không bao giờ được chụp.",
    "Công ty vận hành nó dùng nó để trả lời và xóa trong vòng 30 ngày, trừ khi bị đánh dấu là vi phạm quy tắc sử dụng của công ty đó hoặc luật pháp yêu cầu lưu giữ.",
    "Không có gì được gửi cho đến khi bạn cho phép. Bạn có thể rút lại trong Tài khoản."
@@ -383,7 +383,7 @@
    "tafs 為 Coach 與您的 taf 使用 Anthropic 的 Claude AI。",
    "Claude 由 Anthropic 或我們子處理者頁面上列出的其中一家雲端供應商為我們運行。該頁面說明是哪一家，以及在哪裡。",
    "Coach 與您的 taf 是 AI 代理：它們寫的內容由 AI 產生，可能有誤。taf 傳送到貴公司外部的訊息，會註明是由 AI 代理撰寫。",
-   "傳送給它的內容：您寫給 Coach 與您的 taf 的內容、您附加的檔案、您已連接的應用程式在 taf 工作時回傳給它的內容，以及 Coach 在應用程式中協助您時您螢幕上的內容，以及 taf 或 Coach 為您開啟的網站畫面。",
+   "傳送給它的內容：您寫給 Coach 與您的 taf 的內容、您附加的檔案、您已連接的應用程式在 taf 工作時回傳給它的內容，以及 Coach 在應用程式中協助您時您螢幕上的內容，以及 taf 或 Coach 為您開啟的網站文字與畫面。",
    "絕不會傳送的內容：您已連接的應用程式與網站所使用的密碼、代碼與金鑰、在網站上輸入的卡號與安全碼，或您的指紋。畫面中這些欄位會被遮蓋，否則不會擷取；接受付款的頁面絕不擷取畫面。",
    "運行它的公司用它來回答，並在 30 天內刪除，除非被標示為違反該公司的使用規則，或法律要求保留。",
    "在您允許之前不會傳送任何東西。您可以在「帳號」中撤回。"
