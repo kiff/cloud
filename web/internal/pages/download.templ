@@ -195,11 +195,12 @@ func beta(a DesktopApp) bool { return a.OS == "windows" && !WindowsSigned }
 // version, size or digest to show.
 func (a DesktopApp) store() bool { return a.URL == AppStoreURL }
 
-// released are the computers' apps whose file is out, in the page's order.
+// released are the computers' apps whose file is out, in the page's order:
+// the App Store listing is no file and has no release notes.
 func (v DownloadView) released() []DesktopApp {
 	var out []DesktopApp
 	for _, a := range v.desktopFirst() {
-		if a.URL != "" {
+		if a.URL != "" && !a.store() {
 			out = append(out, a)
 		}
 	}
@@ -468,7 +469,8 @@ templ downloadVersions(v DownloadView) {
 // downloadVersion is one computer's file: its name and requirement, and once
 // it's out, its version, size and SHA-256, how to check it, its note (the
 // Windows one is in the footer) and, for Linux, the signed SHA256SUMS. The
-// macOS 12 app, which has no card, has its download here.
+// macOS 12 app, which has no card, has its download here, and the macOS 13
+// app sold through the App Store its listing.
 templ downloadVersion(v DownloadView, a DesktopApp) {
 	<h3 class="dl-ver-name">{ a.Name }</h3>
 	<p class="k-small dl-ver-needs">{ v.words().needs(a.OS, a.Needs) }</p>
@@ -491,6 +493,8 @@ templ downloadVersion(v DownloadView, a DesktopApp) {
 		}
 		if a.OS == "macos" {
 			<a href={ templ.SafeURL(a.URL) } class="dl-get">{ v.words().downloadFor(a.Name) }</a>
+		} else if a.store() {
+			<a href={ templ.SafeURL(a.URL) } class="dl-get dl-get-store" rel="noopener">{ v.words().macAppStore() }</a>
 		}
 	} else if a.State == desktop.StateNotAvailable && a.OS == "macos" {
 		<p class="dl-soon">{ v.words().notAvailable() }</p>

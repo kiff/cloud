@@ -74,6 +74,14 @@ func TestMac13RowIsTheAppStoreWhileItIsLive(t *testing.T) {
 			t.Errorf("store on: missing %q", want)
 		}
 	}
+	// The card and All versions both link the listing; release notes don't
+	// name it, as the listing is no release.
+	if n := strings.Count(html, `href="`+AppStoreURL+`" class="dl-get dl-get-store`); n != 2 {
+		t.Errorf("store on: %d store buttons, want the card's and All versions'", n)
+	}
+	if strings.Contains(html, `id="release-notes"`) {
+		t.Error("store on: release notes for the listing, the only computer out")
+	}
 	for _, not := range []string{macDMG, "mac-v1.0", releaseSHA} {
 		if strings.Contains(html, not) {
 			t.Errorf("store on: the dmg's %q is still on the page", not)
