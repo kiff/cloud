@@ -32,14 +32,18 @@ var safeKeys = map[string]bool{"tab": true, "shift+tab": true, "arrowup": true, 
 // which submits anything. It fails closed: false unless every step is read
 // and none submits. Submitting is any of:
 //   - a step other than scroll without an explicit submits false, or with
-//     submits true: a click, a fill or select whose page sends on change, a
-//     check, a press acting on whatever has focus, and a back that may land
-//     on a page that re-sends a form (the drivers say false only for one
-//     read as a GET);
+//     submits true: a click, a select whose page sends on change, a check,
+//     a press acting on whatever has focus, and a back that may land on a
+//     page that re-sends a form (a back has no ref, so no driver checks its
+//     submits against the page: KIFF takes only an explicit false);
 //   - a press of any key but moving focus or the view (safeKeys), whatever
 //     submits says;
-//   - a key-by-key fill whose value holds a line break (typed as Enter);
-//   - a sealed fill (a sign-in the owner's phone releases).
+//   - any fill, for now. Where a typed value came from (the person's own
+//     records, or the job's words) is the agents runtime's mark, not the
+//     step's, and it isn't built yet: a value from the person's mail typed
+//     into a page is data leaving, and unknown is the careful case. A fill
+//     becomes a write only once KIFF reads that mark from the runtime's side
+//     of the call.
 //
 // An empty list, a step that isn't an object, a key KIFF doesn't know, or
 // a step without exactly one kind is never read as submitting nothing.
@@ -76,7 +80,7 @@ func stepSubmitsNothing(st map[string]any) bool {
 		return false
 	}
 	switch kind {
-	case "":
+	case "", "fill":
 		return false
 	case "scroll":
 		_, ok := st["scroll"].(string)
@@ -97,10 +101,6 @@ func stepSubmitsNothing(st map[string]any) bool {
 	case "press":
 		key, _ := st["key"].(string)
 		if !safeKeys[strings.ToLower(strings.TrimSpace(key))] {
-			return false
-		}
-	case "fill":
-		if v, isText := st["value"].(string); isText && st["keys"] == true && strings.ContainsAny(v, "\r\n") {
 			return false
 		}
 	}

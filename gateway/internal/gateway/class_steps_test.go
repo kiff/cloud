@@ -14,14 +14,13 @@ func steps(st ...map[string]any) map[string]any {
 	return map[string]any{"steps": list}
 }
 
-// Invariant: a browser act is a write only when every step is read and none submits; anything KIFF can't read, any submit, Enter or Space, a line break typed key by key, a sign-in, or a step without an explicit submits false is irreversible
+// Invariant: a browser act is a write only when every step is read and none submits or fills; anything KIFF can't read, any submit, Enter or Space, any fill (where a typed value came from isn't marked yet), a sign-in, or a step without an explicit submits false is irreversible
 // Category: authority
-// Attack: a taf leaves submits out, presses Space on a focused send button, or adds a key KIFF doesn't know, to send a form without the owner's yes
+// Attack: a taf leaves submits out, presses Space on a focused send button, adds a key KIFF doesn't know, or types the person's data into a plain field a page script reads, to send it without the owner's yes
 // Refused: each of those is irreversible, so the Card asks
 func TestABrowserActIsAWriteOnlyWhenNoStepSubmits(t *testing.T) {
 	no := false
 	write := map[string]map[string]any{
-		"search box fill":  steps(map[string]any{"fill": "f1", "value": "usb-c cable", "label": "Search", "submits": no}),
 		"link on the site": steps(map[string]any{"click": "l3", "label": "Cables", "to": "shop.example", "submits": no}),
 		"next page":        steps(map[string]any{"click": "c9", "label": "Next", "submits": no}),
 		"filter":           steps(map[string]any{"check": "f4", "label": "Under 15 €", "submits": no}),
@@ -49,6 +48,11 @@ func TestABrowserActIsAWriteOnlyWhenNoStepSubmits(t *testing.T) {
 		"space by name":      steps(map[string]any{"press": "c2", "key": "Space", "submits": no}),
 		"no key":             steps(map[string]any{"press": "c2", "submits": no}),
 		"keyed line break":   steps(map[string]any{"fill": "f1", "value": "cable\n", "keys": true, "submits": no}),
+		"plain fill":         steps(map[string]any{"fill": "f1", "value": "usb-c cable", "label": "Search", "submits": no}),
+		"keyed fill":         steps(map[string]any{"fill": "f1", "value": "usb-c cable", "keys": true, "submits": no}),
+		"fill after a click": steps(map[string]any{"click": "c9", "submits": no}, map[string]any{"fill": "f1", "value": "cable", "submits": no}),
+		"scroll submits":     steps(map[string]any{"scroll": "down", "submits": true}),
+		"scroll not text":    steps(map[string]any{"scroll": true}),
 		"sealed":             steps(map[string]any{"fill": "f5", "sealed": "sg_1", "submits": no}),
 		"unknown key":        steps(map[string]any{"click": "c9", "submits": no, "then": "send"}),
 		"two kinds":          steps(map[string]any{"click": "c9", "fill": "f1", "submits": no}),
@@ -67,7 +71,10 @@ func TestABrowserActIsAWriteOnlyWhenNoStepSubmits(t *testing.T) {
 // Only a browser connection's own tool is classed by the browser table:
 // another app's browse_act, or one with no app, keeps the universal class.
 func TestTheBrowserTableIsTheBrowserAppsAlone(t *testing.T) {
-	args := steps(map[string]any{"fill": "f1", "value": "cable", "submits": false})
+	args := steps(map[string]any{"click": "l3", "label": "Cables", "submits": false})
+	if c, _ := browserAct().CallClass(args); c != ClassWrite {
+		t.Errorf("the browser app's own act: %s, want write", c)
+	}
 	for _, app := range []string{"", "shop", "browser-tools"} {
 		tool := browserAct()
 		tool.App = app
