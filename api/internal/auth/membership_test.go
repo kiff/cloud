@@ -235,6 +235,9 @@ func TestRoutePolicy(t *testing.T) {
 		{membership.RoleEditor, "POST", "/v1/me/billing-portal", 403},
 		{membership.RoleEditor, "POST", "/v1/tenant/invites", 403},
 		{membership.RoleEditor, "GET", "/v1/me/export", 403},
+		// A person's own part of Download my data: every role, their own only.
+		{membership.RoleViewer, "GET", "/v1/me/export/mine", 204},
+		{membership.RoleViewer, "GET", "/v1/me/export", 403},
 		{membership.RoleEditor, "GET", "/v1/tenant/audit", 403},
 		{membership.RoleAdmin, "POST", "/v1/keys", 204},
 		{membership.RoleAdmin, "PUT", "/v1/tenant/governance", 204},
@@ -261,6 +264,18 @@ func TestRoutePolicy(t *testing.T) {
 	}
 	if got := run("", true, "POST", "/v1/proposals/decide"); got != 204 {
 		t.Errorf("runtime key on POST /v1/proposals/decide: %d, want 204", got)
+	}
+	// A person's own part of Download my data is a person's: a read-only
+	// account key, which may read the account, is refused it by the policy
+	// itself, whatever the handler does after.
+	reader := Identity{Subject: "k", Tenant: "t", Method: MethodAPIKey, APIKey: true, Roles: []string{RoleAccountReader}}
+	for path, want := range map[string]int{"/v1/me/export/mine": http.StatusForbidden, "/v1/me/mandates": 204} {
+		rec := httptest.NewRecorder()
+		req := httptest.NewRequest("GET", path, nil)
+		p.Wrap(ok).ServeHTTP(rec, req.WithContext(WithIdentity(req.Context(), reader)))
+		if rec.Code != want {
+			t.Errorf("read-only account key on GET %s: %d, want %d", path, rec.Code, want)
+		}
 	}
 }
 

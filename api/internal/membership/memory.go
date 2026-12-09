@@ -201,6 +201,24 @@ func (s *MemoryStore) HoldAnswers(_ context.Context, tenantID string, holdIDs []
 	return out, nil
 }
 
+// HoldAnswersBy returns the holds one person answered on an account, newest
+// first, at most limit: their own answers, for their export.
+func (s *MemoryStore) HoldAnswersBy(_ context.Context, tenantID, answerer string, limit int) ([]HoldAnswer, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	out := []HoldAnswer{}
+	for _, a := range s.answers {
+		if a.TenantID == tenantID && a.Answerer == answerer {
+			out = append(out, a)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].At.After(out[j].At) })
+	if limit > 0 && len(out) > limit {
+		out = out[:limit]
+	}
+	return out, nil
+}
+
 func (s *MemoryStore) RecordHoldAnswer(_ context.Context, a HoldAnswer) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()

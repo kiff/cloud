@@ -135,6 +135,19 @@ func TestPostgresServiceFlow(t *testing.T) {
 	if got, _ := st.HoldAnswers(ctx, "pg-flow", []string{"h2"}); got["h2"].Device == nil || got["h2"].Device.Name != proof.Name || got["h2"].Device.KeyID != proof.KeyID || (got["h2"].Device.Message != proof.Message || string(got["h2"].Device.PublicKey) != string(proof.PublicKey) || got["h2"].Device.Signature != proof.Signature) {
 		t.Fatalf("device proof = %+v", got["h2"].Device)
 	}
+	// A person's own answers, newest first: bob's two, never alice's.
+	if err := st.RecordHoldAnswer(ctx, membership.HoldAnswer{TenantID: "pg-flow", HoldID: "h3", Answer: "reject", Answerer: "pg-alice"}); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := st.HoldAnswersBy(ctx, "pg-flow", "pg-bob", 10); err != nil || len(got) != 2 || got[0].HoldID != "h2" || got[1].HoldID != "h1" || got[0].Device == nil || got[0].Device.KeyID != proof.KeyID {
+		t.Fatalf("bob's answers = %+v %v", got, err)
+	}
+	if got, _ := st.HoldAnswersBy(ctx, "pg-flow", "pg-bob", 1); len(got) != 1 || got[0].HoldID != "h2" {
+		t.Fatalf("bob's newest answer = %+v", got)
+	}
+	if got, _ := st.HoldAnswersBy(ctx, "pg-other", "pg-bob", 10); len(got) != 0 {
+		t.Fatalf("another account's = %+v", got)
+	}
 }
 
 // Two admins demoting each other at once must not leave zero admins:

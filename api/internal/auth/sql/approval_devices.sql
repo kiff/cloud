@@ -92,3 +92,9 @@ FROM ranked r WHERE d.id = r.id AND r.id <> r.keep;
 
 CREATE UNIQUE INDEX IF NOT EXISTS approval_devices_one_per_key
     ON cloud_meta.approval_devices (tenant_id, subject, public_key) WHERE revoked_at IS NULL;
+
+-- A person's devices on an account, removed ones too, newest first
+-- (Download my data, GET /v1/me/export/mine). The person index above
+-- holds active devices only, so it can't serve this read.
+CREATE INDEX IF NOT EXISTS approval_devices_subject_all_idx
+    ON cloud_meta.approval_devices (tenant_id, subject, created_at DESC);

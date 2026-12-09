@@ -269,6 +269,36 @@ SELECT tenant_id, hold_id, answer, answerer, COALESCE(role, ''), separation_of_d
 	return out, rows.Err()
 }
 
+// HoldAnswersBy returns the holds one person answered on an account, newest
+// first, at most limit: their own answers, for their export.
+func (s *PostgresStore) HoldAnswersBy(ctx context.Context, tenantID, answerer string, limit int) ([]HoldAnswer, error) {
+	rows, err := s.pool.Query(ctx, `
+SELECT tenant_id, hold_id, answer, answerer, COALESCE(role, ''), separation_of_duties, at, device_proof
+  FROM cloud_meta.hold_answers WHERE tenant_id = $1 AND answerer = $2 ORDER BY at DESC LIMIT $3`, tenantID, answerer, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []HoldAnswer{}
+	for rows.Next() {
+		var a HoldAnswer
+		var role string
+		var device []byte
+		if err := rows.Scan(&a.TenantID, &a.HoldID, &a.Answer, &a.Answerer, &role, &a.SeparationOfDuties, &a.At, &device); err != nil {
+			return nil, err
+		}
+		if len(device) > 0 {
+			a.Device = &DeviceProof{}
+			if err := json.Unmarshal(device, a.Device); err != nil {
+				return nil, fmt.Errorf("hold answer device proof: %w", err)
+			}
+		}
+		a.Role = Role(role)
+		out = append(out, a)
+	}
+	return out, rows.Err()
+}
+
 func (s *PostgresStore) RecordHoldAnswer(ctx context.Context, a HoldAnswer) error {
 	if a.At.IsZero() {
 		a.At = time.Now().UTC()
