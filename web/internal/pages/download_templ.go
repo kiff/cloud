@@ -937,7 +937,7 @@ func computerIcon(os string) templ.Component {
 }
 
 // ChromeWebStoreURL is tafs's listing on the Chrome Web Store.
-const ChromeWebStoreURL = "https://chromewebstore.google.com/detail/tafs/lgdfeikagklmfjobgednngcjjhgknfdl"
+const ChromeWebStoreURL = "https://chromewebstore.google.com/detail/tafs/jmeonenaillloipoidggfhggahnlkajo"
 
 // downloadBrowser is the Chrome extension: the listing's own short
 // description, and Google's "Available in the Chrome Web Store" badge as
