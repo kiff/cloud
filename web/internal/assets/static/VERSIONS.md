@@ -85,3 +85,4 @@ recolored, reshaped or retexted, and is drawn smaller than the kiff mark.
 | File | Source | SHA-256 |
 |------|--------|---------|
 | `nvidia-inception.svg` | NVIDIA Inception member badge, full colour for light backgrounds, "Inception Badges 8/8/2023" (`for-screen/nvidia-inception-program-badge-rgb-for-screen.svg`), from https://design.nvidia.com/partners/inception/nvidia-inception-program/member-badge | `d2f1fc25616ba02933506b21fa668289169e58ac4c76b5f7f209f2632f289f2e` |
+| `elevenlabs-grants.webp` | ElevenLabs Grants badge for light backgrounds (black wordmark, 1496×132), the file in ElevenLabs' grantee badge snippet, `https://eleven-public-cdn.elevenlabs.io/payloadcms/pwsc4vchsqt-ElevenLabsGrants.webp`, served from here so no visitor's request goes to ElevenLabs | `38eb37c59de87c36610975fd5f22d3d4068cda471023a5deb9e7a752bde501da` |
