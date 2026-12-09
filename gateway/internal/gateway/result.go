@@ -284,6 +284,7 @@ var nextSteps = map[string]struct {
 }{
 	ReasonClassUnknown:    {"Raising or widening the Card won't help: KIFF can't tell yet what this tool does, so it treats it as one that can't be undone, each call needs the owner's approval, and this Card refuses instead of asking. Don't retry, and don't ask the owner to raise or widen the Card: tell them KIFF doesn't know this tool yet.", "none"},
 	ReasonClassAsksOwner:  {"Raising or widening the Card won't help: KIFF treats this tool as one that can't be undone, so each call needs the owner's approval, and this Card refuses instead of asking. Don't retry, and don't ask the owner to raise or widen the Card: tell them each call of this tool needs their approval, and their Card refuses rather than asks them.", "none"},
+	"trial_would_ask":     {"This is a trial: outside it, this call would ask the owner first, and a trial doesn't wait for anyone. Don't retry: go on as if the owner hadn't said yes, and say in your answer that this step would ask them.", "none"},
 	"no_mandate_issued":   {"No Card covers this tool for this agent. Ask the account owner to issue one, then call again with a new " + OperationArg + ".", "new_call"},
 	"mandate_not_covered": {"The agent's Card does not cover this call. Ask the account owner to change the Card, then call again with a new " + OperationArg + ".", "new_call"},
 	// K4: the Card covers the tool, but this kind of call (irreversible, money or delete) starts closed until the

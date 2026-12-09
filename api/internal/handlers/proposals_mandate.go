@@ -164,6 +164,9 @@ func (h *ProposalsHandler) mandateRefusal(
 	// Outside a Card set to come home: held for its owner (the mandates design
 	// amendment). Nothing is authorized; the caller re-decides the same
 	// proposal id, and sees the owner's answer then.
+	if d.Outcome == mandate.OutcomeOwnerRequired && trialDraftFrom(ctx) != "" {
+		return h.trialWouldAsk(ctx, id, prop, d.Reason), true
+	}
 	if d.Outcome == mandate.OutcomeOwnerRequired {
 		reasons := []string{"mandate_owner_required"}
 		h.recordOutcome(ctx, id, prop, outcomeOwnerRequired, reasons)

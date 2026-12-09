@@ -470,7 +470,9 @@ func (a *Authorizer) decide(ctx context.Context, tx CardTx, ms []Mandate, tenant
 		Request: req, Breaches: breaches, Status: ExceptionHeld, CreatedAt: now, ExpiresAt: &expires,
 		AccountingVersion: CumulativeAccountingVersion,
 	}
-	if req.Observe {
+	if req.Observe || req.TrialDraft != "" {
+		// A trial's call never waits for its owner (the owner's (A)): the
+		// trial is told it would be asked, and nothing is held.
 		return ownerRequired(e), nil
 	}
 	if found && (ex.Status == ExceptionHeld || ex.Status == ExceptionApproved) {
