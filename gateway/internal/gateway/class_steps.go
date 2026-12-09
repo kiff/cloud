@@ -10,6 +10,9 @@ import "strings"
 // page's (label_mismatch), and both mark as submitting a control whose name
 // is a refused word and a fill into a personal field. So the call's own
 // steps say whether it submits anything, and KIFF reads only those.
+// A step's label is never read here: no word, in any language, decides a
+// class. The drivers' refused-word mark can only add a submit, a backstop
+// over the page's own structure, never take one away.
 
 // stepKinds are a step's kinds: exactly one is set.
 var stepKinds = []string{"fill", "select", "click", "check", "press", "scroll", "back"}

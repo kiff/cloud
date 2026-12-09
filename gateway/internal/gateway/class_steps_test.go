@@ -79,3 +79,25 @@ func TestTheBrowserTableIsTheBrowserAppsAlone(t *testing.T) {
 		t.Error("browse_act isn't conditioned in the browser table")
 	}
 }
+
+// Invariant: a step's label never decides its class: only its kind and the driver's submits mark do, so no word, in any language, opens or closes an act
+// Category: authority
+// Attack: a page names its send button "Search" or "Suchen", or a taf labels a submitting click with a harmless word, so the act reads as a search
+// Refused: submits true is irreversible whatever the label says, and a label of any word changes nothing when submits is false
+func TestALabelNeverDecidesABrowserActsClass(t *testing.T) {
+	labels := []string{"", "Search", "Suchen", "Rechercher", "検索", "Send", "Senden", "Buy now", "Delete", "Sign in"}
+	for _, label := range labels {
+		submitting := steps(map[string]any{"click": "c2", "label": label, "submits": true})
+		if c, _ := browserAct().CallClass(submitting); c != ClassIrreversible {
+			t.Errorf("label %q, submits true: %s, want irreversible", label, c)
+		}
+		quiet := steps(map[string]any{"click": "c2", "label": label, "submits": false})
+		if c, _ := browserAct().CallClass(quiet); c != ClassWrite {
+			t.Errorf("label %q, submits false: %s, want write (the drivers mark a refused word as submitting; KIFF reads only the mark)", label, c)
+		}
+		unmarked := steps(map[string]any{"click": "c2", "label": label})
+		if c, _ := browserAct().CallClass(unmarked); c != ClassIrreversible {
+			t.Errorf("label %q, no submits: %s, want irreversible", label, c)
+		}
+	}
+}
