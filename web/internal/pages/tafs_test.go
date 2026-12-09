@@ -198,16 +198,32 @@ func TestTafsEnglishAsDesigned(t *testing.T) {
 		"© ", " KIFF · <span lang=\"en\">Part of Claude for Startups.</span> KIFF is not affiliated with or endorsed by Anthropic.",
 		// NVIDIA's member badge, full colour, under the tagline.
 		`/static/img/partners/nvidia-inception.svg?v=`, `alt="NVIDIA Inception Program member"`,
+		// ElevenLabs' grantee badge beside it, linking to their grants page.
+		`<a class="partner-link" href="https://elevenlabs.io/startup-grants" rel="noopener">`,
+		`/static/img/partners/elevenlabs-grants.webp?v=`, `alt="ElevenLabs Grants"`,
 	} {
 		if !strings.Contains(body, s) {
 			t.Errorf("missing %q", s)
 		}
+	}
+	// The badge is our own file: nothing on the page loads from ElevenLabs, so
+	// no visitor's request reaches them. Only the badge's link points there.
+	if m := elevenLabsLoad.FindString(body); m != "" {
+		t.Errorf("the page loads from ElevenLabs: %s", m)
+	}
+	// Talk's voice is Azure's, so the page never says ElevenLabs powers it.
+	if strings.Contains(strings.ToLower(body), "powered by") {
+		t.Errorf("the page says powered by")
 	}
 	// A taf sends within its Card, so the page never says nothing is sent without you.
 	if strings.Contains(strings.ToLower(body), "nothing is sent without") {
 		t.Errorf("the page says nothing is sent without your yes")
 	}
 }
+
+// What would make a visitor's browser fetch from an ElevenLabs host: a src,
+// srcset, poster or object data, a <link>, a CSS url() or a script.
+var elevenLabsLoad = regexp.MustCompile(`(?i)(?:\b(?:src|srcset|poster|data)\s*=\s*"[^"]*|<link\b[^>]*|url\(\s*['"]?[^)]*|<script\b[^>]*)elevenlabs\.io`)
 
 // A giant word is sized by its width, so a long word in any language fits.
 func TestTafsFit(t *testing.T) {
