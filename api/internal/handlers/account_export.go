@@ -41,6 +41,10 @@ type AccountHandler struct {
 	// Act's exportable data: the customer's own input and what came of it).
 	cards ExportCards
 	calls proposals.CallsReader
+	// mineAnswers and mineDevices serve a person's own part
+	// (GET /v1/me/export/mine); nil: that list is empty.
+	mineAnswers MineAnswers
+	mineDevices MineDevices
 	// deletionKick sends a dashboard deletion's halts to tafs cloud and
 	// planque at once, not at the next reconcile; nil: the reconcile alone.
 	deletionKick func(tenantID string)
@@ -108,6 +112,7 @@ func NewAccountHandler(tenants tenant.Store, keys auth.APIKeyStore, receipts rec
 // Register attaches the account routes to mux.
 func (h *AccountHandler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET /v1/me/export", h.export)
+	mux.HandleFunc("GET /v1/me/export/mine", h.exportMineHandler)
 	mux.HandleFunc("POST /v1/me/delete", h.delete)
 	mux.HandleFunc("POST /v1/account-deletions", h.acceptDeletion)
 }

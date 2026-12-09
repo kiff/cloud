@@ -95,6 +95,9 @@ type DeviceStore interface {
 	// ListActive returns a person's devices on an account that aren't
 	// revoked, newest first.
 	ListActive(ctx context.Context, tenant, subject string) ([]ApprovalDevice, error)
+	// ListBySubject returns a person's devices on an account, removed ones
+	// too, newest first: what their own export lists.
+	ListBySubject(ctx context.Context, tenant, subject string) ([]ApprovalDevice, error)
 	// ListActiveInTenant returns every person's devices on an account that
 	// aren't revoked: what the proofs' boot check reads (a test tenant may
 	// hold only proof test keys).
@@ -176,6 +179,19 @@ func (s *MemoryDeviceStore) ListActive(_ context.Context, tenant, subject string
 	out := []ApprovalDevice{}
 	for _, d := range s.byID {
 		if d.Tenant == tenant && d.Subject == subject && !d.IsRevoked() {
+			out = append(out, d)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].CreatedAt.After(out[j].CreatedAt) })
+	return out, nil
+}
+
+func (s *MemoryDeviceStore) ListBySubject(_ context.Context, tenant, subject string) ([]ApprovalDevice, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	out := []ApprovalDevice{}
+	for _, d := range s.byID {
+		if d.Tenant == tenant && d.Subject == subject {
 			out = append(out, d)
 		}
 	}

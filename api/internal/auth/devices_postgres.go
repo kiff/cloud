@@ -82,6 +82,24 @@ WHERE tenant_id = $1 AND subject = $2 AND revoked_at IS NULL ORDER BY created_at
 	return out, rows.Err()
 }
 
+func (s *PostgresDeviceStore) ListBySubject(ctx context.Context, tenant, subject string) ([]ApprovalDevice, error) {
+	rows, err := s.pool.Query(ctx, `SELECT `+sqlDeviceColumns+` FROM cloud_meta.approval_devices
+WHERE tenant_id = $1 AND subject = $2 ORDER BY created_at DESC`, tenant, subject)
+	if err != nil {
+		return nil, fmt.Errorf("list devices: %w", err)
+	}
+	defer rows.Close()
+	out := []ApprovalDevice{}
+	for rows.Next() {
+		d, err := scanDevice(rows)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, d)
+	}
+	return out, rows.Err()
+}
+
 func (s *PostgresDeviceStore) ListActiveInTenant(ctx context.Context, tenant string) ([]ApprovalDevice, error) {
 	rows, err := s.pool.Query(ctx, `SELECT `+sqlDeviceColumns+` FROM cloud_meta.approval_devices
 WHERE tenant_id = $1 AND revoked_at IS NULL ORDER BY created_at DESC`, tenant)

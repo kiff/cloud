@@ -267,6 +267,10 @@ const maxSignedBody = 1 << 20
 var PhoneSessionRules = []string{
 	// The money calls KIFF can't prove, for "Did this happen?".
 	"GET /v1/me/did-this-happen",
+	// The person's own part of Download my data (the holds they answered,
+	// their devices): tafs cloud reads it with the phone's session when they
+	// tap, as it reads the calls above.
+	"GET /v1/me/export/mine",
 	// KIFF's words for a connection's profile, which the phone renders and
 	// checks before the owner signs the approval (connection profiles: the owner's approval). It reads
 	// nothing of the account and changes nothing.
@@ -970,7 +974,9 @@ var DefaultRules = map[string]membership.Capability{
 	"POST /v1/me/billing-portal":       membership.CapBilling,
 	"PUT /v1/me/billing-budget":        membership.CapBilling,
 	"GET /v1/me/export":                membership.CapExport,
-	"POST /v1/me/delete":               membership.CapDelete,
+	// A person's own part of Download my data: only what's theirs.
+	"GET /v1/me/export/mine": membership.CapPersonal,
+	"POST /v1/me/delete":     membership.CapDelete,
 	// Erasing the taf's words about one call (what a customer may have
 	// written): the account's admins, as for deleting the account.
 	"DELETE /v1/me/calls/{proposal_id}/words": membership.CapDelete,

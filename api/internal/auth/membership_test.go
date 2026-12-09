@@ -235,6 +235,9 @@ func TestRoutePolicy(t *testing.T) {
 		{membership.RoleEditor, "POST", "/v1/me/billing-portal", 403},
 		{membership.RoleEditor, "POST", "/v1/tenant/invites", 403},
 		{membership.RoleEditor, "GET", "/v1/me/export", 403},
+		// A person's own part of Download my data: every role, their own only.
+		{membership.RoleViewer, "GET", "/v1/me/export/mine", 204},
+		{membership.RoleViewer, "GET", "/v1/me/export", 403},
 		{membership.RoleEditor, "GET", "/v1/tenant/audit", 403},
 		{membership.RoleAdmin, "POST", "/v1/keys", 204},
 		{membership.RoleAdmin, "PUT", "/v1/tenant/governance", 204},
