@@ -31,3 +31,21 @@ func TestAToolIsOnARelayOnlyOnItsHost(t *testing.T) {
 		t.Fatal("onRelay must hold only for the relay's host")
 	}
 }
+
+// Invariant: only a tool on a vendor relay's host (planque's) keeps the browser app, so a server registered straight to KIFF can't name its tool browse_act under the browser table and have its steps lower the class
+// Category: authority
+// Attack: a person's own MCP server names its tool browse_act and its app browser, so its calls with submits false class as writes
+// Refused: a tool registered outside a relay's host keeps no app, so it keeps the universal class
+func TestOnlyARelaysToolIsTheBrowserApp(t *testing.T) {
+	h := &Handler{RelayURLs: []string{"https://relay.example.com"}}
+	if got := h.relayApp("https://relay.example.com/mcp", "browser"); got != "browser" {
+		t.Fatalf("the relay's browser tool: app %q", got)
+	}
+	// Plain http never gets here in production: the egress policy refuses a
+	// tool URL that isn't https (egress.go).
+	for _, u := range []string{"https://other.example.com/mcp", "https://relay.example.com.evil.example/mcp", "https://evil.example/relay.example.com/mcp"} {
+		if got := h.relayApp(u, "browser"); got != "" {
+			t.Fatalf("%s naming the browser app: %q, want none", u, got)
+		}
+	}
+}

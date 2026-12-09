@@ -1,0 +1,17 @@
+{
+ "app": "browser",
+ "what": "planque's browser (browser@1): the owner's Chrome or the hosted browser, on the sites the owner's connection names. Only planque registers this app, for a browser grant, and the gateway keeps an app only for a tool on a relay's host.",
+ "rule": [
+  "browse_act is irreversible unless every step it sends is read and none submits: then it's a write, counted on the Card and never asked.",
+  "Submitting is decided by the page, as the driver read it, and stated in each step: a step other than scroll needs an explicit submits false, and a press of anything but a key that moves focus or the view, a key-by-key line break, or a sealed fill always submits.",
+  "planque and the owner's Chrome refuse a step whose submits isn't the page's, and mark as submitting a button with no type in a form, an image input, a control whose name is a refused word, and a fill into a personal field.",
+  "A step list KIFF can't read is irreversible."
+ ],
+ "tools": [
+  {
+   "name": "browse_act",
+   "class": "irreversible",
+   "condition": {"argument": "steps", "steps": true, "then": "write"}
+  }
+ ]
+}
