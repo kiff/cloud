@@ -87,3 +87,8 @@ CREATE TABLE IF NOT EXISTS cloud_meta.hold_answers (
 -- The phone's signed proof of an answer: device, key, the message
 -- KIFF verified and the signature. NULL when answered without a phone.
 ALTER TABLE cloud_meta.hold_answers ADD COLUMN IF NOT EXISTS device_proof JSONB NULL;
+
+-- A person's own answers on an account, newest first (Download my data,
+-- GET /v1/me/export/mine): one person's tap reads only their rows.
+CREATE INDEX IF NOT EXISTS hold_answers_answerer_idx
+    ON cloud_meta.hold_answers (tenant_id, answerer, at DESC);

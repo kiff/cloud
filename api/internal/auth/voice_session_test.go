@@ -116,6 +116,7 @@ func TestVoiceSessionReachesOnlyItsRoutes(t *testing.T) {
 		{"DELETE", "/v1/me/devices/dev_1", false},
 		{"POST", "/v1/me/device/approval-key", false},
 		{"GET", "/v1/me/export", false},
+		{"GET", "/v1/me/export/mine", false},
 		{"POST", "/v1/me/mandates", false},
 		{"GET", "/v1/me/agent-drafts/drf_1/trial", false},
 		{"POST", "/v1/halt", false},

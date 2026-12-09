@@ -135,6 +135,13 @@ func TestPostgresDeviceStore(t *testing.T) {
 	if list, _ := store.ListActive(ctx, tenantID, "human-1"); len(list) != 0 {
 		t.Errorf("a removed device is listed: %+v", list)
 	}
+	// The person's own export still lists it, removed and when.
+	if list, err := store.ListBySubject(ctx, tenantID, "human-1"); err != nil || len(list) != 1 || list[0].ID != ipad.ID || list[0].RevokedAt == nil {
+		t.Errorf("their own list: %+v %v", list, err)
+	}
+	if list, _ := store.ListBySubject(ctx, tenantID, "human-2"); len(list) != 0 {
+		t.Errorf("another person's list: %+v", list)
+	}
 
 	// A phone signed in before approval devices: its key on the session, no device.
 	phoneKey := p256(t)

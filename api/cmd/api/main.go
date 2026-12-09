@@ -2047,6 +2047,10 @@ func newRouter(deps routerDeps) http.Handler {
 		if calls, ok := deps.decisionsReader.(proposals.CallsReader); ok {
 			accountHandler.WithExportDecisions(calls)
 		}
+		// A person's own part of Download my data: the holds they answered and
+		// their approval devices.
+		mineAnswers, _ := deps.memberStore.(handlers.MineAnswers)
+		accountHandler.WithExportMine(mineAnswers, deps.deviceStore)
 		accountHandler.Register(authed)
 		accountHandler.RegisterPublic(mux)
 		// Private support tickets: file/list/view/reply on a
