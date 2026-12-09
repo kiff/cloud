@@ -8,10 +8,9 @@ import (
 
 // DoorCasesShown is true once tafs's doors keep cases (DOORS_KEEP_CASES):
 // /tafs/privacy then says, in the Doors item and in How long we keep it, what
-// a door's case keeps and for how long. It's page first: door_cases.json
-// turns true, and its deploy is live, before DOORS_KEEP_CASES is set, which
-// waits for the owner's signature on the doors' impact assessment. While it's
-// false, no door keeps a case, and the page reads as before.
+// a door's case keeps and for how long. tafs's doors keep cases, so it's
+// true. It goes back to false only together with DOORS_KEEP_CASES turned off:
+// a page that says less than the doors keep is the wrong way round.
 var DoorCasesShown = mustDoorCases(doorCasesJSON)
 
 //go:embed door_cases.json
