@@ -65,6 +65,7 @@ var tafsDE = tafsWords{
 	GetSoon: tafsLines{Big: "Jetzt bei Google Play.", Small: "Android: bei Google Play in 108 Ländern und Regionen. iPhone und iPad: bald im App Store."},
 
 	Tagline: "Die Regeln unter tafs. Gehostet in der EU.", Legal: "Rechtliches",
+	Marks:    "NVIDIA und NVIDIA Inception sind Marken der NVIDIA Corporation. ElevenLabs ist eine Marke von Eleven Labs Inc.",
 	OpenCode: "Offener Code", Docs: "Doku", Security: "Sicherheit", Whitepaper: "Whitepaper", Privacy: "Datenschutz", Terms: "AGB",
 	TafsPrivacy: "tafs-Datenschutz", TafsTerms: "tafs-AGB",
 	Google: tafsGoogle{Head: "Was tafs mit deinem Google-Konto macht",
