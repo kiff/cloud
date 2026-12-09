@@ -64,7 +64,9 @@ const LinuxReleaseKeyURL = "https://github.com/kiff/tafs-linux/blob/main/packagi
 // The Mac has two, since a browser can't say which macOS it runs (Safari gives
 // every Mac the same version): macOS 13 and later get the Catalyst app, and
 // macOS 12 gets tafs-macos. Each is labelled by its macOS and has its own
-// state.
+// state. While MacAppStore is on, the macOS 13 row is the App Store listing,
+// which sells the Catalyst app's current build, not a file on kiff/tafs; a
+// computer held as not available stays so.
 func DesktopApps() []DesktopApp {
 	apps := []DesktopApp{
 		{OS: "macos13", Device: "macos", Name: "macOS", Family: "macOS", Needs: "macOS 13 or later"},
@@ -76,6 +78,9 @@ func DesktopApps() []DesktopApp {
 	}
 	for i := range apps {
 		state, r := desktop.Of(apps[i].OS)
+		if apps[i].OS == "macos13" && MacAppStore && state != desktop.StateNotAvailable {
+			state, r = desktop.StateAvailable, desktop.Release{URL: AppStoreURL}
+		}
 		apps[i].State = state
 		if state == desktop.StateAvailable {
 			apps[i].URL, apps[i].Version, apps[i].Size, apps[i].SHA256 = r.URL, r.Version, r.Size, r.SHA256
@@ -184,6 +189,11 @@ func (v DownloadView) forYou() string {
 // beta says whether a's card carries the beta tag: Windows, while its
 // installer isn't signed (WindowsSigned).
 func beta(a DesktopApp) bool { return a.OS == "windows" && !WindowsSigned }
+
+// store says a row links the App Store listing rather than a file (the macOS
+// 13 row while MacAppStore is on): it names the store, and has no file's
+// version, size or digest to show.
+func (a DesktopApp) store() bool { return a.URL == AppStoreURL }
 
 // released are the computers' apps whose file is out, in the page's order.
 func (v DownloadView) released() []DesktopApp {
@@ -308,7 +318,11 @@ templ downloadCard(v DownloadView, a DesktopApp) {
 		</div>
 		<p class="dl-needs">{ v.words().needs(a.OS, a.Needs) }</p>
 		if a.URL != "" {
-			<a href={ templ.SafeURL(a.URL) } class={ "dl-get", templ.KV("dl-get-main", v.yours(a)) }>{ v.words().downloadFor(computerName(a.device())) }</a>
+			if a.store() {
+				<a href={ templ.SafeURL(a.URL) } class={ "dl-get", "dl-get-store", templ.KV("dl-get-main", v.yours(a)) } rel="noopener">{ v.words().macAppStore() }</a>
+			} else {
+				<a href={ templ.SafeURL(a.URL) } class={ "dl-get", templ.KV("dl-get-main", v.yours(a)) }>{ v.words().downloadFor(computerName(a.device())) }</a>
+			}
 			if beta(a) {
 				<p class="dl-warn">{ v.words().note("windows", "") }</p>
 			}

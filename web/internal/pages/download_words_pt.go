@@ -37,6 +37,7 @@ var downloadPT = downloadWords{
 	QRCaption:        "Está num computador? Digitalize com a câmara do telemóvel.",
 	ChromeAlt:        "Disponível na Chrome Web Store",
 	AppStoreAlt:      "Descarregar na App Store",
+	MacAppStore:      "Descarregar na Mac App Store",
 	FootVersions:     "Todas as versões, tamanhos e SHA-256",
 	FootNotes:        "Notas da versão",
 	FootCost:         "Quanto custa",

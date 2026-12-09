@@ -73,6 +73,9 @@ type downloadWords struct {
 	// Store's badges to a screen reader, in the page's language. The images
 	// are the stores' own.
 	ChromeAlt, AppStoreAlt string
+	// MacAppStore is the macOS 13 row's button while it links the App Store
+	// listing (MacAppStore): the store it opens, as Apple's own badge names it.
+	MacAppStore string
 	// FootVersions, FootNotes and FootCost are the footer's links: to each
 	// file's version, size and SHA-256 further down (FootVersions also heads
 	// them), to the release notes, and to the prices.
@@ -124,6 +127,7 @@ var downloadEN = downloadWords{
 	QRCaption:        "On a computer? Scan with your phone's camera.",
 	ChromeAlt:        "Available in the Chrome Web Store",
 	AppStoreAlt:      "Download on the App Store",
+	MacAppStore:      "Download on the Mac App Store",
 	FootVersions:     "All versions, sizes and SHA-256",
 	FootNotes:        "Release notes",
 	FootCost:         "What it costs",
@@ -168,6 +172,9 @@ func (w downloadWords) size(n int64) string {
 func (w downloadWords) chromeAlt() string { return or(w.ChromeAlt, downloadEN.ChromeAlt) }
 
 func (w downloadWords) appStoreAlt() string { return or(w.AppStoreAlt, downloadEN.AppStoreAlt) }
+
+// macAppStore is the macOS 13 row's button while it links the App Store.
+func (w downloadWords) macAppStore() string { return or(w.MacAppStore, downloadEN.MacAppStore) }
 
 // comingAppStore stands for the App Store badge until the listing is live.
 func (w downloadWords) comingAppStore() string {
