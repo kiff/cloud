@@ -91,7 +91,11 @@ type tafsWords struct {
 
 	// The footer: its line, its three column heads, and the links.
 	// TafsPrivacy and TafsTerms name tafs's own documents.
-	Tagline, Legal                                       string
+	Tagline, Legal string
+	// Marks names the partner marks the footer draws (NVIDIA Inception's and
+	// ElevenLabs Grants' badges) and their owners, under the shared Notice:
+	// /get and /download don't show them, so the shared Notice stays as it is.
+	Marks                                                string
 	OpenCode, Docs, Security, Whitepaper, Privacy, Terms string
 	TafsPrivacy, TafsTerms                               string
 	// Google is the footer's band on what tafs does with a connected Google
