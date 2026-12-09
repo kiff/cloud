@@ -37,6 +37,7 @@ var downloadDE = downloadWords{
 	QRCaption:        "Am Computer? Scanne mit der Kamera deines Handys.",
 	ChromeAlt:        "Verfügbar im Chrome Web Store",
 	AppStoreAlt:      "Laden im App Store",
+	MacAppStore:      "Laden im Mac App Store",
 	FootVersions:     "Alle Versionen, Größen und SHA-256",
 	FootNotes:        "Versionshinweise",
 	FootCost:         "Was es kostet",

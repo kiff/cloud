@@ -93,11 +93,14 @@ func TestTafsPrivacyDoorCases(t *testing.T) {
 	}
 }
 
-// No door keeps a case until DOORS_KEEP_CASES is set, after the owner signs
-// the doors' impact assessment. door_cases.json flips first, not before that.
-func TestDoorCasesIsOffAsShipped(t *testing.T) {
-	if mustDoorCases(doorCasesJSON) {
-		t.Error(`door_cases.json says shown: true; keep it false until doors keep cases`)
+// tafs's doors keep cases (DOORS_KEEP_CASES is on), so /tafs/privacy says
+// what a case keeps. door_cases.json turns false only with that switch off.
+func TestDoorCasesIsOnAsShipped(t *testing.T) {
+	if !mustDoorCases(doorCasesJSON) {
+		t.Error(`door_cases.json says shown: false while doors keep cases; the page must say what a case keeps`)
+	}
+	if !DoorCasesShown {
+		t.Error("DoorCasesShown is false as built; /tafs/privacy would say nothing of a door's case")
 	}
 }
 

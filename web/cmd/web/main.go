@@ -221,6 +221,8 @@ func run() error {
 	// Before any handler or route is built: what /tafs/watch's switch says decides its routes and links.
 	pages.HoldWatch(strings.TrimSpace(os.Getenv(envWatchLive)) == "on")
 	pages.WindowsSigned = strings.TrimSpace(os.Getenv(envWindowsSigned)) == "on"
+	// The App Store listing is one for iPhone, iPad and Mac: once it's live, the macOS 13 row links it, not the dmg.
+	pages.MacAppStore = strings.TrimSpace(os.Getenv(envAppStoreLive)) == "on"
 	// Before the docs and llms-full.txt are rendered: the first read of
 	// planque's proofs, if they're on, decides the apps table they start with.
 	startAppsProved(context.Background(), os.Getenv, logger)

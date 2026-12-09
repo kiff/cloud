@@ -52,6 +52,27 @@ func withTrialOf(v map[string]any, e mandate.Exception) {
 	}
 }
 
+// reasonTrialWouldAsk: a call of a tried version that, outside the trial,
+// would wait for its owner (a Card's hold or the contract's approval). The
+// owner chose (A): a trial doesn't wait for anyone, so the call is decided
+// and refused, nothing is held or sent, and the owner is asked nothing. A
+// trial that pauses for its owner and resumes on their yes is for later.
+const reasonTrialWouldAsk = "trial_would_ask"
+
+// trialWouldAsk refuses a trial's call that would ask its owner first,
+// recorded under the trial so its counts include it. why is what the ask
+// would have been about.
+func (h *ProposalsHandler) trialWouldAsk(ctx context.Context, id auth.Identity, prop kiffproposal.ActionProposal, why string) proposalResponse {
+	reasons := []string{reasonTrialWouldAsk}
+	h.recordOutcome(ctx, id, prop, outcomeBlocked, reasons)
+	msg := "this is a trial, and a trial doesn't wait for its owner: outside it, this call would ask them first"
+	if why = strings.TrimSpace(why); why != "" {
+		msg += " (" + strings.TrimSuffix(why, ".") + ")"
+	}
+	return proposalResponse{ProposalID: prop.ID, Outcome: string(outcomeBlocked), Reasons: reasons,
+		Message: msg + ". Nothing was held or sent, and the owner wasn't asked"}
+}
+
 type trialDraftKey struct{}
 
 // withTrialDraft marks ctx as deciding a call of draft's trial.

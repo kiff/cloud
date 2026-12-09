@@ -656,6 +656,10 @@ type classCondition struct {
 	Argument string `json:"argument"`
 	Equals   string `json:"equals"`
 	Then     Class  `json:"then"`
+	// Steps: Argument is a list of browser steps (planque's browse_act), and
+	// the condition holds when none of them submits, read fail-closed
+	// (stepsSubmitNothing). Equals is then unused.
+	Steps bool `json:"steps,omitempty"`
 }
 
 // classOperation is a tool whose call does one of several things, each a
@@ -764,7 +768,7 @@ func loadTables() {
 				return
 			}
 			if c := tool.Condition; c != nil {
-				if _, ok := classRank[c.Then]; !ok || c.Argument == "" {
+				if _, ok := classRank[c.Then]; !ok || c.Argument == "" || c.Steps && c.Equals != "" {
 					tablesErr = fmt.Errorf("classes/%s: %s has a condition that isn't one", e.Name(), tool.Name)
 					return
 				}
@@ -870,6 +874,17 @@ func (t Tool) CallClassBy(callArgs map[string]any) (Class, map[string]string, st
 		// carry nested send, finalise or e-invoicing fields. The relay's own
 		// draft-only check refuses those, and must stay until KIFF signs the
 		// whole vendor body for pinned arguments.
+		if cond.Steps {
+			// A list the call states, never one a pin signs: the permit
+			// signs the call's own arguments, steps included.
+			if stepsSubmitNothing(callArgs[cond.Argument]) {
+				c = worse(cond.Then, minimumOf(ClassedTool{ReadOnly: t.ReadOnly, Money: t.Money}))
+			}
+			if c != ClassIrreversible {
+				by = ""
+			}
+			return c, args, by
+		}
 		v, ok := callArgs[cond.Argument].(string)
 		if tt.operation != nil && cond.Argument == tt.operation.Name {
 			v, ok = args[cond.Argument], true

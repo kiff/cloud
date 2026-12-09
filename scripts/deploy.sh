@@ -285,8 +285,8 @@ KIFF_DESKTOP_NOT_AVAILABLE="${KIFF_DESKTOP_NOT_AVAILABLE:-}"
 # Windows' published installer is signed (KIFF_WINDOWS_SIGNED=on): the download page offers it. Empty: off,
 # Windows is coming soon there whatever release is published.
 KIFF_WINDOWS_SIGNED="${KIFF_WINDOWS_SIGNED:-}"
-# The iPhone app is on the App Store (KIFF_APP_STORE_LIVE=on): the download page links its App Store badge. Empty:
-# off, the iOS side says it's coming. KIFF_OFFER_APP_URL is the offer's app link; empty keeps the built-in one.
+# The iPhone app is on the App Store (KIFF_APP_STORE_LIVE=on): the download page links its App Store badge, and its
+# macOS 13 row to the same listing. Empty: off, the iOS side says it's coming and the macOS 13 row is its release. KIFF_OFFER_APP_URL is the offer's app link; empty keeps the built-in one.
 KIFF_APP_STORE_LIVE="${KIFF_APP_STORE_LIVE:-}"
 KIFF_OFFER_APP_URL="${KIFF_OFFER_APP_URL:-}"
 # The integration proofs' runner: the OIDC claims KIFF accepts
