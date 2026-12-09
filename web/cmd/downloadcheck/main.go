@@ -3,7 +3,8 @@
 //
 // It reads the deploy's own settings from the environment, as the site does:
 // KIFF_DESKTOP_RELEASES ("on" reads the releases), KIFF_DESKTOP_NOT_AVAILABLE,
-// KIFF_WINDOWS_SIGNED (off, Windows is coming soon whatever its release) and
+// KIFF_WINDOWS_SIGNED (off, Windows is coming soon whatever its release),
+// KIFF_APP_STORE_LIVE (on, the macOS 13 row is the App Store listing) and
 // KIFF_GITHUB_API. GITHUB_TOKEN, when set, is sent to GitHub for its
 // higher rate limit only; the repositories are public.
 //
@@ -46,6 +47,8 @@ func run(args []string, getenv func(string) string, out io.Writer) int {
 	}
 	// As the site reads it: off, the page offers no Windows installer.
 	pages.WindowsSigned = strings.TrimSpace(getenv("KIFF_WINDOWS_SIGNED")) == "on"
+	// As the site reads it: on, the macOS 13 row is the App Store listing.
+	pages.MacAppStore = strings.TrimSpace(getenv("KIFF_APP_STORE_LIVE")) == "on"
 	cfg := downloadcheck.Config{
 		Site:         *site,
 		Langs:        ls,

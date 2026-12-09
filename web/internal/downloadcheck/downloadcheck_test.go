@@ -425,3 +425,26 @@ func TestBothMacDownloadsAreChecked(t *testing.T) {
 		assertFinding(t, rep, "en", "macos13 row", false)
 	})
 }
+
+// With the App Store listing live (KIFF_APP_STORE_LIVE=on), the macOS 13 row
+// is expected to be the listing, with no version, size or digest, though
+// kiff/tafs still carries the Catalyst dmg: the page offering the store
+// passes, and a page still offering the dmg is a finding on that row.
+func TestTheMacOS13RowFollowsTheAppStoreWhileItIsLive(t *testing.T) {
+	catalyst := rel{tag: "mac-v1.0", sha: shaA, size: 15_597_295, published: now.Add(-3 * time.Hour)}
+	rels := map[string]rel{"macos13": catalyst}
+	dmgPage := rendered(t, rels, "", "en", "fr")
+	pages.MacAppStore = true
+	t.Cleanup(func() { pages.MacAppStore = false })
+	storePage := rendered(t, rels, "", "en", "fr")
+	gh := fakeGitHub(t, rels, false)
+
+	if rep := check(t, fakeSite(t, storePage).URL, gh.URL, ""); rep.Mismatch() || len(rep.Findings) != 0 {
+		t.Fatalf("the page offering the store: %s", rep.Text())
+	}
+	rep := check(t, fakeSite(t, dmgPage).URL, gh.URL, "")
+	if !rep.Mismatch() {
+		t.Fatalf("the page still offering the dmg passed:\n%s", rep.Text())
+	}
+	assertFinding(t, rep, "en", "macos13 row", false)
+}

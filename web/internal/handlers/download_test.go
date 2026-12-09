@@ -52,7 +52,7 @@ func TestDownloadSaysWhatAndWhere(t *testing.T) {
 		`href="https://chromewebstore.google.com/detail/tafs/lgdfeikagklmfjobgednngcjjhgknfdl"`,
 		`alt="Available in the Chrome Web Store"`, "chrome-web-store-badge.png",
 		"Let your tafs work in your own Chrome, only on the sites you allow, with every risky step approved on your phone.",
-		"Tux by Larry Ewing, made with The GIMP.", "App Store is a service mark of Apple Inc.",
+		"Tux by Larry Ewing, made with The GIMP.", "App Store and Mac App Store are service marks of Apple Inc.",
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("missing %q", want)

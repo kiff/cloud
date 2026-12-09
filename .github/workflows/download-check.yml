@@ -46,6 +46,8 @@ jobs:
           KIFF_DESKTOP_RELEASES: ${{ vars.KIFF_DESKTOP_RELEASES }}
           KIFF_DESKTOP_NOT_AVAILABLE: ${{ vars.KIFF_DESKTOP_NOT_AVAILABLE }}
           KIFF_WINDOWS_SIGNED: ${{ vars.KIFF_WINDOWS_SIGNED }}
+          # On, the macOS 13 row is the App Store listing, as the site shows it.
+          KIFF_APP_STORE_LIVE: ${{ vars.KIFF_APP_STORE_LIVE }}
           # Only for GitHub's higher rate limit; the desktop repositories are
           # public, and the site reads them without a token.
           GITHUB_TOKEN: ${{ github.token }}
