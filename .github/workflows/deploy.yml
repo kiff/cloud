@@ -214,8 +214,8 @@ jobs:
       KIFF_DESKTOP_NOT_AVAILABLE: ${{ vars.KIFF_DESKTOP_NOT_AVAILABLE }}
       # Windows' installer is signed: KIFF_WINDOWS_SIGNED=on offers it on the download page. Off, Windows is coming soon.
       KIFF_WINDOWS_SIGNED: ${{ vars.KIFF_WINDOWS_SIGNED }}
-      # The iPhone app is on the App Store: KIFF_APP_STORE_LIVE=on links the download page's App Store badge. Off, the
-      # iOS side says it's coming. KIFF_OFFER_APP_URL is the offer's app link (TestFlight, then the App Store).
+      # The iPhone app is on the App Store: KIFF_APP_STORE_LIVE=on links the download page's App Store badge, and its
+      # macOS 13 row to the same listing (one purchase for iPhone, iPad and Mac). Off, the iOS side says it's coming. KIFF_OFFER_APP_URL is the offer's app link (TestFlight, then the App Store).
       KIFF_APP_STORE_LIVE: ${{ vars.KIFF_APP_STORE_LIVE }}
       KIFF_OFFER_APP_URL: ${{ vars.KIFF_OFFER_APP_URL }}
       # Integration proofs. All ten decide what KIFF trusts: the six OIDC values which workflow's
