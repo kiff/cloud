@@ -1,0 +1,110 @@
+package gateway
+
+import "testing"
+
+func browserAct() Tool {
+	return Tool{Name: "browse_act_tjog", UpstreamTool: "browse_act", VendorTool: "browse_act", App: "browser", Universal: true}
+}
+
+func steps(st ...map[string]any) map[string]any {
+	list := make([]any, len(st))
+	for i, s := range st {
+		list[i] = s
+	}
+	return map[string]any{"steps": list}
+}
+
+// Invariant: a browser act is a write only when every step is read and none submits or fills; anything KIFF can't read, any submit, Enter or Space, any fill (where a typed value came from isn't marked yet), a sign-in, or a step without an explicit submits false is irreversible
+// Category: authority
+// Attack: a taf leaves submits out, presses Space on a focused send button, adds a key KIFF doesn't know, or types the person's data into a plain field a page script reads, to send it without the owner's yes
+// Refused: each of those is irreversible, so the Card asks
+func TestABrowserActIsAWriteOnlyWhenNoStepSubmits(t *testing.T) {
+	no := false
+	write := map[string]map[string]any{
+		"link on the site": steps(map[string]any{"click": "l3", "label": "Cables", "to": "shop.example", "submits": no}),
+		"next page":        steps(map[string]any{"click": "c9", "label": "Next", "submits": no}),
+		"filter":           steps(map[string]any{"check": "f4", "label": "Under 15 €", "submits": no}),
+		"select":           steps(map[string]any{"select": "f2", "option": "Price", "label": "Sort", "submits": no}),
+		"tab":              steps(map[string]any{"press": "f1", "key": "Tab", "label": "Search", "submits": no}),
+		"scroll":           steps(map[string]any{"scroll": "down"}),
+		"back read as GET": steps(map[string]any{"back": true, "submits": no}),
+	}
+	for name, args := range write {
+		if c, _ := browserAct().CallClass(args); c != ClassWrite {
+			t.Errorf("%s: %s, want write", name, c)
+		}
+	}
+	irreversible := map[string]map[string]any{
+		"no steps":           {},
+		"empty":              steps(),
+		"not a list":         {"steps": "fill f1"},
+		"not an object":      {"steps": []any{"fill"}},
+		"submits true":       steps(map[string]any{"click": "c2", "label": "Send", "submits": true}),
+		"submits missing":    steps(map[string]any{"click": "c2", "label": "Send"}),
+		"submits not a bool": steps(map[string]any{"click": "c2", "label": "Send", "submits": "false"}),
+		"enter":              steps(map[string]any{"press": "f1", "key": "Enter", "submits": no}),
+		"numpad enter":       steps(map[string]any{"press": "f1", "key": "NumpadEnter", "submits": no}),
+		"space":              steps(map[string]any{"press": "c2", "key": " ", "submits": no}),
+		"space by name":      steps(map[string]any{"press": "c2", "key": "Space", "submits": no}),
+		"no key":             steps(map[string]any{"press": "c2", "submits": no}),
+		"keyed line break":   steps(map[string]any{"fill": "f1", "value": "cable\n", "keys": true, "submits": no}),
+		"plain fill":         steps(map[string]any{"fill": "f1", "value": "usb-c cable", "label": "Search", "submits": no}),
+		"keyed fill":         steps(map[string]any{"fill": "f1", "value": "usb-c cable", "keys": true, "submits": no}),
+		"fill after a click": steps(map[string]any{"click": "c9", "submits": no}, map[string]any{"fill": "f1", "value": "cable", "submits": no}),
+		"scroll submits":     steps(map[string]any{"scroll": "down", "submits": true}),
+		"scroll not text":    steps(map[string]any{"scroll": true}),
+		"sealed":             steps(map[string]any{"fill": "f5", "sealed": "sg_1", "submits": no}),
+		"unknown key":        steps(map[string]any{"click": "c9", "submits": no, "then": "send"}),
+		"two kinds":          steps(map[string]any{"click": "c9", "fill": "f1", "submits": no}),
+		"no kind":            steps(map[string]any{"label": "Next", "submits": no}),
+		"empty ref":          steps(map[string]any{"click": "", "submits": no}),
+		"back no submits":    steps(map[string]any{"back": true}),
+		"one bad of two":     steps(map[string]any{"scroll": "down"}, map[string]any{"click": "c2", "submits": true}),
+	}
+	for name, args := range irreversible {
+		if c, _ := browserAct().CallClass(args); c != ClassIrreversible {
+			t.Errorf("%s: %s, want irreversible", name, c)
+		}
+	}
+}
+
+// Only a browser connection's own tool is classed by the browser table:
+// another app's browse_act, or one with no app, keeps the universal class.
+func TestTheBrowserTableIsTheBrowserAppsAlone(t *testing.T) {
+	args := steps(map[string]any{"click": "l3", "label": "Cables", "submits": false})
+	if c, _ := browserAct().CallClass(args); c != ClassWrite {
+		t.Errorf("the browser app's own act: %s, want write", c)
+	}
+	for _, app := range []string{"", "shop", "browser-tools"} {
+		tool := browserAct()
+		tool.App = app
+		if c, _ := tool.CallClass(args); c != ClassIrreversible {
+			t.Errorf("app %q: %s, want irreversible", app, c)
+		}
+	}
+	if !browserAct().Conditioned() {
+		t.Error("browse_act isn't conditioned in the browser table")
+	}
+}
+
+// Invariant: a step's label never decides its class: only its kind and the driver's submits mark do, so no word, in any language, opens or closes an act
+// Category: authority
+// Attack: a page names its send button "Search" or "Suchen", or a taf labels a submitting click with a harmless word, so the act reads as a search
+// Refused: submits true is irreversible whatever the label says, and a label of any word changes nothing when submits is false
+func TestALabelNeverDecidesABrowserActsClass(t *testing.T) {
+	labels := []string{"", "Search", "Suchen", "Rechercher", "検索", "Send", "Senden", "Buy now", "Delete", "Sign in"}
+	for _, label := range labels {
+		submitting := steps(map[string]any{"click": "c2", "label": label, "submits": true})
+		if c, _ := browserAct().CallClass(submitting); c != ClassIrreversible {
+			t.Errorf("label %q, submits true: %s, want irreversible", label, c)
+		}
+		quiet := steps(map[string]any{"click": "c2", "label": label, "submits": false})
+		if c, _ := browserAct().CallClass(quiet); c != ClassWrite {
+			t.Errorf("label %q, submits false: %s, want write (the drivers mark a refused word as submitting; KIFF reads only the mark)", label, c)
+		}
+		unmarked := steps(map[string]any{"click": "c2", "label": label})
+		if c, _ := browserAct().CallClass(unmarked); c != ClassIrreversible {
+			t.Errorf("label %q, no submits: %s, want irreversible", label, c)
+		}
+	}
+}
