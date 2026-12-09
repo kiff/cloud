@@ -212,14 +212,14 @@ func TafsPrivacyAZ() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<p>Onlardan bəziləri Avropa İqtisadi Zonasından kənardadır, əsasən Birləşmiş Ştatlarda. <a href=\"/az/privacy#transfers\">KIFF-in Məxfilik Siyasəti</a> həmin ötürmələrin necə qorunduğunu deyir.</p><p><strong>Ölkəniz.</strong> Bəzi ölkələrin qanunları bu siyasətin dediyindən çoxunu tələb edir. Onların əlavə etdikləri, ingilis dilində və ölkənin dilində, <a href=\"/privacy/countries\">Ölkəniz</a> (ingiliscə) səhifəsindədir.</p></section><section id=\"retention\"><h2>8. Nə qədər saxlayırıq</h2><ul><li>Alətlərinizin taf-a qaytardıqları: yalnız icra bitənə qədər. Söhbətdə yalnız oxunanlar sonrakı mesajları üçün şifrələnmiş saxlanılır, söhbət bir saat boş qalana qədər və oxunmadan ən çoxu dörd saat sonraya qədər istifadə olunur, sonra bir neçə gün ərzində avtomatik silinir.</li><li>Taf-ın icraları və söhbətləri, söhbətin xülasəsi ilə: 30 gün. Onun yaddaş qeydləri: taf silinənə qədər. Coach ilə öz söhbətlərinizdən birini daha tez silə bilərsiniz: onun mesajları və əlavə etdiyiniz fayllar dərhal silinir, hər icranın baş verməsi, vaxtı və dəyəri barədə qeyd isə həmin 30 gün qalır. Bir cavabı şikayət etsəniz, KIFF həmin cavabı, səbəbinizi və qeydinizi 180 gün və ya həmin söhbəti, yaxud hesabınızı silənə qədər saxlayır. KIFF onları həmçinin şikayətləri oxuyan komandaya e-poçtla göndərir və həmin məktub KIFF-in dəstək məktubları kimi saxlanılır.</li><li>Coach-un sonrakı cavabı üçün qısa qeydləri, məsələn söhbətdə əlaqənin niyə qurulmadığı və ya Card-ın təsdiq edildiyi: həmin cavab onları götürənə qədər, ən çoxu 7 gün; bundan sonra həmin söhbətin bir hissəsi kimi, söhbət saxlanıldığı müddətdə. Nüsxə 24 saat saxlanılır ki, yenidən göndərilən mesaj eyni qeydi alsın. Söhbətin qeydi yalnız həmin söhbətdə istifadə olunur.</li><li>Söhbətdə əlavə etdiyiniz fayllar: əlavə olunduğu mesajla birlikdə, 30 gün, ya da söhbət silinərsə daha tez, və hər halda 38 gün ərzində. Heç bir mesajın istifadə etmədiyi fayl yükləməyinizdən təxminən bir saat sonra silinir. Hesabınızın silinməsi onları silir.</li><li>Taf-larınızın təqdim etdiyi fayllar: onları yaradan icradan 30 gün, sonra bir gün ərzində avtomatik silinir. Hesabınızdakı hər kəs birini Dərhal sil ilə daha tez silə bilər: faylın özü dərhal yox olur, heç bir nüsxə saxlanılmır; onun adı, ölçüsü və onu yaradan taf və icra tafs-ın anbarının şifrələnmiş zamanla nüsxələrində 35 günə qədər qala bilər, yalnız nasazlıqdan sonra bərpa üçün istifadə olunur. Taf-ın silinməsi və ya hesabınızın silinməsi onun fayllarını silir. Faylın paylaşılması faylın özünü göndərir və paylaşdığınız nüsxə paylaşdığınız tətbiqdə qalır. Faylı yükləmək üçün hesabınızın daxil olmuş üzvü üçün bir dəqiqədən sonra işləməyi dayandıran keçid düzəldirik; ona başqa keçid düzəltmirik.</li><li id=\"items-kept\">Taf-ın elementləri, hər biri son 10 versiyası ilə: tamamlanmamış element tamamlandı kimi işarələnənədək saxlanılır. Tamamlanmış element son dəyişiklikdən 30 gün saxlanılır, sonra bir neçə gün ərzində avtomatik silinir. Taf-ın silinməsi və ya hesabınızın silinməsi onları daha tez silir. Silinmiş element tafs-ın anbarının şifrələnmiş zamanla nüsxələrində 35 günə qədər qala bilər, yalnız nasazlıqdan sonra bərpa üçün istifadə olunur. İstədiyiniz məlumatlarınızın surətinə görə bildiyiniz elementlər daxildir.</li><li>Alətin qaytardığı, planque-in hər zəngin qeydində: 24 saat. Bundan sonra qeyd yalnız zəngin göndərilib-göndərilmədiyini saxlayır, ona görə heç vaxt iki dəfə göndərilmir.</li><li>İdarə olunan bağlantıda zəngi edən Composio onun girişini və xidmətin cavabını da öz jurnallarında bir ilədək, ABŞ-da saxlaya bilər.</li><li>planque-də əlaqənin token-i və ya açarı, ya da Composio-da idarə olunan əlaqənin girişi: siz onu ayırana qədər. Əlaqələrinizdən digəri həmin təchizatçıda eyni hesabdan istifadə edə bilərsə, o da ayrılana qədər istifadə olunmadan saxlanılır, sonra ləğv edilir. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<p>Onlardan bəziləri Avropa İqtisadi Zonasından kənardadır, əsasən Birləşmiş Ştatlarda. <a href=\"/az/privacy#transfers\">KIFF-in Məxfilik Siyasəti</a> həmin ötürmələrin necə qorunduğunu deyir.</p><p><strong>Ölkəniz.</strong> Bəzi ölkələrin qanunları bu siyasətin dediyindən çoxunu tələb edir. Onların əlavə etdikləri, ingilis dilində və ölkənin dilində, <a href=\"/privacy/countries\">Ölkəniz</a> (ingiliscə) səhifəsindədir.</p></section><section id=\"retention\"><h2>8. Nə qədər saxlayırıq</h2><ul><li>Alətlərinizin taf-a qaytardıqları: yalnız icra bitənə qədər. Söhbətdə yalnız oxunanlar sonrakı mesajları üçün şifrələnmiş saxlanılır, söhbət bir saat boş qalana qədər və oxunmadan ən çoxu dörd saat sonraya qədər istifadə olunur, sonra bir neçə gün ərzində avtomatik silinir.</li><li>Taf-ın icraları və söhbətləri, söhbətin xülasəsi ilə: 30 gün. Onun yaddaş qeydləri: taf silinənə qədər. Coach ilə öz söhbətlərinizdən birini daha tez silə bilərsiniz: onun mesajları və əlavə etdiyiniz fayllar dərhal silinir, hər icranın baş verməsi, vaxtı və dəyəri barədə qeyd isə həmin 30 gün qalır. Bir cavabı şikayət etsəniz, KIFF həmin cavabı, səbəbinizi və qeydinizi 180 gün və ya həmin söhbəti, yaxud hesabınızı silənə qədər saxlayır. KIFF onları həmçinin şikayətləri oxuyan komandaya e-poçtla göndərir və həmin məktub KIFF-in dəstək məktubları kimi saxlanılır.</li><li>Coach-un sonrakı cavabı üçün qısa qeydləri, məsələn söhbətdə əlaqənin niyə qurulmadığı və ya Card-ın təsdiq edildiyi: həmin cavab onları götürənə qədər, ən çoxu 7 gün; bundan sonra həmin söhbətin bir hissəsi kimi, söhbət saxlanıldığı müddətdə. Nüsxə 24 saat saxlanılır ki, yenidən göndərilən mesaj eyni qeydi alsın. Söhbətin qeydi yalnız həmin söhbətdə istifadə olunur.</li><li>Taf-a və ya Coach-a göndərdiyiniz mesajların rəqəmsal izləri: hər biri öz mesajından 30 gün istifadə olunur, sonra ondan təxminən iki ay ərzində avtomatik silinir. tafs hər taf üçün ən çoxu ən yeni 200-nü saxlayır. Rəqəmsal iz açarla hazırlanmış hash-dır, heç vaxt sözləriniz deyil; mesajı kimin göndərdiyi, hansı söhbətdə və icrada və nə vaxt olduğu ilə birlikdə saxlanılır ki, taf-ın Card-ının onun nə edə biləcəyi barədə dedikləri yalnız özünüzün yazdıqlarınızdan gəlsin, heç vaxt bir səhifədən və ya başqasının mesajından yox. Söhbəti silmək onun izlərini silir, taf-ı silmək və ya hesabınızı silmək isə hamısını silir.</li><li>Söhbətdə əlavə etdiyiniz fayllar: əlavə olunduğu mesajla birlikdə, 30 gün, ya da söhbət silinərsə daha tez, və hər halda 38 gün ərzində. Heç bir mesajın istifadə etmədiyi fayl yükləməyinizdən təxminən bir saat sonra silinir. Hesabınızın silinməsi onları silir.</li><li>Taf-larınızın təqdim etdiyi fayllar: onları yaradan icradan 30 gün, sonra bir gün ərzində avtomatik silinir. Hesabınızdakı hər kəs birini Dərhal sil ilə daha tez silə bilər: faylın özü dərhal yox olur, heç bir nüsxə saxlanılmır; onun adı, ölçüsü və onu yaradan taf və icra tafs-ın anbarının şifrələnmiş zamanla nüsxələrində 35 günə qədər qala bilər, yalnız nasazlıqdan sonra bərpa üçün istifadə olunur. Taf-ın silinməsi və ya hesabınızın silinməsi onun fayllarını silir. Faylın paylaşılması faylın özünü göndərir və paylaşdığınız nüsxə paylaşdığınız tətbiqdə qalır. Faylı yükləmək üçün hesabınızın daxil olmuş üzvü üçün bir dəqiqədən sonra işləməyi dayandıran keçid düzəldirik; ona başqa keçid düzəltmirik.</li><li id=\"items-kept\">Taf-ın elementləri, hər biri son 10 versiyası ilə: tamamlanmamış element tamamlandı kimi işarələnənədək saxlanılır. Tamamlanmış element son dəyişiklikdən 30 gün saxlanılır, sonra bir neçə gün ərzində avtomatik silinir. Taf-ın silinməsi və ya hesabınızın silinməsi onları daha tez silir. Silinmiş element tafs-ın anbarının şifrələnmiş zamanla nüsxələrində 35 günə qədər qala bilər, yalnız nasazlıqdan sonra bərpa üçün istifadə olunur. İstədiyiniz məlumatlarınızın surətinə görə bildiyiniz elementlər daxildir.</li><li>Alətin qaytardığı, planque-in hər zəngin qeydində: 24 saat. Bundan sonra qeyd yalnız zəngin göndərilib-göndərilmədiyini saxlayır, ona görə heç vaxt iki dəfə göndərilmir.</li><li>İdarə olunan bağlantıda zəngi edən Composio onun girişini və xidmətin cavabını da öz jurnallarında bir ilədək, ABŞ-da saxlaya bilər.</li><li>planque-də əlaqənin token-i və ya açarı, ya da Composio-da idarə olunan əlaqənin girişi: siz onu ayırana qədər. Əlaqələrinizdən digəri həmin təchizatçıda eyni hesabdan istifadə edə bilərsə, o da ayrılana qədər istifadə olunmadan saxlanılır, sonra ləğv edilir. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var13 string
 			templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("az"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/az_tafs_privacy.templ`, Line: 94, Col: 326}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/az_tafs_privacy.templ`, Line: 95, Col: 326}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 			if templ_7745c5c3_Err != nil {
@@ -237,7 +237,7 @@ func TafsPrivacyAZ() templ.Component {
 				var templ_7745c5c3_Var14 string
 				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesWords("az").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/az_tafs_privacy.templ`, Line: 98, Col: 37}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/az_tafs_privacy.templ`, Line: 99, Col: 37}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 				if templ_7745c5c3_Err != nil {
@@ -256,7 +256,7 @@ func TafsPrivacyAZ() templ.Component {
 				var templ_7745c5c3_Var15 string
 				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("az").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/az_tafs_privacy.templ`, Line: 101, Col: 38}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/az_tafs_privacy.templ`, Line: 102, Col: 38}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 				if templ_7745c5c3_Err != nil {
@@ -274,7 +274,7 @@ func TafsPrivacyAZ() templ.Component {
 			var templ_7745c5c3_Var16 string
 			templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("az"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/az_tafs_privacy.templ`, Line: 112, Col: 537}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/az_tafs_privacy.templ`, Line: 113, Col: 537}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 			if templ_7745c5c3_Err != nil {
@@ -375,7 +375,7 @@ func tafsPrivacyGoogleAZ() templ.Component {
 				var templ_7745c5c3_Var18 string
 				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/az_tafs_privacy.templ`, Line: 156, Col: 165}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/az_tafs_privacy.templ`, Line: 157, Col: 165}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 				if templ_7745c5c3_Err != nil {
@@ -394,7 +394,7 @@ func tafsPrivacyGoogleAZ() templ.Component {
 				var templ_7745c5c3_Var19 string
 				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/az_tafs_privacy.templ`, Line: 159, Col: 115}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/az_tafs_privacy.templ`, Line: 160, Col: 115}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
@@ -413,7 +413,7 @@ func tafsPrivacyGoogleAZ() templ.Component {
 				var templ_7745c5c3_Var20 string
 				templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/az_tafs_privacy.templ`, Line: 163, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/az_tafs_privacy.templ`, Line: 164, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 				if templ_7745c5c3_Err != nil {
@@ -422,7 +422,7 @@ func tafsPrivacyGoogleAZ() templ.Component {
 				var templ_7745c5c3_Var21 string
 				templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("az"))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/az_tafs_privacy.templ`, Line: 163, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/az_tafs_privacy.templ`, Line: 164, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
 				if templ_7745c5c3_Err != nil {
@@ -431,7 +431,7 @@ func tafsPrivacyGoogleAZ() templ.Component {
 				var templ_7745c5c3_Var22 string
 				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("az").Line)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/az_tafs_privacy.templ`, Line: 163, Col: 75}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/az_tafs_privacy.templ`, Line: 164, Col: 75}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 				if templ_7745c5c3_Err != nil {
@@ -444,7 +444,7 @@ func tafsPrivacyGoogleAZ() templ.Component {
 				var templ_7745c5c3_Var23 string
 				templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("az").AsksFor)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/az_tafs_privacy.templ`, Line: 164, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/az_tafs_privacy.templ`, Line: 165, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 				if templ_7745c5c3_Err != nil {
@@ -462,7 +462,7 @@ func tafsPrivacyGoogleAZ() templ.Component {
 					var templ_7745c5c3_Var24 string
 					templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/az_tafs_privacy.templ`, Line: 167, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/az_tafs_privacy.templ`, Line: 168, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 					if templ_7745c5c3_Err != nil {
@@ -475,7 +475,7 @@ func tafsPrivacyGoogleAZ() templ.Component {
 					var templ_7745c5c3_Var25 string
 					templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/az_tafs_privacy.templ`, Line: 167, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/az_tafs_privacy.templ`, Line: 168, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
 					if templ_7745c5c3_Err != nil {
@@ -554,7 +554,7 @@ func tafsPrivacyGoogleAZ() templ.Component {
 				var templ_7745c5c3_Var26 string
 				templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/az_tafs_privacy.templ`, Line: 202, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/az_tafs_privacy.templ`, Line: 203, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
 				if templ_7745c5c3_Err != nil {
@@ -572,7 +572,7 @@ func tafsPrivacyGoogleAZ() templ.Component {
 					var templ_7745c5c3_Var27 string
 					templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/az_tafs_privacy.templ`, Line: 205, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/az_tafs_privacy.templ`, Line: 206, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
 					if templ_7745c5c3_Err != nil {
@@ -585,7 +585,7 @@ func tafsPrivacyGoogleAZ() templ.Component {
 					var templ_7745c5c3_Var28 string
 					templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/az_tafs_privacy.templ`, Line: 205, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/az_tafs_privacy.templ`, Line: 206, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var28))
 					if templ_7745c5c3_Err != nil {

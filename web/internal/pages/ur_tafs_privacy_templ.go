@@ -213,14 +213,14 @@ func TafsPrivacyUR() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<p>ان میں سے کچھ یورپی اقتصادی علاقے سے باہر ہیں، زیادہ تر ریاستہائے متحدہ میں۔ ان منتقلیوں کی حفاظت کیسے کی جاتی ہے، یہ <a href=\"/ur/privacy#transfers\">KIFF کی رازداری کی پالیسی</a> بتاتی ہے۔</p><p><strong>آپ کا ملک۔</strong> کچھ ممالک کے قوانین اس پالیسی سے زیادہ مانگتے ہیں۔ وہ جو شامل کرتے ہیں، انگریزی میں اور اس ملک کی زبان میں، <a href=\"/privacy/countries\">آپ کا ملک</a> (انگریزی میں) پر ہے۔</p></section><section id=\"retention\"><h2>8. ہم اسے کتنی دیر رکھتے ہیں</h2><ul><li>آپ کے ٹولز taf کو جو لوٹاتے ہیں: صرف رن ختم ہونے تک۔ چیٹ میں، جو اس نے صرف پڑھا وہ اس کے اگلے پیغامات کے لیے خفیہ کردہ شکل میں رکھا جاتا ہے، چیٹ کے ایک گھنٹہ غیر فعال رہنے تک اور پڑھنے کے بعد زیادہ سے زیادہ چار گھنٹے تک استعمال ہوتا ہے، پھر چند دنوں کے اندر خود بخود مٹا دیا جاتا ہے۔</li><li>taf کے رن اور چیٹس، چیٹ کے خلاصے کے ساتھ: 30 دن۔ اس کے میموری نوٹس: taf کے ہٹائے جانے تک۔ آپ Coach کے ساتھ اپنی کوئی چیٹ اس سے پہلے بھی حذف کر سکتے ہیں: اس کے پیغامات اور آپ کی شامل کی ہوئی فائلیں فوراً حذف ہو جاتی ہیں، جبکہ اس کا ہر رن ہونے، کب ہونے اور کتنی لاگت آنے کا ریکارڈ ان 30 دنوں تک رہتا ہے۔ اگر آپ کسی جواب کی رپورٹ کرتے ہیں تو KIFF وہ جواب، آپ کی وجہ اور آپ کا نوٹ 180 دن رکھتا ہے، یا جب تک آپ وہ چیٹ یا اپنا اکاؤنٹ حذف نہ کریں۔ KIFF انہیں رپورٹس پڑھنے والی ٹیم کو ای میل بھی کرتا ہے، جہاں وہ ای میل KIFF کی سپورٹ میل کی طرح رکھی جاتی ہے۔</li><li>Coach کے اگلے جواب کے لیے مختصر نوٹس، جیسے چیٹ میں کنکشن کیوں نہ بن سکا، یا Card منظور ہوا: اس جواب کے انہیں لینے تک، زیادہ سے زیادہ 7 دن؛ اس کے بعد، اس چیٹ کے حصے کے طور پر، جب تک چیٹ رکھی جاتی ہے۔ دوبارہ بھیجے گئے پیغام کو وہی نوٹ ملے، اس لیے ایک کاپی 24 گھنٹے رکھی جاتی ہے۔ چیٹ کا نوٹ صرف اسی چیٹ میں استعمال ہوتا ہے۔</li><li>چیٹ میں آپ کی جوڑی ہوئی فائلیں: جس پیغام سے جڑی ہیں اس کے ساتھ، 30 دن، یا چیٹ ہٹنے پر اس سے پہلے، اور ہر صورت میں 38 دن کے اندر۔ جس فائل کو کوئی پیغام استعمال نہیں کرتا وہ اپ لوڈ کے تقریباً ایک گھنٹے بعد ہٹا دی جاتی ہے۔ اکاؤنٹ حذف کرنے سے وہ مٹ جاتی ہیں۔</li><li>آپ کے tafs کی فراہم کردہ فائلیں: رن کے انہیں بنانے سے 30 دن، پھر ایک دن کے اندر خود بخود مٹا دی جاتی ہیں۔ آپ کے اکاؤنٹ کا کوئی بھی شخص اسے ابھی حذف کریں سے پہلے حذف کر سکتا ہے: فائل خود فوراً چلی جاتی ہے، کوئی کاپی نہیں رکھی جاتی؛ اس کا نام، سائز اور اسے بنانے والا taf اور رن tafs کے اسٹور کی خفیہ کردہ پوائنٹ ان ٹائم کاپیوں میں 35 دن تک رہ سکتے ہیں، صرف ناکامی کے بعد اسے بحال کرنے کے لیے استعمال ہوتے ہیں۔ taf ہٹانے یا آپ کا اکاؤنٹ حذف کرنے سے اس کی فائلیں مٹ جاتی ہیں۔ فائل شیئر کرنے سے فائل خود بھیجی جاتی ہے، اور آپ کی شیئر کی ہوئی کاپی اس ایپ کے پاس رہتی ہے جسے آپ نے بھیجی۔ فائل ڈاؤن لوڈ کرنے کے لیے ہم آپ کے اکاؤنٹ کے سائن اِن رکن کے لیے ایک لنک بناتے ہیں جو ایک منٹ بعد کام کرنا بند کر دیتا ہے؛ اس کا کوئی اور لنک نہیں بناتے۔</li><li id=\"items-kept\">کسی taf کے آئٹمز، ہر ایک اپنے آخری 10 ورژنز کے ساتھ: جو آئٹم مکمل نہیں ہوا، وہ تب تک رکھا جاتا ہے جب تک اسے مکمل نشان زد نہ کیا جائے۔ مکمل آئٹم اپنی آخری تبدیلی کے بعد 30 دن رکھا جاتا ہے، پھر چند دنوں کے اندر خود بخود مٹا دیا جاتا ہے۔ taf ہٹانے یا آپ کا اکاؤنٹ حذف کرنے سے وہ پہلے ہی مٹ جاتے ہیں۔ مٹایا گیا آئٹم tafs کے اسٹور کی خفیہ کردہ پوائنٹ ان ٹائم کاپیوں میں 35 دن تک رہ سکتا ہے، صرف ناکامی کے بعد اسے بحال کرنے کے لیے استعمال ہوتی ہیں۔ آپ کے ڈیٹا کی جو کاپی آپ مانگیں اس میں وہ آئٹمز شامل ہوتے ہیں جو آپ دیکھ سکتے ہیں۔</li><li>planque کے ہر کال کے ریکارڈ میں ٹول نے جو لوٹایا: 24 گھنٹے۔ اس کے بعد ریکارڈ صرف یہ رکھتا ہے کہ کال بھیجی گئی یا نہیں، تاکہ وہ کبھی دو بار نہ بھیجی جائے۔</li><li>منظم کنکشن میں، کال کرنے والا Composio اس کا اِن پٹ اور سروس کا جواب بھی اپنے لاگز میں ایک سال تک، امریکہ میں رکھ سکتا ہے۔</li><li>planque میں کنکشن کا ٹوکن یا key، یا Composio پر منظم کنکشن کا سائن اِن: آپ کے ڈسکنیکٹ کرنے تک۔ اگر آپ کا کوئی اور کنکشن اس وینڈر پر وہی اکاؤنٹ استعمال کر سکتا ہو، تو وہ، غیر استعمال شدہ، تب تک رکھا جاتا ہے جب تک وہ بھی ڈسکنیکٹ نہ ہو جائے، پھر منسوخ کر دیا جاتا ہے۔ ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<p>ان میں سے کچھ یورپی اقتصادی علاقے سے باہر ہیں، زیادہ تر ریاستہائے متحدہ میں۔ ان منتقلیوں کی حفاظت کیسے کی جاتی ہے، یہ <a href=\"/ur/privacy#transfers\">KIFF کی رازداری کی پالیسی</a> بتاتی ہے۔</p><p><strong>آپ کا ملک۔</strong> کچھ ممالک کے قوانین اس پالیسی سے زیادہ مانگتے ہیں۔ وہ جو شامل کرتے ہیں، انگریزی میں اور اس ملک کی زبان میں، <a href=\"/privacy/countries\">آپ کا ملک</a> (انگریزی میں) پر ہے۔</p></section><section id=\"retention\"><h2>8. ہم اسے کتنی دیر رکھتے ہیں</h2><ul><li>آپ کے ٹولز taf کو جو لوٹاتے ہیں: صرف رن ختم ہونے تک۔ چیٹ میں، جو اس نے صرف پڑھا وہ اس کے اگلے پیغامات کے لیے خفیہ کردہ شکل میں رکھا جاتا ہے، چیٹ کے ایک گھنٹہ غیر فعال رہنے تک اور پڑھنے کے بعد زیادہ سے زیادہ چار گھنٹے تک استعمال ہوتا ہے، پھر چند دنوں کے اندر خود بخود مٹا دیا جاتا ہے۔</li><li>taf کے رن اور چیٹس، چیٹ کے خلاصے کے ساتھ: 30 دن۔ اس کے میموری نوٹس: taf کے ہٹائے جانے تک۔ آپ Coach کے ساتھ اپنی کوئی چیٹ اس سے پہلے بھی حذف کر سکتے ہیں: اس کے پیغامات اور آپ کی شامل کی ہوئی فائلیں فوراً حذف ہو جاتی ہیں، جبکہ اس کا ہر رن ہونے، کب ہونے اور کتنی لاگت آنے کا ریکارڈ ان 30 دنوں تک رہتا ہے۔ اگر آپ کسی جواب کی رپورٹ کرتے ہیں تو KIFF وہ جواب، آپ کی وجہ اور آپ کا نوٹ 180 دن رکھتا ہے، یا جب تک آپ وہ چیٹ یا اپنا اکاؤنٹ حذف نہ کریں۔ KIFF انہیں رپورٹس پڑھنے والی ٹیم کو ای میل بھی کرتا ہے، جہاں وہ ای میل KIFF کی سپورٹ میل کی طرح رکھی جاتی ہے۔</li><li>Coach کے اگلے جواب کے لیے مختصر نوٹس، جیسے چیٹ میں کنکشن کیوں نہ بن سکا، یا Card منظور ہوا: اس جواب کے انہیں لینے تک، زیادہ سے زیادہ 7 دن؛ اس کے بعد، اس چیٹ کے حصے کے طور پر، جب تک چیٹ رکھی جاتی ہے۔ دوبارہ بھیجے گئے پیغام کو وہی نوٹ ملے، اس لیے ایک کاپی 24 گھنٹے رکھی جاتی ہے۔ چیٹ کا نوٹ صرف اسی چیٹ میں استعمال ہوتا ہے۔</li><li>taf یا Coach کو آپ کے بھیجے گئے پیغامات کے فنگر پرنٹ: ہر ایک اپنے پیغام سے 30 دن تک استعمال ہوتا ہے، پھر اس پیغام سے تقریباً دو مہینے کے اندر خود بخود حذف ہو جاتا ہے۔ tafs ہر taf کے لیے زیادہ سے زیادہ سب سے نئے 200 رکھتا ہے۔ فنگر پرنٹ ایک کلید والا ہیش (hash) ہے، کبھی آپ کے الفاظ نہیں، اور اسے اس کے ساتھ رکھا جاتا ہے کہ پیغام کس نے بھیجا، کس چیٹ اور رن میں، اور کب، تاکہ کسی taf کا Card جو کہتا ہے کہ وہ کیا کر سکتا ہے، وہ صرف آپ کے اپنے لکھے ہوئے سے آئے، کبھی کسی صفحے یا کسی اور کے پیغام سے نہیں۔ کوئی چیٹ حذف کرنے سے اس کے فنگر پرنٹ حذف ہو جاتے ہیں، اور taf ہٹانے یا آپ کا اکاؤنٹ حذف کرنے سے سب حذف ہو جاتے ہیں۔</li><li>چیٹ میں آپ کی جوڑی ہوئی فائلیں: جس پیغام سے جڑی ہیں اس کے ساتھ، 30 دن، یا چیٹ ہٹنے پر اس سے پہلے، اور ہر صورت میں 38 دن کے اندر۔ جس فائل کو کوئی پیغام استعمال نہیں کرتا وہ اپ لوڈ کے تقریباً ایک گھنٹے بعد ہٹا دی جاتی ہے۔ اکاؤنٹ حذف کرنے سے وہ مٹ جاتی ہیں۔</li><li>آپ کے tafs کی فراہم کردہ فائلیں: رن کے انہیں بنانے سے 30 دن، پھر ایک دن کے اندر خود بخود مٹا دی جاتی ہیں۔ آپ کے اکاؤنٹ کا کوئی بھی شخص اسے ابھی حذف کریں سے پہلے حذف کر سکتا ہے: فائل خود فوراً چلی جاتی ہے، کوئی کاپی نہیں رکھی جاتی؛ اس کا نام، سائز اور اسے بنانے والا taf اور رن tafs کے اسٹور کی خفیہ کردہ پوائنٹ ان ٹائم کاپیوں میں 35 دن تک رہ سکتے ہیں، صرف ناکامی کے بعد اسے بحال کرنے کے لیے استعمال ہوتے ہیں۔ taf ہٹانے یا آپ کا اکاؤنٹ حذف کرنے سے اس کی فائلیں مٹ جاتی ہیں۔ فائل شیئر کرنے سے فائل خود بھیجی جاتی ہے، اور آپ کی شیئر کی ہوئی کاپی اس ایپ کے پاس رہتی ہے جسے آپ نے بھیجی۔ فائل ڈاؤن لوڈ کرنے کے لیے ہم آپ کے اکاؤنٹ کے سائن اِن رکن کے لیے ایک لنک بناتے ہیں جو ایک منٹ بعد کام کرنا بند کر دیتا ہے؛ اس کا کوئی اور لنک نہیں بناتے۔</li><li id=\"items-kept\">کسی taf کے آئٹمز، ہر ایک اپنے آخری 10 ورژنز کے ساتھ: جو آئٹم مکمل نہیں ہوا، وہ تب تک رکھا جاتا ہے جب تک اسے مکمل نشان زد نہ کیا جائے۔ مکمل آئٹم اپنی آخری تبدیلی کے بعد 30 دن رکھا جاتا ہے، پھر چند دنوں کے اندر خود بخود مٹا دیا جاتا ہے۔ taf ہٹانے یا آپ کا اکاؤنٹ حذف کرنے سے وہ پہلے ہی مٹ جاتے ہیں۔ مٹایا گیا آئٹم tafs کے اسٹور کی خفیہ کردہ پوائنٹ ان ٹائم کاپیوں میں 35 دن تک رہ سکتا ہے، صرف ناکامی کے بعد اسے بحال کرنے کے لیے استعمال ہوتی ہیں۔ آپ کے ڈیٹا کی جو کاپی آپ مانگیں اس میں وہ آئٹمز شامل ہوتے ہیں جو آپ دیکھ سکتے ہیں۔</li><li>planque کے ہر کال کے ریکارڈ میں ٹول نے جو لوٹایا: 24 گھنٹے۔ اس کے بعد ریکارڈ صرف یہ رکھتا ہے کہ کال بھیجی گئی یا نہیں، تاکہ وہ کبھی دو بار نہ بھیجی جائے۔</li><li>منظم کنکشن میں، کال کرنے والا Composio اس کا اِن پٹ اور سروس کا جواب بھی اپنے لاگز میں ایک سال تک، امریکہ میں رکھ سکتا ہے۔</li><li>planque میں کنکشن کا ٹوکن یا key، یا Composio پر منظم کنکشن کا سائن اِن: آپ کے ڈسکنیکٹ کرنے تک۔ اگر آپ کا کوئی اور کنکشن اس وینڈر پر وہی اکاؤنٹ استعمال کر سکتا ہو، تو وہ، غیر استعمال شدہ، تب تک رکھا جاتا ہے جب تک وہ بھی ڈسکنیکٹ نہ ہو جائے، پھر منسوخ کر دیا جاتا ہے۔ ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var13 string
 			templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("ur"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 95, Col: 486}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 96, Col: 486}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 			if templ_7745c5c3_Err != nil {
@@ -238,7 +238,7 @@ func TafsPrivacyUR() templ.Component {
 				var templ_7745c5c3_Var14 string
 				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesWords("ur").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 99, Col: 37}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 100, Col: 37}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 				if templ_7745c5c3_Err != nil {
@@ -257,7 +257,7 @@ func TafsPrivacyUR() templ.Component {
 				var templ_7745c5c3_Var15 string
 				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("ur").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 102, Col: 38}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 103, Col: 38}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 				if templ_7745c5c3_Err != nil {
@@ -275,7 +275,7 @@ func TafsPrivacyUR() templ.Component {
 			var templ_7745c5c3_Var16 string
 			templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("ur"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 113, Col: 752}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 114, Col: 752}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 			if templ_7745c5c3_Err != nil {
@@ -376,7 +376,7 @@ func tafsPrivacyGoogleUR() templ.Component {
 				var templ_7745c5c3_Var18 string
 				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 157, Col: 184}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 158, Col: 184}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 				if templ_7745c5c3_Err != nil {
@@ -395,7 +395,7 @@ func tafsPrivacyGoogleUR() templ.Component {
 				var templ_7745c5c3_Var19 string
 				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 160, Col: 156}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 161, Col: 156}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
@@ -414,7 +414,7 @@ func tafsPrivacyGoogleUR() templ.Component {
 				var templ_7745c5c3_Var20 string
 				templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 164, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 165, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 				if templ_7745c5c3_Err != nil {
@@ -423,7 +423,7 @@ func tafsPrivacyGoogleUR() templ.Component {
 				var templ_7745c5c3_Var21 string
 				templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("ur"))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 164, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 165, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
 				if templ_7745c5c3_Err != nil {
@@ -432,7 +432,7 @@ func tafsPrivacyGoogleUR() templ.Component {
 				var templ_7745c5c3_Var22 string
 				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("ur").Line)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 164, Col: 75}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 165, Col: 75}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 				if templ_7745c5c3_Err != nil {
@@ -445,7 +445,7 @@ func tafsPrivacyGoogleUR() templ.Component {
 				var templ_7745c5c3_Var23 string
 				templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("ur").AsksFor)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 165, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 166, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 				if templ_7745c5c3_Err != nil {
@@ -463,7 +463,7 @@ func tafsPrivacyGoogleUR() templ.Component {
 					var templ_7745c5c3_Var24 string
 					templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 168, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 169, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 					if templ_7745c5c3_Err != nil {
@@ -476,7 +476,7 @@ func tafsPrivacyGoogleUR() templ.Component {
 					var templ_7745c5c3_Var25 string
 					templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 168, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 169, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
 					if templ_7745c5c3_Err != nil {
@@ -555,7 +555,7 @@ func tafsPrivacyGoogleUR() templ.Component {
 				var templ_7745c5c3_Var26 string
 				templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 203, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 204, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
 				if templ_7745c5c3_Err != nil {
@@ -573,7 +573,7 @@ func tafsPrivacyGoogleUR() templ.Component {
 					var templ_7745c5c3_Var27 string
 					templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 206, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 207, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
 					if templ_7745c5c3_Err != nil {
@@ -586,7 +586,7 @@ func tafsPrivacyGoogleUR() templ.Component {
 					var templ_7745c5c3_Var28 string
 					templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 206, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/ur_tafs_privacy.templ`, Line: 207, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var28))
 					if templ_7745c5c3_Err != nil {
