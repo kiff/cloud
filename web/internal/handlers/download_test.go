@@ -49,7 +49,7 @@ func TestDownloadSaysWhatAndWhere(t *testing.T) {
 		"macOS 12 (Monterey) only", "Windows 10 or 11", "Ubuntu 24.04 or later",
 		"Google Play, the Google Play logo, Chrome, Wear OS and Pixel Watch are trademarks of Google LLC.",
 		// The Chrome extension: Google's badge, unaltered, linking to the listing, with the listing's own line.
-		`href="https://chromewebstore.google.com/detail/tafs/lgdfeikagklmfjobgednngcjjhgknfdl"`,
+		`href="https://chromewebstore.google.com/detail/tafs/jmeonenaillloipoidggfhggahnlkajo"`,
 		`alt="Available in the Chrome Web Store"`, "chrome-web-store-badge.png",
 		"Let your tafs work in your own Chrome, only on the sites you allow, with every risky step approved on your phone.",
 		"Tux by Larry Ewing, made with The GIMP.", "App Store and Mac App Store are service marks of Apple Inc.",
