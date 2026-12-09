@@ -53,8 +53,8 @@ func TestMac13RowIsItsReleaseWhileTheStoreIsOff(t *testing.T) {
 		t.Fatalf("store off: %+v", a)
 	}
 	html := renderDownload(t, downloadEN)
-	if !strings.Contains(html, `href="`+macDMG+`"`) || strings.Contains(html, "Mac App Store") {
-		t.Error("store off: the dmg isn't offered, or the store is named")
+	if !strings.Contains(html, `href="`+macDMG+`"`) || strings.Contains(html, `href="`+AppStoreURL+`" class="dl-get`) || strings.Contains(html, ">"+downloadEN.MacAppStore+"<") {
+		t.Error("store off: the dmg isn't offered, or the store's button shows")
 	}
 }
 
@@ -110,6 +110,27 @@ func TestMacAppStoreButtonInEveryLanguage(t *testing.T) {
 		}
 		if w.MacAppStore == "" || w.MacAppStore == downloadEN.MacAppStore || !strings.Contains(w.MacAppStore, "Mac App Store") {
 			t.Errorf("%s: button %q", w.Lang, w.MacAppStore)
+		}
+	}
+}
+
+// The store's button shows the Mac App Store, a mark of its own beside the
+// App Store, so the footer's trademark notice names it, in every language.
+func TestTheNoticeNamesTheMacAppStoreWhenItsButtonShows(t *testing.T) {
+	releasedMac13(t, "")
+	MacAppStore = true
+	for _, w := range allDownloadWords {
+		body := renderDownloadView(t, DownloadView{Desktop: DesktopApps(), W: w})
+		if !strings.Contains(body, ">"+htmlEscape(w.macAppStore())+"<") {
+			t.Fatalf("%s: no store button: the test reads nothing", w.Lang)
+		}
+		i := strings.Index(body, `<footer class="dl-foot">`)
+		if i < 0 {
+			t.Fatalf("%s: no footer", w.Lang)
+		}
+		foot := body[i : i+strings.Index(body[i:], "</footer>")]
+		if notice := getFor(w.Lang).Notice; !strings.Contains(notice, "Mac App Store") || !strings.Contains(foot, htmlEscape(notice)) {
+			t.Errorf("%s: the footer's notice doesn't name the Mac App Store", w.Lang)
 		}
 	}
 }
