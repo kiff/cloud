@@ -210,3 +210,47 @@ func TestASignInThatFailsAfterThePickLeavesTheOldPhone(t *testing.T) {
 		t.Fatalf("a sign-in that failed ended the old phone's session: %v", err)
 	}
 }
+
+// Only an approving phone may be replaced: a phone of the same class that signed in without an approval key holds no
+// approval to hand over, so the lookup never offers it, and a pick of it approves nothing.
+func TestAPhoneWithoutAnApprovalKeyIsNeverOffered(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	rig, devices := devicesRig(t, "tenant-1", "user-abc")
+	_, k := newKey(t)
+	keyless := signIn(t, rig, map[string]string{"public_key": k, "device_name": "Pixel", "platform": "android", "kind": "android_phone"})
+	if d, err := devices.Get(ctx, keyless.DeviceID); err != nil || d.HasApprovalKey {
+		t.Fatalf("the keyless phone's record: %+v %v", d, err)
+	}
+	rig.advance(time.Minute)
+
+	_, nk := newKey(t)
+	_, na := newKey(t)
+	b, _ := json.Marshal(map[string]string{"public_key": nk, "approval_public_key": na, "device_name": "OPPO", "platform": "android", "kind": "android_phone"})
+	rec := httptest.NewRecorder()
+	rig.pub.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/v1/auth/device/start", bytes.NewReader(b)))
+	var started struct {
+		UserCode string `json:"user_code"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &started); err != nil || rec.Code != http.StatusOK {
+		t.Fatalf("start: %d %s", rec.Code, rec.Body.String())
+	}
+	rec = httptest.NewRecorder()
+	rig.authed.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/v1/auth/device/pending?user_code="+started.UserCode, nil))
+	var got map[string]any
+	_ = json.Unmarshal(rec.Body.Bytes(), &got)
+	if got["replaceable"] != nil {
+		t.Fatalf("a phone without an approval key was offered: %v", got["replaceable"])
+	}
+	body, _ := json.Marshal(map[string]string{"user_code": started.UserCode, "replaces": keyless.DeviceID})
+	rec = httptest.NewRecorder()
+	req := httptest.NewRequest(http.MethodPost, "/v1/auth/device/approve", bytes.NewReader(body))
+	req.Header.Set("Content-Type", "application/json")
+	rig.authed.ServeHTTP(rec, req)
+	if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "replace_refused") {
+		t.Fatalf("a pick of the keyless phone: %d %s", rec.Code, rec.Body.String())
+	}
+	if d, err := devices.Get(ctx, keyless.DeviceID); err != nil || d.IsRevoked() {
+		t.Fatalf("a refused pick touched the keyless phone: %+v %v", d, err)
+	}
+}

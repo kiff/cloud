@@ -276,6 +276,7 @@ main:focus { outline: none; }
 .kf .mark + p { margin-top: 16px; font-weight: 600; max-width: 26ch; }
 /* NVIDIA's member badge, as their file draws it: never recolored or reshaped, and smaller than the kiff mark. */
 .kf .partner { display: block; margin-top: 24px; width: 140px; height: auto; }
+.kf .partner-link { display: block; width: max-content; }
 .kf h2 { margin: 0 0 12px; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; opacity: .55; }
 .kf ul { list-style: none; display: grid; gap: 8px; font-weight: 600; }
 .kf li { font-size: .84rem; }

@@ -1787,6 +1787,12 @@ func (h *ProposalsHandler) resolveApproval(ctx context.Context, id auth.Identity
 		return append(append([]string{}, gateReasons...), rs...)
 	}
 
+	if trialDraftFrom(ctx) != "" {
+		// A trial's call never waits for a person (the owner's (A)): no
+		// approval is opened for it.
+		return h.trialWouldAsk(ctx, id, prop, "the account's contract asks for a person's approval for this tool")
+	}
+
 	callerSuppliedID := strings.TrimSpace(callerApprovalID)
 	base := callerSuppliedID
 	if base == "" {

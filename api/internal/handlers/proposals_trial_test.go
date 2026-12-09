@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -41,6 +42,12 @@ func newSentTrialRig(t *testing.T, extra ...handlers.ProposalsOption) sentTrialR
 // newSentTrialRigFor is newSentTrialRig on the account tenantID.
 func newSentTrialRigFor(t *testing.T, tenantID string, extra ...handlers.ProposalsOption) sentTrialRig {
 	t.Helper()
+	return newSentTrialRigOn(t, tenantID, trialGatewayDomain, extra...)
+}
+
+// newSentTrialRigOn is newSentTrialRigFor with the account's gateway domain.
+func newSentTrialRigOn(t *testing.T, tenantID, gatewayDomain string, extra ...handlers.ProposalsOption) sentTrialRig {
+	t.Helper()
 	ctx := context.Background()
 	tenantStore := tenant.NewMemoryStore()
 	tnt := tenant.Tenant{ID: tenantID, Slug: "tenant-sent-trial", Status: tenant.StatusActive}
@@ -48,7 +55,7 @@ func newSentTrialRigFor(t *testing.T, tenantID string, extra ...handlers.Proposa
 		t.Fatal(err)
 	}
 	src := domain.NewMemorySource()
-	if err := src.Save(ctx, tnt.ID, []byte(trialGatewayDomain)); err != nil {
+	if err := src.Save(ctx, tnt.ID, []byte(gatewayDomain)); err != nil {
 		t.Fatal(err)
 	}
 	rt := cloudruntime.New(cloudruntime.NewMemoryResolver(tenantStore, src, executors.DefaultRegistry()))
@@ -121,8 +128,9 @@ func (r sentTrialRig) used(t *testing.T, card string) int64 {
 
 // Invariant: a call made under a trial its owner started is decided on the
 // trial's Cards alone, drawing on them, and recorded under the trial; a call
-// without it never sees them. Once the trial ends, its calls, held ones
-// included, are refused.
+// without it never sees them. A call that would ask the owner is refused
+// as trial_would_ask and nothing is held. Once the trial ends, its calls
+// are refused.
 // Category: authority
 // Attack: an agent names a trial to get the version's higher limit for its live calls, names another agent's trial, or keeps a held trial call to be approved after the trial ended
 // Refused: only the key of the trial's own agent can name it; live calls get the live Card; after the end, the trial's calls are refused with trial_ended
@@ -163,17 +171,43 @@ func TestDecideATrialsCallOnItsTrialCards(t *testing.T) {
 	if _, d := r.call(t, gatewayKey("other-agent", ""), "tc-other", 100, "drf_try"); d.Outcome != "blocked" || d.Reasons[0] != "trial_draft_not_found" {
 		t.Fatalf("another agent names the trial: %+v", d)
 	}
-	// Past the trial Card: held for the owner, on the trial Card.
-	if _, d := r.call(t, agent, "tc-held", 9500, "drf_try"); d.Outcome != "owner_required" {
+	// Past the trial Card: a trial doesn't wait for its owner (the owner's
+	// (A)). It's told the owner would be asked, and nothing is held.
+	if _, d := r.call(t, agent, "tc-held", 9500, "drf_try"); d.Outcome != "blocked" || len(d.Reasons) == 0 || d.Reasons[0] != "trial_would_ask" {
 		t.Fatalf("9,500 in the trial: %+v", d)
+	}
+	if _, held, err := r.store.GetException(context.Background(), r.tnt, "tc-held"); err != nil || held {
+		t.Fatalf("the trial's call past its Card was held for the owner: %v %v", held, err)
 	}
 	if _, err := r.drafts.EndTrial(context.Background(), r.tnt, "drf_try", agentdrafts.EndedBack, time.Now()); err != nil {
 		t.Fatal(err)
 	}
-	// The held call asked again as it was, and a new one.
-	for call, amount := range map[string]int{"tc-held": 9500, "tc-after": 100} {
-		if _, d := r.call(t, agent, call, amount, "drf_try"); d.Outcome != "blocked" || d.Reasons[0] != "trial_ended" {
+	// A new call after the end is refused as ended; the one past its Card,
+	// asked again as it was, keeps its answer: nothing was held to approve.
+	for call, c := range map[string]struct {
+		amount int
+		reason string
+	}{"tc-held": {9500, "trial_would_ask"}, "tc-after": {100, "trial_ended"}} {
+		if _, d := r.call(t, agent, call, c.amount, "drf_try"); d.Outcome != "blocked" || d.Reasons[0] != c.reason {
 			t.Fatalf("%s after the trial ended: %+v", call, d)
 		}
+	}
+}
+
+// Invariant: a trial's call whose tool the account's contract asks a person
+// to approve is refused as trial_would_ask, and no approval is opened; the
+// same call outside a trial waits for one.
+// Category: authority
+// Attack: a version being tried makes a call that asks for approval, so the owner is asked about a trial nothing will resume
+// Refused: a trial never waits for a person; only the live call opens an approval
+func TestATrialNeverOpensAnApproval(t *testing.T) {
+	t.Parallel()
+	r := newSentTrialRigOn(t, tenant.NewID(), strings.Replace(trialGatewayDomain, "approval: never", "approval: required", 1))
+	agent := gatewayKey("refund-agent", "")
+	if _, d := r.call(t, agent, "tc-approve-trial", 100, "drf_try"); d.Outcome != "blocked" || len(d.Reasons) == 0 || d.Reasons[0] != "trial_would_ask" {
+		t.Fatalf("a trial's call that asks for approval: %+v", d)
+	}
+	if _, d := r.call(t, agent, "tc-approve-live", 100, ""); d.Outcome == "blocked" || d.Outcome == "allowed" {
+		t.Fatalf("the live call that asks for approval: %+v", d)
 	}
 }
