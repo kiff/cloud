@@ -22,9 +22,11 @@ func TestPostgresInsertOnlyKeyInsertsOneLiveKeyPerAgent(t *testing.T) {
 	seedTenant(t, pool, tenantID)
 	store := auth.NewPostgresAPIKeyStore(pool)
 	ctx := context.Background()
+	// The hash input has a separator: without one, "race-1"+"12" and
+	// "race-11"+"2" are the same key, and two rounds collide at random.
 	rec := func(i int, agent string) auth.APIKeyRecord {
 		return auth.APIKeyRecord{ID: "key-" + agent + "-" + strconv.Itoa(i), Tenant: tenantID, Subject: "alice",
-			Roles: []string{auth.RoleSetupReader}, AgentID: agent, KeyHash: sha256.Sum256([]byte(agent + strconv.Itoa(i))), CreatedAt: time.Now().UTC()}
+			Roles: []string{auth.RoleSetupReader}, AgentID: agent, KeyHash: sha256.Sum256([]byte(agent + "/" + strconv.Itoa(i))), CreatedAt: time.Now().UTC()}
 	}
 	if live, ever, err := store.AgentKeys(ctx, tenantID, auth.SetupAgentID); err != nil || live || ever {
 		t.Fatalf("before any key: live %v, ever %v, %v", live, ever, err)
