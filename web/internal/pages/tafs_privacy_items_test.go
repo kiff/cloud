@@ -13,9 +13,10 @@ import (
 // tafs Privacy says what a taf's items are and who sees them, as tafs cloud keeps them: people
 // who manage the taf see all of them; anyone else sees one only if every version it keeps was
 // written while the taf read inside the account only and quotes no one (items.ts shownToMembers,
-// items-store.ts keptReach). An item is kept 30 days after its last change with its last 10
-// versions (ITEM_LIMITS), goes with its taf or the account, and sits in the table's
-// point-in-time copies for up to 35 days like the rest of tafs cloud's table.
+// items-store.ts keptReach). Each item keeps its last 10 versions (ITEM_LIMITS). An item that
+// isn't done is kept until it's marked done; a done item is kept 30 days after its last change.
+// Items go with their taf or the account, and sit in the table's point-in-time copies for up to
+// 35 days like the rest of tafs cloud's table.
 func TestTafsPrivacyNamesWhatATafsItemsKeep(t *testing.T) {
 	var b bytes.Buffer
 	if err := TafsPrivacy().Render(context.Background(), &b); err != nil {
@@ -26,7 +27,8 @@ func TestTafsPrivacyNamesWhatATafsItemsKeep(t *testing.T) {
 		"what a taf makes and keeps up to date for you",
 		"People who manage a taf see all its items.",
 		"sees an item only if, each time it was written, the taf read nothing but your own account's data, and the item quotes no one else",
-		"30 days after their last change, each with its last 10 versions",
+		"each with its last 10 versions: an item that isn't done is kept until it's marked done.",
+		"A done item is kept 30 days after its last change, then deleted automatically within a few days.",
 		"Removing the taf or deleting your account deletes them sooner.",
 		"for up to 35 days, used only to restore it after a failure",
 		"A copy of your data that you ask for includes the items you can see.",
