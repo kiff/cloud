@@ -62,6 +62,7 @@
         },
         "stripe_profile": "profile_vector",
         "stripe_profile_from": "fournitures-exemple.example",
+        "tokens": true,
         "read_at": "2026-01-01T00:00:00Z"
       },
       "want": {
@@ -119,6 +120,7 @@
         },
         "stripe_profile": "profile_vector",
         "stripe_profile_from": "fournitures-exemple.example",
+        "tokens": true,
         "read_at": "2026-01-01T00:00:00Z",
         "tax": "13.33",
         "tax_included": true
@@ -127,6 +129,57 @@
         "outcome": "opened",
         "total": 8000,
         "tax_included": true
+      }
+    },
+    {
+      "id": "profile_tokens_off",
+      "note": "The shop names its Stripe profile, but planque doesn't say it can pay by token: the path is a card fill, never a stop at tokens being off. The harness has no card fill (test mode only), so it's refused, saying why.",
+      "block": {
+        "v": "planque/checkout/v1",
+        "tenant": "t_vector",
+        "op": "op-pay",
+        "grant": "g_shop",
+        "site": "fournitures-exemple.example",
+        "url": "https://fournitures-exemple.example/checkout",
+        "ref": "c7",
+        "lines": [
+          {
+            "item": "Paper, A4, 5 reams",
+            "quantity": 2,
+            "price": "50.00"
+          },
+          {
+            "item": "Pens, blue, box of 50",
+            "quantity": 1,
+            "price": "20.00"
+          }
+        ],
+        "total": "80.00",
+        "currency": "EUR",
+        "shipping": "10.00",
+        "merchant": {
+          "name": "Fournitures Exemple",
+          "country": "FR"
+        },
+        "delivery": {
+          "name": "Exemple SAS",
+          "line1": "1 rue de l'Exemple",
+          "line2": "",
+          "postal_code": "75001",
+          "city": "Paris",
+          "region": "",
+          "country": "FR"
+        },
+        "stripe_profile": "profile_vector",
+        "stripe_profile_from": "fournitures-exemple.example",
+        "read_at": "2026-01-01T00:00:00Z",
+        "tax": "13.33",
+        "tax_included": true
+      },
+      "want": {
+        "outcome": "refused",
+        "reason": "purchase_checkout",
+        "says": "by token isn't on yet"
       }
     },
     {
@@ -170,6 +223,7 @@
         },
         "stripe_profile": "profile_vector",
         "stripe_profile_from": "fournitures-exemple.example",
+        "tokens": true,
         "read_at": "2026-01-01T00:00:00Z",
         "tax": "16.00",
         "tax_included": false
@@ -221,6 +275,7 @@
         },
         "stripe_profile": "profile_vector",
         "stripe_profile_from": "fournitures-exemple.example",
+        "tokens": true,
         "read_at": "2026-01-01T00:00:00Z",
         "tax": "13.33"
       },
@@ -271,6 +326,7 @@
         },
         "stripe_profile": "profile_vector",
         "stripe_profile_from": "fournitures-exemple.example",
+        "tokens": true,
         "read_at": "2026-01-01T00:00:00Z",
         "tax": "16.00",
         "tax_included": true
@@ -322,6 +378,7 @@
         },
         "stripe_profile": "profile_vector",
         "stripe_profile_from": "fournitures-exemple.example",
+        "tokens": true,
         "read_at": "2026-01-01T00:00:00Z",
         "tax": "13.33",
         "tax_included": false
@@ -373,6 +430,7 @@
         },
         "stripe_profile": "profile_vector",
         "stripe_profile_from": "fournitures-exemple.example",
+        "tokens": true,
         "read_at": "2026-01-01T00:00:00Z"
       },
       "want": {
@@ -422,6 +480,7 @@
         },
         "stripe_profile": "profile_vector",
         "stripe_profile_from": "fournitures-exemple.example",
+        "tokens": true,
         "read_at": "2026-01-01T00:00:00Z"
       },
       "want": {
@@ -470,6 +529,7 @@
         },
         "stripe_profile": "profile_vector",
         "stripe_profile_from": "fournitures-exemple.example",
+        "tokens": true,
         "read_at": "2026-01-01T00:00:00Z"
       },
       "want": {
@@ -519,6 +579,7 @@
         },
         "stripe_profile": "profile_vector",
         "stripe_profile_from": "fournitures-exemple.example",
+        "tokens": true,
         "read_at": "2026-01-01T00:00:00Z"
       },
       "want": {
@@ -563,6 +624,7 @@
         },
         "stripe_profile": "profile_vector",
         "stripe_profile_from": "fournitures-exemple.example",
+        "tokens": true,
         "read_at": "2026-01-01T00:00:00Z"
       },
       "want": {
@@ -607,6 +669,7 @@
         },
         "stripe_profile": "profile_vector",
         "stripe_profile_from": "fournitures-exemple.example",
+        "tokens": true,
         "read_at": "2026-01-01T00:00:00Z"
       },
       "want": {
@@ -656,6 +719,7 @@
         },
         "stripe_profile": "profile_vector",
         "stripe_profile_from": "fournitures-exemple.example",
+        "tokens": true,
         "read_at": "2026-01-01T00:00:00Z",
         "nonce": "AAAAAAAAAAAAAAAAAAAAAA"
       },
@@ -706,6 +770,7 @@
         },
         "stripe_profile": "profile_vector",
         "stripe_profile_from": "fournitures-exemple.example",
+        "tokens": true,
         "read_at": "2026-01-01T00:00:00Z"
       },
       "want": {
@@ -755,6 +820,7 @@
         },
         "stripe_profile": "profile_vector",
         "stripe_profile_from": "fournitures-exemple.example",
+        "tokens": true,
         "read_at": "2026-01-01T00:00:00Z"
       },
       "want": {
@@ -804,6 +870,7 @@
         },
         "stripe_profile": "profile_vector",
         "stripe_profile_from": "fournitures-exemple.example",
+        "tokens": true,
         "read_at": "2026-01-01T00:00:00Z"
       },
       "want": {
@@ -854,6 +921,7 @@
         },
         "stripe_profile": "profile_vector",
         "stripe_profile_from": "fournitures-exemple.example",
+        "tokens": true,
         "read_at": "2026-01-01T00:00:00Z"
       },
       "want": {
@@ -903,6 +971,7 @@
         },
         "stripe_profile": "profile_vector",
         "stripe_profile_from": "fournitures-exemple.example",
+        "tokens": true,
         "read_at": "2026-01-01T00:00:00Z"
       },
       "pay": {
@@ -955,6 +1024,7 @@
         },
         "stripe_profile": "profile_vector",
         "stripe_profile_from": "fournitures-exemple.example",
+        "tokens": true,
         "read_at": "2026-01-01T00:00:00Z"
       },
       "pay": {
@@ -1007,6 +1077,7 @@
         },
         "stripe_profile": "profile_vector",
         "stripe_profile_from": "fournitures-exemple.example",
+        "tokens": true,
         "read_at": "2026-01-01T00:00:00Z"
       },
       "want": {
@@ -1050,6 +1121,7 @@
         },
         "stripe_profile": "profile_vector",
         "stripe_profile_from": "fournitures-exemple.example",
+        "tokens": true,
         "read_at": "2026-01-01T00:00:00Z"
       },
       "want": {
@@ -1099,6 +1171,7 @@
         },
         "stripe_profile": "profile_vector",
         "stripe_profile_from": "fournitures-exemple.example",
+        "tokens": true,
         "read_at": "2026-01-01T00:00:00Z"
       },
       "want": {
