@@ -21,12 +21,12 @@ import (
 
 // A sealed fill is a browser step that fills one or two fields with a
 // sign-in saved on the owner's phone (planque's browse_act step {saved:
-// [{ref, part}]}, tafs docs/chrome.md "Release v2 and the seal"). The phone
+// [{ref, part}]}, the tafs Chrome extension's release v2). The phone
 // seals each value to the owner's Chrome, which alone opens it, and the
 // extension fills only with the phone's own release (tafs-chrome/release/v2),
 // which the phone signs when the owner allows the held step, and which the
 // allow carries as {release: {v, chrome_id, op, origin, read_id, fields,
-// nonce, exp, sig, seals}}. A seal is ciphertext KIFF can't open: KIFF keeps
+// nonce, exp, sig, seals}}, each field {field_ref, part, seal_sha256}. A seal is ciphertext KIFF can't open: KIFF keeps
 // the release whole for the gateway, and never writes a seal in an answer,
 // a log line or a decision.
 //
