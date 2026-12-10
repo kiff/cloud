@@ -52,8 +52,10 @@ var (
 var planWordsEN = PlanWords{
 	Line:       func(credits int64) string { return groupedEN(credits) + " credits a month" },
 	NoRollover: "Unused monthly credits end with the month. Packs never expire.",
-	// Only what holds in both stores: the App Store starts a new period at an upgrade, Google Play keeps the billing date.
-	Upgrade: "Your new monthly credits start now.",
+	// Only what holds in both stores: an upgrade starts a new period on the App Store, and on Google Play
+	// too, since the offering asks Play for charge_full_price; what was left of the old plan's credits
+	// ends with its period, and packs are kept apart from it.
+	Upgrade: "Your new monthly credits start now, in place of what's left of your current ones. Packs stay.",
 	Downgrade: func(name string, at time.Time) string {
 		return "You'll move to " + name + " at your next renewal, on " + at.Format("2 January 2006") + ". Until then you keep your current credits."
 	},

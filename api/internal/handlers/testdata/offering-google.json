@@ -47,7 +47,7 @@
         "badge_key": "plans.badge_new",
         "featured": true,
         "change": "upgrade",
-        "change_note": "Your new monthly credits start now.",
+        "change_note": "Your new monthly credits start now, in place of what's left of your current ones. Packs stay.",
         "google_replacement": "charge_full_price"
       },
       {
@@ -71,7 +71,7 @@
         "badge": "Best value",
         "badge_key": "plans.badge_best_value",
         "change": "upgrade",
-        "change_note": "Your new monthly credits start now.",
+        "change_note": "Your new monthly credits start now, in place of what's left of your current ones. Packs stay.",
         "google_replacement": "charge_full_price"
       },
       {
