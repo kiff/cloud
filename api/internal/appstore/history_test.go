@@ -2,12 +2,14 @@ package appstore_test
 
 import (
 	"context"
+	"fmt"
 	"testing"
 	"time"
 
 	"github.com/kiff/cloud/api/internal/appstore"
 	"github.com/kiff/cloud/api/internal/billing"
 	"github.com/kiff/cloud/api/internal/meter"
+	"github.com/kiff/cloud/api/internal/packs"
 	"github.com/kiff/cloud/api/internal/tenant"
 )
 
@@ -231,4 +233,106 @@ func TestAPaidSolosStatesOnTheAppStoreAreShownAsTheyHold(t *testing.T) {
 
 	buy("p-5", "orig-4", time.Now().AddDate(0, 1, 0))
 	r.shown(t, id, step{name: "bought after a revoke", solo: true, sub: "orig-4"})
+}
+
+// used is credits a taf's runs used at a time.
+type used struct {
+	at      time.Time
+	credits int64
+}
+
+// balanceAt is the account's balance at at as /v1/credits/balance reads it: its kind, the period then, that period's tier, the
+// credits the runs used in it and the packs' credits.
+func balanceAt(t *testing.T, tenants tenant.Store, ledger packs.CreditLedger, id string, at time.Time, runs []used) meter.Balance {
+	t.Helper()
+	ctx := context.Background()
+	got, err := tenants.Get(ctx, id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	kind, seats := meter.KindOf(got)
+	from, to := tenant.Period(got, at)
+	in := meter.BalanceIn{Kind: kind, Seats: seats, Tier: tenant.SoloTierIn(got, to)}
+	for _, u := range runs {
+		if !u.at.Before(from) && u.at.Before(to) && !u.at.After(at) {
+			in.Used += u.credits
+		}
+	}
+	if in.PacksDrawn, in.PacksLeft, err = ledger.Credits(ctx, id, from, to); err != nil {
+		t.Fatal(err)
+	}
+	return meter.ComputeBalance(in)
+}
+
+// wantBalance checks b's tier, included and used credits, packs and what's left.
+func wantBalance(t *testing.T, name string, b meter.Balance, tier tenant.SoloTier, included, usedCredits, packsLeft int64) {
+	t.Helper()
+	if b.Kind != meter.BalanceSolo || b.Tier != tier || b.Included != included || b.Used != usedCredits || b.PacksLeft != packsLeft ||
+		b.Left == nil || *b.Left != included+packsLeft-usedCredits {
+		left := "nil"
+		if b.Left != nil {
+			left = fmt.Sprint(*b.Left)
+		}
+		t.Fatalf("%s: %s %q included %d used %d packs %d left %s; want %q included %d used %d packs %d left %d", name, b.Kind, b.Tier,
+			b.Included, b.Used, b.PacksLeft, left, tier, included, usedCredits, packsLeft, included+packsLeft-usedCredits)
+	}
+}
+
+// Invariant: an App Store Solo account's credits through a plan change: Solo with credits used and a pack bought, an upgrade to
+// Plus, and a downgrade back to Solo at the renewal; each period has its own tier's credits and counts only its own runs, and
+// the pack's credits stay through both changes
+// Category: money
+// Attack: an upgrade that kept the old period would count Solo's runs against Plus; a downgrade applied when the app sends it
+// would take Plus's credits from a period paid for at Plus; a change that touched the packs would lose credits paid for
+// Refused: the downgrade's period, sent by the app before it starts, until its renewal
+func TestAPlanChangeHistoryOnTheAppStore(t *testing.T) {
+	ctx := context.Background()
+	r, on := switchedRig(t)
+	*on = true
+	r.p.WithCredits(r.ledger)
+	solo, plus := r.catalog.Solo.AppleProduct, tierProduct(t, r, "plus")
+	id, token := r.account(t, map[string]any{tenant.MetadataKeyPlan: string(tenant.PlanTrial)})
+	clock := now
+	r.p.WithClock(func() time.Time { return clock })
+	balance := func(at time.Time, runs []used) meter.Balance { return balanceAt(t, r.tenants, r.ledger, id, at, runs) }
+
+	if res, err := r.p.Purchased(ctx, decoded(t, txn("s-1", solo, token, now, now.AddDate(0, 1, 0))), appstore.Caller{TenantID: id}); err != nil || res.Action != "solo" {
+		t.Fatalf("Solo: %+v %v", res, err)
+	}
+	runs := []used{{now.AddDate(0, 0, 2), 300}}
+	clock = now.AddDate(0, 0, 3)
+	if _, err := r.p.Purchased(ctx, decoded(t, txn("k-1", "bot.tafs.credits.500", token, clock, time.Time{})), appstore.Caller{TenantID: id}); err != nil {
+		t.Fatalf("a 500-credit pack: %v", err)
+	}
+	wantBalance(t, "Solo, 300 used, a pack", balance(now.AddDate(0, 0, 5), runs), tenant.TierSolo, meter.SoloIncludedCredits, 300, 500)
+
+	// The upgrade, ten days in: Apple starts Plus's period now. Solo's unused credits end with its period; the pack stays.
+	up := now.AddDate(0, 0, 10)
+	clock = up
+	if res, err := r.p.Purchased(ctx, decoded(t, txn("s-2", plus, token, up, up.AddDate(0, 1, 0))), appstore.Caller{TenantID: id}); err != nil || res.Action != "solo" {
+		t.Fatalf("the upgrade: %+v %v", res, err)
+	}
+	wantBalance(t, "upgraded to Plus", balance(up.AddDate(0, 0, 1), runs), tenant.TierPlus, meter.SoloPlusIncludedCredits, 0, 500)
+	runs = append(runs, used{up.AddDate(0, 0, 2), 1000})
+	wantBalance(t, "Plus, 1000 used", balance(up.AddDate(0, 0, 3), runs), tenant.TierPlus, meter.SoloPlusIncludedCredits, 1000, 500)
+
+	// The downgrade, chosen five days into Plus: it takes effect at the renewal, and the app may send its period before then.
+	renew := up.AddDate(0, 1, 0)
+	clock = up.AddDate(0, 0, 5)
+	if res, err := r.p.Purchased(ctx, decoded(t, txn("s-3", solo, token, renew, renew.AddDate(0, 1, 0))), appstore.Caller{TenantID: id}); err != nil || !res.Ignored {
+		t.Fatalf("the downgrade, sent before it starts: %+v %v", res, err)
+	}
+	wantBalance(t, "a downgrade chosen", balance(up.AddDate(0, 0, 6), runs), tenant.TierPlus, meter.SoloPlusIncludedCredits, 1000, 500)
+	wantBalance(t, "Plus's last hour", balance(renew.Add(-time.Hour), runs), tenant.TierPlus, meter.SoloPlusIncludedCredits, 1000, 500)
+
+	clock = renew
+	renewal := decoded(t, txn("s-3", solo, token, renew, renew.AddDate(0, 1, 0)))
+	if res, err := r.p.Notify(ctx, appstore.Notification{NotificationType: appstore.DidRenew, NotificationUUID: "n-renew"}, &renewal); err != nil || res.Action != "solo" {
+		t.Fatalf("the renewal at Solo: %+v %v", res, err)
+	}
+	wantBalance(t, "Solo again", balance(renew.Add(time.Hour), runs), tenant.TierSolo, meter.SoloIncludedCredits, 0, 500)
+	got, _ := r.tenants.Get(ctx, id)
+	if tenant.SoloTierIn(got, renew) != tenant.TierPlus || tenant.SoloTierIn(got, renew.AddDate(0, 1, 0)) != tenant.TierSolo {
+		t.Fatalf("the tier history: %v", got.Metadata[tenant.MetadataKeySoloTierHistory])
+	}
 }
