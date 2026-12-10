@@ -64,10 +64,6 @@ type CheckoutBlock struct {
 	SiteDomain string     `json:"site_domain,omitempty"`
 	Expires    *time.Time `json:"expires,omitempty"`
 	Nonce      string     `json:"nonce,omitempty"`
-	// Tokens is planque's word that it can pay this checkout by token (its
-	// token client is set). KIFF reads it, never assumes it: left out, the
-	// path is a card fill.
-	Tokens bool `json:"tokens,omitempty"`
 }
 
 // BlockMerchant is the shop as its page names itself.
@@ -164,11 +160,8 @@ func Exponent(cur string) int {
 }
 
 // Read is the block as a checkout read. The path is the case's to decide:
-// a token where the shop's own site names its Stripe profile and planque
-// says it can pay by token, else a card fill. A token that's off steps to a
-// card fill, never stops (design/payment-route-choice.md, rule c): without
-// it, a shop naming its profile would stop at planque's "tokens are off"
-// where a card fill would pay.
+// a token where the shop's own site names its Stripe profile, else a card
+// fill.
 func (b CheckoutBlock) Read() CheckoutRead {
 	r := CheckoutRead{Site: b.Site, Lines: b.Lines, Shipping: b.Shipping, Tax: b.Tax, TaxIncluded: b.TaxIncluded, Total: b.Total, Currency: b.Currency,
 		StripeProfile: b.StripeProfile, StripeProfileFrom: b.StripeProfileFrom, Path: "card_fill", TotalMinor: b.TotalMinor}
@@ -179,7 +172,7 @@ func (b CheckoutBlock) Read() CheckoutRead {
 		r.Delivery = *b.Delivery
 	}
 	r.DeliveryConflict = b.DeliveryConflict
-	if b.StripeProfile != "" && b.Tokens {
+	if b.StripeProfile != "" {
 		r.Path = "token"
 	}
 	return r

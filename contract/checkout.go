@@ -24,7 +24,7 @@ var PayCheckoutFields = []string{"lines", "total", "currency", "shipping", "tax"
 // BlockOwnFields are the block's own fields: who signed it, for which op and
 // page, when, and planque's reading of its total. Never part of the checkout
 // a pay compares.
-var BlockOwnFields = []string{"v", "tenant", "op", "grant", "site", "url", "ref", "read_at", "total_minor", "scale", "site_domain", "expires", "nonce", "tokens"}
+var BlockOwnFields = []string{"v", "tenant", "op", "grant", "site", "url", "ref", "read_at", "total_minor", "scale", "site_domain", "expires", "nonce"}
 
 // CheckoutBlock is planque's signed account of the checkout a pay acts on, as
 // it travels to KIFF: the shape both sides build and read. KIFF's own copy
@@ -58,11 +58,6 @@ type CheckoutBlock struct {
 	SiteDomain        string     `json:"site_domain,omitempty"`
 	Expires           *time.Time `json:"expires,omitempty"`
 	Nonce             string     `json:"nonce,omitempty"`
-	// Tokens is planque's word that it can pay this checkout by token (its
-	// token client is set). Left out, it can't, and KIFF pays by card fill
-	// even where the shop names its Stripe profile: a token that's off steps
-	// to card fill, never stops.
-	Tokens bool `json:"tokens,omitempty"`
 }
 
 // CheckoutLine is one row of the checkout: its price is the row's total.

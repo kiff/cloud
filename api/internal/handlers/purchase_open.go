@@ -289,9 +289,6 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 	}
 	read := b.Read()
 	if read.Path == "card_fill" && !po.cardFill {
-		if read.StripeProfile != "" {
-			return refuse(reasonPurchaseCheckout, "paying this shop by token isn't on yet, and paying by card fill is for test mode only; nothing was bought")
-		}
 		return refuse(reasonPurchaseCheckout, "this shop takes no token, and paying by card fill is for test mode only; nothing was bought")
 	}
 	// Only for a business Cards that buy are offered to (its country, as the
