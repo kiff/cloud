@@ -280,15 +280,32 @@ func (t Tool) ownerAsk() string {
 	return ""
 }
 
-// withHold marks params with the run's hold (HoldHeader): its code
-// replaces the tool's own (each_call, sealed_money), so the owner reads why
-// this call waits. A sealed fill keeps its own: it is allowed only with the
-// phone's release. Taken out before the call is compared or recorded
-// (apps/api takeOwnerAsk), so it never changes what a yes binds.
-func (a *agent) withHold(params map[string]any) {
-	if a.hold && params[OwnerAskParam] != OwnerAskSealedFill {
-		params[OwnerAskParam] = OwnerAskRunRecord
+// OwnerAskToolParam carries, beside a run's hold (OwnerAskRunRecord), the
+// code the call asks its owner with on its own (each_call, sealed_money, a
+// refund's or an invoice's), so KIFF still refuses it where a Card set to
+// stop would refuse it without the hold: the hold only ever adds an ask,
+// never takes one away (apps/api GatewayOwnerAskToolParam).
+const OwnerAskToolParam = "kiff_owner_ask_tool"
+
+// withHold is params as KIFF is asked with them under the run's hold
+// (HoldHeader): its code takes the ask's place, so the owner reads why this
+// call waits, and the call's own code, if any, goes beside it
+// (OwnerAskToolParam). A sealed fill keeps its own: it is allowed only with
+// the phone's release. Applied when the call is sent to KIFF (proposal,
+// trialResult), after every own code is set, on a copy: a path that skips its
+// own code when one is set never mistakes the hold's for it. Both are taken
+// out before the call is compared or recorded (apps/api takeOwnerAsk), so
+// they never change what a yes binds.
+func (a *agent) withHold(params map[string]any) map[string]any {
+	if !a.hold || params[OwnerAskParam] == OwnerAskSealedFill {
+		return params
 	}
+	held := maps.Clone(params)
+	if own, _ := held[OwnerAskParam].(string); own != "" {
+		held[OwnerAskToolParam] = own
+	}
+	held[OwnerAskParam] = OwnerAskRunRecord
+	return held
 }
 
 // forwardArgs is the exact argument object sent to the tool: the agent's
@@ -1088,7 +1105,6 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 	if err != nil {
 		return nil, "", err
 	}
-	a.withHold(params)
 	// A tool that reads its amount does so before anything else, trials and
 	// retries included: no path decides it without the amount (amount.go).
 	if why := a.withLookedUpAmount(ctx, t, params, asJSON(args)); why != "" {
@@ -1157,7 +1173,7 @@ func operationReused(op string) json.RawMessage {
 func (a *agent) proposal(ctx context.Context, t Tool, in invocation.Invocation, params map[string]any, body json.RawMessage) kiffapi.Proposal {
 	words := tafWordsFrom(ctx)
 	p := kiffapi.Proposal{ID: in.Key, Domain: Domain, EntityID: in.Key, EntityType: "ToolCall",
-		ActionName: t.Name, ActorID: a.me.AgentID, Parameters: params, TrialDraft: a.trialDraft, RunGrant: a.runGrant, AgentRun: a.agentRun,
+		ActionName: t.Name, ActorID: a.me.AgentID, Parameters: a.withHold(params), TrialDraft: a.trialDraft, RunGrant: a.runGrant, AgentRun: a.agentRun,
 		TafAbout: words.About, TafReason: words.Reason, BrowserBlock: browserBlockFrom(ctx)}
 	if t.needsPermit() {
 		p.Permit = &kiffapi.PermitRequest{Audience: t.Audience, Tool: t.UpstreamTool, Arguments: body}

@@ -6,6 +6,7 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"os"
@@ -212,6 +213,35 @@ func TestARunsHoldWaitsForItsOwnerThroughTheGateway(t *testing.T) {
 		if after := calls(c.addr); after != before+1 {
 			t.Fatalf("%s with other arguments reached its tool: %d", c.name, after)
 		}
+	}
+
+	// A Card set to stop: an unreviewed call (irreversible, so it asks on its
+	// own) is refused with the run's hold exactly as without it, through the
+	// relay and through another server; nothing is held or sent. The hold
+	// only ever adds an ask.
+	stopKey := key(map[string]any{"label": "agent-stop", "agent_id": "agt_stop", "roles": []string{"gateway_agent"}})
+	if code, out := issueCard(t, api, owner, tenantID, map[string]any{"id": "card-run-stop", "subject": "agt_stop", "domain": "gateway", "on_exceed": "refuse",
+		"grants": grants, "aggregates": []map[string]any{{"quantity": "count", "limit": 10, "window": "calendar_day"}}}); code != http.StatusCreated && code != http.StatusOK {
+		t.Fatalf("issue the Card set to stop: %d %v", code, out)
+	}
+	heldBefore := len(held("en"))
+	for _, c := range []struct{ name, addr string }{{"act_relay", relay}, {"send_note", other}} {
+		before := calls(c.addr)
+		for _, hold := range []bool{false, true} {
+			saved := agentKey
+			agentKey = stopKey
+			code, kiff, raw := mcp(hold, c.name, args(fmt.Sprintf("op-stop-%s-%v", c.name, hold), "https://example.test/"))
+			agentKey = saved
+			if code != http.StatusOK || kiff["state"] != "refused" || kiff["sent"] != "no" {
+				t.Fatalf("%s on a Card set to stop (hold %v): %d %s", c.name, hold, code, raw)
+			}
+		}
+		if after := calls(c.addr); after != before {
+			t.Fatalf("%s on a Card set to stop reached its tool: %d, was %d", c.name, after, before)
+		}
+	}
+	if got := len(held("en")); got != heldBefore {
+		t.Fatalf("a Card set to stop held a call: %d held, was %d", got, heldBefore)
 	}
 
 	// A hold nobody answers expires: its retry isn't sent, and the owner's

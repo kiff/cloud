@@ -206,3 +206,81 @@ func TestNoRunHoldNoAskOnACardSetToStop(t *testing.T) {
 		t.Fatalf("a call without the hold held an exception: %+v", es)
 	}
 }
+
+// countedCard opens the irreversible class on refunds and counts 10 calls a
+// day: a reviewed irreversible call runs within that count (CardsAnswer).
+func countedCard(id, policy string) mandate.Mandate {
+	m := stopCard(id, policy)
+	m.Grants[0].Opens = []mandate.Opening{{Class: mandate.ClassIrreversible}}
+	m.Aggregates = append(m.Aggregates, mandate.Aggregate{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 10, Window: mandate.WindowCalendarDay})
+	return m
+}
+
+func reviewedIrreversible(amount int64) mandate.Request {
+	req := refund(amount)
+	req.K4, req.Class = true, mandate.ClassIrreversible
+	return req
+}
+
+// Invariant: a retry never asks less than its hold, whatever its own terms. A call the run held (run_record), retried without the header as a reviewed irreversible call that a counted opening would let through, stays held: the hold's terms, not the retry's, decide whether a count answers it. On a Card set to stop, that retry's own ask stays beside the hold, so it's refused as the first call would be when its own ask stands.
+// Category: authority
+// Attack: a run gets a post held, then retries it without KIFF-Hold so that its own each-call ask, which a Card's count answers, replaces the hold's, and the post goes with no one's yes
+// Refused: the retry stays held under the same exception and nothing is drawn
+func TestARetryWithoutTheHoldNeverLetsACountAnswerIt(t *testing.T) {
+	ctx := context.Background()
+	r := newRig(t, countedCard("card-c", mandate.OnExceedOwner))
+	first := reviewedIrreversible(1000)
+	first.OwnerAsk, first.OwnerAskWhy = mandate.OwnerAskRunRecord, "this call waits for the owner's approval"
+	held, err := r.a.Authorize(ctx, tenantID, "p1", first)
+	if err != nil || held.Outcome != mandate.OutcomeOwnerRequired {
+		t.Fatalf("held: %+v %v", held, err)
+	}
+	retry := reviewedIrreversible(1000)
+	retry.OwnerAsk, retry.OwnerAskWhy, retry.OwnerAskUnlessCounted = "each_call", "every call of this tool waits for approval", true
+	if d, _ := r.a.Authorize(ctx, tenantID, "p1", retry); d.Outcome != mandate.OutcomeOwnerRequired || d.ExceptionID != held.ExceptionID {
+		t.Fatalf("the retry without the hold: %+v", d)
+	}
+	if r.used("card-c") != 0 {
+		t.Fatalf("the retry drew: %d", r.used("card-c"))
+	}
+	// Without any hold, the same call runs within the Card's count.
+	if d, _ := r.a.Authorize(ctx, tenantID, "p2", retry); d.Outcome != mandate.OutcomeWithinLimit {
+		t.Fatalf("a call that never asked the run's hold: %+v", d)
+	}
+}
+
+// Invariant: beside the run's hold, the call's own ask decides what a Card set to stop does: one a counted opening answers lets the hold come home; one no count answers (its tool's, money's) is refused as without the hold.
+// Category: authority
+// Attack: the run's hold turns a Card's stop into an ask for a call that asks on its own
+// Refused: an own ask no count answers is refused with the hold; one the Card's count answers comes home
+func TestTheCallsOwnAskBesideTheHoldDecidesAStopCard(t *testing.T) {
+	ctx := context.Background()
+	held := func(unlessCounted bool) mandate.Decision {
+		t.Helper()
+		r := newRig(t, countedCard("card-c", mandate.OnExceedRefuse))
+		req := reviewedIrreversible(1000)
+		req.OwnerAsk, req.OwnerAskWhy = mandate.OwnerAskRunRecord, "this call waits for the owner's approval"
+		req = mandate.WithOwnAsk(req, unlessCounted)
+		d, err := r.a.Authorize(ctx, tenantID, "p1", req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if td, err := r.a.Trial(ctx, tenantID, "run-1", req); err != nil || td.Outcome != d.Outcome {
+			t.Fatalf("the trial says %+v, the call %+v (%v)", td, d, err)
+		}
+		return d
+	}
+	if d := held(true); d.Outcome != mandate.OutcomeOwnerRequired {
+		t.Fatalf("an own ask the count answers: %+v", d)
+	}
+	if d := held(false); d.Allowed() || d.Outcome == mandate.OutcomeOwnerRequired || d.ExceptionID != "" {
+		t.Fatalf("an own ask no count answers: %+v", d)
+	}
+	// WithOwnAsk keeps the stricter terms when given twice.
+	for _, order := range [][2]bool{{true, false}, {false, true}} {
+		req := mandate.WithOwnAsk(mandate.WithOwnAsk(mandate.Request{}, order[0]), order[1])
+		if !req.OwnAsks || req.OwnAsksUnlessCounted {
+			t.Fatalf("own asks merged %v: %+v", order, req)
+		}
+	}
+}

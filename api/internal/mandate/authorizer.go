@@ -403,8 +403,18 @@ func (a *Authorizer) decide(ctx context.Context, tx CardTx, ms []Mandate, tenant
 	// one's yes. Another code in its place (an unreviewed call's own, from
 	// classInto) still asks, but would reword what the owner was asked. An
 	// approved hold is then redeemed as asked.
+	// It keeps the hold's terms too: a retry whose own code may be answered
+	// by a count never lets a count answer the hold's. A retry sent without
+	// the run's hold keeps its own ask beside it (Request.OwnAsks), so a
+	// Card set to stop refuses it as it would the first call.
 	if found && ex.Request.OwnerAsk != "" && (ex.Status == ExceptionHeld || ex.Status == ExceptionApproved) {
-		req.OwnerAsk, req.OwnerAskWhy = ex.Request.OwnerAsk, ex.Request.OwnerAskWhy
+		if ex.Request.OwnerAsk == OwnerAskRunRecord && req.OwnerAsk != "" && req.OwnerAsk != OwnerAskRunRecord {
+			req = WithOwnAsk(req, req.OwnerAskUnlessCounted)
+		}
+		if ex.Request.OwnAsks {
+			req = WithOwnAsk(req, ex.Request.OwnAsksUnlessCounted)
+		}
+		req.OwnerAsk, req.OwnerAskWhy, req.OwnerAskUnlessCounted = ex.Request.OwnerAsk, ex.Request.OwnerAskWhy, ex.Request.OwnerAskUnlessCounted
 		if len(req.OwnerAskValues) == 0 {
 			req.OwnerAskValues = ex.Request.OwnerAskValues
 		}
@@ -453,8 +463,9 @@ func (a *Authorizer) decide(ctx context.Context, tx CardTx, ms []Mandate, tenant
 	for _, m := range ms {
 		byID[m.ID] = m
 	}
+	spareHold := !ownAskStands(ms, req, now)
 	for _, b := range breaches {
-		if refuses(b, byID[b.MandateID]) {
+		if refuses(b, byID[b.MandateID], spareHold) {
 			return Decision{Outcome: b.Outcome, MandateID: b.MandateID, Quantity: b.Quantity,
 				Limit: b.Limit, Used: b.Used, Draw: b.Draw, Reason: b.Reason}, nil
 		}
