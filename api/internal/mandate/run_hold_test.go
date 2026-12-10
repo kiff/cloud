@@ -284,3 +284,51 @@ func TestTheCallsOwnAskBesideTheHoldDecidesAStopCard(t *testing.T) {
 		}
 	}
 }
+
+// Invariant: a retry of a call its run held keeps every ask the call was held with, and its own ask beside the hold: on a Card set to stop, it's refused whenever the first call, carrying those asks, would have been. A retry that carries the hold alone, of a call held with the hold alone, stays held.
+// Category: authority
+// Attack: a run gets a post held with its tool's own ask beside the hold, the owner sets the Card to stop, and the run retries with the hold alone, so the hold turns the stop into an ask; or a run gets a post held with the hold alone, then retries without the header with its tool's own code, so the code never decides the stop
+// Refused: both retries are refused on the Card set to stop, nothing is drawn, and nothing is allowed
+func TestARetryKeepsTheOwnAskBesideTheHold(t *testing.T) {
+	ctx := context.Background()
+	refused := func(what string, d mandate.Decision, err error) {
+		t.Helper()
+		if err != nil || d.Allowed() || d.Outcome == mandate.OutcomeOwnerRequired {
+			t.Fatalf("%s: %+v %v", what, d, err)
+		}
+	}
+
+	// Held with the tool's own ask beside the hold, on a Card that comes
+	// home; its owner then sets the Card to stop.
+	r := newRig(t, stopCard("card-s", mandate.OnExceedOwner))
+	if held, err := r.a.Authorize(ctx, tenantID, "p1", mandate.WithOwnAsk(runHeld(1000), false)); err != nil || held.Outcome != mandate.OutcomeOwnerRequired {
+		t.Fatalf("held: %+v %v", held, err)
+	}
+	if err := r.store.Issue(ctx, stopCard("card-s", mandate.OnExceedRefuse), "owner@x"); err != nil {
+		t.Fatal(err)
+	}
+	d, err := r.a.Authorize(ctx, tenantID, "p1", runHeld(1000))
+	refused("a retry with the hold alone, of a call held with its own ask", d, err)
+	if r.used("card-s") != 0 {
+		t.Fatalf("the retry drew: %d", r.used("card-s"))
+	}
+
+	// Held with the hold alone on a Card set to stop: it came home.
+	r = newRig(t, stopCard("card-t", mandate.OnExceedRefuse))
+	held, err := r.a.Authorize(ctx, tenantID, "p1", runHeld(1000))
+	if err != nil || held.Outcome != mandate.OutcomeOwnerRequired {
+		t.Fatalf("held: %+v %v", held, err)
+	}
+	if again, _ := r.a.Authorize(ctx, tenantID, "p1", runHeld(1000)); again.Outcome != mandate.OutcomeOwnerRequired || again.ExceptionID != held.ExceptionID {
+		t.Fatalf("a retry with the hold alone stays held: %+v", again)
+	}
+	// Retried without the header, with its tool's own code: that code
+	// stays beside the hold, and the Card's stop refuses it.
+	own := refund(1000)
+	own.OwnerAsk, own.OwnerAskWhy = "each_call", "every call of this tool waits for approval"
+	d, err = r.a.Authorize(ctx, tenantID, "p1", own)
+	refused("a retry without the header, with its own code", d, err)
+	if r.used("card-t") != 0 {
+		t.Fatalf("the retry drew: %d", r.used("card-t"))
+	}
+}
