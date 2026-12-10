@@ -451,7 +451,7 @@ var emailCardLinesEU = map[string]EmailLines{
 		"OpensMoney":                            "Lahko premika denar",
 		"OpensDelete":                           "Lahko briše",
 		"OpensIrreversible":                     "Lahko naredi nekaj, česar ni mogoče razveljaviti",
-		"OpensUnproved":                         "Lahko naredi nekaj, česar njegova aplikacija ne navaja: vam zaračuna, pošlje, izbriše ali deli, morda za vedno",
+		"OpensUnproved":                         "Lahko naredi nekaj, česar njegova aplikacija ne navaja: zaračuna vam, pošlje, izbriše ali deli, morda za vedno",
 		"OnlyWhen":                              "samo ko je {0} {1}",
 		"OnlyTo":                                "samo za: {0}",
 		"OnlyOneOf":                             "samo ko je {0} eno od: {1}",
