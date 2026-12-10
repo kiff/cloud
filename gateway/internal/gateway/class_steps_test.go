@@ -135,7 +135,7 @@ func TestAGetFormSubmitIsAWriteAndNothingElseIs(t *testing.T) {
 		}
 	}
 	irreversible := map[string]map[string]any{
-		// qa-kiff's seven.
+		// The seven refusals the review asked for.
 		"http":               submit(get("http://shop.example/search")),
 		"javascript:":        submit(get("javascript:alert(1)")),
 		"data:":              submit(get("data:text/html,<form>")),

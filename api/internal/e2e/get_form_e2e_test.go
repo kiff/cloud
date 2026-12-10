@@ -23,6 +23,10 @@ import (
 // leaves irreversible closed, so it's refused and never reaches the tool.
 // Two unrelated pages: a shop's search button and a library catalogue's
 // filter. Decided by the form's method and action, never a word on the page.
+// Through a connection that isn't a relay, the same browse_act names the
+// browser app but the gateway keeps no app for it: the driver's mark isn't
+// trusted there, so the GET submit and the POST are both irreversible,
+// refused, and never reach that server.
 func TestAGetFormSubmitIsAWriteThroughTheGateway(t *testing.T) {
 	if os.Getenv("KIFF_E2E") != "1" {
 		t.Skip("set KIFF_E2E=1 (and KIFF_TEST_POSTGRES_URL) to run the end-to-end test")
@@ -52,6 +56,9 @@ func TestAGetFormSubmitIsAWriteThroughTheGateway(t *testing.T) {
 	relay := freeAddr(t)
 	start(t, toolBin, nil, "http://"+relay+"/calls", "-addr", relay, "-token", relayToken, "-tools", tools("browse_act"))
 	relayURL := "http://" + relay + "/mcp/" + tenantID + "/grt_e2e"
+	// Another server, not a relay, serving a tool of the same name.
+	direct := freeAddr(t)
+	start(t, toolBin, nil, "http://"+direct+"/calls", "-addr", direct, "-tools", tools("browse_act"))
 
 	universal := "KIFF_K4_UNIVERSAL=" + tenantID + "@" + time.Now().Add(-time.Hour).UTC().Format(time.RFC3339)
 	apiAddr, gwAddr := freeAddr(t), freeAddr(t)
@@ -75,10 +82,14 @@ func TestAGetFormSubmitIsAWriteThroughTheGateway(t *testing.T) {
 		"mode": "relay", "credential": relayToken, "audience": relayURL, "idempotency_argument": "op", "app": "browser"}); code != http.StatusCreated {
 		t.Fatalf("connect the relay's browse_act: %d %v", code, out)
 	}
+	if code, out := call(t, http.MethodPost, gw+"/v1/connections", owner, map[string]any{"name": "act_direct", "url": "http://" + direct + "/",
+		"tool": "browse_act", "mode": "verify", "audience": "http://" + direct + "/", "idempotency_argument": "op", "app": "browser"}); code != http.StatusCreated {
+		t.Fatalf("connect browse_act on a server that isn't a relay: %d %v", code, out)
+	}
 	// One Card that counts the act's writes and leaves irreversible closed:
 	// a write goes on the Card's count, an irreversible act is refused.
 	if code, out := issueCard(t, api, owner, tenantID, map[string]any{"id": "card-search", "subject": "agt_search", "domain": "gateway",
-		"grants": []map[string]any{{"action": "act_relay"}}, "aggregates": []map[string]any{{"quantity": "count", "limit": 20, "window": "calendar_day"}}}); code != http.StatusCreated && code != http.StatusOK {
+		"grants": []map[string]any{{"action": "act_relay"}, {"action": "act_direct"}}, "aggregates": []map[string]any{{"quantity": "count", "limit": 20, "window": "calendar_day"}}}); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card: %d %v", code, out)
 	}
 	calls := func(addr string) int64 {
@@ -92,11 +103,11 @@ func TestAGetFormSubmitIsAWriteThroughTheGateway(t *testing.T) {
 		_ = json.NewDecoder(resp.Body).Decode(&c)
 		return c.Received + c.Calls
 	}
-	act := func(op string, form map[string]any, label string) (int, map[string]any, string) {
+	act := func(tool, op string, form map[string]any, label string) (int, map[string]any, string) {
 		t.Helper()
 		step := map[string]any{"click": "b1", "label": label, "submits": true, "form": form}
 		code, out := call(t, http.MethodPost, gw+"/mcp", agentKey, map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/call",
-			"params": map[string]any{"name": "act_relay", "arguments": map[string]any{"steps": []any{step}, "op": op}}})
+			"params": map[string]any{"name": tool, "arguments": map[string]any{"steps": []any{step}, "op": op}}})
 		raw, _ := json.Marshal(out)
 		res, _ := out["result"].(map[string]any)
 		meta, _ := res["_meta"].(map[string]any)
@@ -111,7 +122,7 @@ func TestAGetFormSubmitIsAWriteThroughTheGateway(t *testing.T) {
 		{"a library catalogue's filter", "Apply", map[string]any{"method": "GET", "action": "https://catalogue.library.example/records"}},
 	} {
 		before := calls(relay)
-		code, kiff, raw := act(fmt.Sprintf("op-get-%d", i), c.form, c.label)
+		code, kiff, raw := act("act_relay", fmt.Sprintf("op-get-%d", i), c.form, c.label)
 		if code != http.StatusOK || kiff["sent"] == "no" || kiff["state"] == "held" || kiff["state"] == "refused" {
 			t.Errorf("%s, a GET submit: %d %s", c.page, code, raw)
 		}
@@ -127,12 +138,26 @@ func TestAGetFormSubmitIsAWriteThroughTheGateway(t *testing.T) {
 		{"the catalogue's form over http", "Apply", map[string]any{"method": "get", "action": "http://catalogue.library.example/records"}},
 	} {
 		before := calls(relay)
-		_, kiff, raw := act(fmt.Sprintf("op-not-get-%d", i), c.form, c.label)
+		_, kiff, raw := act("act_relay", fmt.Sprintf("op-not-get-%d", i), c.form, c.label)
 		if kiff["sent"] != "no" || kiff["state"] != "refused" || !strings.Contains(raw, "mandate_category_closed") {
 			t.Errorf("%s: not refused as irreversible: %s", c.page, raw)
 		}
 		if after := calls(relay); after != before {
 			t.Errorf("%s reached the tool", c.page)
+		}
+	}
+	// Not a relay: the shop's GET search and its POST are both refused.
+	for i, form := range []map[string]any{
+		{"method": "get", "action": "https://shop.example/search"},
+		{"method": "post", "action": "https://shop.example/search"},
+	} {
+		before := calls(direct)
+		_, kiff, raw := act("act_direct", fmt.Sprintf("op-direct-%d", i), form, "Search")
+		if kiff["sent"] != "no" || kiff["state"] != "refused" || !strings.Contains(raw, "mandate_category_closed") {
+			t.Errorf("not a relay, %s: not refused as irreversible: %s", form["method"], raw)
+		}
+		if after := calls(direct); after != before {
+			t.Errorf("not a relay, %s reached the server", form["method"])
 		}
 	}
 }
