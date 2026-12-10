@@ -32,14 +32,13 @@ func historyRig(t *testing.T) (*rig, *appstore.Processor, *appstore.Processor) {
 	return r, play, apple
 }
 
-// shownStep reads the account after one step of its history: whether the app is shown Solo, whether a test grant's
-// marker is on it, the Play subscription last recorded on it ("" for none; an end keeps it), and who bills a Solo.
+// shownStep reads the account after one step of its history: whether the app is shown Solo (billed by Google), whether a
+// test grant's marker is on it, and the Play subscription last recorded on it ("" for none; an end keeps it).
 type shownStep struct {
 	name     string
 	solo     bool
 	marker   bool
 	purchase string
-	billed   tenant.BillingSource
 }
 
 func (r *rig) shown(t *testing.T, id string, s shownStep) {
@@ -56,11 +55,8 @@ func (r *rig) shown(t *testing.T, id string, s shownStep) {
 	if p := got.Metadata[playstore.MetaPurchaseToken]; p != s.purchase && !(s.purchase == "" && (p == nil || p == "")) {
 		t.Fatalf("%s: subscription %v, want %q", s.name, p, s.purchase)
 	}
-	if billed := s.billed; s.solo && billed == "" {
-		billed = tenant.BillingGoogle
-		if tenant.BillingSourceOf(got) != billed {
-			t.Fatalf("%s: billed by %q, want %q", s.name, tenant.BillingSourceOf(got), billed)
-		}
+	if s.solo && tenant.BillingSourceOf(got) != tenant.BillingGoogle {
+		t.Fatalf("%s: billed by %q, want Google", s.name, tenant.BillingSourceOf(got))
 	}
 }
 
