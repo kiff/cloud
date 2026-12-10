@@ -57,7 +57,7 @@ func Trial(ms []Mandate, req Request, usage Usage, now time.Time) (Decision, err
 	}
 	reasons := make([]string, 0, len(breaches))
 	for _, b := range breaches {
-		if !byID[b.MandateID].ComesHome() {
+		if refuses(b, byID[b.MandateID]) {
 			return Decision{Outcome: b.Outcome, MandateID: b.MandateID, Quantity: b.Quantity,
 				Limit: b.Limit, Used: b.Used, Draw: b.Draw, Reason: b.Reason}, nil
 		}

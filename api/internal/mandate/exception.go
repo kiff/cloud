@@ -34,6 +34,26 @@ const (
 // or with an unknown value, keeps the original behaviour.
 func (m Mandate) ComesHome() bool { return m.OnExceed == OnExceedOwner }
 
+// OwnerAskRunRecord is the owner ask of a call its run asked KIFF to hold
+// (the gateway's KIFF-Hold; words.OwnerAskRunRecord): another call in the
+// same task didn't go through, or its outcome isn't known.
+const OwnerAskRunRecord = "run_record"
+
+// refuses reports whether b, a breach of Card m, is refused rather than held
+// for the owner. A Card that doesn't come home refuses what goes past it,
+// with one exception: the run's own hold (the count-0 breach withOwnerAsk
+// adds with OwnerAskRunRecord). That's a call the run kept because another
+// call in it didn't go through. It always comes back to the owner with its
+// reason, whatever the Card's policy: it's never sent on its own and never
+// dropped. A Card's own breach on the same call still refuses: the hold only
+// ever adds an ask, and the run can't turn "it stops" into one.
+func refuses(b Breach, m Mandate) bool {
+	if m.ComesHome() {
+		return false
+	}
+	return !(b.OwnerAsk == OwnerAskRunRecord && b.Quantity.Kind == KindCount && b.Quantity.Parameter == "" && b.Quantity.Per == "" && b.Limit == 0)
+}
+
 // Outcomes of the exception flow.
 const (
 	// OutcomeOwnerRequired: the action is outside a Card set to come

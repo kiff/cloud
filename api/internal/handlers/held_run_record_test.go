@@ -43,8 +43,8 @@ func TestARunsHoldSaysAnotherCallDidntGoThrough(t *testing.T) {
 // Through classInto and the authorizer, as a gateway call is decided: an
 // unreviewed irreversible call the run asked KIFF to hold keeps run_record,
 // never unknown_money; the agent's English says only that the call waits;
-// a Card set to refuse refuses it and holds nothing, one that comes home
-// holds it.
+// it comes home whatever the Card's setting: a Card set to refuse holds it
+// for its owner too (the owner's (b)), as one that comes home does.
 func TestARunsHoldKeepsItsCodeAndTheCardsSetting(t *testing.T) {
 	at := time.Date(2026, 12, 10, 8, 0, 0, 0, time.UTC)
 	count := mandate.Quantity{Kind: mandate.KindCount}
@@ -56,7 +56,7 @@ func TestARunsHoldKeepsItsCodeAndTheCardsSetting(t *testing.T) {
 	for _, c := range []struct {
 		onExceed string
 		held     bool
-	}{{mandate.OnExceedOwner, true}, {mandate.OnExceedRefuse, false}} {
+	}{{mandate.OnExceedOwner, true}, {mandate.OnExceedRefuse, true}} {
 		store := mandate.NewMemoryStore()
 		store.SetClock(func() time.Time { return at })
 		if err := store.Issue(context.Background(), mandate.Mandate{ID: "card", TenantID: "t1", Subject: "claude", OnExceed: c.onExceed,

@@ -7,7 +7,7 @@ import (
 	"github.com/kiff/cloud/api/internal/mandate"
 )
 
-// Invariant: a retry never asks less than its hold. A call held for its owner with an owner ask stays held when a retry of it doesn't carry the ask again (a run's KIFF-Hold sent on the first call only), and once approved it is redeemed once, as asked, never sent as a call that fits the Card. A Card set to refuse still refuses the ask.
+// Invariant: a retry never asks less than its hold. A call held for its owner with an owner ask stays held when a retry of it doesn't carry the ask again (a run's KIFF-Hold sent on the first call only), and once approved it is redeemed once, as asked, never sent as a call that fits the Card. A Card set to refuse holds the run's ask for its owner too (run_hold_test.go).
 // Category: authority
 // Attack: a runtime asks KIFF to hold a post, then retries the same call without the header, so it fits the Card's room and goes with no one's yes
 // Refused: the unanswered retry is held again under the same exception; the approved one draws once; the next call asks only if it asks
@@ -69,18 +69,5 @@ func TestARetryNeverAsksLessThanItsHold(t *testing.T) {
 	// Another call without the ask fits the Card as before.
 	if got := r.decide("p2", 1000); got.Outcome != mandate.OutcomeWithinLimit {
 		t.Fatalf("a call that never asked: %+v", got)
-	}
-
-	// A Card set to refuse refuses the ask, and its retry, and holds nothing.
-	refuse := homeCard("card-r", 50000, 500000)
-	refuse.OnExceed = mandate.OnExceedRefuse
-	rr := newRig(t, refuse)
-	req := refund(1000)
-	req.OwnerAsk = "run_record"
-	if got, _ := rr.a.Authorize(ctx, tenantID, "q1", req); got.Allowed() || got.Outcome != mandate.OutcomeLimitReached {
-		t.Fatalf("a Card set to refuse: %+v", got)
-	}
-	if es, _ := rr.store.Exceptions(ctx, tenantID, ""); len(es) != 0 {
-		t.Fatalf("a refusal held an exception: %+v", es)
 	}
 }
