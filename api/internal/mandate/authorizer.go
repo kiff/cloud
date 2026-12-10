@@ -397,11 +397,13 @@ func (a *Authorizer) decide(ctx context.Context, tx CardTx, ms []Mandate, tenant
 	}
 
 	// A retry never asks less than its hold: the owner ask a call was held
-	// with stays on it, whether or not the retry carries it again. A code the
-	// gateway reads from the tool comes back on every retry; one a run asked
-	// for (KIFF-Hold) may not, and without it the call would fit the Card
-	// and go with no one's yes. An approved hold is then redeemed as asked.
-	if found && req.OwnerAsk == "" && ex.Request.OwnerAsk != "" && (ex.Status == ExceptionHeld || ex.Status == ExceptionApproved) {
+	// with stays on it, whatever the retry carries. A code the gateway reads
+	// from the tool comes back on every retry; one a run asked for (KIFF-Hold)
+	// may not, and without any the call would fit the Card and go with no
+	// one's yes. Another code in its place (an unreviewed call's own, from
+	// classInto) still asks, but would reword what the owner was asked. An
+	// approved hold is then redeemed as asked.
+	if found && ex.Request.OwnerAsk != "" && (ex.Status == ExceptionHeld || ex.Status == ExceptionApproved) {
 		req.OwnerAsk, req.OwnerAskWhy = ex.Request.OwnerAsk, ex.Request.OwnerAskWhy
 		if len(req.OwnerAskValues) == 0 {
 			req.OwnerAskValues = ex.Request.OwnerAskValues

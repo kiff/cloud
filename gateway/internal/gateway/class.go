@@ -499,6 +499,19 @@ func (t Tool) Class() Class {
 	return c
 }
 
+// WorstClass is the worst class a call of the tool can take: its own class
+// (ClassBy), or a reviewed condition's when one of its calls can take that
+// instead (CallClassBy), whichever is worse. A condition can lower a call's
+// class (steps that submit nothing are a write), so the tool's own class
+// stands as the worst unless the condition raises it.
+func (t Tool) WorstClass() Class {
+	c := t.Class()
+	if tt, ok := tableEntry(t.App, t.classedName()); ok && tt.condition != nil {
+		c = worse(c, worse(tt.condition.Then, minimumOf(ClassedTool{ReadOnly: t.ReadOnly, Money: t.Money})))
+	}
+	return c
+}
+
 // ClassBy is the tool's class and why (ClassifyBy). A write whose effect
 // nothing reviewed proves (unproved) is irreversible, ClassByUnproved: a write
 // is unknown until proved, and unknown stays closed until a Card opens it for

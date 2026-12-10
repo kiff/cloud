@@ -508,6 +508,8 @@ type rig struct {
 	trialRun string
 	// headers are sent on every request, as the agent's client would.
 	headers map[string]string
+	// added are sent after headers with Add, so one can be given twice.
+	added [][2]string
 	// runGrant, when set, is sent as KIFF-Run-Grant on calls.
 	runGrant string
 }
@@ -551,6 +553,9 @@ func (r *rig) rpc(t *testing.T, key, method string, params any) (int, map[string
 	req.Header.Set("Authorization", "Bearer "+key)
 	for k, v := range r.headers {
 		req.Header.Set(k, v)
+	}
+	for _, kv := range r.added {
+		req.Header.Add(kv[0], kv[1])
 	}
 	if r.runGrant != "" {
 		req.Header.Set(gateway.RunGrantHeader, r.runGrant)

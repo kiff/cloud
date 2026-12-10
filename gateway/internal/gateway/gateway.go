@@ -552,7 +552,7 @@ func (g *Gateway) serverFor(version, resource string, link bool) *mcp.Server {
 	return &mcp.Server{
 		ResourceMetadata: metadataURL(resource),
 		Tasks:            true,
-		Experimental:     map[string]any{TrialCapability: true, TrialSendsCapability: true},
+		Experimental:     map[string]any{TrialCapability: true, TrialSendsCapability: true, HoldCapability: true},
 		Auth: func(r *http.Request) (mcp.Handler, error) {
 			return g.authenticate(r, resource, link)
 		},
@@ -769,7 +769,7 @@ func (a *agent) ListTools(ctx context.Context) ([]mcp.Tool, error) {
 			// From the owner's read-only flag. Any other tool can change
 			// things, so it is marked destructive and Claude always asks.
 			Annotations: &mcp.ToolAnnotations{Title: title, ReadOnlyHint: t.ReadOnly, DestructiveHint: !t.ReadOnly},
-			Meta:        vendorToolMeta(t, a.g.Relays)})
+			Meta:        toolMeta(t, a.g.Relays)})
 	}
 	return append(out, cardToolListing(slices.Contains(a.me.Roles, SetupReaderRole)), pendingToolListing()), nil
 }
@@ -784,6 +784,29 @@ func (a *agent) ListTools(ctx context.Context) ([]mcp.Tool, error) {
 // and a vendor name are two free-text values, so the listing never vouches
 // for one.
 const MetaVendorTool = "dev.kiff/vendor_tool"
+
+// MetaClass is the _meta key a listed tool's class goes under: the worst
+// class any call of it can take (Tool.WorstClass), from KIFF's own rules and
+// record, never the tool server's words. A runtime that keeps a run's calls
+// to someone outside until the run ends (HoldHeader) reads it, so what it
+// keeps is decided by what the call does, never by a list of tool names.
+const MetaClass = "dev.kiff/class"
+
+// HoldCapability says this gateway honours HoldHeader. A runtime must not
+// send a call it would hold through a gateway without it, which would send
+// the call as if nothing had asked.
+const HoldCapability = "dev.kiff/hold"
+
+// toolMeta is a listed tool's _meta: its class, and its vendor name when
+// the listing vouches for one (vendorToolMeta).
+func toolMeta(t Tool, relays []string) map[string]any {
+	m := vendorToolMeta(t, relays)
+	if m == nil {
+		m = map[string]any{}
+	}
+	m[MetaClass] = string(t.WorstClass())
+	return m
+}
 
 func vendorToolMeta(t Tool, relays []string) map[string]any {
 	if t.VendorTool == "" || !onRelayHost(t.UpstreamURL, relays) {

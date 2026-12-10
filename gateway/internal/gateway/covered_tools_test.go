@@ -291,13 +291,13 @@ func TestAListedToolsVendorNameIsKIFFsRecord(t *testing.T) {
 	if _, ok := got["fetch"]; !ok {
 		t.Fatalf("fetch isn't listed: %v", got)
 	}
-	if got["fetch"] != nil {
+	if _, vouched := got["fetch"][gateway.MetaVendorTool]; vouched {
 		t.Fatalf("fetch is off a relay, but lists %v", got["fetch"])
 	}
 	if _, ok := got["issue_refund"]; !ok {
 		t.Fatalf("issue_refund isn't listed: %v", got)
 	}
-	if got["issue_refund"] != nil {
+	if _, vouched := got["issue_refund"][gateway.MetaVendorTool]; vouched {
 		t.Fatalf("issue_refund has no vendor name on record, but lists %v", got["issue_refund"])
 	}
 	if got["kiff_card"] != nil || got["kiff_pending"] != nil {
