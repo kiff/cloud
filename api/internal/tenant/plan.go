@@ -375,6 +375,13 @@ func StoreTestEnded(t Tenant, now time.Time) bool {
 	if !ok || now.Before(until) {
 		return false
 	}
+	return StoreTestHoldsPlan(t)
+}
+
+// StoreTestHoldsPlan says t still holds exactly what a store test grant writes: Solo, billed by the store that made it
+// (Apple or Google). Any other plan (internal, Team, a plan billed by Stripe or a contract) was set by another write,
+// and a grant's marker left beside it governs nothing.
+func StoreTestHoldsPlan(t Tenant) bool {
 	plan, _ := t.Metadata[MetadataKeyPlan].(string)
 	source, _ := t.Metadata[MetadataKeyBillingSource].(string)
 	if Plan(strings.ToLower(strings.TrimSpace(plan))) != PlanSolo {

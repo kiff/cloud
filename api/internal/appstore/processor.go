@@ -503,8 +503,9 @@ func (p *Processor) apply(ctx context.Context, res billing.Result, kind string, 
 	}
 	// Real money on an account that had a store test grant (a TestFlight tester buying the App Store build, a licence
 	// tester taken off Play's list, say): the grant goes first, whole, so the purchase applies as on an account that
-	// never had one.
-	if txn.Environment != EnvSandbox {
+	// never had one. So does a sandbox purchase on an account that takes them (listed later, or internal): it bills the
+	// account as real money would, and a past grant's marker left behind would read the new Solo as the trial.
+	if txn.Environment != EnvSandbox || p.takesSandbox(t) {
 		if t, err = p.endTestGrant(ctx, t); err != nil {
 			return res, err
 		}

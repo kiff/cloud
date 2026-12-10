@@ -149,6 +149,15 @@ func (p *Processor) endTestGrant(ctx context.Context, t tenant.Tenant) (tenant.T
 	if _, ok := tenant.StoreTestUntil(t); !ok {
 		return t, nil
 	}
+	if !tenant.StoreTestHoldsPlan(t) {
+		// Another write set the plan since the grant (an operator's internal plan, a Team billed by Stripe): only the
+		// grant's marker goes, and the plan, its billing and its store keys stay as that write left them.
+		if err := p.tenants.SetMetadata(ctx, t.ID, tenant.MetadataKeyStoreTestUntil, ""); err != nil {
+			return t, fmt.Errorf("appstore: end the test grant: %w", err)
+		}
+		p.logger.InfoContext(ctx, "appstore: an old store test grant's marker cleared; the plan was set since", slog.String("tenant", t.ID))
+		return p.tenants.Get(ctx, t.ID)
+	}
 	set := map[string]any{
 		tenant.MetadataKeyStoreTestUntil: "",
 		tenant.MetadataKeyBillingSource:  "",
