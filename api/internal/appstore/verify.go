@@ -224,6 +224,10 @@ type Transaction struct {
 	// after the subscription ended included) or RENEWAL; empty from Google
 	// Play and from a payload without it.
 	TransactionReason string `json:"transactionReason"`
+	// RenewsAs is KIFF's, never read from a payload: the product the subscription renews as when the store's own record
+	// says it isn't ProductID, a plan change scheduled for the renewal (Google Play's deferred replacement). Empty with
+	// none.
+	RenewsAs string `json:"-"`
 }
 
 // ReasonPurchase is Apple's transactionReason for a purchase the person made,

@@ -120,10 +120,11 @@ func (b *Billing) Purchased(ctx context.Context, product, token string, c appsto
 		if !ok {
 			return Outcome{}, ErrPending
 		}
-		if err := b.relink(ctx, sub, token); err != nil {
+		replaced, err := b.relink(ctx, sub, token)
+		if err != nil {
 			return Outcome{}, err
 		}
-		res, err := b.processor.PurchasedAs(ctx, kind, b.subTxn(sub, token, kind), c)
+		res, err := b.processor.PurchasedAs(ctx, kind, b.subTxn(sub, token, kind, replaced), c)
 		if err != nil {
 			return Outcome{Result: res}, err
 		}
@@ -263,10 +264,11 @@ func (b *Billing) notifySub(ctx context.Context, res billing.Result, token strin
 	if revoked && kind != appstore.DidRenew && kind != appstore.DidFailToRenew {
 		kind = appstore.Revoke
 	}
-	if err := b.relink(ctx, sub, token); err != nil {
+	replaced, err := b.relink(ctx, sub, token)
+	if err != nil {
 		return Outcome{Result: res}, err
 	}
-	res, err = b.processor.ApplyEvent(ctx, res, kind, b.subTxn(sub, token, kind))
+	res, err = b.processor.ApplyEvent(ctx, res, kind, b.subTxn(sub, token, kind, replaced))
 	if err != nil || res.TenantID == "" || res.Unmapped {
 		return Outcome{Result: res}, err
 	}
@@ -414,34 +416,34 @@ func (b *Billing) recordProduct(ctx context.Context, res billing.Result, pp Prod
 // change replaces the token that bills the account. When the account's
 // recorded token is the one replaced, the new one takes its place, so it
 // isn't refused as a second subscription.
-func (b *Billing) relink(ctx context.Context, sub Subscription, token string) error {
+func (b *Billing) relink(ctx context.Context, sub Subscription, token string) (bool, error) {
 	linked := sub.LinkedPurchaseToken
 	if linked == "" || linked == token {
-		return nil
+		return false, nil
 	}
 	tenantID, err := b.accounts.TenantFor(ctx, sub.ExternalAccountIdentifiers.ObfuscatedExternalAccountID)
 	if err != nil || tenantID == "" {
-		return err
+		return false, err
 	}
 	t, err := b.tenants.Get(ctx, tenantID)
 	if errors.Is(err, tenant.ErrNotFound) {
-		return nil
+		return false, nil
 	}
 	if err != nil {
-		return fmt.Errorf("playstore: read account: %w", err)
+		return false, fmt.Errorf("playstore: read account: %w", err)
 	}
 	if stored, _ := t.Metadata[MetaPurchaseToken].(string); stored != linked || tenant.BillingSourceOf(t) != tenant.BillingGoogle {
-		return nil
+		return false, nil
 	}
 	if err := b.tenants.SetMetadata(ctx, tenantID, MetaPurchaseToken, token); err != nil {
-		return fmt.Errorf("playstore: relink: %w", err)
+		return false, fmt.Errorf("playstore: relink: %w", err)
 	}
 	// The new subscription's period may end before the replaced one's.
 	if err := b.tenants.SetMetadata(ctx, tenantID, MetaExpiresAt, ""); err != nil {
-		return fmt.Errorf("playstore: relink: %w", err)
+		return false, fmt.Errorf("playstore: relink: %w", err)
 	}
 	b.logger.InfoContext(ctx, "playstore: subscription replaced by its linked purchase", slog.String("tenant", tenantID))
-	return nil
+	return true, nil
 }
 
 // subKind is the appstore event a subscription state applies as; false for
@@ -465,20 +467,27 @@ func subKind(state string) (string, bool) {
 // token is both its id and the subscription's (renewals keep it). Play
 // gives no period start: Solo is monthly, so the period is the month before
 // its expiry, not before the subscription started.
-func (b *Billing) subTxn(sub Subscription, token, kind string) appstore.Transaction {
-	expires := sub.Expires()
+func (b *Billing) subTxn(sub Subscription, token, kind string, replaced bool) appstore.Transaction {
+	product, expires := sub.Product(), sub.Expires()
+	var renewsAs string
+	if i := sub.deferring(b.now()); i >= 0 {
+		// A deferred plan change, pending: the period running is the replaced item's, to that item's own expiry,
+		// whatever the item after it shows. The processor keeps the start it recorded for that period.
+		li := sub.LineItems[i]
+		product, expires, renewsAs = li.ProductID, li.ExpiryTime.UTC(), li.DeferredItemReplacement.ProductID
+	}
 	start := sub.StartTime.UTC()
-	if !sub.FreeTrial() && !expires.IsZero() {
-		// A deferred plan change (a downgrade) is a new purchase whose startTime is the moment of the change, inside
-		// the period already paid for: that period goes on until it ends, so its start stays where it was and the
-		// credits used in it stay used. The new product's period starts at the renewal, as any renewal does.
-		if s := expires.AddDate(0, -1, 0); s.After(start) || sub.DeferredTo() != "" {
+	// A token that has just replaced its linked purchase is in its first period, which starts at its startTime: an
+	// upgrade's (CHARGE_FULL_PRICE) can be longer than a month, as Play adds the old plan's unused value to it as time.
+	if !replaced && !sub.FreeTrial() && !expires.IsZero() {
+		if s := expires.AddDate(0, -1, 0); s.After(start) {
 			start = s
 		}
 	}
-	txn := appstore.Transaction{TransactionID: token, OriginalTransactionID: token, ProductID: sub.Product(),
+	txn := appstore.Transaction{TransactionID: token, OriginalTransactionID: token, ProductID: product,
 		Type: appstore.TypeSubscription, PurchaseDate: start.UnixMilli(), ExpiresDate: expires.UnixMilli(),
-		AppAccountToken: sub.ExternalAccountIdentifiers.ObfuscatedExternalAccountID, Environment: "Production", Quantity: 1}
+		AppAccountToken: sub.ExternalAccountIdentifiers.ObfuscatedExternalAccountID, Environment: "Production", Quantity: 1,
+		RenewsAs: renewsAs}
 	if start.IsZero() {
 		txn.PurchaseDate = 0
 	}
