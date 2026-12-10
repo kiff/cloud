@@ -216,7 +216,11 @@ func TestSetupReadsCardNeedsTheOwnersApproval(t *testing.T) {
 	if err != nil || len(revs) == 0 || !strings.Contains(revs[len(revs)-1].By, "planque, on the approval of alice on Alice's iPad") {
 		t.Fatalf("who issued it: %+v %v", revs, err)
 	}
-	// It ends with the setup it's for: SetupReadsLife after it's issued, never open-ended.
+	// It ends with the setup it's for: a week after it's issued, never open-ended. The week itself is pinned, so a
+	// longer life can't come in through the constant alone.
+	if SetupReadsLife != 7*24*time.Hour {
+		t.Fatalf("SetupReadsLife is %v, want a week", SetupReadsLife)
+	}
 	if !m.ValidUntil.Equal(now.Add(SetupReadsLife)) || !m.Active(now.Add(SetupReadsLife-time.Second)) || m.Active(now.Add(SetupReadsLife)) {
 		t.Fatalf("Setup's read Card ends at %v, want %v", m.ValidUntil, now.Add(SetupReadsLife))
 	}
