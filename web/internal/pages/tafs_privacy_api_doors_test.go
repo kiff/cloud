@@ -34,7 +34,7 @@ func TestTafsPrivacyNamesWhatAnAPIDoorKeeps(t *testing.T) {
 		"Each request the tafs service accepts is kept 30 days",
 		"(at most 20, of up to 4,000 characters each)",
 		"When you remove the door or the taf, its requests can no longer be read and are deleted shortly after; deleting your account deletes them too.",
-		"A request accepted before 10 December 2026 is kept its full 30 days.",
+		"A request accepted on or before 10 December 2026 is kept its full 30 days.",
 		"A refused request keeps nothing.",
 	} {
 		if !strings.Contains(s, want) {
