@@ -344,3 +344,64 @@ func TestASandboxSoloOnAListedAccountEndsItsOldTestGrant(t *testing.T) {
 			r.meta(t, id, appstore.MetaOriginalTransaction))
 	}
 }
+
+// Invariant: a store purchase ends an old test grant's plan only while the grant still holds it; a plan set since (an
+// internal plan, a Team billed by Stripe) stays as it was, and only the grant's past marker goes
+// Category: money
+// Attack: ending the grant on every sandbox purchase from an account that takes them would turn an internal account
+// with an old marker into the store's Solo, and a listed Team billed by Stripe into a Solo billed by the store while
+// Stripe still bills the Team; real money ending a grant did the same to either
+// Refused: the purchase is refused as on main (not Solo, or billed elsewhere), and the plan, its billing and its seats
+// stay
+func TestAnOldTestGrantNeverEndsAPlanSetSince(t *testing.T) {
+	ctx := context.Background()
+	prodSolo := func(r *rig, id, orig, token string) appstore.Transaction {
+		m := txn(id, r.catalog.Solo.AppleProduct, token, now, now.AddDate(0, 1, 0))
+		m["originalTransactionId"] = orig
+		return decoded(t, m)
+	}
+	past := time.Now().Add(-48 * time.Hour).Format(time.RFC3339)
+	cases := []struct {
+		name   string
+		meta   map[string]any
+		listed bool
+		real   bool
+	}{
+		{"an internal account, a sandbox Solo", map[string]any{tenant.MetadataKeyPlan: string(tenant.PlanInternal)}, false, false},
+		{"an internal account, real money", map[string]any{tenant.MetadataKeyPlan: string(tenant.PlanInternal)}, false, true},
+		{"a listed Team billed by Stripe, a sandbox Solo", map[string]any{tenant.MetadataKeyPlan: string(tenant.PlanTeam),
+			tenant.MetadataKeySeats: 3, tenant.MetadataKeyBillingSource: string(tenant.BillingStripe)}, true, false},
+		{"a Team billed by Stripe, real money", map[string]any{tenant.MetadataKeyPlan: string(tenant.PlanTeam),
+			tenant.MetadataKeySeats: 3, tenant.MetadataKeyBillingSource: string(tenant.BillingStripe)}, false, true},
+	}
+	for i, c := range cases {
+		r, _, _ := testRig(t)
+		meta := map[string]any{tenant.MetadataKeyStoreTestUntil: past}
+		for k, v := range c.meta {
+			meta[k] = v
+		}
+		id, token := r.account(t, meta)
+		if c.listed {
+			r.p.WithSandboxAccounts(id)
+		}
+		before, _ := r.tenants.Get(ctx, id)
+		orig := fmt.Sprintf("orig-%d", i)
+		purchase := sandboxSolo(t, r, fmt.Sprintf("s-%d", i), orig, token, time.Now().Add(5*time.Minute))
+		if c.real {
+			purchase = prodSolo(r, fmt.Sprintf("p-%d", i), orig, token)
+		}
+		_, err := r.p.Purchased(ctx, purchase, appstore.Caller{TenantID: id})
+		if !errors.Is(err, appstore.ErrNotSolo) && !errors.Is(err, appstore.ErrBilledElsewhere) {
+			t.Errorf("%s: %v, want refused as not Solo or billed elsewhere", c.name, err)
+		}
+		got, _ := r.tenants.Get(ctx, id)
+		for _, k := range []string{tenant.MetadataKeyPlan, tenant.MetadataKeyBillingSource, tenant.MetadataKeySeats} {
+			if fmt.Sprint(got.Metadata[k]) != fmt.Sprint(before.Metadata[k]) {
+				t.Errorf("%s: %s is %v, was %v", c.name, k, got.Metadata[k], before.Metadata[k])
+			}
+		}
+		if tenant.PlanFor(got).Canonical != tenant.PlanFor(before).Canonical {
+			t.Errorf("%s: reads as %s, was %s", c.name, tenant.PlanFor(got).Canonical, tenant.PlanFor(before).Canonical)
+		}
+	}
+}
