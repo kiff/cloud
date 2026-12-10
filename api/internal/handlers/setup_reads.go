@@ -27,13 +27,21 @@ import (
 // the owner's device signed (planque.request.v1, or v2 inside an approval window; POST …/grants/{grant}/approve),
 // and KIFF checks the signature itself, as /v1/devices/verify does. The
 // connector key gains exactly this: a Card that only reads, only the tools it
-// connected and marked read-only, for the agent that asked, a few reads a day.
+// connected and marked read-only, for the agent that asked, a few reads a day,
+// for SetupReadsLife.
 //
 //	POST /v1/me/setup-reads  {agent, grant, tools: [names], approval: {device_id, message, signature}}
 
 // SetupReadsPerDay is how many reads a day Setup's Card for one connection
 // allows, across its tools; past that a read is refused.
 const SetupReadsPerDay = 50
+
+// SetupReadsLife is how long Setup's read Card stays in force after it's
+// issued. Setup reads an app to set a taf up, in that setup's first
+// minutes; the Card isn't the taf's, and a setup's reads must not outlive
+// it. Approving the same connection again issues the same Card again, so
+// it moves the end; past it, a read is refused as no Card covers it.
+const SetupReadsLife = 7 * 24 * time.Hour
 
 // setupReadsApprovalAge is how long after the owner signed the connection's
 // approval its Card may be issued: the vendor's sign-in comes in between.
@@ -282,6 +290,8 @@ func (h *MandatesHandler) issueSetupReads(w http.ResponseWriter, r *http.Request
 	card := mandateBody{ID: SetupReadsCardID(body.Grant), Subject: body.Agent, Domain: gatewayDomain,
 		Aggregates: []mandateAggregateBody{{Quantity: string(mandate.KindCount), Limit: SetupReadsPerDay, Window: string(mandate.WindowCalendarDay)}},
 		OnExceed:   mandate.OnExceedRefuse}
+	until := h.now().Add(SetupReadsLife).UTC()
+	card.ValidUntil = &until
 	for _, t := range tools {
 		card.Grants = append(card.Grants, mandateGrantBody{Action: t})
 	}

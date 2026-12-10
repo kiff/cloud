@@ -216,4 +216,17 @@ func TestSetupReadsCardNeedsTheOwnersApproval(t *testing.T) {
 	if err != nil || len(revs) == 0 || !strings.Contains(revs[len(revs)-1].By, "planque, on the approval of alice on Alice's iPad") {
 		t.Fatalf("who issued it: %+v %v", revs, err)
 	}
+	// It ends with the setup it's for: SetupReadsLife after it's issued, never open-ended.
+	if !m.ValidUntil.Equal(now.Add(SetupReadsLife)) || !m.Active(now.Add(SetupReadsLife-time.Second)) || m.Active(now.Add(SetupReadsLife)) {
+		t.Fatalf("Setup's read Card ends at %v, want %v", m.ValidUntil, now.Add(SetupReadsLife))
+	}
+	// Approved again later, the same Card is issued again and its end moves with it.
+	now = now.Add(3 * 24 * time.Hour)
+	later := approve("t1", "grt_1", now.Add(-time.Minute))
+	if code := ask(connector, alice, later, sign(alice, later), "list_accounts"); code != http.StatusCreated {
+		t.Fatalf("approved again later: %d", code)
+	}
+	if ms := issued(); len(ms) != 1 || !ms[0].ValidUntil.Equal(now.Add(SetupReadsLife)) {
+		t.Fatalf("approved again, the Card ends at %+v, want %v", ms, now.Add(SetupReadsLife))
+	}
 }
