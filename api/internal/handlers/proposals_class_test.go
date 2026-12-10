@@ -58,21 +58,31 @@ func TestTheCallsClassIsReadForEveryAccount(t *testing.T) {
 	// host) lets the Cards answer it (a Card that opens and counts it:
 	// mandate.CardsAnswer). One no one reviewed (a rule's verb or "unknown
 	// is closed", such as a custom connector's send_funds) asks each time,
-	// whatever a Card counts: it may move money under another verb. A money
-	// call never lets them. A delete is refused until opened, and decided by
-	// the Card once it is.
-	var fin, unreviewed, unknown, del mandate.Request
+	// whatever a Card counts: it may move money under another verb, so it asks
+	// with words.OwnerAskUnknownMoney and its hold says so. A write no review
+	// proves asks with it too, and a Card's count may answer it. A money call
+	// never lets them, and keeps each_call: KIFF knows it moves money. A
+	// delete is refused until opened, and decided by the Card once it is.
+	var fin, unreviewed, unknown, unproved, money, del mandate.Request
 	h.classInto(withClass(context.Background(), callClass{class: "irreversible", reviewed: true}), "t_k4", &fin)
 	h.classInto(withClass(context.Background(), callClass{class: "irreversible"}), "t_k4", &unreviewed)
 	h.classInto(withClass(context.Background(), callClass{class: "irreversible", by: mandate.ClassByUnknown}), "t_k4", &unknown)
+	h.classInto(withClass(context.Background(), callClass{class: "irreversible", by: mandate.ClassByUnproved}), "t_k4", &unproved)
+	h.classInto(withClass(context.Background(), callClass{class: "money"}), "t_k4", &money)
 	h.classInto(withClass(context.Background(), callClass{class: "delete", reviewed: true}), "t_k4", &del)
 	if fin.OwnerAsk != words.OwnerAskEachCall || !fin.OwnerAskUnlessCounted || del.OwnerAsk != "" || del.OwnerAskUnlessCounted {
 		t.Errorf("irreversible: %+v, delete: %+v", fin, del)
 	}
 	for name, r := range map[string]mandate.Request{"unreviewed": unreviewed, "unknown": unknown} {
-		if r.OwnerAsk != words.OwnerAskEachCall || r.OwnerAskUnlessCounted {
+		if r.OwnerAsk != words.OwnerAskUnknownMoney || r.OwnerAskWhy != ownerAskLine(words.OwnerAskUnknownMoney) || r.OwnerAskUnlessCounted {
 			t.Errorf("an irreversible call no one reviewed (%s): %+v", name, r)
 		}
+	}
+	if unproved.OwnerAsk != words.OwnerAskUnknownMoney || !unproved.OwnerAskUnlessCounted {
+		t.Errorf("a write no review proves: %+v", unproved)
+	}
+	if money.OwnerAsk != words.OwnerAskEachCall || money.OwnerAskUnlessCounted {
+		t.Errorf("a money call: %+v", money)
 	}
 	// The mark is taken out with the class; only a true reads as reviewed.
 	marked := kiffproposal.ActionProposal{ID: "p2", ActionName: "send_q1", Parameters: map[string]any{
@@ -119,10 +129,10 @@ func TestTheUniversalCarryOverReachesTheDecisionOnlyForItsAccounts(t *testing.T)
 	var on, off mandate.Request
 	h.classInto(ctx, "t_u", &on)
 	h.classInto(ctx, "t_k4", &off)
-	if on.ClassBy != mandate.ClassByUnknown || on.UniversalSince.IsZero() || on.OwnerAsk != words.OwnerAskEachCall {
+	if on.ClassBy != mandate.ClassByUnknown || on.UniversalSince.IsZero() || on.OwnerAsk != words.OwnerAskUnknownMoney {
 		t.Errorf("on the universal classes: %+v", on)
 	}
-	if !off.K4 || off.ClassBy != "" || !off.UniversalSince.IsZero() || off.OwnerAsk != words.OwnerAskEachCall {
+	if !off.K4 || off.ClassBy != "" || !off.UniversalSince.IsZero() || off.OwnerAsk != words.OwnerAskUnknownMoney {
 		t.Errorf("an account with no switch time: %+v", off)
 	}
 	// Any other word is never carried into the decision.

@@ -78,7 +78,12 @@ type Cards struct {
 	// languages set it in cards_unproved.go; a language with the Card's
 	// lines (email_more_cardlines*.go) writes it with them.
 	OpensUnproved string
-	OnlyWhen      func(arg, value string) string
+	// HeldUnknownMoney is a held call's reason for an irreversible call no
+	// review classed and whose amount KIFF didn't read
+	// (OwnerAskUnknownMoney): it can't be undone, and KIFF can't tell
+	// whether it moves money or gives up money. It names no tool.
+	HeldUnknownMoney string
+	OnlyWhen         func(arg, value string) string
 	// A grant's scope, after its own line: OnlyTo for a mail's recipients
 	// (to), OnlyOneOf for any other parameter with more than one value (one
 	// value reads as OnlyWhen). The list is every value, joined by ", ".

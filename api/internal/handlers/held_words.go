@@ -239,6 +239,11 @@ func heldReason(e mandate.Exception, breaches []map[string]any, amount heldMoney
 		// As the view built them (int64), or read back as JSON (float64, json.Number).
 		limit, used, draw := jsonInt(b["limit"]), jsonInt(b["used"]), jsonInt(b["draw"])
 		if limit == 0 {
+			// An irreversible call no review classed, whose amount KIFF didn't
+			// read, says why it asks: KIFF can't tell whether it moves money.
+			if !hasAmount && asksUnknownMoney(breaches) && w.HeldUnknownMoney != "" {
+				return w.HeldUnknownMoney
+			}
 			return w.EachCallAsks
 		}
 		window, _ := b["window"].(string)
@@ -475,4 +480,15 @@ func plainNumber(n string) string {
 		return sign + "0." + strings.Repeat("0", scale-len(digits)) + digits
 	}
 	return sign + digits[:len(digits)-scale] + "." + digits[len(digits)-scale:]
+}
+
+// asksUnknownMoney is whether a hold's breaches carry the ask of an
+// irreversible call no review classed (words.OwnerAskUnknownMoney).
+func asksUnknownMoney(breaches []map[string]any) bool {
+	for _, b := range breaches {
+		if code, _ := b["owner_ask"].(string); code == words.OwnerAskUnknownMoney {
+			return true
+		}
+	}
+	return false
 }
