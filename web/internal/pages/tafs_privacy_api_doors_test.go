@@ -14,8 +14,10 @@ import (
 // key by the SHA-256 of the whole key with the owner's name for it, its last four characters,
 // when it was made and last used, and when and by whom it was revoked, never the key itself;
 // the last 20 revoked keys' records stay on the door; Coach's draft 7 days; each accepted
-// request 30 days (at most 20 fields of 4,000 characters), not removed with the door or taf but
-// with the account; a refused request keeps nothing.
+// request 30 days (at most 20 fields of 4,000 characters); once the door or taf is removed its
+// requests can no longer be read and are deleted shortly after, and deleting the account deletes
+// them too, while a request accepted before the change went live keeps its full 30 days; a
+// refused request keeps nothing.
 func TestTafsPrivacyNamesWhatAnAPIDoorKeeps(t *testing.T) {
 	var b bytes.Buffer
 	if err := TafsPrivacy().Render(context.Background(), &b); err != nil {
@@ -31,7 +33,8 @@ func TestTafsPrivacyNamesWhatAnAPIDoorKeeps(t *testing.T) {
 		"A door Coach drafts for your yes is kept 7 days.",
 		"Each request the tafs service accepts is kept 30 days",
 		"(at most 20, of up to 4,000 characters each)",
-		"Removing the door or the taf doesn't remove those requests sooner; deleting your account does.",
+		"When you remove the door or the taf, its requests can no longer be read and are deleted shortly after; deleting your account deletes them too.",
+		"A request accepted before 10 December 2026 is kept its full 30 days.",
 		"A refused request keeps nothing.",
 	} {
 		if !strings.Contains(s, want) {
@@ -40,7 +43,8 @@ func TestTafsPrivacyNamesWhatAnAPIDoorKeeps(t *testing.T) {
 	}
 }
 
-// Every language has the line once, right after its Doors line, with the same numbers.
+// Every language has the line once, right after its Doors line, with the same numbers and the
+// date from which removing the door or taf deletes its requests.
 func TestTafsPrivacyAPIDoorsInEveryLanguage(t *testing.T) {
 	files, err := filepath.Glob("*tafs_privacy.templ")
 	if err != nil {
@@ -75,7 +79,7 @@ func TestTafsPrivacyAPIDoorsInEveryLanguage(t *testing.T) {
 		if !strings.Contains(lines[n-1], "doorCasesText(") {
 			t.Errorf("%s: the API doors line isn't right after Doors", f)
 		}
-		for _, num := range []string{"20", "7", "30", "taf"} {
+		for _, num := range []string{"20", "7", "30", "taf", "10", "2026"} {
 			if !strings.Contains(lines[n], num) {
 				t.Errorf("%s: the API doors line lacks %q", f, num)
 			}
