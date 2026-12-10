@@ -276,9 +276,10 @@ func (u *amountUnits) annotate(v map[string]any, e mandate.Exception) map[string
 	}
 	bs, _ := v["breaches"].([]map[string]any)
 	// An irreversible call no review classed says KIFF can't tell whether it
-	// moves money only when KIFF read no amount for it (heldReason); with one,
-	// its ask reads as any other call's that asks each time.
-	_, hasAmount := heldAmount(e.Request.Parameters, parameterUnits(as, e.Action), bs)
+	// moves money unless KIFF read an amount in a currency for it
+	// (heldReason); with one, its ask reads as any other call's that asks
+	// each time.
+	money := readMoney(heldAmount(e.Request.Parameters, parameterUnits(as, e.Action), bs))
 	for _, b := range bs {
 		if r := resourceReasonIn(b, u.lang); r != "" {
 			b["reason"] = r
@@ -286,7 +287,7 @@ func (u *amountUnits) annotate(v map[string]any, e mandate.Exception) map[string
 		if r := ownerAskReasonIn(b, u.lang); r != "" {
 			b["reason"] = r
 		}
-		if code, _ := b["owner_ask"].(string); code == words.OwnerAskUnknownMoney && hasAmount {
+		if code, _ := b["owner_ask"].(string); code == words.OwnerAskUnknownMoney && money {
 			b["reason"] = wordsIn(u.lang).OwnerAskText(words.OwnerAskEachCall, nil)
 		}
 		id, _ := b["mandate_id"].(string)

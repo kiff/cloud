@@ -11,6 +11,7 @@ import (
 	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/words"
+	"golang.org/x/text/currency"
 )
 
 // A held call in the owner's words: what it is,
@@ -242,11 +243,11 @@ func heldReason(e mandate.Exception, breaches []map[string]any, amount heldMoney
 			// An irreversible call no review classed, whose amount KIFF didn't
 			// read, says why it asks: KIFF can't tell whether it moves money.
 			// Its code is the request's; a Card that already asks each call
-			// keeps its own breach, with no code (mandate.withOwnerAsk). Any
-			// amount the hold shows turns it off, a bare number a Card's sum
-			// reads included ("4,500 (no currency)"): the line is for a call
-			// KIFF read no amount for at all.
-			if !hasAmount && (e.Request.OwnerAsk == words.OwnerAskUnknownMoney || asksUnknownMoney(breaches)) && w.HeldUnknownMoney != "" {
+			// keeps its own breach, with no code (mandate.withOwnerAsk). Only
+			// an amount in a currency turns it off (readMoney): a bare number a
+			// Card's sum reads, or a unit that isn't one, may be a count of
+			// items, and KIFF still can't tell.
+			if !readMoney(amount, hasAmount) && (e.Request.OwnerAsk == words.OwnerAskUnknownMoney || asksUnknownMoney(breaches)) && w.HeldUnknownMoney != "" {
 				return w.HeldUnknownMoney
 			}
 			return w.EachCallAsks
@@ -496,4 +497,15 @@ func asksUnknownMoney(breaches []map[string]any) bool {
 		}
 	}
 	return false
+}
+
+// readMoney is whether the hold's amount is money: one KIFF read, in a unit
+// that is an ISO 4217 currency (the platform's data, never a list of KIFF's),
+// other than XXX, ISO's own "no currency".
+func readMoney(amount heldMoney, hasAmount bool) bool {
+	if !hasAmount || amount.unit == "" || strings.EqualFold(amount.unit, "XXX") {
+		return false
+	}
+	_, err := currency.ParseISO(amount.unit)
+	return err == nil
 }

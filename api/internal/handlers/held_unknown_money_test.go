@@ -49,9 +49,20 @@ func TestAnUnreviewedIrreversibleHoldSaysKIFFCantTellIfItMovesMoney(t *testing.T
 		if got := heldReason(e, []map[string]any{own, askBreach(words.OwnerAskUnknownMoney)}, heldMoney{}, false, w); got != line {
 			t.Errorf("%s: with a Card's own ask first: %q", lang, got)
 		}
-		// An amount read: the hold shows it, and asks as any call that asks each time.
-		if got := heldReason(e, []map[string]any{askBreach(words.OwnerAskUnknownMoney)}, heldMoney{minor: 500, unit: "EUR", scale: 2}, true, w); got != w.EachCallAsks {
-			t.Errorf("%s: an amount read: %q", lang, got)
+		// An amount read in a currency: KIFF knows money is involved, so the
+		// hold asks as any call that asks each time.
+		for _, unit := range []string{"EUR", "usd", "JPY"} {
+			if got := heldReason(e, []map[string]any{askBreach(words.OwnerAskUnknownMoney)}, heldMoney{minor: 500, unit: unit, scale: 2}, true, w); got != w.EachCallAsks {
+				t.Errorf("%s: an amount in %s: %q", lang, unit, got)
+			}
+		}
+		// A bare number a Card's sum reads, a unit that isn't a currency, or
+		// ISO's own "no currency": it may be a count of items, and KIFF still
+		// can't tell.
+		for _, unit := range []string{"", "seats", "XXX"} {
+			if got := heldReason(e, []map[string]any{askBreach(words.OwnerAskUnknownMoney)}, heldMoney{minor: 4500, unit: unit}, true, w); got != line {
+				t.Errorf("%s: an amount in %q: %q", lang, unit, got)
+			}
 		}
 		// A reviewed irreversible call, or a money call: each_call, as before.
 		if got := heldReason(e, []map[string]any{askBreach(words.OwnerAskEachCall)}, heldMoney{}, false, w); got != w.EachCallAsks {
@@ -101,8 +112,9 @@ func TestAnUnreviewedIrreversibleHoldReadsSoThroughTheAPI(t *testing.T) {
 	}
 	hold("exc-none", "send_note", "notes", map[string]int64{})
 	hold("exc-amount", "refund", "shop-us", map[string]int64{"amount_cents": 4500})
+	hold("exc-seats", "refund", "shop-seats", map[string]int64{"amount_cents": 3})
 
-	h := NewMandatesHandler(store, unitDomains{yaml: map[string]string{"shop-us": unitDomainYAML("shop-us", "USD", 2)}},
+	h := NewMandatesHandler(store, unitDomains{yaml: map[string]string{"shop-us": unitDomainYAML("shop-us", "USD", 2), "shop-seats": unitDomainYAML("shop-seats", "seats", 0)}},
 		WithMandatesClock(func() time.Time { return at }))
 	mux := http.NewServeMux()
 	h.Register(mux)
@@ -122,7 +134,7 @@ func TestAnUnreviewedIrreversibleHoldReadsSoThroughTheAPI(t *testing.T) {
 				} `json:"breaches"`
 			}
 		}
-		if err := json.Unmarshal(rr.Body.Bytes(), &list); err != nil || len(list.Exceptions) != 2 {
+		if err := json.Unmarshal(rr.Body.Bytes(), &list); err != nil || len(list.Exceptions) != 3 {
 			t.Fatalf("%s: list: %v %s", lang, err, rr.Body.String())
 		}
 		w := wordsIn(lang)
@@ -131,9 +143,10 @@ func TestAnUnreviewedIrreversibleHoldReadsSoThroughTheAPI(t *testing.T) {
 				t.Fatalf("%s %s: breaches %+v", lang, x.ID, x.Breaches)
 			}
 			switch x.ID {
-			case "exc-none":
-				if x.ReasonText != w.HeldUnknownMoney || x.AmountText != "" {
-					t.Errorf("%s: no amount read: %+v", lang, x)
+			case "exc-none", "exc-seats":
+				// No amount, or one in a unit that isn't a currency.
+				if x.ReasonText != w.HeldUnknownMoney || (x.ID == "exc-none") != (x.AmountText == "") {
+					t.Errorf("%s: %s: %+v", lang, x.ID, x)
 				}
 				if want := w.OwnerAskText(words.OwnerAskUnknownMoney, nil); x.Breaches[0].Reason != want {
 					t.Errorf("%s: its breach: %q, want %q", lang, x.Breaches[0].Reason, want)
