@@ -181,7 +181,7 @@ func TafsPrivacySQ() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</li><li><strong>Blerjet:</strong> Solo dhe paketat e krediteve shiten nga Apple përmes App Store, ose nga Google përmes faturimit të Google Play. Na tregojnë çfarë u bë, për cilën llogari KIFF (një id e rastësishme), kur, dhe referencat e transaksionit ose të porosisë. Nuk na japin Apple ID-në ose llogarinë, emrin, adresën e emailit ose kartën tuaj Google.</li></ul><p>Aplikacioni nuk ka gjurmues analitike ose reklamash.</p></section><section id=\"ai\"><h2>5. AI në tafs</h2><p>tafs përdor AI-në Claude të Anthropic për Coach dhe taf-et tuaja. E ekzekuton për ne Anthropic ose një nga ofruesit e cloud-it në faqen tonë të nënpërpunuesve. Ajo faqe tregon cili dhe ku. Aplikacioni ju pyet para se diçka t'i dërgohet.</p><ul><li>Çfarë i dërgohet: ajo që i shkruani Coach dhe taf-eve tuaja, skedarët që bashkëngjitni, ajo që aplikacionet tuaja të lidhura i kthejnë një taf-i ndërsa punon dhe ajo që është në ekranin tuaj ndërsa Coach ju ndihmon në aplikacion.</li><li>Nga Chrome: faqja përpara, kur i shkruani Coach në panelin anësor të shtesës, pasi t'i lejoni Coach të lexojë faqe atje. Edhe kur i shkruani atje një taf-i, në një nga sajtet e tij.</li><li>Çfarë nuk dërgohet kurrë: fjalëkalimet dhe çelësat që përdorin aplikacionet tuaja të lidhura, ose gjurma e gishtit tuaj.</li><li>Kompania që e ekzekuton e përdor për t'u përgjigjur dhe e fshin brenda 30 ditëve, përveç rasteve kur shënohet si shkelje e rregullave të saj të përdorimit ose kur ligji kërkon ruajtjen.</li><li>Asgjë nuk dërgohet derisa ta lejoni. Mund ta tërhiqni në Llogari.</li></ul><p>Kur e tërhiqni, Coach dhe taf-et tuaja ndalojnë së ju përgjigjuri, dhe një taf, ekzekutimet e të cilit mbështeten te pëlqimi juaj, pezullohet. tafs mban një regjistrim për çdo pëlqim që jepni ose tërhiqni, me kohën dhe versionin e tekstit të tij, për 10 vjet nga ndryshimi i fundit, për të treguar se për çfarë ramë dakord; fshirja e llogarisë e fshin më herët. <a href=\"/sq/privacy#ai-in-tafs\">Politika e privatësisë e KIFF</a> ka detajet.</p><p>Një përgjigje që një taf e dërgon vetë përmes një porte, dhe çdo postim i botit të tij në Slack ose Telegram, fillojnë me një rresht që thotë se i shkroi një agjent IA dhe në emër të kujt: kompania e taf-it, nëse është caktuar, përndryshe emri që zgjidhni të shfaqet, përndryshe emri i kompanisë së llogarisë suaj. Nëse asnjë prej tyre nuk është caktuar, si në Solo derisa të zgjidhni një emër, rreshti nuk përmend askënd. Një përgjigje që e dërgoni vetë, edhe nëse e hartoi taf-i si draft, nuk e ka.</p></section>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</li><li id=\"api-doors\"><strong>Nga një aplikacion tjetër:</strong> kur hapni një portë që një aplikacion tjetër t'i japë punë një taf-i, shërbimi tafs ruan secilin nga çelësat e tij sipas gjurmës së gishtit të të gjithë çelësit, me emrin që i jepni, katër karakteret e fundit, kur u krijua dhe u përdor për herë të fundit, dhe kur dhe nga kush u revokua; kurrë vetë çelësin, i cili shfaqet një herë, në telefonin tuaj. Një çelës i revokuar nuk e hap më portën; 20 çelësat e fundit të revokuar mbajnë në portë emrin dhe katër karakteret e fundit, që të shihni ende cili çelës dërgoi secilën kërkesë. E gjithë kjo fshihet kur hiqni portën ose taf-in. Një portë që Coach e përgatit për miratimin tuaj ruhet 7 ditë. Çdo kërkesë që pranon shërbimi tafs ruhet 30 ditë: fushat që dërgoi aplikacioni (deri në 20, secila deri në 4000 karaktere), ekzekutimi që nisi dhe përgjigjja e taf-it. Heqja e portës ose e taf-it nuk i fshin më herët këto kërkesa; fshirja e llogarisë suaj po. Një kërkesë e refuzuar nuk ruan asgjë.</li><li><strong>Blerjet:</strong> Solo dhe paketat e krediteve shiten nga Apple përmes App Store, ose nga Google përmes faturimit të Google Play. Na tregojnë çfarë u bë, për cilën llogari KIFF (një id e rastësishme), kur, dhe referencat e transaksionit ose të porosisë. Nuk na japin Apple ID-në ose llogarinë, emrin, adresën e emailit ose kartën tuaj Google.</li></ul><p>Aplikacioni nuk ka gjurmues analitike ose reklamash.</p></section><section id=\"ai\"><h2>5. AI në tafs</h2><p>tafs përdor AI-në Claude të Anthropic për Coach dhe taf-et tuaja. E ekzekuton për ne Anthropic ose një nga ofruesit e cloud-it në faqen tonë të nënpërpunuesve. Ajo faqe tregon cili dhe ku. Aplikacioni ju pyet para se diçka t'i dërgohet.</p><ul><li>Çfarë i dërgohet: ajo që i shkruani Coach dhe taf-eve tuaja, skedarët që bashkëngjitni, ajo që aplikacionet tuaja të lidhura i kthejnë një taf-i ndërsa punon dhe ajo që është në ekranin tuaj ndërsa Coach ju ndihmon në aplikacion.</li><li>Nga Chrome: faqja përpara, kur i shkruani Coach në panelin anësor të shtesës, pasi t'i lejoni Coach të lexojë faqe atje. Edhe kur i shkruani atje një taf-i, në një nga sajtet e tij.</li><li>Çfarë nuk dërgohet kurrë: fjalëkalimet dhe çelësat që përdorin aplikacionet tuaja të lidhura, ose gjurma e gishtit tuaj.</li><li>Kompania që e ekzekuton e përdor për t'u përgjigjur dhe e fshin brenda 30 ditëve, përveç rasteve kur shënohet si shkelje e rregullave të saj të përdorimit ose kur ligji kërkon ruajtjen.</li><li>Asgjë nuk dërgohet derisa ta lejoni. Mund ta tërhiqni në Llogari.</li></ul><p>Kur e tërhiqni, Coach dhe taf-et tuaja ndalojnë së ju përgjigjuri, dhe një taf, ekzekutimet e të cilit mbështeten te pëlqimi juaj, pezullohet. tafs mban një regjistrim për çdo pëlqim që jepni ose tërhiqni, me kohën dhe versionin e tekstit të tij, për 10 vjet nga ndryshimi i fundit, për të treguar se për çfarë ramë dakord; fshirja e llogarisë e fshin më herët. <a href=\"/sq/privacy#ai-in-tafs\">Politika e privatësisë e KIFF</a> ka detajet.</p><p>Një përgjigje që një taf e dërgon vetë përmes një porte, dhe çdo postim i botit të tij në Slack ose Telegram, fillojnë me një rresht që thotë se i shkroi një agjent IA dhe në emër të kujt: kompania e taf-it, nëse është caktuar, përndryshe emri që zgjidhni të shfaqet, përndryshe emri i kompanisë së llogarisë suaj. Nëse asnjë prej tyre nuk është caktuar, si në Solo derisa të zgjidhni një emër, rreshti nuk përmend askënd. Një përgjigje që e dërgoni vetë, edhe nëse e hartoi taf-i si draft, nuk e ka.</p></section>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -201,7 +201,7 @@ func TafsPrivacySQ() templ.Component {
 				var templ_7745c5c3_Var12 string
 				templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("sq").Sharing)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 78, Col: 34}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 79, Col: 34}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
 				if templ_7745c5c3_Err != nil {
@@ -219,7 +219,7 @@ func TafsPrivacySQ() templ.Component {
 			var templ_7745c5c3_Var13 string
 			templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("sq"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 95, Col: 319}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 96, Col: 319}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 			if templ_7745c5c3_Err != nil {
@@ -237,7 +237,7 @@ func TafsPrivacySQ() templ.Component {
 				var templ_7745c5c3_Var14 string
 				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesWords("sq").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 99, Col: 37}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 100, Col: 37}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 				if templ_7745c5c3_Err != nil {
@@ -256,7 +256,7 @@ func TafsPrivacySQ() templ.Component {
 				var templ_7745c5c3_Var15 string
 				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("sq").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 102, Col: 38}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 103, Col: 38}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 				if templ_7745c5c3_Err != nil {
@@ -274,7 +274,7 @@ func TafsPrivacySQ() templ.Component {
 			var templ_7745c5c3_Var16 string
 			templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("sq"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 113, Col: 506}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 114, Col: 506}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 			if templ_7745c5c3_Err != nil {
@@ -375,7 +375,7 @@ func tafsPrivacyGoogleSQ() templ.Component {
 				var templ_7745c5c3_Var18 string
 				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 157, Col: 148}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 158, Col: 148}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 				if templ_7745c5c3_Err != nil {
@@ -394,7 +394,7 @@ func tafsPrivacyGoogleSQ() templ.Component {
 				var templ_7745c5c3_Var19 string
 				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 160, Col: 117}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 161, Col: 117}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
@@ -413,7 +413,7 @@ func tafsPrivacyGoogleSQ() templ.Component {
 				var templ_7745c5c3_Var20 string
 				templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 164, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 165, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 				if templ_7745c5c3_Err != nil {
@@ -422,7 +422,7 @@ func tafsPrivacyGoogleSQ() templ.Component {
 				var templ_7745c5c3_Var21 string
 				templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("sq"))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 164, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 165, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
 				if templ_7745c5c3_Err != nil {
@@ -431,7 +431,7 @@ func tafsPrivacyGoogleSQ() templ.Component {
 				var templ_7745c5c3_Var22 string
 				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("sq").Line)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 164, Col: 75}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 165, Col: 75}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 				if templ_7745c5c3_Err != nil {
@@ -444,7 +444,7 @@ func tafsPrivacyGoogleSQ() templ.Component {
 				var templ_7745c5c3_Var23 string
 				templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("sq").AsksFor)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 165, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 166, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 				if templ_7745c5c3_Err != nil {
@@ -462,7 +462,7 @@ func tafsPrivacyGoogleSQ() templ.Component {
 					var templ_7745c5c3_Var24 string
 					templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 168, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 169, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 					if templ_7745c5c3_Err != nil {
@@ -475,7 +475,7 @@ func tafsPrivacyGoogleSQ() templ.Component {
 					var templ_7745c5c3_Var25 string
 					templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 168, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 169, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
 					if templ_7745c5c3_Err != nil {
@@ -554,7 +554,7 @@ func tafsPrivacyGoogleSQ() templ.Component {
 				var templ_7745c5c3_Var26 string
 				templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 203, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 204, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
 				if templ_7745c5c3_Err != nil {
@@ -572,7 +572,7 @@ func tafsPrivacyGoogleSQ() templ.Component {
 					var templ_7745c5c3_Var27 string
 					templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 206, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 207, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
 					if templ_7745c5c3_Err != nil {
@@ -585,7 +585,7 @@ func tafsPrivacyGoogleSQ() templ.Component {
 					var templ_7745c5c3_Var28 string
 					templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 206, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/sq_tafs_privacy.templ`, Line: 207, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var28))
 					if templ_7745c5c3_Err != nil {
