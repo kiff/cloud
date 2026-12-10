@@ -11,7 +11,7 @@ import (
 // opening a tool that "unknown is closed" alone raised from write to
 // irreversible, and nothing else.
 // Category: authority
-// Attack: a Card signed before the switch is used to open a money, delete or otherwise-raised tool, or keeps the carry-over after it's revised
+// Attack: a Card signed before the switch is used to open a money, delete or otherwise-raised tool (a write no review proves, "unproved", included), or keeps the carry-over after it's revised
 // Refused: category_closed, unless the call is irreversible by "unknown" alone, the Card's terms were signed before the switch, and it grants the action
 func TestK4CarriesOverOnlyUnknownToolsOnCardsSignedBeforeTheSwitch(t *testing.T) {
 	switchAt := base.Add(-time.Hour)
@@ -30,6 +30,7 @@ func TestK4CarriesOverOnlyUnknownToolsOnCardsSignedBeforeTheSwitch(t *testing.T)
 		m   mandate.Mandate
 	}{
 		"raised by another signal":           {unknown("irreversible", "", switchAt), m},
+		"a write no review proves":           {unknown("irreversible", mandate.ClassByUnproved, switchAt), m},
 		"money":                              {unknown("money", mandate.ClassByUnknown, switchAt), m},
 		"delete":                             {unknown("delete", mandate.ClassByUnknown, switchAt), m},
 		"an account with no switch time":     {unknown("irreversible", mandate.ClassByUnknown, time.Time{}), m},
@@ -50,6 +51,10 @@ func TestK4CarriesOverOnlyUnknownToolsOnCardsSignedBeforeTheSwitch(t *testing.T)
 	// A call the gateway sent as irreversible for another reason is never carried over by the action alone.
 	if mandate.CarriedOver(m, k4Req("irreversible", nil)) {
 		t.Error("carried over with no ClassBy")
+	}
+	// A write no review proves is opened on the Card for its tool, never carried over by the action alone.
+	if mandate.CarriedOver(m, unknown("irreversible", mandate.ClassByUnproved, switchAt)) {
+		t.Error("an unproved write carried over")
 	}
 }
 
