@@ -26,12 +26,20 @@ type GatewayToolClasses interface {
 // grants them under. None when they can't be read: a draft then opens
 // nothing, and its tool's gated calls are refused until the owner opens them.
 func (h *MandatesHandler) toolClasses(r *http.Request, tenantID string) map[string]tooloutcome.ToolClass {
+	m, _ := h.toolClassesRead(r, tenantID)
+	return m
+}
+
+// toolClassesRead is toolClasses, and whether they were read: false when
+// the gateway's record can't be read, so a Card's words can't tell what a
+// tool's write does.
+func (h *MandatesHandler) toolClassesRead(r *http.Request, tenantID string) (map[string]tooloutcome.ToolClass, bool) {
 	var m map[string]tooloutcome.ToolClass
 	if tc, ok := h.titles.(GatewayToolClasses); ok && h.titles != nil {
 		stored, err := tc.ToolClasses(r.Context(), tenantID)
 		if err != nil {
 			h.logger.WarnContext(r.Context(), "drafts: tool classes unreadable", slog.String("tenant", tenantID), slog.String("err", err.Error()))
-			return nil
+			return nil, false
 		}
 		m = stored
 	}
@@ -44,7 +52,7 @@ func (h *MandatesHandler) toolClasses(r *http.Request, tenantID string) map[stri
 		}
 		maps.Copy(m, o.classes)
 	}
-	return m
+	return m, true
 }
 
 // draftOpenings fills a drafted gateway Card's openings (K4) for the tools
@@ -90,6 +98,41 @@ func draftOpenings(body *mandateBody, classes map[string]tooloutcome.ToolClass) 
 		filled = true
 	}
 	return filled
+}
+
+// unprovedTools are the account's tools whose write no review proves
+// (tooloutcome.ToolClass.Unproved), by the name a Card grants them under:
+// a Card's irreversible opening on one reads that its app doesn't say what
+// it does, never that it can't be undone. When the classes can't be read,
+// every tool is (everyTool): KIFF can't tell what any of them does either,
+// so no opening says only that it can't be undone.
+func (h *MandatesHandler) unprovedTools(r *http.Request, tenantID string) map[string]bool {
+	return unprovedOf(h.toolClassesRead(r, tenantID))
+}
+
+// everyTool, in unprovedTools, stands for every tool: no tool is named
+// with a NUL byte.
+const everyTool = "\x00every tool"
+
+// isUnproved is whether action's irreversible openings read OpensUnproved.
+func isUnproved(unproved map[string]bool, action string) bool {
+	return unproved[everyTool] || unproved[action]
+}
+
+func unprovedOf(classes map[string]tooloutcome.ToolClass, read bool) map[string]bool {
+	if !read {
+		return map[string]bool{everyTool: true}
+	}
+	var out map[string]bool
+	for name, tc := range classes {
+		if tc.Unproved && tc.Class == mandate.ClassIrreversible {
+			if out == nil {
+				out = map[string]bool{}
+			}
+			out[name] = true
+		}
+	}
+	return out
 }
 
 // fillOpenings fills the openings of a draft's Cards as it is made or

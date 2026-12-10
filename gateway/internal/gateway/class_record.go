@@ -19,6 +19,10 @@ type ClassRecord struct {
 	// route (classReviewed). A draft opens nothing for it, since its calls
 	// ask each time whatever a Card counts.
 	Unknown bool
+	// Unproved: irreversible because no review proves what its write does
+	// (ClassByUnproved). A Card opens it like any irreversible tool, and
+	// says its app doesn't say what it does, not that it can't be undone.
+	Unproved bool
 }
 
 // ClassRecord is the tool's ClassRecord.
@@ -28,7 +32,8 @@ func (t Tool) ClassRecord() ClassRecord {
 		opens = nil
 	}
 	c, by := t.ClassBy()
-	return ClassRecord{Class: string(c), Opens: opens, Conditioned: t.Conditioned(), Unknown: by == ClassByUnknown && !t.classReviewed(c)}
+	return ClassRecord{Class: string(c), Opens: opens, Conditioned: t.Conditioned(), Unknown: by == ClassByUnknown && !t.classReviewed(c),
+		Unproved: by == ClassByUnproved}
 }
 
 // RecordClasses writes every tool's class record to gateway.tools, so a
@@ -75,10 +80,11 @@ func (c PostgresCatalog) RecordTenantClasses(ctx context.Context, tenantID strin
 	n := 0
 	for _, t := range tools {
 		r := t.ClassRecord()
-		tag, err := c.Pool.Exec(ctx, `UPDATE gateway.tools SET class = $3, class_opens = $4, class_conditioned = $5, class_unknown = $6
+		tag, err := c.Pool.Exec(ctx, `UPDATE gateway.tools SET class = $3, class_opens = $4, class_conditioned = $5, class_unknown = $6, class_unproved = $7
 			WHERE tenant_id = $1 AND name = $2
-			  AND (class IS DISTINCT FROM $3 OR class_opens::text IS DISTINCT FROM $4::jsonb::text OR class_conditioned IS DISTINCT FROM $5 OR class_unknown IS DISTINCT FROM $6)`,
-			tenantID, t.Name, r.Class, r.Opens, r.Conditioned, r.Unknown)
+			  AND (class IS DISTINCT FROM $3 OR class_opens::text IS DISTINCT FROM $4::jsonb::text OR class_conditioned IS DISTINCT FROM $5 OR class_unknown IS DISTINCT FROM $6
+			       OR class_unproved IS DISTINCT FROM $7)`,
+			tenantID, t.Name, r.Class, r.Opens, r.Conditioned, r.Unknown, r.Unproved)
 		if err != nil {
 			return n, err
 		}

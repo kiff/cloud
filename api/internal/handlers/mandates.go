@@ -1062,6 +1062,9 @@ func (h *MandatesHandler) list(w http.ResponseWriter, r *http.Request) {
 	withUse := r.URL.Query().Get("include") == "use"
 	actionsByDomain := map[string][]domain.ActionSpec{}
 	titles := h.toolTitles(r, tenantID)
+	// The tools whose write no review proves, once for every Card: an
+	// opening on one reads that its app doesn't say what it does.
+	unproved := h.unprovedTools(r, tenantID)
 	var profiles map[string][]byte
 	if tp, ok := h.titles.(GatewayToolProfiles); ok {
 		if profiles, err = tp.ToolProfiles(r.Context(), tenantID); err != nil {
@@ -1097,7 +1100,7 @@ func (h *MandatesHandler) list(w http.ResponseWriter, r *http.Request) {
 		// for approval: its tools, what it opens, its purchase rule and its
 		// totals. The apps and Coach read the Card the owner signed from these,
 		// never from the raw terms alone.
-		withInForceLines(v, wordsIn(replyLanguage(r)))
+		withInForceLines(v, unproved, wordsIn(replyLanguage(r)))
 		v["counted"] = h.counted(r, tenantID, profiles, v["grants"].([]map[string]any))
 		if withUse {
 			lines, _ := h.limitLines(r.Context(), tenantID, m, now, wordsIn(replyLanguage(r)))
@@ -1457,6 +1460,7 @@ func (h *MandatesHandler) agentCard(w http.ResponseWriter, r *http.Request) {
 	// The tools' recorded classes once for every Card (K4): each grant says
 	// which class KIFF refuses on its tool until the owner opens it.
 	var classes map[string]tooloutcome.ToolClass
+	classesRead := true
 	for _, m := range ms {
 		if !m.Active(now) || m.ArchivedAt != nil || !m.HeldBy(holder) {
 			continue
@@ -1484,7 +1488,7 @@ func (h *MandatesHandler) agentCard(w http.ResponseWriter, r *http.Request) {
 		}
 		withUnitGaps(lines, actions, m, titles)
 		if classes == nil {
-			classes = h.toolClasses(r, tenantID)
+			classes, classesRead = h.toolClassesRead(r, tenantID)
 			if classes == nil {
 				classes = map[string]tooloutcome.ToolClass{}
 			}
@@ -1507,7 +1511,7 @@ func (h *MandatesHandler) agentCard(w http.ResponseWriter, r *http.Request) {
 		// The Card as the owner signed it, in KIFF's words: its purchase rule
 		// included, which its limits alone don't say.
 		shown := mandateView(m, now)
-		withInForceLines(shown, wordsIn(replyLanguage(r)))
+		withInForceLines(shown, unprovedOf(classes, classesRead), wordsIn(replyLanguage(r)))
 		if l, ok := shown["lines"]; ok {
 			card["lines"] = l
 		}

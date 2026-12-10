@@ -152,6 +152,28 @@ func TestAnUnprovedWriteSaysSoOnItsCall(t *testing.T) {
 	}
 }
 
+// The class record says when a tool is irreversible only because its write
+// is unproved (class_unproved), so a Card that opens it says its app doesn't
+// say what it does; a reviewed irreversible tool, a reviewed write and an
+// unknown one don't say so.
+func TestTheClassRecordSaysAWriteIsUnproved(t *testing.T) {
+	for _, tc := range []struct {
+		why  string
+		tool Tool
+		want bool
+	}{
+		{"a subscription no review proves", Tool{Name: "STRIPE_CREATE_SUBSCRIPTION", App: "stripe", VendorTool: "STRIPE_CREATE_SUBSCRIPTION", Universal: true, Mode: ModeRelay}, true},
+		{"a reviewed write", Tool{Name: "pipedrive_add_note", Universal: true, Mode: ModeRelay, ReviewedEffect: true}, false},
+		{"a reviewed table's irreversible tool", Tool{Name: "export_transactions", App: "qonto", VendorTool: "export_transactions", Universal: true, Mode: ModeVerify}, false},
+		{"a read", Tool{Name: "list_rows", ReadOnly: true, Universal: true, Mode: ModeRelay}, false},
+	} {
+		r := tc.tool.ClassRecord()
+		if r.Unproved != tc.want || (r.Unproved && (r.Class != string(ClassIrreversible) || r.Unknown)) {
+			t.Errorf("%s: %+v", tc.why, r)
+		}
+	}
+}
+
 // A profile's declared effect counts only from a reviewed catalog entry, and
 // only when it moves no money and reaches no one outside.
 func TestProfileEffectThatCountsAsReview(t *testing.T) {

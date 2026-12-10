@@ -59,6 +59,11 @@ type Resources struct {
 // names one.
 type Opening struct {
 	Class, Argument, Value string
+	// Unproved: the grant's tool is irreversible because no review proves
+	// what its write does (gateway.tools.class_unproved). Its irreversible
+	// opening reads OpensUnproved. It isn't one of the Card's terms: KIFF
+	// sets it from the account's tools when it shows the Card.
+	Unproved bool
 }
 
 // Purchase is a grant's purchase rule as the owner reads it, amounts in
@@ -320,6 +325,9 @@ func openingLine(o Opening, w *words.Words) (string, error) {
 		line = w.OpensDelete
 	case mandate.ClassIrreversible:
 		line = w.OpensIrreversible
+		if o.Unproved {
+			line = w.OpensUnproved
+		}
 	default:
 		return "", fmt.Errorf("an opening of class %q, which KIFF has no words for", o.Class)
 	}
