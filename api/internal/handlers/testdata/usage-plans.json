@@ -15,7 +15,7 @@
       {
         "apple_product": "bot.tafs.soloplus.monthly",
         "change": "upgrade",
-        "change_note": "Your new monthly credits start now.",
+        "change_note": "Your new monthly credits start now, in place of what's left of your current ones. Packs stay.",
         "credits": 3000,
         "current": false,
         "google_product": "bot.tafs.soloplus.monthly",
@@ -27,7 +27,7 @@
       {
         "apple_product": "bot.tafs.solomax.monthly",
         "change": "upgrade",
-        "change_note": "Your new monthly credits start now.",
+        "change_note": "Your new monthly credits start now, in place of what's left of your current ones. Packs stay.",
         "credits": 12000,
         "current": false,
         "google_product": "bot.tafs.solomax.monthly",
