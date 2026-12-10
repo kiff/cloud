@@ -12,7 +12,7 @@ import (
 // whole Card back to English.
 func TestEveryLanguageWithTheCardsLinesHasTheUnprovedLine(t *testing.T) {
 	var codes []string
-	for _, m := range []map[string]EmailLines{emailCardLinesMore, emailCardLinesEU} {
+	for _, m := range []map[string]EmailLines{emailCardLinesMore, emailCardLinesEU, emailCardLinesRest} {
 		for code := range m {
 			codes = append(codes, code)
 		}

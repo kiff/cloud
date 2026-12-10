@@ -576,7 +576,7 @@ var emailCardsMore = map[string]EmailLines{
 		"Ordinal":                   "one={0}-ին|other={0}-րդ",
 		"OutsideCard":               "Card-ից դուրս",
 		"OverActionLimit":           "Card-ի՝ մեկ գործողության սահմանաչափից բարձր",
-		"OverCalls":                 "{0} կանչի իր սահմանաչափից բարձր՝ սա կլիներ {1}-ը",
+		"OverCalls":                 "{0} կանչի իր սահմանաչափից բարձր՝ սա կլիներ {1} կանչը",
 		"OverCardTotal":             "Card-ի ընդհանուր գումարից բարձր",
 		"OverForOneCall":            "{0}-ը մեկ կանչի {1} սահմանաչափից բարձր է",
 		"OverTheTotal":              "{0}-ը կգերազանցեր {1} ընդհանուր գումարը",
@@ -602,8 +602,8 @@ var emailCardsMore = map[string]EmailLines{
 		"WindowCount.rolling_1h":    "ցանկացած ժամում",
 		"WindowCount.rolling_24h":   "ցանկացած 24 ժամում",
 		"WindowCount.rolling_7d":    "ցանկացած 7 օրում",
-		"WouldBe":                   "{0}՝ սա կլիներ {1}-ը",
-		"WouldBeFor":                "{0}՝ սա կլիներ {1}-ը {2}-ի համար",
+		"WouldBe":                   "{0}՝ սա կլիներ {1} կանչը",
+		"WouldBeFor":                "{0}՝ սա կլիներ {1} կանչը {2}-ի համար",
 	},
 	"id": {
 		"CallCount":                 "other={0} panggilan",
@@ -776,7 +776,7 @@ var emailCardsMore = map[string]EmailLines{
 	"ko": {
 		"CallCount":                 "other={0}회 호출",
 		"DecimalComma":              "false",
-		"EachCallAsks":              "모든 호출은 먼저 당신에게 묻습니다",
+		"EachCallAsks":              "모든 호출은 먼저 나에게 묻습니다",
 		"ForEach":                   "{0}마다",
 		"Money.CurrencyAfter":       "false",
 		"Money.Gap":                 "none",
