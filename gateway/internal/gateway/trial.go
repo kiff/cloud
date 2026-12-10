@@ -73,7 +73,7 @@ func (a *agent) trialResult(ctx context.Context, t Tool, params map[string]any) 
 		// look like the first, overstating what the version can do.
 		d = kiffapi.TrialDecision{Decision: "refused", Message: "this trial names no run (" + TrialRunHeader + "), so its earlier writes can't be counted"}
 	} else {
-		d, err = a.g.API.Trial(ctx, a.key, kiffapi.TrialCall{ActionName: t.Name, Parameters: params, Draft: a.trial, Run: a.trialRun})
+		d, err = a.g.API.Trial(ctx, a.key, kiffapi.TrialCall{ActionName: t.Name, Parameters: a.withHold(params), Draft: a.trial, Run: a.trialRun})
 	}
 	td := TrialDecision{Decision: d.Decision, Reason: d.Message, Title: t.Title}
 	if err != nil {

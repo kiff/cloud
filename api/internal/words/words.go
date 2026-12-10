@@ -16,6 +16,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/kiff/cloud/api/internal/mandate"
 )
 
 // Lang is one of the eight languages.
@@ -60,7 +62,7 @@ const (
 	// KIFF-Hold): another call in the same task didn't go through, or KIFF
 	// doesn't know its outcome, so this one waits for the owner. The run's
 	// own record decides, never the call's words (Cards.HeldRunRecord).
-	OwnerAskRunRecord = "run_record"
+	OwnerAskRunRecord = mandate.OwnerAskRunRecord
 	// OwnerAskSealedFill: a browser step that fills a sign-in saved in the
 	// owner's Chrome. It waits for the owner every time and is allowed once,
 	// with the phone's release (handlers/sealed_fill.go).

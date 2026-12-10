@@ -7,7 +7,7 @@ import (
 	"github.com/kiff/cloud/gateway/internal/gateway"
 )
 
-// Invariant: a call whose run asks KIFF to hold it (KIFF-Hold) tells KIFF kiff_owner_ask run_record, whatever the header's value and however often it's given, and a call without the header tells KIFF what it did before. The run's code replaces the tool's own, but never a sealed fill's, which only the phone's release allows.
+// Invariant: a call whose run asks KIFF to hold it (KIFF-Hold) tells KIFF kiff_owner_ask run_record, whatever the header's value and however often it's given, and a call without the header tells KIFF what it did before. The run's code takes the ask's place and the tool's own goes beside it (kiff_owner_ask_tool), so KIFF still refuses it where a Card stops it; a sealed fill keeps its own, which only the phone's release allows.
 // Category: authority
 // Attack: a run whose refund KIFF refused posts "your refund went" to a door's writer; a misspelt or doubled header, or a tool that already asks, lets the post through or hides why it waits
 // Refused: every call carrying the header asks its owner with run_record; one without asks nothing extra
@@ -56,6 +56,25 @@ func TestARunsHoldAsksItsOwnerWhateverTheHeaderSays(t *testing.T) {
 	if got := asked(each, "op-each"); got != gateway.OwnerAskRunRecord {
 		t.Fatalf("an ask_each_call tool with the header told KIFF %v", got)
 	}
+	// ...and its own ask goes beside it, so a Card set to stop still stops it.
+	each.api.mu.Lock()
+	for key, p := range each.api.params {
+		if own := p[gateway.OwnerAskToolParam]; own != gateway.OwnerAskEachCall {
+			t.Errorf("%s: the tool's own ask beside the hold: %v", key, own)
+		}
+	}
+	each.api.mu.Unlock()
+	// A call that asks nothing on its own carries no own ask.
+	r := newRig(t)
+	r.headers = map[string]string{gateway.HoldHeader: "owner"}
+	asked(r, "op-none")
+	r.api.mu.Lock()
+	for key, p := range r.api.params {
+		if own, ok := p[gateway.OwnerAskToolParam]; ok {
+			t.Errorf("%s: an own ask from nowhere: %v", key, own)
+		}
+	}
+	r.api.mu.Unlock()
 
 	// A sealed fill keeps its own code: only the phone's release allows it.
 	sealed := newRig(t)

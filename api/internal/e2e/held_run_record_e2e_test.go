@@ -6,6 +6,7 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"os"
@@ -49,20 +50,25 @@ func TestARunsHoldWaitsForItsOwnerThroughTheGateway(t *testing.T) {
 	_, tenantID := newTenant(t, ctx, dbURL)
 	owner := "e2e-owner-" + strings.ToLower(tenantID)
 
-	tools := func(name string) string {
+	tools := func(names ...string) string {
 		f := filepath.Join(t.TempDir(), "tools.json")
-		if err := os.WriteFile(f, []byte(`[{"name":"`+name+`","inputSchema":{"type":"object","properties":{"url":{"type":"string"},"op":{"type":"string"}}}}]`), 0o600); err != nil {
+		var list []string
+		for _, name := range names {
+			list = append(list, `{"name":"`+name+`","inputSchema":{"type":"object","properties":{"url":{"type":"string"},"op":{"type":"string"}}}}`)
+		}
+		if err := os.WriteFile(f, []byte(`[`+strings.Join(list, ",")+`]`), 0o600); err != nil {
 			t.Fatal(err)
 		}
 		return f
 	}
-	// The stand-in planque, serving browse_act behind its transport credential.
+	// The stand-in planque, serving browse_act behind its transport credential
+	// (and update_note, a write by its name, for the Card set to stop below).
 	relay := freeAddr(t)
-	start(t, toolBin, nil, "http://"+relay+"/calls", "-addr", relay, "-token", relayToken, "-tools", tools("browse_act"))
+	start(t, toolBin, nil, "http://"+relay+"/calls", "-addr", relay, "-token", relayToken, "-tools", tools("browse_act", "update_note"))
 	relayURL := "http://" + relay + "/mcp/" + tenantID + "/grt_e2e"
-	// Another server, not a relay, serving send_note.
+	// Another server, not a relay, serving send_note (and update_note).
 	other := freeAddr(t)
-	start(t, toolBin, nil, "http://"+other+"/calls", "-addr", other, "-tools", tools("send_note"))
+	start(t, toolBin, nil, "http://"+other+"/calls", "-addr", other, "-tools", tools("send_note", "update_note"))
 
 	universal := "KIFF_K4_UNIVERSAL=" + tenantID + "@" + time.Now().Add(-time.Hour).UTC().Format(time.RFC3339)
 	apiAddr, gwAddr := freeAddr(t), freeAddr(t)
@@ -214,22 +220,117 @@ func TestARunsHoldWaitsForItsOwnerThroughTheGateway(t *testing.T) {
 		}
 	}
 
+	// A Card set to stop: an unreviewed call (irreversible, so it asks on its
+	// own) is refused with the run's hold exactly as without it, through the
+	// relay and through another server; nothing is held or sent. The hold
+	// only ever adds an ask.
+	stopKey := key(map[string]any{"label": "agent-stop", "agent_id": "agt_stop", "roles": []string{"gateway_agent"}})
+	if code, out := issueCard(t, api, owner, tenantID, map[string]any{"id": "card-run-stop", "subject": "agt_stop", "domain": "gateway", "on_exceed": "refuse",
+		"grants": grants, "aggregates": []map[string]any{{"quantity": "count", "limit": 10, "window": "calendar_day"}}}); code != http.StatusCreated && code != http.StatusOK {
+		t.Fatalf("issue the Card set to stop: %d %v", code, out)
+	}
+	heldBefore := len(held("en"))
+	for _, c := range []struct{ name, addr string }{{"act_relay", relay}, {"send_note", other}} {
+		before := calls(c.addr)
+		for _, hold := range []bool{false, true} {
+			saved := agentKey
+			agentKey = stopKey
+			code, kiff, raw := mcp(hold, c.name, args(fmt.Sprintf("op-stop-%s-%v", c.name, hold), "https://example.test/"))
+			agentKey = saved
+			if code != http.StatusOK || kiff["state"] != "refused" || kiff["sent"] != "no" {
+				t.Fatalf("%s on a Card set to stop (hold %v): %d %s", c.name, hold, code, raw)
+			}
+		}
+		if after := calls(c.addr); after != before {
+			t.Fatalf("%s on a Card set to stop reached its tool: %d, was %d", c.name, after, before)
+		}
+	}
+	if got := len(held("en")); got != heldBefore {
+		t.Fatalf("a Card set to stop held a call: %d held, was %d", got, heldBefore)
+	}
+
+	// A Card set to stop, and a write whose tool asks its owner on every
+	// call (its reviewed profile's ask_each_call): a write by its name and its
+	// reviewed effect, so its class asks nothing and needs no opening:
+	// only the tool's own code, sent beside the run's hold, refuses it.
+	// It's refused with the hold as without it, through the relay and through
+	// another server, and holds nothing. The same write without the ask goes.
+	pool, err := pgxpool.New(ctx, dbURL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pool.Close()
+	if code, out := call(t, http.MethodPost, gw+"/v1/connections", connector, map[string]any{"name": "act_relay_ask", "url": relayURL, "tool": "update_note",
+		"mode": "relay", "credential": relayToken, "audience": relayURL, "idempotency_argument": "op", "app": "e2e"}); code != http.StatusCreated {
+		t.Fatalf("connect the relay's asking update_note: %d %v", code, out)
+	}
+	for _, name := range []string{"send_note_ask", "send_note_plain"} {
+		if code, out := call(t, http.MethodPost, gw+"/v1/connections", owner, map[string]any{"name": name, "url": "http://" + other + "/",
+			"tool": "update_note", "mode": "verify", "audience": "http://" + other + "/", "idempotency_argument": "op"}); code != http.StatusCreated {
+			t.Fatalf("connect %s: %d %v", name, code, out)
+		}
+	}
+	if _, err := pool.Exec(ctx, `INSERT INTO gateway.profiles (tenant_id, revision, profile, profile_sha256, words_sha256, device_id, signed_at, created_by)
+		SELECT $1, coalesce(max(revision), 0) + 1, '{"source":"catalog","operations":[
+			{"tool":"act_relay_ask","kind":"write","effect":"writes","ask_each_call":true},
+			{"tool":"send_note_ask","kind":"write","effect":"writes","ask_each_call":true},
+			{"tool":"send_note_plain","kind":"write","effect":"writes"}]}', 'p', 'w', 'd', now(), 'owner'
+		FROM gateway.profiles WHERE tenant_id = $1`, tenantID); err != nil {
+		t.Fatalf("the profile: %v", err)
+	}
+	if tag, err := pool.Exec(ctx, `UPDATE gateway.tools SET profile_revision = (SELECT max(revision) FROM gateway.profiles WHERE tenant_id = $1)
+		WHERE tenant_id = $1 AND name IN ('act_relay_ask', 'send_note_ask', 'send_note_plain')`, tenantID); err != nil || tag.RowsAffected() != 3 {
+		t.Fatalf("point the tools at the profile: %v %v", tag, err)
+	}
+	var askGrants []map[string]any
+	for _, a := range []string{"act_relay_ask", "send_note_ask", "send_note_plain"} {
+		askGrants = append(askGrants, map[string]any{"action": a})
+	}
+	if code, out := issueCard(t, api, owner, tenantID, map[string]any{"id": "card-run-stop-ask", "subject": "agt_stop", "domain": "gateway", "on_exceed": "refuse",
+		"grants": askGrants, "aggregates": []map[string]any{{"quantity": "count", "limit": 10, "window": "calendar_day"}}}); code != http.StatusCreated && code != http.StatusOK {
+		t.Fatalf("issue the Card set to stop for the asking tools: %d %v", code, out)
+	}
+	stop := func(hold bool, name, op string) (int, map[string]any, string) {
+		t.Helper()
+		saved := agentKey
+		agentKey = stopKey
+		defer func() { agentKey = saved }()
+		return mcp(hold, name, args(op, "https://example.test/"))
+	}
+	for _, c := range []struct{ name, addr string }{{"act_relay_ask", relay}, {"send_note_ask", other}} {
+		before := calls(c.addr)
+		for _, hold := range []bool{false, true} {
+			code, kiff, raw := stop(hold, c.name, fmt.Sprintf("op-stop-%s-%v", c.name, hold))
+			if code != http.StatusOK || kiff["state"] != "refused" || kiff["sent"] != "no" {
+				t.Fatalf("%s, asking each call, on a Card set to stop (hold %v): %d %s", c.name, hold, code, raw)
+			}
+		}
+		if after := calls(c.addr); after != before {
+			t.Fatalf("%s, asking each call, on a Card set to stop reached its tool: %d, was %d", c.name, after, before)
+		}
+	}
+	if got := len(held("en")); got != heldBefore {
+		t.Fatalf("a Card set to stop held an asking call: %d held, was %d", got, heldBefore)
+	}
+	before := calls(other)
+	if _, kiff, raw := stop(false, "send_note_plain", "op-stop-plain"); kiff["sent"] == "no" || kiff["state"] == "refused" || kiff["state"] == "held" {
+		t.Fatalf("the same write without the ask, on a Card set to stop: %s", raw)
+	}
+	if after := calls(other); after != before+1 {
+		t.Fatalf("the same write without the ask: %d calls, was %d", after, before)
+	}
+
 	// A hold nobody answers expires: its retry isn't sent, and the owner's
 	// Activity says so in their words, never silence. Its expiry is the
 	// Card's own (here moved to the past, as a sweep would find it).
 	if _, kiff, raw := mcp(true, "send_note", args("op-hold-expires", "https://example.test/")); kiff["state"] != "held" {
 		t.Fatalf("the hold that expires: %s", raw)
 	}
-	pool, err := pgxpool.New(ctx, dbURL)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer pool.Close()
 	if tag, err := pool.Exec(ctx, `UPDATE cloud_meta.mandate_exceptions SET expires_at = now() - interval '1 second'
 		WHERE tenant_id = $1 AND status = 'held' AND request->>'OwnerAsk' = 'run_record'`, tenantID); err != nil || tag.RowsAffected() != 1 {
 		t.Fatalf("expire the hold: %v %v", tag, err)
 	}
-	before := calls(other)
+	before = calls(other)
 	if _, kiff, raw := mcp(false, "send_note", args("op-hold-expires", "https://example.test/")); kiff["sent"] != "no" || kiff["state"] == "held" {
 		t.Fatalf("an expired hold's retry: %s", raw)
 	}

@@ -183,8 +183,12 @@ func (h *ProposalsHandler) decideTrial(ctx context.Context, id auth.Identity, re
 		ActionName: req.ActionName, ActorID: id.AgentID, Parameters: params, CreatedAt: h.now().UTC()}
 	// A tool every call of which asks its owner is tried as it's decided.
 	askValues, prop := takeOwnerAskValues(spec, prop)
+	toolAsk, prop := takeToolOwnerAsk(spec, prop)
 	ownerAsk, prop := takeOwnerAsk(spec, prop)
 	ctx = withOwnerAsk(ctx, ownerAsk)
+	if ownerAsk == mandate.OwnerAskRunRecord {
+		ctx = withToolOwnerAsk(ctx, toolAsk)
+	}
 	ctx = withOwnerAskValues(ctx, ownerAsk, askValues)
 	class, prop := takeClass(ctx, spec, prop)
 	ctx = withClass(ctx, class)

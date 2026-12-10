@@ -79,6 +79,14 @@ type Request struct {
 	// call's class and holds a count, the call runs within that count
 	// (CardsAnswer). Never for money, which asks each call.
 	OwnerAskUnlessCounted bool `json:",omitempty"`
+	// OwnAsks says that, beside a run's hold (OwnerAsk OwnerAskRunRecord),
+	// the call also asks its owner on its own: its tool's code, or its
+	// class's (apps/api classInto), as it would without the hold.
+	// OwnAsksUnlessCounted is OwnerAskUnlessCounted for that own ask. Where
+	// the own ask stands (ownAskStands), a Card set to stop refuses the call
+	// as it would without the hold: the hold only ever adds an ask.
+	OwnAsks              bool `json:",omitempty"`
+	OwnAsksUnlessCounted bool `json:",omitempty"`
 	// RefusedBeforeSend, when set, is why the call was refused before it
 	// could be sent (the gateway's invoice refusal): KIFF draws and holds
 	// nothing, and closes a hold still open for this proposal.
@@ -622,6 +630,24 @@ func counted(m Mandate) bool {
 func CardsAnswer(ms []Mandate, req Request, now time.Time) Request {
 	if req.OwnerAskUnlessCounted && req.K4 && req.Class == ClassIrreversible && CountedOpening(ms, req, now) {
 		req.OwnerAsk, req.OwnerAskWhy = "", ""
+	}
+	return req
+}
+
+// ownAskStands reports whether req asks its owner on its own, beside a
+// run's hold (Request.OwnAsks), once these Cards have answered what they may
+// (CardsAnswer's rule).
+func ownAskStands(ms []Mandate, req Request, now time.Time) bool {
+	return req.OwnAsks && !(req.OwnAsksUnlessCounted && req.K4 && req.Class == ClassIrreversible && CountedOpening(ms, req, now))
+}
+
+// WithOwnAsk is req also asking its owner on its own (Request.OwnAsks):
+// unlessCounted only if every own ask it carries may be answered by a count.
+func WithOwnAsk(req Request, unlessCounted bool) Request {
+	if !req.OwnAsks {
+		req.OwnAsks, req.OwnAsksUnlessCounted = true, unlessCounted
+	} else {
+		req.OwnAsksUnlessCounted = req.OwnAsksUnlessCounted && unlessCounted
 	}
 	return req
 }

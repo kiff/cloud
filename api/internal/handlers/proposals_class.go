@@ -149,4 +149,15 @@ func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *ma
 		// asks each call.
 		req.OwnerAskUnlessCounted = req.Class == mandate.ClassIrreversible && (c.reviewed || c.by == mandate.ClassByUnproved)
 	}
+	// Beside a run's hold, the call's own ask stays (Request.OwnAsks): the
+	// one its tool, refund or invoice asked with, which no count answers, or
+	// else its class's, as above. On a Card set to stop it's refused as it
+	// would be without the hold: the hold only ever adds an ask.
+	if req.OwnerAsk == words.OwnerAskRunRecord {
+		if toolOwnerAskFrom(ctx) != "" {
+			*req = mandate.WithOwnAsk(*req, false)
+		} else if (req.Class == mandate.ClassMoney || req.Class == mandate.ClassIrreversible) && !purchaseDecided(ctx) {
+			*req = mandate.WithOwnAsk(*req, req.Class == mandate.ClassIrreversible && (c.reviewed || c.by == mandate.ClassByUnproved))
+		}
+	}
 }

@@ -2088,8 +2088,12 @@ func (h *ProposalsHandler) evaluate(ctx context.Context, id auth.Identity, prop 
 	amountUnverified, prop := takeAmountUnverified(spec, prop)
 	invoiceRefused, prop := takeInvoiceRefused(spec, prop)
 	askValues, prop := takeOwnerAskValues(spec, prop)
+	toolAsk, prop := takeToolOwnerAsk(spec, prop)
 	ownerAsk, prop := takeOwnerAsk(spec, prop)
 	ctx = withOwnerAsk(ctx, ownerAsk)
+	if ownerAsk == mandate.OwnerAskRunRecord {
+		ctx = withToolOwnerAsk(ctx, toolAsk)
+	}
 	ctx = withOwnerAskValues(ctx, ownerAsk, askValues)
 	class, prop := takeClass(ctx, spec, prop)
 	ctx = withClass(ctx, class)
