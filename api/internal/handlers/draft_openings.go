@@ -92,6 +92,28 @@ func draftOpenings(body *mandateBody, classes map[string]tooloutcome.ToolClass) 
 	return filled
 }
 
+// unprovedTools are the account's tools whose write no review proves
+// (tooloutcome.ToolClass.Unproved), by the name a Card grants them under:
+// a Card's irreversible opening on one reads that its app doesn't say what
+// it does, never that it can't be undone. None when the classes can't be
+// read: the opening then reads as any irreversible one.
+func (h *MandatesHandler) unprovedTools(r *http.Request, tenantID string) map[string]bool {
+	return unprovedOf(h.toolClasses(r, tenantID))
+}
+
+func unprovedOf(classes map[string]tooloutcome.ToolClass) map[string]bool {
+	var out map[string]bool
+	for name, tc := range classes {
+		if tc.Unproved && tc.Class == mandate.ClassIrreversible {
+			if out == nil {
+				out = map[string]bool{}
+			}
+			out[name] = true
+		}
+	}
+	return out
+}
+
 // fillOpenings fills the openings of a draft's Cards as it is made or
 // previewed (draftOpenings), never as it is confirmed: the Cards confirmed
 // are the ones the owner read. A Card that doesn't decode is left for

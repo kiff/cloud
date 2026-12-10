@@ -13,8 +13,10 @@ import (
 // builds them. Each is read from a Card as shown, after shapeCard has put
 // its units and titles on it.
 
-// shownCard is a shown Card's terms, for its lines.
-func shownCard(shown map[string]any) cardwords.Card {
+// shownCard is a shown Card's terms, for its lines. unproved are the
+// account's tools whose write no review proves (unprovedTools): their
+// irreversible openings read that the app doesn't say what they do.
+func shownCard(shown map[string]any, unproved map[string]bool) cardwords.Card {
 	c := cardwords.Card{OnExceed: jsonStr(shown["on_exceed"])}
 	for _, g := range jsonObjects(shown["grants"]) {
 		gr := cardwords.Grant{Action: jsonStr(g["action"]), Title: jsonStr(g["title"])}
@@ -22,7 +24,8 @@ func shownCard(shown map[string]any) cardwords.Card {
 			gr.PerAction = append(gr.PerAction, cardwords.PerAction{Quantity: jsonStr(p["quantity"]), Max: jsonInt(p["max"]), Unit: jsonStr(p["unit"]), Scale: int(jsonInt(p["scale"]))})
 		}
 		for _, o := range jsonObjects(g["opens"]) {
-			gr.Opens = append(gr.Opens, cardwords.Opening{Class: jsonStr(o["class"]), Argument: jsonStr(o["argument"]), Value: jsonStr(o["value"])})
+			gr.Opens = append(gr.Opens, cardwords.Opening{Class: jsonStr(o["class"]), Argument: jsonStr(o["argument"]), Value: jsonStr(o["value"]),
+				Unproved: unproved[gr.Action]})
 		}
 		gr.Purchase = shownPurchase(g["purchase"])
 		if r, ok := g["resources"].(map[string]any); ok {
@@ -97,20 +100,20 @@ func jsonStrings(v any) []string {
 // the owner reads together, each add their action. A Card's terms now read
 // alike among themselves only, as the owner reads them on their own. The
 // lines are in w's language.
-func withLines(cards []map[string]any, w *words.Words) {
+func withLines(cards []map[string]any, unproved map[string]bool, w *words.Words) {
 	var all []cardwords.Grant
 	for _, c := range cards {
-		all = append(all, shownCard(c).Grants...)
+		all = append(all, shownCard(c, unproved).Grants...)
 	}
 	alike := cardwords.Alike(all)
 	for _, c := range cards {
 		// A window without words was refused at submit (draftCards); a Card
 		// that has one anyway shows no lines rather than a guessed one.
-		if lines, err := cardwords.Lines(shownCard(c), alike, w); err == nil {
+		if lines, err := cardwords.Lines(shownCard(c, unproved), alike, w); err == nil {
 			c["lines"] = lines
 		}
 		if cur, ok := c["current"].(map[string]any); ok {
-			withOwnLines(cur, w)
+			withOwnLines(cur, unproved, w)
 		}
 	}
 }
@@ -118,7 +121,7 @@ func withLines(cards []map[string]any, w *words.Words) {
 // withInForceLines puts "lines" on a Card in force (mandateView), read as
 // its JSON reads, the way a draft's Card is: the view holds typed values, and
 // the words read the shape the owner's apps receive.
-func withInForceLines(v map[string]any, w *words.Words) {
+func withInForceLines(v map[string]any, unproved map[string]bool, w *words.Words) {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return
@@ -127,15 +130,15 @@ func withInForceLines(v map[string]any, w *words.Words) {
 	if json.Unmarshal(b, &shown) != nil {
 		return
 	}
-	withOwnLines(shown, w)
+	withOwnLines(shown, unproved, w)
 	if lines, ok := shown["lines"]; ok {
 		v["lines"] = lines
 	}
 }
 
 // withOwnLines puts "lines" on one Card's terms, read on their own.
-func withOwnLines(shown map[string]any, w *words.Words) {
-	c := shownCard(shown)
+func withOwnLines(shown map[string]any, unproved map[string]bool, w *words.Words) {
+	c := shownCard(shown, unproved)
 	if lines, err := cardwords.Lines(c, cardwords.Alike(c.Grants), w); err == nil {
 		shown["lines"] = lines
 	}
@@ -186,10 +189,18 @@ func unworded(card json.RawMessage) string {
 	if err := json.Unmarshal(card, &shown); err != nil || shown == nil {
 		return "KIFF can't read this Card to word it, so no owner could read it before signing"
 	}
-	c := shownCard(shown)
-	for _, l := range words.All {
-		if _, err := wordCard(c, cardwords.Alike(c.Grants), words.Of(l)); err != nil {
-			return "KIFF can't word this Card in " + string(l) + ", so no owner could read it before signing: " + err.Error()
+	// Each opening is tried both ways, its tool's write proved and not:
+	// whichever the account's tools give when it's shown, the owner reads it.
+	every := map[string]bool{}
+	for _, g := range jsonObjects(shown["grants"]) {
+		every[jsonStr(g["action"])] = true
+	}
+	for _, unproved := range []map[string]bool{nil, every} {
+		c := shownCard(shown, unproved)
+		for _, l := range words.All {
+			if _, err := wordCard(c, cardwords.Alike(c.Grants), words.Of(l)); err != nil {
+				return "KIFF can't word this Card in " + string(l) + ", so no owner could read it before signing: " + err.Error()
+			}
 		}
 	}
 	return ""

@@ -624,6 +624,9 @@ func draftView(d agentdrafts.D, w *words.Words) map[string]any {
 // account's tool titles (toolTitles), which each grant gets as a Card's do.
 func (h *MandatesHandler) draftViewFor(r *http.Request, tenantID string, d agentdrafts.D, actionsByDomain map[string][]domain.ActionSpec, titles map[string]string) map[string]any {
 	v := draftView(d, wordsIn(replyLanguage(r)))
+	// The tools whose write no review proves: an opening on one reads that
+	// its app doesn't say what it does.
+	unproved := h.unprovedTools(r, tenantID)
 	if t := trialSummary(d, h.now()); t != nil {
 		v["trial"] = t // its latest trial (kiff/tafs#173)
 	}
@@ -682,7 +685,7 @@ func (h *MandatesHandler) draftViewFor(r *http.Request, tenantID string, d agent
 				var body mandateBody
 				_ = json.Unmarshal(b, &body)
 				h.shapeCard(r, tenantID, body, now, actionsByDomain, titles)
-				withOwnLines(now, wordsIn(replyLanguage(r)))
+				withOwnLines(now, unproved, wordsIn(replyLanguage(r)))
 				rt["current"] = now
 			}
 		}
@@ -729,7 +732,7 @@ func (h *MandatesHandler) draftViewFor(r *http.Request, tenantID string, d agent
 			shownCards = append(shownCards, m)
 		}
 	}
-	withLines(shownCards, wordsIn(replyLanguage(r)))
+	withLines(shownCards, unproved, wordsIn(replyLanguage(r)))
 	v["cards"] = out
 	return v
 }

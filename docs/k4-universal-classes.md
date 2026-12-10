@@ -123,7 +123,12 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     setup, with the Card's other lines; a call no Card opens is refused as closed, and the taf asks;
   - a Card that opens it and holds a count **answers** its calls, as for a reviewed irreversible class: the owner
     consented once. A money call still asks each time;
-  - never carried over from a Card signed before: that's only for `unknown`.
+  - never carried over from a Card signed before: that's only for `unknown`;
+  - the Card says so: the gateway records it (`gateway.tools.class_unproved`), and when KIFF shows a Card its opening
+    on that tool reads that its app doesn't say what it does, that it could charge you, send, delete or share, maybe
+    for good (`OpensUnproved`), and its widening line the same (`mandate.UnprovedFormat`), never only "May do what
+    can't be undone". The signed Card carries no new key: the line is chosen from the account's tools when it's shown.
+    KIFF's 8 Card languages have it; any other reads it in English, like the Card's other lines.
   - The hosted browser's tools are named, so never unknown, but their names prove no effect: they're unproved until
     planque sends the browser's catalog profile (`opens_pages`) with them.
 - **A draft's openings** (`draftOpenings`), on every account: KIFF fills `irreversible` for a granted tool its table
