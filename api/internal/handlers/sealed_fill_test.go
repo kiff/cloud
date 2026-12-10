@@ -7,6 +7,7 @@ import (
 	"crypto/elliptic"
 	"crypto/rand"
 	"crypto/sha256"
+	"crypto/x509"
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
@@ -63,6 +64,14 @@ func testSeal(n int) string {
 	return base64.RawURLEncoding.EncodeToString(bytes.Repeat([]byte(fmt.Sprintf("SEAL-%d-BYTES-", n)), 30)[:337])
 }
 
+// spareBits is seal with its last character's unused low bits set: the same
+// bytes to a loose base64url decoder, refused by a strict one.
+func spareBits(seal string) string {
+	const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+	last := strings.IndexByte(alphabet, seal[len(seal)-1])
+	return seal[:len(seal)-1] + string(alphabet[last|0x0f])
+}
+
 // sealDigest is a seal's seal_sha256: SHA-256 of its decoded bytes, base64url.
 func sealDigest(seal string) string {
 	raw, _ := base64.RawURLEncoding.DecodeString(seal)
@@ -115,10 +124,14 @@ func TestAReleaseIsCheckedAsTheExtensionWouldOnSight(t *testing.T) {
 		"a digest, hex": func(r map[string]any) {
 			r["fields"].([]any)[0].(map[string]any)["seal_sha256"] = strings.Repeat("ab", 32)
 		},
-		"three seals": func(r map[string]any) { r["seals"] = append(r["seals"].([]any), testSeal(3)) },
-		"long seal":   func(r map[string]any) { r["seals"].([]any)[0] = testSeal(1) + "A" },
-		"padded seal": func(r map[string]any) { r["seals"].([]any)[0] = testSeal(1)[:448] + "==" },
-		"empty seal":  func(r map[string]any) { r["seals"].([]any)[0] = "" },
+		// The honest seal's bytes, written with its last character's spare
+		// bits set: a loose decoder reads the same bytes and digest, a
+		// strict one refuses it, as planque and the extension do.
+		"spare bits set": func(r map[string]any) { r["seals"].([]any)[0] = spareBits(testSeal(1)) },
+		"three seals":    func(r map[string]any) { r["seals"] = append(r["seals"].([]any), testSeal(3)) },
+		"long seal":      func(r map[string]any) { r["seals"].([]any)[0] = testSeal(1) + "A" },
+		"padded seal":    func(r map[string]any) { r["seals"].([]any)[0] = testSeal(1)[:448] + "==" },
+		"empty seal":     func(r map[string]any) { r["seals"].([]any)[0] = "" },
 		"too long": func(r map[string]any) {
 			r["sig"] = strings.Repeat("s", 1000)
 			r["chrome_id"] = strings.Repeat("c", 1000)
@@ -144,6 +157,48 @@ func TestAReleaseIsCheckedAsTheExtensionWouldOnSight(t *testing.T) {
 			t.Errorf("%q: taken", none)
 		}
 	}
+}
+
+// sealedPhone is the owner on their phone: a device key that signs each
+// answer, over the hold's block when it has one, as the app does.
+type sealedPhone struct {
+	id  auth.Identity
+	key *ecdsa.PrivateKey
+}
+
+func newSealedPhone(t *testing.T) sealedPhone {
+	t.Helper()
+	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	der, err := x509.MarshalPKIXPublicKey(&key.PublicKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	id := admin()
+	id.Method, id.DeviceKey, id.DeviceSessionID = auth.MethodDeveloper, der, "sess-phone"
+	return sealedPhone{id: id, key: key}
+}
+
+// answer posts verb on hold id from the phone, signed, with body's fields.
+func (p sealedPhone) answer(t *testing.T, r *draftRig, id, verb string, body map[string]any) (int, map[string]any) {
+	t.Helper()
+	e, err := r.store.Exception(t.Context(), "t1", id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := auth.Answer{TenantID: "t1", ExceptionID: id, Answer: verb, AccountingVersion: e.AccountingVersion, SignedAt: r.now.Format(time.RFC3339)}
+	if v := r.h.withBrowserBlock(t.Context(), "t1", map[string]any{}, e); v["browser_sha256"] != nil {
+		a.BrowserSHA256, _ = v["browser_sha256"].(string)
+	}
+	digest := sha256.Sum256(a.Message())
+	sig, _ := ecdsa.SignASN1(rand.Reader, p.key, digest[:])
+	b := map[string]any{"signature": map[string]any{"signed_at": a.SignedAt, "value": base64.StdEncoding.EncodeToString(sig)}}
+	for k, v := range body {
+		b[k] = v
+	}
+	rr := do(t, r.mux, p.id, http.MethodPost, "/v1/me/card-exceptions/"+id+"/"+verb, b)
+	var out map[string]any
+	_ = json.Unmarshal(rr.Body.Bytes(), &out)
+	return rr.Code, out
 }
 
 // sealedRig is a draft rig whose gateway has the held calls' arguments: one
@@ -198,15 +253,26 @@ func TestASealedFillIsAllowedOnlyOnceWithThePhonesRelease(t *testing.T) {
 	}
 
 	r, sealed, plain := sealedRig(t, sealedArgs())
-	// An older client: no release.
-	for _, body := range []any{nil, map[string]any{}, map[string]any{"release": nil}} {
-		if code, out := answer(r, sealed, "approve-once", body); code != http.StatusBadRequest || out["error"] != "release_required" {
+	phone := newSealedPhone(t)
+	// Not from the phone: a session with no device key, and an API key, are
+	// refused before the release is read, whatever it is.
+	if code, out := answer(r, sealed, "approve-once", map[string]any{"release": testRelease(r.now, nil)}); code != http.StatusForbidden || out["error"] != "device_required" {
+		t.Fatalf("approve-once from a session with no device key: %d %v", code, out)
+	}
+	keyed := admin()
+	keyed.APIKey, keyed.Method = true, auth.MethodAPIKey
+	if rr := do(t, r.mux, keyed, http.MethodPost, "/v1/me/card-exceptions/"+sealed+"/approve-once", map[string]any{"release": testRelease(r.now, nil)}); rr.Code != http.StatusForbidden || !strings.Contains(rr.Body.String(), "device_required") {
+		t.Fatalf("approve-once with an API key: %d %s", rr.Code, rr.Body)
+	}
+	// An older app on the phone: no release.
+	for _, body := range []map[string]any{nil, {}, {"release": nil}} {
+		if code, out := phone.answer(t, r, sealed, "approve-once", body); code != http.StatusBadRequest || out["error"] != "release_required" {
 			t.Fatalf("approve-once without a release (%v): %d %v", body, code, out)
 		}
 	}
 	// Without planque's block on the hold, the card can't show the fill, so
 	// even a good release doesn't take it.
-	if code, out := answer(r, sealed, "approve-once", map[string]any{"release": testRelease(r.now, nil)}); code != http.StatusBadRequest ||
+	if code, out := phone.answer(t, r, sealed, "approve-once", map[string]any{"release": testRelease(r.now, nil)}); code != http.StatusBadRequest ||
 		out["error"] != "release_required" || !strings.Contains(out["detail"].(string), "can't show") {
 		t.Fatalf("an allow with no block: %d %v", code, out)
 	}
@@ -233,14 +299,14 @@ func TestASealedFillIsAllowedOnlyOnceWithThePhonesRelease(t *testing.T) {
 		},
 	} {
 		rel := testRelease(r.now, edit)
-		if code, out := answer(r, sealed, "approve-once", map[string]any{"release": rel}); code != http.StatusBadRequest || out["error"] != "release_required" ||
+		if code, out := phone.answer(t, r, sealed, "approve-once", map[string]any{"release": rel}); code != http.StatusBadRequest || out["error"] != "release_required" ||
 			!strings.Contains(out["detail"].(string), "than the hold shows") {
 			t.Fatalf("a release with another %s: %d %v", field, code, out)
 		}
 	}
 	// A release the extension would refuse on sight.
 	late := testRelease(r.now, func(m map[string]any) { m["exp"] = r.now.Add(-time.Minute).UnixMilli() })
-	if code, out := answer(r, sealed, "approve-once", map[string]any{"release": late}); code != http.StatusBadRequest || out["error"] != "release_required" ||
+	if code, out := phone.answer(t, r, sealed, "approve-once", map[string]any{"release": late}); code != http.StatusBadRequest || out["error"] != "release_required" ||
 		!strings.Contains(out["detail"].(string), "clock") {
 		t.Fatalf("a late release: %d %v", code, out)
 	}
@@ -259,7 +325,7 @@ func TestASealedFillIsAllowedOnlyOnceWithThePhonesRelease(t *testing.T) {
 		t.Fatalf("an ordinary hold: %d %v", code, out)
 	}
 	// With the phone's release, once.
-	if code, out := answer(r, sealed, "approve-once", map[string]any{"release": testRelease(r.now, nil)}); code != http.StatusOK {
+	if code, out := phone.answer(t, r, sealed, "approve-once", map[string]any{"release": testRelease(r.now, nil)}); code != http.StatusOK {
 		t.Fatalf("with its release: %d %v", code, out)
 	}
 	if s := status(r, sealed); s != mandate.ExceptionApproved {
@@ -589,11 +655,13 @@ func TestASealIsNeverWrittenBackInAnAnswerALogOrAHold(t *testing.T) {
 			}
 		}
 	}
+	phone := newSealedPhone(t)
 	answer := func(rel json.RawMessage) int {
 		t.Helper()
-		rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/card-exceptions/"+sealed+"/approve-once", map[string]any{"release": rel})
-		seen("an allow's answer", rr.Body.String())
-		return rr.Code
+		code, out := phone.answer(t, r, sealed, "approve-once", map[string]any{"release": rel})
+		raw, _ := json.Marshal(out)
+		seen("an allow's answer", string(raw))
+		return code
 	}
 	for name, edit := range map[string]func(map[string]any){
 		"one seal":               func(m map[string]any) { m["seals"] = []any{testSeal(3)} },

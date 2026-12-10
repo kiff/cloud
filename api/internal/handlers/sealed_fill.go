@@ -12,6 +12,7 @@ import (
 	"time"
 	"unicode"
 
+	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
@@ -270,7 +271,7 @@ func sealShape(seal string) bool {
 // always taken: it takes power away. sealed says the hold is a sealed fill
 // whose allow was taken, with its release checked: the caller keeps that
 // release once the hold is approved (keepSealedRelease).
-func (h *MandatesHandler) refuseSealedFill(w http.ResponseWriter, r *http.Request, tenantID, id, answer string, release json.RawMessage) (refused, sealed bool) {
+func (h *MandatesHandler) refuseSealedFill(w http.ResponseWriter, r *http.Request, ident auth.Identity, tenantID, id, answer string, release json.RawMessage) (refused, sealed bool) {
 	if answer == "reject" {
 		return false, false
 	}
@@ -294,6 +295,16 @@ func (h *MandatesHandler) refuseSealedFill(w http.ResponseWriter, r *http.Reques
 	if answer != "approve-once" {
 		writeJSON(w, http.StatusConflict, map[string]string{"error": "sealed_fill_once",
 			"detail": "this call fills a sign-in saved in Chrome: it's allowed once, with the phone's release, never by a change to the Card"})
+		return true, true
+	}
+	// Only a phone makes a release, so only a phone allows a fill: a session
+	// with no device key (the dashboard, the CLI) or an API key is refused,
+	// as a purchase is, and KIFF's receipt carries the phone's signed answer
+	// for every fill. KIFF can't check the release's own signature; this is
+	// its own check of who allowed it.
+	if len(ident.DeviceKey) == 0 || ident.APIKey || ident.Method == auth.MethodAPIKey {
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "device_required",
+			"detail": "a fill of a saved sign-in is allowed on the phone, which makes its release"})
 		return true, true
 	}
 	// The owner allows a fill only from a card that showed it: planque's
