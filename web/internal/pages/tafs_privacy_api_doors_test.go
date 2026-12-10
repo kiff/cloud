@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-// tafs Privacy says what a door from another application keeps, as docs/data.md says it: each
+// tafs Privacy says what the tafs service keeps for a door from another application today: each
 // key by the SHA-256 of the whole key with the owner's name for it, its last four characters,
 // when it was made and last used, and when and by whom it was revoked, never the key itself;
 // the last 20 revoked keys' records stay on the door; Coach's draft 7 days; each accepted
