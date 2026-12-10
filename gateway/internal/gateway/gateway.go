@@ -221,6 +221,20 @@ const OwnerAskSealedMoney = "sealed_money"
 // holds every call for its owner (ask_each_call): a website's checkout.
 const OwnerAskEachCall = "each_call"
 
+// OwnerAskRunRecord is the code for a call its run asked KIFF to hold
+// (HoldHeader): another call in the run didn't go through, or its outcome
+// isn't known, so this one waits for the owner (apps/api
+// words.OwnerAskRunRecord).
+const OwnerAskRunRecord = "run_record"
+
+// HoldHeader is a run's request that KIFF hold this call for its owner
+// (kiff/agents keeps a post to someone outside the run once its record has
+// a call that didn't go through). It only ever adds an ask: whatever its
+// value, or with the header given twice, the call carries OwnerAskRunRecord,
+// and a call without it is decided as before. Who answers is KIFF's, never
+// the header's. Nothing signs it: a runtime can only hold its own calls.
+const HoldHeader = "KIFF-Hold"
+
 // OwnerAskSealedFill is the code for a call that fills a sign-in saved in
 // the owner's Chrome: its arguments name a sealed handle ("sec_<id>:<part>",
 // namesSealed). Every one waits for the owner, whatever the Card, and is
@@ -264,6 +278,17 @@ func (t Tool) ownerAsk() string {
 		return OwnerAskSealedMoney
 	}
 	return ""
+}
+
+// withHold marks params with the run's hold (HoldHeader): its code
+// replaces the tool's own (each_call, sealed_money), so the owner reads why
+// this call waits. A sealed fill keeps its own: it is allowed only with the
+// phone's release. Taken out before the call is compared or recorded
+// (apps/api takeOwnerAsk), so it never changes what a yes binds.
+func (a *agent) withHold(params map[string]any) {
+	if a.hold && params[OwnerAskParam] != OwnerAskSealedFill {
+		params[OwnerAskParam] = OwnerAskRunRecord
+	}
 }
 
 // forwardArgs is the exact argument object sent to the tool: the agent's
@@ -557,6 +582,8 @@ type agent struct {
 	// agentRun is the request's KIFF-Run (grant.go): the run making the
 	// call, for KIFF to sign into its permit. Empty: none.
 	agentRun string
+	// hold: the request carries HoldHeader, with any value.
+	hold bool
 	// trialDraft is set once KIFF said the KIFF-Trial draft is being tried
 	// (kiff/tafs#173): its calls are sent, decided on its trial Cards.
 	trialDraft string
@@ -604,7 +631,8 @@ func (g *Gateway) authenticate(r *http.Request, resource string, link bool) (mcp
 	}
 	return &agent{g: g, key: key, credentialID: credentialID(key, me), me: me,
 		trial: strings.TrimSpace(r.Header.Get(TrialHeader)), trialRun: strings.TrimSpace(r.Header.Get(TrialRunHeader)),
-		runGrant: strings.TrimSpace(r.Header.Get(RunGrantHeader)), agentRun: strings.TrimSpace(r.Header.Get(AgentRunHeader))}, nil
+		runGrant: strings.TrimSpace(r.Header.Get(RunGrantHeader)), agentRun: strings.TrimSpace(r.Header.Get(AgentRunHeader)),
+		hold: len(r.Header.Values(HoldHeader)) > 0}, nil
 }
 
 // OAuthTokenPrefix marks an OAuth access token.
@@ -1037,6 +1065,7 @@ func (a *agent) callTool(ctx context.Context, name string, raw json.RawMessage) 
 	if err != nil {
 		return nil, "", err
 	}
+	a.withHold(params)
 	// A tool that reads its amount does so before anything else, trials and
 	// retries included: no path decides it without the amount (amount.go).
 	if why := a.withLookedUpAmount(ctx, t, params, asJSON(args)); why != "" {

@@ -86,6 +86,7 @@ func (a *agent) GetTask(ctx context.Context, id string) (mcp.Task, error) {
 		if err != nil {
 			return mcp.Task{}, err
 		}
+		a.withHold(params)
 		// A held call is decided only with its amount; one that can't be
 		// read now stays held. A deciding or forwarding one needs no
 		// amount to be recovered (retry decides only a held call).

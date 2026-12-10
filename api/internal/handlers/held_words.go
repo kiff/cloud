@@ -240,6 +240,11 @@ func heldReason(e mandate.Exception, breaches []map[string]any, amount heldMoney
 		// As the view built them (int64), or read back as JSON (float64, json.Number).
 		limit, used, draw := jsonInt(b["limit"]), jsonInt(b["used"]), jsonInt(b["draw"])
 		if limit == 0 {
+			// A call its run asked KIFF to hold says so: another call in the
+			// task didn't go through. The run's code wins, as at the gateway.
+			if (e.Request.OwnerAsk == words.OwnerAskRunRecord || asksRunRecord(breaches)) && w.HeldRunRecord != "" {
+				return w.HeldRunRecord
+			}
 			// An irreversible call no review classed, whose amount KIFF didn't
 			// read, says why it asks: KIFF can't tell whether it moves money.
 			// Its code is the request's; a Card that already asks each call
@@ -486,6 +491,16 @@ func plainNumber(n string) string {
 		return sign + "0." + strings.Repeat("0", scale-len(digits)) + digits
 	}
 	return sign + digits[:len(digits)-scale] + "." + digits[len(digits)-scale:]
+}
+
+// asksRunRecord reports whether a breach carries words.OwnerAskRunRecord.
+func asksRunRecord(breaches []map[string]any) bool {
+	for _, b := range breaches {
+		if code, _ := b["owner_ask"].(string); code == words.OwnerAskRunRecord {
+			return true
+		}
+	}
+	return false
 }
 
 // asksUnknownMoney is whether a hold's breaches carry the ask of an

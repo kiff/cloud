@@ -292,13 +292,22 @@ func takeOwnerAsk(spec domain.Spec, prop kiffproposal.ActionProposal) (string, k
 	return words.OwnerAskCode(code), prop
 }
 
+// runRecordWhy is the agent's English for a call its run asked KIFF to hold
+// (words.OwnerAskRunRecord).
+const runRecordWhy = "this call waits for the owner's approval"
+
 // ownerAskLine is KIFF's English line for an owner ask's code.
 func ownerAskLine(code string) string { return words.Of(words.EN).OwnerAsks[words.OwnerAskCode(code)] }
 
 // ownerAskWhyFrom is KIFF's English line for the code ctx asks with, or "":
 // an invoice's with its values.
 func ownerAskWhyFrom(ctx context.Context) string {
-	if code := ownerAskFrom(ctx); code != "" {
+	if code := ownerAskFrom(ctx); code == words.OwnerAskRunRecord {
+		// The agent reads why its call waits; the record's line is the
+		// owner's (Cards.HeldRunRecord). Its run asked for the hold, so the
+		// agent is told only that the call waits, never that it went.
+		return runRecordWhy
+	} else if code != "" {
 		return words.Of(words.EN).OwnerAskText(code, ownerAskValuesFrom(ctx))
 	}
 	return ""
