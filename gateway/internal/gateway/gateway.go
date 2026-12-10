@@ -235,31 +235,55 @@ const OwnerAskRunRecord = "run_record"
 // the header's. Nothing signs it: a runtime can only hold its own calls.
 const HoldHeader = "KIFF-Hold"
 
-// OwnerAskSealedFill is the code for a call that fills a sign-in saved in
-// the owner's Chrome: its arguments name a sealed handle ("sec_<id>:<part>",
-// namesSealed). Every one waits for the owner, whatever the Card, and is
-// allowed once, with the phone's release (apps/api sealed_fill.go).
+// OwnerAskSealedFill is the code for a call that fills a sign-in saved on
+// the owner's phone: a step of its own is {saved: [{ref, part}]}, or it names
+// v1's sealed handle (namesSealed). Every one waits for the owner, whatever
+// the Card, and is allowed once, with the phone's release (apps/api
+// sealed_fill.go).
 const OwnerAskSealedFill = "sealed_fill"
 
-// namesSealed reports whether v names a sealed handle: a "sealed" key whose
-// value is "sec_" followed by an id and a part, at any depth. It is apps/api's
-// namesSealed (sealed_fill.go), so the gateway asks for exactly the calls KIFF
-// takes a release for. The part isn't checked here: a malformed handle still
-// asks, and the extension refuses it.
+// namesSealed reports whether v names a sealed fill: a step of its own
+// "steps" with a "saved" key (release v2), or v1's sealed handle, a "sealed"
+// key whose value is "sec_" followed by an id and a part, at any depth. It is
+// apps/api's namesSealed (sealed_fill.go), so the gateway asks for exactly
+// the calls KIFF takes a release for. A saved step is read only in the call's
+// own steps, so another tool's "saved" argument is never one. Nothing else
+// is checked here: a malformed one still asks, and the describe refuses it.
+// v1's handle is still named, so a call written for it waits for its owner
+// and is refused, never sent.
 func namesSealed(v any) bool {
+	return namesSaved(v) || namesHandle(v)
+}
+
+// namesSaved says v's own steps have one with a "saved" key.
+func namesSaved(v any) bool {
+	m, _ := v.(map[string]any)
+	steps, _ := m["steps"].([]any)
+	for _, st := range steps {
+		if s, ok := st.(map[string]any); ok {
+			if _, saved := s["saved"]; saved {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// namesHandle finds v1's sealed handle in v, at any depth.
+func namesHandle(v any) bool {
 	switch t := v.(type) {
 	case map[string]any:
 		for k, x := range t {
 			if s, ok := x.(string); ok && k == "sealed" && strings.HasPrefix(s, "sec_") && strings.Contains(s, ":") {
 				return true
 			}
-			if namesSealed(x) {
+			if namesHandle(x) {
 				return true
 			}
 		}
 	case []any:
 		for _, x := range t {
-			if namesSealed(x) {
+			if namesHandle(x) {
 				return true
 			}
 		}

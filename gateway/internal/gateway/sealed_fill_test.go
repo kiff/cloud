@@ -21,7 +21,7 @@ func TestASealedFillGoesWithThePhonesReleaseOnlyOnceAllowed(t *testing.T) {
 	r.gw.Logger = slog.New(slog.NewJSONHandler(&logs, &slog.HandlerOptions{Level: slog.LevelDebug}))
 	fill := func(op string) map[string]any {
 		a := amount(500, op)
-		a["steps"] = []any{map[string]any{"fill": "f1", "sealed": "sec_a1:password"}}
+		a["steps"] = []any{map[string]any{"saved": []any{map[string]any{"ref": "f1", "part": "username"}, map[string]any{"ref": "f2", "part": "password"}}}}
 		return a
 	}
 	got := r.call(t, "agent-key", fill("op-sealed"))
@@ -34,7 +34,8 @@ func TestASealedFillGoesWithThePhonesReleaseOnlyOnceAllowed(t *testing.T) {
 	}
 
 	// The owner allows it with the phone's release; the run sends it again.
-	release := json.RawMessage(`{"chrome_id":"chr_1","op":"op-sealed.1","origin":"https://shop.example","nonce":"bm9uY2Utbm9uY2Utbm9uY2U","exp":1,"sig":"MEUCIQ"}`)
+	seal := strings.Repeat("U0VBTC1zZWFsLQ", 32)[:450]
+	release := json.RawMessage(`{"v":2,"chrome_id":"chr_1","op":"op-sealed.1","origin":"https://shop.example","read_id":"r1","fields":[{"field_ref":"f1","part":"username","seal_sha256":"x"},{"field_ref":"f2","part":"password","seal_sha256":"x"}],"nonce":"bm9uY2Utbm9uY2Utbm9uY2U","exp":1,"sig":"MEUCIQ","seals":["` + seal + `","` + seal + `"]}`)
 	r.api.mu.Lock()
 	r.api.approved[key] = true
 	r.api.sealedReleases[key] = release
@@ -46,11 +47,11 @@ func TestASealedFillGoesWithThePhonesReleaseOnlyOnceAllowed(t *testing.T) {
 	if want := base64.RawURLEncoding.EncodeToString(release); r.tool.releases[0] != want {
 		t.Fatalf("the release sent was %q, want %q", r.tool.releases[0], want)
 	}
-	if strings.Contains(string(r.tool.raw[0]), "MEUCIQ") || strings.Contains(string(r.tool.raw[0]), "release") {
+	if strings.Contains(string(r.tool.raw[0]), "MEUCIQ") || strings.Contains(string(r.tool.raw[0]), "release") || strings.Contains(string(r.tool.raw[0]), seal) {
 		t.Fatalf("the release rode in the arguments: %s", r.tool.raw[0])
 	}
 	// Nor in any log line, as it travels or encoded.
-	if strings.Contains(logs.String(), "MEUCIQ") || strings.Contains(logs.String(), r.tool.releases[0]) {
+	if strings.Contains(logs.String(), "MEUCIQ") || strings.Contains(logs.String(), seal) || strings.Contains(logs.String(), r.tool.releases[0]) {
 		t.Fatalf("the release was logged: %s", logs.String())
 	}
 
