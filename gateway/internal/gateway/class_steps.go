@@ -1,6 +1,9 @@
 package gateway
 
-import "strings"
+import (
+	"net/url"
+	"strings"
+)
 
 // A browser act's steps (planque's browse_act), as the call states them and
 // its permit signs them. A step does one thing: fill, select, click, check,
@@ -20,7 +23,7 @@ var stepKinds = []string{"fill", "select", "click", "check", "press", "scroll", 
 // stepKeys are every key a step may have. A step with any other is read as
 // one KIFF can't read.
 var stepKeys = map[string]bool{"fill": true, "value": true, "select": true, "option": true, "click": true, "check": true,
-	"press": true, "key": true, "scroll": true, "back": true, "keys": true, "sealed": true, "label": true, "submits": true, "to": true}
+	"press": true, "key": true, "scroll": true, "back": true, "keys": true, "sealed": true, "label": true, "submits": true, "to": true, "form": true}
 
 // safeKeys are the keys a press may be read as submitting nothing on:
 // moving focus or the view. Enter, NumpadEnter and Space activate what has
@@ -38,6 +41,15 @@ var safeKeys = map[string]bool{"tab": true, "shift+tab": true, "arrowup": true, 
 //     submits against the page: KIFF takes only an explicit false);
 //   - a press of any key but moving focus or the view (safeKeys), whatever
 //     submits says;
+//   - a submit (a click, or an Enter, with submits true) unless the driver
+//     marked what it sends as a GET to an https address (getForm): a GET
+//     sends only what's in the form's fields, to the address the driver
+//     read, and both drivers stop a submit that would send anything else
+//     (form_mismatch) and fence the tab to that form's host. A form holding
+//     a password, card, code, personal or file field gets no mark from the
+//     drivers, so no step can name it. A POST, a dialog, an http or any
+//     other address, a missing or extra key, or a form on any other step
+//     stays a submit;
 //   - any fill, for now. Where a typed value came from (the person's own
 //     records, or the job's words) is the agents runtime's mark, not the
 //     step's, and it isn't built yet: a value from the person's mail typed
@@ -94,6 +106,10 @@ func stepSubmitsNothing(st map[string]any) bool {
 			return false
 		}
 	}
+	if form, marked := st["form"]; marked {
+		// Only a submit names the form it sends, and only a GET one lowers it.
+		return submitsGet(kind, st) && getForm(form)
+	}
 	if submits, ok := st["submits"].(bool); !ok || submits {
 		return false
 	}
@@ -105,4 +121,48 @@ func stepSubmitsNothing(st map[string]any) bool {
 		}
 	}
 	return true
+}
+
+// submitsGet says whether st is a submit a driver marks with the form it
+// sends: a click on a ref, or an Enter in a field, with submits true.
+// Space activates whatever has focus, and NumpadEnter is never marked, so
+// neither is read here.
+func submitsGet(kind string, st map[string]any) bool {
+	if st["submits"] != true {
+		return false
+	}
+	switch kind {
+	case "click":
+		return true
+	case "press":
+		key, _ := st["key"].(string)
+		return key == "Enter"
+	}
+	return false
+}
+
+// getForm says whether v is a driver's mark of a GET submit to an https
+// address (planque's browser.FormMark, the owner's Chrome's formMark):
+// exactly the keys method and action; the method get in any case, as
+// written (the drivers write it from the browser's getter, so there's
+// nothing to trim); the action written as https:// exactly (a parser would
+// lower HTTPS: or take a scheme no driver writes), then parsed, with a host,
+// no user info, no query and no fragment. The address is the form's own, as
+// the driver read it, never a word on the page.
+func getForm(v any) bool {
+	m, ok := v.(map[string]any)
+	if !ok || len(m) != 2 {
+		return false
+	}
+	method, ok := m["method"].(string)
+	if !ok || !strings.EqualFold(method, "get") {
+		return false
+	}
+	action, ok := m["action"].(string)
+	if !ok || !strings.HasPrefix(action, "https://") {
+		return false
+	}
+	u, err := url.Parse(action)
+	return err == nil && u.Host != "" && u.Hostname() != "" && u.User == nil &&
+		u.Opaque == "" && u.RawQuery == "" && !u.ForceQuery && u.Fragment == ""
 }

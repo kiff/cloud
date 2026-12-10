@@ -108,3 +108,75 @@ func TestALabelNeverDecidesABrowserActsClass(t *testing.T) {
 		}
 	}
 }
+
+// Invariant: a submit is a write only when the driver marked what it sends as a GET to an https address: exactly method and action, the method get in any case, and an https action with a host and no user info, query or fragment. Anything else stays irreversible: a POST or a dialog, any other scheme, an address with user info, a method with spaces, an extra or a missing key, a form on a step that isn't a submit, and a fill before it.
+// Category: authority
+// Attack: a taf names a POST, a javascript: or data: address, an http form, or one with credentials, or adds a key, as the form a submit sends, so a send reads as a search
+// Refused: each of those is irreversible, so the Card asks; and only the browser app's own act is read this way
+func TestAGetFormSubmitIsAWriteAndNothingElseIs(t *testing.T) {
+	submit := func(form any) map[string]any {
+		return steps(map[string]any{"click": "b1", "label": "Search", "submits": true, "form": form})
+	}
+	enter := func(form any) map[string]any {
+		return steps(map[string]any{"press": "f1", "key": "Enter", "submits": true, "form": form})
+	}
+	get := func(action string) map[string]any { return map[string]any{"method": "get", "action": action} }
+	write := map[string]map[string]any{
+		"a shop's search button":    submit(get("https://shop.example/search")),
+		"a catalogue's filter, GET": submit(map[string]any{"method": "GET", "action": "https://catalogue.library.example/records"}),
+		"Enter in a field":          enter(get("https://shop.example/search")),
+		"a port":                    submit(get("https://shop.example:8443/s")),
+		"after a read-only step":    steps(map[string]any{"scroll": "down"}, map[string]any{"click": "b1", "submits": true, "form": get("https://shop.example/search")}),
+		"a filter then its submit":  steps(map[string]any{"check": "f4", "submits": false}, map[string]any{"click": "b1", "submits": true, "form": get("https://shop.example/search")}),
+	}
+	for name, args := range write {
+		if c, _ := browserAct().CallClass(args); c != ClassWrite {
+			t.Errorf("%s: %s, want write", name, c)
+		}
+	}
+	irreversible := map[string]map[string]any{
+		// qa-kiff's seven.
+		"http":               submit(get("http://shop.example/search")),
+		"javascript:":        submit(get("javascript:alert(1)")),
+		"data:":              submit(get("data:text/html,<form>")),
+		"user info":          submit(get("https://user@shop.example/search")),
+		"user and password":  submit(get("https://user:pw@shop.example/search")),
+		"method with spaces": submit(map[string]any{"method": " GET", "action": "https://shop.example/search"}),
+		"an extra key":       submit(map[string]any{"method": "get", "action": "https://shop.example/search", "target": "_blank"}),
+		"POST":               submit(map[string]any{"method": "post", "action": "https://shop.example/search"}),
+		// And the rest of the shape.
+		"dialog":              submit(map[string]any{"method": "dialog", "action": "https://shop.example/search"}),
+		"no method":           submit(map[string]any{"action": "https://shop.example/search"}),
+		"no action":           submit(map[string]any{"method": "get"}),
+		"method not a string": submit(map[string]any{"method": true, "action": "https://shop.example/search"}),
+		"not an object":       submit("get https://shop.example/search"),
+		"no host":             submit(get("https:///search")),
+		"HTTPS in capitals":   submit(get("HTTPS://shop.example/search")),
+		"a relative action":   submit(get("/search")),
+		"a query":             submit(get("https://shop.example/search?q=x")),
+		"a fragment":          submit(get("https://shop.example/search#top")),
+		"submits false":       steps(map[string]any{"click": "b1", "submits": false, "form": get("https://shop.example/search")}),
+		"submits missing":     steps(map[string]any{"click": "b1", "form": get("https://shop.example/search")}),
+		"Space":               steps(map[string]any{"press": "b1", "key": " ", "submits": true, "form": get("https://shop.example/search")}),
+		"NumpadEnter":         steps(map[string]any{"press": "f1", "key": "NumpadEnter", "submits": true, "form": get("https://shop.example/search")}),
+		"a form on a select":  steps(map[string]any{"select": "f2", "option": "Price", "submits": true, "form": get("https://shop.example/search")}),
+		"a form on a fill":    steps(map[string]any{"fill": "f1", "value": "cable", "submits": true, "form": get("https://shop.example/search")}),
+		"a typed search":      steps(map[string]any{"fill": "f1", "value": "usb-c cable", "submits": false}, map[string]any{"press": "f1", "key": "Enter", "submits": true, "form": get("https://shop.example/search")}),
+		"a sealed fill first": steps(map[string]any{"fill": "f5", "sealed": "sg_1", "submits": false}, map[string]any{"click": "b1", "submits": true, "form": get("https://shop.example/search")}),
+		"a POST after a GET":  steps(map[string]any{"click": "b1", "submits": true, "form": get("https://shop.example/search")}, map[string]any{"click": "b2", "submits": true, "form": map[string]any{"method": "post", "action": "https://shop.example/cart"}}),
+	}
+	for name, args := range irreversible {
+		if c, _ := browserAct().CallClass(args); c != ClassIrreversible {
+			t.Errorf("%s: %s, want irreversible", name, c)
+		}
+	}
+	// Scope: only the browser app's own act reads the mark; anywhere else a
+	// step's form is only the model's claim.
+	for _, app := range []string{"", "shop", "browser-tools"} {
+		tool := browserAct()
+		tool.App = app
+		if c, _ := tool.CallClass(submit(get("https://shop.example/search"))); c != ClassIrreversible {
+			t.Errorf("app %q with a GET form: %s, want irreversible", app, c)
+		}
+	}
+}
