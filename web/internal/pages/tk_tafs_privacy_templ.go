@@ -213,14 +213,14 @@ func TafsPrivacyTK() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<p>Olaryň käbiri Ýewropa Ykdysady Zolagyndan daşarda, köplenç Amerikanyň Birleşen Ştatlarynda. Şol geçirmeleriň nähili goralýandygyny <a href=\"/tk/privacy#transfers\">KIFF-iň Gizlinlik syýasaty</a> aýdýar.</p><p><strong>Siziň ýurduňyz.</strong> Käbir ýurtlaryň kanunlary bu syýasatyň aýdýanyndan köpüsini talap edýär. Olaryň goşýan zatlary, iňlis dilinde we ýurduň dilinde, <a href=\"/privacy/countries\">Siziň ýurduňyz</a> (iňlis dilinde) sahypasynda bar.</p></section><section id=\"retention\"><h2>8. Ony näçe wagt saklaýarys</h2><ul><li>Gurallaryňyzyň taf-a gaýtarýan zatlary: diňe işleme gutarýança. Söhbetdeşlikde ol diňe okan zady indiki habarlary üçin şifrlenen görnüşde saklanýar, söhbetdeşlik bir sagat hereketsiz bolýança we okalandan soň iň köp dört sagada çenli ulanylýar, soňra bolsa birnäçe günüň içinde awtomatiki pozulýar.</li><li>taf-yň işlemeleri we söhbetdeşlikleri, söhbetdeşligiň gysgaça mazmuny bilen: 30 gün. Onuň ýat belliklerini: taf aýrylýança. Coach bilen öz söhbetdeşligiňizi has ir pozup bilersiňiz: onuň habarlary we goşan faýllaryňyz derrew pozulýar, onuň her işlemesiniň bolandygy, haçan we näçä düşendigi baradaky ýazgy bolsa şol 30 günüň dowamynda galýar.</li><li>Coach-yň indiki jogaby üçin gysga bellikleri, meselem söhbetdeşlikde birikmäniň näme üçin edilip bilinmändigi ýa-da Card-yň tassyklanandygy: şol jogap olary alýança, iň köp 7 gün; ondan soň, şol söhbetdeşligiň bir bölegi hökmünde, söhbetdeşlik saklanýança. Täzeden iberilen habar şol bir bellik alsyn diýip, nusga 24 sagat saklanýar. Söhbetdeşligiň bellik diňe şol söhbetdeşlikde ulanylýar.</li><li>Söhbetdeşlikde goşýan faýllaryňyz: goşulan habar bilen, 30 gün, ýa-da söhbetdeşlik aýrylsa ir, we her ýagdaýda 38 gün içinde. Hiç bir habaryň ulanmaýan faýly ýükländen takmynan bir sagat soň aýrylýar. Hasabyňyzy pozmak olary pozýar.</li><li>taf-laryňyzyň eltip berýän faýllary: işleme olary döreden pursatyndan 30 gün, soňra bir günüň içinde awtomatiki pozulýar. Hasabyňyzdaky islendik adam ony Indi poz bilen ir pozup biler: faýlyň özi derrew ýok bolýar, nusga saklanmaýar; onuň ady, ölçegi we ony döreden taf we işleme tafs-yň saklaýjysynyň şifrlenen wagt nokatlaýyn nusgalarynda 35 güne çenli galyp biler, diňe ýalňyşlykdan soň dikeltmek üçin ulanylýar. taf-y aýyrmak ýa-da hasabyňyzy pozmak onuň faýllaryny pozýar. Faýly paýlaşmak faýlyň özüni iberýär, siz paýlaşan nusga paýlaşan programmaňyzda galýar. Faýly ýüklemek üçin biz hasabyňyzyň giren agzasy üçin bir minutdan soň işlemeýän baglanyşyk döredýäris; oňa başga baglanyşyk döretmeýäris.</li><li id=\"items-kept\">Taf-yň elementleri, her biri soňky 10 wersiýasy bilen: tamamlanmadyk element tamamlandy diýlip bellenýänçä saklanýar. Tamamlanan element soňky üýtgeşmesinden 30 gün saklanýar, soňra birnäçe günüň içinde awtomatiki pozulýar. Taf-y aýyrmak ýa-da hasabyňyzy pozmak olary has ir pozýar. Pozulan element tafs-yň saklaýjysynyň şifrlenen wagt nokatlaýyn nusgalarynda 35 güne çenli galyp biler, diňe ýalňyşlykdan soň dikeltmek üçin ulanylýar. Soraýan maglumatlaryňyzyň nusgasy görüp bilýän elementleriňizi hem öz içine alýar.</li><li>planque-yň her çagyryşyň ýazgysynda guralyň gaýtaran zady: 24 sagat. Ondan soň ýazgy diňe çagyryşyň iberilendigini saklaýar, şonuň üçin ol hiç haçan iki gezek iberilmeýär.</li><li>Dolandyrylýan birikmede çagyryşy edýän Composio onuň girişini we hyzmatyň jogabyny hem öz žurnallarynda bir ýyla çenli, Amerikanyň Birleşen Ştatlarynda saklap biler.</li><li>planque-da birikmäniň belgisi ýa-da açary, ýa-da Composio-da dolandyrylýan birikmäniň girişi: siz aýyrýançaňyz. Eger beýleki birikmäňiz şol üpjün edijidäki şol bir hasaby ulanyp bilse, ol, ulanylmazdan, şol aýrylýança saklanýar, soňra ýatyrylýar. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<p>Olaryň käbiri Ýewropa Ykdysady Zolagyndan daşarda, köplenç Amerikanyň Birleşen Ştatlarynda. Şol geçirmeleriň nähili goralýandygyny <a href=\"/tk/privacy#transfers\">KIFF-iň Gizlinlik syýasaty</a> aýdýar.</p><p><strong>Siziň ýurduňyz.</strong> Käbir ýurtlaryň kanunlary bu syýasatyň aýdýanyndan köpüsini talap edýär. Olaryň goşýan zatlary, iňlis dilinde we ýurduň dilinde, <a href=\"/privacy/countries\">Siziň ýurduňyz</a> (iňlis dilinde) sahypasynda bar.</p></section><section id=\"retention\"><h2>8. Ony näçe wagt saklaýarys</h2><ul><li>Gurallaryňyzyň taf-a gaýtarýan zatlary: diňe işleme gutarýança. Söhbetdeşlikde ol diňe okan zady indiki habarlary üçin şifrlenen görnüşde saklanýar, söhbetdeşlik bir sagat hereketsiz bolýança we okalandan soň iň köp dört sagada çenli ulanylýar, soňra bolsa birnäçe günüň içinde awtomatiki pozulýar.</li><li>taf-yň işlemeleri we söhbetdeşlikleri, söhbetdeşligiň gysgaça mazmuny bilen: 30 gün. Onuň ýat belliklerini: taf aýrylýança. Coach bilen öz söhbetdeşligiňizi has ir pozup bilersiňiz: onuň habarlary we goşan faýllaryňyz derrew pozulýar, onuň her işlemesiniň bolandygy, haçan we näçä düşendigi baradaky ýazgy bolsa şol 30 günüň dowamynda galýar.</li><li>Coach-yň indiki jogaby üçin gysga bellikleri, meselem söhbetdeşlikde birikmäniň näme üçin edilip bilinmändigi ýa-da Card-yň tassyklanandygy: şol jogap olary alýança, iň köp 7 gün; ondan soň, şol söhbetdeşligiň bir bölegi hökmünde, söhbetdeşlik saklanýança. Täzeden iberilen habar şol bir bellik alsyn diýip, nusga 24 sagat saklanýar. Söhbetdeşligiň bellik diňe şol söhbetdeşlikde ulanylýar.</li><li>taf-a ýa-da Coach-a iberýän habarlaryňyzyň sanly yzlary: her biri öz habaryndan 30 gün ulanylýar, soňra habardan takmynan iki aýyň içinde awtomatik pozulýar. tafs her taf üçin iň köp iň täze 200-sini saklaýar. Sanly yz açarly hash-dyr, hiç haçan siziň sözleriňiz däl, we habary kimiň iberendigi, haýsy söhbetdeşlikde we işlemede, haçan bolandygy bilen bilelikde saklanýar, şeýlelikde taf-yň Card-ynyň onuň näme edip biljekdigi barada aýdýanlary diňe özüňiziň ýazanlaryňyzdan gelýär, hiç haçan sahypadan ýa-da başga biriniň habaryndan däl. Söhbetdeşligi pozmak onuň yzlaryny pozýar, taf-y aýyrmak ýa-da hasabyňyzy pozmak bolsa hemmesini pozýar.</li><li>Söhbetdeşlikde goşýan faýllaryňyz: goşulan habar bilen, 30 gün, ýa-da söhbetdeşlik aýrylsa ir, we her ýagdaýda 38 gün içinde. Hiç bir habaryň ulanmaýan faýly ýükländen takmynan bir sagat soň aýrylýar. Hasabyňyzy pozmak olary pozýar.</li><li>taf-laryňyzyň eltip berýän faýllary: işleme olary döreden pursatyndan 30 gün, soňra bir günüň içinde awtomatiki pozulýar. Hasabyňyzdaky islendik adam ony Indi poz bilen ir pozup biler: faýlyň özi derrew ýok bolýar, nusga saklanmaýar; onuň ady, ölçegi we ony döreden taf we işleme tafs-yň saklaýjysynyň şifrlenen wagt nokatlaýyn nusgalarynda 35 güne çenli galyp biler, diňe ýalňyşlykdan soň dikeltmek üçin ulanylýar. taf-y aýyrmak ýa-da hasabyňyzy pozmak onuň faýllaryny pozýar. Faýly paýlaşmak faýlyň özüni iberýär, siz paýlaşan nusga paýlaşan programmaňyzda galýar. Faýly ýüklemek üçin biz hasabyňyzyň giren agzasy üçin bir minutdan soň işlemeýän baglanyşyk döredýäris; oňa başga baglanyşyk döretmeýäris.</li><li id=\"items-kept\">Taf-yň elementleri, her biri soňky 10 wersiýasy bilen: tamamlanmadyk element tamamlandy diýlip bellenýänçä saklanýar. Tamamlanan element soňky üýtgeşmesinden 30 gün saklanýar, soňra birnäçe günüň içinde awtomatiki pozulýar. Taf-y aýyrmak ýa-da hasabyňyzy pozmak olary has ir pozýar. Pozulan element tafs-yň saklaýjysynyň şifrlenen wagt nokatlaýyn nusgalarynda 35 güne çenli galyp biler, diňe ýalňyşlykdan soň dikeltmek üçin ulanylýar. Soraýan maglumatlaryňyzyň nusgasy görüp bilýän elementleriňizi hem öz içine alýar.</li><li>planque-yň her çagyryşyň ýazgysynda guralyň gaýtaran zady: 24 sagat. Ondan soň ýazgy diňe çagyryşyň iberilendigini saklaýar, şonuň üçin ol hiç haçan iki gezek iberilmeýär.</li><li>Dolandyrylýan birikmede çagyryşy edýän Composio onuň girişini we hyzmatyň jogabyny hem öz žurnallarynda bir ýyla çenli, Amerikanyň Birleşen Ştatlarynda saklap biler.</li><li>planque-da birikmäniň belgisi ýa-da açary, ýa-da Composio-da dolandyrylýan birikmäniň girişi: siz aýyrýançaňyz. Eger beýleki birikmäňiz şol üpjün edijidäki şol bir hasaby ulanyp bilse, ol, ulanylmazdan, şol aýrylýança saklanýar, soňra ýatyrylýar. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var13 string
 			templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("tk"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tk_tafs_privacy.templ`, Line: 95, Col: 308}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tk_tafs_privacy.templ`, Line: 96, Col: 308}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 			if templ_7745c5c3_Err != nil {
@@ -238,7 +238,7 @@ func TafsPrivacyTK() templ.Component {
 				var templ_7745c5c3_Var14 string
 				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesWords("tk").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tk_tafs_privacy.templ`, Line: 99, Col: 37}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tk_tafs_privacy.templ`, Line: 100, Col: 37}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 				if templ_7745c5c3_Err != nil {
@@ -257,7 +257,7 @@ func TafsPrivacyTK() templ.Component {
 				var templ_7745c5c3_Var15 string
 				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("tk").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tk_tafs_privacy.templ`, Line: 102, Col: 38}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tk_tafs_privacy.templ`, Line: 103, Col: 38}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 				if templ_7745c5c3_Err != nil {
@@ -275,7 +275,7 @@ func TafsPrivacyTK() templ.Component {
 			var templ_7745c5c3_Var16 string
 			templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("tk"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tk_tafs_privacy.templ`, Line: 113, Col: 544}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tk_tafs_privacy.templ`, Line: 114, Col: 544}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 			if templ_7745c5c3_Err != nil {
@@ -376,7 +376,7 @@ func tafsPrivacyGoogleTK() templ.Component {
 				var templ_7745c5c3_Var18 string
 				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tk_tafs_privacy.templ`, Line: 157, Col: 161}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tk_tafs_privacy.templ`, Line: 158, Col: 161}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 				if templ_7745c5c3_Err != nil {
@@ -395,7 +395,7 @@ func tafsPrivacyGoogleTK() templ.Component {
 				var templ_7745c5c3_Var19 string
 				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tk_tafs_privacy.templ`, Line: 160, Col: 115}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tk_tafs_privacy.templ`, Line: 161, Col: 115}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
@@ -414,7 +414,7 @@ func tafsPrivacyGoogleTK() templ.Component {
 				var templ_7745c5c3_Var20 string
 				templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tk_tafs_privacy.templ`, Line: 164, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tk_tafs_privacy.templ`, Line: 165, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 				if templ_7745c5c3_Err != nil {
@@ -423,7 +423,7 @@ func tafsPrivacyGoogleTK() templ.Component {
 				var templ_7745c5c3_Var21 string
 				templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("tk"))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tk_tafs_privacy.templ`, Line: 164, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tk_tafs_privacy.templ`, Line: 165, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
 				if templ_7745c5c3_Err != nil {
@@ -432,7 +432,7 @@ func tafsPrivacyGoogleTK() templ.Component {
 				var templ_7745c5c3_Var22 string
 				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("tk").Line)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tk_tafs_privacy.templ`, Line: 164, Col: 75}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tk_tafs_privacy.templ`, Line: 165, Col: 75}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 				if templ_7745c5c3_Err != nil {
@@ -445,7 +445,7 @@ func tafsPrivacyGoogleTK() templ.Component {
 				var templ_7745c5c3_Var23 string
 				templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("tk").AsksFor)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tk_tafs_privacy.templ`, Line: 165, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tk_tafs_privacy.templ`, Line: 166, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 				if templ_7745c5c3_Err != nil {
@@ -463,7 +463,7 @@ func tafsPrivacyGoogleTK() templ.Component {
 					var templ_7745c5c3_Var24 string
 					templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tk_tafs_privacy.templ`, Line: 168, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tk_tafs_privacy.templ`, Line: 169, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 					if templ_7745c5c3_Err != nil {
@@ -476,7 +476,7 @@ func tafsPrivacyGoogleTK() templ.Component {
 					var templ_7745c5c3_Var25 string
 					templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tk_tafs_privacy.templ`, Line: 168, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tk_tafs_privacy.templ`, Line: 169, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
 					if templ_7745c5c3_Err != nil {
@@ -555,7 +555,7 @@ func tafsPrivacyGoogleTK() templ.Component {
 				var templ_7745c5c3_Var26 string
 				templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tk_tafs_privacy.templ`, Line: 203, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tk_tafs_privacy.templ`, Line: 204, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
 				if templ_7745c5c3_Err != nil {
@@ -573,7 +573,7 @@ func tafsPrivacyGoogleTK() templ.Component {
 					var templ_7745c5c3_Var27 string
 					templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tk_tafs_privacy.templ`, Line: 206, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tk_tafs_privacy.templ`, Line: 207, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
 					if templ_7745c5c3_Err != nil {
@@ -586,7 +586,7 @@ func tafsPrivacyGoogleTK() templ.Component {
 					var templ_7745c5c3_Var28 string
 					templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tk_tafs_privacy.templ`, Line: 206, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/tk_tafs_privacy.templ`, Line: 207, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var28))
 					if templ_7745c5c3_Err != nil {

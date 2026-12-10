@@ -213,14 +213,14 @@ func TafsPrivacyCS() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<p>Některé z nich se nacházejí mimo Evropský hospodářský prostor, převážně ve Spojených státech. <a href=\"/cs/privacy#transfers\">Zásady ochrany osobních údajů KIFF</a> uvádějí, jak jsou tato předání zajištěna.</p><p><strong>Vaše země.</strong> Právní předpisy některých zemí vyžadují více, než uvádějí tyto zásady. Co doplňují, v angličtině a v jazyce dané země, najdete na stránce <a href=\"/privacy/countries\">Vaše země</a>.</p></section><section id=\"retention\"><h2>8. Jak dlouho údaje uchováváme</h2><ul><li>Co vaše nástroje vracejí tafu: pouze do konce běhu. V chatu se to, co taf pouze četl, uchovává šifrovaně pro jeho další zprávy, používá se, dokud chat není hodinu nečinný, a nejvýše čtyři hodiny po přečtení, a poté se automaticky smaže, do několika dnů.</li><li>Běhy a chaty tafu, včetně shrnutí chatu: 30 dní. Jeho poznámky v paměti: dokud není taf odebrán. Svůj vlastní chat s Coachem můžete smazat i dřív: jeho zprávy a soubory, které jste přidali, se smažou hned, zatímco záznam o tom, že každý jeho běh proběhl, kdy a kolik stál, zůstane po těch 30 dní. Když nahlásíte odpověď, KIFF si tu odpověď, váš důvod a poznámku ponechá 180 dní, nebo dokud nesmažete ten chat nebo svůj účet. KIFF je také pošle e-mailem týmu, který hlášení čte, a tento e-mail se uchovává jako pošta podpory KIFF.</li><li>Krátké poznámky Coache pro jeho další odpověď, například proč se v chatu nepodařilo vytvořit připojení nebo že byl Card schválen: dokud je tato odpověď nepřevezme, nejvýše 7 dní; poté jako součást daného chatu, po dobu, po kterou je chat uchováván. Kopie se uchovává 24 hodin, aby znovu odeslaná zpráva dostala stejnou poznámku. Poznámka chatu se používá pouze v daném chatu.</li><li>Soubory, které přiložíte v chatu: spolu se zprávou, ke které jsou přiloženy, 30 dní, nebo kratší dobu, pokud je chat odebrán, a v každém případě nejdéle 38 dní. Soubor, který nepoužívá žádná zpráva, se odebere přibližně hodinu po nahrání. Smazáním účtu se smažou.</li><li>Soubory, které vaše tafy doručí: 30 dní od okamžiku, kdy je běh vytvořil, poté se automaticky smažou do jednoho dne. Kdokoli ve vašem účtu může soubor smazat dříve pomocí Smazat hned: samotný soubor okamžitě zmizí a žádná kopie se neuchovává; jeho název, velikost a taf a běh, které jej vytvořily, mohou zůstat v šifrovaných kopiích úložiště tafs k určitému okamžiku po dobu až 35 dní, používaných pouze k obnovení po selhání. Odebráním tafu nebo smazáním účtu se smažou jeho soubory. Sdílením souboru se odešle samotný soubor a sdílená kopie zůstává v aplikaci, do které jste ji sdíleli. Ke stažení souboru vytvoříme pro přihlášeného člena vašeho účtu odkaz, který přestane fungovat po jedné minutě; žádný jiný odkaz na něj nevytváříme.</li><li id=\"items-kept\">Položky tafu, každá se svými posledními 10 verzemi: položka, která není hotová, se uchovává, dokud ji neoznačíte jako hotovou. Hotová položka se uchovává 30 dní od poslední změny, poté se automaticky smaže během několika dní. Odebráním tafu nebo smazáním účtu se smažou dříve. Smazaná položka může zůstat v šifrovaných kopiích úložiště tafs k určitému okamžiku po dobu až 35 dní, používaných pouze k obnovení po selhání. Kopie vašich údajů, o kterou požádáte, obsahuje položky, které vidíte.</li><li>Co nástroj vrátil, v záznamu planque o každém volání: 24 hodin. Poté záznam uchovává pouze informaci, zda bylo volání odesláno, aby nikdy nebylo odesláno dvakrát.</li><li>U spravovaného připojení může Composio, které volání provádí, uchovávat také jeho vstup a odpověď služby ve svých protokolech až jeden rok, ve Spojených státech.</li><li>Token nebo klíč připojení v planque nebo přihlášení spravovaného připojení u Composio: dokud připojení neodpojíte. Pokud může stejný účet u daného dodavatele používat jiné z vašich připojení, uchovává se nepoužívaný, dokud není odpojeno i to, a poté se odvolá. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<p>Některé z nich se nacházejí mimo Evropský hospodářský prostor, převážně ve Spojených státech. <a href=\"/cs/privacy#transfers\">Zásady ochrany osobních údajů KIFF</a> uvádějí, jak jsou tato předání zajištěna.</p><p><strong>Vaše země.</strong> Právní předpisy některých zemí vyžadují více, než uvádějí tyto zásady. Co doplňují, v angličtině a v jazyce dané země, najdete na stránce <a href=\"/privacy/countries\">Vaše země</a>.</p></section><section id=\"retention\"><h2>8. Jak dlouho údaje uchováváme</h2><ul><li>Co vaše nástroje vracejí tafu: pouze do konce běhu. V chatu se to, co taf pouze četl, uchovává šifrovaně pro jeho další zprávy, používá se, dokud chat není hodinu nečinný, a nejvýše čtyři hodiny po přečtení, a poté se automaticky smaže, do několika dnů.</li><li>Běhy a chaty tafu, včetně shrnutí chatu: 30 dní. Jeho poznámky v paměti: dokud není taf odebrán. Svůj vlastní chat s Coachem můžete smazat i dřív: jeho zprávy a soubory, které jste přidali, se smažou hned, zatímco záznam o tom, že každý jeho běh proběhl, kdy a kolik stál, zůstane po těch 30 dní. Když nahlásíte odpověď, KIFF si tu odpověď, váš důvod a poznámku ponechá 180 dní, nebo dokud nesmažete ten chat nebo svůj účet. KIFF je také pošle e-mailem týmu, který hlášení čte, a tento e-mail se uchovává jako pošta podpory KIFF.</li><li>Krátké poznámky Coache pro jeho další odpověď, například proč se v chatu nepodařilo vytvořit připojení nebo že byl Card schválen: dokud je tato odpověď nepřevezme, nejvýše 7 dní; poté jako součást daného chatu, po dobu, po kterou je chat uchováván. Kopie se uchovává 24 hodin, aby znovu odeslaná zpráva dostala stejnou poznámku. Poznámka chatu se používá pouze v daném chatu.</li><li>Digitální otisky zpráv, které posíláte tafu nebo Coachovi: každý se používá 30 dní od své zprávy a pak se automaticky smaže, zhruba do dvou měsíců od ní. tafs uchovává pro každý taf nejvýše 200 nejnovějších. Otisk je hash s klíčem, nikdy vaše slova, a uchovává se s tím, kdo zprávu poslal, v kterém chatu a běhu a kdy, aby to, co Card tafu říká, že smí dělat, vycházelo jen z toho, co jste sami napsali, nikdy ze stránky ani ze zprávy někoho jiného. Smazáním chatu se smažou jeho otisky a odebráním tafu nebo smazáním vašeho účtu se smažou všechny.</li><li>Soubory, které přiložíte v chatu: spolu se zprávou, ke které jsou přiloženy, 30 dní, nebo kratší dobu, pokud je chat odebrán, a v každém případě nejdéle 38 dní. Soubor, který nepoužívá žádná zpráva, se odebere přibližně hodinu po nahrání. Smazáním účtu se smažou.</li><li>Soubory, které vaše tafy doručí: 30 dní od okamžiku, kdy je běh vytvořil, poté se automaticky smažou do jednoho dne. Kdokoli ve vašem účtu může soubor smazat dříve pomocí Smazat hned: samotný soubor okamžitě zmizí a žádná kopie se neuchovává; jeho název, velikost a taf a běh, které jej vytvořily, mohou zůstat v šifrovaných kopiích úložiště tafs k určitému okamžiku po dobu až 35 dní, používaných pouze k obnovení po selhání. Odebráním tafu nebo smazáním účtu se smažou jeho soubory. Sdílením souboru se odešle samotný soubor a sdílená kopie zůstává v aplikaci, do které jste ji sdíleli. Ke stažení souboru vytvoříme pro přihlášeného člena vašeho účtu odkaz, který přestane fungovat po jedné minutě; žádný jiný odkaz na něj nevytváříme.</li><li id=\"items-kept\">Položky tafu, každá se svými posledními 10 verzemi: položka, která není hotová, se uchovává, dokud ji neoznačíte jako hotovou. Hotová položka se uchovává 30 dní od poslední změny, poté se automaticky smaže během několika dní. Odebráním tafu nebo smazáním účtu se smažou dříve. Smazaná položka může zůstat v šifrovaných kopiích úložiště tafs k určitému okamžiku po dobu až 35 dní, používaných pouze k obnovení po selhání. Kopie vašich údajů, o kterou požádáte, obsahuje položky, které vidíte.</li><li>Co nástroj vrátil, v záznamu planque o každém volání: 24 hodin. Poté záznam uchovává pouze informaci, zda bylo volání odesláno, aby nikdy nebylo odesláno dvakrát.</li><li>U spravovaného připojení může Composio, které volání provádí, uchovávat také jeho vstup a odpověď služby ve svých protokolech až jeden rok, ve Spojených státech.</li><li>Token nebo klíč připojení v planque nebo přihlášení spravovaného připojení u Composio: dokud připojení neodpojíte. Pokud může stejný účet u daného dodavatele používat jiné z vašich připojení, uchovává se nepoužívaný, dokud není odpojeno i to, a poté se odvolá. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var13 string
 			templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("cs"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_privacy.templ`, Line: 95, Col: 327}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_privacy.templ`, Line: 96, Col: 327}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 			if templ_7745c5c3_Err != nil {
@@ -238,7 +238,7 @@ func TafsPrivacyCS() templ.Component {
 				var templ_7745c5c3_Var14 string
 				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesWords("cs").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_privacy.templ`, Line: 99, Col: 37}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_privacy.templ`, Line: 100, Col: 37}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 				if templ_7745c5c3_Err != nil {
@@ -257,7 +257,7 @@ func TafsPrivacyCS() templ.Component {
 				var templ_7745c5c3_Var15 string
 				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("cs").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_privacy.templ`, Line: 102, Col: 38}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_privacy.templ`, Line: 103, Col: 38}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 				if templ_7745c5c3_Err != nil {
@@ -275,7 +275,7 @@ func TafsPrivacyCS() templ.Component {
 			var templ_7745c5c3_Var16 string
 			templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("cs"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_privacy.templ`, Line: 113, Col: 503}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_privacy.templ`, Line: 114, Col: 503}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 			if templ_7745c5c3_Err != nil {
@@ -375,7 +375,7 @@ func tafsPrivacyGoogleCS() templ.Component {
 				var templ_7745c5c3_Var18 string
 				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_privacy.templ`, Line: 156, Col: 164}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_privacy.templ`, Line: 157, Col: 164}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 				if templ_7745c5c3_Err != nil {
@@ -394,7 +394,7 @@ func tafsPrivacyGoogleCS() templ.Component {
 				var templ_7745c5c3_Var19 string
 				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_privacy.templ`, Line: 159, Col: 154}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_privacy.templ`, Line: 160, Col: 154}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
@@ -413,7 +413,7 @@ func tafsPrivacyGoogleCS() templ.Component {
 				var templ_7745c5c3_Var20 string
 				templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_privacy.templ`, Line: 163, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_privacy.templ`, Line: 164, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 				if templ_7745c5c3_Err != nil {
@@ -422,7 +422,7 @@ func tafsPrivacyGoogleCS() templ.Component {
 				var templ_7745c5c3_Var21 string
 				templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("cs"))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_privacy.templ`, Line: 163, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_privacy.templ`, Line: 164, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
 				if templ_7745c5c3_Err != nil {
@@ -431,7 +431,7 @@ func tafsPrivacyGoogleCS() templ.Component {
 				var templ_7745c5c3_Var22 string
 				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("cs").Line)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_privacy.templ`, Line: 163, Col: 75}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_privacy.templ`, Line: 164, Col: 75}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 				if templ_7745c5c3_Err != nil {
@@ -444,7 +444,7 @@ func tafsPrivacyGoogleCS() templ.Component {
 				var templ_7745c5c3_Var23 string
 				templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("cs").AsksFor)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_privacy.templ`, Line: 164, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_privacy.templ`, Line: 165, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 				if templ_7745c5c3_Err != nil {
@@ -462,7 +462,7 @@ func tafsPrivacyGoogleCS() templ.Component {
 					var templ_7745c5c3_Var24 string
 					templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_privacy.templ`, Line: 167, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_privacy.templ`, Line: 168, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 					if templ_7745c5c3_Err != nil {
@@ -475,7 +475,7 @@ func tafsPrivacyGoogleCS() templ.Component {
 					var templ_7745c5c3_Var25 string
 					templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_privacy.templ`, Line: 167, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_privacy.templ`, Line: 168, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
 					if templ_7745c5c3_Err != nil {
@@ -554,7 +554,7 @@ func tafsPrivacyGoogleCS() templ.Component {
 				var templ_7745c5c3_Var26 string
 				templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_privacy.templ`, Line: 202, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_privacy.templ`, Line: 203, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
 				if templ_7745c5c3_Err != nil {
@@ -572,7 +572,7 @@ func tafsPrivacyGoogleCS() templ.Component {
 					var templ_7745c5c3_Var27 string
 					templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_privacy.templ`, Line: 205, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_privacy.templ`, Line: 206, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
 					if templ_7745c5c3_Err != nil {
@@ -585,7 +585,7 @@ func tafsPrivacyGoogleCS() templ.Component {
 					var templ_7745c5c3_Var28 string
 					templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_privacy.templ`, Line: 205, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/cs_tafs_privacy.templ`, Line: 206, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var28))
 					if templ_7745c5c3_Err != nil {

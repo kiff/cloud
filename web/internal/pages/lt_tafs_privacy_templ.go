@@ -215,14 +215,14 @@ func TafsPrivacyLT() templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<p>Kai kurios iš jų yra už Europos ekonominės erdvės ribų, daugiausia Jungtinėse Amerikos Valstijose. <a href=\"/lt/privacy#transfers\">KIFF privatumo politikoje</a> nurodyta, kaip šie perdavimai apsaugomi.</p><p><strong>Jūsų šalis.</strong> Kai kurių šalių įstatymai reikalauja daugiau, nei nurodyta šioje politikoje. Ką jie papildomai nustato, anglų kalba ir tos šalies kalba, rasite puslapyje <a href=\"/privacy/countries\">Jūsų šalis</a>.</p></section><section id=\"retention\"><h2>8. Kiek laiko juos saugome</h2><ul><li>Tai, ką jūsų įrankiai grąžina taf: tik iki paleidimo pabaigos. Pokalbyje tai, ką jis tik perskaitė, saugoma šifruota kitoms jo žinutėms, naudojama, kol pokalbis valandą neaktyvus, ir ne ilgiau kaip keturias valandas po perskaitymo, o tada automatiškai ištrinama per kelias dienas.</li><li>taf paleidimai ir pokalbiai su pokalbio santrauka: 30 dienų. Jo atminties pastabos: kol taf pašalinamas. Savo pokalbį su Coach galite ištrinti ir anksčiau: jo žinutės ir jūsų pridėti failai ištrinami iš karto, o įrašas, kad kiekvienas jo paleidimas įvyko, kada ir kiek kainavo, lieka tas 30 dienų. Jei pranešate apie atsakymą, KIFF tą atsakymą, jūsų priežastį ir pastabą saugo 180 dienų arba kol ištrinsite tą pokalbį ar savo paskyrą. KIFF taip pat el. paštu siunčia juos komandai, kuri skaito pranešimus, ir tas laiškas saugomas kaip KIFF pagalbos paštas.</li><li>Trumpos Coach pastabos kitam atsakymui, pavyzdžiui, kodėl pokalbyje nepavyko sukurti ryšio arba kad Card buvo patvirtinta: kol tas atsakymas jas paima, ne ilgiau kaip 7 dienas; po to – kaip to pokalbio dalis, tol, kol saugomas pokalbis. Kopija saugoma 24 valandas, kad pakartotinai išsiųsta žinutė gautų tą pačią pastabą. Pokalbio pastaba naudojama tik tame pokalbyje.</li><li>Failai, kuriuos pridedate pokalbyje: kartu su žinute, prie kurios jie pridėti, 30 dienų arba trumpiau, jei pokalbis pašalinamas, ir bet kuriuo atveju per 38 dienas. Failas, kurio nenaudoja jokia žinutė, pašalinamas maždaug po valandos nuo įkėlimo. Paskyros ištrynimas juos ištrina.</li><li>Failai, kuriuos pateikia jūsų taf: 30 dienų nuo tada, kai paleidimas juos sukūrė, o tada automatiškai ištrinami per dieną. Bet kuris jūsų paskyros narys gali failą ištrinti anksčiau mygtuku „Ištrinti dabar“: pats failas dingsta nedelsiant, kopija nesaugoma; jo pavadinimas, dydis ir taf bei paleidimas, kurie jį sukūrė, gali likti tafs saugyklos šifruotose laiko momento kopijose iki 35 dienų ir naudojami tik atkūrimui po gedimo. taf pašalinimas arba paskyros ištrynimas ištrina jo failus. Dalijantis failu siunčiamas pats failas, o bendrinama kopija lieka programėlėje, su kuria juo pasidalijote. Failui atsisiųsti sukuriame nuorodą prisijungusiam jūsų paskyros nariui, kuri nustoja veikti po vienos minutės; kitos nuorodos į jį nekuriame.</li><li id=\"items-kept\">taf elementai, kiekvienas su paskutinėmis 10 savo versijų: neatliktas elementas saugomas, kol jis pažymimas atliktu. Atliktas elementas saugomas 30 dienų po paskutinio pakeitimo, tada automatiškai ištrinamas per kelias dienas. taf pašalinimas arba paskyros ištrynimas juos ištrina anksčiau. Ištrintas elementas gali likti tafs saugyklos šifruotose laiko momento kopijose iki 35 dienų ir naudojamas tik atkūrimui po gedimo. Jūsų duomenų kopija, kurios paprašote, apima elementus, kuriuos matote.</li><li>Tai, ką grąžino įrankis, planque įraše apie kiekvieną užklausą: 24 valandas. Po to įrašas saugo tik tai, ar užklausa buvo išsiųsta, kad ji niekada nebūtų išsiųsta du kartus.</li><li>Valdomo ryšio atveju užklausą atliekanti Composio taip pat gali saugoti jos įvestį ir paslaugos atsakymą savo žurnaluose iki vienų metų, Jungtinėse Valstijose.</li><li>Ryšio žetonas ar raktas planque arba valdomo ryšio prisijungimas Composio: kol jį atjungiate. Jei kitas jūsų ryšys gali naudoti tą pačią paskyrą pas tą teikėją, jis saugomas nenaudojamas, kol atjungiamas ir tas ryšys, o tada atšaukiamas. ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "<p>Kai kurios iš jų yra už Europos ekonominės erdvės ribų, daugiausia Jungtinėse Amerikos Valstijose. <a href=\"/lt/privacy#transfers\">KIFF privatumo politikoje</a> nurodyta, kaip šie perdavimai apsaugomi.</p><p><strong>Jūsų šalis.</strong> Kai kurių šalių įstatymai reikalauja daugiau, nei nurodyta šioje politikoje. Ką jie papildomai nustato, anglų kalba ir tos šalies kalba, rasite puslapyje <a href=\"/privacy/countries\">Jūsų šalis</a>.</p></section><section id=\"retention\"><h2>8. Kiek laiko juos saugome</h2><ul><li>Tai, ką jūsų įrankiai grąžina taf: tik iki paleidimo pabaigos. Pokalbyje tai, ką jis tik perskaitė, saugoma šifruota kitoms jo žinutėms, naudojama, kol pokalbis valandą neaktyvus, ir ne ilgiau kaip keturias valandas po perskaitymo, o tada automatiškai ištrinama per kelias dienas.</li><li>taf paleidimai ir pokalbiai su pokalbio santrauka: 30 dienų. Jo atminties pastabos: kol taf pašalinamas. Savo pokalbį su Coach galite ištrinti ir anksčiau: jo žinutės ir jūsų pridėti failai ištrinami iš karto, o įrašas, kad kiekvienas jo paleidimas įvyko, kada ir kiek kainavo, lieka tas 30 dienų. Jei pranešate apie atsakymą, KIFF tą atsakymą, jūsų priežastį ir pastabą saugo 180 dienų arba kol ištrinsite tą pokalbį ar savo paskyrą. KIFF taip pat el. paštu siunčia juos komandai, kuri skaito pranešimus, ir tas laiškas saugomas kaip KIFF pagalbos paštas.</li><li>Trumpos Coach pastabos kitam atsakymui, pavyzdžiui, kodėl pokalbyje nepavyko sukurti ryšio arba kad Card buvo patvirtinta: kol tas atsakymas jas paima, ne ilgiau kaip 7 dienas; po to – kaip to pokalbio dalis, tol, kol saugomas pokalbis. Kopija saugoma 24 valandas, kad pakartotinai išsiųsta žinutė gautų tą pačią pastabą. Pokalbio pastaba naudojama tik tame pokalbyje.</li><li>Žinučių, kurias siunčiate taf arba Coach, skaitmeniniai atspaudai: kiekvienas naudojamas 30 dienų nuo jo žinutės, o paskui automatiškai ištrinamas, maždaug per du mėnesius nuo jos. tafs kiekvienam taf saugo ne daugiau kaip 200 naujausių. Atspaudas yra raktu sukurta maiša (hash), niekada ne jūsų žodžiai, ir saugomas kartu su tuo, kas siuntė žinutę, kuriame pokalbyje ir paleidime bei kada, kad tai, ką taf Card sako apie tai, ką jis gali daryti, kiltų tik iš to, ką parašėte patys, niekada ne iš puslapio ar kito žmogaus žinutės. Ištrynus pokalbį ištrinami jo atspaudai, o pašalinus taf ar ištrynus jūsų paskyrą ištrinami visi.</li><li>Failai, kuriuos pridedate pokalbyje: kartu su žinute, prie kurios jie pridėti, 30 dienų arba trumpiau, jei pokalbis pašalinamas, ir bet kuriuo atveju per 38 dienas. Failas, kurio nenaudoja jokia žinutė, pašalinamas maždaug po valandos nuo įkėlimo. Paskyros ištrynimas juos ištrina.</li><li>Failai, kuriuos pateikia jūsų taf: 30 dienų nuo tada, kai paleidimas juos sukūrė, o tada automatiškai ištrinami per dieną. Bet kuris jūsų paskyros narys gali failą ištrinti anksčiau mygtuku „Ištrinti dabar“: pats failas dingsta nedelsiant, kopija nesaugoma; jo pavadinimas, dydis ir taf bei paleidimas, kurie jį sukūrė, gali likti tafs saugyklos šifruotose laiko momento kopijose iki 35 dienų ir naudojami tik atkūrimui po gedimo. taf pašalinimas arba paskyros ištrynimas ištrina jo failus. Dalijantis failu siunčiamas pats failas, o bendrinama kopija lieka programėlėje, su kuria juo pasidalijote. Failui atsisiųsti sukuriame nuorodą prisijungusiam jūsų paskyros nariui, kuri nustoja veikti po vienos minutės; kitos nuorodos į jį nekuriame.</li><li id=\"items-kept\">taf elementai, kiekvienas su paskutinėmis 10 savo versijų: neatliktas elementas saugomas, kol jis pažymimas atliktu. Atliktas elementas saugomas 30 dienų po paskutinio pakeitimo, tada automatiškai ištrinamas per kelias dienas. taf pašalinimas arba paskyros ištrynimas juos ištrina anksčiau. Ištrintas elementas gali likti tafs saugyklos šifruotose laiko momento kopijose iki 35 dienų ir naudojamas tik atkūrimui po gedimo. Jūsų duomenų kopija, kurios paprašote, apima elementus, kuriuos matote.</li><li>Tai, ką grąžino įrankis, planque įraše apie kiekvieną užklausą: 24 valandas. Po to įrašas saugo tik tai, ar užklausa buvo išsiųsta, kad ji niekada nebūtų išsiųsta du kartus.</li><li>Valdomo ryšio atveju užklausą atliekanti Composio taip pat gali saugoti jos įvestį ir paslaugos atsakymą savo žurnaluose iki vienų metų, Jungtinėse Valstijose.</li><li>Ryšio žetonas ar raktas planque arba valdomo ryšio prisijungimas Composio: kol jį atjungiate. Jei kitas jūsų ryšys gali naudoti tą pačią paskyrą pas tą teikėją, jis saugomas nenaudojamas, kol atjungiamas ir tas ryšys, o tada atšaukiamas. ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 			var templ_7745c5c3_Var13 string
 			templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("lt"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_privacy.templ`, Line: 97, Col: 286}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_privacy.templ`, Line: 98, Col: 286}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 			if templ_7745c5c3_Err != nil {
@@ -240,7 +240,7 @@ func TafsPrivacyLT() templ.Component {
 				var templ_7745c5c3_Var14 string
 				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesWords("lt").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_privacy.templ`, Line: 101, Col: 37}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_privacy.templ`, Line: 102, Col: 37}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 				if templ_7745c5c3_Err != nil {
@@ -259,7 +259,7 @@ func TafsPrivacyLT() templ.Component {
 				var templ_7745c5c3_Var15 string
 				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("lt").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_privacy.templ`, Line: 104, Col: 38}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_privacy.templ`, Line: 105, Col: 38}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 				if templ_7745c5c3_Err != nil {
@@ -277,7 +277,7 @@ func TafsPrivacyLT() templ.Component {
 			var templ_7745c5c3_Var16 string
 			templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("lt"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_privacy.templ`, Line: 115, Col: 508}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_privacy.templ`, Line: 116, Col: 508}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 			if templ_7745c5c3_Err != nil {
@@ -378,7 +378,7 @@ func tafsPrivacyGoogleLT() templ.Component {
 				var templ_7745c5c3_Var18 string
 				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_privacy.templ`, Line: 159, Col: 152}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_privacy.templ`, Line: 160, Col: 152}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 				if templ_7745c5c3_Err != nil {
@@ -397,7 +397,7 @@ func tafsPrivacyGoogleLT() templ.Component {
 				var templ_7745c5c3_Var19 string
 				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_privacy.templ`, Line: 162, Col: 121}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_privacy.templ`, Line: 163, Col: 121}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
@@ -416,7 +416,7 @@ func tafsPrivacyGoogleLT() templ.Component {
 				var templ_7745c5c3_Var20 string
 				templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_privacy.templ`, Line: 166, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_privacy.templ`, Line: 167, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 				if templ_7745c5c3_Err != nil {
@@ -425,7 +425,7 @@ func tafsPrivacyGoogleLT() templ.Component {
 				var templ_7745c5c3_Var21 string
 				templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("lt"))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_privacy.templ`, Line: 166, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_privacy.templ`, Line: 167, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
 				if templ_7745c5c3_Err != nil {
@@ -434,7 +434,7 @@ func tafsPrivacyGoogleLT() templ.Component {
 				var templ_7745c5c3_Var22 string
 				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("lt").Line)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_privacy.templ`, Line: 166, Col: 75}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_privacy.templ`, Line: 167, Col: 75}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 				if templ_7745c5c3_Err != nil {
@@ -447,7 +447,7 @@ func tafsPrivacyGoogleLT() templ.Component {
 				var templ_7745c5c3_Var23 string
 				templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("lt").AsksFor)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_privacy.templ`, Line: 167, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_privacy.templ`, Line: 168, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 				if templ_7745c5c3_Err != nil {
@@ -465,7 +465,7 @@ func tafsPrivacyGoogleLT() templ.Component {
 					var templ_7745c5c3_Var24 string
 					templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_privacy.templ`, Line: 170, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_privacy.templ`, Line: 171, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 					if templ_7745c5c3_Err != nil {
@@ -478,7 +478,7 @@ func tafsPrivacyGoogleLT() templ.Component {
 					var templ_7745c5c3_Var25 string
 					templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_privacy.templ`, Line: 170, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_privacy.templ`, Line: 171, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
 					if templ_7745c5c3_Err != nil {
@@ -557,7 +557,7 @@ func tafsPrivacyGoogleLT() templ.Component {
 				var templ_7745c5c3_Var26 string
 				templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_privacy.templ`, Line: 205, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_privacy.templ`, Line: 206, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
 				if templ_7745c5c3_Err != nil {
@@ -575,7 +575,7 @@ func tafsPrivacyGoogleLT() templ.Component {
 					var templ_7745c5c3_Var27 string
 					templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_privacy.templ`, Line: 208, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_privacy.templ`, Line: 209, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
 					if templ_7745c5c3_Err != nil {
@@ -588,7 +588,7 @@ func tafsPrivacyGoogleLT() templ.Component {
 					var templ_7745c5c3_Var28 string
 					templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_privacy.templ`, Line: 208, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/lt_tafs_privacy.templ`, Line: 209, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var28))
 					if templ_7745c5c3_Err != nil {
