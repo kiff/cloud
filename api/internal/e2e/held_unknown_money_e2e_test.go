@@ -19,9 +19,10 @@ import (
 // A held irreversible call no review classed, with no amount read, says why
 // it waits: it can't be undone, and KIFF can't tell whether it moves money or
 // gives up money. For a relay tool (planque's browse_act) and a tool on any
-// other server alike, through gateway → permitGate → decide: the agent reads
-// the line as the hold's message, the owner reads it as the hold's reason in
-// their language, and neither call reaches its tool.
+// other server alike, through gateway → permitGate → decide: the owner reads
+// the line as the hold's reason in their language, the agent reads KIFF's
+// English for an ask as for any call that asks each time, and neither call
+// reaches its tool.
 //
 // One account on K4's universal classes; one Card granting both tools,
 // opening irreversible on both, and counting 10 calls a day. Both tools are
@@ -106,9 +107,12 @@ func TestAHeldUnreviewedIrreversibleCallSaysKIFFCantTellIfItMovesMoney(t *testin
 		_ = json.NewDecoder(resp.Body).Decode(&c)
 		return c.Received + c.Calls
 	}
-	const line = "this can't be undone, and KIFF can't tell whether it moves money or gives up money, so it waits for your approval each time"
+	// The agent's message is KIFF's English for an ask, as for any call that
+	// asks each time: whether an amount was read isn't known where it's
+	// written, so it never says "can't tell". The owner's reason says it.
+	const agentLine = "every call of this tool waits for approval"
 
-	// Each call is held for its owner with the line, and neither reaches its tool.
+	// Each call is held for its owner, and neither reaches its tool.
 	for i, c := range []struct{ name, addr string }{{"act_relay", relay}, {"send_note", other}} {
 		before := calls(c.addr)
 		code, out := call(t, http.MethodPost, gw+"/mcp", agentKey, map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/call",
@@ -117,8 +121,8 @@ func TestAHeldUnreviewedIrreversibleCallSaysKIFFCantTellIfItMovesMoney(t *testin
 		res, _ := out["result"].(map[string]any)
 		meta, _ := res["_meta"].(map[string]any)
 		kiff, _ := meta["dev.kiff/call"].(map[string]any)
-		if code != http.StatusOK || kiff["state"] != "held" || kiff["sent"] != "no" || !strings.Contains(string(raw), line) {
-			t.Errorf("%s through the gateway: not held with the line: %d %s", c.name, code, raw)
+		if code != http.StatusOK || kiff["state"] != "held" || kiff["sent"] != "no" || !strings.Contains(string(raw), agentLine) || strings.Contains(string(raw), "can't tell") {
+			t.Errorf("%s through the gateway: not held with KIFF's ask: %d %s", c.name, code, raw)
 		}
 		if after := calls(c.addr); after != before {
 			t.Errorf("%s reached its tool: %d calls, was %d", c.name, after, before)

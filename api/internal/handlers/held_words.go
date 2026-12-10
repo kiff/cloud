@@ -241,7 +241,9 @@ func heldReason(e mandate.Exception, breaches []map[string]any, amount heldMoney
 		if limit == 0 {
 			// An irreversible call no review classed, whose amount KIFF didn't
 			// read, says why it asks: KIFF can't tell whether it moves money.
-			if !hasAmount && asksUnknownMoney(breaches) && w.HeldUnknownMoney != "" {
+			// Its code is the request's; a Card that already asks each call
+			// keeps its own breach, with no code (mandate.withOwnerAsk).
+			if !hasAmount && (e.Request.OwnerAsk == words.OwnerAskUnknownMoney || asksUnknownMoney(breaches)) && w.HeldUnknownMoney != "" {
 				return w.HeldUnknownMoney
 			}
 			return w.EachCallAsks

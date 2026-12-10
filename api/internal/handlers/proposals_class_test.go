@@ -74,7 +74,7 @@ func TestTheCallsClassIsReadForEveryAccount(t *testing.T) {
 		t.Errorf("irreversible: %+v, delete: %+v", fin, del)
 	}
 	for name, r := range map[string]mandate.Request{"unreviewed": unreviewed, "unknown": unknown} {
-		if r.OwnerAsk != words.OwnerAskUnknownMoney || r.OwnerAskWhy != ownerAskLine(words.OwnerAskUnknownMoney) || r.OwnerAskUnlessCounted {
+		if r.OwnerAsk != words.OwnerAskUnknownMoney || r.OwnerAskWhy != ownerAskLine(words.OwnerAskEachCall) || r.OwnerAskUnlessCounted {
 			t.Errorf("an irreversible call no one reviewed (%s): %+v", name, r)
 		}
 	}

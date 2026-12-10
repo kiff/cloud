@@ -138,7 +138,11 @@ func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *ma
 			code = words.OwnerAskUnknownMoney
 		}
 		req.OwnerAsk = code
-		req.OwnerAskWhy = ownerAskLine(code)
+		// KIFF's English line, for the agent and a trial's words: each_call's,
+		// whatever the code. Whether an amount was read isn't known here, and
+		// with one, "KIFF can't tell whether it moves money" isn't true; the
+		// hold says it to its owner only with none (heldReason).
+		req.OwnerAskWhy = ownerAskLine(words.OwnerAskEachCall)
 		// A write no review proves is closed until a Card opens it for its
 		// tool, which its owner signs once at setup: such a Card's count
 		// answers it, as a reviewed irreversible call's does. Money never: it

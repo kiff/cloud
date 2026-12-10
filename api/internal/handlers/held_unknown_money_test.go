@@ -149,3 +149,75 @@ func TestAnUnreviewedIrreversibleHoldReadsSoThroughTheAPI(t *testing.T) {
 		}
 	}
 }
+
+// One Card that already asks each call for its tools: the authorizer keeps the
+// Card's own breach, with no code (mandate.withOwnerAsk), so the hold says why
+// from the request's own code. Through classInto and the authorizer, as a
+// gateway call is decided: an unreviewed irreversible call with no amount
+// read says KIFF can't tell whether it moves money, one with an amount says
+// each call asks. The agent's and a trial's English (the decision's reason,
+// the hold's) never say "can't tell": whether an amount was read isn't known
+// where they're written.
+func TestACardThatAsksEachCallStillSaysKIFFCantTell(t *testing.T) {
+	at := time.Date(2026, 12, 10, 8, 0, 0, 0, time.UTC)
+	store := mandate.NewMemoryStore()
+	store.SetClock(func() time.Time { return at })
+	count := mandate.Quantity{Kind: mandate.KindCount}
+	opens := []mandate.Opening{{Class: mandate.ClassIrreversible}}
+	if err := store.Issue(context.Background(), mandate.Mandate{ID: "card-ask", TenantID: "t1", Subject: "claude", OnExceed: mandate.OnExceedOwner,
+		Grants:     []mandate.Grant{{Action: "send_note", Opens: opens}, {Action: "refund", Opens: opens}},
+		Aggregates: []mandate.Aggregate{{Quantity: count, Limit: 0, Window: mandate.WindowCalendarDay}}}, "owner"); err != nil {
+		t.Fatal(err)
+	}
+	p := &ProposalsHandler{}
+	auth := mandate.NewAuthorizer(store, nil, func() time.Time { return at })
+	for _, c := range []struct {
+		id, action, dom string
+		params          map[string]int64
+	}{{"p-none", "send_note", "notes", map[string]int64{}}, {"p-amount", "refund", "shop-us", map[string]int64{"amount_cents": 4500}}} {
+		req := mandate.Request{Subject: "claude", Action: c.action, Domain: c.dom, Parameters: c.params}
+		p.classInto(withClass(context.Background(), callClass{class: "irreversible"}), "t1", &req)
+		d, err := auth.Authorize(context.Background(), "t1", c.id, req)
+		if err != nil || d.Outcome != mandate.OutcomeOwnerRequired {
+			t.Fatalf("%s: %+v %v", c.id, d, err)
+		}
+		raw, _ := json.Marshal(d)
+		e, found, err := store.GetException(context.Background(), "t1", c.id)
+		if err != nil || !found || e.ID != d.ExceptionID {
+			t.Fatalf("%s: the hold: %+v %v %v", c.id, e, found, err)
+		}
+		held, _ := json.Marshal(e.Breaches)
+		if strings.Contains(string(raw)+string(held)+req.OwnerAskWhy, "can't tell") {
+			t.Errorf("%s: the agent's English says can't tell: %s %s %q", c.id, raw, held, req.OwnerAskWhy)
+		}
+		for _, b := range e.Breaches {
+			if b.OwnerAsk != "" {
+				t.Fatalf("%s: the one Card's own ask carries a code, so this isn't the one-Card case: %+v", c.id, e.Breaches)
+			}
+		}
+	}
+	h := NewMandatesHandler(store, unitDomains{yaml: map[string]string{"shop-us": unitDomainYAML("shop-us", "USD", 2)}},
+		WithMandatesClock(func() time.Time { return at }))
+	mux := http.NewServeMux()
+	h.Register(mux)
+	rr := do(t, mux, owner(), http.MethodGet, "/v1/me/card-exceptions", nil)
+	var list struct {
+		Exceptions []struct {
+			Action     string `json:"action"`
+			ReasonText string `json:"reason_text"`
+		}
+	}
+	if err := json.Unmarshal(rr.Body.Bytes(), &list); err != nil || len(list.Exceptions) != 2 {
+		t.Fatalf("list: %v %s", err, rr.Body.String())
+	}
+	en := wordsIn(langEN)
+	for _, x := range list.Exceptions {
+		want := en.HeldUnknownMoney
+		if x.Action == "refund" {
+			want = en.EachCallAsks
+		}
+		if x.ReasonText != want {
+			t.Errorf("%s: %q, want %q", x.Action, x.ReasonText, want)
+		}
+	}
+}
