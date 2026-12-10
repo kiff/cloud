@@ -138,6 +138,11 @@ type Tool struct {
 	// AskEachCall: the profile holds every call of the operation for the
 	// owner, whatever its custody (OwnerAskEachCall).
 	AskEachCall bool
+	// ReviewedEffect: a reviewed catalog profile (source catalog, merged by
+	// review) names the operation as a write and declares what it does as
+	// one that neither moves money nor reaches anyone outside: writes, a
+	// draft until approved, or a browser's open (Tool.unproved).
+	ReviewedEffect bool
 	// Paused says why the operation is paused, "" when it runs.
 	Paused string
 	// AmountFormat is FormatDecimal when the call carries its amount as a
@@ -1724,7 +1729,7 @@ func (c PostgresCatalog) Tools(ctx context.Context, tenantID string) ([]Tool, er
 				return nil, fmt.Errorf("gateway: profile of %s: %w", t.Name, err)
 			}
 			t.Verify, t.Status, t.Probation, t.Money, t.Claim, t.ClaimRelated = f.Verify, f.Status, f.Probation, f.Money, f.Claim, f.ClaimRelated
-			t.AskEachCall = f.AskEachCall
+			t.AskEachCall, t.ReviewedEffect = f.AskEachCall, f.ReviewedEffect
 			if t.Case, t.NoEffect, err = profileCase(profile, t.Name); err != nil {
 				return nil, fmt.Errorf("gateway: profile of %s: %w", t.Name, err)
 			}

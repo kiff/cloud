@@ -111,8 +111,10 @@ func classFrom(ctx context.Context) callClass {
 // (a send, a finalised document) asks too, unless its class rests on review
 // (GatewayClassReviewedParam) and every covering Card opened it and holds a
 // count: then it runs within that count, as the owner chose
-// (mandate.CardsAnswer). An irreversible call no one reviewed always asks:
-// it may move money under a verb no rule knows. A call the gateway sent no class for is a write:
+// (mandate.CardsAnswer). So does a write no review proves, raised to
+// irreversible so a Card must open it by its tool (mandate.ClassByUnproved).
+// Any other irreversible call no one reviewed always asks: it may move money
+// under a verb no rule knows. A call the gateway sent no class for is a write:
 // never a read by default.
 func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *mandate.Request) {
 	c := classFrom(ctx)
@@ -131,6 +133,10 @@ func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *ma
 	if (req.Class == mandate.ClassMoney || req.Class == mandate.ClassIrreversible) && req.OwnerAsk == "" && !purchaseDecided(ctx) {
 		req.OwnerAsk = words.OwnerAskEachCall
 		req.OwnerAskWhy = ownerAskLine(words.OwnerAskEachCall)
-		req.OwnerAskUnlessCounted = req.Class == mandate.ClassIrreversible && c.reviewed
+		// A write no review proves is closed until a Card opens it for its
+		// tool, which its owner signs once at setup: such a Card's count
+		// answers it, as a reviewed irreversible call's does. Money never: it
+		// asks each call.
+		req.OwnerAskUnlessCounted = req.Class == mandate.ClassIrreversible && (c.reviewed || c.by == mandate.ClassByUnproved)
 	}
 }

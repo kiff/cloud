@@ -726,9 +726,17 @@ func TestTheBrowserToolsAreClassedByNameSealedAndRelayed(t *testing.T) {
 	}
 	names := []string{"open_direct", "read_direct", "checkout_direct", "find_direct", "view_direct", "hand_direct", "handres_direct", "look_direct",
 		"open_relay", "read_relay", "act_relay", "find_relay", "view_relay", "hand_relay", "handres_relay", "look_relay"}
+	// A browser write no reviewed profile covers is unproved and closed until the Card opens it for its tool: its
+	// owner signs that once, and its calls then run within the Card's count. look_direct and look_relay are left
+	// unopened, so they stay closed; act_relay, unknown, too.
+	unopened := map[string]bool{"look_direct": true, "look_relay": true, "act_relay": true, "handres_direct": true, "handres_relay": true}
 	grants := []map[string]any{}
 	for _, n := range names {
-		grants = append(grants, map[string]any{"action": n})
+		g := map[string]any{"action": n}
+		if !unopened[n] {
+			g["opens"] = []map[string]any{{"class": "irreversible"}}
+		}
+		grants = append(grants, g)
 	}
 	card := map[string]any{"id": "card-b", "subject": "agt_b", "domain": "gateway", "grants": grants,
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 100, "window": "calendar_day"}}}
@@ -764,28 +772,36 @@ func TestTheBrowserToolsAreClassedByNameSealedAndRelayed(t *testing.T) {
 		return calls.Calls
 	}
 
-	// Named, each runs on the Card that grants it, sealed and relayed: never unknown and closed.
-	for _, name := range []string{"open_direct", "read_direct", "checkout_direct", "find_direct", "view_direct", "hand_direct", "handres_direct", "look_direct"} {
-		if ok, text := callTool(name); !ok || strings.Contains(text, "mandate_category_closed") {
-			t.Fatalf("%s: %v %s", name, ok, text)
+	// Each opened write runs within the Card, sealed and relayed, as does the read: consent once, never asked per
+	// call. The write left unopened is closed, never run.
+	run := func(names []string) {
+		for _, name := range names {
+			if ok, text := callTool(name); !ok {
+				t.Fatalf("%s: %v %s", name, ok, text)
+			}
 		}
 	}
-	if got := received(direct); got != 8 {
-		t.Fatalf("the sealed browser tools reached their tool %d times, want 8", got)
-	}
-	for _, name := range []string{"open_relay", "read_relay", "find_relay", "view_relay", "hand_relay", "handres_relay", "look_relay"} {
-		if ok, text := callTool(name); !ok || strings.Contains(text, "mandate_category_closed") {
-			t.Fatalf("%s: %v %s", name, ok, text)
+	closed := func(name string) {
+		if ok, text := callTool(name); ok || !strings.Contains(text, "mandate_category_closed") {
+			t.Fatalf("%s wasn't closed: %v %s", name, ok, text)
 		}
 	}
-	if got := received(relay); got != 7 {
-		t.Fatalf("the relayed browser tools reached their tool %d times, want 7", got)
+	run([]string{"open_direct", "read_direct", "checkout_direct", "find_direct", "view_direct", "hand_direct", "handres_direct"})
+	closed("look_direct")
+	if got := received(direct); got != 7 {
+		t.Fatalf("the sealed browser tools reached their tool %d times, want 7", got)
 	}
+	run([]string{"open_relay", "read_relay", "find_relay", "view_relay", "hand_relay", "handres_relay"})
+	closed("look_relay")
+	if got := received(relay); got != 6 {
+		t.Fatalf("the relayed browser tools reached their tool %d times, want 6", got)
+	}
+	ranRelay := 6
 	// browse_act, which no rule names, is unknown and closed on the universal classes, read-only mark or not.
 	if ok, text := callTool("act_relay"); ok || !strings.Contains(text, "mandate_category_closed") {
 		t.Fatalf("browse_act wasn't closed: %v %s", ok, text)
 	}
-	if got := received(relay); got != 7 {
+	if got := received(relay); got != ranRelay {
 		t.Fatal("a closed browse_act reached its tool")
 	}
 

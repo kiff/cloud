@@ -75,6 +75,13 @@ type ClassedTool struct {
 // before the account's switch, and for nothing else.
 const ClassByUnknown = "unknown"
 
+// ClassByUnproved is why a call is irreversible when it is a write whose
+// effect nothing reviewed proves (Tool.unproved): unknown until proved, so
+// closed until a Card opens it. Unlike ClassByUnknown, no Card carries an
+// opening over for it, and a Card that opens it and counts answers its calls
+// (apps/api classInto): its owner consented once, at setup.
+const ClassByUnproved = "unproved"
+
 // ClassByParam is the parameter KIFF is told that in (apps/api
 // GatewayClassByParam), beside ClassParam. Absent for every other call.
 const ClassByParam = "kiff_class_by"
@@ -492,9 +499,18 @@ func (t Tool) Class() Class {
 	return c
 }
 
-// ClassBy is the tool's class and why (ClassifyBy).
+// ClassBy is the tool's class and why (ClassifyBy). A write whose effect
+// nothing reviewed proves (unproved) is irreversible, ClassByUnproved: a write
+// is unknown until proved, and unknown stays closed until a Card opens it for
+// the tool (default-deny: unknown or renamed is never open). Its owner opens it
+// once, on the Card Coach drafts at setup, and its calls then run within that
+// Card's count; a call no Card opens is refused as closed, and the taf asks.
 func (t Tool) ClassBy() (Class, string) {
-	return ClassifyBy(ClassedTool{App: t.App, Name: t.classedName(), ReadOnly: t.ReadOnly, Money: t.Money, Destructive: t.DestructiveHint, Operation: t.pinnedOperation(), Universal: t.Universal, Control: t.Control && onControlHost(t.UpstreamURL)})
+	c, by := ClassifyBy(ClassedTool{App: t.App, Name: t.classedName(), ReadOnly: t.ReadOnly, Money: t.Money, Destructive: t.DestructiveHint, Operation: t.pinnedOperation(), Universal: t.Universal, Control: t.Control && onControlHost(t.UpstreamURL)})
+	if c == ClassWrite && t.unproved() {
+		return ClassIrreversible, ClassByUnproved
+	}
+	return c, by
 }
 
 // classReviewed says whether a call of class c is irreversible on review:
@@ -512,6 +528,23 @@ func (t Tool) classReviewed(c Class) bool {
 	}
 	tc, ok := tableClass(t.App, t.classedName())
 	return ok && tc == ClassIrreversible
+}
+
+// unproved says whether nothing reviewed says what t does: no reviewed
+// table row, no reviewed catalog profile declaring an effect that moves no
+// money and reaches no one outside (ReviewedEffect), and not one of the
+// platform's own tools on its own control host. A name can't say what a call
+// does: a subscription bills a saved card, a mail rule forwards every later
+// mail, a deploy key lets someone in, and each is named as a plain write.
+func (t Tool) unproved() bool {
+	if t.ReviewedEffect {
+		return false
+	}
+	if t.Control && onControlHost(t.UpstreamURL) && controlNamed(ClassedTool{Name: t.classedName(), Control: true}) {
+		return false
+	}
+	_, ok := tableEntry(t.App, t.classedName())
+	return !ok
 }
 
 // Conditioned says whether its app's reviewed table has a condition that can

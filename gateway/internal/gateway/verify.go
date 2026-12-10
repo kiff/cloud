@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -80,12 +81,21 @@ type profileFacts struct {
 	Money bool
 	// AskEachCall: every call of the write is the owner's to approve.
 	AskEachCall bool
+	// ReviewedEffect: a reviewed catalog profile declares the write's effect
+	// as one that moves no money and reaches no one outside (Tool.ReviewedEffect).
+	ReviewedEffect bool
 }
+
+// plainEffects are a profile's declared effects that move no money and reach
+// no one outside the account (apps/api profile: writes, none_until_approved,
+// opens_pages). sends, records_money and moves_money are not among them.
+var plainEffects = []string{"writes", "none_until_approved", "opens_pages"}
 
 // profileOp is what the profile says of tool that the gateway acts on.
 func profileOp(profile []byte, tool string) (profileFacts, error) {
 	var p struct {
-		TestProven bool `json:"test_proven"`
+		Source     string `json:"source"`
+		TestProven bool   `json:"test_proven"`
 		Operations []struct {
 			Tool       string        `json:"tool"`
 			Effect     string        `json:"effect"`
@@ -123,7 +133,7 @@ func profileOp(profile []byte, tool string) (profileFacts, error) {
 				related = nil
 			}
 			return profileFacts{Verify: o.VerifyRead, Status: status, Probation: money && !p.TestProven, Money: money, Claim: claim, ClaimRelated: related,
-				AskEachCall: o.AskEach && o.Kind == "write"}, nil
+				AskEachCall: o.AskEach && o.Kind == "write", ReviewedEffect: p.Source == "catalog" && o.Kind == "write" && slices.Contains(plainEffects, o.Effect)}, nil
 		}
 	}
 	return profileFacts{}, nil
