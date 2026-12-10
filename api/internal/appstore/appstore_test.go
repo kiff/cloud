@@ -705,7 +705,8 @@ func TestAResetAccountIgnoresItsOldSubscription(t *testing.T) {
 	store := appstore.AppStore(r.catalog)
 	id, token := r.account(t, map[string]any{tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyBillingSource: "apple",
 		appstore.MetaOriginalTransaction: "orig-1", appstore.MetaExpiresAt: now.AddDate(0, 0, 3).Format(time.RFC3339),
-		appstore.MetaAutoRenew: "on", billing.MetaBillingStatus: billing.StatusActive})
+		appstore.MetaAutoRenew: "on", billing.MetaBillingStatus: billing.StatusActive,
+		tenant.MetadataKeySoloTierNext: map[string]any{"tier": "plus", "at": now.AddDate(0, 0, 3).Format(time.RFC3339)}})
 	resetAt := now.Add(-time.Hour)
 	reset := func(at time.Time) {
 		t.Helper()
@@ -723,6 +724,10 @@ func TestAResetAccountIgnoresItsOldSubscription(t *testing.T) {
 		if tenant.PlanFor(got).Canonical != tenant.PlanTrial || tenant.BillingSourceOf(got) != tenant.BillingNone ||
 			r.meta(t, id, appstore.MetaOriginalTransaction) != "" || r.meta(t, id, appstore.MetaExpiresAt) != "" {
 			t.Fatalf("%s: plan %s, source %q, subscription %v", when, tenant.PlanFor(got).Plan, tenant.BillingSourceOf(got), r.meta(t, id, appstore.MetaOriginalTransaction))
+		}
+		// A change the old subscription had scheduled for its renewal goes with it: the offering shows no scheduled plan.
+		if tier, _, ok := tenant.SoloTierNext(got, now); ok {
+			t.Fatalf("%s: still scheduled: %q", when, tier)
 		}
 	}
 	aside := func(want ...string) {

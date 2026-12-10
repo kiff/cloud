@@ -200,7 +200,8 @@ func (s Store) setAside(t tenant.Tenant) []string {
 // That's the trial not started (no trial stamps, as at sign-up), no billing
 // status or source, and the no-plan
 // allowance for Coach's runs counted again from now
-// (tenant.NoPlanAllowanceFrom). Apple's renewal status is cleared, and each
+// (tenant.NoPlanAllowanceFrom). Apple's renewal status and any plan change
+// scheduled for the renewal (tenant.MetadataKeySoloTierNext) are cleared, and each
 // of stores' subscriptions is cleared and kept aside (ResetMeta), so the
 // store's later word on it is ignored.
 func ResetBilling(t tenant.Tenant, now time.Time, stores ...Store) map[string]any {
@@ -214,6 +215,7 @@ func ResetBilling(t tenant.Tenant, now time.Time, stores ...Store) map[string]an
 		tenant.MetadataKeyNoPlanAllowanceFrom: at,
 		MetaAutoRenew:                         "",
 		MetaAutoRenewAt:                       "",
+		tenant.MetadataKeySoloTierNext:        nil,
 		MetaResetAt:                           at,
 	}
 	for _, s := range stores {
