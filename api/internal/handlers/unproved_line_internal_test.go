@@ -1,6 +1,8 @@
 package handlers
 
 import (
+	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"slices"
@@ -52,13 +54,54 @@ func TestAnUnprovedToolsOpeningSaysItsAppDoesntSay(t *testing.T) {
 		if u < 0 || i < 0 || u > i || slices.Contains(lines[u+1:], w.OpensUnproved) {
 			t.Errorf("%s: the unproved tool's opening, then the reviewed one's, each once: %q", l, lines)
 		}
-		// Shown with no account's tools (they can't be read), each reads as
-		// any irreversible opening, never the other way round.
+		// Shown with no unproved tools recorded, each reads as any
+		// irreversible opening, never the other way round.
 		plain := openingCard()
 		withOwnLines(plain, nil, w)
 		if got, _ := plain["lines"].([]string); slices.Contains(got, w.OpensUnproved) {
 			t.Errorf("%s: an opening read as unproved with no tools known: %q", l, got)
 		}
+	}
+}
+
+// unreadableClasses is an account whose tools' classes can't be read.
+type unreadableClasses struct{ classedTools }
+
+func (unreadableClasses) ToolClasses(context.Context, string) (map[string]tooloutcome.ToolClass, error) {
+	return nil, errors.New("gateway.tools unreadable")
+}
+
+// When the tools' classes can't be read, KIFF can't tell what any tool's
+// write does: every irreversible opening reads that its app doesn't say,
+// on the Card's lines and in the widening before the fingerprint, never
+// only that it can't be undone. Wording them as any irreversible opening,
+// as before, fails here.
+func TestUnreadableClassesWordEveryOpeningAsUnproved(t *testing.T) {
+	h := &MandatesHandler{titles: unreadableClasses{}, logger: testLogger()}
+	if _, read := h.toolClassesRead(httptest.NewRequest(http.MethodGet, "/", nil), "t1"); read {
+		t.Fatal("classes that failed to read were taken as read")
+	}
+	for _, l := range words.All {
+		w := words.Of(l)
+		r := httptest.NewRequest(http.MethodGet, "/", nil)
+		r.Header.Set("Accept-Language", string(l))
+		shown := openingCard()
+		withOwnLines(shown, h.unprovedTools(r, "t1"), w)
+		lines, _ := shown["lines"].([]string)
+		if n := len(slices.DeleteFunc(slices.Clone(lines), func(s string) bool { return s != w.OpensUnproved })); n != 2 || slices.Contains(lines, w.OpensIrreversible) {
+			t.Errorf("%s: both openings read as unproved, none as merely irreversible: %q", l, lines)
+		}
+		ws := []cardWidening{{Card: "c1", Widening: mandate.OpensOnNew(mandate.Mandate{ID: "c1",
+			Grants: []mandate.Grant{{Action: "finalise", Opens: []mandate.Opening{{Class: mandate.ClassIrreversible}}}}})[0]}}
+		if got := widenWords(string(l), h.categoryWords(r, "t1", ws)); got[0].Format != mandate.UnprovedFormat {
+			t.Errorf("%s: the widening reads %q with the classes unread", l, got[0].Format)
+		}
+	}
+	// A money opening is never reworded: it says what it does already.
+	money := mandate.Opening{Class: mandate.ClassMoney}
+	ws := []cardWidening{{Card: "c1", Widening: mandate.Widening{Kind: "opens", Words: "Lets refund move money", Action: "refund", Opening: &money}}}
+	if got := h.categoryWords(httptest.NewRequest(http.MethodGet, "/", nil), "t1", ws); got[0].Words != "Lets refund move money" {
+		t.Errorf("a money opening changed: %q", got[0].Words)
 	}
 }
 

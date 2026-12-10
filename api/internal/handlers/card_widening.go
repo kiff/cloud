@@ -261,7 +261,8 @@ func widenWords(lang string, ws []cardWidening) []cardWidening {
 // the owner reads "Send invoices: …" before the fingerprint, never a tool's
 // raw name. An opening in no category, or one whose tool's class can't be
 // read, keeps its own words. An irreversible opening on a tool whose write
-// no review proves reads mandate.UnprovedFormat (Widening.Unproved).
+// no review proves reads mandate.UnprovedFormat (Widening.Unproved), and so
+// does every one when the classes can't be read.
 func (h *MandatesHandler) categoryWords(r *http.Request, tenantID string, ws []cardWidening) []cardWidening {
 	opens := false
 	for _, w := range ws {
@@ -270,14 +271,15 @@ func (h *MandatesHandler) categoryWords(r *http.Request, tenantID string, ws []c
 	if !opens {
 		return ws
 	}
-	classes := h.toolClasses(r, tenantID)
+	classes, read := h.toolClassesRead(r, tenantID)
 	lines := wordsIn(replyLanguage(r)).Categories
 	seen := map[[2]string]bool{}
 	out := make([]cardWidening, 0, len(ws))
 	for _, w := range ws {
-		// A tool whose write no review proves: its opening says the app
-		// doesn't say what it does, never only that it can't be undone.
-		if tc := classes[w.Action]; tc.Unproved && tc.Class == mandate.ClassIrreversible {
+		// A tool whose write no review proves, or any tool when the classes
+		// can't be read: its opening says the app doesn't say what it does,
+		// never only that it can't be undone.
+		if tc := classes[w.Action]; !read || (tc.Unproved && tc.Class == mandate.ClassIrreversible) {
 			w.Widening = w.Widening.Unproved()
 		}
 		if o := w.Opening; o != nil && o.Argument != "" {

@@ -14,8 +14,9 @@ import (
 // its units and titles on it.
 
 // shownCard is a shown Card's terms, for its lines. unproved are the
-// account's tools whose write no review proves (unprovedTools): their
-// irreversible openings read that the app doesn't say what they do.
+// account's tools whose write no review proves (unprovedTools, every tool
+// when their classes can't be read): their irreversible openings read that
+// the app doesn't say what they do.
 func shownCard(shown map[string]any, unproved map[string]bool) cardwords.Card {
 	c := cardwords.Card{OnExceed: jsonStr(shown["on_exceed"])}
 	for _, g := range jsonObjects(shown["grants"]) {
@@ -25,7 +26,7 @@ func shownCard(shown map[string]any, unproved map[string]bool) cardwords.Card {
 		}
 		for _, o := range jsonObjects(g["opens"]) {
 			gr.Opens = append(gr.Opens, cardwords.Opening{Class: jsonStr(o["class"]), Argument: jsonStr(o["argument"]), Value: jsonStr(o["value"]),
-				Unproved: unproved[gr.Action]})
+				Unproved: isUnproved(unproved, gr.Action)})
 		}
 		gr.Purchase = shownPurchase(g["purchase"])
 		if r, ok := g["resources"].(map[string]any); ok {
