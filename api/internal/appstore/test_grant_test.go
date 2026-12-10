@@ -313,3 +313,34 @@ func TestRealMoneyAfterATestGrantAppliesAndEndsIt(t *testing.T) {
 		t.Fatalf("a sandbox Solo after real money: %v", err)
 	}
 }
+
+// Invariant: a sandbox Solo on an account that takes sandbox purchases applies as Solo, whatever test grant it had
+// before
+// Category: money
+// Attack: 10 Dec, a Play licence tester's account had a test grant on 7 Dec and was put on the store test list on 8 Dec.
+// Its new sandbox Solo was applied (200, "plan applied" three times), but the grant's past marker stayed, so the account
+// read as the trial and the app showed no plan
+// Refused: nothing refused: the purchase ends the old grant first, as real money does, then applies as usual
+func TestASandboxSoloOnAListedAccountEndsItsOldTestGrant(t *testing.T) {
+	ctx := context.Background()
+	r, _, _ := testRig(t)
+	id, token := r.account(t, map[string]any{tenant.MetadataKeyPlan: string(tenant.PlanTrial)})
+	if res, err := r.p.Purchased(ctx, sandboxSolo(t, r, "s-1", "orig-grant", token, now.Add(time.Hour)), appstore.Caller{TenantID: id}); err != nil || res.Action != "solo_test" {
+		t.Fatalf("the test grant: %+v %v", res, err)
+	}
+	if err := r.tenants.SetMetadata(ctx, id, tenant.MetadataKeyStoreTestUntil, time.Now().Add(-48*time.Hour).Format(time.RFC3339)); err != nil {
+		t.Fatal(err)
+	}
+	// Listed afterwards: its sandbox purchases now bill it as real ones would.
+	r.p.WithSandboxAccounts(id)
+	res, err := r.p.Purchased(ctx, sandboxSolo(t, r, "s-2", "orig-listed", token, time.Now().Add(5*time.Minute)), appstore.Caller{TenantID: id})
+	if err != nil || res.Action != "solo" {
+		t.Fatalf("the listed account's Solo: %+v %v", res, err)
+	}
+	got, _ := r.tenants.Get(ctx, id)
+	if tenant.PlanFor(got).Canonical != tenant.PlanSolo || r.meta(t, id, tenant.MetadataKeyStoreTestUntil) != "" ||
+		r.meta(t, id, appstore.MetaOriginalTransaction) != "orig-listed" {
+		t.Fatalf("plan %s, marker %v, subscription %v", tenant.PlanFor(got).Canonical, r.meta(t, id, tenant.MetadataKeyStoreTestUntil),
+			r.meta(t, id, appstore.MetaOriginalTransaction))
+	}
+}
