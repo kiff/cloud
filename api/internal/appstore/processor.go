@@ -792,7 +792,7 @@ func (p *Processor) solo(ctx context.Context, res billing.Result, t tenant.Tenan
 	if txn.RenewalKnown {
 		set[tenant.MetadataKeySoloTierNext] = nil
 		if next, ok := p.tierOf(txn.RenewsAs); ok && txn.RenewsAs != "" && next != tier && !txn.Expires().IsZero() {
-			set[tenant.MetadataKeySoloTierNext] = map[string]any{"tier": string(next), "at": txn.Expires().Format(time.RFC3339)}
+			set[tenant.MetadataKeySoloTierNext] = map[string]any{"tier": string(next), "at": txn.Expires().Format(time.RFC3339), "source": string(p.store.Billing)}
 		}
 	}
 	return p.write(ctx, res, t.ID, "solo", set)

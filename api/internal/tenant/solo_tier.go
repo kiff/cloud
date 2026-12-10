@@ -29,21 +29,24 @@ const (
 	// and after the one before, was billed at its tier: its runs, settled
 	// after a change (or two in one period), are settled at it.
 	MetadataKeySoloTierHistory = "solo_tier_history"
-	// MetadataKeySoloTierNext is a change of tier the store has scheduled for the renewal: {"tier", "at"} (RFC 3339),
-	// from the store's own record of the renewal (a downgrade chosen in the period). Absent with none.
+	// MetadataKeySoloTierNext is a change of tier the store has scheduled for the renewal: {"tier", "at", "source"}
+	// ("at" RFC 3339, "source" the BillingSource of the store that scheduled it), from the store's own record of the
+	// renewal (a downgrade chosen in the period). Absent with none.
 	MetadataKeySoloTierNext = "solo_tier_next"
 )
 
-// SoloTierNext is the tier t moves to at its renewal, and when, as the store scheduled it: false with none, or once
-// that renewal is past (its own transaction then says the tier).
+// SoloTierNext is the tier t moves to at its renewal, and when, as the store scheduled it: false with none, once
+// that renewal is past (its own transaction then says the tier), or once another source bills t (a reset, then a
+// plan on kiff.dev): only the store that scheduled a change renews the account into it.
 func SoloTierNext(t Tenant, now time.Time) (SoloTier, time.Time, bool) {
 	m, ok := t.Metadata[MetadataKeySoloTierNext].(map[string]any)
 	if !ok {
 		return "", time.Time{}, false
 	}
 	tier, _ := m["tier"].(string)
+	source, _ := m["source"].(string)
 	at, ok := metaTime(m, "at")
-	if !ok || tier == "" || !at.After(now) {
+	if !ok || tier == "" || !at.After(now) || source == "" || BillingSource(source) != BillingSourceOf(t) {
 		return "", time.Time{}, false
 	}
 	return CanonicalTier(SoloTier(tier)), at, true

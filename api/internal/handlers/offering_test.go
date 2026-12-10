@@ -314,7 +314,7 @@ func TestOfferingListsOnlyWhatCanBeBought(t *testing.T) {
 	// isn't read: the renewal's own transaction says the tier.
 	maxOnPlay := map[string]any{tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyBillingSource: "google", tenant.MetadataKeySoloTier: "max",
 		tenant.MetadataKeyPeriodStart: "2026-10-10T00:00:00Z", tenant.MetadataKeyPeriodEnd: "2026-11-10T00:00:00Z",
-		tenant.MetadataKeySoloTierNext: map[string]any{"tier": "solo", "at": "2026-11-10T00:00:00Z"}}
+		tenant.MetadataKeySoloTierNext: map[string]any{"tier": "solo", "at": "2026-11-10T00:00:00Z", "source": "google"}}
 	v = newOfferingRig(t, maxOnPlay, nil, pinnedAmounts, nil).get("/v1/offering?channel=google", nil)
 	if solo := v.Items[0]; !solo.Scheduled || !strings.Contains(solo.ScheduledLine, "10 November 2026") || solo.Buy || solo.Change != "" ||
 		solo.ChangeNote != "" || solo.GoogleReplacement != "" || (solo.Current != nil && *solo.Current) {
@@ -330,14 +330,27 @@ func TestOfferingListsOnlyWhatCanBeBought(t *testing.T) {
 	if !strings.Contains(raw, `"scheduled":true`) || !strings.Contains(raw, `"scheduled_line":"You'll move to Solo at your next renewal, on 10 November 2026.`) {
 		t.Fatalf("the scheduled row as the apps read it: %s", raw)
 	}
-	maxOnPlay[tenant.MetadataKeySoloTierNext] = map[string]any{"tier": "solo", "at": "2026-10-22T11:00:00Z"}
+	maxOnPlay[tenant.MetadataKeySoloTierNext] = map[string]any{"tier": "solo", "at": "2026-10-22T11:00:00Z", "source": "google"}
 	if solo := newOfferingRig(t, maxOnPlay, nil, pinnedAmounts, nil).get("/v1/offering?channel=google", nil).Items[0]; solo.Scheduled || !solo.Buy {
 		t.Fatalf("a scheduled change whose date is past: %+v", solo)
+	}
+	// A mark a store left, on an account kiff.dev now bills (its store billing reset, then Solo Max bought on the web
+	// before the old date): only the store that scheduled a change renews into it, so no row is scheduled.
+	maxOnWeb := map[string]any{}
+	for k, v := range maxOnPlay {
+		maxOnWeb[k] = v
+	}
+	maxOnWeb[tenant.MetadataKeyBillingSource] = "stripe"
+	maxOnWeb[tenant.MetadataKeySoloTierNext] = map[string]any{"tier": "solo", "at": "2026-11-10T00:00:00Z", "source": "google"}
+	for _, it := range newOfferingRig(t, maxOnWeb, nil, pinnedAmounts, nil).get("/v1/offering?channel=web", nil).Items {
+		if it.Scheduled || it.ScheduledLine != "" {
+			t.Fatalf("a store's scheduled change on an account the web bills: %+v", it)
+		}
 	}
 	// A mark left on an account with no Solo plan (it ended, and nothing read the store since): no row is scheduled, as
 	// there is no renewal to move it.
 	noPlan := map[string]any{tenant.MetadataKeyBillingSource: "google",
-		tenant.MetadataKeySoloTierNext: map[string]any{"tier": "plus", "at": "2026-11-10T00:00:00Z"}}
+		tenant.MetadataKeySoloTierNext: map[string]any{"tier": "plus", "at": "2026-11-10T00:00:00Z", "source": "google"}}
 	items := newOfferingRig(t, noPlan, nil, pinnedAmounts, nil).get("/v1/offering?channel=google", nil).Items
 	if len(items) < 2 || items[1].ID != offering.SoloPlus || !items[1].Buy {
 		t.Fatalf("Plus with no Solo plan: %+v", items)
