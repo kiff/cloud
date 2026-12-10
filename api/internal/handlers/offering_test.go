@@ -309,6 +309,44 @@ func TestOfferingListsOnlyWhatCanBeBought(t *testing.T) {
 	if max := v.Items[2]; max.Current == nil || !*max.Current || max.Buy || max.Change != "" {
 		t.Fatalf("the current plan: %+v", max)
 	}
+	// A downgrade the store has scheduled for the renewal: its row says so with the store's date, and has no buy, as asking
+	// again would ask the store for the same change. The other tier can still be chosen. Once the date is past, the mark
+	// isn't read: the renewal's own transaction says the tier.
+	maxOnPlay := map[string]any{tenant.MetadataKeyPlan: "solo", tenant.MetadataKeyBillingSource: "google", tenant.MetadataKeySoloTier: "max",
+		tenant.MetadataKeyPeriodStart: "2026-10-10T00:00:00Z", tenant.MetadataKeyPeriodEnd: "2026-11-10T00:00:00Z",
+		tenant.MetadataKeySoloTierNext: map[string]any{"tier": "solo", "at": "2026-11-10T00:00:00Z"}}
+	v = newOfferingRig(t, maxOnPlay, nil, pinnedAmounts, nil).get("/v1/offering?channel=google", nil)
+	if solo := v.Items[0]; !solo.Scheduled || !strings.Contains(solo.ScheduledLine, "10 November 2026") || solo.Buy || solo.Change != "" ||
+		solo.ChangeNote != "" || solo.GoogleReplacement != "" || (solo.Current != nil && *solo.Current) {
+		t.Fatalf("the scheduled plan: %+v", solo)
+	}
+	if plus := v.Items[1]; plus.Scheduled || !plus.Buy || plus.Change != "downgrade" {
+		t.Fatalf("the other tier, with a change scheduled: %+v", plus)
+	}
+	if max := v.Items[2]; max.Scheduled || max.Current == nil || !*max.Current || max.Buy {
+		t.Fatalf("the current plan, with a change scheduled: %+v", max)
+	}
+	raw := string(newOfferingRig(t, maxOnPlay, nil, pinnedAmounts, nil).raw(auth.Identity{}, "/v1/offering?channel=google", nil))
+	if !strings.Contains(raw, `"scheduled":true`) || !strings.Contains(raw, `"scheduled_line":"You'll move to Solo at your next renewal, on 10 November 2026.`) {
+		t.Fatalf("the scheduled row as the apps read it: %s", raw)
+	}
+	maxOnPlay[tenant.MetadataKeySoloTierNext] = map[string]any{"tier": "solo", "at": "2026-10-22T11:00:00Z"}
+	if solo := newOfferingRig(t, maxOnPlay, nil, pinnedAmounts, nil).get("/v1/offering?channel=google", nil).Items[0]; solo.Scheduled || !solo.Buy {
+		t.Fatalf("a scheduled change whose date is past: %+v", solo)
+	}
+	// A mark left on an account with no Solo plan (it ended, and nothing read the store since): no row is scheduled, as
+	// there is no renewal to move it.
+	noPlan := map[string]any{tenant.MetadataKeyBillingSource: "google",
+		tenant.MetadataKeySoloTierNext: map[string]any{"tier": "plus", "at": "2026-11-10T00:00:00Z"}}
+	items := newOfferingRig(t, noPlan, nil, pinnedAmounts, nil).get("/v1/offering?channel=google", nil).Items
+	if len(items) < 2 || items[1].ID != offering.SoloPlus || !items[1].Buy {
+		t.Fatalf("Plus with no Solo plan: %+v", items)
+	}
+	for _, it := range items {
+		if it.Scheduled || it.ScheduledLine != "" {
+			t.Fatalf("a scheduled row with no Solo plan: %+v", it)
+		}
+	}
 	for _, ch := range []string{"web", "apple", "google"} {
 		for _, it := range newOfferingRig(t, noPlan, nil, pinnedAmounts, nil).get("/v1/offering?channel="+ch, nil).Items {
 			if it.ID == offering.Company {

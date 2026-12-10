@@ -152,6 +152,10 @@ func TestAPlayDeferredDowngradeKeepsTheTierUntilTheRenewal(t *testing.T) {
 		if tenant.SoloTierOf(got) != tenant.TierMax || got.Metadata[playstore.MetaPurchaseToken] != "plus-1" || got.Metadata[playstore.MetaExpiresAt] != end.Format(time.RFC3339) {
 			t.Fatalf("new first %v: until the renewal: %v", newFirst, got.Metadata)
 		}
+		// The change Play scheduled, kept for the offering: Plus, at the end of the period paid for.
+		if tier, at, ok := tenant.SoloTierNext(got, clock); !ok || tier != tenant.TierPlus || !at.Equal(end.Truncate(time.Second)) {
+			t.Fatalf("new first %v: the scheduled change: %q %v %v (%v)", newFirst, tier, at, ok, got.Metadata[tenant.MetadataKeySoloTierNext])
+		}
 		// Its notification again (SUBSCRIPTION_PURCHASED): the same.
 		if _, err := b.Notify(ctx, subNote("plus-1", playstore.SubPurchased)); err != nil || tenant.SoloTierOf(r.get(t, id)) != tenant.TierMax {
 			t.Fatalf("new first %v: the deferred purchase's notification: %v %q", newFirst, err, tenant.SoloTierOf(r.get(t, id)))
@@ -172,6 +176,10 @@ func TestAPlayDeferredDowngradeKeepsTheTierUntilTheRenewal(t *testing.T) {
 		}
 		if tenant.SoloTierIn(got, end) != tenant.TierMax || tenant.SoloTierIn(got, next) != tenant.TierPlus {
 			t.Fatalf("new first %v: the tier history: %v", newFirst, got.Metadata[tenant.MetadataKeySoloTierHistory])
+		}
+		// Applied at the renewal: nothing is scheduled any more.
+		if _, scheduled := got.Metadata[tenant.MetadataKeySoloTierNext]; scheduled {
+			t.Fatalf("new first %v: still scheduled after the renewal: %v", newFirst, got.Metadata[tenant.MetadataKeySoloTierNext])
 		}
 	}
 }
