@@ -7,6 +7,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"slices"
 	"time"
 
 	"github.com/kiff/cloud/api/internal/membership"
@@ -105,8 +106,18 @@ var PhoneApprovalRules = []string{
 // without an approval. A draft's submit with Cards issues them, so it needs
 // the approval; one with no_tools issues nothing and mints a key that holds
 // no Card (kiff/agents#91), so Coach can exist before its Cards and the
-// fingerprint comes with its first Card. A view-only session makes neither.
+// fingerprint comes with its first Card. A view-only session makes only that
+// first no_tools draft for Setup, and gets no claim secret for it: the device
+// that approves nothing never holds what mints a key.
 var PhoneApprovalByBodyRules = []string{
+	"POST /v1/me/agent-drafts",
+}
+
+// ViewOnlyByBodyRules are the routes of PhoneApprovalByBodyRules whose handler
+// itself takes a view-only session's request and checks it: a draft's submit
+// takes only Setup's first no_tools draft from one (createDraft). Every other
+// by-body route, one added later included, refuses a view-only session here.
+var ViewOnlyByBodyRules = []string{
 	"POST /v1/me/agent-drafts",
 }
 
@@ -1033,9 +1044,14 @@ func (p *RoutePolicy) phoneAllowed(w http.ResponseWriter, r *http.Request, id Id
 			// A session that approves nothing (the desktop client contract, §2.6): no
 			// approval route, and no signature that stands for an approval (a
 			// window's tap, or one signature over two requests), whatever key
-			// made it.
+			// made it. A route that grants authority by its body is refused too,
+			// unless its handler takes a view-only session's request itself
+			// (ViewOnlyByBodyRules): a draft's submit takes Setup's first no_tools
+			// draft, which issues no Card, and answers it with no claim secret
+			// (createDraft).
 			header := r.Header.Get(DeviceSignatureHeader)
-			if id.ViewOnly() && (p.approvalRoute(r) || p.byBodyRoute(r) || signatureWindowNamed(header) || SignedTogether(header)) {
+			if id.ViewOnly() && (p.approvalRoute(r) || p.byBodyRoute(r) && !slices.Contains(ViewOnlyByBodyRules, p.byBodyPattern(r)) ||
+				signatureWindowNamed(header) || SignedTogether(header)) {
 				writeJSON(w, http.StatusForbidden, ViewOnlyRefusal())
 				return SignedWith{}, true, false
 			}
@@ -1130,11 +1146,17 @@ func (p *RoutePolicy) approvalRoute(r *http.Request) bool {
 // byBodyRoute reports whether the request's route grants authority by its
 // body (PhoneApprovalByBodyRules).
 func (p *RoutePolicy) byBodyRoute(r *http.Request) bool {
+	return p.byBodyPattern(r) != ""
+}
+
+// byBodyPattern is the PhoneApprovalByBodyRules pattern the request's route
+// matches, or "".
+func (p *RoutePolicy) byBodyPattern(r *http.Request) string {
 	if p.byBody == nil {
-		return false
+		return ""
 	}
 	_, pattern := p.byBody.Handler(r)
-	return pattern != ""
+	return pattern
 }
 
 // approvalSoonRoute reports whether the request's route is moving to the
