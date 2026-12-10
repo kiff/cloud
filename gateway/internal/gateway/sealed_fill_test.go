@@ -34,7 +34,7 @@ func TestASealedFillGoesWithThePhonesReleaseOnlyOnceAllowed(t *testing.T) {
 	}
 
 	// The owner allows it with the phone's release; the run sends it again.
-	seal := strings.Repeat("U0VBTC1zZWFsLQ", 32)[:450]
+	seal := strings.Repeat("U0VBTC1zZWFsLQ", 33)[:450]
 	release := json.RawMessage(`{"v":2,"chrome_id":"chr_1","op":"op-sealed.1","origin":"https://shop.example","read_id":"r1","fields":[{"field_ref":"f1","part":"username","seal_sha256":"x"},{"field_ref":"f2","part":"password","seal_sha256":"x"}],"nonce":"bm9uY2Utbm9uY2Utbm9uY2U","exp":1,"sig":"MEUCIQ","seals":["` + seal + `","` + seal + `"]}`)
 	r.api.mu.Lock()
 	r.api.approved[key] = true
