@@ -776,7 +776,7 @@ var emailCardsMore = map[string]EmailLines{
 	"ko": {
 		"CallCount":                 "other={0}회 호출",
 		"DecimalComma":              "false",
-		"EachCallAsks":              "모든 호출은 먼저 당신에게 묻습니다",
+		"EachCallAsks":              "모든 호출은 먼저 나에게 묻습니다",
 		"ForEach":                   "{0}마다",
 		"Money.CurrencyAfter":       "false",
 		"Money.Gap":                 "none",
