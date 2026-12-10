@@ -105,7 +105,9 @@ var PhoneApprovalRules = []string{
 // without an approval. A draft's submit with Cards issues them, so it needs
 // the approval; one with no_tools issues nothing and mints a key that holds
 // no Card (kiff/agents#91), so Coach can exist before its Cards and the
-// fingerprint comes with its first Card. A view-only session makes neither.
+// fingerprint comes with its first Card. A view-only session makes only that
+// first no_tools draft for Setup, and gets no claim secret for it: the device
+// that approves nothing never holds what mints a key.
 var PhoneApprovalByBodyRules = []string{
 	"POST /v1/me/agent-drafts",
 }
@@ -1033,9 +1035,12 @@ func (p *RoutePolicy) phoneAllowed(w http.ResponseWriter, r *http.Request, id Id
 			// A session that approves nothing (the desktop client contract, §2.6): no
 			// approval route, and no signature that stands for an approval (a
 			// window's tap, or one signature over two requests), whatever key
-			// made it.
+			// made it. A route that grants authority by its body goes on to its
+			// handler, which takes from a view-only session only what grants none:
+			// a draft's submit takes Setup's first no_tools draft, which issues no
+			// Card, and answers it with no claim secret (createDraft).
 			header := r.Header.Get(DeviceSignatureHeader)
-			if id.ViewOnly() && (p.approvalRoute(r) || p.byBodyRoute(r) || signatureWindowNamed(header) || SignedTogether(header)) {
+			if id.ViewOnly() && (p.approvalRoute(r) || signatureWindowNamed(header) || SignedTogether(header)) {
 				writeJSON(w, http.StatusForbidden, ViewOnlyRefusal())
 				return SignedWith{}, true, false
 			}

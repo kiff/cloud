@@ -1,0 +1,54 @@
+{
+  "note": "Throwaway key, for tests only. Made by KIFF's TestTheSharedSealedClaimVector -update-sealed-claim-vector.",
+  "suite": "HPKE RFC 9180 base mode: DHKEM(X25519, HKDF-SHA256) 0x0020, HKDF-SHA256 0x0001, AES-256-GCM 0x0002",
+  "info": "kiff/sealed-claim/v1 tc-vector-1",
+  "kid": "tc-vector-1",
+  "private_key_b64url": "yBsFmwZQzRR_XHEbkFnlOZ_hkSJqMkJvFKBE24CI0UE",
+  "public_key_b64url": "7z7wAaDI5_aeA4MQoNcQ2XYSrOVWij7fscAwvgXXTyY",
+  "now": "2026-12-10T03:00:00Z",
+  "open": {
+    "what": "opens",
+    "sealed_claim": "tc-vector-1.3RmUPjZnuQppRkEKfx6FvFqDzkuNX7YFkABjx-s2K26a48TE8DpM_jUOLFTLL_8Q-ySkny_Z4WitSblkP2TAjy80dsbJqMw4TIuzJ3hGCOW2JcVf8O7U5M8ndrTsED-roY7KLKFrOuNMQDjfIM79sKlenN3O_3a5bw_bXV7CtRvm36trk6G4iFB1stH1UTSpLgsSIh02hv9rY4p47ReIr-fq6uYbX6KyRCIcI7CerWDlkpqa4zg-ACny4GPflidsTVJcs9m2FN8",
+    "tenant_id": "t_vector",
+    "draft_id": "drf_vector",
+    "claim_secret": "kiff_claim_vector_secret"
+  },
+  "refuse": [
+    {
+      "what": "another account",
+      "sealed_claim": "tc-vector-1.3RmUPjZnuQppRkEKfx6FvFqDzkuNX7YFkABjx-s2K26a48TE8DpM_jUOLFTLL_8Q-ySkny_Z4WitSblkP2TAjy80dsbJqMw4TIuzJ3hGCOW2JcVf8O7U5M8ndrTsED-roY7KLKFrOuNMQDjfIM79sKlenN3O_3a5bw_bXV7CtRvm36trk6G4iFB1stH1UTSpLgsSIh02hv9rY4p47ReIr-fq6uYbX6KyRCIcI7CerWDlkpqa4zg-ACny4GPflidsTVJcs9m2FN8",
+      "tenant_id": "t_other",
+      "draft_id": "drf_vector"
+    },
+    {
+      "what": "a swapped draft id",
+      "sealed_claim": "tc-vector-1.3RmUPjZnuQppRkEKfx6FvFqDzkuNX7YFkABjx-s2K26a48TE8DpM_jUOLFTLL_8Q-ySkny_Z4WitSblkP2TAjy80dsbJqMw4TIuzJ3hGCOW2JcVf8O7U5M8ndrTsED-roY7KLKFrOuNMQDjfIM79sKlenN3O_3a5bw_bXV7CtRvm36trk6G4iFB1stH1UTSpLgsSIh02hv9rY4p47ReIr-fq6uYbX6KyRCIcI7CerWDlkpqa4zg-ACny4GPflidsTVJcs9m2FN8",
+      "tenant_id": "t_vector",
+      "draft_id": "drf_other"
+    },
+    {
+      "what": "expired",
+      "sealed_claim": "tc-vector-1.u-BDKeDp_uNmAoctilPiWco9NDGPyqVF2Px4PV9E22HkAtLMp2vBkWVA5vF5XEBTYqOV7yQ0oPHzC_SCtrm7oN4utZ8dkb_yfMOba-rvZUuGvPa1vecVQrWgnlr73K1JY_NsnjtWKWMtr7Ytb-Fr5_eBUvYdsd1X0agLd5TYCK3oKWYbDYVn4cRrbZAc2KqX2VSDQVtBezI8LCxob_CBgGMZ3_NdIsgRBh_kRqId52f5LOpgWQ2z3be6bG-ADNnpzVK256cK9Hg",
+      "tenant_id": "t_vector",
+      "draft_id": "drf_vector"
+    },
+    {
+      "what": "a flipped byte",
+      "sealed_claim": "tc-vector-1.3RmUPjZnuQppRkEKfx6FvFqDzkuNX7YFkABjx-s2K26a48TE8DpM_jUOLFTLL_8Q-ySkny_Z4WitSblkP2TAjy80dsbJqMw4TIuzJ3hGCOW2JcVf8O7U5M8ndrTsED-roY7KLKFrOuNMQDjfIM79sKlenN3O_3a5bw_bXV7CtRvm36trk6G4iFB1stH1UTSpLgsSIh02hv9rY4p47ReIr-fq6uYbX6KyRCIcI7CerWDlkpqa4zg-ACny4GPflidsTVJcs9m2FN4",
+      "tenant_id": "t_vector",
+      "draft_id": "drf_vector"
+    },
+    {
+      "what": "sealed to another key under the same key id",
+      "sealed_claim": "tc-vector-1.HMrShuestcQcmWqntz3qqbyD_E9uC39uy3AWRnMyEh8DF-TtDqzU4DEKGkEutTNGyJtx-IlzUvd2yryKSlr9k68wWjGnrfgK_MCaJooGF2rkDNLYFMyk9w22IkTulpLGnxZ48ODC2CRmFS29ginPdicTM4gwoI3S1xYmvp6EDvKMoBL5cKBA-MQCnZWbVC4qISzvKVM20xTkvIW1LAOHcgYwLKXQ6EGFpOkaiWgEdHtPZQZKgZh-r20bFMn2JtUXav0QCMjtI8E",
+      "tenant_id": "t_vector",
+      "draft_id": "drf_vector"
+    },
+    {
+      "what": "another key id",
+      "sealed_claim": "tc-vector-2.3RmUPjZnuQppRkEKfx6FvFqDzkuNX7YFkABjx-s2K26a48TE8DpM_jUOLFTLL_8Q-ySkny_Z4WitSblkP2TAjy80dsbJqMw4TIuzJ3hGCOW2JcVf8O7U5M8ndrTsED-roY7KLKFrOuNMQDjfIM79sKlenN3O_3a5bw_bXV7CtRvm36trk6G4iFB1stH1UTSpLgsSIh02hv9rY4p47ReIr-fq6uYbX6KyRCIcI7CerWDlkpqa4zg-ACny4GPflidsTVJcs9m2FN8",
+      "tenant_id": "t_vector",
+      "draft_id": "drf_vector"
+    }
+  ]
+}

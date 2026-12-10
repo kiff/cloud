@@ -24,4 +24,9 @@ regexes = [
   # "signature"): made up, signed by nothing, and base64 the media sniff
   # must keep. Allowed by its value alone.
   '''^eyJhbGciOiJIUzI1NiJ9\.eyJzdWIiOiIxIn0\.c2lnbmF0dXJl$''',
+  # The sealed-claim test vector's throwaway X25519 private key
+  # (api/internal/agentdrafts/testdata/sealed-claim-v1.json): made for tests
+  # only, shared with tafs cloud's tests, sealing nothing real. Allowed by its
+  # value alone.
+  '''^yBsFmwZQzRR_XHEbkFnlOZ_hkSJqMkJvFKBE24CI0UE$''',
 ]

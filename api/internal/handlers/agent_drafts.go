@@ -45,6 +45,14 @@ func WithMandatesAgentDrafts(drafts agentdrafts.Store, keys auth.APIKeyStore) Ma
 	return func(h *MandatesHandler) { h.drafts, h.draftKeys = drafts, keys }
 }
 
+// WithMandatesClaimSeal gives the handler tafs cloud's public key
+// (KIFF_TAFS_CLOUD_CLAIM_KEY): Coach's first draft from a view-only session
+// is answered with its claim secret sealed to it, which only tafs cloud can
+// open. Nil: that answer carries no claim at all.
+func WithMandatesClaimSeal(k *agentdrafts.ClaimSealKey) MandatesOption {
+	return func(h *MandatesHandler) { h.claimSeal = k }
+}
+
 // WithMandatesPermitTargets gives the handler the account's permit targets,
 // whose amount argument a draft's Card must limit (kiff/tafs#138). Nil: only
 // units and gateway tools' amounts are known.
@@ -384,6 +392,21 @@ func (h *MandatesHandler) createDraft(w http.ResponseWriter, r *http.Request) {
 	// alone: Setup's no_tools draft while Setup has never held a key, so Coach can exist before its Cards and the
 	// fingerprint comes with its first Card. A taf's draft, Cards or none, and Setup's once it has held a key (a
 	// revoked one included), need the approval.
+	// A view-only session approves nothing (the desktop client contract, §2.6), so of every draft it may submit only
+	// the one that grants nothing: Setup's no_tools draft while Setup has never held a key, so Coach can talk on a
+	// computer that can't approve (work#594). It's answered with no claim secret (submitDraft): the device never holds
+	// what mints Coach's key. Any other draft, Cards or none, is refused as view-only, whatever key signed it.
+	if id.ViewOnly() {
+		first, status, msg := h.setupsFirstKey(r.Context(), tenantID, agentID, body.NoTools)
+		if status != 0 {
+			writeJSON(w, status, map[string]string{"error": msg})
+			return
+		}
+		if _, signed := auth.SignedWithFrom(r.Context()); !first || !signed {
+			writeJSON(w, http.StatusForbidden, auth.ViewOnlyRefusal())
+			return
+		}
+	}
 	if _, signed := auth.SignedWithFrom(r.Context()); signed && !criticallySigned(r) {
 		first, status, msg := h.setupsFirstKey(r.Context(), tenantID, agentID, body.NoTools)
 		if status != 0 {
@@ -528,8 +551,21 @@ func (h *MandatesHandler) submitDraft(w http.ResponseWriter, r *http.Request, id
 		}
 	}
 	v := h.draftViewFor(r, tenantID, d, nil, h.toolTitles(r, tenantID))
-	if !d.Revision && secret != "" {
-		v["claim_secret"] = secret // shown once, to whoever submitted it
+	// Shown once, to whoever submitted it; never to a view-only session, which approves nothing and so never holds
+	// what mints a key.
+	switch {
+	case d.Revision || secret == "":
+	case !id.ViewOnly():
+		v["claim_secret"] = secret
+	case h.claimSeal != nil:
+		// A view-only session never holds the secret: it carries it sealed to tafs cloud, bound to this account,
+		// this draft and the draft's expiry.
+		sealed, err := h.claimSeal.Seal(tenantID, d.ID, secret, d.ExpiresAt)
+		if err != nil {
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "sealed claim unavailable"})
+			return
+		}
+		v["sealed_claim"] = sealed
 	}
 	writeJSON(w, http.StatusCreated, v)
 }
