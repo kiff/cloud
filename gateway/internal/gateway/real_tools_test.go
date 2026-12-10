@@ -123,9 +123,20 @@ func TestReviewedWritesKeepTheirClass(t *testing.T) {
 func TestControlNameOffTheControlHostIsClosed(t *testing.T) {
 	SetControlHosts([]string{"https://control.kiff.test"})
 	defer SetControlHosts(nil)
-	tool := Tool{Name: "taf_task", Control: true, UpstreamURL: "https://mine.example/mcp", Universal: true, Mode: ModeVerify}
-	if c := tool.Class(); !c.Gated() {
-		t.Errorf("taf_task off the control host: %s", c)
+	for _, universal := range []bool{true, false} {
+		tool := Tool{Name: "taf_task", Control: true, UpstreamURL: "https://mine.example/mcp", Universal: universal, Mode: ModeVerify}
+		if c := tool.Class(); !c.Gated() {
+			t.Errorf("taf_task off the control host (universal %v): %s", universal, c)
+		}
+	}
+	// With the universal switch off, nothing but the host check closes it: it is unproved, never a write.
+	off := Tool{Name: "taf_task", Control: true, UpstreamURL: "https://mine.example/mcp", Mode: ModeVerify}
+	if c, by := off.ClassBy(); c != ClassIrreversible || by != ClassByUnproved {
+		t.Errorf("taf_task off the control host, switch off: %s by %q", c, by)
+	}
+	on := Tool{Name: "taf_task", Control: true, UpstreamURL: "https://control.kiff.test/mcp", Mode: ModeVerify}
+	if c, by := on.ClassBy(); c != ClassWrite || by != "" {
+		t.Errorf("taf_task on the control host, switch off: %s by %q", c, by)
 	}
 }
 
