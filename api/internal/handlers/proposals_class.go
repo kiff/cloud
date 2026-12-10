@@ -114,8 +114,10 @@ func classFrom(ctx context.Context) callClass {
 // (mandate.CardsAnswer). So does a write no review proves, raised to
 // irreversible so a Card must open it by its tool (mandate.ClassByUnproved).
 // Any other irreversible call no one reviewed always asks: it may move money
-// under a verb no rule knows. A call the gateway sent no class for is a write:
-// never a read by default.
+// under a verb no rule knows. Every irreversible call no review classed asks
+// with words.OwnerAskUnknownMoney, so its hold can say so; money and a
+// reviewed call ask with words.OwnerAskEachCall. A call the gateway sent no
+// class for is a write: never a read by default.
 func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *mandate.Request) {
 	c := classFrom(ctx)
 	req.K4, req.Class, req.ClassArgs = true, c.class, c.args
@@ -131,7 +133,15 @@ func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *ma
 	// A purchase's card was decided with its case (the owner's fingerprint,
 	// or KIFF within the Card's limits): never asked a second time.
 	if (req.Class == mandate.ClassMoney || req.Class == mandate.ClassIrreversible) && req.OwnerAsk == "" && !purchaseDecided(ctx) {
-		req.OwnerAsk = words.OwnerAskEachCall
+		code := words.OwnerAskEachCall
+		if req.Class == mandate.ClassIrreversible && !c.reviewed {
+			code = words.OwnerAskUnknownMoney
+		}
+		req.OwnerAsk = code
+		// KIFF's English line, for the agent and a trial's words: each_call's,
+		// whatever the code. Whether an amount was read isn't known here, and
+		// with one, "KIFF can't tell whether it moves money" isn't true; the
+		// hold says it to its owner only with none (heldReason).
 		req.OwnerAskWhy = ownerAskLine(words.OwnerAskEachCall)
 		// A write no review proves is closed until a Card opens it for its
 		// tool, which its owner signs once at setup: such a Card's count

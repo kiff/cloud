@@ -50,6 +50,12 @@ const (
 	// OwnerAskEachCall: an operation whose reviewed profile holds every
 	// call for its owner (ask_each_call), such as a website's checkout.
 	OwnerAskEachCall = "each_call"
+	// OwnerAskUnknownMoney: an irreversible call no review classed (a rule's
+	// verb, "unknown is closed", or a write no review proves), which may move
+	// money or give up money under a verb no rule knows. It asks each time,
+	// unless a Card's count answers an unproved write; its held reason says
+	// why only when KIFF read no amount for it (Cards.HeldUnknownMoney).
+	OwnerAskUnknownMoney = "unknown_money"
 	// OwnerAskSealedFill: a browser step that fills a sign-in saved in the
 	// owner's Chrome. It waits for the owner every time and is allowed once,
 	// with the phone's release (handlers/sealed_fill.go).
