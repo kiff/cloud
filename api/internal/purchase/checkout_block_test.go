@@ -111,3 +111,25 @@ func TestACaseIsCountedByTheTotalSignedInMinorUnits(t *testing.T) {
 		t.Fatalf("the read carries the signed total: %v", got)
 	}
 }
+
+// The path is a token only where the shop's own site names its Stripe
+// profile and planque says it can pay by token. A token that's off steps to
+// a card fill, never stops (design/payment-route-choice.md, rule c).
+func TestATokenThatsOffStepsToCardFill(t *testing.T) {
+	for name, c := range map[string]struct {
+		profile string
+		tokens  bool
+		want    string
+	}{
+		"a profile, tokens on":   {"profile_61RkZt0hLumiere", true, "token"},
+		"a profile, tokens off":  {"profile_61RkZt0hLumiere", false, "card_fill"},
+		"no profile, tokens on":  {"", true, "card_fill"},
+		"no profile, tokens off": {"", false, "card_fill"},
+	} {
+		b := v2Block(time.Now())
+		b.StripeProfile, b.StripeProfileFrom, b.Tokens = c.profile, b.Site, c.tokens
+		if got := b.Read().Path; got != c.want {
+			t.Errorf("%s: %s, want %s", name, got, c.want)
+		}
+	}
+}

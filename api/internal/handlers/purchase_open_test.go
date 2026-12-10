@@ -32,7 +32,7 @@ func checkoutBody(tenant, op string, edit func(map[string]any)) map[string]any {
 		"total": "84.20", "currency": "EUR", "shipping": "9.50",
 		"merchant":       map[string]any{"name": "Papeterie Lumière", "country": "FR"},
 		"delivery":       map[string]any{"name": "Acme SAS", "line1": "12 rue des Lilas", "postal_code": "69003", "city": "Lyon", "country": "FR"},
-		"stripe_profile": "profile_61RkZt0hLumiere", "stripe_profile_from": "papeterie-lumiere.example",
+		"stripe_profile": "profile_61RkZt0hLumiere", "stripe_profile_from": "papeterie-lumiere.example", "tokens": true,
 		"read_at": time.Now().UTC().Add(-time.Minute).Format(time.RFC3339)}
 	if edit != nil {
 		edit(b)
@@ -307,6 +307,9 @@ func TestAPayOpensItsCaseFromTheCheckout(t *testing.T) {
 			delete(b, "stripe_profile")
 			delete(b, "stripe_profile_from")
 		})), reasonPurchaseCheckout},
+		"a profile with tokens off, outside test mode": {within, false, signUnder(t, key, planqueCheckoutLabel, checkoutBody("t1", "op-pay", func(b map[string]any) {
+			delete(b, "tokens")
+		})), reasonPurchaseCheckout},
 		"no purchase rule":         {nil, false, block, reasonPurchaseNoRule},
 		"another pay's block":      {within, false, signUnder(t, key, planqueCheckoutLabel, checkoutBody("t1", "op-other", nil)), reasonPurchaseCheckout},
 		"another account's":        {within, false, signUnder(t, key, planqueCheckoutLabel, checkoutBody("t2", "op-pay", nil)), reasonPurchaseCheckout},
@@ -347,6 +350,26 @@ func TestAPayOpensItsCaseFromTheCheckout(t *testing.T) {
 	}))
 	if o, resp, stop := h.openPurchase(context.Background(), id, prop, pay(aud), noToken); stop || o.row.Case.Path != "card_fill" {
 		t.Fatalf("a card fill in test mode: %+v", resp)
+	}
+	// A shop that names its Stripe profile, while planque can't pay by token
+	// (its checkout doesn't say tokens): a card fill, never a stop at
+	// "tokens are off", and the case names no profile.
+	tokensOff := signUnder(t, key, planqueCheckoutLabel, checkoutBody("t1", "op-pay", func(b map[string]any) { delete(b, "tokens") }))
+	h, _ = rig(within, true)
+	if o, resp, stop := h.openPurchase(context.Background(), id, prop, pay(aud), tokensOff); stop || o.row.Case.Path != "card_fill" || o.row.Case.Merchant.StripeProfile != "" {
+		t.Fatalf("a profile with tokens off, in test mode: %+v %+v", o, resp)
+	}
+	// Outside test mode it's refused, and the reason says what happened: the
+	// shop takes a token, KIFF can't pay by one yet.
+	h, _ = rig(within, false)
+	if _, resp, stop := h.openPurchase(context.Background(), id, prop, pay(aud), tokensOff); !stop || !strings.Contains(resp.Message, "by token isn't on yet") {
+		t.Fatalf("a profile with tokens off, outside test mode: %+v", resp)
+	}
+	// tokens false is the same as left out.
+	tokensFalse := signUnder(t, key, planqueCheckoutLabel, checkoutBody("t1", "op-pay", func(b map[string]any) { b["tokens"] = false }))
+	h, _ = rig(within, true)
+	if o, resp, stop := h.openPurchase(context.Background(), id, prop, pay(aud), tokensFalse); stop || o.row.Case.Path != "card_fill" {
+		t.Fatalf("tokens false, in test mode: %+v", resp)
 	}
 	// A block planque signed with the page's word on its tax is read whole (the reader is strict), and the case says
 	// which KIFF read from the figures: an EU checkout with VAT included opens; a taxed one that doesn't say is refused.
