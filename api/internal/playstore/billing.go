@@ -469,7 +469,10 @@ func (b *Billing) subTxn(sub Subscription, token, kind string) appstore.Transact
 	expires := sub.Expires()
 	start := sub.StartTime.UTC()
 	if !sub.FreeTrial() && !expires.IsZero() {
-		if s := expires.AddDate(0, -1, 0); s.After(start) {
+		// A deferred plan change (a downgrade) is a new purchase whose startTime is the moment of the change, inside
+		// the period already paid for: that period goes on until it ends, so its start stays where it was and the
+		// credits used in it stay used. The new product's period starts at the renewal, as any renewal does.
+		if s := expires.AddDate(0, -1, 0); s.After(start) || sub.DeferredTo() != "" {
 			start = s
 		}
 	}
