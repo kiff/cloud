@@ -28,5 +28,5 @@ regexes = [
   # (api/internal/agentdrafts/testdata/sealed-claim-v1.json): made for tests
   # only, shared with tafs cloud's tests, sealing nothing real. Allowed by its
   # value alone.
-  '''^yBsFmwZQzRR_XHEbkFnlOZ_hkSJqMkJvFKBE24CI0UE$''',
+  '''^Han6YZ-0oU_FYFjBVbf08c45KQFN9XutkJl_b-2_Lz8$''',
 ]

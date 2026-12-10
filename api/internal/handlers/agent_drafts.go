@@ -557,10 +557,11 @@ func (h *MandatesHandler) submitDraft(w http.ResponseWriter, r *http.Request, id
 	case d.Revision || secret == "":
 	case !id.ViewOnly():
 		v["claim_secret"] = secret
-	case h.claimSeal != nil:
-		// A view-only session never holds the secret: it carries it sealed to tafs cloud, bound to this account,
-		// this draft and the draft's expiry.
-		sealed, err := h.claimSeal.Seal(tenantID, d.ID, secret, d.ExpiresAt)
+	case h.claimSeal != nil && agentID == auth.SetupAgentID && noTools:
+		// A view-only session never holds the secret. Coach's first draft carries it sealed to tafs cloud, bound
+		// to this account, this draft, Setup and the draft's expiry. Any other draft a view-only session reaches
+		// here (a restore, a redraft) gets neither.
+		sealed, err := h.claimSeal.Seal(tenantID, d.ID, agentID, secret, d.ExpiresAt)
 		if err != nil {
 			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "sealed claim unavailable"})
 			return

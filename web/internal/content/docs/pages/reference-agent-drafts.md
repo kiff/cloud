@@ -34,9 +34,10 @@ alone can open it and claim the key.
 - **Wire:** `<kid>.<b64>`, where `b64` is base64url without padding of
   `enc` (32 bytes) followed by the ciphertext.
 - **Plaintext:** JSON `{"v": 1, "kid", "tenant_id", "draft_id",
-  "claim_secret", "expires_at"}`. `expires_at` is RFC 3339 UTC and is the
-  draft's own expiry. The opener refuses a blob for another account or
-  draft, a blob past its expiry, or one under another key id.
+  "agent_id", "claim_secret", "expires_at"}`. `agent_id` is Setup's.
+  `expires_at` is RFC 3339 UTC and is the draft's own expiry. The opener
+  refuses a blob for another account, draft or agent, a blob past its
+  expiry, or one under another key id.
 
 ## One fingerprint for an install
 

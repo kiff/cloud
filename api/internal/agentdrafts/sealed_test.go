@@ -35,24 +35,24 @@ func TestASealedClaimOpensOnlyForWhatItNames(t *testing.T) {
 	priv, k := throwawayKey(t, "tc-test")
 	exp := time.Date(2026, 12, 11, 3, 0, 0, 0, time.UTC)
 	now := exp.Add(-time.Hour)
-	sealed, err := k.Seal("t1", "drf_1", "kiff_claim_s3cret", exp)
+	sealed, err := k.Seal("t1", "drf_1", "setup", "kiff_claim_s3cret", exp)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if strings.Contains(sealed, "kiff_claim_s3cret") {
 		t.Fatal("the secret shows in the sealed claim")
 	}
-	if got, err := OpenSealedClaim("tc-test", priv, sealed, "t1", "drf_1", now); err != nil || got != "kiff_claim_s3cret" {
+	if got, err := OpenSealedClaim("tc-test", priv, sealed, "t1", "drf_1", "setup", now); err != nil || got != "kiff_claim_s3cret" {
 		t.Fatalf("open: %q %v", got, err)
 	}
-	again, _ := k.Seal("t1", "drf_1", "kiff_claim_s3cret", exp)
+	again, _ := k.Seal("t1", "drf_1", "setup", "kiff_claim_s3cret", exp)
 	if again == sealed {
 		t.Fatal("two seals of the same claim are the same: the ephemeral key isn't fresh")
 	}
 
 	otherPriv, _ := throwawayKey(t, "tc-test")
 	_, otherKID := throwawayKey(t, "tc-next")
-	underOther, _ := otherKID.Seal("t1", "drf_1", "kiff_claim_s3cret", exp)
+	underOther, _ := otherKID.Seal("t1", "drf_1", "setup", "kiff_claim_s3cret", exp)
 	kid, b64, _ := strings.Cut(sealed, ".")
 	raw, _ := base64.RawURLEncoding.DecodeString(b64)
 	flip := func(i int) string {
@@ -64,24 +64,26 @@ func TestASealedClaimOpensOnlyForWhatItNames(t *testing.T) {
 		what, kid         string
 		priv              *ecdh.PrivateKey
 		sealed, tenant, d string
+		agent             string
 		now               time.Time
 	}{
-		{"another account", "tc-test", priv, sealed, "t2", "drf_1", now},
-		{"a swapped draft id", "tc-test", priv, sealed, "t1", "drf_2", now},
-		{"at its expiry", "tc-test", priv, sealed, "t1", "drf_1", exp},
-		{"past its expiry", "tc-test", priv, sealed, "t1", "drf_1", exp.Add(time.Second)},
-		{"a byte flipped in enc", "tc-test", priv, flip(0), "t1", "drf_1", now},
-		{"a byte flipped in the ciphertext", "tc-test", priv, flip(40), "t1", "drf_1", now},
-		{"a byte flipped in the tag", "tc-test", priv, flip(len(raw) - 1), "t1", "drf_1", now},
-		{"another private key", "tc-test", otherPriv, sealed, "t1", "drf_1", now},
-		{"its key id relabelled", "tc-next", priv, "tc-next." + b64, "t1", "drf_1", now},
-		{"sealed under another key id", "tc-test", priv, "tc-test." + strings.SplitN(underOther, ".", 2)[1], "t1", "drf_1", now},
-		{"no key id", "tc-test", priv, b64, "t1", "drf_1", now},
-		{"not base64url", "tc-test", priv, "tc-test.!!", "t1", "drf_1", now},
-		{"cut short", "tc-test", priv, kid + "." + base64.RawURLEncoding.EncodeToString(raw[:31]), "t1", "drf_1", now},
+		{"another account", "tc-test", priv, sealed, "t2", "drf_1", "setup", now},
+		{"another agent", "tc-test", priv, sealed, "t1", "drf_1", "nora", now},
+		{"a swapped draft id", "tc-test", priv, sealed, "t1", "drf_2", "setup", now},
+		{"at its expiry", "tc-test", priv, sealed, "t1", "drf_1", "setup", exp},
+		{"past its expiry", "tc-test", priv, sealed, "t1", "drf_1", "setup", exp.Add(time.Second)},
+		{"a byte flipped in enc", "tc-test", priv, flip(0), "t1", "drf_1", "setup", now},
+		{"a byte flipped in the ciphertext", "tc-test", priv, flip(40), "t1", "drf_1", "setup", now},
+		{"a byte flipped in the tag", "tc-test", priv, flip(len(raw) - 1), "t1", "drf_1", "setup", now},
+		{"another private key", "tc-test", otherPriv, sealed, "t1", "drf_1", "setup", now},
+		{"its key id relabelled", "tc-next", priv, "tc-next." + b64, "t1", "drf_1", "setup", now},
+		{"sealed under another key id", "tc-test", priv, "tc-test." + strings.SplitN(underOther, ".", 2)[1], "t1", "drf_1", "setup", now},
+		{"no key id", "tc-test", priv, b64, "t1", "drf_1", "setup", now},
+		{"not base64url", "tc-test", priv, "tc-test.!!", "t1", "drf_1", "setup", now},
+		{"cut short", "tc-test", priv, kid + "." + base64.RawURLEncoding.EncodeToString(raw[:31]), "t1", "drf_1", "setup", now},
 	}
 	for _, c := range refusals {
-		if got, err := OpenSealedClaim(c.kid, c.priv, c.sealed, c.tenant, c.d, c.now); err != ErrSealedClaim || got != "" {
+		if got, err := OpenSealedClaim(c.kid, c.priv, c.sealed, c.tenant, c.d, c.agent, c.now); err != ErrSealedClaim || got != "" {
 			t.Errorf("%s: opened %q, %v", c.what, got, err)
 		}
 	}
@@ -106,7 +108,7 @@ func TestTheClaimSealKeyReadsOnlyItsForm(t *testing.T) {
 		}
 	}
 	var nilKey *ClaimSealKey
-	if _, err := nilKey.Seal("t1", "d", "s", time.Now()); err == nil {
+	if _, err := nilKey.Seal("t1", "d", "setup", "s", time.Now()); err == nil {
 		t.Error("a nil key sealed")
 	}
 }
@@ -129,6 +131,7 @@ type vectorCase struct {
 	Sealed      string `json:"sealed_claim"`
 	TenantID    string `json:"tenant_id"`
 	DraftID     string `json:"draft_id"`
+	AgentID     string `json:"agent_id"`
 	ClaimSecret string `json:"claim_secret,omitempty"`
 }
 
@@ -168,14 +171,14 @@ func TestTheSharedSealedClaimVector(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, err := OpenSealedClaim(v.KID, priv, v.Open.Sealed, v.Open.TenantID, v.Open.DraftID, now); err != nil || got != v.Open.ClaimSecret {
+	if got, err := OpenSealedClaim(v.KID, priv, v.Open.Sealed, v.Open.TenantID, v.Open.DraftID, v.Open.AgentID, now); err != nil || got != v.Open.ClaimSecret {
 		t.Fatalf("open case: %q %v", got, err)
 	}
 	if len(v.Refuse) < 5 {
 		t.Fatalf("%d refusal cases", len(v.Refuse))
 	}
 	for _, c := range v.Refuse {
-		if got, err := OpenSealedClaim(v.KID, priv, c.Sealed, c.TenantID, c.DraftID, now); err == nil {
+		if got, err := OpenSealedClaim(v.KID, priv, c.Sealed, c.TenantID, c.DraftID, c.AgentID, now); err == nil {
 			t.Errorf("%s: opened %q", c.What, got)
 		}
 	}
@@ -188,7 +191,7 @@ func writeVector(t *testing.T, path string) {
 	now := time.Date(2026, 12, 10, 3, 0, 0, 0, time.UTC)
 	exp := now.Add(24 * time.Hour)
 	seal := func(tenant, draft string, at time.Time) string {
-		s, err := k.Seal(tenant, draft, "kiff_claim_vector_secret", at)
+		s, err := k.Seal(tenant, draft, "setup", "kiff_claim_vector_secret", at)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -207,14 +210,15 @@ func writeVector(t *testing.T, path string) {
 		PrivateKey: base64.RawURLEncoding.EncodeToString(priv.Bytes()),
 		PublicKey:  base64.RawURLEncoding.EncodeToString(priv.PublicKey().Bytes()),
 		Now:        now.Format(time.RFC3339),
-		Open:       vectorCase{What: "opens", Sealed: good, TenantID: "t_vector", DraftID: "drf_vector", ClaimSecret: "kiff_claim_vector_secret"},
+		Open:       vectorCase{What: "opens", Sealed: good, TenantID: "t_vector", DraftID: "drf_vector", AgentID: "setup", ClaimSecret: "kiff_claim_vector_secret"},
 		Refuse: []vectorCase{
-			{What: "another account", Sealed: good, TenantID: "t_other", DraftID: "drf_vector"},
-			{What: "a swapped draft id", Sealed: good, TenantID: "t_vector", DraftID: "drf_other"},
-			{What: "expired", Sealed: seal("t_vector", "drf_vector", now.Add(-time.Second)), TenantID: "t_vector", DraftID: "drf_vector"},
-			{What: "a flipped byte", Sealed: kid + "." + base64.RawURLEncoding.EncodeToString(raw), TenantID: "t_vector", DraftID: "drf_vector"},
-			{What: "sealed to another key under the same key id", Sealed: mustSeal(t, other, exp), TenantID: "t_vector", DraftID: "drf_vector"},
-			{What: "another key id", Sealed: "tc-vector-2." + b64, TenantID: "t_vector", DraftID: "drf_vector"},
+			{What: "another account", Sealed: good, TenantID: "t_other", DraftID: "drf_vector", AgentID: "setup"},
+			{What: "another agent", Sealed: good, TenantID: "t_vector", DraftID: "drf_vector", AgentID: "nora"},
+			{What: "a swapped draft id", Sealed: good, TenantID: "t_vector", DraftID: "drf_other", AgentID: "setup"},
+			{What: "expired", Sealed: seal("t_vector", "drf_vector", now.Add(-time.Second)), TenantID: "t_vector", DraftID: "drf_vector", AgentID: "setup"},
+			{What: "a flipped byte", Sealed: kid + "." + base64.RawURLEncoding.EncodeToString(raw), TenantID: "t_vector", DraftID: "drf_vector", AgentID: "setup"},
+			{What: "sealed to another key under the same key id", Sealed: mustSeal(t, other, exp), TenantID: "t_vector", DraftID: "drf_vector", AgentID: "setup"},
+			{What: "another key id", Sealed: "tc-vector-2." + b64, TenantID: "t_vector", DraftID: "drf_vector", AgentID: "setup"},
 		},
 	}
 	out, err := json.MarshalIndent(v, "", "  ")
@@ -231,7 +235,7 @@ func writeVector(t *testing.T, path string) {
 
 func mustSeal(t *testing.T, k *ClaimSealKey, exp time.Time) string {
 	t.Helper()
-	s, err := k.Seal("t_vector", "drf_vector", "kiff_claim_vector_secret", exp)
+	s, err := k.Seal("t_vector", "drf_vector", "setup", "kiff_claim_vector_secret", exp)
 	if err != nil {
 		t.Fatal(err)
 	}

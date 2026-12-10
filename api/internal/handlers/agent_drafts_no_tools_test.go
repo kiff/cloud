@@ -42,17 +42,23 @@ func phoneKey(t *testing.T) (*ecdsa.PrivateKey, []byte) {
 // body.
 func phoneSubmit(t *testing.T, srv http.Handler, id auth.Identity, key *ecdsa.PrivateKey, body any) (int, map[string]any) {
 	t.Helper()
+	return phonePost(t, srv, id, key, "/v1/me/agent-drafts", body)
+}
+
+// phonePost posts body to path, signed by the session's device key.
+func phonePost(t *testing.T, srv http.Handler, id auth.Identity, key *ecdsa.PrivateKey, path string, body any) (int, map[string]any) {
+	t.Helper()
 	raw, err := json.Marshal(body)
 	if err != nil {
 		t.Fatal(err)
 	}
 	ts := time.Now().UTC().Format(time.RFC3339)
-	digest := sha256.Sum256(auth.RequestMessage(id.Tenant, http.MethodPost, "/v1/me/agent-drafts", raw, ts))
+	digest := sha256.Sum256(auth.RequestMessage(id.Tenant, http.MethodPost, path, raw, ts))
 	sig, err := ecdsa.SignASN1(rand.Reader, key, digest[:])
 	if err != nil {
 		t.Fatal(err)
 	}
-	req := httptest.NewRequest(http.MethodPost, "/v1/me/agent-drafts", bytes.NewReader(raw))
+	req := httptest.NewRequest(http.MethodPost, path, bytes.NewReader(raw))
 	req.Header.Set(auth.DeviceSignatureHeader, "t="+ts+",v1="+base64.StdEncoding.EncodeToString(sig))
 	req = req.WithContext(auth.WithIdentity(req.Context(), id))
 	rec := httptest.NewRecorder()
@@ -439,20 +445,100 @@ func TestAViewOnlySessionCarriesTheClaimSealedToTafsCloud(t *testing.T) {
 		t.Fatalf("the sealed claim, sent as is, minted a key: %v", got)
 	}
 	// It opens only for this account and this draft, before the draft expires.
-	for _, c := range []struct{ tenant, draft string }{{"t2", id}, {"t1", "drf_other"}} {
-		if _, err := agentdrafts.OpenSealedClaim("tc-test", priv, sealed, c.tenant, c.draft, r.now); err == nil {
-			t.Fatalf("the sealed claim opened for %s/%s", c.tenant, c.draft)
+	for _, c := range []struct{ tenant, draft, agent string }{{"t2", id, auth.SetupAgentID}, {"t1", "drf_other", auth.SetupAgentID}, {"t1", id, "nora"}} {
+		if _, err := agentdrafts.OpenSealedClaim("tc-test", priv, sealed, c.tenant, c.draft, c.agent, r.now); err == nil {
+			t.Fatalf("the sealed claim opened for %s/%s/%s", c.tenant, c.draft, c.agent)
 		}
 	}
-	if _, err := agentdrafts.OpenSealedClaim("tc-test", priv, sealed, "t1", id, r.now.Add(25*time.Hour)); err == nil {
+	if _, err := agentdrafts.OpenSealedClaim("tc-test", priv, sealed, "t1", id, auth.SetupAgentID, r.now.Add(25*time.Hour)); err == nil {
 		t.Fatal("the sealed claim opened past the draft's expiry")
 	}
 	// tafs cloud opens it and claims Coach's key.
-	secret, err := agentdrafts.OpenSealedClaim("tc-test", priv, sealed, "t1", id, r.now)
+	secret, err := agentdrafts.OpenSealedClaim("tc-test", priv, sealed, "t1", id, auth.SetupAgentID, r.now)
 	if err != nil {
 		t.Fatalf("tafs cloud's open: %v", err)
 	}
 	if code, got := r.claim(id, secret); code != http.StatusOK || got["key_id"] == nil {
 		t.Fatalf("tafs cloud's claim with the opened secret: %d %v", code, got)
+	}
+}
+
+// Only Coach's first draft is sealed for a view-only session. Any other draft one reaches the submit with (a restore,
+// a redraft, or a route added later) carries neither the claim secret nor a sealed claim, even with tafs cloud's key
+// configured.
+// Category: authority
+// Attack: a view-only device gets another agent's claim sealed to tafs cloud and has it claimed
+func TestOnlyCoachsFirstDraftIsSealedForAViewOnlySession(t *testing.T) {
+	priv, err := ecdh.X25519().GenerateKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	key, err := agentdrafts.ParseClaimSealKey("tc-test:" + base64.RawURLEncoding.EncodeToString(priv.PublicKey().Bytes()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := newDraftRig(t, WithMandatesClaimSeal(key))
+	_, deviceDER := phoneKey(t)
+	view := auth.Identity{Subject: "alice", Tenant: "t1", Method: auth.MethodDeveloper, MemberRole: membership.RoleAdmin,
+		Roles: membership.IdentityRoles(membership.RoleAdmin), DeviceKey: deviceDER, DeviceSessionID: "sess-view",
+		ApprovalMode: auth.ApprovalModeView}
+	submit := func(agentID string) map[string]any {
+		t.Helper()
+		req := httptest.NewRequest(http.MethodPost, "/v1/me/agent-drafts", nil)
+		req = req.WithContext(auth.WithIdentity(req.Context(), view))
+		rec := httptest.NewRecorder()
+		r.h.submitDraft(rec, req, view, "t1", agentID, agentID, nil, true, false, false)
+		var d map[string]any
+		_ = json.Unmarshal(rec.Body.Bytes(), &d)
+		if rec.Code != http.StatusCreated {
+			t.Fatalf("submit %s: %d %v", agentID, rec.Code, d)
+		}
+		return d
+	}
+	// A taf's no_tools draft reaching the submit from a view-only session: a secret is minted (the agent has no
+	// key), and neither it nor its seal is handed out.
+	if d := submit("nora"); d["claim_secret"] != nil || d["sealed_claim"] != nil {
+		t.Fatalf("a view-only session's draft for another agent carries a claim: %v", d)
+	}
+	// Coach's own first draft is sealed, as the route gives it.
+	r.now = r.now.Add(time.Minute)
+	if d := submit(auth.SetupAgentID); d["claim_secret"] != nil || d["sealed_claim"] == nil {
+		t.Fatalf("Coach's first draft from a view-only session: %v", d)
+	}
+
+	// A restore from a view-only session, through the route: a revision, with no claim either way.
+	r.startRae()
+	rr := do(t, r.mux, view, http.MethodPost, "/v1/me/agent-drafts/restore", map[string]any{"agent_id": "rae", "label": "Back",
+		"revisions": []any{map[string]any{"id": "rae-refund", "revision": 1}}})
+	var d map[string]any
+	_ = json.Unmarshal(rr.Body.Bytes(), &d)
+	if d["claim_secret"] != nil || d["sealed_claim"] != nil {
+		t.Fatalf("a view-only restore carries a claim: %d %v", rr.Code, d)
+	}
+}
+
+// The policy lets a view-only session through to one by-body route's handler only, the draft submit, which checks
+// it itself. A by-body route added later is refused at the policy, before its handler.
+// Category: authority
+// Attack: a new route that grants authority by its body is reached from a computer that approves nothing
+func TestAViewOnlySessionReachesOnlyTheDraftSubmitByBody(t *testing.T) {
+	if !slices.Equal(auth.ViewOnlyByBodyRules, []string{"POST /v1/me/agent-drafts"}) {
+		t.Fatalf("the by-body routes a view-only session reaches: %v", auth.ViewOnlyByBodyRules)
+	}
+	const added = "POST /v1/me/agent-drafts/{id}/grant-more"
+	signed, byBody := auth.PhoneSignedRules, auth.PhoneApprovalByBodyRules
+	auth.PhoneSignedRules = append(slices.Clone(signed), added)
+	auth.PhoneApprovalByBodyRules = append(slices.Clone(byBody), added)
+	t.Cleanup(func() { auth.PhoneSignedRules, auth.PhoneApprovalByBodyRules = signed, byBody })
+	mux := http.NewServeMux()
+	reached := false
+	mux.HandleFunc(added, func(w http.ResponseWriter, _ *http.Request) { reached = true; w.WriteHeader(http.StatusOK) })
+	srv := auth.DefaultRoutePolicy().Wrap(mux)
+	deviceKey, deviceDER := phoneKey(t)
+	view := auth.Identity{Subject: "alice", Tenant: "t1", Method: auth.MethodDeveloper, MemberRole: membership.RoleAdmin,
+		Roles: membership.IdentityRoles(membership.RoleAdmin), DeviceKey: deviceDER, DeviceSessionID: "sess-view",
+		ApprovalMode: auth.ApprovalModeView}
+	if code, d := phonePost(t, srv, view, deviceKey, "/v1/me/agent-drafts/d1/grant-more", map[string]any{}); code != http.StatusForbidden || d["error"] != "view_only" || reached {
+		t.Fatalf("a view-only session on a by-body route added later: %d %v (reached %v)", code, d, reached)
 	}
 }
