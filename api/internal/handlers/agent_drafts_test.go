@@ -28,6 +28,8 @@ type draftRig struct {
 	members *membership.MemoryStore
 	mux     *http.ServeMux
 	now     time.Time
+	// h is the handler behind mux, for a test that calls a step no route reaches alone.
+	h *MandatesHandler
 }
 
 func newDraftRig(t *testing.T, opts ...MandatesOption) *draftRig {
@@ -48,7 +50,7 @@ func newDraftRigOn(t *testing.T, src domain.Source, opts ...MandatesOption) *dra
 	h := NewMandatesHandler(r.store, src, append([]MandatesOption{
 		WithMandatesClock(func() time.Time { return r.now }), WithMandatesMemberships(r.members),
 		WithMandatesAgentDrafts(r.drafts, r.keys)}, opts...)...)
-	r.mux = http.NewServeMux()
+	r.mux, r.h = http.NewServeMux(), h
 	h.Register(r.mux)
 	h.RegisterAgentDraftClaim(r.mux)
 	return r

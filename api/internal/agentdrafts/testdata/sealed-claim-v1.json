@@ -1,0 +1,68 @@
+{
+  "note": "Throwaway key, for tests only. Made by KIFF's TestTheSharedSealedClaimVector -update-sealed-claim-vector.",
+  "suite": "HPKE RFC 9180 base mode: DHKEM(X25519, HKDF-SHA256) 0x0020, HKDF-SHA256 0x0001, AES-256-GCM 0x0002",
+  "info": "kiff/sealed-claim/v1 tc-vector-1",
+  "kid": "tc-vector-1",
+  "private_key_b64url": "Han6YZ-0oU_FYFjBVbf08c45KQFN9XutkJl_b-2_Lz8",
+  "public_key_b64url": "XvU8COzp1dTGzjdS7VR_hBgPRCX1LmrSJq6PbiQ9KQM",
+  "now": "2026-12-10T03:00:00Z",
+  "open": {
+    "what": "opens",
+    "sealed_claim": "tc-vector-1.nLnFjPgkJpKjVO4wRu8oIC1nw9XjhmZxFnkGHujhCQk-KrWmnRUsWiKNNha38LX5bW7BhZyilaSoJ9pUCuwPfsNgZFrRXPY0KvK4Xn3THEozjGTHOuiz8RGAzNlcdaVyuy6RJGJ9Nztvz9VMkD7cBzrWjMYTxuiIl3bNmzA-pDxFU81vWnADdzOkKbH94C9qqdsvB8nGkRaknIqAbWKm8nHjCq0mgtcInpgB8PTbinsHLaloJuorfMVi65Pmr9NOd9BK4wPRStDd2kxo8Ju46p4u5S3t6hF9DJ2w",
+    "tenant_id": "t_vector",
+    "draft_id": "drf_vector",
+    "agent_id": "setup",
+    "claim_secret": "kiff_claim_vector_secret"
+  },
+  "refuse": [
+    {
+      "what": "another account",
+      "sealed_claim": "tc-vector-1.nLnFjPgkJpKjVO4wRu8oIC1nw9XjhmZxFnkGHujhCQk-KrWmnRUsWiKNNha38LX5bW7BhZyilaSoJ9pUCuwPfsNgZFrRXPY0KvK4Xn3THEozjGTHOuiz8RGAzNlcdaVyuy6RJGJ9Nztvz9VMkD7cBzrWjMYTxuiIl3bNmzA-pDxFU81vWnADdzOkKbH94C9qqdsvB8nGkRaknIqAbWKm8nHjCq0mgtcInpgB8PTbinsHLaloJuorfMVi65Pmr9NOd9BK4wPRStDd2kxo8Ju46p4u5S3t6hF9DJ2w",
+      "tenant_id": "t_other",
+      "draft_id": "drf_vector",
+      "agent_id": "setup"
+    },
+    {
+      "what": "another agent",
+      "sealed_claim": "tc-vector-1.nLnFjPgkJpKjVO4wRu8oIC1nw9XjhmZxFnkGHujhCQk-KrWmnRUsWiKNNha38LX5bW7BhZyilaSoJ9pUCuwPfsNgZFrRXPY0KvK4Xn3THEozjGTHOuiz8RGAzNlcdaVyuy6RJGJ9Nztvz9VMkD7cBzrWjMYTxuiIl3bNmzA-pDxFU81vWnADdzOkKbH94C9qqdsvB8nGkRaknIqAbWKm8nHjCq0mgtcInpgB8PTbinsHLaloJuorfMVi65Pmr9NOd9BK4wPRStDd2kxo8Ju46p4u5S3t6hF9DJ2w",
+      "tenant_id": "t_vector",
+      "draft_id": "drf_vector",
+      "agent_id": "nora"
+    },
+    {
+      "what": "a swapped draft id",
+      "sealed_claim": "tc-vector-1.nLnFjPgkJpKjVO4wRu8oIC1nw9XjhmZxFnkGHujhCQk-KrWmnRUsWiKNNha38LX5bW7BhZyilaSoJ9pUCuwPfsNgZFrRXPY0KvK4Xn3THEozjGTHOuiz8RGAzNlcdaVyuy6RJGJ9Nztvz9VMkD7cBzrWjMYTxuiIl3bNmzA-pDxFU81vWnADdzOkKbH94C9qqdsvB8nGkRaknIqAbWKm8nHjCq0mgtcInpgB8PTbinsHLaloJuorfMVi65Pmr9NOd9BK4wPRStDd2kxo8Ju46p4u5S3t6hF9DJ2w",
+      "tenant_id": "t_vector",
+      "draft_id": "drf_other",
+      "agent_id": "setup"
+    },
+    {
+      "what": "expired",
+      "sealed_claim": "tc-vector-1.6QxE4yOxI9Evo5ewry5UA_jwqWSAO7-C8D35G3eVzG17aE7yOOIlJVnHqlgp82fcwketmKfG0uHREiFqWbufHyUbcLO7WyQlzTPIdEzzbatzdoC-ZRkyj9WYeIUINy2k11QaUYwc04F6G-cr0Q5I_4eLmWOcEKqyTJRAVRYMHMDEiG71ivfDDilYxpIIe7Dl2pkKZbrTUssa4bFxIq9WkpkKkQEpxIEIa_g-dp4-dr4Cttg45MR5xRZzbA9VttUEYTX1O_YCSnwA4Zm__Lbp6dpl08Av4mSB0Zz9",
+      "tenant_id": "t_vector",
+      "draft_id": "drf_vector",
+      "agent_id": "setup"
+    },
+    {
+      "what": "a flipped byte",
+      "sealed_claim": "tc-vector-1.nLnFjPgkJpKjVO4wRu8oIC1nw9XjhmZxFnkGHujhCQk-KrWmnRUsWiKNNha38LX5bW7BhZyilaSoJ9pUCuwPfsNgZFrRXPY0KvK4Xn3THEozjGTHOuiz8RGAzNlcdaVyuy6RJGJ9Nztvz9VMkD7cBzrWjMYTxuiIl3bNmzA-pDxFU81vWnADdzOkKbH94C9qqdsvB8nGkRaknIqAbWKm8nHjCq0mgtcInpgB8PTbinsHLaloJuorfMVi65Pmr9NOd9BK4wPRStDd2kxo8Ju46p4u5S3t6hF9DJ2x",
+      "tenant_id": "t_vector",
+      "draft_id": "drf_vector",
+      "agent_id": "setup"
+    },
+    {
+      "what": "sealed to another key under the same key id",
+      "sealed_claim": "tc-vector-1.fI5UPOcu0yQAKgIFBLFBLqbPpcjqsh81f1urJMIPDkfQKPseCUMmlYbu1o88S_8yBxakX_Llt3Ge4FCRDQiMwuBQE1WNkg4K6vl53Unj9JxYDP5rgc0a4BXKW67QoxhAwLa7hKQ7zEWVg9htiWYa9JvcfOl_jIrSEit0gLnDtOGKlFIij25waegOzwlDlHMggwSdHZ2d4jjrkXz6M-dzeHAqOQrrLeHgdhBZv846SLFGjuL217drSR6B2NUsOnc_dmWl8Lz1rvVA6QGVnjXHc2R1z84uFMFRSYs_",
+      "tenant_id": "t_vector",
+      "draft_id": "drf_vector",
+      "agent_id": "setup"
+    },
+    {
+      "what": "another key id",
+      "sealed_claim": "tc-vector-2.nLnFjPgkJpKjVO4wRu8oIC1nw9XjhmZxFnkGHujhCQk-KrWmnRUsWiKNNha38LX5bW7BhZyilaSoJ9pUCuwPfsNgZFrRXPY0KvK4Xn3THEozjGTHOuiz8RGAzNlcdaVyuy6RJGJ9Nztvz9VMkD7cBzrWjMYTxuiIl3bNmzA-pDxFU81vWnADdzOkKbH94C9qqdsvB8nGkRaknIqAbWKm8nHjCq0mgtcInpgB8PTbinsHLaloJuorfMVi65Pmr9NOd9BK4wPRStDd2kxo8Ju46p4u5S3t6hF9DJ2w",
+      "tenant_id": "t_vector",
+      "draft_id": "drf_vector",
+      "agent_id": "setup"
+    }
+  ]
+}

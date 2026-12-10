@@ -40,6 +40,9 @@ import (
 // would make every limit advisory — the same escalation the decide path
 // refuses when a caller decorates the actor on a request body.
 type MandatesHandler struct {
+	// claimSeal is tafs cloud's public key: the claim secret of Coach's first
+	// draft from a view-only session is sealed to it (WithMandatesClaimSeal).
+	claimSeal *agentdrafts.ClaimSealKey
 	// k4Universal is each account's switch time to K4's universal classes
 	// (KIFF_K4_UNIVERSAL), as the decision reads it: an agent's Card read
 	// says which grants K4 still refuses (withClosed).

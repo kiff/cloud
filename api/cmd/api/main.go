@@ -2517,6 +2517,7 @@ func newRouter(deps routerDeps) http.Handler {
 			handlers.WithMandatesPermitTargets(deps.permitTargets),
 			handlers.WithMandatesAlerts(deps.alertNotifier),
 			handlers.WithMandatesAgentDrafts(deps.agentDrafts, deps.apiKeyStore),
+			mandatesClaimSeal(deps),
 			handlers.WithMandatesCalls(callsReader(deps.decisionsReader)),
 			mandatesPurchaseHolds(deps),
 			handlers.WithMandatesPurchaseCountry(purchaseAvailability(deps)),
@@ -4702,6 +4703,23 @@ func switchStore(deps routerDeps) switches.Store {
 
 // mandatesPurchaseHolds binds a purchase hold's answer to its case, with
 // purchases on; otherwise an option that changes nothing.
+// mandatesClaimSeal reads tafs cloud's public key for sealed claims
+// (KIFF_TAFS_CLOUD_CLAIM_KEY, "<kid>:<base64url X25519 public key>"). Unset or
+// unreadable: Coach's first draft from a view-only session carries no claim,
+// so Coach can't start there, and nothing else changes.
+func mandatesClaimSeal(deps routerDeps) handlers.MandatesOption {
+	k, err := agentdrafts.ParseClaimSealKey(os.Getenv("KIFF_TAFS_CLOUD_CLAIM_KEY"))
+	if err != nil {
+		deps.logger.Error("sealed claims off: KIFF_TAFS_CLOUD_CLAIM_KEY doesn't read", "err", err)
+		return func(*handlers.MandatesHandler) {}
+	}
+	if k == nil {
+		return func(*handlers.MandatesHandler) {}
+	}
+	deps.logger.Info("sealed claims on", "kid", k.KID)
+	return handlers.WithMandatesClaimSeal(k)
+}
+
 func mandatesPurchaseHolds(deps routerDeps) handlers.MandatesOption {
 	if on, _ := purchasesOn(os.Getenv); !on || deps.pool == nil {
 		return func(*handlers.MandatesHandler) {}
