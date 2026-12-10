@@ -761,7 +761,19 @@ func (p *Processor) solo(ctx context.Context, res billing.Result, t tenant.Tenan
 		return p.write(ctx, res, t.ID, "trialing", set)
 	}
 	set[tenant.MetadataKeyPlan] = string(tenant.PlanSolo)
-	set[tenant.MetadataKeyPeriodStart] = txn.Purchased().Format(time.RFC3339)
+	start := txn.Purchased()
+	if !p.store.PeriodStarts && ours {
+		// A store whose transaction carries no period start (Google Play): a read of the period already recorded for
+		// this subscription, to the same end, keeps the start recorded for it. That's Play telling KIFF again, and a
+		// plan change scheduled for the renewal, which Play issues as a purchase dated from the change: the period
+		// it's in started before the change, and the credits used in it stay used.
+		if end, ok := metaTime(t, tenant.MetadataKeyPeriodEnd); ok && end.Equal(txn.Expires().Truncate(time.Second)) {
+			if was, ok := metaTime(t, tenant.MetadataKeyPeriodStart); ok && was.Before(end) {
+				start = was
+			}
+		}
+	}
+	set[tenant.MetadataKeyPeriodStart] = start.Format(time.RFC3339)
 	set[tenant.MetadataKeyPeriodEnd] = txn.Expires().Format(time.RFC3339)
 	set[billing.MetaBillingStatus] = billing.StatusActive
 	// The tier, written whole with the plan: the product of the subscription that bills the account now. A change
