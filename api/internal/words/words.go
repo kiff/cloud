@@ -343,15 +343,6 @@ type Words struct {
 	// language sets them in cards_<lang>.go.
 	Cards
 
-	// OpensUnproved is a grant's opening on a tool whose write no review
-	// proves (gateway.tools.class_unproved): KIFF can't tell from the app
-	// what its calls do, so the line says so rather than "May do what can't
-	// be undone" (OpensIrreversible), a fact KIFF doesn't have. It is no
-	// email line: a language with no Card words reads it in English, as it
-	// reads the Card's other lines. Each language sets it in
-	// cards_unproved.go.
-	OpensUnproved string
-
 	// A held purchase's sheet (purchase.ApprovalWith) and the delivery
 	// address's lines. Each language sets them in hold_<lang>.go.
 	PurchaseHold

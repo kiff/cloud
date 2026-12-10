@@ -71,7 +71,14 @@ type Cards struct {
 	OpensMoney        string
 	OpensDelete       string
 	OpensIrreversible string
-	OnlyWhen          func(arg, value string) string
+	// OpensUnproved is an irreversible opening on a tool whose write no
+	// review proves (gateway.tools.class_unproved): KIFF can't tell from
+	// the app what its calls do, so the line says so, never only "May do
+	// what can't be undone", a fact KIFF doesn't have. KIFF's Card
+	// languages set it in cards_unproved.go; a language with the Card's
+	// lines (email_more_cardlines*.go) writes it with them.
+	OpensUnproved string
+	OnlyWhen      func(arg, value string) string
 	// A grant's scope, after its own line: OnlyTo for a mail's recipients
 	// (to), OnlyOneOf for any other parameter with more than one value (one
 	// value reads as OnlyWhen). The list is every value, joined by ", ".
