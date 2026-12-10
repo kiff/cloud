@@ -487,7 +487,7 @@ func (b *Billing) subTxn(sub Subscription, token, kind string, replaced bool) ap
 	txn := appstore.Transaction{TransactionID: token, OriginalTransactionID: token, ProductID: product,
 		Type: appstore.TypeSubscription, PurchaseDate: start.UnixMilli(), ExpiresDate: expires.UnixMilli(),
 		AppAccountToken: sub.ExternalAccountIdentifiers.ObfuscatedExternalAccountID, Environment: "Production", Quantity: 1,
-		RenewsAs: renewsAs}
+		RenewalKnown: true, RenewsAs: renewsAs}
 	if start.IsZero() {
 		txn.PurchaseDate = 0
 	}
