@@ -11,11 +11,12 @@ on:
   pull_request_review:
     types: [submitted, edited]
 
-# A new push to a pull request stops its text check still going for the push before; each review is checked
-# on its own.
+# A push that opens or moves a pull request's head stops its text check still going for the head before. An
+# edit of the title or body is a run of its own and cancels nothing, so no run at a head is left cancelled; nor
+# is a review's, so every review's text is checked.
 concurrency:
-  group: public-text-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.event_name == 'pull_request' && github.event.action != 'edited' && format('public-text-pr-{0}', github.event.pull_request.number) || format('public-text-run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action != 'edited' }}
 
 permissions:
   contents: read
