@@ -56,6 +56,11 @@ const (
 	// unless a Card's count answers an unproved write; its held reason says
 	// why only when KIFF read no amount for it (Cards.HeldUnknownMoney).
 	OwnerAskUnknownMoney = "unknown_money"
+	// OwnerAskRunRecord: a call its run asked KIFF to hold (the gateway's
+	// KIFF-Hold): another call in the same task didn't go through, or KIFF
+	// doesn't know its outcome, so this one waits for the owner. The run's
+	// own record decides, never the call's words (Cards.HeldRunRecord).
+	OwnerAskRunRecord = "run_record"
 	// OwnerAskSealedFill: a browser step that fills a sign-in saved in the
 	// owner's Chrome. It waits for the owner every time and is allowed once,
 	// with the phone's release (handlers/sealed_fill.go).
