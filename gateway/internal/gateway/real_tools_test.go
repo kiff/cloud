@@ -36,11 +36,21 @@ var outsideUnderAnotherName = []realTool{
 	{"discordbot", "DISCORDBOT_CREATE_MESSAGE", "sends to a channel"},
 }
 
-// A call that moves money, sends, publishes or lets someone in is never a
-// plain write a Card's write opening lets through without asking, whatever the
-// tool is named.
+// undoneUnderAnotherName are real tools that take out or overwrite what's
+// already in the account, under a name that reads as an ordinary edit.
+var undoneUnderAnotherName = []realTool{
+	{"hubspot", "HUBSPOT_ARCHIVE_CONTACTS", "takes many contacts out of the account at once"},
+	{"hubspot", "HUBSPOT_ARCHIVE_BATCH_OF_OBJECTS", "takes many records out of the account at once"},
+	{"googlesheets", "GOOGLESHEETS_FIND_REPLACE", "overwrites every matching cell"},
+	{"dropbox", "DROPBOX_RESTORE_FILE", "replaces a file's content with an older revision"},
+	{"dropbox", "DROPBOX_MOVE_BATCH", "can move many files out of the folders they're shared in"},
+}
+
+// A call that moves money, sends, publishes, lets someone in, or takes out or
+// overwrites what's there is never a plain write a Card's write opening lets
+// through without asking, whatever the tool is named.
 func TestRealToolsThatActUnderAnotherNameAreGated(t *testing.T) {
-	for _, set := range [][]realTool{moneyUnderAnotherName, outsideUnderAnotherName} {
+	for _, set := range [][]realTool{moneyUnderAnotherName, outsideUnderAnotherName, undoneUnderAnotherName} {
 		for _, rt := range set {
 			if c := Classify(ClassedTool{App: rt.app, Name: rt.name, Universal: true}); !c.Gated() {
 				t.Errorf("%s %s (%s): %s, not gated", rt.app, rt.name, rt.does, c)
