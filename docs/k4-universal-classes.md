@@ -113,6 +113,19 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
   `kiff_class_reviewed`, which an agent can't set. Any other irreversible call, whether by a rule's verb (`send_funds`)
   or by "unknown is closed", on a custom or unreviewed route, **asks the owner each time** whatever the Card counts: it
   can be money moved under a verb that isn't money's, and a count bounds calls, not amounts.
+- **A write no review proves is closed too** (from real tools: a subscription that bills a saved
+  card, a mail rule that forwards every later mail, a deploy key, a guest, a public post, an archive of many records,
+  each named as a plain write). A name can't say what a call does, so a `write` is a `write` only when review says
+  what it does: its app's reviewed table names it, a reviewed catalog profile (`source: catalog`) declares its effect
+  as `writes`, `none_until_approved` or `opens_pages`, or it's one of the platform's own tools on its own control host.
+  Any other write is `irreversible`, with `kiff_class_by: "unproved"` (`gateway.ClassByUnproved`):
+  - closed until a Card opens it for that tool. A draft fills that opening (below), so the owner signs it once, at
+    setup, with the Card's other lines; a call no Card opens is refused as closed, and the taf asks;
+  - a Card that opens it and holds a count **answers** its calls, as for a reviewed irreversible class: the owner
+    consented once. A money call still asks each time;
+  - never carried over from a Card signed before: that's only for `unknown`.
+  - The hosted browser's tools are named, so never unknown, but their names prove no effect: they're unproved until
+    planque sends the browser's catalog profile (`opens_pages`) with them.
 - **A draft's openings** (`draftOpenings`), on every account: KIFF fills `irreversible` for a granted tool its table
   classes so, as the draft is made or previewed, and each is a line the owner reads before the fingerprint. It never
   fills `delete` or `money`: those open only when the grant names them itself, as the owner asked (28 Nov ruling).

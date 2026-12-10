@@ -556,6 +556,13 @@ func resourceReason(param, value string, present bool) string {
 // classes' "unknown is closed" made irreversible (gateway.ClassByUnknown).
 const ClassByUnknown = "unknown"
 
+// ClassByUnproved is the gateway's word for a write that nothing reviewed
+// proves the effect of, made irreversible so it stays closed until a Card
+// opens it for its tool (gateway.ClassByUnproved). No Card carries it over,
+// and a Card that opens it and counts answers its calls: its owner consented
+// once, at setup (handlers classInto).
+const ClassByUnproved = "unproved"
+
 // CarriedOver says whether a Card opens a call it doesn't open by name, as
 // the universal classes' one carry-over (the universal classes contract): a
 // tool the switch raised from write to irreversible by "unknown is closed"

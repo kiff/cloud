@@ -37,8 +37,10 @@ func TestRecordClassesWritesEachToolsClass(t *testing.T) {
 		got[n] = [4]string{cl, op, cond, unknown}
 	}
 	// execute_order: irreversible by "unknown is closed" alone, on no reviewed
-	// route, so a draft opens nothing for it (class_unknown).
-	if got["status"] != [4]string{"irreversible", `[{"value": "finalize", "argument": "operation", "category": "send_invoices"}]`, "false", "false"} || got["notes"] != [4]string{"write", "", "false", "false"} ||
+	// route, so a draft opens nothing for it (class_unknown). update_note: a
+	// write no review proves, irreversible (unproved), which a draft opens for
+	// its owner to sign once: not unknown.
+	if got["status"] != [4]string{"irreversible", `[{"value": "finalize", "argument": "operation", "category": "send_invoices"}]`, "false", "false"} || got["notes"] != [4]string{"irreversible", "", "false", "false"} ||
 		got["invoice"] != [4]string{"irreversible", "", "true", "false"} || got["execute"] != [4]string{"irreversible", "", "false", "true"} {
 		t.Fatalf("recorded %v", got)
 	}
