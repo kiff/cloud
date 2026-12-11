@@ -8,7 +8,7 @@ require github.com/a-h/templ v0.3.819
 
 require (
 	github.com/clerk/clerk-sdk-go/v2 v2.11.1
-	github.com/gomarkdown/markdown v0.0.0-20260417124207-7d523f7318df
+	github.com/gomarkdown/markdown v0.0.0-20260724235538-61af6e1e6971
 	github.com/kiff/kiff-studio v0.2.0
 	gopkg.in/yaml.v3 v3.0.1
 )

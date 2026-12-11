@@ -112,6 +112,7 @@ func TestClerkVerifier_ChecksTheRealSignature(t *testing.T) {
 		"RS256 under the EC key's kid":        sign(t, rsaKey, jose.RS256, "kid-ec", soon),
 		"HS256 keyed with the RSA public key": hmacWithPublicKey(t, &rsaKey.PublicKey, "kid-rsa", soon),
 		"a kid Clerk doesn't publish":         sign(t, rsaKey, jose.RS256, "kid-unknown", soon),
+		"alg none, unsigned":                  unsigned(t, "kid-rsa", soon),
 	}
 	for name, token := range refused {
 		if claims, err := verifierServing(set).Verify(ctx, token); err == nil {
@@ -153,4 +154,12 @@ func issued(exp time.Time) time.Time {
 		return now.Add(-time.Minute)
 	}
 	return exp.Add(-time.Minute)
+}
+
+// unsigned is a token with alg "none" and an empty signature.
+func unsigned(t *testing.T, kid string, exp time.Time) string {
+	t.Helper()
+	header, _ := json.Marshal(map[string]string{"alg": "none", "typ": "JWT", "kid": kid})
+	payload, _ := json.Marshal(map[string]any{"sub": "user_test", "iss": testIssuer, "exp": exp.Unix(), "iat": issued(exp).Unix()})
+	return base64.RawURLEncoding.EncodeToString(header) + "." + base64.RawURLEncoding.EncodeToString(payload) + "."
 }
