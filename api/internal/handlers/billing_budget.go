@@ -112,7 +112,7 @@ func (h *BillingBudgetHandler) notFoundOr500(w http.ResponseWriter, err error) {
 		return
 	}
 	h.logger.Error("billing budget: store error", slog.String("err", err.Error()))
-	writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+	writeJSON(w, http.StatusInternalServerError, internalErrorBody)
 }
 
 // budgetFromMeta reads the tenant's stored budget (0 = unset).

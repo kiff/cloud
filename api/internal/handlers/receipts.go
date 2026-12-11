@@ -3,6 +3,7 @@ package handlers
 import (
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"net/http"
 	"strconv"
 	"strings"
@@ -204,7 +205,14 @@ func (h *ReceiptsHandler) get(w http.ResponseWriter, r *http.Request) {
 	_ = json.NewEncoder(w).Encode(withWords(rec, r))
 }
 
+// writeReceiptError answers a receipt route's error: a caller's own (4xx)
+// with its words, and the server's (5xx) with the fixed body, its text logged.
 func writeReceiptError(w http.ResponseWriter, status int, err error) {
+	if status >= http.StatusInternalServerError {
+		slog.Default().Error("internal error", slog.String("route", "receipts"), slog.String("err", err.Error()))
+		writeJSON(w, status, internalErrorBody)
+		return
+	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})

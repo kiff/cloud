@@ -452,6 +452,9 @@ func run() error {
 	flag.Parse()
 
 	logger := newLogger(os.Getenv(envLogFormat))
+	// Code that logs without a logger of its own (a 500's detail, handlers'
+	// writeInternal) writes through the same one.
+	slog.SetDefault(logger)
 
 	if err := checkProductionPosture(os.Getenv); err != nil {
 		return err
