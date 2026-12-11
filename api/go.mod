@@ -5,17 +5,19 @@ go 1.26.0
 toolchain go1.26.12
 
 require (
-	github.com/clerk/clerk-sdk-go/v2 v2.6.0
+	github.com/clerk/clerk-sdk-go/v2 v2.11.1
 	github.com/ethereum/go-ethereum v1.17.3
 	github.com/jackc/pgx/v5 v5.9.2
 	github.com/kiff/kiff v0.9.2-0.20261029090300-7aa9356edb70
 	github.com/kiff/kiff-studio v0.2.0
 	github.com/oklog/ulid/v2 v2.1.1
 	golang.org/x/crypto v0.58.0
-	golang.org/x/image v0.40.0
+	golang.org/x/image v0.45.0
 	golang.org/x/text v0.43.0
 	gopkg.in/yaml.v3 v3.0.1
 )
+
+require github.com/go-jose/go-jose/v4 v4.1.6 // indirect
 
 require (
 	github.com/DataDog/zstd v1.4.5 // indirect
@@ -45,7 +47,6 @@ require (
 	github.com/ferranbt/fastssz v0.1.4 // indirect
 	github.com/fsnotify/fsnotify v1.6.0 // indirect
 	github.com/getsentry/sentry-go v0.27.0 // indirect
-	github.com/go-jose/go-jose/v3 v3.0.5 // indirect
 	github.com/go-logr/logr v1.4.3 // indirect
 	github.com/go-logr/stdr v1.2.2 // indirect
 	github.com/go-ole/go-ole v1.3.0 // indirect
