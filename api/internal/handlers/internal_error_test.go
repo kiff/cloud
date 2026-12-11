@@ -87,7 +87,7 @@ func TestNoHandlerAnswersAFiveHundredWithItsErrorText(t *testing.T) {
 func TestAFiveOhThreeKeepsItsTextOut(t *testing.T) {
 	rec := httptest.NewRecorder()
 	r := httptest.NewRequest(http.MethodGet, "/v1/x", nil)
-	writeServerError(rec, r, http.StatusServiceUnavailable, errors.New(`dial tcp: lookup approvals-secret.internal`))
+	writeServerError(rec, r, http.StatusServiceUnavailable, errors.New(`approvals store: connection refused (approvals-secret)`))
 	if rec.Code != http.StatusServiceUnavailable || strings.Contains(rec.Body.String(), "approvals-secret") || !strings.Contains(rec.Body.String(), `"internal_error"`) {
 		t.Fatalf("a 503: %d %s", rec.Code, rec.Body.String())
 	}
