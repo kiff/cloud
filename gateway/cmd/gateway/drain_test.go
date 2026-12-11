@@ -111,3 +111,40 @@ func TestTheDrainCoversAForwardAndFitsSystemdsStop(t *testing.T) {
 		t.Fatalf("drain %v leaves no room in the unit's %v stop", drainTimeout, stopLimit)
 	}
 }
+
+// A listener that fails under the server is the server's own error, never a
+// clean stop: serve answers it, so the process exits non-zero and systemd
+// starts it again.
+func TestAFailedListenerIsServesError(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := &http.Server{Handler: http.NotFoundHandler()}
+	done := make(chan error, 1)
+	go func() {
+		done <- serve(context.Background(), srv, ln, time.Second, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	}()
+	time.Sleep(100 * time.Millisecond)
+	_ = ln.Close()
+	select {
+	case err := <-done:
+		if err == nil {
+			t.Fatal("serve answered nil for a listener that failed")
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("serve didn't return when its listener failed")
+	}
+}
+
+// The gateway's forward timeout is the constant the drain is built from, so
+// no forward can outlast the drain.
+func TestTheGatewaysForwardTimeoutIsTheDrainsOwn(t *testing.T) {
+	src, err := os.ReadFile("main.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !regexp.MustCompile(`(?m)^\s*ForwardTimeout:\s+forwardTimeout,$`).Match(src) {
+		t.Fatal("the gateway's ForwardTimeout isn't forwardTimeout")
+	}
+}
