@@ -28,6 +28,7 @@ var downloadPT = downloadWords{
 	CheckHow:         "Antes de o abrir, confirme que o SHA-256 do ficheiro corresponde a este.",
 	DownloadFor:      "Transferir para %s",
 	UnsignedWindows:  "Esta beta ainda não está assinada. O Windows pode indicar um editor desconhecido: escolha «Mais informações» e depois «Executar mesmo assim». Segue-se uma versão assinada.",
+	SignedWindows:    "Assinada pela Kiff Agents OÜ, com assinatura de código verificada pela Microsoft.",
 	NotarizedMac:     "Assinada com o Developer ID da Apple e notarizada pela Apple.",
 	Libfido2Linux:    "Para aprovar com uma chave de segurança, o Linux precisa do libfido2. Sem ele, consulta neste computador e aprova no telemóvel.",
 	UpgradeLinux:     "Já usava o tafs neste computador? Para aprovar com uma chave de segurança, escolha «Terminar sessão» em «Conta» e depois volte a adicionar este computador a partir do telemóvel, com a chave ligada.",

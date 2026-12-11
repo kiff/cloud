@@ -12,12 +12,13 @@ import (
 	"testing"
 )
 
-// Voice stays off /tafs/privacy and the tafs Terms while it's offered to test
-// accounts only. Turning voice.json true is the page-first step before the
-// relay serves any other account.
-func TestVoiceIsOffForCustomersAsShipped(t *testing.T) {
-	if mustVoice(voiceJSON) {
-		t.Error("voice.json says customers: true; keep it false until voice is offered beyond test accounts")
+// Voice is offered beyond test accounts, so /tafs/privacy carries its item and
+// the tafs Terms its sentence. The pages go live before the relay serves any
+// account that isn't a test account; turning this back to false comes after
+// the relay stops serving them.
+func TestVoiceIsOnForCustomersAsShipped(t *testing.T) {
+	if !mustVoice(voiceJSON) {
+		t.Error("voice.json says customers: false; voice is offered beyond test accounts, so its page words must show")
 	}
 }
 
@@ -303,6 +304,46 @@ func TestEveryVoiceQuoteIsPinned(t *testing.T) {
 		sum := sha256.Sum256([]byte(w.Quote))
 		if got := hex.EncodeToString(sum[:]); got != pinned[lang] {
 			t.Errorf("%s: the quote's SHA-256 is %s, pinned %q", lang, got, pinned[lang])
+		}
+	}
+}
+
+// Turning voice on changes what /tafs/privacy and the tafs Terms say, so each
+// page's "Last updated" day moves with it, and every language's copy carries
+// the same day as the English: a language left on the old day would date the
+// voice words before they were there.
+func TestLegalPagesShareTheirDayInEveryLanguage(t *testing.T) {
+	digits := regexp.MustCompile(`[0-9]+`)
+	day := func(t *testing.T, f string) string {
+		b, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, line := range strings.Split(string(b), "\n") {
+			if !strings.Contains(line, `class="legal-meta"`) {
+				continue
+			}
+			last := ""
+			for _, d := range digits.FindAllString(line, -1) {
+				if d != "2026" {
+					last = d
+				}
+			}
+			return last
+		}
+		t.Fatalf("%s has no legal-meta line", f)
+		return ""
+	}
+	for _, page := range []string{"tafs_privacy", "tafs_terms"} {
+		want := day(t, page+".templ")
+		files, err := filepath.Glob("*_" + page + ".templ")
+		if err != nil || len(files) != 48 {
+			t.Fatalf("%s: want 48 translated templates, got %d (%v)", page, len(files), err)
+		}
+		for _, f := range files {
+			if got := day(t, f); got != want {
+				t.Errorf("%s: Last updated day %q, the English says %q", f, got, want)
+			}
 		}
 	}
 }

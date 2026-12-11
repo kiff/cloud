@@ -307,7 +307,7 @@ templ downloadComputers(v DownloadView) {
 // its download, or, with no file out, no button (and "Not available" when
 // the site holds it back). While Windows' installer isn't signed, its card
 // says what Windows asks before it runs, under the button, where it's read
-// at the moment Windows asks.
+// at the moment Windows asks; once it's signed, who signed it.
 templ downloadCard(v DownloadView, a DesktopApp) {
 	<div class={ "dl-card", "dl-os-" + a.OS, templ.KV("dl-yours", v.yours(a)), templ.KV("dl-pending", a.URL == "" && a.State != desktop.StateNotAvailable) } data-os={ a.OS } data-state={ a.State } data-version={ a.Version } data-size={ strconv.FormatInt(a.Size, 10) } data-sha256={ a.SHA256 }>
 		<div class="dl-card-top">
@@ -326,6 +326,8 @@ templ downloadCard(v DownloadView, a DesktopApp) {
 			}
 			if beta(a) {
 				<p class="dl-warn">{ v.words().note("windows", "") }</p>
+			} else if a.OS == "windows" {
+				<p class="dl-sign">{ v.words().note("windows", "") }</p>
 			}
 		} else if a.State == desktop.StateNotAvailable {
 			<p class="dl-soon">{ v.words().notAvailable() }</p>

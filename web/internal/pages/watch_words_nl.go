@@ -23,7 +23,7 @@ var watchNL = watchWords{
 	Get: watchSection{
 		Head: "2. Zo krijg je het",
 		Items: []string{
-			"**Wear OS: Binnenkort in Google Play.** Wear OS 3 of later. De horloge-app komt mee met tafs voor Android: zodra die in Google Play staat, installeer je hem vanuit Google Play op je horloge.",
+			"**Wear OS: In Google Play.** Wear OS 3 of later. De horloge-app komt mee met tafs voor Android: installeer hem vanuit Google Play op je horloge.",
 			"**Apple Watch: Met tafs voor iPhone.** De watch-app komt mee met tafs voor iPhone uit de App Store en doet hetzelfde, met goedkeuren op je iPhone.",
 			"**Geen inloggen op het horloge.** Het gebruikt tafs op je telefoon, die ingelogd en in de buurt moet zijn.",
 		},
@@ -31,7 +31,7 @@ var watchNL = watchWords{
 	Act: watchSection{
 		Head: "3. Weigeren en stilzetten",
 		Items: []string{
-			"**Je horloge heeft een schermvergrendeling nodig, en moet ontgrendeld zijn.** Anders zegt het: “Stel een schermvergrendeling in op dit horloge en ontgrendel het om vanaf hier te weigeren of stil te zetten.”",
+			"**Je horloge heeft een schermvergrendeling nodig, en moet ontgrendeld zijn.** Anders zegt het: “Stel een schermvergrendeling in op dit horloge en ontgrendel het om vanaf hier te versturen, te weigeren of stil te zetten.”",
 			"**Je telefoon doet het,** met zijn eigen sleutel, en het horloge toont het resultaat zodra het klaar is, zoals “Geweigerd. Er is niets verstuurd.”",
 			"Heeft iemand de aanroep intussen beantwoord, dan zegt het horloge “Al beantwoord, of beëindigd.”",
 		},

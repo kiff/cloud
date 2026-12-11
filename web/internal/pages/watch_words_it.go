@@ -23,7 +23,7 @@ var watchIT = watchWords{
 	Get: watchSection{
 		Head: "2. Come averlo",
 		Items: []string{
-			"**Wear OS: In arrivo su Google Play.** Wear OS 3 o successivo. L'app per l'orologio arriva con tafs per Android: quando sarà su Google Play, installala da Google Play sull'orologio.",
+			"**Wear OS: Su Google Play.** Wear OS 3 o successivo. L'app per l'orologio arriva con tafs per Android: installala da Google Play sull'orologio.",
 			"**Apple Watch: Con tafs per iPhone.** L'app per l'orologio arriva con tafs per iPhone dall'App Store e fa le stesse cose, con l'approvazione sul tuo iPhone.",
 			"**Nessun accesso sull'orologio.** Usa tafs sul telefono, che deve aver effettuato l'accesso ed essere vicino.",
 		},
@@ -31,7 +31,7 @@ var watchIT = watchWords{
 	Act: watchSection{
 		Head: "3. Rifiutare e bloccare",
 		Items: []string{
-			"**L'orologio ha bisogno di un blocco schermo, e deve essere sbloccato.** Altrimenti dice: «Per rifiutare o bloccare da questo orologio, imposta un blocco schermo e sbloccalo.»",
+			"**L'orologio ha bisogno di un blocco schermo, e deve essere sbloccato.** Altrimenti dice: «Per inviare, rifiutare o bloccare da questo orologio, imposta un blocco schermo e sbloccalo.»",
 			"**Lo fa il telefono,** con la sua chiave, e l'orologio mostra il risultato quando ha finito, come «Rifiutata. Non è stato inviato nulla.»",
 			"Se nel frattempo qualcuno ha risposto alla chiamata, l'orologio dice «Ha già una risposta, o è terminata.»",
 		},

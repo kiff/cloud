@@ -65,8 +65,8 @@ func TestTafsWatchInEveryLanguage(t *testing.T) {
 			t.Errorf("%s doesn't link %s", components.LangPath(lang, "/support"), path)
 		}
 	}
-	if !strings.Contains(getPage(t, TafsWatch(), "/tafs/watch").Body.String(), "Coming to Google Play") {
-		t.Errorf("/tafs/watch doesn't say the watch app is coming to Google Play")
+	if !strings.Contains(getPage(t, TafsWatch(), "/tafs/watch").Body.String(), "Wear OS: On Google Play.") {
+		t.Errorf("/tafs/watch doesn't say the watch app is on Google Play")
 	}
 }
 
