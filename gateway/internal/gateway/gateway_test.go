@@ -389,6 +389,9 @@ type fakeTool struct {
 	wantBearer string
 	// failWith, when set, is every call's error, its {bearer} the bearer sent: an upstream that echoes it.
 	failWith string
+	// rpcFail, when set, is every call's JSON-RPC error message: a tool that
+	// answered with an error.
+	rpcFail string
 }
 
 func (f *fakeTool) CallTool(ctx context.Context, url, bearer, tool string, args json.RawMessage) (json.RawMessage, error) {
@@ -406,6 +409,10 @@ func (f *fakeTool) CallTool(ctx context.Context, url, bearer, tool string, args 
 	if f.failWith != "" {
 		f.mu.Unlock()
 		return nil, errors.New(strings.ReplaceAll(f.failWith, "{bearer}", bearer))
+	}
+	if f.rpcFail != "" {
+		f.mu.Unlock()
+		return nil, &mcp.RPCError{Code: -32000, Message: f.rpcFail}
 	}
 	if f.wantBearer != "" && bearer != f.wantBearer {
 		f.mu.Unlock()

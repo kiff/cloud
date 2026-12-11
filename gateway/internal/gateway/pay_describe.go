@@ -131,7 +131,7 @@ func (a *agent) describePay(ctx context.Context, t Tool, in invocation.Invocatio
 	if err != nil {
 		if a.g.Logger != nil {
 			// The error may echo what was sent: logged, like the forward's, with the credential redacted.
-			a.g.Logger.WarnContext(ctx, "gateway: a pay's checkout wasn't read back", slog.String("invocation", in.Key), slog.String("err", firstLine(secret.Redact(err.Error(), credential))))
+			a.g.Logger.WarnContext(ctx, "gateway: a pay's checkout wasn't read back", slog.String("invocation", in.Key), slog.String("err", firstLine(secret.Redact(err.Error(), credential, a.g.ControlTransport))))
 		}
 		return nil, "planque couldn't give the checkout it read"
 	}
