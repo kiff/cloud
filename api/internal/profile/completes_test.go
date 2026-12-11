@@ -23,6 +23,11 @@ func TestAWriteThatCompletesLaterIsWordedAsAWait(t *testing.T) {
 		t.Fatal(err)
 	}
 	c := p.Operations[1].Completes
+	// Words of 160 characters, the most, parse too.
+	long := strings.Replace(waitsProfile, "The desk says when the reply was delivered; the taf waits for that.", strings.Repeat("w", 160), 1)
+	if _, err := Parse([]byte(long)); err != nil {
+		t.Fatalf("160 characters of words: %v", err)
+	}
 	if c == nil || c.Event != "EVALDESK_REPLY_DELIVERED" || c.Key != "delivery" || c.EventKey != "delivery" || c.TimeoutS != 60 {
 		t.Fatalf("completes %+v", c)
 	}
@@ -59,6 +64,7 @@ func TestAMalformedCompletesIsRefused(t *testing.T) {
 		"two lines of words":  {`"words":"The desk says when the reply was delivered; the taf waits for that."`, `"words":"one\ntwo"`, "completes.words"},
 		"hidden words":        {`"words":"The desk says when the reply was delivered; the taf waits for that."`, `"words":"wait\u202eok"`, "completes.words"},
 		"an unknown key":      {`"timeout_s":60,`, `"timeout_s":60,"retries":3,`, "unknown field"},
+		"161 characters":      {`"words":"The desk says when the reply was delivered; the taf waits for that."`, `"words":"` + strings.Repeat("w", 161) + `"`, "completes.words"},
 	} {
 		raw := strings.Replace(waitsProfile, c.from, c.to, 1)
 		if raw == waitsProfile {
