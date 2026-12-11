@@ -72,6 +72,7 @@ type clerkVerifier struct {
 	lastErr   error         // the last fetch's error, until one succeeds
 	fetch     func(ctx context.Context) (*clerk.JSONWebKeySet, error)
 	now       func() time.Time
+	timeout   time.Duration // one fetch's bound: jwksFetchTimeout
 }
 
 func newClerkVerifier() *clerkVerifier {
@@ -80,7 +81,8 @@ func newClerkVerifier() *clerkVerifier {
 		fetch: func(ctx context.Context) (*clerk.JSONWebKeySet, error) {
 			return jwks.Get(ctx, &jwks.GetParams{})
 		},
-		now: time.Now,
+		now:     time.Now,
+		timeout: jwksFetchTimeout,
 	}
 }
 
@@ -134,7 +136,7 @@ func (v *clerkVerifier) key(ctx context.Context, kid string) (*clerk.JSONWebKey,
 		v.inflight = ch
 		v.mu.Unlock()
 
-		fctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), jwksFetchTimeout)
+		fctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), v.timeout)
 		set, err := v.fetch(fctx)
 		cancel()
 

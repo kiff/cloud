@@ -288,3 +288,114 @@ func TestClerkVerifier_FetchErrorIsNotCached(t *testing.T) {
 		t.Fatalf("a failed fetch must not poison the cache: %v", err)
 	}
 }
+
+// A key Clerk withdraws stops verifying once the set is fetched again: each
+// fetch replaces the set whole, it doesn't add to it.
+func TestClerkVerifier_AWithdrawnKeyStopsVerifying(t *testing.T) {
+	t.Parallel()
+	now := time.Date(2026, 9, 22, 12, 0, 0, 0, time.UTC)
+	kids := []string{"kid-a", "kid-b"}
+	v := newClerkVerifier()
+	v.now = func() time.Time { return now }
+	v.fetch = func(context.Context) (*clerk.JSONWebKeySet, error) { return setOf(kids...), nil }
+	ctx := context.Background()
+	if _, err := v.key(ctx, "kid-a"); err != nil {
+		t.Fatal(err)
+	}
+	kids = []string{"kid-b"}
+	now = now.Add(jwksTTL)
+	if _, err := v.key(ctx, "kid-b"); err != nil {
+		t.Fatalf("the key Clerk kept: %v", err)
+	}
+	if _, err := v.key(ctx, "kid-a"); !errors.Is(err, errUnknownKID) {
+		t.Fatalf("a key Clerk withdrew still answers after the next fetch: %v", err)
+	}
+}
+
+// The fetch runs for everyone waiting on it: the caller that started it
+// giving up doesn't fail it for the others.
+func TestClerkVerifier_ACallerGivingUpDoesntFailTheFetch(t *testing.T) {
+	t.Parallel()
+	started, release := make(chan struct{}), make(chan struct{})
+	v := newClerkVerifier()
+	v.fetch = func(ctx context.Context) (*clerk.JSONWebKeySet, error) {
+		close(started)
+		<-release
+		// As an HTTP call does: a cancelled context fails it.
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		return setOf("kid-a"), nil
+	}
+	first, cancel := context.WithCancel(context.Background())
+	firstDone := make(chan error, 1)
+	go func() { _, err := v.key(first, "kid-a"); firstDone <- err }()
+	<-started
+	waiterDone := make(chan error, 1)
+	go func() { _, err := v.key(context.Background(), "kid-a"); waiterDone <- err }()
+	cancel()
+	time.Sleep(20 * time.Millisecond)
+	close(release)
+	select {
+	case err := <-waiterDone:
+		if err != nil {
+			t.Fatalf("the caller waiting on the fetch: %v, after the first gave up", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("the waiting caller got no answer")
+	}
+	<-firstDone
+}
+
+// One fetch is bounded: a Clerk that never answers fails the fetch at the
+// bound, rather than holding every caller waiting on it.
+func TestClerkVerifier_AFetchIsBounded(t *testing.T) {
+	t.Parallel()
+	if jwksFetchTimeout <= 0 || newClerkVerifier().timeout != jwksFetchTimeout {
+		t.Fatalf("the verifier's fetch bound is %v, want jwksFetchTimeout (%v)", newClerkVerifier().timeout, jwksFetchTimeout)
+	}
+	v := newClerkVerifier()
+	v.timeout = 50 * time.Millisecond
+	v.fetch = func(ctx context.Context) (*clerk.JSONWebKeySet, error) {
+		<-ctx.Done()
+		return nil, ctx.Err()
+	}
+	done := make(chan error, 1)
+	go func() { _, err := v.key(context.Background(), "kid-a"); done <- err }()
+	select {
+	case err := <-done:
+		if !errors.Is(err, context.DeadlineExceeded) {
+			t.Fatalf("a fetch past its bound: %v, want the deadline", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("a fetch Clerk never answers held the caller past its bound")
+	}
+}
+
+// A failed fetch for a kid the set doesn't hold leaves the held keys
+// answering: one made-up kid during an outage at Clerk signs nobody out.
+func TestClerkVerifier_AFailedFetchLeavesTheHeldKeysAnswering(t *testing.T) {
+	t.Parallel()
+	now := time.Date(2026, 9, 22, 12, 0, 0, 0, time.UTC)
+	down := false
+	v := newClerkVerifier()
+	v.now = func() time.Time { return now }
+	v.fetch = func(context.Context) (*clerk.JSONWebKeySet, error) {
+		if down {
+			return nil, errors.New("clerk unavailable")
+		}
+		return setOf("kid-a"), nil
+	}
+	ctx := context.Background()
+	if _, err := v.key(ctx, "kid-a"); err != nil {
+		t.Fatal(err)
+	}
+	down = true
+	now = now.Add(jwksMinRefresh)
+	if _, err := v.key(ctx, "made-up"); err == nil {
+		t.Fatal("a made-up kid while Clerk is down: want an error")
+	}
+	if _, err := v.key(ctx, "kid-a"); err != nil {
+		t.Fatalf("a held key after a failed fetch: %v", err)
+	}
+}

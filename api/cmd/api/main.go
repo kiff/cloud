@@ -1512,7 +1512,7 @@ func run() error {
 
 	// One line per request: its route, status and duration, never an id
 	// (requestlog). Every body capped, and the server's timeouts (limits.go).
-	srv := newAPIServer(*addr, requestlog.Wrap(regionGate.Wrap(capBodies(handler)), logger))
+	srv := newAPIServer(*addr, apiFront(handler, regionGate, logger))
 
 	logger.Info("api listening",
 		slog.String("addr", *addr),

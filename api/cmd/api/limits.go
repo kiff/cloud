@@ -1,10 +1,13 @@
 package main
 
 import (
+	"log/slog"
 	"net/http"
 	"time"
 
 	"github.com/kiff/cloud/api/internal/handlers"
+	"github.com/kiff/cloud/api/internal/region"
+	"github.com/kiff/cloud/api/internal/requestlog"
 )
 
 // The API server's own limits. Caddy in front of it holds the same body cap
@@ -37,6 +40,14 @@ func newAPIServer(addr string, h http.Handler) *http.Server {
 		WriteTimeout:      apiWriteTimeout,
 		IdleTimeout:       apiIdleTimeout,
 	}
+}
+
+// apiFront is what the server answers with, around the API's routes: each
+// request logged (requestlog), session routes checked by country (gate),
+// and every body capped. main builds the server from it, and so do the
+// tests.
+func apiFront(routes http.Handler, gate *region.Gate, logger *slog.Logger) http.Handler {
+	return requestlog.Wrap(gate.Wrap(capBodies(routes)), logger)
 }
 
 // capBodies caps every request's body at maxRequestBody: one that says it is
