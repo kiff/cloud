@@ -212,7 +212,7 @@ func (h *AccountHandler) export(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "tenant not found"})
 			return
 		}
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		writeInternal(w, r, err)
 		return
 	}
 
@@ -235,7 +235,7 @@ func (h *AccountHandler) export(w http.ResponseWriter, r *http.Request) {
 	if h.keys != nil {
 		records, err := h.keys.ListActive(r.Context(), id.Tenant)
 		if err != nil {
-			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+			writeInternal(w, r, err)
 			return
 		}
 		for _, rec := range records {
@@ -256,7 +256,7 @@ func (h *AccountHandler) export(w http.ResponseWriter, r *http.Request) {
 		// One past the cap tells whether more are left.
 		rows, err := h.receipts.List(r.Context(), id.Tenant, exportReceiptCap+1)
 		if err != nil {
-			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+			writeInternal(w, r, err)
 			return
 		}
 		if len(rows) > exportReceiptCap {
@@ -399,7 +399,7 @@ func (h *AccountHandler) delete(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "tenant not found"})
 			return
 		}
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		writeInternal(w, r, err)
 		return
 	}
 
@@ -440,7 +440,7 @@ func (h *AccountHandler) delete(w http.ResponseWriter, r *http.Request) {
 	}
 	resp, err := softDeleteTenant(r.Context(), h.tenants, h.keys, id.Tenant, via)
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		writeInternal(w, r, err)
 		return
 	}
 	// The account stops at tafs cloud and planque now, not at the next reconcile. The app's own deletion has its path.
