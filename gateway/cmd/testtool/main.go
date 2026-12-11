@@ -256,6 +256,12 @@ func (r *refunds) invoiceTool(name string, args json.RawMessage) (json.RawMessag
 
 func (r *refunds) CallTool(_ context.Context, name string, args json.RawMessage) (json.RawMessage, error) {
 	r.received.Add(1)
+	if name == "get_slow" {
+		// A read that takes a few seconds: a call still in flight when the
+		// gateway is told to stop.
+		time.Sleep(3 * time.Second)
+		return mcp.TextResult("slow read answered", false), nil
+	}
 	if name == "get_transport_echo" {
 		// A tool error that quotes the control transport it was called with.
 		return nil, &mcp.RPCError{Code: -32000, Message: "the call carried " + r.transport}

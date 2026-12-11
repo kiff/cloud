@@ -75,7 +75,7 @@ func build(t *testing.T, dir, module, cmd string, flags ...string) string {
 }
 
 // start runs a binary until the test ends, and waits for its health check.
-func start(t *testing.T, bin string, env []string, health string, args ...string) {
+func start(t *testing.T, bin string, env []string, health string, args ...string) *exec.Cmd {
 	t.Helper()
 	logf, _ := os.Create(filepath.Join(t.TempDir(), filepath.Base(bin)+".log"))
 	c := exec.Command(bin, args...)
@@ -97,18 +97,19 @@ func start(t *testing.T, bin string, env []string, health string, args ...string
 	})
 	if health == "" {
 		time.Sleep(300 * time.Millisecond)
-		return
+		return c
 	}
 	for i := 0; i < 100; i++ {
 		if resp, err := http.Get(health); err == nil {
 			resp.Body.Close()
 			if resp.StatusCode == http.StatusOK {
-				return
+				return c
 			}
 		}
 		time.Sleep(100 * time.Millisecond)
 	}
 	t.Fatalf("%s didn't come up at %s", filepath.Base(bin), health)
+	return nil
 }
 
 // call sends one JSON request and decodes the answer.
