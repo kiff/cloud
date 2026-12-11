@@ -282,3 +282,38 @@ func TestDownloadLinksPricingInItsLanguage(t *testing.T) {
 		}
 	}
 }
+
+// Once Windows' installer is signed, its card says who signed it, under its
+// button, by the name Windows shows as the publisher, in every language, as
+// macOS 12's line says Apple's notarization.
+func TestWindowsSignedLineIsOnItsCard(t *testing.T) {
+	releasedAll(t)
+	t.Cleanup(func() { WindowsSigned = false })
+	WindowsSigned = true
+	for _, w := range allDownloadWords {
+		got := w.note("windows", "")
+		if !strings.Contains(got, "Kiff Agents OÜ") || !strings.Contains(got, "Microsoft") {
+			t.Errorf("%s: the signed line %q doesn't name Kiff Agents OÜ and Microsoft", w.Lang, got)
+		}
+		body := renderDownloadView(t, DownloadView{Desktop: DesktopApps(), W: w})
+		line := `<p class="dl-sign">` + htmlEscape(got) + `</p>`
+		i := strings.Index(body, `data-os="windows"`)
+		if i < 0 {
+			t.Fatalf("%s: no Windows card", w.Lang)
+		}
+		card := body[i:]
+		if j := strings.Index(card[1:], `data-os="`); j >= 0 {
+			card = card[:j+1]
+		}
+		if button := strings.Index(card, `class="dl-get`); button < 0 || strings.Index(card, line) < button {
+			t.Errorf("%s: the signed line isn't under Windows' button", w.Lang)
+		}
+		if strings.Count(body, line) != 1 {
+			t.Errorf("%s: the signed line is on the page %d times, want once", w.Lang, strings.Count(body, line))
+		}
+	}
+	WindowsSigned = false
+	if body := renderDownloadView(t, DownloadView{Desktop: DesktopApps()}); strings.Contains(body, `class="dl-sign"`) {
+		t.Error("an unsigned installer carries the signed line")
+	}
+}

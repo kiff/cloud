@@ -23,7 +23,7 @@ var watchFR = watchWords{
 	Get: watchSection{
 		Head: "2. L'obtenir",
 		Items: []string{
-			"**Wear OS : Bientôt sur Google Play.** Wear OS 3 ou version ultérieure. L'app pour la montre est fournie avec tafs pour Android : dès qu'elle sera sur Google Play, installez-la depuis Google Play sur votre montre.",
+			"**Wear OS : Sur Google Play.** Wear OS 3 ou version ultérieure. L'app pour la montre est fournie avec tafs pour Android : installez-la depuis Google Play sur votre montre.",
 			"**Apple Watch : Avec tafs pour iPhone.** L'app de la montre vient avec tafs pour iPhone, sur l'App Store, et fait les mêmes choses, l'approbation se faisant sur votre iPhone.",
 			"**Vous ne vous connectez pas sur la montre.** Elle utilise tafs sur votre téléphone, qui doit être connecté et à proximité.",
 		},
@@ -31,7 +31,7 @@ var watchFR = watchWords{
 	Act: watchSection{
 		Head: "3. Refuser et bloquer",
 		Items: []string{
-			"**Votre montre a besoin d'un verrouillage de l'écran, et doit être déverrouillée.** Sinon, elle affiche : « Pour refuser ou bloquer depuis cette montre, définissez un verrouillage de l'écran et déverrouillez-la. »",
+			"**Votre montre a besoin d'un verrouillage de l'écran, et doit être déverrouillée.** Sinon, elle affiche : « Pour envoyer, refuser ou bloquer depuis cette montre, définissez un verrouillage de l'écran et déverrouillez-la. »",
 			"**Votre téléphone s'en charge,** avec sa propre clé, et la montre affiche le résultat une fois l'action faite, par exemple « Refusé. Rien n'a été envoyé. »",
 			"Si quelqu'un a répondu à l'appel entre-temps, la montre affiche « Déjà répondu, ou terminé. »",
 		},

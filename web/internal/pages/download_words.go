@@ -62,7 +62,10 @@ type downloadWords struct {
 	// Apple. Libfido2Linux stands under Linux's: what approving on it needs.
 	// UpgradeLinux follows it from v1.1.0 on: a computer added before v1.1.0
 	// gets its security key by being added again (tafs-linux's v1.1.0 notes).
-	UnsignedWindows, NotarizedMac, Libfido2Linux, UpgradeLinux string
+	// SignedWindows stands there instead once it's signed (WindowsSigned on):
+	// who signed it, by the name Windows shows as its publisher, as
+	// NotarizedMac says it for macOS 12.
+	UnsignedWindows, SignedWindows, NotarizedMac, Libfido2Linux, UpgradeLinux string
 	// SignedBy and TheKey are Linux's signature line, in the file's details:
 	// "SHA256SUMS is signed with the release key" (then the fingerprint and
 	// the two files) and the key's link.
@@ -118,6 +121,7 @@ var downloadEN = downloadWords{
 	CheckHow:         "Check that the file's SHA-256 matches before you open it.",
 	DownloadFor:      "Download for %s",
 	UnsignedWindows:  "This beta isn't signed yet. Windows may say it's from an unknown publisher: choose More info, then Run anyway. A signed version follows.",
+	SignedWindows:    "Signed by Kiff Agents OÜ, with Microsoft-verified code signing.",
 	NotarizedMac:     "Signed with Apple's Developer ID and notarized by Apple.",
 	Libfido2Linux:    "To approve with a security key, Linux needs libfido2. Without it, you view on this computer and approve on your phone.",
 	UpgradeLinux:     "Used tafs on this computer before? To approve with a security key, sign out in Account, then add this computer again from your phone with the key plugged in.",
@@ -192,6 +196,8 @@ func (w downloadWords) note(os, version string) string {
 	switch {
 	case os == "windows" && !WindowsSigned:
 		return or(w.UnsignedWindows, downloadEN.UnsignedWindows)
+	case os == "windows":
+		return or(w.SignedWindows, downloadEN.SignedWindows)
 	case os == "macos":
 		return or(w.NotarizedMac, downloadEN.NotarizedMac)
 	case os == "linux" && version != "" && !strings.HasPrefix(version, "v1.0."):

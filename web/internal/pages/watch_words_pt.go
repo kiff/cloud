@@ -23,7 +23,7 @@ var watchPT = watchWords{
 	Get: watchSection{
 		Head: "2. Como obter",
 		Items: []string{
-			"**Wear OS: Em breve no Google Play.** Wear OS 3 ou posterior. A app do relógio vem com o tafs para Android: quando estiver no Google Play, instale-a a partir do Google Play no relógio.",
+			"**Wear OS: No Google Play.** Wear OS 3 ou posterior. A app do relógio vem com o tafs para Android: instale-a a partir do Google Play no relógio.",
 			"**Apple Watch: Com o tafs para iPhone.** A app do relógio vem com o tafs para iPhone, da App Store, e faz o mesmo, com a aprovação no seu iPhone.",
 			"**Não se inicia sessão no relógio.** Usa o tafs no telemóvel, que tem de ter a sessão iniciada e estar perto.",
 		},
@@ -31,7 +31,7 @@ var watchPT = watchWords{
 	Act: watchSection{
 		Head: "3. Recusar e bloquear",
 		Items: []string{
-			"**O relógio precisa de um bloqueio de ecrã, e tem de estar desbloqueado.** Caso contrário, diz: «Para recusar ou bloquear a partir deste relógio, defina um bloqueio de ecrã e desbloqueie-o.»",
+			"**O relógio precisa de um bloqueio de ecrã, e tem de estar desbloqueado.** Caso contrário, diz: «Para enviar, recusar ou bloquear a partir deste relógio, defina um bloqueio de ecrã e desbloqueie-o.»",
 			"**É o telemóvel que o faz,** com a sua própria chave, e o relógio mostra o resultado quando terminar, como «Recusado. Nada foi enviado.»",
 			"Se alguém respondeu à chamada entretanto, o relógio diz «Já respondido, ou terminado.»",
 		},

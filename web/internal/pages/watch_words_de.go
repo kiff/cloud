@@ -23,7 +23,7 @@ var watchDE = watchWords{
 	Get: watchSection{
 		Head: "2. Hol dir tafs auf die Uhr",
 		Items: []string{
-			"**Wear OS: Bald bei Google Play.** Wear OS 3 oder neuer. Die Uhr-App kommt mit tafs für Android: Sobald sie bei Google Play ist, installiere sie aus Google Play auf deiner Uhr.",
+			"**Wear OS: Bei Google Play.** Wear OS 3 oder neuer. Die Uhr-App kommt mit tafs für Android: Installiere sie aus Google Play auf deiner Uhr.",
 			"**Apple Watch: Mit tafs für iPhone.** Die Watch-App kommt mit tafs für iPhone aus dem App Store und kann dasselbe, wobei du auf deinem iPhone genehmigst.",
 			"**Keine Anmeldung auf der Uhr.** Sie nutzt tafs auf deinem Handy, das angemeldet und in der Nähe sein muss.",
 		},
@@ -31,7 +31,7 @@ var watchDE = watchWords{
 	Act: watchSection{
 		Head: "3. Ablehnen und Anhalten",
 		Items: []string{
-			"**Deine Uhr braucht eine Displaysperre und muss entsperrt sein.** Sonst sagt sie: „Um mit dieser Uhr abzulehnen oder anzuhalten, richte eine Displaysperre ein und entsperre sie.“",
+			"**Deine Uhr braucht eine Displaysperre und muss entsperrt sein.** Sonst sagt sie: „Um mit dieser Uhr zu senden, abzulehnen oder anzuhalten, richte eine Displaysperre ein und entsperre sie.“",
 			"**Dein Handy erledigt es,** mit seinem eigenen Schlüssel, und die Uhr zeigt das Ergebnis, sobald es fertig ist, etwa „Abgelehnt. Nichts wurde gesendet.“",
 			"Hat in der Zwischenzeit jemand den Aufruf beantwortet, sagt die Uhr „Schon beantwortet oder beendet.“",
 		},
