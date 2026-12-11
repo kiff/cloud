@@ -452,6 +452,9 @@ func run() error {
 	flag.Parse()
 
 	logger := newLogger(os.Getenv(envLogFormat))
+	// Code that logs without a logger of its own (a 500's detail, handlers'
+	// writeInternal) writes through the same one.
+	slog.SetDefault(logger)
 
 	if err := checkProductionPosture(os.Getenv); err != nil {
 		return err
@@ -1510,13 +1513,9 @@ func run() error {
 		return err
 	}
 
-	srv := &http.Server{
-		Addr: *addr,
-		// One line per request: its route, status and duration, never an id
-		// (requestlog).
-		Handler:           requestlog.Wrap(regionGate.Wrap(handler), logger),
-		ReadHeaderTimeout: 5 * time.Second,
-	}
+	// One line per request: its route, status and duration, never an id
+	// (requestlog). Every body capped, and the server's timeouts (limits.go).
+	srv := newAPIServer(*addr, apiFront(handler, regionGate, logger))
 
 	logger.Info("api listening",
 		slog.String("addr", *addr),

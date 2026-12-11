@@ -184,11 +184,11 @@ func TestDutchTextInEveryLanguageFileIsFound(t *testing.T) {
 }
 
 func TestDutchWritesATafAsNeuter(t *testing.T) {
-	// Consent A v3's body is quoted word for word as the owner signed it, "de taf" and all, so it
-	// isn't checked here; its next version takes "het taf".
+	// Consent A 3.1's Dutch body, which the page quotes word for word, writes "het taf" as
+	// every other Dutch line does, so it's checked here like the rest.
 	signed := voiceText["nl"].Quote
-	if !strings.Contains(signed, "taf") {
-		t.Fatalf("the Dutch consent A v3 body isn't where this test looks: %q", signed)
+	if !strings.Contains(signed, "het taf") {
+		t.Fatalf("the Dutch consent A 3.1 body isn't where this test looks: %q", signed)
 	}
 	dutchOnly := regexp.MustCompile(`^(nl_.*\.templ|.*_nl\.go|(cards_)?nl\.go)$`)
 	checked := 0
@@ -219,7 +219,7 @@ func TestDutchWritesATafAsNeuter(t *testing.T) {
 				checked++
 			}
 			for _, text := range texts {
-				for _, m := range nlTafAsDeWord(strings.ReplaceAll(text, signed, "")) {
+				for _, m := range nlTafAsDeWord(text) {
 					t.Errorf("%s: %q writes a taf as a de-word", path, m)
 				}
 			}

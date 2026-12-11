@@ -27,12 +27,18 @@ var HostedBrowserForCustomers = mustHostedBrowser(hostedBrowserJSON)
 // pay or place an order". Its words are empty in every language, so it
 // can't be true until they're written, together with KIFF's terms §3A and
 // tafs's terms, which say the same of payments.
+// GPC is the hosted browser's Global Privacy Control: with the account's
+// signed yes to its choice, each session sends Sec-GPC: 1 on every request and
+// sets navigator.globalPrivacyControl (planque's PLANQUE_GPC_URL read before a
+// session starts). It turns true only once planque sends the signal for an
+// account that said yes, and before any app offers the choice; while it's
+// false, the paragraph says nothing about it.
 var hostedBrowserSwitches = mustHostedBrowserSwitches(hostedBrowserJSON)
 
 //go:embed hosted_browser.json
 var hostedBrowserJSON []byte
 
-type browserSwitches struct{ Customers, Pictures, Shots, Downloads, Health, Pay bool }
+type browserSwitches struct{ Customers, Pictures, Shots, Downloads, Health, Pay, GPC bool }
 
 func mustHostedBrowser(b []byte) bool { return mustHostedBrowserSwitches(b).Customers }
 
@@ -44,11 +50,12 @@ func mustHostedBrowserSwitches(b []byte) browserSwitches {
 		Downloads *bool `json:"downloads"`
 		Health    *bool `json:"health"`
 		Pay       *bool `json:"pay"`
+		GPC       *bool `json:"gpc"`
 	}
-	if err := json.Unmarshal(b, &v); err != nil || v.Customers == nil || v.Pictures == nil || v.Shots == nil || v.Downloads == nil || v.Health == nil || v.Pay == nil {
-		panic("pages: hosted_browser.json: want {\"customers\", \"pictures\", \"shots\", \"downloads\", \"health\", \"pay\"}, each true|false")
+	if err := json.Unmarshal(b, &v); err != nil || v.Customers == nil || v.Pictures == nil || v.Shots == nil || v.Downloads == nil || v.Health == nil || v.Pay == nil || v.GPC == nil {
+		panic("pages: hosted_browser.json: want {\"customers\", \"pictures\", \"shots\", \"downloads\", \"health\", \"pay\", \"gpc\"}, each true|false")
 	}
-	return browserSwitches{*v.Customers, *v.Pictures, *v.Shots, *v.Downloads, *v.Health, *v.Pay}
+	return browserSwitches{*v.Customers, *v.Pictures, *v.Shots, *v.Downloads, *v.Health, *v.Pay, *v.GPC}
 }
 
 // hostedBrowserWords is the hosted browser's item in /tafs/privacy's list of
@@ -438,9 +445,13 @@ var hostedBrowserOn = map[string]hostedBrowserOnItem{
 }
 
 // withBrowserSwitches is text with its no-screenshot sentence swapped for
-// what the switched-on features say. With every switch off, it's text as is.
+// what the switched-on features say, and the GPC sentence added at its end
+// when that switch is on. With every switch off, it's text as is.
 func withBrowserSwitches(text, lang string, sw browserSwitches) string {
 	on := hostedBrowserOn[lang]
+	if sw.GPC {
+		text += " " + hostedBrowserGPC[lang]
+	}
 	if sw.Pay {
 		text = strings.Replace(text, hostedBrowserCantPay[lang], on.Pay, 1)
 	}
@@ -628,4 +639,62 @@ var hostedBrowserCantPay = map[string]string{
 	"vi":    "Nó không thể gõ vào các trường đó, không thể thanh toán hay đặt hàng.",
 	"id":    "Taf tidak bisa mengetik di kolom tersebut, tidak bisa membayar, dan tidak bisa membuat pesanan.",
 	"tr":    "Bu alanlara yazamaz, ödeme yapamaz ve sipariş veremez.",
+}
+
+// hostedBrowserGPC is, per language, what the hosted browser's GPC switch adds
+// to its paragraph: with the person's yes, the browser asks each site not to
+// sell or share their data with the Global Privacy Control signal; the site
+// decides whether to honour it; and a cookie banner stays theirs to answer,
+// since a taf never acts in one (planque's consent wall, in the hosted browser
+// as in Chrome).
+var hostedBrowserGPC = map[string]string{
+	"en":    "If you said yes to asking sites not to sell or share your data, this browser sends each site that request with the Global Privacy Control signal. The site decides whether to honour it. A taf never answers a cookie banner for you: it stays yours to answer.",
+	"de":    "Wenn du zugestimmt hast, Websites zu bitten, deine Daten nicht zu verkaufen oder weiterzugeben, sendet dieser Browser jeder Website diese Bitte mit dem Signal Global Privacy Control. Ob sie sich daran hält, entscheidet die Website. Ein taf beantwortet nie ein Cookie-Banner für dich: Das beantwortest du selbst.",
+	"es":    "Si aceptaste pedir a los sitios que no vendan ni compartan tus datos, este navegador envía esa petición a cada sitio con la señal Global Privacy Control. El sitio decide si la respeta. Un taf nunca responde un aviso de cookies por ti: lo respondes tú.",
+	"fr":    "Si vous avez accepté de demander aux sites de ne pas vendre ni partager vos données, ce navigateur envoie cette demande à chaque site avec le signal Global Privacy Control. C'est le site qui décide de le respecter ou non. Un taf ne répond jamais à un bandeau de cookies à votre place : c'est à vous d'y répondre.",
+	"it":    "Se hai accettato di chiedere ai siti di non vendere né condividere i tuoi dati, questo browser invia a ogni sito questa richiesta con il segnale Global Privacy Control. È il sito a decidere se rispettarlo. Un taf non risponde mai a un banner dei cookie al posto tuo: rispondi tu.",
+	"nl":    "Als je ermee hebt ingestemd sites te vragen je gegevens niet te verkopen of te delen, stuurt deze browser elke site dat verzoek met het signaal Global Privacy Control. De site beslist of hij zich daaraan houdt. Een taf beantwoordt nooit een cookiebanner voor jou: die beantwoord je zelf.",
+	"pl":    "Jeśli Twoja zgoda obejmuje proszenie stron, aby nie sprzedawały ani nie udostępniały Twoich danych, ta przeglądarka wysyła tę prośbę do każdej strony sygnałem Global Privacy Control. To strona decyduje, czy go uszanuje. Taf nigdy nie odpowiada za Ciebie na baner cookie: odpowiedź na niego należy do Ciebie.",
+	"pt":    "Se aceitou pedir aos sites que não vendam nem partilhem os seus dados, este navegador envia esse pedido a cada site com o sinal Global Privacy Control. É o site que decide se o respeita. Um taf nunca responde a um aviso de cookies por si: a resposta é sempre sua.",
+	"pt-br": "Se você aceitou pedir aos sites que não vendam nem compartilhem seus dados, este navegador envia esse pedido a cada site com o sinal Global Privacy Control. É o site que decide se vai respeitá-lo. Um taf nunca responde a um aviso de cookies por você: quem responde é você.",
+	"ko":    "사이트에 이용자의 데이터를 판매하거나 공유하지 말라고 요청하는 데 동의했다면, 이 브라우저는 Global Privacy Control 신호로 각 사이트에 그 요청을 보냅니다. 이를 따를지는 사이트가 정합니다. taf는 이용자를 대신해 쿠키 배너에 답하지 않습니다. 쿠키 배너에는 이용자가 직접 답합니다.",
+	"ja":    "サイトにあなたのデータを販売・共有しないよう求めることに同意した場合、このブラウザはGlobal Privacy Controlのシグナルで、その求めを各サイトに送ります。それに従うかどうかはサイトが決めます。tafがあなたの代わりにCookieのバナーに答えることはありません。答えるのはあなたです。",
+	"et":    "Kui olete nõustunud paluma saitidel teie andmeid mitte müüa ega jagada, saadab see brauser selle palve igale saidile Global Privacy Control signaaliga. Kas sait sellest kinni peab, otsustab sait. Taf ei vasta kunagi teie eest küpsiste teatele: sellele vastate teie.",
+	"lv":    "Ja jūsu piekrišana ietver lūgumu vietnēm nepārdot un nekopīgot jūsu datus, šis pārlūks nosūta šo lūgumu katrai vietnei ar Global Privacy Control signālu. Vai to ievērot, izlemj vietne. taf nekad neatbild uz sīkdatņu paziņojumu jūsu vietā: uz to atbildat jūs.",
+	"el":    "Αν συμφωνήσατε να ζητείται από τους ιστότοπους να μην πωλούν ούτε να κοινοποιούν τα δεδομένα σας, αυτό το πρόγραμμα περιήγησης στέλνει το αίτημα αυτό σε κάθε ιστότοπο με το σήμα Global Privacy Control. Ο ιστότοπος αποφασίζει αν θα το τηρήσει. Ένα taf δεν απαντά ποτέ σε banner για cookies για λογαριασμό σας: απαντάτε εσείς.",
+	"lt":    "Jei sutikote prašyti svetainių neparduoti ir nesidalyti jūsų duomenimis, ši naršyklė siunčia šį prašymą kiekvienai svetainei Global Privacy Control signalu. Ar jo paisyti, sprendžia svetainė. taf niekada neatsako už jus į slapukų pranešimą: į jį atsakote jūs.",
+	"cs":    "Pokud jste souhlasili s tím, aby se weby žádaly o neprodávání a nesdílení vašich dat, tento prohlížeč tuto žádost posílá každému webu signálem Global Privacy Control. Zda mu vyhoví, rozhoduje web. Taf nikdy neodpovídá na lištu s cookies za vás: odpovídáte na ni vy.",
+	"sk":    "Ak ste súhlasili s tým, aby sa weby žiadali o nepredávanie a nezdieľanie vašich údajov, tento prehliadač túto žiadosť posiela každému webu signálom Global Privacy Control. Či mu vyhovie, rozhoduje web. Taf nikdy neodpovedá na lištu so súbormi cookie za vás: odpovedáte na ňu vy.",
+	"sl":    "Če ste se strinjali, da se spletna mesta prosi, naj vaših podatkov ne prodajajo ali delijo, ta brskalnik to prošnjo pošlje vsakemu spletnemu mestu s signalom Global Privacy Control. Ali ga bo upoštevalo, odloči spletno mesto. Taf nikoli ne odgovori na pasico o piškotkih namesto vas: nanjo odgovarjate vi.",
+	"hu":    "Ha beleegyezett, hogy a webhelyeket megkérjük, ne adják el és ne osszák meg az adatait, ez a böngésző ezt a kérést a Global Privacy Control jelzéssel küldi el minden webhelynek. Azt, hogy betartja-e, a webhely dönti el. A taf soha nem válaszol Ön helyett a sütikről szóló értesítésre: arra Ön válaszol.",
+	"ro":    "Dacă ați fost de acord să le cerem site-urilor să nu vă vândă și să nu vă partajeze datele, acest browser trimite această cerere fiecărui site cu semnalul Global Privacy Control. Site-ul decide dacă îl respectă. Un taf nu răspunde niciodată în locul dumneavoastră la un banner despre cookie-uri: la el răspundeți dumneavoastră.",
+	"bg":    "Ако сте се съгласили сайтовете да бъдат молени да не продават и да не споделят данните ви, този браузър изпраща тази молба до всеки сайт със сигнала Global Privacy Control. Сайтът решава дали да го спази. Taf никога не отговаря на банер за бисквитки вместо вас: на него отговаряте вие.",
+	"hr":    "Ako ste pristali da se web-mjesta mole da ne prodaju i ne dijele vaše podatke, ovaj preglednik šalje taj zahtjev svakom web-mjestu signalom Global Privacy Control. Web-mjesto odlučuje hoće li ga poštovati. Taf nikad ne odgovara na natpis o kolačićima umjesto vas: na njega odgovarate vi.",
+	"dz":    "ཁྱེད་ཀྱི་གནས་སྡུད་ མ་བཙོང་ནི་དང་ བགོ་བཤའ་མ་རྐྱབ་ནི་ ཡིག་ཐོག་ཚུ་ལུ་ཞུ་ནིའི་དོན་ལུ་ ཞལ་འཆམ་ཡོད་པ་ཅིན་ བརྡ་འཚོལ་འབད་མི་འདི་གིས་ Global Privacy Control བརྡ་མཚོན་གྱི་ཐོག་ལས་ ཡིག་ཐོག་རེ་རེ་ལུ་ ཞུ་བ་དེ་ གཏང་ཨིན། དེ་ལུ་ བརྩི་འཇོག་འབད་ནི་མི་འབད་ནི་ ཡིག་ཐོག་གིས་ཐག་བཅདཔ་ཨིན། taf གིས་ ནམ་ཡང་ ཁྱེད་ཀྱི་ཚབ་ལུ་ ཀུ་ཀི་བེ་ནར་ལུ་ ལན་མི་བཏབ། ལན་ ཁྱེད་ཀྱིས་རང་ བཏབ་དགོ།",
+	"dv":    "ތިޔަބައިމީހާގެ ޑޭޓާ ނުވިއްކުމަށް ނުވަތަ ހިއްސާ ނުކުރުމަށް ސައިޓުތަކަށް އެދުމަށް ތިޔަބައިމީހާ އެއްބަސްވެފައިވާނަމަ، މި ބްރައުޒަރުން Global Privacy Control ސިގްނަލާއެކު ކޮންމެ ސައިޓަކަށް އެ އެދުން ފޮނުވައެވެ. އެކަމަށް ތަބާވާނެ ތޯ ނިންމަނީ ސައިޓުންނެވެ. ޓާފުން ދުވަހަކުވެސް ތިޔަބައިމީހާގެ ބަދަލުގައި ކުކީ ބެނަރަކަށް ޖަވާބެއް ނުދޭނެއެވެ: އޭގެ ޖަވާބު ދޭނީ ތިޔަބައިމީހާއެވެ.",
+	"tg":    "Агар шумо розӣ шуда бошед, ки аз сайтҳо хоҳиш карда шавад маълумоти шуморо нафурӯшанд ва мубодила накунанд, ин браузер ин хоҳишро бо сигнали Global Privacy Control ба ҳар сайт мефиристад. Онро риоя кардан ё накарданро сайт худаш ҳал мекунад. taf ҳеҷ гоҳ ба ҷои шумо ба огоҳии кукиҳо ҷавоб намедиҳад: ба он худатон ҷавоб медиҳед.",
+	"tk":    "Eger saýtlardan maglumatlaryňyzy satmazlygy ýa-da paýlaşmazlygy soramaga razy bolan bolsaňyz, bu brauzer şol haýyşy Global Privacy Control signaly bilen her saýta iberýär. Muny berjaý etmek-etmezligi saýtyň özi çözýär. Taf hiç haçan siziň deregiňize kuki bannerine jogap bermeýär: oňa siz özüňiz jogap berýärsiňiz.",
+	"ur":    "اگر آپ نے سائٹس سے یہ کہنے پر ہاں کی ہے کہ وہ آپ کا ڈیٹا نہ بیچیں اور نہ شیئر کریں، تو یہ براؤزر Global Privacy Control سگنل کے ساتھ ہر سائٹ کو یہ درخواست بھیجتا ہے۔ اس پر عمل کرنا ہے یا نہیں، یہ سائٹ خود طے کرتی ہے۔ taf کبھی آپ کی جگہ کوکی بینر کا جواب نہیں دیتا: اس کا جواب آپ خود دیتے ہیں۔",
+	"hi":    "अगर आपने साइटों से यह कहने के लिए हाँ कहा है कि वे आपका डेटा न बेचें और न साझा करें, तो यह ब्राउज़र Global Privacy Control सिग्नल के साथ हर साइट को यह अनुरोध भेजता है। साइट ही तय करती है कि वह इसका पालन करेगी या नहीं। taf कभी भी आपकी ओर से कुकी बैनर का जवाब नहीं देता: उसका जवाब आप ही देते हैं।",
+	"ta":    "உங்கள் தரவை விற்கவோ பகிரவோ வேண்டாம் என்று தளங்களிடம் கேட்க நீங்கள் ஒப்புக்கொண்டிருந்தால், இந்த உலாவி Global Privacy Control சமிக்ஞையுடன் அந்தக் கோரிக்கையை ஒவ்வொரு தளத்துக்கும் அனுப்புகிறது. அதை மதிப்பதா என்பதைத் தளமே முடிவு செய்கிறது. taf ஒருபோதும் உங்கள் சார்பாகக் குக்கீ பேனருக்குப் பதில் சொல்லாது: அதற்குப் பதில் சொல்வது நீங்களே.",
+	"si":    "ඔබේ දත්ත විකුණන්න හෝ බෙදාගන්න එපා යැයි වෙබ් අඩවිවලින් ඉල්ලීමට ඔබ එකඟ වී ඇත්නම්, මෙම බ්‍රවුසරය Global Privacy Control සංඥාව සමඟ සෑම වෙබ් අඩවියකටම එම ඉල්ලීම යවයි. එය පිළිපදිනවාද යන්න තීරණය කරන්නේ වෙබ් අඩවියයි. taf එක කිසි විටෙක ඔබ වෙනුවෙන් කුකී බැනරයකට පිළිතුරු නොදෙයි: එයට පිළිතුරු දෙන්නේ ඔබමයි.",
+	"lo":    "ຖ້າທ່ານຕົກລົງໃຫ້ຂໍໃຫ້ເວັບໄຊບໍ່ຂາຍ ຫຼື ແບ່ງປັນຂໍ້ມູນຂອງທ່ານ, ໂປຣແກຣມທ່ອງເວັບນີ້ຈະສົ່ງຄຳຂໍນັ້ນໄປຫາແຕ່ລະເວັບໄຊດ້ວຍສັນຍານ Global Privacy Control. ເວັບໄຊເປັນຜູ້ຕັດສິນວ່າຈະປະຕິບັດຕາມຫຼືບໍ່. taf ບໍ່ເຄີຍຕອບປ້າຍແຈ້ງເຕືອນຄຸກກີ້ແທນທ່ານ: ທ່ານເປັນຜູ້ຕອບເອງ.",
+	"km":    "ប្រសិនបើអ្នកបានយល់ព្រមឱ្យស្នើសុំគេហទំព័រកុំឱ្យលក់ ឬចែករំលែកទិន្នន័យរបស់អ្នក កម្មវិធីរុករកនេះផ្ញើសំណើនោះទៅគេហទំព័រនីមួយៗ ដោយប្រើសញ្ញា Global Privacy Control។ គេហទំព័រជាអ្នកសម្រេចថានឹងគោរពវាឬអត់។ taf មិនដែលឆ្លើយផ្ទាំងខូគីជំនួសអ្នកឡើយ៖ អ្នកជាអ្នកឆ្លើយវាដោយខ្លួនឯង។",
+	"ne":    "साइटहरूलाई तपाईंको डेटा नबेच्न वा साझा नगर्न अनुरोध गर्न तपाईंले सहमति दिनुभएको छ भने, यो ब्राउजरले Global Privacy Control सङ्केतसहित हरेक साइटलाई त्यो अनुरोध पठाउँछ। यसको पालना गर्ने कि नगर्ने साइटले नै निर्णय गर्छ। taf ले कहिल्यै तपाईंको सट्टा कुकी ब्यानरको जवाफ दिँदैन: त्यसको जवाफ तपाईं आफैँ दिनुहुन्छ।",
+	"mn":    "Хэрэв та сайтуудаас таны өгөгдлийг худалдахгүй, хуваалцахгүй байхыг хүсэхийг зөвшөөрсөн бол энэ хөтөч Global Privacy Control дохиогоор сайт бүрт тэр хүсэлтийг илгээнэ. Үүнийг дагах эсэхийг сайт өөрөө шийднэ. taf хэзээ ч таны өмнөөс күүкийн мэдэгдэлд хариулдаггүй: түүнд та өөрөө хариулна.",
+	"mk":    "Ако се согласивте страниците да се замолат да не ги продаваат и да не ги споделуваат вашите податоци, овој прелистувач го испраќа тоа барање до секоја страница со сигналот Global Privacy Control. Страницата одлучува дали ќе го почитува. taf никогаш не одговара на известување за колачиња наместо вас: на него одговарате вие.",
+	"ca":    "Si heu acceptat demanar als llocs que no venguin ni comparteixin les vostres dades, aquest navegador envia aquesta petició a cada lloc amb el senyal Global Privacy Control. És el lloc qui decideix si el respecta. Un taf mai no respon un bàner de galetes per vosaltres: el responeu vosaltres.",
+	"he":    "אם הסכמתם לבקש מאתרים לא למכור ולא לשתף את הנתונים שלכם, הדפדפן הזה שולח לכל אתר את הבקשה הזאת עם האות Global Privacy Control. האתר מחליט אם לכבד אותו. taf לעולם לא עונה במקומכם על באנר של קובצי cookie: עליו אתם עונים בעצמכם.",
+	"bn":    "সাইটগুলোকে আপনার ডেটা বিক্রি বা শেয়ার না করতে বলায় আপনি সম্মতি দিয়ে থাকলে, এই ব্রাউজার Global Privacy Control সংকেত দিয়ে প্রতিটি সাইটে সেই অনুরোধ পাঠায়। সাইটটি এটি মানবে কি না, তা সাইটই ঠিক করে। taf কখনো আপনার হয়ে কুকি ব্যানারের উত্তর দেয় না: তার উত্তর আপনিই দেবেন।",
+	"az":    "Saytlardan məlumatlarınızı satmamağı və paylaşmamağı xahiş etməyə razılıq vermisinizsə, bu brauzer həmin xahişi Global Privacy Control siqnalı ilə hər sayta göndərir. Buna əməl edib-etməməyə sayt özü qərar verir. Taf heç vaxt sizin yerinizə kuki bannerinə cavab vermir: cavabı siz verirsiniz.",
+	"hy":    "Եթե համաձայնել եք կայքերից խնդրել չվաճառել և չտարածել ձեր տվյալները, այս դիտարկիչը Global Privacy Control ազդանշանով այդ խնդրանքն ուղարկում է յուրաքանչյուր կայքի։ Կայքն է որոշում՝ հարգե՞լ այն, թե՞ ոչ։ taf-ը երբեք ձեր փոխարեն չի պատասխանում թխուկների մասին ծանուցմանը՝ դրան պատասխանում եք դուք։",
+	"ka":    "თუ დაეთანხმეთ, რომ საიტებს ვთხოვოთ, არ გაყიდონ და არ გააზიარონ თქვენი მონაცემები, ეს ბრაუზერი ამ თხოვნას Global Privacy Control სიგნალით უგზავნის ყოველ საიტს. დაიცავს თუ არა მას, საიტი წყვეტს. taf არასოდეს პასუხობს თქვენ ნაცვლად ქუქი-ფაილების შეტყობინებას: მას თქვენ პასუხობთ.",
+	"sq":    "Nëse keni pranuar t'u kërkohet sajteve të mos i shesin e të mos i ndajnë të dhënat tuaja, ky shfletues ia dërgon këtë kërkesë çdo sajti me sinjalin Global Privacy Control. Sajti vendos nëse do ta respektojë. Një taf nuk i përgjigjet kurrë një baneri cookie-sh në vendin tuaj: atij i përgjigjeni ju.",
+	"sr":    "Ako ste pristali da se sajtovi zamole da ne prodaju i ne dele vaše podatke, ovaj pregledač šalje taj zahtev svakom sajtu signalom Global Privacy Control. Sajt odlučuje da li će ga poštovati. Taf nikada ne odgovara na obaveštenje o kolačićima umesto vas: na njega odgovarate vi.",
+	"ar":    "إذا وافقت على أن نطلب من المواقع ألا تبيع بياناتك أو تشاركها، فإن هذا المتصفح يرسل هذا الطلب إلى كل موقع بإشارة Global Privacy Control. والموقع هو من يقرر إن كان سيلتزم بها. لا يجيب taf أبدًا عن لافتة ملفات تعريف الارتباط نيابةً عنك: تبقى لك لتجيب عنها.",
+	"zh":    "如果您已同意要求網站不要出售或分享您的資料，這個瀏覽器會以 Global Privacy Control 訊號，把這項要求傳給每個網站。是否遵守由網站自行決定。taf 絕不會代您回覆 Cookie 橫幅：一律由您自己回覆。",
+	"th":    "หากคุณตกลงให้ขอให้เว็บไซต์ไม่ขายหรือแชร์ข้อมูลของคุณ เบราว์เซอร์นี้จะส่งคำขอนั้นไปยังแต่ละเว็บไซต์ โดยใช้สัญญาณ Global Privacy Control เว็บไซต์เป็นผู้ตัดสินว่าจะทำตามหรือไม่ taf ไม่เคยตอบแบนเนอร์คุกกี้แทนคุณ: คุณเป็นผู้ตอบเอง",
+	"vi":    "Nếu bạn đã đồng ý yêu cầu các trang web không bán hoặc chia sẻ dữ liệu của bạn, trình duyệt này gửi yêu cầu đó đến từng trang web bằng tín hiệu Global Privacy Control. Trang web quyết định có tuân theo hay không. Taf không bao giờ trả lời biểu ngữ cookie thay bạn: bạn tự trả lời.",
+	"id":    "Jika Anda setuju untuk meminta situs agar tidak menjual atau membagikan data Anda, browser ini mengirimkan permintaan itu ke setiap situs dengan sinyal Global Privacy Control. Situs itulah yang memutuskan apakah akan mematuhinya. Taf tidak pernah menjawab banner cookie atas nama Anda: Anda sendiri yang menjawabnya.",
+	"tr":    "Sitelerden verilerinizi satmamalarını veya paylaşmamalarını istemeyi kabul ettiyseniz, bu tarayıcı bu isteği Global Privacy Control sinyaliyle her siteye gönderir. Buna uyup uymayacağına site karar verir. Bir taf, çerez bildirimini hiçbir zaman sizin yerinize yanıtlamaz: onu siz yanıtlarsınız.",
 }

@@ -11,6 +11,7 @@ import (
 	"github.com/kiff/cloud/gateway/internal/invocation"
 	"github.com/kiff/cloud/gateway/internal/kiffapi"
 	"github.com/kiff/cloud/gateway/internal/mcp"
+	"github.com/kiff/cloud/gateway/internal/secret"
 )
 
 // A sealed fill's describe. The owner's phone releases a sealed fill over
@@ -147,7 +148,7 @@ func (a *agent) describeSealed(ctx context.Context, t Tool, in invocation.Invoca
 	res, err := a.g.Forward.CallTool(forControl(fctx, open), open.UpstreamURL, credential, open.UpstreamTool, body)
 	if err != nil {
 		if a.g.Logger != nil {
-			a.g.Logger.WarnContext(ctx, "gateway: a sealed fill wasn't described", slog.String("invocation", in.Key), slog.String("err", firstLine(err.Error())))
+			a.g.Logger.WarnContext(ctx, "gateway: a sealed fill wasn't described", slog.String("invocation", in.Key), slog.String("err", firstLine(secret.Redact(err.Error(), credential, a.g.ControlTransport))))
 		}
 		return nil, "the owner's Chrome couldn't show the page"
 	}

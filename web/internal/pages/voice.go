@@ -25,9 +25,9 @@ var voiceJSON []byte
 
 // voice_words.json holds, per language, /tafs/privacy's voice item (its
 // label and text), its line in "Who else receives data", and the Terms
-// sentence. The item's text is a lead, then consent A v3's body word for
-// word as the owner signed it on 6 Dec 2026 (the English binds), then the
-// service logs' line. dv, dz, si, ta and tg, which the app doesn't carry,
+// sentence. The item's text is a lead, then consent A 3.1's body word for
+// word, the version the apps ask for (the English binds), then the service
+// logs' line. dv, dz, si, ta and tg, which the app doesn't carry,
 // have their own translation of that body; dv and dz need a native reader
 // before voice is offered in them.
 //
@@ -37,7 +37,7 @@ var voiceWordsJSON []byte
 type voiceItem struct {
 	Label   string `json:"label"`
 	Text    string `json:"text"`
-	Quote   string `json:"quote"` // consent A v3's body as Text quotes it, word for word
+	Quote   string `json:"quote"` // consent A 3.1's body as Text quotes it, word for word
 	Sharing string `json:"sharing"`
 	Terms   string `json:"terms"`
 }

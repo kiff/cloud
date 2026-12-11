@@ -151,12 +151,16 @@ type happenedStore interface {
 
 // errRoomNotBack: the answer No was kept, and giving the Card its room back
 // didn't finish; asking again finishes it.
-var errRoomNotBack = errors.New("the answer was kept, but the room was not given back yet; answer again to finish it")
+const roomNotBackWords = "the answer was kept, but the room was not given back yet; answer again to finish it"
+
+var errRoomNotBack = errors.New(roomNotBackWords)
 
 // errRequestNotReleased: the answer No was kept and the Card's room is
 // back, but the refund's request wasn't handed back to the tafs yet;
 // answering again finishes it, and changes nothing else.
-var errRequestNotReleased = errors.New("the answer was kept and the room is back, but the refund's request was not handed back to the tafs yet; answer again to finish it")
+const requestNotReleasedWords = "the answer was kept and the room is back, but the refund's request was not handed back to the tafs yet; answer again to finish it"
+
+var errRequestNotReleased = errors.New(requestNotReleasedWords)
 
 // answerFirst keeps the first answer to proposal's question, whoever asks,
 // then does what that answer says: the Card's room comes back only when the
@@ -318,8 +322,13 @@ func (h *MandatesHandler) answerHappened(w http.ResponseWriter, r *http.Request)
 	a, found, err := answerFirst(r.Context(), s, rs, tenant, proposal,
 		tooloutcome.HappenedAnswer{Happened: *req.Happened, AnsweredBy: id.Subject, AnsweredAt: h.now()})
 	switch {
-	case errors.Is(err, errRoomNotBack), errors.Is(err, errRequestNotReleased):
-		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": err.Error()})
+	// Both are KIFF's own words for the person (answer again to finish it),
+	// never a store's error, so they're answered as written.
+	case errors.Is(err, errRoomNotBack):
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": roomNotBackWords})
+		return
+	case errors.Is(err, errRequestNotReleased):
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": requestNotReleasedWords})
 		return
 	case err != nil:
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the answer was not kept"})

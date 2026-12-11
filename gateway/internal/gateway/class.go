@@ -423,13 +423,15 @@ var controlReads = []string{"tafs_state", "taf_run", "taf_check", "taf_estimate"
 // a door, which makes nothing (taf_door_api); drafting a version, which runs nothing (taf_dial); trying one, which
 // sends nothing (version_try); labels (taf_labels); missions (mission_create, mission); what the tafs know of the
 // business (business_context); taps, typing and scrolling in the app during a drive, where the app refuses any touch
-// that confirms (app_act).
+// that confirms (app_act); a taf's own items, which it keeps for the person inside tafs (create_item, and update_item,
+// which keeps each item's earlier versions, sends nothing out and deletes nothing: an item fires no message, and there
+// is no item delete). The item reads, list_items and read_item, are reads by their verbs, with the read-only mark.
 //
 // Never named, so irreversible: web_read, whose URL goes to a host the call names and can carry the run's context in
 // its path and query; taf_results, which sets where results go; version_install, which changes what runs unattended
 // later. Their Cards open irreversible, with a count.
 var controlWrites = []string{"taf_task", "run_stop", "taf_pause", "taf_door_api", "taf_dial", "version_try", "taf_labels",
-	"mission_create", "mission", "business_context", "app_act"}
+	"mission_create", "mission", "business_context", "app_act", "create_item", "update_item"}
 
 // controlHosts are the platform's own control servers (KIFF_CONTROL_HOSTS, URLs), set once at start. The control mark
 // alone isn't the platform's: a person can mark any verify-mode server of theirs as control, so the platform's own tools

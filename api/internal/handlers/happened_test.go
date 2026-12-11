@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -183,6 +184,12 @@ type happenedRig struct {
 
 func newHappenedRig(t *testing.T, opts ...MandatesOption) *happenedRig {
 	t.Helper()
+	return newHappenedRigOn(t, mandate.NewMemoryStore(), opts...)
+}
+
+// newHappenedRigOn is newHappenedRig over this mandate store.
+func newHappenedRigOn(t *testing.T, store mandate.Store, opts ...MandatesOption) *happenedRig {
+	t.Helper()
 	ctx := context.Background()
 	now := time.Date(2026, 11, 5, 11, 0, 0, 0, time.UTC)
 	tenants := tenant.NewMemoryStore()
@@ -209,7 +216,7 @@ func newHappenedRig(t *testing.T, opts ...MandatesOption) *happenedRig {
 	own := NewOwnUse(NewAccessHandler(access.NewMemoryStore(), membership.NewMemoryStore(), agentStore, nil), askedBy{})
 	opts = append([]MandatesOption{WithMandatesToolOutcomes(fake), WithMandatesAgents(agentStore), WithMandatesTenants(tenants),
 		WithMandatesClock(func() time.Time { return now }), WithMandatesOwnUse(own)}, opts...)
-	NewMandatesHandler(mandate.NewMemoryStore(), nil, opts...).Register(mux)
+	NewMandatesHandler(store, nil, opts...).Register(mux)
 	return &happenedRig{mux: mux, fake: fake, now: now, tnt: tnt.ID, agent: "agent-a", agents: agentStore}
 }
 
@@ -515,5 +522,26 @@ func TestDidThisHappenLeavesOutARemovedTafsAsks(t *testing.T) {
 	}
 	if r.fake.answer != nil {
 		t.Fatalf("an answer was recorded for the owner: %+v", r.fake.answer)
+	}
+}
+
+// releaseDown is a mandate store whose room release fails, with a store's
+// own words.
+type releaseDown struct{ *mandate.MemoryStore }
+
+func (releaseDown) ReleaseEffects(context.Context, mandate.NoEffectEvidence) ([]mandate.EffectRelease, error) {
+	return nil, errors.New(`pq: relation "effect_releases_secret" does not exist`)
+}
+
+// A No kept whose room didn't come back tells the person to answer again,
+// in KIFF's own words: the 503 keeps them, and never the store's.
+func TestAKeptNoWhoseRoomDidntComeBackSaysAnswerAgain(t *testing.T) {
+	r := newHappenedRigOn(t, releaseDown{mandate.NewMemoryStore()})
+	code, out := r.do(t, admin(), http.MethodPost, "/v1/me/did-this-happen/p1", `{"answer":"no"}`, "")
+	if code != http.StatusServiceUnavailable || out["error"] != roomNotBackWords {
+		t.Fatalf("a No whose room didn't come back: %d %v, want 503 with %q", code, out, roomNotBackWords)
+	}
+	if strings.Contains(fmt.Sprint(out), "effect_releases_secret") {
+		t.Fatalf("the answer carries the store's error: %v", out)
 	}
 }

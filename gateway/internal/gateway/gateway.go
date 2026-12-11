@@ -1508,7 +1508,7 @@ func (a *agent) forward(ctx context.Context, t Tool, in invocation.Invocation, f
 		}, logged)
 	case errors.As(err, &rpc):
 		// The tool answered with an error: delivered, and its answer.
-		msg := secret.Redact(rpc.Message, credential)
+		msg := secret.Redact(rpc.Message, credential, a.g.ControlTransport)
 		if a.checks(t) {
 			if ev := a.checkFirst(ctx, t, in, "error"); ev != nil {
 				return a.found(ctx, in.Key, forwarding, ev, toolErrorText(msg))

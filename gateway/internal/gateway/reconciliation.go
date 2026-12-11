@@ -115,7 +115,7 @@ func (g *Gateway) reconcileOperation(w http.ResponseWriter, r *http.Request) {
 		reply(http.StatusServiceUnavailable, "status lookup did not settle the outcome; budget remains charged")
 		return
 	}
-	result = withoutKIFFMeta(secret.RedactJSON(result, credential))
+	result = withoutKIFFMeta(secret.RedactJSON(result, credential, g.ControlTransport))
 	evidence := noEffectEvidence(t, in, result, false)
 	if len(evidence) == 0 {
 		reply(http.StatusConflict, "status lookup did not prove final no effect; budget remains charged")

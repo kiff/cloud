@@ -250,6 +250,11 @@ func (m *Middleware) authenticate(r *http.Request) (Identity, error) {
 	if token == "" {
 		return Identity{}, errors.New("empty bearer token")
 	}
+	// Nothing longer than any real token is decoded: every kind of bearer is
+	// read before sign-in.
+	if len(token) > MaxBearerLength {
+		return Identity{}, errors.New("bearer token too long")
+	}
 	switch {
 	case strings.HasPrefix(token, APIKeyPrefix):
 		return m.verifyAPIKey(r.Context(), token)

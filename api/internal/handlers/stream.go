@@ -78,6 +78,17 @@ func (h *StreamHandler) stream(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "streaming unsupported"})
 		return
 	}
+	// The server bounds every answer's write and every request's read
+	// (cmd/api's timeouts). This stream is meant to stay open, so it lifts
+	// both for itself; it still ends when the client goes or the server
+	// shuts down.
+	// A wrapper on the way here without Unwrap would stop the lift, and the
+	// stream would end at the write timeout: that's logged.
+	rc := http.NewResponseController(w)
+	if err := rc.SetWriteDeadline(time.Time{}); err != nil {
+		h.logger.Warn("stream: the write deadline isn't lifted", slog.String("error", err.Error()))
+	}
+	_ = rc.SetReadDeadline(time.Time{})
 
 	w.Header().Set("Content-Type", "text/event-stream")
 	w.Header().Set("Cache-Control", "no-cache")

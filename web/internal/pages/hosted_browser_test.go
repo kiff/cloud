@@ -20,7 +20,7 @@ func TestHostedBrowserIsOffForCustomersAsShipped(t *testing.T) {
 }
 
 func TestHostedBrowserFlagRefusesAnythingElse(t *testing.T) {
-	for _, bad := range []string{`{}`, `{"customers": "yes"}`, `{"customers": false}`, `{"customers": false, "pictures": false, "downloads": false}`, `{"customers": false, "pictures": false, "downloads": false, "health": false}`, `{"customers": false, "pictures": false, "downloads": false, "health": false, "pay": false}`, `{"customers": false, "pictures": false, "shots": "no", "downloads": false, "health": false, "pay": false}`, `true`, ``} {
+	for _, bad := range []string{`{}`, `{"customers": "yes"}`, `{"customers": false}`, `{"customers": false, "pictures": false, "downloads": false}`, `{"customers": false, "pictures": false, "downloads": false, "health": false}`, `{"customers": false, "pictures": false, "downloads": false, "health": false, "pay": false}`, `{"customers": false, "pictures": false, "shots": "no", "downloads": false, "health": false, "pay": false}`, `{"customers": false, "pictures": false, "shots": false, "downloads": false, "health": false, "pay": false}`, `{"customers": false, "pictures": false, "shots": false, "downloads": false, "health": false, "pay": false, "gpc": "yes"}`, `true`, ``} {
 		func() {
 			defer func() {
 				if recover() == nil {
@@ -123,7 +123,7 @@ func TestEveryNoScreenshotSentenceIsInItsParagraph(t *testing.T) {
 // As shipped every feature switch is off, and the paragraph is today's, word
 // for word.
 func TestBrowserSwitchesAreOffAsShippedAndChangeNothing(t *testing.T) {
-	if hostedBrowserSwitches.Pictures || hostedBrowserSwitches.Shots || hostedBrowserSwitches.Downloads || hostedBrowserSwitches.Health || hostedBrowserSwitches.Pay {
+	if hostedBrowserSwitches.Pictures || hostedBrowserSwitches.Shots || hostedBrowserSwitches.Downloads || hostedBrowserSwitches.Health || hostedBrowserSwitches.Pay || hostedBrowserSwitches.GPC {
 		t.Errorf("hosted_browser.json switches a feature on: %+v; each waits for its words in every language and the owner's yes", hostedBrowserSwitches)
 	}
 	for lang, w := range hostedBrowserText {
@@ -153,6 +153,9 @@ func TestEveryBrowserSwitchOnHasItsWords(t *testing.T) {
 		}
 		if hostedBrowserSwitches.Pay {
 			need["pay"] = on.Pay
+		}
+		if hostedBrowserSwitches.GPC {
+			need["gpc"] = hostedBrowserGPC[lang]
 		}
 		for what, words := range need {
 			if words == "" {
@@ -282,6 +285,61 @@ func TestStepPicturesEnglishSaysWhatIsTrue(t *testing.T) {
 	for _, never := range []string{"Record", "address", "last four"} {
 		if strings.Contains(s, never) {
 			t.Errorf("the English step pictures sentence says %q, which is the evidence pictures', not these", never)
+		}
+	}
+}
+
+// The GPC sentence is in every language with a paragraph, and in none
+// without one, so the switch can turn true with no page saying it in English
+// alone. Each names the signal once, and with the switch on it's added at the
+// paragraph's end, once, leaving the rest word for word, with the other
+// switches' swaps still applied.
+func TestEveryLanguageHasTheGPCSentence(t *testing.T) {
+	for lang, w := range hostedBrowserText {
+		g := hostedBrowserGPC[lang]
+		if g == "" {
+			t.Errorf("%s: no GPC sentence", lang)
+			continue
+		}
+		if strings.Count(g, "Global Privacy Control") != 1 {
+			t.Errorf("%s: the GPC sentence names the signal %d times, want once", lang, strings.Count(g, "Global Privacy Control"))
+		}
+		if strings.Contains(w.Text, "Global Privacy Control") {
+			t.Errorf("%s: the paragraph names the signal with the switch off", lang)
+		}
+		if got := withBrowserSwitches(w.Text, lang, browserSwitches{GPC: true}); got != w.Text+" "+g {
+			t.Errorf("%s: with gpc on, the paragraph isn't today's with the GPC sentence at its end", lang)
+		}
+		got := withBrowserSwitches(w.Text, lang, browserSwitches{GPC: true, Shots: true})
+		if want := withBrowserSwitches(w.Text, lang, browserSwitches{Shots: true}) + " " + g; got != want {
+			t.Errorf("%s: gpc with shots isn't shots' paragraph with the GPC sentence at its end", lang)
+		}
+	}
+	for lang := range hostedBrowserGPC {
+		if _, ok := hostedBrowserText[lang]; !ok {
+			t.Errorf("%s: a GPC sentence for a language with no paragraph", lang)
+		}
+	}
+}
+
+// The English GPC sentence says what planque does, and nothing it doesn't:
+// only with the person's yes, the site decides, and a cookie banner stays
+// theirs. It never says the site will stop, or that a taf answers a banner.
+func TestGPCEnglishSaysWhatIsTrue(t *testing.T) {
+	g := hostedBrowserGPC["en"]
+	for _, want := range []string{
+		"If you said yes to asking sites not to sell or share your data",
+		"with the Global Privacy Control signal",
+		"The site decides whether to honour it.",
+		"A taf never answers a cookie banner for you",
+	} {
+		if !strings.Contains(g, want) {
+			t.Errorf("the English GPC sentence lacks %q", want)
+		}
+	}
+	for _, never := range []string{"won't sell", "will not sell", "stops", "blocks", "opts you out"} {
+		if strings.Contains(g, never) {
+			t.Errorf("the English GPC sentence says %q, more than the signal does", never)
 		}
 	}
 }
