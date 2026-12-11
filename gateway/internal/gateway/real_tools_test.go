@@ -34,6 +34,7 @@ var outsideUnderAnotherName = []realTool{
 	{"reddit", "REDDIT_CREATE_REDDIT_POST", "publishes"},
 	{"github", "GITHUB_CREATE_A_GITHUB_PAGES_DEPLOYMENT", "publishes a site"},
 	{"discordbot", "DISCORDBOT_CREATE_MESSAGE", "sends to a channel"},
+	{"gmail", "GMAIL_UPDATE_VACATION_SETTINGS", "replies on its own to every mail that arrives, under the account's name"},
 }
 
 // undoneUnderAnotherName are real tools that take out or overwrite what's
