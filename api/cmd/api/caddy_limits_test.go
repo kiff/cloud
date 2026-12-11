@@ -11,7 +11,8 @@ import (
 // body that large never reaches the API at all.
 func TestCaddyHoldsTheAPIsBodyCap(t *testing.T) {
 	conf := caddyfile(t)
-	block := block(t, conf, "\napi.kiff.dev {\n")
+	const site = "api.kiff.dev"
+	block := block(t, conf, "\n"+site+" {\n")
 	i := strings.Index(block, "request_body {")
 	if i < 0 {
 		t.Fatal("api.kiff.dev has no request_body cap")
