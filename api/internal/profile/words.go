@@ -145,6 +145,9 @@ func renderLang(p Profile, version, lang string) Words {
 		if o.Kind == "write" && o.AskEachCall {
 			add(o.Tool, KindDoes, ph.AskEachCall, t)
 		}
+		if o.Kind == "write" && o.Completes != nil {
+			add(o.Tool, KindDoes, ph.CompletesLater, t, v)
+		}
 		if r := o.Resource; r != nil {
 			switch {
 			case r.ReachesOutside() && o.Effect == EffectDraft:
