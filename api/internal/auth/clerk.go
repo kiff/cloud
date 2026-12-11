@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/clerk/clerk-sdk-go/v2"
+	"github.com/clerk/clerk-sdk-go/v2/jwks"
 	"github.com/clerk/clerk-sdk-go/v2/jwt"
 )
 
@@ -26,42 +27,64 @@ type Verifier interface {
 	Verify(ctx context.Context, token string) (*clerk.SessionClaims, error)
 }
 
-// jwksTTL bounds how long a fetched signing key is trusted before it is
-// fetched again. A rotated-in key is picked up immediately regardless
-// (an unknown kid is a cache miss); the TTL only limits how long a key
-// Clerk has since withdrawn keeps verifying.
+// jwksTTL bounds how long the fetched key set is trusted before it is
+// fetched again: it limits how long a key Clerk has since withdrawn keeps
+// verifying.
 const jwksTTL = time.Hour
 
-// clerkVerifier adapts jwt.Verify into the Verifier interface and caches
-// Clerk's signing keys by kid. Without the cache, jwt.Verify fetches the
-// whole JWKS from Clerk's Backend API on every call (clerk-sdk-go v2
-// only caches inside its HTTP middleware, which this API doesn't use),
-// adding an internet round trip to every authenticated request.
-type clerkVerifier struct {
-	mu    sync.Mutex
-	keys  map[string]cachedJWK
-	fetch func(ctx context.Context, kid string) (*clerk.JSONWebKey, error)
-	now   func() time.Time
-}
+// jwksMinRefresh is the soonest the key set is fetched again for a kid it
+// doesn't hold. A rotated-in key is picked up within it, and a token with a
+// made-up kid, before sign-in, costs no fetch inside it: without it, every
+// such token was one call to Clerk's Backend API with KIFF's secret key,
+// which KIFF's other Clerk calls share a rate limit with.
+const jwksMinRefresh = time.Minute
 
-type cachedJWK struct {
-	jwk       *clerk.JSONWebKey
-	fetchedAt time.Time
+// jwksRetry is the soonest a fetch that failed is tried again, so a passing
+// outage at Clerk doesn't keep sign-in down for jwksMinRefresh.
+const jwksRetry = 5 * time.Second
+
+// jwksFetchTimeout bounds one fetch of the key set. The fetch runs apart
+// from the request that started it (others wait on it), so one caller
+// giving up doesn't fail it for everyone.
+const jwksFetchTimeout = 10 * time.Second
+
+// MaxBearerLength is the longest bearer any route decodes, of any kind.
+// Clerk's session tokens run to about 2 KiB with custom claims, and KIFF's
+// own keys and tokens are far shorter; a longer one is refused before
+// anything parses it.
+const MaxBearerLength = 8 << 10
+
+// errUnknownKID is a token whose kid isn't in Clerk's key set.
+var errUnknownKID = errors.New("auth: token signed with an unknown key")
+
+// clerkVerifier adapts jwt.Verify into the Verifier interface and keeps one
+// copy of Clerk's signing keys. Every kid is answered from that copy; the
+// set is fetched again only once it is older than jwksTTL, or for a kid it
+// doesn't hold at most once per jwksMinRefresh, and one fetch at a time
+// (the callers in the meantime wait for it). clerk-sdk-go v2 only caches
+// inside its HTTP middleware, which this API doesn't use.
+type clerkVerifier struct {
+	mu        sync.Mutex
+	keys      map[string]*clerk.JSONWebKey
+	fetchedAt time.Time     // when the set was last read
+	nextTry   time.Time     // the soonest the set may be fetched again for a missing kid
+	inflight  chan struct{} // closed when the fetch in flight ends
+	lastErr   error         // the last fetch's error, until one succeeds
+	fetch     func(ctx context.Context) (*clerk.JSONWebKeySet, error)
+	now       func() time.Time
 }
 
 func newClerkVerifier() *clerkVerifier {
 	return &clerkVerifier{
-		keys: map[string]cachedJWK{},
-		fetch: func(ctx context.Context, kid string) (*clerk.JSONWebKey, error) {
-			return jwt.GetJSONWebKey(ctx, &jwt.GetJSONWebKeyParams{KeyID: kid})
+		keys: map[string]*clerk.JSONWebKey{},
+		fetch: func(ctx context.Context) (*clerk.JSONWebKeySet, error) {
+			return jwks.Get(ctx, &jwks.GetParams{})
 		},
 		now: time.Now,
 	}
 }
 
-// Verify validates the token against the cached signing key for its kid,
-// fetching the JWKS only on a miss or once the cached key is older than
-// jwksTTL.
+// Verify validates the token against the cached signing key for its kid.
 func (v *clerkVerifier) Verify(ctx context.Context, token string) (*clerk.SessionClaims, error) {
 	unverified, err := jwt.Decode(ctx, &jwt.DecodeParams{Token: token})
 	if err != nil {
@@ -75,20 +98,76 @@ func (v *clerkVerifier) Verify(ctx context.Context, token string) (*clerk.Sessio
 }
 
 func (v *clerkVerifier) key(ctx context.Context, kid string) (*clerk.JSONWebKey, error) {
-	v.mu.Lock()
-	c, ok := v.keys[kid]
-	v.mu.Unlock()
-	if ok && v.now().Sub(c.fetchedAt) < jwksTTL {
-		return c.jwk, nil
+	if kid == "" {
+		return nil, errUnknownKID
 	}
-	jwk, err := v.fetch(ctx, kid)
-	if err != nil {
-		return nil, err
+	for {
+		v.mu.Lock()
+		now := v.now()
+		fresh := !v.fetchedAt.IsZero() && now.Sub(v.fetchedAt) >= 0 && now.Sub(v.fetchedAt) < jwksTTL
+		if k, ok := v.keys[kid]; ok && fresh {
+			v.mu.Unlock()
+			return k, nil
+		}
+		if ch := v.inflight; ch != nil {
+			// One fetch at a time: wait for it, then answer from its copy.
+			v.mu.Unlock()
+			select {
+			case <-ch:
+				continue
+			case <-ctx.Done():
+				return nil, ctx.Err()
+			}
+		}
+		// A missing kid in a fresh set fetches again only once per
+		// jwksMinRefresh (jwksRetry after a failure); a stale set always may.
+		if fresh && now.Before(v.nextTry) {
+			v.mu.Unlock()
+			return nil, errUnknownKID
+		}
+		if !fresh && v.lastErr != nil && now.Before(v.nextTry) {
+			err := v.lastErr
+			v.mu.Unlock()
+			return nil, err
+		}
+		ch := make(chan struct{})
+		v.inflight = ch
+		v.mu.Unlock()
+
+		fctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), jwksFetchTimeout)
+		set, err := v.fetch(fctx)
+		cancel()
+
+		v.mu.Lock()
+		now = v.now()
+		if err == nil && set == nil {
+			err = errors.New("auth: clerk returned no key set")
+		}
+		if err != nil {
+			v.lastErr = err
+			v.nextTry = now.Add(jwksRetry)
+		} else {
+			keys := make(map[string]*clerk.JSONWebKey, len(set.Keys))
+			for _, k := range set.Keys {
+				if k != nil && k.KeyID != "" {
+					keys[k.KeyID] = k
+				}
+			}
+			v.keys, v.fetchedAt, v.lastErr = keys, now, nil
+			v.nextTry = now.Add(jwksMinRefresh)
+		}
+		v.inflight = nil
+		close(ch)
+		k, ok := v.keys[kid]
+		v.mu.Unlock()
+		switch {
+		case err != nil:
+			return nil, err
+		case !ok:
+			return nil, errUnknownKID
+		}
+		return k, nil
 	}
-	v.mu.Lock()
-	v.keys[kid] = cachedJWK{jwk: jwk, fetchedAt: v.now()}
-	v.mu.Unlock()
-	return jwk, nil
 }
 
 // ClerkSessions verifies user-session JWTs issued by Clerk and
@@ -152,6 +231,9 @@ func (c *ClerkSessions) VerifyToken(ctx context.Context, token string) (Identity
 	token = trimBearer(strings.TrimSpace(token))
 	if token == "" {
 		return Identity{}, fmt.Errorf("%w: empty token", ErrInvalidToken)
+	}
+	if len(token) > MaxBearerLength {
+		return Identity{}, fmt.Errorf("%w: token too long", ErrInvalidToken)
 	}
 	claims, err := c.verifier.Verify(ctx, token)
 	if err != nil {

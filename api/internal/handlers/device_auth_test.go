@@ -404,3 +404,21 @@ func TestDeviceAuth_APIKeyCannotApprove(t *testing.T) {
 		t.Fatalf("developer session roles = %v; the test's premise is that it acts as the owner", who.Roles)
 	}
 }
+
+// The token route is reached before sign-in, so its body is capped as
+// start's is: one byte over 4 KiB is refused, never decoded whole.
+func TestDeviceAuth_TokenBodyIsCapped(t *testing.T) {
+	rig := newDeviceRig(t, "t_cap", "u_cap")
+	over := []byte(`{"device_code":"` + strings.Repeat("a", 4<<10) + `"}`)
+	rec := httptest.NewRecorder()
+	req := httptest.NewRequest(http.MethodPost, "/v1/auth/device/token", bytes.NewReader(over))
+	req.Header.Set("Content-Type", "application/json")
+	rig.pub.ServeHTTP(rec, req)
+	if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "invalid_request") {
+		t.Fatalf("a token body over 4 KiB: %d %s", rec.Code, rec.Body.String())
+	}
+	// Under the cap, an unknown code is answered as one, not as a bad body.
+	if rec, _ := rig.poll(t, "dc_unknown"); rec.Code == http.StatusOK || strings.Contains(rec.Body.String(), "invalid_request") {
+		t.Fatalf("an unknown device code under the cap: %d %s", rec.Code, rec.Body.String())
+	}
+}

@@ -3,6 +3,8 @@ package auth
 import (
 	"context"
 	"errors"
+	"fmt"
+	"sync"
 	"testing"
 	"time"
 
@@ -166,15 +168,25 @@ func TestClerkSessions_NewWithVerifier_NilFallsBackToReal(t *testing.T) {
 	}
 }
 
-func TestClerkVerifier_CachesSigningKeysByKid(t *testing.T) {
+// setOf is a key set holding these kids.
+func setOf(kids ...string) *clerk.JSONWebKeySet {
+	set := &clerk.JSONWebKeySet{}
+	for _, k := range kids {
+		set.Keys = append(set.Keys, &clerk.JSONWebKey{KeyID: k})
+	}
+	return set
+}
+
+func TestClerkVerifier_AnswersEveryKidFromOneCopy(t *testing.T) {
 	t.Parallel()
 	now := time.Date(2026, 9, 22, 12, 0, 0, 0, time.UTC)
-	fetches := map[string]int{}
+	fetches := 0
+	kids := []string{"kid-a"}
 	v := newClerkVerifier()
 	v.now = func() time.Time { return now }
-	v.fetch = func(_ context.Context, kid string) (*clerk.JSONWebKey, error) {
-		fetches[kid]++
-		return &clerk.JSONWebKey{KeyID: kid}, nil
+	v.fetch = func(context.Context) (*clerk.JSONWebKeySet, error) {
+		fetches++
+		return setOf(kids...), nil
 	}
 	ctx := context.Background()
 
@@ -183,40 +195,95 @@ func TestClerkVerifier_CachesSigningKeysByKid(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if fetches["kid-a"] != 1 {
-		t.Fatalf("repeat lookups within the TTL fetched %d times, want 1", fetches["kid-a"])
+	if fetches != 1 {
+		t.Fatalf("repeat lookups within the TTL fetched %d times, want 1", fetches)
 	}
 
-	if _, err := v.key(ctx, "kid-b"); err != nil {
-		t.Fatal(err)
+	// A rotated-in kid: within a minute of the last fetch it isn't fetched
+	// for; past it, the set is fetched once and the new key verifies.
+	kids = []string{"kid-a", "kid-b"}
+	if _, err := v.key(ctx, "kid-b"); !errors.Is(err, errUnknownKID) || fetches != 1 {
+		t.Fatalf("a missing kid inside the minute: err %v, %d fetches", err, fetches)
 	}
-	if fetches["kid-b"] != 1 {
-		t.Fatalf("a rotated-in kid must be fetched on first sight, got %d fetches", fetches["kid-b"])
+	now = now.Add(jwksMinRefresh)
+	if _, err := v.key(ctx, "kid-b"); err != nil || fetches != 2 {
+		t.Fatalf("a rotated-in kid past the minute: err %v, %d fetches", err, fetches)
 	}
 
+	// The whole set is fetched again at the TTL.
 	now = now.Add(jwksTTL)
-	if _, err := v.key(ctx, "kid-a"); err != nil {
-		t.Fatal(err)
+	if _, err := v.key(ctx, "kid-a"); err != nil || fetches != 3 {
+		t.Fatalf("a key at the TTL: err %v, %d fetches", err, fetches)
 	}
-	if fetches["kid-a"] != 2 {
-		t.Fatalf("a key at the TTL must be refetched, got %d fetches", fetches["kid-a"])
+}
+
+// Before sign-in, a token with a made-up kid cost one fetch from Clerk's
+// Backend API with KIFF's secret key. Now any number of them cost at most
+// one fetch a minute, at once or one after another.
+func TestClerkVerifier_MadeUpKidsCostAtMostOneFetch(t *testing.T) {
+	t.Parallel()
+	now := time.Date(2026, 9, 22, 12, 0, 0, 0, time.UTC)
+	var mu sync.Mutex
+	fetches := 0
+	release := make(chan struct{})
+	v := newClerkVerifier()
+	v.now = func() time.Time { mu.Lock(); defer mu.Unlock(); return now }
+	v.fetch = func(context.Context) (*clerk.JSONWebKeySet, error) {
+		mu.Lock()
+		fetches++
+		mu.Unlock()
+		<-release
+		return setOf("kid-real"), nil
+	}
+	ctx := context.Background()
+	var wg sync.WaitGroup
+	for i := range 50 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			_, _ = v.key(ctx, fmt.Sprintf("made-up-%d", i))
+		}()
+	}
+	time.Sleep(50 * time.Millisecond)
+	close(release)
+	wg.Wait()
+	for i := range 50 {
+		if _, err := v.key(ctx, fmt.Sprintf("made-up-again-%d", i)); !errors.Is(err, errUnknownKID) {
+			t.Fatalf("a made-up kid: %v", err)
+		}
+	}
+	if _, err := v.key(ctx, "kid-real"); err != nil {
+		t.Fatalf("the real key: %v", err)
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	if fetches != 1 {
+		t.Fatalf("100 made-up kids fetched the key set %d times, want 1", fetches)
 	}
 }
 
 func TestClerkVerifier_FetchErrorIsNotCached(t *testing.T) {
 	t.Parallel()
+	now := time.Date(2026, 9, 22, 12, 0, 0, 0, time.UTC)
 	calls := 0
 	v := newClerkVerifier()
-	v.fetch = func(context.Context, string) (*clerk.JSONWebKey, error) {
+	v.now = func() time.Time { return now }
+	v.fetch = func(context.Context) (*clerk.JSONWebKeySet, error) {
 		calls++
 		if calls == 1 {
 			return nil, errors.New("clerk unavailable")
 		}
-		return &clerk.JSONWebKey{KeyID: "kid-a"}, nil
+		return setOf("kid-a"), nil
 	}
 	if _, err := v.key(context.Background(), "kid-a"); err == nil {
 		t.Fatal("want the fetch error surfaced")
 	}
+	// Inside the retry wait, the error stands and nothing is fetched.
+	if _, err := v.key(context.Background(), "kid-a"); err == nil || calls != 1 {
+		t.Fatalf("inside the retry wait: err %v, %d calls", err, calls)
+	}
+	// Past it, a failed fetch doesn't poison the cache.
+	now = now.Add(jwksRetry)
 	if _, err := v.key(context.Background(), "kid-a"); err != nil {
 		t.Fatalf("a failed fetch must not poison the cache: %v", err)
 	}
