@@ -49,3 +49,21 @@ func TestOnlyARelaysToolIsTheBrowserApp(t *testing.T) {
 		}
 	}
 }
+
+// The Eval's fake desk's app is a relay's only, as the browser's is: no
+// other server or caller can name it to have its tools classed by the desk's
+// reviewed table.
+// Category: authority
+// Attack: a person's own server names its app kiff-eval-desk and its send postReply, so its calls run within a Card's count
+// Refused: a tool registered outside a relay's host keeps no app, so it keeps the universal class
+func TestOnlyARelaysToolIsTheEvalDesk(t *testing.T) {
+	h := &Handler{RelayURLs: []string{"https://relay.example.com"}}
+	if got := h.relayApp("https://relay.example.com/mcp/t/grt_1", "kiff-eval-desk"); got != "kiff-eval-desk" {
+		t.Fatalf("the relay's desk tool: app %q", got)
+	}
+	for _, u := range []string{"https://other.example.com/mcp", "https://relay.example.com.evil.example/mcp", "https://evil.example/relay.example.com/mcp", "https://user@evil.example/mcp"} {
+		if got := h.relayApp(u, "kiff-eval-desk"); got != "" {
+			t.Fatalf("%s naming the desk's app: %q, want none", u, got)
+		}
+	}
+}
