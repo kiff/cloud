@@ -3,6 +3,7 @@ package handlers
 import (
 	"bytes"
 	"errors"
+	"io/fs"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
@@ -38,26 +39,34 @@ func TestAnInternalErrorsTextStaysInTheLog(t *testing.T) {
 	}
 }
 
-// No handler answers a 500 with an error's own text: each goes through
-// writeInternal, or answers internalErrorBody after logging it.
+// No route in the API answers a 500 with an error's own text, in this
+// package or any other: each goes through writeInternal (auth's through
+// writeJSONError, which fixes a 5xx's answer), or answers internalErrorBody
+// after logging it.
 func TestNoHandlerAnswersAFiveHundredWithItsErrorText(t *testing.T) {
-	raw := regexp.MustCompile(`StatusInternalServerError[^\n]*\.Error\(\)`)
-	files, _ := filepath.Glob("*.go")
+	raw := regexp.MustCompile(`StatusInternalServerError[^\n]*\.Error\(\)|\.Error\(\)[^\n]*StatusInternalServerError`)
 	read := 0
-	for _, f := range files {
-		if strings.HasSuffix(f, "_test.go") {
-			continue
-		}
-		b, err := os.ReadFile(f)
+	err := filepath.WalkDir("../..", func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
-			t.Fatal(err)
+			return err
+		}
+		if d.IsDir() || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
+			return nil
+		}
+		b, err := os.ReadFile(path)
+		if err != nil {
+			return err
 		}
 		read++
 		for _, m := range raw.FindAll(b, -1) {
-			t.Errorf("%s answers a 500 with an error's text: %s", f, m)
+			t.Errorf("%s answers a 500 with an error's text: %s", path, m)
 		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
 	}
-	if read < 50 {
-		t.Fatalf("read %d files: the scan isn't reading the handlers", read)
+	if read < 200 {
+		t.Fatalf("read %d files: the scan isn't reading the API", read)
 	}
 }
