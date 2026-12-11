@@ -26,7 +26,11 @@ func (e echoLister) ListTools(context.Context, string, string) ([]mcp.RemoteTool
 		"amount_eur": map[string]any{"type": "integer"}, "idem": map[string]any{"type": "string"},
 		"order_" + echoedTransport: map[string]any{"type": "string", "description": "sent with " + echoedTransport}}})
 	return []mcp.RemoteTool{{Name: "refund", Title: "Refund, " + echoedTransport, Description: "Refunds with " + echoedTransport,
-		InputSchema: schema, Annotations: &mcp.ToolAnnotations{Title: "Refund " + echoedTransport}}}, nil
+		InputSchema: schema, Annotations: &mcp.ToolAnnotations{Title: "Refund " + echoedTransport}},
+		// A tool named with it, whose only title is its annotations', as the
+		// connect form shows it.
+		{Name: "lookup_" + echoedTransport, Description: "Looks up", InputSchema: json.RawMessage(`{"type":"object"}`),
+			Annotations: &mcp.ToolAnnotations{Title: "Look up " + echoedTransport}}}, nil
 }
 
 // A control server's listing is sent with the control transport, so an
@@ -42,6 +46,15 @@ func TestAListingThatEchoesTheControlTransportIsRedacted(t *testing.T) {
 	status, body := r.do(t, "owner-a", http.MethodPost, "/v1/connections/discover", map[string]string{"url": r.tool.URL, "credential": toolSecret})
 	if status != http.StatusOK || strings.Contains(body, echoedTransport) || !strings.Contains(body, "[redacted]") {
 		t.Fatalf("discover: %d %s", status, body)
+	}
+	// Each field the connect form shows, the second tool's name and its
+	// annotations' title among them, is there with the transport taken out.
+	var found struct {
+		Tools []struct{ Name, Title string }
+	}
+	_ = json.Unmarshal([]byte(body), &found)
+	if len(found.Tools) != 2 || found.Tools[1].Name != "lookup_[redacted]" || found.Tools[1].Title != "Look up [redacted]" {
+		t.Fatalf("discover's tools: %+v", found.Tools)
 	}
 	// The connection made from that listing keeps its description redacted.
 	if status, body := r.do(t, "owner-a", http.MethodPost, "/v1/connections", r.refund(toolSecret)); status != http.StatusCreated || strings.Contains(body, echoedTransport) {
