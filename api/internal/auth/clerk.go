@@ -137,7 +137,7 @@ func (v *clerkVerifier) key(ctx context.Context, kid string) (*clerk.JSONWebKey,
 		v.mu.Unlock()
 
 		fctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), v.timeout)
-		set, err := v.fetch(fctx)
+		set, err := v.fetchSafely(fctx)
 		cancel()
 
 		v.mu.Lock()
@@ -170,6 +170,18 @@ func (v *clerkVerifier) key(ctx context.Context, kid string) (*clerk.JSONWebKey,
 		}
 		return k, nil
 	}
+}
+
+// fetchSafely is one fetch, with a panic inside it turned into a failed
+// fetch: otherwise the fetch would stay in flight for good, and every later
+// caller would wait on it until it gave up.
+func (v *clerkVerifier) fetchSafely(ctx context.Context) (set *clerk.JSONWebKeySet, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			set, err = nil, fmt.Errorf("auth: fetching clerk's key set panicked: %v", r)
+		}
+	}()
+	return v.fetch(ctx)
 }
 
 // ClerkSessions verifies user-session JWTs issued by Clerk and

@@ -399,3 +399,30 @@ func TestClerkVerifier_AFailedFetchLeavesTheHeldKeysAnswering(t *testing.T) {
 		t.Fatalf("a held key after a failed fetch: %v", err)
 	}
 }
+
+// A fetch that panics is a failed fetch: it doesn't stay in flight, so the
+// next caller isn't left waiting on it, and the set is fetched again after
+// the retry wait.
+func TestClerkVerifier_AFetchThatPanicsIsAFailedFetch(t *testing.T) {
+	t.Parallel()
+	now := time.Date(2026, 9, 22, 12, 0, 0, 0, time.UTC)
+	calls := 0
+	v := newClerkVerifier()
+	v.now = func() time.Time { return now }
+	v.fetch = func(context.Context) (*clerk.JSONWebKeySet, error) {
+		calls++
+		if calls == 1 {
+			panic("a bug in the fetch")
+		}
+		return setOf("kid-a"), nil
+	}
+	if _, err := v.key(context.Background(), "kid-a"); err == nil {
+		t.Fatal("a fetch that panicked: want an error")
+	}
+	now = now.Add(jwksRetry)
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	if _, err := v.key(ctx, "kid-a"); err != nil {
+		t.Fatalf("the next caller after a fetch panicked: %v", err)
+	}
+}

@@ -26,8 +26,11 @@ const (
 	// apiWriteTimeout bounds writing a whole answer. The live event stream
 	// lifts it for itself (handlers.StreamHandler).
 	apiWriteTimeout = 120 * time.Second
-	// apiIdleTimeout bounds a kept-alive connection between requests.
-	apiIdleTimeout = 120 * time.Second
+	// apiIdleTimeout bounds a kept-alive connection between requests. It's
+	// longer than Caddy keeps an idle connection to the API (2 minutes, its
+	// reverse_proxy default), so Caddy always closes first: a request Caddy
+	// sends on a connection the API closed at that instant would fail (502).
+	apiIdleTimeout = 3 * time.Minute
 )
 
 // newAPIServer is the API's server on addr, with its timeouts.
