@@ -23,7 +23,7 @@ var watchES = watchWords{
 	Get: watchSection{
 		Head: "2. Cómo conseguirlo",
 		Items: []string{
-			"**Wear OS: Muy pronto en Google Play.** Wear OS 3 o posterior. La app del reloj viene con tafs para Android: cuando esté en Google Play, instálala desde Google Play en tu reloj.",
+			"**Wear OS: En Google Play.** Wear OS 3 o posterior. La app del reloj viene con tafs para Android: instálala desde Google Play en tu reloj.",
 			"**Apple Watch: Con tafs para iPhone.** La app del reloj viene con tafs para iPhone, del App Store, y hace lo mismo, con la aprobación en tu iPhone.",
 			"**No se inicia sesión en el reloj.** Usa tafs en tu teléfono, que tiene que tener la sesión iniciada y estar cerca.",
 		},

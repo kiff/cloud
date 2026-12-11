@@ -23,7 +23,7 @@ var watchIT = watchWords{
 	Get: watchSection{
 		Head: "2. Come averlo",
 		Items: []string{
-			"**Wear OS: In arrivo su Google Play.** Wear OS 3 o successivo. L'app per l'orologio arriva con tafs per Android: quando sarà su Google Play, installala da Google Play sull'orologio.",
+			"**Wear OS: Su Google Play.** Wear OS 3 o successivo. L'app per l'orologio arriva con tafs per Android: installala da Google Play sull'orologio.",
 			"**Apple Watch: Con tafs per iPhone.** L'app per l'orologio arriva con tafs per iPhone dall'App Store e fa le stesse cose, con l'approvazione sul tuo iPhone.",
 			"**Nessun accesso sull'orologio.** Usa tafs sul telefono, che deve aver effettuato l'accesso ed essere vicino.",
 		},

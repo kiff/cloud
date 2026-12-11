@@ -63,7 +63,7 @@ var watchEN = watchWords{
 	Get: watchSection{
 		Head: "2. Get it",
 		Items: []string{
-			"**Wear OS: Coming to Google Play.** Wear OS 3 or later. The watch app comes with tafs for Android: once it's on Google Play, install it from Google Play on your watch.",
+			"**Wear OS: On Google Play.** Wear OS 3 or later. The watch app comes with tafs for Android: install it from Google Play on your watch.",
 			"**Apple Watch: With tafs for iPhone.** The watch app comes with tafs for iPhone, from the App Store, and does the same things, with approving on your iPhone.",
 			"**No sign-in on the watch.** It uses tafs on your phone, which has to be signed in and nearby.",
 		},

@@ -23,7 +23,7 @@ var watchDE = watchWords{
 	Get: watchSection{
 		Head: "2. Hol dir tafs auf die Uhr",
 		Items: []string{
-			"**Wear OS: Bald bei Google Play.** Wear OS 3 oder neuer. Die Uhr-App kommt mit tafs für Android: Sobald sie bei Google Play ist, installiere sie aus Google Play auf deiner Uhr.",
+			"**Wear OS: Bei Google Play.** Wear OS 3 oder neuer. Die Uhr-App kommt mit tafs für Android: Installiere sie aus Google Play auf deiner Uhr.",
 			"**Apple Watch: Mit tafs für iPhone.** Die Watch-App kommt mit tafs für iPhone aus dem App Store und kann dasselbe, wobei du auf deinem iPhone genehmigst.",
 			"**Keine Anmeldung auf der Uhr.** Sie nutzt tafs auf deinem Handy, das angemeldet und in der Nähe sein muss.",
 		},
