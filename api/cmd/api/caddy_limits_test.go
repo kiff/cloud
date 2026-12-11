@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 )
 
 // Caddy, in front of the API, refuses a body over the API's own cap, so a
@@ -88,4 +89,23 @@ func block(t *testing.T, conf, start string) string {
 		t.Fatalf("%q doesn't close", strings.TrimSpace(start))
 	}
 	return rest[:end]
+}
+
+// caddyUpstreamIdle is how long Caddy's reverse_proxy keeps an idle
+// connection to an upstream when the Caddyfile doesn't set it (its
+// transport's keepalive default: IdleConnTimeout in
+// modules/caddyhttp/reverseproxy/httptransport.go, read at v2.11.3, the
+// version on KIFF's box). Read it again when the box's Caddy moves.
+const caddyUpstreamIdle = 2 * time.Minute
+
+// Caddy closes an idle connection to the API before the API does, so Caddy
+// never sends a request on a connection the API is closing.
+func TestCaddyClosesAnIdleConnectionBeforeTheAPI(t *testing.T) {
+	conf := caddyfile(t)
+	if strings.Contains(conf, "keepalive") {
+		t.Fatal("the Caddyfile sets an upstream keepalive: hold apiIdleTimeout above it here")
+	}
+	if apiIdleTimeout <= caddyUpstreamIdle {
+		t.Fatalf("the API closes an idle connection at %v, no later than Caddy's %v", apiIdleTimeout, caddyUpstreamIdle)
+	}
 }
