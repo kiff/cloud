@@ -39,6 +39,7 @@ import (
 	"flag"
 	"fmt"
 	"log/slog"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -271,7 +272,7 @@ func run(args []string) error {
 		// A tool that echoes the control transport is redacted as for a credential.
 		ControlTransport: controlTransport,
 		AppURL:           os.Getenv("KIFF_APP_BASE_URL"),
-		ForwardTimeout:   30 * time.Second,
+		ForwardTimeout:   forwardTimeout,
 		Logger:           logger,
 		Clients:          gateway.PostgresClients{Pool: pool},
 		Operations:       gateway.PostgresCatalog{Pool: pool},
@@ -325,12 +326,6 @@ func run(args []string) error {
 	srv := &http.Server{Addr: *addr, Handler: requestlog.Wrap(logger, mux), ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout: 30 * time.Second, WriteTimeout: 60 * time.Second, IdleTimeout: 120 * time.Second}
 	go func() {
-		<-ctx.Done()
-		sctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-		defer cancel()
-		_ = srv.Shutdown(sctx)
-	}()
-	go func() {
 		t := time.NewTicker(time.Minute)
 		defer t.Stop()
 		for {
@@ -349,10 +344,51 @@ func run(args []string) error {
 			}
 		}
 	}()
-	logger.Info("gateway listening", slog.String("addr", *addr), slog.String("api", apiURL))
-	if err := srv.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
+	ln, err := net.Listen("tcp", *addr)
+	if err != nil {
 		return err
 	}
+	logger.Info("gateway listening", slog.String("addr", *addr), slog.String("api", apiURL))
+	return serve(ctx, srv, ln, drainTimeout, logger)
+}
+
+// forwardTimeout bounds one call to a tool (gateway.Gateway.ForwardTimeout);
+// drainTimeout is how long a stopping gateway lets the calls in flight
+// finish: a call forwarded the moment it's told to stop has its whole
+// forward, plus the margin its decide and its record take. systemd waits 90
+// seconds before it kills the process (scripts/systemd/kiff-gateway@.service
+// sets no stop timeout), so this has to stay inside it.
+const (
+	forwardTimeout = 30 * time.Second
+	drainTimeout   = forwardTimeout + 15*time.Second
+)
+
+// serve runs srv on ln until ctx ends, then stops taking calls and waits,
+// for at most drain, until every call in flight has answered, and only then
+// returns, so nothing the calls use (the database pool, the logger) is
+// closed under them. A call still running at drain's end is cut, and the
+// stale sweep later records it as unknown, never sending it again.
+func serve(ctx context.Context, srv *http.Server, ln net.Listener, drain time.Duration, logger *slog.Logger) error {
+	served := make(chan error, 1)
+	go func() { served <- srv.Serve(ln) }()
+	select {
+	case err := <-served:
+		if errors.Is(err, http.ErrServerClosed) {
+			return nil
+		}
+		return err
+	case <-ctx.Done():
+	}
+	logger.Info("gateway stopping: no new calls; the calls in flight finish", slog.Duration("drain", drain))
+	sctx, cancel := context.WithTimeout(context.Background(), drain)
+	defer cancel()
+	err := srv.Shutdown(sctx)
+	<-served
+	if err != nil {
+		logger.Error("gateway stopped with calls still in flight", slog.Duration("drain", drain), slog.String("err", err.Error()))
+		return fmt.Errorf("drain: %w", err)
+	}
+	logger.Info("gateway stopped: every call in flight answered")
 	return nil
 }
 
