@@ -17,7 +17,7 @@ require (
 	gopkg.in/yaml.v3 v3.0.1
 )
 
-require github.com/go-jose/go-jose/v4 v4.1.6 // indirect
+require github.com/go-jose/go-jose/v4 v4.1.6
 
 require (
 	github.com/DataDog/zstd v1.4.5 // indirect

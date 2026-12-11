@@ -93,7 +93,9 @@ func block(t *testing.T, conf, start string) string {
 
 // caddyUpstreamIdle is how long Caddy's reverse_proxy keeps an idle
 // connection to an upstream when the Caddyfile doesn't set it (its
-// transport's keepalive default).
+// transport's keepalive default: IdleConnTimeout in
+// modules/caddyhttp/reverseproxy/httptransport.go, read at v2.11.3, the
+// version on KIFF's box). Read it again when the box's Caddy moves.
 const caddyUpstreamIdle = 2 * time.Minute
 
 // Caddy closes an idle connection to the API before the API does, so Caddy
