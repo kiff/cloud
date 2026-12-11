@@ -319,7 +319,7 @@ func (h *MandatesHandler) answerHappened(w http.ResponseWriter, r *http.Request)
 		tooloutcome.HappenedAnswer{Happened: *req.Happened, AnsweredBy: id.Subject, AnsweredAt: h.now()})
 	switch {
 	case errors.Is(err, errRoomNotBack), errors.Is(err, errRequestNotReleased):
-		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": err.Error()})
+		writeServerError(w, r, http.StatusServiceUnavailable, err)
 		return
 	case err != nil:
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "the answer was not kept"})

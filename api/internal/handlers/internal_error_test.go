@@ -39,12 +39,17 @@ func TestAnInternalErrorsTextStaysInTheLog(t *testing.T) {
 	}
 }
 
-// No route in the API answers a 500 with an error's own text, in this
-// package or any other: each goes through writeInternal (auth's through
-// writeJSONError, which fixes a 5xx's answer), or answers internalErrorBody
-// after logging it.
+// No route in the API answers a 5xx with an error's own text, in this
+// package or any other. A line is refused when it names a 5xx (http's
+// constant or a literal 5xx number) and either calls .Error() or passes err
+// to a helper that isn't one of those that fix a 5xx's answer (each tested
+// on its own: writeInternal and writeServerError here, writeReceiptError
+// with a failing store, auth's writeJSONError).
 func TestNoHandlerAnswersAFiveHundredWithItsErrorText(t *testing.T) {
-	raw := regexp.MustCompile(`StatusInternalServerError[^\n]*\.Error\(\)|\.Error\(\)[^\n]*StatusInternalServerError`)
+	const fiveXX = `(?:http\.Status(?:InternalServerError|NotImplemented|BadGateway|ServiceUnavailable|GatewayTimeout)|\b5\d\d\b)`
+	withText := regexp.MustCompile(fiveXX + `[^\n]*\.Error\(\)|\.Error\(\)[^\n]*` + fiveXX)
+	passesErr := regexp.MustCompile(`(\w+)\(w,(?: r,)? ` + fiveXX + `, err\)`)
+	fixes := map[string]bool{"writeServerError": true, "writeJSONError": true, "writeReceiptError": true}
 	read := 0
 	err := filepath.WalkDir("../..", func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
@@ -58,8 +63,15 @@ func TestNoHandlerAnswersAFiveHundredWithItsErrorText(t *testing.T) {
 			return err
 		}
 		read++
-		for _, m := range raw.FindAll(b, -1) {
-			t.Errorf("%s answers a 500 with an error's text: %s", path, m)
+		for i, line := range strings.Split(string(b), "\n") {
+			if withText.MatchString(line) {
+				t.Errorf("%s:%d answers a 5xx with an error's text: %s", path, i+1, strings.TrimSpace(line))
+			}
+			for _, m := range passesErr.FindAllStringSubmatch(line, -1) {
+				if !fixes[m[1]] {
+					t.Errorf("%s:%d passes a 5xx's error to %s, which isn't known to keep its text out: %s", path, i+1, m[1], strings.TrimSpace(line))
+				}
+			}
 		}
 		return nil
 	})
@@ -68,5 +80,15 @@ func TestNoHandlerAnswersAFiveHundredWithItsErrorText(t *testing.T) {
 	}
 	if read < 200 {
 		t.Fatalf("read %d files: the scan isn't reading the API", read)
+	}
+}
+
+// writeServerError keeps a 503's status and fixes its body.
+func TestAFiveOhThreeKeepsItsTextOut(t *testing.T) {
+	rec := httptest.NewRecorder()
+	r := httptest.NewRequest(http.MethodGet, "/v1/x", nil)
+	writeServerError(rec, r, http.StatusServiceUnavailable, errors.New(`dial tcp: lookup approvals-secret.internal`))
+	if rec.Code != http.StatusServiceUnavailable || strings.Contains(rec.Body.String(), "approvals-secret") || !strings.Contains(rec.Body.String(), `"internal_error"`) {
+		t.Fatalf("a 503: %d %s", rec.Code, rec.Body.String())
 	}
 }

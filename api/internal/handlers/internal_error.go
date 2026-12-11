@@ -16,3 +16,11 @@ func writeInternal(w http.ResponseWriter, r *http.Request, err error) {
 	slog.Default().ErrorContext(r.Context(), "internal error", slog.String("route", r.Pattern), slog.String("err", err.Error()))
 	writeJSON(w, http.StatusInternalServerError, internalErrorBody)
 }
+
+// writeServerError answers a 5xx other than a plain 500 (a 503 when a store
+// or a check is unreachable) the same way: the status kept, the body fixed,
+// the error's text logged.
+func writeServerError(w http.ResponseWriter, r *http.Request, status int, err error) {
+	slog.Default().ErrorContext(r.Context(), "internal error", slog.String("route", r.Pattern), slog.Int("status", status), slog.String("err", err.Error()))
+	writeJSON(w, status, internalErrorBody)
+}
