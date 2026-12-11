@@ -71,9 +71,10 @@ func TestEveryLanguageHasItsVoiceWords(t *testing.T) {
 	}
 }
 
-// Each item names the same parties and the same limits as consent A v3:
+// Each item names the same parties and the same limits as consent A 3.1:
 // tafs cloud's relay, Microsoft Azure, OpenAI's model run by Microsoft, the
-// 30 days of service logs.
+// short store for misuse checks, the call written in the chat for 30 days,
+// and the 30 days of service logs.
 func TestEveryVoiceItemNamesThePartiesAndTheLogs(t *testing.T) {
 	for lang, w := range voiceText {
 		for _, want := range []string{"tafs cloud", "Microsoft Azure", "OpenAI", "30"} {
@@ -88,12 +89,18 @@ func TestEveryVoiceItemNamesThePartiesAndTheLogs(t *testing.T) {
 	en := voiceText["en"].Text
 	for _, want := range []string{
 		"goes through tafs cloud's relay to Microsoft Azure in the European Union",
-		"it may keep that part for people in Europe to review",
-		"tafs keeps no recording",
+		"It may store it for a short time to check for misuse, and if its automatic checks flag something, people in Europe may review that part.",
+		"tafs keeps no recording, but the whole call is written in the taf's chat as text while you talk",
+		"They're part of the chat, like messages you type, and stay there for 30 days.",
 		"Service logs keep each call's minutes, never what was said, for 30 days.",
 	} {
 		if !strings.Contains(en, want) {
 			t.Errorf("the English item lacks %q", want)
+		}
+	}
+	for _, gone := range []string{"doesn't keep it", "only what you send to the taf"} {
+		if strings.Contains(en, gone) {
+			t.Errorf("the English item still says %q, which consent A 3.1 no longer does", gone)
 		}
 	}
 }
@@ -182,5 +189,51 @@ func TestAzureSpeechRowsInEveryLanguage(t *testing.T) {
 	en, _ := os.ReadFile("subprocessors.templ")
 	if !strings.Contains(string(en), "<td>European Union: an EU Data Zone deployment in Sweden; Microsoft may process it in any EU Member State</td>") {
 		t.Error("the English row's place isn't design §4's, as signed")
+	}
+}
+
+// The speech rows say what consent A 3.1 says about Microsoft: it may store
+// what's said for a short time to check for misuse, and people in Europe may
+// review a part its checks flag. Never that it keeps none of it.
+func TestSpeechRowsSayMicrosoftMayStoreForMisuseChecks(t *testing.T) {
+	store := map[string]string{
+		"":    "Microsoft may store it for a short time to check for misuse, and if its automatic checks flag something, people in Europe may review that part",
+		"de_": "Microsoft kann es kurzzeitig speichern, um auf Missbrauch zu prüfen, und wenn seine automatischen Prüfungen etwas markieren, können Menschen in Europa diesen Teil prüfen",
+		"es_": "Microsoft puede almacenarlo durante un tiempo breve para detectar usos indebidos y, si sus controles automáticos marcan algo, personas en Europa pueden revisar esa parte",
+		"fr_": "Microsoft peut le stocker pendant une courte durée pour détecter les abus et, si ses contrôles automatiques signalent quelque chose, des personnes en Europe peuvent examiner cette partie",
+		"it_": "Microsoft può archiviarlo per breve tempo per controllare eventuali abusi e, se i suoi controlli automatici segnalano qualcosa, persone in Europa possono esaminare quella parte",
+		"nl_": "Microsoft kan het korte tijd opslaan om op misbruik te controleren, en als zijn automatische controles iets markeren, kunnen mensen in Europa dat deel beoordelen",
+		"pl_": "Microsoft może to przez krótki czas przechowywać, aby sprawdzać nadużycia, a jeśli jego automatyczne kontrole coś oznaczą, ludzie w Europie mogą przejrzeć tę część",
+		"pt_": "Microsoft pode armazená-lo durante um curto período para verificar utilizações indevidas e, se as suas verificações automáticas assinalarem algo, pessoas na Europa podem rever essa parte",
+	}
+	keepsNone := regexp.MustCompile(`Microsoft (keeps none of it|behält nichts davon|no guarda nada|n'en garde rien|non ne conserva nulla|bewaart er niets van|nic z tego nie zachowuje|não guarda nada)`)
+	rowOf := func(s, start string) string {
+		j := strings.Index(s, start)
+		if j < 0 {
+			return ""
+		}
+		return s[j : j+strings.Index(s[j:], "</tr>")]
+	}
+	check := func(name, row, want string) {
+		if row == "" {
+			t.Errorf("%s: no speech row", name)
+			return
+		}
+		if !strings.Contains(strings.ReplaceAll(row, "&#39;", "'"), want) {
+			t.Errorf("%s: the speech row doesn't say Microsoft may store it for misuse checks", name)
+		}
+		if keepsNone.MatchString(row) {
+			t.Errorf("%s: the speech row still says Microsoft keeps none of it", name)
+		}
+	}
+	for prefix, want := range store {
+		sub, _ := os.ReadFile(prefix + "subprocessors.templ")
+		dpa, _ := os.ReadFile(prefix + "dpa.templ")
+		check(prefix+"subprocessors.templ", rowOf(string(sub), `<tr id="azure-speech">`), want)
+		check(prefix+"dpa.templ", rowOf(string(dpa), "(Azure AI Speech)</td>"), want)
+	}
+	// The check catches the row as it was before 3.1.
+	if !keepsNone.MatchString("Microsoft keeps none of it, except a part its automatic checks flag as possible misuse") {
+		t.Error("the old words would pass")
 	}
 }
