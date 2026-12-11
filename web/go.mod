@@ -2,7 +2,7 @@ module github.com/kiff/cloud/web
 
 go 1.26.0
 
-toolchain go1.26.10
+toolchain go1.26.12
 
 require github.com/a-h/templ v0.3.819
 

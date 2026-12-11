@@ -2,7 +2,7 @@ module github.com/kiff/cloud/api
 
 go 1.26.0
 
-toolchain go1.26.10
+toolchain go1.26.12
 
 require (
 	github.com/clerk/clerk-sdk-go/v2 v2.6.0
