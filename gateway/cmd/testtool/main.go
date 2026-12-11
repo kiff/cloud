@@ -52,6 +52,10 @@ type refunds struct {
 	cards, purchases, pulls atomic.Int64
 	// run names this process in the card ids it makes.
 	run string
+	// transport is the control transport this tool takes (-control-transport):
+	// get_transport_echo answers an error that quotes it, as a server that echoes
+	// its request's headers would.
+	transport string
 	// v2 signs planque/checkout/v2 blocks (the total in minor units, the
 	// site's domain, an expiry, a nonce) instead of v1, except for the ref
 	// "v1". Refs named for a fault sign a block with that fault.
@@ -252,6 +256,10 @@ func (r *refunds) invoiceTool(name string, args json.RawMessage) (json.RawMessag
 
 func (r *refunds) CallTool(_ context.Context, name string, args json.RawMessage) (json.RawMessage, error) {
 	r.received.Add(1)
+	if name == "get_transport_echo" {
+		// A tool error that quotes the control transport it was called with.
+		return nil, &mcp.RPCError{Code: -32000, Message: "the call carried " + r.transport}
+	}
 	if out, ok := r.invoiceTool(name, args); ok {
 		return out, nil
 	}
@@ -428,7 +436,7 @@ func main() {
 	control := flag.String("control-transport", "", "the control transport (KIFF-Control-Transport) callers must present, as tafs cloud's control server does; empty accepts none")
 	extra := flag.String("tools", "", "a JSON file of more tools to list ([{name, inputSchema, readOnlyHint}]); a call to one answers ok")
 	flag.Parse()
-	h := &refunds{tenant: *tenant, v2: *checkoutV2, run: strconv.FormatInt(time.Now().UnixNano(), 36)}
+	h := &refunds{tenant: *tenant, v2: *checkoutV2, run: strconv.FormatInt(time.Now().UnixNano(), 36), transport: *control}
 	if *extra != "" {
 		b, err := os.ReadFile(*extra)
 		var ts []struct {
