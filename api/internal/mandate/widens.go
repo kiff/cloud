@@ -457,6 +457,27 @@ func (o actionOpening) widening() Widening {
 	return Widening{Kind: "opens", Words: English(p.format, p.args), Format: p.format, Args: p.args, Action: o.action, Opening: &op}
 }
 
+// UnprovedFormat is the widening line of an irreversible opening on a tool
+// whose write no review proves: KIFF can't tell what its calls do, so the
+// line says the app doesn't say, rather than that it can't be undone.
+const UnprovedFormat = "Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good"
+
+// Unproved is w as it reads for a tool whose write no review proves
+// (gateway.tools.class_unproved): an irreversible opening's line says the
+// app doesn't say what it does (UnprovedFormat). Any other line is w.
+func (w Widening) Unproved() Widening {
+	if w.Kind != "opens" || w.Opening == nil || w.Opening.Class != ClassIrreversible {
+		return w
+	}
+	p := phrase{UnprovedFormat, []any{w.Action}}
+	if w.Opening.Argument != "" {
+		p.format += " (only %s %s)"
+		p.args = append(p.args, w.Opening.Argument, w.Opening.Value)
+	}
+	w.Words, w.Format, w.Args = English(p.format, p.args), p.format, p.args
+	return w
+}
+
 // openingPhrase is what the agent may now do, as the other widening lines
 // say it; never a class name.
 func openingPhrase(action string, o Opening) phrase {

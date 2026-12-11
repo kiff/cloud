@@ -183,7 +183,7 @@ func (h *DeviceVerifyHandler) verify(w http.ResponseWriter, r *http.Request) {
 	now := h.now()
 	d, m, key, reason, err := h.checkDevice(r.Context(), id.Tenant, req.Device, message, req.Signature, capability, now)
 	if err != nil {
-		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": err.Error()})
+		writeServerError(w, r, http.StatusServiceUnavailable, err)
 		return
 	}
 	if reason != "" {

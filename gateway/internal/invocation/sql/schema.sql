@@ -298,6 +298,13 @@ ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_conditioned boolean NOT
 -- nothing for it: each of its calls asks its owner whatever a Card counts, so
 -- no Card says it opens them. Written again at each gateway start.
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_unknown boolean NOT NULL DEFAULT false;
+-- class_unproved: the class is irreversible because the tool's write is one no
+-- review proves (gateway Tool.unproved): no reviewed table names it and no
+-- catalog profile says what it does. Its calls are closed like any other
+-- irreversible call, and a Card that opens it reads that its app doesn't say
+-- what it does, never that it can't be undone. Written again at each gateway
+-- start.
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_unproved boolean NOT NULL DEFAULT false;
 
 -- What a relay changed on a tool it registered (PATCH /v1/connections/{name}):
 -- the relay-owned fields (app, destructive_hint, vendor_pins) before and

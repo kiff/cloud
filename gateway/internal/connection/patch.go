@@ -358,7 +358,7 @@ func (t *Tx) SetRelay(ctx context.Context, name string, next, old relayState, ke
 	// Fixed arguments are written only when the relay sent them; COALESCE
 	// keeps the tool's own otherwise (the handler never sends a removal).
 	tag, err := t.tx.Exec(ctx, `UPDATE gateway.tools SET app = $3, destructive_hint = $4, vendor_pins = $5, fixed_args = COALESCE($6, fixed_args), updated_at = now(),
-			class = '', class_opens = NULL, class_conditioned = false, class_unknown = false
+			class = '', class_opens = NULL, class_conditioned = false, class_unknown = false, class_unproved = false
 		WHERE tenant_id = $1 AND name = $2`, t.tenantID, name, next.App, next.DestructiveHint, pinsJSON(next.VendorPins), nullJSON(next.FixedArgs))
 	if err != nil {
 		return err

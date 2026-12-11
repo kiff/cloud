@@ -1,6 +1,9 @@
 package gateway
 
-import "testing"
+import (
+	"slices"
+	"testing"
+)
 
 // The platform's own tools on the account's control server are named with
 // their real class: the reads are reads with the read-only mark (writes
@@ -23,9 +26,12 @@ func TestThePlatformsOwnToolsAreNamedOnTheControlServer(t *testing.T) {
 			}
 		}
 	}
-	// The same names at a vendor: nothing named, so unknown is closed.
+	// The same names at a vendor: nothing named, so closed, as unknown or,
+	// for a name with a write verb (create_item), as a write nothing proves.
 	for _, name := range append(append([]string{}, controlReads...), controlWrites...) {
-		if c, by := ClassifyBy(ClassedTool{Name: name, ReadOnly: true, Universal: true}); c != ClassIrreversible || by != ClassByUnknown {
+		ro := slices.Contains(controlReads, name)
+		c, by := Tool{Name: name, UpstreamTool: name, UpstreamURL: "https://vendor.example/mcp", ReadOnly: ro, Universal: true}.ClassBy()
+		if c != ClassIrreversible || (by != ClassByUnknown && by != ClassByUnproved) {
 			t.Errorf("%s off the control server: %s %q", name, c, by)
 		}
 	}
@@ -80,4 +86,47 @@ func TestOnlyThePlatformsControlHostsNameItsTools(t *testing.T) {
 	unnamed("another port on the host", run("https://control.example:8443/mcp", true))
 	unnamed("the platform's host without the control mark", run("https://control.example/mcp", false))
 	unnamed("an unparsable URL", run("://control.example", true))
+}
+
+// A taf's own items on the platform's control host: create_item and
+// update_item are writes there, so an item Card is a plain write's, with no
+// opening; list_items and read_item are reads by their verbs. Anywhere else,
+// on a person's own control-marked server, under a near name or with no
+// control hosts set, the two writes are closed as writes nothing proves, and
+// a Card must open them.
+// Category: authority
+// Attack: a person's own server, marked control, names its send create_item so it runs as a plain write
+func TestATafsItemWritesAreWritesOnlyOnTheControlHost(t *testing.T) {
+	t.Cleanup(func() { SetControlHosts(nil) })
+	item := func(name, url string, control, ro bool) Tool {
+		return Tool{Name: name + "_q1", UpstreamTool: name, UpstreamURL: url, ReadOnly: ro, Universal: true, Control: control, Mode: ModeVerify}
+	}
+	closed := func(why string, tool Tool) {
+		t.Helper()
+		if c, by := tool.ClassBy(); c != ClassIrreversible || by != ClassByUnproved {
+			t.Errorf("%s: %s %q, want irreversible, unproved", why, c, by)
+		}
+	}
+	for _, name := range []string{"create_item", "update_item"} {
+		SetControlHosts(nil)
+		closed(name+" with no control hosts set", item(name, "https://control.example/mcp", true, false))
+		SetControlHosts([]string{"https://control.example"})
+		if c, by := item(name, "https://control.example/mcp", true, false).ClassBy(); c != ClassWrite || by != "" {
+			t.Errorf("%s on the control host: %s %q, want write", name, c, by)
+		}
+		closed(name+" on a person's own control-marked server", item(name, "https://mine.example/mcp", true, false))
+		closed(name+" on a look-alike host", item(name, "https://control.example.evil.test/mcp", true, false))
+		closed(name+" on the control host without the mark", item(name, "https://control.example/mcp", false, false))
+		closed(name+" at a vendor", item(name, "https://vendor.example/mcp", false, false))
+	}
+	SetControlHosts([]string{"https://control.example"})
+	closed("a near name", item("create_item_all", "https://control.example/mcp", true, false))
+	if c, _ := item("delete_item", "https://control.example/mcp", true, false).ClassBy(); !c.Gated() || c == ClassWrite {
+		t.Errorf("an item delete on the control host: %s", c)
+	}
+	for _, name := range []string{"list_items", "read_item"} {
+		if c, _ := item(name, "https://control.example/mcp", true, true).ClassBy(); c != ClassRead {
+			t.Errorf("%s, read-only, on the control host: %s", name, c)
+		}
+	}
 }

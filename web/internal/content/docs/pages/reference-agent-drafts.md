@@ -19,6 +19,26 @@ Submit the draft, have a person confirm it, then claim the agent's key; nothing 
 A draft expires after 24 hours. `DELETE /v1/me/agent-drafts/{id}`
 discards one not yet claimed and revokes any Cards it issued.
 
+## Coach on a computer that can't approve
+
+A view-only session (a computer whose key can't sign approvals) may
+submit one draft only: Setup's `no_tools` draft, while Setup has never
+held a key, signed with its device key. Any other draft from it answers
+`403 view_only`. Its answer never carries `claim_secret`. It carries
+`sealed_claim` instead: the claim secret sealed to tafs cloud, which
+alone can open it and claim the key.
+
+- **Seal:** HPKE (RFC 9180), base mode, with a fresh ephemeral key for
+  each seal. KEM DHKEM(X25519, HKDF-SHA256), KDF HKDF-SHA256, AEAD
+  AES-256-GCM. `info` is `kiff/sealed-claim/v1 ` followed by the key id.
+- **Wire:** `<kid>.<b64>`, where `b64` is base64url without padding of
+  `enc` (32 bytes) followed by the ciphertext.
+- **Plaintext:** JSON `{"v": 1, "kid", "tenant_id", "draft_id",
+  "agent_id", "claim_secret", "expires_at"}`. `agent_id` is Setup's.
+  `expires_at` is RFC 3339 UTC and is the draft's own expiry. The opener
+  refuses a blob for another account, draft or agent, a blob past its
+  expiry, or one under another key id.
+
 ## One fingerprint for an install
 
 When a held call installs the version this draft describes

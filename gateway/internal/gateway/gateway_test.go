@@ -389,6 +389,9 @@ type fakeTool struct {
 	wantBearer string
 	// failWith, when set, is every call's error, its {bearer} the bearer sent: an upstream that echoes it.
 	failWith string
+	// rpcFail, when set, is every call's JSON-RPC error message: a tool that
+	// answered with an error.
+	rpcFail string
 }
 
 func (f *fakeTool) CallTool(ctx context.Context, url, bearer, tool string, args json.RawMessage) (json.RawMessage, error) {
@@ -406,6 +409,10 @@ func (f *fakeTool) CallTool(ctx context.Context, url, bearer, tool string, args 
 	if f.failWith != "" {
 		f.mu.Unlock()
 		return nil, errors.New(strings.ReplaceAll(f.failWith, "{bearer}", bearer))
+	}
+	if f.rpcFail != "" {
+		f.mu.Unlock()
+		return nil, &mcp.RPCError{Code: -32000, Message: f.rpcFail}
 	}
 	if f.wantBearer != "" && bearer != f.wantBearer {
 		f.mu.Unlock()
@@ -508,6 +515,8 @@ type rig struct {
 	trialRun string
 	// headers are sent on every request, as the agent's client would.
 	headers map[string]string
+	// added are sent after headers with Add, so one can be given twice.
+	added [][2]string
 	// runGrant, when set, is sent as KIFF-Run-Grant on calls.
 	runGrant string
 }
@@ -551,6 +560,9 @@ func (r *rig) rpc(t *testing.T, key, method string, params any) (int, map[string
 	req.Header.Set("Authorization", "Bearer "+key)
 	for k, v := range r.headers {
 		req.Header.Set(k, v)
+	}
+	for _, kv := range r.added {
+		req.Header.Add(kv[0], kv[1])
 	}
 	if r.runGrant != "" {
 		req.Header.Set(gateway.RunGrantHeader, r.runGrant)

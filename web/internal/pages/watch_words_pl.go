@@ -23,7 +23,7 @@ var watchPL = watchWords{
 	Get: watchSection{
 		Head: "2. Jak go zdobyć",
 		Items: []string{
-			"**Wear OS: Wkrótce w Google Play.** Wear OS 3 lub nowszy. Aplikacja na zegarek jest dostarczana razem z tafs na Androida: gdy będzie w Google Play, zainstaluj ją z Google Play na zegarku.",
+			"**Wear OS: W Google Play.** Wear OS 3 lub nowszy. Aplikacja na zegarek jest dostarczana razem z tafs na Androida: zainstaluj ją z Google Play na zegarku.",
 			"**Apple Watch: Z tafs na iPhone'a.** Aplikacja na zegarek jest dostarczana razem z tafs na iPhone'a z App Store i robi to samo, z zatwierdzaniem na Twoim iPhonie.",
 			"**Bez logowania na zegarku.** Korzysta z tafs na Twoim telefonie, który musi być zalogowany i w pobliżu.",
 		},
@@ -31,7 +31,7 @@ var watchPL = watchWords{
 	Act: watchSection{
 		Head: "3. Odrzucanie i blokowanie",
 		Items: []string{
-			"**Twój zegarek potrzebuje blokady ekranu i musi być odblokowany.** Inaczej mówi: „Aby odrzucać lub blokować z tego zegarka, ustaw blokadę ekranu i odblokuj go.”",
+			"**Twój zegarek potrzebuje blokady ekranu i musi być odblokowany.** Inaczej mówi: „Aby wysyłać, odrzucać lub blokować z tego zegarka, ustaw blokadę ekranu i odblokuj go.”",
 			"**Robi to Twój telefon,** własnym kluczem, a zegarek pokazuje wynik, gdy jest gotowe, na przykład „Odrzucono. Nic nie zostało wysłane.”",
 			"Jeśli ktoś w międzyczasie odpowiedział na wywołanie, zegarek mówi „Już odpowiedziano albo zakończono.”",
 		},

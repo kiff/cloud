@@ -335,6 +335,18 @@ func (s Subscription) DeferredTo() string {
 	return ""
 }
 
+// deferring is the index of the line item a deferred plan change replaces when its period ends, while that period
+// still runs at now: the item the subscription entitles until then, whatever expiry the item replacing it shows. -1
+// with none.
+func (s Subscription) deferring(now time.Time) int {
+	for i, li := range s.LineItems {
+		if li.DeferredItemReplacement != nil && li.DeferredItemReplacement.ProductID != "" && li.ExpiryTime.After(now) {
+			return i
+		}
+	}
+	return -1
+}
+
 // Expires is when its current period ends.
 func (s Subscription) Expires() time.Time {
 	var at time.Time

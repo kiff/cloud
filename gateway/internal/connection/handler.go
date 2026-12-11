@@ -58,6 +58,11 @@ type Handler struct {
 	// KIFF_PLANQUE_URLS): a tool on their host is a vendor's, never the
 	// account's control server, whichever is connected first.
 	RelayURLs []string
+	// ControlTransport is the secret the gateway's client sends the
+	// account's control server (gateway.ControlTransportHeader). A listing
+	// that echoes it, in its error or its tools, is redacted like the
+	// connection's own credential (listTools).
+	ControlTransport string
 	// ClassLog logs, for each tool connected, where KIFF's own class differs
 	// from the read_only its connector sent (K4 step 1, KIFF_CLASS_LOG=on):
 	// the tool, its app and both values, never anything from a call.
@@ -419,7 +424,7 @@ func (h *Handler) discover(w http.ResponseWriter, r *http.Request, c caller) {
 		writeErr(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	tools, err := h.Remote.ListTools(r.Context(), u.String(), req.Credential)
+	tools, err := h.listTools(r.Context(), u.String(), req.Credential)
 	if err != nil {
 		writeErr(w, http.StatusBadGateway, secret.Redact("KIFF could not list the tools at that URL: "+err.Error(), req.Credential))
 		return

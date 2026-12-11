@@ -48,7 +48,7 @@ func TafsPrivacyZH() templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<article class=\"legal prose\"><header class=\"legal-head\"><p class=\"legal-badge\">tafs · 隱私權政策</p><h1>tafs 隱私權政策</h1><p class=\"legal-meta\"><strong>最後更新：</strong>2026 年十二月 4 日。</p><p class=\"legal-disclaimer\">本政策說明 tafs（KIFF 適用於 iPhone、iPad、Android 與電腦的應用程式）如何處理個人資料。tafs 是 KIFF Cloud 的一部分，因此<a href=\"/zh/privacy\">KIFF 隱私權政策</a>也適用於它，以及本頁未涵蓋的事項。問題請洽：<a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>。</p></header><section id=\"who-we-are\"><h2>1. 我們是誰</h2><p>tafs 由 <strong>Kiff Agents OÜ</strong> 提供，該公司為於愛沙尼亞成立的私人有限公司（登記代碼 17372313，VAT 號碼 EE102924327），地址為 Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estonia。歐盟一般資料保護規則（GDPR）適用於我們的處理。</p></section><section id=\"scope\"><h2>2. 本政策涵蓋什麼</h2><p>適用於 iPhone、iPad、Android 與電腦（Mac、Windows 與 Linux）的 tafs 應用程式，以及其背後的服務，包括連接公司工具的 Setup，與保管這些連線的 planque。在 tafs 中，公司把工作交給 AI 代理（即 taf），它在 KIFF Card 之內工作。</p></section><section id=\"roles\"><h2>3. 我們的角色</h2><p>對於您的帳戶與登入資料，以及我們自身服務的營運資料，我們是<strong>資料控管者</strong>。對於 tafs 替貴公司保管的內容，也就是每個 taf 的執行、對話、報告、記憶備註及其交付的檔案，我們代表貴公司擔任<strong>資料處理者</strong>。貴公司是該等資料的控管者，<a href=\"/legal/dpa\">DPA</a> （英文）規範該關係。</p></section><section id=\"data\"><h2>4. tafs 蒐集什麼</h2><ul><li><strong>您的帳戶：</strong>您以 KIFF 帳戶登入 tafs。在手機或平板上，應用程式把您的工作階段保存在裝置的 Keychain（在 Android 上為其加密儲存空間）。在電腦上，它為您的使用者帳戶以密封方式保存：在 Windows PC 上使用 Windows 本身的資料保護，在 Linux 上存於您的 keyring，在 Mac 上存於其 Keychain。電腦的工作階段最長持續 90 天。</li><li><strong>您的裝置：</strong>應用程式會產生一把永不離開裝置的簽章金鑰：存放於 iPhone、iPad 或 Mac 的 Secure Enclave、Android 裝置的 Keystore，或 Windows PC 的 TPM。在 Linux 上，以及沒有 Secure Enclave 的 Mac 上，金鑰是存放於您的 keyring 或 Keychain 的軟體金鑰，該電腦可顯示等著您的事項但無法核准；您在手機上核准")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<article class=\"legal prose\"><header class=\"legal-head\"><p class=\"legal-badge\">tafs · 隱私權政策</p><h1>tafs 隱私權政策</h1><p class=\"legal-meta\"><strong>最後更新：</strong>2026 年十二月 12 日。</p><p class=\"legal-disclaimer\">本政策說明 tafs（KIFF 適用於 iPhone、iPad、Android 與電腦的應用程式）如何處理個人資料。tafs 是 KIFF Cloud 的一部分，因此<a href=\"/zh/privacy\">KIFF 隱私權政策</a>也適用於它，以及本頁未涵蓋的事項。問題請洽：<a href=\"mailto:privacy@kiff.dev\">privacy@kiff.dev</a>。</p></header><section id=\"who-we-are\"><h2>1. 我們是誰</h2><p>tafs 由 <strong>Kiff Agents OÜ</strong> 提供，該公司為於愛沙尼亞成立的私人有限公司（登記代碼 17372313，VAT 號碼 EE102924327），地址為 Tööstuse tn 75-71, Põhja-Tallinna linnaosa, Tallinn 10416, Estonia。歐盟一般資料保護規則（GDPR）適用於我們的處理。</p></section><section id=\"scope\"><h2>2. 本政策涵蓋什麼</h2><p>適用於 iPhone、iPad、Android 與電腦（Mac、Windows 與 Linux）的 tafs 應用程式，以及其背後的服務，包括連接公司工具的 Setup，與保管這些連線的 planque。在 tafs 中，公司把工作交給 AI 代理（即 taf），它在 KIFF Card 之內工作。</p></section><section id=\"roles\"><h2>3. 我們的角色</h2><p>對於您的帳戶與登入資料，以及我們自身服務的營運資料，我們是<strong>資料控管者</strong>。對於 tafs 替貴公司保管的內容，也就是每個 taf 的執行、對話、報告、記憶備註及其交付的檔案，我們代表貴公司擔任<strong>資料處理者</strong>。貴公司是該等資料的控管者，<a href=\"/legal/dpa\">DPA</a> （英文）規範該關係。</p></section><section id=\"data\"><h2>4. tafs 蒐集什麼</h2><ul><li><strong>您的帳戶：</strong>您以 KIFF 帳戶登入 tafs。在手機或平板上，應用程式把您的工作階段保存在裝置的 Keychain（在 Android 上為其加密儲存空間）。在電腦上，它為您的使用者帳戶以密封方式保存：在 Windows PC 上使用 Windows 本身的資料保護，在 Linux 上存於您的 keyring，在 Mac 上存於其 Keychain。電腦的工作階段最長持續 90 天。</li><li><strong>您的裝置：</strong>應用程式會產生一把永不離開裝置的簽章金鑰：存放於 iPhone、iPad 或 Mac 的 Secure Enclave、Android 裝置的 Keystore，或 Windows PC 的 TPM。在 Linux 上，以及沒有 Secure Enclave 的 Mac 上，金鑰是存放於您的 keyring 或 Keychain 的軟體金鑰，該電腦可顯示等著您的事項但無法核准；您在手機上核准")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -61,7 +61,7 @@ func TafsPrivacyZH() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "。沒有 TPM 的 Windows PC 無法登入 tafs。KIFF 保存金鑰的公開部分、裝置的名稱與平台，以及新增與最後使用的時間，以便檢查您對被擱置呼叫的回覆及您對連線的核准。</li><li><strong>您的手錶：</strong>手錶不保存密碼或金鑰，只與您配對的手機溝通，且從不核准。在您允許 AI 之後，它僅以文字、透過手機，把您所說的話傳給 Coach 或您選擇的 taf。手錶自己的語音服務（Apple 或 Google 的）把您的話轉成該文字。在 Wear OS 上，若它在您說完之前停止，則由您手機自己的辨識器在手機上代為處理。手錶僅在有螢幕鎖定或密碼且已解鎖時，才能拒絕、停止或傳給 Coach 或 taf。您傳給 taf 的內容會進入該 taf 自己的對話，就像您在手機上寫的一樣。taf 的對話（含金額）每次開啟時都透過手機讀取，手錶只保存下方其各自段落所說明的最近訊息。在應用程式關閉時，您的手機會透過系統本身的手機與手錶連線（Apple Watch 上為 Apple 的，Wear OS 上為 Google Play 服務的），把新的回覆和訊息轉給手錶；該連線只會在手錶收下之前，把它們保留在手機和手錶上。喚醒手機的推播不含任何文字。在您沒有看手錶時送達的回覆，也會以通知顯示在您的 iPhone 和 Apple Watch 或 Wear OS 手錶上，顯示其文字，但不顯示應用程式依貨幣符號、代碼或名稱辨識出的金額，並保留到您關閉為止；鎖定中的 Wear OS 手錶只會顯示有回覆已準備好。</li><li><strong>Apple Watch：</strong>它顯示您的 taf 及其頁面，但不保存。它保存您的收件匣，存在鎖定時無法讀取的檔案中：每個被擱置的呼叫記為其 taf 的名稱與所要求的事，不含應用程式依貨幣符號、代碼或名稱辨識出的金額，以及 Coach 對您從手錶傳送內容的回覆（文字）。若您在手錶上登出，它也會保存您已登出這件事，直到您在手錶上再次登入。除此之外，除非手錶有密碼，否則它什麼也不保存。收件匣會在您於手錶登出或您的 iPhone 登出時，或下次應用程式在沒有密碼的情況下開啟或關閉時消失。它不錄音，且它顯示的唯一通知是您 iPhone 的通知。為了讓對話能立即開啟，它也會保存您在手錶上開啟的最多 20 個對話（Coach 與您的 taf 的對話）中，每個對話最近的 30 則訊息，僅限文字，且不含應用程式依貨幣符號、代碼或名稱辨識出的金額，並與收件匣一樣上鎖；收件匣刪除時，以及對話 30 天未開啟時，這些訊息就會刪除。如果您將給 Coach 的訊息留待稍後傳送，手錶也會以文字形式將這一則訊息保存在自己的檔案中，與收件匣一樣上鎖，並在您的 iPhone 回來時傳送。訊息會在傳送後、您刪除時、您或您的 iPhone 登出時，或手錶不再設有密碼時刪除。</li><li><strong>Wear OS：</strong>它顯示您帳戶的電子郵件與今天的行事曆，但不保存。為了能立即開啟，它以加密方式保存等著您的事項數量，以及每個 taf 的名稱和它是否已停止或暫停：從不含金額、被擱置呼叫的細節或 taf 的對話。這些資料會在您登出、手錶鎖定或離開您的手腕時，以及 24 小時後清除。它保存您的收件匣，每一行是 taf 的名稱與它所說的話，不含應用程式依貨幣符號、代碼或名稱辨識出的金額，以及一則留待稍後的訊息（文字）。在手錶或手機上登出，會清除全部。為了其磚（tile），它也保存等著您的事項數量，僅在手錶解鎖時顯示，並在您登出時，或下次磚在手錶鎖定或沒有螢幕鎖定的情況下顯示時清除。在您於手錶登出後，它會保存您已登出的記錄，直到您再次登入。收件匣也會在下次應用程式於手錶鎖定或沒有螢幕鎖定時開啟或關閉時消失。留待稍後的訊息會留著，直到您傳送或刪除，因為是您要求傳送它。若手錶的語音服務在您說完之前停止，手錶會把錄音傳給您的手機，由手機自己把它轉成文字，從不在伺服器上。錄音在文字回來或您取消後，於兩邊都會刪除，最長 2 分鐘。只有文字會繼續傳給 Coach 或您的 taf。taf 的結果可能留在手錶的通知中，直到您關閉它或在手錶上登出。為了讓對話能立即開啟，它也會保存您在手錶上開啟的最多 20 個對話（Coach 與您的 taf 的對話）中，每個對話最近的 30 則訊息，僅限文字，且不含應用程式依貨幣符號、代碼或名稱辨識出的金額，並加密；當您在手錶或手機上登出時，以及對話 30 天未開啟時，這些訊息就會刪除，而沒有螢幕鎖定的手錶完全不保存。留待稍後傳送的訊息，在手錶不再設有螢幕鎖定時也會刪除。</li><li><strong>通行金鑰（passkey）：</strong>當您在電腦上以通行金鑰核准，例如 Windows Hello 或安全金鑰，您的臉部、指紋或 PIN 留在電腦自己的系統中。KIFF 保存通行金鑰的公開金鑰、其 ID、一個計數器與一個名稱，從不保存任何機密內容，並拒絕同步到其他裝置的通行金鑰。</li><li><strong>通知：</strong>在手機、平板或執行 iPad 應用程式的 Mac 上，當您開啟通知時，我們保存裝置的推播權杖，連同您的 KIFF 個人 ID，以及應用程式所顯示的語言。通知經由 Apple 或 Google 送出，只帶哪個 taf 與它想要什麼，而在門的通知中，帶有來信者的名字或電子郵件地址：從不含金額或請求的細節。應用程式在裝置本身從 KIFF 加上這些內容，因此已解鎖手機的通知可顯示金額、商家或人。鏡像此類通知的手錶也可能顯示相同內容。在已鎖定的 Android 手機上，它只顯示「taf 需要您」，已鎖定的 iPhone 也是如此，除非您已把其預覽設為一律顯示。在 Windows PC、Linux 電腦，或執行 macOS 12 應用程式的 Mac 上，通知由應用程式在執行時自行產生，沒有推播權杖，也不經過其他公司。在 Windows 與 Linux 上，通知顯示哪個 taf、它想做什麼、金額、原因與期限；在 macOS 12 應用程式上，當您開啟後，它們顯示 KIFF 對該呼叫的說法，而鎖定的螢幕顯示 Mac 預覽設定所允許的內容。在 Windows 上，通知預設關閉，直到您開啟，且在螢幕鎖定時只顯示「taf 需要您」。螢幕鎖定前已顯示的通知，其細節保留在 Windows 的通知清單中。在 Linux 上，通知預設開啟，直到您關閉，且鎖定的螢幕顯示什麼取決於您的桌面。會把更新傳給手錶的手機，即使關閉通知，也會讓推播權杖保持註冊，只為了讓靜默推播喚醒手機，把更新傳給手錶；這種推播不含任何文字，也不顯示任何內容。</li><li><strong>語言：</strong>tafs 服務保存帳戶的語言（來自最後與 Coach 對話的人），最長三個月，讓 taf 的報告以該語言送達。</li><li><strong>您的工具：</strong>當您連接工具時，您在該工具自己的提供者處登入。對於 planque 自行登入的應用程式（如 Stripe）或您提供的金鑰，planque 為貴公司加密保存該權杖或金鑰。對於受管理的連線，planque 合作的連線服務 Composio 保存登入，而 planque 只保存連線的記錄與您核准的工具（見 <a href=\"#google\">Google 使用者資料</a>）。連線的記錄可包含所登入的帳戶（其名稱或電子郵件，以及其提供者（受管理的連線則為 Composio）給它的識別碼；若是銀行，則為組織名稱、其所在國家及其識別碼的最後幾個字元），在您登入時向提供者讀取，讓應用程式能向您顯示是哪一個、讓重新開始的登入只能以同一個帳戶完成，並且若是銀行，讓發票只帶有其國家要求的欄位。KIFF 僅對 <a href=\"/subprocessors#composio\">/subprocessors</a> （英文） 所列的應用程式使用受管理的連線。</li><li id=\"app-events\"><strong>應用程式事件：</strong>若您為某個 taf 核准一個應用程式的事件，例如一筆新訂單，應用程式會告知連線服務 Composio，再由 Composio 告知 planque。planque 將發生的事轉交給 tafs，只保存到送達為止；Composio 可能如同保存受管理連線呼叫的輸入與回應一樣，將其保存在其位於美國的記錄中最長一年。taf 的執行會像讀取工具傳回的內容一樣讀取它，因此它會隨該次執行送往 AI 模型，並與該次執行一樣保存。在 taf 準備好讀取之前剛到達的事件，最多等候 10 分鐘。在帳戶沒有點數期間，或在 taf 等候您同意使用 AI 期間到達的事件，最多等候 48 小時，之後被回報為未獲回應，並在其後一天內刪除。</li><li><strong>您的瀏覽器（Chrome）：</strong>當您將 tafs 擴充功能與手機配對後，taf 可以在您配對的 Chrome 設定檔中工作，且僅限其連線所列的網站。它會在您看得到、可暫停或停止的分頁群組中開啟自己的分頁，而當您碰其中一個分頁時，它就會暫停。您從擴充功能側邊欄啟動的 taf，若您在該視窗所在的分頁位於其連線的某個網站上，就會改在該分頁中工作：該分頁會加入它的群組，被視為它自己的分頁，並在 taf 停止時保持開啟。只有在該頁面正是它需要的第一個頁面時，它才會加入該分頁。在那裡，它只能在自己的網站上點按和輸入。在該分頁中，它就地讀取頁面，其他頁面則在它自己的分頁中開啟；只有它在那裡執行的步驟（例如點按）會讓您的分頁換頁，而且只限於它的網站之內。它以文字與表單欄位的形式讀取這些頁面，並移除密碼、卡片與代碼欄位，從不讀取您的其他分頁或其他網站。在這些文字中，卡號只保留最後四碼，而金鑰、權杖、IBAN 以及含有密碼或權杖的連結，凡能辨識者都會被遮蔽。該文字會作為該次執行的一部分傳給我們的 AI 提供者，並像任何工具的結果一樣與該次執行一併保存。每一步都會連同網站與欄位名稱記入紀錄，從不記錄在機密欄位中輸入的內容。對於 taf 所做的每一項變更，KIFF 會保存變更前後的頁面（為已移除上述欄位的文字），最長 30 天，並在您中斷連線或刪除帳號時更早刪除。這些頁面可能顯示他人的資料，例如您的客戶；KIFF 為您處理這些資料，以處理者身分。擴充功能在您的電腦上保存它自己的金鑰、它與 KIFF 的工作階段，以及在其中開始的 Coach 對話清單，從不保存您的密碼：遇到登入頁面時，taf 會停下來，請您在自己的分頁中自行登入。您也可以從擴充功能的側邊欄與 Coach 交談。只有在您於擴充功能中允許後，Coach 才會讀取頁面；這是一項獨立的同意，您可以在那裡撤回，而且您隨時都可以不附頁面傳送訊息。當您在那裡傳訊息給 Coach 時，最前方的頁面只會以其可見文字隨該則訊息送出，絕不包括您輸入的內容；金融、成人或盜版網站、密碼管理工具，以及您為 Coach 關閉的網站除外。欄位中的值和密碼不會被讀取；卡號只保留最後四碼；金鑰和已標示的機密會被遮蔽。頁面文字中以英文、法文、西班牙文或德文標明為一次性驗證碼的代碼也會被遮蔽。頁面只為該則訊息送往我們的 AI 供應商；tafs 只保留頁面到回答完成為止，並將網站名稱以「讀取：」的形式與您的對話一起保留 30 天。Coach 的回答可能引用該頁面，並會像任何回答一樣與您的對話一起保留。您在那裡傳給 taf 的訊息也是如此，適用同一項同意，但僅限於該 taf 自己的網站：在其他網站上不會讀取任何內容，在那一輪中 taf 只會讀取，其回覆可能引用頁面內容。側邊欄會顯示自您配對該 Chrome 以來在其中開始的對話；您的其他對話會留在您的手機和其他裝置上。當 taf 為了您從其他裝置傳送的訊息而在該 Chrome 中工作時，側邊欄也會顯示那次執行：該訊息、它的步驟和回答，但絕不顯示該對話的其餘部分，直到您刪除該對話、取消配對該 Chrome，或把 taf 移到另一個 Chrome 為止。您也可以在那裡為訊息附加檔案：和在 tafs app 中附加的檔案一樣，檔案會隨該則訊息送往我們的 AI 供應商，並與訊息一起保留 30 天，若對話被移除則更早刪除（沒有任何訊息使用的檔案約一小時），而且只有附加檔案的人能開啟它。它也會保存與您手機的配對、您為 Coach 關閉的網站，以及此 Chrome 設定檔的一組隨機 ID；這組 ID 會在每次配對時傳給 KIFF，讓您的手機認得這個 Chrome。解除安裝會刪除全部內容；取消配對則會刪除 ID 和為 Coach 關閉的網站以外的全部內容。未經您在手機上核准，taf 絕不付款。對於每個執行動作的步驟（點擊、輸入、送出）包括您核准的步驟，它還會保留一張該頁面的螢幕截圖，在動作前一刻拍下，供紀錄之用；只讀取的頁面從不拍，金融、成人或盜版網站和密碼管理工具上也從不拍，而且拍攝前會先隱藏密碼、卡片和代碼欄位。看起來像卡號或金鑰的文字也會被塗黑，但以其他方式書寫的內容仍可能顯示出來。螢幕截圖保存在加密的儲存空間中，與該步驟綁定，保存 30 天後自動刪除，您中斷連線、取消這個 Chrome 的配對或刪除帳號時會更早刪除。這些保存的螢幕截圖絕不會傳給我們的 AI 供應商。您可以在 taf 的活動中，於各步驟下看到每一張。只有在您帳戶的 AI 同意涵蓋圖片時才會拍攝螢幕截圖；若未涵蓋，taf 會在您的 Chrome 中完全不拍攝截圖地作業。如果您帳戶的 AI 同意涵蓋圖片，taf 也可能將它正在作業的頁面螢幕截圖傳給我們的 AI 供應商，拍攝方式相同：密碼、卡片和代碼欄位會先隱藏，且金融、成人或盜版網站和密碼管理工具上從不拍攝。該截圖只會在其步驟下保留一個數位指紋（雜湊值）。tafs 依據一份清單和網址中的字詞，辨識金融網站（銀行、付款、投資、加密貨幣和錢包）、成人和盜版網站，以及密碼管理工具；它沒有辨識出的網站，會和其他網站一樣處理。郵件、健康和政府網站不在其中：taf 只有在其 Card 指名某個這類網站時才會在上面作業，和其他網站一樣。</li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "。沒有 TPM 的 Windows PC 無法登入 tafs。KIFF 保存金鑰的公開部分、裝置的名稱與平台，以及新增與最後使用的時間，以便檢查您對被擱置呼叫的回覆及您對連線的核准。</li><li><strong>您的手錶：</strong>手錶不保存密碼或金鑰，只與您配對的手機溝通，且從不核准。在您允許 AI 之後，它僅以文字、透過手機，把您所說的話傳給 Coach 或您選擇的 taf。手錶自己的語音服務（Apple 或 Google 的）把您的話轉成該文字。在 Wear OS 上，若它在您說完之前停止，則由您手機自己的辨識器在手機上代為處理。手錶僅在有螢幕鎖定或密碼且已解鎖時，才能拒絕、停止或傳給 Coach 或 taf。您傳給 taf 的內容會進入該 taf 自己的對話，就像您在手機上寫的一樣。taf 的對話（含金額）每次開啟時都透過手機讀取，手錶只保存下方其各自段落所說明的最近訊息。在應用程式關閉時，您的手機會透過系統本身的手機與手錶連線（Apple Watch 上為 Apple 的，Wear OS 上為 Google Play 服務的），把新的回覆和訊息轉給手錶；該連線只會在手錶收下之前，把它們保留在手機和手錶上。喚醒手機的推播不含任何文字。在您沒有看手錶時送達的回覆，也會以通知顯示在您的 iPhone 和 Apple Watch 或 Wear OS 手錶上，顯示其文字，但不顯示應用程式依貨幣符號、代碼或名稱辨識出的金額，並保留到您關閉為止；鎖定中的 Wear OS 手錶只會顯示有回覆已準備好。</li><li><strong>Apple Watch：</strong>它顯示每個 taf 的頁面，但不保存。為了立即開啟，它會在鎖定時無法讀取的檔案中，且僅在手錶設有密碼時，保存每個 taf 的名稱以及它是否已停止或暫停。這些資料會在您或您的 iPhone 登出時、下次 app 在沒有密碼的情況下開啟或關閉時，以及 24 小時後刪除。它保存您的收件匣，存在鎖定時無法讀取的檔案中：每個被擱置的呼叫記為其 taf 的名稱與所要求的事，不含應用程式依貨幣符號、代碼或名稱辨識出的金額，以及 Coach 對您從手錶傳送內容的回覆（文字）。若您在手錶上登出，它也會保存您已登出這件事，直到您在手錶上再次登入。除此之外，除非手錶有密碼，否則它什麼也不保存。收件匣會在您於手錶登出或您的 iPhone 登出時，或下次應用程式在沒有密碼的情況下開啟或關閉時消失。它顯示的唯一通知是您 iPhone 的通知。當您在設有密碼的手錶上點一下麥克風，它會錄下您說的話，最長 30 秒，並只將錄音傳送到與其配對的 iPhone。您的 iPhone 會在 iPhone 本機上以自己的語音辨識將其轉為文字，然後刪除錄音：沒有任何錄音會傳到 KIFF 或任何語音服務，且每份副本最多 2 分鐘內就會消失。如果 app 在此之前關閉或轉到背景，其副本會在 app 再次執行後 2 分鐘內刪除。您在傳送前會先在手錶上閱讀文字。當您 iPhone 上 tafs 的語音辨識已關閉時（「設定」›「隱私權與安全性」›「語音辨識」），不會有任何內容轉為文字，您可以改為輸入訊息。您用鍵盤聽寫的內容，會如上所述經過手錶本身的語音服務。為了讓對話能立即開啟，它也會保存您在手錶上開啟的最多 20 個對話（Coach 與您的 taf 的對話）中，每個對話最近的 30 則訊息，僅限文字，且不含應用程式依貨幣符號、代碼或名稱辨識出的金額，並與收件匣一樣上鎖；收件匣刪除時，以及對話 30 天未開啟時，這些訊息就會刪除。如果您將給 Coach 的訊息留待稍後傳送，手錶也會以文字形式將這一則訊息保存在自己的檔案中，與收件匣一樣上鎖，並在您的 iPhone 回來時傳送。訊息會在傳送後、您刪除時、您或您的 iPhone 登出時，或手錶不再設有密碼時刪除。</li><li><strong>Wear OS：</strong>它顯示您帳戶的電子郵件與今天的行事曆，但不保存。為了能立即開啟，它以加密方式保存等著您的事項數量，以及每個 taf 的名稱和它是否已停止或暫停：從不含金額、被擱置呼叫的細節或 taf 的對話。這些資料會在您登出、手錶鎖定或離開您的手腕時，以及 24 小時後清除。它保存您的收件匣，每一行是 taf 的名稱與它所說的話，不含應用程式依貨幣符號、代碼或名稱辨識出的金額，以及一則留待稍後的訊息（文字）。在手錶或手機上登出，會清除全部。為了其磚（tile），它也保存等著您的事項數量，僅在手錶解鎖時顯示，並在您登出時，或下次磚在手錶鎖定或沒有螢幕鎖定的情況下顯示時清除。在您於手錶登出後，它會保存您已登出的記錄，直到您再次登入。收件匣也會在下次應用程式於手錶鎖定或沒有螢幕鎖定時開啟或關閉時消失。留待稍後的訊息會留著，直到您傳送或刪除，因為是您要求傳送它。若手錶的語音服務在您說完之前停止，手錶會把錄音傳給您的手機，由手機自己把它轉成文字，從不在伺服器上。錄音在文字回來或您取消後，於兩邊都會刪除，最長 2 分鐘。只有文字會繼續傳給 Coach 或您的 taf。taf 的結果可能留在手錶的通知中，直到您關閉它或在手錶上登出。為了讓對話能立即開啟，它也會保存您在手錶上開啟的最多 20 個對話（Coach 與您的 taf 的對話）中，每個對話最近的 30 則訊息，僅限文字，且不含應用程式依貨幣符號、代碼或名稱辨識出的金額，並加密；當您在手錶或手機上登出時，以及對話 30 天未開啟時，這些訊息就會刪除，而沒有螢幕鎖定的手錶完全不保存。留待稍後傳送的訊息，在手錶不再設有螢幕鎖定時也會刪除。</li><li><strong>通行金鑰（passkey）：</strong>當您在電腦上以通行金鑰核准，例如 Windows Hello 或安全金鑰，您的臉部、指紋或 PIN 留在電腦自己的系統中。KIFF 保存通行金鑰的公開金鑰、其 ID、一個計數器與一個名稱，從不保存任何機密內容，並拒絕同步到其他裝置的通行金鑰。</li><li><strong>通知：</strong>在手機、平板或執行 iPad 應用程式的 Mac 上，當您開啟通知時，我們保存裝置的推播權杖，連同您的 KIFF 個人 ID，以及應用程式所顯示的語言。通知經由 Apple 或 Google 送出，只帶哪個 taf 與它想要什麼，而在門的通知中，帶有來信者的名字或電子郵件地址：從不含金額或請求的細節。應用程式在裝置本身從 KIFF 加上這些內容，因此已解鎖手機的通知可顯示金額、商家或人。鏡像此類通知的手錶也可能顯示相同內容。在已鎖定的 Android 手機上，它只顯示「taf 需要您」，已鎖定的 iPhone 也是如此，除非您已把其預覽設為一律顯示。在 Windows PC、Linux 電腦，或執行 macOS 12 應用程式的 Mac 上，通知由應用程式在執行時自行產生，沒有推播權杖，也不經過其他公司。在 Windows 與 Linux 上，通知顯示哪個 taf、它想做什麼、金額、原因與期限；在 macOS 12 應用程式上，當您開啟後，它們顯示 KIFF 對該呼叫的說法，而鎖定的螢幕顯示 Mac 預覽設定所允許的內容。在 Windows 上，通知預設關閉，直到您開啟，且在螢幕鎖定時只顯示「taf 需要您」。螢幕鎖定前已顯示的通知，其細節保留在 Windows 的通知清單中。在 Linux 上，通知預設開啟，直到您關閉，且鎖定的螢幕顯示什麼取決於您的桌面。會把更新傳給手錶的手機，即使關閉通知，也會讓推播權杖保持註冊，只為了讓靜默推播喚醒手機，把更新傳給手錶；這種推播不含任何文字，也不顯示任何內容。</li><li><strong>語言：</strong>tafs 服務保存帳戶的語言（來自最後與 Coach 對話的人），最長三個月，讓 taf 的報告以該語言送達。</li><li><strong>您的工具：</strong>當您連接工具時，您在該工具自己的提供者處登入。對於 planque 自行登入的應用程式（如 Stripe）或您提供的金鑰，planque 為貴公司加密保存該權杖或金鑰。對於受管理的連線，planque 合作的連線服務 Composio 保存登入，而 planque 只保存連線的記錄與您核准的工具（見 <a href=\"#google\">Google 使用者資料</a>）。連線的記錄可包含所登入的帳戶（其名稱或電子郵件，以及其提供者（受管理的連線則為 Composio）給它的識別碼；若是銀行，則為組織名稱、其所在國家及其識別碼的最後幾個字元），在您登入時向提供者讀取，讓應用程式能向您顯示是哪一個、讓重新開始的登入只能以同一個帳戶完成，並且若是銀行，讓發票只帶有其國家要求的欄位。KIFF 僅對 <a href=\"/subprocessors#composio\">/subprocessors</a> （英文） 所列的應用程式使用受管理的連線。</li><li id=\"app-events\"><strong>應用程式事件：</strong>若您為某個 taf 核准一個應用程式的事件，例如一筆新訂單，應用程式會告知連線服務 Composio，再由 Composio 告知 planque。planque 將發生的事轉交給 tafs，只保存到送達為止；Composio 可能如同保存受管理連線呼叫的輸入與回應一樣，將其保存在其位於美國的記錄中最長一年。taf 的執行會像讀取工具傳回的內容一樣讀取它，因此它會隨該次執行送往 AI 模型，並與該次執行一樣保存。在 taf 準備好讀取之前剛到達的事件，最多等候 10 分鐘。在帳戶沒有點數期間，或在 taf 等候您同意使用 AI 期間到達的事件，最多等候 48 小時，之後被回報為未獲回應，並在其後一天內刪除。</li><li><strong>您的瀏覽器（Chrome）：</strong>當您將 tafs 擴充功能與手機配對後，taf 可以在您配對的 Chrome 設定檔中工作，且僅限其連線所列的網站。它會在您看得到、可暫停或停止的分頁群組中開啟自己的分頁，而當您碰其中一個分頁時，它就會暫停。您從擴充功能側邊欄啟動的 taf，若您在該視窗所在的分頁位於其連線的某個網站上，就會改在該分頁中工作：該分頁會加入它的群組，被視為它自己的分頁，並在 taf 停止時保持開啟。只有在該頁面正是它需要的第一個頁面時，它才會加入該分頁。在那裡，它只能在自己的網站上點按和輸入。在該分頁中，它就地讀取頁面，其他頁面則在它自己的分頁中開啟；只有它在那裡執行的步驟（例如點按）會讓您的分頁換頁，而且只限於它的網站之內。它以文字與表單欄位的形式讀取這些頁面，並移除密碼、卡片與代碼欄位，從不讀取您的其他分頁或其他網站。在這些文字中，卡號只保留最後四碼，而金鑰、權杖、IBAN 以及含有密碼或權杖的連結，凡能辨識者都會被遮蔽。該文字會作為該次執行的一部分傳給我們的 AI 提供者，並像任何工具的結果一樣與該次執行一併保存。每一步都會連同網站與欄位名稱記入紀錄，從不記錄在機密欄位中輸入的內容。對於 taf 所做的每一項變更，KIFF 會保存變更前後的頁面（為已移除上述欄位的文字），最長 30 天，並在您中斷連線或刪除帳號時更早刪除。這些頁面可能顯示他人的資料，例如您的客戶；KIFF 為您處理這些資料，以處理者身分。擴充功能在您的電腦上保存它自己的金鑰、它與 KIFF 的工作階段，以及在其中開始的 Coach 對話清單，從不保存您的密碼：遇到登入頁面時，taf 會停下來，請您在自己的分頁中自行登入。您也可以從擴充功能的側邊欄與 Coach 交談。只有在您於擴充功能中允許後，Coach 才會讀取頁面；這是一項獨立的同意，您可以在那裡撤回，而且您隨時都可以不附頁面傳送訊息。當您在那裡傳訊息給 Coach 時，最前方的頁面只會以其可見文字隨該則訊息送出，絕不包括您輸入的內容；金融、成人或盜版網站、密碼管理工具，以及您為 Coach 關閉的網站除外。欄位中的值和密碼不會被讀取；卡號只保留最後四碼；金鑰和已標示的機密會被遮蔽。頁面文字中以英文、法文、西班牙文或德文標明為一次性驗證碼的代碼也會被遮蔽。頁面只為該則訊息送往我們的 AI 供應商；tafs 只保留頁面到回答完成為止，並將網站名稱以「讀取：」的形式與您的對話一起保留 30 天。Coach 的回答可能引用該頁面，並會像任何回答一樣與您的對話一起保留。您在那裡傳給 taf 的訊息也是如此，適用同一項同意，但僅限於該 taf 自己的網站：在其他網站上不會讀取任何內容，在那一輪中 taf 只會讀取，其回覆可能引用頁面內容。側邊欄會顯示自您配對該 Chrome 以來在其中開始的對話；您的其他對話會留在您的手機和其他裝置上。當 taf 為了您從其他裝置傳送的訊息而在該 Chrome 中工作時，側邊欄也會顯示那次執行：該訊息、它的步驟和回答，但絕不顯示該對話的其餘部分，直到您刪除該對話、取消配對該 Chrome，或把 taf 移到另一個 Chrome 為止。您也可以在那裡為訊息附加檔案：和在 tafs app 中附加的檔案一樣，檔案會隨該則訊息送往我們的 AI 供應商，並與訊息一起保留 30 天，若對話被移除則更早刪除（沒有任何訊息使用的檔案約一小時），而且只有附加檔案的人能開啟它。它也會保存與您手機的配對、您為 Coach 關閉的網站，以及此 Chrome 設定檔的一組隨機 ID；這組 ID 會在每次配對時傳給 KIFF，讓您的手機認得這個 Chrome。解除安裝會刪除全部內容；取消配對則會刪除 ID 和為 Coach 關閉的網站以外的全部內容。未經您在手機上核准，taf 絕不付款。對於每個執行動作的步驟（點擊、輸入、送出）包括您核准的步驟，它還會保留一張該頁面的螢幕截圖，在動作前一刻拍下，供紀錄之用；只讀取的頁面從不拍，金融、成人或盜版網站和密碼管理工具上也從不拍，而且拍攝前會先隱藏密碼、卡片和代碼欄位。看起來像卡號或金鑰的文字也會被塗黑，但以其他方式書寫的內容仍可能顯示出來。螢幕截圖保存在加密的儲存空間中，與該步驟綁定，保存 30 天後自動刪除，您中斷連線、取消這個 Chrome 的配對或刪除帳號時會更早刪除。這些保存的螢幕截圖絕不會傳給我們的 AI 供應商。您可以在 taf 的活動中，於各步驟下看到每一張。只有在您帳戶的 AI 同意涵蓋圖片時才會拍攝螢幕截圖；若未涵蓋，taf 會在您的 Chrome 中完全不拍攝截圖地作業。如果您帳戶的 AI 同意涵蓋圖片，taf 也可能將它正在作業的頁面螢幕截圖傳給我們的 AI 供應商，拍攝方式相同：密碼、卡片和代碼欄位會先隱藏，且金融、成人或盜版網站和密碼管理工具上從不拍攝。該截圖只會在其步驟下保留一個數位指紋（雜湊值）。tafs 依據一份清單和網址中的字詞，辨識金融網站（銀行、付款、投資、加密貨幣和錢包）、成人和盜版網站，以及密碼管理工具；它沒有辨識出的網站，會和其他網站一樣處理。郵件、健康和政府網站不在其中：taf 只有在其 Card 指名某個這類網站時才會在上面作業，和其他網站一樣。</li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -181,7 +181,7 @@ func TafsPrivacyZH() templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</li><li><strong>購買：</strong>Solo 與額度包由 Apple 透過 App Store 販售，或由 Google 透過 Google Play 計費販售。它們告訴我們買了什麼、為哪個 KIFF 帳戶（一個隨機 ID）、何時，以及其交易或訂單參考編號。它們不會給我們您的 Apple ID 或 Google 帳戶、姓名、電子郵件地址或信用卡。</li></ul><p>應用程式沒有分析或廣告追蹤器。</p></section><section id=\"ai\"><h2>5. tafs 中的 AI</h2><p>tafs 為 Coach 與您的 taf 使用 Anthropic 的 Claude AI。Claude 由 Anthropic 或我們子處理者頁面上列出的其中一家雲端供應商為我們運行。該頁面說明是哪一家，以及在哪裡。在任何內容送往 AI 之前，應用程式會先詢問您。</p><ul><li>送往它的內容：您寫給 Coach 與您的 taf 的內容、您附加的檔案、您連接的應用程式在 taf 工作時回傳給它的內容，以及 Coach 在應用程式中協助您時螢幕上的內容。</li><li>來自 Chrome：您在擴充功能的側邊欄寫訊息給 Coach 時，最前方的頁面（需先在該處允許 Coach 讀取頁面）。您在那裡寫給在其網站上的 taf 時也是如此。</li><li>永不送出的內容：您連接的應用程式所使用的密碼與金鑰，或您的指紋。</li><li>運行它的公司用它來回答，並在 30 天內刪除，除非被標示為違反該公司的使用規則，或法律要求保留。</li><li>在您允許之前不會送出任何內容。您可以在「帳號」中撤回。</li></ul><p>當您撤回時，Coach 與您的 taf 會停止回覆您，而其執行依賴您同意的 taf 會暫停。為了證明您同意了什麼，tafs 會保留您給予或撤回的每項同意的紀錄（時間與其文字的版本），自最後一次變更起保留 10 年；刪除帳號會更早刪除這些紀錄。<a href=\"/zh/privacy#ai-in-tafs\">KIFF 隱私權政策</a>有詳細說明。</p><p>taf 透過門自行寄出的回覆，以及其 Slack 或 Telegram 機器人發布的每則貼文，開頭都會有一行說明是由 AI 代理撰寫，以及代表誰：若 taf 設有公司，則為該公司；否則為您選擇顯示的名稱；若也沒有，則為您帳戶的公司名稱。若以上皆未設定（例如在 Solo 方案中尚未選擇名稱時），這一行不會列出任何人。您自己寄出的回覆，即使是 taf 擬的草稿，也不會有這一行。</p></section>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</li><li id=\"api-doors\"><strong>來自其他應用程式：</strong> 當您開啟一道門，讓其他應用程式能把工作交給 taf 時，tafs 服務會以整把金鑰的指紋保存該應用程式的每把金鑰，連同您為其取的名稱、最後四個字元、建立與最後使用的時間，以及撤銷的時間和撤銷者；絕不保存金鑰本身，金鑰只在您的手機上顯示一次。已撤銷的金鑰不再能開啟這道門；最近撤銷的 20 把金鑰會在門上保留名稱與最後四個字元，讓您仍能看出每個請求是由哪把金鑰送出的。您移除該門或該 taf 時，這些全部會被刪除。Coach 為您的同意而草擬的門會保存 7 天。tafs 服務接受的每個請求會保存 30 天：應用程式送出的欄位（最多 20 個，每個最多 4,000 個字元）、它啟動的執行，以及 taf 的回答。您移除該門或該 taf 後，它的請求即無法再被讀取，並會在不久後刪除；刪除您的帳戶也會刪除它們。2026 年 12 月 10 日或之前接受的請求會保存完整的 30 天。被拒絕的請求不會留下任何內容。</li><li><strong>購買：</strong>Solo 與額度包由 Apple 透過 App Store 販售，或由 Google 透過 Google Play 計費販售。它們告訴我們買了什麼、為哪個 KIFF 帳戶（一個隨機 ID）、何時，以及其交易或訂單參考編號。它們不會給我們您的 Apple ID 或 Google 帳戶、姓名、電子郵件地址或信用卡。</li></ul><p>應用程式沒有分析或廣告追蹤器。</p></section><section id=\"ai\"><h2>5. tafs 中的 AI</h2><p>tafs 為 Coach 與您的 taf 使用 Anthropic 的 Claude AI。Claude 由 Anthropic 或我們子處理者頁面上列出的其中一家雲端供應商為我們運行。該頁面說明是哪一家，以及在哪裡。在任何內容送往 AI 之前，應用程式會先詢問您。</p><ul><li>送往它的內容：您寫給 Coach 與您的 taf 的內容、您附加的檔案、您連接的應用程式在 taf 工作時回傳給它的內容，以及 Coach 在應用程式中協助您時螢幕上的內容。</li><li>來自 Chrome：您在擴充功能的側邊欄寫訊息給 Coach 時，最前方的頁面（需先在該處允許 Coach 讀取頁面）。您在那裡寫給在其網站上的 taf 時也是如此。</li><li>永不送出的內容：您連接的應用程式所使用的密碼與金鑰，或您的指紋。</li><li>運行它的公司用它來回答，並在 30 天內刪除，除非被標示為違反該公司的使用規則，或法律要求保留。</li><li>在您允許之前不會送出任何內容。您可以在「帳號」中撤回。</li></ul><p>當您撤回時，Coach 與您的 taf 會停止回覆您，而其執行依賴您同意的 taf 會暫停。為了證明您同意了什麼，tafs 會保留您給予或撤回的每項同意的紀錄（時間與其文字的版本），自最後一次變更起保留 10 年；刪除帳號會更早刪除這些紀錄。<a href=\"/zh/privacy#ai-in-tafs\">KIFF 隱私權政策</a>有詳細說明。</p><p>taf 透過門自行寄出的回覆，以及其 Slack 或 Telegram 機器人發布的每則貼文，開頭都會有一行說明是由 AI 代理撰寫，以及代表誰：若 taf 設有公司，則為該公司；否則為您選擇顯示的名稱；若也沒有，則為您帳戶的公司名稱。若以上皆未設定（例如在 Solo 方案中尚未選擇名稱時），這一行不會列出任何人。您自己寄出的回覆，即使是 taf 擬的草稿，也不會有這一行。</p></section>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -201,7 +201,7 @@ func TafsPrivacyZH() templ.Component {
 				var templ_7745c5c3_Var12 string
 				templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(voiceWords("zh").Sharing)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_privacy.templ`, Line: 78, Col: 34}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_privacy.templ`, Line: 79, Col: 34}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
 				if templ_7745c5c3_Err != nil {
@@ -219,7 +219,7 @@ func TafsPrivacyZH() templ.Component {
 			var templ_7745c5c3_Var13 string
 			templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(revokeNoteWords("zh"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_privacy.templ`, Line: 95, Col: 272}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_privacy.templ`, Line: 96, Col: 272}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
 			if templ_7745c5c3_Err != nil {
@@ -237,7 +237,7 @@ func TafsPrivacyZH() templ.Component {
 				var templ_7745c5c3_Var14 string
 				templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(doorCasesWords("zh").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_privacy.templ`, Line: 99, Col: 37}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_privacy.templ`, Line: 100, Col: 37}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
 				if templ_7745c5c3_Err != nil {
@@ -256,7 +256,7 @@ func TafsPrivacyZH() templ.Component {
 				var templ_7745c5c3_Var15 string
 				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportWords("zh").Kept)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_privacy.templ`, Line: 102, Col: 38}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_privacy.templ`, Line: 103, Col: 38}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 				if templ_7745c5c3_Err != nil {
@@ -274,7 +274,7 @@ func TafsPrivacyZH() templ.Component {
 			var templ_7745c5c3_Var16 string
 			templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(dataExportRights("zh"))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_privacy.templ`, Line: 113, Col: 409}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_privacy.templ`, Line: 114, Col: 409}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 			if templ_7745c5c3_Err != nil {
@@ -375,7 +375,7 @@ func tafsPrivacyGoogleZH() templ.Component {
 				var templ_7745c5c3_Var18 string
 				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleManaged()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_privacy.templ`, Line: 157, Col: 135}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_privacy.templ`, Line: 158, Col: 135}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 				if templ_7745c5c3_Err != nil {
@@ -394,7 +394,7 @@ func tafsPrivacyGoogleZH() templ.Component {
 				var templ_7745c5c3_Var19 string
 				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(appList(googleInHouseNames()))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_privacy.templ`, Line: 160, Col: 106}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_privacy.templ`, Line: 161, Col: 106}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
@@ -413,7 +413,7 @@ func tafsPrivacyGoogleZH() templ.Component {
 				var templ_7745c5c3_Var20 string
 				templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_privacy.templ`, Line: 164, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_privacy.templ`, Line: 165, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
 				if templ_7745c5c3_Err != nil {
@@ -422,7 +422,7 @@ func tafsPrivacyGoogleZH() templ.Component {
 				var templ_7745c5c3_Var21 string
 				templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingSep("zh"))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_privacy.templ`, Line: 164, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_privacy.templ`, Line: 165, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
 				if templ_7745c5c3_Err != nil {
@@ -431,7 +431,7 @@ func tafsPrivacyGoogleZH() templ.Component {
 				var templ_7745c5c3_Var22 string
 				templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("zh").Line)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_privacy.templ`, Line: 164, Col: 75}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_privacy.templ`, Line: 165, Col: 75}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 				if templ_7745c5c3_Err != nil {
@@ -444,7 +444,7 @@ func tafsPrivacyGoogleZH() templ.Component {
 				var templ_7745c5c3_Var23 string
 				templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(googlePendingWords("zh").AsksFor)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_privacy.templ`, Line: 165, Col: 42}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_privacy.templ`, Line: 166, Col: 42}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 				if templ_7745c5c3_Err != nil {
@@ -462,7 +462,7 @@ func tafsPrivacyGoogleZH() templ.Component {
 					var templ_7745c5c3_Var24 string
 					templ_7745c5c3_Var24, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_privacy.templ`, Line: 168, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_privacy.templ`, Line: 169, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var24))
 					if templ_7745c5c3_Err != nil {
@@ -475,7 +475,7 @@ func tafsPrivacyGoogleZH() templ.Component {
 					var templ_7745c5c3_Var25 string
 					templ_7745c5c3_Var25, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_privacy.templ`, Line: 168, Col: 45}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_privacy.templ`, Line: 169, Col: 45}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var25))
 					if templ_7745c5c3_Err != nil {
@@ -554,7 +554,7 @@ func tafsPrivacyGoogleZH() templ.Component {
 				var templ_7745c5c3_Var26 string
 				templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(a.Name)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_privacy.templ`, Line: 203, Col: 16}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_privacy.templ`, Line: 204, Col: 16}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
 				if templ_7745c5c3_Err != nil {
@@ -572,7 +572,7 @@ func tafsPrivacyGoogleZH() templ.Component {
 					var templ_7745c5c3_Var27 string
 					templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(s.ID)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_privacy.templ`, Line: 206, Col: 26}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_privacy.templ`, Line: 207, Col: 26}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
 					if templ_7745c5c3_Err != nil {
@@ -585,7 +585,7 @@ func tafsPrivacyGoogleZH() templ.Component {
 					var templ_7745c5c3_Var28 string
 					templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(s.What)
 					if templ_7745c5c3_Err != nil {
-						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_privacy.templ`, Line: 206, Col: 46}
+						return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/pages/zh_tafs_privacy.templ`, Line: 207, Col: 46}
 					}
 					_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var28))
 					if templ_7745c5c3_Err != nil {

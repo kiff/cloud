@@ -151,7 +151,7 @@ func (h *AlertTargetsHandler) create(w http.ResponseWriter, r *http.Request) {
 		save = h.store.ReplaceTarget
 	}
 	if err := save(r.Context(), target); err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		writeInternal(w, r, err)
 		return
 	}
 	writeJSON(w, http.StatusCreated, withSigningSecret(target))
@@ -225,7 +225,7 @@ func (h *AlertTargetsHandler) list(w http.ResponseWriter, r *http.Request) {
 	}
 	targets, err := h.store.ListTargets(r.Context(), id.Tenant)
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		writeInternal(w, r, err)
 		return
 	}
 	if len(id.DeviceKey) > 0 {
@@ -254,7 +254,7 @@ func (h *AlertTargetsHandler) delete(w http.ResponseWriter, r *http.Request) {
 		// another target answers 204 and is left alone.
 		targets, err := h.store.ListTargets(r.Context(), id.Tenant)
 		if err != nil {
-			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+			writeInternal(w, r, err)
 			return
 		}
 		if i := slices.IndexFunc(targets, func(t alert.Target) bool { return t.ID == targetID }); i < 0 || !h.phoneOwns(targets[i]) {
@@ -268,7 +268,7 @@ func (h *AlertTargetsHandler) delete(w http.ResponseWriter, r *http.Request) {
 	// avoids leaking a cross-tenant existence oracle, and a delete
 	// that "already happened" is the desired end state regardless.
 	if err := h.store.DeleteTarget(r.Context(), id.Tenant, targetID); err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		writeInternal(w, r, err)
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)

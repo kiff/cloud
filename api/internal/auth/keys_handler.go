@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"net/http"
 	"slices"
 	"strings"
@@ -533,7 +534,16 @@ func writeJSON(w http.ResponseWriter, status int, body any) {
 	_ = json.NewEncoder(w).Encode(body)
 }
 
+// writeJSONError answers with err's text, unless the error is the server's
+// own (a 5xx): then the answer is fixed, as every 500 the API gives is, and
+// the text goes to the log, so a store's or a database's error never reaches
+// the caller.
 func writeJSONError(w http.ResponseWriter, status int, err error) {
+	if status >= http.StatusInternalServerError {
+		slog.Default().Error("internal error", slog.String("err", err.Error()))
+		writeJSON(w, status, map[string]string{"error": "internal_error"})
+		return
+	}
 	writeJSON(w, status, map[string]string{"error": err.Error()})
 }
 

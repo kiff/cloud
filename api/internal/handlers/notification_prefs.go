@@ -133,7 +133,7 @@ func (h *NotificationPrefsHandler) notFoundOr500(w http.ResponseWriter, err erro
 		return
 	}
 	h.logger.Error("notification prefs: store error", slog.String("err", err.Error()))
-	writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+	writeJSON(w, http.StatusInternalServerError, internalErrorBody)
 }
 
 // notifyPrefsFromMeta reads the tenant's stored prefs and returns a

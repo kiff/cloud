@@ -115,6 +115,24 @@ func TestSetupReadsOnlyWhatItsCardAllows(t *testing.T) {
 	if _, _, outcome := call("list_accounts", "tc-5"); outcome == "allowed" {
 		t.Fatal("a read past the Card's limit")
 	}
+
+	// A finished setup's read Card: issued with its end (SetupReadsLife), past it no read is allowed, whatever is left of
+	// its day. The refusal names it (mandate_expired), which tafs cloud tells Coach as reads not set up, never a sign-in.
+	ended := handlers.SetupReadsCardID("grt_ended")
+	if err := store.Issue(ctx, mandate.Mandate{ID: ended, TenantID: tnt.ID, Subject: "setup", Domain: "gateway",
+		OnExceed: mandate.OnExceedRefuse, ValidFrom: time.Now().Add(-handlers.SetupReadsLife - time.Hour), ValidUntil: time.Now().Add(-time.Hour),
+		Grants:     []mandate.Grant{{Action: "list_accounts"}},
+		Aggregates: []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: handlers.SetupReadsPerDay, Window: mandate.WindowCalendarDay}}}, "planque"); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.Revoke(ctx, tnt.ID, handlers.SetupReadsCardID("grt_1"), time.Now().Add(-time.Minute)); err != nil {
+		t.Fatal(err)
+	}
+	if _, reasons, outcome := call("list_accounts", "tc-6"); outcome == "allowed" {
+		t.Fatal("Setup read on a Card past its end")
+	} else if !strings.Contains(strings.Join(reasons, " "), "mandate_expired") {
+		t.Errorf("a read past its Card's end reads as %v, want mandate_expired", reasons)
+	}
 }
 
 // The same contract with the account's own control server connected

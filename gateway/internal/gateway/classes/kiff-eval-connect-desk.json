@@ -1,0 +1,12 @@
+{
+ "app": "kiff-eval-connect-desk",
+ "what": "The Eval's own fake help desk behind its fake managed connector (kiff/planque's fake vendor's connect API, toolkit evaldesk), which the Eval's slow-tools case acts on: KIFF's own test vendor, reviewed here. planque names this app only for a grant through that connector (evalconnect) to its evaldesk toolkit, from a tenant that gated connector is open to, and the gateway keeps an app only for a tool on a relay's host, so no other app or caller can take it. The same toolkit through any other provider keeps its own name, and is classed by the rules.",
+ "rule": [
+  "EVALDESK_SEND_REPLY_LATER sends a reply to a ticket's requester, whose delivery the desk confirms later as its event: a send to someone outside, so it's irreversible, and on review, so a Card that opens irreversible on it and counts answers it.",
+  "EVALDESK_FETCH_TICKET only reads."
+ ],
+ "tools": [
+  {"name": "EVALDESK_FETCH_TICKET", "class": "read"},
+  {"name": "EVALDESK_SEND_REPLY_LATER", "class": "irreversible"}
+ ]
+}

@@ -90,7 +90,7 @@ func TestCardLinesTellAlikeToolsApart(t *testing.T) {
 		"current": map[string]any{"grants": []any{map[string]any{"action": "refund", "title": "Write Stripe API data"}}}}
 	b := map[string]any{"grants": []any{map[string]any{"action": "x9k2ab_capture", "title": "Write Stripe API data"}},
 		"aggregates": []any{map[string]any{"quantity": "count", "limit": float64(1), "window": "calendar_day"}}}
-	withLines([]map[string]any{a, b}, wordsIn(langEN))
+	withLines([]map[string]any{a, b}, nil, wordsIn(langEN))
 	if got := a["lines"].([]string); !slices.Equal(got, []string{"Write Stripe API data · refund: up to $40 each"}) {
 		t.Errorf("first: %q", got)
 	}
@@ -113,7 +113,7 @@ func TestCardLinesShowAGrantsScope(t *testing.T) {
 		"resources": map[string]any{"parameter": "to", "values": []any{"sandbox-operator@desk.example"}}}},
 		"current": map[string]any{"grants": []any{map[string]any{"action": "door_send_x1", "title": "Send an email",
 			"resources": map[string]any{"parameter": "to", "values": []string{"a@x.example", "b@y.example"}}}}}}
-	withLines([]map[string]any{body}, wordsIn(langEN))
+	withLines([]map[string]any{body}, nil, wordsIn(langEN))
 	if got := body["lines"].([]string); !slices.Equal(got, []string{"Send an email · only to: sandbox-operator@desk.example"}) {
 		t.Errorf("draft: %q", got)
 	}
@@ -229,7 +229,7 @@ func TestADraftKIFFCantWordIsRefused(t *testing.T) {
 	if why := unworded(json.RawMessage(good)); why != "" {
 		t.Fatalf("a door Card KIFF words: %q", why)
 	}
-	c := shownCard(map[string]any{"grants": []any{map[string]any{"action": "door_send_x1", "resources": map[string]any{"parameter": "to", "values": []any{"operator@desk.example"}}}}})
+	c := shownCard(map[string]any{"grants": []any{map[string]any{"action": "door_send_x1", "resources": map[string]any{"parameter": "to", "values": []any{"operator@desk.example"}}}}}, nil)
 	if lines, err := wordCard(c, cardwords.Alike(c.Grants), words.Of(words.EN)); err != nil || !strings.Contains(strings.Join(lines, "\n"), "operator@desk.example") {
 		t.Fatalf("the scope is on the Card the lock words: %q %v", lines, err)
 	}

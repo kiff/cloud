@@ -161,7 +161,12 @@ type offeringItemView struct {
 	Change            string `json:"change,omitempty"`
 	ChangeNote        string `json:"change_note,omitempty"`
 	GoogleReplacement string `json:"google_replacement,omitempty"`
-	Once              bool   `json:"once,omitempty"`
+	// Scheduled is a plan's only: the store has scheduled the account's move to it at the renewal (a downgrade
+	// chosen in the period), and ScheduledLine says when. It has no buy: choosing it again would ask the store for the
+	// same change.
+	Scheduled     bool   `json:"scheduled,omitempty"`
+	ScheduledLine string `json:"scheduled_line,omitempty"`
+	Once          bool   `json:"once,omitempty"`
 }
 
 // offeringPriceView is a web item's price as KIFF pinned it at boot: its
@@ -298,6 +303,9 @@ func (h *OfferingHandler) view(ctx context.Context, id auth.Identity, t tenant.T
 	if kind == meter.BalanceSolo {
 		renews = renewalOf(t, h.now())
 	}
+	// The tier the store moves the account to at its renewal, from its own record of the renewal.
+	next, nextAt, hasNext := tenant.SoloTierNext(t, h.now())
+	hasNext = hasNext && kind == meter.BalanceSolo && next != cur
 	var plans, packsListed int
 	// The country is for display only: what's listed is the channel's, whatever an app sends.
 	var listed []offering.Item
@@ -342,6 +350,8 @@ func (h *OfferingHandler) view(ctx context.Context, id auth.Identity, t tenant.T
 			}
 			switch {
 			case current:
+			case hasNext && tier == next:
+				row.Scheduled, row.ScheduledLine = true, w.Downgrade(it.Name, nextAt)
 			case kind == meter.BalanceNone:
 				// A first purchase.
 				row.Buy = pays

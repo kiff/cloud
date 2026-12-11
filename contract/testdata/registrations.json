@@ -348,7 +348,8 @@
     "status": 201,
     "classes": {
      "browse_open_h1": {
-      "class": "write"
+      "class": "irreversible",
+      "by": "unproved"
      }
     }
    }
@@ -395,7 +396,8 @@
     "status": 201,
     "classes": {
      "browse_read_h1": {
-      "class": "write"
+      "class": "irreversible",
+      "by": "unproved"
      }
     }
    }
@@ -439,7 +441,8 @@
     "status": 201,
     "classes": {
      "browse_checkout_h1": {
-      "class": "write"
+      "class": "irreversible",
+      "by": "unproved"
      }
     }
    }
@@ -582,7 +585,8 @@
     "status": 201,
     "classes": {
      "browse_hand_h1": {
-      "class": "write"
+      "class": "irreversible",
+      "by": "unproved"
      }
     }
    }
@@ -873,7 +877,8 @@
     "status": 201,
     "classes": {
      "browse_find_h1": {
-      "class": "write"
+      "class": "irreversible",
+      "by": "unproved"
      }
     }
    }
@@ -920,7 +925,8 @@
     "status": 201,
     "classes": {
      "browse_view_h1": {
-      "class": "write"
+      "class": "irreversible",
+      "by": "unproved"
      }
     }
    }
@@ -967,7 +973,8 @@
     "status": 201,
     "classes": {
      "browse_look_h1": {
-      "class": "write"
+      "class": "irreversible",
+      "by": "unproved"
      }
     }
    }
@@ -1011,7 +1018,8 @@
     "status": 201,
     "classes": {
      "browse_product_h1": {
-      "class": "write"
+      "class": "irreversible",
+      "by": "unproved"
      }
     }
    }
@@ -1055,7 +1063,8 @@
     "status": 201,
     "classes": {
      "browse_open_c1": {
-      "class": "write"
+      "class": "irreversible",
+      "by": "unproved"
      }
     }
    }

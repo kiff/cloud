@@ -138,6 +138,11 @@ type Tool struct {
 	// AskEachCall: the profile holds every call of the operation for the
 	// owner, whatever its custody (OwnerAskEachCall).
 	AskEachCall bool
+	// ReviewedEffect: a reviewed catalog profile (source catalog, merged by
+	// review) names the operation as a write and declares what it does as
+	// one that neither moves money nor reaches anyone outside: writes, a
+	// draft until approved, or a browser's open (Tool.unproved).
+	ReviewedEffect bool
 	// Paused says why the operation is paused, "" when it runs.
 	Paused string
 	// AmountFormat is FormatDecimal when the call carries its amount as a
@@ -216,6 +221,20 @@ const OwnerAskSealedMoney = "sealed_money"
 // holds every call for its owner (ask_each_call): a website's checkout.
 const OwnerAskEachCall = "each_call"
 
+// OwnerAskRunRecord is the code for a call its run asked KIFF to hold
+// (HoldHeader): another call in the run didn't go through, or its outcome
+// isn't known, so this one waits for the owner (apps/api
+// words.OwnerAskRunRecord).
+const OwnerAskRunRecord = "run_record"
+
+// HoldHeader is a run's request that KIFF hold this call for its owner
+// (kiff/agents keeps a post to someone outside the run once its record has
+// a call that didn't go through). It only ever adds an ask: whatever its
+// value, or with the header given twice, the call carries OwnerAskRunRecord,
+// and a call without it is decided as before. Who answers is KIFF's, never
+// the header's. Nothing signs it: a runtime can only hold its own calls.
+const HoldHeader = "KIFF-Hold"
+
 // OwnerAskSealedFill is the code for a call that fills a sign-in saved in
 // the owner's Chrome: its arguments name a sealed handle ("sec_<id>:<part>",
 // namesSealed). Every one waits for the owner, whatever the Card, and is
@@ -259,6 +278,34 @@ func (t Tool) ownerAsk() string {
 		return OwnerAskSealedMoney
 	}
 	return ""
+}
+
+// OwnerAskToolParam carries, beside a run's hold (OwnerAskRunRecord), the
+// code the call asks its owner with on its own (each_call, sealed_money, a
+// refund's or an invoice's), so KIFF still refuses it where a Card set to
+// stop would refuse it without the hold: the hold only ever adds an ask,
+// never takes one away (apps/api GatewayOwnerAskToolParam).
+const OwnerAskToolParam = "kiff_owner_ask_tool"
+
+// withHold is params as KIFF is asked with them under the run's hold
+// (HoldHeader): its code takes the ask's place, so the owner reads why this
+// call waits, and the call's own code, if any, goes beside it
+// (OwnerAskToolParam). A sealed fill keeps its own: it is allowed only with
+// the phone's release. Applied when the call is sent to KIFF (proposal,
+// trialResult), after every own code is set, on a copy: a path that skips its
+// own code when one is set never mistakes the hold's for it. Both are taken
+// out before the call is compared or recorded (apps/api takeOwnerAsk), so
+// they never change what a yes binds.
+func (a *agent) withHold(params map[string]any) map[string]any {
+	if !a.hold || params[OwnerAskParam] == OwnerAskSealedFill {
+		return params
+	}
+	held := maps.Clone(params)
+	if own, _ := held[OwnerAskParam].(string); own != "" {
+		held[OwnerAskToolParam] = own
+	}
+	held[OwnerAskParam] = OwnerAskRunRecord
+	return held
 }
 
 // forwardArgs is the exact argument object sent to the tool: the agent's
@@ -522,7 +569,7 @@ func (g *Gateway) serverFor(version, resource string, link bool) *mcp.Server {
 	return &mcp.Server{
 		ResourceMetadata: metadataURL(resource),
 		Tasks:            true,
-		Experimental:     map[string]any{TrialCapability: true, TrialSendsCapability: true},
+		Experimental:     map[string]any{TrialCapability: true, TrialSendsCapability: true, HoldCapability: true},
 		Auth: func(r *http.Request) (mcp.Handler, error) {
 			return g.authenticate(r, resource, link)
 		},
@@ -552,6 +599,8 @@ type agent struct {
 	// agentRun is the request's KIFF-Run (grant.go): the run making the
 	// call, for KIFF to sign into its permit. Empty: none.
 	agentRun string
+	// hold: the request carries HoldHeader, with any value.
+	hold bool
 	// trialDraft is set once KIFF said the KIFF-Trial draft is being tried
 	// (kiff/tafs#173): its calls are sent, decided on its trial Cards.
 	trialDraft string
@@ -599,7 +648,8 @@ func (g *Gateway) authenticate(r *http.Request, resource string, link bool) (mcp
 	}
 	return &agent{g: g, key: key, credentialID: credentialID(key, me), me: me,
 		trial: strings.TrimSpace(r.Header.Get(TrialHeader)), trialRun: strings.TrimSpace(r.Header.Get(TrialRunHeader)),
-		runGrant: strings.TrimSpace(r.Header.Get(RunGrantHeader)), agentRun: strings.TrimSpace(r.Header.Get(AgentRunHeader))}, nil
+		runGrant: strings.TrimSpace(r.Header.Get(RunGrantHeader)), agentRun: strings.TrimSpace(r.Header.Get(AgentRunHeader)),
+		hold: len(r.Header.Values(HoldHeader)) > 0}, nil
 }
 
 // OAuthTokenPrefix marks an OAuth access token.
@@ -736,7 +786,7 @@ func (a *agent) ListTools(ctx context.Context) ([]mcp.Tool, error) {
 			// From the owner's read-only flag. Any other tool can change
 			// things, so it is marked destructive and Claude always asks.
 			Annotations: &mcp.ToolAnnotations{Title: title, ReadOnlyHint: t.ReadOnly, DestructiveHint: !t.ReadOnly},
-			Meta:        vendorToolMeta(t, a.g.Relays)})
+			Meta:        toolMeta(t, a.g.Relays)})
 	}
 	return append(out, cardToolListing(slices.Contains(a.me.Roles, SetupReaderRole)), pendingToolListing()), nil
 }
@@ -751,6 +801,29 @@ func (a *agent) ListTools(ctx context.Context) ([]mcp.Tool, error) {
 // and a vendor name are two free-text values, so the listing never vouches
 // for one.
 const MetaVendorTool = "dev.kiff/vendor_tool"
+
+// MetaClass is the _meta key a listed tool's class goes under: the worst
+// class any call of it can take (Tool.WorstClass), from KIFF's own rules and
+// record, never the tool server's words. A runtime that keeps a run's calls
+// to someone outside until the run ends (HoldHeader) reads it, so what it
+// keeps is decided by what the call does, never by a list of tool names.
+const MetaClass = "dev.kiff/class"
+
+// HoldCapability says this gateway honours HoldHeader. A runtime must not
+// send a call it would hold through a gateway without it, which would send
+// the call as if nothing had asked.
+const HoldCapability = "dev.kiff/hold"
+
+// toolMeta is a listed tool's _meta: its class, and its vendor name when
+// the listing vouches for one (vendorToolMeta).
+func toolMeta(t Tool, relays []string) map[string]any {
+	m := vendorToolMeta(t, relays)
+	if m == nil {
+		m = map[string]any{}
+	}
+	m[MetaClass] = string(t.WorstClass())
+	return m
+}
 
 func vendorToolMeta(t Tool, relays []string) map[string]any {
 	if t.VendorTool == "" || !onRelayHost(t.UpstreamURL, relays) {
@@ -1100,7 +1173,7 @@ func operationReused(op string) json.RawMessage {
 func (a *agent) proposal(ctx context.Context, t Tool, in invocation.Invocation, params map[string]any, body json.RawMessage) kiffapi.Proposal {
 	words := tafWordsFrom(ctx)
 	p := kiffapi.Proposal{ID: in.Key, Domain: Domain, EntityID: in.Key, EntityType: "ToolCall",
-		ActionName: t.Name, ActorID: a.me.AgentID, Parameters: params, TrialDraft: a.trialDraft, RunGrant: a.runGrant, AgentRun: a.agentRun,
+		ActionName: t.Name, ActorID: a.me.AgentID, Parameters: a.withHold(params), TrialDraft: a.trialDraft, RunGrant: a.runGrant, AgentRun: a.agentRun,
 		TafAbout: words.About, TafReason: words.Reason, BrowserBlock: browserBlockFrom(ctx)}
 	if t.needsPermit() {
 		p.Permit = &kiffapi.PermitRequest{Audience: t.Audience, Tool: t.UpstreamTool, Arguments: body}
@@ -1411,7 +1484,7 @@ func (a *agent) forward(ctx context.Context, t Tool, in invocation.Invocation, f
 		}, logged)
 	case errors.As(err, &rpc):
 		// The tool answered with an error: delivered, and its answer.
-		msg := secret.Redact(rpc.Message, credential)
+		msg := secret.Redact(rpc.Message, credential, a.g.ControlTransport)
 		if a.checks(t) {
 			if ev := a.checkFirst(ctx, t, in, "error"); ev != nil {
 				return a.found(ctx, in.Key, forwarding, ev, toolErrorText(msg))
@@ -1724,7 +1797,7 @@ func (c PostgresCatalog) Tools(ctx context.Context, tenantID string) ([]Tool, er
 				return nil, fmt.Errorf("gateway: profile of %s: %w", t.Name, err)
 			}
 			t.Verify, t.Status, t.Probation, t.Money, t.Claim, t.ClaimRelated = f.Verify, f.Status, f.Probation, f.Money, f.Claim, f.ClaimRelated
-			t.AskEachCall = f.AskEachCall
+			t.AskEachCall, t.ReviewedEffect = f.AskEachCall, f.ReviewedEffect
 			if t.Case, t.NoEffect, err = profileCase(profile, t.Name); err != nil {
 				return nil, fmt.Errorf("gateway: profile of %s: %w", t.Name, err)
 			}

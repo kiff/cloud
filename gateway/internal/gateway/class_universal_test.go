@@ -179,7 +179,8 @@ func TestACallSaysWhenItsClassIsUnknownAlone(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, ok := p[ClassByParam]; ok {
+		// An unproved write says so (ClassByUnproved); never what the agent sent.
+		if by, ok := p[ClassByParam]; ok && by != ClassByUnproved {
 			t.Errorf("%s: %v", tool.UpstreamTool, p)
 		}
 	}
@@ -248,7 +249,7 @@ func TestAToolUnderItsConnectorsAliasIsClassedByTheSlugTheAliasHashes(t *testing
 		{"its slug in lower case", Tool{Name: "outlook_get_message", UpstreamTool: "outlook_get_message", VendorTool: alias("outlook", "OUTLOOK_GET_MESSAGE"), App: "outlook", ReadOnly: true, Universal: true}, ClassRead, ""},
 		{"a second registration's suffix", Tool{Name: "OUTLOOK_QUERY_EMAILS_5vjs", UpstreamTool: "OUTLOOK_QUERY_EMAILS_5vjs", VendorTool: query, App: "outlook", ReadOnly: true, Universal: true}, ClassRead, ""},
 		{"a suffix on a send's alias", Tool{Name: "OUTLOOK_SEND_EMAIL_5vjs", UpstreamTool: "OUTLOOK_SEND_EMAIL_5vjs", VendorTool: send, App: "outlook", Universal: true}, ClassIrreversible, "verb"},
-		{"a draft by its slug: a write", Tool{Name: "OUTLOOK_CREATE_DRAFT_REPLY", UpstreamTool: "OUTLOOK_CREATE_DRAFT_REPLY", VendorTool: alias("outlook", "OUTLOOK_CREATE_DRAFT_REPLY"), App: "outlook", Universal: true}, ClassWrite, ""},
+		{"a draft by its slug: a write no review proves, closed", Tool{Name: "OUTLOOK_CREATE_DRAFT_REPLY", UpstreamTool: "OUTLOOK_CREATE_DRAFT_REPLY", VendorTool: alias("outlook", "OUTLOOK_CREATE_DRAFT_REPLY"), App: "outlook", Universal: true}, ClassIrreversible, ClassByUnproved},
 		{"a send by its slug: a known verb", Tool{Name: "OUTLOOK_SEND_EMAIL", UpstreamTool: "OUTLOOK_SEND_EMAIL", VendorTool: send, App: "outlook", Universal: true}, ClassIrreversible, "verb"},
 		{"a read's name on a send's alias", Tool{Name: "OUTLOOK_QUERY_EMAILS", UpstreamTool: "OUTLOOK_QUERY_EMAILS", VendorTool: send, App: "outlook", ReadOnly: true, Universal: true}, ClassIrreversible, ClassByUnknown},
 		{"a name the asker chose", Tool{Name: "find_emails", UpstreamTool: "find_emails", VendorTool: query, App: "outlook", ReadOnly: true, Universal: true}, ClassIrreversible, ClassByUnknown},

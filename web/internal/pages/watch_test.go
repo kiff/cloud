@@ -64,7 +64,7 @@ func TestEveryLanguageFillsTheWatchPage(t *testing.T) {
 var watchAppWords = map[string][]string{
 	"en": {
 		"Approve on your phone",
-		"To refuse or halt from this watch, set a screen lock on it and unlock it.",
+		"To send, refuse or halt from this watch, set a screen lock on it and unlock it.",
 		"Refused. Nothing was sent.",
 		"Already answered, or it ended.",
 		"Coach gets your words as text, never your voice.",
@@ -83,7 +83,7 @@ var watchAppWords = map[string][]string{
 	},
 	"de": {
 		"Genehmige auf deinem Handy",
-		"Um mit dieser Uhr abzulehnen oder anzuhalten, richte eine Displaysperre ein und entsperre sie.",
+		"Um mit dieser Uhr zu senden, abzulehnen oder anzuhalten, richte eine Displaysperre ein und entsperre sie.",
 		"Abgelehnt. Nichts wurde gesendet.",
 		"Schon beantwortet oder beendet.",
 		"Coach bekommt deine Worte als Text, nie deine Stimme.",
@@ -102,7 +102,7 @@ var watchAppWords = map[string][]string{
 	},
 	"fr": {
 		"Approuvez sur votre téléphone",
-		"Pour refuser ou bloquer depuis cette montre, définissez un verrouillage de l'écran et déverrouillez-la.",
+		"Pour envoyer, refuser ou bloquer depuis cette montre, définissez un verrouillage de l'écran et déverrouillez-la.",
 		"Refusé. Rien n'a été envoyé.",
 		"Déjà répondu, ou terminé.",
 		"Coach reçoit vos mots en texte, jamais votre voix.",
@@ -121,7 +121,7 @@ var watchAppWords = map[string][]string{
 	},
 	"es": {
 		"Aprueba en tu teléfono",
-		"Para rechazar o bloquear desde este reloj, pon un bloqueo de pantalla y desbloquéalo.",
+		"Para enviar, rechazar o bloquear desde este reloj, pon un bloqueo de pantalla y desbloquéalo.",
 		"Rechazada. No se envió nada.",
 		"Ya respondida, o terminada.",
 		"Coach recibe tus palabras como texto, nunca tu voz.",
@@ -140,7 +140,7 @@ var watchAppWords = map[string][]string{
 	},
 	"it": {
 		"Approva sul telefono",
-		"Per rifiutare o bloccare da questo orologio, imposta un blocco schermo e sbloccalo.",
+		"Per inviare, rifiutare o bloccare da questo orologio, imposta un blocco schermo e sbloccalo.",
 		"Rifiutata. Non è stato inviato nulla.",
 		"Ha già una risposta, o è terminata.",
 		"Coach riceve le tue parole come testo, mai la tua voce.",
@@ -159,7 +159,7 @@ var watchAppWords = map[string][]string{
 	},
 	"pt": {
 		"Aprove no telemóvel",
-		"Para recusar ou bloquear a partir deste relógio, defina um bloqueio de ecrã e desbloqueie-o.",
+		"Para enviar, recusar ou bloquear a partir deste relógio, defina um bloqueio de ecrã e desbloqueie-o.",
 		"Recusado. Nada foi enviado.",
 		"Já respondido, ou terminado.",
 		"O Coach recebe as suas palavras como texto, nunca a sua voz.",
@@ -178,7 +178,7 @@ var watchAppWords = map[string][]string{
 	},
 	"nl": {
 		"Keur goed op je telefoon",
-		"Stel een schermvergrendeling in op dit horloge en ontgrendel het om vanaf hier te weigeren of stil te zetten.",
+		"Stel een schermvergrendeling in op dit horloge en ontgrendel het om vanaf hier te versturen, te weigeren of stil te zetten.",
 		"Geweigerd. Er is niets verstuurd.",
 		"Al beantwoord, of beëindigd.",
 		"Coach krijgt je woorden als tekst, nooit je stem.",
@@ -197,7 +197,7 @@ var watchAppWords = map[string][]string{
 	},
 	"pl": {
 		"Zatwierdź na telefonie",
-		"Aby odrzucać lub blokować z tego zegarka, ustaw blokadę ekranu i odblokuj go.",
+		"Aby wysyłać, odrzucać lub blokować z tego zegarka, ustaw blokadę ekranu i odblokuj go.",
 		"Odrzucono. Nic nie zostało wysłane.",
 		"Już odpowiedziano albo zakończono.",
 		"Coach dostaje Twoje słowa jako tekst, nigdy Twój głos.",
@@ -233,7 +233,7 @@ func TestTheWatchPageQuotesTheWatch(t *testing.T) {
 // Where each watch app comes from is said, and nothing on the page approves.
 func TestTheWatchPageSaysWhatIsComing(t *testing.T) {
 	text := html.UnescapeString(anyTagRE.ReplaceAllString(mainOf(renderPage(t, "en", "/tafs/watch")), ""))
-	for _, want := range []string{"Wear OS: Coming to Google Play.", "Apple Watch: With tafs for iPhone.", "Approving is never done on the watch."} {
+	for _, want := range []string{"Wear OS: On Google Play.", "Apple Watch: With tafs for iPhone.", "Approving is never done on the watch."} {
 		if !strings.Contains(text, want) {
 			t.Errorf("/tafs/watch doesn't say %q", want)
 		}

@@ -224,6 +224,21 @@ type Transaction struct {
 	// after the subscription ended included) or RENEWAL; empty from Google
 	// Play and from a payload without it.
 	TransactionReason string `json:"transactionReason"`
+	// RenewalKnown and RenewsAs are KIFF's, never read from a payload: RenewalKnown says the store's own record of the
+	// renewal was read with the transaction (Apple's signed renewal info in a notification; Google Play's subscription,
+	// read whole each time), and RenewsAs is the product it renews as when that isn't ProductID: a plan change that
+	// starts at the renewal (Apple's autoRenewProductId, Google Play's deferred replacement). Empty with none.
+	RenewalKnown bool   `json:"-"`
+	RenewsAs     string `json:"-"`
+}
+
+// RenewalInfo is the fields KIFF reads of Apple's JWSRenewalInfoDecodedPayload.
+type RenewalInfo struct {
+	OriginalTransactionID string `json:"originalTransactionId"`
+	AutoRenewProductID    string `json:"autoRenewProductId"`
+	// AutoRenewStatus is 1 while the subscription renews, 0 once renewal is off.
+	AutoRenewStatus int    `json:"autoRenewStatus"`
+	Environment     string `json:"environment"`
 }
 
 // ReasonPurchase is Apple's transactionReason for a purchase the person made,
@@ -306,6 +321,17 @@ func (v *Verifier) DecodeNotification(signedPayload string) (Notification, *Tran
 	t, err := v.DecodeTransaction(n.Data.SignedTransactionInfo)
 	if err != nil {
 		return Notification{}, nil, err
+	}
+	if n.Data.SignedRenewalInfo != "" {
+		// Signed by Apple as the rest is. Renewal info that doesn't verify, or that is another subscription's or another
+		// environment's, is left unread: the transaction applies as it says, and what the renewal brings stays as it was.
+		var ri RenewalInfo
+		if err := v.Decode(n.Data.SignedRenewalInfo, &ri); err == nil && ri.OriginalTransactionID == t.OriginalTransactionID && ri.Environment == t.Environment {
+			t.RenewalKnown = true
+			if ri.AutoRenewStatus == 1 && ri.AutoRenewProductID != "" && ri.AutoRenewProductID != t.ProductID {
+				t.RenewsAs = ri.AutoRenewProductID
+			}
+		}
 	}
 	return n, &t, nil
 }

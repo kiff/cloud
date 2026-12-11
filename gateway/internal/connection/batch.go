@@ -19,6 +19,7 @@ import (
 	"github.com/kiff/cloud/gateway/internal/gateway"
 	"github.com/kiff/cloud/gateway/internal/kiffapi"
 	"github.com/kiff/cloud/gateway/internal/mcp"
+	"github.com/kiff/cloud/gateway/internal/secret"
 )
 
 // maxBatch is the most connections one batch makes: a new account's first
@@ -340,8 +341,16 @@ func withListCache(ctx context.Context) context.Context {
 }
 
 // listTools lists a server's tools, once per batch when ctx carries its
-// cache; a failed listing isn't kept.
+// cache; a failed listing isn't kept. What it answers is redacted of both
+// secrets the listing was sent with (redactedList): the connection's
+// credential and the control transport, which a control server's listing
+// is sent with too.
 func (h *Handler) listTools(ctx context.Context, url, credential string) ([]mcp.RemoteTool, error) {
+	tools, err := h.listToolsRaw(ctx, url, credential)
+	return redactedList(tools, err, credential, h.ControlTransport)
+}
+
+func (h *Handler) listToolsRaw(ctx context.Context, url, credential string) ([]mcp.RemoteTool, error) {
 	cache, _ := ctx.Value(listCacheKey{}).(*listCache)
 	if cache == nil {
 		return h.Remote.ListTools(ctx, url, credential)
@@ -358,3 +367,38 @@ func (h *Handler) listTools(ctx context.Context, url, credential string) ([]mcp.
 	}
 	return tools, err
 }
+
+// redactedList is a listing with every secret taken out of what reaches an
+// owner or is stored: the error's text, and each tool's name, title,
+// description and input schema. An error keeps what it wraps (errors.Is),
+// only its text is redacted.
+func redactedList(tools []mcp.RemoteTool, err error, secrets ...string) ([]mcp.RemoteTool, error) {
+	if err != nil {
+		return nil, &redactedError{msg: secret.Redact(err.Error(), secrets...), err: err}
+	}
+	out := make([]mcp.RemoteTool, len(tools))
+	for i, t := range tools {
+		t.Name = secret.Redact(t.Name, secrets...)
+		t.Title = secret.Redact(t.Title, secrets...)
+		t.Description = secret.Redact(t.Description, secrets...)
+		if len(t.InputSchema) > 0 {
+			t.InputSchema = secret.RedactJSON(t.InputSchema, secrets...)
+		}
+		if a := t.Annotations; a != nil {
+			c := *a
+			c.Title = secret.Redact(c.Title, secrets...)
+			t.Annotations = &c
+		}
+		out[i] = t
+	}
+	return out, nil
+}
+
+// redactedError is an error whose text is redacted, wrapping the original.
+type redactedError struct {
+	msg string
+	err error
+}
+
+func (e *redactedError) Error() string { return e.msg }
+func (e *redactedError) Unwrap() error { return e.err }

@@ -237,7 +237,7 @@ func (h *ProfilesHandler) approval(w http.ResponseWriter, r *http.Request) {
 	}
 	_, d, _, reason, err := h.approvals.approved(r.Context(), id.Tenant, req.Approval.Device, string(message), string(request), req.Approval.Signature, membership.CapToolsConnect, h.clock())
 	if err != nil {
-		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": err.Error()})
+		writeServerError(w, r, http.StatusServiceUnavailable, err)
 		return
 	}
 	if reason != "" {

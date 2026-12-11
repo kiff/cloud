@@ -19,6 +19,7 @@ import (
 	"github.com/kiff/cloud/api/internal/membership"
 	"github.com/kiff/cloud/api/internal/purchase"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
+	"github.com/kiff/cloud/api/internal/words"
 )
 
 // The owner's side of "the work comes home" (the mandates design amendment): the
@@ -274,12 +275,20 @@ func (u *amountUnits) annotate(v map[string]any, e mandate.Exception) map[string
 		v["units_unavailable"] = true
 	}
 	bs, _ := v["breaches"].([]map[string]any)
+	// An irreversible call no review classed says KIFF can't tell whether it
+	// moves money unless KIFF read an amount in a currency for it
+	// (heldReason); with one, its ask reads as any other call's that asks
+	// each time.
+	money := readMoney(heldAmount(e.Request.Parameters, parameterUnits(as, e.Action), bs))
 	for _, b := range bs {
 		if r := resourceReasonIn(b, u.lang); r != "" {
 			b["reason"] = r
 		}
 		if r := ownerAskReasonIn(b, u.lang); r != "" {
 			b["reason"] = r
+		}
+		if code, _ := b["owner_ask"].(string); code == words.OwnerAskUnknownMoney && money {
+			b["reason"] = wordsIn(u.lang).OwnerAskText(words.OwnerAskEachCall, nil)
 		}
 		id, _ := b["mandate_id"].(string)
 		q, _ := b["quantity"].(string)
@@ -313,22 +322,28 @@ func (u *amountUnits) annotate(v map[string]any, e mandate.Exception) map[string
 			b["unit_ambiguous"] = true
 		}
 	}
+	if pu := parameterUnits(as, e.Action); len(pu) > 0 {
+		v["parameter_units"] = pu
+	}
+	return v
+}
+
+// parameterUnits are the units the action named declares for its
+// parameters, by parameter name.
+func parameterUnits(as []domain.ActionSpec, action string) map[string]any {
+	pu := map[string]any{}
 	for _, a := range as {
-		if !strings.EqualFold(a.Name, e.Action) {
+		if !strings.EqualFold(a.Name, action) {
 			continue
 		}
-		pu := map[string]any{}
 		for _, p := range a.Parameters {
 			if p.Unit != "" {
 				pu[p.Name] = map[string]any{"unit": p.Unit, "scale": p.Scale}
 			}
 		}
-		if len(pu) > 0 {
-			v["parameter_units"] = pu
-		}
 		break
 	}
-	return v
+	return pu
 }
 
 // Attribution is read separately from the projection. If a newer answer

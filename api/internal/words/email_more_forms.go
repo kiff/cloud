@@ -26,7 +26,10 @@ const (
 
 var windowLineNames = []string{"WindowNextApproval", "WindowAgainUnderMinute", "WindowNoneNextMinute", "WindowNoneMinutes"}
 
-var cardMoreLineNames, activityLineNames = fieldNames(Cards{}, cardLineNames), fieldNames(Activity{}, nil)
+var cardMoreLineNames, activityLineNames = fieldNames(Cards{}, cardLineNames), append(fieldNames(Activity{}, nil), "Reasons")
+
+// Activity's group holds Reasons too (Words.Reasons, "Reasons.<code>"): a row says "Not sent · <reason>", so a
+// language's Activity is all its own words or all English, never half of each.
 
 var holdLineNames = fieldNames(PurchaseHold{}, nil)
 

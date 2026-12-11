@@ -60,9 +60,9 @@ var tafsPL = tafsWords{
 	Price: tafsScreen{Big: "Zacznij od małego. Zwiększ, gdy masz dużo pracy.",
 		Small: "%s miesięcznie na start, z %s kredytami, z VAT. Działa na %s.", Idx: "Ile kosztuje",
 		Ring: "kredyty nigdy nie wygasają · bez niespodzianek na rachunku ·", Stickers: []string{"Doładowanie", "od %s", "Intensywne użycie", "~160 € / mies."}},
-	Get: tafsScreen{Big: "Już w Google Play i App Store.", Small: "Android: w Google Play w 108 krajach i regionach. iPhone i iPad: w App Store.", Giant: "pobierz.", Idx: "Pobierz",
+	Get: tafsScreen{Big: "Już w Google Play i App Store.", Small: "Android: w Google Play w 110 krajach i regionach. iPhone i iPad: w App Store.", Giant: "pobierz.", Idx: "Pobierz",
 		Stickers: []string{"Wierzymy w otwarty kod. Przeczytaj go na GitHubie.", "Na komputer: macOS, Windows i Linux →"}},
-	GetSoon: tafsLines{Big: "Już w Google Play.", Small: "Android: w Google Play w 108 krajach i regionach. iPhone i iPad: wkrótce w App Store."},
+	GetSoon: tafsLines{Big: "Już w Google Play.", Small: "Android: w Google Play w 110 krajach i regionach. iPhone i iPad: wkrótce w App Store."},
 
 	Tagline: "Zasady pod spodem tafs. Hostowane w UE.", Legal: "Prawne",
 	Marks:    "NVIDIA i NVIDIA Inception są znakami towarowymi NVIDIA Corporation. ElevenLabs jest znakiem towarowym Eleven Labs Inc.",

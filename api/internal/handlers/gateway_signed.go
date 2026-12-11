@@ -72,3 +72,7 @@ func gatewaySignedFrom(ctx context.Context) bool {
 // up to about 6 MiB. 8 MiB leaves that room and still bounds what one
 // request holds in memory.
 const maxDecideBody = 8 << 20
+
+// MaxDecideBody is maxDecideBody, the largest body any route reads, for the
+// server's own cap on every body (cmd/api), which is never below it.
+const MaxDecideBody = maxDecideBody

@@ -249,7 +249,9 @@ func TestAnAppPrefixOrAPinnedOperationDoesntHideTheVerb(t *testing.T) {
 		"PostRefunds":                 ClassMoney,
 		"PostCustomers":               ClassWrite,
 	} {
-		tool := Tool{Name: "stripe_api_write_q1", UpstreamTool: "stripe_api_write", FixedArgs: json.RawMessage(`{"stripe_api_operation_id":"` + op + `"}`)}
+		// Reviewed, so the pinned operation's own class is what's read here: a write no review proves is closed
+		// (real_tools_test.go).
+		tool := Tool{Name: "stripe_api_write_q1", UpstreamTool: "stripe_api_write", FixedArgs: json.RawMessage(`{"stripe_api_operation_id":"` + op + `"}`), ReviewedEffect: true}
 		if got := tool.Class(); got != want {
 			t.Errorf("%s: %s, want %s", op, got, want)
 		}
@@ -280,7 +282,8 @@ func TestACamelCaseOperationIsClassedByItsVerb(t *testing.T) {
 
 // planque registers a browser tool under a name of its own (with its connection's suffix when the bare one is taken)
 // and sends the vendor's name as vendor_tool: the class is read from the vendor's name, so the registered shape is
-// classed as the browser tool it is, on both class sets.
+// classed as the browser tool it is, on both class sets. Each carries the browser's reviewed catalog profile
+// (opens_pages); without it, a browser write is unproved and closed (gateway_e2e_test.go).
 func TestABrowserToolIsClassedByItsVendorNameAsPlanqueRegistersIt(t *testing.T) {
 	for _, universal := range []bool{false, true} {
 		for _, tc := range []struct {
@@ -292,7 +295,7 @@ func TestABrowserToolIsClassedByItsVendorNameAsPlanqueRegistersIt(t *testing.T) 
 			{Tool{Name: "browse_checkout_aaa1", VendorTool: "browse_checkout", Mode: "verify"}, ClassWrite},
 			{Tool{Name: "browse_pay_aaa1", VendorTool: "browse_pay", Mode: "verify"}, ClassMoney},
 		} {
-			tc.tool.Universal = universal
+			tc.tool.Universal, tc.tool.ReviewedEffect = universal, true
 			if got := tc.tool.Class(); got != tc.want {
 				t.Errorf("%s as %s (universal %v): %s, want %s", tc.tool.Name, tc.tool.VendorTool, universal, got, tc.want)
 			}

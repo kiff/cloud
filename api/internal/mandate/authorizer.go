@@ -396,6 +396,30 @@ func (a *Authorizer) decide(ctx context.Context, tx CardTx, ms []Mandate, tenant
 		return d, nil
 	}
 
+	// A retry never asks less than its hold: the owner ask a call was held
+	// with stays on it, whatever the retry carries. A code the gateway reads
+	// from the tool comes back on every retry; one a run asked for (KIFF-Hold)
+	// may not, and without any the call would fit the Card and go with no
+	// one's yes. Another code in its place (an unreviewed call's own, from
+	// classInto) still asks, but would reword what the owner was asked. An
+	// approved hold is then redeemed as asked.
+	// It keeps the hold's terms too: a retry whose own code may be answered
+	// by a count never lets a count answer the hold's. A retry sent without
+	// the run's hold keeps its own ask beside it (Request.OwnAsks), so a
+	// Card set to stop refuses it as it would the first call.
+	if found && ex.Request.OwnerAsk != "" && (ex.Status == ExceptionHeld || ex.Status == ExceptionApproved) {
+		if ex.Request.OwnerAsk == OwnerAskRunRecord && req.OwnerAsk != "" && req.OwnerAsk != OwnerAskRunRecord {
+			req = WithOwnAsk(req, req.OwnerAskUnlessCounted)
+		}
+		if ex.Request.OwnAsks {
+			req = WithOwnAsk(req, ex.Request.OwnAsksUnlessCounted)
+		}
+		req.OwnerAsk, req.OwnerAskWhy, req.OwnerAskUnlessCounted = ex.Request.OwnerAsk, ex.Request.OwnerAskWhy, ex.Request.OwnerAskUnlessCounted
+		if len(req.OwnerAskValues) == 0 {
+			req.OwnerAskValues = ex.Request.OwnerAskValues
+		}
+	}
+
 	req = CardsAnswer(ms, req, now)
 	d, err := Evaluate(ms, req, usage, now)
 	if err != nil {
@@ -433,13 +457,15 @@ func (a *Authorizer) decide(ctx context.Context, tx CardTx, ms []Mandate, tenant
 	}
 
 	// Refuse takes precedence: a Card whose owner chose "it stops"
-	// refuses, and approving an exception can never waive it.
+	// refuses, and approving an exception can never waive it. The run's
+	// own hold isn't the Card's to stop: it comes home (see refuses).
 	byID := make(map[string]Mandate, len(ms))
 	for _, m := range ms {
 		byID[m.ID] = m
 	}
+	spareHold := !ownAskStands(ms, req, now)
 	for _, b := range breaches {
-		if !byID[b.MandateID].ComesHome() {
+		if refuses(b, byID[b.MandateID], spareHold) {
 			return Decision{Outcome: b.Outcome, MandateID: b.MandateID, Quantity: b.Quantity,
 				Limit: b.Limit, Used: b.Used, Draw: b.Draw, Reason: b.Reason}, nil
 		}
@@ -784,7 +810,10 @@ func ownerAskWhy(req Request) string {
 // withOwnerAsk adds, for every covering Card in force that doesn't already
 // ask each call, the breach a count total of 0 makes, with the request's
 // reason (Request.OwnerAsk): approving it is approving this call only, and
-// a Card set to refuse refuses it. The breach keeps the request's code.
+// a Card set to refuse refuses it, unless it is the run's own hold
+// (refuses). The breach keeps the request's code. The run's hold never
+// rewords a Card's own breach, so it never turns one the Card refuses into
+// its own.
 // An ask with values (an invoice's: Request.OwnerAskValues) also words the
 // Card's own ask-each-call breach, so the owner reads what they approve
 // however the Card asks.
@@ -798,7 +827,7 @@ func withOwnerAsk(bs []Breach, ms []Mandate, req Request, now time.Time) []Breac
 		for i, b := range bs {
 			if b.MandateID == m.ID && askEachCall(b) && b.Quantity.Key() == count.Key() {
 				asks = true
-				if len(req.OwnerAskValues) > 0 && b.OwnerAsk == "" {
+				if len(req.OwnerAskValues) > 0 && b.OwnerAsk == "" && req.OwnerAsk != OwnerAskRunRecord {
 					bs[i].Reason, bs[i].OwnerAsk, bs[i].OwnerAskValues = ownerAskWhy(req), req.OwnerAsk, req.OwnerAskValues
 				}
 				break

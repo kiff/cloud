@@ -94,11 +94,13 @@ func TestARelaysPayIsDescribedWithItsCredential(t *testing.T) {
 	echo := payRig(t, true)
 	echo.gw.Catalog = catalog{relayPay}
 	echo.gw.Credentials = creds{"t1/browse_pay": "relay-transport"}
-	echo.tool.failWith = "initialize: status 401 for Bearer {bearer}"
+	// The control transport too, which the gateway's client may send beside it.
+	echo.gw.ControlTransport = "control-transport-0123456789"
+	echo.tool.failWith = "initialize: status 401 for Bearer {bearer}, transport control-transport-0123456789"
 	var logged bytes.Buffer
 	echo.gw.Logger = slog.New(slog.NewTextHandler(&logged, nil))
 	call = echo.callNamed(t, "browse_pay", map[string]any{"url": "https://shop.example/checkout", "ref": "c7", gateway.OperationArg: "op-echo"})
-	if call["state"] != "refused" || !strings.Contains(logged.String(), "status 401") || strings.Contains(logged.String(), "relay-transport") {
+	if call["state"] != "refused" || !strings.Contains(logged.String(), "status 401") || strings.Contains(logged.String(), "relay-transport") || strings.Contains(logged.String(), "control-transport-0123456789") {
 		t.Fatalf("the describe's log: %v\n%s", call, logged.String())
 	}
 	// The relay's credential can't be read: nothing is described, decided or sent, and the owner is told to test the connection.

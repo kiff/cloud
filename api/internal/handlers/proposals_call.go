@@ -156,6 +156,14 @@ const reasonAmountUnverified = "amount_unverified"
 // ever adds an ask.
 const GatewayOwnerAskParam = "kiff_owner_ask"
 
+// GatewayOwnerAskToolParam carries, beside a run's hold
+// (words.OwnerAskRunRecord in GatewayOwnerAskParam), the code the call asks
+// its owner with on its own: the tool's, a refund's or an invoice's. It only
+// keeps an ask the hold would otherwise hide (mandate.Request.OwnAsks): a
+// Card set to stop refuses the call as it would without the hold. Read only
+// beside the hold, only in the gateway's domain, and taken out first.
+const GatewayOwnerAskToolParam = "kiff_owner_ask_tool"
+
 // GatewayOwnerAskValuesParam carries, beside an invoice's owner ask
 // (words.OwnerAskInvoiceFinalise, OwnerAskInvoiceSend), what the gateway
 // read of the invoice at the call (number, client, amount, currency) and the
@@ -274,6 +282,7 @@ func takeOwnerAsk(spec domain.Spec, prop kiffproposal.ActionProposal) (string, k
 	// decided without, as the code is.
 	_, prop = takeOwnerAskValues(spec, prop)
 	_, prop = takeInvoiceRefused(spec, prop)
+	_, prop = takeToolOwnerAsk(spec, prop)
 	v, ok := prop.Parameters[GatewayOwnerAskParam]
 	if !ok {
 		return "", prop
@@ -292,16 +301,66 @@ func takeOwnerAsk(spec domain.Spec, prop kiffproposal.ActionProposal) (string, k
 	return words.OwnerAskCode(code), prop
 }
 
+// runRecordWhy is the agent's English for a call its run asked KIFF to hold
+// (words.OwnerAskRunRecord).
+const runRecordWhy = "this call waits for the owner's approval"
+
 // ownerAskLine is KIFF's English line for an owner ask's code.
 func ownerAskLine(code string) string { return words.Of(words.EN).OwnerAsks[words.OwnerAskCode(code)] }
 
 // ownerAskWhyFrom is KIFF's English line for the code ctx asks with, or "":
 // an invoice's with its values.
 func ownerAskWhyFrom(ctx context.Context) string {
-	if code := ownerAskFrom(ctx); code != "" {
+	if code := ownerAskFrom(ctx); code == words.OwnerAskRunRecord {
+		// The agent reads why its call waits; the record's line is the
+		// owner's (Cards.HeldRunRecord). Its run asked for the hold, so the
+		// agent is told only that the call waits, never that it went.
+		return runRecordWhy
+	} else if code != "" {
 		return words.Of(words.EN).OwnerAskText(code, ownerAskValuesFrom(ctx))
 	}
 	return ""
+}
+
+// takeToolOwnerAsk takes GatewayOwnerAskToolParam out of a gateway call's
+// parameters, leaving the caller's map as it was, and says the call's own
+// code ("" when it has none, or outside the gateway's domain). Any value
+// that is there, even one that isn't a code KIFF knows, still asks.
+func takeToolOwnerAsk(spec domain.Spec, prop kiffproposal.ActionProposal) (string, kiffproposal.ActionProposal) {
+	v, ok := prop.Parameters[GatewayOwnerAskToolParam]
+	if !ok {
+		return "", prop
+	}
+	params := make(map[string]any, len(prop.Parameters)-1)
+	for k, p := range prop.Parameters {
+		if k != GatewayOwnerAskToolParam {
+			params[k] = p
+		}
+	}
+	prop.Parameters = params
+	if spec.Domain != gatewayDomain {
+		return "", prop
+	}
+	code, _ := v.(string)
+	return words.OwnerAskCode(code), prop
+}
+
+type toolOwnerAskKey struct{}
+
+// withToolOwnerAsk marks ctx as deciding a call that also asks its owner on
+// its own, with code, beside its run's hold.
+func withToolOwnerAsk(ctx context.Context, code string) context.Context {
+	if code == "" {
+		return ctx
+	}
+	return context.WithValue(ctx, toolOwnerAskKey{}, code)
+}
+
+// toolOwnerAskFrom is the call's own code beside its run's hold ("" when
+// none).
+func toolOwnerAskFrom(ctx context.Context) string {
+	code, _ := ctx.Value(toolOwnerAskKey{}).(string)
+	return code
 }
 
 type ownerAskKey struct{}

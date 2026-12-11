@@ -81,6 +81,9 @@ var widenings = map[Lang]map[string]string{
 		"Raises %s's limit purchases a day":                          "Erhöht das Limit von %s an Einkäufen pro Tag",
 		"Lets %s's purchases go up to %d more than shown":            "Lässt die Einkäufe von %[1]s bis zu %[2]d über dem angezeigten Preis liegen",
 		"Lets %s's purchases go up for %s":                           "Lässt die Einkäufe von %[1]s bei %[2]s teurer werden",
+
+		// A tool whose write no review proves (mandate.UnprovedFormat).
+		"Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Lässt %s tun, was die App nicht angibt: vielleicht dir etwas berechnen, senden, löschen oder teilen, womöglich endgültig",
 	},
 	FR: {
 		"Moves the Card to another domain or environment":           "Déplace la Card vers un autre domaine ou environnement",
@@ -128,6 +131,9 @@ var widenings = map[Lang]map[string]string{
 		"Raises %s's limit purchases a day":                          "Relève la limite d'achats par jour de %s",
 		"Lets %s's purchases go up to %d more than shown":            "Permet aux achats de %[1]s de dépasser de %[2]d le prix affiché",
 		"Lets %s's purchases go up for %s":                           "Permet aux achats de %[1]s d'augmenter pour %[2]s",
+
+		// A tool whose write no review proves (mandate.UnprovedFormat).
+		"Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Permet à %s de faire ce que son app ne précise pas : vous facturer, envoyer, supprimer ou partager, peut-être définitivement",
 	},
 	ES: {
 		"Moves the Card to another domain or environment":           "Mueve la Card a otro dominio o entorno",
@@ -175,6 +181,9 @@ var widenings = map[Lang]map[string]string{
 		"Raises %s's limit purchases a day":                          "Sube el límite de compras por día de %s",
 		"Lets %s's purchases go up to %d more than shown":            "Permite que las compras de %[1]s superen en hasta %[2]d el precio mostrado",
 		"Lets %s's purchases go up for %s":                           "Permite que las compras de %[1]s suban por %[2]s",
+
+		// A tool whose write no review proves (mandate.UnprovedFormat).
+		"Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Permite a %s hacer lo que su app no indica: cobrarte, enviar, eliminar o compartir, quizá para siempre",
 	},
 	IT: {
 		"Moves the Card to another domain or environment":           "Sposta la Card in un altro dominio o ambiente",
@@ -222,6 +231,9 @@ var widenings = map[Lang]map[string]string{
 		"Raises %s's limit purchases a day":                          "Alza il limite di acquisti al giorno di %s",
 		"Lets %s's purchases go up to %d more than shown":            "Permette agli acquisti di %[1]s di superare fino a %[2]d il prezzo mostrato",
 		"Lets %s's purchases go up for %s":                           "Permette agli acquisti di %[1]s di salire per %[2]s",
+
+		// A tool whose write no review proves (mandate.UnprovedFormat).
+		"Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Permette a %s di fare ciò che la sua app non indica: addebitarti, inviare, eliminare o condividere, forse per sempre",
 	},
 	PT: {
 		"Moves the Card to another domain or environment":           "Move o Card para outro domínio ou ambiente",
@@ -269,6 +281,9 @@ var widenings = map[Lang]map[string]string{
 		"Raises %s's limit purchases a day":                          "Sobe o limite de compras por dia de %s",
 		"Lets %s's purchases go up to %d more than shown":            "Permite que as compras de %[1]s ultrapassem em até %[2]d o preço mostrado",
 		"Lets %s's purchases go up for %s":                           "Permite que as compras de %[1]s subam por %[2]s",
+
+		// A tool whose write no review proves (mandate.UnprovedFormat).
+		"Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Permite que %s faça o que a sua app não indica: cobrar-lhe, enviar, eliminar ou partilhar, talvez para sempre",
 	},
 	NL: {
 		"Moves the Card to another domain or environment":           "Verplaatst de Card naar een ander domein of een andere omgeving",
@@ -316,6 +331,9 @@ var widenings = map[Lang]map[string]string{
 		"Raises %s's limit purchases a day":                          "Verhoogt de limiet van %s op aankopen per dag",
 		"Lets %s's purchases go up to %d more than shown":            "Laat de aankopen van %[1]s tot %[2]d boven de getoonde prijs uitkomen",
 		"Lets %s's purchases go up for %s":                           "Laat de aankopen van %[1]s duurder worden voor %[2]s",
+
+		// A tool whose write no review proves (mandate.UnprovedFormat).
+		"Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Laat %s doen wat de app niet aangeeft: je iets aanrekenen, verzenden, verwijderen of delen, misschien voorgoed",
 	},
 	PL: {
 		"Moves the Card to another domain or environment":           "Przenosi Card do innej domeny lub środowiska",
@@ -363,6 +381,9 @@ var widenings = map[Lang]map[string]string{
 		"Raises %s's limit purchases a day":                          "Podnosi limit zakupów %s na dzień",
 		"Lets %s's purchases go up to %d more than shown":            "Pozwala, by zakupy %[1]s przekraczały pokazaną cenę o maksymalnie %[2]d",
 		"Lets %s's purchases go up for %s":                           "Pozwala, by zakupy %[1]s drożały dla %[2]s",
+
+		// A tool whose write no review proves (mandate.UnprovedFormat).
+		"Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Pozwala %s robić to, czego aplikacja nie opisuje: obciążyć cię, wysłać, usunąć lub udostępnić, być może bezpowrotnie",
 	},
 }
 

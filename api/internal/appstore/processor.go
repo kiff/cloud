@@ -200,7 +200,8 @@ func (s Store) setAside(t tenant.Tenant) []string {
 // That's the trial not started (no trial stamps, as at sign-up), no billing
 // status or source, and the no-plan
 // allowance for Coach's runs counted again from now
-// (tenant.NoPlanAllowanceFrom). Apple's renewal status is cleared, and each
+// (tenant.NoPlanAllowanceFrom). Apple's renewal status and any plan change
+// scheduled for the renewal (tenant.MetadataKeySoloTierNext) are cleared, and each
 // of stores' subscriptions is cleared and kept aside (ResetMeta), so the
 // store's later word on it is ignored.
 func ResetBilling(t tenant.Tenant, now time.Time, stores ...Store) map[string]any {
@@ -214,6 +215,7 @@ func ResetBilling(t tenant.Tenant, now time.Time, stores ...Store) map[string]an
 		tenant.MetadataKeyNoPlanAllowanceFrom: at,
 		MetaAutoRenew:                         "",
 		MetaAutoRenewAt:                       "",
+		tenant.MetadataKeySoloTierNext:        nil,
 		MetaResetAt:                           at,
 	}
 	for _, s := range stores {
@@ -503,8 +505,9 @@ func (p *Processor) apply(ctx context.Context, res billing.Result, kind string, 
 	}
 	// Real money on an account that had a store test grant (a TestFlight tester buying the App Store build, a licence
 	// tester taken off Play's list, say): the grant goes first, whole, so the purchase applies as on an account that
-	// never had one.
-	if txn.Environment != EnvSandbox {
+	// never had one. So does a sandbox purchase on an account that takes them (listed later, or internal): it bills the
+	// account as real money would, and a past grant's marker left behind would read the new Solo as the trial.
+	if txn.Environment != EnvSandbox || p.takesSandbox(t) {
 		if t, err = p.endTestGrant(ctx, t); err != nil {
 			return res, err
 		}
@@ -677,6 +680,7 @@ func (p *Processor) solo(ctx context.Context, res billing.Result, t tenant.Tenan
 			tenant.MetadataKeyTrialEndsAt:   now.Format(time.RFC3339),
 			billing.MetaBillingStatus:       billing.StatusCanceled,
 			tenant.MetadataKeyBillingSource: string(tenant.BillingNone),
+			tenant.MetadataKeySoloTierNext:  nil,
 		})
 	}
 	if fromApp && p.store.PeriodStarts && txn.Purchased().After(now.Add(PeriodStartSkew)) {
@@ -760,7 +764,19 @@ func (p *Processor) solo(ctx context.Context, res billing.Result, t tenant.Tenan
 		return p.write(ctx, res, t.ID, "trialing", set)
 	}
 	set[tenant.MetadataKeyPlan] = string(tenant.PlanSolo)
-	set[tenant.MetadataKeyPeriodStart] = txn.Purchased().Format(time.RFC3339)
+	start := txn.Purchased()
+	if !p.store.PeriodStarts && ours {
+		// A store whose transaction carries no period start (Google Play): a read of the period already recorded for
+		// this subscription, to the same end, keeps the start recorded for it. That's Play telling KIFF again, and a
+		// plan change scheduled for the renewal, which Play issues as a purchase dated from the change: the period
+		// it's in started before the change, and the credits used in it stay used.
+		if end, ok := metaTime(t, tenant.MetadataKeyPeriodEnd); ok && end.Equal(txn.Expires().Truncate(time.Second)) {
+			if was, ok := metaTime(t, tenant.MetadataKeyPeriodStart); ok && was.Before(end) {
+				start = was
+			}
+		}
+	}
+	set[tenant.MetadataKeyPeriodStart] = start.Format(time.RFC3339)
 	set[tenant.MetadataKeyPeriodEnd] = txn.Expires().Format(time.RFC3339)
 	set[billing.MetaBillingStatus] = billing.StatusActive
 	// The tier, written whole with the plan: the product of the subscription that bills the account now. A change
@@ -769,6 +785,15 @@ func (p *Processor) solo(ctx context.Context, res billing.Result, t tenant.Tenan
 	set[tenant.MetadataKeySoloTier] = string(tier)
 	if was := tenant.SoloTierOf(t); tenant.PlanFor(t).Canonical == tenant.PlanSolo && was != tier {
 		set[tenant.MetadataKeySoloTierHistory] = tenant.WithSoloTierChange(t, was, txn.Purchased())
+	}
+	// The tier the renewal brings, when the store's own record of the renewal came with the transaction: set while a
+	// change is scheduled, cleared once there's none (undone, or applied at the renewal). A transaction without that
+	// record (one the app sends from Apple) leaves it as it was.
+	if txn.RenewalKnown {
+		set[tenant.MetadataKeySoloTierNext] = nil
+		if next, ok := p.tierOf(txn.RenewsAs); ok && txn.RenewsAs != "" && next != tier && !txn.Expires().IsZero() {
+			set[tenant.MetadataKeySoloTierNext] = map[string]any{"tier": string(next), "at": txn.Expires().Format(time.RFC3339), "source": string(p.store.Billing)}
+		}
 	}
 	return p.write(ctx, res, t.ID, "solo", set)
 }

@@ -13,6 +13,12 @@ import (
 	"github.com/kiff/cloud/api/internal/tenant"
 )
 
+// keyHashOf is a test key's hash: its agent and its number, apart, so
+// "race-2" with key 10 and "race-21" with key 0 are two keys.
+func keyHashOf(agent string, i int) [sha256.Size]byte {
+	return sha256.Sum256([]byte(agent + "/" + strconv.Itoa(i)))
+}
+
 // Many InsertOnlyKey calls at once for one agent insert one key, across the pool's connections as across API
 // instances; once it is revoked the agent has held a key and may be given another; another agent is not held.
 func TestPostgresInsertOnlyKeyInsertsOneLiveKeyPerAgent(t *testing.T) {
@@ -24,7 +30,7 @@ func TestPostgresInsertOnlyKeyInsertsOneLiveKeyPerAgent(t *testing.T) {
 	ctx := context.Background()
 	rec := func(i int, agent string) auth.APIKeyRecord {
 		return auth.APIKeyRecord{ID: "key-" + agent + "-" + strconv.Itoa(i), Tenant: tenantID, Subject: "alice",
-			Roles: []string{auth.RoleSetupReader}, AgentID: agent, KeyHash: sha256.Sum256([]byte(agent + strconv.Itoa(i))), CreatedAt: time.Now().UTC()}
+			Roles: []string{auth.RoleSetupReader}, AgentID: agent, KeyHash: keyHashOf(agent, i), CreatedAt: time.Now().UTC()}
 	}
 	if live, ever, err := store.AgentKeys(ctx, tenantID, auth.SetupAgentID); err != nil || live || ever {
 		t.Fatalf("before any key: live %v, ever %v, %v", live, ever, err)
@@ -33,6 +39,19 @@ func TestPostgresInsertOnlyKeyInsertsOneLiveKeyPerAgent(t *testing.T) {
 
 	// Many rounds, each a fresh agent, so a check and an insert that were not one step would be caught between.
 	const rounds, n = 40, 16
+	// Every key the rounds may insert is its own: a hash two of them shared
+	// would fail the insert on the hash, not on the agent's one key.
+	seen := map[[sha256.Size]byte]string{}
+	for round := range rounds {
+		for i := range n {
+			agent := "race-" + strconv.Itoa(round)
+			h := keyHashOf(agent, i)
+			if other, ok := seen[h]; ok {
+				t.Fatalf("%s's key %d hashes as %s's", agent, i, other)
+			}
+			seen[h] = agent + " " + strconv.Itoa(i)
+		}
+	}
 	first := ""
 	for round := range rounds {
 		agent := auth.SetupAgentID

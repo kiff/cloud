@@ -116,7 +116,33 @@ type Operation struct {
 	// Case makes a refund go through KIFF's governed path (thune): the
 	// reads that give its facts, where the call names its charge.
 	Case *Case `json:"case,omitempty"`
+	// Completes says the write's outcome comes later, as one of the app's
+	// events: the run that made the call waits for it (kiff/planque's slow
+	// tools, the same shape planque reads). Only a write. KIFF words it as a
+	// line of its own (CompletesLater), never with the profile's words.
+	Completes *Completes `json:"completes,omitempty"`
 }
+
+// Completes is how a write that answers later is matched to the event
+// that completes it, as planque reads it: the event's slug, where the
+// call's answer carries the handle (Key, a path in the result), where the
+// event's payload carries the same handle (EventKey), how long a run waits
+// (TimeoutS, MinTimeout to MaxTimeout seconds), and one line on the wait
+// (Words), which planque shows and KIFF checks but never quotes.
+type Completes struct {
+	Event    string `json:"event"`
+	Key      string `json:"key"`
+	EventKey string `json:"event_key"`
+	TimeoutS int    `json:"timeout_s"`
+	Words    string `json:"words"`
+}
+
+// MinTimeout and MaxTimeout bound a Completes wait, as planque's do: at
+// least a minute, at most three days.
+const (
+	MinTimeout = 60
+	MaxTimeout = 3 * 24 * 3600
+)
 
 // Case is a money operation's case block (thune design v3, §4): what it
 // is, where the call names its charge, and the reads of the same profile
@@ -298,6 +324,8 @@ func (o Operation) Money() bool {
 
 var (
 	claimKind = regexp.MustCompile(`^[a-z][a-z_]{0,31}$`)
+	// eventSlug is an app event's slug, as planque's.
+	eventSlug = regexp.MustCompile(`^[A-Za-z0-9_.-]{1,128}$`)
 	toolName  = regexp.MustCompile(`^[A-Za-z0-9_.-]{1,128}$`)
 	unitCode  = regexp.MustCompile(`^[A-Z]{3}$`)
 	// pathExpr is a path in a vendor's answer, with [n] for an array
@@ -552,6 +580,22 @@ func (p Profile) validateOp(o Operation, byTool map[string]Operation) error {
 		}
 		if err := validateCase(o, *c, byTool); err != nil {
 			return fmt.Errorf("case: %w", err)
+		}
+	}
+	if c := o.Completes; c != nil {
+		switch {
+		case o.Kind != "write":
+			return errors.New("completes is a write's: a read never completes later")
+		case !eventSlug.MatchString(c.Event):
+			return errors.New("completes.event is the app's event slug")
+		case !pathExpr.MatchString(c.Key):
+			return errors.New("completes.key is a dotted path in the call's result")
+		case !pathExpr.MatchString(c.EventKey):
+			return errors.New("completes.event_key is a dotted path in the event's payload")
+		case c.TimeoutS < MinTimeout || c.TimeoutS > MaxTimeout:
+			return fmt.Errorf("completes.timeout_s is %d to %d seconds", MinTimeout, MaxTimeout)
+		case strings.TrimSpace(c.Words) == "" || len(c.Words) > 160 || strings.ContainsAny(c.Words, "\n\r") || !plainText(c.Words):
+			return errors.New("completes.words say what the wait is, on one line of plain text, at most 160 characters")
 		}
 	}
 	if l := o.LabelRead; l != nil {

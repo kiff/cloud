@@ -101,3 +101,46 @@ func TestNewStreamHandler_NilBroker(t *testing.T) {
 	var h *StreamHandler
 	h.Register(http.NewServeMux())
 }
+
+// The server bounds every answer's write (cmd/api's WriteTimeout). The live
+// stream lifts it for itself, so it outlives the timeout and keeps beating.
+func TestStreamHandler_OutlivesTheServersWriteTimeout(t *testing.T) {
+	t.Parallel()
+	b := stream.NewBroker()
+	h := NewStreamHandler(b, nil)
+	h.heartbeat = 100 * time.Millisecond
+	mux := http.NewServeMux()
+	h.Register(mux)
+	srv := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx := auth.WithIdentity(r.Context(), auth.Identity{Tenant: "t1", Subject: "u",
+			MemberRole: membership.RoleViewer, Roles: membership.IdentityRoles(membership.RoleViewer)})
+		mux.ServeHTTP(w, r.WithContext(ctx))
+	}))
+	srv.Config.WriteTimeout = 300 * time.Millisecond
+	srv.Config.ReadTimeout = 300 * time.Millisecond
+	srv.Start()
+	defer srv.Close()
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, srv.URL+"/v1/me/stream", nil)
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatalf("connect: %v", err)
+	}
+	defer resp.Body.Close()
+	sc := bufio.NewScanner(resp.Body)
+	deadline := time.Now().Add(time.Second)
+	beats := 0
+	for time.Now().Before(deadline) && sc.Scan() {
+		if strings.HasPrefix(sc.Text(), ":") {
+			beats++
+		}
+	}
+	if time.Now().Before(deadline) {
+		t.Fatalf("the stream ended after %d lines, inside a second, with a 300 ms write timeout: %v", beats, sc.Err())
+	}
+	if beats < 5 {
+		t.Fatalf("%d heartbeats in a second, want the stream still beating past the write timeout", beats)
+	}
+}
