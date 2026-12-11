@@ -122,3 +122,16 @@ func TestMainServesThroughAPIFront(t *testing.T) {
 		t.Fatal("main's server isn't newAPIServer around apiFront, which the front tests check")
 	}
 }
+
+// main makes its logger the default, so the internal errors that handlers
+// log through slog.Default (writeInternal, writeServerError, auth's
+// writeJSONError) land in the API's own log.
+func TestMainLogsInternalErrorsWithItsOwnLogger(t *testing.T) {
+	src, err := os.ReadFile("main.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(src), "slog.SetDefault(logger)") {
+		t.Fatal("main doesn't make its logger the default: an internal error's text would go to stderr's default, not the API's log")
+	}
+}

@@ -386,7 +386,7 @@ func (h *MeHandler) get(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "tenant not found"})
 			return
 		}
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		writeInternal(w, r, err)
 		return
 	}
 	limits := tenant.PlanFor(t)

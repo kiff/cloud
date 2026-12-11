@@ -3,6 +3,8 @@ package main
 import (
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"strings"
 	"testing"
 )
 
@@ -34,5 +36,24 @@ func TestATestPhaseThatNamesNoAccountDescribesNoPay(t *testing.T) {
 		if on != c.on || len(tenants) != c.tenants || off != c.off {
 			t.Errorf("%s: on %v, tenants %v, off %q", name, on, tenants, off)
 		}
+	}
+}
+
+// The connection handler is given the control transport, so every listing
+// it makes (discover, connect, the probe) is redacted of it in production,
+// not only in tests that set it.
+func TestTheConnectionHandlerIsGivenTheControlTransport(t *testing.T) {
+	src, err := os.ReadFile("main.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := string(src)
+	i := strings.Index(s, "(&connection.Handler{")
+	if i < 0 {
+		t.Fatal("main.go makes no connection.Handler")
+	}
+	end := strings.Index(s[i:], "}).Register(mux)")
+	if end < 0 || !strings.Contains(s[i:i+end], "ControlTransport: controlTransport") {
+		t.Fatalf("the connection handler isn't given the control transport: %s", s[i:i+max(end, 0)])
 	}
 }
