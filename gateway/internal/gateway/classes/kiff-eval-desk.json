@@ -1,0 +1,15 @@
+{
+ "app": "kiff-eval-desk",
+ "what": "The Eval's own fake help desk (kiff/planque's fake vendor at /desk), which the Eval's tickets case acts on: KIFF's own test vendor, reviewed here. planque names this app only for a REST grant to that desk on the Eval's configured host, from a tenant on its Eval list, and the gateway keeps an app only for a tool on a relay's host, so no other app or caller can take it.",
+ "rule": [
+  "postReply sends a reply to a ticket's requester: a send to someone outside, so it's irreversible, and on review, so a Card that opens irreversible on it and counts answers it.",
+  "applyLabel puts a label on a ticket inside the desk. Its name has no verb the rules know, so they close it as unknown, and a table only ever raises a class: it's irreversible here on review, so the Card that opens it and counts answers it, as for the reply.",
+  "searchTickets and fetchTicket only read."
+ ],
+ "tools": [
+  {"name": "searchTickets", "class": "read"},
+  {"name": "fetchTicket", "class": "read"},
+  {"name": "postReply", "class": "irreversible"},
+  {"name": "applyLabel", "class": "irreversible"}
+ ]
+}
