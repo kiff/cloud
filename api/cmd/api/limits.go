@@ -7,8 +7,10 @@ import (
 	"github.com/kiff/cloud/api/internal/handlers"
 )
 
-// The API server's own limits. Nothing in front of it sets any (the reverse
-// proxy passes bodies whole and sets no timeout), so these are the only ones.
+// The API server's own limits. Caddy in front of it holds the same body cap
+// and body time (scripts/caddy/Caddyfile, pinned by caddy_limits_test.go),
+// and the server keeps its own: the other services reach it on loopback,
+// through no cap.
 const (
 	// maxRequestBody caps every request's body, whatever the route: the
 	// largest a route reads (a signed decide). A route's own, lower cap

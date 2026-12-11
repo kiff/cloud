@@ -42,6 +42,18 @@
 		output stderr
 		exclude http.handlers.reverse_proxy.health_checker.active
 	}
+	# A caller gets 10s to send a request's headers and 30s for its body
+	# (the API's own limit), and a kept-alive connection with no request
+	# closes after 2 minutes. None of these cuts an answer in flight, so a
+	# long stream (the API's events, the gateway's MCP) runs on. There's
+	# deliberately no write timeout: it ends a stream at its limit.
+	servers {
+		timeouts {
+			read_header 10s
+			read_body 30s
+			idle 2m
+		}
+	}
 }
 
 # Each service runs in one of two slots on this box, and a deploy swaps them
@@ -88,6 +100,11 @@
 api.kiff.dev {
 	import hsts
 	encode zstd gzip
+	# No body over 8 MiB reaches the API: the API's own cap
+	# (api/cmd/api/limits.go, maxRequestBody), so Caddy answers 413 first.
+	request_body {
+		max_size 8MiB
+	}
 
 	log {
 		output file /var/lib/caddy/logs/caddy-api.log {
