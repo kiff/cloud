@@ -31,7 +31,7 @@ var watchPT = watchWords{
 	Act: watchSection{
 		Head: "3. Recusar e bloquear",
 		Items: []string{
-			"**O relógio precisa de um bloqueio de ecrã, e tem de estar desbloqueado.** Caso contrário, diz: «Para recusar ou bloquear a partir deste relógio, defina um bloqueio de ecrã e desbloqueie-o.»",
+			"**O relógio precisa de um bloqueio de ecrã, e tem de estar desbloqueado.** Caso contrário, diz: «Para enviar, recusar ou bloquear a partir deste relógio, defina um bloqueio de ecrã e desbloqueie-o.»",
 			"**É o telemóvel que o faz,** com a sua própria chave, e o relógio mostra o resultado quando terminar, como «Recusado. Nada foi enviado.»",
 			"Se alguém respondeu à chamada entretanto, o relógio diz «Já respondido, ou terminado.»",
 		},

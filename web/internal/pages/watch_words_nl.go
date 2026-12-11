@@ -31,7 +31,7 @@ var watchNL = watchWords{
 	Act: watchSection{
 		Head: "3. Weigeren en stilzetten",
 		Items: []string{
-			"**Je horloge heeft een schermvergrendeling nodig, en moet ontgrendeld zijn.** Anders zegt het: “Stel een schermvergrendeling in op dit horloge en ontgrendel het om vanaf hier te weigeren of stil te zetten.”",
+			"**Je horloge heeft een schermvergrendeling nodig, en moet ontgrendeld zijn.** Anders zegt het: “Stel een schermvergrendeling in op dit horloge en ontgrendel het om vanaf hier te versturen, te weigeren of stil te zetten.”",
 			"**Je telefoon doet het,** met zijn eigen sleutel, en het horloge toont het resultaat zodra het klaar is, zoals “Geweigerd. Er is niets verstuurd.”",
 			"Heeft iemand de aanroep intussen beantwoord, dan zegt het horloge “Al beantwoord, of beëindigd.”",
 		},

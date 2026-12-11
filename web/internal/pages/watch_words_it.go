@@ -31,7 +31,7 @@ var watchIT = watchWords{
 	Act: watchSection{
 		Head: "3. Rifiutare e bloccare",
 		Items: []string{
-			"**L'orologio ha bisogno di un blocco schermo, e deve essere sbloccato.** Altrimenti dice: «Per rifiutare o bloccare da questo orologio, imposta un blocco schermo e sbloccalo.»",
+			"**L'orologio ha bisogno di un blocco schermo, e deve essere sbloccato.** Altrimenti dice: «Per inviare, rifiutare o bloccare da questo orologio, imposta un blocco schermo e sbloccalo.»",
 			"**Lo fa il telefono,** con la sua chiave, e l'orologio mostra il risultato quando ha finito, come «Rifiutata. Non è stato inviato nulla.»",
 			"Se nel frattempo qualcuno ha risposto alla chiamata, l'orologio dice «Ha già una risposta, o è terminata.»",
 		},

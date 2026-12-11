@@ -31,7 +31,7 @@ var watchFR = watchWords{
 	Act: watchSection{
 		Head: "3. Refuser et bloquer",
 		Items: []string{
-			"**Votre montre a besoin d'un verrouillage de l'écran, et doit être déverrouillée.** Sinon, elle affiche : « Pour refuser ou bloquer depuis cette montre, définissez un verrouillage de l'écran et déverrouillez-la. »",
+			"**Votre montre a besoin d'un verrouillage de l'écran, et doit être déverrouillée.** Sinon, elle affiche : « Pour envoyer, refuser ou bloquer depuis cette montre, définissez un verrouillage de l'écran et déverrouillez-la. »",
 			"**Votre téléphone s'en charge,** avec sa propre clé, et la montre affiche le résultat une fois l'action faite, par exemple « Refusé. Rien n'a été envoyé. »",
 			"Si quelqu'un a répondu à l'appel entre-temps, la montre affiche « Déjà répondu, ou terminé. »",
 		},

@@ -31,7 +31,7 @@ var watchPL = watchWords{
 	Act: watchSection{
 		Head: "3. Odrzucanie i blokowanie",
 		Items: []string{
-			"**Twój zegarek potrzebuje blokady ekranu i musi być odblokowany.** Inaczej mówi: „Aby odrzucać lub blokować z tego zegarka, ustaw blokadę ekranu i odblokuj go.”",
+			"**Twój zegarek potrzebuje blokady ekranu i musi być odblokowany.** Inaczej mówi: „Aby wysyłać, odrzucać lub blokować z tego zegarka, ustaw blokadę ekranu i odblokuj go.”",
 			"**Robi to Twój telefon,** własnym kluczem, a zegarek pokazuje wynik, gdy jest gotowe, na przykład „Odrzucono. Nic nie zostało wysłane.”",
 			"Jeśli ktoś w międzyczasie odpowiedział na wywołanie, zegarek mówi „Już odpowiedziano albo zakończono.”",
 		},

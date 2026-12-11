@@ -71,7 +71,7 @@ var watchEN = watchWords{
 	Act: watchSection{
 		Head: "3. Refuse and Halt",
 		Items: []string{
-			"**Your watch needs a screen lock, and has to be unlocked.** Otherwise it says: “To refuse or halt from this watch, set a screen lock on it and unlock it.”",
+			"**Your watch needs a screen lock, and has to be unlocked.** Otherwise it says: “To send, refuse or halt from this watch, set a screen lock on it and unlock it.”",
 			"**Your phone does it,** with its own key, and the watch shows the result once it's done, such as “Refused. Nothing was sent.”",
 			"If someone answered the call in the meantime, the watch says “Already answered, or it ended.”",
 		},

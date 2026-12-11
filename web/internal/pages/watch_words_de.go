@@ -31,7 +31,7 @@ var watchDE = watchWords{
 	Act: watchSection{
 		Head: "3. Ablehnen und Anhalten",
 		Items: []string{
-			"**Deine Uhr braucht eine Displaysperre und muss entsperrt sein.** Sonst sagt sie: „Um mit dieser Uhr abzulehnen oder anzuhalten, richte eine Displaysperre ein und entsperre sie.“",
+			"**Deine Uhr braucht eine Displaysperre und muss entsperrt sein.** Sonst sagt sie: „Um mit dieser Uhr zu senden, abzulehnen oder anzuhalten, richte eine Displaysperre ein und entsperre sie.“",
 			"**Dein Handy erledigt es,** mit seinem eigenen Schlüssel, und die Uhr zeigt das Ergebnis, sobald es fertig ist, etwa „Abgelehnt. Nichts wurde gesendet.“",
 			"Hat in der Zwischenzeit jemand den Aufruf beantwortet, sagt die Uhr „Schon beantwortet oder beendet.“",
 		},
