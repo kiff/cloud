@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"testing"
+	"time"
 
 	"github.com/kiff/cloud/api/internal/domain"
 	"github.com/kiff/cloud/api/internal/mandate"
@@ -80,5 +81,36 @@ func TestTheSignedKindDecidesTheCallsClass(t *testing.T) {
 	same := run(&kindAuthorizer{kind: "irreversible"}, callClass{class: "irreversible", floor: "write"})
 	if same.OwnerAsk != words.OwnerAskUnknownMoney || same.OwnerAskUnlessCounted {
 		t.Errorf("no kind change, unreviewed: ask %q, unless counted %v", same.OwnerAsk, same.OwnerAskUnlessCounted)
+	}
+}
+
+// A Card signed at write, opened and counting, meets a tool whose row became
+// irreversible with hands_out after signing: the gateway's floor raises the
+// call, and the tool's own ask, set before any kind is read, still asks every
+// call, which no count answers.
+// Category: authority
+// Attack: a Card signed low before a tool's row gained hands_out lets its link-handing calls run on the Card's count
+// Refused: decided as irreversible, and asked every call
+func TestALaterHandsOutRowAsksEveryCallOnALowerCard(t *testing.T) {
+	m := mandate.Mandate{ID: "c1", TenantID: "t_k4", Subject: "agent://taf", Domain: gatewayDomain,
+		Grants:    []mandate.Grant{{Action: "CAL_FETCH_ALL_BOOKINGS", Kind: "write", Opens: []mandate.Opening{{Class: "irreversible"}}}},
+		ValidFrom: time.Unix(0, 0), ValidUntil: time.Now().Add(time.Hour)}
+	r := mandate.Request{Subject: "agent://taf", Domain: gatewayDomain, Action: "CAL_FETCH_ALL_BOOKINGS",
+		OwnerAsk: words.OwnerAskEachCall}
+	kr := &kindAuthorizer{}
+	h := &ProposalsHandler{mandates: kr}
+	ctx := withClass(context.Background(), callClass{class: "irreversible", reviewed: true, floor: "irreversible"})
+	r.Class, r.ClassFloor = "irreversible", "irreversible"
+	kr.kind = mandate.KindClass([]mandate.Mandate{m}, r, time.Now())
+	// The Card covers the call: before the row, its write did decide it.
+	before := r
+	before.ClassFloor = "write"
+	if k := mandate.KindClass([]mandate.Mandate{m}, before, time.Now()); k != "write" {
+		t.Fatalf("the Card doesn't cover the call: %s", k)
+	}
+	r.Class, r.ClassFloor = "", ""
+	h.classInto(ctx, "t_k4", &r)
+	if r.Class != "irreversible" || r.OwnerAsk != words.OwnerAskEachCall || r.OwnerAskUnlessCounted {
+		t.Errorf("a later hands_out row on a Card signed at write: %s, ask %q, unless counted %v", r.Class, r.OwnerAsk, r.OwnerAskUnlessCounted)
 	}
 }
