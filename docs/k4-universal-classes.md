@@ -68,7 +68,7 @@ the alias, unknown and closed. Nothing stored changes.
    key) have one now (`classes/dropbox.json`, `excel.json`, `one-drive.json`, `microsoft-teams.json`, `github.json`,
    `supabase.json`), `irreversible` with `hands_out`, held by `TestAnUnprovedWriteThatHandsOutAccessAsksOnEveryCall`. Reads served as plain reads that answer a credential or a
    no-sign-in link (Supabase's auth config, Sentry's client keys and repository tokens, Cal.com's Stripe connect URL,
-   Wrike's attachment URL, GitHub's contents and README reads and a file's create or update, whose `download_url` on a private repository carries its own token) have rows too (`cal.json`, `sentry.json`, `wrike.json`, `supabase.json`, `github.json`), held by
+   Wrike's attachment URL, GitHub's contents and README reads and a file's create or update, whose `download_url` on a private repository carries its own token, Stripe's file link retrieve and list, whose `url` is public; a Stripe file created with `file_link_data` asks too, by `hands_out_when`) have rows too (`cal.json`, `sentry.json`, `wrike.json`, `supabase.json`, `github.json`, `stripe.json`), held by
    `TestReadsThatAnswerACredentialOrALinkAreNeverPlainReads`; planque holds the same reads (`reviewedHeld`).
    Some reads hand out a link only by what the call asks for: OneDrive's item reads answer
    `@microsoft.graph.downloadUrl`, a no-sign-in download link valid about an hour, when their select or expand (Graph's own `$select` and `$expand` too) names it. An

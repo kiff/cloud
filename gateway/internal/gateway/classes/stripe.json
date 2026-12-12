@@ -21,6 +21,18 @@
   "A write is write only when it stays in the account, moves no money and can be undone. Every other write is irreversible or worse.",
   "A tool not in this list gets its class from the rules and is never a read by default. A tool Stripe adds later is never approved automatically."
  ],
+ "hands_out_when": [
+  {
+   "arguments": [
+    "file_link_data"
+   ],
+   "names": [
+    "create"
+   ],
+   "hands_out": "link",
+   "why": "A file created with file_link_data can have Stripe make a file link with it, whose url is publicly accessible: anyone holding it reads the file with no sign-in. Any file_link_data sent is read as making one (an object isn't text, so it's read as naming it), as creating a file link is."
+  }
+ ],
  "to_check": "Checked against planque's generated Stripe catalog (deploy/guides/generated/stripe.md on main, 12 Dec 2026): 428 tools, 203 marked read and 225 write, and every one is here. Each write was classed from what Stripe's API reference says the operation does.",
  "tools": [
   {
@@ -963,8 +975,9 @@
   },
   {
    "name": "STRIPE_GET_FILE_LINKS_LINK",
-   "class": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Answers file links, whose url is \"the publicly accessible URL to download the file\" (Stripe's file link reference): anyone holding it reads the file with no sign-in, as creating one does, so it hands out access."
   },
   {
    "name": "STRIPE_GET_FINANCIAL_CONNECTIONS_SESSIONS_SESSION",
@@ -1413,8 +1426,9 @@
   },
   {
    "name": "STRIPE_LIST_FILE_LINKS",
-   "class": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Answers file links, whose url is \"the publicly accessible URL to download the file\" (Stripe's file link reference): anyone holding it reads the file with no sign-in, as creating one does, so it hands out access."
   },
   {
    "name": "STRIPE_LIST_FINANCIAL_CONNECTIONS_ACCOUNTS",
