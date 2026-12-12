@@ -6,6 +6,8 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 )
 
 // A browser act's steps (planque's browse_act), as the call states them and
@@ -194,27 +196,48 @@ func getForm(v any) bool {
 // formURLEncoded is the one enctype a form mark is given for.
 const formURLEncoded = "application/x-www-form-urlencoded"
 
-// maxMarkFields and maxMarkCount bound a mark's fields: a form the read
-// found with more names, or a name sent more times, takes no mark.
+// maxMarkFields, maxMarkCount, maxMarkName and maxMarkNames bound a mark's
+// fields: a form the read found with more names, a name sent more times, a
+// longer name or longer names in all takes no mark. A name is the page's
+// own text, so its bound keeps a value from riding in the mark as a name.
 const (
 	maxMarkFields = 64
 	maxMarkCount  = 64
+	maxMarkName   = 128
+	maxMarkNames  = 2048
 )
 
 // markFields says whether v is a form mark's fields: an object of at least
-// one and at most maxMarkFields names, each name not empty, with a count
-// that is a whole number from 1 to maxMarkCount. A name the request doesn't
-// carry isn't listed, so a zero count is no mark. The counts say how many
-// times a name goes out (checkboxes, a multiple select); the values stay in
-// the driver.
+// one and at most maxMarkFields names, each a name (markName), with a count
+// that is a whole number from 1 to maxMarkCount, and the names' bytes at
+// most maxMarkNames in all. A name the request doesn't carry isn't listed,
+// so a zero count is no mark. The counts say how many times a name goes out
+// (checkboxes, a multiple select); the values stay in the driver.
 func markFields(v any) bool {
 	fields, ok := v.(map[string]any)
 	if !ok || len(fields) == 0 || len(fields) > maxMarkFields {
 		return false
 	}
+	total := 0
 	for name, raw := range fields {
 		n, ok := markCount(raw)
-		if name == "" || !ok || n < 1 || n > maxMarkCount {
+		if !markName(name) || !ok || n < 1 || n > maxMarkCount {
+			return false
+		}
+		total += len(name)
+	}
+	return total <= maxMarkNames
+}
+
+// markName says whether name is a field's name as a mark may carry it: not
+// empty, at most maxMarkName bytes of valid UTF-8, with no control
+// character (a newline, a tab, a NUL, and the rest of Unicode's Cc).
+func markName(name string) bool {
+	if name == "" || len(name) > maxMarkName || !utf8.ValidString(name) {
+		return false
+	}
+	for _, r := range name {
+		if unicode.IsControl(r) {
 			return false
 		}
 	}

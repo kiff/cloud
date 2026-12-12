@@ -2,7 +2,10 @@ package gateway
 
 import (
 	"encoding/json"
+	"fmt"
+	"math"
 	"strconv"
+	"strings"
 	"testing"
 )
 
@@ -186,9 +189,9 @@ func TestAGetFormSubmitIsAWriteAndNothingElseIs(t *testing.T) {
 	}
 }
 
-// Invariant: a GET mark may also say what its form sends, as the enctype and each field's name with its count, never a value; that four-key mark lowers a submit just as the two-key one does, and any other shape of it (one of the two keys alone, another enctype, an empty, unnamed, zero, fractional, negative, over-bound or non-numeric field, a value where a count goes, too many fields) stays irreversible.
+// Invariant: a GET mark may also say what its form sends, as the enctype and each field's name with its count, never a value; that four-key mark lowers a submit just as the two-key one does, and any other shape of it (one of the two keys alone, another enctype, an empty, unnamed, zero, fractional, negative, over-bound or non-numeric field, a value where a count goes, too many fields, a name over 128 bytes, with a control character or not UTF-8, names over 2,048 bytes in all) stays irreversible.
 // Category: authority
-// Attack: a taf passes a mark whose fields carry a value (a mail address, a note) or a POST's enctype, so KIFF signs a send as a search, or a value reaches KIFF through the mark
+// Attack: a taf passes a mark whose fields carry a value (a mail address, a note) or a POST's enctype, or a value as a field's name, so KIFF signs a send as a search, or a value reaches KIFF through the mark
 // Refused: each of those shapes is irreversible, so the Card asks
 func TestAGetFormMarkMayNameItsFieldsAndNothingElse(t *testing.T) {
 	submit := func(form any) map[string]any {
@@ -204,6 +207,8 @@ func TestAGetFormMarkMayNameItsFieldsAndNothingElse(t *testing.T) {
 		"a field sent twice":         submit(mark(urlencoded, map[string]any{"q": n("1"), "colour": n("2")})),
 		"a whole double":             submit(mark(urlencoded, map[string]any{"q": float64(1)})),
 		"at the bound":               submit(mark(urlencoded, map[string]any{"q": n("64")})),
+		"a name at its bound":        submit(mark(urlencoded, map[string]any{strings.Repeat("n", 128): n("1")})),
+		"a name in another script":   submit(mark(urlencoded, map[string]any{"recherche[catégorie]": n("1"), "検索": n("1")})),
 		"Enter with a field mark":    steps(map[string]any{"press": "f1", "key": "Enter", "submits": true, "form": mark(urlencoded, map[string]any{"q": n("1")})}),
 		"the two-key mark, as today": submit(map[string]any{"method": "get", "action": "https://shop.example/search"}),
 	}
@@ -211,6 +216,19 @@ func TestAGetFormMarkMayNameItsFieldsAndNothingElse(t *testing.T) {
 		if c, _ := browserAct().CallClass(args); c != ClassWrite {
 			t.Errorf("%s: %s, want write", name, c)
 		}
+	}
+	// 17 names of 128 bytes: each within its bound, 2,176 bytes in all.
+	longNames := map[string]any{}
+	for i := 0; i < 17; i++ {
+		longNames[fmt.Sprintf("%02d", i)+strings.Repeat("n", 126)] = n("1")
+	}
+	// 16 such names, 2,048 bytes in all, are at the bound.
+	atBound := map[string]any{}
+	for i := 0; i < 16; i++ {
+		atBound[fmt.Sprintf("%02d", i)+strings.Repeat("n", 126)] = n("1")
+	}
+	if c, _ := browserAct().CallClass(submit(mark(urlencoded, atBound))); c != ClassWrite {
+		t.Errorf("16 names of 128 bytes: %s, want write", c)
 	}
 	many := map[string]any{}
 	for i := 0; i <= 64; i++ {
@@ -231,6 +249,17 @@ func TestAGetFormMarkMayNameItsFieldsAndNothingElse(t *testing.T) {
 		"a count written 1.0":    submit(mark(urlencoded, map[string]any{"q": n("1.0")})),
 		"over the count bound":   submit(mark(urlencoded, map[string]any{"q": n("65")})),
 		"a huge double":          submit(mark(urlencoded, map[string]any{"q": float64(1e30)})),
+		"a fractional double":    submit(mark(urlencoded, map[string]any{"q": float64(1.5)})),
+		"NaN":                    submit(mark(urlencoded, map[string]any{"q": math.NaN()})),
+		"infinity":               submit(mark(urlencoded, map[string]any{"q": math.Inf(1)})),
+		"a name over the bound":  submit(mark(urlencoded, map[string]any{strings.Repeat("n", 129): n("1")})),
+		"a value as a name":      submit(mark(urlencoded, map[string]any{"to=a+friend&note=" + strings.Repeat("x", 4000): n("1")})),
+		"a name with a newline":  submit(mark(urlencoded, map[string]any{"q\nnote": n("1")})),
+		"a name with a tab":      submit(mark(urlencoded, map[string]any{"q\t": n("1")})),
+		"a name with a NUL":      submit(mark(urlencoded, map[string]any{"q\x00": n("1")})),
+		"a name with U+0085":     submit(mark(urlencoded, map[string]any{"q\u0085": n("1")})),
+		"a name not UTF-8":       submit(mark(urlencoded, map[string]any{"q\xff": n("1")})),
+		"names over the total":   submit(mark(urlencoded, longNames)),
 		"a value for a count":    submit(mark(urlencoded, map[string]any{"to": "someone at a shop"})),
 		"a count as an object":   submit(mark(urlencoded, map[string]any{"q": map[string]any{"value": "cable"}})),
 		"a count as true":        submit(mark(urlencoded, map[string]any{"q": true})),
