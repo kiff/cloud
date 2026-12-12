@@ -501,6 +501,7 @@ func TestPostgresDeveloperSessionStore_RenewVoiceSession(t *testing.T) {
 			t.Fatalf("insert %s: %v", id, err)
 		}
 	}
+	far := now.Add(24 * time.Hour)
 	parent("p1", 24*time.Hour)
 	parent("p2", 5*time.Minute)
 	parent("p3", 24*time.Hour)
@@ -509,32 +510,41 @@ func TestPostgresDeveloperSessionStore_RenewVoiceSession(t *testing.T) {
 	voice("v3", "p3")
 
 	at := now.Add(8 * time.Minute)
-	got, err := store.RenewVoiceSession(ctx, "v1", at)
+	got, err := store.RenewVoiceSession(ctx, "v1", at, far)
 	if err != nil || !got.ExpiresAt.Equal(at.Add(auth.VoiceSessionTTL)) || got.RenewedAt == nil || !got.RenewedAt.Equal(at) {
 		t.Fatalf("renewed at 8 minutes: %v %+v", err, got)
 	}
 	if back, err := store.GetByID(ctx, "v1", at.Add(10*time.Minute)); err != nil || back.RenewedAt == nil || !back.ExpiresAt.Equal(got.ExpiresAt) {
 		t.Fatalf("read back after its first 11 minutes: %v %+v", err, back)
 	}
-	if got, err := store.RenewVoiceSession(ctx, "v2", now.Add(time.Minute)); err != nil || !got.ExpiresAt.Equal(now.Add(5*time.Minute)) {
+	if got, err := store.RenewVoiceSession(ctx, "v2", now.Add(time.Minute), far); err != nil || !got.ExpiresAt.Equal(now.Add(5*time.Minute)) {
 		t.Errorf("renewed past its parent: %v %v", err, got.ExpiresAt)
 	}
-	if _, err := store.RenewVoiceSession(ctx, "v2", now.Add(5*time.Minute)); !errors.Is(err, auth.ErrDevSessionNotFound) {
+	if _, err := store.RenewVoiceSession(ctx, "v2", now.Add(5*time.Minute), far); !errors.Is(err, auth.ErrDevSessionNotFound) {
 		t.Errorf("renewed with its parent ended: %v", err)
 	}
-	if _, err := store.RenewVoiceSession(ctx, "v3", now.Add(auth.VoiceSessionTTL)); !errors.Is(err, auth.ErrDevSessionNotFound) {
+	if _, err := store.RenewVoiceSession(ctx, "v3", now.Add(auth.VoiceSessionTTL), far); !errors.Is(err, auth.ErrDevSessionNotFound) {
 		t.Errorf("renewed after its end: %v", err)
 	}
 	if back, _ := store.GetByID(ctx, "v3", now); back.RenewedAt != nil || !back.ExpiresAt.Equal(now.Add(auth.VoiceSessionTTL)) {
 		t.Errorf("a late renewal changed it: %+v", back)
 	}
+	// Never past what the call paid for, and not at all once that's passed.
+	parent("p4", 24*time.Hour)
+	voice("v4", "p4")
+	if got, err := store.RenewVoiceSession(ctx, "v4", now.Add(time.Minute), now.Add(3*time.Minute)); err != nil || !got.ExpiresAt.Equal(now.Add(3*time.Minute)) {
+		t.Errorf("renewed past the paid time: %v %v", err, got.ExpiresAt)
+	}
+	if _, err := store.RenewVoiceSession(ctx, "v4", now.Add(3*time.Minute), now.Add(3*time.Minute)); !errors.Is(err, auth.ErrDevSessionNotFound) {
+		t.Errorf("renewed after the paid time: %v", err)
+	}
 	if err := store.Revoke(ctx, "v1", at); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := store.RenewVoiceSession(ctx, "v1", at); !errors.Is(err, auth.ErrDevSessionNotFound) {
+	if _, err := store.RenewVoiceSession(ctx, "v1", at, far); !errors.Is(err, auth.ErrDevSessionNotFound) {
 		t.Errorf("a revoked voice session renewed: %v", err)
 	}
-	if _, err := store.RenewVoiceSession(ctx, "p1", at); !errors.Is(err, auth.ErrDevSessionNotFound) {
+	if _, err := store.RenewVoiceSession(ctx, "p1", at, far); !errors.Is(err, auth.ErrDevSessionNotFound) {
 		t.Errorf("a person's own session renewed: %v", err)
 	}
 }

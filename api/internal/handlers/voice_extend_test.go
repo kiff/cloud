@@ -35,6 +35,14 @@ func (r *holdRig) extend(id, key, op string) (int, map[string]any) {
 	return rec.Code, out
 }
 
+// check sends the relay's count, seconds, for the hold id.
+func (r *holdRig) check(id, key string, seconds int) {
+	r.t.Helper()
+	if code, out := r.send(r.public, "/v1/voice/holds/"+id+"/check", key, fmt.Sprintf(`{"seconds":%d}`, seconds)); code != http.StatusOK {
+		r.t.Fatalf("check at %d s: %d %v", seconds, code, out)
+	}
+}
+
 // stored is the hold id as kept: its seconds, included seconds and held
 // credits, and how many extends it took.
 func (r *holdRig) stored(id string) (maxSeconds, included, held, extends int64) {
@@ -117,22 +125,39 @@ func TestAnOpenCallsHoldExtendsFromTheCredits(t *testing.T) {
 		t.Fatalf("refused extends changed the hold: %d %d %d %d", m, inc, held, n)
 	}
 
-	// At 8 minutes, five more, from the credits: 100 at 20 a minute.
-	r.now = made.Add(8 * time.Minute)
+	// While the hold covers more than two minutes past the call's last count,
+	// no extend is taken.
+	r.now = made.Add(5 * time.Minute)
+	r.check(id, key, 300)
+	if code, out := r.extend(id, key, "early"); code != http.StatusConflict || out["error"] != "voice_extend_early" {
+		t.Errorf("an extend with five minutes still covered: %d %v", code, out)
+	}
+	// At 8m10s, five more, from the credits: 100 at 20 a minute.
+	r.now = made.Add(490 * time.Second)
+	r.check(id, key, 490)
 	code, out = r.extend(id, key, "e1")
 	if code != http.StatusOK || out["max_seconds"] != float64(900) || out["held_credits"] != float64(100) || out["included_seconds"] != float64(600) {
 		t.Fatalf("the first extend: %d %v", code, out)
 	}
-	if s := r.voiceSession(0); s.RenewedAt == nil || !s.RenewedAt.Equal(r.now) || !s.ExpiresAt.Equal(r.now.Add(auth.VoiceSessionTTL)) {
-		t.Errorf("the extend didn't renew the call's session: %+v", s)
+	// The session is renewed, but never past a minute after what the hold
+	// pays for: 900 s from the open, the clock's grace and a minute.
+	covered := made.Add(900*time.Second + meter.VoiceClockGrace + time.Minute)
+	if s := r.voiceSession(0); s.RenewedAt == nil || !s.RenewedAt.Equal(r.now) || !s.ExpiresAt.Equal(covered) {
+		t.Errorf("the extend's renewal: %+v, want it to end at %v", s, covered)
 	}
 	if code, out := r.extend(id, key, "e1"); code != http.StatusOK || out["max_seconds"] != float64(900) || out["held_credits"] != float64(100) {
 		t.Errorf("the retried extend: %d %v", code, out)
 	}
-	if m, _, held, n := r.stored(id); m != 900 || held != 100 || n != 1 {
-		t.Fatalf("a retry took again: max %d, held %d, %d extends", m, held, n)
+	// Another key right after: the hold covers the call again, so nothing more.
+	if code, out := r.extend(id, key, "e1b"); code != http.StatusConflict || out["error"] != "voice_extend_early" {
+		t.Errorf("a second extend back to back: %d %v", code, out)
 	}
-	// Two at once under one key: one extend.
+	if m, _, held, n := r.stored(id); m != 900 || held != 100 || n != 1 {
+		t.Fatalf("a retry, or an early extend, took again: max %d, held %d, %d extends", m, held, n)
+	}
+	// Two at once under one key, as the hold runs low again: one extend.
+	r.now = made.Add(790 * time.Second)
+	r.check(id, key, 790)
 	var wg sync.WaitGroup
 	codes := make([]int, 2)
 	for i := range 2 {
@@ -150,17 +175,30 @@ func TestAnOpenCallsHoldExtendsFromTheCredits(t *testing.T) {
 		t.Fatalf("two extends at once under one key: max %d, held %d, %d extends", m, held, n)
 	}
 
-	// The call ends at 13 minutes: 600 s included, 180 s paid, 60 credits.
-	r.now = made.Add(13 * time.Minute)
-	if code, out := r.send(r.public, "/v1/voice/holds/"+id+"/settle", key, `{"seconds":780}`); code != http.StatusOK || out["credits"] != float64(60) || out["seconds"] != float64(780) {
+	// Past what the hold paid for, a retried extend renews nothing: the
+	// session ends where it did, and the call with it.
+	before := r.voiceSession(0)
+	if want := made.Add(1200*time.Second + meter.VoiceClockGrace + time.Minute); !before.ExpiresAt.Equal(want) {
+		t.Errorf("after the second extend the session ends at %v, want %v", before.ExpiresAt, want)
+	}
+	r.now = made.Add(22 * time.Minute)
+	if code, out := r.extend(id, key, "e2"); code != http.StatusConflict || out["error"] != "voice_session_ended" {
+		t.Errorf("a retried extend after the paid time: %d %v", code, out)
+	}
+	if after := r.voiceSession(0); !after.ExpiresAt.Equal(before.ExpiresAt) {
+		t.Errorf("a retried extend after the paid time moved the session: %v → %v", before.ExpiresAt, after.ExpiresAt)
+	}
+
+	// The call ends: 600 s included, 600 s paid, 200 credits.
+	if code, out := r.send(r.public, "/v1/voice/holds/"+id+"/settle", key, `{"seconds":1300}`); code != http.StatusOK || out["credits"] != float64(200) || out["seconds"] != float64(1200) {
 		t.Fatalf("settle: %d %v", code, out)
 	}
 	var charged int64
-	if err := r.pool.QueryRow(r.ctx, `SELECT credits FROM cloud_meta.billable_runs WHERE tenant_id = $1 AND run_id = $2`, r.tenantID, meter.VoiceRunID(id)).Scan(&charged); err != nil || charged != 60 {
+	if err := r.pool.QueryRow(r.ctx, `SELECT credits FROM cloud_meta.billable_runs WHERE tenant_id = $1 AND run_id = $2`, r.tenantID, meter.VoiceRunID(id)).Scan(&charged); err != nil || charged != 200 {
 		t.Fatalf("the call's run: %v %d", err, charged)
 	}
-	before := r.voiceSession(0)
-	r.now = made.Add(14 * time.Minute)
+	before = r.voiceSession(0)
+	r.now = made.Add(23 * time.Minute)
 	if code, out := r.extend(id, key, "e3"); code != http.StatusConflict || out["error"] != "voice_hold_settled" {
 		t.Errorf("an extend after the settle: %d %v", code, out)
 	}
@@ -193,6 +231,8 @@ func TestAnExtendTheCreditsCantPayForIsRefused(t *testing.T) {
 	if code, out := r.extend(id, key, "a"); code != http.StatusOK || out["max_seconds"] != float64(210) || out["held_credits"] != float64(70) {
 		t.Fatalf("50 credits more: %d %v", code, out)
 	}
+	r.now = r.now.Add(150 * time.Second)
+	r.check(id, key, 150)
 	if code, out := r.extend(id, key, "b"); code != http.StatusPaymentRequired || out["error"] != "voice_hold_credits" {
 		t.Fatalf("no credits left: %d %v", code, out)
 	}
@@ -217,6 +257,7 @@ func TestAnExtendAfterTheCallsSessionEndedRenewsNothing(t *testing.T) {
 	}
 	s := r.voiceSession(0)
 	r.now = made.Add(auth.VoiceSessionTTL)
+	r.check(id, key, 600)
 	if code, out := r.extend(id, key, "late"); code != http.StatusConflict || out["error"] != "voice_session_ended" {
 		t.Errorf("an extend after the session's end: %d %v", code, out)
 	}
@@ -237,6 +278,8 @@ func TestAnExtendAfterTheCallsSessionEndedRenewsNothing(t *testing.T) {
 	if err := r2.sessions.Revoke(r2.ctx, r2.voiceSession(0).ID, r2.now); err != nil {
 		t.Fatal(err)
 	}
+	r2.now = r2.now.Add(490 * time.Second)
+	r2.check(id2, key2, 490)
 	if code, out := r2.extend(id2, key2, "x"); code != http.StatusConflict || out["error"] != "voice_session_ended" {
 		t.Errorf("an extend after the call's sign-out: %d %v", code, out)
 	}

@@ -312,6 +312,9 @@ func (h *VoiceHoldsHandler) extend(w http.ResponseWriter, r *http.Request) {
 	case errors.Is(err, meter.ErrVoiceExtendKey):
 		voiceRefusal(w, http.StatusBadRequest, "idempotency_key_required", "send an Idempotency-Key of at most 128 characters with each extend")
 		return
+	case errors.Is(err, meter.ErrVoiceExtendEarly):
+		voiceRefusal(w, http.StatusConflict, "voice_extend_early", "the call's hold still covers it: extend it as it runs low")
+		return
 	case errors.As(err, &refused):
 		voiceRefusal(w, http.StatusPaymentRequired, "voice_hold_credits", "the account's credits pay for no more of this call")
 		return
@@ -319,10 +322,11 @@ func (h *VoiceHoldsHandler) extend(w http.ResponseWriter, r *http.Request) {
 		h.answer(w, r, "extend", v, err)
 		return
 	}
-	// The call's voice session lives on with it, renewed here only: a
-	// session that ended, or whose parent did, isn't renewed, and the call
-	// ends. A retried extend renews it again, from now.
-	if _, err := h.sessions.RenewVoiceSession(r.Context(), v.Session, now); err != nil {
+	// The call's voice session lives on with it, renewed here only, and
+	// never past a minute after the time the hold has paid for: a retried
+	// extend renews it no further than the extend did. A session that ended,
+	// or whose parent did, isn't renewed, and the call ends.
+	if _, err := h.sessions.RenewVoiceSession(r.Context(), v.Session, now, v.CoveredUntil().Add(time.Minute)); err != nil {
 		if errors.Is(err, auth.ErrDevSessionNotFound) {
 			voiceRefusal(w, http.StatusConflict, "voice_session_ended", "the call's session has ended")
 			return

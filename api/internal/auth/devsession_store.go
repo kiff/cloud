@@ -303,9 +303,13 @@ func (s *MemoryDeveloperSessionStore) revokeChildren(parent string, at time.Time
 
 // RenewVoiceSession renews the voice session id at now, as a long call's
 // relay asks through its hold: it lives VoiceSessionTTL from now, never past
-// its parent's expiry. Only a voice session not revoked or expired, whose
-// parent is live, is renewed; else ErrDevSessionNotFound.
-func (s *MemoryDeveloperSessionStore) RenewVoiceSession(_ context.Context, id string, now time.Time) (DeveloperSession, error) {
+// its parent's expiry or until, what the call has paid for. Only a voice
+// session not revoked or expired, whose parent is live, is renewed, and only
+// before until; else ErrDevSessionNotFound.
+func (s *MemoryDeveloperSessionStore) RenewVoiceSession(_ context.Context, id string, now, until time.Time) (DeveloperSession, error) {
+	if !until.After(now) {
+		return DeveloperSession{}, ErrDevSessionNotFound
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	sess, ok := s.byID[id]
@@ -318,8 +322,10 @@ func (s *MemoryDeveloperSessionStore) RenewVoiceSession(_ context.Context, id st
 	}
 	at := now.UTC()
 	sess.ExpiresAt = at.Add(VoiceSessionTTL)
-	if parent.ExpiresAt.Before(sess.ExpiresAt) {
-		sess.ExpiresAt = parent.ExpiresAt
+	for _, end := range []time.Time{parent.ExpiresAt, until.UTC()} {
+		if end.Before(sess.ExpiresAt) {
+			sess.ExpiresAt = end
+		}
 	}
 	sess.RenewedAt = &at
 	s.byID[id] = sess

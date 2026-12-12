@@ -94,7 +94,7 @@ func voiceForbidden(w http.ResponseWriter) {
 // VoiceSessionRenewer renews a long call's voice session (the memory and
 // Postgres stores, and a guarded one over either).
 type VoiceSessionRenewer interface {
-	RenewVoiceSession(ctx context.Context, id string, now time.Time) (DeveloperSession, error)
+	RenewVoiceSession(ctx context.Context, id string, now, until time.Time) (DeveloperSession, error)
 }
 
 // lifeFrom is when a voice session's lifetime runs from: its last renewal,

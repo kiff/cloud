@@ -27,6 +27,9 @@ var (
 	ErrVoiceHoldSettled = errors.New("meter: the voice hold is settled")
 	// ErrVoiceExtendKey: an extend with no idempotency key, or one too long.
 	ErrVoiceExtendKey = errors.New("meter: a voice extend needs its key")
+	// ErrVoiceExtendEarly: the hold still covers more than VoiceExtendMargin
+	// of its call.
+	ErrVoiceExtendEarly = errors.New("meter: the voice hold still covers its call")
 )
 
 // NewVoiceKey makes a hold's key and its hash.
@@ -196,8 +199,9 @@ func (p *Postgres) CheckVoiceHold(ctx context.Context, id string, keyHash []byte
 // ones, and the credits held for the rest, as a hold's first take is worked
 // out. op is the extend's idempotency key: an extend already taken under it
 // answers the hold as it is, so a retry takes once. A hold that's settled,
-// or never opened, isn't extended; nor is one more refuses, whose error is
-// returned as it is.
+// or never opened, isn't extended; nor is one that still covers more than
+// VoiceExtendMargin past the call's last count (ErrVoiceExtendEarly), nor
+// one more refuses, whose error is returned as it is.
 func (p *Postgres) ExtendVoiceHold(ctx context.Context, id string, keyHash []byte, op string, now time.Time,
 	more func(ctx context.Context, h VoiceHold) (VoiceCap, error)) (VoiceHold, error) {
 	if op == "" || len(op) > 128 {
@@ -217,6 +221,9 @@ func (p *Postgres) ExtendVoiceHold(ctx context.Context, id string, keyHash []byt
 		}
 		if taken {
 			return nil
+		}
+		if h.MaxSeconds-h.Counted(h.LastSeconds, now) > VoiceExtendMargin {
+			return ErrVoiceExtendEarly
 		}
 		if err := p.LockVoice(ctx, tx, h.Tenant); err != nil {
 			return err

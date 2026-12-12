@@ -273,9 +273,10 @@ func TestAVoiceSessionRenewedLivesFromItsRenewal(t *testing.T) {
 	}
 	tok := r.voice("sess-voice", nil)
 	late := r.voice("sess-late", nil)
+	far := r.now.Add(24 * time.Hour)
 
 	now = r.now.Add(8 * time.Minute)
-	got, err := r.sessions.RenewVoiceSession(r.ctx, "sess-voice", now)
+	got, err := r.sessions.RenewVoiceSession(r.ctx, "sess-voice", now, far)
 	if err != nil || !got.ExpiresAt.Equal(now.Add(VoiceSessionTTL)) || got.RenewedAt == nil || !got.RenewedAt.Equal(now) {
 		t.Fatalf("renewed at 8 minutes: %v %+v", err, got)
 	}
@@ -287,7 +288,7 @@ func TestAVoiceSessionRenewedLivesFromItsRenewal(t *testing.T) {
 		t.Errorf("the session never renewed, at 12 minutes: %d", code)
 	}
 	// A renewal after the session's end: it stays ended.
-	if _, err := r.sessions.RenewVoiceSession(r.ctx, "sess-late", now); !errors.Is(err, ErrDevSessionNotFound) {
+	if _, err := r.sessions.RenewVoiceSession(r.ctx, "sess-late", now, far); !errors.Is(err, ErrDevSessionNotFound) {
 		t.Errorf("a renewal after the end: %v", err)
 	}
 	if s, _ := r.sessions.GetByID(r.ctx, "sess-late", now); s.RenewedAt != nil || !s.ExpiresAt.Equal(r.now.Add(VoiceSessionTTL)) {
@@ -302,14 +303,27 @@ func TestAVoiceSessionRenewedLivesFromItsRenewal(t *testing.T) {
 		t.Errorf("a renewed session living an hour: %d", code)
 	}
 	// Not a voice session, or a revoked one: not renewed.
-	if _, err := r.sessions.RenewVoiceSession(r.ctx, "sess-phone", now); !errors.Is(err, ErrDevSessionNotFound) {
+	if _, err := r.sessions.RenewVoiceSession(r.ctx, "sess-phone", now, far); !errors.Is(err, ErrDevSessionNotFound) {
 		t.Errorf("the phone's own session renewed: %v", err)
 	}
 	if err := r.sessions.Revoke(r.ctx, "sess-voice", now); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := r.sessions.RenewVoiceSession(r.ctx, "sess-voice", now); !errors.Is(err, ErrDevSessionNotFound) {
+	if _, err := r.sessions.RenewVoiceSession(r.ctx, "sess-voice", now, far); !errors.Is(err, ErrDevSessionNotFound) {
 		t.Errorf("a revoked voice session renewed: %v", err)
+	}
+
+	// Never past what the call paid for: until bounds it, and an until already
+	// passed renews nothing.
+	r.voice("sess-paid", nil)
+	if got, err := r.sessions.RenewVoiceSession(r.ctx, "sess-paid", r.now.Add(time.Minute), r.now.Add(3*time.Minute)); err != nil || !got.ExpiresAt.Equal(r.now.Add(3*time.Minute)) {
+		t.Errorf("renewed past what the call paid for: %v %v", err, got.ExpiresAt)
+	}
+	if _, err := r.sessions.RenewVoiceSession(r.ctx, "sess-paid", r.now.Add(2*time.Minute), r.now.Add(2*time.Minute)); !errors.Is(err, ErrDevSessionNotFound) {
+		t.Errorf("renewed after what the call paid for: %v", err)
+	}
+	if s, _ := r.sessions.GetByID(r.ctx, "sess-paid", r.now); !s.ExpiresAt.Equal(r.now.Add(3 * time.Minute)) {
+		t.Errorf("a renewal after the paid time moved the session: %v", s.ExpiresAt)
 	}
 
 	// Never past its parent: a parent ending in 5 minutes bounds it; an
@@ -322,10 +336,10 @@ func TestAVoiceSessionRenewedLivesFromItsRenewal(t *testing.T) {
 	r.voice("sess-child", func(s *DeveloperSession) {
 		s.ParentID, s.CreatedAt, s.ExpiresAt = "sess-soon", now, now.Add(VoiceSessionTTL)
 	})
-	if got, err := r.sessions.RenewVoiceSession(r.ctx, "sess-child", now.Add(time.Minute)); err != nil || !got.ExpiresAt.Equal(now.Add(5*time.Minute)) {
+	if got, err := r.sessions.RenewVoiceSession(r.ctx, "sess-child", now.Add(time.Minute), far); err != nil || !got.ExpiresAt.Equal(now.Add(5*time.Minute)) {
 		t.Errorf("renewed past its parent: %v %v", err, got.ExpiresAt)
 	}
-	if _, err := r.sessions.RenewVoiceSession(r.ctx, "sess-child", now.Add(5*time.Minute)); !errors.Is(err, ErrDevSessionNotFound) {
+	if _, err := r.sessions.RenewVoiceSession(r.ctx, "sess-child", now.Add(5*time.Minute), far); !errors.Is(err, ErrDevSessionNotFound) {
 		t.Errorf("renewed with its parent ended: %v", err)
 	}
 }

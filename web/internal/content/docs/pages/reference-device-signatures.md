@@ -206,7 +206,8 @@ That session:
   may use the agent.
 - lives 11 minutes from when it was made, or from its last renewal. Each
   extend of the call's hold renews it (below), never past the end of the
-  session it was asked on. One that has ended isn't renewed.
+  session it was asked on, and never past a minute after the time the
+  call's hold has paid for. One that has ended isn't renewed.
 
 `GET /v1/me` answers `session_purpose: "voice"`, `session_taf` and
 `session_agent` for it. A person has one call at a time: asking from
@@ -297,6 +298,9 @@ voice_hold_not_found`.
   at most 128 characters: the open call goes on. The hold grows by up to 5
   minutes, the period's included seconds left first, then what the credits
   pay for. It answers the hold as it now is.
+  - It's taken only as the hold runs low: while the hold still covers more
+    than 2 minutes past the call's last count, it answers `409
+    voice_extend_early` and takes nothing.
   - Sending it again with the same `Idempotency-Key` takes nothing more and
     answers the hold.
   - It renews the call's voice session. If that session has ended, it

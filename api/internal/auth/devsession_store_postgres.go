@@ -110,9 +110,9 @@ RETURNING o.old
 `
 
 // sqlRenewVoiceSession renews a live voice session whose parent is live:
-// VoiceSessionTTL ($3) from now ($2), never past the parent's expiry.
+// VoiceSessionTTL ($3) from now ($2), never past the parent's expiry or $4.
 const sqlRenewVoiceSession = `
-UPDATE cloud_meta.developer_sessions v SET expires_at = LEAST($2::timestamptz + make_interval(secs => $3::double precision), p.expires_at), renewed_at = $2
+UPDATE cloud_meta.developer_sessions v SET expires_at = LEAST($2::timestamptz + make_interval(secs => $3::double precision), p.expires_at, $4::timestamptz), renewed_at = $2
 FROM cloud_meta.developer_sessions p
 WHERE v.id = $1 AND v.purpose = 'voice' AND v.revoked_at IS NULL AND v.expires_at > $2
   AND p.id = v.parent_id AND p.revoked_at IS NULL AND p.expires_at > $2
@@ -308,11 +308,15 @@ func (s *PostgresDeveloperSessionStore) ListActiveForSubject(ctx context.Context
 
 // RenewVoiceSession renews the voice session id at now, as a long call's
 // relay asks through its hold: it lives VoiceSessionTTL from now, never past
-// its parent's expiry. Only a voice session not revoked or expired, whose
-// parent is live, is renewed; else ErrDevSessionNotFound.
-func (s *PostgresDeveloperSessionStore) RenewVoiceSession(ctx context.Context, id string, now time.Time) (DeveloperSession, error) {
+// its parent's expiry or until, what the call has paid for. Only a voice
+// session not revoked or expired, whose parent is live, is renewed, and only
+// before until; else ErrDevSessionNotFound.
+func (s *PostgresDeveloperSessionStore) RenewVoiceSession(ctx context.Context, id string, now, until time.Time) (DeveloperSession, error) {
+	if !until.After(now) {
+		return DeveloperSession{}, ErrDevSessionNotFound
+	}
 	var got string
-	err := s.pool.QueryRow(ctx, sqlRenewVoiceSession, id, now.UTC(), VoiceSessionTTL.Seconds()).Scan(&got)
+	err := s.pool.QueryRow(ctx, sqlRenewVoiceSession, id, now.UTC(), VoiceSessionTTL.Seconds(), until.UTC()).Scan(&got)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return DeveloperSession{}, ErrDevSessionNotFound
 	}
