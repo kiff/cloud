@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"log/slog"
 	"math/big"
+	"slices"
 	"strings"
 
 	"github.com/kiff/cloud/api/internal/domain"
@@ -42,7 +43,7 @@ const pinnedPlanqueStepKey = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAExS_lxBTwDdO8wf
 
 // planqueDescribeLabel is what planque signs a block under: label ‖ 0x00 ‖
 // JCS(block), SHA-256, raw r‖s, as its steps are signed.
-const planqueDescribeLabel = "planque/describe/v1"
+const planqueDescribeLabel = "planque/describe/v2"
 
 // maxBrowserBlock bounds a signed block as it travels.
 const maxBrowserBlock = 8 << 10
@@ -63,13 +64,15 @@ type browserBlock struct {
 		ID   string `json:"id"`
 		Name string `json:"name"`
 	} `json:"chrome"`
+	// Release is release v2's body without its nonce and exp, and without
+	// each field's seal_sha256: the phone adds those when it seals, and signs
+	// what the card drew.
 	Release struct {
-		ChromeID string `json:"chrome_id"`
-		Op       string `json:"op"`
-		Sealed   string `json:"sealed"`
-		Origin   string `json:"origin"`
-		FieldRef string `json:"field_ref"`
-		ReadID   string `json:"read_id"`
+		ChromeID string       `json:"chrome_id"`
+		Op       string       `json:"op"`
+		Origin   string       `json:"origin"`
+		ReadID   string       `json:"read_id"`
+		Fields   []blockField `json:"fields"`
 	} `json:"release_fields"`
 }
 
@@ -154,7 +157,7 @@ func browserBlockRefusal(raw json.RawMessage, tenantID, proposalID string, verif
 	}
 	var b browserBlock
 	if strictDecode(s.Block, &b) != nil || b.V != planqueDescribeLabel {
-		return "the block isn't planque/describe/v1"
+		return "the block isn't planque/describe/v2"
 	}
 	switch {
 	// planque's account id is KIFF's tenant id, by construction: planque
@@ -168,8 +171,10 @@ func browserBlockRefusal(raw json.RawMessage, tenantID, proposalID string, verif
 		return "the block names another Chrome than the one it releases on"
 	case !strings.HasPrefix(b.Origin, "https://") || b.Release.Origin != b.Origin || b.Site == "":
 		return "the block's origin isn't one https origin"
-	case b.Release.Sealed == "" || b.Release.FieldRef == "" || b.Release.ReadID == "":
-		return "the block names no sealed value, field or read"
+	case b.Release.ReadID == "":
+		return "the block names no read"
+	case releaseFieldsRefusal(b.Release.Fields) != "":
+		return "the block's fields aren't one or two saved fields"
 	}
 	return ""
 }
@@ -230,8 +235,9 @@ func plainKeys(raw json.RawMessage) bool {
 }
 
 // releaseFitsBlock is why an allow's release isn't for the call the hold
-// shows, or "": its Chrome, step and origin are the block's release fields,
-// so the owner releases the fill the card drew and no other.
+// shows, or "": its Chrome, step, origin, read and fields (in order) are the
+// block's release fields, so the owner releases the fill the card drew and
+// no other.
 func releaseFitsBlock(release, block json.RawMessage) string {
 	var rel sealedRelease
 	var s signedBrowserBlock
@@ -241,6 +247,9 @@ func releaseFitsBlock(release, block json.RawMessage) string {
 	}
 	if rel.ChromeID != b.Release.ChromeID || rel.Op != b.Release.Op || rel.Origin != b.Release.Origin {
 		return "the release is for another Chrome, step or site than the hold shows: allow again from the phone"
+	}
+	if rel.ReadID != b.Release.ReadID || !slices.Equal(blockFields(rel.Fields), b.Release.Fields) {
+		return "the release is for another read or other fields than the hold shows: allow again from the phone"
 	}
 	return ""
 }

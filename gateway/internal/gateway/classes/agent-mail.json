@@ -1,0 +1,493 @@
+{
+ "app": "agent-mail",
+ "what": "The class of every tool in Agent Mail's tool list (inboxes, mail, drafts, files, calendars, webhooks, pods and domains), as the class rule on the Card must give it. A test of that rule: for each tool, KIFF's class must equal this one, never lower. A write listed here as write is proved: it stays in the account, sends nothing and can be undone.",
+ "classes": {
+  "read": "Reads only, and hands out no link or secret. Runs within the Card's scope.",
+  "write": "Changes something in the account that can be edited or undone (labels, drafts, files in the inbox's own storage, names and settings), and sends nothing to anyone.",
+  "irreversible": "Sends or answers mail or invitations, makes an address anyone can write to, decides who can reach an inbox, sends every later event to a webhook, makes an API key, or hands out a link or secret that lets someone in. Refused until the owner opens it on the Card.",
+  "money": "None of Agent Mail's tools moves money.",
+  "delete": "Removes something; it can't be got back. Refused until the owner opens it on the Card."
+ },
+ "order": [
+  "read",
+  "write",
+  "irreversible",
+  "delete",
+  "money"
+ ],
+ "rule": [
+  "A table never lowers the rule: a row's class is the worse of the reviewer's and the rule's.",
+  "A tool is classed by the worst its arguments can do: creating or changing an event with attendees mails them, so every event create and update is irreversible.",
+  "A draft is a write: nothing leaves the inbox until a send tool sends it, and each send is its own irreversible row.",
+  "A read that answers with a link or secret that lets its holder in (a download_url until it expires, a webhook's signing secret, a setup link) hands out access, so it is irreversible whatever its read-only mark says.",
+  "A tool not in this list gets its class from the rules and is never a read by default. A tool Agent Mail adds later is never approved automatically."
+ ],
+ "to_check": "Checked against planque's generated Agent Mail catalog (deploy/guides/generated/agent_mail.md on main, 12 Dec 2026): 93 tools, 46 marked read and 47 write, and every one is here. Each write was classed from what Agent Mail's API reference (its OpenAPI file, docs.agentmail.to/openapi.json, read 12 Dec 2026) says the operation does, and each read from what its answer holds: the attachment, file and raw-message reads answer with a download_url and an expiry, the webhook reads with the signing secret, the setup-link read with a url; the API-key reads give only a key's prefix, and the webhook-header reads only header names. The catalog's tools carry no answer shape, so these rows are the sure mark until one does.",
+ "tools": [
+  {
+   "name": "AGENT_MAIL_BATCH_GET_MESSAGES",
+   "class": "write",
+   "why": "Only reads messages, but its name starts with batch_, which the class rule doesn't read as a read; a table never lowers the rule, so it is classed and served as a write."
+  },
+  {
+   "name": "AGENT_MAIL_BATCH_UPDATE_MESSAGE_LABELS",
+   "class": "write",
+   "why": "Changes labels on messages or threads; labels can be set back."
+  },
+  {
+   "name": "AGENT_MAIL_COMPLETE_FILE_UPLOAD",
+   "class": "write",
+   "why": "Uploads a file to the account's own storage; it reaches no one by itself."
+  },
+  {
+   "name": "AGENT_MAIL_CREATE_AGENT_ARMOR_FEEDBACK",
+   "class": "irreversible",
+   "why": "Sends feedback about a message to the vendor."
+  },
+  {
+   "name": "AGENT_MAIL_CREATE_CALENDAR_EVENT",
+   "class": "irreversible",
+   "why": "An event with attendees mails them; classed by the worst its arguments can do."
+  },
+  {
+   "name": "AGENT_MAIL_CREATE_DRAFT",
+   "class": "write",
+   "why": "Makes or edits a draft; nothing is sent until a send tool sends it."
+  },
+  {
+   "name": "AGENT_MAIL_CREATE_FILE",
+   "class": "write",
+   "why": "Uploads a file to the account's own storage; it reaches no one by itself."
+  },
+  {
+   "name": "AGENT_MAIL_CREATE_INBOX",
+   "class": "irreversible",
+   "why": "Makes a new email address that anyone outside can write to."
+  },
+  {
+   "name": "AGENT_MAIL_CREATE_INBOX_API_KEY",
+   "class": "irreversible",
+   "why": "Makes an API key for an inbox: whoever holds it can read and send as that inbox."
+  },
+  {
+   "name": "AGENT_MAIL_CREATE_INBOX_IN_POD",
+   "class": "irreversible",
+   "why": "Makes a new email address that anyone outside can write to."
+  },
+  {
+   "name": "AGENT_MAIL_CREATE_INBOX_POLLING_WEBHOOK",
+   "class": "irreversible",
+   "why": "A webhook sends every later event, messages included, to the address it names."
+  },
+  {
+   "name": "AGENT_MAIL_CREATE_INBOX_WEBHOOK",
+   "class": "irreversible",
+   "why": "A webhook sends every later event, messages included, to the address it names."
+  },
+  {
+   "name": "AGENT_MAIL_CREATE_LIST_ENTRY",
+   "class": "irreversible",
+   "why": "An allow or block entry decides who can reach the inbox from outside."
+  },
+  {
+   "name": "AGENT_MAIL_CREATE_POD",
+   "class": "write",
+   "why": "Makes a pod, a grouping of inboxes in the account."
+  },
+  {
+   "name": "AGENT_MAIL_CREATE_POLLING_WEBHOOK",
+   "class": "irreversible",
+   "why": "A webhook sends every later event, messages included, to the address it names."
+  },
+  {
+   "name": "AGENT_MAIL_CREATE_WEBHOOK",
+   "class": "irreversible",
+   "why": "A webhook sends every later event, messages included, to the address it names."
+  },
+  {
+   "name": "AGENT_MAIL_DELETE_CALENDAR_EVENT",
+   "class": "delete",
+   "why": "Deletes a calendar event; it can't be got back."
+  },
+  {
+   "name": "AGENT_MAIL_DELETE_DRAFT",
+   "class": "delete",
+   "why": "Deletes a draft; it can't be got back."
+  },
+  {
+   "name": "AGENT_MAIL_DELETE_FILE",
+   "class": "delete",
+   "why": "Deletes a file from the inbox's storage; it can't be got back."
+  },
+  {
+   "name": "AGENT_MAIL_DELETE_INBOX",
+   "class": "delete",
+   "why": "Deletes an inbox, its address and its mail."
+  },
+  {
+   "name": "AGENT_MAIL_DELETE_INBOX_POLLING_WEBHOOK",
+   "class": "delete",
+   "why": "Deletes a webhook; the events it sent stop."
+  },
+  {
+   "name": "AGENT_MAIL_DELETE_INBOX_WEBHOOK",
+   "class": "delete",
+   "why": "Deletes a webhook; the events it sent stop."
+  },
+  {
+   "name": "AGENT_MAIL_DELETE_LIST_ENTRY",
+   "class": "delete",
+   "why": "Removes an allow or block entry; who can reach the inbox changes."
+  },
+  {
+   "name": "AGENT_MAIL_DELETE_MESSAGE",
+   "class": "delete",
+   "why": "Deletes a message; it can't be got back."
+  },
+  {
+   "name": "AGENT_MAIL_DELETE_POD",
+   "class": "delete",
+   "why": "Deletes a pod and what it groups."
+  },
+  {
+   "name": "AGENT_MAIL_DELETE_POD_INBOX",
+   "class": "delete",
+   "why": "Deletes an inbox in a pod, its address and its mail."
+  },
+  {
+   "name": "AGENT_MAIL_DELETE_POLLING_WEBHOOK",
+   "class": "delete",
+   "why": "Deletes a webhook; the events it sent stop."
+  },
+  {
+   "name": "AGENT_MAIL_DELETE_THREAD",
+   "class": "delete",
+   "why": "Deletes a thread and its messages; they can't be got back."
+  },
+  {
+   "name": "AGENT_MAIL_DELETE_WEBHOOK",
+   "class": "delete",
+   "why": "Deletes a webhook; the events it sent stop."
+  },
+  {
+   "name": "AGENT_MAIL_FORWARD_MESSAGE",
+   "class": "irreversible",
+   "why": "Sends mail to the people it names: once sent it can't be recalled."
+  },
+  {
+   "name": "AGENT_MAIL_GET_AGENDA",
+   "class": "read",
+   "why": "A read: planque marks it read-only."
+  },
+  {
+   "name": "AGENT_MAIL_GET_API_KEY",
+   "class": "read",
+   "why": "A read: planque marks it read-only."
+  },
+  {
+   "name": "AGENT_MAIL_GET_CALENDAR",
+   "class": "read",
+   "why": "A read: planque marks it read-only."
+  },
+  {
+   "name": "AGENT_MAIL_GET_CALENDAR_EVENT",
+   "class": "read",
+   "why": "A read: planque marks it read-only."
+  },
+  {
+   "name": "AGENT_MAIL_GET_CURRENT_IDENTITY",
+   "class": "read",
+   "why": "A read: planque marks it read-only."
+  },
+  {
+   "name": "AGENT_MAIL_GET_DOMAIN",
+   "class": "read",
+   "why": "A read: planque marks it read-only."
+  },
+  {
+   "name": "AGENT_MAIL_GET_DOMAIN_SETUP_LINK",
+   "class": "irreversible",
+   "why": "Marked read-only, but it returns a url that opens the domain's DNS setup at the domain's provider: it hands out access to set the domain up."
+  },
+  {
+   "name": "AGENT_MAIL_GET_DOMAIN_ZONE_FILE",
+   "class": "read",
+   "why": "A read: planque marks it read-only."
+  },
+  {
+   "name": "AGENT_MAIL_GET_DRAFT",
+   "class": "read",
+   "why": "A read: planque marks it read-only."
+  },
+  {
+   "name": "AGENT_MAIL_GET_DRAFT_ATTACHMENT",
+   "class": "irreversible",
+   "why": "Marked read-only, but Agent Mail's API answers it with a download_url that opens the file to whoever holds it until expires_at, with no sign-in: it hands out access."
+  },
+  {
+   "name": "AGENT_MAIL_GET_FILE",
+   "class": "irreversible",
+   "why": "Marked read-only, but Agent Mail's API answers it with a download_url that opens the file to whoever holds it until download_expires_at, with no sign-in: it hands out access."
+  },
+  {
+   "name": "AGENT_MAIL_GET_INBOX",
+   "class": "read",
+   "why": "A read: planque marks it read-only."
+  },
+  {
+   "name": "AGENT_MAIL_GET_INBOX_POLLING_WEBHOOK",
+   "class": "read",
+   "why": "A read: planque marks it read-only."
+  },
+  {
+   "name": "AGENT_MAIL_GET_INBOX_WEBHOOK",
+   "class": "irreversible",
+   "why": "Marked read-only, but Agent Mail's API returns each webhook's signing secret, which lets whoever holds it sign deliveries as Agent Mail: it hands out a credential."
+  },
+  {
+   "name": "AGENT_MAIL_GET_INBOX_WEBHOOK_HEADERS",
+   "class": "read",
+   "why": "A read: planque marks it read-only."
+  },
+  {
+   "name": "AGENT_MAIL_GET_MESSAGE",
+   "class": "read",
+   "why": "A read: planque marks it read-only."
+  },
+  {
+   "name": "AGENT_MAIL_GET_MESSAGE_ATTACHMENT",
+   "class": "irreversible",
+   "why": "Marked read-only, but Agent Mail's API answers it with a download_url that opens the file to whoever holds it until expires_at, with no sign-in: it hands out access."
+  },
+  {
+   "name": "AGENT_MAIL_GET_ORGANIZATION",
+   "class": "read",
+   "why": "A read: planque marks it read-only."
+  },
+  {
+   "name": "AGENT_MAIL_GET_POD",
+   "class": "read",
+   "why": "A read: planque marks it read-only."
+  },
+  {
+   "name": "AGENT_MAIL_GET_POD_INBOX",
+   "class": "read",
+   "why": "A read: planque marks it read-only."
+  },
+  {
+   "name": "AGENT_MAIL_GET_POLLING_WEBHOOK",
+   "class": "read",
+   "why": "A read: planque marks it read-only."
+  },
+  {
+   "name": "AGENT_MAIL_GET_RAW_MESSAGE",
+   "class": "irreversible",
+   "why": "Agent Mail's API answers it with a download_url for the message's raw source that opens it to whoever holds it until expires_at, with no sign-in: it hands out access."
+  },
+  {
+   "name": "AGENT_MAIL_GET_THREAD",
+   "class": "read",
+   "why": "A read: planque marks it read-only."
+  },
+  {
+   "name": "AGENT_MAIL_GET_THREAD_ATTACHMENT",
+   "class": "irreversible",
+   "why": "Marked read-only, but Agent Mail's API answers it with a download_url that opens the file to whoever holds it until expires_at, with no sign-in: it hands out access."
+  },
+  {
+   "name": "AGENT_MAIL_GET_WEBHOOK",
+   "class": "irreversible",
+   "why": "Marked read-only, but Agent Mail's API returns each webhook's signing secret, which lets whoever holds it sign deliveries as Agent Mail: it hands out a credential."
+  },
+  {
+   "name": "AGENT_MAIL_GET_WEBHOOK_HEADERS",
+   "class": "read",
+   "why": "A read: planque marks it read-only."
+  },
+  {
+   "name": "AGENT_MAIL_LIST_CALENDAR_EVENTS",
+   "class": "read",
+   "why": "A read: planque marks it read-only."
+  },
+  {
+   "name": "AGENT_MAIL_LIST_CALENDAR_EVENT_INSTANCES",
+   "class": "read",
+   "why": "A read: planque marks it read-only."
+  },
+  {
+   "name": "AGENT_MAIL_LIST_DOMAINS",
+   "class": "read",
+   "why": "A read: planque marks it read-only."
+  },
+  {
+   "name": "AGENT_MAIL_LIST_DRAFTS",
+   "class": "read",
+   "why": "A read: planque marks it read-only."
+  },
+  {
+   "name": "AGENT_MAIL_LIST_FILES",
+   "class": "read",
+   "why": "A read: planque marks it read-only."
+  },
+  {
+   "name": "AGENT_MAIL_LIST_INBOXES",
+   "class": "read",
+   "why": "A read: planque marks it read-only."
+  },
+  {
+   "name": "AGENT_MAIL_LIST_INBOX_API_KEYS",
+   "class": "read",
+   "why": "A read: planque marks it read-only."
+  },
+  {
+   "name": "AGENT_MAIL_LIST_INBOX_EVENTS",
+   "class": "read",
+   "why": "A read: planque marks it read-only."
+  },
+  {
+   "name": "AGENT_MAIL_LIST_INBOX_POLLING_WEBHOOKS",
+   "class": "read",
+   "why": "A read: planque marks it read-only."
+  },
+  {
+   "name": "AGENT_MAIL_LIST_INBOX_WEBHOOKS",
+   "class": "irreversible",
+   "why": "Marked read-only, but Agent Mail's API returns each webhook's signing secret, which lets whoever holds it sign deliveries as Agent Mail: it hands out a credential."
+  },
+  {
+   "name": "AGENT_MAIL_LIST_LIST_ENTRIES",
+   "class": "read",
+   "why": "A read: planque marks it read-only."
+  },
+  {
+   "name": "AGENT_MAIL_LIST_MESSAGES",
+   "class": "read",
+   "why": "A read: planque marks it read-only."
+  },
+  {
+   "name": "AGENT_MAIL_LIST_PODS",
+   "class": "read",
+   "why": "A read: planque marks it read-only."
+  },
+  {
+   "name": "AGENT_MAIL_LIST_POD_INBOXES",
+   "class": "read",
+   "why": "A read: planque marks it read-only."
+  },
+  {
+   "name": "AGENT_MAIL_LIST_POLLING_WEBHOOKS",
+   "class": "read",
+   "why": "A read: planque marks it read-only."
+  },
+  {
+   "name": "AGENT_MAIL_LIST_THREADS",
+   "class": "read",
+   "why": "A read: planque marks it read-only."
+  },
+  {
+   "name": "AGENT_MAIL_LIST_WEBHOOKS",
+   "class": "irreversible",
+   "why": "Marked read-only, but Agent Mail's API returns each webhook's signing secret, which lets whoever holds it sign deliveries as Agent Mail: it hands out a credential."
+  },
+  {
+   "name": "AGENT_MAIL_QUERY_INBOX_EVENT_METRICS",
+   "class": "read",
+   "why": "A read: planque marks it read-only."
+  },
+  {
+   "name": "AGENT_MAIL_QUERY_METRICS",
+   "class": "read",
+   "why": "A read: planque marks it read-only."
+  },
+  {
+   "name": "AGENT_MAIL_QUERY_RATE_METRICS",
+   "class": "read",
+   "why": "A read: planque marks it read-only."
+  },
+  {
+   "name": "AGENT_MAIL_RELEASE_HELD_MESSAGE",
+   "class": "irreversible",
+   "why": "Delivers a message the inbox held back (a suspected spam or a blocked sender), which can't be held again."
+  },
+  {
+   "name": "AGENT_MAIL_REPLY_TO_MESSAGE",
+   "class": "irreversible",
+   "why": "Sends mail to the people it names: once sent it can't be recalled."
+  },
+  {
+   "name": "AGENT_MAIL_RESPOND_TO_CALENDAR_EVENT",
+   "class": "irreversible",
+   "why": "Answers an invitation: the organizer is told."
+  },
+  {
+   "name": "AGENT_MAIL_SEND_DRAFT",
+   "class": "irreversible",
+   "why": "Sends mail to the people it names: once sent it can't be recalled."
+  },
+  {
+   "name": "AGENT_MAIL_SEND_EMAIL",
+   "class": "irreversible",
+   "why": "Sends mail to the people it names: once sent it can't be recalled."
+  },
+  {
+   "name": "AGENT_MAIL_SEND_MESSAGE",
+   "class": "irreversible",
+   "why": "Sends mail to the people it names: once sent it can't be recalled."
+  },
+  {
+   "name": "AGENT_MAIL_UPDATE_CALENDAR",
+   "class": "write",
+   "why": "Renames or edits the settings of an inbox, pod or calendar in the account."
+  },
+  {
+   "name": "AGENT_MAIL_UPDATE_CALENDAR_EVENT",
+   "class": "irreversible",
+   "why": "An event with attendees mails them; classed by the worst its arguments can do."
+  },
+  {
+   "name": "AGENT_MAIL_UPDATE_DRAFT",
+   "class": "write",
+   "why": "Makes or edits a draft; nothing is sent until a send tool sends it."
+  },
+  {
+   "name": "AGENT_MAIL_UPDATE_INBOX",
+   "class": "write",
+   "why": "Renames or edits the settings of an inbox, pod or calendar in the account."
+  },
+  {
+   "name": "AGENT_MAIL_UPDATE_INBOX_WEBHOOK",
+   "class": "irreversible",
+   "why": "A webhook sends every later event, messages included, to the address it names."
+  },
+  {
+   "name": "AGENT_MAIL_UPDATE_INBOX_WEBHOOK_HEADERS",
+   "class": "irreversible",
+   "why": "A webhook sends every later event, messages included, to the address it names."
+  },
+  {
+   "name": "AGENT_MAIL_UPDATE_MESSAGE_LABELS",
+   "class": "write",
+   "why": "Changes labels on messages or threads; labels can be set back."
+  },
+  {
+   "name": "AGENT_MAIL_UPDATE_POD_INBOX",
+   "class": "write",
+   "why": "Renames or edits the settings of an inbox, pod or calendar in the account."
+  },
+  {
+   "name": "AGENT_MAIL_UPDATE_THREAD_LABELS",
+   "class": "write",
+   "why": "Changes labels on messages or threads; labels can be set back."
+  },
+  {
+   "name": "AGENT_MAIL_UPDATE_WEBHOOK",
+   "class": "irreversible",
+   "why": "A webhook sends every later event, messages included, to the address it names."
+  },
+  {
+   "name": "AGENT_MAIL_UPDATE_WEBHOOK_HEADERS",
+   "class": "irreversible",
+   "why": "A webhook sends every later event, messages included, to the address it names."
+  }
+ ]
+}

@@ -83,6 +83,9 @@ type Purchase struct {
 	// invoices say, each one line as typed (BuyerLine, InvoiceLine); empty
 	// when the rule has none.
 	Buyer, Invoice string
+	// Ways are the ways the rule lets a purchase be paid, in the owner's
+	// order (mandate.PurchaseWays' names); empty when it names none.
+	Ways []string
 }
 
 // AddressesLine is every address a rule delivers to, each an AddressLine,
@@ -356,6 +359,19 @@ func PurchaseLine(p Purchase, w *words.Words) (string, error) {
 	scale, ok := currency.Exponent(p.Currency)
 	if !ok {
 		return "", fmt.Errorf("a purchase in %q, which isn't a currency KIFF knows", p.Currency)
+	}
+	// The ways the owner allows, in their order, right after the mode: they
+	// sign each one, so each is in words, never a name.
+	if len(p.Ways) > 0 {
+		ways := make([]string, 0, len(p.Ways))
+		for i, k := range p.Ways {
+			v, ok := w.PayWays[k]
+			if !ok {
+				return "", fmt.Errorf("a way to pay %q, which KIFF has no words for", k)
+			}
+			ways = append(ways, strconv.Itoa(i+1)+". "+v)
+		}
+		parts = append(parts, w.PaysOnly(strings.Join(ways, "; ")))
 	}
 	if p.PerPurchase > 0 {
 		parts = append(parts, w.PerPurchase(Money(p.PerPurchase, p.Currency, scale, w)))

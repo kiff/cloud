@@ -150,16 +150,24 @@ func ruleClassBy(t ClassedTool) (Class, bool) {
 	}
 	decisive := strings.ToLower(name)
 	c := nameClass(t, decisive)
-	// A name that starts with its app's name (Composio's STRIPE_VOID_INVOICE)
-	// is classed again without it. The whole name can only raise that class;
-	// and the name without its app makes a read only as any name does, with
-	// planque's read_only too (STRIPE_LIST_INVOICES).
-	if i := strings.IndexByte(name, '_'); i > 0 {
-		n, rest := strings.ToLower(name), strings.ToLower(name[i+1:])
+	// A name that starts with its app's name (Composio's STRIPE_VOID_INVOICE,
+	// AGENT_MAIL_LIST_INBOXES) is classed again without it. The whole name can
+	// only raise that class; and the name without its app makes a read only as
+	// any name does, with planque's read_only too (STRIPE_LIST_INVOICES).
+	if rest, bySlug, ok := withoutApp(t.App, name); ok {
+		n := strings.ToLower(name)
 		if !hasPrefix(n, allVerbs(t.Universal)) && hasPrefix(rest, allVerbs(t.Universal)) {
 			// The name without its app decides, and the whole name can
 			// only raise it (a money or irreversible word anywhere in it).
+			// Cut by the connection's own app, the slug's later words are that
+			// app's name, not words about the tool (microsoft_teams holds
+			// "team"), so the whole name is read without them. Its first word
+			// still raises, as it always did (chargebee holds "charge").
 			whole := c
+			if bySlug {
+				first, _, _ := strings.Cut(strings.ReplaceAll(strings.ToLower(strings.TrimSpace(t.App)), "-", "_"), "_")
+				whole = nameClass(ClassedTool{Destructive: t.Destructive, Universal: t.Universal}, first+"_"+rest)
+			}
 			c = nameClass(ClassedTool{ReadOnly: t.ReadOnly, Destructive: t.Destructive, Universal: t.Universal}, rest)
 			decisive = rest
 			if whole != ClassWrite {
@@ -178,7 +186,7 @@ func ruleClassBy(t ClassedTool) (Class, bool) {
 		// A marked read verb (query_) on a tool planque marks read-only, with
 		// no other verb after it, is a read instead: the one case it changes,
 		// so no other class is ever lowered by it.
-		if t.ReadOnly && !t.Destructive && op == ClassRead && markedRead(strings.ToLower(name)) {
+		if t.ReadOnly && !t.Destructive && op == ClassRead && markedRead(t.App, strings.ToLower(name)) {
 			return ClassRead, false
 		}
 		// A pinned read on a tool planque marks read-only is a read instead
@@ -190,6 +198,48 @@ func ruleClassBy(t ClassedTool) (Class, bool) {
 		c, unknown = ClassIrreversible, true
 	}
 	return worse(c, op), unknown
+}
+
+// withoutApp is name, lower-cased, without its app's name in front. The app
+// is the connection's own slug when it names one and the name starts with
+// it (bySlug: agent-mail is AGENT_MAIL_ in front of every Agent Mail tool,
+// two words); otherwise the name's first word, as before an app was known.
+// The slug only ever comes from the connection, never from the name: a tool
+// that calls itself GMAIL_ on another app's connection is cut by its first
+// word, as it always was. The slug is the connect request's own value, so
+// its words after the first may never carry off a verb or a word that
+// raises the tool (acme-delete on ACME_DELETE_ITEM_NOTE): such a slug cuts
+// by its first word too (slugCuts). ok is false when nothing follows the app.
+func withoutApp(app, name string) (rest string, bySlug, ok bool) {
+	n := strings.ToLower(name)
+	if a := strings.ReplaceAll(strings.ToLower(strings.TrimSpace(app)), "-", "_"); a != "" && slugCuts(a) {
+		if rest, ok := strings.CutPrefix(n, a+"_"); ok && strings.Trim(rest, "_") != "" {
+			return rest, true, true
+		}
+	}
+	if i := strings.IndexByte(n, '_'); i > 0 {
+		return n[i+1:], false, true
+	}
+	return "", false, false
+}
+
+// slugCuts says an app slug's words after its first (the ones only a slug
+// cut takes off a name) hold no verb and no delete, money or irreversible
+// word, so cutting by it can't lower a tool's class. Only a noun the app's
+// own name holds (microsoft_teams' team) may go with it.
+func slugCuts(a string) bool {
+	_, after, two := strings.Cut(a, "_")
+	if !two {
+		return true
+	}
+	words := strings.Split(after, "_")
+	for i := range words {
+		if hasPrefix(strings.Join(words[i:], "_")+"_", allVerbs(true)) {
+			return false
+		}
+	}
+	w := "_" + after + "_"
+	return !containsAny(w, irreversibleWords) && !containsAny(w, moneyWords) && !containsAny(w, universalMoneyNouns)
 }
 
 // nameClass is the class one name gives: a read only with planque's
@@ -245,10 +295,10 @@ func allVerbs(universal bool) []string {
 // (OUTLOOK_QUERY_EMAILS), starts with a marked read verb and no word after it
 // starts a verb any rule knows: query_emails, never query_delete_rows or
 // query_and_update_rows.
-func markedRead(name string) bool {
+func markedRead(app, name string) bool {
 	names := []string{name}
-	if i := strings.IndexByte(name, '_'); i > 0 {
-		names = append(names, name[i+1:])
+	if rest, _, ok := withoutApp(app, name); ok {
+		names = append(names, rest)
 	}
 	for _, n := range names {
 		for _, v := range markedReadVerbs {
