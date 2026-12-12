@@ -194,7 +194,7 @@ func (w downloadWords) checkHow() string { return or(w.CheckHow, downloadEN.Chec
 // (before, there's no security key to add again).
 func (w downloadWords) note(os, version string) string {
 	switch {
-	case os == "windows" && !WindowsSigned:
+	case os == "windows" && !windowsSigned():
 		return or(w.UnsignedWindows, downloadEN.UnsignedWindows)
 	case os == "windows":
 		return or(w.SignedWindows, downloadEN.SignedWindows)
