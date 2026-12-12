@@ -61,6 +61,22 @@ func TestTheWearCardSaysSoonOnlyWhenStoresSayItIsNotLive(t *testing.T) {
 		stores.Hold(stores.State{Version: 1, ReadAt: at,
 			Play: stores.Play{ReadAt: at, Phone: stores.App{Live: true}, Wear: stores.App{Live: wear}, Countries: 110}}, at)
 	}
+	// /tafs draws the same card as /tafs/download.
+	tafsPage := func(lang string) string {
+		t.Helper()
+		page := Tafs
+		if lang != "en" {
+			var ok bool
+			if page, ok = Translation(lang, "/tafs"); !ok {
+				t.Fatalf("/tafs isn't served in %s", lang)
+			}
+		}
+		var b bytes.Buffer
+		if err := page(OfferLinks{}).Render(context.Background(), &b); err != nil {
+			t.Fatal(err)
+		}
+		return b.String()
+	}
 	for _, w := range allDownloadWords {
 		soon := getFor(w.Lang).WearOS
 
@@ -68,10 +84,16 @@ func TestTheWearCardSaysSoonOnlyWhenStoresSayItIsNotLive(t *testing.T) {
 		if html := renderDownload(t, w); strings.Contains(html, soon) {
 			t.Errorf("%s, not read yet: the Wear OS card says %q", w.Lang, soon)
 		}
+		if html := tafsPage(w.Lang); strings.Contains(html, soon) {
+			t.Errorf("%s /tafs, not read yet: the Wear OS card says %q", w.Lang, soon)
+		}
 
 		hold(false)
 		if html := renderDownload(t, w); !strings.Contains(html, soon) {
 			t.Errorf("%s, read and not live: the Wear OS card doesn't say %q", w.Lang, soon)
+		}
+		if html := tafsPage(w.Lang); !strings.Contains(html, soon) {
+			t.Errorf("%s /tafs, read and not live: the Wear OS card doesn't say %q", w.Lang, soon)
 		}
 
 		hold(true)

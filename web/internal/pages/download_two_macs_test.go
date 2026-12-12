@@ -166,7 +166,7 @@ func TestGetItOffersTheComputersWhoseFileIsOut(t *testing.T) {
 	for _, want := range []string{
 		"On Android, iPhone and your computer now.", "macOS and Linux: a download, everywhere. Windows: a beta, signed.",
 		`class="pf pf-macos13 hero"`, "<small>Download for</small>",
-		"On an older Mac with macOS\u00a012?\u00a0→", "google-play-badge.png", "Soon on Google Play", "Comes with the iPhone app",
+		"On an older Mac with macOS\u00a012?\u00a0→", "google-play-badge.png", `<b class="dl-watch-name">Wear OS</b>`, "Comes with the iPhone app",
 		"Tux by Larry Ewing, made with The GIMP.",
 	} {
 		if !strings.Contains(body, want) {
