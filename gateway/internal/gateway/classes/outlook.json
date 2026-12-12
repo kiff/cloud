@@ -4,7 +4,7 @@
  "classes": {
   "read": "Reads only. Runs within the Card's scope.",
   "write": "Changes something in the mailbox, calendar or contacts that can be edited or undone, and sends nothing to anyone.",
-  "irreversible": "Sends or answers mail or meeting notices that can't be recalled, shares a calendar (lets someone in), sets a rule or automatic reply that acts on every later mail, reports a message to Microsoft, or moves many messages at once. Refused until the owner opens it on the Card.",
+  "irreversible": "Sends or answers mail or meeting notices that can't be recalled, shares a calendar (lets someone in), sets a rule or automatic reply that acts on every later mail, reports a message to Microsoft, moves many messages at once, or hands out a link that lets someone upload without signing in. Refused until the owner opens it on the Card.",
   "money": "None of Outlook's tools moves money.",
   "delete": "Removes something; a permanent delete skips Deleted Items. Refused until the owner opens it on the Card."
  },
@@ -19,6 +19,7 @@
   "A table never lowers the rule: a row's class is the worse of the reviewer's and the rule's.",
   "A tool is classed by the worst its arguments can do: creating or changing an event with attendees mails them, so every event create and update is irreversible.",
   "A draft is a write: nothing leaves the mailbox until a send tool sends it, and each send is its own irreversible row.",
+  "A call that answers with a link that lets its holder in with no sign-in (an upload session's uploadUrl until it expires) hands out access, so it is irreversible.",
   "A tool not in this list gets its class from the rules and is never a read by default. A tool Outlook adds later is never approved automatically."
  ],
  "to_check": "Checked against planque's generated Outlook catalog (deploy/guides/generated/outlook.md on main, 12 Dec 2026): 317 tools, 137 marked read and 180 write, and every one is here. Each write was classed from what Microsoft Graph's reference says the operation does. Tools that take user_id act on the mailbox the sign-in reaches, which is the person's own unless they were given another's.",
@@ -100,13 +101,13 @@
   },
   {
    "name": "OUTLOOK_CREATE_ATTACHMENT_UPLOAD_SESSION",
-   "class": "write",
-   "why": "Adds an attachment, or opens its upload, on a draft or an event; nothing is sent by it."
+   "class": "irreversible",
+   "why": "Opens an upload session: Microsoft Graph answers with an uploadUrl that lets whoever holds it upload to the item, with no sign-in, until expirationDateTime. It hands out access."
   },
   {
    "name": "OUTLOOK_CREATE_ATTACHMENT_UPLOAD_SESSION_IN_CHILD_FOLDER",
-   "class": "write",
-   "why": "Adds an attachment, or opens its upload, on a draft or an event; nothing is sent by it."
+   "class": "irreversible",
+   "why": "Opens an upload session: Microsoft Graph answers with an uploadUrl that lets whoever holds it upload to the item, with no sign-in, until expirationDateTime. It hands out access."
   },
   {
    "name": "OUTLOOK_CREATE_CALENDAR",
@@ -120,8 +121,8 @@
   },
   {
    "name": "OUTLOOK_CREATE_CALENDAR_EVENT_ATTACHMENT_UPLOAD_SESSION",
-   "class": "write",
-   "why": "Adds an attachment, or opens its upload, on a draft or an event; nothing is sent by it."
+   "class": "irreversible",
+   "why": "Opens an upload session: Microsoft Graph answers with an uploadUrl that lets whoever holds it upload to the item, with no sign-in, until expirationDateTime. It hands out access."
   },
   {
    "name": "OUTLOOK_CREATE_CALENDAR_EVENT_IN_CALENDAR",
@@ -150,8 +151,8 @@
   },
   {
    "name": "OUTLOOK_CREATE_CAL_GROUP_EVENT_ATTACH_UPLOAD",
-   "class": "write",
-   "why": "Adds an attachment, or opens its upload, on a draft or an event; nothing is sent by it."
+   "class": "irreversible",
+   "why": "Opens an upload session: Microsoft Graph answers with an uploadUrl that lets whoever holds it upload to the item, with no sign-in, until expirationDateTime. It hands out access."
   },
   {
    "name": "OUTLOOK_CREATE_CONTACT",
@@ -190,8 +191,8 @@
   },
   {
    "name": "OUTLOOK_CREATE_EVENT_ATTACHMENT_UPLOAD_SESSION",
-   "class": "write",
-   "why": "Adds an attachment, or opens its upload, on a draft or an event; nothing is sent by it."
+   "class": "irreversible",
+   "why": "Opens an upload session: Microsoft Graph answers with an uploadUrl that lets whoever holds it upload to the item, with no sign-in, until expirationDateTime. It hands out access."
   },
   {
    "name": "OUTLOOK_CREATE_FORWARD_DRAFT",
@@ -220,8 +221,8 @@
   },
   {
    "name": "OUTLOOK_CREATE_MAIL_FOLDER_MESSAGE_ATTACHMENT_UPLOAD_SESSION",
-   "class": "write",
-   "why": "Adds an attachment, or opens its upload, on a draft or an event; nothing is sent by it."
+   "class": "irreversible",
+   "why": "Opens an upload session: Microsoft Graph answers with an uploadUrl that lets whoever holds it upload to the item, with no sign-in, until expirationDateTime. It hands out access."
   },
   {
    "name": "OUTLOOK_CREATE_MAIL_FOLDER_MESSAGE_RULE",
@@ -275,8 +276,8 @@
   },
   {
    "name": "OUTLOOK_CREATE_ME_EVENT_ATTACHMENT_UPLOAD_SESSION",
-   "class": "write",
-   "why": "Adds an attachment, or opens its upload, on a draft or an event; nothing is sent by it."
+   "class": "irreversible",
+   "why": "Opens an upload session: Microsoft Graph answers with an uploadUrl that lets whoever holds it upload to the item, with no sign-in, until expirationDateTime. It hands out access."
   },
   {
    "name": "OUTLOOK_CREATE_ME_FORWARD_DRAFT",
