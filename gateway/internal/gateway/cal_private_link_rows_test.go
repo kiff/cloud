@@ -44,3 +44,29 @@ func TestCalBookingReadsAreReviewedHandOuts(t *testing.T) {
 		}
 	}
 }
+
+// Cal.com's first API answers a booking edited by its id whole, uid included,
+// and its stored booking reference with the video call's join link and
+// password, so these ask on every call. The v2 references read, reached by
+// the booking's uid, answers neither, and keeps its read.
+func TestCalBookingEditAndStoredReferencesAskEveryCall(t *testing.T) {
+	for _, name := range []string{"CAL_EDIT_BOOKING_BY_ID", "CAL_GET_BOOKING_REFERENCE_BY_ID", "CAL_LIST_BOOKING_REFERENCES"} {
+		tool := realTool{"cal", name, "answers a booking's uid or its join link"}.managed()
+		tool.ReadOnly = name != "CAL_EDIT_BOOKING_BY_ID"
+		if c, by := tool.ClassBy(); c != ClassIrreversible || by != "" || !tool.classReviewed(c) {
+			t.Errorf("%s: %s by %q, want irreversible and reviewed from the table", name, c, by)
+		}
+		p, err := tool.params(map[string]any{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !asksEveryCall(p) {
+			t.Errorf("%s: a Card's count answers it (%s=%v)", name, ClassParam, p[ClassParam])
+		}
+	}
+	tool := realTool{"cal", "CAL_GET_BOOKING_REFERENCES", "answers a booking's references by its uid"}.managed()
+	tool.ReadOnly = true
+	if c := tool.Class(); c != ClassRead {
+		t.Errorf("CAL_GET_BOOKING_REFERENCES: %s, want read", c)
+	}
+}

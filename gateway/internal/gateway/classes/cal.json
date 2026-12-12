@@ -6,10 +6,22 @@
  ],
  "tools": [
   {
+   "name": "CAL_EDIT_BOOKING_BY_ID",
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Edits a booking by its numeric id, which only Cal.com's first API takes (v2 edits a booking by its uid), and that API answers the edited booking whole, with its uid. The uid alone is the booking's cancel and reschedule link, which Cal.com's cancel route takes with no sign-in, so the call hands out that link."
+  },
+  {
    "name": "CAL_FETCH_ALL_BOOKINGS",
    "hands_out": "link",
    "class": "irreversible",
    "why": "Answers each booking's uid, and the uid alone is the booking's cancel and reschedule link: the attendee's links are /booking/{uid}?cancel=true and /reschedule/{uid} with no token beside it, and Cal.com's cancel route takes a caller with no sign-in, so whoever holds a uid cancels or moves a booking that isn't seated and doesn't turn cancelling off. The read hands out that link."
+  },
+  {
+   "name": "CAL_GET_BOOKING_REFERENCE_BY_ID",
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Takes no booking uid, so it isn't Cal.com's v2 references read (that one is reached by the booking's uid and answers only type, eventUid, destinationCalendarId and id): it's the first API's, whose booking reference is the stored record, with meetingUrl and meetingPassword, the video call's join link and its password. Whoever holds them joins the call with no sign-in, so the read hands out that link."
   },
   {
    "name": "CAL_GET_EVENT_TYPE_PRIVATE_LINKS",
@@ -34,6 +46,12 @@
    "hands_out": "link",
    "class": "irreversible",
    "why": "Answers each booking's uid, and the uid alone is the booking's cancel and reschedule link: the attendee's links are /booking/{uid}?cancel=true and /reschedule/{uid} with no token beside it, and Cal.com's cancel route takes a caller with no sign-in, so whoever holds a uid cancels or moves a booking that isn't seated and doesn't turn cancelling off. The read hands out that link."
+  },
+  {
+   "name": "CAL_LIST_BOOKING_REFERENCES",
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Takes no booking uid, so it isn't Cal.com's v2 references read (that one is reached by the booking's uid and answers only type, eventUid, destinationCalendarId and id): it's the first API's, whose booking reference is the stored record, with meetingUrl and meetingPassword, the video call's join link and its password. Whoever holds them joins the call with no sign-in, so the read hands out that link."
   },
   {
    "name": "CAL_RETRIEVE_BOOKING_DETAILS_BY_UID",
