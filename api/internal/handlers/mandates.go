@@ -539,7 +539,7 @@ func purchaseBody(p *mandate.PurchaseRule) *mandatePurchaseBody {
 		return nil
 	}
 	out := &mandatePurchaseBody{Mode: p.Mode, Currency: p.Currency, PerPurchase: p.PerPurchase, PerDay: p.PerDay, PerHour: p.PerHour,
-		PerDayCount: p.PerDayCount, Categories: p.Categories}
+		PerDayCount: p.PerDayCount, Categories: p.Categories, Ways: p.Ways}
 	if r := p.PriceRule; r != nil {
 		out.PriceRule = &mandatePriceRuleBody{UpTo: r.UpTo, For: r.For}
 	}
@@ -577,7 +577,7 @@ func purchaseRule(b *mandatePurchaseBody) *mandate.PurchaseRule {
 		return nil
 	}
 	out := &mandate.PurchaseRule{Mode: strings.TrimSpace(b.Mode), Currency: strings.TrimSpace(b.Currency), PerPurchase: b.PerPurchase, PerDay: b.PerDay,
-		PerHour: b.PerHour, PerDayCount: b.PerDayCount, Categories: b.Categories}
+		PerHour: b.PerHour, PerDayCount: b.PerDayCount, Categories: b.Categories, Ways: b.Ways}
 	if r := b.PriceRule; r != nil {
 		out.PriceRule = &mandate.PurchasePriceRule{UpTo: r.UpTo, For: r.For}
 	}

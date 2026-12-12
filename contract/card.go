@@ -113,6 +113,10 @@ type CardPurchase struct {
 	Buyer *CardBuyer `json:"buyer,omitempty"`
 	// Invoice is what the shop's invoice says.
 	Invoice *CardInvoice `json:"invoice,omitempty"`
+	// Ways are the ways a purchase under this rule may be paid, in the
+	// owner's order: shop_system, card_on_page, chrome_ready, shop_page
+	// (tafs's contracts/payment-ways.json). Signed with the Card.
+	Ways []string `json:"ways,omitempty"`
 }
 
 // CardBuyer is who a purchase rule's orders are in the name of.

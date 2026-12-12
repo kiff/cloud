@@ -10,6 +10,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -193,7 +194,22 @@ const (
 	// reasonPurchaseOverCard: over a limit of the Card itself, so nothing is
 	// bought and nothing is held: the owner widens the Card to allow it.
 	reasonPurchaseOverCard = "purchase_over_card"
+	// reasonPurchaseNeedsWay: the Card's ways to pay don't include this one,
+	// so nothing is bought and no card is made: the taf asks the owner which
+	// way, offering the ways that fit (WaysThatFit), and never steps to one
+	// the owner didn't allow (tafs's contracts/payment-ways.json).
+	reasonPurchaseNeedsWay = "purchase_needs_way"
 )
+
+// payWayHere is the way a pay through the hosted browser takes: a card made
+// just for this order, on the shop's page, as a token or filled in. Both are
+// one way, since it's the same card and the same payee.
+const payWayHere = mandate.WayCardOnPage
+
+// waysThatFit are the ways that fit a checkout KIFF read in the hosted
+// browser: this one, and the shop's page, which always fits. The owner's
+// paired Chrome is the taf's to add, since KIFF doesn't know it.
+var waysThatFit = []string{mandate.WayCardOnPage, mandate.WayShopPage}
 
 // isPay says the permit request is a relay's pay (browse_pay), not its
 // describe. The gateway sends a describe as the proposal "<call>:describe"
@@ -308,6 +324,14 @@ func (h *ProposalsHandler) openPurchase(ctx context.Context, id auth.Identity, p
 	}
 	if !ok {
 		return refuse(reasonPurchaseNoRule, "no Card in force lets this agent buy in "+read.Currency+"; nothing was bought")
+	}
+	// The ways the owner allows to pay, in their order, signed on the Card: a
+	// Card that doesn't name this way (or names none) buys nothing here. The
+	// purchase waits for the owner's way; no case and no card are made.
+	if !slices.Contains(rule.Ways, payWayHere) {
+		o, resp, stop := refuse(reasonPurchaseNeedsWay, "this Card doesn't let this agent pay with a card made just for this order on the shop's page: ask the owner which way to pay, among "+strings.Join(waysThatFit, ", ")+"; nothing was bought")
+		resp.WaysThatFit = waysThatFit
+		return o, resp, stop
 	}
 	// Where the goods go is the owner's, signed on the Card: the page's
 	// shipping fields must be that address, and the case carries the Card's,

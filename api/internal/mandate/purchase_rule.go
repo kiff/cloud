@@ -42,7 +42,25 @@ type PurchaseRule struct {
 	// Invoice is what the shop's invoice says: a name, an address and, for a
 	// company, its VAT number, signed with the Card.
 	Invoice *PurchaseInvoice `json:",omitempty"`
+	// Ways are the ways a purchase under this rule may be paid, in the
+	// owner's order, signed with the Card (tafs's contracts/payment-ways.json):
+	// shop_system, card_on_page, chrome_ready, shop_page. A purchase takes the
+	// first the checkout's facts allow; when none fits, it's held for the
+	// owner with the ways that fit, never stepped to one the owner didn't
+	// allow. Asking is never a way.
+	Ways []string `json:",omitempty"`
 }
+
+// The ways a purchase may be paid (PurchaseRule.Ways).
+const (
+	WayShopSystem  = "shop_system"
+	WayCardOnPage  = "card_on_page"
+	WayChromeReady = "chrome_ready"
+	WayShopPage    = "shop_page"
+)
+
+// PurchaseWays are the ways, strongest first.
+var PurchaseWays = []string{WayShopSystem, WayCardOnPage, WayChromeReady, WayShopPage}
 
 // PurchaseBuyer is who a rule's orders are in the name of.
 type PurchaseBuyer struct {
@@ -209,6 +227,14 @@ func validatePurchase(action string, g Grant) error {
 			return bad("its buyer's phone starts with + and the country code")
 		}
 	}
+	for i, w := range p.Ways {
+		if !slices.Contains(PurchaseWays, w) {
+			return bad(fmt.Sprintf("way %q isn't one of %s", w, strings.Join(PurchaseWays, ", ")))
+		}
+		if slices.Contains(p.Ways[:i], w) {
+			return bad("each way once")
+		}
+	}
 	if i := p.Invoice; i != nil {
 		if strings.TrimSpace(i.Name) == "" || !plainField(i.Name) {
 			return bad(fmt.Sprintf("its invoice's name is one line of 1 to %d characters", MaxAddressField))
@@ -289,6 +315,12 @@ func purchaseWidenings(cur, next []Grant) []phrase {
 				}
 			}
 		}
+		// A way to pay the Card didn't allow is a change the owner signs, said in the way's own words, never its id.
+		for _, way := range n.Ways {
+			if !slices.Contains(w.Ways, way) {
+				out = append(out, wayPhrase(g.Action, way))
+			}
+		}
 		// Goods sent somewhere new is a change the owner signs, as a limit is.
 		for _, a := range n.Addresses() {
 			if !slices.Contains(w.Addresses(), a) {
@@ -306,4 +338,22 @@ func purchaseWidenings(cur, next []Grant) []phrase {
 		}
 	}
 	return out
+}
+
+// wayPhrase is the Card's line for a way to pay it now allows, in the words
+// the person chose it by (design/payment-way-chosen-words.md, frame 1).
+// Ways are checked when the Card is read, so another word never reaches here;
+// if one did, it's said as the shop's page, the way that asks the most of the
+// person, never a stronger one.
+func wayPhrase(action, way string) phrase {
+	switch way {
+	case WayShopSystem:
+		return phrase{"Lets %s pay a new way: a card made just for this order, through the shop's own system", []any{action}}
+	case WayCardOnPage:
+		return phrase{"Lets %s pay a new way: a card made just for this order, on the shop's page", []any{action}}
+	case WayChromeReady:
+		return phrase{"Lets %s pay a new way: ready in your Chrome, and you pay with your own card", []any{action}}
+	default:
+		return phrase{"Lets %s pay a new way: the shop's page, opened for you to pay yourself", []any{action}}
+	}
 }
