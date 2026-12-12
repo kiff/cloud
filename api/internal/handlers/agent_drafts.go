@@ -203,7 +203,7 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 		for _, g := range body.Grants {
 			if p := g.Purchase; p != nil {
 				shown := cardwords.Purchase{Mode: p.Mode, Currency: p.Currency, PerPurchase: p.PerPurchase, PerDay: p.PerDay,
-					PerHour: int64(p.PerHour), PerDayCount: int64(p.PerDayCount), Categories: p.Categories}
+					PerHour: int64(p.PerHour), PerDayCount: int64(p.PerDayCount), Categories: p.Categories, Ways: p.Ways}
 				if r := p.PriceRule; r != nil {
 					shown.PriceUpTo, shown.PriceFor = r.UpTo, r.For
 				}
