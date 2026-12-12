@@ -24,6 +24,7 @@ func TestAOneDriveReadThatSelectsTheDownloadURLAsksEveryCall(t *testing.T) {
 		{"ONE_DRIVE_LIST_FOLDER_CHILDREN", map[string]any{"folder_item_id": "01ABC", "Select": "@microsoft.graph.downloadUrl"}},
 		{"ONE_DRIVE_GET_ITEM", map[string]any{"item_id": "01ABC", "$select": "id,@microsoft.graph.downloadUrl"}},
 		{"ONE_DRIVE_LIST_FOLDER_CHILDREN", map[string]any{"folder_item_id": "01ABC", "$expand": "children($select=@microsoft.graph.downloadUrl)"}},
+		{"ONE_DRIVE_SEARCH_DRIVE_ITEMS", map[string]any{"query": "plan", "fields": []any{"name", "@microsoft.graph.downloadUrl"}}},
 	} {
 		tool := realTool{"one-drive", c.name, "answers a no-sign-in download link"}.managed()
 		tool.ReadOnly = true
@@ -40,21 +41,57 @@ func TestAOneDriveReadThatSelectsTheDownloadURLAsksEveryCall(t *testing.T) {
 	}
 }
 
-// Every other OneDrive read keeps its class and its count: no select, a
-// select of other fields, or an argument the rule doesn't name, even one
-// whose value says downloadUrl (a file named so).
-func TestAOneDriveReadWithoutTheDownloadURLKeepsItsCount(t *testing.T) {
+// Microsoft Graph documents the link on every driveItem and never says a
+// read without a select leaves it out, nor does the vendor say it strips it:
+// unknown is closed. So a read that answers items hands it out unless its
+// own select leaves it out and nothing is expanded, and the item versions,
+// which take no select, always do.
+func TestAOneDriveItemReadHandsOutTheLinkUnlessItsSelectLeavesItOut(t *testing.T) {
 	for _, c := range []struct {
 		name string
 		args map[string]any
 	}{
 		{"ONE_DRIVE_GET_ITEM", map[string]any{"item_id": "01ABC"}},
-		{"ONE_DRIVE_GET_ITEM", map[string]any{"item_id": "01ABC", "select_fields": "id,name,size,webUrl"}},
-		{"ONE_DRIVE_LIST_FOLDER_CHILDREN", map[string]any{"folder_item_id": "01ABC", "select": []any{"name", "size"}}},
-		{"ONE_DRIVE_GET_ITEM_BY_PATH", map[string]any{"item_path": "Documents/downloadUrl.txt"}},
+		{"ONE_DRIVE_GET_ITEM_BY_PATH", map[string]any{"item_path": "Documents/plan.xlsx"}},
 		{"ONE_DRIVE_LIST_FOLDER_CHILDREN", map[string]any{"folder_item_id": "01ABC", "select": nil}},
+		{"ONE_DRIVE_LIST_FOLDER_CHILDREN", map[string]any{"folder_item_id": "01ABC", "select": ""}},
+		{"ONE_DRIVE_LIST_FOLDER_CHILDREN", map[string]any{"folder_item_id": "01ABC", "select": []any{}}},
+		{"ONE_DRIVE_GET_ITEM", map[string]any{"item_id": "01ABC", "select_fields": "*"}},
+		{"ONE_DRIVE_GET_ITEM", map[string]any{"item_id": "01ABC", "select_fields": "id,name", "expand_relations": "children"}},
+		{"ONE_DRIVE_GET_SHARE", map[string]any{"share_id_or_encoded_sharing_url": "u!x", "expand_children": true}},
+		{"ONE_DRIVE_SEARCH_ITEMS", map[string]any{"q": "plan"}},
+		{"ONE_DRIVE_SEARCH_DRIVE_ITEMS", map[string]any{"query": "plan"}},
+		{"ONE_DRIVE_GET_ITEM_VERSIONS", map[string]any{"item_id": "01ABC"}},
 	} {
-		tool := realTool{"one-drive", c.name, "a plain read"}.managed()
+		tool := realTool{"one-drive", c.name, "may answer a no-sign-in download link"}.managed()
+		tool.ReadOnly = true
+		p, err := tool.params(c.args)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !asksEveryCall(p) || p[OwnerAskParam] != OwnerAskEachCall || p[ClassParam] != string(ClassIrreversible) {
+			t.Errorf("%s %v: class %v, ask %v: a Card's count answers it", c.name, c.args, p[ClassParam], p[OwnerAskParam])
+		}
+	}
+}
+
+// A read whose own select leaves the link out keeps its class and its
+// count, and so does a read that answers no driveItem (permissions, the
+// drive itself), even with a file named downloadUrl in a path.
+func TestAOneDriveReadThatLeavesTheLinkOutKeepsItsCount(t *testing.T) {
+	for _, c := range []struct {
+		name string
+		args map[string]any
+	}{
+		{"ONE_DRIVE_GET_ITEM", map[string]any{"item_id": "01ABC", "select_fields": "id,name,size,webUrl"}},
+		{"ONE_DRIVE_GET_ITEM_BY_PATH", map[string]any{"item_path": "Documents/downloadUrl.txt", "select_fields": "id,name"}},
+		{"ONE_DRIVE_LIST_FOLDER_CHILDREN", map[string]any{"folder_item_id": "01ABC", "select": []any{"name", "size"}, "expand": nil}},
+		{"ONE_DRIVE_GET_SPECIAL_FOLDER", map[string]any{"special_folder_name": "documents", "expand_relations": nil, "$select": "id,name"}},
+		{"ONE_DRIVE_SEARCH_DRIVE_ITEMS", map[string]any{"query": "plan", "fields": []any{"name", "webUrl"}}},
+		{"ONE_DRIVE_LIST_DRIVES", map[string]any{}},
+		{"ONE_DRIVE_GET_DRIVE", map[string]any{"drive_id": "b!x"}},
+	} {
+		tool := realTool{"one-drive", c.name, "a read that leaves the link out"}.managed()
 		tool.ReadOnly = true
 		p, err := tool.params(c.args)
 		if err != nil {
@@ -63,6 +100,24 @@ func TestAOneDriveReadWithoutTheDownloadURLKeepsItsCount(t *testing.T) {
 		if asksEveryCall(p) || p[OwnerAskParam] != nil || p[ClassParam] != string(ClassRead) {
 			t.Errorf("%s %v: class %v, ask %v: want a read a Card counts", c.name, c.args, p[ClassParam], p[OwnerAskParam])
 		}
+	}
+}
+
+// An expand sent as false or null expands nothing, so a select that leaves
+// the link out still does (GET_SHARE's expand_children).
+func TestAnExpandSentAsFalseExpandsNothing(t *testing.T) {
+	if err := ClassTablesErr(); err != nil {
+		t.Fatal(err)
+	}
+	u, ok := handsOutUnlessRules["one-drive"]["ONE_DRIVE_GET_SHARE"]
+	if !ok {
+		t.Fatal("ONE_DRIVE_GET_SHARE has no hands_out_unless rule")
+	}
+	if !u.leftOut(map[string]any{"expand_children": false, "$select": "id,name"}) || !u.leftOut(map[string]any{"expand_children": nil, "select": "id"}) {
+		t.Error("a false or null expand counts as expanding")
+	}
+	if u.leftOut(map[string]any{"expand_children": true, "$select": "id,name"}) || u.leftOut(map[string]any{"expand_children": "true", "$select": "id"}) {
+		t.Error("an expand that's sent doesn't count")
 	}
 }
 
@@ -118,6 +173,22 @@ func TestAHandsOutWhenRuleThatIsntOneFailsTheLoad(t *testing.T) {
 	} {
 		if w.holds() {
 			t.Errorf("%s: holds", name)
+		}
+	}
+	u := handsOutUnless{Tools: []string{"ONE_DRIVE_GET_ITEM"}, Select: []string{"select"}, Expand: []string{"expand"}, Names: []string{"downloadurl"}, HandsOut: HandsOutLink, Why: "a bearer link"}
+	if !u.holds() {
+		t.Fatal("a whole hands_out_unless rule doesn't hold")
+	}
+	for name, b := range map[string]handsOutUnless{
+		"no tools":     {Select: u.Select, Names: u.Names, HandsOut: u.HandsOut, Why: u.Why},
+		"no select":    {Tools: u.Tools, Names: u.Names, HandsOut: u.HandsOut, Why: u.Why},
+		"empty expand": {Tools: u.Tools, Select: u.Select, Expand: []string{""}, Names: u.Names, HandsOut: u.HandsOut, Why: u.Why},
+		"no names":     {Tools: u.Tools, Select: u.Select, HandsOut: u.HandsOut, Why: u.Why},
+		"a url":        {Tools: u.Tools, Select: u.Select, Names: u.Names, HandsOut: "url", Why: u.Why},
+		"no why":       {Tools: u.Tools, Select: u.Select, Names: u.Names, HandsOut: u.HandsOut},
+	} {
+		if b.holds() {
+			t.Errorf("hands_out_unless %s: holds", name)
 		}
 	}
 	if err := ClassTablesErr(); err != nil {

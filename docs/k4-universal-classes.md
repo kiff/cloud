@@ -76,7 +76,14 @@ the alias, unknown and closed. Nothing stored changes.
    tool of the app: a call whose named argument holds one of the names, in any case, or a value KIFF can't read as text or
    a list of text, is `irreversible` on review and asks every call (`each_call`). Any other call of the tool keeps its
    class and its count. The loader refuses a rule with no argument, no name, no why, or a `hands_out` other than the two.
-   Held by `TestAOneDriveReadThatSelectsTheDownloadURLAsksEveryCall` and `TestAOneDriveReadWithoutTheDownloadURLKeepsItsCount`.
+   Microsoft documents that link on every driveItem and never says a read without a select leaves it out, nor does the
+   vendor say it strips it, so unknown is closed: `hands_out_unless` names the reads that answer driveItems, and each of
+   them hands out the link (irreversible on review, `each_call`) unless the call's own select (`select`, `select_fields`,
+   `$select`, `fields`) is sent, readable, not empty, naming neither `downloadUrl` nor `*`, and no expand is sent (a false or
+   null one isn't). Item versions take no select, so `ONE_DRIVE_GET_ITEM_VERSIONS` has a row of its own. A recorded answer
+   that shows a plain read leaving the link out is what would relax it. Held by
+   `TestAOneDriveReadThatSelectsTheDownloadURLAsksEveryCall`, `TestAOneDriveItemReadHandsOutTheLinkUnlessItsSelectLeavesItOut`
+   and `TestAOneDriveReadThatLeavesTheLinkOutKeepsItsCount`.
    It's `write` only when its name has a verb this list knows (create, update,
    add, set, move, upload, attach and the like) and nothing raised it.
 5. **The connection's money mark** (a profile's `money: true`): `money`, as today.

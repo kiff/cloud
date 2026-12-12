@@ -792,7 +792,12 @@ type ClassTable struct {
 	// (OneDrive's @microsoft.graph.downloadUrl). Every tool of the app is
 	// held to them (Tool.handsOutOnCall).
 	HandsOutWhen []handsOutWhen `json:"hands_out_when"`
-	Categories   map[string]struct {
+	// HandsOutUnless are the app's reads that may answer a bearer link with
+	// no select at all (the vendor doesn't say it leaves it out): each of
+	// its tools hands it out unless the call's select leaves it out
+	// (Tool.handsOutOnCall). Unknown is closed.
+	HandsOutUnless []handsOutUnless `json:"hands_out_unless"`
+	Categories     map[string]struct {
 		Opens []struct {
 			Name      string          `json:"name"`
 			Condition *classCondition `json:"condition"`
@@ -819,6 +824,59 @@ type handsOutWhen struct {
 	Names     []string `json:"names"`
 	HandsOut  string   `json:"hands_out"`
 	Why       string   `json:"why"`
+}
+
+// handsOutUnless is one rule over a list of the app's tools: a call of one
+// of them hands out HandsOut unless one of Select is sent, readable as text
+// or a list of text, not empty, naming none of Names and no "*", and none of
+// Expand is sent (an expanded relation comes back whole). An absent, null
+// or false Expand isn't sent.
+type handsOutUnless struct {
+	Tools    []string `json:"tools"`
+	Select   []string `json:"select"`
+	Expand   []string `json:"expand"`
+	Names    []string `json:"names"`
+	HandsOut string   `json:"hands_out"`
+	Why      string   `json:"why"`
+}
+
+func (u handsOutUnless) holds() bool {
+	return len(u.Tools) > 0 && len(u.Select) > 0 && len(u.Names) > 0 && !slices.Contains(u.Tools, "") && !slices.Contains(u.Select, "") &&
+		!slices.Contains(u.Expand, "") && !slices.Contains(u.Names, "") && u.HandsOut != "" && handsOutHolds(u.HandsOut, ClassIrreversible) &&
+		strings.TrimSpace(u.Why) != ""
+}
+
+// leftOut says whether the call's own select leaves the rule's names out:
+// a select sent, readable, not empty, naming none of them and no "*", and
+// no expand sent.
+func (u handsOutUnless) leftOut(callArgs map[string]any) bool {
+	selected := false
+	for k, v := range callArgs {
+		key := strings.ToLower(k)
+		if slices.Contains(u.Expand, key) && v != nil && v != false {
+			return false
+		}
+		if !slices.Contains(u.Select, key) || v == nil {
+			continue
+		}
+		if valueNames(v, append(slices.Clone(u.Names), "*")) || isEmptySelect(v) {
+			return false
+		}
+		selected = true
+	}
+	return selected
+}
+
+// isEmptySelect says a select holds nothing: blank text or an empty list,
+// which the vendor may read as no select at all.
+func isEmptySelect(v any) bool {
+	switch x := v.(type) {
+	case string:
+		return strings.Trim(x, " ,") == ""
+	case []any:
+		return len(x) == 0
+	}
+	return false
 }
 
 // holds says whether a rule can stand as its table gives it (lowercased): at
@@ -905,12 +963,16 @@ var (
 	tables     map[string]map[string]tableTool
 	// handsOutRules are each app's handsOutWhen, lowercased.
 	handsOutRules map[string][]handsOutWhen
-	tablesErr     error
+	// handsOutUnlessRules are each app's handsOutUnless, by tool name, the
+	// arguments and names lowercased.
+	handsOutUnlessRules map[string]map[string]handsOutUnless
+	tablesErr           error
 )
 
 func loadTables() {
 	tables = map[string]map[string]tableTool{}
 	handsOutRules = map[string][]handsOutWhen{}
+	handsOutUnlessRules = map[string]map[string]handsOutUnless{}
 	entries, err := classFiles.ReadDir("classes")
 	if err != nil {
 		tablesErr = err
@@ -941,6 +1003,30 @@ func loadTables() {
 				return
 			}
 			handsOutRules[app] = append(handsOutRules[app], r)
+		}
+		for _, u := range t.HandsOutUnless {
+			r := handsOutUnless{Tools: u.Tools, HandsOut: u.HandsOut, Why: u.Why}
+			low := func(in []string) (out []string) {
+				for _, a := range in {
+					out = append(out, strings.ToLower(strings.TrimSpace(a)))
+				}
+				return out
+			}
+			r.Select, r.Expand, r.Names = low(u.Select), low(u.Expand), low(u.Names)
+			if !r.holds() {
+				tablesErr = fmt.Errorf("classes/%s: a hands_out_unless rule that isn't one", e.Name())
+				return
+			}
+			if handsOutUnlessRules[app] == nil {
+				handsOutUnlessRules[app] = map[string]handsOutUnless{}
+			}
+			for _, name := range r.Tools {
+				if _, twice := handsOutUnlessRules[app][name]; twice {
+					tablesErr = fmt.Errorf("classes/%s: %s is in two hands_out_unless rules", e.Name(), name)
+					return
+				}
+				handsOutUnlessRules[app][name] = r
+			}
 		}
 		m := map[string]tableTool{}
 		for _, tool := range t.Tools {
@@ -1025,6 +1111,9 @@ func (t Tool) handsOutOnCall(callArgs map[string]any) bool {
 	tablesOnce.Do(loadTables)
 	if tablesErr != nil || t.App == "" {
 		return false
+	}
+	if u, ok := handsOutUnlessRules[strings.ToLower(t.App)][t.classedName()]; ok && !u.leftOut(callArgs) {
+		return true
 	}
 	for _, r := range handsOutRules[strings.ToLower(t.App)] {
 		for k, v := range callArgs {
