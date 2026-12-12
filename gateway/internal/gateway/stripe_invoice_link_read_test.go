@@ -23,3 +23,22 @@ func TestAStripeInvoiceReadAsksEveryCall(t *testing.T) {
 		}
 	}
 }
+
+// An open Checkout Session answers url, Stripe's hosted payment page: it opens
+// with no sign-in, shows the amount, the line items and the customer's email
+// where set, and lets anyone holding it pay. Retrieving and listing sessions,
+// and the POST that edits one's metadata (it answers the session whole), hand
+// that page out, so each asks on every call.
+func TestAStripeCheckoutSessionReadAsksEveryCall(t *testing.T) {
+	for _, name := range []string{"STRIPE_RETRIEVE_CHECKOUT_SESSION", "STRIPE_LIST_CHECKOUT_SESSIONS", "STRIPE_POST_V1_CHECKOUT_SESSIONS_RETRIEVE_A_CHECKOUT"} {
+		tool := realTool{"stripe", name, "answers a session's hosted payment page"}.managed()
+		tool.ReadOnly = name != "STRIPE_POST_V1_CHECKOUT_SESSIONS_RETRIEVE_A_CHECKOUT"
+		p, err := tool.params(map[string]any{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !asksEveryCall(p) {
+			t.Errorf("%s: a Card's count answers it (%s=%v)", name, ClassParam, p[ClassParam])
+		}
+	}
+}
