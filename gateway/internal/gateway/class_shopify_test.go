@@ -81,11 +81,31 @@ func TestShopifyDraftOrderReadsHandOutTheCheckoutLink(t *testing.T) {
 	}
 }
 
+// A draft order's create and update set its applied_discount, which decides
+// what the customer pays, and answer its checkout link: money, which asks on
+// every call, whatever a Card counts. With no row they were unproved, and a
+// Card's count answered them once the owner opened them.
+func TestShopifyDraftOrderWritesAreMoneyAndAskEveryCall(t *testing.T) {
+	for _, name := range []string{"SHOPIFY_CREATE_DRAFT_ORDER", "SHOPIFY_UPDATE_DRAFT_ORDER"} {
+		tool := realTool{"shopify", name, "prices a draft and answers its checkout link"}.managed()
+		if c, by := tool.ClassBy(); c != ClassMoney || by != "" {
+			t.Errorf("%s: %s by %q, want money from the table", name, c, by)
+		}
+		p, err := tool.params(map[string]any{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !asksEveryCall(p) {
+			t.Errorf("%s: a Card's count answers it (%s=%v)", name, ClassParam, p[ClassParam])
+		}
+	}
+}
+
 // A Shopify write with no row is unproved and asks, as on any app: the table
-// is what makes a write plain, never its name. The draft order's row waits
-// for its full input schema, so it asks until then.
+// is what makes a write plain, never its name. A marketing event's row waits
+// for its full input schema, so it's unproved until then.
 func TestShopifyWriteWithNoRowStaysUnproved(t *testing.T) {
-	for _, name := range []string{"SHOPIFY_UPDATE_SOMETHING_NEW", "SHOPIFY_CREATE_DRAFT_ORDER"} {
+	for _, name := range []string{"SHOPIFY_UPDATE_SOMETHING_NEW", "SHOPIFY_CREATE_MARKETING_EVENT"} {
 		tool := realTool{"shopify", name, "no row"}.managed()
 		if c, by := tool.ClassBy(); c != ClassIrreversible || by != ClassByUnproved {
 			t.Errorf("%s: %s by %q, want irreversible by %q", name, c, by, ClassByUnproved)
@@ -112,8 +132,8 @@ func TestShopifyRowsClassMatchesWhatTheyDo(t *testing.T) {
 	if err := json.Unmarshal(raw, &table); err != nil {
 		t.Fatal(err)
 	}
-	if table.App != "shopify" || len(table.Tools) != 381 {
-		t.Fatalf("app %q with %d tools, want shopify with 381", table.App, len(table.Tools))
+	if table.App != "shopify" || len(table.Tools) != 383 {
+		t.Fatalf("app %q with %d tools, want shopify with 383", table.App, len(table.Tools))
 	}
 	byEffect := map[string]Class{"read": ClassRead, "plain": ClassWrite, "outside": ClassIrreversible, "lets_in": ClassIrreversible, "takes_out": ClassDelete, "money": ClassMoney}
 	seen := map[string]bool{}
@@ -148,7 +168,7 @@ var shopifyPlainWrites = []string{
 
 // shopifyClassCounts are the table's rows per class. A row moved from one
 // class to another changes them.
-var shopifyClassCounts = map[Class]int{ClassRead: 199, ClassWrite: 27, ClassIrreversible: 68, ClassDelete: 41, ClassMoney: 46}
+var shopifyClassCounts = map[Class]int{ClassRead: 199, ClassWrite: 27, ClassIrreversible: 68, ClassDelete: 41, ClassMoney: 48}
 
 func TestTheShopifyTableKeepsItsPlainWritesAndCounts(t *testing.T) {
 	raw, err := os.ReadFile("classes/shopify.json")
