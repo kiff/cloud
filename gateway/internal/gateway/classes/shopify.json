@@ -1,0 +1,2297 @@
+{
+ "app": "shopify",
+ "what": "The class of every tool in Shopify's managed tool list, from what Shopify's Admin API reference says each call does. A tool listed here is reviewed: its class is the worse of this one and the rules', and a plain write here is served within a Card's write opening without asking.",
+ "classes": {
+  "read": "Reads only. Runs within the Card's scope.",
+  "write": "Changes something at the vendor that can be edited or undone. Held for the owner when the app's writes aren't proved.",
+  "irreversible": "Can't be undone once it runs: finalise (locks or numbers a document), send (reaches a third party), share (gives a person access). Refused until the owner opens it on the Card.",
+  "money": "Moves money, asks for it to move, decides on such a request, or issues or changes a payment instrument. Refused until the owner opens it on the Card, and each payment is still approved on the phone.",
+  "delete": "Removes something. Refused until the owner opens it on the Card."
+ },
+ "does": {
+  "read": "Reads only.",
+  "plain": "Changes something in the store that can be edited back, and nothing below.",
+  "outside": "Sends or publishes outside the store: an email to a customer, the storefront, a fulfillment service, a callback URL or another site.",
+  "lets_in": "Lets someone in: a token, a password, an activation link, or an app given customers' saved credentials.",
+  "takes_out": "Takes something out or overwrites it.",
+  "money": "Moves money, asks for it to move, decides on such a request, or issues or changes a payment instrument."
+ },
+ "order": [
+  "read",
+  "write",
+  "irreversible",
+  "delete",
+  "money"
+ ],
+ "rule": [
+  "Each row's class follows from what the call does (does): read is read, plain is write, outside and lets_in are irreversible, takes_out is delete, money is money.",
+  "A tool is classed by the worst thing its arguments can do. A tool that takes a GraphQL document, or starts a workflow, can do anything the Admin API can, so it's money.",
+  "A row is plain only where Shopify's reference shows nothing else the call does.",
+  "A tool not in this list gets its class from the rules and is never a read by default. A tool Shopify or the catalog adds is never approved automatically."
+ ],
+ "to_check": "Checked against the managed catalog's Shopify list generated on 13 Nov (386 tools: 199 marked read-only, 187 writes). 377 are here. Nine writes have no row yet, so they stay unproved and ask on every call: CREATE_DISCOUNT, CREATE_DRAFT_ORDER, CREATE_MARKETING_EVENT, CREATE_PRICE_RULE, MODIFY_AN_EXISTING_PRODUCT_VARIANT, UPDATE_CUSTOMER_ADDRESS, UPDATE_DRAFT_ORDER, UPDATE_MARKETING_EVENT and UPDATE_PRICE_RULE (each SHOPIFY_). The list cuts their inputs short, so nothing yet shows that none of the hidden ones sends or publishes; each gets its row once its full input schema is read. Discount codes are plain: they change what checkout applies, but move no money and reach no one by themselves.",
+ "tools": [
+  {
+   "name": "SHOPIFY_ACCEPT_FULFILLMENT_CANCELLATION_REQUEST",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Answers a merchant's request as the fulfillment service."
+  },
+  {
+   "name": "SHOPIFY_ACCEPT_FULFILLMENT_REQUEST",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Answers a merchant's request as the fulfillment service."
+  },
+  {
+   "name": "SHOPIFY_ADD_PRODUCT_TO_CUSTOM_COLLECTION",
+   "class": "write",
+   "does": "plain",
+   "why": "Changes which products a collection holds, or their order."
+  },
+  {
+   "name": "SHOPIFY_ADJUST_INVENTORY_LEVEL",
+   "class": "write",
+   "does": "plain",
+   "why": "Edits inventory counts at a location."
+  },
+  {
+   "name": "SHOPIFY_APPLY_FULFILLMENT_HOLD",
+   "class": "write",
+   "does": "plain",
+   "why": "Changes how a fulfillment order is planned inside the store."
+  },
+  {
+   "name": "SHOPIFY_APPROVE_COMMENT",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Publishes a comment on the storefront."
+  },
+  {
+   "name": "SHOPIFY_BULK_CREATE_PRODUCTS",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "An active status puts the product on the store's sales channels."
+  },
+  {
+   "name": "SHOPIFY_BULK_DELETE_METAFIELDS",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes many at once."
+  },
+  {
+   "name": "SHOPIFY_BULK_DELETE_METAOBJECTS",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes many at once."
+  },
+  {
+   "name": "SHOPIFY_BULK_QUERY_OPERATION",
+   "class": "read",
+   "does": "read",
+   "why": "Reads only: a bulk query runs a GraphQL query, and Shopify refuses a mutation there."
+  },
+  {
+   "name": "SHOPIFY_BULK_UPDATE_PRODUCT_STATUS",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "An active status puts the product on the store's sales channels."
+  },
+  {
+   "name": "SHOPIFY_CALCULATE_REFUND",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_CANCEL_APP_SUBSCRIPTION",
+   "class": "money",
+   "does": "money",
+   "why": "Ends the app's billing, with a prorated credit when asked."
+  },
+  {
+   "name": "SHOPIFY_CANCEL_BULK_OPERATION",
+   "class": "write",
+   "does": "plain",
+   "why": "Stops a running bulk operation."
+  },
+  {
+   "name": "SHOPIFY_CANCEL_FULFILLMENT",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Cancels a fulfillment, which the fulfillment service is told about."
+  },
+  {
+   "name": "SHOPIFY_CANCEL_FULFILLMENT_ORDER",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Cancels a fulfillment order; one held by a fulfillment service sends it a cancellation request."
+  },
+  {
+   "name": "SHOPIFY_CANCEL_ORDER",
+   "class": "money",
+   "does": "money",
+   "why": "Cancels the order and, with refund set, refunds the customer."
+  },
+  {
+   "name": "SHOPIFY_CANCEL_RECURRING_APPLICATION_CHARGE",
+   "class": "money",
+   "does": "money",
+   "why": "Ends the app's billing, with a prorated credit when asked."
+  },
+  {
+   "name": "SHOPIFY_CLOSE_FULFILLMENT_ORDER",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Answers a merchant's request as the fulfillment service."
+  },
+  {
+   "name": "SHOPIFY_CLOSE_ORDER",
+   "class": "write",
+   "does": "plain",
+   "why": "Closes or reopens an order in the admin."
+  },
+  {
+   "name": "SHOPIFY_COMPLETE_DRAFT_ORDER",
+   "class": "money",
+   "does": "money",
+   "why": "Turns a draft into an order and marks it paid, unless payment_pending."
+  },
+  {
+   "name": "SHOPIFY_CONNECT_INVENTORY_LEVEL",
+   "class": "write",
+   "does": "plain",
+   "why": "Edits inventory counts at a location."
+  },
+  {
+   "name": "SHOPIFY_COUNT_ARTICLES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_COUNT_BLOGS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_COUNT_DRAFT_ORDERS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_COUNT_FULFILLMENTS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_COUNT_METAFIELDS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_COUNT_PAGES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_COUNT_PRICE_RULES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_COUNT_PRODUCTS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_COUNT_PRODUCT_IMAGES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_COUNT_PRODUCT_LISTINGS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_COUNT_PRODUCT_VARIANTS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_CREATES_OR_UPDATES_AN_ASSET_FOR_A_THEME",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Writes a theme file, live on the storefront when the theme is published; it replaces the file's content."
+  },
+  {
+   "name": "SHOPIFY_CREATE_APP_SUBSCRIPTION",
+   "class": "money",
+   "does": "money",
+   "why": "Asks the merchant to approve a charge for the app."
+  },
+  {
+   "name": "SHOPIFY_CREATE_ARTICLE",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Publishes on the storefront when published is set."
+  },
+  {
+   "name": "SHOPIFY_CREATE_ARTICLE_COMMENT",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Posts a comment, published unless the blog moderates comments."
+  },
+  {
+   "name": "SHOPIFY_CREATE_A_METAFIELD",
+   "class": "write",
+   "does": "plain",
+   "why": "Edits a metafield's value."
+  },
+  {
+   "name": "SHOPIFY_CREATE_BLOG",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "A blog is a public page on the storefront, and feedburner sends its feed outside."
+  },
+  {
+   "name": "SHOPIFY_CREATE_CARRIER_SERVICE",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Registers a callback_url that Shopify then sends orders or rate requests to."
+  },
+  {
+   "name": "SHOPIFY_CREATE_CHECKOUT_PAYMENT",
+   "class": "money",
+   "does": "money",
+   "why": "Charges a checkout with a payment session's card token."
+  },
+  {
+   "name": "SHOPIFY_CREATE_CUSTOMER",
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Can set a customer's password and send an account invite."
+  },
+  {
+   "name": "SHOPIFY_CREATE_CUSTOMER_ACCOUNT_ACTIVATION_URL",
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Makes a link that activates a customer's account for whoever holds it."
+  },
+  {
+   "name": "SHOPIFY_CREATE_CUSTOMER_ADDRESS",
+   "class": "write",
+   "does": "plain",
+   "why": "Edits a customer's address on file."
+  },
+  {
+   "name": "SHOPIFY_CREATE_CUSTOM_COLLECTION",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Publishes on the storefront when published is set."
+  },
+  {
+   "name": "SHOPIFY_CREATE_DELEGATE_ACCESS_TOKEN",
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Creates an access token with the app's scopes for another holder."
+  },
+  {
+   "name": "SHOPIFY_CREATE_DISCOUNT_CODE",
+   "class": "write",
+   "does": "plain",
+   "why": "Creates or edits a discount the store's checkout applies; it moves no money and reaches no one by itself."
+  },
+  {
+   "name": "SHOPIFY_CREATE_DISCOUNT_CODE_BATCH",
+   "class": "write",
+   "does": "plain",
+   "why": "Creates or edits a discount the store's checkout applies; it moves no money and reaches no one by itself."
+  },
+  {
+   "name": "SHOPIFY_CREATE_EVENT_BRIDGE_WEBHOOK_SUBSCRIPTION",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Sends the store's events to an address outside it."
+  },
+  {
+   "name": "SHOPIFY_CREATE_FULFILLMENT",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Creates a fulfillment, which tells the fulfillment service and, with notify_customer, emails the customer."
+  },
+  {
+   "name": "SHOPIFY_CREATE_FULFILLMENT_EVENT",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Adds a shipping event, which can email the customer its status."
+  },
+  {
+   "name": "SHOPIFY_CREATE_FULFILLMENT_SERVICE",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Registers a callback_url that Shopify then sends orders or rate requests to."
+  },
+  {
+   "name": "SHOPIFY_CREATE_GIFT_CARD",
+   "class": "money",
+   "does": "money",
+   "why": "Issues a gift card, a payment instrument with a balance."
+  },
+  {
+   "name": "SHOPIFY_CREATE_MARKETING_ENGAGEMENTS",
+   "class": "write",
+   "does": "plain",
+   "why": "Records a marketing activity; it spends nothing."
+  },
+  {
+   "name": "SHOPIFY_CREATE_METAFIELD",
+   "class": "write",
+   "does": "plain",
+   "why": "Edits a metafield's value."
+  },
+  {
+   "name": "SHOPIFY_CREATE_MOBILE_PLATFORM_APPLICATION",
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Links a mobile app to the store, which can share customers' saved web credentials with it."
+  },
+  {
+   "name": "SHOPIFY_CREATE_ONE_TIME_APPLICATION_CHARGE",
+   "class": "money",
+   "does": "money",
+   "why": "Asks the merchant to approve a charge for the app."
+  },
+  {
+   "name": "SHOPIFY_CREATE_ORDER",
+   "class": "money",
+   "does": "money",
+   "why": "Creates an order with its own financial status and transactions, and can send its receipt."
+  },
+  {
+   "name": "SHOPIFY_CREATE_ORDER_TRANSACTION",
+   "class": "money",
+   "does": "money",
+   "why": "Captures, authorizes, refunds or voids a payment on the order, by its kind."
+  },
+  {
+   "name": "SHOPIFY_CREATE_PAGE",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Publishes on the storefront when published is set."
+  },
+  {
+   "name": "SHOPIFY_CREATE_PRODUCT_METAFIELD",
+   "class": "write",
+   "does": "plain",
+   "why": "Edits a metafield's value."
+  },
+  {
+   "name": "SHOPIFY_CREATE_PRODUCT_RESOURCE_FEEDBACK",
+   "class": "write",
+   "does": "plain",
+   "why": "Leaves a status note for the merchant in the admin."
+  },
+  {
+   "name": "SHOPIFY_CREATE_PRODUCT_VARIANT",
+   "class": "write",
+   "does": "plain",
+   "why": "Edits a product's variant; it reaches no one outside by itself."
+  },
+  {
+   "name": "SHOPIFY_CREATE_PRODUCT_WITH_VARIANTS",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "An active status puts the product on the store's sales channels."
+  },
+  {
+   "name": "SHOPIFY_CREATE_PUB_SUB_WEBHOOK_SUBSCRIPTION",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Sends the store's events to an address outside it."
+  },
+  {
+   "name": "SHOPIFY_CREATE_RECURRING_APPLICATION_CHARGE",
+   "class": "money",
+   "does": "money",
+   "why": "Asks the merchant to approve a charge for the app."
+  },
+  {
+   "name": "SHOPIFY_CREATE_REDIRECT",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Redirects storefront visitors to target, which can be another site."
+  },
+  {
+   "name": "SHOPIFY_CREATE_REFUND",
+   "class": "money",
+   "does": "money",
+   "why": "Refunds the customer to the original payment method."
+  },
+  {
+   "name": "SHOPIFY_CREATE_RESOURCE_FEEDBACK",
+   "class": "write",
+   "does": "plain",
+   "why": "Leaves a status note for the merchant in the admin."
+  },
+  {
+   "name": "SHOPIFY_CREATE_SCRIPT_TAG",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Loads a script from src on the storefront's pages."
+  },
+  {
+   "name": "SHOPIFY_CREATE_SMART_COLLECTIONS",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Publishes on the storefront when published is set."
+  },
+  {
+   "name": "SHOPIFY_CREATE_STOREFRONT_ACCESS_TOKEN",
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Creates a storefront API token for a client outside the admin."
+  },
+  {
+   "name": "SHOPIFY_CREATE_THEME",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "With role main, publishes the theme on the storefront."
+  },
+  {
+   "name": "SHOPIFY_CREATE_USAGE_CHARGE",
+   "class": "money",
+   "does": "money",
+   "why": "Bills the merchant against the app's recurring charge."
+  },
+  {
+   "name": "SHOPIFY_CREATE_WEBHOOK_SUBSCRIPTION",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Sends the store's events to an address outside it."
+  },
+  {
+   "name": "SHOPIFY_CUSTOMIZE_RECURRING_APPLICATION_CHARGE",
+   "class": "money",
+   "does": "money",
+   "why": "Raises or changes the most the app may bill."
+  },
+  {
+   "name": "SHOPIFY_DELETES_A_CUSTOM_COLLECTION",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it."
+  },
+  {
+   "name": "SHOPIFY_DELETES_A_DISCOUNT_CODE",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it."
+  },
+  {
+   "name": "SHOPIFY_DELETE_ARTICLE",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it."
+  },
+  {
+   "name": "SHOPIFY_DELETE_BLOG",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it."
+  },
+  {
+   "name": "SHOPIFY_DELETE_CARRIER_SERVICE",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it."
+  },
+  {
+   "name": "SHOPIFY_DELETE_COLLECT",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Takes the product out of the collection."
+  },
+  {
+   "name": "SHOPIFY_DELETE_COMMENT",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it."
+  },
+  {
+   "name": "SHOPIFY_DELETE_CUSTOMER",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it."
+  },
+  {
+   "name": "SHOPIFY_DELETE_CUSTOMER_ADDRESS",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it."
+  },
+  {
+   "name": "SHOPIFY_DELETE_DISPUTE_EVIDENCE_FILE",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it."
+  },
+  {
+   "name": "SHOPIFY_DELETE_DRAFT_ORDER",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it."
+  },
+  {
+   "name": "SHOPIFY_DELETE_FULFILLMENT_SERVICE",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it."
+  },
+  {
+   "name": "SHOPIFY_DELETE_INVENTORY_LEVEL",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it."
+  },
+  {
+   "name": "SHOPIFY_DELETE_MARKETING_EVENT",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it."
+  },
+  {
+   "name": "SHOPIFY_DELETE_METAFIELD",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it."
+  },
+  {
+   "name": "SHOPIFY_DELETE_METAOBJECT",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it."
+  },
+  {
+   "name": "SHOPIFY_DELETE_METAOBJECT_DEFINITION",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes the definition and every metaobject of its type."
+  },
+  {
+   "name": "SHOPIFY_DELETE_MOBILE_PLATFORM_APPLICATION",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it."
+  },
+  {
+   "name": "SHOPIFY_DELETE_ORDER",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it."
+  },
+  {
+   "name": "SHOPIFY_DELETE_PAGE",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it."
+  },
+  {
+   "name": "SHOPIFY_DELETE_PRICE_RULE",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes the price rule and every discount code under it."
+  },
+  {
+   "name": "SHOPIFY_DELETE_PRODUCT",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it."
+  },
+  {
+   "name": "SHOPIFY_DELETE_PRODUCT_IMAGE",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it."
+  },
+  {
+   "name": "SHOPIFY_DELETE_PRODUCT_METAFIELD",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it."
+  },
+  {
+   "name": "SHOPIFY_DELETE_PRODUCT_VARIANT",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it."
+  },
+  {
+   "name": "SHOPIFY_DELETE_REDIRECT",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it."
+  },
+  {
+   "name": "SHOPIFY_DELETE_SAVED_SEARCH",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it."
+  },
+  {
+   "name": "SHOPIFY_DELETE_SMART_COLLECTION",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it."
+  },
+  {
+   "name": "SHOPIFY_DELETE_STOREFRONT_ACCESS_TOKEN",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it."
+  },
+  {
+   "name": "SHOPIFY_DELETE_THEME",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it."
+  },
+  {
+   "name": "SHOPIFY_DELETE_THEME_ASSET",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it."
+  },
+  {
+   "name": "SHOPIFY_DELETE_WEBHOOK_SUBSCRIPTION",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it."
+  },
+  {
+   "name": "SHOPIFY_DELETE_WEB_PRESENCE",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it."
+  },
+  {
+   "name": "SHOPIFY_DISABLE_GIFT_CARD",
+   "class": "money",
+   "does": "money",
+   "why": "Disables a gift card and its remaining balance."
+  },
+  {
+   "name": "SHOPIFY_ENABLE_STANDARD_METAOBJECT_DEFINITION",
+   "class": "write",
+   "does": "plain",
+   "why": "Changes how a definition is shown in the admin."
+  },
+  {
+   "name": "SHOPIFY_GET_ABANDONMENT",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_ABANDONMENT_BY_ABANDONED_CHECKOUT_ID",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_ACCESS_SCOPES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_APP",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_APPLICATION_CHARGES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_APPLICATION_CHARGE_BY_ID",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_APPLICATION_CREDIT",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_APPLICATION_CREDITS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_APP_BY_HANDLE",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_APP_INSTALLATION",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_ARTICLE",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_BATCH_DISCOUNT_CODES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_BLOG",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_BLOG_ARTICLE_TAGS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_BULK_OPERATION",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_CARRIER_SERVICE",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_CARRIER_SERVICES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_CATALOGS_COUNT",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_CHECKOUTS_COUNT",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_CHECKOUT_PAYMENT",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_CHECKOUT_PROFILE",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_COLLECTION_BY_ID",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_COLLECTION_BY_IDENTIFIER",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_COLLECTION_LISTING",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_COLLECTS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_COLLECTS_COUNT",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_COLLECT_BY_ID",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_COMMENT",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_COMMENTS_COUNT",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_CONSENT_POLICY",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_COUNTRIES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_COUNTRIES_PARAM_COUNTRY_ID_PROVINCES_COUNT",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_COUNTRIES_PARAM_COUNTRY_ID_PROVINCES_PARAM_PROVI",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_COUNTRY",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_COUNTRY_PROVINCES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_CURRENCIES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_CURRENT_USER",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_CUSTOMER",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_CUSTOMERS_COUNT",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_CUSTOMERS_SEARCH",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_CUSTOMER_ADDRESS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_CUSTOMER_ADDRESSES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_CUSTOMER_ORDERS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_CUSTOM_COLLECTIONS",
+   "class": "read",
+   "does": "read",
+   "why": "Reads only."
+  },
+  {
+   "name": "SHOPIFY_GET_CUSTOM_COLLECTIONS_COUNT",
+   "class": "read",
+   "does": "read",
+   "why": "Reads only."
+  },
+  {
+   "name": "SHOPIFY_GET_CUSTOM_COLLECTION_BY_ID",
+   "class": "read",
+   "does": "read",
+   "why": "Reads only."
+  },
+  {
+   "name": "SHOPIFY_GET_DISCOUNT_CODE",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_DISCOUNT_CODES_COUNT",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_DISCOUNT_CODES_LOOKUP",
+   "class": "read",
+   "does": "read",
+   "why": "Reads only."
+  },
+  {
+   "name": "SHOPIFY_GET_DISCOUNT_CODE_BATCH_JOB",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_DISPUTE_EVIDENCE",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_DRAFT_ORDER",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_EVENT",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_FULFILLMENT",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_FULFILLMENT_EVENTS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_FULFILLMENT_ORDERS_FOR_ORDER",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_FULFILLMENT_ORDER_LOCATIONS_FOR_MOVE",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_FULFILLMENT_SERVICE",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_FULFILLMENT_SERVICES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_GIFT_CARDS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_GIFT_CARDS_COUNT",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_GIFT_CARD_BY_ID",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_INVENTORY_ITEM",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_INVENTORY_ITEMS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_INVENTORY_LEVELS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_INVENTORY_LEVELS_FOR_LOCATION",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_LOCATION",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_LOCATIONS_COUNT",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_MARKETING_EVENT",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_MARKETING_EVENTS_COUNT",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_METAFIELD",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_METAFIELDS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_METAFIELD_BY_ID",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_MOBILE_PLATFORM_APPLICATION",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_ORDER",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_ORDERS_WITH_FILTERS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_ORDER_FULFILLMENTS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_ORDER_REFUNDS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_ORDER_REFUND_BY_ID",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_ORDER_TRANSACTIONS_COUNT",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_PAGE_BY_ID",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_PAYMENTS_BALANCE",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_PAYMENTS_PAYOUT",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_PAYMENT_DISPUTE",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_POLICIES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_PRICE_RULE_BATCH_INFO",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_PRICE_RULE_DISCOUNT_CODES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_PRODUCT",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_PRODUCTS_PAGINATED",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_PRODUCT_IMAGE",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_PRODUCT_LISTING",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_PRODUCT_METAFIELD",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_PRODUCT_METAFIELDS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_PRODUCT_VARIANT",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_RECURRING_APPLICATION_CHARGE",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_RECURRING_APPLICATION_CHARGES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_REDIRECTS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_REDIRECTS_COUNT",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_REDIRECT_BY_ID",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_SCRIPTTAG",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_SEGMENTS_COUNT",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_SHIPPING_ZONES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_SHOP_BILLING_ADDRESS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_SHOP_INFO",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_SMART_COLLECTIONS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_SMART_COLLECTIONS_COUNT",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_SMART_COLLECTION_BY_ID",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_STOREFRONT_ACCESS_TOKENS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_TENDER_TRANSACTIONS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_THEME",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_THEMES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_THEMES_PARAM_THEME_ID_ASSETS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_TRANSACTION",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_USAGE_CHARGE",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_USER",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_WEBHOOK",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GET_WEBHOOK_SUBSCRIPTIONS_COUNT",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_GRAPH_QL_ADMIN_EXECUTE",
+   "class": "money",
+   "does": "money",
+   "why": "Runs any Admin API GraphQL document, refunds and order transactions included: classed by the worst it can do."
+  },
+  {
+   "name": "SHOPIFY_GRAPH_QL_COLLECTIONS",
+   "class": "money",
+   "does": "money",
+   "why": "Takes a custom_document, any Admin API GraphQL document: classed by the worst it can do."
+  },
+  {
+   "name": "SHOPIFY_GRAPH_QL_CUSTOMERS",
+   "class": "money",
+   "does": "money",
+   "why": "Takes a custom_document, any Admin API GraphQL document: classed by the worst it can do."
+  },
+  {
+   "name": "SHOPIFY_GRAPH_QL_DISCOUNTS",
+   "class": "money",
+   "does": "money",
+   "why": "Takes a custom_document, any Admin API GraphQL document: classed by the worst it can do."
+  },
+  {
+   "name": "SHOPIFY_GRAPH_QL_DRAFT_ORDERS",
+   "class": "money",
+   "does": "money",
+   "why": "Takes a custom_document, any Admin API GraphQL document: classed by the worst it can do."
+  },
+  {
+   "name": "SHOPIFY_GRAPH_QL_INVENTORY",
+   "class": "money",
+   "does": "money",
+   "why": "Takes a custom_document, any Admin API GraphQL document: classed by the worst it can do."
+  },
+  {
+   "name": "SHOPIFY_GRAPH_QL_METAFIELDS_METAOBJECTS",
+   "class": "money",
+   "does": "money",
+   "why": "Takes a custom_document, any Admin API GraphQL document: classed by the worst it can do."
+  },
+  {
+   "name": "SHOPIFY_GRAPH_QL_MUTATION",
+   "class": "money",
+   "does": "money",
+   "why": "Runs any Admin API GraphQL document, refunds and order transactions included: classed by the worst it can do."
+  },
+  {
+   "name": "SHOPIFY_GRAPH_QL_ORDERS",
+   "class": "money",
+   "does": "money",
+   "why": "Takes a custom_document, any Admin API GraphQL document: classed by the worst it can do."
+  },
+  {
+   "name": "SHOPIFY_GRAPH_QL_PRODUCTS",
+   "class": "money",
+   "does": "money",
+   "why": "Takes a custom_document, any Admin API GraphQL document: classed by the worst it can do."
+  },
+  {
+   "name": "SHOPIFY_GRAPH_QL_QUERY",
+   "class": "money",
+   "does": "money",
+   "why": "Runs any Admin API GraphQL document, refunds and order transactions included: classed by the worst it can do."
+  },
+  {
+   "name": "SHOPIFY_GRAPH_QL_READ_QUERY",
+   "class": "money",
+   "does": "money",
+   "why": "Nothing reviewed limits what a read-only label lets through: a GraphQL document can be a mutation, so it's classed by the worst it can do."
+  },
+  {
+   "name": "SHOPIFY_GRAPH_QL_SCHEMA",
+   "class": "read",
+   "does": "read",
+   "why": "Reads the GraphQL schema only."
+  },
+  {
+   "name": "SHOPIFY_GRAPH_QL_SHOP",
+   "class": "money",
+   "does": "money",
+   "why": "Takes a custom_document, any Admin API GraphQL document: classed by the worst it can do."
+  },
+  {
+   "name": "SHOPIFY_GRAPH_QL_WEBHOOKS",
+   "class": "money",
+   "does": "money",
+   "why": "Takes a custom_document, any Admin API GraphQL document: classed by the worst it can do."
+  },
+  {
+   "name": "SHOPIFY_GRAPH_QL_WRITE_OPERATIONS",
+   "class": "money",
+   "does": "money",
+   "why": "Runs any Admin API GraphQL document, refunds and order transactions included: classed by the worst it can do."
+  },
+  {
+   "name": "SHOPIFY_LIST_ARTICLE_AUTHORS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_LIST_ARTICLE_TAGS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_LIST_ASSIGNED_FULFILLMENT_ORDERS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_LIST_AVAILABLE_LOCALES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_LIST_BLOGS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_LIST_BLOG_ARTICLES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_LIST_BULK_OPERATIONS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_LIST_CHANNELS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_LIST_CHECKOUT_PROFILES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_LIST_COLLECTION_LISTINGS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_LIST_COLLECTION_LISTING_PRODUCT_IDS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_LIST_COLLECTION_PRODUCTS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_LIST_COMMENTS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_LIST_CUSTOMERS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_LIST_DEPRECATED_API_CALLS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_LIST_DRAFT_ORDERS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_LIST_LOCATIONS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_LIST_LOCATION_INVENTORY_LEVELS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_LIST_MARKETING_EVENTS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_LIST_MOBILE_PLATFORM_APPLICATIONS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_LIST_PAGES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_LIST_PAYMENTS_BALANCE_TRANSACTIONS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_LIST_PAYMENTS_PAYOUTS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_LIST_PAYMENT_DISPUTES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_LIST_PAYMENT_TERMS_TEMPLATES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_LIST_PRODUCT_IMAGES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_LIST_PRODUCT_LISTINGS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_LIST_PRODUCT_LISTING_PRODUCT_IDS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_LIST_PRODUCT_RESOURCE_FEEDBACK",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_LIST_PRODUCT_VARIANTS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_LIST_RESOURCE_FEEDBACKS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_LIST_SCRIPT_TAGS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_LIST_TRANSACTIONS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_LIST_USAGE_CHARGES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_LIST_USERS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_MARK_COMMENT_AS_NOT_SPAM",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Publishes a comment on the storefront."
+  },
+  {
+   "name": "SHOPIFY_MARK_COMMENT_AS_SPAM",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Hides the comment from the storefront."
+  },
+  {
+   "name": "SHOPIFY_MOVE_FULFILLMENT_ORDER",
+   "class": "write",
+   "does": "plain",
+   "why": "Changes how a fulfillment order is planned inside the store."
+  },
+  {
+   "name": "SHOPIFY_OPEN_FULFILLMENT_ORDER",
+   "class": "write",
+   "does": "plain",
+   "why": "Changes how a fulfillment order is planned inside the store."
+  },
+  {
+   "name": "SHOPIFY_PIN_METAFIELD_DEFINITION",
+   "class": "write",
+   "does": "plain",
+   "why": "Changes how a definition is shown in the admin."
+  },
+  {
+   "name": "SHOPIFY_PUBLISH_COLLECTION_LISTING",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Publishes to a sales channel."
+  },
+  {
+   "name": "SHOPIFY_PUBLISH_PRODUCT_LISTING",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Publishes to a sales channel."
+  },
+  {
+   "name": "SHOPIFY_QUERY_APP_BY_KEY",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_QUERY_BUSINESS_ENTITIES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_QUERY_BUSINESS_ENTITY",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_QUERY_CATALOGS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_QUERY_CHANNEL",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_QUERY_CONSENT_POLICY_REGIONS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_QUERY_CURRENT_APP_INSTALLATION",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_QUERY_CURRENT_BULK_OPERATION",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_QUERY_CUSTOMER_ACCOUNT_PAGES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_QUERY_DELETION_EVENTS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_QUERY_DISPUTES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_QUERY_DOMAIN",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_QUERY_EVENTS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_QUERY_EVENTS_COUNT",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_QUERY_JOB",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_QUERY_METAFIELD_DEFINITION",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_QUERY_METAFIELD_DEFINITIONS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_QUERY_METAFIELD_DEFINITION_TYPES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_QUERY_NODE",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_QUERY_NODES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_QUERY_ONLINE_STORE",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_QUERY_PRODUCT_DUPLICATE_JOB",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_QUERY_PUBLICATION",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_QUERY_PUBLIC_API_VERSIONS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_QUERY_SERVER_PIXEL",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_QUERY_SHOP",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_QUERY_SHOPIFY_FUNCTIONS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_QUERY_SHOP_BILLING_PREFERENCES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_QUERY_SHOP_PAY_PAYMENT_REQUEST_RECEIPTS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_QUERY_STANDARD_METAFIELD_DEFINITION_TEMPLATES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_QUERY_TAXONOMY",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_QUERY_WEBHOOK_SUBSCRIPTION",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_QUERY_WEBHOOK_SUBSCRIPTIONS",
+   "class": "read",
+   "does": "read",
+   "why": "Reads only."
+  },
+  {
+   "name": "SHOPIFY_RECEIVE_A_SINGLE_FULFILLMENT",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_REJECT_FULFILLMENT_CANCELLATION_REQUEST",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Answers a merchant's request as the fulfillment service."
+  },
+  {
+   "name": "SHOPIFY_REJECT_FULFILLMENT_REQUEST",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Answers a merchant's request as the fulfillment service."
+  },
+  {
+   "name": "SHOPIFY_RELEASE_FULFILLMENT_HOLD",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Releases a hold, so the order goes on to be shipped."
+  },
+  {
+   "name": "SHOPIFY_REOPEN_CLOSED_ORDER",
+   "class": "write",
+   "does": "plain",
+   "why": "Closes or reopens an order in the admin."
+  },
+  {
+   "name": "SHOPIFY_RESCHEDULE_FULFILLMENT_ORDER",
+   "class": "write",
+   "does": "plain",
+   "why": "Changes how a fulfillment order is planned inside the store."
+  },
+  {
+   "name": "SHOPIFY_RESTORE_COMMENT",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Publishes a comment on the storefront."
+  },
+  {
+   "name": "SHOPIFY_RETRIEVES_A_LIST_OF_PRICE_RULES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_RETRIEVE_LIST_METAFIELDS_RESOURCE_S_ENDPOINT",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_RETRIEVE_SPECIFIC_FULFILLMENT_ORDER",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_REVOKE_APP_ACCESS_SCOPES",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Takes scopes away from the app, which only the merchant can grant again."
+  },
+  {
+   "name": "SHOPIFY_RUN_ANALYTICS_QUERY",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_RUN_BULK_MUTATION_OPERATION",
+   "class": "money",
+   "does": "money",
+   "why": "Runs any Admin API GraphQL document, refunds and order transactions included: classed by the worst it can do."
+  },
+  {
+   "name": "SHOPIFY_RUN_BULK_OPERATION_QUERY",
+   "class": "read",
+   "does": "read",
+   "why": "Reads only: a bulk query runs a GraphQL query, and Shopify refuses a mutation there."
+  },
+  {
+   "name": "SHOPIFY_SEARCHES_FOR_GIFT_CARDS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_SEARCH_PRODUCTS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SHOPIFY_SEND_CUSTOMER_INVITE",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Emails the customer an account invite."
+  },
+  {
+   "name": "SHOPIFY_SEND_INVOICE",
+   "class": "money",
+   "does": "money",
+   "why": "Emails the customer the draft order's invoice with a link to pay it: a request for money."
+  },
+  {
+   "name": "SHOPIFY_SET_DEFAULT_CUSTOMER_ADDRESS",
+   "class": "write",
+   "does": "plain",
+   "why": "Edits a customer's address on file."
+  },
+  {
+   "name": "SHOPIFY_SET_FULFILLMENT_ORDERS_DEADLINE",
+   "class": "write",
+   "does": "plain",
+   "why": "Changes how a fulfillment order is planned inside the store."
+  },
+  {
+   "name": "SHOPIFY_SET_INVENTORY_LEVEL",
+   "class": "write",
+   "does": "plain",
+   "why": "Edits inventory counts at a location."
+  },
+  {
+   "name": "SHOPIFY_SET_METAFIELDS",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Replaces every listed metafield's value."
+  },
+  {
+   "name": "SHOPIFY_SUBMIT_FULFILLMENT_CANCELLATION_REQUEST",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Sends a request to the fulfillment service to ship or to cancel."
+  },
+  {
+   "name": "SHOPIFY_SUBMIT_FULFILLMENT_REQUEST",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Sends a request to the fulfillment service to ship or to cancel."
+  },
+  {
+   "name": "SHOPIFY_TRIGGER_SHOPIFY_FLOW",
+   "class": "money",
+   "does": "money",
+   "why": "Starts a Shopify Flow workflow, whose actions can cancel and refund orders and send requests outside."
+  },
+  {
+   "name": "SHOPIFY_UNPUBLISH_COLLECTION_LISTING",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Takes it off the sales channel."
+  },
+  {
+   "name": "SHOPIFY_UNPUBLISH_PRODUCT_LISTING",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Takes it off the sales channel."
+  },
+  {
+   "name": "SHOPIFY_UPDATES_AN_EXISTING_DISCOUNT_CODE",
+   "class": "write",
+   "does": "plain",
+   "why": "Creates or edits a discount the store's checkout applies; it moves no money and reaches no one by itself."
+  },
+  {
+   "name": "SHOPIFY_UPDATE_APP_SUBSCRIPTION_LINE_ITEM",
+   "class": "money",
+   "does": "money",
+   "why": "Raises or changes the most the app may bill."
+  },
+  {
+   "name": "SHOPIFY_UPDATE_ARTICLE",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Publishes on the storefront when published is set."
+  },
+  {
+   "name": "SHOPIFY_UPDATE_BLOG",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "A blog is a public page on the storefront, and feedburner sends its feed outside."
+  },
+  {
+   "name": "SHOPIFY_UPDATE_CARRIER_SERVICE",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Registers a callback_url that Shopify then sends orders or rate requests to."
+  },
+  {
+   "name": "SHOPIFY_UPDATE_COMMENT",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Publishes a comment on the storefront."
+  },
+  {
+   "name": "SHOPIFY_UPDATE_CUSTOMER",
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Can set a customer's password and send an account invite."
+  },
+  {
+   "name": "SHOPIFY_UPDATE_CUSTOMERS_PARAM_CUSTOMER_ID_ADDRESSES_SET",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes many at once."
+  },
+  {
+   "name": "SHOPIFY_UPDATE_CUSTOM_COLLECTION",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Publishes on the storefront when published is set."
+  },
+  {
+   "name": "SHOPIFY_UPDATE_DISPUTE_EVIDENCE",
+   "class": "money",
+   "does": "money",
+   "why": "With submit_evidence, submits the chargeback response to the card network, which decides the disputed money."
+  },
+  {
+   "name": "SHOPIFY_UPDATE_FULFILLMENT_SERVICE",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Registers a callback_url that Shopify then sends orders or rate requests to."
+  },
+  {
+   "name": "SHOPIFY_UPDATE_FULFILLMENT_TRACKING",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Changes tracking and, with notify_customer, emails the customer."
+  },
+  {
+   "name": "SHOPIFY_UPDATE_GIFT_CARD",
+   "class": "money",
+   "does": "money",
+   "why": "Changes a gift card's owner or expiry: a payment instrument."
+  },
+  {
+   "name": "SHOPIFY_UPDATE_INVENTORY_ITEM",
+   "class": "write",
+   "does": "plain",
+   "why": "Edits inventory counts at a location."
+  },
+  {
+   "name": "SHOPIFY_UPDATE_METAFIELD_BY_ID",
+   "class": "write",
+   "does": "plain",
+   "why": "Edits a metafield's value."
+  },
+  {
+   "name": "SHOPIFY_UPDATE_METAFIELD_DEFINITION",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Storefront access makes the definition's values readable by anyone on the storefront API."
+  },
+  {
+   "name": "SHOPIFY_UPDATE_MOBILE_PLATFORM_APPLICATION",
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Links a mobile app to the store, which can share customers' saved web credentials with it."
+  },
+  {
+   "name": "SHOPIFY_UPDATE_ORDER",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Changes where the order ships and the email its notices go to."
+  },
+  {
+   "name": "SHOPIFY_UPDATE_PAGE",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Publishes on the storefront when published is set."
+  },
+  {
+   "name": "SHOPIFY_UPDATE_PRODUCT",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "An active status puts the product on the store's sales channels."
+  },
+  {
+   "name": "SHOPIFY_UPDATE_PRODUCT_IMAGE",
+   "class": "write",
+   "does": "plain",
+   "why": "Edits a product's image."
+  },
+  {
+   "name": "SHOPIFY_UPDATE_PRODUCT_METAFIELD",
+   "class": "write",
+   "does": "plain",
+   "why": "Edits a metafield's value."
+  },
+  {
+   "name": "SHOPIFY_UPDATE_PRODUCT_VARIANTS_BULK",
+   "class": "write",
+   "does": "plain",
+   "why": "Edits a product's variant; it reaches no one outside by itself."
+  },
+  {
+   "name": "SHOPIFY_UPDATE_PUB_SUB_WEBHOOK_SUBSCRIPTION",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Sends the store's events to an address outside it."
+  },
+  {
+   "name": "SHOPIFY_UPDATE_REDIRECT",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Redirects storefront visitors to target, which can be another site."
+  },
+  {
+   "name": "SHOPIFY_UPDATE_SCRIPT_TAG",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Loads a script from src on the storefront's pages."
+  },
+  {
+   "name": "SHOPIFY_UPDATE_SMART_COLLECTION",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Publishes on the storefront when published is set."
+  },
+  {
+   "name": "SHOPIFY_UPDATE_SMART_COLLECTION_ORDER",
+   "class": "write",
+   "does": "plain",
+   "why": "Changes which products a collection holds, or their order."
+  },
+  {
+   "name": "SHOPIFY_UPDATE_THEME",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "With role main, publishes the theme on the storefront."
+  },
+  {
+   "name": "SHOPIFY_UPDATE_WEBHOOK_SUBSCRIPTION",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Sends the store's events to an address outside it."
+  },
+  {
+   "name": "SHOPIFY_UPLOAD_DISPUTE_EVIDENCE_FILE",
+   "class": "write",
+   "does": "plain",
+   "why": "Uploads a file to a dispute's evidence; nothing reaches the card network until evidence is submitted."
+  }
+ ]
+}
