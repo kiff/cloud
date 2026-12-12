@@ -120,7 +120,18 @@ var (
 	current      atomic.Pointer[map[string]Release]
 	notAvailable atomic.Pointer[map[string]bool]
 	generation   atomic.Uint64
+	lastRead     atomic.Int64 // unix seconds of the last read with no failure
 )
+
+// LastRead is when every computer's release was last read with no failure;
+// zero before the first. The pages send it (handlers.dataRead) so the
+// download check can tell a page that stopped reading from one that's current.
+func LastRead() time.Time {
+	if n := lastRead.Load(); n > 0 {
+		return time.Unix(n, 0).UTC()
+	}
+	return time.Time{}
+}
 
 func init() {
 	empty := map[string]Release{}
@@ -425,6 +436,9 @@ func (s *Source) Read(ctx context.Context) error {
 		}
 	}
 	apply(next)
+	if len(errs) == 0 {
+		lastRead.Store(time.Now().Unix())
+	}
 	return errors.Join(errs...)
 }
 
@@ -488,4 +502,25 @@ func Reset() {
 	none := map[string]bool{}
 	notAvailable.Store(&none)
 	generation.Add(1)
+}
+
+// MarkSignedForTest sets the signed line of the release held for os, as its
+// release.json would: for the pages' tests. A computer with no release held
+// is left as it is.
+func MarkSignedForTest(os string, signed bool, signer string) {
+	cur := *current.Load()
+	r, ok := cur[os]
+	if !ok {
+		return
+	}
+	next := map[string]Release{}
+	for k, v := range cur {
+		next[k] = v
+	}
+	r.Signed, r.Signer = signed, ""
+	if signed {
+		r.Signer = signer
+	}
+	next[os] = r
+	apply(next)
 }

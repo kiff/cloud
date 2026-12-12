@@ -95,9 +95,9 @@ func TestThreeComputerCardsWithTheVisitorsHighlighted(t *testing.T) {
 
 // Windows' card carries the beta tag while its installer isn't signed.
 func TestWindowsCardIsBetaUntilSigned(t *testing.T) {
-	t.Cleanup(func() { WindowsSigned = false })
+	t.Cleanup(func() { setWindowsSigned(false) })
 	for _, signed := range []bool{false, true} {
-		WindowsSigned = signed
+		setWindowsSigned(signed)
 		body := renderDownloadView(t, DownloadView{Desktop: DesktopApps()})
 		if got := strings.Contains(body, `<span class="dl-tag">Beta</span>`); got == signed {
 			t.Errorf("signed %v: beta tag %v", signed, got)
@@ -110,9 +110,9 @@ func TestWindowsCardIsBetaUntilSigned(t *testing.T) {
 // Windows asks, not in the footer. Once it's signed, the line is nowhere.
 func TestWindowsLineIsOnItsCard(t *testing.T) {
 	releasedAll(t)
-	t.Cleanup(func() { WindowsSigned = false })
+	t.Cleanup(func() { setWindowsSigned(false) })
 	for _, w := range allDownloadWords {
-		WindowsSigned = false
+		setWindowsSigned(false)
 		body := renderDownloadView(t, DownloadView{Desktop: DesktopApps(), W: w})
 		line := `<p class="dl-warn">` + htmlEscape(w.note("windows", "")) + `</p>`
 		i := strings.Index(body, `data-os="windows"`)
@@ -132,7 +132,7 @@ func TestWindowsLineIsOnItsCard(t *testing.T) {
 		if strings.Count(body, line) != 1 {
 			t.Errorf("%s: the unsigned line is on the page %d times, want once, on the card", w.Lang, strings.Count(body, line))
 		}
-		WindowsSigned = true
+		setWindowsSigned(true)
 		if body := renderDownloadView(t, DownloadView{Desktop: DesktopApps(), W: w}); strings.Contains(body, "dl-warn") {
 			t.Errorf("%s: a signed installer still carries the unsigned line", w.Lang)
 		}
@@ -288,8 +288,8 @@ func TestDownloadLinksPricingInItsLanguage(t *testing.T) {
 // macOS 12's line says Apple's notarization.
 func TestWindowsSignedLineIsOnItsCard(t *testing.T) {
 	releasedAll(t)
-	t.Cleanup(func() { WindowsSigned = false })
-	WindowsSigned = true
+	t.Cleanup(func() { setWindowsSigned(false) })
+	setWindowsSigned(true)
 	for _, w := range allDownloadWords {
 		got := w.note("windows", "")
 		if !strings.Contains(got, "Kiff Agents OÜ") || !strings.Contains(got, "Microsoft") {
@@ -312,7 +312,7 @@ func TestWindowsSignedLineIsOnItsCard(t *testing.T) {
 			t.Errorf("%s: the signed line is on the page %d times, want once", w.Lang, strings.Count(body, line))
 		}
 	}
-	WindowsSigned = false
+	setWindowsSigned(false)
 	if body := renderDownloadView(t, DownloadView{Desktop: DesktopApps()}); strings.Contains(body, `class="dl-sign"`) {
 		t.Error("an unsigned installer carries the signed line")
 	}

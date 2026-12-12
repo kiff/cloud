@@ -1,0 +1,106 @@
+package pages
+
+import (
+	"fmt"
+
+	"github.com/kiff/cloud/web/internal/content/desktop"
+	"github.com/kiff/cloud/web/internal/content/stores"
+)
+
+// What the pages say of the stores and of Windows' signature comes from data
+// once it has been read: stores.json (package stores) for Google Play and the
+// App Store, and the Windows release's own release.json (package desktop) for
+// its signature. Until the site has read stores.json once, each store line
+// falls back to the deploy's switch (KIFF_WATCH_LIVE, KIFF_APP_STORE_LIVE), as
+// the pages said before, and the country count is left out, so a line never
+// says a number nobody read.
+
+// wearLive is whether Wear OS's card links Google Play.
+func wearLive() bool {
+	if s, ok := stores.Now(); ok {
+		return s.Play.Wear.Live
+	}
+	return WatchLive
+}
+
+// macAppStoreLive is whether the macOS 13 row is the Mac App Store listing.
+func macAppStoreLive() bool {
+	if s, ok := stores.Now(); ok {
+		return s.AppStore.Mac.Live
+	}
+	return MacAppStore
+}
+
+// IPhoneLive is whether the App Store badge links the iPhone and iPad app's
+// listing; fallback is the deploy's switch, used until stores.json is read.
+// The handlers ask it on each request, so the badge follows the data.
+func IPhoneLive(fallback bool) bool {
+	if s, ok := stores.Now(); ok {
+		return s.AppStore.IPhone.Live
+	}
+	return fallback
+}
+
+// windowsSigned is whether Windows' published installer is signed: its
+// release's release.json, once a release is offered; else the deploy's switch
+// (KIFF_WINDOWS_SIGNED), as before releases were read.
+func windowsSigned() bool {
+	if state, r := desktop.Of("windows"); state == desktop.StateAvailable {
+		return r.Signed
+	}
+	return WindowsSigned
+}
+
+// playCountries is how many countries Google Play offers the phone app in,
+// when stores.json says it's published there.
+func playCountries() (int, bool) {
+	s, ok := stores.Now()
+	if !ok || !s.Play.Phone.Live || s.Play.Countries <= 0 {
+		return 0, false
+	}
+	return s.Play.Countries, true
+}
+
+// smallParts are "Get it"'s line under the heading, in parts, so each store's
+// part follows the data: Google Play with its country count (or without one
+// until it's read), the App Store and the computers, and Windows signed or
+// not.
+type smallParts struct {
+	play, playNoCount, rest, winSigned, winUnsigned string
+}
+
+var smallByLang = map[string]smallParts{
+	"en": {"Android: on Google Play in %d countries and regions.", "Android: on Google Play.", "iPhone and iPad: on the App Store. macOS and Linux: a download, everywhere.", "Windows: a beta, signed.", "Windows: a beta, not yet signed."},
+	"de": {"Android: bei Google Play in %d Ländern und Regionen.", "Android: bei Google Play.", "iPhone und iPad: im App Store. macOS und Linux: als Download, überall.", "Windows: eine Beta, signiert.", "Windows: eine Beta, noch nicht signiert."},
+	"es": {"Android: en Google Play en %d países y regiones.", "Android: en Google Play.", "iPhone y iPad: en el App Store. macOS y Linux: como descarga, en todas partes.", "Windows: una beta, firmada.", "Windows: una beta, aún no firmada."},
+	"fr": {"Android : sur Google Play dans %d pays et régions.", "Android : sur Google Play.", "iPhone et iPad : sur l'App Store. macOS et Linux : en téléchargement, partout.", "Windows : une bêta, signée.", "Windows : une bêta, pas encore signée."},
+	"it": {"Android: su Google Play in %d paesi e regioni.", "Android: su Google Play.", "iPhone e iPad: sull'App Store. macOS e Linux: da scaricare, ovunque.", "Windows: una beta, firmata.", "Windows: una beta, non ancora firmata."},
+	"nl": {"Android: op Google Play in %d landen en regio's.", "Android: op Google Play.", "iPhone en iPad: in de App Store. macOS en Linux: als download, overal.", "Windows: een bèta, ondertekend.", "Windows: een bèta, nog niet ondertekend."},
+	"pl": {"Android: w Google Play w %d krajach i regionach.", "Android: w Google Play.", "iPhone i iPad: w App Store. macOS i Linux: do pobrania, wszędzie.", "Windows: wersja beta, podpisana.", "Windows: wersja beta, jeszcze niepodpisana."},
+	"pt": {"Android: no Google Play em %d países e regiões.", "Android: no Google Play.", "iPhone e iPad: na App Store. macOS e Linux: para transferir, em todo o lado.", "Windows: uma beta, assinada.", "Windows: uma beta, ainda não assinada."},
+}
+
+// smallLine is the line in lang, from the data as it stands.
+func smallLine(lang string) string {
+	p, ok := smallByLang[lang]
+	if !ok {
+		p = smallByLang["en"]
+	}
+	play := p.playNoCount
+	if n, ok := playCountries(); ok {
+		play = fmt.Sprintf(p.play, n)
+	}
+	win := p.winUnsigned
+	if windowsSigned() {
+		win = p.winSigned
+	}
+	return play + " " + p.rest + " " + win
+}
+
+// SmallLine is "Get it"'s line under the heading in lang, as the pages draw it
+// now: for the download check.
+func SmallLine(lang string) string { return smallLine(lang) }
+
+// WearLive is whether Wear OS's card links Google Play now: for the download
+// check.
+func WearLive() bool { return wearLive() }

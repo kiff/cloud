@@ -159,7 +159,7 @@ func releasedAll(t *testing.T) {
 // that line, and once it's signed, without it.
 func TestEachDownloadSaysHowItsFileIsSigned(t *testing.T) {
 	releasedAll(t)
-	t.Cleanup(func() { WindowsSigned = false })
+	t.Cleanup(func() { setWindowsSigned(false) })
 	html := renderDownload(t, downloadEN)
 	for _, want := range []string{
 		"This beta isn&#39;t signed yet. Windows may say it&#39;s from an unknown publisher: choose More info, then Run anyway. A signed version follows.",
@@ -185,7 +185,7 @@ func TestEachDownloadSaysHowItsFileIsSigned(t *testing.T) {
 		}
 	}
 	// Once Windows' installer is signed, it's offered as the others are, with no beta line.
-	WindowsSigned = true
+	setWindowsSigned(true)
 	html = renderDownload(t, downloadEN)
 	if !strings.Contains(html, "tafs-setup-1.1.0-x64.exe") || strings.Contains(html, "isn&#39;t signed yet") {
 		t.Error("a signed Windows installer isn't offered, or still says it isn't signed")
