@@ -33,15 +33,17 @@ func TestTheReleaseSaysWhetherItsSigned(t *testing.T) {
 		wantSigned bool
 		wantSigner string
 	}{
-		"signed":                  {signed, true, "", true, "Kiff Agents OÜ"},
-		"Linux's fingerprint":     {`{"signed": true, "signer": "73BC 9445 0F18 1366 FE44  3DCB 2845 162C 93DB BCA1"}`, true, "", true, "73BC 9445 0F18 1366 FE44  3DCB 2845 162C 93DB BCA1"},
-		"not signed":              {`{"signed": false, "signer": null}`, true, "", false, ""},
-		"signed with no signer":   {`{"signed": true, "signer": null}`, true, "", false, ""},
-		"a signer that isn't one": {`{"signed": true, "signer": "<script>"}`, true, "", false, ""},
-		"not json":                {`signed`, true, "", false, ""},
-		"no release.json":         {"", false, "", false, ""},
-		"a link off the API":      {signed, true, "host", false, ""},
-		"another repository's":    {signed, true, "repo", false, ""},
+		"signed":                    {signed, true, "", true, "Kiff Agents OÜ"},
+		"Linux's fingerprint":       {`{"signed": true, "signer": "73BC 9445 0F18 1366 FE44  3DCB 2845 162C 93DB BCA1"}`, true, "", true, "73BC 9445 0F18 1366 FE44  3DCB 2845 162C 93DB BCA1"},
+		"not signed":                {`{"signed": false, "signer": null}`, true, "", false, ""},
+		"signed with no signer":     {`{"signed": true, "signer": null}`, true, "", false, ""},
+		"a signer that isn't one":   {`{"signed": true, "signer": "<script>"}`, true, "", false, ""},
+		"not json":                  {`signed`, true, "", false, ""},
+		"no release.json":           {"", false, "", false, ""},
+		"a link off the API":        {signed, true, "host", false, ""},
+		"another repository's":      {signed, true, "repo", false, ""},
+		"another owner's":           {signed, true, "other", false, ""},
+		"not signed, with a signer": {`{"signed": false, "signer": "73BC 9445 0F18 1366 FE44  3DCB 2845 162C 93DB BCA1"}`, true, "", false, ""},
 	} {
 		t.Run(name, func(t *testing.T) {
 			g, srv := newGitHub(t)
@@ -52,6 +54,8 @@ func TestTheReleaseSaysWhetherItsSigned(t *testing.T) {
 					link = strings.Replace(srv.URL, "127.0.0.1", "localhost", 1) + "/repos/kiff/tafs-windows/releases/assets/9"
 				case "repo":
 					link = srv.URL + "/repos/kiff/tafs/releases/assets/9"
+				case "other":
+					link = srv.URL + "/repos/other/repo/releases/assets/1"
 				default:
 					link = srv.URL + "/repos/kiff/tafs-windows/releases/assets/9"
 				}
@@ -60,6 +64,7 @@ func TestTheReleaseSaysWhetherItsSigned(t *testing.T) {
 			// Every one of these links would be served, so only the reader's own checks keep them out.
 			g.set("kiff/tafs-windows/releases/assets/9", 200, c.file)
 			g.set("kiff/tafs/releases/assets/9", 200, c.file)
+			g.set("other/repo/releases/assets/1", 200, c.file)
 			if err := (&Source{API: srv.URL}).Read(context.Background()); err != nil {
 				t.Fatal(err)
 			}
@@ -89,5 +94,23 @@ func TestAnUnreadSignedFileKeepsWhatThePageHad(t *testing.T) {
 	}
 	if s, r := Of("windows"); s != StateAvailable || r != before || !r.Signed {
 		t.Fatalf("%s %+v", s, r)
+	}
+}
+
+// In a list of releases (the Catalyst Mac's, on kiff/tafs), release.json is
+// read only from the published release the download is: a draft with the same
+// tag listed before it is never the one read, so its file can't say signed.
+func TestADraftWithTheSameTagNeverLendsItsSignedFile(t *testing.T) {
+	g, srv := newGitHub(t)
+	draft := tafsRelease("mac-v1.0.0", true, false, "tafs-mac-1.0.0.dmg")
+	draft["assets"] = append(draft["assets"].([]map[string]any), map[string]any{"name": SignedFile, "size": 64,
+		"url": srv.URL + "/repos/kiff/tafs/releases/assets/5"})
+	g.set("kiff/tafs/releases", 200, list(draft, tafsRelease("mac-v1.0.0", false, false, "tafs-mac-1.0.0.dmg")))
+	g.set("kiff/tafs/releases/assets/5", 200, `{"signed": true, "signer": "Kiff Agents OÜ"}`)
+	if err := (&Source{API: srv.URL}).Read(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if s, r := Of("macos13"); s != StateAvailable || r.Version != "mac-v1.0.0" || r.Signed || r.Signer != "" {
+		t.Fatalf("macos13: %s %+v", s, r)
 	}
 }

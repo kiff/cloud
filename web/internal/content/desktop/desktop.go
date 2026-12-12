@@ -384,7 +384,9 @@ func wireOf(raw []byte, list bool, tag string) wireRelease {
 	var ws []wireRelease
 	_ = json.Unmarshal(raw, &ws)
 	for _, w := range ws {
-		if strings.TrimSpace(w.TagName) == tag {
+		// A draft or prerelease with the same tag is never the download (decodeReleases skips both), so
+		// never the release its release.json is read from.
+		if !w.Draft && !w.Prerelease && strings.TrimSpace(w.TagName) == tag {
 			return w
 		}
 	}
