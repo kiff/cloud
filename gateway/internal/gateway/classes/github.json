@@ -53,6 +53,12 @@
    "hands_out": "link",
    "class": "irreversible",
    "why": "Answers GitHub's contents object, whose download_url on a private repository carries its own token and answers the file to anyone holding it, with no sign-in (two GETs with no credential both answered 200; GitHub says only that download URLs expire and are meant to be used once). The tool takes nothing that leaves it out, so it hands out access."
+  },
+  {
+   "name": "GITHUB_CREATE_OR_UPDATE_FILE_CONTENTS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Writes a file and answers its contents object, whose download_url on a private repository carries its own token and answers the file to anyone holding it, with no sign-in; the tool takes nothing that leaves it out, so it hands out access as the contents read does."
   }
  ]
 }
