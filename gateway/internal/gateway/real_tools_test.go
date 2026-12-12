@@ -144,7 +144,7 @@ func TestControlNameOffTheControlHostIsClosed(t *testing.T) {
 // An unproved write tells KIFF why, so a Card that opens it and counts
 // answers it (consent once), and no Card signed before carries it over.
 func TestAnUnprovedWriteSaysSoOnItsCall(t *testing.T) {
-	p, err := Tool{Name: "STRIPE_CREATE_SUBSCRIPTION", App: "stripe", VendorTool: "STRIPE_CREATE_SUBSCRIPTION", Universal: true, Mode: ModeRelay}.params(map[string]any{})
+	p, err := Tool{Name: "GMAIL_CREATE_FILTER", App: "gmail", VendorTool: "GMAIL_CREATE_FILTER", Universal: true, Mode: ModeRelay}.params(map[string]any{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -163,7 +163,8 @@ func TestTheClassRecordSaysAWriteIsUnproved(t *testing.T) {
 		tool Tool
 		want bool
 	}{
-		{"a subscription no review proves", Tool{Name: "STRIPE_CREATE_SUBSCRIPTION", App: "stripe", VendorTool: "STRIPE_CREATE_SUBSCRIPTION", Universal: true, Mode: ModeRelay}, true},
+		{"a mail filter no review proves", Tool{Name: "GMAIL_CREATE_FILTER", App: "gmail", VendorTool: "GMAIL_CREATE_FILTER", Universal: true, Mode: ModeRelay}, true},
+		{"a subscription Stripe's reviewed table classes money", Tool{Name: "STRIPE_CREATE_SUBSCRIPTION", App: "stripe", VendorTool: "STRIPE_CREATE_SUBSCRIPTION", Universal: true, Mode: ModeRelay}, false},
 		{"a reviewed write", Tool{Name: "pipedrive_add_note", Universal: true, Mode: ModeRelay, ReviewedEffect: true}, false},
 		{"a reviewed table's irreversible tool", Tool{Name: "export_transactions", App: "qonto", VendorTool: "export_transactions", Universal: true, Mode: ModeVerify}, false},
 		{"a read", Tool{Name: "list_rows", ReadOnly: true, Universal: true, Mode: ModeRelay}, false},
