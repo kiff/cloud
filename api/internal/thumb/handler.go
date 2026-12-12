@@ -54,12 +54,27 @@ type request struct {
 	ImageURL string `json:"image_url"`
 }
 
+// allowed reports whether id may have its account's pictures: the
+// account's own key, or a person's session (the web's, or the app's that
+// tafs cloud relays as it is) whose membership in that account the auth
+// middleware resolved from the store (Identity.MemberRole, never from the
+// request). The account is always the identity's, so one caller never
+// reads another account's hosts. A voice call's session is kept to its
+// call and gets none.
+func allowed(id auth.Identity) bool {
+	if id.Tenant == "" {
+		return false
+	}
+	if id.APIKey {
+		return true
+	}
+	return id.MemberRole != "" && id.SessionPurpose != auth.SessionPurposeVoice
+}
+
 func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	id, err := auth.IdentityFrom(r.Context())
-	// A key's caller only (tafs cloud's runtime): a person's app asks tafs
-	// cloud, never KIFF, for a picture.
-	if err != nil || !id.APIKey || id.Tenant == "" {
-		writeError(w, http.StatusForbidden, "key_only")
+	if err != nil || !allowed(id) {
+		writeError(w, http.StatusForbidden, "not_allowed")
 		return
 	}
 	var req request
