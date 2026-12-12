@@ -126,3 +126,8 @@ CREATE INDEX IF NOT EXISTS developer_sessions_end_untold_idx
     ON cloud_meta.developer_sessions ((LEAST(COALESCE(revoked_at, 'infinity'::timestamptz), expires_at)))
     WHERE purpose = '' AND (device_id IS NOT NULL OR device_public_key IS NOT NULL)
       AND (end_told_at IS NULL OR end_told_at < LEAST(COALESCE(revoked_at, 'infinity'::timestamptz), expires_at));
+
+-- When a voice session's long call last renewed it: it then lives
+-- VoiceSessionTTL from here, never past its parent. Null if never renewed.
+ALTER TABLE cloud_meta.developer_sessions
+    ADD COLUMN IF NOT EXISTS renewed_at TIMESTAMPTZ NULL;

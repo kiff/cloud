@@ -62,6 +62,14 @@ func Allow(ms []Mandate, e Exception, round bool, now time.Time) (cards []Mandat
 	if len(e.Breaches) == 0 {
 		return nil, nil, 0, AllowNoneNoChange
 	}
+	// A call that asks its owner whatever its Cards count (money, an
+	// irreversible call no review classed, a run's own hold) would still be
+	// held after any change: offering one told the owner it would stop
+	// asking (12 Dec, a page fill held each time, with "Allow this from now
+	// on" beside it). Only an ask a count answers gets a change.
+	if e.Request.OwnerAsk != "" && !e.Request.OwnerAskUnlessCounted {
+		return nil, nil, 0, AllowNoneNoChange
+	}
 	byID := map[string]int{}
 	var exact, rounded int64
 	for _, b := range e.Breaches {
