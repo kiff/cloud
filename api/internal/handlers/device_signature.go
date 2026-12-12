@@ -45,7 +45,10 @@ type DeviceSignatureHandler struct {
 	// place of the signature by a session that approves with one.
 	passkeys auth.PasskeyStore
 	rp       auth.RelyingParty
-	now      func() time.Time
+	// asks closes the ask a phone's request answers (`ask`, tafs cloud's
+	// Kiff-Ask), once its approval is checked (WithAsks). Nil: none closes.
+	asks auth.AskCloser
+	now  func() time.Time
 	// logger gets one line per answer (logAnswer): never a signature, an
 	// assertion, a body or the grant.
 	logger *slog.Logger
@@ -80,6 +83,14 @@ func (h *DeviceSignatureHandler) WithWindows(windows auth.WindowStore) *DeviceSi
 // `passkey`, a KIFF-Passkey-Assertion value, in place of `signature`.
 func (h *DeviceSignatureHandler) WithPasskeys(store auth.PasskeyStore, rp auth.RelyingParty) *DeviceSignatureHandler {
 	h.passkeys, h.rp = store, rp
+	return h
+}
+
+// WithAsks closes, through closer, the ask of a computer that a phone's
+// request answers (design/add-this-mac.md): tafs cloud passes the request's
+// Kiff-Ask as `ask`.
+func (h *DeviceSignatureHandler) WithAsks(closer auth.AskCloser) *DeviceSignatureHandler {
+	h.asks = closer
 	return h
 }
 
@@ -121,6 +132,10 @@ func (h *DeviceSignatureHandler) check(w http.ResponseWriter, r *http.Request) {
 		// Passkey is the KIFF-Passkey-Assertion header, as sent, from a session
 		// that approves with its device's own passkey, in place of Signature.
 		Passkey string `json:"passkey"`
+		// Ask is the ask of a computer this phone paired that the request
+		// answers (the request's Kiff-Ask): KIFF closes it when the phone's
+		// approval signed exactly the request asked.
+		Ask string `json:"ask"`
 	}
 	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10))
 	dec.DisallowUnknownFields()
@@ -135,7 +150,7 @@ func (h *DeviceSignatureHandler) check(w http.ResponseWriter, r *http.Request) {
 		now = h.now()
 	}
 	if req.Passkey != "" {
-		h.checkPasskey(w, r, id, req.Method, req.URI, req.BodySHA256, req.Passkey, now)
+		h.checkPasskey(w, r, id, req.Method, req.URI, req.BodySHA256, req.Passkey, req.Ask, now)
 		return
 	}
 	// The device key first, then the approval key: which one signed is the
@@ -183,12 +198,35 @@ func (h *DeviceSignatureHandler) check(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	h.accept(w, r, id, replayID, key, window, now)
+	h.accept(w, r, id, replayID, key, window, signedAsk{req.Ask, req.Method, req.URI, req.BodySHA256}, now)
+}
+
+// signedAsk is the ask a checked request names, with the request.
+type signedAsk struct{ id, method, uri, bodySHA256 string }
+
+// closeAsk closes the ask a request names, once its signature is accepted:
+// only an approval closes one (the approval key, or the passkey's assertion;
+// never a window's tap), and only when the request is the one asked. Its
+// answer is the answer's `ask`; a failure to read the asks is said so, and the
+// signature still stands.
+func (h *DeviceSignatureHandler) closeAsk(r *http.Request, id auth.Identity, key string, window map[string]any, a signedAsk, now time.Time) string {
+	if a.id == "" || h.asks == nil {
+		return ""
+	}
+	if key != auth.KeyCritical || window != nil {
+		return "changed"
+	}
+	status, err := h.asks.CloseAsk(r.Context(), a.id, id.Tenant, id.DeviceID, "tafs", a.method, a.uri, a.bodySHA256, now)
+	if err != nil {
+		h.logger.WarnContext(r.Context(), "device-signature: closing an ask failed", slog.String("err", err.Error()))
+		return "unavailable"
+	}
+	return status
 }
 
 // accept records the request's use, once, and answers with the device grant
 // for the service's writes that follow.
-func (h *DeviceSignatureHandler) accept(w http.ResponseWriter, r *http.Request, id auth.Identity, replayID []byte, key string, window map[string]any, now time.Time) {
+func (h *DeviceSignatureHandler) accept(w http.ResponseWriter, r *http.Request, id auth.Identity, replayID []byte, key string, window map[string]any, ask signedAsk, now time.Time) {
 	fresh, err := h.made.Use(r.Context(), replayID, now, now.Add(2*auth.MaxAnswerSkew))
 	if err != nil {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "signature_check_unavailable"})
@@ -210,6 +248,9 @@ func (h *DeviceSignatureHandler) accept(w http.ResponseWriter, r *http.Request, 
 	if window != nil {
 		out["window"] = window
 	}
+	if status := h.closeAsk(r, id, key, window, ask, now); status != "" {
+		out["ask"] = status
+	}
 	writeJSON(w, http.StatusOK, out)
 }
 
@@ -217,7 +258,7 @@ func (h *DeviceSignatureHandler) accept(w http.ResponseWriter, r *http.Request, 
 // service's request (auth.VerifyRequestPasskey: one request, or two with
 // with=), for a session that approves with it. It answers `key: critical`,
 // as the approval key's signature would, and never names a window.
-func (h *DeviceSignatureHandler) checkPasskey(w http.ResponseWriter, r *http.Request, id auth.Identity, method, uri, bodySHA256, header string, now time.Time) {
+func (h *DeviceSignatureHandler) checkPasskey(w http.ResponseWriter, r *http.Request, id auth.Identity, method, uri, bodySHA256, header, ask string, now time.Time) {
 	if id.ApprovalMode != auth.ApprovalModePasskey || h.passkeys == nil {
 		writeJSON(w, http.StatusForbidden, map[string]string{"error": "passkey_not_this_session",
 			"detail": "only a session that approves with its device's own passkey answers with one"})
@@ -234,7 +275,7 @@ func (h *DeviceSignatureHandler) checkPasskey(w http.ResponseWriter, r *http.Req
 			"detail": "this computer's passkey didn't approve that request"})
 		return
 	}
-	h.accept(w, r, id, replayID, auth.KeyCritical, nil, now)
+	h.accept(w, r, id, replayID, auth.KeyCritical, nil, signedAsk{ask, method, uri, bodySHA256}, now)
 }
 
 // answerRecorder keeps an answer's status and its first bytes, for its log line.

@@ -1,0 +1,148 @@
+package asks
+
+import (
+	"errors"
+	"net/http"
+	"net/url"
+	pathpkg "path"
+	"strings"
+)
+
+// The services an ask's request goes to.
+const (
+	ServiceKIFF = "kiff"
+	ServiceTafs = "tafs"
+)
+
+// Route is one act's route, as http.ServeMux reads a pattern.
+type Route struct {
+	Service string
+	Method  string
+	Path    string
+}
+
+func (r Route) pattern() string { return r.Method + " " + r.Path }
+
+// Askable are the acts a computer may ask its phone for: the act routes the
+// computer would send itself, if it approved. KIFF's: confirming a draft,
+// and issuing or widening a Card. tafs cloud's: switching to a version,
+// going back, going live, and installing a trial (each checks the
+// signature through KIFF's device-signature, which closes the ask).
+//
+// Nothing that adds or removes a device, a key, a passkey or a member,
+// changes sign-in or recovery, releases the account's data, deletes the
+// account, pairs a computer or lifts an ask pause is ever here
+// (NeverAskable, pinned by a test).
+var Askable = []Route{
+	{ServiceKIFF, http.MethodPost, "/v1/me/agent-drafts/{id}/confirm"},
+	{ServiceKIFF, http.MethodPost, "/v1/me/mandates"},
+	{ServiceKIFF, http.MethodPost, "/v1/me/mandates/{id}/extra-room"},
+	{ServiceTafs, http.MethodPost, "/v1/tafs/{taf}/versions/{n}/switch"},
+	{ServiceTafs, http.MethodPost, "/v1/tafs/{taf}/versions/{n}/go-back"},
+	{ServiceTafs, http.MethodPost, "/v1/tafs/{taf}/versions/{n}/live"},
+	{ServiceTafs, http.MethodPost, "/v1/tafs/{taf}/trial/install"},
+}
+
+// NeverAskable are routes no ask may name, whatever Askable says (qa-kiff's
+// addition A): a compromised computer must not get its phone to add a
+// computer, a key or a person, change how anyone signs in, release the
+// account's data, delete the account, or lift its own pause.
+var NeverAskable = []Route{
+	// Devices, keys and passkeys.
+	{ServiceKIFF, http.MethodPost, "/v1/me/pairings"},
+	{ServiceKIFF, http.MethodDelete, "/v1/me/devices/{id}"},
+	{ServiceKIFF, http.MethodPost, "/v1/me/devices/{id}/lift-ask-pause"},
+	{ServiceKIFF, http.MethodPost, "/v1/me/device/approval-key"},
+	{ServiceKIFF, http.MethodPost, "/v1/me/device/relink"},
+	{ServiceKIFF, http.MethodPost, "/v1/me/passkeys"},
+	{ServiceKIFF, http.MethodDelete, "/v1/me/passkeys/{id}"},
+	{ServiceKIFF, http.MethodPost, "/v1/keys"},
+	{ServiceKIFF, http.MethodPost, "/v1/me/window"},
+	// Members, groups and sharing.
+	{ServiceKIFF, http.MethodPut, "/v1/groups/{id}/members/{subject}"},
+	{ServiceKIFF, http.MethodPost, "/v1/agents/{id}/grants"},
+	// Sign-in and recovery.
+	{ServiceKIFF, http.MethodPut, "/v1/me/sign-in"},
+	// The account's data and the account itself ("Download my data", where
+	// the phone signs the exports at the tap).
+	{ServiceTafs, http.MethodPost, "/v1/me/data-export"},
+	{ServiceKIFF, http.MethodPost, "/v1/me/delete"},
+	{ServiceKIFF, http.MethodPost, "/v1/account-deletions"},
+	{ServiceTafs, http.MethodPost, "/v1/account/delete"},
+	// The asks themselves.
+	{ServiceKIFF, http.MethodPost, "/v1/me/asks"},
+	{ServiceKIFF, http.MethodPost, "/v1/me/asks/{id}/decline"},
+}
+
+// Hosts are the hosts of the services an ask may name, from KIFF's config:
+// an ask's url must be https on one of them. A service with no host takes no
+// ask.
+type Hosts struct {
+	KIFF string
+	Tafs string
+}
+
+// ErrNotAskable is an ask whose request isn't one Askable names.
+var ErrNotAskable = errors.New("asks: not an act a computer may ask its phone for")
+
+// Request is an ask's request as KIFF keeps and later matches it: which
+// service, the method, the host, and the path with its query as sent (what
+// the signature covers).
+type Request struct {
+	Service string
+	Method  string
+	Host    string
+	Path    string
+}
+
+// Check reads method and raw (the ask's url) against the askable list: an
+// https url on a configured host, no user info or fragment, and a method and
+// path one of that service's askable routes matches.
+func (h Hosts) Check(method, raw string) (Request, error) {
+	u, err := url.Parse(raw)
+	if err != nil || u.Scheme != "https" || u.User != nil || u.Fragment != "" || u.Opaque != "" || u.Host == "" {
+		return Request{}, ErrNotAskable
+	}
+	host := strings.ToLower(u.Host)
+	var service string
+	switch {
+	case h.KIFF != "" && host == strings.ToLower(h.KIFF):
+		service = ServiceKIFF
+	case h.Tafs != "" && host == strings.ToLower(h.Tafs):
+		service = ServiceTafs
+	default:
+		return Request{}, ErrNotAskable
+	}
+	path := u.EscapedPath()
+	// An act's path is plain: no escapes, and nothing a server would clean
+	// into another path.
+	if !strings.HasPrefix(path, "/v1/") || strings.Contains(path, "%") || pathpkg.Clean(path) != path {
+		return Request{}, ErrNotAskable
+	}
+	if !Matches(Askable, service, method, path) || Matches(NeverAskable, service, method, path) {
+		return Request{}, ErrNotAskable
+	}
+	if u.RawQuery != "" {
+		path += "?" + u.RawQuery
+	}
+	return Request{Service: service, Method: method, Host: host, Path: path}, nil
+}
+
+// Matches reports whether one of routes, for service, matches method and
+// path as http.ServeMux would route it.
+func Matches(routes []Route, service, method, path string) bool {
+	mux := http.NewServeMux()
+	n := 0
+	for _, r := range routes {
+		if r.Service == service {
+			mux.Handle(r.pattern(), http.NotFoundHandler())
+			n++
+		}
+	}
+	if n == 0 {
+		return false
+	}
+	req := &http.Request{Method: method, URL: &url.URL{Path: path}, Host: "x"}
+	_, pattern := mux.Handler(req)
+	return pattern != ""
+}

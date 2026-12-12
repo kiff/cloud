@@ -1,0 +1,398 @@
+package handlers
+
+import (
+	"bytes"
+	"context"
+	"crypto/ecdsa"
+	"crypto/elliptic"
+	"crypto/rand"
+	"crypto/x509"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/kiff/cloud/api/internal/alert"
+	"github.com/kiff/cloud/api/internal/asks"
+	"github.com/kiff/cloud/api/internal/auth"
+)
+
+// Add this Mac (design/add-this-mac.md): a computer paired in phone mode asks
+// its phone to approve an act; the phone reads it, and declines or sends it.
+
+const (
+	askTenant  = "acct_asks"
+	askSubject = "user_asks"
+	askPhone   = "dev_phone"
+	askMac     = "dev_mac"
+)
+
+var askHosts = asks.Hosts{KIFF: "api.kiff.test", Tafs: "tafs.kiff.test"}
+
+type askNotes struct {
+	mu  sync.Mutex
+	got []alert.Event
+}
+
+func (n *askNotes) Notify(ev alert.Event) {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	n.got = append(n.got, ev)
+}
+
+// askKey is a fresh P-256 public key (SPKI DER), as a device registers.
+func askKey(t *testing.T) []byte {
+	t.Helper()
+	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	der, err := x509.MarshalPKIXPublicKey(&key.PublicKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return der
+}
+
+type askRig struct {
+	t       *testing.T
+	store   *asks.MemoryStore
+	devices *auth.MemoryDeviceStore
+	notes   *askNotes
+	now     time.Time
+	mux     *http.ServeMux
+}
+
+func newAskRig(t *testing.T) *askRig {
+	t.Helper()
+	r := &askRig{t: t, store: asks.NewMemoryStore(), devices: auth.NewMemoryDeviceStore(), notes: &askNotes{},
+		now: time.Date(2026, 12, 12, 16, 0, 0, 0, time.UTC)}
+	phoneKey, macKey := askKey(t), askKey(t)
+	for _, d := range []auth.ApprovalDevice{
+		{ID: askPhone, Tenant: askTenant, Subject: askSubject, Name: "Ana's iPhone", Platform: "ios", PublicKey: phoneKey, HasApprovalKey: true, CreatedAt: r.now},
+		{ID: askMac, Tenant: askTenant, Subject: askSubject, Name: "Ana's Mac", Platform: "macos", PublicKey: macKey, CreatedAt: r.now},
+	} {
+		if err := r.devices.Insert(context.Background(), d); err != nil {
+			t.Fatal(err)
+		}
+	}
+	h := NewAsksHandler(r.store, askHosts, r.devices, r.notes).WithClock(func() time.Time { return r.now })
+	r.mux = http.NewServeMux()
+	h.Register(r.mux)
+	return r
+}
+
+// mac is the computer's session in phone mode, approving through the phone.
+func mac() auth.Identity {
+	return auth.Identity{Tenant: askTenant, Subject: askSubject, DeviceID: askMac, DeviceName: "Ana's Mac", DeviceKey: []byte{2},
+		ApprovalMode: auth.ApprovalModePhone, ApprovesThrough: askPhone}
+}
+
+// phone is the person's phone with its approval key.
+func phone() auth.Identity {
+	return auth.Identity{Tenant: askTenant, Subject: askSubject, DeviceID: askPhone, DeviceName: "Ana's iPhone", DeviceKey: []byte{1},
+		ApprovalKey: []byte{3}, ApprovalMode: auth.ApprovalModeKey}
+}
+
+// do serves one request as id, signed with key ("" for none: not signed).
+func (r *askRig) do(id *auth.Identity, key, method, path string, body any) (int, map[string]any) {
+	r.t.Helper()
+	var b []byte
+	if body != nil {
+		b, _ = json.Marshal(body)
+	}
+	req := httptest.NewRequest(method, path, bytes.NewReader(b))
+	ctx := req.Context()
+	if id != nil {
+		ctx = auth.WithIdentity(ctx, *id)
+	}
+	if key != "" {
+		ctx = auth.WithSignedWith(ctx, auth.SignedWith{Key: key})
+	}
+	rec := httptest.NewRecorder()
+	r.mux.ServeHTTP(rec, req.WithContext(ctx))
+	out := map[string]any{}
+	_ = json.Unmarshal(rec.Body.Bytes(), &out)
+	return rec.Code, out
+}
+
+func confirmAsk() map[string]any {
+	return map[string]any{"method": "POST", "url": "https://api.kiff.test/v1/me/agent-drafts/drf_1/confirm", "body": `{"ok":true}`}
+}
+
+// The computer asks; its phone, told once, reads the request with the
+// computer's name; the computer reads only the status.
+func TestAComputerInPhoneModeAsksAndItsPhoneReadsIt(t *testing.T) {
+	r := newAskRig(t)
+	m := mac()
+	st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", confirmAsk())
+	if st != http.StatusCreated || out["status"] != asks.StatusOpen {
+		t.Fatalf("ask: %d %v", st, out)
+	}
+	id := out["id"].(string)
+	if len(r.notes.got) != 1 || r.notes.got[0].Outcome != alert.AskWaiting || r.notes.got[0].Ask == nil || r.notes.got[0].Ask.Phone != askPhone {
+		t.Fatalf("the phone wasn't told once: %+v", r.notes.got)
+	}
+	if b, _ := json.Marshal(r.notes.got[0]); strings.Contains(string(b), "drf_1") || strings.Contains(string(b), `"ok"`) {
+		t.Errorf("the push carries the request: %s", b)
+	}
+	p := phone()
+	st, list := r.do(&p, "", "GET", "/v1/me/asks?for=me", nil)
+	items, _ := list["asks"].([]any)
+	if st != 200 || len(items) != 1 {
+		t.Fatalf("the phone's asks: %d %v", st, list)
+	}
+	one := items[0].(map[string]any)
+	if one["computer_name"] != "Ana's Mac" || one["url"] != "https://api.kiff.test/v1/me/agent-drafts/drf_1/confirm" || one["body"] != `{"ok":true}` || one["method"] != "POST" {
+		t.Errorf("the phone reads: %v", one)
+	}
+	if st, got := r.do(&p, "", "GET", "/v1/me/asks/"+id, nil); st != 200 || got["url"] == nil {
+		t.Errorf("the phone's read of the ask: %d %v", st, got)
+	}
+	st, got := r.do(&m, "", "GET", "/v1/me/asks/"+id, nil)
+	if st != 200 || got["status"] != asks.StatusOpen || got["url"] != nil || got["body"] != nil {
+		t.Errorf("the computer reads more than its status: %d %v", st, got)
+	}
+	// One at a time.
+	if st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", confirmAsk()); st != http.StatusConflict || out["error"] != "ask_open" {
+		t.Errorf("a second ask: %d %v", st, out)
+	}
+}
+
+// Only a computer in phone mode whose phone stands, signed by its device key,
+// asks: a browser sign-in, a view session, a voice session, a phone and an
+// unsigned request are view only.
+func TestOnlyAComputerInPhoneModeAsks(t *testing.T) {
+	r := newAskRig(t)
+	view := mac()
+	view.ApprovalMode, view.ApprovesThrough = auth.ApprovalModeView, ""
+	removed := mac()
+	removed.ApprovesThrough = ""
+	browser := auth.Identity{Tenant: askTenant, Subject: askSubject}
+	p := phone()
+	m := mac()
+	for _, c := range []struct {
+		name string
+		id   *auth.Identity
+		key  string
+	}{
+		{"a browser sign-in", &browser, ""},
+		{"a view session", &view, auth.KeyDevice},
+		{"phone mode with its phone removed", &removed, auth.KeyDevice},
+		{"the phone itself", &p, auth.KeyCritical},
+		{"the computer, unsigned", &m, ""},
+		{"no one", nil, ""},
+	} {
+		if st, out := r.do(c.id, c.key, "POST", "/v1/me/asks", confirmAsk()); st != http.StatusForbidden || out["error"] != "view_only" {
+			t.Errorf("%s: %d %v", c.name, st, out)
+		}
+	}
+	if len(r.notes.got) != 0 {
+		t.Errorf("a refused ask told the phone: %v", r.notes.got)
+	}
+}
+
+// Nothing that adds a device, releases data or deletes an account is asked
+// for, nor anything on another host.
+func TestAnAskForAnythingElseIsNotAskable(t *testing.T) {
+	r := newAskRig(t)
+	m := mac()
+	for _, u := range []struct{ method, url string }{
+		{"POST", "https://api.kiff.test/v1/me/pairings"},
+		{"POST", "https://tafs.kiff.test/v1/me/data-export"},
+		{"POST", "https://tafs.kiff.test/v1/account/delete"},
+		{"DELETE", "https://api.kiff.test/v1/me/devices/dev_phone"},
+		{"POST", "https://api.kiff.test/v1/me/devices/dev_mac/lift-ask-pause"},
+		{"POST", "https://evil.example/v1/me/agent-drafts/drf_1/confirm"},
+		{"POST", "http://api.kiff.test/v1/me/agent-drafts/drf_1/confirm"},
+		{"post", "https://api.kiff.test/v1/me/agent-drafts/drf_1/confirm"},
+	} {
+		st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": u.method, "url": u.url, "body": "{}"})
+		if st != http.StatusBadRequest || out["error"] != "not_askable" {
+			t.Errorf("%s %s: %d %v", u.method, u.url, st, out)
+		}
+	}
+	if st, _ := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", map[string]any{"method": "POST", "url": "https://tafs.kiff.test/v1/tafs/taf_1/versions/3/live", "body": "{}"}); st != http.StatusCreated {
+		t.Errorf("a version's live: %d", st)
+	}
+}
+
+// Another phone of the person, a computer of another person, and the computer
+// that asked find no ask to read in full or to decline.
+func TestOnlyItsPhoneReadsAndDeclinesAnAsk(t *testing.T) {
+	r := newAskRig(t)
+	m := mac()
+	_, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", confirmAsk())
+	id := out["id"].(string)
+	other := phone()
+	other.DeviceID = "dev_other_phone"
+	stranger := phone()
+	stranger.Tenant, stranger.Subject = "acct_other", "user_other"
+	for name, who := range map[string]*auth.Identity{"another phone": &other, "another person's phone": &stranger} {
+		if st, _ := r.do(who, "", "GET", "/v1/me/asks/"+id, nil); st != http.StatusNotFound {
+			t.Errorf("%s reads it: %d", name, st)
+		}
+		if st, list := r.do(who, "", "GET", "/v1/me/asks?for=me", nil); st != 200 || len(list["asks"].([]any)) != 0 {
+			t.Errorf("%s lists it: %d %v", name, st, list)
+		}
+		if st, _ := r.do(who, auth.KeyCritical, "POST", "/v1/me/asks/"+id+"/decline", nil); st != http.StatusNotFound {
+			t.Errorf("%s declines it: %d", name, st)
+		}
+	}
+	if st, _ := r.do(&m, auth.KeyCritical, "POST", "/v1/me/asks/"+id+"/decline", nil); st != http.StatusForbidden {
+		t.Errorf("the computer declines its own ask: %d", st)
+	}
+	p := phone()
+	if st, out := r.do(&p, auth.KeyDevice, "POST", "/v1/me/asks/"+id+"/decline", nil); st != http.StatusForbidden || out["error"] != "approval_key_required" {
+		t.Errorf("a decline without the approval key: %d %v", st, out)
+	}
+	if st, out := r.do(&p, auth.KeyCritical, "POST", "/v1/me/asks/"+id+"/decline", nil); st != 200 || out["status"] != asks.StatusDeclined {
+		t.Fatalf("the phone's decline: %d %v", st, out)
+	}
+	if st, out := r.do(&m, "", "GET", "/v1/me/asks/"+id, nil); st != 200 || out["status"] != asks.StatusDeclined {
+		t.Errorf("the computer reads: %d %v", st, out)
+	}
+	if st, _ := r.do(&p, auth.KeyCritical, "POST", "/v1/me/asks/"+id+"/decline", nil); st != http.StatusConflict {
+		t.Errorf("a second decline: %d", st)
+	}
+}
+
+// Three misses within the hour pause the computer's asks; only the phone,
+// behind the fingerprint, lifts the pause, and only for the person's own
+// computer.
+func TestThreeMissesPauseAndThePhoneLiftsIt(t *testing.T) {
+	r := newAskRig(t)
+	m, p := mac(), phone()
+	for i := 0; i < asks.Misses; i++ {
+		_, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", confirmAsk())
+		id, _ := out["id"].(string)
+		if st, _ := r.do(&p, auth.KeyCritical, "POST", "/v1/me/asks/"+id+"/decline", nil); st != 200 {
+			t.Fatalf("decline %d: %d", i, st)
+		}
+		r.now = r.now.Add(time.Minute)
+	}
+	if st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", confirmAsk()); st != http.StatusForbidden || out["error"] != "asks_paused" {
+		t.Fatalf("after three misses: %d %v", st, out)
+	}
+	if st, _ := r.do(&p, auth.KeyDevice, "POST", "/v1/me/devices/"+askMac+"/lift-ask-pause", nil); st != http.StatusForbidden {
+		t.Errorf("lifted without the approval key: %d", st)
+	}
+	stranger := phone()
+	stranger.Tenant, stranger.Subject = "acct_other", "user_other"
+	if st, _ := r.do(&stranger, auth.KeyCritical, "POST", "/v1/me/devices/"+askMac+"/lift-ask-pause", nil); st != http.StatusNotFound {
+		t.Errorf("another person lifted it: %d", st)
+	}
+	if st, _ := r.do(&p, auth.KeyCritical, "POST", "/v1/me/devices/"+askMac+"/lift-ask-pause", nil); st != http.StatusNoContent {
+		t.Fatalf("lift: %d", st)
+	}
+	r.now = r.now.Add(time.Minute)
+	if st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", confirmAsk()); st != http.StatusCreated {
+		t.Errorf("after the lift: %d %v", st, out)
+	}
+}
+
+// An ask lasts five minutes at most; until shortens it, never lengthens it,
+// and an ask past its time reads expired.
+func TestAnAskExpires(t *testing.T) {
+	r := newAskRig(t)
+	m, p := mac(), phone()
+	body := confirmAsk()
+	body["until"] = r.now.Add(time.Hour)
+	_, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", body)
+	if exp, _ := time.Parse(time.RFC3339, out["expires_at"].(string)); !exp.Equal(r.now.Add(asks.Lifetime)) {
+		t.Errorf("until lengthened the ask: %v", out["expires_at"])
+	}
+	id := out["id"].(string)
+	r.now = r.now.Add(asks.Lifetime + time.Second)
+	if st, out := r.do(&m, "", "GET", "/v1/me/asks/"+id, nil); st != 200 || out["status"] != asks.StatusExpired {
+		t.Errorf("past its time: %d %v", st, out)
+	}
+	if _, list := r.do(&p, "", "GET", "/v1/me/asks?for=me", nil); len(list["asks"].([]any)) != 0 {
+		t.Errorf("an expired ask is listed: %v", list)
+	}
+	body["until"] = r.now.Add(time.Minute)
+	_, out = r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", body)
+	if exp, _ := time.Parse(time.RFC3339, out["expires_at"].(string)); !exp.Equal(r.now.Add(time.Minute)) {
+		t.Errorf("until didn't shorten the ask: %v", out["expires_at"])
+	}
+}
+
+// On KIFF's own routes the phone sends the asked request itself, signed with
+// its approval key, and names the ask (auth.AskHeader): the route policy
+// closes it as done when the request is the one asked, and answers changed
+// when it isn't (the request runs as the phone's own act; the ask stays).
+func TestThePhoneSendingTheAskedKIFFRequestClosesTheAsk(t *testing.T) {
+	store := asks.NewMemoryStore()
+	reached := 0
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /v1/me/agent-drafts/{id}/confirm", func(w http.ResponseWriter, _ *http.Request) {
+		reached++
+		w.WriteHeader(http.StatusOK)
+	})
+	policed := auth.DefaultRoutePolicy().WithAsks(asks.Closer{Store: store}).Wrap(mux)
+	device, approval := newPhoneRig(t), newPhoneRig(t)
+	phone := device.on(owner())
+	phone.DeviceID, phone.ApprovalKey, phone.ApprovalMode = askPhone, approval.der, auth.ApprovalModeKey
+	const path, body = "/v1/me/agent-drafts/drf_1/confirm", `{"ok":true}`
+	now := time.Now().UTC()
+	if err := store.Open(context.Background(), asks.Ask{ID: "ask_1", Tenant: phone.Tenant, Subject: phone.Subject, Computer: askMac,
+		Phone: askPhone, Service: asks.ServiceKIFF, Method: http.MethodPost, Host: askHosts.KIFF, Path: path, Body: []byte(body),
+		BodySHA256: asks.BodySHA256([]byte(body)), CreatedAt: now, ExpiresAt: now.Add(asks.Lifetime)}, now); err != nil {
+		t.Fatal(err)
+	}
+	at := now
+	send := func(b, ask string) *httptest.ResponseRecorder {
+		t.Helper()
+		at = at.Add(time.Second)
+		h := map[string]string{auth.DeviceSignatureHeader: approval.signedRequest(phone.Tenant, http.MethodPost, path, b, at)}
+		if ask != "" {
+			h[auth.AskHeader] = ask
+		}
+		return serve(policed, phone, http.MethodPost, path, b, h)
+	}
+	status := func() string {
+		a, err := store.Get(context.Background(), "ask_1", now)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return a.Status
+	}
+	if rr := send(`{"ok":false}`, "ask_1"); rr.Code != 200 || rr.Header().Get(auth.AskStatusHeader) != asks.ClosedChanged || status() != asks.StatusOpen {
+		t.Fatalf("another body: %d %q, ask %s", rr.Code, rr.Header().Get(auth.AskStatusHeader), status())
+	}
+	if rr := send(body, "ask_nope"); rr.Code != 200 || rr.Header().Get(auth.AskStatusHeader) != asks.ClosedNone || status() != asks.StatusOpen {
+		t.Fatalf("another ask: %d %q", rr.Code, rr.Header().Get(auth.AskStatusHeader))
+	}
+	if rr := send(body, "ask_1"); rr.Code != 200 || rr.Header().Get(auth.AskStatusHeader) != asks.ClosedDone || status() != asks.StatusDone {
+		t.Fatalf("the asked request: %d %q, ask %s", rr.Code, rr.Header().Get(auth.AskStatusHeader), status())
+	}
+	if rr := send(body, ""); rr.Code != 200 || rr.Header().Get(auth.AskStatusHeader) != "" {
+		t.Errorf("no ask named: %d %q", rr.Code, rr.Header().Get(auth.AskStatusHeader))
+	}
+	if reached != 4 {
+		t.Errorf("the requests ran %d times, want 4: an ask never stops one", reached)
+	}
+}
+
+// A computer in phone mode approves nothing itself: its own device key's
+// signature on an approval route answers view_only, as a view device's does.
+func TestAComputerInPhoneModeSigningAnApprovalItselfIsViewOnly(t *testing.T) {
+	reached := 0
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /v1/me/agent-drafts/{id}/confirm", func(w http.ResponseWriter, _ *http.Request) {
+		reached++
+		w.WriteHeader(http.StatusOK)
+	})
+	policed := auth.DefaultRoutePolicy().Wrap(mux)
+	computer := newPhoneRig(t)
+	m := computer.on(owner())
+	m.DeviceID, m.ApprovalMode, m.ApprovesThrough = askMac, auth.ApprovalModePhone, askPhone
+	const path, body = "/v1/me/agent-drafts/drf_1/confirm", `{"ok":true}`
+	rr := serve(policed, m, http.MethodPost, path, body, map[string]string{auth.DeviceSignatureHeader: computer.signedRequest(m.Tenant, http.MethodPost, path, body, time.Now())})
+	if rr.Code != http.StatusForbidden || !strings.Contains(rr.Body.String(), "view_only") || reached != 0 {
+		t.Fatalf("the computer's own signature: %d %s (reached %d)", rr.Code, rr.Body.String(), reached)
+	}
+}

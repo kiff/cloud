@@ -109,7 +109,9 @@ resume and sharing are never routine (`critical_key_required`).
 
 A signed `POST /v1/me/alert-targets` registers the app's backend, if
 KIFF lists it for phone apps, as the account's alert target for
-`owner_required` and `hold_answered`. See [Webhooks](/docs/reference-webhooks).
+`owner_required` and `hold_answered`, and, if it asks for it, `ask_waiting`
+(a computer's ask, section 9; the event carries the ask's id, never its
+request). See [Webhooks](/docs/reference-webhooks).
 
 ## 8. Passkeys and security keys
 
@@ -154,7 +156,8 @@ Refusals: `passkey_required` (a device key's signature alone),
 `user_verification_required` (no UV), `passkey_not_this_device` (an account
 passkey), `security_key_each_request` (two requests at once, or a window),
 and `security_key_only` (registering an approval key, which would be in
-software too). Without a security key, it pairs to view only.
+software too). Without a security key, it pairs to view only, or, when a
+phone pairs it, to ask that phone (section 9).
 
 ## 9. Pairing a computer from a phone
 
@@ -170,6 +173,41 @@ signature over `kiff.pair.claim.v1`, the nonce and the SHA-256 of `pub`.
 It answers `authorization_pending`, `slow_down`, `expired_token` or
 `invalid_proof`, then, once, a session bound to the keys the phone
 approved, with its `device_id`.
+
+**A computer that asks its phone.** A computer whose device key is in
+software, with no security key, that a phone pairs (its approval key in
+hardware, iOS, iPadOS or Android) gets `approval_mode: "phone"`. Other
+computers stay `view`, and so does the browser extension. It approves
+nothing itself: its own signature on an approval route answers `403
+view_only`, as a view device's does, and it never takes an approval key. It
+asks the phone that paired it instead:
+
+- `POST /v1/me/asks`, signed by its device key, with `{"method", "url",
+  "body"}` and an optional earlier `until`, answers `201 {"id", "status":
+  "open", "expires_at"}`. It may ask only for the acts it would send itself:
+  confirming an agent's draft, a Card and its extra room, and tafs cloud's
+  version switch, go-back, go-live and trial install. Never for a pairing, a
+  device, a key, a passkey, a member, sign-in, an account's data or its
+  deletion: `400 not_askable`. Refusals: `409 ask_open` (one at a time),
+  `403 asks_paused` (three asks declined or expired within an hour; the
+  phone lifts the pause with `POST /v1/me/devices/{id}/lift-ask-pause`,
+  signed by its approval key), and `403 view_only` for any other session.
+- An ask lasts 5 minutes at most. The phone hears of it once (`ask_waiting`)
+  and reads it with `GET /v1/me/asks?for=me`: the request, its
+  `body_sha256` and the computer's name. `GET /v1/me/asks/{id}` gives the
+  phone the ask and the computer its status: `open`, `declined`, `expired`,
+  `done` or `ended`. No other device, the person's other phones included,
+  finds it.
+- The phone declines with `POST /v1/me/asks/{id}/decline`, or approves by
+  sending the request itself, signed by its approval key, with `Kiff-Ask:
+  <id>`. KIFF closes the ask as `done` when the method, path and body are
+  the ask's, and answers `Kiff-Ask-Status: done`. A different request runs
+  as the phone's own act and answers `changed`, and the ask stays open. A
+  service that checks a signature here passes the header on as `ask`, and
+  the answer carries `ask`. `done` means signed, not ran.
+- Removing the phone, or the computer, ends their open asks (`ended`), and
+  the computer reads as `view` from then on. A new phone pairs the computer
+  again. The ask's body is deleted when it ends.
 
 ## 10. A voice call's session
 

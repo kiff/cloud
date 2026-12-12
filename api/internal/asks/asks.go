@@ -1,0 +1,192 @@
+// Package asks keeps a computer's asks to its phone (design/add-this-mac.md).
+//
+// A computer whose device key is in software approves nothing itself. Paired
+// by a phone's approval, it asks that phone instead: an ask is the exact
+// request (method, url, body) the computer would send for an act. The phone
+// reads it, draws it with the approval frame it already has for that act, and
+// sends the request itself, signed with its approval key and with
+// `Kiff-Ask: <id>`. KIFF closes the ask where that signature is checked, when
+// the signed request is the one asked and the signer is the ask's phone.
+//
+// One ask is open per computer. An ask lasts 5 minutes. Three declined or
+// expired within an hour pause the computer's asks until the person lifts the
+// pause on the phone. The body is deleted when the ask ends, whatever the end.
+package asks
+
+import (
+	"context"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
+	"slices"
+	"time"
+)
+
+// An ask's statuses.
+const (
+	StatusOpen     = "open"
+	StatusDeclined = "declined"
+	StatusExpired  = "expired"
+	// StatusDone is signed, not ran: the phone's signature over the asked
+	// request was checked. What the act then did is read from the thing
+	// itself.
+	StatusDone = "done"
+	// StatusEnded is an ask whose phone or computer was removed.
+	StatusEnded = "ended"
+)
+
+// Lifetime is how long an ask stays open, at most.
+const Lifetime = 5 * time.Minute
+
+// Misses, within MissWindow, pause the computer's asks until the person
+// lifts the pause on the phone. An expiry counts as a decline does.
+const (
+	Misses     = 3
+	MissWindow = time.Hour
+)
+
+// MaxBody bounds an ask's body: an act's request, not an upload.
+const MaxBody = 64 << 10
+
+// Ask is one computer's ask to its phone.
+type Ask struct {
+	ID      string
+	Tenant  string
+	Subject string
+	// Computer is the asking computer's device id, and ComputerName its
+	// name as the Devices list shows it.
+	Computer     string
+	ComputerName string
+	// Phone is the device id of the phone the computer asks
+	// (DeveloperSession.ApprovesThrough).
+	Phone string
+	// Service is the askable list the request matched (ServiceKIFF or
+	// ServiceTafs); Method and Path (with its query) are the request's.
+	Service    string
+	Method     string
+	Host       string
+	Path       string
+	Body       []byte
+	BodySHA256 string
+	Status     string
+	CreatedAt  time.Time
+	ExpiresAt  time.Time
+	// EndedAt is when it left open: declined, expired (its ExpiresAt), done
+	// or ended.
+	EndedAt *time.Time
+}
+
+// Missed reports whether the ask ended unanswered by the phone's act: a
+// decline or an expiry. These count toward a pause.
+func (a Ask) Missed() bool { return a.Status == StatusDeclined || a.Status == StatusExpired }
+
+// Errors the stores answer.
+var (
+	ErrNotFound = errors.New("asks: not found")
+	// ErrOpen is a second open ask from one computer.
+	ErrOpen = errors.New("asks: this computer has an ask open")
+	// ErrPaused is an ask from a computer whose asks are paused.
+	ErrPaused = errors.New("asks: this computer's asks are paused")
+	// ErrNotOpen is a decline of an ask that isn't open.
+	ErrNotOpen = errors.New("asks: this ask isn't open")
+)
+
+// Store keeps the asks. Each method that reads asks first marks expired the
+// open ones past their time, with their bodies deleted.
+type Store interface {
+	// Open records a, open, unless the computer has an ask open (ErrOpen) or
+	// its asks are paused (ErrPaused), in one step.
+	Open(ctx context.Context, a Ask, now time.Time) error
+	// Get returns an ask by id. ErrNotFound when absent.
+	Get(ctx context.Context, id string, now time.Time) (Ask, error)
+	// OpenFor returns the open asks to phone, oldest first.
+	OpenFor(ctx context.Context, tenant, phone string, now time.Time) ([]Ask, error)
+	// Decline ends an open ask to phone, in tenant, as declined. ErrNotFound
+	// when it isn't that phone's, ErrNotOpen when it isn't open.
+	Decline(ctx context.Context, id, tenant, phone string, now time.Time) (Ask, error)
+	// Close ends an open ask to phone as done when method, path and
+	// bodySHA256 are the ask's, and answers whether it did. ErrNotFound
+	// when it isn't phone's.
+	Close(ctx context.Context, id, phone, method, path, bodySHA256 string, now time.Time) (Ask, bool, error)
+	// EndFor ends every open ask from or to device: a removed phone or
+	// computer.
+	EndFor(ctx context.Context, tenant, device string, now time.Time) (int, error)
+	// Paused reports whether computer's asks are paused.
+	Paused(ctx context.Context, tenant, computer string, now time.Time) (bool, error)
+	// LiftPause lifts computer's pause, from now. Only the misses after it
+	// count toward the next.
+	LiftPause(ctx context.Context, tenant, computer string, now time.Time) error
+}
+
+// NewID returns a fresh ask id.
+func NewID() string {
+	var b [16]byte
+	if _, err := rand.Read(b[:]); err != nil {
+		panic(err)
+	}
+	return "ask_" + hex.EncodeToString(b[:])
+}
+
+// BodySHA256 is the lowercase hex sha256 of body, as KIFF's signature check
+// names a request's body.
+func BodySHA256(body []byte) string {
+	sum := sha256.Sum256(body)
+	return hex.EncodeToString(sum[:])
+}
+
+// pausedBy reports whether misses (the ends of declined and expired asks,
+// after the last lift) hold Misses within any MissWindow. Once they do, the
+// pause stays until it's lifted.
+func pausedBy(misses []time.Time) bool {
+	slices.SortFunc(misses, func(a, b time.Time) int { return a.Compare(b) })
+	for i := 0; i+Misses-1 < len(misses); i++ {
+		if misses[i+Misses-1].Sub(misses[i]) <= MissWindow {
+			return true
+		}
+	}
+	return false
+}
+
+// What closing an ask answers (Closer.CloseAsk).
+const (
+	// ClosedDone: the signed request was the one asked, by the ask's phone.
+	ClosedDone = "done"
+	// ClosedChanged: the phone signed a request that isn't the one asked (or
+	// the ask had left open). It runs as the phone's own act, signed for
+	// what it is; the ask stays as it was, and the phone is told.
+	ClosedChanged = "changed"
+	// ClosedNone: no ask by that id waits on this phone.
+	ClosedNone = "no_such_ask"
+)
+
+// Closer closes asks where the phone's signature is checked: KIFF's route
+// policy for its own routes, and its device-signature check for tafs
+// cloud's.
+type Closer struct{ Store Store }
+
+// CloseAsk closes ask id to phone on tenant when service, method, path (with
+// its query) and bodySHA256 are the ones asked, and answers how it went. The
+// caller has already checked that phone's approval signed this request.
+func (c Closer) CloseAsk(ctx context.Context, id, tenant, phone, service, method, path, bodySHA256 string, now time.Time) (string, error) {
+	a, err := c.Store.Get(ctx, id, now)
+	if errors.Is(err, ErrNotFound) || err == nil && (a.Tenant != tenant || a.Phone != phone) {
+		return ClosedNone, nil
+	}
+	if err != nil {
+		return "", err
+	}
+	if a.Service != service {
+		return ClosedChanged, nil
+	}
+	_, done, err := c.Store.Close(ctx, id, phone, method, path, bodySHA256, now)
+	switch {
+	case errors.Is(err, ErrNotFound):
+		return ClosedNone, nil
+	case err != nil:
+		return "", err
+	case done:
+		return ClosedDone, nil
+	}
+	return ClosedChanged, nil
+}

@@ -337,6 +337,32 @@ func (h *DeviceAuthHandler) approvePairing(w http.ResponseWriter, r *http.Reques
 		"id": p.ID, "code": auth.PairingCode(pub, pairingSecondKey(p)), "expires": p.Expires.Format(time.RFC3339)}})
 }
 
+// phonePlatforms are the devices a computer in phone mode asks: the phone
+// apps that draw an ask with its approval frame.
+var phonePlatforms = map[string]bool{"ios": true, "ipados": true, "android": true}
+
+// approvingPhone is the device that approved the pairing, when it is a phone
+// that approves with a key in hardware and is still the person's: the
+// computer then asks it. "" for any other approver, which leaves the
+// computer view only. An error is one reading it.
+func (h *DeviceAuthHandler) approvingPhone(r *http.Request, p auth.Pairing) (string, error) {
+	if p.ApprovedBy == "" || h.devices == nil {
+		return "", nil
+	}
+	d, err := h.devices.Get(r.Context(), p.ApprovedBy)
+	if errors.Is(err, auth.ErrDeviceNotFound) {
+		return "", nil
+	}
+	if err != nil {
+		return "", err
+	}
+	if d.IsRevoked() || d.Tenant != p.Tenant || d.Subject != p.Subject || d.KeyStore == auth.KeyStoreSoftware ||
+		!d.HasApprovalKey || !phonePlatforms[d.Platform] {
+		return "", nil
+	}
+	return d.ID, nil
+}
+
 // pairedKind is the device kind a claimed pairing's device is listed with:
 // the phone or tablet's own, a computer's "other".
 func pairedKind(p auth.Pairing) string {
@@ -576,6 +602,18 @@ func (h *DeviceAuthHandler) claimPairing(w http.ResponseWriter, r *http.Request)
 	// approves with that key alone (auth.Identity.SoftwareKeyPasskey).
 	view := p.KeyStore == auth.KeyStoreSoftware && p.CredentialID == nil
 	passkey := p.Kind == "passkey" && !view
+	// Such a computer that a phone's approval paired (not the extension) asks
+	// that phone instead (design/add-this-mac.md): mode phone, bound to the
+	// approving phone. It still approves nothing itself (ViewOnly).
+	var through string
+	if view && p.Platform != "chrome" {
+		var err error
+		through, err = h.approvingPhone(r, p)
+		if err != nil {
+			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "could not read the approving phone; claim again"})
+			return
+		}
+	}
 	device := auth.ApprovalDevice{ID: auth.NewDeviceID(), Tenant: p.Tenant, Subject: p.Subject, Name: p.Name,
 		Platform: p.Platform, Kind: pairedKind(p), PublicKey: p.PublicKey, HasApprovalKey: !view && (len(p.ApprovalKey) > 0 || passkey),
 		KeyStore: p.KeyStore, CreatedAt: now}
@@ -591,6 +629,8 @@ func (h *DeviceAuthHandler) claimPairing(w http.ResponseWriter, r *http.Request)
 	// alone, and goes with it (§2.6).
 	mode := auth.ApprovalModeKey
 	switch {
+	case view && through != "":
+		mode = auth.ApprovalModePhone
 	case view:
 		mode = auth.ApprovalModeView
 	case passkey:
@@ -632,7 +672,8 @@ func (h *DeviceAuthHandler) claimPairing(w http.ResponseWriter, r *http.Request)
 		ApprovalPublicKey: p.ApprovalKey,
 		// A hello or enclave computer approves with its approval key, a
 		// passkey one with its own passkey, never with its device key (§1.1).
-		ApprovalMode: mode,
+		ApprovalMode:    mode,
+		ApprovesThrough: through,
 	}
 	if err := h.sessions.Insert(r.Context(), sess); err != nil {
 		if errors.Is(err, auth.ErrTestTenantKey) {

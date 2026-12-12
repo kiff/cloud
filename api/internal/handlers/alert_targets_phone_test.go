@@ -97,7 +97,7 @@ func TestPhoneRegistersOnlyItsAppsHeldCallTarget(t *testing.T) {
 		if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
 			t.Fatal(err)
 		}
-		if !slices.Equal(got.Outcomes, []string{"owner_required", alert.HoldAnswered, alert.PackRequested, alert.PackRequestAnswered, alert.ConnectionSignedOut, alert.RefundNotice, alert.HandoffAnswered, alert.SessionEnded}) || !strings.HasPrefix(got.Secret, "whsec_") {
+		if !slices.Equal(got.Outcomes, []string{"owner_required", alert.HoldAnswered, alert.PackRequested, alert.PackRequestAnswered, alert.ConnectionSignedOut, alert.RefundNotice, alert.HandoffAnswered, alert.SessionEnded, alert.AskWaiting}) || !strings.HasPrefix(got.Secret, "whsec_") {
 			t.Fatalf("registered %+v", got)
 		}
 		return got.ID, got.Secret
