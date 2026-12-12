@@ -80,7 +80,7 @@ func TestARunsHoldAsksItsOwnerWhateverTheHeaderSays(t *testing.T) {
 	sealed := newRig(t)
 	sealed.headers = map[string]string{gateway.HoldHeader: "owner"}
 	fill := amount(500, "op-fill")
-	fill["steps"] = []any{map[string]any{"fill": "f1", "sealed": "sec_a1:password"}}
+	fill["steps"] = []any{map[string]any{"saved": []any{map[string]any{"ref": "f1", "part": "username"}, map[string]any{"ref": "f2", "part": "password"}}}}
 	got := sealed.call(t, "agent-key", fill)
 	key, _ := got.call["invocation"].(string)
 	sealed.api.mu.Lock()

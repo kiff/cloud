@@ -54,6 +54,7 @@ func TestABrowserActIsAWriteOnlyWhenNoStepSubmits(t *testing.T) {
 		"scroll submits":     steps(map[string]any{"scroll": "down", "submits": true}),
 		"scroll not text":    steps(map[string]any{"scroll": true}),
 		"sealed":             steps(map[string]any{"fill": "f5", "sealed": "sg_1", "submits": no}),
+		"saved":              steps(map[string]any{"saved": []any{map[string]any{"ref": "f5", "part": "password"}}, "submits": no}),
 		"unknown key":        steps(map[string]any{"click": "c9", "submits": no, "then": "send"}),
 		"two kinds":          steps(map[string]any{"click": "c9", "fill": "f1", "submits": no}),
 		"no kind":            steps(map[string]any{"label": "Next", "submits": no}),

@@ -42,12 +42,18 @@ const (
 )
 
 // sealedDescribe is what planque is asked to describe: the sealed call's
-// operation (its key), and the read, field and handle of its one step.
+// operation (its key), its read, and the fields of its one saved step.
 type sealedDescribe struct {
-	Op     string `json:"op"`
-	Read   string `json:"read"`
-	Fill   string `json:"fill"`
-	Sealed string `json:"sealed"`
+	Op     string       `json:"op"`
+	Read   string       `json:"read"`
+	Fields []savedField `json:"fields"`
+}
+
+// savedField is one field of a saved step: the read's ref, and which part
+// of the saved sign-in goes there (planque browser.SavedField).
+type savedField struct {
+	Ref  string `json:"ref"`
+	Part string `json:"part"`
 }
 
 // maxBrowserBlock bounds the block the gateway carries; KIFF bounds it too.
@@ -66,7 +72,8 @@ func browserBlockFrom(ctx context.Context) json.RawMessage {
 }
 
 // describesSealed says t's call in is a sealed fill the gateway describes:
-// planque's browse_act, marked sealed_fill (namesSealed).
+// planque's browse_act, marked sealed_fill (namesSealed). A call that names
+// v1's handle is described too, and refused there: its step isn't saved.
 func describesSealed(t Tool, params map[string]any) bool {
 	code, _ := params[OwnerAskParam].(string)
 	return code == OwnerAskSealedFill && t.UpstreamTool == describedTool
@@ -75,17 +82,9 @@ func describesSealed(t Tool, params map[string]any) bool {
 // describeSealed gets planque's signed block for the sealed call in, or
 // why it can't be had: then the call is refused, and nothing is held.
 func (a *agent) describeSealed(ctx context.Context, t Tool, in invocation.Invocation) (json.RawMessage, string) {
-	var args struct {
-		URL   string `json:"url"`
-		Read  string `json:"read"`
-		Steps []struct {
-			Fill   string `json:"fill"`
-			Sealed string `json:"sealed"`
-		} `json:"steps"`
-	}
-	if json.Unmarshal(in.Arguments, &args) != nil || args.URL == "" || args.Read == "" || len(args.Steps) != 1 ||
-		args.Steps[0].Fill == "" || args.Steps[0].Sealed == "" {
-		return nil, "a call that fills a saved sign-in names its page, its read and that one step, and nothing else"
+	url, read, fields, ok := savedStep(in.Arguments)
+	if !ok {
+		return nil, "a call that fills a saved sign-in names its page, its read and that one step, {saved: [{ref, part}]} for one or two fields, and nothing else"
 	}
 	tools, err := a.g.tools(ctx, a.me.TenantID)
 	if err != nil {
@@ -103,12 +102,12 @@ func (a *agent) describeSealed(ctx context.Context, t Tool, in invocation.Invoca
 	// The open, as its own call: its own id, its arguments, KIFF's own
 	// decision on it, and its own permit.
 	id := in.Key + ":open"
-	openArgs := map[string]any{"url": args.URL}
+	openArgs := map[string]any{"url": url}
 	if open.IdempotencyArg != "" {
 		openArgs[open.IdempotencyArg] = id
 	}
 	body, _ := json.Marshal(openArgs)
-	params, err := open.params(map[string]any{"url": args.URL})
+	params, err := open.params(map[string]any{"url": url})
 	if err != nil {
 		return nil, "the page couldn't be asked for"
 	}
@@ -135,7 +134,7 @@ func (a *agent) describeSealed(ctx context.Context, t Tool, in invocation.Invoca
 			return nil, "the connection's stored credential couldn't be read"
 		}
 	}
-	ask, _ := json.Marshal(sealedDescribe{Op: in.Key, Read: args.Read, Fill: args.Steps[0].Fill, Sealed: args.Steps[0].Sealed})
+	ask, _ := json.Marshal(sealedDescribe{Op: in.Key, Read: read, Fields: fields})
 	timeout := a.g.ForwardTimeout
 	if timeout <= 0 {
 		timeout = 30 * time.Second
@@ -168,6 +167,39 @@ func (a *agent) describeSealed(ctx context.Context, t Tool, in invocation.Invoca
 		return nil, why
 	}
 	return out.Structured.Block, ""
+}
+
+// savedStep reads a sealed fill's call as the describe takes it: its page,
+// its read and its one step, which is {saved: [{ref, part}]} and nothing
+// else (savedFields). ok is false for anything else, v1's handle among them.
+func savedStep(arguments json.RawMessage) (url, read string, fields []savedField, ok bool) {
+	var args struct {
+		URL   string                       `json:"url"`
+		Read  string                       `json:"read"`
+		Steps []map[string]json.RawMessage `json:"steps"`
+	}
+	if json.Unmarshal(arguments, &args) != nil || args.URL == "" || args.Read == "" || len(args.Steps) != 1 || len(args.Steps[0]) != 1 ||
+		json.Unmarshal(args.Steps[0]["saved"], &fields) != nil || !savedFields(fields) {
+		return "", "", nil, false
+	}
+	return args.URL, args.Read, fields, true
+}
+
+// savedFields says fs are a saved step's fields as planque takes them: one
+// or two, each a ref and a part (username or password), no ref or part
+// twice. planque checks them again against the read.
+func savedFields(fs []savedField) bool {
+	if len(fs) < 1 || len(fs) > 2 {
+		return false
+	}
+	refs, parts := map[string]bool{}, map[string]bool{}
+	for _, f := range fs {
+		if f.Ref == "" || len(f.Ref) > 64 || (f.Part != "username" && f.Part != "password") || refs[f.Ref] || parts[f.Part] {
+			return false
+		}
+		refs[f.Ref], parts[f.Part] = true, true
+	}
+	return true
 }
 
 // sealedNotDescribed refuses a sealed fill that couldn't be described.
