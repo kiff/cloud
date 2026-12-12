@@ -997,8 +997,9 @@
   },
   {
    "name": "STRIPE_GET_INVOICES_INVOICE",
-   "class": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Answers an invoice, which once finalized carries hosted_invoice_url, \"the URL for the hosted invoice page, which allows customers to view and pay an invoice\", and invoice_pdf, \"the link to download the PDF for the invoice\" (Stripe's invoice reference): the hosted page opens with no sign-in and shows the customer's details, the amounts, the PDF and the receipt, so the read hands out access."
   },
   {
    "name": "STRIPE_GET_INVOICES_INVOICE_LINES",
@@ -1367,8 +1368,9 @@
   },
   {
    "name": "STRIPE_LIST_CHECKOUT_SESSIONS",
-   "class": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Answers an open Checkout Session with its url, Stripe's hosted payment page (Stripe's Checkout Session reference): it opens with no sign-in and shows the amount, the line items and the customer's email where set, and lets anyone holding it pay, so the call hands out access. A session completed or expired answers no url."
   },
   {
    "name": "STRIPE_LIST_CLIMATE_ORDERS",
@@ -1454,8 +1456,9 @@
   },
   {
    "name": "STRIPE_LIST_INVOICES",
-   "class": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Answers invoices, each finalized one with its hosted_invoice_url and invoice_pdf (Stripe's invoice reference): the hosted page opens with no sign-in and shows the customer's details, the amounts, the PDF and the receipt, so the read hands out access."
   },
   {
    "name": "STRIPE_LIST_INVOICE_PAYMENTS",
@@ -1730,8 +1733,9 @@
   },
   {
    "name": "STRIPE_POST_V1_CHECKOUT_SESSIONS_RETRIEVE_A_CHECKOUT",
-   "class": "write",
-   "why": "Edits description or metadata only."
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Answers an open Checkout Session with its url, Stripe's hosted payment page (Stripe's Checkout Session reference): it opens with no sign-in and shows the amount, the line items and the customer's email where set, and lets anyone holding it pay, so the call hands out access. A session completed or expired answers no url. It edits only the session's metadata, but answers the session whole, url included."
   },
   {
    "name": "STRIPE_POST_V1_CREDIT_NOTES_CREDIT_NOTE2",
@@ -1890,8 +1894,9 @@
   },
   {
    "name": "STRIPE_RETRIEVE_CHECKOUT_SESSION",
-   "class": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Answers an open Checkout Session with its url, Stripe's hosted payment page (Stripe's Checkout Session reference): it opens with no sign-in and shows the amount, the line items and the customer's email where set, and lets anyone holding it pay, so the call hands out access. A session completed or expired answers no url."
   },
   {
    "name": "STRIPE_RETRIEVE_CUSTOMER",
@@ -1925,8 +1930,9 @@
   },
   {
    "name": "STRIPE_SEARCH_INVOICES",
-   "class": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Answers invoices, each finalized one with its hosted_invoice_url and invoice_pdf (Stripe's invoice reference): the hosted page opens with no sign-in and shows the customer's details, the amounts, the PDF and the receipt, so the read hands out access."
   },
   {
    "name": "STRIPE_SEARCH_PAYMENT_INTENTS",

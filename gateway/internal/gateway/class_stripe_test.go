@@ -67,7 +67,7 @@ var stripePlainWrites = []string{
 	"STRIPE_CREATE_REPORT_RUN", "STRIPE_CREATE_SHIPPING_RATE", "STRIPE_CREATE_TAX_CALCULATION",
 	"STRIPE_CREATE_TAX_ID", "STRIPE_CREATE_TAX_RATE", "STRIPE_CREATE_TERMINAL_LOCATION", "STRIPE_CREATE_TEST_CLOCK",
 	"STRIPE_DEACTIVATE_BILLING_ALERT", "STRIPE_DOWNLOAD_FILE_CONTENTS", "STRIPE_DOWNLOAD_QUOTE_PDF",
-	"STRIPE_POST_V1_CHECKOUT_SESSIONS_RETRIEVE_A_CHECKOUT", "STRIPE_POST_V1_CUSTOMERS_SEARCH_CUSTOMERS",
+	"STRIPE_POST_V1_CUSTOMERS_SEARCH_CUSTOMERS",
 	"STRIPE_POST_V1_PLANS_OVERVIEW", "STRIPE_POST_V1_TAX_RATES_TAX_RATE2", "STRIPE_REACTIVATE_BILLING_METER",
 	"STRIPE_SUCCEED_TEST_TERMINAL_READER_INPUT_COLLECTION", "STRIPE_TIMEOUT_TEST_TERMINAL_READER_INPUT_COLLECTION",
 	"STRIPE_UPDATE_BILLING_METER", "STRIPE_UPDATE_CUSTOMER_BALANCE_TXN", "STRIPE_UPDATE_TERMINAL_LOCATION",
@@ -76,10 +76,13 @@ var stripePlainWrites = []string{
 
 // stripeClassCounts are the table's rows per class. A row moved from one
 // class to another (money to irreversible, delete to write) changes them.
-// Four reads moved to irreversible: retrieving and listing file links, and
-// files with their links, answer the same public url as creating one
-// (hands_out link).
-var stripeClassCounts = map[Class]int{ClassRead: 153, ClassWrite: 32, ClassIrreversible: 57, ClassDelete: 17, ClassMoney: 169}
+// Nine reads and one write moved to irreversible (hands_out link): retrieving
+// and listing file links, and files with their links, answer the same public
+// url as creating one; retrieving, listing and searching invoices answer a
+// finalized invoice's hosted page and PDF; and retrieving, listing and
+// updating a Checkout Session answer an open session's hosted payment page.
+// Each opens with no sign-in.
+var stripeClassCounts = map[Class]int{ClassRead: 148, ClassWrite: 31, ClassIrreversible: 63, ClassDelete: 17, ClassMoney: 169}
 
 // stripeReviewed are rows the reviewer classed above what the rules alone
 // give, one or more per class, with what the call does that its name
@@ -106,6 +109,12 @@ var stripeReviewed = []struct {
 	{"STRIPE_LIST_FILE_LINKS", ClassIrreversible, "answers file links' public urls"},
 	{"STRIPE_GET_FILES_FILE", ClassIrreversible, "answers a file with its links' public urls"},
 	{"STRIPE_LIST_FILES", ClassIrreversible, "answers files with their links' public urls"},
+	{"STRIPE_GET_INVOICES_INVOICE", ClassIrreversible, "answers an invoice's hosted page and PDF links"},
+	{"STRIPE_LIST_INVOICES", ClassIrreversible, "answers invoices' hosted page and PDF links"},
+	{"STRIPE_SEARCH_INVOICES", ClassIrreversible, "answers invoices' hosted page and PDF links"},
+	{"STRIPE_RETRIEVE_CHECKOUT_SESSION", ClassIrreversible, "answers an open session's hosted payment page"},
+	{"STRIPE_LIST_CHECKOUT_SESSIONS", ClassIrreversible, "answers open sessions' hosted payment pages"},
+	{"STRIPE_POST_V1_CHECKOUT_SESSIONS_RETRIEVE_A_CHECKOUT", ClassIrreversible, "answers the session it edits, its hosted payment page included"},
 	{"STRIPE_ATTACH_PRODUCT_FEATURE", ClassIrreversible, "grants a feature to every customer of the product"},
 	{"STRIPE_UPDATE_EVENT_DESTINATION", ClassIrreversible, "decides where the account's events go"},
 	{"STRIPE_SET_READER_DISPLAY", ClassIrreversible, "shows a cart to a person at a reader"},
