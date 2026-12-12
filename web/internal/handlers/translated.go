@@ -52,6 +52,9 @@ func Translated(lang, page string, o OfferLinks) http.Handler {
 		}
 		now := o
 		now.AppStoreLive = pages.IPhoneLive(o.AppStoreLive)
+		if page == "/tafs" || page == "/tafs/download" || page == "/tafs/pricing" {
+			ctx = withTafsApp(ctx, now.PlayURL, now.AppStoreLive)
+		}
 		_ = build(now).Render(ctx, w)
 	})
 }

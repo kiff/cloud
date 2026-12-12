@@ -83,8 +83,9 @@ func TestLLMsFullPages_EveryLinkIsAPageOrExcluded(t *testing.T) {
 			t.Errorf("%s is excluded (%s); only docs, the whitepaper, /why and files are", e.Path, e.Reason)
 		}
 	}
-	if len(pages) == 0 || pages[0].Path != "/" {
-		t.Fatalf("pages = %v, want llms.txt's order, starting with /", pages)
+	// llms.txt leads with tafs, so its pages start with /tafs.
+	if len(pages) == 0 || pages[0].Path != "/tafs" {
+		t.Fatalf("pages = %v, want llms.txt's order, starting with /tafs", pages)
 	}
 	for _, p := range pages {
 		if strings.HasPrefix(p.Path, "/docs") || p.Path == "/why" || p.Path == "/whitepaper" {

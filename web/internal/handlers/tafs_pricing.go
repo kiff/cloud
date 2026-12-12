@@ -11,7 +11,7 @@ import (
 // languages are at /<lang>/tafs/pricing, with the translated pages.
 func TafsPricing(o OfferLinks) http.Handler {
 	build, _ := pages.Translation("en", "/tafs/pricing")
-	return inEnglish(htmlPage(build(o)))
+	return tafsApp(o, inEnglish(htmlPage(build(o))))
 }
 
 // PricingRedirects maps the old pricing page's paths to /tafs/pricing: /pricing

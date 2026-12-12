@@ -112,7 +112,8 @@ const siteJSONLD = `{
     },
     {
       "@type": "SoftwareApplication",
-      "name": "KIFF",
+      "@id": "https://kiff.dev/#framework",
+      "name": "KIFF Framework",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Any",
       "url": "https://kiff.dev",
@@ -131,4 +132,24 @@ const siteJSONLD = `{
 // INSIDE the tag would not execute — the whole element must be raw).
 func SiteJSONLDScript() string {
 	return `<script type="application/ld+json">` + siteJSONLD + `</script>`
+}
+
+type pageJSONLDKey struct{}
+
+// WithPageJSONLD adds a page's own structured data (a JSON-LD object) to the
+// head, after the site's: /tafs and its download and pricing pages carry the
+// tafs app's. jsonld must come from encoding/json, which writes "<" as \u003c,
+// so it can't close the script element.
+func WithPageJSONLD(ctx context.Context, jsonld string) context.Context {
+	return context.WithValue(ctx, pageJSONLDKey{}, jsonld)
+}
+
+// PageJSONLDScript is the page's own <script type="application/ld+json">
+// element, or "" when it has none (or one that could close its element).
+func PageJSONLDScript(ctx context.Context) string {
+	s, _ := ctx.Value(pageJSONLDKey{}).(string)
+	if s == "" || strings.Contains(s, "<") {
+		return ""
+	}
+	return `<script type="application/ld+json">` + s + `</script>`
 }

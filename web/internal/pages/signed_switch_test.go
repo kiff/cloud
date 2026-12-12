@@ -21,7 +21,7 @@ func TestAHeldWindowsReleaseWithNoSignedFileIsNotSignedWhateverTheSwitch(t *test
 		t.Errorf("the line under Get it: %q", got)
 	}
 	for _, a := range DesktopApps() {
-		if a.OS == "windows" && !beta(a) {
+		if a.OS == "windows" && !(beta(a) && unsignedWindows(a)) {
 			t.Errorf("the card has no beta tag: %+v", a)
 		}
 	}
