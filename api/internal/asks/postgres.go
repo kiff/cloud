@@ -41,19 +41,32 @@ func scan(row pgx.Row) (Ask, error) {
 	return a, err
 }
 
-// sqlExpire ends the open asks past their time as expired, at their time,
-// with their bodies deleted.
-const sqlExpire = `
+// sqlExpire ends one account's open asks past their time as expired, at
+// their time, with their bodies deleted; sqlExpireAsk one ask's, for a read
+// by its id. Never another account's rows, so no call locks them.
+const (
+	sqlExpire = `
 UPDATE cloud_meta.device_asks SET status = 'expired', ended_at = expires_at, body = NULL
-WHERE status = 'open' AND expires_at <= $1`
+WHERE status = 'open' AND expires_at <= $1 AND tenant_id = $2`
+	sqlExpireAsk = `
+UPDATE cloud_meta.device_asks SET status = 'expired', ended_at = expires_at, body = NULL
+WHERE status = 'open' AND expires_at <= $1 AND id = $2`
+)
 
 type execer interface {
 	Exec(ctx context.Context, sql string, args ...any) (pgconn.CommandTag, error)
 }
 
-func expire(ctx context.Context, db execer, now time.Time) error {
-	if _, err := db.Exec(ctx, sqlExpire, now.UTC()); err != nil {
+func expire(ctx context.Context, db execer, now time.Time, tenant string) error {
+	if _, err := db.Exec(ctx, sqlExpire, now.UTC(), tenant); err != nil {
 		return fmt.Errorf("expire asks: %w", err)
+	}
+	return nil
+}
+
+func expireAsk(ctx context.Context, db execer, now time.Time, id string) error {
+	if _, err := db.Exec(ctx, sqlExpireAsk, now.UTC(), id); err != nil {
+		return fmt.Errorf("expire ask: %w", err)
 	}
 	return nil
 }
@@ -80,7 +93,7 @@ func paused(ctx context.Context, db pgx.Tx, tenant, computer string) (bool, erro
 
 func (s *PostgresStore) Open(ctx context.Context, a Ask, now time.Time) error {
 	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
-		if err := expire(ctx, tx, now); err != nil {
+		if err := expire(ctx, tx, now, a.Tenant); err != nil {
 			return err
 		}
 		// One computer's asks, one at a time: the pause check and the insert
@@ -119,7 +132,7 @@ func (s *PostgresStore) Open(ctx context.Context, a Ask, now time.Time) error {
 }
 
 func (s *PostgresStore) Get(ctx context.Context, id string, now time.Time) (Ask, error) {
-	if err := expire(ctx, s.pool, now); err != nil {
+	if err := expireAsk(ctx, s.pool, now, id); err != nil {
 		return Ask{}, err
 	}
 	a, err := scan(s.pool.QueryRow(ctx, `SELECT `+columns+` FROM cloud_meta.device_asks WHERE id = $1`, id))
@@ -133,7 +146,7 @@ func (s *PostgresStore) Get(ctx context.Context, id string, now time.Time) (Ask,
 }
 
 func (s *PostgresStore) OpenFor(ctx context.Context, tenant, phone string, now time.Time) ([]Ask, error) {
-	if err := expire(ctx, s.pool, now); err != nil {
+	if err := expire(ctx, s.pool, now, tenant); err != nil {
 		return nil, err
 	}
 	rows, err := s.pool.Query(ctx, `SELECT `+columns+` FROM cloud_meta.device_asks
@@ -149,7 +162,7 @@ func (s *PostgresStore) OpenFor(ctx context.Context, tenant, phone string, now t
 }
 
 func (s *PostgresStore) Decline(ctx context.Context, id, tenant, phone string, now time.Time) (Ask, error) {
-	if err := expire(ctx, s.pool, now); err != nil {
+	if err := expire(ctx, s.pool, now, tenant); err != nil {
 		return Ask{}, err
 	}
 	a, err := scan(s.pool.QueryRow(ctx, `UPDATE cloud_meta.device_asks SET status = 'declined', ended_at = $4, body = NULL
@@ -168,7 +181,7 @@ func (s *PostgresStore) Decline(ctx context.Context, id, tenant, phone string, n
 }
 
 func (s *PostgresStore) Close(ctx context.Context, id, phone, method, path, bodySHA256 string, now time.Time) (Ask, bool, error) {
-	if err := expire(ctx, s.pool, now); err != nil {
+	if err := expireAsk(ctx, s.pool, now, id); err != nil {
 		return Ask{}, false, err
 	}
 	a, err := scan(s.pool.QueryRow(ctx, `UPDATE cloud_meta.device_asks SET status = 'done', ended_at = $6, body = NULL
@@ -188,7 +201,7 @@ func (s *PostgresStore) Close(ctx context.Context, id, phone, method, path, body
 }
 
 func (s *PostgresStore) EndFor(ctx context.Context, tenant, device string, now time.Time) (int, error) {
-	if err := expire(ctx, s.pool, now); err != nil {
+	if err := expire(ctx, s.pool, now, tenant); err != nil {
 		return 0, err
 	}
 	tag, err := s.pool.Exec(ctx, `UPDATE cloud_meta.device_asks SET status = 'ended', ended_at = $3, body = NULL
@@ -202,7 +215,7 @@ func (s *PostgresStore) EndFor(ctx context.Context, tenant, device string, now t
 func (s *PostgresStore) Paused(ctx context.Context, tenant, computer string, now time.Time) (bool, error) {
 	var out bool
 	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
-		if err := expire(ctx, tx, now); err != nil {
+		if err := expire(ctx, tx, now, tenant); err != nil {
 			return err
 		}
 		var err error
@@ -213,7 +226,7 @@ func (s *PostgresStore) Paused(ctx context.Context, tenant, computer string, now
 }
 
 func (s *PostgresStore) LiftPause(ctx context.Context, tenant, computer string, now time.Time) error {
-	if err := expire(ctx, s.pool, now); err != nil {
+	if err := expire(ctx, s.pool, now, tenant); err != nil {
 		return err
 	}
 	_, err := s.pool.Exec(ctx, `INSERT INTO cloud_meta.device_ask_pauses (tenant_id, computer_id, lifted_at) VALUES ($1, $2, $3)

@@ -137,7 +137,9 @@ func BodySHA256(body []byte) string {
 
 // pausedBy reports whether misses (the ends of declined and expired asks,
 // after the last lift) hold Misses within any MissWindow. Once they do, the
-// pause stays until it's lifted.
+// pause stays until it's lifted, or until those misses are deleted: the prune
+// (tenant/prune.go) deletes an account's ended asks only for the test
+// accounts it lists.
 func pausedBy(misses []time.Time) bool {
 	slices.SortFunc(misses, func(a, b time.Time) int { return a.Compare(b) })
 	for i := 0; i+Misses-1 < len(misses); i++ {

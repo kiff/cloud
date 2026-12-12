@@ -7,6 +7,11 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/kiff/cloud/api/internal/tenant"
+	"github.com/kiff/cloud/api/internal/testdb"
 )
 
 var hosts = Hosts{KIFF: "api.kiff.test", Tafs: "cloud.tafs.test"}
@@ -128,78 +133,82 @@ func ask(id, computer string, at time.Time) Ask {
 // Refused: ask_open, then asks_paused from the fourth miss on, until lifted; an ended ask holds no body
 func TestOneAskAtATimeAndThreeMissesPauseTheComputer(t *testing.T) {
 	ctx := context.Background()
-	s := NewMemoryStore()
-	t0 := time.Date(2026, 12, 12, 16, 0, 0, 0, time.UTC)
-	if err := s.Open(ctx, ask("a1", "dev_mac", t0), t0); err != nil {
-		t.Fatal(err)
-	}
-	if err := s.Open(ctx, ask("a2", "dev_mac", t0), t0); !errors.Is(err, ErrOpen) {
-		t.Fatalf("a second open ask: %v", err)
-	}
-	if err := s.Open(ctx, ask("b1", "dev_linux", t0), t0); err != nil {
-		t.Fatalf("another computer's ask: %v", err)
-	}
-	// Three expiries within the hour.
-	at := t0
-	for i, id := range []string{"a1", "a3", "a4"} {
-		if i > 0 {
-			if err := s.Open(ctx, ask(id, "dev_mac", at), at); err != nil {
-				t.Fatalf("ask %s: %v", id, err)
+	for name, mk := range stores(t) {
+		t.Run(name, func(t *testing.T) {
+			s := mk()
+			t0 := time.Date(2026, 12, 12, 16, 0, 0, 0, time.UTC)
+			if err := s.Open(ctx, ask("a1", "dev_mac", t0), t0); err != nil {
+				t.Fatal(err)
 			}
-		}
-		at = at.Add(Lifetime + time.Second)
-		got, err := s.Get(ctx, id, at)
-		if err != nil || got.Status != StatusExpired || got.Body != nil || got.EndedAt == nil || !got.EndedAt.Equal(got.ExpiresAt) {
-			t.Fatalf("ask %s after its time: %+v %v", id, got, err)
-		}
-	}
-	if err := s.Open(ctx, ask("a5", "dev_mac", at), at); !errors.Is(err, ErrPaused) {
-		t.Fatalf("the fourth ask: %v", err)
-	}
-	// Still paused an hour later: only the phone lifts it.
-	later := at.Add(2 * time.Hour)
-	if err := s.Open(ctx, ask("a6", "dev_mac", later), later); !errors.Is(err, ErrPaused) {
-		t.Fatalf("two hours on: %v", err)
-	}
-	if p, _ := s.Paused(ctx, "t1", "dev_linux", later); p {
-		t.Fatal("another computer is paused")
-	}
-	if err := s.LiftPause(ctx, "t1", "dev_mac", later); err != nil {
-		t.Fatal(err)
-	}
-	if err := s.Open(ctx, ask("a7", "dev_mac", later), later); err != nil {
-		t.Fatalf("after the lift: %v", err)
-	}
-	// Declines count as expiries do.
-	for i, id := range []string{"a7", "a8", "a9"} {
-		if i > 0 {
-			if err := s.Open(ctx, ask(id, "dev_mac", later), later); err != nil {
-				t.Fatalf("ask %s: %v", id, err)
+			if err := s.Open(ctx, ask("a2", "dev_mac", t0), t0); !errors.Is(err, ErrOpen) {
+				t.Fatalf("a second open ask: %v", err)
 			}
-		}
-		later = later.Add(time.Minute)
-		got, err := s.Decline(ctx, id, "t1", "dev_phone", later)
-		if err != nil || got.Status != StatusDeclined || got.Body != nil {
-			t.Fatalf("decline %s: %+v %v", id, got, err)
-		}
-	}
-	if err := s.Open(ctx, ask("a10", "dev_mac", later), later); !errors.Is(err, ErrPaused) {
-		t.Fatalf("after three declines: %v", err)
-	}
-	// Three misses spread over more than an hour pause nothing.
-	s2 := NewMemoryStore()
-	at = t0
-	for _, id := range []string{"c1", "c2", "c3"} {
-		if err := s2.Open(ctx, ask(id, "dev_mac", at), at); err != nil {
-			t.Fatalf("ask %s: %v", id, err)
-		}
-		at = at.Add(40 * time.Minute)
-		if _, err := s2.Decline(ctx, id, "t1", "dev_phone", at.Add(-39*time.Minute)); err != nil {
-			t.Fatal(err)
-		}
-	}
-	if err := s2.Open(ctx, ask("c4", "dev_mac", at), at); err != nil {
-		t.Fatalf("three misses over 80 minutes paused the computer: %v", err)
+			if err := s.Open(ctx, ask("b1", "dev_linux", t0), t0); err != nil {
+				t.Fatalf("another computer's ask: %v", err)
+			}
+			// Three expiries within the hour.
+			at := t0
+			for i, id := range []string{"a1", "a3", "a4"} {
+				if i > 0 {
+					if err := s.Open(ctx, ask(id, "dev_mac", at), at); err != nil {
+						t.Fatalf("ask %s: %v", id, err)
+					}
+				}
+				at = at.Add(Lifetime + time.Second)
+				got, err := s.Get(ctx, id, at)
+				if err != nil || got.Status != StatusExpired || got.Body != nil || got.EndedAt == nil || !got.EndedAt.Equal(got.ExpiresAt) {
+					t.Fatalf("ask %s after its time: %+v %v", id, got, err)
+				}
+			}
+			if err := s.Open(ctx, ask("a5", "dev_mac", at), at); !errors.Is(err, ErrPaused) {
+				t.Fatalf("the fourth ask: %v", err)
+			}
+			// Still paused an hour later: only the phone lifts it.
+			later := at.Add(2 * time.Hour)
+			if err := s.Open(ctx, ask("a6", "dev_mac", later), later); !errors.Is(err, ErrPaused) {
+				t.Fatalf("two hours on: %v", err)
+			}
+			if p, _ := s.Paused(ctx, "t1", "dev_linux", later); p {
+				t.Fatal("another computer is paused")
+			}
+			if err := s.LiftPause(ctx, "t1", "dev_mac", later); err != nil {
+				t.Fatal(err)
+			}
+			if err := s.Open(ctx, ask("a7", "dev_mac", later), later); err != nil {
+				t.Fatalf("after the lift: %v", err)
+			}
+			// Declines count as expiries do.
+			for i, id := range []string{"a7", "a8", "a9"} {
+				if i > 0 {
+					if err := s.Open(ctx, ask(id, "dev_mac", later), later); err != nil {
+						t.Fatalf("ask %s: %v", id, err)
+					}
+				}
+				later = later.Add(time.Minute)
+				got, err := s.Decline(ctx, id, "t1", "dev_phone", later)
+				if err != nil || got.Status != StatusDeclined || got.Body != nil {
+					t.Fatalf("decline %s: %+v %v", id, got, err)
+				}
+			}
+			if err := s.Open(ctx, ask("a10", "dev_mac", later), later); !errors.Is(err, ErrPaused) {
+				t.Fatalf("after three declines: %v", err)
+			}
+			// Three misses spread over more than an hour pause nothing.
+			s2 := mk()
+			at = t0
+			for _, id := range []string{"c1", "c2", "c3"} {
+				if err := s2.Open(ctx, ask(id, "dev_mac", at), at); err != nil {
+					t.Fatalf("ask %s: %v", id, err)
+				}
+				at = at.Add(40 * time.Minute)
+				if _, err := s2.Decline(ctx, id, "t1", "dev_phone", at.Add(-39*time.Minute)); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := s2.Open(ctx, ask("c4", "dev_mac", at), at); err != nil {
+				t.Fatalf("three misses over 80 minutes paused the computer: %v", err)
+			}
+		})
 	}
 }
 
@@ -211,56 +220,99 @@ func TestOneAskAtATimeAndThreeMissesPauseTheComputer(t *testing.T) {
 // Refused: changed (the ask stays open), no_such_ask, ended
 func TestOnlyTheAskedRequestByItsPhoneClosesTheAsk(t *testing.T) {
 	ctx := context.Background()
-	s := NewMemoryStore()
-	c := Closer{Store: s}
-	t0 := time.Date(2026, 12, 12, 16, 0, 0, 0, time.UTC)
-	a := ask("a1", "dev_mac", t0)
-	if err := s.Open(ctx, a, t0); err != nil {
+	for name, mk := range stores(t) {
+		t.Run(name, func(t *testing.T) {
+			s := mk()
+			c := Closer{Store: s}
+			t0 := time.Date(2026, 12, 12, 16, 0, 0, 0, time.UTC)
+			a := ask("a1", "dev_mac", t0)
+			if err := s.Open(ctx, a, t0); err != nil {
+				t.Fatal(err)
+			}
+			other := BodySHA256([]byte(`{"x":2}`))
+			for _, try := range []struct {
+				tenant, phone, service, method, path, sum, want string
+			}{
+				{"t1", "dev_other", ServiceKIFF, a.Method, a.Path, a.BodySHA256, ClosedNone},
+				{"t2", "dev_phone", ServiceKIFF, a.Method, a.Path, a.BodySHA256, ClosedNone},
+				{"t1", "dev_phone", ServiceTafs, a.Method, a.Path, a.BodySHA256, ClosedChanged},
+				{"t1", "dev_phone", ServiceKIFF, a.Method, a.Path, other, ClosedChanged},
+				{"t1", "dev_phone", ServiceKIFF, a.Method, a.Path + "?x=1", a.BodySHA256, ClosedChanged},
+				{"t1", "dev_phone", ServiceKIFF, http.MethodPut, a.Path, a.BodySHA256, ClosedChanged},
+			} {
+				got, err := c.CloseAsk(ctx, "a1", try.tenant, try.phone, try.service, try.method, try.path, try.sum, t0)
+				if err != nil || got != try.want {
+					t.Fatalf("%+v: %s %v", try, got, err)
+				}
+			}
+			if got, _ := s.Get(ctx, "a1", t0); got.Status != StatusOpen || string(got.Body) != `{"x":1}` {
+				t.Fatalf("a changed request touched the ask: %+v", got)
+			}
+			if _, err := s.Decline(ctx, "a1", "t1", "dev_other", t0); !errors.Is(err, ErrNotFound) {
+				t.Fatalf("another phone's decline: %v", err)
+			}
+			if got, err := c.CloseAsk(ctx, "a1", "t1", "dev_phone", ServiceKIFF, a.Method, a.Path, a.BodySHA256, t0); err != nil || got != ClosedDone {
+				t.Fatalf("the asked request, by its phone: %s %v", got, err)
+			}
+			if got, _ := s.Get(ctx, "a1", t0); got.Status != StatusDone || got.Body != nil {
+				t.Fatalf("after done: %+v", got)
+			}
+			if got, _ := c.CloseAsk(ctx, "a1", "t1", "dev_phone", ServiceKIFF, a.Method, a.Path, a.BodySHA256, t0); got != ClosedChanged {
+				t.Fatalf("closing a done ask again: %s", got)
+			}
+			// The phone removed: the open asks to it end, bodies gone.
+			if err := s.Open(ctx, ask("a2", "dev_mac", t0), t0); err != nil {
+				t.Fatal(err)
+			}
+			if n, err := s.EndFor(ctx, "t1", "dev_phone", t0); err != nil || n != 1 {
+				t.Fatalf("end for the phone: %d %v", n, err)
+			}
+			if got, _ := s.Get(ctx, "a2", t0); got.Status != StatusEnded || got.Body != nil {
+				t.Fatalf("after the phone's removal: %+v", got)
+			}
+			// An ended ask doesn't count toward a pause.
+			if p, _ := s.Paused(ctx, "t1", "dev_mac", t0); p {
+				t.Fatal("ended asks paused the computer")
+			}
+		})
+	}
+}
+
+// stores are the stores the contract tests run on: memory always, and
+// Postgres when KIFF_TEST_POSTGRES_URL is set (CI's test job), so its SQL
+// runs too: the open-ask lock, the close's WHERE status='open', and the
+// expiry. Each call gives an empty store.
+func stores(t *testing.T) map[string]func() Store {
+	t.Helper()
+	out := map[string]func() Store{"memory": func() Store { return NewMemoryStore() }}
+	url := testdb.URL(t)
+	if url == "" {
+		return out
+	}
+	ctx := context.Background()
+	pool, err := pgxpool.New(ctx, url)
+	if err != nil {
 		t.Fatal(err)
 	}
-	other := BodySHA256([]byte(`{"x":2}`))
-	for _, try := range []struct {
-		tenant, phone, service, method, path, sum, want string
-	}{
-		{"t1", "dev_other", ServiceKIFF, a.Method, a.Path, a.BodySHA256, ClosedNone},
-		{"t2", "dev_phone", ServiceKIFF, a.Method, a.Path, a.BodySHA256, ClosedNone},
-		{"t1", "dev_phone", ServiceTafs, a.Method, a.Path, a.BodySHA256, ClosedChanged},
-		{"t1", "dev_phone", ServiceKIFF, a.Method, a.Path, other, ClosedChanged},
-		{"t1", "dev_phone", ServiceKIFF, a.Method, a.Path + "?x=1", a.BodySHA256, ClosedChanged},
-		{"t1", "dev_phone", ServiceKIFF, http.MethodPut, a.Path, a.BodySHA256, ClosedChanged},
-	} {
-		got, err := c.CloseAsk(ctx, "a1", try.tenant, try.phone, try.service, try.method, try.path, try.sum, t0)
-		if err != nil || got != try.want {
-			t.Fatalf("%+v: %s %v", try, got, err)
+	t.Cleanup(pool.Close)
+	if err := tenant.ApplyCloudMeta(ctx, pool); err != nil {
+		t.Fatal(err)
+	}
+	if err := ApplySchema(ctx, pool); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{"t1", "t2"} {
+		if _, err := pool.Exec(ctx, `INSERT INTO cloud_meta.tenants (id, slug, display_name) VALUES ($1, 'asks-'||$1, $1) ON CONFLICT (id) DO NOTHING`, id); err != nil {
+			t.Fatal(err)
 		}
 	}
-	if got, _ := s.Get(ctx, "a1", t0); got.Status != StatusOpen || string(got.Body) != `{"x":1}` {
-		t.Fatalf("a changed request touched the ask: %+v", got)
+	out["postgres"] = func() Store {
+		for _, q := range []string{`DELETE FROM cloud_meta.device_asks WHERE tenant_id IN ('t1', 't2')`, `DELETE FROM cloud_meta.device_ask_pauses WHERE tenant_id IN ('t1', 't2')`} {
+			if _, err := pool.Exec(ctx, q); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return NewPostgresStore(pool)
 	}
-	if _, err := s.Decline(ctx, "a1", "t1", "dev_other", t0); !errors.Is(err, ErrNotFound) {
-		t.Fatalf("another phone's decline: %v", err)
-	}
-	if got, err := c.CloseAsk(ctx, "a1", "t1", "dev_phone", ServiceKIFF, a.Method, a.Path, a.BodySHA256, t0); err != nil || got != ClosedDone {
-		t.Fatalf("the asked request, by its phone: %s %v", got, err)
-	}
-	if got, _ := s.Get(ctx, "a1", t0); got.Status != StatusDone || got.Body != nil {
-		t.Fatalf("after done: %+v", got)
-	}
-	if got, _ := c.CloseAsk(ctx, "a1", "t1", "dev_phone", ServiceKIFF, a.Method, a.Path, a.BodySHA256, t0); got != ClosedChanged {
-		t.Fatalf("closing a done ask again: %s", got)
-	}
-	// The phone removed: the open asks to it end, bodies gone.
-	if err := s.Open(ctx, ask("a2", "dev_mac", t0), t0); err != nil {
-		t.Fatal(err)
-	}
-	if n, err := s.EndFor(ctx, "t1", "dev_phone", t0); err != nil || n != 1 {
-		t.Fatalf("end for the phone: %d %v", n, err)
-	}
-	if got, _ := s.Get(ctx, "a2", t0); got.Status != StatusEnded || got.Body != nil {
-		t.Fatalf("after the phone's removal: %+v", got)
-	}
-	// An ended ask doesn't count toward a pause.
-	if p, _ := s.Paused(ctx, "t1", "dev_mac", t0); p {
-		t.Fatal("ended asks paused the computer")
-	}
+	return out
 }
