@@ -47,7 +47,12 @@ func Translated(lang, page string, o OfferLinks) http.Handler {
 			w.Header().Add("Vary", "User-Agent")
 			ctx = pages.WithDevice(ctx, deviceOf(r.UserAgent()))
 		}
-		_ = build(o).Render(ctx, w)
+		if page == "/tafs" || page == "/tafs/download" {
+			dataRead(w)
+		}
+		now := o
+		now.AppStoreLive = pages.IPhoneLive(o.AppStoreLive)
+		_ = build(now).Render(ctx, w)
 	})
 }
 

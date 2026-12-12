@@ -160,6 +160,8 @@ func TestGetItOffersTheComputersWhoseFileIsOut(t *testing.T) {
 		return buf.String()
 	}
 	macs(t, true, true)
+	t.Cleanup(func() { setWindowsSigned(false) })
+	setWindowsSigned(true)
 	body := render(tafsEN)
 	for _, want := range []string{
 		"On Android, iPhone and your computer now.", "macOS and Linux: a download, everywhere. Windows: a beta, signed.",

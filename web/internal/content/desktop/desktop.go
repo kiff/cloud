@@ -89,13 +89,49 @@ type Release struct {
 	// (SHA256SUMS.asc), on github.com in the same release, when it carries
 	// both: Linux's, signed with its release key. Empty otherwise.
 	Sums, SumsSignature string
+	// Signed, Signer and Notarized are what the release's own release.json
+	// says: written by its release job from the files themselves (Windows'
+	// Authenticode signature, Linux's SHA256SUMS.asc, Mac's Developer ID and
+	// Apple's notarization). A release without the file, or with one that
+	// isn't well formed, is not signed: the page never says signed on its own.
+	Signed, Notarized bool
+	Signer            string
+}
+
+// SignedFile is a release's release.json.
+const SignedFile = "release.json"
+
+var signerRE = regexp.MustCompile(`^[\p{L}\p{N} .,'&()-]{1,100}$`)
+
+// decodeSigned reads release.json; anything but a well-formed file says not signed.
+func decodeSigned(raw []byte) (signed, notarized bool, signer string) {
+	var f struct {
+		Signed    bool    `json:"signed"`
+		Signer    *string `json:"signer"`
+		Notarized bool    `json:"notarized"`
+	}
+	if json.Unmarshal(raw, &f) != nil || !f.Signed || f.Signer == nil || !signerRE.MatchString(*f.Signer) {
+		return false, false, ""
+	}
+	return true, f.Notarized, *f.Signer
 }
 
 var (
 	current      atomic.Pointer[map[string]Release]
 	notAvailable atomic.Pointer[map[string]bool]
 	generation   atomic.Uint64
+	lastRead     atomic.Int64 // unix seconds of the last read with no failure
 )
+
+// LastRead is when every computer's release was last read with no failure;
+// zero before the first. The pages send it (handlers.dataRead) so the
+// download check can tell a page that stopped reading from one that's current.
+func LastRead() time.Time {
+	if n := lastRead.Load(); n > 0 {
+		return time.Unix(n, 0).UTC()
+	}
+	return time.Time{}
+}
 
 func init() {
 	empty := map[string]Release{}
@@ -148,6 +184,7 @@ type wireRelease struct {
 		Size   int64  `json:"size"`
 		Digest string `json:"digest"`
 		URL    string `json:"browser_download_url"`
+		API    string `json:"url"`
 	} `json:"assets"`
 }
 
@@ -211,6 +248,26 @@ func offered(os string, w wireRelease) (Release, bool) {
 		return r, true
 	}
 	return Release{}, false
+}
+
+// signedAsset is the API link of a release's release.json, on the API's own
+// host and the channel's own repository, or "" when it carries none.
+func signedAsset(api string, ch Channel, w wireRelease) string {
+	base, err := url.Parse(api)
+	if err != nil {
+		return ""
+	}
+	for _, a := range w.Assets {
+		if a.Name != SignedFile || a.Size <= 0 || a.Size > 4<<10 {
+			continue
+		}
+		u, err := url.Parse(a.API)
+		if err == nil && u.Scheme == base.Scheme && u.Host == base.Host && u.User == nil &&
+			strings.HasPrefix(u.Path, base.Path+"/repos/"+ch.Repo+"/releases/assets/") {
+			return a.API
+		}
+	}
+	return ""
 }
 
 // sums is a release's SHA256SUMS and SHA256SUMS.asc, when it carries both on
@@ -295,10 +352,67 @@ func (s *Source) read(ctx context.Context, os string) (Release, bool, error) {
 	if err != nil {
 		return Release{}, false, err
 	}
+	var r Release
+	var ok bool
 	if ch.Tag != "" {
-		return decodeReleases(os, raw)
+		r, ok, err = decodeReleases(os, raw)
+	} else {
+		r, ok, err = decodeRelease(os, raw)
 	}
-	return decodeRelease(os, raw)
+	if err != nil || !ok {
+		return r, ok, err
+	}
+	if link := signedAsset(api, ch, wireOf(raw, ch.Tag != "", r.Version)); link != "" {
+		body, err := s.signedFile(ctx, client, link)
+		if err != nil {
+			// The release is read again in 10 minutes; until then its computer
+			// keeps what it had, rather than a new version without its line.
+			return Release{}, false, fmt.Errorf("%s: %w", SignedFile, err)
+		}
+		r.Signed, r.Notarized, r.Signer = decodeSigned(body)
+	}
+	return r, true, nil
+}
+
+// wireOf is the release named tag in a releases/latest answer or list.
+func wireOf(raw []byte, list bool, tag string) wireRelease {
+	if !list {
+		var w wireRelease
+		_ = json.Unmarshal(raw, &w)
+		return w
+	}
+	var ws []wireRelease
+	_ = json.Unmarshal(raw, &ws)
+	for _, w := range ws {
+		// A draft or prerelease with the same tag is never the download (decodeReleases skips both), so
+		// never the release its release.json is read from.
+		if !w.Draft && !w.Prerelease && strings.TrimSpace(w.TagName) == tag {
+			return w
+		}
+	}
+	return wireRelease{}
+}
+
+// signedFile reads a release's release.json through the API.
+func (s *Source) signedFile(ctx context.Context, client *http.Client, link string) ([]byte, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, link, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Accept", "application/octet-stream")
+	req.Header.Set("User-Agent", "kiff.dev")
+	if s.Token != "" {
+		req.Header.Set("Authorization", "Bearer "+s.Token)
+	}
+	res, err := client.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer res.Body.Close()
+	if res.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("GitHub answered %d", res.StatusCode)
+	}
+	return io.ReadAll(io.LimitReader(res.Body, 4<<10))
 }
 
 // Read reads every computer's release once and applies what it learnt. A
@@ -324,6 +438,9 @@ func (s *Source) Read(ctx context.Context) error {
 		}
 	}
 	apply(next)
+	if len(errs) == 0 {
+		lastRead.Store(time.Now().Unix())
+	}
 	return errors.Join(errs...)
 }
 
@@ -387,4 +504,25 @@ func Reset() {
 	none := map[string]bool{}
 	notAvailable.Store(&none)
 	generation.Add(1)
+}
+
+// MarkSignedForTest sets the signed line of the release held for os, as its
+// release.json would: for the pages' tests. A computer with no release held
+// is left as it is.
+func MarkSignedForTest(os string, signed bool, signer string) {
+	cur := *current.Load()
+	r, ok := cur[os]
+	if !ok {
+		return
+	}
+	next := map[string]Release{}
+	for k, v := range cur {
+		next[k] = v
+	}
+	r.Signed, r.Signer = signed, ""
+	if signed {
+		r.Signer = signer
+	}
+	next[os] = r
+	apply(next)
 }
