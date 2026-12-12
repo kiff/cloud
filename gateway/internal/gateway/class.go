@@ -243,13 +243,26 @@ var accessName = regexp.MustCompile(`(^|_)((temp|temporary|signed|presigned|expi
 
 // readThrough is a name whose link is what the read goes by, not what it
 // returns: get_drive_item_by_sharing_url reads the item a link names.
-var readThrough = regexp.MustCompile(`_(by|from|via|with)_[a-z_]*(link|links|url|urls|uri|token|tokens)$`)
+var readThrough = regexp.MustCompile(`_(by|from|via|with)_[a-z0-9_]*(link|links|url|urls|uri|token|tokens)$`)
 
 // handsOutAccess says the name n ends in a link or credential that lets its
-// holder in (accessName), and isn't one the read goes by (readThrough).
+// holder in (accessName), once what the read goes by (readThrough:
+// BY_SHARING_URL, FROM_REFRESH_TOKEN) or is for (forWhat: FOR_UPLOAD) comes
+// off. It's a backstop that only raises: what a call returns is planque's to
+// read (its response schema, and its reviewed guides), and planque lists such
+// a tool without the read-only mark, so on the managed route it's a write no
+// review proves, and asks.
 func handsOutAccess(n string) bool {
-	return accessName.MatchString(n) && !readThrough.MatchString(n)
+	for _, tail := range []*regexp.Regexp{readThrough, forWhat} {
+		if i := tail.FindStringIndex(n); i != nil {
+			n = n[:i[0]]
+		}
+	}
+	return accessName.MatchString(n)
 }
+
+// forWhat is what a name says its result is for: get_signed_url_for_upload.
+var forWhat = regexp.MustCompile(`_(for|to)_[a-z0-9_]+$`)
 
 // allVerbs are every verb a name's class is read from; on the universal
 // classes, the write verbs and show_ too, so a tool with none of them is
