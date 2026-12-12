@@ -2639,14 +2639,18 @@ func newRouter(deps routerDeps) http.Handler {
 		opsOpts = append(opsOpts, handlers.WithOpsSwitches(sw))
 		handlers.Switches{Store: sw}.Register(authed)
 	}
-	// A product's picture for the purchase companion, only for the shops on
-	// KIFF's shop list (KIFF_COMMERCE_SHOPS, "id=host,host;…"); with none,
-	// the route isn't served.
-	if shops, err := thumb.ParseShops(os.Getenv("KIFF_COMMERCE_SHOPS")); err != nil {
-		deps.logger.Error("commerce thumbs off: KIFF_COMMERCE_SHOPS doesn't read", "err", err)
-	} else if len(shops) > 0 {
-		thumb.Handler{Fetcher: thumb.New(), Shops: shops, Pace: thumb.NewPace(), Logger: deps.logger}.Register(authed)
-		deps.logger.Info("commerce thumbs on", "shops", shops.IDs())
+	// A product's picture for the purchase companion, on any site (row 24):
+	// only from a host planque saw the account's own page load, which its
+	// connector key registers (thumb.HostsHandler). Postgres only: with no
+	// database, neither route is served.
+	if deps.pool != nil {
+		if err := thumb.ApplyPictureHostsSchema(context.Background(), deps.pool); err != nil {
+			deps.logger.Error("commerce thumbs off: picture hosts schema", "err", err)
+		} else {
+			hosts := thumb.PostgresPictureHosts{Pool: deps.pool}
+			thumb.Handler{Fetcher: thumb.New(), Hosts: hosts, Pace: thumb.NewPace(), Logger: deps.logger}.Register(authed)
+			thumb.HostsHandler{Hosts: hosts, Logger: deps.logger}.Register(authed)
+		}
 	}
 	// The integration proofs' monitoring page and replay. The events'
 	// reader (the private reports bucket) isn't wired yet, so the replay

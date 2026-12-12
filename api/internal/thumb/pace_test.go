@@ -174,7 +174,7 @@ func TestHandlerPausesABusyShop(t *testing.T) {
 	c := &fakeClock{t: time.Unix(1_800_000_000, 0)}
 	h.Pace = testPace(c)
 	h.Logger = slog.New(slog.NewTextHandler(&logs, nil))
-	body := `{"shop":"shop","image_url":"http://shop.test/a.png"}`
+	body := `{"image_url":"http://shop.test/a.png"}`
 	var answers []string
 	for i := 0; i < 5; i++ {
 		w := post(h, key, body)
@@ -230,13 +230,13 @@ func TestHandlerFreesTheShopOnPanic(t *testing.T) {
 	panicked := false
 	func() {
 		defer func() { panicked = recover() != nil }()
-		h.fetch(context.Background(), "t_a", request{Shop: "shop", ImageURL: "http://shop.test/a.png"})
+		h.fetch(context.Background(), "t_acme", request{ImageURL: "http://shop.test/a.png"})
 	}()
 	if !panicked {
 		t.Fatal("no panic")
 	}
-	if _, out := h.Pace.Admit("t_a", "shop"); out != "" {
-		t.Fatalf("the shop's place is still held: %s", out)
+	if _, out := h.Pace.Admit("t_acme", "shop.test"); out != "" {
+		t.Fatalf("the host's place is still held: %s", out)
 	}
 }
 
@@ -257,15 +257,17 @@ func TestSlowShopIsBusy(t *testing.T) {
 	}
 }
 
-// An address the rules refuse spends no pace.
+// An address the rules refuse, or a host no registration holds, spends no pace.
 func TestRefusedAddressSpendsNoPace(t *testing.T) {
 	h := handlerFor(t, nil, io.Discard)
 	c := &fakeClock{t: time.Unix(1_800_000_000, 0)}
 	h.Pace = testPace(c)
 	for i := 0; i < 3*DefaultShopBurst; i++ {
-		if _, err := h.fetch(context.Background(), "t_a", request{Shop: "shop", ImageURL: "http://other.test/a.png"}); err == nil {
-			t.Fatal("fetched off the shop")
+		for _, u := range []string{"http://other.test/a.png", "http://127.0.0.1/a.png"} {
+			if _, err := h.fetch(context.Background(), "t_acme", request{ImageURL: u}); err == nil {
+				t.Fatal("fetched off the page's hosts")
+			}
 		}
 	}
-	admitted(t, h.Pace, "t_a", "shop")(nil)
+	admitted(t, h.Pace, "t_acme", "other.test")(nil)
 }

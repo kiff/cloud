@@ -95,6 +95,8 @@ var cloudMetaErased = []string{
 	// included voice seconds.
 	"voice_holds",
 	"voice_included",
+	// The hosts each page of the account's runs loaded its pictures from.
+	"picture_hosts",
 	// Which task each pack paid for, and the members' requests for packs
 	// or a raise (their reasons and the answers' notes).
 	"task_pack_draws",
