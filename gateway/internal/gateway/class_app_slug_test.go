@@ -28,7 +28,7 @@ func TestATwoWordAppComesOffByTheConnectionsApp(t *testing.T) {
 		{"agent_mail", "AGENT_MAIL_LIST_INBOXES", true, ClassRead, ClassRead, "", "two words, the slug with underscores"},
 		{"agent-mail", "AGENT_MAIL_GET_MESSAGE", true, ClassRead, ClassRead, "", "two words, a get"},
 		{"agent-mail", "AGENT_MAIL_QUERY_METRICS", true, ClassWrite, ClassRead, "", "two words, a marked read (query_) on the universal classes"},
-		{"agent-mail", "AGENT_MAIL_CREATE_DRAFT", false, ClassWrite, ClassWrite, "", "two words, a write: a write, no longer unknown"},
+		{"agent-mail", "AGENT_MAIL_CREATE_POD", false, ClassWrite, ClassWrite, "", "two words, a write: a write, no longer unknown"},
 		{"agent-mail", "AGENT_MAIL_SEND_MESSAGE", false, ClassIrreversible, ClassIrreversible, "", "two words, a send"},
 		{"agent-mail", "AGENT_MAIL_DELETE_INBOX", false, ClassDelete, ClassDelete, "", "two words, a delete"},
 		{"zoho-books", "ZOHO_BOOKS_LIST_INVOICES", true, ClassRead, ClassRead, "", "two words, a read of invoices"},
@@ -161,14 +161,22 @@ func TestATwoWordAppsToolsAsTheManagedRouteServesThem(t *testing.T) {
 		t.Errorf("AGENT_MAIL_LIST_INBOXES served as %s %q, want read", c, by)
 	}
 	// A two-word app's write with no reviewed table is a write no review
-	// proves, so it's held closed; Agent Mail's table proves its drafts.
+	// proves, so it's held closed; Agent Mail's table proves its pods.
 	write := realTool{"zoho-books", "ZOHO_BOOKS_UPDATE_ITEM", "edits an item"}.managed()
 	if c, by := write.ClassBy(); c != ClassIrreversible || by != ClassByUnproved {
 		t.Errorf("ZOHO_BOOKS_UPDATE_ITEM served as %s %q, want irreversible, unproved", c, by)
 	}
-	draft := realTool{"agent-mail", "AGENT_MAIL_CREATE_DRAFT", "saves a draft"}.managed()
-	if c, by := draft.ClassBy(); c != ClassWrite || by == ClassByUnproved {
-		t.Errorf("AGENT_MAIL_CREATE_DRAFT served as %s %q, want write, by its table", c, by)
+	pod := realTool{"agent-mail", "AGENT_MAIL_CREATE_POD", "makes a pod"}.managed()
+	if c, by := pod.ClassBy(); c != ClassWrite || by == ClassByUnproved {
+		t.Errorf("AGENT_MAIL_CREATE_POD served as %s %q, want write, by its table", c, by)
+	}
+	// A draft schedules its own send (send_at), so its table holds it, never
+	// a plain write, though its name is a write.
+	for _, name := range []string{"AGENT_MAIL_CREATE_DRAFT", "AGENT_MAIL_UPDATE_DRAFT"} {
+		draft := realTool{"agent-mail", name, "saves a draft, sent at its send_at"}.managed()
+		if c, _ := draft.ClassBy(); c != ClassIrreversible || !draft.classReviewed(c) {
+			t.Errorf("%s served as %s, want irreversible, from its table", name, c)
+		}
 	}
 	teams := realTool{"microsoft-teams", "MICROSOFT_TEAMS_GET_CHANNEL", "reads a channel"}.managed()
 	teams.ReadOnly = true

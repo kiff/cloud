@@ -51,8 +51,8 @@
   },
   {
    "name": "AGENT_MAIL_CREATE_DRAFT",
-   "class": "write",
-   "why": "Makes or edits a draft; nothing is sent until a send tool sends it."
+   "class": "irreversible",
+   "why": "Makes or edits a draft, and its send_at schedules the send: at that time Agent Mail sends it to its to, cc and bcc, with no send tool called. It can reach people outside the account."
   },
   {
    "name": "AGENT_MAIL_CREATE_FILE",
@@ -446,8 +446,8 @@
   },
   {
    "name": "AGENT_MAIL_UPDATE_DRAFT",
-   "class": "write",
-   "why": "Makes or edits a draft; nothing is sent until a send tool sends it."
+   "class": "irreversible",
+   "why": "Makes or edits a draft, and its send_at schedules the send: at that time Agent Mail sends it to its to, cc and bcc, with no send tool called. It can reach people outside the account."
   },
   {
    "name": "AGENT_MAIL_UPDATE_INBOX",
