@@ -1,0 +1,15 @@
+{
+ "app": "excel",
+ "what": "Excel (excel): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
+ "rule": [
+  "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link."
+ ],
+ "tools": [
+  {
+   "name": "EXCEL_CREATE_UPLOAD_SESSION",
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Answers an uploadUrl that takes the file's bytes with no sign-in: anyone holding it writes into the person's drive until it expires, so it hands out access."
+  }
+ ]
+}

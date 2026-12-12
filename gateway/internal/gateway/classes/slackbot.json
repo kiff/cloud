@@ -190,6 +190,7 @@
   },
   {
    "name": "SLACKBOT_ENABLE_PUBLIC_SHARING_OF_A_FILE",
+   "hands_out": "link",
    "class": "irreversible",
    "does": "lets_in",
    "why": "Gives a file a public link anyone can open."
@@ -460,6 +461,7 @@
   },
   {
    "name": "SLACKBOT_RESERVE_FILE_UPLOAD",
+   "hands_out": "link",
    "class": "irreversible",
    "does": "lets_in",
    "why": "Answers an upload_url that takes a file's bytes with no sign-in, until the upload is completed or expires: it hands out access."

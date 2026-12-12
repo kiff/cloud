@@ -223,6 +223,7 @@
   },
   {
    "name": "QUICKBOOKS_GET_ATTACHABLE",
+   "hands_out": "link",
    "class": "irreversible",
    "does": "lets_in",
    "why": "Answers the attachment's TempDownloadUri: a link anyone holding it opens the file with, signed in or not, so it hands out access."
@@ -253,6 +254,7 @@
   },
   {
    "name": "QUICKBOOKS_GET_CHANGED_ENTITIES",
+   "hands_out": "link",
    "class": "irreversible",
    "does": "lets_in",
    "why": "Reads the change feed for the entities it's given, a free list: Attachable among them answers each changed attachment with its TempDownloadUri, a link anyone holding it opens the file with, signed in or not."
@@ -535,6 +537,7 @@
   },
   {
    "name": "QUICKBOOKS_LIST_DEPARTMENTS",
+   "hands_out": "link",
    "class": "irreversible",
    "does": "lets_in",
    "why": "Takes a free query in QuickBooks' query language, and nothing holds it to its own entity: select * from Attachable answers each attachment's TempDownloadUri, a link anyone holding it opens the file with, signed in or not."
@@ -547,54 +550,63 @@
   },
   {
    "name": "QUICKBOOKS_QUERY_ACCOUNT",
+   "hands_out": "link",
    "class": "irreversible",
    "does": "lets_in",
    "why": "Takes a free query in QuickBooks' query language, and nothing holds it to its own entity: select * from Attachable answers each attachment's TempDownloadUri, a link anyone holding it opens the file with, signed in or not."
   },
   {
    "name": "QUICKBOOKS_QUERY_ACCOUNTS",
+   "hands_out": "link",
    "class": "irreversible",
    "does": "lets_in",
    "why": "Takes a free query in QuickBooks' query language, and nothing holds it to its own entity: select * from Attachable answers each attachment's TempDownloadUri, a link anyone holding it opens the file with, signed in or not."
   },
   {
    "name": "QUICKBOOKS_QUERY_ATTACHABLE",
+   "hands_out": "link",
    "class": "irreversible",
    "does": "lets_in",
    "why": "Each attachment it answers carries a TempDownloadUri: a link anyone holding it opens the file with, signed in or not, so it hands out access."
   },
   {
    "name": "QUICKBOOKS_QUERY_BILLS",
+   "hands_out": "link",
    "class": "irreversible",
    "does": "lets_in",
    "why": "Takes a free query in QuickBooks' query language, and nothing holds it to its own entity: select * from Attachable answers each attachment's TempDownloadUri, a link anyone holding it opens the file with, signed in or not."
   },
   {
    "name": "QUICKBOOKS_QUERY_CUSTOMERS",
+   "hands_out": "link",
    "class": "irreversible",
    "does": "lets_in",
    "why": "Takes a free query in QuickBooks' query language, and nothing holds it to its own entity: select * from Attachable answers each attachment's TempDownloadUri, a link anyone holding it opens the file with, signed in or not."
   },
   {
    "name": "QUICKBOOKS_QUERY_ENTITIES",
+   "hands_out": "link",
    "class": "irreversible",
    "does": "lets_in",
    "why": "Takes a free query in QuickBooks' query language, and nothing holds it to its own entity: select * from Attachable answers each attachment's TempDownloadUri, a link anyone holding it opens the file with, signed in or not."
   },
   {
    "name": "QUICKBOOKS_QUERY_ESTIMATES",
+   "hands_out": "link",
    "class": "irreversible",
    "does": "lets_in",
    "why": "Takes a free query in QuickBooks' query language, and nothing holds it to its own entity: select * from Attachable answers each attachment's TempDownloadUri, a link anyone holding it opens the file with, signed in or not."
   },
   {
    "name": "QUICKBOOKS_QUERY_INVOICES",
+   "hands_out": "link",
    "class": "irreversible",
    "does": "lets_in",
    "why": "Takes a free query in QuickBooks' query language, and nothing holds it to its own entity: select * from Attachable answers each attachment's TempDownloadUri, a link anyone holding it opens the file with, signed in or not."
   },
   {
    "name": "QUICKBOOKS_QUERY_ITEMS",
+   "hands_out": "link",
    "class": "irreversible",
    "does": "lets_in",
    "why": "Takes a free query in QuickBooks' query language, and nothing holds it to its own entity: select * from Attachable answers each attachment's TempDownloadUri, a link anyone holding it opens the file with, signed in or not."
@@ -607,6 +619,7 @@
   },
   {
    "name": "QUICKBOOKS_QUERY_VENDORS",
+   "hands_out": "link",
    "class": "irreversible",
    "does": "lets_in",
    "why": "Takes a free query in QuickBooks' query language, and nothing holds it to its own entity: select * from Attachable answers each attachment's TempDownloadUri, a link anyone holding it opens the file with, signed in or not."
