@@ -22,8 +22,8 @@ import (
 // Add this Mac (design/add-this-mac.md): tafs cloud asks whether the phone
 // signed a request and names the ask it answers. Only the phone's approval
 // key over exactly the request asked closes it as done; the device key, or
-// another body, answers changed and leaves it open; an ask that isn't this
-// phone's is no_such_ask.
+// another body, answers changed and leaves it open; the computer's own
+// request is view only; an ask that isn't this phone's is no_such_ask.
 func TestThePhonesApprovalOfTheAskedRequestClosesTheAsk(t *testing.T) {
 	t.Parallel()
 	ctx := context.Background()
@@ -58,15 +58,20 @@ func TestThePhonesApprovalOfTheAskedRequestClosesTheAsk(t *testing.T) {
 		}
 		return "t=" + ts + ",v1=" + base64.StdEncoding.EncodeToString(sig)
 	}
-	check := func(key *ecdsa.PrivateKey, b []byte, ask string) map[string]any {
+	checkAs := func(who auth.Identity, key *ecdsa.PrivateKey, b []byte, ask string) (int, map[string]any) {
 		t.Helper()
 		req, _ := json.Marshal(map[string]string{"method": http.MethodPost, "uri": path, "body_sha256": asks.BodySHA256(b), "signature": sign(key, b), "ask": ask})
 		rec := httptest.NewRecorder()
-		withFakeIdentity(policed, phone).ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/v1/me/device-signature", bytes.NewReader(req)))
+		withFakeIdentity(policed, who).ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/v1/me/device-signature", bytes.NewReader(req)))
 		out := map[string]any{}
 		_ = json.Unmarshal(rec.Body.Bytes(), &out)
-		if rec.Code != http.StatusOK {
-			t.Fatalf("the check: %d %v", rec.Code, out)
+		return rec.Code, out
+	}
+	check := func(key *ecdsa.PrivateKey, b []byte, ask string) map[string]any {
+		t.Helper()
+		code, out := checkAs(phone, key, b, ask)
+		if code != http.StatusOK {
+			t.Fatalf("the check: %d %v", code, out)
 		}
 		return out
 	}
@@ -79,6 +84,15 @@ func TestThePhonesApprovalOfTheAskedRequestClosesTheAsk(t *testing.T) {
 	}
 
 	open("ask_1")
+	// The computer itself, in phone mode, sending the same request signed by
+	// its own device key and naming the ask: refused as view only before
+	// anything is checked, and the ask stays open.
+	computerKey, computerDER := p256(t)
+	computer := auth.Identity{Subject: "user-abc", Tenant: "tenant-1", Method: auth.MethodDeveloper, MemberRole: membership.RoleAdmin,
+		DeviceKey: computerDER, DeviceSessionID: "sess-mac", DeviceID: "dev_mac", ApprovalMode: auth.ApprovalModePhone, ApprovesThrough: "dev_phone"}
+	if code, out := checkAs(computer, computerKey, body, "ask_1"); code != http.StatusForbidden || out["error"] != "view_only" || status("ask_1") != asks.StatusOpen {
+		t.Errorf("the computer's own request: %d %v, ask %s", code, out, status("ask_1"))
+	}
 	if out := check(deviceKey, body, "ask_1"); out["ask"] != asks.ClosedChanged || status("ask_1") != asks.StatusOpen {
 		t.Errorf("the device key: %v, ask %s", out["ask"], status("ask_1"))
 	}
