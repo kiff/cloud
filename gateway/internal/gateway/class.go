@@ -159,12 +159,14 @@ func ruleClassBy(t ClassedTool) (Class, bool) {
 		if !hasPrefix(n, allVerbs(t.Universal)) && hasPrefix(rest, allVerbs(t.Universal)) {
 			// The name without its app decides, and the whole name can
 			// only raise it (a money or irreversible word anywhere in it).
-			// Cut by the connection's own app, the app's name is that app's,
-			// not a word about the tool (microsoft_teams holds "team"): the
-			// words that raise are read after it.
+			// Cut by the connection's own app, the slug's later words are that
+			// app's name, not words about the tool (microsoft_teams holds
+			// "team"), so the whole name is read without them. Its first word
+			// still raises, as it always did (chargebee holds "charge").
 			whole := c
 			if bySlug {
-				whole = nameClass(ClassedTool{Destructive: t.Destructive, Universal: t.Universal}, rest)
+				first, _, _ := strings.Cut(strings.ReplaceAll(strings.ToLower(strings.TrimSpace(t.App)), "-", "_"), "_")
+				whole = nameClass(ClassedTool{Destructive: t.Destructive, Universal: t.Universal}, first+"_"+rest)
 			}
 			c = nameClass(ClassedTool{ReadOnly: t.ReadOnly, Destructive: t.Destructive, Universal: t.Universal}, rest)
 			decisive = rest

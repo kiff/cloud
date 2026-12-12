@@ -123,6 +123,34 @@ func TestASlugNeverCarriesOffTheToolsOwnWords(t *testing.T) {
 	}
 }
 
+// The slug's first word raises as it always did: only its later words are
+// the app's name and read without (microsoft_teams' team). A billing app
+// whose name holds a money word (chargebee, recharge) keeps its tools money
+// on its own connection, as with no app at all, one word or two.
+func TestTheSlugsFirstWordStillRaises(t *testing.T) {
+	for _, c := range []struct {
+		app, name string
+		readOnly  bool
+	}{
+		{"chargebee", "CHARGEBEE_CREATE_SUBSCRIPTION", false},
+		{"chargebee", "CHARGEBEE_LIST_CUSTOMERS", true},
+		{"recharge", "RECHARGE_CREATE_SUBSCRIPTION", false},
+		{"charge-desk", "CHARGE_DESK_CREATE_TICKET", false},
+		{"charge-desk", "CHARGE_DESK_LIST_TICKETS", true},
+	} {
+		for _, universal := range []bool{false, true} {
+			got := Classify(ClassedTool{App: c.app, Name: c.name, ReadOnly: c.readOnly, Universal: universal})
+			plain := Classify(ClassedTool{Name: c.name, ReadOnly: c.readOnly, Universal: universal})
+			if got != ClassMoney || plain != ClassMoney {
+				t.Errorf("%s on %q (universal %v): %s, with no app %s, want money", c.name, c.app, universal, got, plain)
+			}
+		}
+	}
+	if c := Classify(ClassedTool{App: "microsoft-teams", Name: "MICROSOFT_TEAMS_GET_CHANNEL", ReadOnly: true, Universal: true}); c != ClassRead {
+		t.Errorf("MICROSOFT_TEAMS_GET_CHANNEL on microsoft-teams: %s, want read (team is the app's name)", c)
+	}
+}
+
 // Served on the managed route, a two-word app's read is a read, and its
 // write is still irreversible until a reviewed table proves it: the cut
 // changes what the rule reads, never what a table must prove.
