@@ -264,6 +264,16 @@ func TestASealedFillIsAllowedOnlyOnceWithThePhonesRelease(t *testing.T) {
 	if rr := do(t, r.mux, keyed, http.MethodPost, "/v1/me/card-exceptions/"+sealed+"/approve-once", map[string]any{"release": testRelease(r.now, nil)}); rr.Code != http.StatusForbidden || !strings.Contains(rr.Body.String(), "device_required") {
 		t.Fatalf("approve-once with an API key: %d %s", rr.Code, rr.Body)
 	}
+	// An API key that carries the phone's device key, and signs as the phone
+	// does, is still an API key: refused, and the hold stays held.
+	keyedPhone := phone
+	keyedPhone.id.APIKey, keyedPhone.id.Method = true, auth.MethodAPIKey
+	if code, out := keyedPhone.answer(t, r, sealed, "approve-once", map[string]any{"release": testRelease(r.now, nil)}); code != http.StatusForbidden || out["error"] != "device_required" {
+		t.Fatalf("approve-once with an API key carrying a device key: %d %v", code, out)
+	}
+	if got := status(r, sealed); got != mandate.ExceptionHeld {
+		t.Fatalf("after an API key's allow, the hold is %s", got)
+	}
 	// An older app on the phone: no release.
 	for _, body := range []map[string]any{nil, {}, {"release": nil}} {
 		if code, out := phone.answer(t, r, sealed, "approve-once", body); code != http.StatusBadRequest || out["error"] != "release_required" {
