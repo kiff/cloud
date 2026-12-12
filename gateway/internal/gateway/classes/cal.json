@@ -22,6 +22,12 @@
    "hands_out": "link",
    "class": "irreversible",
    "why": "Answers an OAuth link: whoever holds it and completes it connects their own Stripe account as the team's, with no sign-in to Cal.com, so the team's payments go to them."
+  },
+  {
+   "name": "CAL_UPDATE_PRIVATE_LINK",
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Changes a private link's expiry or how many times it can be used (expiresAt, maxUsageCount), so it can widen who may book an invite-only event type, and answers the link with its bookingUrl, which anyone holding it can use with no sign-in (Cal.com's private links reference): the call hands out access."
   }
  ]
 }

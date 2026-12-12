@@ -14,3 +14,20 @@ func TestCalPrivateLinkReadsAreReviewedHandOuts(t *testing.T) {
 		}
 	}
 }
+
+// The private link's update widens who may book (expiresAt, maxUsageCount) and
+// answers the link's bookingUrl. With no row it was unproved, and a Card's
+// count answered it once opened; its reviewed row asks on every call.
+func TestCalPrivateLinkUpdateAsksEveryCall(t *testing.T) {
+	tool := realTool{"cal", "CAL_UPDATE_PRIVATE_LINK", "widens a private booking link and answers it"}.managed()
+	if c, by := tool.ClassBy(); c != ClassIrreversible || by != "" || !tool.classReviewed(c) {
+		t.Fatalf("CAL_UPDATE_PRIVATE_LINK: %s by %q, want irreversible and reviewed from the table", c, by)
+	}
+	p, err := tool.params(map[string]any{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !asksEveryCall(p) {
+		t.Errorf("CAL_UPDATE_PRIVATE_LINK: a Card's count answers it (%s=%v)", ClassParam, p[ClassParam])
+	}
+}
