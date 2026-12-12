@@ -29,7 +29,7 @@
   "A row is plain only where Shopify's reference shows nothing else the call does.",
   "A tool not in this list gets its class from the rules and is never a read by default. A tool Shopify or the catalog adds is never approved automatically."
  ],
- "to_check": "Checked against the managed catalog's Shopify list generated on 13 Nov (386 tools: 199 marked read-only, 187 writes). 381 are here. Five writes have no row yet, so they stay unproved and ask on every call: CREATE_DRAFT_ORDER, CREATE_MARKETING_EVENT, UPDATE_CUSTOMER_ADDRESS, UPDATE_DRAFT_ORDER and UPDATE_MARKETING_EVENT (each SHOPIFY_). The list cuts their inputs short, so nothing yet shows that none of the hidden ones sends or publishes; each gets its row once its full input schema is read. Anything that changes what a customer pays is money: discounts, price rules and variant prices, as Stripe's coupons and subscriptions are.",
+ "to_check": "Checked against the managed catalog's Shopify list generated on 13 Nov (386 tools: 199 marked read-only, 187 writes). 383 are here. Three writes have no row yet, so they stay unproved: refused until the owner opens them on the Card, then answered by its count: CREATE_MARKETING_EVENT, UPDATE_CUSTOMER_ADDRESS and UPDATE_MARKETING_EVENT (each SHOPIFY_). The list cuts their inputs short, so nothing yet shows that none of the hidden ones sends or publishes; each gets its row once its full input schema is read. The draft order's create and update have rows though their inputs are cut short too: they're money, the worst class, so no hidden input can raise them. Anything that changes what a customer pays is money: discounts, price rules and variant prices, as Stripe's coupons and subscriptions are.",
  "tools": [
   {
    "name": "SHOPIFY_ACCEPT_FULFILLMENT_CANCELLATION_REQUEST",
@@ -326,6 +326,13 @@
    "class": "money",
    "does": "money",
    "why": "Creates or changes a discount: it lowers what customers pay at checkout."
+  },
+  {
+   "name": "SHOPIFY_CREATE_DRAFT_ORDER",
+   "hands_out": "link",
+   "class": "money",
+   "does": "money",
+   "why": "Sets the draft's line items and its applied_discount, which decide what the customer pays at the draft's checkout, so it's money, as discounts and prices are; and it answers the draft order with its invoice_url, the checkout link that opens with no sign-in and lets anyone holding it pay (Shopify's DraftOrder reference). Money is the worst class, so the inputs the list cuts short can't raise it."
   },
   {
    "name": "SHOPIFY_CREATE_EVENT_BRIDGE_WEBHOOK_SUBSCRIPTION",
@@ -714,15 +721,17 @@
   },
   {
    "name": "SHOPIFY_GET_ABANDONMENT",
-   "class": "read",
-   "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "hands_out": "link",
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Answers an abandonment, whose abandonedCheckoutPayload carries abandonedCheckoutUrl, \"the URL for the buyer to recover their checkout\", and its cartUrl (Shopify's Abandonment and AbandonedCheckout references): the merchant sends it to the buyer to resume the purchase, so it opens with no sign-in, with the cart, prices and the buyer's details, and Shopify gates the field behind every protected customer field. Classed by the worst it can answer, the call hands out access."
   },
   {
    "name": "SHOPIFY_GET_ABANDONMENT_BY_ABANDONED_CHECKOUT_ID",
-   "class": "read",
-   "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "hands_out": "link",
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Answers an abandonment, whose abandonedCheckoutPayload carries abandonedCheckoutUrl, \"the URL for the buyer to recover their checkout\", and its cartUrl (Shopify's Abandonment and AbandonedCheckout references): the merchant sends it to the buyer to resume the purchase, so it opens with no sign-in, with the cart, prices and the buyer's details, and Shopify gates the field behind every protected customer field. Classed by the worst it can answer, the call hands out access."
   },
   {
    "name": "SHOPIFY_GET_ACCESS_SCOPES",
@@ -1021,9 +1030,10 @@
   },
   {
    "name": "SHOPIFY_GET_DRAFT_ORDER",
-   "class": "read",
-   "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "hands_out": "link",
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Answers the draft order with its invoice_url, \"the link to the checkout, which is sent to the customer in the invoice email\" (Shopify's DraftOrder reference): it opens with no sign-in, and anyone holding it sees the order's lines and prices and pays, so the read hands out access."
   },
   {
    "name": "SHOPIFY_GET_EVENT",
@@ -1605,9 +1615,10 @@
   },
   {
    "name": "SHOPIFY_LIST_DRAFT_ORDERS",
-   "class": "read",
-   "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "hands_out": "link",
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Answers each draft order with its invoice_url, the draft's checkout link (Shopify's DraftOrder reference): it opens with no sign-in, and anyone holding it sees the order's lines and prices and pays, so the call hands out access."
   },
   {
    "name": "SHOPIFY_LIST_LOCATIONS",
@@ -2191,6 +2202,13 @@
    "class": "money",
    "does": "money",
    "why": "With submit_evidence, submits the chargeback response to the card network, which decides the disputed money."
+  },
+  {
+   "name": "SHOPIFY_UPDATE_DRAFT_ORDER",
+   "hands_out": "link",
+   "class": "money",
+   "does": "money",
+   "why": "Changes the draft's line items and its applied_discount, which decide what the customer pays at the draft's checkout, so it's money, as discounts and prices are; and it answers the draft order with its invoice_url, the checkout link that opens with no sign-in and lets anyone holding it pay (Shopify's DraftOrder reference). Money is the worst class, so the inputs the list cuts short can't raise it."
   },
   {
    "name": "SHOPIFY_UPDATE_FULFILLMENT_SERVICE",

@@ -850,8 +850,9 @@
   },
   {
    "name": "STRIPE_GET_CREDIT_NOTES_ID",
+   "hands_out": "link",
    "class": "irreversible",
-   "why": "A read, but the rule classes it by its whole name, and an irreversible word (credit_note, forward) in it makes it irreversible; a table never lowers the rule."
+   "why": "Answers a credit note with its pdf, the link to download the credit note's PDF (Stripe's credit note reference), from the same hosted pages as an invoice's invoice_pdf, which opens with no sign-in, so the read hands out access, as the invoice reads do. Irreversible besides by the rule's whole-name word (credit_note)."
   },
   {
    "name": "STRIPE_GET_CREDIT_NOTES_PREVIEW",
@@ -1399,8 +1400,9 @@
   },
   {
    "name": "STRIPE_LIST_CREDIT_NOTES",
+   "hands_out": "link",
    "class": "irreversible",
-   "why": "A read, but the rule classes it by its whole name, and an irreversible word (credit_note, forward) in it makes it irreversible; a table never lowers the rule."
+   "why": "Answers each credit note with its pdf, the link to download the credit note's PDF (Stripe's credit note reference), from the same hosted pages as an invoice's invoice_pdf, which opens with no sign-in, so the call hands out access, as the invoice reads do. Irreversible besides by the rule's whole-name word (credit_note)."
   },
   {
    "name": "STRIPE_LIST_CUSTOMERS",
