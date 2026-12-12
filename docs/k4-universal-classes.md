@@ -39,7 +39,11 @@ the alias, unknown and closed. Nothing stored changes.
    - **people and access nouns** give `irreversible`: `membership`, `member`, `team`, `role`, `permission`, `invite`, `user`,
      `bank_account`, `api_key`, `webhook`, `oauth`.
 4. **Lowering needs two:** a tool is `read` only when `readOnlyHint` (planque's `read_only`) **and** a read verb agree, and
-   the vendor didn't mark it destructive (today's rule, kept). It's `write` only when its name has a verb this list knows (create, update,
+   the vendor didn't mark it destructive (today's rule, kept), and its name doesn't hand out access. A name that ends in
+   a temporary, signed, presigned, share, setup, invite or magic link, URL or URI, or an access, refresh, session or
+   bearer token (`get_temporary_link`, `get_file_signed_url`, `fetch_provider_access_token`) lets whoever holds what it
+   returns in, with no sign-in, until it expires: it's never a read, whatever its mark, and is at least `irreversible`.
+   One that reads through a link it's given (`get_drive_item_by_sharing_url`) stays a read. This only raises. It's `write` only when its name has a verb this list knows (create, update,
    add, set, move, upload, attach and the like) and nothing raised it.
 5. **The connection's money mark** (a profile's `money: true`): `money`, as today.
 6. **Unknown is closed:** a tool nothing above classes (no annotation, a name with no known verb) is `irreversible`, closed on
