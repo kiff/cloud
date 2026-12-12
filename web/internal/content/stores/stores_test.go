@@ -90,7 +90,7 @@ func newFake(t *testing.T, file string) *fake {
 		switch r.URL.Path {
 		case "/repos/kiff/tafs/releases/tags/store-state":
 			w.Write([]byte(f.release))
-		case "/repos/kiff/tafs/releases/assets/7":
+		case "/repos/kiff/tafs/releases/assets/7", "/repos/other/repo/releases/assets/7":
 			if r.Header.Get("Accept") != "application/octet-stream" {
 				w.WriteHeader(http.StatusUnsupportedMediaType)
 				return
@@ -152,6 +152,11 @@ func TestReadHoldsAGoodFileAndKeepsItThroughFailures(t *testing.T) {
 	f.release = f.releaseWith(strings.Replace(f.srv.URL, "127.0.0.1", "localhost", 1)+"/repos/kiff/tafs/releases/assets/7", true)
 	if err := src.Read(context.Background()); err == nil {
 		t.Error("an asset off the API's host read as good")
+	}
+	// On the API's own host, another repository's asset (served, so only the path check stops it).
+	f.release = f.releaseWith(f.srv.URL+"/repos/other/repo/releases/assets/7", true)
+	if err := src.Read(context.Background()); err == nil {
+		t.Error("another repository's asset read as good")
 	}
 	if s2, known := Now(); !known || s2 != s || Generation() != gen {
 		t.Fatalf("a failed read changed the state: %+v", s2)
