@@ -30,8 +30,7 @@ func hostOf(service string) string {
 // Invariant: a computer asks its phone only for the acts it would send
 // itself, and never for one that adds or removes a device, a key, a passkey
 // or a person, changes sign-in, releases the account's data, deletes the
-// account, pairs a computer or lifts an ask pause (design/add-this-mac.md,
-// qa-kiff's addition A).
+// account, pairs a computer or lifts an ask pause (design/add-this-mac.md).
 // Category: authority
 // Attack: a compromised computer asks its phone to pair another computer, release the account's data or lift its own pause
 // Refused: not_askable, for every route NeverAskable names; and the list itself must never gain one
@@ -119,8 +118,8 @@ func ask(id, computer string, at time.Time) Ask {
 
 // Invariant: one ask is open per computer; three declined or expired within
 // an hour pause its asks until the person lifts the pause; an ask expires in
-// 5 minutes; and the body goes when the ask ends, whatever the end (qa-kiff's
-// addition C).
+// 5 minutes; and the body goes when the ask ends, whatever the end
+// (design/add-this-mac.md).
 // Category: authority
 // Attack: a computer asks twice at once, or asks again and again so the person taps through, or one ask's body outlives it
 // Refused: ask_open, then asks_paused from the fourth miss on, until lifted; an ended ask holds no body

@@ -43,10 +43,10 @@ var Askable = []Route{
 	{ServiceTafs, http.MethodPost, "/v1/tafs/{taf}/trial/install"},
 }
 
-// NeverAskable are routes no ask may name, whatever Askable says (qa-kiff's
-// addition A): a compromised computer must not get its phone to add a
-// computer, a key or a person, change how anyone signs in, release the
-// account's data, delete the account, or lift its own pause.
+// NeverAskable are routes no ask may name, whatever Askable says: a
+// compromised computer must not get its phone to add a computer, a key or a
+// person, change how anyone signs in, release the account's data, delete the
+// account, or lift its own pause.
 var NeverAskable = []Route{
 	// Devices, keys and passkeys.
 	{ServiceKIFF, http.MethodPost, "/v1/me/pairings"},
