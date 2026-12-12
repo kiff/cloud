@@ -52,12 +52,14 @@ func TestAComputerInPhoneModeAsksThroughItsPhoneWhileItStands(t *testing.T) {
 			t.Errorf("%s: %q %q", id, got.ApprovalMode, got.ApprovesThrough)
 		}
 	}
-	// Another person's phone, or one with its key in software, isn't one.
+	// Another person's phone, one with its key in software, or one on another account isn't one.
 	_, opub := testDeviceKey(t, elliptic.P256())
 	oder, _ := ParseDeviceKey(opub)
 	for _, d := range []ApprovalDevice{
 		{ID: NewDeviceID(), Tenant: "tenant-9", Subject: "human-2", Name: "Bo's phone", Platform: "android", PublicKey: oder, CreatedAt: r.now},
 		{ID: NewDeviceID(), Tenant: "tenant-9", Subject: "human-1", Name: "soft phone", Platform: "android", PublicKey: oder, KeyStore: KeyStoreSoftware, CreatedAt: r.now},
+		// The same person's phone on another account they belong to: not this account's.
+		{ID: NewDeviceID(), Tenant: "tenant-other", Subject: "human-1", Name: "other account's phone", Platform: "ios", PublicKey: oder, HasApprovalKey: true, CreatedAt: r.now},
 	} {
 		if err := r.devices.Insert(r.ctx, d); err != nil {
 			t.Fatal(err)

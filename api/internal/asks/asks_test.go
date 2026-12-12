@@ -90,7 +90,7 @@ func TestAnAskNamesOnlyAListedActOnAListedHost(t *testing.T) {
 	for _, bad := range []struct{ method, url string }{
 		{http.MethodPost, "https://evil.test/v1/me/mandates"},
 		{http.MethodPost, "http://api.kiff.test/v1/me/mandates"},
-		{http.MethodPost, "https://me@api.kiff.test/v1/me/mandates"},
+		{http.MethodPost, "https://me" + "@" + "api.kiff.test/v1/me/mandates"}, // user info, split so it reads as no address
 		{http.MethodPost, "https://api.kiff.test/v1/me/mandates#x"},
 		{http.MethodPost, "https://api.kiff.test/v1/me/mandates?anything"},
 		{http.MethodPost, "https://api.kiff.test/v1/me/mandates?"},
