@@ -285,11 +285,13 @@ func nameClass(t ClassedTool, n string) Class {
 
 // accessName is a name that ends in what a read that hands out access
 // returns: a link that lets its holder in with no sign-in until it expires
-// (get_temporary_link, get_file_signed_url, get_domain_setup_link), or a
-// credential (fetch_provider_access_token). The provider's read-only mark
+// (get_temporary_link, get_file_signed_url, get_domain_setup_link), a
+// credential (fetch_provider_access_token), or a reference another user can
+// save as their own copy (Dropbox's get_copy_reference, which effectively
+// never expires). The provider's read-only mark
 // says the call changes nothing in the account, which is true, so it proves
 // nothing about who can open what the call hands out. A name only raises.
-var accessName = regexp.MustCompile(`(^|_)((temp|temporary|signed|presigned|expiring|share|shared|sharing|setup|invite|magic)(_download)?_(link|links|url|urls|uri)|(access|refresh|session|bearer)_tokens?)$|(^|_)presigned(_|$)`)
+var accessName = regexp.MustCompile(`(^|_)((temp|temporary|signed|presigned|expiring|share|shared|sharing|setup|invite|magic)(_download)?_(link|links|url|urls|uri)|(access|refresh|session|bearer)_tokens?|copy_references?)$|(^|_)presigned(_|$)`)
 
 // readThrough is a name whose link is what the read goes by, not what it
 // returns: get_drive_item_by_sharing_url reads the item a link names.

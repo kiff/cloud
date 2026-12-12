@@ -845,21 +845,21 @@
    "access": false
   },
   {
-   "case": "a schema that is an array, not an object: held, unread",
-   "tool": "ACME_GET_RECORD",
+   "case": "a schema that's a list, not an object: it can't be read, so it's held",
+   "tool": "ACME_GET_ITEM",
    "response": [],
    "access": true
   },
   {
-   "case": "a schema that is true (anything may come back): held, unread",
-   "tool": "ACME_GET_RECORD",
-   "response": true,
+   "case": "a schema that's a bare string, not an object: it can't be read, so it's held",
+   "tool": "ACME_GET_ITEM",
+   "response": "not json",
    "access": true
   },
   {
-   "case": "a schema that is a string, not a schema (as an unread one is kept): held",
-   "tool": "ACME_GET_RECORD",
-   "response": "unread",
+   "case": "a bare true schema, which allows anything: held",
+   "tool": "ACME_GET_ITEM",
+   "response": true,
    "access": true
   }
  ]

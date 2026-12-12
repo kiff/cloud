@@ -46,7 +46,8 @@ the alias, unknown and closed. Nothing stored changes.
    route it's a write no review proves and asks (`irreversible`). The shapes are pinned in
    `gateway/internal/gateway/testdata/access-responses.json`, the same file and hash as planque's. The name only
    raises, as a backstop: one that ends in a temporary, signed, presigned, share, setup, invite or magic link, URL or
-   URI, or an access, refresh, session or bearer token, once what it goes by (`_from_refresh_token`) or is for
+   URI, an access, refresh, session or bearer token, or a copy reference (Dropbox's, which another user saves as
+   their own copy and which effectively never expires), once what it goes by (`_from_refresh_token`) or is for
    (`_for_upload`) comes off, is at least `irreversible`; one that reads through a link it's given
    (`get_drive_item_by_sharing_url`) stays a read. It's `write` only when its name has a verb this list knows (create, update,
    add, set, move, upload, attach and the like) and nothing raised it.

@@ -380,7 +380,7 @@ templ downloadWatches(v DownloadView) {
 		<h2 id="dl-watch-h" class="dl-group">{ v.words().WatchTitle }</h2>
 		<div class="dl-watches">
 			@watchTile("dl-os-applewatch", "Apple Watch", "", v.shared().AppleWatch, v.shared().AppleWatch, "App Store", v.AppStoreLive, AppStoreURL)
-			@watchTile("dl-os-wearos", "Wear OS", WatchesSub, v.shared().WearOS, "", "Google Play", wearLive(), v.PlayURL)
+			@watchTile("dl-os-wearos", "Wear OS", WatchesSub, wearSoon(v.shared().WearOS), "", "Google Play", wearLive(), v.PlayURL)
 		</div>
 	</section>
 }
@@ -407,7 +407,9 @@ templ watchTile(class, name, sub, state, liveLine, store string, live bool, url 
 			if sub != "" {
 				<span class="dl-watch-sub">{ sub }</span>
 			}
-			<span class="dl-watch-state">{ state }</span>
+			if state != "" {
+				<span class="dl-watch-state">{ state }</span>
+			}
 		</div>
 	}
 }

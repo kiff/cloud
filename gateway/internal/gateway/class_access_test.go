@@ -19,6 +19,7 @@ func TestANameThatHandsOutAccessIsNeverARead(t *testing.T) {
 	}
 	for _, tl := range []Tool{
 		tool("dropbox", "DROPBOX_GET_TEMPORARY_LINK"),
+		tool("dropbox", "DROPBOX_GET_COPY_REFERENCE"),
 		tool("hubspot", "HUBSPOT_GET_FILE_SIGNED_URL"),
 		tool("agent_mail", "AGENT_MAIL_GET_DOMAIN_SETUP_LINK"),
 		tool("dropbox", "DROPBOX_LIST_SHARED_LINKS"),
@@ -66,7 +67,7 @@ func TestANameThatHandsOutAccessIsIrreversibleWhereReviewProvesAWrite(t *testing
 
 // responsesSHA256 pins testdata/access-responses.json: planque keeps the
 // same file under the same hash, and classes each response by it.
-const responsesSHA256 = "bb7db36eb98011897ca1cf9511bd46e67e08d843721d663dd8561a26f2964354"
+const responsesSHA256 = "589c35d598782d1d50952726231083c9eea4a1422b6f7d938687f6727f2ebd58"
 
 // What a call returns is read where the response schema is, in planque, by the
 // shared contract's shapes: a response that hands out access is listed
