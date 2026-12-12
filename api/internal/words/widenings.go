@@ -300,7 +300,7 @@ var widenings = map[Lang]map[string]string{
 		"Lets %s pay a new way: a card made just for this order, through the shop's own system": "Permite que %s pague de uma nova forma: um cartão criado só para esta encomenda, através do próprio sistema da loja",
 		"Lets %s pay a new way: a card made just for this order, on the shop's page":            "Permite que %s pague de uma nova forma: um cartão criado só para esta encomenda, na página da loja",
 		"Lets %s pay a new way: ready in your Chrome, and you pay with your own card":           "Permite que %s pague de uma nova forma: pronto no seu Chrome, e paga com o seu próprio cartão",
-		"Lets %s pay a new way: the shop's page, opened for you to pay yourself":                "Permite que %s pague de uma nova forma: a página da loja, aberta para pagar o senhor mesmo",
+		"Lets %s pay a new way: the shop's page, opened for you to pay yourself":                "Permite que %s pague de uma nova forma: a página da loja, aberta para pagar pessoalmente",
 
 		// A tool whose write no review proves (mandate.UnprovedFormat).
 		"Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Permite que %s faça o que a sua app não indica: cobrar-lhe, enviar, eliminar ou partilhar, talvez para sempre",
@@ -408,7 +408,7 @@ var widenings = map[Lang]map[string]string{
 		"Lets %s pay a new way: a card made just for this order, through the shop's own system": "Pozwala %s płacić w nowy sposób: karta utworzona tylko dla tego zamówienia, przez własny system sklepu",
 		"Lets %s pay a new way: a card made just for this order, on the shop's page":            "Pozwala %s płacić w nowy sposób: karta utworzona tylko dla tego zamówienia, na stronie sklepu",
 		"Lets %s pay a new way: ready in your Chrome, and you pay with your own card":           "Pozwala %s płacić w nowy sposób: gotowe w Twoim Chrome, a Ty płacisz własną kartą",
-		"Lets %s pay a new way: the shop's page, opened for you to pay yourself":                "Pozwala %s płacić w nowy sposób: strona sklepu, otwarta, abyś zapłacił(a) sam(a)",
+		"Lets %s pay a new way: the shop's page, opened for you to pay yourself":                "Pozwala %s płacić w nowy sposób: strona sklepu, otwarta, aby zapłacić samodzielnie",
 
 		// A tool whose write no review proves (mandate.UnprovedFormat).
 		"Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Pozwala %s robić to, czego aplikacja nie opisuje: obciążyć cię, wysłać, usunąć lub udostępnić, być może bezpowrotnie",
