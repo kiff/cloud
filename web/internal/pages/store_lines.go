@@ -24,6 +24,18 @@ func wearLive() bool {
 	return WatchLive
 }
 
+// wearSoon is the Wear OS card's line while the card doesn't link Google Play:
+// "Soon" only once stores.json has been read and says the app isn't live there.
+// Read and live, the card links Google Play and needs no line.
+// Until it's read, the card says nothing of when, so it never says "Soon" of an
+// app that is already out (the deploy's switch can't say which).
+func wearSoon(soon string) string {
+	if s, ok := stores.Now(); ok && !s.Play.Wear.Live {
+		return soon
+	}
+	return ""
+}
+
 // macAppStoreLive is whether the macOS 13 row is the Mac App Store listing.
 func macAppStoreLive() bool {
 	if s, ok := stores.Now(); ok {
