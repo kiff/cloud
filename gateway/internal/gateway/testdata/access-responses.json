@@ -843,6 +843,24 @@
     }
    },
    "access": false
+  },
+  {
+   "case": "a schema that is an array, not an object: held, unread",
+   "tool": "ACME_GET_RECORD",
+   "response": [],
+   "access": true
+  },
+  {
+   "case": "a schema that is true (anything may come back): held, unread",
+   "tool": "ACME_GET_RECORD",
+   "response": true,
+   "access": true
+  },
+  {
+   "case": "a schema that is a string, not a schema (as an unread one is kept): held",
+   "tool": "ACME_GET_RECORD",
+   "response": "unread",
+   "access": true
   }
  ]
 }
