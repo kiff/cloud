@@ -66,7 +66,10 @@ the alias, unknown and closed. Nothing stored changes.
    reviewed row and hand out the same (Dropbox's upload link, the Microsoft Graph upload sessions of Excel, OneDrive and
    Teams, OneDrive's sharing link, Supabase's signed upload URL and database password, GitHub's runner tokens and deploy
    key) have one now (`classes/dropbox.json`, `excel.json`, `one-drive.json`, `microsoft-teams.json`, `github.json`,
-   `supabase.json`), `irreversible` with `hands_out`, held by `TestAnUnprovedWriteThatHandsOutAccessAsksOnEveryCall`. It's `write` only when its name has a verb this list knows (create, update,
+   `supabase.json`), `irreversible` with `hands_out`, held by `TestAnUnprovedWriteThatHandsOutAccessAsksOnEveryCall`. Reads served as plain reads that answer a credential or a
+   no-sign-in link (Supabase's auth config, Sentry's client keys and repository tokens, Cal.com's Stripe connect URL,
+   Wrike's attachment URL) have rows too (`cal.json`, `sentry.json`, `wrike.json`, `supabase.json`), held by
+   `TestReadsThatAnswerACredentialOrALinkAreNeverPlainReads`; planque holds the same reads (`reviewedHeld`). It's `write` only when its name has a verb this list knows (create, update,
    add, set, move, upload, attach and the like) and nothing raised it.
 5. **The connection's money mark** (a profile's `money: true`): `money`, as today.
 6. **Unknown is closed:** a tool nothing above classes (no annotation, a name with no known verb) is `irreversible`, closed on
