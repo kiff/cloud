@@ -6,7 +6,6 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
-	"sort"
 	"strings"
 	"time"
 
@@ -18,78 +17,30 @@ import (
 // by passing these bytes through.
 const Path = "POST /v1/commerce/thumb"
 
-// Shops are the shops on KIFF's shop list whose pictures KIFF fetches, each
-// with the hosts its pictures may come from (its own domain and its
-// declared image hosts). The caller names a shop; it never names hosts, so
-// no account can make KIFF fetch from a host the list doesn't hold.
-type Shops map[string][]string
-
-// ParseShops reads the shop list from its setting:
-// "otto=otto.de,i.otto.de;johnlewis=johnlewis.com". Every host must be a
-// plain lowercase DNS name (punycode for a non-ASCII one), and a shop has 1
-// to 10. Empty means no shop, and the route isn't served.
-func ParseShops(raw string) (Shops, error) {
-	shops := Shops{}
-	for _, entry := range strings.Split(raw, ";") {
-		entry = strings.TrimSpace(entry)
-		if entry == "" {
-			continue
-		}
-		id, hosts, ok := strings.Cut(entry, "=")
-		id = strings.TrimSpace(id)
-		if !ok || !shopID(id) {
-			return nil, errors.New("thumb: a shop entry is id=host,host")
-		}
-		if _, dup := shops[id]; dup {
-			return nil, errors.New("thumb: shop " + id + " is named twice")
-		}
-		var list []string
-		for _, h := range strings.Split(hosts, ",") {
-			list = append(list, strings.TrimSpace(h))
-		}
-		checked, err := ShopHosts(list)
-		if err != nil {
-			return nil, errors.New("thumb: shop " + id + ": each host is a plain lowercase DNS name, 1 to 10 of them")
-		}
-		shops[id] = checked
-	}
-	return shops, nil
-}
-
-func shopID(s string) bool {
-	if s == "" || len(s) > 64 {
-		return false
-	}
-	for _, c := range s {
-		if !(c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '-' || c == '_' || c == '.') {
-			return false
-		}
-	}
-	return true
-}
-
-// IDs lists the shops, for the start-up log line.
-func (s Shops) IDs() []string {
-	out := make([]string, 0, len(s))
-	for id := range s {
-		out = append(out, id)
-	}
-	sort.Strings(out)
-	return out
-}
-
-// Handler answers POST /v1/commerce/thumb: {"shop": "<id>", "image_url":
-// "https://…"} → the picture as a small JPEG, or 422 {"error":
-// "no_picture"}. The answer never says why, so it can't be used to probe a
-// host; the reason goes to KIFF's log with the host alone.
+// Handler answers POST /v1/commerce/thumb: {"image_url": "https://…"} →
+// the picture as a small JPEG, or 422 {"error": "no_picture"}. The picture's
+// host must be one a live registration of the calling key's account holds
+// exactly (Hosts: what planque saw the account's page load), so the caller
+// never names a host KIFF fetches from. The answer never says why, so it
+// can't be used to probe a host; the reason goes to KIFF's log with the host
+// alone.
 //
-// Pace, when set, bounds the fetches per shop and per account (pace.go). A
+// Pace, when set, bounds the fetches per host and per account (pace.go). A
 // fetch it turns away answers the same 422.
 type Handler struct {
 	Fetcher *Fetcher
-	Shops   Shops
+	Hosts   PictureHosts
 	Pace    *Pace
 	Logger  *slog.Logger
+	// Now is the clock (tests); time.Now when nil.
+	Now func() time.Time
+}
+
+func (h Handler) now() time.Time {
+	if h.Now != nil {
+		return h.Now()
+	}
+	return time.Now()
 }
 
 // Register adds the route.
@@ -100,7 +51,6 @@ func (h Handler) Register(mux interface {
 }
 
 type request struct {
-	Shop     string `json:"shop"`
 	ImageURL string `json:"image_url"`
 }
 
@@ -115,7 +65,7 @@ func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	var req request
 	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8<<10))
 	dec.DisallowUnknownFields()
-	if err := dec.Decode(&req); err != nil || req.Shop == "" || req.ImageURL == "" || len(req.ImageURL) > 2048 {
+	if err := dec.Decode(&req); err != nil || req.ImageURL == "" || len(req.ImageURL) > 2048 {
 		writeError(w, http.StatusBadRequest, "bad_request")
 		return
 	}
@@ -130,7 +80,7 @@ func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if h.Logger != nil {
-		h.Logger.Info("commerce thumb", "tenant", id.Tenant, "shop", req.Shop, "host", Host(req.ImageURL),
+		h.Logger.Info("commerce thumb", "tenant", id.Tenant, "host", Host(req.ImageURL),
 			"outcome", outcome, "ms", time.Since(start).Milliseconds())
 	}
 	if err != nil {
@@ -145,26 +95,91 @@ func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h Handler) fetch(ctx context.Context, account string, req request) (out []byte, err error) {
-	hosts, ok := h.Shops[req.Shop]
-	if !ok {
-		return nil, refused("not_on_shop_list")
-	}
-	if h.Pace == nil {
-		return h.Fetcher.Fetch(ctx, req.ImageURL, hosts)
-	}
-	// An address the rules refuse spends none of the shop's or the
-	// account's pace.
-	if err := h.Fetcher.Check(req.ImageURL, hosts); err != nil {
+	host := strings.TrimSuffix(strings.ToLower(Host(req.ImageURL)), ".")
+	// The address rules first (https, a plain DNS name, never an address
+	// literal), with the URL's own host: no lookup for a URL they refuse.
+	if err := h.Fetcher.Check(req.ImageURL, []string{host}); err != nil {
 		return nil, err
 	}
-	done, outcome := h.Pace.Admit(account, req.Shop)
+	if h.Hosts == nil {
+		return nil, refused(ReasonNotThisPage)
+	}
+	ok, err := h.Hosts.Has(ctx, account, host, h.now())
+	if err != nil {
+		return nil, err
+	}
+	if !ok {
+		return nil, refused(ReasonNotThisPage)
+	}
+	if h.Pace == nil {
+		return h.Fetcher.Fetch(ctx, req.ImageURL, []string{host})
+	}
+	done, outcome := h.Pace.Admit(account, host)
 	if outcome != "" {
 		return nil, refused(outcome)
 	}
 	// Deferred, so a panic in the decoder (which net/http recovers) still
-	// frees the shop's in-flight place.
+	// frees the host's in-flight place.
 	defer func() { done(err) }()
-	return h.Fetcher.Fetch(ctx, req.ImageURL, hosts)
+	return h.Fetcher.Fetch(ctx, req.ImageURL, []string{host})
+}
+
+// HostsPath is the route planque registers a page's picture hosts on.
+const HostsPath = "POST /v1/commerce/picture-hosts"
+
+// HostsHandler answers POST /v1/commerce/picture-hosts: {"page_host":
+// "shop.example", "image_hosts": ["shop.example", "img.shop.example"]} →
+// 204, kept for the calling key's account for PictureHostsLife. Only
+// planque's connector key registers, for its own account: it's the one
+// that saw the page and the pictures it loaded. A page on a blocked site
+// registers nothing (planque's own check, before it calls).
+type HostsHandler struct {
+	Hosts  PictureHosts
+	Logger *slog.Logger
+	// Now is the clock (tests); time.Now when nil.
+	Now func() time.Time
+}
+
+// Register adds the route.
+func (h HostsHandler) Register(mux interface {
+	Handle(string, http.Handler)
+}) {
+	mux.Handle(HostsPath, h)
+}
+
+func (h HostsHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	id, err := auth.IdentityFrom(r.Context())
+	if err != nil || !id.IsConnector() || id.Tenant == "" {
+		writeError(w, http.StatusForbidden, "connector_only")
+		return
+	}
+	var req struct {
+		PageHost   string   `json:"page_host"`
+		ImageHosts []string `json:"image_hosts"`
+	}
+	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<10))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&req); err != nil {
+		writeError(w, http.StatusBadRequest, "bad_request")
+		return
+	}
+	hosts, err := PictureHostList(req.PageHost, req.ImageHosts)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "bad_hosts")
+		return
+	}
+	now := time.Now()
+	if h.Now != nil {
+		now = h.Now()
+	}
+	if err := h.Hosts.Register(r.Context(), id.Tenant, req.PageHost, hosts, now); err != nil {
+		if h.Logger != nil {
+			h.Logger.ErrorContext(r.Context(), "picture hosts: register failed", "tenant", id.Tenant, "err", err.Error())
+		}
+		writeError(w, http.StatusServiceUnavailable, "unavailable")
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
 }
 
 func writeError(w http.ResponseWriter, status int, code string) {
