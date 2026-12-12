@@ -8,10 +8,10 @@ import "strings"
 // languages.
 type getWords struct {
 	// Big and Small are "Get it"'s heading and the line under it, once a
-	// computer can download tafs. Small's count follows Play Console's
-	// country list: change it when that list changes. Its Windows part says
-	// the beta isn't signed yet while WindowsSigned is false: change it in
-	// every language when the signed installer ships.
+	// computer can download tafs. Small is put together from the data when the
+	// words are read (getFor, smallLine): the country count Google Play gives
+	// and whether Windows' installer is signed. The text here is the same line
+	// as the parts in store_lines.go make it, kept for reference.
 	Big, Small string
 	// Fold is the control that opens a computer's version, size and SHA-256.
 	Fold string
@@ -151,10 +151,14 @@ var getByLang = map[string]getWords{
 // getFor is the shared words in lang, English for a language the pages
 // don't have.
 func getFor(lang string) getWords {
-	if w, ok := getByLang[lang]; ok {
-		return w
+	w, ok := getByLang[lang]
+	if !ok {
+		w, lang = getEN, "en"
 	}
-	return getEN
+	// The line under the heading follows the data (store_lines.go): the country
+	// count Play gives, and Windows signed or not.
+	w.Small = smallLine(lang)
+	return w
 }
 
 // getComputers are the computers "Get it" offers, each only once its file is

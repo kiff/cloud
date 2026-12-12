@@ -15,7 +15,10 @@ type OfferLinks = pages.OfferLinks
 func Tafs(o OfferLinks) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		_ = pages.Tafs(o).Render(r.Context(), w)
+		dataRead(w)
+		now := o
+		now.AppStoreLive = pages.IPhoneLive(o.AppStoreLive)
+		_ = pages.Tafs(now).Render(r.Context(), w)
 	})
 }
 

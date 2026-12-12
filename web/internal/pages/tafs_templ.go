@@ -1273,7 +1273,7 @@ func tafsPage(w tafsWords, o OfferLinks) templ.Component {
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = watchTile("dl-os-wearos", "Wear OS", WatchesSub, w.shared().WearOS, "", "Google Play", WatchLive, o.PlayURL).Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = watchTile("dl-os-wearos", "Wear OS", WatchesSub, w.shared().WearOS, "", "Google Play", wearLive(), o.PlayURL).Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
