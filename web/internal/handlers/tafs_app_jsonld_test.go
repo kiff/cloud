@@ -2,12 +2,14 @@ package handlers
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"regexp"
 	"strings"
 	"testing"
 
+	"github.com/kiff/cloud/web/internal/content/llmstxt"
 	"github.com/kiff/cloud/web/internal/pages"
 )
 
@@ -81,7 +83,7 @@ func TestTheTafsPagesSayWhatTheAppIs(t *testing.T) {
 				t.Errorf("%s: %s is %v, want %v", c.path, k, app[k], v)
 			}
 		}
-		if p, _ := app["publisher"].(map[string]any); p["@id"] != "https://kiff.dev/#org" {
+		if p, _ := app["publisher"].(map[string]any); p["@id"] != "https://kiff.dev/#org" || p["name"] != "KIFF" || p["@type"] != "Organization" {
 			t.Errorf("%s: publisher %v", c.path, app["publisher"])
 		}
 		offers, _ := app["offers"].([]any)
@@ -90,8 +92,11 @@ func TestTheTafsPagesSayWhatTheAppIs(t *testing.T) {
 			m, _ := x.(map[string]any)
 			got = append(got, m["name"].(string)+" "+m["price"].(string)+" "+m["priceCurrency"].(string))
 		}
-		if strings.Join(got, "; ") != "Solo 12.45 EUR; Solo Plus 48.90 EUR; Solo Max 148.80 EUR" {
-			t.Errorf("%s: offers %v", c.path, got)
+		// From the price table /tafs/pricing renders, never a copy of it.
+		euros := func(c int) string { return fmt.Sprintf("%d.%02d", c/100, c%100) }
+		wantOffers := "Solo " + euros(pages.TafsSoloCents) + " EUR; Solo Plus " + euros(pages.TafsSoloPlusCents) + " EUR; Solo Max " + euros(pages.TafsSoloMaxCents) + " EUR"
+		if strings.Join(got, "; ") != wantOffers {
+			t.Errorf("%s: offers %v, want %s", c.path, got, wantOffers)
 		}
 		// The App Store isn't live here, so only Google Play is linked.
 		if s, _ := app["sameAs"].([]any); len(s) != 1 || s[0] != o.PlayURL {
@@ -115,6 +120,23 @@ func TestTheTafsPagesSayWhatTheAppIs(t *testing.T) {
 	}
 	if pages.IPhoneLive(true) && !found {
 		t.Error("the App Store is live and isn't linked")
+	}
+	// llms.txt says the same description, word for word.
+	if !strings.Contains(llmstxt.Content(), "> "+pages.TafsAppDescription+"\n") {
+		t.Error("llms.txt doesn't lead with the official description")
+	}
+	// A translated /tafs page carries it too.
+	for _, r := range TranslatedRoutes() {
+		if r.Page != "/tafs" {
+			continue
+		}
+		found := false
+		for _, v := range ldObjects(t, serveLD(t, Translated(r.Lang, r.Page, o), r.Path, "")) {
+			found = found || v["name"] == "tafs"
+		}
+		if !found {
+			t.Errorf("%s doesn't carry the tafs app's data", r.Path)
+		}
 	}
 	// Another page carries none of it.
 	if strings.Contains(serveLD(t, TafsWatch(), "/tafs/watch", ""), `"name":"tafs"`) {

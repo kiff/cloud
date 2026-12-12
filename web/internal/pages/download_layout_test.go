@@ -114,6 +114,18 @@ func TestEveryDirectDownloadIsABeta(t *testing.T) {
 			t.Errorf("signed %v: the unsigned note's rule", signed)
 		}
 	}
+	// Each direct download's card and its versions heading carry the tag.
+	releasedAll(t)
+	all := renderDownloadView(t, DownloadView{Desktop: DesktopApps()})
+	for _, os := range []string{"windows", "linux"} {
+		card := all[strings.Index(all, `data-os="`+os+`"`):]
+		if i := strings.Index(card, `<span class="dl-tag">Beta</span>`); i < 0 || i > strings.Index(card, "</div>") {
+			t.Errorf("%s's card has no beta tag", os)
+		}
+	}
+	if n := strings.Count(all[strings.Index(all, `id="versions"`):], `<span class="dl-tag">Beta</span>`); n < 4 {
+		t.Errorf("%d beta tags in the versions, want one per direct download", n)
+	}
 	releasedMac13(t, "")
 	MacAppStore = true
 	var store DesktopApp

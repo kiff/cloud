@@ -45,7 +45,7 @@ func TafsAppJSONLD(playURL string, appStoreLive bool) string {
 		"url":                 "https://kiff.dev/tafs",
 		"downloadUrl":         "https://kiff.dev/tafs/download",
 		"description":         TafsAppDescription,
-		"publisher":           map[string]any{"@id": "https://kiff.dev/#org"},
+		"publisher":           map[string]any{"@type": "Organization", "@id": "https://kiff.dev/#org", "name": "KIFF"},
 		"offers": []any{
 			offer("Solo", TafsSoloCents, TafsSoloCredits),
 			offer("Solo Plus", TafsSoloPlusCents, TafsSoloPlusCredits),

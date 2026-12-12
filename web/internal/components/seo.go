@@ -112,7 +112,8 @@ const siteJSONLD = `{
     },
     {
       "@type": "SoftwareApplication",
-      "name": "KIFF",
+      "@id": "https://kiff.dev/#framework",
+      "name": "KIFF Framework",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Any",
       "url": "https://kiff.dev",
