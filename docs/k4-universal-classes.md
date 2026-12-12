@@ -59,7 +59,8 @@ the alias, unknown and closed. Nothing stored changes.
 6. **Unknown is closed:** a tool nothing above classes (no annotation, a name with no known verb) is `irreversible`, closed on
    the Card until the owner opens it. Today the same tool is a `write`, which is open.
    - **Named tools never fall to unknown.** The hosted browser's tools are named by their exact vendor names
-     (`browseWrites`, `browseReads`). The platform's own tools are named only on a control-marked tool on one of the
+     (`browseWrites`, `browseReads`), and the connection contract's case for each marks it the same way: a write is
+     registered without `read_only`, a read with it (`browse_hand`, which puts a step in front of the person, is a write). The platform's own tools are named only on a control-marked tool on one of the
      platform's own control hosts (`KIFF_CONTROL_HOSTS`; none set, none is named), since a person can mark any
      verify-mode server of theirs as control (`controlReads`, `controlWrites`):
      - 6 reads with the read-only mark (`tafs_state`, `taf_run`, `taf_check`, `taf_estimate`, `taf_offering`,
