@@ -22,6 +22,8 @@ func TestAOneDriveReadThatSelectsTheDownloadURLAsksEveryCall(t *testing.T) {
 		{"ONE_DRIVE_LIST_ALL_DRIVE_ITEMS", map[string]any{"drive_id": "b!x", "select": []any{"name", "@Microsoft.Graph.DOWNLOADURL"}}},
 		{"ONE_DRIVE_GET_ITEM", map[string]any{"item_id": "01ABC", "expand_relations": "children($select=name,@microsoft.graph.downloadUrl)"}},
 		{"ONE_DRIVE_LIST_FOLDER_CHILDREN", map[string]any{"folder_item_id": "01ABC", "Select": "@microsoft.graph.downloadUrl"}},
+		{"ONE_DRIVE_GET_ITEM", map[string]any{"item_id": "01ABC", "$select": "id,@microsoft.graph.downloadUrl"}},
+		{"ONE_DRIVE_LIST_FOLDER_CHILDREN", map[string]any{"folder_item_id": "01ABC", "$expand": "children($select=@microsoft.graph.downloadUrl)"}},
 	} {
 		tool := realTool{"one-drive", c.name, "answers a no-sign-in download link"}.managed()
 		tool.ReadOnly = true

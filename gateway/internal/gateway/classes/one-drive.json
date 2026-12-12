@@ -11,7 +11,9 @@
     "select_fields",
     "expand",
     "expand_fields",
-    "expand_relations"
+    "expand_relations",
+    "$select",
+    "$expand"
    ],
    "names": [
     "downloadUrl"

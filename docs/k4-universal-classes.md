@@ -71,7 +71,7 @@ the alias, unknown and closed. Nothing stored changes.
    Wrike's attachment URL) have rows too (`cal.json`, `sentry.json`, `wrike.json`, `supabase.json`), held by
    `TestReadsThatAnswerACredentialOrALinkAreNeverPlainReads`; planque holds the same reads (`reviewedHeld`).
    Some reads hand out a link only by what the call asks for: OneDrive's item reads answer
-   `@microsoft.graph.downloadUrl`, a no-sign-in download link valid about an hour, when their select or expand names it. An
+   `@microsoft.graph.downloadUrl`, a no-sign-in download link valid about an hour, when their select or expand (Graph's own `$select` and `$expand` too) names it. An
    app's table says so with `hands_out_when` (the arguments, the field names, `hands_out` and the why), which holds for every
    tool of the app: a call whose named argument holds one of the names, in any case, or a value KIFF can't read as text or
    a list of text, is `irreversible` on review and asks every call (`each_call`). Any other call of the tool keeps its
