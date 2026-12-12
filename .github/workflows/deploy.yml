@@ -77,6 +77,10 @@ jobs:
           grep -q '^KIFF_STORE_STATE=\${KIFF_STORE_STATE}$' "$RUNNER_TEMP/command.txt"
           KIFF_STORE_STATE=on bash scripts/deploy.sh --dry-run --git-sha=$sha > "$RUNNER_TEMP/store-state.txt"
           grep -q '^KIFF_STORE_STATE="on"$' "$RUNNER_TEMP/store-state.txt"
+          # The API's picture-host switch reaches api.env the same way.
+          grep -q '^KIFF_PICTURE_HOSTS=\${KIFF_PICTURE_HOSTS}$' "$RUNNER_TEMP/command.txt"
+          KIFF_PICTURE_HOSTS=on bash scripts/deploy.sh --dry-run --git-sha=$sha > "$RUNNER_TEMP/picture-hosts.txt"
+          grep -q '^KIFF_PICTURE_HOSTS="on"$' "$RUNNER_TEMP/picture-hosts.txt"
           echo "the dry run reached its command: $(wc -l < "$RUNNER_TEMP/command.txt") lines"
           # The rollback's command comes out and parses, and a --to that isn't a commit stops it.
           INSTANCE_ID=placeholder bash scripts/rollback.sh --dry-run | bash -n
@@ -225,6 +229,8 @@ jobs:
       # The download page's store lines from stores.json (kiff/tafs's store-state prerelease): KIFF_STORE_STATE=on reads it
       # at start and every 10 minutes. Off, they follow the switches above.
       KIFF_STORE_STATE: ${{ vars.KIFF_STORE_STATE }}
+      # Product pictures from any site: KIFF_PICTURE_HOSTS=on serves the API's picture-host and thumb routes. Off, neither is.
+      KIFF_PICTURE_HOSTS: ${{ vars.KIFF_PICTURE_HOSTS }}
       # Integration proofs. All ten decide what KIFF trusts: the six OIDC values which workflow's
       # token the ingest accepts, the other four who may approve and what counts. Set them ONLY in
       # `production` (admin-only), never at the repository: an environment's value overrides a

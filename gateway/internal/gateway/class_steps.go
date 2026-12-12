@@ -1,8 +1,13 @@
 package gateway
 
 import (
+	"encoding/json"
+	"math"
 	"net/url"
+	"strconv"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 )
 
 // A browser act's steps (planque's browse_act), as the call states them and
@@ -148,15 +153,35 @@ func submitsGet(kind string, st map[string]any) bool {
 
 // getForm says whether v is a driver's mark of a GET submit to an https
 // address (planque's browser.FormMark, the owner's Chrome's formMark):
-// exactly the keys method and action; the method get in any case, as
-// written (the drivers write it from the browser's getter, so there's
-// nothing to trim); the action written as https:// exactly (a parser would
-// lower HTTPS: or take a scheme no driver writes), then parsed, with a host,
-// no user info, no query and no fragment. The address is the form's own, as
-// the driver read it, never a word on the page.
+// the keys method and action, alone or with both enctype and fields; the
+// method get in any case, as written (the drivers write it from the
+// browser's getter, so there's nothing to trim); the action written as
+// https:// exactly (a parser would lower HTTPS: or take a scheme no driver
+// writes), then parsed, with a host, no user info, no query and no
+// fragment. The address is the form's own, as the driver read it, never a
+// word on the page.
+//
+// With enctype and fields, the mark also says what the form can send, so
+// the permit KIFF signs names it: enctype is urlencoded, the only one a mark
+// is given for, and fields is each name the form can send with the most
+// times it can go out, never a value (markFields). The drivers take it from
+// the form's structure at the read, so the act's own steps (a box ticked, an
+// option picked) never change it, and they hold the request itself to it:
+// a name outside it, or sent more often than its count, fails before
+// anything leaves. The two-key mark stays read until both drivers write the
+// four.
 func getForm(v any) bool {
 	m, ok := v.(map[string]any)
-	if !ok || len(m) != 2 {
+	if !ok {
+		return false
+	}
+	switch len(m) {
+	case 2:
+	case 4:
+		if m["enctype"] != formURLEncoded || !markFields(m["fields"]) {
+			return false
+		}
+	default:
 		return false
 	}
 	method, ok := m["method"].(string)
@@ -170,4 +195,73 @@ func getForm(v any) bool {
 	u, err := url.Parse(action)
 	return err == nil && u.Host != "" && u.Hostname() != "" && u.User == nil &&
 		u.Opaque == "" && u.RawQuery == "" && !u.ForceQuery && u.Fragment == ""
+}
+
+// formURLEncoded is the one enctype a form mark is given for.
+const formURLEncoded = "application/x-www-form-urlencoded"
+
+// maxMarkFields, maxMarkCount, maxMarkName and maxMarkNames bound a mark's
+// fields: a form the read found with more names, a name sent more times, a
+// longer name or longer names in all takes no mark. A name is the page's
+// own text, so its bound keeps a value from riding in the mark as a name.
+const (
+	maxMarkFields = 64
+	maxMarkCount  = 64
+	maxMarkName   = 128
+	maxMarkNames  = 2048
+)
+
+// markFields says whether v is a form mark's fields: an object of at least
+// one and at most maxMarkFields names, each a name (markName), with a count
+// that is a whole number from 1 to maxMarkCount, and the names' bytes at
+// most maxMarkNames in all. A name the form can't send isn't listed, so a
+// zero count is no mark. A count is the most times its name can go out
+// (each control carrying it, a multiple select's options), fixed at the
+// read; the values stay in the driver.
+func markFields(v any) bool {
+	fields, ok := v.(map[string]any)
+	if !ok || len(fields) == 0 || len(fields) > maxMarkFields {
+		return false
+	}
+	total := 0
+	for name, raw := range fields {
+		n, ok := markCount(raw)
+		if !markName(name) || !ok || n < 1 || n > maxMarkCount {
+			return false
+		}
+		total += len(name)
+	}
+	return total <= maxMarkNames
+}
+
+// markName says whether name is a field's name as a mark may carry it: not
+// empty, at most maxMarkName bytes of valid UTF-8, with no control
+// character (a newline, a tab, a NUL, and the rest of Unicode's Cc).
+func markName(name string) bool {
+	if name == "" || len(name) > maxMarkName || !utf8.ValidString(name) {
+		return false
+	}
+	for _, r := range name {
+		if unicode.IsControl(r) {
+			return false
+		}
+	}
+	return true
+}
+
+// markCount is a count as the call's arguments carry it: a JSON number
+// written as a whole number (splitArgs decodes numbers as json.Number;
+// another decoder's float64 is read only when it is whole).
+func markCount(v any) (int64, bool) {
+	switch n := v.(type) {
+	case json.Number:
+		i, err := strconv.ParseInt(string(n), 10, 64)
+		return i, err == nil
+	case float64:
+		if n != math.Trunc(n) || n < 0 || n > maxMarkCount {
+			return 0, false
+		}
+		return int64(n), true
+	}
+	return 0, false
 }
