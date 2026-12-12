@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/membership"
 )
@@ -268,7 +269,7 @@ func (h *MandatesHandler) externalAnswer(w http.ResponseWriter, r *http.Request)
 	// A sealed fill is the owner's to allow, with the phone's release: an
 	// approver may refuse it or defer, never approve it (sealed_fill.go).
 	if req.Decision == "approve" {
-		if refused, _ := h.refuseSealedFill(w, r, g.TenantID, r.PathValue("id"), "external-approve", nil); refused {
+		if refused, _ := h.refuseSealedFill(w, r, auth.Identity{}, g.TenantID, r.PathValue("id"), "external-approve", nil); refused {
 			return
 		}
 	}

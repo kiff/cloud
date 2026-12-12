@@ -561,7 +561,7 @@ func (h *MandatesHandler) answerException(answer string) http.HandlerFunc {
 			return
 		}
 		// A sealed fill is allowed only once, with the phone's release.
-		refused, sealed := h.refuseSealedFill(w, r, tenantID, id, answer, body.Release)
+		refused, sealed := h.refuseSealedFill(w, r, ident, tenantID, id, answer, body.Release)
 		if refused {
 			return
 		}

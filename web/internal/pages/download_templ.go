@@ -85,7 +85,7 @@ func DesktopApps() []DesktopApp {
 	}
 	for i := range apps {
 		state, r := desktop.Of(apps[i].OS)
-		if apps[i].OS == "macos13" && MacAppStore && state != desktop.StateNotAvailable {
+		if apps[i].OS == "macos13" && macAppStoreLive() && state != desktop.StateNotAvailable {
 			state, r = desktop.StateAvailable, desktop.Release{URL: AppStoreURL}
 		}
 		apps[i].State = state
@@ -195,7 +195,7 @@ func (v DownloadView) forYou() string {
 
 // beta says whether a's card carries the beta tag: Windows, while its
 // installer isn't signed (WindowsSigned).
-func beta(a DesktopApp) bool { return a.OS == "windows" && !WindowsSigned }
+func beta(a DesktopApp) bool { return a.OS == "windows" && !windowsSigned() }
 
 // store says a row links the App Store listing rather than a file (the macOS
 // 13 row while MacAppStore is on): it names the store, and has no file's
@@ -1084,7 +1084,7 @@ func downloadWatches(v DownloadView) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = watchTile("dl-os-wearos", "Wear OS", WatchesSub, v.shared().WearOS, "", "Google Play", WatchLive, v.PlayURL).Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = watchTile("dl-os-wearos", "Wear OS", WatchesSub, v.shared().WearOS, "", "Google Play", wearLive(), v.PlayURL).Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
