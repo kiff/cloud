@@ -73,6 +73,10 @@ jobs:
           export GATEWAY_KEYS_SECRET=kiff/placeholder-gateway-keys
           bash scripts/deploy.sh --dry-run --git-sha=$sha > "$RUNNER_TEMP/command.txt"
           grep -q 'placeholder-DB_HOST' "$RUNNER_TEMP/command.txt"
+          # The download page's store read reaches web.env: unset, it's written empty (off); set, as given.
+          grep -q '^KIFF_STORE_STATE=\${KIFF_STORE_STATE}$' "$RUNNER_TEMP/command.txt"
+          KIFF_STORE_STATE=on bash scripts/deploy.sh --dry-run --git-sha=$sha > "$RUNNER_TEMP/store-state.txt"
+          grep -q '^KIFF_STORE_STATE="on"$' "$RUNNER_TEMP/store-state.txt"
           echo "the dry run reached its command: $(wc -l < "$RUNNER_TEMP/command.txt") lines"
           # The rollback's command comes out and parses, and a --to that isn't a commit stops it.
           INSTANCE_ID=placeholder bash scripts/rollback.sh --dry-run | bash -n
@@ -218,6 +222,9 @@ jobs:
       # macOS 13 row to the same listing (one purchase for iPhone, iPad and Mac). Off, the iOS side says it's coming. KIFF_OFFER_APP_URL is the offer's app link (TestFlight, then the App Store).
       KIFF_APP_STORE_LIVE: ${{ vars.KIFF_APP_STORE_LIVE }}
       KIFF_OFFER_APP_URL: ${{ vars.KIFF_OFFER_APP_URL }}
+      # The download page's store lines from stores.json (kiff/tafs's store-state prerelease): KIFF_STORE_STATE=on reads it
+      # at start and every 10 minutes. Off, they follow the switches above.
+      KIFF_STORE_STATE: ${{ vars.KIFF_STORE_STATE }}
       # Integration proofs. All ten decide what KIFF trusts: the six OIDC values which workflow's
       # token the ingest accepts, the other four who may approve and what counts. Set them ONLY in
       # `production` (admin-only), never at the repository: an environment's value overrides a

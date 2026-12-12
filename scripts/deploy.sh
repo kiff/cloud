@@ -289,6 +289,9 @@ KIFF_WINDOWS_SIGNED="${KIFF_WINDOWS_SIGNED:-}"
 # macOS 13 row to the same listing. Empty: off, the iOS side says it's coming and the macOS 13 row is its release. KIFF_OFFER_APP_URL is the offer's app link; empty keeps the built-in one.
 KIFF_APP_STORE_LIVE="${KIFF_APP_STORE_LIVE:-}"
 KIFF_OFFER_APP_URL="${KIFF_OFFER_APP_URL:-}"
+# The download page reads where the apps stand in the app stores (KIFF_STORE_STATE=on): stores.json, kiff/tafs's
+# store-state prerelease, at start and every 10 minutes. Empty: off, the store lines follow the switches above.
+KIFF_STORE_STATE="${KIFF_STORE_STATE:-}"
 # The integration proofs' runner: the OIDC claims KIFF accepts
 # from it, the managed test tenants, the test phone's keys, a runner-version allow-list and the
 # release-anyway switch. None is a secret; all ten are environment variables of `production`
@@ -615,6 +618,7 @@ KIFF_DESKTOP_NOT_AVAILABLE="${KIFF_DESKTOP_NOT_AVAILABLE}"
 KIFF_WINDOWS_SIGNED="${KIFF_WINDOWS_SIGNED}"
 KIFF_APP_STORE_LIVE="${KIFF_APP_STORE_LIVE}"
 KIFF_OFFER_APP_URL="${KIFF_OFFER_APP_URL}"
+KIFF_STORE_STATE="${KIFF_STORE_STATE}"
 KIFF_PROOF_OIDC_AUDIENCE="${KIFF_PROOF_OIDC_AUDIENCE}"
 KIFF_PROOF_OIDC_REPOSITORY="${KIFF_PROOF_OIDC_REPOSITORY}"
 KIFF_PROOF_OIDC_REPOSITORY_ID="${KIFF_PROOF_OIDC_REPOSITORY_ID}"
@@ -1018,6 +1022,7 @@ KIFF_DESKTOP_NOT_AVAILABLE=\${KIFF_DESKTOP_NOT_AVAILABLE}
 KIFF_WINDOWS_SIGNED=\${KIFF_WINDOWS_SIGNED}
 KIFF_APP_STORE_LIVE=\${KIFF_APP_STORE_LIVE}
 KIFF_OFFER_APP_URL=\${KIFF_OFFER_APP_URL}
+KIFF_STORE_STATE=\${KIFF_STORE_STATE}
 KIFF_APP_SIGNIN=\${KIFF_APP_SIGNIN}
 KIFF_SIGNIN_CODE=\${KIFF_SIGNIN_CODE}
 KIFF_REGION_TABLE=/opt/kiff/geo/country.csv.gz
