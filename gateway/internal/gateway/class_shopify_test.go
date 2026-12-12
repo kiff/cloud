@@ -69,10 +69,11 @@ func TestShopifyBulkOperationReadsHandOutTheExportsLink(t *testing.T) {
 // A draft order's reads answer its invoice_url, the checkout link Shopify
 // sends in the invoice email: it opens with no sign-in, and whoever holds it
 // sees the lines and prices and pays. Marked read-only by the catalog, they're
-// raised by the table, reviewed, and never go as reads.
+// raised by the table, reviewed, and never go as reads. An abandonment's
+// reads answer the abandoned checkout's recovery URL, the same kind of link.
 func TestShopifyDraftOrderReadsHandOutTheCheckoutLink(t *testing.T) {
-	for _, name := range []string{"SHOPIFY_GET_DRAFT_ORDER", "SHOPIFY_LIST_DRAFT_ORDERS"} {
-		tool := realTool{"shopify", name, "answers the draft's checkout link"}.managed()
+	for _, name := range []string{"SHOPIFY_GET_DRAFT_ORDER", "SHOPIFY_LIST_DRAFT_ORDERS", "SHOPIFY_GET_ABANDONMENT", "SHOPIFY_GET_ABANDONMENT_BY_ABANDONED_CHECKOUT_ID"} {
+		tool := realTool{"shopify", name, "answers a checkout link"}.managed()
 		tool.ReadOnly = true
 		if c, by := tool.ClassBy(); c != ClassIrreversible || by != "" || !tool.classReviewed(c) {
 			t.Errorf("%s, marked read-only: %s by %q, want irreversible from the table", name, c, by)
@@ -147,7 +148,7 @@ var shopifyPlainWrites = []string{
 
 // shopifyClassCounts are the table's rows per class. A row moved from one
 // class to another changes them.
-var shopifyClassCounts = map[Class]int{ClassRead: 201, ClassWrite: 27, ClassIrreversible: 66, ClassDelete: 41, ClassMoney: 46}
+var shopifyClassCounts = map[Class]int{ClassRead: 199, ClassWrite: 27, ClassIrreversible: 68, ClassDelete: 41, ClassMoney: 46}
 
 func TestTheShopifyTableKeepsItsPlainWritesAndCounts(t *testing.T) {
 	raw, err := os.ReadFile("classes/shopify.json")

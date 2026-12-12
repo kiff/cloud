@@ -714,15 +714,17 @@
   },
   {
    "name": "SHOPIFY_GET_ABANDONMENT",
-   "class": "read",
-   "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "hands_out": "link",
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Answers an abandonment, whose abandonedCheckoutPayload carries abandonedCheckoutUrl, \"the URL for the buyer to recover their checkout\", and its cartUrl (Shopify's Abandonment and AbandonedCheckout references): the merchant sends it to the buyer to resume the purchase, so it opens with no sign-in, with the cart, prices and the buyer's details, and Shopify gates the field behind every protected customer field. Classed by the worst it can answer, the call hands out access."
   },
   {
    "name": "SHOPIFY_GET_ABANDONMENT_BY_ABANDONED_CHECKOUT_ID",
-   "class": "read",
-   "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "hands_out": "link",
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Answers an abandonment, whose abandonedCheckoutPayload carries abandonedCheckoutUrl, \"the URL for the buyer to recover their checkout\", and its cartUrl (Shopify's Abandonment and AbandonedCheckout references): the merchant sends it to the buyer to resume the purchase, so it opens with no sign-in, with the cart, prices and the buyer's details, and Shopify gates the field behind every protected customer field. Classed by the worst it can answer, the call hands out access."
   },
   {
    "name": "SHOPIFY_GET_ACCESS_SCOPES",
