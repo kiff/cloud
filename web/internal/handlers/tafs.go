@@ -1,10 +1,12 @@
 package handlers
 
 import (
+	"context"
 	"net/http"
 
 	"github.com/a-h/templ"
 
+	"github.com/kiff/cloud/web/internal/components"
 	"github.com/kiff/cloud/web/internal/pages"
 )
 
@@ -18,7 +20,20 @@ func Tafs(o OfferLinks) http.Handler {
 		dataRead(w)
 		now := o
 		now.AppStoreLive = pages.IPhoneLive(o.AppStoreLive)
-		_ = pages.Tafs(now).Render(r.Context(), w)
+		_ = pages.Tafs(now).Render(withTafsApp(r.Context(), now.PlayURL, now.AppStoreLive), w)
+	})
+}
+
+// withTafsApp gives a page the tafs app's structured data in its head
+// (pages.TafsAppJSONLD): /tafs, /tafs/download and /tafs/pricing.
+func withTafsApp(ctx context.Context, playURL string, appStoreLive bool) context.Context {
+	return components.WithPageJSONLD(ctx, pages.TafsAppJSONLD(playURL, appStoreLive))
+}
+
+// tafsApp is h with the tafs app's structured data in its head.
+func tafsApp(o OfferLinks, h http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		h.ServeHTTP(w, r.WithContext(withTafsApp(r.Context(), o.PlayURL, pages.IPhoneLive(o.AppStoreLive))))
 	})
 }
 

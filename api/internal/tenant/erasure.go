@@ -66,6 +66,10 @@ var cloudMetaErased = []string{
 	"oauth_device_codes", // pending codes carry no tenant until approved
 	"app_terms_consents", // the terms each person agreed to when signing in inside the tafs apps
 	"api_keys",
+	// A computer's asks to its phone (design/add-this-mac.md): an open one
+	// holds the request it asks for; and when its pause was last lifted.
+	"device_asks",
+	"device_ask_pauses",
 	"developer_sessions",
 	"pairings",         // computers a phone approved, with their keys and names
 	"passkeys",         // a computer's own passkey: its public key and counter

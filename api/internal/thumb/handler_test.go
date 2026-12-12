@@ -97,6 +97,7 @@ func TestHandlerRefusesAlike(t *testing.T) {
 
 func TestHandlerCallerAndBody(t *testing.T) {
 	h := handlerFor(t, nil, io.Discard)
+	// No membership resolved: a session that isn't the account's member.
 	person := &auth.Identity{Subject: "user_1", Tenant: "t_acme", Method: "session"}
 	for name, c := range map[string]struct {
 		id   *auth.Identity
@@ -104,7 +105,7 @@ func TestHandlerCallerAndBody(t *testing.T) {
 		want int
 	}{
 		"no identity":    {nil, `{"image_url":"https://shop.test/a.png"}`, http.StatusForbidden},
-		"a person":       {person, `{"image_url":"https://shop.test/a.png"}`, http.StatusForbidden},
+		"not a member":   {person, `{"image_url":"https://shop.test/a.png"}`, http.StatusForbidden},
 		"hosts given":    {key, `{"image_url":"https://x.test/a.png","image_hosts":["x.test"]}`, http.StatusBadRequest},
 		"a shop named":   {key, `{"shop":"shop","image_url":"https://shop.test/a.png"}`, http.StatusBadRequest},
 		"no url":         {key, `{}`, http.StatusBadRequest},
@@ -113,6 +114,50 @@ func TestHandlerCallerAndBody(t *testing.T) {
 	} {
 		if w := post(h, c.id, c.body); w.Code != c.want {
 			t.Errorf("%s: %d, want %d", name, w.Code, c.want)
+		}
+	}
+}
+
+// A person's session gets their own account's pictures once the auth
+// middleware has resolved their membership in it; anything else is
+// refused with one answer that says nothing about the account.
+func TestHandlerMemberSession(t *testing.T) {
+	srv := serve(t, func(w http.ResponseWriter, r *http.Request) { w.Write(pngOf(t, 300, 300)) })
+	h := handlerFor(t, srv, io.Discard)
+	body := `{"image_url":"http://img.shop.test/p/1.png"}`
+	member := auth.Identity{Subject: "user_1", Tenant: "t_acme", Method: auth.MethodDeveloper, MemberRole: "viewer"}
+	if w := post(h, &member, body); w.Code != http.StatusOK || Kind(w.Body.Bytes()) != "jpeg" {
+		t.Fatalf("member: %d", w.Code)
+	}
+	web := member
+	web.Method = "session"
+	if w := post(h, &web, body); w.Code != http.StatusOK {
+		t.Fatalf("web session: %d", w.Code)
+	}
+	// Another account's member: its own account holds no such host, so
+	// nothing of t_acme's comes back.
+	other := member
+	other.Tenant = "t_other"
+	if w := post(h, &other, body); w.Code != http.StatusUnprocessableEntity {
+		t.Fatalf("other account: %d", w.Code)
+	}
+	var refused []string
+	for name, id := range map[string]auth.Identity{
+		"no membership":   {Subject: "user_1", Tenant: "t_acme", Method: "session"},
+		"no account":      {Subject: "user_1", Method: auth.MethodDeveloper, MemberRole: "viewer"},
+		"voice session":   {Subject: "user_1", Tenant: "t_acme", Method: auth.MethodDeveloper, MemberRole: "viewer", SessionPurpose: auth.SessionPurposeVoice},
+		"key, no account": {Subject: "key_1", APIKey: true, Method: auth.MethodAPIKey},
+	} {
+		id := id
+		w := post(h, &id, body)
+		if w.Code != http.StatusForbidden {
+			t.Errorf("%s: %d", name, w.Code)
+		}
+		refused = append(refused, w.Body.String())
+	}
+	for _, a := range refused {
+		if a != refused[0] || !strings.Contains(a, `"not_allowed"`) {
+			t.Fatalf("refusals differ or say more: %q", refused)
 		}
 	}
 }

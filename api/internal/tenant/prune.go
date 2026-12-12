@@ -158,6 +158,8 @@ var cloudMetaPruned = []pruneStep{
 	{"guard_observations", `DELETE FROM cloud_meta.guard_observations WHERE tenant_id = $1 AND observed_at < $2`},
 	{"operator_alerts", `DELETE FROM cloud_meta.operator_alerts WHERE tenant_id = $1 AND last_seen_at < $2`},
 	{"halt_events", `DELETE FROM cloud_meta.halt_events WHERE tenant_id = $1 AND at < $2`},
+	// A computer's asks that ended: their bodies went when they did.
+	{"device_asks", `DELETE FROM cloud_meta.device_asks WHERE tenant_id = $1 AND status <> 'open' AND ended_at < $2`},
 	// Credentials, sessions and drafts that ended.
 	{"developer_sessions", `DELETE FROM cloud_meta.developer_sessions WHERE tenant_id = $1
 		AND (revoked_at < $2 OR expires_at < $2)`},
@@ -189,6 +191,7 @@ var cloudMetaKeptOnPrune = map[string]string{
 	"schemas_applied":                "not an account's: the hash of each store's schema last applied (pgschema)",
 	"switches":                       "not an account's: the kill switches, platform-wide (switches)",
 	"tenants":                        "the account itself",
+	"device_ask_pauses":              "settings: when the person last lifted a computer's ask pause, one row per computer",
 	"app_terms_consents":             "evidence: the terms each person agreed to at sign-in, kept while the account is",
 	"signin_settings":                "a person's own setting (code sign-in), kept while they have a sign-in",
 	"signin_codes":                   "no tenant column: a code lapses in ten minutes and codesignin sweeps it",

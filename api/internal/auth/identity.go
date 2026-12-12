@@ -171,6 +171,10 @@ type Identity struct {
 	// records, never from the request.
 	ApprovalMode string `json:"-"`
 	KeyStore     string `json:"-"`
+	// ApprovesThrough is the device id of the phone a ApprovalModePhone
+	// session asks (DeveloperSession.ApprovesThrough), while that phone
+	// stands: once it's removed, the middleware reads the session as view.
+	ApprovesThrough string `json:"-"`
 
 	// SessionPurpose is the developer session's purpose (SessionPurposeVoice
 	// for a voice call's session, "" otherwise), and SessionTaf and
@@ -189,7 +193,8 @@ type Identity struct {
 // §1.1, §2.6) and that paired no security key of its own. It reads, refuses,
 // answers hand-offs and signs out.
 func (id Identity) ViewOnly() bool {
-	return id.IsVoice() || id.ApprovalMode == ApprovalModeView || id.KeyStore == KeyStoreSoftware && id.ApprovalMode != ApprovalModePasskey
+	return id.IsVoice() || id.ApprovalMode == ApprovalModeView || id.ApprovalMode == ApprovalModePhone ||
+		id.KeyStore == KeyStoreSoftware && id.ApprovalMode != ApprovalModePasskey
 }
 
 // SoftwareKeyPasskey reports whether the session's device key is in software
@@ -208,7 +213,9 @@ func (id Identity) SoftwareKeyPasskey() bool {
 const ApprovalModeDeviceKey = "device_key"
 
 // ShownApprovalMode is how a device's session approves, as its apps are told
-// (approval_mode): "view" when nothing it signs approves (a view-only
+// (approval_mode): "phone" for a computer paired by a phone's approval, which
+// approves nothing itself and asks that phone (design/add-this-mac.md);
+// "view" when nothing it signs approves (a view-only
 // session, or a device key in software with no security key paired),
 // "passkey" when it approves with its device's own passkey or security key, "key" with its approval key, and "device_key" for a
 // session from before approval modes with no approval key. It follows what
@@ -216,6 +223,8 @@ const ApprovalModeDeviceKey = "device_key"
 // from it.
 func ShownApprovalMode(mode string, hasApprovalKey bool, keyStore string) string {
 	switch {
+	case mode == ApprovalModePhone:
+		return ApprovalModePhone
 	case mode == ApprovalModeView || keyStore == KeyStoreSoftware && mode != ApprovalModePasskey:
 		return ApprovalModeView
 	case mode == ApprovalModePasskey:

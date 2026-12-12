@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/kiff/cloud/api/internal/appsignin"
+	"github.com/kiff/cloud/api/internal/asks"
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/membership"
 	"github.com/kiff/cloud/api/internal/notify"
@@ -51,6 +52,9 @@ import (
 // fast-follows before multi-instance.
 type DeviceAuthHandler struct {
 	sessions auth.DeveloperSessionStore
+	// asks keeps the computers' asks to their phones (WithAsks): a removed
+	// phone or computer ends its open ones. Nil: none are kept.
+	asks asks.Store
 	// voiceHolds makes a voice session's call hold (WithVoiceHolds); nil,
 	// a call holds nothing.
 	voiceHolds *VoiceMeter
@@ -263,6 +267,11 @@ func WithDeviceWindows(windows auth.WindowStore) DeviceAuthOption {
 // so they outlive the process (a deploy).
 func WithDeviceWaitingSignIns(w auth.WaitingSignIns) DeviceAuthOption {
 	return func(h *DeviceAuthHandler) { h.waiting = w }
+}
+
+// WithDeviceAsks is WithAsks as an option.
+func WithDeviceAsks(store asks.Store) DeviceAuthOption {
+	return func(h *DeviceAuthHandler) { h.asks = store }
 }
 
 func WithDeviceClock(now func() time.Time) DeviceAuthOption {
@@ -1773,6 +1782,7 @@ func (h *DeviceAuthHandler) deleteDevice(w http.ResponseWriter, r *http.Request)
 		// Its own passkey goes with it. Should this fail, the passkey still
 		// counts only for this device, whose sessions no longer verify.
 		h.revokePasskeys(r, d.ID, now)
+		h.endAsks(r, d.Tenant, d.ID, now)
 		// The computers it approved and that haven't claimed yet are taken back
 		// too. The claim also refuses a removed approver, should this fail.
 		if h.pairings != nil {
@@ -1850,6 +1860,28 @@ func (h *DeviceAuthHandler) revokeDevice(r *http.Request, deviceID string, now t
 	}
 	h.revokePasskeys(r, deviceID, now)
 	h.closeWindows(r, auth.WindowMatch{Device: deviceID}, auth.WindowClosedByRevoked)
+	if id, err := auth.IdentityFrom(r.Context()); err == nil {
+		h.endAsks(r, id.Tenant, deviceID, now)
+	}
+}
+
+// WithAsks keeps the computers' asks to their phones in store, so removing a
+// phone or a computer ends its open asks (design/add-this-mac.md).
+func (h *DeviceAuthHandler) WithAsks(store asks.Store) *DeviceAuthHandler {
+	h.asks = store
+	return h
+}
+
+// endAsks ends the open asks from or to a removed device. Best effort: a
+// removed phone's session no longer verifies, so none of them can close, and
+// the computer it paired is read as view from now on (auth.Middleware).
+func (h *DeviceAuthHandler) endAsks(r *http.Request, tenant, deviceID string, now time.Time) {
+	if h.asks == nil || deviceID == "" || tenant == "" {
+		return
+	}
+	if _, err := h.asks.EndFor(r.Context(), tenant, deviceID, now); err != nil {
+		h.logger.WarnContext(r.Context(), "device: its asks not ended", slog.String("device", deviceID), slog.String("err", err.Error()))
+	}
 }
 
 // revokePasskeys removes the passkeys registered with a device (a passkey

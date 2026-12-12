@@ -76,22 +76,24 @@ func playCountries() (int, bool) {
 
 // smallParts are "Get it"'s line under the heading, in parts, so each store's
 // part follows the data: Google Play with its country count (or without one
-// until it's read), the App Store, the computers, and Windows signed or not.
+// until it's read), the App Store, the Mac App Store when its listing is live,
+// the computers' direct downloads (a beta, as their releases say), and Windows
+// signed or not.
 // A store stores.json says isn't live drops out of the line, so the line never
 // says what nobody read; until stores.json is read, each part is as before.
 type smallParts struct {
-	play, playNoCount, iphone, computers, winSigned, winUnsigned string
+	play, playNoCount, iphone, macStore, computers, winSigned, winUnsigned string
 }
 
 var smallByLang = map[string]smallParts{
-	"en": {"Android: on Google Play in %d countries and regions.", "Android: on Google Play.", "iPhone and iPad: on the App Store.", "macOS and Linux: a download, everywhere.", "Windows: a beta, signed.", "Windows: a beta, not yet signed."},
-	"de": {"Android: bei Google Play in %d Ländern und Regionen.", "Android: bei Google Play.", "iPhone und iPad: im App Store.", "macOS und Linux: als Download, überall.", "Windows: eine Beta, signiert.", "Windows: eine Beta, noch nicht signiert."},
-	"es": {"Android: en Google Play en %d países y regiones.", "Android: en Google Play.", "iPhone y iPad: en el App Store.", "macOS y Linux: como descarga, en todas partes.", "Windows: una beta, firmada.", "Windows: una beta, aún no firmada."},
-	"fr": {"Android : sur Google Play dans %d pays et régions.", "Android : sur Google Play.", "iPhone et iPad : sur l'App Store.", "macOS et Linux : en téléchargement, partout.", "Windows : une bêta, signée.", "Windows : une bêta, pas encore signée."},
-	"it": {"Android: su Google Play in %d paesi e regioni.", "Android: su Google Play.", "iPhone e iPad: sull'App Store.", "macOS e Linux: da scaricare, ovunque.", "Windows: una beta, firmata.", "Windows: una beta, non ancora firmata."},
-	"nl": {"Android: op Google Play in %d landen en regio's.", "Android: op Google Play.", "iPhone en iPad: in de App Store.", "macOS en Linux: als download, overal.", "Windows: een bèta, ondertekend.", "Windows: een bèta, nog niet ondertekend."},
-	"pl": {"Android: w Google Play w %d krajach i regionach.", "Android: w Google Play.", "iPhone i iPad: w App Store.", "macOS i Linux: do pobrania, wszędzie.", "Windows: wersja beta, podpisana.", "Windows: wersja beta, jeszcze niepodpisana."},
-	"pt": {"Android: no Google Play em %d países e regiões.", "Android: no Google Play.", "iPhone e iPad: na App Store.", "macOS e Linux: para transferir, em todo o lado.", "Windows: uma beta, assinada.", "Windows: uma beta, ainda não assinada."},
+	"en": {"Android: on Google Play in %d countries and regions.", "Android: on Google Play.", "iPhone and iPad: on the App Store.", "Mac: on the Mac App Store.", "macOS and Linux: a beta download, everywhere.", "Windows: a beta, signed.", "Windows: a beta, not yet signed."},
+	"de": {"Android: bei Google Play in %d Ländern und Regionen.", "Android: bei Google Play.", "iPhone und iPad: im App Store.", "Mac: im Mac App Store.", "macOS und Linux: eine Beta als Download, überall.", "Windows: eine Beta, signiert.", "Windows: eine Beta, noch nicht signiert."},
+	"es": {"Android: en Google Play en %d países y regiones.", "Android: en Google Play.", "iPhone y iPad: en el App Store.", "Mac: en el Mac App Store.", "macOS y Linux: una beta para descargar, en todas partes.", "Windows: una beta, firmada.", "Windows: una beta, aún no firmada."},
+	"fr": {"Android : sur Google Play dans %d pays et régions.", "Android : sur Google Play.", "iPhone et iPad : sur l'App Store.", "Mac : sur le Mac App Store.", "macOS et Linux : une bêta en téléchargement, partout.", "Windows : une bêta, signée.", "Windows : une bêta, pas encore signée."},
+	"it": {"Android: su Google Play in %d paesi e regioni.", "Android: su Google Play.", "iPhone e iPad: sull'App Store.", "Mac: sul Mac App Store.", "macOS e Linux: una beta da scaricare, ovunque.", "Windows: una beta, firmata.", "Windows: una beta, non ancora firmata."},
+	"nl": {"Android: op Google Play in %d landen en regio's.", "Android: op Google Play.", "iPhone en iPad: in de App Store.", "Mac: in de Mac App Store.", "macOS en Linux: een bèta als download, overal.", "Windows: een bèta, ondertekend.", "Windows: een bèta, nog niet ondertekend."},
+	"pl": {"Android: w Google Play w %d krajach i regionach.", "Android: w Google Play.", "iPhone i iPad: w App Store.", "Mac: w Mac App Store.", "macOS i Linux: wersja beta do pobrania, wszędzie.", "Windows: wersja beta, podpisana.", "Windows: wersja beta, jeszcze niepodpisana."},
+	"pt": {"Android: no Google Play em %d países e regiões.", "Android: no Google Play.", "iPhone e iPad: na App Store.", "Mac: na Mac App Store.", "macOS e Linux: uma beta para transferir, em todo o lado.", "Windows: uma beta, assinada.", "Windows: uma beta, ainda não assinada."},
 }
 
 // smallLine is the line in lang, from the data as it stands.
@@ -109,6 +111,9 @@ func smallLine(lang string) string {
 	}
 	if !read || s.AppStore.IPhone.Live {
 		parts = append(parts, p.iphone)
+	}
+	if macAppStoreLive() {
+		parts = append(parts, p.macStore)
 	}
 	parts = append(parts, p.computers)
 	if windowsSigned() {

@@ -84,6 +84,34 @@ ALTER TABLE cloud_meta.developer_sessions
     ADD COLUMN IF NOT EXISTS approval_mode TEXT NOT NULL DEFAULT ''
         CHECK (approval_mode IN ('', 'key', 'view', 'passkey'));
 
+-- 'phone' (design/add-this-mac.md): a computer whose device key is in
+-- software, paired by a phone's approval. It approves nothing itself and
+-- holds no approval key; it asks the phone that paired it
+-- (approves_through), which approves each ask with its own key. The check
+-- above is widened to take it, once.
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint c
+        JOIN pg_class r ON r.oid = c.conrelid
+        JOIN pg_namespace n ON n.oid = r.relnamespace
+        WHERE n.nspname = 'cloud_meta' AND r.relname = 'developer_sessions'
+          AND c.conname = 'developer_sessions_approval_mode_check'
+          AND pg_get_constraintdef(c.oid) LIKE '%phone%'
+    ) THEN
+        ALTER TABLE cloud_meta.developer_sessions DROP CONSTRAINT IF EXISTS developer_sessions_approval_mode_check;
+        ALTER TABLE cloud_meta.developer_sessions ADD CONSTRAINT developer_sessions_approval_mode_check
+            CHECK (approval_mode IN ('', 'key', 'view', 'passkey', 'phone'));
+    END IF;
+END
+$$;
+
+-- The device id of the phone whose approval paired a 'phone' session: its
+-- asks go to that phone only, and end when it's removed. NULL for every
+-- other session.
+ALTER TABLE cloud_meta.developer_sessions
+    ADD COLUMN IF NOT EXISTS approves_through TEXT NULL;
+
 -- A voice call's session (auth.SessionPurposeVoice): 'voice', with the taf it
 -- was asked for, that taf's agent and the session it was asked on (its
 -- parent, which it ends with); '' for every other session. A voice session

@@ -23,7 +23,7 @@ func Download(o OfferLinks, appStoreLive bool) http.Handler {
 		// The order depends on the device, so a cache must keep each apart.
 		w.Header().Add("Vary", "User-Agent")
 		v := pages.DownloadView{PlayURL: o.PlayURL, AppStoreLive: pages.IPhoneLive(appStoreLive), Device: deviceOf(r.UserAgent()), Desktop: pages.DesktopApps()}
-		_ = pages.Download(v).Render(r.Context(), w)
+		_ = pages.Download(v).Render(withTafsApp(r.Context(), o.PlayURL, v.AppStoreLive), w)
 	})
 }
 

@@ -58,6 +58,7 @@ import (
 	"github.com/kiff/cloud/api/internal/approvals"
 	"github.com/kiff/cloud/api/internal/appsignin"
 	"github.com/kiff/cloud/api/internal/appstore"
+	"github.com/kiff/cloud/api/internal/asks"
 	"github.com/kiff/cloud/api/internal/attention"
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/billing"
@@ -130,6 +131,11 @@ const (
 	// phone's session may register as its account's alert target,
 	// such as tafs cloud's. Empty: a phone registers none.
 	envPhoneAlertURLs = "KIFF_PHONE_ALERT_URLS"
+	// envAskHostKIFF and envAskHostTafs are the hosts a computer's ask may
+	// name (design/add-this-mac.md): KIFF's API and tafs cloud's, such as
+	// api.kiff.dev. Empty: that service's acts can't be asked.
+	envAskHostKIFF = "KIFF_ASK_HOST_KIFF"
+	envAskHostTafs = "KIFF_ASK_HOST_TAFS"
 	// envAppBaseURL is the dashboard origin (e.g. https://app.kiff.dev)
 	// used to absolutize the approval review link in outbound alert
 	// payloads. Empty leaves the review URL relative.
@@ -613,6 +619,14 @@ func run() error {
 			return fmt.Errorf("apply halts: %w", err)
 		}
 		haltStore = halts.NewPostgresStore(pool)
+	}
+	// The computers' asks to their phones (design/add-this-mac.md).
+	var askStore asks.Store = asks.NewMemoryStore()
+	if pool != nil {
+		if err := asks.ApplySchema(ctx, pool); err != nil {
+			return fmt.Errorf("apply asks: %w", err)
+		}
+		askStore = asks.NewPostgresStore(pool)
 	}
 	// The payments their owners reported, which halt their tafs.
 	var payReports payreports.Store = payreports.NewMemoryStore()
@@ -1424,6 +1438,8 @@ func run() error {
 		apiKeyStore:              apiKeyStore,
 		agentDrafts:              agentDrafts,
 		halts:                    haltStore,
+		asks:                     askStore,
+		askHosts:                 asks.Hosts{KIFF: strings.TrimSpace(os.Getenv(envAskHostKIFF)), Tafs: strings.TrimSpace(os.Getenv(envAskHostTafs))},
 		payReports:               payReports,
 		purchaseSchema:           purchaseSchema,
 		planques:                 planquesFor(splitCSV(os.Getenv(envPlanqueURLs)), permitIssuer),
@@ -1566,6 +1582,10 @@ type routerDeps struct {
 	// them.
 	halts    halts.Store
 	planques halts.Confirmer
+	// asks are the computers' asks to their phones, and askHosts the hosts
+	// an ask may name (design/add-this-mac.md). Nil: no computer asks.
+	asks     asks.Store
+	askHosts asks.Hosts
 	// payReports are the payments reported as unexpected; each halts its taf.
 	payReports      payreports.Store
 	devSessionStore auth.DeveloperSessionStore
@@ -1799,6 +1819,9 @@ func newRouter(deps routerDeps) http.Handler {
 		}
 		opts = append(opts, handlers.WithDeviceKeyRestriction(keyRestriction))
 		deviceAuth = handlers.NewDeviceAuthHandler(deps.devSessionStore, opts...)
+		if deps.asks != nil {
+			deviceAuth.WithAsks(deps.asks)
+		}
 		deviceAuth.RegisterPublic(mux)
 	}
 
@@ -1933,7 +1956,13 @@ func newRouter(deps routerDeps) http.Handler {
 			members = memberSvc
 		}
 		handlers.NewDeviceVerifyHandler(deps.deviceStore, members).WithSessions(deps.devSessionStore).WithPasskeys(deps.passkeys).WithWindows(deps.windows).WithApprovalChecks(deps.approvalChecks).Register(authed)
-		handlers.NewDeviceSignatureHandler(deps.signedRequests).WithWindows(deps.windows).WithPasskeys(deps.passkeys, deps.passkeyRP).WithLogger(deps.logger).Register(authed)
+		sigs := handlers.NewDeviceSignatureHandler(deps.signedRequests).WithWindows(deps.windows).WithPasskeys(deps.passkeys, deps.passkeyRP).WithLogger(deps.logger)
+		if deps.asks != nil {
+			sigs.WithAsks(asks.Closer{Store: deps.asks})
+			// A computer's asks to its phone, and the phone's answers.
+			handlers.NewAsksHandler(deps.asks, deps.askHosts, deps.deviceStore, deps.alertNotifier).WithSessions(deps.devSessionStore).Register(authed)
+		}
+		sigs.Register(authed)
 		// The approval window (kiff/tafs#494): opened by the approval key,
 		// read and closed by the phone.
 		if deps.windows != nil {
@@ -2679,6 +2708,9 @@ func newRouter(deps routerDeps) http.Handler {
 	}
 	if deps.passkeys != nil {
 		policy.WithPasskeys(deps.passkeys, deps.passkeyRP)
+	}
+	if deps.asks != nil {
+		policy.WithAsks(asks.Closer{Store: deps.asks})
 	}
 	// Mark: the route authed matches reaches the request log, through the
 	// middlewares that copy the request.

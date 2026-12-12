@@ -548,3 +548,59 @@ func TestPostgresDeveloperSessionStore_RenewVoiceSession(t *testing.T) {
 		t.Errorf("a person's own session renewed: %v", err)
 	}
 }
+
+// A computer in phone mode, in Postgres: its mode and the phone it asks are
+// read back by every lookup (by token, by id, in the person's list, which is
+// how a lift finds the phone), and it never takes an approval key.
+func TestPostgresDeveloperSessionStore_PhoneMode(t *testing.T) {
+	pool := requirePostgres(t)
+	ctx := context.Background()
+	if err := auth.ApplyDeveloperSessionsSchema(ctx, pool); err != nil {
+		t.Fatalf("ApplyDeveloperSessionsSchema: %v", err)
+	}
+	if err := auth.ApplyDevicesSchema(ctx, pool); err != nil {
+		t.Fatal(err)
+	}
+	tenantID := tenant.NewID()
+	seedTenant(t, pool, tenantID)
+	store := auth.NewPostgresDeveloperSessionStore(pool)
+	now := time.Now().UTC().Truncate(time.Second)
+	gen, err := auth.NewDevSessionToken()
+	if err != nil {
+		t.Fatal(err)
+	}
+	subject := "user-phone-mode-" + tenantID
+	devices := auth.NewPostgresDeviceStore(pool)
+	mac, phone := auth.NewDeviceID(), auth.NewDeviceID()
+	for _, d := range []auth.ApprovalDevice{
+		{ID: mac, Tenant: tenantID, Subject: subject, Name: "Mac", Platform: "macos", PublicKey: p256(t), CreatedAt: now},
+		{ID: phone, Tenant: tenantID, Subject: subject, Name: "iPhone", Platform: "ios", PublicKey: p256(t), HasApprovalKey: true, CreatedAt: now},
+	} {
+		if err := devices.Insert(ctx, d); err != nil {
+			t.Fatal(err)
+		}
+	}
+	sess := auth.DeveloperSession{ID: "sess-mac-" + tenantID, Subject: subject, Tenant: tenantID, TokenHash: gen.Hash, CreatedAt: now,
+		ExpiresAt: now.Add(24 * time.Hour), DeviceID: mac, ApprovalMode: auth.ApprovalModePhone, ApprovesThrough: phone}
+	if err := store.Insert(ctx, sess); err != nil {
+		t.Fatal(err)
+	}
+	check := func(how string, got auth.DeveloperSession, err error) {
+		t.Helper()
+		if err != nil || got.ApprovalMode != auth.ApprovalModePhone || got.ApprovesThrough != phone || got.DeviceID != mac {
+			t.Errorf("%s: %q through %q (%v)", how, got.ApprovalMode, got.ApprovesThrough, err)
+		}
+	}
+	got, err := store.GetByHash(ctx, gen.Hash, now)
+	check("by token", got, err)
+	got, err = store.GetByID(ctx, sess.ID, now)
+	check("by id", got, err)
+	list, err := store.ListActiveForSubject(ctx, subject, now)
+	if len(list) != 1 {
+		t.Fatalf("listed: %d %v", len(list), err)
+	}
+	check("listed", list[0], err)
+	if _, err := store.SetApprovalKey(ctx, sess.ID, p256(t), now); !errors.Is(err, auth.ErrApprovesThroughPhone) {
+		t.Errorf("an approval key set on a phone-mode session: %v", err)
+	}
+}

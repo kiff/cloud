@@ -2,10 +2,12 @@ package auth
 
 import (
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
 	"io"
+	"log/slog"
 	"net/http"
 	"slices"
 	"time"
@@ -69,6 +71,68 @@ type RoutePolicy struct {
 	passkeys PasskeyStore
 	rp       RelyingParty
 	now      func() time.Time
+	// asks closes a computer's ask when its phone sends the asked request
+	// with AskHeader, signed by its approval (WithAsks). Nil: no ask closes
+	// here.
+	asks AskCloser
+}
+
+// AskHeader names, on a phone's signed request, the ask of a computer it
+// paired that the request answers (design/add-this-mac.md): the phone sends
+// the stored request itself, signed with its approval key.
+const AskHeader = "Kiff-Ask"
+
+// AskStatusHeader answers, on a request that named an ask, how it went:
+// "done" when the signed request was the one asked, "changed" when it
+// wasn't (it ran as the phone's own act, and the ask stays), "no_such_ask".
+const AskStatusHeader = "Kiff-Ask-Status"
+
+// AskCloser closes a computer's ask (asks.Closer).
+type AskCloser interface {
+	CloseAsk(ctx context.Context, id, tenant, phone, service, method, path, bodySHA256 string, now time.Time) (string, error)
+}
+
+// WithAsks closes the asks KIFF's own routes answer, through closer.
+func (p *RoutePolicy) WithAsks(closer AskCloser) *RoutePolicy {
+	p.asks = closer
+	return p
+}
+
+// closeAsk closes the ask a phone's request names, once the policy has
+// verified the request's signature. Only the approval itself closes one (the
+// approval key's signature, or the passkey's assertion, never a window's
+// tap): each ask is one act and one signature. It never stops the request,
+// which runs as the phone's own act, signed for what it is; it tells the
+// phone how the ask went (AskStatusHeader).
+func (p *RoutePolicy) closeAsk(w http.ResponseWriter, r *http.Request, id Identity, with SignedWith) {
+	ask := r.Header.Get(AskHeader)
+	if ask == "" || p.asks == nil {
+		return
+	}
+	if !with.Critical() || with.Window != "" {
+		w.Header().Set(AskStatusHeader, "changed")
+		return
+	}
+	var body []byte
+	if r.Body != nil {
+		b, err := io.ReadAll(io.LimitReader(r.Body, maxSignedBody+1))
+		if err != nil {
+			return
+		}
+		body = b
+		r.Body = io.NopCloser(bytes.NewReader(b))
+	}
+	sum := sha256.Sum256(body)
+	now := time.Now()
+	if p.now != nil {
+		now = p.now()
+	}
+	status, err := p.asks.CloseAsk(r.Context(), ask, id.Tenant, id.DeviceID, "kiff", r.Method, r.URL.RequestURI(), hex.EncodeToString(sum[:]), now)
+	if err != nil {
+		slog.WarnContext(r.Context(), "asks: closing an ask failed", slog.String("err", err.Error()))
+		return
+	}
+	w.Header().Set(AskStatusHeader, status)
 }
 
 // PhoneApprovalRules are the signed calls that grant authority
@@ -97,6 +161,12 @@ var PhoneApprovalRules = []string{
 	// A passkey approves: registering or removing one is an approval.
 	"POST /v1/me/passkeys",
 	"DELETE /v1/me/passkeys/{id}",
+	// A computer's ask, declined on its phone, and the computer's ask pause
+	// lifted (design/add-this-mac.md): the phone's answer, behind the
+	// fingerprint, so a stolen token alone neither silences nor unpauses
+	// a computer.
+	"POST /v1/me/asks/{id}/decline",
+	"POST /v1/me/devices/{id}/lift-ask-pause",
 }
 
 // PhoneApprovalByBodyRules are signed routes that grant authority by what
@@ -250,6 +320,13 @@ var PhoneSignedRules = []string{
 	// behind Face ID like the other billing routes. Approving is buying the
 	// pack: Apple's signed transaction is its own proof.
 	"POST /v1/me/pack-requests/{id}/decline",
+	// A computer in phone mode asks its phone to approve an act, signed by
+	// the computer's own device key: a stolen token alone asks nothing. The
+	// phone's decline and the pause's lift take its approval key
+	// (PhoneApprovalRules).
+	"POST /v1/me/asks",
+	"POST /v1/me/asks/{id}/decline",
+	"POST /v1/me/devices/{id}/lift-ask-pause",
 	// Archiving an agent the phone made, once it's done: the Eval's
 	// cleanup after each run, and a taf removed for good (kiff/agents#78).
 	// It only takes authority away, but the phone's rules stay tight, so
@@ -371,6 +448,10 @@ var PhoneSessionRules = []string{
 	"POST /v1/me/pack-requests/{id}/withdraw",
 	"GET /v1/me/devices",
 	"DELETE /v1/me/devices/{id}",
+	// A computer's asks (design/add-this-mac.md): the computer reads its
+	// own ask, and its phone reads the asks waiting on it.
+	"GET /v1/me/asks",
+	"GET /v1/me/asks/{id}",
 	"GET /v1/me/passkeys",
 	// The person's own code sign-in setting (codesignin): the phone reads it and turns it
 	// off (an off only ever removes a way in, and the person is told by email). Turning it
@@ -649,6 +730,7 @@ func (p *RoutePolicy) Wrap(next http.Handler) http.Handler {
 			}
 			if signed {
 				r = r.WithContext(WithSignedWith(r.Context(), with))
+				p.closeAsk(w, r, id, with)
 			}
 		}
 		if err == nil && id.ReadOnlyAccountKey() {
@@ -776,23 +858,26 @@ var DefaultRules = map[string]membership.Capability{
 	"GET /v1/switches": membership.CapPersonal,
 
 	// A person's own things.
-	"POST /v1/auth/device/approve":           membership.CapPersonal,
-	"POST /v1/auth/device/logout":            membership.CapPersonal,
-	"POST /v1/me/sessions/voice":             membership.CapPersonal,
-	"POST /v1/me/device/approval-key":        membership.CapPersonal,
-	"POST /v1/me/device/relink":              membership.CapPersonal,
-	"POST /v1/me/window":                     membership.CapPersonal,
-	"POST /v1/me/window/{id}/close":          membership.CapPersonal,
-	"POST /v1/me/pairings":                   membership.CapPersonal,
-	"POST /v1/me/passkeys":                   membership.CapPersonal,
-	"DELETE /v1/me/passkeys/{id}":            membership.CapPersonal,
-	"DELETE /v1/me/devices/{id}":             membership.CapPersonal,
-	"POST /v1/me/wallet/nonce":               membership.CapPersonal,
-	"POST /v1/me/wallet/verify":              membership.CapPersonal,
-	"DELETE /v1/me/wallet":                   membership.CapPersonal,
-	"POST /v1/me/attention/seen":             membership.CapPersonal,
-	"POST /v1/me/support/tickets":            membership.CapPersonal,
-	"POST /v1/me/support/tickets/{id}/reply": membership.CapPersonal,
+	"POST /v1/auth/device/approve":            membership.CapPersonal,
+	"POST /v1/auth/device/logout":             membership.CapPersonal,
+	"POST /v1/me/sessions/voice":              membership.CapPersonal,
+	"POST /v1/me/device/approval-key":         membership.CapPersonal,
+	"POST /v1/me/device/relink":               membership.CapPersonal,
+	"POST /v1/me/window":                      membership.CapPersonal,
+	"POST /v1/me/window/{id}/close":           membership.CapPersonal,
+	"POST /v1/me/pairings":                    membership.CapPersonal,
+	"POST /v1/me/passkeys":                    membership.CapPersonal,
+	"DELETE /v1/me/passkeys/{id}":             membership.CapPersonal,
+	"DELETE /v1/me/devices/{id}":              membership.CapPersonal,
+	"POST /v1/me/asks":                        membership.CapPersonal,
+	"POST /v1/me/asks/{id}/decline":           membership.CapPersonal,
+	"POST /v1/me/devices/{id}/lift-ask-pause": membership.CapPersonal,
+	"POST /v1/me/wallet/nonce":                membership.CapPersonal,
+	"POST /v1/me/wallet/verify":               membership.CapPersonal,
+	"DELETE /v1/me/wallet":                    membership.CapPersonal,
+	"POST /v1/me/attention/seen":              membership.CapPersonal,
+	"POST /v1/me/support/tickets":             membership.CapPersonal,
+	"POST /v1/me/support/tickets/{id}/reply":  membership.CapPersonal,
 
 	// Acting from a person's own session.
 	"POST /v1/proposals/decide": membership.CapActionsPropose,
