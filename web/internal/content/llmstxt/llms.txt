@@ -4,7 +4,7 @@
 
 - [tafs](https://kiff.dev/tafs): what a taf is, what it does and what it costs.
 - [Get tafs](https://kiff.dev/tafs/download): the apps for iPhone and iPad, Android, macOS, Windows and Linux.
-- [tafs pricing](https://kiff.dev/tafs/pricing): Solo, Solo Plus and Solo Max, credit packs and Company, in euros, VAT included.
+- [tafs pricing](https://kiff.dev/tafs/pricing): Solo, Solo Plus and Solo Max and credit packs in euros with VAT included, and Company in euros plus VAT.
 
 ## KIFF, the framework under tafs
 
