@@ -113,6 +113,15 @@ func Widens(cur *Mandate, next Mandate) []Widening {
 	for _, o := range newOpenings(cur.Grants, next.Grants) {
 		out = append(out, o.widening())
 	}
+	// A kind signed lower than the Card in force's is a widening: calls that
+	// asked before may then run on the Card. A grant that signed none reads
+	// KIFF's class, which may be stricter than any kind, so signing one where
+	// none was, or dropping one, widens too. Raising a kind doesn't.
+	for _, action := range sortedKeys(now) {
+		if _, kept := was[action]; kept && kindLowered(grantsKind(cur.Grants, action), grantsKind(next.Grants, action)) {
+			add("kind", "Lowers the kind of %s, so it may ask you less", action)
+		}
+	}
 	for _, p := range purchaseWidenings(cur.Grants, next.Grants) {
 		add("purchase", p.format, p.args...)
 	}
@@ -497,4 +506,38 @@ func openingPhrase(action string, o Opening) phrase {
 		p.args = append(p.args, o.Argument, o.Value)
 	}
 	return p
+}
+
+// grantsKind is the strictest kind gs sign for action, or "" when any grant
+// for it signs none.
+func grantsKind(gs []Grant, action string) string {
+	out := ""
+	for _, g := range gs {
+		if !strings.EqualFold(g.Action, action) {
+			continue
+		}
+		k := strings.TrimSpace(g.Kind)
+		if k == "" {
+			return ""
+		}
+		if out == "" {
+			out = k
+			continue
+		}
+		out = worseClass(out, k)
+	}
+	return out
+}
+
+// kindLowered says whether next signs a lower kind than was: a kind below
+// was's, a kind where was signed none (KIFF's class, which may be
+// stricter), or none where was signed one.
+func kindLowered(was, next string) bool {
+	switch {
+	case was == next:
+		return false
+	case was == "" || next == "":
+		return true
+	}
+	return ClassRank(next) < ClassRank(was)
 }

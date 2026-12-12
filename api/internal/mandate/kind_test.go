@@ -53,6 +53,13 @@ func TestKindClass(t *testing.T) {
 	if got := mandate.KindClass([]mandate.Mandate{old}, kindReq("irreversible", "write"), base); got != "irreversible" {
 		t.Errorf("an expired Card's kind: %s", got)
 	}
+	// Two grants for the action on one Card, one signing no kind: KIFF's
+	// class, never the other grant's lower kind.
+	mixed := kindCard("a", "")
+	mixed.Grants = append(mixed.Grants, mandate.Grant{Action: "REFUND_INVOICE", EntityStates: []string{"PAID"}, Kind: "write"})
+	if got := mandate.KindClass([]mandate.Mandate{mixed}, kindReq("irreversible", "write"), base); got != "irreversible" {
+		t.Errorf("two grants on one Card, one with no kind: %s", got)
+	}
 	// Two grants for the action on one Card: the stricter.
 	two := kindCard("a", "write")
 	two.Grants = append(two.Grants, mandate.Grant{Action: "REFUND_INVOICE", Kind: "delete"})

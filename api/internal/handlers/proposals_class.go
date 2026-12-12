@@ -137,7 +137,13 @@ func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *ma
 	if req.Class == "" {
 		req.Class = "write"
 	}
+	// The gateway's floor, never below the class for money, a reviewed call
+	// or one no verb known made irreversible: those are never the person's
+	// to lower, whatever floor arrived.
 	req.ClassFloor = c.floor
+	if req.Class == mandate.ClassMoney || c.reviewed || c.by == mandate.ClassByUnknown {
+		req.ClassFloor = req.Class
+	}
 	// The owner's signed kinds (Grant.Kind): the strictest over the Cards
 	// covering the call, each floored at what the gateway read now. A kind
 	// that can't be read is never a lower class: the call is decided as at

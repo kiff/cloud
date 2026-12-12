@@ -2,7 +2,9 @@ package handlers
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"net/http"
 	"testing"
 	"time"
 
@@ -112,5 +114,65 @@ func TestALaterHandsOutRowAsksEveryCallOnALowerCard(t *testing.T) {
 	h.classInto(ctx, "t_k4", &r)
 	if r.Class != "irreversible" || r.OwnerAsk != words.OwnerAskEachCall || r.OwnerAskUnlessCounted {
 		t.Errorf("a later hands_out row on a Card signed at write: %s, ask %q, unless counted %v", r.Class, r.OwnerAsk, r.OwnerAskUnlessCounted)
+	}
+}
+
+// A floor below the class is never read for money, a reviewed call, or one
+// no verb known made irreversible: a gateway bug or a mis-sent floor can't
+// lower any of them.
+// Category: authority
+// Attack: a floor of read arrives beside a money or reviewed call, and a Card that signed write lowers it
+// Refused: KIFF floors those at their own class whatever floor was sent
+func TestAForgedLowFloorLowersNoMoneyOrReviewedCall(t *testing.T) {
+	for _, c := range []callClass{
+		{class: "money", floor: "read"},
+		{class: "irreversible", reviewed: true, floor: "write"},
+		{class: "irreversible", by: mandate.ClassByUnknown, floor: "write"},
+	} {
+		kr := &kindAuthorizer{kind: "irreversible"}
+		h := &ProposalsHandler{mandates: kr}
+		r := mandate.Request{Action: "x"}
+		h.classInto(withClass(context.Background(), c), "t_k4", &r)
+		if kr.seen.ClassFloor != c.class {
+			t.Errorf("%+v: the kind read saw floor %q", c, kr.seen.ClassFloor)
+		}
+	}
+	// A name-guessed call keeps the gateway's floor.
+	kr := &kindAuthorizer{kind: "write"}
+	h := &ProposalsHandler{mandates: kr}
+	r := mandate.Request{Action: "x"}
+	h.classInto(withClass(context.Background(), callClass{class: "irreversible", by: mandate.ClassByUnproved, floor: "write"}), "t_k4", &r)
+	if kr.seen.ClassFloor != "write" {
+		t.Errorf("a guessed call's floor: %q", kr.seen.ClassFloor)
+	}
+}
+
+// An agent's draft that only lowers a tool's kind isn't routine: it waits for
+// the owner's fingerprint, and the Card in force keeps its kind until then.
+// Raising a kind is routine.
+// Category: authority
+// Attack: an agent drafts its own Card again with a tool's kind lowered, so calls that asked run on the Card
+// Refused: the draft waits for the approval key; the Card in force is unchanged
+func TestADraftThatOnlyLowersAKindWaitsForTheApprovalKey(t *testing.T) {
+	t.Parallel()
+	r := newDraftRig(t)
+	kinded := func(kind string) map[string]any {
+		c := card("rae-refund", "rae")
+		c["grants"].([]map[string]any)[0]["kind"] = kind
+		return c
+	}
+	if code, d := r.submit(admin(), map[string]any{"agent_id": "rae", "cards": []any{kinded("irreversible")}}); code != http.StatusCreated || d["status"] != "confirmed" {
+		t.Fatalf("start rae at irreversible: %d %v", code, d)
+	}
+	rr := do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts", map[string]any{"agent_id": "rae", "cards": []any{kinded("write")}})
+	var d map[string]any
+	_ = json.Unmarshal(rr.Body.Bytes(), &d)
+	if rr.Code != http.StatusCreated || d["status"] != "draft" || r.cardTerms("rae-refund").Grants[0].Kind != "irreversible" {
+		t.Fatalf("a draft that only lowers a kind, with no device: %d %v, kind %q", rr.Code, d, r.cardTerms("rae-refund").Grants[0].Kind)
+	}
+	rr = do(t, r.mux, admin(), http.MethodPost, "/v1/me/agent-drafts", map[string]any{"agent_id": "rae", "cards": []any{kinded("delete")}})
+	_ = json.Unmarshal(rr.Body.Bytes(), &d)
+	if rr.Code != http.StatusCreated || d["status"] != "confirmed" || r.cardTerms("rae-refund").Grants[0].Kind != "delete" {
+		t.Fatalf("a draft that raises a kind: %d %v, kind %q", rr.Code, d, r.cardTerms("rae-refund").Grants[0].Kind)
 	}
 }
