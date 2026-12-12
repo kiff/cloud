@@ -12,7 +12,7 @@
   "read": "Reads only.",
   "plain": "Changes something in the store that can be edited back, and nothing below.",
   "outside": "Sends or publishes outside the store: an email to a customer, the storefront, a fulfillment service, a callback URL or another site.",
-  "lets_in": "Lets someone in: a token, a password, an activation link, or an app given customers' saved credentials.",
+  "lets_in": "Lets someone in: a token, a password, an activation link, a signed download link, or an app given customers' saved credentials.",
   "takes_out": "Takes something out or overwrites it.",
   "money": "Moves money, asks for it to move, decides on such a request, or issues or changes a payment instrument."
  },
@@ -795,9 +795,9 @@
   },
   {
    "name": "SHOPIFY_GET_BULK_OPERATION",
-   "class": "read",
-   "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Answers the bulk result's signed download link: anyone holding it reads the whole export, with no sign-in, for a week."
   },
   {
    "name": "SHOPIFY_GET_CARRIER_SERVICE",
@@ -1545,9 +1545,9 @@
   },
   {
    "name": "SHOPIFY_LIST_BULK_OPERATIONS",
-   "class": "read",
-   "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Answers the bulk result's signed download link: anyone holding it reads the whole export, with no sign-in, for a week."
   },
   {
    "name": "SHOPIFY_LIST_CHANNELS",
@@ -1809,9 +1809,9 @@
   },
   {
    "name": "SHOPIFY_QUERY_CURRENT_BULK_OPERATION",
-   "class": "read",
-   "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Answers the bulk result's signed download link: anyone holding it reads the whole export, with no sign-in, for a week."
   },
   {
    "name": "SHOPIFY_QUERY_CUSTOMER_ACCOUNT_PAGES",

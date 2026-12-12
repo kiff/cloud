@@ -52,6 +52,20 @@ func TestShopifyTableClassesWhatEachCallDoes(t *testing.T) {
 	}
 }
 
+// A bulk operation's reads answer its result's signed download links (url and
+// partialDataUrl): anyone holding one reads the whole export with no sign-in
+// until it expires, a week after the operation ends. Marked read-only by the
+// catalog, they're raised by the table and never go as reads.
+func TestShopifyBulkOperationReadsHandOutTheExportsLink(t *testing.T) {
+	for _, name := range []string{"SHOPIFY_GET_BULK_OPERATION", "SHOPIFY_QUERY_CURRENT_BULK_OPERATION", "SHOPIFY_LIST_BULK_OPERATIONS"} {
+		tool := realTool{"shopify", name, "answers the export's signed link"}.managed()
+		tool.ReadOnly = true
+		if c, by := tool.ClassBy(); c != ClassIrreversible || by != "" || !tool.classReviewed(c) {
+			t.Errorf("%s, marked read-only: %s by %q, want irreversible from the table", name, c, by)
+		}
+	}
+}
+
 // A Shopify write with no row is unproved and asks, as on any app: the table
 // is what makes a write plain, never its name. The draft order's row waits
 // for its full input schema, so it asks until then.
@@ -119,7 +133,7 @@ var shopifyPlainWrites = []string{
 
 // shopifyClassCounts are the table's rows per class. A row moved from one
 // class to another changes them.
-var shopifyClassCounts = map[Class]int{ClassRead: 206, ClassWrite: 27, ClassIrreversible: 61, ClassDelete: 41, ClassMoney: 46}
+var shopifyClassCounts = map[Class]int{ClassRead: 203, ClassWrite: 27, ClassIrreversible: 64, ClassDelete: 41, ClassMoney: 46}
 
 func TestTheShopifyTableKeepsItsPlainWritesAndCounts(t *testing.T) {
 	raw, err := os.ReadFile("classes/shopify.json")
