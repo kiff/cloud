@@ -64,9 +64,9 @@ func TestANameThatHandsOutAccessIsIrreversibleWhereReviewProvesAWrite(t *testing
 	}
 }
 
-// accessContractHash pins testdata/access-responses.json: planque keeps the
+// responsesSHA256 pins testdata/access-responses.json: planque keeps the
 // same file under the same hash, and classes each response by it.
-const accessContractHash = "33dfeaaf636dcca4cc896fb832aead5ebc44b610f168eb66e7a7d10f98298ff3"
+const responsesSHA256 = "1ce67f3946239a93cd7d1a95280433ad4444d2b4e6849e50b53ac68e6d426f00"
 
 // What a call returns is read where the response schema is, in planque, by the
 // shared contract's shapes: a response that hands out access is listed
@@ -79,7 +79,7 @@ func TestAResponseThatHandsOutAccessAsksOnTheManagedRoute(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if sum := sha256.Sum256(b); hex.EncodeToString(sum[:]) != accessContractHash {
+	if sum := sha256.Sum256(b); hex.EncodeToString(sum[:]) != responsesSHA256 {
 		t.Fatal("access-responses.json isn't the pinned contract: change it in both repositories, and both hashes")
 	}
 	var f struct {

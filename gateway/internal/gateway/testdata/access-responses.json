@@ -388,6 +388,56 @@
    "tool": "GMAIL_LIST_LABELS",
    "response": null,
    "access": false
+  },
+  {
+   "case": "A download link beside its own expiry, named with a prefix",
+   "tool": "ACME_GET_DOWNLOAD",
+   "response": {
+    "type": "object",
+    "properties": {
+     "download_url": {
+      "type": "string"
+     },
+     "download_expires_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "A link beside its expiry, named after the link",
+   "tool": "ACME_GET_FILE",
+   "response": {
+    "type": "object",
+    "properties": {
+     "url": {
+      "type": "string"
+     },
+     "url_expiry": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "A link beside how long it lasts, named after the link",
+   "tool": "ACME_GET_SHARE",
+   "response": {
+    "type": "object",
+    "properties": {
+     "link": {
+      "type": "string"
+     },
+     "link_expires_in": {
+      "type": "integer"
+     }
+    }
+   },
+   "access": true
   }
  ]
 }

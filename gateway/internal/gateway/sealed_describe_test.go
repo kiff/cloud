@@ -38,7 +38,7 @@ func sealedRig(t *testing.T) *rig {
 
 func sealedFill(op string) map[string]any {
 	return map[string]any{"url": "https://shop.example/", "read": "rd-9f2", gateway.OperationArg: op,
-		"steps": []any{map[string]any{"fill": "f1", "sealed": "sec_a1:password"}}}
+		"steps": []any{map[string]any{"saved": []any{map[string]any{"ref": "f1", "part": "username"}, map[string]any{"ref": "f2", "part": "password"}}}}}
 }
 
 // callNamed calls one of the rig's tools by name, as callTool does.
@@ -88,10 +88,8 @@ func TestASealedFillIsDescribedByItsOwnAllowedOpenBeforeItsHeld(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var d map[string]string
-	_ = json.Unmarshal(raw, &d)
-	if d["op"] != key || d["read"] != "rd-9f2" || d["fill"] != "f1" || d["sealed"] != "sec_a1:password" {
-		t.Fatalf("the describe: %v", d)
+	if want := `{"op":"` + key + `","read":"rd-9f2","fields":[{"ref":"f1","part":"username"},{"ref":"f2","part":"password"}]}`; string(raw) != want {
+		t.Fatalf("the describe: %s, want %s", raw, want)
 	}
 	// The hold carries planque's block, byte for byte.
 	if string(r.api.blocks[key]) != string(describedBlock) {
@@ -136,15 +134,35 @@ func TestASealedFillThatCantBeDescribedIsRefusedNotHeld(t *testing.T) {
 		"planque refuses it": func(r *rig) {
 			r.tool.described = mcp.TextResult("Refused by planque: sealed_busy", true)
 		},
-		"no block":  func(r *rig) { r.tool.described = mcp.TextResult("opened", false) },
-		"two steps": func(r *rig) {},
+		"no block":     func(r *rig) { r.tool.described = mcp.TextResult("opened", false) },
+		"two steps":    func(r *rig) {},
+		"v1's handle":  func(r *rig) {},
+		"three fields": func(r *rig) {},
+		"a part twice": func(r *rig) {},
+		"another part": func(r *rig) {},
+		"a value too":  func(r *rig) {},
+		"no field":     func(r *rig) {},
 	} {
 		t.Run(name, func(t *testing.T) {
 			r := sealedRig(t)
 			set(r)
 			args := sealedFill("op-fill")
-			if name == "two steps" {
-				args["steps"] = []any{map[string]any{"fill": "f2", "value": "x"}, map[string]any{"fill": "f1", "sealed": "sec_a1:password"}}
+			field := func(ref, part string) map[string]any { return map[string]any{"ref": ref, "part": part} }
+			switch name {
+			case "two steps":
+				args["steps"] = []any{map[string]any{"fill": "f2", "value": "x"}, map[string]any{"saved": []any{field("f1", "password")}}}
+			case "v1's handle":
+				args["steps"] = []any{map[string]any{"fill": "f1", "sealed": "sec_a1:password"}}
+			case "three fields":
+				args["steps"] = []any{map[string]any{"saved": []any{field("f1", "username"), field("f2", "password"), field("f3", "username")}}}
+			case "a part twice":
+				args["steps"] = []any{map[string]any{"saved": []any{field("f1", "password"), field("f2", "password")}}}
+			case "another part":
+				args["steps"] = []any{map[string]any{"saved": []any{field("f1", "card_number")}}}
+			case "a value too":
+				args["steps"] = []any{map[string]any{"saved": []any{field("f1", "password")}, "value": "hunter2"}}
+			case "no field":
+				args["steps"] = []any{map[string]any{"saved": []any{}}}
 			}
 			call := r.callNamed(t, "browse_act", args)
 			key, _ := call["invocation"].(string)
@@ -168,7 +186,7 @@ func TestASealedFillThatCantBeDescribedIsRefusedNotHeld(t *testing.T) {
 // Refused: no call reaches planque with the taf's header (only the gateway's own describe, on its own open), and the taf's answers carry no browser_block
 func TestATafsOwnDescribeNeverReachesPlanqueAndItNeverReadsTheBlock(t *testing.T) {
 	r := sealedRig(t)
-	forged := base64.RawURLEncoding.EncodeToString([]byte(`{"op":"forged","read":"rd-9f2","fill":"f1","sealed":"sec_a1:password"}`))
+	forged := base64.RawURLEncoding.EncodeToString([]byte(`{"op":"forged","read":"rd-9f2","fields":[{"ref":"f1","part":"password"}]}`))
 	r.headers = map[string]string{gateway.SealedDescribeHeader: forged}
 	// A plain open, with the taf's own header.
 	status, out := r.rpc(t, "agent-key", "tools/call", map[string]any{"name": "browse_open", "arguments": map[string]any{"url": "https://shop.example/", gateway.OperationArg: "op-open"}})

@@ -39,7 +39,16 @@ the alias, unknown and closed. Nothing stored changes.
    - **people and access nouns** give `irreversible`: `membership`, `member`, `team`, `role`, `permission`, `invite`, `user`,
      `bank_account`, `api_key`, `webhook`, `oauth`.
 4. **Lowering needs two:** a tool is `read` only when `readOnlyHint` (planque's `read_only`) **and** a read verb agree, and
-   the vendor didn't mark it destructive (today's rule, kept). It's `write` only when its name has a verb this list knows (create, update,
+   the vendor didn't mark it destructive (today's rule, kept). A tool that hands out access never gets there: a
+   temporary, signed or share link, or a credential, lets whoever holds what it returns in, with no sign-in, until it
+   expires. planque decides that from the tool's response shape and from its reviewed guide rows, never from its words
+   (`connector.HandsOutAccess` and `guides.Writes`), and lists such a tool without the read-only mark, so on the managed
+   route it's a write no review proves and asks (`irreversible`). The shapes are pinned in
+   `gateway/internal/gateway/testdata/access-responses.json`, the same file and hash as planque's. The name only
+   raises, as a backstop: one that ends in a temporary, signed, presigned, share, setup, invite or magic link, URL or
+   URI, or an access, refresh, session or bearer token, once what it goes by (`_from_refresh_token`) or is for
+   (`_for_upload`) comes off, is at least `irreversible`; one that reads through a link it's given
+   (`get_drive_item_by_sharing_url`) stays a read. It's `write` only when its name has a verb this list knows (create, update,
    add, set, move, upload, attach and the like) and nothing raised it.
 5. **The connection's money mark** (a profile's `money: true`): `money`, as today.
 6. **Unknown is closed:** a tool nothing above classes (no annotation, a name with no known verb) is `irreversible`, closed on
