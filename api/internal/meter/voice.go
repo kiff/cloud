@@ -112,6 +112,26 @@ type VoiceCap struct {
 	Why string
 }
 
+// VoiceExtendSeconds is the most one extend of an open call's hold adds:
+// a few minutes at a time, so a long call never holds more than it may use
+// soon, and the settle covers every extend at once.
+const VoiceExtendSeconds = 5 * 60
+
+// VoiceExtendMargin is the most a hold may still cover of its call when an
+// extend is taken: a new extend comes only as the hold runs low, so the hold
+// never runs far ahead of the call.
+const VoiceExtendMargin = 2 * 60
+
+// CoveredUntil is when the hold's seconds run out on the wall clock: its
+// open, plus its seconds and the clock's grace. The zero time for a hold
+// whose call never opened.
+func (h VoiceHold) CoveredUntil() time.Time {
+	if h.Opened == nil {
+		return time.Time{}
+	}
+	return h.Opened.Add(time.Duration(h.MaxSeconds)*time.Second + VoiceClockGrace)
+}
+
 // CapVoice works out a call's cap: the included seconds left first, then
 // what the credits pay for, up to Want and VoiceCallSeconds. A call that
 // couldn't last VoiceMinSeconds (or Want, when less) doesn't start.
