@@ -36,7 +36,7 @@ const widenOnly = " (only %s %s)"
 
 var widenings = map[Lang]map[string]string{
 	DE: {
-		"Lowers the kind of %s, so it may ask you less":             "Senkt die Art von %s, sodass es dich seltener fragen kann",
+		"Lowers the kind of %s, so it may ask you less":             "Senkt die Art von %s, sodass er dich seltener fragen kann",
 		"Moves the Card to another domain or environment":           "Verschiebt die Card in eine andere Domain oder Umgebung",
 		"Adds the action %s":                                        "Fügt die Aktion %s hinzu",
 		"Lets %s act in any state":                                  "Lässt %s in jedem Zustand handeln",
@@ -91,7 +91,7 @@ var widenings = map[Lang]map[string]string{
 		"Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Lässt %s tun, was die App nicht angibt: vielleicht dir etwas berechnen, senden, löschen oder teilen, womöglich endgültig",
 	},
 	FR: {
-		"Lowers the kind of %s, so it may ask you less":             "Abaisse le type de %s, qui peut donc moins te demander",
+		"Lowers the kind of %s, so it may ask you less":             "Abaisse le type de %s, il pourra donc vous demander moins souvent",
 		"Moves the Card to another domain or environment":           "Déplace la Card vers un autre domaine ou environnement",
 		"Adds the action %s":                                        "Ajoute l'action %s",
 		"Lets %s act in any state":                                  "Permet à %s d'agir dans n'importe quel état",
@@ -256,7 +256,7 @@ var widenings = map[Lang]map[string]string{
 		"Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Permette a %s di fare ciò che la sua app non indica: addebitarti, inviare, eliminare o condividere, forse per sempre",
 	},
 	PT: {
-		"Lowers the kind of %s, so it may ask you less":             "Baixa o tipo de %s, então pode perguntar menos a você",
+		"Lowers the kind of %s, so it may ask you less":             "Baixa o tipo de %s, pelo que lhe pode perguntar menos vezes",
 		"Moves the Card to another domain or environment":           "Move o Card para outro domínio ou ambiente",
 		"Adds the action %s":                                        "Acrescenta a ação %s",
 		"Lets %s act in any state":                                  "Permite que %s atue em qualquer estado",
@@ -311,7 +311,7 @@ var widenings = map[Lang]map[string]string{
 		"Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Permite que %s faça o que a sua app não indica: cobrar-lhe, enviar, eliminar ou partilhar, talvez para sempre",
 	},
 	NL: {
-		"Lowers the kind of %s, so it may ask you less":             "Verlaagt het soort van %s, dus het kan je minder vragen",
+		"Lowers the kind of %s, so it may ask you less":             "Verlaagt de soort van %s, zodat het je minder vaak kan vragen",
 		"Moves the Card to another domain or environment":           "Verplaatst de Card naar een ander domein of een andere omgeving",
 		"Adds the action %s":                                        "Voegt de actie %s toe",
 		"Lets %s act in any state":                                  "Laat %s in elke status handelen",
@@ -366,7 +366,7 @@ var widenings = map[Lang]map[string]string{
 		"Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Laat %s doen wat de app niet aangeeft: je iets aanrekenen, verzenden, verwijderen of delen, misschien voorgoed",
 	},
 	PL: {
-		"Lowers the kind of %s, so it may ask you less":             "Obniża rodzaj %s, więc może pytać cię rzadziej",
+		"Lowers the kind of %s, so it may ask you less":             "Obniża rodzaj %s, więc może pytać Cię rzadziej",
 		"Moves the Card to another domain or environment":           "Przenosi Card do innej domeny lub środowiska",
 		"Adds the action %s":                                        "Dodaje akcję %s",
 		"Lets %s act in any state":                                  "Pozwala %s działać w każdym stanie",
