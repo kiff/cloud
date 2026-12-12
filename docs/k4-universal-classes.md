@@ -57,9 +57,12 @@ the alias, unknown and closed. Nothing stored changes.
    gives its caller a credential (a key, token, session or secret) or a bearer link (a download, upload, share or setup
    URL) also carries `hands_out` (`credential` or `link`), and the gateway reads it: every such call asks its owner
    (`each_call`), whatever a Card counts and whatever planque's read-only mark says, since a count can't say who ends up
-   holding what it hands out. A row that only lets a person in (a calendar share, a channel invite) or takes a free
-   query stays counted as the owner opens it. `TestEveryReviewedRowThatHandsOutAccessAsksOnEveryCall` holds every row
-   whose why or name says it hands one out to the mark. It's `write` only when its name has a verb this list knows (create, update,
+   holding what it hands out. A free query counts as one (QuickBooks' queries and its change feed can answer an
+   attachment's no-sign-in link, and nothing holds a query to its own entity). A row that only lets a person in (a
+   calendar share, a channel invite) stays counted as the owner opens it. The loader refuses a `hands_out` other than
+   those two, or on a row below `irreversible`. `TestEveryReviewedRowThatHandsOutAccessAsksOnEveryCall` holds every row
+   whose why or name says it hands one out to the mark, and `TestAReviewedToolThatHandsOutALinkIsHeldOnEveryCall`
+   (api e2e) holds a marked tool on a counted Card through the relay and through a verified server. It's `write` only when its name has a verb this list knows (create, update,
    add, set, move, upload, attach and the like) and nothing raised it.
 5. **The connection's money mark** (a profile's `money: true`): `money`, as today.
 6. **Unknown is closed:** a tool nothing above classes (no annotation, a name with no known verb) is `irreversible`, closed on

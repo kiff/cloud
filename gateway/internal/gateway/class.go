@@ -908,8 +908,7 @@ func loadTables() {
 				return
 			}
 			tt := tableTool{class: tool.Class, condition: tool.Condition, operation: tool.Operation, fixed: tool.Fixed, invoiceAsk: tool.InvoiceAsk, handsOut: tool.HandsOut}
-			// A row that hands out access is irreversible or worse, and says which it hands out.
-			if tool.HandsOut != "" && (!slices.Contains([]string{HandsOutCredential, HandsOutLink}, tool.HandsOut) || classRank[tool.Class] < classRank[ClassIrreversible]) {
+			if !handsOutHolds(tool.HandsOut, tool.Class) {
 				tablesErr = fmt.Errorf("classes/%s: %s hands out %q as %s", e.Name(), tool.Name, tool.HandsOut, tool.Class)
 				return
 			}
@@ -975,6 +974,15 @@ func tableEntry(app, name string) (tableTool, bool) {
 	}
 	t, ok := tables[strings.ToLower(app)][name]
 	return t, ok
+}
+
+// handsOutHolds says whether a row's hands_out can stand as the table gives it:
+// none, or a credential or a link on a row classed irreversible or worse.
+func handsOutHolds(handsOut string, class Class) bool {
+	if handsOut == "" {
+		return true
+	}
+	return slices.Contains([]string{HandsOutCredential, HandsOutLink}, handsOut) && classRank[class] >= classRank[ClassIrreversible]
 }
 
 // HandsOutCredential and HandsOutLink are a class table row's hands_out.

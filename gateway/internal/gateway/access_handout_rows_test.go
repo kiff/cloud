@@ -14,19 +14,6 @@ var handOutWords = regexp.MustCompile(`(?i)(whoever holds|anyone holding|anyone 
 // notHandedOut are rows whose why reads like a handout but whose call gives
 // its caller none, each with the reason. Each still asks as its class says.
 var notHandedOut = map[string]string{
-	// A free query: it may reach Attachable's links, as any other entity, so it's irreversible and
-	// counted as the owner opens it; QUICKBOOKS_QUERY_ATTACHABLE, which always answers them, is marked.
-	"QUICKBOOKS_GET_CHANGED_ENTITIES": "a free list of entities",
-	"QUICKBOOKS_LIST_DEPARTMENTS":     "a free query",
-	"QUICKBOOKS_QUERY_ACCOUNT":        "a free query",
-	"QUICKBOOKS_QUERY_ACCOUNTS":       "a free query",
-	"QUICKBOOKS_QUERY_BILLS":          "a free query",
-	"QUICKBOOKS_QUERY_CUSTOMERS":      "a free query",
-	"QUICKBOOKS_QUERY_ENTITIES":       "a free query",
-	"QUICKBOOKS_QUERY_ESTIMATES":      "a free query",
-	"QUICKBOOKS_QUERY_INVOICES":       "a free query",
-	"QUICKBOOKS_QUERY_ITEMS":          "a free query",
-	"QUICKBOOKS_QUERY_VENDORS":        "a free query",
 	// Its name ends in a token, but it takes one away.
 	"SHOPIFY_DELETE_STOREFRONT_ACCESS_TOKEN": "deletes a token, hands none out",
 	// Reads of a file whose public sharing is already on: the link exists, and the read makes none.
@@ -133,7 +120,7 @@ func TestARowThatLetsAPersonInIsCountedAsTheOwnerOpensIt(t *testing.T) {
 		{"outlook", "OUTLOOK_CREATE_CALENDAR_PERMISSION", "shares a calendar with a person"},
 		{"slack", "SLACK_INVITE_USER_TO_CHANNEL", "gives the people it names the channel"},
 		{"stripe", "STRIPE_CREATE_APPS_SECRET", "stores a secret, hands none out"},
-		{"quickbooks", "QUICKBOOKS_QUERY_INVOICES", "a free query"},
+		{"quickbooks", "QUICKBOOKS_SEND_CREDIT_MEMO", "emails a person, hands the caller nothing"},
 	} {
 		p, err := rt.managed().params(map[string]any{})
 		if err != nil {
@@ -141,6 +128,50 @@ func TestARowThatLetsAPersonInIsCountedAsTheOwnerOpensIt(t *testing.T) {
 		}
 		if p[OwnerAskParam] != nil || asksEveryCall(p) {
 			t.Errorf("%s %s (%s): asks on every call: %v", rt.app, rt.name, rt.does, p)
+		}
+	}
+}
+
+// QuickBooks' free queries and its change feed answer Attachable's
+// TempDownloadUri as QUICKBOOKS_QUERY_ATTACHABLE does: nothing holds a query
+// to its own entity. Each asks on every call, so a Card that opens
+// QUICKBOOKS_QUERY_INVOICES and counts it never lets a taf fetch every
+// attachment's link without asking.
+func TestQuickBooksFreeQueriesAskOnEveryCall(t *testing.T) {
+	for _, name := range []string{
+		"QUICKBOOKS_GET_CHANGED_ENTITIES", "QUICKBOOKS_LIST_DEPARTMENTS", "QUICKBOOKS_QUERY_ACCOUNT",
+		"QUICKBOOKS_QUERY_ACCOUNTS", "QUICKBOOKS_QUERY_BILLS", "QUICKBOOKS_QUERY_CUSTOMERS",
+		"QUICKBOOKS_QUERY_ENTITIES", "QUICKBOOKS_QUERY_ESTIMATES", "QUICKBOOKS_QUERY_INVOICES",
+		"QUICKBOOKS_QUERY_ITEMS", "QUICKBOOKS_QUERY_VENDORS",
+	} {
+		p, err := realTool{"quickbooks", name, "a free query"}.managed().params(map[string]any{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if p[OwnerAskParam] != OwnerAskEachCall {
+			t.Errorf("%s: a Card's count answers it: %v", name, p)
+		}
+	}
+}
+
+// The loader takes a hands_out only as a credential or a link, and only on a
+// row classed irreversible or worse: a mark on a write or a read, or a value
+// it doesn't know, fails the tables' load.
+func TestAHandOutMarkBelowIrreversibleFailsTheLoad(t *testing.T) {
+	for _, c := range []struct {
+		handsOut string
+		class    Class
+		holds    bool
+	}{
+		{"", ClassRead, true},
+		{HandsOutLink, ClassIrreversible, true},
+		{HandsOutCredential, ClassMoney, true},
+		{HandsOutLink, ClassWrite, false},
+		{HandsOutCredential, ClassRead, false},
+		{"url", ClassIrreversible, false},
+	} {
+		if got := handsOutHolds(c.handsOut, c.class); got != c.holds {
+			t.Errorf("hands_out %q on %s: holds %v, want %v", c.handsOut, c.class, got, c.holds)
 		}
 	}
 }
