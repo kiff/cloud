@@ -1,0 +1,318 @@
+package asks
+
+import (
+	"context"
+	"errors"
+	"net/http"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/kiff/cloud/api/internal/tenant"
+	"github.com/kiff/cloud/api/internal/testdb"
+)
+
+var hosts = Hosts{KIFF: "api.kiff.test", Tafs: "cloud.tafs.test"}
+
+// concrete fills a route's wildcards, as a request would name them.
+func concrete(path string) string {
+	for strings.Contains(path, "{") {
+		i, j := strings.Index(path, "{"), strings.Index(path, "}")
+		path = path[:i] + "x1" + path[j+1:]
+	}
+	return path
+}
+
+func hostOf(service string) string {
+	if service == ServiceTafs {
+		return hosts.Tafs
+	}
+	return hosts.KIFF
+}
+
+// Invariant: a computer asks its phone only for the acts it would send
+// itself, and never for one that adds or removes a device, a key, a passkey
+// or a person, changes sign-in, releases the account's data, deletes the
+// account, pairs a computer or lifts an ask pause (design/add-this-mac.md).
+// Category: authority
+// Attack: a compromised computer asks its phone to pair another computer, release the account's data or lift its own pause
+// Refused: not_askable, for every route NeverAskable names; and the list itself must never gain one
+func TestNothingThatAddsADeviceOrReleasesDataIsAskable(t *testing.T) {
+	for _, r := range NeverAskable {
+		path := concrete(r.Path)
+		if Matches(Askable, r.Service, r.Method, path) {
+			t.Errorf("%s %s (%s) is on the askable list", r.Method, r.Path, r.Service)
+		}
+		if _, err := hosts.Check(r.Method, "https://"+hostOf(r.Service)+path); !errors.Is(err, ErrNotAskable) {
+			t.Errorf("%s %s (%s) was taken as an ask: %v", r.Method, r.Path, r.Service, err)
+		}
+	}
+	// The list names these by their routes, so an edit can't drop them.
+	for _, must := range []Route{
+		{ServiceKIFF, http.MethodPost, "/v1/me/pairings"},
+		{ServiceTafs, http.MethodPost, "/v1/me/data-export"},
+		{ServiceKIFF, http.MethodDelete, "/v1/me/devices/{id}"},
+		{ServiceKIFF, http.MethodPost, "/v1/me/devices/{id}/lift-ask-pause"},
+		{ServiceKIFF, http.MethodPost, "/v1/me/passkeys"},
+		{ServiceKIFF, http.MethodPut, "/v1/groups/{id}/members/{subject}"},
+		{ServiceKIFF, http.MethodPut, "/v1/me/sign-in"},
+	} {
+		found := false
+		for _, r := range NeverAskable {
+			found = found || r == must
+		}
+		if !found {
+			t.Errorf("NeverAskable no longer names %s %s (%s)", must.Method, must.Path, must.Service)
+		}
+	}
+	// Every askable act is a write, on a path no never-askable one shares.
+	for _, r := range Askable {
+		if r.Method == http.MethodGet || r.Method == http.MethodHead {
+			t.Errorf("%s %s is a read: nothing to approve", r.Method, r.Path)
+		}
+		if Matches(NeverAskable, r.Service, r.Method, concrete(r.Path)) {
+			t.Errorf("%s %s (%s) is both askable and never askable", r.Method, r.Path, r.Service)
+		}
+	}
+}
+
+// Invariant: an ask names an https url on a host KIFF's config gives, and a
+// plain path one of that service's askable routes matches, with no query: no
+// askable route reads one, so a query would only be what the phone doesn't show.
+// Category: authority
+// Attack: an ask for another host, plain http, user info, a query, an escaped or uncleaned path, a read, or KIFF's route on tafs cloud's host
+// Refused: not_askable
+func TestAnAskNamesOnlyAListedActOnAListedHost(t *testing.T) {
+	got, err := hosts.Check(http.MethodPost, "https://cloud.tafs.test/v1/tafs/t1/versions/3/live")
+	if err != nil || got.Service != ServiceTafs || got.Path != "/v1/tafs/t1/versions/3/live" || got.Host != "cloud.tafs.test" {
+		t.Fatalf("a version's go-live: %+v %v", got, err)
+	}
+	if got, err := hosts.Check(http.MethodPost, "https://API.kiff.test/v1/me/agent-drafts/d1/confirm"); err != nil || got.Service != ServiceKIFF {
+		t.Fatalf("a draft's confirm: %+v %v", got, err)
+	}
+	for _, bad := range []struct{ method, url string }{
+		{http.MethodPost, "https://evil.test/v1/me/mandates"},
+		{http.MethodPost, "http://api.kiff.test/v1/me/mandates"},
+		{http.MethodPost, "https://me" + "@" + "api.kiff.test/v1/me/mandates"}, // user info, split so it reads as no address
+		{http.MethodPost, "https://api.kiff.test/v1/me/mandates#x"},
+		{http.MethodPost, "https://api.kiff.test/v1/me/mandates?anything"},
+		{http.MethodPost, "https://api.kiff.test/v1/me/mandates?"},
+		{http.MethodPost, "https://cloud.tafs.test/v1/tafs/t1/versions/3/live?door=on"},
+		{http.MethodPost, "https://api.kiff.test/v1/me/agent-drafts/d1%2Fx/confirm"},
+		{http.MethodPost, "https://api.kiff.test/v1/me/x/../mandates"},
+		{http.MethodPost, "https://api.kiff.test//v1/me/mandates"},
+		{http.MethodGet, "https://api.kiff.test/v1/me/mandates"},
+		{http.MethodPost, "https://cloud.tafs.test/v1/me/mandates"},
+		{http.MethodPost, "https://api.kiff.test/v1/tafs/t1/versions/3/live"},
+		{http.MethodPost, "https://api.kiff.test/v1/me/pairings"},
+		{http.MethodPost, "not a url"},
+	} {
+		if _, err := hosts.Check(bad.method, bad.url); !errors.Is(err, ErrNotAskable) {
+			t.Errorf("%s %s was taken: %v", bad.method, bad.url, err)
+		}
+	}
+	if _, err := (Hosts{}).Check(http.MethodPost, "https://api.kiff.test/v1/me/mandates"); !errors.Is(err, ErrNotAskable) {
+		t.Errorf("with no hosts configured, an ask was taken: %v", err)
+	}
+}
+
+func ask(id, computer string, at time.Time) Ask {
+	return Ask{ID: id, Tenant: "t1", Subject: "s1", Computer: computer, Phone: "dev_phone", Service: ServiceKIFF, Method: http.MethodPost,
+		Host: hosts.KIFF, Path: "/v1/me/mandates", Body: []byte(`{"x":1}`), BodySHA256: BodySHA256([]byte(`{"x":1}`)),
+		CreatedAt: at, ExpiresAt: at.Add(Lifetime)}
+}
+
+// Invariant: one ask is open per computer; three declined or expired within
+// an hour pause its asks until the person lifts the pause; an ask expires in
+// 5 minutes; and the body goes when the ask ends, whatever the end
+// (design/add-this-mac.md).
+// Category: authority
+// Attack: a computer asks twice at once, or asks again and again so the person taps through, or one ask's body outlives it
+// Refused: ask_open, then asks_paused from the fourth miss on, until lifted; an ended ask holds no body
+func TestOneAskAtATimeAndThreeMissesPauseTheComputer(t *testing.T) {
+	ctx := context.Background()
+	for name, mk := range stores(t) {
+		t.Run(name, func(t *testing.T) {
+			s := mk()
+			t0 := time.Date(2026, 12, 12, 16, 0, 0, 0, time.UTC)
+			if err := s.Open(ctx, ask("a1", "dev_mac", t0), t0); err != nil {
+				t.Fatal(err)
+			}
+			if err := s.Open(ctx, ask("a2", "dev_mac", t0), t0); !errors.Is(err, ErrOpen) {
+				t.Fatalf("a second open ask: %v", err)
+			}
+			if err := s.Open(ctx, ask("b1", "dev_linux", t0), t0); err != nil {
+				t.Fatalf("another computer's ask: %v", err)
+			}
+			// Three expiries within the hour.
+			at := t0
+			for i, id := range []string{"a1", "a3", "a4"} {
+				if i > 0 {
+					if err := s.Open(ctx, ask(id, "dev_mac", at), at); err != nil {
+						t.Fatalf("ask %s: %v", id, err)
+					}
+				}
+				at = at.Add(Lifetime + time.Second)
+				got, err := s.Get(ctx, id, at)
+				if err != nil || got.Status != StatusExpired || got.Body != nil || got.EndedAt == nil || !got.EndedAt.Equal(got.ExpiresAt) {
+					t.Fatalf("ask %s after its time: %+v %v", id, got, err)
+				}
+			}
+			if err := s.Open(ctx, ask("a5", "dev_mac", at), at); !errors.Is(err, ErrPaused) {
+				t.Fatalf("the fourth ask: %v", err)
+			}
+			// Still paused an hour later: only the phone lifts it.
+			later := at.Add(2 * time.Hour)
+			if err := s.Open(ctx, ask("a6", "dev_mac", later), later); !errors.Is(err, ErrPaused) {
+				t.Fatalf("two hours on: %v", err)
+			}
+			if p, _ := s.Paused(ctx, "t1", "dev_linux", later); p {
+				t.Fatal("another computer is paused")
+			}
+			if err := s.LiftPause(ctx, "t1", "dev_mac", later); err != nil {
+				t.Fatal(err)
+			}
+			if err := s.Open(ctx, ask("a7", "dev_mac", later), later); err != nil {
+				t.Fatalf("after the lift: %v", err)
+			}
+			// Declines count as expiries do.
+			for i, id := range []string{"a7", "a8", "a9"} {
+				if i > 0 {
+					if err := s.Open(ctx, ask(id, "dev_mac", later), later); err != nil {
+						t.Fatalf("ask %s: %v", id, err)
+					}
+				}
+				later = later.Add(time.Minute)
+				got, err := s.Decline(ctx, id, "t1", "dev_phone", later)
+				if err != nil || got.Status != StatusDeclined || got.Body != nil {
+					t.Fatalf("decline %s: %+v %v", id, got, err)
+				}
+			}
+			if err := s.Open(ctx, ask("a10", "dev_mac", later), later); !errors.Is(err, ErrPaused) {
+				t.Fatalf("after three declines: %v", err)
+			}
+			// Three misses spread over more than an hour pause nothing.
+			s2 := mk()
+			at = t0
+			for _, id := range []string{"c1", "c2", "c3"} {
+				if err := s2.Open(ctx, ask(id, "dev_mac", at), at); err != nil {
+					t.Fatalf("ask %s: %v", id, err)
+				}
+				at = at.Add(40 * time.Minute)
+				if _, err := s2.Decline(ctx, id, "t1", "dev_phone", at.Add(-39*time.Minute)); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := s2.Open(ctx, ask("c4", "dev_mac", at), at); err != nil {
+				t.Fatalf("three misses over 80 minutes paused the computer: %v", err)
+			}
+		})
+	}
+}
+
+// Invariant: an ask closes as done only for its phone, and only when the
+// signed request is the one asked; another phone neither declines nor closes
+// it; removing the phone or the computer ends its open asks.
+// Category: authority
+// Attack: the phone signs a changed body, another phone of the person answers, a removed phone's ask lingers
+// Refused: changed (the ask stays open), no_such_ask, ended
+func TestOnlyTheAskedRequestByItsPhoneClosesTheAsk(t *testing.T) {
+	ctx := context.Background()
+	for name, mk := range stores(t) {
+		t.Run(name, func(t *testing.T) {
+			s := mk()
+			c := Closer{Store: s}
+			t0 := time.Date(2026, 12, 12, 16, 0, 0, 0, time.UTC)
+			a := ask("a1", "dev_mac", t0)
+			if err := s.Open(ctx, a, t0); err != nil {
+				t.Fatal(err)
+			}
+			other := BodySHA256([]byte(`{"x":2}`))
+			for _, try := range []struct {
+				tenant, phone, service, method, path, sum, want string
+			}{
+				{"t1", "dev_other", ServiceKIFF, a.Method, a.Path, a.BodySHA256, ClosedNone},
+				{"t2", "dev_phone", ServiceKIFF, a.Method, a.Path, a.BodySHA256, ClosedNone},
+				{"t1", "dev_phone", ServiceTafs, a.Method, a.Path, a.BodySHA256, ClosedChanged},
+				{"t1", "dev_phone", ServiceKIFF, a.Method, a.Path, other, ClosedChanged},
+				{"t1", "dev_phone", ServiceKIFF, a.Method, a.Path + "?x=1", a.BodySHA256, ClosedChanged},
+				{"t1", "dev_phone", ServiceKIFF, http.MethodPut, a.Path, a.BodySHA256, ClosedChanged},
+			} {
+				got, err := c.CloseAsk(ctx, "a1", try.tenant, try.phone, try.service, try.method, try.path, try.sum, t0)
+				if err != nil || got != try.want {
+					t.Fatalf("%+v: %s %v", try, got, err)
+				}
+			}
+			if got, _ := s.Get(ctx, "a1", t0); got.Status != StatusOpen || string(got.Body) != `{"x":1}` {
+				t.Fatalf("a changed request touched the ask: %+v", got)
+			}
+			if _, err := s.Decline(ctx, "a1", "t1", "dev_other", t0); !errors.Is(err, ErrNotFound) {
+				t.Fatalf("another phone's decline: %v", err)
+			}
+			if got, err := c.CloseAsk(ctx, "a1", "t1", "dev_phone", ServiceKIFF, a.Method, a.Path, a.BodySHA256, t0); err != nil || got != ClosedDone {
+				t.Fatalf("the asked request, by its phone: %s %v", got, err)
+			}
+			if got, _ := s.Get(ctx, "a1", t0); got.Status != StatusDone || got.Body != nil {
+				t.Fatalf("after done: %+v", got)
+			}
+			if got, _ := c.CloseAsk(ctx, "a1", "t1", "dev_phone", ServiceKIFF, a.Method, a.Path, a.BodySHA256, t0); got != ClosedChanged {
+				t.Fatalf("closing a done ask again: %s", got)
+			}
+			// The phone removed: the open asks to it end, bodies gone.
+			if err := s.Open(ctx, ask("a2", "dev_mac", t0), t0); err != nil {
+				t.Fatal(err)
+			}
+			if n, err := s.EndFor(ctx, "t1", "dev_phone", t0); err != nil || n != 1 {
+				t.Fatalf("end for the phone: %d %v", n, err)
+			}
+			if got, _ := s.Get(ctx, "a2", t0); got.Status != StatusEnded || got.Body != nil {
+				t.Fatalf("after the phone's removal: %+v", got)
+			}
+			// An ended ask doesn't count toward a pause.
+			if p, _ := s.Paused(ctx, "t1", "dev_mac", t0); p {
+				t.Fatal("ended asks paused the computer")
+			}
+		})
+	}
+}
+
+// stores are the stores the contract tests run on: memory always, and
+// Postgres when KIFF_TEST_POSTGRES_URL is set (CI's test job), so its SQL
+// runs too: the open-ask lock, the close's WHERE status='open', and the
+// expiry. Each call gives an empty store.
+func stores(t *testing.T) map[string]func() Store {
+	t.Helper()
+	out := map[string]func() Store{"memory": func() Store { return NewMemoryStore() }}
+	url := testdb.URL(t)
+	if url == "" {
+		return out
+	}
+	ctx := context.Background()
+	pool, err := pgxpool.New(ctx, url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(pool.Close)
+	if err := tenant.ApplyCloudMeta(ctx, pool); err != nil {
+		t.Fatal(err)
+	}
+	if err := ApplySchema(ctx, pool); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{"t1", "t2"} {
+		if _, err := pool.Exec(ctx, `INSERT INTO cloud_meta.tenants (id, slug, display_name) VALUES ($1, 'asks-'||$1, $1) ON CONFLICT (id) DO NOTHING`, id); err != nil {
+			t.Fatal(err)
+		}
+	}
+	out["postgres"] = func() Store {
+		for _, q := range []string{`DELETE FROM cloud_meta.device_asks WHERE tenant_id IN ('t1', 't2')`, `DELETE FROM cloud_meta.device_ask_pauses WHERE tenant_id IN ('t1', 't2')`} {
+			if _, err := pool.Exec(ctx, q); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return NewPostgresStore(pool)
+	}
+	return out
+}

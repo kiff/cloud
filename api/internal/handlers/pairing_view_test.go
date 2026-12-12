@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/kiff/cloud/api/internal/asks"
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/handlers"
 )
@@ -209,5 +210,147 @@ func TestTheBrowserExtensionPairsOnlyAsAViewDevice(t *testing.T) {
 	d, err := r.devices.Get(ctx, sess.DeviceID)
 	if err != nil || d.HasApprovalKey || d.KeyStore != auth.KeyStoreSoftware || d.Platform != "chrome" {
 		t.Fatalf("the device: %+v %v", d, err)
+	}
+}
+
+// Add this Mac (design/add-this-mac.md): a software-keyed computer that a
+// phone holding an approval key pairs asks that phone (mode phone), and
+// still approves nothing itself. The extension, and a computer whose
+// approver isn't such a phone, stay view.
+func TestAComputerAPhonePairsAsksThatPhone(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	claim := func(r *pairRig, q map[string]any) (map[string]any, auth.DeveloperSession) {
+		t.Helper()
+		if code, out := r.approve(q); code != http.StatusCreated {
+			t.Fatalf("the pairing: %d %v", code, out)
+		}
+		code, out := r.claim(q["nonce"].(string), r.pcDER, r.pcKey)
+		if code != http.StatusOK {
+			t.Fatalf("the claim: %d %v", code, out)
+		}
+		parsed, _ := auth.ParseDevSessionToken(out["access_token"].(string))
+		sess, err := r.sessions.GetByHash(ctx, parsed.Hash, r.now)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return out, sess
+	}
+
+	r := newPairRig(t, handlers.WithDevicePasskeys(auth.NewMemoryPasskeyStore()))
+	if err := r.devices.MarkApprovalKey(ctx, r.phone.DeviceID); err != nil {
+		t.Fatal(err)
+	}
+	out, sess := claim(r, viewQR(r, "passkey"))
+	if out["approval_mode"] != auth.ApprovalModePhone || sess.ApprovalMode != auth.ApprovalModePhone || sess.ApprovesThrough != r.phone.DeviceID ||
+		len(sess.ApprovalPublicKey) != 0 {
+		t.Fatalf("the Mac a phone paired: %v, session %q through %q", out["approval_mode"], sess.ApprovalMode, sess.ApprovesThrough)
+	}
+	if mac, err := r.devices.Get(ctx, sess.DeviceID); err != nil || mac.HasApprovalKey {
+		t.Fatalf("the Mac counts as approving: %+v %v", mac, err)
+	}
+
+	// The extension stays view, whoever pairs it.
+	re := newPairRig(t, handlers.WithDevicePasskeys(auth.NewMemoryPasskeyStore()))
+	if err := re.devices.MarkApprovalKey(ctx, re.phone.DeviceID); err != nil {
+		t.Fatal(err)
+	}
+	q := viewQR(re, "extension")
+	q["platform"], q["name"] = "chrome", "tafs in Chrome"
+	if out, sess := claim(re, q); out["approval_mode"] != auth.ApprovalModeView || sess.ApprovesThrough != "" {
+		t.Errorf("the extension: %v through %q", out["approval_mode"], sess.ApprovesThrough)
+	}
+
+	// An approver that isn't a phone holding an approval key leaves it view;
+	// one removed before the claim pairs nothing (approver_removed).
+	for name, setup := range map[string]func(r *pairRig) func(){
+		"no approval key": func(r *pairRig) func() { return func() {} },
+		"a computer": func(r *pairRig) func() {
+			_ = r.devices.MarkApprovalKey(ctx, r.phone.DeviceID)
+			if err := r.devices.Relabel(ctx, r.phone.DeviceID, "PC", "windows", auth.DeviceOther); err != nil {
+				t.Fatal(err)
+			}
+			return func() {}
+		},
+		"removed before the claim": func(r *pairRig) func() {
+			_ = r.devices.MarkApprovalKey(ctx, r.phone.DeviceID)
+			return func() { _ = r.devices.Revoke(ctx, r.phone.DeviceID, r.now) }
+		},
+	} {
+		rr := newPairRig(t, handlers.WithDevicePasskeys(auth.NewMemoryPasskeyStore()))
+		between := setup(rr)
+		q := viewQR(rr, "passkey")
+		if code, out := rr.approve(q); code != http.StatusCreated {
+			t.Fatalf("%s, the pairing: %d %v", name, code, out)
+		}
+		between()
+		code, out := rr.claim(q["nonce"].(string), rr.pcDER, rr.pcKey)
+		if name == "removed before the claim" {
+			if code != http.StatusForbidden || out["error"] != "approver_removed" {
+				t.Errorf("%s: %d %v", name, code, out)
+			}
+			continue
+		}
+		if code != http.StatusOK || out["approval_mode"] != auth.ApprovalModeView {
+			t.Errorf("%s: %d %v", name, code, out)
+		}
+	}
+}
+
+// The phone stays in charge (design/add-this-mac.md): removing the computer
+// on the phone, or the phone itself, ends the open asks between them at once.
+func TestRemovingTheComputerOrItsPhoneEndsItsAsks(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	store := asks.NewMemoryStore()
+	r := newPairRig(t, handlers.WithDevicePasskeys(auth.NewMemoryPasskeyStore()), handlers.WithDeviceAsks(store))
+	if err := r.devices.MarkApprovalKey(ctx, r.phone.DeviceID); err != nil {
+		t.Fatal(err)
+	}
+	q := viewQR(r, "passkey")
+	if code, out := r.approve(q); code != http.StatusCreated {
+		t.Fatalf("the pairing: %d %v", code, out)
+	}
+	code, out := r.claim(q["nonce"].(string), r.pcDER, r.pcKey)
+	if code != http.StatusOK || out["approval_mode"] != auth.ApprovalModePhone {
+		t.Fatalf("the claim: %d %v", code, out)
+	}
+	parsed, _ := auth.ParseDevSessionToken(out["access_token"].(string))
+	sess, err := r.sessions.GetByHash(ctx, parsed.Hash, r.now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	open := func(id, computer string) {
+		t.Helper()
+		if err := store.Open(ctx, asks.Ask{ID: id, Tenant: "tenant-1", Subject: "user-abc", Computer: computer, Phone: r.phone.DeviceID,
+			Service: asks.ServiceKIFF, Method: http.MethodPost, Host: "api.kiff.test", Path: "/v1/me/mandates", Body: []byte("{}"),
+			BodySHA256: asks.BodySHA256([]byte("{}")), CreatedAt: r.now, ExpiresAt: r.now.Add(asks.Lifetime)}, r.now); err != nil {
+			t.Fatal(err)
+		}
+	}
+	status := func(id string) string {
+		a, err := store.Get(ctx, id, r.now)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return a.Status
+	}
+	remove := func(device string) {
+		t.Helper()
+		path := "/v1/me/devices/" + device
+		r.now = r.now.Add(time.Second)
+		if code, out := send(r.authed, &r.phone, http.MethodDelete, path, "", signRequest(t, r.approval, "tenant-1", http.MethodDelete, path, "", r.now)); code != http.StatusNoContent {
+			t.Fatalf("removing %s: %d %v", device, code, out)
+		}
+	}
+	open("ask_mac", sess.DeviceID)
+	open("ask_other", "dev_other_mac")
+	remove(sess.DeviceID)
+	if status("ask_mac") != asks.StatusEnded || status("ask_other") != asks.StatusOpen {
+		t.Fatalf("the computer removed: %s, the other computer's %s", status("ask_mac"), status("ask_other"))
+	}
+	remove(r.phone.DeviceID)
+	if status("ask_other") != asks.StatusEnded {
+		t.Fatalf("the phone removed: %s", status("ask_other"))
 	}
 }
