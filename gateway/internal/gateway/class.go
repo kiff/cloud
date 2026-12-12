@@ -200,10 +200,16 @@ func nameClass(t ClassedTool, n string) Class {
 	// else its name says: list_cards lists cards and moves no money.
 	// A tool its vendor marks destructive is never a read, whatever its
 	// other hint says.
-	if t.ReadOnly && !t.Destructive && (hasPrefix(n, readVerbs) || (t.Universal && hasPrefix(n, universalReadVerbs)) || slices.Contains(browseReads, n) || (t.Control && slices.Contains(controlReads, n))) {
+	// One that hands out access (it ends in a temporary, signed or share
+	// link, or a credential) is never a read, whatever its mark says.
+	access := handsOutAccess(n)
+	if !access && t.ReadOnly && !t.Destructive && (hasPrefix(n, readVerbs) || (t.Universal && hasPrefix(n, universalReadVerbs)) || slices.Contains(browseReads, n) || (t.Control && slices.Contains(controlReads, n))) {
 		return ClassRead
 	}
 	c := ClassWrite
+	if access {
+		c = worse(c, ClassIrreversible)
+	}
 	if hasPrefix(n, irreversibleVerbs) || containsAny(n, irreversibleWords) || (strings.HasPrefix(n, "create_") && strings.Contains(n, "invoice")) {
 		// Creating an invoice may issue it (a vendor that finalises unless
 		// told draft): irreversible until a signed draft pin says otherwise.
@@ -225,6 +231,24 @@ func nameClass(t ClassedTool, n string) Class {
 		c = worse(c, ClassMoney)
 	}
 	return c
+}
+
+// accessName is a name that ends in what a read that hands out access
+// returns: a link that lets its holder in with no sign-in until it expires
+// (get_temporary_link, get_file_signed_url, get_domain_setup_link), or a
+// credential (fetch_provider_access_token). The provider's read-only mark
+// says the call changes nothing in the account, which is true, so it proves
+// nothing about who can open what the call hands out. A name only raises.
+var accessName = regexp.MustCompile(`(^|_)((temp|temporary|signed|presigned|expiring|share|shared|sharing|setup|invite|magic)(_download)?_(link|links|url|urls|uri)|(access|refresh|session|bearer)_tokens?)$|(^|_)presigned(_|$)`)
+
+// readThrough is a name whose link is what the read goes by, not what it
+// returns: get_drive_item_by_sharing_url reads the item a link names.
+var readThrough = regexp.MustCompile(`_(by|from|via|with)_[a-z_]*(link|links|url|urls|uri|token|tokens)$`)
+
+// handsOutAccess says the name n ends in a link or credential that lets its
+// holder in (accessName), and isn't one the read goes by (readThrough).
+func handsOutAccess(n string) bool {
+	return accessName.MatchString(n) && !readThrough.MatchString(n)
 }
 
 // allVerbs are every verb a name's class is read from; on the universal
