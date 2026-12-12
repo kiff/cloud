@@ -271,3 +271,43 @@ func TestRefusedAddressSpendsNoPace(t *testing.T) {
 	}
 	admitted(t, h.Pace, "t_acme", "other.test")(nil)
 }
+
+// Pace's maps stay bounded: hosts come from any site an account's page
+// loaded, and accounts from every key that asks. Past MaxPaced, the idle
+// entries are swept; one in flight, or a host still paused, is kept, so a
+// sweep never answers anything differently.
+func TestPaceStaysBounded(t *testing.T) {
+	c := &fakeClock{t: time.Unix(1_800_000_000, 0)}
+	p := testPace(c)
+	// A host left in flight, and one paused as busy: neither may be swept.
+	held, _ := p.Admit("t_held", "held.shop.test")
+	admitted(t, p, "t_held", "busy.shop.test")(&Refused{Reason: ReasonShopBusy})
+	for i := range 3 * MaxPaced {
+		admitted(t, p, fmt.Sprintf("t_%d", i), fmt.Sprintf("h%d.shop.test", i))(nil)
+		c.step(time.Second)
+		if len(p.shops) > MaxPaced+1 || len(p.accounts) > MaxPaced+1 {
+			t.Fatalf("after %d hosts: %d hosts, %d accounts", i+1, len(p.shops), len(p.accounts))
+		}
+	}
+	if _, ok := p.shops["held.shop.test"]; !ok {
+		t.Fatal("a host with a fetch in flight was swept")
+	}
+	held(nil)
+	// The busy host's pause ended long ago: it may go, and comes back as new.
+	if _, out := p.Admit("t_held", "busy.shop.test"); out != "" {
+		t.Fatalf("busy host after its pause: %q", out)
+	}
+	// A paused host is kept through a sweep while its pause runs.
+	p2 := testPace(c)
+	admitted(t, p2, "t_x", "paused.shop.test")(&Refused{Reason: ReasonShopBusy, RetryAfter: time.Hour}) // paused for MaxBackOff
+	for i := range MaxPaced + 10 {
+		admitted(t, p2, fmt.Sprintf("t_y%d", i), fmt.Sprintf("q%d.shop.test", i))(nil)
+		c.step(300 * time.Millisecond)
+	}
+	if len(p2.shops) > MaxPaced+1 {
+		t.Fatalf("%d hosts", len(p2.shops))
+	}
+	if _, out := p2.Admit("t_x", "paused.shop.test"); out != OutcomeShopPaused {
+		t.Fatalf("a paused host was swept and asked again: %q", out)
+	}
+}

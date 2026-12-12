@@ -135,7 +135,12 @@ func TestAnAccountKeepsAtMostFiftyRegistrations(t *testing.T) {
 	for name, s := range stores {
 		ctx := context.Background()
 		tenant := "t_fifty_" + name
+		other := "t_fifty_other_" + name
 		start := time.Unix(1_800_000_000, 0)
+		// Another account's registration first: the cap on this account's never touches it.
+		if err := s.Register(ctx, other, "shop.test", []string{"theirs.shop.test"}, start); err != nil {
+			t.Fatal(err)
+		}
 		for i := range MaxPictureRegistrations + 1 {
 			if err := s.Register(ctx, tenant, "shop.test", []string{fmt.Sprintf("h%d.shop.test", i)}, start.Add(time.Duration(i)*time.Second)); err != nil {
 				t.Fatal(err)
@@ -152,6 +157,9 @@ func TestAnAccountKeepsAtMostFiftyRegistrations(t *testing.T) {
 		}
 		if ok, _ := s.Has(ctx, "t_fifty_someone_else", "h1.shop.test", at); ok {
 			t.Errorf("%s: another account's", name)
+		}
+		if ok, err := s.Has(ctx, other, "theirs.shop.test", at); !ok || err != nil {
+			t.Errorf("%s: this account's cap removed another account's registration: %v", name, err)
 		}
 		if ok, _ := s.Has(ctx, tenant, "h1.shop.test", start.Add(PictureHostsLife+2*time.Second)); ok {
 			t.Errorf("%s: expired", name)
