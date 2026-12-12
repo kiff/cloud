@@ -997,8 +997,9 @@
   },
   {
    "name": "STRIPE_GET_INVOICES_INVOICE",
-   "class": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Answers an invoice, which once finalized carries hosted_invoice_url, \"the URL for the hosted invoice page, which allows customers to view and pay an invoice\", and invoice_pdf, \"the link to download the PDF for the invoice\" (Stripe's invoice reference): the hosted page opens with no sign-in and shows the customer's details, the amounts, the PDF and the receipt, so the read hands out access."
   },
   {
    "name": "STRIPE_GET_INVOICES_INVOICE_LINES",
@@ -1454,8 +1455,9 @@
   },
   {
    "name": "STRIPE_LIST_INVOICES",
-   "class": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Answers invoices, each finalized one with its hosted_invoice_url and invoice_pdf (Stripe's invoice reference): the hosted page opens with no sign-in and shows the customer's details, the amounts, the PDF and the receipt, so the read hands out access."
   },
   {
    "name": "STRIPE_LIST_INVOICE_PAYMENTS",
@@ -1925,8 +1927,9 @@
   },
   {
    "name": "STRIPE_SEARCH_INVOICES",
-   "class": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Answers invoices, each finalized one with its hosted_invoice_url and invoice_pdf (Stripe's invoice reference): the hosted page opens with no sign-in and shows the customer's details, the amounts, the PDF and the receipt, so the read hands out access."
   },
   {
    "name": "STRIPE_SEARCH_PAYMENT_INTENTS",

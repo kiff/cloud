@@ -76,10 +76,11 @@ var stripePlainWrites = []string{
 
 // stripeClassCounts are the table's rows per class. A row moved from one
 // class to another (money to irreversible, delete to write) changes them.
-// Four reads moved to irreversible: retrieving and listing file links, and
-// files with their links, answer the same public url as creating one
-// (hands_out link).
-var stripeClassCounts = map[Class]int{ClassRead: 153, ClassWrite: 32, ClassIrreversible: 57, ClassDelete: 17, ClassMoney: 169}
+// Seven reads moved to irreversible: retrieving and listing file links, and
+// files with their links, answer the same public url as creating one; and
+// retrieving, listing and searching invoices answer a finalized invoice's
+// hosted page and PDF, which open with no sign-in (hands_out link).
+var stripeClassCounts = map[Class]int{ClassRead: 150, ClassWrite: 32, ClassIrreversible: 60, ClassDelete: 17, ClassMoney: 169}
 
 // stripeReviewed are rows the reviewer classed above what the rules alone
 // give, one or more per class, with what the call does that its name
@@ -106,6 +107,9 @@ var stripeReviewed = []struct {
 	{"STRIPE_LIST_FILE_LINKS", ClassIrreversible, "answers file links' public urls"},
 	{"STRIPE_GET_FILES_FILE", ClassIrreversible, "answers a file with its links' public urls"},
 	{"STRIPE_LIST_FILES", ClassIrreversible, "answers files with their links' public urls"},
+	{"STRIPE_GET_INVOICES_INVOICE", ClassIrreversible, "answers an invoice's hosted page and PDF links"},
+	{"STRIPE_LIST_INVOICES", ClassIrreversible, "answers invoices' hosted page and PDF links"},
+	{"STRIPE_SEARCH_INVOICES", ClassIrreversible, "answers invoices' hosted page and PDF links"},
 	{"STRIPE_ATTACH_PRODUCT_FEATURE", ClassIrreversible, "grants a feature to every customer of the product"},
 	{"STRIPE_UPDATE_EVENT_DESTINATION", ClassIrreversible, "decides where the account's events go"},
 	{"STRIPE_SET_READER_DISPLAY", ClassIrreversible, "shows a cart to a person at a reader"},
