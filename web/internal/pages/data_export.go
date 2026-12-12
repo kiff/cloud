@@ -127,7 +127,7 @@ var dataExportText = map[string]dataExportItem{
 		Kept:   "Un download che chiedi con Scarica i miei dati: il file e la registrazione della tua richiesta, 24 ore da quando l'hai chiesto, poi eliminati automaticamente entro pochi giorni.",
 	},
 	"ja": {
-		Rights: "アプリでは、アカウント → データをダウンロードで、チャットとメモ、承認とデバイス、そしてアカウントのtafs、Card、接続のうちあなたの役割で見られるものを、1つのダウンロードで受け取れます。",
+		Rights: "アプリでは、アカウント → データをダウンロードで、チャットとメモ、承認とデバイス、そしてアカウントのtafs、Card、接続のうちあなたの役割で見られるものを、ひとつのダウンロードで受け取れます。",
 		Kept:   "データをダウンロードで依頼したダウンロード：ファイルと依頼の記録。依頼から24時間保管し、その後数日以内に自動的に削除します。",
 	},
 	"ka": {
