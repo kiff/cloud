@@ -4,16 +4,16 @@
  "classes": {
   "read": "Reads only. Runs within the Card's scope.",
   "write": "Adds to the spreadsheet or changes how it looks, and can be undone: nothing already in a cell is overwritten, and it reaches no one outside.",
-  "irreversible": "Puts the spreadsheet's data where other people can see it (a copy into another file, an export, a move into a shared folder). Refused until the owner opens it on the Card.",
-  "delete": "Removes a tab, rows, columns or a chart, or clears or overwrites cells' values (an update, a find and replace, an upsert, a sort, an append). Refused until the owner opens it on the Card.",
+  "irreversible": "Puts the spreadsheet's data where other people can see it (a copy into another file, an export, a move into a shared folder, a new spreadsheet made in one). Refused until the owner opens it on the Card.",
+  "delete": "Removes a tab, rows, columns, a chart, a colouring rule, a filter or the validation on a range, or clears or overwrites cells' values (an update, a find and replace, an upsert, a sort, an append). Refused until the owner opens it on the Card.",
   "money": "Moves money or asks for it to move. No Google Sheets tool does."
  },
  "does": {
   "read": "Reads only.",
   "plain": "Adds to the spreadsheet or changes how it looks, and can be undone: nothing already in a cell is overwritten, and nothing reaches anyone else.",
   "outside": "Sends or publishes outside the account. No Google Sheets tool does.",
-  "lets_in": "Puts the spreadsheet's data where other people can see it: a copy into another file, an export, a move into a shared folder.",
-  "takes_out": "Takes something out or overwrites it: clears or writes over cells' values (an update, a find and replace, an upsert, a sort, an append), or removes a tab, rows, columns or a chart.",
+  "lets_in": "Puts the spreadsheet's data where other people can see it: a copy into another file, an export, a move into a shared folder, or a new spreadsheet made in one.",
+  "takes_out": "Takes something out or overwrites it: clears or writes over cells' values (an update, a find and replace, an upsert, a sort, an append), or removes a tab, rows, columns, a chart, a colouring rule, a filter or the validation on a range.",
   "money": "Moves money or asks for it to move. No Google Sheets tool does."
  },
  "order": [
@@ -78,9 +78,9 @@
   },
   {
    "name": "GOOGLESHEETS_CLEAR_BASIC_FILTER",
-   "class": "write",
-   "does": "plain",
-   "why": "Takes a tab's filter off; no data changes and it can be set again. On the universal classes its name has no verb KIFF's rule knows, so it stays closed as unknown there."
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Takes a tab's filter off, and with it the criteria the owner set; no cell's value changes."
   },
   {
    "name": "GOOGLESHEETS_CLEAR_VALUES",
@@ -96,9 +96,9 @@
   },
   {
    "name": "GOOGLESHEETS_CREATE_GOOGLE_SHEET1",
-   "class": "write",
-   "does": "plain",
-   "why": "Creates a new spreadsheet in the owner's Drive, shared with no one; it can be deleted."
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Creates a new spreadsheet, and its folder_id or folder_name can put it inside a Drive folder: a folder's sharing applies to what is made in it, as to what is moved into it, so the new file can be shown to everyone the folder is shared with."
   },
   {
    "name": "GOOGLESHEETS_CREATE_SPREADSHEET_COLUMN",
@@ -228,9 +228,9 @@
   },
   {
    "name": "GOOGLESHEETS_MUTATE_CONDITIONAL_FORMAT_RULES",
-   "class": "write",
-   "does": "plain",
-   "why": "Adds, changes or removes a colouring rule; no cell's value changes, and the rule can be set back. On the universal classes its name has no verb KIFF's rule knows, so it stays closed as unknown there."
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Its operation can delete a colouring rule, as DELETE_CHART removes a chart; no cell's value changes, but the rule the owner set is gone."
   },
   {
    "name": "GOOGLESHEETS_SEARCH_DEVELOPER_METADATA",
@@ -246,15 +246,15 @@
   },
   {
    "name": "GOOGLESHEETS_SET_BASIC_FILTER",
-   "class": "write",
-   "does": "plain",
-   "why": "Sets a tab's filter; no data changes and it can be cleared."
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Sets a tab's filter, replacing the one already there and the criteria the owner set; no cell's value changes."
   },
   {
    "name": "GOOGLESHEETS_SET_DATA_VALIDATION_RULE",
-   "class": "write",
-   "does": "plain",
-   "why": "Sets what a cell accepts; no value changes and it can be cleared."
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Sets what a range accepts, replacing the validation already on it, and with no rule given clears it (Sheets' setDataValidation); no cell's value changes, but the rules the owner set can be gone."
   },
   {
    "name": "GOOGLESHEETS_SORT_RANGE",
