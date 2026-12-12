@@ -188,7 +188,7 @@ func (v DownloadView) forYou() string {
 
 // beta says whether a carries the beta tag: every computer app that is a
 // direct download, Windows, Linux and the Mac's own file, as their releases
-// say (the owner, 12 Dec). The Mac App Store listing is not a beta.
+// say. The Mac App Store listing is not a beta.
 func beta(a DesktopApp) bool { return !a.store() }
 
 // unsignedWindows says Windows' card carries the note on what Windows asks

@@ -6,8 +6,8 @@ import (
 )
 
 // TafsAppDescription is tafs's official description, used the same way
-// everywhere (the owner's decision of 12 Dec): the site's structured data,
-// llms.txt and the stores' listings.
+// everywhere: the site's structured data, llms.txt and the stores'
+// listings.
 const TafsAppDescription = "tafs is an AI agent app for businesses, made by KIFF. Its agents do routine work in the apps you already use, such as email, customer replies, lead follow-up and scheduling, each within limits you set on its Card, and anything outside those limits waits for your yes."
 
 // TafsAppJSONLD is the tafs app's structured data (schema.org
