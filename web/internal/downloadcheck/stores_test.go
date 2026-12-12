@@ -14,7 +14,7 @@ var at = time.Date(2026, 12, 12, 1, 0, 0, 0, time.UTC)
 
 func held(wear bool, countries int) {
 	stores.Hold(stores.State{Version: 1, ReadAt: at,
-		Play: stores.Play{ReadAt: at, Phone: stores.App{Live: true, Version: "1.2.6"}, Wear: stores.App{Live: wear, Version: map[bool]string{true: "0.4.12"}[wear]}, Countries: countries},
+		Play:     stores.Play{ReadAt: at, Phone: stores.App{Live: true, Version: "1.2.6"}, Wear: stores.App{Live: wear, Version: map[bool]string{true: "0.4.12"}[wear]}, Countries: countries},
 		AppStore: stores.AppStore{ReadAt: at, IPhone: stores.App{Live: true, Version: "1.3"}, Mac: stores.App{Live: true, Version: "1.3"}}}, at)
 }
 
