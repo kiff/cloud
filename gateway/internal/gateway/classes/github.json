@@ -2,7 +2,8 @@
  "app": "github",
  "what": "GitHub (github): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
  "rule": [
-  "A call that hands its caller a credential, or lets it set one it then holds, is irreversible and asks its owner on every call (hands_out credential)."
+  "A call that hands its caller a credential, or lets it set one it then holds, is irreversible and asks its owner on every call (hands_out credential).",
+  "A read that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link."
  ],
  "tools": [
   {
@@ -34,6 +35,24 @@
    "hands_out": "credential",
    "class": "irreversible",
    "why": "Adds the key the caller supplies as a deploy key: whoever holds its private half reads the repository, or writes to it, with no sign-in."
+  },
+  {
+   "name": "GITHUB_GET_REPOSITORY_CONTENT",
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Answers GitHub's contents object, whose download_url on a private repository carries its own token and answers the file to anyone holding it, with no sign-in (two GETs with no credential both answered 200; GitHub says only that download URLs expire and are meant to be used once). The tool takes nothing that leaves it out, so it hands out access."
+  },
+  {
+   "name": "GITHUB_GET_A_REPOSITORY_README",
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Answers GitHub's contents object, whose download_url on a private repository carries its own token and answers the file to anyone holding it, with no sign-in (two GETs with no credential both answered 200; GitHub says only that download URLs expire and are meant to be used once). The tool takes nothing that leaves it out, so it hands out access."
+  },
+  {
+   "name": "GITHUB_GET_A_REPOSITORY_README_FOR_A_DIRECTORY",
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Answers GitHub's contents object, whose download_url on a private repository carries its own token and answers the file to anyone holding it, with no sign-in (two GETs with no credential both answered 200; GitHub says only that download URLs expire and are meant to be used once). The tool takes nothing that leaves it out, so it hands out access."
   }
  ]
 }
