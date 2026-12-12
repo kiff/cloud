@@ -7,7 +7,7 @@ var slackPlainWrites = []string{
 	"SLACK_ENABLE_USER_GROUP", "SLACK_END_CALL", "SLACK_END_DND", "SLACK_END_SNOOZE",
 	"SLACK_JOIN_AN_EXISTING_CONVERSATION", "SLACK_LEAVE_CONVERSATION", "SLACK_LIST_CUSTOM_EMOJIS", "SLACK_OPEN_DM",
 	"SLACK_PIN_ITEM", "SLACK_REMOVE_CALL_PARTICIPANTS", "SLACK_REMOVE_REACTION_FROM_ITEM", "SLACK_REMOVE_STAR",
-	"SLACK_RESERVE_FILE_UPLOAD", "SLACK_REVOKE_FILE_PUBLIC_SHARING", "SLACK_RTM_CONNECT", "SLACK_SET_DND_DURATION",
+	"SLACK_RESERVE_FILE_UPLOAD", "SLACK_REVOKE_FILE_PUBLIC_SHARING", "SLACK_SET_DND_DURATION",
 	"SLACK_SET_READ_CURSOR_IN_A_CONVERSATION", "SLACK_SET_USER_PRESENCE", "SLACK_UNARCHIVE_CHANNEL", "SLACK_UNPIN_ITEM",
 }
 
@@ -22,7 +22,7 @@ var slackbotPlainWrites = []string{
 
 func TestTheSlackTablesKeepTheirReview(t *testing.T) {
 	checkClassTable(t, "classes/slack.json", "slack", 165, slackPlainWrites,
-		map[Class]int{ClassRead: 71, ClassWrite: 24, ClassIrreversible: 50, ClassDelete: 20, ClassMoney: 0})
+		map[Class]int{ClassRead: 71, ClassWrite: 23, ClassIrreversible: 51, ClassDelete: 20, ClassMoney: 0})
 	checkClassTable(t, "classes/slackbot.json", "slackbot", 105, slackbotPlainWrites,
 		map[Class]int{ClassRead: 42, ClassWrite: 18, ClassIrreversible: 31, ClassDelete: 14, ClassMoney: 0})
 }

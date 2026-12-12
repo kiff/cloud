@@ -784,9 +784,9 @@
   },
   {
    "name": "SLACK_RTM_CONNECT",
-   "class": "write",
-   "does": "plain",
-   "why": "Opens a real-time connection for this app."
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Answers a WebSocket URL that streams the workspace's messages and events to whoever opens it, with no sign-in, for 30 seconds after it is issued."
   },
   {
    "name": "SLACK_SCHEDULE_MESSAGE",
