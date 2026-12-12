@@ -438,6 +438,131 @@
     }
    },
    "access": true
+  },
+  {
+   "case": "an id token",
+   "tool": "ACME_GET_SIGN_IN",
+   "response": {
+    "type": "object",
+    "properties": {
+     "id_token": {
+      "type": "string"
+     },
+     "user": {
+      "type": "string"
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "a session token",
+   "tool": "ACME_GET_SESSION",
+   "response": {
+    "type": "object",
+    "properties": {
+     "session_token": {
+      "type": "string"
+     },
+     "user": {
+      "type": "string"
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "a link with no type beside an expiry: a schema that leaves the type out could hold a string",
+   "tool": "ACME_GET_EXPORT",
+   "response": {
+    "type": "object",
+    "properties": {
+     "url": {
+      "description": "Where the export is"
+     },
+     "expires_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "a link that lasts, by a reference into definitions",
+   "tool": "ACME_GET_FILE",
+   "response": {
+    "$ref": "#/definitions/File",
+    "definitions": {
+     "File": {
+      "type": "object",
+      "properties": {
+       "url": {
+        "type": "string"
+       },
+       "expires_at": {
+        "type": "string",
+        "format": "date-time"
+       }
+      }
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "a link by its format url, beside an expiry",
+   "tool": "ACME_GET_EXPORT",
+   "response": {
+    "type": "object",
+    "properties": {
+     "location": {
+      "type": "string",
+      "format": "url"
+     },
+     "valid_until": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "a link by its format iri, beside an expiry",
+   "tool": "ACME_GET_EXPORT",
+   "response": {
+    "type": "object",
+    "properties": {
+     "location": {
+      "type": "string",
+      "format": "iri"
+     },
+     "valid_until": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "a link by its format uri-reference, beside an expiry",
+   "tool": "ACME_GET_EXPORT",
+   "response": {
+    "type": "object",
+    "properties": {
+     "location": {
+      "type": "string",
+      "format": "uri-reference"
+     },
+     "valid_until": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "access": true
   }
  ]
 }
