@@ -1,0 +1,866 @@
+{
+ "about": "Response schemas and whether a call with that answer hands out access, by its shape alone. The same file is in planque and in KIFF's gateway, and each repository's test pins its hash.",
+ "cases": [
+  {
+   "case": "HubSpot's signed file URL: a link beside when it expires",
+   "tool": "HUBSPOT_GET_FILE_SIGNED_URL",
+   "response": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "object",
+      "properties": {
+       "url": {
+        "type": "string"
+       },
+       "expiresAt": {
+        "type": "string",
+        "format": "date-time"
+       },
+       "name": {
+        "type": "string"
+       },
+       "extension": {
+        "type": "string"
+       },
+       "type": {
+        "type": "string"
+       },
+       "size": {
+        "type": "integer"
+       }
+      }
+     },
+     "error": {
+      "type": "string"
+     },
+     "successful": {
+      "type": "boolean"
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "Dropbox's temporary link: a link and the file's details, nothing beside it (held by its reviewed guide row)",
+   "tool": "DROPBOX_GET_TEMPORARY_LINK",
+   "response": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "object",
+      "properties": {
+       "link": {
+        "type": "string"
+       },
+       "metadata": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "path_lower": {
+          "type": "string"
+         },
+         "size": {
+          "type": "integer"
+         }
+        }
+       }
+      }
+     },
+     "error": {
+      "type": "string"
+     },
+     "successful": {
+      "type": "boolean"
+     }
+    }
+   },
+   "access": false
+  },
+  {
+   "case": "QuickBooks' attachable: a download link with nothing beside it (held by its reviewed guide row)",
+   "tool": "QUICKBOOKS_GET_ATTACHABLE",
+   "response": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "object",
+      "properties": {
+       "Attachable": {
+        "type": "object",
+        "properties": {
+         "FileName": {
+          "type": "string"
+         },
+         "TempDownloadUri": {
+          "type": "string"
+         },
+         "Size": {
+          "type": "number"
+         }
+        }
+       }
+      }
+     },
+     "error": {
+      "type": "string"
+     },
+     "successful": {
+      "type": "boolean"
+     }
+    }
+   },
+   "access": false
+  },
+  {
+   "case": "a token beside what it opens",
+   "tool": "ACME_GET_INSTALLATION",
+   "response": {
+    "type": "object",
+    "properties": {
+     "token": {
+      "type": "string"
+     },
+     "scope": {
+      "type": "string"
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "a token beside how long it lasts",
+   "tool": "ACME_GET_INSTALLATION",
+   "response": {
+    "type": "object",
+    "properties": {
+     "token": {
+      "type": "string"
+     },
+     "expires_in": {
+      "type": "integer"
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "a link by its format, beside an expiry",
+   "tool": "ACME_GET_EXPORT",
+   "response": {
+    "type": "object",
+    "properties": {
+     "download": {
+      "type": "string",
+      "format": "uri"
+     },
+     "valid_until": {
+      "type": "string"
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "an access token",
+   "tool": "ACME_GET_PROVIDER",
+   "response": {
+    "type": "object",
+    "properties": {
+     "access_token": {
+      "type": "string"
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "a value the schema marks as a password",
+   "tool": "ACME_GET_CONNECTION",
+   "response": {
+    "type": "object",
+    "properties": {
+     "value": {
+      "type": "string",
+      "format": "password"
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "a value the schema marks write-only",
+   "tool": "ACME_GET_CONNECTION",
+   "response": {
+    "type": "object",
+    "properties": {
+     "value": {
+      "type": "string",
+      "writeOnly": true
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "links that last, in a list's items",
+   "tool": "ACME_LIST_FILES",
+   "response": {
+    "type": "object",
+    "properties": {
+     "files": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "href": {
+         "type": "string"
+        },
+        "expiration": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "a link that lasts, by reference",
+   "tool": "ACME_GET_FILE",
+   "response": {
+    "$ref": "#/$defs/F",
+    "$defs": {
+     "F": {
+      "type": "object",
+      "properties": {
+       "url": {
+        "type": "string"
+       },
+       "expires_at": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "a link that lasts, in one of two answers",
+   "tool": "ACME_GET_FILE",
+   "response": {
+    "oneOf": [
+     {
+      "type": "object",
+      "properties": {
+       "error": {
+        "type": "string"
+       }
+      }
+     },
+     {
+      "type": "object",
+      "properties": {
+       "uri": {
+        "type": "string"
+       },
+       "ttl": {
+        "type": "integer"
+       }
+      }
+     }
+    ]
+   },
+   "access": true
+  },
+  {
+   "case": "an issue's links, with nothing beside them",
+   "tool": "GITHUB_GET_AN_ISSUE",
+   "response": {
+    "type": "object",
+    "properties": {
+     "html_url": {
+      "type": "string"
+     },
+     "url": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     }
+    }
+   },
+   "access": false
+  },
+  {
+   "case": "a page token",
+   "tool": "GOOGLEDRIVE_LIST_FILES",
+   "response": {
+    "type": "object",
+    "properties": {
+     "nextPageToken": {
+      "type": "string"
+     },
+     "files": {
+      "type": "array"
+     }
+    }
+   },
+   "access": false
+  },
+  {
+   "case": "a page token beside an expiry",
+   "tool": "ACME_LIST_ITEMS",
+   "response": {
+    "type": "object",
+    "properties": {
+     "page_token": {
+      "type": "string"
+     },
+     "expires_at": {
+      "type": "string"
+     }
+    }
+   },
+   "access": false
+  },
+  {
+   "case": "a bare token with nothing beside it",
+   "tool": "ACME_LIST_ITEMS",
+   "response": {
+    "type": "object",
+    "properties": {
+     "token": {
+      "type": "string"
+     }
+    }
+   },
+   "access": false
+  },
+  {
+   "case": "a number named url beside an expiry",
+   "tool": "ACME_GET_COUNTS",
+   "response": {
+    "type": "object",
+    "properties": {
+     "url": {
+      "type": "integer"
+     },
+     "expires": {
+      "type": "string"
+     }
+    }
+   },
+   "access": false
+  },
+  {
+   "case": "a link and an expiry in two different objects",
+   "tool": "ACME_GET_ITEM",
+   "response": {
+    "type": "object",
+    "properties": {
+     "a": {
+      "type": "object",
+      "properties": {
+       "url": {
+        "type": "string"
+       }
+      }
+     },
+     "b": {
+      "type": "object",
+      "properties": {
+       "expires_at": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   },
+   "access": false
+  },
+  {
+   "case": "no schema",
+   "tool": "GMAIL_LIST_LABELS",
+   "response": null,
+   "access": false
+  },
+  {
+   "case": "A download link beside its own expiry, named with a prefix",
+   "tool": "ACME_GET_DOWNLOAD",
+   "response": {
+    "type": "object",
+    "properties": {
+     "download_url": {
+      "type": "string"
+     },
+     "download_expires_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "A link beside its expiry, named after the link",
+   "tool": "ACME_GET_FILE",
+   "response": {
+    "type": "object",
+    "properties": {
+     "url": {
+      "type": "string"
+     },
+     "url_expiry": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "A link beside how long it lasts, named after the link",
+   "tool": "ACME_GET_SHARE",
+   "response": {
+    "type": "object",
+    "properties": {
+     "link": {
+      "type": "string"
+     },
+     "link_expires_in": {
+      "type": "integer"
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "an id token",
+   "tool": "ACME_GET_SIGN_IN",
+   "response": {
+    "type": "object",
+    "properties": {
+     "id_token": {
+      "type": "string"
+     },
+     "user": {
+      "type": "string"
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "a session token",
+   "tool": "ACME_GET_SESSION",
+   "response": {
+    "type": "object",
+    "properties": {
+     "session_token": {
+      "type": "string"
+     },
+     "user": {
+      "type": "string"
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "a link with no type beside an expiry: a schema that leaves the type out could hold a string",
+   "tool": "ACME_GET_EXPORT",
+   "response": {
+    "type": "object",
+    "properties": {
+     "url": {
+      "description": "Where the export is"
+     },
+     "expires_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "a link that lasts, by a reference into definitions",
+   "tool": "ACME_GET_FILE",
+   "response": {
+    "$ref": "#/definitions/File",
+    "definitions": {
+     "File": {
+      "type": "object",
+      "properties": {
+       "url": {
+        "type": "string"
+       },
+       "expires_at": {
+        "type": "string",
+        "format": "date-time"
+       }
+      }
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "a link by its format url, beside an expiry",
+   "tool": "ACME_GET_EXPORT",
+   "response": {
+    "type": "object",
+    "properties": {
+     "location": {
+      "type": "string",
+      "format": "url"
+     },
+     "valid_until": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "a link by its format iri, beside an expiry",
+   "tool": "ACME_GET_EXPORT",
+   "response": {
+    "type": "object",
+    "properties": {
+     "location": {
+      "type": "string",
+      "format": "iri"
+     },
+     "valid_until": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "a link by its format uri-reference, beside an expiry",
+   "tool": "ACME_GET_EXPORT",
+   "response": {
+    "type": "object",
+    "properties": {
+     "location": {
+      "type": "string",
+      "format": "uri-reference"
+     },
+     "valid_until": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "a link whose format is in its definition, beside an expiry",
+   "tool": "ACME_GET_EXPORT",
+   "response": {
+    "type": "object",
+    "properties": {
+     "loc": {
+      "$ref": "#/$defs/U"
+     },
+     "expires_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    },
+    "$defs": {
+     "U": {
+      "type": "string",
+      "format": "uri"
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "a value whose definition marks it as a password",
+   "tool": "ACME_GET_CONNECTION",
+   "response": {
+    "type": "object",
+    "properties": {
+     "value": {
+      "$ref": "#/$defs/S"
+     }
+    },
+    "$defs": {
+     "S": {
+      "type": "string",
+      "format": "password"
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "a value marked write-only two references away",
+   "tool": "ACME_GET_CONNECTION",
+   "response": {
+    "type": "object",
+    "properties": {
+     "value": {
+      "$ref": "#/$defs/A"
+     }
+    },
+    "$defs": {
+     "A": {
+      "$ref": "#/$defs/B"
+     },
+     "B": {
+      "type": "string",
+      "writeOnly": true
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "a link with nothing beside it, by its definition's format",
+   "tool": "ACME_GET_ITEM",
+   "response": {
+    "type": "object",
+    "properties": {
+     "loc": {
+      "$ref": "#/$defs/U"
+     },
+     "name": {
+      "type": "string"
+     }
+    },
+    "$defs": {
+     "U": {
+      "type": "string",
+      "format": "uri"
+     }
+    }
+   },
+   "access": false
+  },
+  {
+   "case": "an optional secret: the mark is on one of anyOf's alternatives",
+   "tool": "ACME_GET_CONNECTION",
+   "response": {
+    "type": "object",
+    "properties": {
+     "value": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "password",
+        "writeOnly": true
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "an optional link by its format, beside an expiry",
+   "tool": "ACME_GET_EXPORT",
+   "response": {
+    "type": "object",
+    "properties": {
+     "location": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uri"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "expires_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "an optional link defined by reference, beside an expiry",
+   "tool": "ACME_GET_EXPORT",
+   "response": {
+    "type": "object",
+    "properties": {
+     "location": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/Url"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "expires_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    },
+    "$defs": {
+     "Url": {
+      "type": "string",
+      "format": "uri"
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "a link defined by a reference wrapped in allOf, beside an expiry",
+   "tool": "ACME_GET_EXPORT",
+   "response": {
+    "type": "object",
+    "properties": {
+     "location": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/Url"
+       }
+      ],
+      "description": "Where the export is."
+     },
+     "expires_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    },
+    "$defs": {
+     "Url": {
+      "type": "string",
+      "format": "uri"
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "a credential beside a reference, in the same node",
+   "tool": "ACME_GET_CONNECTION",
+   "response": {
+    "$ref": "#/$defs/Connection",
+    "properties": {
+     "access_token": {
+      "type": "string"
+     }
+    },
+    "$defs": {
+     "Connection": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "a reference to a definition the schema doesn't hold",
+   "tool": "ACME_GET_EXPORT",
+   "response": {
+    "type": "object",
+    "properties": {
+     "file": {
+      "$ref": "#/components/schemas/File"
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "an optional plain value beside an expiry",
+   "tool": "ACME_GET_RECORD",
+   "response": {
+    "type": "object",
+    "properties": {
+     "title": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "expires_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "access": false
+  },
+  {
+   "case": "one definition used twice, with nothing that lets anyone in",
+   "tool": "ACME_LIST_RECORDS",
+   "response": {
+    "type": "object",
+    "properties": {
+     "first": {
+      "$ref": "#/$defs/Record"
+     },
+     "rest": {
+      "type": "array",
+      "items": {
+       "$ref": "#/$defs/Record"
+      }
+     }
+    },
+    "$defs": {
+     "Record": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   },
+   "access": false
+  },
+  {
+   "case": "a schema that's a list, not an object: it can't be read, so it's held",
+   "tool": "ACME_GET_ITEM",
+   "response": [],
+   "access": true
+  },
+  {
+   "case": "a schema that's a bare string, not an object: it can't be read, so it's held",
+   "tool": "ACME_GET_ITEM",
+   "response": "not json",
+   "access": true
+  },
+  {
+   "case": "a bare true schema, which allows anything: held",
+   "tool": "ACME_GET_ITEM",
+   "response": true,
+   "access": true
+  }
+ ]
+}
