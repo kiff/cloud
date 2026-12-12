@@ -16,6 +16,7 @@ be896ac583d76627 afb42e3f1a4bce7e d419916f176e52d3 bd184cdc7aea9ef8 ab63a9b276c8
 2ad06b22b301f873 3c00d0a9d4c2eb08 4a25962615e31ac6
 d184eb5cf606a3eb d1cac6ef5a9ddbd1 a74b534355e685fc ea0edce134693c74 cb722454717333e5 6ce2da740ecd217f
 21f4f8f2bc86bc89 6661e32e60209123 f7e70b38b6f58885 fd4341df4c430ac6
+0344d07edb285217 b19bcb7210dc28b5
 """.split())
 # Logins, the owner's included: named only where GitHub reads them.
 LOGINS = set("""
@@ -39,10 +40,27 @@ SKIP = {"scripts/check.sh", "scripts/public_text.py", "web/internal/handlers/ski
 SKIP_DIRS = ("web/internal/content/decks/",)
 
 
+# The most parts a name may have: every name on the list has two or fewer; this leaves room to spare.
+RUN_PARTS = 8
+
+
 def named(path, line):
-    return SAID.search(line) or next((w for w in WORD.finditer(line.lower())
-        if (h := hashlib.sha256(w.group().encode()).hexdigest()[:16]) in NAMES
-        or (h in LOGINS and path != OWNERS)), None)
+    """What in a line names a thread, a lane, the PM, a dated rule or a login; None when nothing does."""
+    said = SAID.search(line)
+    if said:
+        return said.group()
+    # Any run of a word's parts joined by "-": a name inside a longer hyphenated word ("<name>-like", "pre-<name>") is
+    # still that name. A run is at most RUN_PARTS parts, so a word of many parts, which anyone can write in a review,
+    # costs a few hashes a part, never its square.
+    for w in WORD.finditer(line.lower()):
+        parts = w.group().split("-")
+        for i in range(len(parts)):
+            for j in range(i + 1, min(len(parts), i + RUN_PARTS) + 1):
+                run = "-".join(parts[i:j])
+                h = hashlib.sha256(run.encode()).hexdigest()[:16]
+                if h in NAMES or (h in LOGINS and path != OWNERS):
+                    return run
+    return None
 
 
 if sys.argv[1:2] == ["--text"]:
