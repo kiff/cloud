@@ -285,6 +285,7 @@
   },
   {
    "name": "SHOPIFY_CREATE_CUSTOMER_ACCOUNT_ACTIVATION_URL",
+   "hands_out": "link",
    "class": "irreversible",
    "does": "lets_in",
    "why": "Makes a link that activates a customer's account for whoever holds it."
@@ -303,6 +304,7 @@
   },
   {
    "name": "SHOPIFY_CREATE_DELEGATE_ACCESS_TOKEN",
+   "hands_out": "credential",
    "class": "irreversible",
    "does": "lets_in",
    "why": "Creates an access token with the app's scopes for another holder."
@@ -471,6 +473,7 @@
   },
   {
    "name": "SHOPIFY_CREATE_STOREFRONT_ACCESS_TOKEN",
+   "hands_out": "credential",
    "class": "irreversible",
    "does": "lets_in",
    "why": "Creates a storefront API token for a client outside the admin."
@@ -795,6 +798,7 @@
   },
   {
    "name": "SHOPIFY_GET_BULK_OPERATION",
+   "hands_out": "link",
    "class": "irreversible",
    "does": "lets_in",
    "why": "Answers the bulk result's signed download link: anyone holding it reads the whole export, with no sign-in, for a week."
@@ -1353,6 +1357,7 @@
   },
   {
    "name": "SHOPIFY_GET_STOREFRONT_ACCESS_TOKENS",
+   "hands_out": "credential",
    "class": "irreversible",
    "does": "lets_in",
    "why": "Answers the storefront API tokens themselves: anyone holding one reads the store's products and makes checkouts as the store."
@@ -1545,6 +1550,7 @@
   },
   {
    "name": "SHOPIFY_LIST_BULK_OPERATIONS",
+   "hands_out": "link",
    "class": "irreversible",
    "does": "lets_in",
    "why": "Answers the bulk result's signed download link: anyone holding it reads the whole export, with no sign-in, for a week."
@@ -1809,6 +1815,7 @@
   },
   {
    "name": "SHOPIFY_QUERY_CURRENT_BULK_OPERATION",
+   "hands_out": "link",
    "class": "irreversible",
    "does": "lets_in",
    "why": "Answers the bulk result's signed download link: anyone holding it reads the whole export, with no sign-in, for a week."

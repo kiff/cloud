@@ -8,8 +8,27 @@
  "tools": [
   {
    "name": "SUPABASE_GET_PROJECT_POSTGREST_CONFIG",
+   "hands_out": "credential",
    "class": "irreversible",
    "why": "Answers the project's JWT secret, which signs a token for any role, service_role included."
+  },
+  {
+   "name": "SUPABASE_CREATE_SIGNED_UPLOAD_URL",
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Answers a signed upload URL: anyone holding it uploads a file into the bucket with no sign-in until it expires, so it hands out access."
+  },
+  {
+   "name": "SUPABASE_UPDATE_DATABASE_PASSWORD",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "why": "Sets the database password to the one the caller chose: whoever holds it signs in to the project's database with no other sign-in."
+  },
+  {
+   "name": "SUPABASE_GET_AUTH_CONFIG",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "why": "Answers the project's auth config with its SMTP password, its sign-in providers' client secrets and its hooks' secrets: whoever holds them sends mail as the project or signs in as its providers."
   }
  ]
 }

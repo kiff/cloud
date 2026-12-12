@@ -780,6 +780,12 @@ type ClassTable struct {
 		// InvoiceAsk is the read that says what an invoice call's owner ask
 		// shows, and a send's recipients on file (invoice_ask.go).
 		InvoiceAsk *invoiceAsk `json:"invoice_ask"`
+		// HandsOut is what the call gives its caller that lets whoever holds
+		// it in, with no sign-in: "credential" (a key, token, session or
+		// secret) or "link" (a bearer link: a download, upload, share or
+		// setup URL). Every such call asks its owner, whatever a Card counts
+		// (Tool.ownerAsk): a count can't say who ends up holding it.
+		HandsOut string `json:"hands_out"`
 	} `json:"tools"`
 	Categories map[string]struct {
 		Opens []struct {
@@ -855,6 +861,9 @@ type tableTool struct {
 	fixed map[string]any
 	// invoiceAsk is the table's invoice read for the tool, or nil.
 	invoiceAsk *invoiceAsk
+	// handsOut is the table's hands_out for the tool: "credential", "link"
+	// or "".
+	handsOut string
 }
 
 // NarrowOpening is an opening for one argument's value, as a reviewed
@@ -898,7 +907,11 @@ func loadTables() {
 				tablesErr = fmt.Errorf("classes/%s: %s has class %q", e.Name(), tool.Name, tool.Class)
 				return
 			}
-			tt := tableTool{class: tool.Class, condition: tool.Condition, operation: tool.Operation, fixed: tool.Fixed, invoiceAsk: tool.InvoiceAsk}
+			tt := tableTool{class: tool.Class, condition: tool.Condition, operation: tool.Operation, fixed: tool.Fixed, invoiceAsk: tool.InvoiceAsk, handsOut: tool.HandsOut}
+			if !handsOutHolds(tool.HandsOut, tool.Class) {
+				tablesErr = fmt.Errorf("classes/%s: %s hands out %q as %s", e.Name(), tool.Name, tool.HandsOut, tool.Class)
+				return
+			}
 			if o := tool.Operation; o != nil && (o.Name == "" || len(o.OneOf) == 0 || slices.Contains(o.OneOf, o.Name) || slices.Contains(o.OneOf, OperationMixed) ||
 				o.Else == OperationMixed || slices.Contains(o.OneOf, o.Else)) {
 				tablesErr = fmt.Errorf("classes/%s: %s has an operation that isn't one", e.Name(), tool.Name)
@@ -961,6 +974,28 @@ func tableEntry(app, name string) (tableTool, bool) {
 	}
 	t, ok := tables[strings.ToLower(app)][name]
 	return t, ok
+}
+
+// handsOutHolds says whether a row's hands_out can stand as the table gives it:
+// none, or a credential or a link on a row classed irreversible or worse.
+func handsOutHolds(handsOut string, class Class) bool {
+	if handsOut == "" {
+		return true
+	}
+	return slices.Contains([]string{HandsOutCredential, HandsOutLink}, handsOut) && classRank[class] >= classRank[ClassIrreversible]
+}
+
+// HandsOutCredential and HandsOutLink are a class table row's hands_out.
+const (
+	HandsOutCredential = "credential"
+	HandsOutLink       = "link"
+)
+
+// handsOut says t's app's reviewed table marks it as handing out access
+// (hands_out): a credential or a bearer link that lets whoever holds it in.
+func (t Tool) handsOut() bool {
+	tt, ok := tableEntry(t.App, t.classedName())
+	return ok && tt.handsOut != ""
 }
 
 func tableClass(app, name string) (Class, bool) {
