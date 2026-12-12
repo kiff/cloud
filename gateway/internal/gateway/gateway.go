@@ -292,9 +292,14 @@ func namesHandle(v any) bool {
 }
 
 // ownerAsk is the code for why every call of t asks its owner, or "": an
-// operation its profile holds on every call, or a money operation that no
-// permit binds at the tool (any custody but verify or relay).
+// operation its profile holds on every call, a tool its app's reviewed table
+// marks as handing out access (hands_out: a credential or a bearer link, read
+// or not; no Card's count answers it), or a money operation that no permit
+// binds at the tool (any custody but verify or relay).
 func (t Tool) ownerAsk() string {
+	if t.handsOut() {
+		return OwnerAskEachCall
+	}
 	if t.AskEachCall && !t.ReadOnly {
 		return OwnerAskEachCall
 	}

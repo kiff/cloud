@@ -502,8 +502,9 @@ var RuntimeKeyRules = map[string]KeyScope{
 	// Acting: decisions, events, and the entities a runtime works on.
 	"POST /v1/proposals/decide": AnyRuntimeKey,
 	// A product's picture for the purchase companion's cards, fetched by
-	// KIFF from a shop on KIFF's shop list and never kept (internal/thumb);
-	// tafs cloud passes it through to the app.
+	// KIFF only from a host planque registered for the account's own page
+	// and never kept (internal/thumb); tafs cloud passes it through to the
+	// app.
 	"POST /v1/commerce/thumb": AnyRuntimeKey,
 	// What a person may do with an agent: the runtime that runs
 	// it asks before a person's run, and at each turn, with the agent's own
@@ -886,6 +887,9 @@ var DefaultRules = map[string]membership.Capability{
 	// Planque's connector key checks a person's device signature.
 	// The handler serves only a connector key; a person is refused there.
 	"POST /v1/devices/verify": membership.CapToolsConnect,
+	// planque's connector key registers the hosts a page of the account's
+	// run loaded its pictures from; the handler serves only a connector key.
+	"POST /v1/commerce/picture-hosts": membership.CapToolsConnect,
 	// Planque's connector key finds the Chrome extension it paired by its
 	// key; the handler serves only a connector key, and only that device.
 	"POST /v1/devices/by-key": membership.CapToolsConnect,
@@ -1002,6 +1006,7 @@ var DefaultRules = map[string]membership.Capability{
 	"POST /v1/voice/holds/{id}/open":    membership.CapRead,
 	"POST /v1/voice/holds/{id}/check":   membership.CapRead,
 	"POST /v1/voice/holds/{id}/settle":  membership.CapRead,
+	"POST /v1/voice/holds/{id}/extend":  membership.CapRead,
 	"POST /v1/account-deletions/status": membership.CapRead,
 	// This public route authenticates only the token in a dashboard
 	// deletion's emailed restore link; no session reaches it, and it makes

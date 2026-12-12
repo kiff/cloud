@@ -142,6 +142,8 @@ var cloudMetaPruned = []pruneStep{
 	// it's settled.
 	{"voice_holds", `DELETE FROM cloud_meta.voice_holds WHERE tenant_id = $1 AND settled_at < $2`},
 	{"voice_included", `DELETE FROM cloud_meta.voice_included WHERE tenant_id = $1 AND period_start < $2`},
+	// A page's picture hosts, once expired (each lives 30 minutes).
+	{"picture_hosts", `DELETE FROM cloud_meta.picture_hosts WHERE tenant_id = $1 AND expires_at < $2`},
 	// Requests for packs, answered or ended.
 	{"task_pack_requests", `DELETE FROM cloud_meta.task_pack_requests WHERE tenant_id = $1 AND created_at < $2
 		AND (status <> 'open' OR expires_at < $2)`},
@@ -211,6 +213,7 @@ var cloudMetaKeptOnPrune = map[string]string{
 	"mandate_draws":                  "what a live Card has drawn, its accounting; goes with its Card",
 	"mandate_holders":                "goes with its Card",
 	"mandate_revisions":              "goes with its Card",
+	"voice_hold_extends":             "goes with its voice call's hold (ON DELETE CASCADE)",
 	"mandate_warning_settings":       "goes with its Card",
 	"mandate_warning_episodes":       "a live Card's warning state; goes with its Card",
 	"support_tickets":                "support history",

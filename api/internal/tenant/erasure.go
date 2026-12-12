@@ -95,6 +95,8 @@ var cloudMetaErased = []string{
 	// included voice seconds.
 	"voice_holds",
 	"voice_included",
+	// The hosts each page of the account's runs loaded its pictures from.
+	"picture_hosts",
 	// Which task each pack paid for, and the members' requests for packs
 	// or a raise (their reasons and the answers' notes).
 	"task_pack_draws",
@@ -110,6 +112,8 @@ var cloudMetaErased = []string{
 // tenant, and are deleted through it first: table → (column, parent).
 var cloudMetaErasedThroughParent = map[string][2]string{
 	"support_ticket_messages": {"ticket_id", "support_tickets"},
+	// Each extend of a voice call's hold: its seconds and credits.
+	"voice_hold_extends": {"hold_id", "voice_holds"},
 }
 
 // cloudMetaErasedBySubject are keyed by a person, not the tenant. A

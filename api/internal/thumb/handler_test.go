@@ -8,27 +8,10 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/kiff/cloud/api/internal/auth"
 )
-
-func TestParseShops(t *testing.T) {
-	s, err := ParseShops(" otto=otto.de, i.otto.de ; johnlewis=johnlewis.com;")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got := strings.Join(s["otto"], " "); got != "otto.de i.otto.de" || len(s) != 2 {
-		t.Fatalf("shops %v", s)
-	}
-	for _, bad := range []string{"otto", "otto=", "Otto=otto.de", "otto=Otto.de", "otto=127.0.0.1", "otto=*.otto.de", "otto=otto.de;otto=otto.at", "otto=https://otto.de"} {
-		if _, err := ParseShops(bad); err == nil {
-			t.Errorf("%q: no error", bad)
-		}
-	}
-	if s, err := ParseShops(""); err != nil || len(s) != 0 {
-		t.Fatalf("empty: %v %v", s, err)
-	}
-}
 
 func handlerFor(t *testing.T, srv *httptest.Server, logs io.Writer) Handler {
 	t.Helper()
@@ -36,7 +19,11 @@ func handlerFor(t *testing.T, srv *httptest.Server, logs io.Writer) Handler {
 	if srv != nil {
 		pointAt(f, srv)
 	}
-	return Handler{Fetcher: f, Shops: Shops{"shop": {"shop.test"}}, Logger: slog.New(slog.NewTextHandler(logs, nil))}
+	hosts := &MemoryPictureHosts{}
+	if err := hosts.Register(t.Context(), "t_acme", "shop.test", []string{"shop.test", "img.shop.test"}, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	return Handler{Fetcher: f, Hosts: hosts, Logger: slog.New(slog.NewTextHandler(logs, nil))}
 }
 
 func post(h http.Handler, id *auth.Identity, body string) *httptest.ResponseRecorder {
@@ -54,7 +41,7 @@ var key = &auth.Identity{Subject: "key_1", Tenant: "t_acme", APIKey: true, Metho
 func TestHandlerAnswersThePicture(t *testing.T) {
 	srv := serve(t, func(w http.ResponseWriter, r *http.Request) { w.Write(pngOf(t, 300, 300)) })
 	var logs bytes.Buffer
-	w := post(handlerFor(t, srv, &logs), key, `{"shop":"shop","image_url":"http://img.shop.test/p/1.png?q=a+person%27s+search"}`)
+	w := post(handlerFor(t, srv, &logs), key, `{"image_url":"http://img.shop.test/p/1.png?q=a+person%27s+search"}`)
 	if w.Code != http.StatusOK || w.Header().Get("Content-Type") != "image/jpeg" || w.Header().Get("Cache-Control") != "no-store" {
 		t.Fatalf("%d %v", w.Code, w.Header())
 	}
@@ -84,11 +71,11 @@ func TestHandlerRefusesAlike(t *testing.T) {
 	h := handlerFor(t, srv, &logs)
 	var answers []string
 	for _, body := range []string{
-		`{"shop":"other","image_url":"http://shop.test/svg"}`, // not on KIFF's list
-		`{"shop":"shop","image_url":"http://other.test/a.png"}`,
-		`{"shop":"shop","image_url":"http://shop.test/svg"}`,
-		`{"shop":"shop","image_url":"http://shop.test/gone"}`,
-		`{"shop":"shop","image_url":"http://shop.test/redirect"}`,
+		`{"image_url":"http://other.test/a.png"}`,        // no registration holds it
+		`{"image_url":"http://sub.img.shop.test/a.png"}`, // a subdomain of a registered host: exact hosts only
+		`{"image_url":"http://shop.test/svg"}`,
+		`{"image_url":"http://shop.test/gone"}`,
+		`{"image_url":"http://shop.test/redirect"}`,
 	} {
 		w := post(h, key, body)
 		if w.Code != http.StatusUnprocessableEntity {
@@ -101,7 +88,7 @@ func TestHandlerRefusesAlike(t *testing.T) {
 			t.Fatalf("answers differ or say more: %q", answers)
 		}
 	}
-	for _, want := range []string{"outcome=not_on_shop_list", "outcome=not_shop_host", "outcome=not_a_picture", "outcome=fetch_failed"} {
+	for _, want := range []string{"outcome=not_this_page", "outcome=not_a_picture", "outcome=fetch_failed"} {
 		if !strings.Contains(logs.String(), want) {
 			t.Errorf("log lacks %s:\n%s", want, logs.String())
 		}
@@ -116,12 +103,13 @@ func TestHandlerCallerAndBody(t *testing.T) {
 		body string
 		want int
 	}{
-		"no identity":    {nil, `{"shop":"shop","image_url":"https://shop.test/a.png"}`, http.StatusForbidden},
-		"a person":       {person, `{"shop":"shop","image_url":"https://shop.test/a.png"}`, http.StatusForbidden},
-		"hosts given":    {key, `{"shop":"shop","image_url":"https://x.test/a.png","shop_hosts":["x.test"]}`, http.StatusBadRequest},
-		"no url":         {key, `{"shop":"shop"}`, http.StatusBadRequest},
+		"no identity":    {nil, `{"image_url":"https://shop.test/a.png"}`, http.StatusForbidden},
+		"a person":       {person, `{"image_url":"https://shop.test/a.png"}`, http.StatusForbidden},
+		"hosts given":    {key, `{"image_url":"https://x.test/a.png","image_hosts":["x.test"]}`, http.StatusBadRequest},
+		"a shop named":   {key, `{"shop":"shop","image_url":"https://shop.test/a.png"}`, http.StatusBadRequest},
+		"no url":         {key, `{}`, http.StatusBadRequest},
 		"not json":       {key, `shop`, http.StatusBadRequest},
-		"too long a url": {key, `{"shop":"shop","image_url":"https://shop.test/` + strings.Repeat("a", 2100) + `"}`, http.StatusBadRequest},
+		"too long a url": {key, `{"image_url":"https://shop.test/` + strings.Repeat("a", 2100) + `"}`, http.StatusBadRequest},
 	} {
 		if w := post(h, c.id, c.body); w.Code != c.want {
 			t.Errorf("%s: %d, want %d", name, w.Code, c.want)

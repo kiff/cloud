@@ -150,6 +150,7 @@
   },
   {
    "name": "STRIPE_CREATE_ACCOUNT_SESSION",
+   "hands_out": "credential",
    "class": "irreversible",
    "why": "Gives a session, key or link that lets someone into the account or a customer's portal."
   },
@@ -195,6 +196,7 @@
   },
   {
    "name": "STRIPE_CREATE_BILLING_METER_EVENT_SESSION",
+   "hands_out": "credential",
    "class": "irreversible",
    "why": "Gives a session, key or link that lets someone into the account or a customer's portal."
   },
@@ -205,6 +207,7 @@
   },
   {
    "name": "STRIPE_CREATE_BILLING_PORTAL_SESSION",
+   "hands_out": "credential",
    "class": "irreversible",
    "why": "Gives a session, key or link that lets someone into the account or a customer's portal."
   },
@@ -250,6 +253,7 @@
   },
   {
    "name": "STRIPE_CREATE_CUSTOMER_SESSION",
+   "hands_out": "credential",
    "class": "irreversible",
    "why": "Gives a session, key or link that lets someone into the account or a customer's portal."
   },
@@ -280,6 +284,7 @@
   },
   {
    "name": "STRIPE_CREATE_EPHEMERAL_KEY",
+   "hands_out": "credential",
    "class": "irreversible",
    "why": "Gives a session, key or link that lets someone into the account or a customer's portal."
   },
@@ -290,6 +295,7 @@
   },
   {
    "name": "STRIPE_CREATE_FILE_LINK",
+   "hands_out": "link",
    "class": "irreversible",
    "why": "A file link makes a file readable by anyone with the link."
   },
@@ -450,6 +456,7 @@
   },
   {
    "name": "STRIPE_CREATE_TERMINAL_CONNECTION_TOKEN",
+   "hands_out": "credential",
    "class": "irreversible",
    "why": "Gives a session, key or link that lets someone into the account or a customer's portal."
   },
@@ -460,6 +467,7 @@
   },
   {
    "name": "STRIPE_CREATE_TERMINAL_ONBOARDING_LINK",
+   "hands_out": "link",
    "class": "irreversible",
    "why": "Gives a session, key or link that lets someone into the account or a customer's portal."
   },
@@ -1640,6 +1648,7 @@
   },
   {
    "name": "STRIPE_POST_FILE_LINKS_LINK",
+   "hands_out": "link",
    "class": "irreversible",
    "why": "A file link makes a file readable by anyone with the link."
   },

@@ -31,6 +31,9 @@ type DeveloperSession struct {
 	ExpiresAt  time.Time
 	LastSeenAt *time.Time
 	RevokedAt  *time.Time
+	// RenewedAt is when a voice session's call last renewed it
+	// (RenewVoiceSession); nil for one never renewed and every other session.
+	RenewedAt *time.Time
 	// DevicePublicKey is the phone's P-256 key (SPKI DER), bound when the
 	// device flow that minted this session was approved. An answer
 	// to a held call through this session counts only with its signature.
@@ -296,6 +299,37 @@ func (s *MemoryDeveloperSessionStore) revokeChildren(parent string, at time.Time
 			s.byID[id] = sess
 		}
 	}
+}
+
+// RenewVoiceSession renews the voice session id at now, as a long call's
+// relay asks through its hold: it lives VoiceSessionTTL from now, never past
+// its parent's expiry or until, what the call has paid for. Only a voice
+// session not revoked or expired, whose parent is live, is renewed, and only
+// before until; else ErrDevSessionNotFound.
+func (s *MemoryDeveloperSessionStore) RenewVoiceSession(_ context.Context, id string, now, until time.Time) (DeveloperSession, error) {
+	if !until.After(now) {
+		return DeveloperSession{}, ErrDevSessionNotFound
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	sess, ok := s.byID[id]
+	if !ok || sess.Purpose != SessionPurposeVoice || sess.IsRevoked() || sess.IsExpired(now) {
+		return DeveloperSession{}, ErrDevSessionNotFound
+	}
+	parent, ok := s.byID[sess.ParentID]
+	if !ok || parent.IsRevoked() || parent.IsExpired(now) {
+		return DeveloperSession{}, ErrDevSessionNotFound
+	}
+	at := now.UTC()
+	sess.ExpiresAt = at.Add(VoiceSessionTTL)
+	for _, end := range []time.Time{parent.ExpiresAt, until.UTC()} {
+		if end.Before(sess.ExpiresAt) {
+			sess.ExpiresAt = end
+		}
+	}
+	sess.RenewedAt = &at
+	s.byID[id] = sess
+	return sess, nil
 }
 
 func (s *MemoryDeveloperSessionStore) Touch(_ context.Context, id string, at time.Time) error {

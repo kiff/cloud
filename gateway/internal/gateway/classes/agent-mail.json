@@ -66,6 +66,7 @@
   },
   {
    "name": "AGENT_MAIL_CREATE_INBOX_API_KEY",
+   "hands_out": "credential",
    "class": "irreversible",
    "why": "Makes an API key for an inbox: whoever holds it can read and send as that inbox."
   },
@@ -206,6 +207,7 @@
   },
   {
    "name": "AGENT_MAIL_GET_DOMAIN_SETUP_LINK",
+   "hands_out": "link",
    "class": "irreversible",
    "why": "Marked read-only, but it returns a url that opens the domain's DNS setup at the domain's provider: it hands out access to set the domain up."
   },
@@ -221,11 +223,13 @@
   },
   {
    "name": "AGENT_MAIL_GET_DRAFT_ATTACHMENT",
+   "hands_out": "link",
    "class": "irreversible",
    "why": "Marked read-only, but Agent Mail's API answers it with a download_url that opens the file to whoever holds it until expires_at, with no sign-in: it hands out access."
   },
   {
    "name": "AGENT_MAIL_GET_FILE",
+   "hands_out": "link",
    "class": "irreversible",
    "why": "Marked read-only, but Agent Mail's API answers it with a download_url that opens the file to whoever holds it until download_expires_at, with no sign-in: it hands out access."
   },
@@ -241,6 +245,7 @@
   },
   {
    "name": "AGENT_MAIL_GET_INBOX_WEBHOOK",
+   "hands_out": "credential",
    "class": "irreversible",
    "why": "Marked read-only, but Agent Mail's API returns each webhook's signing secret, which lets whoever holds it sign deliveries as Agent Mail: it hands out a credential."
   },
@@ -256,6 +261,7 @@
   },
   {
    "name": "AGENT_MAIL_GET_MESSAGE_ATTACHMENT",
+   "hands_out": "link",
    "class": "irreversible",
    "why": "Marked read-only, but Agent Mail's API answers it with a download_url that opens the file to whoever holds it until expires_at, with no sign-in: it hands out access."
   },
@@ -281,6 +287,7 @@
   },
   {
    "name": "AGENT_MAIL_GET_RAW_MESSAGE",
+   "hands_out": "link",
    "class": "irreversible",
    "why": "Agent Mail's API answers it with a download_url for the message's raw source that opens it to whoever holds it until expires_at, with no sign-in: it hands out access."
   },
@@ -291,11 +298,13 @@
   },
   {
    "name": "AGENT_MAIL_GET_THREAD_ATTACHMENT",
+   "hands_out": "link",
    "class": "irreversible",
    "why": "Marked read-only, but Agent Mail's API answers it with a download_url that opens the file to whoever holds it until expires_at, with no sign-in: it hands out access."
   },
   {
    "name": "AGENT_MAIL_GET_WEBHOOK",
+   "hands_out": "credential",
    "class": "irreversible",
    "why": "Marked read-only, but Agent Mail's API returns each webhook's signing secret, which lets whoever holds it sign deliveries as Agent Mail: it hands out a credential."
   },
@@ -351,6 +360,7 @@
   },
   {
    "name": "AGENT_MAIL_LIST_INBOX_WEBHOOKS",
+   "hands_out": "credential",
    "class": "irreversible",
    "why": "Marked read-only, but Agent Mail's API returns each webhook's signing secret, which lets whoever holds it sign deliveries as Agent Mail: it hands out a credential."
   },
@@ -386,6 +396,7 @@
   },
   {
    "name": "AGENT_MAIL_LIST_WEBHOOKS",
+   "hands_out": "credential",
    "class": "irreversible",
    "why": "Marked read-only, but Agent Mail's API returns each webhook's signing secret, which lets whoever holds it sign deliveries as Agent Mail: it hands out a credential."
   },

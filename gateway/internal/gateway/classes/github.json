@@ -1,0 +1,39 @@
+{
+ "app": "github",
+ "what": "GitHub (github): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
+ "rule": [
+  "A call that hands its caller a credential, or lets it set one it then holds, is irreversible and asks its owner on every call (hands_out credential)."
+ ],
+ "tools": [
+  {
+   "name": "GITHUB_CREATE_A_REGISTRATION_TOKEN_FOR_AN_ORGANIZATION",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "why": "Answers a token that registers a self-hosted runner for the organization: whoever holds it adds a machine that takes the organization's jobs and their secrets."
+  },
+  {
+   "name": "GITHUB_CREATE_A_REGISTRATION_TOKEN_FOR_A_REPOSITORY",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "why": "Answers a token that registers a self-hosted runner for the repository: whoever holds it adds a machine that takes the repository's jobs and their secrets."
+  },
+  {
+   "name": "GITHUB_CREATE_A_REMOVE_TOKEN_FOR_AN_ORGANIZATION",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "why": "Answers a token that removes the organization's self-hosted runners: whoever holds it takes them off, with no sign-in."
+  },
+  {
+   "name": "GITHUB_CREATE_A_REMOVE_TOKEN_FOR_A_REPOSITORY",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "why": "Answers a token that removes the repository's self-hosted runners: whoever holds it takes them off, with no sign-in."
+  },
+  {
+   "name": "GITHUB_CREATE_A_DEPLOY_KEY",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "why": "Adds the key the caller supplies as a deploy key: whoever holds its private half reads the repository, or writes to it, with no sign-in."
+  }
+ ]
+}

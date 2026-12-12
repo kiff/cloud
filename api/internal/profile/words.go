@@ -293,6 +293,9 @@ func (ph Phrases) browserTitle(tool string) string {
 // name was taken. A name renamed twice carries two.
 var grantKey = regexp.MustCompile(`^(_[a-z0-9]{4}[0-9]*)+$`)
 
+// BrowserStem is the browser tool a grant's tool name stands for (browserStem).
+func BrowserStem(tool string) string { return browserStem(tool) }
+
 // browserStem is the browser tool a grant's tool name stands for: the name
 // itself when it is one of the browser's own, else the longest of them
 // followed only by grant keys, else the name unchanged.
