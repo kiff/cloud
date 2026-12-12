@@ -80,6 +80,49 @@ func TestOnlyTheConnectionsOwnAppComesOff(t *testing.T) {
 	}
 }
 
+// A slug is the connect request's own value: its words after the first may
+// never carry off the tool's own verb or a word that raises it. Such a slug
+// cuts by its first word, so each tool keeps the class it has on its app's
+// first word alone, on the legacy and universal classes and served.
+func TestASlugNeverCarriesOffTheToolsOwnWords(t *testing.T) {
+	for _, c := range []struct {
+		app, name, plain string
+		readOnly         bool
+		want             Class
+	}{
+		{"acme-delete", "ACME_DELETE_ITEM_NOTE", "acme", false, ClassDelete},
+		{"acme-remove", "ACME_REMOVE_ITEM", "acme", false, ClassDelete},
+		{"acme-refund", "ACME_REFUND_ORDER", "acme", false, ClassMoney},
+		{"acme-payout", "ACME_PAYOUT_CREATE", "acme", false, ClassMoney},
+		{"acme-send", "ACME_SEND_INVITE", "acme", false, ClassIrreversible},
+		{"acme-items-export", "ACME_ITEMS_EXPORT_ALL", "acme", false, ClassIrreversible},
+		{"acme-list", "ACME_LIST_ITEMS", "acme", true, ClassRead},
+		// A raising word that isn't a verb, and a verb in a middle word.
+		{"acme-payments", "ACME_PAYMENTS_GET_ITEM", "acme", true, ClassMoney},
+		{"acme-sepa", "ACME_SEPA_GET_ITEM", "acme", true, ClassMoney},
+		{"acme-status", "ACME_STATUS_GET_ITEM", "acme", true, ClassIrreversible},
+		{"acme-delete-items", "ACME_DELETE_ITEMS_NOTE", "acme", false, ClassDelete},
+	} {
+		for _, universal := range []bool{false, true} {
+			got := Classify(ClassedTool{App: c.app, Name: c.name, ReadOnly: c.readOnly, Universal: universal})
+			plain := Classify(ClassedTool{App: c.plain, Name: c.name, ReadOnly: c.readOnly, Universal: universal})
+			if got != plain || (universal && got != c.want) {
+				t.Errorf("%s on %q (universal %v): %s, on %q %s, want %s", c.name, c.app, universal, got, c.plain, plain, c.want)
+			}
+		}
+	}
+	served := realTool{"acme-delete", "ACME_DELETE_ITEM_NOTE", "deletes a note"}.managed()
+	if c, _ := served.ClassBy(); c != ClassDelete {
+		t.Errorf("ACME_DELETE_ITEM_NOTE on acme-delete served as %s, want delete", c)
+	}
+	// Every two-word app planque registers cuts by its slug.
+	for _, a := range []string{"agent_mail", "microsoft_teams", "zoho_books", "zoho_invoice", "one_drive", "google_maps"} {
+		if !slugCuts(a) {
+			t.Errorf("%s doesn't cut by its slug", a)
+		}
+	}
+}
+
 // Served on the managed route, a two-word app's read is a read, and its
 // write is still irreversible until a reviewed table proves it: the cut
 // changes what the rule reads, never what a table must prove.

@@ -204,10 +204,13 @@ func ruleClassBy(t ClassedTool) (Class, bool) {
 // two words); otherwise the name's first word, as before an app was known.
 // The slug only ever comes from the connection, never from the name: a tool
 // that calls itself GMAIL_ on another app's connection is cut by its first
-// word, as it always was. ok is false when nothing follows the app.
+// word, as it always was. The slug is the connect request's own value, so
+// its words after the first may never carry off a verb or a word that
+// raises the tool (acme-delete on ACME_DELETE_ITEM_NOTE): such a slug cuts
+// by its first word too (slugCuts). ok is false when nothing follows the app.
 func withoutApp(app, name string) (rest string, bySlug, ok bool) {
 	n := strings.ToLower(name)
-	if a := strings.ReplaceAll(strings.ToLower(strings.TrimSpace(app)), "-", "_"); a != "" {
+	if a := strings.ReplaceAll(strings.ToLower(strings.TrimSpace(app)), "-", "_"); a != "" && slugCuts(a) {
 		if rest, ok := strings.CutPrefix(n, a+"_"); ok && strings.Trim(rest, "_") != "" {
 			return rest, true, true
 		}
@@ -216,6 +219,25 @@ func withoutApp(app, name string) (rest string, bySlug, ok bool) {
 		return n[i+1:], false, true
 	}
 	return "", false, false
+}
+
+// slugCuts says an app slug's words after its first (the ones only a slug
+// cut takes off a name) hold no verb and no delete, money or irreversible
+// word, so cutting by it can't lower a tool's class. Only a noun the app's
+// own name holds (microsoft_teams' team) may go with it.
+func slugCuts(a string) bool {
+	_, after, two := strings.Cut(a, "_")
+	if !two {
+		return true
+	}
+	words := strings.Split(after, "_")
+	for i := range words {
+		if hasPrefix(strings.Join(words[i:], "_")+"_", allVerbs(true)) {
+			return false
+		}
+	}
+	w := "_" + after + "_"
+	return !containsAny(w, irreversibleWords) && !containsAny(w, moneyWords) && !containsAny(w, universalMoneyNouns)
 }
 
 // nameClass is the class one name gives: a read only with planque's
