@@ -176,7 +176,8 @@ func TestAGetFormSubmitIsAWriteThroughTheGateway(t *testing.T) {
 const urlencoded = "application/x-www-form-urlencoded"
 
 // fieldsMark is a GET mark that also names what its form sends: the
-// enctype, and each field's name with how many times it goes out.
+// enctype, and each name the form can send with the most times it can go
+// out.
 func fieldsMark(action, enctype string, fields map[string]any) map[string]any {
 	return map[string]any{"method": "get", "action": action, "enctype": enctype, "fields": fields}
 }

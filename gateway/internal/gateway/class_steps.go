@@ -161,11 +161,15 @@ func submitsGet(kind string, st map[string]any) bool {
 // fragment. The address is the form's own, as the driver read it, never a
 // word on the page.
 //
-// With enctype and fields, the mark also says what the form sends, so the
-// permit KIFF signs names it: enctype is urlencoded, the only one a mark is
-// given for, and fields is each field's name with how many times the
-// request carries it, never a value (markFields). The two-key mark stays
-// read until both drivers write the four.
+// With enctype and fields, the mark also says what the form can send, so
+// the permit KIFF signs names it: enctype is urlencoded, the only one a mark
+// is given for, and fields is each name the form can send with the most
+// times it can go out, never a value (markFields). The drivers take it from
+// the form's structure at the read, so the act's own steps (a box ticked, an
+// option picked) never change it, and they hold the request itself to it:
+// a name outside it, or sent more often than its count, fails before
+// anything leaves. The two-key mark stays read until both drivers write the
+// four.
 func getForm(v any) bool {
 	m, ok := v.(map[string]any)
 	if !ok {
@@ -210,9 +214,10 @@ const (
 // markFields says whether v is a form mark's fields: an object of at least
 // one and at most maxMarkFields names, each a name (markName), with a count
 // that is a whole number from 1 to maxMarkCount, and the names' bytes at
-// most maxMarkNames in all. A name the request doesn't carry isn't listed,
-// so a zero count is no mark. The counts say how many times a name goes out
-// (checkboxes, a multiple select); the values stay in the driver.
+// most maxMarkNames in all. A name the form can't send isn't listed, so a
+// zero count is no mark. A count is the most times its name can go out
+// (each control carrying it, a multiple select's options), fixed at the
+// read; the values stay in the driver.
 func markFields(v any) bool {
 	fields, ok := v.(map[string]any)
 	if !ok || len(fields) == 0 || len(fields) > maxMarkFields {
