@@ -10,8 +10,8 @@
  },
  "does": {
   "read": "Reads only.",
-  "plain": "Changes something in the workspace that can be edited back, and nothing below.",
-  "outside": "Sends or publishes to people: a message, a reaction, a shared file, a channel notice or a reminder.",
+  "plain": "Changes something only this person sees, or that carries none of their words (a pin, a star, a status), and nothing below.",
+  "outside": "Sends or publishes to people: a message, a reaction, a shared file, a channel notice, a reminder, or a name, list or emoji others in the workspace read.",
   "lets_in": "Lets someone in, or sets who may see or act.",
   "takes_out": "Takes something out or overwrites it.",
   "money": "Moves money, asks for it to move, decides on such a request, or issues or changes a payment instrument."
@@ -26,6 +26,7 @@
  "rule": [
   "Each row's class follows from what the call does (does): read is read, plain is write, outside and lets_in are irreversible, takes_out is delete, money is money.",
   "A tool is classed by the worst thing its arguments can do: a canvas made in a channel shows to its members, and a profile change can change the email a person signs in with.",
+  "A row is plain only where what it writes is seen by this person alone, or carries none of their words: anything others in the workspace read can carry a link or a file out, so it is outside.",
   "A row is plain only where Slack's reference shows nothing else the call does.",
   "A tool not in this list gets its class from the rules and is never a read by default. A tool Slack or the catalog adds is never approved automatically."
  ],
@@ -35,7 +36,7 @@
    "name": "SLACK_ADD_CALL_PARTICIPANTS",
    "class": "write",
    "does": "plain",
-   "why": "Records a call's details in Slack; the call itself runs elsewhere."
+   "why": "Records who is on a call, or its end; the call itself runs elsewhere."
   },
   {
    "name": "SLACK_ADD_CHANNEL_BOOKMARK",
@@ -45,15 +46,15 @@
   },
   {
    "name": "SLACK_ADD_EMOJI",
-   "class": "write",
-   "does": "plain",
-   "why": "Adds or renames a custom emoji."
+   "class": "irreversible",
+   "does": "outside",
+   "why": "A custom emoji, its image and its name show to everyone in the workspace."
   },
   {
    "name": "SLACK_ADD_EMOJI_ALIAS",
-   "class": "write",
-   "does": "plain",
-   "why": "Adds or renames a custom emoji."
+   "class": "irreversible",
+   "does": "outside",
+   "why": "A custom emoji, its image and its name show to everyone in the workspace."
   },
   {
    "name": "SLACK_ADD_ENTERPRISE_USER_TO_WORKSPACE",
@@ -141,15 +142,15 @@
   },
   {
    "name": "SLACK_CREATE_CHANNEL",
-   "class": "write",
-   "does": "plain",
-   "why": "Creates a channel with no one else in it."
+   "class": "irreversible",
+   "does": "outside",
+   "why": "A channel's name and description show to everyone who can find it."
   },
   {
    "name": "SLACK_CREATE_CHANNEL_BASED_CONVERSATION",
-   "class": "write",
-   "does": "plain",
-   "why": "Creates a channel with no one else in it."
+   "class": "irreversible",
+   "does": "outside",
+   "why": "A channel's name and description show to everyone who can find it."
   },
   {
    "name": "SLACK_CREATE_ENTERPRISE_TEAM",
@@ -159,15 +160,15 @@
   },
   {
    "name": "SLACK_CREATE_SLACK_LIST",
-   "class": "write",
-   "does": "plain",
-   "why": "Creates or edits a list or its items."
+   "class": "irreversible",
+   "does": "outside",
+   "why": "What a list says shows to everyone it is shared with."
   },
   {
    "name": "SLACK_CREATE_SLACK_LIST_ITEM",
-   "class": "write",
-   "does": "plain",
-   "why": "Creates or edits a list or its items."
+   "class": "irreversible",
+   "does": "outside",
+   "why": "What a list says shows to everyone it is shared with."
   },
   {
    "name": "SLACK_CREATE_USER_GROUP",
@@ -281,19 +282,19 @@
    "name": "SLACK_END_CALL",
    "class": "write",
    "does": "plain",
-   "why": "Records a call's details in Slack; the call itself runs elsewhere."
+   "why": "Records who is on a call, or its end; the call itself runs elsewhere."
   },
   {
    "name": "SLACK_END_DND",
    "class": "write",
    "does": "plain",
-   "why": "Sets this person's own status, presence or photo."
+   "why": "Sets this person's own do-not-disturb or presence."
   },
   {
    "name": "SLACK_END_SNOOZE",
    "class": "write",
    "does": "plain",
-   "why": "Sets this person's own status, presence or photo."
+   "why": "Sets this person's own do-not-disturb or presence."
   },
   {
    "name": "SLACK_FETCH_CONVERSATION_HISTORY",
@@ -659,7 +660,7 @@
    "name": "SLACK_REMOVE_CALL_PARTICIPANTS",
    "class": "write",
    "does": "plain",
-   "why": "Records a call's details in Slack; the call itself runs elsewhere."
+   "why": "Records who is on a call, or its end; the call itself runs elsewhere."
   },
   {
    "name": "SLACK_REMOVE_EMOJI",
@@ -699,15 +700,15 @@
   },
   {
    "name": "SLACK_RENAME_CONVERSATION",
-   "class": "write",
-   "does": "plain",
-   "why": "Renames the channel."
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Renames the channel, with a notice to everyone in it."
   },
   {
    "name": "SLACK_RENAME_EMOJI",
-   "class": "write",
-   "does": "plain",
-   "why": "Adds or renames a custom emoji."
+   "class": "irreversible",
+   "does": "outside",
+   "why": "A custom emoji, its image and its name show to everyone in the workspace."
   },
   {
    "name": "SLACK_RESERVE_FILE_UPLOAD",
@@ -869,13 +870,13 @@
    "name": "SLACK_SET_DND_DURATION",
    "class": "write",
    "does": "plain",
-   "why": "Sets this person's own status, presence or photo."
+   "why": "Sets this person's own do-not-disturb or presence."
   },
   {
    "name": "SLACK_SET_PROFILE_PHOTO",
-   "class": "write",
-   "does": "plain",
-   "why": "Sets this person's own status, presence or photo."
+   "class": "irreversible",
+   "does": "outside",
+   "why": "A profile photo shows to everyone in the workspace."
   },
   {
    "name": "SLACK_SET_READ_CURSOR_IN_A_CONVERSATION",
@@ -899,7 +900,7 @@
    "name": "SLACK_SET_USER_PRESENCE",
    "class": "write",
    "does": "plain",
-   "why": "Sets this person's own status, presence or photo."
+   "why": "Sets this person's own do-not-disturb or presence."
   },
   {
    "name": "SLACK_SET_USER_PROFILE",
@@ -915,21 +916,21 @@
   },
   {
    "name": "SLACK_SET_WORKSPACE_DESCRIPTION",
-   "class": "write",
-   "does": "plain",
-   "why": "Sets the workspace's name, description or icon."
+   "class": "irreversible",
+   "does": "outside",
+   "why": "The workspace's name, description and icon show to everyone in it."
   },
   {
    "name": "SLACK_SET_WORKSPACE_ICON",
-   "class": "write",
-   "does": "plain",
-   "why": "Sets the workspace's name, description or icon."
+   "class": "irreversible",
+   "does": "outside",
+   "why": "The workspace's name, description and icon show to everyone in it."
   },
   {
    "name": "SLACK_SET_WORKSPACE_NAME",
-   "class": "write",
-   "does": "plain",
-   "why": "Sets the workspace's name, description or icon."
+   "class": "irreversible",
+   "does": "outside",
+   "why": "The workspace's name, description and icon show to everyone in it."
   },
   {
    "name": "SLACK_SET_WORKSPACE_OWNER",
@@ -945,9 +946,9 @@
   },
   {
    "name": "SLACK_START_CALL",
-   "class": "write",
-   "does": "plain",
-   "why": "Records a call's details in Slack; the call itself runs elsewhere."
+   "class": "irreversible",
+   "does": "outside",
+   "why": "A call's title and join link show to the people it is shared with."
   },
   {
    "name": "SLACK_TEST_AUTH",
@@ -975,9 +976,9 @@
   },
   {
    "name": "SLACK_UPDATE_CALL_INFO",
-   "class": "write",
-   "does": "plain",
-   "why": "Records a call's details in Slack; the call itself runs elsewhere."
+   "class": "irreversible",
+   "does": "outside",
+   "why": "A call's title and join link show to the people it is shared with."
   },
   {
    "name": "SLACK_UPDATE_REMOTE_FILE",
@@ -987,15 +988,15 @@
   },
   {
    "name": "SLACK_UPDATE_SLACK_LIST",
-   "class": "write",
-   "does": "plain",
-   "why": "Creates or edits a list or its items."
+   "class": "irreversible",
+   "does": "outside",
+   "why": "What a list says shows to everyone it is shared with."
   },
   {
    "name": "SLACK_UPDATE_SLACK_LIST_ITEM",
-   "class": "write",
-   "does": "plain",
-   "why": "Creates or edits a list or its items."
+   "class": "irreversible",
+   "does": "outside",
+   "why": "What a list says shows to everyone it is shared with."
   },
   {
    "name": "SLACK_UPDATE_USER_GROUP",

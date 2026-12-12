@@ -10,8 +10,8 @@
  },
  "does": {
   "read": "Reads only.",
-  "plain": "Changes something in the workspace that can be edited back, and nothing below.",
-  "outside": "Sends or publishes to people: a message, a reaction, a shared file, a channel notice or a reminder.",
+  "plain": "Changes something only this person sees, or that carries none of their words (a pin, a star, a status), and nothing below.",
+  "outside": "Sends or publishes to people: a message, a reaction, a shared file, a channel notice, a reminder, or a name, list or emoji others in the workspace read.",
   "lets_in": "Lets someone in, or sets who may see or act.",
   "takes_out": "Takes something out or overwrites it.",
   "money": "Moves money, asks for it to move, decides on such a request, or issues or changes a payment instrument."
@@ -26,6 +26,7 @@
  "rule": [
   "Each row's class follows from what the call does (does): read is read, plain is write, outside and lets_in are irreversible, takes_out is delete, money is money.",
   "A tool is classed by the worst thing its arguments can do: a canvas made in a channel shows to its members, and a profile change can change the email a person signs in with.",
+  "A row is plain only where what it writes is seen by this person alone, or carries none of their words: anything others in the workspace read can carry a link or a file out, so it is outside.",
   "A row is plain only where Slack's reference shows nothing else the call does.",
   "A tool not in this list gets its class from the rules and is never a read by default. A tool Slack or the catalog adds is never approved automatically."
  ],
@@ -35,7 +36,7 @@
    "name": "SLACKBOT_ADD_CALL_PARTICIPANTS",
    "class": "write",
    "does": "plain",
-   "why": "Records a call's details in Slack; the call itself runs elsewhere."
+   "why": "Records who is on a call, or its end; the call itself runs elsewhere."
   },
   {
    "name": "SLACKBOT_ADD_CHANNEL_BOOKMARK",
@@ -87,21 +88,21 @@
   },
   {
    "name": "SLACKBOT_CREATE_CHANNEL",
-   "class": "write",
-   "does": "plain",
-   "why": "Creates a channel with no one else in it."
+   "class": "irreversible",
+   "does": "outside",
+   "why": "A channel's name and description show to everyone who can find it."
   },
   {
    "name": "SLACKBOT_CREATE_LIST",
-   "class": "write",
-   "does": "plain",
-   "why": "Creates or edits a list or its items."
+   "class": "irreversible",
+   "does": "outside",
+   "why": "What a list says shows to everyone it is shared with."
   },
   {
    "name": "SLACKBOT_CREATE_LIST_ITEM",
-   "class": "write",
-   "does": "plain",
-   "why": "Creates or edits a list or its items."
+   "class": "irreversible",
+   "does": "outside",
+   "why": "What a list says shows to everyone it is shared with."
   },
   {
    "name": "SLACKBOT_CREATE_USER_GROUP",
@@ -203,7 +204,7 @@
    "name": "SLACKBOT_END_CALL",
    "class": "write",
    "does": "plain",
-   "why": "Records a call's details in Slack; the call itself runs elsewhere."
+   "why": "Records who is on a call, or its end; the call itself runs elsewhere."
   },
   {
    "name": "SLACKBOT_FETCH_CONVERSATION_HISTORY",
@@ -431,7 +432,7 @@
    "name": "SLACKBOT_REMOVE_CALL_PARTICIPANTS",
    "class": "write",
    "does": "plain",
-   "why": "Records a call's details in Slack; the call itself runs elsewhere."
+   "why": "Records who is on a call, or its end; the call itself runs elsewhere."
   },
   {
    "name": "SLACKBOT_REMOVE_REACTION_FROM_ITEM",
@@ -453,9 +454,9 @@
   },
   {
    "name": "SLACKBOT_RENAME_CONVERSATION",
-   "class": "write",
-   "does": "plain",
-   "why": "Renames the channel."
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Renames the channel, with a notice to everyone in it."
   },
   {
    "name": "SLACKBOT_RESERVE_FILE_UPLOAD",
@@ -581,7 +582,7 @@
    "name": "SLACKBOT_SET_USER_PRESENCE",
    "class": "write",
    "does": "plain",
-   "why": "Sets this person's own status, presence or photo."
+   "why": "Sets this person's own do-not-disturb or presence."
   },
   {
    "name": "SLACKBOT_SHARE_REMOTE_FILE",
@@ -591,9 +592,9 @@
   },
   {
    "name": "SLACKBOT_START_CALL",
-   "class": "write",
-   "does": "plain",
-   "why": "Records a call's details in Slack; the call itself runs elsewhere."
+   "class": "irreversible",
+   "does": "outside",
+   "why": "A call's title and join link show to the people it is shared with."
   },
   {
    "name": "SLACKBOT_TEST_AUTH",
@@ -621,21 +622,21 @@
   },
   {
    "name": "SLACKBOT_UPDATE_CALL_INFO",
-   "class": "write",
-   "does": "plain",
-   "why": "Records a call's details in Slack; the call itself runs elsewhere."
+   "class": "irreversible",
+   "does": "outside",
+   "why": "A call's title and join link show to the people it is shared with."
   },
   {
    "name": "SLACKBOT_UPDATE_LIST",
-   "class": "write",
-   "does": "plain",
-   "why": "Creates or edits a list or its items."
+   "class": "irreversible",
+   "does": "outside",
+   "why": "What a list says shows to everyone it is shared with."
   },
   {
    "name": "SLACKBOT_UPDATE_LIST_ITEM",
-   "class": "write",
-   "does": "plain",
-   "why": "Creates or edits a list or its items."
+   "class": "irreversible",
+   "does": "outside",
+   "why": "What a list says shows to everyone it is shared with."
   },
   {
    "name": "SLACKBOT_UPDATE_REMOTE_FILE",
