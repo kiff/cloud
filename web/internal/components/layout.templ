@@ -95,6 +95,9 @@ templ siteShell(title, description, ogDescription, ogType string, css ...string)
 			<meta name="twitter:image" content={ ShareImageURL(ctx) }/>
 			<meta name="theme-color" content="#111318"/>
 			@templ.Raw(SiteJSONLDScript())
+			if s := PageJSONLDScript(ctx); s != "" {
+				@templ.Raw(s)
+			}
 			<!-- Machine-readable hint: the curated LLM/agent map of the
 			     public surface. Advertised in <head> so crawlers and
 			     agents don't have to rely on the footer link or probe

@@ -186,9 +186,25 @@ func (v DownloadView) forYou() string {
 	return strings.ReplaceAll(v.words().ForYou, "{os}", name)
 }
 
-// beta says whether a's card carries the beta tag: Windows, while its
-// installer isn't signed (WindowsSigned).
-func beta(a DesktopApp) bool { return a.OS == "windows" && !windowsSigned() }
+// beta says whether a carries the beta tag: every computer app that is a
+// direct download, Windows, Linux and the Mac's own file, as their releases
+// say (the owner, 12 Dec). The Mac App Store listing is not a beta.
+func beta(a DesktopApp) bool { return !a.store() }
+
+// unsignedWindows says Windows' card carries the note on what Windows asks
+// before it runs: while its installer isn't signed (WindowsSigned).
+func unsignedWindows(a DesktopApp) bool { return a.OS == "windows" && !windowsSigned() }
+
+// macDirect is the Mac's direct download (the macOS 12 app), for a Mac
+// visitor's card under the App Store: second, and a beta.
+func (v DownloadView) macDirect() DesktopApp {
+	for _, a := range v.Desktop {
+		if a.OS == "macos" {
+			return a
+		}
+	}
+	return DesktopApp{}
+}
 
 // store says a row links the App Store listing rather than a file (the macOS
 // 13 row while MacAppStore is on): it names the store, and has no file's
@@ -324,7 +340,12 @@ templ downloadCard(v DownloadView, a DesktopApp) {
 			} else {
 				<a href={ templ.SafeURL(a.URL) } class={ "dl-get", templ.KV("dl-get-main", v.yours(a)) }>{ v.words().downloadFor(computerName(a.device())) }</a>
 			}
-			if beta(a) {
+			if a.store() && v.Device == "macos" {
+				if d := v.macDirect(); d.URL != "" {
+					<p class="k-small dl-alt"><a href="#macos12">{ MontereyLink }</a> <span class="dl-tag">{ v.words().Beta }</span></p>
+				}
+			}
+			if unsignedWindows(a) {
 				<p class="dl-warn">{ v.words().note("windows", "") }</p>
 			} else if a.OS == "windows" {
 				<p class="dl-sign">{ v.words().note("windows", "") }</p>
@@ -476,7 +497,12 @@ templ downloadVersions(v DownloadView) {
 // macOS 12 app, which has no card, has its download here, and the macOS 13
 // app sold through the App Store its listing.
 templ downloadVersion(v DownloadView, a DesktopApp) {
-	<h3 class="dl-ver-name">{ a.Name }</h3>
+	<h3 class="dl-ver-name">
+		{ a.Name }
+		if beta(a) {
+			<span class="dl-tag">{ v.words().Beta }</span>
+		}
+	</h3>
 	<p class="k-small dl-ver-needs">{ v.words().needs(a.OS, a.Needs) }</p>
 	if a.URL != "" {
 		if a.Version != "" {

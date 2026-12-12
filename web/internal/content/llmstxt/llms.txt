@@ -1,6 +1,14 @@
-# KIFF
+# tafs, by KIFF
 
-> KIFF gives each AI agent a Card: which actions it may take, how much per action and in total over a window, and what happens to a call outside those limits. KIFF decides every proposed consequential action before it runs, against the business's own state and the agent's Card. A call outside the Card waits for the owner or is refused. The owner changes or revokes the Card without changing the agent, and every decision has a signed, tamper-evident receipt.
+> tafs is an AI agent app for businesses, made by KIFF. Its agents do routine work in the apps you already use, such as email, customer replies, lead follow-up and scheduling, each within limits you set on its Card, and anything outside those limits waits for your yes.
+
+- [tafs](https://kiff.dev/tafs): what a taf is, what it does and what it costs.
+- [Get tafs](https://kiff.dev/tafs/download): the apps for iPhone and iPad, Android, macOS, Windows and Linux.
+- [tafs pricing](https://kiff.dev/tafs/pricing): Solo, Solo Plus and Solo Max, credit packs and Company, in euros, VAT included.
+
+## KIFF, the framework under tafs
+
+KIFF gives each AI agent a Card: which actions it may take, how much per action and in total over a window, and what happens to a call outside those limits. KIFF decides every proposed consequential action before it runs, against the business's own state and the agent's Card. A call outside the Card waits for the owner or is refused. The owner changes or revokes the Card without changing the agent, and every decision has a signed, tamper-evident receipt.
 
 Agents now refund, credit, book, cancel and change accounts on their own. Each action costs almost nothing, so teams ask for many more of them, and a person approving each one becomes the whole cost. Payment networks now give agents credentials capped per payment. A payment cap knows one payment. KIFF covers what it cannot see: actions that are not payments, totals over time across agents, the state of the order or account, who answers when the agent goes over, and a record the agent's vendor did not write. In one line: payment networks cap a payment; KIFF caps the agent.
 

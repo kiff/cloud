@@ -93,14 +93,56 @@ func TestThreeComputerCardsWithTheVisitorsHighlighted(t *testing.T) {
 	}
 }
 
-// Windows' card carries the beta tag while its installer isn't signed.
-func TestWindowsCardIsBetaUntilSigned(t *testing.T) {
+// Invariant: every computer app that is a direct download carries the beta tag, whatever Windows' signing switch says, and the Mac App Store listing never does; a Mac visitor whose card is the App Store gets the direct download second, beside it, tagged beta, and nobody else gets that line
+// Category: truth
+// Attack: the page calls a beta download a finished app, or tags the App Store's reviewed app a beta
+// Refused: the tag follows what each link is: a file from a release is a beta, the store listing isn't
+func TestEveryDirectDownloadIsABeta(t *testing.T) {
 	t.Cleanup(func() { setWindowsSigned(false) })
 	for _, signed := range []bool{false, true} {
 		setWindowsSigned(signed)
+		for _, a := range DesktopApps() {
+			if !beta(a) {
+				t.Errorf("signed %v: %s isn't tagged beta", signed, a.OS)
+			}
+		}
 		body := renderDownloadView(t, DownloadView{Desktop: DesktopApps()})
-		if got := strings.Contains(body, `<span class="dl-tag">Beta</span>`); got == signed {
-			t.Errorf("signed %v: beta tag %v", signed, got)
+		if !strings.Contains(body, `<span class="dl-tag">Beta</span>`) {
+			t.Errorf("signed %v: no beta tag on the page", signed)
+		}
+		if unsignedWindows(DesktopApp{OS: "windows"}) == signed {
+			t.Errorf("signed %v: the unsigned note's rule", signed)
+		}
+	}
+	releasedMac13(t, "")
+	MacAppStore = true
+	var store DesktopApp
+	for _, a := range DesktopApps() {
+		if a.OS == "macos13" {
+			store = a
+		}
+	}
+	if !store.store() || beta(store) {
+		t.Fatalf("the Mac App Store listing: store %v, beta %v", store.store(), beta(store))
+	}
+	// The macOS 12 file, for the Mac visitor's second line.
+	apps := DesktopApps()
+	for i := range apps {
+		if apps[i].OS == "macos" {
+			apps[i].URL = "https://github.com/kiff/tafs-macos/releases/download/v0.2/tafs-0.2.dmg"
+		}
+	}
+	mac := renderDownloadView(t, DownloadView{Device: "macos", Desktop: apps})
+	second := `<p class="k-small dl-alt"><a href="#macos12">` + MontereyLink + `</a> <span class="dl-tag">Beta</span></p>`
+	if !strings.Contains(mac, second) {
+		t.Error("a Mac visitor doesn't get the direct download second, tagged beta")
+	}
+	if i, j := strings.Index(mac, "Download on the Mac App Store"), strings.Index(mac, second); i < 0 || j < i {
+		t.Error("the direct download isn't after the App Store")
+	}
+	for _, device := range []string{"windows", "linux", "ios", ""} {
+		if strings.Contains(renderDownloadView(t, DownloadView{Device: device, Desktop: apps}), `class="k-small dl-alt"`) {
+			t.Errorf("%q gets the Mac's second line", device)
 		}
 	}
 }
