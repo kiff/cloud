@@ -6,6 +6,18 @@
  ],
  "tools": [
   {
+   "name": "CAL_GET_EVENT_TYPE_PRIVATE_LINKS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Answers each private link's bookingUrl, the full booking URL for an invite-only event type (Cal.com's private links reference): anyone holding it can book while it's valid, with no sign-in, so the read hands out a booking the owner meant to ration."
+  },
+  {
+   "name": "CAL_GET_PRIVATE_LINKS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Answers each private link's bookingUrl, the full booking URL for an invite-only event type (Cal.com's private links reference): anyone holding it can book while it's valid, with no sign-in, so the read hands out a booking the owner meant to ration."
+  },
+  {
    "name": "CAL_GET_STRIPE_CONNECT_URL",
    "hands_out": "link",
    "class": "irreversible",
