@@ -106,6 +106,11 @@ func TestLooseningAPurchaseRuleWidensTheCard(t *testing.T) {
 			return &r
 		}(), "200 more"},
 		"another currency": {func() *mandate.PurchaseRule { r := ask; r.Currency = "GBP"; return &r }(), "GBP"},
+		"a way to pay added": {func() *mandate.PurchaseRule {
+			r := ask
+			r.Ways = []string{mandate.WayCardOnPage, mandate.WayChromeReady}
+			return &r
+		}(), "chrome_ready"},
 	} {
 		ws := mandate.Widens(&cur, card(tc.rule))
 		found := false
@@ -365,4 +370,41 @@ func TestTheVectorsProfilesMakeCardsKIFFSigns(t *testing.T) {
 		checked++
 	}
 	t.Logf("%d profiles checked", checked)
+}
+
+// The ways a purchase may be paid are the owner's, in their order: known ways
+// only, each once. One the Card didn't allow is a change the owner signs; a
+// way taken away, or the order changed among the same ways, widens nothing.
+func TestTheWaysToPayAreTheOwnersOnTheCard(t *testing.T) {
+	ok := within
+	ok.Ways = []string{mandate.WayShopSystem, mandate.WayCardOnPage}
+	if err := mandate.ValidatePurchaseForTest("buy", buying(ok)); err != nil {
+		t.Fatal(err)
+	}
+	for name, ways := range map[string][]string{
+		"a way that isn't one": {"pay_anyhow"},
+		"asking as a way":      {mandate.WayShopPage, "ask"},
+		"a way twice":          {mandate.WayShopPage, mandate.WayShopPage},
+	} {
+		bad := within
+		bad.Ways = ways
+		if err := mandate.ValidatePurchaseForTest("buy", buying(bad)); !errors.Is(err, mandate.ErrInvalidMandate) {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+	card := func(ways ...string) mandate.Mandate {
+		r := within
+		r.Ways = ways
+		return mandate.Mandate{Grants: []mandate.Grant{buying(r)}}
+	}
+	cur := card(mandate.WayShopSystem, mandate.WayCardOnPage)
+	if ws := mandate.Widens(&cur, card(mandate.WayCardOnPage)); len(ws) != 0 {
+		t.Errorf("a way taken away: %+v", ws)
+	}
+	if ws := mandate.Widens(&cur, card(mandate.WayCardOnPage, mandate.WayShopSystem)); len(ws) != 0 {
+		t.Errorf("the same ways reordered: %+v", ws)
+	}
+	if ws := mandate.Widens(&cur, card(mandate.WayShopSystem, mandate.WayCardOnPage, mandate.WayShopPage)); len(ws) != 1 || !strings.Contains(ws[0].Words, "shop_page") {
+		t.Errorf("a way added: %+v", ws)
+	}
 }

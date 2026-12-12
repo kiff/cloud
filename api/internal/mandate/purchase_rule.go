@@ -42,7 +42,25 @@ type PurchaseRule struct {
 	// Invoice is what the shop's invoice says: a name, an address and, for a
 	// company, its VAT number, signed with the Card.
 	Invoice *PurchaseInvoice `json:",omitempty"`
+	// Ways are the ways a purchase under this rule may be paid, in the
+	// owner's order, signed with the Card (tafs's contracts/payment-ways.json):
+	// shop_system, card_on_page, chrome_ready, shop_page. A purchase takes the
+	// first the checkout's facts allow; when none fits, it's held for the
+	// owner with the ways that fit, never stepped to one the owner didn't
+	// allow. Asking is never a way.
+	Ways []string `json:",omitempty"`
 }
+
+// The ways a purchase may be paid (PurchaseRule.Ways).
+const (
+	WayShopSystem  = "shop_system"
+	WayCardOnPage  = "card_on_page"
+	WayChromeReady = "chrome_ready"
+	WayShopPage    = "shop_page"
+)
+
+// PurchaseWays are the ways, strongest first.
+var PurchaseWays = []string{WayShopSystem, WayCardOnPage, WayChromeReady, WayShopPage}
 
 // PurchaseBuyer is who a rule's orders are in the name of.
 type PurchaseBuyer struct {
@@ -209,6 +227,14 @@ func validatePurchase(action string, g Grant) error {
 			return bad("its buyer's phone starts with + and the country code")
 		}
 	}
+	for i, w := range p.Ways {
+		if !slices.Contains(PurchaseWays, w) {
+			return bad(fmt.Sprintf("way %q isn't one of %s", w, strings.Join(PurchaseWays, ", ")))
+		}
+		if slices.Contains(p.Ways[:i], w) {
+			return bad("each way once")
+		}
+	}
 	if i := p.Invoice; i != nil {
 		if strings.TrimSpace(i.Name) == "" || !plainField(i.Name) {
 			return bad(fmt.Sprintf("its invoice's name is one line of 1 to %d characters", MaxAddressField))
@@ -287,6 +313,12 @@ func purchaseWidenings(cur, next []Grant) []phrase {
 				if !slices.Contains(w.PriceRule.For, f) {
 					out = append(out, phrase{"Lets %s's purchases go up for %s", []any{g.Action, f}})
 				}
+			}
+		}
+		// A way to pay the Card didn't allow is a change the owner signs.
+		for _, way := range n.Ways {
+			if !slices.Contains(w.Ways, way) {
+				out = append(out, phrase{"Lets %s pay a new way: %s", []any{g.Action, way}})
 			}
 		}
 		// Goods sent somewhere new is a change the owner signs, as a limit is.
