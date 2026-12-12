@@ -414,7 +414,7 @@ var emailCardLinesEU = map[string]EmailLines{
 		"PayWays.shop_system":                   "karte, kas izveidota tikai šim pasūtījumam, caur paša veikala sistēmu",
 		"PayWays.card_on_page":                  "karte, kas izveidota tikai šim pasūtījumam, veikala lapā",
 		"PayWays.chrome_ready":                  "sagatavots tavā Chrome, un tu maksā ar savu karti",
-		"PayWays.shop_page":                     "veikala lapa, atvērta, lai tu samaksātu pats",
+		"PayWays.shop_page":                     "veikala lapa, atvērta, lai tu varētu samaksāt",
 		"PriceUpTo":                             "var maksāt līdz {0} vairāk, nekā rādīts ({1})",
 		"PriceReasons.shipping":                 "piegāde",
 		"PriceReasons.tax":                      "nodoklis",
