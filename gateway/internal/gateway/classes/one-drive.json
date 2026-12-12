@@ -4,6 +4,22 @@
  "rule": [
   "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link."
  ],
+ "hands_out_when": [
+  {
+   "arguments": [
+    "select",
+    "select_fields",
+    "expand",
+    "expand_fields",
+    "expand_relations"
+   ],
+   "names": [
+    "downloadUrl"
+   ],
+   "hands_out": "link",
+   "why": "A read whose select or expand names downloadUrl (@microsoft.graph.downloadUrl, or content.downloadUrl) answers a URL that downloads the file's content with no sign-in, for about an hour (Microsoft Graph's driveItem reference): anyone holding it reads the file, so it hands out access."
+  }
+ ],
  "tools": [
   {
    "name": "ONE_DRIVE_CREATE_UPLOAD_SESSION",

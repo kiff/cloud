@@ -69,7 +69,15 @@ the alias, unknown and closed. Nothing stored changes.
    `supabase.json`), `irreversible` with `hands_out`, held by `TestAnUnprovedWriteThatHandsOutAccessAsksOnEveryCall`. Reads served as plain reads that answer a credential or a
    no-sign-in link (Supabase's auth config, Sentry's client keys and repository tokens, Cal.com's Stripe connect URL,
    Wrike's attachment URL) have rows too (`cal.json`, `sentry.json`, `wrike.json`, `supabase.json`), held by
-   `TestReadsThatAnswerACredentialOrALinkAreNeverPlainReads`; planque holds the same reads (`reviewedHeld`). It's `write` only when its name has a verb this list knows (create, update,
+   `TestReadsThatAnswerACredentialOrALinkAreNeverPlainReads`; planque holds the same reads (`reviewedHeld`).
+   Some reads hand out a link only by what the call asks for: OneDrive's item reads answer
+   `@microsoft.graph.downloadUrl`, a no-sign-in download link valid about an hour, when their select or expand names it. An
+   app's table says so with `hands_out_when` (the arguments, the field names, `hands_out` and the why), which holds for every
+   tool of the app: a call whose named argument holds one of the names, in any case, or a value KIFF can't read as text or
+   a list of text, is `irreversible` on review and asks every call (`each_call`). Any other call of the tool keeps its
+   class and its count. The loader refuses a rule with no argument, no name, no why, or a `hands_out` other than the two.
+   Held by `TestAOneDriveReadThatSelectsTheDownloadURLAsksEveryCall` and `TestAOneDriveReadWithoutTheDownloadURLKeepsItsCount`.
+   It's `write` only when its name has a verb this list knows (create, update,
    add, set, move, upload, attach and the like) and nothing raised it.
 5. **The connection's money mark** (a profile's `money: true`): `money`, as today.
 6. **Unknown is closed:** a tool nothing above classes (no annotation, a name with no known verb) is `irreversible`, closed on
