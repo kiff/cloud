@@ -63,6 +63,11 @@ func TestAStripeCreditNoteReadAsksEveryCall(t *testing.T) {
 			t.Errorf("%s: a Card's count answers it (%s=%v)", name, ClassParam, p[ClassParam])
 		}
 	}
+	// The update answers the credit note whole, its pdf with it, and is reviewed irreversible from the table.
+	upd := realTool{"stripe", "STRIPE_POST_V1_CREDIT_NOTES_CREDIT_NOTE2", "answers the updated credit note's PDF link"}.managed()
+	if c, by := upd.ClassBy(); c != ClassIrreversible || by != "" || !upd.classReviewed(c) {
+		t.Errorf("STRIPE_POST_V1_CREDIT_NOTES_CREDIT_NOTE2: %s by %q, want irreversible and reviewed from the table", c, by)
+	}
 	tool := realTool{"stripe", "STRIPE_GET_CREDIT_NOTES_CREDIT_NOTE_LINES", "answers a credit note's lines"}.managed()
 	tool.ReadOnly = true
 	p, err := tool.params(map[string]any{})
@@ -71,5 +76,30 @@ func TestAStripeCreditNoteReadAsksEveryCall(t *testing.T) {
 	}
 	if asksEveryCall(p) {
 		t.Errorf("STRIPE_GET_CREDIT_NOTES_CREDIT_NOTE_LINES asks on every call: %v", p)
+	}
+}
+
+// A void answers the voided invoice or credit note whole. A voided invoice was
+// finalized, so it keeps hosted_invoice_url and invoice_pdf; a voided credit
+// note keeps its pdf. Each opens with no sign-in, so each void asks on every
+// call, as the reads that answer the same links do. Each is irreversible and
+// reviewed from the table.
+func TestAStripeVoidAsksEveryCall(t *testing.T) {
+	for _, name := range []string{
+		"STRIPE_VOID_CREDIT_NOTE", "STRIPE_VOID_INVOICE", "STRIPE_POST_INVOICES_INVOICE_VOID",
+		"STRIPE_POST_V1_INVOICES_VOID_AN_INVOICE", "STRIPE_POST_V1_INVOICES_FINALIZE_VOID_AN_INVOICE",
+		"STRIPE_POST_V1_INVOICES_SEND_VOID_AN_INVOICE",
+	} {
+		tool := realTool{"stripe", name, "answers the voided document's links"}.managed()
+		p, err := tool.params(map[string]any{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !asksEveryCall(p) {
+			t.Errorf("%s: a Card's count answers it (%s=%v)", name, ClassParam, p[ClassParam])
+		}
+		if c, by := tool.ClassBy(); c != ClassIrreversible || by != "" || !tool.classReviewed(c) {
+			t.Errorf("%s: %s by %q, want irreversible and reviewed from the table", name, c, by)
+		}
 	}
 }
