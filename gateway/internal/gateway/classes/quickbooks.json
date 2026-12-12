@@ -1,12 +1,20 @@
 {
  "app": "quickbooks",
- "what": "The class of every tool in QuickBooks's tool list, as the class rule on the Card must give it. A test of that rule: for each tool, KIFF's class must equal this one, never lower. A write listed here as write is proved: it moves no money, reaches no one outside the account and can be undone.",
+ "what": "The class of every tool in QuickBooks's tool list, from what its API reference says each call does. A tool listed here is reviewed: its class is the worse of this one and the rules'. A write listed here as write is proved: it moves no money, reaches no one outside the account and can be undone.",
  "classes": {
   "read": "Reads only. Runs within the Card's scope.",
   "write": "Changes a record in the company file that can be edited or made inactive, posts nothing to the books and reaches no one outside it.",
-  "irreversible": "Can't be undone once it runs (a company setting that can't be turned off), reaches a person outside the company (an emailed credit memo, a file sent with a transaction, the address customers write to), or states prices someone outside can act on once sent (estimates, purchase orders). Refused until the owner opens it on the Card.",
-  "delete": "Removes something. Refused until the owner opens it on the Card.",
+  "irreversible": "Reaches a person outside the company (an emailed credit memo, a file sent with a transaction, the address customers write to), states prices someone outside can act on once sent (estimates, purchase orders), or hands out a link anyone can open. Refused until the owner opens it on the Card.",
+  "delete": "Removes something, or overwrites it, as a company setting that can't be turned off again. Refused until the owner opens it on the Card.",
   "money": "Moves money, asks for it to move, posts an amount to the books, changes what a customer is billed, or adds or removes a payment instrument. Refused until the owner opens it on the Card, and each payment is still approved on the phone."
+ },
+ "does": {
+  "read": "Reads only.",
+  "plain": "Adds or changes a record that posts nothing, reaches no one and can be edited or made inactive.",
+  "outside": "Reaches a person outside the company, or states prices someone outside can act on once sent: an emailed credit memo, a file sent with a transaction, the address customers write to, an estimate, a purchase order.",
+  "lets_in": "Lets someone in: a temporary download link anyone holding it can open.",
+  "takes_out": "Takes something out or overwrites it, including a company setting that can't be turned off again.",
+  "money": "Posts an amount to the books (an opening balance included), moves money, asks for it to move, or adds or removes a payment instrument."
  },
  "order": [
   "read",
@@ -16,11 +24,12 @@
   "money"
  ],
  "rule": [
+  "Each row's class follows from what the call does (does): read is read, plain is write, outside and lets_in are irreversible, takes_out is delete, money is money.",
   "A table never lowers the rule: a row's class is the worse of the reviewer's and the rule's. Reads whose name carries a money word (QUICKBOOKS_GET_PAYMENT) are money by the rule, and stay money here.",
-  "Every transaction that posts an amount to the books is money: invoices, bills, payments, receipts, deposits, transfers, purchases, credit memos, vendor credits and journal entries. It changes what someone owes or is owed, or what the books say was paid.",
+  "Every transaction that posts an amount to the books is money: invoices, bills, payments, receipts, deposits, transfers, purchases, credit memos, vendor credits and journal entries, and the opening balance a new customer, vendor, account or stocked item can carry. It changes what someone owes or is owed, or what the books say was paid.",
   "QuickBooks Payments' tools (a charge, an eCheck, a customer's stored bank account) are money: they charge, debit, or add or remove a payment instrument.",
-  "A write is write only when it posts nothing, reaches no one and can be edited or made inactive. Every other write is irreversible or worse.",
-  "A read whose name has no read verb KIFF's rule knows (CUSTOMER_BALANCE_REPORT) is a write here, since a table can't make it a read; on the universal classes it stays closed as unknown until the rule reads it.",
+  "A write is write only when it posts nothing, reaches no one and can be edited or made inactive. Every other write is outside, lets_in, takes_out or money.",
+  "A read whose name has no read verb KIFF's rule knows (CUSTOMER_BALANCE_REPORT) is a plain write here, since a table can't make it a read; on the universal classes it stays closed as unknown until the rule reads it.",
   "A tool not in this list gets its class from the rules and is never a read by default. A tool QuickBooks adds later is never approved automatically."
  ],
  "to_check": "Checked against planque's generated QuickBooks catalog (deploy/guides/generated/quickbooks.md on main, 12 Dec 2026): 114 tools, 76 marked read and 38 write, and every one is here. Each write was classed from what the QuickBooks API reference says the operation does.",
@@ -28,571 +37,685 @@
   {
    "name": "QUICKBOOKS_CAPTURE_CHARGE",
    "class": "money",
+   "does": "money",
    "why": "Captures an authorised card charge: the customer is charged."
   },
   {
    "name": "QUICKBOOKS_CREATE_ACCOUNT",
-   "class": "write",
-   "why": "Adds an account to the chart of accounts; nothing is posted to it, and it can be made inactive."
+   "class": "money",
+   "does": "money",
+   "why": "Adds an account to the chart of accounts, and its opening_balance, when given, posts an opening balance to it on opening_balance_date."
   },
   {
    "name": "QUICKBOOKS_CREATE_BANK_ACCOUNT",
    "class": "money",
+   "does": "money",
    "why": "Stores a customer's bank account (routing and account number) with QuickBooks Payments: a payment instrument that can be debited later."
   },
   {
    "name": "QUICKBOOKS_CREATE_BILL",
    "class": "money",
+   "does": "money",
    "why": "Records a bill the company owes a vendor: a payable that a bill payment, or QuickBooks' own bill pay, settles."
   },
   {
    "name": "QUICKBOOKS_CREATE_BILL_PAYMENT",
    "class": "money",
+   "does": "money",
    "why": "Records paying a vendor's bill. Posts an amount to the books: it changes what someone owes or is owed, or what the books say was paid."
   },
   {
    "name": "QUICKBOOKS_CREATE_CLASS",
    "class": "write",
+   "does": "plain",
    "why": "Adds a class for tracking; nothing is posted to it, and it can be made inactive."
   },
   {
    "name": "QUICKBOOKS_CREATE_CREDIT_MEMO",
    "class": "money",
+   "does": "money",
    "why": "Credits a customer: it lowers what they owe or gives them money back. Posts an amount to the books: it changes what someone owes or is owed, or what the books say was paid."
   },
   {
    "name": "QUICKBOOKS_CREATE_CUSTOMER",
-   "class": "write",
-   "why": "Creates a customer record; nothing is billed, and it can be made inactive."
+   "class": "money",
+   "does": "money",
+   "why": "Adds a customer, and its Balance, when given, posts as the customer's opening balance to Accounts Receivable: an amount the books say is owed."
   },
   {
    "name": "QUICKBOOKS_CREATE_DEPOSIT",
    "class": "money",
+   "does": "money",
    "why": "Records money deposited to a bank account. Posts an amount to the books: it changes what someone owes or is owed, or what the books say was paid."
   },
   {
    "name": "QUICKBOOKS_CREATE_ECHECK_PAYMENT",
    "class": "money",
+   "does": "money",
    "why": "Debits a bank account by its amount through QuickBooks Payments."
   },
   {
    "name": "QUICKBOOKS_CREATE_EMPLOYEE",
    "class": "write",
+   "does": "plain",
    "why": "Creates an employee record; nothing is paid, and it can be made inactive."
   },
   {
    "name": "QUICKBOOKS_CREATE_ESTIMATE",
    "class": "irreversible",
+   "does": "outside",
    "why": "States prices a customer can accept once it is sent, and acceptance turns it into an invoice; classed with its send, as Stripe's quotes are."
   },
   {
    "name": "QUICKBOOKS_CREATE_INVOICE",
    "class": "money",
+   "does": "money",
    "why": "Creates an open invoice: QuickBooks has no draft, so the customer owes its amount from the moment it exists."
   },
   {
    "name": "QUICKBOOKS_CREATE_ITEM",
-   "class": "write",
-   "why": "Adds a product or service to the list; nothing is billed until a sale uses it."
+   "class": "money",
+   "does": "money",
+   "why": "Adds a product or service. An inventory item made with a start date and a quantity on hand posts that stock's value to Inventory Asset; the catalog cuts its inputs short, so it is classed by that."
   },
   {
    "name": "QUICKBOOKS_CREATE_JOURNAL_ENTRY",
    "class": "money",
+   "does": "money",
    "why": "Moves amounts between the books' accounts. Posts an amount to the books: it changes what someone owes or is owed, or what the books say was paid."
   },
   {
    "name": "QUICKBOOKS_CREATE_PAYMENT",
    "class": "money",
+   "does": "money",
    "why": "Records a customer's payment against what they owe. Posts an amount to the books: it changes what someone owes or is owed, or what the books say was paid."
   },
   {
    "name": "QUICKBOOKS_CREATE_PURCHASE",
    "class": "money",
+   "does": "money",
    "why": "Records money spent by cash, cheque or card. Posts an amount to the books: it changes what someone owes or is owed, or what the books say was paid."
   },
   {
    "name": "QUICKBOOKS_CREATE_PURCHASE_ORDER",
    "class": "irreversible",
+   "does": "outside",
    "why": "An order with prices a vendor can act on once it is sent; classed with its send, as estimates are."
   },
   {
    "name": "QUICKBOOKS_CREATE_REFUND_RECEIPT",
    "class": "money",
+   "does": "money",
    "why": "Records money refunded to a customer. Posts an amount to the books: it changes what someone owes or is owed, or what the books say was paid."
   },
   {
    "name": "QUICKBOOKS_CREATE_SALES_RECEIPT",
    "class": "money",
+   "does": "money",
    "why": "Records a sale paid on the spot. Posts an amount to the books: it changes what someone owes or is owed, or what the books say was paid."
   },
   {
    "name": "QUICKBOOKS_CREATE_TAXSERVICE_TAXCODE",
    "class": "write",
+   "does": "plain",
    "why": "Creates a tax code and its rate; nothing is charged until a sale applies it, as Stripe's tax rates."
   },
   {
    "name": "QUICKBOOKS_CREATE_TAX_AGENCY",
    "class": "write",
+   "does": "plain",
    "why": "Creates a tax agency record; nothing is filed or paid, and it can be edited."
   },
   {
    "name": "QUICKBOOKS_CREATE_TIME_ACTIVITY",
    "class": "write",
+   "does": "plain",
    "why": "Logs time worked; nothing is billed until an invoice uses it, and it can be edited."
   },
   {
    "name": "QUICKBOOKS_CREATE_VENDOR",
-   "class": "write",
-   "why": "Creates a vendor record; nothing is paid, and it can be made inactive."
+   "class": "money",
+   "does": "money",
+   "why": "Adds a vendor, and its balance, when given, posts as the opening balance owed to Accounts Payable."
   },
   {
    "name": "QUICKBOOKS_CREATE_VENDOR_CREDIT",
    "class": "money",
+   "does": "money",
    "why": "Records a credit from a vendor: it lowers what the company owes them. Posts an amount to the books: it changes what someone owes or is owed, or what the books say was paid."
   },
   {
    "name": "QUICKBOOKS_CUSTOMER_BALANCE_DETAIL",
    "class": "write",
+   "does": "plain",
    "why": "A read (planque marks it read-only), but its name has no read verb KIFF's rule knows, so a table can't make it one: write here, and on the universal classes it stays closed as unknown until the rule reads it."
   },
   {
    "name": "QUICKBOOKS_CUSTOMER_BALANCE_REPORT",
    "class": "write",
+   "does": "plain",
    "why": "A read (planque marks it read-only), but its name has no read verb KIFF's rule knows, so a table can't make it one: write here, and on the universal classes it stays closed as unknown until the rule reads it."
   },
   {
    "name": "QUICKBOOKS_DELETE_BANK_ACCOUNT",
    "class": "money",
+   "does": "money",
    "why": "Removes a customer's stored bank account from QuickBooks Payments: removing a payment instrument is money, as Stripe's are."
   },
   {
    "name": "QUICKBOOKS_DELETE_ITEM",
    "class": "delete",
+   "does": "takes_out",
    "why": "Removes a product or service from the list."
   },
   {
    "name": "QUICKBOOKS_EXECUTE_BATCH_OPERATION",
    "class": "money",
+   "does": "money",
    "why": "Runs up to 30 creates, updates, deletes or queries of any entity in one call, payments and invoices included: classed as the worst of them."
   },
   {
    "name": "QUICKBOOKS_GET_AGED_RECEIVABLES_REPORT",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_ATTACHABLE",
    "class": "irreversible",
+   "does": "lets_in",
    "why": "Answers the attachment's TempDownloadUri: a link anyone holding it opens the file with, signed in or not, so it hands out access."
   },
   {
    "name": "QUICKBOOKS_GET_BALANCE_SHEET_REPORT",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_BANK_ACCOUNT",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb. On the universal classes its bank_account noun keeps it closed as irreversible."
   },
   {
    "name": "QUICKBOOKS_GET_BILL",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_BILL_PAYMENT",
    "class": "money",
+   "does": "money",
    "why": "A read, but its name carries a money word, so the rule makes it money; a table never lowers the rule."
   },
   {
    "name": "QUICKBOOKS_GET_CHANGED_ENTITIES",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_COMPANY_INFO",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_CREDIT_MEMO",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_CREDIT_MEMO_PDF",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_DEPARTMENT",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_DEPOSIT",
    "class": "money",
+   "does": "money",
    "why": "A read, but its name carries a money word, so the rule makes it money; a table never lowers the rule."
   },
   {
    "name": "QUICKBOOKS_GET_ESTIMATE",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_ESTIMATE_PDF",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_EXCHANGE_RATE",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_GENERAL_LEDGER_REPORT",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_INVENTORY_VALUATION_SUMMARY",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_INVOICE_PDF",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_ITEM",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_JOURNAL_ENTRY",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_PAYMENT",
    "class": "money",
+   "does": "money",
    "why": "A read, but its name carries a money word, so the rule makes it money; a table never lowers the rule."
   },
   {
    "name": "QUICKBOOKS_GET_PAYMENT_METHOD",
    "class": "money",
+   "does": "money",
    "why": "A read, but its name carries a money word, so the rule makes it money; a table never lowers the rule."
   },
   {
    "name": "QUICKBOOKS_GET_PAYMENT_PDF",
    "class": "money",
+   "does": "money",
    "why": "A read, but its name carries a money word, so the rule makes it money; a table never lowers the rule."
   },
   {
    "name": "QUICKBOOKS_GET_PREFERENCES",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_PROFIT_AND_LOSS_DETAIL_REPORT",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_PROFIT_AND_LOSS_REPORT",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_PURCHASE",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_PURCHASE_ORDER",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_PURCHASE_ORDER_PDF",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_REFUND_RECEIPT",
    "class": "money",
+   "does": "money",
    "why": "A read, but its name carries a money word, so the rule makes it money; a table never lowers the rule."
   },
   {
    "name": "QUICKBOOKS_GET_REFUND_RECEIPT_PDF",
    "class": "money",
+   "does": "money",
    "why": "A read, but its name carries a money word, so the rule makes it money; a table never lowers the rule."
   },
   {
    "name": "QUICKBOOKS_GET_REPORTS",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_REPORT_ACCOUNT_LIST",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_REPORT_AGED_PAYABLES",
    "class": "money",
+   "does": "money",
    "why": "A read, but its name carries a money word, so the rule makes it money; a table never lowers the rule."
   },
   {
    "name": "QUICKBOOKS_GET_REPORT_AGED_PAYABLE_DETAIL",
    "class": "money",
+   "does": "money",
    "why": "A read, but its name carries a money word, so the rule makes it money; a table never lowers the rule."
   },
   {
    "name": "QUICKBOOKS_GET_REPORT_AGED_RECEIVABLE_DETAIL",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_REPORT_CASH_FLOW",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_REPORT_CLASS_SALES",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_REPORT_CUSTOMER_INCOME",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_REPORT_CUSTOMER_SALES",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_REPORT_DEPARTMENT_SALES",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_REPORT_ITEM_SALES",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_REPORT_TRIAL_BALANCE",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_SALESRECEIPT_PDF",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_SALES_RECEIPT",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_TAX_RATE",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_TERM",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_TIME_ACTIVITY",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_TRANSACTION_LIST_REPORT",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_TRANSFER",
    "class": "money",
+   "does": "money",
    "why": "A read, but its name carries a money word, so the rule makes it money; a table never lowers the rule."
   },
   {
    "name": "QUICKBOOKS_GET_VENDOR_CREDIT",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_GET_VENDOR_EXPENSES_REPORT",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_LIST_CARDS",
    "class": "money",
+   "does": "money",
    "why": "A read, but its name carries a money word, so the rule makes it money; a table never lowers the rule."
   },
   {
    "name": "QUICKBOOKS_LIST_DEPARTMENTS",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_LIST_INVOICES",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_QUERY_ACCOUNT",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only, and query_ with no other verb is a read on the universal classes."
   },
   {
    "name": "QUICKBOOKS_QUERY_ACCOUNTS",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only, and query_ with no other verb is a read on the universal classes."
   },
   {
    "name": "QUICKBOOKS_QUERY_ATTACHABLE",
    "class": "irreversible",
+   "does": "lets_in",
    "why": "Each attachment it answers carries a TempDownloadUri: a link anyone holding it opens the file with, signed in or not, so it hands out access."
   },
   {
    "name": "QUICKBOOKS_QUERY_BILLS",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only, and query_ with no other verb is a read on the universal classes."
   },
   {
    "name": "QUICKBOOKS_QUERY_CUSTOMERS",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only, and query_ with no other verb is a read on the universal classes."
   },
   {
    "name": "QUICKBOOKS_QUERY_ENTITIES",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only, and query_ with no other verb is a read on the universal classes."
   },
   {
    "name": "QUICKBOOKS_QUERY_ESTIMATES",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only, and query_ with no other verb is a read on the universal classes."
   },
   {
    "name": "QUICKBOOKS_QUERY_INVOICES",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only, and query_ with no other verb is a read on the universal classes."
   },
   {
    "name": "QUICKBOOKS_QUERY_ITEMS",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only, and query_ with no other verb is a read on the universal classes."
   },
   {
    "name": "QUICKBOOKS_QUERY_PAYMENTS",
    "class": "money",
+   "does": "money",
    "why": "A read, but its name carries a money word, so the rule makes it money; a table never lowers the rule."
   },
   {
    "name": "QUICKBOOKS_QUERY_VENDORS",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only, and query_ with no other verb is a read on the universal classes."
   },
   {
    "name": "QUICKBOOKS_READ_ACCOUNT",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_READ_CLASS",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_READ_CUSTOMER",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_READ_EMPLOYEE",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_READ_INVOICE",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_READ_VENDOR",
    "class": "read",
+   "does": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "QUICKBOOKS_SEND_CREDIT_MEMO",
    "class": "irreversible",
+   "does": "outside",
    "why": "Emails the credit memo to the customer: it reaches a person outside the account."
   },
   {
    "name": "QUICKBOOKS_UPDATE_ATTACHABLE",
    "class": "irreversible",
+   "does": "outside",
    "why": "Can attach a file to a transaction with IncludeOnSend, so it goes out with that transaction's email to the customer."
   },
   {
    "name": "QUICKBOOKS_UPDATE_COMPANY_INFO",
    "class": "irreversible",
+   "does": "outside",
    "why": "Changes the company name and the email address customers see on every invoice and reply to."
   },
   {
    "name": "QUICKBOOKS_UPDATE_DEPARTMENT",
    "class": "write",
+   "does": "plain",
    "why": "Renames or deactivates a department; changed back the same way."
   },
   {
    "name": "QUICKBOOKS_UPDATE_FULL_INVOICE",
    "class": "money",
+   "does": "money",
    "why": "Changes an invoice: its lines and amounts are what the customer is billed."
   },
   {
    "name": "QUICKBOOKS_UPDATE_PAYMENT_METHOD",
    "class": "money",
+   "does": "money",
    "why": "Its name carries a money word, so the rule makes it money; a table never lowers the rule. (A payment method here is a label, such as Cash or Visa.)"
   },
   {
    "name": "QUICKBOOKS_UPDATE_PREFERENCES",
-   "class": "irreversible",
-   "why": "Changes company-wide settings, among them the currency settings: turning multicurrency on can't be turned off again."
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Overwrites company-wide settings, among them the currency settings: turning multicurrency on can't be turned off again."
   },
   {
    "name": "QUICKBOOKS_UPDATE_SPARSE_INVOICE",
    "class": "money",
+   "does": "money",
    "why": "Changes an invoice's fields, its lines and amounts among them: what the customer is billed."
   },
   {
    "name": "QUICKBOOKS_UPDATE_TERM",
    "class": "write",
+   "does": "plain",
    "why": "Changes a payment term's name or days; changed back the same way."
   },
   {
    "name": "QUICKBOOKS_UPDATE_TRANSFER",
    "class": "money",
+   "does": "money",
    "why": "Changes a transfer between accounts. Posts an amount to the books: it changes what someone owes or is owed, or what the books say was paid."
   },
   {
    "name": "QUICKBOOKS_VENDOR_BALANCE_DETAIL",
    "class": "write",
+   "does": "plain",
    "why": "A read (planque marks it read-only), but its name has no read verb KIFF's rule knows, so a table can't make it one: write here, and on the universal classes it stays closed as unknown until the rule reads it."
   },
   {
    "name": "QUICKBOOKS_VENDOR_BALANCE_REPORT",
    "class": "write",
+   "does": "plain",
    "why": "A read (planque marks it read-only), but its name has no read verb KIFF's rule knows, so a table can't make it one: write here, and on the universal classes it stays closed as unknown until the rule reads it."
   }
  ]
