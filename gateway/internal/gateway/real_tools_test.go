@@ -202,3 +202,25 @@ func TestProfileEffectThatCountsAsReview(t *testing.T) {
 		}
 	}
 }
+
+// accessUnderAReadName are real tools the provider marks read-only, under a
+// name that only reads, that hand out access to a private file: a link anyone
+// who holds it can open until it expires, with no sign-in.
+var accessUnderAReadName = []realTool{
+	{"dropbox", "DROPBOX_GET_TEMPORARY_LINK", "a link anyone holding it can download the file with, for four hours"},
+	{"hubspot", "HUBSPOT_GET_FILE_SIGNED_URL", "a signed link to a private file, for as long as the call asks"},
+}
+
+// A link that lets anyone in is never a read the managed route serves without
+// asking, though the provider marks it read-only and its name only reads: the
+// mark is what planque declares for it, and a read-only mark proves nothing
+// about who can open what the call hands out.
+func TestRealToolsThatHandOutAccessUnderAReadNameAreGated(t *testing.T) {
+	for _, rt := range accessUnderAReadName {
+		tool := rt.managed()
+		tool.ReadOnly = true
+		if c, by := tool.ClassBy(); !c.Gated() {
+			t.Errorf("%s %s (%s): %s by %q, not gated", rt.app, rt.name, rt.does, c, by)
+		}
+	}
+}
