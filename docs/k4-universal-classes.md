@@ -62,7 +62,11 @@ the alias, unknown and closed. Nothing stored changes.
    calendar share, a channel invite) stays counted as the owner opens it. The loader refuses a `hands_out` other than
    those two, or on a row below `irreversible`. `TestEveryReviewedRowThatHandsOutAccessAsksOnEveryCall` holds every row
    whose why or name says it hands one out to the mark, and `TestAReviewedToolThatHandsOutALinkIsHeldOnEveryCall`
-   (api e2e) holds a marked tool on a counted Card through the relay and through a verified server. It's `write` only when its name has a verb this list knows (create, update,
+   (api e2e) holds a marked tool on a counted Card through the relay and through a verified server. Writes that had no
+   reviewed row and hand out the same (Dropbox's upload link, the Microsoft Graph upload sessions of Excel, OneDrive and
+   Teams, OneDrive's sharing link, Supabase's signed upload URL and database password, GitHub's runner tokens and deploy
+   key) have one now (`classes/dropbox.json`, `excel.json`, `one-drive.json`, `microsoft-teams.json`, `github.json`,
+   `supabase.json`), `irreversible` with `hands_out`, held by `TestAnUnprovedWriteThatHandsOutAccessAsksOnEveryCall`. It's `write` only when its name has a verb this list knows (create, update,
    add, set, move, upload, attach and the like) and nothing raised it.
 5. **The connection's money mark** (a profile's `money: true`): `money`, as today.
 6. **Unknown is closed:** a tool nothing above classes (no annotation, a name with no known verb) is `irreversible`, closed on
