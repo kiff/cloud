@@ -787,7 +787,17 @@ type ClassTable struct {
 		// (Tool.ownerAsk): a count can't say who ends up holding it.
 		HandsOut string `json:"hands_out"`
 	} `json:"tools"`
-	Categories map[string]struct {
+	// HandsOutWhen are the app's calls that hand out access only by what
+	// they ask for: a read whose select names a field that is a bearer link
+	// (OneDrive's @microsoft.graph.downloadUrl). Every tool of the app is
+	// held to them (Tool.handsOutOnCall).
+	HandsOutWhen []handsOutWhen `json:"hands_out_when"`
+	// HandsOutUnless are the app's reads that may answer a bearer link with
+	// no select at all (the vendor doesn't say it leaves it out): each of
+	// its tools hands it out unless the call's select leaves it out
+	// (Tool.handsOutOnCall). Unknown is closed.
+	HandsOutUnless []handsOutUnless `json:"hands_out_unless"`
+	Categories     map[string]struct {
 		Opens []struct {
 			Name      string          `json:"name"`
 			Condition *classCondition `json:"condition"`
@@ -803,6 +813,78 @@ type classCondition struct {
 	// the condition holds when none of them submits, read fail-closed
 	// (stepsSubmitNothing). Equals is then unused.
 	Steps bool `json:"steps,omitempty"`
+}
+
+// handsOutWhen is one app-wide rule: a call of any of the app's tools whose
+// Arguments name any of Names (in any case, anywhere in the value) hands out
+// HandsOut. An argument KIFF can't read as text or a list of text counts as
+// naming them: unknown is closed.
+type handsOutWhen struct {
+	Arguments []string `json:"arguments"`
+	Names     []string `json:"names"`
+	HandsOut  string   `json:"hands_out"`
+	Why       string   `json:"why"`
+}
+
+// handsOutUnless is one rule over a list of the app's tools: a call of one
+// of them hands out HandsOut unless one of Select is sent, readable as text
+// or a list of text, not empty, naming none of Names and no "*", and none of
+// Expand is sent (an expanded relation comes back whole). An absent, null
+// or false Expand isn't sent.
+type handsOutUnless struct {
+	Tools    []string `json:"tools"`
+	Select   []string `json:"select"`
+	Expand   []string `json:"expand"`
+	Names    []string `json:"names"`
+	HandsOut string   `json:"hands_out"`
+	Why      string   `json:"why"`
+}
+
+func (u handsOutUnless) holds() bool {
+	return len(u.Tools) > 0 && len(u.Select) > 0 && len(u.Names) > 0 && !slices.Contains(u.Tools, "") && !slices.Contains(u.Select, "") &&
+		!slices.Contains(u.Expand, "") && !slices.Contains(u.Names, "") && u.HandsOut != "" && handsOutHolds(u.HandsOut, ClassIrreversible) &&
+		strings.TrimSpace(u.Why) != ""
+}
+
+// leftOut says whether the call's own select leaves the rule's names out:
+// a select sent, readable, not empty, naming none of them and no "*", and
+// no expand sent.
+func (u handsOutUnless) leftOut(callArgs map[string]any) bool {
+	selected := false
+	for k, v := range callArgs {
+		key := strings.ToLower(k)
+		if slices.Contains(u.Expand, key) && v != nil && v != false {
+			return false
+		}
+		if !slices.Contains(u.Select, key) || v == nil {
+			continue
+		}
+		if valueNames(v, append(slices.Clone(u.Names), "*")) || isEmptySelect(v) {
+			return false
+		}
+		selected = true
+	}
+	return selected
+}
+
+// isEmptySelect says a select holds nothing: blank text or an empty list,
+// which the vendor may read as no select at all.
+func isEmptySelect(v any) bool {
+	switch x := v.(type) {
+	case string:
+		return strings.Trim(x, " ,") == ""
+	case []any:
+		return len(x) == 0
+	}
+	return false
+}
+
+// holds says whether a rule can stand as its table gives it (lowercased): at
+// least one argument and one name, none empty, a credential or a link, and
+// the reviewer's why.
+func (w handsOutWhen) holds() bool {
+	return len(w.Arguments) > 0 && len(w.Names) > 0 && !slices.Contains(w.Arguments, "") && !slices.Contains(w.Names, "") &&
+		w.HandsOut != "" && handsOutHolds(w.HandsOut, ClassIrreversible) && strings.TrimSpace(w.Why) != ""
 }
 
 // classOperation is a tool whose call does one of several things, each a
@@ -879,11 +961,18 @@ type NarrowOpening struct {
 var (
 	tablesOnce sync.Once
 	tables     map[string]map[string]tableTool
-	tablesErr  error
+	// handsOutRules are each app's handsOutWhen, lowercased.
+	handsOutRules map[string][]handsOutWhen
+	// handsOutUnlessRules are each app's handsOutUnless, by tool name, the
+	// arguments and names lowercased.
+	handsOutUnlessRules map[string]map[string]handsOutUnless
+	tablesErr           error
 )
 
 func loadTables() {
 	tables = map[string]map[string]tableTool{}
+	handsOutRules = map[string][]handsOutWhen{}
+	handsOutUnlessRules = map[string]map[string]handsOutUnless{}
 	entries, err := classFiles.ReadDir("classes")
 	if err != nil {
 		tablesErr = err
@@ -901,6 +990,44 @@ func loadTables() {
 			return
 		}
 		app := strings.ToLower(strings.TrimSpace(t.App))
+		for _, w := range t.HandsOutWhen {
+			r := handsOutWhen{HandsOut: w.HandsOut, Why: w.Why}
+			for _, a := range w.Arguments {
+				r.Arguments = append(r.Arguments, strings.ToLower(strings.TrimSpace(a)))
+			}
+			for _, n := range w.Names {
+				r.Names = append(r.Names, strings.ToLower(strings.TrimSpace(n)))
+			}
+			if !r.holds() {
+				tablesErr = fmt.Errorf("classes/%s: a hands_out_when rule that isn't one", e.Name())
+				return
+			}
+			handsOutRules[app] = append(handsOutRules[app], r)
+		}
+		for _, u := range t.HandsOutUnless {
+			r := handsOutUnless{Tools: u.Tools, HandsOut: u.HandsOut, Why: u.Why}
+			low := func(in []string) (out []string) {
+				for _, a := range in {
+					out = append(out, strings.ToLower(strings.TrimSpace(a)))
+				}
+				return out
+			}
+			r.Select, r.Expand, r.Names = low(u.Select), low(u.Expand), low(u.Names)
+			if !r.holds() {
+				tablesErr = fmt.Errorf("classes/%s: a hands_out_unless rule that isn't one", e.Name())
+				return
+			}
+			if handsOutUnlessRules[app] == nil {
+				handsOutUnlessRules[app] = map[string]handsOutUnless{}
+			}
+			for _, name := range r.Tools {
+				if _, twice := handsOutUnlessRules[app][name]; twice {
+					tablesErr = fmt.Errorf("classes/%s: %s is in two hands_out_unless rules", e.Name(), name)
+					return
+				}
+				handsOutUnlessRules[app][name] = r
+			}
+		}
 		m := map[string]tableTool{}
 		for _, tool := range t.Tools {
 			if _, ok := classRank[tool.Class]; !ok {
@@ -976,6 +1103,45 @@ func tableEntry(app, name string) (tableTool, bool) {
 	return t, ok
 }
 
+// handsOutOnCall says this call of t hands out access by what it asks for:
+// one of its app's hands_out_when rules names an argument the call sends,
+// and that argument's value names one of the rule's fields, or isn't text
+// or a list of text KIFF can read.
+func (t Tool) handsOutOnCall(callArgs map[string]any) bool {
+	tablesOnce.Do(loadTables)
+	if tablesErr != nil || t.App == "" {
+		return false
+	}
+	if u, ok := handsOutUnlessRules[strings.ToLower(t.App)][t.classedName()]; ok && !u.leftOut(callArgs) {
+		return true
+	}
+	for _, r := range handsOutRules[strings.ToLower(t.App)] {
+		for k, v := range callArgs {
+			if v == nil || !slices.Contains(r.Arguments, strings.ToLower(k)) {
+				continue
+			}
+			if valueNames(v, r.Names) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// valueNames says whether v, text or a list of text, holds any of names
+// (lowercased) in any case; any other value is read as holding them.
+func valueNames(v any, names []string) bool {
+	switch x := v.(type) {
+	case string:
+		low := strings.ToLower(x)
+		return slices.ContainsFunc(names, func(n string) bool { return strings.Contains(low, n) })
+	case []any:
+		return slices.ContainsFunc(x, func(e any) bool { return valueNames(e, names) })
+	default:
+		return true
+	}
+}
+
 // handsOutHolds says whether a row's hands_out can stand as the table gives it:
 // none, or a credential or a link on a row classed irreversible or worse.
 func handsOutHolds(handsOut string, class Class) bool {
@@ -1015,8 +1181,18 @@ func (t Tool) CallClass(callArgs map[string]any) (Class, map[string]string) {
 }
 
 // CallClassBy is CallClass, and ClassByUnknown when the universal rule's
-// "unknown is closed" alone made the call irreversible.
+// "unknown is closed" alone made the call irreversible. A call that hands
+// out access by what it asks for (handsOutOnCall) is irreversible at least,
+// on its app's reviewed rule, whatever its tool's class.
 func (t Tool) CallClassBy(callArgs map[string]any) (Class, map[string]string, string) {
+	c, args, by := t.callClassBy(callArgs)
+	if t.handsOutOnCall(callArgs) {
+		c, by = worse(c, ClassIrreversible), ""
+	}
+	return c, args, by
+}
+
+func (t Tool) callClassBy(callArgs map[string]any) (Class, map[string]string, string) {
 	c, by := t.ClassBy()
 	tt, ok := tableEntry(t.App, t.classedName())
 	if !ok {
