@@ -40,5 +40,8 @@ func TestAStripeCheckoutSessionReadAsksEveryCall(t *testing.T) {
 		if !asksEveryCall(p) {
 			t.Errorf("%s: a Card's count answers it (%s=%v)", name, ClassParam, p[ClassParam])
 		}
+		if c, by := tool.ClassBy(); c != ClassIrreversible || by != "" || !tool.classReviewed(c) {
+			t.Errorf("%s: %s by %q, want irreversible and reviewed from the table", name, c, by)
+		}
 	}
 }

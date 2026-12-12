@@ -1021,9 +1021,10 @@
   },
   {
    "name": "SHOPIFY_GET_DRAFT_ORDER",
-   "class": "read",
-   "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "hands_out": "link",
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Answers the draft order with its invoice_url, \"the link to the checkout, which is sent to the customer in the invoice email\" (Shopify's DraftOrder reference): it opens with no sign-in, and anyone holding it sees the order's lines and prices and pays, so the read hands out access."
   },
   {
    "name": "SHOPIFY_GET_EVENT",
@@ -1605,9 +1606,10 @@
   },
   {
    "name": "SHOPIFY_LIST_DRAFT_ORDERS",
-   "class": "read",
-   "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "hands_out": "link",
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Answers each draft order with its invoice_url, the draft's checkout link (Shopify's DraftOrder reference): it opens with no sign-in, and anyone holding it sees the order's lines and prices and pays, so the call hands out access."
   },
   {
    "name": "SHOPIFY_LIST_LOCATIONS",
