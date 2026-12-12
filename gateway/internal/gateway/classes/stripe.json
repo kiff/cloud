@@ -1741,8 +1741,9 @@
   },
   {
    "name": "STRIPE_POST_V1_CREDIT_NOTES_CREDIT_NOTE2",
+   "hands_out": "link",
    "class": "irreversible",
-   "why": "A credit note is a numbered accounting record."
+   "why": "Updates a credit note, a numbered accounting record, and answers it whole with its pdf, the link to download the credit note's PDF (Stripe's credit note reference), from the same hosted pages as an invoice's invoice_pdf, which opens with no sign-in, so the call hands out access, as the credit note reads do."
   },
   {
    "name": "STRIPE_POST_V1_CUSTOMERS_FUNDING_INSTRUCTIONS_FUND_A_TEST",

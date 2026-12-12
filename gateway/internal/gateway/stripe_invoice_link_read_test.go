@@ -63,6 +63,11 @@ func TestAStripeCreditNoteReadAsksEveryCall(t *testing.T) {
 			t.Errorf("%s: a Card's count answers it (%s=%v)", name, ClassParam, p[ClassParam])
 		}
 	}
+	// The update answers the credit note whole, its pdf with it, and is reviewed irreversible from the table.
+	upd := realTool{"stripe", "STRIPE_POST_V1_CREDIT_NOTES_CREDIT_NOTE2", "answers the updated credit note's PDF link"}.managed()
+	if c, by := upd.ClassBy(); c != ClassIrreversible || by != "" || !upd.classReviewed(c) {
+		t.Errorf("STRIPE_POST_V1_CREDIT_NOTES_CREDIT_NOTE2: %s by %q, want irreversible and reviewed from the table", c, by)
+	}
 	tool := realTool{"stripe", "STRIPE_GET_CREDIT_NOTES_CREDIT_NOTE_LINES", "answers a credit note's lines"}.managed()
 	tool.ReadOnly = true
 	p, err := tool.params(map[string]any{})
