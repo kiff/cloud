@@ -87,7 +87,7 @@ var sheetsAndBooks = []tableCase{
 			"QUICKBOOKS_CUSTOMER_BALANCE_DETAIL", "QUICKBOOKS_CUSTOMER_BALANCE_REPORT",
 			"QUICKBOOKS_VENDOR_BALANCE_DETAIL", "QUICKBOOKS_VENDOR_BALANCE_REPORT",
 		},
-		counts: map[Class]int{ClassRead: 60, ClassWrite: 15, ClassIrreversible: 6, ClassDelete: 1, ClassMoney: 32},
+		counts: map[Class]int{ClassRead: 58, ClassWrite: 15, ClassIrreversible: 8, ClassDelete: 1, ClassMoney: 32},
 		reviewed: []reviewedRow{
 			{"QUICKBOOKS_CREATE_BANK_ACCOUNT", ClassMoney, "stores a bank account that can be debited"},
 			{"QUICKBOOKS_CREATE_BILL", ClassMoney, "records what the company owes a vendor"},
@@ -101,6 +101,8 @@ var sheetsAndBooks = []tableCase{
 			{"QUICKBOOKS_CREATE_VENDOR_CREDIT", ClassMoney, "lowers what the company owes a vendor"},
 			{"QUICKBOOKS_DELETE_BANK_ACCOUNT", ClassMoney, "removes a payment instrument"},
 			{"QUICKBOOKS_EXECUTE_BATCH_OPERATION", ClassMoney, "runs any operation, payments included"},
+			{"QUICKBOOKS_GET_ATTACHABLE", ClassIrreversible, "answers a temporary download link anyone can open"},
+			{"QUICKBOOKS_QUERY_ATTACHABLE", ClassIrreversible, "answers temporary download links anyone can open"},
 			{"QUICKBOOKS_UPDATE_ATTACHABLE", ClassIrreversible, "can send a file out with a transaction's email"},
 			{"QUICKBOOKS_UPDATE_COMPANY_INFO", ClassIrreversible, "sets the address customers write to"},
 			{"QUICKBOOKS_UPDATE_FULL_INVOICE", ClassMoney, "changes what the customer is billed"},

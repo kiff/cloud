@@ -182,8 +182,8 @@
   },
   {
    "name": "QUICKBOOKS_GET_ATTACHABLE",
-   "class": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "class": "irreversible",
+   "why": "Answers the attachment's TempDownloadUri: a link anyone holding it opens the file with, signed in or not, so it hands out access."
   },
   {
    "name": "QUICKBOOKS_GET_BALANCE_SHEET_REPORT",
@@ -462,8 +462,8 @@
   },
   {
    "name": "QUICKBOOKS_QUERY_ATTACHABLE",
-   "class": "read",
-   "why": "A read: planque marks it read-only, and query_ with no other verb is a read on the universal classes."
+   "class": "irreversible",
+   "why": "Each attachment it answers carries a TempDownloadUri: a link anyone holding it opens the file with, signed in or not, so it hands out access."
   },
   {
    "name": "QUICKBOOKS_QUERY_BILLS",
