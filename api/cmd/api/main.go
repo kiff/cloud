@@ -216,6 +216,10 @@ const (
 
 	// envPurchases turns purchases on (Thune): "on", or off.
 	envPurchases = "KIFF_PURCHASES"
+	// envPictureHosts "on" serves a product's picture from any site, from the
+	// hosts planque saw the account's page load (thumb, row 24). Anything
+	// else, unset included, serves neither the picture nor the registration.
+	envPictureHosts = "KIFF_PICTURE_HOSTS"
 	// Paying by card fill puts a card number in a worker's browser: only
 	// while the issuer is in test mode ("test"; unset, tokens only).
 	envPurchaseCardFill = "KIFF_PURCHASE_CARD_FILL"
@@ -2640,19 +2644,7 @@ func newRouter(deps routerDeps) http.Handler {
 		opsOpts = append(opsOpts, handlers.WithOpsSwitches(sw))
 		handlers.Switches{Store: sw}.Register(authed)
 	}
-	// A product's picture for the purchase companion, on any site (row 24):
-	// only from a host planque saw the account's own page load, which its
-	// connector key registers (thumb.HostsHandler). Postgres only: with no
-	// database, neither route is served.
-	if deps.pool != nil {
-		if err := thumb.ApplyPictureHostsSchema(context.Background(), deps.pool); err != nil {
-			deps.logger.Error("commerce thumbs off: picture hosts schema", "err", err)
-		} else {
-			hosts := thumb.PostgresPictureHosts{Pool: deps.pool}
-			thumb.Handler{Fetcher: thumb.New(), Hosts: hosts, Pace: thumb.NewPace(), Logger: deps.logger}.Register(authed)
-			thumb.HostsHandler{Hosts: hosts, Logger: deps.logger}.Register(authed)
-		}
-	}
+	commercePictures(authed, deps)
 	// The integration proofs' monitoring page and replay. The events'
 	// reader (the private reports bucket) isn't wired yet, so the replay
 	// shows each run's summary and checks.
@@ -4958,4 +4950,23 @@ func ratesStore(deps routerDeps) billing.DiscountStore {
 func sessionRenewer(s auth.DeveloperSessionStore) auth.VoiceSessionRenewer {
 	r, _ := s.(auth.VoiceSessionRenewer)
 	return r
+}
+
+// commercePictures serves a product's picture for the purchase companion, on
+// any site (row 24): only from a host planque saw the account's own page
+// load, which its connector key registers (thumb.HostsHandler). Only with
+// KIFF_PICTURE_HOSTS "on", and on Postgres: otherwise neither route is
+// served. It says whether they are.
+func commercePictures(mux *http.ServeMux, deps routerDeps) bool {
+	if deps.pool == nil || os.Getenv(envPictureHosts) != "on" {
+		return false
+	}
+	if err := thumb.ApplyPictureHostsSchema(context.Background(), deps.pool); err != nil {
+		deps.logger.Error("commerce pictures off: picture hosts schema", "err", err)
+		return false
+	}
+	hosts := thumb.PostgresPictureHosts{Pool: deps.pool}
+	thumb.Handler{Fetcher: thumb.New(), Hosts: hosts, Pace: thumb.NewPace(), Logger: deps.logger}.Register(mux)
+	thumb.HostsHandler{Hosts: hosts, Logger: deps.logger}.Register(mux)
+	return true
 }
