@@ -75,7 +75,7 @@ var sheetsAndBooks = []tableCase{
 			"QUICKBOOKS_CUSTOMER_BALANCE_DETAIL", "QUICKBOOKS_CUSTOMER_BALANCE_REPORT",
 			"QUICKBOOKS_VENDOR_BALANCE_DETAIL", "QUICKBOOKS_VENDOR_BALANCE_REPORT",
 		},
-		counts: map[Class]int{ClassRead: 58, ClassWrite: 11, ClassIrreversible: 7, ClassDelete: 2, ClassMoney: 36},
+		counts: map[Class]int{ClassRead: 47, ClassWrite: 11, ClassIrreversible: 18, ClassDelete: 2, ClassMoney: 36},
 		reviewed: []reviewedRow{
 			{"QUICKBOOKS_CREATE_ACCOUNT", ClassMoney, "can post an opening balance"},
 			{"QUICKBOOKS_CREATE_BANK_ACCOUNT", ClassMoney, "stores a bank account that can be debited"},
@@ -94,7 +94,10 @@ var sheetsAndBooks = []tableCase{
 			{"QUICKBOOKS_DELETE_BANK_ACCOUNT", ClassMoney, "removes a payment instrument"},
 			{"QUICKBOOKS_EXECUTE_BATCH_OPERATION", ClassMoney, "runs any operation, payments included"},
 			{"QUICKBOOKS_GET_ATTACHABLE", ClassIrreversible, "answers a temporary download link anyone can open"},
+			{"QUICKBOOKS_GET_CHANGED_ENTITIES", ClassIrreversible, "its change feed can list attachments with their links"},
 			{"QUICKBOOKS_QUERY_ATTACHABLE", ClassIrreversible, "answers temporary download links anyone can open"},
+			{"QUICKBOOKS_QUERY_BILLS", ClassIrreversible, "a free query can select attachments and their links"},
+			{"QUICKBOOKS_QUERY_ENTITIES", ClassIrreversible, "a free query can select attachments and their links"},
 			{"QUICKBOOKS_SEND_CREDIT_MEMO", ClassIrreversible, "emails the customer"},
 			{"QUICKBOOKS_UPDATE_ATTACHABLE", ClassIrreversible, "can send a file out with a transaction's email"},
 			{"QUICKBOOKS_UPDATE_COMPANY_INFO", ClassIrreversible, "sets the address customers write to"},
@@ -144,6 +147,32 @@ func TestTheSheetsAndBooksTablesAreServedAsReviewed(t *testing.T) {
 			if c, why := (realTool{tc.app, r.name, r.does}).managed().ClassBy(); c != r.class || why == ClassByUnproved {
 				t.Errorf("%s (%s) served: %s by %q, want %s", r.name, r.does, c, why, r.class)
 			}
+		}
+	}
+}
+
+// A QuickBooks read that takes a free query, or the change feed's free list
+// of entities, can reach Attachable and answer its download links, which
+// anyone holding one can open: never a read, however it's named.
+func TestAQuickBooksFreeQueryIsNeverARead(t *testing.T) {
+	_, rows := classTableRows(t, "classes/quickbooks.json")
+	by := map[string]Class{}
+	for _, row := range rows {
+		by[row.Name] = row.Class
+	}
+	for _, n := range []string{
+		"QUICKBOOKS_LIST_DEPARTMENTS", "QUICKBOOKS_QUERY_ACCOUNT", "QUICKBOOKS_QUERY_ACCOUNTS", "QUICKBOOKS_QUERY_ATTACHABLE",
+		"QUICKBOOKS_QUERY_BILLS", "QUICKBOOKS_QUERY_CUSTOMERS", "QUICKBOOKS_QUERY_ENTITIES", "QUICKBOOKS_QUERY_ESTIMATES",
+		"QUICKBOOKS_QUERY_INVOICES", "QUICKBOOKS_QUERY_ITEMS", "QUICKBOOKS_QUERY_PAYMENTS", "QUICKBOOKS_QUERY_VENDORS",
+		"QUICKBOOKS_GET_CHANGED_ENTITIES",
+	} {
+		if !by[n].Gated() {
+			t.Errorf("%s: %q in the table, want irreversible or worse", n, by[n])
+		}
+		tool := realTool{"quickbooks", n, "a free query"}.managed()
+		tool.ReadOnly = true // as planque marks it
+		if c, _ := tool.ClassBy(); !c.Gated() {
+			t.Errorf("%s served %s, want irreversible or worse", n, c)
 		}
 	}
 }

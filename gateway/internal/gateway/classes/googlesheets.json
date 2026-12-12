@@ -25,6 +25,7 @@
  ],
  "rule": [
   "Each row's class follows from what the call does (does): read is read, plain is write, outside and lets_in are irreversible, takes_out is delete, money is money.",
+  "A tool is classed by the worst thing its arguments can do. A tab's properties can set fewer rows or columns, so they take out what's past them.",
   "A table never lowers the rule: a row's class is the worse of the reviewer's and the rule's.",
   "Writing over values already in cells takes them out: what was there is gone from the sheet, so it is delete, as clearing them is.",
   "Anything that puts the spreadsheet's data where other people can see it (a copy into another file, an export, a move into a shared folder) lets them in, so it is irreversible.",

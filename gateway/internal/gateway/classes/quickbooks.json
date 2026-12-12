@@ -4,7 +4,7 @@
  "classes": {
   "read": "Reads only. Runs within the Card's scope.",
   "write": "Changes a record in the company file that can be edited or made inactive, posts nothing to the books and reaches no one outside it.",
-  "irreversible": "Reaches a person outside the company (an emailed credit memo, a file sent with a transaction, the address customers write to), states prices someone outside can act on once sent (estimates, purchase orders), or hands out a link anyone can open. Refused until the owner opens it on the Card.",
+  "irreversible": "Reaches a person outside the company (an emailed credit memo, a file sent with a transaction, the address customers write to), states prices someone outside can act on once sent (estimates, purchase orders), or can answer a link anyone can open (the attachable reads, a free query, the change feed). Refused until the owner opens it on the Card.",
   "delete": "Removes something, or overwrites it, as a company setting that can't be turned off again. Refused until the owner opens it on the Card.",
   "money": "Moves money, asks for it to move, posts an amount to the books, changes what a customer is billed, or adds or removes a payment instrument. Refused until the owner opens it on the Card, and each payment is still approved on the phone."
  },
@@ -12,7 +12,7 @@
   "read": "Reads only.",
   "plain": "Adds or changes a record that posts nothing, reaches no one and can be edited or made inactive.",
   "outside": "Reaches a person outside the company, or states prices someone outside can act on once sent: an emailed credit memo, a file sent with a transaction, the address customers write to, an estimate, a purchase order.",
-  "lets_in": "Lets someone in: a temporary download link anyone holding it can open.",
+  "lets_in": "Lets someone in: a temporary download link anyone holding it can open, answered by the attachable reads, by a free query, or by the change feed.",
   "takes_out": "Takes something out or overwrites it, including a company setting that can't be turned off again.",
   "money": "Posts an amount to the books (an opening balance included), moves money, asks for it to move, or adds or removes a payment instrument."
  },
@@ -25,6 +25,7 @@
  ],
  "rule": [
   "Each row's class follows from what the call does (does): read is read, plain is write, outside and lets_in are irreversible, takes_out is delete, money is money.",
+  "A tool is classed by the worst thing its arguments can do. A query in QuickBooks' query language or a change feed of any entities can reach Attachable, whose TempDownloadUri anyone holding it can open, so each lets someone in.",
   "A table never lowers the rule: a row's class is the worse of the reviewer's and the rule's. Reads whose name carries a money word (QUICKBOOKS_GET_PAYMENT) are money by the rule, and stay money here.",
   "Every transaction that posts an amount to the books is money: invoices, bills, payments, receipts, deposits, transfers, purchases, credit memos, vendor credits and journal entries, and the opening balance a new customer, vendor, account or stocked item can carry. It changes what someone owes or is owed, or what the books say was paid.",
   "QuickBooks Payments' tools (a charge, an eCheck, a customer's stored bank account) are money: they charge, debit, or add or remove a payment instrument.",
@@ -252,9 +253,9 @@
   },
   {
    "name": "QUICKBOOKS_GET_CHANGED_ENTITIES",
-   "class": "read",
-   "does": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Reads the change feed for the entities it's given, a free list: Attachable among them answers each changed attachment with its TempDownloadUri, a link anyone holding it opens the file with, signed in or not."
   },
   {
    "name": "QUICKBOOKS_GET_COMPANY_INFO",
@@ -534,9 +535,9 @@
   },
   {
    "name": "QUICKBOOKS_LIST_DEPARTMENTS",
-   "class": "read",
-   "does": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Takes a free query in QuickBooks' query language, and nothing holds it to its own entity: select * from Attachable answers each attachment's TempDownloadUri, a link anyone holding it opens the file with, signed in or not."
   },
   {
    "name": "QUICKBOOKS_LIST_INVOICES",
@@ -546,15 +547,15 @@
   },
   {
    "name": "QUICKBOOKS_QUERY_ACCOUNT",
-   "class": "read",
-   "does": "read",
-   "why": "A read: planque marks it read-only, and query_ with no other verb is a read on the universal classes."
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Takes a free query in QuickBooks' query language, and nothing holds it to its own entity: select * from Attachable answers each attachment's TempDownloadUri, a link anyone holding it opens the file with, signed in or not."
   },
   {
    "name": "QUICKBOOKS_QUERY_ACCOUNTS",
-   "class": "read",
-   "does": "read",
-   "why": "A read: planque marks it read-only, and query_ with no other verb is a read on the universal classes."
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Takes a free query in QuickBooks' query language, and nothing holds it to its own entity: select * from Attachable answers each attachment's TempDownloadUri, a link anyone holding it opens the file with, signed in or not."
   },
   {
    "name": "QUICKBOOKS_QUERY_ATTACHABLE",
@@ -564,39 +565,39 @@
   },
   {
    "name": "QUICKBOOKS_QUERY_BILLS",
-   "class": "read",
-   "does": "read",
-   "why": "A read: planque marks it read-only, and query_ with no other verb is a read on the universal classes."
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Takes a free query in QuickBooks' query language, and nothing holds it to its own entity: select * from Attachable answers each attachment's TempDownloadUri, a link anyone holding it opens the file with, signed in or not."
   },
   {
    "name": "QUICKBOOKS_QUERY_CUSTOMERS",
-   "class": "read",
-   "does": "read",
-   "why": "A read: planque marks it read-only, and query_ with no other verb is a read on the universal classes."
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Takes a free query in QuickBooks' query language, and nothing holds it to its own entity: select * from Attachable answers each attachment's TempDownloadUri, a link anyone holding it opens the file with, signed in or not."
   },
   {
    "name": "QUICKBOOKS_QUERY_ENTITIES",
-   "class": "read",
-   "does": "read",
-   "why": "A read: planque marks it read-only, and query_ with no other verb is a read on the universal classes."
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Takes a free query in QuickBooks' query language, and nothing holds it to its own entity: select * from Attachable answers each attachment's TempDownloadUri, a link anyone holding it opens the file with, signed in or not."
   },
   {
    "name": "QUICKBOOKS_QUERY_ESTIMATES",
-   "class": "read",
-   "does": "read",
-   "why": "A read: planque marks it read-only, and query_ with no other verb is a read on the universal classes."
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Takes a free query in QuickBooks' query language, and nothing holds it to its own entity: select * from Attachable answers each attachment's TempDownloadUri, a link anyone holding it opens the file with, signed in or not."
   },
   {
    "name": "QUICKBOOKS_QUERY_INVOICES",
-   "class": "read",
-   "does": "read",
-   "why": "A read: planque marks it read-only, and query_ with no other verb is a read on the universal classes."
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Takes a free query in QuickBooks' query language, and nothing holds it to its own entity: select * from Attachable answers each attachment's TempDownloadUri, a link anyone holding it opens the file with, signed in or not."
   },
   {
    "name": "QUICKBOOKS_QUERY_ITEMS",
-   "class": "read",
-   "does": "read",
-   "why": "A read: planque marks it read-only, and query_ with no other verb is a read on the universal classes."
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Takes a free query in QuickBooks' query language, and nothing holds it to its own entity: select * from Attachable answers each attachment's TempDownloadUri, a link anyone holding it opens the file with, signed in or not."
   },
   {
    "name": "QUICKBOOKS_QUERY_PAYMENTS",
@@ -606,9 +607,9 @@
   },
   {
    "name": "QUICKBOOKS_QUERY_VENDORS",
-   "class": "read",
-   "does": "read",
-   "why": "A read: planque marks it read-only, and query_ with no other verb is a read on the universal classes."
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Takes a free query in QuickBooks' query language, and nothing holds it to its own entity: select * from Attachable answers each attachment's TempDownloadUri, a link anyone holding it opens the file with, signed in or not."
   },
   {
    "name": "QUICKBOOKS_READ_ACCOUNT",
