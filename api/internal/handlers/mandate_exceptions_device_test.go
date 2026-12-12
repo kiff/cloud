@@ -198,11 +198,11 @@ func TestASealedFillsAnswerSignsTheBlockThePhoneDrew(t *testing.T) {
 		t.Fatalf("hold: %+v %v", d, err)
 	}
 	e, _ := store.Exception(context.Background(), "t1", d.ExceptionID)
-	block := []byte(`{"block":{"v":"planque/describe/v1","site":"shop.example"},"sig":"x"}`)
+	block := []byte(`{"block":{"v":"planque/describe/v2","site":"shop.example"},"sig":"x"}`)
 	if err := store.KeepBrowserBlock(context.Background(), "t1", "p-fill", block); err != nil {
 		t.Fatal(err)
 	}
-	canon, _ := permit.Canonicalize([]byte(`{"v":"planque/describe/v1","site":"shop.example"}`))
+	canon, _ := permit.Canonicalize([]byte(`{"v":"planque/describe/v2","site":"shop.example"}`))
 	sum := sha256.Sum256(canon)
 	answer := auth.Answer{TenantID: "t1", ExceptionID: e.ID, Answer: "approve-once", AccountingVersion: e.AccountingVersion,
 		SignedAt: now.Add(-30 * time.Second).Format(time.RFC3339)}

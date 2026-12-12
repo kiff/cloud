@@ -7,12 +7,15 @@ import (
 	"crypto/elliptic"
 	"crypto/rand"
 	"crypto/sha256"
+	"crypto/x509"
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"github.com/kiff/cloud/api/internal/permit"
 	"github.com/kiff/cloud/api/internal/words"
+	"log/slog"
 	"math/big"
 	"net/http"
 	"net/http/httptest"
@@ -26,10 +29,16 @@ import (
 	"github.com/kiff/cloud/api/internal/membership"
 )
 
-// A sealed fill is named by its arguments: a "sealed" value shaped as a
-// handle, at any depth. Nothing else is one, whatever its keys.
-func TestASealedFillIsNamedByItsHandle(t *testing.T) {
+// A sealed fill is named by its arguments: a step of its own with a saved
+// key, or v1's "sealed" value shaped as a handle, at any depth. Nothing else
+// is one, whatever its keys: another tool's own "saved" argument isn't.
+func TestASealedFillIsNamedByItsSavedStepOrHandle(t *testing.T) {
 	for args, want := range map[string]bool{
+		`{"url":"https://shop.example/","read":"r1","steps":[{"saved":[{"ref":"f1","part":"username"},{"ref":"f2","part":"password"}]}]}`: true,
+		`{"steps":[{"click":"c1"},{"saved":[]}]}`:                                                        true, // malformed, still a fill
+		`{"saved":[{"ref":"f1","part":"password"}]}`:                                                     false,
+		`{"filter":{"steps":[{"saved":[{"ref":"f1","part":"password"}]}]}}`:                              false,
+		`{"saved":true,"steps":[{"fill":"f1","value":"lamp"}]}`:                                          false,
 		`{"url":"https://shop.example/","read":"r1","steps":[{"fill":"f1","sealed":"sec_a1:password"}]}`: true,
 		`{"steps":[{"click":"c1"},{"fill":"f2","sealed":"sec_b:username"}]}`:                             true,
 		`{"act":{"kind":"fill","ref":"f1","sealed":"sec_x:password:username"}}`:                          true, // malformed, still a fill
@@ -49,9 +58,33 @@ func TestASealedFillIsNamedByItsHandle(t *testing.T) {
 	}
 }
 
+// testSeal is a seal's shape: 337 bytes, base64url, 450 characters. Its
+// bytes spell a word a test can search for.
+func testSeal(n int) string {
+	return base64.RawURLEncoding.EncodeToString(bytes.Repeat([]byte(fmt.Sprintf("SEAL-%d-BYTES-", n)), 30)[:337])
+}
+
+// spareBits is seal with its last character's unused low bits set: the same
+// bytes to a loose base64url decoder, refused by a strict one.
+func spareBits(seal string) string {
+	const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+	last := strings.IndexByte(alphabet, seal[len(seal)-1])
+	return seal[:len(seal)-1] + string(alphabet[last|0x0f])
+}
+
+// sealDigest is a seal's seal_sha256: SHA-256 of its decoded bytes, base64url.
+func sealDigest(seal string) string {
+	raw, _ := base64.RawURLEncoding.DecodeString(seal)
+	sum := sha256.Sum256(raw)
+	return base64.RawURLEncoding.EncodeToString(sum[:])
+}
+
 func testRelease(now time.Time, edit func(map[string]any)) json.RawMessage {
-	r := map[string]any{"chrome_id": "chr_1", "op": "p-sealed.2", "origin": "https://shop.example",
-		"nonce": base64.RawURLEncoding.EncodeToString([]byte("sixteen-byte-nonce")), "exp": now.Add(60 * time.Second).UnixMilli(), "sig": "MEUCIQ"}
+	r := map[string]any{"v": 2, "chrome_id": "chr_1", "op": "p-sealed.2", "origin": "https://shop.example", "read_id": "r1",
+		"fields": []any{map[string]any{"field_ref": "f1", "part": "username", "seal_sha256": sealDigest(testSeal(1))},
+			map[string]any{"field_ref": "f2", "part": "password", "seal_sha256": sealDigest(testSeal(2))}},
+		"nonce": base64.RawURLEncoding.EncodeToString([]byte("sixteen-byte-nonce")), "exp": now.Add(60 * time.Second).UnixMilli(), "sig": "MEUCIQ",
+		"seals": []any{testSeal(1), testSeal(2)}}
 	if edit != nil {
 		edit(r)
 	}
@@ -68,6 +101,42 @@ func TestAReleaseIsCheckedAsTheExtensionWouldOnSight(t *testing.T) {
 		t.Fatalf("a good release: %s", why)
 	}
 	for name, edit := range map[string]func(map[string]any){
+		"v1":        func(r map[string]any) { delete(r, "v"); delete(r, "read_id"); delete(r, "fields"); delete(r, "seals") },
+		"v3":        func(r map[string]any) { r["v"] = 3 },
+		"no read":   func(r map[string]any) { r["read_id"] = "" },
+		"no fields": func(r map[string]any) { r["fields"] = []any{}; r["seals"] = []any{} },
+		"three fields": func(r map[string]any) {
+			r["fields"] = append(r["fields"].([]any), map[string]any{"field_ref": "f3", "part": "username", "seal_sha256": sealDigest(testSeal(3))})
+			r["seals"] = append(r["seals"].([]any), testSeal(3))
+		},
+		"a part twice":  func(r map[string]any) { r["fields"].([]any)[0].(map[string]any)["part"] = "password" },
+		"a ref twice":   func(r map[string]any) { r["fields"].([]any)[0].(map[string]any)["field_ref"] = "f2" },
+		"other part":    func(r map[string]any) { r["fields"].([]any)[0].(map[string]any)["part"] = "card_number" },
+		"no ref":        func(r map[string]any) { r["fields"].([]any)[0].(map[string]any)["field_ref"] = "" },
+		"a field's key": func(r map[string]any) { r["fields"].([]any)[0].(map[string]any)["value"] = "hunter2" },
+		"one seal":      func(r map[string]any) { r["seals"] = r["seals"].([]any)[:1] },
+		// A seal made by whoever carries the release, from the Chrome's
+		// public key alone, under the phone's signature: its digest isn't
+		// the one the phone signed.
+		"a seal not the phone's": func(r map[string]any) { r["seals"].([]any)[1] = testSeal(3) },
+		"seals swapped":          func(r map[string]any) { s := r["seals"].([]any); s[0], s[1] = s[1], s[0] },
+		"no digest":              func(r map[string]any) { delete(r["fields"].([]any)[0].(map[string]any), "seal_sha256") },
+		"a digest, hex": func(r map[string]any) {
+			r["fields"].([]any)[0].(map[string]any)["seal_sha256"] = strings.Repeat("ab", 32)
+		},
+		// The honest seal's bytes, written with its last character's spare
+		// bits set: a loose decoder reads the same bytes and digest, a
+		// strict one refuses it, as planque and the extension do.
+		"spare bits set": func(r map[string]any) { r["seals"].([]any)[0] = spareBits(testSeal(1)) },
+		"three seals":    func(r map[string]any) { r["seals"] = append(r["seals"].([]any), testSeal(3)) },
+		"long seal":      func(r map[string]any) { r["seals"].([]any)[0] = testSeal(1) + "A" },
+		"padded seal":    func(r map[string]any) { r["seals"].([]any)[0] = testSeal(1)[:448] + "==" },
+		"empty seal":     func(r map[string]any) { r["seals"].([]any)[0] = "" },
+		"too long": func(r map[string]any) {
+			r["sig"] = strings.Repeat("s", 1000)
+			r["chrome_id"] = strings.Repeat("c", 1000)
+			r["op"] = strings.Repeat("o", 1000)
+		},
 		"no chrome":   func(r map[string]any) { delete(r, "chrome_id") },
 		"no op":       func(r map[string]any) { r["op"] = "" },
 		"no sig":      func(r map[string]any) { delete(r, "sig") },
@@ -90,11 +159,53 @@ func TestAReleaseIsCheckedAsTheExtensionWouldOnSight(t *testing.T) {
 	}
 }
 
+// sealedPhone is the owner on their phone: a device key that signs each
+// answer, over the hold's block when it has one, as the app does.
+type sealedPhone struct {
+	id  auth.Identity
+	key *ecdsa.PrivateKey
+}
+
+func newSealedPhone(t *testing.T) sealedPhone {
+	t.Helper()
+	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	der, err := x509.MarshalPKIXPublicKey(&key.PublicKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	id := admin()
+	id.Method, id.DeviceKey, id.DeviceSessionID = auth.MethodDeveloper, der, "sess-phone"
+	return sealedPhone{id: id, key: key}
+}
+
+// answer posts verb on hold id from the phone, signed, with body's fields.
+func (p sealedPhone) answer(t *testing.T, r *draftRig, id, verb string, body map[string]any) (int, map[string]any) {
+	t.Helper()
+	e, err := r.store.Exception(t.Context(), "t1", id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := auth.Answer{TenantID: "t1", ExceptionID: id, Answer: verb, AccountingVersion: e.AccountingVersion, SignedAt: r.now.Format(time.RFC3339)}
+	if v := r.h.withBrowserBlock(t.Context(), "t1", map[string]any{}, e); v["browser_sha256"] != nil {
+		a.BrowserSHA256, _ = v["browser_sha256"].(string)
+	}
+	digest := sha256.Sum256(a.Message())
+	sig, _ := ecdsa.SignASN1(rand.Reader, p.key, digest[:])
+	b := map[string]any{"signature": map[string]any{"signed_at": a.SignedAt, "value": base64.StdEncoding.EncodeToString(sig)}}
+	for k, v := range body {
+		b[k] = v
+	}
+	rr := do(t, r.mux, p.id, http.MethodPost, "/v1/me/card-exceptions/"+id+"/"+verb, b)
+	var out map[string]any
+	_ = json.Unmarshal(rr.Body.Bytes(), &out)
+	return rr.Code, out
+}
+
 // sealedRig is a draft rig whose gateway has the held calls' arguments: one
 // sealed fill, one ordinary call.
-func sealedRig(t *testing.T, args *outcomeAndArgs) (*draftRig, string, string) {
+func sealedRig(t *testing.T, args *outcomeAndArgs, opts ...MandatesOption) (*draftRig, string, string) {
 	t.Helper()
-	r := newDraftRig(t, WithMandatesToolOutcomes(args))
+	r := newDraftRig(t, append([]MandatesOption{WithMandatesToolOutcomes(args)}, opts...)...)
 	r.startRae()
 	held := func(proposal string, cents int64) string {
 		t.Helper()
@@ -113,7 +224,7 @@ func sealedRig(t *testing.T, args *outcomeAndArgs) (*draftRig, string, string) {
 
 func sealedArgs() *outcomeAndArgs {
 	return &outcomeAndArgs{args: map[string]json.RawMessage{
-		"p-sealed": json.RawMessage(`{"url":"https://shop.example/","read":"r1","steps":[{"fill":"f1","sealed":"sec_a1:password"}]}`),
+		"p-sealed": json.RawMessage(`{"url":"https://shop.example/","read":"r1","steps":[{"saved":[{"ref":"f1","part":"username"},{"ref":"f2","part":"password"}]}]}`),
 		"p-plain":  json.RawMessage(`{"amount_cents":32000}`),
 	}}
 }
@@ -142,15 +253,36 @@ func TestASealedFillIsAllowedOnlyOnceWithThePhonesRelease(t *testing.T) {
 	}
 
 	r, sealed, plain := sealedRig(t, sealedArgs())
-	// An older client: no release.
-	for _, body := range []any{nil, map[string]any{}, map[string]any{"release": nil}} {
-		if code, out := answer(r, sealed, "approve-once", body); code != http.StatusBadRequest || out["error"] != "release_required" {
+	phone := newSealedPhone(t)
+	// Not from the phone: a session with no device key, and an API key, are
+	// refused before the release is read, whatever it is.
+	if code, out := answer(r, sealed, "approve-once", map[string]any{"release": testRelease(r.now, nil)}); code != http.StatusForbidden || out["error"] != "device_required" {
+		t.Fatalf("approve-once from a session with no device key: %d %v", code, out)
+	}
+	keyed := admin()
+	keyed.APIKey, keyed.Method = true, auth.MethodAPIKey
+	if rr := do(t, r.mux, keyed, http.MethodPost, "/v1/me/card-exceptions/"+sealed+"/approve-once", map[string]any{"release": testRelease(r.now, nil)}); rr.Code != http.StatusForbidden || !strings.Contains(rr.Body.String(), "device_required") {
+		t.Fatalf("approve-once with an API key: %d %s", rr.Code, rr.Body)
+	}
+	// An API key that carries the phone's device key, and signs as the phone
+	// does, is still an API key: refused, and the hold stays held.
+	keyedPhone := phone
+	keyedPhone.id.APIKey, keyedPhone.id.Method = true, auth.MethodAPIKey
+	if code, out := keyedPhone.answer(t, r, sealed, "approve-once", map[string]any{"release": testRelease(r.now, nil)}); code != http.StatusForbidden || out["error"] != "device_required" {
+		t.Fatalf("approve-once with an API key carrying a device key: %d %v", code, out)
+	}
+	if got := status(r, sealed); got != mandate.ExceptionHeld {
+		t.Fatalf("after an API key's allow, the hold is %s", got)
+	}
+	// An older app on the phone: no release.
+	for _, body := range []map[string]any{nil, {}, {"release": nil}} {
+		if code, out := phone.answer(t, r, sealed, "approve-once", body); code != http.StatusBadRequest || out["error"] != "release_required" {
 			t.Fatalf("approve-once without a release (%v): %d %v", body, code, out)
 		}
 	}
 	// Without planque's block on the hold, the card can't show the fill, so
 	// even a good release doesn't take it.
-	if code, out := answer(r, sealed, "approve-once", map[string]any{"release": testRelease(r.now, nil)}); code != http.StatusBadRequest ||
+	if code, out := phone.answer(t, r, sealed, "approve-once", map[string]any{"release": testRelease(r.now, nil)}); code != http.StatusBadRequest ||
 		out["error"] != "release_required" || !strings.Contains(out["detail"].(string), "can't show") {
 		t.Fatalf("an allow with no block: %d %v", code, out)
 	}
@@ -158,18 +290,33 @@ func TestASealedFillIsAllowedOnlyOnceWithThePhonesRelease(t *testing.T) {
 	if err := r.store.KeepBrowserBlock(t.Context(), "t1", "p-sealed", testBlock(t, key, "t1", "p-sealed", nil)); err != nil {
 		t.Fatal(err)
 	}
-	// A release for another Chrome, step or site than the block the card
-	// drew: the owner would release a fill they weren't shown.
-	for field, v := range map[string]string{"chrome_id": "chr_2", "op": "p-other.1", "origin": "https://other.example"} {
-		rel := testRelease(r.now, func(m map[string]any) { m[field] = v })
-		if code, out := answer(r, sealed, "approve-once", map[string]any{"release": rel}); code != http.StatusBadRequest || out["error"] != "release_required" ||
+	// A release for another Chrome, step, site, read or fields than the
+	// block the card drew: the owner would release a fill they weren't shown.
+	for field, edit := range map[string]func(map[string]any){
+		"chrome_id": func(m map[string]any) { m["chrome_id"] = "chr_2" },
+		"op":        func(m map[string]any) { m["op"] = "p-other.1" },
+		"origin":    func(m map[string]any) { m["origin"] = "https://other.example" },
+		"read_id":   func(m map[string]any) { m["read_id"] = "r2" },
+		"fields' order": func(m map[string]any) {
+			f, s := m["fields"].([]any), m["seals"].([]any)
+			f[0], f[1], s[0], s[1] = f[1], f[0], s[1], s[0]
+		},
+		"a field's ref":  func(m map[string]any) { m["fields"].([]any)[1].(map[string]any)["field_ref"] = "f9" },
+		"one field less": func(m map[string]any) { m["fields"] = m["fields"].([]any)[1:]; m["seals"] = m["seals"].([]any)[1:] },
+		"parts swapped": func(m map[string]any) {
+			f := m["fields"].([]any)
+			f[0].(map[string]any)["part"], f[1].(map[string]any)["part"] = "password", "username"
+		},
+	} {
+		rel := testRelease(r.now, edit)
+		if code, out := phone.answer(t, r, sealed, "approve-once", map[string]any{"release": rel}); code != http.StatusBadRequest || out["error"] != "release_required" ||
 			!strings.Contains(out["detail"].(string), "than the hold shows") {
 			t.Fatalf("a release with another %s: %d %v", field, code, out)
 		}
 	}
 	// A release the extension would refuse on sight.
 	late := testRelease(r.now, func(m map[string]any) { m["exp"] = r.now.Add(-time.Minute).UnixMilli() })
-	if code, out := answer(r, sealed, "approve-once", map[string]any{"release": late}); code != http.StatusBadRequest || out["error"] != "release_required" ||
+	if code, out := phone.answer(t, r, sealed, "approve-once", map[string]any{"release": late}); code != http.StatusBadRequest || out["error"] != "release_required" ||
 		!strings.Contains(out["detail"].(string), "clock") {
 		t.Fatalf("a late release: %d %v", code, out)
 	}
@@ -188,7 +335,7 @@ func TestASealedFillIsAllowedOnlyOnceWithThePhonesRelease(t *testing.T) {
 		t.Fatalf("an ordinary hold: %d %v", code, out)
 	}
 	// With the phone's release, once.
-	if code, out := answer(r, sealed, "approve-once", map[string]any{"release": testRelease(r.now, nil)}); code != http.StatusOK {
+	if code, out := phone.answer(t, r, sealed, "approve-once", map[string]any{"release": testRelease(r.now, nil)}); code != http.StatusOK {
 		t.Fatalf("with its release: %d %v", code, out)
 	}
 	if s := status(r, sealed); s != mandate.ExceptionApproved {
@@ -256,7 +403,7 @@ func TestAnExternalApproverNeverApprovesASealedFill(t *testing.T) {
 		t.Fatal(err)
 	}
 	args := &outcomeAndArgs{args: map[string]json.RawMessage{
-		"op-sealed": json.RawMessage(`{"url":"https://shop.example/","steps":[{"fill":"f1","sealed":"sec_a1:password"}]}`),
+		"op-sealed": json.RawMessage(`{"url":"https://shop.example/","steps":[{"saved":[{"ref":"f1","part":"password"}]}]}`),
 	}}
 	h := NewMandatesHandler(s, nil, WithMandatesClock(func() time.Time { return now }), WithMandatesToolOutcomes(args))
 	mux := http.NewServeMux()
@@ -310,14 +457,15 @@ func TestAnExternalApproverNeverApprovesASealedFill(t *testing.T) {
 }
 
 // testBlock is a sealed fill's block for proposal in tenant, edited, signed by
-// key under planque/describe/v1 as planque signs it.
+// key under planque/describe/v2 as planque signs it.
 func testBlock(t *testing.T, key *ecdsa.PrivateKey, tenant, proposal string, edit func(map[string]any)) json.RawMessage {
 	t.Helper()
 	op := chromeStepID(proposal, sealedFillStep)
-	b := map[string]any{"v": "planque/describe/v1", "tenant": tenant, "op": op, "site": "shop.example", "origin": "https://shop.example",
-		"action_words": "Fill your password into “Password”", "context": map[string]any{"title": "Sign in", "text": "Email Password Sign in"},
-		"chrome":         map[string]any{"id": "chr_1", "name": "Work Mac"},
-		"release_fields": map[string]any{"chrome_id": "chr_1", "op": op, "sealed": "sec_a1:password", "origin": "https://shop.example", "field_ref": "f2", "read_id": "r1"}}
+	b := map[string]any{"v": "planque/describe/v2", "tenant": tenant, "op": op, "site": "shop.example", "origin": "https://shop.example",
+		"action_words": "Fill your saved username or email into “Email” and your saved password into “Password”", "context": map[string]any{"title": "Sign in", "text": "Email Password Sign in"},
+		"chrome": map[string]any{"id": "chr_1", "name": "Work Mac"},
+		"release_fields": map[string]any{"chrome_id": "chr_1", "op": op, "origin": "https://shop.example", "read_id": "r1",
+			"fields": []any{map[string]any{"field_ref": "f1", "part": "username"}, map[string]any{"field_ref": "f2", "part": "password"}}}}
 	if edit != nil {
 		edit(b)
 	}
@@ -370,10 +518,18 @@ func TestABrowserBlockIsKeptOnlyAsPlanqueSignedItForThisCall(t *testing.T) {
 		"another chrome": testBlock(t, planque, "t1", "p-sealed", func(b map[string]any) {
 			b["release_fields"].(map[string]any)["chrome_id"] = "chr_2"
 		}),
-		"http":       testBlock(t, planque, "t1", "p-sealed", func(b map[string]any) { b["origin"] = "http://shop.example" }),
-		"no field":   testBlock(t, planque, "t1", "p-sealed", func(b map[string]any) { b["release_fields"].(map[string]any)["field_ref"] = "" }),
-		"other v":    testBlock(t, planque, "t1", "p-sealed", func(b map[string]any) { b["v"] = "planque/describe/v2" }),
-		"not signed": json.RawMessage(`{"block":{"v":"planque/describe/v1"}}`),
+		"http":     testBlock(t, planque, "t1", "p-sealed", func(b map[string]any) { b["origin"] = "http://shop.example" }),
+		"no field": testBlock(t, planque, "t1", "p-sealed", func(b map[string]any) { b["release_fields"].(map[string]any)["fields"] = []any{} }),
+		"no ref": testBlock(t, planque, "t1", "p-sealed", func(b map[string]any) {
+			b["release_fields"].(map[string]any)["fields"].([]any)[0].(map[string]any)["field_ref"] = ""
+		}),
+		"other part": testBlock(t, planque, "t1", "p-sealed", func(b map[string]any) {
+			b["release_fields"].(map[string]any)["fields"].([]any)[0].(map[string]any)["part"] = "otp"
+		}),
+		"no read":    testBlock(t, planque, "t1", "p-sealed", func(b map[string]any) { b["release_fields"].(map[string]any)["read_id"] = "" }),
+		"v1's field": testBlock(t, planque, "t1", "p-sealed", func(b map[string]any) { b["release_fields"].(map[string]any)["sealed"] = "sec_a1:password" }),
+		"other v":    testBlock(t, planque, "t1", "p-sealed", func(b map[string]any) { b["v"] = "planque/describe/v1" }),
+		"not signed": json.RawMessage(`{"block":{"v":"planque/describe/v2"}}`),
 		"empty":      nil,
 	} {
 		if browserBlockRefusal(raw, "t1", "p-sealed", verify) == "" {
@@ -481,5 +637,69 @@ func TestASealedFillsHoldShowsPlanquesBlockAndItsHash(t *testing.T) {
 	// An ordinary hold shows none.
 	if v := view(plain); v["browser"] != nil {
 		t.Fatalf("an ordinary hold showed a block: %v", v["browser"])
+	}
+}
+
+// Invariant: KIFF never writes a seal back: no answer to an allow, no log line and no hold it shows carries a seal of the release, as it travels (base64url) or as its bytes (hex), whether the allow is refused or taken
+// Category: privacy
+// Attack: a release is refused (a seal short, a seal too long, another read, late), or taken, and its seal comes back in the error's detail, a log line or the hold's view, where anyone reading them gets ciphertext of the owner's password
+// Refused: every answer, log line and view is searched for each seal and the hex of its first 16 bytes, and none has one; only the kept release, handed once to the gateway, holds them
+func TestASealIsNeverWrittenBackInAnAnswerALogOrAHold(t *testing.T) {
+	var logs bytes.Buffer
+	r, sealed, _ := sealedRig(t, sealedArgs(), WithMandatesLogger(slog.New(slog.NewJSONHandler(&logs, &slog.HandlerOptions{Level: slog.LevelDebug}))))
+	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err := r.store.KeepBrowserBlock(t.Context(), "t1", "p-sealed", testBlock(t, key, "t1", "p-sealed", nil)); err != nil {
+		t.Fatal(err)
+	}
+	marks := []string{}
+	for _, n := range []int{1, 2, 3} {
+		seal := testSeal(n)
+		raw, _ := base64.RawURLEncoding.DecodeString(seal)
+		marks = append(marks, seal, hex.EncodeToString(raw[:16]))
+	}
+	seen := func(where, text string) {
+		t.Helper()
+		for _, m := range marks {
+			if strings.Contains(text, m) {
+				t.Fatalf("a seal is in %s: %.80s…", where, text)
+			}
+		}
+	}
+	phone := newSealedPhone(t)
+	answer := func(rel json.RawMessage) int {
+		t.Helper()
+		code, out := phone.answer(t, r, sealed, "approve-once", map[string]any{"release": rel})
+		raw, _ := json.Marshal(out)
+		seen("an allow's answer", string(raw))
+		return code
+	}
+	for name, edit := range map[string]func(map[string]any){
+		"one seal":               func(m map[string]any) { m["seals"] = []any{testSeal(3)} },
+		"a seal not the phone's": func(m map[string]any) { m["seals"].([]any)[1] = testSeal(3) },
+		"a long seal":            func(m map[string]any) { m["seals"].([]any)[0] = testSeal(3) + "A" },
+		"another read":           func(m map[string]any) { m["read_id"] = "r2" },
+		"late":                   func(m map[string]any) { m["exp"] = r.now.Add(-time.Minute).UnixMilli() },
+		"an extra key":           func(m map[string]any) { m["seal"] = testSeal(3) },
+		"three fields": func(m map[string]any) {
+			m["fields"] = append(m["fields"].([]any), map[string]any{"field_ref": "f3", "part": "username"})
+		},
+	} {
+		if code := answer(testRelease(r.now, edit)); code != http.StatusBadRequest {
+			t.Fatalf("%s: %d", name, code)
+		}
+	}
+	if code := answer(testRelease(r.now, nil)); code != http.StatusOK {
+		t.Fatalf("the phone's release: %d", code)
+	}
+	for _, path := range []string{"/v1/me/card-exceptions/" + sealed, "/v1/me/card-exceptions"} {
+		seen(path, do(t, r.mux, admin(), http.MethodGet, path, nil).Body.String())
+	}
+	e, _ := r.store.Exception(t.Context(), "t1", sealed)
+	held, _ := json.Marshal(e)
+	seen("the hold's record", string(held))
+	seen("KIFF's log", logs.String())
+	// The release itself is kept, whole, for the gateway alone.
+	if got, _ := r.store.TakeSealedRelease(t.Context(), "t1", "p-sealed", r.now); !strings.Contains(string(got), testSeal(1)) {
+		t.Fatalf("the kept release lost its seal: %.80s", got)
 	}
 }

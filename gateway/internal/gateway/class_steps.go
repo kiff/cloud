@@ -23,7 +23,7 @@ var stepKinds = []string{"fill", "select", "click", "check", "press", "scroll", 
 // stepKeys are every key a step may have. A step with any other is read as
 // one KIFF can't read.
 var stepKeys = map[string]bool{"fill": true, "value": true, "select": true, "option": true, "click": true, "check": true,
-	"press": true, "key": true, "scroll": true, "back": true, "keys": true, "sealed": true, "label": true, "submits": true, "to": true, "form": true}
+	"press": true, "key": true, "scroll": true, "back": true, "keys": true, "sealed": true, "saved": true, "label": true, "submits": true, "to": true, "form": true}
 
 // safeKeys are the keys a press may be read as submitting nothing on:
 // moving focus or the view. Enter, NumpadEnter and Space activate what has
@@ -88,7 +88,12 @@ func stepSubmitsNothing(st map[string]any) bool {
 			kind = k
 		}
 	}
+	// A saved step fills a sign-in saved on the owner's phone (and v1's
+	// sealed handle one saved in Chrome): never read as submitting nothing.
 	if _, sealed := st["sealed"]; sealed {
+		return false
+	}
+	if _, saved := st["saved"]; saved {
 		return false
 	}
 	switch kind {

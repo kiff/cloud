@@ -5,7 +5,11 @@
 // change_client_invoice_status count what reaches them (GET /calls "sent"). With -checkout-key it also stands in
 // for planque's browse_pay: asked with KIFF-Checkout-Describe, it answers a
 // checkout block signed with that key; a pay whose ref is "tampered" gets a
-// block changed after it was signed. It logs and numbers every call it
+// block changed after it was signed. With the same key it stands in for
+// planque's sealed fill: a browse_open asked with KIFF-Sealed-Describe
+// answers a planque/describe/v2 block, and a browse_act whose step is saved
+// is counted with the KIFF-Sealed-Release it came with (GET /sealed). It
+// logs and numbers every call it
 // receives. It stands in for a connected tool in local runs of the
 // gateway and the smoke test.
 //
@@ -22,6 +26,7 @@ import (
 	"crypto/subtle"
 	"crypto/x509"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -29,6 +34,7 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"net/url"
 	"os"
 	"strconv"
 	"strings"
@@ -65,15 +71,36 @@ type refunds struct {
 	// received counts every tool call that reaches this process, a tool it
 	// doesn't know included: what KIFF let through, whatever the tool says.
 	received atomic.Int64
+	// fills are the browse_act calls with a saved step that reached this
+	// process, each with its KIFF-Sealed-Release ("" if none came).
+	fillsMu sync.Mutex
+	fills   []string
 }
 
-// call is one request's handler: describe is its KIFF-Checkout-Describe.
+// call is one request's handler: describe is its KIFF-Checkout-Describe,
+// sealedDescribe and sealedRelease its KIFF-Sealed-Describe and
+// KIFF-Sealed-Release.
 type call struct {
 	*refunds
-	describe string
+	describe                      string
+	sealedDescribe, sealedRelease string
 }
 
 func (c call) CallTool(ctx context.Context, name string, args json.RawMessage) (json.RawMessage, error) {
+	if name == "browse_open" && c.sealedDescribe != "" && c.checkoutKey != nil {
+		c.received.Add(1)
+		log.Printf("browse_open describes a sealed fill: %s", args)
+		return c.describeSealed(c.sealedDescribe, args), nil
+	}
+	if name == "browse_act" && savedStep(args) {
+		c.received.Add(1)
+		c.fillsMu.Lock()
+		c.fills = append(c.fills, c.sealedRelease)
+		n := len(c.fills)
+		c.fillsMu.Unlock()
+		log.Printf("fill %d: browse_act with a saved step (release: %t)", n, c.sealedRelease != "")
+		return mcp.TextResult(fmt.Sprintf("Filled #%d.", n), false), nil
+	}
 	if name == "browse_pay" && c.checkoutKey != nil {
 		var a struct {
 			URL      string          `json:"url"`
@@ -135,6 +162,18 @@ func (r *refunds) checkout(op, url, ref string) json.RawMessage {
 			block["url"] = url + "?other=1"
 		}
 	}
+	sig := r.sign(label, block)
+	if ref == "tampered" {
+		block["total"], block["lines"] = "1.00", []any{map[string]any{"item": "Notebook", "quantity": 2, "price": "1.00"}}
+	}
+	out, _ := json.Marshal(map[string]any{"content": []any{map[string]any{"type": "text", "text": "The checkout as read."}},
+		"structuredContent": map[string]any{"browser_block": map[string]any{"block": block, "sig": sig}}})
+	return out
+}
+
+// sign is planque's signature of block under label: label, 0x00, JCS of the
+// block, P-256, raw r‖s, base64url.
+func (r *refunds) sign(label string, block map[string]any) string {
 	// Go writes a map's keys sorted, and these values need no escaping JCS
 	// writes differently: this is JCS.
 	canon, _ := json.Marshal(block)
@@ -143,12 +182,64 @@ func (r *refunds) checkout(op, url, ref string) json.RawMessage {
 	sig := make([]byte, 64)
 	rr.FillBytes(sig[:32])
 	ss.FillBytes(sig[32:])
-	if ref == "tampered" {
-		block["total"], block["lines"] = "1.00", []any{map[string]any{"item": "Notebook", "quantity": 2, "price": "1.00"}}
+	return base64.RawURLEncoding.EncodeToString(sig)
+}
+
+// describeSealed is planque's describe of a sealed fill: the page the open
+// names, in the owner's Chrome, as a planque/describe/v2 block for the
+// call's step 2, its release fields the ask's read and fields.
+func (r *refunds) describeSealed(header string, args json.RawMessage) json.RawMessage {
+	var ask struct {
+		Op     string `json:"op"`
+		Read   string `json:"read"`
+		Fields []struct {
+			Ref  string `json:"ref"`
+			Part string `json:"part"`
+		} `json:"fields"`
 	}
-	out, _ := json.Marshal(map[string]any{"content": []any{map[string]any{"type": "text", "text": "The checkout as read."}},
-		"structuredContent": map[string]any{"browser_block": map[string]any{"block": block, "sig": base64.RawURLEncoding.EncodeToString(sig)}}})
+	var a struct {
+		URL string `json:"url"`
+	}
+	raw, err := base64.RawURLEncoding.DecodeString(header)
+	_ = json.Unmarshal(args, &a)
+	page, perr := url.Parse(a.URL)
+	if err != nil || json.Unmarshal(raw, &ask) != nil || ask.Op == "" || ask.Read == "" || perr != nil || page.Scheme != "https" {
+		return mcp.TextResult("bad_arguments: the describe doesn't read", true)
+	}
+	step, origin, chrome := chromeStepID(ask.Op, 2), "https://"+page.Host, "chr_e2e"
+	fields := []any{}
+	for _, f := range ask.Fields {
+		fields = append(fields, map[string]any{"field_ref": f.Ref, "part": f.Part})
+	}
+	block := map[string]any{"v": "planque/describe/v2", "tenant": r.tenant, "op": step, "site": page.Hostname(), "origin": origin,
+		"action_words": "Sign in", "context": map[string]any{"title": "Sign in", "text": "Sign in to your account"},
+		"chrome":         map[string]any{"id": chrome, "name": "E2E Chrome"},
+		"release_fields": map[string]any{"chrome_id": chrome, "op": step, "origin": origin, "read_id": ask.Read, "fields": fields}}
+	out, _ := json.Marshal(map[string]any{"content": []any{map[string]any{"type": "text", "text": "The page, shown to its owner."}},
+		"structuredContent": map[string]any{"browser_block": map[string]any{"block": block, "sig": r.sign("planque/describe/v2", block)}}})
 	return out
+}
+
+// chromeStepID is planque's name for a run's nth Chrome step.
+func chromeStepID(run string, n int) string {
+	id := fmt.Sprintf("%s.%d", run, n)
+	if len(id) <= 64 {
+		return id
+	}
+	h := sha256.Sum256([]byte(run))
+	return fmt.Sprintf("op_%s.%d", hex.EncodeToString(h[:])[:40], n)
+}
+
+// savedStep says args are a browse_act whose one step is saved.
+func savedStep(args json.RawMessage) bool {
+	var a struct {
+		Steps []map[string]json.RawMessage `json:"steps"`
+	}
+	if json.Unmarshal(args, &a) != nil || len(a.Steps) != 1 {
+		return false
+	}
+	_, ok := a.Steps[0]["saved"]
+	return ok
 }
 
 func (r *refunds) ListTools(ctx context.Context) ([]mcp.Tool, error) {
@@ -485,6 +576,14 @@ func main() {
 		_ = json.NewEncoder(w).Encode(map[string]int64{"calls": h.n.Load(), "sent": h.sent.Load(),
 			"cards": h.cards.Load(), "purchases": h.purchases.Load(), "pulls": h.pulls.Load(), "received": h.received.Load()})
 	})
+	// GET /sealed is the fills that reached browse_act, each with the
+	// KIFF-Sealed-Release it carried.
+	mux.HandleFunc("GET /sealed", func(w http.ResponseWriter, _ *http.Request) {
+		h.fillsMu.Lock()
+		defer h.fillsMu.Unlock()
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{"releases": append([]string{}, h.fills...)})
+	})
 	// POST /clients/{id}/email?value=… changes a client's address on file.
 	mux.HandleFunc("POST /clients/{id}/email", func(w http.ResponseWriter, r *http.Request) {
 		invoicesMu.Lock()
@@ -519,7 +618,8 @@ func main() {
 				log.Printf("refused a caller without the control transport")
 				return nil, errors.New("no control transport")
 			}
-			return call{refunds: h, describe: r.Header.Get("KIFF-Checkout-Describe")}, nil
+			return call{refunds: h, describe: r.Header.Get("KIFF-Checkout-Describe"),
+				sealedDescribe: r.Header.Get("KIFF-Sealed-Describe"), sealedRelease: r.Header.Get("KIFF-Sealed-Release")}, nil
 		}}, *token)))
 	log.Printf("testtool listening on %s", *addr)
 	log.Fatal(http.ListenAndServe(*addr, mux))
