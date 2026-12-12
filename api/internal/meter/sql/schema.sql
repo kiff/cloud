@@ -118,6 +118,18 @@ CREATE TABLE IF NOT EXISTS cloud_meta.voice_holds (
 );
 CREATE INDEX IF NOT EXISTS voice_holds_open ON cloud_meta.voice_holds (tenant_id) WHERE settled_at IS NULL;
 
+-- Each extend of an open call's hold, by its key: a retried extend takes
+-- once. Deleted with its hold.
+CREATE TABLE IF NOT EXISTS cloud_meta.voice_hold_extends (
+    hold_id          TEXT        NOT NULL REFERENCES cloud_meta.voice_holds(id) ON DELETE CASCADE,
+    op               TEXT        NOT NULL, -- the extend's idempotency key
+    added_seconds    BIGINT      NOT NULL,
+    added_included   BIGINT      NOT NULL,
+    added_credits    BIGINT      NOT NULL,
+    made_at          TIMESTAMPTZ NOT NULL,
+    PRIMARY KEY (hold_id, op)
+);
+
 -- Each account's included voice seconds used in a period, open calls' held
 -- ones included: no call in it. Deleted 62 days after the period starts.
 CREATE TABLE IF NOT EXISTS cloud_meta.voice_included (

@@ -25,6 +25,8 @@ var (
 	ErrVoiceHoldNotOpened = errors.New("meter: the voice hold's call isn't open")
 	// ErrVoiceHoldSettled: it was settled already.
 	ErrVoiceHoldSettled = errors.New("meter: the voice hold is settled")
+	// ErrVoiceExtendKey: an extend with no idempotency key, or one too long.
+	ErrVoiceExtendKey = errors.New("meter: a voice extend needs its key")
 )
 
 // NewVoiceKey makes a hold's key and its hash.
@@ -186,6 +188,64 @@ func (p *Postgres) CheckVoiceHold(ctx context.Context, id string, keyHash []byte
 		_, err := tx.Exec(ctx, `UPDATE cloud_meta.voice_holds SET last_seconds = $2, last_check_at = $3 WHERE id = $1`,
 			h.ID, h.LastSeconds, at)
 		return err
+	})
+}
+
+// ExtendVoiceHold adds to the open hold id, with keyHash, what more answers
+// for it under the account's voice lock: more seconds, of them included
+// ones, and the credits held for the rest, as a hold's first take is worked
+// out. op is the extend's idempotency key: an extend already taken under it
+// answers the hold as it is, so a retry takes once. A hold that's settled,
+// or never opened, isn't extended; nor is one more refuses, whose error is
+// returned as it is.
+func (p *Postgres) ExtendVoiceHold(ctx context.Context, id string, keyHash []byte, op string, now time.Time,
+	more func(ctx context.Context, h VoiceHold) (VoiceCap, error)) (VoiceHold, error) {
+	if op == "" || len(op) > 128 {
+		return VoiceHold{}, ErrVoiceExtendKey
+	}
+	return p.withHold(ctx, id, keyHash, func(tx pgx.Tx, h *VoiceHold) error {
+		if h.Settled != nil {
+			return ErrVoiceHoldSettled
+		}
+		if h.Opened == nil {
+			return ErrVoiceHoldNotOpened
+		}
+		var taken bool
+		if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM cloud_meta.voice_hold_extends WHERE hold_id = $1 AND op = $2)`,
+			h.ID, op).Scan(&taken); err != nil {
+			return fmt.Errorf("meter: voice extend: %w", err)
+		}
+		if taken {
+			return nil
+		}
+		if err := p.LockVoice(ctx, tx, h.Tenant); err != nil {
+			return err
+		}
+		c, err := more(ctx, *h)
+		if err != nil {
+			return err
+		}
+		if _, err := tx.Exec(ctx, `UPDATE cloud_meta.voice_holds SET max_seconds = max_seconds + $2,
+			 included_seconds = included_seconds + $3, held_credits = held_credits + $4 WHERE id = $1`,
+			h.ID, c.MaxSeconds, c.IncludedSeconds, c.HeldCredits); err != nil {
+			return fmt.Errorf("meter: extend voice hold: %w", err)
+		}
+		if c.IncludedSeconds > 0 {
+			if _, err := tx.Exec(ctx, `
+				INSERT INTO cloud_meta.voice_included (tenant_id, period_start, used_seconds) VALUES ($1, $2, $3)
+				ON CONFLICT (tenant_id, period_start) DO UPDATE SET used_seconds = voice_included.used_seconds + EXCLUDED.used_seconds`,
+				h.Tenant, h.PeriodStart.UTC(), c.IncludedSeconds); err != nil {
+				return fmt.Errorf("meter: hold included voice: %w", err)
+			}
+		}
+		if _, err := tx.Exec(ctx, `INSERT INTO cloud_meta.voice_hold_extends (hold_id, op, added_seconds, added_included, added_credits, made_at)
+			 VALUES ($1, $2, $3, $4, $5, $6)`, h.ID, op, c.MaxSeconds, c.IncludedSeconds, c.HeldCredits, now.UTC()); err != nil {
+			return fmt.Errorf("meter: keep voice extend: %w", err)
+		}
+		h.MaxSeconds += c.MaxSeconds
+		h.IncludedSeconds += c.IncludedSeconds
+		h.HeldCredits += c.HeldCredits
+		return nil
 	})
 }
 

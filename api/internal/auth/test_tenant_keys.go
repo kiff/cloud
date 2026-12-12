@@ -173,6 +173,16 @@ func (s guardedSessions) Insert(ctx context.Context, sess DeveloperSession) erro
 	return s.DeveloperSessionStore.Insert(ctx, sess)
 }
 
+// RenewVoiceSession passes through: a renewal adds no key, so there's
+// nothing to check. A store that can't renew answers ErrDevSessionNotFound.
+func (s guardedSessions) RenewVoiceSession(ctx context.Context, id string, now time.Time) (DeveloperSession, error) {
+	r, ok := s.DeveloperSessionStore.(VoiceSessionRenewer)
+	if !ok {
+		return DeveloperSession{}, ErrDevSessionNotFound
+	}
+	return r.RenewVoiceSession(ctx, id, now)
+}
+
 // InsertVoiceSessionWithin passes through, checked as Insert is, so a guarded
 // store still makes a call's hold in the voice session's own transaction.
 // Without it the wrapper hid the method: every voice session was refused with

@@ -112,6 +112,11 @@ type VoiceCap struct {
 	Why string
 }
 
+// VoiceExtendSeconds is the most one extend of an open call's hold adds:
+// a few minutes at a time, so a long call never holds more than it may use
+// soon, and the settle covers every extend at once.
+const VoiceExtendSeconds = 5 * 60
+
 // CapVoice works out a call's cap: the included seconds left first, then
 // what the credits pay for, up to Want and VoiceCallSeconds. A call that
 // couldn't last VoiceMinSeconds (or Want, when less) doesn't start.

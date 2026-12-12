@@ -1002,6 +1002,7 @@ var DefaultRules = map[string]membership.Capability{
 	"POST /v1/voice/holds/{id}/open":    membership.CapRead,
 	"POST /v1/voice/holds/{id}/check":   membership.CapRead,
 	"POST /v1/voice/holds/{id}/settle":  membership.CapRead,
+	"POST /v1/voice/holds/{id}/extend":  membership.CapRead,
 	"POST /v1/account-deletions/status": membership.CapRead,
 	// This public route authenticates only the token in a dashboard
 	// deletion's emailed restore link; no session reaches it, and it makes
