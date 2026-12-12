@@ -148,7 +148,8 @@ func TestReadHoldsAGoodFileAndKeepsItThroughFailures(t *testing.T) {
 	if err := src.Read(context.Background()); err == nil || !strings.Contains(err.Error(), "prerelease") {
 		t.Errorf("a latest release read as the store state: %v", err)
 	}
-	f.release = f.releaseWith("https://example.com/repos/kiff/tafs/releases/assets/7", true)
+	// The same scheme as the fake API on another host, so only the host check stops it.
+	f.release = f.releaseWith(strings.Replace(f.srv.URL, "127.0.0.1", "localhost", 1)+"/repos/kiff/tafs/releases/assets/7", true)
 	if err := src.Read(context.Background()); err == nil {
 		t.Error("an asset off the API's host read as good")
 	}

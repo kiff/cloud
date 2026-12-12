@@ -3,6 +3,7 @@ package desktop
 import (
 	"context"
 	"encoding/json"
+	"strings"
 	"testing"
 )
 
@@ -23,32 +24,42 @@ func windowsRelease(link string, size int) string {
 func TestTheReleaseSaysWhetherItsSigned(t *testing.T) {
 	const signed = `{"signed": true, "signer": "Kiff Agents OÜ"}`
 	for name, c := range map[string]struct {
-		file       string
-		withFile   bool
-		offHost    bool
+		file     string
+		withFile bool
+		// where the release.json link points: "" the release's own asset on the API, "host" the same
+		// path on another host (the same scheme as the fake API, so only the host check stops it), "repo"
+		// the API's own host with another repository's asset.
+		where      string
 		wantSigned bool
 		wantSigner string
 	}{
-		"signed":                  {signed, true, false, true, "Kiff Agents OÜ"},
-		"Linux's fingerprint":     {`{"signed": true, "signer": "73BC 9445 0F18 1366 FE44  3DCB 2845 162C 93DB BCA1"}`, true, false, true, "73BC 9445 0F18 1366 FE44  3DCB 2845 162C 93DB BCA1"},
-		"not signed":              {`{"signed": false, "signer": null}`, true, false, false, ""},
-		"signed with no signer":   {`{"signed": true, "signer": null}`, true, false, false, ""},
-		"a signer that isn't one": {`{"signed": true, "signer": "<script>"}`, true, false, false, ""},
-		"not json":                {`signed`, true, false, false, ""},
-		"no release.json":         {"", false, false, false, ""},
-		"a link off the API":      {signed, true, true, false, ""},
+		"signed":                  {signed, true, "", true, "Kiff Agents OÜ"},
+		"Linux's fingerprint":     {`{"signed": true, "signer": "73BC 9445 0F18 1366 FE44  3DCB 2845 162C 93DB BCA1"}`, true, "", true, "73BC 9445 0F18 1366 FE44  3DCB 2845 162C 93DB BCA1"},
+		"not signed":              {`{"signed": false, "signer": null}`, true, "", false, ""},
+		"signed with no signer":   {`{"signed": true, "signer": null}`, true, "", false, ""},
+		"a signer that isn't one": {`{"signed": true, "signer": "<script>"}`, true, "", false, ""},
+		"not json":                {`signed`, true, "", false, ""},
+		"no release.json":         {"", false, "", false, ""},
+		"a link off the API":      {signed, true, "host", false, ""},
+		"another repository's":    {signed, true, "repo", false, ""},
 	} {
 		t.Run(name, func(t *testing.T) {
 			g, srv := newGitHub(t)
 			link := ""
 			if c.withFile {
-				link = srv.URL + "/repos/kiff/tafs-windows/releases/assets/9"
-				if c.offHost {
-					link = "https://example.com/repos/kiff/tafs-windows/releases/assets/9"
+				switch c.where {
+				case "host":
+					link = strings.Replace(srv.URL, "127.0.0.1", "localhost", 1) + "/repos/kiff/tafs-windows/releases/assets/9"
+				case "repo":
+					link = srv.URL + "/repos/kiff/tafs/releases/assets/9"
+				default:
+					link = srv.URL + "/repos/kiff/tafs-windows/releases/assets/9"
 				}
 			}
 			g.set("kiff/tafs-windows", 200, windowsRelease(link, len(c.file)+1))
+			// Every one of these links would be served, so only the reader's own checks keep them out.
 			g.set("kiff/tafs-windows/releases/assets/9", 200, c.file)
+			g.set("kiff/tafs/releases/assets/9", 200, c.file)
 			if err := (&Source{API: srv.URL}).Read(context.Background()); err != nil {
 				t.Fatal(err)
 			}
