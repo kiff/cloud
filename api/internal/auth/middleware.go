@@ -348,6 +348,23 @@ func appendRole(roles []string, role string) []string {
 	return append(roles, role)
 }
 
+// phoneStands says whether the phone an ApprovalModePhone session asks
+// (ApprovesThrough) is still the person's, on the session's account, and
+// not removed. An error is one reading it.
+func (m *Middleware) phoneStands(ctx context.Context, sess DeveloperSession) (bool, error) {
+	if sess.ApprovesThrough == "" || sess.ApprovesThrough == sess.DeviceID {
+		return false, nil
+	}
+	p, err := m.devices.Get(ctx, sess.ApprovesThrough)
+	if errors.Is(err, ErrDeviceNotFound) {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("auth: this session's phone: %w", err)
+	}
+	return !p.IsRevoked() && p.Tenant == sess.Tenant && p.Subject == sess.Subject && p.KeyStore != KeyStoreSoftware, nil
+}
+
 // verifyDevSession parses a developer-session token, looks it up in
 // the store (which enforces revoke + expiry), constructs an
 // owner-plane Identity, and best-effort-touches LastSeenAt. When no
@@ -410,6 +427,19 @@ func (m *Middleware) verifyDevSession(ctx context.Context, raw string) (Identity
 		id.DeviceKey, id.DeviceSessionID, id.DeviceName, id.DeviceID, id.KeyStore = d.PublicKey, sess.ID, d.Name, d.ID, d.KeyStore
 		if m.keys.SessionOutlived(sess.Tenant, sess.CreatedAt, m.clock(), id.DeviceKey, id.ApprovalKey) {
 			return Identity{}, ErrDevSessionExpired
+		}
+		if id.ApprovalMode == ApprovalModePhone {
+			stands, err := m.phoneStands(ctx, sess)
+			if err != nil {
+				return Identity{}, errors.Join(ErrResolverUnavailable, err)
+			}
+			// The phone decides: once it's removed, the computer it paired
+			// asks nothing and is read as view, whatever the session says.
+			if stands {
+				id.ApprovesThrough = sess.ApprovesThrough
+			} else {
+				id.ApprovalMode = ApprovalModeView
+			}
 		}
 		if terr := m.devices.Touch(ctx, d.ID, m.clock()); terr != nil {
 			m.logger.WarnContext(ctx, "auth: device touch failed", slog.String("device", d.ID), slog.String("err", terr.Error()))

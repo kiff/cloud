@@ -124,6 +124,13 @@ const ConnectionSignedOut = "connection_signed_out"
 // when it lists it.
 const SessionEnded = "session_ended"
 
+// AskWaiting is sent when a computer paired by a phone asks it to approve an
+// act (design/add-this-mac.md): the app backend tells that phone, which reads
+// the ask from KIFF with its own session. It carries the ask's id and the
+// phone's device id, never the request. Like SessionEnded, a target receives
+// it only when it lists it.
+const AskWaiting = "ask_waiting"
+
 // RefundNotice is sent when a refund KIFF sent failed or was cancelled at
 // the processor (its Card's room came back), when a charge KIFF refunded
 // was also refunded outside KIFF, or when a refund the owner said didn't
@@ -153,10 +160,10 @@ type Handoff struct {
 // PhoneOutcomesAdded are the outcomes added since phones first registered
 // their targets: at start, KIFF gives them to targets an earlier app
 // registered at an app backend, since a phone registers its target once.
-var PhoneOutcomesAdded = []string{PackRequested, PackRequestAnswered, ConnectionSignedOut, CreditsWarning, RefundNotice, HandoffAnswered, SessionEnded}
+var PhoneOutcomesAdded = []string{PackRequested, PackRequestAnswered, ConnectionSignedOut, CreditsWarning, RefundNotice, HandoffAnswered, SessionEnded, AskWaiting}
 
 // optIn are the outcomes a target receives only when it lists them.
-var optIn = []string{HoldAnswered, PackRequested, PackRequestAnswered, ConnectionSignedOut, CreditsWarning, RefundNotice, HandoffAnswered, SessionEnded}
+var optIn = []string{HoldAnswered, PackRequested, PackRequestAnswered, ConnectionSignedOut, CreditsWarning, RefundNotice, HandoffAnswered, SessionEnded, AskWaiting}
 
 // Connection is the connection an alert is about, on connection_signed_out:
 // planque's grant, the agent it serves, the vendor by its name for people,
@@ -175,6 +182,14 @@ type Connection struct {
 // in. Never its token or the token's hash.
 type Session struct {
 	ID      string `json:"id"`
+	Subject string `json:"subject"`
+}
+
+// Ask is the ask an alert is about, on ask_waiting: its id, the phone it
+// waits on (a device id) and the person. Never the request it asks for.
+type Ask struct {
+	ID      string `json:"id"`
+	Phone   string `json:"phone"`
 	Subject string `json:"subject"`
 }
 
@@ -206,7 +221,9 @@ type Event struct {
 	// Handoff is the hand-off that closed, on handoff_answered.
 	Handoff *Handoff
 	// Session is the session that ended, on session_ended.
-	Session   *Session
+	Session *Session
+	// Ask is the ask waiting, on ask_waiting.
+	Ask       *Ask
 	DecidedAt time.Time
 	// EventID identifies the event across targets and retries, so a
 	// receiver can drop a duplicate. Set by the dispatcher when empty.
