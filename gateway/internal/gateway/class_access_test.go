@@ -19,6 +19,7 @@ func TestANameThatHandsOutAccessIsNeverARead(t *testing.T) {
 	}
 	for _, tl := range []Tool{
 		tool("dropbox", "DROPBOX_GET_TEMPORARY_LINK"),
+		tool("dropbox", "DROPBOX_GET_COPY_REFERENCE"),
 		tool("hubspot", "HUBSPOT_GET_FILE_SIGNED_URL"),
 		tool("agent_mail", "AGENT_MAIL_GET_DOMAIN_SETUP_LINK"),
 		tool("dropbox", "DROPBOX_LIST_SHARED_LINKS"),
