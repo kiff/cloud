@@ -23,6 +23,10 @@ import (
 // leaves irreversible closed, so it's refused and never reaches the tool.
 // Two unrelated pages: a shop's search button and a library catalogue's
 // filter. Decided by the form's method and action, never a word on the page.
+// A mark may also name what its form sends (the enctype, and each field's
+// name with its count, never a value): a GET that does is a write the same
+// way; one naming another enctype, or a value or a zero where a count
+// goes, is irreversible.
 // Through a connection that isn't a relay, the same browse_act names the
 // browser app but the gateway keeps no app for it: the driver's mark isn't
 // trusted there, so the GET submit and the POST are both irreversible,
@@ -120,6 +124,8 @@ func TestAGetFormSubmitIsAWriteThroughTheGateway(t *testing.T) {
 	}{
 		{"a shop's search button", "Search", map[string]any{"method": "get", "action": "https://shop.example/search"}},
 		{"a library catalogue's filter", "Apply", map[string]any{"method": "GET", "action": "https://catalogue.library.example/records"}},
+		{"the shop's search, naming what it sends", "Search", fieldsMark("https://shop.example/search", urlencoded, map[string]any{"q": 1, "sort": 1})},
+		{"the catalogue's filter, a box ticked twice", "Apply", fieldsMark("https://catalogue.library.example/records", urlencoded, map[string]any{"subject": 2, "year": 1})},
 	} {
 		before := calls(relay)
 		code, kiff, raw := act("act_relay", fmt.Sprintf("op-get-%d", i), c.form, c.label)
@@ -136,6 +142,9 @@ func TestAGetFormSubmitIsAWriteThroughTheGateway(t *testing.T) {
 	}{
 		{"the shop's form as a POST", "Search", map[string]any{"method": "post", "action": "https://shop.example/search"}},
 		{"the catalogue's form over http", "Apply", map[string]any{"method": "get", "action": "http://catalogue.library.example/records"}},
+		{"the shop's form naming a multipart body", "Search", fieldsMark("https://shop.example/search", "multipart/form-data", map[string]any{"q": 1})},
+		{"the shop's form carrying a value for a count", "Search", fieldsMark("https://shop.example/search", urlencoded, map[string]any{"q": "usb-c cable"})},
+		{"the catalogue's form with a field sent no times", "Apply", fieldsMark("https://catalogue.library.example/records", urlencoded, map[string]any{"subject": 0})},
 	} {
 		before := calls(relay)
 		_, kiff, raw := act("act_relay", fmt.Sprintf("op-not-get-%d", i), c.form, c.label)
@@ -150,6 +159,7 @@ func TestAGetFormSubmitIsAWriteThroughTheGateway(t *testing.T) {
 	for i, form := range []map[string]any{
 		{"method": "get", "action": "https://shop.example/search"},
 		{"method": "post", "action": "https://shop.example/search"},
+		fieldsMark("https://shop.example/search", urlencoded, map[string]any{"q": 1}),
 	} {
 		before := calls(direct)
 		_, kiff, raw := act("act_direct", fmt.Sprintf("op-direct-%d", i), form, "Search")
@@ -160,4 +170,14 @@ func TestAGetFormSubmitIsAWriteThroughTheGateway(t *testing.T) {
 			t.Errorf("not a relay, %s reached the server", form["method"])
 		}
 	}
+}
+
+// urlencoded is the one enctype a form mark is given for.
+const urlencoded = "application/x-www-form-urlencoded"
+
+// fieldsMark is a GET mark that also names what its form sends: the
+// enctype, and each name the form can send with the most times it can go
+// out.
+func fieldsMark(action, enctype string, fields map[string]any) map[string]any {
+	return map[string]any{"method": "get", "action": action, "enctype": enctype, "fields": fields}
 }
