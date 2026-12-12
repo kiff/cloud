@@ -93,8 +93,8 @@ func TestKIFFClassesAgentMailAsTheReviewerDoes(t *testing.T) {
 // the file lowers to write, from any class, is caught.
 var agentMailPlainWrites = []string{
 	"AGENT_MAIL_BATCH_GET_MESSAGES", "AGENT_MAIL_BATCH_UPDATE_MESSAGE_LABELS", "AGENT_MAIL_COMPLETE_FILE_UPLOAD",
-	"AGENT_MAIL_CREATE_DRAFT", "AGENT_MAIL_CREATE_FILE", "AGENT_MAIL_CREATE_POD",
-	"AGENT_MAIL_UPDATE_CALENDAR", "AGENT_MAIL_UPDATE_DRAFT", "AGENT_MAIL_UPDATE_INBOX",
+	"AGENT_MAIL_CREATE_FILE", "AGENT_MAIL_CREATE_POD",
+	"AGENT_MAIL_UPDATE_CALENDAR", "AGENT_MAIL_UPDATE_INBOX",
 	"AGENT_MAIL_UPDATE_MESSAGE_LABELS", "AGENT_MAIL_UPDATE_POD_INBOX", "AGENT_MAIL_UPDATE_THREAD_LABELS",
 }
 
@@ -110,7 +110,7 @@ var agentMailHandsOutAccess = []string{
 }
 
 // agentMailClassCounts are the table's rows per class; none is money.
-var agentMailClassCounts = map[Class]int{ClassRead: 36, ClassWrite: 12, ClassIrreversible: 32, ClassDelete: 13, ClassMoney: 0}
+var agentMailClassCounts = map[Class]int{ClassRead: 36, ClassWrite: 10, ClassIrreversible: 34, ClassDelete: 13, ClassMoney: 0}
 
 // agentMailReviewed are rows that must never fall to a read or a plain
 // write, with what the call does that its name or mark doesn't say.
@@ -123,6 +123,10 @@ var agentMailReviewed = []struct {
 	{"AGENT_MAIL_REPLY_TO_MESSAGE", ClassIrreversible, "sends a reply"},
 	{"AGENT_MAIL_FORWARD_MESSAGE", ClassIrreversible, "forwards a mail to new people"},
 	{"AGENT_MAIL_SEND_DRAFT", ClassIrreversible, "sends the draft"},
+	// A draft's send_at schedules its send: Agent Mail sends it at that time
+	// to its to, cc and bcc with no send tool, so a draft is no plain write.
+	{"AGENT_MAIL_CREATE_DRAFT", ClassIrreversible, "schedules its own send (send_at)"},
+	{"AGENT_MAIL_UPDATE_DRAFT", ClassIrreversible, "schedules its own send (send_at)"},
 	{"AGENT_MAIL_CREATE_INBOX", ClassIrreversible, "makes an address anyone can write to"},
 	{"AGENT_MAIL_CREATE_INBOX_API_KEY", ClassIrreversible, "makes a key that reads and sends as the inbox"},
 	{"AGENT_MAIL_CREATE_WEBHOOK", ClassIrreversible, "sends every later event to the address it names"},
