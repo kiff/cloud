@@ -292,6 +292,9 @@ KIFF_OFFER_APP_URL="${KIFF_OFFER_APP_URL:-}"
 # The download page reads where the apps stand in the app stores (KIFF_STORE_STATE=on): stores.json, kiff/tafs's
 # store-state prerelease, at start and every 10 minutes. Empty: off, the store lines follow the switches above.
 KIFF_STORE_STATE="${KIFF_STORE_STATE:-}"
+# Product pictures from any site (KIFF_PICTURE_HOSTS=on): the API serves POST /v1/commerce/picture-hosts and the thumb
+# route from a registered, live host (api/cmd/api/main.go, commercePictures). Empty: off, neither route is served.
+KIFF_PICTURE_HOSTS="${KIFF_PICTURE_HOSTS:-}"
 # The integration proofs' runner: the OIDC claims KIFF accepts
 # from it, the managed test tenants, the test phone's keys, a runner-version allow-list and the
 # release-anyway switch. None is a secret; all ten are environment variables of `production`
@@ -619,6 +622,7 @@ KIFF_WINDOWS_SIGNED="${KIFF_WINDOWS_SIGNED}"
 KIFF_APP_STORE_LIVE="${KIFF_APP_STORE_LIVE}"
 KIFF_OFFER_APP_URL="${KIFF_OFFER_APP_URL}"
 KIFF_STORE_STATE="${KIFF_STORE_STATE}"
+KIFF_PICTURE_HOSTS="${KIFF_PICTURE_HOSTS}"
 KIFF_PROOF_OIDC_AUDIENCE="${KIFF_PROOF_OIDC_AUDIENCE}"
 KIFF_PROOF_OIDC_REPOSITORY="${KIFF_PROOF_OIDC_REPOSITORY}"
 KIFF_PROOF_OIDC_REPOSITORY_ID="${KIFF_PROOF_OIDC_REPOSITORY_ID}"
@@ -932,6 +936,7 @@ KIFF_ANCHOR_RPC_URL=\${KIFF_ANCHOR_RPC_URL}
 KIFF_ANCHOR_CONTRACT=\${KIFF_ANCHOR_CONTRACT}
 KIFF_ANCHOR_INTERVAL=\${KIFF_ANCHOR_INTERVAL}
 KIFF_OPS_SUBJECTS=\${KIFF_OPS_SUBJECTS}
+KIFF_PICTURE_HOSTS=\${KIFF_PICTURE_HOSTS}
 RESEND_API_KEY=\${resend_key}
 KIFF_STRIPE_WEBHOOK_SECRET=\${stripe_webhook_secret}
 KIFF_STRIPE_SECRET_KEY=\${stripe_secret_key}
