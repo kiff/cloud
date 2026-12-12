@@ -417,9 +417,9 @@
   },
   {
    "name": "SHOPIFY_CREATE_PRODUCT_VARIANT",
-   "class": "write",
-   "does": "plain",
-   "why": "Adds a variant; it changes no price a customer already pays."
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Adds a variant that a live product sells at its price on the storefront."
   },
   {
    "name": "SHOPIFY_CREATE_PRODUCT_WITH_VARIANTS",
@@ -2253,9 +2253,9 @@
   },
   {
    "name": "SHOPIFY_UPDATE_PRODUCT_IMAGE",
-   "class": "write",
-   "does": "plain",
-   "why": "Edits a product's image."
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Changes an image the storefront shows."
   },
   {
    "name": "SHOPIFY_UPDATE_PRODUCT_METAFIELD",

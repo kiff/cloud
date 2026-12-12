@@ -24,6 +24,8 @@ func TestShopifyTableClassesWhatEachCallDoes(t *testing.T) {
 		{"SHOPIFY_MODIFY_AN_EXISTING_PRODUCT_VARIANT", ClassMoney, "changes a price at checkout"},
 		{"SHOPIFY_CREATE_WEBHOOK_SUBSCRIPTION", ClassIrreversible, "sends the store's events outside"},
 		{"SHOPIFY_CREATE_SCRIPT_TAG", ClassIrreversible, "loads a script on the storefront"},
+		{"SHOPIFY_CREATE_PRODUCT_VARIANT", ClassIrreversible, "sells a new variant on a live product"},
+		{"SHOPIFY_UPDATE_PRODUCT_IMAGE", ClassIrreversible, "changes what the storefront shows"},
 		{"SHOPIFY_CREATE_STOREFRONT_ACCESS_TOKEN", ClassIrreversible, "lets a client in"},
 		{"SHOPIFY_CREATE_CUSTOMER", ClassIrreversible, "can set a customer's password"},
 		{"SHOPIFY_DELETE_METAOBJECT_DEFINITION", ClassDelete, "deletes every metaobject of its type"},
