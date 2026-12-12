@@ -33,4 +33,10 @@ regexes = [
   # still in this branch's history, which the scan of a pull request's commits
   # reads. Allowed by its value alone.
   '''^yBsFmwZQzRR_XHEbkFnlOZ_hkSJqMkJvFKBE24CI0UE$''',
+  # The SHA-256 the access-response contract test first pinned
+  # (gateway/internal/gateway/testdata/access-responses.json): a hash of a
+  # test file, public in both repositories, under a constant whose name made
+  # it read as a key. Replaced since, but still in this branch's history,
+  # which the scan of a pull request's commits reads. Allowed by its value alone.
+  '''^33dfeaaf636dcca4cc896fb832aead5ebc44b610f168eb66e7a7d10f98298ff3$''',
 ]
