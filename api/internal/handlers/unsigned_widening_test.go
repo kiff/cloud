@@ -42,11 +42,15 @@ func TestAWideningWithoutTheApprovalKeyIsRefused(t *testing.T) {
 	type grant struct {
 		action string
 		opens  []string
+		kind   string
 	}
 	cardOf := func(id string, limit int, grants ...grant) []byte {
 		var gs []map[string]any
 		for _, g := range grants {
 			m := map[string]any{"action": g.action}
+			if g.kind != "" {
+				m["kind"] = g.kind
+			}
 			var opens []map[string]any
 			for _, class := range g.opens {
 				opens = append(opens, map[string]any{"class": class})
@@ -60,7 +64,8 @@ func TestAWideningWithoutTheApprovalKeyIsRefused(t *testing.T) {
 			"aggregates": []map[string]any{{"quantity": "sum(amount)", "limit": limit, "window": "calendar_day"}}})
 		return b
 	}
-	opening := func(class string) grant { return grant{"AUTO_REFUND", []string{class}} }
+	opening := func(class string) grant { return grant{"AUTO_REFUND", []string{class}, ""} }
+	kinded := func(kind string) grant { return grant{action: "AUTO_REFUND", kind: kind} }
 	refund := grant{action: "AUTO_REFUND"}
 
 	for _, tc := range []struct {
@@ -72,6 +77,9 @@ func TestAWideningWithoutTheApprovalKeyIsRefused(t *testing.T) {
 		{"a reissue that opens money", cardOf("card-w", 500000, refund), cardOf("card-w", 500000, opening("money"))},
 		{"a reissue that opens delete", cardOf("card-w", 500000, refund), cardOf("card-w", 500000, opening("delete"))},
 		{"a reissue that raises a limit", cardOf("card-w", 500000, refund), cardOf("card-w", 900000, refund)},
+		{"a reissue that only lowers a kind", cardOf("card-w", 500000, kinded("irreversible")), cardOf("card-w", 500000, kinded("write"))},
+		{"a reissue that signs a kind where none was", cardOf("card-w", 500000, refund), cardOf("card-w", 500000, kinded("write"))},
+		{"a reissue that drops a kind", cardOf("card-w", 500000, kinded("delete")), cardOf("card-w", 500000, refund)},
 		{"a Card beside one in force", cardOf("card-w", 500000, refund), cardOf("card-x", 100, refund)},
 		{"a first Card that opens irreversible", nil, cardOf("card-w", 500000, opening("irreversible"))},
 		{"a first Card that opens money", nil, cardOf("card-w", 500000, opening("money"))},
