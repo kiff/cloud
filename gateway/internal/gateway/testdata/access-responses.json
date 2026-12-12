@@ -843,6 +843,24 @@
     }
    },
    "access": false
+  },
+  {
+   "case": "a schema that's a list, not an object: it can't be read, so it's held",
+   "tool": "ACME_GET_ITEM",
+   "response": [],
+   "access": true
+  },
+  {
+   "case": "a schema that's a bare string, not an object: it can't be read, so it's held",
+   "tool": "ACME_GET_ITEM",
+   "response": "not json",
+   "access": true
+  },
+  {
+   "case": "a bare true schema, which allows anything: held",
+   "tool": "ACME_GET_ITEM",
+   "response": true,
+   "access": true
   }
  ]
 }
