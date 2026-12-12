@@ -1,6 +1,8 @@
 package pages
 
 import (
+	"bytes"
+	"context"
 	"strings"
 	"testing"
 	"time"
@@ -43,6 +45,46 @@ func TestTheLineUnderGetItSaysOnlyLiveStores(t *testing.T) {
 		hold(false, false, 0)
 		if got := smallLine(lang); !strings.HasPrefix(got, p.computers+" ") {
 			t.Errorf("%s, neither live: %q", lang, got)
+		}
+	}
+}
+
+// The Wear OS card never says "Soon" of an app nobody has read: until
+// stores.json is read, the card says nothing of when, in every language, even
+// with the deploy's switch off; once it's read and says Wear OS isn't live, the
+// card says "Soon"; once it says it's live, the card links Google Play.
+func TestTheWearCardSaysSoonOnlyWhenStoresSayItIsNotLive(t *testing.T) {
+	t.Cleanup(stores.Reset)
+	WatchLive = false
+	at := time.Now().UTC()
+	hold := func(wear bool) {
+		stores.Hold(stores.State{Version: 1, ReadAt: at,
+			Play: stores.Play{ReadAt: at, Phone: stores.App{Live: true}, Wear: stores.App{Live: wear}, Countries: 110}}, at)
+	}
+	for _, w := range allDownloadWords {
+		soon := getFor(w.Lang).WearOS
+
+		stores.Reset()
+		if html := renderDownload(t, w); strings.Contains(html, soon) {
+			t.Errorf("%s, not read yet: the Wear OS card says %q", w.Lang, soon)
+		}
+
+		hold(false)
+		if html := renderDownload(t, w); !strings.Contains(html, soon) {
+			t.Errorf("%s, read and not live: the Wear OS card doesn't say %q", w.Lang, soon)
+		}
+
+		hold(true)
+		if html := renderDownload(t, w); strings.Contains(html, soon) {
+			t.Errorf("%s, read and live: the Wear OS card says %q", w.Lang, soon)
+		}
+		var buf bytes.Buffer
+		if err := Download(DownloadView{Device: "macos", Desktop: DesktopApps(), W: w, PlayURL: "https://play.google.com/store/apps/details?id=dev.kiff.tafs"}).Render(context.Background(), &buf); err != nil {
+			t.Fatal(err)
+		}
+		html := buf.String()
+		if strings.Contains(html, soon) || !strings.Contains(html, "dl-watch-live dl-os-wearos") {
+			t.Errorf("%s, read and live: the Wear OS card doesn't link Google Play, or still says %q", w.Lang, soon)
 		}
 	}
 }
