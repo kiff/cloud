@@ -118,6 +118,11 @@ type Cards struct {
 	PriceUpTo       func(amount, list string) string
 	ShopKinds       map[string]string
 	PriceReasons    map[string]string
+	// PaysOnly is the ways a purchase rule lets a purchase be paid, in the
+	// owner's order (PayWays' words, numbered and joined by "; "): shown
+	// whenever the rule names ways, since the owner signs them.
+	PaysOnly func(list string) string
+	PayWays  map[string]string
 }
 
 // MoneyStyle is how a language writes an amount: the thousands separator,
