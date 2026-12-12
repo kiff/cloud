@@ -1,0 +1,1025 @@
+{
+ "app": "slack",
+ "what": "The class of every tool in Slack's managed tool list, from what Slack's Web API reference says each call does. A tool listed here is reviewed: its class is the worse of this one and the rules', and a plain write here is served within a Card's write opening without asking.",
+ "classes": {
+  "read": "Reads only. Runs within the Card's scope.",
+  "write": "Changes something at the vendor that can be edited or undone. Held for the owner when the app's writes aren't proved.",
+  "irreversible": "Can't be undone once it runs: finalise (locks or numbers a document), send (reaches a third party), share (gives a person access). Refused until the owner opens it on the Card.",
+  "money": "Moves money, asks for it to move, decides on such a request, or issues or changes a payment instrument. Refused until the owner opens it on the Card, and each payment is still approved on the phone.",
+  "delete": "Removes something. Refused until the owner opens it on the Card."
+ },
+ "does": {
+  "read": "Reads only.",
+  "plain": "Changes something in the workspace that can be edited back, and nothing below.",
+  "outside": "Sends or publishes to people: a message, a reaction, a shared file, a channel notice or a reminder.",
+  "lets_in": "Lets someone in, or sets who may see or act.",
+  "takes_out": "Takes something out or overwrites it.",
+  "money": "Moves money, asks for it to move, decides on such a request, or issues or changes a payment instrument."
+ },
+ "order": [
+  "read",
+  "write",
+  "irreversible",
+  "delete",
+  "money"
+ ],
+ "rule": [
+  "Each row's class follows from what the call does (does): read is read, plain is write, outside and lets_in are irreversible, takes_out is delete, money is money.",
+  "A tool is classed by the worst thing its arguments can do: a canvas made in a channel shows to its members, and a profile change can change the email a person signs in with.",
+  "A row is plain only where Slack's reference shows nothing else the call does.",
+  "A tool not in this list gets its class from the rules and is never a read by default. A tool Slack or the catalog adds is never approved automatically."
+ ],
+ "to_check": "Checked against the managed catalog's Slack list (165 tools: 71 marked read-only, 94 writes). All 165 are here.",
+ "tools": [
+  {
+   "name": "SLACK_ADD_CALL_PARTICIPANTS",
+   "class": "write",
+   "does": "plain",
+   "why": "Records a call's details in Slack; the call itself runs elsewhere."
+  },
+  {
+   "name": "SLACK_ADD_CHANNEL_BOOKMARK",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Puts a link at the top of the channel for every member."
+  },
+  {
+   "name": "SLACK_ADD_EMOJI",
+   "class": "write",
+   "does": "plain",
+   "why": "Adds or renames a custom emoji."
+  },
+  {
+   "name": "SLACK_ADD_EMOJI_ALIAS",
+   "class": "write",
+   "does": "plain",
+   "why": "Adds or renames a custom emoji."
+  },
+  {
+   "name": "SLACK_ADD_ENTERPRISE_USER_TO_WORKSPACE",
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Lets a person into the workspace."
+  },
+  {
+   "name": "SLACK_ADD_REACTION_TO_AN_ITEM",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Shows on the message for everyone in the channel, and can notify its author."
+  },
+  {
+   "name": "SLACK_ADD_REMOTE_FILE",
+   "class": "write",
+   "does": "plain",
+   "why": "Records a file kept elsewhere, shared with no one yet."
+  },
+  {
+   "name": "SLACK_ADD_STAR",
+   "class": "write",
+   "does": "plain",
+   "why": "Stars or unstars an item for this person only."
+  },
+  {
+   "name": "SLACK_ADMIN_CONVERSATIONS_SEARCH",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_API_TEST",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_ARCHIVE_CONVERSATION",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Archives the channel for everyone in it."
+  },
+  {
+   "name": "SLACK_ASSISTANT_SEARCH_CONTEXT",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_ASSISTANT_SEARCH_INFO",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_CLOSE_DM",
+   "class": "write",
+   "does": "plain",
+   "why": "Joins, leaves, opens or closes a conversation for this person."
+  },
+  {
+   "name": "SLACK_COMPLETE_EXTERNAL_FILE_UPLOAD",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Shares a file into the channels it names."
+  },
+  {
+   "name": "SLACK_CONVERT_CHANNEL_TO_PRIVATE",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Everyone who isn't a member loses the channel, and it can't be made public again."
+  },
+  {
+   "name": "SLACK_CREATE_A_REMINDER",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Slackbot messages the person it names at the time it names."
+  },
+  {
+   "name": "SLACK_CREATE_CANVAS",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "A canvas made in a channel shows to everyone in it."
+  },
+  {
+   "name": "SLACK_CREATE_CHANNEL",
+   "class": "write",
+   "does": "plain",
+   "why": "Creates a channel with no one else in it."
+  },
+  {
+   "name": "SLACK_CREATE_CHANNEL_BASED_CONVERSATION",
+   "class": "write",
+   "does": "plain",
+   "why": "Creates a channel with no one else in it."
+  },
+  {
+   "name": "SLACK_CREATE_ENTERPRISE_TEAM",
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Its discoverability can let anyone in the organization join."
+  },
+  {
+   "name": "SLACK_CREATE_SLACK_LIST",
+   "class": "write",
+   "does": "plain",
+   "why": "Creates or edits a list or its items."
+  },
+  {
+   "name": "SLACK_CREATE_SLACK_LIST_ITEM",
+   "class": "write",
+   "does": "plain",
+   "why": "Creates or edits a list or its items."
+  },
+  {
+   "name": "SLACK_CREATE_USER_GROUP",
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "A group's channels are joined by its members, and a mention of it notifies them all."
+  },
+  {
+   "name": "SLACK_CUSTOMIZE_URL_UNFURL",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Sets how a posted link shows to everyone in the conversation."
+  },
+  {
+   "name": "SLACK_DELETES_A_MESSAGE_FROM_A_CHAT",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it for good."
+  },
+  {
+   "name": "SLACK_DELETE_CANVAS",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it for good."
+  },
+  {
+   "name": "SLACK_DELETE_CHANNEL",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it for good."
+  },
+  {
+   "name": "SLACK_DELETE_FILE",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it for good."
+  },
+  {
+   "name": "SLACK_DELETE_FILE_COMMENT",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it for good."
+  },
+  {
+   "name": "SLACK_DELETE_MULTIPLE_SLACK_LIST_ITEMS",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it for good."
+  },
+  {
+   "name": "SLACK_DELETE_REMINDER",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it for good."
+  },
+  {
+   "name": "SLACK_DELETE_SCHEDULED_MESSAGE",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it for good."
+  },
+  {
+   "name": "SLACK_DELETE_SLACK_LIST_ACCESS",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Takes away the access it names."
+  },
+  {
+   "name": "SLACK_DELETE_SLACK_LIST_ITEM",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it for good."
+  },
+  {
+   "name": "SLACK_DELETE_USER_PROFILE_PHOTO",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it for good."
+  },
+  {
+   "name": "SLACK_DISABLE_USER_GROUP",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Turns the group off: its mention stops reaching anyone."
+  },
+  {
+   "name": "SLACK_DOWNLOAD_SLACK_FILE",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_EDIT_CANVAS",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Can replace or delete what the canvas says."
+  },
+  {
+   "name": "SLACK_ENABLE_PUBLIC_SHARING_OF_A_FILE",
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Gives a file a public link anyone can open."
+  },
+  {
+   "name": "SLACK_ENABLE_USER_GROUP",
+   "class": "write",
+   "does": "plain",
+   "why": "Turns the group back on."
+  },
+  {
+   "name": "SLACK_END_CALL",
+   "class": "write",
+   "does": "plain",
+   "why": "Records a call's details in Slack; the call itself runs elsewhere."
+  },
+  {
+   "name": "SLACK_END_DND",
+   "class": "write",
+   "does": "plain",
+   "why": "Sets this person's own status, presence or photo."
+  },
+  {
+   "name": "SLACK_END_SNOOZE",
+   "class": "write",
+   "does": "plain",
+   "why": "Sets this person's own status, presence or photo."
+  },
+  {
+   "name": "SLACK_FETCH_CONVERSATION_HISTORY",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_FETCH_ITEM_REACTIONS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_FETCH_MESSAGE_THREAD_FROM_A_CONVERSATION",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_FETCH_TEAM_INFO",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_FIND_CHANNELS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_FIND_USERS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_FIND_USER_BY_EMAIL_ADDRESS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_GET_AUDIT_ACTION_TYPES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_GET_AUDIT_SCHEMAS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_GET_BOT_USER",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_GET_CALL_INFO",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_GET_CHANNEL_CONVERSATION_PREFERENCES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_GET_REMINDER",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_GET_REMOTE_FILE",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_GET_SLACK_LIST_ITEM",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_GET_TEAM_PROFILE",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_GET_UNREAD_MESSAGES_FROM_USER",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_GET_USER_DND_STATUS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_GET_USER_PRESENCE",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_GET_WORKSPACE_CONNECTIONS_FOR_CHANNEL",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_GET_WORKSPACE_SETTINGS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_INVITE_USERS_TO_A_SLACK_CHANNEL",
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Gives the people it names the channel and its history."
+  },
+  {
+   "name": "SLACK_INVITE_USER_TO_CHANNEL",
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Gives the people it names the channel and its history."
+  },
+  {
+   "name": "SLACK_INVITE_USER_TO_WORKSPACE",
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Lets a person into the workspace."
+  },
+  {
+   "name": "SLACK_JOIN_AN_EXISTING_CONVERSATION",
+   "class": "write",
+   "does": "plain",
+   "why": "Joins, leaves, opens or closes a conversation for this person."
+  },
+  {
+   "name": "SLACK_LEAVE_CONVERSATION",
+   "class": "write",
+   "does": "plain",
+   "why": "Joins, leaves, opens or closes a conversation for this person."
+  },
+  {
+   "name": "SLACK_LIST_ADMIN_APPS_APPROVED",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_LIST_ADMIN_APPS_REQUESTS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_LIST_ADMIN_EMOJI",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_LIST_ALL_CHANNELS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_LIST_ALL_USERS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_LIST_APPROVED_WORKSPACE_INVITE_REQUESTS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_LIST_AUTH_TEAMS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_LIST_AVAILABLE_WORKSPACES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_LIST_CHANNEL_BOOKMARKS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_LIST_CONVERSATIONS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_LIST_CUSTOM_EMOJIS",
+   "class": "write",
+   "does": "plain",
+   "why": "Lists the custom emoji. The catalog doesn't mark it read-only, so it is served as a plain write."
+  },
+  {
+   "name": "SLACK_LIST_DENIED_WORKSPACE_INVITE_REQUESTS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_LIST_ENTERPRISE_TEAMS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_LIST_FILES_WITH_FILTERS_IN_SLACK",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_LIST_IDP_GROUPS_LINKED_TO_CHANNEL",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_LIST_PENDING_WORKSPACE_INVITE_REQUESTS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_LIST_PINNED_ITEMS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_LIST_REMINDERS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_LIST_REMOTE_FILES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_LIST_RESTRICTED_APPS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_LIST_SCHEDULED_MESSAGES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_LIST_SLACK_LIST_ITEMS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_LIST_STARRED_ITEMS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_LIST_UNREAD_CHANNEL_MESSAGES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_LIST_USER_GROUPS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_LIST_USER_GROUP_MEMBERS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_LIST_USER_REACTIONS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_LIST_WORKSPACE_ADMINS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_LIST_WORKSPACE_OWNERS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_LIST_WORKSPACE_USERS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_LOOKUP_CANVAS_SECTIONS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_OPEN_DM",
+   "class": "write",
+   "does": "plain",
+   "why": "Joins, leaves, opens or closes a conversation for this person."
+  },
+  {
+   "name": "SLACK_PIN_ITEM",
+   "class": "write",
+   "does": "plain",
+   "why": "Pins or unpins a message already in the channel."
+  },
+  {
+   "name": "SLACK_READ_AUDIT_LOGS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_REMOVE_CALL_PARTICIPANTS",
+   "class": "write",
+   "does": "plain",
+   "why": "Records a call's details in Slack; the call itself runs elsewhere."
+  },
+  {
+   "name": "SLACK_REMOVE_EMOJI",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Removes the emoji from the workspace and from every message that uses it."
+  },
+  {
+   "name": "SLACK_REMOVE_REACTION_FROM_ITEM",
+   "class": "write",
+   "does": "plain",
+   "why": "Takes back this person's own reaction."
+  },
+  {
+   "name": "SLACK_REMOVE_REMOTE_FILE",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it for good."
+  },
+  {
+   "name": "SLACK_REMOVE_STAR",
+   "class": "write",
+   "does": "plain",
+   "why": "Stars or unstars an item for this person only."
+  },
+  {
+   "name": "SLACK_REMOVE_USER_FROM_CONVERSATION",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Takes the person out of the channel."
+  },
+  {
+   "name": "SLACK_REMOVE_USER_FROM_WORKSPACE",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Takes the person out of the workspace."
+  },
+  {
+   "name": "SLACK_RENAME_CONVERSATION",
+   "class": "write",
+   "does": "plain",
+   "why": "Renames the channel."
+  },
+  {
+   "name": "SLACK_RENAME_EMOJI",
+   "class": "write",
+   "does": "plain",
+   "why": "Adds or renames a custom emoji."
+  },
+  {
+   "name": "SLACK_RESERVE_FILE_UPLOAD",
+   "class": "write",
+   "does": "plain",
+   "why": "Reserves an upload; nothing is shared until it completes."
+  },
+  {
+   "name": "SLACK_RESET_USER_SESSIONS",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Signs the person out of every session."
+  },
+  {
+   "name": "SLACK_RESTRICT_APP_INSTALLATION",
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Decides which apps may be installed, and with them what they reach."
+  },
+  {
+   "name": "SLACK_RETRIEVE_A_USER_S_IDENTITY_DETAILS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_RETRIEVE_CONVERSATION_INFORMATION",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_RETRIEVE_CONVERSATION_MEMBERS_LIST",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_RETRIEVE_CURRENT_USER_DND_STATUS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_RETRIEVE_DETAILED_INFORMATION_ABOUT_A_FILE",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_RETRIEVE_DETAILED_USER_INFORMATION",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_RETRIEVE_MESSAGE_PERMALINK_URL",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_RETRIEVE_USER_PROFILE_INFORMATION",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_REVOKE_FILE_PUBLIC_SHARING",
+   "class": "write",
+   "does": "plain",
+   "why": "Removes a file's public link; the file stays."
+  },
+  {
+   "name": "SLACK_RTM_CONNECT",
+   "class": "write",
+   "does": "plain",
+   "why": "Opens a real-time connection for this app."
+  },
+  {
+   "name": "SLACK_SCHEDULE_MESSAGE",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Posts the message later, at the time it names, with no one asked then."
+  },
+  {
+   "name": "SLACK_SCIM_GET_CONFIG",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_SEARCH_ALL",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_SEARCH_FILES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_SEARCH_MESSAGES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_SEND_EPHEMERAL_MESSAGE",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Posts a message people in the channel or conversation see."
+  },
+  {
+   "name": "SLACK_SEND_MESSAGE",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Posts a message people in the channel or conversation see."
+  },
+  {
+   "name": "SLACK_SEND_ME_MESSAGE",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Posts a message people in the channel or conversation see."
+  },
+  {
+   "name": "SLACK_SET_ADMIN_USER",
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Makes a person an admin or the owner of the workspace."
+  },
+  {
+   "name": "SLACK_SET_CANVAS_ACCESS",
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Sets who may read or edit it."
+  },
+  {
+   "name": "SLACK_SET_CONVERSATION_PREFS",
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Sets who may post in the channel."
+  },
+  {
+   "name": "SLACK_SET_CONVERSATION_PURPOSE",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Posts a notice with its text to everyone in the channel."
+  },
+  {
+   "name": "SLACK_SET_DEFAULT_CHANNELS",
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Every new member joins these channels and reads their history."
+  },
+  {
+   "name": "SLACK_SET_DND_DURATION",
+   "class": "write",
+   "does": "plain",
+   "why": "Sets this person's own status, presence or photo."
+  },
+  {
+   "name": "SLACK_SET_PROFILE_PHOTO",
+   "class": "write",
+   "does": "plain",
+   "why": "Sets this person's own status, presence or photo."
+  },
+  {
+   "name": "SLACK_SET_READ_CURSOR_IN_A_CONVERSATION",
+   "class": "write",
+   "does": "plain",
+   "why": "Joins, leaves, opens or closes a conversation for this person."
+  },
+  {
+   "name": "SLACK_SET_SLACK_LIST_ACCESS",
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Sets who may read or edit it."
+  },
+  {
+   "name": "SLACK_SET_THE_TOPIC_OF_A_CONVERSATION",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Posts a notice with its text to everyone in the channel."
+  },
+  {
+   "name": "SLACK_SET_USER_PRESENCE",
+   "class": "write",
+   "does": "plain",
+   "why": "Sets this person's own status, presence or photo."
+  },
+  {
+   "name": "SLACK_SET_USER_PROFILE",
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "An admin can change another person's profile, the email they sign in with included."
+  },
+  {
+   "name": "SLACK_SET_WORKSPACES_FOR_CHANNEL",
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Shares the channel with the other workspaces it names."
+  },
+  {
+   "name": "SLACK_SET_WORKSPACE_DESCRIPTION",
+   "class": "write",
+   "does": "plain",
+   "why": "Sets the workspace's name, description or icon."
+  },
+  {
+   "name": "SLACK_SET_WORKSPACE_ICON",
+   "class": "write",
+   "does": "plain",
+   "why": "Sets the workspace's name, description or icon."
+  },
+  {
+   "name": "SLACK_SET_WORKSPACE_NAME",
+   "class": "write",
+   "does": "plain",
+   "why": "Sets the workspace's name, description or icon."
+  },
+  {
+   "name": "SLACK_SET_WORKSPACE_OWNER",
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Makes a person an admin or the owner of the workspace."
+  },
+  {
+   "name": "SLACK_SHARE_REMOTE_FILE",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Shares a file into the channels it names."
+  },
+  {
+   "name": "SLACK_START_CALL",
+   "class": "write",
+   "does": "plain",
+   "why": "Records a call's details in Slack; the call itself runs elsewhere."
+  },
+  {
+   "name": "SLACK_TEST_AUTH",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "SLACK_UNARCHIVE_CHANNEL",
+   "class": "write",
+   "does": "plain",
+   "why": "Brings an archived channel back."
+  },
+  {
+   "name": "SLACK_UNPIN_ITEM",
+   "class": "write",
+   "does": "plain",
+   "why": "Pins or unpins a message already in the channel."
+  },
+  {
+   "name": "SLACK_UPDATES_A_SLACK_MESSAGE",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Changes a message people have already read."
+  },
+  {
+   "name": "SLACK_UPDATE_CALL_INFO",
+   "class": "write",
+   "does": "plain",
+   "why": "Records a call's details in Slack; the call itself runs elsewhere."
+  },
+  {
+   "name": "SLACK_UPDATE_REMOTE_FILE",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Changes a shared file's title, link or preview where people see it."
+  },
+  {
+   "name": "SLACK_UPDATE_SLACK_LIST",
+   "class": "write",
+   "does": "plain",
+   "why": "Creates or edits a list or its items."
+  },
+  {
+   "name": "SLACK_UPDATE_SLACK_LIST_ITEM",
+   "class": "write",
+   "does": "plain",
+   "why": "Creates or edits a list or its items."
+  },
+  {
+   "name": "SLACK_UPDATE_USER_GROUP",
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "A group's channels are joined by its members, and a mention of it notifies them all."
+  },
+  {
+   "name": "SLACK_UPDATE_USER_GROUP_MEMBERS",
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "A group's channels are joined by its members, and a mention of it notifies them all."
+  },
+  {
+   "name": "SLACK_UPLOAD_OR_CREATE_A_FILE_IN_SLACK",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Shares a file into the channels it names."
+  },
+  {
+   "name": "SLACK_WHO_AM_I",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  }
+ ]
+}
