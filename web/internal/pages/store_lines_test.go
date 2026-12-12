@@ -110,3 +110,32 @@ func TestTheWearCardSaysSoonOnlyWhenStoresSayItIsNotLive(t *testing.T) {
 		}
 	}
 }
+
+// The direct downloads are betas, as their own releases say, and the line says
+// so in every language; the Mac App Store's app isn't, so it's named apart,
+// only while stores.json says its listing is live.
+func TestTheLineUnderGetItSaysTheDirectDownloadsAreBetas(t *testing.T) {
+	t.Cleanup(stores.Reset)
+	at := time.Now().UTC()
+	hold := func(mac bool) {
+		stores.Hold(stores.State{Version: 1, ReadAt: at,
+			Play:     stores.Play{ReadAt: at, Phone: stores.App{Live: true}, Countries: 110},
+			AppStore: stores.AppStore{ReadAt: at, IPhone: stores.App{Live: true}, Mac: stores.App{Live: mac}}}, at)
+	}
+	for lang, p := range smallByLang {
+		if !strings.Contains(strings.ToLower(p.computers), "beta") && !strings.Contains(strings.ToLower(p.computers), "bêta") && !strings.Contains(strings.ToLower(p.computers), "bèta") {
+			t.Errorf("%s: the direct downloads aren't called a beta: %q", lang, p.computers)
+		}
+		if strings.Contains(strings.ToLower(p.macStore), "beta") {
+			t.Errorf("%s: the Mac App Store's app is called a beta: %q", lang, p.macStore)
+		}
+		hold(true)
+		if got := smallLine(lang); !strings.Contains(got, p.iphone+" "+p.macStore+" "+p.computers+" ") {
+			t.Errorf("%s, the Mac App Store live: %q", lang, got)
+		}
+		hold(false)
+		if got := smallLine(lang); strings.Contains(got, p.macStore) {
+			t.Errorf("%s, the Mac App Store not live: still said: %q", lang, got)
+		}
+	}
+}
