@@ -417,9 +417,9 @@
   },
   {
    "name": "SHOPIFY_CREATE_PRODUCT_VARIANT",
-   "class": "irreversible",
-   "does": "outside",
-   "why": "Adds a variant that a live product sells at its price on the storefront."
+   "class": "money",
+   "does": "money",
+   "why": "Adds a variant with its price, which an active product sells at once: what customers pay."
   },
   {
    "name": "SHOPIFY_CREATE_PRODUCT_WITH_VARIANTS",

@@ -3,6 +3,7 @@ package gateway
 import (
 	"encoding/json"
 	"os"
+	"slices"
 	"testing"
 )
 
@@ -24,7 +25,7 @@ func TestShopifyTableClassesWhatEachCallDoes(t *testing.T) {
 		{"SHOPIFY_MODIFY_AN_EXISTING_PRODUCT_VARIANT", ClassMoney, "changes a price at checkout"},
 		{"SHOPIFY_CREATE_WEBHOOK_SUBSCRIPTION", ClassIrreversible, "sends the store's events outside"},
 		{"SHOPIFY_CREATE_SCRIPT_TAG", ClassIrreversible, "loads a script on the storefront"},
-		{"SHOPIFY_CREATE_PRODUCT_VARIANT", ClassIrreversible, "sells a new variant on a live product"},
+		{"SHOPIFY_CREATE_PRODUCT_VARIANT", ClassMoney, "sells a new variant at its price"},
 		{"SHOPIFY_UPDATE_PRODUCT_IMAGE", ClassIrreversible, "changes what the storefront shows"},
 		{"SHOPIFY_CREATE_STOREFRONT_ACCESS_TOKEN", ClassIrreversible, "lets a client in"},
 		{"SHOPIFY_CREATE_CUSTOMER", ClassIrreversible, "can set a customer's password"},
@@ -88,6 +89,62 @@ func TestShopifyRowsClassMatchesWhatTheyDo(t *testing.T) {
 		want, ok := byEffect[tool.Does]
 		if !ok || tool.Class != want || tool.Why == "" {
 			t.Errorf("%s: class %s for %q, want %s with a reason", tool.Name, tool.Class, tool.Does, want)
+		}
+	}
+}
+
+// shopifyPlainWrites are the only Shopify tools the table proves a plain
+// write, served without asking: each changes something in the store that can
+// be edited back, and nothing else. A row the file lowers to write, from any
+// class and whatever its stated effect, is caught here.
+var shopifyPlainWrites = []string{
+	"SHOPIFY_ADD_PRODUCT_TO_CUSTOM_COLLECTION", "SHOPIFY_ADJUST_INVENTORY_LEVEL", "SHOPIFY_APPLY_FULFILLMENT_HOLD",
+	"SHOPIFY_CANCEL_BULK_OPERATION", "SHOPIFY_CLOSE_ORDER", "SHOPIFY_CONNECT_INVENTORY_LEVEL",
+	"SHOPIFY_CREATE_A_METAFIELD", "SHOPIFY_CREATE_CUSTOMER_ADDRESS", "SHOPIFY_CREATE_MARKETING_ENGAGEMENTS",
+	"SHOPIFY_CREATE_METAFIELD", "SHOPIFY_CREATE_PRODUCT_METAFIELD", "SHOPIFY_CREATE_PRODUCT_RESOURCE_FEEDBACK",
+	"SHOPIFY_CREATE_RESOURCE_FEEDBACK", "SHOPIFY_ENABLE_STANDARD_METAOBJECT_DEFINITION", "SHOPIFY_MOVE_FULFILLMENT_ORDER",
+	"SHOPIFY_OPEN_FULFILLMENT_ORDER", "SHOPIFY_PIN_METAFIELD_DEFINITION", "SHOPIFY_REOPEN_CLOSED_ORDER",
+	"SHOPIFY_RESCHEDULE_FULFILLMENT_ORDER", "SHOPIFY_SET_DEFAULT_CUSTOMER_ADDRESS",
+	"SHOPIFY_SET_FULFILLMENT_ORDERS_DEADLINE", "SHOPIFY_SET_INVENTORY_LEVEL", "SHOPIFY_UPDATE_INVENTORY_ITEM",
+	"SHOPIFY_UPDATE_METAFIELD_BY_ID", "SHOPIFY_UPDATE_PRODUCT_METAFIELD", "SHOPIFY_UPDATE_SMART_COLLECTION_ORDER",
+	"SHOPIFY_UPLOAD_DISPUTE_EVIDENCE_FILE",
+}
+
+// shopifyClassCounts are the table's rows per class. A row moved from one
+// class to another changes them.
+var shopifyClassCounts = map[Class]int{ClassRead: 207, ClassWrite: 27, ClassIrreversible: 60, ClassDelete: 41, ClassMoney: 46}
+
+func TestTheShopifyTableKeepsItsPlainWritesAndCounts(t *testing.T) {
+	raw, err := os.ReadFile("classes/shopify.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var table struct {
+		Tools []struct {
+			Name  string `json:"name"`
+			Class Class  `json:"class"`
+		} `json:"tools"`
+	}
+	if err := json.Unmarshal(raw, &table); err != nil {
+		t.Fatal(err)
+	}
+	by := map[string]Class{}
+	counts := map[Class]int{}
+	for _, tool := range table.Tools {
+		by[tool.Name] = tool.Class
+		counts[tool.Class]++
+		if tool.Class == ClassWrite && !slices.Contains(shopifyPlainWrites, tool.Name) {
+			t.Errorf("%s is a plain write in the file, and no review says so", tool.Name)
+		}
+	}
+	for _, n := range shopifyPlainWrites {
+		if by[n] != ClassWrite {
+			t.Errorf("%s: %q, want write", n, by[n])
+		}
+	}
+	for c, want := range shopifyClassCounts {
+		if counts[c] != want {
+			t.Errorf("%s rows: %d, want %d", c, counts[c], want)
 		}
 	}
 }
