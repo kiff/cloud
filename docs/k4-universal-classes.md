@@ -161,6 +161,8 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
 | Composio | `GMAIL_SEND_EMAIL` | app prefix dropped, verb `send_` | `irreversible` |
 | Composio | `GMAIL_LIST_THREADS` | readOnlyHint, verb `list_` after the prefix | `read` |
 | Composio | `OUTLOOK_QUERY_EMAILS` | readOnlyHint, verb `query_` after the prefix | `read` (two agree); without the hint, `irreversible`, closed |
+| Composio | `AGENT_MAIL_LIST_INBOXES` on the `agent-mail` connection | readOnlyHint, verb `list_` after the connection's app (`agent_mail`, both words) | `read` |
+| Composio | `MICROSOFT_TEAMS_LIST_TEAM_MEMBERS` on the `microsoft-teams` connection | readOnlyHint, verb `list_`, noun `team` after the app | `irreversible` (the app's own `teams` never raises) |
 | Composio | `NOTION_DO_THING` (made up) | no annotation, no known verb or noun | `irreversible`, closed |
 
 **Qonto's 32 granted scopes:** a grant's scopes say what the sign-in allows as a whole, not what each tool needs, so they
