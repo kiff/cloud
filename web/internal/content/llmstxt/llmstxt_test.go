@@ -22,3 +22,25 @@ func TestWhereThePlansAreSold(t *testing.T) {
 		}
 	}
 }
+
+// The download line says what the download page and /tafs say: the Mac App
+// Store first for macOS 13 or later, and every direct download a beta.
+func TestTheDownloadLineSaysWhichAreBetas(t *testing.T) {
+	t.Parallel()
+	body := Content()
+	i := strings.Index(body, "For computers:")
+	if i < 0 {
+		t.Fatal("llms.txt has no computers sentence")
+	}
+	line := body[i:]
+	line = line[:strings.Index(line, "\n")]
+	store, betas := strings.Index(line, "the Mac App Store for macOS 13 or later"), strings.Index(line, "the direct downloads, each a beta:")
+	if store < 0 || betas < store {
+		t.Errorf("the Mac App Store first, then the direct downloads as betas: %q", line)
+	}
+	for _, d := range []string{"macOS 12 (Monterey)", "Windows 10 or 11", "Linux"} {
+		if j := strings.Index(line, d); j < betas {
+			t.Errorf("%s isn't among the betas: %q", d, line)
+		}
+	}
+}
