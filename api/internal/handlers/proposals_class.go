@@ -32,6 +32,10 @@ const (
 	GatewayClassArgsParam     = "kiff_class_args"
 	GatewayClassByParam       = "kiff_class_by"
 	GatewayClassReviewedParam = "kiff_class_reviewed"
+	// GatewayClassFloorParam is the lowest class a Card's signed kind may
+	// give the call, as the gateway read its tables for it
+	// (gateway.ClassFloorParam).
+	GatewayClassFloorParam = "kiff_class_floor"
 )
 
 // callClass is a call's class as the gateway sent it.
@@ -40,6 +44,7 @@ type callClass struct {
 	args     map[string]string
 	by       string
 	reviewed bool
+	floor    string
 }
 
 // takeClass takes the class parameters out of a gateway call's parameters,
@@ -53,12 +58,13 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	a, okArgs := prop.Parameters[GatewayClassArgsParam]
 	by, okBy := prop.Parameters[GatewayClassByParam]
 	reviewed, okReviewed := prop.Parameters[GatewayClassReviewedParam]
-	if !okClass && !okArgs && !okBy && !okReviewed {
+	floor, okFloor := prop.Parameters[GatewayClassFloorParam]
+	if !okClass && !okArgs && !okBy && !okReviewed && !okFloor {
 		return callClass{}, prop
 	}
 	params := make(map[string]any, len(prop.Parameters))
 	for k, p := range prop.Parameters {
-		if k != GatewayClassParam && k != GatewayClassArgsParam && k != GatewayClassByParam && k != GatewayClassReviewedParam {
+		if k != GatewayClassParam && k != GatewayClassArgsParam && k != GatewayClassByParam && k != GatewayClassReviewedParam && k != GatewayClassFloorParam {
 			params[k] = p
 		}
 	}
@@ -70,6 +76,7 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 	out.class, _ = c.(string)
 	out.by, _ = by.(string)
 	out.reviewed, _ = reviewed.(bool)
+	out.floor, _ = floor.(string)
 	if m, ok := a.(map[string]any); ok {
 		out.args = map[string]string{}
 		for k, v := range m {
@@ -79,6 +86,12 @@ func takeClass(ctx context.Context, spec domain.Spec, prop kiffproposal.ActionPr
 		}
 	}
 	return out, prop
+}
+
+// kindReader reads the owner's signed kinds over the Cards covering a call
+// (mandate.Authorizer.KindClass).
+type kindReader interface {
+	KindClass(ctx context.Context, tenantID string, req mandate.Request) (string, error)
 }
 
 type classKey struct{}
@@ -124,6 +137,24 @@ func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *ma
 	if req.Class == "" {
 		req.Class = "write"
 	}
+	req.ClassFloor = c.floor
+	// The owner's signed kinds (Grant.Kind): the strictest over the Cards
+	// covering the call, each floored at what the gateway read now. A kind
+	// that can't be read is never a lower class: the call is decided as at
+	// least irreversible, asked each time.
+	byKind, unread := false, false
+	if kr, ok := h.mandates.(kindReader); ok {
+		k, err := kr.KindClass(ctx, tenant, *req)
+		switch {
+		case err != nil:
+			unread = true
+			if mandate.ClassRank(req.Class) < mandate.ClassRank(mandate.ClassIrreversible) {
+				req.Class, byKind = mandate.ClassIrreversible, true
+			}
+		case k != req.Class:
+			req.Class, byKind = k, true
+		}
+	}
 	// The universal classes' carry-over (mandate.CarriedOver): only for an
 	// account with a switch time, and only what the gateway says "unknown is
 	// closed" alone made irreversible.
@@ -134,7 +165,7 @@ func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *ma
 	// or KIFF within the Card's limits): never asked a second time.
 	if (req.Class == mandate.ClassMoney || req.Class == mandate.ClassIrreversible) && req.OwnerAsk == "" && !purchaseDecided(ctx) {
 		code := words.OwnerAskEachCall
-		if req.Class == mandate.ClassIrreversible && !c.reviewed {
+		if req.Class == mandate.ClassIrreversible && !c.reviewed && !byKind {
 			code = words.OwnerAskUnknownMoney
 		}
 		req.OwnerAsk = code
@@ -147,7 +178,7 @@ func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *ma
 		// tool, which its owner signs once at setup: such a Card's count
 		// answers it, as a reviewed irreversible call's does. Money never: it
 		// asks each call.
-		req.OwnerAskUnlessCounted = req.Class == mandate.ClassIrreversible && (c.reviewed || c.by == mandate.ClassByUnproved)
+		req.OwnerAskUnlessCounted = req.Class == mandate.ClassIrreversible && !unread && (c.reviewed || c.by == mandate.ClassByUnproved || byKind)
 	}
 	// Beside a run's hold, the call's own ask stays (Request.OwnAsks): the
 	// one its tool, refund or invoice asked with, which no count answers, or
@@ -157,7 +188,7 @@ func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *ma
 		if toolOwnerAskFrom(ctx) != "" {
 			*req = mandate.WithOwnAsk(*req, false)
 		} else if (req.Class == mandate.ClassMoney || req.Class == mandate.ClassIrreversible) && !purchaseDecided(ctx) {
-			*req = mandate.WithOwnAsk(*req, req.Class == mandate.ClassIrreversible && (c.reviewed || c.by == mandate.ClassByUnproved))
+			*req = mandate.WithOwnAsk(*req, req.Class == mandate.ClassIrreversible && !unread && (c.reviewed || c.by == mandate.ClassByUnproved || byKind))
 		}
 	}
 }

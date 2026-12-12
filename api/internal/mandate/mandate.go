@@ -314,6 +314,15 @@ type Grant struct {
 	// Purchase is how a purchase under this grant is decided (Thune): ask
 	// each time, or buy within these limits. Nil: no purchases.
 	Purchase *PurchaseRule `json:",omitempty"`
+	// Kind is the class the owner signed for the action's tool (KindClass):
+	// write, irreversible or delete. It may be stricter than KIFF's class
+	// for the tool, or lower than a class KIFF only guessed from the tool's
+	// name, never below the floor the gateway reads from its tables on each
+	// call. Empty: the call's class is KIFF's, as before.
+	Kind string `json:",omitempty"`
+	// KindFrom is where the kind shown came from (reviewed, app, guess or
+	// person), for the apps to draw. KIFF never decides on it.
+	KindFrom string `json:",omitempty"`
 }
 
 // ResourceScope limits a grant to calls whose string parameter is one

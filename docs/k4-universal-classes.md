@@ -159,6 +159,18 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
   `kiff_class_reviewed`, which an agent can't set. Any other irreversible call, whether by a rule's verb (`send_funds`)
   or by "unknown is closed", on a custom or unreviewed route, **asks the owner each time** whatever the Card counts: it
   can be money moved under a verb that isn't money's, and a count bounds calls, not amounts.
+- **The owner's signed kind** (`Grant.Kind`: `write`, `irreversible` or `delete`, with `kind_from` for the apps to
+  draw). At setup the person sees each tool's kind and may change it. On each call the gateway sends
+  `kiff_class_floor`, the lowest class a Card may give that tool, read from the tables now:
+  - the class itself for a reviewed row, a reviewed catalog profile, a control-host tool, the app's destructive mark,
+    money, a name that hands out access, or an unknown verb;
+  - otherwise one step below it (delete to irreversible, irreversible to write), never to a read.
+  - KIFF decides the call by each covering Card's kind floored there, or by the gateway's class where a Card signed no
+    kind, taking the strictest over the Cards (`mandate.KindClass`).
+  - A raised kind asks as an irreversible call does, unless the Card opens and counts it. A kind KIFF can't read makes
+    the call at least irreversible, asked each time.
+  - A row or mark added after signing raises the call at once. `asksEveryCall` (money, `hands_out`, the owner ask) is
+    set in the gateway first and no kind changes it.
 - **A write no review proves is closed too** (from real tools: a subscription that bills a saved
   card, a mail rule that forwards every later mail, a deploy key, a guest, a public post, an archive of many records,
   each named as a plain write). A name can't say what a call does, so a `write` is a `write` only when review says
