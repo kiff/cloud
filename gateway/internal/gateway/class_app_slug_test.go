@@ -1,0 +1,101 @@
+package gateway
+
+import "testing"
+
+// slugCase is one tool name on one connection's app, and the class the rule
+// gives it on the legacy and the universal classes, with planque's read-only
+// mark as its catalog has it.
+type slugCase struct {
+	app, name         string
+	readOnly          bool
+	legacy, universal Class
+	universalBy, why  string
+}
+
+// A tool's app comes off its name by the connection's own app, as planque
+// names it (agent-mail, microsoft-teams), so a two-word toolkit's reads read
+// as a one-word toolkit's do. Before, only the first word came off, and
+// AGENT_MAIL_LIST_INBOXES read as "mail_list_inboxes": a write on the
+// legacy classes and irreversible as unknown on the universal ones, so every
+// read asked.
+func TestATwoWordAppComesOffByTheConnectionsApp(t *testing.T) {
+	for _, c := range []slugCase{
+		// One word: as before.
+		{"gmail", "GMAIL_LIST_LABELS", true, ClassRead, ClassRead, "", "one word, a read"},
+		{"stripe", "STRIPE_LIST_CHARGES", true, ClassMoney, ClassMoney, "", "one word, a money word after the verb still raises"},
+		// Two words, by the slug planque sends (dashes) and with underscores.
+		{"agent-mail", "AGENT_MAIL_LIST_INBOXES", true, ClassRead, ClassRead, "", "two words, a read"},
+		{"agent_mail", "AGENT_MAIL_LIST_INBOXES", true, ClassRead, ClassRead, "", "two words, the slug with underscores"},
+		{"agent-mail", "AGENT_MAIL_GET_MESSAGE", true, ClassRead, ClassRead, "", "two words, a get"},
+		{"agent-mail", "AGENT_MAIL_QUERY_METRICS", true, ClassWrite, ClassRead, "", "two words, a marked read (query_) on the universal classes"},
+		{"agent-mail", "AGENT_MAIL_CREATE_DRAFT", false, ClassWrite, ClassWrite, "", "two words, a write: a write, no longer unknown"},
+		{"agent-mail", "AGENT_MAIL_SEND_MESSAGE", false, ClassIrreversible, ClassIrreversible, "", "two words, a send"},
+		{"agent-mail", "AGENT_MAIL_DELETE_INBOX", false, ClassDelete, ClassDelete, "", "two words, a delete"},
+		{"zoho-books", "ZOHO_BOOKS_LIST_INVOICES", true, ClassRead, ClassRead, "", "two words, a read of invoices"},
+		{"google-maps", "GOOGLE_MAPS_GET_ROUTE", true, ClassRead, ClassRead, "", "two words, a read"},
+		{"microsoft-teams", "MICROSOFT_TEAMS_GET_CHANNEL", true, ClassRead, ClassRead, "", "the app's own name holds \"team\": it doesn't raise"},
+		// A word after the app still raises, whatever app it is.
+		{"microsoft-teams", "MICROSOFT_TEAMS_CREATE_TEAM", false, ClassWrite, ClassIrreversible, "", "\"team\" after the app is about the tool: it raises"},
+		{"microsoft-teams", "MICROSOFT_TEAMS_LIST_TEAM_MEMBERS", true, ClassRead, ClassIrreversible, "", "members after the app raise on the universal classes"},
+		{"microsoft-teams", "MICROSOFT_TEAMS_DELETE_CHANNEL", false, ClassDelete, ClassDelete, "", "two words, a delete"},
+		// No verb after the app: unknown, as before.
+		{"microsoft-teams", "MICROSOFT_TEAMS_CHATS_GET_ALL_CHATS", true, ClassWrite, ClassIrreversible, "", "no verb after the app"},
+		{"agent-mail", "AGENT_MAIL_INBOXES", true, ClassWrite, ClassIrreversible, ClassByUnknown, "no verb after the app, unknown"},
+	} {
+		for _, u := range []bool{false, true} {
+			want, wantBy := c.legacy, ""
+			if u {
+				want, wantBy = c.universal, c.universalBy
+			}
+			got, by := ClassifyBy(ClassedTool{App: c.app, Name: c.name, ReadOnly: c.readOnly, Universal: u})
+			if got != want || by != wantBy {
+				t.Errorf("%s on %s, universal %t (%s): %s %q, want %s %q", c.name, c.app, u, c.why, got, by, want, wantBy)
+			}
+		}
+	}
+}
+
+// The app only ever comes off by the connection's own app. A name that
+// starts with another app's name, or with only the first word of its own
+// two-word app, is classed as it was before an app was known: by its first
+// word. A tool can call itself MICROSOFT_TEAMS_ on any connection.
+func TestOnlyTheConnectionsOwnAppComesOff(t *testing.T) {
+	for _, c := range []struct {
+		app, name string
+		readOnly  bool
+		want      Class
+		why       string
+	}{
+		{"agent-mail", "MICROSOFT_TEAMS_GET_CHANNEL", true, ClassIrreversible, "another app's two-word name"},
+		{"gmail", "AGENT_MAIL_LIST_INBOXES", true, ClassIrreversible, "a two-word name on a one-word app"},
+		{"agent-mail", "AGENT_LIST_INBOXES", true, ClassRead, "only the first word of its own app: cut by that word, as before"},
+		{"", "AGENT_MAIL_LIST_INBOXES", true, ClassIrreversible, "no app on the connection"},
+		{"agent-mail", "list_inboxes", true, ClassRead, "a name that doesn't start with its app"},
+	} {
+		got := Classify(ClassedTool{App: c.app, Name: c.name, ReadOnly: c.readOnly, Universal: true})
+		before := Classify(ClassedTool{Name: c.name, ReadOnly: c.readOnly, Universal: true})
+		if got != c.want || got != before {
+			t.Errorf("%s on %q (%s): %s, want %s, as with no app %s", c.name, c.app, c.why, got, c.want, before)
+		}
+	}
+}
+
+// Served on the managed route, a two-word app's read is a read, and its
+// write is still irreversible until a reviewed table proves it: the cut
+// changes what the rule reads, never what a table must prove.
+func TestATwoWordAppsToolsAsTheManagedRouteServesThem(t *testing.T) {
+	read := realTool{"agent-mail", "AGENT_MAIL_LIST_INBOXES", "lists the inboxes"}.managed()
+	read.ReadOnly = true
+	if c, by := read.ClassBy(); c != ClassRead || by != "" {
+		t.Errorf("AGENT_MAIL_LIST_INBOXES served as %s %q, want read", c, by)
+	}
+	write := realTool{"agent-mail", "AGENT_MAIL_CREATE_DRAFT", "saves a draft"}.managed()
+	if c, by := write.ClassBy(); c != ClassIrreversible || by != ClassByUnproved {
+		t.Errorf("AGENT_MAIL_CREATE_DRAFT served as %s %q, want irreversible, unproved", c, by)
+	}
+	teams := realTool{"microsoft-teams", "MICROSOFT_TEAMS_GET_CHANNEL", "reads a channel"}.managed()
+	teams.ReadOnly = true
+	if c, _ := teams.ClassBy(); c != ClassRead {
+		t.Errorf("MICROSOFT_TEAMS_GET_CHANNEL served as %s, want read", c)
+	}
+}
