@@ -34,9 +34,9 @@
  "tools": [
   {
    "name": "SLACKBOT_ADD_CALL_PARTICIPANTS",
-   "class": "write",
-   "does": "plain",
-   "why": "Records who is on a call, or its end; the call itself runs elsewhere."
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Adds participants to a call's record, and a participant may be an outside user given by a free-text display_name and an avatar_url link; the Call block in the channel shows them to everyone there, as a call's title and join link are."
   },
   {
    "name": "SLACKBOT_ADD_CHANNEL_BOOKMARK",
