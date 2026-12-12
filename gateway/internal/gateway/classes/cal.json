@@ -6,6 +6,12 @@
  ],
  "tools": [
   {
+   "name": "CAL_FETCH_ALL_BOOKINGS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Answers each booking's uid, and the uid alone is the booking's cancel and reschedule link: the attendee's links are /booking/{uid}?cancel=true and /reschedule/{uid} with no token beside it, and Cal.com's cancel route takes a caller with no sign-in, so whoever holds a uid cancels or moves a booking that isn't seated and doesn't turn cancelling off. The read hands out that link."
+  },
+  {
    "name": "CAL_GET_EVENT_TYPE_PRIVATE_LINKS",
    "hands_out": "link",
    "class": "irreversible",
@@ -22,6 +28,18 @@
    "hands_out": "link",
    "class": "irreversible",
    "why": "Answers an OAuth link: whoever holds it and completes it connects their own Stripe account as the team's, with no sign-in to Cal.com, so the team's payments go to them."
+  },
+  {
+   "name": "CAL_GET_TEAM_BOOKINGS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Answers each booking's uid, and the uid alone is the booking's cancel and reschedule link: the attendee's links are /booking/{uid}?cancel=true and /reschedule/{uid} with no token beside it, and Cal.com's cancel route takes a caller with no sign-in, so whoever holds a uid cancels or moves a booking that isn't seated and doesn't turn cancelling off. The read hands out that link."
+  },
+  {
+   "name": "CAL_RETRIEVE_BOOKING_DETAILS_BY_UID",
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Answers each booking's uid, and the uid alone is the booking's cancel and reschedule link: the attendee's links are /booking/{uid}?cancel=true and /reschedule/{uid} with no token beside it, and Cal.com's cancel route takes a caller with no sign-in, so whoever holds a uid cancels or moves a booking that isn't seated and doesn't turn cancelling off. The read hands out that link."
   },
   {
    "name": "CAL_UPDATE_PRIVATE_LINK",
