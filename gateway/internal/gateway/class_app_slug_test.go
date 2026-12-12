@@ -89,9 +89,15 @@ func TestATwoWordAppsToolsAsTheManagedRouteServesThem(t *testing.T) {
 	if c, by := read.ClassBy(); c != ClassRead || by != "" {
 		t.Errorf("AGENT_MAIL_LIST_INBOXES served as %s %q, want read", c, by)
 	}
-	write := realTool{"agent-mail", "AGENT_MAIL_CREATE_DRAFT", "saves a draft"}.managed()
+	// A two-word app's write with no reviewed table is a write no review
+	// proves, so it's held closed; Agent Mail's table proves its drafts.
+	write := realTool{"zoho-books", "ZOHO_BOOKS_UPDATE_ITEM", "edits an item"}.managed()
 	if c, by := write.ClassBy(); c != ClassIrreversible || by != ClassByUnproved {
-		t.Errorf("AGENT_MAIL_CREATE_DRAFT served as %s %q, want irreversible, unproved", c, by)
+		t.Errorf("ZOHO_BOOKS_UPDATE_ITEM served as %s %q, want irreversible, unproved", c, by)
+	}
+	draft := realTool{"agent-mail", "AGENT_MAIL_CREATE_DRAFT", "saves a draft"}.managed()
+	if c, by := draft.ClassBy(); c != ClassWrite || by == ClassByUnproved {
+		t.Errorf("AGENT_MAIL_CREATE_DRAFT served as %s %q, want write, by its table", c, by)
 	}
 	teams := realTool{"microsoft-teams", "MICROSOFT_TEAMS_GET_CHANNEL", "reads a channel"}.managed()
 	teams.ReadOnly = true
