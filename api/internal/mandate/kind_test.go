@@ -85,3 +85,50 @@ func TestAGrantsKindIsValidated(t *testing.T) {
 		t.Error("kind_from coach taken")
 	}
 }
+
+// A kind lowered on one entity state's grant widens the Card, as KindClass
+// decides that state on its own; so does a kind dropped, which reads KIFF's
+// class (lower than delete for a write). Raising, or keeping, widens nothing.
+// Category: authority
+// Attack: a Card in force is reissued with one state's kind lowered beside a stricter state, or with its kind dropped, so the reissue needs no fingerprint
+// Refused: each is listed as a widening, so it takes the approval key
+func TestALoweredKindWidensTheCardStateByState(t *testing.T) {
+	twoStates := func(paid, open string) mandate.Mandate {
+		m := spendMandate(500000)
+		m.Grants = []mandate.Grant{{Action: "REFUND_INVOICE", EntityStates: []string{"PAID"}, Kind: paid},
+			{Action: "REFUND_INVOICE", EntityStates: []string{"OPEN"}, Kind: open}}
+		return m
+	}
+	lowers := func(ws []mandate.Widening) bool {
+		for _, w := range ws {
+			if w.Kind == "kind" {
+				return true
+			}
+		}
+		return false
+	}
+	for _, c := range []struct {
+		name      string
+		cur, next mandate.Mandate
+		widens    bool
+	}{
+		{"one state lowered beside a stricter one", twoStates("irreversible", "irreversible"), twoStates("write", "irreversible"), true},
+		{"one state lowered beside delete", twoStates("irreversible", "delete"), twoStates("write", "delete"), true},
+		{"a kind dropped", kindCard("a", "delete"), kindCard("a", ""), true},
+		{"a kind signed where none was", kindCard("a", ""), kindCard("a", "write"), true},
+		{"a kind raised", twoStates("write", "irreversible"), twoStates("irreversible", "irreversible"), false},
+		{"the same kinds", twoStates("write", "delete"), twoStates("write", "delete"), false},
+	} {
+		cur := c.cur
+		if got := lowers(mandate.Widens(&cur, c.next)); got != c.widens {
+			t.Errorf("%s: a kind widening %v, want %v", c.name, got, c.widens)
+		}
+	}
+	// A state dropped from the Card narrows it: no kind line.
+	cur := twoStates("irreversible", "irreversible")
+	next := spendMandate(500000)
+	next.Grants = []mandate.Grant{{Action: "REFUND_INVOICE", EntityStates: []string{"OPEN"}, Kind: "irreversible"}}
+	if lowers(mandate.Widens(&cur, next)) {
+		t.Error("dropping a state's grant read as lowering its kind")
+	}
+}

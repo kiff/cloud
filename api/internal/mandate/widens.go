@@ -117,8 +117,9 @@ func Widens(cur *Mandate, next Mandate) []Widening {
 	// asked before may then run on the Card. A grant that signed none reads
 	// KIFF's class, which may be stricter than any kind, so signing one where
 	// none was, or dropping one, widens too. Raising a kind doesn't.
+	// Compared state by state, as KindClass decides a call.
 	for _, action := range sortedKeys(now) {
-		if _, kept := was[action]; kept && kindLowered(grantsKind(cur.Grants, action), grantsKind(next.Grants, action)) {
+		if _, kept := was[action]; kept && kindLoweredIn(cur.Grants, next.Grants, action) {
 			add("kind", "Lowers the kind of %s, so it may ask you less", action)
 		}
 	}
@@ -508,25 +509,40 @@ func openingPhrase(action string, o Opening) phrase {
 	return p
 }
 
-// grantsKind is the strictest kind gs sign for action, or "" when any grant
-// for it signs none.
-func grantsKind(gs []Grant, action string) string {
-	out := ""
-	for _, g := range gs {
-		if !strings.EqualFold(g.Action, action) {
-			continue
+// kindLoweredIn says whether next signs a lower kind than cur for action in
+// any entity state a call can be in: each state either Card's grants name,
+// none, and one neither names (what a grant with no states covers), read as
+// KindClass reads them (kindAt). A state next covers and cur didn't is an
+// entity_states widening of its own, so it's skipped here.
+func kindLoweredIn(cur, next []Grant, action string) bool {
+	states := map[string]bool{"": true, "\x00any other state": true}
+	for _, gs := range [][]Grant{cur, next} {
+		for _, g := range gs {
+			if strings.EqualFold(g.Action, action) {
+				for _, st := range g.EntityStates {
+					states[strings.ToUpper(st)] = true
+				}
+			}
 		}
-		k := strings.TrimSpace(g.Kind)
-		if k == "" {
-			return ""
-		}
-		if out == "" {
-			out = k
-			continue
-		}
-		out = worseClass(out, k)
 	}
-	return out
+	for st := range states {
+		n, nextCovers := kindAt(next, action, st)
+		w, curCovered := kindAt(cur, action, st)
+		if nextCovers && curCovered && kindLowered(w, n) {
+			return true
+		}
+	}
+	return false
+}
+
+// kindAt is the kind gs sign for action in entityState, as KindClass reads
+// one Card (Mandate.kindFor), and whether any grant covers that state.
+func kindAt(gs []Grant, action, entityState string) (string, bool) {
+	m := Mandate{Grants: gs}
+	if len(m.grantsFor(action, entityState)) == 0 {
+		return "", false
+	}
+	return m.kindFor(action, entityState), true
 }
 
 // kindLowered says whether next signs a lower kind than was: a kind below

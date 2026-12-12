@@ -79,6 +79,7 @@ func TestAWideningWithoutTheApprovalKeyIsRefused(t *testing.T) {
 		{"a reissue that raises a limit", cardOf("card-w", 500000, refund), cardOf("card-w", 900000, refund)},
 		{"a reissue that only lowers a kind", cardOf("card-w", 500000, kinded("irreversible")), cardOf("card-w", 500000, kinded("write"))},
 		{"a reissue that signs a kind where none was", cardOf("card-w", 500000, refund), cardOf("card-w", 500000, kinded("write"))},
+		{"a reissue that drops a kind", cardOf("card-w", 500000, kinded("delete")), cardOf("card-w", 500000, refund)},
 		{"a Card beside one in force", cardOf("card-w", 500000, refund), cardOf("card-x", 100, refund)},
 		{"a first Card that opens irreversible", nil, cardOf("card-w", 500000, opening("irreversible"))},
 		{"a first Card that opens money", nil, cardOf("card-w", 500000, opening("money"))},
