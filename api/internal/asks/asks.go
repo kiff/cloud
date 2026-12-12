@@ -62,7 +62,7 @@ type Ask struct {
 	// (DeveloperSession.ApprovesThrough).
 	Phone string
 	// Service is the askable list the request matched (ServiceKIFF or
-	// ServiceTafs); Method and Path (with its query) are the request's.
+	// ServiceTafs); Method and Path are the request's (an ask has no query).
 	Service    string
 	Method     string
 	Host       string
@@ -165,8 +165,8 @@ const (
 // cloud's.
 type Closer struct{ Store Store }
 
-// CloseAsk closes ask id to phone on tenant when service, method, path (with
-// its query) and bodySHA256 are the ones asked, and answers how it went. The
+// CloseAsk closes ask id to phone on tenant when service, method, path (as
+// signed: a query makes it another request) and bodySHA256 are the ones asked, and answers how it went. The
 // caller has already checked that phone's approval signed this request.
 func (c Closer) CloseAsk(ctx context.Context, id, tenant, phone, service, method, path, bodySHA256 string, now time.Time) (string, error) {
 	a, err := c.Store.Get(ctx, id, now)

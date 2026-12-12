@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"log/slog"
@@ -25,12 +26,13 @@ import (
 // Kiff-Ask; KIFF closes it where that signature is checked
 // (DeviceSignatureHandler, and the route policy on KIFF's own routes).
 type AsksHandler struct {
-	store   asks.Store
-	hosts   asks.Hosts
-	devices auth.DeviceStore
-	alerts  alert.Notifier
-	now     func() time.Time
-	logger  *slog.Logger
+	store    asks.Store
+	hosts    asks.Hosts
+	devices  auth.DeviceStore
+	sessions auth.DeveloperSessionStore
+	alerts   alert.Notifier
+	now      func() time.Time
+	logger   *slog.Logger
 }
 
 // NewAsksHandler serves asks kept in store, for the acts on hosts. devices
@@ -38,6 +40,13 @@ type AsksHandler struct {
 // waits (nil tells no one: the phone reads its asks when it opens).
 func NewAsksHandler(store asks.Store, hosts asks.Hosts, devices auth.DeviceStore, alerts alert.Notifier) *AsksHandler {
 	return &AsksHandler{store: store, hosts: hosts, devices: devices, alerts: alerts, now: time.Now, logger: slog.Default()}
+}
+
+// WithSessions reads a computer's sessions, to find the phone it approves
+// through: only that phone lifts its pause. Without it no pause is lifted.
+func (h *AsksHandler) WithSessions(sessions auth.DeveloperSessionStore) *AsksHandler {
+	h.sessions = sessions
+	return h
 }
 
 // WithClock reads the time from now, for tests.
@@ -247,13 +256,15 @@ func (h *AsksHandler) decline(w http.ResponseWriter, r *http.Request) {
 }
 
 // liftPause lifts a computer's ask pause, on the person's phone behind the
-// fingerprint. The computer must be the person's, and still there.
+// fingerprint. The computer must be the person's, and still there, and the
+// caller the phone it approves through: another of the person's approving
+// devices, a second phone included, is refused.
 func (h *AsksHandler) liftPause(w http.ResponseWriter, r *http.Request) {
 	id, ok := deviceCaller(w, r)
 	if !ok || !approved(w, r, id) {
 		return
 	}
-	if h.devices == nil {
+	if h.devices == nil || h.sessions == nil {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "ask_unavailable"})
 		return
 	}
@@ -266,9 +277,35 @@ func (h *AsksHandler) liftPause(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "ask_unavailable"})
 		return
 	}
+	its, err := h.approvesThrough(r.Context(), id, d.ID)
+	if err != nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "ask_unavailable"})
+		return
+	}
+	if !its {
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "not_its_phone",
+			"detail": "only the phone this computer asks lifts its pause"})
+		return
+	}
 	if err := h.store.LiftPause(r.Context(), id.Tenant, d.ID, h.now()); err != nil {
 		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "ask_unavailable"})
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// approvesThrough reports whether one of computer's live sessions is in phone
+// mode and approves through the caller's device.
+func (h *AsksHandler) approvesThrough(ctx context.Context, caller auth.Identity, computer string) (bool, error) {
+	sessions, err := h.sessions.ListActiveForSubject(ctx, caller.Subject, h.now())
+	if err != nil {
+		return false, err
+	}
+	for _, s := range sessions {
+		if s.Tenant == caller.Tenant && s.DeviceID == computer && s.ApprovalMode == auth.ApprovalModePhone &&
+			s.ApprovesThrough != "" && s.ApprovesThrough == caller.DeviceID && !s.IsRevoked() {
+			return true, nil
+		}
+	}
+	return false, nil
 }

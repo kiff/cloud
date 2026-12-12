@@ -188,10 +188,12 @@ asks the phone that paired it instead:
   confirming an agent's draft, a Card and its extra room, and tafs cloud's
   version switch, go-back, go-live and trial install. Never for a pairing, a
   device, a key, a passkey, a member, sign-in, an account's data or its
-  deletion: `400 not_askable`. Refusals: `409 ask_open` (one at a time),
+  deletion: `400 not_askable`. The url carries no query, since none of these
+  acts reads one: a query answers `400 not_askable` too. Refusals: `409 ask_open` (one at a time),
   `403 asks_paused` (three asks declined or expired within an hour; the
   phone lifts the pause with `POST /v1/me/devices/{id}/lift-ask-pause`,
-  signed by its approval key), and `403 view_only` for any other session.
+  signed by its approval key; any other device, the person's other phones
+  included, gets `403 not_its_phone`), and `403 view_only` for any other session.
 - An ask lasts 5 minutes at most. The phone hears of it once (`ask_waiting`)
   and reads it with `GET /v1/me/asks?for=me`: the request, its
   `body_sha256` and the computer's name. `GET /v1/me/asks/{id}` gives the

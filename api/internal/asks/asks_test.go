@@ -74,14 +74,14 @@ func TestNothingThatAddsADeviceOrReleasesDataIsAskable(t *testing.T) {
 }
 
 // Invariant: an ask names an https url on a host KIFF's config gives, and a
-// plain path one of that service's askable routes matches; what's kept is the
-// path with its query, as the signature covers it.
+// plain path one of that service's askable routes matches, with no query: no
+// askable route reads one, so a query would only be what the phone doesn't show.
 // Category: authority
-// Attack: an ask for another host, plain http, user info, an escaped or uncleaned path, a read, or KIFF's route on tafs cloud's host
+// Attack: an ask for another host, plain http, user info, a query, an escaped or uncleaned path, a read, or KIFF's route on tafs cloud's host
 // Refused: not_askable
 func TestAnAskNamesOnlyAListedActOnAListedHost(t *testing.T) {
-	got, err := hosts.Check(http.MethodPost, "https://cloud.tafs.test/v1/tafs/t1/versions/3/live?door=on")
-	if err != nil || got.Service != ServiceTafs || got.Path != "/v1/tafs/t1/versions/3/live?door=on" || got.Host != "cloud.tafs.test" {
+	got, err := hosts.Check(http.MethodPost, "https://cloud.tafs.test/v1/tafs/t1/versions/3/live")
+	if err != nil || got.Service != ServiceTafs || got.Path != "/v1/tafs/t1/versions/3/live" || got.Host != "cloud.tafs.test" {
 		t.Fatalf("a version's go-live: %+v %v", got, err)
 	}
 	if got, err := hosts.Check(http.MethodPost, "https://API.kiff.test/v1/me/agent-drafts/d1/confirm"); err != nil || got.Service != ServiceKIFF {
@@ -92,6 +92,9 @@ func TestAnAskNamesOnlyAListedActOnAListedHost(t *testing.T) {
 		{http.MethodPost, "http://api.kiff.test/v1/me/mandates"},
 		{http.MethodPost, "https://me@api.kiff.test/v1/me/mandates"},
 		{http.MethodPost, "https://api.kiff.test/v1/me/mandates#x"},
+		{http.MethodPost, "https://api.kiff.test/v1/me/mandates?anything"},
+		{http.MethodPost, "https://api.kiff.test/v1/me/mandates?"},
+		{http.MethodPost, "https://cloud.tafs.test/v1/tafs/t1/versions/3/live?door=on"},
 		{http.MethodPost, "https://api.kiff.test/v1/me/agent-drafts/d1%2Fx/confirm"},
 		{http.MethodPost, "https://api.kiff.test/v1/me/x/../mandates"},
 		{http.MethodPost, "https://api.kiff.test//v1/me/mandates"},

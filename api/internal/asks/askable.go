@@ -86,8 +86,9 @@ type Hosts struct {
 var ErrNotAskable = errors.New("asks: not an act a computer may ask its phone for")
 
 // Request is an ask's request as KIFF keeps and later matches it: which
-// service, the method, the host, and the path with its query as sent (what
-// the signature covers).
+// service, the method, the host, and the path (what the signature covers).
+// An ask carries no query: no askable route reads one, so a query would only
+// be something the phone doesn't show.
 type Request struct {
 	Service string
 	Method  string
@@ -96,11 +97,12 @@ type Request struct {
 }
 
 // Check reads method and raw (the ask's url) against the askable list: an
-// https url on a configured host, no user info or fragment, and a method and
-// path one of that service's askable routes matches.
+// https url on a configured host, no user info, query or fragment, and a
+// method and path one of that service's askable routes matches.
 func (h Hosts) Check(method, raw string) (Request, error) {
 	u, err := url.Parse(raw)
-	if err != nil || u.Scheme != "https" || u.User != nil || u.Fragment != "" || u.Opaque != "" || u.Host == "" {
+	if err != nil || u.Scheme != "https" || u.User != nil || u.Fragment != "" || u.Opaque != "" || u.Host == "" ||
+		u.RawQuery != "" || u.ForceQuery {
 		return Request{}, ErrNotAskable
 	}
 	host := strings.ToLower(u.Host)
@@ -121,9 +123,6 @@ func (h Hosts) Check(method, raw string) (Request, error) {
 	}
 	if !Matches(Askable, service, method, path) || Matches(NeverAskable, service, method, path) {
 		return Request{}, ErrNotAskable
-	}
-	if u.RawQuery != "" {
-		path += "?" + u.RawQuery
 	}
 	return Request{Service: service, Method: method, Host: host, Path: path}, nil
 }

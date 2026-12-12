@@ -61,6 +61,7 @@ type askRig struct {
 	t       *testing.T
 	store   *asks.MemoryStore
 	devices *auth.MemoryDeviceStore
+	sess    *auth.MemoryDeveloperSessionStore
 	notes   *askNotes
 	now     time.Time
 	mux     *http.ServeMux
@@ -68,7 +69,7 @@ type askRig struct {
 
 func newAskRig(t *testing.T) *askRig {
 	t.Helper()
-	r := &askRig{t: t, store: asks.NewMemoryStore(), devices: auth.NewMemoryDeviceStore(), notes: &askNotes{},
+	r := &askRig{t: t, store: asks.NewMemoryStore(), devices: auth.NewMemoryDeviceStore(), sess: auth.NewMemoryDeveloperSessionStore(), notes: &askNotes{},
 		now: time.Date(2026, 12, 12, 16, 0, 0, 0, time.UTC)}
 	phoneKey, macKey := askKey(t), askKey(t)
 	for _, d := range []auth.ApprovalDevice{
@@ -79,7 +80,13 @@ func newAskRig(t *testing.T) *askRig {
 			t.Fatal(err)
 		}
 	}
-	h := NewAsksHandler(r.store, askHosts, r.devices, r.notes).WithClock(func() time.Time { return r.now })
+	// The Mac's session: phone mode, approving through the phone.
+	if err := r.sess.Insert(context.Background(), auth.DeveloperSession{ID: "ds_mac", Subject: askSubject, Tenant: askTenant,
+		TokenHash: [32]byte{9}, CreatedAt: r.now, ExpiresAt: r.now.Add(30 * 24 * time.Hour), DeviceID: askMac,
+		ApprovalMode: auth.ApprovalModePhone, ApprovesThrough: askPhone}); err != nil {
+		t.Fatal(err)
+	}
+	h := NewAsksHandler(r.store, askHosts, r.devices, r.notes).WithSessions(r.sess).WithClock(func() time.Time { return r.now })
 	r.mux = http.NewServeMux()
 	h.Register(r.mux)
 	return r
@@ -284,6 +291,21 @@ func TestThreeMissesPauseAndThePhoneLiftsIt(t *testing.T) {
 	stranger.Tenant, stranger.Subject = "acct_other", "user_other"
 	if st, _ := r.do(&stranger, auth.KeyCritical, "POST", "/v1/me/devices/"+askMac+"/lift-ask-pause", nil); st != http.StatusNotFound {
 		t.Errorf("another person lifted it: %d", st)
+	}
+	// The person's other approving devices aren't the phone this computer
+	// asks: a key-mode PC, a passkey device and a second phone are refused.
+	for _, other := range []auth.Identity{
+		{DeviceID: "dev_pc", DeviceName: "Ana's PC", ApprovalMode: auth.ApprovalModeKey},
+		{DeviceID: "dev_laptop", DeviceName: "Ana's laptop", ApprovalMode: auth.ApprovalModePasskey},
+		{DeviceID: "dev_phone2", DeviceName: "Ana's other phone", ApprovalMode: auth.ApprovalModeKey},
+	} {
+		other.Tenant, other.Subject, other.DeviceKey, other.ApprovalKey = askTenant, askSubject, []byte{4}, []byte{5}
+		if st, out := r.do(&other, auth.KeyCritical, "POST", "/v1/me/devices/"+askMac+"/lift-ask-pause", nil); st != http.StatusForbidden || out["error"] != "not_its_phone" {
+			t.Errorf("%s lifted it: %d %v", other.DeviceName, st, out)
+		}
+	}
+	if st, out := r.do(&m, auth.KeyDevice, "POST", "/v1/me/asks", confirmAsk()); st != http.StatusForbidden || out["error"] != "asks_paused" {
+		t.Fatalf("a refused lift lifted it: %d %v", st, out)
 	}
 	if st, _ := r.do(&p, auth.KeyCritical, "POST", "/v1/me/devices/"+askMac+"/lift-ask-pause", nil); st != http.StatusNoContent {
 		t.Fatalf("lift: %d", st)
