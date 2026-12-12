@@ -649,6 +649,200 @@
     }
    },
    "access": false
+  },
+  {
+   "case": "an optional secret: the mark is on one of anyOf's alternatives",
+   "tool": "ACME_GET_CONNECTION",
+   "response": {
+    "type": "object",
+    "properties": {
+     "value": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "password",
+        "writeOnly": true
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "an optional link by its format, beside an expiry",
+   "tool": "ACME_GET_EXPORT",
+   "response": {
+    "type": "object",
+    "properties": {
+     "location": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uri"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "expires_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "an optional link defined by reference, beside an expiry",
+   "tool": "ACME_GET_EXPORT",
+   "response": {
+    "type": "object",
+    "properties": {
+     "location": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/Url"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "expires_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    },
+    "$defs": {
+     "Url": {
+      "type": "string",
+      "format": "uri"
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "a link defined by a reference wrapped in allOf, beside an expiry",
+   "tool": "ACME_GET_EXPORT",
+   "response": {
+    "type": "object",
+    "properties": {
+     "location": {
+      "allOf": [
+       {
+        "$ref": "#/$defs/Url"
+       }
+      ],
+      "description": "Where the export is."
+     },
+     "expires_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    },
+    "$defs": {
+     "Url": {
+      "type": "string",
+      "format": "uri"
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "a credential beside a reference, in the same node",
+   "tool": "ACME_GET_CONNECTION",
+   "response": {
+    "$ref": "#/$defs/Connection",
+    "properties": {
+     "access_token": {
+      "type": "string"
+     }
+    },
+    "$defs": {
+     "Connection": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "a reference to a definition the schema doesn't hold",
+   "tool": "ACME_GET_EXPORT",
+   "response": {
+    "type": "object",
+    "properties": {
+     "file": {
+      "$ref": "#/components/schemas/File"
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "an optional plain value beside an expiry",
+   "tool": "ACME_GET_RECORD",
+   "response": {
+    "type": "object",
+    "properties": {
+     "title": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "expires_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "access": false
+  },
+  {
+   "case": "one definition used twice, with nothing that lets anyone in",
+   "tool": "ACME_LIST_RECORDS",
+   "response": {
+    "type": "object",
+    "properties": {
+     "first": {
+      "$ref": "#/$defs/Record"
+     },
+     "rest": {
+      "type": "array",
+      "items": {
+       "$ref": "#/$defs/Record"
+      }
+     }
+    },
+    "$defs": {
+     "Record": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   },
+   "access": false
   }
  ]
 }
