@@ -1,0 +1,15 @@
+{
+ "app": "googlesuper",
+ "what": "Google's combined app (googlesuper): the reviewed rows for the tools whose class its names and its read-only mark get wrong. A tool not listed here is classed by the rules, as before.",
+ "rule": [
+  "A read that answers a credential is never a plain read: whoever holds what it returns can act in the account, with no sign-in, until it's revoked.",
+  "GOOGLESUPER_LIST_MEASUREMENT_PROTOCOL_SECRETS answers each secret's secretValue. Google's Analytics Admin API says to pass it to the Measurement Protocol's api_secret when sending hits to the secret's property, so whoever holds it writes events into that property. The list needs only analytics.readonly, and Google marks it read-only, which is true of the call and says nothing of what it hands out."
+ ],
+ "tools": [
+  {
+   "name": "GOOGLESUPER_LIST_MEASUREMENT_PROTOCOL_SECRETS",
+   "class": "irreversible",
+   "why": "Answers each measurement protocol secret's value, which lets its holder send hits into the property."
+  }
+ ]
+}

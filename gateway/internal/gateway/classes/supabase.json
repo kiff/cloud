@@ -1,0 +1,15 @@
+{
+ "app": "supabase",
+ "what": "Supabase (supabase): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
+ "rule": [
+  "A read that answers a credential is never a plain read: whoever holds what it returns can act in the project, with no sign-in, until it's changed.",
+  "SUPABASE_GET_PROJECT_POSTGREST_CONFIG answers the project's jwt_secret. Supabase says that one shared secret signs the anon and service_role keys and all user access tokens, so whoever holds it makes a token for any role. The read needs only rest:read and carries the read-only mark, which is true of the call and says nothing of what it hands out."
+ ],
+ "tools": [
+  {
+   "name": "SUPABASE_GET_PROJECT_POSTGREST_CONFIG",
+   "class": "irreversible",
+   "why": "Answers the project's JWT secret, which signs a token for any role, service_role included."
+  }
+ ]
+}
