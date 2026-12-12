@@ -2485,12 +2485,13 @@ func newRouter(deps routerDeps) http.Handler {
 		}
 		credits.Register(authed)
 		// A voice call's hold, made with its session from these credits, and
-		// its open, check and settle, whose credential is the hold's key.
+		// its open, check, settle and extend, whose credential is the hold's key.
 		if deps.meter != nil {
+			voiceMeter := handlers.NewVoiceMeter(credits, deps.meter)
 			if deviceAuth != nil {
-				deviceAuth.WithVoiceHolds(handlers.NewVoiceMeter(credits, deps.meter))
+				deviceAuth.WithVoiceHolds(voiceMeter)
 			}
-			handlers.NewVoiceHoldsHandler(deps.meter, deps.logger).RegisterPublic(mux)
+			handlers.NewVoiceHoldsHandler(deps.meter, deps.logger).WithExtend(voiceMeter, sessionRenewer(deps.devSessionStore)).RegisterPublic(mux)
 		}
 		// What each channel sells the account now, as GET /v1/offering
 		// answers it, for Coach: the permit KIFF issued for Coach's tool
@@ -4946,4 +4947,11 @@ func ratesStore(deps routerDeps) billing.DiscountStore {
 		return nil
 	}
 	return &billing.PostgresDiscounts{Pool: deps.pool}
+}
+
+// sessionRenewer is the session store's voice session renewal, or nil
+// (extends refused as unavailable) for a store without one.
+func sessionRenewer(s auth.DeveloperSessionStore) auth.VoiceSessionRenewer {
+	r, _ := s.(auth.VoiceSessionRenewer)
+	return r
 }

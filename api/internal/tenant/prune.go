@@ -211,6 +211,7 @@ var cloudMetaKeptOnPrune = map[string]string{
 	"mandate_draws":                  "what a live Card has drawn, its accounting; goes with its Card",
 	"mandate_holders":                "goes with its Card",
 	"mandate_revisions":              "goes with its Card",
+	"voice_hold_extends":             "goes with its voice call's hold (ON DELETE CASCADE)",
 	"mandate_warning_settings":       "goes with its Card",
 	"mandate_warning_episodes":       "a live Card's warning state; goes with its Card",
 	"support_tickets":                "support history",

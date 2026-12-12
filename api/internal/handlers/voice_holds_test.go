@@ -118,7 +118,8 @@ func newHoldRig(t *testing.T, meta map[string]any, people int) *holdRig {
 		WithVoiceHolds(handlers.NewVoiceMeter(credits, r.meter)).RegisterAuthenticated(mux)
 	r.authed = mw.Wrap(mux)
 	public := http.NewServeMux()
-	handlers.NewVoiceHoldsHandler(r.meter, slog.Default()).RegisterPublic(public)
+	handlers.NewVoiceHoldsHandler(r.meter, slog.Default()).WithClock(clock).
+		WithExtend(handlers.NewVoiceMeter(credits, r.meter), r.sessions).RegisterPublic(public)
 	r.public = public
 	return r
 }
