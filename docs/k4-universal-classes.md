@@ -53,7 +53,13 @@ the alias, unknown and closed. Nothing stored changes.
    that says none of it is held by its app's reviewed table instead, `irreversible` whatever the vendor's read-only mark says: Google Analytics'
    measurement protocol secrets list (`classes/googlesuper.json`, and `classes/google-analytics.json` for Analytics' own
    app) answers each secret's value, which lets its holder send hits into the property, and Supabase's PostgREST settings
-   (`classes/supabase.json`) answer the project's JWT secret, which signs a token for any role. It's `write` only when its name has a verb this list knows (create, update,
+   (`classes/supabase.json`) answer the project's JWT secret, which signs a token for any role. A reviewed row whose call
+   gives its caller a credential (a key, token, session or secret) or a bearer link (a download, upload, share or setup
+   URL) also carries `hands_out` (`credential` or `link`), and the gateway reads it: every such call asks its owner
+   (`each_call`), whatever a Card counts and whatever planque's read-only mark says, since a count can't say who ends up
+   holding what it hands out. A row that only lets a person in (a calendar share, a channel invite) or takes a free
+   query stays counted as the owner opens it. `TestEveryReviewedRowThatHandsOutAccessAsksOnEveryCall` holds every row
+   whose why or name says it hands one out to the mark. It's `write` only when its name has a verb this list knows (create, update,
    add, set, move, upload, attach and the like) and nothing raised it.
 5. **The connection's money mark** (a profile's `money: true`): `money`, as today.
 6. **Unknown is closed:** a tool nothing above classes (no annotation, a name with no known verb) is `irreversible`, closed on

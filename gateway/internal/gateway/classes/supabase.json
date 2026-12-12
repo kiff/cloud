@@ -8,6 +8,7 @@
  "tools": [
   {
    "name": "SUPABASE_GET_PROJECT_POSTGREST_CONFIG",
+   "hands_out": "credential",
    "class": "irreversible",
    "why": "Answers the project's JWT secret, which signs a token for any role, service_role included."
   }

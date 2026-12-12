@@ -223,6 +223,7 @@
   },
   {
    "name": "QUICKBOOKS_GET_ATTACHABLE",
+   "hands_out": "link",
    "class": "irreversible",
    "does": "lets_in",
    "why": "Answers the attachment's TempDownloadUri: a link anyone holding it opens the file with, signed in or not, so it hands out access."
@@ -559,6 +560,7 @@
   },
   {
    "name": "QUICKBOOKS_QUERY_ATTACHABLE",
+   "hands_out": "link",
    "class": "irreversible",
    "does": "lets_in",
    "why": "Each attachment it answers carries a TempDownloadUri: a link anyone holding it opens the file with, signed in or not, so it hands out access."

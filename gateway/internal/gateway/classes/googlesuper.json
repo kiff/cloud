@@ -8,6 +8,7 @@
  "tools": [
   {
    "name": "GOOGLESUPER_LIST_MEASUREMENT_PROTOCOL_SECRETS",
+   "hands_out": "credential",
    "class": "irreversible",
    "why": "Answers each measurement protocol secret's value, which lets its holder send hits into the property."
   }
