@@ -29,7 +29,7 @@
   "A row is plain only where Shopify's reference shows nothing else the call does.",
   "A tool not in this list gets its class from the rules and is never a read by default. A tool Shopify or the catalog adds is never approved automatically."
  ],
- "to_check": "Checked against the managed catalog's Shopify list generated on 13 Nov (386 tools: 199 marked read-only, 187 writes). 377 are here. Nine writes have no row yet, so they stay unproved and ask on every call: CREATE_DISCOUNT, CREATE_DRAFT_ORDER, CREATE_MARKETING_EVENT, CREATE_PRICE_RULE, MODIFY_AN_EXISTING_PRODUCT_VARIANT, UPDATE_CUSTOMER_ADDRESS, UPDATE_DRAFT_ORDER, UPDATE_MARKETING_EVENT and UPDATE_PRICE_RULE (each SHOPIFY_). The list cuts their inputs short, so nothing yet shows that none of the hidden ones sends or publishes; each gets its row once its full input schema is read. Discount codes are plain: they change what checkout applies, but move no money and reach no one by themselves.",
+ "to_check": "Checked against the managed catalog's Shopify list generated on 13 Nov (386 tools: 199 marked read-only, 187 writes). 381 are here. Five writes have no row yet, so they stay unproved and ask on every call: CREATE_DRAFT_ORDER, CREATE_MARKETING_EVENT, UPDATE_CUSTOMER_ADDRESS, UPDATE_DRAFT_ORDER and UPDATE_MARKETING_EVENT (each SHOPIFY_). The list cuts their inputs short, so nothing yet shows that none of the hidden ones sends or publishes; each gets its row once its full input schema is read. Anything that changes what a customer pays is money: discounts, price rules and variant prices, as Stripe's coupons and subscriptions are.",
  "tools": [
   {
    "name": "SHOPIFY_ACCEPT_FULFILLMENT_CANCELLATION_REQUEST",
@@ -308,16 +308,22 @@
    "why": "Creates an access token with the app's scopes for another holder."
   },
   {
+   "name": "SHOPIFY_CREATE_DISCOUNT",
+   "class": "money",
+   "does": "money",
+   "why": "Creates or changes a discount: it lowers what customers pay at checkout."
+  },
+  {
    "name": "SHOPIFY_CREATE_DISCOUNT_CODE",
-   "class": "write",
-   "does": "plain",
-   "why": "Creates or edits a discount the store's checkout applies; it moves no money and reaches no one by itself."
+   "class": "money",
+   "does": "money",
+   "why": "Creates or changes a discount: it lowers what customers pay at checkout."
   },
   {
    "name": "SHOPIFY_CREATE_DISCOUNT_CODE_BATCH",
-   "class": "write",
-   "does": "plain",
-   "why": "Creates or edits a discount the store's checkout applies; it moves no money and reaches no one by itself."
+   "class": "money",
+   "does": "money",
+   "why": "Creates or changes a discount: it lowers what customers pay at checkout."
   },
   {
    "name": "SHOPIFY_CREATE_EVENT_BRIDGE_WEBHOOK_SUBSCRIPTION",
@@ -392,6 +398,12 @@
    "why": "Publishes on the storefront when published is set."
   },
   {
+   "name": "SHOPIFY_CREATE_PRICE_RULE",
+   "class": "money",
+   "does": "money",
+   "why": "Creates or changes a discount: it lowers what customers pay at checkout."
+  },
+  {
    "name": "SHOPIFY_CREATE_PRODUCT_METAFIELD",
    "class": "write",
    "does": "plain",
@@ -407,7 +419,7 @@
    "name": "SHOPIFY_CREATE_PRODUCT_VARIANT",
    "class": "write",
    "does": "plain",
-   "why": "Edits a product's variant; it reaches no one outside by itself."
+   "why": "Adds a variant; it changes no price a customer already pays."
   },
   {
    "name": "SHOPIFY_CREATE_PRODUCT_WITH_VARIANTS",
@@ -1718,6 +1730,12 @@
    "why": "Hides the comment from the storefront."
   },
   {
+   "name": "SHOPIFY_MODIFY_AN_EXISTING_PRODUCT_VARIANT",
+   "class": "money",
+   "does": "money",
+   "why": "Changes a variant's price: what customers pay at checkout."
+  },
+  {
    "name": "SHOPIFY_MOVE_FULFILLMENT_ORDER",
    "class": "write",
    "does": "plain",
@@ -2109,9 +2127,9 @@
   },
   {
    "name": "SHOPIFY_UPDATES_AN_EXISTING_DISCOUNT_CODE",
-   "class": "write",
-   "does": "plain",
-   "why": "Creates or edits a discount the store's checkout applies; it moves no money and reaches no one by itself."
+   "class": "money",
+   "does": "money",
+   "why": "Creates or changes a discount: it lowers what customers pay at checkout."
   },
   {
    "name": "SHOPIFY_UPDATE_APP_SUBSCRIPTION_LINE_ITEM",
@@ -2222,10 +2240,16 @@
    "why": "Publishes on the storefront when published is set."
   },
   {
+   "name": "SHOPIFY_UPDATE_PRICE_RULE",
+   "class": "money",
+   "does": "money",
+   "why": "Creates or changes a discount: it lowers what customers pay at checkout."
+  },
+  {
    "name": "SHOPIFY_UPDATE_PRODUCT",
-   "class": "irreversible",
-   "does": "outside",
-   "why": "An active status puts the product on the store's sales channels."
+   "class": "money",
+   "does": "money",
+   "why": "Changes the product's variants and their prices, and an active status puts it on the sales channels."
   },
   {
    "name": "SHOPIFY_UPDATE_PRODUCT_IMAGE",
@@ -2241,9 +2265,9 @@
   },
   {
    "name": "SHOPIFY_UPDATE_PRODUCT_VARIANTS_BULK",
-   "class": "write",
-   "does": "plain",
-   "why": "Edits a product's variant; it reaches no one outside by itself."
+   "class": "money",
+   "does": "money",
+   "why": "Changes a variant's price: what customers pay at checkout."
   },
   {
    "name": "SHOPIFY_UPDATE_PUB_SUB_WEBHOOK_SUBSCRIPTION",

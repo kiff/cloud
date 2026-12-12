@@ -20,6 +20,8 @@ func TestShopifyTableClassesWhatEachCallDoes(t *testing.T) {
 		{"SHOPIFY_CREATE_GIFT_CARD", ClassMoney, "issues a payment instrument"},
 		{"SHOPIFY_SEND_INVOICE", ClassMoney, "asks the customer to pay"},
 		{"SHOPIFY_GRAPH_QL_ORDERS", ClassMoney, "a custom GraphQL document can refund"},
+		{"SHOPIFY_CREATE_DISCOUNT_CODE", ClassMoney, "lowers what customers pay"},
+		{"SHOPIFY_MODIFY_AN_EXISTING_PRODUCT_VARIANT", ClassMoney, "changes a price at checkout"},
 		{"SHOPIFY_CREATE_WEBHOOK_SUBSCRIPTION", ClassIrreversible, "sends the store's events outside"},
 		{"SHOPIFY_CREATE_SCRIPT_TAG", ClassIrreversible, "loads a script on the storefront"},
 		{"SHOPIFY_CREATE_STOREFRONT_ACCESS_TOKEN", ClassIrreversible, "lets a client in"},
@@ -71,8 +73,8 @@ func TestShopifyRowsClassMatchesWhatTheyDo(t *testing.T) {
 	if err := json.Unmarshal(raw, &table); err != nil {
 		t.Fatal(err)
 	}
-	if table.App != "shopify" || len(table.Tools) != 377 {
-		t.Fatalf("app %q with %d tools, want shopify with 377", table.App, len(table.Tools))
+	if table.App != "shopify" || len(table.Tools) != 381 {
+		t.Fatalf("app %q with %d tools, want shopify with 381", table.App, len(table.Tools))
 	}
 	byEffect := map[string]Class{"read": ClassRead, "plain": ClassWrite, "outside": ClassIrreversible, "lets_in": ClassIrreversible, "takes_out": ClassDelete, "money": ClassMoney}
 	seen := map[string]bool{}
