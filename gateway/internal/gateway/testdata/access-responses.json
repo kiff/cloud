@@ -563,6 +563,92 @@
     }
    },
    "access": true
+  },
+  {
+   "case": "a link whose format is in its definition, beside an expiry",
+   "tool": "ACME_GET_EXPORT",
+   "response": {
+    "type": "object",
+    "properties": {
+     "loc": {
+      "$ref": "#/$defs/U"
+     },
+     "expires_at": {
+      "type": "string",
+      "format": "date-time"
+     }
+    },
+    "$defs": {
+     "U": {
+      "type": "string",
+      "format": "uri"
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "a value whose definition marks it as a password",
+   "tool": "ACME_GET_CONNECTION",
+   "response": {
+    "type": "object",
+    "properties": {
+     "value": {
+      "$ref": "#/$defs/S"
+     }
+    },
+    "$defs": {
+     "S": {
+      "type": "string",
+      "format": "password"
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "a value marked write-only two references away",
+   "tool": "ACME_GET_CONNECTION",
+   "response": {
+    "type": "object",
+    "properties": {
+     "value": {
+      "$ref": "#/$defs/A"
+     }
+    },
+    "$defs": {
+     "A": {
+      "$ref": "#/$defs/B"
+     },
+     "B": {
+      "type": "string",
+      "writeOnly": true
+     }
+    }
+   },
+   "access": true
+  },
+  {
+   "case": "a link with nothing beside it, by its definition's format",
+   "tool": "ACME_GET_ITEM",
+   "response": {
+    "type": "object",
+    "properties": {
+     "loc": {
+      "$ref": "#/$defs/U"
+     },
+     "name": {
+      "type": "string"
+     }
+    },
+    "$defs": {
+     "U": {
+      "type": "string",
+      "format": "uri"
+     }
+    }
+   },
+   "access": false
   }
  ]
 }
