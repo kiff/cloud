@@ -99,10 +99,13 @@ func TestASealedFillIsAllowedOnlyWithThePhonesRelease(t *testing.T) {
 			t.Fatalf("connect %s: %d %v", c.conn["name"], code, out)
 		}
 	}
-	// A Card with room for every act and open: the fill waits for the owner
-	// anyway.
+	// A Card with room for every act and open, each opened for what KIFF
+	// can't class here (irreversible, as a sealed fill always submits): the
+	// fill waits for the owner anyway.
+	opens := []map[string]any{{"class": "irreversible"}}
 	if code, out := issueCard(t, api, owner, tenantID, map[string]any{"id": "card-signin", "subject": "agt_signin", "domain": "gateway",
-		"grants":     []map[string]any{{"action": "act_relay"}, {"action": "open_relay"}, {"action": "act_direct"}, {"action": "open_direct"}},
+		"grants": []map[string]any{{"action": "act_relay", "opens": opens}, {"action": "open_relay", "opens": opens},
+			{"action": "act_direct", "opens": opens}, {"action": "open_direct", "opens": opens}},
 		"aggregates": []map[string]any{{"quantity": "count", "limit": 50, "window": "calendar_day"}}}); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card: %d %v", code, out)
 	}
