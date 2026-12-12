@@ -12,11 +12,15 @@ import (
 	"github.com/kiff/cloud/api/internal/words"
 )
 
-// servedCountries are where a business may have Cards that buy: the issuer's
-// UK/EEA Issuing terms cover businesses domiciled in the EEA (the EU's 27,
-// Iceland, Liechtenstein and Norway), the United Kingdom and Gibraltar, and
-// they cover offering and marketing the programme too. Nowhere else, however
-// the app is installed or where its person is.
+// servedCountries are where a business may buy with the issuer's card (the
+// Issuing rail): the issuer's UK/EEA Issuing terms cover businesses
+// domiciled in the EEA (the EU's 27, Iceland, Liechtenstein and Norway), the
+// United Kingdom and Gibraltar, and they cover offering and marketing the
+// programme too. It's that rail's limit, not the app's: it's read only for a
+// business with a connected account at the issuer (Availability), so a
+// purchase the person pays themselves (their own card, wallet or shop
+// account, in their own browser or view) never reads it, and buying follows
+// wherever the app is offered.
 var servedCountries = map[string]bool{
 	"AT": true, "BE": true, "BG": true, "HR": true, "CY": true, "CZ": true, "DK": true, "EE": true, "FI": true,
 	"FR": true, "DE": true, "GR": true, "HU": true, "IE": true, "IT": true, "LV": true, "LT": true, "LU": true,
