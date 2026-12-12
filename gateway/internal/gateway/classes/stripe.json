@@ -970,8 +970,9 @@
   },
   {
    "name": "STRIPE_GET_FILES_FILE",
-   "class": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Answers files with their links, \"A list of file links that point at this file\", returned by default; each link's url is publicly accessible (Stripe's file link reference): anyone holding it reads the file with no sign-in, so a file that has a link hands it out."
   },
   {
    "name": "STRIPE_GET_FILE_LINKS_LINK",
@@ -1421,8 +1422,9 @@
   },
   {
    "name": "STRIPE_LIST_FILES",
-   "class": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Answers files with their links, \"A list of file links that point at this file\", returned by default; each link's url is publicly accessible (Stripe's file link reference): anyone holding it reads the file with no sign-in, so a file that has a link hands it out."
   },
   {
    "name": "STRIPE_LIST_FILE_LINKS",

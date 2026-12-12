@@ -9,7 +9,9 @@ import "testing"
 // answers the same url, so a Card's count must not answer those reads
 // either: each asks on every call.
 func TestAStripeFileLinkReadAsksEveryCall(t *testing.T) {
-	for _, name := range []string{"STRIPE_GET_FILE_LINKS_LINK", "STRIPE_LIST_FILE_LINKS"} {
+	// A file answers its links by default ("A list of file links that point at
+	// this file"), so the file reads hand out the same urls whenever it has one.
+	for _, name := range []string{"STRIPE_GET_FILE_LINKS_LINK", "STRIPE_LIST_FILE_LINKS", "STRIPE_GET_FILES_FILE", "STRIPE_LIST_FILES"} {
 		tool := realTool{"stripe", name, "answers a file's public download link"}.managed()
 		tool.ReadOnly = true
 		p, err := tool.params(map[string]any{})
