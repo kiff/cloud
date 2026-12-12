@@ -45,3 +45,31 @@ func TestAStripeCheckoutSessionReadAsksEveryCall(t *testing.T) {
 		}
 	}
 }
+
+// A credit note answers pdf, the link to download its PDF, from the same
+// hosted pages as an invoice's invoice_pdf. The credit note rows are
+// irreversible by the rule's word, which a Card's count answers once opened;
+// the link makes each read ask on every call instead. Its lines answer no
+// link and stay as they were.
+func TestAStripeCreditNoteReadAsksEveryCall(t *testing.T) {
+	for _, name := range []string{"STRIPE_GET_CREDIT_NOTES_ID", "STRIPE_LIST_CREDIT_NOTES"} {
+		tool := realTool{"stripe", name, "answers a credit note's PDF link"}.managed()
+		tool.ReadOnly = true
+		p, err := tool.params(map[string]any{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !asksEveryCall(p) {
+			t.Errorf("%s: a Card's count answers it (%s=%v)", name, ClassParam, p[ClassParam])
+		}
+	}
+	tool := realTool{"stripe", "STRIPE_GET_CREDIT_NOTES_CREDIT_NOTE_LINES", "answers a credit note's lines"}.managed()
+	tool.ReadOnly = true
+	p, err := tool.params(map[string]any{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if asksEveryCall(p) {
+		t.Errorf("STRIPE_GET_CREDIT_NOTES_CREDIT_NOTE_LINES asks on every call: %v", p)
+	}
+}
