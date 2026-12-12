@@ -7,9 +7,9 @@ package words
 // HeldUnknownMoney for a browser step, which isn't a payment: the reason comes
 // from the call's structure (the browser's act tool, held as
 // OwnerAskUnknownMoney, no amount read), never from its words. Each line
-// starts with "KIFF" (or its article), so it needs no capitalising, and keeps
-// its language's register from HeldUnknownMoney. It names no tool, no app,
-// no site and no vendor.
+// starts with a capital letter or in a script without case, so it needs no
+// capitalising, and keeps its language's register from HeldUnknownMoney. It
+// names no tool, no app, no site and no vendor.
 var unknownPageStep = map[*Words]string{
 	&en: "KIFF can't tell what this step on the page will do, or whether it can be undone, so it waits for your approval each time",
 	&de: "KIFF kann nicht erkennen, was dieser Schritt auf der Seite bewirkt oder ob er sich rückgängig machen lässt, daher wartet es jedes Mal auf deine Genehmigung",
