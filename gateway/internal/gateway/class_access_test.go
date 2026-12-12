@@ -66,7 +66,7 @@ func TestANameThatHandsOutAccessIsIrreversibleWhereReviewProvesAWrite(t *testing
 
 // responsesSHA256 pins testdata/access-responses.json: planque keeps the
 // same file under the same hash, and classes each response by it.
-const responsesSHA256 = "1ce67f3946239a93cd7d1a95280433ad4444d2b4e6849e50b53ac68e6d426f00"
+const responsesSHA256 = "8ee63643eece14083007fae73c444963cce6e522c92eca2543d03926da314e17"
 
 // What a call returns is read where the response schema is, in planque, by the
 // shared contract's shapes: a response that hands out access is listed
