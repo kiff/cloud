@@ -3,6 +3,10 @@ package handlers
 import (
 	"net/http"
 	"strings"
+	"time"
+
+	"github.com/kiff/cloud/web/internal/content/desktop"
+	"github.com/kiff/cloud/web/internal/content/stores"
 
 	"github.com/kiff/cloud/web/internal/pages"
 )
@@ -15,9 +19,10 @@ import (
 func Download(o OfferLinks, appStoreLive bool) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		dataRead(w)
 		// The order depends on the device, so a cache must keep each apart.
 		w.Header().Add("Vary", "User-Agent")
-		v := pages.DownloadView{PlayURL: o.PlayURL, AppStoreLive: appStoreLive, Device: deviceOf(r.UserAgent()), Desktop: pages.DesktopApps()}
+		v := pages.DownloadView{PlayURL: o.PlayURL, AppStoreLive: pages.IPhoneLive(appStoreLive), Device: deviceOf(r.UserAgent()), Desktop: pages.DesktopApps()}
 		_ = pages.Download(v).Render(r.Context(), w)
 	})
 }
@@ -44,4 +49,17 @@ func deviceOf(ua string) string {
 		return "linux"
 	}
 	return ""
+}
+
+// dataRead says, on the pages that show the releases and the stores, when the
+// site last read each (RFC 3339, "never" before the first), so the download
+// check can tell a page that stopped reading from one that's current.
+func dataRead(w http.ResponseWriter) {
+	at := func(t time.Time) string {
+		if t.IsZero() {
+			return "never"
+		}
+		return t.UTC().Format(time.RFC3339)
+	}
+	w.Header().Set("X-Kiff-Data-Read", "releases="+at(desktop.LastRead())+"; stores="+at(stores.LastRead()))
 }
