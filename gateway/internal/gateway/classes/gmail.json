@@ -339,9 +339,9 @@
   },
   {
    "name": "GMAIL_UPDATE_CONTACT",
-   "class": "write",
-   "does": "plain",
-   "why": "Edits a contact in the account."
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Replaces a contact's email addresses and phone numbers: the old values are overwritten, and the next mail to that person goes where the new address says, as a send-as reply-to does."
   },
   {
    "name": "GMAIL_UPDATE_IMAP_SETTINGS",

@@ -4,27 +4,26 @@ import "testing"
 
 var slackPlainWrites = []string{
 	"SLACK_ADD_CALL_PARTICIPANTS", "SLACK_ADD_REMOTE_FILE", "SLACK_ADD_STAR", "SLACK_CLOSE_DM",
-	"SLACK_ENABLE_USER_GROUP", "SLACK_END_CALL", "SLACK_END_DND", "SLACK_END_SNOOZE",
+	"SLACK_END_CALL", "SLACK_END_DND", "SLACK_END_SNOOZE",
 	"SLACK_JOIN_AN_EXISTING_CONVERSATION", "SLACK_LEAVE_CONVERSATION", "SLACK_LIST_CUSTOM_EMOJIS", "SLACK_OPEN_DM",
-	"SLACK_PIN_ITEM", "SLACK_REMOVE_CALL_PARTICIPANTS", "SLACK_REMOVE_REACTION_FROM_ITEM", "SLACK_REMOVE_STAR",
-	"SLACK_RESERVE_FILE_UPLOAD", "SLACK_REVOKE_FILE_PUBLIC_SHARING", "SLACK_SET_DND_DURATION",
-	"SLACK_SET_READ_CURSOR_IN_A_CONVERSATION", "SLACK_SET_USER_PRESENCE", "SLACK_UNARCHIVE_CHANNEL", "SLACK_UNPIN_ITEM",
+	"SLACK_REMOVE_CALL_PARTICIPANTS", "SLACK_REMOVE_REACTION_FROM_ITEM", "SLACK_REMOVE_STAR",
+	"SLACK_REVOKE_FILE_PUBLIC_SHARING", "SLACK_SET_DND_DURATION",
+	"SLACK_SET_READ_CURSOR_IN_A_CONVERSATION", "SLACK_SET_USER_PRESENCE",
 }
 
 var slackbotPlainWrites = []string{
-	"SLACKBOT_ADD_CALL_PARTICIPANTS", "SLACKBOT_ADD_REMOTE_FILE", "SLACKBOT_CLOSE_DM", "SLACKBOT_ENABLE_USER_GROUP",
+	"SLACKBOT_ADD_CALL_PARTICIPANTS", "SLACKBOT_ADD_REMOTE_FILE", "SLACKBOT_CLOSE_DM",
 	"SLACKBOT_END_CALL", "SLACKBOT_JOIN_AN_EXISTING_CONVERSATION", "SLACKBOT_LEAVE_CONVERSATION",
-	"SLACKBOT_LIST_CUSTOM_EMOJIS", "SLACKBOT_OPEN_DM", "SLACKBOT_PIN_ITEM", "SLACKBOT_REMOVE_CALL_PARTICIPANTS",
-	"SLACKBOT_REMOVE_REACTION_FROM_ITEM", "SLACKBOT_RESERVE_FILE_UPLOAD", "SLACKBOT_REVOKE_FILE_PUBLIC_SHARING",
-	"SLACKBOT_SET_READ_CURSOR_IN_A_CONVERSATION", "SLACKBOT_SET_USER_PRESENCE", "SLACKBOT_UNARCHIVE_CHANNEL",
-	"SLACKBOT_UNPIN_ITEM",
+	"SLACKBOT_LIST_CUSTOM_EMOJIS", "SLACKBOT_OPEN_DM", "SLACKBOT_REMOVE_CALL_PARTICIPANTS",
+	"SLACKBOT_REMOVE_REACTION_FROM_ITEM", "SLACKBOT_REVOKE_FILE_PUBLIC_SHARING",
+	"SLACKBOT_SET_READ_CURSOR_IN_A_CONVERSATION", "SLACKBOT_SET_USER_PRESENCE",
 }
 
 func TestTheSlackTablesKeepTheirReview(t *testing.T) {
 	checkClassTable(t, "classes/slack.json", "slack", 165, slackPlainWrites,
-		map[Class]int{ClassRead: 71, ClassWrite: 23, ClassIrreversible: 51, ClassDelete: 20, ClassMoney: 0})
+		map[Class]int{ClassRead: 71, ClassWrite: 18, ClassIrreversible: 56, ClassDelete: 20, ClassMoney: 0})
 	checkClassTable(t, "classes/slackbot.json", "slackbot", 105, slackbotPlainWrites,
-		map[Class]int{ClassRead: 42, ClassWrite: 18, ClassIrreversible: 31, ClassDelete: 14, ClassMoney: 0})
+		map[Class]int{ClassRead: 42, ClassWrite: 13, ClassIrreversible: 36, ClassDelete: 14, ClassMoney: 0})
 }
 
 // Slack tools the table decides, served the way the managed route serves them.
@@ -45,6 +44,9 @@ func TestSlackTablesClassWhatEachCallDoes(t *testing.T) {
 		{"slack", "SLACK_RENAME_CONVERSATION", ClassIrreversible, "renames a channel, with a notice to its members"},
 		{"slack", "SLACK_SET_WORKSPACE_DESCRIPTION", ClassIrreversible, "everyone in the workspace reads it"},
 		{"slack", "SLACK_ADD_STAR", ClassWrite, "stars an item for this person only"},
+		{"slack", "SLACK_PIN_ITEM", ClassIrreversible, "pins for the channel, with a notice"},
+		{"slack", "SLACK_RESERVE_FILE_UPLOAD", ClassIrreversible, "hands out an upload link"},
+		{"slackbot", "SLACKBOT_ENABLE_USER_GROUP", ClassIrreversible, "a mention reaches each member again"},
 		{"slackbot", "SLACKBOT_UPDATES_A_MESSAGE", ClassIrreversible, "changes a message people have read"},
 		{"slackbot", "SLACKBOT_SET_LIST_ACCESS", ClassIrreversible, "sets who may read or edit"},
 		{"slackbot", "SLACKBOT_DELETE_LIST_ITEM", ClassDelete, "deletes a list item"},
@@ -57,8 +59,8 @@ func TestSlackTablesClassWhatEachCallDoes(t *testing.T) {
 		}
 	}
 	// A plain row can't open a verb no rule knows: it still asks as unknown.
-	if c, by := (realTool{"slack", "SLACK_PIN_ITEM", "pins a message"}).managed().ClassBy(); c != ClassIrreversible || by != ClassByUnknown {
-		t.Errorf("SLACK_PIN_ITEM: %s by %q, want irreversible by %q", c, by, ClassByUnknown)
+	if c, by := (realTool{"slack", "SLACK_END_DND", "ends do-not-disturb"}).managed().ClassBy(); c != ClassIrreversible || by != ClassByUnknown {
+		t.Errorf("SLACK_END_DND: %s by %q, want irreversible by %q", c, by, ClassByUnknown)
 	}
 	// A write the table doesn't list stays unproved, and asks.
 	if c, by := (realTool{"slack", "SLACK_UPDATE_SOMETHING_NEW", "no row"}).managed().ClassBy(); c != ClassIrreversible || by != ClassByUnproved {

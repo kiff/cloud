@@ -274,9 +274,9 @@
   },
   {
    "name": "SLACK_ENABLE_USER_GROUP",
-   "class": "write",
-   "does": "plain",
-   "why": "Turns the group back on."
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Makes the group mentionable again across the workspace, so a mention of it reaches each member; it needs an admin-level scope."
   },
   {
    "name": "SLACK_END_CALL",
@@ -534,7 +534,7 @@
    "name": "SLACK_LIST_FILES_WITH_FILTERS_IN_SLACK",
    "class": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "A read: the catalog marks it read-only and its name is a read. A file whose public sharing is already on carries permalink_public, a link that opens it with no sign-in; that link is handed out only for files already made public, by the public-sharing call (lets_in), so this stays a read."
   },
   {
    "name": "SLACK_LIST_IDP_GROUPS_LINKED_TO_CHANNEL",
@@ -646,9 +646,9 @@
   },
   {
    "name": "SLACK_PIN_ITEM",
-   "class": "write",
-   "does": "plain",
-   "why": "Pins or unpins a message already in the channel."
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Pins a message for everyone in the channel, and Slack posts a notice there that the person pinned it; others read both."
   },
   {
    "name": "SLACK_READ_AUDIT_LOGS",
@@ -712,9 +712,9 @@
   },
   {
    "name": "SLACK_RESERVE_FILE_UPLOAD",
-   "class": "write",
-   "does": "plain",
-   "why": "Reserves an upload; nothing is shared until it completes."
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Answers an upload_url that takes a file's bytes with no sign-in, until the upload is completed or expires: it hands out access."
   },
   {
    "name": "SLACK_RESET_USER_SESSIONS",
@@ -756,7 +756,7 @@
    "name": "SLACK_RETRIEVE_DETAILED_INFORMATION_ABOUT_A_FILE",
    "class": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "A read: the catalog marks it read-only and its name is a read. A file whose public sharing is already on carries permalink_public, a link that opens it with no sign-in; that link is handed out only for files already made public, by the public-sharing call (lets_in), so this stays a read."
   },
   {
    "name": "SLACK_RETRIEVE_DETAILED_USER_INFORMATION",
@@ -810,7 +810,7 @@
    "name": "SLACK_SEARCH_FILES",
    "class": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "A read: the catalog marks it read-only and its name is a read. A file whose public sharing is already on carries permalink_public, a link that opens it with no sign-in; that link is handed out only for files already made public, by the public-sharing call (lets_in), so this stays a read."
   },
   {
    "name": "SLACK_SEARCH_MESSAGES",
@@ -958,15 +958,15 @@
   },
   {
    "name": "SLACK_UNARCHIVE_CHANNEL",
-   "class": "write",
-   "does": "plain",
-   "why": "Brings an archived channel back."
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Brings an archived channel back for every member: it is in their lists again, and Slack posts a notice in it."
   },
   {
    "name": "SLACK_UNPIN_ITEM",
-   "class": "write",
-   "does": "plain",
-   "why": "Pins or unpins a message already in the channel."
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Takes a message off the channel's pins for everyone in it; others read the channel's pins."
   },
   {
    "name": "SLACK_UPDATES_A_SLACK_MESSAGE",
