@@ -50,9 +50,10 @@ the alias, unknown and closed. Nothing stored changes.
    their own copy and which effectively never expires), once what it goes by (`_from_refresh_token`) or is for
    (`_for_upload`) comes off, is at least `irreversible`; one that reads through a link it's given
    (`get_drive_item_by_sharing_url`) stays a read. A read that answers a credential under a name
-   that says none of it is held by its app's reviewed table instead: Google Analytics' measurement protocol secrets list
-   (`classes/googlesuper.json`) answers each secret's value, which lets its holder send hits into the property, so it's
-   `irreversible`, whatever Google's read-only mark says. It's `write` only when its name has a verb this list knows (create, update,
+   that says none of it is held by its app's reviewed table instead, `irreversible` whatever the vendor's read-only mark says: Google Analytics'
+   measurement protocol secrets list (`classes/googlesuper.json`, and `classes/google-analytics.json` for Analytics' own
+   app) answers each secret's value, which lets its holder send hits into the property, and Supabase's PostgREST settings
+   (`classes/supabase.json`) answer the project's JWT secret, which signs a token for any role. It's `write` only when its name has a verb this list knows (create, update,
    add, set, move, upload, attach and the like) and nothing raised it.
 5. **The connection's money mark** (a profile's `money: true`): `money`, as today.
 6. **Unknown is closed:** a tool nothing above classes (no annotation, a name with no known verb) is `irreversible`, closed on

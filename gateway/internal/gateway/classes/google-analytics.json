@@ -1,0 +1,15 @@
+{
+ "app": "google-analytics",
+ "what": "Google Analytics' own app (google_analytics, kept as google-analytics): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
+ "rule": [
+  "A read that answers a credential is never a plain read: whoever holds what it returns can act in the account, with no sign-in, until it's revoked.",
+  "GOOGLE_ANALYTICS_LIST_MEASUREMENT_PROTOCOL_SECRETS answers each secret's secretValue, as googlesuper's list does: whoever holds it sends hits into the secret's property."
+ ],
+ "tools": [
+  {
+   "name": "GOOGLE_ANALYTICS_LIST_MEASUREMENT_PROTOCOL_SECRETS",
+   "class": "irreversible",
+   "why": "Answers each measurement protocol secret's value, which lets its holder send hits into the property."
+  }
+ ]
+}
