@@ -369,7 +369,44 @@ func storeFindings(lang, path, body string) []Finding {
 		w := map[bool]string{true: "Wear OS links Google Play", false: "Wear OS isn't on Google Play yet"}
 		out = append(out, Finding{Lang: lang, What: path + ", the Wear OS card", Want: w[pages.WearLive()], Got: w[live]})
 	}
+	// The card's line while it doesn't link Play: "Soon" only when the data says Wear OS isn't live there, and nothing
+	// when the stores aren't read, so a "Soon" for an app that's out can't pass.
+	if !live && !pages.WearLive() {
+		if got, ok := wearLine(body); ok && got != html.EscapeString(pages.WearSoon(lang)) {
+			want, said := pages.WearSoon(lang), html.UnescapeString(got)
+			if want == "" {
+				want = "no line (the stores aren't read)"
+			}
+			if said == "" {
+				said = "no line"
+			}
+			out = append(out, Finding{Lang: lang, What: path + ", the Wear OS card's line", Want: want, Got: said})
+		}
+	}
 	return out
+}
+
+// wearLine is the Wear OS card's state line as the page has it ("" when the card
+// has none), and whether the page has the card at all.
+func wearLine(body string) (string, bool) {
+	i := strings.Index(body, "dl-os-wearos")
+	if i < 0 {
+		return "", false
+	}
+	card := body[i:]
+	if end := strings.Index(card, "</div>"); end >= 0 {
+		card = card[:end]
+	}
+	const open = `<span class="dl-watch-state">`
+	j := strings.Index(card, open)
+	if j < 0 {
+		return "", true
+	}
+	line := card[j+len(open):]
+	if end := strings.Index(line, "</span>"); end >= 0 {
+		line = line[:end]
+	}
+	return line, true
 }
 
 // row is a computer's row as the page renders it, from its data attributes.

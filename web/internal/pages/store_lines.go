@@ -126,3 +126,8 @@ func SmallLine(lang string) string { return smallLine(lang) }
 // WearLive is whether Wear OS's card links Google Play now: for the download
 // check.
 func WearLive() bool { return wearLive() }
+
+// WearSoon is the Wear OS card's line in lang while the card doesn't link
+// Google Play, as the pages draw it now ("" when it says nothing of when): for
+// the download check.
+func WearSoon(lang string) string { return wearSoon(getFor(lang).WearOS) }

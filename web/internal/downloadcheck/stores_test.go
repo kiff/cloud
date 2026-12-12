@@ -1,6 +1,7 @@
 package downloadcheck
 
 import (
+	"html"
 	"net/http"
 	"strings"
 	"testing"
@@ -54,5 +55,42 @@ func TestASiteThatStoppedReadingIsFound(t *testing.T) {
 	}
 	if got := siteReadFindings("fr", "/fr/tafs/download", http.Header{}, at, false, false); len(got) != 0 {
 		t.Fatalf("nothing read, nothing to say: %+v", got)
+	}
+}
+
+// The Wear OS card's line follows the same data as the page: with the stores
+// unread, a "Soon" is found (the live miss of 12 Dec, in every language) and no
+// line passes; with them read and Wear OS not live, "Soon" passes and no line
+// is found.
+func TestTheWearCardsLineIsCheckedAgainstTheData(t *testing.T) {
+	t.Cleanup(stores.Reset)
+	card := func(line string) string {
+		if line == "" {
+			return `<div class="dl-watch dl-os-wearos" aria-disabled="true"><b class="dl-watch-name">Wear OS</b></div>`
+		}
+		return `<div class="dl-watch dl-os-wearos" aria-disabled="true"><b class="dl-watch-name">Wear OS</b><span class="dl-watch-state">` + line + `</span></div>`
+	}
+	for _, lang := range []string{"en", "de", "es", "fr", "it", "nl", "pl", "pt"} {
+		stores.Reset()
+		held(false, 110)
+		soon := pages.WearSoon(lang)
+		if soon == "" {
+			t.Fatalf("%s: read and not live, the pages say no line", lang)
+		}
+		stores.Reset()
+		if got := storeFindings(lang, "/tafs", card(html.EscapeString(soon))); len(got) != 1 || !strings.Contains(got[0].What, "Wear OS card's line") {
+			t.Errorf("%s, not read: a Soon passed: %+v", lang, got)
+		}
+		if got := storeFindings(lang, "/tafs", card("")); len(got) != 0 {
+			t.Errorf("%s, not read: no line was found: %+v", lang, got)
+		}
+
+		held(false, 110)
+		if got := storeFindings(lang, "/tafs", card(html.EscapeString(soon))); len(got) != 0 {
+			t.Errorf("%s, read, not live: Soon was found: %+v", lang, got)
+		}
+		if got := storeFindings(lang, "/tafs", card("")); len(got) != 1 {
+			t.Errorf("%s, read, not live: no line passed: %+v", lang, got)
+		}
 	}
 }
