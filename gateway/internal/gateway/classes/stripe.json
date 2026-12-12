@@ -1675,8 +1675,9 @@
   },
   {
    "name": "STRIPE_POST_INVOICES_INVOICE_VOID",
+   "hands_out": "link",
    "class": "irreversible",
-   "why": "Voids an invoice: it stays numbered and can't be paid or reopened."
+   "why": "Voids an invoice: it stays numbered and can't be paid or reopened. It answers the voided invoice whole, which was finalized, so it carries hosted_invoice_url and invoice_pdf (Stripe's invoice reference): the hosted page opens with no sign-in and shows the customer's details and amounts, marked void, so the call hands out access, as the invoice reads do."
   },
   {
    "name": "STRIPE_POST_PAYMENT_RECORDS_REPORT_PAYMENT",
@@ -1757,8 +1758,9 @@
   },
   {
    "name": "STRIPE_POST_V1_INVOICES_FINALIZE_VOID_AN_INVOICE",
+   "hands_out": "link",
    "class": "irreversible",
-   "why": "Voids an invoice: it stays numbered and can't be paid or reopened."
+   "why": "Voids an invoice: it stays numbered and can't be paid or reopened. It answers the voided invoice whole, which was finalized, so it carries hosted_invoice_url and invoice_pdf (Stripe's invoice reference): the hosted page opens with no sign-in and shows the customer's details and amounts, marked void, so the call hands out access, as the invoice reads do."
   },
   {
    "name": "STRIPE_POST_V1_INVOICES_LINES_OVERVIEW",
@@ -1772,13 +1774,15 @@
   },
   {
    "name": "STRIPE_POST_V1_INVOICES_SEND_VOID_AN_INVOICE",
+   "hands_out": "link",
    "class": "irreversible",
-   "why": "Voids an invoice: it stays numbered and can't be paid or reopened."
+   "why": "Voids an invoice: it stays numbered and can't be paid or reopened. It answers the voided invoice whole, which was finalized, so it carries hosted_invoice_url and invoice_pdf (Stripe's invoice reference): the hosted page opens with no sign-in and shows the customer's details and amounts, marked void, so the call hands out access, as the invoice reads do."
   },
   {
    "name": "STRIPE_POST_V1_INVOICES_VOID_AN_INVOICE",
+   "hands_out": "link",
    "class": "irreversible",
-   "why": "Voids an invoice: it stays numbered and can't be paid or reopened."
+   "why": "Voids an invoice: it stays numbered and can't be paid or reopened. It answers the voided invoice whole, which was finalized, so it carries hosted_invoice_url and invoice_pdf (Stripe's invoice reference): the hosted page opens with no sign-in and shows the customer's details and amounts, marked void, so the call hands out access, as the invoice reads do."
   },
   {
    "name": "STRIPE_POST_V1_PAYMENT_METHOD_CONFIGS_LIST_PAYMENT_METHOD2",
@@ -2184,13 +2188,15 @@
   },
   {
    "name": "STRIPE_VOID_CREDIT_NOTE",
+   "hands_out": "link",
    "class": "irreversible",
-   "why": "Voids a credit note, a numbered accounting record."
+   "why": "Voids a credit note, a numbered accounting record, and answers it whole with its pdf, the link to download the credit note's PDF (Stripe's credit note reference), from the same hosted pages as an invoice's invoice_pdf, which opens with no sign-in, so the call hands out access, as the credit note update does."
   },
   {
    "name": "STRIPE_VOID_INVOICE",
+   "hands_out": "link",
    "class": "irreversible",
-   "why": "Voids an invoice: it stays numbered and can't be paid or reopened."
+   "why": "Voids an invoice: it stays numbered and can't be paid or reopened. It answers the voided invoice whole, which was finalized, so it carries hosted_invoice_url and invoice_pdf (Stripe's invoice reference): the hosted page opens with no sign-in and shows the customer's details and amounts, marked void, so the call hands out access, as the invoice reads do."
   },
   {
    "name": "STRIPE_WHO_AM_I",
