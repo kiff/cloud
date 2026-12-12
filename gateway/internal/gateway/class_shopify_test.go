@@ -43,6 +43,13 @@ func TestShopifyTableClassesWhatEachCallDoes(t *testing.T) {
 			t.Errorf("%s: reviewed %v at %s", tc.name, got, c)
 		}
 	}
+	// A read the catalog marks read-only that answers live tokens: whoever
+	// holds one gets in, so the table raises it and it never goes as a read.
+	tool := realTool{"shopify", "SHOPIFY_GET_STOREFRONT_ACCESS_TOKENS", "answers the storefront tokens"}.managed()
+	tool.ReadOnly = true
+	if c, by := tool.ClassBy(); c != ClassIrreversible || by != "" || !tool.classReviewed(c) {
+		t.Errorf("SHOPIFY_GET_STOREFRONT_ACCESS_TOKENS, marked read-only: %s by %q, want irreversible from the table", c, by)
+	}
 }
 
 // A Shopify write with no row is unproved and asks, as on any app: the table
@@ -112,7 +119,7 @@ var shopifyPlainWrites = []string{
 
 // shopifyClassCounts are the table's rows per class. A row moved from one
 // class to another changes them.
-var shopifyClassCounts = map[Class]int{ClassRead: 207, ClassWrite: 27, ClassIrreversible: 60, ClassDelete: 41, ClassMoney: 46}
+var shopifyClassCounts = map[Class]int{ClassRead: 206, ClassWrite: 27, ClassIrreversible: 61, ClassDelete: 41, ClassMoney: 46}
 
 func TestTheShopifyTableKeepsItsPlainWritesAndCounts(t *testing.T) {
 	raw, err := os.ReadFile("classes/shopify.json")

@@ -1353,9 +1353,9 @@
   },
   {
    "name": "SHOPIFY_GET_STOREFRONT_ACCESS_TOKENS",
-   "class": "read",
-   "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Answers the storefront API tokens themselves: anyone holding one reads the store's products and makes checkouts as the store."
   },
   {
    "name": "SHOPIFY_GET_TENDER_TRANSACTIONS",
