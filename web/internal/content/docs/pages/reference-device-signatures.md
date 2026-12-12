@@ -38,18 +38,27 @@ Refusals: `signature_required`, `signature_invalid`, and
 `signed_at_out_of_range` (more than 5 minutes from KIFF's clock). The
 receipt keeps the signed text and signature, so anyone can check it.
 
-**A held call that fills a sign-in saved in the owner's Chrome** (its
-arguments name a sealed handle, `"sealed": "sec_…:password"`) is allowed only
-by `approve-once` carrying the phone's release beside its signature:
-`"release": {"chrome_id", "op", "origin", "nonce", "exp", "sig"}`, the
-phone's approval key over `tafs-chrome/release/v1`, which the owner's Chrome
-checks before it fills. KIFF refuses an allow without one, from any client
-(`release_required`, 400: also a release with a missing field, an origin
-that isn't https, a nonce under 16 bytes, or an `exp` past or more than 2
-minutes ahead), and never lets one go by a lasting answer: `change-card` and
-an approver's approve are `sealed_fill_once` (409), and "Allow this from now
-on" offers no change. Refusing it needs nothing more. A hold whose call
-KIFF can't read to check is answered 503, and stays held.
+**A held call that fills a sign-in saved on the owner's phone** (one step of
+its own is `{"saved": [{"ref", "part"}]}`, one or two fields, a username and
+a password at most) is allowed only by `approve-once` carrying the phone's
+release beside its signature: `"release": {"v": 2, "chrome_id", "op",
+"origin", "read_id", "fields": [{"field_ref", "part", "seal_sha256"}],
+"nonce", "exp", "sig", "seals"}`, the phone's approval key over
+`tafs-chrome/release/v2`. Each seal is the value sealed to the owner's
+Chrome, which alone opens it, and `seal_sha256` (SHA-256 of the seal's bytes,
+base64url) is inside what the phone signs, so a seal the phone didn't make
+fails. KIFF refuses an allow without one, from any client
+(`release_required`, 400: also a release over 3,072 bytes, one that isn't
+`v` 2, a missing field, an origin that isn't https, fields that aren't one
+or two distinct parts, a seal that isn't the one its `seal_sha256` names, a
+nonce under 16 bytes, an `exp` past or more than 2 minutes ahead, or a
+Chrome, step, site, read or fields other than the hold's block shows), and
+never lets one go by a lasting answer: `change-card` and an approver's
+approve are `sealed_fill_once` (409), and "Allow this from now on" offers no
+change. KIFF never writes a seal back in an answer or a log line. Refusing
+it needs nothing more. A call written for the earlier sealed handle
+(`"sealed": "sec_…:password"`) still waits for its owner, and is refused,
+never sent. A hold whose call KIFF can't read to check is answered 503, and stays held.
 
 `change-card` lasts when a per-action limit or resource scope was in the
 way; for a reached total it adds room for this period only. A call that
