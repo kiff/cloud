@@ -81,6 +81,10 @@ var widenings = map[Lang]map[string]string{
 		"Raises %s's limit purchases a day":                          "Erhöht das Limit von %s an Einkäufen pro Tag",
 		"Lets %s's purchases go up to %d more than shown":            "Lässt die Einkäufe von %[1]s bis zu %[2]d über dem angezeigten Preis liegen",
 		"Lets %s's purchases go up for %s":                           "Lässt die Einkäufe von %[1]s bei %[2]s teurer werden",
+		"Lets %s pay a new way: a card made just for this order, through the shop's own system": "Lässt %s auf eine neue Art bezahlen: eine Karte nur für diese Bestellung, über das eigene System des Shops",
+		"Lets %s pay a new way: a card made just for this order, on the shop's page":            "Lässt %s auf eine neue Art bezahlen: eine Karte nur für diese Bestellung, auf der Seite des Shops",
+		"Lets %s pay a new way: ready in your Chrome, and you pay with your own card":           "Lässt %s auf eine neue Art bezahlen: bereit in deinem Chrome, und du bezahlst mit deiner eigenen Karte",
+		"Lets %s pay a new way: the shop's page, opened for you to pay yourself":                "Lässt %s auf eine neue Art bezahlen: die Seite des Shops, für dich geöffnet, damit du selbst bezahlst",
 
 		// A tool whose write no review proves (mandate.UnprovedFormat).
 		"Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Lässt %s tun, was die App nicht angibt: vielleicht dir etwas berechnen, senden, löschen oder teilen, womöglich endgültig",
@@ -131,6 +135,10 @@ var widenings = map[Lang]map[string]string{
 		"Raises %s's limit purchases a day":                          "Relève la limite d'achats par jour de %s",
 		"Lets %s's purchases go up to %d more than shown":            "Permet aux achats de %[1]s de dépasser de %[2]d le prix affiché",
 		"Lets %s's purchases go up for %s":                           "Permet aux achats de %[1]s d'augmenter pour %[2]s",
+		"Lets %s pay a new way: a card made just for this order, through the shop's own system": "Permet à %s de payer d'une nouvelle façon : une carte créée rien que pour cette commande, via le propre système de la boutique",
+		"Lets %s pay a new way: a card made just for this order, on the shop's page":            "Permet à %s de payer d'une nouvelle façon : une carte créée rien que pour cette commande, sur la page de la boutique",
+		"Lets %s pay a new way: ready in your Chrome, and you pay with your own card":           "Permet à %s de payer d'une nouvelle façon : prêt dans votre Chrome, et vous payez avec votre propre carte",
+		"Lets %s pay a new way: the shop's page, opened for you to pay yourself":                "Permet à %s de payer d'une nouvelle façon : la page de la boutique, ouverte pour que vous payiez vous-même",
 
 		// A tool whose write no review proves (mandate.UnprovedFormat).
 		"Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Permet à %s de faire ce que son app ne précise pas : vous facturer, envoyer, supprimer ou partager, peut-être définitivement",
@@ -181,6 +189,10 @@ var widenings = map[Lang]map[string]string{
 		"Raises %s's limit purchases a day":                          "Sube el límite de compras por día de %s",
 		"Lets %s's purchases go up to %d more than shown":            "Permite que las compras de %[1]s superen en hasta %[2]d el precio mostrado",
 		"Lets %s's purchases go up for %s":                           "Permite que las compras de %[1]s suban por %[2]s",
+		"Lets %s pay a new way: a card made just for this order, through the shop's own system": "Permite a %s pagar de una forma nueva: una tarjeta creada solo para este pedido, a través del propio sistema de la tienda",
+		"Lets %s pay a new way: a card made just for this order, on the shop's page":            "Permite a %s pagar de una forma nueva: una tarjeta creada solo para este pedido, en la página de la tienda",
+		"Lets %s pay a new way: ready in your Chrome, and you pay with your own card":           "Permite a %s pagar de una forma nueva: listo en tu Chrome, y pagas con tu propia tarjeta",
+		"Lets %s pay a new way: the shop's page, opened for you to pay yourself":                "Permite a %s pagar de una forma nueva: la página de la tienda, abierta para que pagues tú",
 
 		// A tool whose write no review proves (mandate.UnprovedFormat).
 		"Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Permite a %s hacer lo que su app no indica: cobrarte, enviar, eliminar o compartir, quizá para siempre",
@@ -231,6 +243,10 @@ var widenings = map[Lang]map[string]string{
 		"Raises %s's limit purchases a day":                          "Alza il limite di acquisti al giorno di %s",
 		"Lets %s's purchases go up to %d more than shown":            "Permette agli acquisti di %[1]s di superare fino a %[2]d il prezzo mostrato",
 		"Lets %s's purchases go up for %s":                           "Permette agli acquisti di %[1]s di salire per %[2]s",
+		"Lets %s pay a new way: a card made just for this order, through the shop's own system": "Permette a %s di pagare in un modo nuovo: una carta creata solo per questo ordine, tramite il sistema del negozio",
+		"Lets %s pay a new way: a card made just for this order, on the shop's page":            "Permette a %s di pagare in un modo nuovo: una carta creata solo per questo ordine, sulla pagina del negozio",
+		"Lets %s pay a new way: ready in your Chrome, and you pay with your own card":           "Permette a %s di pagare in un modo nuovo: pronto nel tuo Chrome, e paghi con la tua carta",
+		"Lets %s pay a new way: the shop's page, opened for you to pay yourself":                "Permette a %s di pagare in un modo nuovo: la pagina del negozio, aperta perché paghi tu",
 
 		// A tool whose write no review proves (mandate.UnprovedFormat).
 		"Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Permette a %s di fare ciò che la sua app non indica: addebitarti, inviare, eliminare o condividere, forse per sempre",
@@ -281,6 +297,10 @@ var widenings = map[Lang]map[string]string{
 		"Raises %s's limit purchases a day":                          "Sobe o limite de compras por dia de %s",
 		"Lets %s's purchases go up to %d more than shown":            "Permite que as compras de %[1]s ultrapassem em até %[2]d o preço mostrado",
 		"Lets %s's purchases go up for %s":                           "Permite que as compras de %[1]s subam por %[2]s",
+		"Lets %s pay a new way: a card made just for this order, through the shop's own system": "Permite que %s pague de uma nova forma: um cartão criado só para esta encomenda, através do próprio sistema da loja",
+		"Lets %s pay a new way: a card made just for this order, on the shop's page":            "Permite que %s pague de uma nova forma: um cartão criado só para esta encomenda, na página da loja",
+		"Lets %s pay a new way: ready in your Chrome, and you pay with your own card":           "Permite que %s pague de uma nova forma: pronto no seu Chrome, e paga com o seu próprio cartão",
+		"Lets %s pay a new way: the shop's page, opened for you to pay yourself":                "Permite que %s pague de uma nova forma: a página da loja, aberta para pagar o senhor mesmo",
 
 		// A tool whose write no review proves (mandate.UnprovedFormat).
 		"Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Permite que %s faça o que a sua app não indica: cobrar-lhe, enviar, eliminar ou partilhar, talvez para sempre",
@@ -331,6 +351,10 @@ var widenings = map[Lang]map[string]string{
 		"Raises %s's limit purchases a day":                          "Verhoogt de limiet van %s op aankopen per dag",
 		"Lets %s's purchases go up to %d more than shown":            "Laat de aankopen van %[1]s tot %[2]d boven de getoonde prijs uitkomen",
 		"Lets %s's purchases go up for %s":                           "Laat de aankopen van %[1]s duurder worden voor %[2]s",
+		"Lets %s pay a new way: a card made just for this order, through the shop's own system": "Laat %s op een nieuwe manier betalen: een kaart alleen voor deze bestelling, via het eigen systeem van de winkel",
+		"Lets %s pay a new way: a card made just for this order, on the shop's page":            "Laat %s op een nieuwe manier betalen: een kaart alleen voor deze bestelling, op de pagina van de winkel",
+		"Lets %s pay a new way: ready in your Chrome, and you pay with your own card":           "Laat %s op een nieuwe manier betalen: klaargezet in je Chrome, en je betaalt met je eigen kaart",
+		"Lets %s pay a new way: the shop's page, opened for you to pay yourself":                "Laat %s op een nieuwe manier betalen: de pagina van de winkel, voor je geopend zodat je zelf betaalt",
 
 		// A tool whose write no review proves (mandate.UnprovedFormat).
 		"Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Laat %s doen wat de app niet aangeeft: je iets aanrekenen, verzenden, verwijderen of delen, misschien voorgoed",
@@ -381,6 +405,10 @@ var widenings = map[Lang]map[string]string{
 		"Raises %s's limit purchases a day":                          "Podnosi limit zakupów %s na dzień",
 		"Lets %s's purchases go up to %d more than shown":            "Pozwala, by zakupy %[1]s przekraczały pokazaną cenę o maksymalnie %[2]d",
 		"Lets %s's purchases go up for %s":                           "Pozwala, by zakupy %[1]s drożały dla %[2]s",
+		"Lets %s pay a new way: a card made just for this order, through the shop's own system": "Pozwala %s płacić w nowy sposób: karta utworzona tylko dla tego zamówienia, przez własny system sklepu",
+		"Lets %s pay a new way: a card made just for this order, on the shop's page":            "Pozwala %s płacić w nowy sposób: karta utworzona tylko dla tego zamówienia, na stronie sklepu",
+		"Lets %s pay a new way: ready in your Chrome, and you pay with your own card":           "Pozwala %s płacić w nowy sposób: gotowe w Twoim Chrome, a Ty płacisz własną kartą",
+		"Lets %s pay a new way: the shop's page, opened for you to pay yourself":                "Pozwala %s płacić w nowy sposób: strona sklepu, otwarta, abyś zapłacił(a) sam(a)",
 
 		// A tool whose write no review proves (mandate.UnprovedFormat).
 		"Lets %s do what its app doesn't say: it could charge you, send, delete or share, maybe for good": "Pozwala %s robić to, czego aplikacja nie opisuje: obciążyć cię, wysłać, usunąć lub udostępnić, być może bezpowrotnie",

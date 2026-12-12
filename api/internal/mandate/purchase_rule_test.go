@@ -110,7 +110,7 @@ func TestLooseningAPurchaseRuleWidensTheCard(t *testing.T) {
 			r := ask
 			r.Ways = []string{mandate.WayCardOnPage, mandate.WayChromeReady}
 			return &r
-		}(), "chrome_ready"},
+		}(), "ready in your Chrome, and you pay with your own card"},
 	} {
 		ws := mandate.Widens(&cur, card(tc.rule))
 		found := false
@@ -404,7 +404,20 @@ func TestTheWaysToPayAreTheOwnersOnTheCard(t *testing.T) {
 	if ws := mandate.Widens(&cur, card(mandate.WayCardOnPage, mandate.WayShopSystem)); len(ws) != 0 {
 		t.Errorf("the same ways reordered: %+v", ws)
 	}
-	if ws := mandate.Widens(&cur, card(mandate.WayShopSystem, mandate.WayCardOnPage, mandate.WayShopPage)); len(ws) != 1 || !strings.Contains(ws[0].Words, "shop_page") {
+	if ws := mandate.Widens(&cur, card(mandate.WayShopSystem, mandate.WayCardOnPage, mandate.WayShopPage)); len(ws) != 1 || !strings.Contains(ws[0].Words, "the shop's page, opened for you to pay yourself") {
 		t.Errorf("a way added: %+v", ws)
+	}
+	// Each way is said in the words the person chose it by, never its id.
+	for way, words := range map[string]string{
+		mandate.WayShopSystem:  "a card made just for this order, through the shop's own system",
+		mandate.WayCardOnPage:  "a card made just for this order, on the shop's page",
+		mandate.WayChromeReady: "ready in your Chrome, and you pay with your own card",
+		mandate.WayShopPage:    "the shop's page, opened for you to pay yourself",
+	} {
+		none := card()
+		ws := mandate.Widens(&none, card(way))
+		if len(ws) != 1 || ws[0].Words != "Lets buy pay a new way: "+words || strings.Contains(ws[0].Words, way) {
+			t.Errorf("%s added: %+v", way, ws)
+		}
 	}
 }

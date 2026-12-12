@@ -315,10 +315,10 @@ func purchaseWidenings(cur, next []Grant) []phrase {
 				}
 			}
 		}
-		// A way to pay the Card didn't allow is a change the owner signs.
+		// A way to pay the Card didn't allow is a change the owner signs, said in the way's own words, never its id.
 		for _, way := range n.Ways {
 			if !slices.Contains(w.Ways, way) {
-				out = append(out, phrase{"Lets %s pay a new way: %s", []any{g.Action, way}})
+				out = append(out, wayPhrase(g.Action, way))
 			}
 		}
 		// Goods sent somewhere new is a change the owner signs, as a limit is.
@@ -338,4 +338,22 @@ func purchaseWidenings(cur, next []Grant) []phrase {
 		}
 	}
 	return out
+}
+
+// wayPhrase is the Card's line for a way to pay it now allows, in the words
+// the person chose it by (design/payment-way-chosen-words.md, frame 1).
+// Ways are checked when the Card is read, so another word never reaches here;
+// if one did, it's said as the shop's page, the way that asks the most of the
+// person, never a stronger one.
+func wayPhrase(action, way string) phrase {
+	switch way {
+	case WayShopSystem:
+		return phrase{"Lets %s pay a new way: a card made just for this order, through the shop's own system", []any{action}}
+	case WayCardOnPage:
+		return phrase{"Lets %s pay a new way: a card made just for this order, on the shop's page", []any{action}}
+	case WayChromeReady:
+		return phrase{"Lets %s pay a new way: ready in your Chrome, and you pay with your own card", []any{action}}
+	default:
+		return phrase{"Lets %s pay a new way: the shop's page, opened for you to pay yourself", []any{action}}
+	}
 }
