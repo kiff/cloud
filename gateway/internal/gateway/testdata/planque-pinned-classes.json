@@ -9,7 +9,9 @@
   "excel.json",
   "figma.json",
   "github.json",
+  "google-maps.json",
   "googledrive.json",
+  "googlephotos.json",
   "googlesuper.json",
   "hubspot.json",
   "lexoffice.json",
@@ -106,9 +108,19 @@
     "0ed4a5547d06f85f804e4746692879f616ef0b0cbd8b2d0175b5aae7301c3918"
   },
   {
+   "file": "google-maps.json",
+   "sha256":
+    "2b357d2cb4619b83e3d6308bf2f9d26926d21c57f0e59ad5bad85235c20752e2"
+  },
+  {
    "file": "googledrive.json",
    "sha256":
     "a3864bd1d7b3211e05ad038fdd0b657c9f1ded950918de97ef967d39c16fc131"
+  },
+  {
+   "file": "googlephotos.json",
+   "sha256":
+    "d28b907742d25b9b651ff3693c33ca1e397aafcbfdd395b9839ef8a76d3c16d7"
   },
   {
    "file": "googlesheets.json",
@@ -118,7 +130,7 @@
   {
    "file": "googlesuper.json",
    "sha256":
-    "7d52fc17a916be2bf8878a5b8e814c607bb8396e0839fe21044ce591f5cf4587"
+    "6445279ade9c9ae6f2a19272e6ccded50b49c0c1adabacf29ee0b81e042dcd51"
   },
   {
    "file": "hubspot.json",
@@ -163,7 +175,7 @@
   {
    "file": "one-drive.json",
    "sha256":
-    "bc132030931f78852666683fcadaabe6e6ede71b1314fa924a56e708a2287f3b"
+    "8f8323d3f453e7fe611e2e7ee5ccb2c2c380a46af48ece6ff508d05c723e841e"
   },
   {
    "file": "outlook.json",
@@ -198,7 +210,7 @@
   {
    "file": "sevdesk.json",
    "sha256":
-    "d78f41a6d42c8b98d910eafc60a58facb8fba20c51370560ebb8290e9a5f926e"
+    "b014ccd7be9d9fbb0f81d43a40fff3e3a09fcf3b08a00a52eb4d8ff3b9f4af79"
   },
   {
    "file": "shopify.json",
