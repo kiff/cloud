@@ -28,7 +28,7 @@ func TestTheOutputSchemaKeptForATool(t *testing.T) {
 // A listed tool's output schema is kept and shown (output_schema), so the
 // connection's secret is taken out of it as it is from the input schema.
 func TestAListedOutputSchemaNeverKeepsTheConnectionsSecret(t *testing.T) {
-	const s = "sk_live_e2e_never_kept_0123456789"
+	const s = "fixture-connection-secret-never-kept-0123456789"
 	in := []mcp.RemoteTool{{Name: "ACME_GET_FILE",
 		InputSchema:  json.RawMessage(`{"type":"object","description":"` + s + `"}`),
 		OutputSchema: json.RawMessage(`{"type":"object","properties":{"note":{"type":"string","description":"` + s + `"}}}`)}}
