@@ -217,11 +217,16 @@ func TestTheBrowsersOwnWordsAreTheOwners(t *testing.T) {
 	}
 }
 
-// browserTools are the browser's eleven tools, as planque's browser.go lists them, each with a title of KIFF's own.
-var browserTools = []string{"browse_open", "browse_read", "browse_checkout", "browse_act", "browse_pay", "browse_hand", "browse_hand_result", "browse_find", "browse_view", "browse_look", "browse_product"}
+// browserTools are the browser's twelve tools, as planque's browser.go lists them, each with a title of KIFF's own.
+var browserTools = []string{"browse_open", "browse_read", "browse_checkout", "browse_act", "browse_pay", "browse_hand", "browse_hand_result", "browse_find", "browse_view", "browse_look", "browse_product", "product_data"}
 
-// TestEveryBrowserToolReadsItsOwnTitle: a browser profile with all eleven tools, each titled with a planted word, reads
-// each tool's own title in every language: none is empty, none is another tool's, and none is the profile's planted one.
+// sameTitle are browser tools titled as another on purpose: product_data reads the same product facts as
+// browse_product, without a browser, so the person approves the same thing.
+var sameTitle = map[string]string{"product_data": "browse_product"}
+
+// TestEveryBrowserToolReadsItsOwnTitle: a browser profile with all twelve tools, each titled with a planted word, reads
+// each tool's own title in every language: none is empty, none is another tool's (but sameTitle's pair, which is
+// exactly its twin's), and none is the profile's planted one.
 func TestEveryBrowserToolReadsItsOwnTitle(t *testing.T) {
 	raw, err := os.ReadFile("testdata/valid/browser-checkout.json")
 	if err != nil {
@@ -250,7 +255,11 @@ func TestEveryBrowserToolReadsItsOwnTitle(t *testing.T) {
 				t.Errorf("%s: %s has no title", lang, tool)
 				continue
 			}
-			if other, dup := seen[title]; dup {
+			if twin, ok := sameTitle[tool]; ok {
+				if title != ph.browserTitle(twin) {
+					t.Errorf("%s: %s is titled %q, not as %s", lang, tool, title, twin)
+				}
+			} else if other, dup := seen[title]; dup {
 				t.Errorf("%s: %s and %s are both titled %q", lang, other, tool, title)
 			}
 			seen[title] = tool
