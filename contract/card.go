@@ -34,6 +34,12 @@ type Card struct {
 	// Plain text, at most 60 characters. Omitted on a reissue
 	// keeps the Card's current title.
 	Title string `json:"title,omitempty"`
+	// KindsSaid is the digest of the kinds the Card lowers, as KIFF answered
+	// it with the Card's lines ("kinds_said"): each grant whose kind is below
+	// its tool's class, with that class, so the "You said…" lines the owner
+	// read are the ones they sign. A Card issued with a lowered kind carries
+	// it, or isn't issued; one that lowers none needs none.
+	KindsSaid string `json:"kinds_said,omitempty"`
 }
 
 // CardGrant is one action a Card allows, with what limits that action alone.

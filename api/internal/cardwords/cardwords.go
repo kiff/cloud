@@ -44,6 +44,11 @@ type Grant struct {
 	// Resources is the grant's scope, when it has one: only these values
 	// of one parameter. Its line is on the grant's own, after " · ".
 	Resources *Resources
+	// Kind is the kind the Card signs for the tool (mandate.Grant.Kind),
+	// and Class the tool's class in KIFF's tables. A Kind below Class is
+	// one the owner lowered: youSaid writes it on its own line.
+	Kind  string
+	Class string
 }
 
 // Resources is a grant's scope: the one parameter it names, and every value
@@ -205,6 +210,13 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 			action += " · " + line
 		}
 		out = append(out, action)
+		line, err := youSaid(g, name, c, w)
+		if err != nil {
+			return nil, err
+		}
+		if line != "" {
+			out = append(out, line)
+		}
 		for _, o := range g.Opens {
 			line, err := openingLine(o, w)
 			if err != nil {
@@ -250,6 +262,84 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 		out = append(out, w.CallCount(a.Limit)+" "+w.WindowCount[a.Window]+each+then)
 	}
 	return out, nil
+}
+
+// youSaid is the line of a kind the owner lowered, "You said “Add a label”
+// can be undone. It runs on its own, for this job.", or "" when the grant
+// signs none or one at its class or stricter. It reads only the Card's Kind
+// and KIFF's class, never where the apps say the kind came from (KindFrom):
+// a Card that lowers a kind always says so, whoever drafted it.
+//
+// Its protection is what KIFF does with the tool: a write runs on its own
+// within the Card, and an irreversible one only where the grant opens it
+// for every call; anything else asks each time, as does every tool on a
+// Card that asks before every call (EachCallAsks). A lowering KIFF has no
+// words for is an error, never a Card that lowers a kind in silence: KIFF
+// refuses such a Card (Worded).
+func youSaid(g Grant, name string, c Card, w *words.Words) (string, error) {
+	if !Lowered(g.Kind, g.Class) {
+		return "", nil
+	}
+	said := saidFor(g.Kind, g.Class, w)
+	if said == nil {
+		return "", fmt.Errorf("%s's kind is %s, below its class (%s), and KIFF has no words for that", g.Action, g.Kind, g.Class)
+	}
+	own := g.Kind == mandate.ClassWrite || opensEveryCall(g)
+	protection := w.KindRunsOnItsOwn
+	if !own || eachCallAsks(c) {
+		protection = w.KindAsksEachTime
+	}
+	return said(name) + " " + protection, nil
+}
+
+// Lowered says whether a grant's signed kind is below its tool's class:
+// one the owner lowered. No kind, or no class read, is never lowered.
+func Lowered(kind, class string) bool {
+	return kind != "" && class != "" && mandate.ClassRank(kind) < mandate.ClassRank(class)
+}
+
+// Worded says whether KIFF has a line for a kind lowered from class: a
+// write ("can be undone") from anything stricter, or a delete lowered to
+// irreversible ("only changes, it doesn't delete"). A kind that isn't
+// lowered needs none.
+func Worded(kind, class string) bool {
+	return !Lowered(kind, class) || saidFor(kind, class, words.Of(words.EN)) != nil
+}
+
+func saidFor(kind, class string, w *words.Words) func(string) string {
+	switch {
+	case kind == mandate.ClassWrite:
+		return w.KindYouSaidUndoable
+	case kind == mandate.ClassIrreversible && class == mandate.ClassDelete:
+		return w.KindYouSaidNoDelete
+	}
+	return nil
+}
+
+// opensEveryCall is whether g opens its irreversible calls whatever their
+// arguments: an opening on one value leaves the others asking.
+func opensEveryCall(g Grant) bool {
+	for _, o := range g.Opens {
+		if o.Class == mandate.ClassIrreversible && o.Argument == "" {
+			return true
+		}
+	}
+	return false
+}
+
+// eachCallAsks says whether c holds every call for the owner: a count of 0
+// for one total on a Card that asks past its limits, the Card Lines words
+// as EachCallAsks.
+func eachCallAsks(c Card) bool {
+	if c.OnExceed != mandate.OnExceedOwner {
+		return false
+	}
+	for _, a := range c.Aggregates {
+		if !IsSum(a.Quantity) && a.Limit == 0 && a.Per == "" && a.Origin != string(mandate.OriginGuard) {
+			return true
+		}
+	}
+	return false
 }
 
 // resourcesLine is a grant's scope in words: "only to: a@x.example,

@@ -182,6 +182,22 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     lowers a kind, on their own signed change of the Card (the issue route, held to the floor alone). tafs cloud's draft
     check, reading `tool_class`, is to be a second layer. The apps offer the kinds from `kind_floor` up. The per-call
     floor still decides each call.
+  - **A lowered kind says so on the Card.** Where a grant's kind is below its tool's stored class, KIFF writes a
+    line of its own after the tool's, in the Card's lines (`cardwords.Lines`), read from the signed kind and the class
+    alone, never from `kind_from`:
+    - a write: "You said “{tool}” can be undone."; a delete lowered to irreversible: "You said “{tool}” only
+      changes, it doesn't delete.";
+    - then what KIFF does with the tool: "It runs on its own, for this job." for a write, or an irreversible one the
+      grant opens for every call; "It asks you each time." otherwise, and on a Card that asks before every call.
+    - The words are in the cardlines group in all 44 codes (`KindYouSaidUndoable`, `KindYouSaidNoDelete`,
+      `KindRunsOnItsOwn`, `KindAsksEachTime`).
+    - **No line, no Card:** a lowering KIFF has no words for is refused on every route (`kindUnworded`), and its
+      lines are an error, never lines without it.
+    - **The owner signs what they read:** a Card that lowers a kind shows `kinds_said`, the digest of each lowered
+      grant's action, kind and class. The Card is issued, or reissued, only with that digest in its signed body
+      (`contract.Card.KindsSaid`); a body that drops it, or one read before a class moved, is answered `read_again`.
+      A Card that lowers nothing needs none. Lowering a kind is a widening too, so it's signed with the approval key.
+    - With the classes unread, a Card in force shows no such line and no digest, since KIFF can't tell.
 - **A write no review proves is closed too** (from real tools: a subscription that bills a saved
   card, a mail rule that forwards every later mail, a deploy key, a guest, a public post, an archive of many records,
   each named as a plain write). A name can't say what a call does, so a `write` is a `write` only when review says

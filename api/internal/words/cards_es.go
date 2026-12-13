@@ -7,10 +7,14 @@ func init() {
 	es.Cards = Cards{
 		Money: MoneyStyle{Thousands: ".", CurrencyAfter: true, CurrencyGap: "\u00a0"}, NoCurrency: "(sin moneda)",
 
-		UpToEach:      func(amount string) string { return "hasta " + amount + " por llamada" },
-		MoreAsksFirst: "; para más, te pregunta antes",
-		ThenAsks:      ", después te pregunta",
-		EachCallAsks:  "Cada llamada te pregunta antes",
+		UpToEach:            func(amount string) string { return "hasta " + amount + " por llamada" },
+		MoreAsksFirst:       "; para más, te pregunta antes",
+		ThenAsks:            ", después te pregunta",
+		EachCallAsks:        "Cada llamada te pregunta antes",
+		KindYouSaidUndoable: func(tool string) string { return "Dijiste que «" + tool + "» se puede deshacer." },
+		KindYouSaidNoDelete: func(tool string) string { return "Dijiste que «" + tool + "» solo cambia, no borra." },
+		KindRunsOnItsOwn:    "Lo hace por su cuenta, para esta tarea.",
+		KindAsksEachTime:    "Te pregunta cada vez.",
 		CallCount: func(n int64) string {
 			if n == 1 {
 				return "1 llamada"

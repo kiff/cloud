@@ -7,10 +7,14 @@ func init() {
 	nl.Cards = Cards{
 		Money: MoneyStyle{Thousands: ".", CurrencyGap: "\u00a0"}, NoCurrency: "(geen valuta)",
 
-		UpToEach:      func(amount string) string { return "tot " + amount + " per aanroep" },
-		MoreAsksFirst: "; voor meer vraagt het je eerst",
-		ThenAsks:      ", daarna vraagt het je",
-		EachCallAsks:  "Elke aanroep vraagt je eerst",
+		UpToEach:            func(amount string) string { return "tot " + amount + " per aanroep" },
+		MoreAsksFirst:       "; voor meer vraagt het je eerst",
+		ThenAsks:            ", daarna vraagt het je",
+		EachCallAsks:        "Elke aanroep vraagt je eerst",
+		KindYouSaidUndoable: func(tool string) string { return "Je zei dat “" + tool + "” ongedaan kan worden gemaakt." },
+		KindYouSaidNoDelete: func(tool string) string { return "Je zei dat “" + tool + "” alleen wijzigt en niets verwijdert." },
+		KindRunsOnItsOwn:    "Hij doet het zelf, voor deze taak.",
+		KindAsksEachTime:    "Hij vraagt het je elke keer.",
 		CallCount: func(n int64) string {
 			if n == 1 {
 				return "1 aanroep"

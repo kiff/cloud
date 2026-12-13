@@ -1,10 +1,13 @@
 package handlers
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"net/http"
 	"slices"
 	"strings"
 
+	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 )
@@ -32,7 +35,76 @@ func (h *MandatesHandler) kindFloorRefusal(r *http.Request, tenantID string, m m
 	if msg := kindBelowFloor(m, classes); msg != "" {
 		return http.StatusBadRequest, msg
 	}
+	if msg := kindUnworded(m, classes); msg != "" {
+		return http.StatusBadRequest, msg
+	}
 	return 0, ""
+}
+
+// kindUnworded is why one of m's grants lowers a kind KIFF has no "You
+// said…" line for, or "". No line, no Card: a Card never signs a lowering
+// its words don't say.
+func kindUnworded(m mandate.Mandate, classes map[string]tooloutcome.ToolClass) string {
+	for _, g := range m.Grants {
+		tc, ok := toolClassOf(classes, g.Action)
+		if !ok || cardwords.Worded(g.Kind, tc.Class) {
+			continue
+		}
+		return g.Action + "'s kind is " + g.Kind + ", below its class (" + tc.Class +
+			"), and KIFF has no words to show the owner for that, so no Card signs it"
+	}
+	return ""
+}
+
+// kindsSaid is the digest of the kinds m lowers (cardwords.Lowered): each
+// such grant's action, kind and its tool's class, in the Card's order,
+// hashed. The lines say exactly these, so a Card issued with its digest is
+// one whose "You said…" lines the owner read. Nothing lowered is "".
+func kindsSaid(id string, grants []kindOf) string {
+	var b strings.Builder
+	for _, g := range grants {
+		if cardwords.Lowered(g.kind, g.class) {
+			b.WriteString(id + "\x00" + g.action + "\x00" + g.kind + "\x00" + g.class + "\n")
+		}
+	}
+	if b.Len() == 0 {
+		return ""
+	}
+	sum := sha256.Sum256([]byte(b.String()))
+	return "sha256:" + hex.EncodeToString(sum[:])
+}
+
+// kindOf is one grant's signed kind and its tool's class.
+type kindOf struct{ action, kind, class string }
+
+// kindsSaidOf is m's kindsSaid against the stored classes.
+func kindsSaidOf(m mandate.Mandate, classes map[string]tooloutcome.ToolClass) string {
+	gs := make([]kindOf, 0, len(m.Grants))
+	for _, g := range m.Grants {
+		tc, _ := toolClassOf(classes, g.Action)
+		gs = append(gs, kindOf{g.Action, strings.TrimSpace(g.Kind), tc.Class})
+	}
+	return kindsSaid(m.ID, gs)
+}
+
+// kindsSaidRefusal is why a Card issued with said (its kinds_said) can't be
+// issued, and its status; 0 when it can. A Card that lowers a kind carries
+// the digest KIFF answered with its lines, equal to the one KIFF works out
+// now, so the lowering signed is the one the owner read: a body that drops
+// it, or a class that moved since, is refused and read again.
+func (h *MandatesHandler) kindsSaidRefusal(r *http.Request, tenantID string, m mandate.Mandate, said string) (int, string) {
+	if !gatewayCard(m) || !slices.ContainsFunc(m.Grants, func(g mandate.Grant) bool { return g.Kind != "" }) {
+		return 0, ""
+	}
+	classes, read := h.toolClassesRead(r, tenantID)
+	if !read {
+		return http.StatusServiceUnavailable, "KIFF couldn't read what this Card's tools do, so the kinds it signs can't be checked; try again"
+	}
+	want := kindsSaidOf(m, classes)
+	if want == "" || said == want {
+		return 0, ""
+	}
+	return http.StatusConflict, errReadAgain
 }
 
 // gatewayCard is whether m covers gateway calls: a gateway Card, or one
@@ -103,11 +175,17 @@ func withKindFloors(card map[string]any, classes map[string]tooloutcome.ToolClas
 	if d, _ := card["domain"].(string); d != "" && !strings.EqualFold(d, gatewayDomain) {
 		return
 	}
+	gs := []kindOf{}
 	for _, g := range jsonObjects(card["grants"]) {
 		action, _ := g["action"].(string)
 		if tc, ok := toolClassOf(classes, action); ok && tc.Class != "" {
 			g["tool_class"], g["kind_floor"] = tc.Class, tc.KindFloor()
 		}
+		gs = append(gs, kindOf{action, strings.TrimSpace(jsonStr(g["kind"])), jsonStr(g["tool_class"])})
+	}
+	// What a Card that lowers a kind is issued with (kindsSaidRefusal).
+	if said := kindsSaid(jsonStr(card["id"]), gs); said != "" {
+		card["kinds_said"] = said
 	}
 }
 

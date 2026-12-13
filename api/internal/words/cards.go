@@ -23,6 +23,16 @@ type Cards struct {
 	MoreAsksFirst string
 	ThenAsks      string
 	EachCallAsks  string
+	// A grant whose signed kind is below its tool's class says so on a line
+	// of its own, so the owner signs it in words: KindYouSaidUndoable for a
+	// write, KindYouSaidNoDelete for a delete lowered to irreversible (each
+	// takes the tool's name as the Card writes it), then what KIFF does with
+	// the tool, KindRunsOnItsOwn or KindAsksEachTime. Each ends in its own
+	// stop.
+	KindYouSaidUndoable func(tool string) string
+	KindYouSaidNoDelete func(tool string) string
+	KindRunsOnItsOwn    string
+	KindAsksEachTime    string
 	// CallCount is a number of calls ("1 call", "20 calls"); a total ends
 	// with its window's words, by window: an amount's (WindowAmount, "in
 	// total a day") or a count's (WindowCount, "a day"). ForEach ends a
