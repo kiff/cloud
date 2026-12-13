@@ -8,11 +8,12 @@ func init() {
 	fr.Cards = Cards{
 		Money: MoneyStyle{Thousands: " ", CurrencyAfter: true, CurrencyGap: " "}, NoCurrency: "(sans devise)",
 
-		UpToEach:            func(amount string) string { return "jusqu'à " + amount + " par appel" },
-		MoreAsksFirst:       " ; au-delà, votre accord est demandé d'abord",
-		ThenAsks:            ", puis votre accord est demandé",
-		EachCallAsks:        "Chaque appel attend d'abord votre accord",
-		KindYouSaidUndoable: func(tool string) string { return "Vous avez dit que « " + tool + " » peut se défaire." },
+		UpToEach:             func(amount string) string { return "jusqu'à " + amount + " par appel" },
+		MoreAsksFirst:        " ; au-delà, votre accord est demandé d'abord",
+		ThenAsks:             ", puis votre accord est demandé",
+		EachCallAsks:         "Chaque appel attend d'abord votre accord",
+		KindYouSaidUndoable:  func(tool string) string { return "Vous avez dit que « " + tool + " » peut se défaire." },
+		KindYouSaidOnlyReads: func(tool string) string { return "Vous avez dit que « " + tool + " » ne fait que lire." },
 		KindYouSaidNoDelete: func(tool string) string {
 			return "Vous avez dit que « " + tool + " » modifie seulement, sans supprimer."
 		},

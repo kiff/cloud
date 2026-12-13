@@ -14,11 +14,16 @@ const (
 // classRank orders the classes from the least to the most strict.
 var classRank = map[string]int{ClassRead: 0, ClassWrite: 1, ClassIrreversible: 2, ClassDelete: 3, ClassMoney: 4}
 
-// KindValid says whether k may stand as a grant's Kind: write, irreversible
-// or delete. A read is never signed (reads come from the tables alone), and
-// money is never the person's to set or lower.
-func KindValid(k string) bool {
-	return k == ClassWrite || k == ClassIrreversible || k == ClassDelete
+// KindValid says whether k may stand as a grant's Kind, signed from from
+// (KindFrom): write, irreversible or delete, and a read only when the person
+// signed it. A read nothing but the person says is never signed (reads come
+// from the tables), and money is never the person's to set or lower. A
+// person's read lowers nothing by itself: the gateway's floor allows it only
+// where the tool's vendor marks it read-only and no rule knows its verb, and
+// even there KIFF decides the call as irreversible, answered only by a Card
+// that opened it and holds a count (handlers.classInto).
+func KindValid(k, from string) bool {
+	return k == ClassWrite || k == ClassIrreversible || k == ClassDelete || (k == ClassRead && from == "person")
 }
 
 // KindFromValid says whether f may stand as a grant's KindFrom.

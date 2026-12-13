@@ -11,14 +11,15 @@ func init() {
 	en.Cards = Cards{
 		Money: MoneyStyle{Thousands: ",", CurrencyGap: ""}, NoCurrency: "(no currency)",
 
-		UpToEach:            func(amount string) string { return "up to " + amount + " each" },
-		MoreAsksFirst:       "; more asks you first",
-		ThenAsks:            ", then it asks you",
-		EachCallAsks:        "Each call asks you first",
-		KindYouSaidUndoable: func(tool string) string { return "You said “" + tool + "” can be undone." },
-		KindYouSaidNoDelete: func(tool string) string { return "You said “" + tool + "” only changes, it doesn't delete." },
-		KindRunsOnItsOwn:    "It runs on its own, for this job.",
-		KindAsksEachTime:    "It asks you each time.",
+		UpToEach:             func(amount string) string { return "up to " + amount + " each" },
+		MoreAsksFirst:        "; more asks you first",
+		ThenAsks:             ", then it asks you",
+		EachCallAsks:         "Each call asks you first",
+		KindYouSaidUndoable:  func(tool string) string { return "You said “" + tool + "” can be undone." },
+		KindYouSaidOnlyReads: func(tool string) string { return "You said “" + tool + "” only reads." },
+		KindYouSaidNoDelete:  func(tool string) string { return "You said “" + tool + "” only changes, it doesn't delete." },
+		KindRunsOnItsOwn:     "It runs on its own, for this job.",
+		KindAsksEachTime:     "It asks you each time.",
 		CallCount: func(n int64) string {
 			if n == 1 {
 				return "1 call"

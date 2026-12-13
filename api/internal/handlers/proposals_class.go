@@ -137,11 +137,13 @@ func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *ma
 	if req.Class == "" {
 		req.Class = "write"
 	}
-	// The gateway's floor, never below the class for money, a reviewed call
-	// or one no verb known made irreversible: those are never the person's
-	// to lower, whatever floor arrived.
+	// The gateway's floor, never below the class for money or a reviewed
+	// call: those are never the person's to lower, whatever floor arrived.
+	// One no verb known made irreversible keeps its class too, unless the
+	// gateway's floor is a read (gateway.Tool.PersonMaySayRead): its vendor
+	// marks it read-only, so the person may say it only reads.
 	req.ClassFloor = c.floor
-	if req.Class == mandate.ClassMoney || c.reviewed || c.by == mandate.ClassByUnknown {
+	if req.Class == mandate.ClassMoney || c.reviewed || (c.by == mandate.ClassByUnknown && c.floor != mandate.ClassRead) {
 		req.ClassFloor = req.Class
 	}
 	// The owner's signed kinds (Grant.Kind): the strictest over the Cards
@@ -157,6 +159,12 @@ func (h *ProposalsHandler) classInto(ctx context.Context, tenant string, req *ma
 			if mandate.ClassRank(req.Class) < mandate.ClassRank(mandate.ClassIrreversible) {
 				req.Class, byKind = mandate.ClassIrreversible, true
 			}
+		case c.by == mandate.ClassByUnknown && mandate.ClassRank(k) < mandate.ClassRank(req.Class):
+			// The person said it only reads (or signed any kind below): it
+			// stays irreversible, and only every covering Card that opened it
+			// and holds a count answers it, within that count. With no count
+			// it asks each call: never a read that runs free and unlimited.
+			byKind = true
 		case k != req.Class:
 			req.Class, byKind = k, true
 		}

@@ -1286,12 +1286,44 @@ func (t Tool) CallClass(callArgs map[string]any) (Class, map[string]string) {
 // "unknown is closed" alone made the call irreversible. A call that hands
 // out access by what it asks for (handsOutOnCall) is irreversible at least,
 // on its app's reviewed rule, whatever its tool's class.
+//
+// A call to a tool the person may say only reads (PersonMaySayRead) that
+// names an amount or a currency (namesMoney) is money: whatever the person
+// signed, it asks each call.
 func (t Tool) CallClassBy(callArgs map[string]any) (Class, map[string]string, string) {
 	c, args, by := t.callClassBy(callArgs)
 	if t.handsOutOnCall(callArgs) {
 		c, by = worse(c, ClassIrreversible), ""
 	}
+	if t.PersonMaySayRead(c, by) && namesMoney(callArgs) {
+		c, by = ClassMoney, ""
+	}
 	return c, args, by
+}
+
+// namesMoney says whether a call's arguments, at any depth, name an amount
+// or a currency: an argument whose name holds "amount" or "currency", with
+// a value set.
+func namesMoney(v any) bool {
+	switch x := v.(type) {
+	case map[string]any:
+		for k, e := range x {
+			n := strings.ToLower(k)
+			if (strings.Contains(n, "amount") || strings.Contains(n, "currency")) && e != nil && e != "" {
+				return true
+			}
+			if namesMoney(e) {
+				return true
+			}
+		}
+	case []any:
+		for _, e := range x {
+			if namesMoney(e) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func (t Tool) callClassBy(callArgs map[string]any) (Class, map[string]string, string) {

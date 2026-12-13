@@ -80,6 +80,7 @@ func init() {
 		"EachCallAsks":           "Cada chamada pergunta a você primeiro",
 		"KindYouSaidUndoable":    "Você disse que “{0}” pode ser desfeito.",
 		"KindYouSaidNoDelete":    "Você disse que “{0}” só altera, não apaga.",
+		"KindYouSaidOnlyReads":   "Você disse que “{0}” só lê.",
 		"KindRunsOnItsOwn":       "Faz sozinho, para esta tarefa.",
 		"KindAsksEachTime":       "Pergunta a você toda vez.",
 		"ForEach":                "para cada {0}",
