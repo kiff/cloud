@@ -64,3 +64,31 @@ func TestTafsPricingSaysWhatACallUses(t *testing.T) {
 		}
 	}
 }
+
+// TestTafsPricingSaysACallIsCountedUntilItEnds: since the relay stops counting
+// a call at the app's last word and the apps call End on tafs cloud too, a
+// call is charged until the person ends it, never past it, and the Talk line
+// says so in every language.
+func TestTafsPricingSaysACallIsCountedUntilItEnds(t *testing.T) {
+	until := map[string]string{
+		"en": "counted by the second, until you end it.",
+		"de": "sekundengenau gezählt, bis du ihn beendest.",
+		"fr": "décomptés à la seconde, jusqu'à ce que vous y mettiez fin.",
+		"es": "contados por segundo, hasta que la termines.",
+		"it": "conteggiati al secondo, finché non la chiudi.",
+		"pt": "contados ao segundo, até a terminar.",
+		"nl": "per seconde geteld, tot je het beëindigt.",
+		"pl": "liczonych co do sekundy, aż ją zakończysz.",
+	}
+	for lang := range tafsPricingByLang {
+		want, ok := until[lang]
+		if !ok {
+			t.Errorf("%s: no end-of-call words for the Talk line", lang)
+			continue
+		}
+		v := tafsPricingViewIn(lang, OfferLinks{})
+		if line := v.fill(v.W.LimitVoiceF, 0); !strings.HasSuffix(line, want) {
+			t.Errorf("%s: the Talk line doesn't end %q: %q", lang, want, line)
+		}
+	}
+}
