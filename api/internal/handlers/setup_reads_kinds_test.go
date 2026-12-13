@@ -63,16 +63,25 @@ func TestSetupReadsTakeThePersonsReadOnlyOnAReasksSignedApprove(t *testing.T) {
 	// is a read below its irreversible class. list_accounts: a read KIFF
 	// knows. create_refund: connected read-only here, not registered at KIFF.
 	// known_floor: a tool KIFF knows, irreversible, with a read floor stored all the same.
+	// no_floor: unknown with no read floor stored. unknown_read: unknown, its class read already.
 	tools := setupReadTools{
-		owners:   map[string]string{"list_accounts": "key_conn", "other_list": "key_conn", "create_refund": "key_conn", "known_floor": "key_conn"},
-		readOnly: map[string]bool{"list_accounts": true, "other_list": true, "create_refund": true, "known_floor": true},
+		owners: map[string]string{"list_accounts": "key_conn", "other_list": "key_conn", "create_refund": "key_conn", "known_floor": "key_conn",
+			"no_floor": "key_conn", "unknown_read": "key_conn"},
+		readOnly: map[string]bool{"list_accounts": true, "other_list": true, "create_refund": true, "known_floor": true,
+			"no_floor": true, "unknown_read": true},
 	}
 	classes := classedTools{
 		"other_list":    {Class: "irreversible", Unknown: true, Floor: "read"},
 		"list_accounts": {Class: "read", Known: true},
 		"known_floor":   {Class: "irreversible", Known: true, Floor: "read"},
+		"no_floor":      {Class: "irreversible", Unknown: true},
+		"unknown_read":  {Class: "read", Unknown: true, Floor: "read"},
 	}
-	yaml := strings.Replace(setupReadsYAML, "\npermissions:", "\n  - name: known_floor\n    allowed_states: [requested]\n    required_permissions: [tools.read]\n    risk: low\n    approval: never\n    executor: cloud.proxy\npermissions:", 1)
+	decl := ""
+	for _, a := range []string{"known_floor", "no_floor", "unknown_read"} {
+		decl += "\n  - name: " + a + "\n    allowed_states: [requested]\n    required_permissions: [tools.read]\n    risk: low\n    approval: never\n    executor: cloud.proxy"
+	}
+	yaml := strings.Replace(setupReadsYAML, "\npermissions:", decl+"\npermissions:", 1)
 	store := mandate.NewMemoryStore()
 	mux := http.NewServeMux()
 	NewMandatesHandler(store, stubDomainSource{yaml: yaml},
@@ -87,7 +96,7 @@ func TestSetupReadsTakeThePersonsReadOnlyOnAReasksSignedApprove(t *testing.T) {
 	// The preview: other_list offers read, list_accounts doesn't, and the picked lines' digest.
 	preview := func(query string) (int, map[string]any) {
 		t.Helper()
-		rec := do(t, mux, person, http.MethodGet, "/v1/me/setup-reads/preview?grant=grt_1&tool=other_list&tool=list_accounts"+query, nil)
+		rec := do(t, mux, person, http.MethodGet, "/v1/me/setup-reads/preview?grant=grt_1&tool=other_list&tool=list_accounts&tool=no_floor&tool=unknown_read"+query, nil)
 		var v map[string]any
 		_ = json.Unmarshal(rec.Body.Bytes(), &v)
 		return rec.Code, v
@@ -134,7 +143,7 @@ func TestSetupReadsTakeThePersonsReadOnlyOnAReasksSignedApprove(t *testing.T) {
 		t.Fatalf("the preview issued %d Card(s)", len(ms))
 	}
 
-	asked := []string{"other_list", "list_accounts"}
+	asked := []string{"other_list", "list_accounts", "no_floor", "unknown_read"}
 	body := func(reask string, kinds, said map[string]string) string {
 		b := map[string]any{"digest": setupReadsAskDigest("t1", "grt_1", asked, reask)}
 		if kinds != nil {
@@ -146,16 +155,17 @@ func TestSetupReadsTakeThePersonsReadOnlyOnAReasksSignedApprove(t *testing.T) {
 		out, _ := json.Marshal(b)
 		return string(out)
 	}
-	message := func(approveBody, window string) string {
+	messageAt := func(approveBody, window string, at time.Time) string {
 		sum := sha256.Sum256([]byte(approveBody))
 		lines := []string{"planque.request.v1", "https://planque.kiff.dev", "t1", "POST",
-			"/v1/accounts/t1/grants/grt_1/approve", hex.EncodeToString(sum[:]), now.Add(-time.Minute).Format(time.RFC3339)}
+			"/v1/accounts/t1/grants/grt_1/approve", hex.EncodeToString(sum[:]), at.Format(time.RFC3339)}
 		if window != "" {
 			lines[0] = "planque.request.v2"
 			lines = append(lines, window)
 		}
 		return strings.Join(lines, "\n")
 	}
+	message := func(approveBody, window string) string { return messageAt(approveBody, window, now.Add(-time.Minute)) }
 	sign := func(k *ecdsa.PrivateKey, msg string) string {
 		digest := sha256.Sum256([]byte(msg))
 		sig, _ := ecdsa.SignASN1(rand.Reader, k, digest[:])
@@ -181,6 +191,15 @@ func TestSetupReadsTakeThePersonsReadOnlyOnAReasksSignedApprove(t *testing.T) {
 	if err := windows.Open(ctx, win); err != nil {
 		t.Fatal(err)
 	}
+	signedWith := func(kinds map[string]string) (string, string, string) {
+		b := body("ra_1", kinds, saidFor)
+		return b, message(b, ""), sign(ak, message(b, ""))
+	}
+	notAskedB, notAskedM, notAskedS := signedWith(map[string]string{"create_refund": "read"})
+	noFloorB, noFloorM, noFloorS := signedWith(map[string]string{"no_floor": "read"})
+	readB, readM, readS := signedWith(map[string]string{"unknown_read": "read"})
+	oldM := messageAt(good, "", now.Add(-31*time.Minute))
+	aheadM := messageAt(good, "", now.Add(6*time.Minute))
 	firstBody := `{"digest":"dg_first","kinds":{"other_list":"read"},"kinds_said":{"` + SetupReadsCardID("grt_1") + `":"` + said + `"}}`
 	for name, c := range map[string]struct {
 		reask, body, msg, sig string
@@ -195,11 +214,33 @@ func TestSetupReadsTakeThePersonsReadOnlyOnAReasksSignedApprove(t *testing.T) {
 		"kinds with no kinds_said":               {"ra_1", body("ra_1", read, nil), message(body("ra_1", read, nil), ""), sign(ak, message(body("ra_1", read, nil), "")), nil},
 		"a read on a tool KIFF knows":            {"ra_1", body("ra_1", map[string]string{"list_accounts": "read"}, saidFor), message(body("ra_1", map[string]string{"list_accounts": "read"}, saidFor), ""), sign(ak, message(body("ra_1", map[string]string{"list_accounts": "read"}, saidFor), "")), nil},
 		"re-ask 1's approve sent as re-ask 2":    {"ra_2", good, message(good, ""), sign(ak, message(good, "")), nil},
+		"a kind for a tool not asked":            {"ra_1", notAskedB, notAskedM, notAskedS, nil},
+		"a read where no floor is stored":        {"ra_1", noFloorB, noFloorM, noFloorS, nil},
+		"a read on a tool whose class is read":   {"ra_1", readB, readM, readS, nil},
+		"the re-ask's approve 31 minutes old":    {"ra_1", good, oldM, sign(ak, oldM), nil},
+		"the re-ask's approve 6 minutes ahead":   {"ra_1", good, aheadM, sign(ak, aheadM), nil},
 		"a write said":                           {"ra_1", body("ra_1", map[string]string{"other_list": "write"}, saidFor), message(body("ra_1", map[string]string{"other_list": "write"}, saidFor), ""), sign(ak, message(body("ra_1", map[string]string{"other_list": "write"}, saidFor), "")), nil},
 	} {
 		if code := ask(c.reask, c.body, c.msg, c.sig, c.extra); code < 400 {
 			t.Errorf("%s: %d, want a refusal", name, code)
 		}
+	}
+	// A re-ask's tap in a window that has closed since, which KIFF recorded
+	// checking at the approve: a re-ask never takes the connection's record.
+	closed := auth.ApprovalWindow{ID: auth.NewWindowID(), Tenant: "t1", Subject: "alice", DeviceID: dev.ID, SessionID: sess.ID,
+		OpenedAt: now.Add(-20 * time.Minute), ExpiresAt: now.Add(-15 * time.Minute), CapAt: now.Add(-15 * time.Minute), OpenedBy: auth.DeviceKeyFingerprint(ader)}
+	if err := windows.Open(ctx, closed); err != nil {
+		t.Fatal(err)
+	}
+	tapBody := body("ra_4", nil, nil)
+	tapMsg := messageAt(tapBody, closed.ID, now.Add(-16*time.Minute))
+	tapSig := sign(dk, tapMsg)
+	if err := checks.Record(ctx, auth.ApprovalCheck{ID: auth.ApprovalCheckID([]byte(tapMsg), tapSig), Tenant: "t1", DeviceID: dev.ID,
+		Grant: "grt_1", Window: closed.ID, CheckedAt: now.Add(-16 * time.Minute)}); err != nil {
+		t.Fatal(err)
+	}
+	if code := ask("ra_4", tapBody, tapMsg, tapSig, nil); code < 400 {
+		t.Errorf("a re-ask's tap in a closed window, on the approve's record: %d, want a refusal", code)
 	}
 	if ms, _ := store.List(ctx, "t1"); len(ms) != 0 {
 		t.Fatalf("a refused approve issued %d Card(s)", len(ms))

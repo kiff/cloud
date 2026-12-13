@@ -264,6 +264,13 @@ func (h *MandatesHandler) issueSetupReads(w http.ResponseWriter, r *http.Request
 			refuse(http.StatusForbidden, "the owner's approval isn't of this re-ask (its account, connection, tools or id); no Card was issued")
 			return
 		}
+		// A re-ask is approved and sent at once, with no sign-in between:
+		// its approve counts for setupReadsReaskAge, well inside the day
+		// KIFF keeps its use, so it can't be used again once that's gone.
+		if why := reaskFresh(request, h.now()); why != "" {
+			refuse(http.StatusForbidden, why+"; no Card was issued")
+			return
+		}
 	} else if picks != nil {
 		refuse(http.StatusForbidden, "kinds go only on a re-ask's approve: a first request is approved before KIFF has its tools' classes; no Card was issued")
 		return

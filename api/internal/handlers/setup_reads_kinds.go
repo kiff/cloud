@@ -7,7 +7,9 @@ import (
 	"net/http"
 	"slices"
 	"strings"
+	"time"
 
+	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 )
@@ -260,4 +262,23 @@ func (h *MandatesHandler) previewSetupReads(w http.ResponseWriter, r *http.Reque
 	setupReadsOffers(shown, classes)
 	withOwnLines(shown, unprovedOf(classes, read), wordsIn(replyLanguage(r)))
 	writeJSON(w, http.StatusOK, shown)
+}
+
+// setupReadsReaskAge is how long after the owner signed a re-ask's approve
+// KIFF takes it: planque sends it as soon as it's signed. With the clock's
+// five minutes ahead, it ends long before auth's record of its use goes.
+const setupReadsReaskAge = auth.ApprovalCheckLife
+
+// reaskFresh is why a re-ask's approve, signed as message, is too old or
+// too far ahead to take now, or "".
+func reaskFresh(message string, now time.Time) string {
+	lines, _, ok := planqueLines(message)
+	if !ok {
+		return "the approval isn't a request planque had the owner sign"
+	}
+	at, err := time.Parse(time.RFC3339, lines[6])
+	if err != nil || now.Sub(at) > setupReadsReaskAge || at.Sub(now) > 5*time.Minute {
+		return "a re-ask's approval counts for 30 minutes after it's signed"
+	}
+	return ""
 }
