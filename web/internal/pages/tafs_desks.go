@@ -4,7 +4,7 @@ import "github.com/a-h/templ"
 
 // The three desks KIFF runs on tafs: one page each at /tafs/desks/<desk>,
 // in /tafs's own look. Each says only what that desk does today: Support
-// answers from its notes and holds the rest for a person; Refunds and
+// drafts each answer from its notes and a person sends it; Refunds and
 // Growth say first that they're coming, not running, and how they'll work.
 // In /tafs's eight languages.
 
