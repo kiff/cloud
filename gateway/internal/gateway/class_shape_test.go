@@ -159,7 +159,7 @@ func TestTheClassRecordSaysWhetherReviewKnowsTheTool(t *testing.T) {
 		{Tool{Name: "ACME_PING_SERVER", VendorTool: "ACME_PING_SERVER", App: "acme", ReadOnly: true, Universal: true}, false},
 		{shapedRead(`{"type":"object","properties":{"start_url":{"type":"string"}}}`), false},
 		{Tool{Name: "ACME_WIPE", VendorTool: "ACME_WIPE", App: "acme", Universal: true, DestructiveHint: true}, true},
-		{Tool{Name: "SLACK_DOWNLOAD_SLACK_FILE", VendorTool: "SLACK_DOWNLOAD_SLACK_FILE", App: "slack", ReadOnly: true, Universal: true}, false},
+		{Tool{Name: "SLACK_DOWNLOAD_SLACK_FILE", VendorTool: "SLACK_DOWNLOAD_SLACK_FILE", App: "slack", ReadOnly: true, Universal: true}, true},
 	} {
 		if got := c.tool.ClassRecord().Known; got != c.known {
 			t.Errorf("%s: known %v, want %v", c.tool.Name, got, c.known)
@@ -282,5 +282,21 @@ func TestAMoneyToolWhoseOutputHandsOutAccessStaysMoney(t *testing.T) {
 	d := Tool{Name: "ACME_DELETE_FILE", VendorTool: "ACME_DELETE_FILE", App: "acme", Universal: true, OutputSchema: json.RawMessage(`{"type":"object","properties":{"download_url":{"type":"string"}}}`)}
 	if c, _ := d.ClassBy(); c != ClassDelete {
 		t.Errorf("a delete with a holder link: %s, want delete", c)
+	}
+}
+
+// A reviewed read row on a tool the rules hold only as unknown leaves it held
+// as unknown, so the record says review doesn't know it. No embedded table has
+// such a row now, so the test brings its own.
+func TestAReadRowOnAToolHeldAsUnknownIsNotKnown(t *testing.T) {
+	if err := withTables(t, map[string]string{"acme.json": table("acme", `{"name": "ACME_PING_SERVER", "class": "read", "kind": "read"}`)}); err != nil {
+		t.Fatal(err)
+	}
+	tool := Tool{Name: "ACME_PING_SERVER", VendorTool: "ACME_PING_SERVER", App: "acme", ReadOnly: true, Universal: true}
+	if c, by := tool.ClassBy(); c != ClassIrreversible || by != ClassByUnknown {
+		t.Fatalf("%s by %q, want irreversible by unknown", c, by)
+	}
+	if tool.ClassRecord().Known {
+		t.Error("a read row on a tool held as unknown made it known")
 	}
 }
