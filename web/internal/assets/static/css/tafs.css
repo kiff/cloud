@@ -403,3 +403,58 @@ main:focus { outline: none; }
   .spin { animation: none; }
   .gp, .pf { transition: none; }
 }
+
+/* The questions, /tafs's last screen before the footer (tafs_ask.go): a
+   lemon screen, a giant word, five sticker cards that open in place. */
+.fq{background:var(--lemon);color:var(--ink);padding:110px max(18px,6vw) 120px;position:relative;overflow:hidden}
+body.site .fq-word{font-weight:900;letter-spacing:-.07em;line-height:.82;font-size:min(22vw,300px,calc(150vw / var(--n)));margin:0 0 .3em -.04em;opacity:.96;white-space:nowrap}
+body.site .fq-lead{font-weight:800;font-size:clamp(1.5rem,3vw,2.6rem);letter-spacing:-.035em;line-height:1.04;max-width:20ch;margin:10px 0 54px}
+.fq-list{display:grid;gap:30px;max-width:980px;position:relative;z-index:2}
+.fq-q{border-radius:28px;background:var(--c);color:var(--t);transform:rotate(var(--r));box-shadow:0 10px 0 var(--ink);transition:transform .25s}
+.fq-q[open]{transform:rotate(0)}
+.fq-q summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:18px;padding:22px 26px;font-weight:800;font-size:clamp(1.2rem,2.3vw,1.9rem);letter-spacing:-.03em;line-height:1.1}
+.fq-q summary::-webkit-details-marker{display:none}
+.fq-q summary b{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;font-size:1rem;font-weight:900}
+.fq-q summary:after{content:'+';margin-left:auto;font-size:2rem;font-weight:500;line-height:1}
+.fq-q[open] summary:after{content:'–'}
+.fq-q .fq-a{padding:0 26px 24px 88px;font-size:1.08rem;font-weight:500;line-height:1.5;max-width:62ch}
+.fq-cta{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:56px}
+.fq-cta a{display:inline-flex;align-items:center;gap:12px;background:var(--ink);color:#fff !important;border-radius:999px;padding:20px 34px;font-weight:800;font-size:1.35rem;letter-spacing:-.02em}
+.fq-cta a i{font-style:normal;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--lemon);color:var(--ink)}
+.fq-cta span{font-weight:700;opacity:.75}
+.fq-badge{position:absolute;right:max(18px,6vw);top:120px;width:170px;height:170px;transform:rotate(12deg);z-index:1}
+@media (max-width:700px){.fq{padding:80px 18px 90px}.fq-badge{display:none}.fq-q .fq-a{padding:0 20px 20px 20px}.fq-q summary{padding:18px 20px;gap:12px}.fq-q summary b{width:34px;height:34px}}
+
+/* The desk pages (/tafs/desks/<desk>, tafs_desks.templ): the desk's colour
+   screen, its card of what it may do, its day in three steps. */
+.dk-hero{background:var(--c);color:var(--t);min-height:min(86vh,760px);padding:120px max(18px,6vw) 80px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.dk-top{position:absolute;top:22px;left:max(18px,4vw);right:max(18px,4vw);display:flex;justify-content:space-between;align-items:center}
+.dk-top .brand{display:flex;gap:10px;align-items:center;font-weight:800;font-size:1.35rem;letter-spacing:-.03em}
+.dk-top .brand img{width:40px;height:40px}
+.dk-top nav a{padding:6px 12px;border-radius:999px;background:rgb(20 19 24 / .72);color:#fff;font-weight:600;font-size:.95rem;margin-left:8px}
+.dk-kicker{display:inline-block;align-self:flex-start;transform:rotate(-3deg);background:var(--ink);color:var(--a);font-weight:900;letter-spacing:.06em;text-transform:uppercase;font-size:.9rem;padding:8px 14px;border-radius:999px;margin-bottom:10px}
+body.site .dk-word{font-weight:900;letter-spacing:-.07em;line-height:.8;font-size:min(20vw,280px);margin:0 0 .32em -.04em}
+.dk-lead{font-weight:800;font-size:clamp(1.3rem,2.6vw,2.2rem);letter-spacing:-.03em;line-height:1.08;max-width:26ch}
+.dk-body{background:var(--ink);color:#fff;padding:90px max(18px,6vw) 110px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:60px;align-items:start}
+.dk-card{background:var(--paper);color:var(--ink);border-radius:26px;padding:24px 26px 14px;transform:rotate(-2deg);box-shadow:0 12px 0 var(--c)}
+.dk-card .h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.dk-card .h b{font-weight:900;font-size:1.35rem;letter-spacing:-.02em}
+.dk-card .h span{font-weight:700;font-size:.8rem;opacity:.55}
+.dk-row{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start;padding:12px 0;border-top:2px solid rgba(20,19,24,.1);font-weight:600}
+.dk-row p{margin:0}
+.dk-dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900}
+.dk-ok{background:var(--mint);color:var(--ink)}.dk-ask{background:var(--lemon);color:var(--ink)}
+.dk-steps{list-style:none;display:grid;gap:22px;padding:0;margin:0}
+.dk-steps li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;align-items:start;font-size:1.15rem;font-weight:600;line-height:1.4}
+.dk-steps li .dk-n{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--c);color:var(--t);font-weight:900;font-size:1.3rem}
+.dk-cta{background:var(--ink);padding:0 max(18px,6vw) 120px}
+.dk-cta a{display:inline-flex;align-items:center;gap:12px;background:var(--c);color:var(--t) !important;border-radius:999px;padding:20px 34px;font-weight:800;font-size:1.35rem}
+.dk-cta a i{font-style:normal;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff}
+@media (max-width:760px){.dk-body{grid-template-columns:minmax(0,1fr);gap:48px;padding:70px 18px 80px}.dk-hero{padding:110px 18px 60px;min-height:560px}.dk-top nav{display:none}.dk-cta{padding:0 18px 90px}}
+.dk-support{--c:#3460f0;--t:#fff;--a:var(--lemon)}
+.dk-refunds{--c:var(--mint);--t:var(--ink);--a:var(--straw)}
+.dk-growth{--c:#8a3ff0;--t:#fff;--a:var(--lemon)}
+.dk-others{display:flex;gap:18px;flex-wrap:wrap;margin-top:28px}
+.dk-others a{color:#fff;font-weight:700;text-decoration:underline}
+.dk-hero .lang-row{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:28px;font-weight:700;font-size:.95rem}
+.dk-hero .lang-row a{color:inherit;opacity:.8}.dk-hero .lang-row a[aria-current]{opacity:1;text-decoration:underline}

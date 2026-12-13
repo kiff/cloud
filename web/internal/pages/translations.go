@@ -29,20 +29,23 @@ type TranslatedPage func(OfferLinks) templ.Component
 // englishPages are the English sources of the translated pages, by path.
 // Every translation is held to its source by TestTranslationsKeepTheEnglishPage.
 var englishPages = map[string]TranslatedPage{
-	"/tafs":           func(o OfferLinks) templ.Component { return Tafs(o) },
-	"/privacy":        func(OfferLinks) templ.Component { return Privacy() },
-	"/terms":          func(OfferLinks) templ.Component { return Terms() },
-	"/acceptable-use": func(OfferLinks) templ.Component { return AcceptableUse() },
-	"/cookies":        func(OfferLinks) templ.Component { return Cookies() },
-	"/security":       func(OfferLinks) templ.Component { return Security() },
-	"/subprocessors":  func(OfferLinks) templ.Component { return Subprocessors() },
-	"/legal/dpa":      func(OfferLinks) templ.Component { return DPA() },
-	"/support":        func(OfferLinks) templ.Component { return Support() },
-	"/tafs/download":  func(o OfferLinks) templ.Component { return downloadIn(downloadEN, o) },
-	"/tafs/pricing":   func(o OfferLinks) templ.Component { return TafsPricingEN(o) },
-	"/tafs/watch":     func(OfferLinks) templ.Component { return TafsWatch() },
-	"/tafs/privacy":   func(OfferLinks) templ.Component { return TafsPrivacy() },
-	"/tafs/terms":     func(OfferLinks) templ.Component { return TafsTerms() },
+	"/tafs":               func(o OfferLinks) templ.Component { return Tafs(o) },
+	"/privacy":            func(OfferLinks) templ.Component { return Privacy() },
+	"/terms":              func(OfferLinks) templ.Component { return Terms() },
+	"/acceptable-use":     func(OfferLinks) templ.Component { return AcceptableUse() },
+	"/cookies":            func(OfferLinks) templ.Component { return Cookies() },
+	"/security":           func(OfferLinks) templ.Component { return Security() },
+	"/subprocessors":      func(OfferLinks) templ.Component { return Subprocessors() },
+	"/legal/dpa":          func(OfferLinks) templ.Component { return DPA() },
+	"/support":            func(OfferLinks) templ.Component { return Support() },
+	"/tafs/download":      func(o OfferLinks) templ.Component { return downloadIn(downloadEN, o) },
+	"/tafs/pricing":       func(o OfferLinks) templ.Component { return TafsPricingEN(o) },
+	"/tafs/watch":         func(OfferLinks) templ.Component { return TafsWatch() },
+	"/tafs/privacy":       func(OfferLinks) templ.Component { return TafsPrivacy() },
+	"/tafs/terms":         func(OfferLinks) templ.Component { return TafsTerms() },
+	"/tafs/desks/support": func(OfferLinks) templ.Component { return TafsDesk(tafsEN, "support") },
+	"/tafs/desks/refunds": func(OfferLinks) templ.Component { return TafsDesk(tafsEN, "refunds") },
+	"/tafs/desks/growth":  func(OfferLinks) templ.Component { return TafsDesk(tafsEN, "growth") },
 }
 
 // translations holds each language's pages, by language then path. A

@@ -55,6 +55,9 @@ func Translated(lang, page string, o OfferLinks) http.Handler {
 		if page == "/tafs" || page == "/tafs/download" || page == "/tafs/pricing" {
 			ctx = withTafsApp(ctx, now.PlayURL, now.AppStoreLive)
 		}
+		if page == "/tafs" {
+			ctx = components.WithPageJSONLD(ctx, pages.TafsAskJSONLD(lang))
+		}
 		_ = build(now).Render(ctx, w)
 	})
 }

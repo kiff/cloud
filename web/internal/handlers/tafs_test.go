@@ -57,9 +57,11 @@ func TestTafs(t *testing.T) {
 			t.Errorf("claims %q", never)
 		}
 	}
-	// Its only <details> are screen 7's four explainers, never a menu.
-	if n, ex := strings.Count(body, "<details"), strings.Count(body, `<details class="ex"`); n != ex || ex != 4 {
-		t.Errorf("%d <details>, %d of them screen 7's explainers (want 4 and 4)", n, ex)
+	// Its only <details> are screen 7's four explainers and the last
+	// screen's five questions, never a menu.
+	n, ex, qs := strings.Count(body, "<details"), strings.Count(body, `<details class="ex"`), strings.Count(body, `<details class="fq-q"`)
+	if ex != 4 || qs != 5 || n != ex+qs {
+		t.Errorf("%d <details>: %d explainers, %d questions (want 4 and 5, and nothing else)", n, ex, qs)
 	}
 	if strings.Contains(strings.ToLower(body), "teammates") {
 		t.Errorf("the page calls tafs teammates")

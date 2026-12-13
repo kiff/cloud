@@ -58,3 +58,32 @@ func TafsAppJSONLD(playURL string, appStoreLive bool) string {
 	b, _ := json.Marshal(app)
 	return string(b)
 }
+
+// TafsAskJSONLD is /tafs's questions (tafs_ask.go) as schema.org FAQPage
+// structured data, in lang: the same five questions and answers the page
+// shows, word for word.
+func TafsAskJSONLD(lang string) string {
+	a, ok := tafsAsks[lang]
+	if !ok {
+		return ""
+	}
+	qs := make([]map[string]any, 0, len(a.QA))
+	for _, qa := range a.QA {
+		qs = append(qs, map[string]any{
+			"@type":          "Question",
+			"name":           qa[0],
+			"acceptedAnswer": map[string]any{"@type": "Answer", "text": qa[1]},
+		})
+	}
+	b, err := json.Marshal(map[string]any{
+		"@context":   "https://schema.org",
+		"@type":      "FAQPage",
+		"@id":        "https://kiff.dev/tafs#questions",
+		"inLanguage": lang,
+		"mainEntity": qs,
+	})
+	if err != nil {
+		return ""
+	}
+	return string(b)
+}

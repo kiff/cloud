@@ -376,6 +376,10 @@ func run() error {
 	// kiff.dev/download is its short link, for print.
 	mux.Handle("GET /tafs/download", handlers.Download(offer, strings.TrimSpace(os.Getenv(envAppStoreLive)) == "on"))
 	mux.Handle("GET /download", handlers.Redirect("/tafs/download"))
+	// The three desks KIFF runs on tafs, in English; their translations are routed with the others below.
+	for _, slug := range pages.TafsDeskSlugs {
+		mux.Handle("GET /tafs/desks/"+slug, handlers.TafsDesk(slug))
+	}
 	// tafs on a watch, in English, once it's live; its translations are routed below, or held back with it.
 	if pages.WatchLive {
 		mux.Handle("GET /tafs/watch", handlers.TafsWatch())

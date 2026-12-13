@@ -18,4 +18,7 @@ func init() {
 	registerTranslation("pt", "/tafs/watch", func(OfferLinks) templ.Component { return Watch(watchPT) })
 	registerTranslation("pt", "/tafs/privacy", func(OfferLinks) templ.Component { return TafsPrivacyPT() })
 	registerTranslation("pt", "/tafs/terms", func(OfferLinks) templ.Component { return TafsTermsPT() })
+	registerTranslation("pt", "/tafs/desks/support", func(OfferLinks) templ.Component { return TafsDesk(tafsPT, "support") })
+	registerTranslation("pt", "/tafs/desks/refunds", func(OfferLinks) templ.Component { return TafsDesk(tafsPT, "refunds") })
+	registerTranslation("pt", "/tafs/desks/growth", func(OfferLinks) templ.Component { return TafsDesk(tafsPT, "growth") })
 }

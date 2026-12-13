@@ -20,7 +20,8 @@ func Tafs(o OfferLinks) http.Handler {
 		dataRead(w)
 		now := o
 		now.AppStoreLive = pages.IPhoneLive(o.AppStoreLive)
-		_ = pages.Tafs(now).Render(withTafsApp(r.Context(), now.PlayURL, now.AppStoreLive), w)
+		ctx := withTafsApp(r.Context(), now.PlayURL, now.AppStoreLive)
+		_ = pages.Tafs(now).Render(components.WithPageJSONLD(ctx, pages.TafsAskJSONLD("en")), w)
 	})
 }
 
@@ -36,6 +37,10 @@ func tafsApp(o OfferLinks, h http.Handler) http.Handler {
 		h.ServeHTTP(w, r.WithContext(withTafsApp(r.Context(), o.PlayURL, pages.IPhoneLive(o.AppStoreLive))))
 	})
 }
+
+// TafsDesk serves /tafs/desks/<desk>: one desk KIFF runs on tafs, in
+// English (the other languages are at /<lang>/tafs/desks/<desk>).
+func TafsDesk(slug string) http.Handler { return inEnglish(htmlPage(pages.TafsDeskEN(slug))) }
 
 // TafsWatch serves /tafs/watch: tafs on a watch, in English (the other
 // languages are at /<lang>/tafs/watch).
