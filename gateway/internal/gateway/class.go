@@ -1286,12 +1286,95 @@ func (t Tool) CallClass(callArgs map[string]any) (Class, map[string]string) {
 // "unknown is closed" alone made the call irreversible. A call that hands
 // out access by what it asks for (handsOutOnCall) is irreversible at least,
 // on its app's reviewed rule, whatever its tool's class.
+//
+// A call to a tool the person may say only reads (PersonMaySayRead) that
+// names an amount or a currency (namesMoney) is money: whatever the person
+// signed, it asks each call.
 func (t Tool) CallClassBy(callArgs map[string]any) (Class, map[string]string, string) {
 	c, args, by := t.callClassBy(callArgs)
 	if t.handsOutOnCall(callArgs) {
 		c, by = worse(c, ClassIrreversible), ""
 	}
+	if t.PersonMaySayRead(c, by) && namesMoney(callArgs) {
+		c, by = ClassMoney, ""
+	}
 	return c, args, by
+}
+
+// namesMoney says whether a call's arguments, at any depth, carry money:
+// an argument with a value set whose name has a money word as one of its
+// parts (moneyArgParts: "unit_amount", "totalPrice", "line_items[].price";
+// never "summary" or "feedback"), or a text value written as money ("€50",
+// "50.00 EUR").
+func namesMoney(v any) bool {
+	switch x := v.(type) {
+	case map[string]any:
+		for k, e := range x {
+			if e != nil && e != "" && moneyArgName(k) {
+				return true
+			}
+			if namesMoney(e) {
+				return true
+			}
+		}
+	case []any:
+		for _, e := range x {
+			if namesMoney(e) {
+				return true
+			}
+		}
+	case string:
+		return moneyText.MatchString(x)
+	}
+	return false
+}
+
+// moneyArgParts are the words that name money in an argument's name, each
+// a whole part of it, in the languages vendors name arguments in.
+var moneyArgParts = map[string]bool{"amount": true, "amounts": true, "amt": true, "currency": true, "currencies": true,
+	"price": true, "prices": true, "total": true, "totals": true, "cost": true, "costs": true, "fee": true, "fees": true,
+	"cents": true, "sum": true, "montant": true, "importe": true, "betrag": true}
+
+// moneyText is a text written as money: a currency sign beside a figure,
+// or a figure beside a three-letter currency code.
+var moneyText = regexp.MustCompile(`(?i)^\s*(?:[€$£¥₹]\s*\d|\d[\d.,\s]*\s*[€$£¥₹]|\d[\d.,]*\s*(?:eur|usd|gbp|chf|jpy|cad|aud|sek|nok|dkk|pln|czk|huf|inr|brl|mxn)\b|(?:eur|usd|gbp|chf|jpy|cad|aud|sek|nok|dkk|pln|czk|huf|inr|brl|mxn)\s*\d)`)
+
+// moneyArgName says whether name holds "amount" or "currency" anywhere
+// (a lowercase compound included: "totalamount", "currencycode"), or one
+// of its parts, split on "_", "-", ".", spaces and case changes, is a
+// money word (moneyArgParts).
+func moneyArgName(name string) bool {
+	if n := strings.ToLower(name); strings.Contains(n, "amount") || strings.Contains(n, "currency") {
+		return true
+	}
+	var parts []string
+	cur := []rune{}
+	flush := func() {
+		if len(cur) > 0 {
+			parts = append(parts, strings.ToLower(string(cur)))
+			cur = cur[:0]
+		}
+	}
+	prev := rune(0)
+	for _, r := range name {
+		switch {
+		case r == '_' || r == '-' || r == '.' || r == ' ' || r == '[' || r == ']':
+			flush()
+		case unicode.IsUpper(r) && prev != 0 && unicode.IsLower(prev):
+			flush()
+			cur = append(cur, r)
+		default:
+			cur = append(cur, r)
+		}
+		prev = r
+	}
+	flush()
+	for _, p := range parts {
+		if moneyArgParts[p] {
+			return true
+		}
+	}
+	return false
 }
 
 func (t Tool) callClassBy(callArgs map[string]any) (Class, map[string]string, string) {

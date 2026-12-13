@@ -1,10 +1,7 @@
 {
  "pinned_by": "planque's internal/connector/kiffclasses (its SOURCE names the commit)",
- "commit": "3f3fb9711a0dc09b473436ad72fc8d9434c29bc9",
- "awaiting_pin": [
-  "stripe.json",
-  "supabase.json"
- ],
+ "commit": "97b23fe5362e05978243868b2fb4537e3c16e548",
+ "awaiting_pin": [],
  "tables": [
   {
    "file": "agent-mail.json",
@@ -97,6 +94,11 @@
     "72993c8ef9d3dcd7920b56274ce33a7dda3e8ee1ac66031f8a25e2bc4b5b547a"
   },
   {
+   "file": "linkedin.json",
+   "sha256":
+    "73222c7d7cb80edfddd97de4f5acd6ac879779fa062141531a64f236756324ff"
+  },
+  {
    "file": "microsoft-teams.json",
    "sha256":
     "be1dd712059d0cecde40e732896dcc22964f26719ba9e288dc83c7df4e71247f"
@@ -160,6 +162,11 @@
    "file": "wrike.json",
    "sha256":
     "c0673b17598f7d0e572503f814dc1716bb95dd7dfe7ca308d9b5b359afac5651"
+  },
+  {
+   "file": "zendesk.json",
+   "sha256":
+    "9d19c359fe8a0efbb30b74dd5d5a9536e7d880a89ac7c161c4a3631285131933"
   },
   {
    "file": "zoom.json",

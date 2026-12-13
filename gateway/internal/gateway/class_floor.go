@@ -25,7 +25,16 @@ const ClassFloorParam = "kiff_class_floor"
 //     read, which runs free and unlimited;
 //   - otherwise one step below c: delete to irreversible, irreversible to
 //     write.
+//
+// The one exception is a tool the person may say only reads
+// (PersonMaySayRead): its floor is a read, so the setup approval may offer
+// it. KIFF never runs such a call as a read: a kind below irreversible on a
+// call "unknown is closed" made irreversible only lets a Card that opened it
+// and holds a count answer it, and with no count it still asks each call.
 func (t Tool) ClassFloor(c Class, by string) Class {
+	if t.PersonMaySayRead(c, by) {
+		return ClassRead
+	}
 	if classRank[c] <= classRank[ClassWrite] || c == ClassMoney || by == ClassByUnknown || t.known() || t.accessNamed() || t.shapeHandsOut() {
 		return c
 	}
@@ -33,6 +42,18 @@ func (t Tool) ClassFloor(c Class, by string) Class {
 		return ClassIrreversible
 	}
 	return ClassWrite
+}
+
+// PersonMaySayRead says whether the person may sign that a call of class c
+// only reads: "unknown is closed" alone made it irreversible (by), its vendor
+// marks the tool read-only (planque's read_only, the mark Reads() takes,
+// never its name), and nothing else says what it does: no reviewed row or
+// profile, no destructive or money mark, no name that hands out access and
+// no answer shaped like a link. A tool its vendor marks as a write keeps its
+// floor, whatever the person signs.
+func (t Tool) PersonMaySayRead(c Class, by string) bool {
+	return c == ClassIrreversible && by == ClassByUnknown && t.ReadOnly && !t.DestructiveHint && !t.Money &&
+		!t.known() && !t.accessNamed() && !t.shapeHandsOut()
 }
 
 // known says whether something other than the tool's name says what it

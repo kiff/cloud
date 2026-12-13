@@ -285,6 +285,12 @@ func youSaid(g Grant, name string, c Card, w *words.Words) (string, error) {
 		return "", fmt.Errorf("%s's kind is %s, below its class (%s), and KIFF has no words for that", g.Action, g.Kind, g.Class)
 	}
 	own := g.Kind == mandate.ClassWrite || opensEveryCall(g)
+	if g.Kind == mandate.ClassRead {
+		// A read the person signed on a tool no rule knows stays irreversible
+		// at KIFF: it runs on its own only where the grant opens it and the
+		// Card counts its calls (handlers.classInto); else it asks each time.
+		own = opensEveryCall(g) && countsCalls(c)
+	}
 	protection := w.KindRunsOnItsOwn
 	if !own || eachCallAsks(c) {
 		protection = w.KindAsksEachTime
@@ -299,9 +305,10 @@ func Lowered(kind, class string) bool {
 }
 
 // Worded says whether KIFF has a line for a kind lowered from class: a
-// write ("can be undone") from anything stricter, or a delete lowered to
-// irreversible ("only changes, it doesn't delete"). A kind that isn't
-// lowered needs none.
+// write ("can be undone") from anything stricter, a delete lowered to
+// irreversible ("only changes, it doesn't delete"), or an irreversible tool
+// the person said only reads ("only reads"). A kind that isn't lowered needs
+// none.
 func Worded(kind, class string) bool {
 	return !Lowered(kind, class) || saidFor(kind, class, words.Of(words.EN)) != nil
 }
@@ -312,6 +319,8 @@ func saidFor(kind, class string, w *words.Words) func(string) string {
 		return w.KindYouSaidUndoable
 	case kind == mandate.ClassIrreversible && class == mandate.ClassDelete:
 		return w.KindYouSaidNoDelete
+	case kind == mandate.ClassRead && class == mandate.ClassIrreversible:
+		return w.KindYouSaidOnlyReads
 	}
 	return nil
 }
@@ -330,6 +339,18 @@ func opensEveryCall(g Grant) bool {
 // eachCallAsks says whether c holds every call for the owner: a count of 0
 // for one total on a Card that asks past its limits, the Card Lines words
 // as EachCallAsks.
+// countsCalls says whether c holds a count of all its calls above 0 (no
+// amount, no count per value): what lets a Card answer an irreversible call
+// on its own (mandate.CountedOpening).
+func countsCalls(c Card) bool {
+	for _, a := range c.Aggregates {
+		if !IsSum(a.Quantity) && a.Limit > 0 && a.Per == "" {
+			return true
+		}
+	}
+	return false
+}
+
 func eachCallAsks(c Card) bool {
 	if c.OnExceed != mandate.OnExceedOwner {
 		return false
