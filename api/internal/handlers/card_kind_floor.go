@@ -3,6 +3,7 @@ package handlers
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"net/http"
 	"slices"
 	"strings"
@@ -199,6 +200,14 @@ func withKindFloors(card map[string]any, classes map[string]tooloutcome.ToolClas
 		action, _ := g["action"].(string)
 		if tc, ok := toolClassOf(classes, action); ok && tc.Class != "" {
 			g["tool_class"], g["kind_floor"] = tc.Class, tc.KindFloor()
+			// A read floor (a tool no rule knows, its vendor's read-only) is
+			// offered only where it changes something: the grant opens the
+			// tool for every call and the Card counts its calls, so the
+			// person's read lets it run within that count. Elsewhere it would
+			// still ask each call, so the apps offer nothing below its class.
+			if tc.KindFloor() == mandate.ClassRead && !(opensEveryCallJSON(g) && countsCallsJSON(card)) {
+				g["kind_floor"] = tc.Class
+			}
 			// Whether review says what the tool does, so the apps mark its
 			// kind known or guessed, and its app, so each row names its own.
 			// Display only: neither changes a class, a floor or a gate.
@@ -247,4 +256,37 @@ func toolClassOf(classes map[string]tooloutcome.ToolClass, action string) (toolo
 	}
 	out.App = app
 	return out, found
+}
+
+// opensEveryCallJSON says whether a drafted grant opens its irreversible
+// calls whatever their arguments (cardwords.opensEveryCall, on the JSON).
+func opensEveryCallJSON(g map[string]any) bool {
+	for _, o := range jsonObjects(g["opens"]) {
+		if jsonStr(o["class"]) == mandate.ClassIrreversible && jsonStr(o["argument"]) == "" {
+			return true
+		}
+	}
+	return false
+}
+
+// countsCallsJSON says whether a drafted Card holds a count of all its calls
+// above 0 (mandate.CountedOpening's count, on the JSON).
+func countsCallsJSON(card map[string]any) bool {
+	for _, a := range jsonObjects(card["aggregates"]) {
+		limit := 0.0
+		switch v := a["limit"].(type) {
+		case float64:
+			limit = v
+		case int64:
+			limit = float64(v)
+		case int:
+			limit = float64(v)
+		case json.Number:
+			limit, _ = v.Float64()
+		}
+		if strings.EqualFold(jsonStr(a["quantity"]), "count") && jsonStr(a["per"]) == "" && limit > 0 {
+			return true
+		}
+	}
+	return false
 }

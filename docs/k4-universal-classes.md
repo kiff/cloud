@@ -224,7 +224,9 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     (`classInto`): every covering Card that opened it and holds a count of its calls answers it, within that count;
     with no count, on another Card that signs no kind, or unsigned, it asks each call. The Card says it: "You said
     “{tool}” only reads.", then "It runs on its own, for this job." only where the grant opens it and the Card counts
-    its calls, else "It asks you each time." (`KindYouSaidOnlyReads`, in all 44 codes).
+    its calls, else "It asks you each time." (`KindYouSaidOnlyReads`, in all 44 codes). A drafted Card shows
+    `kind_floor: read` only where it changes something: the grant opens the tool for every call and the Card counts
+    its calls; elsewhere it shows the class, so the apps offer nothing below it.
   - KIFF decides the call by each covering Card's kind floored there, or by the gateway's class where a Card signed no
     kind, taking the strictest over the Cards (`mandate.KindClass`).
   - A raised kind asks as an irreversible call does, unless the Card opens and counts it. A kind KIFF can't read makes

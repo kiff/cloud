@@ -169,3 +169,36 @@ func TestAReadFloorTakesOnlyThePersonsRead(t *testing.T) {
 		t.Errorf("the person's read has no words: %s", msg)
 	}
 }
+
+// A drafted Card shows a read floor only where the person's read would let
+// the tool run within a count: the grant opens it for every call and the Card
+// counts its calls. Elsewhere it shows the class, so the apps offer nothing
+// below it, and "It only reads" is never offered where it changes nothing.
+// Category: authority
+// Attack: the approval offers "it only reads" on a Card with no count, where the person expects it to run on its own
+// Refused: kind_floor is the tool's class unless the grant opens it and the Card counts its calls
+func TestAReadFloorIsShownOnlyWhereItChangesSomething(t *testing.T) {
+	classes := map[string]tooloutcome.ToolClass{personReadTool: {Class: "irreversible", Unknown: true, Floor: "read"}}
+	shown := func(opens []any, aggregates []any) any {
+		card := map[string]any{"domain": "gateway", "grants": []any{map[string]any{"action": personReadTool, "opens": opens}}, "aggregates": aggregates}
+		withKindFloors(card, classes)
+		return jsonObjects(card["grants"])[0]["kind_floor"]
+	}
+	every := []any{map[string]any{"class": "irreversible"}}
+	count := []any{map[string]any{"quantity": "count", "limit": float64(20), "window": "calendar_day"}}
+	if f := shown(every, count); f != "read" {
+		t.Errorf("opened and counted: %v", f)
+	}
+	for name, f := range map[string]any{
+		"no count":          shown(every, nil),
+		"not opened":        shown(nil, count),
+		"opened on a value": shown([]any{map[string]any{"class": "irreversible", "argument": "path", "value": "/v1/customers"}}, count),
+		"a count per item":  shown(every, []any{map[string]any{"quantity": "count", "limit": float64(20), "window": "calendar_day", "per": "customer"}}),
+		"a count of 0":      shown(every, []any{map[string]any{"quantity": "count", "limit": float64(0), "window": "calendar_day"}}),
+		"an amount total":   shown(every, []any{map[string]any{"quantity": "sum(amount)", "limit": float64(5000), "window": "calendar_day"}}),
+	} {
+		if f != "irreversible" {
+			t.Errorf("%s: kind_floor %v", name, f)
+		}
+	}
+}
