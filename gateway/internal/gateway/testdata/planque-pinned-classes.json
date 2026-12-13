@@ -2,6 +2,7 @@
  "pinned_by": "planque's internal/connector/kiffclasses (its SOURCE names the commit)",
  "commit": "97b23fe5362e05978243868b2fb4537e3c16e548",
  "awaiting_pin": [
+  "ashby.json",
   "bexio.json",
   "bitbucket.json",
   "confluence.json",
@@ -25,6 +26,8 @@
   "whatsapp.json",
   "youtube.json",
   "zendesk.json",
+  "zoho-books.json",
+  "zoho-invoice.json",
   "zoho.json"
  ],
  "tables": [
@@ -42,6 +45,11 @@
    "file": "asana.json",
    "sha256":
     "0711ee059a4569fc02687dcac6a540e3d469dd8d27716275bde349215e7b8781"
+  },
+  {
+   "file": "ashby.json",
+   "sha256":
+    "3181d02d41c27201c822c037c180800a84f4ffa5eb33055b4e56d1356e3e477b"
   },
   {
    "file": "bexio.json",
@@ -262,6 +270,16 @@
    "file": "zendesk.json",
    "sha256":
     "b1f3fa663eca8eb9b5095503ccfc9cfdbc24ee5491aaa80bd1ccb6bf0b956e75"
+  },
+  {
+   "file": "zoho-books.json",
+   "sha256":
+    "7a0b0027de285de2f78215feb46fc7bca8e5cc652bd2dbde7eb42d7e04231898"
+  },
+  {
+   "file": "zoho-invoice.json",
+   "sha256":
+    "cced3174735a7e6f7b39fc1840b0d004e2264906ffe5d64edf4aeefce500e597"
   },
   {
    "file": "zoho.json",
