@@ -1,0 +1,49 @@
+{
+ "source": "kiff/planque internal/connector/access.go at 814f256 (AccessByResponse's lists)",
+ "credentialProps": [
+  "accesstoken",
+  "apikey",
+  "apitoken",
+  "bearertoken",
+  "clientsecret",
+  "idtoken",
+  "password",
+  "privatekey",
+  "refreshtoken",
+  "secret",
+  "sessiontoken"
+ ],
+ "expiryProps": [
+  "expiration",
+  "expirationdate",
+  "expirationtime",
+  "expires",
+  "expiresafter",
+  "expiresat",
+  "expiresin",
+  "expiry",
+  "ttl",
+  "validuntil"
+ ],
+ "scopeProps": [
+  "scope",
+  "scopes"
+ ],
+ "linkProps": [
+  "href",
+  "link",
+  "uri",
+  "url"
+ ],
+ "bookmarks": [
+  "page",
+  "next",
+  "sync",
+  "cursor",
+  "continuation",
+  "resume",
+  "delta",
+  "pagination",
+  "csrf"
+ ]
+}

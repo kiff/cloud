@@ -284,6 +284,19 @@ func TestPostgresReadsTheClassFloor(t *testing.T) {
 	if err != nil || len(got) != 2 || got["remove"].Floor != "delete" || got["guessed"].Floor != "write" {
 		t.Fatalf("after: %+v %v", got, err)
 	}
+	// Whether review knows the tool, and its app: not known and no app until
+	// the gateway has added and written them, then as stored.
+	if got["remove"].Known || got["remove"].App != "" {
+		t.Fatalf("before class_known and app: %+v", got["remove"])
+	}
+	if _, err := pool.Exec(ctx, `ALTER TABLE gateway.tools ADD COLUMN class_known boolean NOT NULL DEFAULT false, ADD COLUMN app text NOT NULL DEFAULT '';
+		INSERT INTO gateway.tools (tenant_id, name, class, class_floor, class_known, app) VALUES ('t1', 'reviewed', 'read', 'read', true, 'stripe')`); err != nil {
+		t.Fatal(err)
+	}
+	got, err = r.ToolClasses(ctx, "t1")
+	if err != nil || !got["reviewed"].Known || got["reviewed"].App != "stripe" || got["guessed"].Known || got["guessed"].App != "" {
+		t.Fatalf("after class_known and app: %+v %v", got, err)
+	}
 }
 
 // ForReader leaves out the connection's and the gateway's English for a call

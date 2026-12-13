@@ -28,6 +28,12 @@ type ClassRecord struct {
 	// issued, and tafs drafts no lower one. Each call still sends its own
 	// floor (ClassFloorParam), which KIFF gates on.
 	Floor string
+	// Known: review says what the tool does (known: a reviewed row, a
+	// reviewed catalog profile, a control-host tool or the app's destructive
+	// mark), and its class doesn't rest on "unknown is closed" alone. KIFF
+	// shows it on a drafted grant as kind_known; it changes no class, floor
+	// or gate.
+	Known bool
 }
 
 // ClassRecord is the tool's ClassRecord.
@@ -37,8 +43,13 @@ func (t Tool) ClassRecord() ClassRecord {
 		opens = nil
 	}
 	c, by := t.ClassBy()
-	return ClassRecord{Class: string(c), Opens: opens, Conditioned: t.Conditioned(), Unknown: by == ClassByUnknown && !t.classReviewed(c),
-		Unproved: by == ClassByUnproved, Floor: string(t.ClassFloor(c, by))}
+	unknown := by == ClassByUnknown && !t.classReviewed(c)
+	// A class the output schema raised (a reviewed read whose answer hands out
+	// access) wasn't given by review, so it isn't known: only a reviewed
+	// irreversible row says so itself (classReviewed).
+	shaped := t.shapeHandsOut() && !t.classReviewed(c)
+	return ClassRecord{Class: string(c), Opens: opens, Conditioned: t.Conditioned(), Unknown: unknown,
+		Unproved: by == ClassByUnproved, Floor: string(t.ClassFloor(c, by)), Known: t.known() && !unknown && !shaped}
 }
 
 // RecordClasses writes every tool's class record to gateway.tools, so a
@@ -85,11 +96,11 @@ func (c PostgresCatalog) RecordTenantClasses(ctx context.Context, tenantID strin
 	n := 0
 	for _, t := range tools {
 		r := t.ClassRecord()
-		tag, err := c.Pool.Exec(ctx, `UPDATE gateway.tools SET class = $3, class_opens = $4, class_conditioned = $5, class_unknown = $6, class_unproved = $7, class_floor = $8
+		tag, err := c.Pool.Exec(ctx, `UPDATE gateway.tools SET class = $3, class_opens = $4, class_conditioned = $5, class_unknown = $6, class_unproved = $7, class_floor = $8, class_known = $9
 			WHERE tenant_id = $1 AND name = $2
 			  AND (class IS DISTINCT FROM $3 OR class_opens::text IS DISTINCT FROM $4::jsonb::text OR class_conditioned IS DISTINCT FROM $5 OR class_unknown IS DISTINCT FROM $6
-			       OR class_unproved IS DISTINCT FROM $7 OR class_floor IS DISTINCT FROM $8)`,
-			tenantID, t.Name, r.Class, r.Opens, r.Conditioned, r.Unknown, r.Unproved, r.Floor)
+			       OR class_unproved IS DISTINCT FROM $7 OR class_floor IS DISTINCT FROM $8 OR class_known IS DISTINCT FROM $9)`,
+			tenantID, t.Name, r.Class, r.Opens, r.Conditioned, r.Unknown, r.Unproved, r.Floor, r.Known)
 		if err != nil {
 			return n, err
 		}

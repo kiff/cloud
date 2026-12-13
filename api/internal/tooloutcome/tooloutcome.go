@@ -396,6 +396,13 @@ type ToolClass struct {
 	// (gateway.tools.class_floor): a Card whose kind for it is lower is
 	// refused when it's issued. The class itself where none is stored.
 	Floor string
+	// Known: review says what the tool does (gateway.tools.class_known), so
+	// its kind is known, not guessed from its name. false where the gateway
+	// hasn't written it yet: never shown as known without the gateway's word.
+	Known bool
+	// App is the app the tool belongs to (gateway.tools.app, the connection's
+	// slug), or "".
+	App string
 }
 
 // KindFloor is the lowest kind a Card may sign for the tool: its stored
@@ -428,9 +435,12 @@ func (p *Postgres) ToolClasses(ctx context.Context, tenantID string) (map[string
 	// for any irreversible opening) instead of failing every draft.
 	// class_floor the same way: the class itself where there is none yet,
 	// so a Card is never let sign below what the gateway would floor.
+	// class_known and app the same way: not known, and no app, until the
+	// gateway has written them.
 	rows, err := p.pool.Query(ctx, `SELECT name, class, class_opens, class_conditioned, class_unknown,
 		COALESCE((to_jsonb(t) ->> 'class_unproved')::boolean, false),
-		COALESCE(NULLIF(to_jsonb(t) ->> 'class_floor', ''), class)
+		COALESCE(NULLIF(to_jsonb(t) ->> 'class_floor', ''), class),
+		COALESCE((to_jsonb(t) ->> 'class_known')::boolean, false), COALESCE(to_jsonb(t) ->> 'app', '')
 		FROM gateway.tools t WHERE tenant_id = $1 AND class <> ''`, tenantID)
 	if err != nil {
 		return nil, err
@@ -441,7 +451,7 @@ func (p *Postgres) ToolClasses(ctx context.Context, tenantID string) (map[string
 		var name string
 		var tc ToolClass
 		var opens []byte
-		if err := rows.Scan(&name, &tc.Class, &opens, &tc.Conditioned, &tc.Unknown, &tc.Unproved, &tc.Floor); err != nil {
+		if err := rows.Scan(&name, &tc.Class, &opens, &tc.Conditioned, &tc.Unknown, &tc.Unproved, &tc.Floor, &tc.Known, &tc.App); err != nil {
 			return nil, err
 		}
 		if len(opens) > 0 {
