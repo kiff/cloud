@@ -371,7 +371,7 @@ var tafsPricingByLang = map[string]tafsPricingWords{
 		LimitRunF:         "Una ejecución trabaja hasta {run} minutos seguidos. El tiempo que espera tu aprobación no cuenta.",
 		LimitFilesF:       "Adjuntos: hasta {n} por mensaje, imágenes de hasta {img} MB, PDF de {pdf} MB, archivos de texto, CSV, Markdown, Word y Excel de {doc} MB. Archivos que crea un taf: hasta {out} MB cada uno.",
 		LimitKeptF:        "Las ejecuciones, chats, informes y archivos se guardan {days} días.",
-		LimitVoiceF:       "Hablar con un taf: Solo incluye {vsolo} minutos al mes, Solo Plus {vplus} y Solo Max {vmax}, que no se acumulan. Después, y en Company, una llamada usa {vrate} créditos por minuto, contados por segundo, hasta que la terminas.",
+		LimitVoiceF:       "Hablar con un taf: Solo incluye {vsolo} minutos al mes, Solo Plus {vplus} y Solo Max {vmax}, que no se acumulan. Después, y en Company, una llamada usa {vrate} créditos por minuto, contados por segundo, hasta que la termines.",
 		NoSurpriseTitle:   "Sin cargos sorpresa",
 		NoSurpriseBody:    "En Solo, nunca se te cobra nada más allá de tus créditos. En Company, los créditos por encima del fondo se cobran, y en menos de un minuto tras llegar al límite mensual que fijes dejan de empezar ejecuciones nuevas. Una que ya está en marcha termina, y lo que usa se cobra.",
 		EUTitle:           "Una empresa de la UE",

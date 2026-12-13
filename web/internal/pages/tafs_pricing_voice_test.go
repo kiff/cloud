@@ -74,7 +74,7 @@ func TestTafsPricingSaysACallIsCountedUntilItEnds(t *testing.T) {
 		"en": "counted by the second, until you end it.",
 		"de": "sekundengenau gezählt, bis du ihn beendest.",
 		"fr": "décomptés à la seconde, jusqu'à ce que vous y mettiez fin.",
-		"es": "contados por segundo, hasta que la terminas.",
+		"es": "contados por segundo, hasta que la termines.",
 		"it": "conteggiati al secondo, finché non la chiudi.",
 		"pt": "contados ao segundo, até a terminar.",
 		"nl": "per seconde geteld, tot je het beëindigt.",
