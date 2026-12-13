@@ -97,6 +97,18 @@ the alias, unknown and closed. Nothing stored changes.
    `TestATableWhoseKindDisagreesIsNotRead`, `TestAReviewedReadKindNeverLowersWhatTheNameSays`,
    `TestADraftRowOnlyRaises` and `TestAReadRowOnAToolHeldAsUnknownIsListed`. Qonto's rows keep what their call finalises,
    sends or shares as `effect`.
+   **What a read returns decides too.** The gateway keeps the output schema each tool's server lists at connect
+   (`gateway.tools.output_schema`; one too big or not JSON is kept as unread), and a read verb with the read-only mark
+   makes a read only when that schema names nothing that carries access: a credential (an access, refresh, id or
+   session token, an API key, a client secret, a private key, a password, or a field the schema marks as a secret), a
+   holder link (`download_url`, `public_url`, `start_url`, `signed_url`, `presigned_url`), a map of image URLs named
+   `images`, or a link or token beside its expiry or scope. Such a read is `irreversible`, never reviewed, floored at
+   its class, and asks every call (`each_call`). It's planque's shape walk (AccessByResponse), copied, and held to
+   planque's lists (`testdata/planque-access-lists.json`, `TestKIFFsShapeListsHoldPlanquesNames`) and to the shared
+   response contract (`testdata/access-responses.json`, `TestKIFFReadsTheSharedResponsesAsPlanqueDoes`). The schema
+   only raises: a tool with none, or one that names nothing that lets anyone in, classes as before. Held by
+   `TestAReadWhoseOutputHandsOutAccessAsksEveryCall`, `TestAnOutputSchemaThatNamesNothingChangesNothing` and, through
+   the relay and a verified server, `TestAReadWhoseOutputHandsOutALinkIsHeldOnEveryCall` (api e2e).
    It's `write` only when its name has a verb this list knows (create, update,
    add, set, move, upload, attach and the like) and nothing raised it.
 5. **The connection's money mark** (a profile's `money: true`): `money`, as today.
@@ -190,6 +202,12 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     drafted, previewed or issued, naming the floor. It refuses a kind it can't check when the classes can't be read.
   - A drafted Card's grants show the floor as `kind_floor`, beside the tool's class as `tool_class`. KIFF refuses only
     a kind below the floor, on every route.
+  - Each such grant also shows `kind_known` (whether review says what the tool does: a reviewed row, a reviewed
+    catalog profile, a control-host tool or the app's destructive mark, on a class that doesn't rest on "unknown"
+    alone; `gateway.tools.class_known`) and, when the stored tools it meets share one, the tool's `app`. Both are for
+    the apps to draw a kind as known or guessed and to name its app, and neither changes a class, a floor or a gate. A
+    tool the gateway hasn't written them for shows `kind_known: false` and no app: never known without the gateway's
+    word.
   - **A draft never lowers a kind.** Every draft path (create, preview, confirm, redraft and a trial's Cards), whoever
     submits it, refuses a kind below its tool's stored class, naming the class (`kindBelowClass`). Only the person
     lowers a kind, on their own signed change of the Card (the issue route, held to the floor alone). tafs cloud's draft

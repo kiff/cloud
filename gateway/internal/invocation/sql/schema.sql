@@ -312,6 +312,17 @@ ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_unproved boolean NOT NU
 -- lower when it's issued; each call still sends its own floor. '' with class
 -- '': not known yet. Written again at each gateway start.
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_floor text NOT NULL DEFAULT '';
+-- class_known: review says what the tool does (gateway ClassRecord.Known: a
+-- reviewed row, a reviewed catalog profile, a control-host tool or the app's
+-- destructive mark), and its class doesn't rest on "unknown is closed" alone.
+-- KIFF shows it on a drafted grant (kind_known); it changes no class, floor
+-- or gate. false until written. Written again at each gateway start.
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_known boolean NOT NULL DEFAULT false;
+-- output_schema: the output schema the tool's server listed for it at connect
+-- (MCP's outputSchema), or NULL for none. A read whose output schema hands
+-- out access is irreversible and asks every call (gateway shapeHandsOut); it
+-- only raises, so a tool with none classes as before.
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS output_schema jsonb;
 
 -- What a relay changed on a tool it registered (PATCH /v1/connections/{name}):
 -- the relay-owned fields (app, destructive_hint, vendor_pins) before and

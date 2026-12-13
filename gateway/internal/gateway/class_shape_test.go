@@ -1,0 +1,170 @@
+package gateway
+
+import (
+	"encoding/json"
+	"os"
+	"slices"
+	"strings"
+	"testing"
+)
+
+// KIFF reads each response in the shared contract (testdata/
+// access-responses.json, pinned by hash in both repositories) as planque
+// does: it never says a response hands out nothing where the contract says it
+// hands out access.
+func TestKIFFReadsTheSharedResponsesAsPlanqueDoes(t *testing.T) {
+	b, err := os.ReadFile("testdata/access-responses.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var f struct {
+		Cases []struct {
+			Case     string          `json:"case"`
+			Response json.RawMessage `json:"response"`
+			Access   bool            `json:"access"`
+		} `json:"cases"`
+	}
+	if err := json.Unmarshal(b, &f); err != nil || len(f.Cases) == 0 {
+		t.Fatalf("contract: %v", err)
+	}
+	for _, c := range f.Cases {
+		if got := shapeHandsOutAccess(c.Response); got != c.Access {
+			t.Errorf("%s: KIFF reads access %v, the contract says %v", c.Case, got, c.Access)
+		}
+	}
+}
+
+// KIFF's lists hold every name planque's do (testdata/planque-access-lists.json,
+// copied from planque's AccessByResponse), so KIFF never holds fewer; and its
+// own holders are the ones the cases batches found.
+func TestKIFFsShapeListsHoldPlanquesNames(t *testing.T) {
+	b, err := os.ReadFile("testdata/planque-access-lists.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var pq struct {
+		Credential []string `json:"credentialProps"`
+		Expiry     []string `json:"expiryProps"`
+		Scope      []string `json:"scopeProps"`
+		Link       []string `json:"linkProps"`
+		Bookmarks  []string `json:"bookmarks"`
+	}
+	if err := json.Unmarshal(b, &pq); err != nil || len(pq.Credential) == 0 {
+		t.Fatalf("planque's lists: %v", err)
+	}
+	for _, l := range []struct {
+		name string
+		pq   []string
+		kiff map[string]bool
+	}{{"credential", pq.Credential, accessCredentialProps}, {"expiry", pq.Expiry, accessExpiryProps}, {"scope", pq.Scope, accessScopeProps}, {"link", pq.Link, accessLinkProps}} {
+		for _, n := range l.pq {
+			if !l.kiff[n] {
+				t.Errorf("planque's %s name %q isn't KIFF's", l.name, n)
+			}
+		}
+	}
+	// A bookmark only lowers (a page token is no credential): KIFF's are
+	// never more than planque's.
+	for _, n := range accessBookmarks {
+		if !slices.Contains(pq.Bookmarks, n) {
+			t.Errorf("KIFF's bookmark %q isn't planque's: it would read a token planque holds as none", n)
+		}
+	}
+	for _, n := range []string{"downloadurl", "publicurl", "starturl", "signedurl"} {
+		if !accessHolders[n] {
+			t.Errorf("the holder %q is missing", n)
+		}
+	}
+}
+
+func shapedRead(schema string) Tool {
+	t := Tool{Name: "ACME_GET_FILE", VendorTool: "ACME_GET_FILE", App: "acme", ReadOnly: true, Universal: true}
+	if schema != "" {
+		t.OutputSchema = json.RawMessage(schema)
+	}
+	return t
+}
+
+// Test 2 (design/class-by-kind.md): a read-only get_ tool whose output schema
+// names a link beside its expiry is no read: it's irreversible, never
+// reviewed, and asks every call. So is one whose schema names a holder link
+// alone, or Figma's images map, or a credential.
+func TestAReadWhoseOutputHandsOutAccessAsksEveryCall(t *testing.T) {
+	if c, _ := shapedRead("").ClassBy(); c != ClassRead {
+		t.Fatalf("ACME_GET_FILE with no schema: %s, want read", c)
+	}
+	for _, s := range []string{
+		`{"type":"object","properties":{"download_url":{"type":"string"},"expires_at":{"type":"string"}}}`,
+		`{"type":"object","properties":{"data":{"type":"object","properties":{"link":{"type":"string","format":"uri"},"expires_in":{"type":"integer"}}}}}`,
+		`{"type":"object","properties":{"start_url":{"type":"string"}}}`,
+		`{"type":"object","properties":{"public_url":{"type":"string"}}}`,
+		`{"type":"object","properties":{"images":{"type":"object","additionalProperties":{"type":"string"}}}}`,
+		`{"type":"object","properties":{"api_key":{"type":"string"}}}`,
+		`{"type":"array","items":{"type":"object","properties":{"token":{"type":"string"},"scopes":{"type":"array"}}}}`,
+		`"unread"`,
+	} {
+		tl := shapedRead(s)
+		c, by := tl.ClassBy()
+		if c != ClassIrreversible || tl.classReviewed(c) || !tl.handsOut() {
+			t.Errorf("%s: %s by %q, reviewed %v, hands out %v; want irreversible, unreviewed, asking", s, c, by, tl.classReviewed(c), tl.handsOut())
+		}
+		if f := tl.ClassFloor(c, by); f != ClassIrreversible {
+			t.Errorf("%s: floor %s, want irreversible: a Card can't sign it lower", s, f)
+		}
+		p, err := tl.params(map[string]any{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if p[OwnerAskParam] != OwnerAskEachCall {
+			t.Errorf("%s: params %v, want each_call", s, p)
+		}
+	}
+}
+
+// The schema only raises: an output schema that names nothing that carries
+// access classes exactly as no schema does, and a link with nothing beside it
+// (an issue's html_url) or a page token is no access.
+func TestAnOutputSchemaThatNamesNothingChangesNothing(t *testing.T) {
+	none, _ := shapedRead("").ClassBy()
+	for _, s := range []string{
+		`null`, `{}`, `{"type":"object"}`,
+		`{"type":"object","properties":{"name":{"type":"string"},"size":{"type":"integer"}}}`,
+		`{"type":"object","properties":{"html_url":{"type":"string","format":"uri"}}}`,
+		`{"type":"object","properties":{"next_page_token":{"type":"string"},"items":{"type":"array"}}}`,
+		`{"type":"object","properties":{"images":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"}}}}}}`,
+	} {
+		tl := shapedRead(s)
+		if c, by := tl.ClassBy(); c != none || tl.handsOut() {
+			t.Errorf("%s: %s by %q, hands out %v; want %s as with no schema", s, c, by, tl.handsOut(), none)
+		}
+	}
+	// A write keeps its class too, and a schema never lowers one.
+	w := Tool{Name: "ACME_DELETE_FILE", VendorTool: "ACME_DELETE_FILE", App: "acme", Universal: true, OutputSchema: json.RawMessage(`{"type":"object"}`)}
+	if c, _ := w.ClassBy(); c != ClassDelete {
+		t.Errorf("ACME_DELETE_FILE with an empty schema: %s, want delete", c)
+	}
+}
+
+// The class record says whether review says what the tool does: a reviewed
+// row does, a tool held as unknown or guessed from its name doesn't, and a
+// read raised by its shape isn't made known by it.
+func TestTheClassRecordSaysWhetherReviewKnowsTheTool(t *testing.T) {
+	for _, c := range []struct {
+		tool  Tool
+		known bool
+	}{
+		{Tool{Name: "ZOOM_GET_A_MEETING", VendorTool: "ZOOM_GET_A_MEETING", App: "zoom", ReadOnly: true, Universal: true}, true},
+		{Tool{Name: "ACME_UPDATE_NOTE", VendorTool: "ACME_UPDATE_NOTE", App: "acme", Universal: true}, false},
+		{Tool{Name: "ACME_PING_SERVER", VendorTool: "ACME_PING_SERVER", App: "acme", ReadOnly: true, Universal: true}, false},
+		{shapedRead(`{"type":"object","properties":{"start_url":{"type":"string"}}}`), false},
+		{Tool{Name: "ACME_WIPE", VendorTool: "ACME_WIPE", App: "acme", Universal: true, DestructiveHint: true}, true},
+		{Tool{Name: "GMAIL_WHO_AM_I", VendorTool: "GMAIL_WHO_AM_I", App: "gmail", ReadOnly: true, Universal: true}, false},
+	} {
+		if got := c.tool.ClassRecord().Known; got != c.known {
+			t.Errorf("%s: known %v, want %v", c.tool.Name, got, c.known)
+		}
+	}
+	if strings.TrimSpace(string(shapedRead("").OutputSchema)) != "" {
+		t.Fatal("a tool with no schema carries one")
+	}
+}
