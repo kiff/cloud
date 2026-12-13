@@ -62,6 +62,38 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the Maps Embed URL, which carries the connection's API key in its key parameter: whoever holds the URL calls Google's Maps APIs on that key, billed to its project, until the key is changed, so it hands out a credential and asks every call."
+  },
+  {
+   "name": "GOOGLESUPER_GET_DOCUMENT",
+   "class": "read",
+   "kind": "read",
+   "why": "Reads a Google Doc's text and structure (Docs' documents.get). Google's Docs reference says each picture's contentUri there is \"tagged with the account of the requester. Anyone with the URI effectively accesses the image as the original requester\" for 30 minutes; planque takes every such link out of the answer before it reaches the taf, so the read hands out nothing (image links stripped by planque)."
+  },
+  {
+   "name": "GOOGLESUPER_GET_DOCUMENT_BY_ID",
+   "class": "read",
+   "kind": "read",
+   "why": "Reads a Google Doc's text and structure (Docs' documents.get). Google's Docs reference says each picture's contentUri there is \"tagged with the account of the requester. Anyone with the URI effectively accesses the image as the original requester\" for 30 minutes; planque takes every such link out of the answer before it reaches the taf, so the read hands out nothing (image links stripped by planque)."
+  },
+  {
+   "name": "GOOGLESUPER_GET_PRESENTATION",
+   "class": "read",
+   "kind": "read",
+   "why": "Reads a Google Slides deck's text and structure (Slides' presentations.get). Google's Slides reference says each picture's contentUrl there is \"tagged with the account of the requester. Anyone with the URL effectively accesses the picture as the original requester\" for 30 minutes; planque takes every such link out of the answer before it reaches the taf, so the read hands out nothing (image links stripped by planque)."
+  },
+  {
+   "name": "GOOGLESUPER_PRESENTATIONS_GET",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: reads a Google Slides deck's text and structure (Slides' presentations.get). Its name doesn't start with a read verb, so the rules hold it as unknown, and a reviewed row only raises: it stays irreversible, now known, answered by a Card's count, and no one may say it only reads. Its answer would carry each picture's contentUrl, which Google's Slides reference says is \"tagged with the account of the requester. Anyone with the URL effectively accesses the picture as the original requester\" for 30 minutes; planque takes every such link out before the answer reaches the taf (image links stripped by planque)."
+  },
+  {
+   "name": "GOOGLESUPER_PRESENTATIONS_PAGES_GET",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: reads a Google Slides page's text and structure (Slides' presentations.pages.get). Its name doesn't start with a read verb, so the rules hold it as unknown, and a reviewed row only raises: it stays irreversible, now known, answered by a Card's count, and no one may say it only reads. Its answer would carry each picture's contentUrl, which Google's Slides reference says is \"tagged with the account of the requester. Anyone with the URL effectively accesses the picture as the original requester\" for 30 minutes; planque takes every such link out before the answer reaches the taf (image links stripped by planque)."
   }
  ]
 }

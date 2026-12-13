@@ -226,11 +226,12 @@ var reviewedHeldReads = []string{
 	"slack SLACK_ADMIN_CONVERSATIONS_SEARCH", "slack SLACK_API_TEST", "slack SLACK_ASSISTANT_SEARCH_CONTEXT",
 	"slack SLACK_ASSISTANT_SEARCH_INFO", "slack SLACK_SCIM_GET_CONFIG", "slack SLACK_TEST_AUTH", "slack SLACK_WHO_AM_I",
 	"slackbot SLACKBOT_TEST_AUTH",
+	"googlesuper GOOGLESUPER_PRESENTATIONS_GET", "googlesuper GOOGLESUPER_PRESENTATIONS_PAGES_GET",
 }
 
 func TestTheReadsHeldAsUnknownAreReviewedIrreversible(t *testing.T) {
-	if len(reviewedHeldReads) != 17 {
-		t.Fatalf("%d reviewed held reads, want 17", len(reviewedHeldReads))
+	if len(reviewedHeldReads) != 19 {
+		t.Fatalf("%d reviewed held reads, want 19", len(reviewedHeldReads))
 	}
 	for _, e := range reviewedHeldReads {
 		app, name, _ := strings.Cut(e, " ")
