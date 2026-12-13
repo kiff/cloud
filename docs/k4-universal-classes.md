@@ -208,12 +208,29 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
   `kiff_class_reviewed`, which an agent can't set. Any other irreversible call, whether by a rule's verb (`send_funds`)
   or by "unknown is closed", on a custom or unreviewed route, **asks the owner each time** whatever the Card counts: it
   can be money moved under a verb that isn't money's, and a count bounds calls, not amounts.
-- **The owner's signed kind** (`Grant.Kind`: `write`, `irreversible` or `delete`, with `kind_from` for the apps to
-  draw). At setup the person sees each tool's kind and may change it. On each call the gateway sends
+- **The owner's signed kind** (`Grant.Kind`: `write`, `irreversible` or `delete`, and `read` only from the person,
+  with `kind_from` for the apps to draw). At setup the person sees each tool's kind and may change it. On each call the gateway sends
   `kiff_class_floor`, the lowest class a Card may give that tool, read from the tables now:
   - the class itself for a reviewed row, a reviewed catalog profile, a control-host tool, the app's destructive mark,
     money, a name that hands out access, or an unknown verb;
-  - otherwise one step below it (delete to irreversible, irreversible to write), never to a read.
+  - otherwise one step below it (delete to irreversible, irreversible to write), never to a read;
+  - a read only for a tool the person may say only reads (`Tool.PersonMaySayRead`): "unknown is closed" alone made
+    it irreversible, its vendor marks it read-only (planque's `read_only`, never its name), and nothing else says
+    what it does (no reviewed row or profile, no destructive or money mark, no name that hands out access, no answer
+    shaped like a link). A call to it that carries money is money (`namesMoney`): at any depth, an argument with a
+    value whose name holds "amount" or "currency" anywhere ("totalamount", "currencycode"), or has a money word as a
+    whole part (amount, amt, currency, price, total, cost, fee, cents, sum,
+    montant, importe, betrag; "unit_amount" and "totalPrice" do, "summary" and "feedback" don't), or a text written
+    as money ("€50", "50.00 EUR").
+  - **A person's read is never a read at KIFF.** `read` is signed only with `kind_from: person` (`KindValid`), never
+    drafted (`kindBelowClass`), and on a tool whose floor is a read the person signs `read` or leaves the kind: a
+    `write` there is refused (`kindBelowFloor`). KIFF decides such a call as irreversible whatever kind lowered it
+    (`classInto`): every covering Card that opened it and holds a count of its calls answers it, within that count;
+    with no count, on another Card that signs no kind, or unsigned, it asks each call. The Card says it: "You said
+    “{tool}” only reads.", then "It runs on its own, for this job." only where the grant opens it and the Card counts
+    its calls, else "It asks you each time." (`KindYouSaidOnlyReads`, in all 44 codes). A drafted Card shows
+    `kind_floor: read` only where it changes something: the grant opens the tool for every call and the Card counts
+    its calls; elsewhere it shows the class, so the apps offer nothing below it.
   - KIFF decides the call by each covering Card's kind floored there, or by the gateway's class where a Card signed no
     kind, taking the strictest over the Cards (`mandate.KindClass`).
   - A raised kind asks as an irreversible call does, unless the Card opens and counts it. A kind KIFF can't read makes

@@ -68,17 +68,28 @@ func TestKindClass(t *testing.T) {
 	}
 }
 
-// A Card signs a kind only as write, irreversible or delete, and says where
-// it came from only in the words the apps draw.
+// A Card signs a kind as write, irreversible or delete, and as read only
+// when the person signed it; it says where it came from only in the words the
+// apps draw.
 func TestAGrantsKindIsValidated(t *testing.T) {
-	for _, k := range []string{"write", "irreversible", "delete"} {
-		if !mandate.KindValid(k) {
-			t.Errorf("%s refused", k)
+	for _, from := range []string{"", "reviewed", "app", "guess", "person"} {
+		for _, k := range []string{"write", "irreversible", "delete"} {
+			if !mandate.KindValid(k, from) {
+				t.Errorf("%s from %q refused", k, from)
+			}
+		}
+		for _, k := range []string{"money", "Write", "free"} {
+			if mandate.KindValid(k, from) {
+				t.Errorf("%s from %q taken", k, from)
+			}
 		}
 	}
-	for _, k := range []string{"read", "money", "Write", "free"} {
-		if mandate.KindValid(k) {
-			t.Errorf("%s taken", k)
+	if !mandate.KindValid("read", "person") {
+		t.Error("the person's read refused")
+	}
+	for _, from := range []string{"", "reviewed", "app", "guess", "coach"} {
+		if mandate.KindValid("read", from) {
+			t.Errorf("a read from %q taken: only the person signs that a tool only reads", from)
 		}
 	}
 	if mandate.KindFromValid("coach") {
