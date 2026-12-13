@@ -51,7 +51,7 @@ var watchPL = watchWords{
 		Head: "5. Gdy Twój zegarek jest zablokowany",
 		Items: []string{
 			"Karty pokazują tylko „tafs” i „Odblokuj, aby mówić”, a alert tylko „Taf czeka na Ciebie”. Wear OS blokuje zegarek, gdy zdejmiesz go z nadgarstka.",
-			"Jeśli Android zamknął aplikację, zanim zegarek się zablokował, karta „Mów” może jeszcze pokazywać nazwy przez maksymalnie 15 minut.",
+			"Na zegarku starszym niż Wear OS 4 albo jeśli Android zamknął aplikację, karta „Mów” może jeszcze pokazywać nazwy przez maksymalnie 15 minut po zablokowaniu zegarka.",
 			"Po odblokowaniu alert pokazuje to, co alert na telefonie: którego tafa dotyczy i czego chce, co może wymieniać kwotę, sprzedawcę lub osobę.",
 			"Na Apple Watch alerty pochodzą z Twojego iPhone'a, więc to, co pokazują, zależy od ustawienia podglądów na iPhonie. Gdy podglądy są ukryte, a tak iPhone je ustawia, gdy jest zablokowany, chyba że to zmienisz, alert pokazuje tylko „Taf czeka na Ciebie”.",
 		},

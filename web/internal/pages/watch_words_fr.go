@@ -51,7 +51,7 @@ var watchFR = watchWords{
 		Head: "5. Quand votre montre est verrouillée",
 		Items: []string{
 			"Les cartes n'affichent que « tafs » et « Déverrouiller pour parler », et une alerte n'affiche que « Un taf vous attend ». Wear OS verrouille votre montre quand vous la retirez de votre poignet.",
-			"Si Android a fermé l'app avant que votre montre se verrouille, la carte « Parler » peut encore afficher ses noms pendant 15 minutes au plus.",
+			"Sur une montre antérieure à Wear OS 4, ou si Android a fermé l'app, la carte « Parler » peut encore afficher ses noms pendant 15 minutes au plus après le verrouillage de votre montre.",
 			"Déverrouillée, une alerte montre ce que montre celle de votre téléphone : quel taf et ce qu'il demande, ce qui peut nommer un montant, un commerçant ou une personne.",
 			"Sur une Apple Watch, les alertes sont celles de votre iPhone : c'est donc le réglage des aperçus de votre iPhone qui décide de ce qu'elles affichent. Avec les aperçus masqués, le réglage de l'iPhone quand il est verrouillé, sauf si vous le changez, une alerte n'affiche que « Un taf vous attend ».",
 		},

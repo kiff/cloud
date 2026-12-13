@@ -51,7 +51,7 @@ var watchES = watchWords{
 		Head: "5. Cuando tu reloj está bloqueado",
 		Items: []string{
 			"Las tarjetas solo muestran «tafs» y «Desbloquea para hablar», y una alerta solo muestra «Un taf te necesita». Wear OS bloquea tu reloj cuando te lo quitas de la muñeca.",
-			"Si Android ha cerrado la app antes de que tu reloj se bloquee, la tarjeta «Hablar» puede seguir mostrando sus nombres hasta 15 minutos.",
+			"En un reloj anterior a Wear OS 4, o si Android ha cerrado la app, la tarjeta «Hablar» puede seguir mostrando sus nombres hasta 15 minutos después de que tu reloj se bloquee.",
 			"Desbloqueado, una alerta muestra lo que muestra la de tu teléfono: qué taf y qué quiere, lo que puede nombrar un importe, un comercio o una persona.",
 			"En un Apple Watch, las alertas son las de tu iPhone, así que el ajuste de previsualizaciones de tu iPhone decide lo que muestran. Con las previsualizaciones ocultas, que es el ajuste del iPhone cuando está bloqueado salvo que lo cambies, una alerta solo muestra «Un taf te necesita».",
 		},
