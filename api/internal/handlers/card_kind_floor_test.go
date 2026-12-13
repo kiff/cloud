@@ -424,3 +424,20 @@ func TestALoweredKindIsIssuedOnlyWithItsWords(t *testing.T) {
 		t.Errorf("in force: %s", rr.Body.String())
 	}
 }
+
+// No line, no Card, through the issue route itself: a floor that let a
+// lowering through with no words (here, money floored at irreversible)
+// still never issues it.
+// Category: authority
+// Attack: a floor changes so a lowering KIFF has no words for passes it, and the owner signs a Card that lowers in silence
+// Refused: the issue route refuses it for its missing words, whatever the floor allows
+func TestTheIssueRouteRefusesALoweringWithNoWords(t *testing.T) {
+	tools := classedTools{"refund": {Class: "money", Floor: "irreversible"}}
+	r := newDraftRig(t, WithMandatesToolTitles(tools))
+	c := card("rae-pay", "rae")
+	c["grants"].([]map[string]any)[0]["kind"] = "irreversible"
+	c["kinds_said"] = kindsSaid("rae-pay", []kindOf{{"refund", "irreversible", "money"}})
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", c); rr.Code != http.StatusBadRequest || !strings.Contains(rr.Body.String(), "no words") {
+		t.Errorf("a lowering with no words, issued: %d %s", rr.Code, rr.Body.String())
+	}
+}
