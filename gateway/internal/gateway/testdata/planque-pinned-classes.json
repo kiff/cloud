@@ -1,10 +1,7 @@
 {
  "pinned_by": "planque's internal/connector/kiffclasses (its SOURCE names the commit)",
- "commit": "3f3fb9711a0dc09b473436ad72fc8d9434c29bc9",
- "awaiting_pin": [
-  "stripe.json",
-  "supabase.json"
- ],
+ "commit": "a681c9b90e577e68dd8ecbdcf1dfd1165c2ceb1b",
+ "awaiting_pin": [],
  "tables": [
   {
    "file": "agent-mail.json",
