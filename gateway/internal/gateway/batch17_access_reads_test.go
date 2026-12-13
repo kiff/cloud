@@ -17,6 +17,10 @@ var accessReadsServedAsReads = []realTool{
 	{"sentry", "SENTRY_RETRIEVE_PROJECT_KEYS_BY_ORG_AND_PROJECT", "answers client keys"},
 	{"sentry", "SENTRY_RETRIEVE_PROJECT_KEY_DETAILS", "answers a client key"},
 	{"sentry", "SENTRY_RETRIEVE_PAGINATED_REPOSITORY_TOKENS", "answers upload tokens"},
+	{"zendesk", "ZENDESK_GET_ATTACHMENT", "answers a content_url that opens with no sign-in"},
+	{"linkedin", "LINKEDIN_GET_IMAGE", "answers a signed downloadUrl"},
+	{"linkedin", "LINKEDIN_GET_IMAGES", "answers signed downloadUrls"},
+	{"linkedin", "LINKEDIN_GET_VIDEOS", "answers signed downloadUrls"},
 }
 
 func TestReadsThatAnswerACredentialOrALinkAreNeverPlainReads(t *testing.T) {

@@ -1,0 +1,30 @@
+{
+ "app": "linkedin",
+ "what": "LinkedIn (linkedin): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
+ "rule": [
+  "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link."
+ ],
+ "tools": [
+  {
+   "name": "LINKEDIN_GET_IMAGE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers downloadUrl, the public URL to download or view the image, signed and with an expiry beside it (LinkedIn's Images API, which adds that it might never expire when none is given): an unpublished or sponsored post's image opens for whoever holds it, so it hands out access."
+  },
+  {
+   "name": "LINKEDIN_GET_IMAGES",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers each image's downloadUrl, the public URL to download or view it, signed and with an expiry beside it (LinkedIn's Images API): an unpublished or sponsored post's images open for whoever holds the links, so it hands out access."
+  },
+  {
+   "name": "LINKEDIN_GET_VIDEOS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers each video's downloadUrl, the public URL to download or view it, signed and with an expiry beside it (LinkedIn's Videos API): an unpublished or sponsored post's videos open for whoever holds the links, so it hands out access."
+  }
+ ]
+}
