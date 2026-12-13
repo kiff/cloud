@@ -17,6 +17,7 @@ var watchFR = watchWords{
 			"**Refuser** un appel retenu, **Bloquer maintenant** un taf, ou **Tout bloquer maintenant**, que la montre vous demande de confirmer une fois de plus.",
 			"**Demander à Coach** à la voix.",
 			"**Une carte** qui indique combien vous attendent.",
+			"**Une carte « Parler »** avec les tafs que vous avez épinglés, ou les derniers que vous avez appelés : un toucher lance un appel avec ce taf, une fois la montre déverrouillée.",
 			"**L'approbation ne se fait jamais sur la montre.** Pour un appel retenu, une Card, un paiement ou une connexion, la montre affiche « Approuvez sur votre téléphone » et l'ouvre là-bas.",
 		},
 	},
@@ -49,7 +50,7 @@ var watchFR = watchWords{
 	Locked: watchSection{
 		Head: "5. Quand votre montre est verrouillée",
 		Items: []string{
-			"La carte n'affiche que « tafs », et une alerte n'affiche que « Un taf vous attend ». Wear OS verrouille votre montre quand vous la retirez de votre poignet.",
+			"Les cartes n'affichent que « tafs » et « Déverrouiller pour parler », et une alerte n'affiche que « Un taf vous attend ». Wear OS verrouille votre montre quand vous la retirez de votre poignet.",
 			"Déverrouillée, une alerte montre ce que montre celle de votre téléphone : quel taf et ce qu'il demande, ce qui peut nommer un montant, un commerçant ou une personne.",
 			"Sur une Apple Watch, les alertes sont celles de votre iPhone : c'est donc le réglage des aperçus de votre iPhone qui décide de ce qu'elles affichent. Avec les aperçus masqués, le réglage de l'iPhone quand il est verrouillé, sauf si vous le changez, une alerte n'affiche que « Un taf vous attend ».",
 		},
@@ -57,7 +58,7 @@ var watchFR = watchWords{
 	Keeps: watchSection{
 		Head: "6. Ce qu'il garde",
 		Items: []string{
-			"Seulement combien vous attendent, pour la carte. Ce n'est jamais affiché tant que votre montre est verrouillée, et c'est alors effacé, comme quand vous vous déconnectez sur votre téléphone.",
+			"Seulement combien vous attendent et les noms de votre carte « Parler », jamais affichés tant que votre montre est verrouillée, et quels tafs vous avez épinglés ou appelés en dernier, sous forme d'identifiants. Tout est effacé quand vous vous déconnectez sur votre téléphone ; le nombre et les noms aussi quand votre montre se verrouille.",
 			"Aucun identifiant de connexion, aucune clé. Ce qu'il affiche est oublié quand vous le rangez, et rien de ce que vous dites n'est gardé.",
 		},
 		Link: watchLink{Before: "Les détails sont dans la ", Text: "politique de confidentialité de tafs", After: "."},
