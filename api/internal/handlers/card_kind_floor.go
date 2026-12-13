@@ -22,8 +22,9 @@ import (
 // KIFF won't keep.
 
 // kindFloorRefusal is why m's kinds can't be issued, and its status; 0
-// when they can. A tool with no class stored yet isn't checked here: its
-// calls are gated on their own floor all the same.
+// when they can: a kind below its tool's floor, a lowering KIFF has no words
+// for, or a kind on a tool with no class stored yet (kindUnworded), since
+// KIFF can't tell whether it lowers it. A grant with no kind isn't checked.
 func (h *MandatesHandler) kindFloorRefusal(r *http.Request, tenantID string, m mandate.Mandate) (int, string) {
 	if !gatewayCard(m) || !slices.ContainsFunc(m.Grants, func(g mandate.Grant) bool { return g.Kind != "" }) {
 		return 0, ""
