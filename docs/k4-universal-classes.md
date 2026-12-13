@@ -174,9 +174,10 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
   - The gateway also stores each tool's floor (`gateway.tools.class_floor`, `ClassRecord.Floor`), written with its
     class at connect, after a relay's change and at each start, and sent with a batch's preview (`floor`). KIFF reads
     it (the class itself where none is stored yet) and refuses a Card whose kind for a tool is below it when the Card is
-    drafted, previewed or issued, naming the floor. It refuses a kind it can't check when the classes can't be read. A
-    drafted Card's grants show it as `kind_floor`, so the apps offer only the kinds KIFF keeps. The per-call floor
-    still decides each call.
+    drafted, previewed or issued, naming the floor. It refuses a kind it can't check when the classes can't be read.
+  - A drafted Card's grants show the floor as `kind_floor`, beside the tool's class as `tool_class`. A draft carries no
+    kind below the class (only the person lowers one, on the phone), and the apps offer only the kinds from the floor
+    up. The per-call floor still decides each call.
 - **A write no review proves is closed too** (from real tools: a subscription that bills a saved
   card, a mail rule that forwards every later mail, a deploy key, a guest, a public post, an archive of many records,
   each named as a plain write). A name can't say what a call does, so a `write` is a `write` only when review says

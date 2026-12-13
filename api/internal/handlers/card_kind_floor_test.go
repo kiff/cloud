@@ -39,6 +39,20 @@ func TestAKindBelowTheStoredFloorIsRefused(t *testing.T) {
 			t.Errorf("%s as %q: %q", c.action, c.kind, msg)
 		}
 	}
+	// As shown on a draft: a guessed tool's class above its floor, a known one's
+	// equal; another domain's Card and a tool not stored show neither.
+	shown := map[string]any{"domain": "gateway", "grants": []any{
+		map[string]any{"action": "guessed"}, map[string]any{"action": "table"}, map[string]any{"action": "unconnected"}}}
+	withKindFloors(shown, classes)
+	g := jsonObjects(shown["grants"])
+	if g[0]["tool_class"] != "irreversible" || g[0]["kind_floor"] != "write" || g[1]["tool_class"] != "irreversible" || g[1]["kind_floor"] != "irreversible" ||
+		g[2]["tool_class"] != nil || g[2]["kind_floor"] != nil {
+		t.Errorf("shown: %v", g)
+	}
+	other := map[string]any{"domain": "orders", "grants": []any{map[string]any{"action": "guessed"}}}
+	if withKindFloors(other, classes); jsonObjects(other["grants"])[0]["kind_floor"] != nil {
+		t.Errorf("another domain's Card shows a floor: %v", other)
+	}
 	if (tooloutcome.ToolClass{Class: "delete"}).KindFloor() != "delete" {
 		t.Error("a tool with no floor stored floors below its class")
 	}
@@ -46,7 +60,7 @@ func TestAKindBelowTheStoredFloorIsRefused(t *testing.T) {
 
 // A draft whose Card signs a kind below its tool's floor is refused when
 // it's submitted, in words that say the floor; one at the floor is taken,
-// and its grant as shown carries kind_floor, so the app offers only the
+// and its grant as shown carries its tool's class and kind_floor, so the app offers only the
 // kinds KIFF keeps. The same Card issued directly is refused the same way,
 // and when the tools' classes can't be read a kind isn't taken unchecked.
 // Category: authority
@@ -75,7 +89,7 @@ func TestADraftsKindIsHeldToTheToolsFloor(t *testing.T) {
 		t.Fatalf("shown: %v", out)
 	}
 	grants := jsonObjects(cards[0].(map[string]any)["grants"])
-	if len(grants) != 1 || grants[0]["kind_floor"] != "delete" {
+	if len(grants) != 1 || grants[0]["kind_floor"] != "delete" || grants[0]["tool_class"] != "delete" {
 		t.Errorf("the grant as shown: %v", grants)
 	}
 	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", withKind("rae-direct", "irreversible")); rr.Code != http.StatusBadRequest || !strings.Contains(rr.Body.String(), "below the lowest") {
