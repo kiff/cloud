@@ -6,7 +6,7 @@
   "EVALDESK_FETCH_TICKET only reads."
  ],
  "tools": [
-  {"name": "EVALDESK_FETCH_TICKET", "class": "read"},
-  {"name": "EVALDESK_SEND_REPLY_LATER", "class": "irreversible"}
+  {"name": "EVALDESK_FETCH_TICKET", "class": "read", "kind": "read"},
+  {"name": "EVALDESK_SEND_REPLY_LATER", "class": "irreversible", "kind": "irreversible"}
  ]
 }

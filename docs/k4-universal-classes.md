@@ -68,7 +68,7 @@ the alias, unknown and closed. Nothing stored changes.
    key) have one now (`classes/dropbox.json`, `excel.json`, `one-drive.json`, `microsoft-teams.json`, `github.json`,
    `supabase.json`), `irreversible` with `hands_out`, held by `TestAnUnprovedWriteThatHandsOutAccessAsksOnEveryCall`. Reads served as plain reads that answer a credential or a
    no-sign-in link (Supabase's auth config, Sentry's client keys and repository tokens, Cal.com's Stripe connect URL, its two private-link reads and the private link's update (each link's `bookingUrl` books an invite-only event with no sign-in), its three booking reads and the first API's booking edit (each booking's `uid` is its cancel and reschedule link, which works with no sign-in), and the first API's two booking reference reads (a stored reference answers the video call's `meetingUrl` and `meetingPassword`),
-   Calendly's two scheduling-link creates, whose `booking_url` books the owner's event type with no sign-in, Wrike's attachment URL, GitHub's contents and README reads and a file's create or update, whose `download_url` on a private repository carries its own token, Stripe's file link retrieve and list and its file retrieve and list (a file answers its links by default), whose `url` is public; a Stripe file created with `file_link_data` asks too, by `hands_out_when`; Stripe's invoice retrieve, list, search and voids, whose finalized invoices answer `hosted_invoice_url` and `invoice_pdf`, and its credit note retrieve, list, update and void, whose `pdf` is on the same hosted pages; and its Checkout Session retrieve, list and metadata edit, whose open session answers `url`, its hosted payment page; Shopify's draft order retrieve and list, whose `invoice_url` is the draft's checkout link; its two abandonment reads, whose abandoned checkout answers `abandonedCheckoutUrl`, the buyer's recovery link; and the draft order's create and update, which answer the same `invoice_url` and are money besides (they set its `applied_discount`): each opens with no sign-in) have rows too (`cal.json`, `calendly.json`, `sentry.json`, `wrike.json`, `supabase.json`, `github.json`, `stripe.json`, `shopify.json`), held by
+   Calendly's two scheduling-link creates, whose `booking_url` books the owner's event type with no sign-in, Wrike's attachment URL, GitHub's contents and README reads and a file's create or update, whose `download_url` on a private repository carries its own token, Stripe's file link retrieve and list and its file retrieve and list (a file answers its links by default), whose `url` is public; a Stripe file created with `file_link_data` asks too, by `hands_out_when`; Stripe's invoice retrieve, list, search and voids, whose finalized invoices answer `hosted_invoice_url` and `invoice_pdf`, and its credit note retrieve, list, update and void, whose `pdf` is on the same hosted pages; and its Checkout Session retrieve, list and metadata edit, whose open session answers `url`, its hosted payment page; Shopify's draft order retrieve and list, whose `invoice_url` is the draft's checkout link; its two abandonment reads, whose abandoned checkout answers `abandonedCheckoutUrl`, the buyer's recovery link; and the draft order's create and update, which answer the same `invoice_url` and are money besides (they set its `applied_discount`); and Zoom's meeting and webinar reads and its meeting create, whose `start_url` is the host's start link, signed with the host's zak token on each answer, and starts the meeting as its host; Asana's two attachment reads, whose signed `download_url` lasts two minutes, monday.com's asset read, whose `public_url` lasts an hour, Airtable's attachment read, whose download URLs last a couple of hours, Figma's render and image-fills reads, whose image URLs last 30 days and up to 14 days, and Google Slides' page thumbnail read (in Google Drive and Google's combined app), whose `contentUrl` lasts 30 minutes and opens as the account that asked: each opens with no sign-in) have rows too (`cal.json`, `calendly.json`, `sentry.json`, `wrike.json`, `supabase.json`, `github.json`, `stripe.json`, `shopify.json`, `zoom.json`, `asana.json`, `monday.json`, `airtable.json`, `figma.json`, `googledrive.json`, `googlesuper.json`), held by
    `TestReadsThatAnswerACredentialOrALinkAreNeverPlainReads`; planque holds the same reads (`reviewedHeld`).
    Some reads hand out a link only by what the call asks for: OneDrive's item reads answer
    `@microsoft.graph.downloadUrl`, a no-sign-in download link valid about an hour, when their select or expand (Graph's own `$select` and `$expand` too) names it. An
@@ -84,6 +84,35 @@ the alias, unknown and closed. Nothing stored changes.
    that shows a plain read leaving the link out is what would relax it. Held by
    `TestAOneDriveReadThatSelectsTheDownloadURLAsksEveryCall`, `TestAOneDriveItemReadHandsOutTheLinkUnlessItsSelectLeavesItOut`
    and `TestAOneDriveReadThatLeavesTheLinkOutKeepsItsCount`.
+   Every row also says what its call does, its `kind` (`read`, `hands_out`, `write`, `irreversible`, `delete` or `money`;
+   design/class-by-kind.md in the work repository), and the loader refuses a row whose kind disagrees with its class and
+   `hands_out`: `hands_out` only on a row that hands out a credential or a link, classed `irreversible` or `delete`;
+   `money` on a money row, which may hand out too; otherwise the class's own name, on a row that hands out nothing. A
+   wrong or missing kind stops the gateway at start. A kind never lowers a class, since a row only raises: a reviewed
+   `kind: read` on a tool a name raises (a read of users, a gift card) stays raised, and one on a tool held only as
+   unknown stays held as unknown and asks as before. Those last are listed in `heldAsUnknownReads`, so each is seen and
+   decided on its own. A row marked `draft: true` (one no person has checked against the vendor's reference yet) only
+   raises: it never makes a call reviewed, proved, known or named, and it carries no condition, operation, fixed
+   argument, invoice read or category opening. Held by `TestEveryClassTableRowSaysItsKind`,
+   `TestATableWhoseKindDisagreesIsNotRead`, `TestAReviewedReadKindNeverLowersWhatTheNameSays`,
+   `TestADraftRowOnlyRaises` and `TestAReadRowOnAToolHeldAsUnknownIsListed`. Qonto's rows keep what their call finalises,
+   sends or shares as `effect`.
+   **What a read returns decides too.** The gateway keeps the output schema each tool's server lists at connect
+   (`gateway.tools.output_schema`; one too big or not JSON is kept as unread), and a read verb with the read-only mark
+   makes a read only when that schema names nothing that carries access: a credential (an access, refresh, id or
+   session token, an API key, a client secret, a private key, a password, or a field the schema marks as a secret), a
+   holder link (`download_url`, `public_url`, `start_url`, `signed_url`, `presigned_url`), a map of image URLs named
+   `images`, or a link or token beside its expiry or scope, at any depth: properties, a map's values
+   (`additionalProperties`), patterned and dependent properties, `items` as a schema or a list, `prefixItems`, the
+   conditional branches and the combinators. Such a read is `irreversible`, never reviewed, floored at its class, asks
+   every call (`each_call`), and isn't `kind_known`, since the shape, not review, gave its class. The schema is kept
+   with the connection's secret taken out, as the input schema is. A tool connected before the gateway kept output
+   schemas has none until it's connected again, and classes as it did. It's planque's shape walk (AccessByResponse), copied, and held to
+   planque's lists (`testdata/planque-access-lists.json`, `TestKIFFsShapeListsHoldPlanquesNames`) and to the shared
+   response contract (`testdata/access-responses.json`, `TestKIFFReadsTheSharedResponsesAsPlanqueDoes`). The schema
+   only raises: a tool with none, or one that names nothing that lets anyone in, classes as before. Held by
+   `TestAReadWhoseOutputHandsOutAccessAsksEveryCall`, `TestAnOutputSchemaThatNamesNothingChangesNothing` and, through
+   the relay and a verified server, `TestAReadWhoseOutputHandsOutALinkIsHeldOnEveryCall` (api e2e).
    It's `write` only when its name has a verb this list knows (create, update,
    add, set, move, upload, attach and the like) and nothing raised it.
 5. **The connection's money mark** (a profile's `money: true`): `money`, as today.
@@ -177,6 +206,12 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     drafted, previewed or issued, naming the floor. It refuses a kind it can't check when the classes can't be read.
   - A drafted Card's grants show the floor as `kind_floor`, beside the tool's class as `tool_class`. KIFF refuses only
     a kind below the floor, on every route.
+  - Each such grant also shows `kind_known` (whether review says what the tool does: a reviewed row, a reviewed
+    catalog profile, a control-host tool or the app's destructive mark, on a class that doesn't rest on "unknown"
+    alone; `gateway.tools.class_known`) and, when the stored tools it meets share one, the tool's `app`. Both are for
+    the apps to draw a kind as known or guessed and to name its app, and neither changes a class, a floor or a gate. A
+    tool the gateway hasn't written them for shows `kind_known: false` and no app: never known without the gateway's
+    word.
   - **A draft never lowers a kind.** Every draft path (create, preview, confirm, redraft and a trial's Cards), whoever
     submits it, refuses a kind below its tool's stored class, naming the class (`kindBelowClass`). Only the person
     lowers a kind, on their own signed change of the Card (the issue route, held to the floor alone). tafs cloud's draft

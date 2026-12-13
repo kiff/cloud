@@ -71,24 +71,28 @@
    "name": "ONE_DRIVE_CREATE_UPLOAD_SESSION",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Answers an uploadUrl that takes the file's bytes with no sign-in: anyone holding it writes into the person's drive until it expires, so it hands out access."
   },
   {
    "name": "ONE_DRIVE_CREATE_UPLOAD_SESSION_BY_PATH",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Answers an uploadUrl that takes the file's bytes with no sign-in: anyone holding it writes into the person's drive until it expires, so it hands out access."
   },
   {
    "name": "ONE_DRIVE_CREATE_LINK",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Makes a sharing link whose scope can be anonymous: anyone with the link opens or edits the item, signed in or not, so it hands out access."
   },
   {
    "name": "ONE_DRIVE_GET_ITEM_VERSIONS",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Answers driveItemVersions, and Microsoft Graph documents @microsoft.graph.downloadUrl on each (a version's content, no sign-in, about an hour); the tool takes no select to leave it out, so it hands out access."
   }
  ]

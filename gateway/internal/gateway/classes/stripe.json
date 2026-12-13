@@ -38,2169 +38,2597 @@
   {
    "name": "STRIPE_ACCEPT_QUOTE",
    "class": "money",
+   "kind": "money",
    "why": "Accepting a quote turns it into an invoice or a subscription that bills the customer."
   },
   {
    "name": "STRIPE_ACTIVATE_BILLING_ALERT",
    "class": "write",
+   "kind": "write",
    "why": "Turns an alert on or off; undone the other way."
   },
   {
    "name": "STRIPE_ADD_INVOICE_LINES",
    "class": "money",
+   "kind": "money",
    "why": "Changes what a draft invoice asks the customer to pay."
   },
   {
    "name": "STRIPE_ADVANCE_TEST_CLOCK",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "A test clock only moves forward."
   },
   {
    "name": "STRIPE_APPLY_CUSTOMER_BALANCE",
    "class": "money",
+   "kind": "money",
    "why": "Moves the customer's balance onto a payment."
   },
   {
    "name": "STRIPE_ARCHIVE_BILLING_ALERT",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Archiving an alert can't be undone."
   },
   {
    "name": "STRIPE_ATTACH_CUSTOMER_SOURCE",
    "class": "money",
+   "kind": "money",
    "why": "Adds or changes a payment instrument on a customer: it can be charged later."
   },
   {
    "name": "STRIPE_ATTACH_INVOICE_PAYMENT",
    "class": "money",
+   "kind": "money",
    "why": "Counts a payment against an invoice."
   },
   {
    "name": "STRIPE_ATTACH_PAYMENT_METHOD",
    "class": "money",
+   "kind": "money",
    "why": "Adds or changes a payment instrument on a customer: it can be charged later."
   },
   {
    "name": "STRIPE_ATTACH_PRODUCT_FEATURE",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Attaching a feature to a product grants it to every customer who has the product."
   },
   {
    "name": "STRIPE_CANCEL_PAYMENT_INTENT",
    "class": "money",
+   "kind": "money",
    "why": "Cancelling can't be undone: the object ends. The rule's name words make it money, and a table never lowers the rule."
   },
   {
    "name": "STRIPE_CANCEL_QUOTE",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Cancelling can't be undone: the object ends."
   },
   {
    "name": "STRIPE_CANCEL_SETUP_INTENT",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Cancelling can't be undone: the object ends."
   },
   {
    "name": "STRIPE_CANCEL_SUBSCRIPTION",
    "class": "money",
+   "kind": "money",
    "why": "Subscriptions bill the customer's saved payment method; creating, changing, moving, resuming or ending one changes what is billed (prorations, invoice_now)."
   },
   {
    "name": "STRIPE_CANCEL_SUBSCRIPTION_SCHEDULE",
    "class": "money",
+   "kind": "money",
    "why": "Subscriptions bill the customer's saved payment method; creating, changing, moving, resuming or ending one changes what is billed (prorations, invoice_now)."
   },
   {
    "name": "STRIPE_CANCEL_TERMINAL_READER_ACTION",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Cancelling can't be undone: the object ends."
   },
   {
    "name": "STRIPE_CAPTURE_CHARGE",
    "class": "money",
+   "kind": "money",
    "why": "Captures, confirms or collects a payment: money moves."
   },
   {
    "name": "STRIPE_CAPTURE_PAYMENT_INTENT",
    "class": "money",
+   "kind": "money",
    "why": "Captures, confirms or collects a payment: money moves."
   },
   {
    "name": "STRIPE_CLOSE_DISPUTE",
    "class": "money",
+   "kind": "money",
    "why": "Decides a dispute: closing accepts the loss, and evidence once submitted decides it."
   },
   {
    "name": "STRIPE_COLLECT_TERMINAL_READER_INPUTS",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Shows a cart or a form to a person at a reader."
   },
   {
    "name": "STRIPE_COLLECT_TERMINAL_READER_PAYMENT_METHOD",
    "class": "money",
+   "kind": "money",
    "why": "Captures, confirms or collects a payment: money moves."
   },
   {
    "name": "STRIPE_CONFIRM_PAYMENT_INTENT",
    "class": "money",
+   "kind": "money",
    "why": "Captures, confirms or collects a payment: money moves."
   },
   {
    "name": "STRIPE_CONFIRM_SETUP_INTENT",
    "class": "money",
+   "kind": "money",
    "why": "Saves a payment method for later charges."
   },
   {
    "name": "STRIPE_CONFIRM_TERMINAL_READER_PAYMENT_INTENT",
    "class": "money",
+   "kind": "money",
    "why": "Captures, confirms or collects a payment: money moves."
   },
   {
    "name": "STRIPE_CREATE_ACCOUNTS_CAPABILITIES_CARD_PAYMENTS",
    "class": "money",
+   "kind": "money",
    "why": "Turns on a capability that lets the account take or send money."
   },
   {
    "name": "STRIPE_CREATE_ACCOUNT_SESSION",
    "hands_out": "credential",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Gives a session, key or link that lets someone into the account or a customer's portal."
   },
   {
    "name": "STRIPE_CREATE_APPLE_PAY_DOMAIN",
    "class": "money",
+   "kind": "money",
    "why": "Lets a domain take Apple Pay or other wallet payments for the account. The rule's name words make it money, and a table never lowers the rule."
   },
   {
    "name": "STRIPE_CREATE_APPS_SECRET",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Stores a secret for apps to read."
   },
   {
    "name": "STRIPE_CREATE_BANK_ACCOUNT_TOKEN",
    "class": "money",
+   "kind": "money",
    "why": "A token stands for a card or bank account, a payment instrument."
   },
   {
    "name": "STRIPE_CREATE_BILLING_ALERT",
    "class": "write",
+   "kind": "write",
    "why": "Creates an alert for the account's own team; it can be deactivated."
   },
   {
    "name": "STRIPE_CREATE_BILLING_CREDIT_GRANT",
    "class": "money",
+   "kind": "money",
    "why": "A credit grant changes what the customer is billed."
   },
   {
    "name": "STRIPE_CREATE_BILLING_METER",
    "class": "write",
+   "kind": "write",
    "why": "Creates or renames a meter; nothing is billed until a price uses it."
   },
   {
    "name": "STRIPE_CREATE_BILLING_METER_EVENT",
    "class": "money",
+   "kind": "money",
    "why": "Usage that a metered price bills."
   },
   {
    "name": "STRIPE_CREATE_BILLING_METER_EVENT_ADJUSTMENT",
    "class": "money",
+   "kind": "money",
    "why": "Usage that a metered price bills."
   },
   {
    "name": "STRIPE_CREATE_BILLING_METER_EVENT_SESSION",
    "hands_out": "credential",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Gives a session, key or link that lets someone into the account or a customer's portal."
   },
   {
    "name": "STRIPE_CREATE_BILLING_PORTAL_CONFIGURATION",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Decides what customers may do in their billing portal (cancel, change payment method)."
   },
   {
    "name": "STRIPE_CREATE_BILLING_PORTAL_SESSION",
    "hands_out": "credential",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Gives a session, key or link that lets someone into the account or a customer's portal."
   },
   {
    "name": "STRIPE_CREATE_CHARGE_REFUND",
    "class": "money",
+   "kind": "money",
    "why": "Refunds money."
   },
   {
    "name": "STRIPE_CREATE_CHECKOUT_SESSION",
    "class": "money",
+   "kind": "money",
    "why": "Creates or changes a payment, or a page or link a payer uses to pay."
   },
   {
    "name": "STRIPE_CREATE_COUPON",
    "class": "money",
+   "kind": "money",
    "why": "A coupon or promotion code lowers what customers pay, and a code is used by people outside the account."
   },
   {
    "name": "STRIPE_CREATE_CREDIT_NOTE",
    "class": "money",
+   "kind": "money",
    "why": "A credit note credits or refunds part of an invoice."
   },
   {
    "name": "STRIPE_CREATE_CUSTOMER",
    "class": "write",
+   "kind": "write",
    "why": "Creates a customer record; nothing leaves the account and it can be edited or deleted."
   },
   {
    "name": "STRIPE_CREATE_CUSTOMER_BALANCE_TRANSACTION",
    "class": "money",
+   "kind": "money",
    "why": "Credits or debits the customer's balance by its amount."
   },
   {
    "name": "STRIPE_CREATE_CUSTOMER_BANK_ACCOUNT",
    "class": "money",
+   "kind": "money",
    "why": "Adds or changes a payment instrument on a customer: it can be charged later."
   },
   {
    "name": "STRIPE_CREATE_CUSTOMER_CARD",
    "class": "money",
+   "kind": "money",
    "why": "Adds or changes a payment instrument on a customer: it can be charged later."
   },
   {
    "name": "STRIPE_CREATE_CUSTOMER_SESSION",
    "hands_out": "credential",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Gives a session, key or link that lets someone into the account or a customer's portal."
   },
   {
    "name": "STRIPE_CREATE_CUSTOMER_SOURCE",
    "class": "money",
+   "kind": "money",
    "why": "Adds or changes a payment instrument on a customer: it can be charged later."
   },
   {
    "name": "STRIPE_CREATE_CUSTOMER_SUBSCRIPTION",
    "class": "money",
+   "kind": "money",
    "why": "Subscriptions bill the customer's saved payment method; creating, changing, moving, resuming or ending one changes what is billed (prorations, invoice_now)."
   },
   {
    "name": "STRIPE_CREATE_CUSTOMER_TAX_ID",
    "class": "write",
+   "kind": "write",
    "why": "Adds a tax ID to a record; it can be deleted."
   },
   {
    "name": "STRIPE_CREATE_CVC_UPDATE_TOKEN",
    "class": "money",
+   "kind": "money",
    "why": "A token stands for a card or bank account, a payment instrument."
   },
   {
    "name": "STRIPE_CREATE_ENTITLEMENT_FEATURE",
    "class": "write",
+   "kind": "write",
    "why": "Creates a feature; nobody gets it until it is attached to a product."
   },
   {
    "name": "STRIPE_CREATE_EPHEMERAL_KEY",
    "hands_out": "credential",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Gives a session, key or link that lets someone into the account or a customer's portal."
   },
   {
    "name": "STRIPE_CREATE_FILE",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "An uploaded file can't be deleted, and its purpose (dispute evidence, identity) can send it on."
   },
   {
    "name": "STRIPE_CREATE_FILE_LINK",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "A file link makes a file readable by anyone with the link."
   },
   {
    "name": "STRIPE_CREATE_FINANCIAL_CONNECTIONS_SESSION",
    "class": "money",
+   "kind": "money",
    "why": "Links a person's bank account to the account."
   },
   {
    "name": "STRIPE_CREATE_FX_QUOTE",
    "class": "money",
+   "kind": "money",
    "why": "Locks an exchange rate for a payment or transfer."
   },
   {
    "name": "STRIPE_CREATE_INVOICE",
    "class": "money",
+   "kind": "money",
    "why": "Creates an invoice that bills a customer; with auto_advance Stripe finalises and charges it."
   },
   {
    "name": "STRIPE_CREATE_INVOICE_ITEM",
    "class": "money",
+   "kind": "money",
    "why": "Adds a pending charge to the customer's next invoice."
   },
   {
    "name": "STRIPE_CREATE_PAYMENT_INTENT",
    "class": "money",
+   "kind": "money",
    "why": "Creates or changes a payment, or a page or link a payer uses to pay."
   },
   {
    "name": "STRIPE_CREATE_PAYMENT_LINK",
    "class": "money",
+   "kind": "money",
    "why": "Creates or changes a payment, or a page or link a payer uses to pay."
   },
   {
    "name": "STRIPE_CREATE_PAYMENT_METHOD",
    "class": "money",
+   "kind": "money",
    "why": "Adds or changes a payment instrument on a customer: it can be charged later."
   },
   {
    "name": "STRIPE_CREATE_PAYMENT_METHOD_CONFIGURATION",
    "class": "money",
+   "kind": "money",
    "why": "Changes which payment methods payers are offered."
   },
   {
    "name": "STRIPE_CREATE_PAYMENT_METHOD_DOMAIN",
    "class": "money",
+   "kind": "money",
    "why": "Lets a domain take Apple Pay or other wallet payments for the account. The rule's name words make it money, and a table never lowers the rule."
   },
   {
    "name": "STRIPE_CREATE_PII_TOKEN",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "A PII token holds a person's identity number."
   },
   {
    "name": "STRIPE_CREATE_PLAN",
    "class": "write",
+   "kind": "write",
    "why": "Creates a catalogue item; nothing is charged until a checkout, link or subscription uses it."
   },
   {
    "name": "STRIPE_CREATE_PREVIEW_INVOICE",
    "class": "write",
+   "kind": "write",
    "why": "A read, but the rule classes it by its whole name, and no read verb makes it write; a table never lowers the rule."
   },
   {
    "name": "STRIPE_CREATE_PRICE",
    "class": "write",
+   "kind": "write",
    "why": "Creates a catalogue item; nothing is charged until a checkout, link or subscription uses it."
   },
   {
    "name": "STRIPE_CREATE_PRODUCT",
    "class": "write",
+   "kind": "write",
    "why": "Creates a catalogue item; nothing is charged until a checkout, link or subscription uses it."
   },
   {
    "name": "STRIPE_CREATE_PROMOTION_CODE",
    "class": "money",
+   "kind": "money",
    "why": "A coupon or promotion code lowers what customers pay, and a code is used by people outside the account."
   },
   {
    "name": "STRIPE_CREATE_QUOTE",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "A quote states prices a customer can accept once finalised; classed with its finalise until a reviewed draft condition exists."
   },
   {
    "name": "STRIPE_CREATE_REFUND",
    "class": "money",
+   "kind": "money",
    "why": "Refunds money."
   },
   {
    "name": "STRIPE_CREATE_REPORT_RUN",
    "class": "write",
+   "kind": "write",
    "why": "Runs a report that stays in the account."
   },
   {
    "name": "STRIPE_CREATE_REVERSAL_TAX_TRANSACTION",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "A tax transaction records tax owed; it can only be reversed by another."
   },
   {
    "name": "STRIPE_CREATE_SETUP_INTENT",
    "class": "money",
+   "kind": "money",
    "why": "Saves a payment method for later charges."
   },
   {
    "name": "STRIPE_CREATE_SHIPPING_RATE",
    "class": "write",
+   "kind": "write",
    "why": "Creates a catalogue item; nothing is charged until a checkout, link or subscription uses it."
   },
   {
    "name": "STRIPE_CREATE_SOURCE",
    "class": "money",
+   "kind": "money",
    "why": "Adds or changes a payment instrument on a customer: it can be charged later."
   },
   {
    "name": "STRIPE_CREATE_SUBSCRIPTION",
    "class": "money",
+   "kind": "money",
    "why": "Subscriptions bill the customer's saved payment method; creating, changing, moving, resuming or ending one changes what is billed (prorations, invoice_now)."
   },
   {
    "name": "STRIPE_CREATE_SUBSCRIPTION_ITEM",
    "class": "money",
+   "kind": "money",
    "why": "Subscriptions bill the customer's saved payment method; creating, changing, moving, resuming or ending one changes what is billed (prorations, invoice_now)."
   },
   {
    "name": "STRIPE_CREATE_SUBSCRIPTION_SCHEDULE",
    "class": "money",
+   "kind": "money",
    "why": "Subscriptions bill the customer's saved payment method; creating, changing, moving, resuming or ending one changes what is billed (prorations, invoice_now)."
   },
   {
    "name": "STRIPE_CREATE_TAX_CALCULATION",
    "class": "write",
+   "kind": "write",
    "why": "A calculation is stored for 90 days and records nothing."
   },
   {
    "name": "STRIPE_CREATE_TAX_ID",
    "class": "write",
+   "kind": "write",
    "why": "Adds a tax ID to a record; it can be deleted."
   },
   {
    "name": "STRIPE_CREATE_TAX_RATE",
    "class": "write",
+   "kind": "write",
    "why": "Creates a tax rate; nothing is charged until it is applied."
   },
   {
    "name": "STRIPE_CREATE_TAX_REGISTRATION",
    "class": "money",
+   "kind": "money",
    "why": "Tax registration and settings decide the tax every later checkout charges."
   },
   {
    "name": "STRIPE_CREATE_TAX_TRANSACTION_FROM_CALCULATION",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "A tax transaction records tax owed; it can only be reversed by another."
   },
   {
    "name": "STRIPE_CREATE_TERMINAL_CONFIGURATION",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Reader settings decide tipping and offline payments."
   },
   {
    "name": "STRIPE_CREATE_TERMINAL_CONNECTION_TOKEN",
    "hands_out": "credential",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Gives a session, key or link that lets someone into the account or a customer's portal."
   },
   {
    "name": "STRIPE_CREATE_TERMINAL_LOCATION",
    "class": "write",
+   "kind": "write",
    "why": "Creates or edits a location record."
   },
   {
    "name": "STRIPE_CREATE_TERMINAL_ONBOARDING_LINK",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Gives a session, key or link that lets someone into the account or a customer's portal."
   },
   {
    "name": "STRIPE_CREATE_TERMINAL_READER",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Registers a card reader with the account: a device that takes payments."
   },
   {
    "name": "STRIPE_CREATE_TEST_CLOCK",
    "class": "write",
+   "kind": "write",
    "why": "Creates a test clock (test mode only)."
   },
   {
    "name": "STRIPE_CREATE_TEST_CONFIRMATION_TOKEN",
    "class": "money",
+   "kind": "money",
    "why": "A token stands for a card or bank account, a payment instrument."
   },
   {
    "name": "STRIPE_CREATE_TOKEN",
    "class": "money",
+   "kind": "money",
    "why": "A token stands for a card or bank account, a payment instrument."
   },
   {
    "name": "STRIPE_CREATE_TRANSFER",
    "class": "money",
+   "kind": "money",
    "why": "Moves money to another account."
   },
   {
    "name": "STRIPE_CREATE_USAGE_RECORD",
    "class": "money",
+   "kind": "money",
    "why": "Usage that a metered price bills."
   },
   {
    "name": "STRIPE_DEACTIVATE_BILLING_ALERT",
    "class": "write",
+   "kind": "write",
    "why": "Turns an alert on or off; undone the other way."
   },
   {
    "name": "STRIPE_DEACTIVATE_BILLING_METER",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Deactivating a meter drops the usage sent while it is off."
   },
   {
    "name": "STRIPE_DELETEV1_SUBSCRIPTIONS_LIST_SUBSCRIPTIONS",
    "class": "money",
+   "kind": "money",
    "why": "Subscriptions bill the customer's saved payment method; creating, changing, moving, resuming or ending one changes what is billed (prorations, invoice_now)."
   },
   {
    "name": "STRIPE_DELETE_APPLE_PAY_DOMAIN",
    "class": "money",
+   "kind": "money",
    "why": "Removes it. The rule's name words make it money, and a table never lowers the rule."
   },
   {
    "name": "STRIPE_DELETE_APPS_SECRET",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "STRIPE_DELETE_COUPON",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "STRIPE_DELETE_CUSTOMERS_CUSTOMER",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "STRIPE_DELETE_CUSTOMER_BANK_ACCOUNT",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "STRIPE_DELETE_CUSTOMER_DISCOUNT",
    "class": "money",
+   "kind": "money",
    "why": "Removing a discount raises what the customer is billed."
   },
   {
    "name": "STRIPE_DELETE_CUSTOMER_SUBSCRIPTION",
    "class": "money",
+   "kind": "money",
    "why": "Subscriptions bill the customer's saved payment method; creating, changing, moving, resuming or ending one changes what is billed (prorations, invoice_now)."
   },
   {
    "name": "STRIPE_DELETE_CUSTOMER_SUBSCRIPTION_DISCOUNT",
    "class": "money",
+   "kind": "money",
    "why": "Removing a discount raises what the customer is billed."
   },
   {
    "name": "STRIPE_DELETE_CUSTOMER_TAX_ID",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "STRIPE_DELETE_EPHEMERAL_KEY",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "STRIPE_DELETE_INVOICE",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "STRIPE_DELETE_INVOICEITEM",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "STRIPE_DELETE_PLAN",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "STRIPE_DELETE_PRODUCT",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "STRIPE_DELETE_PRODUCT_FEATURE",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "STRIPE_DELETE_SUBSCRIPTION_DISCOUNT",
    "class": "money",
+   "kind": "money",
    "why": "Removing a discount raises what the customer is billed."
   },
   {
    "name": "STRIPE_DELETE_SUBSCRIPTION_ITEM",
    "class": "money",
+   "kind": "money",
    "why": "Subscriptions bill the customer's saved payment method; creating, changing, moving, resuming or ending one changes what is billed (prorations, invoice_now)."
   },
   {
    "name": "STRIPE_DELETE_TAX_ID",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "STRIPE_DELETE_TERMINAL_CONFIGURATION",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "STRIPE_DELETE_TERMINAL_LOCATION",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "STRIPE_DELETE_TERMINAL_READER",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "STRIPE_DELETE_TEST_CLOCK",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "STRIPE_DELETE_V1_INVOICES_VOID_AN_INVOICE",
    "class": "delete",
+   "kind": "delete",
    "why": "Voids an invoice: it stays numbered and can't be paid or reopened. The rule's name words make it delete, and a table never lowers the rule."
   },
   {
    "name": "STRIPE_DETACH_PAYMENT_FROM_INVOICE",
    "class": "money",
+   "kind": "money",
    "why": "Removes a payment instrument or a payment from where it is used: what is billed, and how, changes."
   },
   {
    "name": "STRIPE_DETACH_PAYMENT_METHOD",
    "class": "money",
+   "kind": "money",
    "why": "Removes a payment instrument or a payment from where it is used: what is billed, and how, changes."
   },
   {
    "name": "STRIPE_DISABLE_EVENT_DESTINATION",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Decides where the account's events go, or stops them: events missed aren't sent again."
   },
   {
    "name": "STRIPE_DOWNLOAD_FILE_CONTENTS",
    "class": "write",
+   "kind": "write",
    "why": "A read, but the rule classes it by its whole name, and no read verb makes it write; a table never lowers the rule."
   },
   {
    "name": "STRIPE_DOWNLOAD_QUOTE_PDF",
    "class": "write",
+   "kind": "write",
    "why": "A read, but the rule classes it by its whole name, and no read verb makes it write; a table never lowers the rule."
   },
   {
    "name": "STRIPE_EXPIRE_BILLING_CREDIT_GRANT",
    "class": "money",
+   "kind": "money",
    "why": "A credit grant changes what the customer is billed."
   },
   {
    "name": "STRIPE_EXPIRE_CHECKOUT_SESSION",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Cancelling can't be undone: the object ends."
   },
   {
    "name": "STRIPE_FINALIZE_INVOICE",
    "class": "money",
+   "kind": "money",
    "why": "Finalising makes the invoice payable, and with auto_advance Stripe charges it."
   },
   {
    "name": "STRIPE_FINALIZE_QUOTE",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Finalising locks the quote so the customer can accept it."
   },
   {
    "name": "STRIPE_FIND_APPS_SECRET",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_FIND_TAX_ASSOCIATION",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_FUND_TEST_CASH_BALANCE",
    "class": "money",
+   "kind": "money",
    "why": "Adds money to a balance (test mode)."
   },
   {
    "name": "STRIPE_GET_ACCOUNT",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_ACCOUNTS_ACCOUNT",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_ACCOUNT_CAPABILITIES",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_ACCOUNT_CAPABILITY",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_ACCOUNT_PERSON",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_ACCOUNT_PERSONS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_ACCOUNT_TOKEN",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_ACTIVE_ENTITLEMENT",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_APPLE_PAY_DOMAIN",
    "class": "money",
+   "kind": "money",
    "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
   },
   {
    "name": "STRIPE_GET_BALANCE_SETTINGS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_BALANCE_TRANSACTION",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_BILLING_ALERT",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_BILLING_CREDIT_BALANCE_SUMMARY",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_BILLING_CREDIT_BALANCE_TRANSACTIONS_ID",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_BILLING_CREDIT_GRANTS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_BILLING_CREDIT_GRANTS_ID",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_BILLING_METERS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_BILLING_METERS_ID",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_BILLING_PORTAL_CONFIGURATIONS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_BILLING_PORTAL_CONFIGURATIONS_CONFIGURATION",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_CHARGES_CHARGE_DISPUTE",
    "class": "money",
+   "kind": "money",
    "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
   },
   {
    "name": "STRIPE_GET_CHARGES_CHARGE_REFUNDS_REFUND",
    "class": "money",
+   "kind": "money",
    "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
   },
   {
    "name": "STRIPE_GET_CHECKOUT_SESSIONS_SESSION_LINE_ITEMS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_CLIMATE_PRODUCTS_PRODUCT",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_CLIMATE_SUPPLIERS_SUPPLIER",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_CONFIRMATION_TOKENS_CONFIRMATION_TOKEN",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_COUNTRY_SPECS_COUNTRY",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_COUPON",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_CREDIT_NOTES_CREDIT_NOTE_LINES",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "A read, but the rule classes it by its whole name, and an irreversible word (credit_note, forward) in it makes it irreversible; a table never lowers the rule."
   },
   {
    "name": "STRIPE_GET_CREDIT_NOTES_ID",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Answers a credit note with its pdf, the link to download the credit note's PDF (Stripe's credit note reference), from the same hosted pages as an invoice's invoice_pdf, which opens with no sign-in, so the read hands out access, as the invoice reads do. Irreversible besides by the rule's whole-name word (credit_note)."
   },
   {
    "name": "STRIPE_GET_CREDIT_NOTES_PREVIEW",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "A read, but the rule classes it by its whole name, and an irreversible word (credit_note, forward) in it makes it irreversible; a table never lowers the rule."
   },
   {
    "name": "STRIPE_GET_CREDIT_NOTES_PREVIEW_LINES",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "A read, but the rule classes it by its whole name, and an irreversible word (credit_note, forward) in it makes it irreversible; a table never lowers the rule."
   },
   {
    "name": "STRIPE_GET_CUSTOMERS_CASH_BALANCE_TRANSACTIONS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_CUSTOMERS_CUSTOMER_BALANCE_TRANSACTIONS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_CUSTOMERS_CUSTOMER_BALANCE_TXNS_TXN",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_CUSTOMERS_CUSTOMER_BANK_ACCOUNTS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_CUSTOMERS_CUSTOMER_BANK_ACCOUNTS_ID",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_CUSTOMERS_CUSTOMER_CARDS",
    "class": "money",
+   "kind": "money",
    "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
   },
   {
    "name": "STRIPE_GET_CUSTOMERS_CUSTOMER_CARDS_ID",
    "class": "money",
+   "kind": "money",
    "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
   },
   {
    "name": "STRIPE_GET_CUSTOMERS_CUSTOMER_CASH_BALANCE",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_CUSTOMERS_CUSTOMER_CASH_BALANCE_TRANSACTIONS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_CUSTOMERS_CUSTOMER_DISCOUNT",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_CUSTOMERS_CUSTOMER_PAYMENT_METHODS",
    "class": "money",
+   "kind": "money",
    "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
   },
   {
    "name": "STRIPE_GET_CUSTOMERS_CUSTOMER_PAYMENT_METHODS_PAYMENT_METHOD",
    "class": "money",
+   "kind": "money",
    "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
   },
   {
    "name": "STRIPE_GET_CUSTOMERS_CUSTOMER_SOURCES",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_CUSTOMERS_CUSTOMER_SUBS_SUB_EXPOSED_ID",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_CUSTOMERS_CUSTOMER_SUBS_SUB_EXPOSED_ID_DISCOUNT",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_CUSTOMERS_CUSTOMER_TAX_IDS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_CUSTOMERS_CUSTOMER_TAX_IDS_ID",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_ENTITLEMENTS_ACTIVE_ENTITLEMENTS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_ENTITLEMENTS_FEATURES_ID",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_EVENTS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_EVENTS_ID",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_FILES_FILE",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Answers files with their links, \"A list of file links that point at this file\", returned by default; each link's url is publicly accessible (Stripe's file link reference): anyone holding it reads the file with no sign-in, so a file that has a link hands it out."
   },
   {
    "name": "STRIPE_GET_FILE_LINKS_LINK",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Answers file links, whose url is \"the publicly accessible URL to download the file\" (Stripe's file link reference): anyone holding it reads the file with no sign-in, as creating one does, so it hands out access."
   },
   {
    "name": "STRIPE_GET_FINANCIAL_CONNECTIONS_SESSIONS_SESSION",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_FX_QUOTE",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_INVOICEITEMS_INVOICEITEM",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_INVOICES_INVOICE",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Answers an invoice, which once finalized carries hosted_invoice_url, \"the URL for the hosted invoice page, which allows customers to view and pay an invoice\", and invoice_pdf, \"the link to download the PDF for the invoice\" (Stripe's invoice reference): the hosted page opens with no sign-in and shows the customer's details, the amounts, the PDF and the receipt, so the read hands out access."
   },
   {
    "name": "STRIPE_GET_INVOICES_INVOICE_LINES",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_INVOICE_PAYMENTS_ID",
    "class": "money",
+   "kind": "money",
    "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
   },
   {
    "name": "STRIPE_GET_LINKED_ACCOUNT",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_MANDATE",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_MONTHLY_RECURRING_REVENUE",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_PAYMENT_ATTEMPT_RECORDS_ID",
    "class": "money",
+   "kind": "money",
    "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
   },
   {
    "name": "STRIPE_GET_PAYMENT_INTENT_AMOUNT_DETAILS_LINE_ITEMS",
    "class": "money",
+   "kind": "money",
    "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
   },
   {
    "name": "STRIPE_GET_PAYMENT_LINK",
    "class": "money",
+   "kind": "money",
    "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
   },
   {
    "name": "STRIPE_GET_PAYMENT_LINKS_PAYMENT_LINK_LINE_ITEMS",
    "class": "money",
+   "kind": "money",
    "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
   },
   {
    "name": "STRIPE_GET_PAYMENT_METHOD",
    "class": "money",
+   "kind": "money",
    "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
   },
   {
    "name": "STRIPE_GET_PAYMENT_METHOD_CONFIGURATION",
    "class": "money",
+   "kind": "money",
    "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
   },
   {
    "name": "STRIPE_GET_PAYMENT_METHOD_DOMAIN",
    "class": "money",
+   "kind": "money",
    "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
   },
   {
    "name": "STRIPE_GET_PAYMENT_RECORD",
    "class": "money",
+   "kind": "money",
    "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
   },
   {
    "name": "STRIPE_GET_PAYOUT",
    "class": "money",
+   "kind": "money",
    "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
   },
   {
    "name": "STRIPE_GET_PLAN",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_PRICES_PRICE",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_PRODUCTS_ID",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_PRODUCTS_PRODUCT_FEATURES_ID",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_PROMOTION_CODES",
    "class": "read",
+   "kind": "read",
    "why": "Lists promotion codes; planque marks it a write, so it is served as one until planque marks it read-only."
   },
   {
    "name": "STRIPE_GET_QUOTES_QUOTE",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_QUOTES_QUOTE_COMPUTED_UPFRONT_LINE_ITEMS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_QUOTES_QUOTE_LINE_ITEMS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_RADAR_VALUE_LIST",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_RADAR_VALUE_LIST_ITEMS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_REFUNDS_REFUND",
    "class": "money",
+   "kind": "money",
    "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
   },
   {
    "name": "STRIPE_GET_REPORTING_REPORT_RUNS_REPORT_RUN",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_REPORTING_REPORT_TYPE",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_SETUP_ATTEMPTS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_SETUP_INTENT",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_SHIPPING_RATE",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_SUBSCRIPTION",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_SUBSCRIPTION_ITEM",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_SUBSCRIPTION_SCHEDULES_SCHEDULE",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_TAX_CALCULATION",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_TAX_CALCULATIONS_CALCULATION_LINE_ITEMS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_TAX_CODE",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_TAX_ID",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_TAX_RATE",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_TAX_REGISTRATION",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_TAX_SETTINGS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_TAX_TRANSACTION",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_TAX_TRANSACTIONS_TRANSACTION_LINE_ITEMS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_TERMINAL_CONFIGURATION",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_TERMINAL_LOCATION",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_TERMINAL_READER",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_TEST_CLOCK",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_TOKEN",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_TRANSFER_REVERSAL",
    "class": "money",
+   "kind": "money",
    "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
   },
   {
    "name": "STRIPE_GET_UPCOMING_INVOICE_LINE_ITEMS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_V1_CUSTOMERS_SEARCH_CUSTOMERS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_V1_DISPUTES_DISPUTES",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_V1_INVOICE_PAYMENTS_OVERVIEW2",
    "class": "money",
+   "kind": "money",
    "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
   },
   {
    "name": "STRIPE_GET_V1_PAYMENT_METHODS_PAYMENT_METHODS2",
    "class": "money",
+   "kind": "money",
    "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
   },
   {
    "name": "STRIPE_GET_V1_PAYMENT_METHOD_CONFIGS_LIST_PAYMENT_METHOD2",
    "class": "money",
+   "kind": "money",
    "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
   },
   {
    "name": "STRIPE_GET_V1_PAYMENT_METHOD_DOMAINS",
    "class": "money",
+   "kind": "money",
    "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
   },
   {
    "name": "STRIPE_GET_V1_RADAR_EARLY_FRAUD_WARNINGS_OVERVIEW",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_V1_RADAR_VALUE_LISTS_OVERVIEW_RADAR_VALUE_LISTS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_V1_REPORTING_REPORT_TYPES_OVERVIEW_REPORTING",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_V1_SHIPPING_RATES_OVERVIEW2",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_V1_SUBSCRIPTION_SCHEDULES_OVERVIEW2",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_V1_TAX_CODES_TAX_CODE2",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_V1_TAX_IDS_OVERVIEW2",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_V1_TAX_RATES_TAX_RATE2",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_GET_V2_CORE_EVENTS_RETRIEVE_AN_EVENT",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_ALL_SUBSCRIPTION_ITEM_PERIOD_SUMMARIES",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_APPLE_PAY_DOMAINS",
    "class": "money",
+   "kind": "money",
    "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
   },
   {
    "name": "STRIPE_LIST_APPLICATION_FEES",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_APPS_SECRETS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_BALANCE_TRANSACTIONS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_BILLING_ALERTS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_BILLING_CREDIT_BALANCE_TRANSACTIONS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_CHARGES",
    "class": "money",
+   "kind": "money",
    "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
   },
   {
    "name": "STRIPE_LIST_CHARGE_REFUNDS",
    "class": "money",
+   "kind": "money",
    "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
   },
   {
    "name": "STRIPE_LIST_CHECKOUT_SESSIONS",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Answers an open Checkout Session with its url, Stripe's hosted payment page (Stripe's Checkout Session reference): it opens with no sign-in and shows the amount, the line items and the customer's email where set, and lets anyone holding it pay, so the call hands out access. A session completed or expired answers no url."
   },
   {
    "name": "STRIPE_LIST_CLIMATE_ORDERS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_CLIMATE_PRODUCTS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_CLIMATE_SUPPLIERS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_COUNTRY_SPECS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_COUPONS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_CREDIT_NOTES",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Answers each credit note with its pdf, the link to download the credit note's PDF (Stripe's credit note reference), from the same hosted pages as an invoice's invoice_pdf, which opens with no sign-in, so the call hands out access, as the invoice reads do. Irreversible besides by the rule's whole-name word (credit_note)."
   },
   {
    "name": "STRIPE_LIST_CUSTOMERS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_CUSTOMER_SUBSCRIPTIONS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_DISPUTES",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_ENTITLEMENTS_FEATURES",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_FILES",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Answers files with their links, \"A list of file links that point at this file\", returned by default; each link's url is publicly accessible (Stripe's file link reference): anyone holding it reads the file with no sign-in, so a file that has a link hands it out."
   },
   {
    "name": "STRIPE_LIST_FILE_LINKS",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Answers file links, whose url is \"the publicly accessible URL to download the file\" (Stripe's file link reference): anyone holding it reads the file with no sign-in, as creating one does, so it hands out access."
   },
   {
    "name": "STRIPE_LIST_FINANCIAL_CONNECTIONS_ACCOUNTS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_FORWARDING_REQUESTS",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "A read, but the rule classes it by its whole name, and an irreversible word (credit_note, forward) in it makes it irreversible; a table never lowers the rule."
   },
   {
    "name": "STRIPE_LIST_FX_QUOTES",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_INVOICEITEMS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_INVOICES",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Answers invoices, each finalized one with its hosted_invoice_url and invoice_pdf (Stripe's invoice reference): the hosted page opens with no sign-in and shows the customer's details, the amounts, the PDF and the receipt, so the read hands out access."
   },
   {
    "name": "STRIPE_LIST_INVOICE_PAYMENTS",
    "class": "money",
+   "kind": "money",
    "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
   },
   {
    "name": "STRIPE_LIST_INVOICE_RENDERING_TEMPLATES",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_METER_EVENT_SUMMARIES",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_PAYMENT_ATTEMPT_RECORDS",
    "class": "money",
+   "kind": "money",
    "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
   },
   {
    "name": "STRIPE_LIST_PAYMENT_INTENTS",
    "class": "money",
+   "kind": "money",
    "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
   },
   {
    "name": "STRIPE_LIST_PAYMENT_LINKS",
    "class": "money",
+   "kind": "money",
    "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
   },
   {
    "name": "STRIPE_LIST_PAYOUTS",
    "class": "money",
+   "kind": "money",
    "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
   },
   {
    "name": "STRIPE_LIST_PLANS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_PRICES",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_PRODUCTS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_PRODUCTS_PRODUCT_FEATURES",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_PROMOTION_CODES",
    "class": "read",
+   "kind": "read",
    "why": "Lists promotion codes; planque marks it a write, so it is served as one until planque marks it read-only."
   },
   {
    "name": "STRIPE_LIST_QUOTES",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_RADAR_EARLY_FRAUD_WARNINGS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_RADAR_REVIEWS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_REFUNDS",
    "class": "money",
+   "kind": "money",
    "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
   },
   {
    "name": "STRIPE_LIST_REPORTING_REPORT_RUNS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_REVIEWS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_SETUP_ATTEMPTS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_SETUP_INTENTS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_SIGMA_SCHEDULED_QUERY_RUNS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_SUBSCRIPTIONS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_SUBSCRIPTION_ITEMS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_TAX_CODES",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_TAX_RATES",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_TAX_REGISTRATIONS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_TERMINAL_CONFIGURATIONS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_TERMINAL_LOCATIONS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_TERMINAL_READERS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_TEST_CLOCKS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_TOPUPS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_TRANSFERS",
    "class": "money",
+   "kind": "money",
    "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
   },
   {
    "name": "STRIPE_LIST_V2_CORE_EVENTS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_LIST_V2_CORE_EVENT_DESTINATIONS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_MARK_INVOICE_UNCOLLECTIBLE",
    "class": "money",
+   "kind": "money",
    "why": "Decides on money owed: the invoice is written off."
   },
   {
    "name": "STRIPE_MIGRATE_SUBSCRIPTION",
    "class": "money",
+   "kind": "money",
    "why": "Subscriptions bill the customer's saved payment method; creating, changing, moving, resuming or ending one changes what is billed (prorations, invoice_now)."
   },
   {
    "name": "STRIPE_PAY_INVOICE",
    "class": "money",
+   "kind": "money",
    "why": "Charges the invoice's customer."
   },
   {
    "name": "STRIPE_POST_BILLING_CREDIT_GRANTS_VOID_CREDIT_GRANT",
    "class": "money",
+   "kind": "money",
    "why": "A credit grant changes what the customer is billed."
   },
   {
    "name": "STRIPE_POST_CHARGES_CHARGE",
    "class": "money",
+   "kind": "money",
    "why": "Changes a charge or a payment record: receipt_email sends a receipt, and fraud_details reports the payer."
   },
   {
    "name": "STRIPE_POST_CUSTOMERS_CUSTOMER_SUBS_SUB_EXPOSED_ID",
    "class": "money",
+   "kind": "money",
    "why": "Subscriptions bill the customer's saved payment method; creating, changing, moving, resuming or ending one changes what is billed (prorations, invoice_now)."
   },
   {
    "name": "STRIPE_POST_CUSTOMERS_SOURCES_VERIFY_THE_BANK_ACCOUNT",
    "class": "money",
+   "kind": "money",
    "why": "Verifying a bank account lets it be debited."
   },
   {
    "name": "STRIPE_POST_FILE_LINKS_LINK",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "A file link makes a file readable by anyone with the link."
   },
   {
    "name": "STRIPE_POST_INVOICES_INVOICE_VOID",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Voids an invoice: it stays numbered and can't be paid or reopened. It answers the voided invoice whole, which was finalized, so it carries hosted_invoice_url and invoice_pdf (Stripe's invoice reference): the hosted page opens with no sign-in and shows the customer's details and amounts, marked void, so the call hands out access, as the invoice reads do."
   },
   {
    "name": "STRIPE_POST_PAYMENT_RECORDS_REPORT_PAYMENT",
    "class": "money",
+   "kind": "money",
    "why": "Records a payment made outside Stripe, or its outcome, in the account's books."
   },
   {
    "name": "STRIPE_POST_SETUP_INTENTS_INTENT",
    "class": "money",
+   "kind": "money",
    "why": "Saves a payment method for later charges."
   },
   {
    "name": "STRIPE_POST_SUBSCRIPTIONS_SUBSCRIPTION_EXPOSED_ID",
    "class": "money",
+   "kind": "money",
    "why": "Subscriptions bill the customer's saved payment method; creating, changing, moving, resuming or ending one changes what is billed (prorations, invoice_now)."
   },
   {
    "name": "STRIPE_POST_SUBSCRIPTION_ITEMS_ITEM",
    "class": "money",
+   "kind": "money",
    "why": "Subscriptions bill the customer's saved payment method; creating, changing, moving, resuming or ending one changes what is billed (prorations, invoice_now)."
   },
   {
    "name": "STRIPE_POST_TERMINAL_CONFIGURATIONS_CONFIGURATION",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Reader settings decide tipping and offline payments."
   },
   {
    "name": "STRIPE_POST_TERMINAL_READERS_READER_PROCESS_PAYMENT_INTENT",
    "class": "money",
+   "kind": "money",
    "why": "Captures, confirms or collects a payment: money moves."
   },
   {
    "name": "STRIPE_POST_TERMINAL_READERS_READER_SET_READER_DISPLAY",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Shows a cart or a form to a person at a reader."
   },
   {
    "name": "STRIPE_POST_TERMINAL_READERS_SET_READER_DISPLAY",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Shows a cart or a form to a person at a reader."
   },
   {
    "name": "STRIPE_POST_V1_ACCOUNTS_CAPABILITIES_CAPABILITIES",
    "class": "money",
+   "kind": "money",
    "why": "Turns on a capability that lets the account take or send money."
   },
   {
    "name": "STRIPE_POST_V1_BALANCE_SETTINGS_OVERVIEW",
    "class": "money",
+   "kind": "money",
    "why": "Changes the account's payout schedule."
   },
   {
    "name": "STRIPE_POST_V1_BILLING_PORTAL_CONFIGS_OVERVIEW_BILLING",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Decides what customers may do in their billing portal (cancel, change payment method)."
   },
   {
    "name": "STRIPE_POST_V1_CHECKOUT_SESSIONS_RETRIEVE_A_CHECKOUT",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Answers an open Checkout Session with its url, Stripe's hosted payment page (Stripe's Checkout Session reference): it opens with no sign-in and shows the amount, the line items and the customer's email where set, and lets anyone holding it pay, so the call hands out access. A session completed or expired answers no url. It edits only the session's metadata, but answers the session whole, url included."
   },
   {
    "name": "STRIPE_POST_V1_CREDIT_NOTES_CREDIT_NOTE2",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Updates a credit note, a numbered accounting record, and answers it whole with its pdf, the link to download the credit note's PDF (Stripe's credit note reference), from the same hosted pages as an invoice's invoice_pdf, which opens with no sign-in, so the call hands out access, as the credit note reads do."
   },
   {
    "name": "STRIPE_POST_V1_CUSTOMERS_FUNDING_INSTRUCTIONS_FUND_A_TEST",
    "class": "money",
+   "kind": "money",
    "why": "Gives a customer bank details to pay into, or changes how their cash balance is applied."
   },
   {
    "name": "STRIPE_POST_V1_CUSTOMERS_SEARCH_CUSTOMERS",
    "class": "write",
+   "kind": "write",
    "why": "A read, but the rule classes it by its whole name, and no read verb makes it write; a table never lowers the rule."
   },
   {
    "name": "STRIPE_POST_V1_INVOICES_FINALIZE_VOID_AN_INVOICE",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Voids an invoice: it stays numbered and can't be paid or reopened. It answers the voided invoice whole, which was finalized, so it carries hosted_invoice_url and invoice_pdf (Stripe's invoice reference): the hosted page opens with no sign-in and shows the customer's details and amounts, marked void, so the call hands out access, as the invoice reads do."
   },
   {
    "name": "STRIPE_POST_V1_INVOICES_LINES_OVERVIEW",
    "class": "money",
+   "kind": "money",
    "why": "Changes what a draft invoice asks the customer to pay."
   },
   {
    "name": "STRIPE_POST_V1_INVOICES_REMOVE_LINES_OVERVIEW",
    "class": "money",
+   "kind": "money",
    "why": "Changes what a draft invoice asks the customer to pay."
   },
   {
    "name": "STRIPE_POST_V1_INVOICES_SEND_VOID_AN_INVOICE",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Voids an invoice: it stays numbered and can't be paid or reopened. It answers the voided invoice whole, which was finalized, so it carries hosted_invoice_url and invoice_pdf (Stripe's invoice reference): the hosted page opens with no sign-in and shows the customer's details and amounts, marked void, so the call hands out access, as the invoice reads do."
   },
   {
    "name": "STRIPE_POST_V1_INVOICES_VOID_AN_INVOICE",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Voids an invoice: it stays numbered and can't be paid or reopened. It answers the voided invoice whole, which was finalized, so it carries hosted_invoice_url and invoice_pdf (Stripe's invoice reference): the hosted page opens with no sign-in and shows the customer's details and amounts, marked void, so the call hands out access, as the invoice reads do."
   },
   {
    "name": "STRIPE_POST_V1_PAYMENT_METHOD_CONFIGS_LIST_PAYMENT_METHOD2",
    "class": "money",
+   "kind": "money",
    "why": "Changes which payment methods payers are offered."
   },
   {
    "name": "STRIPE_POST_V1_PAYMENT_METHOD_DOMAINS_PAYMENT_METHOD",
    "class": "money",
+   "kind": "money",
    "why": "Lets a domain take Apple Pay or other wallet payments for the account. The rule's name words make it money, and a table never lowers the rule."
   },
   {
    "name": "STRIPE_POST_V1_PAYMENT_RECORDS_REPORT_ATTEMPT",
    "class": "money",
+   "kind": "money",
    "why": "Records a payment made outside Stripe, or its outcome, in the account's books."
   },
   {
    "name": "STRIPE_POST_V1_PAYMENT_RECORDS_REPORT_CANCELED",
    "class": "money",
+   "kind": "money",
    "why": "Records a payment made outside Stripe, or its outcome, in the account's books."
   },
   {
    "name": "STRIPE_POST_V1_PAYMENT_RECORDS_REPORT_GUARANTEED",
    "class": "money",
+   "kind": "money",
    "why": "Records a payment made outside Stripe, or its outcome, in the account's books."
   },
   {
    "name": "STRIPE_POST_V1_PAYMENT_RECORDS_REPORT_INFO",
    "class": "money",
+   "kind": "money",
    "why": "Records a payment made outside Stripe, or its outcome, in the account's books."
   },
   {
    "name": "STRIPE_POST_V1_PAYMENT_RECORDS_REPORT_REFUND_OVERVIEW",
    "class": "money",
+   "kind": "money",
    "why": "Records a payment made outside Stripe, or its outcome, in the account's books."
   },
   {
    "name": "STRIPE_POST_V1_PAYOUTS_RETRIEVE_A_PAYOUT",
    "class": "money",
+   "kind": "money",
    "why": "Edits description or metadata only. The rule's name words make it money, and a table never lowers the rule."
   },
   {
    "name": "STRIPE_POST_V1_PLANS_OVERVIEW",
    "class": "write",
+   "kind": "write",
    "why": "Edits a plan's name, metadata or active flag; its amount can't change."
   },
   {
    "name": "STRIPE_POST_V1_PROMOTION_CODES_PROMOTION_CODE",
    "class": "money",
+   "kind": "money",
    "why": "A coupon or promotion code lowers what customers pay, and a code is used by people outside the account."
   },
   {
    "name": "STRIPE_POST_V1_SHIPPING_RATES_OVERVIEW2",
    "class": "money",
+   "kind": "money",
    "why": "Changes a shipping rate's amount, which checkouts charge."
   },
   {
    "name": "STRIPE_POST_V1_SUBSCRIPTIONS_LIST_SUBSCRIPTIONS",
    "class": "money",
+   "kind": "money",
    "why": "Subscriptions bill the customer's saved payment method; creating, changing, moving, resuming or ending one changes what is billed (prorations, invoice_now)."
   },
   {
    "name": "STRIPE_POST_V1_SUBSCRIPTION_SCHEDULES_OVERVIEW2",
    "class": "money",
+   "kind": "money",
    "why": "Subscriptions bill the customer's saved payment method; creating, changing, moving, resuming or ending one changes what is billed (prorations, invoice_now)."
   },
   {
    "name": "STRIPE_POST_V1_SUBSCRIPTION_SCHEDULES_RELEASE_OVERVIEW",
    "class": "money",
+   "kind": "money",
    "why": "Subscriptions bill the customer's saved payment method; creating, changing, moving, resuming or ending one changes what is billed (prorations, invoice_now)."
   },
   {
    "name": "STRIPE_POST_V1_TAX_RATES_TAX_RATE2",
    "class": "write",
+   "kind": "write",
    "why": "Edits a tax rate's labels; its percentage can't change."
   },
   {
    "name": "STRIPE_POST_V2_BILLING_METER_EVENT_ADJUSTMENTS_METER_EVENT",
    "class": "money",
+   "kind": "money",
    "why": "Usage that a metered price bills."
   },
   {
    "name": "STRIPE_PRESENT_PAYMENT_METHOD",
    "class": "money",
+   "kind": "money",
    "why": "Captures, confirms or collects a payment: money moves."
   },
   {
    "name": "STRIPE_PROCESS_SETUP_INTENT",
    "class": "money",
+   "kind": "money",
    "why": "Saves a payment method for later charges."
   },
   {
    "name": "STRIPE_REACTIVATE_BILLING_METER",
    "class": "write",
+   "kind": "write",
    "why": "Creates or renames a meter; nothing is billed until a price uses it."
   },
   {
    "name": "STRIPE_REPORT_PAYMENT_ATTEMPT_FAILED",
    "class": "money",
+   "kind": "money",
    "why": "Records a payment made outside Stripe, or its outcome, in the account's books."
   },
   {
    "name": "STRIPE_RESUME_SUBSCRIPTION",
    "class": "money",
+   "kind": "money",
    "why": "Subscriptions bill the customer's saved payment method; creating, changing, moving, resuming or ending one changes what is billed (prorations, invoice_now)."
   },
   {
    "name": "STRIPE_RETRIEVE_BALANCE",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_RETRIEVE_CHARGE",
    "class": "money",
+   "kind": "money",
    "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
   },
   {
    "name": "STRIPE_RETRIEVE_CHECKOUT_SESSION",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Answers an open Checkout Session with its url, Stripe's hosted payment page (Stripe's Checkout Session reference): it opens with no sign-in and shows the amount, the line items and the customer's email where set, and lets anyone holding it pay, so the call hands out access. A session completed or expired answers no url."
   },
   {
    "name": "STRIPE_RETRIEVE_CUSTOMER",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_RETRIEVE_PAYMENT_INTENT",
    "class": "money",
+   "kind": "money",
    "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
   },
   {
    "name": "STRIPE_RETRIEVE_PROMOTION_CODE",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_RETRIEVE_UPCOMING_INVOICE",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_SEARCH_CHARGES",
    "class": "money",
+   "kind": "money",
    "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
   },
   {
    "name": "STRIPE_SEARCH_CUSTOMERS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_SEARCH_INVOICES",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Answers invoices, each finalized one with its hosted_invoice_url and invoice_pdf (Stripe's invoice reference): the hosted page opens with no sign-in and shows the customer's details, the amounts, the PDF and the receipt, so the read hands out access."
   },
   {
    "name": "STRIPE_SEARCH_PAYMENT_INTENTS",
    "class": "money",
+   "kind": "money",
    "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
   },
   {
    "name": "STRIPE_SEARCH_PRICES",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_SEARCH_PRODUCTS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_SEARCH_SUBSCRIPTIONS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only and the name is a read verb."
   },
   {
    "name": "STRIPE_SEND_INVOICE",
    "class": "money",
+   "kind": "money",
    "why": "Sends the invoice to the customer to pay: an ask for money that reaches a third party."
   },
   {
    "name": "STRIPE_SET_READER_DISPLAY",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Shows a cart or a form to a person at a reader."
   },
   {
    "name": "STRIPE_SET_TERMINAL_READER_DISPLAY",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Shows a cart or a form to a person at a reader."
   },
   {
    "name": "STRIPE_SUCCEED_TEST_TERMINAL_READER_INPUT_COLLECTION",
    "class": "write",
+   "kind": "write",
    "why": "Simulates a reader in test mode."
   },
   {
    "name": "STRIPE_TIMEOUT_TEST_TERMINAL_READER_INPUT_COLLECTION",
    "class": "write",
+   "kind": "write",
    "why": "Simulates a reader in test mode."
   },
   {
    "name": "STRIPE_UPDATE_APPLICATION_FEE_REFUND",
    "class": "money",
+   "kind": "money",
    "why": "Edits description or metadata only. The rule's name words make it money, and a table never lowers the rule."
   },
   {
    "name": "STRIPE_UPDATE_BILLING_CREDIT_GRANT",
    "class": "money",
+   "kind": "money",
    "why": "A credit grant changes what the customer is billed."
   },
   {
    "name": "STRIPE_UPDATE_BILLING_METER",
    "class": "write",
+   "kind": "write",
    "why": "Creates or renames a meter; nothing is billed until a price uses it."
   },
   {
    "name": "STRIPE_UPDATE_BILLING_PORTAL_CONFIGURATION",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Decides what customers may do in their billing portal (cancel, change payment method)."
   },
   {
    "name": "STRIPE_UPDATE_CASH_BALANCE",
    "class": "money",
+   "kind": "money",
    "why": "Gives a customer bank details to pay into, or changes how their cash balance is applied."
   },
   {
    "name": "STRIPE_UPDATE_CHARGE",
    "class": "money",
+   "kind": "money",
    "why": "Changes a charge or a payment record: receipt_email sends a receipt, and fraud_details reports the payer."
   },
   {
    "name": "STRIPE_UPDATE_CHARGE_DISPUTE",
    "class": "money",
+   "kind": "money",
    "why": "Decides a dispute: closing accepts the loss, and evidence once submitted decides it."
   },
   {
    "name": "STRIPE_UPDATE_CHARGE_REFUND",
    "class": "money",
+   "kind": "money",
    "why": "Edits description or metadata only. The rule's name words make it money, and a table never lowers the rule."
   },
   {
    "name": "STRIPE_UPDATE_CHECKOUT_SESSION",
    "class": "money",
+   "kind": "money",
    "why": "Creates or changes a payment, or a page or link a payer uses to pay."
   },
   {
    "name": "STRIPE_UPDATE_COUPON",
    "class": "money",
+   "kind": "money",
    "why": "A coupon or promotion code lowers what customers pay, and a code is used by people outside the account."
   },
   {
    "name": "STRIPE_UPDATE_CUSTOMER",
    "class": "money",
+   "kind": "money",
    "why": "Changes the customer's balance, coupon or default payment method, which change what they are charged."
   },
   {
    "name": "STRIPE_UPDATE_CUSTOMER_BALANCE_TXN",
    "class": "write",
+   "kind": "write",
    "why": "Edits description or metadata only."
   },
   {
    "name": "STRIPE_UPDATE_CUSTOMER_BANK_ACCOUNT",
    "class": "money",
+   "kind": "money",
    "why": "Adds or changes a payment instrument on a customer: it can be charged later."
   },
   {
    "name": "STRIPE_UPDATE_CUSTOMER_BANK_ACCOUNT_SOURCE",
    "class": "money",
+   "kind": "money",
    "why": "Adds or changes a payment instrument on a customer: it can be charged later."
   },
   {
    "name": "STRIPE_UPDATE_CUSTOMER_CARD",
    "class": "money",
+   "kind": "money",
    "why": "Adds or changes a payment instrument on a customer: it can be charged later."
   },
   {
    "name": "STRIPE_UPDATE_CUSTOMER_SOURCE",
    "class": "money",
+   "kind": "money",
    "why": "Adds or changes a payment instrument on a customer: it can be charged later."
   },
   {
    "name": "STRIPE_UPDATE_CUSTOMER_SUBSCRIPTION",
    "class": "money",
+   "kind": "money",
    "why": "Subscriptions bill the customer's saved payment method; creating, changing, moving, resuming or ending one changes what is billed (prorations, invoice_now)."
   },
   {
    "name": "STRIPE_UPDATE_DISPUTE",
    "class": "money",
+   "kind": "money",
    "why": "Decides a dispute: closing accepts the loss, and evidence once submitted decides it."
   },
   {
    "name": "STRIPE_UPDATE_ENTITLEMENT_FEATURE",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Attaching a feature to a product grants it to every customer who has the product."
   },
   {
    "name": "STRIPE_UPDATE_EVENT_DESTINATION",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Decides where the account's events go, or stops them: events missed aren't sent again."
   },
   {
    "name": "STRIPE_UPDATE_EXTERNAL_ACCOUNT",
    "class": "money",
+   "kind": "money",
    "why": "Changes where payouts go."
   },
   {
    "name": "STRIPE_UPDATE_INVOICE",
    "class": "money",
+   "kind": "money",
    "why": "Changes what a draft invoice asks the customer to pay."
   },
   {
    "name": "STRIPE_UPDATE_INVOICEITEM",
    "class": "money",
+   "kind": "money",
    "why": "Changes what a draft invoice asks the customer to pay."
   },
   {
    "name": "STRIPE_UPDATE_INVOICE_LINES",
    "class": "money",
+   "kind": "money",
    "why": "Changes what a draft invoice asks the customer to pay."
   },
   {
    "name": "STRIPE_UPDATE_PAYMENT_INTENT",
    "class": "money",
+   "kind": "money",
    "why": "Creates or changes a payment, or a page or link a payer uses to pay."
   },
   {
    "name": "STRIPE_UPDATE_PAYMENT_LINK",
    "class": "money",
+   "kind": "money",
    "why": "Creates or changes a payment, or a page or link a payer uses to pay."
   },
   {
    "name": "STRIPE_UPDATE_PAYMENT_METHOD",
    "class": "money",
+   "kind": "money",
    "why": "Adds or changes a payment instrument on a customer: it can be charged later."
   },
   {
    "name": "STRIPE_UPDATE_PRICE",
    "class": "money",
+   "kind": "money",
    "why": "Changes a price's amounts in other currencies (currency_options)."
   },
   {
    "name": "STRIPE_UPDATE_PRODUCT",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "A product's name, images and default price are what payers see at checkout."
   },
   {
    "name": "STRIPE_UPDATE_PROMOTION_CODE",
    "class": "money",
+   "kind": "money",
    "why": "A coupon or promotion code lowers what customers pay, and a code is used by people outside the account."
   },
   {
    "name": "STRIPE_UPDATE_QUOTE",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "A quote states prices a customer can accept once finalised; classed with its finalise until a reviewed draft condition exists."
   },
   {
    "name": "STRIPE_UPDATE_SUBSCRIPTION",
    "class": "money",
+   "kind": "money",
    "why": "Subscriptions bill the customer's saved payment method; creating, changing, moving, resuming or ending one changes what is billed (prorations, invoice_now)."
   },
   {
    "name": "STRIPE_UPDATE_SUBSCRIPTION_SCHEDULE",
    "class": "money",
+   "kind": "money",
    "why": "Subscriptions bill the customer's saved payment method; creating, changing, moving, resuming or ending one changes what is billed (prorations, invoice_now)."
   },
   {
    "name": "STRIPE_UPDATE_TAX_REGISTRATION",
    "class": "money",
+   "kind": "money",
    "why": "Tax registration and settings decide the tax every later checkout charges."
   },
   {
    "name": "STRIPE_UPDATE_TAX_SETTINGS",
    "class": "money",
+   "kind": "money",
    "why": "Tax registration and settings decide the tax every later checkout charges."
   },
   {
    "name": "STRIPE_UPDATE_TERMINAL_LOCATION",
    "class": "write",
+   "kind": "write",
    "why": "Creates or edits a location record."
   },
   {
    "name": "STRIPE_UPDATE_TERMINAL_READER",
    "class": "write",
+   "kind": "write",
    "why": "Renames a reader."
   },
   {
    "name": "STRIPE_VALIDATE_PAYMENT_METHOD_DOMAIN",
    "class": "money",
+   "kind": "money",
    "why": "Re-runs a domain's check; it changes nothing the domain may do. The rule's name words make it money, and a table never lowers the rule."
   },
   {
    "name": "STRIPE_VERIFY_MICRODEPOSITS",
    "class": "money",
+   "kind": "money",
    "why": "Verifying a bank account lets it be debited."
   },
   {
    "name": "STRIPE_VERIFY_MICRODEPOSITS_PAYMENT_INTENT",
    "class": "money",
+   "kind": "money",
    "why": "Verifying a bank account lets it be debited."
   },
   {
    "name": "STRIPE_VOID_CREDIT_NOTE",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Voids a credit note, a numbered accounting record, and answers it whole with its pdf, the link to download the credit note's PDF (Stripe's credit note reference), from the same hosted pages as an invoice's invoice_pdf, which opens with no sign-in, so the call hands out access, as the credit note update does."
   },
   {
    "name": "STRIPE_VOID_INVOICE",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Voids an invoice: it stays numbered and can't be paid or reopened. It answers the voided invoice whole, which was finalized, so it carries hosted_invoice_url and invoice_pdf (Stripe's invoice reference): the hosted page opens with no sign-in and shows the customer's details and amounts, marked void, so the call hands out access, as the invoice reads do."
   },
   {
    "name": "STRIPE_WHO_AM_I",
    "class": "write",
+   "kind": "write",
    "why": "A read, but the rule classes it by its whole name, and no read verb makes it write; a table never lowers the rule."
   }
  ]

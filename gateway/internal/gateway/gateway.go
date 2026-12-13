@@ -57,9 +57,12 @@ type Tool struct {
 	Name string
 	// Title is the name people see, as stored at connect; empty for a row
 	// the gateway doesn't know one for.
-	Title        string
-	Description  string
-	InputSchema  json.RawMessage
+	Title       string
+	Description string
+	InputSchema json.RawMessage
+	// OutputSchema is the output schema the tool's server listed for it, as
+	// stored at connect, or nil: it only raises a read (shapeHandsOut).
+	OutputSchema json.RawMessage
 	UpstreamURL  string
 	UpstreamTool string
 	AmountArg    string
@@ -1799,7 +1802,7 @@ type PostgresCatalog struct{ Pool *pgxpool.Pool }
 
 func (c PostgresCatalog) Tools(ctx context.Context, tenantID string) ([]Tool, error) {
 	rows, err := c.Pool.Query(ctx, `SELECT name, title, description, input_schema, upstream_url, upstream_tool, amount_arg, amount_unit, amount_scale, idempotency_arg, read_only,
-		mode, audience, outcome_contract, outcome_lookup_tool, created_at, resource_arg, amount_path, resource_path, fixed_args, unit_lookup, amount_lookup, profile_revision, amount_format, control, vendor_tool, app, destructive_hint, vendor_pins,
+		mode, audience, outcome_contract, outcome_lookup_tool, created_at, resource_arg, amount_path, resource_path, fixed_args, unit_lookup, amount_lookup, profile_revision, amount_format, control, vendor_tool, app, destructive_hint, vendor_pins, output_schema,
 		COALESCE(NULLIF(t.paused_reason, ''),
 			(SELECT CASE WHEN i.verify_evidence->>'result' = 'pending' THEN 'the check of an earlier call hasn''t finished'
 			             ELSE 'a check of an earlier call didn''t hold' END
@@ -1817,9 +1820,9 @@ func (c PostgresCatalog) Tools(ctx context.Context, tenantID string) ([]Tool, er
 	var out []Tool
 	for rows.Next() {
 		var t Tool
-		var schema, fixed, unit, amount, profile, pins []byte
+		var schema, fixed, unit, amount, profile, pins, output []byte
 		if err := rows.Scan(&t.Name, &t.Title, &t.Description, &schema, &t.UpstreamURL, &t.UpstreamTool, &t.AmountArg, &t.AmountUnit, &t.AmountScale, &t.IdempotencyArg, &t.ReadOnly,
-			&t.Mode, &t.Audience, &t.OutcomeContract, &t.OutcomeLookupTool, &t.ConnectionCreatedAt, &t.ResourceArg, &t.AmountPath, &t.ResourcePath, &fixed, &unit, &amount, &t.ProfileRevision, &t.AmountFormat, &t.Control, &t.VendorTool, &t.App, &t.DestructiveHint, &pins,
+			&t.Mode, &t.Audience, &t.OutcomeContract, &t.OutcomeLookupTool, &t.ConnectionCreatedAt, &t.ResourceArg, &t.AmountPath, &t.ResourcePath, &fixed, &unit, &amount, &t.ProfileRevision, &t.AmountFormat, &t.Control, &t.VendorTool, &t.App, &t.DestructiveHint, &pins, &output,
 			&t.Paused, &profile); err != nil {
 			return nil, err
 		}
@@ -1852,6 +1855,9 @@ func (c PostgresCatalog) Tools(ctx context.Context, tenantID string) ([]Tool, er
 			t.AmountLookup = &l
 		}
 		t.InputSchema = schema
+		if len(output) > 0 {
+			t.OutputSchema = output
+		}
 		t.FixedArgs = fixed
 		t.Universal = UniversalFor(tenantID)
 		out = append(out, t)

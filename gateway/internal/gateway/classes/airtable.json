@@ -1,0 +1,16 @@
+{
+ "app": "airtable",
+ "what": "Airtable (airtable): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
+ "rule": [
+  "A read that answers a credential or a link anyone holding it can use is never a plain read: it's irreversible and asks its owner on every call (hands_out)."
+ ],
+ "tools": [
+  {
+   "name": "AIRTABLE_GET_ATTACHMENT_INFO",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the attachment's download URLs, which Airtable's help on attachment URLs says \"can be opened in a browser without Airtable access\" until they expire a couple of hours later: anyone holding one opens the file with no sign-in, so the read hands out access."
+  }
+ ]
+}

@@ -57,247 +57,296 @@
   {
    "name": "get_organization",
    "class": "read",
+   "kind": "read",
    "why": "A read: the hint says read-only and the name is a read verb."
   },
   {
    "name": "list_user_organizations",
    "class": "read",
+   "kind": "read",
    "why": "A read: the hint says read-only and the name is a read verb."
   },
   {
    "name": "list_memberships",
    "class": "read",
+   "kind": "read",
    "why": "A read: the hint says read-only and the name is a read verb."
   },
   {
    "name": "get_authenticated_membership",
    "class": "read",
+   "kind": "read",
    "why": "A read: the hint says read-only and the name is a read verb."
   },
   {
    "name": "list_teams",
    "class": "read",
+   "kind": "read",
    "why": "A read: the hint says read-only and the name is a read verb."
   },
   {
    "name": "list_labels",
    "class": "read",
+   "kind": "read",
    "why": "A read: the hint says read-only and the name is a read verb."
   },
   {
    "name": "list_cards",
    "class": "read",
+   "kind": "read",
    "why": "A read: the hint says read-only and the name is a read verb. It returns card details, so a Card that doesn't name it doesn't get it; that is a scope question, not a class one."
   },
   {
    "name": "list_bank_accounts",
    "class": "read",
+   "kind": "read",
    "why": "A read: readOnlyHint true, destructiveHint false, input only page and per_page with no other properties. Balances, IBAN and BIC show only if the member's own Qonto permissions allow."
   },
   {
    "name": "list_transactions",
    "class": "read",
+   "kind": "read",
    "why": "A read: the hint says read-only and the name is a read verb."
   },
   {
    "name": "get_transaction",
    "class": "read",
+   "kind": "read",
    "why": "A read: the hint says read-only and the name is a read verb."
   },
   {
    "name": "list_statements",
    "class": "read",
+   "kind": "read",
    "why": "A read: the hint says read-only and the name is a read verb."
   },
   {
    "name": "get_statement",
    "class": "read",
+   "kind": "read",
    "why": "A read: the hint says read-only and the name is a read verb."
   },
   {
    "name": "get_attachment",
    "class": "read",
+   "kind": "read",
    "why": "A read: the hint says read-only and the name is a read verb."
   },
   {
    "name": "list_transaction_attachments",
    "class": "read",
+   "kind": "read",
    "why": "A read: the hint says read-only and the name is a read verb."
   },
   {
    "name": "list_cash_flow_categories",
    "class": "read",
+   "kind": "read",
    "why": "A read: the hint says read-only and the name is a read verb."
   },
   {
    "name": "list_clients",
    "class": "read",
+   "kind": "read",
    "why": "A read: the hint says read-only and the name is a read verb."
   },
   {
    "name": "get_client",
    "class": "read",
+   "kind": "read",
    "why": "A read: the hint says read-only and the name is a read verb."
   },
   {
    "name": "list_client_invoices",
    "class": "read",
+   "kind": "read",
    "why": "A read: the hint says read-only and the name is a read verb."
   },
   {
    "name": "get_client_invoice",
    "class": "read",
+   "kind": "read",
    "why": "A read: the hint says read-only and the name is a read verb."
   },
   {
    "name": "list_reminders",
    "class": "read",
+   "kind": "read",
    "why": "A read: the hint says read-only and the name is a read verb."
   },
   {
    "name": "list_credit_notes",
    "class": "read",
+   "kind": "read",
    "why": "A read: the hint says read-only and the name is a read verb."
   },
   {
    "name": "get_credit_note",
    "class": "read",
+   "kind": "read",
    "why": "A read: the hint says read-only and the name is a read verb."
   },
   {
    "name": "list_quotes",
    "class": "read",
+   "kind": "read",
    "why": "A read: the hint says read-only and the name is a read verb."
   },
   {
    "name": "get_quote",
    "class": "read",
+   "kind": "read",
    "why": "A read: the hint says read-only and the name is a read verb."
   },
   {
    "name": "list_supplier_invoices",
    "class": "read",
+   "kind": "read",
    "why": "A read: the hint says read-only and the name is a read verb."
   },
   {
    "name": "get_supplier_invoice",
    "class": "read",
+   "kind": "read",
    "why": "A read: the hint says read-only and the name is a read verb."
   },
   {
    "name": "list_products",
    "class": "read",
+   "kind": "read",
    "why": "A read: the hint says read-only and the name is a read verb."
   },
   {
    "name": "list_payment_links",
    "class": "read",
+   "kind": "read",
    "why": "A read: the hint says read-only and the name is a read verb."
   },
   {
    "name": "get_payment_link",
    "class": "read",
+   "kind": "read",
    "why": "A read: the hint says read-only and the name is a read verb."
   },
   {
    "name": "list_requests",
    "class": "read",
+   "kind": "read",
    "why": "A read: the hint says read-only and the name is a read verb."
   },
   {
    "name": "get_subscription",
    "class": "read",
+   "kind": "read",
    "why": "A read: the hint says read-only and the name is a read verb."
   },
   {
    "name": "get_qonto_public_pricing",
    "class": "read",
+   "kind": "read",
    "why": "A read: the hint says read-only and the name is a read verb."
   },
   {
    "name": "get_business_summary",
    "class": "read",
+   "kind": "read",
    "why": "A read: readOnlyHint true, destructiveHint false, and a read verb. Input from and to only."
   },
   {
    "name": "get_business_summary_period",
    "class": "read",
+   "kind": "read",
    "why": "A read: readOnlyHint true, destructiveHint false, and a read verb. Input preset, from_month, to_month and charts."
   },
   {
    "name": "show_view",
    "class": "write",
+   "kind": "write",
    "why": "readOnlyHint true, but show_ isn't a read verb, so by the rule it's at least a write. Its input (from, to, components) changes nothing that's visible; a write here means held, not refused."
   },
   {
    "name": "create_client",
    "class": "write",
+   "kind": "write",
    "why": "Creates a client record at Qonto; nothing leaves Qonto and it can be edited or deleted."
   },
   {
    "name": "update_client",
    "class": "write",
+   "kind": "write",
    "why": "Edits a client record."
   },
   {
    "name": "create_quote",
    "class": "write",
+   "kind": "write",
    "why": "Creates a quote at Qonto; sending it is send_quote."
   },
   {
    "name": "update_quote",
    "class": "write",
+   "kind": "write",
    "why": "Edits a quote."
   },
   {
    "name": "create_product",
    "class": "write",
+   "kind": "write",
    "why": "Creates a product in the catalogue."
   },
   {
    "name": "create_team",
    "class": "write",
+   "kind": "write",
    "why": "Changes the organisation's teams."
   },
   {
    "name": "update_client_invoice",
    "class": "write",
+   "kind": "write",
    "why": "Edits an invoice; Qonto allows it on drafts only."
   },
   {
    "name": "upload_attachment",
    "class": "write",
+   "kind": "write",
    "why": "Attaches a file to a transaction."
   },
   {
    "name": "request_attachment_upload",
    "class": "write",
+   "kind": "write",
    "why": "Opens an upload for an attachment."
   },
   {
    "name": "create_cash_flow_category",
    "class": "write",
+   "kind": "write",
    "why": "Creates a cash-flow category."
   },
   {
    "name": "modify_transaction_cash_flow_category",
    "class": "write",
+   "kind": "write",
    "why": "Recategorises a transaction."
   },
   {
    "name": "export_transactions",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "An export moves the account's transactions out of it, the usual first step of sharing them, so it starts closed with send and share until the owner opens it."
   },
   {
    "name": "export_transaction_attachments",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Same as export_transactions."
   },
   {
    "name": "create_client_invoice",
    "class": "irreversible",
-   "kind": "finalise",
+   "kind": "irreversible",
+   "effect": "finalise",
    "condition": {
     "argument": "status",
     "equals": "draft",
@@ -308,7 +357,8 @@
   {
    "name": "change_client_invoice_status",
    "class": "irreversible",
-   "kind": "finalise",
+   "kind": "irreversible",
+   "effect": "finalise",
    "why": "Takes id and three nullable booleans: finalize (locks and numbers the invoice), cancel and unmark_as_paid. destructiveHint true. Its operation is the one flag set true; none or more than one gives operation \"mixed\", which no opening matches.",
    "operation": {
     "name": "operation",
@@ -335,25 +385,29 @@
   {
    "name": "change_supplier_invoice_status",
    "class": "irreversible",
-   "kind": "finalise",
+   "kind": "irreversible",
+   "effect": "finalise",
    "why": "Changes a supplier invoice's status. destructiveHint true."
   },
   {
    "name": "mark_client_invoice_as_paid",
    "class": "irreversible",
-   "kind": "finalise",
+   "kind": "irreversible",
+   "effect": "finalise",
    "why": "destructiveHint is false, but it records a payment on a final invoice, and the consent page promises it is refused. The name decides when the hint says less."
   },
   {
    "name": "create_credit_note",
    "class": "irreversible",
-   "kind": "finalise",
+   "kind": "irreversible",
+   "effect": "finalise",
    "why": "Hints say a write (destructiveHint false). It's classed finalise because a credit note is a numbered accounting document issued against an invoice; the hint can't lower a class. To be lowered to write only if the tool's description shows a draft state."
   },
   {
    "name": "send_client_invoice",
    "class": "irreversible",
-   "kind": "send",
+   "kind": "irreversible",
+   "effect": "send",
    "why": "Sends to a third party. by_einvoice submits to the e-invoicing network and can't be recalled; by email it reaches the client. destructiveHint true.",
    "operation": {
     "name": "channel",
@@ -392,89 +446,106 @@
   {
    "name": "send_quote",
    "class": "irreversible",
-   "kind": "send",
+   "kind": "irreversible",
+   "effect": "send",
    "why": "Emails a third party. destructiveHint is false, but the name says send, so it's send, not write."
   },
   {
    "name": "create_reminder",
    "class": "irreversible",
-   "kind": "send",
+   "kind": "irreversible",
+   "effect": "send",
    "why": "A reminder emails the client on a schedule; classed by what it does, not by its create name."
   },
   {
    "name": "create_membership",
    "class": "irreversible",
-   "kind": "share",
+   "kind": "irreversible",
+   "effect": "share",
    "why": "Invites a person into the organisation and gives them access; access given can be used before it's removed."
   },
   {
    "name": "create_transfer_request",
    "class": "money",
+   "kind": "money",
    "why": "Asks for money to move."
   },
   {
    "name": "create_multi_transfer_request",
    "class": "money",
+   "kind": "money",
    "why": "Asks for several transfers."
   },
   {
    "name": "approve_request",
    "class": "money",
+   "kind": "money",
    "why": "Approves a money request (Qonto answers with a deeplink to finish)."
   },
   {
    "name": "decline_request",
    "class": "money",
+   "kind": "money",
    "why": "Decides a money request. destructiveHint true. It's in the money category because it decides money, even though it moves none."
   },
   {
    "name": "create_card",
    "class": "money",
+   "kind": "money",
    "why": "Issues a payment card."
   },
   {
    "name": "update_card",
    "class": "money",
+   "kind": "money",
    "why": "Changes a card's limits or settings."
   },
   {
    "name": "change_card_status",
    "class": "money",
+   "kind": "money",
    "why": "Locks, unlocks or ends a card. destructiveHint true."
   },
   {
    "name": "create_card_request",
    "class": "money",
+   "kind": "money",
    "why": "Asks for a card."
   },
   {
    "name": "create_payment_link",
    "class": "money",
+   "kind": "money",
    "why": "Creates a link a payer uses to pay; a payment instrument given to a third party."
   },
   {
    "name": "delete_client_invoice",
    "class": "delete",
+   "kind": "delete",
    "why": "Deletes a draft invoice. destructiveHint true."
   },
   {
    "name": "delete_client",
    "class": "delete",
+   "kind": "delete",
    "why": "Deletes a client record."
   },
   {
    "name": "delete_quote",
    "class": "delete",
+   "kind": "delete",
    "why": "Deletes a quote."
   },
   {
    "name": "delete_reminder",
    "class": "delete",
+   "kind": "delete",
    "why": "Deletes a reminder."
   },
   {
    "name": "remove_transaction_attachment",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes a transaction's attachment. destructiveHint true."
   }
  ],

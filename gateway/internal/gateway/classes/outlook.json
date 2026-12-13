@@ -27,1593 +27,1910 @@
   {
    "name": "OUTLOOK_ACCEPT_EVENT",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Answers the organizer: with send_response, Outlook mails the reply."
   },
   {
    "name": "OUTLOOK_ADD_EVENT_ATTACHMENT",
    "class": "write",
+   "kind": "write",
    "why": "Adds an attachment, or opens its upload, on a draft or an event; nothing is sent by it."
   },
   {
    "name": "OUTLOOK_ADD_MAIL_ATTACHMENT",
    "class": "write",
+   "kind": "write",
    "why": "Adds an attachment, or opens its upload, on a draft or an event; nothing is sent by it."
   },
   {
    "name": "OUTLOOK_BATCH_MOVE_MESSAGES",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Moves or changes many messages at once, which can take them out of the folders people look in."
   },
   {
    "name": "OUTLOOK_BATCH_UPDATE_MESSAGES",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Moves or changes many messages at once, which can take them out of the folders people look in."
   },
   {
    "name": "OUTLOOK_CALENDAR_CREATE_EVENT",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "An event with attendees mails them an invitation; classed by the worst its arguments can do."
   },
   {
    "name": "OUTLOOK_CANCEL_CALENDAR_EVENT",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Cancelling a meeting mails a cancellation to every attendee."
   },
   {
    "name": "OUTLOOK_CANCEL_CALENDAR_GROUP_CALENDAR_EVENT",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Cancelling a meeting mails a cancellation to every attendee."
   },
   {
    "name": "OUTLOOK_CANCEL_EVENT",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Cancelling a meeting mails a cancellation to every attendee."
   },
   {
    "name": "OUTLOOK_COPY_MAIL_FOLDER",
    "class": "write",
+   "kind": "write",
    "why": "Organises the mailbox, calendar or contacts (a folder, calendar, category, contact, task, extension or copy); it stays in the mailbox and can be undone."
   },
   {
    "name": "OUTLOOK_COPY_MESSAGE",
    "class": "write",
+   "kind": "write",
    "why": "Organises the mailbox, calendar or contacts (a folder, calendar, category, contact, task, extension or copy); it stays in the mailbox and can be undone."
   },
   {
    "name": "OUTLOOK_COPY_MESSAGE_FROM_CHILD_FOLDER",
    "class": "write",
+   "kind": "write",
    "why": "Organises the mailbox, calendar or contacts (a folder, calendar, category, contact, task, extension or copy); it stays in the mailbox and can be undone."
   },
   {
    "name": "OUTLOOK_COPY_MESSAGE_FROM_MAIL_FOLDER",
    "class": "write",
+   "kind": "write",
    "why": "Organises the mailbox, calendar or contacts (a folder, calendar, category, contact, task, extension or copy); it stays in the mailbox and can be undone."
   },
   {
    "name": "OUTLOOK_COPY_ME_MAIL_FOLDER",
    "class": "write",
+   "kind": "write",
    "why": "Organises the mailbox, calendar or contacts (a folder, calendar, category, contact, task, extension or copy); it stays in the mailbox and can be undone."
   },
   {
    "name": "OUTLOOK_COUNT_MESSAGES",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_CREATE_ATTACHMENT_UPLOAD_SESSION",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Opens an upload session: Microsoft Graph answers with an uploadUrl that lets whoever holds it upload to the item, with no sign-in, until expirationDateTime. It hands out access."
   },
   {
    "name": "OUTLOOK_CREATE_ATTACHMENT_UPLOAD_SESSION_IN_CHILD_FOLDER",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Opens an upload session: Microsoft Graph answers with an uploadUrl that lets whoever holds it upload to the item, with no sign-in, until expirationDateTime. It hands out access."
   },
   {
    "name": "OUTLOOK_CREATE_CALENDAR",
    "class": "write",
+   "kind": "write",
    "why": "Organises the mailbox, calendar or contacts (a folder, calendar, category, contact, task, extension or copy); it stays in the mailbox and can be undone."
   },
   {
    "name": "OUTLOOK_CREATE_CALENDAR_EVENT_ATTACHMENT",
    "class": "write",
+   "kind": "write",
    "why": "Adds an attachment, or opens its upload, on a draft or an event; nothing is sent by it."
   },
   {
    "name": "OUTLOOK_CREATE_CALENDAR_EVENT_ATTACHMENT_UPLOAD_SESSION",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Opens an upload session: Microsoft Graph answers with an uploadUrl that lets whoever holds it upload to the item, with no sign-in, until expirationDateTime. It hands out access."
   },
   {
    "name": "OUTLOOK_CREATE_CALENDAR_EVENT_IN_CALENDAR",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "An event with attendees mails them an invitation; classed by the worst its arguments can do."
   },
   {
    "name": "OUTLOOK_CREATE_CALENDAR_GROUP",
    "class": "write",
+   "kind": "write",
    "why": "Organises the mailbox, calendar or contacts (a folder, calendar, category, contact, task, extension or copy); it stays in the mailbox and can be undone."
   },
   {
    "name": "OUTLOOK_CREATE_CALENDAR_GROUP_CALENDAR_EVENT_ATTACHMENT",
    "class": "write",
+   "kind": "write",
    "why": "Adds an attachment, or opens its upload, on a draft or an event; nothing is sent by it."
   },
   {
    "name": "OUTLOOK_CREATE_CALENDAR_GROUP_CALENDAR_EVENT_EXTENSION",
    "class": "write",
+   "kind": "write",
    "why": "Organises the mailbox, calendar or contacts (a folder, calendar, category, contact, task, extension or copy); it stays in the mailbox and can be undone."
   },
   {
    "name": "OUTLOOK_CREATE_CALENDAR_PERMISSION",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Shares a calendar with a person, or changes what they may do in it: lets someone in."
   },
   {
    "name": "OUTLOOK_CREATE_CAL_GROUP_EVENT_ATTACH_UPLOAD",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Opens an upload session: Microsoft Graph answers with an uploadUrl that lets whoever holds it upload to the item, with no sign-in, until expirationDateTime. It hands out access."
   },
   {
    "name": "OUTLOOK_CREATE_CONTACT",
    "class": "write",
+   "kind": "write",
    "why": "Organises the mailbox, calendar or contacts (a folder, calendar, category, contact, task, extension or copy); it stays in the mailbox and can be undone."
   },
   {
    "name": "OUTLOOK_CREATE_CONTACT_FOLDER",
    "class": "write",
+   "kind": "write",
    "why": "Organises the mailbox, calendar or contacts (a folder, calendar, category, contact, task, extension or copy); it stays in the mailbox and can be undone."
   },
   {
    "name": "OUTLOOK_CREATE_CONTACT_FOLDER_CHILD_FOLDER",
    "class": "write",
+   "kind": "write",
    "why": "Organises the mailbox, calendar or contacts (a folder, calendar, category, contact, task, extension or copy); it stays in the mailbox and can be undone."
   },
   {
    "name": "OUTLOOK_CREATE_DRAFT",
    "class": "write",
+   "kind": "write",
    "why": "Makes a draft; nothing is sent until a send tool sends it, and a draft can be edited or deleted."
   },
   {
    "name": "OUTLOOK_CREATE_DRAFT_REPLY",
    "class": "write",
+   "kind": "write",
    "why": "Makes a draft; nothing is sent until a send tool sends it, and a draft can be edited or deleted."
   },
   {
    "name": "OUTLOOK_CREATE_EMAIL_RULE",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "A rule can forward or redirect every later mail, or delete it, without asking again."
   },
   {
    "name": "OUTLOOK_CREATE_EVENT_ATTACHMENT",
    "class": "write",
+   "kind": "write",
    "why": "Adds an attachment, or opens its upload, on a draft or an event; nothing is sent by it."
   },
   {
    "name": "OUTLOOK_CREATE_EVENT_ATTACHMENT_UPLOAD_SESSION",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Opens an upload session: Microsoft Graph answers with an uploadUrl that lets whoever holds it upload to the item, with no sign-in, until expirationDateTime. It hands out access."
   },
   {
    "name": "OUTLOOK_CREATE_FORWARD_DRAFT",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Makes a draft; nothing is sent until a send tool sends it, and a draft can be edited or deleted. The rule's name words (forward) make it irreversible, and a table never lowers the rule."
   },
   {
    "name": "OUTLOOK_CREATE_GROUP_EVENT",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "A Microsoft 365 group event invites the whole group."
   },
   {
    "name": "OUTLOOK_CREATE_MAIL_FOLDER",
    "class": "write",
+   "kind": "write",
    "why": "Organises the mailbox, calendar or contacts (a folder, calendar, category, contact, task, extension or copy); it stays in the mailbox and can be undone."
   },
   {
    "name": "OUTLOOK_CREATE_MAIL_FOLDER_MESSAGE",
    "class": "write",
+   "kind": "write",
    "why": "Makes a draft; nothing is sent until a send tool sends it, and a draft can be edited or deleted."
   },
   {
    "name": "OUTLOOK_CREATE_MAIL_FOLDER_MESSAGE_ATTACHMENT",
    "class": "write",
+   "kind": "write",
    "why": "Adds an attachment, or opens its upload, on a draft or an event; nothing is sent by it."
   },
   {
    "name": "OUTLOOK_CREATE_MAIL_FOLDER_MESSAGE_ATTACHMENT_UPLOAD_SESSION",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Opens an upload session: Microsoft Graph answers with an uploadUrl that lets whoever holds it upload to the item, with no sign-in, until expirationDateTime. It hands out access."
   },
   {
    "name": "OUTLOOK_CREATE_MAIL_FOLDER_MESSAGE_RULE",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "A rule can forward or redirect every later mail, or delete it, without asking again."
   },
   {
    "name": "OUTLOOK_CREATE_MESSAGE_ATTACHMENT",
    "class": "write",
+   "kind": "write",
    "why": "Adds an attachment, or opens its upload, on a draft or an event; nothing is sent by it."
   },
   {
    "name": "OUTLOOK_CREATE_ME_CALENDAR_EVENT_EXTENSION",
    "class": "write",
+   "kind": "write",
    "why": "Organises the mailbox, calendar or contacts (a folder, calendar, category, contact, task, extension or copy); it stays in the mailbox and can be undone."
   },
   {
    "name": "OUTLOOK_CREATE_ME_CALENDAR_PERMISSION",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Shares a calendar with a person, or changes what they may do in it: lets someone in."
   },
   {
    "name": "OUTLOOK_CREATE_ME_CHILD_FOLDER_MESSAGE",
    "class": "write",
+   "kind": "write",
    "why": "Makes a draft; nothing is sent until a send tool sends it, and a draft can be edited or deleted."
   },
   {
    "name": "OUTLOOK_CREATE_ME_CONTACT_FOLDERS_CONTACTS",
    "class": "write",
+   "kind": "write",
    "why": "Organises the mailbox, calendar or contacts (a folder, calendar, category, contact, task, extension or copy); it stays in the mailbox and can be undone."
   },
   {
    "name": "OUTLOOK_CREATE_ME_CONTACT_FOLDERS_CONTACTS_EXTENSIONS",
    "class": "write",
+   "kind": "write",
    "why": "Organises the mailbox, calendar or contacts (a folder, calendar, category, contact, task, extension or copy); it stays in the mailbox and can be undone."
   },
   {
    "name": "OUTLOOK_CREATE_ME_CONTACT_FOLDERS_EXTENSIONS",
    "class": "write",
+   "kind": "write",
    "why": "Organises the mailbox, calendar or contacts (a folder, calendar, category, contact, task, extension or copy); it stays in the mailbox and can be undone."
   },
   {
    "name": "OUTLOOK_CREATE_ME_CONTACT_IN_CHILD_FOLDER",
    "class": "write",
+   "kind": "write",
    "why": "Organises the mailbox, calendar or contacts (a folder, calendar, category, contact, task, extension or copy); it stays in the mailbox and can be undone."
   },
   {
    "name": "OUTLOOK_CREATE_ME_EVENT",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "An event with attendees mails them an invitation; classed by the worst its arguments can do."
   },
   {
    "name": "OUTLOOK_CREATE_ME_EVENT_ATTACHMENT_UPLOAD_SESSION",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Opens an upload session: Microsoft Graph answers with an uploadUrl that lets whoever holds it upload to the item, with no sign-in, until expirationDateTime. It hands out access."
   },
   {
    "name": "OUTLOOK_CREATE_ME_FORWARD_DRAFT",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Makes a draft; nothing is sent until a send tool sends it, and a draft can be edited or deleted. The rule's name words (forward) make it irreversible, and a table never lowers the rule."
   },
   {
    "name": "OUTLOOK_CREATE_ME_INFERENCE_CLASSIFICATION_OVERRIDE",
    "class": "write",
+   "kind": "write",
    "why": "Changes how Focused Inbox sorts a sender's mail."
   },
   {
    "name": "OUTLOOK_CREATE_ME_MESSAGE_REPLY_ALL_DRAFT",
    "class": "write",
+   "kind": "write",
    "why": "Makes a draft; nothing is sent until a send tool sends it, and a draft can be edited or deleted."
   },
   {
    "name": "OUTLOOK_CREATE_ME_REPLY_ALL_DRAFT",
    "class": "write",
+   "kind": "write",
    "why": "Makes a draft; nothing is sent until a send tool sends it, and a draft can be edited or deleted."
   },
   {
    "name": "OUTLOOK_CREATE_REPLY_ALL_DRAFT",
    "class": "write",
+   "kind": "write",
    "why": "Makes a draft; nothing is sent until a send tool sends it, and a draft can be edited or deleted."
   },
   {
    "name": "OUTLOOK_CREATE_TASK",
    "class": "write",
+   "kind": "write",
    "why": "Organises the mailbox, calendar or contacts (a folder, calendar, category, contact, task, extension or copy); it stays in the mailbox and can be undone."
   },
   {
    "name": "OUTLOOK_CREATE_USER_CALENDAR_EVENT_ATTACHMENT",
    "class": "write",
+   "kind": "write",
    "why": "Adds an attachment, or opens its upload, on a draft or an event; nothing is sent by it."
   },
   {
    "name": "OUTLOOK_CREATE_USER_CALENDAR_GROUP_CALENDAR",
    "class": "write",
+   "kind": "write",
    "why": "Organises the mailbox, calendar or contacts (a folder, calendar, category, contact, task, extension or copy); it stays in the mailbox and can be undone."
   },
   {
    "name": "OUTLOOK_CREATE_USER_CALENDAR_GROUP_EVENT",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "An event with attendees mails them an invitation; classed by the worst its arguments can do."
   },
   {
    "name": "OUTLOOK_CREATE_USER_CONTACTS_EXTENSIONS",
    "class": "write",
+   "kind": "write",
    "why": "Organises the mailbox, calendar or contacts (a folder, calendar, category, contact, task, extension or copy); it stays in the mailbox and can be undone."
   },
   {
    "name": "OUTLOOK_CREATE_USER_EVENT_CALENDAR_PERMISSION",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Shares a calendar with a person, or changes what they may do in it: lets someone in."
   },
   {
    "name": "OUTLOOK_CREATE_USER_MAIL_CHILD_FOLDER_MSG_EXT",
    "class": "write",
+   "kind": "write",
    "why": "Organises the mailbox, calendar or contacts (a folder, calendar, category, contact, task, extension or copy); it stays in the mailbox and can be undone."
   },
   {
    "name": "OUTLOOK_CREATE_USER_MAIL_FOLDERS_CHILD_FOLDERS",
    "class": "write",
+   "kind": "write",
    "why": "Organises the mailbox, calendar or contacts (a folder, calendar, category, contact, task, extension or copy); it stays in the mailbox and can be undone."
   },
   {
    "name": "OUTLOOK_CREATE_USER_MAIL_FOLDER_MESSAGE_EXTENSION",
    "class": "write",
+   "kind": "write",
    "why": "Organises the mailbox, calendar or contacts (a folder, calendar, category, contact, task, extension or copy); it stays in the mailbox and can be undone."
   },
   {
    "name": "OUTLOOK_CREATE_USER_MAIL_FOLDER_MESSAGE_REPLY_DRAFT",
    "class": "write",
+   "kind": "write",
    "why": "Makes a draft; nothing is sent until a send tool sends it, and a draft can be edited or deleted."
   },
   {
    "name": "OUTLOOK_CREATE_USER_MASTER_CATEGORY",
    "class": "write",
+   "kind": "write",
    "why": "Organises the mailbox, calendar or contacts (a folder, calendar, category, contact, task, extension or copy); it stays in the mailbox and can be undone."
   },
   {
    "name": "OUTLOOK_CREATE_USER_MESSAGE",
    "class": "write",
+   "kind": "write",
    "why": "Makes a draft; nothing is sent until a send tool sends it, and a draft can be edited or deleted."
   },
   {
    "name": "OUTLOOK_CREATE_USER_MESSAGE_ATTACHMENT",
    "class": "write",
+   "kind": "write",
    "why": "Adds an attachment, or opens its upload, on a draft or an event; nothing is sent by it."
   },
   {
    "name": "OUTLOOK_DECLINE_EVENT",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Answers the organizer: with send_response, Outlook mails the reply."
   },
   {
    "name": "OUTLOOK_DELETE_CALENDAR",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "OUTLOOK_DELETE_CALENDAR_EVENT",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "OUTLOOK_DELETE_CALENDAR_EVENT_ATTACHMENT",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "OUTLOOK_DELETE_CALENDAR_EVENT_FROM_SPECIFIC_CALENDAR",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "OUTLOOK_DELETE_CALENDAR_FROM_GROUP",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "OUTLOOK_DELETE_CALENDAR_GROUP",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "OUTLOOK_DELETE_CALENDAR_GROUP_CALENDAR_EVENT",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "OUTLOOK_DELETE_CALENDAR_GROUP_EVENT_ATTACHMENT",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "OUTLOOK_DELETE_CALENDAR_GROUP_EVENT_PERMANENTLY",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it for good, past Deleted Items."
   },
   {
    "name": "OUTLOOK_DELETE_CALENDAR_PERMANENTLY",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it for good, past Deleted Items."
   },
   {
    "name": "OUTLOOK_DELETE_CALENDAR_PERMISSION",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "OUTLOOK_DELETE_CHILD_CONTACT_FOLDER_PERMANENTLY",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it for good, past Deleted Items."
   },
   {
    "name": "OUTLOOK_DELETE_CHILD_FOLDER_MESSAGE",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "OUTLOOK_DELETE_CONTACT",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "OUTLOOK_DELETE_CONTACTS_EXTENSIONS",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "OUTLOOK_DELETE_CONTACT_FOLDER",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "OUTLOOK_DELETE_CONTACT_FOLDER_CHILD_FOLDER",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "OUTLOOK_DELETE_CONTACT_FOLDER_CONTACT",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "OUTLOOK_DELETE_CONTACT_FOLDER_PERMANENTLY",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it for good, past Deleted Items."
   },
   {
    "name": "OUTLOOK_DELETE_CONTACT_FROM_CHILD_FOLDER_PERMANENTLY",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it for good, past Deleted Items."
   },
   {
    "name": "OUTLOOK_DELETE_CONTACT_FROM_FOLDER_PERMANENTLY",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it for good, past Deleted Items."
   },
   {
    "name": "OUTLOOK_DELETE_CONTACT_PERMANENTLY",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it for good, past Deleted Items."
   },
   {
    "name": "OUTLOOK_DELETE_EMAIL_RULE",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "OUTLOOK_DELETE_EVENT_ATTACHMENT",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "OUTLOOK_DELETE_EVENT_EXTENSION",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "OUTLOOK_DELETE_EVENT_PERMANENTLY",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it for good, past Deleted Items."
   },
   {
    "name": "OUTLOOK_DELETE_MAIL_FOLDER",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "OUTLOOK_DELETE_MAIL_FOLDER_MESSAGE",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "OUTLOOK_DELETE_MASTER_CATEGORY",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "OUTLOOK_DELETE_MESSAGE",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "OUTLOOK_DELETE_MESSAGE_ATTACHMENT",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "OUTLOOK_DELETE_MESSAGE_EXTENSION",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "OUTLOOK_DELETE_ME_CALENDAR_PERMISSION",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "OUTLOOK_DELETE_ME_CONTACT_EXTENSION",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "OUTLOOK_DELETE_ME_CONTACT_FOLDER_CONTACT_EXTENSION",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "OUTLOOK_DELETE_ME_EVENTS_ATTACHMENTS",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "OUTLOOK_DELETE_ME_EVENT_EXTENSION",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "OUTLOOK_DELETE_ME_INFERENCE_CLASSIFICATION_OVERRIDE",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "OUTLOOK_DELETE_ME_MAIL_FOLDERS_CHILD_FOLDERS_MESSAGES_EXTENS",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "OUTLOOK_DELETE_ME_MAIL_FOLDERS_MESSAGES_EXTENSIONS",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "OUTLOOK_DELETE_ME_MAIL_FOLDER_CHILD_FOLDER",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "OUTLOOK_DELETE_ME_MAIL_FOLDER_CHILD_FOLDER_PERMANENTLY",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it for good, past Deleted Items."
   },
   {
    "name": "OUTLOOK_DELETE_ME_MAIL_FOLDER_MESSAGE_RULE",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "OUTLOOK_DELETE_ME_MESSAGES_ATTACHMENTS",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "OUTLOOK_DELETE_PRIMARY_CALENDAR_PERMISSION",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "OUTLOOK_DELETE_TODO_TASK",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "OUTLOOK_DELETE_USER_CALENDAR_EVENT_PERMANENTLY",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it for good, past Deleted Items."
   },
   {
    "name": "OUTLOOK_DELETE_USER_CHILD_FOLDER_CONTACT",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it."
   },
   {
    "name": "OUTLOOK_DELETE_USER_CHILD_FOLDER_MESSAGE_PERMANENTLY",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it for good, past Deleted Items."
   },
   {
    "name": "OUTLOOK_DELETE_USER_EVENT_PERMANENTLY",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it for good, past Deleted Items."
   },
   {
    "name": "OUTLOOK_DELETE_USER_MAIL_FOLDER_PERMANENTLY",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it for good, past Deleted Items."
   },
   {
    "name": "OUTLOOK_DISMISS_CALENDAR_EVENT_REMINDER",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Dismisses or snoozes the person's own reminder. The rule's name words (reminder) make it irreversible, and a table never lowers the rule."
   },
   {
    "name": "OUTLOOK_DISMISS_EVENT_REMINDER",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Dismisses or snoozes the person's own reminder. The rule's name words (reminder) make it irreversible, and a table never lowers the rule."
   },
   {
    "name": "OUTLOOK_DISMISS_EVENT_REMINDER_FROM_GROUP",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Dismisses or snoozes the person's own reminder. The rule's name words (reminder) make it irreversible, and a table never lowers the rule."
   },
   {
    "name": "OUTLOOK_DISMISS_USER_EVENT_REMINDER",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Dismisses or snoozes the person's own reminder. The rule's name words (reminder) make it irreversible, and a table never lowers the rule."
   },
   {
    "name": "OUTLOOK_DOWNLOAD_GROUP_POST_ATTACHMENT",
    "class": "write",
+   "kind": "write",
    "why": "A read, but its name has no read verb the rule knows, so the rule makes it write; a table never lowers the rule."
   },
   {
    "name": "OUTLOOK_DOWNLOAD_OUTLOOK_ATTACHMENT",
    "class": "write",
+   "kind": "write",
    "why": "A read, but its name has no read verb the rule knows, so the rule makes it write; a table never lowers the rule."
   },
   {
    "name": "OUTLOOK_DOWNLOAD_PROFILE_PHOTO",
    "class": "write",
+   "kind": "write",
    "why": "A read, but its name has no read verb the rule knows, so the rule makes it write; a table never lowers the rule."
   },
   {
    "name": "OUTLOOK_FIND_MEETING_TIMES",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_FORWARD_MESSAGE",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Sends mail to the people it names: once sent it can't be recalled."
   },
   {
    "name": "OUTLOOK_FORWARD_USER_CALENDAR_EVENT",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Forwards an event to the people it names."
   },
   {
    "name": "OUTLOOK_GET_CALENDAR_EVENT",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_CALENDAR_EVENT_ATTACHMENT",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_CALENDAR_FROM_EVENT",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_CALENDAR_FROM_GROUP",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_CALENDAR_GROUP",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_CALENDAR_GROUP_CALENDAR_EVENT_EXTENSION",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_CALENDAR_GROUP_SCHEDULE",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_CALENDAR_PERMISSION",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_CALENDAR_PERMISSION_FROM_CALENDAR",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_CALENDAR_SCHEDULE",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_CALENDAR_VIEW",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_CHILD_FOLDER_MESSAGE",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_CHILD_FOLDER_MESSAGE_CONTENT",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_CHILD_MAIL_FOLDER",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_CONTACT_EXTENSION",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_CONTACT_FOLDER",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_CONTACT_FOLDERS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_CONTACT_FROM_FOLDER",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_CONTACT_PHOTO_METADATA",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_DRAFTS_MAIL_FOLDER",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_DRIVE_ITEM",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_EVENT",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_EVENT_ATTACHMENT",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_EVENT_CALENDAR_FROM_GROUP",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_GROUP",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_GROUP_CALENDAR",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_GROUP_EVENT",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_GROUP_POST_ATTACHMENT",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_INFERENCE_CLASSIFICATION",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_MAILBOX_SETTINGS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_MAIL_DELTA",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_MAIL_FOLDER",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_MAIL_FOLDER_MESSAGE",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_MAIL_FOLDER_MESSAGE_RULE",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_MAIL_TIPS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_MASTER_CATEGORIES",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_MASTER_CATEGORY",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_MESSAGE",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_MESSAGE_EXTENSION",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_ME_CALENDAR",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_ME_CONTACTS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_ME_CONTACTS_EXTENSIONS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_ME_CONTACT_FOLDERS_CHILD_FOLDER",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_ME_CONTACT_FROM_CHILD_FOLDER",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_ME_CONTACT_PHOTO",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_ME_EVENT_ATTACHMENT",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_ME_EVENT_CALENDAR",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_ME_MAIL_FOLDERS_MESSAGES_EXTENSIONS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_ME_MESSAGE_MIME_CONTENT",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_ME_OUTLOOK",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_NESTED_FOLDER_MESSAGE_ATTACHMENT",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_PLANNER_PLAN",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_PROFILE",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_SCHEDULE",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_SUPPORTED_LANGUAGES",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_SUPPORTED_TIME_ZONES",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_TODO_TASK",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_USER_BY_EMAIL",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_USER_CALENDAR",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_USER_CALENDAR_ALLOWED_SHARING_ROLES",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_USER_CALENDAR_EVENT",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_USER_CALENDAR_GROUP_CALENDAR_PERMISSION",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_USER_CALENDAR_GROUP_EVENT",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_USER_CALENDAR_GROUP_EVENT_ATTACHMENT",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_USER_CHILD_FOLDER_MESSAGE",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_USER_EVENT_EXTENSION",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_GET_USER_MESSAGES_ATTACHMENTS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_ASSIGNED_PLANNER_TASKS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_CALENDARS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_CALENDAR_EVENT_ATTACHMENTS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_CALENDAR_GROUPS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_CALENDAR_GROUP_CALENDARS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_CALENDAR_GROUP_CALENDAR_EVENTS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_CALENDAR_GROUP_EVENT_ATTACHMENTS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_CALENDAR_PERMISSIONS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_CALENDAR_VIEW_DELTA",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_CHATS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_CHAT_MESSAGES",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_CHILD_FOLDER_CONTACTS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_CHILD_FOLDER_MESSAGES",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_CHILD_MAIL_FOLDERS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_CONTACTS_DELTA",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_CONTACT_FOLDERS_DELTA",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_CONTACT_FOLDER_CHILD_FOLDERS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_DIRECT_GROUP_MEMBERSHIPS",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "A read, but its name has no read verb the rule knows and names a group's members (access), so the rule makes it irreversible; a table never lowers the rule."
   },
   {
    "name": "OUTLOOK_LIST_EMAIL_RULES",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_EVENTS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_EVENT_ATTACHMENTS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_EVENT_CALENDAR_CALENDAR_PERMISSIONS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_EVENT_INSTANCES",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_GROUP_CALENDAR_VIEW",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_GROUP_CONVERSATIONS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_GROUP_CONVERSATION_THREADS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_GROUP_POST_ATTACHMENTS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_GROUP_THREADS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_GROUP_THREAD_POSTS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_INFERENCE_CLASSIFICATION_OVERRIDES",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_LICENSE_DETAILS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_MAIL_FOLDERS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_MAIL_FOLDERS_DELTA",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_MAIL_FOLDER_MESSAGES",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_MAIL_FOLDER_MESSAGE_ATTACHMENTS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_MAIL_FOLDER_MESSAGE_RULES",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_MESSAGES",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_MESSAGE_ATTACHMENTS_FROM_CHILD_FOLDER",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_ME_CALENDAR_PERMISSIONS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_NOTIFICATION_SUBSCRIPTIONS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_ORGANIZATIONS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_OUTLOOK_ATTACHMENTS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_PLACES",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_PLANNER_PLAN_BUCKETS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_PRIMARY_CALENDAR_PERMISSIONS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_REMINDERS",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "A read, but its name has no read verb the rule knows and names a group's members (access), so the rule makes it irreversible; a table never lowers the rule."
   },
   {
    "name": "OUTLOOK_LIST_SENT_ITEMS_MESSAGES",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_TODO_TASKS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_TO_DO_LISTS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_USERS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_USER_CALENDARS_CALENDAR_PERMISSIONS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_USER_CALENDARS_EVENTS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_USER_CALENDAR_EVENTS_ATTACHMENTS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_USER_CALENDAR_EVENT_INSTANCES",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_USER_CALENDAR_GROUPS_CALENDAR_VIEW",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_USER_CALENDAR_GROUP_EVENT_INSTANCES",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_USER_CALENDAR_VIEW",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_LIST_USER_CONTACTS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_MOVE_MAIL_FOLDER",
    "class": "write",
+   "kind": "write",
    "why": "Moves one message or folder; it stays in the mailbox and can be moved back."
   },
   {
    "name": "OUTLOOK_MOVE_MESSAGE",
    "class": "write",
+   "kind": "write",
    "why": "Moves one message or folder; it stays in the mailbox and can be moved back."
   },
   {
    "name": "OUTLOOK_MOVE_MESSAGE_FROM_CHILD_FOLDER",
    "class": "write",
+   "kind": "write",
    "why": "Moves one message or folder; it stays in the mailbox and can be moved back."
   },
   {
    "name": "OUTLOOK_MOVE_MESSAGE_FROM_FOLDER",
    "class": "write",
+   "kind": "write",
    "why": "Moves one message or folder; it stays in the mailbox and can be moved back."
   },
   {
    "name": "OUTLOOK_MOVE_ME_MAIL_FOLDER",
    "class": "write",
+   "kind": "write",
    "why": "Moves one message or folder; it stays in the mailbox and can be moved back."
   },
   {
    "name": "OUTLOOK_PERMANENT_DELETE_MESSAGE",
    "class": "delete",
+   "kind": "delete",
    "why": "Removes it for good, past Deleted Items."
   },
   {
    "name": "OUTLOOK_PIN_MESSAGE",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Pins a message in a Teams chat, which every member of the chat sees."
   },
   {
    "name": "OUTLOOK_QUERY_EMAILS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only, and query_ is a read on the universal classes (markedRead). Off them, the rule alone makes it a write, which is never lower."
   },
   {
    "name": "OUTLOOK_REPLY_ALL",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Sends mail to the people it names: once sent it can't be recalled."
   },
   {
    "name": "OUTLOOK_REPLY_EMAIL",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Sends mail to the people it names: once sent it can't be recalled."
   },
   {
    "name": "OUTLOOK_REPORT_MESSAGE",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Reports the message to Microsoft as junk or phishing: it leaves the mailbox."
   },
   {
    "name": "OUTLOOK_SEARCH_EVENTS",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_SEARCH_MESSAGES",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_SEARCH_PEOPLE",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_SEARCH_SITES",
    "class": "read",
+   "kind": "read",
    "why": "A read: planque marks it read-only."
   },
   {
    "name": "OUTLOOK_SEND_DRAFT",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Sends mail to the people it names: once sent it can't be recalled."
   },
   {
    "name": "OUTLOOK_SEND_EMAIL",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Sends mail to the people it names: once sent it can't be recalled."
   },
   {
    "name": "OUTLOOK_SNOOZE_CALENDAR_GROUP_EVENT_REMINDER",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Dismisses or snoozes the person's own reminder. The rule's name words (reminder) make it irreversible, and a table never lowers the rule."
   },
   {
    "name": "OUTLOOK_SNOOZE_EVENT_REMINDER",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Dismisses or snoozes the person's own reminder. The rule's name words (reminder) make it irreversible, and a table never lowers the rule."
   },
   {
    "name": "OUTLOOK_SNOOZE_USER_CALENDAR_EVENT_REMINDER",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Dismisses or snoozes the person's own reminder. The rule's name words (reminder) make it irreversible, and a table never lowers the rule."
   },
   {
    "name": "OUTLOOK_SNOOZE_USER_EVENT_REMINDER",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Dismisses or snoozes the person's own reminder. The rule's name words (reminder) make it irreversible, and a table never lowers the rule."
   },
   {
    "name": "OUTLOOK_TRANSLATE_EXCHANGE_IDS",
    "class": "write",
+   "kind": "write",
    "why": "A read, but its name has no read verb the rule knows, so the rule makes it write; a table never lowers the rule."
   },
   {
    "name": "OUTLOOK_UPDATE_CALENDAR_EVENT",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Changing a meeting's time, place or attendees mails every attendee an update."
   },
   {
    "name": "OUTLOOK_UPDATE_CALENDAR_EVENT_IN_CALENDAR",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Changing a meeting's time, place or attendees mails every attendee an update."
   },
   {
    "name": "OUTLOOK_UPDATE_CALENDAR_GROUP",
    "class": "write",
+   "kind": "write",
    "why": "Edits a message, contact, task, folder or setting in the mailbox; nothing is sent."
   },
   {
    "name": "OUTLOOK_UPDATE_CALENDAR_GROUPS_CALENDARS",
    "class": "write",
+   "kind": "write",
    "why": "Edits a message, contact, task, folder or setting in the mailbox; nothing is sent."
   },
   {
    "name": "OUTLOOK_UPDATE_CALENDAR_GROUPS_CALENDARS_EVENTS",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Changing a meeting's time, place or attendees mails every attendee an update."
   },
   {
    "name": "OUTLOOK_UPDATE_CALENDAR_GROUP_CALENDAR_PERMISSION",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Shares a calendar with a person, or changes what they may do in it: lets someone in."
   },
   {
    "name": "OUTLOOK_UPDATE_CALENDAR_PERMISSION",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Shares a calendar with a person, or changes what they may do in it: lets someone in."
   },
   {
    "name": "OUTLOOK_UPDATE_CHILD_FOLDER_CONTACT",
    "class": "write",
+   "kind": "write",
    "why": "Edits a message, contact, task, folder or setting in the mailbox; nothing is sent."
   },
   {
    "name": "OUTLOOK_UPDATE_CONTACT",
    "class": "write",
+   "kind": "write",
    "why": "Edits a message, contact, task, folder or setting in the mailbox; nothing is sent."
   },
   {
    "name": "OUTLOOK_UPDATE_CONTACT_FOLDER",
    "class": "write",
+   "kind": "write",
    "why": "Edits a message, contact, task, folder or setting in the mailbox; nothing is sent."
   },
   {
    "name": "OUTLOOK_UPDATE_CONTACT_FOLDERS_CONTACTS",
    "class": "write",
+   "kind": "write",
    "why": "Edits a message, contact, task, folder or setting in the mailbox; nothing is sent."
   },
   {
    "name": "OUTLOOK_UPDATE_CONTACT_FOLDER_CHILD_FOLDER",
    "class": "write",
+   "kind": "write",
    "why": "Edits a message, contact, task, folder or setting in the mailbox; nothing is sent."
   },
   {
    "name": "OUTLOOK_UPDATE_EMAIL",
    "class": "write",
+   "kind": "write",
    "why": "Edits a message, contact, task, folder or setting in the mailbox; nothing is sent."
   },
   {
    "name": "OUTLOOK_UPDATE_EMAIL_RULE",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "A rule can forward or redirect every later mail, or delete it, without asking again."
   },
   {
    "name": "OUTLOOK_UPDATE_EVENT_EXTENSION",
    "class": "write",
+   "kind": "write",
    "why": "Edits a message, contact, task, folder or setting in the mailbox; nothing is sent."
   },
   {
    "name": "OUTLOOK_UPDATE_EVENT_EXTENSION_IN_CALENDAR_GROUP",
    "class": "write",
+   "kind": "write",
    "why": "Edits a message, contact, task, folder or setting in the mailbox; nothing is sent."
   },
   {
    "name": "OUTLOOK_UPDATE_INFERENCE_CLASSIFICATION",
    "class": "write",
+   "kind": "write",
    "why": "Changes how Focused Inbox sorts a sender's mail."
   },
   {
    "name": "OUTLOOK_UPDATE_MAILBOX_SETTINGS",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Automatic replies answer everyone who writes, outside the organisation included."
   },
   {
    "name": "OUTLOOK_UPDATE_MAIL_FOLDER",
    "class": "write",
+   "kind": "write",
    "why": "Edits a message, contact, task, folder or setting in the mailbox; nothing is sent."
   },
   {
    "name": "OUTLOOK_UPDATE_MASTER_CATEGORY",
    "class": "write",
+   "kind": "write",
    "why": "Edits a message, contact, task, folder or setting in the mailbox; nothing is sent."
   },
   {
    "name": "OUTLOOK_UPDATE_ME_CONTACTS_EXTENSIONS",
    "class": "write",
+   "kind": "write",
    "why": "Edits a message, contact, task, folder or setting in the mailbox; nothing is sent."
   },
   {
    "name": "OUTLOOK_UPDATE_TODO_CHECKLIST_ITEM",
    "class": "write",
+   "kind": "write",
    "why": "Edits a message, contact, task, folder or setting in the mailbox; nothing is sent."
   },
   {
    "name": "OUTLOOK_UPDATE_TODO_TASK",
    "class": "write",
+   "kind": "write",
    "why": "Edits a message, contact, task, folder or setting in the mailbox; nothing is sent."
   },
   {
    "name": "OUTLOOK_UPDATE_USER_CALENDAR",
    "class": "write",
+   "kind": "write",
    "why": "Edits a message, contact, task, folder or setting in the mailbox; nothing is sent."
   },
   {
    "name": "OUTLOOK_UPDATE_USER_CALENDARS",
    "class": "write",
+   "kind": "write",
    "why": "Edits a message, contact, task, folder or setting in the mailbox; nothing is sent."
   },
   {
    "name": "OUTLOOK_UPDATE_USER_CALENDAR_EVENT",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Changing a meeting's time, place or attendees mails every attendee an update."
   },
   {
    "name": "OUTLOOK_UPDATE_USER_CALENDAR_PERMISSION",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "Shares a calendar with a person, or changes what they may do in it: lets someone in."
   },
   {
    "name": "OUTLOOK_UPDATE_USER_CHILD_FOLDER_MESSAGE",
    "class": "write",
+   "kind": "write",
    "why": "Edits a message, contact, task, folder or setting in the mailbox; nothing is sent."
   },
   {
    "name": "OUTLOOK_UPDATE_USER_CONTACTS_EXTENSIONS",
    "class": "write",
+   "kind": "write",
    "why": "Edits a message, contact, task, folder or setting in the mailbox; nothing is sent."
   },
   {
    "name": "OUTLOOK_UPDATE_USER_CONTACTS_EXTENSIONS_DIRECT",
    "class": "write",
+   "kind": "write",
    "why": "Edits a message, contact, task, folder or setting in the mailbox; nothing is sent."
   },
   {
    "name": "OUTLOOK_UPDATE_USER_CONTACT_EXTENSION",
    "class": "write",
+   "kind": "write",
    "why": "Edits a message, contact, task, folder or setting in the mailbox; nothing is sent."
   },
   {
    "name": "OUTLOOK_UPDATE_USER_EVENTS_EXTENSIONS",
    "class": "write",
+   "kind": "write",
    "why": "Edits a message, contact, task, folder or setting in the mailbox; nothing is sent."
   },
   {
    "name": "OUTLOOK_UPDATE_USER_INFERENCE_CLASSIFICATION_OVERRIDE",
    "class": "write",
+   "kind": "write",
    "why": "Changes how Focused Inbox sorts a sender's mail."
   },
   {
    "name": "OUTLOOK_UPDATE_USER_MAIL_FOLDERS_CHILD_FOLDERS",
    "class": "write",
+   "kind": "write",
    "why": "Edits a message, contact, task, folder or setting in the mailbox; nothing is sent."
   },
   {
    "name": "OUTLOOK_UPDATE_USER_MAIL_FOLDER_MESSAGE",
    "class": "write",
+   "kind": "write",
    "why": "Edits a message, contact, task, folder or setting in the mailbox; nothing is sent."
   },
   {
    "name": "OUTLOOK_UPDATE_USER_MAIL_FOLDER_MESSAGE_EXTENSION",
    "class": "write",
+   "kind": "write",
    "why": "Edits a message, contact, task, folder or setting in the mailbox; nothing is sent."
   },
   {
    "name": "OUTLOOK_UPDATE_USER_MAIL_FOLDER_MESSAGE_RULE",
    "class": "irreversible",
+   "kind": "irreversible",
    "why": "A rule can forward or redirect every later mail, or delete it, without asking again."
   },
   {
    "name": "OUTLOOK_UPDATE_USER_MESSAGE_EXTENSION",
    "class": "write",
+   "kind": "write",
    "why": "Edits a message, contact, task, folder or setting in the mailbox; nothing is sent."
   },
   {
    "name": "OUTLOOK_WHO_AM_I",
    "class": "write",
+   "kind": "write",
    "why": "A read, but its name has no read verb the rule knows, so the rule makes it write; a table never lowers the rule."
   }
  ]

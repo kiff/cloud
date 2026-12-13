@@ -26,7 +26,7 @@ const ClassFloorParam = "kiff_class_floor"
 //   - otherwise one step below c: delete to irreversible, irreversible to
 //     write.
 func (t Tool) ClassFloor(c Class, by string) Class {
-	if classRank[c] <= classRank[ClassWrite] || c == ClassMoney || by == ClassByUnknown || t.known() || t.accessNamed() {
+	if classRank[c] <= classRank[ClassWrite] || c == ClassMoney || by == ClassByUnknown || t.known() || t.accessNamed() || t.shapeHandsOut() {
 		return c
 	}
 	if c == ClassDelete {

@@ -1,0 +1,23 @@
+{
+ "app": "asana",
+ "what": "Asana (asana): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
+ "rule": [
+  "A read that answers a credential or a link anyone holding it can use is never a plain read: it's irreversible and asks its owner on every call (hands_out)."
+ ],
+ "tools": [
+  {
+   "name": "ASANA_GET_ATTACHMENT",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the attachment with its download_url, a signed storage link Asana's attachments reference says is \"only valid for two minutes from the time of retrieval\": anyone holding it downloads the file with no sign-in while it lasts (the permanent_url beside it needs one). So the read hands out access, as Wrike's attachment URL does."
+  },
+  {
+   "name": "ASANA_GET_TASK_ATTACHMENTS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a task's attachments, each with the same signed download_url that opens the file with no sign-in for two minutes from the read: the read hands out access to every file on the task, as Wrike's attachment URL does."
+  }
+ ]
+}
