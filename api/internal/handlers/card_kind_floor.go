@@ -42,12 +42,21 @@ func (h *MandatesHandler) kindFloorRefusal(r *http.Request, tenantID string, m m
 }
 
 // kindUnworded is why one of m's grants lowers a kind KIFF has no "You
-// said…" line for, or "". No line, no Card: a Card never signs a lowering
-// its words don't say.
+// said…" line for, or signs a kind for a tool with no class stored, or "".
+// No line, no Card: a Card never signs a lowering its words don't say, and a
+// kind against no class can't be read as lowered or not (a tool whose class
+// is being recorded again, as a relay's change clears it). A grant with no
+// kind is unaffected.
 func kindUnworded(m mandate.Mandate, classes map[string]tooloutcome.ToolClass) string {
 	for _, g := range m.Grants {
+		if strings.TrimSpace(g.Kind) == "" {
+			continue
+		}
 		tc, ok := toolClassOf(classes, g.Action)
-		if !ok || cardwords.Worded(g.Kind, tc.Class) {
+		if !ok || tc.Class == "" {
+			return g.Action + "'s kind is " + g.Kind + ", but KIFF has no class stored for it yet, so it can't say whether that lowers it; try again once the tool is recorded, or sign it with no kind"
+		}
+		if cardwords.Worded(g.Kind, tc.Class) {
 			continue
 		}
 		return g.Action + "'s kind is " + g.Kind + ", below its class (" + tc.Class +

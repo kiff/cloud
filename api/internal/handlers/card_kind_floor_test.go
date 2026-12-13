@@ -341,6 +341,21 @@ func TestALoweringWithNoWordsIsNoCard(t *testing.T) {
 	if msg := kindUnworded(m, classes); msg != "" {
 		t.Errorf("at the class: %q", msg)
 	}
+	// A kind on a tool with no class stored (being recorded again, or never)
+	// can't be read as lowered or not, so it's no Card either; no kind is fine.
+	for name, cs := range map[string]map[string]tooloutcome.ToolClass{
+		"not stored":  {},
+		"class empty": {"pay": {Class: "", Floor: ""}},
+	} {
+		m := mandate.Mandate{Domain: gatewayDomain, Grants: []mandate.Grant{{Action: "pay", Kind: "write"}}}
+		if msg := kindUnworded(m, cs); !strings.Contains(msg, "no class stored") {
+			t.Errorf("%s: %q", name, msg)
+		}
+		m.Grants[0].Kind = ""
+		if msg := kindUnworded(m, cs); msg != "" {
+			t.Errorf("%s, no kind: %q", name, msg)
+		}
+	}
 }
 
 // The owner signs the lowering they read: a Card that lowers a kind is

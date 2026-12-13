@@ -192,7 +192,9 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     - The words are in the cardlines group in all 44 codes (`KindYouSaidUndoable`, `KindYouSaidNoDelete`,
       `KindRunsOnItsOwn`, `KindAsksEachTime`).
     - **No line, no Card:** a lowering KIFF has no words for is refused on every route (`kindUnworded`), and its
-      lines are an error, never lines without it.
+      lines are an error, never lines without it. So is any kind on a tool with no class stored (one being recorded
+      again after a relay's change, or never recorded), since KIFF can't tell whether it lowers it; a grant with no
+      kind is unaffected.
     - **The owner signs what they read:** a Card that lowers a kind shows `kinds_said`, the digest of each lowered
       grant's action, kind and class. The Card is issued, or reissued, only with that digest in its signed body
       (`contract.Card.KindsSaid`); a body that drops it, or one read before a class moved, is answered `read_again`.
