@@ -37,8 +37,16 @@ func TestOnlyAVendorReadOnlyUnknownToolMaySayRead(t *testing.T) {
 	access.ReadOnly = true
 	reviewed := realTool{"zendesk", "ZENDESK_GET_ATTACHMENT", ""}.managed()
 	reviewed.ReadOnly = true
+	// A reviewed row whose class still comes out irreversible by "unknown"
+	// when the vendor marks it read-only: review knows it, so the person
+	// can't sign it down.
+	untrash := realTool{"gmail", "GMAIL_UNTRASH_MESSAGE", ""}.managed()
+	untrash.ReadOnly = true
+	if c, by := untrash.ClassBy(); c != ClassIrreversible || by != ClassByUnknown || !untrash.known() {
+		t.Fatalf("GMAIL_UNTRASH_MESSAGE read-only: %s by %q, known %v; want irreversible by unknown, known", c, by, untrash.known())
+	}
 	for name, tool := range map[string]Tool{"destructive": destructive, "money": money, "unproved write": unproved,
-		"access named": access, "reviewed hands_out row": reviewed} {
+		"access named": access, "reviewed hands_out row": reviewed, "reviewed row, unknown verb": untrash} {
 		c, by := tool.ClassBy()
 		if tool.PersonMaySayRead(c, by) {
 			t.Errorf("%s (%s by %q): the person may say read", name, c, by)
