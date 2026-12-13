@@ -94,6 +94,48 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers driveItemVersions, and Microsoft Graph documents @microsoft.graph.downloadUrl on each (a version's content, no sign-in, about an hour); the tool takes no select to leave it out, so it hands out access."
+  },
+  {
+   "name": "ONE_DRIVE_DOWNLOAD_FILE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (drive download file), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "ONE_DRIVE_DOWNLOAD_FILE_BY_PATH",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (drive download file by path), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. OneDrive's own answer is a 302 redirect to a pre-authenticated download URL."
+  },
+  {
+   "name": "ONE_DRIVE_DOWNLOAD_ITEM_AS_FORMAT",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (drive download item as format), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "ONE_DRIVE_DOWNLOAD_ITEM_THUMBNAIL",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (drive download item thumbnail), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "ONE_DRIVE_DOWNLOAD_ITEM_VERSION",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (drive download item version), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "ONE_DRIVE_DOWNLOAD_THUMBNAIL_BY_PATH",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (drive download thumbnail by path), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
   }
  ]
 }

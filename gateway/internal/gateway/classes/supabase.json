@@ -3,7 +3,8 @@
  "what": "Supabase (supabase): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
  "rule": [
   "A read that answers a credential is never a plain read: whoever holds what it returns can act in the project, with no sign-in, until it's changed.",
-  "SUPABASE_GET_PROJECT_POSTGREST_CONFIG answers the project's jwt_secret. Supabase says that one shared secret signs the anon and service_role keys and all user access tokens, so whoever holds it makes a token for any role. The read needs only rest:read and carries the read-only mark, which is true of the call and says nothing of what it hands out."
+  "SUPABASE_GET_PROJECT_POSTGREST_CONFIG answers the project's jwt_secret. Supabase says that one shared secret signs the anon and service_role keys and all user access tokens, so whoever holds it makes a token for any role. The read needs only rest:read and carries the read-only mark, which is true of the call and says nothing of what it hands out.",
+  "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link."
  ],
  "tools": [
   {
@@ -54,6 +55,48 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers each JWT signing key with its public_jwk, and HS256 is an allowed algorithm, whose key is a shared signing secret with no public counterpart: Supabase's reference doesn't show what public_jwk holds for one, so until a live read shows it null, the read is taken as able to answer it, and whoever holds it signs a token for any role."
+  },
+  {
+   "name": "SUPABASE_DOWNLOAD_PRIVATE_OBJECT",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (download private object), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "SUPABASE_DOWNLOAD_PUBLIC_OBJECT",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (download public object), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "SUPABASE_DOWNLOAD_SIGNED_OBJECT",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (download signed object), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. The object is reached by a signed URL, which itself opens with no sign-in."
+  },
+  {
+   "name": "SUPABASE_DOWNLOAD_STORAGE_OBJECT",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (download storage object), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "SUPABASE_RENDER_AUTHENTICATED_IMAGE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (render authenticated image), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "SUPABASE_RENDER_SIGNED_IMAGE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (render signed image), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. The image is reached by a signed URL, which itself opens with no sign-in."
   }
  ]
 }
