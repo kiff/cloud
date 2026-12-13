@@ -11,6 +11,27 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Calls Google Slides' presentations.pages.getThumbnail, which answers contentUrl. Google's Slides API reference says it \"has a default lifetime of 30 minutes\" and is \"tagged with the account of the requester. Anyone with the URL effectively accesses the image as the original requester.\" So whoever holds the link sees the slide with no sign-in while it lasts, and the read hands out access, as Dropbox's temporary link does."
+  },
+  {
+   "name": "GOOGLEDRIVE_DOWNLOAD_FILE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (download file), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "GOOGLEDRIVE_DOWNLOAD_FILE_OPERATION",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (download file operation), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "GOOGLEDRIVE_DOWNLOAD_FILE_REVISION",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (download file revision), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
   }
  ]
 }

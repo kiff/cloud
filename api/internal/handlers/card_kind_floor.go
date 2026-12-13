@@ -212,6 +212,12 @@ func withKindFloors(card map[string]any, classes map[string]tooloutcome.ToolClas
 			// kind known or guessed, and its app, so each row names its own.
 			// Display only: neither changes a class, a floor or a gate.
 			g["kind_known"] = tc.Known
+			// A tool no rule knows (irreversible by "unknown is closed"
+			// alone): the apps draw its kind "not known", where a tool whose
+			// write no review proves reads "guessed". Display only.
+			if tc.Unknown {
+				g["kind_unknown"] = true
+			}
 			if tc.App != "" {
 				g["app"] = tc.App
 			}

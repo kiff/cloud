@@ -11,6 +11,13 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers content_url, a full URL where the attachment's file can be downloaded. Zendesk asks for a sign-in on it only when the account turns on private attachments, a setting KIFF can't see, so on an account without it the link opens the ticket's file for whoever holds it: it hands out access."
+  },
+  {
+   "name": "ZENDESK_DOWNLOAD_ATTACHMENT",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (download attachment), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
   }
  ]
 }
