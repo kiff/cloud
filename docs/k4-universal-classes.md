@@ -176,8 +176,9 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     it (the class itself where none is stored yet) and refuses a Card whose kind for a tool is below it when the Card is
     drafted, previewed or issued, naming the floor. It refuses a kind it can't check when the classes can't be read.
   - A drafted Card's grants show the floor as `kind_floor`, beside the tool's class as `tool_class`. KIFF refuses only
-    a kind below the floor. Holding a drafter to the class (only the person lowers a kind, on the phone) is tafs cloud's
-    draft check, which reads `tool_class`; KIFF doesn't check it. The apps offer the kinds from `kind_floor` up. The
+    a kind below the floor. Nothing yet holds a drafter to the class (only the person is to lower a kind, on the
+    phone): tafs cloud's draft check, reading `tool_class`, and KIFF's own refusal of an agent's draft below the class
+    are still to be built, KIFF's with the "You said…" line. The apps offer the kinds from `kind_floor` up. The
     per-call floor still decides each call.
 - **A write no review proves is closed too** (from real tools: a subscription that bills a saved
   card, a mail rule that forwards every later mail, a deploy key, a guest, a public post, an archive of many records,
