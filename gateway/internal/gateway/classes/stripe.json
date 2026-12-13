@@ -1621,9 +1621,10 @@
   },
   {
    "name": "STRIPE_LIST_CHARGES",
+   "hands_out": "link",
    "class": "money",
    "kind": "money",
-   "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
+   "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule. Each charge it lists answers its receipt_url, the receipt page Stripe hosts, which opens with no sign-in (Stripe's Charge object: \"the URL of a page that shows the receipt\"): anyone holding it reads the payment: its amount, and the card's brand and last four digits, so it hands out access."
   },
   {
    "name": "STRIPE_LIST_CHARGE_REFUNDS",
@@ -2263,9 +2264,10 @@
   },
   {
    "name": "STRIPE_RETRIEVE_CHARGE",
+   "hands_out": "link",
    "class": "money",
    "kind": "money",
-   "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
+   "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule. It answers the charge with its receipt_url, the receipt page Stripe hosts, which opens with no sign-in (Stripe's Charge object: \"the URL of a page that shows the receipt\"): anyone holding it reads the payment: its amount, and the card's brand and last four digits, so it hands out access."
   },
   {
    "name": "STRIPE_RETRIEVE_CHECKOUT_SESSION",
@@ -2300,9 +2302,10 @@
   },
   {
    "name": "STRIPE_SEARCH_CHARGES",
+   "hands_out": "link",
    "class": "money",
    "kind": "money",
-   "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
+   "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule. Each charge it finds answers its receipt_url, the receipt page Stripe hosts, which opens with no sign-in (Stripe's Charge object: \"the URL of a page that shows the receipt\"): anyone holding it reads the payment: its amount, and the card's brand and last four digits, so it hands out access."
   },
   {
    "name": "STRIPE_SEARCH_CUSTOMERS",
