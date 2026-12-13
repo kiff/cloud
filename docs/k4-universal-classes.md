@@ -78,6 +78,10 @@ the alias, unknown and closed. Nothing stored changes.
    and Supabase's two API key reads (the project's keys, the secret ones included with reveal), held by
    `TestEveryReadPlanqueHeldIsAReviewedHandsOutRow`, so planque can read these rows in place of its own list
    (design/class-by-kind.md, step 2).
+   planque reads these rows from a pinned copy (its `internal/connector/kiffclasses`, whose `SOURCE` names the commit).
+   `testdata/planque-pinned-classes.json` records each table's sha256 at that commit, and
+   `TestTheClassTablesMatchWhatPlanquePins` fails when a table here changes, appears or goes without it: move planque's pin
+   to the commit that carries the change, then write the record again from that commit's tables.
    Some reads hand out a link only by what the call asks for: OneDrive's item reads answer
    `@microsoft.graph.downloadUrl`, a no-sign-in download link valid about an hour, when their select or expand (Graph's own `$select` and `$expand` too) names it, and Wrike's task, folder and account
    attachment reads answer each attachment's public URL, which opens the file with no sign-in for 24 hours, when the call
