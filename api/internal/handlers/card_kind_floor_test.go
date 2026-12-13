@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 )
@@ -123,5 +124,67 @@ func TestAPreviewsFloorIsNoStricterThanItsClass(t *testing.T) {
 		if (status == 0) != c.ok || (c.ok && o.classes["refund"].Floor != c.want) {
 			t.Errorf("%s floored at %q: %d %q %+v", c.class, c.floor, status, msg, o)
 		}
+	}
+}
+
+// A draft never carries a kind below its tool's class, whoever submits it:
+// only the person lowers one, on their own signed change of the Card, which
+// is held to the floor alone.
+func TestKindBelowClassIsReadAgainstTheStoredClass(t *testing.T) {
+	classes := map[string]tooloutcome.ToolClass{
+		"guessed": {Class: "irreversible", Floor: "write"},
+		"read":    {Class: "read", Floor: "read"},
+	}
+	for _, c := range []struct {
+		action, kind string
+		refused      bool
+	}{
+		{"guessed", "write", true},
+		{"guessed", "irreversible", false},
+		{"guessed", "delete", false},
+		{"read", "write", false},
+		{"unconnected", "write", false},
+		{"guessed", "", false},
+	} {
+		m := mandate.Mandate{Domain: gatewayDomain, Grants: []mandate.Grant{{Action: c.action, Kind: c.kind}}}
+		if msg := kindBelowClass(m, classes); (msg != "") != c.refused {
+			t.Errorf("%s as %q: %q", c.action, c.kind, msg)
+		}
+	}
+}
+
+// An agent's draft that lowers a name-guessed tool's kind is refused, at
+// submit and at preview, naming the class; the same lowered kind on the
+// owner's own signed Card is taken, held to the floor alone. A draft at the
+// class is taken.
+// Category: authority
+// Attack: a drafter lowers a guessed tool's kind, so the person signs a Card whose lowering they never made
+// Refused: every draft path refuses a kind below the tool's stored class; only the owner's signed change lowers one, to the floor
+func TestADraftNeverLowersAKind(t *testing.T) {
+	// A guessed delete: its floor is one step down. A draft fills no openings
+	// for a delete, so its submit needs no digest.
+	tools := classedTools{"refund": {Class: "delete", Floor: "irreversible"}}
+	r := newDraftRig(t, WithMandatesToolTitles(tools))
+	withKind := func(id, kind string) map[string]any {
+		c := card(id, "rae")
+		c["grants"].([]map[string]any)[0]["kind"] = kind
+		return c
+	}
+	for _, by := range []auth.Identity{agentKey("setup-agent", ""), admin()} {
+		code, out := r.submit(by, map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{withKind("rae-refund", "irreversible")}})
+		if msg, _ := out["error"].(string); code != http.StatusBadRequest || !strings.Contains(msg, "below its class (delete)") {
+			t.Errorf("a draft below the class, by %s: %d %v", by.Subject, code, out)
+		}
+	}
+	rr := doApproved(t, r.mux, agentKey("setup-agent", ""), http.MethodPost, "/v1/me/agent-drafts/preview",
+		map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{withKind("rae-refund", "irreversible")}})
+	if rr.Code != http.StatusBadRequest || !strings.Contains(rr.Body.String(), "below its class") {
+		t.Errorf("a preview below the class: %d %s", rr.Code, rr.Body.String())
+	}
+	if code, out := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{withKind("rae-refund", "delete")}}); code != http.StatusCreated {
+		t.Errorf("a draft at the class: %d %v", code, out)
+	}
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", withKind("rae-own", "irreversible")); rr.Code != http.StatusCreated {
+		t.Errorf("the owner's own signed Card, lowered to the floor: %d %s", rr.Code, rr.Body.String())
 	}
 }

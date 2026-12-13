@@ -57,13 +57,48 @@ func kindBelowFloor(m mandate.Mandate, classes map[string]tooloutcome.ToolClass)
 	return ""
 }
 
+// draftKindRefusal is why a drafted Card's kinds can't be drafted, and its
+// status; 0 when they can. A draft, whoever submits it, carries no kind
+// below its tool's stored class: only the person lowers a kind, on their own
+// signed change of the Card (the issue route, held to the floor alone), so a
+// drafter can never put a lowering in their mouth. Every draft path reads
+// it: create, preview, confirm, redraft and a trial's Cards.
+func (h *MandatesHandler) draftKindRefusal(r *http.Request, tenantID string, m mandate.Mandate) (int, string) {
+	if !gatewayCard(m) || !slices.ContainsFunc(m.Grants, func(g mandate.Grant) bool { return g.Kind != "" }) {
+		return 0, ""
+	}
+	classes, read := h.toolClassesRead(r, tenantID)
+	if !read {
+		return http.StatusServiceUnavailable, "KIFF couldn't read what this Card's tools do, so the kinds it drafts can't be checked; try again"
+	}
+	if msg := kindBelowClass(m, classes); msg != "" {
+		return http.StatusBadRequest, msg
+	}
+	return 0, ""
+}
+
+// kindBelowClass is why one of m's grants drafts a kind below its tool's
+// class, or "".
+func kindBelowClass(m mandate.Mandate, classes map[string]tooloutcome.ToolClass) string {
+	for _, g := range m.Grants {
+		tc, ok := classes[g.Action]
+		if g.Kind == "" || !ok || tc.Class == "" {
+			continue
+		}
+		if mandate.ClassRank(g.Kind) < mandate.ClassRank(tc.Class) {
+			return g.Action + "'s kind is " + g.Kind + ", below its class (" + tc.Class +
+				"): a draft never lowers a kind; only the person does, on their own signed change of the Card. Draft it at " + tc.Class + " or stricter"
+		}
+	}
+	return ""
+}
+
 // withKindFloors puts each gateway tool's class (tool_class) and floor
 // (kind_floor) on a drafted Card's grants as shown, for reading only. KIFF
-// refuses a kind below the floor (kindBelowFloor), not yet one below the
-// class: holding a drafter to the class is still to be built, in tafs
-// cloud's draft check (reading tool_class) and in KIFF for an agent's draft.
-// The apps offer the kinds from kind_floor up. A tool whose floor is its
-// class is one no Card may lower.
+// refuses a drafted kind below the class (kindBelowClass) and any kind below
+// the floor (kindBelowFloor); tafs cloud's draft check reads tool_class as a
+// second layer, and the apps offer the kinds from kind_floor up. A tool
+// whose floor is its class is one no Card may lower.
 func withKindFloors(card map[string]any, classes map[string]tooloutcome.ToolClass) {
 	if d, _ := card["domain"].(string); d != "" && !strings.EqualFold(d, gatewayDomain) {
 		return
