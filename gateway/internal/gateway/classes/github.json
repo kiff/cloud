@@ -68,6 +68,48 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Writes a file and answers its contents object, whose download_url on a private repository carries its own token and answers the file to anyone holding it, with no sign-in; the tool takes nothing that leaves it out, so it hands out access as the contents read does."
+  },
+  {
+   "name": "GITHUB_COPILOT_ORGANIZATION_USAGE_METRICS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the Copilot report's download_links: GitHub says the reports are \"made available for download through signed URLs with a limited expiration time\", so anyone holding a link downloads the report with no sign-in until it expires. Its schema names no expiry, so no shape rule sees it, and it hands out access."
+  },
+  {
+   "name": "GITHUB_COPILOT_ORGANIZATION_USERS_USAGE_METRICS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the Copilot report's download_links: GitHub says the reports are \"made available for download through signed URLs with a limited expiration time\", so anyone holding a link downloads the report with no sign-in until it expires. Its schema names no expiry, so no shape rule sees it, and it hands out access. The users reports hold each person's engagement."
+  },
+  {
+   "name": "GITHUB_COPILOT_ORGANIZATION_ONE_DAY_USAGE_METRICS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the Copilot report's download_links: GitHub says the reports are \"made available for download through signed URLs with a limited expiration time\", so anyone holding a link downloads the report with no sign-in until it expires. Its schema names no expiry, so no shape rule sees it, and it hands out access."
+  },
+  {
+   "name": "GITHUB_COPILOT_ORGANIZATION_USERS_ONE_DAY_USAGE_METRICS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the Copilot report's download_links: GitHub says the reports are \"made available for download through signed URLs with a limited expiration time\", so anyone holding a link downloads the report with no sign-in until it expires. Its schema names no expiry, so no shape rule sees it, and it hands out access. The users reports hold each person's engagement."
+  },
+  {
+   "name": "GITHUB_COPILOT_ORGANIZATION_REPOS_ONE_DAY_REPORT",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the Copilot report's download_links: GitHub says the reports are \"made available for download through signed URLs with a limited expiration time\", so anyone holding a link downloads the report with no sign-in until it expires. Its schema names no expiry, so no shape rule sees it, and it hands out access."
+  },
+  {
+   "name": "GITHUB_COPILOT_ORGANIZATION_USER_TEAMS_ONE_DAY_REPORT",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the Copilot report's download_links: GitHub says the reports are \"made available for download through signed URLs with a limited expiration time\", so anyone holding a link downloads the report with no sign-in until it expires. Its schema names no expiry, so no shape rule sees it, and it hands out access."
   }
  ]
 }

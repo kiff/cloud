@@ -1,0 +1,45 @@
+{
+ "app": "discordbot",
+ "what": "Discord Bot (discordbot): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
+ "rule": [
+  "A read that answers a webhook's token is never a plain read: whoever holds the token posts as the webhook, with no sign-in, until the webhook is deleted.",
+  "A read that answers an invite code is never a plain read: the code adds whoever uses it to the server."
+ ],
+ "tools": [
+  {
+   "name": "DISCORDBOT_LIST_CHANNEL_WEBHOOKS",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers each webhook's token, which Discord calls \"the secure token of the webhook\": POST /webhooks/{id}/{token} needs nothing else, so whoever holds it posts as the webhook. It hands out a credential."
+  },
+  {
+   "name": "DISCORDBOT_GET_GUILD_WEBHOOKS",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers each webhook's token, which Discord calls \"the secure token of the webhook\": POST /webhooks/{id}/{token} needs nothing else, so whoever holds it posts as the webhook. It hands out a credential."
+  },
+  {
+   "name": "DISCORDBOT_GET_WEBHOOK",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the webhook's token, which Discord calls \"the secure token of the webhook\": POST /webhooks/{id}/{token} needs nothing else, so whoever holds it posts as the webhook. It hands out a credential."
+  },
+  {
+   "name": "DISCORDBOT_LIST_CHANNEL_INVITES",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers invite codes, each \"a code that when used, adds a user to a guild\": a join link anyone holding it uses, so it hands out access."
+  },
+  {
+   "name": "DISCORDBOT_LIST_GUILD_INVITES",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers invite codes, each \"a code that when used, adds a user to a guild\": a join link anyone holding it uses, so it hands out access."
+  }
+ ]
+}
