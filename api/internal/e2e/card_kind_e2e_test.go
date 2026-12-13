@@ -27,7 +27,10 @@ import (
 //	    before, and never reaches the tool;
 //	(c) QUICKBOOKS_QUERY_INVOICES, reviewed irreversible with hands_out, on a
 //	    grant that signed write and opens irreversible: the floor holds it,
-//	    and it's held for its owner on every call.
+//	    and it's held for its owner on every call. Such a Card is refused when
+//	    it's issued, below the tool's stored floor; it's signed here as it
+//	    would have been before the table's row came (the stored floor as it
+//	    read then), which only the per-call floor can catch.
 //
 // Category: authority
 // Attack: a Card signs a reviewed or link-handing tool as a plain write so its calls run unasked
@@ -47,7 +50,7 @@ func TestASignedKindDecidesTheCallThroughTheGateway(t *testing.T) {
 	gwBin := build(t, bins, filepath.Join(root, "gateway"), "cmd/gateway")
 	toolBin := build(t, bins, filepath.Join(root, "gateway"), "cmd/testtool")
 
-	_, tenantID := newTenant(t, ctx, dbURL)
+	pool, tenantID := newTenant(t, ctx, dbURL)
 	owner := "e2e-owner-" + strings.ToLower(tenantID)
 
 	const label, query = "ACMECRM_ADD_LABEL", "QUICKBOOKS_QUERY_INVOICES"
@@ -97,12 +100,41 @@ func TestASignedKindDecidesTheCallThroughTheGateway(t *testing.T) {
 		}
 	}
 	irreversible := []map[string]any{{"class": "irreversible"}}
-	if code, out := issueCard(t, api, owner, tenantID, map[string]any{"id": "card-kind", "subject": "agt_kind", "domain": "gateway",
-		"grants": []map[string]any{
-			{"action": "label_relay", "kind": "write", "kind_from": "person"}, {"action": "label_verify", "kind": "write", "kind_from": "person"},
-			{"action": "label_plain"},
-			{"action": "qb_query_relay", "kind": "write", "opens": irreversible}, {"action": "qb_query_verify", "kind": "write", "opens": irreversible}},
-		"aggregates": []map[string]any{{"quantity": "count", "limit": 50, "window": "calendar_day"}}}); code != http.StatusCreated && code != http.StatusOK {
+	cardKind := func(id string) map[string]any {
+		return map[string]any{"id": id, "subject": "agt_kind", "domain": "gateway",
+			"grants": []map[string]any{
+				{"action": "label_relay", "kind": "write", "kind_from": "person"}, {"action": "label_verify", "kind": "write", "kind_from": "person"},
+				{"action": "label_plain"},
+				{"action": "qb_query_relay", "kind": "write", "opens": irreversible}, {"action": "qb_query_verify", "kind": "write", "opens": irreversible}},
+			"aggregates": []map[string]any{{"quantity": "count", "limit": 50, "window": "calendar_day"}}}
+	}
+	// The gateway stored each tool's floor at connect: the reviewed tool's
+	// class, the guessed one's a step down. A Card signing the reviewed tool a
+	// write is refused, naming its floor.
+	floors := map[string]string{}
+	rows, err := pool.Query(ctx, `SELECT name, class_floor FROM gateway.tools WHERE tenant_id = $1`, tenantID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for rows.Next() {
+		var name, floor string
+		if err := rows.Scan(&name, &floor); err != nil {
+			t.Fatal(err)
+		}
+		floors[name] = floor
+	}
+	rows.Close()
+	if floors["label_relay"] != "write" || floors["qb_query_relay"] != "irreversible" || floors["qb_query_verify"] != "irreversible" {
+		t.Fatalf("stored floors: %v", floors)
+	}
+	if code, out := issueCard(t, api, owner, tenantID, cardKind("card-kind-low")); code != http.StatusBadRequest || !strings.Contains(fmt.Sprint(out["error"]), "(irreversible)") {
+		t.Fatalf("a kind below the stored floor was issued: %d %v", code, out)
+	}
+	// Signed before the row came: the stored floor as it read then.
+	if _, err := pool.Exec(ctx, `UPDATE gateway.tools SET class_floor = 'write' WHERE tenant_id = $1 AND name LIKE 'qb_query_%'`, tenantID); err != nil {
+		t.Fatal(err)
+	}
+	if code, out := issueCard(t, api, owner, tenantID, cardKind("card-kind")); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card: %d %v", code, out)
 	}
 

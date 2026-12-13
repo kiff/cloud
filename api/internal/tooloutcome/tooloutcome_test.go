@@ -255,6 +255,37 @@ func TestPostgresReadsToolTitles(t *testing.T) {
 	}
 }
 
+// The stored floor is read beside the class: a row with none yet ('', or a
+// table the gateway hasn't added the column to) floors at its own class, so
+// a Card is never let sign below what the gateway would floor.
+func TestPostgresReadsTheClassFloor(t *testing.T) {
+	ctx := context.Background()
+	pool, err := pgxpool.New(ctx, postgresURL(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(pool.Close)
+	withoutGatewaySchema(t, pool)
+	r := tooloutcome.NewPostgres(pool)
+	if _, err := pool.Exec(ctx, `CREATE SCHEMA gateway; CREATE TABLE gateway.tools (tenant_id text NOT NULL, name text NOT NULL,
+			class text NOT NULL DEFAULT '', class_opens jsonb, class_conditioned boolean NOT NULL DEFAULT false, class_unknown boolean NOT NULL DEFAULT false);
+		INSERT INTO gateway.tools (tenant_id, name, class) VALUES ('t1', 'remove', 'delete')`); err != nil {
+		t.Fatal(err)
+	}
+	got, err := r.ToolClasses(ctx, "t1")
+	if err != nil || got["remove"].Floor != "delete" {
+		t.Fatalf("before the column: %+v %v", got, err)
+	}
+	if _, err := pool.Exec(ctx, `ALTER TABLE gateway.tools ADD COLUMN class_floor text NOT NULL DEFAULT '';
+		INSERT INTO gateway.tools (tenant_id, name, class, class_floor) VALUES ('t1', 'guessed', 'irreversible', 'write'), ('t2', 'other', 'delete', 'irreversible')`); err != nil {
+		t.Fatal(err)
+	}
+	got, err = r.ToolClasses(ctx, "t1")
+	if err != nil || len(got) != 2 || got["remove"].Floor != "delete" || got["guessed"].Floor != "write" {
+		t.Fatalf("after: %+v %v", got, err)
+	}
+}
+
 // ForReader leaves out the connection's and the gateway's English for a call
 // never sent, one whose answer was lost and one the connection refused, and
 // keeps an app's own refusal and everything else.

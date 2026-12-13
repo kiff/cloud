@@ -171,6 +171,12 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     the call at least irreversible, asked each time.
   - A row or mark added after signing raises the call at once. `asksEveryCall` (money, `hands_out`, the owner ask) is
     set in the gateway first and no kind changes it.
+  - The gateway also stores each tool's floor (`gateway.tools.class_floor`, `ClassRecord.Floor`), written with its
+    class at connect, after a relay's change and at each start, and sent with a batch's preview (`floor`). KIFF reads
+    it (the class itself where none is stored yet) and refuses a Card whose kind for a tool is below it when the Card is
+    drafted, previewed or issued, naming the floor. It refuses a kind it can't check when the classes can't be read. A
+    drafted Card's grants show it as `kind_floor`, so the apps offer only the kinds KIFF keeps. The per-call floor
+    still decides each call.
 - **A write no review proves is closed too** (from real tools: a subscription that bills a saved
   card, a mail rule that forwards every later mail, a deploy key, a guest, a public post, an archive of many records,
   each named as a plain write). A name can't say what a call does, so a `write` is a `write` only when review says
