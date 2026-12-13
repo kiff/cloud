@@ -46,7 +46,7 @@ func TestEveryReadPlanqueHeldIsAReviewedHandsOutRow(t *testing.T) {
 		}
 		tl := realTool{r.app, r.name, "planque held it as handing out access"}.managed()
 		tl.ReadOnly = true
-		if c, by := tl.ClassBy(); c != ClassIrreversible || by == ClassByUnknown {
+		if c, by := tl.ClassBy(); c != ClassIrreversible || by != "" {
 			t.Errorf("%s %s: served as %s by %q, want irreversible by its reviewed row", r.app, r.name, c, by)
 		}
 		if !tl.handsOut() {
