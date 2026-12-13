@@ -392,6 +392,19 @@ type ToolClass struct {
 	// (gateway.tools.class_unproved). A Card that opens it says its app
 	// doesn't say what it does, never that it can't be undone.
 	Unproved bool
+	// Floor is the lowest kind a Card may sign for the tool
+	// (gateway.tools.class_floor): a Card whose kind for it is lower is
+	// refused when it's issued. The class itself where none is stored.
+	Floor string
+}
+
+// KindFloor is the lowest kind a Card may sign for the tool: its stored
+// floor, else its class.
+func (tc ToolClass) KindFloor() string {
+	if tc.Floor != "" {
+		return tc.Floor
+	}
+	return tc.Class
 }
 
 // ToolOpening is an opening for one value of one argument.
@@ -413,8 +426,11 @@ func (p *Postgres) ToolClasses(ctx context.Context, tenantID string) (map[string
 	// class_unproved is read from the row as JSON, so an API that starts
 	// before the gateway has added the column reads false (the Card's line
 	// for any irreversible opening) instead of failing every draft.
+	// class_floor the same way: the class itself where there is none yet,
+	// so a Card is never let sign below what the gateway would floor.
 	rows, err := p.pool.Query(ctx, `SELECT name, class, class_opens, class_conditioned, class_unknown,
-		COALESCE((to_jsonb(t) ->> 'class_unproved')::boolean, false)
+		COALESCE((to_jsonb(t) ->> 'class_unproved')::boolean, false),
+		COALESCE(NULLIF(to_jsonb(t) ->> 'class_floor', ''), class)
 		FROM gateway.tools t WHERE tenant_id = $1 AND class <> ''`, tenantID)
 	if err != nil {
 		return nil, err
@@ -425,7 +441,7 @@ func (p *Postgres) ToolClasses(ctx context.Context, tenantID string) (map[string
 		var name string
 		var tc ToolClass
 		var opens []byte
-		if err := rows.Scan(&name, &tc.Class, &opens, &tc.Conditioned, &tc.Unknown, &tc.Unproved); err != nil {
+		if err := rows.Scan(&name, &tc.Class, &opens, &tc.Conditioned, &tc.Unknown, &tc.Unproved, &tc.Floor); err != nil {
 			return nil, err
 		}
 		if len(opens) > 0 {

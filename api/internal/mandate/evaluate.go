@@ -104,7 +104,11 @@ type Request struct {
 	// carried over.
 	ClassBy        string    `json:",omitempty"`
 	UniversalSince time.Time `json:",omitempty"`
-	Subject        string
+	// ClassFloor is the lowest class a Card's Kind may give the call, as the
+	// gateway read its tables for this call (kiff_class_floor). Empty: the
+	// class itself.
+	ClassFloor string `json:",omitempty"`
+	Subject    string
 	// Domain is the current name (slug) of the domain the request is in;
 	// DomainID is that domain's immutable id. A card issued with a
 	// DomainID matches the id, so it survives a rename; one issued before

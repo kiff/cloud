@@ -1066,6 +1066,7 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 	if t.classReviewed(class) {
 		params[ClassReviewedParam] = true
 	}
+	params[ClassFloorParam] = string(t.ClassFloor(class, by))
 	return params, nil
 }
 

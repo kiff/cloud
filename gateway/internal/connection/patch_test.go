@@ -66,11 +66,12 @@ func TestARelayPatchesItsOwnToolWithoutLoweringItsClass(t *testing.T) {
 	}
 	// Its class record follows at once, for a Card drafted before the next
 	// start: qonto's table conditions create_client_invoice (status draft).
-	var class string
+	// Its floor too: the table names it, so no Card may sign it lower.
+	var class, floor string
 	var conditioned bool
-	if err := r.store.Pool.QueryRow(ctx, `SELECT class, class_conditioned FROM gateway.tools WHERE tenant_id = 'tenant-a' AND name = 'invoice'`).Scan(&class, &conditioned); err != nil ||
-		class != "irreversible" || !conditioned {
-		t.Fatalf("the class record after the change: %q %v %v", class, conditioned, err)
+	if err := r.store.Pool.QueryRow(ctx, `SELECT class, class_conditioned, class_floor FROM gateway.tools WHERE tenant_id = 'tenant-a' AND name = 'invoice'`).Scan(&class, &conditioned, &floor); err != nil ||
+		class != "irreversible" || !conditioned || floor != "irreversible" {
+		t.Fatalf("the class record after the change: %q %v floor %q %v", class, conditioned, floor, err)
 	}
 	if n, err := (gateway.PostgresCatalog{Pool: r.store.Pool}).RecordTenantClasses(ctx, "tenant-a"); err != nil || n != 0 {
 		t.Fatalf("left for the next start: %d %v", n, err)
