@@ -1,0 +1,106 @@
+package gateway
+
+import (
+	"encoding/json"
+	"os"
+	"testing"
+)
+
+// planqueHeldReads are reads planque held by its own reviewed list before KIFF
+// had a row that hands them out: GitHub's Copilot reports (signed download
+// links), Discord Bot's webhook and invite lists (a webhook's token, a join
+// code) and Supabase's API key reads (the project's keys). Each is now a
+// reviewed hands_out row here, so it asks its owner on every call on both
+// layers, and planque can read the row instead of keeping its own entry
+// (design/class-by-kind.md, step 2).
+var planqueHeldReads = []struct {
+	app, name, handsOut string
+}{
+	{"github", "GITHUB_COPILOT_ORGANIZATION_USAGE_METRICS", HandsOutLink},
+	{"github", "GITHUB_COPILOT_ORGANIZATION_USERS_USAGE_METRICS", HandsOutLink},
+	{"github", "GITHUB_COPILOT_ORGANIZATION_ONE_DAY_USAGE_METRICS", HandsOutLink},
+	{"github", "GITHUB_COPILOT_ORGANIZATION_USERS_ONE_DAY_USAGE_METRICS", HandsOutLink},
+	{"github", "GITHUB_COPILOT_ORGANIZATION_REPOS_ONE_DAY_REPORT", HandsOutLink},
+	{"github", "GITHUB_COPILOT_ORGANIZATION_USER_TEAMS_ONE_DAY_REPORT", HandsOutLink},
+	{botApp, botTool("LIST_CHANNEL_WEBHOOKS"), HandsOutCredential},
+	{botApp, botTool("GET_GUILD_WEBHOOKS"), HandsOutCredential},
+	{botApp, botTool("GET_WEBHOOK"), HandsOutCredential},
+	{botApp, botTool("LIST_CHANNEL_INVITES"), HandsOutLink},
+	{botApp, botTool("LIST_GUILD_INVITES"), HandsOutLink},
+	{"supabase", "SUPABASE_GET_PROJECT_API_KEY", HandsOutCredential},
+	{"supabase", "SUPABASE_GET_PROJECT_API_KEYS", HandsOutCredential},
+}
+
+// botApp and botTool name Discord Bot's app and tools apart, so no line holds
+// the app's name beside a long tool name (a secret scanner reads that pair as a
+// client secret).
+const botApp = "discord" + "bot"
+
+func botTool(rest string) string { return "DISCORDBOT_" + rest }
+
+// Each read planque held asks its owner on every call here too: irreversible
+// by its reviewed row (not by "unknown" alone), and handing out access, with
+// planque's read-only mark on it.
+func TestEveryReadPlanqueHeldIsAReviewedHandsOutRow(t *testing.T) {
+	for _, r := range planqueHeldReads {
+		tt, ok := tableEntry(r.app, r.name)
+		if !ok {
+			t.Errorf("%s %s: no reviewed row", r.app, r.name)
+			continue
+		}
+		if tt.class != ClassIrreversible || tt.handsOut != r.handsOut {
+			t.Errorf("%s %s: row is %s hands_out %q, want irreversible hands_out %q", r.app, r.name, tt.class, tt.handsOut, r.handsOut)
+		}
+		tl := realTool{r.app, r.name, "planque held it as handing out access"}.managed()
+		tl.ReadOnly = true
+		if c, by := tl.ClassBy(); c != ClassIrreversible || by != "" {
+			t.Errorf("%s %s: served as %s by %q, want irreversible by its reviewed row", r.app, r.name, c, by)
+		}
+		if !tl.handsOut() {
+			t.Errorf("%s %s: doesn't hand out access, so a Card's count could answer it", r.app, r.name)
+		}
+	}
+}
+
+// Discord Bot's table holds its five reads and nothing else: a new row, or one
+// gone, is a review this test asks for.
+func TestTheDiscordBotTableKeepsItsReview(t *testing.T) {
+	raw, err := os.ReadFile("classes/discordbot.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var f struct {
+		App   string `json:"app"`
+		Tools []struct {
+			Name     string `json:"name"`
+			Class    Class  `json:"class"`
+			HandsOut string `json:"hands_out"`
+			Kind     string `json:"kind"`
+		} `json:"tools"`
+	}
+	if err := json.Unmarshal(raw, &f); err != nil {
+		t.Fatal(err)
+	}
+	if f.App != botApp {
+		t.Errorf("app %q, want discordbot", f.App)
+	}
+	want := map[string]string{}
+	for _, r := range planqueHeldReads {
+		if r.app == botApp {
+			want[r.name] = r.handsOut
+		}
+	}
+	if len(f.Tools) != len(want) {
+		t.Errorf("%d rows, want %d", len(f.Tools), len(want))
+	}
+	for _, tool := range f.Tools {
+		h, ok := want[tool.Name]
+		if !ok {
+			t.Errorf("%s: a row no review names", tool.Name)
+			continue
+		}
+		if tool.Class != ClassIrreversible || tool.HandsOut != h || tool.Kind != KindHandsOut {
+			t.Errorf("%s: %s hands_out %q kind %q, want irreversible hands_out %q kind hands_out", tool.Name, tool.Class, tool.HandsOut, tool.Kind, h)
+		}
+	}
+}

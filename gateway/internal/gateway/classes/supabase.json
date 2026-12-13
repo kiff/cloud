@@ -33,6 +33,20 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the project's auth config with its SMTP password, its sign-in providers' client secrets and its hooks' secrets: whoever holds them sends mail as the project or signs in as its providers."
+  },
+  {
+   "name": "SUPABASE_GET_PROJECT_API_KEY",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the key's api_key, and with reveal the secret key itself, which Supabase says gives \"full access to your project's data, bypassing Row Level Security\": whoever holds it acts in the project with no sign-in, so it hands out a credential."
+  },
+  {
+   "name": "SUPABASE_GET_PROJECT_API_KEYS",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers each key's api_key, and with reveal the secret keys themselves, which Supabase says give \"full access to your project's data, bypassing Row Level Security\": whoever holds one acts in the project with no sign-in, so it hands out a credential."
   }
  ]
 }
