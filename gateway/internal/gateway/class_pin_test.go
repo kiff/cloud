@@ -24,12 +24,25 @@ func TestTheClassTablesMatchWhatPlanquePins(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var pin struct {
-		Commit string            `json:"commit"`
-		Tables map[string]string `json:"tables"`
+	// The record lists each table and its hash on lines of their own, so no
+	// line holds an app's name beside 64 hex characters, which secret
+	// scanners read as that app's token.
+	var record struct {
+		Commit string `json:"commit"`
+		Tables []struct {
+			File   string `json:"file"`
+			SHA256 string `json:"sha256"`
+		} `json:"tables"`
 	}
-	if err := json.Unmarshal(raw, &pin); err != nil {
+	if err := json.Unmarshal(raw, &record); err != nil {
 		t.Fatal(err)
+	}
+	pin := struct {
+		Commit string
+		Tables map[string]string
+	}{record.Commit, map[string]string{}}
+	for _, r := range record.Tables {
+		pin.Tables[r.File] = r.SHA256
 	}
 	if len(pin.Commit) != 40 || len(pin.Tables) == 0 {
 		t.Fatalf("the record names no full commit or no tables: %q, %d", pin.Commit, len(pin.Tables))
