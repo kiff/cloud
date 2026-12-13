@@ -60,3 +60,18 @@ func TestAZohoDocumentReadAsAPDFAsksEveryCall(t *testing.T) {
 		}
 	}
 }
+
+// Notion's page-as-markdown read writes each Notion-hosted file into the text
+// as its one-hour link. planque takes out file objects, not links inside text,
+// so this read hands the link out and asks its owner every call.
+func TestANotionPageReadAsMarkdownAsksEveryCall(t *testing.T) {
+	tool := realTool{"notion", "NOTION_GET_PAGE_MARKDOWN", ""}.managed()
+	tool.ReadOnly = true
+	p, err := tool.params(map[string]any{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !asksEveryCall(p) || p[ClassByParam] == ClassByUnknown {
+		t.Errorf("NOTION_GET_PAGE_MARKDOWN: writes one-hour file links into its text, but isn't held by a reviewed hands_out row (%s=%v %s=%v)", OwnerAskParam, p[OwnerAskParam], ClassByParam, p[ClassByParam])
+	}
+}

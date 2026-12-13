@@ -17,6 +17,7 @@ var watchNL = watchWords{
 			"**Weigeren** van een vastgehouden aanroep, **Nu stilzetten** voor één taf, of **Alles nu stilzetten**, wat het horloge je nog een keer laat bevestigen.",
 			"**Coach vragen** met je stem.",
 			"**Een tegel** met hoeveel er op je wachten.",
+			"**Een tegel ‘Praten’** met de tafs die je hebt vastgezet of het laatst hebt gebeld: een tik start een gesprek met dat taf, zodra het horloge ontgrendeld is.",
 			"**Goedkeuren gebeurt nooit op het horloge.** Bij een vastgehouden aanroep, een Card, een betaling of een koppeling zegt het horloge “Keur goed op je telefoon” en opent het daar.",
 		},
 	},
@@ -49,7 +50,8 @@ var watchNL = watchWords{
 	Locked: watchSection{
 		Head: "5. Als je horloge vergrendeld is",
 		Items: []string{
-			"De tegel toont alleen “tafs”, en een melding alleen “Een taf wacht op jou”. Wear OS vergrendelt je horloge als je het van je pols haalt.",
+			"De tegels tonen alleen “tafs” en “Ontgrendel om te praten”, en een melding alleen “Een taf wacht op jou”. Wear OS vergrendelt je horloge als je het van je pols haalt.",
+			"De tegel ‘Praten’ kan zijn namen nog tot 2 minuten tonen nadat je horloge vergrendelt.",
 			"Ontgrendeld toont een melding wat die van je telefoon toont: welk taf en wat het wil, wat een bedrag, een verkoper of een persoon kan noemen.",
 			"Op een Apple Watch zijn de meldingen die van je iPhone, dus bepaalt de voorvertoningsinstelling van je iPhone wat ze tonen. Met verborgen voorvertoningen, de instelling van de iPhone als hij vergrendeld is tenzij je die wijzigt, toont een melding alleen “Een taf wacht op jou”.",
 		},
@@ -57,7 +59,7 @@ var watchNL = watchWords{
 	Keeps: watchSection{
 		Head: "6. Wat het bewaart",
 		Items: []string{
-			"Alleen hoeveel er op je wachten, voor de tegel. Dat wordt nooit getoond zolang je horloge vergrendeld is, en dan gewist, net als wanneer je uitlogt op je telefoon.",
+			"Alleen hoeveel er op je wachten, de namen op je tegel ‘Praten’ en welke tafs je hebt vastgezet of het laatst hebt gebeld, als id's. Alles wordt gewist als je uitlogt op je telefoon. Het aantal en de namen worden ook gewist als je horloge vergrendelt, of uiterlijk de volgende keer dat een tegel wordt getoond terwijl het vergrendeld is.",
 			"Geen inlog, geen sleutels. Wat het toont, wordt vergeten als je het wegzet, en niets wat je zegt wordt bewaard.",
 		},
 		Link: watchLink{Before: "De details staan in het ", Text: "privacybeleid van tafs", After: "."},

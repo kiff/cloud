@@ -17,6 +17,7 @@ var watchPL = watchWords{
 			"**Odrzuć** oczekujące wywołanie, **Zablokuj teraz** jednego tafa albo **Zablokuj wszystko teraz**, co zegarek każe Ci potwierdzić jeszcze raz.",
 			"**Zapytaj Coacha** głosem.",
 			"**Karta** z liczbą tego, ile czeka na Ciebie.",
+			"**Karta „Mów”** z tafs, które przypiąłeś albo do których ostatnio dzwoniłeś: dotknięcie zaczyna rozmowę z tym tafem, gdy zegarek jest odblokowany.",
 			"**Zatwierdzanie nigdy nie odbywa się na zegarku.** Przy oczekującym wywołaniu, Card, płatności lub połączeniu zegarek mówi „Zatwierdź na telefonie” i otwiera je tam.",
 		},
 	},
@@ -49,7 +50,8 @@ var watchPL = watchWords{
 	Locked: watchSection{
 		Head: "5. Gdy Twój zegarek jest zablokowany",
 		Items: []string{
-			"Karta pokazuje tylko „tafs”, a alert tylko „Taf czeka na Ciebie”. Wear OS blokuje zegarek, gdy zdejmiesz go z nadgarstka.",
+			"Karty pokazują tylko „tafs” i „Odblokuj, aby mówić”, a alert tylko „Taf czeka na Ciebie”. Wear OS blokuje zegarek, gdy zdejmiesz go z nadgarstka.",
+			"Karta „Mów” może jeszcze pokazywać nazwy przez maksymalnie 2 minuty po zablokowaniu zegarka.",
 			"Po odblokowaniu alert pokazuje to, co alert na telefonie: którego tafa dotyczy i czego chce, co może wymieniać kwotę, sprzedawcę lub osobę.",
 			"Na Apple Watch alerty pochodzą z Twojego iPhone'a, więc to, co pokazują, zależy od ustawienia podglądów na iPhonie. Gdy podglądy są ukryte, a tak iPhone je ustawia, gdy jest zablokowany, chyba że to zmienisz, alert pokazuje tylko „Taf czeka na Ciebie”.",
 		},
@@ -57,7 +59,7 @@ var watchPL = watchWords{
 	Keeps: watchSection{
 		Head: "6. Co przechowuje",
 		Items: []string{
-			"Tylko to, ile czeka na Ciebie, dla karty. Nigdy nie jest pokazywane, gdy zegarek jest zablokowany, i wtedy jest usuwane, tak jak po wylogowaniu się na telefonie.",
+			"Tylko to, ile czeka na Ciebie, nazwy na karcie „Mów” oraz to, które tafs przypiąłeś albo do których ostatnio dzwoniłeś, jako identyfikatory. Wszystko jest usuwane po wylogowaniu się na telefonie. Liczba i nazwy są też usuwane, gdy zegarek się zablokuje, najpóźniej przy następnym wyświetleniu karty, gdy jest zablokowany.",
 			"Bez logowania, bez kluczy. To, co pokazuje, jest zapominane, gdy go odłożysz, i nic z tego, co mówisz, nie jest przechowywane.",
 		},
 		Link: watchLink{Before: "Szczegóły są w ", Text: "polityce prywatności tafs", After: "."},
