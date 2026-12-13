@@ -260,3 +260,26 @@ func TestAnOutputSchemaPastTheWalksBoundsIsHeld(t *testing.T) {
 		}
 	}
 }
+
+// The shape only raises a read. A money tool whose answer names a credential
+// (Stripe's PaymentIntent answers its client_secret) stays money, floored at
+// money, and asks every call; a delete whose answer names a holder link stays
+// a delete.
+func TestAMoneyToolWhoseOutputHandsOutAccessStaysMoney(t *testing.T) {
+	schema := json.RawMessage(`{"type":"object","properties":{"id":{"type":"string"},"client_secret":{"type":"string"}}}`)
+	m := Tool{Name: "STRIPE_CREATE_PAYMENT_INTENT", VendorTool: "STRIPE_CREATE_PAYMENT_INTENT", App: "stripe", Universal: true, OutputSchema: schema}
+	c, by := m.ClassBy()
+	if c != ClassMoney {
+		t.Errorf("class %s, want money", c)
+	}
+	if f := m.ClassFloor(c, by); f != ClassMoney {
+		t.Errorf("floor %s, want money", f)
+	}
+	if !m.handsOut() {
+		t.Error("a money tool that hands out access doesn't ask every call")
+	}
+	d := Tool{Name: "ACME_DELETE_FILE", VendorTool: "ACME_DELETE_FILE", App: "acme", Universal: true, OutputSchema: json.RawMessage(`{"type":"object","properties":{"download_url":{"type":"string"}}}`)}
+	if c, _ := d.ClassBy(); c != ClassDelete {
+		t.Errorf("a delete with a holder link: %s, want delete", c)
+	}
+}
