@@ -282,8 +282,8 @@ func (ph Phrases) browserTitle(tool string) string {
 		return ph.TitleView
 	case "browse_look":
 		return ph.TitleLook
-	case "browse_product", "product_data":
-		// The same facts by two ways (planque's product_data reads the page
+	case "browse_product", "browse_product_data":
+		// The same facts by two ways (planque's browse_product_data reads the page
 		// without a browser): the person approves the same thing.
 		return ph.TitleProduct
 	}
@@ -303,7 +303,7 @@ func BrowserStem(tool string) string { return browserStem(tool) }
 // followed only by grant keys, else the name unchanged.
 func browserStem(tool string) string {
 	stem := ""
-	for _, own := range []string{"browse_open", "browse_read", "browse_checkout", "browse_act", "browse_pay", "browse_hand", "browse_hand_result", "browse_find", "browse_view", "browse_look", "browse_product", "product_data"} {
+	for _, own := range []string{"browse_open", "browse_read", "browse_checkout", "browse_act", "browse_pay", "browse_hand", "browse_hand_result", "browse_find", "browse_view", "browse_look", "browse_product", "browse_product_data"} {
 		if tool == own {
 			return own
 		}

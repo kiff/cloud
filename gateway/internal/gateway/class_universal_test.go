@@ -87,8 +87,12 @@ func TestTheUniversalClasses(t *testing.T) {
 		{"browse_look", false, ClassWrite, ""},
 		{"browse_product", true, ClassWrite, ""},
 		{"browse_product", false, ClassWrite, ""},
-		{"product_data", true, ClassWrite, ""},
-		{"product_data", false, ClassWrite, ""},
+		{"browse_product_data", true, ClassWrite, ""},
+		{"browse_product_data", false, ClassWrite, ""},
+		// Another app's tool named for product data is no browser tool: planque's read is browse_product_data, inside
+		// the browse_ names nothing else uses.
+		{"product_data", true, ClassIrreversible, ClassByUnknown},
+		{"product_data", false, ClassIrreversible, ClassByUnknown},
 		{"browse_hand", true, ClassWrite, ""},
 		{"browse_hand", false, ClassWrite, ""},
 		{"browse_hand_result", true, ClassRead, ""},
@@ -267,5 +271,21 @@ func TestAToolUnderItsConnectorsAliasIsClassedByTheSlugTheAliasHashes(t *testing
 	// A vendor tool that isn't an alias is classed as it is, whatever the name says.
 	if c := (Tool{Name: "send_x", VendorTool: "list_clients", ReadOnly: true, Universal: true}).Class(); c != ClassRead {
 		t.Errorf("a vendor tool by its own name: %s", c)
+	}
+}
+
+// planque's product read without a browser is browse_product_data, so another app's own tool named product_data (it
+// could change a shop's product data) keeps "unknown is closed": its calls ask the owner every time, whatever a Card
+// counts.
+func TestAnotherAppsProductDataStillAsksEveryCall(t *testing.T) {
+	for _, name := range []string{"product_data", "PRODUCT_DATA"} {
+		tool := Tool{Name: name, UpstreamTool: name, App: "acme-shop", Universal: true}
+		p, err := tool.params(map[string]any{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !asksEveryCall(p) {
+			t.Errorf("%s: a Card's count answers it (%s=%v, %s=%v)", name, ClassParam, p[ClassParam], ClassByParam, p[ClassByParam])
+		}
 	}
 }
