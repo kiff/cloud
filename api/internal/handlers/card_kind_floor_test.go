@@ -1,0 +1,127 @@
+package handlers
+
+import (
+	"net/http"
+	"strings"
+	"testing"
+
+	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/api/internal/tooloutcome"
+)
+
+// A kind below the tool's stored floor is refused; one at it or above, or
+// on a tool with no class stored yet, is kept. A tool with no floor stored
+// (a row the gateway hasn't written again since the column came) floors at
+// its own class, never lower.
+func TestAKindBelowTheStoredFloorIsRefused(t *testing.T) {
+	classes := map[string]tooloutcome.ToolClass{
+		"guessed": {Class: "irreversible", Floor: "write"},
+		"table":   {Class: "irreversible", Floor: "irreversible"},
+		"older":   {Class: "delete"},
+		"refund":  {Class: "money", Floor: "money"},
+	}
+	for _, c := range []struct {
+		action, kind string
+		refused      bool
+	}{
+		{"guessed", "write", false},
+		{"guessed", "delete", false},
+		{"table", "write", true},
+		{"table", "irreversible", false},
+		{"older", "irreversible", true},
+		{"older", "delete", false},
+		{"refund", "delete", true},
+		{"unconnected", "write", false},
+		{"table", "", false},
+	} {
+		m := mandate.Mandate{Domain: gatewayDomain, Grants: []mandate.Grant{{Action: c.action, Kind: c.kind}}}
+		if msg := kindBelowFloor(m, classes); (msg != "") != c.refused {
+			t.Errorf("%s as %q: %q", c.action, c.kind, msg)
+		}
+	}
+	// As shown on a draft: a guessed tool's class above its floor, a known one's
+	// equal; another domain's Card and a tool not stored show neither.
+	shown := map[string]any{"domain": "gateway", "grants": []any{
+		map[string]any{"action": "guessed"}, map[string]any{"action": "table"}, map[string]any{"action": "unconnected"}}}
+	withKindFloors(shown, classes)
+	g := jsonObjects(shown["grants"])
+	if g[0]["tool_class"] != "irreversible" || g[0]["kind_floor"] != "write" || g[1]["tool_class"] != "irreversible" || g[1]["kind_floor"] != "irreversible" ||
+		g[2]["tool_class"] != nil || g[2]["kind_floor"] != nil {
+		t.Errorf("shown: %v", g)
+	}
+	other := map[string]any{"domain": "orders", "grants": []any{map[string]any{"action": "guessed"}}}
+	if withKindFloors(other, classes); jsonObjects(other["grants"])[0]["kind_floor"] != nil {
+		t.Errorf("another domain's Card shows a floor: %v", other)
+	}
+	if (tooloutcome.ToolClass{Class: "delete"}).KindFloor() != "delete" {
+		t.Error("a tool with no floor stored floors below its class")
+	}
+}
+
+// A draft whose Card signs a kind below its tool's floor is refused when
+// it's submitted, in words that say the floor; one at the floor is taken,
+// and its grant as shown carries its tool's class and kind_floor, so the app offers only the
+// kinds KIFF keeps. The same Card issued directly is refused the same way,
+// and when the tools' classes can't be read a kind isn't taken unchecked.
+// Category: authority
+// Attack: a Card signs a tool a lower kind than the gateway would ever let a call have, so its words promise less than the call asks
+// Refused: the Card is refused at submit and at issue with the floor named
+func TestADraftsKindIsHeldToTheToolsFloor(t *testing.T) {
+	// A delete the gateway floors at delete (its app marks it destructive):
+	// a draft fills no openings for it, so its submit needs no digest.
+	tools := classedTools{"refund": {Class: "delete", Floor: "delete"}}
+	r := newDraftRig(t, WithMandatesToolTitles(tools))
+	withKind := func(id, kind string) map[string]any {
+		c := card(id, "rae")
+		c["grants"].([]map[string]any)[0]["kind"] = kind
+		return c
+	}
+	code, out := r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{withKind("rae-refund", "irreversible")}})
+	if msg, _ := out["error"].(string); code != http.StatusBadRequest || !strings.Contains(msg, "refund's kind is irreversible") || !strings.Contains(msg, "(delete)") {
+		t.Fatalf("a kind below the floor: %d %v", code, out)
+	}
+	code, out = r.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{withKind("rae-refund", "delete")}})
+	if code != http.StatusCreated {
+		t.Fatalf("a kind at the floor: %d %v", code, out)
+	}
+	cards, _ := out["cards"].([]any)
+	if len(cards) != 1 {
+		t.Fatalf("shown: %v", out)
+	}
+	grants := jsonObjects(cards[0].(map[string]any)["grants"])
+	if len(grants) != 1 || grants[0]["kind_floor"] != "delete" || grants[0]["tool_class"] != "delete" {
+		t.Errorf("the grant as shown: %v", grants)
+	}
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", withKind("rae-direct", "irreversible")); rr.Code != http.StatusBadRequest || !strings.Contains(rr.Body.String(), "below the lowest") {
+		t.Errorf("issued directly below the floor: %d %s", rr.Code, rr.Body.String())
+	}
+
+	blind := newDraftRig(t, WithMandatesToolTitles(unreadableClasses{}))
+	if code, out := blind.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{withKind("rae-refund", "irreversible")}}); code != http.StatusServiceUnavailable {
+		t.Errorf("a kind with the classes unread: %d %v", code, out)
+	}
+	if code, out := blind.submit(admin(), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{card("rae-refund", "rae")}}); code != http.StatusCreated {
+		t.Errorf("a Card with no kind and the classes unread: %d %v", code, out)
+	}
+}
+
+// A preview's tools can't send a floor stricter than their own class, or one
+// that isn't a class; none sent is the class itself.
+func TestAPreviewsFloorIsNoStricterThanItsClass(t *testing.T) {
+	const contract = refundCentsYAML
+	for _, c := range []struct {
+		class, floor string
+		ok           bool
+		want         string
+	}{
+		{"irreversible", "write", true, "write"},
+		{"irreversible", "", true, "irreversible"},
+		{"write", "irreversible", false, ""},
+		{"irreversible", "sometimes", false, ""},
+	} {
+		o, status, msg := overlayFor(admin(), contract, nil, map[string]overlayClass{"refund": {Class: c.class, Floor: c.floor}})
+		if (status == 0) != c.ok || (c.ok && o.classes["refund"].Floor != c.want) {
+			t.Errorf("%s floored at %q: %d %q %+v", c.class, c.floor, status, msg, o)
+		}
+	}
+}

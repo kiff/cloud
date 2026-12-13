@@ -759,6 +759,9 @@ type ToolClass struct {
 	Opens       json.RawMessage `json:"opens,omitempty"`
 	Conditioned bool            `json:"conditioned,omitempty"`
 	Unknown     bool            `json:"unknown,omitempty"`
+	// Floor is the lowest kind a Card may sign for the tool
+	// (ClassRecord.Floor).
+	Floor string `json:"floor,omitempty"`
 }
 
 type rawResp struct {
