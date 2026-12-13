@@ -9,6 +9,7 @@
    "name": "WRIKE_GET_ATTACHMENTS_URL",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Answers a public URL: anyone holding it opens the attachment with no sign-in, for as long as it lasts."
   }
  ]

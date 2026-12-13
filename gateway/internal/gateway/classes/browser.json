@@ -10,7 +10,7 @@
  "tools": [
   {
    "name": "browse_act",
-   "class": "irreversible",
+   "class": "irreversible", "kind": "irreversible",
    "condition": {"argument": "steps", "steps": true, "then": "write"}
   }
  ]

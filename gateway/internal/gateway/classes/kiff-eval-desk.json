@@ -7,9 +7,9 @@
   "searchTickets and fetchTicket only read."
  ],
  "tools": [
-  {"name": "searchTickets", "class": "read"},
-  {"name": "fetchTicket", "class": "read"},
-  {"name": "postReply", "class": "irreversible"},
-  {"name": "applyLabel", "class": "irreversible"}
+  {"name": "searchTickets", "class": "read", "kind": "read"},
+  {"name": "fetchTicket", "class": "read", "kind": "read"},
+  {"name": "postReply", "class": "irreversible", "kind": "irreversible"},
+  {"name": "applyLabel", "class": "irreversible", "kind": "irreversible"}
  ]
 }

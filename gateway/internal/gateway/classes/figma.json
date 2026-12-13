@@ -9,12 +9,14 @@
    "name": "FIGMA_RENDER_IMAGES_OF_FILE_NODES",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Calls Figma's GET /v1/images/{file_key}, which answers images, a map from node ids to the rendered images' URLs; Figma's file endpoints reference says \"the image assets will expire after 30 days\". The URLs are signed storage links: anyone holding one opens the design's rendered frames with no sign-in while it lasts. So the read hands out access, as Wrike's attachment URL does. It asked before only because no rule knows its render verb; this row holds it on purpose."
   },
   {
    "name": "FIGMA_GET_IMAGE_FILLS",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Calls Figma's GET /v1/files/{file_key}/images, which answers a map from image references to the URLs at which the file's images may be downloaded; Figma's reference says they \"will expire after no more than 14 days\". The URLs are signed storage links: anyone holding one downloads the images placed in the design with no sign-in while it lasts. So the read hands out access, as Wrike's attachment URL does."
   }
  ]

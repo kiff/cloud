@@ -11,18 +11,21 @@
    "name": "GOOGLESUPER_LIST_MEASUREMENT_PROTOCOL_SECRETS",
    "hands_out": "credential",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Answers each measurement protocol secret's value, which lets its holder send hits into the property."
   },
   {
    "name": "GOOGLESUPER_GET_PRESENTATION_PAGE_THUMBNAIL",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Calls Google Slides' presentations.pages.getThumbnail, which answers contentUrl. Google's Slides API reference says it \"has a default lifetime of 30 minutes\" and is \"tagged with the account of the requester. Anyone with the URL effectively accesses the image as the original requester.\" So whoever holds the link sees the slide with no sign-in while it lasts, and the read hands out access, as Dropbox's temporary link does."
   },
   {
    "name": "GOOGLESUPER_GET_PAGE_THUMBNAIL2",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Calls Google Slides' presentations.pages.getThumbnail, which answers contentUrl. Google's Slides API reference says it \"has a default lifetime of 30 minutes\" and is \"tagged with the account of the requester. Anyone with the URL effectively accesses the image as the original requester.\" So whoever holds the link sees the slide with no sign-in while it lasts, and the read hands out access, as Dropbox's temporary link does."
   }
  ]
