@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 
@@ -227,5 +228,21 @@ func TestTheKindChecksFindTheToolInAnyCase(t *testing.T) {
 	twins := map[string]tooloutcome.ToolClass{"Pay": {Class: "write", Floor: "write"}, "pay": {Class: "money", Floor: "money"}}
 	if tc, ok := toolClassOf(twins, "PAY"); !ok || tc.Class != "money" {
 		t.Errorf("two tools apart only in case: %+v %v", tc, ok)
+	}
+}
+
+// The draft check never lets a kind through unchecked: when the tools'
+// classes can't be read, a drafted kind is answered 503, and a Card with no
+// kind isn't held up by it.
+func TestTheDraftCheckRefusesAKindItCantCheck(t *testing.T) {
+	h := &MandatesHandler{titles: unreadableClasses{}, logger: testLogger()}
+	req := httptest.NewRequest(http.MethodPost, "/v1/me/agent-drafts", nil)
+	kinded := mandate.Mandate{Domain: gatewayDomain, Grants: []mandate.Grant{{Action: "refund", Kind: "irreversible"}}}
+	if status, msg := h.draftKindRefusal(req, "t1", kinded); status != http.StatusServiceUnavailable || !strings.Contains(msg, "can't be checked") {
+		t.Errorf("a kind with the classes unread: %d %q", status, msg)
+	}
+	plain := mandate.Mandate{Domain: gatewayDomain, Grants: []mandate.Grant{{Action: "refund"}}}
+	if status, msg := h.draftKindRefusal(req, "t1", plain); status != 0 {
+		t.Errorf("a Card with no kind, the classes unread: %d %q", status, msg)
 	}
 }
