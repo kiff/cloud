@@ -1,36 +1,11 @@
 {
  "pinned_by": "planque's internal/connector/kiffclasses (its SOURCE names the commit)",
- "commit": "97b23fe5362e05978243868b2fb4537e3c16e548",
+ "commit": "58a0670d2a32ee106921f39327afbfc80d3ec147",
  "awaiting_pin": [
   "airtable.json",
-  "ashby.json",
-  "bexio.json",
-  "bitbucket.json",
-  "confluence.json",
-  "dropbox.json",
-  "excel.json",
-  "figma.json",
-  "github.json",
-  "google-maps.json",
-  "googledocs.json",
-  "googledrive.json",
-  "googlephotos.json",
-  "googlesuper.json",
-  "hubspot.json",
-  "lexoffice.json",
-  "moneybird.json",
   "notion.json",
-  "one-drive.json",
-  "pipedrive.json",
-  "salesforce.json",
-  "sevdesk.json",
-  "supabase.json",
-  "whatsapp.json",
-  "youtube.json",
-  "zendesk.json",
   "zoho-books.json",
-  "zoho-invoice.json",
-  "zoho.json"
+  "zoho-invoice.json"
  ],
  "tables": [
   {
