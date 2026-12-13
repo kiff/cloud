@@ -7,5 +7,5 @@ import "testing"
 // which the connection service hands out as a presigned link that opens
 // with no sign-in. The person may not say they only read.
 func TestAZohoInvoicePrintGetsNoPersonRead(t *testing.T) {
-	fileDownloadGetsNoPersonRead(t, "zoho_invoice", "ZOHO_INVOICE_PRINT_INVOICES", "ZOHO_INVOICE_PRINT_ESTIMATES")
+	fileDownloadGetsNoPersonRead(t, "zoho-invoice", "ZOHO_INVOICE_PRINT_INVOICES", "ZOHO_INVOICE_PRINT_ESTIMATES")
 }
