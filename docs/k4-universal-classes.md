@@ -97,7 +97,9 @@ the alias, unknown and closed. Nothing stored changes.
    wrong or missing kind stops the gateway at start. A kind never lowers a class, since a row only raises: a reviewed
    `kind: read` on a tool a name raises (a read of users, a gift card) stays raised, and one on a tool held only as
    unknown stays held as unknown and asks as before. Those last are listed in `heldAsUnknownReads`, so each is seen and
-   decided on its own. A row marked `draft: true` (one no person has checked against the vendor's reference yet) only
+   decided on its own: it keeps asking, or it gets a reviewed `irreversible` row, which clears unknown, so a Card's
+   count answers it. Such a row says `does: held` (the call reads, and review keeps it irreversible) and a `why` that
+   says what its answer carries; `TestTheReadsHeldAsUnknownAreReviewedIrreversible` names each. A row marked `draft: true` (one no person has checked against the vendor's reference yet) only
    raises: it never makes a call reviewed, proved, known or named, and it carries no condition, operation, fixed
    argument, invoice read or category opening. Held by `TestEveryClassTableRowSaysItsKind`,
    `TestATableWhoseKindDisagreesIsNotRead`, `TestAReviewedReadKindNeverLowersWhatTheNameSays`,

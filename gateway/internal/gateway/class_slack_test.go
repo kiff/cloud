@@ -21,9 +21,9 @@ var slackbotPlainWrites = []string{
 
 func TestTheSlackTablesKeepTheirReview(t *testing.T) {
 	checkClassTable(t, "classes/slack.json", "slack", 165, slackPlainWrites,
-		map[Class]int{ClassRead: 71, ClassWrite: 17, ClassIrreversible: 57, ClassDelete: 20, ClassMoney: 0})
+		map[Class]int{ClassRead: 64, ClassWrite: 17, ClassIrreversible: 64, ClassDelete: 20, ClassMoney: 0})
 	checkClassTable(t, "classes/slackbot.json", "slackbot", 105, slackbotPlainWrites,
-		map[Class]int{ClassRead: 42, ClassWrite: 12, ClassIrreversible: 37, ClassDelete: 14, ClassMoney: 0})
+		map[Class]int{ClassRead: 41, ClassWrite: 12, ClassIrreversible: 38, ClassDelete: 14, ClassMoney: 0})
 }
 
 // Slack tools the table decides, served the way the managed route serves them.
