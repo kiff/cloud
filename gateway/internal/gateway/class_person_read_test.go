@@ -71,6 +71,10 @@ func TestACallNamingMoneyOnAPersonReadToolIsMoney(t *testing.T) {
 		{"path": "/v1/charges", "Currency": "eur"},
 		{"params": map[string]any{"unit_amount": "500"}},
 		{"items": []any{map[string]any{"amount_due": 1}}},
+		{"price": 500}, {"total": "50.00"}, {"cost": 1}, {"fee": 2}, {"cents": 500}, {"sum": 3}, {"amt": 4},
+		{"totalPrice": 9}, {"line_items": []any{map[string]any{"price": 500}}},
+		{"montant": 5}, {"importe": 6}, {"betrag": 7},
+		{"value": "€50"}, {"note": "50.00 EUR"}, {"q": "USD 12"},
 	} {
 		p, err := details.params(args)
 		if err != nil {
@@ -80,11 +84,19 @@ func TestACallNamingMoneyOnAPersonReadToolIsMoney(t *testing.T) {
 			t.Errorf("%v: class %v floor %v, want money and money", args, p[ClassParam], p[ClassFloorParam])
 		}
 	}
-	p, err := details.params(map[string]any{"path": "/v1/customers", "amount": ""})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if p[ClassParam] != string(ClassIrreversible) || p[ClassFloorParam] != string(ClassRead) || p[ClassByParam] != ClassByUnknown {
-		t.Errorf("no amount or currency: class %v floor %v by %v", p[ClassParam], p[ClassFloorParam], p[ClassByParam])
+	// No money word as a whole part of a name, and no text written as money:
+	// the call keeps its class and its read floor.
+	for _, args := range []map[string]any{
+		{"path": "/v1/customers", "amount": ""},
+		{"note": "summary"}, {"summary": "monthly"}, {"feedback": "ok"}, {"costume": "x"}, {"totality": "x"},
+		{"customer": "cus_1", "limit": 10}, {"q": "invoices from 2026"},
+	} {
+		p, err := details.params(args)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if p[ClassParam] != string(ClassIrreversible) || p[ClassFloorParam] != string(ClassRead) || p[ClassByParam] != ClassByUnknown {
+			t.Errorf("%v: class %v floor %v by %v, want irreversible, read, unknown", args, p[ClassParam], p[ClassFloorParam], p[ClassByParam])
+		}
 	}
 }
