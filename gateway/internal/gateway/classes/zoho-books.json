@@ -1,0 +1,30 @@
+{
+ "app": "zoho-books",
+ "what": "Zoho Books (zoho-books): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
+ "rule": [
+  "A read that answers a credential or a link anyone holding it can use is never a plain read: it's irreversible and asks its owner on every call (hands_out)."
+ ],
+ "tools": [
+  {
+   "name": "ZOHO_BOOKS_BULK_PRINT_INVOICES",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Calls Zoho Books' bulk print (GET /invoices/print), which exports the invoices it names as one PDF (\"Export invoices as pdf and print them\"). It answers with a file, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the documents, so it hands out a link and asks every call."
+  },
+  {
+   "name": "ZOHO_BOOKS_PRINT_BULK_ESTIMATES",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Calls Zoho Books' bulk print (GET /estimates/print), which exports the estimates it names as one PDF (\"Export estimates as pdf and print them\"). It answers with a file, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the documents, so it hands out a link and asks every call."
+  },
+  {
+   "name": "ZOHO_BOOKS_PRINT_BULK_SALES_ORDERS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Calls Zoho Books' bulk print (GET /salesorders/print), which exports the sales orders it names as one PDF (\"Export sales orders as pdf and print them\"). It answers with a file, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the documents, so it hands out a link and asks every call."
+  }
+ ]
+}
