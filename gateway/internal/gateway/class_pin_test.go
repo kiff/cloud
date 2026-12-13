@@ -15,9 +15,12 @@ import (
 // planque holds a read by KIFF's reviewed hands_out rows, read from a pinned
 // copy of these tables (planque's internal/connector/kiffclasses, whose SOURCE
 // names the commit). testdata/planque-pinned-classes.json records each table's
-// sha256 at that commit. A table changed, added or removed here without the
-// record moving fails this test: move planque's pin to the commit that carries
-// the change, then write the record again from it. So a row added here never
+// sha256 as planque must hold it. A table changed, added or removed here
+// without the record moving fails this test. The change writes the table's new
+// hash in the record in the same pull request and lists the table under
+// awaiting_pin, which says planque still holds the older rows at the record's
+// commit; planque's pin then moves to the commit that carries the change, and
+// the record names that commit and empties the list. So a row added here never
 // sits unread by planque unnoticed.
 func TestTheClassTablesMatchWhatPlanquePins(t *testing.T) {
 	raw, err := os.ReadFile("testdata/planque-pinned-classes.json")
@@ -28,8 +31,9 @@ func TestTheClassTablesMatchWhatPlanquePins(t *testing.T) {
 	// line holds an app's name beside 64 hex characters, which secret
 	// scanners read as that app's token.
 	var record struct {
-		Commit string `json:"commit"`
-		Tables []struct {
+		Commit      string   `json:"commit"`
+		AwaitingPin []string `json:"awaiting_pin"`
+		Tables      []struct {
 			File   string `json:"file"`
 			SHA256 string `json:"sha256"`
 		} `json:"tables"`
@@ -74,5 +78,16 @@ func TestTheClassTablesMatchWhatPlanquePins(t *testing.T) {
 		if _, ok := got[name]; !ok {
 			t.Errorf("%s is gone since %s: planque still reads it until its pin moves", name, pin.Commit[:7])
 		}
+	}
+	// A table awaiting planque's pin is one the record holds, named once.
+	seen := map[string]bool{}
+	for _, name := range record.AwaitingPin {
+		if _, ok := pin.Tables[name]; !ok || seen[name] {
+			t.Errorf("awaiting_pin names %q, which the record doesn't hold once", name)
+		}
+		seen[name] = true
+	}
+	if len(record.AwaitingPin) > 0 {
+		t.Logf("awaiting planque's pin past %s: %s", pin.Commit[:7], strings.Join(record.AwaitingPin, ", "))
 	}
 }

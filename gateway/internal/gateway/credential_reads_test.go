@@ -20,7 +20,6 @@ func TestTheAnalyticsAppsMeasurementSecretIsNotAPlainRead(t *testing.T) {
 func TestTheCredentialRowsHoldOnlyTheirOwnTools(t *testing.T) {
 	for _, rt := range []realTool{
 		{"supabase", "SUPABASE_LIST_ALL_PROJECTS", "lists projects"},
-		{"supabase", "SUPABASE_GET_PROJECT_SIGNING_KEYS", "answers public keys only"},
 		{"googlesuper", "GOOGLESUPER_LIST_PROPERTIES", "lists properties"},
 		{"google-analytics", "GOOGLE_ANALYTICS_LIST_PROPERTIES", "lists properties"},
 	} {

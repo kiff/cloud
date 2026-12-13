@@ -80,12 +80,16 @@ the alias, unknown and closed. Nothing stored changes.
    (design/class-by-kind.md, step 2).
    planque reads these rows from a pinned copy (its `internal/connector/kiffclasses`, whose `SOURCE` names the commit).
    `testdata/planque-pinned-classes.json` records each table's sha256 at that commit, and
-   `TestTheClassTablesMatchWhatPlanquePins` fails when a table here changes, appears or goes without it: move planque's pin
-   to the commit that carries the change, then write the record again from that commit's tables.
+   `TestTheClassTablesMatchWhatPlanquePins` fails when a table here changes, appears or goes without it. A change writes the
+   table's new hash in the record in the same pull request and lists the table under `awaiting_pin`, which says planque
+   still holds the older rows at the record's commit. planque's pin then moves to the commit that carries the change, and the
+   record names that commit and empties the list.
    Some reads hand out a link only by what the call asks for: OneDrive's item reads answer
    `@microsoft.graph.downloadUrl`, a no-sign-in download link valid about an hour, when their select or expand (Graph's own `$select` and `$expand` too) names it, and Wrike's task, folder and account
    attachment reads answer each attachment's public URL, which opens the file with no sign-in for 24 hours, when the call
-   sends `withUrls` (a flag holds it whatever its value, so `false` asks too). An
+   sends `withUrls` (a flag holds it whatever its value, so `false` asks too). Stripe's Apps secret reads answer a secret's
+   plaintext only when `expand` names `payload`, so such a call hands out a credential and asks every call; without it, they
+   stay reads. An
    app's table says so with `hands_out_when` (the arguments, the field names, `hands_out` and the why), which holds for every
    tool of the app: a call whose named argument holds one of the names, in any case, or a value KIFF can't read as text or
    a list of text, is `irreversible` on review and asks every call (`each_call`). Any other call of the tool keeps its
