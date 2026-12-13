@@ -4,6 +4,30 @@
  "rule": [
   "A read that answers a credential or a link anyone holding it can use is never a plain read: it's irreversible and asks its owner on every call (hands_out)."
  ],
+ "hands_out_when": [
+  {
+   "arguments": [
+    "accept"
+   ],
+   "names": [
+    "pdf"
+   ],
+   "hands_out": "link",
+   "why": "Zoho Books's single-document reads (an invoice, a sales order, a credit note) take accept, \"json/ pdf/ html\": with pdf the answer is the document itself as a PDF file, which the connection service hands out as a presigned link that opens it with no sign-in, as the bulk prints and exports this table holds. A call that asks for json or html answers the record and stays as its row or the rules class it."
+  },
+  {
+   "arguments": [
+    "print"
+   ],
+   "names": [
+    "true",
+    "1",
+    "yes"
+   ],
+   "hands_out": "link",
+   "why": "Zoho Books's single-document reads take print, \"Print the exported pdf\": the answer is then the PDF, handed out as a presigned link with no sign-in. A call that doesn't send print stays as its row or the rules class it; one that sends it false asks too, since a flag is read as naming it."
+  }
+ ],
  "tools": [
   {
    "name": "ZOHO_BOOKS_BULK_PRINT_INVOICES",

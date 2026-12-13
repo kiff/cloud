@@ -2,6 +2,7 @@
  "pinned_by": "planque's internal/connector/kiffclasses (its SOURCE names the commit)",
  "commit": "97b23fe5362e05978243868b2fb4537e3c16e548",
  "awaiting_pin": [
+  "airtable.json",
   "ashby.json",
   "bexio.json",
   "bitbucket.json",
@@ -18,6 +19,7 @@
   "hubspot.json",
   "lexoffice.json",
   "moneybird.json",
+  "notion.json",
   "one-drive.json",
   "pipedrive.json",
   "salesforce.json",
@@ -39,7 +41,7 @@
   {
    "file": "airtable.json",
    "sha256":
-    "3bd054710d28cc3fb1f1b31fc8d712ab8ba429c2eafd39928ec0b2f37df2b56d"
+    "9376fbbafd0d8bb0d91485c9b054a107d36723c9ab2f51046af6df8530403a5a"
   },
   {
    "file": "asana.json",
@@ -187,6 +189,11 @@
     "0ad472c4131d65394a997240cfb10e0eeafa7111343492c1efced82505c99393"
   },
   {
+   "file": "notion.json",
+   "sha256":
+    "57b041a28503c8d3b470fcc44e90f9a35b07665460327fc85b3a3c3170a55294"
+  },
+  {
    "file": "one-drive.json",
    "sha256":
     "8f8323d3f453e7fe611e2e7ee5ccb2c2c380a46af48ece6ff508d05c723e841e"
@@ -274,12 +281,12 @@
   {
    "file": "zoho-books.json",
    "sha256":
-    "7a0b0027de285de2f78215feb46fc7bca8e5cc652bd2dbde7eb42d7e04231898"
+    "c557b3cf5bcc67d20a8af1380fd6f6b5dd0fe56311b05b190478df4858aab491"
   },
   {
    "file": "zoho-invoice.json",
    "sha256":
-    "cced3174735a7e6f7b39fc1840b0d004e2264906ffe5d64edf4aeefce500e597"
+    "07279e521a8a03a53c1ea2c2c69a10ad1eae27fa9eb54e71863953a04fd10a41"
   },
   {
    "file": "zoho.json",
