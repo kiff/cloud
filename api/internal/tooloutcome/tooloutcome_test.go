@@ -255,7 +255,7 @@ func TestPostgresReadsToolTitles(t *testing.T) {
 	}
 }
 
-// The stored floor is read beside the class: a row with none yet ('', or a
+// The stored floor is read beside the class: a row with none yet (an empty one, or a
 // table the gateway hasn't added the column to) floors at its own class, so
 // a Card is never let sign below what the gateway would floor.
 func TestPostgresReadsTheClassFloor(t *testing.T) {
