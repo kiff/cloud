@@ -49,7 +49,7 @@
   {
    "file": "ashby.json",
    "sha256":
-    "cf94c310793c7503dbe08fb74d951a29fce844686d833ada525a202f487a1e56"
+    "3181d02d41c27201c822c037c180800a84f4ffa5eb33055b4e56d1356e3e477b"
   },
   {
    "file": "bexio.json",
@@ -274,12 +274,12 @@
   {
    "file": "zoho-books.json",
    "sha256":
-    "9798d02f363e035ae64469ed8c7bada3024924ad2e1cd810018bceb3a5cad0ac"
+    "7a0b0027de285de2f78215feb46fc7bca8e5cc652bd2dbde7eb42d7e04231898"
   },
   {
    "file": "zoho-invoice.json",
    "sha256":
-    "3e63cf47284b68c7ad346df504f471c877fc2f6b4093dbfb467301b77960d06d"
+    "cced3174735a7e6f7b39fc1840b0d004e2264906ffe5d64edf4aeefce500e597"
   },
   {
    "file": "zoho.json",

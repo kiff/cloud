@@ -18,6 +18,13 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Calls Ashby's report.synchronous, which answers reportData.url, a \"Presigned S3 URL to download the completed report data directly\", when resultStyle is url, and also under the default inline style for any completed report above the inline cap. Anyone holding it downloads the report's rows with no sign-in while it lasts, and no argument keeps it out. So the read hands out access, and no one may say it only reads."
+  },
+  {
+   "name": "ASHBY_GET_FILE_INFO",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Calls Ashby's file.info, which \"Retrieve[s] a download URL\" for the file a handle names (a resume, an offer letter, a signed offer document, a take-home submission), on Amazon S3. Anyone holding the URL downloads the candidate's file with no sign-in while it lasts. So the read hands out access, and no one may say it only reads."
   }
  ]
 }

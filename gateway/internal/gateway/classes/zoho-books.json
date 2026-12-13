@@ -25,6 +25,48 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Calls Zoho Books' bulk print (GET /salesorders/print), which exports the sales orders it names as one PDF (\"Export sales orders as pdf and print them\"). It answers with a file, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the documents, so it hands out a link and asks every call."
+  },
+  {
+   "name": "ZOHO_BOOKS_BULK_EXPORT_INVOICES_PDF",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Calls Zoho Books' bulk export (GET /invoices/pdf), which exports the invoices it names as one PDF (\"Maximum of 25 invoices can be exported in a single pdf\"). It answers with a file, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the documents, so it hands out a link and asks every call."
+  },
+  {
+   "name": "ZOHO_BOOKS_EXPORT_BULK_ESTIMATES_PDF",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Calls Zoho Books' bulk export of estimates (GET /estimates/pdf), which exports the estimates it names as one PDF. It answers with a file, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the documents, so it hands out a link and asks every call."
+  },
+  {
+   "name": "ZOHO_BOOKS_EXPORT_SALES_ORDERS_PDF",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Calls Zoho Books' bulk export of sales orders (GET /salesorders/pdf), which exports the sales orders it names as one PDF. It answers with a file, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the documents, so it hands out a link and asks every call."
+  },
+  {
+   "name": "ZOHO_BOOKS_GET_INVOICE_ATTACHMENT",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Calls Zoho Books' invoice attachment read, which \"Returns the file attached to the invoice\". It answers with a file, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the documents, so it hands out a link and asks every call."
+  },
+  {
+   "name": "ZOHO_BOOKS_GET_BILL_ATTACHMENT",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Calls Zoho Books' bill attachment read, which returns the file attached to the bill. It answers with a file, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the documents, so it hands out a link and asks every call."
+  },
+  {
+   "name": "ZOHO_BOOKS_GET_SALES_ORDER_ATTACHMENT",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Calls Zoho Books' sales order attachment read, which returns the file attached to the sales order. It answers with a file, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the documents, so it hands out a link and asks every call."
   }
  ]
 }
