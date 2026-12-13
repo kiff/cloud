@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -226,8 +227,16 @@ func TestTheKindChecksFindTheToolInAnyCase(t *testing.T) {
 		t.Errorf("REFUND as shown: %v", g)
 	}
 	twins := map[string]tooloutcome.ToolClass{"Pay": {Class: "write", Floor: "write"}, "pay": {Class: "money", Floor: "money"}}
-	if tc, ok := toolClassOf(twins, "PAY"); !ok || tc.Class != "money" {
-		t.Errorf("two tools apart only in case: %+v %v", tc, ok)
+	for _, name := range []string{"PAY", "Pay", "pay"} {
+		if tc, ok := toolClassOf(twins, name); !ok || tc.Class != "money" {
+			t.Errorf("%s, of two tools apart only in case: %+v %v", name, tc, ok)
+		}
+	}
+	// The looser twin named exactly: its draft is still held to the stricter.
+	twinTools := classedTools{"Refund": {Class: "write", Floor: "write"}, "refund": {Class: "delete", Floor: "irreversible"}}
+	tr := newDraftRig(t, WithMandatesToolTitles(twinTools))
+	if code, out := tr.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{named("rae-refund", "Refund", "irreversible")}}); code != http.StatusBadRequest || !strings.Contains(fmt.Sprint(out["error"]), "below its class (delete)") {
+		t.Errorf("the looser twin, named exactly, drafted below the stricter: %d %v", code, out)
 	}
 }
 

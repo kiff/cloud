@@ -112,15 +112,14 @@ func withKindFloors(card map[string]any, classes map[string]tooloutcome.ToolClas
 }
 
 // toolClassOf is the stored class of the tool a grant names, found as a call
-// finds its grant: the exact name first, else one that differs only in case
+// finds its grant: by every stored name equal to it but for case
 // (Mandate.grantsFor matches with EqualFold, and validation upper-cases
-// names). A grant naming REFUND is held to refund's class, never let past it.
-// Two stored tools that differ only in case give the stricter of the two,
-// class first, then floor.
+// names), the exact one no different from the rest. A grant naming REFUND is
+// held to refund's class, never let past it, and of stored tools that differ
+// only in case (gateway.tools' names are case-sensitive), the strictest
+// decides, class first, then floor, since a call to any of them meets the
+// grant.
 func toolClassOf(classes map[string]tooloutcome.ToolClass, action string) (tooloutcome.ToolClass, bool) {
-	if tc, ok := classes[action]; ok {
-		return tc, true
-	}
 	var out tooloutcome.ToolClass
 	found := false
 	for name, tc := range classes {
