@@ -152,6 +152,20 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download workflow run logs), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. GitHub's own answer is a redirect URL to the logs, which opens with no sign-in until it expires."
+  },
+  {
+   "name": "GITHUB_GET_GIST",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the gist with its html_url, its git_pull_url and each file's raw_url. GitHub's docs on secret gists: \"Secret gists aren't private. If you send the URL of a secret gist to a friend, they'll be able to see it.\" So on a secret gist the answer is a link that opens it, with no sign-in, to whoever holds it. The tool takes nothing that leaves the links out, so it hands out access."
+  },
+  {
+   "name": "GITHUB_GET_GIST_REVISION",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the gist at a revision with the same links (html_url, git_pull_url, each file's raw_url): on a secret gist, a link that opens it with no sign-in to whoever holds it, as GitHub's docs on secret gists say. The tool takes nothing that leaves the links out, so it hands out access."
   }
  ]
 }
