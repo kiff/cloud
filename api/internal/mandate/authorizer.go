@@ -727,6 +727,19 @@ func (a *Authorizer) Covers(ctx context.Context, tenantID string, req Request) (
 	return AnyGrantsAction(ms, req), nil
 }
 
+// KindClass is the class the call is decided by once the owner's signed
+// kinds are read (KindClass over the subject's Cards).
+func (a *Authorizer) KindClass(ctx context.Context, tenantID string, req Request) (string, error) {
+	if a == nil {
+		return req.Class, nil
+	}
+	ms, err := a.store.ForSubject(ctx, tenantID, req.Subject)
+	if err != nil {
+		return "", fmt.Errorf("%w: load mandates: %v", ErrUsageUnavailable, err)
+	}
+	return KindClass(ms, req, a.now()), nil
+}
+
 // lockAttempts bounds how often discovery restarts when the Card set
 // keeps changing under it. Past that the answer cannot be established,
 // and the check fails closed.
