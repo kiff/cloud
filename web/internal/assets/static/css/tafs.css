@@ -458,3 +458,34 @@ body.site .dk-word{font-weight:900;letter-spacing:-.07em;line-height:.8;font-siz
 .dk-others a{color:#fff;font-weight:700;text-decoration:underline}
 .dk-hero .lang-row{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:28px;font-weight:700;font-size:.95rem}
 .dk-hero .lang-row a{color:inherit;opacity:.8}.dk-hero .lang-row a[aria-current]{opacity:1;text-decoration:underline}
+
+/* The order system page (/tafs/order-system, tafs_order_system.templ): its
+   colour screen, the jobs a shop can hand over, then the guide on ink. */
+.os{--c:var(--orange);--t:var(--ink);--a:var(--lemon)}
+.os-hero{min-height:min(78vh,700px)}
+body.site .os-title{font-weight:900;letter-spacing:-.05em;line-height:.9;font-size:clamp(3rem,9vw,8rem);margin:0 0 .3em -.02em;max-width:12ch}
+.os-lead{font-weight:700;font-size:clamp(1.1rem,1.9vw,1.55rem);letter-spacing:-.02em;line-height:1.3;max-width:46ch;margin:0}
+.os-jobs{background:var(--ink);padding:80px max(18px,6vw) 30px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
+.os-job{background:var(--paper);color:var(--ink);border-radius:24px;padding:22px 24px;box-shadow:0 10px 0 var(--c);display:flex;flex-direction:column;gap:8px}
+.os-job:nth-child(odd){transform:rotate(-1.5deg)}.os-job:nth-child(even){transform:rotate(1.2deg)}
+.os-job b{font-weight:900;font-size:1.35rem;letter-spacing:-.02em}
+.os-job p{margin:0;font-weight:600;line-height:1.4}
+.os-tested{align-self:flex-start;margin-top:6px;background:var(--mint);color:var(--ink);border-radius:999px;padding:5px 12px;font-weight:800;font-size:.85rem}
+.os-body{background:var(--ink);color:#fff;padding:60px max(18px,6vw) 40px;max-width:980px}
+.os-body h2{font-weight:900;letter-spacing:-.03em;font-size:clamp(1.8rem,3.4vw,2.6rem);margin:56px 0 18px}
+.os-body p{line-height:1.55;max-width:70ch}
+.os-points{display:grid;gap:14px;padding-left:1.1em;margin:0;max-width:72ch;line-height:1.55}
+.os-points b{font-weight:800}
+.os-note{background:rgb(255 255 255 / .07);border-left:4px solid var(--c);padding:12px 16px;border-radius:8px}
+.os-steps li{font-size:1.05rem}
+.os-steps li p{margin:0}
+.os-body code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:rgb(255 255 255 / .1);border-radius:6px;padding:1px 6px}
+.os-code{background:#0b0a0e;border:2px solid rgb(255 255 255 / .12);border-radius:16px;padding:18px 20px;overflow-x:auto;font-size:.9rem;line-height:1.55;max-width:100%}
+.os-code code{background:none;padding:0;white-space:pre}
+.os-table{border-collapse:collapse;width:100%;max-width:840px;margin:8px 0 14px}
+.os-table th,.os-table td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:2px solid rgb(255 255 255 / .1);line-height:1.45}
+.os-table th{font-weight:800;color:var(--c)}
+.os-q{padding:16px 0;border-top:2px solid rgb(255 255 255 / .1);max-width:72ch}
+.os-q b{font-weight:800;font-size:1.1rem}.os-q p{margin:6px 0 0}
+.os-cta{padding-top:40px}
+@media (max-width:760px){.os-jobs{grid-template-columns:minmax(0,1fr);padding:60px 18px 20px}.os-body{padding:40px 18px 30px}.os-table th,.os-table td{padding:10px 8px}}

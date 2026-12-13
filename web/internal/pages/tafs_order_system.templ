@@ -1,0 +1,112 @@
+package pages
+
+import (
+	"strconv"
+
+	"github.com/kiff/cloud/web/internal/assets"
+	"github.com/kiff/cloud/web/internal/components"
+)
+
+// TafsOrderSystem is /tafs/order-system in w's language: a shop's own
+// software handing a taf work through a door From another application. Its
+// colour screen with the jobs a shop can hand over, what it gets, how to set
+// it up, the two requests, limits, keys and questions, Get tafs, then /tafs's
+// footer.
+templ TafsOrderSystem(w tafsWords, o orderSystemWords) {
+	{{ page := "/tafs/order-system" }}
+	@components.LayoutBare(o.Title+" · tafs", o.Lead, "css/fonts.css", "css/tafs.css") {
+		<main id="main" class="os">
+			<section class="dk-hero os-hero">
+				<div class="dk-top">
+					<a class="brand" href={ w.path("/tafs") }><img src={ assets.URL("img/tafs/tafs-mascot-128.png") } alt="" width="40" height="40"/><span>tafs</span></a>
+					<nav><a href={ templ.SafeURL(string(w.path("/tafs")) + "#pricing") }>{ w.Pricing }</a><a href={ w.path("/tafs/download") }>{ w.Download }</a></nav>
+				</div>
+				<span class="dk-kicker">{ o.Kicker }</span>
+				<h1 class="os-title">{ o.Title }</h1>
+				<p class="os-lead">{ o.Lead }</p>
+			</section>
+			<section class="os-jobs">
+				for _, j := range o.Jobs {
+					<div class="os-job">
+						<b>{ j.Name }</b>
+						<p>{ j.Line }</p>
+						if j.Tested {
+							<span class="os-tested">✓ { o.Tested }</span>
+						}
+					</div>
+				}
+			</section>
+			<section class="os-body">
+				<h2>{ o.GetHead }</h2>
+				<ul class="os-points">
+					for _, p := range o.Get {
+						<li><b>{ p.Head }</b>{ " " }@osLine(p.Text)</li>
+					}
+				</ul>
+				<h2>{ o.SetupHead }</h2>
+				<p class="os-note">{ o.SetupNote }</p>
+				<ol class="dk-steps os-steps">
+					for i, s := range o.Steps {
+						<li><span class="dk-n" aria-hidden="true">{ strconv.Itoa(i + 1) }</span><p><b>{ s.Head }</b>{ " " }{ s.Text }</p></li>
+					}
+				</ol>
+				<h2>{ o.SendHead }</h2>
+				<p>{ o.SendIntro }</p>
+				<pre class="os-code" lang="en"><code>{ o.SendCode }</code></pre>
+				<ul class="os-points">
+					for _, p := range o.Send {
+						<li><b>{ p.Head }</b>{ " " }@osLine(p.Text)</li>
+					}
+				</ul>
+				<h2>{ o.ReadHead }</h2>
+				<pre class="os-code" lang="en"><code>{ o.ReadCode }</code></pre>
+				<p>@osLine(o.ReadIntro)</p>
+				<table class="os-table">
+					<thead><tr><th>{ o.StatusCol }</th><th>{ o.MeansCol }</th></tr></thead>
+					<tbody>
+						for _, s := range o.Statuses {
+							<tr><td>@osLine(s.Head)</td><td>@osLine(s.Text)</td></tr>
+						}
+					</tbody>
+				</table>
+				<p>{ o.ReadText }</p>
+				<h2>{ o.LimitsHead }</h2>
+				<ul class="os-points">
+					for _, l := range o.Limits {
+						<li>@osLine(l)</li>
+					}
+				</ul>
+				<h2>{ o.KeysHead }</h2>
+				<ul class="os-points">
+					for _, p := range o.Keys {
+						<li>
+							if p.Head != "" {
+								<b>@osLine(p.Head)</b>{ " " }
+							}
+							@osLine(p.Text)
+						</li>
+					}
+				</ul>
+				<h2>{ o.QHead }</h2>
+				for _, q := range o.Questions {
+					<div class="os-q"><b>{ q.Head }</b><p>{ q.Text }</p></div>
+				}
+			</section>
+			<div class="dk-cta os-cta">
+				<a href={ w.path("/tafs/download") }>{ o.CTA } <i aria-hidden="true">→</i></a>
+			</div>
+		</main>
+		@tafsFooter(w, page)
+	}
+}
+
+// osLine draws a line with its `code` runs as code.
+templ osLine(s string) {
+	for _, sp := range osSpans(s) {
+		if sp.Code {
+			<code>{ sp.Text }</code>
+		} else {
+			{ sp.Text }
+		}
+	}
+}
