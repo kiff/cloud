@@ -1,0 +1,83 @@
+{
+ "app": "notion",
+ "what": "Notion (notion): the reviewed rows for the tools whose class their names and their read-only marks don't say alone. A tool not listed here is classed by the rules, as before.",
+ "rule": [
+  "A read whose answer would carry a Notion-hosted file's one-hour public link stays a read only because planque takes the link out first (hosted file links stripped by planque).",
+  "A read that writes a hosted file's link into text (the page's markdown) hands it out: planque takes out file objects, not links inside text."
+ ],
+ "tools": [
+  {
+   "name": "NOTION_FETCH_BLOCK_CONTENTS",
+   "class": "read",
+   "kind": "read",
+   "why": "Reads a block's children (Notion's retrieve block children). Notion answers each Notion-hosted file there (an image, file or PDF block, a cover, an icon, a files property) with \"a temporary public url valid for 1 hour\" (Notion's file object reference), which opens the file without an account; planque takes every such file object out of the answer before it reaches the taf, so the read hands out nothing (hosted file links stripped by planque). A file the person linked from elsewhere (an external file) has no expiry and stays."
+  },
+  {
+   "name": "NOTION_FETCH_ALL_BLOCK_CONTENTS",
+   "class": "read",
+   "kind": "read",
+   "why": "Reads every child block of a page or block, page by page (Notion's retrieve block children). Notion answers each Notion-hosted file there (an image, file or PDF block, a cover, an icon, a files property) with \"a temporary public url valid for 1 hour\" (Notion's file object reference), which opens the file without an account; planque takes every such file object out of the answer before it reaches the taf, so the read hands out nothing (hosted file links stripped by planque). A file the person linked from elsewhere (an external file) has no expiry and stays."
+  },
+  {
+   "name": "NOTION_FETCH_BLOCK_METADATA",
+   "class": "read",
+   "kind": "read",
+   "why": "Reads one block (Notion's retrieve a block). Notion answers each Notion-hosted file there (an image, file or PDF block, a cover, an icon, a files property) with \"a temporary public url valid for 1 hour\" (Notion's file object reference), which opens the file without an account; planque takes every such file object out of the answer before it reaches the taf, so the read hands out nothing (hosted file links stripped by planque). A file the person linked from elsewhere (an external file) has no expiry and stays."
+  },
+  {
+   "name": "NOTION_RETRIEVE_PAGE",
+   "class": "read",
+   "kind": "read",
+   "why": "Reads a page's properties, cover and icon (Notion's retrieve a page). Notion answers each Notion-hosted file there (an image, file or PDF block, a cover, an icon, a files property) with \"a temporary public url valid for 1 hour\" (Notion's file object reference), which opens the file without an account; planque takes every such file object out of the answer before it reaches the taf, so the read hands out nothing (hosted file links stripped by planque). A file the person linked from elsewhere (an external file) has no expiry and stays."
+  },
+  {
+   "name": "NOTION_FETCH_DATABASE",
+   "class": "read",
+   "kind": "read",
+   "why": "Reads a database's schema, cover and icon (Notion's retrieve a database). Notion answers each Notion-hosted file there (an image, file or PDF block, a cover, an icon, a files property) with \"a temporary public url valid for 1 hour\" (Notion's file object reference), which opens the file without an account; planque takes every such file object out of the answer before it reaches the taf, so the read hands out nothing (hosted file links stripped by planque). A file the person linked from elsewhere (an external file) has no expiry and stays."
+  },
+  {
+   "name": "NOTION_QUERY_DATABASE",
+   "class": "read",
+   "kind": "read",
+   "why": "Reads a database's pages (Notion's query a database). Notion answers each Notion-hosted file there (an image, file or PDF block, a cover, an icon, a files property) with \"a temporary public url valid for 1 hour\" (Notion's file object reference), which opens the file without an account; planque takes every such file object out of the answer before it reaches the taf, so the read hands out nothing (hosted file links stripped by planque). A file the person linked from elsewhere (an external file) has no expiry and stays."
+  },
+  {
+   "name": "NOTION_QUERY_DATABASE_WITH_FILTER",
+   "class": "read",
+   "kind": "read",
+   "why": "Reads a database's pages that match a filter (Notion's query a database). Notion answers each Notion-hosted file there (an image, file or PDF block, a cover, an icon, a files property) with \"a temporary public url valid for 1 hour\" (Notion's file object reference), which opens the file without an account; planque takes every such file object out of the answer before it reaches the taf, so the read hands out nothing (hosted file links stripped by planque). A file the person linked from elsewhere (an external file) has no expiry and stays."
+  },
+  {
+   "name": "NOTION_QUERY_DATA_SOURCE",
+   "class": "read",
+   "kind": "read",
+   "why": "Reads a data source's pages (Notion's query a data source). Notion answers each Notion-hosted file there (an image, file or PDF block, a cover, an icon, a files property) with \"a temporary public url valid for 1 hour\" (Notion's file object reference), which opens the file without an account; planque takes every such file object out of the answer before it reaches the taf, so the read hands out nothing (hosted file links stripped by planque). A file the person linked from elsewhere (an external file) has no expiry and stays."
+  },
+  {
+   "name": "NOTION_GET_PAGE_PROPERTY_ACTION",
+   "class": "read",
+   "kind": "read",
+   "why": "Reads one property of a page, a files property included (Notion's retrieve a page property item). Notion answers each Notion-hosted file there (an image, file or PDF block, a cover, an icon, a files property) with \"a temporary public url valid for 1 hour\" (Notion's file object reference), which opens the file without an account; planque takes every such file object out of the answer before it reaches the taf, so the read hands out nothing (hosted file links stripped by planque). A file the person linked from elsewhere (an external file) has no expiry and stays."
+  },
+  {
+   "name": "NOTION_GET_VIEW_QUERY_RESULTS",
+   "class": "read",
+   "kind": "read",
+   "why": "Reads the pages a database view shows. Notion answers each Notion-hosted file there (an image, file or PDF block, a cover, an icon, a files property) with \"a temporary public url valid for 1 hour\" (Notion's file object reference), which opens the file without an account; planque takes every such file object out of the answer before it reaches the taf, so the read hands out nothing (hosted file links stripped by planque). A file the person linked from elsewhere (an external file) has no expiry and stays."
+  },
+  {
+   "name": "NOTION_SEARCH_NOTION_PAGE",
+   "class": "read",
+   "kind": "read",
+   "why": "Searches the pages and databases shared with the connection (Notion's search). Notion answers each Notion-hosted file there (an image, file or PDF block, a cover, an icon, a files property) with \"a temporary public url valid for 1 hour\" (Notion's file object reference), which opens the file without an account; planque takes every such file object out of the answer before it reaches the taf, so the read hands out nothing (hosted file links stripped by planque). A file the person linked from elsewhere (an external file) has no expiry and stays."
+  },
+  {
+   "name": "NOTION_GET_PAGE_MARKDOWN",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Reads a page's content as markdown (Notion's retrieve a page as markdown). Each Notion-hosted file on the page (an image, file or PDF block) is written into that markdown as its link, which Notion's reference says is \"a temporary public url valid for 1 hour\": anyone holding it opens the file without an account while it lasts. The link sits inside the page's text, not in a file object, so planque can't take it out as it does for the other reads. So the read hands out access, and no one may say it only reads."
+  }
+ ]
+}
