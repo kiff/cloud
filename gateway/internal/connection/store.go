@@ -88,8 +88,8 @@ type Connection struct {
 	// connect, or nil: a read whose output schema hands out access asks
 	// every call (gateway shapeHandsOut).
 	OutputSchema json.RawMessage `json:"output_schema,omitempty"`
-	CreatedAt     time.Time       `json:"created_at"`
-	UpdatedAt     time.Time       `json:"updated_at"`
+	CreatedAt    time.Time       `json:"created_at"`
+	UpdatedAt    time.Time       `json:"updated_at"`
 	// CreatedBy is the KIFF key that connected the tool, or "" for a
 	// person. A connector key manages only its own.
 	CreatedBy string `json:"-"`

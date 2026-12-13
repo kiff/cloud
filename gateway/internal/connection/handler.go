@@ -837,9 +837,6 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 // maxTitle bounds a tool's title: a name, not a description.
 const maxTitle = 100
 
-// toolTitle is the name people see for a connected tool:
-// the one asked for, else the vendor's own (its MCP title, then its
-// annotations' title), else the vendor tool's name in words. Never empty.
 // maxOutputSchema bounds the output schema kept for a tool.
 const maxOutputSchema = 64 << 10
 
@@ -863,6 +860,9 @@ func keptOutput(s json.RawMessage) json.RawMessage {
 	return json.RawMessage(t)
 }
 
+// toolTitle is the name people see for a connected tool:
+// the one asked for, else the vendor's own (its MCP title, then its
+// annotations' title), else the vendor tool's name in words. Never empty.
 func toolTitle(asked, upstream string, remote *mcp.RemoteTool) (string, string) {
 	if t := strings.TrimSpace(asked); t != "" {
 		if len([]rune(t)) > maxTitle || strings.ContainsFunc(t, unicode.IsControl) {

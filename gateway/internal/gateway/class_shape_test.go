@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -218,5 +219,44 @@ func TestAClassTheShapeRaisedIsNotKnown(t *testing.T) {
 		OutputSchema: json.RawMessage(`{"type":"object","properties":{"start_url":{"type":"string"}}}`)}
 	if r := zoom.ClassRecord(); r.Class != string(ClassIrreversible) || !r.Known {
 		t.Errorf("ZOOM_GET_A_MEETING, reviewed irreversible with its start_url: %+v, want known", r)
+	}
+}
+
+// The walk has the bounds planque's has: past 500 schemas visited, or past
+// 32 schemas read for one property, what's left isn't read, and what wasn't
+// read is held as handing out access. Within them, a schema naming nothing
+// changes nothing.
+func TestAnOutputSchemaPastTheWalksBoundsIsHeld(t *testing.T) {
+	wide := func(n int) json.RawMessage {
+		props := map[string]any{}
+		for i := range n {
+			props["field"+strconv.Itoa(i)] = map[string]any{"type": "string"}
+		}
+		b, _ := json.Marshal(map[string]any{"type": "object", "properties": props})
+		return b
+	}
+	alts := func(n int) json.RawMessage {
+		var as []any
+		for i := range n {
+			as = append(as, map[string]any{"type": "string", "description": "form " + strconv.Itoa(i)})
+		}
+		b, _ := json.Marshal(map[string]any{"type": "object", "properties": map[string]any{
+			"value": map[string]any{"anyOf": as},
+		}})
+		return b
+	}
+	for _, c := range []struct {
+		name   string
+		schema json.RawMessage
+		held   bool
+	}{
+		{"400 fields", wide(400), false},
+		{"600 fields", wide(600), true},
+		{"20 forms of one field", alts(20), false},
+		{"40 forms of one field", alts(40), true},
+	} {
+		if got := shapeHandsOutAccess(c.schema); got != c.held {
+			t.Errorf("%s: held %v, want %v", c.name, got, c.held)
+		}
 	}
 }
