@@ -3,7 +3,9 @@ package e2e
 import (
 	"context"
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -13,6 +15,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/kiff/cloud/api/internal/testdb"
 )
 
@@ -134,7 +137,15 @@ func TestASignedKindDecidesTheCallThroughTheGateway(t *testing.T) {
 	if _, err := pool.Exec(ctx, `UPDATE gateway.tools SET class_floor = 'write' WHERE tenant_id = $1 AND name LIKE 'qb_query_%'`, tenantID); err != nil {
 		t.Fatal(err)
 	}
-	if code, out := issueCard(t, api, owner, tenantID, cardKind("card-kind")); code != http.StatusCreated && code != http.StatusOK {
+	// A Card that lowers a kind is issued only with the digest of what it
+	// lowers (kinds_said), as the owner read it in the Card's "You said…"
+	// lines: without it, KIFF answers read_again.
+	card := cardKind("card-kind")
+	if code, out := issueCard(t, api, owner, tenantID, card); code != http.StatusConflict || out["error"] != "read_again" {
+		t.Fatalf("a lowered kind issued with no kinds_said: %d %v", code, out)
+	}
+	card["kinds_said"] = kindsSaidOf(t, ctx, pool, tenantID, "card-kind", card)
+	if code, out := issueCard(t, api, owner, tenantID, card); code != http.StatusCreated && code != http.StatusOK {
 		t.Fatalf("issue the Card: %d %v", code, out)
 	}
 
@@ -179,4 +190,33 @@ func TestASignedKindDecidesTheCallThroughTheGateway(t *testing.T) {
 			}
 		}
 	}
+}
+
+// kindsSaidOf is the kinds_said digest of card's grants against the classes
+// the gateway stored, as KIFF answers it beside a Card's lines: for each grant
+// whose kind is below its tool's class, in the Card's order, its Card id,
+// action, kind and class, hashed. Written out here, as an app reads it from
+// KIFF, so the test checks KIFF's digest rather than reusing it.
+func kindsSaidOf(t *testing.T, ctx context.Context, pool *pgxpool.Pool, tenantID, id string, card map[string]any) string {
+	t.Helper()
+	rank := map[string]int{"read": 0, "write": 1, "irreversible": 2, "delete": 3, "money": 4}
+	var b strings.Builder
+	for _, g := range card["grants"].([]map[string]any) {
+		kind, _ := g["kind"].(string)
+		if kind == "" {
+			continue
+		}
+		var class string
+		if err := pool.QueryRow(ctx, `SELECT class FROM gateway.tools WHERE tenant_id = $1 AND name = $2`, tenantID, g["action"]).Scan(&class); err != nil {
+			t.Fatal(err)
+		}
+		if rank[kind] < rank[class] {
+			b.WriteString(id + "\x00" + g["action"].(string) + "\x00" + kind + "\x00" + class + "\n")
+		}
+	}
+	if b.Len() == 0 {
+		t.Fatal("the Card lowers no kind")
+	}
+	sum := sha256.Sum256([]byte(b.String()))
+	return "sha256:" + hex.EncodeToString(sum[:])
 }

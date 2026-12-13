@@ -155,7 +155,9 @@ func TestAForgedLowFloorLowersNoMoneyOrReviewedCall(t *testing.T) {
 // Refused: the draft waits for the approval key; the Card in force is unchanged
 func TestADraftThatOnlyLowersAKindWaitsForTheApprovalKey(t *testing.T) {
 	t.Parallel()
-	r := newDraftRig(t)
+	// A tool stored as a write: every kind here is at its class or stricter,
+	// so only the Card in force's kind is lowered (a kind needs a stored class).
+	r := newDraftRig(t, WithMandatesToolTitles(classedTools{"refund": {Class: "write", Floor: "write"}}))
 	kinded := func(kind string) map[string]any {
 		c := card("rae-refund", "rae")
 		c["grants"].([]map[string]any)[0]["kind"] = kind

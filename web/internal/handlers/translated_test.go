@@ -63,6 +63,22 @@ func TestATranslatedPageIsItsOwnURL(t *testing.T) {
 			}
 			continue
 		}
+		// A desk page draws /tafs's header and footer: its language row links
+		// the same desk in English and marks its own language.
+		if strings.HasPrefix(tr.Page, "/tafs/desks/") {
+			for _, want := range []string{
+				`href="` + tr.Page + `" hreflang="en" lang="en"`,
+				`hreflang="` + tr.Lang + `" lang="` + tr.Lang + `" aria-current="page">` + strings.ToUpper(tr.Lang) + `<`,
+			} {
+				if !strings.Contains(body, want) {
+					t.Errorf("%s: missing %s", tr.Path, want)
+				}
+			}
+			if strings.Contains(body, `<p class="translation-notice">`) {
+				t.Errorf("%s: a desk page carries the legal notice", tr.Path)
+			}
+			continue
+		}
 		for _, want := range []string{
 			`aria-current="page">` + components.LanguageName(tr.Lang) + `<`,
 			`href="` + tr.Page + `" lang="en" hreflang="en">English<`,

@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/kiff/cloud/api/internal/cardwords"
+	"github.com/kiff/cloud/api/internal/tooloutcome"
 	"github.com/kiff/cloud/api/internal/words"
 )
 
@@ -28,6 +29,9 @@ func shownCard(shown map[string]any, unproved map[string]bool) cardwords.Card {
 			gr.Opens = append(gr.Opens, cardwords.Opening{Class: jsonStr(o["class"]), Argument: jsonStr(o["argument"]), Value: jsonStr(o["value"]),
 				Unproved: isUnproved(unproved, gr.Action)})
 		}
+		// The kind the Card signs, and the tool's class as withKindFloors
+		// put it: a kind below it reads that the owner lowered it.
+		gr.Kind, gr.Class = jsonStr(g["kind"]), jsonStr(g["tool_class"])
 		gr.Purchase = shownPurchase(g["purchase"])
 		if r, ok := g["resources"].(map[string]any); ok {
 			gr.Resources = &cardwords.Resources{Parameter: jsonStr(r["parameter"]), Values: jsonStrings(r["values"])}
@@ -122,8 +126,11 @@ func withLines(cards []map[string]any, unproved map[string]bool, w *words.Words)
 
 // withInForceLines puts "lines" on a Card in force (mandateView), read as
 // its JSON reads, the way a draft's Card is: the view holds typed values, and
-// the words read the shape the owner's apps receive.
-func withInForceLines(v map[string]any, unproved map[string]bool, w *words.Words) {
+// the words read the shape the owner's apps receive. classes are the tools'
+// classes, so a kind the owner lowered reads so, as it did on the draft they
+// signed; with none (unread), no line says a kind was lowered, since KIFF
+// can't tell. Only "lines" and "kinds_said" are put on v.
+func withInForceLines(v map[string]any, unproved map[string]bool, classes map[string]tooloutcome.ToolClass, w *words.Words) {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return
@@ -132,9 +139,14 @@ func withInForceLines(v map[string]any, unproved map[string]bool, w *words.Words
 	if json.Unmarshal(b, &shown) != nil {
 		return
 	}
+	withKindFloors(shown, classes)
 	withOwnLines(shown, unproved, w)
 	if lines, ok := shown["lines"]; ok {
 		v["lines"] = lines
+	}
+	// A Card that lowers a kind is reissued with its digest, as it was issued.
+	if said, ok := shown["kinds_said"]; ok {
+		v["kinds_said"] = said
 	}
 }
 

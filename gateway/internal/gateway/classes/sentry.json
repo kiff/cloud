@@ -2,7 +2,8 @@
  "app": "sentry",
  "what": "Sentry (sentry): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
  "rule": [
-  "A read that answers a credential or a link anyone holding it can use is never a plain read: it's irreversible and asks its owner on every call (hands_out)."
+  "A read that answers a credential or a link anyone holding it can use is never a plain read: it's irreversible and asks its owner on every call (hands_out).",
+  "A write that answers a credential hands it out on every call too: it asks its owner each time (hands_out)."
  ],
  "tools": [
   {
@@ -22,6 +23,18 @@
    "hands_out": "credential",
    "class": "irreversible",
    "why": "Answers a client key's DSN, its secret part included: whoever holds it sends events into the project."
+  },
+  {
+   "name": "SENTRY_CREATE_PROJECT_KEY_WITH_OPTIONAL_RATE_LIMITING",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "why": "Creates a client key and answers it, its DSN's secret part included: whoever holds it sends events into the project."
+  },
+  {
+   "name": "SENTRY_UPDATE_PROJECT_KEY_CONFIGURATION",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "why": "Changes a client key and answers it, its DSN's secret part included: whoever holds it sends events into the project."
   },
   {
    "name": "SENTRY_RETRIEVE_PAGINATED_REPOSITORY_TOKENS",

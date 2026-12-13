@@ -27,3 +27,17 @@ func TestAPagesJSONLDNeverClosesItsScript(t *testing.T) {
 		}
 	}
 }
+
+// A page may carry several objects: each gets its own script element, in
+// the order added, and one that could close its element is left out alone.
+func TestAPagesJSONLDObjectsEachGetTheirScript(t *testing.T) {
+	t.Parallel()
+	ctx := WithPageJSONLD(context.Background(), `{"@type":"SoftwareApplication"}`)
+	ctx = WithPageJSONLD(ctx, `{"name":"</script>"}`)
+	ctx = WithPageJSONLD(ctx, `{"@type":"FAQPage"}`)
+	got := PageJSONLDScript(ctx)
+	want := `<script type="application/ld+json">{"@type":"SoftwareApplication"}</script><script type="application/ld+json">{"@type":"FAQPage"}</script>`
+	if got != want {
+		t.Errorf("got %q\nwant %q", got, want)
+	}
+}

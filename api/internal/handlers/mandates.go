@@ -427,6 +427,7 @@ func (h *MandatesHandler) Register(mux *http.ServeMux) {
 		return
 	}
 	mux.HandleFunc("POST /v1/me/mandates", h.issue)
+	mux.HandleFunc("POST /v1/me/mandates/preview", h.preview)
 	mux.HandleFunc("GET /v1/me/mandates", h.list)
 	mux.HandleFunc("POST /v1/me/mandates/{id}/revoke", h.revoke)
 	mux.HandleFunc("POST /v1/me/mandates/{id}/move", h.move)
@@ -618,6 +619,54 @@ type mandateAggregateBody = contract.CardAggregate
 
 type mandateBody = contract.Card
 
+// preview is a Card as a change would issue it, in KIFF's words, issuing
+// nothing: the apps' change sheet sends the edited terms, the body issue
+// takes, and shows the lines that come back before the person signs. A Card
+// that lowers a kind comes back with its "You said…" line and kinds_said,
+// the digest issue then takes back, so no app works the digest out itself.
+// Held as issue is: a management session, the same checks (prepareCard,
+// the kind floor and its words included) and the same editor rule; the
+// signing and the widening checks are issue's alone, since nothing changes.
+func (h *MandatesHandler) preview(w http.ResponseWriter, r *http.Request) {
+	id, tenantID, ok := h.identity(w, r)
+	if !ok {
+		return
+	}
+	if !isMandateManagement(id) {
+		writeJSON(w, http.StatusForbidden, map[string]string{
+			"error": "previewing a mandate is a management action; a runtime credential cannot read a Card it can't issue",
+		})
+		return
+	}
+	var body mandateBody
+	if !decodeCardBody(w, http.MaxBytesReader(w, r.Body, 64<<10), &body) {
+		return
+	}
+	m, status, msg := h.prepareCard(r, tenantID, body)
+	if status != 0 {
+		writeJSON(w, status, map[string]string{"error": msg})
+		return
+	}
+	if !h.mayChangeCard(w, r, id, tenantID, m.ID, m.HolderList()...) {
+		return
+	}
+	classes, read := h.toolClassesRead(r, tenantID)
+	if !read && gatewayCard(m) && slices.ContainsFunc(m.Grants, func(g mandate.Grant) bool { return g.Kind != "" }) {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "KIFF couldn't read what this Card's tools do, so the kinds it shows can't be checked; try again"})
+		return
+	}
+	v := mandateView(m, h.now())
+	withInForceLines(v, unprovedOf(classes, read), classes, wordsIn(replyLanguage(r)))
+	out := map[string]any{"id": m.ID}
+	if lines, ok := v["lines"]; ok {
+		out["lines"] = lines
+	}
+	if said, ok := v["kinds_said"]; ok {
+		out["kinds_said"] = said
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
 func (h *MandatesHandler) issue(w http.ResponseWriter, r *http.Request) {
 	id, tenantID, ok := h.identity(w, r)
 	if !ok {
@@ -639,6 +688,9 @@ func (h *MandatesHandler) issue(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	m, status, msg := h.prepareCard(r, tenantID, body)
+	if status == 0 {
+		status, msg = h.kindsSaidRefusal(r, tenantID, m, body.KindsSaid)
+	}
 	if status != 0 {
 		writeJSON(w, status, map[string]string{"error": msg})
 		return
@@ -1067,7 +1119,8 @@ func (h *MandatesHandler) list(w http.ResponseWriter, r *http.Request) {
 	titles := h.toolTitles(r, tenantID)
 	// The tools whose write no review proves, once for every Card: an
 	// opening on one reads that its app doesn't say what it does.
-	unproved := h.unprovedTools(r, tenantID)
+	classes, classesRead := h.toolClassesRead(r, tenantID)
+	unproved := unprovedOf(classes, classesRead)
 	var profiles map[string][]byte
 	if tp, ok := h.titles.(GatewayToolProfiles); ok {
 		if profiles, err = tp.ToolProfiles(r.Context(), tenantID); err != nil {
@@ -1103,7 +1156,7 @@ func (h *MandatesHandler) list(w http.ResponseWriter, r *http.Request) {
 		// for approval: its tools, what it opens, its purchase rule and its
 		// totals. The apps and Coach read the Card the owner signed from these,
 		// never from the raw terms alone.
-		withInForceLines(v, unproved, wordsIn(replyLanguage(r)))
+		withInForceLines(v, unproved, classes, wordsIn(replyLanguage(r)))
 		v["counted"] = h.counted(r, tenantID, profiles, v["grants"].([]map[string]any))
 		if withUse {
 			lines, _ := h.limitLines(r.Context(), tenantID, m, now, wordsIn(replyLanguage(r)))
@@ -1514,9 +1567,12 @@ func (h *MandatesHandler) agentCard(w http.ResponseWriter, r *http.Request) {
 		// The Card as the owner signed it, in KIFF's words: its purchase rule
 		// included, which its limits alone don't say.
 		shown := mandateView(m, now)
-		withInForceLines(shown, unprovedOf(classes, classesRead), wordsIn(replyLanguage(r)))
+		withInForceLines(shown, unprovedOf(classes, classesRead), classes, wordsIn(replyLanguage(r)))
 		if l, ok := shown["lines"]; ok {
 			card["lines"] = l
+		}
+		if said, ok := shown["kinds_said"]; ok {
+			card["kinds_said"] = said
 		}
 		cards = append(cards, card)
 	}

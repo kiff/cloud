@@ -726,6 +726,7 @@ func (h *MandatesHandler) draftViewFor(r *http.Request, tenantID string, d agent
 				var body mandateBody
 				_ = json.Unmarshal(b, &body)
 				h.shapeCard(r, tenantID, body, now, actionsByDomain, titles)
+				withKindFloors(now, classes)
 				withOwnLines(now, unproved, wordsIn(replyLanguage(r)))
 				rt["current"] = now
 			}
