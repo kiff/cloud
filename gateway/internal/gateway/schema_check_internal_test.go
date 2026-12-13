@@ -120,6 +120,7 @@ func TestOnlyAPlanqueBrowserToolIsChecked(t *testing.T) {
 	}{
 		{"a browser tool on the caller's planque grant", tool("browse_act", own, ModeRelay), true},
 		{"another browser tool there", tool("browse_open", own, ModeRelay), true},
+		{"the product read without a browser", tool("browse_product_data", own, ModeRelay), true},
 		{"a planque tool that isn't the browser's", tool("create_refund", own, ModeRelay), false},
 		{"a browser-named tool off planque", tool("browse_act", "https://relay.customer.example/mcp/t1/grt_1", ModeRelay), false},
 		{"a browser tool on another account's grant", tool("browse_act", "https://planque.example/mcp/t2/grt_1", ModeRelay), false},
