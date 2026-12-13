@@ -23,6 +23,7 @@ import (
 	"time"
 
 	"github.com/kiff/cloud/web/internal/content/desktop"
+	"github.com/kiff/cloud/web/internal/content/stores"
 	"github.com/kiff/cloud/web/internal/pages"
 )
 
@@ -53,7 +54,22 @@ type Config struct {
 	Now func() time.Time
 	// Grace is DefaultGrace when zero.
 	Grace time.Duration
+	// Stores is the deploy's KIFF_STORE_STATE == "on": the site reads
+	// stores.json, so the check reads it too, and checks /tafs's line and the
+	// Wear OS card against it, and that neither store's read is stale.
+	Stores bool
+	// Stale is how old a store's own read (stores.json's read_at) may be;
+	// zero is DefaultStale.
+	Stale time.Duration
 }
+
+// DefaultStale is how old a store's read in stores.json may be before it's a
+// finding: store-state.yml runs hourly, so three missed runs.
+const DefaultStale = 3 * time.Hour
+
+// SiteStale is how long ago the site may have last read the releases or the
+// stores (X-Kiff-Data-Read): it reads every 10 minutes.
+const SiteStale = 30 * time.Minute
 
 // Finding is one thing the live page shows differently from the releases.
 type Finding struct {
@@ -177,6 +193,17 @@ func Run(ctx context.Context, cfg Config) (Report, error) {
 			return Report{Langs: langs}, fmt.Errorf("%w: %v", ErrReleases, err)
 		}
 	}
+	stores.Reset()
+	if cfg.Stores {
+		src := &stores.Source{API: cfg.GitHubAPI, Token: cfg.Token, Client: client, Now: now}
+		if err := src.Read(ctx); err != nil {
+			return Report{Langs: langs}, fmt.Errorf("%w: %v", ErrReleases, err)
+		}
+	}
+	stale := cfg.Stale
+	if stale <= 0 {
+		stale = DefaultStale
+	}
 	expected := pages.DesktopApps()
 	published := map[string]time.Time{}
 	for _, a := range expected {
@@ -185,18 +212,35 @@ func Run(ctx context.Context, cfg Config) (Report, error) {
 		}
 	}
 	rep := Report{Expected: expected, Langs: langs}
+	if st, ok := stores.Now(); ok {
+		for name, at := range map[string]time.Time{"Google Play": st.Play.ReadAt, "the App Store": st.AppStore.ReadAt} {
+			if now().Sub(at) > stale {
+				rep.Findings = append(rep.Findings, Finding{Lang: "en", What: "stores.json, " + name,
+					Want: "read in the last " + stale.String(), Got: "last read " + at.UTC().Format(time.RFC3339)})
+			}
+		}
+	}
 
 	for _, lang := range langs {
 		if !pages.DownloadLangs(lang) {
 			rep.Findings = append(rep.Findings, Finding{Lang: lang, What: "page", Want: "a language the site serves", Got: "unknown language " + strconv.Quote(lang)})
 			continue
 		}
-		body, err := fetch(ctx, client, strings.TrimRight(cfg.Site, "/")+pagePath(lang))
+		body, head, err := fetch(ctx, client, strings.TrimRight(cfg.Site, "/")+pagePath(lang))
 		if err != nil {
 			rep.Findings = append(rep.Findings, Finding{Lang: lang, What: "page", Want: "the page, 200", Got: err.Error()})
 			continue
 		}
 		live := parse(body)
+		rep.Findings = append(rep.Findings, siteReadFindings(lang, pagePath(lang), head, now(), cfg.Stores, cfg.Releases)...)
+		if cfg.Stores {
+			rep.Findings = append(rep.Findings, storeFindings(lang, pagePath(lang), body)...)
+			if tb, _, err := fetch(ctx, client, strings.TrimRight(cfg.Site, "/")+tafsPath(lang)); err != nil {
+				rep.Findings = append(rep.Findings, Finding{Lang: lang, What: tafsPath(lang), Want: "the page, 200", Got: err.Error()})
+			} else {
+				rep.Findings = append(rep.Findings, storeFindings(lang, tafsPath(lang), tb)...)
+			}
+		}
 
 		// The rows.
 		pending := false
@@ -253,25 +297,79 @@ func Run(ctx context.Context, cfg Config) (Report, error) {
 	return rep, nil
 }
 
-func fetch(ctx context.Context, client *http.Client, url string) (string, error) {
+func fetch(ctx context.Context, client *http.Client, url string) (string, http.Header, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
-		return "", err
+		return "", nil, err
 	}
 	req.Header.Set("User-Agent", "kiff.dev download-check")
 	res, err := client.Do(req)
 	if err != nil {
-		return "", err
+		return "", nil, err
 	}
 	defer res.Body.Close()
 	if res.StatusCode != http.StatusOK {
-		return "", fmt.Errorf("%s answered %d", url, res.StatusCode)
+		return "", nil, fmt.Errorf("%s answered %d", url, res.StatusCode)
 	}
 	raw, err := io.ReadAll(io.LimitReader(res.Body, 4<<20))
 	if err != nil {
-		return "", err
+		return "", nil, err
 	}
-	return string(raw), nil
+	return string(raw), res.Header, nil
+}
+
+// tafsPath is /tafs in lang.
+func tafsPath(lang string) string {
+	if lang == "" || lang == "en" {
+		return "/tafs"
+	}
+	return "/" + lang + "/tafs"
+}
+
+// siteReadFindings reads X-Kiff-Data-Read: each of the site's reads must be
+// recent, or the page may be showing an old release or store state. A site
+// that sends no such header is from before it (nothing to read).
+func siteReadFindings(lang, path string, head http.Header, now time.Time, stores bool, releases bool) []Finding {
+	var out []Finding
+	if head.Get("X-Kiff-Data-Read") == "" {
+		return nil
+	}
+	got := map[string]string{}
+	for _, part := range strings.Split(head.Get("X-Kiff-Data-Read"), ";") {
+		if k, v, ok := strings.Cut(strings.TrimSpace(part), "="); ok {
+			got[k] = v
+		}
+	}
+	for _, k := range []string{"releases", "stores"} {
+		if (k == "releases" && !releases) || (k == "stores" && !stores) {
+			continue
+		}
+		at, err := time.Parse(time.RFC3339, got[k])
+		if err != nil || now.Sub(at) > SiteStale {
+			v := got[k]
+			if v == "" {
+				v = "not said"
+			}
+			out = append(out, Finding{Lang: lang, What: path + ", the site's read of the " + k,
+				Want: "read in the last " + SiteStale.String(), Got: v})
+		}
+	}
+	return out
+}
+
+// storeFindings checks a page's store parts: the line under "Get it" and the
+// Wear OS card's state, against what the data says now.
+func storeFindings(lang, path, body string) []Finding {
+	var out []Finding
+	if want := html.EscapeString(pages.SmallLine(lang)); !strings.Contains(body, want) && strings.Contains(body, `class="small"`) {
+		out = append(out, Finding{Lang: lang, What: path + ", the line under Get it", Want: pages.SmallLine(lang), Got: "not on the page"})
+	}
+	live := strings.Contains(body, `dl-watch-live dl-os-wearos`) || strings.Contains(body, `dl-os-wearos dl-watch-live`)
+	if strings.Contains(body, "dl-os-wearos") && live != pages.WearLive() {
+		w := map[bool]string{true: "Wear OS links Google Play", false: "Wear OS isn't on Google Play yet"}
+		out = append(out, Finding{Lang: lang, What: path + ", the Wear OS card", Want: w[pages.WearLive()], Got: w[live]})
+	}
+	return out
 }
 
 // row is a computer's row as the page renders it, from its data attributes.

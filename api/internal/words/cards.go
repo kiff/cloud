@@ -83,6 +83,12 @@ type Cards struct {
 	// (OwnerAskUnknownMoney): it can't be undone, and KIFF can't tell
 	// whether it moves money or gives up money. It names no tool.
 	HeldUnknownMoney string
+	// HeldUnknownPageStep is a held call's reason for a browser step on a
+	// web page (a fill, a click) held as HeldUnknownMoney's call is, with no
+	// amount read: KIFF can't tell what the step will do there, or whether
+	// it can be undone. Not a payment, so it says nothing of money. It names
+	// no tool and no site.
+	HeldUnknownPageStep string
 	// HeldRunRecord is a held call's reason for a call its run asked KIFF to
 	// hold (OwnerAskRunRecord): another call in the same task didn't go
 	// through, or KIFF doesn't know its outcome. It names no tool.
@@ -118,6 +124,11 @@ type Cards struct {
 	PriceUpTo       func(amount, list string) string
 	ShopKinds       map[string]string
 	PriceReasons    map[string]string
+	// PaysOnly is the ways a purchase rule lets a purchase be paid, in the
+	// owner's order (PayWays' words, numbered and joined by "; "): shown
+	// whenever the rule names ways, since the owner signs them.
+	PaysOnly func(list string) string
+	PayWays  map[string]string
 }
 
 // MoneyStyle is how a language writes an amount: the thousands separator,

@@ -93,14 +93,68 @@ func TestThreeComputerCardsWithTheVisitorsHighlighted(t *testing.T) {
 	}
 }
 
-// Windows' card carries the beta tag while its installer isn't signed.
-func TestWindowsCardIsBetaUntilSigned(t *testing.T) {
-	t.Cleanup(func() { WindowsSigned = false })
+// Invariant: every computer app that is a direct download carries the beta tag, whatever Windows' signing switch says, and the Mac App Store listing never does; a Mac visitor whose card is the App Store gets the direct download second, beside it, tagged beta, and nobody else gets that line
+// Category: truth
+// Attack: the page calls a beta download a finished app, or tags the App Store's reviewed app a beta
+// Refused: the tag follows what each link is: a file from a release is a beta, the store listing isn't
+func TestEveryDirectDownloadIsABeta(t *testing.T) {
+	t.Cleanup(func() { setWindowsSigned(false) })
 	for _, signed := range []bool{false, true} {
-		WindowsSigned = signed
+		setWindowsSigned(signed)
+		for _, a := range DesktopApps() {
+			if !beta(a) {
+				t.Errorf("signed %v: %s isn't tagged beta", signed, a.OS)
+			}
+		}
 		body := renderDownloadView(t, DownloadView{Desktop: DesktopApps()})
-		if got := strings.Contains(body, `<span class="dl-tag">Beta</span>`); got == signed {
-			t.Errorf("signed %v: beta tag %v", signed, got)
+		if !strings.Contains(body, `<span class="dl-tag">Beta</span>`) {
+			t.Errorf("signed %v: no beta tag on the page", signed)
+		}
+		if unsignedWindows(DesktopApp{OS: "windows"}) == signed {
+			t.Errorf("signed %v: the unsigned note's rule", signed)
+		}
+	}
+	// Each direct download's card and its versions heading carry the tag.
+	releasedAll(t)
+	all := renderDownloadView(t, DownloadView{Desktop: DesktopApps()})
+	for _, os := range []string{"windows", "linux"} {
+		card := all[strings.Index(all, `data-os="`+os+`"`):]
+		if i := strings.Index(card, `<span class="dl-tag">Beta</span>`); i < 0 || i > strings.Index(card, "</div>") {
+			t.Errorf("%s's card has no beta tag", os)
+		}
+	}
+	if n := strings.Count(all[strings.Index(all, `id="versions"`):], `<span class="dl-tag">Beta</span>`); n < 4 {
+		t.Errorf("%d beta tags in the versions, want one per direct download", n)
+	}
+	releasedMac13(t, "")
+	MacAppStore = true
+	var store DesktopApp
+	for _, a := range DesktopApps() {
+		if a.OS == "macos13" {
+			store = a
+		}
+	}
+	if !store.store() || beta(store) {
+		t.Fatalf("the Mac App Store listing: store %v, beta %v", store.store(), beta(store))
+	}
+	// The macOS 12 file, for the Mac visitor's second line.
+	apps := DesktopApps()
+	for i := range apps {
+		if apps[i].OS == "macos" {
+			apps[i].URL = "https://github.com/kiff/tafs-macos/releases/download/v0.2/tafs-0.2.dmg"
+		}
+	}
+	mac := renderDownloadView(t, DownloadView{Device: "macos", Desktop: apps})
+	second := `<p class="k-small dl-alt"><a href="#macos12">` + MontereyLink + `</a> <span class="dl-tag">Beta</span></p>`
+	if !strings.Contains(mac, second) {
+		t.Error("a Mac visitor doesn't get the direct download second, tagged beta")
+	}
+	if i, j := strings.Index(mac, "Download on the Mac App Store"), strings.Index(mac, second); i < 0 || j < i {
+		t.Error("the direct download isn't after the App Store")
+	}
+	for _, device := range []string{"windows", "linux", "ios", ""} {
+		if strings.Contains(renderDownloadView(t, DownloadView{Device: device, Desktop: apps}), `class="k-small dl-alt"`) {
+			t.Errorf("%q gets the Mac's second line", device)
 		}
 	}
 }
@@ -110,9 +164,9 @@ func TestWindowsCardIsBetaUntilSigned(t *testing.T) {
 // Windows asks, not in the footer. Once it's signed, the line is nowhere.
 func TestWindowsLineIsOnItsCard(t *testing.T) {
 	releasedAll(t)
-	t.Cleanup(func() { WindowsSigned = false })
+	t.Cleanup(func() { setWindowsSigned(false) })
 	for _, w := range allDownloadWords {
-		WindowsSigned = false
+		setWindowsSigned(false)
 		body := renderDownloadView(t, DownloadView{Desktop: DesktopApps(), W: w})
 		line := `<p class="dl-warn">` + htmlEscape(w.note("windows", "")) + `</p>`
 		i := strings.Index(body, `data-os="windows"`)
@@ -132,7 +186,7 @@ func TestWindowsLineIsOnItsCard(t *testing.T) {
 		if strings.Count(body, line) != 1 {
 			t.Errorf("%s: the unsigned line is on the page %d times, want once, on the card", w.Lang, strings.Count(body, line))
 		}
-		WindowsSigned = true
+		setWindowsSigned(true)
 		if body := renderDownloadView(t, DownloadView{Desktop: DesktopApps(), W: w}); strings.Contains(body, "dl-warn") {
 			t.Errorf("%s: a signed installer still carries the unsigned line", w.Lang)
 		}
@@ -288,8 +342,8 @@ func TestDownloadLinksPricingInItsLanguage(t *testing.T) {
 // macOS 12's line says Apple's notarization.
 func TestWindowsSignedLineIsOnItsCard(t *testing.T) {
 	releasedAll(t)
-	t.Cleanup(func() { WindowsSigned = false })
-	WindowsSigned = true
+	t.Cleanup(func() { setWindowsSigned(false) })
+	setWindowsSigned(true)
 	for _, w := range allDownloadWords {
 		got := w.note("windows", "")
 		if !strings.Contains(got, "Kiff Agents OÜ") || !strings.Contains(got, "Microsoft") {
@@ -312,7 +366,7 @@ func TestWindowsSignedLineIsOnItsCard(t *testing.T) {
 			t.Errorf("%s: the signed line is on the page %d times, want once", w.Lang, strings.Count(body, line))
 		}
 	}
-	WindowsSigned = false
+	setWindowsSigned(false)
 	if body := renderDownloadView(t, DownloadView{Desktop: DesktopApps()}); strings.Contains(body, `class="dl-sign"`) {
 		t.Error("an unsigned installer carries the signed line")
 	}

@@ -1,0 +1,15 @@
+{
+ "app": "dropbox",
+ "what": "Dropbox (dropbox): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
+ "rule": [
+  "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link."
+ ],
+ "tools": [
+  {
+   "name": "DROPBOX_GET_TEMPORARY_UPLOAD_LINK",
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Answers a temporary upload link: anyone holding it uploads a file into the account with no sign-in for up to four hours, so it hands out access."
+  }
+ ]
+}

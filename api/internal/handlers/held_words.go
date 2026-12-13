@@ -10,6 +10,7 @@ import (
 
 	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/api/internal/profile"
 	"github.com/kiff/cloud/api/internal/words"
 	"golang.org/x/text/currency"
 )
@@ -252,8 +253,15 @@ func heldReason(e mandate.Exception, breaches []map[string]any, amount heldMoney
 			// an amount in a currency turns it off (readMoney): a bare number a
 			// Card's sum reads, or a unit that isn't one, may be a count of
 			// items, and KIFF still can't tell.
-			if !readMoney(amount, hasAmount) && (e.Request.OwnerAsk == words.OwnerAskUnknownMoney || asksUnknownMoney(breaches)) && w.HeldUnknownMoney != "" {
-				return w.HeldUnknownMoney
+			if !readMoney(amount, hasAmount) && (e.Request.OwnerAsk == words.OwnerAskUnknownMoney || asksUnknownMoney(breaches)) {
+				// A browser's step on a page (a fill, a click) is no payment:
+				// KIFF can't tell what it does there, by the call's tool alone.
+				if profile.BrowserStem(e.Request.Action) == "browse_act" && w.HeldUnknownPageStep != "" {
+					return w.HeldUnknownPageStep
+				}
+				if w.HeldUnknownMoney != "" {
+					return w.HeldUnknownMoney
+				}
 			}
 			return w.EachCallAsks
 		}

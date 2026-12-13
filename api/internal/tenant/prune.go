@@ -142,6 +142,8 @@ var cloudMetaPruned = []pruneStep{
 	// it's settled.
 	{"voice_holds", `DELETE FROM cloud_meta.voice_holds WHERE tenant_id = $1 AND settled_at < $2`},
 	{"voice_included", `DELETE FROM cloud_meta.voice_included WHERE tenant_id = $1 AND period_start < $2`},
+	// A page's picture hosts, once expired (each lives 30 minutes).
+	{"picture_hosts", `DELETE FROM cloud_meta.picture_hosts WHERE tenant_id = $1 AND expires_at < $2`},
 	// Requests for packs, answered or ended.
 	{"task_pack_requests", `DELETE FROM cloud_meta.task_pack_requests WHERE tenant_id = $1 AND created_at < $2
 		AND (status <> 'open' OR expires_at < $2)`},
@@ -156,6 +158,8 @@ var cloudMetaPruned = []pruneStep{
 	{"guard_observations", `DELETE FROM cloud_meta.guard_observations WHERE tenant_id = $1 AND observed_at < $2`},
 	{"operator_alerts", `DELETE FROM cloud_meta.operator_alerts WHERE tenant_id = $1 AND last_seen_at < $2`},
 	{"halt_events", `DELETE FROM cloud_meta.halt_events WHERE tenant_id = $1 AND at < $2`},
+	// A computer's asks that ended: their bodies went when they did.
+	{"device_asks", `DELETE FROM cloud_meta.device_asks WHERE tenant_id = $1 AND status <> 'open' AND ended_at < $2`},
 	// Credentials, sessions and drafts that ended.
 	{"developer_sessions", `DELETE FROM cloud_meta.developer_sessions WHERE tenant_id = $1
 		AND (revoked_at < $2 OR expires_at < $2)`},
@@ -187,6 +191,7 @@ var cloudMetaKeptOnPrune = map[string]string{
 	"schemas_applied":                "not an account's: the hash of each store's schema last applied (pgschema)",
 	"switches":                       "not an account's: the kill switches, platform-wide (switches)",
 	"tenants":                        "the account itself",
+	"device_ask_pauses":              "settings: when the person last lifted a computer's ask pause, one row per computer",
 	"app_terms_consents":             "evidence: the terms each person agreed to at sign-in, kept while the account is",
 	"signin_settings":                "a person's own setting (code sign-in), kept while they have a sign-in",
 	"signin_codes":                   "no tenant column: a code lapses in ten minutes and codesignin sweeps it",
@@ -211,6 +216,7 @@ var cloudMetaKeptOnPrune = map[string]string{
 	"mandate_draws":                  "what a live Card has drawn, its accounting; goes with its Card",
 	"mandate_holders":                "goes with its Card",
 	"mandate_revisions":              "goes with its Card",
+	"voice_hold_extends":             "goes with its voice call's hold (ON DELETE CASCADE)",
 	"mandate_warning_settings":       "goes with its Card",
 	"mandate_warning_episodes":       "a live Card's warning state; goes with its Card",
 	"support_tickets":                "support history",

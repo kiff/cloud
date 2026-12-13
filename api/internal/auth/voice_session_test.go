@@ -252,3 +252,94 @@ func TestInsertVoiceSessionOneCallAtATime(t *testing.T) {
 		t.Errorf("a call after the other device's sign-out: %v", err)
 	}
 }
+
+// A long call's voice session renewed through its hold lives on: up to
+// VoiceSessionTTL from its renewal, never past its parent. A session already
+// ended, revoked, or whose parent ended isn't renewed, and a renewed one
+// still can't name an expiry longer than a renewal gives.
+func TestAVoiceSessionRenewedLivesFromItsRenewal(t *testing.T) {
+	t.Parallel()
+	r := newVoiceRig(t)
+	now := r.now
+	resolver := NewMapResolver()
+	mw := NewMiddleware(NewStubProvider(resolver), NewMemoryAPIKeyStore(), resolver, WithClock(func() time.Time { return now }),
+		WithDeveloperSessions(r.sessions), WithDevices(r.devices))
+	use := func(tok GeneratedDevSession) int {
+		rec := httptest.NewRecorder()
+		req := httptest.NewRequest(http.MethodGet, "/v1/me", nil)
+		req.Header.Set("Authorization", "Bearer "+tok.Plaintext)
+		mw.Wrap(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {})).ServeHTTP(rec, req)
+		return rec.Code
+	}
+	tok := r.voice("sess-voice", nil)
+	late := r.voice("sess-late", nil)
+	far := r.now.Add(24 * time.Hour)
+
+	now = r.now.Add(8 * time.Minute)
+	got, err := r.sessions.RenewVoiceSession(r.ctx, "sess-voice", now, far)
+	if err != nil || !got.ExpiresAt.Equal(now.Add(VoiceSessionTTL)) || got.RenewedAt == nil || !got.RenewedAt.Equal(now) {
+		t.Fatalf("renewed at 8 minutes: %v %+v", err, got)
+	}
+	now = r.now.Add(12 * time.Minute)
+	if code := use(tok); code != http.StatusOK {
+		t.Errorf("the renewed session at 12 minutes: %d", code)
+	}
+	if code := use(late); code != http.StatusUnauthorized {
+		t.Errorf("the session never renewed, at 12 minutes: %d", code)
+	}
+	// A renewal after the session's end: it stays ended.
+	if _, err := r.sessions.RenewVoiceSession(r.ctx, "sess-late", now, far); !errors.Is(err, ErrDevSessionNotFound) {
+		t.Errorf("a renewal after the end: %v", err)
+	}
+	if s, _ := r.sessions.GetByID(r.ctx, "sess-late", now); s.RenewedAt != nil || !s.ExpiresAt.Equal(r.now.Add(VoiceSessionTTL)) {
+		t.Errorf("a late renewal changed the session: %+v", s)
+	}
+	// A renewal only goes VoiceSessionTTL from itself.
+	long := r.voice("sess-long", func(s *DeveloperSession) {
+		at := now.Add(-time.Minute)
+		s.RenewedAt, s.ExpiresAt = &at, at.Add(time.Hour)
+	})
+	if code := use(long); code != http.StatusUnauthorized {
+		t.Errorf("a renewed session living an hour: %d", code)
+	}
+	// Not a voice session, or a revoked one: not renewed.
+	if _, err := r.sessions.RenewVoiceSession(r.ctx, "sess-phone", now, far); !errors.Is(err, ErrDevSessionNotFound) {
+		t.Errorf("the phone's own session renewed: %v", err)
+	}
+	if err := r.sessions.Revoke(r.ctx, "sess-voice", now); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := r.sessions.RenewVoiceSession(r.ctx, "sess-voice", now, far); !errors.Is(err, ErrDevSessionNotFound) {
+		t.Errorf("a revoked voice session renewed: %v", err)
+	}
+
+	// Never past what the call paid for: until bounds it, and an until already
+	// passed renews nothing.
+	r.voice("sess-paid", nil)
+	if got, err := r.sessions.RenewVoiceSession(r.ctx, "sess-paid", r.now.Add(time.Minute), r.now.Add(3*time.Minute)); err != nil || !got.ExpiresAt.Equal(r.now.Add(3*time.Minute)) {
+		t.Errorf("renewed past what the call paid for: %v %v", err, got.ExpiresAt)
+	}
+	if _, err := r.sessions.RenewVoiceSession(r.ctx, "sess-paid", r.now.Add(2*time.Minute), r.now.Add(2*time.Minute)); !errors.Is(err, ErrDevSessionNotFound) {
+		t.Errorf("renewed after what the call paid for: %v", err)
+	}
+	if s, _ := r.sessions.GetByID(r.ctx, "sess-paid", r.now); !s.ExpiresAt.Equal(r.now.Add(3 * time.Minute)) {
+		t.Errorf("a renewal after the paid time moved the session: %v", s.ExpiresAt)
+	}
+
+	// Never past its parent: a parent ending in 5 minutes bounds it; an
+	// ended parent refuses it.
+	soon, _ := NewDevSessionToken()
+	if err := r.sessions.Insert(r.ctx, DeveloperSession{ID: "sess-soon", Subject: "human-1", Tenant: "tenant-9", TokenHash: soon.Hash,
+		CreatedAt: now, ExpiresAt: now.Add(5 * time.Minute), DeviceID: r.phone.ID}); err != nil {
+		t.Fatal(err)
+	}
+	r.voice("sess-child", func(s *DeveloperSession) {
+		s.ParentID, s.CreatedAt, s.ExpiresAt = "sess-soon", now, now.Add(VoiceSessionTTL)
+	})
+	if got, err := r.sessions.RenewVoiceSession(r.ctx, "sess-child", now.Add(time.Minute), far); err != nil || !got.ExpiresAt.Equal(now.Add(5*time.Minute)) {
+		t.Errorf("renewed past its parent: %v %v", err, got.ExpiresAt)
+	}
+	if _, err := r.sessions.RenewVoiceSession(r.ctx, "sess-child", now.Add(5*time.Minute), far); !errors.Is(err, ErrDevSessionNotFound) {
+		t.Errorf("renewed with its parent ended: %v", err)
+	}
+}

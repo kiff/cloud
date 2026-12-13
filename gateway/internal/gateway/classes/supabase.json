@@ -1,0 +1,34 @@
+{
+ "app": "supabase",
+ "what": "Supabase (supabase): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
+ "rule": [
+  "A read that answers a credential is never a plain read: whoever holds what it returns can act in the project, with no sign-in, until it's changed.",
+  "SUPABASE_GET_PROJECT_POSTGREST_CONFIG answers the project's jwt_secret. Supabase says that one shared secret signs the anon and service_role keys and all user access tokens, so whoever holds it makes a token for any role. The read needs only rest:read and carries the read-only mark, which is true of the call and says nothing of what it hands out."
+ ],
+ "tools": [
+  {
+   "name": "SUPABASE_GET_PROJECT_POSTGREST_CONFIG",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "why": "Answers the project's JWT secret, which signs a token for any role, service_role included."
+  },
+  {
+   "name": "SUPABASE_CREATE_SIGNED_UPLOAD_URL",
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Answers a signed upload URL: anyone holding it uploads a file into the bucket with no sign-in until it expires, so it hands out access."
+  },
+  {
+   "name": "SUPABASE_UPDATE_DATABASE_PASSWORD",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "why": "Sets the database password to the one the caller chose: whoever holds it signs in to the project's database with no other sign-in."
+  },
+  {
+   "name": "SUPABASE_GET_AUTH_CONFIG",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "why": "Answers the project's auth config with its SMTP password, its sign-in providers' client secrets and its hooks' secrets: whoever holds them sends mail as the project or signs in as its providers."
+  }
+ ]
+}

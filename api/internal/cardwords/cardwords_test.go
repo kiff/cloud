@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/words"
 )
 
@@ -374,6 +375,30 @@ func TestAPurchaseRuleIsWorded(t *testing.T) {
 	if got, err := PurchaseLine(full, words.Of(words.EN)); err != nil || got != "Buys within these limits without asking you · up to €50 a purchase · up to €200 a day · 5 purchases a day · "+
 		"2 purchases in any hour · may cost up to €2 more than shown, for shipping, tax · only these kinds of shop: bookshops, electronics shops" {
 		t.Errorf("within limits: %q %v", got, err)
+	}
+	// The ways the owner allows, in their order, right after the mode, each in words and numbered, in every language:
+	// a first Card's ways are signed with it, so they're never signed unseen. No ways: no line (every purchase asks).
+	ways := Purchase{Mode: "within_limits", Currency: "EUR", PerPurchase: 500, Ways: []string{"card_on_page", "shop_system"}}
+	if got, err := PurchaseLine(ways, words.Of(words.EN)); err != nil || got != "Buys within these limits without asking you · pays only these ways, in this order: "+
+		"1. a card made just for this order, on the shop's page; 2. a card made just for this order, through the shop's own system · up to €5 a purchase" {
+		t.Errorf("ways: %q %v", got, err)
+	}
+	for _, lang := range []words.Lang{words.EN, words.FR, words.DE, words.ES, words.IT, words.PT, words.NL, words.PL} {
+		w := words.Of(lang)
+		for _, k := range mandate.PurchaseWays {
+			one := ways
+			one.Ways = []string{k}
+			got, err := PurchaseLine(one, w)
+			if v := w.PayWays[k]; err != nil || v == "" || v == words.Of(words.EN).PayWays[k] && lang != words.EN || !strings.Contains(got, w.PaysOnly("1. "+v)) {
+				t.Errorf("%s, %s: %q %v", lang, k, got, err)
+			}
+		}
+	}
+	if got, err := PurchaseLine(Purchase{Mode: "within_limits", Currency: "EUR", PerPurchase: 500}, words.Of(words.EN)); err != nil || strings.Contains(got, "pays only") {
+		t.Errorf("no ways: %q %v", got, err)
+	}
+	if got, err := PurchaseLine(Purchase{Mode: "within_limits", Currency: "EUR", Ways: []string{"asking"}}, words.Of(words.EN)); err == nil || !strings.Contains(err.Error(), `"asking"`) {
+		t.Errorf("a way with no words: %q %v", got, err)
 	}
 	if got, err := PurchaseLine(Purchase{Mode: "ask_each_time", Currency: "EUR", PerDayCount: 22, Categories: []string{"book_stores"}}, words.Of(words.PL)); err != nil || !strings.Contains(got, "22 zakupy dziennie") {
 		t.Errorf("pl, 22: %q %v", got, err)

@@ -1,0 +1,389 @@
+{
+ "app": "gmail",
+ "what": "The class of every tool in Gmail's managed tool list, from what Google's Gmail API reference says each call does. A tool listed here is reviewed: its class is the worse of this one and the rules', and a plain write here is served within a Card's write opening without asking.",
+ "classes": {
+  "read": "Reads only. Runs within the Card's scope.",
+  "write": "Changes something at the vendor that can be edited or undone. Held for the owner when the app's writes aren't proved.",
+  "irreversible": "Can't be undone once it runs: finalise (locks or numbers a document), send (reaches a third party), share (gives a person access). Refused until the owner opens it on the Card.",
+  "money": "Moves money, asks for it to move, decides on such a request, or issues or changes a payment instrument. Refused until the owner opens it on the Card, and each payment is still approved on the phone.",
+  "delete": "Removes something. Refused until the owner opens it on the Card."
+ },
+ "does": {
+  "read": "Reads only.",
+  "plain": "Changes something in the store that can be edited back, and nothing below.",
+  "outside": "Sends or publishes outside the account: mail to someone, an automatic reply, a forward, or a message that reads as received.",
+  "lets_in": "Lets someone in.",
+  "takes_out": "Takes something out or overwrites it.",
+  "money": "Moves money, asks for it to move, decides on such a request, or issues or changes a payment instrument."
+ },
+ "order": [
+  "read",
+  "write",
+  "irreversible",
+  "delete",
+  "money"
+ ],
+ "rule": [
+  "Each row's class follows from what the call does (does): read is read, plain is write, outside and lets_in are irreversible, takes_out is delete, money is money.",
+  "A tool is classed by the worst thing its arguments can do: a label change can add TRASH or SPAM, and a filter's action can forward.",
+  "A row is plain only where Google's reference shows nothing else the call does.",
+  "A tool not in this list gets its class from the rules and is never a read by default. A tool Google or the catalog adds is never approved automatically."
+ ],
+ "to_check": "Checked against the managed catalog's Gmail list (61 tools: 28 marked read-only, 33 writes). 59 are here. CREATE_EMAIL_DRAFT and UPDATE_DRAFT (each GMAIL_) have no row yet, so they stay unproved and ask on every call: the list cuts their inputs short, so nothing yet shows that none of the hidden ones sends.",
+ "tools": [
+  {
+   "name": "GMAIL_ADD_LABEL_TO_EMAIL",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "A label change can add TRASH or SPAM, or remove INBOX, which takes mail out of view."
+  },
+  {
+   "name": "GMAIL_BATCH_DELETE_MESSAGES",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it for good."
+  },
+  {
+   "name": "GMAIL_BATCH_MODIFY_MESSAGES",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "A label change can add TRASH or SPAM, or remove INBOX, which takes mail out of view."
+  },
+  {
+   "name": "GMAIL_CREATE_FILTER",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "A filter's action can forward every later mail it matches to another address."
+  },
+  {
+   "name": "GMAIL_CREATE_LABEL",
+   "class": "write",
+   "does": "plain",
+   "why": "Creates or edits a label."
+  },
+  {
+   "name": "GMAIL_DELETE_DRAFT",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it for good."
+  },
+  {
+   "name": "GMAIL_DELETE_FILTER",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it for good."
+  },
+  {
+   "name": "GMAIL_DELETE_LABEL",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes the label and takes it off every message that has it."
+  },
+  {
+   "name": "GMAIL_DELETE_MESSAGE",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it for good."
+  },
+  {
+   "name": "GMAIL_DELETE_THREAD",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Deletes it for good."
+  },
+  {
+   "name": "GMAIL_FETCH_EMAILS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "GMAIL_FETCH_MESSAGE_BY_MESSAGE_ID",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "GMAIL_FETCH_MESSAGE_BY_THREAD_ID",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "GMAIL_FORWARD_MESSAGE",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Sends mail to the people it names."
+  },
+  {
+   "name": "GMAIL_GET_ATTACHMENT",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "GMAIL_GET_AUTO_FORWARDING",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "GMAIL_GET_CONTACTS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "GMAIL_GET_DRAFT",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "GMAIL_GET_FILTER",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "GMAIL_GET_LABEL",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "GMAIL_GET_LANGUAGE_SETTINGS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "GMAIL_GET_PEOPLE",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "GMAIL_GET_PROFILE",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "GMAIL_GET_VACATION_SETTINGS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "GMAIL_IMPORT_MESSAGE",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Puts a message in the mailbox that reads as one received from whoever it names."
+  },
+  {
+   "name": "GMAIL_INSERT_MESSAGE",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Puts a message in the mailbox that reads as one received from whoever it names."
+  },
+  {
+   "name": "GMAIL_LIST_CSE_IDENTITIES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "GMAIL_LIST_CSE_KEYPAIRS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "GMAIL_LIST_DRAFTS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "GMAIL_LIST_FILTERS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "GMAIL_LIST_FORWARDING_ADDRESSES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "GMAIL_LIST_HISTORY",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "GMAIL_LIST_LABELS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "GMAIL_LIST_SEND_AS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "GMAIL_LIST_SMIME_INFO",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "GMAIL_LIST_THREADS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "GMAIL_MODIFY_THREAD_LABELS",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "A label change can add TRASH or SPAM, or remove INBOX, which takes mail out of view."
+  },
+  {
+   "name": "GMAIL_MOVE_THREAD_TO_TRASH",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Moves it to the trash, which Gmail empties after 30 days."
+  },
+  {
+   "name": "GMAIL_MOVE_TO_TRASH",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Moves it to the trash, which Gmail empties after 30 days."
+  },
+  {
+   "name": "GMAIL_PATCH_LABEL",
+   "class": "write",
+   "does": "plain",
+   "why": "Creates or edits a label."
+  },
+  {
+   "name": "GMAIL_PATCH_SEND_AS",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Changes the reply-to address, the signature or the SMTP server mail goes out through."
+  },
+  {
+   "name": "GMAIL_REPLY_TO_THREAD",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Sends mail to the people it names."
+  },
+  {
+   "name": "GMAIL_SEARCH_PEOPLE",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "GMAIL_SEND_DRAFT",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Sends mail to the people it names."
+  },
+  {
+   "name": "GMAIL_SEND_EMAIL",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Sends mail to the people it names."
+  },
+  {
+   "name": "GMAIL_SETTINGS_GET_IMAP",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "GMAIL_SETTINGS_GET_POP",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "GMAIL_SETTINGS_SEND_AS_GET",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  },
+  {
+   "name": "GMAIL_STOP_WATCH",
+   "class": "write",
+   "does": "plain",
+   "why": "Stops the push notifications this account set up."
+  },
+  {
+   "name": "GMAIL_UNTRASH_MESSAGE",
+   "class": "write",
+   "does": "plain",
+   "why": "Brings it back from the trash."
+  },
+  {
+   "name": "GMAIL_UNTRASH_THREAD",
+   "class": "write",
+   "does": "plain",
+   "why": "Brings it back from the trash."
+  },
+  {
+   "name": "GMAIL_UPDATE_CONTACT",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Replaces a contact's email addresses and phone numbers: the old values are overwritten, and the next mail to that person goes where the new address says, as a send-as reply-to does."
+  },
+  {
+   "name": "GMAIL_UPDATE_IMAP_SETTINGS",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Can turn on IMAP for an outside client and expunge mail for good."
+  },
+  {
+   "name": "GMAIL_UPDATE_LABEL",
+   "class": "write",
+   "does": "plain",
+   "why": "Creates or edits a label."
+  },
+  {
+   "name": "GMAIL_UPDATE_LANGUAGE_SETTINGS",
+   "class": "write",
+   "does": "plain",
+   "why": "Changes the language Gmail shows."
+  },
+  {
+   "name": "GMAIL_UPDATE_POP_SETTINGS",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Can turn on POP for an outside client and trash mail once it's fetched."
+  },
+  {
+   "name": "GMAIL_UPDATE_SEND_AS",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Changes the reply-to address, the signature or the SMTP server mail goes out through."
+  },
+  {
+   "name": "GMAIL_UPDATE_VACATION_SETTINGS",
+   "class": "irreversible",
+   "does": "outside",
+   "why": "Turns on an automatic reply to everyone who writes."
+  },
+  {
+   "name": "GMAIL_WHO_AM_I",
+   "class": "read",
+   "does": "read",
+   "why": "A read: the catalog marks it read-only and its name is a read."
+  }
+ ]
+}

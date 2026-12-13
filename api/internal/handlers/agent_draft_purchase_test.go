@@ -229,7 +229,7 @@ func TestACardInForceCarriesItsLinesWithItsPurchaseRule(t *testing.T) {
 	var card map[string]any
 	if err := json.Unmarshal([]byte(`{"id":"shop-buys","subject":"agt_shop","domain":"gateway",`+
 		`"grants":[{"action":"browse_pay_vqdf","opens":[{"class":"money"}],`+
-		`"purchase":{"mode":"ask_each_time","currency":"EUR","per_purchase":500,"per_day":1500,"purchases_per_day":3,"categories":["stationery_stores_office_and_school_supply_stores"]}}],`+
+		`"purchase":{"mode":"ask_each_time","currency":"EUR","per_purchase":500,"per_day":1500,"purchases_per_day":3,"categories":["stationery_stores_office_and_school_supply_stores"],"ways":["card_on_page","shop_system"]}}],`+
 		`"aggregates":[{"quantity":"count","limit":10000,"window":"calendar_day"}]}`), &card); err != nil {
 		t.Fatal(err)
 	}
@@ -251,7 +251,9 @@ func TestACardInForceCarriesItsLinesWithItsPurchaseRule(t *testing.T) {
 			continue
 		}
 		joined := strings.Join(m.Lines, "\n")
-		for _, want := range []string{"May move money", "Buys: asks you each time · up to €5 a purchase · up to €15 a day", "3 purchases a day", "only these kinds of shop: stationery shops"} {
+		// The ways the owner allows, in their order, are on the lines they signed (a first Card's ways are never signed unseen).
+		for _, want := range []string{"May move money", "Buys: asks you each time · pays only these ways, in this order: 1. a card made just for this order, on the shop's page; " +
+			"2. a card made just for this order, through the shop's own system · up to €5 a purchase · up to €15 a day", "3 purchases a day", "only these kinds of shop: stationery shops"} {
 			if !strings.Contains(joined, want) {
 				t.Fatalf("the Card in force doesn't say %q: %q", want, m.Lines)
 			}

@@ -292,9 +292,14 @@ func namesHandle(v any) bool {
 }
 
 // ownerAsk is the code for why every call of t asks its owner, or "": an
-// operation its profile holds on every call, or a money operation that no
-// permit binds at the tool (any custody but verify or relay).
+// operation its profile holds on every call, a tool its app's reviewed table
+// marks as handing out access (hands_out: a credential or a bearer link, read
+// or not; no Card's count answers it), or a money operation that no permit
+// binds at the tool (any custody but verify or relay).
 func (t Tool) ownerAsk() string {
+	if t.handsOut() {
+		return OwnerAskEachCall
+	}
 	if t.AskEachCall && !t.ReadOnly {
 		return OwnerAskEachCall
 	}
@@ -1042,6 +1047,11 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 		params[OwnerAskParam] = OwnerAskSealedFill
 	} else if code := t.ownerAsk(); code != "" {
 		params[OwnerAskParam] = code
+	} else if t.handsOutOnCall(args) {
+		// A read that asks for a bearer link (a select naming OneDrive's
+		// downloadUrl) hands it out: asked every call, as a tool that always
+		// hands one out is (ownerAsk).
+		params[OwnerAskParam] = OwnerAskEachCall
 	}
 	// The call's class (K4): KIFF's own, from the tool, never the agent's.
 	// apps/api decides on it only for an account K4 is on for.
@@ -1056,6 +1066,7 @@ func (t Tool) params(args map[string]any) (map[string]any, error) {
 	if t.classReviewed(class) {
 		params[ClassReviewedParam] = true
 	}
+	params[ClassFloorParam] = string(t.ClassFloor(class, by))
 	return params, nil
 }
 

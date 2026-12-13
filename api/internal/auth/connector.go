@@ -64,6 +64,10 @@ var connectorRoutes = []string{
 	// owner's approval of one with planque's key (connection profiles: the owner's approval).
 	"POST /v1/profiles/words",
 	"POST /v1/me/profile-approvals",
+	// planque registers the hosts a page of the account's own run loaded
+	// its pictures from, so KIFF fetches a product's picture only from one
+	// (internal/thumb, row 24).
+	"POST /v1/commerce/picture-hosts",
 }
 
 // ConnectorRouteAllowed reports whether r may be served to a connector key.

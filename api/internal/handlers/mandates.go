@@ -539,7 +539,7 @@ func purchaseBody(p *mandate.PurchaseRule) *mandatePurchaseBody {
 		return nil
 	}
 	out := &mandatePurchaseBody{Mode: p.Mode, Currency: p.Currency, PerPurchase: p.PerPurchase, PerDay: p.PerDay, PerHour: p.PerHour,
-		PerDayCount: p.PerDayCount, Categories: p.Categories}
+		PerDayCount: p.PerDayCount, Categories: p.Categories, Ways: p.Ways}
 	if r := p.PriceRule; r != nil {
 		out.PriceRule = &mandatePriceRuleBody{UpTo: r.UpTo, For: r.For}
 	}
@@ -577,7 +577,7 @@ func purchaseRule(b *mandatePurchaseBody) *mandate.PurchaseRule {
 		return nil
 	}
 	out := &mandate.PurchaseRule{Mode: strings.TrimSpace(b.Mode), Currency: strings.TrimSpace(b.Currency), PerPurchase: b.PerPurchase, PerDay: b.PerDay,
-		PerHour: b.PerHour, PerDayCount: b.PerDayCount, Categories: b.Categories}
+		PerHour: b.PerHour, PerDayCount: b.PerDayCount, Categories: b.Categories, Ways: b.Ways}
 	if r := b.PriceRule; r != nil {
 		out.PriceRule = &mandate.PurchasePriceRule{UpTo: r.UpTo, For: r.For}
 	}
@@ -793,6 +793,9 @@ func (h *MandatesHandler) prepareCard(r *http.Request, tenantID string, body man
 	}
 	if err := mandate.Validate(m, actions); err != nil {
 		return mandate.Mandate{}, http.StatusBadRequest, err.Error()
+	}
+	if status, msg := h.kindFloorRefusal(r, tenantID, m); status != 0 {
+		return mandate.Mandate{}, status, msg
 	}
 	// Record the domain's immutable id, so the card follows the
 	// domain through a rename. A card with no domain stays unscoped.
@@ -1999,6 +2002,7 @@ func toMandate(b mandateBody, tenantID string) (mandate.Mandate, error) {
 			grant.Opens = append(grant.Opens, mandate.Opening{Class: strings.TrimSpace(o.Class), Argument: strings.TrimSpace(o.Argument), Value: o.Value})
 		}
 		grant.Purchase = purchaseRule(g.Purchase)
+		grant.Kind, grant.KindFrom = strings.TrimSpace(g.Kind), strings.TrimSpace(g.KindFrom)
 		m.Grants = append(m.Grants, grant)
 	}
 	for _, a := range b.Aggregates {
@@ -2122,6 +2126,12 @@ func grantsView(gs []mandate.Grant) []map[string]any {
 		}
 		if p := purchaseBody(g.Purchase); p != nil {
 			gv["purchase"] = p
+		}
+		if g.Kind != "" {
+			gv["kind"] = g.Kind
+		}
+		if g.KindFrom != "" {
+			gv["kind_from"] = g.KindFrom
 		}
 		out = append(out, gv)
 	}

@@ -248,6 +248,10 @@ if public_text --text "$probe" >/dev/null || public_text --text "$probe" "$probe
 fi
 rm -f "$probe"
 public_text || failed+=("public text")
+# Its own tests: a name inside a longer hyphenated word is found, a word that only shares a part with one is left, a
+# word of 20,000 parts is read in under 5 s, and the list is the one every public repository shares.
+(cd "$repo" && python3 -W error -m unittest discover -s scripts -p 'test_*.py' 2>&1 | tail -1) | grep -qx OK \
+	|| { echo "the public-text check's tests failed: python3 -m unittest discover -s scripts -p 'test_*.py'"; failed+=("public text"); }
 
 # The logs the host ships keep what /security and /privacy say they keep (7 days in CloudWatch): every entry of the
 # agent's config names it, since the agent sets a group's retention from each entry, so one without it, or with

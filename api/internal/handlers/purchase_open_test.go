@@ -195,7 +195,7 @@ func TestAPayOpensItsCaseFromTheCheckout(t *testing.T) {
 	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	id := auth.Identity{Tenant: "t1", Subject: "agt_buy"}
 	prop := kiffproposal.ActionProposal{ID: "op-pay", ActorID: "agt_buy", ActionName: "browse_pay_web"}
-	within := &mandate.PurchaseRule{Mode: mandate.PurchaseWithinLimits, Currency: "EUR", PerPurchase: 10000, PerDay: 50000, PerHour: 3, PerDayCount: 5,
+	within := &mandate.PurchaseRule{Ways: []string{mandate.WayCardOnPage}, Mode: mandate.PurchaseWithinLimits, Currency: "EUR", PerPurchase: 10000, PerDay: 50000, PerHour: 3, PerDayCount: 5,
 		Categories: []string{"stationery_office_supplies_printing_and_writing_paper"}, PriceRule: &mandate.PurchasePriceRule{UpTo: 200, For: []string{"shipping"}}}
 	ask := *within
 	ask.Mode = mandate.PurchaseAskEachTime
@@ -433,7 +433,7 @@ func TestACheckoutBlockIsReadUnderTheLabelItWasSignedWith(t *testing.T) {
 func TestAV2NonceIsTakenWhenItsPayIsReleased(t *testing.T) {
 	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	id := auth.Identity{Tenant: "t1", Subject: "agt_buy"}
-	within := &mandate.PurchaseRule{Mode: mandate.PurchaseWithinLimits, Currency: "EUR", PerPurchase: 10000, PerDay: 50000, PerHour: 3, PerDayCount: 5,
+	within := &mandate.PurchaseRule{Ways: []string{mandate.WayCardOnPage}, Mode: mandate.PurchaseWithinLimits, Currency: "EUR", PerPurchase: 10000, PerDay: 50000, PerHour: 3, PerDayCount: 5,
 		Categories: []string{"stationery_office_supplies_printing_and_writing_paper"}}
 	ask := *within
 	ask.Mode = mandate.PurchaseAskEachTime
@@ -505,7 +505,7 @@ func TestAV2NonceIsTakenWhenItsPayIsReleased(t *testing.T) {
 func TestAV2PayPermitPinsItsCheckoutsAmount(t *testing.T) {
 	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	id := auth.Identity{Tenant: "t1", Subject: "agt_buy"}
-	rule := &mandate.PurchaseRule{Mode: mandate.PurchaseAskEachTime, Currency: "EUR", Categories: []string{"stationery_office_supplies_printing_and_writing_paper"}}
+	rule := &mandate.PurchaseRule{Ways: []string{mandate.WayCardOnPage}, Mode: mandate.PurchaseAskEachTime, Currency: "EUR", Categories: []string{"stationery_office_supplies_printing_and_writing_paper"}}
 	exp := time.Now().UTC().Add(10 * time.Minute).Format(time.RFC3339)
 	block := signUnder(t, key, planqueCheckoutLabelV2, checkoutBody("t1", "op-pay", func(b map[string]any) {
 		b["v"], b["total_minor"], b["scale"], b["site_domain"], b["expires"], b["nonce"] = planqueCheckoutLabelV2, 8420, 2, "papeterie-lumiere.example", exp, "AAECAwQFBgcICQoLDA0ODw"

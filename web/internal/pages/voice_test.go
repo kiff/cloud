@@ -144,7 +144,7 @@ func TestVoiceShowsOnlyWhenOffered(t *testing.T) {
 	if !strings.Contains(p, "<p>"+w.Sharing+"</p>") {
 		t.Error("/tafs/privacy's §7 doesn't name Microsoft Azure for voice once it's offered")
 	}
-	if !strings.Contains(page(false), "Each run of a taf uses credits for the AI it used. A voice call uses credits for its minutes. Coach, and setting tafs up") {
+	if !strings.Contains(page(false), "Each run of a taf uses credits for the AI it used. A voice call uses the minutes your plan includes, then credits for each further minute. Coach, and setting tafs up") {
 		t.Error("the Terms' voice sentence should follow the credits sentence once voice is offered")
 	}
 }

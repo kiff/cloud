@@ -66,6 +66,10 @@ var cloudMetaErased = []string{
 	"oauth_device_codes", // pending codes carry no tenant until approved
 	"app_terms_consents", // the terms each person agreed to when signing in inside the tafs apps
 	"api_keys",
+	// A computer's asks to its phone (design/add-this-mac.md): an open one
+	// holds the request it asks for; and when its pause was last lifted.
+	"device_asks",
+	"device_ask_pauses",
 	"developer_sessions",
 	"pairings",         // computers a phone approved, with their keys and names
 	"passkeys",         // a computer's own passkey: its public key and counter
@@ -95,6 +99,8 @@ var cloudMetaErased = []string{
 	// included voice seconds.
 	"voice_holds",
 	"voice_included",
+	// The hosts each page of the account's runs loaded its pictures from.
+	"picture_hosts",
 	// Which task each pack paid for, and the members' requests for packs
 	// or a raise (their reasons and the answers' notes).
 	"task_pack_draws",
@@ -110,6 +116,8 @@ var cloudMetaErased = []string{
 // tenant, and are deleted through it first: table → (column, parent).
 var cloudMetaErasedThroughParent = map[string][2]string{
 	"support_ticket_messages": {"ticket_id", "support_tickets"},
+	// Each extend of a voice call's hold: its seconds and credits.
+	"voice_hold_extends": {"hold_id", "voice_holds"},
 }
 
 // cloudMetaErasedBySubject are keyed by a person, not the tenant. A

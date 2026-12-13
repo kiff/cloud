@@ -234,8 +234,11 @@ func cardLine(card kiffapi.AgentCard, t Tool, live bool) string {
 			// past it an approval doesn't run the call: that total reads as today.
 			if unit == "calls" && l.Per == "" && l.Limit == 0 && l.ExtraRoom == 0 && c.OnExceed == "owner" {
 				held++
+				// Said with no number: "a count of 0 calls" was told to the
+				// person as "the daily limit is 0" (12 Dec, the owner's Chrome
+				// run 1), when the Card asks before each call.
 				limits = append(limits, "each call asks the owner first: propose it as usual, and KIFF holds it for the owner's approval"+
-					" (the Card's count of 0 calls"+shared+", means this hold, not a used-up total)")
+					" (as it does every tool this Card covers). That is how the owner set this Card, not a limit: nothing is used up, so never call it a limit of 0 or a limit reached")
 				continue
 			}
 			if l.Per != "" {

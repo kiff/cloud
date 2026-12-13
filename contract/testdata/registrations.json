@@ -545,7 +545,7 @@
   },
   {
    "id": "browse_hand",
-   "kind": "hosted_read",
+   "kind": "hosted_act",
    "caller": "connector",
    "tools": [
     {
@@ -566,8 +566,7 @@
       "required": [
        "url"
       ]
-     },
-     "readOnlyHint": true
+     }
     }
    ],
    "request": {
@@ -575,11 +574,12 @@
     "url": "{server}",
     "tool": "browse_hand_h1",
     "idempotency_argument": "planque_op",
-    "read_only": true,
+    "read_only": false,
     "mode": "relay",
     "audience": "{server}",
     "credential": "transport-example-0001",
-    "vendor_tool": "browse_hand"
+    "vendor_tool": "browse_hand",
+    "resource_argument": "url"
    },
    "want": {
     "status": 201,

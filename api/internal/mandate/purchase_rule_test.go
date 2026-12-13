@@ -106,6 +106,11 @@ func TestLooseningAPurchaseRuleWidensTheCard(t *testing.T) {
 			return &r
 		}(), "200 more"},
 		"another currency": {func() *mandate.PurchaseRule { r := ask; r.Currency = "GBP"; return &r }(), "GBP"},
+		"a way to pay added": {func() *mandate.PurchaseRule {
+			r := ask
+			r.Ways = []string{mandate.WayCardOnPage, mandate.WayChromeReady}
+			return &r
+		}(), "ready in your Chrome, and you pay with your own card"},
 	} {
 		ws := mandate.Widens(&cur, card(tc.rule))
 		found := false
@@ -365,4 +370,54 @@ func TestTheVectorsProfilesMakeCardsKIFFSigns(t *testing.T) {
 		checked++
 	}
 	t.Logf("%d profiles checked", checked)
+}
+
+// The ways a purchase may be paid are the owner's, in their order: known ways
+// only, each once. One the Card didn't allow is a change the owner signs; a
+// way taken away, or the order changed among the same ways, widens nothing.
+func TestTheWaysToPayAreTheOwnersOnTheCard(t *testing.T) {
+	ok := within
+	ok.Ways = []string{mandate.WayShopSystem, mandate.WayCardOnPage}
+	if err := mandate.ValidatePurchaseForTest("buy", buying(ok)); err != nil {
+		t.Fatal(err)
+	}
+	for name, ways := range map[string][]string{
+		"a way that isn't one": {"pay_anyhow"},
+		"asking as a way":      {mandate.WayShopPage, "ask"},
+		"a way twice":          {mandate.WayShopPage, mandate.WayShopPage},
+	} {
+		bad := within
+		bad.Ways = ways
+		if err := mandate.ValidatePurchaseForTest("buy", buying(bad)); !errors.Is(err, mandate.ErrInvalidMandate) {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+	card := func(ways ...string) mandate.Mandate {
+		r := within
+		r.Ways = ways
+		return mandate.Mandate{Grants: []mandate.Grant{buying(r)}}
+	}
+	cur := card(mandate.WayShopSystem, mandate.WayCardOnPage)
+	if ws := mandate.Widens(&cur, card(mandate.WayCardOnPage)); len(ws) != 0 {
+		t.Errorf("a way taken away: %+v", ws)
+	}
+	if ws := mandate.Widens(&cur, card(mandate.WayCardOnPage, mandate.WayShopSystem)); len(ws) != 0 {
+		t.Errorf("the same ways reordered: %+v", ws)
+	}
+	if ws := mandate.Widens(&cur, card(mandate.WayShopSystem, mandate.WayCardOnPage, mandate.WayShopPage)); len(ws) != 1 || !strings.Contains(ws[0].Words, "the shop's page, opened for you to pay yourself") {
+		t.Errorf("a way added: %+v", ws)
+	}
+	// Each way is said in the words the person chose it by, never its id.
+	for way, words := range map[string]string{
+		mandate.WayShopSystem:  "a card made just for this order, through the shop's own system",
+		mandate.WayCardOnPage:  "a card made just for this order, on the shop's page",
+		mandate.WayChromeReady: "ready in your Chrome, and you pay with your own card",
+		mandate.WayShopPage:    "the shop's page, opened for you to pay yourself",
+	} {
+		none := card()
+		ws := mandate.Widens(&none, card(way))
+		if len(ws) != 1 || ws[0].Words != "Lets buy pay a new way: "+words || strings.Contains(ws[0].Words, way) {
+			t.Errorf("%s added: %+v", way, ws)
+		}
+	}
 }

@@ -14,9 +14,12 @@ import (
 
 // /tafs/privacy names "Download my data" only once the app's row is there
 // for everyone. data_export.json flips with that release, not before.
-func TestDataExportIsOffAsShipped(t *testing.T) {
-	if mustDataExport(dataExportJSON) {
-		t.Error(`data_export.json says shown: true; keep it false until the app's Download my data row ships`)
+// Download my data is offered in every app since tafs cloud's TAFS_DATA_EXPORT
+// went on, with every part of the download live (the account's record named in
+// README.txt from a device session), so the page names it.
+func TestDataExportIsOnAsShipped(t *testing.T) {
+	if !mustDataExport(dataExportJSON) {
+		t.Error(`data_export.json says shown: false, but the apps' Download my data row is live`)
 	}
 }
 

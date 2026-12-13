@@ -40,7 +40,7 @@ func TestEachContractCheckoutOpensOrIsRefusedAsItSays(t *testing.T) {
 		pending[id] = true
 	}
 	key, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
-	rule := mandate.PurchaseRule{Mode: mandate.PurchaseWithinLimits, Currency: "EUR", PerPurchase: 1_000_000, PerDay: 5_000_000, PerHour: 100, PerDayCount: 100,
+	rule := mandate.PurchaseRule{Ways: []string{mandate.WayCardOnPage}, Mode: mandate.PurchaseWithinLimits, Currency: "EUR", PerPurchase: 1_000_000, PerDay: 5_000_000, PerHour: 100, PerDayCount: 100,
 		Categories: []string{"stationery_office_supplies_printing_and_writing_paper"}}
 	for _, c := range file.Cases {
 		t.Run(c.ID, func(t *testing.T) {

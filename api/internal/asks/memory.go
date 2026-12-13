@@ -1,0 +1,153 @@
+package asks
+
+import (
+	"context"
+	"slices"
+	"sync"
+	"time"
+)
+
+// MemoryStore is the Store for tests and a single process.
+type MemoryStore struct {
+	mu     sync.Mutex
+	asks   map[string]Ask
+	lifted map[string]time.Time // tenant/computer → the last pause lifted
+}
+
+// NewMemoryStore returns an empty store.
+func NewMemoryStore() *MemoryStore {
+	return &MemoryStore{asks: map[string]Ask{}, lifted: map[string]time.Time{}}
+}
+
+// end leaves a open as status, at at, with its body deleted. Under mu.
+func (s *MemoryStore) end(a Ask, status string, at time.Time) Ask {
+	a.Status, a.Body = status, nil
+	at = at.UTC()
+	a.EndedAt = &at
+	s.asks[a.ID] = a
+	return a
+}
+
+// expire marks expired the open asks past their time. Under mu.
+func (s *MemoryStore) expire(now time.Time) {
+	for _, a := range s.asks {
+		if a.Status == StatusOpen && !now.Before(a.ExpiresAt) {
+			s.end(a, StatusExpired, a.ExpiresAt)
+		}
+	}
+}
+
+func copyAsk(a Ask) Ask {
+	a.Body = slices.Clone(a.Body)
+	return a
+}
+
+func (s *MemoryStore) paused(tenant, computer string) bool {
+	lifted := s.lifted[tenant+"/"+computer]
+	var misses []time.Time
+	for _, a := range s.asks {
+		if a.Tenant == tenant && a.Computer == computer && a.Missed() && a.EndedAt != nil && a.EndedAt.After(lifted) {
+			misses = append(misses, *a.EndedAt)
+		}
+	}
+	return pausedBy(misses)
+}
+
+func (s *MemoryStore) Open(_ context.Context, a Ask, now time.Time) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.expire(now)
+	for _, o := range s.asks {
+		if o.Tenant == a.Tenant && o.Computer == a.Computer && o.Status == StatusOpen {
+			return ErrOpen
+		}
+	}
+	if s.paused(a.Tenant, a.Computer) {
+		return ErrPaused
+	}
+	a.Status, a.EndedAt = StatusOpen, nil
+	s.asks[a.ID] = copyAsk(a)
+	return nil
+}
+
+func (s *MemoryStore) Get(_ context.Context, id string, now time.Time) (Ask, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.expire(now)
+	a, ok := s.asks[id]
+	if !ok {
+		return Ask{}, ErrNotFound
+	}
+	return copyAsk(a), nil
+}
+
+func (s *MemoryStore) OpenFor(_ context.Context, tenant, phone string, now time.Time) ([]Ask, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.expire(now)
+	var out []Ask
+	for _, a := range s.asks {
+		if a.Tenant == tenant && a.Phone == phone && a.Status == StatusOpen {
+			out = append(out, copyAsk(a))
+		}
+	}
+	slices.SortFunc(out, func(a, b Ask) int { return a.CreatedAt.Compare(b.CreatedAt) })
+	return out, nil
+}
+
+func (s *MemoryStore) Decline(_ context.Context, id, tenant, phone string, now time.Time) (Ask, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.expire(now)
+	a, ok := s.asks[id]
+	if !ok || a.Tenant != tenant || a.Phone != phone {
+		return Ask{}, ErrNotFound
+	}
+	if a.Status != StatusOpen {
+		return copyAsk(a), ErrNotOpen
+	}
+	return s.end(a, StatusDeclined, now), nil
+}
+
+func (s *MemoryStore) Close(_ context.Context, id, phone, method, path, bodySHA256 string, now time.Time) (Ask, bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.expire(now)
+	a, ok := s.asks[id]
+	if !ok || a.Phone != phone {
+		return Ask{}, false, ErrNotFound
+	}
+	if a.Status != StatusOpen || a.Method != method || a.Path != path || a.BodySHA256 != bodySHA256 {
+		return copyAsk(a), false, nil
+	}
+	return s.end(a, StatusDone, now), true, nil
+}
+
+func (s *MemoryStore) EndFor(_ context.Context, tenant, device string, now time.Time) (int, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.expire(now)
+	n := 0
+	for _, a := range s.asks {
+		if a.Tenant == tenant && a.Status == StatusOpen && (a.Computer == device || a.Phone == device) {
+			s.end(a, StatusEnded, now)
+			n++
+		}
+	}
+	return n, nil
+}
+
+func (s *MemoryStore) Paused(_ context.Context, tenant, computer string, now time.Time) (bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.expire(now)
+	return s.paused(tenant, computer), nil
+}
+
+func (s *MemoryStore) LiftPause(_ context.Context, tenant, computer string, now time.Time) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.expire(now)
+	s.lifted[tenant+"/"+computer] = now.UTC()
+	return nil
+}

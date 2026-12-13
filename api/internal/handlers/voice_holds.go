@@ -12,6 +12,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/oklog/ulid/v2"
 
+	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/meter"
 	"github.com/kiff/cloud/api/internal/tenant"
 )
@@ -22,6 +23,7 @@ import (
 //	POST /v1/voice/holds/{id}/open       tafs cloud redeemed the call: its clock starts
 //	POST /v1/voice/holds/{id}/check      {seconds}  the relay's count, every 15 s
 //	POST /v1/voice/holds/{id}/settle     {seconds}  the call ended: once
+//	POST /v1/voice/holds/{id}/extend     (Idempotency-Key)  a few more minutes for an open call, from the credits
 //
 // The last three are public: the hold's key (Authorization: Bearer kvh_…)
 // is their only credential, and it must be the key of the hold the path
@@ -38,6 +40,8 @@ type VoiceHoldStore interface {
 	OpenVoiceHold(ctx context.Context, id string, keyHash []byte, now time.Time) (meter.VoiceHold, error)
 	CheckVoiceHold(ctx context.Context, id string, keyHash []byte, seconds int64, now time.Time) (meter.VoiceHold, error)
 	SettleVoiceHold(ctx context.Context, id string, keyHash []byte, seconds int64, now time.Time) (meter.VoiceHold, error)
+	ExtendVoiceHold(ctx context.Context, id string, keyHash []byte, op string, now time.Time,
+		more func(ctx context.Context, h meter.VoiceHold) (meter.VoiceCap, error)) (meter.VoiceHold, error)
 }
 
 // VoiceMeter makes a call's hold from the account's balance: the credits
@@ -122,11 +126,53 @@ func (v *VoiceMeter) Hold(ctx context.Context, tx pgx.Tx, ask VoiceHoldAsk, now 
 	return VoiceHoldGrant{Hold: h, Cap: c, Key: key}, nil
 }
 
-// VoiceHoldsHandler serves a hold's open, check and settle.
+// More works out an extend of the open hold h, under the account's voice
+// lock the caller holds: up to meter.VoiceExtendSeconds more, the period's
+// included seconds left first, then what the account's credits pay for, as
+// a hold's first take is (CapVoice). Credits that can't pay for a minute
+// more refuse it (errVoiceRefused), and the call ends at the hold's end.
+func (v *VoiceMeter) More(ctx context.Context, h meter.VoiceHold) (meter.VoiceCap, error) {
+	t, err := v.credits.tenants.Get(ctx, h.Tenant)
+	if err != nil {
+		return meter.VoiceCap{}, err
+	}
+	b, _, _, err := v.credits.balanceOf(ctx, t, nil)
+	if err != nil {
+		return meter.VoiceCap{}, err
+	}
+	used, err := v.holds.VoiceIncludedUsed(ctx, h.Tenant, h.PeriodStart)
+	if err != nil {
+		return meter.VoiceCap{}, err
+	}
+	intoLimit := tenant.VoiceIntoLimitOf(t).On
+	c := meter.CapVoice(meter.VoiceCapIn{Kind: b.Kind, Tier: b.Tier, Want: meter.VoiceExtendSeconds, IncludedUsed: used, CreditsLeft: meter.VoiceCreditsLeft(b, intoLimit)})
+	if c.Why != "" {
+		return c, errVoiceRefused{cap: c, limit: intoLimit && b.Kind == meter.BalanceCompany}
+	}
+	return c, nil
+}
+
+// VoiceHoldsHandler serves a hold's open, check, settle and extend.
 type VoiceHoldsHandler struct {
-	holds  VoiceHoldStore
-	logger *slog.Logger
-	now    func() time.Time
+	holds    VoiceHoldStore
+	meter    *VoiceMeter
+	sessions auth.VoiceSessionRenewer
+	logger   *slog.Logger
+	now      func() time.Time
+}
+
+// WithExtend lets an open call's hold grow from the account's credits
+// through m, and renews the call's voice session in sessions with each
+// extend; without both, an extend is refused as unavailable.
+func (h *VoiceHoldsHandler) WithExtend(m *VoiceMeter, sessions auth.VoiceSessionRenewer) *VoiceHoldsHandler {
+	h.meter, h.sessions = m, sessions
+	return h
+}
+
+// WithClock sets the handler's clock (tests).
+func (h *VoiceHoldsHandler) WithClock(now func() time.Time) *VoiceHoldsHandler {
+	h.now = now
+	return h
 }
 
 // NewVoiceHoldsHandler serves holds' routes from holds.
@@ -143,6 +189,7 @@ func (h *VoiceHoldsHandler) RegisterPublic(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/voice/holds/{id}/open", h.open)
 	mux.HandleFunc("POST /v1/voice/holds/{id}/check", h.check)
 	mux.HandleFunc("POST /v1/voice/holds/{id}/settle", h.settle)
+	mux.HandleFunc("POST /v1/voice/holds/{id}/extend", h.extend)
 }
 
 // voiceHoldView is a hold as its routes answer it: never its key.
@@ -241,6 +288,53 @@ func (h *VoiceHoldsHandler) settle(w http.ResponseWriter, r *http.Request) {
 	}
 	v, err := h.holds.SettleVoiceHold(r.Context(), r.PathValue("id"), key, seconds, h.now())
 	h.answer(w, r, "settle", v, err)
+}
+
+// extend adds a few minutes to an open call's hold, by its key and an
+// Idempotency-Key, so a retry takes once. Only the hold's key reaches it,
+// as its other routes. Credits that can't pay for more are 402
+// voice_hold_credits: the call ends when the hold does.
+func (h *VoiceHoldsHandler) extend(w http.ResponseWriter, r *http.Request) {
+	key := holdKey(r)
+	if key == nil {
+		voiceRefusal(w, http.StatusUnauthorized, "voice_hold_key_required", "only a voice call's hold key extends it")
+		return
+	}
+	if h.meter == nil || h.sessions == nil {
+		voiceRefusal(w, http.StatusServiceUnavailable, "voice_extend_unavailable", "a call's hold can't be extended here")
+		return
+	}
+	op := strings.TrimSpace(r.Header.Get("Idempotency-Key"))
+	now := h.now()
+	v, err := h.holds.ExtendVoiceHold(r.Context(), r.PathValue("id"), key, op, now, h.meter.More)
+	var refused errVoiceRefused
+	switch {
+	case errors.Is(err, meter.ErrVoiceExtendKey):
+		voiceRefusal(w, http.StatusBadRequest, "idempotency_key_required", "send an Idempotency-Key of at most 128 characters with each extend")
+		return
+	case errors.Is(err, meter.ErrVoiceExtendEarly):
+		voiceRefusal(w, http.StatusConflict, "voice_extend_early", "the call's hold still covers it: extend it as it runs low")
+		return
+	case errors.As(err, &refused):
+		voiceRefusal(w, http.StatusPaymentRequired, "voice_hold_credits", "the account's credits pay for no more of this call")
+		return
+	case err != nil:
+		h.answer(w, r, "extend", v, err)
+		return
+	}
+	// The call's voice session lives on with it, renewed here only, and
+	// never past a minute after the time the hold has paid for: a retried
+	// extend renews it no further than the extend did. A session that ended,
+	// or whose parent did, isn't renewed, and the call ends.
+	if _, err := h.sessions.RenewVoiceSession(r.Context(), v.Session, now, v.CoveredUntil().Add(time.Minute)); err != nil {
+		if errors.Is(err, auth.ErrDevSessionNotFound) {
+			voiceRefusal(w, http.StatusConflict, "voice_session_ended", "the call's session has ended")
+			return
+		}
+		h.answer(w, r, "extend", v, err)
+		return
+	}
+	h.answer(w, r, "extend", v, nil)
 }
 
 // SweepVoiceHolds settles abandoned holds every interval, and prunes old

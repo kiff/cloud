@@ -46,6 +46,13 @@ const (
 	DefaultMaxBackOff   = 10 * time.Minute
 )
 
+// MaxPaced is how many hosts, and how many accounts, Pace keeps before it
+// sweeps the idle ones: hosts come from any site an account's page loaded,
+// so without a sweep the map grows for the life of the process. An idle
+// entry (nothing in flight, its bucket full, no pause for the longest
+// back-off) is the same as a new one, so dropping it changes no answer.
+const MaxPaced = 1024
+
 // Outcomes Pace adds to the log line.
 const (
 	OutcomeShopPaused   = "shop_paused"   // the shop said it was busy; KIFF isn't asking it yet
@@ -108,11 +115,17 @@ func (p *Pace) Admit(account, shop string) (done func(error), outcome string) {
 	}
 	s := p.shops[shop]
 	if s == nil {
+		if len(p.shops) >= MaxPaced {
+			p.sweepShops(now)
+		}
 		s = &shopPace{}
 		p.shops[shop] = s
 	}
 	a := p.accounts[account]
 	if a == nil {
+		if len(p.accounts) >= MaxPaced {
+			p.sweepAccounts(now)
+		}
 		a = &bucket{}
 		p.accounts[account] = a
 	}
@@ -131,6 +144,27 @@ func (p *Pace) Admit(account, shop string) (done func(error), outcome string) {
 	s.inFlight++
 	var once sync.Once
 	return func(err error) { once.Do(func() { p.done(s, err) }) }, ""
+}
+
+// sweepShops drops the hosts that are idle: nothing in flight, the bucket
+// full again, and no pause for at least the longest back-off.
+func (p *Pace) sweepShops(now time.Time) {
+	for host, s := range p.shops {
+		s.fill(now, p.ShopRate, p.ShopBurst)
+		if s.inFlight == 0 && s.tokens >= float64(p.ShopBurst) && now.After(s.pausedUntil.Add(p.MaxBackOff)) {
+			delete(p.shops, host)
+		}
+	}
+}
+
+// sweepAccounts drops the accounts whose bucket is full again.
+func (p *Pace) sweepAccounts(now time.Time) {
+	for id, a := range p.accounts {
+		a.fill(now, p.AccountRate, p.AccountBurst)
+		if a.tokens >= float64(p.AccountBurst) {
+			delete(p.accounts, id)
+		}
+	}
 }
 
 func (p *Pace) done(s *shopPace, err error) {

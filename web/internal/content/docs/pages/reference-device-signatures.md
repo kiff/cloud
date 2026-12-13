@@ -109,7 +109,9 @@ resume and sharing are never routine (`critical_key_required`).
 
 A signed `POST /v1/me/alert-targets` registers the app's backend, if
 KIFF lists it for phone apps, as the account's alert target for
-`owner_required` and `hold_answered`. See [Webhooks](/docs/reference-webhooks).
+`owner_required` and `hold_answered`, and, if it asks for it, `ask_waiting`
+(a computer's ask, section 9; the event carries the ask's id, never its
+request). See [Webhooks](/docs/reference-webhooks).
 
 ## 8. Passkeys and security keys
 
@@ -154,7 +156,8 @@ Refusals: `passkey_required` (a device key's signature alone),
 `user_verification_required` (no UV), `passkey_not_this_device` (an account
 passkey), `security_key_each_request` (two requests at once, or a window),
 and `security_key_only` (registering an approval key, which would be in
-software too). Without a security key, it pairs to view only.
+software too). Without a security key, it pairs to view only, or, when a
+phone pairs it, to ask that phone (section 9).
 
 ## 9. Pairing a computer from a phone
 
@@ -170,6 +173,43 @@ signature over `kiff.pair.claim.v1`, the nonce and the SHA-256 of `pub`.
 It answers `authorization_pending`, `slow_down`, `expired_token` or
 `invalid_proof`, then, once, a session bound to the keys the phone
 approved, with its `device_id`.
+
+**A computer that asks its phone.** A computer whose device key is in
+software, with no security key, that a phone pairs (its approval key in
+hardware, iOS, iPadOS or Android) gets `approval_mode: "phone"`. Other
+computers stay `view`, and so does the browser extension. It approves
+nothing itself: its own signature on an approval route answers `403
+view_only`, as a view device's does, and it never takes an approval key. It
+asks the phone that paired it instead:
+
+- `POST /v1/me/asks`, signed by its device key, with `{"method", "url",
+  "body"}` and an optional earlier `until`, answers `201 {"id", "status":
+  "open", "expires_at"}`. It may ask only for the acts it would send itself:
+  confirming an agent's draft, a Card and its extra room, and tafs cloud's
+  version switch, go-back, go-live and trial install. Never for a pairing, a
+  device, a key, a passkey, a member, sign-in, an account's data or its
+  deletion: `400 not_askable`. The url carries no query, since none of these
+  acts reads one: a query answers `400 not_askable` too. Refusals: `409 ask_open` (one at a time),
+  `403 asks_paused` (three asks declined or expired within an hour; the
+  phone lifts the pause with `POST /v1/me/devices/{id}/lift-ask-pause`,
+  signed by its approval key; any other device, the person's other phones
+  included, gets `403 not_its_phone`), and `403 view_only` for any other session.
+- An ask lasts 5 minutes at most. The phone hears of it once (`ask_waiting`)
+  and reads it with `GET /v1/me/asks?for=me`: the request, its
+  `body_sha256` and the computer's name. `GET /v1/me/asks/{id}` gives the
+  phone the ask and the computer its status: `open`, `declined`, `expired`,
+  `done` or `ended`. No other device, the person's other phones included,
+  finds it.
+- The phone declines with `POST /v1/me/asks/{id}/decline`, or approves by
+  sending the request itself, signed by its approval key, with `Kiff-Ask:
+  <id>`. KIFF closes the ask as `done` when the method, path and body are
+  the ask's, and answers `Kiff-Ask-Status: done`. A different request runs
+  as the phone's own act and answers `changed`, and the ask stays open. A
+  service that checks a signature here passes the header on as `ask`, and
+  the answer carries `ask`. `done` means signed, not ran.
+- Removing the phone, or the computer, ends their open asks (`ended`), and
+  the computer reads as `view` from then on. A new phone pairs the computer
+  again. The ask's body is deleted when it ends.
 
 ## 10. A voice call's session
 
@@ -202,8 +242,12 @@ That session:
 - asks for a run grant that ends when it does, never later; once it has
   ended, `POST /v1/me/run-grants` answers `401 session_ended`. A grant it
   asked for before a sign-out isn't ended by the sign-out: it lasts until
-  the voice session's own end, 11 minutes at most, and each use still
-  checks that the person may use the agent.
+  the voice session's own end, and each use still checks that the person
+  may use the agent.
+- lives 11 minutes from when it was made, or from its last renewal. Each
+  extend of the call's hold renews it (below), never past the end of the
+  session it was asked on, and never past a minute after the time the
+  call's hold has paid for. One that has ended isn't renewed.
 
 `GET /v1/me` answers `session_purpose: "voice"`, `session_taf` and
 `session_agent` for it. A person has one call at a time: asking from
@@ -217,9 +261,9 @@ session with less than a minute left answers `401 session_ended`.
 
 The session comes with the call's hold, made with it in one step. The
 request may carry `max_seconds`, the longest the service lets the call last
-(the day's minutes left); the hold caps it at 10 minutes and at what the
-account has left. It takes the plan's included voice seconds for the period
-first: 600 on Solo, 1,800 on Solo Plus and 7,200 on Solo Max, none on
+at first; the hold caps it at 10 minutes and at what the account has left.
+A longer call extends its hold (below). It takes the plan's included voice
+seconds for the period first: 600 on Solo, 1,800 on Solo Plus and 7,200 on Solo Max, none on
 Company. Credits cover the rest, at 20 a minute. On Company, a call uses
 the pooled credits and stops where they end, unless the account's billing
 admin has let calls go past them (below). Then it can go on up to the
@@ -290,6 +334,23 @@ voice_hold_not_found`.
   - The paid seconds become one counted run, `voice:<id>`, using 20 credits
     a minute rounded up once per call, and it counts in that same period.
   - A check after the settle answers `409 voice_hold_settled`.
+- `POST /v1/voice/holds/{id}/extend`, with an `Idempotency-Key` header of
+  at most 128 characters: the open call goes on. The hold grows by up to 5
+  minutes, the period's included seconds left first, then what the credits
+  pay for. It answers the hold as it now is.
+  - It's taken only as the hold runs low: while the hold still covers more
+    than 2 minutes past the call's last count, it answers `409
+    voice_extend_early` and takes nothing.
+  - Sending it again with the same `Idempotency-Key` takes nothing more and
+    answers the hold.
+  - It renews the call's voice session. If that session has ended, it
+    answers `409 voice_session_ended`.
+  - Credits that can't pay for another minute answer `402
+    voice_hold_credits` and change nothing: the call ends where its hold
+    does.
+  - Without the header it answers `400 idempotency_key_required`. Before
+    the open it answers `409 voice_hold_not_open`, and after the settle
+    `409 voice_hold_settled`.
 
 A hold that hears nothing for 90 seconds is settled for the account:
 

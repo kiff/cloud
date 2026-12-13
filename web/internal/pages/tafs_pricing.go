@@ -42,6 +42,18 @@ const (
 	TafsOutWaitHours = 48
 )
 
+// A call with a taf, as KIFF's meter counts it (api/internal/meter/voice.go,
+// the owner's 10, 30 and 120 of 6 Dec): each Solo tier's included minutes a
+// month, not carried over, and the credits a minute past them, counted by the
+// second. Company includes none. TestTafsPricingVoiceMatchesTheMeter reads the
+// meter's own figures, so the page can't drift from what a call uses.
+const (
+	VoiceSoloMinutes      = 10
+	VoiceSoloPlusMinutes  = 30
+	VoiceSoloMaxMinutes   = 120
+	VoiceCreditsPerMinute = 20
+)
+
 // What a working taf's run uses, from customers' runs over 30 days: the
 // lowest and highest of the working jobs' median credits a run, and the
 // figure 9 runs in 10 stay under. They change when the measure does.
@@ -170,7 +182,7 @@ type tafsPricingWords struct {
 	// What every plan includes, past each tier's own lines.
 	IncludesTitle, Inc1, Inc2, Inc3, IncWaitF string
 	// The limits, the same on every plan.
-	LimitsTitle, LimitWakeF, LimitRunF, LimitFilesF, LimitKeptF string
+	LimitsTitle, LimitWakeF, LimitRunF, LimitFilesF, LimitKeptF, LimitVoiceF string
 	// No surprise charges, and who makes tafs.
 	NoSurpriseTitle, NoSurpriseBody, EUTitle, EUBody string
 	// What a job costs, measured, and that it's no promise.
@@ -255,6 +267,8 @@ func (v tafsPricingView) fill(line string, n int) string {
 		"{doc}", v.number(TafsDocMB), "{out}", v.number(TafsFileOutMB),
 		"{days}", v.number(TafsKeptDays), "{hours}", v.number(TafsOutWaitHours),
 		"{lo}", v.number(JobMedianLowCredits), "{hi}", v.number(JobMedianHighCredits), "{p90}", v.number(JobP90Credits),
+		"{vsolo}", v.number(VoiceSoloMinutes), "{vplus}", v.number(VoiceSoloPlusMinutes),
+		"{vmax}", v.number(VoiceSoloMaxMinutes), "{vrate}", v.number(VoiceCreditsPerMinute),
 	).Replace(line)
 }
 
@@ -333,7 +347,7 @@ func (v tafsPricingView) includes() []string {
 
 // limits are the limits, figures filled in.
 func (v tafsPricingView) limits() []string {
-	return []string{v.fill(v.W.LimitWakeF, 0), v.fill(v.W.LimitRunF, 0), v.fill(v.W.LimitFilesF, TafsAttachments), v.fill(v.W.LimitKeptF, 0)}
+	return []string{v.fill(v.W.LimitWakeF, 0), v.fill(v.W.LimitRunF, 0), v.fill(v.W.LimitFilesF, TafsAttachments), v.fill(v.W.LimitKeptF, 0), v.fill(v.W.LimitVoiceF, 0)}
 }
 
 // jobBody is what a job costs, figures filled in.

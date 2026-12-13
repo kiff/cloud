@@ -90,6 +90,8 @@ func init() {
 		},
 		ShopKinds:    map[string]string{"stationery_stores_office_and_school_supply_stores": "papelarias", "stationery_office_supplies_printing_and_writing_paper": "lojas de material de escritório e papel", "book_stores": "livrarias", "electronics_stores": "lojas de eletrónica", "grocery_stores_supermarkets": "mercearias e supermercados"},
 		PriceReasons: map[string]string{"shipping": "o envio", "tax": "os impostos"},
+		PaysOnly:     func(list string) string { return "paga apenas destas formas, por esta ordem: " + list },
+		PayWays:      map[string]string{"shop_system": "um cartão criado só para esta encomenda, através do próprio sistema da loja", "card_on_page": "um cartão criado só para esta encomenda, na página da loja", "chrome_ready": "pronto no seu Chrome, e paga com o seu próprio cartão", "shop_page": "a página da loja, aberta para pagar pessoalmente"},
 	}
 }
 

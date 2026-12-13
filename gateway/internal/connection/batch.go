@@ -229,7 +229,7 @@ func (h *Handler) previewBatch(w http.ResponseWriter, r *http.Request, c caller)
 			titles[conn.Name] = conn.Title
 		}
 		if rec := classOf(conn, c.me.TenantID); rec.Class != "" {
-			classes[conn.Name] = kiffapi.ToolClass{Class: rec.Class, Opens: rec.Opens, Conditioned: rec.Conditioned, Unknown: rec.Unknown}
+			classes[conn.Name] = kiffapi.ToolClass{Class: rec.Class, Opens: rec.Opens, Conditioned: rec.Conditioned, Unknown: rec.Unknown, Floor: rec.Floor}
 		}
 	}
 	// By name, as the store lists them, so the contract reads as the one the batch then applies (the draft's

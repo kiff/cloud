@@ -1,0 +1,38 @@
+-- A computer's asks to its phone (design/add-this-mac.md): the exact request
+-- the computer would send for an act, which the phone approves by sending it
+-- itself, signed. The body is kept only while the ask is open: it is deleted
+-- when the ask is declined, expires, is done or ends. Idempotent; applied on
+-- every boot.
+CREATE TABLE IF NOT EXISTS cloud_meta.device_asks (
+    id            TEXT        PRIMARY KEY,
+    tenant_id     TEXT        NOT NULL REFERENCES cloud_meta.tenants(id) ON DELETE CASCADE,
+    subject       TEXT        NOT NULL,
+    computer_id   TEXT        NOT NULL,
+    computer_name TEXT        NOT NULL DEFAULT '',
+    phone_id      TEXT        NOT NULL,
+    service       TEXT        NOT NULL CHECK (service IN ('kiff', 'tafs')),
+    method        TEXT        NOT NULL,
+    host          TEXT        NOT NULL,
+    path          TEXT        NOT NULL,
+    body          BYTEA       NULL,
+    body_sha256   TEXT        NOT NULL,
+    status        TEXT        NOT NULL CHECK (status IN ('open', 'declined', 'expired', 'done', 'ended')),
+    created_at    TIMESTAMPTZ NOT NULL,
+    expires_at    TIMESTAMPTZ NOT NULL,
+    ended_at      TIMESTAMPTZ NULL,
+    CHECK ((status = 'open') = (ended_at IS NULL)),
+    CHECK (status = 'open' OR body IS NULL)
+);
+-- One open ask per computer.
+CREATE UNIQUE INDEX IF NOT EXISTS device_asks_one_open ON cloud_meta.device_asks (tenant_id, computer_id) WHERE status = 'open';
+CREATE INDEX IF NOT EXISTS device_asks_phone_open ON cloud_meta.device_asks (tenant_id, phone_id) WHERE status = 'open';
+CREATE INDEX IF NOT EXISTS device_asks_misses ON cloud_meta.device_asks (tenant_id, computer_id, ended_at) WHERE status IN ('declined', 'expired');
+
+-- When the person last lifted a computer's ask pause, on the phone: only the
+-- misses after it count toward the next pause.
+CREATE TABLE IF NOT EXISTS cloud_meta.device_ask_pauses (
+    tenant_id   TEXT        NOT NULL REFERENCES cloud_meta.tenants(id) ON DELETE CASCADE,
+    computer_id TEXT        NOT NULL,
+    lifted_at   TIMESTAMPTZ NOT NULL,
+    PRIMARY KEY (tenant_id, computer_id)
+);

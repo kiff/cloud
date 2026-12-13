@@ -12,6 +12,14 @@ also get `kiff.hold.answered` with the new `status`. Payloads never carry
 the call's arguments; read them through
 [API fields](/docs/reference-api-fields#held-calls).
 
+## A computer's ask
+
+A phone app's target may add `ask_waiting`: it gets `kiff.ask.waiting`
+with the ask's `id`, the phone's device and the person, once per ask, when
+a computer that phone paired asks it to approve an act. The payload never
+carries the request; the phone reads it with `GET /v1/me/asks?for=me`
+([Device signatures](/docs/reference-device-signatures)).
+
 ## Card warnings
 
 A target opts in to [budget warnings](/docs/card-limits#budget-warnings):

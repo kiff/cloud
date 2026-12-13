@@ -1,0 +1,338 @@
+{
+ "app": "googlesheets",
+ "what": "The class of every tool in Google Sheets's tool list, from what its API reference says each call does. A tool listed here is reviewed: its class is the worse of this one and the rules'. A write listed here as write is proved: it moves no money, reaches no one outside the account and can be undone.",
+ "classes": {
+  "read": "Reads only. Runs within the Card's scope.",
+  "write": "Adds to the spreadsheet or changes how it looks, and can be undone: nothing already in a cell is overwritten, and it reaches no one outside.",
+  "irreversible": "Puts the spreadsheet's data where other people can see it (a copy into another file, an export, a move into a shared folder, a new spreadsheet made in one). Refused until the owner opens it on the Card.",
+  "delete": "Removes a tab, rows, columns, a chart, a colouring rule, a filter or the validation on a range, or clears or overwrites cells' values (an update, a find and replace, an upsert, a sort, an append). Refused until the owner opens it on the Card.",
+  "money": "Moves money or asks for it to move. No Google Sheets tool does."
+ },
+ "does": {
+  "read": "Reads only.",
+  "plain": "Adds to the spreadsheet or changes how it looks, and can be undone: nothing already in a cell is overwritten, and nothing reaches anyone else.",
+  "outside": "Sends or publishes outside the account. No Google Sheets tool does.",
+  "lets_in": "Puts the spreadsheet's data where other people can see it: a copy into another file, an export, a move into a shared folder, or a new spreadsheet made in one.",
+  "takes_out": "Takes something out or overwrites it: clears or writes over cells' values (an update, a find and replace, an upsert, a sort, an append), or removes a tab, rows, columns, a chart, a colouring rule, a filter or the validation on a range.",
+  "money": "Moves money or asks for it to move. No Google Sheets tool does."
+ },
+ "order": [
+  "read",
+  "write",
+  "irreversible",
+  "delete",
+  "money"
+ ],
+ "rule": [
+  "Each row's class follows from what the call does (does): read is read, plain is write, outside and lets_in are irreversible, takes_out is delete, money is money.",
+  "A tool is classed by the worst thing its arguments can do. A tab's properties can set fewer rows or columns, so they take out what's past them.",
+  "A table never lowers the rule: a row's class is the worse of the reviewer's and the rule's.",
+  "Writing over values already in cells takes them out: what was there is gone from the sheet, so it is delete, as clearing them is.",
+  "Anything that puts the spreadsheet's data where other people can see it (a copy into another file, an export, a move into a shared folder) lets them in, so it is irreversible.",
+  "A read whose name has no read verb KIFF's rule knows (VALUES_GET, BATCH_GET) is a plain write here, since a table can't make it a read; on the universal classes it stays closed as unknown until the rule reads it.",
+  "A tool not in this list gets its class from the rules and is never a read by default. A tool Google Sheets adds later is never approved automatically."
+ ],
+ "to_check": "Checked against planque's generated Google Sheets catalog (deploy/guides/generated/googlesheets.md on main, 12 Dec 2026): 50 tools, 17 marked read and 33 write, and every one is here. Each write was classed from what the Google Sheets API reference says the operation does.",
+ "tools": [
+  {
+   "name": "GOOGLESHEETS_ADD_SHEET",
+   "class": "write",
+   "does": "plain",
+   "why": "Adds a tab to the spreadsheet; it can be deleted."
+  },
+  {
+   "name": "GOOGLESHEETS_AGGREGATE_COLUMN_DATA",
+   "class": "write",
+   "does": "plain",
+   "why": "A read (planque marks it read-only), but its name has no read verb KIFF's rule knows, so a table can't make it one: write here, and on the universal classes it stays closed as unknown until the rule reads it."
+  },
+  {
+   "name": "GOOGLESHEETS_APPEND_DIMENSION",
+   "class": "write",
+   "does": "plain",
+   "why": "Adds empty rows or columns at the end; they can be removed."
+  },
+  {
+   "name": "GOOGLESHEETS_AUTO_RESIZE_DIMENSIONS",
+   "class": "write",
+   "does": "plain",
+   "why": "Changes row heights or column widths only; changed back the same way. On the universal classes its name has no verb KIFF's rule knows, so it stays closed as unknown there."
+  },
+  {
+   "name": "GOOGLESHEETS_BATCH_CLEAR_VALUES_BY_DATA_FILTER",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Clears the values of every range its filters match: the cells' contents are removed."
+  },
+  {
+   "name": "GOOGLESHEETS_BATCH_GET",
+   "class": "write",
+   "does": "plain",
+   "why": "A read (planque marks it read-only), but its name has no read verb KIFF's rule knows, so a table can't make it one: write here, and on the universal classes it stays closed as unknown until the rule reads it."
+  },
+  {
+   "name": "GOOGLESHEETS_BATCH_UPDATE_VALUES_BY_DATA_FILTER",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Writes over the values of every range its filters match: what was there is overwritten."
+  },
+  {
+   "name": "GOOGLESHEETS_CLEAR_BASIC_FILTER",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Takes a tab's filter off, and with it the criteria the owner set; no cell's value changes."
+  },
+  {
+   "name": "GOOGLESHEETS_CLEAR_VALUES",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Clears a range's values: the cells' contents are removed."
+  },
+  {
+   "name": "GOOGLESHEETS_CREATE_CHART",
+   "class": "write",
+   "does": "plain",
+   "why": "Adds a chart inside the spreadsheet; it can be deleted."
+  },
+  {
+   "name": "GOOGLESHEETS_CREATE_GOOGLE_SHEET1",
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Creates a new spreadsheet, and its folder_id or folder_name can put it inside a Drive folder: a folder's sharing applies to what is made in it, as to what is moved into it, so the new file can be shown to everyone the folder is shared with."
+  },
+  {
+   "name": "GOOGLESHEETS_CREATE_SPREADSHEET_COLUMN",
+   "class": "write",
+   "does": "plain",
+   "why": "Inserts a column; it can be removed."
+  },
+  {
+   "name": "GOOGLESHEETS_CREATE_SPREADSHEET_ROW",
+   "class": "write",
+   "does": "plain",
+   "why": "Inserts a row; it can be removed."
+  },
+  {
+   "name": "GOOGLESHEETS_DELETE_CHART",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Removes a chart."
+  },
+  {
+   "name": "GOOGLESHEETS_DELETE_DIMENSION",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Removes rows or columns and everything in them."
+  },
+  {
+   "name": "GOOGLESHEETS_DELETE_SHEET",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Removes a tab and everything on it."
+  },
+  {
+   "name": "GOOGLESHEETS_EXPORT_DRIVE_FILE",
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Gives a copy of the file in another format to the caller: the data leaves the spreadsheet and its sharing."
+  },
+  {
+   "name": "GOOGLESHEETS_EXPORT_SHEET_AS_PDF",
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Gives a PDF copy of the sheet to the caller: the data leaves the spreadsheet and its sharing."
+  },
+  {
+   "name": "GOOGLESHEETS_FIND_REPLACE",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Overwrites every matching cell, across the whole spreadsheet if asked."
+  },
+  {
+   "name": "GOOGLESHEETS_FORMAT_CELL",
+   "class": "write",
+   "does": "plain",
+   "why": "Changes how cells look, not what they hold; changed back the same way. On the universal classes its name has no verb KIFF's rule knows, so it stays closed as unknown there."
+  },
+  {
+   "name": "GOOGLESHEETS_GET_CONDITIONAL_FORMAT_RULES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: planque marks it read-only and the name is a read verb."
+  },
+  {
+   "name": "GOOGLESHEETS_GET_DATA_VALIDATION_RULES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: planque marks it read-only and the name is a read verb."
+  },
+  {
+   "name": "GOOGLESHEETS_GET_DRIVE_FILE_METADATA",
+   "class": "read",
+   "does": "read",
+   "why": "A read: planque marks it read-only and the name is a read verb."
+  },
+  {
+   "name": "GOOGLESHEETS_GET_SHEET_NAMES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: planque marks it read-only and the name is a read verb."
+  },
+  {
+   "name": "GOOGLESHEETS_GET_SPREADSHEET_BY_DATA_FILTER",
+   "class": "read",
+   "does": "read",
+   "why": "A read: planque marks it read-only and the name is a read verb."
+  },
+  {
+   "name": "GOOGLESHEETS_GET_SPREADSHEET_INFO",
+   "class": "read",
+   "does": "read",
+   "why": "A read: planque marks it read-only and the name is a read verb."
+  },
+  {
+   "name": "GOOGLESHEETS_INSERT_DIMENSION",
+   "class": "write",
+   "does": "plain",
+   "why": "Inserts empty rows or columns; they can be removed."
+  },
+  {
+   "name": "GOOGLESHEETS_LIST_CHARTS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: planque marks it read-only and the name is a read verb."
+  },
+  {
+   "name": "GOOGLESHEETS_LIST_DRIVE_CHANGES",
+   "class": "read",
+   "does": "read",
+   "why": "A read: planque marks it read-only and the name is a read verb. It lists changes across the owner's whole Drive, not only this spreadsheet."
+  },
+  {
+   "name": "GOOGLESHEETS_LOOKUP_SPREADSHEET_ROW",
+   "class": "read",
+   "does": "read",
+   "why": "A read: planque marks it read-only and the name is a read verb."
+  },
+  {
+   "name": "GOOGLESHEETS_MOVE_CHART",
+   "class": "write",
+   "does": "plain",
+   "why": "Moves or resizes a chart; moved back the same way."
+  },
+  {
+   "name": "GOOGLESHEETS_MOVE_SPREADSHEET_TO_FOLDER",
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "A Drive folder's sharing applies to what is moved into it, so the move can show the spreadsheet to everyone the folder is shared with."
+  },
+  {
+   "name": "GOOGLESHEETS_MUTATE_CONDITIONAL_FORMAT_RULES",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Its operation can delete a colouring rule, as DELETE_CHART removes a chart; no cell's value changes, but the rule the owner set is gone."
+  },
+  {
+   "name": "GOOGLESHEETS_SEARCH_DEVELOPER_METADATA",
+   "class": "read",
+   "does": "read",
+   "why": "A read: planque marks it read-only and the name is a read verb."
+  },
+  {
+   "name": "GOOGLESHEETS_SEARCH_SPREADSHEETS",
+   "class": "read",
+   "does": "read",
+   "why": "A read: planque marks it read-only and the name is a read verb."
+  },
+  {
+   "name": "GOOGLESHEETS_SET_BASIC_FILTER",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Sets a tab's filter, replacing the one already there and the criteria the owner set; no cell's value changes."
+  },
+  {
+   "name": "GOOGLESHEETS_SET_DATA_VALIDATION_RULE",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Sets what a range accepts, replacing the validation already on it, and with no rule given clears it (Sheets' setDataValidation); no cell's value changes, but the rules the owner set can be gone."
+  },
+  {
+   "name": "GOOGLESHEETS_SORT_RANGE",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Reorders a range's rows in place: their earlier order is overwritten."
+  },
+  {
+   "name": "GOOGLESHEETS_SPREADSHEETS_SHEETS_COPY_TO",
+   "class": "irreversible",
+   "does": "lets_in",
+   "why": "Copies a tab into another spreadsheet, which may be shared with other people: the data reaches that file and everyone it is shared with."
+  },
+  {
+   "name": "GOOGLESHEETS_SPREADSHEETS_VALUES_APPEND",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Writes rows after the table, and by default overwrites what is already in the cells it writes to."
+  },
+  {
+   "name": "GOOGLESHEETS_SPREADSHEETS_VALUES_BATCH_CLEAR",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Clears the values of several ranges: the cells' contents are removed."
+  },
+  {
+   "name": "GOOGLESHEETS_SPREADSHEETS_VALUES_BATCH_GET_BY_DATA_FILTER",
+   "class": "write",
+   "does": "plain",
+   "why": "A read (planque marks it read-only), but its name has no read verb KIFF's rule knows, so a table can't make it one: write here, and on the universal classes it stays closed as unknown until the rule reads it."
+  },
+  {
+   "name": "GOOGLESHEETS_UPDATE_CHART",
+   "class": "write",
+   "does": "plain",
+   "why": "Changes a chart's settings; changed back the same way."
+  },
+  {
+   "name": "GOOGLESHEETS_UPDATE_DIMENSION_PROPERTIES",
+   "class": "write",
+   "does": "plain",
+   "why": "Hides, shows or resizes rows or columns; no data changes."
+  },
+  {
+   "name": "GOOGLESHEETS_UPDATE_SHEET_PROPERTIES",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Renames, recolours, hides or moves a tab, and its gridProperties can set fewer rows or columns, which cuts off the ones past them with their values."
+  },
+  {
+   "name": "GOOGLESHEETS_UPDATE_SPREADSHEET_PROPERTIES",
+   "class": "write",
+   "does": "plain",
+   "why": "Changes the spreadsheet's title, locale, time zone or recalculation; changed back the same way."
+  },
+  {
+   "name": "GOOGLESHEETS_UPDATE_VALUES_BATCH",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Writes over the values of several ranges: what was there is overwritten."
+  },
+  {
+   "name": "GOOGLESHEETS_UPSERT_ROWS",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Overwrites the rows that match its key, and adds the rest."
+  },
+  {
+   "name": "GOOGLESHEETS_VALUES_GET",
+   "class": "write",
+   "does": "plain",
+   "why": "A read (planque marks it read-only), but its name has no read verb KIFF's rule knows, so a table can't make it one: write here, and on the universal classes it stays closed as unknown until the rule reads it."
+  },
+  {
+   "name": "GOOGLESHEETS_VALUES_UPDATE",
+   "class": "delete",
+   "does": "takes_out",
+   "why": "Writes over a range's values: what was there is overwritten."
+  }
+ ]
+}

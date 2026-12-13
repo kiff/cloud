@@ -1,9 +1,12 @@
 name: download check
 
-# Every 30 minutes, checks that the live kiff.dev/tafs/download shows what the
-# computers' published releases say: each computer's row (available with its
-# version, size and SHA-256, coming soon, or not available) and the page's
-# meta, og and twitter description, in English and French. It reads the
+# Every hour, checks that the live kiff.dev/tafs/download and /tafs show what
+# the computers' published releases and the stores' state (stores.json) say:
+# each computer's row (available with its version, size and SHA-256, coming
+# soon, or not available), the page's meta, og and twitter description, the
+# line under "Get it" (Play's country count, Windows signed or not) and the
+# Wear OS card, in all 8 of the pages' languages; and that the site's own reads
+# and each store's read are recent. It reads the
 # releases with the site's own code (web/cmd/downloadcheck), under the site's
 # own settings, so there's no second source of truth.
 #
@@ -14,7 +17,7 @@ name: download check
 
 on:
   schedule:
-    - cron: '7,37 * * * *'
+    - cron: '7 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -48,12 +51,14 @@ jobs:
           KIFF_WINDOWS_SIGNED: ${{ vars.KIFF_WINDOWS_SIGNED }}
           # On, the macOS 13 row is the App Store listing, as the site shows it.
           KIFF_APP_STORE_LIVE: ${{ vars.KIFF_APP_STORE_LIVE }}
+          # On, the store lines follow stores.json, as the site shows them.
+          KIFF_STORE_STATE: ${{ vars.KIFF_STORE_STATE }}
           # Only for GitHub's higher rate limit; the desktop repositories are
           # public, and the site reads them without a token.
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           set +e
-          go run ./cmd/downloadcheck -site https://kiff.dev -langs en,fr -report "$RUNNER_TEMP/report.txt"
+          go run ./cmd/downloadcheck -site https://kiff.dev -langs en,de,es,fr,it,nl,pl,pt -report "$RUNNER_TEMP/report.txt"
           echo "code=$?" >> "$GITHUB_OUTPUT"
 
       - name: Fail on a mismatch

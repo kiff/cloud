@@ -5,6 +5,9 @@ import (
 	"context"
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/kiff/cloud/web/internal/content/stores"
 )
 
 // Once a computer's app has a file, the page links it and stops saying it
@@ -61,7 +64,14 @@ func TestDesktopFirst(t *testing.T) {
 // The watches show before they ship, each with how it will arrive, linking
 // nowhere; Wear OS links its Play listing once the watch is live
 // (KIFF_WATCH_LIVE), Apple Watch with the iPhone app (KIFF_APP_STORE_LIVE).
+// Wear OS says "Soon" only once stores.json is read and says it isn't on Play
+// (TestTheWearCardSaysSoonOnlyWhenStoresSayItIsNotLive has the unread case).
 func TestTheWatchesShowHowEachWillArrive(t *testing.T) {
+	t.Cleanup(stores.Reset)
+	notOnPlay := func() {
+		at := time.Now().UTC()
+		stores.Hold(stores.State{Version: 1, ReadAt: at, Play: stores.Play{ReadAt: at, Phone: stores.App{Live: true}}}, at)
+	}
 	render := func(v DownloadView) string {
 		var buf bytes.Buffer
 		if err := Download(v).Render(context.Background(), &buf); err != nil {
@@ -71,6 +81,7 @@ func TestTheWatchesShowHowEachWillArrive(t *testing.T) {
 	}
 	defer func(was bool) { WatchLive = was }(WatchLive)
 	WatchLive = false
+	notOnPlay()
 	off := render(DownloadView{PlayURL: "https://play.example/tafs", Desktop: DesktopApps()})
 	for _, want := range []string{"Wear OS", WatchesSub, "Soon on Google Play", "Apple Watch", "Comes with the iPhone app", `aria-disabled="true"`} {
 		if !strings.Contains(off, want) {
@@ -81,6 +92,7 @@ func TestTheWatchesShowHowEachWillArrive(t *testing.T) {
 		t.Error("a watch links somewhere before it ships")
 	}
 	WatchLive = true
+	stores.Reset() // not read: the switch says
 	on := render(DownloadView{PlayURL: "https://play.example/tafs", AppStoreLive: true, Desktop: DesktopApps()})
 	if strings.Count(on, "dl-watch-live") != 2 || strings.Contains(on, "Soon on Google Play") {
 		t.Error("live watches don't link their stores, or still say they're coming")
@@ -105,6 +117,7 @@ func TestTheWatchesShowHowEachWillArrive(t *testing.T) {
 	}
 	// In another language, the state lines are that language's.
 	WatchLive = false
+	notOnPlay()
 	de := render(DownloadView{Desktop: DesktopApps(), W: downloadDE})
 	for _, want := range []string{"Bald bei Google Play", "Kommt mit der iPhone-App", "google-play-badge-de.png", "Linux® ist eine eingetragene Marke", "Google Play-Logo, Chrome, Wear OS", "Lass deine tafs in deinem Chrome arbeiten"} {
 		if !strings.Contains(de, want) {

@@ -62,6 +62,7 @@ const (
 	ReasonNotAPicture  = "not_a_picture"   // the bytes aren't a JPEG, PNG, GIF or WebP
 	ReasonUnreadable   = "unreadable"      // the picture's bytes don't decode
 	ReasonBadShopHosts = "bad_shop_hosts"  // no shop host, or one that isn't a plain host name
+	ReasonNotThisPage  = "not_this_page"   // no live registration of the account holds the host (row 24)
 )
 
 // Refused is a picture KIFF won't fetch or pass on. RetryAfter is set only

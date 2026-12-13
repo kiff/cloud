@@ -58,6 +58,7 @@ import (
 	"github.com/kiff/cloud/api/internal/approvals"
 	"github.com/kiff/cloud/api/internal/appsignin"
 	"github.com/kiff/cloud/api/internal/appstore"
+	"github.com/kiff/cloud/api/internal/asks"
 	"github.com/kiff/cloud/api/internal/attention"
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/billing"
@@ -130,6 +131,11 @@ const (
 	// phone's session may register as its account's alert target,
 	// such as tafs cloud's. Empty: a phone registers none.
 	envPhoneAlertURLs = "KIFF_PHONE_ALERT_URLS"
+	// envAskHostKIFF and envAskHostTafs are the hosts a computer's ask may
+	// name (design/add-this-mac.md): KIFF's API and tafs cloud's, such as
+	// api.kiff.dev. Empty: that service's acts can't be asked.
+	envAskHostKIFF = "KIFF_ASK_HOST_KIFF"
+	envAskHostTafs = "KIFF_ASK_HOST_TAFS"
 	// envAppBaseURL is the dashboard origin (e.g. https://app.kiff.dev)
 	// used to absolutize the approval review link in outbound alert
 	// payloads. Empty leaves the review URL relative.
@@ -216,6 +222,10 @@ const (
 
 	// envPurchases turns purchases on (Thune): "on", or off.
 	envPurchases = "KIFF_PURCHASES"
+	// envPictureHosts "on" serves a product's picture from any site, from the
+	// hosts planque saw the account's page load (thumb, row 24). Anything
+	// else, unset included, serves neither the picture nor the registration.
+	envPictureHosts = "KIFF_PICTURE_HOSTS"
 	// Paying by card fill puts a card number in a worker's browser: only
 	// while the issuer is in test mode ("test"; unset, tokens only).
 	envPurchaseCardFill = "KIFF_PURCHASE_CARD_FILL"
@@ -609,6 +619,14 @@ func run() error {
 			return fmt.Errorf("apply halts: %w", err)
 		}
 		haltStore = halts.NewPostgresStore(pool)
+	}
+	// The computers' asks to their phones (design/add-this-mac.md).
+	var askStore asks.Store = asks.NewMemoryStore()
+	if pool != nil {
+		if err := asks.ApplySchema(ctx, pool); err != nil {
+			return fmt.Errorf("apply asks: %w", err)
+		}
+		askStore = asks.NewPostgresStore(pool)
 	}
 	// The payments their owners reported, which halt their tafs.
 	var payReports payreports.Store = payreports.NewMemoryStore()
@@ -1420,6 +1438,8 @@ func run() error {
 		apiKeyStore:              apiKeyStore,
 		agentDrafts:              agentDrafts,
 		halts:                    haltStore,
+		asks:                     askStore,
+		askHosts:                 asks.Hosts{KIFF: strings.TrimSpace(os.Getenv(envAskHostKIFF)), Tafs: strings.TrimSpace(os.Getenv(envAskHostTafs))},
 		payReports:               payReports,
 		purchaseSchema:           purchaseSchema,
 		planques:                 planquesFor(splitCSV(os.Getenv(envPlanqueURLs)), permitIssuer),
@@ -1562,6 +1582,10 @@ type routerDeps struct {
 	// them.
 	halts    halts.Store
 	planques halts.Confirmer
+	// asks are the computers' asks to their phones, and askHosts the hosts
+	// an ask may name (design/add-this-mac.md). Nil: no computer asks.
+	asks     asks.Store
+	askHosts asks.Hosts
 	// payReports are the payments reported as unexpected; each halts its taf.
 	payReports      payreports.Store
 	devSessionStore auth.DeveloperSessionStore
@@ -1795,6 +1819,9 @@ func newRouter(deps routerDeps) http.Handler {
 		}
 		opts = append(opts, handlers.WithDeviceKeyRestriction(keyRestriction))
 		deviceAuth = handlers.NewDeviceAuthHandler(deps.devSessionStore, opts...)
+		if deps.asks != nil {
+			deviceAuth.WithAsks(deps.asks)
+		}
 		deviceAuth.RegisterPublic(mux)
 	}
 
@@ -1929,7 +1956,13 @@ func newRouter(deps routerDeps) http.Handler {
 			members = memberSvc
 		}
 		handlers.NewDeviceVerifyHandler(deps.deviceStore, members).WithSessions(deps.devSessionStore).WithPasskeys(deps.passkeys).WithWindows(deps.windows).WithApprovalChecks(deps.approvalChecks).Register(authed)
-		handlers.NewDeviceSignatureHandler(deps.signedRequests).WithWindows(deps.windows).WithPasskeys(deps.passkeys, deps.passkeyRP).WithLogger(deps.logger).Register(authed)
+		sigs := handlers.NewDeviceSignatureHandler(deps.signedRequests).WithWindows(deps.windows).WithPasskeys(deps.passkeys, deps.passkeyRP).WithLogger(deps.logger)
+		if deps.asks != nil {
+			sigs.WithAsks(asks.Closer{Store: deps.asks})
+			// A computer's asks to its phone, and the phone's answers.
+			handlers.NewAsksHandler(deps.asks, deps.askHosts, deps.deviceStore, deps.alertNotifier).WithSessions(deps.devSessionStore).Register(authed)
+		}
+		sigs.Register(authed)
 		// The approval window (kiff/tafs#494): opened by the approval key,
 		// read and closed by the phone.
 		if deps.windows != nil {
@@ -2485,12 +2518,13 @@ func newRouter(deps routerDeps) http.Handler {
 		}
 		credits.Register(authed)
 		// A voice call's hold, made with its session from these credits, and
-		// its open, check and settle, whose credential is the hold's key.
+		// its open, check, settle and extend, whose credential is the hold's key.
 		if deps.meter != nil {
+			voiceMeter := handlers.NewVoiceMeter(credits, deps.meter)
 			if deviceAuth != nil {
-				deviceAuth.WithVoiceHolds(handlers.NewVoiceMeter(credits, deps.meter))
+				deviceAuth.WithVoiceHolds(voiceMeter)
 			}
-			handlers.NewVoiceHoldsHandler(deps.meter, deps.logger).RegisterPublic(mux)
+			handlers.NewVoiceHoldsHandler(deps.meter, deps.logger).WithExtend(voiceMeter, sessionRenewer(deps.devSessionStore)).RegisterPublic(mux)
 		}
 		// What each channel sells the account now, as GET /v1/offering
 		// answers it, for Coach: the permit KIFF issued for Coach's tool
@@ -2639,15 +2673,7 @@ func newRouter(deps routerDeps) http.Handler {
 		opsOpts = append(opsOpts, handlers.WithOpsSwitches(sw))
 		handlers.Switches{Store: sw}.Register(authed)
 	}
-	// A product's picture for the purchase companion, only for the shops on
-	// KIFF's shop list (KIFF_COMMERCE_SHOPS, "id=host,host;…"); with none,
-	// the route isn't served.
-	if shops, err := thumb.ParseShops(os.Getenv("KIFF_COMMERCE_SHOPS")); err != nil {
-		deps.logger.Error("commerce thumbs off: KIFF_COMMERCE_SHOPS doesn't read", "err", err)
-	} else if len(shops) > 0 {
-		thumb.Handler{Fetcher: thumb.New(), Shops: shops, Pace: thumb.NewPace(), Logger: deps.logger}.Register(authed)
-		deps.logger.Info("commerce thumbs on", "shops", shops.IDs())
-	}
+	commercePictures(authed, deps)
 	// The integration proofs' monitoring page and replay. The events'
 	// reader (the private reports bucket) isn't wired yet, so the replay
 	// shows each run's summary and checks.
@@ -2682,6 +2708,9 @@ func newRouter(deps routerDeps) http.Handler {
 	}
 	if deps.passkeys != nil {
 		policy.WithPasskeys(deps.passkeys, deps.passkeyRP)
+	}
+	if deps.asks != nil {
+		policy.WithAsks(asks.Closer{Store: deps.asks})
 	}
 	// Mark: the route authed matches reaches the request log, through the
 	// middlewares that copy the request.
@@ -4946,4 +4975,30 @@ func ratesStore(deps routerDeps) billing.DiscountStore {
 		return nil
 	}
 	return &billing.PostgresDiscounts{Pool: deps.pool}
+}
+
+// sessionRenewer is the session store's voice session renewal, or nil
+// (extends refused as unavailable) for a store without one.
+func sessionRenewer(s auth.DeveloperSessionStore) auth.VoiceSessionRenewer {
+	r, _ := s.(auth.VoiceSessionRenewer)
+	return r
+}
+
+// commercePictures serves a product's picture for the purchase companion, on
+// any site (row 24): only from a host planque saw the account's own page
+// load, which its connector key registers (thumb.HostsHandler). Only with
+// KIFF_PICTURE_HOSTS "on", and on Postgres: otherwise neither route is
+// served. It says whether they are.
+func commercePictures(mux *http.ServeMux, deps routerDeps) bool {
+	if deps.pool == nil || os.Getenv(envPictureHosts) != "on" {
+		return false
+	}
+	if err := thumb.ApplyPictureHostsSchema(context.Background(), deps.pool); err != nil {
+		deps.logger.Error("commerce pictures off: picture hosts schema", "err", err)
+		return false
+	}
+	hosts := thumb.PostgresPictureHosts{Pool: deps.pool}
+	thumb.Handler{Fetcher: thumb.New(), Hosts: hosts, Pace: thumb.NewPace(), Logger: deps.logger}.Register(mux)
+	thumb.HostsHandler{Hosts: hosts, Logger: deps.logger}.Register(mux)
+	return true
 }

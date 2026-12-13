@@ -1,0 +1,238 @@
+package asks
+
+import (
+	"context"
+	_ "embed"
+	"errors"
+	"fmt"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/kiff/cloud/api/internal/pgschema"
+)
+
+//go:embed sql/asks.sql
+var asksSQL string
+
+// ApplySchema creates the asks tables if absent. Idempotent. Run after
+// cloud_meta.tenants exists.
+func ApplySchema(ctx context.Context, pool *pgxpool.Pool) error {
+	if err := pgschema.Apply(ctx, pool, "asks/asks", asksSQL); err != nil {
+		return fmt.Errorf("apply asks schema: %w", err)
+	}
+	return nil
+}
+
+// PostgresStore is the production Store.
+type PostgresStore struct{ pool *pgxpool.Pool }
+
+// NewPostgresStore wraps pool; the caller applies the schema.
+func NewPostgresStore(pool *pgxpool.Pool) *PostgresStore { return &PostgresStore{pool: pool} }
+
+const columns = `id, tenant_id, subject, computer_id, computer_name, phone_id, service, method, host, path, body, body_sha256, status, created_at, expires_at, ended_at`
+
+func scan(row pgx.Row) (Ask, error) {
+	var a Ask
+	err := row.Scan(&a.ID, &a.Tenant, &a.Subject, &a.Computer, &a.ComputerName, &a.Phone, &a.Service, &a.Method, &a.Host, &a.Path,
+		&a.Body, &a.BodySHA256, &a.Status, &a.CreatedAt, &a.ExpiresAt, &a.EndedAt)
+	return a, err
+}
+
+// sqlExpire ends one account's open asks past their time as expired, at
+// their time, with their bodies deleted; sqlExpireAsk one ask's, for a read
+// by its id. Never another account's rows, so no call locks them.
+const (
+	sqlExpire = `
+UPDATE cloud_meta.device_asks SET status = 'expired', ended_at = expires_at, body = NULL
+WHERE status = 'open' AND expires_at <= $1 AND tenant_id = $2`
+	sqlExpireAsk = `
+UPDATE cloud_meta.device_asks SET status = 'expired', ended_at = expires_at, body = NULL
+WHERE status = 'open' AND expires_at <= $1 AND id = $2`
+)
+
+type execer interface {
+	Exec(ctx context.Context, sql string, args ...any) (pgconn.CommandTag, error)
+}
+
+func expire(ctx context.Context, db execer, now time.Time, tenant string) error {
+	if _, err := db.Exec(ctx, sqlExpire, now.UTC(), tenant); err != nil {
+		return fmt.Errorf("expire asks: %w", err)
+	}
+	return nil
+}
+
+func expireAsk(ctx context.Context, db execer, now time.Time, id string) error {
+	if _, err := db.Exec(ctx, sqlExpireAsk, now.UTC(), id); err != nil {
+		return fmt.Errorf("expire ask: %w", err)
+	}
+	return nil
+}
+
+// sqlMisses are a computer's declined and expired asks since its pause was
+// last lifted.
+const sqlMisses = `
+SELECT a.ended_at FROM cloud_meta.device_asks a
+LEFT JOIN cloud_meta.device_ask_pauses p ON p.tenant_id = a.tenant_id AND p.computer_id = a.computer_id
+WHERE a.tenant_id = $1 AND a.computer_id = $2 AND a.status IN ('declined', 'expired')
+  AND (p.lifted_at IS NULL OR a.ended_at > p.lifted_at)`
+
+func paused(ctx context.Context, db pgx.Tx, tenant, computer string) (bool, error) {
+	rows, err := db.Query(ctx, sqlMisses, tenant, computer)
+	if err != nil {
+		return false, fmt.Errorf("read misses: %w", err)
+	}
+	misses, err := pgx.CollectRows(rows, pgx.RowTo[time.Time])
+	if err != nil {
+		return false, fmt.Errorf("read misses: %w", err)
+	}
+	return pausedBy(misses), nil
+}
+
+func (s *PostgresStore) Open(ctx context.Context, a Ask, now time.Time) error {
+	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+		if err := expire(ctx, tx, now, a.Tenant); err != nil {
+			return err
+		}
+		// One computer's asks, one at a time: the pause check and the insert
+		// under one lock.
+		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext('device_asks/' || $1 || '/' || $2))`, a.Tenant, a.Computer); err != nil {
+			return fmt.Errorf("lock asks: %w", err)
+		}
+		var open bool
+		if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM cloud_meta.device_asks WHERE tenant_id = $1 AND computer_id = $2 AND status = 'open')`,
+			a.Tenant, a.Computer).Scan(&open); err != nil {
+			return fmt.Errorf("read open asks: %w", err)
+		}
+		if open {
+			return ErrOpen
+		}
+		p, err := paused(ctx, tx, a.Tenant, a.Computer)
+		if err != nil {
+			return err
+		}
+		if p {
+			return ErrPaused
+		}
+		_, err = tx.Exec(ctx, `INSERT INTO cloud_meta.device_asks (`+columns+`)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'open', $13, $14, NULL)`,
+			a.ID, a.Tenant, a.Subject, a.Computer, a.ComputerName, a.Phone, a.Service, a.Method, a.Host, a.Path, a.Body, a.BodySHA256,
+			a.CreatedAt.UTC(), a.ExpiresAt.UTC())
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+			return ErrOpen
+		}
+		if err != nil {
+			return fmt.Errorf("insert ask: %w", err)
+		}
+		return nil
+	})
+}
+
+func (s *PostgresStore) Get(ctx context.Context, id string, now time.Time) (Ask, error) {
+	if err := expireAsk(ctx, s.pool, now, id); err != nil {
+		return Ask{}, err
+	}
+	a, err := scan(s.pool.QueryRow(ctx, `SELECT `+columns+` FROM cloud_meta.device_asks WHERE id = $1`, id))
+	if errors.Is(err, pgx.ErrNoRows) {
+		return Ask{}, ErrNotFound
+	}
+	if err != nil {
+		return Ask{}, fmt.Errorf("read ask: %w", err)
+	}
+	return a, nil
+}
+
+func (s *PostgresStore) OpenFor(ctx context.Context, tenant, phone string, now time.Time) ([]Ask, error) {
+	if err := expire(ctx, s.pool, now, tenant); err != nil {
+		return nil, err
+	}
+	rows, err := s.pool.Query(ctx, `SELECT `+columns+` FROM cloud_meta.device_asks
+		WHERE tenant_id = $1 AND phone_id = $2 AND status = 'open' ORDER BY created_at, id`, tenant, phone)
+	if err != nil {
+		return nil, fmt.Errorf("read open asks: %w", err)
+	}
+	out, err := pgx.CollectRows(rows, func(r pgx.CollectableRow) (Ask, error) { return scan(r) })
+	if err != nil {
+		return nil, fmt.Errorf("read open asks: %w", err)
+	}
+	return out, nil
+}
+
+func (s *PostgresStore) Decline(ctx context.Context, id, tenant, phone string, now time.Time) (Ask, error) {
+	if err := expire(ctx, s.pool, now, tenant); err != nil {
+		return Ask{}, err
+	}
+	a, err := scan(s.pool.QueryRow(ctx, `UPDATE cloud_meta.device_asks SET status = 'declined', ended_at = $4, body = NULL
+		WHERE id = $1 AND tenant_id = $2 AND phone_id = $3 AND status = 'open' RETURNING `+columns, id, tenant, phone, now.UTC()))
+	if errors.Is(err, pgx.ErrNoRows) {
+		cur, gerr := s.Get(ctx, id, now)
+		if gerr != nil || cur.Tenant != tenant || cur.Phone != phone {
+			return Ask{}, ErrNotFound
+		}
+		return cur, ErrNotOpen
+	}
+	if err != nil {
+		return Ask{}, fmt.Errorf("decline ask: %w", err)
+	}
+	return a, nil
+}
+
+func (s *PostgresStore) Close(ctx context.Context, id, phone, method, path, bodySHA256 string, now time.Time) (Ask, bool, error) {
+	if err := expireAsk(ctx, s.pool, now, id); err != nil {
+		return Ask{}, false, err
+	}
+	a, err := scan(s.pool.QueryRow(ctx, `UPDATE cloud_meta.device_asks SET status = 'done', ended_at = $6, body = NULL
+		WHERE id = $1 AND phone_id = $2 AND status = 'open' AND method = $3 AND path = $4 AND body_sha256 = $5 RETURNING `+columns,
+		id, phone, method, path, bodySHA256, now.UTC()))
+	if errors.Is(err, pgx.ErrNoRows) {
+		cur, gerr := s.Get(ctx, id, now)
+		if gerr != nil || cur.Phone != phone {
+			return Ask{}, false, ErrNotFound
+		}
+		return cur, false, nil
+	}
+	if err != nil {
+		return Ask{}, false, fmt.Errorf("close ask: %w", err)
+	}
+	return a, true, nil
+}
+
+func (s *PostgresStore) EndFor(ctx context.Context, tenant, device string, now time.Time) (int, error) {
+	if err := expire(ctx, s.pool, now, tenant); err != nil {
+		return 0, err
+	}
+	tag, err := s.pool.Exec(ctx, `UPDATE cloud_meta.device_asks SET status = 'ended', ended_at = $3, body = NULL
+		WHERE tenant_id = $1 AND status = 'open' AND (computer_id = $2 OR phone_id = $2)`, tenant, device, now.UTC())
+	if err != nil {
+		return 0, fmt.Errorf("end asks: %w", err)
+	}
+	return int(tag.RowsAffected()), nil
+}
+
+func (s *PostgresStore) Paused(ctx context.Context, tenant, computer string, now time.Time) (bool, error) {
+	var out bool
+	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+		if err := expire(ctx, tx, now, tenant); err != nil {
+			return err
+		}
+		var err error
+		out, err = paused(ctx, tx, tenant, computer)
+		return err
+	})
+	return out, err
+}
+
+func (s *PostgresStore) LiftPause(ctx context.Context, tenant, computer string, now time.Time) error {
+	if err := expire(ctx, s.pool, now, tenant); err != nil {
+		return err
+	}
+	_, err := s.pool.Exec(ctx, `INSERT INTO cloud_meta.device_ask_pauses (tenant_id, computer_id, lifted_at) VALUES ($1, $2, $3)
+		ON CONFLICT (tenant_id, computer_id) DO UPDATE SET lifted_at = EXCLUDED.lifted_at`, tenant, computer, now.UTC())
+	if err != nil {
+		return fmt.Errorf("lift ask pause: %w", err)
+	}
+	return nil
+}

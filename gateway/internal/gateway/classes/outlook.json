@@ -101,11 +101,13 @@
   },
   {
    "name": "OUTLOOK_CREATE_ATTACHMENT_UPLOAD_SESSION",
+   "hands_out": "link",
    "class": "irreversible",
    "why": "Opens an upload session: Microsoft Graph answers with an uploadUrl that lets whoever holds it upload to the item, with no sign-in, until expirationDateTime. It hands out access."
   },
   {
    "name": "OUTLOOK_CREATE_ATTACHMENT_UPLOAD_SESSION_IN_CHILD_FOLDER",
+   "hands_out": "link",
    "class": "irreversible",
    "why": "Opens an upload session: Microsoft Graph answers with an uploadUrl that lets whoever holds it upload to the item, with no sign-in, until expirationDateTime. It hands out access."
   },
@@ -121,6 +123,7 @@
   },
   {
    "name": "OUTLOOK_CREATE_CALENDAR_EVENT_ATTACHMENT_UPLOAD_SESSION",
+   "hands_out": "link",
    "class": "irreversible",
    "why": "Opens an upload session: Microsoft Graph answers with an uploadUrl that lets whoever holds it upload to the item, with no sign-in, until expirationDateTime. It hands out access."
   },
@@ -151,6 +154,7 @@
   },
   {
    "name": "OUTLOOK_CREATE_CAL_GROUP_EVENT_ATTACH_UPLOAD",
+   "hands_out": "link",
    "class": "irreversible",
    "why": "Opens an upload session: Microsoft Graph answers with an uploadUrl that lets whoever holds it upload to the item, with no sign-in, until expirationDateTime. It hands out access."
   },
@@ -191,6 +195,7 @@
   },
   {
    "name": "OUTLOOK_CREATE_EVENT_ATTACHMENT_UPLOAD_SESSION",
+   "hands_out": "link",
    "class": "irreversible",
    "why": "Opens an upload session: Microsoft Graph answers with an uploadUrl that lets whoever holds it upload to the item, with no sign-in, until expirationDateTime. It hands out access."
   },
@@ -221,6 +226,7 @@
   },
   {
    "name": "OUTLOOK_CREATE_MAIL_FOLDER_MESSAGE_ATTACHMENT_UPLOAD_SESSION",
+   "hands_out": "link",
    "class": "irreversible",
    "why": "Opens an upload session: Microsoft Graph answers with an uploadUrl that lets whoever holds it upload to the item, with no sign-in, until expirationDateTime. It hands out access."
   },
@@ -276,6 +282,7 @@
   },
   {
    "name": "OUTLOOK_CREATE_ME_EVENT_ATTACHMENT_UPLOAD_SESSION",
+   "hands_out": "link",
    "class": "irreversible",
    "why": "Opens an upload session: Microsoft Graph answers with an uploadUrl that lets whoever holds it upload to the item, with no sign-in, until expirationDateTime. It hands out access."
   },

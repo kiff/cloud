@@ -616,6 +616,10 @@ type proposalResponse struct {
 	Outcome    string   `json:"outcome"`
 	Reasons    []string `json:"reasons,omitempty"`
 	Message    string   `json:"message,omitempty"`
+	// WaysThatFit are, on a purchase held for the owner's way
+	// (purchase_needs_way), the ways that would fit this checkout, for the
+	// taf to offer: never one the owner didn't choose taken for them.
+	WaysThatFit []string `json:"ways_that_fit,omitempty"`
 
 	// Deduplicated is true when this response was served from a
 	// prior decision for the same idempotency key

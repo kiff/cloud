@@ -34,7 +34,7 @@ func main() {
 func run(args []string, getenv func(string) string, out io.Writer) int {
 	fs := flag.NewFlagSet("downloadcheck", flag.ContinueOnError)
 	site := fs.String("site", "https://kiff.dev", "the site's root")
-	langs := fs.String("langs", "en,fr", "the page's languages to check, comma-separated")
+	langs := fs.String("langs", "en,de,es,fr,it,nl,pl,pt", "the page's languages to check, comma-separated")
 	report := fs.String("report", "", "also write the report to this file")
 	if err := fs.Parse(args); err != nil {
 		return 2
@@ -56,6 +56,8 @@ func run(args []string, getenv func(string) string, out io.Writer) int {
 		NotAvailable: getenv("KIFF_DESKTOP_NOT_AVAILABLE"),
 		GitHubAPI:    strings.TrimSpace(getenv("KIFF_GITHUB_API")),
 		Token:        strings.TrimSpace(getenv("GITHUB_TOKEN")),
+		// As the site reads it: on, the store lines follow stores.json.
+		Stores: strings.TrimSpace(getenv("KIFF_STORE_STATE")) == "on",
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()

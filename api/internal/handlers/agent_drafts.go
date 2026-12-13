@@ -203,7 +203,7 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 		for _, g := range body.Grants {
 			if p := g.Purchase; p != nil {
 				shown := cardwords.Purchase{Mode: p.Mode, Currency: p.Currency, PerPurchase: p.PerPurchase, PerDay: p.PerDay,
-					PerHour: int64(p.PerHour), PerDayCount: int64(p.PerDayCount), Categories: p.Categories}
+					PerHour: int64(p.PerHour), PerDayCount: int64(p.PerDayCount), Categories: p.Categories, Ways: p.Ways}
 				if r := p.PriceRule; r != nil {
 					shown.PriceUpTo, shown.PriceFor = r.UpTo, r.For
 				}
@@ -663,7 +663,8 @@ func (h *MandatesHandler) draftViewFor(r *http.Request, tenantID string, d agent
 	v := draftView(d, wordsIn(replyLanguage(r)))
 	// The tools whose write no review proves: an opening on one reads that
 	// its app doesn't say what it does.
-	unproved := h.unprovedTools(r, tenantID)
+	classes, classesRead := h.toolClassesRead(r, tenantID)
+	unproved := unprovedOf(classes, classesRead)
 	if t := trialSummary(d, h.now()); t != nil {
 		v["trial"] = t // its latest trial (kiff/tafs#173)
 	}
@@ -736,6 +737,7 @@ func (h *MandatesHandler) draftViewFor(r *http.Request, tenantID string, d agent
 			continue
 		}
 		h.shapeCard(r, tenantID, body, shown, actionsByDomain, titles)
+		withKindFloors(shown, classes)
 		// What happens past a limit, as the Card would be issued: the draft's
 		// own policy, else, on a revision, the Card in force's (omitting it
 		// keeps it), else the owner's, as for any new Card.
@@ -1462,7 +1464,7 @@ func revisionBody(rv mandate.Revision, cur mandate.Mandate) mandateBody {
 		b.ValidUntil = &until
 	}
 	for _, g := range rv.Grants {
-		gb := mandateGrantBody{Action: g.Action, EntityStates: g.EntityStates, NextSteps: g.NextSteps, Opens: openingsBody(g.Opens), Purchase: purchaseBody(g.Purchase)}
+		gb := mandateGrantBody{Action: g.Action, EntityStates: g.EntityStates, NextSteps: g.NextSteps, Opens: openingsBody(g.Opens), Purchase: purchaseBody(g.Purchase), Kind: g.Kind, KindFrom: g.KindFrom}
 		for _, l := range g.PerAction {
 			gb.PerActionMax = append(gb.PerActionMax, mandatePerActionBody{Quantity: l.Quantity.String(), Max: l.Max})
 		}

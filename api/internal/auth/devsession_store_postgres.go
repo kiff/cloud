@@ -47,12 +47,12 @@ func NewPostgresDeveloperSessionStore(pool *pgxpool.Pool) *PostgresDeveloperSess
 }
 
 const sqlInsertDevSession = `
-INSERT INTO cloud_meta.developer_sessions (id, tenant_id, subject, label, token_hash, created_at, expires_at, device_public_key, device_id, approval_public_key, approval_mode, purpose, taf_id, agent_id, parent_id)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NULLIF($9, ''), $10, $11, $12, NULLIF($13, ''), NULLIF($14, ''), NULLIF($15, ''))
+INSERT INTO cloud_meta.developer_sessions (id, tenant_id, subject, label, token_hash, created_at, expires_at, device_public_key, device_id, approval_public_key, approval_mode, purpose, taf_id, agent_id, parent_id, approves_through)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NULLIF($9, ''), $10, $11, $12, NULLIF($13, ''), NULLIF($14, ''), NULLIF($15, ''), NULLIF($16, ''))
 `
 
 const sqlSelectDevSessionByHash = `
-SELECT id, tenant_id, subject, label, token_hash, created_at, expires_at, last_seen_at, revoked_at, device_public_key, COALESCE(device_id, ''), approval_public_key, approval_mode, purpose, COALESCE(taf_id, ''), COALESCE(agent_id, ''), COALESCE(parent_id, '')
+SELECT id, tenant_id, subject, label, token_hash, created_at, expires_at, last_seen_at, revoked_at, device_public_key, COALESCE(device_id, ''), approval_public_key, approval_mode, purpose, COALESCE(taf_id, ''), COALESCE(agent_id, ''), COALESCE(parent_id, ''), renewed_at, COALESCE(approves_through, '')
 FROM cloud_meta.developer_sessions
 WHERE token_hash = $1
 `
@@ -84,7 +84,7 @@ WHERE v.tenant_id = $1 AND v.subject = $2 AND v.purpose = 'voice' AND v.revoked_
 `
 
 const sqlListActiveDevSessions = `
-SELECT id, tenant_id, subject, label, token_hash, created_at, expires_at, last_seen_at, revoked_at, device_public_key, COALESCE(device_id, ''), approval_public_key, approval_mode, purpose, COALESCE(taf_id, ''), COALESCE(agent_id, ''), COALESCE(parent_id, '')
+SELECT id, tenant_id, subject, label, token_hash, created_at, expires_at, last_seen_at, revoked_at, device_public_key, COALESCE(device_id, ''), approval_public_key, approval_mode, purpose, COALESCE(taf_id, ''), COALESCE(agent_id, ''), COALESCE(parent_id, ''), renewed_at, COALESCE(approves_through, '')
 FROM cloud_meta.developer_sessions
 WHERE subject = $1 AND revoked_at IS NULL AND expires_at > $2
 ORDER BY created_at DESC
@@ -98,6 +98,7 @@ const sqlSetApprovalKey = `
 UPDATE cloud_meta.developer_sessions SET approval_public_key = $2,
     approval_mode = CASE WHEN approval_mode = 'view' THEN 'key' ELSE approval_mode END
 WHERE id = $1 AND approval_public_key IS NULL AND revoked_at IS NULL AND expires_at > $3 AND purpose = ''
+  AND approval_mode <> 'phone'
 `
 
 // sqlReplaceApprovalKey swaps the key and returns the old one, read under
@@ -105,12 +106,22 @@ WHERE id = $1 AND approval_public_key IS NULL AND revoked_at IS NULL AND expires
 const sqlReplaceApprovalKey = `
 UPDATE cloud_meta.developer_sessions s SET approval_public_key = $2
 FROM (SELECT id, approval_public_key AS old FROM cloud_meta.developer_sessions WHERE id = $1 FOR UPDATE) o
-WHERE s.id = o.id AND s.revoked_at IS NULL AND s.expires_at > $3 AND s.purpose = ''
+WHERE s.id = o.id AND s.revoked_at IS NULL AND s.expires_at > $3 AND s.purpose = '' AND s.approval_mode <> 'phone'
 RETURNING o.old
 `
 
+// sqlRenewVoiceSession renews a live voice session whose parent is live:
+// VoiceSessionTTL ($3) from now ($2), never past the parent's expiry or $4.
+const sqlRenewVoiceSession = `
+UPDATE cloud_meta.developer_sessions v SET expires_at = LEAST($2::timestamptz + make_interval(secs => $3::double precision), p.expires_at, $4::timestamptz), renewed_at = $2
+FROM cloud_meta.developer_sessions p
+WHERE v.id = $1 AND v.purpose = 'voice' AND v.revoked_at IS NULL AND v.expires_at > $2
+  AND p.id = v.parent_id AND p.revoked_at IS NULL AND p.expires_at > $2
+RETURNING v.id
+`
+
 const sqlSelectDevSessionByID = `
-SELECT id, tenant_id, subject, label, token_hash, created_at, expires_at, last_seen_at, revoked_at, device_public_key, COALESCE(device_id, ''), approval_public_key, approval_mode, purpose, COALESCE(taf_id, ''), COALESCE(agent_id, ''), COALESCE(parent_id, '')
+SELECT id, tenant_id, subject, label, token_hash, created_at, expires_at, last_seen_at, revoked_at, device_public_key, COALESCE(device_id, ''), approval_public_key, approval_mode, purpose, COALESCE(taf_id, ''), COALESCE(agent_id, ''), COALESCE(parent_id, ''), renewed_at, COALESCE(approves_through, '')
 FROM cloud_meta.developer_sessions
 WHERE id = $1
 `
@@ -136,7 +147,7 @@ func (s *PostgresDeveloperSessionStore) Insert(ctx context.Context, sess Develop
 	_, err := s.pool.Exec(ctx, sqlInsertDevSession,
 		sess.ID, sess.Tenant, sess.Subject, sess.Label, hex.EncodeToString(sess.TokenHash[:]), sess.CreatedAt.UTC(), sess.ExpiresAt.UTC(),
 		deviceKeyColumn(sess.DevicePublicKey), sess.DeviceID, deviceKeyColumn(sess.ApprovalPublicKey), sess.ApprovalMode,
-		sess.Purpose, sess.TafID, sess.AgentID, sess.ParentID,
+		sess.Purpose, sess.TafID, sess.AgentID, sess.ParentID, sess.ApprovesThrough,
 	)
 	if err != nil {
 		var pgErr *pgconn.PgError
@@ -205,7 +216,7 @@ func (s *PostgresDeveloperSessionStore) InsertVoiceSessionWithin(ctx context.Con
 	_, err = tx.Exec(ctx, sqlInsertDevSession,
 		sess.ID, sess.Tenant, sess.Subject, sess.Label, hex.EncodeToString(sess.TokenHash[:]), sess.CreatedAt.UTC(), sess.ExpiresAt.UTC(),
 		deviceKeyColumn(sess.DevicePublicKey), sess.DeviceID, deviceKeyColumn(sess.ApprovalPublicKey), sess.ApprovalMode,
-		sess.Purpose, sess.TafID, sess.AgentID, sess.ParentID,
+		sess.Purpose, sess.TafID, sess.AgentID, sess.ParentID, sess.ApprovesThrough,
 	)
 	if err != nil {
 		var pgErr *pgconn.PgError
@@ -296,6 +307,26 @@ func (s *PostgresDeveloperSessionStore) ListActiveForSubject(ctx context.Context
 	return out, rows.Err()
 }
 
+// RenewVoiceSession renews the voice session id at now, as a long call's
+// relay asks through its hold: it lives VoiceSessionTTL from now, never past
+// its parent's expiry or until, what the call has paid for. Only a voice
+// session not revoked or expired, whose parent is live, is renewed, and only
+// before until; else ErrDevSessionNotFound.
+func (s *PostgresDeveloperSessionStore) RenewVoiceSession(ctx context.Context, id string, now, until time.Time) (DeveloperSession, error) {
+	if !until.After(now) {
+		return DeveloperSession{}, ErrDevSessionNotFound
+	}
+	var got string
+	err := s.pool.QueryRow(ctx, sqlRenewVoiceSession, id, now.UTC(), VoiceSessionTTL.Seconds(), until.UTC()).Scan(&got)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return DeveloperSession{}, ErrDevSessionNotFound
+	}
+	if err != nil {
+		return DeveloperSession{}, fmt.Errorf("renew voice session: %w", err)
+	}
+	return scanDevSession(s.pool.QueryRow(ctx, sqlSelectDevSessionByID, id))
+}
+
 func (s *PostgresDeveloperSessionStore) RevokeAllForSubject(ctx context.Context, subject string, at time.Time) (int, error) {
 	tag, err := s.pool.Exec(ctx, sqlRevokeAllDevSessionsForSubject, subject, at.UTC())
 	if err != nil {
@@ -323,7 +354,7 @@ func scanDevSession(row devSessionRowScanner) (DeveloperSession, error) {
 		lastSeen *time.Time
 		revoked  *time.Time
 	)
-	if err := row.Scan(&sess.ID, &sess.Tenant, &sess.Subject, &sess.Label, &hashHex, &sess.CreatedAt, &sess.ExpiresAt, &lastSeen, &revoked, &sess.DevicePublicKey, &sess.DeviceID, &sess.ApprovalPublicKey, &sess.ApprovalMode, &sess.Purpose, &sess.TafID, &sess.AgentID, &sess.ParentID); err != nil {
+	if err := row.Scan(&sess.ID, &sess.Tenant, &sess.Subject, &sess.Label, &hashHex, &sess.CreatedAt, &sess.ExpiresAt, &lastSeen, &revoked, &sess.DevicePublicKey, &sess.DeviceID, &sess.ApprovalPublicKey, &sess.ApprovalMode, &sess.Purpose, &sess.TafID, &sess.AgentID, &sess.ParentID, &sess.RenewedAt, &sess.ApprovesThrough); err != nil {
 		return DeveloperSession{}, err
 	}
 	hashBytes, err := hex.DecodeString(strings.TrimSpace(hashHex))
@@ -379,6 +410,9 @@ func (s *PostgresDeveloperSessionStore) SetApprovalKey(ctx context.Context, id s
 	}
 	if sess.IsRevoked() || sess.IsExpired(now) || sess.Purpose == SessionPurposeVoice {
 		return DeveloperSession{}, ErrDevSessionNotFound
+	}
+	if sess.ApprovalMode == ApprovalModePhone {
+		return sess, ErrApprovesThroughPhone
 	}
 	return sess, ErrApprovalKeySet
 }

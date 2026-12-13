@@ -31,6 +31,9 @@ type DeveloperSession struct {
 	ExpiresAt  time.Time
 	LastSeenAt *time.Time
 	RevokedAt  *time.Time
+	// RenewedAt is when a voice session's call last renewed it
+	// (RenewVoiceSession); nil for one never renewed and every other session.
+	RenewedAt *time.Time
 	// DevicePublicKey is the phone's P-256 key (SPKI DER), bound when the
 	// device flow that minted this session was approved. An answer
 	// to a held call through this session counts only with its signature.
@@ -48,8 +51,13 @@ type DeveloperSession struct {
 	// ApprovalMode is how what grants authority through the session is
 	// approved (the desktop client contract, §1.1): ApprovalModeKey, with its
 	// approval key; ApprovalModeView, never; "" for a session from before
-	// approval modes, which approves as it always has.
+	// approval modes, which approves as it always has; ApprovalModePhone, never
+	// here, its approving phone (ApprovesThrough) deciding its asks.
 	ApprovalMode string
+	// ApprovesThrough is the device id of the phone whose approval paired
+	// this computer, for ApprovalModePhone; "" otherwise. The computer's
+	// asks go to that phone only, and end when it's removed.
+	ApprovesThrough string
 	// Purpose is SessionPurposeVoice for a voice call's session, and ""
 	// for every other session.
 	Purpose string
@@ -76,6 +84,11 @@ const (
 	// (PasskeyAssertionHeader), never its device key (the desktop client
 	// contract, §2.6).
 	ApprovalModePasskey = "passkey"
+	// ApprovalModePhone: a computer whose device key is in software, paired
+	// by a phone's approval (design/add-this-mac.md). It approves nothing
+	// itself (ViewOnly), holds no approval key, and asks that phone
+	// (ApprovesThrough), which approves each ask with its own key.
+	ApprovalModePhone = "phone"
 )
 
 // KeyStoreSoftware is a device whose device key isn't in hardware
@@ -103,6 +116,9 @@ var (
 	// ErrApprovalKeySet is a second approval key for a session that has
 	// one: replacing it means signing in again (kiff/tafs#233).
 	ErrApprovalKeySet = errors.New("auth: this session already has an approval key")
+	// ErrApprovesThroughPhone is an approval key for a session that approves
+	// through its phone (ApprovalModePhone): it never holds one.
+	ErrApprovesThroughPhone = errors.New("auth: this session approves through its phone and holds no approval key")
 	// ErrVoiceSessionOpen is a voice session asked for while the person
 	// has a live one from another session (one call at a time).
 	ErrVoiceSessionOpen = errors.New("auth: a voice call is already open")
@@ -298,6 +314,37 @@ func (s *MemoryDeveloperSessionStore) revokeChildren(parent string, at time.Time
 	}
 }
 
+// RenewVoiceSession renews the voice session id at now, as a long call's
+// relay asks through its hold: it lives VoiceSessionTTL from now, never past
+// its parent's expiry or until, what the call has paid for. Only a voice
+// session not revoked or expired, whose parent is live, is renewed, and only
+// before until; else ErrDevSessionNotFound.
+func (s *MemoryDeveloperSessionStore) RenewVoiceSession(_ context.Context, id string, now, until time.Time) (DeveloperSession, error) {
+	if !until.After(now) {
+		return DeveloperSession{}, ErrDevSessionNotFound
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	sess, ok := s.byID[id]
+	if !ok || sess.Purpose != SessionPurposeVoice || sess.IsRevoked() || sess.IsExpired(now) {
+		return DeveloperSession{}, ErrDevSessionNotFound
+	}
+	parent, ok := s.byID[sess.ParentID]
+	if !ok || parent.IsRevoked() || parent.IsExpired(now) {
+		return DeveloperSession{}, ErrDevSessionNotFound
+	}
+	at := now.UTC()
+	sess.ExpiresAt = at.Add(VoiceSessionTTL)
+	for _, end := range []time.Time{parent.ExpiresAt, until.UTC()} {
+		if end.Before(sess.ExpiresAt) {
+			sess.ExpiresAt = end
+		}
+	}
+	sess.RenewedAt = &at
+	s.byID[id] = sess
+	return sess, nil
+}
+
 func (s *MemoryDeveloperSessionStore) Touch(_ context.Context, id string, at time.Time) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -395,6 +442,9 @@ func (s *MemoryDeveloperSessionStore) ReplaceApprovalKey(_ context.Context, id s
 	if !ok || sess.IsRevoked() || sess.IsExpired(now) || sess.Purpose == SessionPurposeVoice {
 		return nil, ErrDevSessionNotFound
 	}
+	if sess.ApprovalMode == ApprovalModePhone {
+		return nil, ErrApprovesThroughPhone
+	}
 	old := sess.ApprovalPublicKey
 	sess.ApprovalPublicKey = append([]byte(nil), key...)
 	s.byID[id] = sess
@@ -407,6 +457,9 @@ func (s *MemoryDeveloperSessionStore) SetApprovalKey(_ context.Context, id strin
 	sess, ok := s.byID[id]
 	if !ok || sess.IsRevoked() || sess.IsExpired(now) || sess.Purpose == SessionPurposeVoice {
 		return DeveloperSession{}, ErrDevSessionNotFound
+	}
+	if sess.ApprovalMode == ApprovalModePhone {
+		return sess, ErrApprovesThroughPhone
 	}
 	if len(sess.ApprovalPublicKey) > 0 {
 		return sess, ErrApprovalKeySet

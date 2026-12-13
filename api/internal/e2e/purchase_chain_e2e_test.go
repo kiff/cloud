@@ -99,7 +99,7 @@ func ownerApprovedChain(t *testing.T, v2 bool) {
 	}
 	// The owner decides each purchase on the phone, on either connection.
 	rule := map[string]any{"mode": "ask_each_time", "currency": "EUR",
-		"per_purchase": 5000, "per_day": 20000, "purchases_per_hour": 3, "purchases_per_day": 10, "deliver_to": map[string]any{"name": "E2E", "line1": "1 rue Test", "postal_code": "75001", "city": "Paris", "country": "FR"}, "categories": []string{"stationery_stores_office_and_school_supply_stores"}}
+		"per_purchase": 5000, "per_day": 20000, "purchases_per_hour": 3, "purchases_per_day": 10, "deliver_to": map[string]any{"name": "E2E", "line1": "1 rue Test", "postal_code": "75001", "city": "Paris", "country": "FR"}, "categories": []string{"stationery_stores_office_and_school_supply_stores"}, "ways": []string{"shop_system", "card_on_page"}}
 	card := map[string]any{"id": "card-e2e-ask", "subject": "agt_e2e", "domain": "gateway",
 		"grants": []map[string]any{{"action": "pay_relay", "opens": []map[string]any{{"class": "money"}}, "purchase": rule},
 			{"action": "pay_direct", "opens": []map[string]any{{"class": "money"}}, "purchase": rule}},

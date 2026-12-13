@@ -470,3 +470,137 @@ func TestPostgresLastApprovalKey(t *testing.T) {
 	seedTenant(t, pool, tenantID)
 	checkLastApprovalKey(t, auth.NewPostgresDeveloperSessionStore(pool), auth.NewPostgresDeviceStore(pool), tenantID)
 }
+
+// A voice session renewed in Postgres lives VoiceSessionTTL from its
+// renewal, never past its parent, and reads back with its renewal; one
+// already ended, revoked, or whose parent ended isn't renewed.
+func TestPostgresDeveloperSessionStore_RenewVoiceSession(t *testing.T) {
+	pool := requirePostgres(t)
+	if err := auth.ApplyDeveloperSessionsSchema(context.Background(), pool); err != nil {
+		t.Fatalf("ApplyDeveloperSessionsSchema: %v", err)
+	}
+	truncateDevSessions(t, pool)
+	tenantID := tenant.NewID()
+	seedTenant(t, pool, tenantID)
+	store := auth.NewPostgresDeveloperSessionStore(pool)
+	ctx := context.Background()
+	now := time.Now().UTC().Truncate(time.Second)
+	parent := func(id string, life time.Duration) {
+		t.Helper()
+		gen, _ := auth.NewDevSessionToken()
+		if err := store.Insert(ctx, auth.DeveloperSession{ID: id, Subject: "human-" + id, Tenant: tenantID, TokenHash: gen.Hash, CreatedAt: now, ExpiresAt: now.Add(life)}); err != nil {
+			t.Fatalf("insert %s: %v", id, err)
+		}
+	}
+	voice := func(id, parent string) {
+		t.Helper()
+		gen, _ := auth.NewDevSessionToken()
+		if err := store.InsertVoiceSession(ctx, auth.DeveloperSession{ID: id, Subject: "human-" + parent, Tenant: tenantID, Label: auth.VoiceSessionLabel,
+			TokenHash: gen.Hash, CreatedAt: now, ExpiresAt: now.Add(auth.VoiceSessionTTL), ApprovalMode: auth.ApprovalModeView,
+			Purpose: auth.SessionPurposeVoice, TafID: "taf_outlook", AgentID: "agt_outlook", ParentID: parent}, now); err != nil {
+			t.Fatalf("insert %s: %v", id, err)
+		}
+	}
+	far := now.Add(24 * time.Hour)
+	parent("p1", 24*time.Hour)
+	parent("p2", 5*time.Minute)
+	parent("p3", 24*time.Hour)
+	voice("v1", "p1")
+	voice("v2", "p2")
+	voice("v3", "p3")
+
+	at := now.Add(8 * time.Minute)
+	got, err := store.RenewVoiceSession(ctx, "v1", at, far)
+	if err != nil || !got.ExpiresAt.Equal(at.Add(auth.VoiceSessionTTL)) || got.RenewedAt == nil || !got.RenewedAt.Equal(at) {
+		t.Fatalf("renewed at 8 minutes: %v %+v", err, got)
+	}
+	if back, err := store.GetByID(ctx, "v1", at.Add(10*time.Minute)); err != nil || back.RenewedAt == nil || !back.ExpiresAt.Equal(got.ExpiresAt) {
+		t.Fatalf("read back after its first 11 minutes: %v %+v", err, back)
+	}
+	if got, err := store.RenewVoiceSession(ctx, "v2", now.Add(time.Minute), far); err != nil || !got.ExpiresAt.Equal(now.Add(5*time.Minute)) {
+		t.Errorf("renewed past its parent: %v %v", err, got.ExpiresAt)
+	}
+	if _, err := store.RenewVoiceSession(ctx, "v2", now.Add(5*time.Minute), far); !errors.Is(err, auth.ErrDevSessionNotFound) {
+		t.Errorf("renewed with its parent ended: %v", err)
+	}
+	if _, err := store.RenewVoiceSession(ctx, "v3", now.Add(auth.VoiceSessionTTL), far); !errors.Is(err, auth.ErrDevSessionNotFound) {
+		t.Errorf("renewed after its end: %v", err)
+	}
+	if back, _ := store.GetByID(ctx, "v3", now); back.RenewedAt != nil || !back.ExpiresAt.Equal(now.Add(auth.VoiceSessionTTL)) {
+		t.Errorf("a late renewal changed it: %+v", back)
+	}
+	// Never past what the call paid for, and not at all once that's passed.
+	parent("p4", 24*time.Hour)
+	voice("v4", "p4")
+	if got, err := store.RenewVoiceSession(ctx, "v4", now.Add(time.Minute), now.Add(3*time.Minute)); err != nil || !got.ExpiresAt.Equal(now.Add(3*time.Minute)) {
+		t.Errorf("renewed past the paid time: %v %v", err, got.ExpiresAt)
+	}
+	if _, err := store.RenewVoiceSession(ctx, "v4", now.Add(3*time.Minute), now.Add(3*time.Minute)); !errors.Is(err, auth.ErrDevSessionNotFound) {
+		t.Errorf("renewed after the paid time: %v", err)
+	}
+	if err := store.Revoke(ctx, "v1", at); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.RenewVoiceSession(ctx, "v1", at, far); !errors.Is(err, auth.ErrDevSessionNotFound) {
+		t.Errorf("a revoked voice session renewed: %v", err)
+	}
+	if _, err := store.RenewVoiceSession(ctx, "p1", at, far); !errors.Is(err, auth.ErrDevSessionNotFound) {
+		t.Errorf("a person's own session renewed: %v", err)
+	}
+}
+
+// A computer in phone mode, in Postgres: its mode and the phone it asks are
+// read back by every lookup (by token, by id, in the person's list, which is
+// how a lift finds the phone), and it never takes an approval key.
+func TestPostgresDeveloperSessionStore_PhoneMode(t *testing.T) {
+	pool := requirePostgres(t)
+	ctx := context.Background()
+	if err := auth.ApplyDeveloperSessionsSchema(ctx, pool); err != nil {
+		t.Fatalf("ApplyDeveloperSessionsSchema: %v", err)
+	}
+	if err := auth.ApplyDevicesSchema(ctx, pool); err != nil {
+		t.Fatal(err)
+	}
+	tenantID := tenant.NewID()
+	seedTenant(t, pool, tenantID)
+	store := auth.NewPostgresDeveloperSessionStore(pool)
+	now := time.Now().UTC().Truncate(time.Second)
+	gen, err := auth.NewDevSessionToken()
+	if err != nil {
+		t.Fatal(err)
+	}
+	subject := "user-phone-mode-" + tenantID
+	devices := auth.NewPostgresDeviceStore(pool)
+	mac, phone := auth.NewDeviceID(), auth.NewDeviceID()
+	for _, d := range []auth.ApprovalDevice{
+		{ID: mac, Tenant: tenantID, Subject: subject, Name: "Mac", Platform: "macos", PublicKey: p256(t), CreatedAt: now},
+		{ID: phone, Tenant: tenantID, Subject: subject, Name: "iPhone", Platform: "ios", PublicKey: p256(t), HasApprovalKey: true, CreatedAt: now},
+	} {
+		if err := devices.Insert(ctx, d); err != nil {
+			t.Fatal(err)
+		}
+	}
+	sess := auth.DeveloperSession{ID: "sess-mac-" + tenantID, Subject: subject, Tenant: tenantID, TokenHash: gen.Hash, CreatedAt: now,
+		ExpiresAt: now.Add(24 * time.Hour), DeviceID: mac, ApprovalMode: auth.ApprovalModePhone, ApprovesThrough: phone}
+	if err := store.Insert(ctx, sess); err != nil {
+		t.Fatal(err)
+	}
+	check := func(how string, got auth.DeveloperSession, err error) {
+		t.Helper()
+		if err != nil || got.ApprovalMode != auth.ApprovalModePhone || got.ApprovesThrough != phone || got.DeviceID != mac {
+			t.Errorf("%s: %q through %q (%v)", how, got.ApprovalMode, got.ApprovesThrough, err)
+		}
+	}
+	got, err := store.GetByHash(ctx, gen.Hash, now)
+	check("by token", got, err)
+	got, err = store.GetByID(ctx, sess.ID, now)
+	check("by id", got, err)
+	list, err := store.ListActiveForSubject(ctx, subject, now)
+	if len(list) != 1 {
+		t.Fatalf("listed: %d %v", len(list), err)
+	}
+	check("listed", list[0], err)
+	if _, err := store.SetApprovalKey(ctx, sess.ID, p256(t), now); !errors.Is(err, auth.ErrApprovesThroughPhone) {
+		t.Errorf("an approval key set on a phone-mode session: %v", err)
+	}
+}

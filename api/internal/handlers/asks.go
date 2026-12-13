@@ -1,0 +1,311 @@
+package handlers
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"log/slog"
+	"net/http"
+	"strings"
+	"time"
+
+	"github.com/kiff/cloud/api/internal/alert"
+	"github.com/kiff/cloud/api/internal/asks"
+	"github.com/kiff/cloud/api/internal/auth"
+)
+
+// AsksHandler serves a computer's asks to its phone (design/add-this-mac.md):
+//
+//	POST /v1/me/asks                          the computer (mode phone), signed by its device key: {method, url, body}
+//	GET  /v1/me/asks?for=me                   the phone: the asks waiting on it, each with the computer's name
+//	GET  /v1/me/asks/{id}                     the computer that asked, or its phone
+//	POST /v1/me/asks/{id}/decline             the phone, signed with its approval key
+//	POST /v1/me/devices/{id}/lift-ask-pause   the phone, signed with its approval key
+//
+// The phone approves an ask by sending the request itself, signed, with
+// Kiff-Ask; KIFF closes it where that signature is checked
+// (DeviceSignatureHandler, and the route policy on KIFF's own routes).
+type AsksHandler struct {
+	store    asks.Store
+	hosts    asks.Hosts
+	devices  auth.DeviceStore
+	sessions auth.DeveloperSessionStore
+	alerts   alert.Notifier
+	now      func() time.Time
+	logger   *slog.Logger
+}
+
+// NewAsksHandler serves asks kept in store, for the acts on hosts. devices
+// reads a computer whose pause is lifted; alerts tells the phone an ask
+// waits (nil tells no one: the phone reads its asks when it opens).
+func NewAsksHandler(store asks.Store, hosts asks.Hosts, devices auth.DeviceStore, alerts alert.Notifier) *AsksHandler {
+	return &AsksHandler{store: store, hosts: hosts, devices: devices, alerts: alerts, now: time.Now, logger: slog.Default()}
+}
+
+// WithSessions reads a computer's sessions, to find the phone it approves
+// through: only that phone lifts its pause. Without it no pause is lifted.
+func (h *AsksHandler) WithSessions(sessions auth.DeveloperSessionStore) *AsksHandler {
+	h.sessions = sessions
+	return h
+}
+
+// WithClock reads the time from now, for tests.
+func (h *AsksHandler) WithClock(now func() time.Time) *AsksHandler {
+	h.now = now
+	return h
+}
+
+// Register attaches the routes.
+func (h *AsksHandler) Register(mux *http.ServeMux) {
+	mux.HandleFunc("POST /v1/me/asks", h.create)
+	mux.HandleFunc("GET /v1/me/asks", h.list)
+	mux.HandleFunc("GET /v1/me/asks/{id}", h.get)
+	mux.HandleFunc("POST /v1/me/asks/{id}/decline", h.decline)
+	mux.HandleFunc("POST /v1/me/devices/{id}/lift-ask-pause", h.liftPause)
+}
+
+// askView is an ask as its phone reads it: the request it would send, and the
+// computer's name as the Devices list shows it. The computer reads only its
+// status (statusView).
+type askView struct {
+	ID           string    `json:"id"`
+	Status       string    `json:"status"`
+	Computer     string    `json:"computer"`
+	ComputerName string    `json:"computer_name"`
+	Method       string    `json:"method"`
+	URL          string    `json:"url"`
+	Body         string    `json:"body"`
+	BodySHA256   string    `json:"body_sha256"`
+	CreatedAt    time.Time `json:"created_at"`
+	ExpiresAt    time.Time `json:"expires_at"`
+}
+
+type statusView struct {
+	ID        string     `json:"id"`
+	Status    string     `json:"status"`
+	CreatedAt time.Time  `json:"created_at"`
+	ExpiresAt time.Time  `json:"expires_at"`
+	EndedAt   *time.Time `json:"ended_at,omitempty"`
+}
+
+func viewOf(a asks.Ask) askView {
+	return askView{ID: a.ID, Status: a.Status, Computer: a.Computer, ComputerName: a.ComputerName, Method: a.Method,
+		URL: "https://" + a.Host + a.Path, Body: string(a.Body), BodySHA256: a.BodySHA256, CreatedAt: a.CreatedAt, ExpiresAt: a.ExpiresAt}
+}
+
+func statusOf(a asks.Ask) statusView {
+	return statusView{ID: a.ID, Status: a.Status, CreatedAt: a.CreatedAt, ExpiresAt: a.ExpiresAt, EndedAt: a.EndedAt}
+}
+
+// device is the caller as a device's session, or false (with the refusal
+// written) for anything else.
+func deviceCaller(w http.ResponseWriter, r *http.Request) (auth.Identity, bool) {
+	id, err := auth.IdentityFrom(r.Context())
+	if err != nil || len(id.DeviceKey) == 0 || id.DeviceID == "" || id.APIKey || id.AgentID != "" {
+		writeJSON(w, http.StatusForbidden, auth.ViewOnlyRefusal())
+		return auth.Identity{}, false
+	}
+	return id, true
+}
+
+// create takes a computer's ask. Only a computer in phone mode whose phone
+// stands asks (auth.Middleware reads it as view once the phone is removed);
+// any other caller, a browser sign-in included, is view only.
+func (h *AsksHandler) create(w http.ResponseWriter, r *http.Request) {
+	id, err := auth.IdentityFrom(r.Context())
+	if err != nil || len(id.DeviceKey) == 0 || id.DeviceID == "" || id.ApprovalMode != auth.ApprovalModePhone || id.ApprovesThrough == "" ||
+		id.IsVoice() || !auth.DeviceSigned(r.Context()) {
+		writeJSON(w, http.StatusForbidden, auth.ViewOnlyRefusal())
+		return
+	}
+	var req struct {
+		Method string `json:"method"`
+		URL    string `json:"url"`
+		Body   string `json:"body"`
+		// Until, when given, ends the ask sooner: what it asks for (a hold,
+		// a draft) expires then. It never makes an ask last longer.
+		Until *time.Time `json:"until"`
+	}
+	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, asks.MaxBody+4<<10))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&req); err != nil || len(req.Body) > asks.MaxBody {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid_request",
+			"detail": "method, url (https) and body (the request's, as text, at most 64 KB) are required"})
+		return
+	}
+	now := h.now().UTC()
+	got, err := h.hosts.Check(strings.ToUpper(req.Method), req.URL)
+	if err != nil || req.Method != strings.ToUpper(req.Method) {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "not_askable",
+			"detail": "a computer asks its phone only for the acts it would send itself: confirming a draft, a Card, a version's switch, going back or live, a trial's install"})
+		return
+	}
+	expires := now.Add(asks.Lifetime)
+	if req.Until != nil {
+		if !req.Until.After(now) {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid_request", "detail": "until is in the past"})
+			return
+		}
+		if req.Until.Before(expires) {
+			expires = req.Until.UTC()
+		}
+	}
+	a := asks.Ask{ID: asks.NewID(), Tenant: id.Tenant, Subject: id.Subject, Computer: id.DeviceID, ComputerName: id.DeviceName,
+		Phone: id.ApprovesThrough, Service: got.Service, Method: got.Method, Host: got.Host, Path: got.Path,
+		Body: []byte(req.Body), BodySHA256: asks.BodySHA256([]byte(req.Body)), CreatedAt: now, ExpiresAt: expires}
+	switch err := h.store.Open(r.Context(), a, now); {
+	case errors.Is(err, asks.ErrOpen):
+		writeJSON(w, http.StatusConflict, map[string]string{"error": "ask_open",
+			"detail": "this computer has an ask waiting on its phone: wait for it, or for it to expire"})
+		return
+	case errors.Is(err, asks.ErrPaused):
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "asks_paused",
+			"detail": "three asks were declined or expired within an hour: lift the pause on your phone, in Devices"})
+		return
+	case err != nil:
+		h.logger.ErrorContext(r.Context(), "asks: open failed", slog.String("err", err.Error()))
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "ask_unavailable"})
+		return
+	}
+	// One push per ask, never repeated, and never the request.
+	if h.alerts != nil {
+		notify := []string{a.Subject}
+		h.alerts.Notify(alert.Event{TenantID: a.Tenant, EntityID: a.ID, EntityType: "ask", Outcome: alert.AskWaiting, DecidedAt: now,
+			EventID: "ask-waiting:" + a.ID, Notify: &notify, Ask: &alert.Ask{ID: a.ID, Phone: a.Phone, Subject: a.Subject}})
+	}
+	writeJSON(w, http.StatusCreated, map[string]any{"id": a.ID, "status": asks.StatusOpen, "expires_at": a.ExpiresAt})
+}
+
+// list answers the phone the asks waiting on it.
+func (h *AsksHandler) list(w http.ResponseWriter, r *http.Request) {
+	id, ok := deviceCaller(w, r)
+	if !ok {
+		return
+	}
+	if r.URL.Query().Get("for") != "me" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid_request", "detail": "for=me: a phone reads the asks waiting on it"})
+		return
+	}
+	// A device that approves nothing has no asks waiting on it.
+	out := []askView{}
+	if !id.ViewOnly() {
+		open, err := h.store.OpenFor(r.Context(), id.Tenant, id.DeviceID, h.now())
+		if err != nil {
+			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "ask_unavailable"})
+			return
+		}
+		for _, a := range open {
+			out = append(out, viewOf(a))
+		}
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"asks": out})
+}
+
+// get answers the computer that asked its ask's status, and the phone the
+// ask itself. Anyone else, another phone of the person included, finds none.
+func (h *AsksHandler) get(w http.ResponseWriter, r *http.Request) {
+	id, ok := deviceCaller(w, r)
+	if !ok {
+		return
+	}
+	a, err := h.store.Get(r.Context(), r.PathValue("id"), h.now())
+	if err != nil && !errors.Is(err, asks.ErrNotFound) {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "ask_unavailable"})
+		return
+	}
+	switch {
+	case err == nil && a.Tenant == id.Tenant && a.Phone == id.DeviceID && !id.ViewOnly():
+		writeJSON(w, http.StatusOK, viewOf(a))
+	case err == nil && a.Tenant == id.Tenant && a.Computer == id.DeviceID:
+		writeJSON(w, http.StatusOK, statusOf(a))
+	default:
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "no_such_ask"})
+	}
+}
+
+// approved reports whether the request is the phone's own approval: signed by
+// its approval key, or its passkey's assertion. The route policy requires it
+// (PhoneApprovalRules); the handler checks again.
+func approved(w http.ResponseWriter, r *http.Request, id auth.Identity) bool {
+	with, signed := auth.SignedWithFrom(r.Context())
+	if id.ViewOnly() || !signed || !with.Critical() {
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "approval_key_required",
+			"detail": "the phone answers an ask with its approval key, behind the fingerprint"})
+		return false
+	}
+	return true
+}
+
+// decline ends an ask on the phone. It counts toward the computer's pause.
+func (h *AsksHandler) decline(w http.ResponseWriter, r *http.Request) {
+	id, ok := deviceCaller(w, r)
+	if !ok || !approved(w, r, id) {
+		return
+	}
+	a, err := h.store.Decline(r.Context(), r.PathValue("id"), id.Tenant, id.DeviceID, h.now())
+	switch {
+	case errors.Is(err, asks.ErrNotFound):
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "no_such_ask"})
+	case errors.Is(err, asks.ErrNotOpen):
+		writeJSON(w, http.StatusConflict, map[string]any{"error": "ask_not_open", "status": a.Status})
+	case err != nil:
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "ask_unavailable"})
+	default:
+		writeJSON(w, http.StatusOK, statusOf(a))
+	}
+}
+
+// liftPause lifts a computer's ask pause, on the person's phone behind the
+// fingerprint. The computer must be the person's, and still there, and the
+// caller the phone it approves through: another of the person's approving
+// devices, a second phone included, is refused.
+func (h *AsksHandler) liftPause(w http.ResponseWriter, r *http.Request) {
+	id, ok := deviceCaller(w, r)
+	if !ok || !approved(w, r, id) {
+		return
+	}
+	if h.devices == nil || h.sessions == nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "ask_unavailable"})
+		return
+	}
+	d, err := h.devices.Get(r.Context(), r.PathValue("id"))
+	if errors.Is(err, auth.ErrDeviceNotFound) || err == nil && (d.Tenant != id.Tenant || d.Subject != id.Subject || d.IsRevoked()) {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "no such device"})
+		return
+	}
+	if err != nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "ask_unavailable"})
+		return
+	}
+	its, err := h.approvesThrough(r.Context(), id, d.ID)
+	if err != nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "ask_unavailable"})
+		return
+	}
+	if !its {
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "not_its_phone",
+			"detail": "only the phone this computer asks lifts its pause"})
+		return
+	}
+	if err := h.store.LiftPause(r.Context(), id.Tenant, d.ID, h.now()); err != nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "ask_unavailable"})
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// approvesThrough reports whether one of computer's live sessions is in phone
+// mode and approves through the caller's device.
+func (h *AsksHandler) approvesThrough(ctx context.Context, caller auth.Identity, computer string) (bool, error) {
+	sessions, err := h.sessions.ListActiveForSubject(ctx, caller.Subject, h.now())
+	if err != nil {
+		return false, err
+	}
+	for _, s := range sessions {
+		if s.Tenant == caller.Tenant && s.DeviceID == computer && s.ApprovalMode == auth.ApprovalModePhone &&
+			s.ApprovesThrough != "" && s.ApprovesThrough == caller.DeviceID && !s.IsRevoked() {
+			return true, nil
+		}
+	}
+	return false, nil
+}

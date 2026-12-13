@@ -104,6 +104,31 @@ func TestAllowIsTheNarrowestChangeForTheHeldCall(t *testing.T) {
 	}
 }
 
+// A call that asks its owner whatever its Cards count gets no change to
+// offer: after it, the call would still be held. One whose ask a count
+// answers (a reviewed irreversible call) still gets its change.
+func TestAllowOffersNoChangeForACallThatAsksWhateverTheCardCounts(t *testing.T) {
+	r := newRig(t, homeCard("c1", 15000, 1_000_000))
+	if d := r.decide("p1", 32000); d.Outcome != mandate.OutcomeOwnerRequired {
+		t.Fatalf("not held: %+v", d)
+	}
+	e := r.held("p1")
+	for _, ask := range []string{"unknown_money", "each_call", mandate.OwnerAskRunRecord} {
+		e.Request.OwnerAsk, e.Request.OwnerAskUnlessCounted = ask, false
+		if cards, changes, _, why := mandate.Allow(r.cards(), e, false, r.clock); why != mandate.AllowNoneNoChange || cards != nil || changes != nil {
+			t.Fatalf("%s: %q %+v %+v", ask, why, cards, changes)
+		}
+	}
+	e.Request.OwnerAsk, e.Request.OwnerAskUnlessCounted = "each_call", true
+	if _, changes, _, why := mandate.Allow(r.cards(), e, false, r.clock); why != "" || len(changes) != 1 {
+		t.Fatalf("an ask a count answers: %q %+v", why, changes)
+	}
+	e.Request.OwnerAsk, e.Request.OwnerAskUnlessCounted = "", false
+	if _, changes, _, why := mandate.Allow(r.cards(), e, false, r.clock); why != "" || len(changes) != 1 {
+		t.Fatalf("no ask: %q %+v", why, changes)
+	}
+}
+
 func TestRoundUpIsOneStepAndNeverBelow(t *testing.T) {
 	for _, c := range []struct {
 		in   int64

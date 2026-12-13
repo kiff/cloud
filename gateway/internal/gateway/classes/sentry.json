@@ -1,0 +1,33 @@
+{
+ "app": "sentry",
+ "what": "Sentry (sentry): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
+ "rule": [
+  "A read that answers a credential or a link anyone holding it can use is never a plain read: it's irreversible and asks its owner on every call (hands_out)."
+ ],
+ "tools": [
+  {
+   "name": "SENTRY_LIST_AN_ORGANIZATION_S_CLIENT_KEYS",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "why": "Answers each client key's DSN, its secret part included: whoever holds it sends events into the project."
+  },
+  {
+   "name": "SENTRY_RETRIEVE_PROJECT_KEYS_BY_ORG_AND_PROJECT",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "why": "Answers the project's client keys' DSNs, their secret parts included: whoever holds one sends events into the project."
+  },
+  {
+   "name": "SENTRY_RETRIEVE_PROJECT_KEY_DETAILS",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "why": "Answers a client key's DSN, its secret part included: whoever holds it sends events into the project."
+  },
+  {
+   "name": "SENTRY_RETRIEVE_PAGINATED_REPOSITORY_TOKENS",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "why": "Answers the organization's repository tokens themselves: whoever holds one uploads to the project with no sign-in."
+  }
+ ]
+}

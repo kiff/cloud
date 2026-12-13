@@ -55,6 +55,7 @@ import (
 	"github.com/kiff/cloud/web/internal/auth"
 	"github.com/kiff/cloud/web/internal/content/apps"
 	"github.com/kiff/cloud/web/internal/content/desktop"
+	"github.com/kiff/cloud/web/internal/content/stores"
 	"github.com/kiff/cloud/web/internal/gatewayclient"
 	"github.com/kiff/cloud/web/internal/handlers"
 	"github.com/kiff/cloud/web/internal/pages"
@@ -189,6 +190,14 @@ const (
 	envDesktopNotAvailable = "KIFF_DESKTOP_NOT_AVAILABLE"
 	// envGitHubAPI is GitHub's API root for that read; unset, api.github.com.
 	envGitHubAPI = "KIFF_GITHUB_API"
+	// envGitHubReadToken, when set, is a read-only token the site sends with
+	// the releases' and the stores' reads, for GitHub's higher rate limit, so
+	// a busy hour's limit never freezes the pages on an old release.
+	envGitHubReadToken = "KIFF_GITHUB_READ_TOKEN"
+	// envStoreState ("on") reads stores.json, where the apps stand in the app
+	// stores (kiff/tafs's store-state prerelease), at start and every 10
+	// minutes. Off, the pages' store lines follow the switches above, as before.
+	envStoreState = "KIFF_STORE_STATE"
 
 	// envOpsSubjects is the comma-separated allow-list of Clerk
 	// subjects permitted to reach the internal operator console at
@@ -227,6 +236,7 @@ func run() error {
 	// planque's proofs, if they're on, decides the apps table they start with.
 	startAppsProved(context.Background(), os.Getenv, logger)
 	startDesktopReleases(context.Background(), os.Getenv, logger)
+	startStoreState(context.Background(), os.Getenv, logger)
 
 	// Legacy operator-keyed receipt path.
 	publicAPIClient, err := apiclient.New(apiclient.Config{
@@ -857,7 +867,20 @@ func startDesktopReleases(ctx context.Context, getenv func(string) string, logge
 		return false
 	}
 	desktop.HoldNotAvailable(getenv(envDesktopNotAvailable))
-	src := &desktop.Source{API: strings.TrimSpace(getenv(envGitHubAPI)), Logf: func(format string, args ...any) {
+	src := &desktop.Source{API: strings.TrimSpace(getenv(envGitHubAPI)), Token: strings.TrimSpace(getenv(envGitHubReadToken)), Logf: func(format string, args ...any) {
+		logger.Warn(fmt.Sprintf(format, args...))
+	}}
+	src.Start(ctx)
+	return true
+}
+
+// startStoreState reads where the apps stand in the app stores (stores.json),
+// once now and every 10 minutes, when KIFF_STORE_STATE is on.
+func startStoreState(ctx context.Context, getenv func(string) string, logger *slog.Logger) bool {
+	if strings.TrimSpace(getenv(envStoreState)) != "on" {
+		return false
+	}
+	src := &stores.Source{API: strings.TrimSpace(getenv(envGitHubAPI)), Token: strings.TrimSpace(getenv(envGitHubReadToken)), Logf: func(format string, args ...any) {
 		logger.Warn(fmt.Sprintf(format, args...))
 	}}
 	src.Start(ctx)

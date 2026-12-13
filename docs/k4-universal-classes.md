@@ -39,13 +39,59 @@ the alias, unknown and closed. Nothing stored changes.
    - **people and access nouns** give `irreversible`: `membership`, `member`, `team`, `role`, `permission`, `invite`, `user`,
      `bank_account`, `api_key`, `webhook`, `oauth`.
 4. **Lowering needs two:** a tool is `read` only when `readOnlyHint` (planque's `read_only`) **and** a read verb agree, and
-   the vendor didn't mark it destructive (today's rule, kept). It's `write` only when its name has a verb this list knows (create, update,
+   the vendor didn't mark it destructive (today's rule, kept). A tool that hands out access never gets there: a
+   temporary, signed or share link, or a credential, lets whoever holds what it returns in, with no sign-in, until it
+   expires. planque decides that from the tool's response shape and from its reviewed guide rows, never from its words
+   (`connector.HandsOutAccess` and `guides.Writes`), and lists such a tool without the read-only mark, so on the managed
+   route it's a write no review proves and asks (`irreversible`). The shapes are pinned in
+   `gateway/internal/gateway/testdata/access-responses.json`, the same file and hash as planque's. The name only
+   raises, as a backstop: one that ends in a temporary, signed, presigned, share, setup, invite or magic link, URL or
+   URI, an access, refresh, session or bearer token, or a copy reference (Dropbox's, which another user saves as
+   their own copy and which effectively never expires), once what it goes by (`_from_refresh_token`) or is for
+   (`_for_upload`) comes off, is at least `irreversible`; one that reads through a link it's given
+   (`get_drive_item_by_sharing_url`) stays a read. A read that answers a credential under a name
+   that says none of it is held by its app's reviewed table instead, `irreversible` whatever the vendor's read-only mark says: Google Analytics'
+   measurement protocol secrets list (`classes/googlesuper.json`, and `classes/google-analytics.json` for Analytics' own
+   app) answers each secret's value, which lets its holder send hits into the property, and Supabase's PostgREST settings
+   (`classes/supabase.json`) answer the project's JWT secret, which signs a token for any role. A reviewed row whose call
+   gives its caller a credential (a key, token, session or secret) or a bearer link (a download, upload, share or setup
+   URL) also carries `hands_out` (`credential` or `link`), and the gateway reads it: every such call asks its owner
+   (`each_call`), whatever a Card counts and whatever planque's read-only mark says, since a count can't say who ends up
+   holding what it hands out. A free query counts as one (QuickBooks' queries and its change feed can answer an
+   attachment's no-sign-in link, and nothing holds a query to its own entity). A row that only lets a person in (a
+   calendar share, a channel invite) stays counted as the owner opens it. The loader refuses a `hands_out` other than
+   those two, or on a row below `irreversible`. `TestEveryReviewedRowThatHandsOutAccessAsksOnEveryCall` holds every row
+   whose why or name says it hands one out to the mark, and `TestAReviewedToolThatHandsOutALinkIsHeldOnEveryCall`
+   (api e2e) holds a marked tool on a counted Card through the relay and through a verified server. Writes that had no
+   reviewed row and hand out the same (Dropbox's upload link, the Microsoft Graph upload sessions of Excel, OneDrive and
+   Teams, OneDrive's sharing link, Supabase's signed upload URL and database password, GitHub's runner tokens and deploy
+   key) have one now (`classes/dropbox.json`, `excel.json`, `one-drive.json`, `microsoft-teams.json`, `github.json`,
+   `supabase.json`), `irreversible` with `hands_out`, held by `TestAnUnprovedWriteThatHandsOutAccessAsksOnEveryCall`. Reads served as plain reads that answer a credential or a
+   no-sign-in link (Supabase's auth config, Sentry's client keys and repository tokens, Cal.com's Stripe connect URL, its two private-link reads and the private link's update (each link's `bookingUrl` books an invite-only event with no sign-in), its three booking reads and the first API's booking edit (each booking's `uid` is its cancel and reschedule link, which works with no sign-in), and the first API's two booking reference reads (a stored reference answers the video call's `meetingUrl` and `meetingPassword`),
+   Wrike's attachment URL, GitHub's contents and README reads and a file's create or update, whose `download_url` on a private repository carries its own token, Stripe's file link retrieve and list and its file retrieve and list (a file answers its links by default), whose `url` is public; a Stripe file created with `file_link_data` asks too, by `hands_out_when`; Stripe's invoice retrieve, list, search and voids, whose finalized invoices answer `hosted_invoice_url` and `invoice_pdf`, and its credit note retrieve, list, update and void, whose `pdf` is on the same hosted pages; and its Checkout Session retrieve, list and metadata edit, whose open session answers `url`, its hosted payment page; Shopify's draft order retrieve and list, whose `invoice_url` is the draft's checkout link; its two abandonment reads, whose abandoned checkout answers `abandonedCheckoutUrl`, the buyer's recovery link; and the draft order's create and update, which answer the same `invoice_url` and are money besides (they set its `applied_discount`): each opens with no sign-in) have rows too (`cal.json`, `sentry.json`, `wrike.json`, `supabase.json`, `github.json`, `stripe.json`, `shopify.json`), held by
+   `TestReadsThatAnswerACredentialOrALinkAreNeverPlainReads`; planque holds the same reads (`reviewedHeld`).
+   Some reads hand out a link only by what the call asks for: OneDrive's item reads answer
+   `@microsoft.graph.downloadUrl`, a no-sign-in download link valid about an hour, when their select or expand (Graph's own `$select` and `$expand` too) names it. An
+   app's table says so with `hands_out_when` (the arguments, the field names, `hands_out` and the why), which holds for every
+   tool of the app: a call whose named argument holds one of the names, in any case, or a value KIFF can't read as text or
+   a list of text, is `irreversible` on review and asks every call (`each_call`). Any other call of the tool keeps its
+   class and its count. The loader refuses a rule with no argument, no name, no why, or a `hands_out` other than the two.
+   Microsoft documents that link on every driveItem and never says a read without a select leaves it out, nor does the
+   vendor say it strips it, so unknown is closed: `hands_out_unless` names the reads that answer driveItems, and each of
+   them hands out the link (irreversible on review, `each_call`) unless the call's own select (`select`, `select_fields`,
+   `$select`, `fields`) is sent, readable, not empty, naming neither `downloadUrl` nor `*`, and no expand is sent (a false or
+   null one isn't). Item versions take no select, so `ONE_DRIVE_GET_ITEM_VERSIONS` has a row of its own. A recorded answer
+   that shows a plain read leaving the link out is what would relax it. Held by
+   `TestAOneDriveReadThatSelectsTheDownloadURLAsksEveryCall`, `TestAOneDriveItemReadHandsOutTheLinkUnlessItsSelectLeavesItOut`
+   and `TestAOneDriveReadThatLeavesTheLinkOutKeepsItsCount`.
+   It's `write` only when its name has a verb this list knows (create, update,
    add, set, move, upload, attach and the like) and nothing raised it.
 5. **The connection's money mark** (a profile's `money: true`): `money`, as today.
 6. **Unknown is closed:** a tool nothing above classes (no annotation, a name with no known verb) is `irreversible`, closed on
    the Card until the owner opens it. Today the same tool is a `write`, which is open.
    - **Named tools never fall to unknown.** The hosted browser's tools are named by their exact vendor names
-     (`browseWrites`, `browseReads`). The platform's own tools are named only on a control-marked tool on one of the
+     (`browseWrites`, `browseReads`), and the connection contract's case for each marks it the same way: a write is
+     registered without `read_only`, a read with it (`browse_hand`, which puts a step in front of the person, is a write). The platform's own tools are named only on a control-marked tool on one of the
      platform's own control hosts (`KIFF_CONTROL_HOSTS`; none set, none is named), since a person can mark any
      verify-mode server of theirs as control (`controlReads`, `controlWrites`):
      - 6 reads with the read-only mark (`tafs_state`, `taf_run`, `taf_check`, `taf_estimate`, `taf_offering`,
@@ -113,6 +159,27 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
   `kiff_class_reviewed`, which an agent can't set. Any other irreversible call, whether by a rule's verb (`send_funds`)
   or by "unknown is closed", on a custom or unreviewed route, **asks the owner each time** whatever the Card counts: it
   can be money moved under a verb that isn't money's, and a count bounds calls, not amounts.
+- **The owner's signed kind** (`Grant.Kind`: `write`, `irreversible` or `delete`, with `kind_from` for the apps to
+  draw). At setup the person sees each tool's kind and may change it. On each call the gateway sends
+  `kiff_class_floor`, the lowest class a Card may give that tool, read from the tables now:
+  - the class itself for a reviewed row, a reviewed catalog profile, a control-host tool, the app's destructive mark,
+    money, a name that hands out access, or an unknown verb;
+  - otherwise one step below it (delete to irreversible, irreversible to write), never to a read.
+  - KIFF decides the call by each covering Card's kind floored there, or by the gateway's class where a Card signed no
+    kind, taking the strictest over the Cards (`mandate.KindClass`).
+  - A raised kind asks as an irreversible call does, unless the Card opens and counts it. A kind KIFF can't read makes
+    the call at least irreversible, asked each time.
+  - A row or mark added after signing raises the call at once. `asksEveryCall` (money, `hands_out`, the owner ask) is
+    set in the gateway first and no kind changes it.
+  - The gateway also stores each tool's floor (`gateway.tools.class_floor`, `ClassRecord.Floor`), written with its
+    class at connect, after a relay's change and at each start, and sent with a batch's preview (`floor`). KIFF reads
+    it (the class itself where none is stored yet) and refuses a Card whose kind for a tool is below it when the Card is
+    drafted, previewed or issued, naming the floor. It refuses a kind it can't check when the classes can't be read.
+  - A drafted Card's grants show the floor as `kind_floor`, beside the tool's class as `tool_class`. KIFF refuses only
+    a kind below the floor. Nothing yet holds a drafter to the class (only the person is to lower a kind, on the
+    phone): tafs cloud's draft check, reading `tool_class`, and KIFF's own refusal of an agent's draft below the class
+    are still to be built, KIFF's with the "You said…" line. The apps offer the kinds from `kind_floor` up. The
+    per-call floor still decides each call.
 - **A write no review proves is closed too** (from real tools: a subscription that bills a saved
   card, a mail rule that forwards every later mail, a deploy key, a guest, a public post, an archive of many records,
   each named as a plain write). A name can't say what a call does, so a `write` is a `write` only when review says

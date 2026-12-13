@@ -143,7 +143,7 @@ func TestControlNameOffTheControlHostIsClosed(t *testing.T) {
 // An unproved write tells KIFF why, so a Card that opens it and counts
 // answers it (consent once), and no Card signed before carries it over.
 func TestAnUnprovedWriteSaysSoOnItsCall(t *testing.T) {
-	p, err := Tool{Name: "GMAIL_CREATE_FILTER", App: "gmail", VendorTool: "GMAIL_CREATE_FILTER", Universal: true, Mode: ModeRelay}.params(map[string]any{})
+	p, err := Tool{Name: "CLICKUP_ADD_GUEST_TO_FOLDER", App: "clickup", VendorTool: "CLICKUP_ADD_GUEST_TO_FOLDER", Universal: true, Mode: ModeRelay}.params(map[string]any{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -162,7 +162,7 @@ func TestTheClassRecordSaysAWriteIsUnproved(t *testing.T) {
 		tool Tool
 		want bool
 	}{
-		{"a mail filter no review proves", Tool{Name: "GMAIL_CREATE_FILTER", App: "gmail", VendorTool: "GMAIL_CREATE_FILTER", Universal: true, Mode: ModeRelay}, true},
+		{"a guest let in that no review proves", Tool{Name: "CLICKUP_ADD_GUEST_TO_FOLDER", App: "clickup", VendorTool: "CLICKUP_ADD_GUEST_TO_FOLDER", Universal: true, Mode: ModeRelay}, true},
 		{"a subscription Stripe's reviewed table classes money", Tool{Name: "STRIPE_CREATE_SUBSCRIPTION", App: "stripe", VendorTool: "STRIPE_CREATE_SUBSCRIPTION", Universal: true, Mode: ModeRelay}, false},
 		{"a reviewed write", Tool{Name: "pipedrive_add_note", Universal: true, Mode: ModeRelay, ReviewedEffect: true}, false},
 		{"a reviewed table's irreversible tool", Tool{Name: "export_transactions", App: "qonto", VendorTool: "export_transactions", Universal: true, Mode: ModeVerify}, false},
@@ -198,6 +198,28 @@ func TestProfileEffectThatCountsAsReview(t *testing.T) {
 		}
 		if f.ReviewedEffect != tc.want {
 			t.Errorf("%s %s: reviewed %v, want %v", tc.source, tc.effect, f.ReviewedEffect, tc.want)
+		}
+	}
+}
+
+// accessUnderAReadName are real tools the provider marks read-only, under a
+// name that only reads, that hand out access to a private file: a link anyone
+// who holds it can open until it expires, with no sign-in.
+var accessUnderAReadName = []realTool{
+	{"dropbox", "DROPBOX_GET_TEMPORARY_LINK", "a link anyone holding it can download the file with, for four hours"},
+	{"hubspot", "HUBSPOT_GET_FILE_SIGNED_URL", "a signed link to a private file, for as long as the call asks"},
+}
+
+// A link that lets anyone in is never a read the managed route serves without
+// asking, though the provider marks it read-only and its name only reads: the
+// mark is what planque declares for it, and a read-only mark proves nothing
+// about who can open what the call hands out.
+func TestRealToolsThatHandOutAccessUnderAReadNameAreGated(t *testing.T) {
+	for _, rt := range accessUnderAReadName {
+		tool := rt.managed()
+		tool.ReadOnly = true
+		if c, by := tool.ClassBy(); !c.Gated() {
+			t.Errorf("%s %s (%s): %s by %q, not gated", rt.app, rt.name, rt.does, c, by)
 		}
 	}
 }

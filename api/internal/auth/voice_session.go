@@ -21,8 +21,9 @@ const (
 	// SessionPurposeVoice is DeveloperSession.Purpose for a voice session.
 	SessionPurposeVoice = "voice"
 
-	// VoiceSessionTTL is how long a voice session lives at most: a call's
-	// longest length and a minute more, as the call's own record.
+	// VoiceSessionTTL is how long a voice session lives at most from its
+	// making or its last renewal: a long call's relay renews it through the
+	// call's hold while the call is open (RenewVoiceSession).
 	VoiceSessionTTL = 11 * time.Minute
 
 	// VoiceSessionLabel is the label a voice session is stored with.
@@ -90,13 +91,28 @@ func voiceForbidden(w http.ResponseWriter) {
 		"message": "a voice call's session reads what its call needs and does nothing else"})
 }
 
+// VoiceSessionRenewer renews a long call's voice session (the memory and
+// Postgres stores, and a guarded one over either).
+type VoiceSessionRenewer interface {
+	RenewVoiceSession(ctx context.Context, id string, now, until time.Time) (DeveloperSession, error)
+}
+
+// lifeFrom is when a voice session's lifetime runs from: its last renewal,
+// or its making.
+func (s DeveloperSession) lifeFrom() time.Time {
+	if s.RenewedAt != nil && s.RenewedAt.After(s.CreatedAt) {
+		return *s.RenewedAt
+	}
+	return s.CreatedAt
+}
+
 // checkVoiceSession is a voice session's check on every use, beside its own
 // record's: its parent must still be live, on the same account and person,
 // and the session must be a voice session within its lifetime. A sign-out,
 // a removed device or a revoked parent ends it here at once, whatever a
 // revoke's cascade did.
 func (m *Middleware) checkVoiceSession(ctx context.Context, sess DeveloperSession) (DeveloperSession, error) {
-	if sess.Purpose != SessionPurposeVoice || sess.ParentID == "" || sess.AgentID == "" || sess.ExpiresAt.Sub(sess.CreatedAt) > VoiceSessionTTL {
+	if sess.Purpose != SessionPurposeVoice || sess.ParentID == "" || sess.AgentID == "" || sess.ExpiresAt.Sub(sess.lifeFrom()) > VoiceSessionTTL {
 		return DeveloperSession{}, ErrDevSessionRevoked
 	}
 	parent, err := m.devSessions.GetByID(ctx, sess.ParentID, m.clock())

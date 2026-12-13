@@ -57,6 +57,13 @@ type CardGrant struct {
 	// Purchase is how a purchase under this grant is decided (Thune):
 	// {"mode":"within_limits","currency":"EUR","per_purchase":5000,...}.
 	Purchase *CardPurchase `json:"purchase,omitempty"`
+	// Kind is the class the owner signed for the action's tool: write,
+	// irreversible or delete. KIFF gates each call on it, never below the
+	// floor the gateway reads from its tables for that call.
+	Kind string `json:"kind,omitempty"`
+	// KindFrom is where the kind shown came from: reviewed, app, guess or
+	// person. For the apps to draw; KIFF never decides on it.
+	KindFrom string `json:"kind_from,omitempty"`
 }
 
 // CardPerAction caps one call: sum(<parameter>) at most Max.
@@ -113,6 +120,10 @@ type CardPurchase struct {
 	Buyer *CardBuyer `json:"buyer,omitempty"`
 	// Invoice is what the shop's invoice says.
 	Invoice *CardInvoice `json:"invoice,omitempty"`
+	// Ways are the ways a purchase under this rule may be paid, in the
+	// owner's order: shop_system, card_on_page, chrome_ready, shop_page
+	// (tafs's contracts/payment-ways.json). Signed with the Card.
+	Ways []string `json:"ways,omitempty"`
 }
 
 // CardBuyer is who a purchase rule's orders are in the name of.

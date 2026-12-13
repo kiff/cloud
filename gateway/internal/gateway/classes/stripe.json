@@ -21,6 +21,18 @@
   "A write is write only when it stays in the account, moves no money and can be undone. Every other write is irreversible or worse.",
   "A tool not in this list gets its class from the rules and is never a read by default. A tool Stripe adds later is never approved automatically."
  ],
+ "hands_out_when": [
+  {
+   "arguments": [
+    "file_link_data"
+   ],
+   "names": [
+    "create"
+   ],
+   "hands_out": "link",
+   "why": "A file created with file_link_data can have Stripe make a file link with it, whose url is publicly accessible: anyone holding it reads the file with no sign-in. Any file_link_data sent is read as making one (an object isn't text, so it's read as naming it), as creating a file link is."
+  }
+ ],
  "to_check": "Checked against planque's generated Stripe catalog (deploy/guides/generated/stripe.md on main, 12 Dec 2026): 428 tools, 203 marked read and 225 write, and every one is here. Each write was classed from what Stripe's API reference says the operation does.",
  "tools": [
   {
@@ -150,6 +162,7 @@
   },
   {
    "name": "STRIPE_CREATE_ACCOUNT_SESSION",
+   "hands_out": "credential",
    "class": "irreversible",
    "why": "Gives a session, key or link that lets someone into the account or a customer's portal."
   },
@@ -195,6 +208,7 @@
   },
   {
    "name": "STRIPE_CREATE_BILLING_METER_EVENT_SESSION",
+   "hands_out": "credential",
    "class": "irreversible",
    "why": "Gives a session, key or link that lets someone into the account or a customer's portal."
   },
@@ -205,6 +219,7 @@
   },
   {
    "name": "STRIPE_CREATE_BILLING_PORTAL_SESSION",
+   "hands_out": "credential",
    "class": "irreversible",
    "why": "Gives a session, key or link that lets someone into the account or a customer's portal."
   },
@@ -250,6 +265,7 @@
   },
   {
    "name": "STRIPE_CREATE_CUSTOMER_SESSION",
+   "hands_out": "credential",
    "class": "irreversible",
    "why": "Gives a session, key or link that lets someone into the account or a customer's portal."
   },
@@ -280,6 +296,7 @@
   },
   {
    "name": "STRIPE_CREATE_EPHEMERAL_KEY",
+   "hands_out": "credential",
    "class": "irreversible",
    "why": "Gives a session, key or link that lets someone into the account or a customer's portal."
   },
@@ -290,6 +307,7 @@
   },
   {
    "name": "STRIPE_CREATE_FILE_LINK",
+   "hands_out": "link",
    "class": "irreversible",
    "why": "A file link makes a file readable by anyone with the link."
   },
@@ -450,6 +468,7 @@
   },
   {
    "name": "STRIPE_CREATE_TERMINAL_CONNECTION_TOKEN",
+   "hands_out": "credential",
    "class": "irreversible",
    "why": "Gives a session, key or link that lets someone into the account or a customer's portal."
   },
@@ -460,6 +479,7 @@
   },
   {
    "name": "STRIPE_CREATE_TERMINAL_ONBOARDING_LINK",
+   "hands_out": "link",
    "class": "irreversible",
    "why": "Gives a session, key or link that lets someone into the account or a customer's portal."
   },
@@ -830,8 +850,9 @@
   },
   {
    "name": "STRIPE_GET_CREDIT_NOTES_ID",
+   "hands_out": "link",
    "class": "irreversible",
-   "why": "A read, but the rule classes it by its whole name, and an irreversible word (credit_note, forward) in it makes it irreversible; a table never lowers the rule."
+   "why": "Answers a credit note with its pdf, the link to download the credit note's PDF (Stripe's credit note reference), from the same hosted pages as an invoice's invoice_pdf, which opens with no sign-in, so the read hands out access, as the invoice reads do. Irreversible besides by the rule's whole-name word (credit_note)."
   },
   {
    "name": "STRIPE_GET_CREDIT_NOTES_PREVIEW",
@@ -950,13 +971,15 @@
   },
   {
    "name": "STRIPE_GET_FILES_FILE",
-   "class": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Answers files with their links, \"A list of file links that point at this file\", returned by default; each link's url is publicly accessible (Stripe's file link reference): anyone holding it reads the file with no sign-in, so a file that has a link hands it out."
   },
   {
    "name": "STRIPE_GET_FILE_LINKS_LINK",
-   "class": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Answers file links, whose url is \"the publicly accessible URL to download the file\" (Stripe's file link reference): anyone holding it reads the file with no sign-in, as creating one does, so it hands out access."
   },
   {
    "name": "STRIPE_GET_FINANCIAL_CONNECTIONS_SESSIONS_SESSION",
@@ -975,8 +998,9 @@
   },
   {
    "name": "STRIPE_GET_INVOICES_INVOICE",
-   "class": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Answers an invoice, which once finalized carries hosted_invoice_url, \"the URL for the hosted invoice page, which allows customers to view and pay an invoice\", and invoice_pdf, \"the link to download the PDF for the invoice\" (Stripe's invoice reference): the hosted page opens with no sign-in and shows the customer's details, the amounts, the PDF and the receipt, so the read hands out access."
   },
   {
    "name": "STRIPE_GET_INVOICES_INVOICE_LINES",
@@ -1345,8 +1369,9 @@
   },
   {
    "name": "STRIPE_LIST_CHECKOUT_SESSIONS",
-   "class": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Answers an open Checkout Session with its url, Stripe's hosted payment page (Stripe's Checkout Session reference): it opens with no sign-in and shows the amount, the line items and the customer's email where set, and lets anyone holding it pay, so the call hands out access. A session completed or expired answers no url."
   },
   {
    "name": "STRIPE_LIST_CLIMATE_ORDERS",
@@ -1375,8 +1400,9 @@
   },
   {
    "name": "STRIPE_LIST_CREDIT_NOTES",
+   "hands_out": "link",
    "class": "irreversible",
-   "why": "A read, but the rule classes it by its whole name, and an irreversible word (credit_note, forward) in it makes it irreversible; a table never lowers the rule."
+   "why": "Answers each credit note with its pdf, the link to download the credit note's PDF (Stripe's credit note reference), from the same hosted pages as an invoice's invoice_pdf, which opens with no sign-in, so the call hands out access, as the invoice reads do. Irreversible besides by the rule's whole-name word (credit_note)."
   },
   {
    "name": "STRIPE_LIST_CUSTOMERS",
@@ -1400,13 +1426,15 @@
   },
   {
    "name": "STRIPE_LIST_FILES",
-   "class": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Answers files with their links, \"A list of file links that point at this file\", returned by default; each link's url is publicly accessible (Stripe's file link reference): anyone holding it reads the file with no sign-in, so a file that has a link hands it out."
   },
   {
    "name": "STRIPE_LIST_FILE_LINKS",
-   "class": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Answers file links, whose url is \"the publicly accessible URL to download the file\" (Stripe's file link reference): anyone holding it reads the file with no sign-in, as creating one does, so it hands out access."
   },
   {
    "name": "STRIPE_LIST_FINANCIAL_CONNECTIONS_ACCOUNTS",
@@ -1430,8 +1458,9 @@
   },
   {
    "name": "STRIPE_LIST_INVOICES",
-   "class": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Answers invoices, each finalized one with its hosted_invoice_url and invoice_pdf (Stripe's invoice reference): the hosted page opens with no sign-in and shows the customer's details, the amounts, the PDF and the receipt, so the read hands out access."
   },
   {
    "name": "STRIPE_LIST_INVOICE_PAYMENTS",
@@ -1640,13 +1669,15 @@
   },
   {
    "name": "STRIPE_POST_FILE_LINKS_LINK",
+   "hands_out": "link",
    "class": "irreversible",
    "why": "A file link makes a file readable by anyone with the link."
   },
   {
    "name": "STRIPE_POST_INVOICES_INVOICE_VOID",
+   "hands_out": "link",
    "class": "irreversible",
-   "why": "Voids an invoice: it stays numbered and can't be paid or reopened."
+   "why": "Voids an invoice: it stays numbered and can't be paid or reopened. It answers the voided invoice whole, which was finalized, so it carries hosted_invoice_url and invoice_pdf (Stripe's invoice reference): the hosted page opens with no sign-in and shows the customer's details and amounts, marked void, so the call hands out access, as the invoice reads do."
   },
   {
    "name": "STRIPE_POST_PAYMENT_RECORDS_REPORT_PAYMENT",
@@ -1705,13 +1736,15 @@
   },
   {
    "name": "STRIPE_POST_V1_CHECKOUT_SESSIONS_RETRIEVE_A_CHECKOUT",
-   "class": "write",
-   "why": "Edits description or metadata only."
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Answers an open Checkout Session with its url, Stripe's hosted payment page (Stripe's Checkout Session reference): it opens with no sign-in and shows the amount, the line items and the customer's email where set, and lets anyone holding it pay, so the call hands out access. A session completed or expired answers no url. It edits only the session's metadata, but answers the session whole, url included."
   },
   {
    "name": "STRIPE_POST_V1_CREDIT_NOTES_CREDIT_NOTE2",
+   "hands_out": "link",
    "class": "irreversible",
-   "why": "A credit note is a numbered accounting record."
+   "why": "Updates a credit note, a numbered accounting record, and answers it whole with its pdf, the link to download the credit note's PDF (Stripe's credit note reference), from the same hosted pages as an invoice's invoice_pdf, which opens with no sign-in, so the call hands out access, as the credit note reads do."
   },
   {
    "name": "STRIPE_POST_V1_CUSTOMERS_FUNDING_INSTRUCTIONS_FUND_A_TEST",
@@ -1725,8 +1758,9 @@
   },
   {
    "name": "STRIPE_POST_V1_INVOICES_FINALIZE_VOID_AN_INVOICE",
+   "hands_out": "link",
    "class": "irreversible",
-   "why": "Voids an invoice: it stays numbered and can't be paid or reopened."
+   "why": "Voids an invoice: it stays numbered and can't be paid or reopened. It answers the voided invoice whole, which was finalized, so it carries hosted_invoice_url and invoice_pdf (Stripe's invoice reference): the hosted page opens with no sign-in and shows the customer's details and amounts, marked void, so the call hands out access, as the invoice reads do."
   },
   {
    "name": "STRIPE_POST_V1_INVOICES_LINES_OVERVIEW",
@@ -1740,13 +1774,15 @@
   },
   {
    "name": "STRIPE_POST_V1_INVOICES_SEND_VOID_AN_INVOICE",
+   "hands_out": "link",
    "class": "irreversible",
-   "why": "Voids an invoice: it stays numbered and can't be paid or reopened."
+   "why": "Voids an invoice: it stays numbered and can't be paid or reopened. It answers the voided invoice whole, which was finalized, so it carries hosted_invoice_url and invoice_pdf (Stripe's invoice reference): the hosted page opens with no sign-in and shows the customer's details and amounts, marked void, so the call hands out access, as the invoice reads do."
   },
   {
    "name": "STRIPE_POST_V1_INVOICES_VOID_AN_INVOICE",
+   "hands_out": "link",
    "class": "irreversible",
-   "why": "Voids an invoice: it stays numbered and can't be paid or reopened."
+   "why": "Voids an invoice: it stays numbered and can't be paid or reopened. It answers the voided invoice whole, which was finalized, so it carries hosted_invoice_url and invoice_pdf (Stripe's invoice reference): the hosted page opens with no sign-in and shows the customer's details and amounts, marked void, so the call hands out access, as the invoice reads do."
   },
   {
    "name": "STRIPE_POST_V1_PAYMENT_METHOD_CONFIGS_LIST_PAYMENT_METHOD2",
@@ -1865,8 +1901,9 @@
   },
   {
    "name": "STRIPE_RETRIEVE_CHECKOUT_SESSION",
-   "class": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Answers an open Checkout Session with its url, Stripe's hosted payment page (Stripe's Checkout Session reference): it opens with no sign-in and shows the amount, the line items and the customer's email where set, and lets anyone holding it pay, so the call hands out access. A session completed or expired answers no url."
   },
   {
    "name": "STRIPE_RETRIEVE_CUSTOMER",
@@ -1900,8 +1937,9 @@
   },
   {
    "name": "STRIPE_SEARCH_INVOICES",
-   "class": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Answers invoices, each finalized one with its hosted_invoice_url and invoice_pdf (Stripe's invoice reference): the hosted page opens with no sign-in and shows the customer's details, the amounts, the PDF and the receipt, so the read hands out access."
   },
   {
    "name": "STRIPE_SEARCH_PAYMENT_INTENTS",
@@ -2150,13 +2188,15 @@
   },
   {
    "name": "STRIPE_VOID_CREDIT_NOTE",
+   "hands_out": "link",
    "class": "irreversible",
-   "why": "Voids a credit note, a numbered accounting record."
+   "why": "Voids a credit note, a numbered accounting record, and answers it whole with its pdf, the link to download the credit note's PDF (Stripe's credit note reference), from the same hosted pages as an invoice's invoice_pdf, which opens with no sign-in, so the call hands out access, as the credit note update does."
   },
   {
    "name": "STRIPE_VOID_INVOICE",
+   "hands_out": "link",
    "class": "irreversible",
-   "why": "Voids an invoice: it stays numbered and can't be paid or reopened."
+   "why": "Voids an invoice: it stays numbered and can't be paid or reopened. It answers the voided invoice whole, which was finalized, so it carries hosted_invoice_url and invoice_pdf (Stripe's invoice reference): the hosted page opens with no sign-in and shows the customer's details and amounts, marked void, so the call hands out access, as the invoice reads do."
   },
   {
    "name": "STRIPE_WHO_AM_I",
