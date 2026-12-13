@@ -93,14 +93,14 @@
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "Answers matching channels: names, ids and counts. A permalink needs a Slack sign-in."
   },
   {
    "name": "SLACK_API_TEST",
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "api.test: answers its own arguments back, and nothing of the account."
   },
   {
    "name": "SLACK_ARCHIVE_CONVERSATION",
@@ -114,14 +114,14 @@
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "Answers matching messages and files. Their permalinks need a Slack sign-in."
   },
   {
    "name": "SLACK_ASSISTANT_SEARCH_INFO",
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "Answers what search supports in the workspace. No link or token."
   },
   {
    "name": "SLACK_CLOSE_DM",
@@ -929,7 +929,7 @@
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "Answers SCIM's ServiceProviderConfig, the same for every workspace: what the SCIM API supports. No token."
   },
   {
    "name": "SLACK_SEARCH_ALL",
@@ -1111,7 +1111,7 @@
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "auth.test: answers the workspace url, and the team and user names and ids. No token."
   },
   {
    "name": "SLACK_UNARCHIVE_CHANNEL",
@@ -1188,7 +1188,7 @@
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "auth.test: answers the workspace url, and the team and user names and ids. No token."
   }
  ]
 }

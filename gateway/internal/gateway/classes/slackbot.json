@@ -697,7 +697,7 @@
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "auth.test: answers the workspace url, and the team and user names and ids. No token."
   },
   {
    "name": "SLACKBOT_UNARCHIVE_CHANNEL",

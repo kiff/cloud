@@ -96,10 +96,11 @@
   },
   {
    "name": "SHOPIFY_BULK_QUERY_OPERATION",
-   "class": "read",
-   "kind": "read",
-   "does": "read",
-   "why": "Reads only: a bulk query runs a GraphQL query, and Shopify refuses a mutation there."
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "does": "lets_in",
+   "why": "Starts a bulk operation and polls it until it ends, and a finished operation answers url and partialDataUrl: the signed export links, which anyone holding reads with no sign-in, for a week."
   },
   {
    "name": "SHOPIFY_BULK_UPDATE_PRODUCT_STATUS",
@@ -1746,7 +1747,7 @@
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "Reads the GraphQL schema only."
+   "why": "Answers the Admin API's GraphQL schema, the same for every shop. No link or token."
   },
   {
    "name": "SHOPIFY_GRAPH_QL_SHOP",
@@ -2169,7 +2170,7 @@
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "Answers a count of events. Nothing else."
   },
   {
    "name": "SHOPIFY_QUERY_JOB",
@@ -2225,7 +2226,7 @@
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "Answers a product duplicate job's id and done flag. No link."
   },
   {
    "name": "SHOPIFY_QUERY_PUBLICATION",
@@ -2309,7 +2310,7 @@
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "Answers a fulfillment: its lines, status, tracking numbers and the carrier's public tracking pages. No link that signs anyone in."
   },
   {
    "name": "SHOPIFY_REJECT_FULFILLMENT_CANCELLATION_REQUEST",
@@ -2358,7 +2359,7 @@
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "Answers the price rules' terms. The discount codes are a separate resource, and not in the answer."
   },
   {
    "name": "SHOPIFY_RETRIEVE_LIST_METAFIELDS_RESOURCE_S_ENDPOINT",
@@ -2386,7 +2387,7 @@
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "Runs a ShopifyQL query, a read, and answers its table. No link or token."
   },
   {
    "name": "SHOPIFY_RUN_BULK_MUTATION_OPERATION",
@@ -2397,10 +2398,11 @@
   },
   {
    "name": "SHOPIFY_RUN_BULK_OPERATION_QUERY",
-   "class": "read",
-   "kind": "read",
-   "does": "read",
-   "why": "Reads only: a bulk query runs a GraphQL query, and Shopify refuses a mutation there."
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "does": "lets_in",
+   "why": "Starts a bulk operation, a write on the shop's queue; its result is the signed export link that anyone holding reads with no sign-in, for a week. Never a read."
   },
   {
    "name": "SHOPIFY_SEARCHES_FOR_GIFT_CARDS",

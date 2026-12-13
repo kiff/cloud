@@ -351,14 +351,14 @@
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "Answers the IMAP settings: enabled, autoExpunge, expungeBehavior and maxFolderSize. No password or token."
   },
   {
    "name": "GMAIL_SETTINGS_GET_POP",
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "Answers the POP settings: accessWindow and disposition. No password or token."
   },
   {
    "name": "GMAIL_SETTINGS_SEND_AS_GET",
@@ -442,7 +442,7 @@
    "class": "read",
    "kind": "read",
    "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "why": "Answers the profile: the address, the message and thread totals, and historyId. No token."
   }
  ]
 }
