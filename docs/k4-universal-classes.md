@@ -199,6 +199,11 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
       grant's action, kind and class. The Card is issued, or reissued, only with that digest in its signed body
       (`contract.Card.KindsSaid`); a body that drops it, or one read before a class moved, is answered `read_again`.
       A Card that lowers nothing needs none. Lowering a kind is a widening too, so it's signed with the approval key.
+    - **The change sheet's preview:** `POST /v1/me/mandates/preview` takes the body `POST /v1/me/mandates` takes (the
+      Card as edited, not yet signed) and answers `{id, lines, kinds_said?}`, issuing nothing. The apps show those lines
+      and send that `kinds_said` back when the person signs, so no app works the digest out itself. It's checked as issue
+      checks a Card (the floor, a lowering with no words, the editor rule) and needs a session that manages Cards; it
+      asks for no signature, since nothing changes.
     - With the classes unread, a Card in force shows no such line and no digest, since KIFF can't tell.
 - **A write no review proves is closed too** (from real tools: a subscription that bills a saved
   card, a mail rule that forwards every later mail, a deploy key, a guest, a public post, an archive of many records,

@@ -441,3 +441,58 @@ func TestTheIssueRouteRefusesALoweringWithNoWords(t *testing.T) {
 		t.Errorf("a lowering with no words, issued: %d %s", rr.Code, rr.Body.String())
 	}
 }
+
+// The change sheet's preview: the edited terms in, the lines and the digest
+// issue takes out, with nothing issued. A lowering previewed comes back with
+// its "You said…" line and the kinds_said that issues it; one with no words
+// is refused as issue refuses it; and a runtime key reads no preview.
+// Category: authority
+// Attack: an app signs a lowered kind it computed or guessed itself, so the digest no longer ties the signature to the words KIFF showed
+// Refused: KIFF gives the digest with the lines it shows, the preview issues nothing, and a runtime credential is refused
+func TestAPreviewShowsALoweringsWordsAndIssuesNothing(t *testing.T) {
+	tools := classedTools{"refund": {Class: "delete", Floor: "irreversible"}}
+	r := newDraftRig(t, WithMandatesToolTitles(tools))
+	c := card("rae-own", "rae")
+	c["grants"].([]map[string]any)[0]["kind"] = "irreversible"
+	rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates/preview", c)
+	if rr.Code != http.StatusOK {
+		t.Fatalf("preview: %d %s", rr.Code, rr.Body.String())
+	}
+	var got struct {
+		ID        string   `json:"id"`
+		Lines     []string `json:"lines"`
+		KindsSaid string   `json:"kinds_said"`
+	}
+	if err := json.Unmarshal(rr.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	want := kindsSaid("rae-own", []kindOf{{"refund", "irreversible", "delete"}})
+	if got.ID != "rae-own" || got.KindsSaid != want || !slices.Contains(got.Lines, "You said “refund” only changes, it doesn't delete. It asks you each time.") {
+		t.Fatalf("preview: %+v", got)
+	}
+	// Nothing was issued.
+	list := do(t, r.mux, admin(), http.MethodGet, "/v1/me/mandates", nil)
+	if strings.Contains(list.Body.String(), "rae-own") {
+		t.Fatalf("a preview issued a Card: %s", list.Body.String())
+	}
+	// The digest it gave is the one issue takes.
+	c["kinds_said"] = got.KindsSaid
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", c); rr.Code != http.StatusCreated {
+		t.Fatalf("issued with the preview's digest: %d %s", rr.Code, rr.Body.String())
+	}
+	// A Card that lowers nothing previews with no digest and no "You said".
+	plain := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates/preview", card("rae-plain", "rae"))
+	if plain.Code != http.StatusOK || strings.Contains(plain.Body.String(), "kinds_said") || strings.Contains(plain.Body.String(), "You said") {
+		t.Errorf("no lowering: %d %s", plain.Code, plain.Body.String())
+	}
+	// Below the floor, or a lowering with no words: refused as issue refuses it.
+	low := card("rae-low", "rae")
+	low["grants"].([]map[string]any)[0]["kind"] = "write"
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates/preview", low); rr.Code != http.StatusBadRequest {
+		t.Errorf("below the floor: %d %s", rr.Code, rr.Body.String())
+	}
+	// A runtime credential reads no preview.
+	if rr := do(t, r.mux, runtimeKey(), http.MethodPost, "/v1/me/mandates/preview", c); rr.Code != http.StatusForbidden {
+		t.Errorf("a runtime key: %d %s", rr.Code, rr.Body.String())
+	}
+}
