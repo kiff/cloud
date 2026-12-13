@@ -113,7 +113,7 @@ func TestTerms(t *testing.T) {
 		"On kiff.dev, a change between Solo, Solo Plus and Solo Max is made in place.",
 		"less the unused part of the current one",
 		"Moving down takes effect at the next renewal, and nothing is charged for it before then.",
-		"Last updated:</strong> 5 December 2026.",
+		"Last updated:</strong> 13 December 2026.",
 		// Leaving and switching (EU Data Act, Chapter VI): export any
 		// time, at most two months' notice, a thirty-day transition,
 		// thirty more days to export, and no charge.
