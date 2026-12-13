@@ -2,7 +2,8 @@
  "pinned_by": "planque's internal/connector/kiffclasses (its SOURCE names the commit)",
  "commit": "3f3fb9711a0dc09b473436ad72fc8d9434c29bc9",
  "awaiting_pin": [
-  "stripe.json"
+  "stripe.json",
+  "supabase.json"
  ],
  "tables": [
   {
@@ -153,7 +154,7 @@
   {
    "file": "supabase.json",
    "sha256":
-    "83cd91efefe2baafc6c078c720f271d4dcf29ec050800e8588db3d0ccf2e1e61"
+    "e8825f5fadae408e818e9b794817f878db5805637915682c99c102ea4ca4feac"
   },
   {
    "file": "wrike.json",
