@@ -1,0 +1,57 @@
+package gateway
+
+import "strings"
+
+// ClassFloorParam tells KIFF (apps/api GatewayClassFloorParam) the lowest
+// class a Card may set for this call's tool (Grant.Kind), worked out now from
+// the tables, never from the Card: a person may lower a kind KIFF only
+// guessed from the tool's name, one step and never to a read, and nothing
+// else. KIFF gates on the worse of the Card's kind and this floor, so a row,
+// a mark or a hands_out rule added after the Card was signed raises the call
+// at once.
+const ClassFloorParam = "kiff_class_floor"
+
+// ClassFloor is the lowest class a Card's kind may give a call of class c
+// (Tool.CallClassBy):
+//   - c itself when anything but a name says what the tool does: its app's
+//     reviewed table (a row, a condition, hands_out), a reviewed catalog
+//     profile, the platform's own tools on their control host, or the app's
+//     own destructive mark;
+//   - c itself for money, for a name that hands out access
+//     (handsOutAccess), and for a call no verb any rule knows made
+//     irreversible (ClassByUnknown), which may move money under another
+//     name and asks each call;
+//   - c itself for a read and a write: a guessed write is never lowered to a
+//     read, which runs free and unlimited;
+//   - otherwise one step below c: delete to irreversible, irreversible to
+//     write.
+func (t Tool) ClassFloor(c Class, by string) Class {
+	if classRank[c] <= classRank[ClassWrite] || c == ClassMoney || by == ClassByUnknown || t.known() || t.accessNamed() {
+		return c
+	}
+	if c == ClassDelete {
+		return ClassIrreversible
+	}
+	return ClassWrite
+}
+
+// known says whether something other than the tool's name says what it
+// does, so no Card may lower its class: its app's reviewed table has a row
+// for it, a reviewed catalog profile declares its effect, it's one of the
+// platform's own tools on its control host, or the app marks it destructive.
+func (t Tool) known() bool {
+	if _, ok := tableEntry(t.App, t.classedName()); ok {
+		return true
+	}
+	return t.ReviewedEffect || t.DestructiveHint || (t.Control && onControlHost(t.UpstreamURL))
+}
+
+// accessNamed says the tool's name says it hands out access (handsOutAccess),
+// read as the rules read it: lower case, a camelCase name as its words.
+func (t Tool) accessNamed() bool {
+	name := t.classedName()
+	if !strings.ContainsRune(name, '_') && strings.ToLower(name) != name {
+		name = snake(name)
+	}
+	return handsOutAccess(strings.ToLower(name))
+}

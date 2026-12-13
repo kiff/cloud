@@ -67,7 +67,7 @@ the alias, unknown and closed. Nothing stored changes.
    Teams, OneDrive's sharing link, Supabase's signed upload URL and database password, GitHub's runner tokens and deploy
    key) have one now (`classes/dropbox.json`, `excel.json`, `one-drive.json`, `microsoft-teams.json`, `github.json`,
    `supabase.json`), `irreversible` with `hands_out`, held by `TestAnUnprovedWriteThatHandsOutAccessAsksOnEveryCall`. Reads served as plain reads that answer a credential or a
-   no-sign-in link (Supabase's auth config, Sentry's client keys and repository tokens, Cal.com's Stripe connect URL, its two private-link reads and the private link's update (each link's `bookingUrl` books an invite-only event with no sign-in),
+   no-sign-in link (Supabase's auth config, Sentry's client keys and repository tokens, Cal.com's Stripe connect URL, its two private-link reads and the private link's update (each link's `bookingUrl` books an invite-only event with no sign-in), its three booking reads and the first API's booking edit (each booking's `uid` is its cancel and reschedule link, which works with no sign-in), and the first API's two booking reference reads (a stored reference answers the video call's `meetingUrl` and `meetingPassword`),
    Wrike's attachment URL, GitHub's contents and README reads and a file's create or update, whose `download_url` on a private repository carries its own token, Stripe's file link retrieve and list and its file retrieve and list (a file answers its links by default), whose `url` is public; a Stripe file created with `file_link_data` asks too, by `hands_out_when`; Stripe's invoice retrieve, list, search and voids, whose finalized invoices answer `hosted_invoice_url` and `invoice_pdf`, and its credit note retrieve, list, update and void, whose `pdf` is on the same hosted pages; and its Checkout Session retrieve, list and metadata edit, whose open session answers `url`, its hosted payment page; Shopify's draft order retrieve and list, whose `invoice_url` is the draft's checkout link; its two abandonment reads, whose abandoned checkout answers `abandonedCheckoutUrl`, the buyer's recovery link; and the draft order's create and update, which answer the same `invoice_url` and are money besides (they set its `applied_discount`): each opens with no sign-in) have rows too (`cal.json`, `sentry.json`, `wrike.json`, `supabase.json`, `github.json`, `stripe.json`, `shopify.json`), held by
    `TestReadsThatAnswerACredentialOrALinkAreNeverPlainReads`; planque holds the same reads (`reviewedHeld`).
    Some reads hand out a link only by what the call asks for: OneDrive's item reads answer
@@ -159,6 +159,18 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
   `kiff_class_reviewed`, which an agent can't set. Any other irreversible call, whether by a rule's verb (`send_funds`)
   or by "unknown is closed", on a custom or unreviewed route, **asks the owner each time** whatever the Card counts: it
   can be money moved under a verb that isn't money's, and a count bounds calls, not amounts.
+- **The owner's signed kind** (`Grant.Kind`: `write`, `irreversible` or `delete`, with `kind_from` for the apps to
+  draw). At setup the person sees each tool's kind and may change it. On each call the gateway sends
+  `kiff_class_floor`, the lowest class a Card may give that tool, read from the tables now:
+  - the class itself for a reviewed row, a reviewed catalog profile, a control-host tool, the app's destructive mark,
+    money, a name that hands out access, or an unknown verb;
+  - otherwise one step below it (delete to irreversible, irreversible to write), never to a read.
+  - KIFF decides the call by each covering Card's kind floored there, or by the gateway's class where a Card signed no
+    kind, taking the strictest over the Cards (`mandate.KindClass`).
+  - A raised kind asks as an irreversible call does, unless the Card opens and counts it. A kind KIFF can't read makes
+    the call at least irreversible, asked each time.
+  - A row or mark added after signing raises the call at once. `asksEveryCall` (money, `hands_out`, the owner ask) is
+    set in the gateway first and no kind changes it.
 - **A write no review proves is closed too** (from real tools: a subscription that bills a saved
   card, a mail rule that forwards every later mail, a deploy key, a guest, a public post, an archive of many records,
   each named as a plain write). A name can't say what a call does, so a `write` is a `write` only when review says
