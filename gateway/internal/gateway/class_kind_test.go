@@ -175,9 +175,7 @@ func TestADraftRowOnlyRaises(t *testing.T) {
 // sees each one: a new one, or one that leaves, fails this test until the
 // list says so. Each takes its own decision (does its answer hand anything
 // out?), after which its row changes and it leaves the list.
-var heldAsUnknownReads = []string{
-	"slack SLACK_DOWNLOAD_SLACK_FILE", "slackbot SLACKBOT_DOWNLOAD_FILE",
-}
+var heldAsUnknownReads = []string{}
 
 // Test 7 (design/class-by-kind.md): a reviewed kind read on a tool the rules
 // hold as unknown keeps it held as unknown, asking as today, and every such
