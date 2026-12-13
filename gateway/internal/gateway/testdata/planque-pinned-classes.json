@@ -10,6 +10,7 @@
   "figma.json",
   "github.json",
   "google-maps.json",
+  "googledocs.json",
   "googledrive.json",
   "googlephotos.json",
   "googlesuper.json",
@@ -113,9 +114,14 @@
     "2b357d2cb4619b83e3d6308bf2f9d26926d21c57f0e59ad5bad85235c20752e2"
   },
   {
+   "file": "googledocs.json",
+   "sha256":
+    "4d2d368a6779b7e7aca6812f498998ede95bb28cde5368fa4235009e17864bde"
+  },
+  {
    "file": "googledrive.json",
    "sha256":
-    "a3864bd1d7b3211e05ad038fdd0b657c9f1ded950918de97ef967d39c16fc131"
+    "e450ec3f8cb203986d7cd0beab40a8e50722dffa6805bf952594d79e668fded7"
   },
   {
    "file": "googlephotos.json",
@@ -130,7 +136,7 @@
   {
    "file": "googlesuper.json",
    "sha256":
-    "6445279ade9c9ae6f2a19272e6ccded50b49c0c1adabacf29ee0b81e042dcd51"
+    "baac526b7aec8fee6ef6c7941d25971b2df52667b41aacd8dccd14c137c1cd1d"
   },
   {
    "file": "hubspot.json",

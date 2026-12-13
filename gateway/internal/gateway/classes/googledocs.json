@@ -1,0 +1,15 @@
+{
+ "app": "googledocs",
+ "what": "Google Docs (googledocs): the reviewed rows for the tools whose class their names and their read-only marks don't say alone. A tool not listed here is classed by the rules, as before.",
+ "rule": [
+  "A read whose answer would carry a picture's 30-minute link stays a read only because planque takes the link out first (image links stripped by planque)."
+ ],
+ "tools": [
+  {
+   "name": "GOOGLEDOCS_GET_DOCUMENT_BY_ID",
+   "class": "read",
+   "kind": "read",
+   "why": "Reads a Google Doc's text and structure (Docs' documents.get). Google's Docs reference says each picture's contentUri there is \"tagged with the account of the requester. Anyone with the URI effectively accesses the image as the original requester\" for 30 minutes; planque takes every such link out of the answer before it reaches the taf, so the read hands out nothing (image links stripped by planque)."
+  }
+ ]
+}
