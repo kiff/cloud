@@ -1,17 +1,22 @@
 package handlers
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/kiff/cloud/api/internal/agents"
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/mandate"
+	"github.com/kiff/cloud/api/internal/membership"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 	"github.com/kiff/cloud/api/internal/words"
 )
@@ -439,5 +444,133 @@ func TestTheIssueRouteRefusesALoweringWithNoWords(t *testing.T) {
 	c["kinds_said"] = kindsSaid("rae-pay", []kindOf{{"refund", "irreversible", "money"}})
 	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", c); rr.Code != http.StatusBadRequest || !strings.Contains(rr.Body.String(), "no words") {
 		t.Errorf("a lowering with no words, issued: %d %s", rr.Code, rr.Body.String())
+	}
+}
+
+// The change sheet's preview: the edited terms in, the lines and the digest
+// issue takes out, with nothing issued. A lowering previewed comes back with
+// its "You said…" line and the kinds_said that issues it; one with no words
+// is refused as issue refuses it; and a runtime key reads no preview.
+// Category: authority
+// Attack: an app signs a lowered kind it computed or guessed itself, so the digest no longer ties the signature to the words KIFF showed
+// Refused: KIFF gives the digest with the lines it shows, the preview issues nothing, and a runtime credential is refused
+func TestAPreviewShowsALoweringsWordsAndIssuesNothing(t *testing.T) {
+	tools := classedTools{"refund": {Class: "delete", Floor: "irreversible"}}
+	r := newDraftRig(t, WithMandatesToolTitles(tools))
+	c := card("rae-own", "rae")
+	c["grants"].([]map[string]any)[0]["kind"] = "irreversible"
+	rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates/preview", c)
+	if rr.Code != http.StatusOK {
+		t.Fatalf("preview: %d %s", rr.Code, rr.Body.String())
+	}
+	var got struct {
+		ID        string   `json:"id"`
+		Lines     []string `json:"lines"`
+		KindsSaid string   `json:"kinds_said"`
+	}
+	if err := json.Unmarshal(rr.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	want := kindsSaid("rae-own", []kindOf{{"refund", "irreversible", "delete"}})
+	if got.ID != "rae-own" || got.KindsSaid != want || !slices.Contains(got.Lines, "You said “refund” only changes, it doesn't delete. It asks you each time.") {
+		t.Fatalf("preview: %+v", got)
+	}
+	// Nothing was issued.
+	list := do(t, r.mux, admin(), http.MethodGet, "/v1/me/mandates", nil)
+	if strings.Contains(list.Body.String(), "rae-own") {
+		t.Fatalf("a preview issued a Card: %s", list.Body.String())
+	}
+	// The digest it gave is the one issue takes.
+	c["kinds_said"] = got.KindsSaid
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", c); rr.Code != http.StatusCreated {
+		t.Fatalf("issued with the preview's digest: %d %s", rr.Code, rr.Body.String())
+	}
+	// A Card that lowers nothing previews with no digest and no "You said".
+	plain := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates/preview", card("rae-plain", "rae"))
+	if plain.Code != http.StatusOK || strings.Contains(plain.Body.String(), "kinds_said") || strings.Contains(plain.Body.String(), "You said") {
+		t.Errorf("no lowering: %d %s", plain.Code, plain.Body.String())
+	}
+	// Below the floor, or a lowering with no words: refused as issue refuses it.
+	low := card("rae-low", "rae")
+	low["grants"].([]map[string]any)[0]["kind"] = "write"
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates/preview", low); rr.Code != http.StatusBadRequest {
+		t.Errorf("below the floor: %d %s", rr.Code, rr.Body.String())
+	}
+	// A runtime credential reads no preview.
+	if rr := do(t, r.mux, runtimeKey(), http.MethodPost, "/v1/me/mandates/preview", c); rr.Code != http.StatusForbidden {
+		t.Errorf("a runtime key: %d %s", rr.Code, rr.Body.String())
+	}
+}
+
+// An editor previews only the Cards they may issue: one held by a taf
+// another person made is refused at preview as at issue, with no lines and
+// no digest. Without the editor rule, preview would word a Card its caller
+// could never sign.
+// Category: authority
+// Attack: an editor previews a Card for someone else's taf to read its lines and digest
+// Refused: the preview answers as issue does, 403, with nothing of the Card
+func TestAPreviewKeepsTheEditorRule(t *testing.T) {
+	tools := classedTools{"refund": {Class: "delete", Floor: "irreversible"}}
+	made := agents.NewMemoryStore()
+	for id, by := range map[string]string{"rae": "alice", "eds": "ed"} {
+		if err := made.Create(context.Background(), agents.Agent{TenantID: "t1", ID: id, Kind: agents.KindTaf, CreatedAt: time.Now(), CreatedBy: by}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	r := newDraftRig(t, WithMandatesToolTitles(tools), WithMandatesAgents(made))
+	ed := auth.Identity{Subject: "ed", Tenant: "t1", Method: auth.MethodSession, MemberRole: membership.RoleEditor, Roles: membership.IdentityRoles(membership.RoleEditor)}
+	lowered := func(id, holder string) map[string]any {
+		c := card(id, holder)
+		c["grants"].([]map[string]any)[0]["kind"] = "irreversible"
+		return c
+	}
+	for _, path := range []string{"/v1/me/mandates/preview", "/v1/me/mandates"} {
+		c := lowered("rae-own", "rae")
+		if path == "/v1/me/mandates" { // issue checks the digest first: given the right one, it's the editor rule that refuses
+			c["kinds_said"] = kindsSaid("rae-own", []kindOf{{"refund", "irreversible", "delete"}})
+		}
+		rr := doApproved(t, r.mux, ed, http.MethodPost, path, c)
+		if rr.Code != http.StatusForbidden || strings.Contains(rr.Body.String(), "kinds_said") || strings.Contains(rr.Body.String(), "You said") {
+			t.Errorf("%s, another's taf: %d %s", path, rr.Code, rr.Body.String())
+		}
+	}
+	// Their own taf's Card previews.
+	if rr := doApproved(t, r.mux, ed, http.MethodPost, "/v1/me/mandates/preview", lowered("eds-own", "eds")); rr.Code != http.StatusOK || !strings.Contains(rr.Body.String(), "kinds_said") {
+		t.Errorf("their own taf: %d %s", rr.Code, rr.Body.String())
+	}
+}
+
+// classesOnce reads the tools' classes once and fails after: the account's
+// classes became unreadable between the Card's checks and its words.
+type classesOnce struct {
+	classedTools
+	reads *int
+}
+
+func (c classesOnce) ToolClasses(ctx context.Context, tenant string) (map[string]tooloutcome.ToolClass, error) {
+	*c.reads++
+	if *c.reads > 1 {
+		return nil, errors.New("gateway.tools unreadable")
+	}
+	return c.classedTools, nil
+}
+
+// A preview never words a Card whose kinds it can't read: classes that
+// can't be read when its lines are made answer 503, with no lines and no
+// digest, as issue answers them, never lines that miss a lowering.
+// Category: authority
+// Attack: the classes go unreadable between the checks and the words, so a lowered kind is shown with no "You said…" line
+// Refused: 503, nothing of the Card is answered
+func TestAPreviewWithClassesUnreadableAnswersNothing(t *testing.T) {
+	reads := 0
+	r := newDraftRig(t, WithMandatesToolTitles(classesOnce{classedTools{"refund": {Class: "delete", Floor: "irreversible"}}, &reads}))
+	c := card("rae-own", "rae")
+	c["grants"].([]map[string]any)[0]["kind"] = "irreversible"
+	rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates/preview", c)
+	if rr.Code != http.StatusServiceUnavailable || strings.Contains(rr.Body.String(), "kinds_said") || strings.Contains(rr.Body.String(), "lines") {
+		t.Errorf("classes unreadable: %d %s", rr.Code, rr.Body.String())
+	}
+	if reads < 2 {
+		t.Errorf("the classes were read %d times: the case never reached the words", reads)
 	}
 }

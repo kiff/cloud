@@ -917,6 +917,7 @@ var DefaultRules = map[string]membership.Capability{
 
 	// Cards and the agents that hold them.
 	"POST /v1/me/mandates":                          membership.CapCardsManage,
+	"POST /v1/me/mandates/preview":                  membership.CapCardsManage,
 	"POST /v1/me/mandates/{id}/extra-room":          membership.CapCardsManage,
 	"POST /v1/me/card-effects/{proposal}/reconcile": membership.CapCardsManage,
 	"POST /v1/me/card-effects/{proposal}/surcharge": membership.CapCardsManage,
