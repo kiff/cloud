@@ -384,6 +384,11 @@ func redactedList(tools []mcp.RemoteTool, err error, secrets ...string) ([]mcp.R
 		if len(t.InputSchema) > 0 {
 			t.InputSchema = secret.RedactJSON(t.InputSchema, secrets...)
 		}
+		// The output schema is kept and shown too (output_schema), so it
+		// never carries the connection's secret either.
+		if len(t.OutputSchema) > 0 {
+			t.OutputSchema = secret.RedactJSON(t.OutputSchema, secrets...)
+		}
 		if a := t.Annotations; a != nil {
 			c := *a
 			c.Title = secret.Redact(c.Title, secrets...)

@@ -385,7 +385,7 @@ func (h *Handler) prepare(ctx, probeCtx context.Context, c caller, req *createRe
 	}
 	return Connection{Name: req.Name, Title: title, Description: desc, URL: u.String(), UpstreamTool: req.Tool,
 		AmountArg: req.AmountArg, AmountUnit: strings.TrimSpace(req.AmountUnit), AmountScale: scale, AmountFormat: req.AmountFormat,
-		IdempotencyArg: req.IdempotencyArg, ResourceArg: req.ResourceArg, AmountPath: req.AmountPath, ResourcePath: req.ResourcePath, FixedArgs: req.FixedArgs, InputSchema: schema, ReadOnly: req.ReadOnly, Mode: mode, Audience: audience, OutcomeContract: req.OutcomeContract, OutcomeLookupTool: req.OutcomeLookupTool,
+		IdempotencyArg: req.IdempotencyArg, ResourceArg: req.ResourceArg, AmountPath: req.AmountPath, ResourcePath: req.ResourcePath, FixedArgs: req.FixedArgs, InputSchema: schema, OutputSchema: keptOutput(remote.OutputSchema), ReadOnly: req.ReadOnly, Mode: mode, Audience: audience, OutcomeContract: req.OutcomeContract, OutcomeLookupTool: req.OutcomeLookupTool,
 		UnitLookup: req.UnitLookup, AmountLookup: req.AmountLookup, CreatedBy: createdBy(c.me), Control: req.Control, VendorTool: h.relayVendorTool(u.String(), req.VendorTool), App: h.relayApp(u.String(), req.App), DestructiveHint: req.DestructiveHint && h.onRelay(u.String()), VendorPins: pins}, 0, ""
 }
 
@@ -836,6 +836,29 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 
 // maxTitle bounds a tool's title: a name, not a description.
 const maxTitle = 100
+
+// maxOutputSchema bounds the output schema kept for a tool.
+const maxOutputSchema = 64 << 10
+
+// unreadOutput stands for an output schema the server sent that couldn't be
+// kept (too big, or not JSON): it isn't an object, so the gateway holds the
+// tool as handing out access (shapeHandsOutAccess). What wasn't read can't be
+// said to let no one in.
+var unreadOutput = json.RawMessage(`"unread"`)
+
+// keptOutput is the output schema stored for a tool: none for none (or
+// null), the schema itself when it's JSON and within maxOutputSchema, and
+// unreadOutput otherwise.
+func keptOutput(s json.RawMessage) json.RawMessage {
+	t := bytes.TrimSpace(s)
+	if len(t) == 0 || bytes.Equal(t, []byte("null")) {
+		return nil
+	}
+	if len(t) > maxOutputSchema || !json.Valid(t) {
+		return unreadOutput
+	}
+	return json.RawMessage(t)
+}
 
 // toolTitle is the name people see for a connected tool:
 // the one asked for, else the vendor's own (its MCP title, then its

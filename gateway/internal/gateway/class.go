@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"io/fs"
 	"log/slog"
 	"maps"
 	"regexp"
@@ -121,6 +122,11 @@ func ClassifyBy(t ClassedTool) (Class, string) {
 			unknown = false
 		}
 		c = worse(c, tc)
+	}
+	if dc, ok := draftEntry(t.App, t.Name); ok {
+		// A draft row only raises, and leaves why as it was: it isn't
+		// review, so a tool held as unknown stays held as unknown.
+		c = worse(c, dc.class)
 	}
 	if unknown && c == ClassIrreversible {
 		return c, ClassByUnknown
@@ -615,6 +621,11 @@ func (t Tool) ClassBy() (Class, string) {
 	if c == ClassWrite && t.unproved() {
 		return ClassIrreversible, ClassByUnproved
 	}
+	if c == ClassRead && t.shapeHandsOut() {
+		// A read whose output schema hands out access is no read: it's
+		// irreversible and asks every call (handsOut), whatever its name.
+		return ClassIrreversible, ""
+	}
 	return c, by
 }
 
@@ -762,6 +773,10 @@ const ClassArgsParam = "kiff_class_args"
 //go:embed classes/*.json
 var classFiles embed.FS
 
+// classFS is where loadTables reads classes/*.json: the embedded tables, or a
+// test's own.
+var classFS fs.FS = classFiles
+
 // ClassTable is a reviewer's file of an app's tools and their classes
 // (classes/<app>.json): each tool's name at the vendor and its class, and a
 // condition under which a call of it is another class (create_client_invoice
@@ -787,6 +802,20 @@ type ClassTable struct {
 		// setup URL). Every such call asks its owner, whatever a Card counts
 		// (Tool.ownerAsk): a count can't say who ends up holding it.
 		HandsOut string `json:"hands_out"`
+		// Kind is what the call does, as its review says
+		// (design/class-by-kind.md): read, hands_out, write, irreversible,
+		// delete or money. It must agree with Class and HandsOut (kindHolds),
+		// or the table isn't read and the gateway doesn't start. It never
+		// lowers a class: a row only raises, as before, so a kind read on a
+		// tool a name raises (a reviewed read of users) stays raised.
+		Kind string `json:"kind"`
+		// Draft marks a row no person has checked against the vendor's
+		// reference yet (Coach's first draft of an app's table). A draft row
+		// only raises the tool's class, and counts for nothing as review: it
+		// never makes a call reviewed (classReviewed), proved (unproved),
+		// known (known) or named (TableNames), and it carries no condition,
+		// operation, fixed argument, invoice read or category opening.
+		Draft bool `json:"draft"`
 	} `json:"tools"`
 	// HandsOutWhen are the app's calls that hand out access only by what
 	// they ask for: a read whose select names a field that is a bearer link
@@ -967,20 +996,24 @@ var (
 	// handsOutUnlessRules are each app's handsOutUnless, by tool name, the
 	// arguments and names lowercased.
 	handsOutUnlessRules map[string]map[string]handsOutUnless
-	tablesErr           error
+	// drafts are each app's draft rows, by tool name: they only raise
+	// (draftEntry).
+	drafts    map[string]map[string]tableTool
+	tablesErr error
 )
 
 func loadTables() {
 	tables = map[string]map[string]tableTool{}
 	handsOutRules = map[string][]handsOutWhen{}
 	handsOutUnlessRules = map[string]map[string]handsOutUnless{}
-	entries, err := classFiles.ReadDir("classes")
+	drafts = map[string]map[string]tableTool{}
+	entries, err := fs.ReadDir(classFS, "classes")
 	if err != nil {
 		tablesErr = err
 		return
 	}
 	for _, e := range entries {
-		raw, err := classFiles.ReadFile("classes/" + e.Name())
+		raw, err := fs.ReadFile(classFS, "classes/"+e.Name())
 		if err != nil {
 			tablesErr = err
 			return
@@ -1030,10 +1063,33 @@ func loadTables() {
 			}
 		}
 		m := map[string]tableTool{}
+		dm := map[string]tableTool{}
 		for _, tool := range t.Tools {
 			if _, ok := classRank[tool.Class]; !ok {
 				tablesErr = fmt.Errorf("classes/%s: %s has class %q", e.Name(), tool.Name, tool.Class)
 				return
+			}
+			if !kindHolds(tool.Kind, tool.Class, tool.HandsOut) {
+				tablesErr = fmt.Errorf("classes/%s: %s is kind %q as %s with hands_out %q", e.Name(), tool.Name, tool.Kind, tool.Class, tool.HandsOut)
+				return
+			}
+			if _, twice := m[tool.Name]; twice {
+				tablesErr = fmt.Errorf("classes/%s: %s has two rows", e.Name(), tool.Name)
+				return
+			}
+			if _, twice := dm[tool.Name]; twice {
+				tablesErr = fmt.Errorf("classes/%s: %s has two rows", e.Name(), tool.Name)
+				return
+			}
+			if tool.Draft {
+				// A draft only raises: it carries its class, kind and
+				// hands_out, and nothing that answers or lowers a call.
+				if tool.Condition != nil || tool.Operation != nil || tool.Fixed != nil || tool.InvoiceAsk != nil {
+					tablesErr = fmt.Errorf("classes/%s: %s is a draft with more than its class", e.Name(), tool.Name)
+					return
+				}
+				dm[tool.Name] = tableTool{class: tool.Class, handsOut: tool.HandsOut}
+				continue
 			}
 			tt := tableTool{class: tool.Class, condition: tool.Condition, operation: tool.Operation, fixed: tool.Fixed, invoiceAsk: tool.InvoiceAsk, handsOut: tool.HandsOut}
 			if !handsOutHolds(tool.HandsOut, tool.Class) {
@@ -1059,6 +1115,10 @@ func loadTables() {
 		for _, name := range slices.Sorted(maps.Keys(t.Categories)) {
 			cat := t.Categories[name]
 			for _, o := range cat.Opens {
+				if _, draft := dm[o.Name]; draft {
+					tablesErr = fmt.Errorf("classes/%s: category %s opens %s, a draft", e.Name(), name, o.Name)
+					return
+				}
 				tt, ok := m[o.Name]
 				if !ok || o.Condition == nil || o.Condition.Argument == "" {
 					continue
@@ -1069,7 +1129,40 @@ func loadTables() {
 			}
 		}
 		tables[app] = m
+		drafts[app] = dm
 	}
+}
+
+// The kinds a class table row says a call is (design/class-by-kind.md): its
+// class's name, or KindHandsOut.
+const KindHandsOut = "hands_out"
+
+// kindHolds says whether a row's kind agrees with its class and hands_out:
+// hands_out on a row that hands out a credential or a link, classed
+// irreversible or delete; money on a money row, which may hand out too (a
+// draft order's checkout link); and otherwise the class's own name, on a row
+// that hands out nothing. A row with no kind doesn't hold.
+func kindHolds(kind string, class Class, handsOut string) bool {
+	switch kind {
+	case KindHandsOut:
+		return handsOut != "" && (class == ClassIrreversible || class == ClassDelete)
+	case string(ClassMoney):
+		return class == ClassMoney
+	case string(ClassRead), string(ClassWrite), string(ClassIrreversible), string(ClassDelete):
+		return handsOut == "" && Class(kind) == class
+	}
+	return false
+}
+
+// draftEntry is app's draft row for the tool, if it has one and no reviewed
+// row: a draft only ever raises (ClassifyBy, handsOut).
+func draftEntry(app, name string) (tableTool, bool) {
+	tablesOnce.Do(loadTables)
+	if tablesErr != nil || app == "" {
+		return tableTool{}, false
+	}
+	t, ok := drafts[strings.ToLower(app)][name]
+	return t, ok
 }
 
 // tableFixed are the reviewed table's fixed arguments for a tool, or none.
@@ -1161,8 +1254,16 @@ const (
 // handsOut says t's app's reviewed table marks it as handing out access
 // (hands_out): a credential or a bearer link that lets whoever holds it in.
 func (t Tool) handsOut() bool {
-	tt, ok := tableEntry(t.App, t.classedName())
-	return ok && tt.handsOut != ""
+	if tt, ok := tableEntry(t.App, t.classedName()); ok && tt.handsOut != "" {
+		return true
+	}
+	// A draft that says a call hands out access raises it too: it asks.
+	if dt, ok := draftEntry(t.App, t.classedName()); ok && dt.handsOut != "" {
+		return true
+	}
+	// So does an output schema that hands out access, on any class: the
+	// shape only raises (shapeHandsOut).
+	return t.shapeHandsOut()
 }
 
 func tableClass(app, name string) (Class, bool) {

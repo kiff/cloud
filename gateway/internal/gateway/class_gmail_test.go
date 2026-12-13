@@ -44,7 +44,7 @@ func checkClassTable(t *testing.T, file, app string, rows int, plain []string, c
 	if got != app || len(tools) != rows {
 		t.Fatalf("%s: app %q with %d tools, want %s with %d", file, got, len(tools), app, rows)
 	}
-	byEffect := map[string]Class{"read": ClassRead, "plain": ClassWrite, "outside": ClassIrreversible, "lets_in": ClassIrreversible, "takes_out": ClassDelete, "money": ClassMoney}
+	byEffect := map[string]Class{"read": ClassRead, "plain": ClassWrite, "outside": ClassIrreversible, "lets_in": ClassIrreversible, "held": ClassIrreversible, "takes_out": ClassDelete, "money": ClassMoney}
 	seen := map[string]bool{}
 	by := map[string]Class{}
 	n := map[Class]int{}
@@ -81,7 +81,7 @@ var gmailPlainWrites = []string{
 
 func TestTheGmailTableKeepsItsReview(t *testing.T) {
 	checkClassTable(t, "classes/gmail.json", "gmail", 59, gmailPlainWrites,
-		map[Class]int{ClassRead: 28, ClassWrite: 7, ClassIrreversible: 11, ClassDelete: 13, ClassMoney: 0})
+		map[Class]int{ClassRead: 25, ClassWrite: 7, ClassIrreversible: 14, ClassDelete: 13, ClassMoney: 0})
 }
 
 // One Gmail tool per class, served the way the managed route serves it.

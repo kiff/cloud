@@ -52,16 +52,21 @@ func TestShopifyTableClassesWhatEachCallDoes(t *testing.T) {
 	}
 }
 
-// A bulk operation's reads answer its result's signed download links (url and
+// A bulk operation hands out its result's signed download links (url and
 // partialDataUrl): anyone holding one reads the whole export with no sign-in
-// until it expires, a week after the operation ends. Marked read-only by the
-// catalog, they're raised by the table and never go as reads.
-func TestShopifyBulkOperationReadsHandOutTheExportsLink(t *testing.T) {
-	for _, name := range []string{"SHOPIFY_GET_BULK_OPERATION", "SHOPIFY_QUERY_CURRENT_BULK_OPERATION", "SHOPIFY_LIST_BULK_OPERATIONS"} {
+// until it expires, a week after the operation ends. The reads answer them,
+// and the bulk query starts an operation and polls it until it answers them.
+// Marked read-only by the catalog, they're raised by the table, reviewed,
+// ask every call, and never go as reads.
+func TestShopifyBulkOperationsHandOutTheExportsLink(t *testing.T) {
+	for _, name := range []string{"SHOPIFY_GET_BULK_OPERATION", "SHOPIFY_QUERY_CURRENT_BULK_OPERATION", "SHOPIFY_LIST_BULK_OPERATIONS", "SHOPIFY_BULK_QUERY_OPERATION", "SHOPIFY_RUN_BULK_OPERATION_QUERY"} {
 		tool := realTool{"shopify", name, "answers the export's signed link"}.managed()
 		tool.ReadOnly = true
 		if c, by := tool.ClassBy(); c != ClassIrreversible || by != "" || !tool.classReviewed(c) {
 			t.Errorf("%s, marked read-only: %s by %q, want irreversible from the table", name, c, by)
+		}
+		if !tool.handsOut() {
+			t.Errorf("%s answers the export's signed link, so it asks every call", name)
 		}
 	}
 }
@@ -135,7 +140,7 @@ func TestShopifyRowsClassMatchesWhatTheyDo(t *testing.T) {
 	if table.App != "shopify" || len(table.Tools) != 383 {
 		t.Fatalf("app %q with %d tools, want shopify with 383", table.App, len(table.Tools))
 	}
-	byEffect := map[string]Class{"read": ClassRead, "plain": ClassWrite, "outside": ClassIrreversible, "lets_in": ClassIrreversible, "takes_out": ClassDelete, "money": ClassMoney}
+	byEffect := map[string]Class{"read": ClassRead, "plain": ClassWrite, "outside": ClassIrreversible, "lets_in": ClassIrreversible, "held": ClassIrreversible, "takes_out": ClassDelete, "money": ClassMoney}
 	seen := map[string]bool{}
 	for _, tool := range table.Tools {
 		if seen[tool.Name] {
@@ -168,7 +173,7 @@ var shopifyPlainWrites = []string{
 
 // shopifyClassCounts are the table's rows per class. A row moved from one
 // class to another changes them.
-var shopifyClassCounts = map[Class]int{ClassRead: 199, ClassWrite: 27, ClassIrreversible: 68, ClassDelete: 41, ClassMoney: 48}
+var shopifyClassCounts = map[Class]int{ClassRead: 191, ClassWrite: 27, ClassIrreversible: 76, ClassDelete: 41, ClassMoney: 48}
 
 func TestTheShopifyTableKeepsItsPlainWritesAndCounts(t *testing.T) {
 	raw, err := os.ReadFile("classes/shopify.json")

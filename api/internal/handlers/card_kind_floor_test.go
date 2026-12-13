@@ -574,3 +574,36 @@ func TestAPreviewWithClassesUnreadableAnswersNothing(t *testing.T) {
 		t.Errorf("the classes were read %d times: the case never reached the words", reads)
 	}
 }
+
+// A drafted grant says whether review says what its tool does (kind_known),
+// and its tool's app, so the apps mark each kind known or guessed and name its
+// app. Known only on the gateway's word: a tool with nothing stored shows
+// neither, and a grant two stored tools meet (names that differ only in case)
+// is known only when both are, with an app only when they share it.
+func TestADraftedGrantSaysWhetherItsKindIsKnownAndItsApp(t *testing.T) {
+	classes := map[string]tooloutcome.ToolClass{
+		"STRIPE_LIST_CHARGES": {Class: "read", Floor: "read", Known: true, App: "stripe"},
+		"ACME_UPDATE_NOTE":    {Class: "write", Floor: "write", App: "acme"},
+		"ACME_SYNC":           {Class: "irreversible", Floor: "irreversible", App: "acme"},
+		"MIXED_tool":          {Class: "write", Floor: "write", Known: true, App: "one"},
+		"MIXED_TOOL":          {Class: "write", Floor: "write", Known: false, App: "two"},
+		"SAME_tool":           {Class: "read", Floor: "read", Known: true, App: "same"},
+		"SAME_TOOL":           {Class: "read", Floor: "read", Known: true, App: "same"},
+		"NO_APP_KNOWN_TOOL":   {Class: "read", Floor: "read", Known: true},
+	}
+	shown := map[string]any{"domain": "gateway", "grants": []any{
+		map[string]any{"action": "STRIPE_LIST_CHARGES"}, map[string]any{"action": "ACME_UPDATE_NOTE"},
+		map[string]any{"action": "ACME_SYNC"}, map[string]any{"action": "MIXED_TOOL"},
+		map[string]any{"action": "SAME_TOOL"}, map[string]any{"action": "NO_APP_KNOWN_TOOL"},
+		map[string]any{"action": "NOT_STORED"}}}
+	withKindFloors(shown, classes)
+	g := jsonObjects(shown["grants"])
+	for i, want := range []struct {
+		known any
+		app   any
+	}{{true, "stripe"}, {false, "acme"}, {false, "acme"}, {false, nil}, {true, "same"}, {true, nil}, {nil, nil}} {
+		if g[i]["kind_known"] != want.known || g[i]["app"] != want.app {
+			t.Errorf("%s: kind_known %v app %v, want %v %v", g[i]["action"], g[i]["kind_known"], g[i]["app"], want.known, want.app)
+		}
+	}
+}

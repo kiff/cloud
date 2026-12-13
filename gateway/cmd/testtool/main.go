@@ -539,6 +539,7 @@ func main() {
 		var ts []struct {
 			Name         string          `json:"name"`
 			InputSchema  json.RawMessage `json:"inputSchema"`
+			OutputSchema json.RawMessage `json:"outputSchema"`
 			ReadOnlyHint bool            `json:"readOnlyHint"`
 		}
 		if err == nil {
@@ -548,7 +549,7 @@ func main() {
 			log.Fatalf("tools: %v", err)
 		}
 		for _, t := range ts {
-			tool := mcp.Tool{Name: t.Name, InputSchema: t.InputSchema}
+			tool := mcp.Tool{Name: t.Name, InputSchema: t.InputSchema, OutputSchema: t.OutputSchema}
 			if t.ReadOnlyHint {
 				tool.Annotations = &mcp.ToolAnnotations{ReadOnlyHint: true}
 			}

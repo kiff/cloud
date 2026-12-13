@@ -9,6 +9,7 @@
    "name": "DROPBOX_GET_TEMPORARY_UPLOAD_LINK",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Answers a temporary upload link: anyone holding it uploads a file into the account with no sign-in for up to four hours, so it hands out access."
   }
  ]
