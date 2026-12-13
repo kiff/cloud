@@ -51,6 +51,7 @@ var watchIT = watchWords{
 		Head: "5. Quando l'orologio è bloccato",
 		Items: []string{
 			"Le schede mostrano solo «tafs» e «Sblocca per parlare», e un avviso mostra solo «Un taf ti aspetta». Wear OS blocca l'orologio quando lo togli dal polso.",
+			"Se Android ha chiuso l'app prima che l'orologio si blocchi, la scheda «Parla» può ancora mostrare i suoi nomi per un massimo di 15 minuti.",
 			"Sbloccato, un avviso mostra ciò che mostra quello del telefono: quale taf e cosa chiede, il che può indicare un importo, un esercente o una persona.",
 			"Su un Apple Watch, gli avvisi sono quelli del tuo iPhone, quindi è l'impostazione delle anteprime dell'iPhone a decidere cosa mostrano. Con le anteprime nascoste, che è l'impostazione dell'iPhone quando è bloccato se non la cambi, un avviso mostra solo «Un taf ti aspetta».",
 		},
@@ -58,7 +59,7 @@ var watchIT = watchWords{
 	Keeps: watchSection{
 		Head: "6. Cosa conserva",
 		Items: []string{
-			"Solo quanti ti aspettano e i nomi della tua scheda «Parla», mai mostrati mentre l'orologio è bloccato, e quali tafs hai fissato o chiamato per ultimi, come ID. Tutto viene cancellato quando esci dall'account sul telefono; il numero e i nomi anche quando l'orologio si blocca.",
+			"Solo quanti ti aspettano, i nomi della tua scheda «Parla» e quali tafs hai fissato o chiamato per ultimi, come ID. Tutto viene cancellato quando esci dall'account sul telefono. Il numero e i nomi vengono cancellati anche quando l'orologio si blocca, o al più tardi la volta successiva che una scheda viene mostrata mentre è bloccato.",
 			"Nessun accesso, nessuna chiave. Ciò che mostra viene dimenticato quando lo metti via, e nulla di ciò che dici viene conservato.",
 		},
 		Link: watchLink{Before: "I dettagli sono nell'", Text: "informativa sulla privacy di tafs", After: "."},

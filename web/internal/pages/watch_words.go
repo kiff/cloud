@@ -91,6 +91,7 @@ var watchEN = watchWords{
 		Head: "5. When your watch is locked",
 		Items: []string{
 			"The tiles show only “tafs” and “Unlock to talk”, and an alert shows only “A taf needs you”. Wear OS locks your watch when you take it off your wrist.",
+			"If Android has closed the app before your watch locks, the Talk tile can still show its names for up to 15 minutes.",
 			"Unlocked, an alert shows what your phone's does: which taf and what it wants, which can name an amount, a merchant or a person.",
 			"On an Apple Watch, alerts are your iPhone's, so your iPhone's preview setting decides what they show. With previews hidden, which is the iPhone's setting when it's locked unless you change it, an alert shows only “A taf needs you”.",
 		},
@@ -98,7 +99,7 @@ var watchEN = watchWords{
 	Keeps: watchSection{
 		Head: "6. What it keeps",
 		Items: []string{
-			"Only how many need you and the names on your Talk tile, neither shown while your watch is locked, and which tafs you pinned or last called, as ids. All of it is cleared when you sign out on your phone; the count and the names also when your watch locks.",
+			"Only how many need you, the names on your Talk tile, and which tafs you pinned or last called, as ids. All of it is cleared when you sign out on your phone. The count and the names are also cleared when your watch locks, or at the latest the next time a tile shows while it's locked.",
 			"No sign-in, no keys. What it shows is forgotten when you put it away, and nothing you say is kept.",
 		},
 		Link: watchLink{Before: "The details are in ", Text: "tafs's privacy policy", After: "."},

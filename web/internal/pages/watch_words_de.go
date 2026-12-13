@@ -51,6 +51,7 @@ var watchDE = watchWords{
 		Head: "5. Wenn deine Uhr gesperrt ist",
 		Items: []string{
 			"Die Ansichten zeigen nur „tafs“ und „Zum Sprechen entsperren“, und eine Benachrichtigung nur „Ein taf braucht dich“. Wear OS sperrt deine Uhr, wenn du sie vom Handgelenk nimmst.",
+			"Hat Android die App vor dem Sperren deiner Uhr beendet, kann die Ansicht „Sprechen“ ihre Namen noch bis zu 15 Minuten lang zeigen.",
 			"Entsperrt zeigt eine Benachrichtigung, was die auf deinem Handy zeigt: welcher taf und was er will, was einen Betrag, einen Händler oder eine Person nennen kann.",
 			"Auf einer Apple Watch sind die Benachrichtigungen die deines iPhones, also entscheidet die Vorschau-Einstellung deines iPhones, was sie zeigen. Mit ausgeblendeten Vorschauen, der Einstellung des iPhones, wenn es gesperrt ist, sofern du sie nicht änderst, zeigt eine Benachrichtigung nur „Ein taf braucht dich“.",
 		},
@@ -58,7 +59,7 @@ var watchDE = watchWords{
 	Keeps: watchSection{
 		Head: "6. Was die Uhr behält",
 		Items: []string{
-			"Nur, wie viele dich brauchen, und die Namen in deiner Ansicht „Sprechen“, beides nie gezeigt, solange deine Uhr gesperrt ist, sowie welche tafs du angeheftet oder zuletzt angerufen hast, als IDs. Alles wird gelöscht, wenn du dich auf deinem Handy abmeldest; die Zahl und die Namen auch, wenn deine Uhr sich sperrt.",
+			"Nur, wie viele dich brauchen, die Namen in deiner Ansicht „Sprechen“ und welche tafs du angeheftet oder zuletzt angerufen hast, als IDs. Alles wird gelöscht, wenn du dich auf deinem Handy abmeldest. Die Zahl und die Namen werden auch gelöscht, wenn deine Uhr sich sperrt, spätestens beim nächsten Anzeigen einer Ansicht, während sie gesperrt ist.",
 			"Keine Anmeldung, keine Schlüssel. Was sie zeigt, ist vergessen, sobald du sie weglegst, und nichts, was du sagst, wird behalten.",
 		},
 		Link: watchLink{Before: "Die Einzelheiten stehen in der ", Text: "Datenschutzerklärung von tafs", After: "."},

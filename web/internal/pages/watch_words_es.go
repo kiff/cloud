@@ -51,6 +51,7 @@ var watchES = watchWords{
 		Head: "5. Cuando tu reloj está bloqueado",
 		Items: []string{
 			"Las tarjetas solo muestran «tafs» y «Desbloquea para hablar», y una alerta solo muestra «Un taf te necesita». Wear OS bloquea tu reloj cuando te lo quitas de la muñeca.",
+			"Si Android ha cerrado la app antes de que tu reloj se bloquee, la tarjeta «Hablar» puede seguir mostrando sus nombres hasta 15 minutos.",
 			"Desbloqueado, una alerta muestra lo que muestra la de tu teléfono: qué taf y qué quiere, lo que puede nombrar un importe, un comercio o una persona.",
 			"En un Apple Watch, las alertas son las de tu iPhone, así que el ajuste de previsualizaciones de tu iPhone decide lo que muestran. Con las previsualizaciones ocultas, que es el ajuste del iPhone cuando está bloqueado salvo que lo cambies, una alerta solo muestra «Un taf te necesita».",
 		},
@@ -58,7 +59,7 @@ var watchES = watchWords{
 	Keeps: watchSection{
 		Head: "6. Qué guarda",
 		Items: []string{
-			"Solo cuántos te necesitan y los nombres de tu tarjeta «Hablar», nunca mostrados mientras tu reloj está bloqueado, y qué tafs fijaste o llamaste por última vez, como identificadores. Todo se borra cuando cierras sesión en tu teléfono; el número y los nombres, también cuando tu reloj se bloquea.",
+			"Solo cuántos te necesitan, los nombres de tu tarjeta «Hablar» y qué tafs fijaste o llamaste por última vez, como identificadores. Todo se borra cuando cierras sesión en tu teléfono. El número y los nombres también se borran cuando tu reloj se bloquea, o como muy tarde la próxima vez que una tarjeta se muestra mientras está bloqueado.",
 			"Ni sesión, ni claves. Lo que muestra se olvida cuando lo apartas, y no se guarda nada de lo que dices.",
 		},
 		Link: watchLink{Before: "Los detalles están en la ", Text: "política de privacidad de tafs", After: "."},

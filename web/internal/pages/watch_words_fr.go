@@ -51,6 +51,7 @@ var watchFR = watchWords{
 		Head: "5. Quand votre montre est verrouillée",
 		Items: []string{
 			"Les cartes n'affichent que « tafs » et « Déverrouiller pour parler », et une alerte n'affiche que « Un taf vous attend ». Wear OS verrouille votre montre quand vous la retirez de votre poignet.",
+			"Si Android a fermé l'app avant que votre montre se verrouille, la carte « Parler » peut encore afficher ses noms pendant 15 minutes au plus.",
 			"Déverrouillée, une alerte montre ce que montre celle de votre téléphone : quel taf et ce qu'il demande, ce qui peut nommer un montant, un commerçant ou une personne.",
 			"Sur une Apple Watch, les alertes sont celles de votre iPhone : c'est donc le réglage des aperçus de votre iPhone qui décide de ce qu'elles affichent. Avec les aperçus masqués, le réglage de l'iPhone quand il est verrouillé, sauf si vous le changez, une alerte n'affiche que « Un taf vous attend ».",
 		},
@@ -58,7 +59,7 @@ var watchFR = watchWords{
 	Keeps: watchSection{
 		Head: "6. Ce qu'il garde",
 		Items: []string{
-			"Seulement combien vous attendent et les noms de votre carte « Parler », jamais affichés tant que votre montre est verrouillée, et quels tafs vous avez épinglés ou appelés en dernier, sous forme d'identifiants. Tout est effacé quand vous vous déconnectez sur votre téléphone ; le nombre et les noms aussi quand votre montre se verrouille.",
+			"Seulement combien vous attendent, les noms de votre carte « Parler » et quels tafs vous avez épinglés ou appelés en dernier, sous forme d'identifiants. Tout est effacé quand vous vous déconnectez sur votre téléphone. Le nombre et les noms sont aussi effacés quand votre montre se verrouille, ou au plus tard la prochaine fois qu'une carte s'affiche alors qu'elle est verrouillée.",
 			"Aucun identifiant de connexion, aucune clé. Ce qu'il affiche est oublié quand vous le rangez, et rien de ce que vous dites n'est gardé.",
 		},
 		Link: watchLink{Before: "Les détails sont dans la ", Text: "politique de confidentialité de tafs", After: "."},

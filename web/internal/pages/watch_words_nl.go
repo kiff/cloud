@@ -51,6 +51,7 @@ var watchNL = watchWords{
 		Head: "5. Als je horloge vergrendeld is",
 		Items: []string{
 			"De tegels tonen alleen “tafs” en “Ontgrendel om te praten”, en een melding alleen “Een taf wacht op jou”. Wear OS vergrendelt je horloge als je het van je pols haalt.",
+			"Als Android de app heeft gesloten voordat je horloge vergrendelt, kan de tegel ‘Praten’ zijn namen nog tot 15 minuten tonen.",
 			"Ontgrendeld toont een melding wat die van je telefoon toont: welk taf en wat het wil, wat een bedrag, een verkoper of een persoon kan noemen.",
 			"Op een Apple Watch zijn de meldingen die van je iPhone, dus bepaalt de voorvertoningsinstelling van je iPhone wat ze tonen. Met verborgen voorvertoningen, de instelling van de iPhone als hij vergrendeld is tenzij je die wijzigt, toont een melding alleen “Een taf wacht op jou”.",
 		},
@@ -58,7 +59,7 @@ var watchNL = watchWords{
 	Keeps: watchSection{
 		Head: "6. Wat het bewaart",
 		Items: []string{
-			"Alleen hoeveel er op je wachten en de namen op je tegel ‘Praten’, nooit getoond zolang je horloge vergrendeld is, en welke tafs je hebt vastgezet of het laatst hebt gebeld, als id's. Alles wordt gewist als je uitlogt op je telefoon; het aantal en de namen ook als je horloge vergrendelt.",
+			"Alleen hoeveel er op je wachten, de namen op je tegel ‘Praten’ en welke tafs je hebt vastgezet of het laatst hebt gebeld, als id's. Alles wordt gewist als je uitlogt op je telefoon. Het aantal en de namen worden ook gewist als je horloge vergrendelt, of uiterlijk de volgende keer dat een tegel wordt getoond terwijl het vergrendeld is.",
 			"Geen inlog, geen sleutels. Wat het toont, wordt vergeten als je het wegzet, en niets wat je zegt wordt bewaard.",
 		},
 		Link: watchLink{Before: "De details staan in het ", Text: "privacybeleid van tafs", After: "."},

@@ -51,6 +51,7 @@ var watchPT = watchWords{
 		Head: "5. Quando o relógio está bloqueado",
 		Items: []string{
 			"Os mosaicos mostram apenas «tafs» e «Desbloqueie para falar», e um alerta mostra apenas «Um taf precisa de si». O Wear OS bloqueia o relógio quando o tira do pulso.",
+			"Se o Android tiver fechado a app antes de o relógio bloquear, o mosaico «Falar» ainda pode mostrar os nomes durante até 15 minutos.",
 			"Desbloqueado, um alerta mostra o que mostra o do telemóvel: que taf e o que pede, o que pode indicar um montante, um comerciante ou uma pessoa.",
 			"Num Apple Watch, os alertas são os do seu iPhone, por isso é a definição de pré-visualizações do iPhone que decide o que mostram. Com as pré-visualizações ocultas, que é a definição do iPhone quando está bloqueado, a menos que a altere, um alerta mostra apenas «Um taf precisa de si».",
 		},
@@ -58,7 +59,7 @@ var watchPT = watchWords{
 	Keeps: watchSection{
 		Head: "6. O que guarda",
 		Items: []string{
-			"Apenas quantos precisam de si e os nomes do seu mosaico «Falar», nunca mostrados enquanto o relógio está bloqueado, e que tafs fixou ou para quem ligou por último, como identificadores. Tudo é apagado quando termina sessão no telemóvel; o número e os nomes também quando o relógio bloqueia.",
+			"Apenas quantos precisam de si, os nomes do seu mosaico «Falar» e que tafs fixou ou para quem ligou por último, como identificadores. Tudo é apagado quando termina sessão no telemóvel. O número e os nomes também são apagados quando o relógio bloqueia, ou, o mais tardar, da próxima vez que um mosaico é mostrado enquanto está bloqueado.",
 			"Sem sessão, sem chaves. O que mostra é esquecido quando o põe de lado, e nada do que diz é guardado.",
 		},
 		Link: watchLink{Before: "Os detalhes estão na ", Text: "política de privacidade do tafs", After: "."},
