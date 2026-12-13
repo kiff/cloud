@@ -2,7 +2,8 @@
  "app": "notion",
  "what": "Notion (notion): the reviewed rows for the tools whose class their names and their read-only marks don't say alone. A tool not listed here is classed by the rules, as before.",
  "rule": [
-  "A read whose answer would carry a Notion-hosted file's one-hour public link stays a read only because planque takes the link out first (hosted file links stripped by planque)."
+  "A read whose answer would carry a Notion-hosted file's one-hour public link stays a read only because planque takes the link out first (hosted file links stripped by planque).",
+  "A read that writes a hosted file's link into text (the page's markdown) hands it out: planque takes out file objects, not links inside text."
  ],
  "tools": [
   {
@@ -70,6 +71,13 @@
    "class": "read",
    "kind": "read",
    "why": "Searches the pages and databases shared with the connection (Notion's search). Notion answers each Notion-hosted file there (an image, file or PDF block, a cover, an icon, a files property) with \"a temporary public url valid for 1 hour\" (Notion's file object reference), which opens the file without an account; planque takes every such file object out of the answer before it reaches the taf, so the read hands out nothing (hosted file links stripped by planque). A file the person linked from elsewhere (an external file) has no expiry and stays."
+  },
+  {
+   "name": "NOTION_GET_PAGE_MARKDOWN",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Reads a page's content as markdown (Notion's retrieve a page as markdown). Each Notion-hosted file on the page (an image, file or PDF block) is written into that markdown as its link, which Notion's reference says is \"a temporary public url valid for 1 hour\": anyone holding it opens the file without an account while it lasts. The link sits inside the page's text, not in a file object, so planque can't take it out as it does for the other reads. So the read hands out access, and no one may say it only reads."
   }
  ]
 }
