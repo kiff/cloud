@@ -100,6 +100,8 @@ type Tool struct {
 	Title       string          `json:"title,omitempty"`
 	Description string          `json:"description,omitempty"`
 	InputSchema json.RawMessage `json:"inputSchema"`
+	// OutputSchema is the tool's output schema, when it has one.
+	OutputSchema json.RawMessage `json:"outputSchema,omitempty"`
 	// Execution says whether the tool may run as an MCP task.
 	Execution *ToolExecution `json:"execution,omitempty"`
 	// Annotations say what a call does. Claude runs a read-only tool
@@ -930,10 +932,14 @@ func (s *session) rpc(ctx context.Context, id int, method string, params any) (j
 type RemoteTool struct {
 	Name string `json:"name"`
 	// Title is the name the vendor gives people, when it gives one.
-	Title       string           `json:"title,omitempty"`
-	Description string           `json:"description"`
-	InputSchema json.RawMessage  `json:"inputSchema"`
-	Annotations *ToolAnnotations `json:"annotations,omitempty"`
+	Title       string          `json:"title,omitempty"`
+	Description string          `json:"description"`
+	InputSchema json.RawMessage `json:"inputSchema"`
+	// OutputSchema is the tool's listed output schema, when its server sends
+	// one: KIFF reads what a call returns from it (a read that hands out
+	// access is no read).
+	OutputSchema json.RawMessage  `json:"outputSchema,omitempty"`
+	Annotations  *ToolAnnotations `json:"annotations,omitempty"`
 }
 
 // maxListPages bounds how many pages of tools are read from one server.

@@ -84,8 +84,12 @@ type Connection struct {
 	Audience      string          `json:"audience,omitempty"`
 	HasCredential bool            `json:"has_credential"`
 	InputSchema   json.RawMessage `json:"input_schema"`
-	CreatedAt     time.Time       `json:"created_at"`
-	UpdatedAt     time.Time       `json:"updated_at"`
+	// OutputSchema is the output schema the tool's server listed at
+	// connect, or nil: a read whose output schema hands out access asks
+	// every call (gateway shapeHandsOut).
+	OutputSchema json.RawMessage `json:"output_schema,omitempty"`
+	CreatedAt    time.Time       `json:"created_at"`
+	UpdatedAt    time.Time       `json:"updated_at"`
 	// CreatedBy is the KIFF key that connected the tool, or "" for a
 	// person. A connector key manages only its own.
 	CreatedBy string `json:"-"`
@@ -110,7 +114,7 @@ type querier interface {
 
 const cols = `name, description, upstream_url, upstream_tool, amount_arg, amount_unit, amount_scale, idempotency_arg, read_only,
 	mode, audience, credential IS NOT NULL, input_schema, created_at, updated_at, outcome_contract, outcome_lookup_tool, resource_arg,
-	amount_path, resource_path, fixed_args, created_by, title, unit_lookup, control, vendor_tool, amount_lookup, profile_revision, amount_format, app, destructive_hint, vendor_pins,
+	amount_path, resource_path, fixed_args, created_by, title, unit_lookup, control, vendor_tool, amount_lookup, profile_revision, amount_format, app, destructive_hint, vendor_pins, output_schema,
 	COALESCE(NULLIF(gateway.tools.paused_reason, ''),
 		(SELECT CASE WHEN i.verify_evidence->>'result' = 'pending' THEN 'the check of an earlier call hasn''t finished'
 		             ELSE 'a check of an earlier call didn''t hold' END
@@ -122,11 +126,14 @@ const cols = `name, description, upstream_url, upstream_tool, amount_arg, amount
 
 func scanConn(row pgx.Row) (Connection, error) {
 	var c Connection
-	var schema, fixed, unit, amount, pins []byte
+	var schema, fixed, unit, amount, pins, output []byte
 	err := row.Scan(&c.Name, &c.Description, &c.URL, &c.UpstreamTool, &c.AmountArg, &c.AmountUnit, &c.AmountScale, &c.IdempotencyArg, &c.ReadOnly,
 		&c.Mode, &c.Audience, &c.HasCredential, &schema, &c.CreatedAt, &c.UpdatedAt, &c.OutcomeContract, &c.OutcomeLookupTool, &c.ResourceArg,
-		&c.AmountPath, &c.ResourcePath, &fixed, &c.CreatedBy, &c.Title, &unit, &c.Control, &c.VendorTool, &amount, &c.ProfileRevision, &c.AmountFormat, &c.App, &c.DestructiveHint, &pins, &c.Paused)
+		&c.AmountPath, &c.ResourcePath, &fixed, &c.CreatedBy, &c.Title, &unit, &c.Control, &c.VendorTool, &amount, &c.ProfileRevision, &c.AmountFormat, &c.App, &c.DestructiveHint, &pins, &output, &c.Paused)
 	c.InputSchema = schema
+	if len(output) > 0 {
+		c.OutputSchema = output
+	}
 	if err == nil {
 		c.VendorPins, err = gateway.DecodeVendorPins(pins)
 	}
@@ -274,12 +281,12 @@ func (t *Tx) Insert(ctx context.Context, c Connection, credential string) error 
 		INSERT INTO gateway.tools (tenant_id, name, description, input_schema, upstream_url, upstream_tool,
 		                           amount_arg, idempotency_arg, credential_key_id, credential, read_only,
 		                           amount_unit, amount_scale, mode, audience, outcome_contract, outcome_lookup_tool, resource_arg,
-		                           amount_path, resource_path, fixed_args, created_by, title, unit_lookup, control, vendor_tool, amount_lookup, amount_format, app, destructive_hint, vendor_pins, class, class_opens, class_conditioned, class_unknown, class_unproved, class_floor)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30, $31, $32, $33, $34, $35, $36, $37)
+		                           amount_path, resource_path, fixed_args, created_by, title, unit_lookup, control, vendor_tool, amount_lookup, amount_format, app, destructive_hint, vendor_pins, class, class_opens, class_conditioned, class_unknown, class_unproved, class_floor, class_known, output_schema)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30, $31, $32, $33, $34, $35, $36, $37, $38, $39)
 		ON CONFLICT (tenant_id, name) DO NOTHING`,
 		t.tenantID, c.Name, c.Description, []byte(c.InputSchema), c.URL, c.UpstreamTool,
 		c.AmountArg, c.IdempotencyArg, keyID, sealed, c.ReadOnly, c.AmountUnit, c.AmountScale, modeOrSealed(c.Mode), c.Audience, c.OutcomeContract, c.OutcomeLookupTool, c.ResourceArg,
-		c.AmountPath, c.ResourcePath, nullJSON(c.FixedArgs), c.CreatedBy, c.Title, unitJSON(c.UnitLookup), c.Control, c.VendorTool, unitJSON(c.AmountLookup), c.AmountFormat, c.App, c.DestructiveHint, pinsJSON(c.VendorPins), rec.Class, rec.Opens, rec.Conditioned, rec.Unknown, rec.Unproved, rec.Floor)
+		c.AmountPath, c.ResourcePath, nullJSON(c.FixedArgs), c.CreatedBy, c.Title, unitJSON(c.UnitLookup), c.Control, c.VendorTool, unitJSON(c.AmountLookup), c.AmountFormat, c.App, c.DestructiveHint, pinsJSON(c.VendorPins), rec.Class, rec.Opens, rec.Conditioned, rec.Unknown, rec.Unproved, rec.Floor, rec.Known, nullJSON(c.OutputSchema))
 	if err != nil {
 		return err
 	}
@@ -549,5 +556,5 @@ func toolOf(c Connection) gateway.Tool {
 	return gateway.Tool{Name: c.Name, UpstreamTool: c.UpstreamTool, AmountArg: c.AmountArg, AmountUnit: c.AmountUnit,
 		AmountScale: c.AmountScale, ResourceArg: c.ResourceArg, ReadOnly: c.ReadOnly, Mode: c.Mode, Audience: c.Audience, OutcomeContract: c.OutcomeContract, OutcomeLookupTool: c.OutcomeLookupTool, ConnectionCreatedAt: c.CreatedAt,
 		UnitLookup: c.UnitLookup, AmountLookup: c.AmountLookup, Control: c.Control, AmountFormat: c.AmountFormat,
-		AmountPath: c.AmountPath, ResourcePath: c.ResourcePath}
+		AmountPath: c.AmountPath, ResourcePath: c.ResourcePath, OutputSchema: c.OutputSchema}
 }

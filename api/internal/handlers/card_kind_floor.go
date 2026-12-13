@@ -190,6 +190,13 @@ func withKindFloors(card map[string]any, classes map[string]tooloutcome.ToolClas
 		action, _ := g["action"].(string)
 		if tc, ok := toolClassOf(classes, action); ok && tc.Class != "" {
 			g["tool_class"], g["kind_floor"] = tc.Class, tc.KindFloor()
+			// Whether review says what the tool does, so the apps mark its
+			// kind known or guessed, and its app, so each row names its own.
+			// Display only: neither changes a class, a floor or a gate.
+			g["kind_known"] = tc.Known
+			if tc.App != "" {
+				g["app"] = tc.App
+			}
 		}
 		gs = append(gs, kindOf{action, strings.TrimSpace(jsonStr(g["kind"])), jsonStr(g["tool_class"])})
 	}
@@ -209,15 +216,26 @@ func withKindFloors(card map[string]any, classes map[string]tooloutcome.ToolClas
 // grant.
 func toolClassOf(classes map[string]tooloutcome.ToolClass, action string) (tooloutcome.ToolClass, bool) {
 	var out tooloutcome.ToolClass
-	found := false
+	found, known, app, apps := false, true, "", 0
 	for name, tc := range classes {
 		if !strings.EqualFold(name, action) {
 			continue
+		}
+		// Known only when every tool the grant meets is, and an app only when
+		// they all have the same one.
+		known = known && tc.Known
+		if apps == 0 || tc.App != app {
+			app, apps = tc.App, apps+1
 		}
 		c, oc := mandate.ClassRank(tc.Class), mandate.ClassRank(out.Class)
 		if !found || c > oc || (c == oc && mandate.ClassRank(tc.KindFloor()) > mandate.ClassRank(out.KindFloor())) {
 			out, found = tc, true
 		}
 	}
+	out.Known = found && known
+	if apps != 1 {
+		app = ""
+	}
+	out.App = app
 	return out, found
 }
