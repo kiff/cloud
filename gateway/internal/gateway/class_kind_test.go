@@ -176,14 +176,7 @@ func TestADraftRowOnlyRaises(t *testing.T) {
 // list says so. Each takes its own decision (does its answer hand anything
 // out?), after which its row changes and it leaves the list.
 var heldAsUnknownReads = []string{
-	"gmail GMAIL_SETTINGS_GET_IMAP", "gmail GMAIL_SETTINGS_GET_POP", "gmail GMAIL_WHO_AM_I",
-	"shopify SHOPIFY_BULK_QUERY_OPERATION", "shopify SHOPIFY_GRAPH_QL_SCHEMA", "shopify SHOPIFY_QUERY_EVENTS_COUNT",
-	"shopify SHOPIFY_QUERY_PRODUCT_DUPLICATE_JOB", "shopify SHOPIFY_RECEIVE_A_SINGLE_FULFILLMENT",
-	"shopify SHOPIFY_RETRIEVES_A_LIST_OF_PRICE_RULES", "shopify SHOPIFY_RUN_ANALYTICS_QUERY", "shopify SHOPIFY_RUN_BULK_OPERATION_QUERY",
-	"slack SLACK_ADMIN_CONVERSATIONS_SEARCH", "slack SLACK_API_TEST", "slack SLACK_ASSISTANT_SEARCH_CONTEXT",
-	"slack SLACK_ASSISTANT_SEARCH_INFO", "slack SLACK_DOWNLOAD_SLACK_FILE", "slack SLACK_SCIM_GET_CONFIG",
-	"slack SLACK_TEST_AUTH", "slack SLACK_WHO_AM_I",
-	"slackbot SLACKBOT_DOWNLOAD_FILE", "slackbot SLACKBOT_TEST_AUTH",
+	"slack SLACK_DOWNLOAD_SLACK_FILE", "slackbot SLACKBOT_DOWNLOAD_FILE",
 }
 
 // Test 7 (design/class-by-kind.md): a reviewed kind read on a tool the rules
@@ -220,5 +213,38 @@ func TestAReadRowOnAToolHeldAsUnknownIsListed(t *testing.T) {
 	slices.Sort(want)
 	if !slices.Equal(found, want) {
 		t.Errorf("reviewed read rows on tools held as unknown:\n got %q\nwant %q", found, want)
+	}
+}
+
+// The reads that were held only as unknown, each reviewed by what its answer
+// carries: none answers a credential or a link that opens with no sign-in. A
+// reviewed irreversible row clears unknown, so each is irreversible from the
+// table, known, and answered by a Card's count, not asked every call. A row
+// dropped leaves its tool held as unknown again.
+var reviewedHeldReads = []string{
+	"gmail GMAIL_SETTINGS_GET_IMAP", "gmail GMAIL_SETTINGS_GET_POP", "gmail GMAIL_WHO_AM_I",
+	"shopify SHOPIFY_GRAPH_QL_SCHEMA", "shopify SHOPIFY_QUERY_EVENTS_COUNT", "shopify SHOPIFY_QUERY_PRODUCT_DUPLICATE_JOB",
+	"shopify SHOPIFY_RECEIVE_A_SINGLE_FULFILLMENT", "shopify SHOPIFY_RETRIEVES_A_LIST_OF_PRICE_RULES", "shopify SHOPIFY_RUN_ANALYTICS_QUERY",
+	"slack SLACK_ADMIN_CONVERSATIONS_SEARCH", "slack SLACK_API_TEST", "slack SLACK_ASSISTANT_SEARCH_CONTEXT",
+	"slack SLACK_ASSISTANT_SEARCH_INFO", "slack SLACK_SCIM_GET_CONFIG", "slack SLACK_TEST_AUTH", "slack SLACK_WHO_AM_I",
+	"slackbot SLACKBOT_TEST_AUTH",
+}
+
+func TestTheReadsHeldAsUnknownAreReviewedIrreversible(t *testing.T) {
+	if len(reviewedHeldReads) != 17 {
+		t.Fatalf("%d reviewed held reads, want 17", len(reviewedHeldReads))
+	}
+	for _, e := range reviewedHeldReads {
+		app, name, _ := strings.Cut(e, " ")
+		tool := Tool{Name: name, VendorTool: name, App: app, ReadOnly: true, Universal: true}
+		if c, by := tool.ClassBy(); c != ClassIrreversible || by != "" || !tool.classReviewed(c) {
+			t.Errorf("%s: %s by %q, want irreversible from a reviewed row", e, c, by)
+		}
+		if !tool.ClassRecord().Known {
+			t.Errorf("%s: not known, though review says what it does", e)
+		}
+		if tool.handsOut() {
+			t.Errorf("%s: asks every call, though its answer hands out nothing", e)
+		}
 	}
 }
