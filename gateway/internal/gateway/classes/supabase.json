@@ -97,6 +97,20 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (render signed image), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. The image is reached by a signed URL, which itself opens with no sign-in."
+  },
+  {
+   "name": "SUPABASE_GETS_PROJECT_S_AUTH_CONFIG",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the project's auth config, whose fields include every OAuth provider's client secret, the SMTP password, the SMS providers' tokens, the hook secrets and the captcha secret (Supabase's management API, the 200 answer of /v1/projects/{ref}/config/auth): whoever holds them signs in as the project's providers or sends as its mail, so it hands out a credential and asks every call."
+  },
+  {
+   "name": "SUPABASE_BETA_GET_PROJECT_PGSODIUM_CONFIG",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers root_key, the project's pgsodium encryption root key (Supabase's management API, /v1/projects/{ref}/pgsodium): whoever holds it decrypts what the project encrypted, so it hands out a credential and asks every call."
   }
  ]
 }
