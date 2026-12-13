@@ -141,6 +141,16 @@ func TestEachDeskPageSaysWhatItDoesToday(t *testing.T) {
 			if lang == "en" && slug != "support" && !strings.HasPrefix(d[1], "Coming next, not running yet.") {
 				t.Errorf("%s: a desk that isn't running doesn't say so first: %q", path, d[1])
 			}
+			// Every answer to a customer waits for a person today (tafs cloud
+			// holds a reply to any address that isn't paired), so the Support
+			// page says a person sends it, never that the taf answers alone.
+			if lang == "en" && slug == "support" {
+				for _, want := range []string{"a person at KIFF reads it and sends it", "Every answer, until a person at KIFF sends it", "Nothing goes out on its own."} {
+					if !strings.Contains(body, html.EscapeString(want)) {
+						t.Errorf("%s: missing %q", path, want)
+					}
+				}
+			}
 			if strings.Contains(strings.ToLower(body), "tested") {
 				t.Errorf("%s: says tested", path)
 			}

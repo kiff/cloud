@@ -276,7 +276,7 @@ func TestLLMsFullText_CarriesEachPublicPage(t *testing.T) {
 		{"/tafs", "A taf is a job you give to an agent."},
 		{"/tafs/download", "Get tafs"},
 		{"/tafs/pricing", "One plan, every device"},
-		{"/tafs/desks/support", "It answers questions about tafs and KIFF from its notes, and holds the rest for a person."},
+		{"/tafs/desks/support", "a person at KIFF reads it and sends it."},
 		{"/tafs/desks/refunds", "Coming next, not running yet."},
 		{"/tafs/desks/growth", "Coming next, not running yet."},
 		{"/", "Give an agent a Card: what it may do, and how much."},
