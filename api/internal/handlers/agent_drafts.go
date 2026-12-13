@@ -548,7 +548,7 @@ func (h *MandatesHandler) submitDraft(w http.ResponseWriter, r *http.Request, id
 	if confirm {
 		var status int
 		var msg string
-		if d, status, msg = h.confirmDraft(r, id, d.ID, d.Version); status != 0 {
+		if d, status, msg = h.confirmDraft(r, id, d.ID, d.Version, nil); status != 0 {
 			writeJSON(w, status, draftError(msg))
 			return
 		}
@@ -663,6 +663,15 @@ func draftView(d agentdrafts.D, w *words.Words) map[string]any {
 // draft, its own cache), so a list reads each domain once. titles are the
 // account's tool titles (toolTitles), which each grant gets as a Card's do.
 func (h *MandatesHandler) draftViewFor(r *http.Request, tenantID string, d agentdrafts.D, actionsByDomain map[string][]domain.ActionSpec, titles map[string]string) map[string]any {
+	v, _ := h.draftViewPicked(r, tenantID, d, actionsByDomain, titles, nil)
+	return v
+}
+
+// draftViewPicked is draftViewFor with the person's picks (draft_kinds.go)
+// written into its Cards as shown, so their "You said…" lines and each
+// Card's kinds_said are the ones a confirm with them is held to; or why the
+// picks can't be shown: one names a tool the draft doesn't grant.
+func (h *MandatesHandler) draftViewPicked(r *http.Request, tenantID string, d agentdrafts.D, actionsByDomain map[string][]domain.ActionSpec, titles map[string]string, picks *kindPicks) (map[string]any, string) {
 	v := draftView(d, wordsIn(replyLanguage(r)))
 	// The tools whose write no review proves: an opening on one reads that
 	// its app doesn't say what it does.
@@ -696,8 +705,12 @@ func (h *MandatesHandler) draftViewFor(r *http.Request, tenantID string, d agent
 		}
 	}
 	if len(cards) == 0 {
-		return v
+		if picks != nil {
+			return v, picks.missing(nil)
+		}
+		return v, ""
 	}
+	picked := map[string]bool{}
 	if actionsByDomain == nil {
 		actionsByDomain = map[string][]domain.ActionSpec{}
 	}
@@ -741,6 +754,7 @@ func (h *MandatesHandler) draftViewFor(r *http.Request, tenantID string, d agent
 			continue
 		}
 		h.shapeCard(r, tenantID, body, shown, actionsByDomain, titles)
+		picks.applyToJSON(shown, picked)
 		withKindFloors(shown, classes)
 		// What happens past a limit, as the Card would be issued: the draft's
 		// own policy, else, on a revision, the Card in force's (omitting it
@@ -777,7 +791,10 @@ func (h *MandatesHandler) draftViewFor(r *http.Request, tenantID string, d agent
 	}
 	withLines(shownCards, unproved, wordsIn(replyLanguage(r)))
 	v["cards"] = out
-	return v
+	if picks != nil {
+		return v, picks.missing(picked)
+	}
+	return v, ""
 }
 
 // sameTerms reports whether m, a draft's Card as it would be issued
@@ -893,7 +910,19 @@ func (h *MandatesHandler) getDraft(w http.ResponseWriter, r *http.Request) {
 		writeDraftError(w, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, h.draftViewFor(r, tenantID, d, nil, h.toolTitles(r, tenantID)))
+	// kind=<action>:<kind>, once for each: the view with the person's picks,
+	// whose lines and kinds_said a confirm with them is held to.
+	picks, why := pickedKindsQuery(r)
+	if why != "" {
+		writeJSON(w, http.StatusBadRequest, draftError(why))
+		return
+	}
+	v, why := h.draftViewPicked(r, tenantID, d, nil, h.toolTitles(r, tenantID), picks)
+	if why != "" {
+		writeJSON(w, http.StatusBadRequest, draftError(why))
+		return
+	}
+	writeJSON(w, http.StatusOK, v)
 }
 
 // waitingDrafts serves GET /v1/me/agent-drafts: the account's drafts
@@ -944,6 +973,11 @@ func (h *MandatesHandler) confirmDraftRoute(w http.ResponseWriter, r *http.Reque
 		// Hold is the held install this confirm also answers: one
 		// fingerprint for the version's Card and the call that installs it.
 		Hold *draftHold `json:"hold"`
+		// Kinds are the person's picks in this one approval, by action, and
+		// KindsSaid the digest of the lines they read for them, by Card
+		// (draft_kinds.go).
+		Kinds     map[string]string `json:"kinds"`
+		KindsSaid map[string]string `json:"kinds_said"`
 	}
 	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 4<<10))
 	if err == nil {
@@ -955,6 +989,14 @@ func (h *MandatesHandler) confirmDraftRoute(w http.ResponseWriter, r *http.Reque
 	}
 	if body.Hold != nil && (body.As == asTrial || body.Hold.ID == "") {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "a hold is answered only with a plain confirm, by its id and accounting_version: a trial installs nothing"})
+		return
+	}
+	picks, why := pickedKinds(body.Kinds, body.KindsSaid)
+	if why == "" && picks != nil && body.As == asTrial {
+		why = "kinds are picked only in a plain confirm: a trial issues its Cards as drafted"
+	}
+	if why != "" {
+		writeJSON(w, http.StatusBadRequest, draftError(why))
 		return
 	}
 	// A draft that widens a Card in force is confirmed only with the approval
@@ -977,7 +1019,9 @@ func (h *MandatesHandler) confirmDraftRoute(w http.ResponseWriter, r *http.Reque
 			return
 		}
 	}
-	confirm := h.confirmDraft
+	confirm := func(r *http.Request, id auth.Identity, draftID, version string) (agentdrafts.D, int, string) {
+		return h.confirmDraft(r, id, draftID, version, picks)
+	}
 	if body.As == asTrial {
 		confirm = h.startTrial
 	}
@@ -986,7 +1030,8 @@ func (h *MandatesHandler) confirmDraftRoute(w http.ResponseWriter, r *http.Reque
 		writeJSON(w, status, draftError(msg))
 		return
 	}
-	v := h.draftViewFor(r, tenantID, d, nil, h.toolTitles(r, tenantID))
+	// The Cards as issued: with the person's picks, if any.
+	v, _ := h.draftViewPicked(r, tenantID, d, nil, h.toolTitles(r, tenantID), picks)
 	// The draft is confirmed whatever comes of the hold: the app answers a
 	// hold this didn't take the usual way.
 	if body.Hold != nil {
@@ -1003,7 +1048,11 @@ func (h *MandatesHandler) confirmDraftRoute(w http.ResponseWriter, r *http.Reque
 // are revoked before it is failed, and if that can't finish now the draft
 // stays unclaimable until a retry or the sweep does. No key exists until
 // the claim, so nothing can act on the Cards before then.
-func (h *MandatesHandler) confirmDraft(r *http.Request, id auth.Identity, draftID, version string) (agentdrafts.D, int, string) {
+//
+// picks, when not nil, are the person's kinds (draft_kinds.go): written into
+// the Cards issued, checked as a person's own signed Card is, and a lowering
+// confirmed only with the approval key.
+func (h *MandatesHandler) confirmDraft(r *http.Request, id auth.Identity, draftID, version string, picks *kindPicks) (agentdrafts.D, int, string) {
 	if !mayConfirm(id) {
 		return agentdrafts.D{}, http.StatusForbidden, "confirming a draft needs a person or key that may issue Cards and mint keys"
 	}
@@ -1028,6 +1077,16 @@ func (h *MandatesHandler) confirmDraft(r *http.Request, id auth.Identity, draftI
 		return agentdrafts.D{}, http.StatusConflict, cardRevisedMsg
 	}
 	cards := plan.cards
+	if msg := picks.applyTo(cards); msg != "" {
+		return agentdrafts.D{}, http.StatusBadRequest, msg
+	}
+	lowers, status, msg := h.pickedRefusal(r, tenantID, cards, picks)
+	if status != 0 {
+		return agentdrafts.D{}, status, msg
+	}
+	if lowers && !criticallySigned(r) {
+		return agentdrafts.D{}, http.StatusForbidden, errKindCriticalKey
+	}
 	ids := make([]string, len(cards))
 	for i, m := range cards {
 		ids[i] = m.ID
