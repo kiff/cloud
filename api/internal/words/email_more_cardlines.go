@@ -21,6 +21,10 @@ var emailCardLinesMore = map[string]EmailLines{
 		// cardlines (Cards fields outside the cards group). A count is "{n} من الاستدعاءات" ("n of the calls"), which reads right for every number.
 		"UpToEach":             "حتى {0} لكل استدعاء",
 		"MoreAsksFirst":        "؛ وما زاد يسألك أولًا",
+		"KindYouSaidUndoable":  "قلت إن «{0}» يمكن التراجع عنه.",
+		"KindYouSaidNoDelete":  "قلت إن «{0}» يغيّر فقط، ولا يحذف.",
+		"KindRunsOnItsOwn":     "يعمل بمفرده، لهذه المهمة.",
+		"KindAsksEachTime":     "يسألك في كل مرة.",
 		"ThenAsks":             "، ثم يسألك",
 		"SafetyCeiling":        "سقف الأمان لدى KIFF: {0} من الاستدعاءات في اليوم.",
 		"OverSafetyCeiling":    "فوق سقف الأمان لدى KIFF البالغ {0} من الاستدعاءات في اليوم: سيكون هذا رقم {1}",
@@ -139,6 +143,10 @@ var emailCardLinesMore = map[string]EmailLines{
 		// cardlines. Plural address, as the he email lines write it (אתכם).
 		"UpToEach":             "עד {0} לכל קריאה",
 		"MoreAsksFirst":        "; מעבר לזה שואלים אתכם קודם",
+		"KindYouSaidUndoable":  "אמרת ש-“{0}” ניתן לביטול.",
+		"KindYouSaidNoDelete":  "אמרת ש-“{0}” רק משנה, לא מוחק.",
+		"KindRunsOnItsOwn":     "זה פועל בעצמו, לעבודה הזו.",
+		"KindAsksEachTime":     "זה שואל אותך בכל פעם.",
 		"ThenAsks":             ", ואז שואלים אתכם",
 		"SafetyCeiling":        "תקרת הבטיחות של KIFF: {0} קריאות ביום.",
 		"OverSafetyCeiling":    "מעל תקרת הבטיחות של KIFF, {0} קריאות ביום: זו תהיה הקריאה ה-{1}",
@@ -257,6 +265,10 @@ var emailCardLinesMore = map[string]EmailLines{
 		// cardlines. A call is کال (feminine), plural کالیں, as tafs cloud's ur.ts writes it.
 		"UpToEach":             "ہر کال کے لیے {0} تک",
 		"MoreAsksFirst":        "؛ اس سے زیادہ کے لیے پہلے آپ سے پوچھتا ہے",
+		"KindYouSaidUndoable":  "آپ نے کہا کہ “{0}” واپس ہو سکتا ہے۔",
+		"KindYouSaidNoDelete":  "آپ نے کہا کہ “{0}” صرف بدلتا ہے، حذف نہیں کرتا۔",
+		"KindRunsOnItsOwn":     "یہ اس کام کے لیے خود چلتا ہے۔",
+		"KindAsksEachTime":     "یہ ہر بار آپ سے پوچھتا ہے۔",
 		"ThenAsks":             "، پھر آپ سے پوچھتا ہے",
 		"SafetyCeiling":        "KIFF کی حفاظتی حد: دن میں {0} کالیں۔",
 		"OverSafetyCeiling":    "KIFF کی دن میں {0} کالوں کی حفاظتی حد سے زیادہ: یہ کال نمبر {1} ہوتی",

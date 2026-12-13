@@ -1,15 +1,19 @@
 package handlers
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/kiff/cloud/api/internal/auth"
+	"github.com/kiff/cloud/api/internal/cardwords"
 	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
+	"github.com/kiff/cloud/api/internal/words"
 )
 
 // A kind below the tool's stored floor is refused; one at it or above, or
@@ -186,7 +190,9 @@ func TestADraftNeverLowersAKind(t *testing.T) {
 	if code, out := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{withKind("rae-refund", "delete")}}); code != http.StatusCreated {
 		t.Errorf("a draft at the class: %d %v", code, out)
 	}
-	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", withKind("rae-own", "irreversible")); rr.Code != http.StatusCreated {
+	own := withKind("rae-own", "irreversible")
+	own["kinds_said"] = kindsSaid("rae-own", []kindOf{{"refund", "irreversible", "delete"}})
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", own); rr.Code != http.StatusCreated {
 		t.Errorf("the owner's own signed Card, lowered to the floor: %d %s", rr.Code, rr.Body.String())
 	}
 }
@@ -253,5 +259,185 @@ func TestTheDraftCheckRefusesAKindItCantCheck(t *testing.T) {
 	plain := mandate.Mandate{Domain: gatewayDomain, Grants: []mandate.Grant{{Action: "refund"}}}
 	if status, msg := h.draftKindRefusal(req, "t1", plain); status != 0 {
 		t.Errorf("a Card with no kind, the classes unread: %d %q", status, msg)
+	}
+}
+
+// A kind the owner lowered reads so on the Card's own lines, in KIFF's
+// words, from the signed kind and the stored class alone: a write "can be
+// undone", a delete lowered to irreversible "only changes, it doesn't
+// delete", each with what KIFF then does with the tool. A kind at the class
+// or stricter, or a tool with no class read, has none.
+func TestALoweredKindSaysSoOnTheCard(t *testing.T) {
+	w := words.Of(words.EN)
+	for _, c := range []struct {
+		name string
+		g    cardwords.Grant
+		card cardwords.Card
+		want string
+	}{
+		{"a write from irreversible", cardwords.Grant{Action: "add_label", Title: "Add a label", Kind: "write", Class: "irreversible"}, cardwords.Card{},
+			"You said “Add a label” can be undone. It runs on its own, for this job."},
+		{"a write on a Card that asks each call", cardwords.Grant{Action: "add_label", Title: "Add a label", Kind: "write", Class: "irreversible"},
+			cardwords.Card{OnExceed: mandate.OnExceedOwner, Aggregates: []cardwords.Aggregate{{Quantity: "count", Limit: 0, Window: "calendar_day"}}},
+			"You said “Add a label” can be undone. It asks you each time."},
+		{"irreversible from delete, unopened", cardwords.Grant{Action: "archive", Title: "Archive a conversation", Kind: "irreversible", Class: "delete"}, cardwords.Card{},
+			"You said “Archive a conversation” only changes, it doesn't delete. It asks you each time."},
+		{"irreversible from delete, opened", cardwords.Grant{Action: "archive", Title: "Archive a conversation", Kind: "irreversible", Class: "delete",
+			Opens: []cardwords.Opening{{Class: "irreversible"}}}, cardwords.Card{},
+			"You said “Archive a conversation” only changes, it doesn't delete. It runs on its own, for this job."},
+		{"irreversible from delete, opened on one value", cardwords.Grant{Action: "archive", Title: "Archive a conversation", Kind: "irreversible", Class: "delete",
+			Opens: []cardwords.Opening{{Class: "irreversible", Argument: "status", Value: "done"}}}, cardwords.Card{},
+			"You said “Archive a conversation” only changes, it doesn't delete. It asks you each time."},
+		{"at the class", cardwords.Grant{Action: "archive", Title: "Archive a conversation", Kind: "delete", Class: "delete"}, cardwords.Card{}, ""},
+		{"stricter", cardwords.Grant{Action: "add_label", Title: "Add a label", Kind: "delete", Class: "irreversible"}, cardwords.Card{}, ""},
+		{"no class read", cardwords.Grant{Action: "add_label", Title: "Add a label", Kind: "write"}, cardwords.Card{}, ""},
+	} {
+		c.card.Grants = []cardwords.Grant{c.g}
+		lines, err := cardwords.Lines(c.card, nil, w)
+		if err != nil {
+			t.Fatalf("%s: %v", c.name, err)
+		}
+		got := ""
+		for _, l := range lines {
+			if strings.HasPrefix(l, "You said") {
+				got = l
+			}
+		}
+		if got != c.want {
+			t.Errorf("%s: %q, want %q (lines %q)", c.name, got, c.want, lines)
+		}
+	}
+	// Every language words both lowerings.
+	for _, l := range words.All {
+		for _, g := range []cardwords.Grant{{Action: "a", Kind: "write", Class: "delete"}, {Action: "a", Kind: "irreversible", Class: "delete"}} {
+			if lines, err := cardwords.Lines(cardwords.Card{Grants: []cardwords.Grant{g}}, nil, words.Of(l)); err != nil || len(lines) != 2 {
+				t.Errorf("%s, %s from %s: %q %v", l, g.Kind, g.Class, lines, err)
+			}
+		}
+	}
+}
+
+// No line, no Card: a lowering KIFF has no "You said…" words for is never
+// signed, on the owner's own Card either, and never worded in silence.
+// Category: authority
+// Attack: a Card lowers a kind KIFF has no line for, so the owner signs a lowering their Card's words don't say
+// Refused: the Card is refused at issue, and its lines are an error, never lines without it
+func TestALoweringWithNoWordsIsNoCard(t *testing.T) {
+	if cardwords.Worded("irreversible", "money") || cardwords.Worded("delete", "money") {
+		t.Error("a lowering from money has words")
+	}
+	if !cardwords.Worded("write", "irreversible") || !cardwords.Worded("irreversible", "delete") || !cardwords.Worded("delete", "delete") || !cardwords.Worded("write", "") {
+		t.Error("a worded lowering, or none, reads unworded")
+	}
+	if _, err := cardwords.Lines(cardwords.Card{Grants: []cardwords.Grant{{Action: "pay", Kind: "irreversible", Class: "money"}}}, nil, words.Of(words.EN)); err == nil {
+		t.Error("a lowering with no words was worded")
+	}
+	classes := map[string]tooloutcome.ToolClass{"pay": {Class: "money", Floor: "irreversible"}}
+	m := mandate.Mandate{Domain: gatewayDomain, Grants: []mandate.Grant{{Action: "pay", Kind: "irreversible"}}}
+	if msg := kindUnworded(m, classes); !strings.Contains(msg, "no words") {
+		t.Errorf("unworded: %q", msg)
+	}
+	m.Grants[0].Kind = "money"
+	if msg := kindUnworded(m, classes); msg != "" {
+		t.Errorf("at the class: %q", msg)
+	}
+	// A kind on a tool with no class stored (being recorded again, or never)
+	// can't be read as lowered or not, so it's no Card either; no kind is fine.
+	for name, cs := range map[string]map[string]tooloutcome.ToolClass{
+		"not stored":  {},
+		"class empty": {"pay": {Class: "", Floor: ""}},
+	} {
+		m := mandate.Mandate{Domain: gatewayDomain, Grants: []mandate.Grant{{Action: "pay", Kind: "write"}}}
+		if msg := kindUnworded(m, cs); !strings.Contains(msg, "no class stored") {
+			t.Errorf("%s: %q", name, msg)
+		}
+		m.Grants[0].Kind = ""
+		if msg := kindUnworded(m, cs); msg != "" {
+			t.Errorf("%s, no kind: %q", name, msg)
+		}
+	}
+}
+
+// The owner signs the lowering they read: a Card that lowers a kind is
+// issued only with the kinds_said digest KIFF answers with its lines. A body
+// that drops it, carries another Card's, or was read before the class moved
+// is read again; the Card in force shows its digest so a reissue carries it.
+// Category: authority
+// Attack: a body drops the "You said…" line's digest, or carries a stale one, so a lowering is signed that the owner never read
+// Refused: the issue is answered read_again unless kinds_said is KIFF's digest of the lowered kinds now
+func TestALoweredKindIsIssuedOnlyWithItsWords(t *testing.T) {
+	tools := classedTools{"refund": {Class: "delete", Floor: "irreversible"}}
+	r := newDraftRig(t, WithMandatesToolTitles(tools))
+	lowered := func(said string) map[string]any {
+		c := card("rae-own", "rae")
+		c["grants"].([]map[string]any)[0]["kind"] = "irreversible"
+		if said != "" {
+			c["kinds_said"] = said
+		}
+		return c
+	}
+	right := kindsSaid("rae-own", []kindOf{{"refund", "irreversible", "delete"}})
+	for name, said := range map[string]string{
+		"none":                       "",
+		"another Card's":             kindsSaid("rae-other", []kindOf{{"refund", "irreversible", "delete"}}),
+		"read against another class": kindsSaid("rae-own", []kindOf{{"refund", "irreversible", "money"}}),
+		"read before it was lowered": "sha256:" + strings.Repeat("0", 64),
+	} {
+		if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", lowered(said)); rr.Code != http.StatusConflict || !strings.Contains(rr.Body.String(), errReadAgain) {
+			t.Errorf("kinds_said %s: %d %s", name, rr.Code, rr.Body.String())
+		}
+	}
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", lowered(right)); rr.Code != http.StatusCreated {
+		t.Fatalf("with its words: %d %s", rr.Code, rr.Body.String())
+	}
+	// A Card that lowers nothing needs none.
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", card("rae-plain", "rae")); rr.Code != http.StatusCreated {
+		t.Errorf("no lowering: %d %s", rr.Code, rr.Body.String())
+	}
+	rr := do(t, r.mux, admin(), http.MethodGet, "/v1/me/mandates", nil)
+	var out struct {
+		Mandates []struct {
+			ID        string   `json:"id"`
+			Lines     []string `json:"lines"`
+			KindsSaid string   `json:"kinds_said"`
+		} `json:"mandates"`
+	}
+	if err := json.Unmarshal(rr.Body.Bytes(), &out); err != nil {
+		t.Fatal(err)
+	}
+	seen := 0
+	for _, m := range out.Mandates {
+		switch m.ID {
+		case "rae-own":
+			seen++
+			if m.KindsSaid != right || !slices.Contains(m.Lines, "You said “refund” only changes, it doesn't delete. It asks you each time.") {
+				t.Errorf("in force: %q %q", m.KindsSaid, m.Lines)
+			}
+		case "rae-plain":
+			seen++
+			if m.KindsSaid != "" || slices.ContainsFunc(m.Lines, func(l string) bool { return strings.HasPrefix(l, "You said") }) {
+				t.Errorf("no lowering in force: %q %q", m.KindsSaid, m.Lines)
+			}
+		}
+	}
+	if seen != 2 {
+		t.Errorf("in force: %s", rr.Body.String())
+	}
+}
+
+// No line, no Card, through the issue route itself: a floor that let a
+// lowering through with no words (here, money floored at irreversible)
+// still never issues it.
+// Category: authority
+// Attack: a floor changes so a lowering KIFF has no words for passes it, and the owner signs a Card that lowers in silence
+// Refused: the issue route refuses it for its missing words, whatever the floor allows
+func TestTheIssueRouteRefusesALoweringWithNoWords(t *testing.T) {
+	tools := classedTools{"refund": {Class: "money", Floor: "irreversible"}}
+	r := newDraftRig(t, WithMandatesToolTitles(tools))
+	c := card("rae-pay", "rae")
+	c["grants"].([]map[string]any)[0]["kind"] = "irreversible"
+	c["kinds_said"] = kindsSaid("rae-pay", []kindOf{{"refund", "irreversible", "money"}})
+	if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", c); rr.Code != http.StatusBadRequest || !strings.Contains(rr.Body.String(), "no words") {
+		t.Errorf("a lowering with no words, issued: %d %s", rr.Code, rr.Body.String())
 	}
 }
