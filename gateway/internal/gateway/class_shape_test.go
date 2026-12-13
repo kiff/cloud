@@ -168,3 +168,55 @@ func TestTheClassRecordSaysWhetherReviewKnowsTheTool(t *testing.T) {
 		t.Fatal("a tool with no schema carries one")
 	}
 }
+
+// "At any depth" is every depth: a credential inside a map's values, a
+// patterned property, a tuple, prefixItems or a conditional branch is held.
+func TestTheShapeWalkFollowsEverySchemaThatHoldsASchema(t *testing.T) {
+	tok := `{"type":"object","properties":{"access_token":{"type":"string"}}}`
+	for _, s := range []string{
+		`{"type":"object","properties":{"files":{"type":"object","additionalProperties":` + tok + `}}}`,
+		`{"type":"object","additionalProperties":{"type":"object","properties":{"download_url":{"type":"string"}}}}`,
+		`{"type":"object","patternProperties":{"^f_":` + tok + `}}`,
+		`{"type":"array","items":[{"type":"string"},` + tok + `]}`,
+		`{"type":"array","prefixItems":[{"type":"string"},` + tok + `]}`,
+		`{"type":"object","if":{"properties":{"kind":{"const":"a"}}},"then":` + tok + `}`,
+		`{"type":"object","if":{"properties":{"kind":{"const":"a"}}},"then":{},"else":` + tok + `}`,
+		`{"type":"object","dependentSchemas":{"kind":` + tok + `}}`,
+		`{"type":"array","contains":` + tok + `}`,
+		`{"type":"object","unevaluatedProperties":` + tok + `}`,
+	} {
+		if !shapeHandsOutAccess(json.RawMessage(s)) {
+			t.Errorf("not held: %s", s)
+		}
+	}
+	// The same places holding nothing that lets anyone in hold nothing.
+	plain := `{"type":"object","properties":{"name":{"type":"string"}}}`
+	for _, s := range []string{
+		`{"type":"object","additionalProperties":` + plain + `}`,
+		`{"type":"array","items":[{"type":"string"},` + plain + `]}`,
+		`{"type":"object","if":{"properties":{"kind":{"const":"a"}}},"then":` + plain + `,"else":` + plain + `}`,
+	} {
+		if shapeHandsOutAccess(json.RawMessage(s)) {
+			t.Errorf("held with nothing in it: %s", s)
+		}
+	}
+}
+
+// A class the output schema raised isn't known: review gave a reviewed read
+// row's read, and the shape gave its irreversible. A reviewed row that itself
+// says irreversible stays known whatever the shape says.
+func TestAClassTheShapeRaisedIsNotKnown(t *testing.T) {
+	stripe := Tool{Name: "STRIPE_GET_ACCOUNT", VendorTool: "STRIPE_GET_ACCOUNT", App: "stripe", ReadOnly: true, Universal: true,
+		OutputSchema: json.RawMessage(`{"type":"object","properties":{"access_token":{"type":"string"}}}`)}
+	if tc, ok := tableClass("stripe", "STRIPE_GET_ACCOUNT"); !ok || tc != ClassRead {
+		t.Fatalf("STRIPE_GET_ACCOUNT's reviewed row: %s %v, want read", tc, ok)
+	}
+	if r := stripe.ClassRecord(); r.Class != string(ClassIrreversible) || r.Known {
+		t.Errorf("STRIPE_GET_ACCOUNT raised by its shape: %+v, want irreversible and not known", r)
+	}
+	zoom := Tool{Name: "ZOOM_GET_A_MEETING", VendorTool: "ZOOM_GET_A_MEETING", App: "zoom", ReadOnly: true, Universal: true,
+		OutputSchema: json.RawMessage(`{"type":"object","properties":{"start_url":{"type":"string"}}}`)}
+	if r := zoom.ClassRecord(); r.Class != string(ClassIrreversible) || !r.Known {
+		t.Errorf("ZOOM_GET_A_MEETING, reviewed irreversible with its start_url: %+v, want known", r)
+	}
+}

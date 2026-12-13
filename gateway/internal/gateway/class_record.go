@@ -44,8 +44,12 @@ func (t Tool) ClassRecord() ClassRecord {
 	}
 	c, by := t.ClassBy()
 	unknown := by == ClassByUnknown && !t.classReviewed(c)
+	// A class the output schema raised (a reviewed read whose answer hands out
+	// access) wasn't given by review, so it isn't known: only a reviewed
+	// irreversible row says so itself (classReviewed).
+	shaped := t.shapeHandsOut() && !t.classReviewed(c)
 	return ClassRecord{Class: string(c), Opens: opens, Conditioned: t.Conditioned(), Unknown: unknown,
-		Unproved: by == ClassByUnproved, Floor: string(t.ClassFloor(c, by)), Known: t.known() && !unknown}
+		Unproved: by == ClassByUnproved, Floor: string(t.ClassFloor(c, by)), Known: t.known() && !unknown && !shaped}
 }
 
 // RecordClasses writes every tool's class record to gateway.tools, so a

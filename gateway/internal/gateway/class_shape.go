@@ -3,6 +3,7 @@ package gateway
 import (
 	"bytes"
 	"encoding/json"
+	"maps"
 	"slices"
 	"strings"
 )
@@ -66,6 +67,13 @@ const (
 //     (Figma's rendered images: node id → image URL);
 //   - or, in one object, a string that is a link or a token beside a field
 //     that says how long it lasts or what it opens: {url, expiresAt}.
+//
+// Every place a schema holds a schema is walked: properties, a map's values
+// (additionalProperties), patterned and dependent properties, items as a
+// schema or a list, prefixItems, the conditional branches, and the
+// combinators. Here KIFF walks more than planque's AccessByResponse does
+// (it follows properties, an object items and the combinators), which only
+// holds more.
 //
 // No schema (none, or null) says nothing: no access. A schema KIFF can't read
 // (not an object, past the walk's bounds, or a reference it doesn't hold) is
@@ -173,8 +181,32 @@ func shapeHandsOutAccess(output json.RawMessage) bool {
 		if (link || token) && lasts {
 			return true
 		}
-		if items, ok := n["items"].(map[string]any); ok && walk(items) {
-			return true
+		// Every other place a schema holds a schema, so "at any depth" is
+		// every depth: a map's values (additionalProperties, a map keyed by
+		// id), patterned and dependent properties, tuples (items as a list,
+		// prefixItems), and the conditional branches. Raise-only: a branch
+		// walked that never applies can only hold more.
+		for _, key := range []string{"items", "additionalProperties", "unevaluatedProperties", "additionalItems", "unevaluatedItems",
+			"contains", "propertyNames", "if", "then", "else"} {
+			if m, ok := n[key].(map[string]any); ok && walk(m) {
+				return true
+			}
+		}
+		for _, key := range []string{"items", "prefixItems"} {
+			list, _ := n[key].([]any)
+			for _, a := range list {
+				if am, ok := a.(map[string]any); ok && walk(am) {
+					return true
+				}
+			}
+		}
+		for _, key := range []string{"patternProperties", "dependentSchemas"} {
+			byName, _ := n[key].(map[string]any)
+			for _, name := range slices.Sorted(maps.Keys(byName)) {
+				if am, ok := byName[name].(map[string]any); ok && walk(am) {
+					return true
+				}
+			}
 		}
 		for _, key := range []string{"anyOf", "oneOf", "allOf"} {
 			alts, _ := n[key].([]any)

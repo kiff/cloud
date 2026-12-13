@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"strings"
 	"testing"
+
+	"github.com/kiff/cloud/gateway/internal/mcp"
 )
 
 // The output schema a server lists is kept as it is when it's JSON within
@@ -20,5 +22,24 @@ func TestTheOutputSchemaKeptForATool(t *testing.T) {
 		if got := string(keptOutput(json.RawMessage(c.in))); got != c.want {
 			t.Errorf("%.40q: kept %.40q, want %q", c.in, got, c.want)
 		}
+	}
+}
+
+// A listed tool's output schema is kept and shown (output_schema), so the
+// connection's secret is taken out of it as it is from the input schema.
+func TestAListedOutputSchemaNeverKeepsTheConnectionsSecret(t *testing.T) {
+	const s = "sk_live_e2e_never_kept_0123456789"
+	in := []mcp.RemoteTool{{Name: "ACME_GET_FILE",
+		InputSchema:  json.RawMessage(`{"type":"object","description":"` + s + `"}`),
+		OutputSchema: json.RawMessage(`{"type":"object","properties":{"note":{"type":"string","description":"` + s + `"}}}`)}}
+	out, err := redactedList(in, nil, s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(out[0].InputSchema), s) || strings.Contains(string(out[0].OutputSchema), s) {
+		t.Errorf("the secret is kept: input %s, output %s", out[0].InputSchema, out[0].OutputSchema)
+	}
+	if !json.Valid(out[0].OutputSchema) {
+		t.Errorf("the output schema isn't JSON after redaction: %s", out[0].OutputSchema)
 	}
 }

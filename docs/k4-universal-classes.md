@@ -102,8 +102,12 @@ the alias, unknown and closed. Nothing stored changes.
    makes a read only when that schema names nothing that carries access: a credential (an access, refresh, id or
    session token, an API key, a client secret, a private key, a password, or a field the schema marks as a secret), a
    holder link (`download_url`, `public_url`, `start_url`, `signed_url`, `presigned_url`), a map of image URLs named
-   `images`, or a link or token beside its expiry or scope. Such a read is `irreversible`, never reviewed, floored at
-   its class, and asks every call (`each_call`). It's planque's shape walk (AccessByResponse), copied, and held to
+   `images`, or a link or token beside its expiry or scope, at any depth: properties, a map's values
+   (`additionalProperties`), patterned and dependent properties, `items` as a schema or a list, `prefixItems`, the
+   conditional branches and the combinators. Such a read is `irreversible`, never reviewed, floored at its class, asks
+   every call (`each_call`), and isn't `kind_known`, since the shape, not review, gave its class. The schema is kept
+   with the connection's secret taken out, as the input schema is. A tool connected before the gateway kept output
+   schemas has none until it's connected again, and classes as it did. It's planque's shape walk (AccessByResponse), copied, and held to
    planque's lists (`testdata/planque-access-lists.json`, `TestKIFFsShapeListsHoldPlanquesNames`) and to the shared
    response contract (`testdata/access-responses.json`, `TestKIFFReadsTheSharedResponsesAsPlanqueDoes`). The schema
    only raises: a tool with none, or one that names nothing that lets anyone in, classes as before. Held by
