@@ -10,6 +10,7 @@ import "testing"
 // must not class one as a read, and every call asks its owner.
 var accessReadsServedAsReads = []realTool{
 	{"supabase", "SUPABASE_GET_AUTH_CONFIG", "answers the SMTP password and client secrets"},
+	{"supabase", "SUPABASE_GET_PROJECT_SIGNING_KEYS", "may answer an HS256 key's shared secret"},
 	{"cal", "CAL_GET_STRIPE_CONNECT_URL", "answers a link that connects a payment account"},
 	{"wrike", "WRIKE_GET_ATTACHMENTS_URL", "answers a URL that opens with no sign-in"},
 	{"sentry", "SENTRY_LIST_AN_ORGANIZATION_S_CLIENT_KEYS", "answers client keys"},

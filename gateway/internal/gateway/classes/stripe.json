@@ -31,6 +31,16 @@
    ],
    "hands_out": "link",
    "why": "A file created with file_link_data can have Stripe make a file link with it, whose url is publicly accessible: anyone holding it reads the file with no sign-in. Any file_link_data sent is read as making one (an object isn't text, so it's read as naming it), as creating a file link is."
+  },
+  {
+   "arguments": [
+    "expand"
+   ],
+   "names": [
+    "payload"
+   ],
+   "hands_out": "credential",
+   "why": "A Stripe Apps secret read whose expand names payload answers the secret's plaintext value (Stripe's API reference types payload as the plaintext secret value, returned only when expanded): whoever reads it holds the credential, so it hands out access."
   }
  ],
  "to_check": "Checked against planque's generated Stripe catalog (deploy/guides/generated/stripe.md on main, 12 Dec 2026): 428 tools, 203 marked read and 225 write, and every one is here. Each write was classed from what Stripe's API reference says the operation does.",
@@ -821,7 +831,7 @@
    "name": "STRIPE_FIND_APPS_SECRET",
    "class": "read",
    "kind": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "why": "A read that answers no secret: Stripe returns a secret's plaintext (payload) only when the call's expand names it, and this tool takes only name and scope, with no expand. A call that sends expand naming payload asks every call (hands_out_when)."
   },
   {
    "name": "STRIPE_FIND_TAX_ASSOCIATION",
@@ -1599,7 +1609,7 @@
    "name": "STRIPE_LIST_APPS_SECRETS",
    "class": "read",
    "kind": "read",
-   "why": "A read: planque marks it read-only and the name is a read verb."
+   "why": "A read that answers no secret: Stripe returns a secret's plaintext (payload) only when the call's expand names it, and this tool takes only scope_type, scope_user and paging, with no expand. A call that sends expand naming payload asks every call (hands_out_when)."
   },
   {
    "name": "STRIPE_LIST_BALANCE_TRANSACTIONS",
@@ -1621,9 +1631,10 @@
   },
   {
    "name": "STRIPE_LIST_CHARGES",
+   "hands_out": "link",
    "class": "money",
    "kind": "money",
-   "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
+   "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule. Each charge it lists answers its receipt_url, the receipt page Stripe hosts, which opens with no sign-in (Stripe's Charge object: \"the URL of a page that shows the receipt\"): anyone holding it reads the payment: its amount, and the card's brand and last four digits, so it hands out access."
   },
   {
    "name": "STRIPE_LIST_CHARGE_REFUNDS",
@@ -2263,9 +2274,10 @@
   },
   {
    "name": "STRIPE_RETRIEVE_CHARGE",
+   "hands_out": "link",
    "class": "money",
    "kind": "money",
-   "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
+   "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule. It answers the charge with its receipt_url, the receipt page Stripe hosts, which opens with no sign-in (Stripe's Charge object: \"the URL of a page that shows the receipt\"): anyone holding it reads the payment: its amount, and the card's brand and last four digits, so it hands out access."
   },
   {
    "name": "STRIPE_RETRIEVE_CHECKOUT_SESSION",
@@ -2300,9 +2312,10 @@
   },
   {
    "name": "STRIPE_SEARCH_CHARGES",
+   "hands_out": "link",
    "class": "money",
    "kind": "money",
-   "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule."
+   "why": "A read, but the rule classes it by its whole name, and a money word in it makes it money; a table never lowers the rule. Each charge it finds answers its receipt_url, the receipt page Stripe hosts, which opens with no sign-in (Stripe's Charge object: \"the URL of a page that shows the receipt\"): anyone holding it reads the payment: its amount, and the card's brand and last four digits, so it hands out access."
   },
   {
    "name": "STRIPE_SEARCH_CUSTOMERS",

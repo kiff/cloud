@@ -47,6 +47,13 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers each key's api_key, and with reveal the secret keys themselves, which Supabase says give \"full access to your project's data, bypassing Row Level Security\": whoever holds one acts in the project with no sign-in, so it hands out a credential."
+  },
+  {
+   "name": "SUPABASE_GET_PROJECT_SIGNING_KEYS",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers each JWT signing key with its public_jwk, and HS256 is an allowed algorithm, whose key is a shared signing secret with no public counterpart: Supabase's reference doesn't show what public_jwk holds for one, so until a live read shows it null, the read is taken as able to answer it, and whoever holds it signs a token for any role."
   }
  ]
 }

@@ -1,0 +1,170 @@
+{
+ "pinned_by": "planque's internal/connector/kiffclasses (its SOURCE names the commit)",
+ "commit": "3f3fb9711a0dc09b473436ad72fc8d9434c29bc9",
+ "awaiting_pin": [
+  "stripe.json",
+  "supabase.json"
+ ],
+ "tables": [
+  {
+   "file": "agent-mail.json",
+   "sha256":
+    "2e2ac80e5398ae16bf71b8b5ed383281dffe9cb21f90774fa2fcde4f1f3f4324"
+  },
+  {
+   "file": "airtable.json",
+   "sha256":
+    "3bd054710d28cc3fb1f1b31fc8d712ab8ba429c2eafd39928ec0b2f37df2b56d"
+  },
+  {
+   "file": "asana.json",
+   "sha256":
+    "0711ee059a4569fc02687dcac6a540e3d469dd8d27716275bde349215e7b8781"
+  },
+  {
+   "file": "browser.json",
+   "sha256":
+    "fb07ef76ae39ef686a348fee7b4c40204bacdc03ee4bb48b000f75080d262a24"
+  },
+  {
+   "file": "cal.json",
+   "sha256":
+    "02b5e6f981ae5fb1716d8c704cd6ac12e0e4f21d0d5ee3cedda50831b0f66d46"
+  },
+  {
+   "file": "calendly.json",
+   "sha256":
+    "563123f87e999058aa04516ff349929fb1401c46db3f573978b59feb6ec25585"
+  },
+  {
+   "file": "discordbot.json",
+   "sha256":
+    "f9a8359668bb6e5a9de2bac182fd0b95413526d219cbd54aa38acc7aaf57ee86"
+  },
+  {
+   "file": "dropbox.json",
+   "sha256":
+    "461a724668d9c1bddb838965966494f62a26233ba778391dc8b64badd1002476"
+  },
+  {
+   "file": "excel.json",
+   "sha256":
+    "768dff45ca9ab57d08bf06d795ed8d68cede69eab73944e2a319a69d368c1488"
+  },
+  {
+   "file": "figma.json",
+   "sha256":
+    "b496f1cae649e6a671d890925ceb64cedb1bef9aae68467857a876e49e211d37"
+  },
+  {
+   "file": "github.json",
+   "sha256":
+    "b226bcc2d3f1275b8b3157fa258834c07370266e48ee50fe1cfaf89c64b6e6cd"
+  },
+  {
+   "file": "gmail.json",
+   "sha256":
+    "4c675d9c0f4c59262d5fd6388d5988ac81f4b1767ba6f35d837978b2dc2b11cd"
+  },
+  {
+   "file": "google-analytics.json",
+   "sha256":
+    "0ed4a5547d06f85f804e4746692879f616ef0b0cbd8b2d0175b5aae7301c3918"
+  },
+  {
+   "file": "googledrive.json",
+   "sha256":
+    "b09decbe3e895ad84cb7ee198a4c3d41a6965407b14256b5fbbd528d30cc1fac"
+  },
+  {
+   "file": "googlesheets.json",
+   "sha256":
+    "9c38da500dae4d06701e85699faf2d8a401f0a74b180971da7090b5b7a319e69"
+  },
+  {
+   "file": "googlesuper.json",
+   "sha256":
+    "34300e8854cbe8ffd6c85c9c59f8b4e1b8cf9766e00660962de3fb7bd454b2e1"
+  },
+  {
+   "file": "kiff-eval-connect-desk.json",
+   "sha256":
+    "90d0814387c6d0688e1eeab74316dfe473d11b168f83c71ff97b1c39b0b0cd52"
+  },
+  {
+   "file": "kiff-eval-desk.json",
+   "sha256":
+    "72993c8ef9d3dcd7920b56274ce33a7dda3e8ee1ac66031f8a25e2bc4b5b547a"
+  },
+  {
+   "file": "microsoft-teams.json",
+   "sha256":
+    "be1dd712059d0cecde40e732896dcc22964f26719ba9e288dc83c7df4e71247f"
+  },
+  {
+   "file": "monday.json",
+   "sha256":
+    "e1d3dcb3c9124d19cee60caee33579970bf406b865908e81143bd0cf09ebe757"
+  },
+  {
+   "file": "one-drive.json",
+   "sha256":
+    "4c453fb8288eea05864e00d91bc7686af07ded7ee4576098b1b9b43ccc490e88"
+  },
+  {
+   "file": "outlook.json",
+   "sha256":
+    "e8848119bcefac0dd077cbcddf4b685f9e9922f058dd84daad8b042c55ee71ab"
+  },
+  {
+   "file": "qonto.json",
+   "sha256":
+    "89546614b674ef2f5e3f434c337859dc0f8416656f629efe32042aac747316b7"
+  },
+  {
+   "file": "quickbooks.json",
+   "sha256":
+    "46e6e64c009e7fa9b3f03e4372dbe8ec638b1ac82e194867b95b70fef1316851"
+  },
+  {
+   "file": "sentry.json",
+   "sha256":
+    "5a4aaba1b636af06ae7180c23970c66bfb84cb7e6e92ad449013db09ca70fcf1"
+  },
+  {
+   "file": "shopify.json",
+   "sha256":
+    "12d03ac12ed599db4c96816b696061ab8ffc5f8a7d00ac758c199e321a64e98a"
+  },
+  {
+   "file": "slack.json",
+   "sha256":
+    "df8a7a4766eed78c11057339d76c3aff1e173dc0f1b0dfe2366260765a042eae"
+  },
+  {
+   "file": "slackbot.json",
+   "sha256":
+    "2b3cdcddc813e681d372e3431121faab935b794962a56377e18917d5de6df996"
+  },
+  {
+   "file": "stripe.json",
+   "sha256":
+    "443435ae6d310fa11d46d8b200c2bac9d3bf40fcde95b36e21bde7d78b218ff6"
+  },
+  {
+   "file": "supabase.json",
+   "sha256":
+    "e8825f5fadae408e818e9b794817f878db5805637915682c99c102ea4ca4feac"
+  },
+  {
+   "file": "wrike.json",
+   "sha256":
+    "c0673b17598f7d0e572503f814dc1716bb95dd7dfe7ca308d9b5b359afac5651"
+  },
+  {
+   "file": "zoom.json",
+   "sha256":
+    "d5f7e5838b7033bcbee79c224c070650bf6653568499ea3e39f78f7abd7460ae"
+  }
+ ]
+}

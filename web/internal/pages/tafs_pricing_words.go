@@ -100,7 +100,7 @@ var tafsPricingByLang = map[string]tafsPricingWords{
 		QCancel:           "What happens if I cancel, and how long is my data kept?",
 		ACancelF:          "Your plan runs to the end of the period you paid for. After that, your tafs stop running, but your account stays: you can sign in and choose a plan again, and your tafs and packs are still there. A taf's runs, chats, reports and files are kept for {days} days, and the approvals and payments on its signed Record until you delete your account. If you delete your account, we delete its data as our Privacy Policy says.",
 		QRefund:           "Can I get a refund on a pack?",
-		ARefund:           "A pack bought on kiff.dev is refunded on request within 14 days of its purchase, for the credits it has left. Credits already used aren't refunded. A pack bought in the App Store or Google Play is refunded under that store's own terms.",
+		ARefund:           "A pack bought on kiff.dev is refunded on request within 14 days of its purchase, for the credits it has left. Credits already used aren't refunded. To withdraw or to ask for a refund, write to support@kiff.dev from the email address on your account. A pack bought in the App Store or Google Play is refunded under that store's own terms.",
 		QWhich:            "Which apps can a taf use, and does any cost more?",
 		AWhich:            "A taf works in the apps you connect from the list in the tafs app. No app costs more than another: a credit counts only the AI a run uses, so what matters is how much work a run does, not which app it's in.",
 		Who: map[string]string{
@@ -201,7 +201,7 @@ var tafsPricingByLang = map[string]tafsPricingWords{
 		QCancel:           "Was passiert, wenn ich kündige, und wie lange werden meine Daten aufbewahrt?",
 		ACancelF:          "Dein Plan läuft bis zum Ende des Zeitraums, den du bezahlt hast. Danach laufen deine tafs nicht mehr, aber dein Konto bleibt: Du kannst dich anmelden und wieder einen Plan wählen, und deine tafs und Pakete sind noch da. Läufe, Chats, Berichte und Dateien eines tafs werden {days} Tage aufbewahrt, die Genehmigungen und Zahlungen in seinem signierten Protokoll, bis du dein Konto löschst. Löschst du dein Konto, löschen wir seine Daten, wie es unsere Datenschutzerklärung beschreibt.",
 		QRefund:           "Bekomme ich für ein Paket mein Geld zurück?",
-		ARefund:           "Ein auf kiff.dev gekauftes Paket wird auf Anfrage innerhalb von 14 Tagen nach dem Kauf erstattet, für die Credits, die noch übrig sind. Bereits verbrauchte Credits werden nicht erstattet. Ein im App Store oder bei Google Play gekauftes Paket wird nach den Bedingungen des jeweiligen Stores erstattet.",
+		ARefund:           "Ein auf kiff.dev gekauftes Paket wird auf Anfrage innerhalb von 14 Tagen nach dem Kauf erstattet, für die Credits, die noch übrig sind. Bereits verbrauchte Credits werden nicht erstattet. Um zu widerrufen oder eine Erstattung zu verlangen, schreib an support@kiff.dev von der E-Mail-Adresse deines Kontos. Ein im App Store oder bei Google Play gekauftes Paket wird nach den Bedingungen des jeweiligen Stores erstattet.",
 		QWhich:            "Welche Apps kann ein taf nutzen, und kostet eine davon mehr?",
 		AWhich:            "Ein taf arbeitet in den Apps, die du aus der Liste in der tafs-App verbindest. Keine App kostet mehr als eine andere: Ein Credit zählt nur die KI, die ein Lauf nutzt. Es kommt also darauf an, wie viel Arbeit ein Lauf macht, nicht, in welcher App.",
 		Who: map[string]string{
@@ -302,7 +302,7 @@ var tafsPricingByLang = map[string]tafsPricingWords{
 		QCancel:           "Que se passe-t-il si je résilie, et combien de temps mes données sont-elles conservées ?",
 		ACancelF:          "Votre offre court jusqu'à la fin de la période payée. Ensuite, vos tafs ne s'exécutent plus, mais votre compte reste : vous pouvez vous connecter et choisir à nouveau une offre, et vos tafs et vos packs sont toujours là. Les exécutions, discussions, rapports et fichiers d'un taf sont conservés {days} jours, et les approbations et paiements de son Registre signé jusqu'à la suppression de votre compte. Si vous supprimez votre compte, nous supprimons ses données comme l'indique notre politique de confidentialité.",
 		QRefund:           "Puis-je être remboursé d'un pack ?",
-		ARefund:           "Un pack acheté sur kiff.dev est remboursé sur demande dans les 14 jours suivant son achat, pour les crédits qui lui restent. Les crédits déjà utilisés ne sont pas remboursés. Un pack acheté dans l'App Store ou sur Google Play est remboursé selon les conditions de cette boutique.",
+		ARefund:           "Un pack acheté sur kiff.dev est remboursé sur demande dans les 14 jours suivant son achat, pour les crédits qui lui restent. Les crédits déjà utilisés ne sont pas remboursés. Pour vous rétracter ou demander un remboursement, écrivez à support@kiff.dev depuis l'adresse e-mail de votre compte. Un pack acheté dans l'App Store ou sur Google Play est remboursé selon les conditions de cette boutique.",
 		QWhich:            "Quelles apps un taf peut-il utiliser, et l'une coûte-t-elle plus ?",
 		AWhich:            "Un taf travaille dans les apps que vous connectez depuis la liste de l'app tafs. Aucune app ne coûte plus qu'une autre : un crédit ne compte que l'IA qu'utilise une exécution, donc ce qui compte, c'est la quantité de travail d'une exécution, pas l'app où elle a lieu.",
 		Who: map[string]string{
@@ -403,7 +403,7 @@ var tafsPricingByLang = map[string]tafsPricingWords{
 		QCancel:           "¿Qué pasa si cancelo, y cuánto tiempo se guardan mis datos?",
 		ACancelF:          "Tu plan sigue hasta el final del periodo que pagaste. Después, tus tafs dejan de ejecutarse, pero tu cuenta sigue: puedes iniciar sesión y volver a elegir un plan, y tus tafs y tus paquetes siguen ahí. Las ejecuciones, chats, informes y archivos de un taf se guardan {days} días, y las aprobaciones y pagos de su Registro firmado hasta que elimines tu cuenta. Si eliminas tu cuenta, eliminamos sus datos como indica nuestra Política de privacidad.",
 		QRefund:           "¿Me devuelven el dinero de un paquete?",
-		ARefund:           "Un paquete comprado en kiff.dev se reembolsa si lo pides en los 14 días siguientes a su compra, por los créditos que le quedan. Los créditos ya usados no se reembolsan. Un paquete comprado en App Store o Google Play se reembolsa según las condiciones de esa tienda.",
+		ARefund:           "Un paquete comprado en kiff.dev se reembolsa si lo pides en los 14 días siguientes a su compra, por los créditos que le quedan. Los créditos ya usados no se reembolsan. Para desistir o pedir un reembolso, escribe a support@kiff.dev desde la dirección de correo de tu cuenta. Un paquete comprado en App Store o Google Play se reembolsa según las condiciones de esa tienda.",
 		QWhich:            "¿Qué apps puede usar un taf, y alguna cuesta más?",
 		AWhich:            "Un taf trabaja en las apps que conectas desde la lista de la app tafs. Ninguna app cuesta más que otra: un crédito solo cuenta la IA que usa una ejecución, así que lo que importa es cuánto trabajo hace una ejecución, no en qué app.",
 		Who: map[string]string{
@@ -504,7 +504,7 @@ var tafsPricingByLang = map[string]tafsPricingWords{
 		QCancel:           "Che cosa succede se annullo, e per quanto tempo vengono conservati i miei dati?",
 		ACancelF:          "Il tuo piano dura fino alla fine del periodo che hai pagato. Dopo, i tuoi tafs non vengono più eseguiti, ma il tuo account resta: puoi accedere e scegliere di nuovo un piano, e i tuoi tafs e i tuoi pacchetti sono ancora lì. Esecuzioni, chat, report e file di un taf vengono conservati per {days} giorni, e le approvazioni e i pagamenti del suo Registro firmato finché non elimini l'account. Se elimini l'account, eliminiamo i suoi dati come dice la nostra Informativa sulla privacy.",
 		QRefund:           "Posso avere un rimborso per un pacchetto?",
-		ARefund:           "Un pacchetto acquistato su kiff.dev viene rimborsato su richiesta entro 14 giorni dall'acquisto, per i crediti che gli restano. I crediti già usati non vengono rimborsati. Un pacchetto acquistato nell'App Store o su Google Play viene rimborsato secondo le condizioni di quello store.",
+		ARefund:           "Un pacchetto acquistato su kiff.dev viene rimborsato su richiesta entro 14 giorni dall'acquisto, per i crediti che gli restano. I crediti già usati non vengono rimborsati. Per recedere o chiedere un rimborso, scrivi a support@kiff.dev dall'indirizzo email del tuo account. Un pacchetto acquistato nell'App Store o su Google Play viene rimborsato secondo le condizioni di quello store.",
 		QWhich:            "Quali app può usare un taf, e qualcuna costa di più?",
 		AWhich:            "Un taf lavora nelle app che colleghi dall'elenco nell'app tafs. Nessuna app costa più di un'altra: un credito conta solo l'IA che un'esecuzione usa, quindi conta quanto lavoro fa un'esecuzione, non in quale app.",
 		Who: map[string]string{
@@ -605,7 +605,7 @@ var tafsPricingByLang = map[string]tafsPricingWords{
 		QCancel:           "O que acontece se cancelar, e durante quanto tempo são guardados os meus dados?",
 		ACancelF:          "O seu plano continua até ao fim do período que pagou. Depois disso, os seus tafs deixam de ser executados, mas a sua conta fica: pode iniciar sessão e escolher de novo um plano, e os seus tafs e pacotes continuam lá. As execuções, conversas, relatórios e ficheiros de um taf são guardados durante {days} dias, e as aprovações e pagamentos do Registo assinado do taf até eliminar a sua conta. Se eliminar a sua conta, eliminamos os dados dela como diz a nossa Política de Privacidade.",
 		QRefund:           "Posso pedir o reembolso de um pacote?",
-		ARefund:           "Um pacote comprado em kiff.dev é reembolsado a pedido no prazo de 14 dias após a compra, pelos créditos que lhe restam. Os créditos já usados não são reembolsados. Um pacote comprado na App Store ou no Google Play é reembolsado segundo os termos dessa loja.",
+		ARefund:           "Um pacote comprado em kiff.dev é reembolsado a pedido no prazo de 14 dias após a compra, pelos créditos que lhe restam. Os créditos já usados não são reembolsados. Para exercer o direito de livre resolução ou pedir um reembolso, escreva para support@kiff.dev a partir do endereço de email da sua conta. Um pacote comprado na App Store ou no Google Play é reembolsado segundo os termos dessa loja.",
 		QWhich:            "Que apps pode um taf usar, e alguma custa mais?",
 		AWhich:            "Um taf trabalha nas apps que liga a partir da lista na app tafs. Nenhuma app custa mais do que outra: um crédito conta só a IA que uma execução usa, por isso o que importa é quanto trabalho uma execução faz, não em que app.",
 		Who: map[string]string{
@@ -706,7 +706,7 @@ var tafsPricingByLang = map[string]tafsPricingWords{
 		QCancel:           "Wat gebeurt er als ik opzeg, en hoe lang worden mijn gegevens bewaard?",
 		ACancelF:          "Je abonnement loopt tot het einde van de periode die je hebt betaald. Daarna draaien je tafs niet meer, maar je account blijft: je kunt inloggen en opnieuw een abonnement kiezen, en je tafs en pakketten zijn er nog. Runs, chats, rapporten en bestanden van een taf worden {days} dagen bewaard, en de goedkeuringen en betalingen in zijn ondertekende Logboek tot je je account verwijdert. Verwijder je je account, dan verwijderen we de gegevens ervan zoals ons privacybeleid zegt.",
 		QRefund:           "Krijg ik mijn geld terug voor een pakket?",
-		ARefund:           "Een pakket dat je op kiff.dev koopt, wordt op verzoek binnen 14 dagen na aankoop terugbetaald, voor de credits die er nog over zijn. Credits die al gebruikt zijn, worden niet terugbetaald. Een pakket dat je in de App Store of Google Play koopt, wordt terugbetaald volgens de voorwaarden van die store.",
+		ARefund:           "Een pakket dat je op kiff.dev koopt, wordt op verzoek binnen 14 dagen na aankoop terugbetaald, voor de credits die er nog over zijn. Credits die al gebruikt zijn, worden niet terugbetaald. Om de aankoop te herroepen of terugbetaling te vragen, schrijf je naar support@kiff.dev vanaf het e-mailadres van je account. Een pakket dat je in de App Store of Google Play koopt, wordt terugbetaald volgens de voorwaarden van die store.",
 		QWhich:            "Welke apps kan een taf gebruiken, en kost er een meer?",
 		AWhich:            "Een taf werkt in de apps die je koppelt uit de lijst in de tafs-app. Geen app kost meer dan een andere: een credit telt alleen de AI die een run gebruikt, dus het gaat erom hoeveel werk een run doet, niet in welke app.",
 		Who: map[string]string{
@@ -807,7 +807,7 @@ var tafsPricingByLang = map[string]tafsPricingWords{
 		QCancel:           "Co się stanie, gdy anuluję, i jak długo są przechowywane moje dane?",
 		ACancelF:          "Twój plan działa do końca opłaconego okresu. Potem Twoje tafs przestają działać, ale konto zostaje: możesz się zalogować i znów wybrać plan, a Twoje tafs i pakiety nadal tam są. Uruchomienia, czaty, raporty i pliki tafa są przechowywane przez {days} dni, a zgody i płatności w jego podpisanym Rejestrze do usunięcia Twojego konta. Jeśli usuniesz konto, usuwamy jego dane zgodnie z naszą Polityką prywatności.",
 		QRefund:           "Czy mogę dostać zwrot pieniędzy za pakiet?",
-		ARefund:           "Za pakiet kupiony na kiff.dev zwracamy pieniądze na prośbę w ciągu 14 dni od zakupu, za kredyty, które w nim zostały. Za kredyty już zużyte zwrotu nie ma. Za pakiet kupiony w App Store lub Google Play zwrot odbywa się na warunkach tego sklepu.",
+		ARefund:           "Za pakiet kupiony na kiff.dev zwracamy pieniądze na prośbę w ciągu 14 dni od zakupu, za kredyty, które w nim zostały. Za kredyty już zużyte zwrotu nie ma. Aby odstąpić od umowy albo poprosić o zwrot, napisz na support@kiff.dev z adresu e-mail swojego konta. Za pakiet kupiony w App Store lub Google Play zwrot odbywa się na warunkach tego sklepu.",
 		QWhich:            "Z jakich aplikacji może korzystać taf i czy któraś kosztuje więcej?",
 		AWhich:            "Taf działa w aplikacjach, które połączysz z listy w aplikacji tafs. Żadna aplikacja nie kosztuje więcej niż inna: kredyt liczy tylko AI, której używa uruchomienie, więc liczy się to, ile pracy wykonuje uruchomienie, a nie w jakiej aplikacji.",
 		Who: map[string]string{

@@ -203,10 +203,11 @@
   },
   {
    "name": "SLACKBOT_DOWNLOAD_FILE",
-   "class": "read",
-   "kind": "read",
-   "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "does": "lets_in",
+   "why": "Downloads the file and answers a publicly accessible URL to it (the connection service's own description: \"Tool to download Slack file content and convert it to a publicly accessible URL\"): whoever holds the URL opens the file with no Slack sign-in, so it hands out a link and asks every call."
   },
   {
    "name": "SLACKBOT_EDIT_CANVAS",
