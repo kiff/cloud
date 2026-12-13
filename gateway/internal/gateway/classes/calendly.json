@@ -1,0 +1,21 @@
+{
+ "app": "calendly",
+ "what": "Calendly (calendly): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
+ "rule": [
+  "A call that answers a link anyone holding it can use is never a plain write: it's irreversible and asks its owner on every call (hands_out)."
+ ],
+ "tools": [
+  {
+   "name": "CALENDLY_CREATE_SCHEDULING_LINK",
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Calls Calendly's POST /scheduling_links, whose answer is resource.booking_url, the scheduling link: an invitee opens it with no sign-in and books the owner's event type, up to max_event_count times. So each call hands out a booking of the owner's time, as Cal.com's private link update does."
+  },
+  {
+   "name": "CALENDLY_CREATE_SINGLE_USE_SCHEDULING_LINK",
+   "hands_out": "link",
+   "class": "irreversible",
+   "why": "Calls Calendly's POST /scheduling_links (\"Create Single-Use Scheduling Link\"), whose answer is resource.booking_url: an invitee opens it with no sign-in and books the owner's event type, up to max_event_count times. So each call hands out a booking of the owner's time, as Cal.com's private link update does."
+  }
+ ]
+}
