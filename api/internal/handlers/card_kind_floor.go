@@ -58,11 +58,11 @@ func kindBelowFloor(m mandate.Mandate, classes map[string]tooloutcome.ToolClass)
 }
 
 // withKindFloors puts each gateway tool's class (tool_class) and floor
-// (kind_floor) on a drafted Card's grants as shown. The class is the lowest
-// kind a draft may carry: only the person lowers it, on the phone, never a
-// drafter. The floor is the lowest the person may sign, so the app offers
-// only the kinds KIFF keeps; a tool whose floor is its class is one nothing
-// lets anyone lower.
+// (kind_floor) on a drafted Card's grants as shown, for reading only. KIFF
+// refuses a kind below the floor (kindBelowFloor), never one below the
+// class: tafs cloud's draft check reads tool_class to hold a drafter to it,
+// and the apps offer the kinds from kind_floor up. A tool whose floor is its
+// class is one no Card may lower.
 func withKindFloors(card map[string]any, classes map[string]tooloutcome.ToolClass) {
 	if d, _ := card["domain"].(string); d != "" && !strings.EqualFold(d, gatewayDomain) {
 		return
