@@ -51,7 +51,7 @@ var watchIT = watchWords{
 		Head: "5. Quando l'orologio è bloccato",
 		Items: []string{
 			"Le schede mostrano solo «tafs» e «Sblocca per parlare», e un avviso mostra solo «Un taf ti aspetta». Wear OS blocca l'orologio quando lo togli dal polso.",
-			"Su un orologio precedente a Wear OS 4, o se Android ha chiuso l'app, la scheda «Parla» può ancora mostrare i suoi nomi per un massimo di 15 minuti dopo il blocco dell'orologio.",
+			"La scheda «Parla» può ancora mostrare i suoi nomi per un massimo di 2 minuti dopo il blocco dell'orologio.",
 			"Sbloccato, un avviso mostra ciò che mostra quello del telefono: quale taf e cosa chiede, il che può indicare un importo, un esercente o una persona.",
 			"Su un Apple Watch, gli avvisi sono quelli del tuo iPhone, quindi è l'impostazione delle anteprime dell'iPhone a decidere cosa mostrano. Con le anteprime nascoste, che è l'impostazione dell'iPhone quando è bloccato se non la cambi, un avviso mostra solo «Un taf ti aspetta».",
 		},

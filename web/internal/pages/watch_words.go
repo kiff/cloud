@@ -91,7 +91,7 @@ var watchEN = watchWords{
 		Head: "5. When your watch is locked",
 		Items: []string{
 			"The tiles show only “tafs” and “Unlock to talk”, and an alert shows only “A taf needs you”. Wear OS locks your watch when you take it off your wrist.",
-			"On a watch older than Wear OS 4, or if Android has closed the app, the Talk tile can still show its names for up to 15 minutes after your watch locks.",
+			"The Talk tile can still show its names for up to 2 minutes after your watch locks.",
 			"Unlocked, an alert shows what your phone's does: which taf and what it wants, which can name an amount, a merchant or a person.",
 			"On an Apple Watch, alerts are your iPhone's, so your iPhone's preview setting decides what they show. With previews hidden, which is the iPhone's setting when it's locked unless you change it, an alert shows only “A taf needs you”.",
 		},

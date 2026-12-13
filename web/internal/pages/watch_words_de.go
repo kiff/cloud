@@ -51,7 +51,7 @@ var watchDE = watchWords{
 		Head: "5. Wenn deine Uhr gesperrt ist",
 		Items: []string{
 			"Die Ansichten zeigen nur „tafs“ und „Zum Sprechen entsperren“, und eine Benachrichtigung nur „Ein taf braucht dich“. Wear OS sperrt deine Uhr, wenn du sie vom Handgelenk nimmst.",
-			"Auf einer Uhr vor Wear OS 4 oder wenn Android die App beendet hat, kann die Ansicht „Sprechen“ ihre Namen nach dem Sperren deiner Uhr noch bis zu 15 Minuten lang zeigen.",
+			"Nach dem Sperren deiner Uhr kann die Ansicht „Sprechen“ ihre Namen noch bis zu 2 Minuten lang zeigen.",
 			"Entsperrt zeigt eine Benachrichtigung, was die auf deinem Handy zeigt: welcher taf und was er will, was einen Betrag, einen Händler oder eine Person nennen kann.",
 			"Auf einer Apple Watch sind die Benachrichtigungen die deines iPhones, also entscheidet die Vorschau-Einstellung deines iPhones, was sie zeigen. Mit ausgeblendeten Vorschauen, der Einstellung des iPhones, wenn es gesperrt ist, sofern du sie nicht änderst, zeigt eine Benachrichtigung nur „Ein taf braucht dich“.",
 		},

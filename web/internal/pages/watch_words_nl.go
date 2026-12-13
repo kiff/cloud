@@ -51,7 +51,7 @@ var watchNL = watchWords{
 		Head: "5. Als je horloge vergrendeld is",
 		Items: []string{
 			"De tegels tonen alleen “tafs” en “Ontgrendel om te praten”, en een melding alleen “Een taf wacht op jou”. Wear OS vergrendelt je horloge als je het van je pols haalt.",
-			"Op een horloge van vóór Wear OS 4, of als Android de app heeft gesloten, kan de tegel ‘Praten’ zijn namen nog tot 15 minuten tonen nadat je horloge vergrendelt.",
+			"De tegel ‘Praten’ kan zijn namen nog tot 2 minuten tonen nadat je horloge vergrendelt.",
 			"Ontgrendeld toont een melding wat die van je telefoon toont: welk taf en wat het wil, wat een bedrag, een verkoper of een persoon kan noemen.",
 			"Op een Apple Watch zijn de meldingen die van je iPhone, dus bepaalt de voorvertoningsinstelling van je iPhone wat ze tonen. Met verborgen voorvertoningen, de instelling van de iPhone als hij vergrendeld is tenzij je die wijzigt, toont een melding alleen “Een taf wacht op jou”.",
 		},
