@@ -794,6 +794,9 @@ func (h *MandatesHandler) prepareCard(r *http.Request, tenantID string, body man
 	if err := mandate.Validate(m, actions); err != nil {
 		return mandate.Mandate{}, http.StatusBadRequest, err.Error()
 	}
+	if status, msg := h.kindFloorRefusal(r, tenantID, m); status != 0 {
+		return mandate.Mandate{}, status, msg
+	}
 	// Record the domain's immutable id, so the card follows the
 	// domain through a rename. A card with no domain stays unscoped.
 	if m.Domain != "" {

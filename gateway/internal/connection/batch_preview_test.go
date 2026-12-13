@@ -61,12 +61,12 @@ func TestABatchPreviewWordsTheDraftOverTheContractTheBatchApplies(t *testing.T) 
 		t.Fatalf("the preview sent the classes of %d tools: %+v", len(p.classes), p.classes)
 	}
 	for name, sent := range p.classes {
-		var class string
+		var class, floor string
 		var opens []byte
 		var conditioned bool
-		if err := r.store.Pool.QueryRow(context.Background(), `SELECT class, class_opens, class_conditioned FROM gateway.tools WHERE tenant_id = 'tenant-a' AND name = $1`, name).Scan(&class, &opens, &conditioned); err != nil ||
-			class != sent.Class || string(opens) != string(sent.Opens) || conditioned != sent.Conditioned {
-			t.Errorf("%s: sent %+v, stored %q %s %v (%v)", name, sent, class, opens, conditioned, err)
+		if err := r.store.Pool.QueryRow(context.Background(), `SELECT class, class_opens, class_conditioned, class_floor FROM gateway.tools WHERE tenant_id = 'tenant-a' AND name = $1`, name).Scan(&class, &opens, &conditioned, &floor); err != nil ||
+			class != sent.Class || string(opens) != string(sent.Opens) || conditioned != sent.Conditioned || floor == "" || floor != sent.Floor {
+			t.Errorf("%s: sent %+v, stored %q %s %v floor %q (%v)", name, sent, class, opens, conditioned, floor, err)
 		}
 	}
 

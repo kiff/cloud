@@ -20,3 +20,26 @@ func TestANarrowOpeningComesFromTheTablesCategory(t *testing.T) {
 		t.Fatalf("refund: %+v", r)
 	}
 }
+
+// The record keeps the tool's floor, the lowest kind a Card may sign for it
+// (ClassFloor of its class): the class itself where a table, a mark or money
+// says what the tool does, one step down where only its name does.
+func TestTheClassRecordKeepsTheToolsFloor(t *testing.T) {
+	for _, c := range []struct {
+		tool  Tool
+		floor Class
+	}{
+		{Tool{Name: "status", App: "qonto", VendorTool: "change_client_invoice_status"}, ClassIrreversible},
+		{Tool{Name: "refund"}, ClassMoney},
+		{Tool{Name: "list_notes", ReadOnly: true}, ClassRead},
+		{Tool{Name: "delete_note"}, ClassIrreversible},
+		{Tool{Name: "delete_note", DestructiveHint: true}, ClassDelete},
+		{Tool{Name: "publish_post"}, ClassWrite},
+	} {
+		r := c.tool.ClassRecord()
+		cl, by := c.tool.ClassBy()
+		if r.Floor != string(c.floor) || r.Floor != string(c.tool.ClassFloor(cl, by)) {
+			t.Errorf("%s (%s): floor %q, want %q", c.tool.Name, r.Class, r.Floor, c.floor)
+		}
+	}
+}

@@ -187,6 +187,9 @@ func (h *MandatesHandler) draftCards(r *http.Request, tenantID, agentID string, 
 			return draftPlan{}, http.StatusBadRequest, "card " + strconv.Itoa(i) + ": " + err.Error()
 		}
 		m, status, msg := h.prepareCard(r, tenantID, body)
+		if status == 0 {
+			status, msg = h.draftKindRefusal(r, tenantID, m)
+		}
 		if status != 0 {
 			return draftPlan{}, status, "card " + strconv.Itoa(i) + ": " + msg
 		}
@@ -663,7 +666,8 @@ func (h *MandatesHandler) draftViewFor(r *http.Request, tenantID string, d agent
 	v := draftView(d, wordsIn(replyLanguage(r)))
 	// The tools whose write no review proves: an opening on one reads that
 	// its app doesn't say what it does.
-	unproved := h.unprovedTools(r, tenantID)
+	classes, classesRead := h.toolClassesRead(r, tenantID)
+	unproved := unprovedOf(classes, classesRead)
 	if t := trialSummary(d, h.now()); t != nil {
 		v["trial"] = t // its latest trial (kiff/tafs#173)
 	}
@@ -736,6 +740,7 @@ func (h *MandatesHandler) draftViewFor(r *http.Request, tenantID string, d agent
 			continue
 		}
 		h.shapeCard(r, tenantID, body, shown, actionsByDomain, titles)
+		withKindFloors(shown, classes)
 		// What happens past a limit, as the Card would be issued: the draft's
 		// own policy, else, on a revision, the Card in force's (omitting it
 		// keeps it), else the owner's, as for any new Card.

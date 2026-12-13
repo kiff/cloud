@@ -305,6 +305,13 @@ ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_unknown boolean NOT NUL
 -- what it does, never that it can't be undone. Written again at each gateway
 -- start.
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_unproved boolean NOT NULL DEFAULT false;
+-- class_floor: the lowest kind a Card may sign for the tool (gateway
+-- Tool.ClassFloor of its class): the class itself unless only the tool's
+-- name says what it does, then one step down (delete to irreversible,
+-- irreversible to write), never to a read. KIFF refuses a Card whose kind is
+-- lower when it's issued; each call still sends its own floor. '' with class
+-- '': not known yet. Written again at each gateway start.
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_floor text NOT NULL DEFAULT '';
 
 -- What a relay changed on a tool it registered (PATCH /v1/connections/{name}):
 -- the relay-owned fields (app, destructive_hint, vendor_pins) before and

@@ -2,9 +2,12 @@
 
 > tafs is an AI agent app for businesses, made by KIFF. Its agents do routine work in the apps you already use, such as email, customer replies, lead follow-up and scheduling, each within limits you set on its Card, and anything outside those limits waits for your yes.
 
-- [tafs](https://kiff.dev/tafs): what a taf is, what it does and what it costs.
+- [tafs](https://kiff.dev/tafs): what a taf is, what it does and what it costs, and five questions people ask first (how it helps, buying, the watch, the apps, plans).
 - [Get tafs](https://kiff.dev/tafs/download): the apps for iPhone and iPad, Android, macOS, Windows and Linux.
 - [tafs pricing](https://kiff.dev/tafs/pricing): Solo, Solo Plus and Solo Max and credit packs in euros with VAT included, and Company in euros plus VAT.
+- [Support desk](https://kiff.dev/tafs/desks/support): KIFF's own support mail: a taf drafts each answer from its notes, and a person at KIFF sends it.
+- [Refunds desk](https://kiff.dev/tafs/desks/refunds): coming next, not running yet. How a taf will propose each refund, which a person approves.
+- [Growth desk](https://kiff.dev/tafs/desks/growth): coming next, not running yet. Read and draft only; nothing goes out without a person.
 
 ## KIFF, the framework under tafs
 

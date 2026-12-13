@@ -13,6 +13,7 @@ import (
 
 	"github.com/kiff/cloud/api/internal/auth"
 	"github.com/kiff/cloud/api/internal/domain"
+	"github.com/kiff/cloud/api/internal/mandate"
 	"github.com/kiff/cloud/api/internal/membership"
 	"github.com/kiff/cloud/api/internal/tooloutcome"
 )
@@ -44,6 +45,9 @@ type overlayClass struct {
 	Opens       []tooloutcome.ToolOpening `json:"opens,omitempty"`
 	Conditioned bool                      `json:"conditioned,omitempty"`
 	Unknown     bool                      `json:"unknown,omitempty"`
+	// Floor is the lowest kind a Card may sign for the tool; the class
+	// itself when not sent.
+	Floor string `json:"floor,omitempty"`
 }
 
 type overlayKey struct{}
@@ -95,10 +99,16 @@ func overlayFor(id auth.Identity, contract string, titles map[string]string, cla
 		if !slices.Contains([]string{"read", "write", "irreversible", "delete", "money"}, c.Class) {
 			return nil, http.StatusBadRequest, "classes: " + name + "'s class is read, write, irreversible, delete or money"
 		}
+		// A floor above its class would refuse every kind the gateway takes;
+		// none is the class itself, as a stored row without one reads.
+		floor := cmp.Or(c.Floor, c.Class)
+		if !slices.Contains([]string{"read", "write", "irreversible", "delete", "money"}, floor) || mandate.ClassRank(floor) > mandate.ClassRank(c.Class) {
+			return nil, http.StatusBadRequest, "classes: " + name + "'s floor is a class no stricter than its own"
+		}
 		if tcs == nil {
 			tcs = map[string]tooloutcome.ToolClass{}
 		}
-		tcs[name] = tooloutcome.ToolClass{Class: c.Class, Opens: c.Opens, Conditioned: c.Conditioned, Unknown: c.Unknown}
+		tcs[name] = tooloutcome.ToolClass{Class: c.Class, Opens: c.Opens, Conditioned: c.Conditioned, Unknown: c.Unknown, Floor: floor}
 	}
 	return &contractOverlay{actions: parsed.Spec.Actions, titles: titles, classes: tcs}, 0, ""
 }
