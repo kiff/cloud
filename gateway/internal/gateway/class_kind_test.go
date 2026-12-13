@@ -69,6 +69,8 @@ func TestATableWhoseKindDisagreesIsNotRead(t *testing.T) {
 		{"hands_out with nothing handed out", `{"name": "ACME_GET_LINK", "class": "irreversible", "kind": "hands_out"}`},
 		{"a link handed out under another kind", `{"name": "ACME_GET_LINK", "class": "irreversible", "kind": "irreversible", "hands_out": "link"}`},
 		{"a kind no one knows", `{"name": "ACME_SEND_NOTE", "class": "irreversible", "kind": "finalise"}`},
+		{"a money kind on a read", `{"name": "ACME_GET_NOTE", "class": "read", "kind": "money"}`},
+		{"a hands_out kind on a money row", `{"name": "ACME_PAY_LINK", "class": "money", "kind": "hands_out", "hands_out": "link"}`},
 		{"a draft with a condition", `{"name": "ACME_SEND_NOTE", "class": "irreversible", "kind": "irreversible", "draft": true, "condition": {"argument": "status", "equals": "draft", "then": "write"}}`},
 		{"a draft with fixed arguments", `{"name": "ACME_SEND_NOTE", "class": "irreversible", "kind": "irreversible", "draft": true, "fixed": {"x": 1}}`},
 	} {
@@ -79,6 +81,15 @@ func TestATableWhoseKindDisagreesIsNotRead(t *testing.T) {
 	twice := table("acme", `{"name": "ACME_GET_NOTE", "class": "read", "kind": "read"}`, `{"name": "ACME_GET_NOTE", "class": "irreversible", "kind": "irreversible", "draft": true}`)
 	if err := withTables(t, map[string]string{"acme.json": twice}); err == nil {
 		t.Error("a tool with a reviewed row and a draft row: the table was read")
+	}
+	draftFirst := table("acme", `{"name": "ACME_GET_NOTE", "class": "irreversible", "kind": "irreversible", "draft": true}`, `{"name": "ACME_GET_NOTE", "class": "read", "kind": "read"}`)
+	if err := withTables(t, map[string]string{"acme.json": draftFirst}); err == nil {
+		t.Error("a tool with a draft row, then a reviewed row: the table was read")
+	}
+	// Two drafts for one tool: the later can't drop the earlier's raise unseen.
+	twoDrafts := table("acme", `{"name": "ACME_GET_NOTE", "class": "irreversible", "kind": "irreversible", "draft": true}`, `{"name": "ACME_GET_NOTE", "class": "read", "kind": "read", "draft": true}`)
+	if err := withTables(t, map[string]string{"acme.json": twoDrafts}); err == nil {
+		t.Error("a tool with two draft rows: the table was read")
 	}
 	opensDraft := `{"app": "acme", "tools": [{"name": "ACME_SEND_NOTE", "class": "irreversible", "kind": "irreversible", "draft": true}],
 		"categories": {"notes": {"opens": [{"name": "ACME_SEND_NOTE", "condition": {"argument": "to", "equals": "me", "then": "write"}}]}}}`
@@ -116,7 +127,8 @@ func TestADraftRowOnlyRaises(t *testing.T) {
 	err := withTables(t, map[string]string{"acme.json": table("acme",
 		`{"name": "ACME_WHO_AM_I", "class": "read", "kind": "read", "draft": true}`,
 		`{"name": "ACME_UPDATE_NOTE", "class": "irreversible", "kind": "irreversible", "draft": true}`,
-		`{"name": "ACME_GET_NOTE", "class": "irreversible", "kind": "hands_out", "hands_out": "link", "draft": true}`)})
+		`{"name": "ACME_GET_NOTE", "class": "irreversible", "kind": "hands_out", "hands_out": "link", "draft": true}`,
+		`{"name": "ACME_PING_SERVER", "class": "irreversible", "kind": "irreversible", "draft": true}`)})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -126,6 +138,11 @@ func TestADraftRowOnlyRaises(t *testing.T) {
 	held := tool("ACME_WHO_AM_I", true)
 	if c, by := held.ClassBy(); c != ClassIrreversible || by != ClassByUnknown {
 		t.Errorf("ACME_WHO_AM_I with a draft kind read: %s by %q, want irreversible by unknown", c, by)
+	}
+	// A draft irreversible row on a tool held as unknown leaves why as it was:
+	// a draft isn't review, so it doesn't clear unknown as a reviewed row does.
+	if c, by := tool("ACME_PING_SERVER", true).ClassBy(); c != ClassIrreversible || by != ClassByUnknown {
+		t.Errorf("ACME_PING_SERVER with a draft irreversible row: %s by %q, want irreversible by unknown", c, by)
 	}
 	update := tool("ACME_UPDATE_NOTE", false)
 	if c, _ := update.ClassBy(); c != ClassIrreversible {
