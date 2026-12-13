@@ -18,6 +18,13 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Calls Figma's GET /v1/files/{file_key}/images, which answers a map from image references to the URLs at which the file's images may be downloaded; Figma's reference says they \"will expire after no more than 14 days\". The URLs are signed storage links: anyone holding one downloads the images placed in the design with no sign-in while it lasts. So the read hands out access, as Wrike's attachment URL does."
+  },
+  {
+   "name": "FIGMA_DOWNLOAD_FIGMA_IMAGES",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (download figma images), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
   }
  ]
 }

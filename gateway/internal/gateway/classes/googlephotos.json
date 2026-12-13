@@ -1,0 +1,16 @@
+{
+ "app": "googlephotos",
+ "what": "Google Photos (googlephotos): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
+ "rule": [
+  "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link."
+ ],
+ "tools": [
+  {
+   "name": "GOOGLEPHOTOS_BATCH_GET_MEDIA_ITEMS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers each media item's baseUrl, which Google says stays active for 60 minutes and points at the photo's or video's bytes: until a read shows the URL needs a sign-in, whoever holds it opens the item, so it hands out a link and asks every call."
+  }
+ ]
+}

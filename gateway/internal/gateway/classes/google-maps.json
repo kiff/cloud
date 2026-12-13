@@ -1,0 +1,17 @@
+{
+ "app": "google-maps",
+ "what": "Google Maps (google-maps): the reviewed rows for the tools whose class their names and their read-only marks get wrong. A tool not listed here is classed by the rules, as before.",
+ "rule": [
+  "A read that answers a credential is never a plain read: whoever holds what it returns can act in the account, with no sign-in, until it's revoked.",
+  "GOOGLE_MAPS_MAPS_EMBED_API answers an embed URL of the form maps/embed/v1/MODE?key=…: Google's Maps Embed API takes the API key in the URL itself, so the answer carries the key. The tool carries the read-only mark, which is true of the call and says nothing of what it hands out."
+ ],
+ "tools": [
+  {
+   "name": "GOOGLE_MAPS_MAPS_EMBED_API",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the Maps Embed URL, which carries the connection's API key in its key parameter: whoever holds the URL calls Google's Maps APIs on that key, billed to its project, until the key is changed, so it hands out a credential and asks every call."
+  }
+ ]
+}
