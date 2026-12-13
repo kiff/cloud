@@ -9,12 +9,14 @@
    "name": "CALENDLY_CREATE_SCHEDULING_LINK",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Calls Calendly's POST /scheduling_links, whose answer is resource.booking_url, the scheduling link: an invitee opens it with no sign-in and books the owner's event type, up to max_event_count times. So each call hands out a booking of the owner's time, as Cal.com's private link update does."
   },
   {
    "name": "CALENDLY_CREATE_SINGLE_USE_SCHEDULING_LINK",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Calls Calendly's POST /scheduling_links (\"Create Single-Use Scheduling Link\"), whose answer is resource.booking_url: an invitee opens it with no sign-in and books the owner's event type, up to max_event_count times. So each call hands out a booking of the owner's time, as Cal.com's private link update does."
   }
  ]

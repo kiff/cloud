@@ -10,36 +10,42 @@
    "name": "SENTRY_LIST_AN_ORGANIZATION_S_CLIENT_KEYS",
    "hands_out": "credential",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Answers each client key's DSN, its secret part included: whoever holds it sends events into the project."
   },
   {
    "name": "SENTRY_RETRIEVE_PROJECT_KEYS_BY_ORG_AND_PROJECT",
    "hands_out": "credential",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Answers the project's client keys' DSNs, their secret parts included: whoever holds one sends events into the project."
   },
   {
    "name": "SENTRY_RETRIEVE_PROJECT_KEY_DETAILS",
    "hands_out": "credential",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Answers a client key's DSN, its secret part included: whoever holds it sends events into the project."
   },
   {
    "name": "SENTRY_CREATE_PROJECT_KEY_WITH_OPTIONAL_RATE_LIMITING",
    "hands_out": "credential",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Creates a client key and answers it, its DSN's secret part included: whoever holds it sends events into the project."
   },
   {
    "name": "SENTRY_UPDATE_PROJECT_KEY_CONFIGURATION",
    "hands_out": "credential",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Changes a client key and answers it, its DSN's secret part included: whoever holds it sends events into the project."
   },
   {
    "name": "SENTRY_RETRIEVE_PAGINATED_REPOSITORY_TOKENS",
    "hands_out": "credential",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Answers the organization's repository tokens themselves: whoever holds one uploads to the project with no sign-in."
   }
  ]

@@ -84,6 +84,19 @@ the alias, unknown and closed. Nothing stored changes.
    that shows a plain read leaving the link out is what would relax it. Held by
    `TestAOneDriveReadThatSelectsTheDownloadURLAsksEveryCall`, `TestAOneDriveItemReadHandsOutTheLinkUnlessItsSelectLeavesItOut`
    and `TestAOneDriveReadThatLeavesTheLinkOutKeepsItsCount`.
+   Every row also says what its call does, its `kind` (`read`, `hands_out`, `write`, `irreversible`, `delete` or `money`;
+   design/class-by-kind.md in the work repository), and the loader refuses a row whose kind disagrees with its class and
+   `hands_out`: `hands_out` only on a row that hands out a credential or a link, classed `irreversible` or `delete`;
+   `money` on a money row, which may hand out too; otherwise the class's own name, on a row that hands out nothing. A
+   wrong or missing kind stops the gateway at start. A kind never lowers a class, since a row only raises: a reviewed
+   `kind: read` on a tool a name raises (a read of users, a gift card) stays raised, and one on a tool held only as
+   unknown stays held as unknown and asks as before. Those last are listed in `heldAsUnknownReads`, so each is seen and
+   decided on its own. A row marked `draft: true` (one no person has checked against the vendor's reference yet) only
+   raises: it never makes a call reviewed, proved, known or named, and it carries no condition, operation, fixed
+   argument, invoice read or category opening. Held by `TestEveryClassTableRowSaysItsKind`,
+   `TestATableWhoseKindDisagreesIsNotRead`, `TestAReviewedReadKindNeverLowersWhatTheNameSays`,
+   `TestADraftRowOnlyRaises` and `TestAReadRowOnAToolHeldAsUnknownIsListed`. Qonto's rows keep what their call finalises,
+   sends or shares as `effect`.
    It's `write` only when its name has a verb this list knows (create, update,
    add, set, move, upload, attach and the like) and nothing raised it.
 5. **The connection's money mark** (a profile's `money: true`): `money`, as today.

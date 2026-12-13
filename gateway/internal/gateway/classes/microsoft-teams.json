@@ -9,6 +9,7 @@
    "name": "MICROSOFT_TEAMS_CREATE_DRIVE_UPLOAD_SESSION",
    "hands_out": "link",
    "class": "irreversible",
+   "kind": "hands_out",
    "why": "Answers an uploadUrl that takes the file's bytes with no sign-in: anyone holding it writes into the person's drive until it expires, so it hands out access."
   }
  ]
