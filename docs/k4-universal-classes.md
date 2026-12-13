@@ -277,6 +277,21 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
       checks a Card (the floor, a lowering with no words, the editor rule) and needs a session that manages Cards; it
       asks for no signature, since nothing changes.
     - With the classes unread, a Card in force shows no such line and no digest, since KIFF can't tell.
+    - **The setup's one approval:** the person picks kinds where they confirm the draft, not on a change sheet after.
+      `GET /v1/me/agent-drafts/{id}?kind=<action>:<kind>` (once for each pick) answers the draft's view with the picks
+      written into its Cards as shown, so each Card's "You said…" lines and `kinds_said` are the ones the confirm is held
+      to. `POST /v1/me/agent-drafts/{id}/confirm` then takes `kinds: {"<action>": "<kind>"}` and `kinds_said:
+      {"<card id>": "sha256:…"}` beside `version`. KIFF writes each pick into the Cards it issues as the grant's `Kind`
+      with `KindFrom: person`, and holds them to what the issue route holds a person's own signed Card to: the floor, a
+      read only where the floor is a read, words for every lowering, and the digest of the lines read (`read_again` when
+      it's missing or stale). A pick for a tool the draft doesn't grant, the same tool twice, money, or picks on a trial
+      are refused with 400. A confirm whose picks lower any kind takes the approval key behind the fingerprint
+      (`critical_key_required` otherwise, never a tap in an approval window); a pick at the class lowers nothing and
+      needs no more than the draft does. A confirm with no `kinds` is the confirm it always was
+      (`api/internal/handlers/draft_kinds.go`, `draft_kinds_test.go`).
+    - **Not known, not guessed:** a drafted grant whose tool no rule knows (irreversible by "unknown is closed" alone)
+      carries `kind_unknown: true`, so the apps draw its kind "not known"; a tool whose write no review proves keeps
+      `kind_known: false` and reads "guessed". Display only.
 - **A write no review proves is closed too** (from real tools: a subscription that bills a saved
   card, a mail rule that forwards every later mail, a deploy key, a guest, a public post, an archive of many records,
   each named as a plain write). A name can't say what a call does, so a `write` is a `write` only when review says
