@@ -10,6 +10,7 @@
  },
  "does": {
   "read": "Reads only.",
+  "held": "Reads only, on a tool the rules hold as unknown (no rule knows its verb): review keeps it irreversible, so a Card's count answers it, and it never goes as a plain read.",
   "plain": "Changes something in the store that can be edited back, and nothing below.",
   "outside": "Sends or publishes outside the store: an email to a customer, the storefront, a fulfillment service, a callback URL or another site.",
   "lets_in": "Lets someone in: a token, a password, an activation link, a signed download link, or an app given customers' saved credentials.",
@@ -24,7 +25,7 @@
   "money"
  ],
  "rule": [
-  "Each row's class follows from what the call does (does): read is read, plain is write, outside and lets_in are irreversible, takes_out is delete, money is money.",
+  "Each row's class follows from what the call does (does): read is read, plain is write, outside, lets_in and held are irreversible, takes_out is delete, money is money.",
   "A tool is classed by the worst thing its arguments can do. A tool that takes a GraphQL document, or starts a workflow, can do anything the Admin API can, so it's money.",
   "A row is plain only where Shopify's reference shows nothing else the call does.",
   "A tool not in this list gets its class from the rules and is never a read by default. A tool Shopify or the catalog adds is never approved automatically."
@@ -1744,10 +1745,10 @@
   },
   {
    "name": "SHOPIFY_GRAPH_QL_SCHEMA",
-   "class": "read",
-   "kind": "read",
-   "does": "read",
-   "why": "Answers the Admin API's GraphQL schema, the same for every shop. No link or token."
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: Answers the Admin API's GraphQL schema, the same for every shop. No link or token."
   },
   {
    "name": "SHOPIFY_GRAPH_QL_SHOP",
@@ -2167,10 +2168,10 @@
   },
   {
    "name": "SHOPIFY_QUERY_EVENTS_COUNT",
-   "class": "read",
-   "kind": "read",
-   "does": "read",
-   "why": "Answers a count of events. Nothing else."
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: Answers a count of events. Nothing else."
   },
   {
    "name": "SHOPIFY_QUERY_JOB",
@@ -2223,10 +2224,10 @@
   },
   {
    "name": "SHOPIFY_QUERY_PRODUCT_DUPLICATE_JOB",
-   "class": "read",
-   "kind": "read",
-   "does": "read",
-   "why": "Answers a product duplicate job's id and done flag. No link."
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: Answers a product duplicate job's id and done flag. No link."
   },
   {
    "name": "SHOPIFY_QUERY_PUBLICATION",
@@ -2307,10 +2308,10 @@
   },
   {
    "name": "SHOPIFY_RECEIVE_A_SINGLE_FULFILLMENT",
-   "class": "read",
-   "kind": "read",
-   "does": "read",
-   "why": "Answers a fulfillment: its lines, status, tracking numbers and the carrier's public tracking pages. No link that signs anyone in."
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: Answers a fulfillment: its lines, status, tracking numbers and the carrier's public tracking pages. No link that signs anyone in."
   },
   {
    "name": "SHOPIFY_REJECT_FULFILLMENT_CANCELLATION_REQUEST",
@@ -2356,10 +2357,10 @@
   },
   {
    "name": "SHOPIFY_RETRIEVES_A_LIST_OF_PRICE_RULES",
-   "class": "read",
-   "kind": "read",
-   "does": "read",
-   "why": "Answers the price rules' terms. The discount codes are a separate resource, and not in the answer."
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: Answers the price rules' terms. The discount codes are a separate resource, and not in the answer."
   },
   {
    "name": "SHOPIFY_RETRIEVE_LIST_METAFIELDS_RESOURCE_S_ENDPOINT",
@@ -2384,10 +2385,10 @@
   },
   {
    "name": "SHOPIFY_RUN_ANALYTICS_QUERY",
-   "class": "read",
-   "kind": "read",
-   "does": "read",
-   "why": "Runs a ShopifyQL query, a read, and answers its table. No link or token."
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "held",
+   "why": "Held: Runs a ShopifyQL query, a read, and answers its table. No link or token."
   },
   {
    "name": "SHOPIFY_RUN_BULK_MUTATION_OPERATION",

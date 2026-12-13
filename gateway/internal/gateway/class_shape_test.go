@@ -159,7 +159,7 @@ func TestTheClassRecordSaysWhetherReviewKnowsTheTool(t *testing.T) {
 		{Tool{Name: "ACME_PING_SERVER", VendorTool: "ACME_PING_SERVER", App: "acme", ReadOnly: true, Universal: true}, false},
 		{shapedRead(`{"type":"object","properties":{"start_url":{"type":"string"}}}`), false},
 		{Tool{Name: "ACME_WIPE", VendorTool: "ACME_WIPE", App: "acme", Universal: true, DestructiveHint: true}, true},
-		{Tool{Name: "GMAIL_WHO_AM_I", VendorTool: "GMAIL_WHO_AM_I", App: "gmail", ReadOnly: true, Universal: true}, false},
+		{Tool{Name: "SLACK_DOWNLOAD_SLACK_FILE", VendorTool: "SLACK_DOWNLOAD_SLACK_FILE", App: "slack", ReadOnly: true, Universal: true}, false},
 	} {
 		if got := c.tool.ClassRecord().Known; got != c.known {
 			t.Errorf("%s: known %v, want %v", c.tool.Name, got, c.known)

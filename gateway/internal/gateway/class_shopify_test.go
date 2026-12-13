@@ -140,7 +140,7 @@ func TestShopifyRowsClassMatchesWhatTheyDo(t *testing.T) {
 	if table.App != "shopify" || len(table.Tools) != 383 {
 		t.Fatalf("app %q with %d tools, want shopify with 383", table.App, len(table.Tools))
 	}
-	byEffect := map[string]Class{"read": ClassRead, "plain": ClassWrite, "outside": ClassIrreversible, "lets_in": ClassIrreversible, "takes_out": ClassDelete, "money": ClassMoney}
+	byEffect := map[string]Class{"read": ClassRead, "plain": ClassWrite, "outside": ClassIrreversible, "lets_in": ClassIrreversible, "held": ClassIrreversible, "takes_out": ClassDelete, "money": ClassMoney}
 	seen := map[string]bool{}
 	for _, tool := range table.Tools {
 		if seen[tool.Name] {
@@ -173,7 +173,7 @@ var shopifyPlainWrites = []string{
 
 // shopifyClassCounts are the table's rows per class. A row moved from one
 // class to another changes them.
-var shopifyClassCounts = map[Class]int{ClassRead: 197, ClassWrite: 27, ClassIrreversible: 70, ClassDelete: 41, ClassMoney: 48}
+var shopifyClassCounts = map[Class]int{ClassRead: 191, ClassWrite: 27, ClassIrreversible: 76, ClassDelete: 41, ClassMoney: 48}
 
 func TestTheShopifyTableKeepsItsPlainWritesAndCounts(t *testing.T) {
 	raw, err := os.ReadFile("classes/shopify.json")
