@@ -355,6 +355,10 @@ const maxSignedBody = 1 << 20
 var PhoneSessionRules = []string{
 	// The money calls KIFF can't prove, for "Did this happen?".
 	"GET /v1/me/did-this-happen",
+	// Setup's read Card for a connection's re-ask, as its approve would
+	// issue it, with the person's "It only reads" picks: the phone shows its
+	// "You said…" lines and signs their digest in the approve. Issues nothing.
+	"GET /v1/me/setup-reads/preview",
 	// The person's own part of Download my data (the holds they answered,
 	// their devices): tafs cloud reads it with the phone's session when they
 	// tap, as it reads the calls above.
@@ -985,6 +989,8 @@ var DefaultRules = map[string]membership.Capability{
 	"POST /v1/me/device-signature": membership.CapToolsConnect,
 	// Setup's read Card, on the owner's approval of a connection (kiff/tafs#138).
 	"POST /v1/me/setup-reads": membership.CapToolsConnect,
+	// Its preview for a re-ask, read by the person approving the connection.
+	"GET /v1/me/setup-reads/preview": membership.CapToolsConnect,
 	// planque's connector key says a vendor signed a connection out; the
 	// handler serves only a connector key.
 	"POST /v1/me/connections/signed-out": membership.CapToolsConnect,
