@@ -188,3 +188,44 @@ func TestADraftNeverLowersAKind(t *testing.T) {
 		t.Errorf("the owner's own signed Card, lowered to the floor: %d %s", rr.Code, rr.Body.String())
 	}
 }
+
+// A grant finds its tool's class as a call finds its grant, whatever the
+// case of the name: REFUND and Refund are held to refund's class and floor,
+// at submit and at preview, and shown with them. Two stored tools that differ
+// only in case give the stricter.
+// Category: authority
+// Attack: a drafter writes the tool's name in another case so the class lookup misses and its lowered kind is drafted
+// Refused: the class is found case-folded, so the draft below it is refused
+func TestTheKindChecksFindTheToolInAnyCase(t *testing.T) {
+	tools := classedTools{"refund": {Class: "delete", Floor: "irreversible"}}
+	r := newDraftRig(t, WithMandatesToolTitles(tools))
+	named := func(id, action, kind string) map[string]any {
+		c := card(id, "rae")
+		g := c["grants"].([]map[string]any)[0]
+		g["action"], g["kind"] = action, kind
+		return c
+	}
+	for _, action := range []string{"REFUND", "Refund"} {
+		code, out := r.submit(agentKey("setup-agent", ""), map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{named("rae-refund", action, "irreversible")}})
+		if msg, _ := out["error"].(string); code != http.StatusBadRequest || !strings.Contains(msg, "below its class (delete)") {
+			t.Errorf("%s below the class at submit: %d %v", action, code, out)
+		}
+		rr := doApproved(t, r.mux, agentKey("setup-agent", ""), http.MethodPost, "/v1/me/agent-drafts/preview",
+			map[string]any{"agent_id": "rae", "label": "Rae", "cards": []any{named("rae-refund", action, "irreversible")}})
+		if rr.Code != http.StatusBadRequest || !strings.Contains(rr.Body.String(), "below its class") {
+			t.Errorf("%s below the class at preview: %d %s", action, rr.Code, rr.Body.String())
+		}
+		if rr := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/mandates", named("rae-"+action, action, "write")); rr.Code != http.StatusBadRequest || !strings.Contains(rr.Body.String(), "below the lowest") {
+			t.Errorf("%s below the floor at issue: %d %s", action, rr.Code, rr.Body.String())
+		}
+	}
+	shown := map[string]any{"domain": "gateway", "grants": []any{map[string]any{"action": "REFUND"}}}
+	withKindFloors(shown, tools)
+	if g := jsonObjects(shown["grants"])[0]; g["tool_class"] != "delete" || g["kind_floor"] != "irreversible" {
+		t.Errorf("REFUND as shown: %v", g)
+	}
+	twins := map[string]tooloutcome.ToolClass{"Pay": {Class: "write", Floor: "write"}, "pay": {Class: "money", Floor: "money"}}
+	if tc, ok := toolClassOf(twins, "PAY"); !ok || tc.Class != "money" {
+		t.Errorf("two tools apart only in case: %+v %v", tc, ok)
+	}
+}

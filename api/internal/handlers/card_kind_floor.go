@@ -45,7 +45,7 @@ func gatewayCard(m mandate.Mandate) bool {
 // floor, or "".
 func kindBelowFloor(m mandate.Mandate, classes map[string]tooloutcome.ToolClass) string {
 	for _, g := range m.Grants {
-		tc, ok := classes[g.Action]
+		tc, ok := toolClassOf(classes, g.Action)
 		if g.Kind == "" || !ok || tc.Class == "" {
 			continue
 		}
@@ -81,7 +81,7 @@ func (h *MandatesHandler) draftKindRefusal(r *http.Request, tenantID string, m m
 // class, or "".
 func kindBelowClass(m mandate.Mandate, classes map[string]tooloutcome.ToolClass) string {
 	for _, g := range m.Grants {
-		tc, ok := classes[g.Action]
+		tc, ok := toolClassOf(classes, g.Action)
 		if g.Kind == "" || !ok || tc.Class == "" {
 			continue
 		}
@@ -105,8 +105,32 @@ func withKindFloors(card map[string]any, classes map[string]tooloutcome.ToolClas
 	}
 	for _, g := range jsonObjects(card["grants"]) {
 		action, _ := g["action"].(string)
-		if tc, ok := classes[action]; ok && tc.Class != "" {
+		if tc, ok := toolClassOf(classes, action); ok && tc.Class != "" {
 			g["tool_class"], g["kind_floor"] = tc.Class, tc.KindFloor()
 		}
 	}
+}
+
+// toolClassOf is the stored class of the tool a grant names, found as a call
+// finds its grant: the exact name first, else one that differs only in case
+// (Mandate.grantsFor matches with EqualFold, and validation upper-cases
+// names). A grant naming REFUND is held to refund's class, never let past it.
+// Two stored tools that differ only in case give the stricter of the two,
+// class first, then floor.
+func toolClassOf(classes map[string]tooloutcome.ToolClass, action string) (tooloutcome.ToolClass, bool) {
+	if tc, ok := classes[action]; ok {
+		return tc, true
+	}
+	var out tooloutcome.ToolClass
+	found := false
+	for name, tc := range classes {
+		if !strings.EqualFold(name, action) {
+			continue
+		}
+		c, oc := mandate.ClassRank(tc.Class), mandate.ClassRank(out.Class)
+		if !found || c > oc || (c == oc && mandate.ClassRank(tc.KindFloor()) > mandate.ClassRank(out.KindFloor())) {
+			out, found = tc, true
+		}
+	}
+	return out, found
 }
