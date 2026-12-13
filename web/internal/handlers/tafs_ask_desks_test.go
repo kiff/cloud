@@ -72,14 +72,24 @@ func TestTheQuestionsAreTafsLastScreen(t *testing.T) {
 				t.Errorf("%s: FAQPage question %d differs from the page's", path, i+1)
 			}
 		}
-		app := 0
-		for _, ty := range types {
-			if ty == "BusinessApplication" || ty == "SoftwareApplication" {
-				app++
+		var app map[string]any
+		for _, v := range ldObjects(t, body) {
+			if v["@type"] == "SoftwareApplication" {
+				app = v
 			}
 		}
-		if app == 0 {
-			t.Errorf("%s: the FAQPage replaced the app's data (types %v)", path, types)
+		if app == nil {
+			t.Fatalf("%s: the FAQPage replaced the app's data (types %v)", path, types)
+		}
+		// The app's data is in the page's language too.
+		if app["inLanguage"] != lang {
+			t.Errorf("%s: the app's data is in %v", path, app["inLanguage"])
+		}
+		if lang == "en" && app["description"] != pages.TafsAppDescription {
+			t.Errorf("%s: the app's description isn't the official one", path)
+		}
+		if lang != "en" && app["description"] == pages.TafsAppDescription {
+			t.Errorf("%s: the app's description is still English", path)
 		}
 	}
 	// The download page carries the app's data, and no questions.

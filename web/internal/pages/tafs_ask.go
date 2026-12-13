@@ -1,6 +1,10 @@
 package pages
 
-import "github.com/a-h/templ"
+import (
+	"strings"
+
+	"github.com/a-h/templ"
+)
 
 // The questions as /tafs's last screen: after the sideways screens and
 // before the footer, a giant word, five questions that open in place, and
@@ -25,7 +29,7 @@ var tafsAsks = map[string]tafsAsk{
 			{"Can a taf buy things, and what keeps it safe?", "Paying starts closed on every Card, and only you can open it. Then each payment still waits for your approval on your phone. Deleting and sharing personal data start closed too."},
 			{"Where would I use the watch?", "When a taf needs your yes, the watch tells you and opens the approval on your phone, where you answer it."},
 			{"Which apps does it connect to?", "Email in Gmail and Outlook, and Google Calendar for meetings. You connect an app through its own sign-in, or a key you give once, and the AI never sees the passwords or keys your connected apps use."},
-			{"Plans, top-ups and voice credits", "Solo is €12.45 a month, Solo Plus €48.90 and Solo Max €148.80, VAT included. A pack of credits tops up any running Solo plan and never expires. Talking with a taf: Solo includes 10 minutes a month, Solo Plus 30 and Solo Max 120; past them, a call uses 20 credits a minute. Company is €10.50 a seat a month, plus VAT."},
+			{"Plans, top-ups and voice credits", "Solo is {solo} a month, Solo Plus {plus} and Solo Max {max}, VAT included. A pack of credits tops up any running Solo plan and never expires. Talking with a taf: Solo includes 10 minutes a month, Solo Plus 30 and Solo Max 120; past them, a call uses 20 credits a minute. Company is {seat} a seat a month, plus VAT."},
 		},
 	},
 	"de": {
@@ -36,7 +40,7 @@ var tafsAsks = map[string]tafsAsk{
 			{"Kann ein taf etwas kaufen, und was macht das sicher?", "Bezahlen ist auf jeder Card zuerst geschlossen, und nur du kannst es öffnen. Danach wartet trotzdem jede Zahlung auf deine Freigabe auf dem Handy. Löschen und das Weitergeben personenbezogener Daten sind ebenfalls zuerst geschlossen."},
 			{"Wofür nutze ich die Uhr?", "Wenn ein taf dein Ja braucht, sagt dir die Uhr Bescheid und öffnet die Freigabe auf deinem Handy, wo du antwortest."},
 			{"Mit welchen Apps verbindet sich tafs?", "E-Mail in Gmail und Outlook, und Google Kalender für Termine. Du verbindest eine App über ihre eigene Anmeldung oder einen Schlüssel, den du einmal angibst, und die KI sieht nie die Passwörter oder Schlüssel deiner verbundenen Apps."},
-			{"Pläne, Pakete und Sprachguthaben", "Solo kostet 12,45 € im Monat, Solo Plus 48,90 € und Solo Max 148,80 €, inkl. MwSt. Ein Credit-Paket ergänzt jeden laufenden Solo-Plan und verfällt nie. Mit einem taf sprechen: Solo enthält 10 Minuten im Monat, Solo Plus 30 und Solo Max 120; darüber hinaus verbraucht ein Anruf 20 Credits pro Minute. Company kostet 10,50 € pro Platz und Monat, zzgl. MwSt."},
+			{"Pläne, Pakete und Sprachguthaben", "Solo kostet {solo} im Monat, Solo Plus {plus} und Solo Max {max}, inkl. MwSt. Ein Credit-Paket ergänzt jeden laufenden Solo-Plan und verfällt nie. Mit einem taf sprechen: Solo enthält 10 Minuten im Monat, Solo Plus 30 und Solo Max 120; darüber hinaus verbraucht ein Anruf 20 Credits pro Minute. Company kostet {seat} pro Platz und Monat, zzgl. MwSt."},
 		},
 	},
 	"es": {
@@ -47,7 +51,7 @@ var tafsAsks = map[string]tafsAsk{
 			{"¿Puede un taf comprar cosas, y qué lo hace seguro?", "Pagar empieza cerrado en cada Card, y solo tú puedes abrirlo. Después, cada pago sigue esperando tu aprobación en tu teléfono. Borrar y compartir datos personales también empiezan cerrados."},
 			{"¿Para qué usaría el reloj?", "Cuando un taf necesita tu sí, el reloj te avisa y abre la aprobación en tu teléfono, donde respondes."},
 			{"¿Con qué apps se conecta?", "El correo en Gmail y Outlook, y Google Calendar para las reuniones. Conectas una app con su propio inicio de sesión, o con una clave que das una vez, y la IA nunca ve las contraseñas ni las claves que usan tus apps conectadas."},
-			{"Planes, paquetes y créditos de voz", "Solo cuesta 12,45 € al mes, Solo Plus 48,90 € y Solo Max 148,80 €, IVA incluido. Un paquete de créditos se suma a cualquier plan Solo activo y nunca caduca. Hablar con un taf: Solo incluye 10 minutos al mes, Solo Plus 30 y Solo Max 120; después, una llamada usa 20 créditos por minuto. Company cuesta 10,50 € por puesto al mes, más IVA."},
+			{"Planes, paquetes y créditos de voz", "Solo cuesta {solo} al mes, Solo Plus {plus} y Solo Max {max}, IVA incluido. Un paquete de créditos se suma a cualquier plan Solo activo y nunca caduca. Hablar con un taf: Solo incluye 10 minutos al mes, Solo Plus 30 y Solo Max 120; después, una llamada usa 20 créditos por minuto. Company cuesta {seat} por puesto al mes, más IVA."},
 		},
 	},
 	"fr": {
@@ -58,7 +62,7 @@ var tafsAsks = map[string]tafsAsk{
 			{"Un taf peut-il acheter, et qu'est-ce qui le rend sûr ?", "Le paiement est fermé au départ sur chaque Card, et il n'y a que vous qui puissiez l'ouvrir. Ensuite, chaque paiement attend encore votre accord sur votre téléphone. La suppression et le partage de données personnelles sont fermés au départ, eux aussi."},
 			{"À quoi me sert la montre ?", "Quand un taf a besoin de votre accord, la montre vous prévient et ouvre la demande sur votre téléphone, où vous répondez."},
 			{"À quelles apps tafs se connecte-t-il ?", "L'e-mail dans Gmail et Outlook, et Google Agenda pour les rendez-vous. Vous connectez une app par sa propre connexion, ou par une clé que vous donnez une fois, et l'IA ne voit jamais les mots de passe ni les clés de vos apps connectées."},
-			{"Offres, packs et crédits de voix", "Solo coûte 12,45 € par mois, Solo Plus 48,90 € et Solo Max 148,80 €, TVA comprise. Un pack de crédits s'ajoute à toute offre Solo en cours et n'expire jamais. Parler à un taf : Solo inclut 10 minutes par mois, Solo Plus 30 et Solo Max 120 ; au-delà, un appel utilise 20 crédits par minute. Company coûte 10,50 € par siège et par mois, plus TVA."},
+			{"Offres, packs et crédits de voix", "Solo coûte {solo} par mois, Solo Plus {plus} et Solo Max {max}, TVA comprise. Un pack de crédits s'ajoute à toute offre Solo en cours et n'expire jamais. Parler à un taf : Solo inclut 10 minutes par mois, Solo Plus 30 et Solo Max 120 ; au-delà, un appel utilise 20 crédits par minute. Company coûte {seat} par siège et par mois, plus TVA."},
 		},
 	},
 	"it": {
@@ -69,7 +73,7 @@ var tafsAsks = map[string]tafsAsk{
 			{"Un taf può comprare cose, e cosa lo rende sicuro?", "Pagare parte chiuso su ogni Card, e solo tu puoi aprirlo. Poi ogni pagamento aspetta comunque la tua approvazione sul telefono. Anche eliminare e condividere dati personali partono chiusi."},
 			{"A cosa mi serve l'orologio?", "Quando un taf ha bisogno del tuo sì, l'orologio ti avvisa e apre l'approvazione sul telefono, dove rispondi."},
 			{"A quali app si collega?", "L'email in Gmail e Outlook, e Google Calendar per gli appuntamenti. Colleghi un'app con il suo accesso, o con una chiave che dai una volta, e l'IA non vede mai le password o le chiavi delle tue app collegate."},
-			{"Piani, pacchetti e crediti voce", "Solo costa 12,45 € al mese, Solo Plus 48,90 € e Solo Max 148,80 €, IVA inclusa. Un pacchetto di crediti si aggiunge a qualsiasi piano Solo attivo e non scade mai. Parlare con un taf: Solo include 10 minuti al mese, Solo Plus 30 e Solo Max 120; oltre, una chiamata usa 20 crediti al minuto. Company costa 10,50 € a postazione al mese, più IVA."},
+			{"Piani, pacchetti e crediti voce", "Solo costa {solo} al mese, Solo Plus {plus} e Solo Max {max}, IVA inclusa. Un pacchetto di crediti si aggiunge a qualsiasi piano Solo attivo e non scade mai. Parlare con un taf: Solo include 10 minuti al mese, Solo Plus 30 e Solo Max 120; oltre, una chiamata usa 20 crediti al minuto. Company costa {seat} a postazione al mese, più IVA."},
 		},
 	},
 	"nl": {
@@ -80,7 +84,7 @@ var tafsAsks = map[string]tafsAsk{
 			{"Kan een taf dingen kopen, en wat maakt dat veilig?", "Betalen staat op elke Card eerst dicht, en alleen jij kunt het openzetten. Daarna wacht elke betaling nog steeds op jouw goedkeuring op je telefoon. Verwijderen en persoonsgegevens delen staan ook eerst dicht."},
 			{"Waarvoor gebruik ik het horloge?", "Als een taf jouw ja nodig heeft, laat het horloge het je weten en opent het de goedkeuring op je telefoon, waar je antwoordt."},
 			{"Met welke apps maakt tafs verbinding?", "E-mail in Gmail en Outlook, en Google Agenda voor afspraken. Je koppelt een app via zijn eigen inlog, of met een sleutel die je één keer geeft, en de AI ziet nooit de wachtwoorden of sleutels van je gekoppelde apps."},
-			{"Abonnementen, pakketten en spraaktegoed", "Solo kost € 12,45 per maand, Solo Plus € 48,90 en Solo Max € 148,80, inclusief btw. Een creditpakket vult elk lopend Solo-abonnement aan en verloopt nooit. Praten met een taf: Solo bevat 10 minuten per maand, Solo Plus 30 en Solo Max 120; daarna gebruikt een gesprek 20 credits per minuut. Company kost € 10,50 per plek per maand, plus btw."},
+			{"Abonnementen, pakketten en spraaktegoed", "Solo kost {solo} per maand, Solo Plus {plus} en Solo Max {max}, inclusief btw. Een creditpakket vult elk lopend Solo-abonnement aan en verloopt nooit. Praten met een taf: Solo bevat 10 minuten per maand, Solo Plus 30 en Solo Max 120; daarna gebruikt een gesprek 20 credits per minuut. Company kost {seat} per plek per maand, plus btw."},
 		},
 	},
 	"pl": {
@@ -91,7 +95,7 @@ var tafsAsks = map[string]tafsAsk{
 			{"Czy taf może coś kupić i co zapewnia bezpieczeństwo?", "Płacenie jest na każdej Card najpierw zamknięte i tylko Ty możesz je otworzyć. Potem każda płatność i tak czeka na Twoją zgodę na telefonie. Usuwanie i udostępnianie danych osobowych też są najpierw zamknięte."},
 			{"Do czego przyda mi się zegarek?", "Gdy taf potrzebuje Twojego „tak”, zegarek daje Ci znać i otwiera prośbę o zgodę na telefonie, gdzie odpowiadasz."},
 			{"Z jakimi aplikacjami się łączy?", "Z pocztą w Gmailu i Outlooku oraz z Kalendarzem Google do spotkań. Aplikację łączysz przez jej własne logowanie albo klucz podany raz, a AI nigdy nie widzi haseł ani kluczy Twoich połączonych aplikacji."},
-			{"Plany, pakiety i kredyty na rozmowy", "Solo kosztuje 12,45 € miesięcznie, Solo Plus 48,90 €, a Solo Max 148,80 €, z VAT. Pakiet kredytów doładowuje każdy aktywny plan Solo i nigdy nie wygasa. Rozmowa z tafem: Solo obejmuje 10 minut miesięcznie, Solo Plus 30, a Solo Max 120; potem rozmowa zużywa 20 kredytów za minutę. Company kosztuje 10,50 € za stanowisko miesięcznie plus VAT."},
+			{"Plany, pakiety i kredyty na rozmowy", "Solo kosztuje {solo} miesięcznie, Solo Plus {plus}, a Solo Max {max}, z VAT. Pakiet kredytów doładowuje każdy aktywny plan Solo i nigdy nie wygasa. Rozmowa z tafem: Solo obejmuje 10 minut miesięcznie, Solo Plus 30, a Solo Max 120; potem rozmowa zużywa 20 kredytów za minutę. Company kosztuje {seat} za stanowisko miesięcznie plus VAT."},
 		},
 	},
 	"pt": {
@@ -102,13 +106,29 @@ var tafsAsks = map[string]tafsAsk{
 			{"Um taf pode comprar coisas, e o que o torna seguro?", "Pagar começa fechado em cada Card, e só pode ser aberto por si. Depois, cada pagamento continua a esperar pela sua aprovação no telemóvel. Apagar e partilhar dados pessoais também começam fechados."},
 			{"Para que serve o relógio?", "Quando um taf precisa do seu sim, o relógio avisa e abre a aprovação no telemóvel, onde responde."},
 			{"A que apps se liga?", "Ao e-mail no Gmail e no Outlook, e ao Google Calendar para reuniões. Liga uma app através do próprio início de sessão dela, ou de uma chave que dá uma vez, e a IA nunca vê as palavras-passe nem as chaves das suas apps ligadas."},
-			{"Planos, pacotes e créditos de voz", "O Solo custa 12,45 € por mês, o Solo Plus 48,90 € e o Solo Max 148,80 €, com IVA incluído. Um pacote de créditos acrescenta-se a qualquer plano Solo ativo e nunca expira. Falar com um taf: o Solo inclui 10 minutos por mês, o Solo Plus 30 e o Solo Max 120; depois disso, uma chamada usa 20 créditos por minuto. O Company custa 10,50 € por lugar por mês, mais IVA."},
+			{"Planos, pacotes e créditos de voz", "O Solo custa {solo} por mês, o Solo Plus {plus} e o Solo Max {max}, com IVA incluído. Um pacote de créditos acrescenta-se a qualquer plano Solo ativo e nunca expira. Falar com um taf: o Solo inclui 10 minutos por mês, o Solo Plus 30 e o Solo Max 120; depois disso, uma chamada usa 20 créditos por minuto. O Company custa {seat} por lugar por mês, mais IVA."},
 		},
 	},
 }
 
-// ask is the questions screen in w's language.
-func (w tafsWords) ask() tafsAsk { return tafsAsks[w.lang()] }
+// ask is the questions screen in w's language, its prices filled in from
+// the price table (tafs_cost.go, tafs_pricing.go) in the language's money.
+func (w tafsWords) ask() tafsAsk { return tafsAskIn(w.lang()) }
+
+// tafsAskIn is the questions screen in lang, with its prices filled in.
+func tafsAskIn(lang string) tafsAsk {
+	a := tafsAsks[lang]
+	c := tafsCostWords{Lang: lang}
+	// A price never breaks across lines: its space is a no-break space.
+	price := func(cents int) string { return strings.ReplaceAll(c.money(cents), " ", "\u00a0") }
+	r := strings.NewReplacer(
+		"{solo}", price(TafsSoloCents), "{plus}", price(TafsSoloPlusCents),
+		"{max}", price(TafsSoloMaxCents), "{seat}", price(CompanySeatCents))
+	for i := range a.QA {
+		a.QA[i][1] = r.Replace(a.QA[i][1])
+	}
+	return a
+}
 
 // tafsAskColours are each question's sticker colour and ink, and its tilt,
 // in the order shown: text at 4.5:1 or more on each.
@@ -128,9 +148,9 @@ func tafsAskStyle(i int) templ.Attributes {
 
 // TafsAskQA is the questions screen's questions and answers in lang.
 func TafsAskQA(lang string) [][2]string {
-	a, ok := tafsAsks[lang]
-	if !ok {
+	if _, ok := tafsAsks[lang]; !ok {
 		return nil
 	}
+	a := tafsAskIn(lang)
 	return a.QA[:]
 }
