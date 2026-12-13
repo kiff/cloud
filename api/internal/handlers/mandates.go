@@ -452,6 +452,7 @@ func (h *MandatesHandler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/me/did-this-happen/{proposal}/check", h.checkHappened)
 	if h.setupReads != nil {
 		mux.HandleFunc("POST /v1/me/setup-reads", h.issueSetupReads)
+		mux.HandleFunc("GET /v1/me/setup-reads/preview", h.previewSetupReads)
 	}
 }
 
