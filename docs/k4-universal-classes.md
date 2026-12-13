@@ -218,7 +218,8 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     it irreversible, its vendor marks it read-only (planque's `read_only`, never its name), and nothing else says
     what it does (no reviewed row or profile, no destructive or money mark, no name that hands out access, no answer
     shaped like a link). A call to it that carries money is money (`namesMoney`): at any depth, an argument with a
-    value whose name has a money word as a whole part (amount, amt, currency, price, total, cost, fee, cents, sum,
+    value whose name holds "amount" or "currency" anywhere ("totalamount", "currencycode"), or has a money word as a
+    whole part (amount, amt, currency, price, total, cost, fee, cents, sum,
     montant, importe, betrag; "unit_amount" and "totalPrice" do, "summary" and "feedback" don't), or a text written
     as money ("€50", "50.00 EUR").
   - **A person's read is never a read at KIFF.** `read` is signed only with `kind_from: person` (`KindValid`), never

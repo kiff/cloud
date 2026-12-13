@@ -1339,9 +1339,14 @@ var moneyArgParts = map[string]bool{"amount": true, "amounts": true, "amt": true
 // or a figure beside a three-letter currency code.
 var moneyText = regexp.MustCompile(`(?i)^\s*(?:[€$£¥₹]\s*\d|\d[\d.,\s]*\s*[€$£¥₹]|\d[\d.,]*\s*(?:eur|usd|gbp|chf|jpy|cad|aud|sek|nok|dkk|pln|czk|huf|inr|brl|mxn)\b|(?:eur|usd|gbp|chf|jpy|cad|aud|sek|nok|dkk|pln|czk|huf|inr|brl|mxn)\s*\d)`)
 
-// moneyArgName says whether one of name's parts, split on "_", "-", ".",
-// spaces and case changes, is a money word.
+// moneyArgName says whether name holds "amount" or "currency" anywhere
+// (a lowercase compound included: "totalamount", "currencycode"), or one
+// of its parts, split on "_", "-", ".", spaces and case changes, is a
+// money word (moneyArgParts).
 func moneyArgName(name string) bool {
+	if n := strings.ToLower(name); strings.Contains(n, "amount") || strings.Contains(n, "currency") {
+		return true
+	}
 	var parts []string
 	cur := []rune{}
 	flush := func() {

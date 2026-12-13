@@ -75,6 +75,10 @@ func TestACallNamingMoneyOnAPersonReadToolIsMoney(t *testing.T) {
 		{"totalPrice": 9}, {"line_items": []any{map[string]any{"price": 500}}},
 		{"montant": 5}, {"importe": 6}, {"betrag": 7},
 		{"value": "€50"}, {"note": "50.00 EUR"}, {"q": "USD 12"},
+		// "amount" and "currency" anywhere in a name, a lowercase compound
+		// included, as before the parts rule.
+		{"totalamount": 1}, {"currencycode": "eur"}, {"amountdue": 1}, {"netamount": 1}, {"baseamount": 1}, {"amountcents": 1},
+		{"TotalAmt": 1}, {"x": "50 €"}, {"y": "1,000.00 usd"},
 	} {
 		p, err := details.params(args)
 		if err != nil {
