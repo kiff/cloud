@@ -200,7 +200,7 @@ func shapeHandsOutAccess(output json.RawMessage) bool {
 				}
 			}
 		}
-		for _, key := range []string{"patternProperties", "dependentSchemas"} {
+		for _, key := range []string{"patternProperties", "dependentSchemas", "dependencies"} {
 			byName, _ := n[key].(map[string]any)
 			for _, name := range slices.Sorted(maps.Keys(byName)) {
 				if am, ok := byName[name].(map[string]any); ok && walk(am) {

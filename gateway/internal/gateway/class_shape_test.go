@@ -183,6 +183,7 @@ func TestTheShapeWalkFollowsEverySchemaThatHoldsASchema(t *testing.T) {
 		`{"type":"object","if":{"properties":{"kind":{"const":"a"}}},"then":` + tok + `}`,
 		`{"type":"object","if":{"properties":{"kind":{"const":"a"}}},"then":{},"else":` + tok + `}`,
 		`{"type":"object","dependentSchemas":{"kind":` + tok + `}}`,
+		`{"type":"object","dependencies":{"kind":` + tok + `,"other":["kind"]}}`,
 		`{"type":"array","contains":` + tok + `}`,
 		`{"type":"object","unevaluatedProperties":` + tok + `}`,
 	} {
