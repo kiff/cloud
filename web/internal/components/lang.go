@@ -114,7 +114,8 @@ var PageLanguages = append(append([]string{}, SiteLanguages...), "ko", "ja", "et
 
 // TranslatedPages are the public pages that exist in every site
 // language: /tafs, where to get it (/tafs/download), what it costs
-// (/tafs/pricing), tafs on a watch (/tafs/watch), how to reach a person
+// (/tafs/pricing), tafs on a watch (/tafs/watch), the three desks KIFF runs
+// on tafs (/tafs/desks/<desk>), how to reach a person
 // (/support), tafs's own privacy policy and terms, and the pages the apps
 // and those pages send a tafs user to. Everything else on the site
 // (developer docs, the blog, the SLA, the whitepaper, the dashboard) is
@@ -123,6 +124,7 @@ var TranslatedPages = []string{
 	"/tafs", "/privacy", "/terms", "/acceptable-use", "/cookies",
 	"/security", "/subprocessors", "/legal/dpa", "/support", "/tafs/download",
 	"/tafs/pricing", "/tafs/watch", "/tafs/privacy", "/tafs/terms",
+	"/tafs/desks/support", "/tafs/desks/refunds", "/tafs/desks/growth",
 }
 
 // languageNames is each language's name in itself, for the language row.
@@ -302,9 +304,10 @@ func PageAlternates(ctx context.Context) []Alternate {
 
 // HasNoNotice reports a translated page that is no legal text, so it
 // carries no notice that the English version governs: the product's page,
-// where to get it, what it costs, and tafs on a watch.
+// where to get it, what it costs, tafs on a watch, and the desk pages.
 func HasNoNotice(page string) bool {
-	return page == "/tafs" || page == "/tafs/download" || page == "/tafs/pricing" || page == "/tafs/watch"
+	return page == "/tafs" || page == "/tafs/download" || page == "/tafs/pricing" || page == "/tafs/watch" ||
+		strings.HasPrefix(page, "/tafs/desks/")
 }
 
 // TranslationServed reports whether a translated page is served in a

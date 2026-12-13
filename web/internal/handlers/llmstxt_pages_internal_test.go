@@ -8,6 +8,8 @@ import (
 	"testing"
 
 	"github.com/kiff/cloud/web/internal/content/llmstxt"
+
+	"github.com/kiff/cloud/web/internal/pages"
 )
 
 // LLMsFullTestSite is the public site as cmd/web mounts and wraps it, for
@@ -26,6 +28,9 @@ func LLMsFullTestSite() http.Handler {
 	mux.Handle("GET /proof/videos/{video}", ProofVideo(logger))
 	mux.Handle("GET /security", Security())
 	mux.Handle("GET /tafs/pricing", TafsPricing(offer))
+	for _, slug := range pages.TafsDeskSlugs {
+		mux.Handle("GET /tafs/desks/"+slug, TafsDesk(slug))
+	}
 	mux.Handle("GET /privacy", Privacy())
 	mux.Handle("GET /terms", Terms())
 	mux.Handle("GET /legal/dpa", DPA())

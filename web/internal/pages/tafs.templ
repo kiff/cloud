@@ -2,6 +2,7 @@ package pages
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 
 	"github.com/kiff/cloud/web/internal/assets"
@@ -214,53 +215,8 @@ templ tafsPage(w tafsWords, o OfferLinks) {
 			</div>
 		</main>
 		<div class="bar" aria-hidden="true"><i></i></div>
-		<footer class="kf">
-			<section class="kg" id="google" aria-labelledby="google-h">
-				<h2 id="google-h">{ w.Google.Head }</h2>
-				<p>{ w.Google.Text } <a href={ w.legalPath(tafsGoogleURL) }>{ w.Google.Link } →</a>{ w.legalInEnglish(tafsGoogleURL) }</p>
-			</section>
-			<div class="row1">
-				<div>
-					<p class="mark">kiff</p><p>{ w.Tagline }</p>
-					<img class="partner" src={ assets.URL("img/partners/nvidia-inception.svg") } alt="NVIDIA Inception Program member" lang="en" width="140" height="60" loading="lazy"/>
-					<a class="partner-link" href="https://elevenlabs.io/startup-grants" rel="noopener"><img class="partner" src={ assets.URL("img/partners/elevenlabs-grants.webp") } alt="ElevenLabs Grants" lang="en" width="140" height="12" loading="lazy"/></a>
-				</div>
-				<div>
-					<h2>tafs</h2>
-					<ul>
-						<li><a href={ w.path("/tafs/download") }>{ w.Download }</a></li>
-						<li><a href="#pricing">{ w.Pricing }</a></li>
-						<li><a href="https://github.com/kiff/tafs" rel="noopener">{ w.OpenCode }</a></li>
-					</ul>
-				</div>
-				<div>
-					<h2>kiff</h2>
-					<ul>
-						<li><a href={ w.path("/docs") }>{ w.Docs }</a>{ w.inEnglish() }</li>
-						<li><a href={ w.path("/security") }>{ w.Security }</a></li>
-						<li><a href={ w.path("/whitepaper") }>{ w.Whitepaper }</a>{ w.inEnglish() }</li>
-					</ul>
-				</div>
-				<div>
-					<h2>{ w.Legal }</h2>
-					<ul>
-						<li><a href={ w.path("/privacy") }>{ w.Privacy }</a></li>
-						<li><a href={ w.path("/terms") }>{ w.Terms }</a></li>
-						<li><a href={ w.legalPath("/tafs/privacy") }>{ w.TafsPrivacy }</a>{ w.legalInEnglish("/tafs/privacy") }</li>
-						<li><a href={ w.legalPath("/tafs/terms") }>{ w.TafsTerms }</a>{ w.legalInEnglish("/tafs/terms") }</li>
-						<li><a href="mailto:support@kiff.dev">support@kiff.dev</a></li>
-					</ul>
-				</div>
-			</div>
-			<div class="row2">
-				<p>© { tafsYear() } KIFF · <span lang="en">Part of Claude for Startups.</span> { w.Cost.NotAffiliated }</p>
-				<nav class="langs" aria-label={ w.Languages }>
-					for _, a := range components.AlternatesOf("/tafs") {
-						<a href={ templ.SafeURL(a.Path) } hreflang={ a.Lang } lang={ a.Lang } { tafsCurrent(w, a.Lang)... }>{ strings.ToUpper(a.Lang) }</a>
-					}
-				</nav>
-			</div>
-		</footer>
+		@tafsAskScreen(w)
+		@tafsFooter(w, "/tafs")
 	}
 }
 
@@ -412,4 +368,82 @@ templ tafsPhone(name, caption, play, pause, place, dx, dr string) {
 		<button class="play" type="button" hidden aria-label={ play } data-play={ play } data-pause={ pause }><span aria-hidden="true"></span></button>
 		<figcaption>{ caption }</figcaption>
 	</figure>
+}
+
+// tafsAskScreen is the questions, /tafs's last screen (tafs_ask.go): the
+// giant word, five questions that open in place (the first open), and Get
+// tafs. Its answers are the page's FAQPage data too (tafsAskJSONLD).
+templ tafsAskScreen(w tafsWords) {
+	{{ a := w.ask() }}
+	<section class="fq" id="questions" aria-labelledby="fq-h">
+		<svg class="fq-badge" viewBox="0 0 160 160" aria-hidden="true">
+			<circle cx="80" cy="80" r="78" fill="var(--ink)"></circle>
+			<defs><path id="fqc" d="M80 80 m-58 0 a58 58 0 1 1 116 0 a58 58 0 1 1 -116 0"></path></defs>
+			<text fill="var(--lemon)" font-weight="800" font-size="15"><textPath href="#fqc" textLength="360" lengthAdjust="spacingAndGlyphs">{ a.Badge }</textPath></text>
+			<text x="80" y="92" text-anchor="middle" fill="var(--lemon)" font-weight="900" font-size="38">?</text>
+		</svg>
+		<p class="fq-word" aria-hidden="true">{ a.Word }</p>
+		<h2 id="fq-h" class="fq-lead">{ a.Lead }</h2>
+		<div class="fq-list">
+			for i, qa := range a.QA {
+				<details class="fq-q" { tafsAskStyle(i)... } open?={ i == 0 }>
+					<summary><b>{ strconv.Itoa(i + 1) }</b>{ qa[0] }</summary>
+					<div class="fq-a"><p>{ qa[1] }</p></div>
+				</details>
+			}
+		</div>
+		<div class="fq-cta"><a href={ w.path("/tafs/download") }>{ a.CTA } <i aria-hidden="true">→</i></a></div>
+	</section>
+}
+
+// tafsFooter is /tafs's footer, shared with the desk pages: the Google band,
+// the columns, the language row (page in each language) and the notice.
+templ tafsFooter(w tafsWords, page string) {
+	<footer class="kf">
+		<section class="kg" id="google" aria-labelledby="google-h">
+			<h2 id="google-h">{ w.Google.Head }</h2>
+			<p>{ w.Google.Text } <a href={ w.legalPath(tafsGoogleURL) }>{ w.Google.Link } →</a>{ w.legalInEnglish(tafsGoogleURL) }</p>
+		</section>
+		<div class="row1">
+			<div>
+				<p class="mark">kiff</p><p>{ w.Tagline }</p>
+				<img class="partner" src={ assets.URL("img/partners/nvidia-inception.svg") } alt="NVIDIA Inception Program member" lang="en" width="140" height="60" loading="lazy"/>
+				<a class="partner-link" href="https://elevenlabs.io/startup-grants" rel="noopener"><img class="partner" src={ assets.URL("img/partners/elevenlabs-grants.webp") } alt="ElevenLabs Grants" lang="en" width="140" height="12" loading="lazy"/></a>
+			</div>
+			<div>
+				<h2>tafs</h2>
+				<ul>
+					<li><a href={ w.path("/tafs/download") }>{ w.Download }</a></li>
+					<li><a href={ templ.SafeURL(string(w.path("/tafs")) + "#pricing") }>{ w.Pricing }</a></li>
+					<li><a href="https://github.com/kiff/tafs" rel="noopener">{ w.OpenCode }</a></li>
+				</ul>
+			</div>
+			<div>
+				<h2>kiff</h2>
+				<ul>
+					<li><a href={ w.path("/docs") }>{ w.Docs }</a>{ w.inEnglish() }</li>
+					<li><a href={ w.path("/security") }>{ w.Security }</a></li>
+					<li><a href={ w.path("/whitepaper") }>{ w.Whitepaper }</a>{ w.inEnglish() }</li>
+				</ul>
+			</div>
+			<div>
+				<h2>{ w.Legal }</h2>
+				<ul>
+					<li><a href={ w.path("/privacy") }>{ w.Privacy }</a></li>
+					<li><a href={ w.path("/terms") }>{ w.Terms }</a></li>
+					<li><a href={ w.legalPath("/tafs/privacy") }>{ w.TafsPrivacy }</a>{ w.legalInEnglish("/tafs/privacy") }</li>
+					<li><a href={ w.legalPath("/tafs/terms") }>{ w.TafsTerms }</a>{ w.legalInEnglish("/tafs/terms") }</li>
+					<li><a href="mailto:support@kiff.dev">support@kiff.dev</a></li>
+				</ul>
+			</div>
+		</div>
+		<div class="row2">
+			<p>© { tafsYear() } KIFF · <span lang="en">Part of Claude for Startups.</span> { w.Cost.NotAffiliated }</p>
+			<nav class="langs" aria-label={ w.Languages }>
+				for _, a := range components.AlternatesOf(page) {
+					<a href={ templ.SafeURL(a.Path) } hreflang={ a.Lang } lang={ a.Lang } { tafsCurrent(w, a.Lang)... }>{ strings.ToUpper(a.Lang) }</a>
+				}
+			</nav>
+		</div>
+	</footer>
 }

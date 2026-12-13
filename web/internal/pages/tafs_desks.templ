@@ -1,0 +1,63 @@
+package pages
+
+import (
+	"strconv"
+
+	"github.com/kiff/cloud/web/internal/assets"
+	"github.com/kiff/cloud/web/internal/components"
+)
+
+// TafsDesk is one desk's page (tafs_desks.go) in w's language: the desk's
+// colour screen with its giant word and what it does today, its card of
+// what it may do (✓ on its own, ? waits for a person), its day in three
+// steps, Get tafs, then /tafs's footer.
+templ TafsDesk(w tafsWords, slug string) {
+	{{ ds := w.desks() }}
+	{{ d := ds.Desk[slug] }}
+	{{ page := "/tafs/desks/" + slug }}
+	@components.LayoutBare(d.Word+" · tafs", d.Lead, "css/fonts.css", "css/tafs.css") {
+		<main id="main" class={ "dk", "dk-" + slug }>
+			<section class="dk-hero">
+				<div class="dk-top">
+					<a class="brand" href={ w.path("/tafs") }><img src={ assets.URL("img/tafs/tafs-mascot-128.png") } alt="" width="40" height="40"/><span>tafs</span></a>
+					<nav><a href={ templ.SafeURL(string(w.path("/tafs")) + "#pricing") }>{ w.Pricing }</a><a href={ w.path("/tafs/download") }>{ w.Download }</a></nav>
+				</div>
+				<span class="dk-kicker">{ ds.RunsOn }</span>
+				<h1 class="dk-word">{ d.Word }</h1>
+				<p class="dk-lead">{ d.Lead }</p>
+				<nav class="lang-row" aria-label={ w.Languages }>
+					for _, a := range components.AlternatesOf(page) {
+						<a href={ templ.SafeURL(a.Path) } hreflang={ a.Lang } lang={ a.Lang } { tafsCurrent(w, a.Lang)... }>{ a.Name }</a>
+					}
+				</nav>
+			</section>
+			<section class="dk-body">
+				<div class="dk-card">
+					<div class="h"><b>{ d.Card }</b><span>{ ds.CardMay }</span></div>
+					for _, line := range d.Own {
+						<div class="dk-row"><span class="dk-dot dk-ok" aria-hidden="true">✓</span><p>{ line }</p></div>
+					}
+					for _, line := range d.Waits {
+						<div class="dk-row"><span class="dk-dot dk-ask" aria-hidden="true">?</span><p>{ line }</p></div>
+					}
+				</div>
+				<ol class="dk-steps">
+					for i, step := range d.Steps {
+						<li><span class="dk-n" aria-hidden="true">{ strconv.Itoa(i + 1) }</span><p>{ step }</p></li>
+					}
+				</ol>
+			</section>
+			<div class="dk-cta">
+				<a href={ w.path("/tafs/download") }>{ ds.CTA } <i aria-hidden="true">→</i></a>
+				<nav class="dk-others" aria-label={ ds.RunsOn }>
+					for _, other := range TafsDeskSlugs {
+						if other != slug {
+							<a href={ w.path("/tafs/desks/" + other) }>{ ds.Desk[other].Word }</a>
+						}
+					}
+				</nav>
+			</div>
+		</main>
+		@tafsFooter(w, page)
+	}
+}
