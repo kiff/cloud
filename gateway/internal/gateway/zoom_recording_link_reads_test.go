@@ -12,11 +12,12 @@ func TestAZoomRecordingOrTranscriptReadIsReviewed(t *testing.T) {
 	linkAnsweringReadIsReviewed(t, "zoom", "ZOOM_GET_MEETING_RECORDINGS", "ZOOM_GET_MEETING_TRANSCRIPT")
 }
 
-// Zoom's file downloads answer the file as the connection service's
+// Zoom's file downloads (a recording's file, an imported whiteboard file, a
+// whiteboard's export and its session activity) answer the file as the connection service's
 // presigned URL, as every other app's download rows say: KIFF holds them, and
 // the person may never say they only read.
 func TestAZoomDownloadIsNeverSaidToOnlyRead(t *testing.T) {
-	for _, name := range []string{"ZOOM_DOWNLOAD_RECORDING_FILE", "ZOOM_DOWNLOAD_IMPORTED_WHITEBOARD_FILE"} {
+	for _, name := range []string{"ZOOM_DOWNLOAD_RECORDING_FILE", "ZOOM_DOWNLOAD_IMPORTED_WHITEBOARD_FILE", "ZOOM_DOWNLOAD_WHITEBOARD_EXPORT", "ZOOM_DOWNLOAD_WHITEBOARD_SESSION_ACTIVITY"} {
 		tool := realTool{"zoom", name, ""}.managed()
 		tool.ReadOnly = true
 		p, err := tool.params(map[string]any{})
