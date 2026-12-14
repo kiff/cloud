@@ -9,6 +9,17 @@ import "testing"
 // name, it hands out a link that opens the Flow with no sign-in.
 func TestAWhatsAppFlowReadIsReviewed(t *testing.T) {
 	linkAnsweringReadIsReviewed(t, "whatsapp", "WHATSAPP_GET_FLOW")
+	for _, readOnly := range []bool{false, true} {
+		tool := realTool{"whatsapp", "WHATSAPP_GET_FLOW", ""}.managed()
+		tool.ReadOnly = readOnly
+		p, err := tool.params(map[string]any{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !asksEveryCall(p) || p[OwnerAskParam] != OwnerAskEachCall {
+			t.Errorf("WHATSAPP_GET_FLOW (read-only %v): a Card's count answers it, but each call can hand out a new no-sign-in link: %v", readOnly, p)
+		}
+	}
 }
 
 // Ashby's referral form read is referralForm.info, which in Ashby's
