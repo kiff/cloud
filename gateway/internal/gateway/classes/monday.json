@@ -18,6 +18,13 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Moves the named users' sign-in email to a new domain, so whoever reads mail there gets their password resets."
+  },
+  {
+   "name": "MONDAY_UPDATE_USERS_ROLE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Changes users' roles, to admin included."
   }
  ]
 }
