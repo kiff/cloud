@@ -19,6 +19,16 @@ func TestAGitHubMigrationArchiveReadAsksEveryCall(t *testing.T) {
 // signs "write" for it hands out a way in with no ask. It must keep its floor
 // and ask every call.
 func TestADiscordChannelInviteAsksEveryCall(t *testing.T) {
-	readHandsOutAsksEveryCall(t, "discordbot", "DISCORDBOT_CREATE_CHANNEL_INVITE", "answers an invite link to the server",
+	readHandsOutAsksEveryCall(t, botApp, botTool("CREATE_CHANNEL_INVITE"), "answers an invite link to the server",
 		map[string]any{"channel_id": "c", "max_age": 0, "max_uses": 0})
+}
+
+// GitHub's organization migration archive read fetches the URL to the
+// organization's migration archive (the tool's own description): the same
+// archive as the user's, for every repository the organization migrates. With
+// no row it ran with no ask, and at a floor of read when marked read-only. It
+// must keep an irreversible floor and ask every call.
+func TestAGitHubOrgMigrationArchiveReadAsksEveryCall(t *testing.T) {
+	readHandsOutAsksEveryCall(t, "github", "GITHUB_MIGRATIONS_DOWNLOAD_ARCHIVE_FOR_ORG", "answers the organization archive's download URL",
+		map[string]any{"org": "o", "migration_id": 1})
 }
