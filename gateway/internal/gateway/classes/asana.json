@@ -6,6 +6,13 @@
  ],
  "tools": [
   {
+   "name": "ASANA_ADD_USER_TO_WORKSPACE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Lets a person into the workspace, named by email, with its public projects and teams."
+  },
+  {
    "name": "ASANA_GET_ATTACHMENT",
    "hands_out": "link",
    "class": "irreversible",
