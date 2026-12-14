@@ -73,12 +73,12 @@
   {
    "file": "cal.json",
    "sha256":
-    "276a845ec55a916c2ecd1c8a09cd5491cefc233a81a07d3ffefd0f51abdf2e0d"
+    "65a8f91615526156689864e7ddcc797127e7e840a9be1df8f2f434c9b2cf82f0"
   },
   {
    "file": "calendly.json",
    "sha256":
-    "6fd924a6231023c7f6fb643f7cee91c13831273fe322b6745a437d62751eea6b"
+    "62b25b8f4528edf543cc17f3433882a3e362a2561b5cc7f41155df9ff28659ac"
   },
   {
    "file": "confluence.json",
@@ -108,7 +108,7 @@
   {
    "file": "github.json",
    "sha256":
-    "671dd5ea825660575c6f12ef99fc52233d7558b4d550bd248797947575b06bc6"
+    "1129ea33791280d0b7f8747222d6d24b3a363cb05639f3df7c4dfebf2597ec26"
   },
   {
    "file": "gmail.json",

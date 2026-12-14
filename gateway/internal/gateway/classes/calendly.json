@@ -24,14 +24,14 @@
    "hands_out": "link",
    "class": "irreversible",
    "kind": "hands_out",
-   "why": "Calls Calendly's GET /scheduled_events/{uuid}/invitees/{uuid}, whose answer carries the invitee's cancel_url and reschedule_url: public links that cancel or move the booking for whoever opens them, with no sign-in. Like Discord's invite reads, it hands out a link and asks every call."
+   "why": "Calls Calendly's GET /scheduled_events/{uuid}/invitees/{uuid}, whose answer carries the invitee's cancel_url and reschedule_url: public links with which whoever opens them can cancel or move the booking, with no sign-in. Like Discord's invite reads, it hands out a link and asks every call."
   },
   {
    "name": "CALENDLY_LIST_EVENT_INVITEES",
    "hands_out": "link",
    "class": "irreversible",
    "kind": "hands_out",
-   "why": "Calls Calendly's GET /scheduled_events/{uuid}/invitees, whose answer carries each invitee's cancel_url and reschedule_url: public links that cancel or move a booking for whoever opens them, with no sign-in. Like Discord's invite reads, it hands out a link and asks every call."
+   "why": "Calls Calendly's GET /scheduled_events/{uuid}/invitees, whose answer carries each invitee's cancel_url and reschedule_url: public links with which whoever opens them can cancel or move a booking, with no sign-in. Like Discord's invite reads, it hands out a link and asks every call."
   }
  ]
 }
