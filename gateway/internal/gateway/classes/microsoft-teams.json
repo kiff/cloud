@@ -41,7 +41,8 @@
     "MICROSOFT_TEAMS_LIST_DRIVE_FOLDER_CHILDREN",
     "MICROSOFT_TEAMS_LIST_DRIVE_ITEM_CHILDREN",
     "MICROSOFT_TEAMS_LIST_GROUP_DRIVE_ITEM_CHILDREN",
-    "MICROSOFT_TEAMS_LIST_DRIVE_ROOT_CHANGES"
+    "MICROSOFT_TEAMS_LIST_DRIVE_ROOT_CHANGES",
+    "MICROSOFT_TEAMS_GET_FILES_FOLDER"
    ],
    "select": [
     "select"
@@ -54,7 +55,7 @@
     "downloadUrl"
    ],
    "hands_out": "link",
-   "why": "These reads answer driveItems (the same Graph endpoints as OneDrive's item reads), and Microsoft Graph's driveItem reference documents @microsoft.graph.downloadUrl as a URL that downloads the file's content with no sign-in, for about an hour, without saying a read leaves it out when no select is sent. Unknown is closed: each hands out the link unless the call's own select leaves downloadUrl out and nothing is expanded (include_children brings the children back whole)."
+   "why": "These reads answer driveItems (the same Graph endpoints as OneDrive's item reads), and Microsoft Graph's driveItem reference documents @microsoft.graph.downloadUrl as a URL that downloads the file's content with no sign-in, for about an hour, without saying a read leaves it out when no select is sent. Unknown is closed: each hands out the link unless the call's own select leaves downloadUrl out and nothing is expanded (include_children brings the children back whole). Each takes its select as select, and only that name counts: the vendor drops any other key and answers the link."
   }
  ]
 }

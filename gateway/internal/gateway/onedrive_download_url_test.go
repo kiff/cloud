@@ -86,7 +86,7 @@ func TestAOneDriveReadThatLeavesTheLinkOutKeepsItsCount(t *testing.T) {
 		{"ONE_DRIVE_GET_ITEM", map[string]any{"item_id": "01ABC", "select_fields": "id,name,size,webUrl"}},
 		{"ONE_DRIVE_GET_ITEM_BY_PATH", map[string]any{"item_path": "Documents/downloadUrl.txt", "select_fields": "id,name"}},
 		{"ONE_DRIVE_LIST_FOLDER_CHILDREN", map[string]any{"folder_item_id": "01ABC", "select": []any{"name", "size"}, "expand": nil}},
-		{"ONE_DRIVE_GET_SPECIAL_FOLDER", map[string]any{"special_folder_name": "documents", "expand_relations": nil, "$select": "id,name"}},
+		{"ONE_DRIVE_GET_SPECIAL_FOLDER", map[string]any{"special_folder_name": "documents", "expand_relations": nil, "select_fields": "id,name"}},
 		{"ONE_DRIVE_SEARCH_DRIVE_ITEMS", map[string]any{"query": "plan", "fields": []any{"name", "webUrl"}}},
 		{"ONE_DRIVE_LIST_DRIVES", map[string]any{}},
 		{"ONE_DRIVE_GET_DRIVE", map[string]any{"drive_id": "b!x"}},
@@ -104,19 +104,19 @@ func TestAOneDriveReadThatLeavesTheLinkOutKeepsItsCount(t *testing.T) {
 }
 
 // An expand sent as false or null expands nothing, so a select that leaves
-// the link out still does (GET_SHARE's expand_children).
+// the link out still does (GET_DRIVE_ITEM_BY_SHARING_URL's expand_children).
 func TestAnExpandSentAsFalseExpandsNothing(t *testing.T) {
 	if err := ClassTablesErr(); err != nil {
 		t.Fatal(err)
 	}
-	u, ok := handsOutUnlessRules["one-drive"]["ONE_DRIVE_GET_SHARE"]
+	u, ok := handsOutUnlessRules["one-drive"]["ONE_DRIVE_GET_DRIVE_ITEM_BY_SHARING_URL"]
 	if !ok {
-		t.Fatal("ONE_DRIVE_GET_SHARE has no hands_out_unless rule")
+		t.Fatal("ONE_DRIVE_GET_DRIVE_ITEM_BY_SHARING_URL has no hands_out_unless rule")
 	}
-	if !u.leftOut(map[string]any{"expand_children": false, "$select": "id,name"}) || !u.leftOut(map[string]any{"expand_children": nil, "select": "id"}) {
+	if !u.leftOut(map[string]any{"expand_children": false, "select_fields": "id,name"}) || !u.leftOut(map[string]any{"expand_children": nil, "select_fields": "id"}) {
 		t.Error("a false or null expand counts as expanding")
 	}
-	if u.leftOut(map[string]any{"expand_children": true, "$select": "id,name"}) || u.leftOut(map[string]any{"expand_children": "true", "$select": "id"}) {
+	if u.leftOut(map[string]any{"expand_children": true, "select_fields": "id,name"}) || u.leftOut(map[string]any{"Expand_Children": "true", "select_fields": "id"}) {
 		t.Error("an expand that's sent doesn't count")
 	}
 }

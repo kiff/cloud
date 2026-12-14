@@ -1968,7 +1968,7 @@
     "downloadUrl"
    ],
    "hands_out": "link",
-   "why": "Answers a driveItem (the same Graph endpoint as OneDrive's item read), and Microsoft Graph's driveItem reference documents @microsoft.graph.downloadUrl as a URL that downloads the file's content with no sign-in, for about an hour, without saying a read leaves it out when no select is sent. Unknown is closed: it hands out the link unless the call's own select leaves downloadUrl out and nothing is expanded."
+   "why": "Answers a driveItem (the same Graph endpoint as OneDrive's item read), and Microsoft Graph's driveItem reference documents @microsoft.graph.downloadUrl as a URL that downloads the file's content with no sign-in, for about an hour, without saying a read leaves it out when no select is sent. Unknown is closed: it hands out the link unless the call's own select, sent as select, leaves downloadUrl out and nothing is expanded."
   }
  ]
 }
