@@ -11,7 +11,6 @@ import "strings"
 // whatever arguments it sends: the gateway holds only planque's browse tools
 // to their input schema (schemaChecked), so a schema that lists none of a
 // rule's arguments, closed or not, doesn't keep a call from sending one.
-// Written to gateway.tools.class_hands_out for KIFF's served gate.
 func (t Tool) MayHandOut() bool {
 	if t.handsOut() {
 		return true
@@ -25,4 +24,26 @@ func (t Tool) MayHandOut() bool {
 		return true
 	}
 	return len(handsOutRules[app]) > 0
+}
+
+// The values of gateway.tools.class_hands_out (HandsOutCalls).
+const (
+	HandsOutNone  = "none"
+	HandsOutSome  = "some"
+	HandsOutEvery = "every"
+)
+
+// HandsOutCalls says which of the tool's calls hand out access, for KIFF's
+// served gate (gateway.tools.class_hands_out): every call where the tool
+// hands out on its own (handsOut), some where only a call's arguments can
+// make it (MayHandOut's rules), none otherwise. A tool whose every call
+// hands out has no other calls, so KIFF serves no gate for them.
+func (t Tool) HandsOutCalls() string {
+	switch {
+	case t.handsOut():
+		return HandsOutEvery
+	case t.MayHandOut():
+		return HandsOutSome
+	}
+	return HandsOutNone
 }

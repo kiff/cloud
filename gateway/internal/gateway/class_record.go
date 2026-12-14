@@ -34,11 +34,11 @@ type ClassRecord struct {
 	// shows it on a drafted grant as kind_known; it changes no class, floor
 	// or gate.
 	Known bool
-	// HandsOut: some call of the tool hands out access (MayHandOut), so KIFF
-	// asks its owner for that call whatever a Card counts. KIFF's served
-	// gate reads an opened tool that may hand out as asking, never as
-	// running within the Card's limits.
-	HandsOut bool
+	// HandsOut: which of the tool's calls hand out access (HandsOutCalls:
+	// none, some or every), so KIFF asks its owner for each such call
+	// whatever a Card counts. KIFF's served gate reads an opened tool that
+	// may hand out as asking, never as running within the Card's limits.
+	HandsOut string
 }
 
 // ClassRecord is the tool's ClassRecord.
@@ -54,7 +54,7 @@ func (t Tool) ClassRecord() ClassRecord {
 	// irreversible row says so itself (classReviewed).
 	shaped := t.shapeHandsOut() && !t.classReviewed(c)
 	return ClassRecord{Class: string(c), Opens: opens, Conditioned: t.Conditioned(), Unknown: unknown,
-		Unproved: by == ClassByUnproved, Floor: string(t.ClassFloor(c, by)), Known: t.known() && !unknown && !shaped, HandsOut: t.MayHandOut()}
+		Unproved: by == ClassByUnproved, Floor: string(t.ClassFloor(c, by)), Known: t.known() && !unknown && !shaped, HandsOut: t.HandsOutCalls()}
 }
 
 // RecordClasses writes every tool's class record to gateway.tools, so a

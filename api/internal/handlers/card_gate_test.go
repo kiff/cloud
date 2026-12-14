@@ -189,6 +189,9 @@ func TestTheServedGateSaysWhenAndWhy(t *testing.T) {
 		"void_invoice": {Class: "irreversible", HandsOut: true, HandsOutRead: true},
 		"search":       {Class: "money", Known: true, HandsOutRead: true},
 		"get_item":     {Class: "read", Known: true, HandsOut: true, HandsOutRead: true},
+		"update_item":  {Class: "write", Known: true, HandsOut: true, HandsOutRead: true},
+		"delete_note":  {Class: "delete", Known: true, HandsOutRead: true},
+		"share_every":  {Class: "irreversible", Known: true, HandsOut: true, HandsOutEvery: true, HandsOutRead: true},
 		"plain_read":   {Class: "read", Known: true, HandsOutRead: true},
 		"read_before":  {Class: "read", Known: true},
 	}
@@ -279,7 +282,7 @@ func TestTheServedGateSaysWhenAndWhy(t *testing.T) {
 	// that hands out as the gateway sends it (irreversible at least, asked
 	// each call, no count answering it), and the tool's other calls as any.
 	now := time.Date(2026, 12, 14, 12, 0, 0, 0, time.UTC)
-	decide := func(action string, opens []any, aggs []mandate.Aggregate, class string, handsOut bool) mandate.Outcome {
+	decide := func(action string, opens []any, aggs []mandate.Aggregate, class string, handsOut bool, classArgs ...map[string]string) mandate.Outcome {
 		t.Helper()
 		mg := mandate.Grant{Action: action}
 		for _, o := range opens {
@@ -290,6 +293,9 @@ func TestTheServedGateSaysWhenAndWhy(t *testing.T) {
 			Grants: []mandate.Grant{mg}, Aggregates: aggs, OnExceed: mandate.OnExceedOwner, ValidFrom: now.Add(-time.Hour), ValidUntil: now.Add(time.Hour)}
 		req := mandate.Request{Subject: "agent://a", Domain: gatewayDomain, Environment: "prod", Action: action,
 			Parameters: map[string]int64{"amount_cents": 100}, K4: true, Class: class}
+		if len(classArgs) > 0 {
+			req.ClassArgs = classArgs[0]
+		}
 		if handsOut {
 			req.OwnerAsk, req.OwnerAskWhy = "each_call", "every call waits for approval"
 		}
@@ -322,6 +328,82 @@ func TestTheServedGateSaysWhenAndWhy(t *testing.T) {
 		if got := decide(action, opens, c.aggs, toolClass, false); got != outcome[c.g["gate_else"]] {
 			t.Errorf("%s (opens %v): its other calls are %s, gate_else says %v", action, opens, got, c.g["gate_else"])
 		}
+	}
+	// A tool whose every call hands out has no other calls: opened, the
+	// access gate and gate_why with no gate_else; not opened, closed, the
+	// same for every call, so nothing more.
+	for _, c := range []struct {
+		g         map[string]any
+		gate, why any
+	}{
+		{grant("share_every", open("irreversible")), gateAsks, gateWhyAccess},
+		{grant("share_every"), gateClosed, nil},
+	} {
+		g := serve([]any{count}, "en", c.g)[0]
+		if g["gate"] != c.gate || g["gate_why"] != c.why || g["gate_else"] != nil || g["gate_limit"] != nil {
+			t.Errorf("every call hands out (opens %v): gate %v why %v else %v limit %v", g["opens"], g["gate"], g["gate_why"], g["gate_else"], g["gate_limit"])
+		}
+		if got := decide("share_every", jsonObjectsAny(g["opens"]), dayCount, mandate.ClassIrreversible, true); got != outcome[g["gate"]] {
+			t.Errorf("every call hands out (opens %v): KIFF says %s, the gate says %v", g["opens"], got, g["gate"])
+		}
+	}
+	// An access gate's openings are read in irreversible, the class its
+	// calls that hand out are decided in, not the tool's own: a read or a
+	// write with only a scoped irreversible opening asks only there, and
+	// KIFF refuses those calls everywhere else.
+	scoped := serve(nil, "en",
+		grant("get_item", open("irreversible", "folder", "shared")),
+		grant("update_item", open("irreversible", "folder", "shared")),
+	)
+	for _, g := range scoped {
+		action, opens := jsonStr(g["action"]), jsonObjectsAny(g["opens"])
+		if g["gate"] != gateAsks || g["gate_why"] != gateWhyAccess || g["gate_when"] != "only when folder is shared" {
+			t.Errorf("%s with a scoped irreversible opening: gate %v why %v when %v", action, g["gate"], g["gate_why"], g["gate_when"])
+		}
+		if got := decide(action, opens, nil, mandate.ClassIrreversible, true, map[string]string{"folder": "shared"}); got != mandate.OutcomeOwnerRequired {
+			t.Errorf("%s in folder shared: KIFF says %s, the gate says asks", action, got)
+		}
+		if got := decide(action, opens, nil, mandate.ClassIrreversible, true, map[string]string{"folder": "private"}); got != mandate.OutcomeCategoryClosed {
+			t.Errorf("%s in folder private: KIFF says %s, gate_when says closed otherwise", action, got)
+		}
+	}
+	// A limits row whose only count is KIFF's safety ceiling says so
+	// (gate_limit guard): the ceiling counts its calls but draws no line on
+	// the Card. With an owner's count beside it, the row's limit is the
+	// owner's and gate_limit is not served.
+	guard := map[string]any{"quantity": "count", "limit": float64(10000), "window": "calendar_day", "origin": "guard"}
+	for _, c := range []struct {
+		name string
+		aggs []any
+		g    map[string]any
+		want any
+	}{
+		{"delete, guard only", []any{guard}, grant("delete_note", open("delete")), gateLimitGuard},
+		{"access else, guard only", []any{guard}, grant("share_link", open("irreversible")), gateLimitGuard},
+		{"delete, owner count and guard", []any{count, guard}, grant("delete_note", open("delete")), nil},
+		{"delete, owner count", []any{count}, grant("delete_note", open("delete")), nil},
+		{"plain read, guard only", []any{guard}, grant("plain_read"), nil},
+	} {
+		g := serve(c.aggs, "en", c.g)[0]
+		if g["gate_limit"] != c.want {
+			t.Errorf("%s: gate %v gate_else %v gate_limit %v, want gate_limit %v", c.name, g["gate"], g["gate_else"], g["gate_limit"], c.want)
+		}
+		if c.want != nil && g["gate"] != gateLimits && g["gate_else"] != gateLimits {
+			t.Errorf("%s: gate_limit on a row with no limits gate: %v", c.name, g)
+		}
+	}
+	// The ceiling is a count KIFF enforces like any: a guard-only Card's
+	// delete runs within it, as the limits gate says.
+	guardAgg := []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 10000, Window: mandate.WindowCalendarDay, Origin: mandate.OriginGuard}}
+	if got := decide("delete_note", []any{open("delete")}, guardAgg, mandate.ClassDelete, false); got != mandate.OutcomeWithinLimit {
+		t.Errorf("guard-only Card, a delete that hands nothing out: KIFF says %s, the gate says limits", got)
+	}
+	// Served again, a Card that gains an owner's count drops gate_limit.
+	again := serve([]any{guard}, "en", grant("delete_note", open("delete")))[0]
+	regained := map[string]any{"domain": "gateway", "grants": []any{again}, "aggregates": []any{count, guard}}
+	withKindFloors(regained, classes)
+	if g := jsonObjects(regained["grants"])[0]; g["gate_limit"] != nil {
+		t.Errorf("served again with an owner's count: gate_limit %v kept", g["gate_limit"])
 	}
 	// In the Card's language, the words its own opening line ends with.
 	if g := serve([]any{count}, "de", grant("list_refunds", open("money", "livemode", "false")))[0]; g["gate_when"] != "nur wenn livemode false ist" {

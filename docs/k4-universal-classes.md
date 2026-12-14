@@ -320,24 +320,38 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
       grant also shows the words its Card's opening line ends with, whole and in the Card's language ("only when
       livemode is false", "only when currency is one of: eur, usd", "only to: ben@partner.example"; `withGateWhen`,
       `cardwords.ScopeWords`). Other calls of that tool are closed. A whole opening, a closed or ungated grant, and
-      openings on more than one argument carry none. The apps draw these words as served and never build them.
+      openings on more than one argument carry none. On an access gate (below) the openings read are irreversible's,
+      the class those calls are decided in, not the tool's own: a read opened for irreversible only in one folder asks
+      there and is refused elsewhere. The apps draw these words as served and never build them.
     - **`gate_why: "access"` and `gate_else`: the calls that hand out access.** A call that hands out access (the
       gateway's `handsOutOnCall`) is irreversible at least, whatever its tool's class, and asks each call whatever a
-      count says. So where a tool may hand out (`class_hands_out` true), those calls get `asks` where the grant opens
+      count says. So where a tool may hand out (`class_hands_out` `some` or `every`), those calls get `asks` where the grant opens
       that class and `closed` where it doesn't. When that differs from what the tool's other calls get, `gate` is the
       calls that hand out's, `gate_why` is `access`, and `gate_else` is the other calls' gate (`none` for a read, which
       is always allowed, `limits`, `open` or `closed`). A read like OneDrive's item read is so served, never `none`.
-      Where both are the same (money, an irreversible call no count answers), neither field is served. While
+      Where both are the same (money, an irreversible call no count answers), neither field is served. A tool whose
+      every call hands out (`every`) has no other calls: it gets `gate_why` and no `gate_else`. While
       `class_hands_out` is NULL and the two would differ, the gate is `unknown`, a read's too. Held by
       `TestTheServedGateSaysWhenAndWhy`, which checks each access gate and `gate_else` against `mandate.Trial` on the
       call as the gateway sends it.
-  - **Whether a call may hand out access** is `gateway.tools.class_hands_out` (`Tool.MayHandOut`): the tool's own row
-    or its pinned twin's hands out, a spelling no twin matches, a draft's mark, an output schema that hands out, a
-    `hands_out_unless` rule naming the tool, or any `hands_out_when` rule of its app: a call may send an argument its
-    input schema doesn't list, closed or not, since the gateway holds only planque's browse tools to their schema
-    (`TestAClosedSchemaDoesNotKeepACallFromHandingOut`). It's NULL until the gateway writes it, at connect, at each
-    start and once a relay's change is recorded again, so a row stored before the column, or by a gateway that doesn't
-    write it, reads `unknown`, never `limits` or `open`. Held by `TestRecordClassesWritesWhetherAToolMayHandOut`.
+    - **`gate_limit: "guard"`: the limit is KIFF's safety ceiling.** Where a grant's `gate` or `gate_else` is `limits`
+      and the Card's only count of all its calls is KIFF's own (an aggregate of `origin: guard`), the grant also
+      shows `gate_limit: "guard"`. The ceiling counts the calls as any count does (`mandate.counted`), but it's never
+      a line of the Card (`cardwords`), so the row says the limit is KIFF's ceiling, naming no count, instead of
+      pointing at a limit the Card doesn't draw. Beside a count the owner set it isn't served. Held by
+      `TestTheServedGateSaysWhenAndWhy`.
+  - **Which calls may hand out access** is `gateway.tools.class_hands_out` (`Tool.HandsOutCalls`): `every` where the
+    tool hands out on its own (its row or its pinned twin's, a spelling no twin matches, a draft's mark, an output
+    schema that hands out); `some` where only a call's arguments can make it (`Tool.MayHandOut`: a `hands_out_unless`
+    rule naming the tool, or any `hands_out_when` rule of its app, since a call may send an argument its input schema
+    doesn't list, closed or not: the gateway holds only planque's browse tools to their schema,
+    `TestAClosedSchemaDoesNotKeepACallFromHandingOut`, `TestAnUnlessRuleAloneMakesAToolMayHandOut`); else `none`.
+    It's NULL until the gateway writes it, at connect, at each start (over NULL or a stale value, even where every
+    other class field is unchanged) and once a relay's change is recorded again (the change clears it), so a row stored
+    before the column, or by a gateway that doesn't write it, reads `unknown`, never `limits` or `open`; so does a
+    value KIFF doesn't know. Held by `TestRecordClassesWritesWhetherAToolMayHandOut`,
+    `TestAConnectedToolIsStoredWithWhichCallsHandOut`, `TestARelayPatchesItsOwnToolWithoutLoweringItsClass` and
+    `TestPostgresReadsTheClassFloor`.
   - **A draft never lowers a kind.** Every draft path (create, preview, confirm, redraft and a trial's Cards), whoever
     submits it, refuses a kind below its tool's stored class, naming the class (`kindBelowClass`). Only the person
     lowers a kind, on their own signed change of the Card (the issue route, held to the floor alone). tafs cloud's draft

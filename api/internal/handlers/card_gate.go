@@ -92,6 +92,9 @@ func gateOf(card, g map[string]any, tc tooloutcome.ToolClass) gateView {
 	access := accessGate(g, class)
 	switch {
 	case access == v.gate:
+	case tc.HandsOut && tc.HandsOutEvery:
+		// Every call hands out: there are no other calls to serve a gate for.
+		v.gate, v.why = access, gateWhyAccess
 	case tc.HandsOut:
 		v.gate, v.why, v.otherwise = access, gateWhyAccess, v.gate
 	case !tc.HandsOutRead:
@@ -172,6 +175,11 @@ func withGateWhen(card map[string]any, w *words.Words) {
 		class, _ := gateClassOf(tooloutcome.ToolClass{Class: jsonStr(g["tool_class"]), Unknown: unknown}, jsonStr(g["kind"]))
 		if class == "" {
 			continue
+		}
+		// An access gate is decided in irreversible at least (accessGate):
+		// its openings are read in that class, not the tool's own.
+		if jsonStr(g["gate_why"]) == gateWhyAccess && mandate.ClassRank(class) < mandate.ClassRank(mandate.ClassIrreversible) {
+			class = mandate.ClassIrreversible
 		}
 		arg, values, scoped := "", []string{}, true
 		for _, o := range jsonObjects(g["opens"]) {

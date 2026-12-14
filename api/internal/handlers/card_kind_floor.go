@@ -228,7 +228,18 @@ func withKindFloors(card map[string]any, classes map[string]tooloutcome.ToolClas
 			delete(g, "gate_why")
 			delete(g, "gate_else")
 			if gv.why != "" {
-				g["gate_why"], g["gate_else"] = gv.why, gv.otherwise
+				g["gate_why"] = gv.why
+			}
+			if gv.otherwise != "" {
+				g["gate_else"] = gv.otherwise
+			}
+			// A limits row whose only count is KIFF's safety ceiling: the
+			// ceiling counts the calls but is never a line of the Card
+			// (cardwords), so the row says the limit is KIFF's (gate_limit:
+			// guard) rather than pointing at a limit the Card doesn't draw.
+			delete(g, "gate_limit")
+			if (gv.gate == gateLimits || gv.otherwise == gateLimits) && onlyGuardCountsJSON(card) {
+				g["gate_limit"] = gateLimitGuard
 			}
 		}
 		gs = append(gs, kindOf{action, strings.TrimSpace(jsonStr(g["kind"])), jsonStr(g["tool_class"])})
@@ -250,14 +261,14 @@ func withKindFloors(card map[string]any, classes map[string]tooloutcome.ToolClas
 func toolClassOf(classes map[string]tooloutcome.ToolClass, action string) (tooloutcome.ToolClass, bool) {
 	var out tooloutcome.ToolClass
 	found, known, app, apps := false, true, "", 0
-	// Hands out when any tool the grant meets may, read only when every
-	// one's is.
-	handsOut, handsOutRead := false, true
+	// Hands out when any tool the grant meets may, on every call only when
+	// every one does, read only when every one's is.
+	handsOut, handsOutEvery, handsOutRead := false, true, true
 	for name, tc := range classes {
 		if !strings.EqualFold(name, action) {
 			continue
 		}
-		handsOut, handsOutRead = handsOut || tc.HandsOut, handsOutRead && tc.HandsOutRead
+		handsOut, handsOutEvery, handsOutRead = handsOut || tc.HandsOut, handsOutEvery && tc.HandsOutEvery, handsOutRead && tc.HandsOutRead
 		// Known only when every tool the grant meets is, and an app only when
 		// they all have the same one.
 		known = known && tc.Known
@@ -270,7 +281,7 @@ func toolClassOf(classes map[string]tooloutcome.ToolClass, action string) (toolo
 		}
 	}
 	out.Known = found && known
-	out.HandsOut, out.HandsOutRead = handsOut, found && handsOutRead
+	out.HandsOut, out.HandsOutEvery, out.HandsOutRead = handsOut, found && handsOutEvery, found && handsOutRead
 	if apps != 1 {
 		app = ""
 	}
@@ -291,22 +302,47 @@ func opensEveryCallJSON(g map[string]any) bool {
 
 // countsCallsJSON says whether a drafted Card holds a count of all its calls
 // above 0 (mandate.CountedOpening's count, on the JSON).
+// gateLimitGuard is gate_limit for a limits row whose only count is KIFF's
+// safety ceiling (an aggregate of origin guard).
+const gateLimitGuard = "guard"
+
+// onlyGuardCountsJSON says whether the Card counts calls (countsCallsJSON)
+// with KIFF's safety ceiling alone: every count with no per and a limit is
+// of origin guard.
+func onlyGuardCountsJSON(card map[string]any) bool {
+	if !countsCallsJSON(card) {
+		return false
+	}
+	for _, a := range jsonObjects(card["aggregates"]) {
+		if countsAllCallsJSON(a) && jsonStr(a["origin"]) != string(mandate.OriginGuard) {
+			return false
+		}
+	}
+	return true
+}
+
 func countsCallsJSON(card map[string]any) bool {
 	for _, a := range jsonObjects(card["aggregates"]) {
-		limit := 0.0
-		switch v := a["limit"].(type) {
-		case float64:
-			limit = v
-		case int64:
-			limit = float64(v)
-		case int:
-			limit = float64(v)
-		case json.Number:
-			limit, _ = v.Float64()
-		}
-		if strings.EqualFold(jsonStr(a["quantity"]), "count") && jsonStr(a["per"]) == "" && limit > 0 {
+		if countsAllCallsJSON(a) {
 			return true
 		}
 	}
 	return false
+}
+
+// countsAllCallsJSON says whether a is a count of every call (no per) with a
+// limit.
+func countsAllCallsJSON(a map[string]any) bool {
+	limit := 0.0
+	switch v := a["limit"].(type) {
+	case float64:
+		limit = v
+	case int64:
+		limit = float64(v)
+	case int:
+		limit = float64(v)
+	case json.Number:
+		limit, _ = v.Float64()
+	}
+	return strings.EqualFold(jsonStr(a["quantity"]), "count") && jsonStr(a["per"]) == "" && limit > 0
 }
