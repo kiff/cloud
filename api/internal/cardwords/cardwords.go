@@ -69,6 +69,15 @@ type Opening struct {
 	// opening reads OpensUnproved. It isn't one of the Card's terms: KIFF
 	// sets it from the account's tools when it shows the Card.
 	Unproved bool
+	// SaidRead: the grant's kind is a read the person said, below its
+	// tool's class, and this opening is what lets that read run on its own
+	// within the Card's count (handlers.classInto). Its irreversible opening
+	// reads OpensSaidRead, why it's there. KIFF sets it from the grant when
+	// it writes the lines: it isn't one of the Card's terms.
+	SaidRead bool
+	// Count is the Card's count phrase ("50 calls a day") a SaidRead
+	// opening names: the count that answers its calls (countsCalls).
+	Count string
 }
 
 // Purchase is a grant's purchase rule as the owner reads it, amounts in
@@ -218,6 +227,11 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 			out = append(out, line)
 		}
 		for _, o := range g.Opens {
+			// An opening the person's read needs reads why it's there.
+			o.SaidRead = g.Kind == mandate.ClassRead && Lowered(g.Kind, g.Class)
+			if o.SaidRead {
+				o.Count = callsCount(c, w)
+			}
 			line, err := openingLine(o, w)
 			if err != nil {
 				return nil, err
@@ -351,6 +365,20 @@ func countsCalls(c Card) bool {
 	return false
 }
 
+// callsCount is the Card's first count of its calls in words ("50 calls a
+// day"), the one countsCalls finds, or "" when it has none: then a person's
+// read asks each time, and its opening reads as any other.
+func callsCount(c Card, w *words.Words) string {
+	for _, a := range c.Aggregates {
+		if !IsSum(a.Quantity) && a.Limit > 0 && a.Per == "" {
+			if line, ok := Calls(a.Limit, a.Window, w); ok {
+				return line
+			}
+		}
+	}
+	return ""
+}
+
 func eachCallAsks(c Card) bool {
 	if c.OnExceed != mandate.OnExceedOwner {
 		return false
@@ -439,8 +467,11 @@ func openingLine(o Opening, w *words.Words) (string, error) {
 		line = w.OpensDelete
 	case mandate.ClassIrreversible:
 		line = w.OpensIrreversible
-		if o.Unproved {
+		switch {
+		case o.Unproved:
 			line = w.OpensUnproved
+		case o.SaidRead && o.Count != "" && w.OpensSaidRead != nil:
+			line = w.OpensSaidRead(o.Count)
 		}
 	default:
 		return "", fmt.Errorf("an opening of class %q, which KIFF has no words for", o.Class)

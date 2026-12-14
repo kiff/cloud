@@ -47,6 +47,13 @@ func TestADeviceSignatureIsVerifiedForAConnector(t *testing.T) {
 	if _, err := svc.AcceptInvite(ctx, tok, membership.Actor{Subject: "dave"}); err != nil {
 		t.Fatal(err)
 	}
+	_, tok, err = svc.CreateInvite(ctx, "t1", membership.Actor{Subject: "alice"}, membership.InviteRequest{Email: "erin@x.io", Role: membership.RoleViewer})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.AcceptInvite(ctx, tok, membership.Actor{Subject: "erin"}); err != nil {
+		t.Fatal(err)
+	}
 
 	devices := auth.NewMemoryDeviceStore()
 	type device struct {
@@ -67,7 +74,7 @@ func TestADeviceSignatureIsVerifiedForAConnector(t *testing.T) {
 		sig, _ := ecdsa.SignASN1(rand.Reader, d.key, digest[:])
 		return base64.StdEncoding.EncodeToString(sig)
 	}
-	alicePhone, carolPhone, davePhone, otherAccount := enrol("t1", "alice"), enrol("t1", "carol"), enrol("t1", "dave"), enrol("t2", "bob")
+	alicePhone, carolPhone, davePhone, erinPhone, otherAccount := enrol("t1", "alice"), enrol("t1", "carol"), enrol("t1", "dave"), enrol("t1", "erin"), enrol("t2", "bob")
 
 	mux := http.NewServeMux()
 	handlers.NewDeviceVerifyHandler(devices, svc).Register(mux)
@@ -113,6 +120,17 @@ func TestADeviceSignatureIsVerifiedForAConnector(t *testing.T) {
 	}
 	if code, out := ask(connector, davePhone, msg, sign(davePhone, msg), "tools.connect"); code != http.StatusOK || out["valid"] != true {
 		t.Errorf("an editor connecting tools: %d %v", code, out)
+	}
+	// An account-wide setting planque keeps (turning off pictures of pages)
+	// follows account.settings, as KIFF's own settings do: the admin's, and
+	// never an editor's, an approver's or a viewer's.
+	if code, out := ask(connector, alicePhone, msg, sign(alicePhone, msg), "account.settings"); code != http.StatusOK || out["valid"] != true || out["role"] != "admin" {
+		t.Errorf("the admin, account.settings: %d %v", code, out)
+	}
+	for name, d := range map[string]device{"an editor": davePhone, "an approver": carolPhone, "a viewer": erinPhone} {
+		if code, out := ask(connector, d, msg, sign(d, msg), "account.settings"); code != http.StatusOK || out["valid"] != false || out["reason"] != "not_allowed" {
+			t.Errorf("%s, account.settings: %d %v", name, code, out)
+		}
 	}
 	// The approver may answer a hold, so that's valid for them.
 	if code, out := ask(connector, carolPhone, msg, sign(carolPhone, msg), "holds.answer"); code != http.StatusOK || out["valid"] != true {
