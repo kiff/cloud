@@ -183,3 +183,18 @@ func TestAReadOutsideTheListsAsksWhenItsSelectNamesTheLink(t *testing.T) {
 		}
 	}
 }
+
+// OneDrive's shared-children read takes expand_fields: expanded children
+// come back with their download links, so a call that expands them asks on
+// every call, even with a select that leaves the link out.
+func TestOneDrivesSharedChildrenReadThatExpandsAsksEachCall(t *testing.T) {
+	tool := realTool{"one-drive", "ONE_DRIVE_LIST_SHARED_DRIVE_ITEM_CHILDREN", "lists a shared folder's children"}.managed()
+	tool.ReadOnly = true
+	p, err := tool.params(map[string]any{"sharing_url": "https://example.test/s/x", "select_fields": "id,name", "expand_fields": "children"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p[OwnerAskParam] != OwnerAskEachCall {
+		t.Errorf("ONE_DRIVE_LIST_SHARED_DRIVE_ITEM_CHILDREN with expand_fields: class %v, ask %v: expanded children carry their download links", p[ClassParam], p[OwnerAskParam])
+	}
+}
