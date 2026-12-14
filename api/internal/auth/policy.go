@@ -277,6 +277,13 @@ var PhoneSignedRules = []string{
 	// Guideline 5.1.1(v)). The signature over this request, behind Face
 	// ID, is the handler's recent sign-in.
 	"POST /v1/me/delete",
+	// The whole account's export, for an admin's Download my data: the
+	// biggest read KIFF serves (every receipt and decision, every Card, the
+	// account record, the API keys' records), so a stolen token alone exports
+	// nothing. The device key's signature binds this GET's method, path and
+	// time, used once; the route keeps its account.export rule. A person's
+	// own part stays one tap, unsigned (PhoneSessionRules).
+	"GET /v1/me/export",
 	// Groups and sharing, administered from the tafs app: each
 	// change is the person's act behind Face ID. The handlers check who
 	// may make it.
