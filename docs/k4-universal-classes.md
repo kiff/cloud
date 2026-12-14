@@ -97,7 +97,10 @@ the alias, unknown and closed. Nothing stored changes.
    planque's text, and the read path lowers it by its snake form, which a vendor may read case-blind, trimmed or with
    its separators and invisible characters dropped. So a twin row matches it folded to its ASCII letters and digits,
    lower-cased (`foldedOperation`): `getInvoices`, `get_invoices`, `GetInvoices `, `GetInvoices/` and `GetInvoices` with
-   a zero-width space, a combining grapheme joiner or a Hangul filler all raise. A reviewed read row, which lowers, still matches only the exact operation, so another
+   a zero-width space, a combining grapheme joiner or a Hangul filler all raise. An operation spelled with anything but ASCII letters, digits
+   and underscores is never lowered as a read (`plainOperation`), and on a tool that has twins it asks every call
+   (`twinUnsure`): a vendor that folds Unicode case or compatibility forms may run `GetInvoıces` (dotless i),
+   `GetInvoiceſ` (long s) or `GetＩnvoices` (fullwidth) as `GetInvoices`, which folds to no twin. A reviewed read row, which lowers, still matches only the exact operation, so another
    spelling can raise a call and never lower one. A refund case's own read (`refund.go`, `caseReader`) doesn't hand out what
    its twin hands out: its answer stays in the gateway as the case's facts and never reaches the agent, so planque's
    charge read pinned to `GetChargesCharge` tells KIFF no ask, as before, while the agent's own call of that read asks each

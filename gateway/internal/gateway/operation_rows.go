@@ -404,6 +404,25 @@ func twinEntry(app, tool, op string) (tableTool, bool) {
 	return tableEntry(app, twin)
 }
 
+// twinUnsure says whether tool, which has pinned twins on app, is pinned to
+// an operation spelled with anything but ASCII letters, digits and
+// underscores (plainOperation). Such a spelling folds to no twin, yet a vendor
+// that folds Unicode case or compatibility forms may run it as one (GetInvoıces,
+// GetＩnvoices), so it hands out as a twin would: it asks every call.
+func twinUnsure(app, tool, op string) bool {
+	tablesOnce.Do(loadTables)
+	if tablesErr != nil || app == "" || tool == "" || op == "" || plainOperation(op) {
+		return false
+	}
+	prefix := operationKey(tool, "")
+	for k := range twins[strings.ToLower(app)] {
+		if strings.HasPrefix(k, prefix) {
+			return true
+		}
+	}
+	return false
+}
+
 // twinClass is the reviewed class of the pinned operation's twin.
 func twinClass(app, tool, op string) (Class, bool) {
 	tt, ok := twinEntry(app, tool, op)

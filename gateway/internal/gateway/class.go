@@ -411,6 +411,14 @@ func pinnedRead(t ClassedTool, decisive string) bool {
 	if !t.ReadOnly || t.Destructive || t.Money || t.Control {
 		return false
 	}
+	// An operation spelled with anything but ASCII letters, digits and
+	// underscores is no read the gateway knows: a vendor that folds Unicode
+	// case or compatibility forms (dotless i, long s, fullwidth letters) may
+	// run it as another operation, and a pinned twin (foldedOperation) can't
+	// meet it. So the read path lowers only spellings a twin can match.
+	if !plainOperation(t.Operation) {
+		return false
+	}
 	// No pin, or a bare verb (Get), has no read verb with its underscore;
 	// a verb with only underscores after it (Get_, Get__) names nothing read.
 	op := snake(t.Operation)
@@ -464,6 +472,20 @@ func writeLikeVerbs() []string {
 
 // snake writes a CamelCase operation id as words joined by underscores:
 // PostInvoicesInvoiceVoid is post_invoices_invoice_void.
+// plainOperation says whether op is spelled only with ASCII letters, digits
+// and underscores, and isn't empty.
+func plainOperation(op string) bool {
+	if op == "" {
+		return false
+	}
+	for _, r := range op {
+		if !(r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || r == '_') {
+			return false
+		}
+	}
+	return true
+}
+
 func snake(op string) string {
 	var b strings.Builder
 	for i, r := range op {
@@ -1340,6 +1362,11 @@ func (t Tool) handsOut() bool {
 	// (pinnedTwin): the same answer, the same link. A refund case's own read
 	// hands nothing out: its answer never reaches the agent.
 	if tt, ok := twinEntry(t.App, t.classedName(), t.pinnedOperation()); ok && tt.handsOut != "" && !t.caseRead {
+		return true
+	}
+	// A spelling no twin can be matched to, on a tool that has twins, hands
+	// out as one would (twinUnsure).
+	if !t.caseRead && twinUnsure(t.App, t.classedName(), t.pinnedOperation()) {
 		return true
 	}
 	// A draft that says a call hands out access raises it too: it asks.
