@@ -141,6 +141,35 @@ func accessGate(g map[string]any, class string) string {
 // may hand out access: its other calls get gate_else.
 const gateWhyAccess = "access"
 
+// gateFromPersonRead is gate_from on a grant whose calls run within the
+// Card's limits only because the person said the tool only reads: a tool no
+// rule knows (Unknown), whose floor is a read and whose class is above one
+// and never money, signed at kind read with kind_from person. Without that
+// signed read, gateClassOf would leave its calls unproved, and each would
+// ask. The apps draw "you said it only reads" from this mark, never working
+// it out from the grant's fields again.
+const gateFromPersonRead = "person_read"
+
+// gateFrom is what a grant's limits gate comes from: gateFromPersonRead when
+// the person's signed read is what lets its calls run within the Card's
+// count, else "". A grant whose calls still ask (no count, an opening that
+// doesn't cover its class, or the gateway's word on handing out not yet
+// read) carries no mark, since the person's read changes nothing there.
+// The limits gate is what keeps the rest of "may be said to only read" out:
+// a signed read on a tool KIFF knows, or whose class is a read, is decided
+// as a read (no gate), and on a money tool it still asks (gateClassOf,
+// baseGate), so only an unknown tool's read reaches limits. The floor is
+// checked here because a write floor's tool would reach limits too, though
+// KIFF refuses to issue that kind (kindBelowFloor).
+func gateFrom(g map[string]any, tc tooloutcome.ToolClass, v gateView) string {
+	signedRead := strings.TrimSpace(jsonStr(g["kind"])) == mandate.ClassRead &&
+		strings.TrimSpace(jsonStr(g["kind_from"])) == "person"
+	if tc.KindFloor() == mandate.ClassRead && signedRead && (v.gate == gateLimits || v.otherwise == gateLimits) {
+		return gateFromPersonRead
+	}
+	return ""
+}
+
 // opensJSON says whether a drafted grant opens class for its calls (an
 // opening of that class, for every call or for one argument's value: the
 // calls it opens are decided as the gate says, and the opening's own line
