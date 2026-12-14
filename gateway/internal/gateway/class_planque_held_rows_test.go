@@ -97,10 +97,19 @@ func TestTheDiscordBotTableKeepsItsReview(t *testing.T) {
 	// webhook read does: whoever holds it posts as the webhook.
 	want[botTool("CREATE_WEBHOOK")] = HandsOutCredential
 	want[botTool("UPDATE_WEBHOOK")] = HandsOutCredential
-	if len(f.Tools) != len(want) {
-		t.Errorf("%d rows, want %d", len(f.Tools), len(want))
+	// A member's role can carry the server's administrator permission: it lets
+	// someone in (does: lets_in), at irreversible, and hands nothing out.
+	letsIn := map[string]bool{botTool("ADD_GUILD_MEMBER_ROLE"): true}
+	if len(f.Tools) != len(want)+len(letsIn) {
+		t.Errorf("%d rows, want %d", len(f.Tools), len(want)+len(letsIn))
 	}
 	for _, tool := range f.Tools {
+		if letsIn[tool.Name] {
+			if tool.Class != ClassIrreversible || tool.HandsOut != "" || tool.Kind != string(ClassIrreversible) {
+				t.Errorf("%s: %s hands_out %q kind %q, want irreversible, no hands_out, kind irreversible", tool.Name, tool.Class, tool.HandsOut, tool.Kind)
+			}
+			continue
+		}
 		h, ok := want[tool.Name]
 		if !ok {
 			t.Errorf("%s: a row no review names", tool.Name)

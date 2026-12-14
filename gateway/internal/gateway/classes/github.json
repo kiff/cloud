@@ -335,6 +335,20 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "Adds an email to the account: once verified it's a backup address that can ask for a new password."
+  },
+  {
+   "name": "GITHUB_ASSIGN_ORGANIZATION_ROLE_TO_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Gives a member or an outside collaborator an organization role, such as admin on every repository."
+  },
+  {
+   "name": "GITHUB_ADD_OR_UPDATE_TEAM_REPOSITORY_PERMISSIONS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Sets a team's permission on a repository, admin included."
   }
  ]
 }

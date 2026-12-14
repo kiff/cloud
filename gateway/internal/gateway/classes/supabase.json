@@ -151,6 +151,41 @@
    "class": "irreversible",
    "kind": "irreversible",
    "why": "Turns the project's legacy keys back on or off, the service_role key among them, which bypasses Row Level Security: it changes which keys the project takes, which an edit can't take back, so it never goes as a write."
+  },
+  {
+   "name": "SUPABASE_CREATE_LOGIN_ROLE",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Makes a database login role and answers its password: whoever holds it signs in to the project's database."
+  },
+  {
+   "name": "SUPABASE_INVITE_EXTERNAL_JIT_ACCESS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Invites an outside person to the project's database and sets the roles they may take, and for how long."
+  },
+  {
+   "name": "SUPABASE_UPDATE_JIT_ACCESS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Changes which database roles an invited person may take, and for how long."
+  },
+  {
+   "name": "SUPABASE_CREATE_SSO_PROVIDER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds a sign-in provider with its domains: that provider's people sign in to the project's auth."
+  },
+  {
+   "name": "SUPABASE_UPDATE_SSO_PROVIDER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Changes a sign-in provider's domains or metadata, which moves who it signs in to the project's auth."
   }
  ]
 }

@@ -65,7 +65,7 @@
   {
    "file": "cal.json",
    "sha256":
-    "4289971dec23da16af4c22cb2d9d60471755bcd2e921abc148a1e79dc8c8f6fc"
+    "74fc114118fdfd320a07984107cc1b46675944d07353db97cf1c6a00e3968215"
   },
   {
    "file": "calendly.json",
@@ -85,12 +85,12 @@
   {
    "file": "discordbot.json",
    "sha256":
-    "40e21a9ede4b6395948cfccf7af71bbc747b3c11e32e167858ccacd2563f4fe6"
+    "9dadf911c1661c1f3d897c34f1dc9189aa5d015c58c2f21cb89c0bf59da331e7"
   },
   {
    "file": "dropbox.json",
    "sha256":
-    "5db753d6b662bacc23cdb138de879b91838c5c83c2e90e0de9505018c9d87ab1"
+    "a30947d600b6854da92e99f5f64afd13035a064c9e2b3cf7b9e54768872ccda8"
   },
   {
    "file": "excel.json",
@@ -105,7 +105,7 @@
   {
    "file": "github.json",
    "sha256":
-    "4115b283c8a0298d74fc39602cb0014ca5893383f0c7c1c4814240f7ad0c58e8"
+    "af7b0bfa048c9661183daaa5dee105093ea6a9df2527cad1b6896b5b10e6a36a"
   },
   {
    "file": "gmail.json",
@@ -180,7 +180,7 @@
   {
    "file": "monday.json",
    "sha256":
-    "ef97c062c1aad0a08305fcc344b308a253f5d1639b10b9a84408926f0f594b8c"
+    "8d35ff0948fd5f82e906b24af4c08825bff240405c5debe91c2568377dd0abdf"
   },
   {
    "file": "moneybird.json",
@@ -225,7 +225,7 @@
   {
    "file": "sentry.json",
    "sha256":
-    "168adab9001cfc0a127230625d6a03b65f14dc960d81788772dda5ad7077c703"
+    "584b7857852cd1fd7751027efa7eb9ec2c96a0592bf890ccd88f65541614d555"
   },
   {
    "file": "sevdesk.json",
@@ -255,7 +255,7 @@
   {
    "file": "supabase.json",
    "sha256":
-    "7487039d9593663bf9b89c30f5444caa27abd7f99f9281719a11fce6d00379f3"
+    "1b2587a93cf92efba0af7aca6af42bb3f6f3b004b31ad681686a95befee1a4ef"
   },
   {
    "file": "whatsapp.json",
