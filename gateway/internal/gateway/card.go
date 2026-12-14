@@ -80,7 +80,7 @@ func (a *agent) cardResult(ctx context.Context, raw json.RawMessage) (json.RawMe
 			if ReservedToolName(t.Name) {
 				continue
 			}
-			b.WriteString("\n- " + t.Name + ": " + cardLine(card, t, true))
+			b.WriteString("\n- " + t.Name + ": " + cardLineWith(card, t, true, moneyLookups(tools)))
 		}
 	}
 	writeSigned(&b, card)
@@ -128,7 +128,7 @@ func (a *agent) otherCardResult(ctx context.Context, other string) (json.RawMess
 		if ReservedToolName(t.Name) || !slices.ContainsFunc(card.Cards, func(c kiffapi.Card) bool { return covers(c, t.Name) }) {
 			continue
 		}
-		b.WriteString("\n- " + t.Name + ": " + cardLine(card, t, true))
+		b.WriteString("\n- " + t.Name + ": " + cardLineWith(card, t, true, moneyLookups(tools)))
 		n++
 	}
 	if n == 0 {
@@ -197,6 +197,63 @@ func withCardLine(desc string, card kiffapi.AgentCard, t Tool) string {
 // sentence or a few. live adds what each total has left and its runway,
 // as of now; without it the line changes only when a Card does.
 func cardLine(card kiffapi.AgentCard, t Tool, live bool) string {
+	return cardLineWith(card, t, live, nil)
+}
+
+// moneyLookups are the names (lowercased) of the tools that only read but
+// KIFF classes money: a charge or payment read whose answer carries
+// payments and their links.
+func moneyLookups(tools []Tool) map[string]bool {
+	out := map[string]bool{}
+	for _, t := range tools {
+		if t.ReadOnly && t.Class() == ClassMoney {
+			out[strings.ToLower(t.Name)] = true
+		}
+	}
+	return out
+}
+
+// lookupOff says why a Card that covers a money lookup refuses its calls
+// with no ask, or "": its grant doesn't open money alone (a money class
+// closed, or a per-call cap); the Card covers a tool that isn't a lookup,
+// whose totals then refuse every lookup; its own totals aren't a single
+// count of 0 calls, which no lookup is approved past; or it refuses past
+// them instead of holding the call for the owner. KIFF's safety ceiling
+// is never one of its totals here.
+func lookupOff(c kiffapi.Card, t Tool, lookups map[string]bool) string {
+	for _, g := range c.Grants {
+		if strings.EqualFold(g.Action, t.Name) && (slices.Contains(g.Closed, string(ClassMoney)) || len(g.PerActionMax) > 0) {
+			return "its grant here doesn't open money on its own (opens [{class: money}] and nothing else, with no per-call cap)"
+		}
+	}
+	for _, g := range c.Grants {
+		if !lookups[strings.ToLower(g.Action)] {
+			return "this Card also covers " + g.Action + ", which isn't a money lookup, and the Card's totals refuse every lookup"
+		}
+	}
+	own := 0
+	for _, l := range c.Limits {
+		if l.Origin == "guard" {
+			continue
+		}
+		own++
+		if _, sum := sumOf(l.Quantity); sum || l.Limit != 0 || l.Per != "" {
+			return "this Card's totals aren't a single count of 0 a calendar day, and no lookup is approved past any other total"
+		}
+	}
+	if own == 0 {
+		return "this Card has no count of 0 a calendar day, so nothing holds a lookup for the owner"
+	}
+	if c.OnExceed != "owner" {
+		return "this Card refuses a call past its totals instead of holding it for the owner"
+	}
+	return ""
+}
+
+// cardLineWith is cardLine, with the account's money lookups (moneyLookups):
+// a Card that refuses one with no ask says so on its line, and how its owner's
+// Card is drafted again so each lookup asks. nil says nothing of lookups.
+func cardLineWith(card kiffapi.AgentCard, t Tool, live bool, lookups map[string]bool) string {
 	var parts []string
 	totals := false
 	for _, c := range card.Cards {
@@ -337,6 +394,12 @@ func cardLine(card kiffapi.AgentCard, t Tool, live bool) string {
 		}
 		if held > 0 {
 			s += ". A held call waits for the owner, and runs once they approve it; nothing runs before that."
+		}
+		if lookups[strings.ToLower(t.Name)] {
+			if why := lookupOff(c, t, lookups); why != "" {
+				s += ". This tool only reads, but KIFF classes it money, and " + why + ": KIFF refuses its calls on this Card with no ask." +
+					" Draft the money lookups onto a Card of their own: each lookup's grant opens money and nothing else, the Card's only total is a count of 0 a calendar day, and on_exceed is owner, so each lookup is held for the owner. Never a new connection for it"
+			}
 		}
 		switch {
 		case held > 0 && len(limits) == held:

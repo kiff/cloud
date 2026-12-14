@@ -343,6 +343,13 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
   - **KIFF's safety ceiling is never said to an agent either:** `kiff_card`'s line for each tool and its
     structured Card leave out a limit of origin `guard` (`cardLine`, `withoutGuard`), as the Card's own lines do.
     A call past it is refused in its own words. Held by `TestCardLineNeverSaysKIFFsSafetyCeiling`.
+  - **A money lookup that a Card refuses with no ask says so on `kiff_card`.** A tool that only reads but is classed
+    money (a charge or payment read) is refused unless its own Card opens money for it, with a count of 0 calls as its
+    only total and `on_exceed` owner. On a Card that also covers a tool that isn't a lookup, closes money for it,
+    caps it per call, or has other totals or refuses past them, KIFF refuses each lookup with no ask. `kiff_card`'s
+    line for the tool then says why and how the owner's Card is drafted again, with the lookups on a Card of their own
+    and never a new connection (`cardLineWith`, `lookupOff`). A tool's description says nothing of it. Held by
+    `TestCardLineSaysAMoneyLookupNeedsACardOfItsOwn`.
   - **A Card in force shows the same fields** on each grant of `GET /v1/me/mandates` (and a single Card's view):
     `tool_class`, `kind_floor`, `kind_known`, `kind_unknown`, `app` and the `gate` fields, from the same tools'
     classes (`withInForceLines`). They are display only, none part of what was signed. tafs cloud reads a live Card's
