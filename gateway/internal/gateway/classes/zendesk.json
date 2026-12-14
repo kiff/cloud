@@ -39,6 +39,13 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers one request comment with each attachment's content_url. Zendesk's reference: \"Each comment may include a content_url for an attachment\", the same link ZENDESK_GET_ATTACHMENT answers. Zendesk asks for a sign-in on it only when the account turns on private attachments, a setting KIFF can't see, so on an account without it the link opens the file for whoever holds it. The tool takes nothing that leaves the links out, so it hands out access."
+  },
+  {
+   "name": "ZENDESK_DOWNLOAD_CUSTOM_OBJECT_RECORD_ATTACHMENT",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the custom object record's attachment as a downloadable file (the tool's own words), like the held attachment download, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
   }
  ]
 }
