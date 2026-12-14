@@ -3,6 +3,7 @@
  "commit": "58a0670d2a32ee106921f39327afbfc80d3ec147",
  "awaiting_pin": [
   "airtable.json",
+  "github.json",
   "notion.json",
   "zoho-books.json",
   "zoho-invoice.json"
@@ -81,7 +82,7 @@
   {
    "file": "github.json",
    "sha256":
-    "b6c8ade5b85ac62c8beec434bb458476a3d53321f8e03d848e966ae65b92d5fb"
+    "a3cb5d1bae623ce7cb61810b8bdb75269e5c379460ffa2aac2c6f68dc963d1a7"
   },
   {
    "file": "gmail.json",

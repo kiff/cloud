@@ -10,3 +10,20 @@ import "testing"
 func TestASecretGistReadIsReviewed(t *testing.T) {
 	linkAnsweringReadIsReviewed(t, "github", "GITHUB_GET_GIST", "GITHUB_GET_GIST_REVISION")
 }
+
+// Each row holds its read: asked every call, and the person may not say it
+// only reads.
+func TestASecretGistReadAsksEveryCall(t *testing.T) {
+	for _, n := range []string{"GITHUB_GET_GIST", "GITHUB_GET_GIST_REVISION"} {
+		tool := realTool{"github", n, "answers a secret gist's links"}.managed()
+		tool.ReadOnly = true
+		p, err := tool.params(map[string]any{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		c, by := tool.ClassBy()
+		if !asksEveryCall(p) || tool.PersonMaySayRead(c, by) {
+			t.Errorf("%s: not held by its hands_out row", n)
+		}
+	}
+}
