@@ -5,6 +5,7 @@
   "airtable.json",
   "ashby.json",
   "cal.json",
+  "calendly.json",
   "discordbot.json",
   "dropbox.json",
   "excel.json",
@@ -72,12 +73,12 @@
   {
    "file": "cal.json",
    "sha256":
-    "276a845ec55a916c2ecd1c8a09cd5491cefc233a81a07d3ffefd0f51abdf2e0d"
+    "65a8f91615526156689864e7ddcc797127e7e840a9be1df8f2f434c9b2cf82f0"
   },
   {
    "file": "calendly.json",
    "sha256":
-    "563123f87e999058aa04516ff349929fb1401c46db3f573978b59feb6ec25585"
+    "62b25b8f4528edf543cc17f3433882a3e362a2561b5cc7f41155df9ff28659ac"
   },
   {
    "file": "confluence.json",
@@ -107,7 +108,7 @@
   {
    "file": "github.json",
    "sha256":
-    "54a0b247add50bdf410717ee5b742f1be293eb0a6835a0698cc4893650c72dfd"
+    "1129ea33791280d0b7f8747222d6d24b3a363cb05639f3df7c4dfebf2597ec26"
   },
   {
    "file": "gmail.json",
