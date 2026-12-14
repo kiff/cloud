@@ -118,6 +118,7 @@ func withLines(cards []map[string]any, unproved map[string]bool, w *words.Words)
 		if lines, err := cardwords.Lines(shownCard(c, unproved), alike, w); err == nil {
 			c["lines"] = lines
 		}
+		withGateWhen(c, w)
 		if cur, ok := c["current"].(map[string]any); ok {
 			withOwnLines(cur, unproved, w)
 		}
@@ -156,6 +157,7 @@ func withOwnLines(shown map[string]any, unproved map[string]bool, w *words.Words
 	if lines, err := cardwords.Lines(c, cardwords.Alike(c.Grants), w); err == nil {
 		shown["lines"] = lines
 	}
+	withGateWhen(shown, w)
 }
 
 // cardTitle is "Refunds assistant's Card": the name a draft was submitted

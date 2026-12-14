@@ -174,3 +174,96 @@ func TestTheServedGateIsWhatKIFFDecides(t *testing.T) {
 		}
 	}
 }
+
+// Invariant: a drafted grant's gate says when it holds and why it asks, in KIFF's own words: gate_when is the scope words the Card's opening line ends with, served only for openings scoped to one argument's values; gate_why "access" with gate_else is served only where the grant asks because a call may hand out access, and its other calls run within limits or open
+// Category: authority
+// Attack: a row reads "asks you every time" for a money lookup opened only in test mode, so the person waits for asks that never come; or "asks you each time" for a tool where only the calls that give access ask, so the Card reads stricter than it is; or an app builds the condition from the argument's name
+// Refused: list_refunds opened for livemode=false serves the Card's own words, a whole opening serves none, two arguments serve none; a hands-out tool's grant serves gate_why access with the gate its other calls get, and a grant that asks on every call serves no gate_why
+func TestTheServedGateSaysWhenAndWhy(t *testing.T) {
+	classes := map[string]tooloutcome.ToolClass{
+		"list_refunds": {Class: "money", Known: true, HandsOutRead: true},
+		"refund":       {Class: "money", Known: true, HandsOutRead: true},
+		"send_mail":    {Class: "irreversible", Known: true, HandsOutRead: true},
+		"share_link":   {Class: "irreversible", Known: true, HandsOut: true, HandsOutRead: true},
+		"share_delete": {Class: "delete", Known: true, HandsOut: true, HandsOutRead: true},
+		"void_invoice": {Class: "irreversible", HandsOut: true, HandsOutRead: true},
+		"search":       {Class: "money", Known: true, HandsOutRead: true},
+	}
+	open := func(class string, scope ...string) map[string]any {
+		o := map[string]any{"class": class}
+		if len(scope) == 2 {
+			o["argument"], o["value"] = scope[0], scope[1]
+		}
+		return o
+	}
+	grant := func(action string, opens ...map[string]any) map[string]any {
+		g := map[string]any{"action": action}
+		if len(opens) > 0 {
+			os := make([]any, len(opens))
+			for i, o := range opens {
+				os[i] = o
+			}
+			g["opens"] = os
+		}
+		return g
+	}
+	count := map[string]any{"quantity": "count", "limit": float64(20), "window": "calendar_day"}
+	sum := map[string]any{"quantity": "sum", "parameter": "amount_cents", "limit": float64(40800), "window": "calendar_day"}
+	serve := func(aggs []any, lang string, grants ...map[string]any) []map[string]any {
+		gs := make([]any, len(grants))
+		for i, g := range grants {
+			gs[i] = g
+		}
+		card := map[string]any{"domain": "gateway", "grants": gs, "aggregates": aggs}
+		withKindFloors(card, classes)
+		withGateWhen(card, wordsIn(lang))
+		return jsonObjects(card["grants"])
+	}
+
+	gs := serve([]any{count}, "en",
+		grant("list_refunds", open("money", "livemode", "false")),
+		grant("refund", open("money")),
+		grant("list_refunds", open("money", "currency", "eur"), open("money", "currency", "usd")),
+		grant("list_refunds", open("money", "livemode", "false"), open("money", "currency", "eur")),
+		grant("send_mail", open("irreversible", "to", "ben@partner.example")),
+		grant("search"),
+		grant("share_link", open("irreversible")),
+		grant("void_invoice", open("irreversible")),
+	)
+	for i, want := range []any{"only when livemode is false", nil, "only when currency is one of: eur, usd", nil, "only to: ben@partner.example", nil, nil, nil} {
+		if got := gs[i]["gate_when"]; got != want {
+			t.Errorf("grant %d (%v): gate_when %v, want %v", i, gs[i]["opens"], got, want)
+		}
+	}
+	// Why it asks: only where a call may hand out access turned limits or
+	// open into asks; never on a grant that asks on every call anyway.
+	for i, want := range []struct{ why, otherwise any }{
+		{nil, nil}, {nil, nil}, {nil, nil}, {nil, nil}, {nil, nil}, {nil, nil},
+		{gateWhyAccess, gateLimits},
+		{nil, nil}, // unreviewed and hands out: asks on every call
+	} {
+		if gs[i]["gate_why"] != want.why || gs[i]["gate_else"] != want.otherwise {
+			t.Errorf("grant %d (%s): gate_why %v gate_else %v, want %v %v", i, gs[i]["action"], gs[i]["gate_why"], gs[i]["gate_else"], want.why, want.otherwise)
+		}
+	}
+	// On a Card with only a sum, the other calls of an opened delete run
+	// with no limit that counts them.
+	if g := serve([]any{sum}, "en", grant("share_delete", open("delete")))[0]; g["gate"] != gateAsks || g["gate_why"] != gateWhyAccess || g["gate_else"] != gateOpen {
+		t.Errorf("hands-out delete on a sum-only Card: %v", g)
+	}
+	// In the Card's language, the words its own opening line ends with.
+	if g := serve([]any{count}, "de", grant("list_refunds", open("money", "livemode", "false")))[0]; g["gate_when"] != "nur wenn livemode false ist" {
+		t.Errorf("de: gate_when %v", g["gate_when"])
+	}
+	// Served again, a grant keeps only what it now is: a draft redrafted to
+	// a whole opening loses its gate_when.
+	card := map[string]any{"domain": "gateway", "aggregates": []any{count}, "grants": []any{grant("list_refunds", open("money", "livemode", "false"))}}
+	withKindFloors(card, classes)
+	withGateWhen(card, wordsIn("en"))
+	jsonObjects(card["grants"])[0]["opens"] = []any{open("money")}
+	withKindFloors(card, classes)
+	withGateWhen(card, wordsIn("en"))
+	if g := jsonObjects(card["grants"])[0]; g["gate_when"] != nil {
+		t.Errorf("redrafted to a whole opening: gate_when %v", g["gate_when"])
+	}
+}

@@ -415,6 +415,13 @@ func resourcesLine(r Resources, w *words.Words) (string, error) {
 	return w.OnlyOneOf(arg, list), nil
 }
 
+// ScopeWords is a scope on one parameter in words, as a grant's scope line
+// says it (resourcesLine): KIFF's served gate_when names the condition an
+// opening scoped to that parameter's values holds under, in the same words.
+func ScopeWords(parameter string, values []string, w *words.Words) (string, error) {
+	return resourcesLine(Resources{Parameter: parameter, Values: values}, w)
+}
+
 // allAddresses reports whether every value is a mail address (one "@", with
 // something on each side): only those read as "only to:". A converter's
 // "to": "EUR" or a calendar's "to" date reads as any other scope.

@@ -315,6 +315,15 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     make KIFF stricter. A grant whose tool has no class stored has no gate, which the apps draw "not known". Held by
     `TestTheServedGateIsWhatKIFFDecides`, which checks each gate against `mandate.Trial` on the same Card and call, and
     `TestTheGatedKindsDecideAsTheCardLineMustSay`.
+    - **`gate_when`: when the gate holds.** Where the class's openings are all scoped to one argument's values, the
+      grant also shows the words its Card's opening line ends with, whole and in the Card's language ("only when
+      livemode is false", "only when currency is one of: eur, usd", "only to: ben@partner.example"; `withGateWhen`,
+      `cardwords.ScopeWords`). Other calls of that tool are closed. A whole opening, a closed or ungated grant, and
+      openings on more than one argument carry none. The apps draw these words as served and never build them.
+    - **`gate_why: "access"` and `gate_else`: why it asks.** A grant made `asks` only because a call of its tool may
+      hand out access, where it would otherwise be `limits` or `open`, says so: `gate_why` is `access`, and `gate_else`
+      is the gate its other calls get. A grant that asks on every call anyway (money, an irreversible call no count
+      answers) carries neither. Both held by `TestTheServedGateSaysWhenAndWhy`.
   - **Whether a call may hand out access** is `gateway.tools.class_hands_out` (`Tool.MayHandOut`): the tool's own row
     or its pinned twin's hands out, a spelling no twin matches, a draft's mark, an output schema that hands out, a
     `hands_out_unless` rule naming the tool, or a `hands_out_when` rule over an argument its input schema may take (a

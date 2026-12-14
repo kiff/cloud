@@ -223,7 +223,13 @@ func withKindFloors(card map[string]any, classes map[string]tooloutcome.ToolClas
 			}
 			// What KIFF does with the grant's calls, for the apps' "may do"
 			// row (gateOf): drawn from here, never worked out again by an app.
-			g["gate"] = gateOf(card, g, tc)
+			gv := gateOf(card, g, tc)
+			g["gate"] = gv.gate
+			delete(g, "gate_why")
+			delete(g, "gate_else")
+			if gv.why != "" {
+				g["gate_why"], g["gate_else"] = gv.why, gv.otherwise
+			}
 		}
 		gs = append(gs, kindOf{action, strings.TrimSpace(jsonStr(g["kind"])), jsonStr(g["tool_class"])})
 	}
