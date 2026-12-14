@@ -87,3 +87,14 @@ func TestAGitHubStepLogsDownloadAsksEveryCall(t *testing.T) {
 func TestAGitHubRunAttemptLogsDownloadAsksEveryCall(t *testing.T) {
 	readHandsOutAsksEveryCall(t, "github", "GITHUB_ACTIONS_DOWNLOAD_WORKFLOW_RUN_ATTEMPT_LOGS", "answers a no-sign-in redirect URL to the logs", map[string]any{})
 }
+
+// Batch 66: the twins of GITHUB_GET_REPOSITORY_CONTENT and
+// OUTLOOK_DOWNLOAD_PROFILE_PHOTO that answer the same staged file.
+
+func TestAGitHubRawRepositoryContentReadAsksEveryCall(t *testing.T) {
+	readHandsOutAsksEveryCall(t, "github", "GITHUB_GET_RAW_REPOSITORY_CONTENT", "fetches raw file content as a downloadable file", map[string]any{})
+}
+
+func TestAOutlookContactPhotoDownloadAsksEveryCall(t *testing.T) {
+	readHandsOutAsksEveryCall(t, "outlook", "OUTLOOK_GET_ME_CONTACT_PHOTO", "downloads a contact photo's bytes", map[string]any{})
+}
