@@ -2,6 +2,7 @@ package gateway_test
 
 import (
 	"encoding/json"
+	"net/http"
 	"strings"
 	"testing"
 
@@ -118,10 +119,16 @@ func TestTheLookupCarriesTheCallsSharedArguments(t *testing.T) {
 	r.tool.currency = map[string]string{"o-eur": "eur"}
 
 	r.tool.currency = map[string]string{"o-eur": "eur", "o-usd": "usd"}
-	call := orderCall(500, "o-eur", "op-1")
 	// order_alt is a selector only the read declares: the agent must not
-	// choose what its own check reads.
-	call["account"], call["note"], call["order_alt"] = "acct_1", "the refund's own", "o-usd"
+	// choose what its own check reads. The refund's schema doesn't name it, so
+	// the call is refused before anything is read or written.
+	alt := orderCall(500, "o-eur", "op-0")
+	alt["account"], alt["order_alt"] = "acct_1", "o-usd"
+	if status, out := r.rpc(t, "agent-key", "tools/call", map[string]any{"name": "issue_refund", "arguments": alt}); status != http.StatusOK || out["error"] == nil || writes(r) != 0 || reads(r) != 0 {
+		t.Fatalf("order_alt on the refund: %d %v, writes %d, reads %d", status, out, writes(r), reads(r))
+	}
+	call := orderCall(500, "o-eur", "op-1")
+	call["account"], call["note"] = "acct_1", "the refund's own"
 	if got := r.call(t, "agent-key", call); got.isError || writes(r) != 1 || reads(r) != 1 {
 		t.Fatalf("%+v, writes %d, reads %d", got, writes(r), reads(r))
 	}
