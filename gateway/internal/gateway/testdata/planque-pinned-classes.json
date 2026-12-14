@@ -8,7 +8,8 @@
   "notion.json",
   "zendesk.json",
   "zoho-books.json",
-  "zoho-invoice.json"
+  "zoho-invoice.json",
+  "zoom.json"
  ],
  "tables": [
   {
@@ -274,7 +275,7 @@
   {
    "file": "zoom.json",
    "sha256":
-    "d5f7e5838b7033bcbee79c224c070650bf6653568499ea3e39f78f7abd7460ae"
+    "50d8675260ec28a092b564171df52b7f74b4b2d399abe160603a1400e62e2d3a"
   }
  ]
 }
