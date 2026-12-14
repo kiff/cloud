@@ -168,6 +168,13 @@
    "why": "Answers the gist at a revision with the same links (html_url, git_pull_url, each file's raw_url): on a secret gist, a link that opens it with no sign-in to whoever holds it, as GitHub's docs on secret gists say. The tool takes nothing that leaves the links out, so it hands out access."
   },
   {
+   "name": "GITHUB_LIST_GISTS_FOR_THE_AUTHENTICATED_USER",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers every gist of the signed-in account, secret ones included, each with its html_url and each file's raw_url (GitHub's reference). On a secret gist those are links that open it with no sign-in to whoever holds them, as GitHub's docs on secret gists say, and a read on a test account with a gist-only token answered the secret gist with both links. The tool takes nothing that leaves the links or the secret gists out, so it hands out access, as GITHUB_GET_GIST does. GITHUB_LIST_GISTS_FOR_A_USER and GITHUB_LIST_PUBLIC_GISTS answer public gists only."
+  },
+  {
    "name": "GITHUB_MIGRATIONS_GET_ARCHIVE_FOR_AUTHENTICATED_USER",
    "hands_out": "link",
    "class": "irreversible",
