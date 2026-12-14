@@ -2,14 +2,25 @@
  "pinned_by": "planque's internal/connector/kiffclasses (its SOURCE names the commit)",
  "commit": "e96ff7d714a531c50be23cc5e259267e9e651d3f",
  "awaiting_pin": [
+  "asana.json",
   "cal.json",
   "calendly.json",
+  "discordbot.json",
   "dropbox.json",
   "excel.json",
+  "figma.json",
+  "github.json",
+  "googlesuper.json",
+  "microsoft-teams.json",
+  "pipedrive.json",
   "salesforce.json",
+  "sentry.json",
+  "shopify.json",
   "stripe.json",
   "supabase.json",
-  "whatsapp.json"
+  "whatsapp.json",
+  "wrike.json",
+  "zendesk.json"
  ],
  "tables": [
   {
@@ -25,7 +36,7 @@
   {
    "file": "asana.json",
    "sha256":
-    "0711ee059a4569fc02687dcac6a540e3d469dd8d27716275bde349215e7b8781"
+    "63b112498e3590cd585c7f33a2cea490fb31895f3504ee09a20940632db29c14"
   },
   {
    "file": "ashby.json",
@@ -50,12 +61,12 @@
   {
    "file": "cal.json",
    "sha256":
-    "d3063f6632bf88aaf4316c5da154f97fd2f02441265ec679c446190cd570fb6b"
+    "4289971dec23da16af4c22cb2d9d60471755bcd2e921abc148a1e79dc8c8f6fc"
   },
   {
    "file": "calendly.json",
    "sha256":
-    "e40bdcad6af7357537d57ac1a7b6c39f211a3eae4e285c6e184b569cdb93d07d"
+    "da1058bb3d0396113b233012fc561cd4d99b13506b8c7e12db7887c8ceef083a"
   },
   {
    "file": "confluence.json",
@@ -65,7 +76,7 @@
   {
    "file": "discordbot.json",
    "sha256":
-    "3bcd59adecbc7f904eab65b02209368afcfb189e8a807ea932d22598d06054a5"
+    "40e21a9ede4b6395948cfccf7af71bbc747b3c11e32e167858ccacd2563f4fe6"
   },
   {
    "file": "dropbox.json",
@@ -80,12 +91,12 @@
   {
    "file": "figma.json",
    "sha256":
-    "2daef6761f8952d9f68424b1d84cb9dab6d64b21f2b98b197010491c7d9e028c"
+    "d23b311871cd254d5ef7ca6fb54e7ab189e26f1aef72ffd3235e99363f114b87"
   },
   {
    "file": "github.json",
    "sha256":
-    "1129ea33791280d0b7f8747222d6d24b3a363cb05639f3df7c4dfebf2597ec26"
+    "8b7e5f9d9437da64171865e6d5b41db0d6e0307a2198bc8029c37054c9bad021"
   },
   {
    "file": "gmail.json",
@@ -125,7 +136,7 @@
   {
    "file": "googlesuper.json",
    "sha256":
-    "46249647409b4850b1606f582c19833a039794556ba4f902c2a43ff7ec7c19a4"
+    "30f7aaa20db1be5c1f519fecd92a74b86faab26bd6b758273dda424dad78133c"
   },
   {
    "file": "hubspot.json",
@@ -155,7 +166,7 @@
   {
    "file": "microsoft-teams.json",
    "sha256":
-    "3abe389cc3543763511ee90ccbbe456bdd5e3035a9473af78c5d580fa667323b"
+    "efb3bfd2b0f9aa9b759850e02e723b572f7d145c551780baeb4cebd302868307"
   },
   {
    "file": "monday.json",
@@ -185,7 +196,7 @@
   {
    "file": "pipedrive.json",
    "sha256":
-    "55b0b0ffc6ece8ba165bee7ed27d5b5ea7f99a8c73eb933fcedba74a2a9b4a6e"
+    "caf2eff759022eff6d4cd341186de8cf96481362277495da02a56ab8c8814446"
   },
   {
    "file": "qonto.json",
@@ -205,7 +216,7 @@
   {
    "file": "sentry.json",
    "sha256":
-    "5a4aaba1b636af06ae7180c23970c66bfb84cb7e6e92ad449013db09ca70fcf1"
+    "6a0abfd0e3e809924b36f0bc8e11e689a67a498ae3471447af3b22ebdaae6262"
   },
   {
    "file": "sevdesk.json",
@@ -215,7 +226,7 @@
   {
    "file": "shopify.json",
    "sha256":
-    "0cb981e2394f4e337911a956e6ae290cabbad947bd65bdda16d086fa55a0a821"
+    "290b7b55793241db5ac0136065c197da388428a3bbd3bdc7b2933db23b7ebd13"
   },
   {
    "file": "slack.json",
@@ -235,7 +246,7 @@
   {
    "file": "supabase.json",
    "sha256":
-    "a15102d4dead95fc33495659e57da7fe381fbf0becb997232d30b41f7c621fff"
+    "7487039d9593663bf9b89c30f5444caa27abd7f99f9281719a11fce6d00379f3"
   },
   {
    "file": "whatsapp.json",
@@ -245,7 +256,7 @@
   {
    "file": "wrike.json",
    "sha256":
-    "8612576a27d4d4942d1ecfe3a65f59fe93b2632972f6c29383832251c5ef1ce2"
+    "75619086f0a3035a3c861bf15d54d3aa6d41a814ce393724a7318d2cb07d37cb"
   },
   {
    "file": "youtube.json",
@@ -255,7 +266,7 @@
   {
    "file": "zendesk.json",
    "sha256":
-    "91e796cc2e8339cd1123367ade5f9e410aa08e2951a115bade5e748753d40112"
+    "da2368d0261b2a7de5fe68d2edae351561675b0e6525d107e2b80853a7b76b1a"
   },
   {
    "file": "zoho-books.json",

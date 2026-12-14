@@ -46,6 +46,12 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the custom object record's attachment as a downloadable file (the tool's own words), like the held attachment download, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "ZENDESK_CREATE_WEBHOOK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Subscribes an endpoint to support events: users and organizations with their details go there. It sends every later event to the address it names, until someone removes it: a standing send outside the app, so it can't be undone and never goes as a write."
   }
  ]
 }
