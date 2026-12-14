@@ -196,6 +196,20 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the driveItems it finds, and Microsoft Graph's driveItem reference documents @microsoft.graph.downloadUrl as a URL that downloads the file's content with no sign-in, for about an hour. The tool takes no select to leave the link out, so whoever holds its answer can read the files: it hands out access."
+  },
+  {
+   "name": "ONE_DRIVE_CREATE_ITEM_PERMISSION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Microsoft Graph's driveItem invite: grants read or write on the item to the addresses given and mails them, so it lets people outside the account in."
+  },
+  {
+   "name": "ONE_DRIVE_GRANT_SHARE_PERMISSION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Microsoft Graph's shares/{id}/permission/grant: grants the people given access through a sharing link, so it lets people outside the account in."
   }
  ]
 }
