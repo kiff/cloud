@@ -4,6 +4,7 @@
  "awaiting_pin": [
   "airtable.json",
   "ashby.json",
+  "cal.json",
   "discordbot.json",
   "dropbox.json",
   "excel.json",
@@ -19,6 +20,7 @@
   "outlook.json",
   "pipedrive.json",
   "salesforce.json",
+  "supabase.json",
   "whatsapp.json",
   "zendesk.json",
   "zoho-books.json",
@@ -64,7 +66,7 @@
   {
    "file": "cal.json",
    "sha256":
-    "02b5e6f981ae5fb1716d8c704cd6ac12e0e4f21d0d5ee3cedda50831b0f66d46"
+    "f41d815de091588c00ee4a4ff3ce0e49b76e8fe9469bcedad99d426b97247acf"
   },
   {
    "file": "calendly.json",
@@ -99,7 +101,7 @@
   {
    "file": "github.json",
    "sha256":
-    "43aef2ecff9c3bfe57276d71156ed06b1eadc291c6900de0779f70e420df02b8"
+    "0b7522c3df902676c063b2a8bf87d003edc0d17ec934bf78d851ed4813e7a5ba"
   },
   {
    "file": "gmail.json",
@@ -249,7 +251,7 @@
   {
    "file": "supabase.json",
    "sha256":
-    "abe0210411fc7d251de0c6719e0fac318859f6f3b24841b458ee4a7ccaa3cb1b"
+    "3de2bc70476cd87a4c6427cb3768346b65e55b998aa50c133a29fffd2fcabea3"
   },
   {
    "file": "whatsapp.json",
