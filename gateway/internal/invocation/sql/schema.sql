@@ -318,6 +318,16 @@ ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_floor text NOT NULL DEF
 -- KIFF shows it on a drafted grant (kind_known); it changes no class, floor
 -- or gate. false until written. Written again at each gateway start.
 ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_known boolean NOT NULL DEFAULT false;
+-- class_hands_out: some call of the tool hands out access (gateway
+-- Tool.MayHandOut: its row or its twin's hands out, a spelling no twin
+-- matches, a rule over an argument it takes, or an output schema that hands
+-- out), so each such call asks its owner whatever a Card counts. NULL until
+-- written, and again while a relay's change is being recorded: KIFF's served
+-- gate reads an opened tool with NULL here as "not known", never as running
+-- within the Card's limits, so a row stored before this column, or by a
+-- gateway that doesn't write it, never says less asking than KIFF does.
+-- Written again at each gateway start.
+ALTER TABLE gateway.tools ADD COLUMN IF NOT EXISTS class_hands_out boolean;
 -- output_schema: the output schema the tool's server listed for it at connect
 -- (MCP's outputSchema), or NULL for none. A read whose output schema hands
 -- out access is irreversible and asks every call (gateway shapeHandsOut); it

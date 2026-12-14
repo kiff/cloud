@@ -403,6 +403,12 @@ type ToolClass struct {
 	// App is the app the tool belongs to (gateway.tools.app, the connection's
 	// slug), or "".
 	App string
+	// HandsOut: some call of the tool hands out access
+	// (gateway.tools.class_hands_out), so that call asks its owner whatever a
+	// Card counts. HandsOutRead is whether the gateway has written it: until
+	// it has, KIFF's served gate says "not known" for an opened tool it would
+	// otherwise say runs within the Card's limits, never less asking.
+	HandsOut, HandsOutRead bool
 }
 
 // KindFloor is the lowest kind a Card may sign for the tool: its stored
@@ -436,11 +442,13 @@ func (p *Postgres) ToolClasses(ctx context.Context, tenantID string) (map[string
 	// class_floor the same way: the class itself where there is none yet,
 	// so a Card is never let sign below what the gateway would floor.
 	// class_known and app the same way: not known, and no app, until the
-	// gateway has written them.
+	// gateway has written them. class_hands_out the same way, kept NULL
+	// (HandsOutRead false) where there's no column or no value yet.
 	rows, err := p.pool.Query(ctx, `SELECT name, class, class_opens, class_conditioned, class_unknown,
 		COALESCE((to_jsonb(t) ->> 'class_unproved')::boolean, false),
 		COALESCE(NULLIF(to_jsonb(t) ->> 'class_floor', ''), class),
-		COALESCE((to_jsonb(t) ->> 'class_known')::boolean, false), COALESCE(to_jsonb(t) ->> 'app', '')
+		COALESCE((to_jsonb(t) ->> 'class_known')::boolean, false), COALESCE(to_jsonb(t) ->> 'app', ''),
+		(to_jsonb(t) ->> 'class_hands_out')::boolean
 		FROM gateway.tools t WHERE tenant_id = $1 AND class <> ''`, tenantID)
 	if err != nil {
 		return nil, err
@@ -451,8 +459,12 @@ func (p *Postgres) ToolClasses(ctx context.Context, tenantID string) (map[string
 		var name string
 		var tc ToolClass
 		var opens []byte
-		if err := rows.Scan(&name, &tc.Class, &opens, &tc.Conditioned, &tc.Unknown, &tc.Unproved, &tc.Floor, &tc.Known, &tc.App); err != nil {
+		var handsOut *bool
+		if err := rows.Scan(&name, &tc.Class, &opens, &tc.Conditioned, &tc.Unknown, &tc.Unproved, &tc.Floor, &tc.Known, &tc.App, &handsOut); err != nil {
 			return nil, err
+		}
+		if handsOut != nil {
+			tc.HandsOut, tc.HandsOutRead = *handsOut, true
 		}
 		if len(opens) > 0 {
 			if err := json.Unmarshal(opens, &tc.Opens); err != nil {

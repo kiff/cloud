@@ -221,6 +221,9 @@ func withKindFloors(card map[string]any, classes map[string]tooloutcome.ToolClas
 			if tc.App != "" {
 				g["app"] = tc.App
 			}
+			// What KIFF does with the grant's calls, for the apps' "may do"
+			// row (gateOf): drawn from here, never worked out again by an app.
+			g["gate"] = gateOf(card, g, tc)
 		}
 		gs = append(gs, kindOf{action, strings.TrimSpace(jsonStr(g["kind"])), jsonStr(g["tool_class"])})
 	}
@@ -241,10 +244,14 @@ func withKindFloors(card map[string]any, classes map[string]tooloutcome.ToolClas
 func toolClassOf(classes map[string]tooloutcome.ToolClass, action string) (tooloutcome.ToolClass, bool) {
 	var out tooloutcome.ToolClass
 	found, known, app, apps := false, true, "", 0
+	// Hands out when any tool the grant meets may, read only when every
+	// one's is.
+	handsOut, handsOutRead := false, true
 	for name, tc := range classes {
 		if !strings.EqualFold(name, action) {
 			continue
 		}
+		handsOut, handsOutRead = handsOut || tc.HandsOut, handsOutRead && tc.HandsOutRead
 		// Known only when every tool the grant meets is, and an app only when
 		// they all have the same one.
 		known = known && tc.Known
@@ -257,6 +264,7 @@ func toolClassOf(classes map[string]tooloutcome.ToolClass, action string) (toolo
 		}
 	}
 	out.Known = found && known
+	out.HandsOut, out.HandsOutRead = handsOut, found && handsOutRead
 	if apps != 1 {
 		app = ""
 	}
