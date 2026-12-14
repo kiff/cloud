@@ -340,6 +340,9 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
       a line of the Card (`cardwords`), so the row says the limit is KIFF's ceiling, naming no count, instead of
       pointing at a limit the Card doesn't draw. Beside a count the owner set it isn't served. Held by
       `TestTheServedGateSaysWhenAndWhy`.
+  - **KIFF's safety ceiling is never said to an agent either:** `kiff_card`'s line for each tool and its
+    structured Card leave out a limit of origin `guard` (`cardLine`, `withoutGuard`), as the Card's own lines do.
+    A call past it is refused in its own words. Held by `TestCardLineNeverSaysKIFFsSafetyCeiling`.
   - **A Card in force shows the same fields** on each grant of `GET /v1/me/mandates` (and a single Card's view):
     `tool_class`, `kind_floor`, `kind_known`, `kind_unknown`, `app` and the `gate` fields, from the same tools'
     classes (`withInForceLines`). They are display only, none part of what was signed. tafs cloud reads a live Card's

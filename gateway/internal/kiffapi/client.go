@@ -499,6 +499,8 @@ type CardForecast struct {
 }
 
 type CardLimit struct {
+	// Origin is "guard" for KIFF's safety ceiling, "" for the owner's total.
+	Origin          string          `json:"origin,omitempty"`
 	Forecast        *CardForecast   `json:"forecast,omitempty"`
 	Measure         string          `json:"measure"`
 	BaseLimit       int64           `json:"base_limit"`

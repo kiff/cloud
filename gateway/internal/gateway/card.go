@@ -155,10 +155,29 @@ func (a *agent) otherCardResult(ctx context.Context, other string) (json.RawMess
 func withCard(res json.RawMessage, card kiffapi.AgentCard) json.RawMessage {
 	var m map[string]any
 	if json.Unmarshal(res, &m) == nil {
-		m["structuredContent"] = card
+		m["structuredContent"] = withoutGuard(card)
 		res, _ = json.Marshal(m)
 	}
 	return res
+}
+
+// withoutGuard is card with KIFF's safety ceiling (limits of origin guard)
+// left out, as cardLine leaves it out: the agent's structured Card never
+// carries its count either. The Cards are copied; card is not changed.
+func withoutGuard(card kiffapi.AgentCard) kiffapi.AgentCard {
+	cards := make([]kiffapi.Card, len(card.Cards))
+	for i, c := range card.Cards {
+		limits := make([]kiffapi.CardLimit, 0, len(c.Limits))
+		for _, l := range c.Limits {
+			if l.Origin != "guard" {
+				limits = append(limits, l)
+			}
+		}
+		c.Limits = limits
+		cards[i] = c
+	}
+	card.Cards = cards
+	return card
 }
 
 // withCardLine adds what the agent's Card allows to a tool's description:
@@ -214,6 +233,13 @@ func cardLine(card kiffapi.AgentCard, t Tool, live bool) string {
 			}
 		}
 		for _, l := range c.Limits {
+			// KIFF's safety ceiling is never a line of the Card, and its
+			// count is never said: a call past it is refused in its own
+			// words. Read as "10000 calls left" it was told to a person as
+			// the taf's lookups left (14 Dec, the Refunds desk).
+			if l.Origin == "guard" {
+				continue
+			}
 			// A count is of calls to every tool the Card covers, not
 			// this tool's own budget.
 			num, unit, shared := func(n int64) string { return strconv.FormatInt(n, 10) }, "calls", ", shared by every tool this Card covers"
