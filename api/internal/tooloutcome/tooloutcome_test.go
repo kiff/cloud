@@ -297,6 +297,33 @@ func TestPostgresReadsTheClassFloor(t *testing.T) {
 	if err != nil || !got["reviewed"].Known || got["reviewed"].App != "stripe" || got["guessed"].Known || got["guessed"].App != "" {
 		t.Fatalf("after class_known and app: %+v %v", got, err)
 	}
+	// Which calls hand out access: not written (HandsOutRead false) before
+	// the column, and where it's NULL or holds a value this API doesn't
+	// know; then none, some or every as stored.
+	if tc := got["reviewed"]; tc.HandsOut || tc.HandsOutEvery || tc.HandsOutRead {
+		t.Fatalf("before class_hands_out: %+v", tc)
+	}
+	if _, err := pool.Exec(ctx, `ALTER TABLE gateway.tools ADD COLUMN class_hands_out text;
+		INSERT INTO gateway.tools (tenant_id, name, class, class_hands_out) VALUES
+		('t1', 'h_none', 'read', 'none'), ('t1', 'h_some', 'read', 'some'), ('t1', 'h_every', 'irreversible', 'every'), ('t1', 'h_other', 'read', 'true')`); err != nil {
+		t.Fatal(err)
+	}
+	got, err = r.ToolClasses(ctx, "t1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, want := range map[string][3]bool{
+		"reviewed": {false, false, false}, // NULL
+		"h_none":   {false, false, true},
+		"h_some":   {true, false, true},
+		"h_every":  {true, true, true},
+		"h_other":  {false, false, false},
+	} {
+		tc := got[name]
+		if [3]bool{tc.HandsOut, tc.HandsOutEvery, tc.HandsOutRead} != want {
+			t.Errorf("%s: HandsOut %v HandsOutEvery %v HandsOutRead %v, want %v", name, tc.HandsOut, tc.HandsOutEvery, tc.HandsOutRead, want)
+		}
+	}
 }
 
 // ForReader leaves out the connection's and the gateway's English for a call

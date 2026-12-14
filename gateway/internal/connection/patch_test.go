@@ -120,6 +120,12 @@ func TestARelayPatchesItsOwnToolWithoutLoweringItsClass(t *testing.T) {
 		class != "" || opens != nil || conditioned {
 		t.Fatalf("after a failed re-record: %q %s %v %v", class, opens, conditioned, err)
 	}
+	// Which calls hand out is cleared with it: NULL, which KIFF's served
+	// gate reads as "not known", never the old fields' value.
+	var handsOut *string
+	if err := r.store.Pool.QueryRow(ctx, `SELECT class_hands_out FROM gateway.tools WHERE tenant_id = 'tenant-a' AND name = 'invoice'`).Scan(&handsOut); err != nil || handsOut != nil {
+		t.Fatalf("class_hands_out after a failed re-record: %v %v", handsOut, err)
+	}
 	r.h.RecordClasses = nil
 }
 

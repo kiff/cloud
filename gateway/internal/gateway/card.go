@@ -80,7 +80,7 @@ func (a *agent) cardResult(ctx context.Context, raw json.RawMessage) (json.RawMe
 			if ReservedToolName(t.Name) {
 				continue
 			}
-			b.WriteString("\n- " + t.Name + ": " + cardLine(card, t, true))
+			b.WriteString("\n- " + t.Name + ": " + cardLineWith(card, t, true, moneyLookups(tools)))
 		}
 	}
 	writeSigned(&b, card)
@@ -128,7 +128,7 @@ func (a *agent) otherCardResult(ctx context.Context, other string) (json.RawMess
 		if ReservedToolName(t.Name) || !slices.ContainsFunc(card.Cards, func(c kiffapi.Card) bool { return covers(c, t.Name) }) {
 			continue
 		}
-		b.WriteString("\n- " + t.Name + ": " + cardLine(card, t, true))
+		b.WriteString("\n- " + t.Name + ": " + cardLineWith(card, t, true, moneyLookups(tools)))
 		n++
 	}
 	if n == 0 {
@@ -155,10 +155,29 @@ func (a *agent) otherCardResult(ctx context.Context, other string) (json.RawMess
 func withCard(res json.RawMessage, card kiffapi.AgentCard) json.RawMessage {
 	var m map[string]any
 	if json.Unmarshal(res, &m) == nil {
-		m["structuredContent"] = card
+		m["structuredContent"] = withoutGuard(card)
 		res, _ = json.Marshal(m)
 	}
 	return res
+}
+
+// withoutGuard is card with KIFF's safety ceiling (limits of origin guard)
+// left out, as cardLine leaves it out: the agent's structured Card never
+// carries its count either. The Cards are copied; card is not changed.
+func withoutGuard(card kiffapi.AgentCard) kiffapi.AgentCard {
+	cards := make([]kiffapi.Card, len(card.Cards))
+	for i, c := range card.Cards {
+		limits := make([]kiffapi.CardLimit, 0, len(c.Limits))
+		for _, l := range c.Limits {
+			if l.Origin != "guard" {
+				limits = append(limits, l)
+			}
+		}
+		c.Limits = limits
+		cards[i] = c
+	}
+	card.Cards = cards
+	return card
 }
 
 // withCardLine adds what the agent's Card allows to a tool's description:
@@ -178,6 +197,45 @@ func withCardLine(desc string, card kiffapi.AgentCard, t Tool) string {
 // sentence or a few. live adds what each total has left and its runway,
 // as of now; without it the line changes only when a Card does.
 func cardLine(card kiffapi.AgentCard, t Tool, live bool) string {
+	return cardLineWith(card, t, live, nil)
+}
+
+// moneyLookups are the names (lowercased) of the tools that only read but
+// KIFF classes money: a charge or payment read whose answer carries
+// payments and their links.
+func moneyLookups(tools []Tool) map[string]bool {
+	out := map[string]bool{}
+	for _, t := range tools {
+		if t.ReadOnly && t.Class() == ClassMoney {
+			out[strings.ToLower(t.Name)] = true
+		}
+	}
+	return out
+}
+
+// lookupOff says why a Card that covers a money lookup refuses its calls
+// with no ask, or "". KIFF asks the owner for every call of a tool it
+// classes money, lookups included (apps/api's class sets each_call), so on a
+// Card that comes home each lookup asks, whatever its totals or the tools it
+// shares; a Card set to refuse refuses that ask instead (mandate
+// withOwnerAsk; TestAMoneyLookupAsksOnACardThatComesHomeAndIsRefusedOnlyByOneSetToRefuse
+// pins it). A lookup whose money is closed here gets its closed words.
+func lookupOff(c kiffapi.Card, t Tool) string {
+	for _, g := range c.Grants {
+		if strings.EqualFold(g.Action, t.Name) && slices.Contains(g.Closed, string(ClassMoney)) {
+			return ""
+		}
+	}
+	if c.OnExceed == "owner" {
+		return ""
+	}
+	return "KIFF asks the owner for each of its calls, and this Card refuses a call it would ask about instead of holding it for the owner"
+}
+
+// cardLineWith is cardLine, with the account's money lookups (moneyLookups):
+// a Card that refuses one with no ask says so on its line, and how its owner's
+// Card is drafted again so each lookup asks. nil says nothing of lookups.
+func cardLineWith(card kiffapi.AgentCard, t Tool, live bool, lookups map[string]bool) string {
 	var parts []string
 	totals := false
 	for _, c := range card.Cards {
@@ -214,6 +272,13 @@ func cardLine(card kiffapi.AgentCard, t Tool, live bool) string {
 			}
 		}
 		for _, l := range c.Limits {
+			// KIFF's safety ceiling is never a line of the Card, and its
+			// count is never said: a call past it is refused in its own
+			// words. Read as "10000 calls left" it was told to a person as
+			// the taf's lookups left (14 Dec, the Refunds desk).
+			if l.Origin == "guard" {
+				continue
+			}
 			// A count is of calls to every tool the Card covers, not
 			// this tool's own budget.
 			num, unit, shared := func(n int64) string { return strconv.FormatInt(n, 10) }, "calls", ", shared by every tool this Card covers"
@@ -311,6 +376,12 @@ func cardLine(card kiffapi.AgentCard, t Tool, live bool) string {
 		}
 		if held > 0 {
 			s += ". A held call waits for the owner, and runs once they approve it; nothing runs before that."
+		}
+		if lookups[strings.ToLower(t.Name)] {
+			if why := lookupOff(c, t); why != "" {
+				s += ". This tool only reads, but KIFF classes it money: " + why + ", so KIFF refuses its calls on this Card with no ask." +
+					" Draft the money lookups onto a Card of their own: each lookup's grant opens money and nothing else, the Card's only total is a count of 0 a calendar day, and on_exceed is owner, so each lookup is held for the owner. Never a new connection for it"
+			}
 		}
 		switch {
 		case held > 0 && len(limits) == held:
