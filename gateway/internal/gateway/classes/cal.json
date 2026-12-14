@@ -102,6 +102,55 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers a Stripe Connect authorization URL (the tool's own words), like the held connect URL read: whoever holds it and completes it connects their own Stripe account as the team's, with no sign-in to Cal.com, so the team's payments go to them."
+  },
+  {
+   "name": "CAL_GET_WEBHOOK_BY_ID",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the webhook with its signing secret (\"secret\", in the output of Cal.com's v2 reference with no redaction, while it says custom header values always come back as ***). Cal.com signs every delivery with that secret, so whoever holds it can send the subscriber a booking event that reads as Cal.com's own. Like Discord's webhook reads, whose token posts as the webhook, it hands out a credential and asks every call."
+  },
+  {
+   "name": "CAL_RETRIEVE_WEBHOOKS_LIST",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers each of the user's webhooks with its signing secret (\"secret\", in the output of Cal.com's v2 reference with no redaction, while it says custom header values always come back as ***). Cal.com signs every delivery with that secret, so whoever holds it can send the subscriber a booking event that reads as Cal.com's own. Like Discord's webhook reads, whose token posts as the webhook, it hands out a credential and asks every call."
+  },
+  {
+   "name": "CAL_FETCH_WEBHOOK_BY_EVENT_TYPE_ID",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the event type's webhook with its signing secret (\"secret\", in the output of Cal.com's v2 reference with no redaction, while it says custom header values always come back as ***). Cal.com signs every delivery with that secret, so whoever holds it can send the subscriber a booking event that reads as Cal.com's own. Like Discord's webhook reads, whose token posts as the webhook, it hands out a credential and asks every call."
+  },
+  {
+   "name": "CAL_GET_TEAM_EVENT_TYPE_WEBHOOK",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the team event type's webhook with its signing secret (\"secret\", in the output of Cal.com's v2 reference with no redaction, while it says custom header values always come back as ***). Cal.com signs every delivery with that secret, so whoever holds it can send the subscriber a booking event that reads as Cal.com's own. Like Discord's webhook reads, whose token posts as the webhook, it hands out a credential and asks every call."
+  },
+  {
+   "name": "CAL_RETRIEVE_ORGANIZATION_WEBHOOKS_BY_ORG_ID",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers each of the organization's webhooks with its signing secret (\"secret\", in the output of Cal.com's v2 reference with no redaction, while it says custom header values always come back as ***). Cal.com signs every delivery with that secret, so whoever holds it can send the subscriber a booking event that reads as Cal.com's own. Like Discord's webhook reads, whose token posts as the webhook, it hands out a credential and asks every call."
+  },
+  {
+   "name": "CAL_RETRIEVE_ORGANIZATION_WEBHOOK_BY_ID",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the organization's webhook with its signing secret (\"secret\", in the output of Cal.com's v2 reference with no redaction, while it says custom header values always come back as ***). Cal.com signs every delivery with that secret, so whoever holds it can send the subscriber a booking event that reads as Cal.com's own. Like Discord's webhook reads, whose token posts as the webhook, it hands out a credential and asks every call."
+  },
+  {
+   "name": "CAL_RETRIEVE_WEBHOOK_DETAILS_FOR_OAUTH_CLIENT",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers each of the platform client's webhooks with its signing secret (\"secret\", in the output of Cal.com's v2 reference with no redaction, while it says custom header values always come back as ***). Cal.com signs every delivery with that secret, so whoever holds it can send the subscriber a booking event that reads as Cal.com's own. Like Discord's webhook reads, whose token posts as the webhook, it hands out a credential and asks every call."
   }
  ]
 }
