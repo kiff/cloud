@@ -793,15 +793,17 @@
   },
   {
    "name": "STRIPE_DOWNLOAD_FILE_CONTENTS",
-   "class": "write",
-   "kind": "write",
-   "why": "A read, but the rule classes it by its whole name, and no read verb makes it write; a table never lowers the rule."
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (an uploaded file's contents, such as a dispute's evidence or an identity document), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
   },
   {
    "name": "STRIPE_DOWNLOAD_QUOTE_PDF",
-   "class": "write",
-   "kind": "write",
-   "why": "A read, but the rule classes it by its whole name, and no read verb makes it write; a table never lowers the rule."
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (the quote's PDF), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
   },
   {
    "name": "STRIPE_EXPIRE_BILLING_CREDIT_GRANT",

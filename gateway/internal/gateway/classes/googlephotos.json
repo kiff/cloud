@@ -39,6 +39,13 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers each album's coverPhotoBaseUrl, \"A URL to the cover photo's bytes\" in Google's reference: the same kind of link as GOOGLEPHOTOS_BATCH_GET_MEDIA_ITEMS answers, pointing at the bytes: until a read shows the URL needs a sign-in, whoever holds it opens the photo, so it hands out a link and asks every call."
+  },
+  {
+   "name": "GOOGLEPHOTOS_GET_MEDIA_ITEM_DOWNLOAD",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the media item as a file (the tool's own words), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
   }
  ]
 }
