@@ -168,6 +168,13 @@
    "why": "Answers the gist at a revision with the same links (html_url, git_pull_url, each file's raw_url): on a secret gist, a link that opens it with no sign-in to whoever holds it, as GitHub's docs on secret gists say. The tool takes nothing that leaves the links out, so it hands out access."
   },
   {
+   "name": "GITHUB_LIST_GISTS_FOR_THE_AUTHENTICATED_USER",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers every gist of the signed-in account, secret ones included, each with its html_url and each file's raw_url (GitHub's reference). On a secret gist those are links that open it with no sign-in to whoever holds them, as GitHub's docs on secret gists say, and a read on a test account with a gist-only token answered the secret gist with both links. The tool takes nothing that leaves the links or the secret gists out, so it hands out access, as GITHUB_GET_GIST does. GITHUB_LIST_GISTS_FOR_A_USER and GITHUB_LIST_PUBLIC_GISTS answer public gists only."
+  },
+  {
    "name": "GITHUB_MIGRATIONS_GET_ARCHIVE_FOR_AUTHENTICATED_USER",
    "hands_out": "link",
    "class": "irreversible",
@@ -201,6 +208,27 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers, for the secret scanning alerts of every eligible repository in the organization, each leaked secret's literal (the alert's secret field, a token or key pushed to any of them), unless the call sets hide_secret, and validity active picks the ones still live: whoever holds a live one acts as its owner wherever it works, with no sign-in, until it's revoked, so it hands out a credential and asks every call, hide_secret or not."
+  },
+  {
+   "name": "GITHUB_ACTIONS_DOWNLOAD_STEP_LOGS_FOR_WORKFLOW_RUN_JOB",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (a workflow job step's logs), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. GitHub's own answer is a redirect URL to the logs, which opens with no sign-in until it expires."
+  },
+  {
+   "name": "GITHUB_ACTIONS_DOWNLOAD_WORKFLOW_RUN_ATTEMPT_LOGS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the file it downloads (download workflow run attempt logs), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call. GitHub's own answer is a redirect URL to the logs, which opens with no sign-in until it expires."
+  },
+  {
+   "name": "GITHUB_GET_RAW_REPOSITORY_CONTENT",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a repository file's raw content as a downloadable file (the tool's own words), the file its held twin's contents read answers a download_url to, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
   }
  ]
 }

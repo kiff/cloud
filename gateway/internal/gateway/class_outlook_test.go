@@ -87,7 +87,6 @@ var outlookPlainWrites = []string{
 	"OUTLOOK_CREATE_USER_MAIL_CHILD_FOLDER_MSG_EXT", "OUTLOOK_CREATE_USER_MAIL_FOLDERS_CHILD_FOLDERS",
 	"OUTLOOK_CREATE_USER_MAIL_FOLDER_MESSAGE_EXTENSION", "OUTLOOK_CREATE_USER_MAIL_FOLDER_MESSAGE_REPLY_DRAFT",
 	"OUTLOOK_CREATE_USER_MASTER_CATEGORY", "OUTLOOK_CREATE_USER_MESSAGE", "OUTLOOK_CREATE_USER_MESSAGE_ATTACHMENT",
-	"OUTLOOK_DOWNLOAD_GROUP_POST_ATTACHMENT", "OUTLOOK_DOWNLOAD_OUTLOOK_ATTACHMENT", "OUTLOOK_DOWNLOAD_PROFILE_PHOTO",
 	"OUTLOOK_MOVE_MAIL_FOLDER", "OUTLOOK_MOVE_MESSAGE", "OUTLOOK_MOVE_MESSAGE_FROM_CHILD_FOLDER",
 	"OUTLOOK_MOVE_MESSAGE_FROM_FOLDER", "OUTLOOK_MOVE_ME_MAIL_FOLDER", "OUTLOOK_TRANSLATE_EXCHANGE_IDS",
 	"OUTLOOK_UPDATE_CALENDAR_GROUP", "OUTLOOK_UPDATE_CALENDAR_GROUPS_CALENDARS", "OUTLOOK_UPDATE_CHILD_FOLDER_CONTACT",
@@ -105,7 +104,7 @@ var outlookPlainWrites = []string{
 }
 
 // outlookClassCounts are the table's rows per class; none is money.
-var outlookClassCounts = map[Class]int{ClassRead: 130, ClassWrite: 81, ClassIrreversible: 54, ClassDelete: 52, ClassMoney: 0}
+var outlookClassCounts = map[Class]int{ClassRead: 129, ClassWrite: 78, ClassIrreversible: 58, ClassDelete: 52, ClassMoney: 0}
 
 // outlookReviewed are rows that must never fall to a plain write, with what
 // the call does that its name doesn't say.

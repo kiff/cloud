@@ -95,6 +95,13 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers an access token for the platform client (the tool's own words: \"Fetches an OAuth access token ... to authenticate API calls\"): whoever holds it calls the API as the client, with no sign-in, until it expires, so it hands out a credential and asks every call. Its name keeps it irreversible, but only this row keeps a Card's count from answering it."
+  },
+  {
+   "name": "CAL_GET_STRIPE_CONNECT_INFO",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a Stripe Connect authorization URL (the tool's own words), like the held connect URL read: whoever holds it and completes it connects their own Stripe account as the team's, with no sign-in to Cal.com, so the team's payments go to them."
   }
  ]
 }
