@@ -18,6 +18,27 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers a temporary signed URL to one HubSpot file (the tool's own description), private files included: whoever holds the URL opens the file with no sign-in while it lasts, so it hands out a link and asks every call."
+  },
+  {
+   "name": "HUBSPOT_PUBLISH_LANDING_PAGE_DRAFT",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Puts the draft live on the public landing page."
+  },
+  {
+   "name": "HUBSPOT_PUBLISH_MARKETING_EMAIL",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Publishes the marketing email for its list."
+  },
+  {
+   "name": "HUBSPOT_PUBLISH_SITE_PAGE_DRAFT",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Puts the draft live on the public site page."
   }
  ]
 }
