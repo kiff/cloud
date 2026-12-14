@@ -328,6 +328,13 @@
    "kind": "irreversible",
    "does": "outside",
    "why": "Creates the Pages site or moves it to another source_branch: that branch is then public on the internet, even when the repository is private, so it can't be undone."
+  },
+  {
+   "name": "GITHUB_ADD_EMAIL_ADDRESS_FOR_AUTHENTICATED_USER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds an email to the account: once verified it's a backup address that can ask for a new password."
   }
  ]
 }
