@@ -48,7 +48,7 @@
     "downloadUrl"
    ],
    "hands_out": "link",
-   "why": "These reads answer driveItems, and Microsoft Graph documents @microsoft.graph.downloadUrl on a driveItem (no sign-in, about an hour) without saying a read leaves it out when no select is sent; the vendor doesn't say it strips it either. Unknown is closed: each hands out the link unless the call's own select leaves downloadUrl out and nothing is expanded, until a recorded answer shows the plain read leaves it out. Each of these takes its select as select_fields, and only that name counts: the vendor drops any other key and answers the link."
+   "why": "These reads answer driveItems, and Microsoft Graph documents @microsoft.graph.downloadUrl on a driveItem (no sign-in, about an hour) without saying a read leaves it out when no select is sent; the vendor doesn't say it strips it either. Unknown is closed: each hands out the link unless the call's own select leaves downloadUrl out and nothing is expanded, until a recorded answer shows the plain read leaves it out. Each of these takes its select as select_fields, and only that name counts: a select under any other name never leaves the link out."
   },
   {
    "tools": [
@@ -74,7 +74,7 @@
     "downloadUrl"
    ],
    "hands_out": "link",
-   "why": "These reads answer driveItems, and Microsoft Graph documents @microsoft.graph.downloadUrl on a driveItem (no sign-in, about an hour) without saying a read leaves it out when no select is sent; the vendor doesn't say it strips it either. Unknown is closed: each hands out the link unless the call's own select leaves downloadUrl out and nothing is expanded, until a recorded answer shows the plain read leaves it out. Each of these takes its select as select, and only that name counts: the vendor drops any other key and answers the link."
+   "why": "These reads answer driveItems, and Microsoft Graph documents @microsoft.graph.downloadUrl on a driveItem (no sign-in, about an hour) without saying a read leaves it out when no select is sent; the vendor doesn't say it strips it either. Unknown is closed: each hands out the link unless the call's own select leaves downloadUrl out and nothing is expanded, until a recorded answer shows the plain read leaves it out. Each of these takes its select as select, and only that name counts: a select under any other name never leaves the link out."
   },
   {
    "tools": [
@@ -95,7 +95,7 @@
     "downloadUrl"
    ],
    "hands_out": "link",
-   "why": "These reads answer driveItems, and Microsoft Graph documents @microsoft.graph.downloadUrl on a driveItem (no sign-in, about an hour) without saying a read leaves it out when no select is sent; the vendor doesn't say it strips it either. Unknown is closed: each hands out the link unless the call's own select leaves downloadUrl out and nothing is expanded, until a recorded answer shows the plain read leaves it out. Each of these takes its select as fields, and only that name counts: the vendor drops any other key and answers the link."
+   "why": "These reads answer driveItems, and Microsoft Graph documents @microsoft.graph.downloadUrl on a driveItem (no sign-in, about an hour) without saying a read leaves it out when no select is sent; the vendor doesn't say it strips it either. Unknown is closed: each hands out the link unless the call's own select leaves downloadUrl out and nothing is expanded, until a recorded answer shows the plain read leaves it out. Each of these takes its select as fields, and only that name counts: a select under any other name never leaves the link out."
   }
  ],
  "tools": [

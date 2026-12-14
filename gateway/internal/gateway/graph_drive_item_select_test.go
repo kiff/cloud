@@ -103,3 +103,83 @@ func TestAOneDriveReadWithNoSelectOrAnotherToolsSelectAsks(t *testing.T) {
 		}
 	}
 }
+
+// Each OneDrive read under a hands_out_unless rule asks with no select at
+// all: the plain read's answer carries the link.
+func TestEachOneDriveItemReadWithNoSelectAsks(t *testing.T) {
+	for _, c := range []struct {
+		name string
+		args map[string]any
+	}{
+		{"ONE_DRIVE_GET_ROOT", map[string]any{}},
+		{"ONE_DRIVE_GET_SPECIAL_FOLDER", map[string]any{"special_folder_name": "documents"}},
+		{"ONE_DRIVE_LIST_SHARED_DRIVE_ITEM_CHILDREN", map[string]any{"sharing_url": "https://example.test/s/x"}},
+		{"ONE_DRIVE_TRACK_FOLDER_CHANGES", map[string]any{"folder_id": "01ABC"}},
+		{"ONE_DRIVE_LIST_ALL_DRIVE_ITEMS", map[string]any{"drive_id": "b!x"}},
+		{"ONE_DRIVE_LIST_ROOT_DRIVE_CHANGES", map[string]any{}},
+		{"ONE_DRIVE_LIST_SITE_ITEMS_DELTA", map[string]any{"site_id": "s"}},
+		{"ONE_DRIVE_ONEDRIVE_FIND_FOLDER", map[string]any{"name": "Invoices"}},
+		{"ONE_DRIVE_ONEDRIVE_LIST_ITEMS", map[string]any{}},
+		{"ONE_DRIVE_LIST_ONEDRIVE_SHARED_ITEMS", map[string]any{}},
+	} {
+		tool := realTool{"one-drive", c.name, "answers a no-sign-in download link"}.managed()
+		tool.ReadOnly = true
+		p, err := tool.params(c.args)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !asksEveryCall(p) || p[OwnerAskParam] != OwnerAskEachCall {
+			t.Errorf("one-drive %s %v: class %v, ask %v: its plain answer carries a no-sign-in download link", c.name, c.args, p[ClassParam], p[OwnerAskParam])
+		}
+	}
+}
+
+// Excel's shared-workbook read answers the driveItem a sharing link points
+// to, and takes a select: with none, or one naming the link, it asks on
+// every call; with a select that leaves the link out, no link comes back,
+// so it keeps the class its rule gives it and a Card's count holds it.
+func TestExcelsSharedWorkbookReadAsksEachCallUnlessItsSelectLeavesTheLinkOut(t *testing.T) {
+	for _, c := range []struct {
+		args map[string]any
+		asks bool
+	}{
+		{map[string]any{"share": "u!x"}, true},
+		{map[string]any{"share": "u!x", "select": "id,@microsoft.graph.downloadUrl"}, true},
+		{map[string]any{"share": "u!x", "select": "id,name"}, false},
+	} {
+		tool := realTool{"excel", "EXCEL_RESOLVE_SHARED_WORKBOOK", "resolves a shared workbook"}.managed()
+		tool.ReadOnly = true
+		p, err := tool.params(c.args)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if each := p[OwnerAskParam] == OwnerAskEachCall; each != c.asks {
+			t.Errorf("EXCEL_RESOLVE_SHARED_WORKBOOK %v: asks on each call %v, want %v (class %v)", c.args, each, c.asks, p[ClassParam])
+		}
+	}
+}
+
+// A read outside every list is held by its app's hands_out_when alone: a
+// select or fields naming downloadUrl asks. Excel's Microsoft 365 search
+// with fields, OneDrive's drive read with select_fields, and an Outlook
+// attachment list with select.
+func TestAReadOutsideTheListsAsksWhenItsSelectNamesTheLink(t *testing.T) {
+	for _, c := range []struct {
+		app, name string
+		args      map[string]any
+	}{
+		{"excel", "EXCEL_SEARCH_MICROSOFT_365_CONTENT", map[string]any{"query": "plan", "fields": []any{"name", "downloadUrl"}}},
+		{"one-drive", "ONE_DRIVE_GET_DRIVE", map[string]any{"drive_id": "b!x", "select_fields": "id,root,@microsoft.graph.downloadUrl"}},
+		{"outlook", "OUTLOOK_LIST_EVENT_ATTACHMENTS", map[string]any{"event_id": "e", "select": "name,@microsoft.graph.downloadUrl"}},
+	} {
+		tool := realTool{c.app, c.name, "reads"}.managed()
+		tool.ReadOnly = true
+		p, err := tool.params(c.args)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !asksEveryCall(p) || p[OwnerAskParam] != OwnerAskEachCall {
+			t.Errorf("%s %s %v: class %v, ask %v: a select naming the link answers it", c.app, c.name, c.args, p[ClassParam], p[OwnerAskParam])
+		}
+	}
+}

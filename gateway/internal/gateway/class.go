@@ -880,9 +880,9 @@ func (u handsOutUnless) holds() bool {
 // leftOut says whether the call's own select leaves the rule's names out:
 // a select sent, readable, not empty, naming none of them and no "*", and
 // no expand sent. A select counts only under a name in Select exactly as
-// the vendor spells it, which is the name every tool in the rule takes: the
-// vendor drops any other key, and then answers the link as if no select
-// were sent. An expand counts under any case, since it only closes.
+// the vendor spells it, which is the name every tool in the rule takes: a
+// select under any other name never leaves the link out. An expand counts
+// under any case, since it only closes.
 func (u handsOutUnless) leftOut(callArgs map[string]any) bool {
 	selected := false
 	for k, v := range callArgs {
