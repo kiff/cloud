@@ -130,12 +130,14 @@ func (h *DeviceVerifyHandler) byKey(w http.ResponseWriter, r *http.Request) {
 
 // The capabilities a service may ask about: what a person approves with a
 // device outside KIFF. planque connects a vendor (tools.connect), exports
-// the account's grants (account.export), and erases what it keeps when the
-// account is deleted (account.delete, kiff/tafs#185), each only for those
-// whose role may do it in KIFF too.
+// the account's grants (account.export), erases what it keeps when the
+// account is deleted (account.delete, kiff/tafs#185), and changes an
+// account-wide setting it keeps, such as turning off pictures of pages
+// (account.settings), each only for those whose role may do it in KIFF too.
 var verifiable = map[membership.Capability]bool{
 	membership.CapToolsConnect: true, membership.CapHoldsAnswer: true,
 	membership.CapExport: true, membership.CapDelete: true,
+	membership.CapAccountSettings: true,
 }
 
 func (h *DeviceVerifyHandler) verify(w http.ResponseWriter, r *http.Request) {
@@ -174,7 +176,7 @@ func (h *DeviceVerifyHandler) verify(w http.ResponseWriter, r *http.Request) {
 	}
 	capability := membership.Capability(req.Capability)
 	if !verifiable[capability] {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid_request", "detail": "capability is tools.connect, holds.answer, account.export or account.delete"})
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid_request", "detail": "capability is tools.connect, holds.answer, account.export, account.delete or account.settings"})
 		return
 	}
 	no := func(why string) {
