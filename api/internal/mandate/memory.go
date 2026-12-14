@@ -190,6 +190,7 @@ func (s *MemoryStore) issueLocked(m Mandate, by string) {
 		Grants:     m.Grants,
 		Aggregates: m.Aggregates,
 		FromHold:   m.FromHold,
+		Reask:      m.Reask,
 		ValidUntil: m.ValidUntil,
 	})
 }

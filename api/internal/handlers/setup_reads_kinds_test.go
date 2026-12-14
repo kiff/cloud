@@ -11,6 +11,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"net/http"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -306,6 +307,26 @@ func TestSetupReadsTakeThePersonsReadOnlyOnAReasksSignedApprove(t *testing.T) {
 	}
 	if ms, _ := store.List(ctx, "t1"); len(ms) != 1 || ms[0].Grants[0].Kind != "" && ms[0].Grants[1].Kind != "" {
 		t.Errorf("re-issued with no kinds: %+v", ms)
+	}
+	// Each re-ask's revision says which re-ask it answered, by the digest the
+	// approval key signed, and the statement shows it: re-ask 1, then re-ask 3.
+	rec := do(t, mux, person, http.MethodGet, "/v1/me/mandates/"+SetupReadsCardID("grt_1")+"/statement", nil)
+	var st struct {
+		Revisions []map[string]any `json:"revisions"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &st); err != nil || rec.Code != http.StatusOK {
+		t.Fatalf("statement: %d %s", rec.Code, rec.Body.String())
+	}
+	var reasks []string
+	for _, rv := range st.Revisions {
+		s, _ := rv["reask"].(string)
+		reasks = append(reasks, s)
+	}
+	slices.Sort(reasks)
+	want := []string{setupReadsAskDigest("t1", "grt_1", asked, "ra_1"), setupReadsAskDigest("t1", "grt_1", asked, "ra_3")}
+	slices.Sort(want)
+	if !slices.Equal(reasks, want) {
+		t.Errorf("the statement's re-asks: %q, want %q", reasks, want)
 	}
 }
 

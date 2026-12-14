@@ -216,6 +216,13 @@ func TestSetupReadsCardNeedsTheOwnersApproval(t *testing.T) {
 	if err != nil || len(revs) == 0 || !strings.Contains(revs[len(revs)-1].By, "planque, on the approval of alice on Alice's iPad") {
 		t.Fatalf("who issued it: %+v %v", revs, err)
 	}
+	// A first request's approve answers no re-ask, so none of its revisions
+	// names one: only a re-ask's digest marks a revision.
+	for i, rv := range revs {
+		if rv.Reask != "" {
+			t.Errorf("revision %d of a first request names re-ask %q, want none", i, rv.Reask)
+		}
+	}
 	// It ends with the setup it's for: a week after it's issued, never open-ended. The week itself is pinned, so a
 	// longer life can't come in through the constant alone.
 	if SetupReadsLife != 7*24*time.Hour {
