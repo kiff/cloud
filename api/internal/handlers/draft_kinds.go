@@ -170,3 +170,7 @@ func (h *MandatesHandler) pickedRefusal(r *http.Request, tenantID string, cards 
 // errKindCriticalKey is a confirm whose picks lower a kind, signed without
 // the approval key.
 const errKindCriticalKey = "critical_key_required: a kind you lower is confirmed with the phone's approval key, behind its fingerprint or face"
+
+// errReaskCriticalKey refuses a re-ask of Setup's reads approved by anything
+// but the approval key: the device's signing key, or a tap in a window.
+const errReaskCriticalKey = "critical_key_required: a re-ask of Setup's reads is approved with the phone's approval key, behind its fingerprint or face"

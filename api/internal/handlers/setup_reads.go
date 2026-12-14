@@ -186,8 +186,9 @@ func (h *MandatesHandler) issueSetupReads(w http.ResponseWriter, r *http.Request
 		Tools []string `json:"tools"`
 		// Reask is planque's id of a re-ask of Setup's reads on a connection
 		// already signed in: the approve's signed digest binds it (with the
-		// account, the connection and the tools), and only a re-ask's approve
-		// takes the person's kinds (setup_reads_kinds.go).
+		// account, the connection and the tools), only a re-ask's approve
+		// takes the person's kinds (setup_reads_kinds.go), and a re-ask's
+		// approve, kinds or none, counts only from the approval key.
 		Reask    string `json:"reask"`
 		Approval struct {
 			DeviceID  string `json:"device_id"`
@@ -278,19 +279,25 @@ func (h *MandatesHandler) issueSetupReads(w http.ResponseWriter, r *http.Request
 	var d auth.ApprovalDevice
 	var m membership.Member
 	var reason string
-	if picks != nil && body.Approval.Request == "" {
-		// A read the person says lowers the tool's class: only the phone's
-		// approval key, behind its fingerprint, signs it, in a
-		// planque.request.v1. A tap inside an approval window never does,
-		// open or not. (A paired message is the approval key's already.)
+	if (picks != nil || body.Reask != "") && body.Approval.Request == "" {
+		// A read the person says lowers the tool's class, and a re-ask's
+		// approve, picks or none: only the phone's approval key, behind its
+		// fingerprint or face, signs it, in a planque.request.v1. The
+		// device's signing key never does, nor a tap inside an approval
+		// window, open or not. (A paired message is the approval key's
+		// already.)
+		refusal := errKindCriticalKey
+		if picks == nil {
+			refusal = errReaskCriticalKey
+		}
 		if _, window, _ := planqueLines(request); window != "" {
-			refuse(http.StatusForbidden, errKindCriticalKey+"; no Card was issued")
+			refuse(http.StatusForbidden, refusal+"; no Card was issued")
 			return
 		}
 		d, m, reason, err = h.setupReads.approvals.checkApprovalKey(r.Context(), tenantID, body.Approval.DeviceID,
 			[]byte(body.Approval.Message), body.Approval.Signature, membership.CapToolsConnect, h.now())
 		if err == nil && reason == "approval_key_required" {
-			refuse(http.StatusForbidden, errKindCriticalKey+"; no Card was issued")
+			refuse(http.StatusForbidden, refusal+"; no Card was issued")
 			return
 		}
 	} else {
