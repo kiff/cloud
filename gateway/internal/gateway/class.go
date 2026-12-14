@@ -68,6 +68,12 @@ type ClassedTool struct {
 	// connection's control mark), the only place the platform's own tools
 	// are named (controlReads, controlWrites).
 	Control bool
+	// Settable are the arguments, lower-cased, that the grant fixes or lets
+	// the agent set, at any depth, with "*" when an object of its input takes
+	// arguments it doesn't name. nil means they aren't known. A reviewed
+	// operation row (operationRow) lowers a class only when none of its
+	// held arguments is settable, so an unknown set lowers nothing.
+	Settable map[string]bool
 }
 
 // ClassByUnknown is why a call is irreversible when only the universal
@@ -147,6 +153,13 @@ func ruleClass(t ClassedTool) Class {
 func ruleClassBy(t ClassedTool) (Class, bool) {
 	if t.Money {
 		return ClassMoney, false
+	}
+	// A pinned operation a reviewed row says is a GET in the vendor's own API
+	// reference is a read (reviewedRead): data about this exact tool and
+	// operation, never its words. ClassifyBy then still raises it by any
+	// reviewed or draft row of the tool's own.
+	if reviewedRead(t) {
+		return ClassRead, false
 	}
 	// A camelCase name (an OpenAPI operation id: searchTickets, postReply) is
 	// read as its words joined by underscores, so its verb is a verb.
@@ -617,7 +630,7 @@ func (t Tool) WorstClass() Class {
 // once, on the Card Coach drafts at setup, and its calls then run within that
 // Card's count; a call no Card opens is refused as closed, and the taf asks.
 func (t Tool) ClassBy() (Class, string) {
-	c, by := ClassifyBy(ClassedTool{App: t.App, Name: t.classedName(), ReadOnly: t.ReadOnly, Money: t.Money, Destructive: t.DestructiveHint, Operation: t.pinnedOperation(), Universal: t.Universal, Control: t.Control && onControlHost(t.UpstreamURL)})
+	c, by := ClassifyBy(t.classedTool())
 	if c == ClassWrite && t.unproved() {
 		return ClassIrreversible, ClassByUnproved
 	}
@@ -627,6 +640,11 @@ func (t Tool) ClassBy() (Class, string) {
 		return ClassIrreversible, ""
 	}
 	return c, by
+}
+
+// classedTool is t as Classify reads it.
+func (t Tool) classedTool() ClassedTool {
+	return ClassedTool{App: t.App, Name: t.classedName(), ReadOnly: t.ReadOnly, Money: t.Money, Destructive: t.DestructiveHint, Operation: t.pinnedOperation(), Universal: t.Universal, Control: t.Control && onControlHost(t.UpstreamURL), Settable: t.settable()}
 }
 
 // classReviewed says whether a call of class c is irreversible on review:
@@ -827,7 +845,10 @@ type ClassTable struct {
 	// its tools hands it out unless the call's select leaves it out
 	// (Tool.handsOutOnCall). Unknown is closed.
 	HandsOutUnless []handsOutUnless `json:"hands_out_unless"`
-	Categories     map[string]struct {
+	// Operations are the app's reviewed operations of a broad tool, each a
+	// GET in the vendor's own API reference (operationRow).
+	Operations []operationRow `json:"reviewed_operations"`
+	Categories map[string]struct {
 		Opens []struct {
 			Name      string          `json:"name"`
 			Condition *classCondition `json:"condition"`
@@ -1001,8 +1022,11 @@ var (
 	handsOutUnlessRules map[string]map[string]handsOutUnless
 	// drafts are each app's draft rows, by tool name: they only raise
 	// (draftEntry).
-	drafts    map[string]map[string]tableTool
-	tablesErr error
+	drafts map[string]map[string]tableTool
+	// operations are each app's reviewed operation rows, by tool and
+	// operation (operationKey).
+	operations map[string]map[string]operationRow
+	tablesErr  error
 )
 
 func loadTables() {
@@ -1010,6 +1034,7 @@ func loadTables() {
 	handsOutRules = map[string][]handsOutWhen{}
 	handsOutUnlessRules = map[string]map[string]handsOutUnless{}
 	drafts = map[string]map[string]tableTool{}
+	operations = map[string]map[string]operationRow{}
 	entries, err := fs.ReadDir(classFS, "classes")
 	if err != nil {
 		tablesErr = err
@@ -1138,6 +1163,21 @@ func loadTables() {
 		}
 		tables[app] = m
 		drafts[app] = dm
+		for _, o := range t.Operations {
+			if msg := o.fault(); msg != "" {
+				tablesErr = fmt.Errorf("classes/%s: operation %s %s %s", e.Name(), o.Tool, o.Operation, msg)
+				return
+			}
+			if operations[app] == nil {
+				operations[app] = map[string]operationRow{}
+			}
+			k := operationKey(o.Tool, o.Operation)
+			if _, twice := operations[app][k]; twice {
+				tablesErr = fmt.Errorf("classes/%s: operation %s %s has two rows", e.Name(), o.Tool, o.Operation)
+				return
+			}
+			operations[app][k] = o
+		}
 	}
 }
 
@@ -1305,6 +1345,15 @@ func (t Tool) CallClassBy(callArgs map[string]any) (Class, map[string]string, st
 	}
 	if t.PersonMaySayRead(c, by) && namesMoney(callArgs) {
 		c, by = ClassMoney, ""
+	}
+	// A call that sends an argument its reviewed operation row holds (expand)
+	// is no reviewed read: classed as if the row weren't there.
+	if row, ok := t.operationRow(); ok && sendsAny(callArgs, row.HeldArgs) {
+		ct := t.classedTool()
+		ct.Settable = nil
+		if uc, uby := ClassifyBy(ct); classRank[uc] > classRank[c] {
+			c, by = uc, uby
+		}
 	}
 	return c, args, by
 }
