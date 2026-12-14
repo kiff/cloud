@@ -65,6 +65,34 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the exported file (the tool's own words: \"returns exported file content\"), the file GOOGLEDRIVE_DOWNLOAD_FILE answers for a Workspace file, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "GOOGLEDRIVE_CREATE_PERMISSION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Drive's permissions.create: shares the file with anyone, a domain or an address, at any role up to writer, and mails the person by default, so it lets people outside the account in."
+  },
+  {
+   "name": "GOOGLEDRIVE_CREATE_PERMISSIONS_BATCH",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Drive's permissions.create for several files or people at once: each can share with anyone, a domain or an address, up to writer, so it lets people outside the account in."
+  },
+  {
+   "name": "GOOGLEDRIVE_ADD_FILE_SHARING_PREFERENCE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Shares a file through Drive's permissions.create (type anyone, domain or user, a role up to writer), so it lets people outside the account in."
+  },
+  {
+   "name": "GOOGLEDRIVE_UPDATE_PERMISSION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Drive's permissions.update: raises a person's role on the file, or hands the file over with transferOwnership, so it lets someone further in."
   }
  ]
 }
