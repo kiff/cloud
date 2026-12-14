@@ -6,6 +6,7 @@
   "ashby.json",
   "github.json",
   "googlephotos.json",
+  "googlesuper.json",
   "notion.json",
   "whatsapp.json",
   "zendesk.json",
@@ -127,7 +128,7 @@
   {
    "file": "googlesuper.json",
    "sha256":
-    "0ea27cc4957e42342e7f6153e6aa0c72c93b1f63b6f94a747ff23f5ef0bd867d"
+    "31d9e2b2469dd226eaca9c20008bddf06712ed65c635a532a0dc1ff25ec7a6eb"
   },
   {
    "file": "hubspot.json",
