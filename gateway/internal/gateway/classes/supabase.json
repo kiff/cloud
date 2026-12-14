@@ -118,6 +118,20 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers an access token and a refresh token for an authorization code or a refresh token (the OAuth token endpoint, in the tool's own words \"exchange an authorization code or refresh token for access/refresh tokens\"): whoever holds them acts in the organizations the grant covers, with no sign-in, until they're revoked, so it hands out a credential and asks every call."
+  },
+  {
+   "name": "SUPABASE_CREATE_SIGNED_DOWNLOAD_URL",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Calls Storage's createSignedUrl, whose answer is a time-limited URL that downloads a private object with no sign-in (Supabase's own docs say to protect the returned URL): whoever holds it opens the file until it expires, so it hands out a link and asks every call, like SUPABASE_CREATE_SIGNED_UPLOAD_URL."
+  },
+  {
+   "name": "SUPABASE_CREATE_SIGNED_DOWNLOAD_URLS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "The same as SUPABASE_CREATE_SIGNED_DOWNLOAD_URL for many objects in one call (createSignedUrls): each answered URL downloads its private object with no sign-in until it expires, so it hands out links and asks every call."
   }
  ]
 }

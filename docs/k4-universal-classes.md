@@ -72,6 +72,11 @@ the alias, unknown and closed. Nothing stored changes.
    `TestReadsThatAnswerACredentialOrALinkAreNeverPlainReads`; planque holds the same reads (`reviewedHeld`).
    Slack's and Slackbot's file downloads answer a publicly accessible URL to the file, so they hand out a link too
    (`slack.json`, `slackbot.json`).
+   So do the calls that make a link to something private, or a link that lets people in: Supabase Storage's signed
+   download URL and URLs (`createSignedUrl`, `createSignedUrls`), like its signed upload URL; Salesforce's file share link
+   (a ContentDistribution's `DistributionPublicUrl`), like its file content read; Cal.com's team invite link, which lets
+   whoever holds it join the team and take its bookings; Calendly's share, whose booking link books the owner's time like a
+   single-use scheduling link; and WhatsApp's group invite link, which lets whoever holds it join the group and read it.
    Reads planque held before any row here did have rows now too: GitHub's six Copilot usage reports (each answers
    `download_links`, signed links to the report that open with no sign-in until they expire), Discord Bot's webhook reads
    (each webhook's token posts as it) and invite lists (each code adds whoever uses it to the server, `discordbot.json`),

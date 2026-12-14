@@ -172,6 +172,13 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the OAuth client's webhook with its signing secret (\"secret\", the same webhook object as the OAuth client's webhook list, in Cal.com's v2 reference with no redaction). Cal.com signs every delivery with that secret, so whoever holds it can send the subscriber a booking event that reads as Cal.com's own. Like Discord's webhook reads, whose token posts as the webhook, it hands out a credential and asks every call."
+  },
+  {
+   "name": "CAL_CREATE_TEAM_INVITE_LINK",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a team invite link: whoever holds it joins the team and, as a member, sees and takes its bookings. That lets more in than CAL_UPDATE_PRIVATE_LINK's booking link, which asks every call, so this asks every call too."
   }
  ]
 }
