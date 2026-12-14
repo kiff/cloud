@@ -50,10 +50,10 @@ func TestAgentDraftSaysItsCardsLines(t *testing.T) {
 	check("read", got)
 }
 
-// KIFF's safety ceiling on a drafted Card is said as KIFF's, after the
-// owner's own limits, and its origin is on the Card the owner reads and
-// signs: what's shown is what's signed.
-func TestAgentDraftSaysKIFFsSafetyCeilingAsKIFFs(t *testing.T) {
+// KIFF's safety ceiling on a drafted Card is never one of its lines (no call
+// counts shown), and its origin stays on the Card's terms the owner signs,
+// so it's still enforced and still KIFF's.
+func TestAgentDraftNeverSaysKIFFsSafetyCeiling(t *testing.T) {
 	r := newDraftRig(t, WithMandatesToolTitles(fakeTitles{"refund": "Refund a payment"}))
 	c := card("rae-refund", "rae")
 	c["aggregates"] = append(c["aggregates"].([]map[string]any), map[string]any{"quantity": "count", "limit": 10000, "window": "calendar_day", "origin": "guard"})
@@ -66,7 +66,7 @@ func TestAgentDraftSaysKIFFsSafetyCeilingAsKIFFs(t *testing.T) {
 	for _, l := range shown["lines"].([]any) {
 		got = append(got, l.(string))
 	}
-	want := []string{"Refund a payment: up to €150 each; more asks you first", "€2,000 in total a day, then it asks you", "KIFF's safety ceiling: 10,000 calls a day."}
+	want := []string{"Refund a payment: up to €150 each; more asks you first", "€2,000 in total a day, then it asks you"}
 	if !slices.Equal(got, want) {
 		t.Errorf("lines = %q, want %q", got, want)
 	}

@@ -149,9 +149,9 @@ type Aggregate struct {
 	// Per is the parameter a per-item total counts each value of apart
 	// ("invoice"): its line ends "for each invoice". Empty for one total.
 	Per string
-	// Origin "guard" is KIFF's safety ceiling: its line says it's KIFF's,
-	// never the owner's limit (Cards.SafetyCeiling). Anything else is the
-	// owner's.
+	// Origin "guard" is KIFF's safety ceiling: enforced, but never a line
+	// of the Card, since no call count is shown and it isn't the owner's
+	// limit. Anything else is the owner's.
 	Origin string
 }
 
@@ -251,10 +251,13 @@ func Lines(c Card, alike map[string]bool, w *words.Words) ([]string, error) {
 			return nil, fmt.Errorf("a total in window %q, which KIFF doesn't have", a.Window)
 		}
 		if a.Origin == string(mandate.OriginGuard) {
-			// KIFF validated it as its ceiling: a count a calendar day, for no
-			// item. Said as KIFF's, with no "then it asks you": what happens
-			// past it is KIFF's, not a limit the owner set.
-			out = append(out, w.SafetyCeiling(a.Limit))
+			// KIFF's safety ceiling, validated as its own (a count a calendar
+			// day, for no item): enforced as any count, but never a line of
+			// the Card. The Card says its protections in plain words, with no
+			// call counts shown, and only a limit the owner set is drawn
+			// (d-2026-12-09-owner-protect-job, d-2026-12-03-card-counts-all).
+			// A call past it is held with KIFF's own reason
+			// (OverSafetyCeiling), which says it's KIFF's.
 			continue
 		}
 		then := ""
