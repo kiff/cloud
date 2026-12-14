@@ -11,6 +11,34 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers each media item's baseUrl, which Google says stays active for 60 minutes and points at the photo's or video's bytes: until a read shows the URL needs a sign-in, whoever holds it opens the item, so it hands out a link and asks every call."
+  },
+  {
+   "name": "GOOGLEPHOTOS_LIST_MEDIA_ITEMS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers each media item's baseUrl, the same kind of link as GOOGLEPHOTOS_BATCH_GET_MEDIA_ITEMS answers, pointing at the bytes: until a read shows the URL needs a sign-in, whoever holds it opens the photo, so it hands out a link and asks every call."
+  },
+  {
+   "name": "GOOGLEPHOTOS_SEARCH_MEDIA_ITEMS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers each media item found with its baseUrl, the same kind of link as GOOGLEPHOTOS_BATCH_GET_MEDIA_ITEMS answers, pointing at the bytes: until a read shows the URL needs a sign-in, whoever holds it opens the photo, so it hands out a link and asks every call."
+  },
+  {
+   "name": "GOOGLEPHOTOS_GET_ALBUM",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the album's coverPhotoBaseUrl, which Google's reference calls \"A URL to the cover photo's bytes\": the same kind of link as GOOGLEPHOTOS_BATCH_GET_MEDIA_ITEMS answers, pointing at the bytes: until a read shows the URL needs a sign-in, whoever holds it opens the photo, so it hands out a link and asks every call."
+  },
+  {
+   "name": "GOOGLEPHOTOS_LIST_ALBUMS",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers each album's coverPhotoBaseUrl, \"A URL to the cover photo's bytes\" in Google's reference: the same kind of link as GOOGLEPHOTOS_BATCH_GET_MEDIA_ITEMS answers, pointing at the bytes: until a read shows the URL needs a sign-in, whoever holds it opens the photo, so it hands out a link and asks every call."
   }
  ]
 }
