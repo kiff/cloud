@@ -148,12 +148,12 @@
   {
    "file": "googlesuper.json",
    "sha256":
-    "628d538f87e6728886166d5dd7ad07a5b0e4bc0e993fe4003f02f61c86a6d529"
+    "a29260b91a61a393940a2f5ea0ac4a953edbfec9d0be0d08dd6326a08409284d"
   },
   {
    "file": "hubspot.json",
    "sha256":
-    "1072cdc5c0ae6c13f1939cb6940f5130d5b73183ffa5224ed45435d32f5865e4"
+    "63b104f5a8bf8dddf6442558fa0645ea3d9a3bb169377cdd46188ef1cd00cfe3"
   },
   {
    "file": "kiff-eval-connect-desk.json",
