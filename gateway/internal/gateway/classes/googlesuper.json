@@ -143,6 +143,34 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Deprecated, still served: returns \"a thumbnail image URL\" for a slide page (the tool's own description), the contentUrl of Google Slides' presentations.pages.getThumbnail, as GOOGLESUPER_GET_PAGE_THUMBNAIL2 answers. Google's Slides API reference says anyone with that URL \"effectively accesses the image as the original requester\": whoever holds it sees the slide while it lasts, so it hands out a link and asks every call."
+  },
+  {
+   "name": "GOOGLESUPER_EXPORT_GOOGLE_WORKSPACE_FILE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the exported file (the tool's own words: \"returns exported file content\"), the file GOOGLESUPER_DOWNLOAD_FILE answers for a Workspace file, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "GOOGLESUPER_EXPORT_DOCUMENT_AS_PDF",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the document as a PDF file (the tool's own words: \"for download or distribution\"), the file GOOGLESUPER_DOWNLOAD_FILE answers for a Doc, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "GOOGLESUPER_EXPORT_DRIVE_FILE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the whole spreadsheet exported as a file (XLSX, ODS, PDF, ZIP, CSV or TSV, in the tool's own words), the file GOOGLESUPER_DOWNLOAD_FILE answers for it, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "GOOGLESUPER_EXPORT_SHEET_AS_PDF",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers one sheet tab or range rendered as a PDF file (the tool's own words), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
   }
  ]
 }

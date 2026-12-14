@@ -438,6 +438,12 @@ type Mandate struct {
 	// FromHold is the held call an issuance was made for ("Allow this from
 	// now on"): kept on the revision it writes, never on the Card itself.
 	FromHold string `json:"-"`
+	// Reask is the digest of planque's re-ask of Setup's reads that an
+	// issuance answered (POST /v1/me/setup-reads with reask), signed by the
+	// owner's approval key: kept on the revision it writes, never on the
+	// Card itself, so a reader of the statement can tell that revision
+	// from any other.
+	Reask string `json:"-"`
 	// DraftID is the agent draft whose confirmation (or trial) issued the
 	// Card's current terms. Each issuance sets it: a draft's own id, or
 	// empty when the Card was issued or reissued directly. Changing only
