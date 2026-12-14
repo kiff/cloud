@@ -2,6 +2,7 @@ package gateway
 
 import (
 	"encoding/json"
+	"net/url"
 	"strings"
 )
 
@@ -130,14 +131,30 @@ func (t Tool) settable() map[string]bool {
 	return out
 }
 
-// argName is the argument a key names: lower-cased, with a form-encoded
-// index or suffix cut, so expand[], expand[0] and Expand all name expand.
+// argName is the argument a key names: decoded, lower-cased, with a
+// form-encoded index or suffix cut, so expand[], expand[0], Expand,
+// expand%5B%5D, expand%255B%255D and +expand+ all name expand.
 func argName(k string) string {
-	k = strings.ToLower(strings.TrimSpace(k))
+	k = strings.ToLower(strings.TrimSpace(formDecoded(k)))
 	if i := strings.IndexByte(k, '['); i >= 0 {
 		k = k[:i]
 	}
 	return k
+}
+
+// formDecoded decodes a key as a form body would, again and again until it
+// stops changing, so a key encoded twice or more names what it decodes to.
+// Each pass that changes it either drops a %XX or turns + into a space, and
+// a space never decodes further, so it ends. A key that isn't valid form
+// encoding is kept as it was decoded so far.
+func formDecoded(k string) string {
+	for {
+		d, err := url.QueryUnescape(k)
+		if err != nil || d == k {
+			return k
+		}
+		k = d
+	}
 }
 
 // keysOf adds the argument every key in v names, at any depth.

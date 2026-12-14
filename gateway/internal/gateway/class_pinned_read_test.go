@@ -72,7 +72,8 @@ func TestTheStoredStripeReadIsARead(t *testing.T) {
 // another or to the same value, is refused before anything is decided.
 func TestAnAgentCannotSetThePinnedOperation(t *testing.T) {
 	tool := Tool{Name: "list_invoices", VendorTool: "stripe_api_read", App: "stripe", ReadOnly: true, Universal: true,
-		FixedArgs: json.RawMessage(`{"stripe_api_operation_id":"GetInvoices"}`)}
+		FixedArgs:   json.RawMessage(`{"stripe_api_operation_id":"GetInvoices"}`),
+		InputSchema: json.RawMessage(`{"type":"object","properties":{"stripe_api_operation_id":{"type":"string"},"parameters":{"type":"object"}}}`)}
 	for _, op := range []string{"PostRefunds", "GetInvoices"} {
 		_, err := tool.withFixed(map[string]any{"stripe_api_operation_id": op})
 		if err == nil || !strings.Contains(err.Error(), "stripe_api_operation_id is set by KIFF") {

@@ -22,10 +22,9 @@ import (
 // The same tool on a sealed connection keeps no app (only a vendor relay's
 // tool does), so no row reaches it: it stays money and closed. The tool
 // pinned to the charge read (no row: a charge hands out its receipt link)
-// stays money and closed, and a call to the reviewed read that sends expand,
-// by any spelling, or an argument the grant doesn't name, is classed as
-// without the row and closed too. Nothing
-// closed reaches its tool.
+// stays money and closed. A call to the reviewed read that sends expand, by
+// any spelling, or any argument its schema doesn't name, is refused before
+// anything is decided. Nothing closed or refused reaches its tool.
 func TestAReviewedReadIsAReadAndExpandClosesIt(t *testing.T) {
 	if os.Getenv("KIFF_E2E") != "1" {
 		t.Skip("set KIFF_E2E=1 (and KIFF_TEST_POSTGRES_URL) to run the end-to-end test")
@@ -127,26 +126,28 @@ func TestAReviewedReadIsAReadAndExpandClosesIt(t *testing.T) {
 		return calls.Received + calls.Calls
 	}
 
-	// Closed: the charge read (money, no row), the reviewed read sent expand,
-	// plainly or in Stripe's form spelling, or an argument its grant doesn't
-	// name, and the sealed GetRefunds (no app).
+	// Closed: the charge read (money, no row) and the sealed GetRefunds (no
+	// app).
 	for _, c := range []struct {
 		name string
 		args map[string]any
 	}{
 		{"read_charge", map[string]any{"charge": "ch_1"}},
-		{"list_refunds", map[string]any{"charge": "ch_1", "expand": []any{"charge"}}},
-		{"list_refunds", map[string]any{"charge": "ch_1", "expand[]": []any{"charge"}}},
-		{"list_refunds", map[string]any{"charge": "ch_1", "Expand[0]": "charge"}},
-		{"list_refunds", map[string]any{"charge": "ch_1", "include": "charge"}},
 		{"refunds_direct", map[string]any{"charge": "ch_1"}},
 	} {
 		if ok, text := callTool(c.name, c.args); ok || !strings.Contains(text, "mandate_category_closed") {
 			t.Fatalf("%s %v should be closed: %v %s", c.name, c.args, ok, text)
 		}
 	}
+	// An argument its schema doesn't name, expand in any spelling included, is
+	// refused outright: a pinned tool takes only those it lists.
+	for _, k := range []string{"expand", "expand[]", "Expand[0]", "expand%5B%5D", "include"} {
+		if ok, text := callTool("list_refunds", map[string]any{"charge": "ch_1", k: []any{"charge"}}); ok || !strings.Contains(text, "isn't an argument of this tool") {
+			t.Fatalf("%s sent to the pinned read: %v %s", k, ok, text)
+		}
+	}
 	// The pinned operation sent by another spelling is refused outright.
-	for _, k := range []string{"Stripe_Api_Operation_Id", "stripe_api_operation_id[]"} {
+	for _, k := range []string{"Stripe_Api_Operation_Id", "stripe_api_operation_id[]", "stripe_api_operation_id%255B%255D", "+Stripe_Api_Operation_Id+"} {
 		if ok, text := callTool("list_refunds", map[string]any{"charge": "ch_1", k: "GetChargesCharge"}); ok || !strings.Contains(text, "which KIFF sets for this tool") {
 			t.Fatalf("%s sent beside the pin: %v %s", k, ok, text)
 		}
