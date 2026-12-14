@@ -19,15 +19,18 @@ func TestAGitHubMigrationArchiveReadAsksEveryCall(t *testing.T) {
 // signs "write" for it hands out a way in with no ask. It must keep its floor
 // and ask every call.
 func TestADiscordChannelInviteAsksEveryCall(t *testing.T) {
-	readHandsOutAsksEveryCall(t, botApp, botTool("CREATE_CHANNEL_INVITE"), "answers an invite link to the server",
+	readHandsOutAsksEveryCall(t, "discordbot", botTool("CREATE_CHANNEL_INVITE"), "answers an invite link to the server",
 		map[string]any{"channel_id": "c", "max_age": 0, "max_uses": 0})
 }
 
-// GitHub's organization migration archive read fetches the URL to the
-// organization's migration archive (the tool's own description): the same
-// archive as the user's, for every repository the organization migrates. With
-// no row it ran with no ask, and at a floor of read when marked read-only. It
-// must keep an irreversible floor and ask every call.
+// GitHub's organization migration archive read is the same call for an
+// organization: "Fetches the URL to a migration archive" (the tool's own
+// description), which GitHub's reference answers with a redirect to the
+// archive's download. With no row it's unknown and irreversible: a Card's
+// count answers it, and where its app marks it read-only the person may say
+// it only reads, which runs it with no ask at all. Whoever holds the URL is
+// handed the organization's whole archive, so it must ask every call, like
+// the user archive's row.
 func TestAGitHubOrgMigrationArchiveReadAsksEveryCall(t *testing.T) {
 	readHandsOutAsksEveryCall(t, "github", "GITHUB_MIGRATIONS_DOWNLOAD_ARCHIVE_FOR_ORG", "answers the organization archive's download URL",
 		map[string]any{"org": "o", "migration_id": 1})
