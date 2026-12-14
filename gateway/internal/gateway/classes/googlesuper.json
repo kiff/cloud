@@ -122,6 +122,27 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers each album's coverPhotoBaseUrl, which Google's reference calls \"A URL to the cover photo's bytes\", the same kind of link as GOOGLESUPER_BATCH_GET_MEDIA_ITEMS answers. Google says that link stays active for 60 minutes. Until a read shows the URL needs a sign-in, whoever holds it opens the photo, so it hands out a link and asks every call. It's the read the Google Photos app's own row holds."
+  },
+  {
+   "name": "GOOGLESUPER_PARSE_FILE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Deprecated, still served: exports a Workspace file or downloads any other file (the tool's own description), and answers it as GOOGLESUPER_DOWNLOAD_FILE does: the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "GOOGLESUPER_DOWNLOAD_FILE2",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Deprecated, still served: the long-running download GOOGLESUPER_DOWNLOAD_FILE_OPERATION replaces (the tool's own description), and it answers the file as that tool does: the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "GOOGLESUPER_PRESENTATIONS_PAGES_GET_THUMBNAIL",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Deprecated, still served: returns \"a thumbnail image URL\" for a slide page (the tool's own description), the contentUrl of Google Slides' presentations.pages.getThumbnail, as GOOGLESUPER_GET_PAGE_THUMBNAIL2 answers. Google's Slides API reference says anyone with that URL \"effectively accesses the image as the original requester\": whoever holds it sees the slide while it lasts, so it hands out a link and asks every call."
   }
  ]
 }

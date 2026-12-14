@@ -62,8 +62,8 @@ func TestEveryReadPlanqueHeldIsAReviewedHandsOutRow(t *testing.T) {
 	}
 }
 
-// Discord Bot's table holds its five reads and nothing else: a new row, or one
-// gone, is a review this test asks for.
+// Discord Bot's table holds its five reads planque held, its channel invite and
+// nothing else: a new row, or one gone, is a review this test asks for.
 func TestTheDiscordBotTableKeepsItsReview(t *testing.T) {
 	raw, err := os.ReadFile("classes/discordbot.json")
 	if err != nil {
@@ -90,6 +90,9 @@ func TestTheDiscordBotTableKeepsItsReview(t *testing.T) {
 			want[r.name] = r.handsOut
 		}
 	}
+	// The channel invite makes and answers a join link. planque holds it as a
+	// write; the row makes it ask every call here too, whatever a Card signs.
+	want[botTool("CREATE_CHANNEL_INVITE")] = HandsOutLink
 	if len(f.Tools) != len(want) {
 		t.Errorf("%d rows, want %d", len(f.Tools), len(want))
 	}

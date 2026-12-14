@@ -166,6 +166,20 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the gist at a revision with the same links (html_url, git_pull_url, each file's raw_url): on a secret gist, a link that opens it with no sign-in to whoever holds it, as GitHub's docs on secret gists say. The tool takes nothing that leaves the links out, so it hands out access."
+  },
+  {
+   "name": "GITHUB_MIGRATIONS_GET_ARCHIVE_FOR_AUTHENTICATED_USER",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the URL to download the account's whole migration archive as a tar.gz (GitHub's reference): its issues, pull requests and releases, every attachment uploaded and the repositories' Git data. Whoever holds the URL is handed the archive, so it hands out a link and asks every call, whatever a Card signs."
+  },
+  {
+   "name": "GITHUB_MIGRATIONS_DOWNLOAD_ARCHIVE_FOR_ORG",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Fetches the URL to an organization's migration archive (the tool's own description): the organization-wide twin of GITHUB_MIGRATIONS_GET_ARCHIVE_FOR_AUTHENTICATED_USER, the same tar.gz of issues, pull requests, releases, attachments and the repositories' Git data. Whoever holds the URL is handed the archive, so it hands out a link and asks every call, whatever a Card signs."
   }
  ]
 }
