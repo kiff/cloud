@@ -40,6 +40,13 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers invite codes, each \"a code that when used, adds a user to a guild\": a join link anyone holding it uses, so it hands out access."
+  },
+  {
+   "name": "DISCORDBOT_CREATE_CHANNEL_INVITE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Makes and answers an invite, \"a code that when used, adds a user to a guild\": a join link anyone holding it uses, for as long as max_age and max_uses allow. So it hands out access and asks every call, like DISCORDBOT_LIST_CHANNEL_INVITES."
   }
  ]
 }

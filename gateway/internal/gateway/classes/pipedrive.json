@@ -11,6 +11,13 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download file), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "PIPEDRIVE_GET_PRODUCT_IMAGES",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers each product image with its public_url, which in Pipedrive's reference is a public URL with \"a limited lifetime of 7 days\". Anyone holding it opens the account's product image with no sign-in for a week, and no argument keeps it out. So the read hands out a link and asks every call, like PIPEDRIVE_DOWNLOAD_FILE."
   }
  ]
 }

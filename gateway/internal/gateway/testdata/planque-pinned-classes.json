@@ -4,6 +4,7 @@
  "awaiting_pin": [
   "airtable.json",
   "ashby.json",
+  "discordbot.json",
   "dropbox.json",
   "excel.json",
   "github.json",
@@ -13,6 +14,7 @@
   "notion.json",
   "one-drive.json",
   "outlook.json",
+  "pipedrive.json",
   "whatsapp.json",
   "zendesk.json",
   "zoho-books.json",
@@ -73,12 +75,12 @@
   {
    "file": "discordbot.json",
    "sha256":
-    "f9a8359668bb6e5a9de2bac182fd0b95413526d219cbd54aa38acc7aaf57ee86"
+    "3bcd59adecbc7f904eab65b02209368afcfb189e8a807ea932d22598d06054a5"
   },
   {
    "file": "dropbox.json",
    "sha256":
-    "70ae4c6f025db15759c905b73b777154e5a2904ed06784f0341a0cc77a5623dc"
+    "4a3b350edecfff58e5adb9900a3590a414717eaa9849273d50c3c7228ddb4023"
   },
   {
    "file": "excel.json",
@@ -93,7 +95,7 @@
   {
    "file": "github.json",
    "sha256":
-    "a3cb5d1bae623ce7cb61810b8bdb75269e5c379460ffa2aac2c6f68dc963d1a7"
+    "03a2e4f1b51c32d6662128027bf76ee680293790843db98e4fabb3efc2415ac8"
   },
   {
    "file": "gmail.json",
@@ -193,7 +195,7 @@
   {
    "file": "pipedrive.json",
    "sha256":
-    "78f35003dc5d11d941efe84fbcea2642d340e6dc4e9499ea0c979126a9d6af4d"
+    "55b0b0ffc6ece8ba165bee7ed27d5b5ea7f99a8c73eb933fcedba74a2a9b4a6e"
   },
   {
    "file": "qonto.json",
@@ -248,7 +250,7 @@
   {
    "file": "whatsapp.json",
    "sha256":
-    "725ad8f36dcb9d4b945e98ef577523b58347a2a0c121507b4bc3d3d703c8a331"
+    "3db47e537a6da33d422b4bffda86cb2c6939b2c8d12496556fbf7192c223d3c1"
   },
   {
    "file": "wrike.json",
