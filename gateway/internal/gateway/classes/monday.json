@@ -11,6 +11,13 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers each asset's public_url, which monday.com's assets reference says is valid for an hour and \"will allow users without a monday.com user profile to see the file directly\": anyone holding it opens the file with no sign-in, so the read hands out access."
+  },
+  {
+   "name": "MONDAY_UPDATE_EMAIL_DOMAIN",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Moves the named users' sign-in email to a new domain, so whoever reads mail there gets their password resets."
   }
  ]
 }

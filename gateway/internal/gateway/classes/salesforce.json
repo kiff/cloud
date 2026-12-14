@@ -32,6 +32,27 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Creates a ContentDistribution for a file and answers its DistributionPublicUrl: anyone holding that link views and downloads the file with no sign-in, and it stays open until it's deleted or expires. So it hands out a link and asks every call, like SALESFORCE_GET_FILE_CONTENT."
+  },
+  {
+   "name": "SALESFORCE_SET_USER_PASSWORD",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Sets a user's password to the one given, or resets it and answers the new one: whoever holds it signs in as that user."
+  },
+  {
+   "name": "SALESFORCE_SET_SELF_SERVICE_USER_PASSWORD",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Sets a self-service user's password to the one the caller chose: whoever holds it signs in as that user."
+  },
+  {
+   "name": "SALESFORCE_RESET_SELF_SERVICE_USER_PASSWORD",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Resets a self-service user's password and answers the new one: whoever holds it signs in as that user."
   }
  ]
 }

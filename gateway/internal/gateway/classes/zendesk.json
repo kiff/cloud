@@ -52,6 +52,20 @@
    "class": "irreversible",
    "kind": "irreversible",
    "why": "Subscribes an endpoint to support events: users and organizations with their details go there. It sends every later event to the address it names, until someone removes it: a standing send outside the app, so it can't be undone and never goes as a write."
+  },
+  {
+   "name": "ZENDESK_CREATE_USER_IDENTITY",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds an identity, an email included, to any user's profile, and can make it primary: its owner verifies it and signs in through it."
+  },
+  {
+   "name": "ZENDESK_CREATE_END_USER_IDENTITY",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Adds an identity, an email included, to an end user's profile: its owner verifies it and signs in through it."
   }
  ]
 }
