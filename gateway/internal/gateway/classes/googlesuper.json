@@ -213,6 +213,20 @@
    "kind": "irreversible",
    "does": "outside",
    "why": "Turns on an automatic reply to everyone who writes, as Gmail's own vacation settings do."
+  },
+  {
+   "name": "GOOGLESUPER_CREATE_PERMISSION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "The same Drive permissions.create as GOOGLEDRIVE_CREATE_PERMISSION: shares the file with anyone, a domain or an address, up to writer, so it lets people outside the account in."
+  },
+  {
+   "name": "GOOGLESUPER_ADD_FILE_SHARING_PREFERENCE",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "The same Drive sharing as GOOGLEDRIVE_ADD_FILE_SHARING_PREFERENCE (permissions.create, type anyone, domain or user), so it lets people outside the account in."
   }
  ]
 }

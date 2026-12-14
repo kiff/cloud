@@ -67,6 +67,21 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers a temporary download link to the file (the tool's own description: \"one-click\", expiring \"within hours\"; four hours in Dropbox's reference), the same kind of link DROPBOX_EXPORT_FILE answers under store_and_link: whoever holds it downloads the file with no sign-in while it lasts, so it hands out a link and asks every call."
+  },
+  {
+   "name": "DROPBOX_CREATE_SHARED_LINK_SIMPLE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "does": "lets_in",
+   "why": "Dropbox's sharing/create_shared_link, deprecated but still listed: it makes a shared link to a file or folder, public by default, and answers it. Whoever holds the link opens the file with no sign-in, as with its twin DROPBOX_CREATE_SHARED_LINK, so it hands out a link and asks every call."
+  },
+  {
+   "name": "DROPBOX_MODIFY_SHARED_LINK_SETTINGS",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "lets_in",
+   "why": "Dropbox's sharing/modify_shared_link_settings: requested_visibility public opens an existing link to anyone who holds it, and remove_expiration keeps it open, so it lets people outside the account in."
   }
  ]
 }

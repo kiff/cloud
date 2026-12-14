@@ -93,7 +93,7 @@
   {
    "file": "dropbox.json",
    "sha256":
-    "7d93195379acbaf5c3bbab92d52262b345ead53a472cda15f57510b9a019a936"
+    "5be30edd6d072d9df11baa2d3071cfa2fe1e6ce842399cbf8136235d97895063"
   },
   {
    "file": "excel.json",
@@ -133,7 +133,7 @@
   {
    "file": "googledrive.json",
    "sha256":
-    "dcdc3d27a0605215b1440f6cb781e307d7410de453ae6bd93067a471be6e39bf"
+    "2ab7d9b51345a7fa640ac7a9f6dcb7715bca03228e0b2d8ee88fe3e28d34aafe"
   },
   {
    "file": "googlephotos.json",
@@ -148,7 +148,7 @@
   {
    "file": "googlesuper.json",
    "sha256":
-    "a29260b91a61a393940a2f5ea0ac4a953edbfec9d0be0d08dd6326a08409284d"
+    "46249647409b4850b1606f582c19833a039794556ba4f902c2a43ff7ec7c19a4"
   },
   {
    "file": "hubspot.json",
@@ -198,7 +198,7 @@
   {
    "file": "one-drive.json",
    "sha256":
-    "79893d0bfff214aaf16c7dfff7cee3ffda8df5de68ecdc786dd1e15aafee40e0"
+    "bf99e1fe4fa352d57ffb3eb7ee3fb4ba5b3aa764f44f7652e43c30ce6c91ea24"
   },
   {
    "file": "outlook.json",
