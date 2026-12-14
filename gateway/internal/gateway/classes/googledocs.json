@@ -2,7 +2,8 @@
  "app": "googledocs",
  "what": "Google Docs (googledocs): the reviewed rows for the tools whose class their names and their read-only marks don't say alone. A tool not listed here is classed by the rules, as before.",
  "rule": [
-  "A read whose answer would carry a picture's 30-minute link stays a read only because planque takes the link out first (image links stripped by planque)."
+  "A read whose answer would carry a picture's 30-minute link stays a read only because planque takes the link out first (image links stripped by planque).",
+  "A call that answers a link anyone holding it can use, with no sign-in, is irreversible and asks its owner on every call (hands_out link): a Card's count can't say who ends up holding the link."
  ],
  "tools": [
   {
@@ -10,6 +11,13 @@
    "class": "read",
    "kind": "read",
    "why": "Reads a Google Doc's text and structure (Docs' documents.get). Google's Docs reference says each picture's contentUri there is \"tagged with the account of the requester. Anyone with the URI effectively accesses the image as the original requester\" for 30 minutes; planque takes every such link out of the answer before it reaches the taf, so the read hands out nothing (image links stripped by planque)."
+  },
+  {
+   "name": "GOOGLEDOCS_EXPORT_DOCUMENT_AS_PDF",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the document as a PDF file (the tool's own words: \"for download or distribution\"), the file GOOGLEDRIVE_DOWNLOAD_FILE answers for a Doc, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
   }
  ]
 }
