@@ -18,6 +18,12 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers each product image with its public_url, which in Pipedrive's reference is a public URL with \"a limited lifetime of 7 days\". Anyone holding it opens the account's product image with no sign-in for a week, and no argument keeps it out. So the read hands out a link and asks every call, like PIPEDRIVE_DOWNLOAD_FILE."
+  },
+  {
+   "name": "PIPEDRIVE_CREATE_WEBHOOK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Subscribes a subscription_url to CRM events: deals, and persons with their emails and phones, go there. It sends every later event to the address it names, until someone removes it: a standing send outside the app, so it can't be undone and never goes as a write."
   }
  ]
 }

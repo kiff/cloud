@@ -60,6 +60,18 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the shared driveItem a sharing URL resolves to, like OneDrive's held share read, and Microsoft Graph's driveItem reference documents @microsoft.graph.downloadUrl as a URL that downloads the file's content with no sign-in, for about an hour, even behind a link only the organization may open. The tool takes no select to leave the link out, so whoever holds its answer can read the file: it hands out a link and asks every call."
+  },
+  {
+   "name": "MICROSOFT_TEAMS_CREATE_SUBSCRIPTION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "A Graph change-notification subscription on a chat's or a channel's messages, or all chats: with include_resource_data, each new message's content goes to the notification_url it names until it expires: a standing send outside the app, so it can't be undone and never goes as a write."
+  },
+  {
+   "name": "MICROSOFT_TEAMS_UPDATE_SUBSCRIPTION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Takes a replacement notification_url, pointing a standing stream of a chat's or a channel's messages at another URL: a standing send outside the app, so it can't be undone and never goes as a write."
   }
  ],
  "hands_out_when": [

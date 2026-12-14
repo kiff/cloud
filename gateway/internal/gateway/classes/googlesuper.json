@@ -227,6 +227,13 @@
    "kind": "irreversible",
    "does": "lets_in",
    "why": "The same Drive sharing as GOOGLEDRIVE_ADD_FILE_SHARING_PREFERENCE (permissions.create, type anyone, domain or user), so it lets people outside the account in."
+  },
+  {
+   "name": "GOOGLESUPER_CREATE_FILTER",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Gmail's users.settings.filters.create, as GMAIL_CREATE_FILTER: a filter's action can forward every later mail it matches to another address."
   }
  ]
 }
