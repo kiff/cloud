@@ -4,7 +4,9 @@
  "awaiting_pin": [
   "airtable.json",
   "github.json",
+  "googlephotos.json",
   "notion.json",
+  "zendesk.json",
   "zoho-books.json",
   "zoho-invoice.json"
  ],
@@ -112,7 +114,7 @@
   {
    "file": "googlephotos.json",
    "sha256":
-    "d28b907742d25b9b651ff3693c33ca1e397aafcbfdd395b9839ef8a76d3c16d7"
+    "f7a7ab8c35cb67c6ade4b24dfd6f941b3e7ca1dd22f2cf552a1bb449596f539b"
   },
   {
    "file": "googlesheets.json",
@@ -252,7 +254,7 @@
   {
    "file": "zendesk.json",
    "sha256":
-    "b1f3fa663eca8eb9b5095503ccfc9cfdbc24ee5491aaa80bd1ccb6bf0b956e75"
+    "6edd86108a9e6e9bc3f2fd0397da2ad8e04ca2c1776137e4ad46d7d43c9a9d51"
   },
   {
    "file": "zoho-books.json",
