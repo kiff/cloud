@@ -180,6 +180,27 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Fetches the URL to an organization's migration archive (the tool's own description): the organization-wide twin of GITHUB_MIGRATIONS_GET_ARCHIVE_FOR_AUTHENTICATED_USER, the same tar.gz of issues, pull requests, releases, attachments and the repositories' Git data. Whoever holds the URL is handed the archive, so it hands out a link and asks every call, whatever a Card signs."
+  },
+  {
+   "name": "GITHUB_LIST_SECRET_SCANNING_ALERTS_FOR_A_REPOSITORY",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers, for the repository's secret scanning alerts (the tool's own words: \"retrieve detected secrets\"), each leaked secret's literal (the alert's secret field, a token or key pushed to the repository), unless the call sets hide_secret, and validity active picks the ones still live: whoever holds a live one acts as its owner wherever it works, with no sign-in, until it's revoked, so it hands out a credential and asks every call, hide_secret or not."
+  },
+  {
+   "name": "GITHUB_SECRET_SCANNING_GET_ALERT",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers, for one secret scanning alert, the leaked secret's literal (the alert's secret field, a token or key pushed to the repository), unless the call sets hide_secret, and its validity says whether it's still live: whoever holds it while it's live acts as its owner wherever it works, with no sign-in, until it's revoked, so it hands out a credential and asks every call, hide_secret or not."
+  },
+  {
+   "name": "GITHUB_SECRET_SCANNING_LIST_ALERTS_FOR_ORG",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers, for the secret scanning alerts of every eligible repository in the organization, each leaked secret's literal (the alert's secret field, a token or key pushed to any of them), unless the call sets hide_secret, and validity active picks the ones still live: whoever holds a live one acts as its owner wherever it works, with no sign-in, until it's revoked, so it hands out a credential and asks every call, hide_secret or not."
   }
  ]
 }
