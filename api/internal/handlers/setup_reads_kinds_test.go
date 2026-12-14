@@ -294,9 +294,10 @@ func TestSetupReadsTakeThePersonsReadOnlyOnAReasksSignedApprove(t *testing.T) {
 	} {
 		rec := do(t, mux, connector, http.MethodPost, "/v1/me/setup-reads", map[string]any{"agent": "setup", "grant": "grt_1", "tools": asked,
 			"reask": "ra_3", "approval": map[string]string{"device_id": dev.ID, "message": c.msg, "body": plainBody, "signature": c.sig}})
-		// The phones answer critical_key_required by asking for the fingerprint or face.
-		if rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), "critical_key_required") {
-			t.Errorf("a re-ask with no kinds, %s: %d %s, want 403 critical_key_required", name, rec.Code, rec.Body.String())
+		// The phones answer critical_key_required by asking for the fingerprint or
+		// face, and its own reason, since nothing was lowered: never the picks' "a kind you lower".
+		if rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), errReaskCriticalKey) {
+			t.Errorf("a re-ask with no kinds, %s: %d %s, want 403 %q", name, rec.Code, rec.Body.String(), errReaskCriticalKey)
 		}
 	}
 	// With the approval key, it re-issues the Card as before.
