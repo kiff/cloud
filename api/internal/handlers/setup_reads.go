@@ -179,7 +179,7 @@ func SetupReadsCardID(grant string) string { return setupReadsPrefix + grant }
 // but POST /v1/me/setup-reads: its revisions are where a re-ask's approve,
 // signed by the owner's approval key, is read back, so no other route may
 // write one.
-const errSetupReadsReserved = "setup_reads_reserved: Setup's read Card is issued only when the owner approves Setup's reads (POST /v1/me/setup-reads); no other route writes, moves or changes it"
+const errSetupReadsReserved = "setup_reads_reserved: Setup's read Card is issued only when the owner approves Setup's reads (POST /v1/me/setup-reads); no other route issues it, moves it, or changes what it grants or who holds it"
 
 // setupReadsReserved reports whether id is one of Setup's read Cards, which
 // only issueSetupReads writes: POST /v1/me/mandates, an agent draft (made,
