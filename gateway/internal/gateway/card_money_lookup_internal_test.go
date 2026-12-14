@@ -8,14 +8,15 @@ import (
 )
 
 // A money lookup (a tool that only reads, which KIFF classes money: Stripe's
-// payment list) on a Card that refuses it with no ask says so on kiff_card's
-// line, with how its owner's Card is drafted again: the Refunds desk's
-// lookups sat on the refund's Card, KIFF refused each with
-// mandate_limit_reached, and Coach, reading the Card, answered "no change".
-// A lookup on a Card of its own (money opened, a count of 0, on_exceed owner,
-// KIFF's ceiling beside it) says nothing more, nor does a tool that isn't a
-// lookup, nor a line read with no tools (a tool's description).
-// Refused: a refused money lookup's line with no redraft words
+// payment list) on a Card set to refuse says so on kiff_card's line, with how
+// its owner's Card is drafted again: the Refunds desk's lookups sat on the
+// refund's refused Card, KIFF refused each with mandate_limit_reached, and
+// Coach, reading the Card, answered "no change". KIFF asks the owner for
+// every money call, lookups included, so on a Card that comes home a lookup
+// asks, whatever its totals or the tools it shares: those lines say nothing
+// of a redraft. The shapes are the decision test's in apps/api
+// (TestAMoneyLookupAsksOnACardThatComesHomeAndIsRefusedOnlyByOneSetToRefuse).
+// Refused: a redraft line where KIFF would ask, or none where it refuses
 func TestCardLineSaysAMoneyLookupNeedsACardOfItsOwn(t *testing.T) {
 	lookup := realTool{"stripe", "STRIPE_LIST_PAYMENT_INTENTS", "x"}.managed()
 	lookup.Name, lookup.ReadOnly = "list_payments", true
@@ -30,35 +31,43 @@ func TestCardLineSaysAMoneyLookupNeedsACardOfItsOwn(t *testing.T) {
 	}
 	guard := kiffapi.CardLimit{Origin: "guard", Quantity: "count", Limit: 10000, Window: "calendar_day", Remaining: 10000, Status: "ok"}
 	held := kiffapi.CardLimit{Quantity: "count", Limit: 0, Window: "calendar_day", Status: "ok"}
+	twenty := kiffapi.CardLimit{Quantity: "count", Limit: 20, Window: "calendar_day", Remaining: 20, Status: "ok"}
 	sum := kiffapi.CardLimit{Quantity: "sum(amount_cents)", Limit: 40800, Window: "calendar_day", Remaining: 40800, Status: "ok"}
 	card := func(c kiffapi.Card) kiffapi.AgentCard {
 		c.ID = "mdt-x"
 		return kiffapi.AgentCard{AgentID: "refunds", Cards: []kiffapi.Card{c}}
 	}
-	own := kiffapi.Card{Grants: []kiffapi.CardGrant{{Action: "list_payments"}}, Limits: []kiffapi.CardLimit{held, guard}, OnExceed: "owner"}
+	alone := []kiffapi.CardGrant{{Action: "list_payments"}}
+	shared := []kiffapi.CardGrant{{Action: "list_payments"}, {Action: "refund", PerActionMax: []kiffapi.PerActionMax{{Quantity: "sum(amount_cents)", Max: 20400}}}}
 	for _, c := range []struct {
-		name string
-		card kiffapi.Card
-		why  string
+		name    string
+		card    kiffapi.Card
+		redraft bool
 	}{
-		{"on the refund's Card", kiffapi.Card{Grants: []kiffapi.CardGrant{{Action: "list_payments"}, {Action: "refund"}}, Limits: []kiffapi.CardLimit{sum, guard}, OnExceed: "owner"}, "also covers refund"},
-		{"money closed", kiffapi.Card{Grants: []kiffapi.CardGrant{{Action: "list_payments", Closed: []string{"money"}}}, Limits: []kiffapi.CardLimit{held}, OnExceed: "owner"}, "doesn't open money on its own"},
-		{"a count above 0", kiffapi.Card{Grants: []kiffapi.CardGrant{{Action: "list_payments"}}, Limits: []kiffapi.CardLimit{{Quantity: "count", Limit: 20, Window: "calendar_day", Status: "ok"}}, OnExceed: "owner"}, "aren't a single count of 0"},
-		{"only KIFF's ceiling", kiffapi.Card{Grants: []kiffapi.CardGrant{{Action: "list_payments"}}, Limits: []kiffapi.CardLimit{guard}, OnExceed: "owner"}, "has no count of 0"},
-		{"refused past its totals", kiffapi.Card{Grants: []kiffapi.CardGrant{{Action: "list_payments"}}, Limits: []kiffapi.CardLimit{held}, OnExceed: "refuse"}, "refuses a call past its totals"},
+		{"its own Card, a count of 0", kiffapi.Card{Grants: alone, Limits: []kiffapi.CardLimit{held, guard}, OnExceed: "owner"}, false},
+		{"a count of 20", kiffapi.Card{Grants: alone, Limits: []kiffapi.CardLimit{twenty}, OnExceed: "owner"}, false},
+		{"KIFF's ceiling alone", kiffapi.Card{Grants: alone, Limits: []kiffapi.CardLimit{guard}, OnExceed: "owner"}, false},
+		{"the refund's Card that comes home", kiffapi.Card{Grants: shared, Limits: []kiffapi.CardLimit{sum, guard}, OnExceed: "owner"}, false},
+		{"the refund's Card set to refuse", kiffapi.Card{Grants: shared, Limits: []kiffapi.CardLimit{sum, guard}, OnExceed: "refuse"}, true},
+		{"its own Card set to refuse", kiffapi.Card{Grants: alone, Limits: []kiffapi.CardLimit{twenty}, OnExceed: "refuse"}, true},
+		{"money closed (its closed words instead)", kiffapi.Card{Grants: []kiffapi.CardGrant{{Action: "list_payments", Closed: []string{"money"}}}, Limits: []kiffapi.CardLimit{sum}, OnExceed: "refuse"}, false},
 	} {
 		line := cardLineWith(card(c.card), lookup, true, lookups)
-		if !strings.Contains(line, c.why) || !strings.Contains(line, "Draft the money lookups onto a Card of their own") || !strings.Contains(line, "Never a new connection") {
+		said := strings.Contains(line, "Draft the money lookups onto a Card of their own")
+		if said != c.redraft {
+			t.Errorf("%s: redraft %v, want %v: %s", c.name, said, c.redraft, line)
+		}
+		if c.redraft && (!strings.Contains(line, "this Card refuses a call it would ask about") || !strings.Contains(line, "Never a new connection")) {
 			t.Errorf("%s: %s", c.name, line)
 		}
 		if strings.Contains(line, "10000") {
 			t.Errorf("%s: KIFF's ceiling said: %s", c.name, line)
 		}
 	}
+	refusing := kiffapi.Card{Grants: shared, Limits: []kiffapi.CardLimit{sum}, OnExceed: "refuse"}
 	for name, line := range map[string]string{
-		"a Card of its own":        cardLineWith(card(own), lookup, true, lookups),
-		"the refund on its Card":   cardLineWith(card(kiffapi.Card{Grants: []kiffapi.CardGrant{{Action: "list_payments"}, {Action: "refund"}}, Limits: []kiffapi.CardLimit{sum}, OnExceed: "owner"}), refund, true, lookups),
-		"no tools (a description)": cardLine(card(kiffapi.Card{Grants: []kiffapi.CardGrant{{Action: "list_payments"}, {Action: "refund"}}, Limits: []kiffapi.CardLimit{sum}, OnExceed: "owner"}), lookup, false),
+		"the refund on its Card":   cardLineWith(card(refusing), refund, true, lookups),
+		"no tools (a description)": cardLine(card(refusing), lookup, false),
 	} {
 		if strings.Contains(line, "Draft the money lookups") {
 			t.Errorf("%s: %s", name, line)

@@ -153,13 +153,36 @@ func withInForceLines(v map[string]any, unproved map[string]bool, classes map[st
 		v["kinds_said"] = said
 	}
 	gs, _ := v["grants"].([]map[string]any)
-	for i, sg := range jsonObjects(shown["grants"]) {
-		if i >= len(gs) || jsonStr(gs[i]["action"]) != jsonStr(sg["action"]) {
-			break
+	withShownGrants(gs, jsonObjects(shown["grants"]))
+}
+
+// withShownGrants puts each shown grant's display fields (inForceGrantKeys)
+// on the in-force grant of the same action: the one at its index when the
+// actions agree, else the first shown grant of that action not yet used. A
+// grant with no shown grant of its action gets none, so no grant ever shows
+// another tool's gate or class.
+func withShownGrants(gs, shown []map[string]any) {
+	used := make([]bool, len(shown))
+	for i, g := range gs {
+		a := jsonStr(g["action"])
+		j := -1
+		if i < len(shown) && !used[i] && jsonStr(shown[i]["action"]) == a {
+			j = i
+		} else {
+			for k, sg := range shown {
+				if !used[k] && jsonStr(sg["action"]) == a {
+					j = k
+					break
+				}
+			}
 		}
+		if j < 0 {
+			continue
+		}
+		used[j] = true
 		for _, k := range inForceGrantKeys {
-			if x, ok := sg[k]; ok {
-				gs[i][k] = x
+			if x, ok := shown[j][k]; ok {
+				g[k] = x
 			}
 		}
 	}

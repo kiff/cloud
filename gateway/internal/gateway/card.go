@@ -214,40 +214,22 @@ func moneyLookups(tools []Tool) map[string]bool {
 }
 
 // lookupOff says why a Card that covers a money lookup refuses its calls
-// with no ask, or "": its grant doesn't open money alone (a money class
-// closed, or a per-call cap); the Card covers a tool that isn't a lookup,
-// whose totals then refuse every lookup; its own totals aren't a single
-// count of 0 calls, which no lookup is approved past; or it refuses past
-// them instead of holding the call for the owner. KIFF's safety ceiling
-// is never one of its totals here.
-func lookupOff(c kiffapi.Card, t Tool, lookups map[string]bool) string {
+// with no ask, or "". KIFF asks the owner for every call of a tool it
+// classes money, lookups included (apps/api's class sets each_call), so on a
+// Card that comes home each lookup asks, whatever its totals or the tools it
+// shares; a Card set to refuse refuses that ask instead (mandate
+// withOwnerAsk; TestAMoneyLookupAsksOnACardThatComesHomeAndIsRefusedOnlyByOneSetToRefuse
+// pins it). A lookup whose money is closed here gets its closed words.
+func lookupOff(c kiffapi.Card, t Tool) string {
 	for _, g := range c.Grants {
-		if strings.EqualFold(g.Action, t.Name) && (slices.Contains(g.Closed, string(ClassMoney)) || len(g.PerActionMax) > 0) {
-			return "its grant here doesn't open money on its own (opens [{class: money}] and nothing else, with no per-call cap)"
+		if strings.EqualFold(g.Action, t.Name) && slices.Contains(g.Closed, string(ClassMoney)) {
+			return ""
 		}
 	}
-	for _, g := range c.Grants {
-		if !lookups[strings.ToLower(g.Action)] {
-			return "this Card also covers " + g.Action + ", which isn't a money lookup, and the Card's totals refuse every lookup"
-		}
+	if c.OnExceed == "owner" {
+		return ""
 	}
-	own := 0
-	for _, l := range c.Limits {
-		if l.Origin == "guard" {
-			continue
-		}
-		own++
-		if _, sum := sumOf(l.Quantity); sum || l.Limit != 0 || l.Per != "" {
-			return "this Card's totals aren't a single count of 0 a calendar day, and no lookup is approved past any other total"
-		}
-	}
-	if own == 0 {
-		return "this Card has no count of 0 a calendar day, so nothing holds a lookup for the owner"
-	}
-	if c.OnExceed != "owner" {
-		return "this Card refuses a call past its totals instead of holding it for the owner"
-	}
-	return ""
+	return "KIFF asks the owner for each of its calls, and this Card refuses a call it would ask about instead of holding it for the owner"
 }
 
 // cardLineWith is cardLine, with the account's money lookups (moneyLookups):
@@ -396,8 +378,8 @@ func cardLineWith(card kiffapi.AgentCard, t Tool, live bool, lookups map[string]
 			s += ". A held call waits for the owner, and runs once they approve it; nothing runs before that."
 		}
 		if lookups[strings.ToLower(t.Name)] {
-			if why := lookupOff(c, t, lookups); why != "" {
-				s += ". This tool only reads, but KIFF classes it money, and " + why + ": KIFF refuses its calls on this Card with no ask." +
+			if why := lookupOff(c, t); why != "" {
+				s += ". This tool only reads, but KIFF classes it money: " + why + ", so KIFF refuses its calls on this Card with no ask." +
 					" Draft the money lookups onto a Card of their own: each lookup's grant opens money and nothing else, the Card's only total is a count of 0 a calendar day, and on_exceed is owner, so each lookup is held for the owner. Never a new connection for it"
 			}
 		}

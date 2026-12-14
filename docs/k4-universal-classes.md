@@ -344,17 +344,22 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     structured Card leave out a limit of origin `guard` (`cardLine`, `withoutGuard`), as the Card's own lines do.
     A call past it is refused in its own words. Held by `TestCardLineNeverSaysKIFFsSafetyCeiling`.
   - **A money lookup that a Card refuses with no ask says so on `kiff_card`.** A tool that only reads but is classed
-    money (a charge or payment read) is refused unless its own Card opens money for it, with a count of 0 calls as its
-    only total and `on_exceed` owner. On a Card that also covers a tool that isn't a lookup, closes money for it,
-    caps it per call, or has other totals or refuses past them, KIFF refuses each lookup with no ask. `kiff_card`'s
-    line for the tool then says why and how the owner's Card is drafted again, with the lookups on a Card of their own
-    and never a new connection (`cardLineWith`, `lookupOff`). A tool's description says nothing of it. Held by
-    `TestCardLineSaysAMoneyLookupNeedsACardOfItsOwn`.
+    money (a charge or payment read) asks its owner on every call, as every money call does: KIFF's class sets
+    `each_call`, reads included (`proposals_class.go`). So on every Card that comes home and opens money for it, each
+    lookup asks, whatever the Card's totals or the tools it shares. Only a Card set to refuse (`on_exceed` refuse)
+    refuses that ask, so KIFF refuses each lookup there with no ask (`mandate_limit_reached`, mandate `withOwnerAsk`).
+    That was the Refunds desk's case: its lookups sat on the refund's refused Card. `kiff_card`'s line for the tool
+    on such a Card says so, and how the owner's Card is drafted again, with the lookups on a Card of their own that
+    comes home, never a new connection (`cardLineWith`, `lookupOff`). A Card that closes money for it gets its closed
+    words instead, and a tool's description says nothing of it. Held by
+    `TestAMoneyLookupAsksOnACardThatComesHomeAndIsRefusedOnlyByOneSetToRefuse` (the decision, R1's Card before and
+    after) and `TestCardLineSaysAMoneyLookupNeedsACardOfItsOwn` (the same shapes, on the line).
   - **A Card in force shows the same fields** on each grant of `GET /v1/me/mandates` (and a single Card's view):
     `tool_class`, `kind_floor`, `kind_known`, `kind_unknown`, `app` and the `gate` fields, from the same tools'
-    classes (`withInForceLines`). They are display only, none part of what was signed. tafs cloud reads a live Card's
+    classes (`withInForceLines`), each matched to the in-force grant of its own action, never by place alone
+    (`withShownGrants`). They are display only, none part of what was signed. tafs cloud reads a live Card's
     money lookups from `tool_class` there, and the apps draw a live Card's row from `gate`. Held by
-    `TestACardInForceCarriesItsGrantsClassesAndGates`.
+    `TestACardInForceCarriesItsGrantsClassesAndGates` and `TestACardInForceShowsEachGrantItsOwnGateWhateverTheOrder`.
   - **Which calls may hand out access** is `gateway.tools.class_hands_out` (`Tool.HandsOutCalls`): `every` where the
     tool hands out on its own (its row or its pinned twin's, a spelling no twin matches, a draft's mark, an output
     schema that hands out); `some` where only a call's arguments can make it (`Tool.MayHandOut`: a `hands_out_unless`
