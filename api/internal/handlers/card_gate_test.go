@@ -188,6 +188,9 @@ func TestTheServedGateSaysWhenAndWhy(t *testing.T) {
 		"share_delete": {Class: "delete", Known: true, HandsOut: true, HandsOutRead: true},
 		"void_invoice": {Class: "irreversible", HandsOut: true, HandsOutRead: true},
 		"search":       {Class: "money", Known: true, HandsOutRead: true},
+		"get_item":     {Class: "read", Known: true, HandsOut: true, HandsOutRead: true},
+		"plain_read":   {Class: "read", Known: true, HandsOutRead: true},
+		"read_before":  {Class: "read", Known: true},
 	}
 	open := func(class string, scope ...string) map[string]any {
 		o := map[string]any{"class": class}
@@ -251,6 +254,75 @@ func TestTheServedGateSaysWhenAndWhy(t *testing.T) {
 	if g := serve([]any{sum}, "en", grant("share_delete", open("delete")))[0]; g["gate"] != gateAsks || g["gate_why"] != gateWhyAccess || g["gate_else"] != gateOpen {
 		t.Errorf("hands-out delete on a sum-only Card: %v", g)
 	}
+	// A read whose calls may hand out access (OneDrive's item read with a
+	// select naming downloadUrl): those calls are irreversible, closed where
+	// the Card doesn't open that and asked where it does; the other reads are
+	// always allowed. A read the gateway hasn't said that of is unknown, never
+	// "always allowed"; a plain read is none.
+	reads := serve([]any{count}, "en",
+		grant("get_item"),
+		grant("get_item", open("irreversible")),
+		grant("plain_read"),
+		grant("read_before"),
+	)
+	for i, want := range []struct{ gate, why, otherwise any }{
+		{gateClosed, gateWhyAccess, gateNone},
+		{gateAsks, gateWhyAccess, gateNone},
+		{gateNone, nil, nil},
+		{gateUnknown, nil, nil},
+	} {
+		if g := reads[i]; g["gate"] != want.gate || g["gate_why"] != want.why || g["gate_else"] != want.otherwise {
+			t.Errorf("read %d (%s, opens %v): %v %v %v, want %v %v %v", i, g["action"], g["opens"], g["gate"], g["gate_why"], g["gate_else"], want.gate, want.why, want.otherwise)
+		}
+	}
+	// Each access gate and each gate_else is what KIFF decides: the call
+	// that hands out as the gateway sends it (irreversible at least, asked
+	// each call, no count answering it), and the tool's other calls as any.
+	now := time.Date(2026, 12, 14, 12, 0, 0, 0, time.UTC)
+	decide := func(action string, opens []any, aggs []mandate.Aggregate, class string, handsOut bool) mandate.Outcome {
+		t.Helper()
+		mg := mandate.Grant{Action: action}
+		for _, o := range opens {
+			om := o.(map[string]any)
+			mg.Opens = append(mg.Opens, mandate.Opening{Class: jsonStr(om["class"]), Argument: jsonStr(om["argument"]), Value: jsonStr(om["value"])})
+		}
+		m := mandate.Mandate{ID: "card", TenantID: "t1", Subject: "agent://a", Domain: gatewayDomain, Environment: "prod",
+			Grants: []mandate.Grant{mg}, Aggregates: aggs, OnExceed: mandate.OnExceedOwner, ValidFrom: now.Add(-time.Hour), ValidUntil: now.Add(time.Hour)}
+		req := mandate.Request{Subject: "agent://a", Domain: gatewayDomain, Environment: "prod", Action: action,
+			Parameters: map[string]int64{"amount_cents": 100}, K4: true, Class: class}
+		if handsOut {
+			req.OwnerAsk, req.OwnerAskWhy = "each_call", "every call waits for approval"
+		}
+		d, err := mandate.Trial([]mandate.Mandate{m}, req, mandate.UsageFunc(func(string, mandate.Quantity, time.Time) (int64, error) { return 0, nil }), now)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return d.Outcome
+	}
+	outcome := map[any]mandate.Outcome{gateClosed: mandate.OutcomeCategoryClosed, gateAsks: mandate.OutcomeOwnerRequired,
+		gateLimits: mandate.OutcomeWithinLimit, gateOpen: mandate.OutcomeWithinLimit, gateNone: mandate.OutcomeWithinLimit}
+	dayCount := []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindCount}, Limit: 20, Window: mandate.WindowCalendarDay}}
+	daySum := []mandate.Aggregate{{Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "amount_cents"}, Limit: 40800, Window: mandate.WindowCalendarDay}}
+	for _, c := range []struct {
+		g    map[string]any
+		aggs []mandate.Aggregate
+	}{
+		{reads[0], dayCount}, {reads[1], dayCount}, {gs[6], dayCount},
+		{serve([]any{sum}, "en", grant("share_delete", open("delete")))[0], daySum},
+	} {
+		action, opens := jsonStr(c.g["action"]), jsonObjectsAny(c.g["opens"])
+		toolClass := classes[action].Class
+		accessClass := toolClass
+		if mandate.ClassRank(accessClass) < mandate.ClassRank(mandate.ClassIrreversible) {
+			accessClass = mandate.ClassIrreversible
+		}
+		if got := decide(action, opens, c.aggs, accessClass, true); got != outcome[c.g["gate"]] {
+			t.Errorf("%s (opens %v): the call that hands out is %s, the gate says %v", action, opens, got, c.g["gate"])
+		}
+		if got := decide(action, opens, c.aggs, toolClass, false); got != outcome[c.g["gate_else"]] {
+			t.Errorf("%s (opens %v): its other calls are %s, gate_else says %v", action, opens, got, c.g["gate_else"])
+		}
+	}
 	// In the Card's language, the words its own opening line ends with.
 	if g := serve([]any{count}, "de", grant("list_refunds", open("money", "livemode", "false")))[0]; g["gate_when"] != "nur wenn livemode false ist" {
 		t.Errorf("de: gate_when %v", g["gate_when"])
@@ -266,4 +338,10 @@ func TestTheServedGateSaysWhenAndWhy(t *testing.T) {
 	if g := jsonObjects(card["grants"])[0]; g["gate_when"] != nil {
 		t.Errorf("redrafted to a whole opening: gate_when %v", g["gate_when"])
 	}
+}
+
+// jsonObjectsAny is a JSON list as []any, nil when it isn't one.
+func jsonObjectsAny(v any) []any {
+	xs, _ := v.([]any)
+	return xs
 }

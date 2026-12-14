@@ -48,12 +48,12 @@ type gateView struct {
 	// class is the class KIFF decides the grant's calls in: the tool's, or
 	// the signed kind that replaces it (gateClassOf). Not served.
 	class string
-	// why is "access" when the grant asks only because a call of its tool
-	// may hand out access (tooloutcome.ToolClass.HandsOut), where it would
-	// otherwise run within the Card's limits or with none; else "".
+	// why is "access" when the calls of the grant's tool that may hand out
+	// access (tooloutcome.ToolClass.HandsOut) get another gate than its
+	// other calls: gate is then theirs (asks, or closed where the Card
+	// doesn't open their class); else "".
 	why string
-	// otherwise is the gate those other calls get, limits or open, with
-	// why; else "".
+	// otherwise is the gate the tool's other calls get, with why; else "".
 	otherwise string
 }
 
@@ -81,36 +81,57 @@ func gateClassOf(tc tooloutcome.ToolClass, kind string) (class string, provedBy 
 // may answer it (mandate.CardsAnswer, mandate.CountedOpening).
 func gateOf(card, g map[string]any, tc tooloutcome.ToolClass) gateView {
 	class, provedBy := gateClassOf(tc, jsonStr(g["kind"]))
-	v := gateView{class: class}
-	if !mandate.GatedClass(class) {
-		v.gate = gateNone
-		return v
-	}
-	if !opensJSON(g, class) {
-		v.gate = gateClosed
-		return v
-	}
+	v := gateView{class: class, gate: baseGate(card, g, class, provedBy)}
+	// A call that hands out access (the gateway's handsOutOnCall) is
+	// irreversible at least, whatever its tool's class, and asks its owner
+	// each call whatever a count says: closed where the Card doesn't open
+	// that class. Where that differs from the tool's other calls, the gate is
+	// what the calls that hand out get, gate_why says so and gate_else is
+	// what the others get. With no word from the gateway yet, KIFF can't say
+	// which, unless both are the same.
+	access := accessGate(g, class)
 	switch {
-	case class == mandate.ClassMoney:
-		v.gate = gateAsks
-		return v
-	case class == mandate.ClassIrreversible && !(provedBy && countsCallsJSON(card)):
-		v.gate = gateAsks
-		return v
-	case countsCallsJSON(card):
-		v.gate = gateLimits
-	default:
-		v.gate = gateOpen
-	}
-	// A call that hands out access asks its owner whatever a count says;
-	// with no word from the gateway yet, KIFF can't say it doesn't.
-	switch {
+	case access == v.gate:
 	case tc.HandsOut:
-		v.gate, v.why, v.otherwise = gateAsks, gateWhyAccess, v.gate
+		v.gate, v.why, v.otherwise = access, gateWhyAccess, v.gate
 	case !tc.HandsOutRead:
 		v.gate = gateUnknown
 	}
 	return v
+}
+
+// baseGate is what KIFF does with a call of class on the Card when the call
+// hands out nothing: none for a class K4 doesn't gate, closed where the
+// grant doesn't open it, asks for money and for an irreversible call the
+// Card's count can't answer, limits within a count of all its calls, open
+// for an opened delete nothing on the Card counts.
+func baseGate(card, g map[string]any, class string, provedBy bool) string {
+	switch {
+	case !mandate.GatedClass(class):
+		return gateNone
+	case !opensJSON(g, class):
+		return gateClosed
+	case class == mandate.ClassMoney:
+		return gateAsks
+	case class == mandate.ClassIrreversible && !(provedBy && countsCallsJSON(card)):
+		return gateAsks
+	case countsCallsJSON(card):
+		return gateLimits
+	}
+	return gateOpen
+}
+
+// accessGate is what KIFF does with a call of the grant's tool that hands
+// out access: its class is irreversible at least (the gateway's
+// CallClassBy), and it asks each call where the grant opens that class.
+func accessGate(g map[string]any, class string) string {
+	if mandate.ClassRank(class) < mandate.ClassRank(mandate.ClassIrreversible) {
+		class = mandate.ClassIrreversible
+	}
+	if !opensJSON(g, class) {
+		return gateClosed
+	}
+	return gateAsks
 }
 
 // gateWhyAccess is gate_why for a grant that asks only for the calls that

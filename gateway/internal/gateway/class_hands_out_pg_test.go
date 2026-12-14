@@ -8,9 +8,10 @@ import (
 )
 
 // Each tool's class_hands_out is NULL until the gateway writes it, then
-// whether some call of it hands out access: a hands-out row, a rule over an
-// argument a schema that doesn't close its properties may take, or none of
-// that. A row stored before the column (or by a gateway that doesn't write
+// whether some call of it hands out access: a hands-out row, or any
+// hands_out_when rule of its app, since a call may send an argument its
+// schema doesn't list (closed or not: only browse tools are held to it), or
+// none of that. A row stored before the column (or by a gateway that doesn't write
 // it) stays NULL, which KIFF's served gate reads as "not known".
 func TestRecordClassesWritesWhetherAToolMayHandOut(t *testing.T) {
 	r := newRig(t)
@@ -50,7 +51,7 @@ func TestRecordClassesWritesWhetherAToolMayHandOut(t *testing.T) {
 	if _, err := c.RecordClasses(ctx); err != nil {
 		t.Fatal(err)
 	}
-	want := map[string]string{"share": "true", "mail_open": "true", "mail_select": "true", "mail_closed": "false", "notes": "false"}
+	want := map[string]string{"share": "true", "mail_open": "true", "mail_select": "true", "mail_closed": "true", "notes": "false"}
 	got := read()
 	for n, w := range want {
 		if got[n] != w {
