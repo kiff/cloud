@@ -87,8 +87,13 @@ the alias, unknown and closed. Nothing stored changes.
    row. A reviewed or draft row of the tool's own still raises it. `TestStripeOperationRowsAreTheReferencesGets` checks
    each row against a vendored copy of the reference, its operation id included, so a POST can't be written as a GET.
    A broad tool's pinned twins (`pinned_twins`, `pinnedTwin` in `operation_rows.go`) only raise: a row names the tool, the
-   exact operation pinned in its fixed arguments, and the named tool of the same table that makes the same call
-   (`stripe_api_read` pinned to `GetInvoices` is `STRIPE_LIST_INVOICES`). The pinned tool takes that row's class and its
+   operation pinned in its fixed arguments, and the named tool of the same table that makes the same call
+   (`stripe_api_read` pinned to `GetInvoices` is `STRIPE_LIST_INVOICES`). The pinned operation is the owner's or
+   planque's text and a vendor may read it case-blind or trimmed, so a twin row matches it folded: without invisible
+   format characters (`unicode.Cf`) or edge spaces, in any case (`getInvoices`, `GetInvoices ` and `GetInvoices` with a
+   zero-width space all raise). A reviewed read row, which lowers, still matches only the exact operation, so another
+   spelling can raise a call and never lower one. `GetFilesFileContents` has a twin (`STRIPE_DOWNLOAD_FILE_CONTENTS`)
+   whether or not `stripe_api_read` reaches Stripe's files host: a twin only raises. The pinned tool takes that row's class and its
    `hands_out`, so it asks on every call as the named tool does. A twin must be a reviewed row of its own table that hands
    out what the pinned read answers (a hosted invoice page, a receipt, a public file link), never a draft, and an
    operation with a twin has no reviewed read row: the table refuses to load otherwise.
@@ -357,7 +362,7 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
 | Stripe | `stripe_api_read` pinned to `GetRefunds` or `GetPayouts` | read_only (planque), a reviewed operation row (`reviewed_operations`: GET in Stripe's reference), `expand` neither fixed nor open | `read` (without the row, the nouns `refund` and `payout`: `money`) |
 | Stripe | the same with `expand` fixed, in its input, an open input, or sent on the call | the row's held argument | as without the row: `money` |
 | Stripe | `stripe_api_read` pinned to `GetChargesCharge` | a pinned twin, `STRIPE_RETRIEVE_CHARGE`: a charge answers `receipt_url`, a hosted page with no sign-in | `money`, asked every call |
-| Stripe | `stripe_api_read` pinned to `GetInvoices` (and the other 13 link reads in `pinned_twins`) | a pinned twin (`STRIPE_LIST_INVOICES`): each invoice's `hosted_invoice_url` and `invoice_pdf` | `irreversible`, asked every call |
+| Stripe | `stripe_api_read` pinned to `GetInvoices` (and the other 14 link reads in `pinned_twins`) | a pinned twin (`STRIPE_LIST_INVOICES`): each invoice's `hosted_invoice_url` and `invoice_pdf` | `irreversible`, asked every call |
 | Stripe | `list_customers` | readOnlyHint, verb `list_` | `read` |
 | Composio | `GMAIL_SEND_EMAIL` | app prefix dropped, verb `send_` | `irreversible` |
 | Composio | `GMAIL_LIST_THREADS` | readOnlyHint, verb `list_` after the prefix | `read` |

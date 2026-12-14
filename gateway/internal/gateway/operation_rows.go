@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/url"
 	"strings"
+	"unicode"
 )
 
 // operationRow is a reviewed operation of a broad tool (stripe_api_read
@@ -347,8 +348,10 @@ func (w pinnedTwin) fault(rows, drafts map[string]tableTool, ops map[string]oper
 	case strings.TrimSpace(w.Why) == "":
 		return "says no why"
 	}
-	if _, ok := ops[operationKey(w.Tool, w.Operation)]; ok {
-		return "also has a reviewed read row: a twin only raises"
+	for k := range ops {
+		if tool, op, _ := strings.Cut(k, "\x00"); tool == w.Tool && foldedOperation(op) == foldedOperation(w.Operation) {
+			return "also has a reviewed read row: a twin only raises"
+		}
 	}
 	if _, draft := drafts[w.Twin]; draft {
 		return "names a draft row as its twin: a twin is reviewed"
@@ -363,14 +366,34 @@ func (w pinnedTwin) fault(rows, drafts map[string]tableTool, ops map[string]oper
 	return ""
 }
 
+// twinKey is a twin row's key: the tool, and its operation folded.
+func twinKey(tool, op string) string { return operationKey(tool, foldedOperation(op)) }
+
+// foldedOperation is a pinned operation as a twin row matches it: without
+// invisible format characters (zero-width, direction marks, the byte order
+// mark), without edge spaces, lower-cased. The operation is the owner's or
+// planque's text, and a vendor may read it case-blind or trimmed, so
+// getInvoices, "GetInvoices " and GetInvoices with a zero-width space all
+// raise as GetInvoices does. Only a twin, which only raises, matches it this
+// way: a reviewed read row, which lowers, still names its operation exactly.
+func foldedOperation(op string) string {
+	op = strings.Map(func(r rune) rune {
+		if unicode.Is(unicode.Cf, r) {
+			return -1
+		}
+		return r
+	}, op)
+	return strings.ToLower(strings.TrimSpace(op))
+}
+
 // twinEntry is the reviewed row of the named tool that tool pinned to op on
-// app answers as, matched exactly.
+// app answers as, whatever op's case, edge spaces or invisible characters.
 func twinEntry(app, tool, op string) (tableTool, bool) {
 	tablesOnce.Do(loadTables)
-	if tablesErr != nil || app == "" || tool == "" || op == "" {
+	if tablesErr != nil || app == "" || tool == "" || foldedOperation(op) == "" {
 		return tableTool{}, false
 	}
-	twin, ok := twins[strings.ToLower(app)][operationKey(tool, op)]
+	twin, ok := twins[strings.ToLower(app)][twinKey(tool, op)]
 	if !ok {
 		return tableTool{}, false
 	}

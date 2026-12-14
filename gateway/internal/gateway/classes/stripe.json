@@ -2761,6 +2761,12 @@
    "operation": "GetQuotesQuotePdf",
    "twin": "STRIPE_DOWNLOAD_QUOTE_PDF",
    "why": "stripe_api_read pinned to GetQuotesQuotePdf is the same call in Stripe's API as STRIPE_DOWNLOAD_QUOTE_PDF, so it answers the same objects with the same links; it asks as STRIPE_DOWNLOAD_QUOTE_PDF does."
+  },
+  {
+   "tool": "stripe_api_read",
+   "operation": "GetFilesFileContents",
+   "twin": "STRIPE_DOWNLOAD_FILE_CONTENTS",
+   "why": "stripe_api_read pinned to GetFilesFileContents is the same call in Stripe's API as STRIPE_DOWNLOAD_FILE_CONTENTS (a file's contents, from Stripe's files host), so it answers the same file; it asks as STRIPE_DOWNLOAD_FILE_CONTENTS does. Whether stripe_api_read reaches that host isn't shown here, and a twin only raises, so the row holds either way."
   }
  ]
 }

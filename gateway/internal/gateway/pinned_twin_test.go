@@ -33,6 +33,7 @@ func TestAPinnedTwinRowNamesAReviewedRowThatHandsOut(t *testing.T) {
 		{"a twin that hands out nothing", func(w *pinnedTwin) { w.Twin = "STRIPE_LIST_CUSTOMERS" }, "hands out nothing"},
 		{"a draft as its twin", func(w *pinnedTwin) { w.Twin = "STRIPE_DRAFT_TWIN" }, "a draft"},
 		{"an operation with a reviewed read row", func(w *pinnedTwin) { w.Operation = "GetRefunds" }, "reviewed read row"},
+		{"a reviewed read row's operation spelled another way", func(w *pinnedTwin) { w.Operation = " getREFUNDS\u200b" }, "reviewed read row"},
 	} {
 		w := ok
 		tc.edit(&w)
@@ -82,5 +83,30 @@ func TestEveryPinnedTwinAsksAsItsTwinDoes(t *testing.T) {
 	}
 	if p := pin("stripe", "vendor_api_read", "GetInvoices", true); p.handsOut() {
 		t.Error("a stripe_api_read twin applies to another tool")
+	}
+}
+
+// A twin row matches its pinned operation whatever its case, edge spaces or
+// invisible format characters, since it only raises; a reviewed read row,
+// which lowers, still matches only the exact operation, so a spelling a
+// vendor may also read can raise a call and never lower one.
+func TestOnlyATwinRowMatchesAnOperationSpelledAnotherWay(t *testing.T) {
+	for _, op := range []string{"GetInvoices", "getinvoices", "GETINVOICES", "\tGetInvoices ", "Get\u200bInvoices", "\ufeffGetInvoices\u2066", "GetInvoices\u00ad"} {
+		if tt, ok := twinEntry("stripe", "stripe_api_read", op); !ok || tt.handsOut == "" {
+			t.Errorf("stripe_api_read pinned to %q finds no twin that hands out", op)
+		}
+	}
+	for _, op := range []string{"", " ", "\u200b", "GetInvoice", "Get Invoices"} {
+		if _, ok := twinEntry("stripe", "stripe_api_read", op); ok {
+			t.Errorf("stripe_api_read pinned to %q finds a twin: only GetInvoices's spellings do", op)
+		}
+	}
+	if _, ok := operationEntry("stripe", "stripe_api_read", "GetRefunds"); !ok {
+		t.Fatal("GetRefunds has no reviewed read row: the case needs one")
+	}
+	for _, op := range []string{"getrefunds", "GetRefunds ", "GetRefunds\u200b"} {
+		if _, ok := operationEntry("stripe", "stripe_api_read", op); ok {
+			t.Errorf("a reviewed read row matches %q: a row that lowers names its operation exactly", op)
+		}
 	}
 }

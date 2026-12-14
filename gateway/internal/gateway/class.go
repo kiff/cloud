@@ -1202,7 +1202,7 @@ func loadTables() {
 			if twins[app] == nil {
 				twins[app] = map[string]string{}
 			}
-			k := operationKey(w.Tool, w.Operation)
+			k := twinKey(w.Tool, w.Operation)
 			if _, twice := twins[app][k]; twice {
 				tablesErr = fmt.Errorf("classes/%s: pinned twin %s %s has two rows", e.Name(), w.Tool, w.Operation)
 				return
