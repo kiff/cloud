@@ -284,10 +284,24 @@ func TestSetupReadsTakeThePersonsReadOnlyOnAReasksSignedApprove(t *testing.T) {
 	if code := ask("ra_1", good, goodMsg, goodSig, nil); code != http.StatusForbidden {
 		t.Errorf("the same approve again: %d, want 403", code)
 	}
-	// A re-ask with no kinds re-issues the Card as before, with the device key.
+	// A re-ask with no kinds takes the approval key too: the device's signing
+	// key alone, or a tap inside an open window, approves no re-ask.
 	plainBody := body("ra_3", nil, nil)
-	if code := ask("ra_3", plainBody, message(plainBody, ""), sign(dk, message(plainBody, "")), nil); code != http.StatusCreated {
-		t.Errorf("a re-ask with no kinds: %d, want 201", code)
+	for name, c := range map[string]struct{ msg, sig string }{
+		"the device key alone":                   {message(plainBody, ""), sign(dk, message(plainBody, ""))},
+		"a tap inside an open window":            {message(plainBody, win.ID), sign(dk, message(plainBody, win.ID))},
+		"the approval key inside an open window": {message(plainBody, win.ID), sign(ak, message(plainBody, win.ID))},
+	} {
+		rec := do(t, mux, connector, http.MethodPost, "/v1/me/setup-reads", map[string]any{"agent": "setup", "grant": "grt_1", "tools": asked,
+			"reask": "ra_3", "approval": map[string]string{"device_id": dev.ID, "message": c.msg, "body": plainBody, "signature": c.sig}})
+		// The phones answer critical_key_required by asking for the fingerprint or face.
+		if rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), "critical_key_required") {
+			t.Errorf("a re-ask with no kinds, %s: %d %s, want 403 critical_key_required", name, rec.Code, rec.Body.String())
+		}
+	}
+	// With the approval key, it re-issues the Card as before.
+	if code := ask("ra_3", plainBody, message(plainBody, ""), sign(ak, message(plainBody, "")), nil); code != http.StatusCreated {
+		t.Errorf("a re-ask with no kinds, by the approval key: %d, want 201", code)
 	}
 	if ms, _ := store.List(ctx, "t1"); len(ms) != 1 || ms[0].Grants[0].Kind != "" && ms[0].Grants[1].Kind != "" {
 		t.Errorf("re-issued with no kinds: %+v", ms)
