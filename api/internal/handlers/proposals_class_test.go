@@ -84,6 +84,19 @@ func TestTheCallsClassIsReadForEveryAccount(t *testing.T) {
 	if money.OwnerAsk != words.OwnerAskEachCall || money.OwnerAskUnlessCounted {
 		t.Errorf("a money call: %+v", money)
 	}
+	// Money is never answered by a count, even where review proves the call
+	// or its class is a write no review proves: the flag is irreversible's
+	// alone, so a Card that opens and counts money still asks each call.
+	for name, cc := range map[string]callClass{
+		"reviewed": {class: "money", reviewed: true},
+		"unproved": {class: "money", by: mandate.ClassByUnproved},
+	} {
+		var r mandate.Request
+		h.classInto(withClass(context.Background(), cc), "t_k4", &r)
+		if r.OwnerAsk != words.OwnerAskEachCall || r.OwnerAskUnlessCounted {
+			t.Errorf("a %s money call: %+v", name, r)
+		}
+	}
 	// The mark is taken out with the class; only a true reads as reviewed.
 	marked := kiffproposal.ActionProposal{ID: "p2", ActionName: "send_q1", Parameters: map[string]any{
 		GatewayClassParam: "irreversible", GatewayClassReviewedParam: true, "to": "x"}}

@@ -297,6 +297,81 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
     the apps to draw a kind as known or guessed and to name its app, and neither changes a class, a floor or a gate. A
     tool the gateway hasn't written them for shows `kind_known: false` and no app: never known without the gateway's
     word.
+  - **Each such grant shows its `gate`: what KIFF does with its calls on this Card** (`gateOf`, `card_gate.go`), so
+    every app's "What this taf may do" row draws it instead of working it out again from the class. The class is the
+    one a call gets (a signed kind replaces the tool's class, except that one below the class of a tool no rule knows
+    keeps the class, answerable by a count), then:
+    - `none`: not a gated class (a read or a change);
+    - `closed`: the Card doesn't open the class for the tool, so KIFF refuses the call (`category_closed`);
+    - `asks`: KIFF holds each call for the owner: money; an irreversible call the Card's count can't answer (no count
+      of all its calls, or no review, unproved write or signed kind behind its class); or, with `gate_why`, the calls that may hand
+      out access;
+    - `limits`: it runs on its own within a count of all the Card's calls (`mandate.CountedOpening`);
+    - `open`: an opened delete on a Card with no such count. A sum counts only the calls that carry its parameter, so
+      nothing on the Card is sure to count it;
+    - `unknown`: the gateway hasn't said whether a call of it may hand out access, and the calls that would get
+      another gate than its others (below).
+    An opening for one argument's value counts as opened: the calls it opens are decided as the gate says, and the
+    opening's own line names the value. The gate is this Card's alone: another Card that covers the same call can only
+    make KIFF stricter. A grant whose tool has no class stored has no gate, which the apps draw "not known". Held by
+    `TestTheServedGateIsWhatKIFFDecides`, which checks each gate against `mandate.Trial` on the same Card and call, and
+    `TestTheGatedKindsDecideAsTheCardLineMustSay`.
+    - **`gate_when`: when the gate holds.** Where the class's openings are all scoped to one argument's values, the
+      grant also shows the words its Card's opening line ends with, whole and in the Card's language ("only when
+      livemode is false", "only when currency is one of: eur, usd", "only to: ben@partner.example"; `withGateWhen`,
+      `cardwords.ScopeWords`). Other calls of that tool are closed. A whole opening, a closed or ungated grant, and
+      openings on more than one argument carry none. On an access gate (below) the openings read are irreversible's,
+      the class those calls are decided in, not the tool's own: a read opened for irreversible only in one folder asks
+      there and is refused elsewhere. The apps draw these words as served and never build them.
+    - **`gate_why: "access"` and `gate_else`: the calls that hand out access.** A call that hands out access (the
+      gateway's `handsOutOnCall`) is irreversible at least, whatever its tool's class, and asks each call whatever a
+      count says. So where a tool may hand out (`class_hands_out` `some` or `every`), those calls get `asks` where the grant opens
+      that class and `closed` where it doesn't. When that differs from what the tool's other calls get, `gate` is the
+      calls that hand out's, `gate_why` is `access`, and `gate_else` is the other calls' gate (`none` for a read, which
+      is always allowed, `limits`, `open` or `closed`). A read like OneDrive's item read is so served, never `none`.
+      Where both are the same (money, an irreversible call no count answers), neither field is served. A tool whose
+      every call hands out (`every`) has no other calls: it gets `gate_why` and no `gate_else`. While
+      `class_hands_out` is NULL and the two would differ, the gate is `unknown`, a read's too. Held by
+      `TestTheServedGateSaysWhenAndWhy`, which checks each access gate and `gate_else` against `mandate.Trial` on the
+      call as the gateway sends it.
+    - **`gate_limit: "guard"`: the limit is KIFF's safety ceiling.** Where a grant's `gate` or `gate_else` is `limits`
+      and the Card's only count of all its calls is KIFF's own (an aggregate of `origin: guard`), the grant also
+      shows `gate_limit: "guard"`. The ceiling counts the calls as any count does (`mandate.counted`), but it's never
+      a line of the Card (`cardwords`), so the row says the limit is KIFF's ceiling, naming no count, instead of
+      pointing at a limit the Card doesn't draw. Beside a count the owner set it isn't served. Held by
+      `TestTheServedGateSaysWhenAndWhy`.
+  - **KIFF's safety ceiling is never said to an agent either:** `kiff_card`'s line for each tool and its
+    structured Card leave out a limit of origin `guard` (`cardLine`, `withoutGuard`), as the Card's own lines do.
+    A call past it is refused in its own words. Held by `TestCardLineNeverSaysKIFFsSafetyCeiling`.
+  - **A money lookup that a Card refuses with no ask says so on `kiff_card`.** A tool that only reads but is classed
+    money (a charge or payment read) asks its owner on every call, as every money call does: KIFF's class sets
+    `each_call`, reads included (`proposals_class.go`). So on every Card that comes home and opens money for it, each
+    lookup asks, whatever the Card's totals or the tools it shares. Only a Card set to refuse (`on_exceed` refuse)
+    refuses that ask, so KIFF refuses each lookup there with no ask (`mandate_limit_reached`, mandate `withOwnerAsk`).
+    That was the Refunds desk's case: its lookups sat on the refund's refused Card. `kiff_card`'s line for the tool
+    on such a Card says so, and how the owner's Card is drafted again, with the lookups on a Card of their own that
+    comes home, never a new connection (`cardLineWith`, `lookupOff`). A Card that closes money for it gets its closed
+    words instead, and a tool's description says nothing of it. Held by
+    `TestAMoneyLookupAsksOnACardThatComesHomeAndIsRefusedOnlyByOneSetToRefuse` (the decision, R1's Card before and
+    after) and `TestCardLineSaysAMoneyLookupNeedsACardOfItsOwn` (the same shapes, on the line).
+  - **A Card in force shows the same fields** on each grant of `GET /v1/me/mandates` (and a single Card's view):
+    `tool_class`, `kind_floor`, `kind_known`, `kind_unknown`, `app` and the `gate` fields, from the same tools'
+    classes (`withInForceLines`), each matched to the in-force grant of its own action, never by place alone
+    (`withShownGrants`). They are display only, none part of what was signed. tafs cloud reads a live Card's
+    money lookups from `tool_class` there, and the apps draw a live Card's row from `gate`. Held by
+    `TestACardInForceCarriesItsGrantsClassesAndGates` and `TestACardInForceShowsEachGrantItsOwnGateWhateverTheOrder`.
+  - **Which calls may hand out access** is `gateway.tools.class_hands_out` (`Tool.HandsOutCalls`): `every` where the
+    tool hands out on its own (its row or its pinned twin's, a spelling no twin matches, a draft's mark, an output
+    schema that hands out); `some` where only a call's arguments can make it (`Tool.MayHandOut`: a `hands_out_unless`
+    rule naming the tool, or any `hands_out_when` rule of its app, since a call may send an argument its input schema
+    doesn't list, closed or not: the gateway holds only planque's browse tools to their schema,
+    `TestAClosedSchemaDoesNotKeepACallFromHandingOut`, `TestAnUnlessRuleAloneMakesAToolMayHandOut`); else `none`.
+    It's NULL until the gateway writes it, at connect, at each start (over NULL or a stale value, even where every
+    other class field is unchanged) and once a relay's change is recorded again (the change clears it), so a row stored
+    before the column, or by a gateway that doesn't write it, reads `unknown`, never `limits` or `open`; so does a
+    value KIFF doesn't know. Held by `TestRecordClassesWritesWhetherAToolMayHandOut`,
+    `TestAConnectedToolIsStoredWithWhichCallsHandOut`, `TestARelayPatchesItsOwnToolWithoutLoweringItsClass` and
+    `TestPostgresReadsTheClassFloor`.
   - **A draft never lowers a kind.** Every draft path (create, preview, confirm, redraft and a trial's Cards), whoever
     submits it, refuses a kind below its tool's stored class, naming the class (`kindBelowClass`). Only the person
     lowers a kind, on their own signed change of the Card (the issue route, held to the floor alone). tafs cloud's draft
