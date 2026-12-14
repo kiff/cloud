@@ -74,6 +74,27 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Changes a private link's expiry or how many times it can be used (expiresAt, maxUsageCount), so it can widen who may book an invite-only event type, and answers the link with its bookingUrl, which anyone holding it can use with no sign-in (Cal.com's private links reference): the call hands out access."
+  },
+  {
+   "name": "CAL_REFRESH_OAUTH_TOKEN_FOR_CLIENT_ID",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a managed user's new access token (an hour) and refresh token (a year), for the platform client's refresh token (the tool's own words: \"Refreshes an OAuth access token\"): whoever holds them acts as that user, with no sign-in, until they expire or are revoked, so it hands out a credential and asks every call."
+  },
+  {
+   "name": "CAL_FORCE_REFRESH_USER_OAUTH_CLIENT",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a managed user's new access and refresh tokens, with no refresh token needed (the tool's own words: for when \"you've lost a managed user's access or refresh tokens and need to obtain new ones\"): whoever holds them acts as that user, with no sign-in, until they expire or are revoked, so it hands out a credential and asks every call."
+  },
+  {
+   "name": "CAL_FETCH_PROVIDER_ACCESS_TOKEN",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers an access token for the platform client (the tool's own words: \"Fetches an OAuth access token ... to authenticate API calls\"): whoever holds it calls the API as the client, with no sign-in, until it expires, so it hands out a credential and asks every call. Its name keeps it irreversible, but only this row keeps a Card's count from answering it."
   }
  ]
 }

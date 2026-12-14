@@ -111,6 +111,13 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers root_key, the project's pgsodium encryption root key (Supabase's management API, /v1/projects/{ref}/pgsodium): whoever holds it decrypts what the project encrypted, so it hands out a credential and asks every call."
+  },
+  {
+   "name": "SUPABASE_EXCHANGE_OAUTH_TOKEN",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers an access token and a refresh token for an authorization code or a refresh token (the OAuth token endpoint, in the tool's own words \"exchange an authorization code or refresh token for access/refresh tokens\"): whoever holds them acts in the organizations the grant covers, with no sign-in, until they're revoked, so it hands out a credential and asks every call."
   }
  ]
 }
