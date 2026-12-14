@@ -18,6 +18,12 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers a task's attachments, each with the same signed download_url that opens the file with no sign-in for two minutes from the read: the read hands out access to every file on the task, as Wrike's attachment URL does."
+  },
+  {
+   "name": "ASANA_UPDATE_WEBHOOK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Changes a webhook's filters, which can widen what it sends to its target from then on: a standing send outside the app, so it can't be undone and never goes as a write."
   }
  ]
 }

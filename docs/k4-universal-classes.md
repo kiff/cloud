@@ -77,6 +77,19 @@ the alias, unknown and closed. Nothing stored changes.
    (a ContentDistribution's `DistributionPublicUrl`), like its file content read; Cal.com's team invite link, which lets
    whoever holds it join the team and take its bookings; Calendly's share, whose booking link books the owner's time like a
    single-use scheduling link; and WhatsApp's group invite link, which lets whoever holds it join the group and read it.
+   So do the writes that answer a credential: Discord Bot's webhook create and update, which answer the webhook's token
+   as its read does, and Supabase's API key update, which with `reveal` answers the secret key as its key read does.
+   A webhook is a standing send: one call, and every later event goes to the URL it names until someone removes it. So
+   each webhook create, update, move or resume has an `irreversible` row (like Shopify's webhook subscriptions and Agent
+   Mail's webhooks), never a write a Card's "write" lets run with no ask: Cal.com's eight webhook creates and updates and
+   its platform client's webhook configuration (`subscriberUrl`), Calendly's webhook create, Figma's webhook create and
+   update, GitHub's repository and organization webhook creates, updates and configuration updates, Pipedrive's,
+   Sentry's two, Wrike's account, folder and space creates and its state change (which resumes a suspended one), Zendesk's,
+   Asana's webhook update (its filters can widen what it sends), Shopify's two older webhook tools and its EventBridge
+   update, Google's filter create under `googlesuper` (a filter can forward every later mail, as `GMAIL_CREATE_FILTER`'s
+   row says) and Teams' Graph subscription create and update (each new message's content to a `notification_url`).
+   Supabase's secret key create and its legacy keys switch are `irreversible` too: they change which keys act on the
+   project bypassing Row Level Security, which no edit takes back. Each is held by a test at either ReadOnly value.
    Reads planque held before any row here did have rows now too: GitHub's six Copilot usage reports (each answers
    `download_links`, signed links to the report that open with no sign-in until they expire), Discord Bot's webhook reads
    (each webhook's token posts as it) and invite lists (each code adds whoever uses it to the server, `discordbot.json`),

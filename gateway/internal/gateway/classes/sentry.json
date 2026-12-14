@@ -47,6 +47,18 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the organization's repository tokens themselves: whoever holds one uploads to the project with no sign-in."
+  },
+  {
+   "name": "SENTRY_CREATE_PROJECT_WEBHOOK_SUBSCRIPTION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Subscribes a url to a project's events: events and alerts with their data go there. It sends every later event to the address it names, until someone removes it: a standing send outside the app, so it can't be undone and never goes as a write."
+  },
+  {
+   "name": "SENTRY_UPDATE_WEBHOOK_CONFIGURATION_XP",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Moves a service hook to another url, or changes what it sends. It sends every later event to the address it names, until someone removes it: a standing send outside the app, so it can't be undone and never goes as a write."
   }
  ]
 }

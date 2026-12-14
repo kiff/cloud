@@ -236,6 +236,42 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers a repository file's raw content as a downloadable file (the tool's own words), the file its held twin's contents read answers a download_url to, and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "GITHUB_CREATE_A_REPOSITORY_WEBHOOK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Subscribes a config.url to a repository's events: pushes, issues and pull requests go there, private repositories included. It sends every later event to the address it names, until someone removes it: a standing send outside the app, so it can't be undone and never goes as a write."
+  },
+  {
+   "name": "GITHUB_CREATE_AN_ORGANIZATION_WEBHOOK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Subscribes a config.url to an organization's events: pushes, issues and pull requests go there, private repositories included. It sends every later event to the address it names, until someone removes it: a standing send outside the app, so it can't be undone and never goes as a write."
+  },
+  {
+   "name": "GITHUB_UPDATE_A_REPOSITORY_WEBHOOK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Moves a repository webhook to another URL, or changes what it sends. It sends every later event to the address it names, until someone removes it: a standing send outside the app, so it can't be undone and never goes as a write."
+  },
+  {
+   "name": "GITHUB_UPDATE_AN_ORGANIZATION_WEBHOOK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Moves an organization webhook to another URL, or changes what it sends. It sends every later event to the address it names, until someone removes it: a standing send outside the app, so it can't be undone and never goes as a write."
+  },
+  {
+   "name": "GITHUB_UPDATE_REPOSITORY_WEBHOOK_CONFIGURATION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Moves a repository webhook to another url. It sends every later event to the address it names, until someone removes it: a standing send outside the app, so it can't be undone and never goes as a write."
+  },
+  {
+   "name": "GITHUB_UPDATE_ORGANIZATION_WEBHOOK_CONFIGURATION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "why": "Moves an organization webhook to another url. It sends every later event to the address it names, until someone removes it: a standing send outside the app, so it can't be undone and never goes as a write."
   }
  ]
 }

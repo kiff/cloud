@@ -577,6 +577,13 @@
    "why": "Bills the merchant against the app's recurring charge."
   },
   {
+   "name": "SHOPIFY_CREATE_WEBHOOK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Sends the store's events to an address outside it."
+  },
+  {
    "name": "SHOPIFY_CREATE_WEBHOOK_SUBSCRIPTION",
    "class": "irreversible",
    "kind": "irreversible",
@@ -2040,6 +2047,13 @@
    "why": "Changes a variant's price: what customers pay at checkout."
   },
   {
+   "name": "SHOPIFY_MODIFY_EXISTING_WEBHOOK",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Sends the store's events to an address outside it."
+  },
+  {
    "name": "SHOPIFY_MOVE_FULFILLMENT_ORDER",
    "class": "write",
    "kind": "write",
@@ -2581,6 +2595,13 @@
    "kind": "money",
    "does": "money",
    "why": "Changes the draft's line items and its applied_discount, which decide what the customer pays at the draft's checkout, so it's money, as discounts and prices are; and it answers the draft order with its invoice_url, the checkout link that opens with no sign-in and lets anyone holding it pay (Shopify's DraftOrder reference). Money is the worst class, so the inputs the list cuts short can't raise it."
+  },
+  {
+   "name": "SHOPIFY_UPDATE_EVENT_BRIDGE_WEBHOOK_SUBSCRIPTION",
+   "class": "irreversible",
+   "kind": "irreversible",
+   "does": "outside",
+   "why": "Sends the store's events to an address outside it."
   },
   {
    "name": "SHOPIFY_UPDATE_FULFILLMENT_SERVICE",
