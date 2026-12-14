@@ -3,9 +3,17 @@
  "commit": "58a0670d2a32ee106921f39327afbfc80d3ec147",
  "awaiting_pin": [
   "airtable.json",
+  "ashby.json",
+  "dropbox.json",
+  "excel.json",
   "github.json",
   "googlephotos.json",
+  "googlesuper.json",
+  "microsoft-teams.json",
   "notion.json",
+  "one-drive.json",
+  "outlook.json",
+  "whatsapp.json",
   "zendesk.json",
   "zoho-books.json",
   "zoho-invoice.json",
@@ -30,7 +38,7 @@
   {
    "file": "ashby.json",
    "sha256":
-    "3181d02d41c27201c822c037c180800a84f4ffa5eb33055b4e56d1356e3e477b"
+    "cf3566102fbe04080c884d2d2955750f8181012d7783976187199e70f0f2fa72"
   },
   {
    "file": "bexio.json",
@@ -70,12 +78,12 @@
   {
    "file": "dropbox.json",
    "sha256":
-    "5b5c13c3fee242750551729188aa7e071074720300f3136fa14aedf8cbd16bb2"
+    "70ae4c6f025db15759c905b73b777154e5a2904ed06784f0341a0cc77a5623dc"
   },
   {
    "file": "excel.json",
    "sha256":
-    "b428759460098b193cc26601e032722cbb546b6a239de20d5cd67a40d5d81fd7"
+    "fc45748967756ce72f83eb3eb9cb9aa3974f346e13e9684e2bde004b51d637f2"
   },
   {
    "file": "figma.json",
@@ -125,7 +133,7 @@
   {
    "file": "googlesuper.json",
    "sha256":
-    "0ea27cc4957e42342e7f6153e6aa0c72c93b1f63b6f94a747ff23f5ef0bd867d"
+    "6f13b8d613216f870584795ad98f25193612c4b94c7033e32600e822198e1c50"
   },
   {
    "file": "hubspot.json",
@@ -155,7 +163,7 @@
   {
    "file": "microsoft-teams.json",
    "sha256":
-    "be1dd712059d0cecde40e732896dcc22964f26719ba9e288dc83c7df4e71247f"
+    "2264eb869204da7a4c93a11f0e6f7e815e24b3c36e26dbabb25a47a56296f5e2"
   },
   {
    "file": "monday.json",
@@ -175,12 +183,12 @@
   {
    "file": "one-drive.json",
    "sha256":
-    "8f8323d3f453e7fe611e2e7ee5ccb2c2c380a46af48ece6ff508d05c723e841e"
+    "79893d0bfff214aaf16c7dfff7cee3ffda8df5de68ecdc786dd1e15aafee40e0"
   },
   {
    "file": "outlook.json",
    "sha256":
-    "e8848119bcefac0dd077cbcddf4b685f9e9922f058dd84daad8b042c55ee71ab"
+    "b3d69227a297d4a8fe2fe4fe20b25734592c7292ae5a6867c152ee964eba2e5f"
   },
   {
    "file": "pipedrive.json",
@@ -240,7 +248,7 @@
   {
    "file": "whatsapp.json",
    "sha256":
-    "87bc6f3bca37af3cff86e3d14a1284dbbdd475096ca2498c15d4970bf1433268"
+    "725ad8f36dcb9d4b945e98ef577523b58347a2a0c121507b4bc3d3d703c8a331"
   },
   {
    "file": "wrike.json",

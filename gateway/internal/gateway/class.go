@@ -856,8 +856,9 @@ type handsOutWhen struct {
 	Why       string   `json:"why"`
 }
 
-// handsOutUnless is one rule over a list of the app's tools: a call of one
-// of them hands out HandsOut unless one of Select is sent, readable as text
+// handsOutUnless is one rule over a list of the app's tools, each of which
+// takes every name in Select: a call of one of them hands out HandsOut
+// unless one of Select is sent, under that exact name, readable as text
 // or a list of text, not empty, naming none of Names and no "*", and none of
 // Expand is sent (an expanded relation comes back whole). An absent, null
 // or false Expand isn't sent.
@@ -878,15 +879,17 @@ func (u handsOutUnless) holds() bool {
 
 // leftOut says whether the call's own select leaves the rule's names out:
 // a select sent, readable, not empty, naming none of them and no "*", and
-// no expand sent.
+// no expand sent. A select counts only under a name in Select exactly as
+// the vendor spells it, which is the name every tool in the rule takes: a
+// select under any other name never leaves the link out. An expand counts
+// under any case, since it only closes.
 func (u handsOutUnless) leftOut(callArgs map[string]any) bool {
 	selected := false
 	for k, v := range callArgs {
-		key := strings.ToLower(k)
-		if slices.Contains(u.Expand, key) && v != nil && v != false {
+		if slices.Contains(u.Expand, strings.ToLower(k)) && v != nil && v != false {
 			return false
 		}
-		if !slices.Contains(u.Select, key) || v == nil {
+		if !slices.Contains(u.Select, k) || v == nil {
 			continue
 		}
 		if valueNames(v, append(slices.Clone(u.Names), "*")) || isEmptySelect(v) {
@@ -1046,7 +1049,12 @@ func loadTables() {
 				}
 				return out
 			}
-			r.Select, r.Expand, r.Names = low(u.Select), low(u.Expand), low(u.Names)
+			// Select keeps the vendor's spelling: a call's select counts only
+			// under that exact name (leftOut).
+			for _, a := range u.Select {
+				r.Select = append(r.Select, strings.TrimSpace(a))
+			}
+			r.Expand, r.Names = low(u.Expand), low(u.Names)
 			if !r.holds() {
 				tablesErr = fmt.Errorf("classes/%s: a hands_out_unless rule that isn't one", e.Name())
 				return
