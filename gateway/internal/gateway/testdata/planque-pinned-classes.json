@@ -8,6 +8,7 @@
   "dropbox.json",
   "excel.json",
   "github.json",
+  "googledrive.json",
   "googlephotos.json",
   "googlesuper.json",
   "microsoft-teams.json",
@@ -15,6 +16,7 @@
   "one-drive.json",
   "outlook.json",
   "pipedrive.json",
+  "salesforce.json",
   "whatsapp.json",
   "zendesk.json",
   "zoho-books.json",
@@ -120,7 +122,7 @@
   {
    "file": "googledrive.json",
    "sha256":
-    "e450ec3f8cb203986d7cd0beab40a8e50722dffa6805bf952594d79e668fded7"
+    "7ad8c6f2d526c603685412436a6f2c2244b1e7e47b8cbb3617a6b62570c65d30"
   },
   {
    "file": "googlephotos.json",
@@ -135,7 +137,7 @@
   {
    "file": "googlesuper.json",
    "sha256":
-    "6f13b8d613216f870584795ad98f25193612c4b94c7033e32600e822198e1c50"
+    "0e1dd3c1ddf3d5a0925327ea30c1e797857fe548ed261bb64c2ae080d155a2e9"
   },
   {
    "file": "hubspot.json",
@@ -210,7 +212,7 @@
   {
    "file": "salesforce.json",
    "sha256":
-    "928d427432270bc0e4ca533578acfa818fd5746248b5970970e5b87a9a5bad00"
+    "ce8956c6888e5398416589c0c068c048de8adab668f86236e6bb949af4429010"
   },
   {
    "file": "sentry.json",
