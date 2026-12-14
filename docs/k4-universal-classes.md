@@ -72,6 +72,11 @@ the alias, unknown and closed. Nothing stored changes.
    `TestReadsThatAnswerACredentialOrALinkAreNeverPlainReads`; planque holds the same reads (`reviewedHeld`).
    Slack's and Slackbot's file downloads answer a publicly accessible URL to the file, so they hand out a link too
    (`slack.json`, `slackbot.json`).
+   So do the calls that make a link to something private, or a link that lets people in: Supabase Storage's signed
+   download URL and URLs (`createSignedUrl`, `createSignedUrls`), like its signed upload URL; Salesforce's file share link
+   (a ContentDistribution's `DistributionPublicUrl`), like its file content read; Cal.com's team invite link, which lets
+   whoever holds it join the team and take its bookings; Calendly's share, whose booking link books the owner's time like a
+   single-use scheduling link; and WhatsApp's group invite link, which lets whoever holds it join the group and read it.
    Reads planque held before any row here did have rows now too: GitHub's six Copilot usage reports (each answers
    `download_links`, signed links to the report that open with no sign-in until they expire), Discord Bot's webhook reads
    (each webhook's token posts as it) and invite lists (each code adds whoever uses it to the server, `discordbot.json`),
@@ -86,6 +91,24 @@ the alias, unknown and closed. Nothing stored changes.
    that takes arguments it doesn't name, lowers nothing, and a call that sends a held argument is classed as without the
    row. A reviewed or draft row of the tool's own still raises it. `TestStripeOperationRowsAreTheReferencesGets` checks
    each row against a vendored copy of the reference, its operation id included, so a POST can't be written as a GET.
+   A broad tool's pinned twins (`pinned_twins`, `pinnedTwin` in `operation_rows.go`) only raise: a row names the tool, the
+   operation pinned in its fixed arguments, and the named tool of the same table that makes the same call
+   (`stripe_api_read` pinned to `GetInvoices` is `STRIPE_LIST_INVOICES`). The pinned operation is the owner's or
+   planque's text, and the read path lowers it by its snake form, which a vendor may read case-blind, trimmed or with
+   its separators and invisible characters dropped. So a twin row matches it folded to its ASCII letters and digits,
+   lower-cased (`foldedOperation`): `getInvoices`, `get_invoices`, `GetInvoices `, `GetInvoices/` and `GetInvoices` with
+   a zero-width space, a combining grapheme joiner or a Hangul filler all raise. An operation spelled with anything but ASCII letters, digits
+   and underscores is never lowered as a read (`plainOperation`), and on a tool that has twins it asks every call
+   (`twinUnsure`): a vendor that folds Unicode case or compatibility forms may run `GetInvoıces` (dotless i),
+   `GetInvoiceſ` (long s) or `GetＩnvoices` (fullwidth) as `GetInvoices`, which folds to no twin. A reviewed read row, which lowers, still matches only the exact operation, so another
+   spelling can raise a call and never lower one. A refund case's own read (`refund.go`, `caseReader`) doesn't hand out what
+   its twin hands out: its answer stays in the gateway as the case's facts and never reaches the agent, so planque's
+   charge read pinned to `GetChargesCharge` tells KIFF no ask, as before, while the agent's own call of that read asks each
+   call. Its class is the twin's as on any call. `GetFilesFileContents` has a twin (`STRIPE_DOWNLOAD_FILE_CONTENTS`)
+   whether or not `stripe_api_read` reaches Stripe's files host: a twin only raises. The pinned tool takes that row's class and its
+   `hands_out`, so it asks on every call as the named tool does. A twin must be a reviewed row of its own table that hands
+   out what the pinned read answers (a hosted invoice page, a receipt, a public file link), never a draft, and an
+   operation with a twin has no reviewed read row: the table refuses to load otherwise.
    planque reads these rows from a pinned copy (its `internal/connector/kiffclasses`, whose `SOURCE` names the commit).
    `testdata/planque-pinned-classes.json` records each table's sha256 at that commit, and
    `TestTheClassTablesMatchWhatPlanquePins` fails when a table here changes, appears or goes without it. A change writes the
@@ -350,7 +373,8 @@ lowers a `money` tool. A tool missing from every table is still classed by the r
 | Stripe | `stripe_api_write` pinned to `PostInvoicesInvoiceVoid` | operation verb `void` | `irreversible` |
 | Stripe | `stripe_api_read` pinned to `GetRefunds` or `GetPayouts` | read_only (planque), a reviewed operation row (`reviewed_operations`: GET in Stripe's reference), `expand` neither fixed nor open | `read` (without the row, the nouns `refund` and `payout`: `money`) |
 | Stripe | the same with `expand` fixed, in its input, an open input, or sent on the call | the row's held argument | as without the row: `money` |
-| Stripe | `stripe_api_read` pinned to `GetChargesCharge` | no row: a charge answers `receipt_url`, a hosted page with no sign-in | `money` |
+| Stripe | `stripe_api_read` pinned to `GetChargesCharge` | a pinned twin, `STRIPE_RETRIEVE_CHARGE`: a charge answers `receipt_url`, a hosted page with no sign-in | `money`, asked every call |
+| Stripe | `stripe_api_read` pinned to `GetInvoices` (and the other 14 link reads in `pinned_twins`) | a pinned twin (`STRIPE_LIST_INVOICES`): each invoice's `hosted_invoice_url` and `invoice_pdf` | `irreversible`, asked every call |
 | Stripe | `list_customers` | readOnlyHint, verb `list_` | `read` |
 | Composio | `GMAIL_SEND_EMAIL` | app prefix dropped, verb `send_` | `irreversible` |
 | Composio | `GMAIL_LIST_THREADS` | readOnlyHint, verb `list_` after the prefix | `read` |

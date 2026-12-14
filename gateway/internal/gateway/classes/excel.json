@@ -53,6 +53,14 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Converts a workbook to PDF and answers the converted file's preauthenticated download URL (the tool's own description; with return_download_url_only it answers only that URL). Anyone holding the URL downloads the PDF with no sign-in while it lasts, and no argument keeps it out. So the read hands out access, and no one may say it only reads."
+  },
+  {
+   "name": "EXCEL_CREATE_WORKBOOK_SHARING_LINK",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "does": "lets_in",
+   "why": "Microsoft Graph's driveItem createLink on the workbook's item: it makes (or returns the existing) sharing link and answers its webUrl. With no scope sent, Graph makes the organization's default link type, which can be anonymous: anyone with the link opens the workbook with no sign-in, as with its twin ONE_DRIVE_CREATE_LINK, so it hands out a link and asks every call."
   }
  ],
  "hands_out_when": [

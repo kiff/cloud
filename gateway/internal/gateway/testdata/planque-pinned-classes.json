@@ -1,38 +1,15 @@
 {
  "pinned_by": "planque's internal/connector/kiffclasses (its SOURCE names the commit)",
- "commit": "58a0670d2a32ee106921f39327afbfc80d3ec147",
+ "commit": "e96ff7d714a531c50be23cc5e259267e9e651d3f",
  "awaiting_pin": [
-  "airtable.json",
-  "ashby.json",
   "cal.json",
   "calendly.json",
-  "discordbot.json",
   "dropbox.json",
   "excel.json",
-  "github.json",
-  "gmail.json",
-  "googledocs.json",
-  "googledrive.json",
-  "googlephotos.json",
-  "googlesuper.json",
-  "hubspot.json",
-  "microsoft-teams.json",
-  "notion.json",
-  "one-drive.json",
-  "outlook.json",
-  "pipedrive.json",
   "salesforce.json",
-  "sevdesk.json",
-  "shopify.json",
   "stripe.json",
   "supabase.json",
-  "whatsapp.json",
-  "wrike.json",
-  "zendesk.json",
-  "zoho-books.json",
-  "zoho-invoice.json",
-  "zoho.json",
-  "zoom.json"
+  "whatsapp.json"
  ],
  "tables": [
   {
@@ -73,12 +50,12 @@
   {
    "file": "cal.json",
    "sha256":
-    "65a8f91615526156689864e7ddcc797127e7e840a9be1df8f2f434c9b2cf82f0"
+    "d3063f6632bf88aaf4316c5da154f97fd2f02441265ec679c446190cd570fb6b"
   },
   {
    "file": "calendly.json",
    "sha256":
-    "62b25b8f4528edf543cc17f3433882a3e362a2561b5cc7f41155df9ff28659ac"
+    "e40bdcad6af7357537d57ac1a7b6c39f211a3eae4e285c6e184b569cdb93d07d"
   },
   {
    "file": "confluence.json",
@@ -93,12 +70,12 @@
   {
    "file": "dropbox.json",
    "sha256":
-    "5be30edd6d072d9df11baa2d3071cfa2fe1e6ce842399cbf8136235d97895063"
+    "fe42c584196a0c4a17876752842c3b5315f3df1a932b01edf62f17df3c388135"
   },
   {
    "file": "excel.json",
    "sha256":
-    "fc45748967756ce72f83eb3eb9cb9aa3974f346e13e9684e2bde004b51d637f2"
+    "c7bbe05de233bf3da8a5c43ff681925e5f9981195768bdda65117d9c7b3018d2"
   },
   {
    "file": "figma.json",
@@ -223,7 +200,7 @@
   {
    "file": "salesforce.json",
    "sha256":
-    "60ece42e5fd907605234d682e29a4c8c4834f622c32591887f529a2a448454b9"
+    "ea4de44bdb8b806e94901972b5d2ef4e45bf4cc233ec49902a6194fb7e9ed2e5"
   },
   {
    "file": "sentry.json",
@@ -253,17 +230,17 @@
   {
    "file": "stripe.json",
    "sha256":
-    "cbff48493ecddaa6dc6ed4b8355ded6164982a2d2970a9ec7c318ad1f5613262"
+    "80ea47838c3ae793c4e387479244c0ada1acd11712cde5aac516561e2bc0d4b6"
   },
   {
    "file": "supabase.json",
    "sha256":
-    "3de2bc70476cd87a4c6427cb3768346b65e55b998aa50c133a29fffd2fcabea3"
+    "a15102d4dead95fc33495659e57da7fe381fbf0becb997232d30b41f7c621fff"
   },
   {
    "file": "whatsapp.json",
    "sha256":
-    "3db47e537a6da33d422b4bffda86cb2c6939b2c8d12496556fbf7192c223d3c1"
+    "5158e1eeabc0400157fdbf4bca4aecaee0419e275673e9d1d9863429f2aeb8b4"
   },
   {
    "file": "wrike.json",
