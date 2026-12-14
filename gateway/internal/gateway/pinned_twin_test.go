@@ -86,17 +86,17 @@ func TestEveryPinnedTwinAsksAsItsTwinDoes(t *testing.T) {
 	}
 }
 
-// A twin row matches its pinned operation whatever its case, edge spaces or
-// invisible format characters, since it only raises; a reviewed read row,
+// A twin row matches its pinned operation however it's spelled, by its ASCII
+// letters and digits, since it only raises; a reviewed read row,
 // which lowers, still matches only the exact operation, so a spelling a
 // vendor may also read can raise a call and never lower one.
 func TestOnlyATwinRowMatchesAnOperationSpelledAnotherWay(t *testing.T) {
-	for _, op := range []string{"GetInvoices", "getinvoices", "GETINVOICES", "\tGetInvoices ", "Get\u200bInvoices", "\ufeffGetInvoices\u2066", "GetInvoices\u00ad"} {
+	for _, op := range []string{"GetInvoices", "getinvoices", "GETINVOICES", "\tGetInvoices ", "Get\u200bInvoices", "\ufeffGetInvoices\u2066", "GetInvoices\u00ad", "Get Invoices", "get_invoices", "Get_Invoices", "GetInvoices/", "GetInvoices\u034f", "GetInvoices\u3164", "get-invoices"} {
 		if tt, ok := twinEntry("stripe", "stripe_api_read", op); !ok || tt.handsOut == "" {
 			t.Errorf("stripe_api_read pinned to %q finds no twin that hands out", op)
 		}
 	}
-	for _, op := range []string{"", " ", "\u200b", "GetInvoice", "Get Invoices"} {
+	for _, op := range []string{"", " ", "\u200b", "_/\u3164", "GetInvoice", "GetInvoices2"} {
 		if _, ok := twinEntry("stripe", "stripe_api_read", op); ok {
 			t.Errorf("stripe_api_read pinned to %q finds a twin: only GetInvoices's spellings do", op)
 		}

@@ -89,9 +89,10 @@ the alias, unknown and closed. Nothing stored changes.
    A broad tool's pinned twins (`pinned_twins`, `pinnedTwin` in `operation_rows.go`) only raise: a row names the tool, the
    operation pinned in its fixed arguments, and the named tool of the same table that makes the same call
    (`stripe_api_read` pinned to `GetInvoices` is `STRIPE_LIST_INVOICES`). The pinned operation is the owner's or
-   planque's text and a vendor may read it case-blind or trimmed, so a twin row matches it folded: without invisible
-   format characters (`unicode.Cf`) or edge spaces, in any case (`getInvoices`, `GetInvoices ` and `GetInvoices` with a
-   zero-width space all raise). A reviewed read row, which lowers, still matches only the exact operation, so another
+   planque's text, and the read path lowers it by its snake form, which a vendor may read case-blind, trimmed or with
+   its separators and invisible characters dropped. So a twin row matches it folded to its ASCII letters and digits,
+   lower-cased (`foldedOperation`): `getInvoices`, `get_invoices`, `GetInvoices `, `GetInvoices/` and `GetInvoices` with
+   a zero-width space, a combining grapheme joiner or a Hangul filler all raise. A reviewed read row, which lowers, still matches only the exact operation, so another
    spelling can raise a call and never lower one. `GetFilesFileContents` has a twin (`STRIPE_DOWNLOAD_FILE_CONTENTS`)
    whether or not `stripe_api_read` reaches Stripe's files host: a twin only raises. The pinned tool takes that row's class and its
    `hands_out`, so it asks on every call as the named tool does. A twin must be a reviewed row of its own table that hands

@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"net/url"
 	"strings"
-	"unicode"
 )
 
 // operationRow is a reviewed operation of a broad tool (stripe_api_read
@@ -369,25 +368,30 @@ func (w pinnedTwin) fault(rows, drafts map[string]tableTool, ops map[string]oper
 // twinKey is a twin row's key: the tool, and its operation folded.
 func twinKey(tool, op string) string { return operationKey(tool, foldedOperation(op)) }
 
-// foldedOperation is a pinned operation as a twin row matches it: without
-// invisible format characters (zero-width, direction marks, the byte order
-// mark), without edge spaces, lower-cased. The operation is the owner's or
-// planque's text, and a vendor may read it case-blind or trimmed, so
-// getInvoices, "GetInvoices " and GetInvoices with a zero-width space all
-// raise as GetInvoices does. Only a twin, which only raises, matches it this
-// way: a reviewed read row, which lowers, still names its operation exactly.
+// foldedOperation is a pinned operation as a twin row matches it: its ASCII
+// letters and digits alone, lower-cased. The operation is the owner's or
+// planque's text, and the read path lowers it by its snake form (class.go
+// snake), which a vendor may read case-blind, trimmed or with its separators
+// and invisible characters dropped. So getInvoices, get_invoices, "GetInvoices ",
+// GetInvoices/ and GetInvoices with a zero-width space, a combining grapheme
+// joiner or a Hangul filler all raise as GetInvoices does. Only a twin, which
+// only raises, matches it this way: a reviewed read row, which lowers, still
+// names its operation exactly.
 func foldedOperation(op string) string {
-	op = strings.Map(func(r rune) rune {
-		if unicode.Is(unicode.Cf, r) {
-			return -1
+	var b strings.Builder
+	for _, r := range op {
+		switch {
+		case r >= 'a' && r <= 'z', r >= '0' && r <= '9':
+			b.WriteRune(r)
+		case r >= 'A' && r <= 'Z':
+			b.WriteRune(r + ('a' - 'A'))
 		}
-		return r
-	}, op)
-	return strings.ToLower(strings.TrimSpace(op))
+	}
+	return b.String()
 }
 
 // twinEntry is the reviewed row of the named tool that tool pinned to op on
-// app answers as, whatever op's case, edge spaces or invisible characters.
+// app answers as, however op is spelled (foldedOperation).
 func twinEntry(app, tool, op string) (tableTool, bool) {
 	tablesOnce.Do(loadTables)
 	if tablesErr != nil || app == "" || tool == "" || foldedOperation(op) == "" {
