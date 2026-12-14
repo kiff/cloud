@@ -1,6 +1,7 @@
 package cardwords
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -114,6 +115,18 @@ func TestAPersonsReadOpeningSaysWhy(t *testing.T) {
 	if lines, _ := Lines(Card{Grants: []Grant{unproved}, Aggregates: count}, nil, w); !contains(lines, w.OpensUnproved) || contains(lines, w.OpensSaidRead("50 calls a day")) {
 		t.Errorf("an unproved tool's opening: %q", lines)
 	}
+	// A count per item doesn't answer the read's calls (countsCalls): it asks
+	// each time, so its opening reads as any other.
+	perItem := []Aggregate{{Quantity: "count", Limit: 20, Window: "calendar_day", Per: "customer"}}
+	if lines, _ := Lines(Card{Grants: []Grant{g}, Aggregates: perItem}, nil, w); !contains(lines, w.OpensIrreversible) || slices.ContainsFunc(lines, isSaidRead) {
+		t.Errorf("a person's read with only a count per item: %q", lines)
+	}
+	// A read that isn't lowered (its class is a read) isn't the person's read.
+	notLowered := g
+	notLowered.Class = mandate.ClassRead
+	if lines, _ := Lines(Card{Grants: []Grant{notLowered}, Aggregates: count}, nil, w); slices.ContainsFunc(lines, isSaidRead) {
+		t.Errorf("a read nobody lowered reads the person's read's opening: %q", lines)
+	}
 	undoable := g
 	undoable.Kind = mandate.ClassWrite
 	if lines, _ := Lines(Card{Grants: []Grant{undoable}, Aggregates: count}, nil, w); contains(lines, w.OpensSaidRead("50 calls a day")) {
@@ -140,6 +153,12 @@ func TestAPersonsReadOpeningSaysWhy(t *testing.T) {
 			t.Errorf("%s: the read's opening is %q", code, l)
 		}
 	}
+}
+
+// isSaidRead is whether a line is the person's read's opening, whatever its
+// count.
+func isSaidRead(line string) bool {
+	return strings.HasSuffix(line, words.Of(words.EN).OpensSaidRead(""))
 }
 
 func contains(lines []string, s string) bool {
