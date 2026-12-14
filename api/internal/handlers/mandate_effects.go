@@ -60,6 +60,10 @@ func (h *MandatesHandler) grantRoom(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusForbidden, map[string]string{"error": "extra room requires management authority; runtime credentials cannot change a Card"})
 		return
 	}
+	if setupReadsReserved(r.PathValue("id")) {
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": errSetupReadsReserved})
+		return
+	}
 	if !h.mayChangeCard(w, r, id, tenant, r.PathValue("id")) {
 		return
 	}
