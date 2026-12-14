@@ -4,6 +4,7 @@
  "awaiting_pin": [
   "airtable.json",
   "ashby.json",
+  "dropbox.json",
   "excel.json",
   "github.json",
   "googlephotos.json",
@@ -37,7 +38,7 @@
   {
    "file": "ashby.json",
    "sha256":
-    "0dd9a83d106dd7cb250cef887979bb0176863e334aa663f39956db27dc230be4"
+    "cf3566102fbe04080c884d2d2955750f8181012d7783976187199e70f0f2fa72"
   },
   {
    "file": "bexio.json",
@@ -77,12 +78,12 @@
   {
    "file": "dropbox.json",
    "sha256":
-    "5b5c13c3fee242750551729188aa7e071074720300f3136fa14aedf8cbd16bb2"
+    "70ae4c6f025db15759c905b73b777154e5a2904ed06784f0341a0cc77a5623dc"
   },
   {
    "file": "excel.json",
    "sha256":
-    "70c2cde5a3966a1df37e77943d0743b726b41e2ae152d20f7c9dac496bb72798"
+    "fc45748967756ce72f83eb3eb9cb9aa3974f346e13e9684e2bde004b51d637f2"
   },
   {
    "file": "figma.json",

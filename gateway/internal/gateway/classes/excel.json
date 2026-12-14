@@ -46,6 +46,13 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the driveItems it finds, and Microsoft Graph's driveItem reference documents @microsoft.graph.downloadUrl as a URL that downloads the file's content with no sign-in, for about an hour. The tool takes no select to leave the link out, so whoever holds its answer can read the files: it hands out access."
+  },
+  {
+   "name": "EXCEL_EXPORT_WORKBOOK_TO_PDF",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Converts a workbook to PDF and answers the converted file's preauthenticated download URL (the tool's own description; with return_download_url_only it answers only that URL). Anyone holding the URL downloads the PDF with no sign-in while it lasts, and no argument keeps it out. So the read hands out access, and no one may say it only reads."
   }
  ],
  "hands_out_when": [

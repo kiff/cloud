@@ -18,6 +18,13 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download zip), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "DROPBOX_EXPORT_FILE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "With mode store_and_link it answers a temporary Dropbox download link to the original file (the tool's own description), the same link DROPBOX_GET_TEMPORARY_LINK answers: anyone holding it downloads the file with no sign-in while it lasts. A hands_out_when rule holds every tool of the app, and other Dropbox tools take a mode too, so the row holds this tool in every mode: an export in another mode asks every call as well, which is the safe side."
   }
  ]
 }
