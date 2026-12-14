@@ -3,9 +3,11 @@
  "commit": "58a0670d2a32ee106921f39327afbfc80d3ec147",
  "awaiting_pin": [
   "airtable.json",
+  "ashby.json",
   "github.json",
   "googlephotos.json",
   "notion.json",
+  "whatsapp.json",
   "zendesk.json",
   "zoho-books.json",
   "zoho-invoice.json",
@@ -30,7 +32,7 @@
   {
    "file": "ashby.json",
    "sha256":
-    "3181d02d41c27201c822c037c180800a84f4ffa5eb33055b4e56d1356e3e477b"
+    "0dd9a83d106dd7cb250cef887979bb0176863e334aa663f39956db27dc230be4"
   },
   {
    "file": "bexio.json",
@@ -240,7 +242,7 @@
   {
    "file": "whatsapp.json",
    "sha256":
-    "87bc6f3bca37af3cff86e3d14a1284dbbdd475096ca2498c15d4970bf1433268"
+    "725ad8f36dcb9d4b945e98ef577523b58347a2a0c121507b4bc3d3d703c8a331"
   },
   {
    "file": "wrike.json",

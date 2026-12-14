@@ -11,6 +11,13 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers the file it downloads (download media), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "WHATSAPP_GET_FLOW",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Calls the Flows API's GET /{flow-id}, whose fields may ask for preview: the answer's preview.preview_url is a web preview that, in Meta's reference, \"does not require login\" and \"can be shared with stakeholders\", until expires_at, 30 days from the link's creation. Anyone holding it opens the Flow with no sign-in. And preview.invalidate(true) \"will generate a new link\", ending the one already shared, so the call can also write. KIFF can't see which fields a call will ask for in every form, so it hands out a link and asks every call."
   }
  ]
 }
