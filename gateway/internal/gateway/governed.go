@@ -95,6 +95,17 @@ func (t Tool) withFixed(args map[string]any) (map[string]any, error) {
 		return nil, err
 	}
 	table := tableFixed(t.App, t.classedName())
+	// A fixed argument sent by another spelling (LiveMode, livemode[],
+	// Stripe_Api_Operation_Id) is refused as the argument itself would be: a
+	// vendor that reads it either way must never get a second value beside
+	// KIFF's.
+	for _, a := range sortedKeys(args) {
+		for _, k := range sortedKeys(fixed) {
+			if a != k && argName(a) == argName(k) {
+				return nil, invalid(a + " is " + k + ", which KIFF sets for this tool; leave it out")
+			}
+		}
+	}
 	for _, k := range sortedKeys(fixed) {
 		v, set := args[k]
 		if !set {

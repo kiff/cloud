@@ -145,8 +145,14 @@ func TestAReviewedReadIsAReadAndExpandClosesIt(t *testing.T) {
 			t.Fatalf("%s %v should be closed: %v %s", c.name, c.args, ok, text)
 		}
 	}
+	// The pinned operation sent by another spelling is refused outright.
+	for _, k := range []string{"Stripe_Api_Operation_Id", "stripe_api_operation_id[]"} {
+		if ok, text := callTool("list_refunds", map[string]any{"charge": "ch_1", k: "GetChargesCharge"}); ok || !strings.Contains(text, "which KIFF sets for this tool") {
+			t.Fatalf("%s sent beside the pin: %v %s", k, ok, text)
+		}
+	}
 	if received(direct) != 0 || received(relay) != 0 {
-		t.Fatal("a closed call reached its tool")
+		t.Fatal("a closed or refused call reached its tool")
 	}
 
 	// The reviewed read is a read on the relay: it reaches its tool.
