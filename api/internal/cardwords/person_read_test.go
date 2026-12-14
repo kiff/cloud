@@ -1,6 +1,7 @@
 package cardwords
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/kiff/cloud/api/internal/mandate"
@@ -86,7 +87,7 @@ func TestAPersonsReadOpeningSaysWhy(t *testing.T) {
 		switch l {
 		case "You said “Stripe details” only reads. It runs on its own, for this job.":
 			said = i
-		case w.OpensSaidRead:
+		case w.OpensSaidRead("50 calls a day"):
 			opening = i
 		case w.OpensIrreversible:
 			t.Errorf("the generic opening line beside a person's read: %q", lines)
@@ -95,26 +96,48 @@ func TestAPersonsReadOpeningSaysWhy(t *testing.T) {
 	if said < 0 || opening != said+1 || opening == len(lines)-1 {
 		t.Errorf("the read's line, then why it's opened, then the count: %q", lines)
 	}
+	if want := "50 calls a day, on your word only: KIFF can't check that it only reads, and anything more it does may not be undone"; opening < 0 || lines[opening] != want {
+		t.Errorf("the read's opening: %q", lines)
+	}
+	// With no count, the read asks each time, and its opening reads as any other.
+	if lines, _ := Lines(Card{Grants: []Grant{g}}, nil, w); !contains(lines, w.OpensIrreversible) {
+		t.Errorf("a person's read with no count: %q", lines)
+	}
 
 	known := g
 	known.Kind = ""
-	if lines, _ := Lines(Card{Grants: []Grant{known}, Aggregates: count}, nil, w); !contains(lines, w.OpensIrreversible) || contains(lines, w.OpensSaidRead) {
+	if lines, _ := Lines(Card{Grants: []Grant{known}, Aggregates: count}, nil, w); !contains(lines, w.OpensIrreversible) || contains(lines, w.OpensSaidRead("50 calls a day")) {
 		t.Errorf("an opening on a kind nobody lowered: %q", lines)
 	}
 	unproved := g
 	unproved.Opens = []Opening{{Class: mandate.ClassIrreversible, Unproved: true}}
-	if lines, _ := Lines(Card{Grants: []Grant{unproved}, Aggregates: count}, nil, w); !contains(lines, w.OpensUnproved) || contains(lines, w.OpensSaidRead) {
+	if lines, _ := Lines(Card{Grants: []Grant{unproved}, Aggregates: count}, nil, w); !contains(lines, w.OpensUnproved) || contains(lines, w.OpensSaidRead("50 calls a day")) {
 		t.Errorf("an unproved tool's opening: %q", lines)
 	}
 	undoable := g
 	undoable.Kind = mandate.ClassWrite
-	if lines, _ := Lines(Card{Grants: []Grant{undoable}, Aggregates: count}, nil, w); contains(lines, w.OpensSaidRead) {
+	if lines, _ := Lines(Card{Grants: []Grant{undoable}, Aggregates: count}, nil, w); contains(lines, w.OpensSaidRead("50 calls a day")) {
 		t.Errorf("a write the person said can be undone reads the read's opening: %q", lines)
 	}
-	// Every Card language says it in its own words, never as the generic line.
-	for _, l := range words.All {
-		if s := words.Of(l).OpensSaidRead; s == "" || s == words.Of(l).OpensIrreversible || (l != words.EN && s == w.OpensSaidRead) {
-			t.Errorf("%s: the read's opening is %q", l, s)
+	// Every language that says a person's read in its own words says its
+	// opening in them too, with the count once.
+	codes := append([]words.Lang{}, words.All...)
+	for code := range words.EmailMore {
+		codes = append(codes, words.Lang(code))
+	}
+	enLine := w.OpensSaidRead("<count>")
+	for _, code := range codes {
+		lw := words.Of(code)
+		if code != words.EN && lw.KindYouSaidOnlyReads("X") == w.KindYouSaidOnlyReads("X") {
+			continue
+		}
+		f := lw.OpensSaidRead
+		if f == nil {
+			t.Errorf("%s: no line for a person's read's opening", code)
+			continue
+		}
+		if l := f("<count>"); strings.Count(l, "<count>") != 1 || (code != words.EN && l == enLine) {
+			t.Errorf("%s: the read's opening is %q", code, l)
 		}
 	}
 }

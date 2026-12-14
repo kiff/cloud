@@ -91,13 +91,14 @@ type Cards struct {
 	// lines (email_more_cardlines*.go) writes it with them.
 	OpensUnproved string
 	// OpensSaidRead is the irreversible opening on a tool the person said
-	// only reads (a grant whose kind is read, below its class): KIFF can't
-	// check that it only reads, and the opening is what lets it run on its
-	// own within the Card's count, so the line says why it's there, never
-	// only "May do what can't be undone" right after "You said … only
-	// reads". KIFF's Card languages set it in cards_said_read.go; a language
-	// with the Card's lines (email_more_cardlines*.go) writes it with them.
-	OpensSaidRead string
+	// only reads (a grant whose kind is read, below its class), taking the
+	// Card's own count phrase ("50 calls a day"): KIFF can't check that it
+	// only reads, and the opening is what lets it run on its own within that
+	// count, so the line says so, never only "May do what can't be undone"
+	// right after "You said … only reads". KIFF's Card languages set it in
+	// cards_said_read.go; a language with the Card's lines
+	// (email_more_cardlines*.go) writes it with them, {0} the count phrase.
+	OpensSaidRead func(count string) string
 	// HeldUnknownMoney is a held call's reason for an irreversible call no
 	// review classed and whose amount KIFF didn't read
 	// (OwnerAskUnknownMoney): it can't be undone, and KIFF can't tell

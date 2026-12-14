@@ -128,7 +128,7 @@ func TestSetupReadsTakeThePersonsReadOnlyOnAReasksSignedApprove(t *testing.T) {
 	for _, l := range picked["lines"].([]any) {
 		lines = append(lines, l.(string))
 	}
-	at := slices.Index(lines, en.OpensSaidRead)
+	at := slices.Index(lines, en.OpensSaidRead("50 calls a day"))
 	if at < 1 || !strings.HasPrefix(lines[at-1], "You said") || at == len(lines)-1 || slices.Contains(lines, en.OpensIrreversible) {
 		t.Errorf("preview lines with the pick: %q", lines)
 	}
