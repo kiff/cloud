@@ -18,6 +18,20 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Calls Calendly's POST /scheduling_links (\"Create Single-Use Scheduling Link\"), whose answer is resource.booking_url: an invitee opens it with no sign-in and books the owner's event type, up to max_event_count times. So each call hands out a booking of the owner's time, as Cal.com's private link update does."
+  },
+  {
+   "name": "CALENDLY_GET_EVENT_INVITEE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Calls Calendly's GET /scheduled_events/{uuid}/invitees/{uuid}, whose answer carries the invitee's cancel_url and reschedule_url: public links with which whoever opens them can cancel or move the booking, with no sign-in. Like Discord's invite reads, it hands out a link and asks every call."
+  },
+  {
+   "name": "CALENDLY_LIST_EVENT_INVITEES",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Calls Calendly's GET /scheduled_events/{uuid}/invitees, whose answer carries each invitee's cancel_url and reschedule_url: public links with which whoever opens them can cancel or move a booking, with no sign-in. Like Discord's invite reads, it hands out a link and asks every call."
   }
  ]
 }
