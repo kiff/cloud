@@ -93,6 +93,8 @@ func TestAnOperationRowThatIsntOneIsRefused(t *testing.T) {
 		"write tool":   func(o *operationRow) { o.Tool = "stripe_api_write" },
 		"no operation": func(o *operationRow) { o.Operation = "" },
 		"held upper":   func(o *operationRow) { o.HeldArgs = []string{"Expand"} },
+		"held bracket": func(o *operationRow) { o.HeldArgs = []string{"expand[]"} },
+		"held empty":   func(o *operationRow) { o.HeldArgs = []string{""} },
 	} {
 		o := ok
 		bad(&o)
@@ -111,10 +113,18 @@ func stripeRead(op string) Tool {
 		InputSchema: json.RawMessage(`{"type":"object","properties":{"charge":{"type":"string"}},"required":["charge"],"additionalProperties":false}`)}
 }
 
-// qa-kiff's table: a reviewed GET pinned on stripe_api_read is a read; the
-// refund stays money; an operation with no row, a grant that can send
-// expand, a tool not marked read-only, a renamed tool, another app and the
-// rest of reviewedRead's conditions are classed as without the rows.
+// withInput is stripeRead("GetRefunds") with its narrowed input as schema.
+func withInput(schema string) Tool {
+	t := stripeRead("GetRefunds")
+	t.InputSchema = json.RawMessage(schema)
+	return t
+}
+
+// A reviewed GET pinned on stripe_api_read is a read; the refund stays
+// money; an operation with no row, a grant that can send expand (by any
+// spelling, or behind a schema keyword the walk doesn't read), a tool not
+// marked read-only, a renamed tool, another app and the rest of
+// reviewedRead's conditions are classed as without the rows.
 func TestAReviewedStripeGetIsARead(t *testing.T) {
 	SetControlHosts([]string{"https://control.example"})
 	t.Cleanup(func() { SetControlHosts(nil) })
@@ -160,10 +170,24 @@ func TestAReviewedStripeGetIsARead(t *testing.T) {
 			t.InputSchema = json.RawMessage(`{"type":"object","properties":{"charge":{"type":"string"}}}`)
 			return t
 		}(), ClassMoney},
-		"no input":      {func() Tool { t := stripeRead("GetRefunds"); t.InputSchema = nil; return t }(), ClassMoney},
-		"not read-only": {func() Tool { t := stripeRead("GetRefunds"); t.ReadOnly = false; return t }(), ClassMoney},
-		"destructive":   {func() Tool { t := stripeRead("GetRefunds"); t.DestructiveHint = true; return t }(), ClassMoney},
-		"money marked":  {func() Tool { t := stripeRead("GetRefunds"); t.Money = true; return t }(), ClassMoney},
+		"no input":               {func() Tool { t := stripeRead("GetRefunds"); t.InputSchema = nil; return t }(), ClassMoney},
+		"expand[] in the input":  {withInput(`{"type":"object","properties":{"charge":{"type":"string"},"expand[]":{"type":"array"}},"additionalProperties":false}`), ClassMoney},
+		"expand[0] in the input": {withInput(`{"type":"object","properties":{"charge":{"type":"string"},"Expand[0]":{"type":"string"}},"additionalProperties":false}`), ClassMoney},
+		"expand[] fixed": {func() Tool {
+			t := stripeRead("GetRefunds")
+			t.FixedArgs = json.RawMessage(`{"stripe_api_operation_id":"GetRefunds","params":{"expand[]":["charge"]}}`)
+			return t
+		}(), ClassMoney},
+		"expand behind $ref":        {withInput(`{"type":"object","properties":{"params":{"$ref":"#/$defs/p"}},"additionalProperties":false,"$defs":{"p":{"type":"object","properties":{"expand":{"type":"array"}},"additionalProperties":false}}}`), ClassMoney},
+		"expand behind if/then":     {withInput(`{"type":"object","properties":{"charge":{"type":"string"}},"additionalProperties":false,"if":{"required":["charge"]},"then":{"properties":{"expand":{"type":"array"}}}}`), ClassMoney},
+		"expand in prefixItems":     {withInput(`{"type":"object","properties":{"rows":{"type":"array","prefixItems":[{"type":"object","properties":{"expand":{"type":"array"}}}]}},"additionalProperties":false}`), ClassMoney},
+		"expand in a tuple's items": {withInput(`{"type":"object","properties":{"rows":{"type":"array","items":[{"type":"object","properties":{"expand":{"type":"array"}},"additionalProperties":false}]}},"additionalProperties":false}`), ClassMoney},
+		"expand in a default":       {withInput(`{"type":"object","properties":{"params":{"type":"object","properties":{},"additionalProperties":false,"default":{"expand":["charge"]}}},"additionalProperties":false}`), ClassMoney},
+		"anyOf not a list":          {withInput(`{"type":"object","properties":{"charge":{"type":"string"}},"additionalProperties":false,"anyOf":{"properties":{"expand":{}}}}`), ClassMoney},
+		"described and bounded":     {withInput(`{"type":"object","title":"refunds","description":"one charge's refunds","properties":{"charge":{"type":"string","minLength":1,"maxLength":64,"pattern":"^ch_"},"limit":{"type":"integer","minimum":1,"maximum":100,"default":10}},"required":["charge"],"additionalProperties":false}`), ClassRead},
+		"not read-only":             {func() Tool { t := stripeRead("GetRefunds"); t.ReadOnly = false; return t }(), ClassMoney},
+		"destructive":               {func() Tool { t := stripeRead("GetRefunds"); t.DestructiveHint = true; return t }(), ClassMoney},
+		"money marked":              {func() Tool { t := stripeRead("GetRefunds"); t.Money = true; return t }(), ClassMoney},
 		"renamed tool": {func() Tool {
 			t := stripeRead("GetRefunds")
 			t.UpstreamTool = "stripe_api_get"
@@ -184,8 +208,9 @@ func TestAReviewedStripeGetIsARead(t *testing.T) {
 	}
 }
 
-// A call that sends a held argument (expand) to a reviewed read is classed as
-// if there were no row: money for the refunds list, whose charge would come back whole.
+// A call that sends a held argument (expand), by any spelling, or any
+// argument its grant doesn't name, to a reviewed read is classed as if there
+// were no row: money for the refunds list, whose charge would come back whole.
 func TestAReviewedReadCallThatSendsExpandIsntTheRead(t *testing.T) {
 	tl := stripeRead("GetRefunds")
 	if c, _ := tl.CallClass(map[string]any{"charge": "ch_1"}); c != ClassRead {
@@ -194,10 +219,18 @@ func TestAReviewedReadCallThatSendsExpandIsntTheRead(t *testing.T) {
 	for _, args := range []map[string]any{
 		{"charge": "ch_1", "expand": []any{"customer"}},
 		{"charge": "ch_1", "params": map[string]any{"Expand": []any{"customer"}}},
+		{"charge": "ch_1", "expand[]": []any{"charge"}},
+		{"charge": "ch_1", "params": map[string]any{"expand[0]": "charge"}},
+		{"charge": "ch_1", "include": "charge"},
+		{"charge": "ch_1", "rows": []any{map[string]any{"customer": "cus_1"}}},
 	} {
 		if c, _ := tl.CallClass(args); c != ClassMoney {
 			t.Errorf("%v: %s, want money", args, c)
 		}
+	}
+	// The fixed operation sent back as the grant fixes it is named.
+	if c, _ := tl.CallClass(map[string]any{"charge": "ch_1", "stripe_api_operation_id": "GetRefunds"}); c != ClassRead {
+		t.Errorf("the fixed operation: %s", c)
 	}
 	// Sent empty (null) it asks for nothing more.
 	if c, _ := tl.CallClass(map[string]any{"charge": "ch_1", "expand": nil}); c != ClassRead {

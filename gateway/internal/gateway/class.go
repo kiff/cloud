@@ -1346,9 +1346,11 @@ func (t Tool) CallClassBy(callArgs map[string]any) (Class, map[string]string, st
 	if t.PersonMaySayRead(c, by) && namesMoney(callArgs) {
 		c, by = ClassMoney, ""
 	}
-	// A call that sends an argument its reviewed operation row holds (expand)
-	// is no reviewed read: classed as if the row weren't there.
-	if row, ok := t.operationRow(); ok && sendsAny(callArgs, row.HeldArgs) {
+	// A call that sends an argument its reviewed operation row holds (expand),
+	// or one its grant doesn't name, is no reviewed read: classed as if the
+	// row weren't there. KIFF doesn't check the call against the closed input
+	// the row relied on, so it holds here whatever reaches the tool.
+	if row, ok := t.operationRow(); ok && (sendsAny(callArgs, row.HeldArgs) || sendsUnnamed(callArgs, t.settable())) {
 		ct := t.classedTool()
 		ct.Settable = nil
 		if uc, uby := ClassifyBy(ct); classRank[uc] > classRank[c] {

@@ -51,8 +51,8 @@ func (o operationRow) fault() string {
 		}
 	}
 	for _, a := range o.HeldArgs {
-		if strings.TrimSpace(a) == "" || a != strings.ToLower(a) {
-			return "holds an argument that isn't a lower-case name"
+		if a == "" || a != argName(a) {
+			return "holds an argument that isn't a plain lower-case name"
 		}
 	}
 	return ""
@@ -130,12 +130,22 @@ func (t Tool) settable() map[string]bool {
 	return out
 }
 
-// keysOf adds every key in v, at any depth, lower-cased.
+// argName is the argument a key names: lower-cased, with a form-encoded
+// index or suffix cut, so expand[], expand[0] and Expand all name expand.
+func argName(k string) string {
+	k = strings.ToLower(strings.TrimSpace(k))
+	if i := strings.IndexByte(k, '['); i >= 0 {
+		k = k[:i]
+	}
+	return k
+}
+
+// keysOf adds the argument every key in v names, at any depth.
 func keysOf(v any, out map[string]bool) {
 	switch x := v.(type) {
 	case map[string]any:
 		for k, e := range x {
-			out[strings.ToLower(k)] = true
+			out[argName(k)] = true
 			keysOf(e, out)
 		}
 	case []any:
@@ -145,14 +155,37 @@ func keysOf(v any, out map[string]bool) {
 	}
 }
 
-// schemaNames adds every property a JSON schema names, at any depth, and
-// "*" for an object that takes properties it doesn't name (no
-// additionalProperties: false, or patternProperties). It answers false for a
-// schema it can't read.
+// schemaWalked are the schema keywords schemaNames reads. Any other keyword
+// ($ref, $defs, if/then, prefixItems, dependentSchemas and the rest) may let
+// an argument be set without naming it where it is read, so schemaNames
+// answers false on it.
+var schemaWalked = map[string]bool{
+	"type": true, "properties": true, "additionalProperties": true,
+	"patternProperties": true, "items": true, "anyOf": true, "oneOf": true,
+	"allOf": true, "required": true, "description": true, "title": true,
+	"default": true, "enum": true, "const": true, "examples": true,
+	"format": true, "minimum": true, "maximum": true, "exclusiveMinimum": true,
+	"exclusiveMaximum": true, "multipleOf": true, "minLength": true,
+	"maxLength": true, "pattern": true, "minItems": true, "maxItems": true,
+	"uniqueItems": true, "minProperties": true, "maxProperties": true,
+	"nullable": true, "deprecated": true, "readOnly": true, "writeOnly": true,
+	"$schema": true, "$comment": true,
+}
+
+// schemaNames adds the argument every property a JSON schema names, at any
+// depth, and "*" for an object that takes properties it doesn't name (no
+// additionalProperties: false, or patternProperties). Keys inside a default,
+// const, enum or examples value count as named. It answers false for a
+// schema it can't read, a keyword it doesn't walk included.
 func schemaNames(v any, out map[string]bool) bool {
 	m, ok := v.(map[string]any)
 	if !ok {
 		return v == nil || v == true
+	}
+	for k := range m {
+		if !schemaWalked[k] {
+			return false
+		}
 	}
 	props, hasProps := m["properties"].(map[string]any)
 	if m["properties"] != nil && !hasProps {
@@ -164,9 +197,19 @@ func schemaNames(v any, out map[string]bool) bool {
 		}
 	}
 	for k, p := range props {
-		out[strings.ToLower(k)] = true
+		out[argName(k)] = true
 		if !schemaNames(p, out) {
 			return false
+		}
+	}
+	for _, k := range []string{"default", "const", "enum", "examples"} {
+		keysOf(m[k], out)
+	}
+	if subs, ok := m["items"].([]any); ok {
+		for _, sub := range subs {
+			if !schemaNames(sub, out) {
+				return false
+			}
 		}
 	}
 	for _, k := range []string{"items", "additionalProperties"} {
@@ -175,11 +218,16 @@ func schemaNames(v any, out map[string]bool) bool {
 		}
 	}
 	for _, k := range []string{"anyOf", "oneOf", "allOf"} {
-		if subs, ok := m[k].([]any); ok {
-			for _, sub := range subs {
-				if !schemaNames(sub, out) {
-					return false
-				}
+		if m[k] == nil {
+			continue
+		}
+		subs, ok := m[k].([]any)
+		if !ok {
+			return false
+		}
+		for _, sub := range subs {
+			if !schemaNames(sub, out) {
+				return false
 			}
 		}
 	}
@@ -187,7 +235,7 @@ func schemaNames(v any, out map[string]bool) bool {
 }
 
 // sendsAny says whether the call's arguments name any of args, at any depth,
-// with a value set.
+// with a value set, by the argument each key names (argName).
 func sendsAny(v any, args []string) bool {
 	if len(args) == 0 {
 		return false
@@ -195,7 +243,7 @@ func sendsAny(v any, args []string) bool {
 	switch x := v.(type) {
 	case map[string]any:
 		for k, e := range x {
-			if e != nil && contains(args, strings.ToLower(k)) {
+			if e != nil && contains(args, argName(k)) {
 				return true
 			}
 			if sendsAny(e, args) {
@@ -205,6 +253,32 @@ func sendsAny(v any, args []string) bool {
 	case []any:
 		for _, e := range x {
 			if sendsAny(e, args) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// sendsUnnamed says whether the call's arguments, at any depth, set one
+// whose name (argName) isn't in settable. Unknown settable (nil) sends one.
+func sendsUnnamed(v any, settable map[string]bool) bool {
+	if settable == nil {
+		return true
+	}
+	switch x := v.(type) {
+	case map[string]any:
+		for k, e := range x {
+			if e != nil && !settable[argName(k)] {
+				return true
+			}
+			if sendsUnnamed(e, settable) {
+				return true
+			}
+		}
+	case []any:
+		for _, e := range x {
+			if sendsUnnamed(e, settable) {
 				return true
 			}
 		}
