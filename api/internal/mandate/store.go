@@ -98,6 +98,9 @@ type Revision struct {
 	// FromHold is the held call this issuance was made for ("Allow this
 	// from now on"); "" for every other.
 	FromHold string
+	// Reask is the digest of the re-ask of Setup's reads this issuance
+	// answered, signed by the owner's approval key; "" for every other.
+	Reask string
 }
 
 // ErrProposalSpent is returned by RecordAll when the proposal id has

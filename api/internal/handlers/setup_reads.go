@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"net/http"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/kiff/cloud/api/internal/auth"
@@ -167,8 +168,25 @@ func (s *setupReads) checkedAtApprove(ctx context.Context, tenant, deviceID, gra
 	return d, m, id, "", nil
 }
 
+// setupReadsPrefix starts every id of Setup's read Card: KIFF's own, which
+// only POST /v1/me/setup-reads writes (setupReadsReserved).
+const setupReadsPrefix = "setup-reads-"
+
 // SetupReadsCardID is the id of Setup's Card for grant's reads.
-func SetupReadsCardID(grant string) string { return "setup-reads-" + grant }
+func SetupReadsCardID(grant string) string { return setupReadsPrefix + grant }
+
+// errSetupReadsReserved refuses a write of Setup's read Card by any route
+// but POST /v1/me/setup-reads: its revisions are where a re-ask's approve,
+// signed by the owner's approval key, is read back, so no other route may
+// write one.
+const errSetupReadsReserved = "setup_reads_reserved: Setup's read Card is issued only when the owner approves Setup's reads (POST /v1/me/setup-reads); no other route writes, moves or changes it"
+
+// setupReadsReserved reports whether id is one of Setup's read Cards, which
+// only issueSetupReads writes: POST /v1/me/mandates, an agent draft (made,
+// redrafted, restored, tried or confirmed), extra room, a move and a change
+// of holders all refuse it. Revoking or archiving it, which takes authority
+// away, stays the owner's.
+func setupReadsReserved(id string) bool { return strings.HasPrefix(id, setupReadsPrefix) }
 
 func (h *MandatesHandler) issueSetupReads(w http.ResponseWriter, r *http.Request) {
 	id, tenantID, ok := h.identity(w, r)
@@ -415,6 +433,12 @@ func (h *MandatesHandler) issueSetupReads(w http.ResponseWriter, r *http.Request
 		who = d.ID
 	}
 	by := "planque, on the approval of " + m.Subject + " on " + who
+	// A re-ask's revision says which re-ask it answered, by the digest the
+	// approval key signed: the statement shows it, so a reader can tell it
+	// from any other revision of this Card.
+	if body.Reask != "" {
+		mc.Reask = signed.Digest
+	}
 	if err := h.store.Issue(r.Context(), mc, by); err != nil {
 		h.logger.ErrorContext(r.Context(), "setup reads: issue failed", slog.String("tenant", tenantID), slog.String("err", err.Error()))
 		refuse(http.StatusInternalServerError, "Setup's read Card could not be issued")
