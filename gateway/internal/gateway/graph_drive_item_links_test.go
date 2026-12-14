@@ -41,10 +41,13 @@ func TestATeamsDriveItemReadAsksEveryCall(t *testing.T) {
 		{"MICROSOFT_TEAMS_GET_DRIVE_ITEM", map[string]any{"drive_id": "b!x", "item_id": "01ABC", "select": sel}},
 		{"MICROSOFT_TEAMS_GET_DRIVE_ITEM_BY_PATH", map[string]any{"drive_id": "b!x", "item_path": "General/plan.xlsx"}},
 		{"MICROSOFT_TEAMS_GET_DRIVE_ITEM_BY_PATH", map[string]any{"drive_id": "b!x", "item_path": "General/plan.xlsx", "select": sel}},
+		{"MICROSOFT_TEAMS_GET_SITE_DRIVE_ITEM", map[string]any{"site_id": "s", "item_id": "01ABC"}},
 		{"MICROSOFT_TEAMS_GET_SITE_DRIVE_ITEM", map[string]any{"site_id": "s", "item_id": "01ABC", "select": sel}},
 		{"MICROSOFT_TEAMS_LIST_DRIVE_FOLDER_CHILDREN", map[string]any{"drive_id": "b!x", "item_path": "General"}},
+		{"MICROSOFT_TEAMS_LIST_DRIVE_ITEM_CHILDREN", map[string]any{"drive_id": "b!x", "item_id": "01ABC"}},
 		{"MICROSOFT_TEAMS_LIST_DRIVE_ITEM_CHILDREN", map[string]any{"drive_id": "b!x", "item_id": "01ABC", "select": sel}},
 		{"MICROSOFT_TEAMS_LIST_GROUP_DRIVE_ITEM_CHILDREN", map[string]any{"group_id": "g", "item_id": "root"}},
+		{"MICROSOFT_TEAMS_LIST_DRIVE_ROOT_CHANGES", map[string]any{"drive_id": "b!x"}},
 		{"MICROSOFT_TEAMS_LIST_DRIVE_ROOT_CHANGES", map[string]any{"drive_id": "b!x", "select": sel}},
 	})
 }
@@ -69,5 +72,26 @@ func TestAnOutlookDriveItemReadAsksEveryCall(t *testing.T) {
 	}{
 		{"OUTLOOK_GET_DRIVE_ITEM", map[string]any{"drive_id": "b!x", "item_id": "01ABC"}},
 		{"OUTLOOK_GET_DRIVE_ITEM", map[string]any{"drive_id": "b!x", "item_id": "01ABC", "select": "@microsoft.graph.downloadUrl"}},
+	})
+}
+
+// The same Graph driveItem answers outside the twelve: a channel's files
+// folder (Teams' GET_FILES_FOLDER, with no select, with children expanded,
+// and with a select naming the link, which only hands_out_when decides) and
+// Excel's drive search (ONE_DRIVE_SEARCH_ITEMS' twin, which takes no select).
+func TestATeamsFilesFolderOrExcelSearchReadAsksEveryCall(t *testing.T) {
+	driveItemReadsAskEveryCall(t, "microsoft-teams", []struct {
+		name string
+		args map[string]any
+	}{
+		{"MICROSOFT_TEAMS_GET_FILES_FOLDER", map[string]any{"group_id": "g", "channel_id": "c"}},
+		{"MICROSOFT_TEAMS_GET_FILES_FOLDER", map[string]any{"group_id": "g", "channel_id": "c", "expand": "children"}},
+		{"MICROSOFT_TEAMS_GET_FILES_FOLDER", map[string]any{"group_id": "g", "channel_id": "c", "select": "id,@microsoft.graph.downloadUrl"}},
+	})
+	driveItemReadsAskEveryCall(t, "excel", []struct {
+		name string
+		args map[string]any
+	}{
+		{"EXCEL_SEARCH_FILES", map[string]any{"query": "roster.xlsx"}},
 	})
 }
