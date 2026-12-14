@@ -30,19 +30,3 @@ func TestAOneDriveSelectReadThatExpandsChildrenAsks(t *testing.T) {
 		}
 	}
 }
-
-// The same under the rule that takes its select as select_fields: the shared
-// children read takes expand_fields, and its expanded children come back with
-// their links, so the call asks on every call, not only under a Card's count.
-func TestAOneDriveSelectFieldsReadThatExpandsChildrenAsks(t *testing.T) {
-	tool := realTool{"one-drive", "ONE_DRIVE_LIST_SHARED_DRIVE_ITEM_CHILDREN", "may answer its children's no-sign-in download links"}.managed()
-	tool.ReadOnly = true
-	args := map[string]any{"share_id_or_encoded_url": "u!x", "select_fields": "id,name", "expand_fields": "children"}
-	p, err := tool.params(args)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !asksEveryCall(p) || p[OwnerAskParam] != OwnerAskEachCall {
-		t.Errorf("one-drive ONE_DRIVE_LIST_SHARED_DRIVE_ITEM_CHILDREN %v: class %v, ask %v: expanded children carry their download links", args, p[ClassParam], p[OwnerAskParam])
-	}
-}

@@ -29,27 +29,59 @@
     "ONE_DRIVE_GET_ITEM",
     "ONE_DRIVE_GET_ITEM_BY_PATH",
     "ONE_DRIVE_GET_DRIVE_ITEM_BY_SHARING_URL",
-    "ONE_DRIVE_GET_SHARE",
     "ONE_DRIVE_GET_ROOT",
     "ONE_DRIVE_GET_SPECIAL_FOLDER",
-    "ONE_DRIVE_GET_FOLLOWED_ITEM",
+    "ONE_DRIVE_LIST_SHARED_DRIVE_ITEM_CHILDREN",
+    "ONE_DRIVE_TRACK_FOLDER_CHANGES"
+   ],
+   "select": [
+    "select_fields"
+   ],
+   "expand": [
+    "expand",
+    "expand_fields",
+    "expand_relations",
+    "expand_children",
+    "$expand"
+   ],
+   "names": [
+    "downloadUrl"
+   ],
+   "hands_out": "link",
+   "why": "These reads answer driveItems, and Microsoft Graph documents @microsoft.graph.downloadUrl on a driveItem (no sign-in, about an hour) without saying a read leaves it out when no select is sent; the vendor doesn't say it strips it either. Unknown is closed: each hands out the link unless the call's own select leaves downloadUrl out and nothing is expanded, until a recorded answer shows the plain read leaves it out. Each of these takes its select as select_fields, and only that name counts: a select under any other name never leaves the link out."
+  },
+  {
+   "tools": [
     "ONE_DRIVE_LIST_ALL_DRIVE_ITEMS",
     "ONE_DRIVE_LIST_FOLDER_CHILDREN",
-    "ONE_DRIVE_LIST_SHARED_DRIVE_ITEM_CHILDREN",
     "ONE_DRIVE_LIST_ROOT_DRIVE_CHANGES",
     "ONE_DRIVE_LIST_SITE_ITEMS_DELTA",
-    "ONE_DRIVE_TRACK_FOLDER_CHANGES",
     "ONE_DRIVE_SEARCH_ITEMS",
-    "ONE_DRIVE_SEARCH_DRIVE_ITEMS",
-    "ONE_DRIVE_LIST_ONEDRIVE_SHARED_ITEMS",
-    "ONE_DRIVE_ONEDRIVE_FIND_FILE",
     "ONE_DRIVE_ONEDRIVE_FIND_FOLDER",
     "ONE_DRIVE_ONEDRIVE_LIST_ITEMS"
    ],
    "select": [
-    "select",
-    "select_fields",
-    "$select",
+    "select"
+   ],
+   "expand": [
+    "expand",
+    "expand_fields",
+    "expand_relations",
+    "expand_children",
+    "$expand"
+   ],
+   "names": [
+    "downloadUrl"
+   ],
+   "hands_out": "link",
+   "why": "These reads answer driveItems, and Microsoft Graph documents @microsoft.graph.downloadUrl on a driveItem (no sign-in, about an hour) without saying a read leaves it out when no select is sent; the vendor doesn't say it strips it either. Unknown is closed: each hands out the link unless the call's own select leaves downloadUrl out and nothing is expanded, until a recorded answer shows the plain read leaves it out. Each of these takes its select as select, and only that name counts: a select under any other name never leaves the link out."
+  },
+  {
+   "tools": [
+    "ONE_DRIVE_SEARCH_DRIVE_ITEMS",
+    "ONE_DRIVE_LIST_ONEDRIVE_SHARED_ITEMS"
+   ],
+   "select": [
     "fields"
    ],
    "expand": [
@@ -63,7 +95,7 @@
     "downloadUrl"
    ],
    "hands_out": "link",
-   "why": "These reads answer driveItems, and Microsoft Graph documents @microsoft.graph.downloadUrl on a driveItem (no sign-in, about an hour) without saying a read leaves it out when no select is sent; the vendor doesn't say it strips it either. Unknown is closed: each hands out the link unless the call's own select leaves downloadUrl out and nothing is expanded, until a recorded answer shows the plain read leaves it out."
+   "why": "These reads answer driveItems, and Microsoft Graph documents @microsoft.graph.downloadUrl on a driveItem (no sign-in, about an hour) without saying a read leaves it out when no select is sent; the vendor doesn't say it strips it either. Unknown is closed: each hands out the link unless the call's own select leaves downloadUrl out and nothing is expanded, until a recorded answer shows the plain read leaves it out. Each of these takes its select as fields, and only that name counts: a select under any other name never leaves the link out."
   }
  ],
  "tools": [
@@ -143,6 +175,27 @@
    "class": "irreversible",
    "kind": "hands_out",
    "why": "Answers an embeddable preview URL of the item (getUrl), which opens the item's preview with no sign-in while it's valid: whoever holds the URL sees the file, so it hands out a link and asks every call."
+  },
+  {
+   "name": "ONE_DRIVE_GET_SHARE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the shared driveItem a sharing link points to, and Microsoft Graph's driveItem reference documents @microsoft.graph.downloadUrl as a URL that downloads the file's content with no sign-in, for about an hour. The tool takes no select to leave the link out, so whoever holds its answer can read the files: it hands out access."
+  },
+  {
+   "name": "ONE_DRIVE_GET_FOLLOWED_ITEM",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers a followed driveItem, and Microsoft Graph's driveItem reference documents @microsoft.graph.downloadUrl as a URL that downloads the file's content with no sign-in, for about an hour. The tool takes no select to leave the link out, so whoever holds its answer can read the files: it hands out access."
+  },
+  {
+   "name": "ONE_DRIVE_ONEDRIVE_FIND_FILE",
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "why": "Answers the driveItems it finds, and Microsoft Graph's driveItem reference documents @microsoft.graph.downloadUrl as a URL that downloads the file's content with no sign-in, for about an hour. The tool takes no select to leave the link out, so whoever holds its answer can read the files: it hands out access."
   }
  ]
 }
