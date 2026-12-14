@@ -2363,6 +2363,14 @@
    "why": "Held: Answers the price rules' terms. The discount codes are a separate resource, and not in the answer."
   },
   {
+   "name": "SHOPIFY_RETRIEVES_LIST_STOREFRONT_ACCESS_TOKENS_THAT_HAVE",
+   "hands_out": "credential",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "does": "lets_in",
+   "why": "Answers the storefront API tokens themselves, like the held storefront token read with the same description (Shopify's reference: access_token is \"the issued public access token\"): anyone holding one reads the store's products and makes checkouts as the store."
+  },
+  {
    "name": "SHOPIFY_RETRIEVE_LIST_METAFIELDS_RESOURCE_S_ENDPOINT",
    "class": "read",
    "kind": "read",

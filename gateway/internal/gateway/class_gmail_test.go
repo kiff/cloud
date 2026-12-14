@@ -81,7 +81,7 @@ var gmailPlainWrites = []string{
 
 func TestTheGmailTableKeepsItsReview(t *testing.T) {
 	checkClassTable(t, "classes/gmail.json", "gmail", 59, gmailPlainWrites,
-		map[Class]int{ClassRead: 25, ClassWrite: 7, ClassIrreversible: 14, ClassDelete: 13, ClassMoney: 0})
+		map[Class]int{ClassRead: 24, ClassWrite: 7, ClassIrreversible: 15, ClassDelete: 13, ClassMoney: 0})
 }
 
 // One Gmail tool per class, served the way the managed route serves it.

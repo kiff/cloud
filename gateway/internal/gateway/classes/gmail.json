@@ -132,10 +132,11 @@
   },
   {
    "name": "GMAIL_GET_ATTACHMENT",
-   "class": "read",
-   "kind": "read",
-   "does": "read",
-   "why": "A read: the catalog marks it read-only and its name is a read."
+   "hands_out": "link",
+   "class": "irreversible",
+   "kind": "hands_out",
+   "does": "lets_in",
+   "why": "Answers the attachment as a downloadable file (the tool's own words; it takes a file_name for it), and the connection service stages every file a tool returns in temporary storage and answers a presigned URL to it, valid for an hour by default and up to a day by project setting, that opens the file with no sign-in: whoever holds the URL opens the file, so it hands out a link and asks every call."
   },
   {
    "name": "GMAIL_GET_AUTO_FORWARDING",
