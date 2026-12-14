@@ -1,19 +1,23 @@
 package handlers
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/kiff/cloud/api/internal/auth"
+	"github.com/kiff/cloud/api/internal/mandate"
 )
 
 // Setup's read Card is KIFF's own: only POST /v1/me/setup-reads writes it, on
 // the owner's approve, so its revisions say what that approve was. Every other
 // route that writes, moves or changes a Card refuses its id, whoever signs: a
 // draft (made by an agent or by the owner), the general issue route, extra
-// room, a move and a change of holders. A Card under any other id is untouched.
+// room, a move, a change of holders and a held call's change-card. A Card
+// under any other id is untouched.
 // Category: authority
 // Attack: Setup's read Card re-issued, with the same reads, by a route that takes the device key or a window tap, so its newest revision looks like the owner's re-ask approve
 func TestSetupsReadCardIsWrittenOnlyByTheSetupReadsRoute(t *testing.T) {
@@ -53,5 +57,72 @@ func TestSetupsReadCardIsWrittenOnlyByTheSetupReadsRoute(t *testing.T) {
 	} {
 		rec := doApproved(t, r.mux, admin(), req.method, req.path, req.body)
 		refused(what, rec.Code, rec.Body.Bytes())
+	}
+
+	// "Allow this from now on" on a call held outside it: refused before any
+	// revision, and the hold stays held, to be approved once or refused. The
+	// same answer on a Card under another id writes its revision.
+	ctx := context.Background()
+	held := func(cardID, subject string) (string, int) {
+		t.Helper()
+		m := mandate.Mandate{ID: cardID, TenantID: "t1", Subject: subject, OnExceed: mandate.OnExceedOwner,
+			Grants: []mandate.Grant{{Action: "LIST_ACCOUNTS", PerAction: []mandate.PerActionLimit{{
+				Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "count"}, Max: 10}}}}}
+		if err := r.store.Issue(ctx, m, "planque, on the approval of alice"); err != nil {
+			t.Fatal(err)
+		}
+		d, err := mandate.NewAuthorizer(r.store, nil, func() time.Time { return r.now }).Authorize(ctx, "t1", "p-"+cardID,
+			mandate.Request{Subject: subject, Action: "LIST_ACCOUNTS", Parameters: map[string]int64{"count": 50}})
+		if err != nil || d.Outcome != mandate.OutcomeOwnerRequired {
+			t.Fatalf("hold on %s: %+v %v", cardID, d, err)
+		}
+		revs, err := r.store.Revisions(ctx, "t1", cardID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return d.ExceptionID, len(revs)
+	}
+	revisions := func(cardID string) int {
+		t.Helper()
+		revs, err := r.store.Revisions(ctx, "t1", cardID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return len(revs)
+	}
+	ex, before := held(reserved, "agent://setup")
+	rec = doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/card-exceptions/"+ex+"/change-card", nil)
+	refused("change-card on a call held outside it", rec.Code, rec.Body.Bytes())
+	if after := revisions(reserved); after != before {
+		t.Errorf("change-card refused, but Setup's read Card has %d revisions, was %d", after, before)
+	}
+	if e, err := r.store.Exception(ctx, "t1", ex); err != nil || e.Status != mandate.ExceptionHeld || e.ResolvedAt != nil {
+		t.Errorf("change-card refused, but the hold is %+v %v, want still held", e, err)
+	}
+	if rec := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/card-exceptions/"+ex+"/approve-once", nil); rec.Code != http.StatusOK {
+		t.Errorf("approve-once on the same hold: %d %s, want 200", rec.Code, rec.Body.String())
+	}
+	// A hold that breached Setup's read Card and another Card is refused too,
+	// whichever the hold names first, and neither Card changes.
+	if err := r.store.Issue(ctx, mandate.Mandate{ID: "a-both", TenantID: "t1", Subject: "agent://both", OnExceed: mandate.OnExceedOwner,
+		Grants: []mandate.Grant{{Action: "LIST_ACCOUNTS", PerAction: []mandate.PerActionLimit{{
+			Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "count"}, Max: 10}}}}}, "alice"); err != nil {
+		t.Fatal(err)
+	}
+	both, bothBefore := held(SetupReadsCardID("grt_2"), "agent://both")
+	if e, _ := r.store.Exception(ctx, "t1", both); len(e.Breaches) != 2 {
+		t.Fatalf("the hold on two Cards breached %+v, want both", e.Breaches)
+	}
+	rec = doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/card-exceptions/"+both+"/change-card", nil)
+	refused("change-card on a hold on two Cards", rec.Code, rec.Body.Bytes())
+	if a, s := revisions("a-both"), revisions(SetupReadsCardID("grt_2")); a != 1 || s != bothBefore {
+		t.Errorf("change-card refused, but the Cards have %d and %d revisions, want 1 and %d", a, s, bothBefore)
+	}
+	other, otherBefore := held("rae-reads", "agent://rae")
+	if rec := doApproved(t, r.mux, admin(), http.MethodPost, "/v1/me/card-exceptions/"+other+"/change-card", nil); rec.Code != http.StatusOK {
+		t.Fatalf("change-card on a Card under another id: %d %s, want 200", rec.Code, rec.Body.String())
+	}
+	if after := revisions("rae-reads"); after != otherBefore+1 {
+		t.Errorf("change-card on a Card under another id: %d revisions, want %d", after, otherBefore+1)
 	}
 }

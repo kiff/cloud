@@ -183,9 +183,10 @@ const errSetupReadsReserved = "setup_reads_reserved: Setup's read Card is issued
 
 // setupReadsReserved reports whether id is one of Setup's read Cards, which
 // only issueSetupReads writes: POST /v1/me/mandates, an agent draft (made,
-// redrafted, restored, tried or confirmed), extra room, a move and a change
-// of holders all refuse it. Revoking or archiving it, which takes authority
-// away, stays the owner's.
+// redrafted, restored, tried or confirmed), extra room, a move, a change
+// of holders and a held call's change-card all refuse it. A held call on it
+// is still approved once or refused. Revoking or archiving it, which takes
+// authority away, stays the owner's.
 func setupReadsReserved(id string) bool { return strings.HasPrefix(id, setupReadsPrefix) }
 
 func (h *MandatesHandler) issueSetupReads(w http.ResponseWriter, r *http.Request) {
