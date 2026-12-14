@@ -3,6 +3,7 @@ package handlers
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strings"
 	"testing"
@@ -63,25 +64,7 @@ func TestSetupsReadCardIsWrittenOnlyByTheSetupReadsRoute(t *testing.T) {
 	// revision, and the hold stays held, to be approved once or refused. The
 	// same answer on a Card under another id writes its revision.
 	ctx := context.Background()
-	held := func(cardID, subject string) (string, int) {
-		t.Helper()
-		m := mandate.Mandate{ID: cardID, TenantID: "t1", Subject: subject, OnExceed: mandate.OnExceedOwner,
-			Grants: []mandate.Grant{{Action: "LIST_ACCOUNTS", PerAction: []mandate.PerActionLimit{{
-				Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "count"}, Max: 10}}}}}
-		if err := r.store.Issue(ctx, m, "planque, on the approval of alice"); err != nil {
-			t.Fatal(err)
-		}
-		d, err := mandate.NewAuthorizer(r.store, nil, func() time.Time { return r.now }).Authorize(ctx, "t1", "p-"+cardID,
-			mandate.Request{Subject: subject, Action: "LIST_ACCOUNTS", Parameters: map[string]int64{"count": 50}})
-		if err != nil || d.Outcome != mandate.OutcomeOwnerRequired {
-			t.Fatalf("hold on %s: %+v %v", cardID, d, err)
-		}
-		revs, err := r.store.Revisions(ctx, "t1", cardID)
-		if err != nil {
-			t.Fatal(err)
-		}
-		return d.ExceptionID, len(revs)
-	}
+	held := r.holdOn
 	revisions := func(cardID string) int {
 		t.Helper()
 		revs, err := r.store.Revisions(ctx, "t1", cardID)
@@ -125,4 +108,80 @@ func TestSetupsReadCardIsWrittenOnlyByTheSetupReadsRoute(t *testing.T) {
 	if after := revisions("rae-reads"); after != otherBefore+1 {
 		t.Errorf("change-card on a Card under another id: %d revisions, want %d", after, otherBefore+1)
 	}
+}
+
+// holdOn issues cardID to subject with a per-call max of 10 and holds a call
+// for 50 on it: the hold's id, and the Card's revisions then.
+func (r *draftRig) holdOn(cardID, subject string) (string, int) {
+	r.t.Helper()
+	ctx := context.Background()
+	m := mandate.Mandate{ID: cardID, TenantID: "t1", Subject: subject, OnExceed: mandate.OnExceedOwner,
+		Grants: []mandate.Grant{{Action: "LIST_ACCOUNTS", PerAction: []mandate.PerActionLimit{{
+			Quantity: mandate.Quantity{Kind: mandate.KindSum, Parameter: "count"}, Max: 10}}}}}
+	if err := r.store.Issue(ctx, m, "planque, on the approval of alice"); err != nil {
+		r.t.Fatal(err)
+	}
+	d, err := mandate.NewAuthorizer(r.store, nil, func() time.Time { return r.now }).Authorize(ctx, "t1", "p-"+cardID,
+		mandate.Request{Subject: subject, Action: "LIST_ACCOUNTS", Parameters: map[string]int64{"count": 50}})
+	if err != nil || d.Outcome != mandate.OutcomeOwnerRequired {
+		r.t.Fatalf("hold on %s: %+v %v", cardID, d, err)
+	}
+	revs, err := r.store.Revisions(ctx, "t1", cardID)
+	if err != nil {
+		r.t.Fatal(err)
+	}
+	return d.ExceptionID, len(revs)
+}
+
+// failsFirstRead is the store with its first read of a hold failing, as a
+// store that is briefly down: every later read and every write is the store's.
+type failsFirstRead struct {
+	*mandate.MemoryStore
+	failed bool
+}
+
+func (s *failsFirstRead) Exception(ctx context.Context, tenant, id string) (mandate.Exception, error) {
+	if !s.failed {
+		s.failed = true
+		return mandate.Exception{}, errors.New("store unavailable")
+	}
+	return s.MemoryStore.Exception(ctx, tenant, id)
+}
+
+// The change-card check reads the hold to see which Cards it breached. When
+// that read fails, change-card is refused (500) and nothing is written: the
+// reads after it (the device signature's, then ChangeCard's own) could
+// succeed and write a revision of Setup's read Card. Once the store answers,
+// the same call is refused as reserved, and the hold is still held.
+// Category: authority
+// Attack: change-card sent while the store fails one read, so the reserved check is passed by and a later read lets the revision of Setup's read Card be written
+func TestChangeCardOnSetupsReadCardFailsClosedWhenTheHoldCantBeRead(t *testing.T) {
+	r := newDraftRig(t)
+	reserved := SetupReadsCardID("grt_1")
+	ex, before := r.holdOn(reserved, "agent://setup")
+	h := NewMandatesHandler(&failsFirstRead{MemoryStore: r.store}, stubDomainSource{yaml: refundCentsYAML},
+		WithMandatesClock(func() time.Time { return r.now }), WithMandatesMemberships(r.members),
+		WithMandatesAgentDrafts(r.drafts, r.keys))
+	mux := http.NewServeMux()
+	h.Register(mux)
+	ctx := context.Background()
+	still := func(what string) {
+		t.Helper()
+		if revs, err := r.store.Revisions(ctx, "t1", reserved); err != nil || len(revs) != before {
+			t.Errorf("%s: Setup's read Card has %d revisions (%v), was %d", what, len(revs), err, before)
+		}
+		if e, err := r.store.Exception(ctx, "t1", ex); err != nil || e.Status != mandate.ExceptionHeld || e.ResolvedAt != nil {
+			t.Errorf("%s: the hold is %s, resolved at %v (%v), want still held", what, e.Status, e.ResolvedAt, err)
+		}
+	}
+	rec := doApproved(t, mux, admin(), http.MethodPost, "/v1/me/card-exceptions/"+ex+"/change-card", nil)
+	if rec.Code != http.StatusInternalServerError {
+		t.Errorf("change-card with the hold's read failing: %d %s, want 500", rec.Code, rec.Body.String())
+	}
+	still("the read failed")
+	rec = doApproved(t, mux, admin(), http.MethodPost, "/v1/me/card-exceptions/"+ex+"/change-card", nil)
+	if rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), errSetupReadsReserved) {
+		t.Errorf("change-card once the store answers: %d %s, want 403 %q", rec.Code, rec.Body.String(), errSetupReadsReserved)
+	}
+	still("the store answers")
 }
